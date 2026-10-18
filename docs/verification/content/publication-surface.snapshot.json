@@ -392,6 +392,7 @@
 					"external/prototype/public/vite.svg",
 					"external/readmark/public/favicon.svg",
 					"public/favicon.svg",
+					"src/editorial/primitives/StateMark.tsx",
 					"src/home/mark.tsx"
 				]
 			},
@@ -902,28 +903,13 @@
 	"approvedTransition": {
 		"addedPublicUrls": [],
 		"removedPublicUrls": [],
-		"addedExternalUrls": [
-			"https://api.github.com/repos/rebuildup/my-web-2026"
-		],
+		"addedExternalUrls": [],
 		"removedExternalUrls": [],
-		"addedExternalHosts": [
-			"api.github.com"
-		],
+		"addedExternalHosts": [],
 		"removedExternalHosts": [],
 		"addedBoundaryPrefixes": [],
 		"removedBoundaryPrefixes": [],
 		"classificationChanges": [],
-		"findings": [
-			{
-				"code": "E004 external-host-added",
-				"severity": "error",
-				"message": "New external host api.github.com appears in shipped source. A new host is a new outbound dependency and a new privacy surface; record it deliberately with `pnpm run publication:write`."
-			},
-			{
-				"code": "W002 external-url-added",
-				"severity": "warn",
-				"message": "External URL added: https://api.github.com/repos/rebuildup/my-web-2026"
-			}
-		]
+		"findings": []
 	}
 }

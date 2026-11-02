@@ -1,84 +1,80 @@
 import { css } from '../../../../styled-system/css';
+import { StateMark } from '../../../editorial/primitives/StateMark';
 import { semanticTokens } from '../../../editorial/semantic-tokens';
 import { rawTokens } from '../../../editorial/tokens';
 
 /**
- * ColorSwatches — every editorial semantic token rendered in a strict
- * grid as a side-by-side light / dark pair.
+ * ColorSwatches — the colour section of `/design-system`, rebuilt as a
+ * specimen of direction III (「コンテンツ分類固定」) from
+ * `docs/verification/design/direction-comparison-0-8-1.md`.
  *
- * The pair is the educational point of the section:
+ * Issue #812 (owner feedback, 2026-11-02). The previous version showed
+ * every semantic token as a small swatch pair inside a near-white tile.
+ * The owner's reading was that the white display frame took the
+ * contrast away from the colour, that pure white must not be used as a
+ * surface, and that changing only the hue of one identical shape is not
+ * an expression — the composition itself had to change.
  *
- *   - Every semantic token carries `{ value: { base, _dark } }` per
- *     `src/editorial/semantic-tokens.ts`, and `panda.config.ts` binds
- *     `_dark` to `@media (prefers-color-scheme: dark)`. The left pane
- *     paints the `base` value on the light canvas; the right pane
- *     paints the `_dark` value on the dark canvas. That is exactly
- *     what a visitor sees in each appearance, side by side, whatever
- *     OS setting the page itself is currently being browsed with.
- *   - A token that declares no `_dark` binding throws here, so this
- *     section doubles as the regression guard for the Issue #290
- *     token audit.
+ * The rebuilt section therefore does NOT catalogue tokens as colour
+ * chips. It shows the three content-classification hues as three large
+ * colour FIELDS — the colour itself is the surface — and carries the
+ * classification with word, form (`StateMark` silhouette) and position.
+ * The other two parts of direction III are on the same stage:
  *
- * The panes are painted from the resolved hex values instead of from
- * `bg.inverse` / `text.inverse`. Those two tokens are a
- * self-contained inverse pair that does NOT follow the appearance, so
- * building the "dark" pane out of them only ever *simulated* a dark
- * surface (the fake removed by Issue #290). Reading the hexes also
- * keeps the comparison stable when the page itself flips: under
- * `prefers-color-scheme: dark` the surrounding chrome switches
- * through the real tokens while both panes keep showing both
- * appearances.
+ *   - status borrows a classification colour (never adds a fourth hue);
+ *   - operations add no colour at all (ink).
  *
- * The token path is resolved through `semantic-tokens.ts` first and
- * only then dereferenced into `tokens.ts`. The viewer therefore has
- * no second hand-written raw-token mapping that can drift from the
- * actual semantic contract.
+ * The full token set is still discoverable, but as a text ledger
+ * (path + light / dark hex), so showing it cannot reintroduce a hue.
+ * That keeps the concurrently-presented hue count at three.
  *
- * Issue #804 (owner feedback, 2026-11-01): the tiles were different
- * heights because their role sentences wrapped by a different number
- * of lines, and the sentences themselves were more explanation than a
- * colour list needs. The tile anatomy is now fixed — label, path,
- * swatch pair, hex readout — every tile uses the same rows, the
- * swatch pair has one fixed height, and the role sentence is gone.
- * The colour list reads as a grid, not as a set of small articles.
+ * Appearances / contrast
+ * ----------------------
+ * Each classification field is the token's `base` value at the top and
+ * its `_dark` value in the bottom band, so both appearances are visible
+ * at once, as before. The ink on each field is chosen at render time by
+ * contrast (the two candidates are the fixed light-appearance
+ * `text.default` and `bg.surface` values), not by a hand-picked colour:
+ * the dark steps of the category tokens are light pastels, so they must
+ * take the ink, not the light label. The chosen ratio is emitted as
+ * `data-contrast` so the verification script measures the rendered
+ * value instead of asserting this comment.
+ *
+ * No raw palette value is introduced as a surface choice here: the
+ * fields are resolved through `semantic-tokens.ts` → `tokens.ts`, and
+ * the two ink candidates are resolved the same way. Inline hex is used
+ * only for the FIXED appearance demonstration, the same showcase
+ * decision the previous version documented for its panes.
  */
 
 interface TokenEntry {
-	/** Semantic path, e.g. `accent.positive`. */
 	path: string;
-	/** Human-readable label, e.g. `Positive` / `Border subtle`. */
 	label: string;
 }
 
 /**
- * Canonical catalog. Order is editorial, not alphabetic — surface
- * tokens first, then status, then category. The order mirrors the
- * table in `src/editorial/colors.md` so a reader cross-referencing
- * the guide finds the same row.
+ * Canonical catalog for the text ledger. Order is editorial, not
+ * alphabetic — surface tokens first, then status, then category. The
+ * order mirrors the table in `src/editorial/colors.md`.
  */
 const TOKENS: ReadonlyArray<TokenEntry> = [
-	// Page surfaces (bg.*)
 	{ path: 'bg.canvas', label: 'Canvas' },
 	{ path: 'bg.surface', label: 'Surface' },
 	{ path: 'bg.subtle', label: 'Subtle' },
 	{ path: 'bg.accent', label: 'Accent fill' },
 	{ path: 'bg.inverse', label: 'Inverse' },
-	// Text (text.*)
 	{ path: 'text.default', label: 'Default' },
 	{ path: 'text.muted', label: 'Muted' },
 	{ path: 'text.accent', label: 'Accent text' },
 	{ path: 'text.inverse', label: 'Inverse' },
-	// Borders (border.*)
 	{ path: 'border.subtle', label: 'Subtle' },
 	{ path: 'border.strong', label: 'Strong' },
 	{ path: 'border.focus', label: 'Focus ring' },
-	// Accent features (accent.*)
 	{ path: 'accent.surface', label: 'Surface' },
 	{ path: 'accent.interactive', label: 'Interactive' },
 	{ path: 'accent.positive', label: 'Positive' },
 	{ path: 'accent.negative', label: 'Negative' },
 	{ path: 'accent.warning', label: 'Warning' },
-	// Category accents (accent.category.*)
 	{ path: 'accent.category.design', label: 'Design' },
 	{ path: 'accent.category.code', label: 'Code' },
 	{ path: 'accent.category.writing', label: 'Writing' },
@@ -134,26 +130,108 @@ function resolveHex(ref: string): string {
 	return palette?.[step as string]?.value ?? '';
 }
 
+function resolvePair(path: string): { lightHex: string; darkHex: string } {
+	const { lightRef, darkRef } = resolveSemanticRefs(path);
+	return { lightHex: resolveHex(lightRef), darkHex: resolveHex(darkRef) };
+}
+
+function hexToRgb(hex: string): { r: number; g: number; b: number } {
+	const value = hex.replace('#', '');
+	return {
+		r: Number.parseInt(value.slice(0, 2), 16),
+		g: Number.parseInt(value.slice(2, 4), 16),
+		b: Number.parseInt(value.slice(4, 6), 16),
+	};
+}
+
+function relativeLuminance(hex: string): number {
+	const { r, g, b } = hexToRgb(hex);
+	const channel = (value: number) => {
+		const s = value / 255;
+		return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+	};
+	return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+}
+
+function contrastRatio(a: string, b: string): number {
+	const la = relativeLuminance(a);
+	const lb = relativeLuminance(b);
+	const [hi, lo] = la > lb ? [la, lb] : [lb, la];
+	return (hi + 0.05) / (lo + 0.05);
+}
+
 /**
- * Pane chrome for each appearance, sourced through the same
- * semantic → raw resolution every swatch uses: the surface the pane
- * sits on (`bg.canvas`) and the text painted on it (`text.default`).
- * Resolved once so the light pane and the dark pane are guaranteed to
- * be a faithful rendering of the two appearances rather than a
- * hand-picked "dark-ish" colour.
+ * The two candidate inks are fixed light-appearance semantic values.
+ * They are NOT appearance-following tokens on purpose: a field always
+ * shows one fixed token value, so its label must be chosen for that
+ * value, not for the page's current theme.
  */
-const PANE = {
-	light: {
-		surface: resolveHex(resolveSemanticRefs('bg.canvas').lightRef),
-		label: resolveHex(resolveSemanticRefs('text.default').lightRef),
+const INK_CANDIDATES = [
+	{ hex: resolvePair('text.default').lightHex, variant: 'dark' as const },
+	{ hex: resolvePair('bg.surface').lightHex, variant: 'light' as const },
+];
+
+function pickInk(fieldHex: string): { hex: string; variant: 'dark' | 'light'; ratio: number } {
+	let best = {
+		hex: INK_CANDIDATES[0]?.hex ?? '#0f172a',
+		variant: INK_CANDIDATES[0]?.variant ?? ('dark' as const),
+		ratio: 0,
+	};
+	for (const candidate of INK_CANDIDATES) {
+		const ratio = contrastRatio(fieldHex, candidate.hex);
+		if (ratio > best.ratio) {
+			best = { hex: candidate.hex, variant: candidate.variant, ratio };
+		}
+	}
+	return { ...best, ratio: Number(best.ratio.toFixed(2)) };
+}
+
+const FAMILIES = [
+	{
+		id: 'design',
+		label: 'design',
+		token: 'accent.category.design',
+		note: '作品の分類は slug から決定的に導く。同じ作品は常に同じ面。',
 	},
-	dark: {
-		surface: resolveHex(resolveSemanticRefs('bg.canvas').darkRef),
-		label: resolveHex(resolveSemanticRefs('text.default').darkRef),
+	{
+		id: 'code',
+		label: 'code',
+		token: 'accent.category.code',
+		note: '分類は語と形が担う。色は補助で、単独では意味を持たせない。',
 	},
-} as const;
+	{
+		id: 'writing',
+		label: 'writing',
+		token: 'accent.category.writing',
+		note: '長文の面には色を敷かない。色は 1 語・1 行・1 印まで。',
+	},
+] as const;
+
+type FamilyId = (typeof FAMILIES)[number]['id'];
+
+const STATUS_SPECIMENS: ReadonlyArray<{
+	family: FamilyId;
+	mark: 'ok' | 'degraded' | 'unreachable';
+	label: string;
+	note: string;
+}> = [
+	{ family: 'design', mark: 'ok', label: 'Done', note: '分類 design の作品。完了は形と語で示す。' },
+	{ family: 'code', mark: 'degraded', label: 'In progress', note: '分類 code の作品。進行中も hue を足さない。' },
+	{ family: 'writing', mark: 'unreachable', label: 'Failed', note: '分類 writing の作品。失敗は形が担う。' },
+];
 
 export function ColorSwatches() {
+	return (
+		<>
+			<ClassificationFields />
+			<StatusBorrow />
+			<OperationInk />
+			<TokenLedger />
+		</>
+	);
+}
+
+function ClassificationFields() {
 	return (
 		<ul
 			className={css({
@@ -161,200 +239,349 @@ export function ColorSwatches() {
 				padding: '0',
 				listStyle: 'none',
 				display: 'grid',
-				gridTemplateColumns: {
-					base: '1fr',
-					sm: 'repeat(2, minmax(0, 1fr))',
-					// Three columns, not four: 21 tokens divide into 7 full
-					// rows, and every token path fits on one line at this
-					// width (`accent.category.writing` is the longest). The
-					// four-column grid left an orphan tile on the last row
-					// and truncated four paths.
-					lg: 'repeat(3, minmax(0, 1fr))',
-				},
-				gridAutoRows: '1fr',
-				alignItems: 'stretch',
-				gap: '3',
+				gridTemplateColumns: { base: '1fr', md: 'repeat(3, minmax(0, 1fr))' },
+				// No gap: the fields are the composition. Adjacent hues are
+				// separated by the colour change itself, never by a frame or
+				// a white gutter.
+				gap: '0',
 			})}
 		>
-			{TOKENS.map((entry) => {
-				const { lightRef, darkRef } = resolveSemanticRefs(entry.path);
+			{FAMILIES.map((family, index) => {
+				const { lightHex, darkHex } = resolvePair(family.token);
+				const onLight = pickInk(lightHex);
+				const onDark = pickInk(darkHex);
 				return (
-					<SwatchTile
-						key={entry.path}
-						path={entry.path}
-						label={entry.label}
-						lightHex={resolveHex(lightRef)}
-						darkHex={resolveHex(darkRef)}
-					/>
+					<li key={family.id} className={css({ minWidth: '0' })}>
+						<article data-colour-family={family.id} data-coloured data-hue={family.id}>
+							<div
+								data-colour-field="light"
+								data-contrast={onLight.ratio}
+								className={css({
+									display: 'grid',
+									gridTemplateRows: 'auto 1fr auto auto',
+									rowGap: '5',
+									minHeight: { base: '16rem', md: '20rem' },
+									paddingBlock: { base: '6', md: '8' },
+									paddingInline: { base: '6', md: '8' },
+								})}
+								style={{ backgroundColor: lightHex, color: onLight.hex }}
+							>
+								<div
+									className={css({
+										display: 'flex',
+										alignItems: 'center',
+										justifyContent: 'space-between',
+										gap: '4',
+										fontFamily: 'mono',
+										fontSize: 'xs',
+										letterSpacing: '0.06em',
+										textTransform: 'uppercase',
+									})}
+								>
+									<span>{String(index + 1).padStart(2, '0')} · content classification</span>
+									<StateMark kind={family.id} size="sm" />
+								</div>
+								<div
+									className={css({
+										display: 'flex',
+										flexDirection: 'column',
+										justifyContent: 'flex-end',
+										gap: '3',
+										minWidth: '0',
+									})}
+								>
+									<span
+										className={css({
+											fontFamily: 'heading',
+											fontSize: { base: '2xl', md: '3xl' },
+											fontWeight: '700',
+											lineHeight: '1.05',
+											letterSpacing: '-0.02em',
+										})}
+									>
+										{family.label}
+									</span>
+									<p
+										className={css({
+											margin: '0',
+											maxWidth: '26rem',
+											fontFamily: 'sans',
+											fontSize: 'sm',
+											lineHeight: '1.6',
+										})}
+									>
+										{family.note}
+									</p>
+								</div>
+								{/* The dark value is an INSET field, not a band on the
+								    stage: the light field stays the plate's frame,
+								    so the plate edge is always the saturated colour
+								    and the two appearances are adjacent colours
+								    inside one tile. */}
+								<div
+									data-colour-field="dark"
+									data-contrast={onDark.ratio}
+									className={css({
+										display: 'flex',
+										alignItems: 'baseline',
+										justifyContent: 'space-between',
+										gap: '4',
+										paddingBlock: '3',
+										paddingInline: '4',
+										fontFamily: 'mono',
+										fontSize: 'xs',
+										whiteSpace: 'nowrap',
+									})}
+									style={{ backgroundColor: darkHex, color: onDark.hex }}
+								>
+									<span>dark</span>
+									<code>{darkHex}</code>
+								</div>
+								<div
+									className={css({
+										display: 'flex',
+										alignItems: 'baseline',
+										justifyContent: 'space-between',
+										gap: '4',
+										fontFamily: 'mono',
+										fontSize: 'xs',
+										whiteSpace: 'nowrap',
+									})}
+								>
+									<span className={css({ overflow: 'hidden', textOverflow: 'ellipsis' })}>
+										{family.token}
+									</span>
+									<code>{lightHex}</code>
+								</div>
+							</div>
+						</article>
+					</li>
 				);
 			})}
 		</ul>
 	);
 }
 
-interface TileProps {
-	path: string;
-	label: string;
-	lightHex: string;
-	darkHex: string;
-}
-
-/**
- * One tile. The three rows are fixed (`auto 5rem auto`) so every tile
- * in a row has the same height even when a token path is long: the
- * header is exactly two single-line rows, the swatch pair is exactly
- * one fixed-height row, and the hex readout is one row.
- */
-function SwatchTile({ path, label, lightHex, darkHex }: TileProps) {
+function StatusBorrow() {
 	return (
-		<li
-			className={css({
-				display: 'grid',
-				gridTemplateRows: 'auto 5rem auto',
-				backgroundColor: 'bg.surface',
-				overflow: 'hidden',
-			})}
-		>
-			{/* Header — sits on the card fill and follows the current
-			    appearance through the real tokens: this is the part of the
-			    tile that flips when the visitor's OS goes dark. */}
-			<div
-				className={css({
-					display: 'grid',
-					gridTemplateRows: 'auto auto',
-					rowGap: '1',
-					paddingBlock: '3',
-					paddingInline: '3',
-					minWidth: '0',
-				})}
-			>
-				<span
-					className={css({
-						fontFamily: 'mono',
-						fontSize: 'xs',
-						letterSpacing: '0.04em',
-						textTransform: 'uppercase',
-						color: 'text.muted',
-						whiteSpace: 'nowrap',
-						overflow: 'hidden',
-						textOverflow: 'ellipsis',
-					})}
-				>
-					{label}
-				</span>
-				<code
-					title={path}
-					className={css({
-						fontFamily: 'mono',
-						fontSize: 'sm',
-						lineHeight: '1.3',
-						color: 'text.default',
-						whiteSpace: 'nowrap',
-						overflow: 'hidden',
-						textOverflow: 'ellipsis',
-					})}
-				>
-					{path}
-				</code>
-			</div>
-			{/* Swatch pane pair — the left half paints the token's `base`
-			    value onto the light canvas, the right half paints its
-			    `_dark` value onto the dark canvas. Both pane surfaces come
-			    from `bg.canvas`, so this is the real appearance pair and not
-			    an `bg.inverse` simulation of one. */}
-			<div className={css({ display: 'grid', gridTemplateColumns: '1fr 1fr', minHeight: '0' })}>
-				<SwatchPane variant="light" hex={lightHex} />
-				<SwatchPane variant="dark" hex={darkHex} />
-			</div>
-			{/* Token hex readout — one row, two columns, no divider. */}
-			<div
-				className={css({
-					display: 'grid',
-					gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)',
-					columnGap: '2',
-					paddingBlock: '2',
-					paddingInline: '3',
-					backgroundColor: 'bg.canvas',
-				})}
-			>
-				<code
-					className={css({
-						fontFamily: 'mono',
-						fontSize: 'xs',
-						color: 'text.default',
-						whiteSpace: 'nowrap',
-						overflow: 'hidden',
-						textOverflow: 'ellipsis',
-					})}
-				>
-					{lightHex}
-				</code>
-				<code
-					className={css({
-						fontFamily: 'mono',
-						fontSize: 'xs',
-						color: 'text.muted',
-						whiteSpace: 'nowrap',
-						overflow: 'hidden',
-						textOverflow: 'ellipsis',
-					})}
-				>
-					{darkHex}
-				</code>
-			</div>
-		</li>
-	);
-}
-
-/**
- * One half of the comparison. `variant` selects the appearance being
- * staged; `PANE` supplies that appearance's canvas and label colour.
- * Those colours are inlined as hex on purpose: they must describe one
- * *fixed* appearance, and a semantic token would follow the page's own
- * theme instead — which is exactly the fake this section used to
- * depend on.
- */
-function SwatchPane({ variant, hex }: { variant: 'light' | 'dark'; hex: string }) {
-	const pane = PANE[variant];
-	return (
-		<div
+		<section
+			aria-labelledby="design-system-colour-status"
 			className={css({
 				display: 'flex',
 				flexDirection: 'column',
-				justifyContent: 'space-between',
-				gap: '1',
-				paddingBlock: '2',
-				paddingInline: '2',
-				minWidth: '0',
+				gap: '6',
+				marginBlockStart: '10',
 			})}
-			style={{ backgroundColor: pane.surface }}
 		>
-			<span
-				aria-hidden="true"
+			<header
 				className={css({
-					fontFamily: 'mono',
-					fontSize: 'xs',
-					lineHeight: '1.2',
-					letterSpacing: '0.06em',
-					textTransform: 'uppercase',
+					display: 'flex',
+					flexDirection: 'column',
+					gap: '1',
 				})}
-				style={{ color: pane.label }}
 			>
-				{variant}
-			</span>
-			{/* Token swatch — the semantic token's own resolved value for this
-			    appearance. The hex is inlined (a deliberate showcase decision,
-			    not a component-level raw colour) so the pane reports exactly
-			    what the token resolves to in that mode. No outline: the
-			    fill is the whole statement. */}
-			<div
-				aria-hidden="true"
-				className={css({ height: '10', width: '100%' })}
-				data-token-swatch
-				data-variant={variant}
-				data-hex={hex}
-				style={{ backgroundColor: hex }}
-			/>
-		</div>
+				<h3 id="design-system-colour-status" className={specimenTitleClass}>
+					状態 — 分類の色を借りる
+				</h3>
+				<p className={specimenNoteClass}>
+					状態は形（StateMark）と語で示し、新しい hue を足しません。色はその作品の分類から借ります。
+				</p>
+			</header>
+			<ul
+				className={css({
+					margin: '0',
+					padding: '0',
+					listStyle: 'none',
+					display: 'grid',
+					gridTemplateColumns: { base: '1fr', md: 'repeat(3, minmax(0, 1fr))' },
+					columnGap: '6',
+					rowGap: '6',
+				})}
+			>
+				{STATUS_SPECIMENS.map((entry) => {
+					const family = FAMILIES.find((item) => item.id === entry.family);
+					if (!family) throw new Error(`Unknown family: ${entry.family}`);
+					const { lightHex } = resolvePair(family.token);
+					return (
+						<li key={entry.label} className={css({ minWidth: '0' })}>
+							<div
+								aria-hidden="true"
+								data-borrowed-family={entry.family}
+								data-hue={entry.family}
+								data-coloured
+								className={css({ height: '2px', marginBlockEnd: '3' })}
+								style={{ backgroundColor: lightHex }}
+							/>
+							<div className={css({ display: 'flex', flexDirection: 'column', gap: '2' })}>
+								<span
+									className={css({
+										display: 'inline-flex',
+										alignItems: 'center',
+										gap: '2',
+										fontFamily: 'sans',
+										fontSize: 'md',
+										fontWeight: '600',
+										color: 'text.default',
+									})}
+								>
+									<StateMark kind={entry.mark} size="sm" />
+									{entry.label}
+								</span>
+								<p className={specimenNoteClass}>{entry.note}</p>
+								<code
+									className={css({
+										fontFamily: 'mono',
+										fontSize: 'xs',
+										color: 'text.muted',
+									})}
+								>
+									借用: {family.token}
+								</code>
+							</div>
+						</li>
+					);
+				})}
+			</ul>
+		</section>
 	);
 }
+
+function OperationInk() {
+	return (
+		<section
+			aria-labelledby="design-system-colour-operation"
+			className={css({
+				display: 'grid',
+				gridTemplateColumns: { base: '1fr', md: 'minmax(0, 1fr) auto' },
+				columnGap: '6',
+				rowGap: '4',
+				alignItems: 'center',
+				marginBlockStart: '10',
+			})}
+		>
+			<header className={css({ display: 'flex', flexDirection: 'column', gap: '1' })}>
+				<h3 id="design-system-colour-operation" className={specimenTitleClass}>
+					操作 — 墨
+				</h3>
+				<p className={specimenNoteClass}>
+					操作は墨のまま、画面ごとに操作の hue を増やしません。色が動くのはコンテンツ側だけです。
+				</p>
+			</header>
+			<span
+				data-element="cta-ink"
+				className={css({
+					display: 'inline-flex',
+					alignItems: 'center',
+					justifyContent: 'center',
+					height: '10',
+					paddingInline: '5',
+					borderRadius: 'md',
+					backgroundColor: 'bg.inverse',
+					color: 'text.inverse',
+					fontFamily: 'sans',
+					fontSize: 'sm',
+					fontWeight: '600',
+					whiteSpace: 'nowrap',
+				})}
+			>
+				Continue
+			</span>
+		</section>
+	);
+}
+
+function TokenLedger() {
+	return (
+		<section
+			aria-labelledby="design-system-colour-ledger"
+			className={css({
+				display: 'flex',
+				flexDirection: 'column',
+				gap: '4',
+				marginBlockStart: '10',
+			})}
+		>
+			<header className={css({ display: 'flex', flexDirection: 'column', gap: '1' })}>
+				<h3 id="design-system-colour-ledger" className={specimenTitleClass}>
+					Token 台帳
+				</h3>
+				<p className={specimenNoteClass}>
+					色面として提示するのは分類の 3 系統だけです。全 semantic token の値はここで path と
+					light / dark の hex で参照できます。
+				</p>
+			</header>
+			<ul
+				className={css({
+					margin: '0',
+					padding: '0',
+					listStyle: 'none',
+					display: 'grid',
+					gridTemplateColumns: {
+						base: 'minmax(0, 1fr)',
+						sm: 'repeat(2, minmax(0, 1fr))',
+						lg: 'repeat(3, minmax(0, 1fr))',
+					},
+					columnGap: '6',
+					rowGap: '2',
+				})}
+			>
+				{TOKENS.map((entry) => {
+					const { lightHex, darkHex } = resolvePair(entry.path);
+					return (
+						<li
+							key={entry.path}
+							data-token-path={entry.path}
+							className={css({
+								display: 'grid',
+								gridTemplateColumns: 'minmax(0, 1fr) auto',
+								columnGap: '4',
+								alignItems: 'baseline',
+								minWidth: '0',
+							})}
+						>
+							<code
+								className={css({
+									fontFamily: 'mono',
+									fontSize: 'xs',
+									color: 'text.default',
+									whiteSpace: 'nowrap',
+									overflow: 'hidden',
+									textOverflow: 'ellipsis',
+								})}
+							>
+								{entry.path}
+							</code>
+							<code
+								className={css({
+									fontFamily: 'mono',
+									fontSize: 'xs',
+									color: 'text.muted',
+									whiteSpace: 'nowrap',
+								})}
+							>
+								{lightHex} / {darkHex}
+							</code>
+						</li>
+					);
+				})}
+			</ul>
+		</section>
+	);
+}
+
+const specimenTitleClass = css({
+	margin: '0',
+	fontFamily: 'mono',
+	fontSize: 'xs',
+	letterSpacing: '0.06em',
+	textTransform: 'uppercase',
+	color: 'text.muted',
+});
+
+const specimenNoteClass = css({
+	margin: '0',
+	fontFamily: 'sans',
+	fontSize: 'sm',
+	lineHeight: '1.6',
+	color: 'text.muted',
+});

@@ -43,8 +43,12 @@
 export const semanticTokens = {
 	colors: {
 		bg: {
+			// Issue #812: the light canvas is `neutral.25` (#fcfcfd), not
+			// pure white. `neutral.0` remains only as the true-white
+			// foreground (`text.inverse`) and the dark-plate knockout in
+			// `src/home/mark.tsx`; no surface role binds it.
 			canvas: {
-				value: { base: '{colors.neutral.0}', _dark: '{colors.charcoal.950}' },
+				value: { base: '{colors.neutral.25}', _dark: '{colors.charcoal.950}' },
 			},
 			surface: {
 				value: { base: '{colors.neutral.50}', _dark: '{colors.charcoal.900}' },

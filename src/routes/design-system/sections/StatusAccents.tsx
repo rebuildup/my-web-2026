@@ -1,25 +1,28 @@
-import { css, cx } from '../../../../styled-system/css';
+import { css } from '../../../../styled-system/css';
 import { Badge } from '../../../editorial/primitives/Badge';
+import { StateMark } from '../../../editorial/primitives/StateMark';
 
 /**
- * StatusAccents — `positive / negative / warning` status badges
- * paired with the four content-category left-border treatments.
+ * StatusAccents — `positive / negative / warning` status specimens
+ * paired with the four content-category treatments.
  *
- * The status badges use the existing `Badge` primitive with a
- * tone mapping that consumes the semantic accent tokens directly
- * (see below). The category left-border cards use a 4px border
- * on the inline-start edge painted by the category token — this is
- * the same left-border pattern the portfolio cards use to identify
- * their first facet.
+ * Issue #812 (owner feedback, 2026-11-02): the previous version used
+ * colour as the only difference between identical shapes — three
+ * status headings painted in three hues, and four category cards whose
+ * only difference was a 4px left-border hue. That is the "same shape,
+ * only the hue changed" expression the owner rejected. The status and
+ * category are now carried by form (`StateMark` silhouette) and word
+ * first; colour is a secondary mark beside them, not the identifier.
+ * The card chrome (white canvas fill, hairline outline) is gone, so
+ * the section also stops using pure white as a surface.
  *
  * Tokens consumed:
  *
- *   - `accent.positive`              OK / live status foreground.
- *   - `accent.negative`              error / unreachable foreground.
- *   - `accent.warning`               degraded status foreground.
+ *   - `accent.positive`              OK / live status mark.
+ *   - `accent.negative`              error / unreachable status mark.
+ *   - `accent.warning`               degraded status mark.
  *   - `accent.category.{design,code,writing,tool}`
- *                                   content-category identifier.
- *   - `border.subtle`                card outline.
+ *                                   content-category mark.
  */
 
 export function StatusAccents() {
@@ -43,22 +46,25 @@ function StatusRow() {
 			token: 'accent.positive',
 			role: 'OK / live',
 			label: 'Live',
-			note: 'Running, healthy, available — green.',
+			note: 'Running, healthy, available — shown by the disc and the word.',
 			tone: 'positive',
+			mark: 'ok',
 		},
 		{
 			token: 'accent.negative',
 			role: 'Error / unreachable',
 			label: 'Error',
-			note: 'Service down, build failed — red.',
+			note: 'Service down, build failed — shown by the cross and the word.',
 			tone: 'negative',
+			mark: 'unreachable',
 		},
 		{
 			token: 'accent.warning',
 			role: 'Degraded',
 			label: 'Degraded',
-			note: 'Partially healthy, needs attention — amber.',
+			note: 'Partially healthy, needs attention — shown by the triangle.',
 			tone: 'warning',
+			mark: 'degraded',
 		},
 	];
 	return (
@@ -69,7 +75,6 @@ function StatusRow() {
 				flexDirection: 'column',
 				gap: '3',
 				paddingBlock: '4',
-				borderTop: '1px solid {colors.border.subtle}',
 			})}
 		>
 			<header
@@ -98,8 +103,9 @@ function StatusRow() {
 						color: 'text.muted',
 					})}
 				>
-					Three status accents — positive / negative / warning. Foreground contrast 4.5 : 1 以上
-					(WCAG AA) を `bg.canvas` の light / dark 両 appearance で満たします。
+					Three status accents — positive / negative / warning. The state is carried by
+					the mark and the word; the colour is a secondary mark beside them, never the
+					identifier.
 				</p>
 			</header>
 			<ul
@@ -128,6 +134,7 @@ interface StatusEntry {
 	label: string;
 	note: string;
 	tone: 'positive' | 'negative' | 'warning';
+	mark: 'ok' | 'unreachable' | 'degraded';
 }
 
 const STATUS_FG = {
@@ -143,13 +150,7 @@ function StatusTile({ entry }: { entry: StatusEntry }) {
 				display: 'flex',
 				flexDirection: 'column',
 				gap: '3',
-				paddingBlock: '6',
-				paddingInline: '6',
-				borderRadius: 'md',
-				borderWidth: '1px',
-				borderStyle: 'solid',
-				borderColor: 'border.subtle',
-				backgroundColor: 'bg.canvas',
+				paddingBlock: '2',
 			})}
 			data-status-token={entry.token}
 		>
@@ -165,6 +166,9 @@ function StatusTile({ entry }: { entry: StatusEntry }) {
 			<h3
 				className={css({
 					margin: '0',
+					display: 'flex',
+					alignItems: 'center',
+					gap: '2',
 					fontFamily: 'heading',
 					fontSize: 'xl',
 					fontWeight: '700',
@@ -172,7 +176,10 @@ function StatusTile({ entry }: { entry: StatusEntry }) {
 					letterSpacing: '-0.01em',
 				})}
 			>
-				<span className={STATUS_FG[entry.tone]}>{entry.label}</span>
+				<span className={STATUS_FG[entry.tone]}>
+					<StateMark kind={entry.mark} size="sm" />
+				</span>
+				{entry.label}
 			</h3>
 			<p
 				className={css({
@@ -185,13 +192,7 @@ function StatusTile({ entry }: { entry: StatusEntry }) {
 			>
 				{entry.note}
 			</p>
-			<footer
-				className={css({
-					marginBlockStart: 'auto',
-					paddingBlockStart: '3',
-					borderTop: '1px solid {colors.border.subtle}',
-				})}
-			>
+			<footer className={css({ marginBlockStart: 'auto', paddingBlockStart: '2' })}>
 				<code
 					className={css({
 						fontFamily: 'mono',
@@ -216,16 +217,15 @@ interface CategoryEntry {
 }
 
 /**
- * Per-family left-border colour map. Each entry maps the family
- * name to the literal semantic token path so Panda's
- * `borderInlineStartColor` accepts the value statically
- * (dynamic template strings are not a supported token path).
+ * Per-family mark colour. The colour is applied to the StateMark only
+ * (a secondary mark beside the word), never to the label text and
+ * never to a border that substitutes shape for hue.
  */
-const CATEGORY_BORDER = {
-	design: css({ borderInlineStartColor: 'accent.category.design' }),
-	code: css({ borderInlineStartColor: 'accent.category.code' }),
-	writing: css({ borderInlineStartColor: 'accent.category.writing' }),
-	tool: css({ borderInlineStartColor: 'accent.category.tool' }),
+const CATEGORY_MARK = {
+	design: css({ color: 'accent.category.design' }),
+	code: css({ color: 'accent.category.code' }),
+	writing: css({ color: 'accent.category.writing' }),
+	tool: css({ color: 'accent.category.tool' }),
 } as const;
 
 function CategoryRow() {
@@ -233,25 +233,25 @@ function CategoryRow() {
 		{
 			token: 'accent.category.design',
 			label: 'Design',
-			note: 'Pink. Portfolio facet が design 起点の作品、 左border で識別。',
+			note: '分類は diamond の形と語で示す。色は補助。',
 			family: 'design',
 		},
 		{
 			token: 'accent.category.code',
 			label: 'Code',
-			note: 'Cyan. Portfolio facet が develop 起点の作品、 実装寄りの surface で識別。',
+			note: '分類は square の形と語で示す。色は補助。',
 			family: 'code',
 		},
 		{
 			token: 'accent.category.writing',
 			label: 'Writing',
-			note: 'Yellow-brown. Portfolio facet が other / 散文寄りの作品。',
+			note: '分類は stacked bars の形と語で示す。色は補助。',
 			family: 'writing',
 		},
 		{
 			token: 'accent.category.tool',
 			label: 'Tool',
-			note: 'Indigo. Tool surface の category tag、 portfolio facet が video の作品。',
+			note: '分類は chevron の形と語で示す。色は補助。',
 			family: 'tool',
 		},
 	];
@@ -263,7 +263,6 @@ function CategoryRow() {
 				flexDirection: 'column',
 				gap: '3',
 				paddingBlock: '4',
-				borderTop: '1px solid {colors.border.subtle}',
 			})}
 		>
 			<header
@@ -292,8 +291,8 @@ function CategoryRow() {
 						color: 'text.muted',
 					})}
 				>
-					Content category の 4 色。 同程度の彩度 × 異なる hue (pink ≈ 330°, cyan ≈ 190°, yellow ≈
-					50°, indigo ≈ 240°) で一目で区別できます。
+					Content category の 4 系統。形（StateMark）と語で分類し、色は補助の印として添えます。
+					同じ形の色だけを変える表現は使いません。
 				</p>
 			</header>
 			<ul
@@ -319,38 +318,19 @@ function CategoryRow() {
 function CategoryCard({ entry }: { entry: CategoryEntry }) {
 	return (
 		<article
-			/*
-			 * The 4px inline-start rule lives on THIS element, so the
-			 * category colour has to be set here too. It used to be set
-			 * on the inner div, which carries no border width, so the
-			 * rule painted `border.subtle` and the category identifier
-			 * never showed (Issue #290). Panda emits the `border-inline
-			 * -start-color` longhand after the `border-color` shorthand
-			 * in the utilities layer, so the category class wins.
-			 */
-			className={cx(
-				css({
-					display: 'flex',
-					flexDirection: 'column',
-					gap: '2',
-					paddingBlock: '4',
-					paddingInline: '6',
-					borderRadius: 'md',
-					borderWidth: '1px',
-					borderStyle: 'solid',
-					borderColor: 'border.subtle',
-					backgroundColor: 'bg.canvas',
-					borderInlineStartWidth: '4px',
-				}),
-				CATEGORY_BORDER[entry.family],
-			)}
+			className={css({
+				display: 'flex',
+				flexDirection: 'column',
+				gap: '2',
+				paddingBlock: '2',
+			})}
 			data-category-token={entry.token}
 		>
 			<div>
 				<header
 					className={css({
 						display: 'flex',
-						alignItems: 'baseline',
+						alignItems: 'center',
 						justifyContent: 'space-between',
 						gap: '3',
 						paddingBlock: '1',
@@ -359,6 +339,9 @@ function CategoryCard({ entry }: { entry: CategoryEntry }) {
 					<h3
 						className={css({
 							margin: '0',
+							display: 'flex',
+							alignItems: 'center',
+							gap: '2',
 							fontFamily: 'heading',
 							fontSize: 'lg',
 							fontWeight: '700',
@@ -366,6 +349,9 @@ function CategoryCard({ entry }: { entry: CategoryEntry }) {
 							letterSpacing: '-0.01em',
 						})}
 					>
+						<span className={CATEGORY_MARK[entry.family]}>
+							<StateMark kind={entry.family} size="sm" />
+						</span>
 						{entry.label}
 					</h3>
 					<code

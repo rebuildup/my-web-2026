@@ -52,7 +52,7 @@
 			"source": {
 				"canonical_repo": "https://github.com/rebuildup/readmark.git",
 				"submodule_path": "external/readmark",
-				"pinned_sha": "906c90e57e51f1d7b3fe739f085cf9978445c0fb",
+				"pinned_sha": "4219f1251e6315504740163497e0fbf81b56c385",
 				"branch": "main"
 			},
 			"build": {
@@ -69,13 +69,17 @@
 					"referrer_policy": "no-referrer"
 				},
 				"privacy": {
-					"third_party_origins": [],
-					"basis": "measured at pinned readmark 906c90e: no external origin in index.html or src/**; re-measure after a bump"
+					"third_party_origins": ["https://fonts.googleapis.com", "https://fonts.gstatic.com"],
+					"purpose": {
+						"ja": "読み込みを開始すると、埋め込み中の readmark が Google Fonts から web フォント（Noto Sans JP・Zen Kaku Gothic New）を取得します。取得するのはこのフォントだけで、読む文書やライブラリの内容が外部へ送信されることはありません。",
+						"en": "Once the load starts, the embedded readmark fetches web fonts (Noto Sans JP and Zen Kaku Gothic New) from Google Fonts. That font fetch is the only outbound contact; documents and library contents never leave the browser."
+					},
+					"basis": "measured at pinned readmark 4219f12 (Issue #786): inside a sandbox=\"allow-scripts\" frame the build contacts exactly https://fonts.googleapis.com and https://fonts.gstatic.com (index.html preconnect + stylesheet; fonts served from the Google CSS); src/** carries no other external origin; re-measure after a bump"
 				}
 			},
 			"classification": "same_origin_static",
 			"license": "MIT",
-			"notes": "PDF reading MVP (Dexie local-first + pdfjs-dist 5.x + React Router). Uses bun as package manager. COOP/COEP headers required for SharedArrayBuffer pdfjs decode — host already serves https via rebuildup.dev canonical origin, so headers are deployable."
+			"notes": "PDF reading MVP (Dexie local-first + pdfjs-dist 5.x + React Router). Uses bun as package manager. COOP/COEP headers required for SharedArrayBuffer pdfjs decode — host already serves https via rebuildup.dev canonical origin, so headers are deployable. Embed storage (Issue #786): the sandboxed frame has an opaque origin, so every browser storage API is denied; readmark runs its session-only fallback (rebuildup/readmark#84) — the library works for the tab and forgets on reload, and the UI says so on screen."
 		},
 		{
 			"slug": "text-counter",

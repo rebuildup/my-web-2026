@@ -52,7 +52,7 @@
 			}
 		},
 		"readmark": {
-			"pinned_sha": "906c90e57e51f1d7b3fe739f085cf9978445c0fb",
+			"pinned_sha": "4219f1251e6315504740163497e0fbf81b56c385",
 			"license": {
 				"status": "verified",
 				"evidence_file": "LICENSE",
@@ -62,18 +62,43 @@
 			"dependencies": {
 				"status": "verified",
 				"lockfile": "bun.lock",
-				"lockfile_sha256": "695c41bbf1f06c5b0452cbbd9939e44eb27f1716f9a2ea29fc6fae618bee2546",
-				"runtime": ["dexie", "pdfjs-dist", "react", "react-dom", "react-router-dom", "zustand"]
+				"lockfile_sha256": "bab81e68a8993fc23ec5ef0f9a4c0d862b28ddaa293822f41fc1b2004b54e656",
+				"runtime": [
+					"dexie",
+					"fake-indexeddb",
+					"pdfjs-dist",
+					"react",
+					"react-dom",
+					"react-router-dom",
+					"zustand"
+				]
 			},
 			"outbound": {
 				"observed": true,
 				"hosts": [
+					"${d}",
+					"${e}",
+					"${h}",
+					"a",
+					"b",
 					"bit.ly",
+					"creativecommons.org",
+					"example.com",
+					"fonts.googleapis.com",
+					"fonts.gstatic.com",
+					"foo.bar",
+					"github.com",
 					"localhost",
+					"ns.adobe.com",
 					"react.dev",
 					"reactrouter.com",
+					"scripts.sil.org",
 					"tinyurl.com",
-					"www.w3.org"
+					"www.apache.org",
+					"www.w3.org",
+					"www.xfa.org",
+					"x",
+					"xn--e1aybc"
 				]
 			}
 		},

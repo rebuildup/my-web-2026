@@ -539,6 +539,7 @@
 				"identifier": false,
 				"files": [
 					"external/prototype/index.html",
+					"external/readmark/index.html",
 					"src/http/content-security-policy.ts",
 					"src/routes/__root.tsx",
 					"src/tools/embed-consent-notice.stories.tsx",
@@ -555,6 +556,15 @@
 				]
 			},
 			{
+				"url": "https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap",
+				"host": "fonts.googleapis.com",
+				"kind": "external",
+				"identifier": false,
+				"files": [
+					"external/readmark/index.html"
+				]
+			},
+			{
 				"url": "https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;600;700&family=Zen+Kaku+Gothic+New:wght@400;600;700&display=swap",
 				"host": "fonts.googleapis.com",
 				"kind": "external",
@@ -564,12 +574,22 @@
 				]
 			},
 			{
+				"url": "https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&display=swap",
+				"host": "fonts.googleapis.com",
+				"kind": "external",
+				"identifier": false,
+				"files": [
+					"external/readmark/index.html"
+				]
+			},
+			{
 				"url": "https://fonts.gstatic.com",
 				"host": "fonts.gstatic.com",
 				"kind": "external",
 				"identifier": false,
 				"files": [
 					"external/prototype/index.html",
+					"external/readmark/index.html",
 					"src/http/content-security-policy.ts",
 					"src/routes/__root.tsx",
 					"src/tools/embed-consent-notice.stories.tsx",
@@ -1282,13 +1302,27 @@
 	"approvedTransition": {
 		"addedPublicUrls": [],
 		"removedPublicUrls": [],
-		"addedExternalUrls": [],
+		"addedExternalUrls": [
+			"https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap",
+			"https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&display=swap"
+		],
 		"removedExternalUrls": [],
 		"addedExternalHosts": [],
 		"removedExternalHosts": [],
 		"addedBoundaryPrefixes": [],
 		"removedBoundaryPrefixes": [],
 		"classificationChanges": [],
-		"findings": []
+		"findings": [
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap"
+			},
+			{
+				"code": "W002 external-url-added",
+				"severity": "warn",
+				"message": "External URL added: https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&display=swap"
+			}
+		]
 	}
 }

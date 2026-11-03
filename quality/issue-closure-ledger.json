@@ -2925,6 +2925,31 @@
 			"action": "kept-closed",
 			"note": "受け入れ条件 4 点の証跡: (1) derived window に新しい close（#808）を 1 件足しても issue:closure:check が exit 0 で通る。(2) 2026-10-31 の 132 件は population: 132 の frozen window として保持され、削減・水増しできない。(3) R005 の新しい意味は check-issue-closure-remote.test.mjs の「recording a new close in the derived window is not R005」ほかで固定。(4) runbook §4.1 の window 表と §5 step 3 が「新しい close をどの窓にどう記録するか」を記述。",
 			"missing": null
+		},
+		{
+			"issue": 870,
+			"title": "feat(portfolio): 旧サイトの YouTube 動画 44 件に再生導線を作る（click-to-load・第三者要求 0 から）",
+			"closedAt": "2026-11-03",
+			"window": "tracked",
+			"state": "implemented-and-verified",
+			"closure": "supported",
+			"evidence": [
+				"#873",
+				"3045f24f",
+				"src/portfolio/video-facade.ts",
+				"src/portfolio/components/PortfolioVideoFacade.tsx",
+				"src/portfolio/video-facade.test.ts",
+				"src/portfolio/components/PortfolioVideoFacade.client.test.tsx",
+				"docs/verification/portfolio/video-facade.md",
+				"docs/verification/portfolio/video-facade/measurement-summary.json"
+			],
+			"decision": null,
+			"recordedBy": "agent",
+			"ownerConfirmation": "unconfirmed",
+			"ownerReference": null,
+			"action": "closed",
+			"note": "PR #873（merge 3045f24f）が release-0-8-1 に着地。受入条件 2-7 はテスト・実測記録・WebP と CI で満たした。条件 1「初期表示の第三者要求 0 件」は、動画起因の要求が押下前 0 件であることを Playwright の request 観測で記録した（YouTube 系 origin 0 件、iframe 0 個）。ただし同一ページから変更前より存在する Google Fonts への 32〜34 件の要求が出るため、字義どおりの「第三者要求 0」ではない。この差は docs/verification/portfolio/video-facade.md §4.1 と Issue コメントに明記し、字義どおりの 0 件化は #876（フォント自己ホスト）で追跡する。",
+			"missing": null
 		}
 	]
 }

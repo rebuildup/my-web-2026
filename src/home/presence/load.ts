@@ -16,6 +16,7 @@
  * degrade to unavailable.
  */
 
+import { createServerFn } from '@tanstack/react-start';
 import type { DiscordPresenceCard } from './reader';
 import { loadDiscordPresenceCardFromSource } from './reader';
 
@@ -26,14 +27,23 @@ const MAX_AGE_MS = 15 * 60 * 1000; // 15 minutes
  * Loads the Discord presence card for the home page.
  * Returns a DiscordPresenceCard (available=true or false).
  * Never throws — failures are encoded in the card's available=false.
+ *
+ * This MUST stay a `createServerFn`: a plain exported function would
+ * run isomorphically, so the route loader would pull `reader.ts`,
+ * `types.ts` and the `discord-presence.json` chunk into the client
+ * bundle on every route (the `/` route module lives in the entry
+ * chunk). The server-fn boundary keeps the snapshot read server-side,
+ * which is what the docstring above promises.
  */
-export async function getDiscordPresence(): Promise<DiscordPresenceCard> {
-	const { default: json } = await import('./discord-presence.json', {
-		with: { type: 'json' },
-	});
-	const source = { read: async () => JSON.stringify(json) };
-	return loadDiscordPresenceCardFromSource(source, {
-		expectedUserId: EXPECTED_USER_ID,
-		maxAgeMs: MAX_AGE_MS,
-	});
-}
+export const getDiscordPresence = createServerFn({ method: 'GET' }).handler(
+	async (): Promise<DiscordPresenceCard> => {
+		const { default: json } = await import('./discord-presence.json', {
+			with: { type: 'json' },
+		});
+		const source = { read: async () => JSON.stringify(json) };
+		return loadDiscordPresenceCardFromSource(source, {
+			expectedUserId: EXPECTED_USER_ID,
+			maxAgeMs: MAX_AGE_MS,
+		});
+	},
+);

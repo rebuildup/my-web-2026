@@ -68,6 +68,27 @@ export function CommissionPage() {
 					<Badge>アプリケーション開発</Badge>
 					<Badge>映像制作</Badge>
 				</Cluster>
+				{/* Issue #1341 — the intake status IS the protagonist
+				    (the parked fact is why the page exists), so the hero
+				    carries the same sentence the Status section below
+				    expands. No new claim: the wording is the StatusSection
+				    line verbatim, and the detail stays below. */}
+				<p
+					className={css({
+						display: 'flex',
+						alignItems: 'center',
+						gap: '3',
+						margin: '0',
+						marginBlockStart: '8',
+						fontFamily: 'sans',
+						fontSize: 'lg',
+						fontWeight: '600',
+						color: 'text.default',
+					})}
+				>
+					<StateMark kind="degraded" size="sm" />
+					現在、制作依頼の受付は休止しています。
+				</p>
 			</PageSection>
 			<main id="main">
 				<StatusSection />

@@ -1,7 +1,7 @@
 import { css, cx } from '../../../styled-system/css';
 import { Button } from '../../editorial/primitives/Button';
 import { Cluster, listResetClassName } from '../../editorial/primitives/Flow';
-import { Split } from '../../editorial/primitives/Grid';
+import { Grid, Split } from '../../editorial/primitives/Grid';
 import { PageSection } from '../../editorial/primitives/PageSection';
 import { SectionHeading } from '../../editorial/primitives/SectionHeading';
 import {
@@ -95,7 +95,7 @@ import type { DesignSystemTokenData } from './tokens';
 export function DesignSystemPage({ tokenData }: { tokenData: DesignSystemTokenData }) {
 	return (
 		<>
-			<Hero />
+			<Hero tokenData={tokenData} />
 			<main id="design-system-main">
 				<ColorSection tokenData={tokenData} />
 				<TypographySection />
@@ -113,7 +113,7 @@ export function DesignSystemPage({ tokenData }: { tokenData: DesignSystemTokenDa
 	);
 }
 
-function Hero() {
+function Hero({ tokenData }: { tokenData: DesignSystemTokenData }) {
 	return (
 		<PageSection rhythm="hero" hero="statement" labelledBy="design-system-hero-title">
 			<Split rowGap="10" className={css({ alignItems: 'start' })}>
@@ -189,6 +189,14 @@ function Hero() {
 					</p>
 				</div>
 			</Split>
+			{/* Issue #1341 — field-tone hero band: the page's protagonist
+			    is the token layer itself, so the entry carries the three
+			    approved classification fields (the same `accent.field.*`
+			    values + `mono.ink.onColour` ink the Colour section
+			    specimens use) as a compact plate before the section
+			    index. The plate is decorative evidence — the measured
+			    specimens stay in section 01. */}
+			<FieldPlate tokenData={tokenData} />
 			{/* Issue #1298 — wayfinding for a 24k px specimen: the audit
 			    flagged the page as too large to scan, so the entry now
 			    carries a compact index of every section. Compression or
@@ -196,6 +204,69 @@ function Hero() {
 			    #1266 §8.3); this is the navigation half only. */}
 			<SectionIndex />
 		</PageSection>
+	);
+}
+
+/**
+ * The hero's field-tone plate (Issue #1341): the three classification
+ * colour fields as one band. Values come from the server-resolved
+ * `tokenData` — `accent.field.<id>` for the ground and
+ * `mono.ink.onColour` for the ink, the same approved pairing the
+ * Colour section measures — so the plate can never drift from the
+ * tokens it claims to show. English mono labels only: the specimen
+ * names are token paths, not prose.
+ */
+function FieldPlate({ tokenData }: { tokenData: DesignSystemTokenData }) {
+	return (
+		<Grid columns={3} gap="2" className={css({ marginBlockStart: '10' })}>
+			{tokenData.families.map((family) => (
+				<div
+					key={family.id}
+					className={css({
+						display: 'flex',
+						flexDirection: 'column',
+						justifyContent: 'space-between',
+						gap: '4',
+						minHeight: '28',
+						paddingBlock: '6',
+						paddingInline: '6',
+						borderRadius: 'md',
+					})}
+					style={{ backgroundColor: family.fieldHex, color: tokenData.onColourHex }}
+				>
+					<span
+						className={css({
+							fontFamily: 'mono',
+							fontSize: 'xs',
+							letterSpacing: '0.08em',
+							textTransform: 'uppercase',
+						})}
+					>
+						content classification
+					</span>
+					<span
+						className={css({
+							fontFamily: 'heading',
+							fontSize: { base: '3xl', md: '4xl' },
+							fontWeight: '700',
+							lineHeight: '1.05',
+							letterSpacing: '-0.02em',
+						})}
+					>
+						{family.id}
+					</span>
+					<code
+						className={css({
+							fontFamily: 'mono',
+							fontSize: 'xs',
+							overflowWrap: 'anywhere',
+						})}
+					>
+						{family.fieldToken}
+					</code>
+				</div>
+			))}
+		</Grid>
 	);
 }
 

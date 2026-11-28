@@ -77,7 +77,7 @@
 		"ogUrl": "https://rebuildup.dev/links"
 	},
 	"/now": {
-		"ogDescription": "続けているプロジェクトの全件一覧。開始日・最終更新・活動量を出所付きで掲載しています。",
+		"ogDescription": "続けているプロジェクトと、最近動いたリポジトリ。いま注力しているものから、値の出所（手書き / git / GitHub）まで掲載しています。",
 		"ogTitle": "現在地 / Where I am now — rebuildup.dev",
 		"ogType": "website",
 		"ogUrl": "https://rebuildup.dev/now"

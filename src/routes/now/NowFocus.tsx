@@ -1,6 +1,6 @@
-import { css } from '../../../styled-system/css';
+import { css, cx } from '../../../styled-system/css';
 import { Stack, listResetClassName } from '../../editorial/primitives/Flow';
-import { Grid, GridItem } from '../../editorial/primitives/Grid';
+import { Grid } from '../../editorial/primitives/Grid';
 import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
 import { TextLink } from '../../editorial/primitives/TextLink';
 import { ARROW_FORWARD_PATH } from '../../editorial/primitives/material-symbol-paths';
@@ -11,18 +11,22 @@ import { PortfolioMediaFigure } from '../../portfolio/components/PortfolioMedia'
 import { NOW_FOCUS_LIMIT, type NowFocusItem, nowFocusLevelLabel } from './focus';
 
 /**
- * NowFocus — the `/now` "いまの焦点 / In focus" band (Issue #1316).
+ * NowFocus — the `/now` "いまの焦点 / In focus" protagonist
+ * (Issue #1316 band; promoted to the first view by Issue #1340).
  *
  * The page's job is to say what the owner is focused on NOW, and the
- * enumeration below only proves it exists. This band is the editorial
- * answer: the records the owner marked 主軸 / 並行, presented as
- * features — name at display scale, the status sentence as the lead,
- * the measured facts compressed to one strip — with the portfolio
- * cover as evidence where a case study is mapped
+ * enumeration below only proves it exists. This module is the
+ * editorial answer: the records the owner marked 主軸 / 並行, with
+ * the portfolio cover as evidence where a case study is mapped
  * (`NOW_FOCUS_PORTFOLIO_SLUGS`). A record without evidence keeps its
- * slot as a typographic plate at the SAME 16/9 frame, so the band
+ * slot as a typographic plate at the SAME 16/9 frame, so the roster
  * never reflows around missing imagery and never borrows an unrelated
  * cover to look complete.
+ *
+ * `NowFocusGrid` is the wave-3 arrangement — a media roster that IS
+ * the page's first view (`NowHero`). The wave-2 reading-row band was
+ * removed when the roster moved up; the shared pieces (`FocusMedia`,
+ * `FocusFacts`, the plate) are unchanged.
  *
  * Everything here is presentation: the selection rule lives in
  * `./focus.ts`, the records in `home/current`, the covers in
@@ -35,35 +39,6 @@ export interface NowFocusProps {
 }
 
 const FOCUS_MEDIA_RATIO = '16 / 9';
-
-const itemClassName = /* @__PURE__ */ css({
-	paddingBlock: '8',
-	borderBlockStart: '1px solid {colors.border.subtle}',
-	'&:first-child': {
-		borderBlockStart: 'none',
-		paddingBlockStart: '0',
-	},
-});
-
-const nameClassName = /* @__PURE__ */ css({
-	margin: '0',
-	fontFamily: 'heading',
-	fontSize: '3xl',
-	fontWeight: '700',
-	color: 'text.default',
-	lineHeight: '1.15',
-	letterSpacing: '-0.02em',
-});
-
-const statusClassName = /* @__PURE__ */ css({
-	margin: '0',
-	marginBlockStart: '4',
-	fontFamily: 'sans',
-	fontSize: 'lg',
-	lineHeight: '1.7',
-	color: 'text.default',
-	maxWidth: '34rem',
-});
 
 const levelTagClassName = /* @__PURE__ */ css({
 	fontFamily: 'sans',
@@ -159,7 +134,7 @@ const plateNoteClassName = /* @__PURE__ */ css({
  * separated by a hairline dot. A record with no measured facts
  * renders no strip at all.
  */
-function FocusFacts({ record, today }: { record: CurrentProjectRecord; today: string }) {
+export function FocusFacts({ record, today }: { record: CurrentProjectRecord; today: string }) {
 	const rows = metaRows(record, today);
 	if (rows.length === 0) return null;
 	return (
@@ -176,7 +151,7 @@ function FocusFacts({ record, today }: { record: CurrentProjectRecord; today: st
 	);
 }
 
-function FocusMedia({ item, eager }: { item: NowFocusItem; eager: boolean }) {
+export function FocusMedia({ item, eager }: { item: NowFocusItem; eager: boolean }) {
 	const { record, cover } = item;
 	if (cover?.media) {
 		return (
@@ -203,7 +178,45 @@ function FocusMedia({ item, eager }: { item: NowFocusItem; eager: boolean }) {
 	);
 }
 
-function FocusItem({
+/* -------------------------------------------------------------------------- */
+/* NowFocusGrid — the hero roster (Issue #1340)                               */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * The `/now` first-view protagonist: the focus selection as a media
+ * roster — cover (or honest plate) on top, name at card scale, the
+ * compressed fact strip and the record's own links below. Same
+ * records, same evidence rules and the same `now-focus-*` hooks as
+ * the feature band; only the arrangement changes, from reading rows
+ * to a shelf the first view can be recognised by.
+ */
+const cardClassName = /* @__PURE__ */ css({
+	display: 'flex',
+	flexDirection: 'column',
+	gap: '4',
+	minWidth: '0',
+});
+
+const cardNameClassName = /* @__PURE__ */ css({
+	margin: '0',
+	fontFamily: 'heading',
+	fontSize: 'xl',
+	fontWeight: '700',
+	color: 'text.default',
+	lineHeight: '1.25',
+	letterSpacing: '-0.01em',
+});
+
+const cardStatusClassName = /* @__PURE__ */ css({
+	margin: '0',
+	fontFamily: 'sans',
+	fontSize: 'sm',
+	lineHeight: '1.6',
+	color: 'text.default',
+	textWrap: 'pretty',
+});
+
+function FocusCard({
 	item,
 	today,
 	index,
@@ -215,52 +228,54 @@ function FocusItem({
 	const { record, cover } = item;
 	const levelLabel = nowFocusLevelLabel(record);
 	return (
-		<li data-testid="now-focus-item" data-project-id={record.id} className={itemClassName}>
-			<Grid template="12" gap="4" columnGap={{ base: '4', lg: '6' }}>
-				<GridItem span={{ base: 12, lg: 5 }} start={{ base: 1, lg: 1 }}>
-					<div>
-						{levelLabel ? (
-							<span data-testid="now-focus-level" className={levelTagClassName}>
-								{levelLabel}
-							</span>
-						) : null}
-						<h3 className={nameClassName}>{record.name}</h3>
-					</div>
-					<p lang="ja" className={statusClassName}>
-						{record.statusJa}
-					</p>
-					<FocusFacts record={record} today={today} />
-					<div className={linkRowClassName}>
-						{record.link ? (
-							<TextLink href={record.link.href} variant="standalone">
-								<span>{record.link.label}</span>
-								<MaterialSymbol d={ARROW_FORWARD_PATH} size={16} />
-							</TextLink>
-						) : null}
-						{cover ? (
-							<TextLink href={`/portfolio/${cover.slug}`} variant="standalone">
-								<span>case study を読む</span>
-								<MaterialSymbol d={ARROW_FORWARD_PATH} size={16} />
-							</TextLink>
-						) : null}
-					</div>
-				</GridItem>
-				<GridItem span={{ base: 12, lg: 6 }} start={{ base: 1, lg: 7 }}>
-					<FocusMedia item={item} eager={index === 0} />
-				</GridItem>
-			</Grid>
+		<li data-testid="now-focus-item" data-project-id={record.id} className={cardClassName}>
+			<FocusMedia item={item} eager={index === 0} />
+			<Stack gap="3" className={css({ minWidth: '0' })}>
+				<div>
+					{levelLabel ? (
+						<span data-testid="now-focus-level" className={levelTagClassName}>
+							{levelLabel}
+						</span>
+					) : null}
+					<h3 className={cardNameClassName}>{record.name}</h3>
+				</div>
+				<p lang="ja" className={cardStatusClassName}>
+					{record.statusJa}
+				</p>
+				<FocusFacts record={record} today={today} />
+				<div className={linkRowClassName}>
+					{record.link ? (
+						<TextLink href={record.link.href} variant="standalone">
+							<span>{record.link.label}</span>
+							<MaterialSymbol d={ARROW_FORWARD_PATH} size={16} />
+						</TextLink>
+					) : null}
+					{cover ? (
+						<TextLink href={`/portfolio/${cover.slug}`} variant="standalone">
+							<span>case study を読む</span>
+							<MaterialSymbol d={ARROW_FORWARD_PATH} size={16} />
+						</TextLink>
+					) : null}
+				</div>
+			</Stack>
 		</li>
 	);
 }
 
-export function NowFocus({ items, today }: NowFocusProps) {
+export function NowFocusGrid({ items, today }: NowFocusProps) {
 	if (items.length === 0) return null;
 	return (
-		<Stack as="ul" gap="0" data-testid="now-focus-list" className={listResetClassName}>
+		<Grid
+			as="ul"
+			columns={3}
+			gap="6"
+			data-testid="now-focus-grid"
+			className={cx(listResetClassName, css({ margin: '0', padding: '0' }))}
+		>
 			{items.slice(0, NOW_FOCUS_LIMIT).map((item, index) => (
-				<FocusItem key={item.record.id} item={item} today={today} index={index} />
+				<FocusCard key={item.record.id} item={item} today={today} index={index} />
 			))}
 			{/* C-8 — the rendered set is bounded by the focus limit. */}
-		</Stack>
+		</Grid>
 	);
 }

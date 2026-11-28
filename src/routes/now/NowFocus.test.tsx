@@ -2,11 +2,11 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import type { CurrentProjectRecord, ProjectFact } from '../../home/current/types';
 import type { PortfolioMedia } from '../../portfolio/schema';
+import { NowFocusGrid } from './NowFocus';
 import type { NowFocusItem } from './focus';
-import { NowFocus } from './NowFocus';
 
 /**
- * The `/now` focus band (Issue #1316).
+ * The `/now` focus roster grid (Issue #1316; grid Issue #1340).
  *
  * `renderToStaticMarkup` is the shipped SSR path, so these assertions
  * pin what a browser receives: a mapped case study renders its cover
@@ -47,14 +47,14 @@ function item(cover: NowFocusItem['cover']): NowFocusItem {
 	return { record: RECORD, cover };
 }
 
-describe('NowFocus', () => {
+describe('NowFocusGrid', () => {
 	it('renders nothing for an empty selection', () => {
-		expect(renderToStaticMarkup(<NowFocus items={[]} today={TODAY} />)).toBe('');
+		expect(renderToStaticMarkup(<NowFocusGrid items={[]} today={TODAY} />)).toBe('');
 	});
 
 	it('renders the cover as a link to the case study when evidence exists', () => {
 		const html = renderToStaticMarkup(
-			<NowFocus
+			<NowFocusGrid
 				items={[item({ slug: 'my-web-2026', title: 'my-web-2026', media: COVER })]}
 				today={TODAY}
 			/>,
@@ -67,14 +67,14 @@ describe('NowFocus', () => {
 	});
 
 	it('renders the typographic plate when the record has no cover', () => {
-		const html = renderToStaticMarkup(<NowFocus items={[item(null)]} today={TODAY} />);
+		const html = renderToStaticMarkup(<NowFocusGrid items={[item(null)]} today={TODAY} />);
 		expect(html).toContain('now-focus-plate');
 		expect(html).toContain('No cover published');
 		expect(html).not.toContain('<img');
 	});
 
 	it('renders the measured facts with their sources', () => {
-		const html = renderToStaticMarkup(<NowFocus items={[item(null)]} today={TODAY} />);
+		const html = renderToStaticMarkup(<NowFocusGrid items={[item(null)]} today={TODAY} />);
 		expect(html).toContain('now-focus-facts');
 		expect(html).toContain('手書き');
 		expect(html).toContain('主軸');

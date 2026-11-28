@@ -1273,9 +1273,9 @@
 		{
 			"path": "src/routes/stack/StackPage.tsx",
 			"clauses": ["C-8"],
-			"reason": "justified: /stack is the index route that owns full stack enumeration (ADR-0022 C-8)",
+			"reason": "justified: /stack is the index route that owns full stack enumeration (ADR-0022 C-8); the wave-3 StackAtlas hero renders the same section/item inventory one level up",
 			"signatures": {
-				"unbounded .map(": 3
+				"unbounded .map(": 4
 			}
 		},
 		{

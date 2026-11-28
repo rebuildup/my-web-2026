@@ -2,12 +2,12 @@ import { css, cx } from '../../../styled-system/css';
 import { SectionSpy } from '../../editorial/nav';
 import { Badge } from '../../editorial/primitives/Badge';
 import { Button } from '../../editorial/primitives/Button';
+import { Container } from '../../editorial/primitives/Container';
 import { Disclosure } from '../../editorial/primitives/Disclosure';
-import { EditorialIndex } from '../../editorial/primitives/EditorialIndex';
 import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
 import { Split } from '../../editorial/primitives/Grid';
+import { Grid, GridItem } from '../../editorial/primitives/Grid';
 import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
-import { PageHero } from '../../editorial/primitives/PageHero';
 import { PageSection } from '../../editorial/primitives/PageSection';
 import { SectionHeading } from '../../editorial/primitives/SectionHeading';
 import { SkipLink } from '../../editorial/primitives/SkipLink';
@@ -16,7 +16,10 @@ import { ARROW_FORWARD_PATH } from '../../editorial/primitives/material-symbol-p
 import {
 	bodySansSmLoose,
 	eyebrowMonoXs,
+	ledeSansLg,
+	noteMonoSm,
 	noteSansXsBody,
+	pageTitleFlush,
 	vStackGap1,
 } from '../../editorial/primitives/shared-styles';
 import { CodeBlock, DataTable, type TableRow } from '../../editorial/table-code';
@@ -42,23 +45,108 @@ import type { StackCheckStatus, StackFactRow } from './stack';
  * fail-closed posture the data module documents.
  */
 /**
- * The stack's own section index with item counts.
+ * StackAtlas — the `/stack` first-view protagonist (Issue #1340,
+ * epic #1266 wave 3, `docs/visual/hero-protagonist-vocabulary.md`
+ * §3.4 `data-led`).
  *
- * Issue #1163 — the entry's right column. Each row links to the
- * section it names, so the index is a way into the list rather than
- * a caption of it.
+ * The page's subject is the ENGINEERING WHOLE — every adopted
+ * technology, its section, its count — so the entry shows the whole
+ * map before any prose: one row per section, the section's own title
+ * as the link into its detail block, and every item name set as a
+ * dense mono index. It is the wave-2 `StackIndex` promoted from a
+ * 4-track aside to the hero's main column, with the items themselves
+ * (not just counts) now visible.
+ *
+ * Data-honest by construction: rows and tags are derived from
+ * `data.sections` — nothing is hand-listed, so a section appended
+ * later appears here without a second edit.
  */
-function StackIndex({ sections }: { readonly sections: readonly StackSectionView[] }) {
+function StackAtlas({ sections }: { readonly sections: readonly StackSectionView[] }) {
 	return (
-		<EditorialIndex
-			ariaLabel="Sections"
-			items={sections.map((section, index) => ({
-				href: `#stack-section-${section.id}`,
-				number: String(index + 1).padStart(2, '0'),
-				label: section.title,
-				meta: `${section.items.length} 件`,
-			}))}
-		/>
+		<ol
+			data-testid="stack-atlas"
+			className={css({
+				margin: '0',
+				padding: '0',
+				listStyle: 'none',
+				borderBlockStartWidth: '1px',
+				borderBlockStartStyle: 'solid',
+				borderBlockStartColor: 'border.subtle',
+			})}
+		>
+			{sections.map((section, index) => (
+				<li
+					key={section.id}
+					data-testid={`stack-atlas-${section.id}`}
+					className={css({
+						paddingBlock: '4',
+						borderBlockEndWidth: '1px',
+						borderBlockEndStyle: 'solid',
+						borderBlockEndColor: 'border.subtle',
+					})}
+				>
+					{/* The head row is the shared `Cluster` at baseline —
+					    number · title · EN label · count — not a hand-rolled
+					    flex literal (C-7). */}
+					<Cluster gap="3" align="baseline">
+						<span
+							aria-hidden="true"
+							className={css({
+								fontFamily: 'mono',
+								fontSize: 'xs',
+								fontVariantNumeric: 'tabular-nums',
+								color: 'text.muted',
+								minWidth: '3ch',
+							})}
+						>
+							{String(index + 1).padStart(2, '0')}
+						</span>
+						<TextLink href={`#stack-section-${section.id}`} className={css({ fontWeight: '600' })}>
+							<span>{section.title}</span>
+						</TextLink>
+						<span
+							className={css({
+								fontFamily: 'mono',
+								fontSize: 'xs',
+								letterSpacing: '0.04em',
+								color: 'text.muted',
+							})}
+						>
+							{section.titleEn}
+						</span>
+						<span
+							className={css({
+								marginInlineStart: 'auto',
+								fontFamily: 'mono',
+								fontSize: 'xs',
+								fontVariantNumeric: 'tabular-nums',
+								color: 'text.muted',
+							})}
+						>
+							{section.items.length} 件
+						</span>
+					</Cluster>
+					<p
+						className={css({
+							margin: '0',
+							marginBlockStart: '2',
+							marginInlineStart: '5ch',
+							fontFamily: 'mono',
+							fontSize: 'xs',
+							lineHeight: '1.9',
+							color: 'text.muted',
+						})}
+					>
+						{section.items.map((item, itemIndex) => (
+							<span key={item.id}>
+								{itemIndex > 0 ? <span aria-hidden="true"> · </span> : null}
+								{item.name}
+							</span>
+						))}
+					</p>
+				</li>
+			))}
+		</ol>
 	);
 }
 
@@ -78,17 +166,58 @@ export function StackPage({ data }: { data: StackPageData }) {
 				idPrefix="stack-section-"
 				ariaLabel="Section index"
 			/>
-			{/* Issue #1163 — the right column carries the stack's own
-			    sections with their item counts, so the entry tells the
-			    reader how the list is organised before they read it. */}
-			<PageHero
-				labelledBy="stack-hero-title"
-				eyebrow="my-web-2026 · /stack"
-				title="開発スタック / Stack"
-				description="このサイトの技術選定を、採用理由と根拠ファイルへのリンク付きで記録した一覧です。version は package.json と profile.yaml から読み取り、判断の背景は各項目の「採用理由」が語ります。検討して見送った案は末尾の Exploration 節に分けています。"
-				asideLabel="Sections"
-				aside={<StackIndex sections={data.sections} />}
-			/>
+			{/* Issue #1340 — the entry is the stack's own MAP, not the
+			    shared PageHero text block: a narrow title rail beside
+			    `StackAtlas`, the whole section/item inventory rendered
+			    data-led. The wave-2 right-column `StackIndex` is gone —
+			    the atlas IS the index, promoted to the protagonist. */}
+			<PageSection rhythm="hero" labelledBy="stack-hero-title">
+				<Container>
+					<Grid template="12" gap="6" columnGap={{ base: '4', lg: '6' }}>
+						<GridItem span={{ base: 12, lg: 4 }} className={css({ minWidth: '0' })}>
+							{/* The rail eyebrow reuses the shared mono base
+							    (`noteMonoSm`) plus the hero rail's margin and
+							    tracking — `PageHero`'s computed style without
+							    re-declaring its literal (C-7). */}
+							<p
+								className={css({
+									...noteMonoSm,
+									margin: '0',
+									letterSpacing: '0.04em',
+								})}
+							>
+								my-web-2026 · /stack
+							</p>
+							<h1 id="stack-hero-title" className={css(pageTitleFlush, { marginBlockStart: '4' })}>
+								開発スタック / Stack
+							</h1>
+							<p className={css(ledeSansLg, { marginBlockStart: '6', textWrap: 'pretty' })}>
+								このサイトの技術選定を、採用理由と根拠ファイルへのリンク付きで記録した一覧です。version
+								は package.json と profile.yaml
+								から読み取り、判断の背景は各項目の「採用理由」が語ります。検討して見送った案は末尾の
+								Exploration 節に分けています。
+							</p>
+							<p
+								className={css({
+									margin: '0',
+									marginBlockStart: '6',
+									fontFamily: 'mono',
+									fontSize: 'sm',
+									fontVariantNumeric: 'tabular-nums',
+									color: 'text.muted',
+								})}
+								data-testid="stack-hero-counts"
+							>
+								{data.sections.length} sections ·{' '}
+								{data.sections.reduce((count, section) => count + section.items.length, 0)} items
+							</p>
+						</GridItem>
+						<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
+							<StackAtlas sections={data.sections} />
+						</GridItem>
+					</Grid>
+				</Container>
+			</PageSection>
 			<main id="main">
 				{data.sections.map((section, index) => (
 					<StackSectionBlock key={section.id} section={section} index={index + 1} />

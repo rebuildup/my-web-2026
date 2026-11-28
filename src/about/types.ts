@@ -48,6 +48,15 @@ export interface AboutIdentity {
 	 */
 	readonly firstName?: string;
 	readonly lastName?: string;
+	/**
+	 * The Japanese-script name alone (Issue #1340). `name` is a
+	 * bilingual display string (`木村友亮 / Yusuke Kimura`); the
+	 * poster hero sets the JA name at display scale and needs the
+	 * Japanese half WITHOUT the latin half, which a `' / '` split
+	 * would only guess at. Optional: when absent the hero falls
+	 * back to `name` and omits the latin line's counterpart.
+	 */
+	readonly nameJa?: string;
 }
 
 /**

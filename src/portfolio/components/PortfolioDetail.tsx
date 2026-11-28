@@ -178,7 +178,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 			<SkipLink href="#portfolio-detail" />
 			<main id="main">
 				<article id="portfolio-detail" aria-labelledby="portfolio-detail-heading">
-					<PageSection rhythm="hero" labelledBy="portfolio-detail-heading">
+					<PageSection rhythm="hero" hero="evidence-split" labelledBy="portfolio-detail-heading">
 						<div className={css(vStackGap6)}>
 							<div className={css(rowWrapGap3)}>
 								<a

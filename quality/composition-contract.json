@@ -67,7 +67,7 @@
 			"label": "portfolio index",
 			"mediaExpected": true,
 			"indexRoute": true,
-			"heroVariant": "statement"
+			"heroVariant": "evidence-split"
 		},
 		{
 			"path": "/portfolio/ch4nge",

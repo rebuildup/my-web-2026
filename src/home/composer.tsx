@@ -32,7 +32,7 @@ import { DataSourceBadge } from './data-source-badge';
 import { ExploreSection } from './explore/ExploreSection';
 import { Footer } from './footer';
 import type { HomeLocale } from './format';
-import { Hero } from './hero';
+import { Hero, type HomeHeroWork } from './hero';
 import { PresenceCard } from './presence/PresenceCard';
 import type { DiscordPresenceCard } from './presence/types';
 import type { PrivacyNoticeData } from './privacy/load';
@@ -98,6 +98,14 @@ export interface HomePageData {
 	 * fixtures stay small; the route always supplies it.
 	 */
 	privacyNotice?: PrivacyNoticeData;
+	/**
+	 * Issue #1339 — the hero's evidence rail: up to three resolved
+	 * selection entries that have a usable cover, mapped by the route
+	 * into the narrow `HomeHeroWork` shape (`home` never imports the
+	 * portfolio obligation). Optional: an absent or empty list
+	 * renders the hero exactly as it was before the evidence rail.
+	 */
+	heroWorks?: readonly HomeHeroWork[];
 }
 
 export interface HomePageProps {
@@ -295,7 +303,7 @@ export function HomePage({ data, locale, timeZone, selectedWorksBand }: HomePage
 					</div>
 				</Container>
 			</header>
-			<Hero />
+			<Hero works={data.heroWorks} />
 			<main id="main">
 				{/* Issue #1294 — the proof band leads the page: the works
 				    the site stands behind come before the site guide,

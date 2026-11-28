@@ -142,8 +142,13 @@ function isSeriesWork(project: PortfolioProject): boolean {
 	return project.media.length >= 3;
 }
 
-/** `2025` / `2025 — Video production` — absent parts drop out. */
-function workMeta(project: PortfolioProject): string | null {
+/**
+ * `2025` / `2025 — Video production` — absent parts drop out.
+ * Exported (Issue #1339) so the home hero's evidence rail prints the
+ * SAME provenance line the exhibition band does — one formatter,
+ * two placements, no drift.
+ */
+export function workMeta(project: PortfolioProject): string | null {
 	const year = project.periodLabel ?? (project.periodStart ? String(project.periodStart) : null);
 	return [year, project.role].filter(Boolean).join(' — ') || null;
 }

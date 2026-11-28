@@ -5415,6 +5415,121 @@
 					}
 				]
 			}
+		},
+		{
+			"id": "issue-1339-hero-protagonists",
+			"pr": null,
+			"base": "1266",
+			"reviewer": null,
+			"reviewedAt": "2026-11-29",
+			"decision": "pending",
+			"fingerprint": "sha256:fe4d85912c18fe7c9db1715bc8c7e12130850997ecfbdd95fd7079c415ed6412",
+			"proposal": {
+				"tool": "agent editorial pass (Devin)",
+				"ran": true,
+				"summary": "Issue #1339 の first-view protagonist 再設計 (/ と /portfolio、hero-protagonist-vocabulary §3.4) に伴う公開日本語 copy 10 セグメント (added 5 / removed 5) をレビュー。全件が src/portfolio/components/PortfolioList.tsx 内の同一文の移動: evidence-split hero 化でコピーが <header> から 12 トラック Grid の 4/12 copy rail GridItem へ再配置された。h1「主要な制作物 / Selected projects」と lede 4 セグメントの文言は 1 文字も変わっておらず、新規の主張・時制・数値・許可表現・否定の追加は無い。",
+				"disposition": "removed 側 5 セグメントと added 側 5 セグメントを 1 対 1 で突合し、全件 equivalent (移動のみ) と分類。文言の意味・約束は不変。owner 判断の artefact は未取得のため decision は pending (Issue #754 の語彙)。PR 番号は未採番のため pr は null、id は issue 番号で記録する。"
+			},
+			"comparisons": [
+				{
+					"path": "src/portfolio/components/PortfolioList.tsx",
+					"before": "主要な制作物 / Selected projects",
+					"after": null,
+					"text": "主要な制作物 / Selected projects",
+					"verdict": "equivalent",
+					"note": "h1 の removed 側。evidence-split hero で <header> から copy rail GridItem 内へ移動。added 側に同一文字列が存在。"
+				},
+				{
+					"path": "src/portfolio/components/PortfolioList.tsx",
+					"before": "デザインから実装・公開まで一人で通した制作物を厳選し、",
+					"after": null,
+					"text": "デザインから実装・公開まで一人で通した制作物を厳選し、",
+					"verdict": "equivalent",
+					"note": "lede 第 1 行の removed 側。同一文が copy rail の <p> として再出現。"
+				},
+				{
+					"path": "src/portfolio/components/PortfolioList.tsx",
+					"before": "技術選定・設計・成果・振り返りを第三者が URL",
+					"after": null,
+					"text": "技術選定・設計・成果・振り返りを第三者が URL",
+					"verdict": "equivalent",
+					"note": "lede 第 2 行の removed 側。"
+				},
+				{
+					"path": "src/portfolio/components/PortfolioList.tsx",
+					"before": "を渡されただけで辿れるように整理しています。 facet で絞り込み、各 project",
+					"after": null,
+					"text": "を渡されただけで辿れるように整理しています。 facet で絞り込み、各 project",
+					"verdict": "equivalent",
+					"note": "lede 第 3 行の removed 側。"
+				},
+				{
+					"path": "src/portfolio/components/PortfolioList.tsx",
+					"before": "の詳細ページから repository / release / 解説へ移動できます。",
+					"after": null,
+					"text": "の詳細ページから repository / release / 解説へ移動できます。",
+					"verdict": "equivalent",
+					"note": "lede 第 4 行の removed 側。"
+				},
+				{
+					"path": "src/portfolio/components/PortfolioList.tsx",
+					"before": null,
+					"after": "主要な制作物 / Selected projects",
+					"text": "主要な制作物 / Selected projects",
+					"verdict": "equivalent",
+					"note": "h1 の added 側。removed 側と同一文字列の再配置 (evidence-split hero の copy rail)。"
+				},
+				{
+					"path": "src/portfolio/components/PortfolioList.tsx",
+					"before": null,
+					"after": "デザインから実装・公開まで一人で通した制作物を厳選し、",
+					"text": "デザインから実装・公開まで一人で通した制作物を厳選し、",
+					"verdict": "equivalent",
+					"note": "lede 第 1 行の added 側。"
+				},
+				{
+					"path": "src/portfolio/components/PortfolioList.tsx",
+					"before": null,
+					"after": "技術選定・設計・成果・振り返りを第三者が URL",
+					"text": "技術選定・設計・成果・振り返りを第三者が URL",
+					"verdict": "equivalent",
+					"note": "lede 第 2 行の added 側。"
+				},
+				{
+					"path": "src/portfolio/components/PortfolioList.tsx",
+					"before": null,
+					"after": "を渡されただけで辿れるように整理しています。 facet で絞り込み、各 project",
+					"text": "を渡されただけで辿れるように整理しています。 facet で絞り込み、各 project",
+					"verdict": "equivalent",
+					"note": "lede 第 3 行の added 側。"
+				},
+				{
+					"path": "src/portfolio/components/PortfolioList.tsx",
+					"before": null,
+					"after": "の詳細ページから repository / release / 解説へ移動できます。",
+					"text": "の詳細ページから repository / release / 解説へ移動できます。",
+					"verdict": "equivalent",
+					"note": "lede 第 4 行の added 側。"
+				}
+			],
+			"provenance": {
+				"kind": "agent-recorded",
+				"reference": null,
+				"recordedBy": "agent",
+				"ownerConfirmation": "unconfirmed",
+				"evidence": [
+					{
+						"type": "issue",
+						"reference": "https://github.com/rebuildup/my-web-2026/issues/1339",
+						"note": "本変更の実装対象。Epic #1266 wave 3 — / と /portfolio の first-view protagonist 再設計。"
+					},
+					{
+						"type": "spec",
+						"reference": "docs/visual/hero-protagonist-vocabulary.md §3.4",
+						"note": "protagonist 計画: /portfolio は works at scale (evidence-split)。コピー rail の文言は据え置き。"
+					}
+				]
+			}
 		}
 	]
 }

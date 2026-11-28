@@ -5418,7 +5418,7 @@
 		},
 		{
 			"id": "issue-1339-hero-protagonists",
-			"pr": null,
+			"pr": 1347,
 			"base": "1266",
 			"reviewer": null,
 			"reviewedAt": "2026-11-29",

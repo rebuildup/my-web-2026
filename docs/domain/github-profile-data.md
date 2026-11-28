@@ -230,7 +230,7 @@ sync 時に R2 または stats snapshot 内の data URI として永続化
 | Vitals | `/vitals`（新規） | github_stats_snapshot |
 | TopLangs | `/top-languages`（新規） | github_stats_snapshot |
 | Activity | `/activity-map` | github_activity_snapshot |
-| Stack | `/stack` | 静的資産 |
+| Stack | `/stack`（非 grid は 301 → `/github-profile/stack/{theme}-{layout}.svg` の build 生成 Static Asset、Issue #1333。`?grid=1` のみ request-time render を維持） | 静的資産（committed `stack-icons.ts` から生成、max-age=86400） |
 | 互換合成 | `/profile` | 全 snapshot（現行と同一 SVG） |
 | `/now` `/status` `/activity` `/current` `/card` | 既存 | 各 snapshot（request 時上流呼出なし） |
 | サイト GitHub STATUS カード `/api/v1/github-readme-stats/api{,/top-langs/,/streak}` | 既存 | **github_stats_snapshot**（stats: Issue #1262、top-langs/streak: Issue #1268 で request 時 upstream fetch から移行。top-langs は `languages.owned`（旧 fetchTopLanguages と同一の owned 母集団）、streak は `streak` ブロックをそのまま投影。snapshot 不在・未計測は **200 の未観測 SVG**（Issue #1284 — 「first sync pending」を明示する有効な画像で、store 非永続・60s cache。検知は snapshot-health が担い画像 status code と分離）。その他の上流障害は 503 degraded + SWR stale 配信） |

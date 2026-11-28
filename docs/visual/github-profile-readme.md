@@ -1105,3 +1105,45 @@ fragment）の構図を更新する。§23 の分割単位・データ源契約�
 before/after の Desktop/Mobile × Light/Dark 実画像と viewBox
 寸法は `docs/verification/github-profile/` の該当 Issue 記録に
 残す。
+
+## 25. v0.18.0 設計方針更新: Stack band の静的配信（2026-11-28、#1333）
+
+実表示レビューで「Selected Work に比べ他の画像資産の読み込みに
+ラグ」と報告され、origin/Camo の TTFB・キャッシュ・サイズを
+実測した（Issue #1333 に計測値）。原因は payload ではなく配信
+経路: Worker レスポンスにエッジキャッシュが効かず
+（`s-maxage` は Worker 生成レスポンスに適用されない）、全
+リクエストが D1 read + request-time render を支払っていた。
+
+### 25.1 決定: Stack はビルド時生成の Static Asset へ
+
+- `renderStackSvg` は committed `stack-icons.ts` のみに依存する
+  純粋関数なので、4 variant（dark/light × desktop/mobile）を
+  `scripts/build-github-profile-stack-svg.mjs` で生成し
+  `public/github-profile/stack/` にコミットする（stack-icons.ts
+  ・works/*.webp と同じ generated-and-committed 運用）。
+- `/api/v1/github-profile/stack` は非 grid リクエストを
+  `/github-profile/stack/{theme}-{layout}.svg` へ **301** で
+  転送する。公開 API URL は不変（README 無変更）、Camo・
+  ブラウザは Static Asset を直接キャッシュする
+  （`/github-profile/*` = max-age=86400、works/*.webp と同じ
+  ポリシー）。
+- `?grid=1` はレイアウト検証用に request-time render を維持。
+- **immutable な版付き URL は採用しない**: デプロイは Static
+  Asset を丸ごと置き換えるため、content-hash 入り URL を長期
+  キャッシュすると次回デプロイで旧 URL が 404 になる
+  （works/*.webp が immutable にしないのと同じ理由）。安定
+  path + 86400 で「静的配信の速さ」と「内容更新の伝播」を
+  両立する。アイコン集合の更新は release 単位で 1 日以内に
+  伝播すれば十分。
+- 48 アイコン・SMIL marquee・テーマ対応は不変（生成物の
+  バイト列は従来の request-time render と一致することを
+  確認済み）。
+
+### 25.2 動的 surface の残課題
+
+identity / vitals / top-languages / activity-map / presence は
+snapshot 依存のため request-time render を継続する。snapshot
+sync 時の SVG 事前生成（artifact 配信）と cache-miss 時生成の
+比較・採用は #1333 の P1 として継続検討し、#1309（同期コスト）
+・#1311（同期観測）と整合させる。

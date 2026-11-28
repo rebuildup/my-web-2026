@@ -394,31 +394,119 @@ export function KeyboardPage({ data }: KeyboardPageProps) {
 		// `main` landmarks where a reader meets one. The landmark now
 		// belongs to the page, and the branches are ordinary sections.
 		<main>
-			{/* Issue #1163 — the entry's right column carries the page's
-			    own three facts (the layout it draws, and the two
-			    toolchains it separates). They were a row of badges
-			    under the lead; here they state what the page is about
-			    while the title is read. */}
-			<PageHero
-				labelledBy={`${baseId}-title`}
-				eyebrow="/keyboard · input"
-				title={PAGE_TITLE}
-				description="大西配列を土台にした macOS / Windows のキーボード設定を、実際のキー位置に沿って表示します。macOS の hidutil によるベース差し替えと、Kanata のレイヤーを分けて扱い、Space 長押しや Shift 長押しで変わる操作も確認できます。"
-				asideLabel="Scope"
-				aside={
-					<div className={factRowStyle}>
-						<Badge tone="neutral">大西配列 + QWERTY</Badge>
-						<Badge tone="neutral">macOS: hidutil + Kanata</Badge>
-						<Badge tone="neutral">Windows: Kanata</Badge>
-					</div>
-				}
-			/>
+			{/* Issue #1341 — the keyboard diagram IS the protagonist, so
+			    the ready state opens on a poster of the default
+			    platform/layer instead of the text-only PageHero. The
+			    poster's keys are spans, not buttons: selection stays in
+			    the 「配列とレイヤー」 section below. States without a
+			    drawable catalog keep the statement hero — there is no
+			    diagram to protagonist. */}
+			{data.status === 'ready' ? (
+				<KeyboardHero data={data} baseId={baseId} />
+			) : (
+				<StatementHero baseId={baseId} />
+			)}
 			{data.status === 'ready' ? (
 				<KeyboardPageReady data={data} baseId={baseId} />
 			) : (
 				<KeyboardPageUnavailable data={data} />
 			)}
 		</main>
+	);
+}
+
+/**
+ * The hero's poster target: the same default the interactive section
+ * opens on (macOS when it parsed, else the first ready platform; the
+ * base layer when present, else the first layer). `null` when no
+ * platform can draw a diagram — the caller then keeps the statement
+ * hero.
+ */
+function heroTarget(data: Extract<KeyboardPageData, { status: 'ready' }>) {
+	const ready = data.catalog.platforms.filter((platform) => platform.status === 'ready');
+	const platform = ready.find((candidate) => candidate.id === 'macos') ?? ready[0];
+	if (platform === undefined) return null;
+	const layer =
+		platform.layers.find((candidate) => candidate.id === KEYBOARD_DEFAULT_LAYER) ??
+		platform.layers[0];
+	if (layer === undefined) return null;
+	return { platform, layer };
+}
+
+/**
+ * The statement hero — kept for the states that have no drawable
+ * catalog (unavailable / no platform / a ready catalog with no layer
+ * to poster). The copy is the pre-#1341 hero verbatim.
+ */
+function StatementHero({ baseId }: { baseId: string }) {
+	return (
+		<PageHero
+			labelledBy={`${baseId}-title`}
+			eyebrow="/keyboard · input"
+			title={PAGE_TITLE}
+			description="大西配列を土台にした macOS / Windows のキーボード設定を、実際のキー位置に沿って表示します。macOS の hidutil によるベース差し替えと、Kanata のレイヤーを分けて扱い、Space 長押しや Shift 長押しで変わる操作も確認できます。"
+			asideLabel="Scope"
+			aside={
+				<div className={factRowStyle}>
+					<Badge tone="neutral">大西配列 + QWERTY</Badge>
+					<Badge tone="neutral">macOS: hidutil + Kanata</Badge>
+					<Badge tone="neutral">Windows: Kanata</Badge>
+				</div>
+			}
+		/>
+	);
+}
+
+function KeyboardHero({
+	data,
+	baseId,
+}: {
+	data: Extract<KeyboardPageData, { status: 'ready' }>;
+	baseId: string;
+}) {
+	const target = heroTarget(data);
+	if (target === null) {
+		return <StatementHero baseId={baseId} />;
+	}
+	const { platform, layer } = target;
+	return (
+		<PageSection rhythm="hero" labelledBy={`${baseId}-title`}>
+			<div className={heroInnerStyle}>
+				<p className={eyebrowStyle}>/keyboard · input</p>
+				<h1 id={`${baseId}-title`} className={titleStyle}>
+					{PAGE_TITLE}
+				</h1>
+				<p className={leadStyle}>
+					大西配列を土台にした macOS / Windows
+					のキーボード設定を、実際のキー位置に沿って表示します。macOS の hidutil
+					によるベース差し替えと、Kanata のレイヤーを分けて扱い、Space 長押しや Shift
+					長押しで変わる操作も確認できます。
+				</p>
+				<div className={factRowStyle}>
+					<Badge tone="neutral">大西配列 + QWERTY</Badge>
+					<Badge tone="neutral">macOS: hidutil + Kanata</Badge>
+					<Badge tone="neutral">Windows: Kanata</Badge>
+				</div>
+			</div>
+			{/* The poster: the default platform + base layer drawn at full
+			    measure. `poster` keys are spans — the hero teaches what the
+			    page IS; the section below stays the instrument. */}
+			<div className={css({ marginBlockStart: '8' })}>
+				<p className={captionStyle}>
+					{layerCaption(platform, layer)}
+					レイヤーの切り替えとキーごとの詳細は「配列とレイヤー」セクションで確認できます。
+				</p>
+				<div className={css({ marginBlockStart: '3' })}>
+					<KeyboardDiagram
+						platform={platform}
+						layer={layer}
+						selectedIndex={null}
+						onSelect={() => {}}
+						poster
+					/>
+				</div>
+			</div>
+		</PageSection>
 	);
 }
 

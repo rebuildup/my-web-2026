@@ -8,7 +8,6 @@ import { Container } from '../editorial/primitives/Container';
 import { listResetClassName } from '../editorial/primitives/Flow';
 import { Grid } from '../editorial/primitives/Grid';
 import { MaterialSymbol } from '../editorial/primitives/MaterialSymbol';
-import { PageHero } from '../editorial/primitives/PageHero';
 import { PageSection } from '../editorial/primitives/PageSection';
 import { SectionHeading } from '../editorial/primitives/SectionHeading';
 import { OPEN_IN_NEW_PATH } from '../editorial/primitives/material-symbol-paths';
@@ -31,11 +30,11 @@ import {
 	TIMER_PATH,
 } from '../editorial/primitives/material-symbol-tool-paths';
 import {
-	eyebrowMonoSm,
 	gridMin,
+	ledeSansLg,
+	noteMonoSm,
 	noteSansMdPlain,
 	pageTitleFlush,
-	sizeDisplay,
 } from '../editorial/primitives/shared-styles';
 import { PrivacyNoticeCompact } from '../home/privacy-notice-compact';
 import { getCompactPrivacyNotice } from '../home/privacy/load';
@@ -411,6 +410,95 @@ function CountRow({
 	);
 }
 
+/**
+ * The hero's media band (Issue #1341): every available Tool that has a
+ * committed capture, as a grid of real screens. This is the catalogue's
+ * protagonist — the first view shows WHAT the tools look like before
+ * the decision surface below asks the reader to choose one.
+ *
+ * The thumbnails are deliberately bare: image + name, no description
+ * and no badge, so the band reads as a wall of screens rather than a
+ * second, thinner copy of the card grid. Each thumbnail's href is the
+ * Tool's own `/tools/<slug>` page — the same destination the cards
+ * below link to.
+ *
+ * The `<img>` is decorative (`alt=""`): the capture's descriptive alt
+ * already ships on the card below, and the band caption carries the
+ * Tool's name, so the link's accessible name stays short and exact.
+ * `loading="eager"` because the band IS the first view; the `width` /
+ * `height` attributes reserve each frame's box before the bytes
+ * arrive (the same CLS rule the cards document).
+ */
+function ToolPreviewBand({
+	available,
+}: {
+	readonly available: readonly ToolIndexEntry[];
+}) {
+	const items = available.flatMap((tool) => {
+		const preview = TOOL_PREVIEWS[tool.slug];
+		return preview ? [{ tool, preview }] : [];
+	});
+	if (items.length === 0) return null;
+	return (
+		<div className={css({ marginBlockStart: '10' })}>
+			<p className={css({ ...noteMonoSm, margin: '0' })}>Previews</p>
+			<Grid
+				as="ul"
+				columns={3}
+				gap="4"
+				aria-label="ツールのプレビュー"
+				className={listResetClassName}
+			>
+				{items.map(({ tool, preview }) => (
+					<li key={tool.slug} className={css(gridMin)}>
+						<Link
+							to="/tools/$slug"
+							params={{ slug: tool.slug }}
+							className={css({
+								display: 'flex',
+								flexDirection: 'column',
+								gap: '2',
+								minWidth: '0',
+								color: 'inherit',
+								textDecoration: 'none',
+								borderRadius: 'sm',
+								_focusVisible: {
+									outline: '2px solid {colors.border.focus}',
+									outlineOffset: '4px',
+								},
+							})}
+						>
+							<img
+								alt=""
+								className={previewImage}
+								decoding="async"
+								height={preview.height}
+								loading="eager"
+								src={preview.src}
+								width={preview.width}
+							/>
+							<span
+								className={css({
+									fontFamily: 'mono',
+									fontSize: 'xs',
+									letterSpacing: '0.04em',
+									color: 'text.muted',
+									textDecoration: 'underline',
+									textDecorationColor: 'transparent',
+									textUnderlineOffset: '0.18em',
+									_hover: { color: 'text.default', textDecorationColor: 'currentColor' },
+								})}
+							>
+								{tool.display_name}
+							</span>
+						</Link>
+					</li>
+				))}
+			</Grid>
+		</div>
+	);
+}
+
 function ToolsIndexRoute() {
 	const { available, planned, reactions, privacyNotice } = Route.useLoaderData();
 	return (
@@ -418,19 +506,31 @@ function ToolsIndexRoute() {
 			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
-			{/* Issue #1298 — the right column states the catalogue's
-			    split as counts, not a second name list: the cards below
-			    already carry every name with its screenshot, so an
-			    inventory index here only repeated them (audit finding:
-			    「hero の INVENTORY sidebar が直後の全件リストと重複」). */}
-			<PageHero
-				labelledBy="tools-hero-title"
-				eyebrow="Tools"
-				title="ツール"
-				description="ブラウザだけで動く小さなツールを、開けるものと準備中のものに分けて並べています。各ツールは独立した repository で開発し、同じ origin から配信しています。"
-				asideLabel="Catalogue"
-				aside={<ToolCounts available={available} planned={planned} />}
-			/>
+			{/* Issue #1341 — media-band hero (hero-protagonist vocabulary
+			    §3.2/§3.4): the page's protagonist is the tool catalogue's
+			    own media, so the entry leads with a band of the real
+			    captured screens instead of the text-only PageHero
+			    template. The counts stay — they answer "how big is the
+			    shelf" without repeating names — but the band, not an
+			    inventory list, carries the first view. Each thumbnail
+			    links to its Tool's own page; the band renders only
+			    Tools that HAVE a committed capture (an image may never
+			    be faked), so a Tool without a preview simply does not
+			    appear here — its card below still does. */}
+			<PageSection rhythm="hero" labelledBy="tools-hero-title">
+				<p className={css(noteMonoSm)}>Tools</p>
+				<h1 id="tools-hero-title" className={css({ ...pageTitleFlush, marginBlockStart: '4' })}>
+					ツール
+				</h1>
+				<p className={css({ ...ledeSansLg, marginBlockStart: '6', maxWidth: '640px' })}>
+					ブラウザだけで動く小さなツールを、開けるものと準備中のものに分けて並べています。各ツールは独立した
+					repository で開発し、同じ origin から配信しています。
+				</p>
+				<div className={css({ marginBlockStart: '8', maxWidth: '20rem' })}>
+					<ToolCounts available={available} planned={planned} />
+				</div>
+				<ToolPreviewBand available={available} />
+			</PageSection>
 			{available.length === 0 && planned.length === 0 ? (
 				<PageSection>
 					<p className={css(noteSansMdPlain)}>登録されているツールはまだありません。</p>

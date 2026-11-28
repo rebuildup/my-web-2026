@@ -186,7 +186,9 @@ The route has two layouts, and the split is "is a Tool shown here":
 - `scripts/seed-tools.mjs` + `.test.mjs` — D1 mirror seed
   (this runbook).
 - `scripts/build-tools.mjs` — artefact collection (companion
-  runbook `docs/tools/runbook.md`).
+  runbook `docs/tools/runbook.md`; §3.1 covers the `pnpm dev`
+  lazy-build serving via `scripts/_dev-tools-artefacts.mjs`,
+  Issue #1342).
 - `scripts/check-tools-manifest.mjs` — manifest verifier
   (companion runbook).
 - `scripts/check-submodule-provenance.mjs` — Tool submodule

@@ -114,6 +114,36 @@ At the end of #80 there are no `same_origin_static` entries, so the
 orchestrator exits 0 with "nothing to build". That is the expected
 steady state until #81 flips the pilot.
 
+### 3.1 Tool artefacts under `pnpm dev` (Issue #1342)
+
+`pnpm dev` needs **no extra step** to render a Tool iframe.
+`vite.config.ts` registers `devToolsArtefactsPlugin`
+(`scripts/_dev-tools-artefacts.mjs`), a dev-server-only middleware
+that owns the `/tools/<slug>/app/` namespace:
+
+- If `dist/client/tools/<slug>/app/` already exists (a previous
+  `pnpm build`, or an earlier lazy build), the file is served
+  directly — this is the fast path.
+- Otherwise the middleware runs
+  `node scripts/build-tools.mjs --tool=<slug>` once per slug
+  (concurrent requests share the in-flight build), then serves the
+  freshly collected bytes. The artefact on disk is the cache, so
+  later requests never rebuild; a failed build is retried on the
+  next request.
+
+The first request for a Tool waits for its build (install +
+`vite build` inside the submodule — order of tens of seconds to a
+couple of minutes); the dev-server log prints
+`[dev-tools] building Tool artefact for /tools/<slug>/app …`. This
+is why the plugin builds lazily per slug instead of running all 15
+Tools at startup. `vite build` / `vite preview` / the deployed
+Worker are unaffected (`apply: 'serve'` + `configureServer` only);
+production keeps serving `dist/client` through the ASSETS binding.
+
+Submodules still must be initialised (`git submodule update --init`)
+before the first lazy build — the orchestrator refuses uninitialised
+checkouts exactly as it does for `pnpm build`.
+
 ## 4. Add a new Tool
 
 Issue #80 already inventoried all 14 known Tools. Adding a new Tool

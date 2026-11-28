@@ -182,6 +182,12 @@ function lucide(name: string, cx: number, cy: number, size: number, color: strin
 const DISCORD_LOGO =
 	'<path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/>';
 
+/** GitHub Octocat mark (skill-icons, MIT — same provenance as
+ * `stack-icons.ts`), viewBox 0 0 256 256, drawn monochrome so one
+ * path serves both themes. */
+const GITHUB_MARK =
+	'M128.001 30C72.7791 30 28 74.7708 28 130.001C28 174.184 56.6533 211.668 96.3867 224.891C101.384 225.817 103.219 222.722 103.219 220.081C103.219 217.696 103.126 209.819 103.083 201.463C75.2631 207.512 69.3927 189.664 69.3927 189.664C64.8437 178.105 58.2894 175.032 58.2894 175.032C49.2163 168.825 58.9733 168.953 58.9733 168.953C69.0151 169.658 74.3026 179.258 74.3026 179.258C83.2217 194.546 97.6965 190.126 103.403 187.571C104.301 181.107 106.892 176.696 109.752 174.199C87.5405 171.67 64.1913 163.095 64.1913 124.778C64.1913 113.86 68.0977 104.939 74.4947 97.9362C73.4564 95.4175 70.0335 85.2465 75.4635 71.4722C75.4635 71.4722 83.8609 68.7845 102.971 81.7226C110.948 79.5069 119.502 78.3958 128.001 78.3577C136.499 78.3958 145.061 79.5069 153.052 81.7226C172.139 68.7845 180.525 71.4722 180.525 71.4722C185.968 85.2465 182.544 95.4175 181.505 97.9362C187.917 104.939 191.797 113.86 191.797 124.778C191.797 163.187 168.403 171.644 146.135 174.119C149.722 177.223 152.918 183.308 152.918 192.638C152.918 206.018 152.802 216.787 152.802 220.081C152.802 222.742 154.602 225.86 159.671 224.878C199.383 211.64 228 174.169 228 130.001C228 74.7708 183.227 30 128.001 30ZM65.4536 172.453C65.2333 172.95 64.4517 173.099 63.7396 172.758C63.0143 172.432 62.6069 171.754 62.8421 171.256C63.0574 170.744 63.8406 170.602 64.5643 170.945C65.2913 171.271 65.7053 171.955 65.4536 172.453ZM70.3725 176.842C69.8956 177.285 68.9633 177.079 68.3307 176.38C67.6766 175.683 67.554 174.751 68.0376 174.302C68.5294 173.86 69.4336 174.067 70.0893 174.764C70.7434 175.47 70.8709 176.395 70.3725 176.842ZM73.7471 182.458C73.1344 182.884 72.1325 182.485 71.5132 181.595C70.9004 180.706 70.9004 179.64 71.5264 179.212C72.1474 178.785 73.1344 179.169 73.762 180.052C74.373 180.956 74.373 182.023 73.7471 182.458ZM79.4542 188.962C78.9061 189.566 77.7386 189.404 76.8841 188.579C76.0098 187.773 75.7663 186.629 76.3161 186.024C76.8709 185.418 78.045 185.589 78.9061 186.407C79.7738 187.211 80.0387 188.364 79.4542 188.962ZM86.8301 191.157C86.5883 191.941 85.4639 192.297 84.3312 191.964C83.2002 191.621 82.46 190.704 82.6885 189.912C82.9237 189.124 84.053 188.753 85.194 189.109C86.3234 189.45 87.0652 190.361 86.8301 191.157ZM95.2242 192.089C95.2523 192.913 94.2919 193.597 93.1029 193.612C91.9073 193.639 90.9402 192.971 90.9269 192.16C90.9269 191.327 91.8659 190.65 93.0615 190.63C94.2505 190.607 95.2242 191.269 95.2242 192.089ZM103.47 191.773C103.613 192.577 102.787 193.404 101.606 193.624C100.445 193.836 99.3702 193.339 99.2229 192.541C99.0788 191.716 99.92 190.89 101.079 190.676C102.262 190.471 103.32 190.955 103.47 191.773Z';
+
 /** Discord brand status colors (the real client palette). */
 const DISCORD_STATUS_COLOR: Record<string, string> = {
 	Online: '#23a55a',
@@ -254,6 +260,10 @@ export interface Band1Model {
 	readonly presenceDetail: string | null;
 	readonly presenceOk: boolean;
 	readonly presenceObservedAt: string | null;
+	/** Newest GitHub-side observation (`model.github.observedAt`) —
+	 * the activity snapshot's own stamp, shown on the GitHub column
+	 * so each identity carries its own freshness. */
+	readonly githubObservedAt: string | null;
 	readonly stats: BandStats;
 	readonly generatedAt: string;
 }
@@ -385,6 +395,11 @@ function moduleHead(
 }
 
 const OWNER_NAME = 'rebuildup';
+/** The owner's primary public handle (docs/personal/owner.md) — the
+ * Discord-side profile name. Authored identity, NOT snapshot data:
+ * the presence snapshot carries no display name, so the card never
+ * claims this is the account's Discord username. */
+const DISCORD_NAME = 'samuido';
 /** One-line role descriptor under the handle — the masthead's only
  * prose. Desktop carries the full claim set; the 400px canvas only
  * has ~300px beside the avatar, so mobile keeps the same three
@@ -862,10 +877,241 @@ function drawIdentityMobile(
 	return { svg: s, bottom: snap(spec, bottom + SPACE.s4) };
 }
 
+// ---- Split identity (Issue #1314) ----
+//
+// The standalone `/identity` surface is TWO peer identities on the
+// shared grid — GitHub (rebuildup: avatar, handle, tagline, activity
+// sync stamp) on the left, Discord (samuido: Clyde mark, profile
+// name, status indicator, observed activity, sync stamp) on the
+// right. Each column carries its own service head so the two
+// accounts can never read as one person, and each carries its own
+// freshness stamp so a stale Discord snapshot cannot masquerade as
+// fresh GitHub data (or vice versa). The activity zone is a FIXED
+// two-line region: the detail wraps inside it and unmeasured states
+// render `—`, so status changes never reflow the composition.
+
+/** Service head — brand mark + tracked uppercase label, the column's
+ * identity anchor. Marks are the same licensed glyphs the rest of
+ * the band already ships (Clyde / Octocat). */
+function serviceHead(
+	spec: CanvasSpec,
+	x: number,
+	y: number,
+	mark: 'github' | 'discord',
+	label: string,
+	T: Theme,
+): string {
+	const TT = typeTable(spec);
+	const ly = snap(spec, y + TT.title.lh - 4);
+	const glyph =
+		mark === 'github'
+			? `<svg x="${x}" y="${ly - 14}" width="16" height="16" viewBox="0 0 256 256"><path d="${GITHUB_MARK}" fill="${T.muted}"/></svg>`
+			: `<svg x="${x}" y="${ly - 13}" width="15" height="15" viewBox="0 0 24 24">${DISCORD_LOGO.replace('/>', ` fill="${T.discord}"/>`)}</svg>`;
+	return glyph + bandText(spec, 'title', x + 24, ly, T.muted, label.toUpperCase());
+}
+
+/** Avatar tile shared by both layouts — the Discord status dot is
+ * NOT drawn here anymore: presence belongs to the Discord column,
+ * so the GitHub portrait stays a plain GitHub avatar. */
+function avatarTile(
+	spec: CanvasSpec,
+	x: number,
+	y: number,
+	size: number,
+	rx: number,
+	avatarDataUri: string | null,
+	T: Theme,
+	clipId: string,
+): string {
+	if (avatarDataUri) {
+		return (
+			`<clipPath id="${clipId}"><rect x="${x}" y="${y}" width="${size}" height="${size}" rx="${rx}"/></clipPath>` +
+			`<image href="${avatarDataUri}" x="${x}" y="${y}" width="${size}" height="${size}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${clipId})"/>` +
+			`<rect x="${x}" y="${y}" width="${size}" height="${size}" rx="${rx}" fill="none" stroke="${T.line}"/>`
+		);
+	}
+	// No portrait fetched: a neutral rounded tile, never a letter
+	// stand-in and never a second glyph pretending to be a face.
+	return `<rect x="${x}" y="${y}" width="${size}" height="${size}" rx="${rx}" fill="${T.panel2}" stroke="${T.line}"/>`;
+}
+
+/** Freshness stamp shared by both identity columns — same wording
+ * the presence cluster already uses, so 'last synced' reads
+ * identically whichever snapshot it describes. */
+function syncStamp(
+	spec: CanvasSpec,
+	x: number,
+	y: number,
+	observedAt: string | null,
+	T: Theme,
+): string {
+	const stamp = observedAt ? `last synced ${observedJst(observedAt)}` : 'never synced';
+	return bandText(spec, 'caption', x, y, T.faint, stamp);
+}
+
+/** Greedy word-wrap bounded to `maxLines` inside `maxW` px. Overflow
+ * folds into a truncated final line with an ellipsis — callers get
+ * a FIXED line count so the reserved activity zone never reflows. */
+function wrapActivity(text: string, maxW: number, fs: number, maxLines: number): string[] {
+	const words = text.split(/\s+/).filter(Boolean);
+	const lines: string[] = [];
+	let cur = '';
+	for (const w of words) {
+		const cand = cur === '' ? w : `${cur} ${w}`;
+		if (cur !== '' && flowWidth(cand, fs) > maxW) {
+			lines.push(cur);
+			cur = w;
+		} else {
+			cur = cand;
+		}
+	}
+	if (cur !== '') lines.push(cur);
+	const clamp = (line: string): string => {
+		if (flowWidth(line, fs) <= maxW) return line;
+		let t = line;
+		while (t.length > 1 && flowWidth(`${t}…`, fs) > maxW) t = t.slice(0, -1);
+		return `${t.trimEnd()}…`;
+	};
+	if (lines.length <= maxLines) return lines.map(clamp);
+	const kept = lines.slice(0, maxLines - 1);
+	const rest = lines.slice(maxLines - 1).join(' ');
+	kept.push(clamp(rest));
+	return kept;
+}
+
+/** Discord status indicator — the client-idiom dot: brand status
+ * fill when fresh, a hollow grey ring when the presence is stale or
+ * unobserved (never a guessed color). */
+function statusDot(cx: number, cy: number, r: number, model: Band1Model): string {
+	if (model.presenceOk) {
+		return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${DISCORD_STATUS_COLOR[model.presenceLabel] ?? '#80848e'}"/>`;
+	}
+	return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#80848e" stroke-width="1.8"/>`;
+}
+
+/**
+ * The Discord column body shared by desktop and mobile: Clyde mark +
+ * profile name, status indicator + status word, the fixed two-line
+ * activity zone, and the sync stamp. Returns the fragment and the
+ * baseline of the stamp (the column's last content line).
+ */
+function discordBody(
+	spec: CanvasSpec,
+	x: number,
+	nameY: number,
+	availW: number,
+	model: Band1Model,
+	T: Theme,
+): { svg: string; stampY: number } {
+	const TT = typeTable(spec);
+	// No inline Clyde here — the service head above the column already
+	// carries the Discord mark; a second glyph beside the name read as
+	// duplication in the v20 review.
+	let s = '';
+	s += bandText(spec, 'hero', x + 16, nameY, T.fg, DISCORD_NAME);
+	// status row — dot + status word in the client status color
+	const sY = snap(spec, nameY + TT.hero.lh - 4);
+	s += statusDot(x + 5, sY - 4, 5.5, model);
+	const statusColor = model.presenceOk
+		? (DISCORD_STATUS_COLOR[model.presenceLabel] ?? T.faint)
+		: T.faint;
+	s += bandText(spec, 'strong', x + 16, sY, statusColor, model.presenceLabel);
+	// activity zone — FIXED two label-lines so presence detail
+	// appearing/disappearing never moves the stamp or the canvas
+	// bottom; unmeasured renders the honest `—`
+	const aY = snap(spec, sY + 10);
+	const detail = model.presenceDetail;
+	const lines = detail ? wrapActivity(detail, availW - 16, TT.label.size, 2) : null;
+	if (lines) {
+		lines.forEach((line, i) => {
+			s += bandText(spec, 'label', x + 16, aY + i * TT.label.lh, T.muted, line);
+		});
+	} else {
+		s += bandText(spec, 'label', x + 16, aY, T.faint, '—');
+	}
+	const stampY = snap(spec, aY + 2 * TT.label.lh + SPACE.s2);
+	s += syncStamp(spec, x + 16, stampY, model.presenceObservedAt, T);
+	return { svg: s, stampY };
+}
+
+function drawIdentityDesktopSplit(model: Band1Model, y0: number): { svg: string; bottom: number } {
+	const spec = canvasSpec(false);
+	const { T } = skinFor(model.theme);
+	const TT = typeTable(spec);
+	const m = spec.margin;
+	const railR = gridX(spec, 6);
+	const railW = gridRight(spec, 6, 6) - railR;
+	let s = '';
+
+	// service heads — one tracked label row anchors each column
+	s += serviceHead(spec, m, y0, 'github', 'GitHub', T);
+	s += serviceHead(spec, railR, y0, 'discord', 'Discord', T);
+
+	const by = y0 + SPACE.s2 + TT.title.lh; // content top under the heads
+	// LEFT — GitHub: avatar, handle, tagline
+	const as = 72;
+	const ax = m;
+	const ay = by;
+	s += avatarTile(spec, ax, ay, as, 18, model.avatarDataUri, T, 'b1gav');
+	const nx = ax + as + SPACE.s4;
+	const nameY = snap(spec, ay + as / 2 + TT.hero.size * 0.34);
+	s += bandText(spec, 'hero', nx, nameY, T.fg, OWNER_NAME);
+	s += bandText(spec, 'body', nx, snap(spec, nameY + 18), T.muted, OWNER_TAGLINE);
+	const ghStampY = snap(spec, ay + as + SPACE.s4);
+	s += syncStamp(spec, nx, ghStampY, model.githubObservedAt, T);
+	const leftBottom = ghStampY + TT.caption.lh;
+
+	// RIGHT — Discord: mark + name aligned to the GitHub name
+	// baseline, then status / activity / stamp inside the rail
+	const d = discordBody(spec, railR, nameY, railW - 26, model, T);
+	s += d.svg;
+	const rightBottom = d.stampY + TT.caption.lh;
+
+	// Content bottom only — renderBand1Svg owns the single trailing
+	// SPACE.s4, so returning it here doubled the bottom padding.
+	return { svg: s, bottom: snap(spec, Math.max(leftBottom, rightBottom)) };
+}
+
+function drawIdentityMobileSplit(model: Band1Model, y0: number): { svg: string; bottom: number } {
+	const spec = canvasSpec(true);
+	const { T } = skinFor(model.theme);
+	const TT = typeTable(spec);
+	const m = spec.margin;
+	const w = contentWidth(spec);
+	let s = '';
+	let y = y0;
+
+	// GitHub block — service head, compact avatar + name, tagline,
+	// freshness stamp
+	s += serviceHead(spec, m, y, 'github', 'GitHub', T);
+	const as = 56;
+	const ay = snap(spec, y + TT.title.lh + SPACE.s2);
+	s += avatarTile(spec, m, ay, as, 14, model.avatarDataUri, T, 'b1mav2');
+	const nx = m + as + SPACE.s4;
+	const nameY = snap(spec, ay + as / 2 + TT.hero.size * 0.34);
+	s += bandText(spec, 'hero', nx, nameY, T.fg, OWNER_NAME);
+	s += bandText(spec, 'label', nx, snap(spec, nameY + 16), T.muted, OWNER_TAGLINE_MOBILE);
+	const ghStampY = snap(spec, ay + as + SPACE.s4);
+	s += syncStamp(spec, nx, ghStampY, model.githubObservedAt, T);
+	let bottom = ghStampY + TT.caption.lh;
+
+	// Discord block — same anatomy as desktop, re-gridded full width
+	y = snap(spec, bottom + SPACE.s4);
+	s += serviceHead(spec, m, y, 'discord', 'Discord', T);
+	const dTop = snap(spec, y + TT.title.lh + SPACE.s2);
+	const nameY2 = snap(spec, dTop + TT.hero.size * 0.7);
+	const d = discordBody(spec, m, nameY2, w - 26, model, T);
+	s += d.svg;
+	bottom = Math.max(bottom, d.stampY + TT.caption.lh);
+
+	return { svg: s, bottom: snap(spec, bottom) };
+}
+
 /** Identity section — dispatches on the model's canvas.
  * `accountStats` (default true) keeps the vitals grid + language bar
  * for the compat `/profile` composition; the standalone `/identity`
- * surface passes false so stats stay owned by `/vitals` +
+ * surface passes false and gets the split GitHub|Discord identity
+ * (Issue #1314) — stats stay owned by `/vitals` +
  * `/top-languages` alone (Issue #1286). */
 export function drawIdentitySection(
 	model: Band1Model,
@@ -873,6 +1119,9 @@ export function drawIdentitySection(
 	opts: { accountStats?: boolean } = {},
 ): { svg: string; bottom: number } {
 	const accountStats = opts.accountStats ?? true;
+	if (!accountStats) {
+		return model.mobile ? drawIdentityMobileSplit(model, y0) : drawIdentityDesktopSplit(model, y0);
+	}
 	return model.mobile
 		? drawIdentityMobile(model, y0, accountStats)
 		: drawIdentityDesktop(model, y0, accountStats);
@@ -1723,6 +1972,7 @@ export function composeBand1Model(input: {
 		presenceDetail: presenceOk ? dp.detail : null,
 		presenceOk,
 		presenceObservedAt: dp.observedAt,
+		githubObservedAt: input.model.github.observedAt ?? null,
 		stats: input.stats,
 		generatedAt: new Date(input.now).toISOString(),
 	};

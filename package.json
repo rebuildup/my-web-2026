@@ -1,6 +1,6 @@
 {
 	"name": "my-web-2026",
-	"version": "0.17.0",
+	"version": "0.18.0",
 	"private": true,
 	"type": "module",
 	"description": "my-web-2026 — Personal Web Platform on Cloudflare Workers with TanStack Start, Hono and Panda CSS.",
@@ -163,6 +163,7 @@
 		"profile:showcase:build:light": "node scripts/build-github-profile-showcase.mjs --config src/http/github-profile/showcase.light.json",
 		"profile:showcase:proto": "node scripts/build-github-profile-collage-proto.mjs",
 		"profile:stack-icons:build": "node scripts/build-github-profile-stack-icons.mjs",
+		"profile:stack-svg:build": "node scripts/build-github-profile-stack-svg.mjs",
 		"sitemap:ledger:check": "node --experimental-strip-types scripts/check-sitemap-ledger-agreement.mjs",
 		"content:links:check": "node --experimental-strip-types scripts/check-content-links.mjs",
 		"content:links:report": "node --experimental-strip-types scripts/content-link-report.mjs",

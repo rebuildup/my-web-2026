@@ -358,6 +358,36 @@ describe('GET /top-languages', () => {
 	});
 });
 
+describe('GET /stack static delivery (Issue #1333)', () => {
+	it('301s theme/layout variants to the build-generated static assets', async () => {
+		const cases: Array<[string, string]> = [
+			['/stack?theme=light', '/github-profile/stack/light-desktop.svg'],
+			['/stack?theme=dark&layout=mobile', '/github-profile/stack/dark-mobile.svg'],
+			['/stack', '/github-profile/stack/dark-desktop.svg'],
+		];
+		for (const [path, location] of cases) {
+			const res = await githubProfileRouter.request(path, { method: 'GET' }, {
+				...ENV_BASE,
+			} as never);
+			expect(res.status).toBe(301);
+			expect(res.headers.get('location')).toBe(location);
+		}
+	});
+
+	it('keeps request-time rendering for the grid review overlay', async () => {
+		const res = await githubProfileRouter.request(
+			'/stack?theme=light&grid=1',
+			{
+				method: 'GET',
+			},
+			{ ...ENV_BASE } as never,
+		);
+		expect(res.status).toBe(200);
+		expect(res.headers.get('content-type')).toContain('image/svg+xml');
+		expect(await res.text()).toContain('<svg');
+	});
+});
+
 describe('GET /profile stats wiring', () => {
 	it('feeds vitals and the avatar from the stats snapshot, not upstream', async () => {
 		const res = await githubProfileRouter.request('/profile', { method: 'GET' }, {

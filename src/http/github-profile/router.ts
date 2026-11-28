@@ -360,6 +360,16 @@ githubProfileRouter.get('/stack', rateLimitRead, async (c) => {
 	// `?grid=1` draws the layout contract (margins, columns, baseline,
 	// type legend) onto the artifact — review/preview use only.
 	const grid = c.req.query('grid') === '1';
+	if (!grid) {
+		// Issue #1333: the icon set is committed and static, so the four
+		// variants are build-generated Static Assets
+		// (`scripts/build-github-profile-stack-svg.mjs`). Redirecting
+		// keeps the public API URL stable for the README while Camo and
+		// browsers cache the edge asset directly instead of paying a
+		// ~150KB request-time render on every fetch. The target path is
+		// stable across deploys, so 301 is safe to cache.
+		return c.redirect(`/github-profile/stack/${theme}-${mobile ? 'mobile' : 'desktop'}.svg`, 301);
+	}
 	const svg = renderStackSvg({ theme, mobile, grid });
 	return c.body(svg, 200, {
 		'Content-Type': 'image/svg+xml; charset=utf-8',

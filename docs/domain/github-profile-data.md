@@ -225,12 +225,12 @@ sync 時に R2 または stats snapshot 内の data URI として永続化
 
 | surface | endpoint | 読む snapshot |
 |---|---|---|
-| Identity(masthead) | `/identity`（person fragment のみ: avatar+name+tagline+Discord presence。Issue #1286 で vitals/language bar を除去 — 公開 README が `/vitals` `/top-languages` を独立資産として配信するため責務を分離） | activity + presence + stats snapshot は avatar 取得のみに使用 |
+| Identity(masthead) | `/identity`（person fragment のみ。Issue #1286 で vitals/language bar を除去、Issue #1314 で GitHub/Discord の 2 カラム分割構成へ — 公開 README が `/vitals` `/top-languages` を独立資産として配信するため責務を分離） | activity + presence + stats snapshot は avatar 取得のみに使用 |
 | Presence | `/presence` | discord_presence_snapshot |
 | Vitals | `/vitals`（新規） | github_stats_snapshot |
 | TopLangs | `/top-languages`（新規） | github_stats_snapshot |
 | Activity | `/activity-map` | github_activity_snapshot |
-| Stack | `/stack` | 静的資産 |
+| Stack | `/stack`（非 grid は 301 → `/github-profile/stack/{theme}-{layout}.svg` の build 生成 Static Asset、Issue #1333。`?grid=1` のみ request-time render を維持） | 静的資産（committed `stack-icons.ts` から生成、max-age=86400） |
 | 互換合成 | `/profile` | 全 snapshot（現行と同一 SVG） |
 | `/now` `/status` `/activity` `/current` `/card` | 既存 | 各 snapshot（request 時上流呼出なし） |
 | サイト GitHub STATUS カード `/api/v1/github-readme-stats/api{,/top-langs/,/streak}` | 既存 | **github_stats_snapshot**（stats: Issue #1262、top-langs/streak: Issue #1268 で request 時 upstream fetch から移行。top-langs は `languages.owned`（旧 fetchTopLanguages と同一の owned 母集団）、streak は `streak` ブロックをそのまま投影。snapshot 不在・未計測は **200 の未観測 SVG**（Issue #1284 — 「first sync pending」を明示する有効な画像で、store 非永続・60s cache。検知は snapshot-health が担い画像 status code と分離）。その他の上流障害は 503 degraded + SWR stale 配信） |
@@ -241,6 +241,35 @@ sync 時に R2 または stats snapshot 内の data URI として永続化
 `/top-languages` が唯一の描画責務を持ち、README 上で統計情報が
 重複しない。互換 `/profile` 合成 SVG は `drawIdentitySection` の
 `accountStats` 既定値（true）で従来どおり vitals+langs を内包する。
+
+Issue #1314 で `/identity` の構図を 2 アイデンティティ分割へ更新
+した（`accountStats: false` 経路のみ。互換 `/profile` は不変）:
+
+- **Desktop**: 共通 12 カラムグリッドの左列（cols 0–5）に GitHub
+  アイデンティティ（Octocat head + avatar + `rebuildup` + tagline）、
+  右列（cols 6–11）に Discord アイデンティティ（Discord head +
+  `samuido` + status dot/word + activity + stamp）。Clyde mark は
+  service head のみが保持し、display name 横の inline glyph は
+  描かない（重複グリフの除去）。
+  `samuido` は authored identity であり presence snapshot は
+  display name を持たないため、名義を snapshot データと混同
+  しない。
+- **Mobile**: 同じ 2 ブロック構造を全幅へ再グリッド（GitHub block
+  → Discord block の縦積み）。viewBox 高さは状態に依らず固定。
+- **状態インジケーター**: Discord クライアント慣用の dot —
+  presence fresh 時はブランド status 色（Online 緑 / Idle 黄 /
+  DND 赤）、stale・未観測時は色を推測せず hollow gray ring。
+- **アクティビティ領域**: 固定 2 行を予約し、`presenceDetail`
+  （custom status または activity detail）を word-wrap + 省略
+  記号で収める。未観測は `—` を描き、固定値を捏造しない。
+  detail の有無で構図・キャンバス高は変化しない。
+- **鮮度**: 各カラムが自分の snapshot の `observedAt` から
+  `last synced {JST}`（未観測は `never synced`）を個別に描く。
+  GitHub 側は `model.github.observedAt`、Discord 側は
+  `presenceObservedAt`。
+- アバター隅の Discord dot は廃止 — presence は Discord カラムの
+  status row が唯一の描画責務を持ち、GitHub portrait はプレーンな
+  GitHub avatar のまま（名義の混同を構造で防ぐ）。
 
 ## 8. 変更管理
 

@@ -315,7 +315,7 @@ export const publicApiCatalog: readonly ApiEndpoint[] = [
 			cacheControl: 'public, max-age=86400',
 		},
 		purpose:
-			'Technology-stack marquee band for the rebuildup/rebuildup profile README (Issue #1216, static delivery Issue #1333): the committed skill-icons set scrolling horizontally inside one SVG row, replacing the tall vertical icon groups. Query params: theme=dark|light, layout=mobile. Non-grid requests 301 to the build-generated Static Asset /github-profile/stack/{theme}-{layout}.svg (edge-cached, max-age=86400); ?grid=1 keeps the request-time SVG render for layout review. Anonymous access. Returns SVG.',
+			'Technology-stack marquee band for the rebuildup/rebuildup profile README (Issue #1216, static delivery Issue #1333): the committed skill-icons set scrolling horizontally inside one SVG row, replacing the tall vertical icon groups. Query params: theme=dark|light, layout=mobile. Non-grid requests 301 to the build-generated Static Asset /github-profile/stack/{theme}-{layout}.svg (edge-cached for 24h); ?grid=1 keeps the request-time SVG render for layout review. Anonymous access. Returns SVG.',
 	},
 	{
 		path: '/api/v1/github-profile/activity-map',

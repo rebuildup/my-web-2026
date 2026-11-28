@@ -129,7 +129,7 @@ async function captureCondition(browser, base, route, viewport, scheme, outDir) 
 	const page = await context.newPage();
 	try {
 		const url = `${base}${route === '/' ? '/' : route}`;
-		const response = await page.goto(url, { waitUntil: 'networkidle', timeout: 60_000 });
+		const response = await page.goto(url, { waitUntil: 'networkidle', timeout: 240_000 });
 		const status = response?.status() ?? 0;
 		if (status !== 200) {
 			return { route, viewport: viewport.name, scheme, status, error: `GET ${route} -> ${status}` };

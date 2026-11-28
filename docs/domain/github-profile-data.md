@@ -248,7 +248,9 @@ Issue #1314 で `/identity` の構図を 2 アイデンティティ分割へ更�
 - **Desktop**: 共通 12 カラムグリッドの左列（cols 0–5）に GitHub
   アイデンティティ（Octocat head + avatar + `rebuildup` + tagline）、
   右列（cols 6–11）に Discord アイデンティティ（Discord head +
-  Clyde mark + `samuido` + status dot/word + activity + stamp）。
+  `samuido` + status dot/word + activity + stamp）。Clyde mark は
+  service head のみが保持し、display name 横の inline glyph は
+  描かない（重複グリフの除去）。
   `samuido` は authored identity であり presence snapshot は
   display name を持たないため、名義を snapshot データと混同
   しない。

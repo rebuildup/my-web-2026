@@ -1004,8 +1004,11 @@ function discordBody(
 	T: Theme,
 ): { svg: string; stampY: number } {
 	const TT = typeTable(spec);
-	let s = `<svg x="${x}" y="${nameY - 15}" width="18" height="18" viewBox="0 0 24 24">${DISCORD_LOGO.replace('/>', ` fill="${T.discord}"/>`)}</svg>`;
-	s += bandText(spec, 'hero', x + 26, nameY, T.fg, DISCORD_NAME);
+	// No inline Clyde here — the service head above the column already
+	// carries the Discord mark; a second glyph beside the name read as
+	// duplication in the v20 review.
+	let s = '';
+	s += bandText(spec, 'hero', x + 16, nameY, T.fg, DISCORD_NAME);
 	// status row — dot + status word in the client status color
 	const sY = snap(spec, nameY + TT.hero.lh - 4);
 	s += statusDot(x + 5, sY - 4, 5.5, model);
@@ -1054,7 +1057,7 @@ function drawIdentityDesktopSplit(model: Band1Model, y0: number): { svg: string;
 	const nameY = snap(spec, ay + as / 2 + TT.hero.size * 0.34);
 	s += bandText(spec, 'hero', nx, nameY, T.fg, OWNER_NAME);
 	s += bandText(spec, 'body', nx, snap(spec, nameY + 18), T.muted, OWNER_TAGLINE);
-	const ghStampY = snap(spec, ay + as + SPACE.s2);
+	const ghStampY = snap(spec, ay + as + SPACE.s4);
 	s += syncStamp(spec, nx, ghStampY, model.githubObservedAt, T);
 	const leftBottom = ghStampY + TT.caption.lh;
 
@@ -1064,7 +1067,9 @@ function drawIdentityDesktopSplit(model: Band1Model, y0: number): { svg: string;
 	s += d.svg;
 	const rightBottom = d.stampY + TT.caption.lh;
 
-	return { svg: s, bottom: snap(spec, Math.max(leftBottom, rightBottom) + SPACE.s4) };
+	// Content bottom only — renderBand1Svg owns the single trailing
+	// SPACE.s4, so returning it here doubled the bottom padding.
+	return { svg: s, bottom: snap(spec, Math.max(leftBottom, rightBottom)) };
 }
 
 function drawIdentityMobileSplit(model: Band1Model, y0: number): { svg: string; bottom: number } {
@@ -1086,12 +1091,12 @@ function drawIdentityMobileSplit(model: Band1Model, y0: number): { svg: string; 
 	const nameY = snap(spec, ay + as / 2 + TT.hero.size * 0.34);
 	s += bandText(spec, 'hero', nx, nameY, T.fg, OWNER_NAME);
 	s += bandText(spec, 'label', nx, snap(spec, nameY + 16), T.muted, OWNER_TAGLINE_MOBILE);
-	const ghStampY = snap(spec, ay + as + SPACE.s2);
+	const ghStampY = snap(spec, ay + as + SPACE.s4);
 	s += syncStamp(spec, nx, ghStampY, model.githubObservedAt, T);
 	let bottom = ghStampY + TT.caption.lh;
 
 	// Discord block — same anatomy as desktop, re-gridded full width
-	y = snap(spec, bottom + SPACE.s6);
+	y = snap(spec, bottom + SPACE.s4);
 	s += serviceHead(spec, m, y, 'discord', 'Discord', T);
 	const dTop = snap(spec, y + TT.title.lh + SPACE.s2);
 	const nameY2 = snap(spec, dTop + TT.hero.size * 0.7);
@@ -1099,7 +1104,7 @@ function drawIdentityMobileSplit(model: Band1Model, y0: number): { svg: string; 
 	s += d.svg;
 	bottom = Math.max(bottom, d.stampY + TT.caption.lh);
 
-	return { svg: s, bottom: snap(spec, bottom + SPACE.s4) };
+	return { svg: s, bottom: snap(spec, bottom) };
 }
 
 /** Identity section — dispatches on the model's canvas.

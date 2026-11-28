@@ -14,11 +14,13 @@ shared 12-column grid; stacked re-grid on mobile).
 ## Composition delta
 
 - Desktop: `GITHUB` service head (Octocat mark) anchors cols 0–5
-  — avatar + `rebuildup` + tagline + per-column `last synced`;
-  `DISCORD` service head (Clyde mark) anchors cols 6–11 — Clyde +
-  `samuido` + status dot/word + fixed 2-line activity zone +
-  `last synced`. The avatar-corner Discord dot is removed; the
-  Discord column's status row is the single presence surface.
+  — avatar + `rebuildup` + tagline + `last synced`; `DISCORD`
+  service head (Clyde mark) anchors cols 6–11 — `samuido` +
+  status dot/word + fixed 2-line activity zone + `last synced`.
+  The avatar-corner Discord dot is removed; the Discord column's
+  status row is the single presence surface. The Clyde glyph lives
+  only in the service head — the inline mark beside the display
+  name was dropped after review (duplicated glyph).
 - Mobile: same two blocks re-gridded full-width (GitHub block →
   Discord block), same meaning units preserved.
 - Fixed activity zone: `presenceDetail` wraps to ≤2 lines with
@@ -31,15 +33,17 @@ shared 12-column grid; stacked re-grid on mobile).
 
 | layout | before | after |
 |---|---|---|
-| desktop | 800×168 | 800×240 |
-| mobile | 400×156 | 400×348 |
+| desktop | 800×168 | 800×224 |
+| mobile | 400×156 | 400×332 |
 
 Height grows because the card now carries two complete identities
 (GitHub + Discord) instead of one compressed masthead; it stays
 within the band family range (vitals 196/240, activity-map
-460/544). Mobile 348px reflects the stacked two-block structure —
+460/544). Mobile 332px reflects the stacked two-block structure —
 the Discord block alone reserves head + name + status + 2-line
-activity + stamp.
+activity + stamp. Post-review tightening removed the duplicated
+Clyde glyph, added the missing GitHub sync stamp, and dropped a
+double trailing-pad (348→332 mobile, 240→224 desktop).
 
 ## Verification
 
@@ -48,6 +52,6 @@ activity + stamp.
   zone (identical viewBox with/without detail); `—` for
   unmeasured; compat `/profile` (`accountStats` default) unchanged.
 - Rendered SVG text positions verified for all 4 variants
-  (desktop 800×240, mobile 400×348); status dot sits in the
-  Discord status row (desktop cx=413 cy=128, mobile cx=21 cy=236),
-  never on the GitHub avatar.
+  (desktop 800×224, mobile 400×332); status dot sits in the
+  Discord status row, never on the GitHub avatar; exactly one
+  Clyde glyph per variant (service head only).

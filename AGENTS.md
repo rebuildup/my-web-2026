@@ -861,6 +861,16 @@ silently discards that state. Parallel work belongs in a dedicated
 checkout's current branch as someone else's workspace. See
 `skills/worktree-workflow/SKILL.md`.
 
+Worktrees are owned by the session that created them. Never delete,
+`git worktree remove`, or `rm -rf` a `my-web-2026-*` worktree that
+another session may still be using — merged ticket branches do not
+mean the worktree is abandoned, and uncommitted review state lives
+only on disk. Remove a worktree only after its owning session has
+confirmed the work landed (or explicitly abandoned it), prefer
+`git worktree remove` over `rm -rf` so git refuses dirty trees, and
+use `git worktree lock` for long-lived review worktrees. Bulk
+cleanup scripts must never pattern-match `~/work/my-web-2026-*`.
+
 ## 8. Decision precedence
 
 For any judgement call, follow:

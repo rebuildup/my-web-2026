@@ -238,14 +238,17 @@ describe('renderBand1Svg', () => {
 		expect(mob).not.toContain('streak');
 	});
 
-	it('splits the person fragment into GitHub and Discord identities', () => {
+	it('composes one GitHub masthead with a subordinate Discord module', () => {
 		const svg = renderBand1Svg(band1());
-		// service heads anchor each column so the two accounts never
-		// read as one person (Issue #1314)
-		expect(svg).toContain('>GITHUB<');
-		expect(svg).toContain('>DISCORD<');
+		// Issue #1349: no peer service heads — GitHub keeps the only
+		// hero name; Discord reads as an auxiliary module
+		expect(svg).not.toContain('>GITHUB<');
+		expect(svg).not.toContain('>DISCORD<');
 		expect(svg).toContain('samuido');
 		expect(svg).toContain('rebuildup');
+		// the Discord name sits at strong tier, never hero
+		expect(svg).toMatch(/font-size="30"[^>]*>rebuildup<\/text>/);
+		expect(svg).toMatch(/font-size="14"[^>]*>samuido<\/text>/);
 		// each identity carries its own freshness stamp
 		expect(svg).toContain('last synced Nov 24 · 22:00 JST'); // github observedAt 13:00Z
 		expect(svg).toContain('last synced Nov 24 · 22:30 JST'); // presence 13:30Z
@@ -273,6 +276,25 @@ describe('renderBand1Svg', () => {
 		);
 		// unmeasured activity renders the honest dash, never a guess
 		expect(withoutDetail).toContain('>—<');
+		// mobile re-grid holds the same contract on its own canvas
+		const mobWith = renderBand1Svg(
+			band1({
+				mobile: true,
+				model: {
+					...BASE_MODEL,
+					discord: {
+						state: 'ok',
+						statusLabel: 'Online',
+						detail: 'Playing: Visual Studio Code — bands.ts',
+						observedAt: '2026-11-24T13:30:00Z',
+					},
+				},
+			}),
+		);
+		const mobWithout = renderBand1Svg(band1({ mobile: true }));
+		expect(mobWith.match(/viewBox="0 0 400 \d+"/)?.[0]).toBe(
+			mobWithout.match(/viewBox="0 0 400 \d+"/)?.[0],
+		);
 	});
 
 	it('keeps the compat /profile composition intact by default', () => {

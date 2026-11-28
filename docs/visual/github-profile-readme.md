@@ -1147,3 +1147,80 @@ snapshot 依存のため request-time render を継続する。snapshot
 sync 時の SVG 事前生成（artifact 配信）と cache-miss 時生成の
 比較・採用は #1333 の P1 として継続検討し、#1309（同期コスト）
 ・#1311（同期観測）と整合させる。
+
+## 26. Identity 補助モジュール化（2026-11-29、#1349）
+
+v0.18.0 公開版の `/identity` がユーザーの実表示レビューで
+**視覚的退行**と判定された（Desktop 224px / Mobile 332px —
+分割前の 168px / 156px から大幅悪化）。§24 の 2 アイデンティティ
+分割は「同格の独立プロフィール」として再構成されすぎており、
+要求されていた「Discord を右の未使用領域へ移し全体を
+コンパクトに」という意図から外れた。本節はその修正の設計
+判断を記録する。§23 の分割単位・データ源契約・公開境界は不変。
+
+### 26.1 問題
+
+- service head（`GITHUB` / `DISCORD` の tracked uppercase
+  label）と hero 名義 `samuido` が `rebuildup` と同格に並び、
+  情報階層が平坦化 — GitHub/Discord を同格の独立プロフィール
+  として再構成してしまった。
+- activity 予約域・service head 2 段・縦積み block の余白で
+  高さが 224/332px に膨張。
+- avatar とテキストの光学整列、Discord status の縦積みに
+  違和感。
+
+### 26.2 決定: GitHub 主役 + Discord 補助モジュール
+
+- **主役は GitHub のみ**: avatar + hero `rebuildup` + tagline +
+  `last synced` の masthead。hero tier の名義は `rebuildup`
+  だけ — `samuido` は `strong` tier（desktop 14px / mobile
+  15px）に降格し、Clyde glyph・bounded geometry・補助 stamp
+  が module 性を担う。
+- **service head 廃止**: `GITHUB`/`DISCORD` の tracked label を
+  削除。同格の大見出し構造をやめ、Discord は「補助モジュール」
+  として読める構造にする。
+- **Desktop**: Discord module は cols 7–11 の quiet panel
+  （`T.panel` 地 + `T.line` 枠、masthead band 内で垂直中央
+  配置）に収める。anatomy = Clyde glyph + `samuido` +
+  status dot/word + 固定 activity 2 行 + 右寄せ `last synced`。
+- **Mobile**: 同一 anatomy を margin 軸の open rows へ再
+  グリッド。panel は高さ budget（≤200px）を超えるため不採用。
+  masthead → GitHub stamp → Discord module（name/status +
+  1 行 activity + stamp）の 1 本の流れで、独立プロフィールの
+  単純縦積みを避ける。
+- **アクティビティ領域**: desktop 2 行・mobile 1 行を固定
+  予約。未観測は `—`、長文は word-wrap + 省略記号。detail の
+  有無・長さで viewBox 高さは不変（test pin）。
+- **鮮度**: GitHub stamp は avatar 下の左軸、Discord stamp は
+  module 内右端。各側が自身の snapshot `observedAt` を描く
+  独立性は維持 — stale Discord が fresh GitHub を装えない。
+- **アバター**: Discord status dot は avatar に置かない
+  （presence は module の status row が唯一の責務）。
+
+### 26.3 却下した構図案
+
+実装前に複数案をレンダリング比較した（`.tmp/cand/` の試作
+パイプライン、最終形は `renderBand1Svg` 経由で実データ評価）。
+
+- **Full-width footer strip**: masthead 下に Discord module を
+  全幅 panel で横断する案 — desktop 228px・mobile 212px 超で
+  高さ budget を破り、masthead 直下に第 3 band が積層する
+  構造的問題があったため不採用。
+- **Service head 併存案**: #1314 の peer-split が生んだ平坦な
+  情報階層の原因であり、#1349 の要求に反するため廃止。
+
+### 26.4 計測
+
+before/after・状態網羅の実画像と viewBox 寸法は
+`docs/verification/github-profile/v21-identity-aux/` に記録。
+
+| layout | before (v0.18.0) | after (#1349) | 目標 |
+|---|---|---|---|
+| desktop | 800×224 | 800×152 | ≤168 |
+| mobile | 400×332 | 400×188 | ≤200 |
+
+mobile の +32px（対 v0.17.0 の 156px）は Discord module の
+name/status/activity/stamp 4 要素を確保する対価であり、
+service head・hero `samuido`・縦積み余白の削減で相殺した。
+文字の過度な縮小は行っていない（type scale の legibility
+floor: desktop 12px / mobile 13px SVG px を維持）。

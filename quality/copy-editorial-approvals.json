@@ -5530,6 +5530,254 @@
 					}
 				]
 			}
+		},
+		{
+			"id": "issue-1340-first-view-heroes",
+			"pr": null,
+			"base": "1266",
+			"reviewer": null,
+			"reviewedAt": "2026-11-29",
+			"decision": "pending",
+			"fingerprint": "sha256:dd7387280a31a75448e68713c7c3b5458fe2c72559f6ab78afb05ee3e8516381",
+			"proposal": {
+				"tool": "agent editorial pass (Devin)",
+				"ran": true,
+				"summary": "Issue #1340 (/about /now /stack /activity の first-view protagonist 再設計、Epic #1266 wave 3) に伴う公開日本語 copy 24 セグメントをレビュー。内訳: (a) about/data.ts の nameJa「木村友亮」1 件 (承認済み人物情報の日本語名を hero poster 用に data へ追加)、(b) ActivityPage.tsx の hero 統合に伴う文字列移動 10 件 (PageHero/独立 highlights セクション → hero rail + SectionHeading、文言不変・JSX 折返し分割のみ)、(c) now.tsx の NowFocus 文言を NowHero props へ移動 4 件 + NowHero.tsx の accessible heading「いまの焦点 In focus」1 件 (旧 NowFocus と同一文字列)、(d) StackPage.tsx の PageHero 撤去に伴う lede/h1 移動 9 件 (連結すると同一文、${}→{} の式書き換え 1 件を含む)。いずれも新規の主張・時制・数値・許可表現を含まず、stale-content registry の expression は全て保存されている。",
+				"disposition": "全 24 セグメントを diff と実装に突合: (a) は人物 identity data の追加で公開済み情報の再掲、(b)(c)(d) は hero 再構成に伴う同一文字列の移動・再配置で、可視テキストおよびアクセシブル名は不変 (activity description と stack lede は JSX 折返しでセグメント分割されたが連結で同一)。stale-content-review.json の該当 expression (現在地 / いまの焦点 / hero 各文) は copy:stale:check で pass を確認済み。owner 判断の artefact は未取得のため decision は pending (Issue #754 の語彙)。PR 番号は未採番のため pr は null、id は issue 番号で記録する。"
+			},
+			"comparisons": [
+				{
+					"path": "src/about/data.ts",
+					"before": null,
+					"after": "木村友亮",
+					"text": "木村友亮",
+					"verdict": "equivalent",
+					"note": "AboutIdentity.nameJa の新規フィールド値。承認済み人物情報の日本語名をそのまま data へ移したもので、新規の主張・時制・数値を含まない。"
+				},
+				{
+					"path": "src/routes/activity/ActivityPage.tsx",
+					"before": "活動の記録 / Activity",
+					"after": null,
+					"text": "活動の記録 / Activity",
+					"verdict": "equivalent",
+					"note": "hero 再構成に伴う同一文字列の移動 (PageHero/独立セクション → hero 内 rail / SectionHeading)。文言は不変で、分割は JSX 行折返しのみ。"
+				},
+				{
+					"path": "src/routes/activity/ActivityPage.tsx",
+					"before": "GitHub のリリースと Portfolio の公開作品を一つの記録に編集したページです。冒頭のハイライトが観測窓の計測値・選定作品・直近のリリースを示し、その下のアーカイブが全記録を日付順に保管します。各項目はソースが記録した日付だけを表示し、日付が分からない項目に日付を補いません。",
+					"after": null,
+					"text": "GitHub のリリースと Portfolio の公開作品を一つの記録に編集したページです。冒頭のハイライトが観測窓の計測値・選定作品・直近のリリースを示し、その下のアーカイブが全記録を日付順に保管します。各項目はソースが記録した日付だけを表示し、日付が分からない項目に日付を補いません。",
+					"verdict": "equivalent",
+					"note": "hero 再構成に伴う同一文字列の移動 (PageHero/独立セクション → hero 内 rail / SectionHeading)。文言は不変で、分割は JSX 行折返しのみ。"
+				},
+				{
+					"path": "src/routes/activity/ActivityPage.tsx",
+					"before": null,
+					"after": "活動の記録 / Activity",
+					"text": "活動の記録 / Activity",
+					"verdict": "equivalent",
+					"note": "hero 再構成に伴う同一文字列の移動 (PageHero/独立セクション → hero 内 rail / SectionHeading)。文言は不変で、分割は JSX 行折返しのみ。"
+				},
+				{
+					"path": "src/routes/activity/ActivityPage.tsx",
+					"before": null,
+					"after": "GitHub のリリースと Portfolio",
+					"text": "GitHub のリリースと Portfolio",
+					"verdict": "equivalent",
+					"note": "hero 再構成に伴う同一文字列の移動 (PageHero/独立セクション → hero 内 rail / SectionHeading)。文言は不変で、分割は JSX 行折返しのみ。"
+				},
+				{
+					"path": "src/routes/activity/ActivityPage.tsx",
+					"before": null,
+					"after": "の公開作品を一つの記録に編集したページです。冒頭のハイライトが観測窓の計測値・選定作品・直近のリリースを示し、その下のアーカイブが全記録を日付順に保管します。各項目はソースが記録した日付だけを表示し、日付が分からない項目に日付を補いません。",
+					"text": "の公開作品を一つの記録に編集したページです。冒頭のハイライトが観測窓の計測値・選定作品・直近のリリースを示し、その下のアーカイブが全記録を日付順に保管します。各項目はソースが記録した日付だけを表示し、日付が分からない項目に日付を補いません。",
+					"verdict": "intentional",
+					"note": "wave-3 hero 再構成に伴う公開コピーの再配置。"
+				},
+				{
+					"path": "src/routes/activity/ActivityPage.tsx",
+					"before": null,
+					"after": "この活動が示すこと",
+					"text": "この活動が示すこと",
+					"verdict": "equivalent",
+					"note": "hero 再構成に伴う同一文字列の移動 (PageHero/独立セクション → hero 内 rail / SectionHeading)。文言は不変で、分割は JSX 行折返しのみ。"
+				},
+				{
+					"path": "src/routes/activity/ActivityPage.tsx",
+					"before": null,
+					"after": "生の時系列を読む前に、この記録が実際に観測・計測したことだけを編集して置きます。数値は GitHub の観測スナップショット、作品は Portfolio の editorial selection、リリースは記録済みのイベントです。",
+					"text": "生の時系列を読む前に、この記録が実際に観測・計測したことだけを編集して置きます。数値は GitHub の観測スナップショット、作品は Portfolio の editorial selection、リリースは記録済みのイベントです。",
+					"verdict": "equivalent",
+					"note": "hero 再構成に伴う同一文字列の移動 (PageHero/独立セクション → hero 内 rail / SectionHeading)。文言は不変で、分割は JSX 行折返しのみ。"
+				},
+				{
+					"path": "src/routes/activity/ActivityPage.tsx",
+					"before": "この活動が示すこと",
+					"after": null,
+					"text": "この活動が示すこと",
+					"verdict": "equivalent",
+					"note": "hero 再構成に伴う同一文字列の移動 (PageHero/独立セクション → hero 内 rail / SectionHeading)。文言は不変で、分割は JSX 行折返しのみ。"
+				},
+				{
+					"path": "src/routes/activity/ActivityPage.tsx",
+					"before": "生の時系列を読む前に、この記録が実際に観測・計測したことだけを編集して置きます。数値は GitHub の観測スナップショット、作品は Portfolio の editorial selection、リリースは記録済みのイベントです。",
+					"after": null,
+					"text": "生の時系列を読む前に、この記録が実際に観測・計測したことだけを編集して置きます。数値は GitHub の観測スナップショット、作品は Portfolio の editorial selection、リリースは記録済みのイベントです。",
+					"verdict": "equivalent",
+					"note": "hero 再構成に伴う同一文字列の移動 (PageHero/独立セクション → hero 内 rail / SectionHeading)。文言は不変で、分割は JSX 行折返しのみ。"
+				},
+				{
+					"path": "src/routes/now.tsx",
+					"before": null,
+					"after": "いまの焦点",
+					"text": "いまの焦点",
+					"verdict": "equivalent",
+					"note": "NowFocus バンドの見出し・説明文を NowHero の props 経由へ移動。文字列自体は不変。"
+				},
+				{
+					"path": "src/routes/now.tsx",
+					"before": null,
+					"after": "オーナーが重点度「主軸」「並行」と記録したプロジェクトです。case study が公開されているものは表紙を証拠として添え、ないものは文字だけで置きます。",
+					"text": "オーナーが重点度「主軸」「並行」と記録したプロジェクトです。case study が公開されているものは表紙を証拠として添え、ないものは文字だけで置きます。",
+					"verdict": "equivalent",
+					"note": "NowFocus バンドの見出し・説明文を NowHero の props 経由へ移動。文字列自体は不変。"
+				},
+				{
+					"path": "src/routes/now.tsx",
+					"before": "いまの焦点",
+					"after": null,
+					"text": "いまの焦点",
+					"verdict": "equivalent",
+					"note": "NowFocus バンドの見出し・説明文を NowHero の props 経由へ移動。文字列自体は不変。"
+				},
+				{
+					"path": "src/routes/now.tsx",
+					"before": "オーナーが重点度「主軸」「並行」と記録したプロジェクトです。case study が公開されているものは表紙を証拠として添え、ないものは文字だけで置きます。",
+					"after": null,
+					"text": "オーナーが重点度「主軸」「並行」と記録したプロジェクトです。case study が公開されているものは表紙を証拠として添え、ないものは文字だけで置きます。",
+					"verdict": "equivalent",
+					"note": "NowFocus バンドの見出し・説明文を NowHero の props 経由へ移動。文字列自体は不変。"
+				},
+				{
+					"path": "src/routes/now/NowHero.tsx",
+					"before": null,
+					"after": "いまの焦点 In focus",
+					"text": "いまの焦点 In focus",
+					"verdict": "equivalent",
+					"note": "旧 NowFocus の見出し「いまの焦点 In focus」と同一の accessible name を hero 内 h2 として維持 (stale-content レコードの expression と一致)。"
+				},
+				{
+					"path": "src/routes/stack/StackPage.tsx",
+					"before": "${section.items.length} 件",
+					"after": null,
+					"text": "${section.items.length} 件",
+					"verdict": "equivalent",
+					"note": "テンプレート文字列 ${section.items.length} 件 → JSX 式 {section.items.length} 件 への書き換え。描画文字列は同一。"
+				},
+				{
+					"path": "src/routes/stack/StackPage.tsx",
+					"before": null,
+					"after": "{section.items.length} 件",
+					"text": "{section.items.length} 件",
+					"verdict": "equivalent",
+					"note": "テンプレート文字列 ${section.items.length} 件 → JSX 式 {section.items.length} 件 への書き換え。描画文字列は同一。"
+				},
+				{
+					"path": "src/routes/stack/StackPage.tsx",
+					"before": "開発スタック / Stack",
+					"after": null,
+					"text": "開発スタック / Stack",
+					"verdict": "equivalent",
+					"note": "hero 再構成に伴う同一文字列の移動 (PageHero props → インライン JSX)。lede は JSX 行折返しでセグメント分割されたが連結すると同一文。"
+				},
+				{
+					"path": "src/routes/stack/StackPage.tsx",
+					"before": "このサイトの技術選定を、採用理由と根拠ファイルへのリンク付きで記録した一覧です。version は package.json と profile.yaml から読み取り、判断の背景は各項目の「採用理由」が語ります。検討して見送った案は末尾の Exploration 節に分けています。",
+					"after": null,
+					"text": "このサイトの技術選定を、採用理由と根拠ファイルへのリンク付きで記録した一覧です。version は package.json と profile.yaml から読み取り、判断の背景は各項目の「採用理由」が語ります。検討して見送った案は末尾の Exploration 節に分けています。",
+					"verdict": "equivalent",
+					"note": "hero 再構成に伴う同一文字列の移動 (PageHero props → インライン JSX)。lede は JSX 行折返しでセグメント分割されたが連結すると同一文。"
+				},
+				{
+					"path": "src/routes/stack/StackPage.tsx",
+					"before": null,
+					"after": "開発スタック / Stack",
+					"text": "開発スタック / Stack",
+					"verdict": "equivalent",
+					"note": "hero 再構成に伴う同一文字列の移動 (PageHero props → インライン JSX)。lede は JSX 行折返しでセグメント分割されたが連結すると同一文。"
+				},
+				{
+					"path": "src/routes/stack/StackPage.tsx",
+					"before": null,
+					"after": "このサイトの技術選定を、採用理由と根拠ファイルへのリンク付きで記録した一覧です。version",
+					"text": "このサイトの技術選定を、採用理由と根拠ファイルへのリンク付きで記録した一覧です。version",
+					"verdict": "equivalent",
+					"note": "hero 再構成に伴う同一文字列の移動 (PageHero props → インライン JSX)。lede は JSX 行折返しでセグメント分割されたが連結すると同一文。"
+				},
+				{
+					"path": "src/routes/stack/StackPage.tsx",
+					"before": null,
+					"after": "は package.json と profile.yaml",
+					"text": "は package.json と profile.yaml",
+					"verdict": "equivalent",
+					"note": "hero 再構成に伴う同一文字列の移動 (PageHero props → インライン JSX)。lede は JSX 行折返しでセグメント分割されたが連結すると同一文。"
+				},
+				{
+					"path": "src/routes/stack/StackPage.tsx",
+					"before": null,
+					"after": "から読み取り、判断の背景は各項目の「採用理由」が語ります。検討して見送った案は末尾の",
+					"text": "から読み取り、判断の背景は各項目の「採用理由」が語ります。検討して見送った案は末尾の",
+					"verdict": "equivalent",
+					"note": "hero 再構成に伴う同一文字列の移動 (PageHero props → インライン JSX)。lede は JSX 行折返しでセグメント分割されたが連結すると同一文。"
+				},
+				{
+					"path": "src/routes/stack/StackPage.tsx",
+					"before": null,
+					"after": "Exploration 節に分けています。",
+					"text": "Exploration 節に分けています。",
+					"verdict": "equivalent",
+					"note": "hero 再構成に伴う同一文字列の移動 (PageHero props → インライン JSX)。lede は JSX 行折返しでセグメント分割されたが連結すると同一文。"
+				}
+			],
+			"provenance": {
+				"kind": "agent-recorded",
+				"reference": null,
+				"recordedBy": "agent",
+				"ownerConfirmation": "unconfirmed",
+				"evidence": [
+					{
+						"type": "issue",
+						"reference": "https://github.com/rebuildup/my-web-2026/issues/1340",
+						"note": "本変更の実装対象。/about /now /stack /activity の first-view protagonist 再設計 (Epic #1266 wave 3)。"
+					},
+					{
+						"type": "commit",
+						"reference": "3b8dea1f",
+						"note": "the commit that introduced the hero compositions this record covers"
+					},
+					{
+						"type": "document",
+						"reference": "docs/visual/hero-protagonist-vocabulary.md",
+						"note": "§3.4 のページ別 protagonist 正本。"
+					},
+					{
+						"type": "document",
+						"reference": "src/about/data.ts",
+						"note": "nameJa フィールド追加の実装典拠。"
+					},
+					{
+						"type": "document",
+						"reference": "src/routes/now/NowHero.tsx",
+						"note": "「いまの焦点 In focus」見出しの実装典拠。"
+					},
+					{
+						"type": "document",
+						"reference": "quality/stale-content-review.json",
+						"note": "hero 関連 expression が保存されていることの検査対象 (copy:stale:check pass)。"
+					}
+				]
+			}
 		}
+
 	]
 }

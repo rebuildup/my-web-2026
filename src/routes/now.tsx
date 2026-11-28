@@ -5,7 +5,6 @@ import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
 import { Button } from '../editorial/primitives/Button';
 import { MaterialSymbol } from '../editorial/primitives/MaterialSymbol';
-import { PageHero } from '../editorial/primitives/PageHero';
 import { PageSection } from '../editorial/primitives/PageSection';
 import { SectionHeading } from '../editorial/primitives/SectionHeading';
 import { TextLink } from '../editorial/primitives/TextLink';
@@ -13,7 +12,7 @@ import { ARROW_FORWARD_PATH } from '../editorial/primitives/material-symbol-path
 import { GITHUB_PROJECT_ID_PREFIX } from '../home/activity/snapshot';
 import { CurrentProjects, currentProjectsSummary } from '../home/current/CurrentProjects';
 import type { CurrentProjectRecord } from '../home/current/types';
-import { NowFocus } from './now/NowFocus';
+import { NowHero } from './now/NowHero';
 import { getNowRouteData } from './now/load';
 
 /**
@@ -22,24 +21,27 @@ import { getNowRouteData } from './now/load';
  *
  * The page's job is to say what the owner is focused on NOW —
  * current work, direction, and evidence — not to dump a measurement
- * log. Issue #1316 rebuilds the composition around that job:
+ * log. Issue #1316 rebuilt the composition around that job, and
+ * Issue #1340 (epic #1266 wave 3) moves the answer into the FIRST
+ * VIEW itself:
  *
- *   01 — いまの焦点 / In focus. The editorial selection: named
- *        records whose owner-written level is 主軸 / 並行, presented
- *        as features with portfolio covers where a case study is
- *        mapped (`src/routes/now/focus.ts`). This is the "so what"
+ *   hero — `NowHero`: the page title rail beside the "in focus"
+ *        roster (`NowFocusGrid` — the same owner-declared 主軸 /
+ *        並行 records with portfolio covers where a case study is
+ *        mapped, `src/routes/now/focus.ts`, arranged as a media
+ *        shelf instead of reading rows). This is the "so what"
  *        the audit found missing — the page now leads with the
  *        answer instead of the enumeration.
- *   02 — 名付けたプロジェクト. The full named enumeration, grouped
+ *   01 — 名付けたプロジェクト. The full named enumeration, grouped
  *        by weight level — the complete record, unchanged.
- *   03 — GitHub で観測されたリポジトリ. The measured `gh-*` records,
+ *   02 — GitHub で観測されたリポジトリ. The measured `gh-*` records,
  *        ranked by window contribution, with a pointer to `/activity`
  *        for the whole timeline.
- *   04 — closing CTA band, same convention as the other entries.
+ *   03 — closing CTA band, same convention as the other entries.
  *
  * The partition key is still the `gh-` id namespace
  * (`GITHUB_PROJECT_ID_PREFIX`): every published record lands in
- * exactly one enumeration, so sections 02 + 03 still cover the full
+ * exactly one enumeration, so sections 01 + 02 still cover the full
  * published set and the hero summary count stays honest.
  *
  * Data obligations are unchanged where they matter: the records come
@@ -107,47 +109,35 @@ function NowRoute() {
 			<BreadcrumbJsonLd />
 			{/* Issue #1185 — `/now` is an ENTRY surface and it had no `<h1>`:
 			    the page's only heading was the current-projects section's
-			    `<h2>`. The hero carries the page's title, and the entry's
-			    right column carries the same scale sentence the section
-			    used to print under its heading. Issue #1316 — the lead
-			    now says what the page ANSWERS (what is being focused on
-			    now, with the provenance of every value) instead of
-			    describing the list's columns. */}
-			<PageHero
-				labelledBy="now-hero-title"
-				eyebrow="/now"
+			    `<h2>`. Issue #1340 — the entry is now `NowHero`: the page
+			    title keeps its left rail AND the "in focus" roster moves
+			    up into the first view as the page's protagonist (the
+			    wave-3 data-led + media composition), so the wave-2
+			    feature band below is gone and the enumeration sections
+			    renumber from 01. Every sentence still lives in this
+			    file so the stale-content records keep matching. */}
+			<NowHero
 				title="現在地"
 				titleEn="Where I am now"
 				description="続けているプロジェクトと、最近動いたリポジトリ。いま注力しているものから読み始められるよう、値の出所（手書き / git / GitHub）を一つずつ添えています。"
-				asideLabel="Scale"
-				aside={
+				summary={
 					summary ? (
 						<p data-testid="home-current-projects-summary" className={summaryClassName}>
 							{summary}
 						</p>
 					) : undefined
 				}
+				focus={focus}
+				today={today}
+				focusTitle="いまの焦点"
+				focusTitleEn="In focus"
+				focusDescription="オーナーが重点度「主軸」「並行」と記録したプロジェクトです。case study が公開されているものは表紙を証拠として添え、ないものは文字だけで置きます。"
 			/>
 			<main id="main">
-				{focus.length > 0 ? (
-					<PageSection labelledBy="now-focus-heading" name="now" testId="now-focus-section">
-						<SectionHeading
-							id="now-focus-heading"
-							eyebrow="01 — In focus"
-							title="いまの焦点"
-							titleEn="In focus"
-							description="オーナーが重点度「主軸」「並行」と記録したプロジェクトです。case study が公開されているものは表紙を証拠として添え、ないものは文字だけで置きます。"
-							variant="default"
-						/>
-						<div className={sectionBodyClassName}>
-							<NowFocus items={focus} today={today} />
-						</div>
-					</PageSection>
-				) : null}
 				<PageSection labelledBy="now-named-heading" name="now" testId="now-named-section">
 					<SectionHeading
 						id="now-named-heading"
-						eyebrow="02 — Named projects"
+						eyebrow="01 — Named projects"
 						title="名付けたプロジェクト"
 						description="オーナーが名付けて記録している継続中のプロジェクトの全件です。開始日・最終更新・注力度は手書きまたは git の記録から読み、値ごとに出所を添えます。"
 						variant="default"
@@ -170,7 +160,7 @@ function NowRoute() {
 				>
 					<SectionHeading
 						id="now-observed-heading"
-						eyebrow="03 — Observed on GitHub"
+						eyebrow="02 — Observed on GitHub"
 						title="GitHub で観測されたリポジトリ"
 						description="GitHub の公開イベントとコミット計測から自動選定したリポジトリです。順位は直近の計測窓における貢献量（commits + PR）順で、非公開リポジトリは匿名の集計 1 行にまとめています。イベント単位の全記録は活動タイムラインにあります。"
 						variant="default"
@@ -202,7 +192,7 @@ function NowRoute() {
 				>
 					<SectionHeading
 						id="now-closing-heading"
-						eyebrow="04 — Next"
+						eyebrow="03 — Next"
 						title="この活動について話す"
 						titleEn="Keep in touch"
 						description="現在地の記録は portfolio の case study と活動タイムラインにも展開しています。仕事の相談・掲載の訂正は contact の verified channel からどうぞ。"

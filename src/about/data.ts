@@ -40,6 +40,7 @@ export const ABOUT_DATA: AboutData = {
 		handle: 'samuido',
 		firstName: 'Yusuke',
 		lastName: 'Kimura',
+		nameJa: '木村友亮',
 		role: '宇部高専 制御情報工学科 本科4年 / developer & creator',
 		lead: 'ソフトウェアと映像・デザインを行き来しながら、作ったものを公開・運用まで持っていく developer / creator。',
 		secondary:

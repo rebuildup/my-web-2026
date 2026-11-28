@@ -6,6 +6,7 @@ import react from '@vitejs/plugin-react';
 import { type Plugin, defineConfig } from 'vite';
 import { buildClientBundleGraph } from './scripts/_client-bundle-graph.mjs';
 import { LOCAL_STATE_DIR } from './scripts/_cloudflare-identity.mjs';
+import { devToolsArtefactsPlugin } from './scripts/_dev-tools-artefacts.mjs';
 import { inspectLocalD1Table } from './scripts/_local-d1-state.mjs';
 import { isRemoteBindingsEnabled } from './src/cloudflare/data-source';
 
@@ -148,9 +149,10 @@ function clientBundleGraphPlugin(): Plugin {
  * module scripts from the host page, no CORS).
  *
  * The hook runs in `configurePreviewServer` so the change applies to
- * `vite preview` only (NOT `vite dev` — the dev server does not serve
- * Tool artefacts; only `pnpm run build` produces
- * `dist/client/tools/<slug>/app/`).
+ * `vite preview` only (NOT `vite dev`). `vite dev` serves the same
+ * `/tools/<slug>/app/*` namespace through `devToolsArtefactsPlugin`
+ * (Issue #1342), which sets the same headers itself — see
+ * `scripts/_dev-tools-artefacts.mjs`.
  */
 function toolCorsPreviewPlugin(): Plugin {
 	return {
@@ -245,6 +247,15 @@ if (productionDataMode) {
 export default defineConfig({
 	plugins: [
 		cloudflareWorkersClientStub,
+		// Issue #1342 — `/tools/<slug>/app/*` artefacts exist only under
+		// `dist/client/` (written by `scripts/build-tools.mjs` during
+		// `pnpm build`). This dev-only middleware serves them from the
+		// same directory and lazily runs the orchestrator for a single
+		// slug on first request, so `pnpm dev` needs no extra step
+		// before a Tool iframe renders. Registered before `cloudflare()`
+		// so the middleware runs ahead of the plugin's post-configure
+		// worker handler.
+		devToolsArtefactsPlugin({ root: __dirname }),
 		toolCorsPreviewPlugin(),
 		devLocalD1StatePlugin(),
 		clientBundleGraphPlugin(),

@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
-import { css, cx } from '../../../styled-system/css';
+import { css } from '../../../styled-system/css';
+import { HeroCopy } from '../hero/copy';
 import { Grid, GridItem } from './Grid';
 import { PageSection } from './PageSection';
-import { ledeSansLg, pageTitleFlush } from './shared-styles';
 
 /**
- * PageHero — the entry composition every public page opens with
- * (Issue #1163, ADR-0023 §3).
+ * PageHero — the `statement` hero variant (Issue #1163, ADR-0023 §3;
+ * re-vocabularied by Issue #1338 / ADR-0028).
  *
  * Why a primitive
  * --------------
@@ -23,6 +23,15 @@ import { ledeSansLg, pageTitleFlush } from './shared-styles';
  * So the design system owns the STRUCTURE (the two columns, their
  * tracks, the alignment) and every page owns the CONTENT of the
  * right column. The composition is shared; the meaning is not.
+ *
+ * Issue #1338 — `PageHero` is now ONE variant of the hero
+ * protagonist vocabulary (`src/editorial/hero/vocabulary.ts`), not
+ * the only entry syntax. It declares `data-hero="statement"`: valid
+ * only for pages whose protagonist IS the copy (contact, links,
+ * parked notices). Pages whose first view should be led by media,
+ * data, display typography or a tone surface compose the matching
+ * variant under `src/editorial/hero/` instead — the copy grammar
+ * (`HeroCopy`) is shared, the composition is the page's choice.
  *
  * The structure
  * -------------
@@ -63,27 +72,6 @@ export interface PageHeroProps {
 	readonly children?: ReactNode;
 }
 
-const eyebrowClassName = css({
-	margin: '0',
-	fontFamily: 'mono',
-	fontSize: 'sm',
-	letterSpacing: '0.04em',
-	color: 'text.muted',
-});
-
-/**
- * The title is the page's DISPLAY size (`pageTitleFlush`), the same
- * one the pages used before the primitive — the primitive changes the
- * composition, not the type scale.
- */
-const titleClassName = css(pageTitleFlush);
-
-const descriptionClassName = css({
-	...ledeSansLg,
-	marginBlockStart: '4',
-	textWrap: 'pretty',
-});
-
 const asideLabelClassName = css({
 	margin: '0',
 	fontFamily: 'mono',
@@ -104,44 +92,18 @@ export function PageHero({
 	children,
 }: PageHeroProps) {
 	return (
-		<PageSection rhythm="hero" labelledBy={labelledBy}>
+		<PageSection rhythm="hero" hero="statement" labelledBy={labelledBy}>
 			<Grid template="12" gap="6">
 				<GridItem span={{ base: 12, md: 12, lg: 7 }}>
-					{eyebrow ? <p className={eyebrowClassName}>{eyebrow}</p> : null}
-					<h1
-						id={labelledBy}
-						className={cx(titleClassName, css({ marginBlockStart: eyebrow ? '4' : '0' }))}
+					<HeroCopy
+						labelledBy={labelledBy}
+						eyebrow={eyebrow}
+						title={title}
+						titleEn={titleEn}
+						description={description}
 					>
-						{title}
-						{titleEn ? (
-							// The English half is part of the TITLE, not a
-							// paragraph after it: a screen reader must hear
-							// the whole name when it reaches the `<h1>`, and a
-							// block span keeps the two languages on their own
-							// lines (the slash-break Issue #792 fixed for
-							// SectionHeading applies here too).
-							<span
-								className={css({
-									display: 'block',
-									marginBlockStart: '2',
-									fontFamily: 'heading',
-									fontSize: '2xl',
-									fontWeight: '700',
-									letterSpacing: '-0.02em',
-									lineHeight: '1.2',
-									color: 'text.default',
-								})}
-							>
-								{titleEn}
-							</span>
-						) : null}
-					</h1>
-					{description ? (
-						<p className={cx(descriptionClassName, css({ marginBlockStart: titleEn ? '4' : '6' }))}>
-							{description}
-						</p>
-					) : null}
-					{children}
+						{children}
+					</HeroCopy>
 				</GridItem>
 				{aside ? (
 					<GridItem

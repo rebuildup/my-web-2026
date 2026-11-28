@@ -14,8 +14,13 @@
 	},
 	"scope": {
 		"root": "src",
-		"extensions": [".tsx", ".ts"],
-		"exemptPrefixes": ["src/editorial/"],
+		"extensions": [
+			".tsx",
+			".ts"
+		],
+		"exemptPrefixes": [
+			"src/editorial/"
+		],
 		"exemptNote": "src/editorial/** is the DEFINITION side of the contract (tokens, primitives, nav, pet). The gate inspects consumers. Individual files under editorial may still be allowlisted for C-2 when they legitimately carry raw values (icon assets)."
 	},
 	"primitives": {
@@ -88,7 +93,9 @@
 					},
 					{
 						"property": "backgroundColor",
-						"values": ["bg.canvas"],
+						"values": [
+							"bg.canvas"
+						],
 						"note": "painting the page ground by hand"
 					},
 					{
@@ -150,7 +157,11 @@
 			"name": "section-tone-owner",
 			"summary": "Colored/shaded section bands are expressed only through PageSection tone.",
 			"detection": {
-				"styleProperties": ["backgroundColor", "background", "backgroundImage"],
+				"styleProperties": [
+					"backgroundColor",
+					"background",
+					"backgroundImage"
+				],
 				"sectionScaleHeuristic": "a style object containing both a band surface property AND (paddingBlock* OR minHeight OR width:'100%' with block padding) is section-scale and must use PageSection tone",
 				"panelPath": "smaller classified surfaces use Panel variant=\"field.*\"; arbitrary backgroundColor on a non-allowlisted element is a violation"
 			},
@@ -189,8 +200,12 @@
 					},
 					{
 						"element": "ul",
-						"elementAliases": ["ol"],
-						"forbiddenStyleProperties": ["display"],
+						"elementAliases": [
+							"ol"
+						],
+						"forbiddenStyleProperties": [
+							"display"
+						],
 						"note": "list layout goes through Stack/Grid presets; listStyle:'none' resets stay allowed"
 					}
 				]
@@ -204,7 +219,9 @@
 				"jsxPatterns": [
 					{
 						"element": "a",
-						"elementAliases": ["button"],
+						"elementAliases": [
+							"button"
+						],
 						"controlStyleProperties": [
 							"padding",
 							"paddingInline",
@@ -284,7 +301,9 @@
 	"colorAllowlist": [
 		{
 			"path": "src/home/ads/units.tsx",
-			"clauses": ["C-2"],
+			"clauses": [
+				"C-2"
+			],
 			"reason": "justified: ad creatives keep a fixed light palette and self-contained chrome — they imitate ad-network units and must not inherit section tones (Issue #1117 review)",
 			"signatures": {
 				"backgroundColor: \"#ffffff\"": 2,
@@ -300,7 +319,9 @@
 		},
 		{
 			"path": "src/home/reactions/widget.tsx",
-			"clauses": ["C-2"],
+			"clauses": [
+				"C-2"
+			],
 			"reason": "justified: reaction picker is a self-contained overlay widget with its own surface contract, not page composition",
 			"signatures": {
 				"backgroundColor: \"rgba(0, 0, 0, 0.45)\"": 1
@@ -310,7 +331,9 @@
 	"gridAllowlist": [
 		{
 			"path": "src/about/components/AboutPage.tsx",
-			"clauses": ["C-4"],
+			"clauses": [
+				"C-4"
+			],
 			"reason": "justified: key-value row uses auto/1fr tracks, not a Grid preset",
 			"signatures": {
 				"gridTemplateColumns": 1
@@ -318,7 +341,9 @@
 		},
 		{
 			"path": "src/admin/emoji-catalog/catalog.tsx",
-			"clauses": ["C-4"],
+			"clauses": [
+				"C-4"
+			],
 			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
 			"signatures": {
 				"gridTemplateColumns": 1
@@ -326,7 +351,9 @@
 		},
 		{
 			"path": "src/admin/images/images.tsx",
-			"clauses": ["C-4"],
+			"clauses": [
+				"C-4"
+			],
 			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
 			"signatures": {
 				"gridTemplateColumns": 1
@@ -334,7 +361,9 @@
 		},
 		{
 			"path": "src/admin/invitations/invitations.tsx",
-			"clauses": ["C-4"],
+			"clauses": [
+				"C-4"
+			],
 			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
 			"signatures": {
 				"gridTemplateColumns": 1
@@ -342,7 +371,9 @@
 		},
 		{
 			"path": "src/admin/keys/keys.tsx",
-			"clauses": ["C-4"],
+			"clauses": [
+				"C-4"
+			],
 			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
 			"signatures": {
 				"gridTemplateColumns": 1
@@ -350,7 +381,9 @@
 		},
 		{
 			"path": "src/home/current/CurrentProjects.tsx",
-			"clauses": ["C-4"],
+			"clauses": [
+				"C-4"
+			],
 			"reason": "justified: meta list uses a measured 7rem label rail + 1fr value track",
 			"signatures": {
 				"gridTemplateColumns": 1
@@ -358,7 +391,9 @@
 		},
 		{
 			"path": "src/home/footer.tsx",
-			"clauses": ["C-4"],
+			"clauses": [
+				"C-4"
+			],
 			"reason": "justified: footer uses an equal-thirds 4fr/4fr/4fr column split",
 			"signatures": {
 				"gridTemplateColumns": 1
@@ -366,7 +401,9 @@
 		},
 		{
 			"path": "src/home/status/tiles.tsx",
-			"clauses": ["C-4"],
+			"clauses": [
+				"C-4"
+			],
 			"reason": "justified: service row uses a measured auto/1fr/auto 3-track dl grid (Issue #300)",
 			"signatures": {
 				"gridTemplateColumns": 1
@@ -374,7 +411,9 @@
 		},
 		{
 			"path": "src/keyboard/components/KeyboardPage.tsx",
-			"clauses": ["C-4"],
+			"clauses": [
+				"C-4"
+			],
 			"reason": "justified: diagram grid uses asymmetric minmax(0,1fr)+fixed-rail tracks, not a Grid preset",
 			"signatures": {
 				"gridTemplateColumns": 1
@@ -382,7 +421,9 @@
 		},
 		{
 			"path": "src/legal/AssetLicenseReview.tsx",
-			"clauses": ["C-4"],
+			"clauses": [
+				"C-4"
+			],
 			"reason": "justified: non-route publication-rights review document (rendered in Storybook and the license gate report only — no route imports it, verified Issue #497); its <section> elements are per-record document subsections and its grid/list are the review table layout, not page composition",
 			"signatures": {
 				"gridTemplateColumns": 1
@@ -390,7 +431,9 @@
 		},
 		{
 			"path": "src/personal/melting-face/MeltingFace.tsx",
-			"clauses": ["C-4"],
+			"clauses": [
+				"C-4"
+			],
 			"reason": "justified: Issue #709 personal-document preview — Storybook demo surface with no route importer (verified by import scan); specimen document layout, not page composition",
 			"signatures": {
 				"gridTemplateColumns": 2
@@ -398,7 +441,9 @@
 		},
 		{
 			"path": "src/portfolio/components/DesignView.tsx",
-			"clauses": ["C-4"],
+			"clauses": [
+				"C-4"
+			],
 			"reason": "justified: dense variable-span tile mosaic (gridAutoFlow dense + minmax auto rows + per-item column spans) has no Grid preset",
 			"signatures": {
 				"gridAutoFlow": 1,
@@ -408,7 +453,9 @@
 		},
 		{
 			"path": "src/portfolio/components/DevelopView.tsx",
-			"clauses": ["C-4"],
+			"clauses": [
+				"C-4"
+			],
 			"reason": "justified: role/period meta row uses auto auto tracks, not a Grid preset",
 			"signatures": {
 				"gridTemplateColumns": 1
@@ -416,7 +463,9 @@
 		},
 		{
 			"path": "src/portfolio/components/PortfolioDetail.tsx",
-			"clauses": ["C-4"],
+			"clauses": [
+				"C-4"
+			],
 			"reason": "justified: role/period <dl> uses auto key-value tracks, not a Grid preset",
 			"signatures": {
 				"gridTemplateColumns": 1
@@ -424,7 +473,9 @@
 		},
 		{
 			"path": "src/portfolio/components/ProjectCard.tsx",
-			"clauses": ["C-4"],
+			"clauses": [
+				"C-4"
+			],
 			"reason": "justified: role/period meta row uses auto auto tracks, not a Grid preset",
 			"signatures": {
 				"gridTemplateColumns": 1
@@ -432,7 +483,9 @@
 		},
 		{
 			"path": "src/projects/DotfilesIntroductionPage.tsx",
-			"clauses": ["C-4"],
+			"clauses": [
+				"C-4"
+			],
 			"reason": "justified: provenance <dl> uses asymmetric 3fr/9fr label/value tracks, not a Grid preset",
 			"signatures": {
 				"gridTemplateColumns": 1
@@ -440,7 +493,9 @@
 		},
 		{
 			"path": "src/routes/admin.emoji-catalog.tsx",
-			"clauses": ["C-4"],
+			"clauses": [
+				"C-4"
+			],
 			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
 			"signatures": {
 				"gridTemplateColumns": 1
@@ -448,7 +503,9 @@
 		},
 		{
 			"path": "src/routes/admin.keys.tsx",
-			"clauses": ["C-4"],
+			"clauses": [
+				"C-4"
+			],
 			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
 			"signatures": {
 				"gridTemplateColumns": 1
@@ -456,7 +513,9 @@
 		},
 		{
 			"path": "src/routes/design-system/sections/ColorSwatches.tsx",
-			"clauses": ["C-4"],
+			"clauses": [
+				"C-4"
+			],
 			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
 			"signatures": {
 				"gridTemplateColumns": 8
@@ -464,7 +523,9 @@
 		},
 		{
 			"path": "src/routes/design-system/sections/ImageCls.tsx",
-			"clauses": ["C-4"],
+			"clauses": [
+				"C-4"
+			],
 			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
 			"signatures": {
 				"gridTemplateColumns": 1
@@ -472,7 +533,9 @@
 		},
 		{
 			"path": "src/routes/design-system/sections/InteractiveStates.tsx",
-			"clauses": ["C-4"],
+			"clauses": [
+				"C-4"
+			],
 			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
 			"signatures": {
 				"gridTemplateColumns": 1
@@ -480,7 +543,9 @@
 		},
 		{
 			"path": "src/routes/design-system/sections/ReactionPicker.tsx",
-			"clauses": ["C-4"],
+			"clauses": [
+				"C-4"
+			],
 			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
 			"signatures": {
 				"gridTemplateColumns": 1
@@ -488,7 +553,9 @@
 		},
 		{
 			"path": "src/routes/design-system/sections/SpacingRuler.tsx",
-			"clauses": ["C-4"],
+			"clauses": [
+				"C-4"
+			],
 			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
 			"signatures": {
 				"gridTemplateColumns": 2
@@ -496,7 +563,9 @@
 		},
 		{
 			"path": "src/routes/design-system/sections/StatusAccents.tsx",
-			"clauses": ["C-4"],
+			"clauses": [
+				"C-4"
+			],
 			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
 			"signatures": {
 				"gridTemplateColumns": 2
@@ -504,7 +573,9 @@
 		},
 		{
 			"path": "src/routes/design-system/sections/SurfaceTreatments.tsx",
-			"clauses": ["C-4"],
+			"clauses": [
+				"C-4"
+			],
 			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
 			"signatures": {
 				"gridTemplateColumns": 2
@@ -512,7 +583,9 @@
 		},
 		{
 			"path": "src/routes/design-system/sections/Typography.tsx",
-			"clauses": ["C-4"],
+			"clauses": [
+				"C-4"
+			],
 			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
 			"signatures": {
 				"gridTemplateColumns": 1
@@ -522,7 +595,9 @@
 	"sectionAllowlist": [
 		{
 			"path": "src/admin/composer.tsx",
-			"clauses": ["C-1"],
+			"clauses": [
+				"C-1"
+			],
 			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
 			"signatures": {
 				"raw <section> element": 1
@@ -530,7 +605,9 @@
 		},
 		{
 			"path": "src/admin/emoji-catalog/catalog.tsx",
-			"clauses": ["C-1"],
+			"clauses": [
+				"C-1"
+			],
 			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
 			"signatures": {
 				"raw <section> element": 1
@@ -538,7 +615,10 @@
 		},
 		{
 			"path": "src/admin/images/images.tsx",
-			"clauses": ["C-1", "C-3"],
+			"clauses": [
+				"C-1",
+				"C-3"
+			],
 			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
 			"signatures": {
 				"background: bg.accent": 1,
@@ -549,7 +629,10 @@
 		},
 		{
 			"path": "src/admin/invitations/accept-view.tsx",
-			"clauses": ["C-1", "C-3"],
+			"clauses": [
+				"C-1",
+				"C-3"
+			],
 			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
 			"signatures": {
 				"background: bg.accent": 1,
@@ -560,7 +643,9 @@
 		},
 		{
 			"path": "src/admin/invitations/invitations.tsx",
-			"clauses": ["C-1"],
+			"clauses": [
+				"C-1"
+			],
 			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
 			"signatures": {
 				"raw <section> element": 1
@@ -568,7 +653,9 @@
 		},
 		{
 			"path": "src/admin/keys/keys.tsx",
-			"clauses": ["C-1"],
+			"clauses": [
+				"C-1"
+			],
 			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
 			"signatures": {
 				"raw <section> element": 1
@@ -576,7 +663,10 @@
 		},
 		{
 			"path": "src/admin/keys/step-up-panel.tsx",
-			"clauses": ["C-1", "C-3"],
+			"clauses": [
+				"C-1",
+				"C-3"
+			],
 			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
 			"signatures": {
 				"background: bg.surface": 2,
@@ -587,7 +677,10 @@
 		},
 		{
 			"path": "src/home/ads/units.tsx",
-			"clauses": ["C-1", "C-3"],
+			"clauses": [
+				"C-1",
+				"C-3"
+			],
 			"reason": "justified: ad creatives keep a fixed light palette and self-contained chrome — they imitate ad-network units and must not inherit section tones (Issue #1117 review)",
 			"signatures": {
 				"borderBottom: 8px solid transparent": 2,
@@ -599,7 +692,10 @@
 		},
 		{
 			"path": "src/home/current/CurrentProjects.tsx",
-			"clauses": ["C-1", "C-3"],
+			"clauses": [
+				"C-1",
+				"C-3"
+			],
 			"reason": "justified: meta list uses a measured 7rem label rail + 1fr value track",
 			"signatures": {
 				"paddingBlock on surface object": 1,
@@ -608,7 +704,10 @@
 		},
 		{
 			"path": "src/home/reactions/widget.tsx",
-			"clauses": ["C-1", "C-3"],
+			"clauses": [
+				"C-1",
+				"C-3"
+			],
 			"reason": "justified: reaction picker is a self-contained overlay widget with its own surface contract, not page composition",
 			"signatures": {
 				"backgroundColor: bg.canvas": 3,
@@ -617,7 +716,10 @@
 		},
 		{
 			"path": "src/keyboard/components/KeyboardDiagram.tsx",
-			"clauses": ["C-1", "C-3"],
+			"clauses": [
+				"C-1",
+				"C-3"
+			],
 			"reason": "justified: diagram canvas surface and key caps are illustration chrome, not PageSection bands",
 			"signatures": {
 				"backgroundColor: bg.canvas": 1,
@@ -627,7 +729,10 @@
 		},
 		{
 			"path": "src/keyboard/components/KeyboardPage.tsx",
-			"clauses": ["C-1", "C-3"],
+			"clauses": [
+				"C-1",
+				"C-3"
+			],
 			"reason": "justified: diagram grid uses asymmetric minmax(0,1fr)+fixed-rail tracks, not a Grid preset",
 			"signatures": {
 				"backgroundColor: bg.canvas": 2,
@@ -637,7 +742,9 @@
 		},
 		{
 			"path": "src/legal/AssetLicenseReview.tsx",
-			"clauses": ["C-1"],
+			"clauses": [
+				"C-1"
+			],
 			"reason": "justified: non-route publication-rights review document (rendered in Storybook and the license gate report only — no route imports it, verified Issue #497); its <section> elements are per-record document subsections and its grid/list are the review table layout, not page composition",
 			"signatures": {
 				"background: bg.canvas": 1,
@@ -647,7 +754,10 @@
 		},
 		{
 			"path": "src/personal/engagement/Engagement.tsx",
-			"clauses": ["C-1", "C-3"],
+			"clauses": [
+				"C-1",
+				"C-3"
+			],
 			"reason": "justified: Issue #709 personal-document preview — Storybook demo surface with no route importer (verified by import scan); boxed rows are the document specimen, not page composition",
 			"signatures": {
 				"backgroundColor: bg.canvas": 1,
@@ -657,7 +767,9 @@
 		},
 		{
 			"path": "src/personal/handle-map/HandleMap.tsx",
-			"clauses": ["C-1"],
+			"clauses": [
+				"C-1"
+			],
 			"reason": "justified: Issue #709 personal-document preview — Storybook demo surface with no route importer (verified by import scan); boxed rows are the document specimen, not page composition",
 			"signatures": {
 				"raw <section> element": 1
@@ -665,7 +777,10 @@
 		},
 		{
 			"path": "src/personal/melting-face/MeltingFace.tsx",
-			"clauses": ["C-1", "C-3"],
+			"clauses": [
+				"C-1",
+				"C-3"
+			],
 			"reason": "justified: Issue #709 personal-document preview — Storybook demo surface with no route importer (verified by import scan); specimen document layout, not page composition",
 			"signatures": {
 				"paddingBlock on surface object": 1,
@@ -675,7 +790,9 @@
 		},
 		{
 			"path": "src/portfolio/components/PortfolioMedia.tsx",
-			"clauses": ["C-3"],
+			"clauses": [
+				"C-3"
+			],
 			"reason": "justified: bg.subtle is the media well fill behind figures, not a Panel surface",
 			"signatures": {
 				"surface + block padding/min-height outside PageSection": 1
@@ -683,7 +800,10 @@
 		},
 		{
 			"path": "src/projects/DotfilesIntroductionPage.tsx",
-			"clauses": ["C-1", "C-3"],
+			"clauses": [
+				"C-1",
+				"C-3"
+			],
 			"reason": "justified: provenance <dl> uses asymmetric 3fr/9fr label/value tracks, not a Grid preset",
 			"signatures": {
 				"paddingBlock on surface object": 2,
@@ -693,7 +813,10 @@
 		},
 		{
 			"path": "src/routes/admin.emoji-catalog.tsx",
-			"clauses": ["C-1", "C-3"],
+			"clauses": [
+				"C-1",
+				"C-3"
+			],
 			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
 			"signatures": {
 				"background: bg.surface": 2,
@@ -703,7 +826,10 @@
 		},
 		{
 			"path": "src/routes/admin.index.tsx",
-			"clauses": ["C-1", "C-3"],
+			"clauses": [
+				"C-1",
+				"C-3"
+			],
 			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
 			"signatures": {
 				"background: transparent": 1,
@@ -713,7 +839,10 @@
 		},
 		{
 			"path": "src/routes/admin.invitations.tsx",
-			"clauses": ["C-1", "C-3"],
+			"clauses": [
+				"C-1",
+				"C-3"
+			],
 			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
 			"signatures": {
 				"background: bg.accent": 2,
@@ -724,7 +853,10 @@
 		},
 		{
 			"path": "src/routes/admin.keys.tsx",
-			"clauses": ["C-1", "C-3"],
+			"clauses": [
+				"C-1",
+				"C-3"
+			],
 			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
 			"signatures": {
 				"background: bg.accent": 1,
@@ -735,7 +867,9 @@
 		},
 		{
 			"path": "src/routes/admin.login.tsx",
-			"clauses": ["C-1"],
+			"clauses": [
+				"C-1"
+			],
 			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
 			"signatures": {
 				"raw <section> element": 1
@@ -743,7 +877,10 @@
 		},
 		{
 			"path": "src/routes/design-system/sections/ColorSwatches.tsx",
-			"clauses": ["C-1", "C-3"],
+			"clauses": [
+				"C-1",
+				"C-3"
+			],
 			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
 			"signatures": {
 				"raw <section> element": 6,
@@ -752,7 +889,9 @@
 		},
 		{
 			"path": "src/routes/design-system/sections/ImageCls.tsx",
-			"clauses": ["C-3"],
+			"clauses": [
+				"C-3"
+			],
 			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
 			"signatures": {
 				"surface + block padding/min-height outside PageSection": 1
@@ -760,7 +899,10 @@
 		},
 		{
 			"path": "src/routes/design-system/sections/InteractiveStates.tsx",
-			"clauses": ["C-1", "C-3"],
+			"clauses": [
+				"C-1",
+				"C-3"
+			],
 			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
 			"signatures": {
 				"paddingBlock on surface object": 2,
@@ -770,7 +912,9 @@
 		},
 		{
 			"path": "src/routes/design-system/sections/ReactionPicker.tsx",
-			"clauses": ["C-3"],
+			"clauses": [
+				"C-3"
+			],
 			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
 			"signatures": {
 				"surface + block padding/min-height outside PageSection": 1
@@ -778,7 +922,9 @@
 		},
 		{
 			"path": "src/routes/design-system/sections/SpacingRuler.tsx",
-			"clauses": ["C-3"],
+			"clauses": [
+				"C-3"
+			],
 			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
 			"signatures": {
 				"surface + block padding/min-height outside PageSection": 1
@@ -786,7 +932,9 @@
 		},
 		{
 			"path": "src/routes/design-system/sections/StatusAccents.tsx",
-			"clauses": ["C-1"],
+			"clauses": [
+				"C-1"
+			],
 			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
 			"signatures": {
 				"raw <section> element": 2
@@ -794,7 +942,9 @@
 		},
 		{
 			"path": "src/routes/design-system/sections/SurfaceTreatments.tsx",
-			"clauses": ["C-1"],
+			"clauses": [
+				"C-1"
+			],
 			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
 			"signatures": {
 				"backgroundColor: bg.canvas": 1
@@ -802,7 +952,9 @@
 		},
 		{
 			"path": "src/routes/design-system/sections/Typography.tsx",
-			"clauses": ["C-1"],
+			"clauses": [
+				"C-1"
+			],
 			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
 			"signatures": {
 				"borderTop: 1px solid {colors.border.subtle}": 1,
@@ -811,7 +963,9 @@
 		},
 		{
 			"path": "src/routes/tools.index.tsx",
-			"clauses": ["C-3"],
+			"clauses": [
+				"C-3"
+			],
 			"reason": "justified: preview image well fill (bg.subtle), a media asset surface not a Panel",
 			"signatures": {
 				"surface + block padding/min-height outside PageSection": 1
@@ -821,7 +975,9 @@
 	"controlAllowlist": [
 		{
 			"path": "src/admin/images/images.tsx",
-			"clauses": ["C-6"],
+			"clauses": [
+				"C-6"
+			],
 			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
 			"signatures": {
 				"<button> background": 1,
@@ -832,7 +988,9 @@
 		},
 		{
 			"path": "src/admin/invitations/accept-view.tsx",
-			"clauses": ["C-6"],
+			"clauses": [
+				"C-6"
+			],
 			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
 			"signatures": {
 				"<button> background": 1,
@@ -843,7 +1001,9 @@
 		},
 		{
 			"path": "src/home/ads/units.tsx",
-			"clauses": ["C-6"],
+			"clauses": [
+				"C-6"
+			],
 			"reason": "justified: ad creatives keep a fixed light palette and self-contained chrome — they imitate ad-network units and must not inherit section tones (Issue #1117 review)",
 			"signatures": {
 				"<a> backgroundColor": 8,
@@ -860,7 +1020,9 @@
 		},
 		{
 			"path": "src/home/guide/VisitTrail.tsx",
-			"clauses": ["C-6"],
+			"clauses": [
+				"C-6"
+			],
 			"reason": "justified: mono xs path chip is a data affordance distinct from the TextLink chip variant",
 			"signatures": {
 				"<a> borderColor": 1,
@@ -873,7 +1035,9 @@
 		},
 		{
 			"path": "src/home/reactions/widget.tsx",
-			"clauses": ["C-6"],
+			"clauses": [
+				"C-6"
+			],
 			"reason": "justified: reaction picker is a self-contained overlay widget with its own surface contract, not page composition",
 			"signatures": {
 				"<button> backgroundColor": 2,
@@ -887,7 +1051,9 @@
 		},
 		{
 			"path": "src/keyboard/components/KeyboardDiagram.tsx",
-			"clauses": ["C-6"],
+			"clauses": [
+				"C-6"
+			],
 			"reason": "justified: diagram canvas surface and key caps are illustration chrome, not PageSection bands",
 			"signatures": {
 				"<button> backgroundColor": 1,
@@ -900,7 +1066,9 @@
 		},
 		{
 			"path": "src/keyboard/components/KeyboardPage.tsx",
-			"clauses": ["C-6"],
+			"clauses": [
+				"C-6"
+			],
 			"reason": "justified: diagram grid uses asymmetric minmax(0,1fr)+fixed-rail tracks, not a Grid preset",
 			"signatures": {
 				"<button> backgroundColor": 2,
@@ -914,7 +1082,9 @@
 		},
 		{
 			"path": "src/personal/engagement/Engagement.tsx",
-			"clauses": ["C-6"],
+			"clauses": [
+				"C-6"
+			],
 			"reason": "justified: Issue #709 personal-document preview — Storybook demo surface with no route importer (verified by import scan); boxed rows are the document specimen, not page composition",
 			"signatures": {
 				"<button> backgroundColor": 1,
@@ -928,7 +1098,9 @@
 		},
 		{
 			"path": "src/portfolio/components/DesignView.tsx",
-			"clauses": ["C-6"],
+			"clauses": [
+				"C-6"
+			],
 			"reason": "justified: dense variable-span tile mosaic (gridAutoFlow dense + minmax auto rows + per-item column spans) has no Grid preset",
 			"signatures": {
 				"<a> height": 1
@@ -936,7 +1108,9 @@
 		},
 		{
 			"path": "src/portfolio/components/PortfolioDetail.tsx",
-			"clauses": ["C-6"],
+			"clauses": [
+				"C-6"
+			],
 			"reason": "justified: role/period <dl> uses auto key-value tracks, not a Grid preset",
 			"signatures": {
 				"<a> borderRadius": 2,
@@ -945,7 +1119,9 @@
 		},
 		{
 			"path": "src/portfolio/components/VideoView.tsx",
-			"clauses": ["C-6"],
+			"clauses": [
+				"C-6"
+			],
 			"reason": "justified: circular play/close overlay media controls + cover/title link focus rings are not Button/TextLink vocabulary",
 			"signatures": {
 				"<button> backgroundColor": 2,
@@ -957,7 +1133,9 @@
 		},
 		{
 			"path": "src/routes/admin.invitations.tsx",
-			"clauses": ["C-6"],
+			"clauses": [
+				"C-6"
+			],
 			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
 			"signatures": {
 				"<button> background": 2,
@@ -968,7 +1146,9 @@
 		},
 		{
 			"path": "src/routes/admin.keys.tsx",
-			"clauses": ["C-6"],
+			"clauses": [
+				"C-6"
+			],
 			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
 			"signatures": {
 				"<button> background": 1,
@@ -979,7 +1159,9 @@
 		},
 		{
 			"path": "src/routes/design-system/sections/ReactionPicker.tsx",
-			"clauses": ["C-6"],
+			"clauses": [
+				"C-6"
+			],
 			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
 			"signatures": {
 				"<button> backgroundColor": 3,
@@ -994,7 +1176,9 @@
 	"listAllowlist": [
 		{
 			"path": "src/legal/AssetLicenseReview.tsx",
-			"clauses": ["C-5"],
+			"clauses": [
+				"C-5"
+			],
 			"reason": "justified: non-route publication-rights review document (rendered in Storybook and the license gate report only — no route imports it, verified Issue #497); its <section> elements are per-record document subsections and its grid/list are the review table layout, not page composition",
 			"signatures": {
 				"<ul> display": 1
@@ -1002,7 +1186,9 @@
 		},
 		{
 			"path": "src/personal/engagement/Engagement.tsx",
-			"clauses": ["C-5"],
+			"clauses": [
+				"C-5"
+			],
 			"reason": "justified: Issue #709 personal-document preview — Storybook demo surface with no route importer (verified by import scan); boxed rows are the document specimen, not page composition",
 			"signatures": {
 				"<li> backgroundColor": 1,
@@ -1016,7 +1202,9 @@
 		},
 		{
 			"path": "src/personal/handle-map/HandleMap.tsx",
-			"clauses": ["C-5"],
+			"clauses": [
+				"C-5"
+			],
 			"reason": "justified: Issue #709 personal-document preview — Storybook demo surface with no route importer (verified by import scan); boxed rows are the document specimen, not page composition",
 			"signatures": {
 				"<li> backgroundColor": 1,
@@ -1029,7 +1217,9 @@
 		},
 		{
 			"path": "src/personal/melting-face/MeltingFace.tsx",
-			"clauses": ["C-5"],
+			"clauses": [
+				"C-5"
+			],
 			"reason": "justified: Issue #709 personal-document preview — Storybook demo surface with no route importer (verified by import scan); specimen document layout, not page composition",
 			"signatures": {
 				"<li> backgroundColor": 1,
@@ -1043,7 +1233,9 @@
 		},
 		{
 			"path": "src/portfolio/components/DesignView.tsx",
-			"clauses": ["C-5"],
+			"clauses": [
+				"C-5"
+			],
 			"reason": "justified: dense variable-span tile mosaic (gridAutoFlow dense + minmax auto rows + per-item column spans) has no Grid preset",
 			"signatures": {
 				"<ol> display": 1
@@ -1051,7 +1243,9 @@
 		},
 		{
 			"path": "src/portfolio/components/DevelopView.tsx",
-			"clauses": ["C-5"],
+			"clauses": [
+				"C-5"
+			],
 			"reason": "justified: role/period meta row uses auto auto tracks, not a Grid preset",
 			"signatures": {
 				"<li> borderColor": 1,
@@ -1062,7 +1256,9 @@
 		},
 		{
 			"path": "src/routes/design-system/sections/ColorSwatches.tsx",
-			"clauses": ["C-5"],
+			"clauses": [
+				"C-5"
+			],
 			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
 			"signatures": {
 				"<ul> display": 7
@@ -1070,7 +1266,9 @@
 		},
 		{
 			"path": "src/routes/design-system/sections/SpacingRuler.tsx",
-			"clauses": ["C-5"],
+			"clauses": [
+				"C-5"
+			],
 			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
 			"signatures": {
 				"<ul> display": 1
@@ -1078,7 +1276,9 @@
 		},
 		{
 			"path": "src/routes/design-system/sections/StatusAccents.tsx",
-			"clauses": ["C-5"],
+			"clauses": [
+				"C-5"
+			],
 			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
 			"signatures": {
 				"<ul> display": 2
@@ -1086,7 +1286,9 @@
 		},
 		{
 			"path": "src/routes/design-system/sections/SurfaceTreatments.tsx",
-			"clauses": ["C-5"],
+			"clauses": [
+				"C-5"
+			],
 			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
 			"signatures": {
 				"<ul> display": 1
@@ -1096,7 +1298,9 @@
 	"enumerationAllowlist": [
 		{
 			"path": "src/home/access/tiles.tsx",
-			"clauses": ["C-8"],
+			"clauses": [
+				"C-8"
+			],
 			"reason": "justified: digit strip length is bounded by the counter's own width",
 			"signatures": {
 				"unbounded .map(": 1
@@ -1104,7 +1308,9 @@
 		},
 		{
 			"path": "src/home/current/CurrentProjects.tsx",
-			"clauses": ["C-8"],
+			"clauses": [
+				"C-8"
+			],
 			"reason": "justified: the published-projects enumeration, bounded by the committed roster; /now is the enumeration surface itself (ADR-0022 C-8) and the home section caps its slice with limit",
 			"signatures": {
 				"unbounded .map(": 4
@@ -1112,7 +1318,9 @@
 		},
 		{
 			"path": "src/home/current/load.ts",
-			"clauses": ["C-8"],
+			"clauses": [
+				"C-8"
+			],
 			"reason": "justified: loader projection transform, not a rendered collection",
 			"signatures": {
 				"unbounded .map(": 1
@@ -1120,7 +1328,9 @@
 		},
 		{
 			"path": "src/home/current/source.ts",
-			"clauses": ["C-8"],
+			"clauses": [
+				"C-8"
+			],
 			"reason": "justified: roster/source projection transforms, not rendered collections",
 			"signatures": {
 				"unbounded .map(": 3
@@ -1128,7 +1338,9 @@
 		},
 		{
 			"path": "src/home/format.compare.ts",
-			"clauses": ["C-8"],
+			"clauses": [
+				"C-8"
+			],
 			"reason": "justified: locale-comparison fixture transform, not a rendered collection",
 			"signatures": {
 				"unbounded .map(": 3
@@ -1136,7 +1348,9 @@
 		},
 		{
 			"path": "src/home/presence/reader.ts",
-			"clauses": ["C-8"],
+			"clauses": [
+				"C-8"
+			],
 			"reason": "justified: presence projection transforms, not rendered collections",
 			"signatures": {
 				"unbounded .map(": 2
@@ -1144,7 +1358,9 @@
 		},
 		{
 			"path": "src/home/privacy-notice.tsx",
-			"clauses": ["C-8"],
+			"clauses": [
+				"C-8"
+			],
 			"reason": "justified: closed published-lifecycle registry; per-entry senders are a fixed record set",
 			"signatures": {
 				"unbounded .map(": 2
@@ -1152,7 +1368,9 @@
 		},
 		{
 			"path": "src/home/reactions/emoji-catalog.ts",
-			"clauses": ["C-8"],
+			"clauses": [
+				"C-8"
+			],
 			"reason": "justified: projection transform over the reaction catalog (filter+map slug list), not a rendered collection",
 			"signatures": {
 				"unbounded .map(": 1
@@ -1160,7 +1378,9 @@
 		},
 		{
 			"path": "src/home/reactions/production-read.ts",
-			"clauses": ["C-8"],
+			"clauses": [
+				"C-8"
+			],
 			"reason": "justified: projection transform over production read rows, not a rendered collection",
 			"signatures": {
 				"unbounded .map(": 1
@@ -1168,7 +1388,9 @@
 		},
 		{
 			"path": "src/home/reactions/widget.tsx",
-			"clauses": ["C-8"],
+			"clauses": [
+				"C-8"
+			],
 			"reason": "justified: reaction picker is a self-contained overlay widget with its own surface contract, not page composition",
 			"signatures": {
 				"unbounded .map(": 2
@@ -1176,7 +1398,9 @@
 		},
 		{
 			"path": "src/home/status/tiles.tsx",
-			"clauses": ["C-8"],
+			"clauses": [
+				"C-8"
+			],
 			"reason": "justified: service row uses a measured auto/1fr/auto 3-track dl grid (Issue #300)",
 			"signatures": {
 				"unbounded .map(": 1
@@ -1184,7 +1408,9 @@
 		},
 		{
 			"path": "src/routes/admin.keys.tsx",
-			"clauses": ["C-8"],
+			"clauses": [
+				"C-8"
+			],
 			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
 			"signatures": {
 				"unbounded .map(": 1
@@ -1192,7 +1418,9 @@
 		},
 		{
 			"path": "src/routes/design-system/sections/CjkLineBreak.tsx",
-			"clauses": ["C-8"],
+			"clauses": [
+				"C-8"
+			],
 			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
 			"signatures": {
 				"unbounded .map(": 1
@@ -1200,7 +1428,9 @@
 		},
 		{
 			"path": "src/routes/design-system/sections/ColorSwatches.tsx",
-			"clauses": ["C-8"],
+			"clauses": [
+				"C-8"
+			],
 			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
 			"signatures": {
 				"unbounded .map(": 6
@@ -1208,7 +1438,9 @@
 		},
 		{
 			"path": "src/routes/design-system/sections/InteractiveStates.tsx",
-			"clauses": ["C-8"],
+			"clauses": [
+				"C-8"
+			],
 			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
 			"signatures": {
 				"unbounded .map(": 1
@@ -1216,7 +1448,9 @@
 		},
 		{
 			"path": "src/routes/design-system/sections/SpacingRuler.tsx",
-			"clauses": ["C-8"],
+			"clauses": [
+				"C-8"
+			],
 			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
 			"signatures": {
 				"unbounded .map(": 1
@@ -1224,7 +1458,9 @@
 		},
 		{
 			"path": "src/routes/design-system/sections/StatusAccents.tsx",
-			"clauses": ["C-8"],
+			"clauses": [
+				"C-8"
+			],
 			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
 			"signatures": {
 				"unbounded .map(": 2
@@ -1232,7 +1468,9 @@
 		},
 		{
 			"path": "src/routes/design-system/sections/ToneMatrix.tsx",
-			"clauses": ["C-8"],
+			"clauses": [
+				"C-8"
+			],
 			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
 			"signatures": {
 				"unbounded .map(": 2
@@ -1240,7 +1478,9 @@
 		},
 		{
 			"path": "src/routes/design-system/sections/Typography.tsx",
-			"clauses": ["C-8"],
+			"clauses": [
+				"C-8"
+			],
 			"reason": "justified: /design-system specimen internals — the grids, lists, controls and h3 subsections ARE the demonstrated artifacts (token matrices, ramps, measurement fixtures); page-level bands now use PageSection in DesignSystemPage (Issue #1109)",
 			"signatures": {
 				"unbounded .map(": 1
@@ -1248,7 +1488,9 @@
 		},
 		{
 			"path": "src/routes/design-system/tokens.ts",
-			"clauses": ["C-8"],
+			"clauses": [
+				"C-8"
+			],
 			"reason": "justified: closed token-path registry transforms (FAMILY_PATHS/LEDGER_PATHS/MONO_ROLES constants), not an open rendered collection",
 			"signatures": {
 				"unbounded .map(": 4
@@ -1256,7 +1498,9 @@
 		},
 		{
 			"path": "src/routes/portfolio/index.tsx",
-			"clauses": ["C-8"],
+			"clauses": [
+				"C-8"
+			],
 			"reason": "justified: parseFacets is a query-param transform, not a rendered collection",
 			"signatures": {
 				"unbounded .map(": 1
@@ -1264,7 +1508,9 @@
 		},
 		{
 			"path": "src/routes/stack/resolve.ts",
-			"clauses": ["C-8"],
+			"clauses": [
+				"C-8"
+			],
 			"reason": "justified: resolveItem/resolveSection are projection transforms, not rendered collections",
 			"signatures": {
 				"unbounded .map(": 2
@@ -1272,7 +1518,9 @@
 		},
 		{
 			"path": "src/routes/stack/StackPage.tsx",
-			"clauses": ["C-8"],
+			"clauses": [
+				"C-8"
+			],
 			"reason": "justified: /stack is the index route that owns full stack enumeration (ADR-0022 C-8)",
 			"signatures": {
 				"unbounded .map(": 3
@@ -1280,7 +1528,9 @@
 		},
 		{
 			"path": "src/routes/tools.$slug.tsx",
-			"clauses": ["C-8"],
+			"clauses": [
+				"C-8"
+			],
 			"reason": "justified: policy-violation list is a closed diagnostic vocabulary, not an open data collection",
 			"signatures": {
 				"unbounded .map(": 3
@@ -1288,7 +1538,9 @@
 		},
 		{
 			"path": "src/routes/tools.index.tsx",
-			"clauses": ["C-8"],
+			"clauses": [
+				"C-8"
+			],
 			"reason": "justified: /tools IS the enumeration surface for the Tool catalogue (ADR-0022 C-8 indexOwners includes /tools) — the available and planned sections each render the committed manifest's complete list; available cards additionally carry per-tool hrefs to /tools/<slug>",
 			"signatures": {
 				"unbounded .map(": 2
@@ -1296,7 +1548,9 @@
 		},
 		{
 			"path": "src/routes/activity/Timeline.tsx",
-			"clauses": ["C-8"],
+			"clauses": [
+				"C-8"
+			],
 			"reason": "justified: /activity is the enumeration surface for the activity record (ADR-0022 C-8 indexOwners) — the item maps render the complete archive inside the Issue #1319 disclosure; the remaining unbounded maps are the bounded-by-contract source-status and kind-count strips",
 			"signatures": {
 				"unbounded .map(": 2
@@ -1304,7 +1558,9 @@
 		},
 		{
 			"path": "src/routes/activity/Highlights.tsx",
-			"clauses": ["C-8"],
+			"clauses": [
+				"C-8"
+			],
 			"reason": "justified: /activity is the enumeration surface for the activity record (ADR-0022 C-8 indexOwners) and every rendered highlight collection is contract-bounded in assemble.ts (ACTIVITY_HIGHLIGHT_MEASURE_COUNT / _WORK_COUNT / _RELEASE_COUNT slices); the works map additionally re-slices at render",
 			"signatures": {
 				"unbounded .map(": 1
@@ -1312,12 +1568,30 @@
 		},
 		{
 			"path": "src/routes/activity/load.ts",
-			"clauses": ["C-8"],
+			"clauses": [
+				"C-8"
+			],
 			"reason": "justified: toWorkLike and the selected-works projection are adapter-input transforms, not rendered collections (same class as stack/resolve.ts)",
 			"signatures": {
 				"unbounded .map(": 2
 			}
 		}
 	],
-	"duplicateAllowlist": []
+	"duplicateAllowlist": [],
+	"heroProtagonist": {
+		"issue": "#1338",
+		"adr": "docs/adr/ADR-0028-hero-protagonist-vocabulary.md",
+		"spec": "src/editorial/hero/vocabulary.ts",
+		"canon": "docs/visual/hero-protagonist-vocabulary.md",
+		"variants": [
+			"statement",
+			"evidence-split",
+			"media-band",
+			"data-led",
+			"poster",
+			"field-tone"
+		],
+		"rule": "A public page's hero (PageSection rhythm=\"hero\") declares its protagonist variant via PageSection hero= → data-hero. The rendered declaration is checked against routes[].heroVariant in quality/composition-contract.json by composition-lint CL-14 (blocking). 'statement' is the exception variant — valid only where the copy itself is the protagonist; the appropriateness of the choice is an L-C review question, not a static-gate fact. Variant components live in src/editorial/hero/ (EvidenceSplitHero, MediaBandHero, DataLedHero, PosterHero, FieldToneHero); PageHero remains the statement implementation.",
+		"enforcement": "rendered contract (CL-14) — this block is policy data; the static gate (C-1..C-8) does not inspect hero variants"
+	}
 }

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { css, cva, cx } from '../../../styled-system/css';
+import type { HeroVariant } from '../hero/vocabulary';
 import { Container } from './Container';
 import { type SectionTone, SectionToneContext, toneRebinds } from './tone-styles';
 
@@ -39,6 +40,18 @@ export interface PageSectionProps {
 	 * styles. Optional; absent means "unclassified".
 	 */
 	name?: string;
+	/**
+	 * Hero protagonist variant emitted as `data-hero` (Issue #1338,
+	 * ADR-0028). Only meaningful with `rhythm="hero"`: it declares
+	 * WHICH protagonist the page's first view carries (`statement`,
+	 * `evidence-split`, `media-band`, `data-led`, `poster`,
+	 * `field-tone` — see `src/editorial/hero/vocabulary.ts`) so the
+	 * composition lint can compare the declaration against the
+	 * route's contract entry (CL-14). The hero components under
+	 * `src/editorial/hero/` and `PageHero` set it themselves; page
+	 * code composing a custom hero passes it directly.
+	 */
+	hero?: HeroVariant;
 	/** `aria-label` for sections with no heading element (mutually exclusive with `labelledBy`). */
 	label?: string;
 	/** Anchor `id` for in-page links (e.g. `#keyboard-layers`). */
@@ -88,6 +101,7 @@ export function PageSection({
 	labelledBy,
 	label,
 	name,
+	hero,
 	id,
 	separator = false,
 	testId,
@@ -104,6 +118,7 @@ export function PageSection({
 			data-tone={tone}
 			data-rhythm={rhythm}
 			data-section={name}
+			data-hero={hero}
 			className={cx(
 				css({
 					paddingBlock: RHYTHM_PADDING[rhythm],

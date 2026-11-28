@@ -123,7 +123,7 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 		<>
 			<SkipLink />
 			<main id="main">
-				<PageSection rhythm="hero" labelledBy="dotfiles-hero-title">
+				<PageSection rhythm="hero" hero="statement" labelledBy="dotfiles-hero-title">
 					<span className={css(noteMonoSm)}>projects · dotfiles</span>
 					<div
 						className={css({

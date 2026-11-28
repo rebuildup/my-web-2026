@@ -95,7 +95,7 @@ export function PortfolioList({
 		<>
 			<SkipLink href="#portfolio-list" />
 			<main id="main">
-				<PageSection rhythm="hero" labelledBy="portfolio-heading">
+				<PageSection rhythm="hero" hero="statement" labelledBy="portfolio-heading">
 					<header
 						className={css({
 							display: 'flex',

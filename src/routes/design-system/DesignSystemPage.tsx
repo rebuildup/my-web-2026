@@ -115,7 +115,7 @@ export function DesignSystemPage({ tokenData }: { tokenData: DesignSystemTokenDa
 
 function Hero() {
 	return (
-		<PageSection rhythm="hero" labelledBy="design-system-hero-title">
+		<PageSection rhythm="hero" hero="statement" labelledBy="design-system-hero-title">
 			<Split rowGap="10" className={css({ alignItems: 'start' })}>
 				<aside
 					aria-hidden="true"

@@ -51,7 +51,7 @@ export function CommissionPage() {
 	return (
 		<>
 			<SkipLink />
-			<PageSection rhythm="hero" labelledBy="commission-hero-title">
+			<PageSection rhythm="hero" hero="statement" labelledBy="commission-hero-title">
 				<span className={css(noteMonoSm)}>my-web-2026 · /commission</span>
 				<h1 id="commission-hero-title" lang="ja" className={css(pageTitle)}>
 					制作依頼 / Commission

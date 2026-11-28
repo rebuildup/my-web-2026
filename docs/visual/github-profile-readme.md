@@ -1055,3 +1055,53 @@ search で回収）、全指標が `{scope, window}` を宣言、snapshot は
 `github_activity_snapshot`（拡張）+ `github_stats_snapshot`
 （新規・独立更新）+ `discord_presence_snapshot`（既存）に分離、
 画像リクエストは上流 API を呼ばない、公開境界（anonId/HMAC）維持。
+
+## 24. v0.18.0 設計方針更新: Identity の 2 アイデンティティ分割（2026-11-28、#1314）
+
+v0.17.0 公開版への実表示レビューを受け、`/identity`（person
+fragment）の構図を更新する。§23 の分割単位・データ源契約・
+公開境界は不変で、変更は person fragment 内部の構成のみ。
+
+### 24.1 問題
+
+- 統計値分離（#1286）後も要素が左側へ集中し、右側が未使用。
+- アバターへのテキスト整列と Discord ステータスの縦積みに
+  違和感があり、GitHub（rebuildup）と Discord（samuido）の
+  名義が 1 人格に見える構造だった。
+
+### 24.2 決定: サービス単位の 2 カラム構成
+
+- **Desktop**: 共通 12 カラムグリッドをそのまま使い、左列
+  （cols 0–5）= GitHub アイデンティティ、右列（cols 6–11）=
+  Discord アイデンティティ。各列の先頭に brand mark + tracked
+  uppercase の service head（`GITHUB` / `DISCORD`）を置き、
+  2 つのアカウントが構造上別人格として読めるようにする。
+- **Discord 列の anatomy**: Clyde mark + profile 名 + status
+  dot/word + activity（固定 2 行予約）+ `last synced` stamp。
+  status dot は Discord クライアント慣用の filled/hollow ring
+  （fresh=ブランド色、stale/未観測=色を推測しない）。
+- **アクティビティ領域**: 固定 2 行を常に予約し、detail は
+  word-wrap + 省略記号で収める。未観測は `—`。detail の
+  有無・長さで構図もキャンバス高も変化しない（状態変化で
+  崩れない契約）。
+- **名義の分離**: `samuido` は authored identity（presence
+  snapshot は display name を持たない）。snapshot 値を名義と
+  して描かず、取得できていないアクティビティを固定値で
+  捏造しない。
+- **鮮度の分離**: 各カラムが自身の snapshot の `observedAt`
+  から `last synced {JST}` を個別に描く。
+- **アバター隅 dot の廃止**: presence は Discord 列の status
+  row が唯一の責務。GitHub portrait はプレーンな avatar のまま。
+- **Mobile**: 同一ブロック構造を全幅へ再グリッド（GitHub →
+  Discord の縦積み）。コンパクトさと視覚的統一感を維持する
+  ため、service head・avatar・tagline・stamp の各要素は desktop
+  と同じ意味単位を保つ。
+- **互換 `/profile`**: `drawIdentitySection` の `accountStats`
+  既定値（true）経路は不変。split 構成は `/identity` 単体
+  （`accountStats: false`）のみに適用する。
+
+### 24.3 計測
+
+before/after の Desktop/Mobile × Light/Dark 実画像と viewBox
+寸法は `docs/verification/github-profile/` の該当 Issue 記録に
+残す。

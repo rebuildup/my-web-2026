@@ -211,7 +211,7 @@ describe('renderBand1Svg', () => {
 			'commits',
 			'issues',
 			'stars',
-			'128',
+			'>128<',
 			'4,211',
 			'35,239',
 			'45.8%',
@@ -236,6 +236,43 @@ describe('renderBand1Svg', () => {
 		expect(mob).toContain(`width="${BAND_MOBILE_WIDTH}"`);
 		expect(mob).toContain('rebuildup');
 		expect(mob).not.toContain('streak');
+	});
+
+	it('splits the person fragment into GitHub and Discord identities', () => {
+		const svg = renderBand1Svg(band1());
+		// service heads anchor each column so the two accounts never
+		// read as one person (Issue #1314)
+		expect(svg).toContain('>GITHUB<');
+		expect(svg).toContain('>DISCORD<');
+		expect(svg).toContain('samuido');
+		expect(svg).toContain('rebuildup');
+		// each identity carries its own freshness stamp
+		expect(svg).toContain('last synced Nov 24 · 22:00 JST'); // github observedAt 13:00Z
+		expect(svg).toContain('last synced Nov 24 · 22:30 JST'); // presence 13:30Z
+	});
+
+	it('reserves a fixed activity zone — detail presence never reflows', () => {
+		const withDetail = renderBand1Svg(
+			band1({
+				model: {
+					...BASE_MODEL,
+					discord: {
+						state: 'ok',
+						statusLabel: 'Online',
+						detail: 'Playing: Visual Studio Code — bands.ts',
+						observedAt: '2026-11-24T13:30:00Z',
+					},
+				},
+			}),
+		);
+		const withoutDetail = renderBand1Svg(band1());
+		// same canvas height whether or not an activity was observed
+		expect(withDetail).toContain('Playing: Visual Studio Code');
+		expect(withDetail.match(/viewBox="0 0 800 \d+"/)?.[0]).toBe(
+			withoutDetail.match(/viewBox="0 0 800 \d+"/)?.[0],
+		);
+		// unmeasured activity renders the honest dash, never a guess
+		expect(withoutDetail).toContain('>—<');
 	});
 
 	it('keeps the compat /profile composition intact by default', () => {

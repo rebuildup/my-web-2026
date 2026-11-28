@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import type { HomeAdProject } from '../home/ads/placements';
+import type { HomeHeroWork } from '../home/hero';
 import { getPrivacyNoticeData } from '../home/privacy/load';
 import { getDiscordPresence } from '../home/public';
 import {
@@ -15,7 +16,7 @@ import {
 	getHomeSystemStatus,
 	recordHomeHit,
 } from '../home/public';
-import { SelectedWorks } from '../portfolio/components/SelectedWorks';
+import { SelectedWorks, workMeta } from '../portfolio/components/SelectedWorks';
 import { listPortfolioProjects } from '../portfolio/public';
 import type { PortfolioProject } from '../portfolio/schema';
 import { resolveSelectedWorks } from '../portfolio/selected';
@@ -85,6 +86,9 @@ export const Route = createFileRoute('/')({
 			// pointers) never enters the client bundle.
 			getPrivacyNoticeData(),
 		]);
+		// Issue #1294 — resolved once so the Selected Works band and
+		// the hero's evidence rail (Issue #1339) read the same list.
+		const selectedProjects = resolveSelectedWorks(portfolioProjects ?? []);
 		return {
 			services: SYSTEM_SERVICES,
 			statuses,
@@ -117,7 +121,12 @@ export const Route = createFileRoute('/')({
 			// composition edge: the loader ships the resolved rows and
 			// `HomeRoute` renders the SAME `SelectedWorks` component the
 			// /portfolio index uses, so the two surfaces cannot drift.
-			selectedProjects: resolveSelectedWorks(portfolioProjects ?? []),
+			selectedProjects,
+			// Issue #1339 — the hero's evidence rail: the selection's
+			// lead entries that resolve a usable cover, mapped into the
+			// narrow `HomeHeroWork` shape. Same mapping rule as
+			// `toHomeAdProject`: no cover URL, no exhibit.
+			heroWorks: toHomeHeroWorks(selectedProjects),
 			// Issue #320 — Discord presence card from the D1 snapshot.
 			// Optional: degrades to unavailable when missing/stale.
 			discordPresence,
@@ -204,4 +213,32 @@ function toHomeAdProject(project: PortfolioProject): HomeAdProject | null {
 		coverUrl: media.url,
 		coverAlt: media.alt || project.title,
 	};
+}
+
+/**
+ * Selection rows → the hero rail's narrow exhibit shape (Issue
+ * #1339). Up to three entries — the rail is evidence, not a second
+ * catalogue — and only rows whose cover resolves a public URL: a
+ * work without one is skipped, never rendered as a broken frame.
+ * `meta` reuses the exhibition band's own provenance formatter
+ * (`workMeta`) so the rail and the band can never disagree about
+ * what "2025 — Video production" means.
+ */
+function toHomeHeroWorks(projects: readonly PortfolioProject[]): HomeHeroWork[] {
+	const works: HomeHeroWork[] = [];
+	for (const project of projects) {
+		if (works.length >= 3) break;
+		const media = project.media.find((m) => m.isCover) ?? project.media[0];
+		if (!media?.url) continue;
+		works.push({
+			slug: project.slug,
+			title: project.title,
+			meta: workMeta(project),
+			coverUrl: media.url,
+			coverAlt: media.alt || project.title,
+			coverWidth: media.width,
+			coverHeight: media.height,
+		});
+	}
+	return works;
 }

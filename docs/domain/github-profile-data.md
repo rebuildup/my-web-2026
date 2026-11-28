@@ -242,34 +242,39 @@ sync 時に R2 または stats snapshot 内の data URI として永続化
 重複しない。互換 `/profile` 合成 SVG は `drawIdentitySection` の
 `accountStats` 既定値（true）で従来どおり vitals+langs を内包する。
 
-Issue #1314 で `/identity` の構図を 2 アイデンティティ分割へ更新
-した（`accountStats: false` 経路のみ。互換 `/profile` は不変）:
+Issue #1314 で導入した 2 アイデンティティ分割は v0.18.0 の実
+表示レビューで視覚的退行と判定され、Issue #1349 で
+**GitHub 主役 + Discord 補助モジュール**構成へ再設計した
+（`accountStats: false` 経路のみ。互換 `/profile` は不変）:
 
-- **Desktop**: 共通 12 カラムグリッドの左列（cols 0–5）に GitHub
-  アイデンティティ（Octocat head + avatar + `rebuildup` + tagline）、
-  右列（cols 6–11）に Discord アイデンティティ（Discord head +
-  `samuido` + status dot/word + activity + stamp）。Clyde mark は
-  service head のみが保持し、display name 横の inline glyph は
-  描かない（重複グリフの除去）。
-  `samuido` は authored identity であり presence snapshot は
-  display name を持たないため、名義を snapshot データと混同
-  しない。
-- **Mobile**: 同じ 2 ブロック構造を全幅へ再グリッド（GitHub block
-  → Discord block の縦積み）。viewBox 高さは状態に依らず固定。
+- **Desktop**: 共通 12 カラムグリッドで、左（cols 0–5 付近）に
+  GitHub masthead（avatar + hero `rebuildup` + tagline +
+  `last synced`）、右（cols 7–11 の quiet panel）に Discord
+  補助モジュール。service head（`GITHUB`/`DISCORD` の tracked
+  label）は廃止 — 名義を同格の大見出しにしない。
+- **Discord module anatomy**: Clyde glyph + `samuido`（`strong`
+  tier、hero ではない）+ status dot/word + 固定 activity 領域
+  + 右寄せ `last synced`。`samuido` は authored identity であり
+  presence snapshot は display name を持たないため、名義を
+  snapshot データと混同しない。
+- **Mobile**: 同一 anatomy を margin 軸の open rows へ再グリッド
+  （panel は高さ budget を超えるため不採用）。独立プロフィールの
+  単純な縦積みではなく、masthead → GitHub stamp → Discord
+  module の 1 本の流れ。viewBox 高さは状態に依らず固定。
 - **状態インジケーター**: Discord クライアント慣用の dot —
   presence fresh 時はブランド status 色（Online 緑 / Idle 黄 /
   DND 赤）、stale・未観測時は色を推測せず hollow gray ring。
-- **アクティビティ領域**: 固定 2 行を予約し、`presenceDetail`
-  （custom status または activity detail）を word-wrap + 省略
-  記号で収める。未観測は `—` を描き、固定値を捏造しない。
-  detail の有無で構図・キャンバス高は変化しない。
-- **鮮度**: 各カラムが自分の snapshot の `observedAt` から
-  `last synced {JST}`（未観測は `never synced`）を個別に描く。
-  GitHub 側は `model.github.observedAt`、Discord 側は
-  `presenceObservedAt`。
-- アバター隅の Discord dot は廃止 — presence は Discord カラムの
-  status row が唯一の描画責務を持ち、GitHub portrait はプレーンな
-  GitHub avatar のまま（名義の混同を構造で防ぐ）。
+- **アクティビティ領域**: desktop 2 行・mobile 1 行を固定予約し、
+  `presenceDetail`（custom status または activity detail）を
+  word-wrap + 省略記号で収める。未観測は `—` を描き、固定値を
+  捏造しない。detail の有無で構図・キャンバス高は変化しない。
+- **鮮度**: GitHub stamp は avatar 下の左軸、Discord stamp は
+  module 内右端にそれぞれ `last synced {JST}`（未観測は
+  `never synced`）を描く。GitHub 側は `model.github.observedAt`、
+  Discord 側は `presenceObservedAt` — 列ごとの独立性は維持。
+- アバター隅の Discord dot は描かない — presence は Discord
+  module の status row が唯一の描画責務を持ち、GitHub portrait
+  はプレーンな GitHub avatar のまま（名義の混同を構造で防ぐ）。
 
 ## 8. 変更管理
 

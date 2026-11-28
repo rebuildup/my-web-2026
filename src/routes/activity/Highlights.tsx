@@ -106,7 +106,6 @@ const measureMetaClassName = css({
 	fontSize: 'xs',
 	fontVariantNumeric: 'tabular-nums',
 	color: 'text.muted',
-	whiteSpace: 'nowrap',
 });
 
 const releaseRowClassName = css({

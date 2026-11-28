@@ -96,8 +96,8 @@
 	},
 	"/activity": {
 		"ogType": "website",
-		"ogTitle": "活動タイムライン / Activity — rebuildup.dev",
-		"ogDescription": "GitHub のリリース、公開記事、Portfolio の公開作品を一つの時系列で読むページ。各項目はソースが記録した日付と出典を併記し、ソースごとの観測状態を表示します。",
+		"ogTitle": "活動の記録 / Activity — rebuildup.dev",
+		"ogDescription": "GitHub のリリースと Portfolio の公開作品を編集した活動記録。観測窓の計測値・選定作品・直近のリリースをハイライトし、全記録の時系列アーカイブを畳んで保管します。",
 		"ogUrl": "https://rebuildup.dev/activity"
 	},
 	"/contact": {

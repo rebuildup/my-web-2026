@@ -225,7 +225,7 @@ sync 時に R2 または stats snapshot 内の data URI として永続化
 
 | surface | endpoint | 読む snapshot |
 |---|---|---|
-| Identity(masthead) | `/identity`（person fragment のみ。Issue #1286 で vitals/language bar を除去、Issue #1314 で GitHub|Discord の 2 カラム分割構成へ — 公開 README が `/vitals` `/top-languages` を独立資産として配信するため責務を分離） | activity + presence + stats snapshot は avatar 取得のみに使用 |
+| Identity(masthead) | `/identity`（person fragment のみ。Issue #1286 で vitals/language bar を除去、Issue #1314 で GitHub/Discord の 2 カラム分割構成へ — 公開 README が `/vitals` `/top-languages` を独立資産として配信するため責務を分離） | activity + presence + stats snapshot は avatar 取得のみに使用 |
 | Presence | `/presence` | discord_presence_snapshot |
 | Vitals | `/vitals`（新規） | github_stats_snapshot |
 | TopLangs | `/top-languages`（新規） | github_stats_snapshot |

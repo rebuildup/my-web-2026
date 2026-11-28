@@ -618,11 +618,11 @@
 		{
 			"path": "src/keyboard/components/KeyboardDiagram.tsx",
 			"clauses": ["C-1", "C-3"],
-			"reason": "justified: diagram canvas surface and key caps are illustration chrome, not PageSection bands",
+			"reason": "justified: diagram canvas surface, key caps, and the static poster-key variant are illustration chrome, not PageSection bands; codeStyle inline-chip is key-detail specimen chrome",
 			"signatures": {
-				"backgroundColor: bg.canvas": 1,
+				"backgroundColor: bg.canvas": 2,
 				"paddingBlock on surface object": 1,
-				"surface + block padding/min-height outside PageSection": 3
+				"surface + block padding/min-height outside PageSection": 4
 			}
 		},
 		{
@@ -1289,9 +1289,9 @@
 		{
 			"path": "src/routes/tools.index.tsx",
 			"clauses": ["C-8"],
-			"reason": "justified: /tools IS the enumeration surface for the Tool catalogue (ADR-0022 C-8 indexOwners includes /tools) — the available and planned sections each render the committed manifest's complete list; available cards additionally carry per-tool hrefs to /tools/<slug>",
+			"reason": "justified: /tools IS the enumeration surface for the Tool catalogue (ADR-0022 C-8 indexOwners includes /tools) — the available and planned sections each render the committed manifest's complete list; available cards additionally carry per-tool hrefs to /tools/<slug>. Issue #1341 adds the hero media band's third map: it enumerates the same committed catalogue (only Tools with a committed capture) and each thumbnail links to /tools/<slug> — the same enumeration the index owns, not a new collection",
 			"signatures": {
-				"unbounded .map(": 2
+				"unbounded .map(": 3
 			}
 		},
 		{
@@ -1316,6 +1316,14 @@
 			"reason": "justified: toWorkLike and the selected-works projection are adapter-input transforms, not rendered collections (same class as stack/resolve.ts)",
 			"signatures": {
 				"unbounded .map(": 2
+			}
+		},
+		{
+			"path": "src/routes/design-system/DesignSystemPage.tsx",
+			"clauses": ["C-8"],
+			"reason": "justified: Issue #1341 hero field plate iterates tokenData.families — a fixed three-member classification contract resolved server-side (design / code / writing), not an open collection; /design-system is a declared indexOwner",
+			"signatures": {
+				"unbounded .map(": 1
 			}
 		}
 	],

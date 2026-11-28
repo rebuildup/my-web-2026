@@ -5415,6 +5415,330 @@
 					}
 				]
 			}
+		},
+		{
+			"id": "issue-1341-hero-protagonists",
+			"pr": null,
+			"base": "1266",
+			"reviewer": null,
+			"reviewedAt": "2026-11-28",
+			"decision": "pending",
+			"fingerprint": "sha256:9c0835b281a598e5a46699f606824aee3b50b0b37111ccfb3b7a5ccb675b22ba",
+			"proposal": {
+				"tool": "agent editorial pass (Devin)",
+				"ran": true,
+				"summary": "Issue #1341 (Epic #1266 wave 3) の first-view protagonist 再設計に伴う公開日本語 copy 33 セグメントをレビュー。内訳: (a) 移動・再配置のみの既存 copy (/keyboard hero 文と Badge、/projects/dotfiles hero 本文と README link、/tools hero の「ツール」見出しと lede — いずれも文言不変で JSX の移動または折返しによる分割)、(b) /keyboard のスクロール案内文 (ファイル内移動)、(c) 新規 copy: /commission の「現在、制作依頼の受付は休止しています。」(StatusSection の parked 通知と同一事実の hero 明示)、/keyboard poster caption の wayfinding 文、/tools preview band の aria-label「ツールのプレビュー」、(d) JSX コメント断片 2 件 (訪問者非表示)。新規の主張・時制・数値・許可表現・否定の含意は無い。",
+				"disposition": "各セグメントを実装と突合: (a)(b) は diff 上 remove+add に見えるが before/after の文字列が一致 (または JSX 折返しによる分割で連結すると一致) することを確認。(c) は Issue #1341 の受入条件「statement 継続ページの根拠記録」に基づく最小限の追記で、commission の休止文は既存 StatusSection の表現と同一事実、keyboard caption は poster→セクションへの導線のみ、aria-label は可視 copy ではない。(d) はコメントで描画対象外。owner 判断の artefact は未取得のため decision は pending (Issue #754 の語彙)。PR 番号は未採番のため pr は null。"
+			},
+			"comparisons": [
+				{
+					"path": "src/contact/commission-page.tsx",
+					"before": null,
+					"after": "現在、制作依頼の受付は休止しています。",
+					"text": "現在、制作依頼の受付は休止しています。",
+					"verdict": "intentional",
+					"note": "新規の status 文。/commission hero が StatusSection の parked-intake 通知と同じ事実を第一画面で述べる (Issue #1341 の判断記録)。時制・数値・許可の新規主張なし。"
+				},
+				{
+					"path": "src/keyboard/components/KeyboardDiagram.tsx",
+					"before": "横にスクロールできます。キーをタップすると詳細を表示します。",
+					"after": null,
+					"text": "横にスクロールできます。キーをタップすると詳細を表示します。",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/keyboard/components/KeyboardDiagram.tsx",
+					"before": null,
+					"after": "横にスクロールできます。キーをタップすると詳細を表示します。",
+					"text": "横にスクロールできます。キーをタップすると詳細を表示します。",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/keyboard/components/KeyboardPage.tsx",
+					"before": null,
+					"after": "the 「配列とレイヤー」 section below. States without a",
+					"text": "the 「配列とレイヤー」 section below. States without a",
+					"verdict": "intentional",
+					"note": "JSX コメント内の実装注記。訪問者には描画されない (scanner がコメント内の仮名を拾ったもの)。"
+				},
+				{
+					"path": "src/keyboard/components/KeyboardPage.tsx",
+					"before": "大西配列を土台にした macOS / Windows のキーボード設定を、実際のキー位置に沿って表示します。macOS の hidutil によるベース差し替えと、Kanata のレイヤーを分けて扱い、Space 長押しや Shift 長押しで変わる操作も確認できます。",
+					"after": null,
+					"text": "大西配列を土台にした macOS / Windows のキーボード設定を、実際のキー位置に沿って表示します。macOS の hidutil によるベース差し替えと、Kanata のレイヤーを分けて扱い、Space 長押しや Shift 長押しで変わる操作も確認できます。",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/keyboard/components/KeyboardPage.tsx",
+					"before": "<Badge tone=\"neutral\">大西配列 + QWERTY</Badge>",
+					"after": null,
+					"text": "<Badge tone=\"neutral\">大西配列 + QWERTY</Badge>",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/keyboard/components/KeyboardPage.tsx",
+					"before": null,
+					"after": "大西配列を土台にした macOS / Windows のキーボード設定を、実際のキー位置に沿って表示します。macOS の hidutil によるベース差し替えと、Kanata のレイヤーを分けて扱い、Space 長押しや Shift 長押しで変わる操作も確認できます。",
+					"text": "大西配列を土台にした macOS / Windows のキーボード設定を、実際のキー位置に沿って表示します。macOS の hidutil によるベース差し替えと、Kanata のレイヤーを分けて扱い、Space 長押しや Shift 長押しで変わる操作も確認できます。",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/keyboard/components/KeyboardPage.tsx",
+					"before": null,
+					"after": "<Badge tone=\"neutral\">大西配列 + QWERTY</Badge>",
+					"text": "<Badge tone=\"neutral\">大西配列 + QWERTY</Badge>",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/keyboard/components/KeyboardPage.tsx",
+					"before": null,
+					"after": "大西配列を土台にした macOS / Windows",
+					"text": "大西配列を土台にした macOS / Windows",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/keyboard/components/KeyboardPage.tsx",
+					"before": null,
+					"after": "のキーボード設定を、実際のキー位置に沿って表示します。macOS の hidutil",
+					"text": "のキーボード設定を、実際のキー位置に沿って表示します。macOS の hidutil",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/keyboard/components/KeyboardPage.tsx",
+					"before": null,
+					"after": "によるベース差し替えと、Kanata のレイヤーを分けて扱い、Space 長押しや Shift",
+					"text": "によるベース差し替えと、Kanata のレイヤーを分けて扱い、Space 長押しや Shift",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/keyboard/components/KeyboardPage.tsx",
+					"before": null,
+					"after": "長押しで変わる操作も確認できます。",
+					"text": "長押しで変わる操作も確認できます。",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/keyboard/components/KeyboardPage.tsx",
+					"before": null,
+					"after": "<Badge tone=\"neutral\">大西配列 + QWERTY</Badge>",
+					"text": "<Badge tone=\"neutral\">大西配列 + QWERTY</Badge>",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/keyboard/components/KeyboardPage.tsx",
+					"before": null,
+					"after": "レイヤーの切り替えとキーごとの詳細は「配列とレイヤー」セクションで確認できます。",
+					"text": "レイヤーの切り替えとキーごとの詳細は「配列とレイヤー」セクションで確認できます。",
+					"verdict": "intentional",
+					"note": "新規の wayfinding 文。poster hero から操作セクションへの導線を述べるのみで、新規の主張・時制・数値なし。"
+				},
+				{
+					"path": "src/projects/DotfilesIntroductionPage.tsx",
+					"before": "ユーザー設定・エージェント配線・実行時 secret 注入",
+					"after": null,
+					"text": "ユーザー設定・エージェント配線・実行時 secret 注入",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/projects/DotfilesIntroductionPage.tsx",
+					"before": "dotfiles は、開発マシンのユーザーレベル設定をまとめた公開リポジトリです。OS",
+					"after": null,
+					"text": "dotfiles は、開発マシンのユーザーレベル設定をまとめた公開リポジトリです。OS",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/projects/DotfilesIntroductionPage.tsx",
+					"before": "とパッケージの導入は pc-setup が担い、dotfiles はその上に、home",
+					"after": null,
+					"text": "とパッケージの導入は pc-setup が担い、dotfiles はその上に、home",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/projects/DotfilesIntroductionPage.tsx",
+					"before": "設定のリンク、エージェント共通設定の固定、Infisical を介した実行時 secret",
+					"after": null,
+					"text": "設定のリンク、エージェント共通設定の固定、Infisical を介した実行時 secret",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/projects/DotfilesIntroductionPage.tsx",
+					"before": "注入を重ねます。",
+					"after": null,
+					"text": "注入を重ねます。",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/projects/DotfilesIntroductionPage.tsx",
+					"before": null,
+					"after": "ユーザー設定・エージェント配線・実行時 secret 注入",
+					"text": "ユーザー設定・エージェント配線・実行時 secret 注入",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/projects/DotfilesIntroductionPage.tsx",
+					"before": null,
+					"after": "dotfiles は、開発マシンのユーザーレベル設定をまとめた公開リポジトリです。OS",
+					"text": "dotfiles は、開発マシンのユーザーレベル設定をまとめた公開リポジトリです。OS",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/projects/DotfilesIntroductionPage.tsx",
+					"before": null,
+					"after": "とパッケージの導入は pc-setup が担い、dotfiles はその上に、home",
+					"text": "とパッケージの導入は pc-setup が担い、dotfiles はその上に、home",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/projects/DotfilesIntroductionPage.tsx",
+					"before": null,
+					"after": "設定のリンク、エージェント共通設定の固定、Infisical を介した実行時 secret",
+					"text": "設定のリンク、エージェント共通設定の固定、Infisical を介した実行時 secret",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/projects/DotfilesIntroductionPage.tsx",
+					"before": null,
+					"after": "注入を重ねます。",
+					"text": "注入を重ねます。",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/projects/DotfilesIntroductionPage.tsx",
+					"before": null,
+					"after": "この snapshot の README",
+					"text": "この snapshot の README",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/projects/DotfilesIntroductionPage.tsx",
+					"before": "この snapshot の README",
+					"after": null,
+					"text": "この snapshot の README",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/routes/tools.index.tsx",
+					"before": null,
+					"after": "ツールのプレビュー",
+					"text": "ツールのプレビュー",
+					"verdict": "intentional",
+					"note": "media-band の aria-label (可視 copy ではない)。band が列挙するのはコミット済み TOOL_PREVIEWS の capture を持つ tool のみ。"
+				},
+				{
+					"path": "src/routes/tools.index.tsx",
+					"before": "「hero の INVENTORY sidebar が直後の全件リストと重複」). */}",
+					"after": null,
+					"text": "「hero の INVENTORY sidebar が直後の全件リストと重複」). */}",
+					"verdict": "intentional",
+					"note": "削除された JSX コメントの末尾断片。訪問者には描画されない実装注記 (旧 hero aside の撤去理由)。"
+				},
+				{
+					"path": "src/routes/tools.index.tsx",
+					"before": "ツール",
+					"after": null,
+					"text": "ツール",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/routes/tools.index.tsx",
+					"before": "ブラウザだけで動く小さなツールを、開けるものと準備中のものに分けて並べています。各ツールは独立した repository で開発し、同じ origin から配信しています。",
+					"after": null,
+					"text": "ブラウザだけで動く小さなツールを、開けるものと準備中のものに分けて並べています。各ツールは独立した repository で開発し、同じ origin から配信しています。",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/routes/tools.index.tsx",
+					"before": null,
+					"after": "ツール",
+					"text": "ツール",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/routes/tools.index.tsx",
+					"before": null,
+					"after": "ブラウザだけで動く小さなツールを、開けるものと準備中のものに分けて並べています。各ツールは独立した",
+					"text": "ブラウザだけで動く小さなツールを、開けるものと準備中のものに分けて並べています。各ツールは独立した",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/routes/tools.index.tsx",
+					"before": null,
+					"after": "repository で開発し、同じ origin から配信しています。",
+					"text": "repository で開発し、同じ origin から配信しています。",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				}
+			],
+			"provenance": {
+				"kind": "agent-recorded",
+				"reference": null,
+				"recordedBy": "agent",
+				"ownerConfirmation": "unconfirmed",
+				"evidence": [
+					{
+						"type": "issue",
+						"reference": "https://github.com/rebuildup/my-web-2026/issues/1341",
+						"note": "本変更の実装対象。first-view protagonist vocabulary wave 3。"
+					},
+					{
+						"type": "commit",
+						"reference": "59b93261",
+						"note": "the commit that introduced this record"
+					},
+					{
+						"type": "document",
+						"reference": "docs/visual/hero-protagonist-vocabulary.md",
+						"note": "正本 spec §3.4 — protagonist variants と statement 例外の根拠記録要件。"
+					},
+					{
+						"type": "document",
+						"reference": "src/contact/commission-page.tsx",
+						"note": "休止文の実装典拠 (StatusSection の parked-intake 通知と同一事実)。"
+					},
+					{
+						"type": "document",
+						"reference": "src/keyboard/components/KeyboardPage.tsx",
+						"note": "poster hero の caption と statement hero 維持条件の実装典拠。"
+					},
+					{
+						"type": "document",
+						"reference": "src/routes/tools.index.tsx",
+						"note": "media-band hero と TOOL_PREVIEWS の実装典拠。"
+					},
+					{
+						"type": "document",
+						"reference": "src/projects/DotfilesIntroductionPage.tsx",
+						"note": "evidence-split hero への copy 移動の実装典拠。"
+					}
+				]
+			}
 		}
 	]
 }

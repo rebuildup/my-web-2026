@@ -1,5 +1,6 @@
 import { css } from '../../../styled-system/css';
 import { Button } from '../../editorial/primitives/Button';
+import { Grid, GridItem } from '../../editorial/primitives/Grid';
 import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
 import { PageSection } from '../../editorial/primitives/PageSection';
 import { SectionHeading } from '../../editorial/primitives/SectionHeading';
@@ -15,6 +16,7 @@ import { DevelopView } from './DevelopView';
 import { PortfolioEmptyState } from './EmptyState';
 import { FacetFilter } from './FacetFilter';
 import { PortfolioArchive } from './PortfolioArchive';
+import { PortfolioHeroWall } from './PortfolioHeroWall';
 import { SelectedWorks } from './SelectedWorks';
 import { VideoView } from './VideoView';
 import { ViewSwitcher } from './ViewSwitcher';
@@ -96,36 +98,66 @@ export function PortfolioList({
 			<SkipLink href="#portfolio-list" />
 			<main id="main">
 				<PageSection rhythm="hero" labelledBy="portfolio-heading">
-					<header
+					{/* Issue #1339 — evidence-split hero (hero-protagonist-
+					    vocabulary §3.4): the page's protagonist is the works
+					    themselves, so the copy rail shrinks to a 4/12 column
+					    and the media wall takes the 8/12 beside it. The wall
+					    reads the SAME resolved selection the band below
+					    renders — a teaser of the exhibition, never a second
+					    selection. When no selected work resolves (a named
+					    exhibition view, an empty catalogue, a facet scope
+					    that excludes the selection) the copy rail takes the
+					    full measure and the hero degrades to the text entry
+					    it was before — the h1 contract is unchanged either
+					    way. */}
+					<Grid template="12" gap="6" columnGap={{ base: '4', lg: '10' }}>
+						<GridItem
+							span={{ base: 12, lg: selectedWorks.length > 0 ? 4 : 12 }}
+							className={css({
+								minWidth: '0',
+								display: 'flex',
+								flexDirection: 'column',
+								gap: '4',
+								alignSelf: 'center',
+							})}
+						>
+							<span className={css(eyebrowSans)}>Portfolio</span>
+							<h1 id="portfolio-heading" className={css(pageTitleFlush)}>
+								主要な制作物 / Selected projects
+							</h1>
+							<p
+								className={css({
+									margin: '0',
+									fontFamily: 'sans',
+									fontSize: 'md',
+									color: 'text.muted',
+									lineHeight: '1.6',
+									maxWidth: '640px',
+								})}
+							>
+								デザインから実装・公開まで一人で通した制作物を厳選し、
+								技術選定・設計・成果・振り返りを第三者が URL
+								を渡されただけで辿れるように整理しています。 facet で絞り込み、各 project
+								の詳細ページから repository / release / 解説へ移動できます。
+							</p>
+						</GridItem>
+						{selectedWorks.length > 0 ? (
+							<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
+								<PortfolioHeroWall works={selectedWorks} />
+							</GridItem>
+						) : null}
+					</Grid>
+					<div
 						className={css({
 							display: 'flex',
 							flexDirection: 'column',
-							gap: '4',
-							marginBlockEnd: '10',
+							gap: '6',
+							marginBlockStart: '10',
 						})}
 					>
-						<span className={css(eyebrowSans)}>Portfolio</span>
-						<h1 id="portfolio-heading" className={css(pageTitleFlush)}>
-							主要な制作物 / Selected projects
-						</h1>
-						<p
-							className={css({
-								margin: '0',
-								fontFamily: 'sans',
-								fontSize: 'md',
-								color: 'text.muted',
-								lineHeight: '1.6',
-								maxWidth: '640px',
-							})}
-						>
-							デザインから実装・公開まで一人で通した制作物を厳選し、
-							技術選定・設計・成果・振り返りを第三者が URL
-							を渡されただけで辿れるように整理しています。 facet で絞り込み、各 project
-							の詳細ページから repository / release / 解説へ移動できます。
-						</p>
-					</header>
-					<FacetFilter value={activeFacets} />
-					<ViewSwitcher value={view} />
+						<FacetFilter value={activeFacets} />
+						<ViewSwitcher value={view} />
+					</div>
 				</PageSection>
 				{selectedWorks.length > 0 ? (
 					<PageSection id="portfolio-selected" label="selected works">

@@ -276,6 +276,40 @@ Issue #1314 で導入した 2 アイデンティティ分割は v0.18.0 の実
   module の status row が唯一の描画責務を持ち、GitHub portrait
   はプレーンな GitHub avatar のまま（名義の混同を構造で防ぐ）。
 
+### 7.2 ingest 時 SVG 事前生成（Issue #1331）
+
+snapshot 書き込み成功後、入力が変化した surface のみを
+`executionCtx.waitUntil` でバックグラウンド再生成し、SVG bytes を
+既存 `MEDIA` R2 バケットの `github-profile-rendered/` prefix 配下へ
+保存する（`src/http/github-profile/rendered.ts`）。GET は保存済み
+bytes を 1 回の R2 read で返し、D1 snapshot read を一切行わない。
+miss（初回 deploy・binding 不在・未 ingest）と `?grid=1` review
+overlay は従来どおり live render へフォールバックする — LKG と
+honest-state は live 経路がそのまま担う。
+
+- **入力 → surface 対応**: `github_stats_snapshot` → vitals +
+  top-languages + identity、`github_activity_snapshot` →
+  activity-map + identity、`discord_presence_snapshot` → identity +
+  presence。
+- **key scheme**: `github-profile-rendered/<surface>/<theme>-<layout>.svg`
+  （presence は `presence/default.svg` の単一 variant）。時変要素を
+  含まない決定的 key で、invalidation は次回 ingest での上書き。
+- **variant**: theme（dark/light）× layout（desktop/mobile）を各
+  surface が定義する分だけ生成。`?grid=1` は保存対象外で常に live。
+- **fresh-until**: Discord presence の `ok → stale` 遷移だけが
+  snapshot bytes ではなく時刻由来の honest-state 入力
+  （`PRESENCE_FRESHNESS_MS`）。identity / presence の保存 object は
+  state が `ok` の間だけ `customMetadata['fresh-until']` =
+  `generatedAt + 15min` を持ち、期限切れは miss 扱いで live render
+  （stale 表示）へ落ちる。stale / unavailable は時刻不変なので
+  expiry 不要。
+- **失敗分離**: render / put 失敗は ingest を失敗させない
+  （audit log のみ）。snapshot row が引き続き source of truth。
+- **cache**: 既存 `s-maxage=300` を維持。長期 cache・URL
+  versioning は別途計測して決める（未実施）。
+- `/profile`（互換合成）・`/card` `/status` `/now` `/activity`
+  `/current` は本施策の対象外で live render を継続する。
+
 ## 8. 変更管理
 
 - 本契約の変更は ADR-0027 と visual doc §23 へ波及させる。

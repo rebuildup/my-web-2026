@@ -1148,6 +1148,15 @@ sync 時の SVG 事前生成（artifact 配信）と cache-miss 時生成の
 比較・採用は #1333 の P1 として継続検討し、#1309（同期コスト）
 ・#1311（同期観測）と整合させる。
 
+**解決（Issue #1331）**: 上記 5 surface は ingest 時に依存入力が
+変化した分だけ `MEDIA` R2（`github-profile-rendered/` prefix）へ
+SVG を事前生成し、GET は保存 bytes を返す（miss・`?grid=1`・
+fresh-until 期限切れは live render fallback）。詳細は
+`docs/domain/github-profile-data.md` §7.2。残課題は cache TTL・
+URL versioning の判断のみ — `s-maxage=300` 維持のまま、計測後に
+別 Issue で決定する。`/profile` 互換合成と `/status` `/now`
+`/activity` `/card` `/current` は live render を継続。
+
 ## 26. Identity 補助モジュール化（2026-11-29、#1349）
 
 v0.18.0 公開版の `/identity` がユーザーの実表示レビューで

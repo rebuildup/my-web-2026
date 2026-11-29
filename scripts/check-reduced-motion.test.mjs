@@ -631,4 +631,30 @@ test('selfContainedStylesheetOptOut rejects non-reduce and misattributed kill ru
 @media (prefers-reduced-motion:reduce){.a{animation:none!important}@media (min-width:100px){.b{color:red}}}
 </style>\`;`;
 	assert.equal(selfContainedStylesheetOptOut(killAlongsideOpaque), true);
+	// `!important` on the animated declaration beats a plain
+	// `animation: none` kill rule — the opt-out cannot certify unless
+	// the kill rule is important too (Issue #1368 review).
+	const importantPlainKill = `export const STYLE = \`<style>
+.a{animation:k-a .4s ease!important}
+@media (prefers-reduced-motion:reduce){.a{animation:none}}
+</style>\`;`;
+	assert.equal(selfContainedStylesheetOptOut(importantPlainKill), false);
+	const importantImportantKill = `export const STYLE = \`<style>
+.a{animation:k-a .4s ease!important}
+@media (prefers-reduced-motion:reduce){.a{animation:none!important}}
+</style>\`;`;
+	assert.equal(selfContainedStylesheetOptOut(importantImportantKill), true);
+	// Longhand !important counts the same way.
+	const longhandImportant = `export const STYLE = \`<style>
+.a{animation:k-a .4s ease;animation-delay:0s!important}
+@media (prefers-reduced-motion:reduce){.a{animation:none}}
+</style>\`;`;
+	assert.equal(selfContainedStylesheetOptOut(longhandImportant), false);
+	// `!important` inside the kill zone itself is the kill rule, not a
+	// competing declaration — it must not disqualify the opt-out.
+	const importantOnlyInKill = `export const STYLE = \`<style>
+.a{animation:k-a .4s ease}
+@media (prefers-reduced-motion:reduce){.a{animation:none!important}}
+</style>\`;`;
+	assert.equal(selfContainedStylesheetOptOut(importantOnlyInKill), true);
 });

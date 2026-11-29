@@ -19,7 +19,7 @@ v23 視覚改善を含む `release-0-19-0` head）から再生成** したもの
   `bands.test.ts` と同一 fixture データ）。
 - `capture-report.json` — 全 variant の画素 diff 計測値
   （machine verdict）。
-- `<surface>-<theme>-<layout>-sheet.png` — 8 枚タイルの contact
+- `<surface>-<theme>-<layout>-sheet.png` — 7 枚タイルの contact
   sheet。左から `60ms / 260ms / 560ms / 960ms / 1460ms` の
   entrance 途中フレーム + `settled`（2.2s）+ `img+reduce` +
   `doc+reduce` の reduced-motion probe。
@@ -77,7 +77,7 @@ harness の画素 diff で確認した。
 | probe | 結果 | 解釈 |
 |---|---|---|
 | `<img>` 埋め込み + `reducedMotion:'reduce'`（`img+reduce` tile） | 全 variant で animation が進行（settle との差 119〜10256 px） | **Chromium は embedder の reduced-motion preference を SVG image document に伝播しない**。GitHub README の `<img>` + Camo 経路では OS/browser の reduce 設定が SVG 内 `@media` に届かず、entrance は再生される。engine 依存の既知制約であり、markup 契約（§27.4）は仕様どおり埋め込み済み |
-| SVG を top-level document（`file://`）+ `reducedMotion:'reduce'`（`doc+reduce` tile） | 全 variant で early(800ms) vs late(3600ms) が **画素一致（diff=0）** | 同じ SVG でも document 文脈では `@media` が正しく評価され、kill rule が animation を開始時点で凍結する。**宣言自体は有効**であり、効かないのは `<img>` 埋め込み時の preference 伝播のみ |
+| SVG を top-level document（`file://`）+ `reducedMotion` を reduce / no-preference で切替 | reduce context で computed `animation-name` を持つ要素 **0 件**、no-preference context では **>0 件**（全 variant） | 同じ SVG でも document 文脈では `@media` が正しく評価され、kill rule が全 animation を解除する。computed style ベースの判定なので animation の長短・撮影タイミングに依存しない。**宣言自体は有効**であり、効かないのは `<img>` 埋め込み時の preference 伝播のみ |
 
 結論: 宣言の存在（markup 契約 PASS）と `<img>` 埋め込みでの実効性
 （Chromium 非伝播）は別物として記録する。SVG-as-image で

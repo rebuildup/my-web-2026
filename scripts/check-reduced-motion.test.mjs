@@ -573,4 +573,17 @@ test('selfContainedStylesheetOptOut rejects non-reduce and misattributed kill ru
 @media (prefers-reduced-motion){.a{animation:none!important}}
 </style>\`;`;
 	assert.equal(selfContainedStylesheetOptOut(bare), true);
+	// A CSS comment inside the emitted stylesheet is not an opt-out.
+	const cssComment = `export const STYLE = \`<style>
+.a{animation:k-a .4s ease}
+/* @media (prefers-reduced-motion:reduce){.a{animation:none!important}} */
+</style>\`;`;
+	assert.equal(selfContainedStylesheetOptOut(cssComment), false);
+	// Nested conditional group rules are valid: a reduce block inside
+	// `@media all` still disables animation for reduce users.
+	const nested = `export const STYLE = \`<style>
+.a{animation:k-a .4s ease}
+@media all{@media (prefers-reduced-motion:reduce){.a{animation:none!important}}}
+</style>\`;`;
+	assert.equal(selfContainedStylesheetOptOut(nested), true);
 });

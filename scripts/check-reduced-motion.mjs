@@ -58,6 +58,17 @@
  *                              stylesheet — i.e. the opt-out is
  *                              reachable by the CSS layer too, not only
  *                              by the render-time branch.
+ *   self-contained opt-out     a module that emits a WHOLE document
+ *                              (the github-profile SVG surfaces,
+ *                              Issue #1359) carries its own `<style>`:
+ *                              no shared stylesheet and no DOM for the
+ *                              hook/preference pair. Its opt-out is the
+ *                              `@media (prefers-reduced-motion: reduce)`
+ *                              block inside that emitted CSS, which
+ *                              must disable `animation` on every class
+ *                              the region animates. `data-motion` and
+ *                              the preference contract do not apply —
+ *                              see `selfContainedStylesheetOptOut`.
  *   no-unconditional-smooth-scroll
  *                              `scroll-behavior: smooth` is motion the
  *                              visitor did not ask for; the file that
@@ -435,6 +446,53 @@ export function declaresPreferenceProp(code, propName) {
 	).test(source);
 }
 
+/**
+ * Self-contained stylesheet opt-out (Issue #1359): a module that emits
+ * a WHOLE SVG document carries its own `<style>` — there is no shared
+ * stylesheet for a `data-motion` selector to live in and no DOM for a
+ * render-time preference read (the bytes are served to `<img>`
+ * consumers). The opt-out is the `@media (prefers-reduced-motion:
+ * reduce)` block inside that emitted CSS, and this rule proves three
+ * things about it, all inside the SAME region that declares the
+ * animations:
+ *
+ *   1. a reduced-motion media block exists;
+ *   2. that block disables animation (`animation: none`);
+ *   3. every class selector that carries an `animation` declaration
+ *      is named inside the block — an opt-out that misses a class is
+ *      a dead opt-out, same as a missing stylesheet selector.
+ *
+ * The resting-state half of the contract (base = final state, so a
+ * CSS-less or killed-animation render still shows the complete
+ * document) is the emitter's own obligation — visual doc §27.4 — and
+ * is pinned by the surface's unit tests, not by this text rule. Note
+ * the known engine limitation recorded in
+ * `docs/verification/github-profile/v22-motion/README.md`: Chromium
+ * does not propagate `prefers-reduced-motion` into `<img>`-embedded
+ * SVG documents, so the media block is correct markup that some
+ * engines honour and others cannot see; the base=final-state rule is
+ * what keeps the surface honest there.
+ */
+export function selfContainedStylesheetOptOut(regionText) {
+	const source = stripComments(regionText);
+	const mediaAt = source.search(/@media\s*\([^)]*prefers-reduced-motion[^)]*\)/);
+	if (mediaAt === -1) return false;
+	const tail = source.slice(mediaAt);
+	if (!/\banimation\s*:\s*none\b/.test(tail)) return false;
+	const animatedClasses = new Set();
+	const classRule = /\.([A-Za-z_][\w-]*)\s*\{[^{}]*\banimation\s*:/g;
+	let match = classRule.exec(source);
+	while (match !== null) {
+		animatedClasses.add(match[1]);
+		match = classRule.exec(source);
+	}
+	if (animatedClasses.size === 0) return false;
+	for (const name of animatedClasses) {
+		if (!tail.includes(`.${name}`)) return false;
+	}
+	return true;
+}
+
 /** A violation record. `wcag` is quoted so the CLI line is self-contained. */
 function violation(rule, file, line, snippet, message, wcag) {
 	return { rule, file, line, snippet, message, wcag };
@@ -463,12 +521,14 @@ export function analyzeRegion({ scanPath, code, region, constants, preferencePro
 
 	const hooks = motionHookAttributes(code, region, constants);
 	const resolvedHooks = hooks.filter((entry) => entry.source !== 'dynamic');
+	const selfOptOut = selfContainedStylesheetOptOut(region.text);
 	const renderTimeOptOut =
+		selfOptOut ||
 		readsPreferenceContract(scanPath, region.text) ||
 		declaresPreferenceProp(region.text, preferenceProp);
 	const violations = [];
 
-	if (resolvedHooks.length === 0) {
+	if (resolvedHooks.length === 0 && !selfOptOut) {
 		violations.push(
 			violation(
 				'motion-without-hook',
@@ -553,6 +613,7 @@ export function analyzeRegion({ scanPath, code, region, constants, preferencePro
 				kind: 'keyframe animation',
 				declarationLines: motionLines.map((entry) => entry.line),
 				renderTimeOptOut,
+				selfContainedOptOut: selfOptOut,
 				hooks: resolvedHooks.map((entry) => ({
 					constant: entry.constant,
 					name: entry.name,
@@ -756,6 +817,7 @@ export function renderGateSummary() {
 			`  ${surface.file}#${surface.region} — ${surface.kind} at line(s) ${surface.declarationLines.join(', ')}; ` +
 				`hook=${surface.hooks[0]?.name ?? 'none'}; ` +
 				`render-time opt-out=${surface.renderTimeOptOut ? 'yes' : 'no'}; ` +
+				`self-contained opt-out=${surface.selfContainedOptOut ? 'yes' : 'no'}; ` +
 				`stylesheet opt-out=${surface.stylesheetOptOut ?? 'missing'}`,
 		);
 	}

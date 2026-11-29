@@ -59,9 +59,9 @@ import { PRESENCE_FRESHNESS_MS, composeProfileCardModel } from './model';
 import { renderPresenceSvg } from './presence';
 import {
 	type ProfileSnapshotEnv,
-	readActivityPayload,
-	readPresencePayload,
-	readStatsPayload,
+	readActivityPayloadStrict,
+	readPresencePayloadStrict,
+	readStatsPayloadStrict,
 } from './snapshot-reads';
 import { avatarFromSnapshot, bandStatsFromSnapshot, parseStatsSnapshot } from './stats-source';
 
@@ -195,11 +195,36 @@ export async function refreshRenderedSurfaces(
 		return { stored: 0, failed: [] };
 	}
 	const now = Date.now();
-	const [activityPayload, presencePayload, statsPayload] = await Promise.all([
-		readActivityPayload(env.DB),
-		readPresencePayload(env.DB),
-		readStatsPayload(env.DB),
+	const [activityRead, presenceRead, statsRead] = await Promise.all([
+		readActivityPayloadStrict(env.DB),
+		readPresencePayloadStrict(env.DB),
+		readStatsPayloadStrict(env.DB),
 	]);
+	// A failed READ is not the same as an absent row (Issue #1370):
+	// the lenient `null` would render the honest "unmeasured" variant,
+	// but persisting it would overwrite good stored bytes — and only
+	// presence carries `fresh-until`, so the degradation would serve
+	// until the next successful ingest. Map each failed read to the
+	// surfaces whose output derives from it and skip ONLY those; a
+	// genuinely absent row still renders and stores the empty state.
+	const degraded = new Set<RenderedSurface>();
+	if (statsRead.status === 'error') {
+		degraded.add('identity');
+		degraded.add('vitals');
+		degraded.add('top-languages');
+	}
+	if (activityRead.status === 'error') {
+		degraded.add('activity-map');
+		degraded.add('identity');
+		degraded.add('presence');
+	}
+	if (presenceRead.status === 'error') {
+		degraded.add('identity');
+		degraded.add('presence');
+	}
+	const activityPayload = activityRead.status === 'ok' ? activityRead.payload : null;
+	const presencePayload = presenceRead.status === 'ok' ? presenceRead.payload : null;
+	const statsPayload = statsRead.status === 'ok' ? statsRead.payload : null;
 	const statsSnapshot = parseStatsSnapshot(statsPayload);
 	const inputs = {
 		cardModel: composeProfileCardModel({
@@ -222,6 +247,14 @@ export async function refreshRenderedSurfaces(
 	let stored = 0;
 	const failed: RenderedSurface[] = [];
 	for (const surface of surfaces) {
+		if (degraded.has(surface)) {
+			failed.push(surface);
+			logger.audit('render-refresh-skipped', {
+				surface,
+				reason: 'snapshot-read-error',
+			});
+			continue;
+		}
 		try {
 			for (const variant of variantsFor(surface)) {
 				const { svg, freshUntil } = await renderSurfaceVariant(surface, variant, now, inputs);

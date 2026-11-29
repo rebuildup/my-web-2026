@@ -77,6 +77,55 @@ export async function readStatsPayload(db: D1Database | undefined): Promise<unkn
 }
 
 /**
+ * Strict variant for the ingest-time renderer (Issue #1370): the
+ * lenient readers above collapse "the SELECT failed" and "no row
+ * exists" into the same `null`, which is correct for GET (both
+ * render the honest degraded variant) but wrong for PERSISTENCE —
+ * a transient read failure must not overwrite good stored SVGs with
+ * an "unmeasured" render that carries no `fresh-until` expiry.
+ *
+ * `status: 'ok'` means the read itself succeeded; `payload` may still
+ * be `null` (absent row / unusable payload — the honest empty state
+ * is then correct to store). `status: 'error'` means the SELECT or
+ * payload parse threw: callers must NOT persist renders derived
+ * from it.
+ */
+export type StrictSnapshotRead =
+	| { readonly status: 'ok'; readonly payload: unknown }
+	| { readonly status: 'error' };
+
+async function readPayloadRowStrict(
+	statement: D1PreparedStatement | undefined,
+): Promise<StrictSnapshotRead> {
+	if (!statement) return { status: 'ok', payload: null };
+	try {
+		const row = await statement.first<{ payload: string }>();
+		if (typeof row?.payload !== 'string') return { status: 'ok', payload: null };
+		return { status: 'ok', payload: JSON.parse(row.payload) };
+	} catch {
+		return { status: 'error' };
+	}
+}
+
+export function readActivityPayloadStrict(db: D1Database | undefined): Promise<StrictSnapshotRead> {
+	return readPayloadRowStrict(
+		db?.prepare('SELECT payload FROM github_activity_snapshot WHERE id = 1'),
+	);
+}
+
+export function readPresencePayloadStrict(db: D1Database | undefined): Promise<StrictSnapshotRead> {
+	return readPayloadRowStrict(
+		db?.prepare('SELECT payload FROM discord_presence_snapshot WHERE id = 1'),
+	);
+}
+
+export function readStatsPayloadStrict(db: D1Database | undefined): Promise<StrictSnapshotRead> {
+	return readPayloadRowStrict(
+		db?.prepare('SELECT payload FROM github_stats_snapshot WHERE id = 1'),
+	);
+}
+
+/**
  * Per-source snapshot freshness rows for `/snapshot-health`
  * (Issue #1254). Literal table names — the D1 binding gate refuses
  * interpolated SQL, so each spec's table is queried by name here.

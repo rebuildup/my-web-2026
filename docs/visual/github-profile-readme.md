@@ -1265,8 +1265,13 @@ github-profile-summary-cards）の調査と自前プローブの実測を経て�
   外部 CSS・JS・外部参照は不要で、Camo は byte をそのまま
   proxy するため `<style>` は剥がれない。
 - **`prefers-reduced-motion: reduce` は SVG 内 `<style>` の
-  `@media` で捕捉可能** — `animation: none` で最終状態へ即収束
-  することを確認。
+  `@media` で記述する** — top-level document では `animation: none`
+  で最終状態へ即収束することを確認。ただし **`<img>` 埋め込みでは
+  embedder の reduced-motion 設定が SVG image document に伝播
+  しない**（v22-motion README の probe15/16 実測）。GitHub の
+  `<img>` + Camo 経路での kill-switch 実効性は engine 依存の
+  制約として残り、その経路では base = 完成状態が fallback に
+  なる。
 - SMIL `<animate>` も再生されるが **メディアクエリを参照できず**
   reduced-motion を表現できない。既存の stack marquee は
   SMIL のまま維持する（連続ループであり登場演出ではない）。
@@ -1284,9 +1289,15 @@ stack の marquee（infinite・SMIL）は本契約の対象外で変更しない
    アニメーションなしの完全な静的カードがそのまま出る
    （github-readme-stats の `opacity:0` base + `disable_animations`
    依存パターンは採用しない）。
-2. **`animation-fill-mode: backwards forwards`**: delay 中は
-   `from` 状態、終了後は `to` 状態を維持。`forwards` 単独では
-   delay 中に完成状態が一瞬見えるため `backwards` を必須とする。
+2. **`animation-fill-mode: both`**: delay 中は `from` 状態、
+   終了後は `to` 状態を維持する単一キーワード（backwards +
+   forwards を兼ねる）。`forwards` 単独では delay 中に完成状態が
+   一瞬見えるため backwards 相当が必須。fill-mode は longhand
+   `animation-fill-mode` で宣言する — Blink の SVG-as-image CSS
+   parser は shorthand の 2 fill-mode keyword 表記を drop する
+   実測があるため（`both` は有効な単一値）。旧記述の
+   `backwards forwards` 2 キーワード連結は CSS 仕様上不正な値で
+   宣言ごと drop される欠陥があり、#1370 で `both` へ修正した。
 3. **`@media (prefers-reduced-motion: reduce)`**: surface ごとの
    animated class 全てに `animation: none !important` を適用し、
    base = 完成状態で即時静止表示。

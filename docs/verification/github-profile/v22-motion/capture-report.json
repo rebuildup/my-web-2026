@@ -1,0 +1,182 @@
+{
+	"generatedAt": "2026-11-29T14:58:22.075Z",
+	"variants": [
+		{
+			"surface": "identity",
+			"theme": "dark",
+			"layout": "desktop",
+			"name": "identity-dark-desktop",
+			"progressedFrames": 3,
+			"earlyVsSettleDiff": 45342,
+			"settleVsReplayDiff": 0,
+			"reduceImgVsSettleDiff": 218,
+			"reduceDocEarlyVsLateDiff": 0
+		},
+		{
+			"surface": "identity",
+			"theme": "dark",
+			"layout": "mobile",
+			"name": "identity-dark-mobile",
+			"progressedFrames": 3,
+			"earlyVsSettleDiff": 9654,
+			"settleVsReplayDiff": 0,
+			"reduceImgVsSettleDiff": 159,
+			"reduceDocEarlyVsLateDiff": 0
+		},
+		{
+			"surface": "identity",
+			"theme": "light",
+			"layout": "desktop",
+			"name": "identity-light-desktop",
+			"progressedFrames": 3,
+			"earlyVsSettleDiff": 44904,
+			"settleVsReplayDiff": 0,
+			"reduceImgVsSettleDiff": 417,
+			"reduceDocEarlyVsLateDiff": 0
+		},
+		{
+			"surface": "identity",
+			"theme": "light",
+			"layout": "mobile",
+			"name": "identity-light-mobile",
+			"progressedFrames": 3,
+			"earlyVsSettleDiff": 9376,
+			"settleVsReplayDiff": 0,
+			"reduceImgVsSettleDiff": 125,
+			"reduceDocEarlyVsLateDiff": 0
+		},
+		{
+			"surface": "vitals",
+			"theme": "dark",
+			"layout": "desktop",
+			"name": "vitals-dark-desktop",
+			"progressedFrames": 3,
+			"earlyVsSettleDiff": 9583,
+			"settleVsReplayDiff": 0,
+			"reduceImgVsSettleDiff": 1998,
+			"reduceDocEarlyVsLateDiff": 0
+		},
+		{
+			"surface": "vitals",
+			"theme": "dark",
+			"layout": "mobile",
+			"name": "vitals-dark-mobile",
+			"progressedFrames": 3,
+			"earlyVsSettleDiff": 8070,
+			"settleVsReplayDiff": 0,
+			"reduceImgVsSettleDiff": 1743,
+			"reduceDocEarlyVsLateDiff": 0
+		},
+		{
+			"surface": "vitals",
+			"theme": "light",
+			"layout": "desktop",
+			"name": "vitals-light-desktop",
+			"progressedFrames": 3,
+			"earlyVsSettleDiff": 9695,
+			"settleVsReplayDiff": 0,
+			"reduceImgVsSettleDiff": 1851,
+			"reduceDocEarlyVsLateDiff": 0
+		},
+		{
+			"surface": "vitals",
+			"theme": "light",
+			"layout": "mobile",
+			"name": "vitals-light-mobile",
+			"progressedFrames": 3,
+			"earlyVsSettleDiff": 8057,
+			"settleVsReplayDiff": 0,
+			"reduceImgVsSettleDiff": 1583,
+			"reduceDocEarlyVsLateDiff": 0
+		},
+		{
+			"surface": "top-langs",
+			"theme": "dark",
+			"layout": "desktop",
+			"name": "top-langs-dark-desktop",
+			"progressedFrames": 4,
+			"earlyVsSettleDiff": 20916,
+			"settleVsReplayDiff": 0,
+			"reduceImgVsSettleDiff": 9513,
+			"reduceDocEarlyVsLateDiff": 0
+		},
+		{
+			"surface": "top-langs",
+			"theme": "dark",
+			"layout": "mobile",
+			"name": "top-langs-dark-mobile",
+			"progressedFrames": 5,
+			"earlyVsSettleDiff": 18060,
+			"settleVsReplayDiff": 0,
+			"reduceImgVsSettleDiff": 9936,
+			"reduceDocEarlyVsLateDiff": 0
+		},
+		{
+			"surface": "top-langs",
+			"theme": "light",
+			"layout": "desktop",
+			"name": "top-langs-light-desktop",
+			"progressedFrames": 4,
+			"earlyVsSettleDiff": 19654,
+			"settleVsReplayDiff": 0,
+			"reduceImgVsSettleDiff": 7064,
+			"reduceDocEarlyVsLateDiff": 0
+		},
+		{
+			"surface": "top-langs",
+			"theme": "light",
+			"layout": "mobile",
+			"name": "top-langs-light-mobile",
+			"progressedFrames": 4,
+			"earlyVsSettleDiff": 17665,
+			"settleVsReplayDiff": 0,
+			"reduceImgVsSettleDiff": 8504,
+			"reduceDocEarlyVsLateDiff": 0
+		},
+		{
+			"surface": "activity-map",
+			"theme": "dark",
+			"layout": "desktop",
+			"name": "activity-map-dark-desktop",
+			"progressedFrames": 4,
+			"earlyVsSettleDiff": 24997,
+			"settleVsReplayDiff": 0,
+			"reduceImgVsSettleDiff": 10256,
+			"reduceDocEarlyVsLateDiff": 0
+		},
+		{
+			"surface": "activity-map",
+			"theme": "dark",
+			"layout": "mobile",
+			"name": "activity-map-dark-mobile",
+			"progressedFrames": 4,
+			"earlyVsSettleDiff": 17863,
+			"settleVsReplayDiff": 0,
+			"reduceImgVsSettleDiff": 10156,
+			"reduceDocEarlyVsLateDiff": 0
+		},
+		{
+			"surface": "activity-map",
+			"theme": "light",
+			"layout": "desktop",
+			"name": "activity-map-light-desktop",
+			"progressedFrames": 4,
+			"earlyVsSettleDiff": 24993,
+			"settleVsReplayDiff": 0,
+			"reduceImgVsSettleDiff": 7646,
+			"reduceDocEarlyVsLateDiff": 0
+		},
+		{
+			"surface": "activity-map",
+			"theme": "light",
+			"layout": "mobile",
+			"name": "activity-map-light-mobile",
+			"progressedFrames": 4,
+			"earlyVsSettleDiff": 17860,
+			"settleVsReplayDiff": 0,
+			"reduceImgVsSettleDiff": 7202,
+			"reduceDocEarlyVsLateDiff": 0
+		}
+	],
+	"failures": []
+}

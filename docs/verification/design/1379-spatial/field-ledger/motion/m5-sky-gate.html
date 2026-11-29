@@ -1,0 +1,50 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>M5 sky-gate — field-ledger</title>
+<link rel="stylesheet" href="../../../1373-keyvisuals/_assets/fonts/fonts.css">
+<style>
+	*{margin:0;padding:0;box-sizing:border-box}
+	body{width:1440px;height:900px;background:#0a0b0e;overflow:hidden;font-family:'Zen Kaku Gothic New',sans-serif;position:relative}
+	.lab{position:absolute;left:48px;top:36px;font-family:ui-monospace,Menlo,monospace;font-size:13px;letter-spacing:.24em;color:#7dd3fc;text-transform:uppercase;z-index:9}
+	.explore{position:absolute;left:0;right:0;top:0;height:560px}
+	.explore .pad{position:absolute;left:96px;top:120px}
+	.explore .pad .tag{font-family:ui-monospace,Menlo,monospace;font-size:13px;letter-spacing:.24em;color:#7dd3fc}
+	.explore .pad .h{font-size:44px;font-weight:700;margin-top:8px}
+	.explore .pad .p{font-family:'Noto Sans JP';font-size:16px;color:#8b9099;margin-top:16px;max-width:560px;line-height:1.8}
+	.chips{position:absolute;left:96px;right:96px;top:300px;display:flex;gap:0}
+	.chip{flex:1;height:150px;display:flex;align-items:flex-end;padding:18px;font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;color:#fff}
+	.chip.d{background:#ec4899}.chip.c{background:#06b6d4}.chip.w{background:#eab308;color:#3f2d04}.chip.t{background:#6366f1}
+	/* sky field rises from bottom, eating explore's padding — the bleed */
+	.sky{position:absolute;left:0;right:0;bottom:0;height:440px;background:#0ea5e9;z-index:2;
+		clip-path:inset(100% 0 0 0);animation:rise 2.2s .5s cubic-bezier(.22,1,.36,1) forwards}
+	@keyframes rise{to{clip-path:inset(0 0 0 0)}}
+	.sky .bignum{position:absolute;left:96px;top:56px;font-weight:700;font-size:300px;line-height:1;color:rgba(10,11,14,.07)}
+	.sky .big{position:absolute;left:96px;top:140px;font-weight:700;font-size:76px;line-height:1.15;color:#0a0b0e;max-width:900px;opacity:0;animation:tin .9s 1.9s cubic-bezier(.22,1,.36,1) forwards}
+	.sky .big em{font-style:normal;color:#075985}
+	@keyframes tin{from{clip-path:inset(0 100% 0 0);opacity:1}to{clip-path:inset(0 0 0 0);opacity:1}}
+	.sky .cta{position:absolute;left:96px;top:300px;display:inline-block;background:#0a0b0e;color:#e0f2fe;padding:18px 48px;font-family:ui-monospace,Menlo,monospace;font-size:15px;letter-spacing:.24em;text-transform:uppercase;opacity:0;transform:translateY(24px);animation:cta 1s 2.3s cubic-bezier(.22,1,.36,1) forwards}
+	@keyframes cta{to{opacity:1;transform:translateY(0)}}
+	.sky .cta::after{content:"";position:absolute;left:0;bottom:-6px;height:3px;width:0;background:#7dd3fc;animation:uline 1s 3s ease forwards}
+	@keyframes uline{to{width:100%}}
+	.melty{position:absolute;right:220px;top:60px;width:160px;height:175px;z-index:3;opacity:0;animation:md 1s 2.6s forwards}
+	@keyframes md{to{opacity:1}}
+	.melty .strip{width:160px;height:175px;background:url('../../../1373-keyvisuals/_assets/melty/waving-f1.webp') no-repeat;background-size:160px 175px;animation:wave .6s steps(2) infinite}
+	@keyframes wave{0%{background-image:url('../../../1373-keyvisuals/_assets/melty/waving-f0.webp')}100%{background-image:url('../../../1373-keyvisuals/_assets/melty/waving-f1.webp')}}
+	.orbit{position:absolute;right:120px;top:330px;font-family:ui-monospace,Menlo,monospace;font-size:13px;letter-spacing:.24em;color:rgba(10,11,14,.55);writing-mode:vertical-rl;text-transform:uppercase;opacity:0;animation:tin2 .8s 2.8s forwards}
+	@keyframes tin2{to{opacity:1}}
+</style></head><body>
+<div class="lab">MOTION STUDY m5 — sky field rises over explore, CTA reveals, Melty waves</div>
+<div class="explore">
+	<div class="pad"><div class="tag">04 / EXPLORE</div><div class="h">四色の入口。</div>
+	<p class="p">分類色はチップとしてだけ使う。面を染めるのではなく、版面に置かれた色票——その下では closing の空がすでに始まっている。</p></div>
+	<div class="chips">
+		<div class="chip d">DESIGN →</div><div class="chip c">CODE →</div><div class="chip w">WRITING →</div><div class="chip t">TOOL →</div>
+	</div>
+</div>
+<div class="sky">
+	<div class="bignum">74</div>
+	<div class="big">さあ、<em>潜ろう。</em></div>
+	<div class="cta">ENTER PORTFOLIO →</div>
+	<div class="orbit">scroll up to re-enter the field</div>
+	<div class="melty"><div class="strip"></div></div>
+</div>
+</body></html>

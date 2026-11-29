@@ -1,0 +1,49 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>M3 melty-traverse — field-ledger</title>
+<link rel="stylesheet" href="../../../1373-keyvisuals/_assets/fonts/fonts.css">
+<style>
+	*{margin:0;padding:0;box-sizing:border-box}
+	body{width:1440px;height:900px;background:#0a0b0e;overflow:hidden;font-family:'Zen Kaku Gothic New',sans-serif;position:relative}
+	.lab{position:absolute;left:48px;top:36px;font-family:ui-monospace,Menlo,monospace;font-size:13px;letter-spacing:.24em;color:#7dd3fc;text-transform:uppercase;z-index:9}
+	.boundary{position:absolute;left:0;right:0;top:430px;height:2px;background:#2a2d33;z-index:1}
+	.boundary::after{content:"S.02 ↓";position:absolute;right:96px;top:-26px;font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.2em;color:#8b9099}
+	.zone-a{position:absolute;left:0;right:0;top:60px;height:370px}
+	.zone-b{position:absolute;left:0;right:0;top:432px;bottom:0;background:#0e1420}
+	.fieldb{position:absolute;left:0;right:0;top:432px;height:200px;background:#06b6d4;z-index:1;clip-path:polygon(0 0,100% 0,100% 86%,0 100%);transform-origin:left center;animation:bleed 2.2s .4s cubic-bezier(.22,1,.36,1) both}
+	@keyframes bleed{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+	.strip{position:absolute;left:0;right:0;top:230px;height:330px;border-top:1px solid #2a2d33;border-bottom:1px solid #2a2d33;display:flex;z-index:2}
+	.cell{flex:1;border-right:1px solid #2a2d33;padding:16px 14px}
+	.cell img{width:100%;height:150px;object-fit:cover;display:block}
+	.cell .cap{font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#8b9099;padding-top:8px;display:flex;justify-content:space-between}
+	.cell .cap b{color:#e8eaf0;font-weight:400}
+	/* parallax: cells drift opposite to melty */
+	.drift{animation:drift 5s linear both}
+	@keyframes drift{from{transform:translateX(0)}to{transform:translateX(-46px)}}
+	/* melty runs the full width, crossing the field boundary */
+	.melty{position:absolute;top:340px;left:-160px;width:120px;height:130px;z-index:5;animation:run 5s cubic-bezier(.45,0,.55,1) both}
+	@keyframes run{0%{left:-160px}15%{left:200px}50%{left:700px}85%{left:1240px}100%{left:1560px}}
+	.melty .strip{width:120px;height:130px;background:url('../../_assets/run-right-strip.webp') no-repeat;background-size:240px 130px;animation:bob .5s steps(2) infinite}
+	@keyframes bob{0%{background-position:0 0}100%{background-position:-120px 0}}
+	.shadow{position:absolute;top:560px;left:0;right:0;height:14px;background:radial-gradient(ellipse at center,rgba(0,0,0,.4),transparent 70%);z-index:4}
+	.note{position:absolute;left:96px;top:600px;font-family:ui-monospace,Menlo,monospace;font-size:12px;letter-spacing:.2em;color:#7dd3fc;text-transform:uppercase;opacity:0;animation:notein .8s 2.4s forwards;z-index:3}
+	@keyframes notein{to{opacity:1}}
+</style></head><body>
+<div class="lab">MOTION STUDY m3 — Melty traverses the tools strip, crosses the field boundary</div>
+<div class="zone-a"></div>
+<div class="zone-b"></div>
+<div class="boundary"></div>
+<div class="fieldb"></div>
+<div class="strip drift">
+	<div class="cell"><img src="../../../1373-keyvisuals/_assets/tool-previews/pomodoro.webp"><div class="cap"><b>pomodoro</b><span>T-01</span></div></div>
+	<div class="cell"><img src="../../../1373-keyvisuals/_assets/tool-previews/svg2tsx.webp"><div class="cap"><b>svg2tsx</b><span>T-02</span></div></div>
+	<div class="cell"><img src="../../../1373-keyvisuals/_assets/tool-previews/color-palette.webp"><div class="cap"><b>palette</b><span>T-03</span></div></div>
+	<div class="cell"><img src="../../../1373-keyvisuals/_assets/tool-previews/readmark.webp"><div class="cap"><b>readmark</b><span>T-04</span></div></div>
+	<div class="cell"><img src="../../../1373-keyvisuals/_assets/tool-previews/qr-generator.webp"><div class="cap"><b>qr-gen</b><span>T-05</span></div></div>
+	<div class="cell"><img src="../../../1373-keyvisuals/_assets/tool-previews/mic-level.webp"><div class="cap"><b>mic-level</b><span>T-06</span></div></div>
+	<div class="cell"><img src="../../../1373-keyvisuals/_assets/tool-previews/prototype.webp"><div class="cap"><b>prototype</b><span>T-07</span></div></div>
+	<div class="cell"><img src="../../../1373-keyvisuals/_assets/tool-previews/text-counter.webp"><div class="cap"><b>text-counter</b><span>T-08</span></div></div>
+</div>
+<div class="shadow"></div>
+<div class="melty"><div class="strip"></div></div>
+<div class="note">FIELD BLEED BEHIND — strip stays, ground changes underfoot</div>
+</body></html>

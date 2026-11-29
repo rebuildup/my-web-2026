@@ -1,0 +1,51 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>M3 ledger-reveal — poster-plate</title>
+<link rel="stylesheet" href="../../../1373-keyvisuals/_assets/fonts/fonts.css">
+<style>
+	*{margin:0;padding:0;box-sizing:border-box}
+	body{width:1440px;height:900px;background:#fcfcfd;overflow:hidden;font-family:'Zen Kaku Gothic New',sans-serif;position:relative;color:#0f172a}
+	.lab{position:absolute;left:48px;top:36px;font-family:ui-monospace,Menlo,monospace;font-size:13px;letter-spacing:.24em;color:#0284c7;text-transform:uppercase;z-index:9}
+	.edge{position:absolute;left:52px;top:0;bottom:0;width:2px;background:#cbd5e1;z-index:8}
+	.edge::before{content:"";position:absolute;left:-4px;top:0;width:10px;height:10px;border-radius:50%;background:#fcfcfd;border:2px solid #0284c7}
+	.title{position:absolute;left:96px;top:100px}
+	.title .tag{font-family:ui-monospace,Menlo,monospace;font-size:13px;letter-spacing:.24em;color:#0284c7}
+	.title .h{font-size:42px;font-weight:700;margin-top:8px}
+	.rows{position:absolute;left:96px;right:96px;top:240px;border-top:1px solid #0f172a}
+	.lrow{display:grid;grid-template-columns:70px 110px 1fr 150px 80px;gap:26px;align-items:center;padding:22px 0;border-bottom:1px solid #cbd5e1;
+		opacity:0;transform:translateX(-36px);animation:rowin .7s cubic-bezier(.22,1,.36,1) forwards}
+	.lrow:nth-child(1){animation-delay:.6s}.lrow:nth-child(2){animation-delay:.78s}.lrow:nth-child(3){animation-delay:.96s}
+	.lrow:nth-child(4){animation-delay:1.14s}.lrow:nth-child(5){animation-delay:1.32s}.lrow:nth-child(6){animation-delay:1.5s}
+	@keyframes rowin{to{opacity:1;transform:translateX(0)}}
+	.lrow .n{font-family:ui-monospace,Menlo,monospace;font-size:13px;color:#0284c7;letter-spacing:.08em}
+	.lrow .th{width:110px;height:62px;object-fit:cover;border:1px solid #cbd5e1;display:block}
+	.lrow .t{font-weight:700;font-size:20px}
+	.lrow .d{font-family:'Noto Sans JP';font-size:13px;color:#475569;margin-top:4px;line-height:1.6}
+	.lrow .m{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#475569;letter-spacing:.1em}
+	.lrow .y{font-family:ui-monospace,Menlo,monospace;font-size:13px;color:#475569;text-align:right}
+	/* № counter ticks down the edge as rows land */
+	.tick{position:absolute;left:52px;width:10px;height:10px;border-radius:50%;background:#fcfcfd;border:2px solid #0284c7;opacity:0;animation:tickin .4s forwards}
+	.tick.t1{top:262px;animation-delay:.6s}.tick.t2{top:372px;animation-delay:.78s}.tick.t3{top:482px;animation-delay:.96s}
+	.tick.t4{top:592px;animation-delay:1.14s}.tick.t5{top:702px;animation-delay:1.32s}.tick.t6{top:812px;animation-delay:1.5s}
+	@keyframes tickin{to{opacity:1}}
+	.counter{position:absolute;right:96px;top:120px;font-family:ui-monospace,Menlo,monospace;font-size:64px;font-weight:700;color:#0284c7;opacity:0;animation:ct 1s 2s forwards}
+	@keyframes ct{to{opacity:1}}
+	.melty{position:absolute;right:200px;top:700px;width:100px;height:110px;opacity:0;animation:md .8s 2.2s forwards}
+	@keyframes md{to{opacity:1}}
+	.melty .strip{width:100px;height:110px;background:url('../../_assets/idle2-strip.webp') no-repeat;background-size:200px 110px;animation:bob 1s steps(2) infinite}
+	@keyframes bob{0%{background-position:0 0}100%{background-position:-100px 0}}
+</style></head><body>
+<div class="lab">MOTION STUDY m3 — ledger rows reveal down the plate-edge spine</div>
+<div class="edge"></div>
+<div class="tick t1"></div><div class="tick t2"></div><div class="tick t3"></div><div class="tick t4"></div><div class="tick t5"></div><div class="tick t6"></div>
+<div class="title"><div class="tag">P.02 — DESIGN / ledger</div><div class="h">番号が、下りていく。</div></div>
+<div class="counter">№013</div>
+<div class="rows">
+	<div class="lrow"><span class="n">№006</span><img class="th" src="../../../1373-keyvisuals/_assets/covers/prototype-brochure.webp"><div><div class="t">prototype brochure</div><div class="d">ツール群を一冊の冊子として設計。情報設計と組版の実験。</div></div><div class="m">design · print</div><span class="y">2025</span></div>
+	<div class="lrow"><span class="n">№013</span><img class="th" src="../../../1373-keyvisuals/_assets/covers/design-001.webp"><div><div class="t">design-001</div><div class="d">初のデザイン課題。構成から書体選定までを一人で。</div></div><div class="m">design · case</div><span class="y">2023</span></div>
+	<div class="lrow"><span class="n">№021</span><img class="th" src="../../../1373-keyvisuals/_assets/covers/my-sns-icon.webp"><div><div class="t">sns icon set</div><div class="d">個人の SNS アイコン群。小さな面での識別性の訓練。</div></div><div class="m">design · icon</div><span class="y">2023</span></div>
+	<div class="lrow"><span class="n">№035</span><img class="th" src="../../../1373-keyvisuals/_assets/covers/flashbeat-v02.webp"><div><div class="t">flashbeat v02</div><div class="d">音楽系ムービーのアートディレクション。</div></div><div class="m">design · video</div><span class="y">2024</span></div>
+	<div class="lrow"><span class="n">№048</span><img class="th" src="../../../1373-keyvisuals/_assets/covers/homura.webp"><div><div class="t">homura</div><div class="d">展示用ビジュアル。写真とタイポの緊張関係を探る。</div></div><div class="m">design · still</div><span class="y">2022</span></div>
+	<div class="lrow"><span class="n">№052</span><img class="th" src="../../../1373-keyvisuals/_assets/covers/ube-kosen-map.webp"><div><div class="t">ube-kosen-map</div><div class="d">学内マップ。図面をそのまま Web の図版に。</div></div><div class="m">design · map</div><span class="y">2023</span></div>
+</div>
+<div class="melty"><div class="strip"></div></div>
+</body></html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>M4 gates-open — field-ledger</title>
+<link rel="stylesheet" href="../../../1373-keyvisuals/_assets/fonts/fonts.css">
+<style>
+	*{margin:0;padding:0;box-sizing:border-box}
+	body{width:1440px;height:900px;background:#0a0b0e;overflow:hidden;font-family:'Zen Kaku Gothic New',sans-serif;position:relative}
+	.lab{position:absolute;left:48px;top:36px;font-family:ui-monospace,Menlo,monospace;font-size:13px;letter-spacing:.24em;color:#7dd3fc;text-transform:uppercase;z-index:9}
+	.head{position:absolute;left:96px;top:110px}
+	.head .tag{font-family:ui-monospace,Menlo,monospace;font-size:13px;letter-spacing:.24em;color:#7dd3fc}
+	.head .h{font-size:44px;font-weight:700;margin-top:8px}
+	.gates{position:absolute;left:0;right:0;top:280px;display:flex}
+	.gate{flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding:24px;position:relative;
+		transform:translateY(120px);opacity:0;animation:gatein .9s cubic-bezier(.22,1,.36,1) forwards}
+	.gate.d{background:#ec4899;animation-delay:.5s}
+	.gate.c{background:#06b6d4;animation-delay:.65s}
+	.gate.w{background:#eab308;animation-delay:.8s}
+	.gate.t{background:#6366f1;animation-delay:.95s}
+	@keyframes gatein{to{transform:translateY(0);opacity:1}}
+	.gate .gn{font-family:ui-monospace,Menlo,monospace;font-size:12px;letter-spacing:.18em;color:rgba(10,11,14,.8);text-transform:uppercase}
+	.gate .gt{font-weight:700;font-size:44px;color:#0a0b0e;margin-top:8px}
+	.gate .garrow{position:absolute;top:24px;left:24px;font-family:ui-monospace,Menlo,monospace;font-size:24px;color:rgba(10,11,14,.7);opacity:0;animation:ar .6s 1.6s forwards}
+	@keyframes ar{to{opacity:1}}
+	.tail{position:absolute;left:0;width:100%;bottom:-52px;height:52px;transform:scaleY(0);transform-origin:top;animation:tailin .7s cubic-bezier(.22,1,.36,1) forwards}
+	.gate.d .tail{background:#ec4899;animation-delay:1.5s}.gate.c .tail{background:#06b6d4;animation-delay:1.65s}
+	.gate.w .tail{background:#eab308;animation-delay:1.8s}.gate.t .tail{background:#6366f1;animation-delay:1.95s}
+	@keyframes tailin{to{transform:scaleY(1)}}
+	.xplate{position:absolute;right:300px;top:200px;width:200px;opacity:0;transform:rotate(2deg) translateY(-70px);animation:xpin 1s 2.2s cubic-bezier(.22,1,.36,1) forwards;z-index:5}
+	@keyframes xpin{to{opacity:1;transform:rotate(2deg) translateY(0)}}
+	.xplate .plate{border:1px solid #2a2d33;background:#111317;padding:7px;box-shadow:0 16px 36px -10px rgba(0,0,0,.6)}
+	.xplate img{width:184px;height:104px;object-fit:cover;display:block}
+	.xplate .cap{font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#8b9099;padding-top:6px;display:flex;justify-content:space-between}
+	.under{position:absolute;left:96px;right:96px;top:640px;opacity:0;animation:notein .8s 2.6s forwards}
+	@keyframes notein{to{opacity:1}}
+	.under p{font-family:'Noto Sans JP';font-size:16px;color:#8b9099;max-width:640px;line-height:1.8}
+	.melty{position:absolute;right:160px;top:600px;width:110px;height:120px;opacity:0;animation:md 1s 2.8s forwards}
+	@keyframes md{to{opacity:1}}
+	.melty .strip{width:110px;height:120px;background:url('../../_assets/idle2-strip.webp') no-repeat;background-size:220px 120px;animation:bob 1s steps(2) infinite}
+	@keyframes bob{0%{background-position:0 0}100%{background-position:-110px 0}}
+	.ground{position:absolute;left:0;right:0;top:560px;height:340px;background:#0a0b0e;z-index:0}
+</style></head><body>
+<div class="lab">MOTION STUDY m4 — four gates rise, tails bleed, xplate crosses in</div>
+<div class="ground"></div>
+<div class="head"><div class="tag">04 / EXPLORE</div><div class="h">四色の入口。</div></div>
+<div class="xplate"><div class="plate"><img src="../../../1373-keyvisuals/_assets/covers/homura.webp"><div class="cap"><span><b>homura</b></span><span>№048</span></div></div></div>
+<div class="gates">
+	<div class="gate d" style="height:340px"><span class="garrow">→</span><span class="tail"></span><div class="gn">Facet / 28</div><div class="gt">DESIGN</div></div>
+	<div class="gate c" style="height:410px"><span class="garrow">→</span><span class="tail"></span><div class="gn">Facet / 19</div><div class="gt">CODE</div></div>
+	<div class="gate w" style="height:370px"><span class="garrow">→</span><span class="tail"></span><div class="gn">Facet / 12</div><div class="gt">WRITING</div></div>
+	<div class="gate t" style="height:450px"><span class="garrow">→</span><span class="tail"></span><div class="gn">Facet / 15</div><div class="gt">TOOL</div></div>
+</div>
+<div class="under"><p>各 facet の index は /portfolio へ続く。扉の尻尾は下の地にそのまま食い込む——色は境界を越えて流れる。</p></div>
+<div class="melty"><div class="strip"></div></div>
+</body></html>

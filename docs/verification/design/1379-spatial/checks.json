@@ -1,0 +1,26 @@
+{
+  "field-ledger/home.html": {
+    "hOverflow": [],
+    "offCanvas": [],
+    "textClip": [],
+    "plateTextOverlap": []
+  },
+  "field-ledger/portfolio.html": {
+    "hOverflow": [],
+    "offCanvas": [],
+    "textClip": [],
+    "plateTextOverlap": []
+  },
+  "poster-plate/home.html": {
+    "hOverflow": [],
+    "offCanvas": [],
+    "textClip": [],
+    "plateTextOverlap": []
+  },
+  "poster-plate/portfolio.html": {
+    "hOverflow": [],
+    "offCanvas": [],
+    "textClip": [],
+    "plateTextOverlap": []
+  }
+}

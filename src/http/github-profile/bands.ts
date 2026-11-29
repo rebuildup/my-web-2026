@@ -170,6 +170,10 @@ const LUCIDE_INNER: Record<string, string> = {
 	user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
 	'git-fork':
 		'<circle cx="12" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9"/><path d="M12 12v3"/>',
+	activity: '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
+	bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+	layers:
+		'<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
 };
 
 /** Lucide glyph centered on (cx, cy), `size` px square. `anim`
@@ -390,10 +394,21 @@ function moduleHead(
 	rightEdge?: number,
 	/** Entrance role for the whole head (Issue #1359, §27). */
 	anim?: MotionAnim,
+	/** Licensed Lucide glyph leading the title (visual doc §28) —
+	 * the module's motif marker. The title shifts right by the icon
+	 * box + s2; an unknown name degrades to no icon AND no shift. */
+	icon?: string,
 ): string {
 	const TT = typeTable(spec);
 	const ly = snap(spec, y + TT.title.lh - 4);
-	let s = bandText(spec, 'title', x, ly, T.muted, label.toUpperCase());
+	const hasIcon = icon !== undefined && LUCIDE_INNER[icon] !== undefined;
+	let s = '';
+	let tx = x;
+	if (hasIcon && icon) {
+		s += lucide(icon, x + ICON.sm / 2, iconCenterY(ly, TT.title.size), ICON.sm, T.muted);
+		tx = x + ICON.sm + SPACE.s2;
+	}
+	s += bandText(spec, 'title', tx, ly, T.muted, label.toUpperCase());
 	if (right) {
 		s += bandText(spec, 'caption', rightEdge ?? spec.width - spec.margin, ly, T.faint, right, {
 			anchor: 'end',
@@ -446,10 +461,18 @@ const METRICS: readonly Metric[] = [
 		value: (st) => st.totalContributions,
 		unit: null,
 	},
-	{ icon: 'commit', label: 'commits', value: (st) => st.totalCommits, unit: null },
-	{ icon: 'pr', label: 'PRs', value: (st) => st.totalPRs, unit: null },
-	{ icon: 'issues', label: 'issues', value: (st) => st.totalIssues, unit: null },
-	{ icon: 'star', label: 'stars', value: (st) => st.totalStars, unit: null },
+	{
+		icon: 'commit',
+		swatch: 'accent',
+		label: 'commits',
+		value: (st) => st.totalCommits,
+		unit: null,
+	},
+	{ icon: 'pr', swatch: 'purple', label: 'PRs', value: (st) => st.totalPRs, unit: null },
+	{ icon: 'issues', swatch: 'green', label: 'issues', value: (st) => st.totalIssues, unit: null },
+	// a star IS a WatchEvent in the public feed — the pink swatch
+	// reuses the feed's own type color instead of inventing a hue
+	{ icon: 'star', swatch: 'pink', label: 'stars', value: (st) => st.totalStars, unit: null },
 ];
 
 /** Vitals grouping (Issue #1264 r3): the strip splits by meaning —
@@ -547,10 +570,13 @@ function metricStrip(
 			const unitTxt = !missing && mt.unit ? ` ${mt.unit}` : '';
 			const numFill = missing ? T.faint : opts.muted ? T.muted : T.fg;
 			s += `<text x="${numX}" y="${cy + TT.stat.size * 0.7}" xml:space="preserve"${motion ? motionAttrs({ role: 'pop', delay }) : ''}><tspan font-size="${TT.stat.size}" font-weight="${TT.stat.weight}" fill="${numFill}">${esc(num)}</tspan><tspan font-size="${TT.label.size}" font-weight="${TT.label.weight}" fill="${T.muted}">${esc(unitTxt)}</tspan></text>`;
+			// the label stacks under the NUMERAL, not under the icon —
+			// number and noun read as one bound unit (visual doc §28),
+			// with the glyph acting as the cell's leading marker
 			s += bandText(
 				spec,
 				'label',
-				cx,
+				numX,
 				snap(spec, cy + TT.stat.size * 0.7 + 16),
 				T.muted,
 				mt.label,
@@ -666,6 +692,12 @@ function langBar(
 	const gid = langBarGid(stops);
 	const mb = opts.motionBase;
 	let s = `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="0">${stops}</linearGradient></defs>`;
+	// meter tube (visual doc §28): a panel-colored track 2px proud of
+	// the gradient on every side gives the segmented bar a defined
+	// "gauge" body — the share reads as a fill level, not a floating
+	// ribbon. Static furniture: only the gradient draws on entrance.
+	const trackH = barH + 4;
+	s += `<rect x="${x}" y="${barY - 2}" width="${w}" height="${trackH}" rx="${trackH / 2}" fill="${T.panel2}"/>`;
 	s += `<rect x="${x}" y="${barY}" width="${w}" height="${barH}" rx="${barH / 2}" fill="url(#${gid})"${mb !== undefined ? motionAttrs({ role: 'drawx', delay: mb }) : ''}/>`;
 	// leaders: every named language + the Other remainder, in bar order
 	const leaders: { name: string; pct: number; swatch: string }[] = langs
@@ -677,7 +709,9 @@ function langBar(
 		leaders.push({ name: 'Other', pct: otherPct, swatch: '#8b949e' });
 	}
 	let lx = x;
-	let ly2 = barY + barH + (sub ? 11 : 15);
+	// the legend clears the meter TRACK (bar + 2px halo), not the
+	// gradient alone — the air budget grew by the halo on each side
+	let ly2 = barY + barH + (sub ? 13 : 17);
 	let li = 0;
 	for (const l of leaders) {
 		const txt = `${l.name} ${l.pct.toFixed(1)}%`;
@@ -1331,7 +1365,11 @@ export function renderVitalsSvg(model: StatsSurfaceModel, opts: { grid?: boolean
 /** Scope caption above one language bar — the two scopes measure
  * different populations (owned repos vs repos contributed to), so
  * each bar names its scope instead of implying one blended mix.
- * `anim` carries the §27 entrance role when the surface animates. */
+ * `anim` carries the §27 entrance role when the surface animates.
+ * §28: a small licensed glyph marks the scope's motif (folder =
+ * owned, git-fork = participated, layers = the combined read) and
+ * the `· BYTES` tail states the share's unit — the contract's pct
+ * is a byte share, not a repo or commit count. */
 function scopeCaption(
 	spec: CanvasSpec,
 	x: number,
@@ -1339,8 +1377,19 @@ function scopeCaption(
 	T: Theme,
 	label: string,
 	anim?: MotionAnim,
+	icon?: string,
 ): string {
-	return bandText(spec, 'caption', x, snap(spec, y), T.faint, label, { anim });
+	const TT = typeTable(spec);
+	const by = snap(spec, y);
+	const hasIcon = icon !== undefined && LUCIDE_INNER[icon] !== undefined;
+	let s = '';
+	let tx = x;
+	if (hasIcon && icon) {
+		s += lucide(icon, x + ICON.xs / 2, iconCenterY(by, TT.caption.size), ICON.xs, T.faint, anim);
+		tx = x + ICON.xs + SPACE.s2;
+	}
+	s += bandText(spec, 'caption', tx, by, T.faint, `${label} · BYTES`, { anim });
+	return s;
 }
 
 /** TOP LANGUAGES — repo language composition (bytes) per scope
@@ -1371,10 +1420,15 @@ export function renderTopLangsSvg(model: StatsSurfaceModel, opts: { grid?: boole
 	} else if (bothScopes && combined && combined.length > 0) {
 		// §27.7 top-languages: scope captions `rise`, each bar `drawx`
 		// left→right, legends `rise` staggered behind their bar
-		s += scopeCaption(spec, m, y, T, 'ALL REPOS — OWNED + PARTICIPATED', {
-			role: 'rise',
-			delay: 0.05,
-		});
+		s += scopeCaption(
+			spec,
+			m,
+			y,
+			T,
+			'ALL REPOS — OWNED + PARTICIPATED',
+			{ role: 'rise', delay: 0.05 },
+			'layers',
+		);
 		// kicker→bar air matches the subordinate bars (16px) so all
 		// three blocks share one vertical rhythm
 		const hero = langBar(spec, m, y + 6, w, combined, T, { motionBase: 0.15 });
@@ -1387,15 +1441,15 @@ export function renderTopLangsSvg(model: StatsSurfaceModel, opts: { grid?: boole
 		const blockGap = SPACE.s4;
 		let pairY = bottom + blockGap;
 		if (spec.mobile) {
-			const mobileBars: readonly (readonly [string, readonly BandLang[]])[] = [
-				['OWNED REPOS', langs],
-				['PARTICIPATED REPOS', participated],
+			const mobileBars: readonly (readonly [string, readonly BandLang[], string])[] = [
+				['OWNED REPOS', langs, 'folder'],
+				['PARTICIPATED REPOS', participated, 'git-fork'],
 			];
-			mobileBars.forEach(([label, scopeLangs], bi) => {
+			mobileBars.forEach(([label, scopeLangs, icon], bi) => {
 				// stacked scopes keep the ≤1.8s total budget: the second
 				// bar starts inside the first bar's legend beat
 				const base = 0.55 + bi * 0.25;
-				s += scopeCaption(spec, m, pairY, T, label, { role: 'rise', delay: base - 0.1 });
+				s += scopeCaption(spec, m, pairY, T, label, { role: 'rise', delay: base - 0.1 }, icon);
 				const bar = langBar(spec, m, pairY + 4, w, scopeLangs, T, {
 					sub: true,
 					motionBase: base,
@@ -1407,11 +1461,16 @@ export function renderTopLangsSvg(model: StatsSurfaceModel, opts: { grid?: boole
 		} else {
 			const gap = spec.gutter;
 			const half = (w - gap) / 2;
-			s += scopeCaption(spec, m, pairY, T, 'OWNED REPOS', { role: 'rise', delay: 0.55 });
-			s += scopeCaption(spec, m + half + gap, pairY, T, 'PARTICIPATED REPOS', {
-				role: 'rise',
-				delay: 0.55,
-			});
+			s += scopeCaption(spec, m, pairY, T, 'OWNED REPOS', { role: 'rise', delay: 0.55 }, 'folder');
+			s += scopeCaption(
+				spec,
+				m + half + gap,
+				pairY,
+				T,
+				'PARTICIPATED REPOS',
+				{ role: 'rise', delay: 0.55 },
+				'git-fork',
+			);
 			const ownedBar = langBar(spec, m, pairY + 8, half, langs, T, {
 				sub: true,
 				motionBase: 0.62,
@@ -1427,7 +1486,15 @@ export function renderTopLangsSvg(model: StatsSurfaceModel, opts: { grid?: boole
 		const ownedOnly = langs !== null && langs.length > 0;
 		const only = ownedOnly ? langs : (participated ?? []);
 		const label = ownedOnly ? 'OWNED REPOS' : 'PARTICIPATED REPOS';
-		s += scopeCaption(spec, m, y, T, label, { role: 'rise', delay: 0.05 });
+		s += scopeCaption(
+			spec,
+			m,
+			y,
+			T,
+			label,
+			{ role: 'rise', delay: 0.05 },
+			ownedOnly ? 'folder' : 'git-fork',
+		);
 		const bar = langBar(spec, m, y + 6, w, only, T, { motionBase: 0.15 });
 		s += bar.svg;
 		bottom = bar.bottom;
@@ -1571,7 +1638,12 @@ function renderRecentActivity(
 		const verbTxt = ` · ${verb}`;
 		const verbW = flowWidth(verbTxt, TT.label.size);
 		const repo = truncate(r.repo, w - stampW - 24 - verbW - 8, TT.strong.size);
-		row += `<text x="${x + 20}" y="${ry}" xml:space="preserve"><tspan font-family="${FONT}" font-size="${TT.strong.size}" font-weight="${TT.strong.weight}" fill="${T.fg}">${esc(repo)}</tspan><tspan font-family="${FONT}" font-size="${TT.label.size}" fill="${T.muted}">${esc(verbTxt)}</tspan></text>`;
+		// §28: the verb takes the event type's own hue — the same
+		// color language the 72h pulse bars and glyphs use, so a
+		// '· PR' reads purple in the ledger exactly as it did in
+		// the histogram. Repo stays foreground-strong: who/what is
+		// the payload, the verb is its type tag.
+		row += `<text x="${x + 20}" y="${ry}" xml:space="preserve"><tspan font-family="${FONT}" font-size="${TT.strong.size}" font-weight="${TT.strong.weight}" fill="${T.fg}">${esc(repo)}</tspan><tspan font-family="${FONT}" font-size="${TT.label.size}" fill="${typeColor(r.type)}">${esc(verbTxt)}</tspan></text>`;
 		row += bandText(spec, 'caption', x + w, ry, T.faint, eventStamp(r.at), {
 			anchor: 'end',
 			mono: true,
@@ -1674,6 +1746,11 @@ function renderPulse72(
 		// footprint — an unlabelled midnight tick sitting on top of
 		// '09:00 JST' reads as marking the wrong hour
 		if (tx - x < 96 || x + w - tx < 92) continue;
+		// §28: the same JST-midnight x also carries a whisper vertical
+		// through the plot — the histogram gains a calendar grid, so a
+		// quiet stretch reads as a dated day boundary, not missing data.
+		// Drawn before the bars so real counts always sit on top.
+		s += `<line x1="${tx.toFixed(1)}" y1="${stripTop}" x2="${tx.toFixed(1)}" y2="${baselineY}" stroke="${T.faint}" opacity="0.18"/>`;
 		// ticks hang BELOW the axis rule — inside the plot they read
 		// as 1-event bars competing with real data
 		s += `<line x1="${tx.toFixed(1)}" y1="${baselineY}" x2="${tx.toFixed(1)}" y2="${baselineY + 5}" stroke="${T.faint}" opacity="0.55"/>`;
@@ -1819,9 +1896,21 @@ function renderRepoTable(
 	let mOrder = 0;
 	const rowAnim = (): MotionAnim | undefined =>
 		motion ? { role: 'rise', delay: 0.15 + mOrder++ * 0.06 } : undefined;
+	let namedIndex = 0;
 	for (const r of named) {
 		const anim = rowAnim();
 		let row = '';
+		// §28: hairline between named rows — the table reads as a ruled
+		// ledger instead of floating text+bar pairs. Placed in the air
+		// gap between the previous row's lowest mark and this row's
+		// bar/name top (desktop baseline pitch 24 → sep at ry-15;
+		// mobile two-line pitch 36 → sep at ry-17). Aggregate rollups
+		// stay unruled — they are a footnote block, not table rows.
+		if (namedIndex > 0) {
+			const sepY = ry - (compact ? 17 : 15);
+			s += `<line x1="${x}" y1="${sepY}" x2="${x + w}" y2="${sepY}" stroke="${T.line}" opacity="0.7"/>`;
+		}
+		namedIndex += 1;
 		if (compact) {
 			// two-line mobile row: name + counts, bar underneath —
 			// commits and PRs share the table's right-edge columns
@@ -1988,6 +2077,7 @@ function drawActivityDesktop(
 			T,
 			undefined,
 			motion ? { role: 'rise', delay: 0.05 } : undefined,
+			'commit',
 		);
 		tableTop = snap(spec, y + 18);
 	}
@@ -2024,6 +2114,7 @@ function drawActivityDesktop(
 		T,
 		leftRight,
 		motion ? { role: 'rise', delay: 0.6 } : undefined,
+		'activity',
 	);
 	s += moduleHead(
 		spec,
@@ -2034,6 +2125,7 @@ function drawActivityDesktop(
 		T,
 		undefined,
 		motion ? { role: 'rise', delay: 0.66 } : undefined,
+		'bell',
 	);
 	const pulse = renderPulse72(spec, m, snap(spec, by + 14), halfW, model, T, sem, motion);
 	// single-column list — the packed two-column variant collided on
@@ -2093,6 +2185,7 @@ function drawActivityMobile(
 			T,
 			undefined,
 			motion ? { role: 'rise', delay: 0.05 } : undefined,
+			'commit',
 		);
 		tableTop = snap(spec, y + 16 + (warn ? 20 : 0));
 		if (warn) {
@@ -2127,6 +2220,7 @@ function drawActivityMobile(
 		T,
 		undefined,
 		motion ? { role: 'rise', delay: 0.6 } : undefined,
+		'activity',
 	);
 	const pulse = renderPulse72(
 		spec,

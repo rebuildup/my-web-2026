@@ -9,7 +9,7 @@
 - `flat-vs-depth-review.md` — Issue #520 の visual review。
 - `site-concept-2026.md` — Epic #1266 のサイト全体デザインコンセプト（Issue #1293）。
 - `hero-protagonist-vocabulary.md` — 第三波 hero variant 語彙の正本（Issue #1338 / ADR-0028）。
-- `art-direction-2026.md` — 第四波アートディレクション正本（Issue #1353）。素材棚卸し・ブランドモチーフ・色面/装飾/モーションの文法。
+- `art-direction-2026.md` — 第四波アートディレクション正本（Issue #1353 初版 → #1363 改訂）。素材棚卸し・ブランドモチーフ・表現/モーション空間と評価基準・探索プロトコル。
 - `home-design-brief.md` — Issue #21 の Home 設計入力（原典）。**履歴資料**。
   Issue #843 / 判断 O-15 により、現状の仕様正本から外した。本文は移動時の
   原典のまま変更していない。現状仕様との差分はコードと `layout-system.md`

@@ -103,8 +103,10 @@ const APP_ICON_LINKS = [
  * recorded an affirmative decision, and renders nothing until then —
  * including during SSR, which is why no GA4 markup reaches the HTML a
  * visitor (or a crawler) receives by default. The record is made by
- * `AnalyticsConsentControl` at the end of `<body>`, also on public
- * routes only. See `src/editorial/analytics/consent.ts` for the
+ * `AnalyticsConsentControl`, mounted inside `#app-root` on public
+ * routes only (Issue #1374 moved the prompt from a fixed bottom band
+ * to an in-flow region so it cannot cover content). See
+ * `src/editorial/analytics/consent.ts` for the
  * decision contract and
  * `docs/verification/privacy/analytics-disabled.md` for the
  * verification record.
@@ -208,14 +210,18 @@ function RootComponent() {
 			</head>
 			<body>
 				<RootLayout>
+					{/* Consent control (Issue #495, placement revised by
+					    Issue #1374): public routes only — see the comment
+					    above. It renders nothing on the server and nothing
+					    before hydration. Mounted INSIDE `#app-root` before
+					    the outlet so the expanded prompt is an in-flow
+					    document region that can never cover page content;
+					    the collapsed status pill is `position: fixed` and
+					    escapes the flow on its own. */}
+					{!isAdminPath ? <AnalyticsConsentControl /> : null}
 					<Outlet />
 				</RootLayout>
 				<Scripts />
-				{/* Consent control (Issue #495): public routes only — see
-				    the comment above. It renders nothing on the server and
-				    nothing before hydration, so it can never delay or
-				    change the page it sits on. */}
-				{!isAdminPath ? <AnalyticsConsentControl /> : null}
 				{/* Issue #936 — records public paths into the visitor's
 				    own localStorage trail. Public routes only, renders
 				    nothing, and every storage failure is swallowed in

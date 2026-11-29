@@ -506,6 +506,13 @@ export function selfContainedStylesheetOptOut(regionText) {
 	// holds". `@supports` ancestors are never transparent (their
 	// condition is unrelated to the motion preference).
 	const stack = [];
+	// Every conditional block range, flagged by whether its OWN
+	// condition holds under reduce. Content inside a non-transparent
+	// block nested within a reduce range is NOT guaranteed to apply
+	// for reduce users, so it must not certify the opt-out either
+	// (`@media (reduce) { @media (no-preference) { .a{animation:none} } }`
+	// never kills the animation — Issue #1368 review).
+	const opaqueRanges = [];
 	const conditionalRe = /@(media|supports)\s*([^{]+)\{/g;
 	let mediaMatch = conditionalRe.exec(source);
 	while (mediaMatch !== null) {
@@ -515,6 +522,7 @@ export function selfContainedStylesheetOptOut(regionText) {
 		const kind = mediaMatch[1];
 		const prelude = mediaMatch[2];
 		const pureReduce = kind === 'media' && isPureReducePrelude(prelude);
+		const transparent = kind === 'media' && (isAlwaysAll(prelude) || pureReduce);
 		const blockStart = conditionalRe.lastIndex;
 		let depth = 1;
 		let i = blockStart;
@@ -525,10 +533,8 @@ export function selfContainedStylesheetOptOut(regionText) {
 		}
 		const ancestorsTransparent = stack.every((f) => f.transparent);
 		if (pureReduce && ancestorsTransparent) reduceRanges.push([blockStart, i]);
-		stack.push({
-			end: i,
-			transparent: kind === 'media' && (isAlwaysAll(prelude) || pureReduce),
-		});
+		if (!transparent) opaqueRanges.push([blockStart, i]);
+		stack.push({ end: i, transparent });
 		// continue scanning from just inside this block so a nested
 		// conditional rule is still examined (nested conditional group
 		// rules are valid CSS — Issue #1370 review)
@@ -536,27 +542,50 @@ export function selfContainedStylesheetOptOut(regionText) {
 		mediaMatch = conditionalRe.exec(source);
 	}
 	if (reduceRanges.length === 0) return false;
-	const inReduceBlock = (idx) => reduceRanges.some(([a, b]) => idx >= a && idx < b);
-	// 2. The reduce block(s) must actually disable animation.
-	const killText = reduceRanges.map(([a, b]) => source.slice(a, b)).join('\n');
+	// A position is inside the guaranteed kill zone only when it sits in
+	// a qualifying reduce range AND outside every non-transparent
+	// conditional block (conditions AND together at every level).
+	const inOpaqueBlock = (idx) => opaqueRanges.some(([a, b]) => idx >= a && idx < b);
+	const inKillZone = (idx) =>
+		reduceRanges.some(([a, b]) => idx >= a && idx < b) && !inOpaqueBlock(idx);
+	// Kill text = reduce-range content with opaque nested blocks cut
+	// out, so a `animation: none` that cannot apply under reduce is
+	// never counted.
+	const killText = reduceRanges
+		.map(([a, b]) => {
+			const cuts = opaqueRanges
+				.map(([x, y]) => [Math.max(x, a), Math.min(y, b)])
+				.filter(([x, y]) => x < y)
+				.sort((p, q) => p[0] - q[0]);
+			let out = '';
+			let pos = a;
+			for (const [x, y] of cuts) {
+				if (x > pos) out += source.slice(pos, x);
+				pos = Math.max(pos, y);
+			}
+			if (pos < b) out += source.slice(pos, b);
+			return out;
+		})
+		.join('\n');
 	if (!/\banimation\s*:\s*none\b/.test(killText)) return false;
 	// 3. Every class carrying an `animation` declaration OUTSIDE the
-	//    reduce blocks needs its own `animation: none` rule inside a
-	//    reduce block — a kill rule for a different class, a rule
-	//    outside the media block, or a prefix-colliding class name
-	//    must not certify the opt-out (Issue #1370).
+	//    guaranteed kill zone needs its own `animation: none` rule
+	//    inside it — a kill rule for a different class, a rule outside
+	//    the media block, a rule hidden behind a non-reduce condition,
+	//    or a prefix-colliding class name must not certify the opt-out
+	//    (Issue #1370 / #1368).
 	const animatedClasses = new Set();
 	const classRule = /\.([A-Za-z_][\w-]*)\s*\{[^{}]*\banimation\s*:/g;
 	let classMatch = classRule.exec(source);
 	while (classMatch !== null) {
-		if (!inReduceBlock(classMatch.index)) animatedClasses.add(classMatch[1]);
+		if (!inKillZone(classMatch.index)) animatedClasses.add(classMatch[1]);
 		classMatch = classRule.exec(source);
 	}
 	if (animatedClasses.size === 0) return false;
 	for (const name of animatedClasses) {
 		const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 		const killRule = new RegExp(`\\.${escaped}(?![\\w-])[^{}]*\\{[^{}]*\\banimation\\s*:\\s*none`);
-		if (!reduceRanges.some(([a, b]) => killRule.test(source.slice(a, b)))) {
+		if (!killRule.test(killText)) {
 			return false;
 		}
 	}

@@ -406,6 +406,82 @@ describe('GET /profile stats wiring', () => {
 	});
 });
 
+describe('stored rendered surfaces (Issue #1331)', () => {
+	/** Minimal R2 fake: `get` answers from a fixed key→svg map. */
+	function storedBucket(map: Record<string, string>) {
+		return {
+			get: async (key: string) => {
+				const svg = map[key];
+				return svg === undefined ? null : { text: async () => svg };
+			},
+		} as unknown as R2Bucket;
+	}
+
+	it('serves stored vitals bytes without touching D1', async () => {
+		const res = await githubProfileRouter.request('/vitals', { method: 'GET' }, {
+			...ENV_BASE,
+			// No DB at all: a hit must not read snapshots.
+			MEDIA: storedBucket({
+				'github-profile-rendered/vitals/dark-desktop.svg': '<svg>stored-vitals</svg>',
+			}),
+		} as never);
+		expect(res.status).toBe(200);
+		expect(res.headers.get('content-type')).toContain('image/svg+xml');
+		expect(res.headers.get('cache-control')).toBe('public, max-age=300, s-maxage=300');
+		expect(await res.text()).toBe('<svg>stored-vitals</svg>');
+	});
+
+	it('falls back to live render on a stored-bytes miss', async () => {
+		const res = await githubProfileRouter.request('/vitals?theme=light', { method: 'GET' }, {
+			...ENV_BASE,
+			DB: fakeDb({ github_stats_snapshot: STATS }),
+			MEDIA: storedBucket({}),
+		} as never);
+		expect(res.status).toBe(200);
+		const body = await res.text();
+		expect(body).toContain('4,211');
+		expect(body).not.toBe('<svg>stored-vitals</svg>');
+	});
+
+	it('always renders live for ?grid=1 even when bytes are stored', async () => {
+		const res = await githubProfileRouter.request('/vitals?grid=1', { method: 'GET' }, {
+			...ENV_BASE,
+			DB: fakeDb({ github_stats_snapshot: STATS }),
+			MEDIA: storedBucket({
+				'github-profile-rendered/vitals/dark-desktop.svg': '<svg>stored-vitals</svg>',
+			}),
+		} as never);
+		expect(res.status).toBe(200);
+		const body = await res.text();
+		expect(body).not.toBe('<svg>stored-vitals</svg>');
+		expect(body).toContain('4,211');
+	});
+
+	it('serves stored presence bytes and honours the theme/layout variants', async () => {
+		const res = await githubProfileRouter.request('/presence', { method: 'GET' }, {
+			...ENV_BASE,
+			MEDIA: storedBucket({
+				'github-profile-rendered/presence/default.svg': '<svg>stored-presence</svg>',
+			}),
+		} as never);
+		expect(res.status).toBe(200);
+		expect(res.headers.get('cache-control')).toBe('public, max-age=300, s-maxage=300');
+		expect(await res.text()).toBe('<svg>stored-presence</svg>');
+
+		const identity = await githubProfileRouter.request(
+			'/identity?theme=light&layout=mobile',
+			{ method: 'GET' },
+			{
+				...ENV_BASE,
+				MEDIA: storedBucket({
+					'github-profile-rendered/identity/light-mobile.svg': '<svg>stored-identity</svg>',
+				}),
+			} as never,
+		);
+		expect(await identity.text()).toBe('<svg>stored-identity</svg>');
+	});
+});
+
 describe('GET /snapshot-health (Issue #1254)', () => {
 	it('reports every source fresh when all snapshot rows exist', async () => {
 		const res = await githubProfileRouter.request('/snapshot-health', { method: 'GET' }, {

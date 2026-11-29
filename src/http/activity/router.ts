@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import type { ApiKeyContext } from '../api-keys/middleware';
 import { requireApiKey, requireResourceAction } from '../api-keys/middleware';
+import { scheduleRenderedRefresh } from '../github-profile/rendered';
 import { rateLimitWrite } from '../middleware/rate-limit';
 import { jsonBody, methodNotAllowed } from '../validation';
 import { GitHubActivitySnapshotBody, type GitHubActivitySnapshotValue } from './schema';
@@ -54,6 +55,11 @@ activityRouter.put(
 		const snapshot = c.get('boundaryBody') as GitHubActivitySnapshotValue;
 		const receivedAt = new Date().toISOString();
 		await upsertGitHubActivitySnapshot(c.env.DB, snapshot, receivedAt);
+		// Issue #1331: the activity snapshot feeds `/activity-map` and
+		// the identity band's GitHub column — re-render those surfaces
+		// in the background so GETs serve stored bytes. A render
+		// failure never fails the ingest; the snapshot stays SoT.
+		await scheduleRenderedRefresh(c, ['activity-map', 'identity']);
 		return c.json({ stored: true, receivedAt });
 	},
 );

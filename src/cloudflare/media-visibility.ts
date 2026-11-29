@@ -76,6 +76,15 @@
  *   the layout `scripts/upload-portfolio-media.mjs` writes.
  * - `reactions/` — reaction images (`reactions/<sha256>.<ext>`),
  *   public reaction data by design (`src/http/reactions/images.ts`).
+ * - `github-profile-rendered/` — ingest-time rendered profile-surface
+ *   SVGs (`github-profile-rendered/<surface>/<variant>.svg`,
+ *   Issue #1331, `src/http/github-profile/rendered.ts`). The bytes are
+ *   public by definition — the API endpoints serve them to anyone —
+ *   and the key-set audit (`scripts/check-r2-media-key-set.mjs`)
+ *   requires every bucket key to live under a declared public prefix.
+ *   The `/media/<key>` route still refuses them twice over: its
+ *   content-type allowlist has no `image/svg+xml` and its approval
+ *   check only knows portfolio/reaction keys.
  *
  * A prefix match also requires a non-empty remainder, so the bare
  * namespace marker itself (`portfolio/`, `reactions/`) never resolves
@@ -87,7 +96,11 @@
  * after the fact publishes every key written under it without anyone
  * re-reading this decision.
  */
-export const PUBLIC_MEDIA_PREFIXES: readonly string[] = ['portfolio/', 'reactions/'];
+export const PUBLIC_MEDIA_PREFIXES: readonly string[] = [
+	'portfolio/',
+	'reactions/',
+	'github-profile-rendered/',
+];
 
 /**
  * Namespaces that must never be served publicly. The deny check runs

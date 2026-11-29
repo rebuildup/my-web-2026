@@ -611,4 +611,24 @@ test('selfContainedStylesheetOptOut rejects non-reduce and misattributed kill ru
 @supports (display:grid){@media (prefers-reduced-motion:reduce){.a{animation:none!important}}}
 </style>\`;`;
 	assert.equal(selfContainedStylesheetOptOut(reduceUnderSupports), false);
+	// The mirror case: a kill rule hidden inside a non-reduce block
+	// nested WITHIN the reduce block never applies for reduce users.
+	const killUnderNoPreference = `export const STYLE = \`<style>
+.a{animation:k-a .4s ease}
+@keyframes k-a{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){@media (prefers-reduced-motion:no-preference){.a{animation:none!important}}}
+</style>\`;`;
+	assert.equal(selfContainedStylesheetOptOut(killUnderNoPreference), false);
+	const killUnderSupports = `export const STYLE = \`<style>
+.a{animation:k-a .4s ease}
+@media (prefers-reduced-motion:reduce){@supports (display:grid){.a{animation:none!important}}}
+</style>\`;`;
+	assert.equal(selfContainedStylesheetOptOut(killUnderSupports), false);
+	// A kill rule in the transparent part of the reduce block still
+	// certifies even when an opaque sibling block is also present.
+	const killAlongsideOpaque = `export const STYLE = \`<style>
+.a{animation:k-a .4s ease}
+@media (prefers-reduced-motion:reduce){.a{animation:none!important}@media (min-width:100px){.b{color:red}}}
+</style>\`;`;
+	assert.equal(selfContainedStylesheetOptOut(killAlongsideOpaque), true);
 });

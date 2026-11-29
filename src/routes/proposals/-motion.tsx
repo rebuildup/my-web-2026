@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import type { PetPose } from '../../editorial/pet/reactions';
 import { PET_REACTION_MOTION, usePrefersReducedMotion } from '../../editorial/reduced-motion';
@@ -120,10 +120,19 @@ export function Drift({
 	speed = 0.12,
 	children,
 	className,
+	style,
 }: {
 	speed?: number;
 	children: ReactNode;
 	className?: string;
+	/**
+	 * Inline style for geometry Panda cannot emit — the extractor only
+	 * sees literals, so a computed `left: `${x}%`` inside `css()`
+	 * produces a class with NO rule and the layer silently parks at
+	 * `auto` (the #1374 Atlas overlap). Pass per-node coordinates
+	 * here, never through `css()`.
+	 */
+	style?: CSSProperties;
 }) {
 	const ref = useRef<HTMLDivElement | null>(null);
 	const reducedMotion = usePrefersReducedMotion();
@@ -158,7 +167,7 @@ export function Drift({
 	}, [reducedMotion, speed]);
 
 	return (
-		<div ref={ref} className={className} style={{ willChange: 'transform' }}>
+		<div ref={ref} className={className} style={{ willChange: 'transform', ...style }}>
 			{children}
 		</div>
 	);
@@ -236,12 +245,16 @@ export function Melty({ pose = 'idle', size = 120, className }: MeltyProps) {
 	return (
 		<div
 			aria-hidden="true"
+			// `size` / `frameDisplayW` are per-call geometry: they MUST be
+			// inline styles. A `css({ width: `${n}px` })` template literal
+			// produces a class name with no emitted rule (Panda extracts
+			// literals only), which collapsed this frame to 0×0 — the
+			// same defect class as the Atlas node positions (#1374).
+			style={{ width: `${frameDisplayW}px`, height: `${size}px` }}
 			className={cx(
 				css({
 					position: 'relative',
 					overflow: 'hidden',
-					width: `${frameDisplayW}px`,
-					height: `${size}px`,
 					flexShrink: '0',
 				}),
 				className,
@@ -256,12 +269,12 @@ export function Melty({ pose = 'idle', size = 120, className }: MeltyProps) {
 				draggable={false}
 				loading="lazy"
 				decoding="async"
+				style={{ height: `${size}px` }}
 				className={cx(
 					css({
 						position: 'absolute',
 						left: '0',
 						top: '0',
-						height: `${size}px`,
 						width: 'auto',
 						maxWidth: 'none',
 						display: 'block',

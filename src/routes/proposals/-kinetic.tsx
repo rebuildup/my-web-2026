@@ -155,7 +155,14 @@ export function KineticHome({ data }: { data: ProposalData }) {
 			    display lines; Melty aims at the headline. */}
 			<PageSection rhythm="hero">
 				<Container>
-					<div className={css({ position: 'relative' })}>
+					{/* `overflow: hidden` is load-bearing (Issue #1374 defect
+					    2): the ghost numeral is a Drift layer that translates
+					    on scroll and is positioned to bleed (`top: -0.35em`),
+					    so without a clip it paints over the proposal chrome
+					    and the public nav. Decorative layers stay inside
+					    their section; `pointer-events: none` already keeps
+					    them from eating clicks. */}
+					<div className={css({ position: 'relative', overflow: 'hidden' })}>
 						<Drift
 							speed={0.18}
 							className={css({ position: 'absolute', inset: '0', pointerEvents: 'none' })}
@@ -164,7 +171,11 @@ export function KineticHome({ data }: { data: ProposalData }) {
 								aria-hidden="true"
 								className={css({
 									position: 'absolute',
-									top: '-0.35em',
+									// Inset 0, not a bleed: the hero clips
+									// (`overflow: hidden` above), so a negative
+									// offset would slice the glyph at the clip
+									// edge instead of bleeding off-page.
+									top: '0',
 									right: '0',
 									fontFamily: 'heading',
 									fontSize: { base: '9rem', lg: '14rem' },
@@ -315,7 +326,10 @@ export function KineticPortfolio({ data }: { data: ProposalData }) {
 			{/* HERO — the word IS the page. */}
 			<PageSection rhythm="hero">
 				<Container>
-					<div className={css({ position: 'relative' })}>
+					{/* Same clip contract as KineticHome (Issue #1374): the
+					    `№` ghost drifts and bleeds off the baseline — it must
+					    never reach the nav above the hero. */}
+					<div className={css({ position: 'relative', overflow: 'hidden' })}>
 						<Drift
 							speed={0.22}
 							className={css({ position: 'absolute', inset: '0', pointerEvents: 'none' })}
@@ -324,7 +338,9 @@ export function KineticPortfolio({ data }: { data: ProposalData }) {
 								aria-hidden="true"
 								className={css({
 									position: 'absolute',
-									bottom: '-0.3em',
+									// Inset 0 — see KineticHome: the hero clips,
+									// so a negative offset slices the glyph.
+									bottom: '0',
 									left: '0',
 									fontFamily: 'heading',
 									fontSize: { base: '8rem', lg: '13rem' },

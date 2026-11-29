@@ -1580,9 +1580,9 @@
 		{
 			"path": "src/routes/proposals/-atlas.tsx",
 			"clauses": ["C-8"],
-			"reason": "justified: Issue #1364 proposal prototype page composition enumerates the public portfolio catalogue (selected works, facet columns, year strata) for owner visual comparison; bounded by the published project count and capped per section — /proposals is a review surface, not the shipped enumeration owner",
+			"reason": "justified: Issue #1364 proposal prototype page composition enumerates the public portfolio catalogue (selected works, facet columns, year strata) for owner visual comparison; bounded by the published project count and capped per section — /proposals is a review surface, not the shipped enumeration owner. Issue #1374 added the mobile wrapped-index .map (same bounded roster, overlap-free fallback for the constellation)",
 			"signatures": {
-				"unbounded .map(": 8
+				"unbounded .map(": 10
 			}
 		},
 		{

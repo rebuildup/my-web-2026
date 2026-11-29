@@ -528,6 +528,72 @@
 			}
 		},
 		{
+			"source": "src/routes/proposals/$proposal/index.tsx",
+			"path": "/proposals/$proposal",
+			"audience": "internal",
+			"addressable": true,
+			"sample_path": "/proposals/atlas",
+			"gates": {
+				"e2e": {
+					"status": "excluded",
+					"reason": "Issue #1364 art-direction prototype surface under owner review — non-indexable, unlinked from navigation, and removed or promoted once a direction is selected; it is not a shipped surface."
+				},
+				"seo": {
+					"status": "excluded",
+					"reason": "The route publishes `robots: noindex` by contract; there is no canonical / Open Graph metadata to pin."
+				},
+				"a11y": {
+					"status": "excluded",
+					"reason": "Prototype review surface (Issue #1364); accessibility is evaluated during owner review, not gated — the surface is deleted or promoted after selection."
+				},
+				"performance": {
+					"status": "excluded",
+					"reason": "Lighthouse is not implemented (#384 measures, #385 gates, #386 budgets)."
+				},
+				"cross_browser": {
+					"status": "excluded",
+					"reason": "CI installs Chromium only (`pnpm run e2e:install`); no second engine runs this surface."
+				},
+				"security_headers": {
+					"status": "excluded",
+					"reason": "No response-security-header assertion exists. e2e/prod-smoke.spec.ts checks the Secure cookie flag, which is a different check."
+				}
+			}
+		},
+		{
+			"source": "src/routes/proposals/$proposal/portfolio.tsx",
+			"path": "/proposals/$proposal/portfolio",
+			"audience": "internal",
+			"addressable": true,
+			"sample_path": "/proposals/atlas/portfolio",
+			"gates": {
+				"e2e": {
+					"status": "excluded",
+					"reason": "Issue #1364 art-direction prototype surface under owner review — non-indexable, unlinked from navigation, and removed or promoted once a direction is selected; it is not a shipped surface."
+				},
+				"seo": {
+					"status": "excluded",
+					"reason": "The route publishes `robots: noindex` by contract; there is no canonical / Open Graph metadata to pin."
+				},
+				"a11y": {
+					"status": "excluded",
+					"reason": "Prototype review surface (Issue #1364); accessibility is evaluated during owner review, not gated — the surface is deleted or promoted after selection."
+				},
+				"performance": {
+					"status": "excluded",
+					"reason": "Lighthouse is not implemented (#384 measures, #385 gates, #386 budgets)."
+				},
+				"cross_browser": {
+					"status": "excluded",
+					"reason": "CI installs Chromium only (`pnpm run e2e:install`); no second engine runs this surface."
+				},
+				"security_headers": {
+					"status": "excluded",
+					"reason": "No response-security-header assertion exists. e2e/prod-smoke.spec.ts checks the Secure cookie flag, which is a different check."
+				}
+			}
+		},
+		{
 			"source": "src/routes/admin.tsx",
 			"path": "/admin",
 			"audience": "admin",

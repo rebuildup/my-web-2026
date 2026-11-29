@@ -8,6 +8,8 @@ import {
 	drawIdentitySection,
 	renderBand1Svg,
 	renderBand2Svg,
+	renderTopLangsSvg,
+	renderVitalsSvg,
 } from './bands';
 import type { ProfileCardModel } from './model';
 
@@ -396,5 +398,110 @@ describe('renderBand2Svg', () => {
 		const mob = renderBand2Svg(band2({ mobile: true }));
 		expect(mob).toContain(`width="${BAND_MOBILE_WIDTH}"`);
 		expect(mob).toContain('REPO OUTPUT');
+	});
+});
+
+/**
+ * Entrance-motion contract (Issue #1359, visual doc §27): every
+ * standalone profile surface embeds one `<style>` + `@keyframes`
+ * block, animates each element once with `backwards forwards`
+ * fill, keeps base presentation at the final state, and dies
+ * instantly under `prefers-reduced-motion: reduce`.
+ */
+describe('entrance motion (§27)', () => {
+	const surfaces: Record<string, () => string> = {
+		identity: () => renderBand1Svg(band1()),
+		vitals: () => renderVitalsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS }),
+		'top-langs': () => renderTopLangsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS }),
+		'activity-map': () => renderBand2Svg(band2()),
+	};
+
+	for (const [name, render] of Object.entries(surfaces)) {
+		describe(name, () => {
+			const svg = render();
+
+			it('embeds the shared <style> + @keyframes block inside the SVG root', () => {
+				expect(svg).toContain('<style>');
+				expect(svg).toContain('</style>');
+				expect(svg.indexOf('<style>')).toBeGreaterThan(svg.indexOf('<svg'));
+				expect(svg.indexOf('</style>')).toBeLessThan(svg.indexOf('</svg>'));
+				for (const role of ['rise', 'fade', 'pop', 'settle', 'drawx', 'drawy']) {
+					expect(svg).toContain(`@keyframes gp-${role}`);
+				}
+			});
+
+			it('uses backwards forwards fill and never iterates', () => {
+				expect(svg).not.toContain('infinite');
+				// the fill mode rides the `animation-fill-mode` LONGHAND:
+				// Blink's SVG-as-image CSS parser drops a shorthand carrying
+				// two fill-mode keywords (`... backwards forwards`), so the
+				// shorthand must stay fill-free and every role rule pairs it
+				// with the longhand declaration
+				const anims = svg.match(/animation:gp-[a-z]+[^;}"']*/g) ?? [];
+				expect(anims.length).toBeGreaterThan(0);
+				for (const a of anims) {
+					expect(a).not.toContain('backwards');
+					expect(a).not.toContain('forwards');
+				}
+				const fills = svg.match(/animation-fill-mode:backwards forwards/g) ?? [];
+				expect(fills.length).toBe(6); // one per role rule
+				expect(svg).toContain('animation-fill-mode:backwards forwards');
+			});
+
+			it('carries the reduced-motion kill-switch for every role', () => {
+				expect(svg).toContain('@media (prefers-reduced-motion:reduce)');
+				expect(svg).toContain('animation:none!important');
+			});
+
+			it('keeps base presentation at the final state (§27.4)', () => {
+				// animated elements never carry a hidden base — the
+				// from-state exists only inside @keyframes
+				expect(svg).not.toMatch(/class="gp-[a-z]+"[^>]*\sopacity="0"/);
+				expect(svg).not.toMatch(/class="gp-[a-z]+"[^>]*\stransform="/);
+				// and no element hides itself via inline opacity
+				expect(svg).not.toContain('style="opacity:0');
+			});
+
+			it('staggers with per-element animation-delay', () => {
+				expect(svg).toContain('animation-delay:');
+				expect(svg).toMatch(
+					/class="gp-(rise|fade|pop|settle|drawx|drawy)" style="animation-delay:/,
+				);
+			});
+		});
+	}
+
+	it('assigns the §27.7 role mapping per surface', () => {
+		expect(renderBand1Svg(band1())).toContain('gp-pop'); // avatar
+		expect(renderBand1Svg(band1())).toContain('gp-settle'); // discord aux
+		expect(renderVitalsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS })).toContain(
+			'gp-pop',
+		);
+		expect(renderTopLangsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS })).toContain(
+			'gp-drawx',
+		);
+		const band2Svg = renderBand2Svg(band2());
+		expect(band2Svg).toContain('gp-drawy'); // pulse bars
+		expect(band2Svg).toContain('gp-rise'); // module heads + rows
+	});
+
+	it('leaves the composed /profile fragments static (motion is opt-in)', () => {
+		const compat = drawIdentitySection(band1(), 0);
+		expect(compat.svg).not.toContain('gp-');
+	});
+
+	it('keeps viewBox geometry identical to the static contract', () => {
+		for (const [name, render, w] of [
+			['identity', () => renderBand1Svg(band1()), 800],
+			['vitals', () => renderVitalsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS }), 800],
+			[
+				'top-langs',
+				() => renderTopLangsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS }),
+				800,
+			],
+			['activity-map', () => renderBand2Svg(band2()), 800],
+		] as const) {
+			expect(render(), `${name} viewBox`).toMatch(new RegExp(`viewBox="0 0 ${w} \\d+"`));
+		}
 	});
 });

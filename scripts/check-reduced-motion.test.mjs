@@ -28,6 +28,7 @@ import {
 	readsPreferenceContract,
 	renderGateSummary,
 	scanAllViolations,
+	selfContainedStylesheetOptOut,
 } from './check-reduced-motion.mjs';
 
 /**
@@ -500,4 +501,40 @@ test('the WCAG mapping names a level for every criterion and marks 2.3.3 as AAA'
 	}
 	const fromInteractions = WCAG_MAPPING.find((entry) => entry.sc.startsWith('2.3.3'));
 	assert.equal(fromInteractions.level, 'AAA');
+});
+
+test('selfContainedStylesheetOptOut requires the media block to name every animated class', async () => {
+	const good = `export const STYLE = \`<style>
+.a{animation:k-a .4s ease}
+.b{animation:k-b .4s linear}
+@keyframes k-a{from{opacity:0}}
+@keyframes k-b{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.a,.b{animation:none!important}}
+</style>\`;`;
+	assert.equal(selfContainedStylesheetOptOut(good), true);
+	// A media block that misses one animated class is a dead opt-out.
+	const partial = `export const STYLE = \`<style>
+.a{animation:k-a .4s ease}
+.b{animation:k-b .4s linear}
+@media (prefers-reduced-motion:reduce){.a{animation:none!important}}
+</style>\`;`;
+	assert.equal(selfContainedStylesheetOptOut(partial), false);
+	// No reduced-motion block at all.
+	const none = 'export const STYLE = `<style>.a{animation:k-a .4s ease}</style>`;';
+	assert.equal(selfContainedStylesheetOptOut(none), false);
+	// A media block that does not disable animation.
+	const noKill = `export const STYLE = \`<style>
+.a{animation:k-a .4s ease}
+@media (prefers-reduced-motion:reduce){.a{opacity:.5}}
+</style>\`;`;
+	assert.equal(selfContainedStylesheetOptOut(noKill), false);
+	// The shipped SVG emitter satisfies it.
+	const shipped = readFileSync(
+		new URL('../src/http/github-profile/motion.ts', import.meta.url),
+		'utf8',
+	);
+	assert.equal(
+		selfContainedStylesheetOptOut(shipped.split('export const ENTRANCE_STYLE')[1] ?? ''),
+		true,
+	);
 });

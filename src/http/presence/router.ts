@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import type { ApiKeyContext } from '../api-keys/middleware';
 import { requireApiKey, requireResourceAction } from '../api-keys/middleware';
+import { scheduleRenderedRefresh } from '../github-profile/rendered';
 import { rateLimitWrite } from '../middleware/rate-limit';
 import { jsonBody, methodNotAllowed } from '../validation';
 import { PresenceSnapshotBody, type PresenceSnapshotValue } from './schema';
@@ -40,6 +41,11 @@ presenceRouter.put(
 		const snapshot = c.get('boundaryBody') as PresenceSnapshotValue;
 		const receivedAt = new Date().toISOString();
 		await upsertDiscordPresence(c.env.DB, snapshot, receivedAt);
+		// Issue #1331: presence feeds `/presence` and the identity
+		// band's Discord module — re-render those surfaces in the
+		// background so GETs serve stored bytes. A render failure
+		// never fails the ingest.
+		await scheduleRenderedRefresh(c, ['identity', 'presence']);
 		return c.json({ stored: true, receivedAt });
 	},
 );

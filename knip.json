@@ -4,6 +4,8 @@
 		"postcss.config.mjs",
 		"scripts/_no-wrangler-hook.mjs",
 		"scripts/_no-wrangler-resolver.mjs",
+		"scripts/capture-github-profile-motion.mjs",
+		"scripts/github-profile-motion-entry.ts",
 		"scripts/check-knip.mjs",
 		"scripts/run-deploy-inner.mjs",
 		"scripts/fixtures/**/*.tsx",

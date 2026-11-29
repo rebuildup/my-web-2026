@@ -58,6 +58,17 @@
  *                              stylesheet — i.e. the opt-out is
  *                              reachable by the CSS layer too, not only
  *                              by the render-time branch.
+ *   self-contained opt-out     a module that emits a WHOLE document
+ *                              (the github-profile SVG surfaces,
+ *                              Issue #1359) carries its own `<style>`:
+ *                              no shared stylesheet and no DOM for the
+ *                              hook/preference pair. Its opt-out is the
+ *                              `@media (prefers-reduced-motion: reduce)`
+ *                              block inside that emitted CSS, which
+ *                              must disable `animation` on every class
+ *                              the region animates. `data-motion` and
+ *                              the preference contract do not apply —
+ *                              see `selfContainedStylesheetOptOut`.
  *   no-unconditional-smooth-scroll
  *                              `scroll-behavior: smooth` is motion the
  *                              visitor did not ask for; the file that
@@ -435,6 +446,161 @@ export function declaresPreferenceProp(code, propName) {
 	).test(source);
 }
 
+/**
+ * Self-contained stylesheet opt-out (Issue #1359): a module that emits
+ * a WHOLE SVG document carries its own `<style>` — there is no shared
+ * stylesheet for a `data-motion` selector to live in and no DOM for a
+ * render-time preference read (the bytes are served to `<img>`
+ * consumers). The opt-out is the `@media (prefers-reduced-motion:
+ * reduce)` block inside that emitted CSS, and this rule proves three
+ * things about it, all inside the SAME region that declares the
+ * animations:
+ *
+ *   1. a reduced-motion media block exists;
+ *   2. that block disables animation (`animation: none`);
+ *   3. every class selector that carries an `animation` declaration
+ *      is named inside the block — an opt-out that misses a class is
+ *      a dead opt-out, same as a missing stylesheet selector.
+ *
+ * The resting-state half of the contract (base = final state, so a
+ * CSS-less or killed-animation render still shows the complete
+ * document) is the emitter's own obligation — visual doc §27.4 — and
+ * is pinned by the surface's unit tests, not by this text rule. Note
+ * the known engine limitation recorded in
+ * `docs/verification/github-profile/v22-motion/README.md`: Chromium
+ * does not propagate `prefers-reduced-motion` into `<img>`-embedded
+ * SVG documents, so the media block is correct markup that some
+ * engines honour and others cannot see; the base=final-state rule is
+ * what keeps the surface honest there.
+ */
+export function selfContainedStylesheetOptOut(regionText) {
+	// stripComments removes JS comments; CSS `/* */` comments inside the
+	// emitted stylesheet survive it and must go too — a commented-out
+	// `@media` block is not an opt-out (Issue #1370 review).
+	const source = stripComments(regionText).replace(/\/\*[\s\S]*?\*\//g, '');
+	// 1. Find @media blocks that GUARANTEE the kill under reduce.
+	//    Conditions AND together, so a reduce block only qualifies
+	//    when (a) its own prelude is purely the reduce feature
+	//    (`no-preference`, `min-width`, … disqualify it) and
+	//    (b) every enclosing condition also holds under reduce —
+	//    i.e. is `all` or itself a pure reduce block
+	//    (`@media (no-preference) { @media (reduce) {…} }` never
+	//    applies for reduce users; Issue #1370 review).
+	const isAlwaysAll = (p) => /^\s*all\s*$/i.test(p.trim());
+	const isPureReducePrelude = (prelude) => {
+		const groups = prelude.match(/\([^)]*\)/g) ?? [];
+		if (groups.length === 0) return false;
+		const everyGroupReduce = groups.every((g) =>
+			/^\(\s*prefers-reduced-motion\s*(?::\s*reduce)?\s*\)$/i.test(g),
+		);
+		if (!everyGroupReduce) return false;
+		const bare = prelude
+			.replace(/\([^)]*\)/g, '')
+			.replace(/[\s,]/g, '')
+			.toLowerCase();
+		return bare === '' || bare === 'all' || bare === 'alland' || bare === 'andall';
+	};
+	const reduceRanges = [];
+	// stack of enclosing conditional blocks: { end, transparent } —
+	// transparent means "holds whenever prefers-reduced-motion:reduce
+	// holds". `@supports` ancestors are never transparent (their
+	// condition is unrelated to the motion preference).
+	const stack = [];
+	// Every conditional block range, flagged by whether its OWN
+	// condition holds under reduce. Content inside a non-transparent
+	// block nested within a reduce range is NOT guaranteed to apply
+	// for reduce users, so it must not certify the opt-out either
+	// (`@media (reduce) { @media (no-preference) { .a{animation:none} } }`
+	// never kills the animation — Issue #1368 review).
+	const opaqueRanges = [];
+	const conditionalRe = /@(media|supports)\s*([^{]+)\{/g;
+	let mediaMatch = conditionalRe.exec(source);
+	while (mediaMatch !== null) {
+		while (stack.length > 0 && mediaMatch.index >= stack[stack.length - 1].end) {
+			stack.pop();
+		}
+		const kind = mediaMatch[1];
+		const prelude = mediaMatch[2];
+		const pureReduce = kind === 'media' && isPureReducePrelude(prelude);
+		const transparent = kind === 'media' && (isAlwaysAll(prelude) || pureReduce);
+		const blockStart = conditionalRe.lastIndex;
+		let depth = 1;
+		let i = blockStart;
+		while (i < source.length && depth > 0) {
+			if (source[i] === '{') depth += 1;
+			else if (source[i] === '}') depth -= 1;
+			i += 1;
+		}
+		const ancestorsTransparent = stack.every((f) => f.transparent);
+		if (pureReduce && ancestorsTransparent) reduceRanges.push([blockStart, i]);
+		if (!transparent) opaqueRanges.push([blockStart, i]);
+		stack.push({ end: i, transparent });
+		// continue scanning from just inside this block so a nested
+		// conditional rule is still examined (nested conditional group
+		// rules are valid CSS — Issue #1370 review)
+		conditionalRe.lastIndex = blockStart;
+		mediaMatch = conditionalRe.exec(source);
+	}
+	if (reduceRanges.length === 0) return false;
+	// A position is inside the guaranteed kill zone only when it sits in
+	// a qualifying reduce range AND outside every non-transparent
+	// conditional block (conditions AND together at every level).
+	const inOpaqueBlock = (idx) => opaqueRanges.some(([a, b]) => idx >= a && idx < b);
+	const inKillZone = (idx) =>
+		reduceRanges.some(([a, b]) => idx >= a && idx < b) && !inOpaqueBlock(idx);
+	// Kill text = reduce-range content with opaque nested blocks cut
+	// out, so a `animation: none` that cannot apply under reduce is
+	// never counted.
+	const killText = reduceRanges
+		.map(([a, b]) => {
+			const cuts = opaqueRanges
+				.map(([x, y]) => [Math.max(x, a), Math.min(y, b)])
+				.filter(([x, y]) => x < y)
+				.sort((p, q) => p[0] - q[0]);
+			let out = '';
+			let pos = a;
+			for (const [x, y] of cuts) {
+				if (x > pos) out += source.slice(pos, x);
+				pos = Math.max(pos, y);
+			}
+			if (pos < b) out += source.slice(pos, b);
+			return out;
+		})
+		.join('\n');
+	if (!/\banimation\s*:\s*none\b/.test(killText)) return false;
+	// 3. Every class carrying an `animation` declaration OUTSIDE the
+	//    guaranteed kill zone needs its own `animation: none` rule
+	//    inside it — a kill rule for a different class, a rule outside
+	//    the media block, a rule hidden behind a non-reduce condition,
+	//    or a prefix-colliding class name must not certify the opt-out
+	//    (Issue #1370 / #1368).
+	const animatedClasses = new Set();
+	const classRule = /\.([A-Za-z_][\w-]*)\s*\{[^{}]*\banimation\s*:/g;
+	let classMatch = classRule.exec(source);
+	while (classMatch !== null) {
+		if (!inKillZone(classMatch.index)) animatedClasses.add(classMatch[1]);
+		classMatch = classRule.exec(source);
+	}
+	if (animatedClasses.size === 0) return false;
+	// An `!important` animation declaration outside the kill zone beats
+	// a plain `animation: none` kill rule (important declarations win
+	// the cascade), so the opt-out only certifies when the kill rules
+	// carry `!important` too — Issue #1368 review.
+	const importantOutside = [
+		...source.matchAll(/animation(?:-[a-z]+)?\s*:[^;{}]*!important/gi),
+	].some((m) => !inKillZone(m.index));
+	for (const name of animatedClasses) {
+		const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+		const killRule = importantOutside
+			? new RegExp(`\\.${escaped}(?![\\w-])[^{}]*\\{[^{}]*\\banimation\\s*:\\s*none\\s*!important`)
+			: new RegExp(`\\.${escaped}(?![\\w-])[^{}]*\\{[^{}]*\\banimation\\s*:\\s*none`);
+		if (!killRule.test(killText)) {
+			return false;
+		}
+	}
+	return true;
+}
+
 /** A violation record. `wcag` is quoted so the CLI line is self-contained. */
 function violation(rule, file, line, snippet, message, wcag) {
 	return { rule, file, line, snippet, message, wcag };
@@ -463,12 +629,14 @@ export function analyzeRegion({ scanPath, code, region, constants, preferencePro
 
 	const hooks = motionHookAttributes(code, region, constants);
 	const resolvedHooks = hooks.filter((entry) => entry.source !== 'dynamic');
+	const selfOptOut = selfContainedStylesheetOptOut(region.text);
 	const renderTimeOptOut =
+		selfOptOut ||
 		readsPreferenceContract(scanPath, region.text) ||
 		declaresPreferenceProp(region.text, preferenceProp);
 	const violations = [];
 
-	if (resolvedHooks.length === 0) {
+	if (resolvedHooks.length === 0 && !selfOptOut) {
 		violations.push(
 			violation(
 				'motion-without-hook',
@@ -553,6 +721,7 @@ export function analyzeRegion({ scanPath, code, region, constants, preferencePro
 				kind: 'keyframe animation',
 				declarationLines: motionLines.map((entry) => entry.line),
 				renderTimeOptOut,
+				selfContainedOptOut: selfOptOut,
 				hooks: resolvedHooks.map((entry) => ({
 					constant: entry.constant,
 					name: entry.name,
@@ -756,6 +925,7 @@ export function renderGateSummary() {
 			`  ${surface.file}#${surface.region} — ${surface.kind} at line(s) ${surface.declarationLines.join(', ')}; ` +
 				`hook=${surface.hooks[0]?.name ?? 'none'}; ` +
 				`render-time opt-out=${surface.renderTimeOptOut ? 'yes' : 'no'}; ` +
+				`self-contained opt-out=${surface.selfContainedOptOut ? 'yes' : 'no'}; ` +
 				`stylesheet opt-out=${surface.stylesheetOptOut ?? 'missing'}`,
 		);
 	}

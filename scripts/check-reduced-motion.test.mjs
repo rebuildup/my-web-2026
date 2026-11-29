@@ -28,6 +28,7 @@ import {
 	readsPreferenceContract,
 	renderGateSummary,
 	scanAllViolations,
+	selfContainedStylesheetOptOut,
 } from './check-reduced-motion.mjs';
 
 /**
@@ -500,4 +501,160 @@ test('the WCAG mapping names a level for every criterion and marks 2.3.3 as AAA'
 	}
 	const fromInteractions = WCAG_MAPPING.find((entry) => entry.sc.startsWith('2.3.3'));
 	assert.equal(fromInteractions.level, 'AAA');
+});
+
+test('selfContainedStylesheetOptOut requires the media block to name every animated class', async () => {
+	const good = `export const STYLE = \`<style>
+.a{animation:k-a .4s ease}
+.b{animation:k-b .4s linear}
+@keyframes k-a{from{opacity:0}}
+@keyframes k-b{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.a,.b{animation:none!important}}
+</style>\`;`;
+	assert.equal(selfContainedStylesheetOptOut(good), true);
+	// A media block that misses one animated class is a dead opt-out.
+	const partial = `export const STYLE = \`<style>
+.a{animation:k-a .4s ease}
+.b{animation:k-b .4s linear}
+@media (prefers-reduced-motion:reduce){.a{animation:none!important}}
+</style>\`;`;
+	assert.equal(selfContainedStylesheetOptOut(partial), false);
+	// No reduced-motion block at all.
+	const none = 'export const STYLE = `<style>.a{animation:k-a .4s ease}</style>`;';
+	assert.equal(selfContainedStylesheetOptOut(none), false);
+	// A media block that does not disable animation.
+	const noKill = `export const STYLE = \`<style>
+.a{animation:k-a .4s ease}
+@media (prefers-reduced-motion:reduce){.a{opacity:.5}}
+</style>\`;`;
+	assert.equal(selfContainedStylesheetOptOut(noKill), false);
+	// The shipped SVG emitter satisfies it.
+	const shipped = readFileSync(
+		new URL('../src/http/github-profile/motion.ts', import.meta.url),
+		'utf8',
+	);
+	assert.equal(
+		selfContainedStylesheetOptOut(shipped.split('export const ENTRANCE_STYLE')[1] ?? ''),
+		true,
+	);
+});
+
+test('selfContainedStylesheetOptOut rejects non-reduce and misattributed kill rules (Issue #1370)', async () => {
+	// `no-preference` disables nothing for reduce users — not an opt-out.
+	const noPreference = `export const STYLE = \`<style>
+.a{animation:k-a .4s ease}
+@media (prefers-reduced-motion:no-preference){.a{animation:none!important}}
+</style>\`;`;
+	assert.equal(selfContainedStylesheetOptOut(noPreference), false);
+	// A kill rule for a DIFFERENT class does not cover the animated one.
+	const wrongClass = `export const STYLE = \`<style>
+.a{animation:k-a .4s ease}
+.b{opacity:.5}
+@media (prefers-reduced-motion:reduce){.b{animation:none!important}}
+</style>\`;`;
+	assert.equal(selfContainedStylesheetOptOut(wrongClass), false);
+	// `animation: none` outside the media block is not a reduce opt-out.
+	const outsideKill = `export const STYLE = \`<style>
+.a{animation:k-a .4s ease}
+.a{animation:none}
+@media (prefers-reduced-motion:reduce){.a{opacity:1}}
+</style>\`;`;
+	assert.equal(selfContainedStylesheetOptOut(outsideKill), false);
+	// A class name that is only a PREFIX of the killed class must not match.
+	const prefix = `export const STYLE = \`<style>
+.a{animation:k-a .4s ease}
+.a-extra{opacity:.5}
+@media (prefers-reduced-motion:reduce){.a-extra{animation:none!important}}
+</style>\`;`;
+	assert.equal(selfContainedStylesheetOptOut(prefix), false);
+	// The bare `(prefers-reduced-motion)` feature (true under reduce) qualifies.
+	const bare = `export const STYLE = \`<style>
+.a{animation:k-a .4s ease}
+@media (prefers-reduced-motion){.a{animation:none!important}}
+</style>\`;`;
+	assert.equal(selfContainedStylesheetOptOut(bare), true);
+	// A CSS comment inside the emitted stylesheet is not an opt-out.
+	const cssComment = `export const STYLE = \`<style>
+.a{animation:k-a .4s ease}
+/* @media (prefers-reduced-motion:reduce){.a{animation:none!important}} */
+</style>\`;`;
+	assert.equal(selfContainedStylesheetOptOut(cssComment), false);
+	// Nested conditional group rules are valid: a reduce block inside
+	// `@media all` still disables animation for reduce users.
+	const nested = `export const STYLE = \`<style>
+.a{animation:k-a .4s ease}
+@media all{@media (prefers-reduced-motion:reduce){.a{animation:none!important}}}
+</style>\`;`;
+	assert.equal(selfContainedStylesheetOptOut(nested), true);
+	// Media conditions AND together: a reduce block nested under
+	// `no-preference` can never apply for reduce users, and one
+	// carrying an extra viewport condition is not guaranteed either.
+	const reduceUnderNoPreference = `export const STYLE = \`<style>
+.a{animation:k-a .4s ease}
+@media (prefers-reduced-motion:no-preference){@media (prefers-reduced-motion:reduce){.a{animation:none!important}}}
+</style>\`;`;
+	assert.equal(selfContainedStylesheetOptOut(reduceUnderNoPreference), false);
+	const reduceUnderWidth = `export const STYLE = \`<style>
+.a{animation:k-a .4s ease}
+@media (min-width:100px){@media (prefers-reduced-motion:reduce){.a{animation:none!important}}}
+</style>\`;`;
+	assert.equal(selfContainedStylesheetOptOut(reduceUnderWidth), false);
+	const reduceWithWidthFeature = `export const STYLE = \`<style>
+.a{animation:k-a .4s ease}
+@media (prefers-reduced-motion:reduce) and (min-width:100px){.a{animation:none!important}}
+</style>\`;`;
+	assert.equal(selfContainedStylesheetOptOut(reduceWithWidthFeature), false);
+	// A reduce block inside `@supports` is conditional on unrelated
+	// support — not a guaranteed opt-out either.
+	const reduceUnderSupports = `export const STYLE = \`<style>
+.a{animation:k-a .4s ease}
+@supports (display:grid){@media (prefers-reduced-motion:reduce){.a{animation:none!important}}}
+</style>\`;`;
+	assert.equal(selfContainedStylesheetOptOut(reduceUnderSupports), false);
+	// The mirror case: a kill rule hidden inside a non-reduce block
+	// nested WITHIN the reduce block never applies for reduce users.
+	const killUnderNoPreference = `export const STYLE = \`<style>
+.a{animation:k-a .4s ease}
+@keyframes k-a{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){@media (prefers-reduced-motion:no-preference){.a{animation:none!important}}}
+</style>\`;`;
+	assert.equal(selfContainedStylesheetOptOut(killUnderNoPreference), false);
+	const killUnderSupports = `export const STYLE = \`<style>
+.a{animation:k-a .4s ease}
+@media (prefers-reduced-motion:reduce){@supports (display:grid){.a{animation:none!important}}}
+</style>\`;`;
+	assert.equal(selfContainedStylesheetOptOut(killUnderSupports), false);
+	// A kill rule in the transparent part of the reduce block still
+	// certifies even when an opaque sibling block is also present.
+	const killAlongsideOpaque = `export const STYLE = \`<style>
+.a{animation:k-a .4s ease}
+@media (prefers-reduced-motion:reduce){.a{animation:none!important}@media (min-width:100px){.b{color:red}}}
+</style>\`;`;
+	assert.equal(selfContainedStylesheetOptOut(killAlongsideOpaque), true);
+	// `!important` on the animated declaration beats a plain
+	// `animation: none` kill rule — the opt-out cannot certify unless
+	// the kill rule is important too (Issue #1368 review).
+	const importantPlainKill = `export const STYLE = \`<style>
+.a{animation:k-a .4s ease!important}
+@media (prefers-reduced-motion:reduce){.a{animation:none}}
+</style>\`;`;
+	assert.equal(selfContainedStylesheetOptOut(importantPlainKill), false);
+	const importantImportantKill = `export const STYLE = \`<style>
+.a{animation:k-a .4s ease!important}
+@media (prefers-reduced-motion:reduce){.a{animation:none!important}}
+</style>\`;`;
+	assert.equal(selfContainedStylesheetOptOut(importantImportantKill), true);
+	// Longhand !important counts the same way.
+	const longhandImportant = `export const STYLE = \`<style>
+.a{animation:k-a .4s ease;animation-delay:0s!important}
+@media (prefers-reduced-motion:reduce){.a{animation:none}}
+</style>\`;`;
+	assert.equal(selfContainedStylesheetOptOut(longhandImportant), false);
+	// `!important` inside the kill zone itself is the kill rule, not a
+	// competing declaration — it must not disqualify the opt-out.
+	const importantOnlyInKill = `export const STYLE = \`<style>
+.a{animation:k-a .4s ease}
+@media (prefers-reduced-motion:reduce){.a{animation:none!important}}
+</style>\`;`;
+	assert.equal(selfContainedStylesheetOptOut(importantOnlyInKill), true);
 });

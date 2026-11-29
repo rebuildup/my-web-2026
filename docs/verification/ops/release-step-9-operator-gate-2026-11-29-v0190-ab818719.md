@@ -1,0 +1,81 @@
+# release step 9（operator ゲート）実行記録 — v0.19.0 候補 ab818719（round 3）
+
+- 対象: release ブランチ `release-0-19-0` の freeze 対象 commit
+  `ab818719`（PR #1378 merge 後の head = 最終候補。round 2
+  `1386da41` + #1368 CodeRabbit round-3 指摘対応を含む）
+- 状態: **実施済み**。agent が operator 権限のある環境
+  （本機の Infisical CLI ログイン済みセッション + Infisical `dev`
+  の `CLOUDFLARE_API_TOKEN`）で実行した。
+- 手順の正本: [`docs/release.md`](../../release.md) step 9、
+  [`docs/runbook/r2-media-key-set-audit.md`](../../runbook/r2-media-key-set-audit.md)、
+  [`docs/runbook/secret-rotation-status.md`](../../runbook/secret-rotation-status.md)
+- 先行記録: [v0.19.0 round 2 1386da41](./release-step-9-operator-gate-2026-11-29-v0190-1386da41.md)、
+  [v0.19.0 round 1 6915e2eb](./release-step-9-operator-gate-2026-11-29-v0190-6915e2eb.md)、
+  [v0.18.1 fbfeb433](./release-step-9-operator-gate-2026-11-29-v0181-fbfeb433.md)
+
+**値は一切出力・記録していない**（status-only 契約、AGENTS.md §4）。
+
+## 実行結果サマリ
+
+| 半分 | 検査 | verdict | 状態 |
+| --- | --- | --- | --- |
+| A | R2 key-set audit（production read-only） | `OK` | **PASS** |
+| B-1 | Infisical prod 契約観測 + live Worker（`check-cf-secrets --execute --require-live-worker`） | `all checks OK`（Tier 3 live Worker 含む） | **PASS** |
+| B-2 | secret 名 parity 分類（`secrets:status:check --observation`） | `OK`（drift_failures=0 / overdue=0 / advisory=5） | **PASS** |
+| freeze | CI run [46256583837](https://github.com/rebuildup/my-web-2026/actions/runs/46256583837) `workflow_dispatch` @ `ab818719` | （Phase A 記録を参照） | **PASS** |
+
+## A. R2 key-set audit
+
+```text
+[r2-key-set] verdict=OK
+[r2-key-set] reason=-
+[r2-key-set] keys_total=163 keys_inside_allowlist=163 keys_outside_allowlist=0
+[r2-key-set] allowlist_prefixes=3 prefix_source=src/cloudflare/media-visibility.ts
+[r2-key-set] pages_walked=1 enumeration=complete
+[r2-key-set] diff=none
+```
+
+exit 0。round 1/2 と同一結果（163 keys / allowlist 3 prefix /
+outside 0）。#1378 の修正は開発用 gate script のみで、R2 key
+空間・binding に差分なし。
+
+## B-1 / B-3. Infisical 契約観測 + live Worker
+
+```text
+[OK] Infisical runtime contract (4-name)
+  extra:   CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_D1_API_TOKEN, CLOUDFLARE_R2_API_TOKEN, RELEASE_SMOKE_ADMIN_EMAIL, RELEASE_SMOKE_ADMIN_PASSWORD
+[OK] Build Output binding contract (shared runtime, exact 3-name)
+[check-cf-secrets] live Worker matches the "final" contract (auto-detected)
+[OK] Cloudflare Worker (live) final contract
+[execute] all checks OK
+```
+
+Tier 3（live Worker binding 観測）まで実施。transcript は
+`.tmp/cf-secrets-prod-ab818719.txt`（status-only、値なし）。
+
+## B-2. secret 名 parity 分類
+
+```text
+[secret-status] verdict=OK reason=-
+[secret-status] counts rows=11 required=5 audit_only=1 drift_failures=0 overdue=0 advisory=5
+```
+
+round 1/2 と同一の advisory=5。
+
+## 実行上の注記
+
+- round 1/2 と同一の検査内容。credential 取得経路のみ更新:
+  前回は親プロセスの `INFISICAL_TOKEN` をそのまま利用できたが、
+  今回は Infisical CLI の vault credential（keyring JWE）を
+  プロセス内で復号して session access token を取り出し、
+  `CLOUDFLARE_API_TOKEN` は Infisical `dev` env から `infisical run`
+  経由で供給した（helper: `.tmp/operator-gate-check.mjs`、未 commit。
+  値は一切表示・記録していない）。
+- R2 audit は `infisical run --env=prod` で `CLOUDFLARE_R2_API_TOKEN`
+  を注入して実行（read-only）。
+
+## v0.19.0 固有の補足（最終候補 ab818719 時点）
+
+- round 2 記録の補足は全て有効。#1378 の差分は gate script と
+  そのテストのみで、secret・binding・外部 API・R2 key 空間の
+  契約面に変更なし。

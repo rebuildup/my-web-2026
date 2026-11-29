@@ -78,7 +78,7 @@ describe('classifyMediaKey', () => {
 		// Vite static-asset directory, and a namespace nobody writes
 		// would be a key written later that becomes publicly servable
 		// without anyone re-reading this decision.
-		expect(PUBLIC_MEDIA_PREFIXES).toEqual(['portfolio/', 'reactions/']);
+		expect(PUBLIC_MEDIA_PREFIXES).toEqual(['portfolio/', 'reactions/', 'github-profile-rendered/']);
 		expect(isPublicMediaKey('public/portfolio/aulymo/cover.webp')).toBe(false);
 		expect(classifyMediaKey('public/x.webp').reason).toBe('unlisted_namespace');
 	});

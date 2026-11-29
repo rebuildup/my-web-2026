@@ -6,7 +6,6 @@ import { rateLimitRead } from '../middleware/rate-limit';
 import { methodNotAllowed } from '../validation';
 import { renderActivityMobileSvg, renderActivitySvg } from './activity';
 import {
-	type BandStats,
 	composeBand1Model,
 	composeBand2Model,
 	renderBand1Svg,
@@ -21,14 +20,19 @@ import { composeProfileCardModel } from './model';
 import { type NowStats, renderProfileNowMobileSvg, renderProfileNowSvg } from './now';
 import { renderPresenceSvg } from './presence';
 import { renderProfileSvg } from './profile';
-import { type SnapshotRow, buildSnapshotHealth } from './snapshot-health';
-import { renderStackSvg } from './stack';
+import { readRenderedSurface } from './rendered';
+import { buildSnapshotHealth } from './snapshot-health';
 import {
-	avatarFromSnapshot,
-	bandStatsFromSnapshot,
-	nowStatsFromSnapshot,
-	parseStatsSnapshot,
-} from './stats-source';
+	type ProfileSnapshotEnv,
+	readActivityPayload,
+	readBandStats,
+	readPresencePayload,
+	readProfileSnapshots,
+	readSnapshotHealthRows,
+	readStatsPayload,
+} from './snapshot-reads';
+import { renderStackSvg } from './stack';
+import { nowStatsFromSnapshot, parseStatsSnapshot } from './stats-source';
 import { renderProfileStatusSvg } from './status';
 
 /**
@@ -99,50 +103,6 @@ const PRESENCE_CACHE_CONTROL = 'public, max-age=300, s-maxage=300';
 // revalidates on the same cadence as the other profile surfaces.
 const CURRENT_CACHE_CONTROL = 'public, max-age=300, s-maxage=300';
 
-interface ProfileSnapshotEnv {
-	DB?: D1Database;
-	MEDIA?: R2Bucket;
-	DISCORD_PRESENCE_USER_ID?: string;
-}
-
-async function readActivityPayload(db: D1Database | undefined): Promise<unknown> {
-	if (!db) return null;
-	try {
-		// Literal table names: the D1 binding gate refuses interpolated SQL.
-		const row = await db
-			.prepare('SELECT payload FROM github_activity_snapshot WHERE id = 1')
-			.first<{ payload: string }>();
-		return typeof row?.payload === 'string' ? JSON.parse(row.payload) : null;
-	} catch {
-		return null;
-	}
-}
-
-async function readPresencePayload(db: D1Database | undefined): Promise<unknown> {
-	if (!db) return null;
-	try {
-		const row = await db
-			.prepare('SELECT payload FROM discord_presence_snapshot WHERE id = 1')
-			.first<{ payload: string }>();
-		return typeof row?.payload === 'string' ? JSON.parse(row.payload) : null;
-	} catch {
-		return null;
-	}
-}
-
-interface ProfileSnapshotRow {
-	activityPayload: unknown;
-	presencePayload: unknown;
-}
-
-async function readProfileSnapshots(env: ProfileSnapshotEnv): Promise<ProfileSnapshotRow> {
-	const [activityPayload, presencePayload] = await Promise.all([
-		readActivityPayload(env.DB),
-		readPresencePayload(env.DB),
-	]);
-	return { activityPayload, presencePayload };
-}
-
 githubProfileRouter.get('/card', rateLimitRead, async (c) => {
 	const env = c.env as unknown as ProfileSnapshotEnv;
 	const { activityPayload, presencePayload } = await readProfileSnapshots(env);
@@ -165,92 +125,6 @@ githubProfileRouter.get('/card', rateLimitRead, async (c) => {
 	});
 });
 
-async function readStatsPayload(db: D1Database | undefined): Promise<unknown> {
-	if (!db) return null;
-	try {
-		// Literal table names: the D1 binding gate refuses interpolated SQL.
-		const row = await db
-			.prepare('SELECT payload FROM github_stats_snapshot WHERE id = 1')
-			.first<{ payload: string }>();
-		return typeof row?.payload === 'string' ? JSON.parse(row.payload) : null;
-	} catch {
-		return null;
-	}
-}
-
-/**
- * Per-source snapshot freshness rows for `/snapshot-health`
- * (Issue #1254). Literal table names — the D1 binding gate refuses
- * interpolated SQL, so each spec's table is queried by name here.
- */
-async function readSnapshotHealthRows(db: D1Database | undefined): Promise<SnapshotRow[]> {
-	if (!db) return [];
-	interface SnapshotDbRow {
-		payload: string;
-		received_at: string;
-	}
-	const read = async (
-		source: string,
-		statement: Promise<SnapshotDbRow | null>,
-	): Promise<SnapshotRow> => {
-		try {
-			const row = await statement;
-			return {
-				source,
-				receivedAt: typeof row?.received_at === 'string' ? row.received_at : null,
-				payload: typeof row?.payload === 'string' ? safeJsonParse(row.payload) : null,
-			};
-		} catch {
-			return { source, receivedAt: null, payload: null };
-		}
-	};
-	return Promise.all([
-		read(
-			'github-activity',
-			db
-				.prepare('SELECT payload, received_at FROM github_activity_snapshot WHERE id = 1')
-				.first<SnapshotDbRow>(),
-		),
-		read(
-			'github-stats',
-			db
-				.prepare('SELECT payload, received_at FROM github_stats_snapshot WHERE id = 1')
-				.first<SnapshotDbRow>(),
-		),
-		read(
-			'discord-presence',
-			db
-				.prepare('SELECT payload, received_at FROM discord_presence_snapshot WHERE id = 1')
-				.first<SnapshotDbRow>(),
-		),
-	]);
-}
-
-function safeJsonParse(text: string): unknown {
-	try {
-		return JSON.parse(text);
-	} catch {
-		return null;
-	}
-}
-
-/**
- * Band 1 vitals + avatar data (Issue #1244): the `github_stats_snapshot`
- * row, written by the async `scripts/sync-github-stats.mjs --push`
- * pipeline. NO request-time GitHub call remains on this router — an
- * absent / invalid snapshot yields all-`null` fields that render the
- * honest `—` variant.
- */
-async function readBandStats(
-	db: D1Database | undefined,
-): Promise<{ stats: BandStats; avatarDataUri: string | null }> {
-	const snapshot = parseStatsSnapshot(await readStatsPayload(db));
-	return {
-		stats: bandStatsFromSnapshot(snapshot),
-		avatarDataUri: avatarFromSnapshot(snapshot),
-	};
-}
-
 /** `/now` stats half — same snapshot, narrower projection. */
 async function readNowStats(db: D1Database | undefined): Promise<NowStats> {
 	return nowStatsFromSnapshot(parseStatsSnapshot(await readStatsPayload(db)));
@@ -262,6 +136,21 @@ const BANDS_CACHE_CONTROL = 'public, max-age=300, s-maxage=300';
 
 githubProfileRouter.get('/identity', rateLimitRead, async (c) => {
 	const env = c.env as unknown as ProfileSnapshotEnv;
+	const theme = c.req.query('theme') === 'light' ? 'light' : 'dark';
+	const mobile = c.req.query('layout') === 'mobile';
+	const grid = c.req.query('grid') === '1';
+	// Issue #1331: serve the ingest-rendered bytes when they exist —
+	// one R2 read, no D1 reads at all. `?grid=1` is the review overlay
+	// and always renders live.
+	if (!grid) {
+		const stored = await readRenderedSurface(env.MEDIA, 'identity', { theme, mobile });
+		if (stored !== null) {
+			return c.body(stored, 200, {
+				'Content-Type': 'image/svg+xml; charset=utf-8',
+				'Cache-Control': BANDS_CACHE_CONTROL,
+			});
+		}
+	}
 	const { activityPayload, presencePayload } = await readProfileSnapshots(env);
 	const now = Date.now();
 	const [model, band] = await Promise.all([
@@ -276,9 +165,6 @@ githubProfileRouter.get('/identity', rateLimitRead, async (c) => {
 		),
 		readBandStats(env.DB),
 	]);
-	const theme = c.req.query('theme') === 'light' ? 'light' : 'dark';
-	const mobile = c.req.query('layout') === 'mobile';
-	const grid = c.req.query('grid') === '1';
 	const svg = renderBand1Svg(
 		composeBand1Model({
 			theme,
@@ -340,11 +226,20 @@ githubProfileRouter.get('/profile', rateLimitRead, async (c) => {
 
 githubProfileRouter.get('/activity-map', rateLimitRead, async (c) => {
 	const env = c.env as unknown as ProfileSnapshotEnv;
-	const activityPayload = await readActivityPayload(env.DB);
-	const now = Date.now();
 	const theme = c.req.query('theme') === 'light' ? 'light' : 'dark';
 	const mobile = c.req.query('layout') === 'mobile';
 	const grid = c.req.query('grid') === '1';
+	if (!grid) {
+		const stored = await readRenderedSurface(env.MEDIA, 'activity-map', { theme, mobile });
+		if (stored !== null) {
+			return c.body(stored, 200, {
+				'Content-Type': 'image/svg+xml; charset=utf-8',
+				'Cache-Control': BANDS_CACHE_CONTROL,
+			});
+		}
+	}
+	const activityPayload = await readActivityPayload(env.DB);
+	const now = Date.now();
 	const svg = renderBand2Svg(composeBand2Model({ theme, mobile, activityPayload, now }), {
 		grid,
 	});
@@ -388,10 +283,19 @@ githubProfileRouter.get('/stack', rateLimitRead, async (c) => {
  */
 githubProfileRouter.get('/vitals', rateLimitRead, async (c) => {
 	const env = c.env as unknown as ProfileSnapshotEnv;
-	const band = await readBandStats(env.DB);
 	const theme = c.req.query('theme') === 'light' ? 'light' : 'dark';
 	const mobile = c.req.query('layout') === 'mobile';
 	const grid = c.req.query('grid') === '1';
+	if (!grid) {
+		const stored = await readRenderedSurface(env.MEDIA, 'vitals', { theme, mobile });
+		if (stored !== null) {
+			return c.body(stored, 200, {
+				'Content-Type': 'image/svg+xml; charset=utf-8',
+				'Cache-Control': BANDS_CACHE_CONTROL,
+			});
+		}
+	}
+	const band = await readBandStats(env.DB);
 	const svg = renderVitalsSvg({ theme, mobile, stats: band.stats }, { grid });
 	return c.body(svg, 200, {
 		'Content-Type': 'image/svg+xml; charset=utf-8',
@@ -401,10 +305,19 @@ githubProfileRouter.get('/vitals', rateLimitRead, async (c) => {
 
 githubProfileRouter.get('/top-languages', rateLimitRead, async (c) => {
 	const env = c.env as unknown as ProfileSnapshotEnv;
-	const band = await readBandStats(env.DB);
 	const theme = c.req.query('theme') === 'light' ? 'light' : 'dark';
 	const mobile = c.req.query('layout') === 'mobile';
 	const grid = c.req.query('grid') === '1';
+	if (!grid) {
+		const stored = await readRenderedSurface(env.MEDIA, 'top-languages', { theme, mobile });
+		if (stored !== null) {
+			return c.body(stored, 200, {
+				'Content-Type': 'image/svg+xml; charset=utf-8',
+				'Cache-Control': BANDS_CACHE_CONTROL,
+			});
+		}
+	}
+	const band = await readBandStats(env.DB);
 	const svg = renderTopLangsSvg({ theme, mobile, stats: band.stats }, { grid });
 	return c.body(svg, 200, {
 		'Content-Type': 'image/svg+xml; charset=utf-8',
@@ -477,6 +390,19 @@ githubProfileRouter.get('/activity', rateLimitRead, async (c) => {
 
 githubProfileRouter.get('/presence', rateLimitRead, async (c) => {
 	const env = c.env as unknown as ProfileSnapshotEnv;
+	// Issue #1331: presence has a single canonical variant; the stored
+	// object expires at the ok→stale honesty boundary via
+	// `fresh-until` metadata, so a hit can never overstate freshness.
+	const stored = await readRenderedSurface(env.MEDIA, 'presence', {
+		theme: 'dark',
+		mobile: false,
+	});
+	if (stored !== null) {
+		return c.body(stored, 200, {
+			'Content-Type': 'image/svg+xml; charset=utf-8',
+			'Cache-Control': PRESENCE_CACHE_CONTROL,
+		});
+	}
 	const presencePayload = await readPresencePayload(env.DB);
 	const model = composeProfileCardModel({
 		activityPayload: null,

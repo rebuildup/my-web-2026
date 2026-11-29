@@ -1148,6 +1148,15 @@ sync 時の SVG 事前生成（artifact 配信）と cache-miss 時生成の
 比較・採用は #1333 の P1 として継続検討し、#1309（同期コスト）
 ・#1311（同期観測）と整合させる。
 
+**解決（Issue #1331）**: 上記 5 surface は ingest 時に依存入力が
+変化した分だけ `MEDIA` R2（`github-profile-rendered/` prefix）へ
+SVG を事前生成し、GET は保存 bytes を返す（miss・`?grid=1`・
+fresh-until 期限切れは live render fallback）。詳細は
+`docs/domain/github-profile-data.md` §7.2。残課題は cache TTL・
+URL versioning の判断のみ — `s-maxage=300` 維持のまま、計測後に
+別 Issue で決定する。`/profile` 互換合成と `/status` `/now`
+`/activity` `/card` `/current` は live render を継続。
+
 ## 26. Identity 補助モジュール化（2026-11-29、#1349）
 
 v0.18.0 公開版の `/identity` がユーザーの実表示レビューで
@@ -1224,3 +1233,242 @@ name/status/activity/stamp 4 要素を確保する対価であり、
 service head・hero `samuido`・縦積み余白の削減で相殺した。
 文字の過度な縮小は行っていない（type scale の legibility
 floor: desktop 12px / mobile 13px SVG px を維持）。
+
+## 27. モーション設計契約: surface 登場アニメーション（2026-11-29、#1359）
+
+v0.19.0 で profile surface に登場アニメーションを追加する。外部の
+README STATUS 実装（github-readme-stats / github-readme-streak-stats /
+github-profile-summary-cards）の調査と自前プローブの実測を経て、
+モーションの役割・duration・easing・stagger・フォールバックを本節で
+正本化する。§24〜26 の構図・データ契約・公開境界は不変。
+
+### 27.1 外部実装の調査結果
+
+| project | carrier | iteration | stagger | opt-out |
+|---|---|---|---|---|
+| github-readme-stats | `<style>` `@keyframes` | once (`forwards`) | index 比例 delay | `disable_animations` |
+| github-readme-streak-stats | `<style>` `@keyframes` + inline `style` | once | 要素ごとの固定 delay | `disable_animations` |
+| github-profile-summary-cards | `<style>` `@keyframes` | once（`rgb*` のみ infinite） | preset 別 | `animation=none` + `prefers-reduced-motion` |
+
+3 者とも **embedded CSS `@keyframes`** を採用し SMIL は不使用。
+共通項は「登場のみ・一度再生・`forwards`」「要素単位の stagger」
+「静的フォールバックの明示的用意」。
+
+### 27.2 自前プローブの実測（2026-11-29、Chromium + `<img>` 埋め込み）
+
+`data:` URL の SVG を `<img>` で埋め込み、Playwright で
+50/250/450/900ms の時系列キャプチャを pixel サンプリング比較
+（`.tmp/motion-probe/`、worktree ローカル）:
+
+- **CSS `@keyframes` は `<img>` 内 SVG で再生される**
+  （opacity・transform ともに中間フレームを確認）。
+  外部 CSS・JS・外部参照は不要で、Camo は byte をそのまま
+  proxy するため `<style>` は剥がれない。
+- **`prefers-reduced-motion: reduce` は SVG 内 `<style>` の
+  `@media` で記述する** — top-level document では `animation: none`
+  で最終状態へ即収束することを確認。ただし **`<img>` 埋め込みでは
+  embedder の reduced-motion 設定が SVG image document に伝播
+  しない**（v22-motion README の probe15/16 実測）。GitHub の
+  `<img>` + Camo 経路での kill-switch 実効性は engine 依存の
+  制約として残り、その経路では base = 完成状態が fallback に
+  なる。
+- SMIL `<animate>` も再生されるが **メディアクエリを参照できず**
+  reduced-motion を表現できない。既存の stack marquee は
+  SMIL のまま維持する（連続ループであり登場演出ではない）。
+
+### 27.3 carrier 決定
+
+**登場アニメーションは SVG 内 `<style>` + `@keyframes` を使う。**
+SMIL は reduced-motion を表現できないため登場演出には不適。
+stack の marquee（infinite・SMIL）は本契約の対象外で変更しない。
+
+### 27.4 フォールバック規則（必須）
+
+1. **base = 完成状態**: 各要素の presentation attribute / inline
+   style は常に最終値を持つ。CSS が解釈されない環境では
+   アニメーションなしの完全な静的カードがそのまま出る
+   （github-readme-stats の `opacity:0` base + `disable_animations`
+   依存パターンは採用しない）。
+2. **`animation-fill-mode: both`**: delay 中は `from` 状態、
+   終了後は `to` 状態を維持する単一キーワード（backwards +
+   forwards を兼ねる）。`forwards` 単独では delay 中に完成状態が
+   一瞬見えるため backwards 相当が必須。fill-mode は longhand
+   `animation-fill-mode` で宣言する — Blink の SVG-as-image CSS
+   parser は shorthand の 2 fill-mode keyword 表記を drop する
+   実測があるため（`both` は有効な単一値）。旧記述の
+   `backwards forwards` 2 キーワード連結は CSS 仕様上不正な値で
+   宣言ごと drop される欠陥があり、#1370 で `both` へ修正した。
+3. **`@media (prefers-reduced-motion: reduce)`**: surface ごとの
+   animated class 全てに `animation: none !important` を適用し、
+   base = 完成状態で即時静止表示。
+4. **一度のみ**: `iteration-count` は常に 1（`infinite` 禁止）。
+   総再生時間は surface あたり ≤1.8s に収める。
+
+### 27.5 モーション語彙（role）
+
+| role | keyframe | 用途 |
+|---|---|---|
+| `rise` | opacity 0→1 + translateY(6px→0) | テキスト・見出し・行の立ち上がり |
+| `fade` | opacity 0→1 | 面・パネル・補助要素 |
+| `draw` | stroke-dashoffset 全長→0 / scaleX 0→1 | グラフ・バー・リングの描画伸長 |
+| `pop` | scale 0.6→1 + opacity | 数値・バッジ・ドットの着地 |
+| `settle` | opacity 0→1 + 微小 translateX | 補助モジュールの滑り込み |
+
+一律フェードは禁止 — 各 surface は情報階層に対応する role を
+割り当てる（hero 名義は `pop`、数値は `draw`/`pop`、
+モジュール panel は `fade`、行要素は `rise` + stagger）。
+
+### 27.6 timing token
+
+- `dur-fast` 0.25s / `dur-base` 0.45s / `dur-slow` 0.7s
+- easing: `cubic-bezier(0.22, 1, 0.36, 1)`（ease-out 系）を標準、
+  `linear` は draw-on の伸長のみに限定
+- stagger step: 0.06s（行要素）、module 間 0.12s
+- sequence: masthead → 補助モジュール → band 内 module の順に
+  information hierarchy の降順で遅延を割り当てる
+
+### 27.7 surface 別の初期設計
+
+- **Identity**: avatar `pop` → hero 名義 `rise` → tagline/stamp
+  `rise` stagger → Discord aux module `settle`（masthead 完了後）
+- **Vitals**: 数値 `pop` + ラベル `rise` stagger、stat 行は
+  index 比例 delay
+- **Top Languages**: 言語バー `draw`（scaleX 0→1、左から伸長）+
+  ラベル `rise` stagger
+- **Activity-map (REPO OUTPUT / LAST 72 HOURS / RECENT EVENTS)**:
+  module head `rise` → pulse バー `draw` → recent events 行
+  `rise` stagger
+- **Stack**: 既存 marquee 維持（登場アニメーションは bar 自体の
+  fade のみ許容、marquee timing は不変）
+
+### 27.8 計測・証跡
+
+- 静止画だけでなく、登場開始〜完了の**時系列コンタクトシート
+  または動画**を `docs/verification/github-profile/` に保存する
+  （Playwright の連続キャプチャで生成）。静止画のみの APPROVE は
+  モーション品質の保証としない。
+- before/after で viewBox・ファイルサイズ増分・TTFB を記録し、
+  配信・キャッシュ・同期コストを悪化させないことを確認する。
+
+## 28. v0.19.0 視覚改善: 残 surface のモチーフ・色面・数値・グラフ表現（2026-11-29、#1314）
+
+§24〜27 で Identity（#1349 の aux module 化 + §27 の entrance
+motion）と Stack（#1333 の静的配信）は確定済み。本節は #1314 の
+残スコープ — 「他の surface についてもモチーフ・色面・数値・
+グラフの表現を改善」— を Vitals / Top Languages / Activity-map
+へ適用した設計判断を記録する。§22 の共通グリッド・unboxed band
+契約・honest-data 規則・§27 の motion 契約は不変。
+
+### 28.1 問題
+
+- `/vitals`: output 群（commits / PRs / issues / stars）の icon が
+  全て muted で、headline 群（streak / contributions）だけが色を
+  持つ非対称。label が icon 列の下に置かれ、numeral とは 22px
+  離れて「数値とラベルの結合」が弱い。
+- `/top-languages`: 分節 gradient bar が背景へ直接浮き、share が
+  「メーターの目盛り」ではなく「浮いたリボン」に見える。scope
+  caption は無地の faint text で、モチーフも単位（bytes）も
+  読み取れない。
+- `/activity-map`: module head が text のみで motif を持たない。
+  repo table は罫線なしの浮いた行群。72h pulse は日境界が
+  axis 下の tick にしか現れず、plot 内に暦構造がない。RECENT
+  EVENTS の verb は全行 muted で、pulse の type 色と連動しない。
+
+### 28.2 決定（surface 別）
+
+**Vitals** — metric icon 全 6 種に semantic swatch を付与。
+色相は feed の `TYPE_COLOR` と同じ語彙に揃える: PRs=purple
+（PullRequestEvent）、issues=green（IssuesEvent）、stars=pink
+（star = WatchEvent）、commits=accent（push 系の青。contributions
+と同色になるが別 group・別行で、共に「GitHub 活動の青」として
+矛盾しない）。label は icon ではなく **numeral の真下**へ移し、
+`stat` 数値と `label` 名詞を 1 つの結合単位として読ませる
+（icon は cell の leading marker に退く）。group 間 hairline・
+scope note は不変。
+
+**Top Languages** — 各 bar の背後に `T.panel2` の meter tube
+（gradient より上下左右 2px ずつ大きい pill track）を敷き、
+share を「目盛りへの fill level」として読ませる。track は静的
+家具で、`drawx` は gradient のみに適用（track が先に見える
+ことで描画途中も「器」が成立する）。legend の air は track
+分 +2px ずつ確保。scope caption は motif glyph を前置
+（combined=`layers` / owned=`folder` / participated=`git-fork`、
+新規 Lucide path は licensed upstream のみ）し、末尾に
+`· BYTES` を付けて share の単位を contract どおり明示
+（`github-profile-data.md` の languages.* = repo languages
+byte 合計。repo 数・commit 数との混同を防ぐ）。
+
+**Activity-map** — module head に motif glyph を前置:
+`REPO OUTPUT`=`commit`、`LAST 72 HOURS`=`activity`（新規
+Lucide polyline）、`RECENT EVENTS`=`bell`（新規）。title は
+glyph box + s2 分だけ右へずれ、head 全体は既存の `rise`
+group に内包される（新規 role・timing なし）。repo table の
+named row 間に hairline（`T.line` @0.7）を引き、ledger として
+の罫線構造を与える — aggregate rollup 行は footnote block の
+まま罫線なし。72h pulse は既存の JST-midnight tick と同じ x に
+plot 内へ whisper vertical（`T.faint` @0.18、stripTop→baseline、
+bar より先に描画）を通し、日境界を暦グリッドとして可視化。
+RECENT EVENTS の verb は muted から event type の `typeColor`
+へ変更し、pulse bar・glyph と同一の色語彙で ledger を histogram
+へ結び付ける。
+
+### 28.3 却下した案
+
+- **repo 行ごとの folder glyph**: name 列は desktop 160px /
+  mobile 残幅で固定 truncate 設計。icon 分のインデントで
+  `tool-history-quiz` 級の名前が省略記号化する実害があるため
+  不採用（モチーフは head・count glyph・event glyph が既に担う）。
+- **RECENT EVENTS の timeline rail**: 22px pitch の行に縦線を
+  敷くと Lucide stroke glyph と干渉して ledger が騒がしくなる。
+  日付構造は pulse の暦グリッド側が担うため二重化しない。
+- **pulse の area fill / 縦グラデーション**: 72 bucket の半透明
+  面は density が上がると泥状になり、peak guide の参照線を
+  埋もれさせる。bar 形状と暦グリッドで十分と判断。
+- **surface への panel 追加**: §22 の unboxed band 契約に反する
+  ため、色面は meter tube（bar の器）と caption glyph のみに限定。
+- **`/presence` chip の変更**: 460×34 の単一行 chip は既に
+  Discord mark + status dot + stamp の最小 anatomy で、情報階層の
+  改善余地がないため据え置き。
+- **`/stack` の motif 変更**: #1333 の静的配信 + SMIL marquee +
+  48 icon + theme variant の pinned 契約を崩すコストに見合う
+  改善がないため据え置き。
+- **`/identity` の変更**: #1349 で 152/188px に確定済み
+  （高さは test pin）。本節の変更は `accountStats` 経路を通じて
+  互換 `/profile` 合成へは波及するが、standalone `/identity`
+  （`accountStats: false`）の構成・高さは不変。
+
+### 28.4 motion との整合
+
+新規要素は全て §27 の既存 role に乗るか静的: meter tube・
+hairline・暦 vertical は静的家具、module head の glyph は head
+の `rise` group 内、scope caption の glyph は caption と同一
+delay の `rise`/`fade`。新規 role・`infinite`・timing 変更なし。
+viewBox 幾何は motion の有無で不変（`transform` は opacity /
+transform のみ、§27.4）。
+
+### 28.5 計測
+
+before/after の SVG と viewBox 寸法は
+`docs/verification/github-profile/v23-visual/` に記録。
+fixture は `bands.test.ts` と同一データ + 1 repo 追加の render
+pipeline（`.tmp/v23/`、worktree ローカル）。
+
+| surface | layout | before | after | 差分 |
+|---|---|---|---|---|
+| vitals | desktop | 800×196 | 800×196 | ±0 |
+| vitals | mobile | 400×240 | 400×240 | ±0 |
+| top-langs | desktop | 800×144 | 800×148 | +4（meter track 分の legend air） |
+| top-langs | mobile | 400×212 | 400×216 | +4（同上） |
+| activity-map | desktop | 800×416 | 800×416 | ±0 |
+| activity-map | mobile | 400×544 | 400×544 | ±0 |
+| profile（互換合成） | desktop | 800×920 | 800×924 | +4（identity 内 langBar track 由来） |
+| profile（互換合成） | mobile | 400×1176 | 400×1180 | +4 |
+| identity | desktop/mobile | 800×152 / 400×188 | 同左 | ±0（#1349 pin 維持） |
+| presence | — | 460×34 | 460×34 | ±0（据え置き） |
+
+### 28.6 データ契約
+
+`docs/domain/github-profile-data.md` の変更不要 — `· BYTES` は
+既存 contract（languages.* = byte 合計）の言い換えであり、
+schema・意味・鮮度契約は不変。#1331 の ingest pre-render は同一
+renderer を通るため保存 key・freshness 契約も不変。

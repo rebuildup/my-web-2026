@@ -8,6 +8,8 @@ import {
 	drawIdentitySection,
 	renderBand1Svg,
 	renderBand2Svg,
+	renderTopLangsSvg,
+	renderVitalsSvg,
 } from './bands';
 import type { ProfileCardModel } from './model';
 
@@ -396,5 +398,191 @@ describe('renderBand2Svg', () => {
 		const mob = renderBand2Svg(band2({ mobile: true }));
 		expect(mob).toContain(`width="${BAND_MOBILE_WIDTH}"`);
 		expect(mob).toContain('REPO OUTPUT');
+	});
+});
+
+/**
+ * Entrance-motion contract (Issue #1359, visual doc §27): every
+ * standalone profile surface embeds one `<style>` + `@keyframes`
+ * block, animates each element once with `both` fill (backwards +
+ * forwards — the only valid single keyword covering both phases),
+ * keeps base presentation at the final state, and dies instantly
+ * under `prefers-reduced-motion: reduce`.
+ */
+describe('entrance motion (§27)', () => {
+	const surfaces: Record<string, () => string> = {
+		identity: () => renderBand1Svg(band1()),
+		vitals: () => renderVitalsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS }),
+		'top-langs': () => renderTopLangsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS }),
+		'activity-map': () => renderBand2Svg(band2()),
+	};
+
+	for (const [name, render] of Object.entries(surfaces)) {
+		describe(name, () => {
+			const svg = render();
+
+			it('embeds the shared <style> + @keyframes block inside the SVG root', () => {
+				expect(svg).toContain('<style>');
+				expect(svg).toContain('</style>');
+				expect(svg.indexOf('<style>')).toBeGreaterThan(svg.indexOf('<svg'));
+				expect(svg.indexOf('</style>')).toBeLessThan(svg.indexOf('</svg>'));
+				for (const role of ['rise', 'fade', 'pop', 'settle', 'drawx', 'drawy']) {
+					expect(svg).toContain(`@keyframes gp-${role}`);
+				}
+			});
+
+			it('uses both fill and never iterates', () => {
+				expect(svg).not.toContain('infinite');
+				// the fill mode rides the `animation-fill-mode` LONGHAND:
+				// Blink's SVG-as-image CSS parser drops a shorthand carrying
+				// two fill-mode keywords, so the shorthand must stay
+				// fill-free. `both` is the single valid keyword covering
+				// backwards (delay) + forwards (end-state) — the earlier
+				// `backwards forwards` pair was an invalid declaration
+				// that browsers dropped entirely (Issue #1370)
+				const anims = svg.match(/animation:gp-[a-z]+[^;}"']*/g) ?? [];
+				expect(anims.length).toBeGreaterThan(0);
+				for (const a of anims) {
+					expect(a).not.toContain('backwards');
+					expect(a).not.toContain('forwards');
+				}
+				const fills = svg.match(/animation-fill-mode:both/g) ?? [];
+				expect(fills.length).toBe(6); // one per role rule
+				expect(svg).toContain('animation-fill-mode:both');
+				expect(svg).not.toContain('animation-fill-mode:backwards');
+			});
+
+			it('carries the reduced-motion kill-switch for every role', () => {
+				expect(svg).toContain('@media (prefers-reduced-motion:reduce)');
+				expect(svg).toContain('animation:none!important');
+			});
+
+			it('keeps base presentation at the final state (§27.4)', () => {
+				// animated elements never carry a hidden base — the
+				// from-state exists only inside @keyframes
+				expect(svg).not.toMatch(/class="gp-[a-z]+"[^>]*\sopacity="0"/);
+				expect(svg).not.toMatch(/class="gp-[a-z]+"[^>]*\stransform="/);
+				// and no element hides itself via inline opacity
+				expect(svg).not.toContain('style="opacity:0');
+			});
+
+			it('staggers with per-element animation-delay', () => {
+				expect(svg).toContain('animation-delay:');
+				expect(svg).toMatch(
+					/class="gp-(rise|fade|pop|settle|drawx|drawy)" style="animation-delay:/,
+				);
+			});
+		});
+	}
+
+	it('assigns the §27.7 role mapping per surface', () => {
+		expect(renderBand1Svg(band1())).toContain('gp-pop'); // avatar
+		expect(renderBand1Svg(band1())).toContain('gp-settle'); // discord aux
+		expect(renderVitalsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS })).toContain(
+			'gp-pop',
+		);
+		expect(renderTopLangsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS })).toContain(
+			'gp-drawx',
+		);
+		const band2Svg = renderBand2Svg(band2());
+		expect(band2Svg).toContain('gp-drawy'); // pulse bars
+		expect(band2Svg).toContain('gp-rise'); // module heads + rows
+	});
+
+	it('leaves the composed /profile fragments static (motion is opt-in)', () => {
+		const compat = drawIdentitySection(band1(), 0);
+		expect(compat.svg).not.toContain('gp-');
+	});
+
+	it('keeps viewBox geometry identical to the static contract', () => {
+		for (const [name, render, w] of [
+			['identity', () => renderBand1Svg(band1()), 800],
+			['vitals', () => renderVitalsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS }), 800],
+			[
+				'top-langs',
+				() => renderTopLangsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS }),
+				800,
+			],
+			['activity-map', () => renderBand2Svg(band2()), 800],
+		] as const) {
+			expect(render(), `${name} viewBox`).toMatch(new RegExp(`viewBox="0 0 ${w} \\d+"`));
+		}
+	});
+});
+
+/**
+ * §28 visual anatomy (Issue #1314 remaining scope): per-surface
+ * motif icons, semantic metric colors, number/label grouping,
+ * meter tracks, table ruling and the pulse calendar grid. These
+ * pins keep the improvements from silently regressing.
+ */
+describe('visual anatomy (§28)', () => {
+	it('vitals: every metric icon carries its semantic swatch', () => {
+		const svg = renderVitalsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS });
+		// dark palette: streak orange, contributions+commits accent,
+		// PRs purple, issues green, stars pink (WatchEvent hue)
+		for (const c of ['#d29922', '#58a6ff', '#bc8cff', '#3fb950', '#f778ba']) {
+			expect(svg).toContain(`stroke="${c}"`);
+		}
+	});
+
+	it('vitals: the label stacks under the numeral, not the icon', () => {
+		const svg = renderVitalsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS });
+		// first cell: icon at x=24, numeral AND label both at x=46
+		expect(svg).toMatch(/<text x="46"[^>]*><tspan[^>]*>204<\/tspan>/);
+		expect(svg).toMatch(/<text x="46"[^>]*>streak<\/text>/);
+	});
+
+	it('top-langs: bars sit in a panel-colored meter track', () => {
+		const svg = renderTopLangsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS });
+		// hero + owned + participated tracks (dark panel2 #232b38)
+		expect(svg.match(/fill="#232b38"/g)?.length).toBeGreaterThanOrEqual(3);
+	});
+
+	it('top-langs: scope captions carry a motif glyph and the bytes unit', () => {
+		const svg = renderTopLangsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS });
+		expect(svg).toContain('ALL REPOS — OWNED + PARTICIPATED · BYTES');
+		expect(svg).toContain('OWNED REPOS · BYTES');
+		expect(svg).toContain('PARTICIPATED REPOS · BYTES');
+		// layers = combined scope, folder = owned, git-fork = participated
+		expect(svg).toContain('m12.83 2.18a2 2'); // lucide layers
+		expect(svg).toContain('M20 20a2 2 0 0 0 2-2V8'); // lucide folder
+	});
+
+	it('activity-map: module heads carry motif glyphs', () => {
+		const svg = renderBand2Svg(band2());
+		expect(svg).toContain('REPO OUTPUT');
+		expect(svg).toContain('LAST 72 HOURS');
+		expect(svg).toContain('RECENT EVENTS');
+		expect(svg).toContain('M10.3 21a1.94'); // lucide bell — RECENT EVENTS
+		expect(svg).toContain('points="22 12 18 12 15 21 9 3 6 12 2 12"'); // lucide activity — LAST 72 HOURS
+	});
+
+	it('activity-map: the pulse draws JST-midnight grid verticals', () => {
+		const svg = renderBand2Svg(band2());
+		// fixture feed spans Nov 22–24 JST → at least one day boundary
+		// inside the 72h window carries a whisper vertical (opacity .18)
+		expect(svg.match(/opacity="0\.18"/g)?.length).toBeGreaterThanOrEqual(1);
+	});
+
+	it('activity-map: named repo rows are ruled by hairlines', () => {
+		const svg = renderBand2Svg(band2());
+		// fixture names 3 public repos → 2 separators, full content width
+		expect(
+			svg.match(/<line x1="24" y1="\d+" x2="776" y2="\d+" stroke="#2d333f" opacity="0.7"/g),
+		).toHaveLength(2);
+		// mobile re-grid: same 3 named rows → 2 separators on 400px
+		const mob = renderBand2Svg(band2({ mobile: true }));
+		expect(
+			mob.match(/<line x1="16" y1="\d+" x2="384" y2="\d+" stroke="#2d333f" opacity="0.7"/g),
+		).toHaveLength(2);
+	});
+
+	it('activity-map: event verbs take the feed type color', () => {
+		const svg = renderBand2Svg(band2());
+		// PullRequestEvent → purple verb, matching the pulse bar hue
+		expect(svg).toContain('fill="#bc8cff"> · PR</tspan>');
+		// PushEvent → accent verb
+		expect(svg).toContain('fill="#58a6ff"> · pushed</tspan>');
 	});
 });

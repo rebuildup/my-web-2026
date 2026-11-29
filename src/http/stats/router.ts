@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import type { ApiKeyContext } from '../api-keys/middleware';
 import { requireApiKey, requireResourceAction } from '../api-keys/middleware';
+import { scheduleRenderedRefresh } from '../github-profile/rendered';
 import { rateLimitWrite } from '../middleware/rate-limit';
 import { jsonBody, methodNotAllowed } from '../validation';
 import { GitHubStatsSnapshotBody, type GitHubStatsSnapshotValue } from './schema';
@@ -51,6 +52,11 @@ statsRouter.put(
 		const snapshot = c.get('boundaryBody') as GitHubStatsSnapshotValue;
 		const receivedAt = new Date().toISOString();
 		await upsertGitHubStatsSnapshot(c.env.DB, snapshot, receivedAt);
+		// Issue #1331: the stats snapshot feeds `/vitals`,
+		// `/top-languages` and the identity band's metric strip +
+		// avatar — re-render those surfaces in the background so GETs
+		// serve stored bytes. A render failure never fails the ingest.
+		await scheduleRenderedRefresh(c, ['vitals', 'top-languages', 'identity']);
 		return c.json({ stored: true, receivedAt });
 	},
 );

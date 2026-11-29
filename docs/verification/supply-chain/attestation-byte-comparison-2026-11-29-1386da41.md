@@ -13,8 +13,21 @@
 
 ## Commands executed
 
-round 1 と同一の手順（`gh run download` ×2 →
-`artifact:attestation:check` → `artifact:bytes:check`）。
+```bash
+gh run download 46249306803 \
+  -n artifact-attestation-1386da41b999ad878786ed8b996300c112eacaf2 \
+  -D .tmp/release-manifest/1386da41b999ad878786ed8b996300c112eacaf2
+gh run download 46249306803 \
+  -n cf-build-output-1386da41b999ad878786ed8b996300c112eacaf2 \
+  -D .tmp/release-bytes/1386da41b999ad878786ed8b996300c112eacaf2
+pnpm run artifact:attestation:check \
+  -- --manifest=.tmp/release-manifest/1386da41b999ad878786ed8b996300c112eacaf2/0.19.0/artifact-attestation.json \
+     --artifact-dir=.tmp/release-bytes/1386da41b999ad878786ed8b996300c112eacaf2
+pnpm run artifact:bytes:check \
+  -- --artifact-dir=.tmp/release-bytes/1386da41b999ad878786ed8b996300c112eacaf2 \
+     --manifest=.tmp/release-manifest/1386da41b999ad878786ed8b996300c112eacaf2/0.19.0/artifact-attestation.json
+```
+
 local checkout は `git pull --ff-only` で release head `1386da41` に
 合わせてから実行。
 

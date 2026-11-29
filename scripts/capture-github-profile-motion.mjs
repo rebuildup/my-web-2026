@@ -171,12 +171,35 @@ async function captureVariant(browser, variant, svgAbsPath) {
 				const img = page.locator('#t');
 				await img.evaluate((el) => el.decode().catch(() => {}));
 				await page.waitForTimeout(atMs);
-				return await img.screenshot({ type: 'png' });
+				return { png: await img.screenshot({ type: 'png' }), anim: null };
 			}
-			// document mode: navigate the SVG file itself
+			// document mode: navigate the SVG file itself. The computed
+			// animation-name probe is timing-independent — a finished
+			// animation still reports its keyframe name, while the
+			// reduce kill rule reports 'none' — so it certifies the
+			// @media opt-out where pixel timing cannot (short
+			// animations may already be done at any fixed offset).
 			await page.goto(`file://${svgAbsPath}`);
 			await page.waitForTimeout(atMs + 400); // doc nav settle margin
-			return await page.screenshot({ type: 'png', clip: { x: 0, y: 0, width, height } });
+			const anim = await page.evaluate(() => {
+				let animated = 0;
+				const names = new Set();
+				for (const el of document.querySelectorAll('*')) {
+					const n = getComputedStyle(el).animationName;
+					if (n && n !== 'none') {
+						animated += 1;
+						names.add(n);
+					}
+				}
+				return { animated, names: [...names] };
+			});
+			return {
+				png: await page.screenshot({
+					type: 'png',
+					clip: { x: 0, y: 0, width, height },
+				}),
+				anim,
+			};
 		} finally {
 			await context.close();
 		}
@@ -214,18 +237,22 @@ async function captureVariant(browser, variant, svgAbsPath) {
 		}
 	}
 	// reduced-motion probes. The img-reduce frame is compared against
-	// the img-embed settle frame (same geometry). The doc-reduce probe
-	// needs its OWN late frame as baseline — document-mode pixels are
-	// not comparable to img-element screenshots.
-	reduceFrames.img = await shotInContext('img', REDUCE_PROBE_AT, 'reduce');
-	reduceFrames.docEarly = await shotInContext('doc', REDUCE_PROBE_AT, 'reduce');
-	reduceFrames.docLate = await shotInContext('doc', REPLAY_CHECK_AT, 'reduce');
+	// the img-embed settle frame (same geometry). The doc probes use a
+	// computed animation-name read: reduce must report ZERO animated
+	// elements while a no-preference doc context reports >0 — this
+	// certifies the @media kill rule independent of animation timing.
+	const imgReduce = await shotInContext('img', REDUCE_PROBE_AT, 'reduce');
+	const docReduce = await shotInContext('doc', REDUCE_PROBE_AT, 'reduce');
+	const docNormal = await shotInContext('doc', REDUCE_PROBE_AT, 'no-preference');
+	reduceFrames.img = imgReduce.png;
+	reduceFrames.doc = docReduce.png;
 
 	return {
 		frames,
 		reduceFrames,
 		settle: frames.settle,
 		replay: frames.replay,
+		docAnim: { reduce: docReduce.anim, normal: docNormal.anim },
 	};
 }
 
@@ -324,7 +351,7 @@ export async function run({ checkOnly = false } = {}) {
 				failures.push(`${variant.name}: ${e.message}`);
 				continue;
 			}
-			const { frames, reduceFrames, settle, replay } = await captureVariant(
+			const { frames, reduceFrames, settle, replay, docAnim } = await captureVariant(
 				browser,
 				variant,
 				svgPath,
@@ -341,7 +368,6 @@ export async function run({ checkOnly = false } = {}) {
 			const settleVsReplay = await diffBytes(settle, replay);
 			const earlyVsSettle = await diffBytes(frames['60ms'], settle);
 			const reduceImgVsSettle = await diffBytes(reduceFrames.img, settle);
-			const reduceDocEarlyVsLate = await diffBytes(reduceFrames.docEarly, reduceFrames.docLate);
 
 			const verdict = {
 				name: variant.name,
@@ -349,7 +375,9 @@ export async function run({ checkOnly = false } = {}) {
 				earlyVsSettleDiff: earlyVsSettle,
 				settleVsReplayDiff: settleVsReplay,
 				reduceImgVsSettleDiff: reduceImgVsSettle,
-				reduceDocEarlyVsLateDiff: reduceDocEarlyVsLate,
+				docReduceAnimated: docAnim.reduce?.animated ?? null,
+				docNormalAnimated: docAnim.normal?.animated ?? null,
+				docNormalNames: docAnim.normal?.names ?? [],
 			};
 			results.push({ variant, verdict, frames, reduceFrames });
 
@@ -364,17 +392,21 @@ export async function run({ checkOnly = false } = {}) {
 			}
 			// reduced-motion probes: the img-embed non-propagation is a
 			// documented engine limitation (recorded, not gated); the
-			// doc-mode early-vs-late pair gates that the @media kill rule
-			// actually freezes the animation where the engine honours it.
-			if (reduceDocEarlyVsLate > DIFF_THRESHOLD) {
+			// doc-mode computed animation-name pair gates that the
+			// @media kill rule actually applies where the engine honours
+			// it — timing-independent (Issue #1368 review).
+			if (docAnim.reduce?.animated !== 0) {
 				problems.push(
-					`document-context reduce still animating (earlyVsLate=${reduceDocEarlyVsLate})`,
+					`document-context reduce still declares animations (animated=${docAnim.reduce?.animated})`,
 				);
+			}
+			if (!docAnim.normal || docAnim.normal.animated === 0) {
+				problems.push('document-context no-preference reports no animations (probe broken)');
 			}
 			if (problems.length > 0) failures.push(`${variant.name}: ${problems.join('; ')}`);
 
 			process.stdout.write(
-				`[capture] ${variant.name}: progressed=${progressed} settleVsReplay=${settleVsReplay} reduceImg=${reduceImgVsSettle} reduceDocEarlyVsLate=${reduceDocEarlyVsLate}\n`,
+				`[capture] ${variant.name}: progressed=${progressed} settleVsReplay=${settleVsReplay} reduceImg=${reduceImgVsSettle} docReduce=${docAnim.reduce?.animated} docNormal=${docAnim.normal?.animated}\n`,
 			);
 		}
 	} finally {
@@ -386,6 +418,9 @@ export async function run({ checkOnly = false } = {}) {
 		process.stdout.write(
 			`[capture] --check: ${results.length} variants evaluated, ${failures.length} failure(s)\n`,
 		);
+		// --check must fail the process on verdict failures too —
+		// returning normally exits 0 (Issue #1368 review).
+		if (failures.length > 0) process.exitCode = 1;
 		return { results, failures };
 	}
 
@@ -400,7 +435,7 @@ export async function run({ checkOnly = false } = {}) {
 			...MOTION_FRAMES.map((f) => frames[f.label]),
 			frames.settle,
 			reduceFrames.img,
-			reduceFrames.docEarly,
+			reduceFrames.doc,
 		];
 		const labels = [...MOTION_FRAMES.map((f) => f.label), 'settled', 'img+reduce', 'doc+reduce'];
 		const out = join(EVIDENCE_DIR, `${variant.name}-sheet.png`);

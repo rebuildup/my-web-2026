@@ -582,9 +582,18 @@ export function selfContainedStylesheetOptOut(regionText) {
 		classMatch = classRule.exec(source);
 	}
 	if (animatedClasses.size === 0) return false;
+	// An `!important` animation declaration outside the kill zone beats
+	// a plain `animation: none` kill rule (important declarations win
+	// the cascade), so the opt-out only certifies when the kill rules
+	// carry `!important` too — Issue #1368 review.
+	const importantOutside = [
+		...source.matchAll(/animation(?:-[a-z]+)?\s*:[^;{}]*!important/gi),
+	].some((m) => !inKillZone(m.index));
 	for (const name of animatedClasses) {
 		const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-		const killRule = new RegExp(`\\.${escaped}(?![\\w-])[^{}]*\\{[^{}]*\\banimation\\s*:\\s*none`);
+		const killRule = importantOutside
+			? new RegExp(`\\.${escaped}(?![\\w-])[^{}]*\\{[^{}]*\\banimation\\s*:\\s*none\\s*!important`)
+			: new RegExp(`\\.${escaped}(?![\\w-])[^{}]*\\{[^{}]*\\banimation\\s*:\\s*none`);
 		if (!killRule.test(killText)) {
 			return false;
 		}

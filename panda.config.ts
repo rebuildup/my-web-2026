@@ -97,6 +97,28 @@ export default defineConfig({
 					from: { transform: 'translateX(0)' },
 					to: { transform: 'translateX(-83.3333%)' },
 				},
+				// Issue #1384 — the spatial compositions' sprite strips
+				// (`src/editorial/spatial/melty.tsx`). The produced
+				// strips are 192 px frames in `public/pets/melty/`; the
+				// percentage translate is frame-count-relative, so one
+				// keyframe serves every strip of that length. `steps(N,
+				// jump-none)` shows each frame once and holds the last —
+				// the PetSprite convention.
+				spatialStrip2: {
+					from: { transform: 'translateX(0)' },
+					to: { transform: 'translateX(-50%)' },
+				},
+				spatialStrip4: {
+					from: { transform: 'translateX(0)' },
+					to: { transform: 'translateX(-75%)' },
+				},
+				// Issue #1384 — the spatial ticker's marquee
+				// (`src/editorial/spatial/ticker.tsx`). The track holds
+				// two identical copies, so -50 % wraps seamlessly.
+				spatialTicker: {
+					from: { transform: 'translateX(0)' },
+					to: { transform: 'translateX(-50%)' },
+				},
 				// Issue #925 — the home ad units. The entrance variants
 				// animate transform / clip-path only, never opacity: an
 				// opacity fade leaves every descendant blended toward

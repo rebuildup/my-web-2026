@@ -126,3 +126,42 @@ node tools/capture.mjs checks    # overflow / off-canvas / text clip 検査
 node tools/capture.mjs video <direction>/motion/<name>.html <out>.webm 8
 # ブラウザで直接開いてもよい（file:// で完結、フォントは _assets/fonts 経由）
 ```
+
+## 10. 実装ステータス（Issue #1384）
+
+wave-4 の動的ページとして `/` と `/portfolio` に実装済み。正本コードは
+`src/editorial/spatial/`（spatial-motion の唯一の owner）と、各ページ側の
+chrome 配置（`src/home/composer.tsx`、`src/portfolio/components/PortfolioList.tsx`）。
+
+- **spine**: `SpatialRail`（左端 hairline、lg 以上）+ `StationMark`
+  （`H.00–H.05` / `P.00–P.03`、IntersectionObserver で現在地を点灯。
+  `-30% / -55%` の reading band は `SectionSpy` と同じ契約）。
+- **field bleed**: `FieldRibbon` — 次セクション側の wrapper から
+  `top: -80px` で前セクションの下端パディングへ食い込む斜め
+  `clip-path` 帯。広告面（leaderboard / sponsored）には掛けない。
+- **ledger ticker**: `SpatialTicker` — `bg.inverse` の ink 帯、
+  `spatialTicker` keyframes で -50% シームレスループ。内容は
+  セクションが既に公開している語彙の反復のみ（aria-hidden）。
+- **Melty**: `MeltyActor`（セクション進捗 0→1 の schedule で
+  `MELTY_SPATIAL_STRIPS` の strip を選択、`steps()` コマ送り）と
+  `MeltySprite`（単一 strip のループ）。strip は
+  `public/pets/melty/spatial-*.webp`（1379-spatial の生成物を
+  `poses.md` の squash & stretch レシピで再パック）。
+- **scroll 駆動**: `SpatialStage` が rAF + scrollY の progress bus
+  を 1 ページ 1 組だけ持ち、`useSpatialScrub` / `MeltyActor` が
+  購読。CSS scroll-driven animations（`animation-timeline`）は
+  guarded feature のため不採用（#1354 audit §3.2/§6.1）。
+- **poster plate**: `SpatialPlate` — hairline mount + mono caption +
+  `№` badge。hero の lead plate（Issue #1339 の evidence rail）が
+  最初の採用例。
+- **reduced motion**: bus は listener を attach せず、actor は
+  schedule 未登録・strip アニメーション不発行で resting frame
+  （先頭コマ）が完成形。ticker は 1 コピーの静止表示。
+  `data-motion="spatial-melty"` / `"spatial-ticker"` +
+  `styles.css` backstop + `SPATIAL_*_MOTION` contract 定数で
+  `check-reduced-motion.mjs` を通過。
+
+モバイル（base）では spine とセクション内 Melty actor を出さない
+（PetCompanion の bottom-right corridor と measure を守るため）。
+`aria-hidden` / `pointer-events: none` の装飾 chrome であり、
+ランドマークと reading order は PageSection が従来通り所有する。

@@ -478,22 +478,44 @@ export function selfContainedStylesheetOptOut(regionText) {
 	// emitted stylesheet survive it and must go too — a commented-out
 	// `@media` block is not an opt-out (Issue #1370 review).
 	const source = stripComments(regionText).replace(/\/\*[\s\S]*?\*\//g, '');
-	// 1. Find @media blocks whose prelude is a REDUCE condition.
-	//    `prefers-reduced-motion:no-preference` must NOT qualify —
-	//    it disables nothing for reduce users (Issue #1370).
-	//    Nested conditional group rules are valid CSS, so the scan
-	//    continues INSIDE each block instead of skipping to its end —
-	//    `@media all { @media (prefers-reduced-motion:reduce) {...} }`
-	//    is a real opt-out (Issue #1370 review).
+	// 1. Find @media blocks that GUARANTEE the kill under reduce.
+	//    Conditions AND together, so a reduce block only qualifies
+	//    when (a) its own prelude is purely the reduce feature
+	//    (`no-preference`, `min-width`, … disqualify it) and
+	//    (b) every enclosing condition also holds under reduce —
+	//    i.e. is `all` or itself a pure reduce block
+	//    (`@media (no-preference) { @media (reduce) {…} }` never
+	//    applies for reduce users; Issue #1370 review).
+	const isAlwaysAll = (p) => /^\s*all\s*$/i.test(p.trim());
+	const isPureReducePrelude = (prelude) => {
+		const groups = prelude.match(/\([^)]*\)/g) ?? [];
+		if (groups.length === 0) return false;
+		const everyGroupReduce = groups.every((g) =>
+			/^\(\s*prefers-reduced-motion\s*(?::\s*reduce)?\s*\)$/i.test(g),
+		);
+		if (!everyGroupReduce) return false;
+		const bare = prelude
+			.replace(/\([^)]*\)/g, '')
+			.replace(/[\s,]/g, '')
+			.toLowerCase();
+		return bare === '' || bare === 'all' || bare === 'alland' || bare === 'andall';
+	};
 	const reduceRanges = [];
-	const mediaRe = /@media\s*([^{]+)\{/g;
-	let mediaMatch = mediaRe.exec(source);
+	// stack of enclosing conditional blocks: { end, transparent } —
+	// transparent means "holds whenever prefers-reduced-motion:reduce
+	// holds". `@supports` ancestors are never transparent (their
+	// condition is unrelated to the motion preference).
+	const stack = [];
+	const conditionalRe = /@(media|supports)\s*([^{]+)\{/g;
+	let mediaMatch = conditionalRe.exec(source);
 	while (mediaMatch !== null) {
-		const prelude = mediaMatch[1];
-		const isReduce =
-			/\(\s*prefers-reduced-motion\s*:\s*reduce\s*\)/.test(prelude) ||
-			/\(\s*prefers-reduced-motion\s*\)/.test(prelude);
-		const blockStart = mediaRe.lastIndex;
+		while (stack.length > 0 && mediaMatch.index >= stack[stack.length - 1].end) {
+			stack.pop();
+		}
+		const kind = mediaMatch[1];
+		const prelude = mediaMatch[2];
+		const pureReduce = kind === 'media' && isPureReducePrelude(prelude);
+		const blockStart = conditionalRe.lastIndex;
 		let depth = 1;
 		let i = blockStart;
 		while (i < source.length && depth > 0) {
@@ -501,12 +523,17 @@ export function selfContainedStylesheetOptOut(regionText) {
 			else if (source[i] === '}') depth -= 1;
 			i += 1;
 		}
-		if (isReduce) reduceRanges.push([blockStart, i]);
+		const ancestorsTransparent = stack.every((f) => f.transparent);
+		if (pureReduce && ancestorsTransparent) reduceRanges.push([blockStart, i]);
+		stack.push({
+			end: i,
+			transparent: kind === 'media' && (isAlwaysAll(prelude) || pureReduce),
+		});
 		// continue scanning from just inside this block so a nested
-		// @media is still examined; the outer range already recorded
-		// covers everything up to `i` for the kill-text join
-		mediaRe.lastIndex = blockStart;
-		mediaMatch = mediaRe.exec(source);
+		// conditional rule is still examined (nested conditional group
+		// rules are valid CSS — Issue #1370 review)
+		conditionalRe.lastIndex = blockStart;
+		mediaMatch = conditionalRe.exec(source);
 	}
 	if (reduceRanges.length === 0) return false;
 	const inReduceBlock = (idx) => reduceRanges.some(([a, b]) => idx >= a && idx < b);

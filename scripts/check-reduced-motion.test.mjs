@@ -586,4 +586,29 @@ test('selfContainedStylesheetOptOut rejects non-reduce and misattributed kill ru
 @media all{@media (prefers-reduced-motion:reduce){.a{animation:none!important}}}
 </style>\`;`;
 	assert.equal(selfContainedStylesheetOptOut(nested), true);
+	// Media conditions AND together: a reduce block nested under
+	// `no-preference` can never apply for reduce users, and one
+	// carrying an extra viewport condition is not guaranteed either.
+	const reduceUnderNoPreference = `export const STYLE = \`<style>
+.a{animation:k-a .4s ease}
+@media (prefers-reduced-motion:no-preference){@media (prefers-reduced-motion:reduce){.a{animation:none!important}}}
+</style>\`;`;
+	assert.equal(selfContainedStylesheetOptOut(reduceUnderNoPreference), false);
+	const reduceUnderWidth = `export const STYLE = \`<style>
+.a{animation:k-a .4s ease}
+@media (min-width:100px){@media (prefers-reduced-motion:reduce){.a{animation:none!important}}}
+</style>\`;`;
+	assert.equal(selfContainedStylesheetOptOut(reduceUnderWidth), false);
+	const reduceWithWidthFeature = `export const STYLE = \`<style>
+.a{animation:k-a .4s ease}
+@media (prefers-reduced-motion:reduce) and (min-width:100px){.a{animation:none!important}}
+</style>\`;`;
+	assert.equal(selfContainedStylesheetOptOut(reduceWithWidthFeature), false);
+	// A reduce block inside `@supports` is conditional on unrelated
+	// support — not a guaranteed opt-out either.
+	const reduceUnderSupports = `export const STYLE = \`<style>
+.a{animation:k-a .4s ease}
+@supports (display:grid){@media (prefers-reduced-motion:reduce){.a{animation:none!important}}}
+</style>\`;`;
+	assert.equal(selfContainedStylesheetOptOut(reduceUnderSupports), false);
 });

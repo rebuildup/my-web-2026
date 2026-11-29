@@ -176,6 +176,31 @@ export default defineConfig({
 					'0%': { transform: 'translateY(8px)' },
 					'100%': { transform: 'translateY(0)' },
 				},
+				// Issue #1355 — the wave-4 scroll reveal
+				// (`src/editorial/reveal/Reveal.tsx`). A directional
+				// rise: the block settles 18px into place —
+				// scroll-direction-aligned (canon
+				// `docs/visual/art-direction-2026.md` §7.2), transform
+				// only, no opacity (the axe contrast scan reads a
+				// translucent entrance as a violation), no layout
+				// property. The resting document never hides content:
+				// the animation class is applied only after
+				// IntersectionObserver fires, and reduced motion emits
+				// no `animation-name` at all (render-time branch + the
+				// `scroll-reveal` data-motion stylesheet opt-out).
+				//
+				// NOTE: an earlier revision paired the rise with a
+				// `clip-path` wipe. That was dropped — `clip-path`
+				// clips painting AND hit-testing to the animated
+				// element's own border box even at `inset(0)`, which
+				// silently cut every `Breakout` descendant that
+				// escapes the measure (the hero's viewport-wide media
+				// band lost its outer 240px on each side; found via
+				// Playwright `elementFromPoint` probing, Issue #1355).
+				revealRise: {
+					'0%': { transform: 'translateY(18px)' },
+					'100%': { transform: 'translateY(0)' },
+				},
 			},
 		},
 	},

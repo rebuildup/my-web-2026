@@ -463,3 +463,20 @@
 		animation: none !important;
 	}
 }
+
+/*
+ * Layer 2, the scroll / entrance reveal (Issue #1355,
+ * `animationName: revealRise` in `src/editorial/reveal/Reveal.tsx`).
+ * The reveal is decoration on a resting document that already carries
+ * every fact — the component applies the animation class only after
+ * IntersectionObserver reports the block entering the viewport, and
+ * under the preference it never applies it at all. This selector is
+ * the stylesheet half of the same decision for markup produced
+ * without a client preference read, paired with the contract
+ * constant `SCROLL_REVEAL_MOTION`.
+ */
+@media (prefers-reduced-motion: reduce) {
+	:where([data-motion="scroll-reveal"]) {
+		animation: none !important;
+	}
+}

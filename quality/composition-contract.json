@@ -51,7 +51,7 @@
 			"label": "home",
 			"mediaExpected": false,
 			"indexRoute": false,
-			"heroVariant": "statement"
+			"heroVariant": "media-band"
 		},
 		{
 			"path": "/about",

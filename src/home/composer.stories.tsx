@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { css } from '../../styled-system/css';
+import { Grid } from '../editorial/primitives/Grid';
 import { HomePage } from './composer';
 import type { HomePageData } from './composer';
 
@@ -41,9 +43,98 @@ const degradedStatuses: HomePageData['statuses'] = [
 	{ id: 'r2', health: 'unreachable' },
 ];
 
+/**
+ * Issue #1355 — wave-4 prototype fixtures. The story supplies the
+ * same narrow shapes the route maps (`heroWorks`, and a
+ * `selectedWorksBand` node standing in for the portfolio
+ * obligation's `SelectedWorks` band). Covers point at committed
+ * `/tool-previews/*` captures — the same stand-in `hero.stories.tsx`
+ * already uses — so the story renders real imagery offline.
+ */
+const heroWorksFixture: NonNullable<HomePageData['heroWorks']> = [
+	{
+		slug: 'kosen-fes-2025',
+		title: 'kosen-fes-2025',
+		meta: '2025 — Web development',
+		coverUrl: '/tool-previews/mic-level.webp',
+		coverAlt: 'kosen-fes-2025 のカバー画像',
+		coverWidth: 1200,
+		coverHeight: 669,
+	},
+	{
+		slug: 'multislicer',
+		title: 'MultiSlicer',
+		meta: '2025 — Development',
+		coverUrl: '/tool-previews/pomodoro.webp',
+		coverAlt: 'MultiSlicer のカバー画像',
+		coverWidth: 1200,
+		coverHeight: 669,
+	},
+	{
+		slug: 'my-web-2026',
+		title: 'my-web-2026',
+		meta: '2026 — Development',
+		coverUrl: '/tool-previews/prototype.webp',
+		coverAlt: 'my-web-2026 のカバー画像',
+		coverWidth: 1200,
+		coverHeight: 669,
+	},
+];
+
+const selectedWorksBandFixture = (
+	<Grid columns={3} gap="4">
+		{heroWorksFixture.map((work) => (
+			<a
+				key={work.slug}
+				href={`/portfolio/${work.slug}`}
+				aria-label={work.title}
+				className={css({
+					display: 'block',
+					transition: 'transform 200ms ease',
+					_focusVisible: {
+						outline: '2px solid',
+						outlineColor: 'border.focus',
+						outlineOffset: '2px',
+					},
+					_hover: { transform: 'translateY(-2px)' },
+				})}
+			>
+				<span
+					className={css({
+						display: 'block',
+						borderWidth: '1px',
+						borderStyle: 'solid',
+						borderColor: 'border.strong',
+						borderRadius: '8px',
+						overflow: 'hidden',
+					})}
+				>
+					<img
+						src={work.coverUrl}
+						alt={work.coverAlt}
+						width={work.coverWidth ?? undefined}
+						height={work.coverHeight ?? undefined}
+						className={css({
+							width: '100%',
+							aspectRatio: '16 / 10',
+							objectFit: 'cover',
+							display: 'block',
+						})}
+					/>
+				</span>
+			</a>
+		))}
+	</Grid>
+);
+
 export const AllReachable: Story = {
 	args: {
+		// Issue #1355 — the wave-4 prototype evidence story: the hero
+		// media band gets real cover plates and the proof band renders
+		// on its `field.design` surface.
+		selectedWorksBand: selectedWorksBandFixture,
 		data: {
+			heroWorks: heroWorksFixture,
 			services: [
 				{
 					id: 'external-boundary',

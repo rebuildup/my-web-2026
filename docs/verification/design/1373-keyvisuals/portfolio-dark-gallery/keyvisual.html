@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>1373 KV — portfolio-dark-gallery — keyvisual</title>
+<link rel="stylesheet" href="../_assets/fonts/fonts.css">
+<style>
+	:root{
+		--bg:#0a0b0e; --panel:#111317; --line:#191b21; --hair:#202122;
+		--ink:#e8eaf0; --mut:#8b9099;
+		--sky:#0ea5e9; --sky-l:#7dd3fc; --sky-d:#0369a1;
+		--pink:#f9a8d4; --cyan:#67e8f9; --yellow:#fde047; --indigo:#a5b4fc;
+		--mono:ui-monospace,"SF Mono",Menlo,monospace;
+	}
+	*{margin:0;padding:0;box-sizing:border-box}
+	html,body{width:1920px;height:1080px;overflow:hidden}
+	body{background:var(--bg);color:var(--ink);font-family:'Zen Kaku Gothic New','Noto Sans JP',sans-serif;position:relative}
+	.grain{position:absolute;inset:0;opacity:.06;background:url('../_assets/ornaments/grain.png');background-size:256px;mix-blend-mode:screen}
+	.spot{position:absolute;left:50%;top:-260px;width:1500px;height:900px;transform:translateX(-50%);
+		background:radial-gradient(ellipse at 50% 30%,rgba(14,165,233,.16),transparent 60%)}
+	.perf{position:absolute;top:0;left:0;right:0;height:26px;opacity:.4;
+		background:url('../_assets/ornaments/perf.png') repeat-x;background-size:64px 26px}
+	.perf.b{top:auto;bottom:0}
+	.reg{position:absolute;font-family:var(--mono);font-size:13px;letter-spacing:.22em;color:var(--mut);text-transform:uppercase}
+	.reg.tl{top:52px;left:44px}.reg.tr{top:52px;right:44px;text-align:right}
+	.reg.bl{bottom:52px;left:44px}.reg.br{bottom:52px;right:44px;text-align:right}
+
+	/* header */
+	.head{position:absolute;left:0;right:0;top:110px;text-align:center}
+	.kicker{font-family:var(--mono);font-size:15px;letter-spacing:.34em;color:var(--sky-l);text-transform:uppercase}
+	.kicker::before,.kicker::after{content:"";display:inline-block;width:60px;height:1px;background:var(--hair);vertical-align:middle;margin:0 20px}
+	.title{font-weight:700;font-size:88px;line-height:1.1;margin-top:22px;letter-spacing:.02em}
+	.title em{font-style:normal;color:var(--sky-l)}
+	.sub{font-family:'Noto Sans JP';font-size:20px;color:var(--mut);margin-top:18px}
+
+	/* the exhibited plate — spotlight frame */
+	.frame{position:absolute;left:50%;top:300px;transform:translateX(-50%);width:1060px}
+	.spotlight{position:absolute;left:50%;top:-40px;transform:translateX(-50%);width:900px;height:500px;
+		background:radial-gradient(ellipse at 50% 0%,rgba(125,211,252,.22),transparent 65%);pointer-events:none}
+	.plate{border:1px solid var(--hair);background:var(--panel);padding:12px;position:relative;
+		box-shadow:0 50px 120px -30px rgba(0,0,0,.9),0 0 0 1px rgba(125,211,252,.06)}
+	.plate .inner{border:1px solid var(--line);position:relative}
+	.plate img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+	.plate .vig{position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(10,11,14,.85))}
+	.plate .cap{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:flex-end;padding:20px 22px}
+	.plate .cap .l{font-family:var(--mono);font-size:14px;letter-spacing:.16em}
+	.plate .cap .l .no{color:var(--sky-l);display:block;font-size:18px;font-weight:700;margin-bottom:4px}
+	.plate .cap .r{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--mut);text-align:right;text-transform:uppercase}
+	.plate .num{position:absolute;top:-26px;left:-26px;width:64px;height:64px;background:var(--bg);border:1px solid var(--hair);
+		display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:20px;font-weight:700;color:var(--sky-l)}
+	.accent{position:absolute;left:50%;bottom:-60px;transform:translateX(-50%);width:220px;height:3px;
+		background:linear-gradient(90deg,transparent,var(--sky),transparent)}
+
+	/* side index ticks */
+	.ticks{position:absolute;left:60px;top:340px;display:flex;flex-direction:column;gap:14px}
+	.ticks i{display:block;width:8px;height:8px;background:var(--hair);border-radius:50%}
+	.ticks i.on{background:var(--sky-l);box-shadow:0 0 12px rgba(125,211,252,.8)}
+	.ticks .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--mut);writing-mode:vertical-rl;margin-left:14px}
+	.side-note{position:absolute;right:60px;top:360px;width:220px;text-align:right}
+	.side-note .mono{font-family:var(--mono);font-size:12px;letter-spacing:.18em;color:var(--mut);line-height:2;text-transform:uppercase}
+	.side-note .mono b{color:var(--sky-l);font-weight:700}
+	.big-74{position:absolute;right:80px;bottom:100px;font-weight:700;font-size:200px;line-height:1;color:transparent;-webkit-text-stroke:1px #2a2d33}
+</style>
+</head>
+<body>
+	<div class="grain"></div>
+	<div class="spot"></div>
+	<div class="perf"></div><div class="perf b"></div>
+	<div class="reg tl">portfolio / gallery-01</div>
+	<div class="reg tr">exhibition view</div>
+	<div class="reg bl">74 plates on show</div>
+	<div class="reg br">Y. Kimura — samuido</div>
+
+	<div class="head">
+		<div class="kicker">Portfolio — selected works</div>
+		<h1 class="title">展示中の<em>74枚</em></h1>
+		<p class="sub">ソフトウェア・映像・デザイン — 作ったものは、公開して並べる。</p>
+	</div>
+
+	<div class="ticks"><i class="on"></i><i></i><i></i><i></i><i></i><span class="lbl">SCROLL THE WALL</span></div>
+	<div class="side-note"><div class="mono">CURRENT VIEW<br><b>№ 041 — PROPOSE</b><br>VIDEO PRODUCTION / 2025</div></div>
+
+	<div class="frame">
+		<div class="spotlight"></div>
+		<div class="plate">
+			<div class="num">041</div>
+			<div class="inner">
+				<img src="../_assets/covers/propose-2.webp" alt="">
+				<div class="vig"></div>
+				<div class="cap">
+					<div class="l"><span class="no">№ 041</span>PROPOSE — 三途くお「プロポーズ/可不」</div>
+					<div class="r">video production<br>2025 · cover plate</div>
+				</div>
+			</div>
+		</div>
+		<div class="accent"></div>
+	</div>
+
+	<div class="big-74">74</div>
+</body>
+</html>

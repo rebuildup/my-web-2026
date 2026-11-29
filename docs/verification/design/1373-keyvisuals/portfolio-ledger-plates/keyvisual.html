@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>1373 KV — portfolio-ledger-plates — keyvisual</title>
+<link rel="stylesheet" href="../_assets/fonts/fonts.css">
+<style>
+	:root{
+		--paper:#fcfcfd; --ink:#0f172a; --muted:#475569; --line:#dbe2ea;
+		--sky:#0ea5e9; --sky-d:#0284c7;
+		--pink:#ec4899; --cyan:#06b6d4; --yellow:#eab308; --indigo:#6366f1;
+		--mono:ui-monospace,"SF Mono",Menlo,monospace;
+	}
+	*{margin:0;padding:0;box-sizing:border-box}
+	html,body{width:1920px;height:1080px;overflow:hidden}
+	body{background:var(--paper);color:var(--ink);font-family:'Zen Kaku Gothic New','Noto Sans JP',sans-serif;position:relative}
+	.grain{position:absolute;inset:0;opacity:.04;mix-blend-mode:multiply;background:url('../_assets/ornaments/grain.png');background-size:256px}
+	.ht{position:absolute;right:-160px;top:-160px;width:820px;height:820px;opacity:.4;
+		background:url('../_assets/ornaments/halftone.png');background-size:512px;
+		-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 25%,transparent 70%);mask-image:radial-gradient(circle at 50% 50%,#000 25%,transparent 70%)}
+	.crop{position:absolute;width:30px;height:30px;border-color:var(--ink);border-style:solid;border-width:0;opacity:.7}
+	.crop.tl{top:30px;left:30px;border-top-width:2px;border-left-width:2px}
+	.crop.tr{top:30px;right:30px;border-top-width:2px;border-right-width:2px}
+	.crop.bl{bottom:30px;left:30px;border-bottom-width:2px;border-left-width:2px}
+	.crop.br{bottom:30px;right:30px;border-bottom-width:2px;border-right-width:2px}
+	.reg{position:absolute;font-family:var(--mono);font-size:14px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase}
+	.reg.tl{top:80px;left:44px}.reg.tr{top:80px;right:44px;text-align:right}
+	.reg.bl{bottom:80px;left:44px}.reg.br{bottom:80px;right:44px;text-align:right}
+
+	/* header block */
+	.head{position:absolute;left:96px;top:140px;width:900px}
+	.kicker{font-family:var(--mono);font-size:17px;letter-spacing:.3em;color:var(--sky-d);text-transform:uppercase}
+	.kicker::before{content:"";display:inline-block;width:44px;height:3px;background:var(--sky);vertical-align:middle;margin-right:14px}
+	.title{font-weight:700;font-size:150px;line-height:1;letter-spacing:-.01em;margin-top:20px}
+	.title .jp{font-size:56px;color:var(--muted);font-weight:700;margin-left:18px;letter-spacing:.1em}
+	.count{margin-top:26px;font-family:var(--mono);font-size:19px;letter-spacing:.16em;color:var(--muted);display:flex;gap:40px}
+	.count b{color:var(--ink)}
+	.count .facet{display:flex;align-items:center;gap:8px}
+	.count .dot{width:11px;height:11px;border-radius:50%}
+
+	/* featured plate — the hero object */
+	.plate{position:absolute;right:120px;top:120px;width:760px;border:1px solid var(--ink);background:#fff;padding:14px;box-shadow:0 34px 90px -30px rgba(15,23,42,.4)}
+	.plate .frame{border:1px solid var(--line);position:relative}
+	.plate img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
+	.plate .tagbar{display:flex;justify-content:space-between;align-items:center;padding:12px 6px 4px;font-family:var(--mono);font-size:14px;letter-spacing:.14em}
+	.plate .tagbar .no{color:var(--sky-d);font-weight:700}
+	.plate .tagbar .meta{color:var(--muted)}
+	.plate .corner{position:absolute;width:18px;height:18px;border-color:var(--sky-d);border-style:solid;border-width:0}
+	.plate .corner.a{top:-9px;left:-9px;border-top-width:3px;border-left-width:3px}
+	.plate .corner.b{top:-9px;right:-9px;border-top-width:3px;border-right-width:3px}
+	.plate .corner.c{bottom:-9px;left:-9px;border-bottom-width:3px;border-left-width:3px}
+	.plate .corner.d{bottom:-9px;right:-9px;border-bottom-width:3px;border-right-width:3px}
+	.callout{position:absolute;font-family:var(--mono);font-size:13px;letter-spacing:.16em;color:var(--sky-d);text-transform:uppercase}
+	.callout.l{left:880px;top:200px;transform:rotate(-90deg);transform-origin:left top}
+	.callout.r{right:60px;bottom:170px}
+	.callout .ln{display:block;width:1px;height:60px;background:var(--sky-d);margin:6px auto}
+
+	/* ledger strip bottom */
+	.ledger{position:absolute;left:96px;right:96px;bottom:110px;border-top:2px solid var(--ink)}
+	.lrow{display:grid;grid-template-columns:90px 1fr 160px 140px;height:44px;align-items:center;border-bottom:1px solid var(--line);font-size:17px}
+	.lrow .no{font-family:var(--mono);font-size:15px;color:var(--muted)}
+	.lrow .t{font-weight:700}
+	.lrow .f{font-family:var(--mono);font-size:13px;letter-spacing:.12em}
+	.lrow .y{font-family:var(--mono);font-size:13px;color:var(--muted);text-align:right}
+	.lrow.head{height:36px;font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase}
+</style>
+</head>
+<body>
+	<div class="grain"></div>
+	<div class="ht"></div>
+	<div class="crop tl"></div><div class="crop tr"></div><div class="crop bl"></div><div class="crop br"></div>
+	<div class="reg tl">portfolio / ledger-01</div>
+	<div class="reg tr">index of works — 74 entries</div>
+	<div class="reg bl">Y. Kimura — samuido</div>
+	<div class="reg br">plates · not cards</div>
+
+	<div class="head">
+		<div class="kicker">Index — public works</div>
+		<h1 class="title">PORTFOLIO<span class="jp">作品目録</span></h1>
+		<div class="count">
+			<span><b>74</b> ENTRIES</span>
+			<span class="facet"><i class="dot" style="background:var(--pink)"></i>DESIGN</span>
+			<span class="facet"><i class="dot" style="background:var(--cyan)"></i>CODE</span>
+			<span class="facet"><i class="dot" style="background:var(--yellow)"></i>WRITING</span>
+			<span class="facet"><i class="dot" style="background:var(--indigo)"></i>TOOL</span>
+		</div>
+	</div>
+
+	<div class="plate">
+		<span class="corner a"></span><span class="corner b"></span><span class="corner c"></span><span class="corner d"></span>
+		<div class="frame"><img src="../_assets/covers/propose-2.webp" alt=""></div>
+		<div class="tagbar"><span class="no">№ 041 — FEATURED</span><span class="meta">PROPOSE / VIDEO PRODUCTION / 2025</span></div>
+	</div>
+	<div class="callout l">featured plate<span class="ln"></span></div>
+	<div class="callout r">every entry keeps<span class="ln"></span>its cover + caption</div>
+
+	<div class="ledger">
+		<div class="lrow head"><span>NO.</span><span>TITLE</span><span>FACET</span><span>YEAR</span></div>
+		<div class="lrow"><span class="no">001</span><span class="t">my-web-2026</span><span class="f" style="color:var(--cyan)">CODE</span><span class="y">2026</span></div>
+		<div class="lrow"><span class="no">002</span><span class="t">ty-plus</span><span class="f" style="color:var(--cyan)">CODE</span><span class="y">2026</span></div>
+		<div class="lrow"><span class="no">003</span><span class="t">seishun — 青春コンプレックス</span><span class="f" style="color:var(--yellow)">WRITING</span><span class="y">2026</span></div>
+		<div class="lrow"><span class="no">004</span><span class="t">nulloto</span><span class="f" style="color:var(--indigo)">TOOL</span><span class="y">2025</span></div>
+	</div>
+</body>
+</html>

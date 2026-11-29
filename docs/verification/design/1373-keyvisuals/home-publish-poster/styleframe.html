@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>1373 KV — home-publish-poster — styleframe</title>
+<link rel="stylesheet" href="../_assets/fonts/fonts.css">
+<style>
+	:root{
+		--paper:#fcfcfd; --ink:#0f172a; --muted:#475569; --line:#e2e8f0;
+		--sky:#0ea5e9; --sky-d:#0284c7; --sky-50:#f0f9ff; --sky-100:#e0f2fe;
+		--mono:ui-monospace,"SF Mono",Menlo,monospace;
+		--pink:#ec4899; --cyan:#06b6d4; --yellow:#eab308; --indigo:#6366f1;
+	}
+	*{margin:0;padding:0;box-sizing:border-box}
+	body{width:1440px;background:var(--paper);color:var(--ink);
+		font-family:'Zen Kaku Gothic New','Noto Sans JP',sans-serif;}
+	.panel{position:relative;padding:72px 96px;border-bottom:1px solid var(--line)}
+	.tag{font-family:var(--mono);font-size:14px;letter-spacing:.28em;color:var(--sky-d);text-transform:uppercase;margin-bottom:14px}
+	.tag::before{content:"";display:inline-block;width:34px;height:2px;background:var(--sky);vertical-align:middle;margin-right:12px}
+	.h{font-weight:700;font-size:56px;line-height:1.15}
+	.p{font-family:'Noto Sans JP';font-size:20px;line-height:1.8;color:var(--muted);max-width:620px;margin-top:20px}
+	.mono-sm{font-family:var(--mono);font-size:15px;letter-spacing:.14em;color:var(--muted)}
+
+	/* P1 hero */
+	.p1{height:760px;display:flex;gap:48px;align-items:center}
+	.p1 .left{flex:1.2}
+	.p1 .head{font-size:96px;line-height:1.08}
+	.p1 .mark{width:300px}
+	.p1 .right{flex:1;display:flex;flex-direction:column;gap:18px}
+	.plate{border:1px solid var(--line);background:#fff;padding:10px}
+	.plate img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
+	.plate .cap{font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--muted);padding-top:8px;display:flex;justify-content:space-between}
+
+	/* P2 selected works — poster band */
+	.p2{background:var(--sky-50)}
+	.row{display:flex;gap:28px;margin-top:36px}
+	.row .plate{flex:1}
+
+	/* P3 now — data panel */
+	.p3 .stats{display:flex;gap:0;margin-top:36px;border:1px solid var(--line);background:#fff}
+	.stat{flex:1;padding:30px 34px;border-right:1px solid var(--line)}
+	.stat:last-child{border-right:0}
+	.stat .n{font-weight:700;font-size:56px;color:var(--sky-d);font-family:'Zen Kaku Gothic New'}
+	.stat .l{font-family:var(--mono);font-size:13px;letter-spacing:.18em;color:var(--muted);margin-top:8px;text-transform:uppercase}
+
+	/* P4 tools — field band */
+	.p4{background:var(--ink);color:#e2e8f0}
+	.p4 .tag{color:var(--sky-l)} .p4 .tag::before{background:var(--sky-l)}
+	.p4 .h{color:#fff} .p4 .p{color:#94a3b8}
+	.tools{display:flex;gap:16px;margin-top:36px;overflow:hidden}
+	.tools img{width:150px;height:84px;object-fit:cover;border:1px solid #334155}
+
+	/* P5 explore */
+	.p5 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:36px}
+	.card{border:1px solid var(--line);padding:26px;background:#fff}
+	.card .dot{width:12px;height:12px;border-radius:50%;margin-bottom:16px}
+	.card h4{font-size:21px;font-weight:700}
+	.card p{font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:var(--muted);margin-top:10px}
+
+	/* P6 closing */
+	.p6{background:var(--sky);color:#fff;text-align:center;padding:110px 96px}
+	.p6 .h{color:#fff;font-size:72px}
+	.p6 .p{color:#e0f2fe;margin:24px auto 0}
+	.p6 .btn{display:inline-block;margin-top:40px;border:2px solid #fff;padding:16px 44px;font-family:var(--mono);font-size:17px;letter-spacing:.2em;text-transform:uppercase}
+</style>
+</head>
+<body>
+	<!-- 01 HERO — poster -->
+	<section class="panel p1">
+		<div class="left">
+			<div class="tag">01 / Hero — poster composition</div>
+			<h2 class="head">作る人の、<br>記録。</h2>
+			<img class="mark" style="margin-top:34px" src="../_assets/sitemark.svg" alt="">
+			<p class="mono-sm" style="margin-top:26px">木村友亮 / samuido — developer &amp; creator</p>
+		</div>
+		<div class="right">
+			<div class="plate"><img src="../_assets/covers/seishun.webp" alt=""><div class="cap"><span>SEISHUN</span><span>VIDEO · 2026</span></div></div>
+			<div class="plate"><img src="../_assets/covers/ty-plus.webp" alt=""><div class="cap"><span>TY-PLUS</span><span>DEVELOP · 2026</span></div></div>
+		</div>
+	</section>
+
+	<!-- 02 SELECTED WORKS -->
+	<section class="panel p2">
+		<div class="tag">02 / Selected works — evidence band</div>
+		<h2 class="h">作ったものが、<br>そのまま証拠。</h2>
+		<div class="row">
+			<div class="plate"><img src="../_assets/covers/propose-1.webp" alt=""><div class="cap"><span>PROPOSE</span><span>VIDEO</span></div></div>
+			<div class="plate"><img src="../_assets/covers/pomodoroom.webp" alt=""><div class="cap"><span>POMODOROOM</span><span>DEVELOP</span></div></div>
+			<div class="plate"><img src="../_assets/covers/liteglow.webp" alt=""><div class="cap"><span>LITEGLOW</span><span>DEVELOP</span></div></div>
+			<div class="plate"><img src="../_assets/covers/kosen-fes-2025.webp" alt=""><div class="cap"><span>KOSEN-FES</span><span>VIDEO</span></div></div>
+		</div>
+	</section>
+
+	<!-- 03 NOW -->
+	<section class="panel p3">
+		<div class="tag">03 / Now — data panel</div>
+		<h2 class="h">今、動いているもの。</h2>
+		<p class="p">my-web-2026 の再構築、Tastile の multi-client 開発、After Effects 向けツールの継続開発。状態は隠さず、数字と一覧で見せる。</p>
+		<div class="stats">
+			<div class="stat"><div class="n">74</div><div class="l">Published works</div></div>
+			<div class="stat"><div class="n">15</div><div class="l">Hosted tools</div></div>
+			<div class="stat"><div class="n">2026</div><div class="l">Current focus</div></div>
+			<div class="stat"><div class="n">4</div><div class="l">Facets</div></div>
+		</div>
+	</section>
+
+	<!-- 04 TOOLS -->
+	<section class="panel p4">
+		<div class="tag">04 / Tools — dark field</div>
+		<h2 class="h">ブラウザで動く、15 の道具。</h2>
+		<p class="p">配布して終わりではなく、使われ続ける形まで作る。各 tool は独立した preview を持つ。</p>
+		<div class="tools">
+			<img src="../_assets/tool-previews/pomodoro.webp" alt="">
+			<img src="../_assets/tool-previews/qr-generator.webp" alt="">
+			<img src="../_assets/tool-previews/color-palette.webp" alt="">
+			<img src="../_assets/tool-previews/svg2tsx.webp" alt="">
+			<img src="../_assets/tool-previews/readmark.webp" alt="">
+			<img src="../_assets/tool-previews/text-counter.webp" alt="">
+			<img src="../_assets/tool-previews/mic-level.webp" alt="">
+			<img src="../_assets/tool-previews/history-quiz.webp" alt="">
+		</div>
+	</section>
+
+	<!-- 05 EXPLORE -->
+	<section class="panel p5">
+		<div class="tag">05 / Explore — facet index</div>
+		<h2 class="h">探す入口は、四つの facet。</h2>
+		<div class="grid">
+			<div class="card"><div class="dot" style="background:var(--pink)"></div><h4>Design</h4><p>IDENTITY / PRINT / ICON</p></div>
+			<div class="card"><div class="dot" style="background:var(--cyan)"></div><h4>Code</h4><p>WEB / TOOL / PLUGIN</p></div>
+			<div class="card"><div class="dot" style="background:var(--yellow)"></div><h4>Writing</h4><p>MOTION / PV / TEXT</p></div>
+			<div class="card"><div class="dot" style="background:var(--indigo)"></div><h4>Tool</h4><p>APP / UTILITY / WEB</p></div>
+		</div>
+	</section>
+
+	<!-- 06 CLOSING -->
+	<section class="panel p6">
+		<div class="tag" style="color:#0369a1">06 / Closing — CTA field</div>
+		<h2 class="h">続きを、ここで。</h2>
+		<p class="p">About / Portfolio / Contact — どこから読んでも、この人の輪郭が見える。</p>
+		<div class="btn">Enter the archive →</div>
+	</section>
+</body>
+</html>

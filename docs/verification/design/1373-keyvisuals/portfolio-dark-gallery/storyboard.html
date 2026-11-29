@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>1373 KV — portfolio-dark-gallery — storyboard</title>
+<link rel="stylesheet" href="../_assets/fonts/fonts.css">
+<style>
+	:root{
+		--bg:#0a0b0e; --panel:#111317; --line:#191b21; --hair:#202122;
+		--ink:#e8eaf0; --mut:#8b9099; --sky-l:#7dd3fc; --sky:#0ea5e9;
+		--mono:ui-monospace,"SF Mono",Menlo,monospace;
+	}
+	*{margin:0;padding:0;box-sizing:border-box}
+	body{width:1560px;background:var(--bg);color:var(--ink);padding:56px 60px 80px;font-family:'Zen Kaku Gothic New','Noto Sans JP',sans-serif}
+	h1{font-size:34px;font-weight:700}
+	.sub{font-family:var(--mono);font-size:14px;letter-spacing:.2em;color:var(--mut);margin-top:10px;text-transform:uppercase}
+	.story{display:flex;flex-direction:column;gap:44px;margin-top:48px}
+	.frame{display:flex;gap:36px;align-items:flex-start}
+	.shot{width:660px;flex-shrink:0;border:1px solid var(--hair);background:var(--panel);position:relative;overflow:hidden}
+	.shot .inner{height:400px;padding:28px;display:flex;flex-direction:column;justify-content:space-between}
+	.note{flex:1;padding-top:8px}
+	.note .n{font-family:var(--mono);font-size:13px;letter-spacing:.24em;color:var(--sky-l)}
+	.note h3{font-size:26px;font-weight:700;margin-top:8px}
+	.note p{font-family:'Noto Sans JP';font-size:15px;line-height:1.8;color:var(--mut);margin-top:12px;max-width:560px}
+	.note .scroll{font-family:var(--mono);font-size:12px;letter-spacing:.16em;color:var(--mut);margin-top:14px}
+	.arrow{display:flex;align-items:center;gap:14px;margin:0 0 0 300px;color:var(--sky-l);font-family:var(--mono);font-size:12px;letter-spacing:.2em}
+	.arrow::after{content:"";width:180px;height:2px;background:var(--sky);position:relative}
+	.arrow::before{content:"";position:absolute;right:-2px;top:-6px;border:8px solid transparent;border-left-color:var(--sky);border-right:0}
+	.arrow span{margin-left:190px}
+	.count{display:flex;justify-content:center;gap:0;border:1px solid var(--hair);background:var(--panel);width:fit-content;margin:20px auto 0}
+	.count div{padding:10px 18px;border-right:1px solid var(--hair);font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--mut)}
+	.count div:last-child{border-right:0}
+	.count b{color:var(--sky-l);font-size:14px;margin-right:6px}
+	.bigplate{border:1px solid var(--hair);background:var(--panel);padding:8px;position:relative}
+	.bigplate .inner{border:1px solid var(--line);position:relative}
+	.bigplate img{width:100%;height:180px;object-fit:cover;display:block}
+	.bigplate .cap{position:absolute;left:0;right:0;bottom:0;padding:10px 12px;display:flex;justify-content:space-between;background:linear-gradient(180deg,transparent,rgba(10,11,14,.9))}
+	.bigplate .cap .no{font-family:var(--mono);font-size:11px;color:var(--sky-l);font-weight:700}
+	.bigplate .cap .t{font-family:var(--mono);font-size:9px;color:#cbd5e1}
+	.films{display:flex;gap:0;border:1px solid var(--hair)}
+	.film{flex:1;position:relative}
+	.film img{width:100%;height:90px;object-fit:cover;display:block}
+	.film .no{position:absolute;top:4px;left:4px;background:rgba(10,11,14,.85);border:1px solid var(--hair);font-family:var(--mono);font-size:8px;color:var(--sky-l);padding:2px 6px}
+	.film .perf{position:absolute;bottom:0;left:0;right:0;height:8px;background:url('../_assets/ornaments/perf.png') repeat-x;background-size:32px 8px;opacity:.5}
+	.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+	.cell .ph{border:1px solid var(--hair);background:var(--panel);padding:6px}
+	.cell img{width:100%;height:80px;object-fit:cover;display:block}
+	.cell .cap{font-family:var(--mono);font-size:8px;color:var(--mut);padding-top:4px;letter-spacing:.1em}
+	.wall{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+	.wall .cell .ph{border:1px solid var(--hair);background:var(--panel);padding:5px}
+	.wall .cell img{width:100%;height:60px;object-fit:cover;display:block}
+	.wall .cell .cap{font-family:var(--mono);font-size:8px;color:var(--mut);padding-top:4px}
+	.split{display:flex;gap:20px}
+	.split .m{flex:1;border:1px solid var(--hair);background:var(--panel);padding:8px;position:relative}
+	.split .m img{width:100%;height:140px;object-fit:cover;display:block}
+	.split .m .no{position:absolute;top:12px;left:12px;background:var(--bg);border:1px solid var(--hair);font-family:var(--mono);font-size:9px;color:var(--sky-l);padding:2px 7px}
+	.split .t{flex:1}
+	.split .t h4{font-size:19px;font-weight:700}
+	.split .t .mono{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--sky-l);margin-top:8px}
+	.split .t p{font-size:12px;line-height:1.7;color:var(--mut);margin-top:10px}
+</style>
+</head>
+<body>
+	<h1>PORTFOLIO — GAL-01「展示ケース」スクロール・ストーリーボード</h1>
+	<div class="sub">Direction: portfolio-dark-gallery · dark exhibition · spotlight plates + film strip · scroll = walking through a gallery</div>
+	<div class="story">
+
+		<div class="frame">
+			<div class="shot"><div class="inner" style="align-items:center;text-align:center;justify-content:center">
+				<div style="font-family:var(--mono);font-size:10px;letter-spacing:.28em;color:var(--sky-l)">PORTFOLIO — SELECTED WORKS</div>
+				<h2 style="font-size:38px;font-weight:700;margin-top:14px">展示中の<em style="font-style:normal;color:var(--sky-l)">74枚</em></h2>
+				<p style="font-family:'Noto Sans JP';font-size:13px;color:var(--mut);margin-top:12px">ソフトウェア・映像・デザイン — 作ったものは、公開して並べる。</p>
+				<div class="count"><div><b>74</b>PLATES</div><div><b>15</b>TOOLS</div><div><b>4</b>FACETS</div><div><b>2024—</b>ONGOING</div></div>
+			</div></div>
+			<div class="note">
+				<div class="n">FRAME 01 — exhibition header</div>
+				<h3>展示室の入口</h3>
+				<p>ダークな空間の中央に「展示中の74枚」。カウントは展示の内訳であり、数字がそのまま展示物の数になる。スッド・ライトの spot が上から差す。</p>
+				<div class="scroll">scroll ↓ 入口は短く、すぐ展示物へ</div>
+			</div>
+		</div>
+		<div class="arrow"><span>WALK IN</span></div>
+
+		<div class="frame">
+			<div class="shot"><div class="inner">
+				<div>
+					<div style="font-family:var(--mono);font-size:10px;letter-spacing:.24em;color:var(--sky-l)">02 — FEATURED</div>
+					<h2 style="font-size:22px;font-weight:700">スポットライトの下で。</h2>
+				</div>
+				<div class="bigplate">
+					<div class="inner"><img src="../_assets/covers/propose-2.webp" alt="">
+						<div class="cap"><span class="no">№ 041</span><span class="t">PROPOSE</span></div>
+					</div>
+				</div>
+			</div></div>
+			<div class="note">
+				<div class="n">FRAME 02 — featured spotlight</div>
+				<h3>一枚だけ照らす</h3>
+				<p>破線リングが「ここに注目」を示し、sky のスポットライトが作品を浮かせる。番号 041 が作品の住所 — index の中で唯一「展示中」の位置。</p>
+				<div class="scroll">scroll ↓ featured は sticky で一瞬残り、次の壁へ</div>
+			</div>
+		</div>
+		<div class="arrow"><span>SCROLL</span></div>
+
+		<div class="frame">
+			<div class="shot"><div class="inner">
+				<div>
+					<div style="font-family:var(--mono);font-size:10px;letter-spacing:.24em;color:var(--sky-l)">03 — FILM STRIP</div>
+					<h2 style="font-size:22px;font-weight:700">動画作品は、フィルムで。</h2>
+				</div>
+				<div>
+					<div class="films">
+						<div class="film"><img src="../_assets/covers/seishun-1.webp" alt=""><span class="no">№ 002</span><div class="perf"></div></div>
+						<div class="film"><img src="../_assets/covers/propose-1.webp" alt=""><span class="no">№ 040</span><div class="perf"></div></div>
+						<div class="film"><img src="../_assets/covers/kosen-fes-2025.webp" alt=""><span class="no">№ 015</span><div class="perf"></div></div>
+						<div class="film"><img src="../_assets/covers/reel-2024.webp" alt=""><span class="no">№ 008</span><div class="perf"></div></div>
+					</div>
+					<div style="height:8px;background:url('../_assets/ornaments/perf.png') repeat-x;background-size:32px 8px;opacity:.3;margin-top:2px"></div>
+				</div>
+				<div style="font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--mut)">VIDEO WORKS — FRAMES, NOT POSTERS</div>
+			</div></div>
+			<div class="note">
+				<div class="n">FRAME 03 — film strip</div>
+				<h3>動きの記録はフィルムで</h3>
+				<p>WRITING facet の作品は「動きの記録」なので、表紙ではなくフィルムコマとして見せる。パーフォレーションが上下に走り、映写の比喩がスクロールの物語になる。</p>
+				<div class="scroll">scroll ↓</div>
+			</div>
+		</div>
+		<div class="arrow"><span>SCROLL</span></div>
+
+		<div class="frame">
+			<div class="shot"><div class="inner">
+				<div>
+					<div style="font-family:var(--mono);font-size:10px;letter-spacing:.24em;color:var(--sky-l)">04 — FACET WALLS</div>
+					<h2 style="font-size:22px;font-weight:700">facet ごとの展示壁。</h2>
+				</div>
+				<div class="grid4">
+					<div class="cell"><div class="ph"><img src="../_assets/covers/design-001.webp" alt=""><div class="cap">№ 012 · 2025</div></div></div>
+					<div class="cell"><div class="ph"><img src="../_assets/covers/ty-plus.webp" alt=""><div class="cap">№ 002 · 2026</div></div></div>
+					<div class="cell"><div class="ph"><img src="../_assets/covers/pomodoroom.webp" alt=""><div class="cap">№ 004 · 2025</div></div></div>
+					<div class="cell"><div class="ph"><img src="../_assets/covers/nulloto-1.webp" alt=""><div class="cap">№ 003 · 2025</div></div></div>
+				</div>
+				<div style="font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--mut)">SAME PLATE GRAMMAR — ONLY THE DOT CHANGES</div>
+			</div></div>
+			<div class="note">
+				<div class="n">FRAME 04 — facet walls</div>
+				<h3>壁ごとに facet</h3>
+				<p>DESIGN / CODE / WRITING / TOOL の四壁。同じプレート文法で、facet 色はドットと見出しのみ — ダークな空間で彩度を節約し、作品の色を主役にする。</p>
+				<div class="scroll">scroll ↓</div>
+			</div>
+		</div>
+		<div class="arrow"><span>SCROLL</span></div>
+
+		<div class="frame">
+			<div class="shot" style="background:#111317"><div class="inner">
+				<div>
+					<div style="font-family:var(--mono);font-size:10px;letter-spacing:.24em;color:var(--sky-l)">05 — INDEX WALL</div>
+					<h2 style="font-size:22px;font-weight:700">残り全部、壁に。</h2>
+				</div>
+				<div class="wall">
+					<div class="cell"><div class="ph"><img src="../_assets/covers/homura.webp" alt=""><div class="cap">№ 022</div></div></div>
+					<div class="cell"><div class="ph"><img src="../_assets/covers/multislicer.webp" alt=""><div class="cap">№ 011</div></div></div>
+					<div class="cell"><div class="ph"><img src="../_assets/covers/reel-2024.webp" alt=""><div class="cap">№ 008</div></div></div>
+					<div class="cell"><div class="ph"><img src="../_assets/covers/ube-kosen-map.webp" alt=""><div class="cap">№ 009</div></div></div>
+					<div class="cell"><div class="ph"><img src="../_assets/covers/flashbeat-v02.webp" alt=""><div class="cap">№ 013</div></div></div>
+				</div>
+				<div style="font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--mut)">74 ENTRIES — THE WALL IS THE INDEX</div>
+			</div></div>
+			<div class="note">
+				<div class="n">FRAME 05 — index wall</div>
+				<h3>棚のような反復</h3>
+				<p>facet をまたいだ全件グリッド。ダークな壁に小さなプレートが等間隔で並ぶ — 展示室の棚のような反復リズムが「74 件ある」ことを体感させる。</p>
+				<div class="scroll">scroll ↓</div>
+			</div>
+		</div>
+		<div class="arrow"><span>SCROLL</span></div>
+
+		<div class="frame">
+			<div class="shot"><div class="inner">
+				<div>
+					<div style="font-family:var(--mono);font-size:10px;letter-spacing:.24em;color:var(--sky-l)">06 — NEXT ROOM</div>
+					<h2 style="font-size:22px;font-weight:700">展示室の次の部屋へ。</h2>
+				</div>
+				<div class="split">
+					<div class="m"><span class="no">№ 041</span><img src="../_assets/covers/propose-2.webp" alt=""></div>
+					<div class="t">
+						<h4>№ 041 — PROPOSE</h4>
+						<div class="mono">VIDEO PRODUCTION · 2025</div>
+						<p>videoframe を三点だけ抜き出し、動きの起承転結を静止画の編集として再構成する。</p>
+					</div>
+				</div>
+			</div>
+			</div></div>
+			<div class="note">
+				<div class="n">FRAME 06 — case study</div>
+				<h3>扉絵としての detail</h3>
+				<p>detail は「展示室の次の部屋」。cover が扉絵になり、index の暗がりの中で一枚だけ照らされる体験を detail でも続ける。</p>
+				<div class="scroll">end — footer は現行 mono 装飾を継続</div>
+			</div>
+		</div>
+	</div>
+</body>
+</html>

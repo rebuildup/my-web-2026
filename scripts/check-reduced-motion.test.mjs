@@ -81,6 +81,9 @@ test('parseReducedMotionBlocks finds the shipped blocks and keeps their line num
 		'engagement-step',
 		'melting-face',
 		'pet-reaction',
+		'spatial-melty',
+		'spatial-rise',
+		'spatial-ticker',
 	]);
 });
 

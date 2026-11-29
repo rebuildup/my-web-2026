@@ -1,11 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router';
 import type { HomeAdProject } from '../home/ads/placements';
-import type { HomeHeroWork } from '../home/hero';
 import { getPrivacyNoticeData } from '../home/privacy/load';
-import { getDiscordPresence } from '../home/public';
 import {
 	HOME_REACTIONS_TARGET,
 	HomePage,
+	type HomeToolItem,
+	type HomeWorkItem,
 	KNOWN_INCIDENTS,
 	SYSTEM_SERVICES,
 	getCurrentProjects,
@@ -16,10 +16,13 @@ import {
 	getHomeSystemStatus,
 	recordHomeHit,
 } from '../home/public';
-import { SelectedWorks, workMeta } from '../portfolio/components/SelectedWorks';
+import { getDiscordPresence } from '../home/public';
 import { listPortfolioProjects } from '../portfolio/public';
-import type { PortfolioProject } from '../portfolio/schema';
+import type { PortfolioFacet, PortfolioProject } from '../portfolio/schema';
 import { resolveSelectedWorks } from '../portfolio/selected';
+import { projectPeriodYear } from '../portfolio/views';
+import { FACET_LABEL } from '../portfolio/vocabulary';
+import { listToolIndexEntries } from '../tools/public';
 
 /**
  * TanStack Start route binding for the canonical home surface.
@@ -52,6 +55,7 @@ export const Route = createFileRoute('/')({
 			githubActivity,
 			discordPresence,
 			privacyNotice,
+			toolIndex,
 		] = await Promise.all([
 			getHomeSystemStatus(),
 			getHomeReactions({ data: { target: HOME_REACTIONS_TARGET } }),
@@ -85,6 +89,12 @@ export const Route = createFileRoute('/')({
 			// server-side so the registry (pending entries, evidence
 			// pointers) never enters the client bundle.
 			getPrivacyNoticeData(),
+			// Issue #1386 — the Tool Registry's public index for the
+			// specimen strip. Same degradation rule as the portfolio
+			// read: a registry outage must not take the home page down.
+			listToolIndexEntries()
+				.then((index) => index.available)
+				.catch(() => []),
 		]);
 		// Issue #1294 — resolved once so the Selected Works band and
 		// the hero's evidence rail (Issue #1339) read the same list.
@@ -115,18 +125,21 @@ export const Route = createFileRoute('/')({
 				.map(toHomeAdProject)
 				.filter((project): project is HomeAdProject => project !== null)
 				.slice(0, 4),
-			// Issue #1294 — the Selected Works band reads the portfolio
-			// obligation's committed selection (`selected.ts`) resolved
-			// against the same catalogue page. The route owns the
-			// composition edge: the loader ships the resolved rows and
-			// `HomeRoute` renders the SAME `SelectedWorks` component the
-			// /portfolio index uses, so the two surfaces cannot drift.
-			selectedProjects,
-			// Issue #1339 — the hero's evidence rail: the selection's
-			// lead entries that resolve a usable cover, mapped into the
-			// narrow `HomeHeroWork` shape. Same mapping rule as
-			// `toHomeAdProject`: no cover URL, no exhibit.
-			heroWorks: toHomeHeroWorks(selectedProjects),
+			// Issue #1386 — the poster-plate evidence: the resolved
+			// selection mapped into `HomeWorkItem`s (the same
+			// no-cover-no-exhibit rule as the retired hero rail),
+			// the three freshest works for the closing gate, and the
+			// per-facet counts for the index chips — all read from the
+			// SAME catalogue page, so the plates and the chips can
+			// never disagree about what is published.
+			works: selectedProjects.map(toHomeWorkItem).filter(isHomeWorkItem).slice(0, 8),
+			nextWorks: [...(portfolioProjects ?? [])]
+				.sort((a, b) => b.updatedAt - a.updatedAt)
+				.map(toHomeWorkItem)
+				.filter(isHomeWorkItem)
+				.slice(0, 3),
+			facetCounts: countFacets(portfolioProjects ?? []),
+			tools: toolIndex.map(toHomeToolItem).slice(0, 15),
 			// Issue #320 — Discord presence card from the D1 snapshot.
 			// Optional: degrades to unavailable when missing/stale.
 			discordPresence,
@@ -181,20 +194,7 @@ export const Route = createFileRoute('/')({
 
 function HomeRoute() {
 	const data = Route.useLoaderData();
-	return (
-		<HomePage
-			data={data}
-			selectedWorksBand={
-				data.selectedProjects.length > 0 ? (
-					// Home exhibits the SAME band over a shorter slice —
-					// one hierarchy, two placements. The agy review of
-					// PR #1299 rejected a second home-only presentation
-					// as layout whiplash (Issue #1294).
-					<SelectedWorks works={data.selectedProjects.slice(0, 6)} headingLevel="h2" />
-				) : null
-			}
-		/>
-	);
+	return <HomePage data={data} />;
 }
 
 /**
@@ -216,29 +216,77 @@ function toHomeAdProject(project: PortfolioProject): HomeAdProject | null {
 }
 
 /**
- * Selection rows → the hero rail's narrow exhibit shape (Issue
- * #1339). Up to three entries — the rail is evidence, not a second
- * catalogue — and only rows whose cover resolves a public URL: a
- * work without one is skipped, never rendered as a broken frame.
- * `meta` reuses the exhibition band's own provenance formatter
- * (`workMeta`) so the rail and the band can never disagree about
- * what "2025 — Video production" means.
+ * Facet → the field tone the poster grammar prints (Issue #1386).
+ * `other` has no approved field step of its own — it takes the
+ * neutral `field.tool` slot, the same posture the facet chips use.
  */
-function toHomeHeroWorks(projects: readonly PortfolioProject[]): HomeHeroWork[] {
-	const works: HomeHeroWork[] = [];
+const FACET_TONE = {
+	develop: 'code',
+	design: 'design',
+	video: 'writing',
+	other: 'tool',
+} as const satisfies Record<PortfolioFacet, HomeWorkItem['facetTone']>;
+
+function isHomeWorkItem(work: HomeWorkItem | null): work is HomeWorkItem {
+	return work !== null;
+}
+
+/**
+ * Project row → the poster plate's narrow shape. The cover is the
+ * same media the /portfolio index resolves (`isCover` first, then
+ * the first media row); a project whose media has no composed URL
+ * is not exhibitable and returns `null` — the #1385 defect class
+ * (mass broken covers) cannot re-enter through this mapper.
+ */
+function toHomeWorkItem(project: PortfolioProject): HomeWorkItem | null {
+	const media = project.media.find((m) => m.isCover) ?? project.media[0];
+	if (!media?.url) return null;
+	const facet: PortfolioFacet = project.facets[0] ?? 'other';
+	return {
+		slug: project.slug,
+		title: project.title,
+		summary: project.summary ?? null,
+		year: projectPeriodYear(project),
+		role: project.role,
+		facetTone: FACET_TONE[facet],
+		facetLabel: FACET_LABEL[facet],
+		coverUrl: media.url,
+		coverAlt: media.alt || project.title,
+		coverWidth: media.width,
+		coverHeight: media.height,
+	};
+}
+
+/** Published-work count per facet — membership counts, not rows. */
+function countFacets(projects: readonly PortfolioProject[]): Record<PortfolioFacet, number> {
+	const counts: Record<PortfolioFacet, number> = {
+		develop: 0,
+		video: 0,
+		design: 0,
+		other: 0,
+	};
 	for (const project of projects) {
-		if (works.length >= 3) break;
-		const media = project.media.find((m) => m.isCover) ?? project.media[0];
-		if (!media?.url) continue;
-		works.push({
-			slug: project.slug,
-			title: project.title,
-			meta: workMeta(project),
-			coverUrl: media.url,
-			coverAlt: media.alt || project.title,
-			coverWidth: media.width,
-			coverHeight: media.height,
-		});
+		for (const facet of project.facets) counts[facet] += 1;
 	}
-	return works;
+	return counts;
+}
+
+/**
+ * Tool index entry → the specimen strip's narrow shape. The
+ * preview follows the committed convention
+ * `public/tool-previews/<slug>.webp` — the same artefact set
+ * `scripts/capture-tool-previews.mjs` writes and the /tools index
+ * reads.
+ */
+function toHomeToolItem(entry: {
+	readonly slug: string;
+	readonly display_name: string;
+	readonly description_ja: string;
+}): HomeToolItem {
+	return {
+		slug: entry.slug,
+		name: entry.display_name,
+		description: entry.description_ja,
+		previewUrl: `/tool-previews/${entry.slug}.webp`,
+	};
 }

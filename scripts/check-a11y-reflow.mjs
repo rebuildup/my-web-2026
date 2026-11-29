@@ -561,6 +561,24 @@ export const SHIPPED_DECLARATION_EXCLUSIONS = [
 		reason:
 			'the key table is wider than the reflow budget on purpose: it lives inside the named ScrollRegion (`tableWrapStyle`), and that named scroll region is the contract that lets a wide table scroll instead of squeezing the page',
 	},
+	{
+		id: 'spatial-ticker-track',
+		file: 'src/editorial/spatial/ticker.tsx',
+		property: 'white-space',
+		value: 'nowrap',
+		occurrences: 1,
+		reason:
+			"the marquee ledger track is one unbreakable run by design: it lives inside the ticker band's `overflow: hidden`, so the loop can never widen the page — the clip is the contract, and every name it repeats is published by the sections it separates (the band is aria-hidden chrome)",
+	},
+	{
+		id: 'spatial-station-label',
+		file: 'src/editorial/spatial/station.tsx',
+		property: 'white-space',
+		value: 'nowrap',
+		occurrences: 1,
+		reason:
+			'the station label is a short fixed code (`H.02 — EVIDENCE`) that must not break inside the mono run; the mark is aria-hidden decorative chrome, rendered only at `lg` and up where the measure fits it',
+	},
 ];
 
 /**

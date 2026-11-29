@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { Badge } from '../../editorial/primitives/Badge';
 import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
@@ -242,6 +243,14 @@ const EXPLORE_DESTINATION_LIMIT = 12;
 export interface ExploreSectionProps {
 	/** Base date (`YYYY-MM-DD`) promotion windows are evaluated against. */
 	readonly today: string;
+	/**
+	 * Issue #1386 — an optional band rendered between the section
+	 * heading and the destination grid (the poster-plate facet
+	 * chips that index `/portfolio` by classification). The slot
+	 * carries presentation only; the grid contract — card order,
+	 * planned line, VisitTrail — is unchanged.
+	 */
+	readonly facetIndex?: ReactNode;
 }
 
 /**
@@ -249,7 +258,7 @@ export interface ExploreSectionProps {
  * `observedAt` the status tiles use, so a promotion boundary and the
  * page's "now" can never disagree.
  */
-export function ExploreSection({ today }: ExploreSectionProps) {
+export function ExploreSection({ today, facetIndex }: ExploreSectionProps) {
 	const rows = selectGuideRows(GUIDE_LEDGER, today);
 	// The ledger is the authored curation; the slice is the hard bound
 	// the C-8 contract asks every public enumeration to declare. If the
@@ -268,6 +277,7 @@ export function ExploreSection({ today }: ExploreSectionProps) {
 				titleEn="Site guide"
 				description="このサイトの行き先を、内容の分類ごとの面で並べています。各カードの色面はその行き先の内容分類を示し、点線の別線はサイトの外へ出る拠点です。"
 			/>
+			{facetIndex}
 			{/* Issue #1135 — the cards sit on the row's TOP edge. A grid
 			    item is stretched to its row's height by default, so the
 			    shortest card of a row ran its colour field far below its

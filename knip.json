@@ -22,6 +22,8 @@
 	"ignoreExportsUsedInFile": true,
 	"ignoreIssues": {
 		"docs/verification/github-profile/v11/proto-gen6-approved.mjs": ["files"],
+		"docs/verification/design/1379-spatial/tools/**": ["files"],
+		"docs/verification/design/1386-compare/tools/**": ["files"],
 		"src/vendor/**": [
 			"files",
 			"exports",

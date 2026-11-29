@@ -931,6 +931,49 @@
 			"publication": "published",
 			"ownerConfirmation": "unconfirmed",
 			"externalHosts": []
+		},
+		{
+			"id": "spatial-print-ornaments",
+			"kind": "image",
+			"title": "spatial paper-grain overlay（grain.png）",
+			"summary": "poster-plate / field-ledger spatial compositions（Issue #1386、src/editorial/spatial/）の紙目オーバーレイ。docs/verification/design/1373-keyvisuals/_assets/ornaments/grain.png と同バイトで、1373 README が記録する PIL 生成テクスチャを public/spatial/ へ昇格させたもの。",
+			"covers": ["public/spatial/grain.png"],
+			"publicPaths": ["/spatial/grain.png"],
+			"origin": "repository-generated",
+			"rightsHolder": "rebuildup",
+			"license": {
+				"spdx": "MIT",
+				"redistribution": "bundled",
+				"attributionRequired": false,
+				"attributionText": null,
+				"attributionDeliveredAt": null,
+				"conditions": [
+					"生成元はリポジトリ内の PIL 手順（docs/verification/design/1373-keyvisuals/README.md の ornaments 記録）。リポジトリの LICENSE (MIT) で配布。"
+				]
+			},
+			"verification": {
+				"method": "repository-evidence",
+				"checkedOn": "2026-11-29",
+				"note": "1373-keyvisuals README が ornaments を PIL 生成と記録しており、ファイルは docs 側原本と同バイト。"
+			},
+			"evidence": [
+				{
+					"kind": "repository-file",
+					"path": "LICENSE",
+					"sha256": "5b250fafdf2626580f8669360151dd1ab0f7712398452393751e684da3978e6d"
+				},
+				{
+					"kind": "repository-file",
+					"path": "docs/verification/design/1373-keyvisuals/README.md"
+				},
+				{
+					"kind": "repository-file",
+					"path": "docs/verification/design/1373-keyvisuals/_assets/ornaments/grain.png"
+				}
+			],
+			"publication": "published",
+			"ownerConfirmation": "unconfirmed",
+			"externalHosts": []
 		}
 	]
 }

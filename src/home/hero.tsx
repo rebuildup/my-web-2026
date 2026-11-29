@@ -273,7 +273,13 @@ export function Hero({ works }: { works?: readonly HomeHeroWork[] }) {
 					>
 						Personal site
 					</p>
-					<h1 id="hero-title" className={css({ margin: '0' })}>
+					{/* Issue #1386 — this component is retired from the page
+					    composition (the composer owns the single page `h1`);
+					    the heading is demoted so the home page unit keeps
+					    exactly one `h1` while this specimen stays renderable
+					    in Storybook. `aria-labelledby="hero-title"` still
+					    names the section. */}
+					<h2 id="hero-title" className={css({ margin: '0' })}>
 						{/* Issue #1135 — the identity mark was a 94 px sticker
 						    above a 32 px statement: the page's only identity
 						    asset read as an ornament and the statement carried
@@ -282,7 +288,7 @@ export function Hero({ works }: { works?: readonly HomeHeroWork[] }) {
 						    element, in that order. */}
 						<SiteMark className={css({ height: '20', width: 'auto' })} />
 						<span className={css({ srOnly: true })}>my-web-2026</span>
-					</h1>
+					</h2>
 					<p
 						lang="ja"
 						className={css({

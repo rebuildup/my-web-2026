@@ -1,5 +1,5 @@
 export { HomePage } from './composer';
-export type { HomePageData } from './composer';
+export type { HomePageData, HomeToolItem, HomeWorkItem } from './composer';
 export { getCurrentProjects } from './current/load';
 export {
 	addHomeReaction,

@@ -155,8 +155,12 @@ export const PAGE_UNITS = [
 	{
 		id: 'about',
 		kind: 'page',
-		files: ['src/routes/about.tsx', 'src/about/components/AboutPage.tsx'],
-		note: 'the approved person identity surface',
+		files: [
+			'src/routes/about.tsx',
+			'src/about/components/AboutPage.tsx',
+			'src/about/components/AboutHero.tsx',
+		],
+		note: 'the approved person identity surface; the entry `<h1>` lives in AboutHero (the page-specific hero variant, not the shared PageHero)',
 	},
 	{
 		id: 'links',
@@ -187,12 +191,26 @@ export const PAGE_UNITS = [
 		kind: 'page',
 		files: ['src/routes/keyboard.tsx', 'src/keyboard/components/**'],
 		note: 'the read-only keyboard-layout reference',
+		// `KeyboardPage.tsx` carries two hero implementations in
+		// exclusive branches: `StatementHero` (a `PageHero`, used when
+		// no diagram target resolves) and the ready-state `KeyboardHero`
+		// (a literal `<h1>` above the poster diagram). Exactly one
+		// renders per page load, so the page still has one `<h1>` —
+		// the static scan cannot see the branch, and the exemption
+		// records why the count of two is not a defect.
+		exemptRules: [
+			{
+				rule: 'page-multiple-h1',
+				reason:
+					'the two h1 sources are mutually exclusive hero branches in KeyboardPage.tsx (StatementHero vs the ready-state KeyboardHero); only one renders per page load',
+			},
+		],
 	},
 	{
 		id: 'now',
 		kind: 'page',
-		files: ['src/routes/now.tsx', 'src/home/current/CurrentProjects.tsx'],
-		note: 'the full current-project enumeration; its h1 lives in the route (Issue #1185)',
+		files: ['src/routes/now.tsx', 'src/routes/now/**', 'src/home/current/CurrentProjects.tsx'],
+		note: 'the full current-project enumeration; its h1 lives in the route (Issue #1185) and in the colocated NowHero variant (Issue #1340)',
 	},
 	{
 		id: 'portfolio-list',
@@ -335,6 +353,14 @@ export const SECTION_HEADING_PRIMITIVE = 'src/editorial/primitives/SectionHeadin
  * like it had no title.
  */
 export const PAGE_HERO_PRIMITIVE = 'src/editorial/primitives/PageHero.tsx';
+
+/**
+ * The copy block `PageHero` delegates its title to (Issue #1338). The
+ * primitive renders no heading element of its own — the `<h1>` lives
+ * in `HeroCopy` — so the gate follows the delegation one level rather
+ * than declaring every `<PageHero …>` call title-less.
+ */
+export const PAGE_HERO_COPY_PRIMITIVE = 'src/editorial/hero/copy.tsx';
 
 /**
  * The rule the gate reports when the FIXTURES no longer demonstrate
@@ -824,7 +850,18 @@ export function collectEvidence({
 	let heroLevel = null;
 	let heroNote = null;
 	try {
-		heroLevel = readPrimitiveHeadingLevel(readFile(PAGE_HERO_PRIMITIVE));
+		const pageHeroSource = readFile(PAGE_HERO_PRIMITIVE);
+		heroLevel = readPrimitiveHeadingLevel(pageHeroSource);
+		if (heroLevel === null && /<HeroCopy(?=[\s>])/.test(stripComments(pageHeroSource))) {
+			// Issue #1338 — the `<h1>` moved into the shared copy block;
+			// follow the delegation so the gate keeps modelling the
+			// level the page actually renders.
+			const copyLevel = readPrimitiveHeadingLevel(readFile(PAGE_HERO_COPY_PRIMITIVE));
+			if (copyLevel !== null) {
+				heroLevel = copyLevel;
+				heroNote = `${PAGE_HERO_PRIMITIVE} renders no heading element itself; its title comes from ${PAGE_HERO_COPY_PRIMITIVE} (level ${copyLevel})`;
+			}
+		}
 		if (heroLevel === null) {
 			heroNote = `${PAGE_HERO_PRIMITIVE} renders no heading element; its calls are not counted`;
 		}

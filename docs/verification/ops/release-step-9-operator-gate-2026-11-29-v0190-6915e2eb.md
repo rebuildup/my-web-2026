@@ -96,7 +96,10 @@ v0.18.1 と同一の advisory=5（`UNEXPECTED` の運用 secret 5 件は契約�
 - #1359（SVG 内 CSS アニメーション）・#1314（SVG 描画変更）は
   いずれも Worker コードと生成 SVG のみで、secret・binding・
   外部 API 呼出の契約面に変更を持ち込まない
-- 事前生成 SVG は ingest 時にのみ生成され、GET は保存 bytes を
-  返す。deploy 直後は旧 renderer の保存物が残り得るが、
+- 事前生成 SVG は ingest 時に生成され、GET は保存 bytes を
+  優先して返す。ただし保存物がない場合・`?grid=1` の場合・
+  presence の `fresh-until` 期限切れの場合は GET が live render
+  に切り替わる（cache miss でも描画処理は走り得る）。
+  deploy 直後に旧 renderer の保存物が残り得る点は同じで、
   `fresh-until`（presence のみ）と次回 ingest で自然に更新される
   設計（`docs/domain/github-profile-data.md` §7.2）。

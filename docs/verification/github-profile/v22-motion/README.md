@@ -52,14 +52,23 @@ document 遷移を採用した理由は 2 つ:
 
 ## 再現
 
-```
-# SVG 再 render（esbuild bundle → node）
-node .tmp/motion-1359/build.mjs   # render.mjs を再生成
-for t in dark light; do for l in desktop mobile; do
-  node .tmp/motion-1359/render.mjs .tmp/motion-1359/after $t $l
-done; done
+撮影に使った harness（`entry.ts` の fixture + render driver、
+`build.mjs` の esbuild bundle、`sheets.mjs` の Playwright
+contact-sheet 生成）は **session-local の `.tmp/motion-1359/`**
+に置かれ、gitignore 規約により repo には含まれない（v23-visual
+と同じ運用）。クリーン checkout では以下の手順で再構成する:
 
-# contact sheet 再生成（要 http server on :18923 が
-# .tmp/motion-1359 を serve していること）
-node .tmp/motion-1359/sheets.mjs
-```
+1. fixture + driver: `composeBand1Model` / `composeBand2Model` /
+   `renderBand1Svg` / `renderBand2Svg` / `renderVitalsSvg` /
+   `renderTopLangsSvg` を `bands.test.ts` の `FULL_STATS` /
+   `band1()` / `band2()` と同等の実データ fixture で呼び、
+   4 surface × 2 theme × 2 layout の SVG を書き出す
+   （esbuild 等で TS → ESM bundle して node 実行。bundle 対象は
+   `src/http/github-profile/` の純粋 render 経路のみ）。
+2. frame capture: 各 SVG を **top-level document**（`file://`
+   直接遷移）で Playwright Chromium に開き、load 後
+   60/260/560/960/1460ms と `reducedMotion: 'reduce'` context で
+   screenshot（`<img>` ではなく document 遷移である理由は上記
+   「撮影方法」参照）。
+3. contact sheet: 6 frame（5 motion + reduce）を canvas で
+   横並びタイル化。

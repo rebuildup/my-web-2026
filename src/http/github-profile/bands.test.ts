@@ -404,9 +404,10 @@ describe('renderBand2Svg', () => {
 /**
  * Entrance-motion contract (Issue #1359, visual doc §27): every
  * standalone profile surface embeds one `<style>` + `@keyframes`
- * block, animates each element once with `backwards forwards`
- * fill, keeps base presentation at the final state, and dies
- * instantly under `prefers-reduced-motion: reduce`.
+ * block, animates each element once with `both` fill (backwards +
+ * forwards — the only valid single keyword covering both phases),
+ * keeps base presentation at the final state, and dies instantly
+ * under `prefers-reduced-motion: reduce`.
  */
 describe('entrance motion (§27)', () => {
 	const surfaces: Record<string, () => string> = {
@@ -430,22 +431,25 @@ describe('entrance motion (§27)', () => {
 				}
 			});
 
-			it('uses backwards forwards fill and never iterates', () => {
+			it('uses both fill and never iterates', () => {
 				expect(svg).not.toContain('infinite');
 				// the fill mode rides the `animation-fill-mode` LONGHAND:
 				// Blink's SVG-as-image CSS parser drops a shorthand carrying
-				// two fill-mode keywords (`... backwards forwards`), so the
-				// shorthand must stay fill-free and every role rule pairs it
-				// with the longhand declaration
+				// two fill-mode keywords, so the shorthand must stay
+				// fill-free. `both` is the single valid keyword covering
+				// backwards (delay) + forwards (end-state) — the earlier
+				// `backwards forwards` pair was an invalid declaration
+				// that browsers dropped entirely (Issue #1370)
 				const anims = svg.match(/animation:gp-[a-z]+[^;}"']*/g) ?? [];
 				expect(anims.length).toBeGreaterThan(0);
 				for (const a of anims) {
 					expect(a).not.toContain('backwards');
 					expect(a).not.toContain('forwards');
 				}
-				const fills = svg.match(/animation-fill-mode:backwards forwards/g) ?? [];
+				const fills = svg.match(/animation-fill-mode:both/g) ?? [];
 				expect(fills.length).toBe(6); // one per role rule
-				expect(svg).toContain('animation-fill-mode:backwards forwards');
+				expect(svg).toContain('animation-fill-mode:both');
+				expect(svg).not.toContain('animation-fill-mode:backwards');
 			});
 
 			it('carries the reduced-motion kill-switch for every role', () => {

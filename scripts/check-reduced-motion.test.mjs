@@ -538,3 +538,39 @@ test('selfContainedStylesheetOptOut requires the media block to name every anima
 		true,
 	);
 });
+
+test('selfContainedStylesheetOptOut rejects non-reduce and misattributed kill rules (Issue #1370)', async () => {
+	// `no-preference` disables nothing for reduce users — not an opt-out.
+	const noPreference = `export const STYLE = \`<style>
+.a{animation:k-a .4s ease}
+@media (prefers-reduced-motion:no-preference){.a{animation:none!important}}
+</style>\`;`;
+	assert.equal(selfContainedStylesheetOptOut(noPreference), false);
+	// A kill rule for a DIFFERENT class does not cover the animated one.
+	const wrongClass = `export const STYLE = \`<style>
+.a{animation:k-a .4s ease}
+.b{opacity:.5}
+@media (prefers-reduced-motion:reduce){.b{animation:none!important}}
+</style>\`;`;
+	assert.equal(selfContainedStylesheetOptOut(wrongClass), false);
+	// `animation: none` outside the media block is not a reduce opt-out.
+	const outsideKill = `export const STYLE = \`<style>
+.a{animation:k-a .4s ease}
+.a{animation:none}
+@media (prefers-reduced-motion:reduce){.a{opacity:1}}
+</style>\`;`;
+	assert.equal(selfContainedStylesheetOptOut(outsideKill), false);
+	// A class name that is only a PREFIX of the killed class must not match.
+	const prefix = `export const STYLE = \`<style>
+.a{animation:k-a .4s ease}
+.a-extra{opacity:.5}
+@media (prefers-reduced-motion:reduce){.a-extra{animation:none!important}}
+</style>\`;`;
+	assert.equal(selfContainedStylesheetOptOut(prefix), false);
+	// The bare `(prefers-reduced-motion)` feature (true under reduce) qualifies.
+	const bare = `export const STYLE = \`<style>
+.a{animation:k-a .4s ease}
+@media (prefers-reduced-motion){.a{animation:none!important}}
+</style>\`;`;
+	assert.equal(selfContainedStylesheetOptOut(bare), true);
+});

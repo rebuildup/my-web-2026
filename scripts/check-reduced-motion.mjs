@@ -475,20 +475,53 @@ export function declaresPreferenceProp(code, propName) {
  */
 export function selfContainedStylesheetOptOut(regionText) {
 	const source = stripComments(regionText);
-	const mediaAt = source.search(/@media\s*\([^)]*prefers-reduced-motion[^)]*\)/);
-	if (mediaAt === -1) return false;
-	const tail = source.slice(mediaAt);
-	if (!/\banimation\s*:\s*none\b/.test(tail)) return false;
+	// 1. Find @media blocks whose prelude is a REDUCE condition.
+	//    `prefers-reduced-motion:no-preference` must NOT qualify —
+	//    it disables nothing for reduce users (Issue #1370).
+	const reduceRanges = [];
+	const mediaRe = /@media\s*([^{]+)\{/g;
+	let mediaMatch = mediaRe.exec(source);
+	while (mediaMatch !== null) {
+		const prelude = mediaMatch[1];
+		const isReduce =
+			/\(\s*prefers-reduced-motion\s*:\s*reduce\s*\)/.test(prelude) ||
+			/\(\s*prefers-reduced-motion\s*\)/.test(prelude);
+		const blockStart = mediaRe.lastIndex;
+		let depth = 1;
+		let i = blockStart;
+		while (i < source.length && depth > 0) {
+			if (source[i] === '{') depth += 1;
+			else if (source[i] === '}') depth -= 1;
+			i += 1;
+		}
+		if (isReduce) reduceRanges.push([blockStart, i]);
+		mediaRe.lastIndex = i;
+		mediaMatch = mediaRe.exec(source);
+	}
+	if (reduceRanges.length === 0) return false;
+	const inReduceBlock = (idx) => reduceRanges.some(([a, b]) => idx >= a && idx < b);
+	// 2. The reduce block(s) must actually disable animation.
+	const killText = reduceRanges.map(([a, b]) => source.slice(a, b)).join('\n');
+	if (!/\banimation\s*:\s*none\b/.test(killText)) return false;
+	// 3. Every class carrying an `animation` declaration OUTSIDE the
+	//    reduce blocks needs its own `animation: none` rule inside a
+	//    reduce block — a kill rule for a different class, a rule
+	//    outside the media block, or a prefix-colliding class name
+	//    must not certify the opt-out (Issue #1370).
 	const animatedClasses = new Set();
 	const classRule = /\.([A-Za-z_][\w-]*)\s*\{[^{}]*\banimation\s*:/g;
-	let match = classRule.exec(source);
-	while (match !== null) {
-		animatedClasses.add(match[1]);
-		match = classRule.exec(source);
+	let classMatch = classRule.exec(source);
+	while (classMatch !== null) {
+		if (!inReduceBlock(classMatch.index)) animatedClasses.add(classMatch[1]);
+		classMatch = classRule.exec(source);
 	}
 	if (animatedClasses.size === 0) return false;
 	for (const name of animatedClasses) {
-		if (!tail.includes(`.${name}`)) return false;
+		const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+		const killRule = new RegExp(`\\.${escaped}(?![\\w-])[^{}]*\\{[^{}]*\\banimation\\s*:\\s*none`);
+		if (!reduceRanges.some(([a, b]) => killRule.test(source.slice(a, b)))) {
+			return false;
+		}
 	}
 	return true;
 }

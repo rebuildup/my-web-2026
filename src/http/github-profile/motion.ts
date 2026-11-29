@@ -58,12 +58,12 @@ const EASE = 'cubic-bezier(.22,1,.36,1)';
  * standalone SVG, so no cross-document collision is possible.
  */
 export const ENTRANCE_STYLE = `<style>
-.gp-rise{animation:gp-rise .45s ${EASE};animation-fill-mode:backwards forwards}
-.gp-fade{animation:gp-fade .45s ${EASE};animation-fill-mode:backwards forwards}
-.gp-pop{transform-box:fill-box;transform-origin:50% 50%;animation:gp-pop .45s ${EASE};animation-fill-mode:backwards forwards}
-.gp-settle{animation:gp-settle .45s ${EASE};animation-fill-mode:backwards forwards}
-.gp-drawx{transform-box:fill-box;transform-origin:0 50%;animation:gp-drawx .7s linear;animation-fill-mode:backwards forwards}
-.gp-drawy{transform-box:fill-box;transform-origin:50% 100%;animation:gp-drawy .7s linear;animation-fill-mode:backwards forwards}
+.gp-rise{animation:gp-rise .45s ${EASE};animation-fill-mode:both}
+.gp-fade{animation:gp-fade .45s ${EASE};animation-fill-mode:both}
+.gp-pop{transform-box:fill-box;transform-origin:50% 50%;animation:gp-pop .45s ${EASE};animation-fill-mode:both}
+.gp-settle{animation:gp-settle .45s ${EASE};animation-fill-mode:both}
+.gp-drawx{transform-box:fill-box;transform-origin:0 50%;animation:gp-drawx .7s linear;animation-fill-mode:both}
+.gp-drawy{transform-box:fill-box;transform-origin:50% 100%;animation:gp-drawy .7s linear;animation-fill-mode:both}
 @keyframes gp-rise{from{opacity:0;transform:translateY(6px)}}
 @keyframes gp-fade{from{opacity:0}}
 @keyframes gp-pop{from{opacity:0;transform:scale(.6)}}

@@ -17,7 +17,7 @@ import {
 
 const USER_ID = '123456789012345678';
 
-function fakeDb(payloads: Record<string, unknown>): D1Database {
+function fakeDb(payloads: Record<string, unknown>, failTables: readonly string[] = []): D1Database {
 	return {
 		prepare(sql: string) {
 			return {
@@ -32,6 +32,7 @@ function fakeDb(payloads: Record<string, unknown>): D1Database {
 							: sql.includes('github_stats_snapshot')
 								? 'github_stats_snapshot'
 								: null;
+					if (table && failTables.includes(table)) throw new Error('d1 unavailable');
 					const payload = table ? payloads[table] : undefined;
 					return payload === undefined
 						? null
@@ -253,6 +254,37 @@ describe('refreshRenderedSurfaces', () => {
 		const result = await refreshRenderedSurfaces(env, ['vitals']);
 		expect(result.stored).toBe(0);
 		expect(result.failed).toEqual(['vitals']);
+	});
+
+	it('skips surfaces whose snapshot READ failed instead of storing degraded bytes (Issue #1370)', async () => {
+		const { bucket, objects } = fakeBucket();
+		const env = {
+			DB: fakeDb(
+				{
+					github_activity_snapshot: ACTIVITY,
+					discord_presence_snapshot: PRESENCE,
+					github_stats_snapshot: STATS,
+				},
+				['github_stats_snapshot'],
+			),
+			MEDIA: bucket,
+			DISCORD_PRESENCE_USER_ID: USER_ID,
+		};
+		const result = await refreshRenderedSurfaces(env, [
+			'vitals',
+			'top-languages',
+			'activity-map',
+			'identity',
+			'presence',
+		]);
+		// stats read failed → its dependents skip; activity/presence reads
+		// succeeded → activity-map + presence still store.
+		expect([...result.failed].sort()).toEqual(['identity', 'top-languages', 'vitals']);
+		expect(result.stored).toBe(5); // activity-map ×4 + presence ×1
+		expect(objects.has(`${RENDERED_PREFIX}activity-map/dark-desktop.svg`)).toBe(true);
+		expect(objects.has(`${RENDERED_PREFIX}presence/default.svg`)).toBe(true);
+		expect(objects.has(`${RENDERED_PREFIX}vitals/dark-desktop.svg`)).toBe(false);
+		expect(objects.has(`${RENDERED_PREFIX}identity/dark-desktop.svg`)).toBe(false);
 	});
 
 	it('is a no-op without a usable MEDIA binding', async () => {

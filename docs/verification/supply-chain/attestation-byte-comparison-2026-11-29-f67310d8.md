@@ -40,6 +40,13 @@ pnpm run artifact:bytes:check \
 
 - Phase A（candidate `fbfeb433`）と Phase B（tag target `f67310d8`）の
   digest が一致したため、freeze 後に merge された差分（release 記録
-  docs のみ）が shipped bytes に影響しないことを byte 照合で確認した。
+  docs のみ）が CI Build Output の bytes に影響しないことを byte 照合で
+  確認した。照合対象は GitHub Actions が保持する Build Output であり、
+  Cloudflare にデプロイされた bytes は attestation の対象外（未検証）
+  である — これは Phase A 記録および release.md §9.1 の契約どおり。
 - GitHub Release assets: `sbom.cdx.json` + `artifact-attestation-v0.18.1.json`
-  （Phase B manifest、tag target commit の run 由来）。
+  （Phase B manifest、tag target commit の run 由来）。公開 asset と
+  CI run の manifest は byte 一致を確認済み
+  （`cmp` MATCH、2026-11-29）。初回 upload 時に asset 名が
+  `attestation-v0.18.1.json` となっていたため規約名へ付け替えた
+  （内容は同一、CodeRabbit review 指摘への対応）。

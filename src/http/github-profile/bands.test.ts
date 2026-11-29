@@ -505,3 +505,80 @@ describe('entrance motion (§27)', () => {
 		}
 	});
 });
+
+/**
+ * §28 visual anatomy (Issue #1314 remaining scope): per-surface
+ * motif icons, semantic metric colors, number/label grouping,
+ * meter tracks, table ruling and the pulse calendar grid. These
+ * pins keep the improvements from silently regressing.
+ */
+describe('visual anatomy (§28)', () => {
+	it('vitals: every metric icon carries its semantic swatch', () => {
+		const svg = renderVitalsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS });
+		// dark palette: streak orange, contributions+commits accent,
+		// PRs purple, issues green, stars pink (WatchEvent hue)
+		for (const c of ['#d29922', '#58a6ff', '#bc8cff', '#3fb950', '#f778ba']) {
+			expect(svg).toContain(`stroke="${c}"`);
+		}
+	});
+
+	it('vitals: the label stacks under the numeral, not the icon', () => {
+		const svg = renderVitalsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS });
+		// first cell: icon at x=24, numeral AND label both at x=46
+		expect(svg).toMatch(/<text x="46"[^>]*><tspan[^>]*>204<\/tspan>/);
+		expect(svg).toMatch(/<text x="46"[^>]*>streak<\/text>/);
+	});
+
+	it('top-langs: bars sit in a panel-colored meter track', () => {
+		const svg = renderTopLangsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS });
+		// hero + owned + participated tracks (dark panel2 #232b38)
+		expect(svg.match(/fill="#232b38"/g)?.length).toBeGreaterThanOrEqual(3);
+	});
+
+	it('top-langs: scope captions carry a motif glyph and the bytes unit', () => {
+		const svg = renderTopLangsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS });
+		expect(svg).toContain('ALL REPOS — OWNED + PARTICIPATED · BYTES');
+		expect(svg).toContain('OWNED REPOS · BYTES');
+		expect(svg).toContain('PARTICIPATED REPOS · BYTES');
+		// layers = combined scope, folder = owned, git-fork = participated
+		expect(svg).toContain('m12.83 2.18a2 2'); // lucide layers
+		expect(svg).toContain('M20 20a2 2 0 0 0 2-2V8'); // lucide folder
+	});
+
+	it('activity-map: module heads carry motif glyphs', () => {
+		const svg = renderBand2Svg(band2());
+		expect(svg).toContain('REPO OUTPUT');
+		expect(svg).toContain('LAST 72 HOURS');
+		expect(svg).toContain('RECENT EVENTS');
+		expect(svg).toContain('M10.3 21a1.94'); // lucide bell — RECENT EVENTS
+		expect(svg).toContain('points="22 12 18 12 15 21 9 3 6 12 2 12"'); // lucide activity — LAST 72 HOURS
+	});
+
+	it('activity-map: the pulse draws JST-midnight grid verticals', () => {
+		const svg = renderBand2Svg(band2());
+		// fixture feed spans Nov 22–24 JST → at least one day boundary
+		// inside the 72h window carries a whisper vertical (opacity .18)
+		expect(svg.match(/opacity="0\.18"/g)?.length).toBeGreaterThanOrEqual(1);
+	});
+
+	it('activity-map: named repo rows are ruled by hairlines', () => {
+		const svg = renderBand2Svg(band2());
+		// fixture names 3 public repos → 2 separators, full content width
+		expect(
+			svg.match(/<line x1="24" y1="\d+" x2="776" y2="\d+" stroke="#2d333f" opacity="0.7"/g),
+		).toHaveLength(2);
+		// mobile re-grid: same 3 named rows → 2 separators on 400px
+		const mob = renderBand2Svg(band2({ mobile: true }));
+		expect(
+			mob.match(/<line x1="16" y1="\d+" x2="384" y2="\d+" stroke="#2d333f" opacity="0.7"/g),
+		).toHaveLength(2);
+	});
+
+	it('activity-map: event verbs take the feed type color', () => {
+		const svg = renderBand2Svg(band2());
+		// PullRequestEvent → purple verb, matching the pulse bar hue
+		expect(svg).toContain('fill="#bc8cff"> · PR</tspan>');
+		// PushEvent → accent verb
+		expect(svg).toContain('fill="#58a6ff"> · pushed</tspan>');
+	});
+});

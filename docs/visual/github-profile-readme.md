@@ -1338,3 +1338,126 @@ stack の marquee（infinite・SMIL）は本契約の対象外で変更しない
   モーション品質の保証としない。
 - before/after で viewBox・ファイルサイズ増分・TTFB を記録し、
   配信・キャッシュ・同期コストを悪化させないことを確認する。
+
+## 28. v0.19.0 視覚改善: 残 surface のモチーフ・色面・数値・グラフ表現（2026-11-29、#1314）
+
+§24〜27 で Identity（#1349 の aux module 化 + §27 の entrance
+motion）と Stack（#1333 の静的配信）は確定済み。本節は #1314 の
+残スコープ — 「他の surface についてもモチーフ・色面・数値・
+グラフの表現を改善」— を Vitals / Top Languages / Activity-map
+へ適用した設計判断を記録する。§22 の共通グリッド・unboxed band
+契約・honest-data 規則・§27 の motion 契約は不変。
+
+### 28.1 問題
+
+- `/vitals`: output 群（commits / PRs / issues / stars）の icon が
+  全て muted で、headline 群（streak / contributions）だけが色を
+  持つ非対称。label が icon 列の下に置かれ、numeral とは 22px
+  離れて「数値とラベルの結合」が弱い。
+- `/top-languages`: 分節 gradient bar が背景へ直接浮き、share が
+  「メーターの目盛り」ではなく「浮いたリボン」に見える。scope
+  caption は無地の faint text で、モチーフも単位（bytes）も
+  読み取れない。
+- `/activity-map`: module head が text のみで motif を持たない。
+  repo table は罫線なしの浮いた行群。72h pulse は日境界が
+  axis 下の tick にしか現れず、plot 内に暦構造がない。RECENT
+  EVENTS の verb は全行 muted で、pulse の type 色と連動しない。
+
+### 28.2 決定（surface 別）
+
+**Vitals** — metric icon 全 6 種に semantic swatch を付与。
+色相は feed の `TYPE_COLOR` と同じ語彙に揃える: PRs=purple
+（PullRequestEvent）、issues=green（IssuesEvent）、stars=pink
+（star = WatchEvent）、commits=accent（push 系の青。contributions
+と同色になるが別 group・別行で、共に「GitHub 活動の青」として
+矛盾しない）。label は icon ではなく **numeral の真下**へ移し、
+`stat` 数値と `label` 名詞を 1 つの結合単位として読ませる
+（icon は cell の leading marker に退く）。group 間 hairline・
+scope note は不変。
+
+**Top Languages** — 各 bar の背後に `T.panel2` の meter tube
+（gradient より上下左右 2px ずつ大きい pill track）を敷き、
+share を「目盛りへの fill level」として読ませる。track は静的
+家具で、`drawx` は gradient のみに適用（track が先に見える
+ことで描画途中も「器」が成立する）。legend の air は track
+分 +2px ずつ確保。scope caption は motif glyph を前置
+（combined=`layers` / owned=`folder` / participated=`git-fork`、
+新規 Lucide path は licensed upstream のみ）し、末尾に
+`· BYTES` を付けて share の単位を contract どおり明示
+（`github-profile-data.md` の languages.* = repo languages
+byte 合計。repo 数・commit 数との混同を防ぐ）。
+
+**Activity-map** — module head に motif glyph を前置:
+`REPO OUTPUT`=`commit`、`LAST 72 HOURS`=`activity`（新規
+Lucide polyline）、`RECENT EVENTS`=`bell`（新規）。title は
+glyph box + s2 分だけ右へずれ、head 全体は既存の `rise`
+group に内包される（新規 role・timing なし）。repo table の
+named row 間に hairline（`T.line` @0.7）を引き、ledger として
+の罫線構造を与える — aggregate rollup 行は footnote block の
+まま罫線なし。72h pulse は既存の JST-midnight tick と同じ x に
+plot 内へ whisper vertical（`T.faint` @0.18、stripTop→baseline、
+bar より先に描画）を通し、日境界を暦グリッドとして可視化。
+RECENT EVENTS の verb は muted から event type の `typeColor`
+へ変更し、pulse bar・glyph と同一の色語彙で ledger を histogram
+へ結び付ける。
+
+### 28.3 却下した案
+
+- **repo 行ごとの folder glyph**: name 列は desktop 160px /
+  mobile 残幅で固定 truncate 設計。icon 分のインデントで
+  `tool-history-quiz` 級の名前が省略記号化する実害があるため
+  不採用（モチーフは head・count glyph・event glyph が既に担う）。
+- **RECENT EVENTS の timeline rail**: 22px pitch の行に縦線を
+  敷くと Lucide stroke glyph と干渉して ledger が騒がしくなる。
+  日付構造は pulse の暦グリッド側が担うため二重化しない。
+- **pulse の area fill / 縦グラデーション**: 72 bucket の半透明
+  面は density が上がると泥状になり、peak guide の参照線を
+  埋もれさせる。bar 形状と暦グリッドで十分と判断。
+- **surface への panel 追加**: §22 の unboxed band 契約に反する
+  ため、色面は meter tube（bar の器）と caption glyph のみに限定。
+- **`/presence` chip の変更**: 460×34 の単一行 chip は既に
+  Discord mark + status dot + stamp の最小 anatomy で、情報階層の
+  改善余地がないため据え置き。
+- **`/stack` の motif 変更**: #1333 の静的配信 + SMIL marquee +
+  48 icon + theme variant の pinned 契約を崩すコストに見合う
+  改善がないため据え置き。
+- **`/identity` の変更**: #1349 で 152/188px に確定済み
+  （高さは test pin）。本節の変更は `accountStats` 経路を通じて
+  互換 `/profile` 合成へは波及するが、standalone `/identity`
+  （`accountStats: false`）の構成・高さは不変。
+
+### 28.4 motion との整合
+
+新規要素は全て §27 の既存 role に乗るか静的: meter tube・
+hairline・暦 vertical は静的家具、module head の glyph は head
+の `rise` group 内、scope caption の glyph は caption と同一
+delay の `rise`/`fade`。新規 role・`infinite`・timing 変更なし。
+viewBox 幾何は motion の有無で不変（`transform` は opacity /
+transform のみ、§27.4）。
+
+### 28.5 計測
+
+before/after の SVG と viewBox 寸法は
+`docs/verification/github-profile/v23-visual/` に記録。
+fixture は `bands.test.ts` と同一データ + 1 repo 追加の render
+pipeline（`.tmp/v23/`、worktree ローカル）。
+
+| surface | layout | before | after | 差分 |
+|---|---|---|---|---|
+| vitals | desktop | 800×196 | 800×196 | ±0 |
+| vitals | mobile | 400×240 | 400×240 | ±0 |
+| top-langs | desktop | 800×144 | 800×148 | +4（meter track 分の legend air） |
+| top-langs | mobile | 400×212 | 400×216 | +4（同上） |
+| activity-map | desktop | 800×416 | 800×416 | ±0 |
+| activity-map | mobile | 400×544 | 400×544 | ±0 |
+| profile（互換合成） | desktop | 800×920 | 800×924 | +4（identity 内 langBar track 由来） |
+| profile（互換合成） | mobile | 400×1176 | 400×1180 | +4 |
+| identity | desktop/mobile | 800×152 / 400×188 | 同左 | ±0（#1349 pin 維持） |
+| presence | — | 460×34 | 460×34 | ±0（据え置き） |
+
+### 28.6 データ契約
+
+`docs/domain/github-profile-data.md` の変更不要 — `· BYTES` は
+既存 contract（languages.* = byte 合計）の言い換えであり、
+schema・意味・鮮度契約は不変。#1331 の ingest pre-render は同一
+renderer を通るため保存 key・freshness 契約も不変。

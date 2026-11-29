@@ -474,10 +474,17 @@ export function declaresPreferenceProp(code, propName) {
  * what keeps the surface honest there.
  */
 export function selfContainedStylesheetOptOut(regionText) {
-	const source = stripComments(regionText);
+	// stripComments removes JS comments; CSS `/* */` comments inside the
+	// emitted stylesheet survive it and must go too — a commented-out
+	// `@media` block is not an opt-out (Issue #1370 review).
+	const source = stripComments(regionText).replace(/\/\*[\s\S]*?\*\//g, '');
 	// 1. Find @media blocks whose prelude is a REDUCE condition.
 	//    `prefers-reduced-motion:no-preference` must NOT qualify —
 	//    it disables nothing for reduce users (Issue #1370).
+	//    Nested conditional group rules are valid CSS, so the scan
+	//    continues INSIDE each block instead of skipping to its end —
+	//    `@media all { @media (prefers-reduced-motion:reduce) {...} }`
+	//    is a real opt-out (Issue #1370 review).
 	const reduceRanges = [];
 	const mediaRe = /@media\s*([^{]+)\{/g;
 	let mediaMatch = mediaRe.exec(source);
@@ -495,7 +502,10 @@ export function selfContainedStylesheetOptOut(regionText) {
 			i += 1;
 		}
 		if (isReduce) reduceRanges.push([blockStart, i]);
-		mediaRe.lastIndex = i;
+		// continue scanning from just inside this block so a nested
+		// @media is still examined; the outer range already recorded
+		// covers everything up to `i` for the kill-text join
+		mediaRe.lastIndex = blockStart;
 		mediaMatch = mediaRe.exec(source);
 	}
 	if (reduceRanges.length === 0) return false;

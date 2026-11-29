@@ -91,10 +91,11 @@ import {
  * The custom property that carries this surface's height to the
  * document's focus compensation.
  *
- * Issue #395 (WCAG 2.2 SC 2.4.11 Focus Not Obscured — Minimum, AA): both
- * shapes of this surface are `position: fixed` at the bottom of the
- * viewport, so they are author-created content that can cover a focused
- * element. The browser scrolls a focused element to the edge of the
+ * Issue #395 (WCAG 2.2 SC 2.4.11 Focus Not Obscured — Minimum, AA): the
+ * collapsed status pill is `position: fixed` at the bottom of the
+ * viewport, so it is author-created content that can cover a focused
+ * element. (Issue #1374 moved the expanded prompt in-flow, so only the
+ * pill still needs this compensation.) The browser scrolls a focused element to the edge of the
  * viewport, and the bottom edge is where this surface is.
  *
  * The compensation is a chain, and this file is one end of it: the
@@ -124,9 +125,9 @@ const FOCUS_OFFSET_PROPERTY =
  * label) keeps the compensation honest.
  *
  * `gapPx` is the distance between the surface and the viewport edge:
- * the band sits flush against the bottom (0), while the collapsed
- * status pill floats `bottom: 3` above it, so its own gap is part of
- * the space it covers.
+ * the collapsed status pill floats `bottom: 3` above it, so its own
+ * gap is part of the space it covers. (Issue #1374: the expanded panel
+ * is in-flow and calls this hook not at all.)
  */
 function useFocusOffset(element: HTMLElement | null, gapPx: number) {
 	useEffect(() => {
@@ -202,18 +203,33 @@ export interface AnalyticsConsentPanelProps {
  * is on the grant button is replaced by an explanation — the copy
  * never offers an action the code would refuse to perform.
  *
- * A full-width band, not a floating card (Issue #783)
+ * A document region, not an overlay (Issue #1374)
  * ---------------------------------------------------
- * The owner chose a band across the page width over a centred 560px
- * card: it covers less of the viewport on desktop while keeping the
- * same content. The band is flush with the bottom edge, carries no
- * border, radius or shadow (a surface is told apart by its fill), and
- * its inner content sits on the shared `Container` grid so it lines up
- * with the page. Only the placement and the width change — the
- * recorded states, the choices and the wording are the ones Issue #495
- * shipped. On a narrow viewport the band stacks (text, then actions)
- * and keeps its height rather than shrinking the text: the decision
- * has to stay readable.
+ * The owner review of the proposals screenshots found the fixed
+ * bottom band covering a substantial share of the viewport on EVERY
+ * page — ~340 px of an 844 px mobile screen and ~200 px of a 900 px
+ * desktop one, hero content included, until a decision was recorded.
+ * No amount of resize fixes that: the prompt's content is long by
+ * contract (it names what is sent and by whom), so the only placement
+ * that cannot occlude is one that is not overlaid at all.
+ *
+ * The expanded panel therefore renders IN FLOW as the first region of
+ * `#app-root` — a dedicated band across the page width that pushes
+ * content down instead of covering it. It keeps the Issue #783
+ * full-width band shape (its inner content still sits on the shared
+ * `Container` grid) and every recorded state, choice and wording from
+ * Issue #495; only the placement contract changes. Because it is no
+ * longer `position: fixed`, it publishes no focus offset — the
+ * document reserves nothing for a region that already occupies its
+ * own space. The collapsed status control stays a fixed pill (it is
+ * 36 px tall and keeps its own `useFocusOffset` publication).
+ *
+ * The trade-off is honest and deliberate: the region appears after
+ * hydration (the stored decision is unreadable before then) and
+ * collapses back to the pill after a decision, so a first-time
+ * visitor sees one layout shift on each transition. That shift is
+ * the price of never covering content; a fixed card would trade it
+ * for permanent occlusion, which is the defect being fixed.
  */
 export function AnalyticsConsentPanel({
 	state,
@@ -224,11 +240,6 @@ export function AnalyticsConsentPanel({
 }: AnalyticsConsentPanelProps) {
 	const headingId = 'analytics-consent-heading';
 	const descriptionId = 'analytics-consent-description';
-	// The band is measured so the document can reserve the space it
-	// occupies (Issue #395, SC 2.4.11), and it sits flush against the
-	// bottom of the viewport (Issue #783).
-	const [surface, setSurface] = useState<HTMLElement | null>(null);
-	useFocusOffset(surface, 0);
 	// A refused write outranks the recorded state: the browser does not
 	// hold the decision, so reporting "許可されています" here would be a
 	// claim about a state the visitor no longer has.
@@ -264,19 +275,22 @@ export function AnalyticsConsentPanel({
 
 	return (
 		<section
-			ref={setSurface}
 			aria-labelledby={headingId}
 			aria-describedby={descriptionId}
 			data-testid="analytics-consent"
 			data-analytics-consent={state}
 			data-analytics-off-switch={offSwitch ?? 'none'}
 			className={css({
-				position: 'fixed',
-				insetInline: 0,
-				bottom: 0,
-				zIndex: '20',
+				// In-flow region (Issue #1374): the prompt occupies its
+				// own document space at the top of `#app-root`, so it
+				// never covers content. A hairline separates the band
+				// from the page below it — the same edge the proposal
+				// chrome uses.
 				backgroundColor: 'bg.surface',
 				color: 'text.default',
+				borderBottomWidth: '1px',
+				borderBottomStyle: 'solid',
+				borderBottomColor: 'border.subtle',
 			})}
 		>
 			<Container
@@ -484,10 +498,12 @@ export function AnalyticsGate({ measurementId, locationKey }: AnalyticsGateProps
  * The consent control (Issue #495) — the only place a decision is
  * recorded.
  *
- * Rendered at the end of `<body>` and on public routes only: `/admin/*`
- * is the operator's own surface and is already excluded from
- * measurement by the mount gate in `src/routes/__root.tsx`, so a
- * consent prompt there would ask a question whose answer is fixed.
+ * Rendered as the first region of `#app-root` (Issue #1374 — see
+ * `AnalyticsConsentPanel` for why the prompt is in-flow) and on
+ * public routes only: `/admin/*` is the operator's own surface and is
+ * already excluded from measurement by the mount gate in
+ * `src/routes/__root.tsx`, so a consent prompt there would ask a
+ * question whose answer is fixed.
  *
  * Before a decision is recorded the panel is expanded; afterwards it
  * collapses to a status line with a control that reopens it, so the
@@ -574,6 +590,12 @@ export function AnalyticsConsentControl() {
 			aria-expanded={false}
 			className={css({
 				position: 'fixed',
+				// Issue #1374: the control now mounts BEFORE the outlet
+				// inside `#app-root`, so DOM order no longer keeps the
+				// pill above page chrome — it carries the z-index the
+				// old end-of-body position used to imply (pet stays at
+				// 30, above this 20 — `docs/domain/pet-companion.md`).
+				zIndex: '20',
 				bottom: '3',
 				insetInlineEnd: '3',
 				minHeight: '9',

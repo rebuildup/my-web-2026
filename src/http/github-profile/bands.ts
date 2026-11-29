@@ -45,6 +45,7 @@ import {
 	typeTable,
 } from './design';
 import type { ProfileCardModel } from './model';
+import { ENTRANCE_STYLE, type MotionAnim, motionAttrs, motionGroup } from './motion';
 
 export const BAND_WIDTH = 800;
 export const BAND_MOBILE_WIDTH = 400;
@@ -171,11 +172,19 @@ const LUCIDE_INNER: Record<string, string> = {
 		'<circle cx="12" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9"/><path d="M12 12v3"/>',
 };
 
-/** Lucide glyph centered on (cx, cy), `size` px square. */
-function lucide(name: string, cx: number, cy: number, size: number, color: string): string {
+/** Lucide glyph centered on (cx, cy), `size` px square. `anim`
+ * attaches an entrance role (Issue #1359, §27) — geometry untouched. */
+function lucide(
+	name: string,
+	cx: number,
+	cy: number,
+	size: number,
+	color: string,
+	anim?: MotionAnim,
+): string {
 	const inner = LUCIDE_INNER[name];
 	if (!inner) return '';
-	return `<svg x="${cx - size / 2}" y="${cy - size / 2}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+	return `<svg x="${cx - size / 2}" y="${cy - size / 2}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"${anim ? motionAttrs(anim) : ''}>${inner}</svg>`;
 }
 
 /** Simple Icons Discord mark (viewBox 0 0 24 24, fill). */
@@ -353,11 +362,14 @@ export function bandText(
 		readonly mono?: boolean;
 		readonly ls?: number;
 		readonly weight?: number;
+		/** Entrance role (Issue #1359, §27) — opacity/transform only,
+		 * the base presentation stays the final state. */
+		readonly anim?: MotionAnim;
 	} = {},
 ): string {
 	const r = typeTable(spec)[role];
 	const fam = opts.mono || ('mono' in r && r.mono) ? MONO : FONT;
-	return `<text x="${x}" y="${y}" text-anchor="${opts.anchor ?? 'start'}" font-family="${fam}" font-size="${r.size}" font-weight="${opts.weight ?? r.weight}" fill="${fill}" letter-spacing="${opts.ls ?? r.track}">${esc(content)}</text>`;
+	return `<text x="${x}" y="${y}" text-anchor="${opts.anchor ?? 'start'}" font-family="${fam}" font-size="${r.size}" font-weight="${opts.weight ?? r.weight}" fill="${fill}" letter-spacing="${opts.ls ?? r.track}"${opts.anim ? motionAttrs(opts.anim) : ''}>${esc(content)}</text>`;
 }
 
 /**
@@ -376,6 +388,8 @@ function moduleHead(
 	 * peer modules on a shared row pass their own right edge so the
 	 * caption never claims the neighbour's column */
 	rightEdge?: number,
+	/** Entrance role for the whole head (Issue #1359, §27). */
+	anim?: MotionAnim,
 ): string {
 	const TT = typeTable(spec);
 	const ly = snap(spec, y + TT.title.lh - 4);
@@ -385,7 +399,7 @@ function moduleHead(
 			anchor: 'end',
 		});
 	}
-	return s;
+	return anim ? motionGroup(anim, s) : s;
 }
 
 const OWNER_NAME = 'rebuildup';
@@ -467,6 +481,12 @@ function metricStrip(
 		caption?: string;
 		muted?: boolean;
 		captionDy?: number;
+		/** Entrance base delay in seconds (Issue #1359, §27): when
+		 * set, every cell animates — icon `fade`, numeral `pop`,
+		 * label `rise` — with a 0.06s index-proportional stagger
+		 * (§27.6 row step). Undefined keeps the fragment static
+		 * (the composed `/profile` surface). */
+		motionBase?: number;
 	} = {},
 ): { svg: string; bottom: number } {
 	const TT = typeTable(spec);
@@ -486,6 +506,7 @@ function metricStrip(
 	const rowH = TT.stat.lh + TT.label.lh + (spec.mobile ? SPACE.s2 : SPACE.s4);
 	const span = colCount / perRow;
 	let s = '';
+	const motion = opts.motionBase !== undefined;
 	if (opts.caption) {
 		s += bandText(
 			spec,
@@ -494,9 +515,11 @@ function metricStrip(
 			snap(spec, y - (opts.captionDy ?? 8)),
 			T.faint,
 			opts.caption,
+			{ anim: motion ? { role: 'fade', delay: opts.motionBase ?? 0 } : undefined },
 		);
 	}
 	let cy = y;
+	let cellOrder = 0;
 	for (const row of rowPlan) {
 		let col = colStart;
 		for (const mi of row) {
@@ -506,6 +529,10 @@ function metricStrip(
 			col += span;
 			const v = mt.value(stats);
 			const missing = v === null;
+			// §27.7 vitals: numeral `pop`, label `rise`, index-
+			// proportional 0.06s stagger; the icon only fades in
+			const delay = motion ? (opts.motionBase ?? 0) + cellOrder * 0.06 : 0;
+			cellOrder += 1;
 			const iconColor = missing ? T.faint : mt.swatch ? sem(mt.swatch) : T.muted;
 			s += lucide(
 				mt.icon,
@@ -513,13 +540,24 @@ function metricStrip(
 				iconCenterY(cy + TT.stat.size * 0.7, TT.stat.size),
 				ICON.sm,
 				iconColor,
+				motion ? { role: 'fade', delay } : undefined,
 			);
 			const numX = cx + ICON.sm + SPACE.s2;
 			const num = missing ? '—' : v.toLocaleString('en-US');
 			const unitTxt = !missing && mt.unit ? ` ${mt.unit}` : '';
 			const numFill = missing ? T.faint : opts.muted ? T.muted : T.fg;
-			s += `<text x="${numX}" y="${cy + TT.stat.size * 0.7}" xml:space="preserve"><tspan font-size="${TT.stat.size}" font-weight="${TT.stat.weight}" fill="${numFill}">${esc(num)}</tspan><tspan font-size="${TT.label.size}" font-weight="${TT.label.weight}" fill="${T.muted}">${esc(unitTxt)}</tspan></text>`;
-			s += bandText(spec, 'label', cx, snap(spec, cy + TT.stat.size * 0.7 + 16), T.muted, mt.label);
+			s += `<text x="${numX}" y="${cy + TT.stat.size * 0.7}" xml:space="preserve"${motion ? motionAttrs({ role: 'pop', delay }) : ''}><tspan font-size="${TT.stat.size}" font-weight="${TT.stat.weight}" fill="${numFill}">${esc(num)}</tspan><tspan font-size="${TT.label.size}" font-weight="${TT.label.weight}" fill="${T.muted}">${esc(unitTxt)}</tspan></text>`;
+			s += bandText(
+				spec,
+				'label',
+				cx,
+				snap(spec, cy + TT.stat.size * 0.7 + 16),
+				T.muted,
+				mt.label,
+				{
+					anim: motion ? { role: 'rise', delay: delay + 0.05 } : undefined,
+				},
+			);
 		}
 		cy += rowH;
 	}
@@ -598,7 +636,14 @@ function langBar(
 	w: number,
 	langs: readonly BandLang[],
 	T: Theme,
-	opts: { sub?: boolean } = {},
+	opts: {
+		sub?: boolean;
+		/** Entrance base delay in seconds (Issue #1359, §27): the bar
+		 * draws `scaleX` left→right (`drawx`, §27.7) and the legend
+		 * items `rise` on a 0.06s stagger starting 0.3s after the bar
+		 * begins. Undefined keeps the fragment static. */
+		motionBase?: number;
+	} = {},
 ): { svg: string; bottom: number } {
 	const TT = typeTable(spec);
 	// Subordinate bars (the owned/participated split under the hero)
@@ -619,8 +664,9 @@ function langBar(
 		acc += seg.pct;
 	}
 	const gid = langBarGid(stops);
+	const mb = opts.motionBase;
 	let s = `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="0">${stops}</linearGradient></defs>`;
-	s += `<rect x="${x}" y="${barY}" width="${w}" height="${barH}" rx="${barH / 2}" fill="url(#${gid})"/>`;
+	s += `<rect x="${x}" y="${barY}" width="${w}" height="${barH}" rx="${barH / 2}" fill="url(#${gid})"${mb !== undefined ? motionAttrs({ role: 'drawx', delay: mb }) : ''}/>`;
 	// leaders: every named language + the Other remainder, in bar order
 	const leaders: { name: string; pct: number; swatch: string }[] = langs
 		.slice(0, named)
@@ -632,6 +678,7 @@ function langBar(
 	}
 	let lx = x;
 	let ly2 = barY + barH + (sub ? 11 : 15);
+	let li = 0;
 	for (const l of leaders) {
 		const txt = `${l.name} ${l.pct.toFixed(1)}%`;
 		const itemW = 10 + flowWidth(txt, fs) + 14;
@@ -642,8 +689,11 @@ function langBar(
 			// between the row above's descenders and this row's caps
 			ly2 += TT.label.lh + 1;
 		}
-		s += `<rect x="${lx}" y="${ly2 - fs * 0.72}" width="7" height="7" fill="${l.swatch}"/>`;
-		s += bandText(spec, 'label', lx + 11, ly2, T.muted, txt);
+		const legendAnim =
+			mb !== undefined ? { role: 'rise' as const, delay: mb + 0.3 + li * 0.05 } : undefined;
+		li += 1;
+		s += `<rect x="${lx}" y="${ly2 - fs * 0.72}" width="7" height="7" fill="${l.swatch}"${legendAnim ? motionAttrs(legendAnim) : ''}/>`;
+		s += bandText(spec, 'label', lx + 11, ly2, T.muted, txt, { anim: legendAnim });
 		lx += itemW;
 	}
 	return { svg: s, bottom: snap(spec, ly2 + 8) };
@@ -955,11 +1005,14 @@ function statusDot(cx: number, cy: number, r: number, model: Band1Model): string
 export function drawIdentitySection(
 	model: Band1Model,
 	y0: number,
-	opts: { accountStats?: boolean } = {},
+	opts: { accountStats?: boolean; motion?: boolean } = {},
 ): { svg: string; bottom: number } {
 	const accountStats = opts.accountStats ?? true;
+	const motion = opts.motion === true;
 	if (!accountStats) {
-		return model.mobile ? drawIdentityAuxMobile(model, y0) : drawIdentityAuxDesktop(model, y0);
+		return model.mobile
+			? drawIdentityAuxMobile(model, y0, motion)
+			: drawIdentityAuxDesktop(model, y0, motion);
 	}
 	return model.mobile
 		? drawIdentityMobile(model, y0, accountStats)
@@ -969,9 +1022,12 @@ export function drawIdentitySection(
 export function renderBand1Svg(model: Band1Model, opts: { grid?: boolean } = {}): string {
 	const spec = canvasSpec(model.mobile);
 	const { T } = skinFor(model.theme);
-	const sec = drawIdentitySection(model, SPACE.s6, { accountStats: false });
+	const sec = drawIdentitySection(model, SPACE.s6, { accountStats: false, motion: true });
 	const H = snap(spec, sec.bottom + SPACE.s4) + (opts.grid && model.mobile ? 28 : 0);
 	let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${spec.width}" height="${H}" viewBox="0 0 ${spec.width} ${H}" font-family="${FONT}">`;
+	// §27 entrance contract: the `<style>` block lives inside the
+	// standalone SVG document so `<img>`/Camo delivery carries it
+	svg += ENTRANCE_STYLE;
 	svg += `<rect width="${spec.width}" height="${H}" fill="${T.bg}"/>`;
 	svg += sec.svg;
 	if (opts.grid) svg += gridOverlay(spec, H);
@@ -1065,16 +1121,22 @@ function identityMasthead(
 	y0: number,
 	model: Band1Model,
 	T: Theme,
+	motion = false,
 ): { svg: string; bottom: number } {
 	const TT = typeTable(spec);
 	const m = spec.margin;
 	const as = spec.mobile ? 56 : 72;
 	const ax = m;
 	const ay = y0;
-	let s = avatarTile(spec, ax, ay, as, spec.mobile ? 14 : 18, model.avatarDataUri, T, 'b1iav');
+	const tile = avatarTile(spec, ax, ay, as, spec.mobile ? 14 : 18, model.avatarDataUri, T, 'b1iav');
+	// §27.7 identity: avatar `pop` lands first, hero name and tagline
+	// `rise` on a staggered cascade behind it
+	let s = motion ? motionGroup({ role: 'pop', delay: 0 }, tile) : tile;
 	const nx = ax + as + SPACE.s4;
 	const nameY = snap(spec, ay + as / 2 + TT.hero.size * 0.34);
-	s += bandText(spec, 'hero', nx, nameY, T.fg, OWNER_NAME);
+	s += bandText(spec, 'hero', nx, nameY, T.fg, OWNER_NAME, {
+		anim: motion ? { role: 'rise', delay: 0.08 } : undefined,
+	});
 	s += bandText(
 		spec,
 		spec.mobile ? 'label' : 'body',
@@ -1082,6 +1144,7 @@ function identityMasthead(
 		snap(spec, nameY + (spec.mobile ? 16 : 18)),
 		T.muted,
 		spec.mobile ? OWNER_TAGLINE_MOBILE : OWNER_TAGLINE,
+		{ anim: motion ? { role: 'rise', delay: 0.16 } : undefined },
 	);
 	return { svg: s, bottom: snap(spec, ay + as) };
 }
@@ -1093,17 +1156,23 @@ function identityMasthead(
  * 276px inner width; the GitHub stamp sits under the avatar on the
  * left axis.
  */
-function drawIdentityAuxDesktop(model: Band1Model, y0: number): { svg: string; bottom: number } {
+function drawIdentityAuxDesktop(
+	model: Band1Model,
+	y0: number,
+	motion = false,
+): { svg: string; bottom: number } {
 	const spec = canvasSpec(false);
 	const { T } = skinFor(model.theme);
 	const TT = typeTable(spec);
 	const m = spec.margin;
 	let s = '';
 
-	const head = identityMasthead(spec, y0, model, T);
+	const head = identityMasthead(spec, y0, model, T, motion);
 	s += head.svg;
 	const ghStampY = snap(spec, head.bottom + SPACE.s2);
-	s += bandText(spec, 'caption', m, ghStampY, T.faint, freshnessText(model.githubObservedAt));
+	s += bandText(spec, 'caption', m, ghStampY, T.faint, freshnessText(model.githubObservedAt), {
+		anim: motion ? { role: 'rise', delay: 0.24 } : undefined,
+	});
 	const leftBottom = ghStampY + TT.caption.lh;
 
 	// Discord rail — quiet panel on cols 7–11, vertically centred
@@ -1123,8 +1192,10 @@ function drawIdentityAuxDesktop(model: Band1Model, y0: number): { svg: string; b
 	const modY1 = snap(spec, modTop + pad + TT.strong.size * 0.72 + SPACE.s2);
 	const d = discordAuxModule(spec, ix, modY1, iw, model, T, actLines);
 	const modBottom = snap(spec, d.bottom + pad);
-	s += `<rect x="${railX}" y="${modTop}" width="${railW}" height="${modBottom - modTop}" rx="12" fill="${T.panel}" stroke="${T.line}"/>`;
-	s += d.svg;
+	const moduleSvg = `<rect x="${railX}" y="${modTop}" width="${railW}" height="${modBottom - modTop}" rx="12" fill="${T.panel}" stroke="${T.line}"/>${d.svg}`;
+	// §27.7 identity: the Discord auxiliary module `settle`s in as
+	// one unit once the masthead cascade has landed
+	s += motion ? motionGroup({ role: 'settle', delay: 0.5 }, moduleSvg) : moduleSvg;
 
 	// Content bottom only — renderBand1Svg owns the single trailing
 	// SPACE.s4, so returning it here doubled the bottom padding.
@@ -1139,22 +1210,28 @@ function drawIdentityAuxDesktop(model: Band1Model, y0: number): { svg: string; b
  * height budget). One reserved activity line + right-aligned stamp
  * keeps presence states from reflowing the composition.
  */
-function drawIdentityAuxMobile(model: Band1Model, y0: number): { svg: string; bottom: number } {
+function drawIdentityAuxMobile(
+	model: Band1Model,
+	y0: number,
+	motion = false,
+): { svg: string; bottom: number } {
 	const spec = canvasSpec(true);
 	const { T } = skinFor(model.theme);
 	const TT = typeTable(spec);
 	const m = spec.margin;
 	let s = '';
 
-	const head = identityMasthead(spec, y0, model, T);
+	const head = identityMasthead(spec, y0, model, T, motion);
 	s += head.svg;
 	const ghStampY = snap(spec, head.bottom + SPACE.s2);
-	s += bandText(spec, 'caption', m, ghStampY, T.faint, freshnessText(model.githubObservedAt));
+	s += bandText(spec, 'caption', m, ghStampY, T.faint, freshnessText(model.githubObservedAt), {
+		anim: motion ? { role: 'rise', delay: 0.24 } : undefined,
+	});
 
 	const top = snap(spec, ghStampY + TT.caption.lh + SPACE.s2);
 	const y1 = snap(spec, top + TT.strong.size * 0.72);
 	const d = discordAuxModule(spec, m, y1, contentWidth(spec), model, T, 1);
-	s += d.svg;
+	s += motion ? motionGroup({ role: 'settle', delay: 0.5 }, d.svg) : d.svg;
 	return { svg: s, bottom: d.bottom };
 }
 
@@ -1183,6 +1260,9 @@ function statsSurfaceShell(
 	const { T } = skinFor(model.theme);
 	const H = snap(spec, bottom + SPACE.s4) + (opts.grid && model.mobile ? 28 : 0);
 	let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${spec.width}" height="${H}" viewBox="0 0 ${spec.width} ${H}" font-family="${FONT}">`;
+	// §27 entrance contract — shared by the VITALS and TOP LANGUAGES
+	// standalone surfaces (the only callers of this shell)
+	svg += ENTRANCE_STYLE;
 	svg += `<rect width="${spec.width}" height="${H}" fill="${T.bg}"/>`;
 	svg += body;
 	if (opts.grid) svg += gridOverlay(spec, H);
@@ -1199,9 +1279,13 @@ export function renderVitalsSvg(model: StatsSurfaceModel, opts: { grid?: boolean
 	const { T, sem } = skinFor(model.theme);
 	const TT = typeTable(spec);
 	const m = spec.margin;
+	// §27.7 vitals: consistency group lands first, the output group
+	// staggers behind it (module step 0.12s), the scope note fades in
+	// last — information hierarchy in delay order
 	const headline = metricStrip(spec, SPACE.s6, 0, spec.columns, model.stats, T, sem, {
 		metrics: HEADLINE_METRICS,
 		perRow: 2,
+		motionBase: 0,
 	});
 	let s = headline.svg;
 	let bottom = headline.bottom;
@@ -1209,10 +1293,11 @@ export function renderVitalsSvg(model: StatsSurfaceModel, opts: { grid?: boolean
 	// hairline between the two meaning groups — consistency vs output
 	// must read as separate sections, not one uneven text grid
 	const divY = snap(spec, bottom + (spec.mobile ? 2 : 6));
-	s += `<line x1="${m}" y1="${divY}" x2="${m + contentWidth(spec)}" y2="${divY}" stroke="${T.line}"/>`;
+	s += `<line x1="${m}" y1="${divY}" x2="${m + contentWidth(spec)}" y2="${divY}" stroke="${T.line}"${motionAttrs({ role: 'fade', delay: 0.18 })}/>`;
 	const output = metricStrip(spec, bottom + groupGap, 0, spec.columns, model.stats, T, sem, {
 		metrics: OUTPUT_METRICS,
 		perRow: spec.mobile ? 2 : 4,
+		motionBase: 0.24,
 	});
 	s += output.svg;
 	bottom = output.bottom;
@@ -1230,9 +1315,14 @@ export function renderVitalsSvg(model: StatsSurfaceModel, opts: { grid?: boolean
 		// hairline anchors the scope note to the card — the owned vs
 		// participated boundary stays explicit without a lane
 		const ruleY = snap(spec, ly - SPACE.s4);
-		s += `<line x1="${m}" y1="${ruleY}" x2="${m + contentWidth(spec)}" y2="${ruleY}" stroke="${T.line}"/>`;
-		s += lucide('git-fork', m + ICON.sm / 2, iconCenterY(ly, TT.label.size), ICON.sm, T.faint);
-		s += bandText(spec, 'label', m + ICON.sm + SPACE.s2, ly, T.muted, parts.join(' · '));
+		s += `<line x1="${m}" y1="${ruleY}" x2="${m + contentWidth(spec)}" y2="${ruleY}" stroke="${T.line}"${motionAttrs({ role: 'fade', delay: 0.6 })}/>`;
+		s += lucide('git-fork', m + ICON.sm / 2, iconCenterY(ly, TT.label.size), ICON.sm, T.faint, {
+			role: 'fade',
+			delay: 0.6,
+		});
+		s += bandText(spec, 'label', m + ICON.sm + SPACE.s2, ly, T.muted, parts.join(' · '), {
+			anim: { role: 'fade', delay: 0.62 },
+		});
 		bottom = snap(spec, ly + SPACE.s2);
 	}
 	return statsSurfaceShell(model, s, bottom, opts);
@@ -1240,9 +1330,17 @@ export function renderVitalsSvg(model: StatsSurfaceModel, opts: { grid?: boolean
 
 /** Scope caption above one language bar — the two scopes measure
  * different populations (owned repos vs repos contributed to), so
- * each bar names its scope instead of implying one blended mix. */
-function scopeCaption(spec: CanvasSpec, x: number, y: number, T: Theme, label: string): string {
-	return bandText(spec, 'caption', x, snap(spec, y), T.faint, label);
+ * each bar names its scope instead of implying one blended mix.
+ * `anim` carries the §27 entrance role when the surface animates. */
+function scopeCaption(
+	spec: CanvasSpec,
+	x: number,
+	y: number,
+	T: Theme,
+	label: string,
+	anim?: MotionAnim,
+): string {
+	return bandText(spec, 'caption', x, snap(spec, y), T.faint, label, { anim });
 }
 
 /** TOP LANGUAGES — repo language composition (bytes) per scope
@@ -1266,13 +1364,20 @@ export function renderTopLangsSvg(model: StatsSurfaceModel, opts: { grid?: boole
 	let s = '';
 	let bottom: number;
 	if ((!langs || langs.length === 0) && (!participated || participated.length === 0)) {
-		s += bandText(spec, 'body', m, snap(spec, y + 20), T.faint, 'language data unavailable');
+		s += bandText(spec, 'body', m, snap(spec, y + 20), T.faint, 'language data unavailable', {
+			anim: { role: 'fade', delay: 0.1 },
+		});
 		bottom = snap(spec, y + 36);
 	} else if (bothScopes && combined && combined.length > 0) {
-		s += scopeCaption(spec, m, y, T, 'ALL REPOS — OWNED + PARTICIPATED');
+		// §27.7 top-languages: scope captions `rise`, each bar `drawx`
+		// left→right, legends `rise` staggered behind their bar
+		s += scopeCaption(spec, m, y, T, 'ALL REPOS — OWNED + PARTICIPATED', {
+			role: 'rise',
+			delay: 0.05,
+		});
 		// kicker→bar air matches the subordinate bars (16px) so all
 		// three blocks share one vertical rhythm
-		const hero = langBar(spec, m, y + 6, w, combined, T);
+		const hero = langBar(spec, m, y + 6, w, combined, T, { motionBase: 0.15 });
 		s += hero.svg;
 		bottom = hero.bottom;
 		// scope pair: side-by-side on desktop, stacked on mobile —
@@ -1282,24 +1387,38 @@ export function renderTopLangsSvg(model: StatsSurfaceModel, opts: { grid?: boole
 		const blockGap = SPACE.s4;
 		let pairY = bottom + blockGap;
 		if (spec.mobile) {
-			for (const [label, scopeLangs] of [
+			const mobileBars: readonly (readonly [string, readonly BandLang[]])[] = [
 				['OWNED REPOS', langs],
 				['PARTICIPATED REPOS', participated],
-			] as const) {
-				s += scopeCaption(spec, m, pairY, T, label);
-				const bar = langBar(spec, m, pairY + 4, w, scopeLangs, T, { sub: true });
+			];
+			mobileBars.forEach(([label, scopeLangs], bi) => {
+				// stacked scopes keep the ≤1.8s total budget: the second
+				// bar starts inside the first bar's legend beat
+				const base = 0.55 + bi * 0.25;
+				s += scopeCaption(spec, m, pairY, T, label, { role: 'rise', delay: base - 0.1 });
+				const bar = langBar(spec, m, pairY + 4, w, scopeLangs, T, {
+					sub: true,
+					motionBase: base,
+				});
 				s += bar.svg;
 				bottom = bar.bottom;
 				pairY = bar.bottom + blockGap;
-			}
+			});
 		} else {
 			const gap = spec.gutter;
 			const half = (w - gap) / 2;
-			s += scopeCaption(spec, m, pairY, T, 'OWNED REPOS');
-			s += scopeCaption(spec, m + half + gap, pairY, T, 'PARTICIPATED REPOS');
-			const ownedBar = langBar(spec, m, pairY + 8, half, langs, T, { sub: true });
+			s += scopeCaption(spec, m, pairY, T, 'OWNED REPOS', { role: 'rise', delay: 0.55 });
+			s += scopeCaption(spec, m + half + gap, pairY, T, 'PARTICIPATED REPOS', {
+				role: 'rise',
+				delay: 0.55,
+			});
+			const ownedBar = langBar(spec, m, pairY + 8, half, langs, T, {
+				sub: true,
+				motionBase: 0.62,
+			});
 			const partBar = langBar(spec, m + half + gap, pairY + 8, half, participated, T, {
 				sub: true,
+				motionBase: 0.62,
 			});
 			s += ownedBar.svg + partBar.svg;
 			bottom = Math.max(ownedBar.bottom, partBar.bottom);
@@ -1308,8 +1427,8 @@ export function renderTopLangsSvg(model: StatsSurfaceModel, opts: { grid?: boole
 		const ownedOnly = langs !== null && langs.length > 0;
 		const only = ownedOnly ? langs : (participated ?? []);
 		const label = ownedOnly ? 'OWNED REPOS' : 'PARTICIPATED REPOS';
-		s += scopeCaption(spec, m, y, T, label);
-		const bar = langBar(spec, m, y + 6, w, only, T);
+		s += scopeCaption(spec, m, y, T, label, { role: 'rise', delay: 0.05 });
+		const bar = langBar(spec, m, y + 6, w, only, T, { motionBase: 0.15 });
 		s += bar.svg;
 		bottom = bar.bottom;
 	}
@@ -1395,12 +1514,23 @@ function renderRecentActivity(
 	model: Band2Model,
 	T: Theme,
 	compact: boolean,
+	motion = false,
 ): { svg: string; bottom: number } {
 	const TT = typeTable(spec);
 	const { typeColor } = skinFor(model.theme);
 	let s = '';
 	if (model.feed72.length === 0) {
-		s += bandText(spec, 'body', x, snap(spec, y + 20), T.faint, 'no public events in the last 72h');
+		s += bandText(
+			spec,
+			'body',
+			x,
+			snap(spec, y + 20),
+			T.faint,
+			'no public events in the last 72h',
+			{
+				anim: motion ? { role: 'fade', delay: 0.1 } : undefined,
+			},
+		);
 		return { svg: s, bottom: snap(spec, y + 32) };
 	}
 	// collapse consecutive runs of the same repo + event type
@@ -1427,7 +1557,11 @@ function renderRecentActivity(
 	const stampW = 104;
 	shown.forEach((r, i) => {
 		const ry = firstBaseline + i * rowH;
-		s += eventGlyph(r.type, x + 6, iconCenterY(ry, TT.data.size), ICON.sm - 2, typeColor(r.type));
+		// §27.7 activity-map: each event row `rise`s on the 0.06s row
+		// stagger, starting after the module head + pulse draw beats
+		const rowAnim = motion ? { role: 'rise' as const, delay: 0.8 + i * 0.06 } : undefined;
+		let row = '';
+		row += eventGlyph(r.type, x + 6, iconCenterY(ry, TT.data.size), ICON.sm - 2, typeColor(r.type));
 		const verb =
 			r.count > 1
 				? `${r.count} ${EVENT_NOUN[r.type] ?? EVENT_FALLBACK_NOUN}`
@@ -1437,17 +1571,20 @@ function renderRecentActivity(
 		const verbTxt = ` · ${verb}`;
 		const verbW = flowWidth(verbTxt, TT.label.size);
 		const repo = truncate(r.repo, w - stampW - 24 - verbW - 8, TT.strong.size);
-		s += `<text x="${x + 20}" y="${ry}" xml:space="preserve"><tspan font-family="${FONT}" font-size="${TT.strong.size}" font-weight="${TT.strong.weight}" fill="${T.fg}">${esc(repo)}</tspan><tspan font-family="${FONT}" font-size="${TT.label.size}" fill="${T.muted}">${esc(verbTxt)}</tspan></text>`;
-		s += bandText(spec, 'caption', x + w, ry, T.faint, eventStamp(r.at), {
+		row += `<text x="${x + 20}" y="${ry}" xml:space="preserve"><tspan font-family="${FONT}" font-size="${TT.strong.size}" font-weight="${TT.strong.weight}" fill="${T.fg}">${esc(repo)}</tspan><tspan font-family="${FONT}" font-size="${TT.label.size}" fill="${T.muted}">${esc(verbTxt)}</tspan></text>`;
+		row += bandText(spec, 'caption', x + w, ry, T.faint, eventStamp(r.at), {
 			anchor: 'end',
 			mono: true,
 		});
+		s += rowAnim ? motionGroup(rowAnim, row) : row;
 	});
 	const shownEvents = shown.reduce((a, r) => a + r.count, 0);
 	const remaining = model.feed72.length - shownEvents;
 	const lastBaseline = firstBaseline + (shown.length - 1) * rowH;
 	if (remaining > 0) {
-		s += bandText(spec, 'caption', x, lastBaseline + rowH, T.faint, `+${remaining} more`);
+		s += bandText(spec, 'caption', x, lastBaseline + rowH, T.faint, `+${remaining} more`, {
+			anim: motion ? { role: 'fade', delay: 0.8 + shown.length * 0.06 } : undefined,
+		});
 	}
 	return {
 		svg: s,
@@ -1489,6 +1626,7 @@ function renderPulse72(
 	model: Band2Model,
 	T: Theme,
 	sem: (k: string) => string,
+	motion = false,
 ): { svg: string; bottom: number; peak: number } {
 	// mobile re-grid runs the strip 8px shorter — the 72h window is
 	// already narrow on 400px and the saved row feeds the events list
@@ -1510,12 +1648,12 @@ function renderPulse72(
 	const peak = Math.max(0, ...counts);
 	const pitch = w / 72;
 	const barW = Math.min(10, pitch * 0.8);
-	let s = `<line x1="${x}" y1="${baselineY}" x2="${x + w}" y2="${baselineY}" stroke="${T.line}"/>`;
+	let s = `<line x1="${x}" y1="${baselineY}" x2="${x + w}" y2="${baselineY}" stroke="${T.line}"${motion ? motionAttrs({ role: 'fade', delay: 0.66 }) : ''}/>`;
 	// whisper guide at the peak bar top — the caption quotes the value,
 	// the line gives the height a referent
 	if (peak > 0) {
 		const peakY = baselineY - Math.min(stripH - 6, 6 + peak * 6);
-		s += `<line x1="${x}" y1="${peakY.toFixed(1)}" x2="${x + w}" y2="${peakY.toFixed(1)}" stroke="${T.faint}" stroke-dasharray="2 5" opacity="0.5"/>`;
+		s += `<line x1="${x}" y1="${peakY.toFixed(1)}" x2="${x + w}" y2="${peakY.toFixed(1)}" stroke="${T.faint}" stroke-dasharray="2 5" opacity="0.5"${motion ? motionAttrs({ role: 'fade', delay: 0.7 }) : ''}/>`;
 	}
 	// JST day boundaries inside the window — faint ticks so quiet
 	// stretches read as dated silence, not a broken chart
@@ -1554,10 +1692,18 @@ function renderPulse72(
 		const bx = x + i * pitch + (pitch - barW) / 2;
 		const col = hasPR[i] ? sem('purple') : sem('accent');
 		// one solid bar per hour — the earlier two-tone stem/cap read
-		// as a stacked or range encoding, not a single count
-		s += `<rect x="${bx.toFixed(1)}" y="${(baselineY - bh).toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="${col}" opacity="0.9"/>`;
+		// as a stacked or range encoding, not a single count.
+		// §27.7: bars `drawy` (scaleY from the baseline) left→right on
+		// a capped micro-stagger so the 72h window plots in order
+		// without exceeding the 1.8s budget
+		const barAnim = motion
+			? motionAttrs({ role: 'drawy', delay: 0.68 + Math.min(0.24, i * 0.004) })
+			: '';
+		s += `<rect x="${bx.toFixed(1)}" y="${(baselineY - bh).toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="${col}" opacity="0.9"${barAnim}/>`;
 	});
-	s += bandText(spec, 'caption', x, snap(spec, baselineY + 17), T.faint, '72h ago');
+	s += bandText(spec, 'caption', x, snap(spec, baselineY + 17), T.faint, '72h ago', {
+		anim: motion ? { role: 'fade', delay: 0.78 } : undefined,
+	});
 	// the header already carries the full observed stamp — the axis
 	// endpoint only needs the clock time
 	const rightStamp = model.observedAt
@@ -1565,6 +1711,7 @@ function renderPulse72(
 		: 'observed';
 	s += bandText(spec, 'caption', x + w, snap(spec, baselineY + 17), T.faint, rightStamp, {
 		anchor: 'end',
+		anim: motion ? { role: 'fade', delay: 0.78 } : undefined,
 	});
 	return { svg: s, bottom: snap(spec, baselineY + 22), peak };
 }
@@ -1639,6 +1786,7 @@ function renderRepoTable(
 	T: Theme,
 	sem: (k: string) => string,
 	compact: boolean,
+	motion = false,
 ): { svg: string; bottom: number } {
 	const TT = typeTable(spec);
 	const named = model.rows.filter((r) => !r.dim);
@@ -1665,38 +1813,47 @@ function renderRepoTable(
 	let ry = snap(spec, y + (compact ? 18 : 20));
 
 	const nameW = compact ? commitsRight - x - 8 : 160;
+	// §27.6/.7: repo rows `rise` on the 0.06s row stagger behind the
+	// module head; named and aggregate rows share one counter so the
+	// cascade never repeats a beat
+	let mOrder = 0;
+	const rowAnim = (): MotionAnim | undefined =>
+		motion ? { role: 'rise', delay: 0.15 + mOrder++ * 0.06 } : undefined;
 	for (const r of named) {
+		const anim = rowAnim();
+		let row = '';
 		if (compact) {
 			// two-line mobile row: name + counts, bar underneath —
 			// commits and PRs share the table's right-edge columns
-			s += `<text x="${x}" y="${ry}" font-family="${FONT}" font-size="${TT.data.size}" font-weight="600" fill="${T.fg}">${esc(truncate(r.name, nameW, TT.data.size))}</text>`;
-			s += commitCount(spec, commitsRight, ry, r.commits, TT, T);
-			s += prCount(spec, prsRight, ry, r.prs, TT, T);
+			row += `<text x="${x}" y="${ry}" font-family="${FONT}" font-size="${TT.data.size}" font-weight="600" fill="${T.fg}">${esc(truncate(r.name, nameW, TT.data.size))}</text>`;
+			row += commitCount(spec, commitsRight, ry, r.commits, TT, T);
+			row += prCount(spec, prsRight, ry, r.prs, TT, T);
 			if (r.commits !== null) {
 				// meter zone runs name-edge -> commits column edge with a
 				// whisper track so the bar reads as a meter, not a divider;
 				// it ends flush on the commits column it encodes
 				const zoneW = commitsRight - x;
-				s += `<rect x="${x}" y="${ry + 8}" width="${zoneW}" height="5" rx="2.5" fill="${T.line}" opacity="0.4"/>`;
+				row += `<rect x="${x}" y="${ry + 8}" width="${zoneW}" height="5" rx="2.5" fill="${T.line}" opacity="0.4"/>`;
 				if ((r.commits ?? 0) > 0) {
 					const bw = zoneW * ((r.commits ?? 0) / maxC);
-					s += `<rect x="${x}" y="${ry + 8}" width="${Math.max(3, bw)}" height="5" rx="2.5" fill="${sem('accent')}" opacity="0.9"/>`;
+					row += `<rect x="${x}" y="${ry + 8}" width="${Math.max(3, bw)}" height="5" rx="2.5" fill="${sem('accent')}" opacity="0.9"/>`;
 				}
 			}
 			ry += rowH;
-			continue;
-		}
-		s += `<text x="${x}" y="${ry}" font-family="${FONT}" font-size="${TT.data.size}" font-weight="600" fill="${T.fg}">${esc(truncate(r.name, nameW, TT.data.size))}</text>`;
-		if (r.commits !== null) {
-			s += `<rect x="${barX}" y="${ry - 11}" width="${barZoneW}" height="8" rx="4" fill="${T.line}" opacity="0.35"/>`;
-			if ((r.commits ?? 0) > 0) {
-				const bw = barZoneW * ((r.commits ?? 0) / maxC);
-				s += `<rect x="${barX}" y="${ry - 11}" width="${Math.max(3, bw)}" height="8" rx="4" fill="${sem('accent')}"/>`;
+		} else {
+			row += `<text x="${x}" y="${ry}" font-family="${FONT}" font-size="${TT.data.size}" font-weight="600" fill="${T.fg}">${esc(truncate(r.name, nameW, TT.data.size))}</text>`;
+			if (r.commits !== null) {
+				row += `<rect x="${barX}" y="${ry - 11}" width="${barZoneW}" height="8" rx="4" fill="${T.line}" opacity="0.35"/>`;
+				if ((r.commits ?? 0) > 0) {
+					const bw = barZoneW * ((r.commits ?? 0) / maxC);
+					row += `<rect x="${barX}" y="${ry - 11}" width="${Math.max(3, bw)}" height="8" rx="4" fill="${sem('accent')}"/>`;
+				}
 			}
+			row += commitCount(spec, commitsRight, ry, r.commits, TT, T);
+			row += prCount(spec, prsRight, ry, r.prs, TT, T);
+			ry += rowH;
 		}
-		s += commitCount(spec, commitsRight, ry, r.commits, TT, T);
-		s += prCount(spec, prsRight, ry, r.prs, TT, T);
-		ry += rowH;
+		s += anim ? motionGroup(anim, row) : row;
 	}
 
 	// aggregate buckets on the same columns and the SAME bar scale —
@@ -1706,19 +1863,22 @@ function renderRepoTable(
 	// stacked rollup rows pushed RECENT EVENTS a full screen down.
 	let ay = ry + (compact ? 8 : 8);
 	for (const d of dimRows(model.rows)) {
+		const anim = rowAnim();
+		let row = '';
 		if (!compact && d.commits !== null) {
 			const zoneW = barZoneW;
 			const bx = barX;
 			const by = ay - 8;
 			const bh = 6;
-			s += `<rect x="${bx}" y="${by}" width="${zoneW}" height="${bh}" rx="${bh / 2}" fill="${T.line}" opacity="0.25"/>`;
+			row += `<rect x="${bx}" y="${by}" width="${zoneW}" height="${bh}" rx="${bh / 2}" fill="${T.line}" opacity="0.25"/>`;
 			if ((d.commits ?? 0) > 0) {
-				s += `<rect x="${bx}" y="${by}" width="${Math.max(3, zoneW * ((d.commits ?? 0) / maxC))}" height="${bh}" rx="${bh / 2}" fill="${sem('accent')}" opacity="0.45"/>`;
+				row += `<rect x="${bx}" y="${by}" width="${Math.max(3, zoneW * ((d.commits ?? 0) / maxC))}" height="${bh}" rx="${bh / 2}" fill="${sem('accent')}" opacity="0.45"/>`;
 			}
 		}
-		s += bandText(spec, 'caption', x, ay, T.faint, truncate(d.name, nameW, TT.caption.size));
-		s += commitCount(spec, commitsRight, ay, d.commits, TT, T, true);
-		s += prCount(spec, prsRight, ay, d.prs, TT, T, true);
+		row += bandText(spec, 'caption', x, ay, T.faint, truncate(d.name, nameW, TT.caption.size));
+		row += commitCount(spec, commitsRight, ay, d.commits, TT, T, true);
+		row += prCount(spec, prsRight, ay, d.prs, TT, T, true);
+		s += anim ? motionGroup(anim, row) : row;
 		ay += compact ? 18 : 20;
 	}
 
@@ -1734,11 +1894,15 @@ function renderRepoTable(
 			bottom,
 			T.muted,
 			`Total — ${countLabel(model.totalCommits)} commits · ${countLabel(model.totalPrs)} PRs · ${model.repoCount} active repos`,
+			{ anim: motion ? { role: 'fade', delay: 0.55 } : undefined },
 		);
 		const hasCommits = model.rows.some((r) => (r.commits ?? 0) > 0);
 		const legendTxt = `bar = commits · max ${countLabel(maxC)}`;
 		if (hasCommits && !compact) {
-			s += bandText(spec, 'caption', x + w, bottom, T.faint, legendTxt, { anchor: 'end' });
+			s += bandText(spec, 'caption', x + w, bottom, T.faint, legendTxt, {
+				anchor: 'end',
+				anim: motion ? { role: 'fade', delay: 0.58 } : undefined,
+			});
 		}
 		bottom += TT.strong.lh;
 		if (hasCommits && compact) {
@@ -1746,7 +1910,9 @@ function renderRepoTable(
 			// key drops to its own caption line, funded by the tighter
 			// vitals→bar and aggregate→total air reclaimed in r2
 			const lg = snap(spec, bottom + SPACE.s1);
-			s += bandText(spec, 'caption', x, lg, T.faint, legendTxt);
+			s += bandText(spec, 'caption', x, lg, T.faint, legendTxt, {
+				anim: motion ? { role: 'fade', delay: 0.58 } : undefined,
+			});
 			bottom = lg + TT.caption.lh;
 		}
 	}
@@ -1787,6 +1953,7 @@ function drawActivityDesktop(
 	model: Band2Model,
 	y0: number,
 	sectioned: boolean,
+	motion = false,
 ): { svg: string; bottom: number } {
 	const spec = canvasSpec(false);
 	const { T, sem } = skinFor(model.theme);
@@ -1802,7 +1969,7 @@ function drawActivityDesktop(
 			snap(spec, y + 40),
 			T.faint,
 			'no activity snapshot — the sync pipeline has not published data',
-			{ anchor: 'middle' },
+			{ anchor: 'middle', anim: motion ? { role: 'fade', delay: 0.1 } : undefined },
 		);
 		return { svg: s, bottom: snap(spec, y + 80) };
 	}
@@ -1812,10 +1979,29 @@ function drawActivityDesktop(
 	// the composed profile already stated it on the section head.
 	let tableTop = y;
 	if (!sectioned) {
-		s += moduleHead(spec, m, y, 'REPO OUTPUT', activityHeadMeta(model, false), T);
+		s += moduleHead(
+			spec,
+			m,
+			y,
+			'REPO OUTPUT',
+			activityHeadMeta(model, false),
+			T,
+			undefined,
+			motion ? { role: 'rise', delay: 0.05 } : undefined,
+		);
 		tableTop = snap(spec, y + 18);
 	}
-	const table = renderRepoTable(spec, m, tableTop, contentWidth(spec), model, T, sem, false);
+	const table = renderRepoTable(
+		spec,
+		m,
+		tableTop,
+		contentWidth(spec),
+		model,
+		T,
+		sem,
+		false,
+		motion,
+	);
 	s += table.svg;
 
 	// LAST 72 HOURS + RECENT EVENTS — peer modules sharing one row
@@ -1829,9 +2015,27 @@ function drawActivityDesktop(
 	// the pulse caption belongs to the LEFT module — right-align it to
 	// that module's own edge, not the canvas margin over RECENT EVENTS
 	const leftRight = m + halfW;
-	s += moduleHead(spec, m, by, 'LAST 72 HOURS', pulseCaption, T, leftRight);
-	s += moduleHead(spec, rightX, by, 'RECENT EVENTS', null, T);
-	const pulse = renderPulse72(spec, m, snap(spec, by + 14), halfW, model, T, sem);
+	s += moduleHead(
+		spec,
+		m,
+		by,
+		'LAST 72 HOURS',
+		pulseCaption,
+		T,
+		leftRight,
+		motion ? { role: 'rise', delay: 0.6 } : undefined,
+	);
+	s += moduleHead(
+		spec,
+		rightX,
+		by,
+		'RECENT EVENTS',
+		null,
+		T,
+		undefined,
+		motion ? { role: 'rise', delay: 0.66 } : undefined,
+	);
+	const pulse = renderPulse72(spec, m, snap(spec, by + 14), halfW, model, T, sem, motion);
 	// single-column list — the packed two-column variant collided on
 	// desktop; the module is wide enough for one honest column
 	const events = renderRecentActivity(
@@ -1842,6 +2046,7 @@ function drawActivityDesktop(
 		model,
 		T,
 		true,
+		motion,
 	);
 	s += pulse.svg + events.svg;
 
@@ -1852,6 +2057,7 @@ function drawActivityMobile(
 	model: Band2Model,
 	y0: number,
 	sectioned: boolean,
+	motion = false,
 ): { svg: string; bottom: number } {
 	const spec = canvasSpec(true);
 	const { T, sem } = skinFor(model.theme);
@@ -1867,7 +2073,7 @@ function drawActivityMobile(
 			snap(spec, y + 40),
 			T.faint,
 			'no activity snapshot published',
-			{ anchor: 'middle' },
+			{ anchor: 'middle', anim: motion ? { role: 'fade', delay: 0.1 } : undefined },
 		);
 		return { svg: s, bottom: snap(spec, y + 80) };
 	}
@@ -1878,18 +2084,31 @@ function drawActivityMobile(
 	const warn = sourceWarn(model);
 	let tableTop = y;
 	if (!sectioned) {
-		s += moduleHead(spec, m, y, 'REPO OUTPUT', activityHeadMeta(model, true), T);
+		s += moduleHead(
+			spec,
+			m,
+			y,
+			'REPO OUTPUT',
+			activityHeadMeta(model, true),
+			T,
+			undefined,
+			motion ? { role: 'rise', delay: 0.05 } : undefined,
+		);
 		tableTop = snap(spec, y + 16 + (warn ? 20 : 0));
 		if (warn) {
-			s += bandText(spec, 'caption', m, snap(spec, y + 32), T.faint, warn.trim());
+			s += bandText(spec, 'caption', m, snap(spec, y + 32), T.faint, warn.trim(), {
+				anim: motion ? { role: 'fade', delay: 0.12 } : undefined,
+			});
 		}
 	} else if (warn) {
 		// the section head carries no room for the warning on 400px —
 		// it gets its own caption line above the table
-		s += bandText(spec, 'caption', m, snap(spec, y + 14), T.faint, warn.trim());
+		s += bandText(spec, 'caption', m, snap(spec, y + 14), T.faint, warn.trim(), {
+			anim: motion ? { role: 'fade', delay: 0.1 } : undefined,
+		});
 		tableTop = snap(spec, y + 30);
 	}
-	const table = renderRepoTable(spec, m, tableTop, contentWidth(spec), model, T, sem, true);
+	const table = renderRepoTable(spec, m, tableTop, contentWidth(spec), model, T, sem, true, motion);
 	s += table.svg;
 
 	const py = snap(spec, table.bottom + SPACE.s4);
@@ -1899,14 +2118,32 @@ function drawActivityMobile(
 	// shape, the event rows beneath it are the same window's ledger —
 	// a second 'RECENT EVENTS' head spent a full module row restating
 	// what the glyphs and verbs already say.
-	s += moduleHead(spec, m, py, 'LAST 72 HOURS', pulseCaption, T);
-	const pulse = renderPulse72(spec, m, snap(spec, py + 12), contentWidth(spec), model, T, sem);
+	s += moduleHead(
+		spec,
+		m,
+		py,
+		'LAST 72 HOURS',
+		pulseCaption,
+		T,
+		undefined,
+		motion ? { role: 'rise', delay: 0.6 } : undefined,
+	);
+	const pulse = renderPulse72(
+		spec,
+		m,
+		snap(spec, py + 12),
+		contentWidth(spec),
+		model,
+		T,
+		sem,
+		motion,
+	);
 	s += pulse.svg;
 
 	// the event ledger gets a wider break than the head→chart gap so
 	// the two sub-blocks under the shared head don't read as equals
 	const ey = snap(spec, pulse.bottom + SPACE.s4);
-	const events = renderRecentActivity(spec, m, ey, contentWidth(spec), model, T, true);
+	const events = renderRecentActivity(spec, m, ey, contentWidth(spec), model, T, true, motion);
 	s += events.svg;
 
 	return { svg: s, bottom: events.bottom };
@@ -1916,20 +2153,22 @@ function drawActivityMobile(
 export function drawActivitySection(
 	model: Band2Model,
 	y0: number,
-	opts: { sectioned?: boolean } = {},
+	opts: { sectioned?: boolean; motion?: boolean } = {},
 ): { svg: string; bottom: number } {
 	const sectioned = opts.sectioned === true;
+	const motion = opts.motion === true;
 	return model.mobile
-		? drawActivityMobile(model, y0, sectioned)
-		: drawActivityDesktop(model, y0, sectioned);
+		? drawActivityMobile(model, y0, sectioned, motion)
+		: drawActivityDesktop(model, y0, sectioned, motion);
 }
 
 export function renderBand2Svg(model: Band2Model, opts: { grid?: boolean } = {}): string {
 	const spec = canvasSpec(model.mobile);
 	const { T } = skinFor(model.theme);
-	const sec = drawActivitySection(model, SPACE.s4);
+	const sec = drawActivitySection(model, SPACE.s4, { motion: true });
 	const H = snap(spec, sec.bottom + SPACE.s6) + (opts.grid && model.mobile ? 28 : 0);
 	let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${spec.width}" height="${H}" viewBox="0 0 ${spec.width} ${H}" font-family="${FONT}">`;
+	svg += ENTRANCE_STYLE;
 	svg += `<rect width="${spec.width}" height="${H}" fill="${T.bg}"/>`;
 	svg += sec.svg;
 	if (opts.grid) svg += gridOverlay(spec, H);

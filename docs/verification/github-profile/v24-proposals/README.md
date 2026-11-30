@@ -87,3 +87,53 @@ rank ring + 計器セル、activity-map は commits 比例バー。
 - モーションは記述のみで未実装・未撮影
 - top-langs 案A/B/C で凡例の情報量が異なる（A=bar右、B=3カラム、
   C=bar右+名前%）— 情報保持の観点で要比較
+
+## ラウンド2: 案H HYBRID（2026-11-30）
+
+ラウンド1のユーザー評価（Bのタイポ階層 × Aの計器造形は有望、ただし
+縦占有増・視覚破綻で不採用）を受け、**コンパクトさを硬い条件**に
+据えた混成案を制作。§29.5 の受入条件に対応。
+
+### 設計
+
+- **identity (140px / 現行152)**: avatar seal + 28px 名義 + tagline +
+  GitHub stamp の左列。右列は Discord を「プレート」ではなく
+  **status accent bar + dot + now-playing 行**として平坦に配置。
+  箱を使わず縦の気配だけで補助モジュールを示す
+- **vitals (192px / 現行196)**: CURRENT STREAK / CONTRIBUTIONS の
+  54px 大数字ペア（streak は flame glyph、contributions は accent
+  色）+ 右上に rank percentile の arc ring（grs draw-on 技法）。
+  下段は hairline + 4 計器セル（dot + 数値 + label）+ footnote
+- **top-langs (168px / 現行148)**: 3 scope を**小 multiples の
+  3 カラム**に再構成 — 各列に scope caption + 薄い組成バー +
+  ranked list（dot + name + pct）。横長バー+右凡例の情報密度を
+  タイポ階層へ置き換え
+- **activity-map (355px / 現行460)**: REPO OUTPUT を pitch 23px の
+  コンパクト ledger + commits 比例バー（計器性は維持）に圧縮。
+  72h pulse と RECENT EVENTS は左右二段を維持しつつ全体を
+  105px 短縮
+
+### 計測
+
+| surface | 現行 | H | 差 |
+|---|---|---|---|
+| identity | 152 | 140 | −12 |
+| vitals | 196 | 192 | −4 |
+| top-langs | 148 | 168 | +20 |
+| activity-map | 460 | 355 | −105 |
+| **計** | **1,004** | **855** | **−149 (−15%)** |
+
+### ラウンド1からの修正点
+
+- A/B/C の縦増加を解消: panel/box を排し、計器要素（bar・ring・
+  dot・arc）は細い形状として残す
+- top-langs の凡例溢れを 3 カラム small-multiples で解消
+- vitals の数値・リング・footnote の衝突を座標修正で解消
+  （自前のテキスト重なり監査 + SVG 座標検査）
+
+### 残課題
+
+- avatar は placeholder、活動 pulse は疑似データ（実装時に実
+  データ契約へ合わせる）
+- mobile 400px re-grid・motion の実装・動画証跡は未実施
+- langs は現行比 +20px — 行 pitch をさらに詰める余地あり

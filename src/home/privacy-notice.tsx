@@ -67,9 +67,9 @@ export function PrivacyNotice({ entries, deletionRequestChannel }: PrivacyNotice
 			className={css({
 				marginBlockStart: '10',
 				paddingBlockStart: '6',
-				borderBlockStartWidth: '1px',
-				borderBlockStartColor: 'border.subtle',
-				borderBlockStartStyle: 'solid',
+				borderBlockStartWidth: '3px',
+				borderBlockStartColor: 'border.strong',
+				borderBlockStartStyle: 'double',
 				fontFamily: 'sans',
 				fontSize: 'sm',
 				lineHeight: '1.6',

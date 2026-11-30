@@ -11,7 +11,7 @@ import { PrivacyNoticeCompact } from '../../home/privacy-notice-compact';
 import { getCompactPrivacyNotice } from '../../home/privacy/load';
 import { HOME_REACTIONS_TARGET, getHomeReactions } from '../../home/public';
 import { ReactionsWidget } from '../../home/reactions/widget';
-import { PortfolioList } from '../../portfolio/components';
+import { FieldPortfolioList } from '../../portfolio/components/FieldPortfolioList';
 import { listPortfolioProjects } from '../../portfolio/public';
 import {
 	FacetSchema,
@@ -176,7 +176,7 @@ function PortfolioFacetView() {
 			<Container>
 				<ReactionsWidget data={reactions} />
 			</Container>
-			<PortfolioList
+			<FieldPortfolioList
 				initialPage={initialPage}
 				activeFacets={activeFacets}
 				queryFacets={queryFacets}

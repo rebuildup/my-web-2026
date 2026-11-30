@@ -84,7 +84,7 @@ function ProjectsDotfilesRoute() {
 			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
-			<SpatialStage>
+			<SpatialStage interior>
 				<SpatialRail />
 				<GrainOverlay />
 				<SpatialSection

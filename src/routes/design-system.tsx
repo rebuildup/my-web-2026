@@ -85,7 +85,7 @@ function DesignSystemRoute() {
 	return (
 		<>
 			<PublicNav />
-			<SpatialStage>
+			<SpatialStage interior>
 				<SpatialRail />
 				<GrainOverlay />
 				<SpatialSection

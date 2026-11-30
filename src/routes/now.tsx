@@ -146,7 +146,7 @@ function NowRoute() {
 			    ticker, the Melty traverse and the inverse closing
 			    ribbon. Nothing about the records or their order
 			    changes. */}
-			<SpatialStage>
+			<SpatialStage interior>
 				<SpatialRail />
 				<GrainOverlay />
 				<SpatialSection

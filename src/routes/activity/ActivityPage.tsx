@@ -85,7 +85,7 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 			    (the edited record IS the answer) and the grammar adds
 			    the A.xx spine stations, the archive ticker, the Melty
 			    traverse and the inverse closing ribbon. */}
-			<SpatialStage>
+			<SpatialStage interior>
 				<SpatialRail />
 				<GrainOverlay />
 				<SpatialSection

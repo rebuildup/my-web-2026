@@ -540,7 +540,7 @@ function ToolsIndexRoute() {
 			    composition: the media band keeps its protagonist and
 			    the grammar adds the T.xx spine stations, the specimen
 			    ticker, the Melty traverse and the reveal entrances. */}
-			<SpatialStage>
+			<SpatialStage interior>
 				<SpatialRail />
 				<GrainOverlay />
 				<SpatialSection

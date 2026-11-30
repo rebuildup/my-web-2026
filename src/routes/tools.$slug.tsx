@@ -258,7 +258,7 @@ const frameArea = css({
 
 function ToolChrome({ children }: { children: ReactNode }) {
 	return (
-		<SpatialStage>
+		<SpatialStage interior>
 			<SpatialRail />
 			<GrainOverlay />
 			<div className={toolColumn}>

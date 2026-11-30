@@ -7,6 +7,7 @@ import {
 	useMemo,
 	useRef,
 } from 'react';
+import { css } from '../../../styled-system/css';
 import { usePrefersReducedMotion } from '../reduced-motion';
 
 /**
@@ -153,14 +154,43 @@ export const SpatialContext = createContext<SpatialBus | null>(null);
 
 export interface SpatialStageProps {
 	children?: ReactNode;
+	/**
+	 * Proposal A (poster-plate) interior grammar, Issue #1266. When
+	 * set, every `PageSection` inside the stage receives a plate
+	 * index (`PL.nn`) stamped into its top-end corner — the same
+	 * specimen-numbering the flagship plates carry, so secondary
+	 * surfaces read as the same print grammar instead of the bare
+	 * editorial stack. Flagship pages (`/`, `/portfolio`) compose
+	 * their own numbering and leave this off.
+	 */
+	interior?: boolean;
 }
+
+const posterInterior = css({
+	counterReset: 'posterPlate',
+	'& section[data-rhythm]': {
+		counterIncrement: 'posterPlate',
+		position: 'relative',
+	},
+	'& section[data-rhythm]::after': {
+		content: '"PL-" counter(posterPlate, decimal-leading-zero)',
+		position: 'absolute',
+		top: '0',
+		insetInlineEnd: '0',
+		padding: '1',
+		fontFamily: 'mono',
+		fontSize: 'xs',
+		fontWeight: '700',
+		letterSpacing: '0.18em',
+	},
+});
 
 /**
  * Page-level provider. Render once per spatial page (`/` and
  * `/portfolio`); it renders a plain wrapper div so it can sit inside
  * a route's `<main>` without owning landmarks.
  */
-export function SpatialStage({ children }: SpatialStageProps) {
+export function SpatialStage({ children, interior = false }: SpatialStageProps) {
 	const bus = useMemo(createSpatialBus, []);
 	const reducedMotion = usePrefersReducedMotion();
 	useEffect(() => {
@@ -169,7 +199,9 @@ export function SpatialStage({ children }: SpatialStageProps) {
 	}, [bus, reducedMotion]);
 	return (
 		<SpatialContext.Provider value={bus}>
-			<div data-spatial-stage="">{children}</div>
+			<div data-spatial-stage="" className={interior ? posterInterior : undefined}>
+				{children}
+			</div>
 		</SpatialContext.Provider>
 	);
 }

@@ -201,7 +201,7 @@ export function StackPage({ data }: { data: StackPageData }) {
 			    whole engineering map IS the answer) and the grammar
 			    adds the S.xx spine stations, the technology ticker,
 			    the Melty traverse and the closing gate. */}
-			<SpatialStage>
+			<SpatialStage interior>
 				<SpatialRail />
 				<GrainOverlay />
 				<SpatialSection

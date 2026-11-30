@@ -62,75 +62,92 @@ export function CommissionPage() {
 				<header className={css({ paddingBlock: { base: '16', lg: '24' } })}>
 					<Container>
 						<p className={cx(plaque, css({ margin: '0' }))}>rebuildup.dev · /commission</p>
+						<div className={css({ marginBlockStart: '6' })}>
+							<h1
+								id="commission-hero-title"
+								lang="ja"
+								className={css(pageTitle, { marginBlockStart: '4' })}
+							>
+								制作依頼 / Commission
+							</h1>
+							<p
+								lang="ja"
+								className={css(ledeSansLg, {
+									marginBlockStart: '6',
+									maxWidth: '34rem',
+									textWrap: 'pretty',
+								})}
+							>
+								Web 開発・アプリケーション開発・映像制作の依頼についての案内です。
+							</p>
+							<Cluster gap="2" className={css({ marginBlockStart: '6' })}>
+								<Badge>Web 開発</Badge>
+								<Badge>アプリケーション開発</Badge>
+								<Badge>映像制作</Badge>
+							</Cluster>
+						</div>
+						{/* The counter is a desk you meet frontally: a heavy
+						    worktop rule carries the status, the house note and
+						    the closed plaque in one reception band. */}
 						<div
-							className={css({
-								display: 'grid',
-								gridTemplateColumns: { base: '1fr', lg: '7fr 5fr' },
-								gap: { base: '8', lg: '12' },
-								alignItems: 'end',
-								marginBlockStart: '6',
-							})}
+							className={cx(
+								counter,
+								css({
+									marginBlockStart: '12',
+									padding: '0',
+									borderTopWidth: '6px',
+									borderTopStyle: 'solid',
+									borderTopColor: 'border.strong',
+								}),
+							)}
+							data-testid="commission-status"
 						>
-							<div>
-								<h1
-									id="commission-hero-title"
-									lang="ja"
-									className={css(pageTitle, { marginBlockStart: '4' })}
-								>
-									制作依頼 / Commission
-								</h1>
-								<p
-									lang="ja"
-									className={css(ledeSansLg, {
-										marginBlockStart: '6',
-										maxWidth: '34rem',
-										textWrap: 'pretty',
-									})}
-								>
-									Web 開発・アプリケーション開発・映像制作の依頼についての案内です。
-								</p>
-								<Cluster gap="2" className={css({ marginBlockStart: '6' })}>
-									<Badge>Web 開発</Badge>
-									<Badge>アプリケーション開発</Badge>
-									<Badge>映像制作</Badge>
-								</Cluster>
-							</div>
-							<div className={cx(counter, css({ padding: '6' }))} data-testid="commission-status">
-								<p
-									className={css({
-										display: 'flex',
-										alignItems: 'center',
-										gap: '3',
-										margin: '0',
-										fontFamily: 'sans',
-										fontSize: 'lg',
-										fontWeight: '600',
-										color: 'text.default',
-									})}
-								>
-									<StateMark kind="degraded" size="sm" />
-									現在、制作依頼の受付は休止しています。
-								</p>
-								<p
-									lang="ja"
-									className={css({
-										margin: '3 0 0',
-										fontFamily: 'sans',
-										fontSize: 'md',
-										lineHeight: '1.6',
-										color: 'text.muted',
-										maxWidth: '30rem',
-									})}
-								>
-									以下は依頼内容の案内です。受付を再開した場合は、このページと
-									<TextLink href="/contact">/contact</TextLink>
-									の掲載 channel
-									でお知らせします。休止中のため、依頼フォームや料金表は公開していません。
-									依頼を検討する際の実績は
-									<TextLink href="/portfolio">/portfolio</TextLink>
-									で確認できます。
-								</p>
-								<p className={cx(plaque, css({ margin: '4 0 0' }))}>COUNTER CLOSED</p>
+							<div
+								className={css({
+									display: 'flex',
+									flexWrap: 'wrap',
+									gap: { base: '6', lg: '12' },
+									alignItems: 'flex-start',
+									padding: '6',
+								})}
+							>
+								<div className={css({ flex: '1 1 20rem', minWidth: '0' })}>
+									<p
+										className={css({
+											display: 'flex',
+											alignItems: 'center',
+											gap: '3',
+											margin: '0',
+											fontFamily: 'sans',
+											fontSize: 'lg',
+											fontWeight: '600',
+											color: 'text.default',
+										})}
+									>
+										<StateMark kind="degraded" size="sm" />
+										現在、制作依頼の受付は休止しています。
+									</p>
+									<p
+										lang="ja"
+										className={css({
+											margin: '3 0 0',
+											fontFamily: 'sans',
+											fontSize: 'md',
+											lineHeight: '1.6',
+											color: 'text.muted',
+											maxWidth: '34rem',
+										})}
+									>
+										以下は依頼内容の案内です。受付を再開した場合は、このページと
+										<TextLink href="/contact">/contact</TextLink>
+										の掲載 channel
+										でお知らせします。休止中のため、依頼フォームや料金表は公開していません。
+										依頼を検討する際の実績は
+										<TextLink href="/portfolio">/portfolio</TextLink>
+										で確認できます。
+									</p>
+								</div>
+								<p className={cx(plaque, css({ margin: '0', flexShrink: '0' }))}>COUNTER CLOSED</p>
 							</div>
 						</div>
 					</Container>

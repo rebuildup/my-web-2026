@@ -58,7 +58,7 @@ public repositoryでは`main`をprotected branch / branch rulesetで必ず保護
 
 GitHubのbranch protection/rulesetだけではPRのhead branch名を完全には制約できない場合がある。その場合は、`base == main` のPRについて `head` がcanonical `release-*` patternかつ現在のtarget releaseであることを検証するrequired status check / GitHub Action等を追加し、release branch以外からの`main` mergeを機械的に拒否する。
 
-初期化時にrepository visibilityを確認し、publicなら`main` protection/rulesetの実在と有効性を検証する。設定変更権限がある場合は不足を作成・修復し、権限がない場合は未設定を明示的blockerとして報告する。
+初期化時にrepository visibilityを確認し、publicなら`main` protection/rulesetの実在と有効性を検証する。今回の依頼に設定変更が含まれ、操作権限がある場合は不足を作成・修復する。調査・提案では現状と差分を報告する。依頼に含まれる変更が権限不足で行えない場合は、その差分を明示的blockerとして報告する。
 
 ## Weekly release sprint
 

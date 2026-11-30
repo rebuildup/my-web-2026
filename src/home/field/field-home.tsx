@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useRef } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { PetCompanion, petSafeAreaStyle } from '../../editorial/pet';
 import { Button } from '../../editorial/primitives/Button';
@@ -22,6 +22,7 @@ import {
 	SpatialSection,
 	SpatialStage,
 	SpatialTicker,
+	useSpatialScrub,
 } from '../../editorial/spatial';
 import { useMediaQuery } from '../../editorial/use-media-query';
 import type { HomeCounterData } from '../access/load';
@@ -236,9 +237,23 @@ function LedgerRow({ work, index }: { work: FieldWork; index: number }) {
 	);
 }
 
+/**
+ * Scroll parallax for the field's print decorations — a pure
+ * transform driven by the stage bus, reversible by construction.
+ */
+function useFieldParallax(distancePx: number) {
+	const ref = useRef<HTMLDivElement | null>(null);
+	useSpatialScrub(ref, (progress) => {
+		const el = ref.current;
+		if (el) el.style.transform = `translateY(${(progress - 0.5) * distancePx}px)`;
+	});
+	return ref;
+}
+
 export function FieldHome({ data, works, selectedWorksBand, locale, timeZone }: FieldHomeProps) {
 	const isDesktop = useMediaQuery('(width >= 1024px)');
 	const heroWorks = works.slice(0, 3);
+	const decoRef = useFieldParallax(-60);
 	const wallWorks = works.slice(0, 8);
 	const tickerItems = works.slice(0, 12).map((w) => w.title);
 
@@ -332,10 +347,12 @@ export function FieldHome({ data, works, selectedWorksBand, locale, timeZone }: 
 						<span className={ghostStyle} aria-hidden="true">
 							FIELD
 						</span>
-						<PosterSun
-							className={css({ position: 'absolute', right: '-8%', top: '8%', opacity: 0.5 })}
-						/>
-						<PosterRing className={css({ position: 'absolute', right: '4%', top: '30%' })} />
+						<div ref={decoRef} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
+							<PosterSun
+								className={css({ position: 'absolute', right: '-8%', top: '8%', opacity: 0.5 })}
+							/>
+							<PosterRing className={css({ position: 'absolute', right: '4%', top: '30%' })} />
+						</div>
 						<PageSection rhythm="hero" labelledBy="field-hero-title" name="field">
 							<Container>
 								<div

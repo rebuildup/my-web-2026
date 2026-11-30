@@ -216,8 +216,14 @@ function Hero({ tokenData }: { tokenData: DesignSystemTokenData }) {
 							</dd>
 						</div>
 					</dl>
-					<FieldPlate tokenData={tokenData} />
 				</div>
+			</div>
+			{/* The readout band leaves the sheet: the field tones are
+			    logged as instruments across the full measure, not
+			    exhibited inside the register's cover. */}
+			<div className={css({ marginBlockStart: '10' })}>
+				<p className={css({ ...noteMonoSm, margin: '0 0 4' })}>FIELD READOUT — accent.field.*</p>
+				<FieldPlate tokenData={tokenData} />
 			</div>
 			<SectionIndex />
 		</PageSection>
@@ -235,7 +241,7 @@ function Hero({ tokenData }: { tokenData: DesignSystemTokenData }) {
  */
 function FieldPlate({ tokenData }: { tokenData: DesignSystemTokenData }) {
 	return (
-		<Grid columns={3} gap="2" className={css({ marginBlockStart: '10' })}>
+		<Grid columns={3} gap="2">
 			{tokenData.families.map((family) => (
 				<div
 					key={family.id}
@@ -247,7 +253,10 @@ function FieldPlate({ tokenData }: { tokenData: DesignSystemTokenData }) {
 						minHeight: '28',
 						paddingBlock: '6',
 						paddingInline: '6',
-						borderRadius: 'md',
+						borderRadius: 'sm',
+						borderWidth: '1px',
+						borderStyle: 'solid',
+						borderColor: 'border.subtle',
 					})}
 					style={{ backgroundColor: family.fieldHex, color: tokenData.onColourHex }}
 				>
@@ -327,9 +336,13 @@ function SectionIndex() {
 						margin: '4 0 0',
 						padding: '0',
 						display: 'grid',
-						gridTemplateColumns: { base: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' },
+						gridTemplateColumns: { base: '1fr' },
 						columnGap: '8',
 						rowGap: '0',
+						borderWidth: '1px',
+						borderStyle: 'solid',
+						borderColor: 'border.strong',
+						backgroundColor: 'bg.surface',
 					}),
 				)}
 			>
@@ -341,9 +354,11 @@ function SectionIndex() {
 							alignItems: 'baseline',
 							gap: '3',
 							paddingBlock: '3',
+							paddingInline: '5',
 							borderBlockEndWidth: '1px',
 							borderBlockEndStyle: 'solid',
 							borderBlockEndColor: 'border.subtle',
+							_last: { borderBlockEndWidth: '0' },
 						})}
 					>
 						<span

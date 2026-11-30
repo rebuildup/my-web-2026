@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { css } from '../../../styled-system/css';
+import { css, cx } from '../../../styled-system/css';
 import { GrainOverlay } from './poster';
 import { SpatialSection } from './section';
 import { SpatialStage } from './stage';
@@ -23,12 +23,41 @@ export interface FieldShellProps {
 	children?: ReactNode;
 }
 
+/**
+ * Field-ledger interior grammar, Issue #1266. Every `PageSection`
+ * on a shell page is a ledger entry: it carries an `E-nn` survey
+ * code stamped into its top-start corner, the same coding the
+ * flagship stations and log cards use, so secondary surfaces read
+ * as pages of the same field record.
+ */
+const ledgerInterior = css({
+	counterReset: 'ledgerEntry',
+	'& section[data-rhythm]': {
+		counterIncrement: 'ledgerEntry',
+		position: 'relative',
+	},
+	'& section[data-rhythm]::before': {
+		content: '"E-" counter(ledgerEntry, decimal-leading-zero)',
+		position: 'absolute',
+		top: '0',
+		insetInlineStart: '0',
+		padding: '1',
+		fontFamily: 'mono',
+		fontSize: 'xs',
+		fontWeight: '700',
+		letterSpacing: '0.18em',
+	},
+});
+
 export function FieldShell({ station, children }: FieldShellProps) {
 	return (
 		<SpatialStage>
 			<SpatialRail />
 			<GrainOverlay />
-			<SpatialSection station={station} className={css({ position: 'relative' })}>
+			<SpatialSection
+				station={station}
+				className={cx(css({ position: 'relative' }), ledgerInterior)}
+			>
 				{children}
 			</SpatialSection>
 		</SpatialStage>

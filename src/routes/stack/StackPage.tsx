@@ -8,8 +8,6 @@ import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/F
 import { Split } from '../../editorial/primitives/Grid';
 import { Grid, GridItem } from '../../editorial/primitives/Grid';
 import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
-import { PageSection } from '../../editorial/primitives/PageSection';
-import { SectionHeading } from '../../editorial/primitives/SectionHeading';
 import { SkipLink } from '../../editorial/primitives/SkipLink';
 import { TextLink } from '../../editorial/primitives/TextLink';
 import { ARROW_FORWARD_PATH } from '../../editorial/primitives/material-symbol-paths';
@@ -21,7 +19,6 @@ import {
 	noteSansXsBody,
 	pageTitleFlush,
 	spatialActorTrailHigh,
-	spatialExitSprite,
 	spatialOrbitNote,
 	spatialSectionActorLeft,
 	spatialSectionActorRight,
@@ -30,7 +27,6 @@ import {
 import {
 	GrainOverlay,
 	MeltyActor,
-	MeltySprite,
 	OrbitLabel,
 	PosterRing,
 	SpatialRail,
@@ -215,14 +211,27 @@ export function StackPage({ data }: { data: StackPageData }) {
 						{totalItems} items · resolved at request time
 					</OrbitLabel>
 					<SpatialReveal>
-						<PageSection rhythm="hero" labelledBy="stack-hero-title">
+						{/* SP.00 — the catalog frontispiece: the title set as
+						    the spread's headline, the atlas hung beside it as
+						    the contents plates. */}
+						<section
+							className={css({ position: 'relative', paddingBlock: { base: '16', lg: '24' } })}
+							aria-labelledby="stack-hero-title"
+						>
 							<Container>
+								<span
+									className={css({
+										...noteMonoSm,
+										position: 'absolute',
+										top: '5',
+										insetInlineEnd: '5',
+										letterSpacing: '0.18em',
+									})}
+								>
+									SP.00 / SPECIMEN CATALOG
+								</span>
 								<Grid template="12" gap="6" columnGap={{ base: '4', lg: '6' }}>
 									<GridItem span={{ base: 12, lg: 4 }} className={css({ minWidth: '0' })}>
-										{/* The rail eyebrow reuses the shared mono base
-										    (`noteMonoSm`) plus the hero rail's margin and
-										    tracking — `PageHero`'s computed style without
-										    re-declaring its literal (C-7). */}
 										<p
 											className={css({
 												...noteMonoSm,
@@ -259,11 +268,26 @@ export function StackPage({ data }: { data: StackPageData }) {
 										</p>
 									</GridItem>
 									<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
-										<StackAtlas sections={data.sections} />
+										<div
+											className={css({
+												borderWidth: '1px',
+												borderStyle: 'solid',
+												borderColor: 'border.subtle',
+												background: 'bg.surface',
+												padding: '6',
+											})}
+										>
+											<p
+												className={css({ ...noteMonoSm, margin: '0 0 4', letterSpacing: '0.14em' })}
+											>
+												CONTENTS — {data.sections.length} PLATES
+											</p>
+											<StackAtlas sections={data.sections} />
+										</div>
 									</GridItem>
 								</Grid>
 							</Container>
-						</PageSection>
+						</section>
 					</SpatialReveal>
 					<MeltyActor
 						schedule={[
@@ -301,53 +325,99 @@ export function StackPage({ data }: { data: StackPageData }) {
 						ribbon={{ tone: 'inverse', overlap: '-160px', height: '260px' }}
 						className={css({ position: 'relative' })}
 					>
-						<PageSection
-							labelledBy="stack-closing-heading"
-							rhythm="closing"
-							tone="inverse"
-							separator
-							name="contact"
+						{/* SP.colophon — the inverse closing plate. */}
+						<section
+							className={css({
+								paddingBlock: { base: '16', lg: '24' },
+								background: 'bg.inverse',
+								color: 'text.inverse',
+							})}
+							aria-labelledby="stack-closing-heading"
 						>
-							<SectionHeading
-								id="stack-closing-heading"
-								eyebrow="Next"
-								title="スタックの判断について話す"
-								titleEn="Keep in touch"
-								description="この一覧は公開リポジトリの設定ファイルと検証記録から生成しています。技術選定の背景・記事執筆の相談・掲載の訂正は contact の verified channel から、実装の一次情報は GitHub repository からどうぞ。"
-								variant="spread"
-							>
-								<Cluster gap="3">
-									<Button as="a" href="/contact" variant="primary">
-										<span lang="ja">Contact を見る</span>
-										<MaterialSymbol d={ARROW_FORWARD_PATH} size={18} />
-									</Button>
-									{/* Issue #1323 — `Button variant="secondary"` is not
-									    inverse-safe: on an inverse tone `bg.surface`
-									    steps to `mono.surface.control` while
-									    `text.default` steps to `mono.ink.inverse`,
-									    which axe measures below AA in both
-									    appearances. The tone contract only promises
-									    Button/TextLink correctness for the primary
-									    operation fill, so the reference link takes
-									    the chip affordance instead. */}
-									<TextLink
-										href="https://github.com/rebuildup/my-web-2026"
-										target="_blank"
-										rel="noopener noreferrer"
-										variant="chip"
-									>
-										<span>GitHub repository</span>
-										<MaterialSymbol d={ARROW_FORWARD_PATH} size={18} />
-									</TextLink>
-								</Cluster>
-							</SectionHeading>
-							<MeltySprite
-								strip="wave"
-								width={110}
-								height={120}
-								className={css(spatialExitSprite)}
-							/>
-						</PageSection>
+							<Container>
+								<p className={css({ ...noteMonoSm, margin: '0', color: 'text.inverse' })}>
+									COLOPHON
+								</p>
+								<div
+									className={css({
+										display: 'grid',
+										gridTemplateColumns: { base: '1fr', lg: '7fr 5fr' },
+										gap: { base: '8', lg: '12' },
+										alignItems: 'end',
+										marginBlockStart: '6',
+									})}
+								>
+									<div>
+										<h2
+											id="stack-closing-heading"
+											className={css({
+												margin: '0',
+												fontFamily: 'heading',
+												fontSize: { base: '2xl', lg: '4xl' },
+												fontWeight: '700',
+												letterSpacing: '-0.02em',
+												lineHeight: '1.1',
+												color: 'text.inverse',
+											})}
+										>
+											スタックの判断について話す
+											<span
+												className={css({
+													display: 'block',
+													fontFamily: 'heading',
+													fontSize: { base: 'xl', lg: '2xl' },
+													fontWeight: '700',
+													color: 'text.inverse',
+													opacity: 0.7,
+													marginBlockStart: '2',
+												})}
+											>
+												Keep in touch
+											</span>
+										</h2>
+										<p
+											className={css({
+												margin: '6 0 0',
+												maxWidth: '38rem',
+												fontFamily: 'sans',
+												fontSize: 'md',
+												lineHeight: '1.6',
+												color: 'text.inverse',
+												opacity: 0.85,
+											})}
+										>
+											この一覧は公開リポジトリの設定ファイルと検証記録から生成しています。技術選定の背景・記事執筆の相談・掲載の訂正は
+											contact の verified channel から、実装の一次情報は GitHub repository
+											からどうぞ。
+										</p>
+										<Cluster gap="3" className={css({ marginBlockStart: '8' })}>
+											<Button as="a" href="/contact" variant="primary">
+												<span lang="ja">Contact を見る</span>
+												<MaterialSymbol d={ARROW_FORWARD_PATH} size={18} />
+											</Button>
+											{/* Issue #1323 — `Button variant="secondary"` is not
+											    inverse-safe: on an inverse tone `bg.surface`
+											    steps to `mono.surface.control` while
+											    `text.default` steps to `mono.ink.inverse`,
+											    which axe measures below AA in both
+											    appearances. The tone contract only promises
+											    Button/TextLink correctness for the primary
+											    operation fill, so the reference link takes
+											    the chip affordance instead. */}
+											<TextLink
+												href="https://github.com/rebuildup/my-web-2026"
+												target="_blank"
+												rel="noopener noreferrer"
+												variant="chip"
+											>
+												<span>GitHub repository</span>
+												<MaterialSymbol d={ARROW_FORWARD_PATH} size={18} />
+											</TextLink>
+										</Cluster>
+									</div>
+								</div>
+							</Container>
+						</section>
 					</SpatialSection>
 				</main>
 			</SpatialStage>
@@ -374,35 +444,105 @@ function StackSectionBlock({
 			}}
 		>
 			<SpatialReveal>
-				<PageSection
-					labelledBy={`stack-section-${section.id}`}
-					separator
-					testId={`stack-section-${section.id}`}
-					// Issue #1320 — the page's sections get the same monochrome
-					// ladder `/about` uses (Issue #1166): alternating `sunken`
-					// bands break the uniform two-column wall into positional
-					// groups without adding hue. The closing band stays
-					// `inverse`, outside this rhythm.
-					tone={index % 2 === 0 ? 'sunken' : 'ground'}
+				{/* SP.nn — the specimen spread: folio numeral + heading
+				    rail on the left, the item plates on the right. */}
+				<section
+					className={css({
+						position: 'relative',
+						paddingBlock: { base: '14', lg: '20' },
+						borderTopWidth: '1px',
+						borderTopStyle: 'solid',
+						borderTopColor: 'border.subtle',
+						background: index % 2 === 0 ? 'bg.subtle' : 'bg.canvas',
+					})}
+					data-testid={`stack-section-${section.id}`}
+					aria-labelledby={`stack-section-${section.id}`}
 				>
-					<SectionHeading
-						id={`stack-section-${section.id}`}
-						eyebrow={`${String(index).padStart(2, '0')} — ${section.titleEn}`}
-						title={section.title}
-						description={section.description}
-						variant="default"
-					/>
-					<Stack
-						as="ul"
-						gap="0"
-						data-testid={`stack-items-${section.id}`}
-						className={cx(listResetClassName, css({ marginBlockStart: '10' }))}
-					>
-						{section.items.map((item) => (
-							<StackItemRow key={item.id} item={item} />
-						))}
-					</Stack>
-				</PageSection>
+					<Container>
+						<span
+							className={css({
+								...noteMonoSm,
+								position: 'absolute',
+								top: '5',
+								insetInlineEnd: '5',
+								letterSpacing: '0.18em',
+							})}
+						>
+							SP.{String(index).padStart(2, '0')} / {section.titleEn.toUpperCase()}
+						</span>
+						<div
+							className={css({
+								display: 'grid',
+								gridTemplateColumns: { base: '1fr', lg: '3fr 9fr' },
+								gap: { base: '6', lg: '10' },
+								marginBlockStart: '6',
+							})}
+						>
+							<div>
+								<p className={css({ ...noteMonoSm, margin: '0' })}>
+									{String(index).padStart(2, '0')}
+								</p>
+								<h2
+									id={`stack-section-${section.id}`}
+									className={css({
+										margin: '0',
+										marginBlockStart: '3',
+										fontFamily: 'heading',
+										fontSize: { base: '2xl', lg: '3xl' },
+										fontWeight: '700',
+										letterSpacing: '-0.02em',
+										lineHeight: '1.15',
+										color: 'text.default',
+									})}
+								>
+									{section.title}
+									<span
+										className={css({
+											display: 'block',
+											fontFamily: 'mono',
+											fontSize: 'sm',
+											fontWeight: '400',
+											letterSpacing: '0.06em',
+											color: 'text.muted',
+											marginBlockStart: '2',
+										})}
+									>
+										{section.titleEn}
+									</span>
+								</h2>
+								<p
+									className={css({
+										margin: '4 0 0',
+										fontFamily: 'sans',
+										fontSize: 'sm',
+										lineHeight: '1.6',
+										color: 'text.muted',
+										textWrap: 'pretty',
+									})}
+								>
+									{section.description}
+								</p>
+							</div>
+							<Stack
+								as="ul"
+								gap="0"
+								data-testid={`stack-items-${section.id}`}
+								className={cx(
+									listResetClassName,
+									css({
+										borderTopWidth: '2px',
+										borderTopStyle: 'solid',
+										borderTopColor: 'border.strong',
+									}),
+								)}
+							>
+								{section.items.map((item) => (
+									<StackItemRow key={item.id} item={item} />
+								))}
+							</Stack>
+						</div>
+					</Container>
+				</section>
 			</SpatialReveal>
 			{/* Issue #1392 — the traverse: each ledger section gets the
 			    actor in its "reading the record" posture; the bus elects

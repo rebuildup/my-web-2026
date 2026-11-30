@@ -451,20 +451,32 @@ export function FieldHome({ data, works, selectedWorksBand, locale, timeZone }: 
 											{heroWorks.length > 0 ? (
 												<div
 													className={css({
-														display: 'flex',
-														gap: '4',
-														marginBlockStart: '8',
-														flexWrap: 'wrap',
+														display: 'grid',
+														gridTemplateColumns: { base: '1fr', sm: 'repeat(3, 1fr)' },
+														gap: '0',
+														marginBlockStart: '10',
+														borderTopWidth: '1px',
+														borderTopStyle: 'solid',
+														borderTopColor: 'border.strong',
 													})}
 												>
 													{heroWorks.map((work, i) => (
-														<SpatialPlate
+														<a
 															key={work.slug}
-															index={String(i + 1).padStart(3, '0')}
-															title={work.title}
-															meta={work.meta ?? undefined}
 															href={`/portfolio/${work.slug}`}
-															className={css({ width: { base: '100%', sm: '220px' } })}
+															className={css({
+																display: 'flex',
+																gap: '4',
+																alignItems: 'center',
+																padding: '4 4 4 0',
+																borderBottomWidth: '1px',
+																borderBottomStyle: 'solid',
+																borderBottomColor: 'border.subtle',
+																textDecoration: 'none',
+																color: 'inherit',
+																_focusVisible: focusRing,
+																_hover: { background: 'bg.surface' },
+															})}
 														>
 															<img
 																src={work.coverUrl}
@@ -473,9 +485,52 @@ export function FieldHome({ data, works, selectedWorksBand, locale, timeZone }: 
 																height={work.coverHeight}
 																loading="eager"
 																decoding="async"
-																className={css({ display: 'block', width: '100%', height: 'auto' })}
+																className={css({
+																	display: 'block',
+																	width: '72px',
+																	height: '72px',
+																	objectFit: 'cover',
+																	flexShrink: 0,
+																})}
 															/>
-														</SpatialPlate>
+															<span className={css({ minWidth: '0' })}>
+																<span
+																	className={css({
+																		fontFamily: 'mono',
+																		fontSize: '2xs',
+																		letterSpacing: '0.18em',
+																		color: 'accent.field.code',
+																		display: 'block',
+																	})}
+																>
+																	FIND.{String(i + 1).padStart(2, '0')}
+																</span>
+																<span
+																	className={css({
+																		fontFamily: 'sans',
+																		fontSize: 'sm',
+																		fontWeight: '600',
+																		display: 'block',
+																		marginBlockStart: '1',
+																	})}
+																>
+																	{work.title}
+																</span>
+																{work.meta ? (
+																	<span
+																		className={css({
+																			fontFamily: 'mono',
+																			fontSize: '2xs',
+																			color: 'text.muted',
+																			display: 'block',
+																			marginBlockStart: '1',
+																		})}
+																	>
+																		{work.meta}
+																	</span>
+																) : null}
+															</span>
+														</a>
 													))}
 												</div>
 											) : null}

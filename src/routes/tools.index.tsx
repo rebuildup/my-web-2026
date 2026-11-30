@@ -1,5 +1,5 @@
 import { Link, createFileRoute } from '@tanstack/react-router';
-import { css } from '../../styled-system/css';
+import { css, cx } from '../../styled-system/css';
 import { PublicNav } from '../editorial/nav';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
@@ -564,18 +564,11 @@ function ToolsIndexRoute() {
 								eyebrow="01 — Available"
 								title="使えるツール"
 							/>
-							<Grid
-								as="ul"
-								columns={2}
-								columnGap="6"
-								rowGap="10"
-								equalRows
-								className={listResetClassName}
-							>
+							<ul className={cx(listResetClassName, hangRail)}>
 								{availableWorks.map((tool) => (
 									<ToolCard key={tool.slug} tool={tool} />
 								))}
-							</Grid>
+							</ul>
 						</PageSection>
 					</VenueRoom>
 				) : null}
@@ -588,18 +581,11 @@ function ToolsIndexRoute() {
 								eyebrow="02 — Planned"
 								title="準備中"
 							/>
-							<Grid
-								as="ul"
-								columns={2}
-								columnGap="6"
-								rowGap="6"
-								equalRows
-								className={listResetClassName}
-							>
+							<ul className={cx(listResetClassName, placardRail)}>
 								{plannedWorks.map((tool) => (
 									<PlannedToolItem key={tool.slug} tool={tool} />
 								))}
-							</Grid>
+							</ul>
 						</PageSection>
 					</VenueRoom>
 				) : null}
@@ -628,10 +614,22 @@ function ToolsIndexRoute() {
  * the shared `listResetClassName` because `display` belongs to the
  * primitive (C-5).
  */
+const hangRail = css({
+	// Proposal C (the venue): the available works hang salon-style —
+	// pieces of one rail width share a row but keep their own heights,
+	// the way works on a picture rail never align their bottoms.
+	display: 'flex',
+	flexWrap: 'wrap',
+	alignItems: 'flex-start',
+	gap: '6',
+});
+
 const cardItem = css({
 	...gridMin,
 	// Proposal C (the venue): each tool is a display case — a thin
-	// frame on matte board, the piece floating inside its vitrine.
+	// frame on matte board, hung at rail width; the piece floats
+	// inside its vitrine.
+	flex: '1 1 17rem',
 	borderWidth: '1px',
 	borderStyle: 'solid',
 	borderColor: 'border.subtle',
@@ -704,6 +702,7 @@ const titleRow = css({
 	alignItems: 'center',
 	gap: '2',
 	minWidth: '0',
+	flexShrink: 0,
 });
 
 const toolIcon = css({
@@ -750,18 +749,27 @@ const cta = css({
 	textDecorationThickness: '1px',
 });
 
-const plannedItem = css({
+const placardRail = css({
+	// Proposal C (the venue): pieces still in the studio hang as
+	// didactic placards — hairline-separated rows whose label column
+	// never wraps, instead of gridded cards.
 	display: 'flex',
 	flexDirection: 'column',
-	gap: '2',
+	borderBottomWidth: '1px',
+	borderBottomStyle: 'solid',
+	borderBottomColor: 'border.subtle',
+});
+
+const plannedItem = css({
+	display: 'flex',
+	flexDirection: { base: 'column', md: 'row' },
+	alignItems: { base: 'flex-start', md: 'baseline' },
+	gap: '3',
 	minWidth: '0',
-	// Proposal C: upcoming pieces get a didactic wall label — a quiet
-	// framed row under the hung works.
-	padding: '3',
-	borderWidth: '1px',
-	borderStyle: 'solid',
-	borderColor: 'border.subtle',
-	background: 'bg.canvas',
+	paddingBlock: '4',
+	borderTopWidth: '1px',
+	borderTopStyle: 'solid',
+	borderTopColor: 'border.subtle',
 });
 
 const plannedTitle = css({
@@ -778,6 +786,10 @@ const plannedDescription = css({
 	fontSize: 'sm',
 	color: 'text.muted',
 	lineHeight: '1.6',
+	// Placard row: the didactic text takes the measure left of the
+	// label column on desktop, full width on mobile.
+	flexGrow: { base: '0', md: '1' },
+	minWidth: '0',
 });
 
 function ToolCard({ tool }: { tool: ToolIndexEntry }) {

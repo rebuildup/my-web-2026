@@ -84,7 +84,8 @@ const itemMetaClassName = css({
 	fontFamily: 'mono',
 	fontSize: 'xs',
 	color: 'text.muted',
-	letterSpacing: '0.04em',
+	letterSpacing: '0.14em',
+	textTransform: 'uppercase',
 });
 
 const linkClassName = css({

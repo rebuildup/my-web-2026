@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { Badge } from '../../editorial/primitives/Badge';
 import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
@@ -24,6 +25,7 @@ import {
 	SpatialStage,
 	posterWrapStyle,
 	useSpatialRevealSections,
+	useSpatialScrub,
 } from '../../editorial/spatial';
 import { isFacetDerivedRole } from '../kind-labels';
 import type { PortfolioAdjacent, PortfolioProject } from '../schema';
@@ -359,6 +361,11 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 		);
 	});
 	const sectionsRef = useSpatialRevealSections<HTMLElement>(70);
+	const plateParallaxRef = useRef<HTMLDivElement | null>(null);
+	useSpatialScrub(plateParallaxRef, (progress) => {
+		const el = plateParallaxRef.current;
+		if (el) el.style.transform = `translateY(${(-progress * 28).toFixed(2)}px)`;
+	});
 
 	return (
 		<>
@@ -474,7 +481,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 												) : null}
 											</div>
 											<div className={css(vStackGap6)}>
-												<div className={heroPlateWrapStyle}>
+												<div ref={plateParallaxRef} className={heroPlateWrapStyle}>
 													{cover ? (
 														<SpatialPlate
 															index={plateNo}

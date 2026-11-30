@@ -158,14 +158,11 @@ function NowRoute() {
 						>
 							<Container>
 								<span className={plateTag}>SP.00 / CURRENT AFFAIRS</span>
-								<div
-									className={css({
-										display: 'grid',
-										gridTemplateColumns: { base: '1fr', lg: hasFocus ? '4fr 8fr' : '8fr' },
-										gap: { base: '8', lg: '12' },
-										alignItems: 'start',
-									})}
-								>
+								{/* SP.00 — masthead: the title plate runs the
+								    full measure, then the IN-FOCUS roster hangs
+								    below it as an index band — a newspaper
+								    front page, not a two-column card. */}
+								<div>
 									<div>
 										<p className={css({ ...noteMonoSm, margin: '0' })}>/now</p>
 										<h1
@@ -208,7 +205,15 @@ function NowRoute() {
 										) : null}
 									</div>
 									{hasFocus ? (
-										<div>
+										<div
+											className={css({
+												marginBlockStart: '10',
+												borderTopWidth: '3px',
+												borderTopStyle: 'double',
+												borderTopColor: 'border.strong',
+												paddingBlockStart: '6',
+											})}
+										>
 											<p
 												className={css({ ...eyebrowMonoXs, margin: '0', letterSpacing: '0.08em' })}
 											>

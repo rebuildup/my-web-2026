@@ -5,7 +5,6 @@ import { Container } from '../../editorial/primitives/Container';
 import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
 import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
 import { PageSection } from '../../editorial/primitives/PageSection';
-import { SectionHeading } from '../../editorial/primitives/SectionHeading';
 import { SkipLink } from '../../editorial/primitives/SkipLink';
 import { TextLink } from '../../editorial/primitives/TextLink';
 import { cardTitleClassName, cardTitleLinkClassName } from '../../editorial/primitives/card-title';
@@ -218,6 +217,104 @@ export function AboutPage({ data, footerExtras }: AboutPageProps) {
 // text block. `NarrativeIndex` moved with it.
 
 /* -------------------------------------------------------------------------- */
+/* Section frame — catalog spread                                             */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Proposal A — the section frame is a catalog spread, not the shared
+ * 4/12 + 8/12 rail: the heading block runs full-width (eyebrow chip →
+ * title → description) with the section numeral set as a marginal
+ * folio at the right, and the body follows below on the same measure.
+ * The eye enters through the title; the number is printed margin
+ * furniture, not a column.
+ */
+function AboutSpread({
+	id,
+	eyebrow,
+	title,
+	description,
+	children,
+}: {
+	id: string;
+	eyebrow?: ReactNode;
+	title: string;
+	description?: ReactNode;
+	children?: ReactNode;
+}) {
+	const folio = typeof eyebrow === 'string' ? eyebrow.split('—')[0]?.trim() : undefined;
+	return (
+		<div>
+			<header
+				className={css({
+					display: 'flex',
+					justifyContent: 'space-between',
+					alignItems: 'flex-start',
+					gap: '6',
+					borderTopWidth: '3px',
+					borderTopStyle: 'double',
+					borderTopColor: 'border.strong',
+					paddingBlockStart: '4',
+				})}
+			>
+				<div className={css({ minWidth: '0' })}>
+					{eyebrow ? (
+						<span
+							className={css({
+								...eyebrowMonoXs,
+								display: 'inline-block',
+								borderWidth: '1px',
+								borderStyle: 'solid',
+								borderColor: 'border.strong',
+								padding: '1',
+							})}
+						>
+							{eyebrow}
+						</span>
+					) : null}
+					<h2
+						id={id}
+						className={css({
+							margin: '3 0 0',
+							fontFamily: 'heading',
+							fontSize: { base: '2xl', lg: '4xl' },
+							fontWeight: '700',
+							lineHeight: '1.15',
+							letterSpacing: '-0.02em',
+							color: 'text.default',
+						})}
+					>
+						{title}
+					</h2>
+					{description ? (
+						<p className={css({ ...noteSansMd, margin: '3 0 0', maxWidth: '62ch' })}>
+							{description}
+						</p>
+					) : null}
+				</div>
+				{folio ? (
+					<span
+						aria-hidden="true"
+						className={css({
+							fontFamily: 'heading',
+							fontSize: { base: '6xl', lg: '8xl' },
+							fontWeight: '700',
+							lineHeight: '0.9',
+							letterSpacing: '-0.03em',
+							color: 'border.strong',
+							flexShrink: '0',
+							userSelect: 'none',
+						})}
+					>
+						{folio}
+					</span>
+				) : null}
+			</header>
+			<div className={css({ marginBlockStart: '8' })}>{children}</div>
+		</div>
+	);
+}
+
+/* -------------------------------------------------------------------------- */
 /* Identity section — spec strip                                              */
 /* -------------------------------------------------------------------------- */
 
@@ -302,12 +399,11 @@ function InterestsSection({ interests }: { interests: AboutPageData['interests']
 		   the inverse plate — light label on a light pill — so the
 		   page turns with the monochrome ladder instead. */
 		<PageSection labelledBy="about-section-interests" separator tone="sunken">
-			<SectionHeading
+			<AboutSpread
 				id="about-section-interests"
 				eyebrow="02 — Interests"
 				title="興味 / Throughlines"
 				description="バラバラに見える活動が同じ人物から出てくる理由。プロジェクトを貫く throughline。"
-				variant="spread"
 			>
 				{/* Proposal A — throughlines as specimen plates: each
 				    interest is a bordered plate with a large index
@@ -370,7 +466,7 @@ function InterestsSection({ interests }: { interests: AboutPageData['interests']
 						</article>
 					))}
 				</div>
-			</SectionHeading>
+			</AboutSpread>
 		</PageSection>
 	);
 }
@@ -382,15 +478,14 @@ function InterestsSection({ interests }: { interests: AboutPageData['interests']
 function SkillsSection({ skills }: { skills: readonly SkillEntry[] }) {
 	return (
 		<PageSection labelledBy="about-section-skills" separator>
-			<SectionHeading
+			<AboutSpread
 				id="about-section-skills"
 				eyebrow="03 — Skills"
 				title="技術 / Skills"
 				description="制作記録で裏付けられた技術だけを掲載。習熟度の数値化はしません。"
-				variant="spread"
 			>
 				<SkillsList skills={skills} />
-			</SectionHeading>
+			</AboutSpread>
 		</PageSection>
 	);
 }
@@ -402,12 +497,11 @@ function SkillsSection({ skills }: { skills: readonly SkillEntry[] }) {
 function ExperienceSection({ projects }: { projects: readonly PortfolioProject[] }) {
 	return (
 		<PageSection labelledBy="about-section-experience" separator tone="sunken">
-			<SectionHeading
+			<AboutSpread
 				id="about-section-experience"
 				eyebrow="04 — Experience"
 				title="経験 / Selected work"
 				description="公開作品の中から語り順で選んだ subset。canonical list は /portfolio 側。"
-				variant="spread"
 			>
 				{projects.length === 0 ? (
 					<output
@@ -451,7 +545,7 @@ function ExperienceSection({ projects }: { projects: readonly PortfolioProject[]
 				>
 					すべての作品と解説は <TextLink href="/portfolio">/portfolio</TextLink> にあります。
 				</p>
-			</SectionHeading>
+			</AboutSpread>
 		</PageSection>
 	);
 }
@@ -534,15 +628,14 @@ function ExperienceCard({ project }: { project: PortfolioProject }) {
 function CareerSection({ entries }: { entries: readonly CareerEntry[] }) {
 	return (
 		<PageSection labelledBy="about-section-career" separator>
-			<SectionHeading
+			<AboutSpread
 				id="about-section-career"
 				eyebrow="05 — Career"
 				title="経歴 / History"
 				description="旧サイトの年表を出典つきで再構成し、確認済みの項目だけを掲載しています。"
-				variant="spread"
 			>
 				<CareerTimeline entries={entries} />
-			</SectionHeading>
+			</AboutSpread>
 		</PageSection>
 	);
 }
@@ -564,12 +657,11 @@ function CurrentSection({ items }: { items: readonly string[] }) {
 					paddingBlockStart: '6',
 				})}
 			>
-				<SectionHeading
+				<AboutSpread
 					id="about-section-current"
 					eyebrow="06 — Current"
 					title="現在 / Today"
 					description="今、時間を割いていること。半年程度の freshness を想定。"
-					variant="spread"
 				>
 					<Stack as="ul" gap="0" className={listResetClassName}>
 						{items.map((item, index) => (
@@ -608,7 +700,7 @@ function CurrentSection({ items }: { items: readonly string[] }) {
 							</li>
 						))}
 					</Stack>
-				</SectionHeading>
+				</AboutSpread>
 			</div>
 		</PageSection>
 	);
@@ -629,12 +721,11 @@ function FutureSection({
 }) {
 	return (
 		<PageSection labelledBy="about-section-future" separator tone="raised">
-			<SectionHeading
+			<AboutSpread
 				id="about-section-future"
 				eyebrow="07 — Future"
 				title="今後 / Active & parked"
 				description="active = 今、方向として進めていること。parked = 意図的に保留しているもの。"
-				variant="spread"
 			>
 				{plans.length > 0 ? <PlanLane entries={plans} /> : null}
 				{/* Proposal A — future as two facing plates: active is
@@ -649,7 +740,7 @@ function FutureSection({
 					<FutureColumn tone="active" label="Active" items={active} />
 					<FutureColumn tone="parked" label="Parked" items={parked} />
 				</div>
-			</SectionHeading>
+			</AboutSpread>
 		</PageSection>
 	);
 }

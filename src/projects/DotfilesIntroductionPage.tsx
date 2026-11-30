@@ -124,165 +124,239 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 			<SkipLink />
 			<main id="main">
 				<PageSection rhythm="hero" hero="statement" labelledBy="dotfiles-hero-title">
-					<span className={css(noteMonoSm)}>projects · dotfiles</span>
-					{/* Issue #1341 — evidence-split hero: the page's
-					    protagonist is the repository itself, so the committed
-					    top-level listing (the same allowlisted `layout`
-					    structure the README excerpt carries) sits in the
-					    entry's right column instead of inside the Boundary
-					    section. When the snapshot has no layout entries the
-					    column is simply absent and the copy column keeps the
-					    full measure. */}
-					<Grid
-						template="12"
-						gap="10"
-						className={css({ marginBlockStart: '2', alignItems: 'start' })}
+					{/* Proposal C (the-venue): the repository is a GALLERY
+					    PIECE — the name hung at display scale under the
+					    picture rail, its didactic label carrying scope and
+					    medium, and the root listing installed in a vitrine
+					    beside the entrance text. */}
+					<div
+						className={css({
+							borderTopWidth: '10px',
+							borderTopStyle: 'solid',
+							borderTopColor: 'border.strong',
+							paddingBlockStart: '8',
+						})}
 					>
-						<GridItem span={{ base: 12, lg: 7 }}>
-							<div>
-								<div
-									className={css({
-										display: 'flex',
-										flexDirection: { base: 'column', lg: 'row' },
-										alignItems: { base: 'flex-start', lg: 'flex-end' },
-										justifyContent: 'space-between',
-										gap: '6',
-										marginBlockStart: '2',
-									})}
-								>
-									<div>
-										<h1
-											id="dotfiles-hero-title"
+						<div
+							className={css({
+								display: 'flex',
+								flexWrap: 'wrap',
+								justifyContent: 'space-between',
+								alignItems: 'baseline',
+								gap: '3',
+							})}
+						>
+							<span className={css(noteMonoSm)}>projects · dotfiles</span>
+							<span
+								className={css({
+									...noteMonoSm,
+									letterSpacing: '0.18em',
+									color: 'text.muted',
+								})}
+							>
+								PIECE PJ / OPEN COLLECTION
+							</span>
+						</div>
+						<Grid
+							template="12"
+							gap="10"
+							className={css({ marginBlockStart: '4', alignItems: 'start' })}
+						>
+							<GridItem span={{ base: 12, lg: 7 }}>
+								<div>
+									<div
+										className={css({
+											display: 'flex',
+											flexDirection: { base: 'column', lg: 'row' },
+											alignItems: { base: 'flex-start', lg: 'flex-end' },
+											justifyContent: 'space-between',
+											gap: '6',
+										})}
+									>
+										<div>
+											<h1
+												id="dotfiles-hero-title"
+												className={css({
+													margin: '0',
+													fontFamily: 'heading',
+													fontSize: sizeDisplay,
+													fontWeight: '700',
+													lineHeight: leadingDisplay,
+													letterSpacing: '-0.03em',
+													color: 'text.default',
+												})}
+											>
+												dotfiles
+											</h1>
+											<p
+												lang="ja"
+												className={css({
+													margin: '0',
+													marginBlockStart: '2',
+													fontFamily: 'sans',
+													fontSize: 'md',
+													color: 'text.muted',
+												})}
+											>
+												ユーザー設定・エージェント配線・実行時 secret 注入
+											</p>
+										</div>
+										<Cluster gap="2">
+											<Badge>user-level config</Badge>
+											<Badge>agent wiring</Badge>
+											<Badge>runtime secrets</Badge>
+										</Cluster>
+									</div>
+									{/* The didactic label — the museum's standard
+									    object card beside the wall piece. */}
+									<div
+										className={css({
+											display: 'flex',
+											flexDirection: 'column',
+											gap: '1',
+											padding: '3',
+											marginBlockStart: '6',
+											maxWidth: '34rem',
+											backgroundColor: 'bg.surface',
+											borderLeftWidth: '2px',
+											borderLeftStyle: 'solid',
+											borderLeftColor: 'border.strong',
+										})}
+									>
+										<span
 											className={css({
-												margin: '0',
-												fontFamily: 'heading',
-												fontSize: sizeDisplay,
-												fontWeight: '700',
-												lineHeight: leadingDisplay,
-												letterSpacing: '-0.03em',
+												fontFamily: 'mono',
+												fontSize: '2xs',
+												letterSpacing: '0.14em',
+												color: 'text.muted',
+											})}
+										>
+											DIDACTIC LABEL — REPOSITORY
+										</span>
+										<span
+											className={css({
+												marginBlockStart: '1',
+												fontFamily: 'sans',
+												fontSize: 'sm',
+												lineHeight: '1.6',
 												color: 'text.default',
 											})}
 										>
-											dotfiles
-										</h1>
-										<p
-											lang="ja"
+											dotfiles — user-level configuration for development machines:
+											home links, pinned agent config, runtime secret injection.
+										</span>
+										<span
 											className={css({
-												margin: '0',
-												marginBlockStart: '2',
-												fontFamily: 'sans',
-												fontSize: 'md',
+												marginBlockStart: '1',
+												fontFamily: 'mono',
+												fontSize: '2xs',
+												letterSpacing: '0.1em',
 												color: 'text.muted',
 											})}
 										>
-											ユーザー設定・エージェント配線・実行時 secret 注入
-										</p>
+											MEDIUM: MARKDOWN SNAPSHOT · LICENSE: MIT
+										</span>
 									</div>
-									<Cluster gap="2">
-										<Badge>user-level config</Badge>
-										<Badge>agent wiring</Badge>
-										<Badge>runtime secrets</Badge>
-									</Cluster>
-								</div>
-								<p
-									lang="ja"
-									className={css({
-										margin: '0',
-										marginBlockStart: '6',
-										fontFamily: 'sans',
-										fontSize: 'lg',
-										lineHeight: '1.8',
-										color: 'text.default',
-										maxWidth: '720px',
-									})}
-								>
-									dotfiles は、開発マシンのユーザーレベル設定をまとめた公開リポジトリです。OS
-									とパッケージの導入は pc-setup が担い、dotfiles はその上に、home
-									設定のリンク、エージェント共通設定の固定、Infisical を介した実行時 secret
-									注入を重ねます。
-								</p>
-								{snapshot ? (
-									<blockquote
-										lang="en"
+									<p
+										lang="ja"
 										className={css({
 											margin: '0',
 											marginBlockStart: '6',
-											paddingInlineStart: '4',
-											borderInlineStartWidth: '2px',
-											borderInlineStartStyle: 'solid',
-											borderInlineStartColor: 'border.subtle',
+											fontFamily: 'sans',
+											fontSize: 'lg',
+											lineHeight: '1.8',
+											color: 'text.default',
 											maxWidth: '720px',
 										})}
 									>
-										<p
+										dotfiles は、開発マシンのユーザーレベル設定をまとめた公開リポジトリです。OS
+										とパッケージの導入は pc-setup が担い、dotfiles はその上に、home
+										設定のリンク、エージェント共通設定の固定、Infisical を介した実行時 secret
+										注入を重ねます。
+									</p>
+									{snapshot ? (
+										<blockquote
+											lang="en"
 											className={css({
 												margin: '0',
-												fontFamily: 'sans',
-												fontSize: 'md',
-												lineHeight: '1.7',
-												color: 'text.muted',
+												marginBlockStart: '6',
+												paddingInlineStart: '4',
+												borderInlineStartWidth: '2px',
+												borderInlineStartStyle: 'solid',
+												borderInlineStartColor: 'border.subtle',
+												maxWidth: '720px',
 											})}
 										>
-											<RichText nodes={snapshot.introduction.lead} />
-										</p>
-										<cite
-											className={css({
-												display: 'block',
-												marginBlockStart: '2',
-												fontFamily: 'mono',
-												fontSize: 'xs',
-												fontStyle: 'normal',
-												color: 'text.muted',
-											})}
+											<p
+												className={css({
+													margin: '0',
+													fontFamily: 'sans',
+													fontSize: 'md',
+													lineHeight: '1.7',
+													color: 'text.muted',
+												})}
+											>
+												<RichText nodes={snapshot.introduction.lead} />
+											</p>
+											<cite
+												className={css({
+													display: 'block',
+													marginBlockStart: '2',
+													fontFamily: 'mono',
+													fontSize: 'xs',
+													fontStyle: 'normal',
+													color: 'text.muted',
+												})}
+											>
+												— README,{' '}
+												<TextLink
+													href={snapshot.source.readmeUrl}
+													target="_blank"
+													rel="noopener noreferrer"
+												>
+													{snapshot.source.owner}/{snapshot.source.repo}
+												</TextLink>
+											</cite>
+										</blockquote>
+									) : null}
+									{/* Issue #1298 — the impact summary the README mirror
+									    lacked: what the excerpt actually contains, as
+									    counts a scanner can read before deciding to
+									    open the full text below. */}
+									{snapshot ? <ImpactStats snapshot={snapshot} /> : null}
+									<Cluster gap="4" className={css({ marginBlockStart: '6' })}>
+										<Button
+											as="a"
+											variant="primary"
+											size="sm"
+											href="https://github.com/rebuildup/dotfiles"
+											target="_blank"
+											rel="noopener noreferrer"
 										>
-											— README,{' '}
-											<TextLink
+											GitHub で見る
+										</Button>
+										{snapshot ? (
+											<Button
+												as="a"
+												variant="secondary"
+												size="sm"
 												href={snapshot.source.readmeUrl}
 												target="_blank"
 												rel="noopener noreferrer"
 											>
-												{snapshot.source.owner}/{snapshot.source.repo}
-											</TextLink>
-										</cite>
-									</blockquote>
-								) : null}
-								{/* Issue #1298 — the impact summary the README mirror
-					    lacked: what the excerpt actually contains, as
-					    counts a scanner can read before deciding to
-					    open the full text below. */}
-								{snapshot ? <ImpactStats snapshot={snapshot} /> : null}
-								<Cluster gap="4" className={css({ marginBlockStart: '6' })}>
-									<Button
-										as="a"
-										variant="primary"
-										size="sm"
-										href="https://github.com/rebuildup/dotfiles"
-										target="_blank"
-										rel="noopener noreferrer"
-									>
-										GitHub で見る
-									</Button>
-									{snapshot ? (
-										<Button
-											as="a"
-											variant="secondary"
-											size="sm"
-											href={snapshot.source.readmeUrl}
-											target="_blank"
-											rel="noopener noreferrer"
-										>
-											この snapshot の README
-										</Button>
-									) : null}
-								</Cluster>
-							</div>
-						</GridItem>
-						{snapshot ? (
-							<GridItem span={{ base: 12, lg: 4 }} start={{ base: 1, lg: 9 }}>
-								<RepoRootPanel snapshot={snapshot} />
+												この snapshot の README
+											</Button>
+										) : null}
+									</Cluster>
+								</div>
 							</GridItem>
-						) : null}
-					</Grid>
+							{snapshot ? (
+								<GridItem span={{ base: 12, lg: 4 }} start={{ base: 1, lg: 9 }}>
+									<RepoRootPanel snapshot={snapshot} />
+								</GridItem>
+							) : null}
+						</Grid>
+					</div>
 				</PageSection>
 
 				<FreshnessNotice view={view} />

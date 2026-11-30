@@ -903,7 +903,9 @@ Upstreams:
 
 - `rebuildup/aude-skills` (formerly `rebuildup/project-init`) —
   delivery / quality / runtime / agent environment skills. Current-
-  generation skills are pinned to **v0.14.1** (`2ac7951`);
+  generation skills are pinned to **v0.14.1** (`2ac7951`), with
+  `skill-selection` and the newly adopted `resource-efficiency`
+  synced at **v0.14.2** (`bb2e80b`);
   `secrets-management` and `security-maintenance` are byte-identical
   across v0.9.0→v0.14.1 so their lock `ref` reads v0.14.1, and
   `agent-delivery-estimation` / `correctness-assurance` were re-synced
@@ -1013,6 +1015,7 @@ copy and diff it into `skills/<name>/` by hand. Clone the upstream into
 - `skills/agent-recovery/SKILL.md` — durable recovery
 - `skills/cf-cli/SKILL.md` — Cloudflare `cf` CLI surface
 - `skills/workers-best-practices/SKILL.md` — Workers runtime/config review
+- `skills/resource-efficiency/SKILL.md` — disk / CPU / network / time waste reduction principles (aude-skills v0.14.2)
 
 ### Communication
 - `skills/writing-discipline/SKILL.md` — reader-facing prose pipeline

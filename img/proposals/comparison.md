@@ -97,7 +97,7 @@ Nemotron VL（OpenRouter）による first-view / portfolio 下段のレビュ�
 - LCP/CLS の簡易観測（dev サーバ・production-readonly、`/`、PerformanceObserver、2026-11-30）: desktop LCP A 1360ms / B 1380ms / C 1928ms、mobile LCP A 1296ms / B 788ms / C 2392ms。CLS はロード時のみの計測で A 0.010 / B 0.054 / C 0、スクロール込みの計測では B が 0.23〜0.32 と振れたが、再計測ではスクロール由来の shift はほぼなく dev 環境の画像/フォント timing ばらつきと判断（本番計測は未実施・要精査）。
 - モバイル実機・スクリーンリーダー実走は未実施。a11y は契約テスト + reduced-motion 静止画で代替。
 - LCP/CLS の定量計測は未実施（同一データ・素材で構造差は CSS/DOM のみ。採用案決定時に計測を推奨）。
-- 動画は全公開 editorial ルート14面の desktop スクロール + Home / Portfolio の mobile スクロール + Portfolio hover→詳細→戻る操作録画（3案×計17面=51本、全て再構成後コードで再撮影済み）。`/tools/$slug` は全画面 iframe 埋め込みで静止のため対象外。baseline 動画・タッチ操作の個別録画は未実施。
+- 動画は全公開 editorial ルート14面の desktop スクロール + Home / Portfolio の mobile スクロール + Portfolio hover→詳細→戻る操作録画（3案×計17面=51本、全て再構成後コードで再撮影済み）。`/tools/$slug` は全画面 iframe 埋め込みで静止のため対象外。baseline は home/portfolio の desktop 動画2本を併記。タッチ操作の個別録画は未実施。
 - デザインツール UI（Figma chrome 等）が作品スクリーンショット内に写り込む素材があり、A の hero で指摘された。素材の再トリミングは採用案側の判断事項。
 
 ## 7. 推奨（採用判断の材料であり決定ではない）

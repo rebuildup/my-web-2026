@@ -30,7 +30,8 @@ Goal 正本: `docs/visual/three-design-proposals-goal-2026.md`（PR #1400 / comm
   - `<proposal>-{home,portfolio}--mobile.webm` — 3案×2面=6本。mobile viewport（390×844）での連続スクロール録画。
   - `<proposal>-portfolio-interaction.webm` — 3案。Portfolio カード hover → 詳細遷移 → スクロール → 戻る、の操作一連録画（desktop、約20秒）。
   - `<proposal>-{about,stack,activity,now,commission,contact,links,tools,keyboard,design-system,projects-dotfiles}.webm` — 3案×11面=33本。残り全シーンの desktop 連続スクロール録画。
-  - **未収録**: baseline 動画・`/tools/$slug`（全画面 iframe 埋め込みで静止・提案 chrome なし）・タッチ操作の個別録画は未実施。
+  - `baseline-{home,portfolio}.webm` — baseline（1266v3）の Home / Portfolio desktop スクロール録画。
+  - **未収録**: `/tools/$slug`（全画面 iframe 埋め込みで静止・提案 chrome なし）・タッチ操作の個別録画・baseline の mobile/その他シーン録画は未実施。
 - `consent/<proposal>/consent-first-visit--{desktop,mobile}-light.png` — **初回訪問（同意未選択）状態**の記録。AC-06.2 の「初回同意表示は別に記録」に対応。
 - `comparison.md` — 採用判断用の比較資料（AC-06.6）。強み/弱み/訴求/運用負担/推奨。
 
@@ -77,4 +78,4 @@ Goal 正本: `docs/visual/three-design-proposals-goal-2026.md`（PR #1400 / comm
 - 全量 `vitest run` の再実行（修正後の完全グリーン確認）は未実施。
 - モバイル実機・支援技術（スクリーンリーダー実走）は未実施。a11y は既存契約テスト + reduced-motion 静止画で代替。
 - 性能計測（LCP/CLS の定量値）は未計測 — 3 案とも同一データ・同一素材で、構造差は CSS/DOM のみ。
-- 動画は全公開 editorial ルート（home/portfolio/portfolio-detail/about/stack/activity/now/links/keyboard/commission/contact/tools/design-system/projects-dotfiles = 14面）の desktop スクロール 14 本/案 + Home / Portfolio の mobile スクロール 2 本/案 + Portfolio 操作一連 1 本/案（計51本、全て再構成後コードで撮影）。`/tools/$slug` は全画面 iframe 埋め込み（#911）で静止のため対象外。baseline 動画・タッチ操作の個別録画は未実施。
+- 動画は全公開 editorial ルート（home/portfolio/portfolio-detail/about/stack/activity/now/links/keyboard/commission/contact/tools/design-system/projects-dotfiles = 14面）の desktop スクロール 14 本/案 + Home / Portfolio の mobile スクロール 2 本/案 + Portfolio 操作一連 1 本/案（計51本、全て再構成後コードで撮影）。`/tools/$slug` は全画面 iframe 埋め込み（#911）で静止のため対象外。baseline は home/portfolio の desktop 2本のみ。タッチ操作の個別録画は未実施。

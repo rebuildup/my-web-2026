@@ -5,7 +5,6 @@ import { getPrivacyNoticeData } from '../home/privacy/load';
 import { getDiscordPresence } from '../home/public';
 import {
 	HOME_REACTIONS_TARGET,
-	HomePage,
 	KNOWN_INCIDENTS,
 	SYSTEM_SERVICES,
 	getCurrentProjects,
@@ -16,7 +15,8 @@ import {
 	getHomeSystemStatus,
 	recordHomeHit,
 } from '../home/public';
-import { SelectedWorks, workMeta } from '../portfolio/components/SelectedWorks';
+import { VenueHome, type VenueWork } from '../home/venue/venue-home';
+import { workMeta } from '../portfolio/components/SelectedWorks';
 import { listPortfolioProjects } from '../portfolio/public';
 import type { PortfolioProject } from '../portfolio/schema';
 import { resolveSelectedWorks } from '../portfolio/selected';
@@ -181,20 +181,34 @@ export const Route = createFileRoute('/')({
 
 function HomeRoute() {
 	const data = Route.useLoaderData();
-	return (
-		<HomePage
-			data={data}
-			selectedWorksBand={
-				data.selectedProjects.length > 0 ? (
-					// Home exhibits the SAME band over a shorter slice —
-					// one hierarchy, two placements. The agy review of
-					// PR #1299 rejected a second home-only presentation
-					// as layout whiplash (Issue #1294).
-					<SelectedWorks works={data.selectedProjects.slice(0, 6)} headingLevel="h2" />
-				) : null
-			}
-		/>
-	);
+	return <VenueHome data={data} works={toVenueWorks(data.selectedProjects)} />;
+}
+
+/**
+ * Selection rows → the venue's exhibit shape (Issue #1266 proposal
+ * C). Up to six pieces — the gallery is a tasting, not a second
+ * catalogue — and only rows whose cover resolves a public URL.
+ * `meta` reuses `workMeta` so the label and the band can never
+ * disagree about provenance.
+ */
+function toVenueWorks(projects: readonly PortfolioProject[]): VenueWork[] {
+	const works: VenueWork[] = [];
+	for (const project of projects) {
+		if (works.length >= 6) break;
+		const media = project.media.find((m) => m.isCover) ?? project.media[0];
+		const coverUrl = media?.url;
+		if (!media || !coverUrl) continue;
+		works.push({
+			slug: project.slug,
+			title: project.title,
+			meta: workMeta(project),
+			coverUrl,
+			coverAlt: media.alt || project.title,
+			coverWidth: media.width ?? undefined,
+			coverHeight: media.height ?? undefined,
+		});
+	}
+	return works;
 }
 
 /**

@@ -201,10 +201,13 @@ export function PublicNav({ currentPath }: PublicNavProps = {}) {
 		<nav
 			aria-label={NAV_LABEL_TEXT}
 			className={css({
-				borderBlockEndWidth: '1px',
-				borderBlockEndColor: 'border.subtle',
+				borderBlockStartWidth: '6px',
+				borderBlockStartStyle: 'solid',
+				borderBlockStartColor: 'border.strong',
+				borderBlockEndWidth: '2px',
+				borderBlockEndColor: 'border.strong',
 				borderBlockEndStyle: 'solid',
-				backgroundColor: 'bg.canvas',
+				backgroundColor: 'bg.surface',
 				// Issue #777: the strip's collapse threshold is a
 				// container query (see NAV_STRIP_QUERY), so the nav is
 				// the query container for the strip, the trigger and the
@@ -239,8 +242,16 @@ export function PublicNav({ currentPath }: PublicNavProps = {}) {
 						fontFamily: 'heading',
 						fontSize: 'lg',
 						fontWeight: '700',
-						letterSpacing: '-0.02em',
+						letterSpacing: '0.18em',
+						textTransform: 'uppercase',
 						color: 'text.default',
+						borderWidth: '1px',
+						borderStyle: 'solid',
+						borderColor: 'border.strong',
+						borderRadius: '0',
+						paddingInline: '3',
+						paddingBlock: '1',
+						backgroundColor: 'bg.subtle',
 						// The wordmark is a link, and `text.accent` is ink now
 						// (Issue #887): an underline is the affordance. It uses the
 						// heading carve-out — the decoration is held back to the
@@ -424,7 +435,8 @@ function NavLink({ item, isActive, onNavigate, variant = 'desktop' }: NavLinkPro
 				gap: '2',
 				fontFamily: 'sans',
 				fontSize: isMobile ? 'md' : 'sm',
-				fontWeight: isActive ? '700' : '600',
+				fontWeight: isActive ? '700' : '500',
+				letterSpacing: '0.02em',
 				color: isActive ? 'text.default' : 'text.muted',
 				// Direction B (Issue #887): a nav link is ink on an achromatic
 				// ground, so the underline is what says "interactive", and the
@@ -443,6 +455,13 @@ function NavLink({ item, isActive, onNavigate, variant = 'desktop' }: NavLinkPro
 				borderRadius: isMobile ? 'md' : '0',
 				transition: 'color 120ms ease',
 				...(!isMobile && {
+					...(isActive && {
+						borderInlineStartWidth: '3px',
+						borderInlineStartStyle: 'solid',
+						borderInlineStartColor: 'border.strong',
+						paddingInlineStart: '2',
+						textDecoration: 'none',
+					}),
 					_hover: { color: 'text.default', textDecorationThickness: '2px' },
 				}),
 				...(isMobile && {

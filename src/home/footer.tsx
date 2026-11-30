@@ -2,33 +2,23 @@ import { css, cx } from '../../styled-system/css';
 import { Container } from '../editorial/primitives/Container';
 import { Stack, listResetClassName } from '../editorial/primitives/Flow';
 import { TextLink } from '../editorial/primitives/TextLink';
-import { eyebrowMonoSm, spaceSection } from '../editorial/primitives/shared-styles';
+import { eyebrowMonoSm, noteMonoSm, spaceSection } from '../editorial/primitives/shared-styles';
 import { PrivacyNotice } from './privacy-notice';
 import type { PrivacyNoticeData } from './privacy/load';
 import { PACKAGE_VERSION } from './version';
 
 /**
- * Footer — fourth section of the home page.
+ * Footer — the home page's EXIT PLAQUE (rebuilt for Issue #1266 round
+ * 3, Proposal C).
  *
- * Hosts the platform metadata (Issue #287 — the Identity column
- * identifies the platform, not a person), the canonical source
- * link, and the in-site index entry points.
+ * Proposal C (the-venue): the bookend is the museum's exit wall —
+ * a ceiling-height rail line, the building's credit plaque
+ * (operated by / edition / licence), and the index set as the
+ * visitor's onward directory. You leave the way the museum
+ * expects: through the marked door, past the credits.
  *
- * Issue #496 — the privacy note is no longer written here. This
- * component used to assert 「匿名の Cookie」 / 「個人を特定しません」,
- * which the code contradicts: the cookie value is written to
- * `reactions.actor_id` in D1 and public page loads send a page_view to
- * a Google Analytics 4 property. The wording now renders from
- * `src/privacy/data-lifecycle.ts` through `<PrivacyNotice />`, so the
- * public claim and the implementation have one source and a test that
- * fails when they diverge.
- *
- * Issue #31 — editorial spread (fourth pass). The footer sits on
- * the same 12-column grid as the rest of the page, divided into
- * three equal columns. The `04` decoration jumps to `4xl` (64px) —
- * since Issue #287 it is the home surface's only `4xl` site, the
- * bottom bookend to the Hero mark at the top. Per-element
- * `marginBlockStart` carries the proximity rule within each column.
+ * Issue #496 — the privacy note renders from
+ * `src/privacy/data-lifecycle.ts` through `<PrivacyNotice />`.
  */
 export interface FooterProps {
 	/**
@@ -40,6 +30,85 @@ export interface FooterProps {
 	privacyNotice?: PrivacyNoticeData;
 }
 
+const railTop = css({
+	borderBlockStartWidth: '8px',
+	borderBlockStartStyle: 'solid',
+	borderBlockStartColor: 'border.strong',
+});
+
+const plaqueTag = css({
+	...eyebrowMonoSm,
+	margin: '0',
+});
+
+const gallerySign = css({
+	display: 'block',
+	margin: '0',
+	marginBlockStart: '3',
+	fontFamily: 'heading',
+	fontSize: '4xl',
+	fontWeight: '700',
+	color: 'text.default',
+	lineHeight: '1',
+	letterSpacing: '-0.04em',
+});
+
+const creditLabel = css({
+	...eyebrowMonoSm,
+	margin: '0',
+});
+
+const creditName = css({
+	margin: '0',
+	marginBlockStart: '3',
+	fontFamily: 'heading',
+	fontSize: '2xl',
+	color: 'text.default',
+	fontWeight: '600',
+	letterSpacing: '-0.02em',
+});
+
+const creditMeta = css({
+	...noteMonoSm,
+	margin: '0',
+	marginBlockStart: '2',
+	color: 'text.muted',
+});
+
+const directoryLabel = css({
+	...eyebrowMonoSm,
+	margin: '0',
+});
+
+const directoryList = cx(
+	listResetClassName,
+	css({
+		margin: '0',
+		marginBlockStart: '3',
+		padding: '0',
+		display: 'flex',
+		flexDirection: 'column',
+		gap: '2',
+		fontFamily: 'sans',
+		fontSize: 'md',
+	}),
+);
+
+const exitLine = css({
+	...noteMonoSm,
+	display: 'flex',
+	flexWrap: 'wrap',
+	gap: '6',
+	margin: '0',
+	marginBlockStart: '10',
+	paddingBlockStart: '4',
+	borderBlockStartWidth: '1px',
+	borderBlockStartStyle: 'solid',
+	borderBlockStartColor: 'border.subtle',
+	color: 'text.muted',
+	letterSpacing: '0.14em',
+});
+
 export function Footer({ privacyNotice }: FooterProps) {
 	return (
 		<footer
@@ -48,6 +117,7 @@ export function Footer({ privacyNotice }: FooterProps) {
 			})}
 		>
 			<Container>
+				<div className={railTop} />
 				<div
 					className={css({
 						display: 'grid',
@@ -58,6 +128,7 @@ export function Footer({ privacyNotice }: FooterProps) {
 						columnGap: { base: '0', lg: '10' },
 						rowGap: { base: '10', lg: '0' },
 						alignItems: 'start',
+						paddingBlockStart: '8',
 					})}
 				>
 					<div
@@ -66,22 +137,9 @@ export function Footer({ privacyNotice }: FooterProps) {
 							flexDirection: 'column',
 						})}
 					>
-						<span aria-hidden="true" className={css(eyebrowMonoSm)}>
-							04 — Edition
-						</span>
-						<span
-							aria-hidden="true"
-							className={css({
-								marginBlockStart: '2',
-								fontFamily: 'heading',
-								fontSize: '4xl',
-								fontWeight: '700',
-								color: 'text.default',
-								lineHeight: '1',
-								letterSpacing: '-0.04em',
-							})}
-						>
-							04
+						<p className={plaqueTag}>Exit · R.99</p>
+						<span aria-hidden="true" className={gallerySign}>
+							EXIT
 						</span>
 					</div>
 					<div
@@ -90,31 +148,9 @@ export function Footer({ privacyNotice }: FooterProps) {
 							flexDirection: 'column',
 						})}
 					>
-						<span className={css(eyebrowMonoSm)}>Platform</span>
-						<p
-							className={css({
-								margin: '0',
-								marginBlockStart: '2',
-								fontFamily: 'heading',
-								fontSize: '2xl',
-								color: 'text.default',
-								fontWeight: '600',
-								letterSpacing: '-0.02em',
-							})}
-						>
-							my-web-2026
-						</p>
-						<p
-							className={css({
-								margin: '0',
-								marginBlockStart: '1',
-								fontFamily: 'mono',
-								fontSize: 'sm',
-								color: 'text.muted',
-							})}
-						>
-							v{PACKAGE_VERSION} · MIT
-						</p>
+						<span className={creditLabel}>Credits</span>
+						<p className={creditName}>my-web-2026</p>
+						<p className={creditMeta}>v{PACKAGE_VERSION} · MIT · on indefinite loan</p>
 					</div>
 					<div
 						className={css({
@@ -122,26 +158,15 @@ export function Footer({ privacyNotice }: FooterProps) {
 							flexDirection: 'column',
 						})}
 					>
-						<span className={css(eyebrowMonoSm)}>Index</span>
-						<Stack
-							as="ul"
-							gap="2"
-							className={cx(
-								listResetClassName,
-								css({
-									marginBlockStart: '2',
-									fontFamily: 'sans',
-									fontSize: 'md',
-								}),
-							)}
-						>
+						<span className={directoryLabel}>Continue</span>
+						<Stack as="ul" gap="2" className={directoryList}>
 							<li>
 								<TextLink
 									href="https://github.com/rebuildup/my-web-2026"
 									rel="noopener noreferrer"
 									target="_blank"
 								>
-									Source
+									Source ↗
 								</TextLink>
 							</li>
 							<li>
@@ -150,6 +175,10 @@ export function Footer({ privacyNotice }: FooterProps) {
 						</Stack>
 					</div>
 				</div>
+				<p className={exitLine}>
+					<span>Admission free · No. {PACKAGE_VERSION}</span>
+					<span>Please leave the galleries as you found them</span>
+				</p>
 				{privacyNotice ? <PrivacyNotice {...privacyNotice} /> : null}
 			</Container>
 		</footer>

@@ -5,20 +5,35 @@ import { SpatialStage } from '../spatial/stage';
 import { VenuePlan, type VenueRoomRef } from './floor-plan';
 
 /**
+ * The building's directory — the floor plan every venue page
+ * publishes. Rooms are the site's disciplines as places; the plan
+ * is real navigation (each row is a door), and the room that owns
+ * the reading band lights up via `data-venue-room` markers.
+ */
+export const BUILDING_PLAN: readonly VenueRoomRef[] = [
+	{ code: 'R.00', label: 'Lobby', href: '/' },
+	{ code: 'R.01', label: 'Gallery', href: '/portfolio' },
+	{ code: 'R.02', label: 'Workshop', href: '/tools' },
+	{ code: 'R.03', label: 'Studio', href: '/now' },
+	{ code: 'R.04', label: 'Records', href: '/activity' },
+	{ code: 'R.05', label: 'Office', href: '/about' },
+	{ code: 'R.06', label: 'Exit', href: '/contact' },
+];
+
+/**
  * VenueShell — Proposal C's (THE VENUE) page chrome, Issue #1266.
  *
  * The building's directory: scroll bus + grain + the floor plan.
- * Secondary surfaces declare their rooms once and every page gets
- * the same "you are here" grammar; room sections inside mark
- * themselves with `data-venue-room` (VenueRoom) so the plan's spy
- * can find them.
+ * `rooms` defaults to the whole-building plan; a page that is itself
+ * a building section (the gallery floor, a case study) passes its
+ * own room list instead.
  */
 export function VenueShell({
-	rooms,
-	planLabel,
+	rooms = BUILDING_PLAN,
+	planLabel = 'Floor plan',
 	children,
 }: {
-	rooms: readonly VenueRoomRef[];
+	rooms?: readonly VenueRoomRef[];
 	planLabel?: string;
 	children?: ReactNode;
 }) {

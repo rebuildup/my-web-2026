@@ -3,6 +3,7 @@ import { CommissionPage } from '../contact/commission-page';
 import { PublicNav } from '../editorial/nav';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
+import { VenueShell } from '../editorial/venue';
 
 /**
  * `/commission` — 制作依頼の受付状況と依頼内容 (Issue #390;
@@ -58,11 +59,15 @@ export const Route = createFileRoute('/commission')({
 
 function CommissionRoute() {
 	return (
-		<>
-			<PublicNav />
-			<Breadcrumbs className={breadcrumbsChrome} />
-			<BreadcrumbJsonLd />
-			<CommissionPage />
-		</>
+		<VenueShell>
+			<div data-venue-room="R.05">
+				<>
+					<PublicNav />
+					<Breadcrumbs className={breadcrumbsChrome} />
+					<BreadcrumbJsonLd />
+					<CommissionPage />
+				</>
+			</div>
+		</VenueShell>
 	);
 }

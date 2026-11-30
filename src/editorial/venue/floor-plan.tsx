@@ -23,6 +23,8 @@ export interface VenueRoomRef {
 	readonly code: string;
 	/** Room name, e.g. `GALLERY`. */
 	readonly label: string;
+	/** Door target — the plan is the building's directory. */
+	readonly href?: string;
 }
 
 const planStyle = /*#__PURE__*/ css({
@@ -38,7 +40,6 @@ const planStyle = /*#__PURE__*/ css({
 	borderColor: 'border.subtle',
 	zIndex: '20',
 	display: { base: 'none', lg: 'block' },
-	pointerEvents: 'none',
 });
 
 const planTitleStyle = /*#__PURE__*/ css({
@@ -127,17 +128,41 @@ export function VenuePlan({
 				{label}
 			</div>
 			<ul className={css({ listStyle: 'none', margin: '0', padding: '0' })}>
-				{rooms.map((room) => (
-					<li key={room.code} className={roomRowStyle} data-active={active === room.code}>
-						<span className={roomDotStyle} aria-hidden="true" />
-						<span className={roomCodeStyle} aria-hidden="true">
-							{room.code}
-						</span>
-						<span className={roomLabelStyle} aria-hidden="true">
-							{room.label}
-						</span>
-					</li>
-				))}
+				{rooms.map((room) => {
+					const row = (
+						<>
+							<span className={roomDotStyle} aria-hidden="true" />
+							<span className={roomCodeStyle} aria-hidden="true">
+								{room.code}
+							</span>
+							<span className={roomLabelStyle} aria-hidden="true">
+								{room.label}
+							</span>
+						</>
+					);
+					return (
+						<li key={room.code} className={roomRowStyle} data-active={active === room.code}>
+							{room.href ? (
+								<a
+									aria-label={`${room.code} — ${room.label}`}
+									href={room.href}
+									className={css({
+										display: 'flex',
+										alignItems: 'baseline',
+										gap: '2',
+										color: 'inherit',
+										textDecoration: 'none',
+										_focusVisible: focusRing,
+									})}
+								>
+									{row}
+								</a>
+							) : (
+								row
+							)}
+						</li>
+					);
+				})}
 			</ul>
 		</nav>
 	);

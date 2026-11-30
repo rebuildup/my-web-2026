@@ -36,6 +36,7 @@ import {
 	noteSansMdPlain,
 	pageTitleFlush,
 } from '../editorial/primitives/shared-styles';
+import { VenueShell } from '../editorial/venue';
 import { PrivacyNoticeCompact } from '../home/privacy-notice-compact';
 import { getCompactPrivacyNotice } from '../home/privacy/load';
 import { getHomeReactions } from '../home/public';
@@ -502,11 +503,13 @@ function ToolPreviewBand({
 function ToolsIndexRoute() {
 	const { available, planned, reactions, privacyNotice } = Route.useLoaderData();
 	return (
-		<>
-			<PublicNav />
-			<Breadcrumbs className={breadcrumbsChrome} />
-			<BreadcrumbJsonLd />
-			{/* Issue #1341 — media-band hero (hero-protagonist vocabulary
+		<VenueShell>
+			<div data-venue-room="R.02">
+				<>
+					<PublicNav />
+					<Breadcrumbs className={breadcrumbsChrome} />
+					<BreadcrumbJsonLd />
+					{/* Issue #1341 — media-band hero (hero-protagonist vocabulary
 			    §3.2/§3.4): the page's protagonist is the tool catalogue's
 			    own media, so the entry leads with a band of the real
 			    captured screens instead of the text-only PageHero
@@ -517,80 +520,82 @@ function ToolsIndexRoute() {
 			    Tools that HAVE a committed capture (an image may never
 			    be faked), so a Tool without a preview simply does not
 			    appear here — its card below still does. */}
-			<PageSection rhythm="hero" labelledBy="tools-hero-title">
-				<p className={css(noteMonoSm)}>Tools</p>
-				<h1 id="tools-hero-title" className={css({ ...pageTitleFlush, marginBlockStart: '4' })}>
-					ツール
-				</h1>
-				<p className={css({ ...ledeSansLg, marginBlockStart: '6', maxWidth: '640px' })}>
-					ブラウザだけで動く小さなツールを、開けるものと準備中のものに分けて並べています。各ツールは独立した
-					repository で開発し、同じ origin から配信しています。
-				</p>
-				<div className={css({ marginBlockStart: '8', maxWidth: '20rem' })}>
-					<ToolCounts available={available} planned={planned} />
-				</div>
-				<ToolPreviewBand available={available} />
-			</PageSection>
-			{available.length === 0 && planned.length === 0 ? (
-				<PageSection>
-					<p className={css(noteSansMdPlain)}>登録されているツールはまだありません。</p>
-				</PageSection>
-			) : null}
-			{available.length > 0 ? (
-				<PageSection labelledBy="tools-available-heading">
-					<SectionHeading
-						id="tools-available-heading"
-						description="このページから開けます。カードを選ぶとツールが開きます。"
-						eyebrow="01 — Available"
-						title="使えるツール"
-					/>
-					<Grid
-						as="ul"
-						columns={2}
-						columnGap="6"
-						rowGap="10"
-						equalRows
-						className={listResetClassName}
-					>
-						{available.map((tool) => (
-							<ToolCard key={tool.slug} tool={tool} />
-						))}
-					</Grid>
-				</PageSection>
-			) : null}
-			{planned.length > 0 ? (
-				<PageSection labelledBy="tools-planned-heading">
-					<SectionHeading
-						id="tools-planned-heading"
-						description="公開に向けて準備しているツールです。開けるようになるまで、分かっている内容だけを載せています。"
-						eyebrow="02 — Planned"
-						title="準備中"
-					/>
-					<Grid
-						as="ul"
-						columns={2}
-						columnGap="6"
-						rowGap="6"
-						equalRows
-						className={listResetClassName}
-					>
-						{planned.map((tool) => (
-							<PlannedToolItem key={tool.slug} tool={tool} />
-						))}
-					</Grid>
-				</PageSection>
-			) : null}
-			<ReactionsWidget data={reactions} />
-			{/* Issue #1298 — the legal pointer is page chrome, not a
+					<PageSection rhythm="hero" labelledBy="tools-hero-title">
+						<p className={css(noteMonoSm)}>Tools</p>
+						<h1 id="tools-hero-title" className={css({ ...pageTitleFlush, marginBlockStart: '4' })}>
+							ツール
+						</h1>
+						<p className={css({ ...ledeSansLg, marginBlockStart: '6', maxWidth: '640px' })}>
+							ブラウザだけで動く小さなツールを、開けるものと準備中のものに分けて並べています。各ツールは独立した
+							repository で開発し、同じ origin から配信しています。
+						</p>
+						<div className={css({ marginBlockStart: '8', maxWidth: '20rem' })}>
+							<ToolCounts available={available} planned={planned} />
+						</div>
+						<ToolPreviewBand available={available} />
+					</PageSection>
+					{available.length === 0 && planned.length === 0 ? (
+						<PageSection>
+							<p className={css(noteSansMdPlain)}>登録されているツールはまだありません。</p>
+						</PageSection>
+					) : null}
+					{available.length > 0 ? (
+						<PageSection labelledBy="tools-available-heading">
+							<SectionHeading
+								id="tools-available-heading"
+								description="このページから開けます。カードを選ぶとツールが開きます。"
+								eyebrow="01 — Available"
+								title="使えるツール"
+							/>
+							<Grid
+								as="ul"
+								columns={2}
+								columnGap="6"
+								rowGap="10"
+								equalRows
+								className={listResetClassName}
+							>
+								{available.map((tool) => (
+									<ToolCard key={tool.slug} tool={tool} />
+								))}
+							</Grid>
+						</PageSection>
+					) : null}
+					{planned.length > 0 ? (
+						<PageSection labelledBy="tools-planned-heading">
+							<SectionHeading
+								id="tools-planned-heading"
+								description="公開に向けて準備しているツールです。開けるようになるまで、分かっている内容だけを載せています。"
+								eyebrow="02 — Planned"
+								title="準備中"
+							/>
+							<Grid
+								as="ul"
+								columns={2}
+								columnGap="6"
+								rowGap="6"
+								equalRows
+								className={listResetClassName}
+							>
+								{planned.map((tool) => (
+									<PlannedToolItem key={tool.slug} tool={tool} />
+								))}
+							</Grid>
+						</PageSection>
+					) : null}
+					<ReactionsWidget data={reactions} />
+					{/* Issue #1298 — the legal pointer is page chrome, not a
 			    closing band: `bare` renders the one notice line inside
 			    the canonical container instead of a second full-width
 			    padded section (same treatment as `about` on #1296). */}
-			<div className={css({ paddingBlock: '8' })}>
-				<Container>
-					<PrivacyNoticeCompact {...privacyNotice} bare />
-				</Container>
+					<div className={css({ paddingBlock: '8' })}>
+						<Container>
+							<PrivacyNoticeCompact {...privacyNotice} bare />
+						</Container>
+					</div>
+				</>
 			</div>
-		</>
+		</VenueShell>
 	);
 }
 

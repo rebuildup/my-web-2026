@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { PublicNav } from '../editorial/nav';
+import { VenueShell } from '../editorial/venue';
 import { DesignSystemPage } from './design-system/DesignSystemPage';
 import { getDesignSystemTokenData } from './design-system/tokens';
 
@@ -66,9 +67,13 @@ export const Route = createFileRoute('/design-system')({
 function DesignSystemRoute() {
 	const tokenData = Route.useLoaderData();
 	return (
-		<>
-			<PublicNav />
-			<DesignSystemPage tokenData={tokenData} />
-		</>
+		<VenueShell>
+			<div data-venue-room="R.05">
+				<>
+					<PublicNav />
+					<DesignSystemPage tokenData={tokenData} />
+				</>
+			</div>
+		</VenueShell>
 	);
 }

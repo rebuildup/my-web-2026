@@ -4,6 +4,7 @@ import { PublicNav } from '../editorial/nav';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
 import { Container } from '../editorial/primitives/Container';
+import { VenueShell } from '../editorial/venue';
 import { PrivacyNoticeCompact } from '../home/privacy-notice-compact';
 import { getCompactPrivacyNotice } from '../home/privacy/load';
 import { getHomeReactions } from '../home/public';
@@ -61,20 +62,24 @@ export const Route = createFileRoute('/projects/dotfiles')({
 function ProjectsDotfilesRoute() {
 	const { view, reactions, privacyNotice } = Route.useLoaderData();
 	return (
-		<>
-			<PublicNav />
-			<Breadcrumbs className={breadcrumbsChrome} />
-			<BreadcrumbJsonLd />
-			<DotfilesIntroductionPage view={view} />
-			<ReactionsWidget data={reactions} />
-			{/* Issue #1298 — same closing treatment as /contact and
+		<VenueShell>
+			<div data-venue-room="R.02">
+				<>
+					<PublicNav />
+					<Breadcrumbs className={breadcrumbsChrome} />
+					<BreadcrumbJsonLd />
+					<DotfilesIntroductionPage view={view} />
+					<ReactionsWidget data={reactions} />
+					{/* Issue #1298 — same closing treatment as /contact and
 			    /tools: the privacy pointer is one muted line, not a
 			    padded legal band after the provenance section. */}
-			<div className={css({ paddingBlock: '8' })}>
-				<Container>
-					<PrivacyNoticeCompact {...privacyNotice} bare />
-				</Container>
+					<div className={css({ paddingBlock: '8' })}>
+						<Container>
+							<PrivacyNoticeCompact {...privacyNotice} bare />
+						</Container>
+					</div>
+				</>
 			</div>
-		</>
+		</VenueShell>
 	);
 }

@@ -4,6 +4,7 @@ import { ABOUT_LINK_GROUPS } from '../about/links';
 import { PublicNav } from '../editorial/nav';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
+import { VenueShell } from '../editorial/venue';
 
 /**
  * `/links` — verified external-link inventory (Issue #390).
@@ -51,11 +52,15 @@ export const Route = createFileRoute('/links')({
 
 function LinksRoute() {
 	return (
-		<>
-			<PublicNav />
-			<Breadcrumbs className={breadcrumbsChrome} />
-			<BreadcrumbJsonLd />
-			<LinksPage groups={ABOUT_LINK_GROUPS} />
-		</>
+		<VenueShell>
+			<div data-venue-room="R.00">
+				<>
+					<PublicNav />
+					<Breadcrumbs className={breadcrumbsChrome} />
+					<BreadcrumbJsonLd />
+					<LinksPage groups={ABOUT_LINK_GROUPS} />
+				</>
+			</div>
+		</VenueShell>
 	);
 }

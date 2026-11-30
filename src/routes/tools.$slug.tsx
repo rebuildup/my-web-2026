@@ -8,6 +8,7 @@ import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
 import { Container } from '../editorial/primitives/Container';
 import { SectionHeading } from '../editorial/primitives/SectionHeading';
 import { focusRing, linkAccent } from '../editorial/primitives/shared-styles';
+import { VenueShell } from '../editorial/venue';
 import type {
 	AcceptedToolMessage,
 	EmbedViolation,
@@ -257,12 +258,14 @@ const frameArea = css({
 
 function ToolChrome({ children }: { children: ReactNode }) {
 	return (
-		<div className={toolColumn}>
-			<PublicNav />
-			<Breadcrumbs className={breadcrumbsChrome} />
-			<BreadcrumbJsonLd />
-			{children}
-		</div>
+		<VenueShell>
+			<div data-venue-room="R.02" className={toolColumn}>
+				<PublicNav />
+				<Breadcrumbs className={breadcrumbsChrome} />
+				<BreadcrumbJsonLd />
+				{children}
+			</div>
+		</VenueShell>
 	);
 }
 

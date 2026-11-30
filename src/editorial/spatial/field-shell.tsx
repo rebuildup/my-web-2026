@@ -1,9 +1,12 @@
 import type { ReactNode } from 'react';
 import { css, cx } from '../../../styled-system/css';
+import { MeltyActor } from './melty';
 import { GrainOverlay } from './poster';
+import { SpatialReveal } from './reveal';
 import { SpatialSection } from './section';
 import { SpatialStage } from './stage';
 import { SpatialRail, type StationMarkProps } from './station';
+import { SpatialTicker } from './ticker';
 
 /**
  * FieldShell — the shared page chrome of Proposal B (FIELD LEDGER,
@@ -58,7 +61,37 @@ export function FieldShell({ station, children }: FieldShellProps) {
 				station={station}
 				className={cx(css({ position: 'relative' }), ledgerInterior)}
 			>
-				{children}
+				{/* The field record moves: the page content rises in on
+				    entry, the survey sprite walks the margin as the
+				    transect progresses, and the ledger ticker closes
+				    the sheet. All three are scroll-bus driven and
+				    reduced-motion safe by construction. */}
+				<SpatialReveal>{children}</SpatialReveal>
+				<MeltyActor
+					schedule={[
+						{ until: 0.3, strip: 'look' },
+						{ until: 0.65, strip: 'run-right' },
+						{ until: 1, strip: 'wave' },
+					]}
+					width={88}
+					height={96}
+					className={css({
+						position: 'absolute',
+						insetInlineEnd: { base: '0', lg: '6' },
+						bottom: '12%',
+						opacity: '0.85',
+					})}
+				/>
+				<SpatialTicker
+					items={[
+						station.code,
+						station.label.toUpperCase(),
+						'FIELD LEDGER',
+						'SURVEY LOG',
+						'E-nn',
+					]}
+					label="field record"
+				/>
 			</SpatialSection>
 		</SpatialStage>
 	);

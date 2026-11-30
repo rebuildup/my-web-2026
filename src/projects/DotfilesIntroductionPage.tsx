@@ -340,6 +340,7 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 
 				<FreshnessNotice view={view} />
 
+				<ProvenanceSection view={view} />
 				{snapshot ? <BoundarySection snapshot={snapshot} /> : <MissingSnapshotSection />}
 
 				{/* Issue #1298 — curated, not mirrored: the authored
@@ -351,7 +352,7 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 					<PageSection separator labelledBy="dotfiles-readme-heading" name="prose">
 						<SectionHeading
 							id="dotfiles-readme-heading"
-							eyebrow="02 — README"
+							eyebrow="03 — README"
 							title="上流 README の抜粋"
 							description="公開 README から allowlist 抽出した全文です。通常は閉じたままにし、必要なときだけ開きます。"
 						/>
@@ -370,7 +371,7 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 					<PageSection labelledBy="dotfiles-related-heading">
 						<SectionHeading
 							id="dotfiles-related-heading"
-							eyebrow="03 — Related"
+							eyebrow="04 — Related"
 							title="関連リポジトリ"
 							description="上流 README が名指ししている、役割の異なるリポジトリです。"
 						/>
@@ -407,8 +408,6 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 						</Stack>
 					</PageSection>
 				) : null}
-
-				<ProvenanceSection view={view} />
 			</main>
 		</>
 	);
@@ -423,7 +422,7 @@ function BoundarySection({
 		<PageSection labelledBy="dotfiles-boundary-heading">
 			<SectionHeading
 				id="dotfiles-boundary-heading"
-				eyebrow="01 — Boundary"
+				eyebrow="02 — Boundary"
 				title="dotfiles と pc-setup の境界"
 				description="マシンを用意する層と、マシンが用意された後のユーザー設定を分けています。"
 			/>
@@ -753,7 +752,7 @@ function ProvenanceSection({ view }: { readonly view: ProjectIntroductionView })
 		<PageSection separator labelledBy="dotfiles-provenance-heading" tone="raised">
 			<SectionHeading
 				id="dotfiles-provenance-heading"
-				eyebrow="04 — Provenance"
+				eyebrow="01 — Provenance"
 				title="このページについて"
 				description="内容は公開 README から生成した snapshot です。表示のたびに上流へ問い合わせることはありません。"
 			/>

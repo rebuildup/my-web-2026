@@ -308,6 +308,28 @@ export function PublicNav({ currentPath }: PublicNavProps = {}) {
 					))}
 				</ul>
 
+				{/* Catalog folio stamp — the plate's accession mark,
+				    visible only while the desktop strip is. */}
+				<span
+					aria-hidden="true"
+					className={css({
+						display: 'none',
+						[NAV_STRIP_QUERY]: { display: 'inline-flex' },
+						alignItems: 'center',
+						paddingInline: '2',
+						paddingBlock: '1',
+						borderWidth: '1px',
+						borderStyle: 'solid',
+						borderColor: 'border.strong',
+						fontFamily: 'mono',
+						fontSize: '2xs',
+						letterSpacing: '0.18em',
+						color: 'text.muted',
+					})}
+				>
+					MW·26
+				</span>
+
 				{/* Mobile menu toggle — visible below md. Always
 				    rendered (not conditionally mounted) so the
 				    `aria-expanded` / `aria-controls` wiring is

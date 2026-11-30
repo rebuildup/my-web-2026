@@ -215,9 +215,9 @@ const eventClassName = css({
 	gap: '2',
 	paddingBlock: '4',
 	paddingInlineStart: { base: '4', sm: '6' },
-	borderInlineStartWidth: '2px',
-	borderInlineStartStyle: 'solid',
-	borderInlineStartColor: 'border.subtle',
+	borderBlockStartWidth: '1px',
+	borderBlockStartStyle: 'solid',
+	borderBlockStartColor: 'border.subtle',
 });
 
 const eventHeaderClassName = css({
@@ -263,7 +263,7 @@ const imageClassName = css({
 	display: 'block',
 	width: '100%',
 	height: 'auto',
-	borderRadius: '6px',
+	borderRadius: '12px',
 	borderWidth: '1px',
 	borderStyle: 'solid',
 	borderColor: 'border.subtle',

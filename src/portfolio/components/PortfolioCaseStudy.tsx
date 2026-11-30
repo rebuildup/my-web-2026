@@ -203,11 +203,16 @@ const entryLabelClassName = css({
 	alignItems: 'center',
 	gap: '2',
 	flexShrink: '0',
-	fontFamily: 'mono',
+	fontFamily: 'sans',
 	fontSize: 'xs',
-	letterSpacing: '0.04em',
+	fontWeight: '600',
+	letterSpacing: '0.14em',
 	textTransform: 'uppercase',
 	color: 'text.muted',
+	backgroundColor: 'bg.surface',
+	borderRadius: 'sm',
+	paddingInline: '2',
+	paddingBlock: '0.5',
 });
 
 const entryTextClassName = css({

@@ -36,7 +36,7 @@ import {
 	noteSansMdPlain,
 	pageTitleFlush,
 } from '../editorial/primitives/shared-styles';
-import { VenueShell } from '../editorial/venue';
+import { DidacticLabel, VenueRoom, type VenueRoomRef, VenueShell } from '../editorial/venue';
 import { PrivacyNoticeCompact } from '../home/privacy-notice-compact';
 import { getCompactPrivacyNotice } from '../home/privacy/load';
 import { getHomeReactions } from '../home/public';
@@ -442,7 +442,7 @@ function ToolPreviewBand({
 	if (items.length === 0) return null;
 	return (
 		<div className={css({ marginBlockStart: '10' })}>
-			<p className={css({ ...noteMonoSm, margin: '0' })}>Previews</p>
+			<p className={css({ ...noteMonoSm, margin: '0' })}>Now showing — captured works</p>
 			<Grid
 				as="ul"
 				columns={3}
@@ -450,7 +450,7 @@ function ToolPreviewBand({
 				aria-label="ツールのプレビュー"
 				className={listResetClassName}
 			>
-				{items.map(({ tool, preview }) => (
+				{items.map(({ tool, preview }, i) => (
 					<li key={tool.slug} className={css(gridMin)}>
 						<Link
 							to="/tools/$slug"
@@ -462,7 +462,12 @@ function ToolPreviewBand({
 								minWidth: '0',
 								color: 'inherit',
 								textDecoration: 'none',
-								borderRadius: 'sm',
+								borderRadius: 'lg',
+								padding: '2',
+								borderWidth: '1px',
+								borderStyle: 'solid',
+								borderColor: 'border.subtle',
+								backgroundColor: 'bg.surface',
 								_focusVisible: {
 									outline: '2px solid {colors.border.focus}',
 									outlineOffset: '4px',
@@ -478,20 +483,11 @@ function ToolPreviewBand({
 								src={preview.src}
 								width={preview.width}
 							/>
-							<span
-								className={css({
-									fontFamily: 'mono',
-									fontSize: 'xs',
-									letterSpacing: '0.04em',
-									color: 'text.muted',
-									textDecoration: 'underline',
-									textDecorationColor: 'transparent',
-									textUnderlineOffset: '0.18em',
-									_hover: { color: 'text.default', textDecorationColor: 'currentColor' },
-								})}
-							>
-								{tool.display_name}
-							</span>
+							<DidacticLabel
+								title={tool.display_name}
+								meta="captured work — opens the tool"
+								index={`W.${String(i + 1).padStart(2, '0')}`}
+							/>
 						</Link>
 					</li>
 				))}
@@ -500,16 +496,24 @@ function ToolPreviewBand({
 	);
 }
 
+/** The workshop floor's directory — the tools index is a wing of
+ *  the building with its own room codes, not a page of the lobby. */
+const TOOL_PLAN_ROOMS: readonly VenueRoomRef[] = [
+	{ code: 'W.00', label: 'Workshop' },
+	{ code: 'W.01', label: 'On view' },
+	{ code: 'W.02', label: 'Preparing' },
+	{ code: 'W.03', label: 'Front desk', href: '/contact' },
+];
+
 function ToolsIndexRoute() {
 	const { available, planned, reactions, privacyNotice } = Route.useLoaderData();
 	return (
-		<VenueShell>
-			<div data-floor-room="R.02">
-				<>
-					<PublicNav />
-					<Breadcrumbs className={breadcrumbsChrome} />
-					<BreadcrumbJsonLd />
-					{/* Issue #1341 — media-band hero (hero-protagonist vocabulary
+		<VenueShell rooms={TOOL_PLAN_ROOMS} planLabel="Workshop plan">
+			<>
+				<PublicNav />
+				<Breadcrumbs className={breadcrumbsChrome} />
+				<BreadcrumbJsonLd />
+				{/* Issue #1341 — media-band hero (hero-protagonist vocabulary
 			    §3.2/§3.4): the page's protagonist is the tool catalogue's
 			    own media, so the entry leads with a band of the real
 			    captured screens instead of the text-only PageHero
@@ -520,8 +524,9 @@ function ToolsIndexRoute() {
 			    Tools that HAVE a committed capture (an image may never
 			    be faked), so a Tool without a preview simply does not
 			    appear here — its card below still does. */}
+				<VenueRoom code="W.00" label="Workshop" no="/ ENTRANCE">
 					<PageSection rhythm="hero" labelledBy="tools-hero-title">
-						<p className={css(noteMonoSm)}>Tools</p>
+						<p className={css(noteMonoSm)}>Tools — Workshop floor</p>
 						<h1 id="tools-hero-title" className={css({ ...pageTitleFlush, marginBlockStart: '4' })}>
 							ツール
 						</h1>
@@ -529,17 +534,21 @@ function ToolsIndexRoute() {
 							ブラウザだけで動く小さなツールを、開けるものと準備中のものに分けて並べています。各ツールは独立した
 							repository で開発し、同じ origin から配信しています。
 						</p>
+						{/* The vitrine leads the room: captures hang as pieces,
+						    counts follow as the visitor note. */}
+						<ToolPreviewBand available={available} />
 						<div className={css({ marginBlockStart: '8', maxWidth: '20rem' })}>
 							<ToolCounts available={available} planned={planned} />
 						</div>
-						<ToolPreviewBand available={available} />
 					</PageSection>
-					{available.length === 0 && planned.length === 0 ? (
-						<PageSection>
-							<p className={css(noteSansMdPlain)}>登録されているツールはまだありません。</p>
-						</PageSection>
-					) : null}
-					{available.length > 0 ? (
+				</VenueRoom>
+				{available.length === 0 && planned.length === 0 ? (
+					<PageSection>
+						<p className={css(noteSansMdPlain)}>登録されているツールはまだありません。</p>
+					</PageSection>
+				) : null}
+				{available.length > 0 ? (
+					<VenueRoom code="W.01" label="On view" no={`/ ${available.length} WORKS`}>
 						<PageSection labelledBy="tools-available-heading">
 							<SectionHeading
 								id="tools-available-heading"
@@ -560,8 +569,10 @@ function ToolsIndexRoute() {
 								))}
 							</Grid>
 						</PageSection>
-					) : null}
-					{planned.length > 0 ? (
+					</VenueRoom>
+				) : null}
+				{planned.length > 0 ? (
+					<VenueRoom code="W.02" label="Preparing" no={`/ ${planned.length} WORKS`}>
 						<PageSection labelledBy="tools-planned-heading">
 							<SectionHeading
 								id="tools-planned-heading"
@@ -582,19 +593,19 @@ function ToolsIndexRoute() {
 								))}
 							</Grid>
 						</PageSection>
-					) : null}
-					<ReactionsWidget data={reactions} />
-					{/* Issue #1298 — the legal pointer is page chrome, not a
+					</VenueRoom>
+				) : null}
+				<ReactionsWidget data={reactions} />
+				{/* Issue #1298 — the legal pointer is page chrome, not a
 			    closing band: `bare` renders the one notice line inside
 			    the canonical container instead of a second full-width
 			    padded section (same treatment as `about` on #1296). */}
-					<div className={css({ paddingBlock: '8' })}>
-						<Container>
-							<PrivacyNoticeCompact {...privacyNotice} bare />
-						</Container>
-					</div>
-				</>
-			</div>
+				<div className={css({ paddingBlock: '8' })}>
+					<Container>
+						<PrivacyNoticeCompact {...privacyNotice} bare />
+					</Container>
+				</div>
+			</>
 		</VenueShell>
 	);
 }

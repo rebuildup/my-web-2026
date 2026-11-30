@@ -507,6 +507,14 @@ const TOOL_PLAN_ROOMS: readonly VenueRoomRef[] = [
 
 function ToolsIndexRoute() {
 	const { available, planned, reactions, privacyNotice } = Route.useLoaderData();
+	/* Issue #1266 round 3 — the venue directory files works
+	   alphabetically by title, like a museum's object index; the
+	   committed manifest order is a data property, the reading
+	   order is a design decision. */
+	const byTitle = (a: ToolIndexEntry, b: ToolIndexEntry) =>
+		a.display_name.localeCompare(b.display_name, 'ja');
+	const availableWorks = [...available].sort(byTitle);
+	const plannedWorks = [...planned].sort(byTitle);
 	return (
 		<VenueShell rooms={TOOL_PLAN_ROOMS} planLabel="Workshop plan">
 			<>
@@ -564,7 +572,7 @@ function ToolsIndexRoute() {
 								equalRows
 								className={listResetClassName}
 							>
-								{available.map((tool) => (
+								{availableWorks.map((tool) => (
 									<ToolCard key={tool.slug} tool={tool} />
 								))}
 							</Grid>
@@ -588,7 +596,7 @@ function ToolsIndexRoute() {
 								equalRows
 								className={listResetClassName}
 							>
-								{planned.map((tool) => (
+								{plannedWorks.map((tool) => (
 									<PlannedToolItem key={tool.slug} tool={tool} />
 								))}
 							</Grid>

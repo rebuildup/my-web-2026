@@ -5,7 +5,7 @@
 
 - レビュアー: OpenRouter `nvidia/nemotron-3.5-super-vl:free`（`/tmp/vl-compare.mjs`、プロンプト `/tmp/v3-prompt.md`）
 - 条件: 1440×900 first viewport、同一データ（production-readonly）
-- head: A `1266-proposal-a` @ `1edb36d5` / B `1266-proposal-b` @ `96e043a4` / C `1266-proposal-c` @ `da7d9448`
+- head: A `1266-proposal-a` @ `15dff004` / B `1266-proposal-b` @ `2fec368d` / C `1266-proposal-c` @ `a7da39b0`
 - スクリーンショット: `/tmp/v6-{a,b,c}-<route>.png`（v6b/v6c は再レビュー分）
 
 ## 結果一覧
@@ -53,3 +53,20 @@
 - 同意バナー・ナビ・ブランドパレット・本文コピーの同一性は「機能・データ・
   ブランド資産の維持」要件そのものであり、構造差分の評価対象外。案別の
   chrome 文法（PL-nn / SHT / ROOM・G.nn / plaque・vitrine）は全ページに適用済み。
+
+## 全頁レビュー追補（差し戻し指名面: /activity /contact）
+
+first-viewport では拾えない「全頁比較」の指摘に対応し、両ルートを
+fullPage スクリーンショットで再評価（同レビュアー・同条件）。
+
+- `/activity` fullPage: **STRUCTURALLY-DISTINCT**（A=年号スプレッドの
+  単欄年鑑 / B=指標ダッシュボード+左端年軸索引 / C=年別カード格子）。
+  品質指摘: A のカバー画像由来の黄色矩形・灰色 placeholder 余白、
+  B の右端サムネイル、C のカード段差 — いずれもデータ素材由来で
+  案間共通の制約。構造判定には影響なし。
+- `/contact` fullPage 初回: PARTIALLY-DISTINCT — 中段の
+  「現在利用可能な channel」+カード群が3案で同一の
+  ラベル左/カード右分割。対応: A=ヘッダ帯+全幅 address plate
+  （URL を display 化）、B=計器ヘッダ帯+横長 signal strip、
+  C=wall label 帯+テナント directory board の横行プラーク。
+  再レビュー: **STRUCTURALLY-DISTINCT**。

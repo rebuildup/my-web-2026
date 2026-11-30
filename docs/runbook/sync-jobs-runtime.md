@@ -62,43 +62,64 @@ tree is built in its own directory.
 ```sh
 OPS=/Users/rebui/work/my-web-2026-ops
 TAG=vX.Y.Z
+abort() { echo "update aborted at step $1 — current untouched" >&2; exit 1; }
 
-# 1. prepare the new release in its own directory (current untouched)
+# 1. prepare the new release in its own directory (current untouched).
+#    Every command is gated: if the clone or cd fails we stop BEFORE
+#    install/smoke/flip, so `current` can never be pointed at a
+#    directory that does not exist or is not fully prepared.
 git clone --branch "$TAG" --depth 1 \
-  https://github.com/rebuildup/my-web-2026.git "$OPS/releases/$TAG"
-cd "$OPS/releases/$TAG"
-pnpm install --frozen-lockfile
+  https://github.com/rebuildup/my-web-2026.git "$OPS/releases/$TAG" \
+  || abort 1
+cd "$OPS/releases/$TAG" || abort 1
+pnpm install --frozen-lockfile || abort 1
 
 # 2. smoke-verify the prepared tree before activating it.
 #    A dependency-resolution probe catches a broken install without
 #    touching production data:
-node --input-type=module -e "await import('discord.js')" \
-  || { echo "prepared release failed smoke check — aborting"; exit 1; }
+node --input-type=module -e "await import('discord.js')" || abort 2
 
 # 3. atomic flip: build the link under a temp name, then rename over
-#    `current`. rename(2) is atomic, so `current` is never dangling
-#    or half-written.
-ln -s "releases/$TAG" "$OPS/current.tmp"
-mv -h "$OPS/current.tmp" "$OPS/current"   # or: mv -f where -h unsupported
+#    `current`. `ln -sfn` replaces any leftover `current.tmp` from an
+#    interrupted run; `mv -h` (BSD/macOS — on GNU use `mv -T`) renames
+#    the LINK ITSELF over `current` without following it into the old
+#    release directory. rename(2) is atomic, so `current` is never
+#    dangling or half-written.
+ln -sfn "releases/$TAG" "$OPS/current.tmp" || abort 3
+mv -h "$OPS/current.tmp" "$OPS/current" || abort 3
 readlink "$OPS/current"                  # expect: releases/$TAG
 
 # 4. restart the long-running daemon so it picks up the new release.
-#    One-shot jobs pick it up automatically at their next scheduled
-#    slot — no action needed for them.
-launchctl kickstart -k "gui/$(id -u)/dev.rebuildup.my-web-2026-discord-presence"
+#    `kickstart -k` stops the old process BEFORE starting the new one,
+#    so verify the new daemon actually came up — if it did not, roll
+#    back immediately (below). One-shot jobs pick up `current`
+#    automatically at their next scheduled slot — no action needed.
+launchctl kickstart -k "gui/$(id -u)/dev.rebuildup.my-web-2026-discord-presence" \
+  || abort 4
+sleep 10
+launchctl print "gui/$(id -u)/dev.rebuildup.my-web-2026-discord-presence" \
+  | grep -q "state = running" || {
+    echo "new daemon did not start — rolling back" >&2
+    ln -sfn "releases/$PREV_TAG" "$OPS/current.tmp" \
+      && mv -h "$OPS/current.tmp" "$OPS/current" \
+      && launchctl kickstart -k "gui/$(id -u)/dev.rebuildup.my-web-2026-discord-presence"
+    abort 4
+  }
 ```
 
-If step 1 or 2 fails, **stop there**: `current` still points at the
-previous release, every job keeps running it, and `releases/$TAG/` can
-simply be deleted and retried. If step 4's kickstart fails, the daemon
-keeps running the previous release — degraded freshness of *script
-logic*, never loss of *availability*.
+`$PREV_TAG` is the tag `current` pointed at before step 3 — record it
+before starting with `PREV_TAG=$(basename "$(readlink "$OPS/current")")`
+(`readlink` returns `releases/<tag>`, so `basename` yields the tag). If step 1, 2 or 3
+fails, **stop there**: `current` still points at the previous release,
+every job keeps running it, and `releases/$TAG/` can simply be deleted
+and retried. If step 4 fails after rollback, the daemon runs the
+previous release again — degraded freshness of *script logic*, never
+loss of *availability*.
 
 ### Rolling back
 
 ```sh
-ln -s "releases/vPREV" "$OPS/current.tmp"
-mv -h "$OPS/current.tmp" "$OPS/current"
+ln -sfn "releases/vPREV" "$OPS/current.tmp" && mv -h "$OPS/current.tmp" "$OPS/current"
 launchctl kickstart -k "gui/$(id -u)/dev.rebuildup.my-web-2026-discord-presence"
 ```
 
@@ -133,7 +154,8 @@ verified, so rollback is always one symlink flip away.
 - **Stale script logic**: `current` is behind the latest release — run
   the update procedure above.
 - **`current` missing or dangling**: recreate it per "Layout" —
-  `ln -s releases/<known-good-tag> current` — then verify the jobs.
+  `ln -sfn releases/<known-good-tag> current` (`-f` replaces an existing
+  or dangling link) — then verify the jobs.
 - **Whole `my-web-2026-ops` tree lost**: recreate per "Layout" —
   clone each needed tag under `releases/`, install, point `current` at
   the newest verified one, reload the plists.

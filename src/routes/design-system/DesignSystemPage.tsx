@@ -119,82 +119,104 @@ function Hero({ tokenData }: { tokenData: DesignSystemTokenData }) {
 			    PLATE — a bordered specimen sheet carrying the page's
 			    identity, its field-tone evidence, and the contents table
 			    hung below as the volume's index. */}
+			{/* Proposal A (poster-plate): the entry is the binder's
+			    TITLE SPREAD — open typography, no card. The title is
+			    set at poster scale with its meta as marginalia, the
+			    field tones run as a full-measure band beneath, and
+			    the contents table closes the spread. */}
 			<div
 				className={css({
-					borderWidth: '1px',
-					borderStyle: 'solid',
-					borderColor: 'border.strong',
-					background: 'bg.surface',
-					padding: { base: '8', lg: '12' },
+					display: 'flex',
+					flexWrap: 'wrap',
+					justifyContent: 'space-between',
+					alignItems: 'baseline',
+					gap: '3',
+					paddingBlockEnd: '5',
+					borderBlockEndWidth: '3px',
+					borderBlockEndStyle: 'solid',
+					borderBlockEndColor: 'border.strong',
 				})}
 			>
-				<div
+				<span className={css(eyebrowMonoSm)}>/design-system · specimen binder</span>
+				<span
 					className={css({
-						display: 'flex',
-						flexWrap: 'wrap',
-						justifyContent: 'space-between',
-						alignItems: 'baseline',
-						gap: '3',
-					})}
-				>
-					<span className={css(eyebrowMonoSm)}>/design-system · specimen binder</span>
-					<span
-						className={css({
-							...noteMonoSm,
-							letterSpacing: '0.18em',
-							color: 'text.muted',
-						})}
-					>
-						DS.00 / TITLE PAGE
-					</span>
-				</div>
-				<h1 id="design-system-hero-title" className={css({ ...pageTitle, marginBlockStart: '6' })}>
-					Design System
-				</h1>
-				<p
-					className={css({
-						margin: '0',
-						marginBlockStart: '6',
-						fontFamily: 'sans',
-						fontSize: 'lg',
-						lineHeight: '1.6',
-						color: 'text.default',
-						maxWidth: '62ch',
-					})}
-				>
-					src/editorial/ の semantic token / primitive を type 層から読み直せる showcase。
-				</p>
-				<p
-					className={css({
-						margin: '0',
-						marginBlockStart: '4',
-						fontFamily: 'sans',
-						fontSize: 'md',
-						lineHeight: '1.6',
+						...noteMonoSm,
+						letterSpacing: '0.18em',
 						color: 'text.muted',
-						maxWidth: '70ch',
 					})}
 				>
-					すべての color / typography / spacing は editorial visual language の contract
-					を通ってレンダリングされます。
-					<a
-						href="https://github.com/rebuildup/my-web-2026/blob/main/src/editorial/colors.md"
+					DS.00 / TITLE SPREAD
+				</span>
+			</div>
+			<div
+				className={css({
+					display: 'grid',
+					gridTemplateColumns: { base: '1fr', lg: '8fr 4fr' },
+					gap: { base: '8', lg: '12' },
+					alignItems: 'end',
+					marginBlockStart: '10',
+				})}
+			>
+				<div>
+					<h1 id="design-system-hero-title" className={css({ ...pageTitle, margin: '0' })}>
+						Design System
+					</h1>
+					<p
 						className={css({
-							color: 'text.accent',
-							textDecoration: 'underline',
-							textUnderlineOffset: '0.18em',
-							textDecorationThickness: '1px',
-							marginInlineStart: '1',
-							_hover: { textDecorationThickness: '2px' },
-							_focusVisible: focusRing,
+							margin: '0',
+							marginBlockStart: '8',
+							fontFamily: 'sans',
+							fontSize: 'lg',
+							lineHeight: '1.6',
+							color: 'text.default',
+							maxWidth: '62ch',
+							textWrap: 'pretty',
 						})}
 					>
-						colors.md
-					</a>{' '}
-					が正本、 このページは視覚的な検証用 mirror。
-				</p>
-				<FieldPlate tokenData={tokenData} />
+						src/editorial/ の semantic token / primitive を type 層から読み直せる showcase。
+					</p>
+					<p
+						className={css({
+							margin: '0',
+							marginBlockStart: '4',
+							fontFamily: 'sans',
+							fontSize: 'md',
+							lineHeight: '1.6',
+							color: 'text.muted',
+							maxWidth: '70ch',
+						})}
+					>
+						すべての color / typography / spacing は editorial visual language の contract
+						を通ってレンダリングされます。
+						<a
+							href="https://github.com/rebuildup/my-web-2026/blob/main/src/editorial/colors.md"
+							className={css({
+								color: 'text.accent',
+								textDecoration: 'underline',
+								textUnderlineOffset: '0.18em',
+								textDecorationThickness: '1px',
+								marginInlineStart: '1',
+								_hover: { textDecorationThickness: '2px' },
+								_focusVisible: focusRing,
+							})}
+						>
+							colors.md
+						</a>{' '}
+						が正本、 このページは視覚的な検証用 mirror。
+					</p>
+				</div>
 			</div>
+			<p
+				className={css({
+					...noteMonoSm,
+					margin: '0',
+					marginBlockStart: '10',
+					letterSpacing: '0.14em',
+				})}
+			>
+				FIELD TONES — accent.field.*
+			</p>
+			<FieldPlate tokenData={tokenData} />
 			<SectionIndex />
 		</PageSection>
 	);

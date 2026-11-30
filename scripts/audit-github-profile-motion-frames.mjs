@@ -40,7 +40,7 @@
 import { chromium } from '@playwright/test';
 import { readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_DIR = join(REPO_ROOT, 'docs', 'verification', 'github-profile', 'v22-motion', 'svg');
@@ -60,7 +60,7 @@ const page = await browser.newPage();
 let totalIssues = 0;
 
 for (const f of files) {
-	await page.goto(`file://${join(dir, f)}`);
+	await page.goto(pathToFileURL(join(dir, f)).href);
 	const res = await page.evaluate((fractions) => {
 		const svg = document.querySelector('svg');
 		const anims = document.getAnimations();
@@ -69,7 +69,12 @@ for (const f of files) {
 		const svgRect = svg.getBoundingClientRect();
 		const sx = svgRect.width / W;
 		const sy = svgRect.height / H;
-		const maxDur = Math.max(0, ...anims.map((a) => a.effect.getComputedTiming().duration ?? 0));
+		const animEnd = (a) => {
+			const t = a.effect.getComputedTiming();
+			if (Number.isFinite(t.endTime)) return t.endTime;
+			return (t.duration ?? 0) + Math.max(0, t.delay ?? 0);
+		};
+		const maxDur = Math.max(0, ...anims.map(animEnd));
 		const issues = [];
 		for (const frac of fractions) {
 			for (const a of anims) a.currentTime = maxDur * frac;
@@ -77,9 +82,13 @@ for (const f of files) {
 			const texts = [...svg.querySelectorAll('text')].map((t) => {
 				const cs = getComputedStyle(t);
 				const r = t.getBoundingClientRect();
+				let opacity = Number.parseFloat(cs.opacity);
+				for (let p = t.parentElement; p && p !== svg; p = p.parentElement)
+					opacity *= Number.parseFloat(getComputedStyle(p).opacity);
+				const notRendered = cs.visibility === 'hidden' || cs.visibility === 'collapse';
 				return {
 					txt: (t.textContent || '').slice(0, 24),
-					opacity: Number.parseFloat(cs.opacity) * (cs.visibility === 'hidden' ? 0 : 1),
+					opacity: notRendered ? 0 : opacity,
 					x: (r.left - svgRect.left) / sx,
 					y: (r.top - svgRect.top) / sy,
 					w: r.width / sx,

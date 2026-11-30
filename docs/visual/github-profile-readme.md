@@ -1577,9 +1577,7 @@ v24-proposals/`）で A ATELIER / B KIKU / C LEDGER GRID を実データ
 ### 29.6 ラウンド2結果: proposal H の採用と実装（2026-11-30）
 
 ラウンド1の A/B/C に対し、縦占有を増やさず計器的造形とタイポ階層を
-両立する **proposal H**（`docs/verification/github-profile/
-v24-proposals/h/`）を採用し、実 renderer（`src/http/github-profile/
-bands.ts` ほか）へ実装した（PR #1401、release-0-20-0）。
+両立する **proposal H**（`docs/verification/github-profile/v24-proposals/h/`）を採用し、実 renderer（`src/http/github-profile/bands.ts` ほか）へ実装した（PR #1401、release-0-20-0）。
 
 #### 構図の要点
 

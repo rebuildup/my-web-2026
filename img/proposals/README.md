@@ -21,7 +21,10 @@ Goal 正本: `docs/visual/three-design-proposals-goal-2026.md`（PR #1400 / comm
 - `<proposal>/shots/` — full-page PNG を 16,000px ごとに分割したものの WebP 版（`--partN`）。
 - `<proposal>/contact-sheet-{desktop,mobile}-{light,dark}.webp` — 案ごとの first-view contact sheet。
 - `<proposal>/manifest.json` — 撮影条件・commit・ファイル一覧（`recapturedAt`/`recaptureNote` 参照）。
-- `videos/` — Home / Portfolio の実スクロール録画（通常モーション、desktop 1280×800、WebM）。
+- `videos/` — 実スクロール録画（通常モーション、desktop 1280×800 WebM、VP9）。収録内容:
+  - `<proposal>-home.webm` — 3案すべて。Home の下スクロール→逆スクロール→先頭復帰までの全行程（撮影環境の都合で尺が長い。内容は実ページの連続したスクロール）。
+  - `poster-plate-portfolio.webm` — A の Portfolio スクロール。
+  - **未収録**: B/C の Portfolio 動画は dev+remote-bindings 環境下の screencast でレンダラが不安定となり、規定時間内に完走できなかった（静止画マトリクスで同面を補完）。mobile 動画・baseline 動画も未実施。
 - `consent/<proposal>/consent-first-visit--{desktop,mobile}-light.png` — **初回訪問（同意未選択）状態**の記録。AC-06.2 の「初回同意表示は別に記録」に対応。
 - `comparison.md` — 採用判断用の比較資料（AC-06.6）。強み/弱み/訴求/運用負担/推奨。
 

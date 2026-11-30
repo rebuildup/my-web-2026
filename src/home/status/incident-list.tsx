@@ -65,9 +65,9 @@ const itemClassName = css({
 	flexDirection: 'column',
 	gap: '1',
 	paddingBlockStart: '3',
-	borderBlockStartWidth: '1px',
+	borderBlockStartWidth: '2px',
 	borderBlockStartStyle: 'solid',
-	borderBlockStartColor: 'border.subtle',
+	borderBlockStartColor: 'border.strong',
 });
 
 const itemTitleClassName = css({

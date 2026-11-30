@@ -198,81 +198,81 @@ function ServicesSection() {
 								/ {group.titleEn}
 							</span>
 						</h3>
-			{/* Proposal B — the service menu as a spec ledger:
+						{/* Proposal B — the service menu as a spec ledger:
 			    ruled rows under a heavy head rule, station-coded. */}
-			<div
-				className={css({
-					borderBlockStartWidth: '2px',
-					borderBlockStartStyle: 'solid',
-					borderBlockStartColor: 'border.strong',
-				})}
-			>
-				{group.services.map((service, serviceIndex) => (
-					<div
-						key={service.title}
-						className={css({
-							display: 'flex',
-							flexDirection: 'column',
-							gap: '2',
-							paddingBlock: '4',
-							borderBlockEndWidth: '1px',
-							borderBlockEndStyle: 'solid',
-							borderBlockEndColor: 'border.subtle',
-						})}
-					>
 						<div
 							className={css({
-								display: 'flex',
-								alignItems: 'baseline',
-								gap: '3',
-								fontFamily: 'heading',
-								fontSize: 'lg',
-								fontWeight: '700',
-								color: 'text.default',
+								borderBlockStartWidth: '2px',
+								borderBlockStartStyle: 'solid',
+								borderBlockStartColor: 'border.strong',
 							})}
 						>
-							<span
-								aria-hidden="true"
-								className={css({
-									fontFamily: 'mono',
-									fontSize: 'xs',
-									fontWeight: '400',
-									letterSpacing: '0.08em',
-									color: 'text.muted',
-								})}
-							>
-								S-{String(serviceIndex + 1).padStart(2, '0')}
-							</span>
-							{service.title}
+							{group.services.map((service, serviceIndex) => (
+								<div
+									key={service.title}
+									className={css({
+										display: 'flex',
+										flexDirection: 'column',
+										gap: '2',
+										paddingBlock: '4',
+										borderBlockEndWidth: '1px',
+										borderBlockEndStyle: 'solid',
+										borderBlockEndColor: 'border.subtle',
+									})}
+								>
+									<div
+										className={css({
+											display: 'flex',
+											alignItems: 'baseline',
+											gap: '3',
+											fontFamily: 'heading',
+											fontSize: 'lg',
+											fontWeight: '700',
+											color: 'text.default',
+										})}
+									>
+										<span
+											aria-hidden="true"
+											className={css({
+												fontFamily: 'mono',
+												fontSize: 'xs',
+												fontWeight: '400',
+												letterSpacing: '0.08em',
+												color: 'text.muted',
+											})}
+										>
+											S-{String(serviceIndex + 1).padStart(2, '0')}
+										</span>
+										{service.title}
+									</div>
+									{service.description ? (
+										<p
+											className={css({
+												margin: '0',
+												fontFamily: 'sans',
+												fontSize: 'sm',
+												color: 'text.muted',
+											})}
+										>
+											{service.description}
+										</p>
+									) : null}
+									{service.items ? (
+										<Stack
+											as="ul"
+											gap="1"
+											className={cx(listResetClassName, css({ marginBlockStart: '2' }))}
+										>
+											{service.items.map((item) => (
+												<li key={item} className={css(noteSansSmBare)}>
+													{item}
+												</li>
+											))}
+										</Stack>
+									) : null}
+								</div>
+							))}
 						</div>
-						{service.description ? (
-							<p
-								className={css({
-									margin: '0',
-									fontFamily: 'sans',
-									fontSize: 'sm',
-									color: 'text.muted',
-								})}
-							>
-								{service.description}
-							</p>
-						) : null}
-						{service.items ? (
-							<Stack
-								as="ul"
-								gap="1"
-								className={cx(listResetClassName, css({ marginBlockStart: '2' }))}
-							>
-								{service.items.map((item) => (
-									<li key={item} className={css(noteSansSmBare)}>
-										{item}
-									</li>
-								))}
-							</Stack>
-						) : null}
-					</div>
-				))}
-			</div>
 					</div>
 				))}
 			</Grid>

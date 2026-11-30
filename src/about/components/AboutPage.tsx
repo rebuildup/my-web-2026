@@ -261,11 +261,11 @@ function InterestsSection({ interests }: { interests: AboutPageData['interests']
 						listResetClassName,
 						css({
 							display: 'grid',
-						gridTemplateColumns: { base: '1fr', lg: 'repeat(2, 1fr)' },
-						columnGap: '10',
-						borderBlockStartWidth: '2px',
-						borderBlockStartStyle: 'solid',
-						borderBlockStartColor: 'border.strong',
+							gridTemplateColumns: { base: '1fr', lg: 'repeat(2, 1fr)' },
+							columnGap: '10',
+							borderBlockStartWidth: '2px',
+							borderBlockStartStyle: 'solid',
+							borderBlockStartColor: 'border.strong',
 						}),
 					)}
 				>
@@ -563,7 +563,14 @@ function CurrentSection({ items }: { items: readonly string[] }) {
 								>
 									NOW-{String(index + 1).padStart(2, '0')}
 								</span>
-								<span className={css({ fontFamily: 'sans', fontSize: 'md', lineHeight: '1.6', color: 'text.default' })}>
+								<span
+									className={css({
+										fontFamily: 'sans',
+										fontSize: 'md',
+										lineHeight: '1.6',
+										color: 'text.default',
+									})}
+								>
 									{item}
 								</span>
 							</li>
@@ -686,7 +693,14 @@ function FutureColumn({
 				borderInlineEndWidth: active ? '0' : undefined,
 			})}
 		>
-			<header className={css({ paddingBlockEnd: '4', borderBlockEndWidth: '2px', borderBlockEndStyle: 'solid', borderBlockEndColor: active ? 'border.subtle' : 'border.strong' })}>
+			<header
+				className={css({
+					paddingBlockEnd: '4',
+					borderBlockEndWidth: '2px',
+					borderBlockEndStyle: 'solid',
+					borderBlockEndColor: active ? 'border.subtle' : 'border.strong',
+				})}
+			>
 				<span
 					className={css({
 						...eyebrowMonoXs,

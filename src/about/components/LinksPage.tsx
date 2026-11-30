@@ -1,7 +1,6 @@
 import { css } from '../../../styled-system/css';
 import { EditorialIndex } from '../../editorial/primitives/EditorialIndex';
 import { Stack, listResetClassName } from '../../editorial/primitives/Flow';
-import { Split } from '../../editorial/primitives/Grid';
 import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
 import { PageHero } from '../../editorial/primitives/PageHero';
 import { PageSection } from '../../editorial/primitives/PageSection';
@@ -178,7 +177,7 @@ function LinkGroupSection({ group, index }: { group: AboutLinkGroup; index: numb
 				title={group.label}
 				variant="default"
 			/>
-			<Stack as="ul" gap="0" data-testid={`links-group-${group.id}`} className={listResetClassName}>
+			<Stack as="ul" gap="4" data-testid={`links-group-${group.id}`} className={listResetClassName}>
 				{group.links.map((link) => (
 					<LinkRow key={link.id} link={link} />
 				))}
@@ -190,14 +189,30 @@ function LinkGroupSection({ group, index }: { group: AboutLinkGroup; index: numb
 function LinkRow({ link }: { link: AboutLink }) {
 	const host = link.external ? linkHost(link.url) : null;
 	return (
-		<Split as="li" rowGap="2" separated>
+		/* Proposal A — each destination is a directory plate:
+		   bordered card with the title lettered large and the
+		   address set as the plate's imprint line. */
+		<li
+			className={css({
+				display: 'flex',
+				flexDirection: { base: 'column', sm: 'row' },
+				alignItems: { sm: 'center' },
+				justifyContent: 'space-between',
+				gap: '3',
+				padding: '5',
+				borderWidth: '1px',
+				borderStyle: 'solid',
+				borderColor: 'border.strong',
+				background: 'bg.surface',
+			})}
+		>
 			<div className={css(vStackGap1)}>
 				<span
 					lang="ja"
 					className={css({
-						fontFamily: 'sans',
+						fontFamily: 'heading',
 						fontSize: 'lg',
-						fontWeight: '600',
+						fontWeight: '700',
 						color: 'text.default',
 					})}
 				>
@@ -215,9 +230,9 @@ function LinkRow({ link }: { link: AboutLink }) {
 					display: 'inline-flex',
 					alignItems: 'center',
 					gap: '2',
-					alignSelf: { base: 'start', lg: 'center' },
-					fontFamily: 'sans',
-					fontSize: 'md',
+					flexShrink: '0',
+					fontFamily: 'mono',
+					fontSize: 'sm',
 					fontWeight: '600',
 					color: 'text.accent',
 					textDecoration: 'underline',
@@ -231,7 +246,7 @@ function LinkRow({ link }: { link: AboutLink }) {
 				<span>{link.url}</span>
 				{link.external ? <span aria-hidden="true">↗</span> : null}
 			</a>
-		</Split>
+		</li>
 	);
 }
 

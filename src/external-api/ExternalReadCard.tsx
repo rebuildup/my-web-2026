@@ -229,7 +229,7 @@ export function ExternalReadCard<T>({
 			as="section"
 			variant="surface"
 			padding="4"
-			radius="md"
+			radius="lg"
 			data-testid="external-read-card"
 			data-status={snapshot.status}
 			data-freshness={snapshot.status === 'value' ? snapshot.freshness : null}

@@ -160,11 +160,20 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 				<section className={spread} aria-labelledby="channels-heading">
 					<span className={spreadTag}>SP.01 / ADDRESSES</span>
 					<Container>
+						{/* SP.01 — the address spread: the heading band closes
+						    on a heavy rule and the channel is filed as ONE
+						    full-measure plate, the URL its dominant line. */}
 						<div
 							className={css({
-								display: 'grid',
-								gridTemplateColumns: { base: '1fr', lg: '4fr 8fr' },
-								gap: { base: '8', lg: '12' },
+								display: 'flex',
+								flexWrap: 'wrap',
+								justifyContent: 'space-between',
+								alignItems: 'end',
+								gap: { base: '6', lg: '12' },
+								paddingBlockEnd: '6',
+								borderBlockEndWidth: '3px',
+								borderBlockEndStyle: 'solid',
+								borderBlockEndColor: 'border.strong',
 							})}
 						>
 							<div>
@@ -173,34 +182,34 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 									id="channels-heading"
 									className={css(pageTitleFlush, {
 										marginBlockStart: '3',
-										fontSize: { base: '2xl', lg: '4xl' },
+										fontSize: { base: '2xl', lg: '5xl' },
 									})}
 								>
 									現在利用可能な channel
 								</h2>
-								<p
-									className={css({
-										...bodySansMdReset,
-										marginBlockStart: '4',
-										color: 'text.muted',
-										maxWidth: '30rem',
-									})}
-								>
-									各 channel には用途を明示しています。掲載中の channel
-									は実在が確認されたものです。最終確認から時間が経過した channel
-									には要再検証の注記を付けています。
-								</p>
 							</div>
-							<div>
-								{empty ? (
-									<EmptyState unverifiable={unverifiableCount > 0} />
-								) : (
-									<>
-										{channels.some((ch) => ch.audit === 'due') ? <AuditDueNotice /> : null}
-										<ChannelAddresses channels={channels} />
-									</>
-								)}
-							</div>
+							<p
+								className={css({
+									...bodySansMdReset,
+									color: 'text.muted',
+									maxWidth: '36rem',
+									paddingBlockEnd: '2',
+								})}
+							>
+								各 channel には用途を明示しています。掲載中の channel
+								は実在が確認されたものです。最終確認から時間が経過した channel
+								には要再検証の注記を付けています。
+							</p>
+						</div>
+						<div className={css({ marginBlockStart: '10' })}>
+							{empty ? (
+								<EmptyState unverifiable={unverifiableCount > 0} />
+							) : (
+								<>
+									{channels.some((ch) => ch.audit === 'due') ? <AuditDueNotice /> : null}
+									<ChannelAddresses channels={channels} />
+								</>
+							)}
 						</div>
 					</Container>
 				</section>
@@ -215,7 +224,7 @@ function ChannelAddresses({ channels }: { channels: readonly PublicContactChanne
 			data-testid="contact-channels"
 			className={css({
 				display: 'grid',
-				gridTemplateColumns: { base: '1fr', md: 'repeat(2, 1fr)' },
+				gridTemplateColumns: '1fr',
 				gap: '5',
 			})}
 		>
@@ -303,7 +312,7 @@ function ChannelAddress({
 				className={css({
 					display: 'block',
 					fontFamily: 'mono',
-					fontSize: { base: 'sm', lg: 'md' },
+					fontSize: { base: 'md', lg: 'xl' },
 					fontWeight: '600',
 					lineHeight: '1.5',
 					color: 'text.accent',

@@ -41,7 +41,14 @@ export interface NowFocusProps {
 const FOCUS_MEDIA_RATIO = '16 / 9';
 
 const levelTagClassName = /* @__PURE__ */ css({
-	fontFamily: 'sans',
+	display: 'inline-flex',
+	alignItems: 'center',
+	paddingInline: '2',
+	paddingBlock: '1',
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.strong',
+	fontFamily: 'mono',
 	fontSize: 'xs',
 	fontWeight: '600',
 	letterSpacing: '0.08em',
@@ -55,8 +62,10 @@ const factsStripClassName = /* @__PURE__ */ css({
 	gap: '2',
 	margin: '0',
 	marginBlockStart: '5',
-	fontFamily: 'sans',
-	fontSize: 'sm',
+	padding: '3',
+	background: 'bg.subtle',
+	fontFamily: 'mono',
+	fontSize: 'xs',
 	lineHeight: '1.6',
 	color: 'text.muted',
 	fontVariantNumeric: 'tabular-nums',
@@ -195,6 +204,13 @@ const cardClassName = /* @__PURE__ */ css({
 	flexDirection: 'column',
 	gap: '4',
 	minWidth: '0',
+	padding: '5',
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.subtle',
+	borderBlockStartWidth: '3px',
+	borderBlockStartColor: 'border.strong',
+	background: 'bg.canvas',
 });
 
 const cardNameClassName = /* @__PURE__ */ css({

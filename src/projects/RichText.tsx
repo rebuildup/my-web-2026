@@ -5,12 +5,12 @@ import type { RichTextNode } from './types';
 const linkClassName = css({
 	color: 'text.accent',
 	textDecoration: 'underline',
-	textUnderlineOffset: '0.18em',
+	textUnderlineOffset: '0.22em',
 	textDecorationThickness: '1px',
 	_focusVisible: {
 		outline: '2px solid {colors.border.focus}',
-		outlineOffset: '2px',
-		borderRadius: '1px',
+		outlineOffset: '3px',
+		borderRadius: '6px',
 	},
 	_hover: {
 		textDecorationThickness: '2px',

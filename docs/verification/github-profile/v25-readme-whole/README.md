@@ -17,6 +17,11 @@ v0.20.0（proposal H 構図）適用後の**公開 README を実際に表示し�
   各 SVG の entrance animation が実際に開始されるタイミングを
   300ms 間隔・18 フレームで撮影し、contact sheet 化
   （timed frames は `frames/`、git 管理外）
+- フレーム 0–5 は **scroll 位置を固定**したまま連続撮影するため、
+  この区間の画素差は viewport 位置変化ではなく時間経過による
+  変化のみを表す。フレーム 6–17 は 140px ずつの低速 scroll で
+  セクションを通過させ、各 surface が実際に読者へ見える順序を
+  再現する
 
 ## 成果物
 
@@ -31,9 +36,13 @@ v0.20.0（proposal H 構図）適用後の**公開 README を実際に表示し�
 ## 結果（2026-11-30、prod `version: 0.20.0`）
 
 - 全 4 variant で `status=200`、**45 images・broken 0**
-- 両 motion sheet で全フレーム間に有意な画素差を確認
-  （desktop-light: 17 区間全てで差分、mobile-light 同様）
-  — Camo/img 埋め込み経路で entrance が実際に進行している
+- **固定位置フレーム（0–5）で画素差を確認** — scroll を止めた
+  連続フレーム間に有意差分があるため、時間経過による描画変化
+  （entrance animation の進行）が Camo/img 埋め込み経路で
+  実際に起きていることを位置変化と区別して確認できる
+- scroll 中フレーム（6–17）でも全区間に有意な画素差 —
+  lazy-load → animation 開始 → 表示の一連が実読者経路で
+  再現されている
 - viewBox 実測（prod 直接 fetch）: identity 800×140 / 400×196、
   vitals 800×196 / 400×228、top-langs 800×156 / 400×232、
   activity-map 800×460 / 400×516 — desktop 計 952px、

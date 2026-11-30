@@ -22,10 +22,11 @@
  * 2. Writes full-page stills (`readme-<variant>.png`) after all 45
  *    images settle, and records per-variant image counts / broken
  *    images in `capture-report.json`.
- * 3. Captures timed viewport frames while slowly scrolling through
- *    the Profile section — GitHub lazy-loads below-fold images, so
- *    the scroll reproduces the real trigger for each SVG's entrance
- *    animation — then composites them into
+ * 3. Captures timed viewport frames at the Profile section — the
+ *    first frames hold the scroll position constant so pixel diffs
+ *    isolate time-based animation from viewport shift, then a slow
+ *    scroll reproduces the lazy-load trigger a real reader produces
+ *    for each SVG's entrance animation — and composites them into
  *    `motion-<variant>-light-sheet.png` contact sheets.
  *
  * Usage
@@ -43,10 +44,10 @@
  *   - No credentials, no repo mutation, no deploy.
  */
 
-import { chromium } from '@playwright/test';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { chromium } from '@playwright/test';
 import sharp from 'sharp';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -56,6 +57,10 @@ const OUT = resolve(
 const FRAMES = join(OUT, 'frames');
 const URL = 'https://github.com/rebuildup';
 mkdirSync(FRAMES, { recursive: true });
+// Invalidate any previous run's report up front: if this run fails
+// part-way, a stale success report must not survive next to
+// half-overwritten images.
+rmSync(join(OUT, 'capture-report.json'), { force: true });
 
 const VARIANTS = [
 	{ name: 'desktop-light', width: 1280, height: 900, colorScheme: 'light' },
@@ -76,6 +81,20 @@ for (const v of VARIANTS) {
 	});
 	const page = await ctx.newPage();
 	const resp = await page.goto(URL, { waitUntil: 'networkidle', timeout: 60000 });
+	// GitHub inserts README images progressively — wait until the
+	// count plateaus so the still and the report do not capture a
+	// half-populated DOM (observed: 25 vs 45 images across runs).
+	await page
+		.waitForFunction(
+			() => {
+				const n = document.images.length;
+				window.__imgCountHistory = [...(window.__imgCountHistory ?? []), n].slice(-4);
+				const h = window.__imgCountHistory;
+				return h.length === 4 && h.every((x) => x === n) && n > 0;
+			},
+			{ timeout: 20000, polling: 500 },
+		)
+		.catch(() => console.log(`  [warn] ${v.name}: image count did not plateau`));
 	// wait for all images to settle
 	await page
 		.waitForFunction(() => [...document.images].every((i) => i.complete && i.naturalWidth > 0), {
@@ -125,19 +144,34 @@ for (const v of VARIANTS.filter((x) => x.name.endsWith('light'))) {
 	// the load window and their SVG entrance animations start — this
 	// mirrors a real reader scrolling the README. Do NOT force eager:
 	// the point is to catch the animation as it actually plays.
-	const profTop = await page.evaluate(() => {
-		const h = [...document.querySelectorAll('h2')].find((x) => x.textContent.trim() === 'Profile');
-		return h ? h.getBoundingClientRect().top + window.scrollY : null;
-	});
-	const startY = profTop != null ? Math.max(0, profTop - 300) : 0;
-	if (profTop != null) await page.evaluate((y) => window.scrollTo(0, y), startY);
+	// The Profile h2 is the anchor for the whole motion sequence —
+	// without it the scroll path cannot be reproduced, so fail loudly
+	// instead of emitting frames that prove nothing.
+	const profTop = await page
+		.waitForFunction(
+			() => {
+				const h = [...document.querySelectorAll('h2')].find(
+					(x) => x.textContent.trim() === 'Profile',
+				);
+				return h ? h.getBoundingClientRect().top + window.scrollY : null;
+			},
+			{ timeout: 30000 },
+		)
+		.then((h) => h.jsonValue())
+		.catch(() => {
+			throw new Error(`${v.name}: Profile heading not found — scroll path unverifiable`);
+		});
+	const startY = Math.max(0, profTop - 300);
+	await page.evaluate((y) => window.scrollTo(0, y), startY);
 	const frames = [];
 	for (let i = 0; i < 18; i++) {
 		await page.waitForTimeout(i === 0 ? 250 : 320);
-		// slow-scroll through the section so every surface passes the
-		// viewport while its entrance animation is still running
-		if (profTop != null && i > 0)
-			await page.evaluate((y) => window.scrollTo(0, y), startY + i * 140);
+		// Frames 0-5 hold the scroll position constant: any pixel diff
+		// there is purely time-based (entrance animation), not a
+		// viewport shift. Frames 6-17 then slow-scroll through the
+		// section so every surface passes the viewport while its
+		// entrance animation is still running.
+		if (i >= 6) await page.evaluate((y) => window.scrollTo(0, y), startY + (i - 5) * 140);
 		const f = join(FRAMES, `frame-${v.name}-${String(i).padStart(2, '0')}.png`);
 		await page.screenshot({ path: f });
 		frames.push(f);

@@ -91,18 +91,27 @@ readlink "$OPS/current"                  # expect: releases/$TAG
 
 # 4. restart the long-running daemon so it picks up the new release.
 #    `kickstart -k` stops the old process BEFORE starting the new one,
-#    so verify the new daemon actually came up — if it did not, roll
-#    back immediately (below). One-shot jobs pick up `current`
-#    automatically at their next scheduled slot — no action needed.
-launchctl kickstart -k "gui/$(id -u)/dev.rebuildup.my-web-2026-discord-presence" \
-  || abort 4
+#    so ANY step-4 failure rolls `current` back to the previous
+#    release and kickstarts it again — the previous known-good keeps
+#    running. One-shot jobs pick up `current` automatically at their
+#    next scheduled slot — no action needed.
+rollback_current() {
+  ln -sfn "releases/$PREV_TAG" "$OPS/current.tmp" \
+    && mv -h "$OPS/current.tmp" "$OPS/current" \
+    && launchctl kickstart -k "gui/$(id -u)/dev.rebuildup.my-web-2026-discord-presence"
+}
+if ! launchctl kickstart -k "gui/$(id -u)/dev.rebuildup.my-web-2026-discord-presence"; then
+  echo "kickstart failed — rolling back to $PREV_TAG" >&2
+  rollback_current \
+    || echo "rollback kickstart also failed — daemon may be down; investigate manually" >&2
+  abort 4
+fi
 sleep 10
 launchctl print "gui/$(id -u)/dev.rebuildup.my-web-2026-discord-presence" \
   | grep -q "state = running" || {
-    echo "new daemon did not start — rolling back" >&2
-    ln -sfn "releases/$PREV_TAG" "$OPS/current.tmp" \
-      && mv -h "$OPS/current.tmp" "$OPS/current" \
-      && launchctl kickstart -k "gui/$(id -u)/dev.rebuildup.my-web-2026-discord-presence"
+    echo "new daemon did not start — rolling back to $PREV_TAG" >&2
+    rollback_current \
+      || echo "rollback kickstart also failed — daemon may be down; investigate manually" >&2
     abort 4
   }
 ```
@@ -112,9 +121,13 @@ before starting with `PREV_TAG=$(basename "$(readlink "$OPS/current")")`
 (`readlink` returns `releases/<tag>`, so `basename` yields the tag). If step 1, 2 or 3
 fails, **stop there**: `current` still points at the previous release,
 every job keeps running it, and `releases/$TAG/` can simply be deleted
-and retried. If step 4 fails after rollback, the daemon runs the
-previous release again — degraded freshness of *script logic*, never
-loss of *availability*.
+and retried. Any step-4 failure — the `kickstart` command itself or
+the post-start `state = running` check — first rolls `current` back
+to `$PREV_TAG` and kickstarts it, so the daemon returns to the
+previous release. The only residual gap is a launchd-level failure
+where even the rollback `kickstart` fails: then the daemon may be
+down and needs manual investigation — that is outside what a symlink
+can guarantee.
 
 ### Rolling back
 

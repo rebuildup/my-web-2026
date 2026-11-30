@@ -198,28 +198,60 @@ function ServicesSection() {
 								/ {group.titleEn}
 							</span>
 						</h3>
+						{/* Proposal C (the venue) — services as bookings
+						    on the workshop board: framed offerings with
+						    didactic labels. */}
 						<Stack
 							as="ul"
 							gap="4"
 							className={cx(listResetClassName, css({ marginBlockStart: '4' }))}
 						>
-							{group.services.map((service) => (
-								<li key={service.title}>
+							{group.services.map((service, serviceIndex) => (
+								<li
+									key={service.title}
+									className={css({
+										display: 'flex',
+										flexDirection: 'column',
+										gap: '2',
+										padding: '5',
+										borderWidth: '1px',
+										borderStyle: 'solid',
+										borderColor: 'border.subtle',
+										borderInlineStartWidth: '3px',
+										borderInlineStartColor: 'border.strong',
+										background: 'bg.surface',
+									})}
+								>
 									<div
 										className={css({
-											fontFamily: 'sans',
-											fontSize: 'md',
-											fontWeight: '600',
+											display: 'flex',
+											alignItems: 'baseline',
+											gap: '3',
+											fontFamily: 'heading',
+											fontSize: 'lg',
+											fontWeight: '700',
 											color: 'text.default',
 										})}
 									>
+										<span
+											aria-hidden="true"
+											className={css({
+												fontFamily: 'mono',
+												fontSize: 'xs',
+												fontWeight: '400',
+												letterSpacing: '0.14em',
+												textTransform: 'uppercase',
+												color: 'text.muted',
+											})}
+										>
+											{String(serviceIndex + 1).padStart(2, '0')}
+										</span>
 										{service.title}
 									</div>
 									{service.description ? (
 										<p
 											className={css({
 												margin: '0',
-												marginBlockStart: '1',
 												fontFamily: 'sans',
 												fontSize: 'sm',
 												color: 'text.muted',
@@ -289,8 +321,7 @@ function ProcessSection() {
 								color: 'text.default',
 								borderWidth: '1px',
 								borderStyle: 'solid',
-								borderColor: 'border.subtle',
-								borderRadius: 'full',
+								borderColor: 'border.strong',
 							})}
 						>
 							{step.step}

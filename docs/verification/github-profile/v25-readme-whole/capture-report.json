@@ -1,16 +1,16 @@
 {
 	"url": "https://github.com/rebuildup",
-	"capturedAt": "2026-11-30T14:13:53.049Z",
+	"capturedAt": "2026-11-30T15:19:44.976Z",
 	"variants": {
 		"desktop-light": {
 			"status": 200,
-			"images": 45,
+			"images": 25,
 			"broken": [],
 			"stillMethod": "scroll-stitch",
-			"tiles": 5,
+			"tiles": 4,
 			"surfaceInk": {
 				"identity": {
-					"inkRatio": 0.071,
+					"inkRatio": 0.0702,
 					"rect": {
 						"key": "identity",
 						"left": 377,
@@ -20,7 +20,7 @@
 					}
 				},
 				"vitals": {
-					"inkRatio": 0.0712,
+					"inkRatio": 0.0707,
 					"rect": {
 						"key": "vitals",
 						"left": 377,
@@ -30,7 +30,7 @@
 					}
 				},
 				"top-languages": {
-					"inkRatio": 0.0947,
+					"inkRatio": 0.0938,
 					"rect": {
 						"key": "top-languages",
 						"left": 377,
@@ -40,7 +40,7 @@
 					}
 				},
 				"activity-map": {
-					"inkRatio": 0.0803,
+					"inkRatio": 0.0796,
 					"rect": {
 						"key": "activity-map",
 						"left": 377,
@@ -53,13 +53,13 @@
 		},
 		"desktop-dark": {
 			"status": 200,
-			"images": 45,
+			"images": 25,
 			"broken": [],
 			"stillMethod": "scroll-stitch",
-			"tiles": 5,
+			"tiles": 4,
 			"surfaceInk": {
 				"identity": {
-					"inkRatio": 0.9848,
+					"inkRatio": 0.0533,
 					"rect": {
 						"key": "identity",
 						"left": 377,
@@ -69,7 +69,7 @@
 					}
 				},
 				"vitals": {
-					"inkRatio": 0.9799,
+					"inkRatio": 0.0679,
 					"rect": {
 						"key": "vitals",
 						"left": 377,
@@ -79,7 +79,7 @@
 					}
 				},
 				"top-languages": {
-					"inkRatio": 0.9932,
+					"inkRatio": 0.0953,
 					"rect": {
 						"key": "top-languages",
 						"left": 377,
@@ -89,7 +89,7 @@
 					}
 				},
 				"activity-map": {
-					"inkRatio": 0.9898,
+					"inkRatio": 0.0724,
 					"rect": {
 						"key": "activity-map",
 						"left": 377,
@@ -108,7 +108,7 @@
 			"tiles": 7,
 			"surfaceInk": {
 				"identity": {
-					"inkRatio": 0.0952,
+					"inkRatio": 0.0941,
 					"rect": {
 						"key": "identity",
 						"left": 41,
@@ -118,7 +118,7 @@
 					}
 				},
 				"vitals": {
-					"inkRatio": 0.0828,
+					"inkRatio": 0.0814,
 					"rect": {
 						"key": "vitals",
 						"left": 41,
@@ -128,7 +128,7 @@
 					}
 				},
 				"top-languages": {
-					"inkRatio": 0.1362,
+					"inkRatio": 0.1351,
 					"rect": {
 						"key": "top-languages",
 						"left": 41,
@@ -138,7 +138,7 @@
 					}
 				},
 				"activity-map": {
-					"inkRatio": 0.0663,
+					"inkRatio": 0.0644,
 					"rect": {
 						"key": "activity-map",
 						"left": 41,
@@ -157,7 +157,7 @@
 			"tiles": 7,
 			"surfaceInk": {
 				"identity": {
-					"inkRatio": 0.9689,
+					"inkRatio": 0.0815,
 					"rect": {
 						"key": "identity",
 						"left": 41,
@@ -167,7 +167,7 @@
 					}
 				},
 				"vitals": {
-					"inkRatio": 0.9825,
+					"inkRatio": 0.0838,
 					"rect": {
 						"key": "vitals",
 						"left": 41,
@@ -177,7 +177,7 @@
 					}
 				},
 				"top-languages": {
-					"inkRatio": 0.9888,
+					"inkRatio": 0.1386,
 					"rect": {
 						"key": "top-languages",
 						"left": 41,
@@ -187,7 +187,7 @@
 					}
 				},
 				"activity-map": {
-					"inkRatio": 0.9914,
+					"inkRatio": 0.0666,
 					"rect": {
 						"key": "activity-map",
 						"left": 41,

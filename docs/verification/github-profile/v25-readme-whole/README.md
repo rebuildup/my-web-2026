@@ -39,7 +39,7 @@ v0.20.0（proposal H 構図）適用後の**公開 README を実際に表示し�
 
 | file | 内容 |
 |---|---|
-| `readme-desktop-light.png` / `readme-desktop-dark.png` | desktop 全ページ still（scroll-stitch、45 images、broken 0、surface ink 検査 PASS） |
+| `readme-desktop-light.png` / `readme-desktop-dark.png` | desktop 全ページ still（scroll-stitch、broken 0、surface ink 検査 PASS） |
 | `readme-mobile-light.png` / `readme-mobile-dark.png` | mobile 全ページ still 同上 |
 | `motion-desktop-light-sheet.png` | desktop-light の scroll 中 18 フレーム contact sheet |
 | `motion-mobile-light-sheet.png` | mobile-light 同上 |
@@ -47,9 +47,12 @@ v0.20.0（proposal H 構図）適用後の**公開 README を実際に表示し�
 
 ## 結果（2026-11-30 再撮影、prod `version: 0.20.0`）
 
-- 全 4 variant で `status=200`、**45 images・broken 0**、
-  profile surface **4/4 検出・ink 検査 PASS**
-  （light: inkMin 0.066–0.071、dark: inkMin 0.969–0.980）
+- 全 4 variant で `status=200`、**broken 0**、profile surface
+  **4/4 検出・ink 検査 PASS**（画像数は lazy-load タイミングに
+  より variant で 25–45。ink は surface 矩形のコーナー背景との
+  差分率で計測し inkMin は light 0.064–0.070・dark
+  0.053–0.067 — 背景自体を ink と誤カウントしない theme 対応の
+  指標）
 - scroll-stitch still は near-uniform band を含まない
   （v25 初版 fullPage still では 19–20 band が実測で空白だった）
 - **固定位置フレーム（0–5）で画素差を確認** — scroll を止めた

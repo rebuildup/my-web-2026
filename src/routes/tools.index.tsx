@@ -560,7 +560,7 @@ function ToolsIndexRoute() {
 						/>
 						<Grid
 							as="ul"
-							columns={2}
+							columns={1}
 							columnGap="6"
 							rowGap="10"
 							equalRows
@@ -582,7 +582,7 @@ function ToolsIndexRoute() {
 						/>
 						<Grid
 							as="ul"
-							columns={2}
+							columns={1}
 							columnGap="6"
 							rowGap="6"
 							equalRows

@@ -633,11 +633,26 @@ function KeyboardPageReady({
 					</p>
 				</div>
 			</PageSection>
+			<PageSection separator labelledBy={`${baseId}-how`}>
+				<SectionHeading
+					id={`${baseId}-how`}
+					eyebrow="01 — mechanism"
+					title="二段階で決まる"
+					description="macOS は OS 側のキー差し替えと Kanata のレイヤーが直列に重なります。Windows は Kanata の入力順そのものを表示します。"
+				/>
+				<div className={bodyStyle}>
+					<Grid columns={2} gap="4">
+						{data.catalog.platforms.map((entry) => (
+							<PlatformFlow key={entry.id} platform={entry} />
+						))}
+					</Grid>
+				</div>
+			</PageSection>
 
 			<PageSection separator labelledBy={`${baseId}-layers`} id="keyboard-layers">
 				<SectionHeading
 					id={`${baseId}-layers`}
-					eyebrow="01 — layers"
+					eyebrow="02 — layers"
 					title="配列とレイヤー"
 					description="プラットフォームを選び、次にレイヤーを選びます。キーを選ぶと、tap / hold の分岐と元の構文を表示します。"
 				/>
@@ -768,22 +783,6 @@ function KeyboardPageReady({
 							</Stack>
 						</div>
 					) : null}
-				</div>
-			</PageSection>
-
-			<PageSection separator labelledBy={`${baseId}-how`}>
-				<SectionHeading
-					id={`${baseId}-how`}
-					eyebrow="02 — mechanism"
-					title="二段階で決まる"
-					description="macOS は OS 側のキー差し替えと Kanata のレイヤーが直列に重なります。Windows は Kanata の入力順そのものを表示します。"
-				/>
-				<div className={bodyStyle}>
-					<Grid columns={2} gap="4">
-						{data.catalog.platforms.map((entry) => (
-							<PlatformFlow key={entry.id} platform={entry} />
-						))}
-					</Grid>
 				</div>
 			</PageSection>
 

@@ -8,7 +8,7 @@ Goal 正本: `docs/visual/three-design-proposals-goal-2026.md`（PR #1400 / comm
 | 案 | コンセプト | branch | head |
 | --- | --- | --- | --- |
 | baseline | 比較基準（wave-3 統合候補） | `1266v3` | `60f4018d` |
-| A | **poster-plate** — ポスター/プレートの版面構成。作品を「額装された版画」として展示し、station 番号・毛筆罫・grain で編集物らしさを出す | `1266-proposal-a` | `77fb7786` |
+| A | **poster-plate** — ポスター/プレートの版面構成。作品を「額装された版画」として展示し、station 番号・毛筆罫・grain で編集物らしさを出す | `1266-proposal-a` | `7e3ea92b` |
 | B | **field-ledger** — 暗い野原の上の観測フィールド。FIELD ヒーロー、S.00–S.05 の計測局、HUD 計器、facet ゲート、MeltyActor の移動で「計測・記録」体験を作る | `1266-proposal-b` | `c23177ac` |
 | C | **the-venue** — 建物のフロアプランとしてサイトを再構成。R.00 ロビー→各室への回遊、DidacticLabel の展示札、VenuePlan の scroll-spy で「会場見学」体験を作る | `1266-proposal-c` | `322f6983` |
 

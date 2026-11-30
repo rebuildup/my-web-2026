@@ -7,7 +7,7 @@
 ## 0. 比較条件
 
 - baseline: `1266v3` @ `60f4018d`（比較基準。最新統合を意味しない）
-- A **poster-plate**: `1266-proposal-a` @ `77fb7786`
+- A **poster-plate**: `1266-proposal-a` @ `7e3ea92b`
 - B **field-ledger**: `1266-proposal-b` @ `c23177ac`
 - C **the-venue**: `1266-proposal-c` @ `322f6983`
 - 全案とも `MY_WEB_2026_DATA_SOURCE=production-readonly` の同一データ・同一素材。違いは表示層（CSS/DOM/構成）のみ。

@@ -223,7 +223,7 @@ export type SpatialFieldTone = Extract<SectionTone, `field.${string}`> | 'invers
  * var() reference so the value follows the appearance binding the
  * semantic layer already computed — no raw colour literal.
  */
-const FIELD_SURFACE_VAR: Record<SpatialFieldTone, string> = {
+export const FIELD_SURFACE_VAR: Record<SpatialFieldTone, string> = {
 	'field.design': 'var(--colors-accent-field-design)',
 	'field.code': 'var(--colors-accent-field-code)',
 	'field.writing': 'var(--colors-accent-field-writing)',

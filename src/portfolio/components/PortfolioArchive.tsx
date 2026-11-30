@@ -2,6 +2,9 @@ import { css } from '../../../styled-system/css';
 import { Badge } from '../../editorial/primitives/Badge';
 import { listResetClassName } from '../../editorial/primitives/Flow';
 import { focusRing, noteSansSmBody } from '../../editorial/primitives/shared-styles';
+import { toneRebinds } from '../../editorial/primitives/tone-styles';
+import { FIELD_SURFACE_VAR } from '../../editorial/spatial';
+import type { SpatialFieldTone } from '../../editorial/spatial';
 import type { PortfolioFacet, PortfolioProject } from '../schema';
 import { PORTFOLIO_FACETS } from '../schema';
 import { hasPeriodLabel, hasRecordedRole } from '../views';
@@ -75,30 +78,90 @@ function archiveMeta(project: PortfolioProject): string | null {
 	return parts.length > 0 ? parts.join(' · ') : null;
 }
 
-const groupHeadingClassName = /*#__PURE__*/ css({
-	display: 'flex',
-	alignItems: 'baseline',
-	gap: '3',
-	margin: '0',
-	marginBlockStart: '8',
-	marginBlockEnd: '2',
-	fontFamily: 'sans',
-	fontSize: 'md',
-	fontWeight: '700',
-	lineHeight: '1.3',
-	color: 'text.default',
+/**
+ * Facet → field tone (`1379-spatial/poster-plate/portfolio.html`
+ * `.cat-sec .ribbon` colours: design pink, develop cyan, video
+ * yellow, other indigo — mapped onto the approved `accent.field.*`
+ * ramp; `other` has no approved step so it reads the sunken band,
+ * the same fallback `FieldRibbon` applies to `field.tool`).
+ */
+const FACET_FIELD_TONE: Record<PortfolioFacet, SpatialFieldTone> = {
+	design: 'field.design',
+	develop: 'field.code',
+	video: 'field.writing',
+	other: 'field.tool',
+};
+
+const facetBandStyle = /*#__PURE__*/ css({
+	position: 'relative',
+	overflow: 'hidden',
+	padding: { base: '8 5', lg: '12 8' },
+	marginBlockEnd: { base: '6', lg: '8' },
 });
 
-const groupCountClassName = /*#__PURE__*/ css({
+const facetBandInnerStyle = /*#__PURE__*/ css({
+	display: 'flex',
+	alignItems: 'flex-end',
+	justifyContent: 'space-between',
+	gap: '6',
+	flexWrap: 'wrap',
+});
+
+const facetTitleStyle = /*#__PURE__*/ css({
+	fontFamily: 'heading',
+	fontWeight: '700',
+	// `.cat-sec .cat` in the study is 58 px — explicit rem keeps it
+	// off the sparse `sizes`/fontSizes ramps (#1391).
+	fontSize: { base: '2.5rem', lg: '3.625rem' },
+	lineHeight: '1.1',
+	color: 'text.default',
+	margin: '0',
+});
+
+const facetLabelStyle = /*#__PURE__*/ css({
 	fontFamily: 'mono',
 	fontSize: 'xs',
-	fontWeight: '400',
-	fontVariantNumeric: 'tabular-nums',
+	letterSpacing: '0.2em',
+	textTransform: 'uppercase',
+	color: 'text.muted',
+	marginBlockStart: '2',
+});
+
+const facetCountStyle = /*#__PURE__*/ css({
+	fontFamily: 'mono',
+	fontSize: 'xs',
+	letterSpacing: '0.14em',
 	color: 'text.muted',
 });
 
-const rowClassName = /*#__PURE__*/ css({
+const cropPlateStyle = /*#__PURE__*/ css({
+	display: 'inline-block',
+	background: 'bg.surface',
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.subtle',
+	padding: '2',
+	boxShadow: 'md',
+	transform: 'rotate(2deg)',
+});
+
+const cropThumbStyle = /*#__PURE__*/ css({
 	display: 'block',
+	width: '15rem',
+	height: '9.375rem',
+	objectFit: 'cover',
+});
+
+const rowClassName = /*#__PURE__*/ css({
+	display: 'grid',
+	// `.lrow` in the study: № / 110×64 thumb / title+desc / meta / year.
+	gridTemplateColumns: {
+		base: '3rem 1fr',
+		lg: '4.375rem 6.875rem minmax(0,1fr) 9.375rem 5rem',
+	},
+	columnGap: { base: '4', lg: '5' },
+	rowGap: '2',
+	alignItems: 'center',
 	paddingBlock: '3',
 	// Row separators are hairlines, not boxes (layout-system.md §4):
 	// longhand border props — the `borderBottom` shorthand is the
@@ -126,6 +189,27 @@ const indexNumberClassName = /*#__PURE__*/ css({
 	color: 'text.muted',
 });
 
+const thumbClassName = /*#__PURE__*/ css({
+	display: { base: 'none', lg: 'block' },
+	width: '6.875rem',
+	height: '4rem',
+	objectFit: 'cover',
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.subtle',
+	background: 'bg.subtle',
+});
+
+const thumbPlaceholderClassName = /*#__PURE__*/ css({
+	display: { base: 'none', lg: 'block' },
+	width: '6.875rem',
+	height: '4rem',
+	borderWidth: '1px',
+	borderStyle: 'dashed',
+	borderColor: 'border.subtle',
+	background: 'bg.subtle',
+});
+
 const titleLinkClassName = /*#__PURE__*/ css({
 	fontFamily: 'heading',
 	fontSize: 'lg',
@@ -143,17 +227,33 @@ const titleLinkClassName = /*#__PURE__*/ css({
 
 const summaryClassName = /*#__PURE__*/ css(noteSansSmBody, {
 	marginBlockStart: '1',
-	lineClamp: '2',
+	// `.lrow .d` in the study is a single quiet line — the archive's
+	// job is findability, not prose (#1391 "long text archive").
+	lineClamp: '1',
 });
 
 const metaClassName = /*#__PURE__*/ css({
+	display: { base: 'none', lg: 'block' },
 	margin: '0',
-	marginBlockStart: '1',
 	fontFamily: 'mono',
 	fontSize: 'xs',
 	letterSpacing: '0.04em',
 	color: 'text.muted',
 });
+
+const yearClassName = /*#__PURE__*/ css({
+	display: { base: 'none', lg: 'block' },
+	margin: '0',
+	fontFamily: 'mono',
+	fontSize: 'xs',
+	letterSpacing: '0.08em',
+	color: 'text.muted',
+	textAlign: 'right',
+});
+
+function coverOf(project: PortfolioProject) {
+	return project.media.find((m) => m.isCover) ?? project.media[0] ?? null;
+}
 
 function ArchiveRow({
 	project,
@@ -165,19 +265,39 @@ function ArchiveRow({
 	selected: boolean;
 }) {
 	const meta = archiveMeta(project);
+	const cover = coverOf(project);
 	return (
 		<li className={rowClassName} data-slug={project.slug} data-selected={selected || undefined}>
-			<div className={rowHeadClassName}>
-				<span aria-hidden="true" className={indexNumberClassName}>
-					{String(number).padStart(2, '0')}
-				</span>
-				<a href={`/portfolio/${project.slug}`} className={titleLinkClassName}>
-					{project.title}
-				</a>
-				{selected ? <Badge tone="neutral">Selected</Badge> : null}
+			<span aria-hidden="true" className={indexNumberClassName}>
+				{String(number).padStart(2, '0')}
+			</span>
+			{cover?.url ? (
+				<img
+					src={cover.url}
+					alt=""
+					width={110}
+					height={64}
+					loading="lazy"
+					className={thumbClassName}
+				/>
+			) : (
+				<span aria-hidden="true" className={thumbPlaceholderClassName} />
+			)}
+			<div className={css({ minWidth: '0' })}>
+				<div className={rowHeadClassName}>
+					<a href={`/portfolio/${project.slug}`} className={titleLinkClassName}>
+						{project.title}
+					</a>
+					{selected ? <Badge tone="neutral">Selected</Badge> : null}
+				</div>
+				<p className={summaryClassName}>{project.summary}</p>
 			</div>
-			<p className={summaryClassName}>{project.summary}</p>
-			{meta ? <p className={metaClassName}>{meta}</p> : null}
+			{meta ? <p className={metaClassName}>{meta}</p> : <span />}
+			{hasPeriodLabel(project) && project.periodLabel ? (
+				<p className={yearClassName}>{project.periodLabel}</p>
+			) : (
+				<span />
+			)}
 		</li>
 	);
 }
@@ -195,31 +315,59 @@ export function PortfolioArchive({ projects, selectedSlugs }: PortfolioArchivePr
 
 	return (
 		<div id="portfolio-archive" data-testid="portfolio-archive">
-			{groups.map(({ facet, projects: groupProjects }) => (
-				<div key={facet} data-facet={facet}>
-					<h3 className={groupHeadingClassName}>
-						<span lang="ja">{FACET_LABEL_JA[facet]}</span>{' '}
-						<span lang="en" className={css({ fontWeight: '500', color: 'text.muted' })}>
-							{FACET_LABEL[facet]}
-						</span>
-						<span className={groupCountClassName}>{groupProjects.length}</span>
-					</h3>
-					<ol className={listResetClassName}>
-						{groupProjects.map((project) => {
-							const number = next;
-							next += 1;
-							return (
-								<ArchiveRow
-									key={project.id}
-									project={project}
-									number={number}
-									selected={selectedSlugs.has(project.slug)}
-								/>
-							);
-						})}
-					</ol>
-				</div>
-			))}
+			{groups.map(({ facet, projects: groupProjects }) => {
+				const tone = FACET_FIELD_TONE[facet];
+				const bandCover = coverOf(groupProjects[0]);
+				return (
+					<div key={facet} data-facet={facet}>
+						{/* `.cat-sec .ribbon` — the facet's classification
+						    colour-field. Decorative band carrying the giant
+						    facet title; ink comes from `toneRebinds`, the
+						    same rebinding `Panel variant="field.*"` uses. */}
+						<div
+							className={facetBandStyle}
+							style={{
+								...toneRebinds(tone),
+								backgroundColor: FIELD_SURFACE_VAR[tone],
+								clipPath: 'polygon(0 18%, 100% 0, 100% 100%, 0 100%)',
+							}}
+						>
+							<div className={facetBandInnerStyle}>
+								<div>
+									<h3 className={facetTitleStyle}>
+										<span lang="ja">{FACET_LABEL_JA[facet]}</span>
+									</h3>
+									<p className={facetLabelStyle}>{FACET_LABEL[facet]} — ARCHIVE</p>
+								</div>
+								<div className={css({ display: 'flex', alignItems: 'center', gap: '4' })}>
+									<span className={facetCountStyle}>
+										{String(groupProjects.length).padStart(2, '0')} WORKS
+									</span>
+									{bandCover?.url ? (
+										<span className={cropPlateStyle}>
+											<img src={bandCover.url} alt="" className={cropThumbStyle} />
+										</span>
+									) : null}
+								</div>
+							</div>
+						</div>
+						<ol className={listResetClassName}>
+							{groupProjects.map((project) => {
+								const number = next;
+								next += 1;
+								return (
+									<ArchiveRow
+										key={project.id}
+										project={project}
+										number={number}
+										selected={selectedSlugs.has(project.slug)}
+									/>
+								);
+							})}
+						</ol>
+					</div>
+				);
+			})}
 		</div>
 	);
 }

@@ -215,6 +215,7 @@ export function MeltyActor({ schedule, width = 104, height = 113, className }: M
 		<div
 			ref={rootRef}
 			className={cx(actorRootStyle, className)}
+			data-melty-actor={active?.strip ?? 'none'}
 			// `visibility: hidden` until the presence election names
 			// this actor the viewport's winner — the default-visible
 			// resting state let a late-subscribing actor paint next to
@@ -284,6 +285,7 @@ export function MeltySprite({
 		<div
 			ref={rootRef}
 			className={cx(actorRootStyle, className)}
+			data-melty-sprite={strip}
 			// Same hidden-until-elected contract as `MeltyActor` — see
 			// its comment.
 			style={{ width, height, visibility: 'hidden' }}

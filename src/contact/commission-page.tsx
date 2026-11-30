@@ -1,7 +1,6 @@
 import { css, cx } from '../../styled-system/css';
-import { Badge } from '../editorial/primitives/Badge';
 import { Container } from '../editorial/primitives/Container';
-import { Cluster, Stack, listResetClassName } from '../editorial/primitives/Flow';
+import { Stack, listResetClassName } from '../editorial/primitives/Flow';
 import { SkipLink } from '../editorial/primitives/SkipLink';
 import { StateMark } from '../editorial/primitives/StateMark';
 import { TextLink } from '../editorial/primitives/TextLink';
@@ -74,42 +73,11 @@ export function CommissionPage() {
 			<header className={cx(sheet, css({ paddingBlock: { base: '14', lg: '22' } }))}>
 				<Container>
 					<span className={sheetTag}>SHT.00 / INTAKE — SUSPENDED</span>
-					<div className={css({ marginBlockStart: '6' })}>
-						<p className={css({ ...noteMonoSm, margin: '0' })}>my-web-2026 · /commission</p>
-						<h1
-							id="commission-hero-title"
-							lang="ja"
-							className={css(pageTitleFlush, {
-								marginBlockStart: '4',
-								fontSize: { base: '3xl', lg: '5xl' },
-							})}
-						>
-							制作依頼 / Commission{' '}
-							<span className={css({ fontFamily: 'mono', fontSize: '0.4em', color: 'text.muted' })}>
-								/ INTAKE LEDGER
-							</span>
-						</h1>
-						<p
-							lang="ja"
-							className={css(ledeSansLg, {
-								marginBlockStart: '6',
-								maxWidth: '34rem',
-								textWrap: 'pretty',
-							})}
-						>
-							Web 開発・アプリケーション開発・映像制作の依頼についての案内です。
-						</p>
-						<Cluster gap="2" className={css({ marginBlockStart: '6' })}>
-							<Badge>Web 開発</Badge>
-							<Badge>アプリケーション開発</Badge>
-							<Badge>映像制作</Badge>
-						</Cluster>
-					</div>
-					{/* The intake record runs full-measure under the title —
-					    status, channels and references as ledger rows, not a
-					    side panel. */}
+					{/* The ledger leads: on a record sheet the instrument
+					    readouts are the content and the title is the
+					    footer colophon, not the other way round. */}
 					<dl
-						className={cx(panel, css({ marginBlockStart: '10', padding: '0' }))}
+						className={cx(panel, css({ marginBlockStart: '6', padding: '0' }))}
 						data-testid="commission-status"
 					>
 						<div
@@ -132,7 +100,7 @@ export function CommissionPage() {
 										gap: '3',
 										margin: '0',
 										fontFamily: 'sans',
-										fontSize: 'lg',
+										fontSize: { base: 'lg', lg: 'xl' },
 										fontWeight: '600',
 										color: 'text.default',
 									})}
@@ -180,6 +148,38 @@ export function CommissionPage() {
 							</dd>
 						</div>
 					</dl>
+					{/* Sheet footer: the title closes the record. */}
+					<div className={css({ marginBlockStart: '10' })}>
+						<p className={css({ ...noteMonoSm, margin: '0' })}>my-web-2026 · /commission</p>
+						<h1
+							id="commission-hero-title"
+							lang="ja"
+							className={css(pageTitleFlush, {
+								marginBlockStart: '4',
+								fontFamily: 'mono',
+								fontSize: { base: '2xl', lg: '4xl' },
+								fontWeight: '700',
+							})}
+						>
+							制作依頼 / Commission{' '}
+							<span className={css({ fontFamily: 'mono', fontSize: '0.4em', color: 'text.muted' })}>
+								/ INTAKE LEDGER
+							</span>
+						</h1>
+						<p
+							lang="ja"
+							className={css(ledeSansLg, {
+								marginBlockStart: '6',
+								maxWidth: '34rem',
+								textWrap: 'pretty',
+							})}
+						>
+							Web 開発・アプリケーション開発・映像制作の依頼についての案内です。
+						</p>
+						<p className={css({ ...noteMonoSm, margin: '6 0 0' })}>
+							SCOPE: Web 開発 · アプリケーション開発 · 映像制作
+						</p>
+					</div>
 				</Container>
 			</header>
 

@@ -53,6 +53,23 @@ export interface PortfolioDetailProps {
 	adjacent: PortfolioAdjacent;
 }
 
+/**
+ * Proposal C (the venue) case-study prose: markdown headings read
+ * as wall labels — a thin framed plaque with surface backing,
+ * matching the didactic labels the gallery rooms carry.
+ */
+const galleryProse = css({
+	'& h3, & h4': {
+		display: 'inline-block',
+		padding: '2',
+		marginBlockEnd: '3',
+		borderWidth: '1px',
+		borderStyle: 'solid',
+		borderColor: 'border.subtle',
+		background: 'bg.surface',
+	},
+});
+
 const SECTION_DEFINITIONS: ReadonlyArray<{
 	id: string;
 	eyebrow: string;
@@ -405,7 +422,9 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 											eyebrow={section.eyebrow}
 											title={section.title}
 										/>
-										<PortfolioMarkdown source={body} />
+										<div className={galleryProse}>
+											<PortfolioMarkdown source={body} />
+										</div>
 									</PageSection>
 								</VenueRoom>
 							);

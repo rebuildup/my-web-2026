@@ -153,3 +153,24 @@ top-langs 226 / activity-map 417 = **1,001px**（現行 mobile 約
 ラウンド1案（A/B/C）にはこの監査で実際の重なりを検出
 （A vitals の label×value、B activity-map の overflow、C top-langs の
 凡例衝突など）— ユーザー指摘の「視覚破綻」の定量的裏付け。
+
+### ラウンド2追補2: 案H モーション一体設計（`h/motion/`）
+
+静的構図と一体の登場演出を SVG `<style>` keyframes で実装
+（`@keyframes` + class + `animation-delay`、fill `both`、
+`prefers-reduced-motion` で kill 宣言）。独立 `<img>` 配信の
+開始時刻差を許容するため、各情報単位が自身の delay で完結する
+構成（surface 間の同期は前提にしない）。
+
+| surface | 演出の意味付け |
+|---|---|
+| identity | avatar seal pop → 名義/タグライン rise → Discord は accent bar の描画→dot pop→状態行の順で「プレゼンスが組み上がる」 |
+| vitals | ラベル fade → streak/contributions の大数字 rise（flame pop 先行）→ **rank arc の dashoffset draw-on**（grs 技法、到達度を物語る）→ 4 計器セル stagger → footnote |
+| top-langs | scope caption → **composition bar が scaleX で左から成長**（mix が組み上がる）→ ranked rows が対応 segment の後に stagger |
+| activity-map | ledger 各行の commits bar が値に比例して伸長 → 72h pulse の 48 bars が baseline から stagger 成長 → RECENT EVENTS が因果順に rise |
+
+**実測検証**: Playwright で `<img>` 埋め込み・file:// 実 SVG を
+50/150/300/500/750/1050/1400/1800ms に撮影。全 surface で
+entrance 中に有意な画素変化（8.9k〜45.8k px）、1400→1800ms は
+**0 diff**（一度のみ再生で完結）。時系列コンタクトシート:
+`h/motion-*.png`。幾何監査（getBBox）clean。

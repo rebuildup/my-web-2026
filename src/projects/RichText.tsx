@@ -7,12 +7,14 @@ const linkClassName = css({
 	textDecoration: 'underline',
 	textUnderlineOffset: '0.18em',
 	textDecorationThickness: '1px',
+	textDecorationStyle: 'dashed',
 	_focusVisible: {
 		outline: '2px solid {colors.border.focus}',
 		outlineOffset: '2px',
-		borderRadius: '1px',
+		borderRadius: '0',
 	},
 	_hover: {
+		textDecorationStyle: 'solid',
 		textDecorationThickness: '2px',
 	},
 });

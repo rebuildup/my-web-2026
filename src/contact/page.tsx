@@ -1,7 +1,5 @@
 import { Fragment } from 'react';
 import { css } from '../../styled-system/css';
-import { Stack, listResetClassName } from '../editorial/primitives/Flow';
-import { Split } from '../editorial/primitives/Grid';
 import { PageHero } from '../editorial/primitives/PageHero';
 import { PageSection } from '../editorial/primitives/PageSection';
 import { Panel } from '../editorial/primitives/Panel';
@@ -118,15 +116,34 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 
 function ChannelList({ channels }: { channels: readonly PublicContactChannel[] }) {
 	return (
-		<Stack as="ul" gap="0" data-testid="contact-channels" className={listResetClassName}>
-			{channels.map((ch) => (
-				<ChannelRow key={ch.id} channel={ch} />
+		/* Proposal B — channels as a contact ledger: one ruled
+		   sheet closed by heavy head/foot rules, station-coded
+		   rows. */
+		<div
+			data-testid="contact-channels"
+			className={css({
+				borderBlockStartWidth: '2px',
+				borderBlockStartStyle: 'solid',
+				borderBlockStartColor: 'border.strong',
+				borderBlockEndWidth: '2px',
+				borderBlockEndStyle: 'solid',
+				borderBlockEndColor: 'border.strong',
+			})}
+		>
+			{channels.map((ch, index) => (
+				<ChannelRow key={ch.id} channel={ch} index={index + 1} />
 			))}
-		</Stack>
+		</div>
 	);
 }
 
-function ChannelRow({ channel }: { channel: PublicContactChannel }) {
+function ChannelRow({
+	channel,
+	index,
+}: {
+	channel: PublicContactChannel;
+	index: number;
+}) {
 	const days = channel.verifiedDaysAgo;
 	// Issue #300: `word-break: break-all` tore long links mid-segment
 	// (「my-web-2/**026**」 on a 375px line — a three-character orphan).
@@ -152,17 +169,39 @@ function ChannelRow({ channel }: { channel: PublicContactChannel }) {
 						'検証日が未来です / verification date is in the future'
 					: `${days} 日前に検証 / verified ${days} day${days === 1 ? '' : 's'} ago`;
 	return (
-		<Split as="li" rowGap="2" separated data-channel-id={channel.id}>
+		<div
+			data-channel-id={channel.id}
+			className={css({
+				display: 'grid',
+				gridTemplateColumns: { base: '1fr', md: '10rem 1fr' },
+				columnGap: '6',
+				paddingBlock: '5',
+				borderBlockEndWidth: '1px',
+				borderBlockEndStyle: 'solid',
+				borderBlockEndColor: 'border.subtle',
+			})}
+		>
 			{/* the index row's anchor target — the link lives in the entry
 			    column, the destination lives here */}
 			<span id={`contact-channel-${channel.id}`} className="sr-only" />
 			<div className={css(vStackGap1)}>
 				<span
+					aria-hidden="true"
+					className={css({
+						fontFamily: 'mono',
+						fontSize: 'xs',
+						letterSpacing: '0.08em',
+						color: 'text.muted',
+					})}
+				>
+					CH-{String(index).padStart(2, '0')}
+				</span>
+				<span
 					lang="ja"
 					className={css({
-						fontFamily: 'sans',
+						fontFamily: 'heading',
 						fontSize: 'lg',
-						fontWeight: '600',
+						fontWeight: '700',
 						color: 'text.default',
 					})}
 				>
@@ -231,7 +270,7 @@ function ChannelRow({ channel }: { channel: PublicContactChannel }) {
 				</a>
 				<span className={css(noteMonoSm)}>{verifiedLabel}</span>
 			</div>
-		</Split>
+		</div>
 	);
 }
 

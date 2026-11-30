@@ -85,48 +85,67 @@ export function LinksPage({ groups }: LinksPageProps) {
 			<header className={cx(sheet, css({ paddingBlock: { base: '14', lg: '22' } }))}>
 				<Container>
 					<span className={sheetTag}>GZ.00 / INDEX</span>
+					{/* GZ.00 ledger header: one instrument band across the
+					    full measure, then the subject line and lede as a
+					    single-column log entry — no side column. */}
 					<div
 						className={css({
-							display: 'grid',
-							gridTemplateColumns: { base: '1fr', lg: '7fr 5fr' },
-							gap: { base: '8', lg: '12' },
-							alignItems: 'end',
-							marginBlockStart: '6',
+							display: 'flex',
+							flexWrap: 'wrap',
+							justifyContent: 'space-between',
+							alignItems: 'baseline',
+							gap: '3',
+							paddingBlockEnd: '5',
+							borderBlockEndWidth: '2px',
+							borderBlockEndStyle: 'solid',
+							borderBlockEndColor: 'border.strong',
 						})}
 					>
-						<div>
-							<p className={css({ ...noteMonoSm, margin: '0' })}>my-web-2026 · /links</p>
-							<h1
-								id="links-hero-title"
-								className={css(pageTitleFlush, {
-									marginBlockStart: '4',
-									fontSize: { base: '3xl', lg: '5xl' },
-								})}
-							>
-								リンク集 / Links{' '}
-								<span
-									className={css({ fontFamily: 'mono', fontSize: '0.4em', color: 'text.muted' })}
-								>
-									/ GAZETTEER
-								</span>
-							</h1>
-							<p
-								className={css(ledeSansLg, {
-									marginBlockStart: '6',
-									maxWidth: '36rem',
-									textWrap: 'pretty',
-								})}
-							>
-								公開している外部アカウントとサイト内ページの一覧です。連絡先は /contact
-								に掲載している verified channel を参照してください。
-							</p>
-						</div>
-						<div className={cx(panel, css({ padding: '6', textAlign: { lg: 'end' } }))}>
-							<p className={cx(readout, css({ fontSize: { base: '6xl', lg: '8xl' } }))}>{total}</p>
-							<p className={css({ ...noteMonoSm, marginBlockStart: '2' })}>
-								entries · {visibleGroups.length} sectors
-							</p>
-						</div>
+						<span className={css({ ...noteMonoSm, letterSpacing: '0.1em' })}>
+							/links · FIELD INDEX
+						</span>
+						<span
+							className={css({
+								...noteMonoSm,
+								fontVariantNumeric: 'tabular-nums',
+								letterSpacing: '0.12em',
+								color: 'text.muted',
+							})}
+						>
+							SHT.LN / {visibleGroups.length} SECTORS · {total} ENTRIES
+						</span>
+					</div>
+					<div className={css({ marginBlockStart: '8', maxWidth: '56rem' })}>
+						<p className={css({ ...noteMonoSm, margin: '0' })}>my-web-2026 · /links</p>
+						<h1
+							id="links-hero-title"
+							className={css(pageTitleFlush, {
+								marginBlockStart: '4',
+								fontSize: { base: '3xl', lg: '5xl' },
+							})}
+						>
+							リンク集 / Links{' '}
+							<span className={css({ fontFamily: 'mono', fontSize: '0.4em', color: 'text.muted' })}>
+								/ GAZETTEER
+							</span>
+						</h1>
+						<p
+							className={css(ledeSansLg, {
+								marginBlockStart: '6',
+								textWrap: 'pretty',
+							})}
+						>
+							公開している外部アカウントとサイト内ページの一覧です。連絡先は /contact に掲載している
+							verified channel を参照してください。
+						</p>
+						<p
+							className={cx(
+								readout,
+								css({ ...noteMonoSm, marginBlockStart: '8', color: 'text.muted' }),
+							)}
+						>
+							LOGGED — {total} ENTRIES ACROSS {visibleGroups.length} SECTORS
+						</p>
 					</div>
 				</Container>
 			</header>

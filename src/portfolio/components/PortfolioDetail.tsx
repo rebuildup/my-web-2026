@@ -123,6 +123,20 @@ const SECTION_DEFINITIONS: ReadonlyArray<{
 /* Poster-plate case study (proposal A)                                  */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Proposal A (poster-plate) case-study prose: markdown headings
+ * read as plate rulings — a heavy ink rule above each, matching the
+ * plate grammar the rest of the page composes in.
+ */
+const porterProse = css({
+	'& h3, & h4': {
+		borderBlockStartWidth: '3px',
+		borderBlockStartStyle: 'solid',
+		borderBlockStartColor: 'border.strong',
+		paddingBlockStart: '2',
+	},
+});
+
 const heroSectionStyle = /*#__PURE__*/ css({
 	position: 'relative',
 	overflow: 'visible',
@@ -325,7 +339,9 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 					eyebrow={section.eyebrow}
 					title={section.title}
 				/>
-				<PortfolioMarkdown source={body} />
+				<div className={css(porterProse)}>
+					<PortfolioMarkdown source={body} />
+				</div>
 			</PageSection>
 		);
 	});

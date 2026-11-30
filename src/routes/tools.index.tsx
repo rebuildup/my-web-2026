@@ -691,7 +691,16 @@ function ToolsIndexRoute() {
  * the shared `listResetClassName` because `display` belongs to the
  * primitive (C-5).
  */
-const cardItem = css(gridMin);
+const cardItem = css({
+	...gridMin,
+	// Proposal A (poster-plate): each tool is a specimen plate —
+	// a squared ink frame on surface stock, numbered by the section
+	// grammar rather than tinted as a card.
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.strong',
+	background: 'bg.surface',
+});
 
 /**
  * The whole card is the link. `height: 100%` lets it fill the `1fr` row
@@ -712,12 +721,10 @@ const cardLinkStyles = {
 	minWidth: '0',
 	color: 'inherit',
 	textDecoration: 'none',
-	// `sm` is the 4 px radii token. The literal `4px` this used to carry
-	// emitted a second utility for the same value (`.bdr_4px` next to the
-	// existing `.bdr_sm`), which is 28 B of shared CSS every route pays
-	// for; the token maps onto the class the rest of the platform already
-	// ships.
-	borderRadius: 'sm',
+	// Proposal A (poster-plate): squared specimen plates — no radius,
+	// generous stock padding inside the frame `cardItem` draws.
+	padding: '5',
+	borderRadius: '0',
 	_focusVisible: {
 		outline: '2px solid {colors.border.focus}',
 		outlineOffset: '4px',
@@ -812,7 +819,12 @@ const plannedItem = css({
 	flexDirection: 'column',
 	gap: '2',
 	minWidth: '0',
-	paddingBlock: '1',
+	// Proposal A: planned tools get the same plate frame at a quieter
+	// weight — the specimen exists, the object does not yet.
+	padding: '4',
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.subtle',
 });
 
 const plannedTitle = css({

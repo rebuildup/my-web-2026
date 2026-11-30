@@ -12,6 +12,7 @@ import {
 	SpatialRail,
 	SpatialSection,
 	SpatialStage,
+	useSpatialRevealSections,
 } from '../../editorial/spatial';
 import type { PortfolioFacet, PortfolioListPage, PortfolioProject } from '../schema';
 import { resolveSelectedWorks } from '../selected';
@@ -92,13 +93,15 @@ export function FieldPortfolioList({
 	const selectedSlugs = new Set(selectedWorks.map((work) => work.slug));
 	const featured = selectedWorks.slice(0, 3);
 
+	const sectionsRef = useSpatialRevealSections<HTMLElement>(70);
+
 	return (
 		<>
 			<SkipLink href="#portfolio-list" />
 			<SpatialStage>
 				<SpatialRail />
 				<GrainOverlay />
-				<main id="main">
+				<main id="main" ref={sectionsRef}>
 					{/* P.00 ARCHIVE — the catalogue field's entry. */}
 					<SpatialSection
 						station={{ code: 'P.00', label: 'ARCHIVE', no: `/ ${allProjects.length} RECORDS` }}

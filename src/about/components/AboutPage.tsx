@@ -1,4 +1,4 @@
-import { type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { PetCompanion, petSafeAreaStyle } from '../../editorial/pet';
 import { Container } from '../../editorial/primitives/Container';
@@ -273,7 +273,10 @@ function IdentitySection({ identity }: { identity: AboutPageData['identity'] }) 
 					</div>
 				))}
 			</div>
-			<h2 id="about-section-identity" className={css({ ...eyebrowMonoXs, margin: '0', marginBlockStart: '3' })}>
+			<h2
+				id="about-section-identity"
+				className={css({ ...eyebrowMonoXs, margin: '0', marginBlockStart: '3' })}
+			>
 				Specimen · identity
 			</h2>
 		</PageSection>
@@ -592,7 +595,14 @@ function CurrentSection({ items }: { items: readonly string[] }) {
 								>
 									{String(index + 1).padStart(2, '0')}
 								</span>
-								<span className={css({ fontFamily: 'sans', fontSize: 'md', lineHeight: '1.6', color: 'text.default' })}>
+								<span
+									className={css({
+										fontFamily: 'sans',
+										fontSize: 'md',
+										lineHeight: '1.6',
+										color: 'text.default',
+									})}
+								>
 									{item}
 								</span>
 							</li>

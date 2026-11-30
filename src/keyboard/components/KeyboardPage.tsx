@@ -74,6 +74,15 @@ const heroInnerStyle = css({
 	maxWidth: '52rem',
 });
 
+/* The console split: the instrument occupies the wide right bay while
+   the station text rides the left rail — the sheet's two panes. */
+const heroGridStyle = css({
+	display: 'grid',
+	gridTemplateColumns: { base: 'minmax(0, 1fr)', lg: 'minmax(0, 5fr) minmax(0, 7fr)' },
+	gap: { base: '8', lg: '10' },
+	alignItems: 'start',
+});
+
 const eyebrowStyle = css({
 	margin: '0',
 	fontFamily: 'mono',
@@ -474,39 +483,42 @@ function KeyboardHero({
 	const { platform, layer } = target;
 	return (
 		<PageSection rhythm="hero" labelledBy={`${baseId}-title`}>
-			<div className={heroInnerStyle}>
-				<p className={eyebrowStyle}>/keyboard · input</p>
-				<h1 id={`${baseId}-title`} className={titleStyle}>
-					{PAGE_TITLE}
-				</h1>
-				<p className={leadStyle}>
-					大西配列を土台にした macOS / Windows
-					のキーボード設定を、実際のキー位置に沿って表示します。macOS の hidutil
-					によるベース差し替えと、Kanata のレイヤーを分けて扱い、Space 長押しや Shift
-					長押しで変わる操作も確認できます。
-				</p>
-				<div className={factRowStyle}>
-					<Badge tone="neutral">大西配列 + QWERTY</Badge>
-					<Badge tone="neutral">macOS: hidutil + Kanata</Badge>
-					<Badge tone="neutral">Windows: Kanata</Badge>
+			<div className={heroGridStyle}>
+				<div className={heroInnerStyle}>
+					<p className={eyebrowStyle}>/keyboard · input</p>
+					<h1 id={`${baseId}-title`} className={titleStyle}>
+						{PAGE_TITLE}
+					</h1>
+					<p className={leadStyle}>
+						大西配列を土台にした macOS / Windows
+						のキーボード設定を、実際のキー位置に沿って表示します。macOS の hidutil
+						によるベース差し替えと、Kanata のレイヤーを分けて扱い、Space 長押しや Shift
+						長押しで変わる操作も確認できます。
+					</p>
+					<div className={factRowStyle}>
+						<Badge tone="neutral">大西配列 + QWERTY</Badge>
+						<Badge tone="neutral">macOS: hidutil + Kanata</Badge>
+						<Badge tone="neutral">Windows: Kanata</Badge>
+					</div>
 				</div>
-			</div>
-			{/* The poster: the default platform + base layer drawn at full
-			    measure. `poster` keys are spans — the hero teaches what the
-			    page IS; the section below stays the instrument. */}
-			<div className={css({ marginBlockStart: '8' })}>
-				<p className={captionStyle}>
-					{layerCaption(platform, layer)}
-					レイヤーの切り替えとキーごとの詳細は「配列とレイヤー」セクションで確認できます。
-				</p>
-				<div className={css({ marginBlockStart: '3' })}>
-					<KeyboardDiagram
-						platform={platform}
-						layer={layer}
-						selectedIndex={null}
-						onSelect={() => {}}
-						poster
-					/>
+				{/* The poster: the default platform + base layer drawn in
+				    the instrument bay. `poster` keys are spans — the hero
+				    teaches what the page IS; the section below stays the
+				    instrument. */}
+				<div>
+					<p className={captionStyle}>
+						{layerCaption(platform, layer)}
+						レイヤーの切り替えとキーごとの詳細は「配列とレイヤー」セクションで確認できます。
+					</p>
+					<div className={css({ marginBlockStart: '3' })}>
+						<KeyboardDiagram
+							platform={platform}
+							layer={layer}
+							selectedIndex={null}
+							onSelect={() => {}}
+							poster
+						/>
+					</div>
 				</div>
 			</div>
 		</PageSection>

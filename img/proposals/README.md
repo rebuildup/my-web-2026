@@ -1,0 +1,68 @@
+# #1266 — 3つのサイトデザイン候補 比較証拠
+
+Goal 正本: `docs/visual/three-design-proposals-goal-2026.md`（PR #1400 / commit `f64f6091`）。
+本ディレクトリは AC-01〜AC-09 の提出物のうち、**同一条件で撮影した静止画・動画・比較索引**を保管する。
+
+## 候補と refs
+
+| 案 | コンセプト | branch | head |
+| --- | --- | --- | --- |
+| baseline | 比較基準（wave-3 統合候補） | `1266v3` | `60f4018d` |
+| A | **poster-plate** — ポスター/プレートの版面構成。作品を「額装された版画」として展示し、station 番号・毛筆罫・grain で編集物らしさを出す | `1266-proposal-a` | `3a6e9e58` |
+| B | **field-ledger** — 暗い野原の上の観測フィールド。FIELD ヒーロー、S.00–S.05 の計測局、HUD 計器、facet ゲート、MeltyActor の移動で「計測・記録」体験を作る | `1266-proposal-b` | `aedc6ae1` |
+| C | **the-venue** — 建物のフロアプランとしてサイトを再構成。R.00 ロビー→各室への回遊、DidacticLabel の展示札、VenuePlan の scroll-spy で「会場見学」体験を作る | `1266-proposal-c` | `bff640ab` |
+
+各案のコンセプト資料: `docs/visual/proposals/{poster-plate,field-ledger,the-venue}/concept.md`（各 branch 内）。
+
+## 証拠の構成
+
+- `cross-proposal-firstview-desktop-light.webp` — **15 ルート × 4 構成の first-view 一覧**（desktop light）。最初に見るべき比較資料。
+- `<proposal>/first-view/` — 各条件の viewport 相当を上端から切り出した原寸 first-view（WebP）。
+- `<proposal>/shots/` — full-page PNG を 16,000px ごとに分割したものの WebP 版（`--partN`）。
+- `<proposal>/contact-sheet-{desktop,mobile}-{light,dark}.webp` — 案ごとの first-view contact sheet。
+- `<proposal>/manifest.json` — 撮影条件・commit・ファイル一覧。
+- `videos/` — Home / Portfolio の実スクロール録画（通常モーション、desktop 1440×900）。
+
+## 撮影条件（全案共通）
+
+- dev server: `MY_WEB_2026_DATA_SOURCE=production-readonly`（実 D1 / R2 / Media、remoteBindings。書き込みは拒否）
+- viewport: desktop 1440×900 / mobile 390×844、`deviceScaleFactor: 2`
+- scheme: `prefers-color-scheme` light / dark をエミュレート
+- `reducedMotion: 'reduce'`（静止画マトリクス）、動画は通常モーション
+- consent: `localStorage['my-web-2026:analytics-consent']='denied'` を init script で seed
+- lazy 画像は全頁スクロール + `img.decode()` で settle 後に撮影
+- 対象ルート: `/`, `/about`, `/portfolio`, `/portfolio/aulymo-v03`, `/tools`, `/tools/color-palette`, `/stack`, `/activity`, `/contact`, `/now`, `/links`, `/keyboard`, `/commission`, `/design-system`, `/projects/dotfiles`（15 面。`/tools/blob` は本番データに存在しないため `/tools/color-palette` を代表 detail とした）
+- 撮影スクリプト: `scripts/capture-design-matrix.mjs`（worktree 内ローカルコピーに settle タイムアウトを追加した派生を使用。リポジトリの正本スクリプトは無変更）
+
+## 撮影後に修正した既知欠陥（各 branch の fix commit に記録）
+
+- **epoch-ms 生表示**: `workMeta` が `periodStart`（UNIX ms）をそのまま文字列化 → `projectPeriodYear` で年に変換（B `aedc6ae1` / C `bff640ab`。A は先行修正済み）。
+- **SSR fallback（B）**: `PortfolioEvidenceNotice` の `Panel variant="subtle"` が `tone="field.design"` 内で layout-system §4.3 違反 → hero の外へ移動。
+- **markdown-xss 境界（B/C）**: `MeltyActor`/`MeltySprite` のスプライト `<img>` が `<article>` 内に混入 → background div 化で境界を回復。
+- **privacy-projection（C）**: `data-venue-*` 属性が owner-unapproved field token `venue` に合致 → `data-floor-*` へ改名。
+- **keyframes 欠落（B/C）**: port 時に `spatialStrip2/4`・`spatialTicker` が `panda.config.ts` 未定義 → 追加（静止画は reduced-motion のため差分なし、動画で確認）。
+- **duplicate id（B）**: gates section の `id="explore"` が `ExploreSection` と重複 → `gates` へ。
+- **機能同等性（C）**: home に `/activity` への live 導線と言及が無かった → 「アクティビティの記録」リンクを追加。
+
+## 品質ゲート実測
+
+- `tsc --noEmit`: 3 案すべて PASS
+- `biome check`（変更ファイル）: PASS
+- `vitest run`: A は timeout 系フレーク 2 件のみ（負荷由来）。B/C は上記欠陥を修正後、対象 integration spec（markdown-xss / privacy-projection / html-standards / seo-head / ogp-card）を個別再実行して PASS を確認。全量再実行は負荷のため未実施 — **残リスクとして記録**。
+- 既知欠陥 sweep（overflowX / epoch-ms 表示 / 破損画像 / pageerror / failed image response）: A は全ルート clean。B/C は修正後 DOM で epoch-ms 表示 0 件を確認。
+
+## 独立視覚レビュー（Nemotron VL via OpenRouter、first-view desktop light）
+
+- baseline: 6/10 — 「テンプレート感、カラートークン欠如」
+- A poster-plate: 5/10 — 「ヒーローのタイポは強いが右側の空白とモックアップの切れが散漫」
+- B field-ledger: 6.5/10 — 「縦書きのインパクトと統一感、カードの粗さ」
+- C the-venue: 6.5/10 — 「会場メタファーは成立、サイドバー分断と CTA の弱さ」
+
+スコアは第一画面のみの暫定評価であり、最終判断は全証拠を参照されたい（AC-08: モデルスコアを美的品質の証明にしない）。
+
+## 残リスク / 未実施
+
+- 全量 `vitest run` の再実行（修正後の完全グリーン確認）は未実施。
+- モバイル実機・支援技術（スクリーンリーダー実走）は未実施。a11y は既存契約テスト + reduced-motion 静止画で代替。
+- 性能計測（LCP/CLS の定量値）は未計測 — 3 案とも同一データ・同一素材で、構造差は CSS/DOM のみ。
+- 動画は Home / Portfolio の desktop スクロール 2 本/案。全ルート・全入力操作の録画は未実施（AC-05 の主要経路はカバー、残りは静止画マトリクスで補完）。

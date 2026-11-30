@@ -42,3 +42,6 @@
 - [/tools/color-palette](./pages/tools-color-palette.md)
 
 原寸 PNG はローカル `.tmp/1266-wave2/{before,after}/` に保管（gitignored）。本ブランチの画像は WebP q90。
+## #1266 3案デザイン候補（Goal f64f6091 / AC-01〜09）
+
+- [img/proposals/](./img/proposals/README.md) — baseline `1266v3` + 3案（poster-plate / field-ledger / the-venue）の同条件静止画・first-view contact sheet・スクロール動画・manifest・独立レビュー記録。

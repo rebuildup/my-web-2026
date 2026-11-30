@@ -174,17 +174,26 @@ export function SectionHeading({
 					className={css({
 						display: 'flex',
 						flexDirection: 'column',
+						borderTopWidth: '1px',
+						borderTopStyle: 'solid',
+						borderTopColor: 'border.subtle',
+						paddingBlockStart: '4',
 					})}
 				>
 					{eyebrow ? (
 						<span
 							className={css({
-								fontFamily: 'sans',
-								fontSize: 'sm',
-								fontWeight: '600',
-								letterSpacing: '0.04em',
+								fontFamily: 'mono',
+								fontSize: 'xs',
+								fontWeight: '700',
+								letterSpacing: '0.16em',
 								textTransform: 'uppercase',
 								color: 'text.muted',
+								borderWidth: '1px',
+								borderStyle: 'solid',
+								borderColor: 'border.subtle',
+								padding: '1',
+								alignSelf: 'flex-start',
 							})}
 						>
 							{eyebrow}
@@ -226,12 +235,17 @@ export function SectionHeading({
 			{eyebrow ? (
 				<span
 					className={css({
-						fontFamily: 'sans',
-						fontSize: 'sm',
-						fontWeight: '600',
-						letterSpacing: '0.04em',
+						fontFamily: 'mono',
+						fontSize: 'xs',
+						fontWeight: '700',
+						letterSpacing: '0.16em',
 						textTransform: 'uppercase',
 						color: 'text.muted',
+						borderWidth: '1px',
+						borderStyle: 'solid',
+						borderColor: 'border.subtle',
+						padding: '1',
+						alignSelf: 'flex-start',
 					})}
 				>
 					{eyebrow}

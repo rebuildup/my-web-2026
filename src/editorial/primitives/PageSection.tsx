@@ -66,7 +66,7 @@ export interface PageSectionProps {
 
 const RHYTHM_PADDING: Record<SectionRhythm, { base: string; lg: string }> = {
 	hero: { base: '16', lg: '32' },
-	body: { base: '16', lg: '24' },
+	body: { base: '18', lg: '28' },
 	// ADR-0023 §3: `feature` is the deliberate rhythm change — a larger
 	// beat for a section whose role earns it. Consecutive `feature`
 	// sections are a review finding (layout-system.md §3).
@@ -122,8 +122,10 @@ export function PageSection({
 			className={cx(
 				css({
 					paddingBlock: RHYTHM_PADDING[rhythm],
-					borderTop: separator ? '1px solid' : undefined,
-					borderTopColor: separator ? 'border.subtle' : undefined,
+					// Proposal A — the plate's section rule is a print
+					// double rule, not a hairline.
+					borderTop: separator ? '3px double' : undefined,
+					borderTopColor: separator ? 'border.strong' : undefined,
 				}),
 				sectionRecipe({ tone }),
 				className,

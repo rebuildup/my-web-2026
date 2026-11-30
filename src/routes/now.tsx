@@ -116,63 +116,72 @@ function NowRoute() {
 				<VenueRoom code="L.00" label="Lobby" no="/ ENTRANCE">
 					<header className={css({ paddingBlock: { base: '16', lg: '24' } })}>
 						<Container>
-							<p className={cx(plaque, css({ margin: '0' }))}>
-								rebuildup.dev · /now · committed snapshot — no live fetch
-							</p>
+							{/* Proposal C — the lobby wall: a slim directory
+							    band carries the plaque and room code, the wall
+							    text runs full measure beneath it, and the
+							    current exhibition hangs as one full-width
+							    vitrine below — a museum entrance, not a
+							    two-column card. */}
 							<div
 								className={css({
-									display: 'grid',
-									gridTemplateColumns: { base: '1fr', lg: hasFocus ? '4fr 8fr' : '8fr' },
-									gap: { base: '8', lg: '12' },
-									alignItems: 'start',
-									marginBlockStart: '6',
+									display: 'flex',
+									justifyContent: 'space-between',
+									alignItems: 'baseline',
+									gap: '6',
+									flexWrap: 'wrap',
 								})}
 							>
-								<div>
-									<h1 id="now-hero-title" className={css(pageTitle, { marginBlockStart: '4' })}>
-										現在地{' '}
-										<span
-											className={css({
-												display: 'block',
-												fontFamily: 'heading',
-												fontSize: '2xl',
-												fontWeight: '700',
-												letterSpacing: '-0.02em',
-												lineHeight: '1.2',
-												color: 'text.default',
-												marginBlockStart: '2',
-											})}
-										>
-											Where I am now
-										</span>
-									</h1>
-									<p
-										className={css(ledeSansLg, {
-											marginBlockStart: '6',
-											maxWidth: '34rem',
-											textWrap: 'pretty',
+								<p className={cx(plaque, css({ margin: '0' }))}>
+									rebuildup.dev · /now · committed snapshot — no live fetch
+								</p>
+								<p className={css({ ...noteMonoSm, margin: '0', color: 'text.muted' })}>
+									L.00 / ENTRANCE
+								</p>
+							</div>
+							<div className={css({ paddingBlock: { base: '10', lg: '14' } })}>
+								<h1 id="now-hero-title" className={css(pageTitle, { marginBlockStart: '4' })}>
+									現在地{' '}
+									<span
+										className={css({
+											display: 'block',
+											fontFamily: 'heading',
+											fontSize: '2xl',
+											fontWeight: '700',
+											letterSpacing: '-0.02em',
+											lineHeight: '1.2',
+											color: 'text.default',
+											marginBlockStart: '2',
 										})}
 									>
-										続けているプロジェクトと、最近動いたリポジトリ。いま注力しているものから読み始められるよう、値の出所（手書き
-										/ git / GitHub）を一つずつ添えています。
+										Where I am now
+									</span>
+								</h1>
+								<p
+									className={css(ledeSansLg, {
+										marginBlockStart: '6',
+										maxWidth: '46rem',
+										textWrap: 'pretty',
+									})}
+								>
+									続けているプロジェクトと、最近動いたリポジトリ。いま注力しているものから読み始められるよう、値の出所（手書き
+									/ git / GitHub）を一つずつ添えています。
+								</p>
+								{summary ? (
+									<p
+										data-testid="home-current-projects-summary"
+										className={cx(summaryClassName, css({ marginBlockStart: '6' }))}
+									>
+										{summary}
 									</p>
-									{summary ? (
-										<p
-											data-testid="home-current-projects-summary"
-											className={cx(summaryClassName, css({ marginBlockStart: '6' }))}
-										>
-											{summary}
-										</p>
-									) : null}
-								</div>
+								) : null}
 								{hasFocus ? (
-									<div className={cx(vitrine, css({ padding: '6' }))}>
+									<div className={cx(vitrine, css({ marginBlockStart: '10', padding: '8' }))}>
 										<p className={cx(plaque, css({ margin: '0' }))}>CURRENT EXHIBITION</p>
 										<h2
 											id="now-focus-heading"
 											className={css({
 												margin: '0',
-												marginBlockStart: '3',
+												marginBlockStart: '4',
 												fontFamily: 'heading',
 												fontSize: '2xl',
 												fontWeight: '700',
@@ -210,7 +219,7 @@ function NowRoute() {
 											オーナーが重点度「主軸」「並行」と記録したプロジェクトです。case study
 											が公開されているものは表紙を証拠として添え、ないものは文字だけで置きます。
 										</p>
-										<div className={css({ marginBlockStart: '6' })}>
+										<div className={css({ marginBlockStart: '8' })}>
 											<NowFocusGrid items={focus} today={today} />
 										</div>
 									</div>

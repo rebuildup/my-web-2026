@@ -372,76 +372,76 @@ function StackItemRow({ item }: { item: StackItemView }) {
 					{item.responsibility}
 				</p>
 				<Stack gap="3" className={css({ minWidth: '0' })}>
-				{item.settings !== undefined && item.settings.length > 0 ? (
-					// Issue #1297 — the biome.json dump is reference data,
-					// not narrative: it collapses behind a Disclosure so
-					// the decision (採用理由 / before-after) reads first.
-					<div data-testid={`stack-settings-${item.id}`}>
-						<Disclosure summary="biome.json の設定値（リクエスト時にファイルから読み取り）">
-							<DataTable
-								caption="biome.json の設定値"
-								columns={BIOME_SETTINGS_COLUMNS}
-								rows={biomeSettingsRows(item.settings)}
-								compact
-							/>
-						</Disclosure>
-					</div>
-				) : null}
-				{item.samples !== undefined && item.samples.length > 0 ? (
-					<Stack
-						data-testid={`stack-samples-${item.id}`}
-						gap="4"
-						className={css({ minWidth: '0' })}
-					>
-						{item.samples.map((sample) => (
-							<Stack key={sample.label} gap="2" className={css({ minWidth: '0' })}>
-								<CodeBlock label={sample.label} code={sample.code} language={sample.language} />
-								{sample.note !== undefined ? (
-									<p className={css(noteSansXsBody)}>{sample.note}</p>
-								) : null}
-							</Stack>
-						))}
-					</Stack>
-				) : null}
-				{item.checks !== undefined && item.checks.length > 0 ? (
-					<StackChecks checks={item.checks} itemId={item.id} />
-				) : null}
-				{item.caseStudy !== undefined ? (
-					// Issue #1297 — a stack item that a published project
-					// documents links INTO that case study, so the
-					// reference list connects to the narrative surface.
-					<p className={css({ margin: '0' })}>
-						<TextLink href={item.caseStudy.href}>
-							<span>{item.caseStudy.label}</span>
-							<span aria-hidden="true"> →</span>
-						</TextLink>
-					</p>
-				) : null}
-				{item.evidence.length > 0 ? (
-					<Cluster as="ul" aria-label="根拠 source" className={listResetClassName}>
-						{item.evidence.map((link) => (
-							<li key={link.href}>
-								<TextLink
-									href={link.href}
-									target="_blank"
-									rel="noopener noreferrer"
-									className={css({
-										fontFamily: 'mono',
-										fontSize: 'xs',
-										fontWeight: '600',
-										display: 'inline-flex',
-										alignItems: 'center',
-										minHeight: '6',
-									})}
-								>
-									<span>{link.label}</span>
-									<span aria-hidden="true">↗</span>
-								</TextLink>
-							</li>
-						))}
-					</Cluster>
-				) : null}
-			</Stack>
+					{item.settings !== undefined && item.settings.length > 0 ? (
+						// Issue #1297 — the biome.json dump is reference data,
+						// not narrative: it collapses behind a Disclosure so
+						// the decision (採用理由 / before-after) reads first.
+						<div data-testid={`stack-settings-${item.id}`}>
+							<Disclosure summary="biome.json の設定値（リクエスト時にファイルから読み取り）">
+								<DataTable
+									caption="biome.json の設定値"
+									columns={BIOME_SETTINGS_COLUMNS}
+									rows={biomeSettingsRows(item.settings)}
+									compact
+								/>
+							</Disclosure>
+						</div>
+					) : null}
+					{item.samples !== undefined && item.samples.length > 0 ? (
+						<Stack
+							data-testid={`stack-samples-${item.id}`}
+							gap="4"
+							className={css({ minWidth: '0' })}
+						>
+							{item.samples.map((sample) => (
+								<Stack key={sample.label} gap="2" className={css({ minWidth: '0' })}>
+									<CodeBlock label={sample.label} code={sample.code} language={sample.language} />
+									{sample.note !== undefined ? (
+										<p className={css(noteSansXsBody)}>{sample.note}</p>
+									) : null}
+								</Stack>
+							))}
+						</Stack>
+					) : null}
+					{item.checks !== undefined && item.checks.length > 0 ? (
+						<StackChecks checks={item.checks} itemId={item.id} />
+					) : null}
+					{item.caseStudy !== undefined ? (
+						// Issue #1297 — a stack item that a published project
+						// documents links INTO that case study, so the
+						// reference list connects to the narrative surface.
+						<p className={css({ margin: '0' })}>
+							<TextLink href={item.caseStudy.href}>
+								<span>{item.caseStudy.label}</span>
+								<span aria-hidden="true"> →</span>
+							</TextLink>
+						</p>
+					) : null}
+					{item.evidence.length > 0 ? (
+						<Cluster as="ul" aria-label="根拠 source" className={listResetClassName}>
+							{item.evidence.map((link) => (
+								<li key={link.href}>
+									<TextLink
+										href={link.href}
+										target="_blank"
+										rel="noopener noreferrer"
+										className={css({
+											fontFamily: 'mono',
+											fontSize: 'xs',
+											fontWeight: '600',
+											display: 'inline-flex',
+											alignItems: 'center',
+											minHeight: '6',
+										})}
+									>
+										<span>{link.label}</span>
+										<span aria-hidden="true">↗</span>
+									</TextLink>
+								</li>
+							))}
+						</Cluster>
+					) : null}
+				</Stack>
 			</article>
 		</li>
 	);

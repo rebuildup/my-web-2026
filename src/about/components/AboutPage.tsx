@@ -1,4 +1,4 @@
-import { type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { css } from '../../../styled-system/css';
 import { PetCompanion, petSafeAreaStyle } from '../../editorial/pet';
 import { Container } from '../../editorial/primitives/Container';
@@ -561,7 +561,14 @@ function CurrentSection({ items }: { items: readonly string[] }) {
 								>
 									{String(index + 1).padStart(2, '0')}
 								</span>
-								<span className={css({ fontFamily: 'sans', fontSize: 'md', lineHeight: '1.6', color: 'text.default' })}>
+								<span
+									className={css({
+										fontFamily: 'sans',
+										fontSize: 'md',
+										lineHeight: '1.6',
+										color: 'text.default',
+									})}
+								>
 									{item}
 								</span>
 							</li>
@@ -685,7 +692,14 @@ function FutureColumn({
 				borderInlineEndWidth: active ? '0' : undefined,
 			})}
 		>
-			<header className={css({ paddingBlockEnd: '4', borderBlockEndWidth: '1px', borderBlockEndStyle: 'solid', borderBlockEndColor: 'border.subtle' })}>
+			<header
+				className={css({
+					paddingBlockEnd: '4',
+					borderBlockEndWidth: '1px',
+					borderBlockEndStyle: 'solid',
+					borderBlockEndColor: 'border.subtle',
+				})}
+			>
 				<span
 					className={css({
 						...eyebrowMonoXs,

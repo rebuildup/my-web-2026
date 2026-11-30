@@ -255,8 +255,11 @@ function renderBlock(
 					key={key}
 					className={css({
 						margin: '0',
-						paddingInlineStart: '4',
-						borderInlineStart: '2px solid {colors.border.subtle}',
+						padding: '4',
+						paddingInlineStart: '5',
+						borderInlineStart: '3px solid {colors.border.strong}',
+						borderRadius: 'md',
+						backgroundColor: 'bg.surface',
 						color: 'text.muted',
 						maxWidth: '640px',
 					})}

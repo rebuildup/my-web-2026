@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { Badge } from '../../editorial/primitives/Badge';
 import { Container } from '../../editorial/primitives/Container';
@@ -25,6 +26,7 @@ import {
 	SpatialSection,
 	SpatialStage,
 	useSpatialRevealSections,
+	useSpatialScrub,
 } from '../../editorial/spatial';
 import { isFacetDerivedRole } from '../kind-labels';
 import type { PortfolioAdjacent, PortfolioProject } from '../schema';
@@ -249,6 +251,11 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 		</h1>
 	);
 	const sectionsRef = useSpatialRevealSections<HTMLElement>(70);
+	const exhibitParallaxRef = useRef<HTMLDivElement | null>(null);
+	useSpatialScrub(exhibitParallaxRef, (progress) => {
+		const el = exhibitParallaxRef.current;
+		if (el) el.style.transform = `translateY(${(-progress * 24).toFixed(2)}px)`;
+	});
 
 	return (
 		<>
@@ -399,7 +406,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 											</div>
 											{/* The exhibit: raw media across the full
 										    measure under its field tag. */}
-											<div className={css({ marginBlockStart: '8' })}>
+											<div ref={exhibitParallaxRef} className={css({ marginBlockStart: '8' })}>
 												<p
 													className={css({
 														...noteMonoSm,

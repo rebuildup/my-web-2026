@@ -5,6 +5,7 @@ import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
 import { Button } from '../editorial/primitives/Button';
 import { Container } from '../editorial/primitives/Container';
+import { Grid, GridItem } from '../editorial/primitives/Grid';
 import { MaterialSymbol } from '../editorial/primitives/MaterialSymbol';
 import { TextLink } from '../editorial/primitives/TextLink';
 import { ARROW_FORWARD_PATH } from '../editorial/primitives/material-symbol-paths';
@@ -158,12 +159,17 @@ function NowRoute() {
 						>
 							<Container>
 								<span className={plateTag}>SP.00 / CURRENT AFFAIRS</span>
-								{/* SP.00 — masthead: the title plate runs the
-								    full measure, then the IN-FOCUS roster hangs
-								    below it as an index band — a newspaper
-								    front page, not a two-column card. */}
-								<div>
-									<div>
+								{/* SP.00 — masthead: a true front page — the
+								    headline plate in the narrow column, the
+								    IN-FOCUS roster set as the wide index
+								    beside it. */}
+								<Grid
+									template="12"
+									gap="10"
+									columnGap={{ base: '4', lg: '10' }}
+									className={css({ alignItems: 'start' })}
+								>
+									<GridItem span={{ base: 12, lg: 5 }} className={css({ minWidth: '0' })}>
 										<p className={css({ ...noteMonoSm, margin: '0' })}>/now</p>
 										<h1
 											id="now-hero-title"
@@ -203,14 +209,15 @@ function NowRoute() {
 												{summary}
 											</p>
 										) : null}
-									</div>
+									</GridItem>
 									{hasFocus ? (
-										<div
+										<GridItem
+											span={{ base: 12, lg: 7 }}
 											className={css({
-												marginBlockStart: '10',
-												borderTopWidth: '3px',
-												borderTopStyle: 'double',
-												borderTopColor: 'border.strong',
+												minWidth: '0',
+												borderBlockStartWidth: '1px',
+												borderBlockStartStyle: 'solid',
+												borderBlockStartColor: 'border.subtle',
 												paddingBlockStart: '6',
 											})}
 										>
@@ -264,9 +271,9 @@ function NowRoute() {
 											<div className={css({ marginBlockStart: '8' })}>
 												<NowFocusGrid items={focus} today={today} />
 											</div>
-										</div>
+										</GridItem>
 									) : null}
-								</div>
+								</Grid>
 							</Container>
 						</section>
 					</SpatialReveal>

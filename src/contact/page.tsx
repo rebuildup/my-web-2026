@@ -1,9 +1,6 @@
 import { Fragment } from 'react';
-import { css } from '../../styled-system/css';
-import { PageHero } from '../editorial/primitives/PageHero';
-import { PageSection } from '../editorial/primitives/PageSection';
-import { Panel } from '../editorial/primitives/Panel';
-import { SectionHeading } from '../editorial/primitives/SectionHeading';
+import { css, cx } from '../../styled-system/css';
+import { Container } from '../editorial/primitives/Container';
 import { SkipLink } from '../editorial/primitives/SkipLink';
 import { TextLink } from '../editorial/primitives/TextLink';
 import {
@@ -11,316 +8,387 @@ import {
 	focusRing,
 	ledeSansLg,
 	noteMonoSm,
-	pageTitle,
-	vStackGap1,
+	pageTitleFlush,
 } from '../editorial/primitives/shared-styles';
 import { PURPOSE_LABEL_EN, PURPOSE_LABEL_JA } from './labels';
 import type { PublicContactChannel } from './public';
 
 export interface ContactPageProps {
 	channels: readonly PublicContactChannel[];
-	/**
-	 * When true the page renders the empty-state message instead
-	 * of a list. Driven by the loader, not the data — the data
-	 * path always passes through the display-validity gate first.
-	 */
 	empty: boolean;
-	/**
-	 * Active channels whose records cannot confirm verification
-	 * (Issue #833). Distinguishes "no channels exist" from
-	 * "channels exist but none are confirmable" in the empty state.
-	 */
 	unverifiableCount: number;
 }
 
 /**
- * `/contact` page composition (Issue #103).
+ * `/contact` — field-ledger redesign (Issue #1266, round 3).
  *
- * Editorial coordinate system (Container + SectionHeading
- * `default` variant — single column because the body is a list of
- * rows, not a spread with right-column children).
+ * The page is a COMMS DESK: the contract is stated once as an
+ * instrument readout, then each verified channel is a signal
+ * panel — a status window (VERIFIED lit / DUE flagged), a spec
+ * sheet of label / purpose / freshness, and the route itself set
+ * in mono as the panel's readout line. No sectioned document;
+ * the desk is one continuous bench.
  *
- * Layout:
- *   - Hero: <h1> + lede explaining the fail-closed contract
- *   - SectionHeading (eyebrow / title / description)
- *   - Channel list (or empty-state if filtered to zero)
- *   - No pricing / shop affordance — explicitly absent. The
- *     commission-intake surface is informational only and lives at
- *     `/commission` (Issue #390); this page links to it for the
- *     intake status and keeps listing verified channels.
- *
- * Each channel row carries: label / label-en / purpose label
- * (用途) / verified-relative date / external link with safe
- * rel-target attrs.
- *
- * No JS interactivity. The page is fully static SSR.
+ * Honest-state vocabulary (`contact-empty`, `contact-audit-due`,
+ * `data-channel-id`, `要再検証`) is unchanged.
  */
+
+const desk = css({
+	position: 'relative',
+	paddingBlock: { base: '10', lg: '16' },
+	borderTopWidth: '1px',
+	borderTopStyle: 'solid',
+	borderTopColor: 'border.strong',
+});
+
+const deskTag = css({
+	...noteMonoSm,
+	position: 'absolute',
+	top: '5',
+	insetInlineEnd: '5',
+	letterSpacing: '0.18em',
+});
+
+const panel = css({
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.strong',
+	background: 'bg.surface',
+});
+
+const channelPanel = cx(
+	panel,
+	css({
+		display: 'flex',
+		flexDirection: 'column',
+		gap: '4',
+		padding: { base: '5', lg: '6' },
+	}),
+);
+
+const statusLamp = css({
+	display: 'inline-block',
+	width: '10px',
+	height: '10px',
+	flexShrink: 0,
+});
+
+const readoutLine = css({
+	fontFamily: 'mono',
+	fontSize: { base: 'sm', lg: 'md' },
+	fontWeight: '600',
+	lineHeight: '1.5',
+	color: 'text.accent',
+	textDecoration: 'underline',
+	textUnderlineOffset: '0.18em',
+	overflowWrap: 'break-word',
+	_hover: { textDecorationThickness: '2px' },
+	_focusVisible: focusRing,
+});
+
 export function ContactPage({ channels, empty, unverifiableCount }: ContactPageProps) {
 	return (
 		<>
 			<SkipLink />
-			{/* Issue #1298 — the hero no longer repeats the channel list
-			    in its right column: the audit flagged the CHANNELS
-			    preview as a duplication of the section one screen
-			    below. The entry states the CONTRACT (verified-only,
-			    purpose-labelled) and the count; the rows below are the
-			    content itself. */}
-			<PageHero
-				labelledBy="contact-hero-title"
-				eyebrow="my-web-2026 · /contact"
-				title="Contact"
-				description={`現在 re-verified な連絡手段は ${channels.length} 件です。各 channel は用途別にラベル付けし、最終確認から時間が経過したものには要再検証の注記を付けています。掲載されていない手段(メール直送・フォームなど)は現在公開していません。`}
-			>
-				<p
-					lang="ja"
-					className={css({
-						margin: '0',
-						marginBlockStart: '3',
-						fontFamily: 'sans',
-						fontSize: 'md',
-						lineHeight: '1.6',
-						color: 'text.muted',
-						maxWidth: '640px',
-					})}
-				>
-					連絡は掲載 channel のリンク先(GitHub の Issue / Discussion
-					など)から行います。制作依頼の受付状況は
-					<TextLink href="/commission">/commission</TextLink>
-					を、公開アカウントの一覧は
-					<TextLink href="/links">/links</TextLink>
-					を参照してください。
-				</p>
-			</PageHero>
+			<header className={cx(desk, css({ paddingBlock: { base: '12', lg: '20' } }))}>
+				<Container>
+					<span className={deskTag}>DESK.00 / COMMS</span>
+					<p className={css({ ...noteMonoSm, margin: '0' })}>
+						my-web-2026 · /contact · verified-only contract
+					</p>
+					<div
+						className={css({
+							display: 'grid',
+							gridTemplateColumns: { base: '1fr', lg: '7fr 5fr' },
+							gap: { base: '8', lg: '12' },
+							alignItems: 'end',
+							marginBlockStart: '6',
+						})}
+					>
+						<div>
+							<h1
+								id="contact-hero-title"
+								className={css(pageTitleFlush, { fontSize: { base: '3xl', lg: '5xl' } })}
+							>
+								Contact{' '}
+								<span
+									className={css({ fontFamily: 'mono', fontSize: '0.4em', color: 'text.muted' })}
+								>
+									/ COMMS DESK
+								</span>
+							</h1>
+							<p
+								className={css(ledeSansLg, {
+									marginBlockStart: '6',
+									maxWidth: '36rem',
+									textWrap: 'pretty',
+								})}
+							>
+								現在 re-verified な連絡手段は {channels.length} 件です。各 channel
+								は用途別にラベル付けし、最終確認から時間が経過したものには要再検証の注記を付けています。掲載されていない手段(メール直送・フォームなど)は現在公開していません。
+							</p>
+							<p
+								className={css({
+									...bodySansMdReset,
+									marginBlockStart: '4',
+									color: 'text.muted',
+									maxWidth: '36rem',
+								})}
+							>
+								連絡は掲載 channel のリンク先(GitHub の Issue / Discussion
+								など)から行います。制作依頼の受付状況は{' '}
+								<TextLink href="/commission">/commission</TextLink>
+								を、公開アカウントの一覧は <TextLink href="/links">/links</TextLink>{' '}
+								を参照してください。
+							</p>
+						</div>
+						<div className={cx(panel, css({ padding: '6', textAlign: { lg: 'end' } }))}>
+							<p
+								className={css({
+									fontFamily: 'mono',
+									fontSize: { base: '5xl', lg: '7xl' },
+									fontWeight: '700',
+									lineHeight: '1',
+									fontVariantNumeric: 'tabular-nums',
+								})}
+							>
+								{channels.length}
+							</p>
+							<p className={css({ ...noteMonoSm, marginBlockStart: '2' })}>channels on the bench</p>
+						</div>
+					</div>
+				</Container>
+			</header>
+
 			<main id="main">
-				<PageSection labelledBy="channels-heading">
-					<SectionHeading
-						id="channels-heading"
-						eyebrow="01 — Channels"
-						title="現在利用可能な channel"
-						description="各 channel には用途を明示しています。掲載中の channel は実在が確認されたものです。最終確認から時間が経過した channel には要再検証の注記を付けています。"
-						variant="default"
-					/>
-					{empty ? (
-						<EmptyState unverifiable={unverifiableCount > 0} />
-					) : (
-						<>
-							{channels.some((ch) => ch.audit === 'due') ? <AuditDueNotice /> : null}
-							<ChannelList channels={channels} />
-						</>
-					)}
-				</PageSection>
+				<section className={desk} aria-labelledby="channels-heading">
+					<Container>
+						<span className={deskTag}>DESK.01 / CHANNELS</span>
+						<div
+							className={css({
+								display: 'grid',
+								gridTemplateColumns: { base: '1fr', lg: '4fr 8fr' },
+								gap: { base: '8', lg: '12' },
+							})}
+						>
+							<div>
+								<p className={css({ ...noteMonoSm, margin: '0' })}>AVAILABLE ROUTES</p>
+								<h2
+									id="channels-heading"
+									className={css(pageTitleFlush, {
+										marginBlockStart: '3',
+										fontSize: { base: '2xl', lg: '4xl' },
+									})}
+								>
+									現在利用可能な channel
+								</h2>
+								<p
+									className={css({
+										...bodySansMdReset,
+										marginBlockStart: '4',
+										color: 'text.muted',
+										maxWidth: '30rem',
+									})}
+								>
+									各 channel には用途を明示しています。掲載中の channel
+									は実在が確認されたものです。最終確認から時間が経過した channel
+									には要再検証の注記を付けています。
+								</p>
+							</div>
+							<div>
+								{empty ? (
+									<EmptyState unverifiable={unverifiableCount > 0} />
+								) : (
+									<>
+										{channels.some((ch) => ch.audit === 'due') ? <AuditDueNotice /> : null}
+										<ChannelPanels channels={channels} />
+									</>
+								)}
+							</div>
+						</div>
+					</Container>
+				</section>
 			</main>
 		</>
 	);
 }
 
-function ChannelList({ channels }: { channels: readonly PublicContactChannel[] }) {
+function ChannelPanels({ channels }: { channels: readonly PublicContactChannel[] }) {
 	return (
-		/* Proposal B — channels as a contact ledger: one ruled
-		   sheet closed by heavy head/foot rules, station-coded
-		   rows. */
 		<div
 			data-testid="contact-channels"
 			className={css({
-				borderBlockStartWidth: '2px',
-				borderBlockStartStyle: 'solid',
-				borderBlockStartColor: 'border.strong',
-				borderBlockEndWidth: '2px',
-				borderBlockEndStyle: 'solid',
-				borderBlockEndColor: 'border.strong',
+				display: 'grid',
+				gridTemplateColumns: { base: '1fr', md: 'repeat(2, 1fr)' },
+				gap: '4',
 			})}
 		>
 			{channels.map((ch, index) => (
-				<ChannelRow key={ch.id} channel={ch} index={index + 1} />
+				<ChannelPanel key={ch.id} channel={ch} index={index + 1} />
 			))}
 		</div>
 	);
 }
 
-function ChannelRow({
-	channel,
-	index,
-}: {
-	channel: PublicContactChannel;
-	index: number;
-}) {
+function ChannelPanel({ channel, index }: { channel: PublicContactChannel; index: number }) {
 	const days = channel.verifiedDaysAgo;
-	// Issue #300: `word-break: break-all` tore long links mid-segment
-	// (「my-web-2/**026**」 on a 375px line — a three-character orphan).
-	// A `<wbr>` after each "/" gives the line breaker a path-segment
-	// boundary to prefer; `overflow-wrap: break-word` stays as the
-	// fallback for a single segment wider than the column. `<wbr>`
-	// (rather than an embedded U+200B) keeps the copyable text EXACTLY
-	// the URL — selecting the rendered link yields no invisible
-	// characters.
+	const due = channel.audit === 'due';
 	const urlSegments = channel.url.split('/');
-	const verifiedLabel =
-		channel.audit === 'due'
-			? // Issue #833: a `due` channel was verified to exist but its
-				// audit window has elapsed. It stays listed — date age alone
-				// must not remove a real route — with an explicit
-				// re-verification note instead of a freshness claim.
-				`${days} 日前に最終確認・要再検証 / last verified ${days} day${days === 1 ? '' : 's'} ago — re-verification due`
-			: Number.isNaN(days)
-				? '検証日を確認できません / verification date unavailable'
-				: days < 0
-					? // Defensive only: `auditChannelState` reports a future
-						// date as `unknown`, which never reaches the page.
-						'検証日が未来です / verification date is in the future'
-					: `${days} 日前に検証 / verified ${days} day${days === 1 ? '' : 's'} ago`;
+	const verifiedLabel = due
+		? `${days} 日前に最終確認・要再検証 / last verified ${days} day${days === 1 ? '' : 's'} ago — re-verification due`
+		: Number.isNaN(days)
+			? '検証日を確認できません / verification date unavailable'
+			: days < 0
+				? '検証日が未来です / verification date is in the future'
+				: `${days} 日前に検証 / verified ${days} day${days === 1 ? '' : 's'} ago`;
 	return (
-		<div
-			data-channel-id={channel.id}
-			className={css({
-				display: 'grid',
-				gridTemplateColumns: { base: '1fr', md: '10rem 1fr' },
-				columnGap: '6',
-				paddingBlock: '5',
-				borderBlockEndWidth: '1px',
-				borderBlockEndStyle: 'solid',
-				borderBlockEndColor: 'border.subtle',
-			})}
-		>
-			{/* the index row's anchor target — the link lives in the entry
-			    column, the destination lives here */}
+		<article data-channel-id={channel.id} className={channelPanel}>
 			<span id={`contact-channel-${channel.id}`} className="sr-only" />
-			<div className={css(vStackGap1)}>
+			<header
+				className={css({
+					display: 'flex',
+					alignItems: 'center',
+					justifyContent: 'space-between',
+					gap: '3',
+				})}
+			>
 				<span
-					aria-hidden="true"
-					className={css({
-						fontFamily: 'mono',
-						fontSize: 'xs',
-						letterSpacing: '0.08em',
-						color: 'text.muted',
-					})}
+					className={css({ display: 'inline-flex', alignItems: 'center', gap: '2', ...noteMonoSm })}
 				>
+					<span
+						aria-hidden="true"
+						className={cx(
+							statusLamp,
+							css(
+								due
+									? {
+											borderWidth: '2px',
+											borderStyle: 'solid',
+											borderColor: 'border.strong',
+											background: 'transparent',
+										}
+									: { background: 'bg.inverse' },
+							),
+						)}
+					/>
 					CH-{String(index).padStart(2, '0')}
 				</span>
+				<span
+					className={css({
+						...noteMonoSm,
+						fontFamily: 'mono',
+						color: due ? 'text.default' : 'text.muted',
+					})}
+				>
+					{due ? 'DUE' : 'LIVE'}
+				</span>
+			</header>
+			<div>
 				<span
 					lang="ja"
 					className={css({
 						fontFamily: 'heading',
-						fontSize: 'lg',
+						fontSize: { base: 'lg', lg: 'xl' },
 						fontWeight: '700',
 						color: 'text.default',
 					})}
 				>
 					{channel.label}
 				</span>
-				<span lang="en" className={css(noteMonoSm)}>
+				<span lang="en" className={css({ ...noteMonoSm, display: 'block' })}>
 					{channel.labelEn}
 				</span>
 			</div>
-			<div
+			{/* spec sheet */}
+			<dl
 				className={css({
-					display: 'flex',
-					flexDirection: 'column',
-					gap: '2',
-					minWidth: '0',
+					margin: '0',
+					display: 'grid',
+					gridTemplateColumns: 'auto 1fr',
+					gap: '1 4',
+					...noteMonoSm,
 				})}
 			>
-				<p className={css(bodySansMdReset)}>
-					<span lang="ja">用途: {PURPOSE_LABEL_JA[channel.purpose]}</span>
+				<dt className={css({ color: 'text.muted' })}>PURPOSE</dt>
+				<dd className={css({ margin: '0' })}>
+					<span lang="ja">{PURPOSE_LABEL_JA[channel.purpose]}</span>
 					<span lang="en"> · {PURPOSE_LABEL_EN[channel.purpose]}</span>
-				</p>
-				<a
-					href={channel.url}
-					rel="noopener noreferrer"
-					target="_blank"
-					data-testid="contact-channel-link"
-					className={css({
-						display: 'inline-flex',
-						alignItems: 'center',
-						gap: '2',
-						fontFamily: 'sans',
-						fontSize: 'md',
-						fontWeight: '600',
-						color: 'text.accent',
-						// Issue #887: `text.accent` is ink, so the underline carries
-						// the affordance at rest; the `→` still marks it as leaving
-						// this site.
-						textDecoration: 'underline',
-						textUnderlineOffset: '0.18em',
-						textDecorationThickness: '1px',
-						overflowWrap: 'break-word',
-						_hover: { textDecorationThickness: '2px' },
-						_focusVisible: focusRing,
-					})}
-				>
-					<span
-						// Flex item inside the inline-flex anchor: a single
-						// over-long URL segment must be allowed to shrink
-						// below its min-content width, or the row overflows
-						// at 375px instead of wrapping at a `<wbr>`.
-						className={css({ minWidth: '0' })}
-					>
-						{urlSegments.map((segment, index) => (
-							<Fragment key={`${index}:${segment}`}>
-								{index > 0 ? (
-									<>
-										/
-										<wbr />
-									</>
-								) : null}
-								{segment}
-							</Fragment>
-						))}
-					</span>
-					<span aria-hidden="true">→</span>
-				</a>
-				<span className={css(noteMonoSm)}>{verifiedLabel}</span>
-			</div>
-		</div>
+				</dd>
+				<dt className={css({ color: 'text.muted' })}>VERIFIED</dt>
+				<dd className={css({ margin: '0' })}>{verifiedLabel}</dd>
+			</dl>
+			{/* the route readout */}
+			<a
+				href={channel.url}
+				rel="noopener noreferrer"
+				target="_blank"
+				data-testid="contact-channel-link"
+				className={readoutLine}
+			>
+				<span className={css({ minWidth: '0' })}>
+					{urlSegments.map((segment, i) => (
+						<Fragment key={`${i}:${segment}`}>
+							{i > 0 ? (
+								<>
+									/
+									<wbr />
+								</>
+							) : null}
+							{segment}
+						</Fragment>
+					))}
+				</span>
+				<span aria-hidden="true"> →</span>
+			</a>
+		</article>
 	);
 }
 
 function AuditDueNotice() {
 	return (
-		<Panel
-			as="p"
-			variant="surface"
-			padding="4"
+		<p
 			data-testid="contact-audit-due"
-			className={css({
-				margin: '0',
-				marginBlockEnd: '6',
-				borderWidth: '1px',
-				borderColor: 'border.subtle',
-				borderStyle: 'solid',
-				fontFamily: 'sans',
-				fontSize: 'md',
-				lineHeight: '1.6',
-				color: 'text.muted',
-			})}
+			className={cx(
+				panel,
+				css({
+					margin: '0 0 4',
+					padding: '4',
+					borderStyle: 'dashed',
+					fontFamily: 'sans',
+					fontSize: 'md',
+					lineHeight: '1.6',
+					color: 'text.muted',
+				}),
+			)}
 		>
 			最終確認から時間が経過した channel があります。
 			経路の実在は確認済みですが、最新の状態は未確認です。
-		</Panel>
+		</p>
 	);
 }
 
 function EmptyState({ unverifiable }: { unverifiable: boolean }) {
 	return (
-		<Panel
-			variant="surface"
-			padding="10"
+		<div
 			data-testid="contact-empty"
 			data-empty-reason={unverifiable ? 'unverifiable' : 'none'}
-			className={css({
-				borderWidth: '1px',
-				borderColor: 'border.subtle',
-				borderStyle: 'dashed',
-				color: 'text.muted',
-				fontFamily: 'sans',
-				fontSize: 'md',
-				lineHeight: '1.6',
-			})}
+			className={cx(
+				panel,
+				css({
+					padding: '10',
+					borderStyle: 'dashed',
+					color: 'text.muted',
+					fontFamily: 'sans',
+					fontSize: 'md',
+					lineHeight: '1.6',
+				}),
+			)}
 		>
 			<p lang="ja" className={css({ margin: '0' })}>
 				{unverifiable
 					? '現在、確認できる連絡先はありません。 記録されている channel は要再検証の状態のため掲載していません。 再開したときはこのページでお知らせします。'
 					: '現在、掲載している連絡先はありません。再開したときはこのページでお知らせします。'}
 			</p>
-		</Panel>
+		</div>
 	);
 }

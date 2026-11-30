@@ -165,12 +165,17 @@ function NowRoute() {
 								<div
 									className={css({
 										display: 'grid',
-										gridTemplateColumns: { base: '1fr', lg: hasFocus ? '4fr 8fr' : '8fr' },
+										gridTemplateColumns: { base: '1fr', lg: hasFocus ? '7fr 5fr' : '1fr' },
 										gap: { base: '8', lg: '12' },
 										alignItems: 'start',
 									})}
 								>
-									<div>
+									{/* Proposal B — data-first log: the active-target
+									    ledger takes the wide left column and the page
+									    stamp (title + lead) is set into the narrow
+									    right margin. DOM order stays title-first;
+									    the grid places the stamp on the right. */}
+									<div className={css({ gridColumn: { lg: '2' }, gridRow: { lg: '1' } })}>
 										<p className={css({ ...noteMonoSm, margin: '0' })}>
 											/now · committed snapshot — no live fetch
 										</p>
@@ -214,60 +219,66 @@ function NowRoute() {
 										) : null}
 									</div>
 									{hasFocus ? (
-										<div className={cx(panel, css({ padding: '6' }))}>
-											<p
-												className={css({ ...eyebrowMonoXs, margin: '0', letterSpacing: '0.08em' })}
-											>
-												ACTIVE TARGETS
-											</p>
-											<h2
-												id="now-focus-heading"
-												className={css({
-													margin: '0',
-													marginBlockStart: '3',
-													fontFamily: 'heading',
-													fontSize: '2xl',
-													fontWeight: '700',
-													letterSpacing: '-0.02em',
-													lineHeight: '1.15',
-													color: 'text.default',
-												})}
-											>
-												いまの焦点{' '}
-												<span
+										<div className={css({ gridColumn: { lg: '1' }, gridRow: { lg: '1' } })}>
+											<div className={cx(panel, css({ padding: '6' }))}>
+												<p
 													className={css({
-														display: 'block',
-														fontFamily: 'heading',
-														fontSize: 'xl',
-														fontWeight: '700',
-														letterSpacing: '-0.01em',
-														lineHeight: '1.2',
-														color: 'text.muted',
+														...eyebrowMonoXs,
+														margin: '0',
+														letterSpacing: '0.08em',
 													})}
 												>
-													In focus
-												</span>
-											</h2>
-											<p
-												className={css({
-													margin: '0',
-													marginBlockStart: '4',
-													fontFamily: 'sans',
-													fontSize: 'md',
-													lineHeight: '1.6',
-													color: 'text.muted',
-													textWrap: 'pretty',
-												})}
-											>
-												オーナーが重点度「主軸」「並行」と記録したプロジェクトです。case study
-												が公開されているものは表紙を証拠として添え、ないものは文字だけで置きます。
-											</p>
-											<div className={css({ marginBlockStart: '6' })}>
-												<NowFocusGrid items={focus} today={today} />
+													ACTIVE TARGETS
+												</p>
+												<h2
+													id="now-focus-heading"
+													className={css({
+														margin: '0',
+														marginBlockStart: '3',
+														fontFamily: 'heading',
+														fontSize: '2xl',
+														fontWeight: '700',
+														letterSpacing: '-0.02em',
+														lineHeight: '1.15',
+														color: 'text.default',
+													})}
+												>
+													いまの焦点{' '}
+													<span
+														className={css({
+															display: 'block',
+															fontFamily: 'heading',
+															fontSize: 'xl',
+															fontWeight: '700',
+															letterSpacing: '-0.01em',
+															lineHeight: '1.2',
+															color: 'text.muted',
+														})}
+													>
+														In focus
+													</span>
+												</h2>
+												<p
+													className={css({
+														margin: '0',
+														marginBlockStart: '4',
+														fontFamily: 'sans',
+														fontSize: 'md',
+														lineHeight: '1.6',
+														color: 'text.muted',
+														textWrap: 'pretty',
+													})}
+												>
+													オーナーが重点度「主軸」「並行」と記録したプロジェクトです。case study
+													が公開されているものは表紙を証拠として添え、ないものは文字だけで置きます。
+												</p>
+												<div className={css({ marginBlockStart: '6' })}>
+													<NowFocusGrid items={focus} today={today} />
+												</div>
+												<p className={css({ ...noteMonoSm, margin: '6 0 0', fontFamily: 'mono' })}>
+													READOUT — {focus.length} ACTIVE / {named.length + observed.length} LOGGED
+												</p>
 											</div>
-											<p className={css({ ...noteMonoSm, margin: '6 0 0', fontFamily: 'mono' })}>
-												READOUT — {focus.length} ACTIVE / {named.length + observed.length} LOGGED
-											</p>
 										</div>
 									) : null}
 								</div>

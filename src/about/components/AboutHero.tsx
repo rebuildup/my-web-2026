@@ -1,7 +1,6 @@
 import { css, cx } from '../../../styled-system/css';
 import { Container } from '../../editorial/primitives/Container';
 import { EditorialIndex } from '../../editorial/primitives/EditorialIndex';
-import { Grid, GridItem } from '../../editorial/primitives/Grid';
 import { PageSection } from '../../editorial/primitives/PageSection';
 import { eyebrowMonoXs, ledeSansLg, noteMonoSm } from '../../editorial/primitives/shared-styles';
 import type { AboutPageData } from '../types';
@@ -138,66 +137,63 @@ export function AboutHero({ identity }: { identity: AboutPageData['identity'] })
 	return (
 		<PageSection rhythm="hero" tone="raised" labelledBy="about-hero-title">
 			<Container>
-				<Grid template="12" gap="6" columnGap={{ base: '4', lg: '6' }}>
-					<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>
-						<p className={eyebrowClassName}>/about · FIELD RECORD</p>
-						{/* SHT.00 — the dossier: name as the record's
+				{/* SHT.00 runs full measure: the dossier is the record
+				    sheet itself — subject line, spec table, station
+				    index filed as the sheet's table of contents. */}
+				<p className={eyebrowClassName}>/about · FIELD RECORD</p>
+				<div className={css({ marginBlockStart: '4' })}>
+					{/* SHT.00 — the dossier: name as the record's
 						    subject line, role/lead as spec rows. */}
-						<div className={dossier}>
-							<span className={sheetTag}>SHT.00 / DOSSIER</span>
-							<div className={css({ padding: { base: '8', lg: '10' } })}>
-								<h1 id="about-hero-title" className={css({ margin: '0' })}>
-									<span className={nameJaClassName} lang={nameJa ? 'ja' : undefined}>
-										{nameJa ?? identity.name}
+					<div className={dossier}>
+						<span className={sheetTag}>SHT.00 / DOSSIER</span>
+						<div className={css({ padding: { base: '8', lg: '10' } })}>
+							<h1 id="about-hero-title" className={css({ margin: '0' })}>
+								<span className={nameJaClassName} lang={nameJa ? 'ja' : undefined}>
+									{nameJa ?? identity.name}
+								</span>
+								{enName ? (
+									<span className={nameEnClassName} lang="en">
+										{enName}
 									</span>
-									{enName ? (
-										<span className={nameEnClassName} lang="en">
-											{enName}
-										</span>
-									) : null}
-								</h1>
-								<dl className={css({ margin: '8 0 0' })}>
+								) : null}
+							</h1>
+							<dl className={css({ margin: '8 0 0' })}>
+								<div className={specRow}>
+									<dt className={specKey}>ROLE</dt>
+									<dd className={roleClassName}>{identity.role}</dd>
+								</div>
+								<div className={specRow}>
+									<dt className={specKey}>LEAD</dt>
+									<dd className={proseClassName} lang="ja">
+										{identity.lead}
+									</dd>
+								</div>
+								{identity.secondary ? (
 									<div className={specRow}>
-										<dt className={specKey}>ROLE</dt>
-										<dd className={roleClassName}>{identity.role}</dd>
-									</div>
-									<div className={specRow}>
-										<dt className={specKey}>LEAD</dt>
+										<dt className={specKey}>NOTE</dt>
 										<dd className={proseClassName} lang="ja">
-											{identity.lead}
+											{identity.secondary}
 										</dd>
 									</div>
-									{identity.secondary ? (
-										<div className={specRow}>
-											<dt className={specKey}>NOTE</dt>
-											<dd className={proseClassName} lang="ja">
-												{identity.secondary}
-											</dd>
-										</div>
-									) : null}
-								</dl>
-								<p
-									className={cx(
-										readout,
-										css({ ...noteMonoSm, margin: '6 0 0', color: 'text.muted' }),
-									)}
-								>
-									READOUT — {NARRATIVE_ORDER.length} STATIONS LOGGED
-								</p>
-							</div>
+								) : null}
+							</dl>
+							<p
+								className={cx(
+									readout,
+									css({ ...noteMonoSm, margin: '6 0 0', color: 'text.muted' }),
+								)}
+							>
+								READOUT — {NARRATIVE_ORDER.length} STATIONS LOGGED
+							</p>
 						</div>
-					</GridItem>
-					<GridItem
-						span={{ base: 12, lg: 4 }}
-						start={{ base: 1, lg: 10 }}
-						className={css({ alignSelf: 'end', minWidth: '0' })}
-					>
-						<p className={asideLabelClassName}>Stations</p>
-						<div className={css({ marginBlockStart: '3' })}>
-							<NarrativeIndex />
-						</div>
-					</GridItem>
-				</Grid>
+					</div>
+				</div>
+				<div className={css({ marginBlockStart: '8' })}>
+					<p className={asideLabelClassName}>Stations</p>
+					<div className={css({ marginBlockStart: '3' })}>
+						<NarrativeIndex />
+					</div>
+				</div>
 			</Container>
 		</PageSection>
 	);

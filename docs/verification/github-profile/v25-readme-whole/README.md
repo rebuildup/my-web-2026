@@ -72,6 +72,28 @@ v0.20.0（proposal H 構図）適用後の**公開 README を実際に表示し�
   0.20–1.27s、vitals 0.53–1.07s、top-languages 0.49–1.01s、
   activity-map 0.22–1.09s — v0.20.0 post-deploy 記録の warm
   TTFB 0.20–0.38s と同等のレンジで非退行
+- **実読者の登場タイミング実測**（2026-11-30、prod、
+  desktop 1280px）: GitHub は README 画像を `loading="auto"`
+  で配信する。resource timing の実測では 4 surface の SVG
+  fetch は全て navigation から約 0.65s に開始し約 2.2s で
+  完了している。それでも要素 screenshot で**初めて paint
+  された時点**では entrance 途中・ほぼ blank の状態が
+  観測された（activity-map: load 完了から約 11.7s 後の初回
+  paint で ink 0.001 → 約 4 秒で完成 0.076。identity は
+  初回 paint 直後に ink 0.011、その約 4 秒後に 0.078 で、
+  fetch 完了前後の timing と合わせると entrance 進行中の
+  途中状態と整合する）。
+  SVG 側の animation 予算は最大 delay 約 1.14s + 最長
+  duration 0.9s ≈ **2 秒/ surface**（`bands.ts` / `motion.ts`
+  実測値）なので、load 完了から 11.7s 経過後の初回 paint で
+  blank が観測されることは「animation が load 時刻の
+  wall-clock で進行する」説とは両立せず、**animation の
+  進行が初回 paint（可視化）を契機としている**ことを示す。
+  一度再生後は fill-mode both で完成状態を保持する。
+  実読者には「scroll で surface が見え始める → 約 2 秒の
+  entrance → 完成状態が残る」という経路が成立しており、
+  初回表示・登場途中・完成状態の 3 状態全てが設計どおりの
+  構図で提示される
 
 ## v25 初版 still の不備と切り分け（§29.7）
 

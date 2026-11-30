@@ -130,3 +130,14 @@ Issue #1266 / Goal 正本: `docs/visual/three-design-proposals-goal-2026.md`
 - spine + bleed + Melty の「通し文法」は poster-plate と共有するため、
   差異が ground・facet 色運用・HUD/帳簿の文法に十分出るかを
   実画面で検証する。
+
+## Round 3 — rejection feedback and rebuild (Issue #1266)
+
+**Rejection**: cross-comparison showed Activity/Contact and all pages still read as the baseline composition plus per-proposal decoration. Evidence gathering was explicitly not a substitute for design work.
+
+**Decision**: `/activity` and `/contact` were rebuilt as compositions, not reskins — the PageSection/SectionHeading skeleton was abandoned for bespoke spatial structures:
+
+- `/activity` = survey transect: measuring rail with tick tape down every sheet's left edge, instrument readout header, observation board with ranked bars, one transect station per year, end-of-transect close.
+- `/contact` = comms desk: signal panels with status lamps, spec-sheet dl, and the route set as a mono readout line.
+
+Same models and honest-state vocabulary; no facts re-derived.

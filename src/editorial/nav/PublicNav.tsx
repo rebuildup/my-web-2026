@@ -201,6 +201,9 @@ export function PublicNav({ currentPath }: PublicNavProps = {}) {
 		<nav
 			aria-label={NAV_LABEL_TEXT}
 			className={css({
+				borderBlockStartWidth: '3px',
+				borderBlockStartStyle: 'double',
+				borderBlockStartColor: 'border.strong',
 				borderBlockEndWidth: '1px',
 				borderBlockEndColor: 'border.subtle',
 				borderBlockEndStyle: 'solid',
@@ -241,6 +244,12 @@ export function PublicNav({ currentPath }: PublicNavProps = {}) {
 						fontWeight: '700',
 						letterSpacing: '-0.02em',
 						color: 'text.default',
+						borderWidth: '1px',
+						borderStyle: 'solid',
+						borderColor: 'border.strong',
+						borderRadius: '0',
+						paddingInline: '2',
+						paddingBlock: '1',
 						// The wordmark is a link, and `text.accent` is ink now
 						// (Issue #887): an underline is the affordance. It uses the
 						// heading carve-out — the decoration is held back to the
@@ -424,7 +433,8 @@ function NavLink({ item, isActive, onNavigate, variant = 'desktop' }: NavLinkPro
 				gap: '2',
 				fontFamily: 'sans',
 				fontSize: isMobile ? 'md' : 'sm',
-				fontWeight: isActive ? '700' : '600',
+				fontWeight: isActive ? '800' : '600',
+				letterSpacing: '0.02em',
 				color: isActive ? 'text.default' : 'text.muted',
 				// Direction B (Issue #887): a nav link is ink on an achromatic
 				// ground, so the underline is what says "interactive", and the
@@ -443,7 +453,10 @@ function NavLink({ item, isActive, onNavigate, variant = 'desktop' }: NavLinkPro
 				borderRadius: isMobile ? 'md' : '0',
 				transition: 'color 120ms ease',
 				...(!isMobile && {
-					_hover: { color: 'text.default', textDecorationThickness: '2px' },
+					_hover: { color: 'text.default', textDecorationThickness: '3px' },
+					...(isActive && {
+						textDecorationThickness: '3px',
+					}),
 				}),
 				...(isMobile && {
 					_hover: { backgroundColor: 'bg.surface', textDecorationThickness: '2px' },

@@ -1,6 +1,5 @@
 import { css, cx } from '../../../styled-system/css';
 import { Stack, listResetClassName } from '../../editorial/primitives/Flow';
-import { Grid, GridItem } from '../../editorial/primitives/Grid';
 import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
 import { PageSection } from '../../editorial/primitives/PageSection';
 import { SectionHeading } from '../../editorial/primitives/SectionHeading';
@@ -202,27 +201,6 @@ const rowIndexClassName = /* @__PURE__ */ css({
 	letterSpacing: '0.08em',
 });
 
-/**
- * Issue #1135 — the facts column.
- *
- * The measured facts move to their own column, separated by a
- * vertical hairline, so the row reads as ONE record with a name and
- * a set of measurements instead of a name with a small table
- * hanging under it. On mobile the columns stack and the hairline
- * goes with them — a rule that separates two stacked blocks would
- * draw a false relationship.
- */
-const factsColumnClassName = /* @__PURE__ */ css({
-	// The vertical rule uses the `border-left` SHORTHAND: the CSS
-	// vocabulary gate (quality/css-standards.json) knows the shorthand
-	// and `border-left-color`, and rejects the `border-left-width` /
-	// `border-left-style` longhands Panda would emit from the
-	// longhand props.
-	borderLeft: { base: 'none', md: '1px solid' },
-	borderLeftColor: 'border.subtle',
-	paddingInlineStart: { base: '0', md: '6' },
-});
-
 const rowHeaderClassName = /* @__PURE__ */ css({
 	display: 'flex',
 	flexWrap: 'wrap',
@@ -250,12 +228,16 @@ const statusClassName = /* @__PURE__ */ css({
 });
 
 const metaListClassName = /* @__PURE__ */ css({
-	display: 'grid',
-	gridTemplateColumns: { base: '1fr', md: '7rem 1fr' },
-	columnGap: '4',
+	display: 'flex',
+	flexWrap: 'wrap',
+	columnGap: '6',
 	rowGap: '1',
 	margin: '0',
-	marginBlockStart: '4',
+	marginBlockStart: '3',
+	paddingBlockStart: '3',
+	borderTopWidth: '1px',
+	borderTopStyle: 'dashed',
+	borderTopColor: 'border.subtle',
 	fontFamily: 'sans',
 	fontSize: 'sm',
 	lineHeight: '1.6',
@@ -263,6 +245,7 @@ const metaListClassName = /* @__PURE__ */ css({
 
 const metaLabelClassName = /* @__PURE__ */ css({
 	color: 'text.muted',
+	marginInlineEnd: '2',
 	fontVariantNumeric: 'tabular-nums',
 });
 
@@ -414,44 +397,42 @@ function ProjectRow({ project, today, changed, reducedMotion, grouped, index }: 
 			    right, separated by a hairline. Before, every fact sat
 			    under its own name in a narrow label/value grid, and the
 			    section read as a stack of identical blocks. */}
-			<Grid template="12" gap="4" columnGap={{ base: '4', md: '6' }}>
-				<GridItem span={1} className={rowIndexClassName} aria-hidden="true">
+			{/* Issue #1266 round 3 (field-ledger) — the record is a
+			    register entry, not a two-column card: the head line
+			    carries index, name, level and link on one baseline,
+			    the status sentence follows, and the measured facts
+			    close the entry as an inline field register. */}
+			<div
+				className={css({
+					display: 'flex',
+					alignItems: 'baseline',
+					gap: { base: '3', md: '5' },
+					flexWrap: 'wrap',
+				})}
+			>
+				<span className={rowIndexClassName} aria-hidden="true">
 					{String(index).padStart(2, '0')}
-				</GridItem>
-				{/* Issue #1279 — a record with no measured facts must not
-				    keep the hairline column: the border belongs to the
-				    facts, so the column is rendered only when a fact
-				    exists, and the name column takes the freed measure. */}
-				<GridItem span={{ base: 12, md: rows.length > 0 ? 5 : 11 }} start={{ base: 1, md: 2 }}>
-					<div className={rowHeaderClassName}>
-						<Heading className={nameClassName}>{project.name}</Heading>
-						{!grouped && level ? (
-							<span data-testid="home-current-project-level" className={levelTagClassName}>
-								{WEIGHT_LEVEL_LABELS[level.value]}
-							</span>
-						) : null}
-						{changed ? <ChangeMarker reducedMotion={reducedMotion} /> : null}
-					</div>
-					<p lang="ja" className={statusClassName}>
-						{project.statusJa}
-					</p>
-					{project.link ? (
-						<a href={project.link.href} className={linkClassName}>
-							<span>{project.link.label}</span>
-							<MaterialSymbol d={ARROW_FORWARD_PATH} size={16} />
-						</a>
+				</span>
+				<div className={rowHeaderClassName}>
+					<Heading className={nameClassName}>{project.name}</Heading>
+					{!grouped && level ? (
+						<span data-testid="home-current-project-level" className={levelTagClassName}>
+							{WEIGHT_LEVEL_LABELS[level.value]}
+						</span>
 					) : null}
-				</GridItem>
-				{rows.length > 0 ? (
-					<GridItem
-						span={{ base: 12, md: 6 }}
-						start={{ base: 1, md: 7 }}
-						className={factsColumnClassName}
-					>
-						<ProjectFacts rows={rows} />
-					</GridItem>
+					{changed ? <ChangeMarker reducedMotion={reducedMotion} /> : null}
+				</div>
+				{project.link ? (
+					<a href={project.link.href} className={linkClassName}>
+						<span>{project.link.label}</span>
+						<MaterialSymbol d={ARROW_FORWARD_PATH} size={16} />
+					</a>
 				) : null}
-			</Grid>
+			</div>
+			<p lang="ja" className={statusClassName}>
+				{project.statusJa}
+			</p>
+			{rows.length > 0 ? <ProjectFacts rows={rows} /> : null}
 		</li>
 	);
 }

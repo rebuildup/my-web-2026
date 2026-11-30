@@ -1,4 +1,4 @@
-import { css, cx } from '../../../styled-system/css';
+import { css } from '../../../styled-system/css';
 import { Badge } from '../../editorial/primitives/Badge';
 import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
 import { TextLink } from '../../editorial/primitives/TextLink';
@@ -137,58 +137,60 @@ export function CareerTimeline({ entries }: CareerTimelineProps) {
 		);
 	}
 	return (
-		<Stack as="ol" gap="0" className={cx(listResetClassName, rail)}>
+		<div className={rail}>
 			<span className={railLine} aria-hidden="true" />
-			{entries.map((entry, index) => {
-				const roomNo = `H.${String(index + 1).padStart(2, '0')}`;
-				const verified = entry.verification.status === 'verified';
-				const statusLabel = verified
-					? KIND_LABELS[entry.kind]
-					: `${KIND_LABELS[entry.kind]} · ${VERIFICATION_STATUS_LABELS[entry.verification.status] ?? entry.verification.status}`;
-				return (
-					<li key={entry.id} className={piece}>
-						<span className={hanger} aria-hidden="true" />
-						<div>
-							<span className={dateStyle}>{entry.dateLabel}</span>
-							<span className={roomStyle}>{roomNo} / HISTORY CORRIDOR</span>
-						</div>
-						<div>
-							<h3 className={titleStyle}>{entry.title}</h3>
-							{entry.summary ? <p className={summaryStyle}>{entry.summary}</p> : null}
-							<DidacticLabel
-								title={entry.title}
-								meta={statusLabel}
-								index={`${roomNo} — ${entry.dateLabel}`}
-							/>
-							<Cluster gap="3" className={css({ marginBlockStart: '3' })}>
-								<Badge tone={KIND_TONES[entry.kind]}>{KIND_LABELS[entry.kind]}</Badge>
-								{!verified ? (
-									<Badge tone="neutral">
-										{VERIFICATION_STATUS_LABELS[entry.verification.status] ??
-											entry.verification.status}
-									</Badge>
-								) : null}
-							</Cluster>
-							{entry.sources.length > 0 ? (
-								<Cluster as="p" gap="4" className={css({ margin: '4 0 0' })}>
-									{entry.sources.map((source) => (
-										<TextLink
-											key={source.url}
-											href={source.url}
-											rel={source.url.startsWith('http') ? 'noreferrer' : undefined}
-										>
-											{source.label ?? '出典'}
-										</TextLink>
-									))}
+			<Stack as="ol" gap="0" className={listResetClassName}>
+				{entries.map((entry, index) => {
+					const roomNo = `H.${String(index + 1).padStart(2, '0')}`;
+					const verified = entry.verification.status === 'verified';
+					const statusLabel = verified
+						? KIND_LABELS[entry.kind]
+						: `${KIND_LABELS[entry.kind]} · ${VERIFICATION_STATUS_LABELS[entry.verification.status] ?? entry.verification.status}`;
+					return (
+						<li key={entry.id} className={piece}>
+							<span className={hanger} aria-hidden="true" />
+							<div>
+								<span className={dateStyle}>{entry.dateLabel}</span>
+								<span className={roomStyle}>{roomNo} / HISTORY CORRIDOR</span>
+							</div>
+							<div>
+								<h3 className={titleStyle}>{entry.title}</h3>
+								{entry.summary ? <p className={summaryStyle}>{entry.summary}</p> : null}
+								<DidacticLabel
+									title={entry.title}
+									meta={statusLabel}
+									index={`${roomNo} — ${entry.dateLabel}`}
+								/>
+								<Cluster gap="3" className={css({ marginBlockStart: '3' })}>
+									<Badge tone={KIND_TONES[entry.kind]}>{KIND_LABELS[entry.kind]}</Badge>
+									{!verified ? (
+										<Badge tone="neutral">
+											{VERIFICATION_STATUS_LABELS[entry.verification.status] ??
+												entry.verification.status}
+										</Badge>
+									) : null}
 								</Cluster>
-							) : null}
-							{/* `verification.note` is an internal review record
+								{entry.sources.length > 0 ? (
+									<Cluster as="p" gap="4" className={css({ margin: '4 0 0' })}>
+										{entry.sources.map((source) => (
+											<TextLink
+												key={source.url}
+												href={source.url}
+												rel={source.url.startsWith('http') ? 'noreferrer' : undefined}
+											>
+												{source.label ?? '出典'}
+											</TextLink>
+										))}
+									</Cluster>
+								) : null}
+								{/* `verification.note` is an internal review record
 							    (it names repo modules), so it is deliberately NOT
 							    rendered — only the status badge above is public. */}
-						</div>
-					</li>
-				);
-			})}
-		</Stack>
+							</div>
+						</li>
+					);
+				})}
+			</Stack>
+		</div>
 	);
 }

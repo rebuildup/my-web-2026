@@ -1334,6 +1334,10 @@ export function renderVitalsSvg(model: StatsSurfaceModel, opts: { grid?: boolean
 	const heroValue = (v: number | null): { text: string; missing: boolean } =>
 		v === null ? { text: '—', missing: true } : { text: v.toLocaleString('en-US'), missing: false };
 
+	// a unit that cannot fit beside its numeral inside a mobile
+	// column drops to its own line — schema-bounded values (up to
+	// 10M contributions) must never push past the 400px canvas edge
+	let unitWrap = false;
 	if (spec.mobile) {
 		// 400px re-grid: the two hero figures share one row — each
 		// owns half the content width, units tuck beside the numeral
@@ -1380,10 +1384,18 @@ export function renderVitalsSvg(model: StatsSurfaceModel, opts: { grid?: boolean
 				mono: g.mono,
 				anim: anim('rise', 0.14 + gi * 0.08),
 			});
+			const unitW = flowWidth(g.unit, TT.label.size);
 			const unitX = nx + flowWidth(hv.text, TT.heroNum.size) * 1.12 + SPACE.s4;
-			s += bandText(spec, 'label', unitX, numY, T.muted, g.unit, {
-				anim: anim('fade', 0.3 + gi * 0.08),
-			});
+			if (unitX + unitW <= m + w - SPACE.s2) {
+				s += bandText(spec, 'label', unitX, numY, T.muted, g.unit, {
+					anim: anim('fade', 0.3 + gi * 0.08),
+				});
+			} else {
+				unitWrap = true;
+				s += bandText(spec, 'label', nx, snap(spec, numY + TT.label.lh), T.muted, g.unit, {
+					anim: anim('fade', 0.3 + gi * 0.08),
+				});
+			}
 		});
 	} else {
 		// desktop: streak owns the left half, contributions the right —
@@ -1472,7 +1484,7 @@ export function renderVitalsSvg(model: StatsSurfaceModel, opts: { grid?: boolean
 
 	// hairline just under the hero figures' units — the totals strip
 	// reads as a separate information unit, not a continuation
-	const divY = snap(spec, numY + 12);
+	const divY = snap(spec, numY + (unitWrap ? TT.label.lh + 6 : 12));
 	s += `<line x1="${m}" y1="${divY}" x2="${m + w}" y2="${divY}" stroke="${T.line}" opacity="0.7"${motionAttrs({ role: 'fade', delay: 0.55 })}/>`;
 
 	// output totals — one uniform strip (commits / PRs / issues / stars)
@@ -1503,21 +1515,34 @@ export function renderVitalsSvg(model: StatsSurfaceModel, opts: { grid?: boolean
 		const parts: string[] = [];
 		if (proj !== null) parts.push(`${proj.toLocaleString('en-US')} contributed projects`);
 		if (pst !== null) parts.push(`${pst.toLocaleString('en-US')} stars`);
+		const footTxt = parts.join(' · ');
 		const ly = snap(spec, bottom + SPACE.s4);
 		s += lucide('git-fork', m + ICON.sm / 2, iconCenterY(ly, TT.label.size), ICON.sm, T.faint, {
 			role: 'fade',
 			delay: 1.1,
 		});
-		s += bandText(spec, 'label', m + ICON.sm + SPACE.s2, ly, T.muted, parts.join(' · '), {
+		s += bandText(spec, 'label', m + ICON.sm + SPACE.s2, ly, T.muted, footTxt, {
 			anim: { role: 'fade', delay: 1.12 },
 		});
+		// unbounded participated counts can push the footnote into the
+		// right-aligned rank caption — drop the rank to its own line
+		// rather than let the estimates overlap on the 400px canvas
+		let rankY = ly;
 		if (rankTxt) {
-			s += bandText(spec, 'caption', m + w, ly, T.faint, rankTxt, {
+			const footX = m + ICON.sm + SPACE.s2;
+			const sameLine =
+				footX +
+					flowWidth(footTxt, TT.label.size) +
+					SPACE.s4 +
+					flowWidth(rankTxt, TT.caption.size) <=
+				m + w;
+			if (!sameLine) rankY = snap(spec, ly + TT.caption.lh + SPACE.s1);
+			s += bandText(spec, 'caption', m + w, rankY, T.faint, rankTxt, {
 				anchor: 'end',
 				anim: { role: 'fade', delay: 1.14 },
 			});
 		}
-		bottom = snap(spec, ly + SPACE.s2);
+		bottom = snap(spec, Math.max(ly, rankY) + SPACE.s2);
 	} else if (rankTxt) {
 		const ly = snap(spec, bottom + SPACE.s4);
 		s += bandText(spec, 'caption', m + w, ly, T.faint, rankTxt, {

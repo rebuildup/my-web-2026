@@ -280,7 +280,7 @@ describe('GET /vitals', () => {
 		} as never);
 		expect(res.status).toBe(200);
 		const body = await res.text();
-		expect(body).toContain('12 contributed projects');
+		expect(body).toContain('12 contributed repos');
 		expect(body).toContain('60 stars');
 		// The scope note must not read as a second metric lane.
 		expect(body).not.toContain('PARTICIPATED');
@@ -299,7 +299,7 @@ describe('GET /vitals', () => {
 		} as never);
 		expect(res.status).toBe(200);
 		const body = await res.text();
-		expect(body).not.toContain('contributed projects');
+		expect(body).not.toContain('contributed repos');
 		expect(body).not.toContain('PARTICIPATED');
 	});
 });

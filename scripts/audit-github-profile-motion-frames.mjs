@@ -60,7 +60,7 @@ const page = await browser.newPage();
 let totalIssues = 0;
 
 for (const f of files) {
-	await page.goto('file://' + join(dir, f));
+	await page.goto(`file://${join(dir, f)}`);
 	const res = await page.evaluate((fractions) => {
 		const svg = document.querySelector('svg');
 		const anims = document.getAnimations();
@@ -79,7 +79,7 @@ for (const f of files) {
 				const r = t.getBoundingClientRect();
 				return {
 					txt: (t.textContent || '').slice(0, 24),
-					opacity: parseFloat(cs.opacity) * (cs.visibility === 'hidden' ? 0 : 1),
+					opacity: Number.parseFloat(cs.opacity) * (cs.visibility === 'hidden' ? 0 : 1),
 					x: (r.left - svgRect.left) / sx,
 					y: (r.top - svgRect.top) / sy,
 					w: r.width / sx,

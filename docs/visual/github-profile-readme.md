@@ -1596,21 +1596,35 @@ bands.ts` ほか）へ実装した（PR #1401、release-0-20-0）。
   しない。§27 契約（once・`animation-fill-mode:both`・
   reduced-motion 宣言）を維持
 
-#### 受入条件との対応（fixture 実データ、viewBox 実測）
+#### 受入条件との対応（viewBox 実測）
+
+fixture 実データ（`bands.test.ts` と同一）:
 
 | surface | desktop | mobile | v0.19.0 desktop | v0.19.0 mobile |
 |---|---|---|---|---|
 | identity | 800×140 | 400×196 | 800×152 | 400×188 |
-| vitals | 800×204 | 400×260 | 800×196 | 400×240 |
+| vitals | 800×196 | 400×228 | 800×196 | 400×240 |
 | top-langs | 800×156 | 400×232 | 800×148 | 400×216 |
 | activity-map | 800×368 | 400×452 | 800×416 | 400×544 |
-| **計** | **800×868** | **400×1,140** | 800×912 | 400×1,188 |
+| **計** | **800×860** | **400×1,108** | 800×912 | 400×1,188 |
 
-- **コンパクトさ**: desktop 計 868px ≤ §29.5 baseline 1,004px
-  （および v0.19.0 実測 912px）を下回る。mobile 計 1,140px も
-  v0.19.0 実測 1,188px を下回る。vitals mobile は footnote/rank
-  の衝突回避 wrap（CodeRabbit #1402 指摘対応、PR #1403）で
-  236→260px に増分したが総量はなお baseline 以下
+production D1 snapshot 実データ（2026-11-30 取得の
+`github_stats_snapshot` / `github_activity_snapshot` /
+`discord_presence_snapshot` を v0.19.0 ops checkout と本実装の
+両 renderer に通した同一データ比較）:
+
+| | v0.19.0 | proposal H | 差 |
+|---|---|---|---|
+| desktop 計 | 956px | **952px** | −4 |
+| mobile 計 | 1,188px | **1,172px** | −16 |
+
+- **コンパクトさ**: desktop 計は §29.5 baseline 1,004px を下回り、
+  同一実データ比較でも v0.19.0 を下回る。mobile 計も同一実
+  データ比較で v0.19.0 を下回る。vitals mobile は rank caption
+  と footnote の衝突回避（CodeRabbit #1402 指摘対応、PR #1403）
+  の過程で participated footnote を `contributed repos` に短縮し
+  同一行配置を回復、strip→footnote の gap を s4→s2 に詰めて
+  260→228px に収束させた
 - **造形品質**: heroNum 大数字・rank arc・scope small-multiples・
   avatar seal ring 等、情報単位が形を持つ構成。局所修正の
   積み重ねではなく構図として再設計

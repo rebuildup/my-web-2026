@@ -265,6 +265,13 @@
 			"skillPath": "skills/quality-gate/SKILL.md",
 			"computedHash": "24891979677445657b590a6b319c5df47380bbc2d0dac2bdaee16c0437486da7"
 		},
+		"resource-efficiency": {
+			"source": "rebuildup/aude-skills",
+			"ref": "v0.14.2",
+			"sourceType": "github",
+			"skillPath": "skills/resource-efficiency/SKILL.md",
+			"computedHash": "63f00f8b22a0e90fda86208c753770dc4664071242c993051c309beb2573d708"
+		},
 		"responsive-design": {
 			"source": "rebuildup/design-skills",
 			"ref": "v0.7.1",
@@ -309,10 +316,10 @@
 		},
 		"skill-selection": {
 			"source": "rebuildup/aude-skills",
-			"ref": "v0.14.1",
+			"ref": "v0.14.2",
 			"sourceType": "github",
 			"skillPath": "skills/skill-selection/SKILL.md",
-			"computedHash": "4f77d9fa0aa29b0ed3c7ee33e8e27b5d98a84d073c0abb38f8df48fc0512f37b"
+			"computedHash": "7c42de2a174b9a25a8cfcff6ec688c7925326dd39858d82f3d2bbe2388a03993"
 		},
 		"system-quality": {
 			"source": "rebuildup/aude-skills",

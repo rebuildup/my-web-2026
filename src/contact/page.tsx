@@ -187,11 +187,20 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 				<section className={desk} aria-labelledby="channels-heading">
 					<Container>
 						<span className={deskTag}>COUNTER · DIRECTORY</span>
+						{/* COUNTER.01 — the tenant board: a wall label band
+						    closes on a picture rail; each channel is a row
+						    on the directory board below. */}
 						<div
 							className={css({
-								display: 'grid',
-								gridTemplateColumns: { base: '1fr', lg: '4fr 8fr' },
-								gap: { base: '8', lg: '12' },
+								display: 'flex',
+								flexWrap: 'wrap',
+								justifyContent: 'space-between',
+								alignItems: 'end',
+								gap: { base: '6', lg: '12' },
+								paddingBlockEnd: '6',
+								borderBlockEndWidth: '1px',
+								borderBlockEndStyle: 'solid',
+								borderBlockEndColor: 'border.strong',
 							})}
 						>
 							<div>
@@ -205,29 +214,39 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 								>
 									現在利用可能な channel
 								</h2>
+							</div>
+							<div className={css({ maxWidth: '40rem' })}>
 								<p
 									className={css({
 										...bodySansMdReset,
-										marginBlockStart: '4',
 										color: 'text.muted',
-										maxWidth: '30rem',
+										paddingBlockEnd: '2',
 									})}
 								>
 									各 channel には用途を明示しています。掲載中の channel
 									は実在が確認されたものです。最終確認から時間が経過した channel
 									には要再検証の注記を付けています。
 								</p>
+								<p
+									className={css({
+										...noteMonoSm,
+										fontVariantNumeric: 'tabular-nums',
+										color: 'text.muted',
+									})}
+								>
+									TENANTS — {channels.length} CHANNEL{channels.length === 1 ? '' : 'S'} ON THE BOARD
+								</p>
 							</div>
-							<div>
-								{empty ? (
-									<EmptyState unverifiable={unverifiableCount > 0} />
-								) : (
-									<>
-										{channels.some((ch) => ch.audit === 'due') ? <AuditDueNotice /> : null}
-										<DirectoryBoard channels={channels} />
-									</>
-								)}
-							</div>
+						</div>
+						<div className={css({ marginBlockStart: '8' })}>
+							{empty ? (
+								<EmptyState unverifiable={unverifiableCount > 0} />
+							) : (
+								<>
+									{channels.some((ch) => ch.audit === 'due') ? <AuditDueNotice /> : null}
+									<DirectoryBoard channels={channels} />
+								</>
+							)}
 						</div>
 					</Container>
 				</section>
@@ -240,20 +259,30 @@ function DirectoryBoard({ channels }: { channels: readonly PublicContactChannel[
 	return (
 		<div
 			data-testid="contact-channels"
-			className={css({
-				display: 'grid',
-				gridTemplateColumns: { base: '1fr', md: 'repeat(2, 1fr)' },
-				gap: '4',
-			})}
+			className={cx(
+				counter,
+				css({
+					display: 'grid',
+					gridTemplateColumns: '1fr',
+				}),
+			)}
 		>
 			{channels.map((ch, index) => (
-				<Plaque key={ch.id} channel={ch} index={index + 1} />
+				<Plaque key={ch.id} channel={ch} index={index + 1} last={index === channels.length - 1} />
 			))}
 		</div>
 	);
 }
 
-function Plaque({ channel, index }: { channel: PublicContactChannel; index: number }) {
+function Plaque({
+	channel,
+	index,
+	last,
+}: {
+	channel: PublicContactChannel;
+	index: number;
+	last?: boolean;
+}) {
 	const days = channel.verifiedDaysAgo;
 	const due = channel.audit === 'due';
 	const urlSegments = channel.url.split('/');
@@ -265,16 +294,21 @@ function Plaque({ channel, index }: { channel: PublicContactChannel; index: numb
 				? '検証日が未来です / verification date is in the future'
 				: `${days} 日前に検証 / verified ${days} day${days === 1 ? '' : 's'} ago`;
 	return (
-		<article data-channel-id={channel.id} className={plaque}>
+		<article
+			data-channel-id={channel.id}
+			className={css({
+				display: 'grid',
+				gridTemplateColumns: { base: '1fr', lg: '9rem minmax(0, 1fr) minmax(0, 1.1fr)' },
+				gap: { base: '4', lg: '8' },
+				alignItems: 'start',
+				padding: { base: '5', lg: '6' },
+				borderBlockEndWidth: last ? '0' : '1px',
+				borderBlockEndStyle: 'solid',
+				borderBlockEndColor: 'border.subtle',
+			})}
+		>
 			<span id={`contact-channel-${channel.id}`} className="sr-only" />
-			<header
-				className={css({
-					display: 'flex',
-					alignItems: 'baseline',
-					justifyContent: 'space-between',
-					gap: '3',
-				})}
-			>
+			<div className={css({ display: 'flex', flexDirection: 'column', gap: '2' })}>
 				<span
 					aria-hidden="true"
 					className={css({ ...noteMonoSm, fontFamily: 'mono', color: 'text.muted' })}
@@ -284,7 +318,7 @@ function Plaque({ channel, index }: { channel: PublicContactChannel; index: numb
 				<span className={css({ ...noteMonoSm, fontFamily: 'mono' })}>
 					{due ? 'RE-VERIFY' : 'VERIFIED'}
 				</span>
-			</header>
+			</div>
 			<div>
 				<span lang="ja" className={plaqueTitle}>
 					{channel.label}
@@ -292,31 +326,35 @@ function Plaque({ channel, index }: { channel: PublicContactChannel; index: numb
 				<span lang="en" className={css({ ...noteMonoSm, display: 'block' })}>
 					{channel.labelEn}
 				</span>
+				<p className={css({ ...bodySansMdReset, marginBlockStart: '3' })}>
+					<span lang="ja">用途: {PURPOSE_LABEL_JA[channel.purpose]}</span>
+					<span lang="en"> · {PURPOSE_LABEL_EN[channel.purpose]}</span>
+				</p>
 			</div>
-			<p className={css(bodySansMdReset)}>
-				<span lang="ja">用途: {PURPOSE_LABEL_JA[channel.purpose]}</span>
-				<span lang="en"> · {PURPOSE_LABEL_EN[channel.purpose]}</span>
-			</p>
-			<a
-				href={channel.url}
-				rel="noopener noreferrer"
-				target="_blank"
-				data-testid="contact-channel-link"
-				className={addressLine}
-			>
-				{urlSegments.map((segment, i) => (
-					<Fragment key={`${i}:${segment}`}>
-						{i > 0 ? (
-							<>
-								/
-								<wbr />
-							</>
-						) : null}
-						{segment}
-					</Fragment>
-				))}
-			</a>
-			<span className={smallPrint}>{verifiedLabel}</span>
+			<div>
+				<a
+					href={channel.url}
+					rel="noopener noreferrer"
+					target="_blank"
+					data-testid="contact-channel-link"
+					className={addressLine}
+				>
+					{urlSegments.map((segment, i) => (
+						<Fragment key={`${i}:${segment}`}>
+							{i > 0 ? (
+								<>
+									/
+									<wbr />
+								</>
+							) : null}
+							{segment}
+						</Fragment>
+					))}
+				</a>
+				<span className={cx(smallPrint, css({ display: 'block', marginBlockStart: '2' }))}>
+					{verifiedLabel}
+				</span>
+			</div>
 		</article>
 	);
 }

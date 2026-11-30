@@ -73,7 +73,9 @@ Daily is enough — vitals move slowly. Production runs it via the
 operator-machine launchd job `dev.rebuildup.my-web-2026-github-stats`
 (09:30 and 21:30 JST — the evening slot is the same-day catch-up for
 a failed or missed morning run), mirroring the
-`dev.rebuildup.my-web-2026-github-activity` plist:
+`dev.rebuildup.my-web-2026-github-activity` plist. All sync jobs run
+from the dedicated ops checkout — see
+[`sync-jobs-runtime.md`](sync-jobs-runtime.md) (Issue #1394):
 
 ```sh
 infisical run --env=dev --path=/feeds/github-stats -- \

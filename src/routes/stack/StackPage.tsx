@@ -5,7 +5,6 @@ import { Button } from '../../editorial/primitives/Button';
 import { Container } from '../../editorial/primitives/Container';
 import { Disclosure } from '../../editorial/primitives/Disclosure';
 import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
-import { Split } from '../../editorial/primitives/Grid';
 import { Grid, GridItem } from '../../editorial/primitives/Grid';
 import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
 import { PageSection } from '../../editorial/primitives/PageSection';
@@ -288,7 +287,9 @@ function StackSectionBlock({
 			// bands break the uniform two-column wall into positional
 			// groups without adding hue. The closing band stays
 			// `inverse`, outside this rhythm.
-			tone={index % 2 === 0 ? 'sunken' : 'ground'}
+			// Proposal C (the venue) — workshop floors: benches get
+			// alternating floor tones like rooms off the corridor.
+			tone={index % 2 === 0 ? 'sunken' : 'raised'}
 		>
 			<SectionHeading
 				id={`stack-section-${section.id}`}
@@ -299,7 +300,7 @@ function StackSectionBlock({
 			/>
 			<Stack
 				as="ul"
-				gap="0"
+				gap="6"
 				data-testid={`stack-items-${section.id}`}
 				className={cx(listResetClassName, css({ marginBlockStart: '10' }))}
 			>
@@ -313,30 +314,52 @@ function StackSectionBlock({
 
 function StackItemRow({ item }: { item: StackItemView }) {
 	return (
-		<Split as="li" rowGap="4" separated data-testid={`stack-item-${item.id}`}>
-			<div
+		/* Proposal C — each tool sits in its own display case on the
+		   bench: a framed panel with the piece name at display scale
+		   and its spec (version) lettered beside it. */
+		<li data-testid={`stack-item-${item.id}`} className={css({ listStyle: 'none' })}>
+			<article
 				className={css({
 					display: 'flex',
 					flexDirection: 'column',
-					gap: '2',
-					alignItems: 'flex-start',
-					minWidth: '0',
+					gap: '4',
+					padding: '8',
+					borderWidth: '1px',
+					borderStyle: 'solid',
+					borderColor: 'border.strong',
+					background: 'bg.surface',
 				})}
 			>
-				<h3
+				<header
 					className={css({
-						margin: '0',
-						fontFamily: 'sans',
-						fontSize: 'lg',
-						fontWeight: '700',
-						color: 'text.default',
+						display: 'flex',
+						flexWrap: 'wrap',
+						alignItems: 'baseline',
+						gap: '4',
+						paddingBlockEnd: '4',
+						borderBlockEndWidth: '1px',
+						borderBlockEndStyle: 'solid',
+						borderBlockEndColor: 'border.subtle',
 					})}
 				>
-					{item.name}
-				</h3>
-				<VersionBadge version={item.version} />
-			</div>
-			<Stack gap="3" className={css({ minWidth: '0' })}>
+					<h3
+						className={css({
+							margin: '0',
+							fontFamily: 'heading',
+							fontSize: '2xl',
+							fontWeight: '700',
+							letterSpacing: '-0.02em',
+							color: 'text.default',
+						})}
+					>
+						{item.name}
+					</h3>
+					<VersionBadge version={item.version} />
+				</header>
+				<div className={css(vStackGap1)} data-testid={`stack-reason-${item.id}`}>
+					<span className={css(eyebrowMonoXs)}>Didactic · 採用理由</span>
+					<p className={css(bodySansSmLoose)}>{item.reason}</p>
+				</div>
 				<p
 					className={css({
 						margin: '0',
@@ -348,15 +371,7 @@ function StackItemRow({ item }: { item: StackItemView }) {
 				>
 					{item.responsibility}
 				</p>
-				{/* Issue #1320 — the 採用理由 is the page's decision
-				    content, not a footnote: it gets a mono eyebrow label
-				    and default-ink body copy instead of the muted note
-				    style, so the reason reads before the evidence
-				    links rather than after them. */}
-				<div className={css(vStackGap1)} data-testid={`stack-reason-${item.id}`}>
-					<span className={css(eyebrowMonoXs)}>採用理由</span>
-					<p className={css(bodySansSmLoose)}>{item.reason}</p>
-				</div>
+				<Stack gap="3" className={css({ minWidth: '0' })}>
 				{item.settings !== undefined && item.settings.length > 0 ? (
 					// Issue #1297 — the biome.json dump is reference data,
 					// not narrative: it collapses behind a Disclosure so
@@ -427,7 +442,8 @@ function StackItemRow({ item }: { item: StackItemView }) {
 					</Cluster>
 				) : null}
 			</Stack>
-		</Split>
+			</article>
+		</li>
 	);
 }
 

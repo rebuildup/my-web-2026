@@ -16,7 +16,7 @@ Goal 正本: `docs/visual/three-design-proposals-goal-2026.md`（PR #1400 / comm
 
 ## 証拠の構成
 
-> **2026-11-30 第2ラウンド再撮影**: 初回提出は「大半のページが baseline と構造的に同一」として差し戻し（AC-01〜03/06/08 未達）。全15ルートのページ内構成を案別文法で再構成し（詳細は `comparison.md` §0 の第2ラウンド注記）、本ディレクトリの静止画・contact sheet・cross-proposal 一覧は**再構成後のコードで全量撮り直し**。動画（Home 3本 + A Portfolio）は flagship 面が前ラウンドから不変のため再利用。`/tools` 一覧カード・portfolio 詳細 prose・残り共有参照ページにも案別内装文法（PL-nn / E-nn / PIECE nn）を適用済み。
+> **2026-11-30 第2ラウンド再撮影**: 初回提出は「大半のページが baseline と構造的に同一」として差し戻し（AC-01〜03/06/08 未達）。全15ルートのページ内構成を案別文法で再構成し（詳細は `comparison.md` §0 の第2ラウンド注記）、本ディレクトリの静止画・contact sheet・cross-proposal 一覧は**再構成後のコードで全量撮り直し**。動画も**再構成後のコードで全6本を再撮影**（Home 3本 + Portfolio 3本、desktop WebM/VP9）。`/tools` 一覧カード・portfolio 詳細 prose・残り共有参照ページにも案別内装文法（PL-nn / E-nn / PIECE nn）を適用済み。
 
 - `cross-proposal-firstview-desktop-light.webp` — **15 ルート × 4 構成の first-view 一覧**（desktop light）。最初に見るべき比較資料。
 - `<proposal>/first-view/` — 各条件の viewport 相当を上端から切り出した原寸 first-view（WebP）。
@@ -24,9 +24,9 @@ Goal 正本: `docs/visual/three-design-proposals-goal-2026.md`（PR #1400 / comm
 - `<proposal>/contact-sheet-{desktop,mobile}-{light,dark}.webp` — 案ごとの first-view contact sheet。
 - `<proposal>/manifest.json` — 撮影条件・commit・ファイル一覧（`recapturedAt`/`recaptureNote` 参照）。
 - `videos/` — 実スクロール録画（通常モーション、desktop 1280×800 WebM、VP9）。収録内容:
-  - `<proposal>-home.webm` — 3案すべて。Home の下スクロール→逆スクロール→先頭復帰までの全行程（撮影環境の都合で尺が長い。内容は実ページの連続したスクロール）。
-  - `poster-plate-portfolio.webm` — A の Portfolio スクロール。
-  - **未収録**: B/C の Portfolio 動画は dev+remote-bindings 環境下の screencast でレンダラが不安定となり、規定時間内に完走できなかった（静止画マトリクスで同面を補完）。mobile 動画・baseline 動画も未実施。
+  - `<proposal>-home.webm` — 3案すべて。Home の下スクロール→逆スクロールの実ページ連続録画（poster-plate は前回同様長尺、他は 15〜22 秒の連続スクロール）。
+  - `<proposal>-portfolio.webm` — 3案すべて。Portfolio 一覧のスクロール録画（17〜21 秒）。
+  - **未収録**: mobile 動画・baseline 動画・detail/about/stack 等の追加シーン録画は未実施（静止画マトリクスで補完）。
 - `consent/<proposal>/consent-first-visit--{desktop,mobile}-light.png` — **初回訪問（同意未選択）状態**の記録。AC-06.2 の「初回同意表示は別に記録」に対応。
 - `comparison.md` — 採用判断用の比較資料（AC-06.6）。強み/弱み/訴求/運用負担/推奨。
 
@@ -73,4 +73,4 @@ Goal 正本: `docs/visual/three-design-proposals-goal-2026.md`（PR #1400 / comm
 - 全量 `vitest run` の再実行（修正後の完全グリーン確認）は未実施。
 - モバイル実機・支援技術（スクリーンリーダー実走）は未実施。a11y は既存契約テスト + reduced-motion 静止画で代替。
 - 性能計測（LCP/CLS の定量値）は未計測 — 3 案とも同一データ・同一素材で、構造差は CSS/DOM のみ。
-- 動画は Home / Portfolio の desktop スクロール 2 本/案。全ルート・全入力操作の録画は未実施（AC-05 の主要経路はカバー、残りは静止画マトリクスで補完）。mobile 動画・baseline 動画は未実施。
+- 動画は Home / Portfolio の desktop スクロール 2 本/案（計6本、全て再構成後コードで撮影）。全ルート・全入力操作の録画は未実施（AC-05 の主要経路はカバー、残りは静止画マトリクスで補完）。mobile 動画・baseline 動画は未実施。

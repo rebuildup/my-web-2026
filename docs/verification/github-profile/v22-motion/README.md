@@ -93,11 +93,27 @@ harness の画素 diff で確認した。
 `prefers-reduced-motion` が評価されないのは SVG 仕様上の既知
 挙動であり、宣言を削除したり inline style へ逃がしたりはしない。
 
+## 途中状態の幾何監査（#1393 §29.5 受入条件）
+
+静止状態の getBBox 監査は最終形状しか見えず、CSS transform /
+opacity で移動する途中フレームの canvas 脱出・テキスト衝突を
+検出できない。`scripts/audit-github-profile-motion-frames.mjs`
+（`pnpm run audit:github-profile-motion-frames`）は各 variant の
+committed SVG を top-level document として開き、全 CSS animation
+を最長 duration の 0 / 15 / 30 / 50 / 70 / 85 / 100% に一時停止
+させ、`getBoundingClientRect()`（transform 込み）で text の
+canvas overflow と可視要素間 overlap（opacity > 0.4 のみ計測）
+を検査する。
+
+2026-11-30 実施: **16/16 variant × 7 時点で issues=0**
+（overflow・overlap ともになし）。
+
 ## 再現
 
 ```bash
 node scripts/capture-github-profile-motion.mjs          # フル撮影 + evidence 更新
 node scripts/capture-github-profile-motion.mjs --check  # assert のみ（書き込みなし）
+pnpm run audit:github-profile-motion-frames             # 途中状態の幾何監査
 ```
 
 依存: repo の `vite` / `@playwright/test` / `sharp`（いずれも

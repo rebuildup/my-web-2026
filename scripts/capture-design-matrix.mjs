@@ -118,7 +118,10 @@ async function settleLazyAssets(page) {
 		window.scrollTo(0, 0);
 		await Promise.all(
 			[...document.images].map((img) =>
-				img.decode ? img.decode().catch(() => undefined) : Promise.resolve(),
+				Promise.race([
+					img.decode ? img.decode().catch(() => undefined) : Promise.resolve(),
+					new Promise((resolve) => setTimeout(resolve, 8_000)),
+				]),
 			),
 		);
 	});

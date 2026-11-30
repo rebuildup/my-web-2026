@@ -163,7 +163,11 @@ for (const v of VARIANTS) {
 		// before/after comparisons share one condition.
 		await page.waitForTimeout(2000);
 		for (const s of await harvestSurfaces()) {
-			if (!surfaces.has(s.key)) surfaces.set(s.key, s);
+			// Always overwrite: lazy content above a surface can shift
+			// its document position between tiles, so the last settled
+			// layout is the one the stitched still must be measured
+			// against.
+			surfaces.set(s.key, s);
 		}
 		const f = join(TILES, `tile-${v.name}-${String(tileIndex++).padStart(2, '0')}.png`);
 		await page.screenshot({ path: f });
@@ -171,6 +175,9 @@ for (const v of VARIANTS) {
 		if (y + viewportH >= scrollHeight) break;
 		y = Math.min(y + viewportH, scrollHeight - viewportH);
 	}
+	// Final harvest after the last settle: the rects used for the ink
+	// check must reflect the finished layout, not an earlier tile.
+	for (const s of await harvestSurfaces()) surfaces.set(s.key, s);
 	// Composite tiles at device pixels: tile top = scrollY * DSF.
 	const canvasH = Math.round(scrollHeight * DSF);
 	const composites = [];
@@ -211,17 +218,38 @@ for (const v of VARIANTS) {
 			surfaceInk[key] = { inkRatio: 0, error: 'rect outside canvas' };
 			continue;
 		}
+		// Reference background = average of the four corner pixels just
+		// inside the rect. Ink = pixels whose max per-channel distance
+		// from that background exceeds the threshold. A blank surface
+		// (entrance animations at opacity 0) shows only its uniform
+		// background in BOTH themes — counting "dark pixels" as ink
+		// would pass an empty dark surface, so theme-aware background
+		// subtraction is required.
+		const corner = [
+			[x0 + 2, y0 + 2],
+			[x0 + rw - 3, y0 + 2],
+			[x0 + 2, y0 + rh - 3],
+			[x0 + rw - 3, y0 + rh - 3],
+		];
+		const bg = [0, 0, 0];
+		for (const [cx, cy] of corner) {
+			const idx = (cy * stillW + cx) * stillInfo.channels;
+			bg[0] += stillData[idx];
+			bg[1] += stillData[idx + 1];
+			bg[2] += stillData[idx + 2];
+		}
+		for (let i = 0; i < 3; i++) bg[i] = Math.round(bg[i] / corner.length);
 		let ink = 0;
 		let total = 0;
 		for (let yy = y0; yy < y0 + rh; yy += 2) {
 			for (let xx = x0; xx < x0 + rw; xx += 2) {
 				const idx = (yy * stillW + xx) * stillInfo.channels;
-				const R = stillData[idx];
-				const G = stillData[idx + 1];
-				const B = stillData[idx + 2];
-				const mx = Math.max(R, G, B);
-				const mn = Math.min(R, G, B);
-				if (mx < 235 || mx - mn > 30) ink++;
+				const d = Math.max(
+					Math.abs(stillData[idx] - bg[0]),
+					Math.abs(stillData[idx + 1] - bg[1]),
+					Math.abs(stillData[idx + 2] - bg[2]),
+				);
+				if (d > 30) ink++;
 				total++;
 			}
 		}

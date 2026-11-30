@@ -169,7 +169,33 @@ function StackAtlas({ sections }: { readonly sections: readonly StackSectionView
 	);
 }
 
+function orderSections(sections: StackPageData['sections']): StackPageData['sections'] {
+	const rank = (id: string) => {
+		const index = SECTION_ORDER.indexOf(id as (typeof SECTION_ORDER)[number]);
+		return index === -1 ? SECTION_ORDER.length : index;
+	};
+	return [...sections].sort((a, b) => rank(a.id) - rank(b.id));
+}
+
+/**
+ * Issue #1266 round 3 — the venue sequences its wings by visitor path:
+ * the exhibition pieces first (the integrated works and the surface
+ * they hang on), then the building services that keep them running,
+ * the archive stacks, the conservation lab, and the study room last.
+ */
+const SECTION_ORDER = [
+	'component-integration',
+	'styling',
+	'runtime',
+	'delivery',
+	'data',
+	'quality',
+	'biome',
+	'exploration',
+] as const;
+
 export function StackPage({ data }: { data: StackPageData }) {
+	const sections = orderSections(data.sections);
 	return (
 		<>
 			<SkipLink />
@@ -179,7 +205,7 @@ export function StackPage({ data }: { data: StackPageData }) {
 			    as `/about` (Issue #1296), shared through
 			    `editorial/nav/SectionSpy`. */}
 			<SectionSpy
-				items={data.sections}
+				items={sections}
 				idKey="id"
 				labelKey="titleEn"
 				idPrefix="stack-section-"
@@ -200,9 +226,9 @@ export function StackPage({ data }: { data: StackPageData }) {
 					    counts) files beneath as the room label copy. */}
 					<div className={cx(vitrine, css({ padding: '6', marginBlockStart: '6' }))}>
 						<p className={cx(plaque, css({ margin: '0 0 4' }))}>
-							TOOL WALL — {data.sections.length} BENCHES
+							TOOL WALL — {sections.length} BENCHES
 						</p>
-						<StackAtlas sections={data.sections} />
+						<StackAtlas sections={sections} />
 					</div>
 					<Grid
 						template="12"
@@ -244,15 +270,15 @@ export function StackPage({ data }: { data: StackPageData }) {
 								})}
 								data-testid="stack-hero-counts"
 							>
-								{data.sections.length} sections ·{' '}
-								{data.sections.reduce((count, section) => count + section.items.length, 0)} items
+								{sections.length} sections ·{' '}
+								{sections.reduce((count, section) => count + section.items.length, 0)} items
 							</p>
 						</GridItem>
 					</Grid>
 				</Container>
 			</header>
 			<main id="main">
-				{data.sections.map((section, index) => (
+				{sections.map((section, index) => (
 					<StackSectionBlock key={section.id} section={section} index={index + 1} />
 				))}
 				{/* Exit — the workshop's way out toward contact. */}

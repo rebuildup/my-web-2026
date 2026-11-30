@@ -1,6 +1,6 @@
+import type { ReactNode } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { Cluster, listResetClassName } from '../../editorial/primitives/Flow';
-import { Grid } from '../../editorial/primitives/Grid';
 import { PageSection } from '../../editorial/primitives/PageSection';
 import { SectionHeading } from '../../editorial/primitives/SectionHeading';
 import {
@@ -101,6 +101,11 @@ export function DesignSystemPage({ tokenData }: { tokenData: DesignSystemTokenDa
 				<SpacingSection />
 				<SurfaceSection />
 				<ToneMatrix />
+				<PartMark
+					part="PART II"
+					title="Behaviour & evidence"
+					note="state, script and code specimens — the systems that move"
+				/>
 				<InteractiveSection />
 				<StatusSection />
 				<ImageSection />
@@ -216,72 +221,100 @@ function Hero({ tokenData }: { tokenData: DesignSystemTokenData }) {
 			>
 				FIELD TONES — accent.field.*
 			</p>
-			<FieldPlate tokenData={tokenData} />
+			<FieldStrip tokenData={tokenData} />
 			<SectionIndex />
 		</PageSection>
 	);
 }
 
 /**
- * The hero's field-tone plate (Issue #1341): the three classification
- * colour fields as one band. Values come from the server-resolved
- * `tokenData` — `accent.field.<id>` for the ground and
- * `mono.ink.onColour` for the ink, the same approved pairing the
- * Colour section measures — so the plate can never drift from the
- * tokens it claims to show. English mono labels only: the specimen
- * names are token paths, not prose.
+ * Issue #1266 round 3 (poster-plate) — the hero's field-tone evidence
+ * is a printer's COLOR BAR: one continuous band segmented by the
+ * three classification fields, each segment carrying its specimen
+ * name and token path, the way a press sheet proves its inks.
+ * Values still come from `tokenData` — the bar cannot drift from
+ * the tokens it claims to show.
  */
-function FieldPlate({ tokenData }: { tokenData: DesignSystemTokenData }) {
+function FieldStrip({ tokenData }: { tokenData: DesignSystemTokenData }) {
 	return (
-		<Grid columns={3} gap="2" className={css({ marginBlockStart: '10' })}>
-			{tokenData.families.map((family) => (
-				<div
-					key={family.id}
-					className={css({
-						display: 'flex',
-						flexDirection: 'column',
-						justifyContent: 'space-between',
-						gap: '4',
-						minHeight: '28',
-						paddingBlock: '6',
-						paddingInline: '6',
-						borderRadius: 'md',
-					})}
-					style={{ backgroundColor: family.fieldHex, color: tokenData.onColourHex }}
-				>
-					<span
+		<div
+			className={css({
+				marginBlockStart: '10',
+				borderWidth: '1px',
+				borderStyle: 'solid',
+				borderColor: 'border.strong',
+			})}
+		>
+			<div className={css({ display: 'flex' })}>
+				{tokenData.families.map((family) => (
+					<div
+						key={family.id}
 						className={css({
-							fontFamily: 'mono',
-							fontSize: 'xs',
-							letterSpacing: '0.08em',
-							textTransform: 'uppercase',
+							flex: '1 1 0',
+							minWidth: '0',
+							display: 'flex',
+							flexDirection: 'column',
+							justifyContent: 'space-between',
+							gap: '4',
+							minHeight: '24',
+							paddingBlock: '5',
+							paddingInline: '5',
 						})}
+						style={{ backgroundColor: family.fieldHex, color: tokenData.onColourHex }}
 					>
-						content classification
-					</span>
-					<span
-						className={css({
-							fontFamily: 'heading',
-							fontSize: { base: '3xl', md: '4xl' },
-							fontWeight: '700',
-							lineHeight: '1.05',
-							letterSpacing: '-0.02em',
-						})}
-					>
-						{family.id}
-					</span>
+						<span
+							className={css({
+								fontFamily: 'mono',
+								fontSize: 'xs',
+								letterSpacing: '0.08em',
+								textTransform: 'uppercase',
+							})}
+						>
+							content classification
+						</span>
+						<span
+							className={css({
+								fontFamily: 'heading',
+								fontSize: { base: '2xl', md: '3xl' },
+								fontWeight: '700',
+								lineHeight: '1.05',
+								letterSpacing: '-0.02em',
+							})}
+						>
+							{family.id}
+						</span>
+					</div>
+				))}
+			</div>
+			<div
+				className={css({
+					display: 'grid',
+					gridTemplateColumns: { base: '1fr', md: 'repeat(3, 1fr)' },
+					borderTopWidth: '1px',
+					borderTopStyle: 'solid',
+					borderTopColor: 'border.subtle',
+				})}
+			>
+				{tokenData.families.map((family) => (
 					<code
+						key={family.id}
 						className={css({
 							fontFamily: 'mono',
-							fontSize: 'xs',
+							fontSize: '2xs',
+							padding: '2',
+							paddingInline: '5',
+							color: 'text.muted',
 							overflowWrap: 'anywhere',
+							borderInlineEndWidth: { md: '1px' },
+							borderInlineEndStyle: { md: 'solid' },
+							borderInlineEndColor: { md: 'border.subtle' },
 						})}
 					>
 						{family.fieldToken}
 					</code>
-				</div>
-			))}
-		</Grid>
+				))}
+			</div>
+		</div>
 	);
 }
 
@@ -365,18 +398,93 @@ function SectionIndex() {
 	);
 }
 
+/**
+ * Issue #1266 round 3 (poster-plate) — every section's specimen is
+ * mounted inside a squared plate: a strong frame with a heavier
+ * registration rule on top, so each system reads as a printed
+ * specimen rather than a flowing chapter.
+ */
+/**
+ * Issue #1266 round 3 (poster-plate) — the catalog is bound in two
+ * parts. The part title is a printed divider spread: heavy rule
+ * above, hairline below, the part numeral set as a display glyph.
+ */
+function PartMark({ part, title, note }: { part: string; title: string; note: string }) {
+	return (
+		<PageSection>
+			<div
+				className={css({
+					display: 'flex',
+					alignItems: 'baseline',
+					justifyContent: 'space-between',
+					gap: '6',
+					flexWrap: 'wrap',
+					borderTopWidth: '3px',
+					borderTopStyle: 'solid',
+					borderTopColor: 'border.strong',
+					borderBottomWidth: '1px',
+					borderBottomStyle: 'solid',
+					borderBottomColor: 'border.subtle',
+					paddingBlock: '6',
+				})}
+			>
+				<span
+					className={css({
+						fontFamily: 'heading',
+						fontSize: { base: '3xl', lg: '5xl' },
+						fontWeight: '700',
+						letterSpacing: '-0.02em',
+						color: 'text.default',
+					})}
+				>
+					{part} — {title}
+				</span>
+				<span
+					className={css({
+						fontFamily: 'mono',
+						fontSize: 'xs',
+						letterSpacing: '0.08em',
+						textTransform: 'uppercase',
+						color: 'text.muted',
+					})}
+				>
+					{note}
+				</span>
+			</div>
+		</PageSection>
+	);
+}
+
+function Mount({ children }: { children: ReactNode }) {
+	return (
+		<div
+			className={css({
+				borderWidth: '1px',
+				borderStyle: 'solid',
+				borderColor: 'border.strong',
+				borderTopWidth: '3px',
+				padding: { base: '6', lg: '8' },
+			})}
+		>
+			{children}
+		</div>
+	);
+}
+
 function ColorSection({ tokenData }: { tokenData: DesignSystemTokenData }) {
 	return (
 		<PageSection labelledBy="design-system-color" separator>
-			<SectionHeading
-				id="design-system-color"
-				eyebrow="01 — Color"
-				title="色 / Colour as surface"
-				description="色はモノクロの地の上にだけ載ります。分類は語・形・位置が担い、色面の文字は色ではなく地の墨（mono.ink）です。状態は分類色を借り、操作は墨です。"
-				variant="spread"
-			>
-				<ColorSwatches tokenData={tokenData} />
-			</SectionHeading>
+			<Mount>
+				<SectionHeading
+					id="design-system-color"
+					eyebrow="01 — Color"
+					title="色 / Colour as surface"
+					description="色はモノクロの地の上にだけ載ります。分類は語・形・位置が担い、色面の文字は色ではなく地の墨（mono.ink）です。状態は分類色を借り、操作は墨です。"
+					variant="spread"
+				>
+					<ColorSwatches tokenData={tokenData} />
+				</SectionHeading>
+			</Mount>
 		</PageSection>
 	);
 }
@@ -384,15 +492,17 @@ function ColorSection({ tokenData }: { tokenData: DesignSystemTokenData }) {
 function TypographySection() {
 	return (
 		<PageSection labelledBy="design-system-typography" separator>
-			<SectionHeading
-				id="design-system-typography"
-				eyebrow="02 — Typography"
-				title="組版 / Type scale"
-				description="heading (Zen Kaku Gothic New) / body (Noto Sans JP) / mono (JetBrains Mono) を text.xs〜text.2xl の scale で並べます。"
-				variant="spread"
-			>
-				<Typography />
-			</SectionHeading>
+			<Mount>
+				<SectionHeading
+					id="design-system-typography"
+					eyebrow="02 — Typography"
+					title="組版 / Type scale"
+					description="heading (Zen Kaku Gothic New) / body (Noto Sans JP) / mono (JetBrains Mono) を text.xs〜text.2xl の scale で並べます。"
+					variant="spread"
+				>
+					<Typography />
+				</SectionHeading>
+			</Mount>
 		</PageSection>
 	);
 }
@@ -400,15 +510,17 @@ function TypographySection() {
 function SpacingSection() {
 	return (
 		<PageSection labelledBy="design-system-spacing" separator>
-			<SectionHeading
-				id="design-system-spacing"
-				eyebrow="03 — Spacing"
-				title="余白 / Whitespace scale"
-				description="editorial の余白は ≈1.618x で段階を刻みます。 左端は固定のラベル列で揃え、バーは塗りの幅だけで示します。"
-				variant="spread"
-			>
-				<SpacingRuler />
-			</SectionHeading>
+			<Mount>
+				<SectionHeading
+					id="design-system-spacing"
+					eyebrow="03 — Spacing"
+					title="余白 / Whitespace scale"
+					description="editorial の余白は ≈1.618x で段階を刻みます。 左端は固定のラベル列で揃え、バーは塗りの幅だけで示します。"
+					variant="spread"
+				>
+					<SpacingRuler />
+				</SectionHeading>
+			</Mount>
 		</PageSection>
 	);
 }
@@ -416,15 +528,17 @@ function SpacingSection() {
 function SurfaceSection() {
 	return (
 		<PageSection labelledBy="design-system-surface" separator>
-			<SectionHeading
-				id="design-system-surface"
-				eyebrow="04 — Surface"
-				title="面 / Surface treatments"
-				description="bg.canvas / bg.surface / accent.surface の三段を、border ではなく塗りの差だけで区別して示します。"
-				variant="spread"
-			>
-				<SurfaceTreatments />
-			</SectionHeading>
+			<Mount>
+				<SectionHeading
+					id="design-system-surface"
+					eyebrow="04 — Surface"
+					title="面 / Surface treatments"
+					description="bg.canvas / bg.surface / accent.surface の三段を、border ではなく塗りの差だけで区別して示します。"
+					variant="spread"
+				>
+					<SurfaceTreatments />
+				</SectionHeading>
+			</Mount>
 		</PageSection>
 	);
 }
@@ -432,16 +546,18 @@ function SurfaceSection() {
 function InteractiveSection() {
 	return (
 		<PageSection labelledBy="design-system-states" separator>
-			<SectionHeading
-				id="design-system-states"
-				eyebrow="05 — Interactive"
-				title="状態 / Default · Hover · Focus · Pressed"
-				description="primary / secondary / link / button の四系統で、 default / hover / pressed / focus の状態差を semantic token だけで読みます。secondary は border を持たず、塗りと反転で示します。"
-				variant="spread"
-			>
-				<InteractiveStates />
-				<ReactionPicker />
-			</SectionHeading>
+			<Mount>
+				<SectionHeading
+					id="design-system-states"
+					eyebrow="05 — Interactive"
+					title="状態 / Default · Hover · Focus · Pressed"
+					description="primary / secondary / link / button の四系統で、 default / hover / pressed / focus の状態差を semantic token だけで読みます。secondary は border を持たず、塗りと反転で示します。"
+					variant="spread"
+				>
+					<InteractiveStates />
+					<ReactionPicker />
+				</SectionHeading>
+			</Mount>
 		</PageSection>
 	);
 }
@@ -449,15 +565,17 @@ function InteractiveSection() {
 function StatusSection() {
 	return (
 		<PageSection labelledBy="design-system-status" separator>
-			<SectionHeading
-				id="design-system-status"
-				eyebrow="06 — Status"
-				title="識別子 / Status & category marks"
-				description="状態は形（StateMark）と語で示し、色では示しません。状態を示す色トークンはなく、印は見出しの墨（text.default）を継承します（Issue #887）。分類は design / code / writing / tool の 4 形と語で示し、色は 8px の印だけに載せます。"
-				variant="spread"
-			>
-				<StatusAccents />
-			</SectionHeading>
+			<Mount>
+				<SectionHeading
+					id="design-system-status"
+					eyebrow="06 — Status"
+					title="識別子 / Status & category marks"
+					description="状態は形（StateMark）と語で示し、色では示しません。状態を示す色トークンはなく、印は見出しの墨（text.default）を継承します（Issue #887）。分類は design / code / writing / tool の 4 形と語で示し、色は 8px の印だけに載せます。"
+					variant="spread"
+				>
+					<StatusAccents />
+				</SectionHeading>
+			</Mount>
 		</PageSection>
 	);
 }
@@ -465,15 +583,17 @@ function StatusSection() {
 function ImageSection() {
 	return (
 		<PageSection labelledBy="design-system-image" separator>
-			<SectionHeading
-				id="design-system-image"
-				eyebrow="07 — Image"
-				title="画像 / CLS fixture"
-				description="Issue #486 の計測面。実運用の PortfolioMediaFigure を固定データで描画し、width/height・loading=lazy・placeholder の枠予約を E2E で実測する（e2e/image-cls.spec.ts、証跡は docs/verification/perf/images-cls-fixture.webp）。"
-				variant="spread"
-			>
-				<ImageCls />
-			</SectionHeading>
+			<Mount>
+				<SectionHeading
+					id="design-system-image"
+					eyebrow="07 — Image"
+					title="画像 / CLS fixture"
+					description="Issue #486 の計測面。実運用の PortfolioMediaFigure を固定データで描画し、width/height・loading=lazy・placeholder の枠予約を E2E で実測する（e2e/image-cls.spec.ts、証跡は docs/verification/perf/images-cls-fixture.webp）。"
+					variant="spread"
+				>
+					<ImageCls />
+				</SectionHeading>
+			</Mount>
 		</PageSection>
 	);
 }
@@ -490,15 +610,17 @@ function ImageSection() {
 function CjkSection() {
 	return (
 		<PageSection labelledBy="design-system-cjk" separator>
-			<SectionHeading
-				id="design-system-cjk"
-				eyebrow="08 — CJK line-break"
-				title="禁則処理 / Line breaking"
-				description="ja / zh-Hans / zh-Hant / ko の見出しと本文を 3 段階の opt-in（出荷状態 → lang のみ → lang + CJK タイポグラフィ）で並べます。表示用の検証文言であり、公開コピーの推敲ではありません。幅を狭くして禁則と折り返しの実挙動を確認してください。"
-				variant="spread"
-			>
-				<CjkLineBreak />
-			</SectionHeading>
+			<Mount>
+				<SectionHeading
+					id="design-system-cjk"
+					eyebrow="08 — CJK line-break"
+					title="禁則処理 / Line breaking"
+					description="ja / zh-Hans / zh-Hant / ko の見出しと本文を 3 段階の opt-in（出荷状態 → lang のみ → lang + CJK タイポグラフィ）で並べます。表示用の検証文言であり、公開コピーの推敲ではありません。幅を狭くして禁則と折り返しの実挙動を確認してください。"
+					variant="spread"
+				>
+					<CjkLineBreak />
+				</SectionHeading>
+			</Mount>
 		</PageSection>
 	);
 }
@@ -506,15 +628,17 @@ function CjkSection() {
 function TableCodeSection() {
 	return (
 		<PageSection labelledBy="design-system-table-code" separator>
-			<SectionHeading
-				id="design-system-table-code"
-				eyebrow="09 — table & code"
-				title="表とコードブロックの読みやすさ"
-				description="Issue #407 の fixture です。caption と scope 付きヘッダーセルで表構造を伝え、横スクロールはコンポーネント内部に閉じ込め、スクロール領域はキーボードから到達できます。正常 / 空 / 失敗 / 縮小表示の 4 状態をそのまま再現します。"
-				variant="spread"
-			>
-				<TableCode />
-			</SectionHeading>
+			<Mount>
+				<SectionHeading
+					id="design-system-table-code"
+					eyebrow="09 — table & code"
+					title="表とコードブロックの読みやすさ"
+					description="Issue #407 の fixture です。caption と scope 付きヘッダーセルで表構造を伝え、横スクロールはコンポーネント内部に閉じ込め、スクロール領域はキーボードから到達できます。正常 / 空 / 失敗 / 縮小表示の 4 状態をそのまま再現します。"
+					variant="spread"
+				>
+					<TableCode />
+				</SectionHeading>
+			</Mount>
 		</PageSection>
 	);
 }
@@ -530,20 +654,22 @@ function TableCodeSection() {
 function CompositionSection() {
 	return (
 		<PageSection labelledBy="design-system-composition" separator rhythm="feature">
-			<SectionHeading
-				id="design-system-composition"
-				eyebrow="10 — Composition"
-				title="構図 / Composition primitives"
-				description="ADR-0023 の構成原語です。Grid template=&quot;12&quot; + GridItem の非対称配置、Breakout による measure 逸脱、Overlap による figure/ground の重なりを、契約内で宣言的に組みます。"
-			>
-				{/* Issue #1161 — the showcase sits BELOW the heading, not
+			<Mount>
+				<SectionHeading
+					id="design-system-composition"
+					eyebrow="10 — Composition"
+					title="構図 / Composition primitives"
+					description="ADR-0023 の構成原語です。Grid template=&quot;12&quot; + GridItem の非対称配置、Breakout による measure 逸脱、Overlap による figure/ground の重なりを、契約内で宣言的に組みます。"
+				>
+					{/* Issue #1161 — the showcase sits BELOW the heading, not
 				    in the `spread` heading's 8/12 content column: a
 				    Breakout measures its escape against its own parent,
 				    so inside that column the wide block would be centred
 				    on the column and reach past the viewport at `lg`. On
 				    the canonical Container it breaks out of the measure
 				    and stays centred on the page. */}
-			</SectionHeading>
+				</SectionHeading>
+			</Mount>
 			<Composition />
 		</PageSection>
 	);

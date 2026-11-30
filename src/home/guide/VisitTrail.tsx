@@ -32,7 +32,7 @@ const trailLinkClassName = /*#__PURE__*/ css({
 	borderWidth: '1px',
 	borderStyle: 'solid',
 	borderColor: 'border.subtle',
-	borderRadius: 'full',
+	borderRadius: 'lg',
 	fontFamily: 'mono',
 	fontSize: 'xs',
 	color: 'text.default',

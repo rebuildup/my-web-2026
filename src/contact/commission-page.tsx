@@ -328,39 +328,52 @@ export function CommissionPage() {
 									依頼できる内容
 								</h2>
 							</div>
-							<div
-								className={css({
-									display: 'grid',
-									gridTemplateColumns: { base: '1fr', md: 'repeat(2, 1fr)' },
-									gap: '5',
-								})}
-							>
-								{COMMISSION_SERVICE_GROUPS.map((group) => (
-									<div key={group.id} className={cx(panel, css({ padding: '5' }))}>
-										<h3
-											className={css({
-												margin: '0 0 4',
-												fontFamily: 'heading',
-												fontSize: 'lg',
-												fontWeight: '700',
-												color: 'text.default',
-											})}
-										>
-											{group.title}
-											<span lang="en" className={css({ color: 'text.muted', fontSize: 'sm' })}>
-												{' '}
-												/ {group.titleEn}
-											</span>
-										</h3>
-										<Stack as="ul" gap="3" className={cx(listResetClassName)}>
+							<div className={css({ display: 'flex', flexDirection: 'column' })}>
+								{COMMISSION_SERVICE_GROUPS.map((group, groupIndex) => (
+									<div
+										key={group.id}
+										className={css({
+											display: 'grid',
+											gridTemplateColumns: { base: '1fr', lg: '2fr 10fr' },
+											gap: { base: '3', lg: '8' },
+											paddingBlock: '5',
+											borderTopWidth: '1px',
+											borderTopStyle: 'solid',
+											borderTopColor: 'border.subtle',
+										})}
+									>
+										<div>
+											<p className={css({ ...noteMonoSm, margin: '0' })}>
+												GRP-{String(groupIndex + 1).padStart(2, '0')}
+											</p>
+											<h3
+												className={css({
+													margin: '2 0 0',
+													fontFamily: 'heading',
+													fontSize: 'xl',
+													fontWeight: '700',
+													color: 'text.default',
+												})}
+											>
+												{group.title}
+												<span lang="en" className={css({ color: 'text.muted', fontSize: 'sm' })}>
+													{' '}
+													/ {group.titleEn}
+												</span>
+											</h3>
+										</div>
+										<Stack as="ul" gap="0" className={cx(listResetClassName)}>
 											{group.services.map((service) => (
 												<li
 													key={service.title}
 													className={css({
+														display: 'grid',
+														gridTemplateColumns: { base: '1fr', md: 'minmax(0, 14rem) 1fr' },
+														gap: { base: '1', md: '6' },
+														paddingBlock: '3',
 														borderTopWidth: '1px',
 														borderTopStyle: 'solid',
 														borderTopColor: 'border.subtle',
-														paddingBlockStart: '3',
 													})}
 												>
 													<div
@@ -373,31 +386,25 @@ export function CommissionPage() {
 													>
 														{service.title}
 													</div>
-													{service.description ? (
-														<p
-															className={css({
-																margin: '1 0 0',
-																fontFamily: 'sans',
-																fontSize: 'sm',
-																color: 'text.muted',
-															})}
-														>
-															{service.description}
-														</p>
-													) : null}
-													{service.items ? (
-														<Stack
-															as="ul"
-															gap="1"
-															className={cx(listResetClassName, css({ marginBlockStart: '2' }))}
-														>
-															{service.items.map((item) => (
-																<li key={item} className={css(noteSansSmBare)}>
-																	{item}
-																</li>
-															))}
-														</Stack>
-													) : null}
+													<div>
+														{service.description ? (
+															<p
+																className={css({
+																	margin: '0',
+																	fontFamily: 'sans',
+																	fontSize: 'sm',
+																	color: 'text.muted',
+																})}
+															>
+																{service.description}
+															</p>
+														) : null}
+														{service.items ? (
+															<p className={css({ ...noteSansSmBare, margin: '1 0 0' })}>
+																{service.items.join(' · ')}
+															</p>
+														) : null}
+													</div>
 												</li>
 											))}
 										</Stack>
@@ -432,17 +439,30 @@ export function CommissionPage() {
 									依頼の流れ
 								</h2>
 							</div>
+							{/* Issue #1266 round 3 (field-ledger) — the sequence
+							    is a transect, not a list: six stations ruled
+							    under one heavy baseline, read left to right. */}
 							<ol
-								className={css({ listStyle: 'none', margin: '0', padding: '0', maxWidth: '46rem' })}
+								className={css({
+									listStyle: 'none',
+									margin: '0',
+									padding: '0',
+									display: 'grid',
+									gridTemplateColumns: { base: '1fr', md: 'repeat(3, 1fr)', lg: 'repeat(6, 1fr)' },
+									borderTopWidth: '2px',
+									borderTopStyle: 'solid',
+									borderTopColor: 'border.strong',
+								})}
 							>
 								{COMMISSION_STEPS.map((step) => (
 									<li
 										key={step.step}
 										className={css({
-											display: 'grid',
-											gridTemplateColumns: '3.5rem 1fr',
-											gap: '4',
+											display: 'flex',
+											flexDirection: 'column',
+											gap: '2',
 											paddingBlock: '4',
+											paddingInlineEnd: '4',
 											borderTopWidth: '1px',
 											borderTopStyle: 'solid',
 											borderTopColor: 'border.subtle',
@@ -451,28 +471,27 @@ export function CommissionPage() {
 										<span className={cx(readout, css({ fontSize: 'xl', color: 'text.muted' }))}>
 											{step.step}
 										</span>
-										<div>
-											<div
-												className={css({
-													fontFamily: 'sans',
-													fontSize: 'md',
-													fontWeight: '600',
-													color: 'text.default',
-												})}
-											>
-												{step.title}
-											</div>
-											<p
-												className={css({
-													margin: '1 0 0',
-													fontFamily: 'sans',
-													fontSize: 'sm',
-													color: 'text.muted',
-												})}
-											>
-												{step.description}
-											</p>
+										<div
+											className={css({
+												fontFamily: 'sans',
+												fontSize: 'md',
+												fontWeight: '600',
+												color: 'text.default',
+											})}
+										>
+											{step.title}
 										</div>
+										<p
+											className={css({
+												margin: '0',
+												fontFamily: 'sans',
+												fontSize: 'sm',
+												color: 'text.muted',
+												lineHeight: '1.5',
+											})}
+										>
+											{step.description}
+										</p>
 									</li>
 								))}
 							</ol>

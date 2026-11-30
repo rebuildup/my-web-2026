@@ -94,6 +94,12 @@ export function WaitingSurface({ retryHref }: WaitingSurfaceProps) {
 				className={css({
 					paddingBlock: { base: '16', lg: '32' },
 					maxWidth: '720px',
+					borderTopWidth: '1px',
+					borderBottomWidth: '1px',
+					borderTopStyle: 'solid',
+					borderBottomStyle: 'solid',
+					borderTopColor: 'border.subtle',
+					borderBottomColor: 'border.subtle',
 				})}
 			>
 				<output

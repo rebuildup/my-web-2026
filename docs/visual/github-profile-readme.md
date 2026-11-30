@@ -1656,3 +1656,57 @@ production D1 snapshot 実データ（2026-11-30 取得の
 - **リリース**: release-0-20-0 の release PR #1402 は freeze
   round 2（`c605b1b7`）・Phase A attestation・operator gate
   全 PASS で CLEAN。公開は明示承認待ち
+
+### 29.7 v25 証跡レビュー: 空白 still の切り分けと証跡要件の是正（2026-11-30）
+
+#### レビュー結果
+
+v0.20.0 公開後の視覚レビューで、`v25-readme-whole/` の全ページ
+still（`page.screenshot({fullPage:true})`）において profile
+surface 4 領域が未描画・空白で写っていることが判明した。
+初回表示・登場途中・完成状態のいずれにおいてもコンパクトで
+視覚的に豊かな構図として成立することがゴールであり、完成状態の
+証跡として不十分と判断された。
+
+#### 実表示と撮影の切り分け
+
+blank の原因を実表示側と撮影側に分離して検証した:
+
+- **実表示は正常**: 同一ページ・同一 viewport で surface を
+  scroll 中央に置いた viewport 撮影では、img 正確領域に
+  colorful 0.95%・dark 4.03% の実描画を確認。lazy-load →
+  SVG load → entrance animation（約 0.9s、fill-mode both で
+  完成状態を保持）→ 一度のみ再生の実読者経路は機能している
+- **Camo 配信も正常**: `camo.githubusercontent.com` が SVG を
+  `200` / `image/svg+xml` / animation CSS 入りで返す
+- **原因は撮影手法**: `fullPage:true` は撮影時に viewport を
+  全高へ一時拡張する。この瞬間にページ内の全 lazy `<img>` が
+  一斉に viewport 入りし、SVG image document の load と
+  entrance animation が撮影瞬間に開始・replay されるため、
+  opacity-0 の未描画フレームが still に写っていた
+
+結論として製品コードの変更は不要であり、証跡 harness の
+撮影手法を実読者経路（scroll → lazy-load → animation → settle）
+に合わせることが正しい対処と判断した。
+
+#### 証跡要件の是正（実装前に本節へ記録）
+
+- still は `fullPage:true` 一括撮影を廃止し、**scroll-stitch**
+  方式（viewport tile を実 scroll + settle で撮影し縦に
+  composite）とする
+- stitch 後に DOM 実測の profile surface 4 領域の **ink 率を
+  検査し、blank（<1%）または surface 未検出なら撮影を失敗**
+  させる — 空白を「完成状態」として記録しない構造とする
+- motion 証跡は scroll 位置固定区間と scroll 通過区間を分離し、
+  時間由来の変化と位置由来の変化を区別可能にする
+- 同一条件での変更前後 README 全体実画像、完成状態および登場時の
+  時系列証跡、配信性能の非退行を Proof とする
+- §29.3 の原則は維持: 機械的証跡は受入根拠にせず、#1393 の
+  視覚受入はユーザーの実画像レビューによる
+
+#### ゴール（本ラウンド）
+
+公開 README が、初回表示・登場途中・完成状態のすべてにおいて、
+コンパクトで視覚的に豊かな構図として成立すること。表示速度と
+モーション品質を両立させ、配信性能を非退行とする。正式公開は
+改めて明示承認を要する。

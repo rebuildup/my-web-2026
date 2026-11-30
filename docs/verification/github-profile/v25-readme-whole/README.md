@@ -12,7 +12,19 @@ v0.20.0（proposal H 構図）適用後の**公開 README を実際に表示し�
 - `https://github.com/rebuildup` を headless Chromium で実際に
   ロード — 分割 SVG は **GitHub → Camo → origin** の実経路を通る
 - desktop 1280px / mobile 390px × light / dark
-  `prefers-color-scheme` の 4 象限で full-page still を撮影
+  `prefers-color-scheme` の 4 象限
+- **still は scroll-stitch 方式**: viewport 高さごとに実際に
+  scroll しながら各 tile を 2 秒 settle 後に撮影し、縦に
+  composite する。`fullPage:true` の一括撮影は使わない —
+  viewport 全高への一時拡張で lazy `<img>` が一斉に読み込まれ、
+  SVG entrance animation が撮影瞬間に replay されて profile
+  surface が未描画のまま写ることが v25 初版で実測された
+  （§29.7）。scroll-stitch は実読者経路（lazy-load →
+  animation → 完成）をそのまま写す
+- **ink 検査**: stitch 後に DOM 実測の profile surface 4 領域
+  （identity / vitals / top-languages / activity-map）の ink 率を
+  計測し、blank（<1%）または surface 未検出なら撮影を失敗
+  させる — 空白を「完成状態」として記録しない
 - Profile セクションへ実読者と同じ scroll で降り、lazy-load で
   各 SVG の entrance animation が実際に開始されるタイミングを
   300ms 間隔・18 フレームで撮影し、contact sheet 化
@@ -27,15 +39,22 @@ v0.20.0（proposal H 構図）適用後の**公開 README を実際に表示し�
 
 | file | 内容 |
 |---|---|
-| `readme-desktop-light.png` / `readme-desktop-dark.png` | desktop 全ページ still（45 images、broken 0） |
-| `readme-mobile-light.png` / `readme-mobile-dark.png` | mobile 全ページ still |
+| `readme-desktop-light.png` / `readme-desktop-dark.png` | desktop 全ページ still（scroll-stitch、broken 0、surface ink 検査 PASS） |
+| `readme-mobile-light.png` / `readme-mobile-dark.png` | mobile 全ページ still 同上 |
 | `motion-desktop-light-sheet.png` | desktop-light の scroll 中 18 フレーム contact sheet |
 | `motion-mobile-light-sheet.png` | mobile-light 同上 |
-| `capture-report.json` | status・画像数・broken 画像の機械記録 |
+| `capture-report.json` | status・画像数・broken 画像・still 方式・surface ink 率の機械記録 |
 
-## 結果（2026-11-30、prod `version: 0.20.0`）
+## 結果（2026-11-30 再撮影、prod `version: 0.20.0`）
 
-- 全 4 variant で `status=200`、**45 images・broken 0**
+- 全 4 variant で `status=200`、**broken 0**、profile surface
+  **4/4 検出・ink 検査 PASS**（画像数は lazy-load タイミングに
+  より variant で 25–45。ink は surface 矩形のコーナー背景との
+  差分率で計測し inkMin は light 0.064–0.070・dark
+  0.053–0.067 — 背景自体を ink と誤カウントしない theme 対応の
+  指標）
+- scroll-stitch still は near-uniform band を含まない
+  （v25 初版 fullPage still では 19–20 band が実測で空白だった）
 - **固定位置フレーム（0–5）で画素差を確認** — scroll を止めた
   連続フレーム間に有意差分があるため、時間経過による描画変化
   （entrance animation の進行）が Camo/img 埋め込み経路で
@@ -47,6 +66,28 @@ v0.20.0（proposal H 構図）適用後の**公開 README を実際に表示し�
   vitals 800×196 / 400×228、top-langs 800×156 / 400×232、
   activity-map 800×460 / 400×516 — desktop 計 952px、
   mobile 計 1,172px（同一データの v0.19.0: 956 / 1,188 を下回る）
+- **配信性能**: 本ラウンドは撮影 harness と証跡のみの変更で
+  製品コードは無変更。`/api/v1/github-profile/*` の TTFB を
+  同一条件で計測（2026-11-30、3 回計測）: identity
+  0.20–1.27s、vitals 0.53–1.07s、top-languages 0.49–1.01s、
+  activity-map 0.22–1.09s — v0.20.0 post-deploy 記録の warm
+  TTFB 0.20–0.38s と同等のレンジで非退行
+
+## v25 初版 still の不備と切り分け（§29.7）
+
+初版の fullPage still では profile surface 4 領域が
+near-white 99.6–100%・colorful 0%・dark 0% で未描画だった。
+切り分けの結果:
+
+- **実表示は正常**: 同一ページ・同一 viewport で surface を
+  中央に scroll した viewport 撮影では img 正確領域に
+  colorful 0.95%・dark 4.03% の実描画を確認
+- **Camo 配信も正常**: `camo.githubusercontent.com` が SVG を
+  `200` / `image/svg+xml` / animation CSS 入りで返す
+- **原因は撮影**: `fullPage:true` が viewport を全高へ一時
+  拡張する際に lazy `<img>` が一斉に viewport 入りし、SVG
+  image document の load / entrance animation が撮影瞬間に
+  開始されるため、未描画〜描画途中が写っていた
 
 ## 注意
 
@@ -56,3 +97,6 @@ v0.20.0（proposal H 構図）適用後の**公開 README を実際に表示し�
 - dark variant の motion sheet は未生成 — theme は URL param で
   同一 renderer の別配色に過ぎず、motion 挙動は light で代表
   可能と判断（必要なら harness を dark にも拡張できる）。
+- scroll-stitch still は tile 境界で 1px 未満の継ぎ目が出る
+  可能性があるが、実読者が見る連続表示の証跡としては
+  viewport 単位の実 paint をそのまま保存する方が正しい

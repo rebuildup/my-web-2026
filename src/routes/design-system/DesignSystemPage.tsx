@@ -1,7 +1,6 @@
 import { css, cx } from '../../../styled-system/css';
-import { Button } from '../../editorial/primitives/Button';
 import { Cluster, listResetClassName } from '../../editorial/primitives/Flow';
-import { Grid, Split } from '../../editorial/primitives/Grid';
+import { Grid } from '../../editorial/primitives/Grid';
 import { PageSection } from '../../editorial/primitives/PageSection';
 import { SectionHeading } from '../../editorial/primitives/SectionHeading';
 import {
@@ -116,92 +115,110 @@ export function DesignSystemPage({ tokenData }: { tokenData: DesignSystemTokenDa
 function Hero({ tokenData }: { tokenData: DesignSystemTokenData }) {
 	return (
 		<PageSection rhythm="hero" hero="statement" labelledBy="design-system-hero-title">
-			<Split rowGap="10" className={css({ alignItems: 'start' })}>
-				<aside
-					aria-hidden="true"
-					className={css({
-						display: { base: 'none', lg: 'flex' },
-						flexDirection: 'column',
-						gap: '1',
-						fontFamily: 'mono',
-						fontSize: 'sm',
-						color: 'text.muted',
-						lineHeight: '1.6',
-					})}
-				>
-					<span lang="en">design system</span>
-					<span lang="en">samuido · editorial</span>
-					<span lang="en">color → typography → spacing → surface → states → status</span>
-				</aside>
+			{/* Proposal B (field-ledger): the entry is the STANDARDS
+			    REGISTER header — a spec sheet with a mono instrument
+			    tag, heavy foot rule, and the field-tone evidence logged
+			    as instrument readouts. The section index below is the
+			    register's table of contents. */}
+			<div
+				className={css({
+					borderWidth: '1px',
+					borderStyle: 'solid',
+					borderColor: 'border.strong',
+					background: 'bg.surface',
+				})}
+			>
 				<div
 					className={css({
 						display: 'flex',
-						flexDirection: 'column',
-						minWidth: '0',
+						flexWrap: 'wrap',
+						justifyContent: 'space-between',
+						alignItems: 'baseline',
+						gap: '3',
+						padding: { base: '5', lg: '6' },
+						borderBlockEndWidth: '2px',
+						borderBlockEndStyle: 'solid',
+						borderBlockEndColor: 'border.strong',
 					})}
 				>
-					<span className={css(eyebrowMonoSm)}>/design-system · editorial showcase</span>
-					<h1 id="design-system-hero-title" className={css(pageTitle)}>
-						Design System
-					</h1>
-					<p
+					<span className={css(eyebrowMonoSm)}>/design-system · STANDARDS REGISTER</span>
+					<span
 						className={css({
-							margin: '0',
-							marginBlockStart: '4',
-							fontFamily: 'sans',
-							fontSize: 'lg',
-							lineHeight: '1.6',
-							color: 'text.default',
-						})}
-					>
-						src/editorial/ の semantic token / primitive を type 層から読み直せる showcase。
-					</p>
-					<p
-						className={css({
-							margin: '0',
-							marginBlockStart: '4',
-							fontFamily: 'sans',
-							fontSize: 'md',
-							lineHeight: '1.6',
+							...noteMonoSm,
+							fontVariantNumeric: 'tabular-nums',
+							letterSpacing: '0.12em',
 							color: 'text.muted',
 						})}
 					>
-						すべての color / typography / spacing は editorial visual language の contract
-						を通ってレンダリングされます。
-						<a
-							href="https://github.com/rebuildup/my-web-2026/blob/main/src/editorial/colors.md"
+						SHT.DS / REV {tokenData.families.length} FAMILIES
+					</span>
+				</div>
+				<div className={css({ padding: { base: '8', lg: '10' } })}>
+					<h1 id="design-system-hero-title" className={css({ ...pageTitle, margin: '0' })}>
+						Design System
+					</h1>
+					<dl
+						className={css({
+							margin: '8 0 0',
+							display: 'grid',
+							gridTemplateColumns: { base: '1fr', sm: '8rem 1fr' },
+							gap: { base: '2', sm: '6' },
+						})}
+					>
+						<div
 							className={css({
-								// Issue #887: `text.accent` is ink now, so the
-								// permanent underline is what marks this as a
-								// link; hover only fattens it.
-								color: 'text.accent',
-								textDecoration: 'underline',
-								textUnderlineOffset: '0.18em',
-								textDecorationThickness: '1px',
-								marginInlineStart: '1',
-								_hover: { textDecorationThickness: '2px' },
-								_focusVisible: focusRing,
+								display: 'contents',
 							})}
 						>
-							colors.md
-						</a>{' '}
-						が正本、 このページは視覚的な検証用 mirror。
-					</p>
+							<dt className={css({ ...noteMonoSm, color: 'text.muted' })}>SCOPE</dt>
+							<dd
+								className={css({
+									margin: '0',
+									fontFamily: 'sans',
+									fontSize: 'lg',
+									lineHeight: '1.6',
+									color: 'text.default',
+									maxWidth: '62ch',
+								})}
+							>
+								src/editorial/ の semantic token / primitive を type 層から読み直せる showcase。
+							</dd>
+						</div>
+						<div className={css({ display: 'contents' })}>
+							<dt className={css({ ...noteMonoSm, color: 'text.muted' })}>CONTRACT</dt>
+							<dd
+								className={css({
+									margin: '0',
+									fontFamily: 'sans',
+									fontSize: 'md',
+									lineHeight: '1.6',
+									color: 'text.muted',
+									maxWidth: '70ch',
+								})}
+							>
+								すべての color / typography / spacing は editorial visual language の contract
+								を通ってレンダリングされます。
+								<a
+									href="https://github.com/rebuildup/my-web-2026/blob/main/src/editorial/colors.md"
+									className={css({
+										color: 'text.accent',
+										textDecoration: 'underline',
+										textUnderlineOffset: '0.18em',
+										textDecorationThickness: '1px',
+										marginInlineStart: '1',
+										_hover: { textDecorationThickness: '2px' },
+										_focusVisible: focusRing,
+									})}
+								>
+									colors.md
+								</a>{' '}
+								が正本、 このページは視覚的な検証用 mirror。
+							</dd>
+						</div>
+					</dl>
+					<FieldPlate tokenData={tokenData} />
 				</div>
-			</Split>
-			{/* Issue #1341 — field-tone hero band: the page's protagonist
-			    is the token layer itself, so the entry carries the three
-			    approved classification fields (the same `accent.field.*`
-			    values + `mono.ink.onColour` ink the Colour section
-			    specimens use) as a compact plate before the section
-			    index. The plate is decorative evidence — the measured
-			    specimens stay in section 01. */}
-			<FieldPlate tokenData={tokenData} />
-			{/* Issue #1298 — wayfinding for a 24k px specimen: the audit
-			    flagged the page as too large to scan, so the entry now
-			    carries a compact index of every section. Compression or
-			    removal of sections remains an owner decision (Epic
-			    #1266 §8.3); this is the navigation half only. */}
+			</div>
 			<SectionIndex />
 		</PageSection>
 	);
@@ -291,32 +308,71 @@ const SECTION_INDEX: readonly { readonly href: string; readonly label: string }[
 
 function SectionIndex() {
 	return (
-		<nav aria-label="セクション index" className={css({ marginBlockStart: '10' })}>
-			<p className={css(noteMonoSm)}>Sections</p>
-			<Cluster as="ul" gap="2" className={cx(listResetClassName, css({ marginBlockStart: '3' }))}>
-				{SECTION_INDEX.map((item) => (
-					<li key={item.href}>
-						<Button
-							as="a"
-							href={item.href}
-							variant="secondary"
-							size="sm"
+		<nav aria-label="セクション index" className={css({ marginBlockStart: '8' })}>
+			<p
+				className={css({
+					...noteMonoSm,
+					margin: '0',
+					fontVariantNumeric: 'tabular-nums',
+					letterSpacing: '0.1em',
+					color: 'text.muted',
+				})}
+			>
+				INDEX — {SECTION_INDEX.length} ENTRIES
+			</p>
+			<ol
+				className={cx(
+					listResetClassName,
+					css({
+						margin: '4 0 0',
+						padding: '0',
+						display: 'grid',
+						gridTemplateColumns: { base: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' },
+						columnGap: '8',
+						rowGap: '0',
+					}),
+				)}
+			>
+				{SECTION_INDEX.map((item, index) => (
+					<li
+						key={item.href}
+						className={css({
+							display: 'flex',
+							alignItems: 'baseline',
+							gap: '3',
+							paddingBlock: '3',
+							borderBlockEndWidth: '1px',
+							borderBlockEndStyle: 'solid',
+							borderBlockEndColor: 'border.subtle',
+						})}
+					>
+						<span
 							className={css({
-								minHeight: '8',
-								borderRadius: 'full',
+								...noteMonoSm,
+								fontVariantNumeric: 'tabular-nums',
+								color: 'text.muted',
+								minWidth: '3ch',
+							})}
+						>
+							{String(index + 1).padStart(2, '0')}
+						</span>
+						<a
+							href={item.href}
+							className={css({
 								fontFamily: 'mono',
-								fontSize: 'xs',
-								fontWeight: '400',
+								fontSize: 'sm',
 								letterSpacing: '0.04em',
 								color: 'text.muted',
-								_hover: { borderColor: 'border.strong', color: 'text.default' },
+								textDecoration: 'none',
+								_hover: { color: 'text.default' },
+								_focusVisible: focusRing,
 							})}
 						>
 							{item.label}
-						</Button>
+						</a>
 					</li>
 				))}
-			</Cluster>
+			</ol>
 		</nav>
 	);
 }

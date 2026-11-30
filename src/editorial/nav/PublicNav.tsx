@@ -306,6 +306,40 @@ export function PublicNav({ currentPath }: PublicNavProps = {}) {
 					))}
 				</ul>
 
+				{/* Instrument readout — the survey's station tag, visible
+				    only while the desktop strip is. */}
+				<span
+					aria-hidden="true"
+					className={css({
+						display: 'none',
+						[NAV_STRIP_QUERY]: { display: 'inline-flex' },
+						alignItems: 'center',
+						gap: '2',
+						paddingInline: '2',
+						paddingBlock: '1',
+						borderWidth: '1px',
+						borderStyle: 'solid',
+						borderColor: 'border.strong',
+						borderTopWidth: '2px',
+						fontFamily: 'mono',
+						fontSize: '2xs',
+						letterSpacing: '0.14em',
+						textTransform: 'uppercase',
+						color: 'text.muted',
+					})}
+				>
+					<span
+						className={css({
+							width: '6px',
+							height: '6px',
+							borderRadius: 'full',
+							backgroundColor: 'accent.field.code',
+							flexShrink: '0',
+						})}
+					/>
+					E-00 · FIELD LEDGER
+				</span>
+
 				{/* Mobile menu toggle — visible below md. Always
 				    rendered (not conditionally mounted) so the
 				    `aria-expanded` / `aria-controls` wiring is

@@ -288,16 +288,18 @@ export function AnalyticsConsentPanel({
 				// chrome uses.
 				backgroundColor: 'bg.surface',
 				color: 'text.default',
-				borderBottomWidth: '1px',
+				borderTopWidth: '1px',
+				borderTopStyle: 'solid',
+				borderTopColor: 'border.subtle',
+				borderBottomWidth: '2px',
 				borderBottomStyle: 'solid',
-				borderBottomColor: 'border.subtle',
+				borderBottomColor: 'border.strong',
 			})}
 		>
 			<Container
 				className={css({
 					display: 'grid',
-					gridTemplateColumns: { base: 'minmax(0, 1fr)', lg: 'minmax(0, 1fr) auto' },
-					columnGap: '8',
+					gridTemplateColumns: { base: 'minmax(0, 1fr)', lg: 'minmax(0, 1fr)' },
 					rowGap: '4',
 					alignItems: 'start',
 					paddingBlock: { base: '4', lg: '5' },
@@ -375,7 +377,11 @@ export function AnalyticsConsentPanel({
 						flexWrap: 'wrap',
 						gap: '2',
 						alignItems: 'center',
-						justifySelf: { base: 'start', lg: 'end' },
+						justifySelf: { base: 'start', lg: 'start' },
+						borderTopWidth: '1px',
+						borderTopStyle: 'dashed',
+						borderTopColor: 'border.subtle',
+						paddingBlockStart: '3',
 					})}
 				>
 					{offSwitch === null ? (
@@ -599,17 +605,19 @@ export function AnalyticsConsentControl() {
 				// 30, above this 20 — `docs/domain/pet-companion.md`).
 				zIndex: '20',
 				bottom: '3',
-				insetInlineEnd: '3',
+				insetInlineStart: '3',
 				minHeight: '9',
 				paddingInline: '3',
-				borderRadius: 'full',
+				borderRadius: '0',
 				borderWidth: '1px',
 				borderStyle: 'solid',
-				borderColor: 'border.subtle',
+				borderColor: 'border.strong',
 				backgroundColor: 'bg.surface',
 				color: 'text.default',
-				fontFamily: 'sans',
+				fontFamily: 'mono',
 				fontSize: 'xs',
+				letterSpacing: '0.1em',
+				textTransform: 'uppercase',
 				fontWeight: '600',
 				cursor: 'pointer',
 				_focusVisible: {

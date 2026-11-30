@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { css } from '../../../styled-system/css';
 import { Badge } from '../../editorial/primitives/Badge';
 import { Container } from '../../editorial/primitives/Container';
@@ -17,7 +18,7 @@ import {
 	tagMonoXsCaps,
 	vStackGap6,
 } from '../../editorial/primitives/shared-styles';
-import { MeltyActor } from '../../editorial/spatial';
+import { MeltyActor, useSpatialScrub } from '../../editorial/spatial';
 import { DidacticLabel, VenueRoom, VenueShell } from '../../editorial/venue';
 import { isFacetDerivedRole } from '../kind-labels';
 import type { PortfolioAdjacent, PortfolioProject } from '../schema';
@@ -228,6 +229,11 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 		'inverse',
 		'raised',
 	] as const;
+	const vitrineParallaxRef = useRef<HTMLDivElement | null>(null);
+	useSpatialScrub(vitrineParallaxRef, (progress) => {
+		const el = vitrineParallaxRef.current;
+		if (el) el.style.transform = `translateY(${(-progress * 20).toFixed(2)}px)`;
+	});
 	return (
 		<>
 			<SkipLink href="#portfolio-detail" />
@@ -290,7 +296,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 										    carries the work and its didactic label;
 										    the wall text files beneath as the
 										    room's label copy. */}
-											<div className={vitrine}>
+											<div ref={vitrineParallaxRef} className={vitrine}>
 												<div className={css(vStackGap6)}>
 													{cover ? <PortfolioMediaFigure media={cover} loading="eager" /> : null}
 													{video ? <PortfolioVideoFacade video={video} /> : null}

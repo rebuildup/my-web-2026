@@ -6,7 +6,6 @@ import { Container } from '../../editorial/primitives/Container';
 import { Disclosure } from '../../editorial/primitives/Disclosure';
 import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
 import { Split } from '../../editorial/primitives/Grid';
-import { Grid, GridItem } from '../../editorial/primitives/Grid';
 import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
 import { SkipLink } from '../../editorial/primitives/SkipLink';
 import { TextLink } from '../../editorial/primitives/TextLink';
@@ -225,8 +224,20 @@ export function StackPage({ data }: { data: StackPageData }) {
 					<Container>
 						<span className={sheetTag}>SHT.00 / HEADER</span>
 						<div className={css({ paddingBlock: { base: '14', lg: '22' } })}>
-							<Grid template="12" gap="6" columnGap={{ base: '4', lg: '6' }}>
-								<GridItem span={{ base: 12, lg: 4 }} className={css({ minWidth: '0' })}>
+							{/* Ledger-first: the index IS the record — a
+							    compact sheet head, then the atlas across the
+							    full measure, and the scope note filed after
+							    the data like a margin annotation. */}
+							<div
+								className={css({
+									display: 'flex',
+									flexWrap: 'wrap',
+									justifyContent: 'space-between',
+									alignItems: 'baseline',
+									gap: { base: '4', lg: '8' },
+								})}
+							>
+								<div>
 									<p
 										className={css({
 											...noteMonoSm,
@@ -238,41 +249,52 @@ export function StackPage({ data }: { data: StackPageData }) {
 									</p>
 									<h1
 										id="stack-hero-title"
-										className={css(pageTitleFlush, { marginBlockStart: '4' })}
+										className={css(pageTitleFlush, {
+											marginBlockStart: '4',
+											fontFamily: 'mono',
+											fontSize: { base: '3xl', lg: '5xl' },
+											fontWeight: '700',
+										})}
 									>
 										開発スタック / Stack
 									</h1>
-									<p className={css(ledeSansLg, { marginBlockStart: '6', textWrap: 'pretty' })}>
-										このサイトの技術選定を、採用理由と根拠ファイルへのリンク付きで記録した一覧です。version
-										は package.json と profile.yaml
-										から読み取り、判断の背景は各項目の「採用理由」が語ります。検討して見送った案は末尾の
-										Exploration 節に分けています。
-									</p>
-									<p
-										className={css({
-											margin: '0',
-											marginBlockStart: '6',
-											fontFamily: 'mono',
-											fontSize: 'sm',
-											fontVariantNumeric: 'tabular-nums',
-											color: 'text.muted',
-										})}
-										data-testid="stack-hero-counts"
-									>
-										{data.sections.length} sections ·{' '}
-										{data.sections.reduce((count, section) => count + section.items.length, 0)}{' '}
-										items
-									</p>
-								</GridItem>
-								<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
-									<div className={cx(panel, css({ padding: '6' }))}>
-										<p className={css({ ...noteMonoSm, margin: '0 0 4', letterSpacing: '0.14em' })}>
-											INDEX — {data.sections.length} GROUPS
-										</p>
-										<StackAtlas sections={data.sections} />
-									</div>
-								</GridItem>
-							</Grid>
+								</div>
+								<p
+									className={css({
+										margin: '0',
+										fontFamily: 'mono',
+										fontSize: 'sm',
+										fontVariantNumeric: 'tabular-nums',
+										color: 'text.muted',
+									})}
+									data-testid="stack-hero-counts"
+								>
+									{data.sections.length} sections ·{' '}
+									{data.sections.reduce((count, section) => count + section.items.length, 0)} items
+								</p>
+							</div>
+							<div className={cx(panel, css({ marginBlockStart: '8', padding: '6' }))}>
+								<p className={css({ ...noteMonoSm, margin: '0 0 4', letterSpacing: '0.14em' })}>
+									INDEX — {data.sections.length} GROUPS
+								</p>
+								<StackAtlas sections={data.sections} />
+							</div>
+							<p
+								className={css(ledeSansLg, {
+									marginBlockStart: '8',
+									paddingBlockStart: '6',
+									borderBlockStartWidth: '1px',
+									borderBlockStartStyle: 'solid',
+									borderBlockStartColor: 'border.subtle',
+									maxWidth: '46rem',
+									textWrap: 'pretty',
+								})}
+							>
+								このサイトの技術選定を、採用理由と根拠ファイルへのリンク付きで記録した一覧です。version
+								は package.json と profile.yaml
+								から読み取り、判断の背景は各項目の「採用理由」が語ります。検討して見送った案は末尾の
+								Exploration 節に分けています。
+							</p>
 						</div>
 					</Container>
 				</div>

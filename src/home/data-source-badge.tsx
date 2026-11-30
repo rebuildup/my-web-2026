@@ -45,7 +45,7 @@ export function DataSourceBadge({ source }: DataSourceBadgeProps) {
 				gap: '3',
 				px: '4',
 				py: '3',
-				borderRadius: 'md',
+				borderRadius: 'lg',
 				borderWidth: '1px',
 				borderStyle: 'solid',
 				borderColor: 'border.subtle',

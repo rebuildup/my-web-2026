@@ -1,26 +1,202 @@
 {
 	"url": "https://github.com/rebuildup",
-	"capturedAt": "2026-11-30T13:01:57.918Z",
+	"capturedAt": "2026-11-30T14:13:53.049Z",
 	"variants": {
 		"desktop-light": {
 			"status": 200,
 			"images": 45,
-			"broken": []
+			"broken": [],
+			"stillMethod": "scroll-stitch",
+			"tiles": 5,
+			"surfaceInk": {
+				"identity": {
+					"inkRatio": 0.071,
+					"rect": {
+						"key": "identity",
+						"left": 377,
+						"top": 992.09375,
+						"width": 800,
+						"height": 140
+					}
+				},
+				"vitals": {
+					"inkRatio": 0.0712,
+					"rect": {
+						"key": "vitals",
+						"left": 377,
+						"top": 1137.09375,
+						"width": 800,
+						"height": 196
+					}
+				},
+				"top-languages": {
+					"inkRatio": 0.0947,
+					"rect": {
+						"key": "top-languages",
+						"left": 377,
+						"top": 1338.09375,
+						"width": 800,
+						"height": 156
+					}
+				},
+				"activity-map": {
+					"inkRatio": 0.0803,
+					"rect": {
+						"key": "activity-map",
+						"left": 377,
+						"top": 1499.09375,
+						"width": 800,
+						"height": 460
+					}
+				}
+			}
 		},
 		"desktop-dark": {
 			"status": 200,
 			"images": 45,
-			"broken": []
+			"broken": [],
+			"stillMethod": "scroll-stitch",
+			"tiles": 5,
+			"surfaceInk": {
+				"identity": {
+					"inkRatio": 0.9848,
+					"rect": {
+						"key": "identity",
+						"left": 377,
+						"top": 992.09375,
+						"width": 800,
+						"height": 140
+					}
+				},
+				"vitals": {
+					"inkRatio": 0.9799,
+					"rect": {
+						"key": "vitals",
+						"left": 377,
+						"top": 1137.09375,
+						"width": 800,
+						"height": 196
+					}
+				},
+				"top-languages": {
+					"inkRatio": 0.9932,
+					"rect": {
+						"key": "top-languages",
+						"left": 377,
+						"top": 1338.09375,
+						"width": 800,
+						"height": 156
+					}
+				},
+				"activity-map": {
+					"inkRatio": 0.9898,
+					"rect": {
+						"key": "activity-map",
+						"left": 377,
+						"top": 1499.09375,
+						"width": 800,
+						"height": 460
+					}
+				}
+			}
 		},
 		"mobile-light": {
 			"status": 200,
 			"images": 45,
-			"broken": []
+			"broken": [],
+			"stillMethod": "scroll-stitch",
+			"tiles": 7,
+			"surfaceInk": {
+				"identity": {
+					"inkRatio": 0.0952,
+					"rect": {
+						"key": "identity",
+						"left": 41,
+						"top": 1572.6875,
+						"width": 308,
+						"height": 150.90625
+					}
+				},
+				"vitals": {
+					"inkRatio": 0.0828,
+					"rect": {
+						"key": "vitals",
+						"left": 41,
+						"top": 1728.59375,
+						"width": 308,
+						"height": 175.546875
+					}
+				},
+				"top-languages": {
+					"inkRatio": 0.1362,
+					"rect": {
+						"key": "top-languages",
+						"left": 41,
+						"top": 1909.140625,
+						"width": 308,
+						"height": 178.625
+					}
+				},
+				"activity-map": {
+					"inkRatio": 0.0663,
+					"rect": {
+						"key": "activity-map",
+						"left": 41,
+						"top": 2092.765625,
+						"width": 308,
+						"height": 397.3125
+					}
+				}
+			}
 		},
 		"mobile-dark": {
 			"status": 200,
 			"images": 45,
-			"broken": []
+			"broken": [],
+			"stillMethod": "scroll-stitch",
+			"tiles": 7,
+			"surfaceInk": {
+				"identity": {
+					"inkRatio": 0.9689,
+					"rect": {
+						"key": "identity",
+						"left": 41,
+						"top": 1572.6875,
+						"width": 308,
+						"height": 150.90625
+					}
+				},
+				"vitals": {
+					"inkRatio": 0.9825,
+					"rect": {
+						"key": "vitals",
+						"left": 41,
+						"top": 1728.59375,
+						"width": 308,
+						"height": 175.546875
+					}
+				},
+				"top-languages": {
+					"inkRatio": 0.9888,
+					"rect": {
+						"key": "top-languages",
+						"left": 41,
+						"top": 1909.140625,
+						"width": 308,
+						"height": 178.625
+					}
+				},
+				"activity-map": {
+					"inkRatio": 0.9914,
+					"rect": {
+						"key": "activity-map",
+						"left": 41,
+						"top": 2092.765625,
+						"width": 308,
+						"height": 397.3125
+					}
+				}
+			}
 		}
 	}
 }

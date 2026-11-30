@@ -71,6 +71,11 @@ const keyStyle = css({
 	borderWidth: '1px',
 	borderStyle: 'solid',
 	borderColor: 'border.subtle',
+	// Proposal A (poster-plate): the key is a typewriter slug — a
+	// heavy foot rule gives each cap the weight of a printed
+	// specimen rather than a membrane key.
+	borderBlockEndWidth: '3px',
+	borderBlockEndColor: 'border.strong',
 	backgroundColor: 'bg.canvas',
 	color: 'text.default',
 	cursor: 'pointer',
@@ -88,6 +93,7 @@ const keyStyle = css({
 });
 
 const capStyle = css({
+	fontFamily: 'mono',
 	fontSize: 'xs',
 	fontWeight: '600',
 	lineHeight: '1.2',
@@ -119,6 +125,11 @@ const posterKeyStyle = css({
 	borderWidth: '1px',
 	borderStyle: 'solid',
 	borderColor: 'border.subtle',
+	// Proposal A (poster-plate): the key is a typewriter slug — a
+	// heavy foot rule gives each cap the weight of a printed
+	// specimen rather than a membrane key.
+	borderBlockEndWidth: '3px',
+	borderBlockEndColor: 'border.strong',
 	backgroundColor: 'bg.canvas',
 	color: 'text.default',
 	textAlign: 'left',

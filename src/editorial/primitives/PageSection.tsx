@@ -82,7 +82,12 @@ const RHYTHM_PADDING: Record<SectionRhythm, { base: string; lg: string }> = {
 const sectionRecipe = cva({
 	variants: {
 		tone: {
-			ground: {},
+			ground: {
+				// Proposal B — ledger paper: fine horizontal ruling on the
+				// ground tone, the field sheet's graph grid.
+				backgroundImage:
+					'repeating-linear-gradient(to bottom, transparent 0 31px, var(--colors-border-subtle) 31px 32px)',
+			},
 			sunken: { backgroundColor: 'bg.subtle' },
 			raised: { backgroundColor: 'bg.surface' },
 			inverse: { backgroundColor: 'bg.inverse' },
@@ -122,8 +127,9 @@ export function PageSection({
 			className={cx(
 				css({
 					paddingBlock: RHYTHM_PADDING[rhythm],
-					borderTop: separator ? '1px solid' : undefined,
-					borderTopColor: separator ? 'border.subtle' : undefined,
+					// Proposal B — the ledger's sheet edge is a strong rule.
+					borderTop: separator ? '2px solid' : undefined,
+					borderTopColor: separator ? 'border.strong' : undefined,
 				}),
 				sectionRecipe({ tone }),
 				className,

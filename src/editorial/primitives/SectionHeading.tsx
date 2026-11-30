@@ -39,6 +39,12 @@ const sectionDescriptionClassName = css({
 	lineHeight: '1.6',
 	color: 'text.muted',
 	textWrap: 'pretty',
+	// Proposal B — the description reads as a field annotation:
+	// a ruled margin note, not a caption.
+	borderInlineStartWidth: '2px',
+	borderInlineStartStyle: 'solid',
+	borderInlineStartColor: 'border.subtle',
+	paddingInlineStart: '4',
 });
 
 /**
@@ -179,12 +185,13 @@ export function SectionHeading({
 					{eyebrow ? (
 						<span
 							className={css({
-								fontFamily: 'sans',
-								fontSize: 'sm',
-								fontWeight: '600',
-								letterSpacing: '0.04em',
+								fontFamily: 'mono',
+								fontSize: 'xs',
+								fontWeight: '700',
+								letterSpacing: '0.14em',
 								textTransform: 'uppercase',
 								color: 'text.muted',
+								fontVariantNumeric: 'tabular-nums',
 							})}
 						>
 							{eyebrow}
@@ -226,12 +233,13 @@ export function SectionHeading({
 			{eyebrow ? (
 				<span
 					className={css({
-						fontFamily: 'sans',
-						fontSize: 'sm',
-						fontWeight: '600',
-						letterSpacing: '0.04em',
+						fontFamily: 'mono',
+						fontSize: 'xs',
+						fontWeight: '700',
+						letterSpacing: '0.14em',
 						textTransform: 'uppercase',
 						color: 'text.muted',
+						fontVariantNumeric: 'tabular-nums',
 					})}
 				>
 					{eyebrow}

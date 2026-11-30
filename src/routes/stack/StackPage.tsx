@@ -113,7 +113,7 @@ function StackAtlas({ sections }: { readonly sections: readonly StackSectionView
 				listStyle: 'none',
 				borderBlockStartWidth: '1px',
 				borderBlockStartStyle: 'solid',
-				borderBlockStartColor: 'border.subtle',
+				borderBlockStartColor: 'border.strong',
 			})}
 		>
 			{sections.map((section, index) => (
@@ -121,71 +121,87 @@ function StackAtlas({ sections }: { readonly sections: readonly StackSectionView
 					key={section.id}
 					data-testid={`stack-atlas-${section.id}`}
 					className={css({
+						display: 'grid',
+						gridTemplateColumns: { base: '1fr', lg: '7ch 1fr' },
+						gap: { base: '2', lg: '6' },
 						paddingBlock: '4',
+						paddingInlineStart: '4',
+						borderInlineStartWidth: '3px',
+						borderInlineStartStyle: 'solid',
+						borderInlineStartColor: 'border.strong',
 						borderBlockEndWidth: '1px',
 						borderBlockEndStyle: 'solid',
 						borderBlockEndColor: 'border.subtle',
 					})}
 				>
-					{/* The head row is the shared `Cluster` at baseline —
-					    number · title · EN label · count — not a hand-rolled
-					    flex literal (C-7). */}
-					<Cluster gap="3" align="baseline">
-						<span
-							aria-hidden="true"
-							className={css({
-								fontFamily: 'mono',
-								fontSize: 'xs',
-								fontVariantNumeric: 'tabular-nums',
-								color: 'text.muted',
-								minWidth: '3ch',
-							})}
-						>
-							{String(index + 1).padStart(2, '0')}
-						</span>
-						<TextLink href={`#stack-section-${section.id}`} className={css({ fontWeight: '600' })}>
-							<span>{section.title}</span>
-						</TextLink>
-						<span
-							className={css({
-								fontFamily: 'mono',
-								fontSize: 'xs',
-								letterSpacing: '0.04em',
-								color: 'text.muted',
-							})}
-						>
-							{section.titleEn}
-						</span>
-						<span
-							className={css({
-								marginInlineStart: 'auto',
-								fontFamily: 'mono',
-								fontSize: 'xs',
-								fontVariantNumeric: 'tabular-nums',
-								color: 'text.muted',
-							})}
-						>
-							{section.items.length} 件
-						</span>
-					</Cluster>
-					<p
+					<span
+						aria-hidden="true"
 						className={css({
-							margin: '0',
-							marginBlockStart: '2',
-							marginInlineStart: '5ch',
-							fontFamily: 'mono',
-							fontSize: 'xs',
-							lineHeight: '1.9',
+							...noteMonoSm,
+							fontVariantNumeric: 'tabular-nums',
+							letterSpacing: '0.1em',
 							color: 'text.muted',
+							paddingBlockStart: '1',
 						})}
 					>
-						{section.items.map((item, itemIndex) => (
-							<span key={item.id}>
-								{itemIndex > 0 ? <span aria-hidden="true"> · </span> : null}
-								{item.name}
+						STA.{String(index + 1).padStart(2, '0')}
+					</span>
+					<div className={css({ minWidth: '0' })}>
+						<Cluster gap="3" align="baseline">
+							<TextLink
+								href={`#stack-section-${section.id}`}
+								className={css({ fontWeight: '700' })}
+							>
+								<span>{section.title}</span>
+							</TextLink>
+							<span
+								className={css({
+									fontFamily: 'mono',
+									fontSize: 'xs',
+									letterSpacing: '0.04em',
+									color: 'text.muted',
+								})}
+							>
+								{section.titleEn}
 							</span>
-						))}
-					</p>
+							<span
+								className={css({
+									marginInlineStart: 'auto',
+									fontFamily: 'mono',
+									fontSize: 'xs',
+									fontVariantNumeric: 'tabular-nums',
+									color: 'text.muted',
+								})}
+							>
+								{section.items.length} LOGGED
+							</span>
+						</Cluster>
+						<ul
+							className={cx(
+								listResetClassName,
+								css({
+									display: 'grid',
+									gridTemplateColumns: { base: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' },
+									gap: '1 6',
+									marginBlockStart: '3',
+								}),
+							)}
+						>
+							{section.items.map((item) => (
+								<li
+									key={item.id}
+									className={css({
+										fontFamily: 'mono',
+										fontSize: 'xs',
+										lineHeight: '1.9',
+										color: 'text.muted',
+									})}
+								>
+									{item.name}
+								</li>
+							))}
+						</ul>
+					</div>
 				</li>
 			))}
 		</ol>

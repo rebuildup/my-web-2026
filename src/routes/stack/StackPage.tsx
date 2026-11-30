@@ -288,7 +288,10 @@ function StackSectionBlock({
 			// bands break the uniform two-column wall into positional
 			// groups without adding hue. The closing band stays
 			// `inverse`, outside this rhythm.
-			tone={index % 2 === 0 ? 'sunken' : 'ground'}
+			// Proposal B — the ledger keeps one ground; the ruled
+			// item sheet below carries the section rhythm instead of
+			// alternating surface bands.
+			tone="ground"
 		>
 			<SectionHeading
 				id={`stack-section-${section.id}`}
@@ -297,23 +300,42 @@ function StackSectionBlock({
 				description={section.description}
 				variant="default"
 			/>
+			{/* Proposal B — the stack reads as a parts ledger: one
+			    continuous ruled sheet, no alternating surface bands. */}
 			<Stack
 				as="ul"
 				gap="0"
 				data-testid={`stack-items-${section.id}`}
-				className={cx(listResetClassName, css({ marginBlockStart: '10' }))}
+				className={cx(
+					listResetClassName,
+					css({
+						marginBlockStart: '10',
+						borderBlockStartWidth: '2px',
+						borderBlockStartStyle: 'solid',
+						borderBlockStartColor: 'border.strong',
+						borderBlockEndWidth: '2px',
+						borderBlockEndStyle: 'solid',
+						borderBlockEndColor: 'border.strong',
+					}),
+				)}
 			>
-				{section.items.map((item) => (
-					<StackItemRow key={item.id} item={item} />
+				{section.items.map((item, itemIndex) => (
+					<StackItemRow key={item.id} item={item} index={itemIndex + 1} />
 				))}
 			</Stack>
 		</PageSection>
 	);
 }
 
-function StackItemRow({ item }: { item: StackItemView }) {
+function StackItemRow({ item, index }: { item: StackItemView; index: number }) {
 	return (
-		<Split as="li" rowGap="4" separated data-testid={`stack-item-${item.id}`}>
+		<Split
+			as="li"
+			rowGap="4"
+			separated
+			data-testid={`stack-item-${item.id}`}
+			className={css({ paddingBlock: '6' })}
+		>
 			<div
 				className={css({
 					display: 'flex',
@@ -323,11 +345,21 @@ function StackItemRow({ item }: { item: StackItemView }) {
 					minWidth: '0',
 				})}
 			>
+				<span
+					aria-hidden="true"
+					className={css({
+						...eyebrowMonoXsLoose,
+						fontFamily: 'mono',
+						color: 'text.muted',
+					})}
+				>
+					{String(index).padStart(2, '0')}
+				</span>
 				<h3
 					className={css({
 						margin: '0',
-						fontFamily: 'sans',
-						fontSize: 'lg',
+						fontFamily: 'heading',
+						fontSize: 'xl',
 						fontWeight: '700',
 						color: 'text.default',
 					})}

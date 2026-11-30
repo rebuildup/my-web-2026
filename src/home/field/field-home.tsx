@@ -134,6 +134,7 @@ const verticalTitleStyle = /*#__PURE__*/ css({
 	lineHeight: '1.05',
 	letterSpacing: '-0.02em',
 	color: 'text.default',
+	margin: '0',
 });
 
 const hudCellStyle = /*#__PURE__*/ css({
@@ -367,10 +368,17 @@ export function FieldHome({ data, works, selectedWorksBand, locale, timeZone }: 
 										})}
 									>
 										<div className={css({ display: 'flex', gap: '6', alignItems: 'flex-start' })}>
-											<SiteMark className={css({ width: '72px', height: '72px', flexShrink: 0 })} />
-											<h1 id="field-hero-title" className={verticalTitleStyle}>
-												証拠は、この場のどこかにある。
+											{/* Issue #287 — the page's single h1 names the
+											    site identity (the mark + sr-only name); the
+											    vertical inscription is the field's motto,
+											    kept as display copy beside it. */}
+											<h1 id="field-hero-title" className={css({ margin: '0' })}>
+												<SiteMark
+													className={css({ width: '72px', height: '72px', flexShrink: 0 })}
+												/>
+												<span className={css({ srOnly: true })}>my-web-2026</span>
 											</h1>
+											<p className={verticalTitleStyle}>証拠は、この場のどこかにある。</p>
 										</div>
 										<div>
 											<p
@@ -398,6 +406,48 @@ export function FieldHome({ data, works, selectedWorksBand, locale, timeZone }: 
 												ソフトウェアを作りながら、映像やデザインも作る developer /
 												creator。この場には制作物・道具・稼働状態の証拠が置かれています——探してみてください。
 											</p>
+											{/* Issue #500 — the hero keeps the one-click
+											    contract: About and the works index are
+											    reachable from the entry viewport as
+											    field tags, not poster buttons. */}
+											<div
+												className={css({
+													display: 'flex',
+													gap: '3',
+													marginBlockStart: '8',
+													flexWrap: 'wrap',
+												})}
+											>
+												{[
+													{ href: '/about', label: 'About me' },
+													{ href: '/portfolio', label: 'Works index' },
+												].map((door) => (
+													<a
+														key={door.href}
+														href={door.href}
+														className={css({
+															fontFamily: 'mono',
+															fontSize: 'xs',
+															letterSpacing: '0.14em',
+															textTransform: 'uppercase',
+															color: 'text.default',
+															display: 'inline-flex',
+															alignItems: 'center',
+															gap: '1',
+															padding: '2 3',
+															borderWidth: '1px',
+															borderStyle: 'solid',
+															borderColor: 'border.strong',
+															textDecoration: 'none',
+															_focusVisible: focusRing,
+															_hover: { background: 'bg.inverse', color: 'text.inverse' },
+														})}
+													>
+														{door.label}
+														<MaterialSymbol d={ARROW_FORWARD_PATH} size={14} />
+													</a>
+												))}
+											</div>
 											{heroWorks.length > 0 ? (
 												<div
 													className={css({

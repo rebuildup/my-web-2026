@@ -8,6 +8,7 @@ import {
 	type ActivityTimelineItem,
 } from '../../activity/contract';
 import { Button } from '../../editorial/primitives/Button';
+import { Disclosure } from '../../editorial/primitives/Disclosure';
 import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
 import { SkipLink } from '../../editorial/primitives/SkipLink';
 import { TextLink } from '../../editorial/primitives/TextLink';
@@ -255,7 +256,10 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 					<div className={rail} aria-hidden="true">
 						<span className={stationFlag}>OBSERVATION BOARD</span>
 					</div>
-					<div className={css({ padding: { base: '10 5', lg: '14 10' }, position: 'relative' })}>
+					<div
+						data-testid="activity-highlights"
+						className={css({ padding: { base: '10 5', lg: '14 10' }, position: 'relative' })}
+					>
 						<span className={sheetTag}>SHT.01 / OBSERVED</span>
 						<p className={css({ ...noteMonoSm, margin: '0' })}>HIGHLIGHTS</p>
 						<h2
@@ -271,32 +275,79 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 					</div>
 				</section>
 
-				{/* SHEET 02… — transect stations, one per year */}
-				{years.map(([year, items], i) => (
-					<section
-						key={year}
-						className={sheet}
-						aria-label={`${year} transect`}
-						data-testid="activity-page"
+				{/* SHEET 02… — transect stations, folded to one disclosure
+				    (Issue #1319): the full record stays in the DOM but the
+				    stations open on demand. */}
+				<div data-testid="activity-timeline">
+					<div
+						data-testid="activity-source-status"
+						className={css({
+							display: 'flex',
+							flexWrap: 'wrap',
+							gap: '6',
+							alignItems: 'baseline',
+							paddingBlock: '3',
+							borderTopWidth: '1px',
+							borderTopStyle: 'solid',
+							borderTopColor: 'border.strong',
+							borderBottomWidth: '1px',
+							borderBottomStyle: 'solid',
+							borderBottomColor: 'border.subtle',
+						})}
 					>
-						<div className={rail} aria-hidden="true">
-							<span className={stationFlag}>
-								TR-{String(i + 2).padStart(2, '0')} · {year}
+						{timeline.sources.map((s) => (
+							<span key={s.id} className={css({ ...noteMonoSm, margin: '0' })}>
+								{ACTIVITY_SOURCE_LABELS_JA[s.id] ?? s.id}
+								<span className={css({ color: 'text.muted' })}>
+									{' '}
+									· {ACTIVITY_SOURCE_STATUS_LABELS_JA[s.status]}
+								</span>
 							</span>
-						</div>
-						<div className={css({ padding: { base: '10 5', lg: '14 10' }, position: 'relative' })}>
-							<span className={sheetTag}>
-								SHT.{String(i + 2).padStart(2, '0')} / {items.length} LOG
+						))}
+						<span className={css({ ...noteMonoSm, margin: '0', color: 'text.muted' })}>
+							観測日 {timeline.generatedAt.slice(0, 10)}
+						</span>
+					</div>
+					<Disclosure
+						data-testid="activity-archive"
+						summary={
+							<span className={css({ display: 'flex', gap: '4', alignItems: 'baseline' })}>
+								<span className={sheetTag}>FIELD ARCHIVE</span>
+								<span className={css(noteMonoSm)}>
+									全 {timeline.items.length} LOG ENTRIES · {years.length} STATIONS
+								</span>
 							</span>
-							<p className={css({ ...noteMonoSm, margin: '0' })}>{year} — survey station</p>
-							<div className={css({ marginBlockStart: '8' })}>
-								{items.map((item) => (
-									<LogLine key={item.id} item={item} />
-								))}
-							</div>
-						</div>
-					</section>
-				))}
+						}
+					>
+						{years.map(([year, items], i) => (
+							<section
+								key={year}
+								className={sheet}
+								aria-label={`${year} transect`}
+								data-testid="activity-page"
+							>
+								<div className={rail} aria-hidden="true">
+									<span className={stationFlag}>
+										TR-{String(i + 2).padStart(2, '0')} · {year}
+									</span>
+								</div>
+								<div
+									className={css({ padding: { base: '10 5', lg: '14 10' }, position: 'relative' })}
+								>
+									<span className={sheetTag}>
+										SHT.{String(i + 2).padStart(2, '0')} / {items.length} LOG
+									</span>
+									<p className={css({ ...noteMonoSm, margin: '0' })}>{year} — survey station</p>
+									<div className={css({ marginBlockStart: '8' })}>
+										{items.map((item) => (
+											<LogLine key={item.id} item={item} />
+										))}
+									</div>
+								</div>
+							</section>
+						))}
+					</Disclosure>
+				</div>
 
 				{/* end of transect */}
 				<section

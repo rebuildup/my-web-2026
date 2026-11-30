@@ -48,11 +48,13 @@ test.describe('about — /about page', () => {
 		// (skills #391 and career #389 joined the original five).
 		const sections = page.locator('section[aria-labelledby^="about-section-"]');
 		await expect(sections).toHaveCount(7);
+		// Issue #1266 proposal B — the field dossier reads experience
+		// and career before the skills instrument ledger.
 		await expect(sections.nth(0)).toHaveAttribute('aria-labelledby', 'about-section-identity');
 		await expect(sections.nth(1)).toHaveAttribute('aria-labelledby', 'about-section-interests');
-		await expect(sections.nth(2)).toHaveAttribute('aria-labelledby', 'about-section-skills');
-		await expect(sections.nth(3)).toHaveAttribute('aria-labelledby', 'about-section-experience');
-		await expect(sections.nth(4)).toHaveAttribute('aria-labelledby', 'about-section-career');
+		await expect(sections.nth(2)).toHaveAttribute('aria-labelledby', 'about-section-experience');
+		await expect(sections.nth(3)).toHaveAttribute('aria-labelledby', 'about-section-career');
+		await expect(sections.nth(4)).toHaveAttribute('aria-labelledby', 'about-section-skills');
 		await expect(sections.nth(5)).toHaveAttribute('aria-labelledby', 'about-section-current');
 		await expect(sections.nth(6)).toHaveAttribute('aria-labelledby', 'about-section-future');
 	});

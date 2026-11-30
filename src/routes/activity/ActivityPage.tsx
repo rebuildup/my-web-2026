@@ -1,141 +1,512 @@
-import { css } from '../../../styled-system/css';
-import type { ActivityPageModel } from '../../activity/contract';
+import { css, cx } from '../../../styled-system/css';
+import {
+	ACTIVITY_KIND_LABELS_JA,
+	ACTIVITY_SOURCE_LABELS_JA,
+	ACTIVITY_SOURCE_STATUS_LABELS_JA,
+	type ActivityHighlights,
+	type ActivityPageModel,
+	type ActivityTimelineItem,
+} from '../../activity/contract';
 import { Button } from '../../editorial/primitives/Button';
-import { Container } from '../../editorial/primitives/Container';
-import { Grid, GridItem } from '../../editorial/primitives/Grid';
 import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
-import { PageSection } from '../../editorial/primitives/PageSection';
-import { SectionHeading } from '../../editorial/primitives/SectionHeading';
 import { SkipLink } from '../../editorial/primitives/SkipLink';
+import { TextLink } from '../../editorial/primitives/TextLink';
 import { ARROW_FORWARD_PATH } from '../../editorial/primitives/material-symbol-paths';
-import { ledeSansLg, noteMonoSm, pageTitleFlush } from '../../editorial/primitives/shared-styles';
-import { ActivityHighlightsView } from './Highlights';
-import { ActivityTimelineView } from './Timeline';
+import {
+	bodySansMdReset,
+	focusRing,
+	ledeSansLg,
+	noteMonoSm,
+	pageTitleFlush,
+	tabularDateSm,
+} from '../../editorial/primitives/shared-styles';
+import { VenueRoom } from '../../editorial/venue/floor-plan';
 
 /**
- * `/activity` page composition (Issue #352; redesigned Issue #1297;
- * edited record Issue #1319; first-view protagonist Issue #1340).
+ * `/activity` — the-venue redesign (Issue #1266, round 3).
  *
- * Presentation only — the assembled `ActivityPageModel` arrives
- * through the route loader (`load.ts`), which composes the GitHub
- * public projection and the public portfolio index through the
- * `src/activity` adapters. This component renders exactly what the
- * server assembled and never re-derives a fact.
+ * The page is a retrospective wing, not a sectioned document:
+ *   - the ENTRANCE HALL states the exhibition — wall text, the
+ *     observation figures, and the highlights hung as the lobby
+ *     vitrine;
+ *   - each YEAR is a gallery room (`VenueRoom` threshold + door
+ *     plate), its entries hung as pieces — covers as artworks,
+ *     releases/articles as didactic panels — with museum labels;
+ *     - the EXIT passes through to contact.
  *
- * Layout (Issue #1340): skip link → hero → archive (the full
- * chronology, folded) → closing band. The hero IS the edited
- * layer: a narrow title rail beside the highlight band, so the
- * page opens with what the record proves — the observation window,
- * the measured contributions, the selected works' covers and the
- * newest releases — instead of the shared PageHero text block.
- * The wave-2 "01 — Highlights" section heading moved into the hero
- * (its copy is unchanged); the archive renumbers to 01.
- *
- * Issue #1319 changes — the page stops being a raw timeline dump:
- *   - the EDITED layer leads: the observation window, the measured
- *     contributions, the editorially selected works and the newest
- *     releases — what the record proves, before the record itself
- *     (Issue #1340 moved it into the hero, unnumbered);
- *   - section 01 is the ARCHIVE: the same honest chronology as
- *     before, now folded behind a disclosure so the full record
- *     stays one click away without dominating the scroll;
- *   - release items print their repository id in mono and carry a
- *     `relatedWork` link when the assembly proved the work join.
- *
- * The honest-state vocabulary (per-source 観測中 / 未接続 / 取得失敗,
- * the empty list, the unreadable timeline) all lives inside
- * `ActivityTimelineView` / `ActivityHighlightsView` — this page only
- * frames them.
+ * Same `ActivityPageModel`; no fact is re-derived here.
  */
+
+const hall = css({
+	position: 'relative',
+	paddingBlock: { base: '14', lg: '24' },
+});
+
+const wallText = css({ maxWidth: '44rem' });
+
+const vitrine = css({
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.strong',
+	background: 'bg.surface',
+});
+
+const pieceFrame = css({
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.subtle',
+	background: 'bg.canvas',
+	padding: '3',
+});
+
+const mat = css({
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.subtle',
+	background: 'bg.surface',
+	padding: '3',
+});
+
+const labelPlate = css({
+	...noteMonoSm,
+	borderTopWidth: '1px',
+	borderTopStyle: 'solid',
+	borderTopColor: 'border.subtle',
+	paddingBlockStart: '2',
+	marginBlockStart: '2',
+});
+
+const entryLink = css({
+	...bodySansMdReset,
+	fontWeight: '600',
+	color: 'text.default',
+	textDecoration: 'underline',
+	textUnderlineOffset: '3px',
+	'&:hover': { color: 'text.accent' },
+	'&:focus-visible': { ...focusRing },
+});
+
+function isInternalHref(href: string): boolean {
+	return href.startsWith('/');
+}
+
+function externalAttrs(href: string) {
+	return isInternalHref(href) ? {} : { rel: 'noopener noreferrer', target: '_blank' as const };
+}
+
+function itemDate(item: ActivityTimelineItem): string {
+	return item.dateLabel ?? item.at.slice(0, 10);
+}
+
+function yearOf(item: ActivityTimelineItem): string {
+	return item.at.slice(0, 4);
+}
+
+function groupByYear(items: readonly ActivityTimelineItem[]): [string, ActivityTimelineItem[]][] {
+	const map = new Map<string, ActivityTimelineItem[]>();
+	for (const item of items) {
+		const y = yearOf(item);
+		const bucket = map.get(y);
+		if (bucket) bucket.push(item);
+		else map.set(y, [item]);
+	}
+	return [...map.entries()].sort((a, b) => b[0].localeCompare(a[0]));
+}
+
+function PieceImage({ item, tall }: { item: ActivityTimelineItem; tall?: boolean }) {
+	const cover = item.cover;
+	if (!cover) return null;
+	const img = (
+		<img
+			src={cover.url}
+			alt={cover.alt}
+			width={cover.width ?? undefined}
+			height={cover.height ?? undefined}
+			loading="lazy"
+			className={css({ display: 'block', width: '100%', height: '100%', objectFit: 'cover' })}
+		/>
+	);
+	return (
+		<div
+			className={css({
+				background: 'bg.subtle',
+				aspectRatio: tall ? '3 / 4' : '4 / 3',
+				overflow: 'hidden',
+			})}
+		>
+			{item.href ? (
+				<a
+					href={item.href}
+					className={css({ display: 'block', width: '100%', height: '100%' })}
+					{...externalAttrs(item.href)}
+				>
+					{img}
+				</a>
+			) : (
+				img
+			)}
+		</div>
+	);
+}
+
 export function ActivityPage({ model }: { model: ActivityPageModel }) {
+	const { timeline, highlights } = model;
+	const years = groupByYear(timeline.items);
 	return (
 		<>
 			<SkipLink />
-			{/* Issue #1340 — the entry is the edited record itself
-			    (`data-led` + media, hero-protagonist-vocabulary §3.4):
-			    the title rail on the left, the highlight band on the
-			    right. NOT PageHero — the protagonist is the data. */}
-			<PageSection rhythm="hero" labelledBy="activity-hero-title">
-				<Container>
-					<Grid template="12" gap="6" columnGap={{ base: '4', lg: '6' }}>
-						<GridItem span={{ base: 12, lg: 4 }} className={css({ minWidth: '0' })}>
-							{/* The rail eyebrow reuses the shared mono base
-							    (`noteMonoSm`) plus the hero rail's margin and
-							    tracking — `PageHero`'s computed style without
-							    re-declaring its literal (C-7). */}
-							<p
+
+			{/* ENTRANCE HALL */}
+			<header className={hall}>
+				<div className={wallText}>
+					<p className={css({ ...noteMonoSm, margin: '0' })}>
+						my-web-2026 · /activity · Retrospective Wing
+					</p>
+					<h1
+						id="activity-hero-title"
+						className={css(pageTitleFlush, {
+							marginBlockStart: '4',
+							fontSize: { base: '3xl', lg: '6xl' },
+						})}
+					>
+						活動の記録
+						<span
+							className={css({
+								display: 'block',
+								fontFamily: 'mono',
+								fontSize: '0.3em',
+								fontWeight: '400',
+								color: 'text.muted',
+								letterSpacing: '0.1em',
+							})}
+						>
+							THE RETROSPECTIVE WING — AN EDITED RECORD
+						</span>
+					</h1>
+					<p className={css(ledeSansLg, { marginBlockStart: '6', textWrap: 'pretty' })}>
+						GitHub のリリースと Portfolio
+						の公開作品を一つの記録に編集した回顧展です。観測窓の計測値・選定作品・直近のリリースをロビーのヴァitrine
+						に掲げ、全記録は年ごとの展示室に年代順で配しています。
+					</p>
+					<div
+						className={css({ display: 'flex', gap: '8', flexWrap: 'wrap', marginBlockStart: '8' })}
+					>
+						<Figure
+							value={highlights.windowDays !== null ? `${highlights.windowDays}` : '—'}
+							label="day observation window"
+						/>
+						<Figure
+							value={
+								highlights.repoCount
+									? String(highlights.repoCount.public + highlights.repoCount.private)
+									: '—'
+							}
+							label="repositories observed"
+						/>
+						<Figure value={String(timeline.items.length)} label="records on view" />
+					</div>
+				</div>
+				<div className={css({ marginBlockStart: '12' })}>
+					<Vitrine highlights={highlights} sources={timeline.sources} />
+				</div>
+			</header>
+
+			<main id="main">
+				{/* the wing — one room per year */}
+				{years.map(([year, items], i) => (
+					<VenueRoom
+						key={year}
+						code={`R.${String(i + 1).padStart(2, '0')}`}
+						label={year}
+						no={`/ ${items.length} WORKS`}
+					>
+						<section
+							className={css({
+								paddingBlock: { base: '12', lg: '16' },
+								paddingInline: { base: '5', lg: '10' },
+							})}
+							aria-label={`${year} gallery`}
+							data-testid="activity-page"
+						>
+							<div className={wallText}>
+								<p className={css({ ...noteMonoSm, margin: '0' })}>DIDACTIC LABEL</p>
+								<h2
+									className={css(pageTitleFlush, {
+										marginBlockStart: '2',
+										fontSize: { base: 'xl', lg: '2xl' },
+									})}
+								>
+									{year} — {items.length} records
+								</h2>
+							</div>
+							<div
 								className={css({
-									...noteMonoSm,
-									margin: '0',
-									letterSpacing: '0.04em',
+									display: 'grid',
+									gridTemplateColumns: { base: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' },
+									gap: '6',
+									marginBlockStart: '8',
 								})}
 							>
-								my-web-2026 · /activity
-							</p>
-							<h1
-								id="activity-hero-title"
-								className={css(pageTitleFlush, { marginBlockStart: '4' })}
-							>
-								活動の記録 / Activity
-							</h1>
-							<p className={css(ledeSansLg, { marginBlockStart: '6', textWrap: 'pretty' })}>
-								GitHub のリリースと Portfolio
-								の公開作品を一つの記録に編集したページです。冒頭のハイライトが観測窓の計測値・選定作品・直近のリリースを示し、その下のアーカイブが全記録を日付順に保管します。各項目はソースが記録した日付だけを表示し、日付が分からない項目に日付を補いません。
-							</p>
-						</GridItem>
-						<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
-							<SectionHeading
-								id="activity-highlights-heading"
-								eyebrow="Highlights"
-								title="この活動が示すこと"
-								titleEn="The edited record"
-								description="生の時系列を読む前に、この記録が実際に観測・計測したことだけを編集して置きます。数値は GitHub の観測スナップショット、作品は Portfolio の editorial selection、リリースは記録済みのイベントです。"
-								variant="default"
-							/>
-							<div className={css({ marginBlockStart: '10' })}>
-								<ActivityHighlightsView highlights={model.highlights} />
+								{items.map((item, j) => (
+									<Piece key={item.id} item={item} tall={j % 3 === 1} />
+								))}
 							</div>
-						</GridItem>
-					</Grid>
-				</Container>
-			</PageSection>
-			<main id="main">
-				<PageSection labelledBy="activity-archive-heading" name="archive" testId="activity-page">
-					<SectionHeading
-						id="activity-archive-heading"
-						eyebrow="01 — Archive"
-						title="時系列アーカイブ"
-						description="GitHub のリリースイベントと公開・掲載中の Portfolio 作品の全記録を、日付の新しい順に畳んで保管しています。展開すると年 → 月 → 行の三段構成で全件を読めます。日付は各ソースが記録した値だけを使い、作品は期間ラベルをそのまま表示します。"
-						variant="default"
-					/>
-					<div className={css({ marginBlockStart: '10' })}>
-						<ActivityTimelineView timeline={model.timeline} />
-					</div>
-				</PageSection>
-				{/* Issue #1297 — the closing band: the archive ends with a
-				    next step instead of dead-ending at the last row. */}
-				<PageSection
-					labelledBy="activity-closing-heading"
-					rhythm="closing"
-					tone="inverse"
-					separator
-					name="contact"
-				>
-					<SectionHeading
-						id="activity-closing-heading"
-						eyebrow="02 — Next"
-						title="この活動について話す"
-						titleEn="Keep in touch"
-						description="記録の元データは portfolio の case study と現在地の記録にも展開しています。仕事の相談・掲載の訂正は contact の verified channel からどうぞ。"
-						variant="spread"
+						</section>
+					</VenueRoom>
+				))}
+
+				{/* EXIT */}
+				<VenueRoom code="EXIT" label="Contact" no="/ NEXT">
+					<section
+						className={css({
+							paddingBlock: { base: '12', lg: '16' },
+							paddingInline: { base: '5', lg: '10' },
+							maxWidth: '44rem',
+						})}
+						aria-labelledby="activity-closing-heading"
 					>
-						<Button as="a" href="/contact" variant="primary">
-							<span lang="ja">Contact を見る</span>
-							<MaterialSymbol d={ARROW_FORWARD_PATH} size={18} />
-						</Button>
-					</SectionHeading>
-				</PageSection>
+						<p className={css({ ...noteMonoSm, margin: '0' })}>EXIT THROUGH THE LOBBY</p>
+						<h2
+							id="activity-closing-heading"
+							className={css(pageTitleFlush, {
+								marginBlockStart: '3',
+								fontSize: { base: '2xl', lg: '4xl' },
+							})}
+						>
+							この活動について話す
+						</h2>
+						<p className={css({ marginBlockStart: '4', opacity: 0.85 })}>
+							記録の元データは portfolio の case study
+							と現在地の記録にも展開しています。仕事の相談・掲載の訂正は contact の verified channel
+							からどうぞ。
+						</p>
+						<div className={css({ marginBlockStart: '8' })}>
+							<Button as="a" href="/contact" variant="primary">
+								<span lang="ja">Contact を見る</span>
+								<MaterialSymbol d={ARROW_FORWARD_PATH} size={18} />
+							</Button>
+						</div>
+					</section>
+				</VenueRoom>
 			</main>
 		</>
+	);
+}
+
+function Figure({ value, label }: { value: string; label: string }) {
+	return (
+		<div className={cx(vitrine, css({ padding: '5', minWidth: '9rem' }))}>
+			<p
+				className={css({
+					fontFamily: 'heading',
+					fontSize: { base: '3xl', lg: '5xl' },
+					fontWeight: '800',
+					lineHeight: '1',
+					fontVariantNumeric: 'tabular-nums',
+					margin: '0',
+				})}
+			>
+				{value}
+			</p>
+			<p className={cx(labelPlate, css({ marginBlockStart: '3' }))}>{label}</p>
+		</div>
+	);
+}
+
+function Vitrine({
+	highlights,
+	sources,
+}: { highlights: ActivityHighlights; sources: ActivityPageModel['timeline']['sources'] }) {
+	return (
+		<div
+			className={css({
+				display: 'grid',
+				gridTemplateColumns: { base: '1fr', lg: '7fr 5fr' },
+				gap: '6',
+			})}
+		>
+			{/* the vitrine — measured contributions as the display */}
+			<div className={cx(vitrine, css({ padding: '6' }))}>
+				<p className={css({ ...noteMonoSm, margin: '0' })}>THE VITRINE — WHAT THE RECORD PROVES</p>
+				{highlights.measures.length > 0 ? (
+					<div className={css({ marginBlockStart: '5' })}>
+						{highlights.measures.slice(0, 3).map((m) => (
+							<div
+								key={m.name}
+								className={css({
+									display: 'flex',
+									justifyContent: 'space-between',
+									gap: '4',
+									paddingBlock: '2',
+									borderTopWidth: '1px',
+									borderTopStyle: 'solid',
+									borderTopColor: 'border.subtle',
+								})}
+							>
+								<span className={css(bodySansMdReset)}>{m.name}</span>
+								<span className={css({ ...tabularDateSm, fontFamily: 'mono' })}>
+									{m.commits} commits · {m.pullRequests ?? 0} PRs / {m.windowDays}d
+								</span>
+							</div>
+						))}
+					</div>
+				) : (
+					<p className={css({ ...noteMonoSm, color: 'text.muted', marginBlockStart: '4' })}>
+						no measurements in window
+					</p>
+				)}
+				{highlights.works.length > 0 ? (
+					<div className={css({ marginBlockStart: '6' })}>
+						{highlights.works.slice(0, 2).map((w) => (
+							<a
+								key={w.slug}
+								href={w.href}
+								className={css({
+									display: 'block',
+									textDecoration: 'none',
+									color: 'inherit',
+									marginBlockEnd: '4',
+								})}
+							>
+								{w.cover ? (
+									<div
+										className={css({
+											borderWidth: '1px',
+											borderStyle: 'solid',
+											borderColor: 'border.strong',
+											padding: '2',
+											background: 'bg.surface',
+										})}
+									>
+										<img
+											src={w.cover.url}
+											alt={w.cover.alt}
+											loading="lazy"
+											className={css({
+												display: 'block',
+												width: '100%',
+												aspectRatio: '16 / 9',
+												objectFit: 'cover',
+											})}
+										/>
+									</div>
+								) : null}
+								<p
+									className={css({ ...bodySansMdReset, fontWeight: '700', marginBlockStart: '2' })}
+								>
+									{w.title}
+								</p>
+								{w.periodLabel ? (
+									<p className={css({ ...noteMonoSm, color: 'text.muted', margin: '1 0 0' })}>
+										{w.periodLabel}
+									</p>
+								) : null}
+							</a>
+						))}
+					</div>
+				) : null}
+			</div>
+			{/* newest releases — the desk ledger */}
+			<div className={cx(vitrine, css({ padding: '6' }))}>
+				<p className={css({ ...noteMonoSm, margin: '0' })}>NEWEST RELEASES</p>
+				{highlights.releases.length === 0 ? (
+					<p className={css({ ...noteMonoSm, color: 'text.muted', marginBlockStart: '4' })}>
+						no releases recorded
+					</p>
+				) : (
+					highlights.releases.map((r) => (
+						<div
+							key={r.id}
+							className={css({
+								display: 'flex',
+								gap: '4',
+								alignItems: 'baseline',
+								paddingBlock: '2',
+								borderTopWidth: '1px',
+								borderTopStyle: 'solid',
+								borderTopColor: 'border.subtle',
+							})}
+						>
+							<span
+								className={css({
+									...tabularDateSm,
+									fontFamily: 'mono',
+									color: 'text.muted',
+									flexShrink: 0,
+								})}
+							>
+								{itemDate(r)}
+							</span>
+							{r.href ? (
+								<a href={r.href} className={entryLink} {...externalAttrs(r.href)}>
+									{r.title}
+								</a>
+							) : (
+								<span className={css(bodySansMdReset)}>{r.title}</span>
+							)}
+						</div>
+					))
+				)}
+				<div
+					className={css({
+						marginBlockStart: '6',
+						paddingBlockStart: '4',
+						borderTopWidth: '1px',
+						borderTopStyle: 'solid',
+						borderTopColor: 'border.subtle',
+					})}
+				>
+					<p className={css({ ...noteMonoSm, margin: '0 0 3' })}>SOURCES ON VIEW</p>
+					{sources.map((s) => (
+						<p
+							key={s.id}
+							className={css({
+								...noteMonoSm,
+								margin: '1 0',
+								display: 'flex',
+								justifyContent: 'space-between',
+								gap: '4',
+							})}
+						>
+							<span>{ACTIVITY_SOURCE_LABELS_JA[s.id] ?? s.id}</span>
+							<span className={css({ fontFamily: 'mono' })}>
+								{ACTIVITY_SOURCE_STATUS_LABELS_JA[s.status]}
+							</span>
+						</p>
+					))}
+				</div>
+			</div>
+		</div>
+	);
+}
+
+function Piece({ item, tall }: { item: ActivityTimelineItem; tall?: boolean }) {
+	return (
+		<figure className={css({ margin: '0' })} data-timeline-item={item.id}>
+			<div className={pieceFrame}>
+				<PieceImage item={item} tall={tall} />
+				{item.relatedWork ? (
+					<TextLink
+						href={item.relatedWork.href}
+						className={css({ display: 'inline-block', marginBlockStart: '2' })}
+					>
+						関連作品: {item.relatedWork.title}
+					</TextLink>
+				) : null}
+			</div>
+			<figcaption className={mat}>
+				{item.href ? (
+					<a href={item.href} className={entryLink} {...externalAttrs(item.href)}>
+						{item.title}
+					</a>
+				) : (
+					<span className={css({ ...bodySansMdReset, fontWeight: '600' })}>{item.title}</span>
+				)}
+				<p className={labelPlate}>
+					{itemDate(item)} · {ACTIVITY_KIND_LABELS_JA[item.kind]} ·{' '}
+					{ACTIVITY_SOURCE_LABELS_JA[item.source] ?? item.source}
+				</p>
+			</figcaption>
+		</figure>
 	);
 }

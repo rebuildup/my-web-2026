@@ -25,12 +25,13 @@ import { getNowRouteData } from './now/load';
  * Proposal C (the-venue) composition — the page is the building's
  * STUDIO FLOOR, not a section stack:
  *
- *   LOBBY — the entrance: the page title as the wall text, the
- *        scale sentence, and the IN-FOCUS roster hung as the
- *        floor's current exhibition.
- *   ARCHIVE — the owner-named enumeration.
- *   RECORDS — the GitHub-observed records, closing with the
- *        pointer to `/activity`.
+ *   LOBBY — the entrance: the page title as the wall text and the
+ *        scale sentence; the wall is left open for the title.
+ *   RECORDS — the GitHub-observed records, read first like the
+ *        building's service logs.
+ *   ARCHIVE — the owner-named enumeration, with the IN-FOCUS
+ *        roster hung inside as the room's current exhibition,
+ *        closing with the pointer to `/activity`.
  *   EXIT — the inverse closing band toward `/contact`.
  *
  * Data obligations are unchanged: records come from
@@ -174,112 +175,11 @@ function NowRoute() {
 										{summary}
 									</p>
 								) : null}
-								{hasFocus ? (
-									<div className={cx(vitrine, css({ marginBlockStart: '10', padding: '8' }))}>
-										<p className={cx(plaque, css({ margin: '0' }))}>CURRENT EXHIBITION</p>
-										<h2
-											id="now-focus-heading"
-											className={css({
-												margin: '0',
-												marginBlockStart: '4',
-												fontFamily: 'heading',
-												fontSize: '2xl',
-												fontWeight: '700',
-												letterSpacing: '-0.02em',
-												lineHeight: '1.15',
-												color: 'text.default',
-											})}
-										>
-											いまの焦点{' '}
-											<span
-												className={css({
-													display: 'block',
-													fontFamily: 'heading',
-													fontSize: 'xl',
-													fontWeight: '700',
-													letterSpacing: '-0.01em',
-													lineHeight: '1.2',
-													color: 'text.muted',
-												})}
-											>
-												In focus
-											</span>
-										</h2>
-										<p
-											className={css({
-												margin: '0',
-												marginBlockStart: '4',
-												fontFamily: 'sans',
-												fontSize: 'md',
-												lineHeight: '1.6',
-												color: 'text.muted',
-												textWrap: 'pretty',
-											})}
-										>
-											オーナーが重点度「主軸」「並行」と記録したプロジェクトです。case study
-											が公開されているものは表紙を証拠として添え、ないものは文字だけで置きます。
-										</p>
-										<div className={css({ marginBlockStart: '8' })}>
-											<NowFocusGrid items={focus} today={today} />
-										</div>
-									</div>
-								) : null}
 							</div>
 						</Container>
 					</header>
 				</VenueRoom>
 				<main id="main">
-					{/* Archive — the named enumeration */}
-					<VenueRoom code="R.04" label="Archive" no={`/ ${named.length} WORKS`}>
-						<section
-							className={css({ paddingBlock: { base: '14', lg: '20' } })}
-							aria-labelledby="now-named-heading"
-							data-testid="now-named-section"
-						>
-							<Container>
-								<div className={roomHead}>
-									<div>
-										<h2
-											id="now-named-heading"
-											className={css({
-												margin: '0',
-												fontFamily: 'heading',
-												fontSize: { base: '2xl', lg: '3xl' },
-												fontWeight: '700',
-												letterSpacing: '-0.02em',
-												lineHeight: '1.15',
-												color: 'text.default',
-											})}
-										>
-											名付けたプロジェクト
-										</h2>
-									</div>
-									<p
-										className={css({
-											margin: '0',
-											fontFamily: 'sans',
-											fontSize: 'md',
-											lineHeight: '1.6',
-											color: 'text.muted',
-											textWrap: 'pretty',
-										})}
-									>
-										オーナーが名付けて記録している継続中のプロジェクトの全件です。開始日・最終更新・注力度は手書きまたは
-										git の記録から読み、値ごとに出所を添えます。
-									</p>
-								</div>
-								<div className={sectionBodyClassName}>
-									<CurrentProjects
-										projects={named}
-										today={today}
-										variant="page"
-										groupHeadingLevel="h3"
-										listTestId="now-named-projects-list"
-									/>
-								</div>
-							</Container>
-						</section>
-					</VenueRoom>
 					{/* Records — the observed enumeration */}
 					<VenueRoom code="R.07" label="Records" no={`/ ${observed.length} ENTRIES`}>
 						<section
@@ -335,6 +235,108 @@ function NowRoute() {
 											<MaterialSymbol d={ARROW_FORWARD_PATH} size={16} />
 										</TextLink>
 									</div>
+								</div>
+							</Container>
+						</section>
+					</VenueRoom>
+					{/* Archive — the named enumeration, the IN-FOCUS
+					    roster hung inside as the room's exhibition */}
+					<VenueRoom code="R.04" label="Archive" no={`/ ${named.length} WORKS`}>
+						<section
+							className={css({ paddingBlock: { base: '14', lg: '20' } })}
+							aria-labelledby="now-named-heading"
+							data-testid="now-named-section"
+						>
+							<Container>
+								<div className={roomHead}>
+									<div>
+										<h2
+											id="now-named-heading"
+											className={css({
+												margin: '0',
+												fontFamily: 'heading',
+												fontSize: { base: '2xl', lg: '3xl' },
+												fontWeight: '700',
+												letterSpacing: '-0.02em',
+												lineHeight: '1.15',
+												color: 'text.default',
+											})}
+										>
+											名付けたプロジェクト
+										</h2>
+									</div>
+									<p
+										className={css({
+											margin: '0',
+											fontFamily: 'sans',
+											fontSize: 'md',
+											lineHeight: '1.6',
+											color: 'text.muted',
+											textWrap: 'pretty',
+										})}
+									>
+										オーナーが名付けて記録している継続中のプロジェクトの全件です。開始日・最終更新・注力度は手書きまたは
+										git の記録から読み、値ごとに出所を添えます。
+									</p>
+								</div>
+								{hasFocus ? (
+									<div className={cx(vitrine, css({ marginBlockStart: '10', padding: '8' }))}>
+										<p className={cx(plaque, css({ margin: '0' }))}>CURRENT EXHIBITION</p>
+										<h2
+											id="now-focus-heading"
+											className={css({
+												margin: '0',
+												marginBlockStart: '4',
+												fontFamily: 'heading',
+												fontSize: '2xl',
+												fontWeight: '700',
+												letterSpacing: '-0.02em',
+												lineHeight: '1.15',
+												color: 'text.default',
+											})}
+										>
+											いまの焦点{' '}
+											<span
+												className={css({
+													display: 'block',
+													fontFamily: 'heading',
+													fontSize: 'xl',
+													fontWeight: '700',
+													letterSpacing: '-0.01em',
+													lineHeight: '1.2',
+													color: 'text.muted',
+												})}
+											>
+												In focus
+											</span>
+										</h2>
+										<p
+											className={css({
+												margin: '0',
+												marginBlockStart: '4',
+												fontFamily: 'sans',
+												fontSize: 'md',
+												lineHeight: '1.6',
+												color: 'text.muted',
+												textWrap: 'pretty',
+											})}
+										>
+											オーナーが重点度「主軸」「並行」と記録したプロジェクトです。case study
+											が公開されているものは表紙を証拠として添え、ないものは文字だけで置きます。
+										</p>
+										<div className={css({ marginBlockStart: '8' })}>
+											<NowFocusGrid items={focus} today={today} />
+										</div>
+									</div>
+								) : null}
+								<div className={sectionBodyClassName}>
+									<CurrentProjects
+										projects={named}
+										today={today}
+										variant="page"
+										groupHeadingLevel="h3"
+										listTestId="now-named-projects-list"
+									/>
 								</div>
 							</Container>
 						</section>

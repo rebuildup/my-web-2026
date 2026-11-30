@@ -48,9 +48,11 @@ const groupLabelStyle = css({
 	display: 'flex',
 	alignItems: 'baseline',
 	gap: '3',
-	fontFamily: 'mono',
-	fontSize: 'sm',
-	letterSpacing: '0.04em',
+	fontFamily: 'heading',
+	fontSize: { base: 'xl', sm: '2xl' },
+	fontWeight: '800',
+	lineHeight: '1.15',
+	letterSpacing: '-0.02em',
 	color: 'text.default',
 });
 

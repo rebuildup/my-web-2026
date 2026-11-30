@@ -80,18 +80,17 @@ const groupHeadingClassName = /*#__PURE__*/ css({
 	alignItems: 'baseline',
 	gap: '3',
 	margin: '0',
-	marginBlockStart: '8',
+	marginBlockStart: '10',
 	marginBlockEnd: '2',
-	paddingBlockEnd: '2',
-	borderBottomWidth: '1px',
+	paddingBlockEnd: '3',
+	borderBottomWidth: '2px',
 	borderBottomStyle: 'solid',
-	borderBottomColor: 'border.subtle',
-	fontFamily: 'mono',
-	fontSize: 'sm',
-	fontWeight: '700',
-	lineHeight: '1.3',
-	letterSpacing: '0.12em',
-	textTransform: 'uppercase',
+	borderBottomColor: 'border.strong',
+	fontFamily: 'heading',
+	fontSize: { base: 'xl', sm: '2xl' },
+	fontWeight: '800',
+	lineHeight: '1.15',
+	letterSpacing: '-0.02em',
 	color: 'text.default',
 });
 
@@ -104,7 +103,10 @@ const groupCountClassName = /*#__PURE__*/ css({
 });
 
 const rowClassName = /*#__PURE__*/ css({
-	display: 'block',
+	display: 'grid',
+	gridTemplateColumns: { base: '2.5rem minmax(0, 1fr)', sm: '3.5rem minmax(0, 1fr) 4.5rem' },
+	gap: { base: '3', sm: '5' },
+	alignItems: 'center',
 	paddingBlock: '3',
 	// Row separators are hairlines, not boxes (layout-system.md §4):
 	// longhand border props — the `borderBottom` shorthand is the
@@ -127,10 +129,22 @@ const rowHeadClassName = /*#__PURE__*/ css({
 
 const indexNumberClassName = /*#__PURE__*/ css({
 	fontFamily: 'mono',
-	fontSize: 'xs',
+	fontSize: { base: 'sm', sm: 'lg' },
+	fontWeight: '700',
 	fontVariantNumeric: 'tabular-nums',
 	letterSpacing: '0.04em',
-	color: 'text.muted',
+	color: 'text.default',
+});
+
+const rowThumbClassName = /*#__PURE__*/ css({
+	display: { base: 'none', sm: 'block' },
+	width: '4.5rem',
+	height: '4.5rem',
+	objectFit: 'cover',
+	backgroundColor: 'bg.subtle',
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.subtle',
 });
 
 const titleLinkClassName = /*#__PURE__*/ css({
@@ -162,6 +176,12 @@ const metaClassName = /*#__PURE__*/ css({
 	color: 'text.muted',
 });
 
+function coverOf(project: PortfolioProject) {
+	const media = project.media.find((m) => m.isCover) ?? project.media[0];
+	if (!media?.url) return null;
+	return { url: media.url, alt: media.alt || project.title };
+}
+
 function ArchiveRow({
 	project,
 	number,
@@ -172,19 +192,34 @@ function ArchiveRow({
 	selected: boolean;
 }) {
 	const meta = archiveMeta(project);
+	const cover = coverOf(project);
 	return (
 		<li className={rowClassName} data-slug={project.slug} data-selected={selected || undefined}>
-			<div className={rowHeadClassName}>
-				<span aria-hidden="true" className={indexNumberClassName}>
-					{String(number).padStart(2, '0')}
-				</span>
-				<a href={`/portfolio/${project.slug}`} className={titleLinkClassName}>
-					{project.title}
-				</a>
-				{selected ? <Badge tone="neutral">Selected</Badge> : null}
+			<span aria-hidden="true" className={indexNumberClassName}>
+				{String(number).padStart(2, '0')}
+			</span>
+			<div className={css({ minWidth: '0' })}>
+				<div className={rowHeadClassName}>
+					<a href={`/portfolio/${project.slug}`} className={titleLinkClassName}>
+						{project.title}
+					</a>
+					{selected ? <Badge tone="neutral">Selected</Badge> : null}
+				</div>
+				<p className={summaryClassName}>{project.summary}</p>
+				{meta ? <p className={metaClassName}>{meta}</p> : null}
 			</div>
-			<p className={summaryClassName}>{project.summary}</p>
-			{meta ? <p className={metaClassName}>{meta}</p> : null}
+			{cover ? (
+				<img
+					src={cover.url}
+					alt=""
+					aria-hidden="true"
+					loading="lazy"
+					decoding="async"
+					className={rowThumbClassName}
+				/>
+			) : (
+				<span className={rowThumbClassName} aria-hidden="true" />
+			)}
 		</li>
 	);
 }

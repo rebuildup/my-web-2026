@@ -51,19 +51,25 @@ const VERIFICATION_STATUS_LABELS: Readonly<Record<string, string>> = {
 
 const itemStyle = css({
 	display: 'grid',
-	gridTemplateColumns: { base: '1fr', sm: '9rem 1fr' },
+	gridTemplateColumns: { base: '1fr', sm: '12rem 1fr' },
 	gap: { base: '3', sm: '8' },
-	paddingBlock: '5',
+	paddingBlock: '6',
 	borderBlockStartWidth: '1px',
 	borderBlockStartColor: 'border.subtle',
 	borderBlockStartStyle: 'solid',
 });
 
+// The date is the station's survey mark — set it as a typographic
+// anchor, not a footnote, so each log entry has a scale contrast
+// the eye can land on (field-ledger's answer to C's year wall).
 const dateStyle = css({
-	...noteMonoSm,
-	display: 'block',
+	fontFamily: 'heading',
+	fontSize: { base: 'xl', sm: '2xl' },
+	fontWeight: '800',
+	lineHeight: '1.05',
+	letterSpacing: '-0.02em',
 	fontVariantNumeric: 'tabular-nums',
-	letterSpacing: '0.06em',
+	display: 'block',
 	color: 'text.default',
 });
 

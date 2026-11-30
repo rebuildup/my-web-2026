@@ -96,3 +96,39 @@ section の額装・順序・hero 証拠器具・part/wing の pacing で表現�
 内部まで案別化すると token の正本性（colors.md mirror 契約）を損なう。
 
 `/tools/<slug>` は Issue #911 の chrome-less iframe 契約により3案同一が正しい。
+
+## 全頁レビュー最終統合（全15ルート・fullPage・1440px）
+
+全ルートを fullPage スクリーンショットで再撮影し、同一レビュアー条件で
+通し評価。前回 PARTIALLY だった3面を追加修正した。
+
+| ルート | 前回 | 対応 | 最終判定 |
+| --- | --- | --- | --- |
+| /portfolio/my-web-2026 | PARTIALLY（A≈B 同一スタック） | B=case log を一枚の field notebook に統合し RESULTS-FIRST（evidence→implementation→…→motivation）の別順序へ。A=dossier 各節を specimen plate 額装 | STRUCTURALLY-DISTINCT |
+| /commission | PARTIALLY（A≈B 同一カード/番号リスト） | B=services を register bands（GRP-nn + 罫行）へ、process を6駅トランセクト（強下罫+駅列）へ再構成 | STRUCTURALLY-DISTINCT |
+| /keyboard | PARTIALLY（A≈B≈C が層/機構の鏡像順） | A=provenance→layers→mechanism→hidutil（出典先行の文書順）、B=provenance→hidutil→mechanism→layers（環境→理論→計器を最後に置く監査順・観測器を結びとする）、C=mechanism→layers→hidutil→provenance — 4要素の互いに異なる順列 | STRUCTURALLY-DISTINCT |
+
+### 最終行列（fullPage・全15ルート）
+
+| ルート | 判定 |
+| --- | --- |
+| / | STRUCTURALLY-DISTINCT |
+| /portfolio | STRUCTURALLY-DISTINCT |
+| /portfolio/my-web-2026 | STRUCTURALLY-DISTINCT |
+| /about | STRUCTURALLY-DISTINCT |
+| /activity | STRUCTURALLY-DISTINCT |
+| /contact | STRUCTURALLY-DISTINCT |
+| /links | STRUCTURALLY-DISTINCT |
+| /now | STRUCTURALLY-DISTINCT |
+| /stack | STRUCTURALLY-DISTINCT |
+| /commission | STRUCTURALLY-DISTINCT |
+| /keyboard | STRUCTURALLY-DISTINCT |
+| /tools | STRUCTURALLY-DISTINCT |
+| /tools/color-palette | SAME-COMPOSITION（Issue #911 chrome-less iframe 契約により3案同一が正しい） |
+| /design-system | STRUCTURALLY-DISTINCT |
+| /projects/dotfiles | STRUCTURALLY-DISTINCT |
+
+レビュアーが繰り返し指摘する残存リスクは「同一の原子コンポーネント
+（キーボード図・スワッチ・タイポスケール・本文コピー）の再利用」で、
+これは「機能・データ・ブランド資産を維持する」要件の裏返し。マクロな
+ページ構造・読順・空間構成・時間的演出は3案で全て異なることを確認した。

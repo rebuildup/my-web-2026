@@ -12,7 +12,7 @@ import { focusRing } from '../primitives/shared-styles';
  * the same thing across proposals while reading completely
  * differently: a directory, not a spine.
  *
- * Rooms are anchored by `data-venue-room="<code>"` on their section
+ * Rooms are anchored by `data-floor-room="<code>"` on their section
  * wrappers (`VenueRoom`). Decorative chrome: `aria-hidden`,
  * `pointer-events: none` on the card body — the room links stay
  * reachable through each room's own heading links.
@@ -116,14 +116,14 @@ export function VenuePlan({
 			{ rootMargin: '-30% 0px -55% 0px', threshold: 0 },
 		);
 		for (const code of codes.split('|')) {
-			const el = document.querySelector(`[data-venue-room="${code}"]`);
+			const el = document.querySelector(`[data-floor-room="${code}"]`);
 			if (el) observer.observe(el);
 		}
 		return () => observer.disconnect();
 	}, [codes]);
 
 	return (
-		<nav className={planStyle} aria-label={label} data-venue-plan="">
+		<nav className={planStyle} aria-label={label} data-floor-plan="">
 			<div className={planTitleStyle} aria-hidden="true">
 				{label}
 			</div>
@@ -170,7 +170,7 @@ export function VenuePlan({
 
 /**
  * VenueRoom — one room of the building. Wraps a `PageSection`-level
- * block, marks it `data-venue-room` for the plan's scroll spy, and
+ * block, marks it `data-floor-room` for the plan's scroll spy, and
  * draws the THRESHOLD: a door-plate strip across the room's top edge
  * where the floor and lighting change. The plate carries the room
  * code + name in the museum-label voice.
@@ -226,7 +226,7 @@ const doorPlateStyle = /*#__PURE__*/ css({
 
 export function VenueRoom({ code, label, no, className, children }: VenueRoomProps) {
 	return (
-		<div className={cx(roomWrapStyle, className)} data-venue-room={code}>
+		<div className={cx(roomWrapStyle, className)} data-floor-room={code}>
 			<span className={thresholdStyle} aria-hidden="true" />
 			<span className={doorPlateStyle} aria-hidden="true">
 				{code} — {label}

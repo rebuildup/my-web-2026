@@ -7,6 +7,7 @@ import { cardTitleClassName } from '../../editorial/primitives/card-title';
 import { ARROW_FORWARD_PATH } from '../../editorial/primitives/material-symbol-paths';
 import { focusRing, vStackGap3Plain } from '../../editorial/primitives/shared-styles';
 import type { PortfolioProject } from '../schema';
+import { projectPeriodYear } from '../views';
 import { FACET_LABEL } from '../vocabulary';
 import { MediaPlaceholder } from './MediaPlaceholder';
 import { PortfolioMediaFigure } from './PortfolioMedia';
@@ -149,7 +150,13 @@ function isSeriesWork(project: PortfolioProject): boolean {
  * two placements, no drift.
  */
 export function workMeta(project: PortfolioProject): string | null {
-	const year = project.periodLabel ?? (project.periodStart ? String(project.periodStart) : null);
+	// periodStart is UNIX ms, not a year (Issue #1374): printing it
+	// raw put a 13-digit epoch on the provenance line wherever
+	// periodLabel was absent. projectPeriodYear owns the unit
+	// conversion; a project with neither label nor a usable instant
+	// contributes no year rather than a wrong one.
+	const periodYear = projectPeriodYear(project);
+	const year = project.periodLabel ?? (periodYear !== null ? String(periodYear) : null);
 	return [year, project.role].filter(Boolean).join(' — ') || null;
 }
 

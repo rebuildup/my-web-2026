@@ -53,7 +53,7 @@ export const Route = createFileRoute('/links')({
 function LinksRoute() {
 	return (
 		<VenueShell>
-			<div data-venue-room="R.00">
+			<div data-floor-room="R.00">
 				<>
 					<PublicNav />
 					<Breadcrumbs className={breadcrumbsChrome} />

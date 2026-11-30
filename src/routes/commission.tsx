@@ -60,7 +60,7 @@ export const Route = createFileRoute('/commission')({
 function CommissionRoute() {
 	return (
 		<VenueShell>
-			<div data-venue-room="R.05">
+			<div data-floor-room="R.05">
 				<>
 					<PublicNav />
 					<Breadcrumbs className={breadcrumbsChrome} />

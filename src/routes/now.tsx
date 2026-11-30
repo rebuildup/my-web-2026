@@ -105,7 +105,7 @@ function NowRoute() {
 	const observed = projects.filter(isGithubObserved);
 	return (
 		<VenueShell>
-			<div data-venue-room="R.03">
+			<div data-floor-room="R.03">
 				<>
 					<PublicNav />
 					<Breadcrumbs className={breadcrumbsChrome} />

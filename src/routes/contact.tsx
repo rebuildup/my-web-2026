@@ -80,7 +80,7 @@ function ContactRoute() {
 	const { channels, empty, unverifiableCount, reactions, privacyNotice } = Route.useLoaderData();
 	return (
 		<VenueShell>
-			<div data-venue-room="R.06">
+			<div data-floor-room="R.06">
 				<>
 					<PublicNav />
 					<Breadcrumbs className={breadcrumbsChrome} />

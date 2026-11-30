@@ -58,7 +58,7 @@ function ActivityRoute() {
 	const model = Route.useLoaderData();
 	return (
 		<VenueShell>
-			<div data-venue-room="R.04">
+			<div data-floor-room="R.04">
 				<>
 					<PublicNav />
 					<Breadcrumbs className={breadcrumbsChrome} />

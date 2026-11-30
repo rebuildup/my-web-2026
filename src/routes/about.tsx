@@ -119,7 +119,7 @@ function AboutRoute() {
 	const { data, reactions, privacyNotice } = Route.useLoaderData();
 	return (
 		<VenueShell>
-			<div data-venue-room="R.05">
+			<div data-floor-room="R.05">
 				<>
 					<PublicNav />
 					<Breadcrumbs className={breadcrumbsChrome} />

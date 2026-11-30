@@ -259,7 +259,7 @@ const frameArea = css({
 function ToolChrome({ children }: { children: ReactNode }) {
 	return (
 		<VenueShell>
-			<div data-venue-room="R.02" className={toolColumn}>
+			<div data-floor-room="R.02" className={toolColumn}>
 				<PublicNav />
 				<Breadcrumbs className={breadcrumbsChrome} />
 				<BreadcrumbJsonLd />

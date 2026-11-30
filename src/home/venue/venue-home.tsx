@@ -659,6 +659,25 @@ export function VenueHome({ data, works, locale, timeZone }: VenueHomeProps) {
 										</div>
 									</Grid>
 								) : null}
+								<a
+									href="/activity"
+									className={css({
+										display: 'inline-flex',
+										alignItems: 'center',
+										gap: '1',
+										marginBlockStart: '6',
+										fontFamily: 'mono',
+										fontSize: 'sm',
+										letterSpacing: '0.04em',
+										textTransform: 'uppercase',
+										color: 'text.default',
+										textDecoration: 'none',
+										_focusVisible: focusRing,
+										_hover: { textDecoration: 'underline' },
+									})}
+								>
+									アクティビティの記録 / Activity record
+								</a>
 							</Container>
 						</PageSection>
 						<MeltyActor

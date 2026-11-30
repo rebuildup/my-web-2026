@@ -233,18 +233,18 @@ export function MeltyActor({ schedule, width = 104, height = 113, className }: M
 					transform: active?.flip === true ? 'scaleX(-1)' : undefined,
 				}}
 			>
-				<img
+				<div
 					className={stripAnimation}
 					data-motion={SPATIAL_MELTY_MOTION}
-					src={spec.src}
-					alt=""
-					aria-hidden="true"
-					width={spec.frames * FRAME_W}
-					height={FRAME_H}
-					draggable={false}
-					loading="lazy"
-					decoding="async"
-					style={{ display: 'block', height: '100%', width: 'auto', maxWidth: 'none' }}
+					style={{
+						display: 'block',
+						height: '100%',
+						width: 'auto',
+						aspectRatio: `${spec.frames * FRAME_W} / ${FRAME_H}`,
+						backgroundImage: `url(${spec.src})`,
+						backgroundSize: '100% 100%',
+						backgroundRepeat: 'no-repeat',
+					}}
 				/>
 			</div>
 		</div>
@@ -298,18 +298,18 @@ export function MeltySprite({
 					transform: flip ? 'scaleX(-1)' : undefined,
 				}}
 			>
-				<img
+				<div
 					className={animation}
 					data-motion={SPATIAL_MELTY_MOTION}
-					src={spec.src}
-					alt=""
-					aria-hidden="true"
-					width={spec.frames * FRAME_W}
-					height={FRAME_H}
-					draggable={false}
-					loading="lazy"
-					decoding="async"
-					style={{ display: 'block', height: '100%', width: 'auto', maxWidth: 'none' }}
+					style={{
+						display: 'block',
+						height: '100%',
+						width: 'auto',
+						aspectRatio: `${spec.frames * FRAME_W} / ${FRAME_H}`,
+						backgroundImage: `url(${spec.src})`,
+						backgroundSize: '100% 100%',
+						backgroundRepeat: 'no-repeat',
+					}}
 				/>
 			</div>
 		</div>

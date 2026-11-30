@@ -68,7 +68,7 @@ function DesignSystemRoute() {
 	const tokenData = Route.useLoaderData();
 	return (
 		<VenueShell>
-			<div data-venue-room="R.05">
+			<div data-floor-room="R.05">
 				<>
 					<PublicNav />
 					<DesignSystemPage tokenData={tokenData} />

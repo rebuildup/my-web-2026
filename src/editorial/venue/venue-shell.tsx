@@ -8,7 +8,7 @@ import { VenuePlan, type VenueRoomRef } from './floor-plan';
  * The building's directory — the floor plan every venue page
  * publishes. Rooms are the site's disciplines as places; the plan
  * is real navigation (each row is a door), and the room that owns
- * the reading band lights up via `data-venue-room` markers.
+ * the reading band lights up via `data-floor-room` markers.
  */
 export const BUILDING_PLAN: readonly VenueRoomRef[] = [
 	{ code: 'R.00', label: 'Lobby', href: '/' },

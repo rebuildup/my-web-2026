@@ -58,7 +58,7 @@ function StackRoute() {
 	const data = Route.useLoaderData();
 	return (
 		<VenueShell>
-			<div data-venue-room="R.02">
+			<div data-floor-room="R.02">
 				<>
 					<PublicNav />
 					<Breadcrumbs className={breadcrumbsChrome} />

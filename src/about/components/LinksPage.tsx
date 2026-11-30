@@ -79,8 +79,16 @@ function linkHost(url: string): string | null {
 	}
 }
 
+/** Issue #1266 round 3 — the the-venue imposes its own directory
+ *  sequence on the committed group order (site → accounts →
+ *  development → games): the reading order is a design decision,
+ *  not a data property. */
+const GROUP_ORDER: Record<string, number> = { games: 0, accounts: 1, development: 2, site: 3 };
+
 export function LinksPage({ groups }: LinksPageProps) {
-	const visibleGroups = groups.filter((group) => group.links.length > 0);
+	const visibleGroups = groups
+		.filter((group) => group.links.length > 0)
+		.sort((a, b) => GROUP_ORDER[a.id] - GROUP_ORDER[b.id]);
 	const total = visibleGroups.reduce((n, g) => n + g.links.length, 0);
 	return (
 		<>

@@ -148,15 +148,19 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 								borderBlockEndWidth: '2px',
 								borderBlockEndStyle: 'solid',
 								borderBlockEndColor: 'border.strong',
+								backgroundColor: 'bg.inverse',
+								color: 'text.inverse',
 							})}
 						>
-							<span className={css(noteMonoSm)}>projects · dotfiles</span>
+							<span className={css({ ...noteMonoSm, color: 'text.inverse' })}>
+								projects · dotfiles
+							</span>
 							<span
 								className={css({
 									...noteMonoSm,
 									fontVariantNumeric: 'tabular-nums',
 									letterSpacing: '0.12em',
-									color: 'text.muted',
+									color: 'text.inverse',
 								})}
 							>
 								SHT.PJ / FIELD RECORD
@@ -201,11 +205,9 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 											ユーザー設定・エージェント配線・実行時 secret 注入
 										</p>
 									</div>
-									<Cluster gap="2">
-										<Badge>user-level config</Badge>
-										<Badge>agent wiring</Badge>
-										<Badge>runtime secrets</Badge>
-									</Cluster>
+									<p className={css({ ...noteMonoSm, margin: '0', textAlign: 'end' })}>
+										TAGS: user-level config · agent wiring · runtime secrets
+									</p>
 								</div>
 								<dl
 									className={css({

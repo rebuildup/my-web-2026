@@ -196,13 +196,22 @@ export function StackPage({ data }: { data: StackPageData }) {
 			<header className={css({ position: 'relative', paddingBlock: { base: '16', lg: '24' } })}>
 				<Container>
 					<p className={cx(plaque, css({ margin: '0' }))}>rebuildup.dev · /stack · TOOL LIBRARY</p>
+					{/* W.00 — the piece hangs first: the tool wall fills the
+					    vitrine at full measure; the wall text (title, lede,
+					    counts) files beneath as the room label copy. */}
+					<div className={cx(vitrine, css({ padding: '6', marginBlockStart: '6' }))}>
+						<p className={cx(plaque, css({ margin: '0 0 4' }))}>
+							TOOL WALL — {data.sections.length} BENCHES
+						</p>
+						<StackAtlas sections={data.sections} />
+					</div>
 					<Grid
 						template="12"
 						gap="6"
 						columnGap={{ base: '4', lg: '6' }}
-						className={css({ marginBlockStart: '6' })}
+						className={css({ marginBlockStart: '8' })}
 					>
-						<GridItem span={{ base: 12, lg: 4 }} className={css({ minWidth: '0' })}>
+						<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
 							<p
 								className={css({
 									...noteMonoSm,
@@ -221,10 +230,14 @@ export function StackPage({ data }: { data: StackPageData }) {
 								から読み取り、判断の背景は各項目の「採用理由」が語ります。検討して見送った案は末尾の
 								Exploration 節に分けています。
 							</p>
+						</GridItem>
+						<GridItem
+							span={{ base: 12, lg: 4 }}
+							className={css({ minWidth: '0', alignSelf: 'end' })}
+						>
 							<p
 								className={css({
 									margin: '0',
-									marginBlockStart: '6',
 									fontFamily: 'mono',
 									fontSize: 'sm',
 									fontVariantNumeric: 'tabular-nums',
@@ -235,14 +248,6 @@ export function StackPage({ data }: { data: StackPageData }) {
 								{data.sections.length} sections ·{' '}
 								{data.sections.reduce((count, section) => count + section.items.length, 0)} items
 							</p>
-						</GridItem>
-						<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
-							<div className={cx(vitrine, css({ padding: '6' }))}>
-								<p className={cx(plaque, css({ margin: '0 0 4' }))}>
-									TOOL WALL — {data.sections.length} BENCHES
-								</p>
-								<StackAtlas sections={data.sections} />
-							</div>
 						</GridItem>
 					</Grid>
 				</Container>

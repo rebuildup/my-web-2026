@@ -229,7 +229,7 @@ export function ExternalReadCard<T>({
 			as="section"
 			variant="surface"
 			padding="4"
-			radius="md"
+			radius="sm"
 			data-testid="external-read-card"
 			data-status={snapshot.status}
 			data-freshness={snapshot.status === 'value' ? snapshot.freshness : null}
@@ -243,6 +243,7 @@ export function ExternalReadCard<T>({
 					borderWidth: '1px',
 					borderStyle: 'solid',
 					borderColor: degraded?.breaker === 'open' ? 'border.strong' : 'border.subtle',
+					borderRadius: '0',
 				}),
 			)}
 		>

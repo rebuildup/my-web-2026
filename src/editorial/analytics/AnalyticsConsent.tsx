@@ -288,9 +288,9 @@ export function AnalyticsConsentPanel({
 				// chrome uses.
 				backgroundColor: 'bg.surface',
 				color: 'text.default',
-				borderBottomWidth: '1px',
-				borderBottomStyle: 'solid',
-				borderBottomColor: 'border.subtle',
+				borderBottomWidth: '3px',
+				borderBottomStyle: 'double',
+				borderBottomColor: 'border.strong',
 			})}
 		>
 			<Container
@@ -386,7 +386,7 @@ export function AnalyticsConsentPanel({
 							className={css({
 								minHeight: '10',
 								paddingInline: '4',
-								borderRadius: 'md',
+								borderRadius: '0',
 								borderWidth: '1px',
 								borderStyle: 'solid',
 								borderColor: 'border.subtle',
@@ -412,7 +412,7 @@ export function AnalyticsConsentPanel({
 						className={css({
 							minHeight: '10',
 							paddingInline: '4',
-							borderRadius: 'md',
+							borderRadius: '0',
 							borderWidth: '1px',
 							borderStyle: 'solid',
 							borderColor: 'border.subtle',

@@ -2,7 +2,7 @@ import { css } from '../../../styled-system/css';
 import { Badge } from '../../editorial/primitives/Badge';
 import { Container } from '../../editorial/primitives/Container';
 import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
-import { Grid, Split } from '../../editorial/primitives/Grid';
+import { Grid } from '../../editorial/primitives/Grid';
 import { PageSection } from '../../editorial/primitives/PageSection';
 import { SectionHeading } from '../../editorial/primitives/SectionHeading';
 import { SkipLink } from '../../editorial/primitives/SkipLink';
@@ -68,6 +68,22 @@ const galleryProse = css({
 		borderColor: 'border.subtle',
 		background: 'bg.surface',
 	},
+});
+
+/**
+ * The case vitrine: the piece hangs in a framed case with its
+ * didactic label beside it — object first, wall text after.
+ */
+const vitrine = css({
+	display: 'grid',
+	gridTemplateColumns: { base: '1fr', lg: '8fr 4fr' },
+	gap: { base: '6', lg: '10' },
+	alignItems: 'start',
+	padding: { base: '5', lg: '8' },
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.subtle',
+	background: 'bg.surface',
 });
 
 const SECTION_DEFINITIONS: ReadonlyArray<{
@@ -269,13 +285,25 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 							    stack — an empty 8/12 column would be a
 							    dead region, not a composition. */}
 									{cover !== null || video !== null ? (
-										<Split gap="10">
-											{/* agy re-review (#1278): a tall portrait cover left
-									    the whole lower third of the split empty beside
-									    the short copy block. `alignSelf: center` shares
-									    that void above and below the identity cluster
-									    instead of parking it under the copy. */}
-											<div className={css({ ...vStackGap6, alignSelf: 'center' })}>
+										<>
+											{/* The piece hangs first: the vitrine case
+										    carries the work and its didactic label;
+										    the wall text files beneath as the
+										    room's label copy. */}
+											<div className={vitrine}>
+												<div className={css(vStackGap6)}>
+													{cover ? <PortfolioMediaFigure media={cover} loading="eager" /> : null}
+													{video ? <PortfolioVideoFacade video={video} /> : null}
+												</div>
+												<DidacticLabel
+													title={project.title}
+													meta={
+														[project.periodLabel, project.role].filter(Boolean).join(' — ') || null
+													}
+													index={`PIECE — ${project.slug.toUpperCase()}`}
+												/>
+											</div>
+											<div className={css(vStackGap6)}>
 												{detailHeading}
 												<p
 													className={css({
@@ -284,6 +312,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 														fontSize: 'lg',
 														color: 'text.muted',
 														lineHeight: '1.6',
+														maxWidth: '60rem',
 													})}
 												>
 													{project.summary}
@@ -320,11 +349,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 													</p>
 												) : null}
 											</div>
-											<div className={css(vStackGap6)}>
-												{cover ? <PortfolioMediaFigure media={cover} loading="eager" /> : null}
-												{video ? <PortfolioVideoFacade video={video} /> : null}
-											</div>
-										</Split>
+										</>
 									) : (
 										<>
 											{detailHeading}
@@ -379,13 +404,6 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 							    the asset. */}
 								<PortfolioEvidenceNotice evidenceStatus={project.evidenceStatus} />
 							</PageSection>
-							{cover || video ? (
-								<DidacticLabel
-									title={project.title}
-									meta={[project.periodLabel, project.role].filter(Boolean).join(' — ') || null}
-									index={project.slug}
-								/>
-							) : null}
 							<MeltyActor
 								schedule={[
 									{ until: 0.4, strip: 'look' },

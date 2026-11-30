@@ -3,7 +3,7 @@ export { SpatialSection } from './section';
 export { SpatialRail, StationMark } from './station';
 export { SpatialPlate } from './plate';
 export { SpatialStage, useSpatialScrub } from './stage';
-export { SpatialReveal } from './reveal';
+export { SpatialReveal, useSpatialRevealSections } from './reveal';
 export {
 	GrainOverlay,
 	OrbitLabel,

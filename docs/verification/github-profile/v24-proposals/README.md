@@ -137,3 +137,19 @@ rank ring + 計器セル、activity-map は commits 比例バー。
   データ契約へ合わせる）
 - mobile 400px re-grid・motion の実装・動画証跡は未実施
 - langs は現行比 +20px — 行 pitch をさらに詰める余地あり
+
+### ラウンド2追補: 案H mobile (400px)
+
+`h/mobile/` + `h/dark/mobile/`。desktop 構図のモチーフを維持したまま
+6col/16px 余白へ再グリッド。計測: identity 114 / vitals 196 /
+top-langs 226 / activity-map 417 = **1,001px**（現行 mobile 約
+1,176px 比 −15%）。identity は Discord presence を tagline 行へ
+同期時刻を集約し presence 行を全幅化。vitals は 2列ヒーロー数値 +
+2×2 計器グリッド、top-langs は ALL REPOS 全幅 + OWNED/PARTICIPATED
+の 2col ミニパネル、activity-map は ledger 単列 + pulse/events 縦積み。
+
+**幾何監査**: `getBBox` 実測で text overflow / text-text overlap を
+全 surface・両 theme で検査 — H desktop/mobile 共に clean。
+ラウンド1案（A/B/C）にはこの監査で実際の重なりを検出
+（A vitals の label×value、B activity-map の overflow、C top-langs の
+凡例衝突など）— ユーザー指摘の「視覚破綻」の定量的裏付け。

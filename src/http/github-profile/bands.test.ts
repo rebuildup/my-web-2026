@@ -447,7 +447,7 @@ describe('entrance motion (§27)', () => {
 					expect(a).not.toContain('forwards');
 				}
 				const fills = svg.match(/animation-fill-mode:both/g) ?? [];
-				expect(fills.length).toBe(6); // one per role rule
+				expect(fills.length).toBe(7); // one per role rule
 				expect(svg).toContain('animation-fill-mode:both');
 				expect(svg).not.toContain('animation-fill-mode:backwards');
 			});
@@ -526,11 +526,15 @@ describe('visual anatomy (§28)', () => {
 		}
 	});
 
-	it('vitals: the label stacks under the numeral, not the icon', () => {
+	it('vitals: hero figures carry caption + numeral + unit (§29 H)', () => {
 		const svg = renderVitalsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS });
-		// first cell: icon at x=24, numeral AND label both at x=46
-		expect(svg).toMatch(/<text x="46"[^>]*><tspan[^>]*>204<\/tspan>/);
-		expect(svg).toMatch(/<text x="46"[^>]*>streak<\/text>/);
+		// proposal H: 'CURRENT STREAK' caption, 54px hero numeral '204',
+		// 'days' unit trailing on the same baseline — not icon+label
+		expect(svg).toContain('CURRENT STREAK');
+		expect(svg).toMatch(/font-size="54"[^>]*>204<\/text>/);
+		expect(svg).toMatch(/<text[^>]*>days<\/text>/);
+		// the rank percentile closes the header as a draw-on arc
+		expect(svg).toContain('gp-drawarc');
 	});
 
 	it('top-langs: bars sit in a panel-colored meter track', () => {
@@ -541,7 +545,7 @@ describe('visual anatomy (§28)', () => {
 
 	it('top-langs: scope captions carry a motif glyph and the bytes unit', () => {
 		const svg = renderTopLangsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS });
-		expect(svg).toContain('ALL REPOS — OWNED + PARTICIPATED · BYTES');
+		expect(svg).toContain('ALL REPOS · BYTES');
 		expect(svg).toContain('OWNED REPOS · BYTES');
 		expect(svg).toContain('PARTICIPATED REPOS · BYTES');
 		// layers = combined scope, folder = owned, git-fork = participated

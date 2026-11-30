@@ -105,7 +105,8 @@ document observed most recently. Production runs it via the
 operator-machine launchd job
 `dev.rebuildup.my-web-2026-github-activity` at 09:00 and 21:00 JST
 (the evening slot is the same-day catch-up for a failed or missed
-morning run):
+morning run). It runs from the dedicated ops checkout — see
+[`sync-jobs-runtime.md`](sync-jobs-runtime.md) (Issue #1394):
 
 ```sh
 infisical run --env=dev --path=/feeds/github-activity -- pnpm run activity:publish

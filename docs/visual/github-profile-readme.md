@@ -1472,3 +1472,187 @@ pipeline（`.tmp/v23/`、worktree ローカル）。
 既存 contract（languages.* = byte 合計）の言い換えであり、
 schema・意味・鮮度契約は不変。#1331 の ingest pre-render は同一
 renderer を通るため保存 key・freshness 契約も不変。
+
+## 29. 受入状態の区別と全体構図の再設計プログラム（2026-11-29、#1393）
+
+### 29.1 機能実装完了とデザイン受入の区別
+
+v0.19.0（tag `v0.19.0`、merge `97c23420`）は #1359（モーション）・
+#1331（動的画像配信分離）・#1314（残 surface の視覚改善）の
+**機能実装を完了**し、リリースとして公開済みである。しかし
+ユーザーの視覚レビューでは**デザインは未受入**と判断された。
+
+以後、本ドキュメントおよび関連 Issue では次を区別する:
+
+- **機能実装完了**: renderer・配信・同期・監視の契約が実装・
+  検証され、Issue が close される状態
+- **デザイン受入**: ユーザーの視覚レビューで構図・表現・
+  モーションの品質が承認される状態。CI PASS・画素差・
+  レビュー APPROVE のみでは完了扱いしない
+
+### 29.2 v0.19.0 不合格の構造的評価
+
+- §22 の共通グリッド・unboxed band 契約は維持するが、
+  **テキスト主体の構造にアイコン・配色・登場アニメーションを
+  追加する局所改善の積み重ね**では造形品質の要求に達しない
+- §27 の motion 契約（一度のみ再生・role 語彙・reduced-motion
+  宣言）は機能として成立したが、**モーションが情報階層と
+  一体の構図として設計されていなかった**（機械的 stagger の
+  性質が残る）
+- §28 の surface 別改善（icon swatch・meter tube・hairline・
+  暦 vertical・type 色連動）は局所の正しい修正だが、
+  **全体構図の見直しを代替しない**
+
+### 29.3 再設計プログラムの要求（#1393）
+
+現行実装の局所修正を繰り返す方式から脱却し、以下を実施する:
+
+1. 固定 SHA の確認: skills-lock.json の design-skills `v0.7.1`
+   （最新 tag と一致確認済み）および採用済み Skill
+   （design-discipline / composition-review / visual-review /
+   motion-system 等）を適用する
+2. 外部参考調査: 外部 README STATUS 実装の**実際の表示と
+   アニメーション**を調査し、優れた構図・表現手法を抽出する
+3. 複数構図案: 公開 README が実際に使用する分割画像の
+   **全体構成**を対象に、情報階層・モチーフ・色面・グリッド・
+   余白・コンパクトさを設計段階で成立させた複数案を制作・
+   比較する。互換用 `/profile` 単一 SVG は対象外
+4. モーションの一体設計: 静的構図と一体で設計し、意味のある
+   情報単位が組み上がる演出とする。SVG 独立配信による再生
+   開始時刻差を許容し、複数画像間の厳密同期に依存しない
+5. レビュー: 実データ・全表示バリアント・実際の `<img>`
+   埋め込み状態で、動画・時系列画像を含め評価する。
+   途中状態の視覚的破綻も評価対象
+6. 維持: v0.19.0 の画像事前生成・静的配信・LKG・同期・監視
+   基盤、既存データ・機能、Stack の既存アニメーション
+
+### 29.4 運用環境の分離（#1394）
+
+v0.19.0 デプロイ後、discord-presence の launchd ジョブが開発
+worktree の node_modules 不完全に起因して約7時間失敗した
+（手動 install で復旧済み）。sync 系3ジョブ（discord-presence /
+github-activity / github-stats）の運用 checkout を開発
+worktree から分離する恒久対策を #1394 で扱う。
+
+### 29.5 ラウンド1結果とゴール・受入条件（2026-11-30、v24-proposals）
+
+第1ラウンドの全体構図比較（`docs/verification/github-profile/
+v24-proposals/`）で A ATELIER / B KIKU / C LEDGER GRID を実データ
+モックで制作・比較した。ユーザー評価:
+
+- B のタイポグラフィによる情報階層と A の計器的造形性は有望
+- ただし**両案とも現行より縦占有が増加**（baseline 4面計 1,004px
+  に対し A 1,156px / B 1,082px / C 1,150px）し、視覚的破綻も残り
+  そのままでは採用不可
+- 方向選定は最終受入ではない。比較・制作・検証・改善を自律的に
+  反復し、ゴールへの収束を優先する
+
+#### ゴール（到達条件）
+
+- 公開 README が実際に使う分割画像4面の**全体構図**が、
+  コンパクトで視覚的に豊かで、静止構図とモーションが一体として
+  成立する状態
+- v0.19.0 の画像事前生成・静的配信・LKG・同期・監視基盤を維持
+
+#### 受入条件（終了条件）
+
+- **コンパクトさ**: desktop 4面の合計高は現行 1,004px を**上回ら
+  ない**（各 surface の高さは現行値を目安に、情報の再配分で
+  総量を抑える）。mobile も同様に現行を上回らない
+- **造形品質**: テキスト行の羅列ではなく、情報単位が形を持つ
+  （大数字・比例バー・ring・dot 等の計器要素と、タイポ階層の
+  両方が機能する）。局所修正の積み重ねではなく構図として成立
+- **視覚的破綻なし**: text/image の衝突・クリップ・不自然な
+  余白・途中状態の崩れがないことを実レンダリングで確認
+- **モーション一体設計**: 意味のある情報単位が組み上がる演出。
+  SVG 独立配信の開始時刻差を許容（複数画像の厳密同期に依存
+  しない）。§27 の契約（once・forwards・reduced-motion 宣言）
+  を維持
+- **レビュー**: 実データ・全表示バリアント・実際の `<img>`
+  埋め込みで動画/時系列を評価。画素差・CI PASS・AI APPROVE
+  のみを受入根拠にしない
+- **データ契約**: `docs/domain/github-profile-data.md` の意味・
+  鮮度契約を維持（honest-data: 未計測の比例表現を捏造しない）
+
+### 29.6 ラウンド2結果: proposal H の採用と実装（2026-11-30）
+
+ラウンド1の A/B/C に対し、縦占有を増やさず計器的造形とタイポ階層を
+両立する **proposal H**（`docs/verification/github-profile/v24-proposals/h/`）を採用し、実 renderer（`src/http/github-profile/bands.ts` ほか）へ実装した（PR #1401、release-0-20-0）。
+
+#### 構図の要点
+
+- **identity**: リング付き円形 avatar seal + Discord accent-bar
+  aux module（パネル廃止）。hero は `heroNum` type role で大数字化
+- **vitals**: hero 数値ペア（streak / contributions）+ rank arc
+  （`drawarc` motion role による描画モーション）+ stat strip
+- **top-langs**: 3 scope（combined / owned / participated）の
+  small-multiples 構成（`langScopeBlock`）
+- **activity-map**: repo table の mobile 単一行化、72h pulse・
+  recent events・repo output の一体構成
+- モーションは静的構図と一体設計（情報単位の組み上がり）。
+  SVG 独立配信の開始時刻差を許容し、複数画像の厳密同期に依存
+  しない。§27 契約（once・`animation-fill-mode:both`・
+  reduced-motion 宣言）を維持
+
+#### 受入条件との対応（viewBox 実測）
+
+fixture 実データ（`bands.test.ts` と同一）:
+
+| surface | desktop | mobile | v0.19.0 desktop | v0.19.0 mobile |
+|---|---|---|---|---|
+| identity | 800×140 | 400×196 | 800×152 | 400×188 |
+| vitals | 800×196 | 400×228 | 800×196 | 400×240 |
+| top-langs | 800×156 | 400×232 | 800×148 | 400×216 |
+| activity-map | 800×368 | 400×452 | 800×416 | 400×544 |
+| **計** | **800×860** | **400×1,108** | 800×912 | 400×1,188 |
+
+production D1 snapshot 実データ（2026-11-30 取得の
+`github_stats_snapshot` / `github_activity_snapshot` /
+`discord_presence_snapshot` を v0.19.0 ops checkout と本実装の
+両 renderer に通した同一データ比較）:
+
+| | v0.19.0 | proposal H | 差 |
+|---|---|---|---|
+| desktop 計 | 956px | **952px** | −4 |
+| mobile 計 | 1,188px | **1,172px** | −16 |
+
+- **コンパクトさ**: desktop 計は §29.5 baseline 1,004px を下回り、
+  同一実データ比較でも v0.19.0 を下回る。mobile 計も同一実
+  データ比較で v0.19.0 を下回る。vitals mobile は rank caption
+  と footnote の衝突回避（CodeRabbit #1402 指摘対応、PR #1403）
+  の過程で participated footnote を `contributed repos` に短縮し
+  同一行配置を回復、strip→footnote の gap を s4→s2 に詰めて
+  260→228px に収束させた
+- **造形品質**: heroNum 大数字・rank arc・scope small-multiples・
+  avatar seal ring 等、情報単位が形を持つ構成。局所修正の
+  積み重ねではなく構図として再設計
+- **視覚的破綻**: getBBox 監査 16/16 clean
+  （`audit-svg` による text/image 衝突・クリップ検査）
+- **モーション一体設計**: drawarc・pop・rise・settle role が
+  情報単位と対応。`docs/verification/github-profile/v22-motion/`
+  に `<img>` 埋め込み実測の時系列コンタクトシート・
+  capture-report（16/16 variant PASS: progressed=3..5,
+  settleVsReplay=0, docReduce=0）を保存。再現 harness は
+  `scripts/capture-github-profile-motion.mjs` に永続化
+- **データ契約**: `docs/domain/github-profile-data.md` の意味・
+  鮮度契約を維持（honest-data、未計測の比例表現なし）
+
+#### 維持条件の確認
+
+- v0.19.0 の画像事前生成・静的配信・LKG・同期・監視基盤は不変
+  （rendered.ts は bands.ts renderer をそのまま呼ぶ構成を維持）
+- #1394 運用分離は適用済み: 3 launchd ジョブは専用 ops checkout
+  `~/work/my-web-2026-ops`（release tag pin）から実行。2026-11-30
+  朝の定期実行で activity（55 repos/30 feed pushed）・stats
+  （pushed）・discord-presence（running・定期 push）が ops
+  checkout から正常動作することを確認
+
+#### 残件
+
+- **デザイン受入**: §29.1 の区別どおり、ユーザーの視覚レビュー
+  による受入判定が残る。機械的検証（CI・画素差・getBBox・
+  motion report）は全て PASS 済みだが、受入完了の宣言は
+  ユーザーの実画像レビューをもって行う
+- **リリース**: release-0-20-0 の release PR #1402 は freeze
+  round 2（`c605b1b7`）・Phase A attestation・operator gate
+  全 PASS で CLEAN。公開は明示承認待ち

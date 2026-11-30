@@ -1,6 +1,6 @@
 {
 	"name": "my-web-2026",
-	"version": "0.19.0",
+	"version": "0.20.0",
 	"private": true,
 	"type": "module",
 	"description": "my-web-2026 — Personal Web Platform on Cloudflare Workers with TanStack Start, Hono and Panda CSS.",
@@ -100,6 +100,7 @@
 		"verify:status-incident-screenshot": "node scripts/capture-status-incident-context.mjs",
 		"capture:rollback-rehearsal": "node scripts/capture-rollback-rehearsal.mjs",
 		"capture:github-profile-motion": "node scripts/capture-github-profile-motion.mjs",
+		"audit:github-profile-motion-frames": "node scripts/audit-github-profile-motion-frames.mjs",
 		"rollback:rehearsal:check": "node --test scripts/_rollback-rehearsal.test.mjs scripts/_rollback-fixture.test.mjs",
 		"storybook": "storybook dev -p 6006",
 		"test": "vitest run && node scripts/run-script-tests.mjs",

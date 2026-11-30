@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useRef } from 'react';
 import { css } from '../../../styled-system/css';
 import { PetCompanion, petSafeAreaStyle } from '../../editorial/pet';
 import { Button } from '../../editorial/primitives/Button';
@@ -16,6 +16,7 @@ import {
 	PosterSun,
 	SpatialReveal,
 	SpatialTicker,
+	useSpatialScrub,
 } from '../../editorial/spatial';
 import { useMediaQuery } from '../../editorial/use-media-query';
 import { DidacticLabel, VenueRoom, type VenueRoomRef, VenueShell } from '../../editorial/venue';
@@ -136,8 +137,23 @@ const vitrineStyle = /*#__PURE__*/ css({
 	padding: '2',
 });
 
+/**
+ * Scroll parallax for the lobby's print decorations — a pure
+ * transform driven by the stage bus, reversible by construction.
+ */
+function useVenueParallax(distancePx: number) {
+	const ref = useRef<HTMLDivElement | null>(null);
+	useSpatialScrub(ref, (progress) => {
+		const el = ref.current;
+		if (el) el.style.transform = `translateY(${(progress - 0.5) * distancePx}px)`;
+	});
+	return ref;
+}
+
 export function VenueHome({ data, works, locale, timeZone }: VenueHomeProps) {
 	const isDesktop = useMediaQuery('(width >= 1024px)');
+	const decoRef = useVenueParallax(-50);
+	const ghostRef = useVenueParallax(36);
 	const exhibits = works.slice(0, 6);
 	const tickerItems = works.slice(0, 12).map((w) => w.title);
 
@@ -228,31 +244,35 @@ export function VenueHome({ data, works, locale, timeZone }: VenueHomeProps) {
 						no="/ ENTRANCE"
 						className={css({ position: 'relative', overflow: 'clip' })}
 					>
-						<span
-							className={css({
-								position: 'absolute',
-								top: '50%',
-								left: '50%',
-								transform: 'translate(-50%, -50%)',
-								fontFamily: 'sans',
-								fontWeight: '800',
-								fontSize: 'clamp(80px, 18vw, 260px)',
-								lineHeight: '1',
-								letterSpacing: '-0.04em',
-								color: 'text.default',
-								opacity: '0.05',
-								whiteSpace: 'nowrap',
-								pointerEvents: 'none',
-								userSelect: 'none',
-							})}
-							aria-hidden="true"
-						>
-							VENUE
-						</span>
-						<PosterSun
-							className={css({ position: 'absolute', right: '-6%', top: '6%', opacity: 0.45 })}
-						/>
-						<PosterRing className={css({ position: 'absolute', right: '6%', top: '34%' })} />
+						<div ref={ghostRef} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
+							<span
+								className={css({
+									position: 'absolute',
+									top: '50%',
+									left: '50%',
+									transform: 'translate(-50%, -50%)',
+									fontFamily: 'sans',
+									fontWeight: '800',
+									fontSize: 'clamp(80px, 18vw, 260px)',
+									lineHeight: '1',
+									letterSpacing: '-0.04em',
+									color: 'text.default',
+									opacity: '0.05',
+									whiteSpace: 'nowrap',
+									pointerEvents: 'none',
+									userSelect: 'none',
+								})}
+								aria-hidden="true"
+							>
+								VENUE
+							</span>
+						</div>
+						<div ref={decoRef} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
+							<PosterSun
+								className={css({ position: 'absolute', right: '-6%', top: '6%', opacity: 0.45 })}
+							/>
+							<PosterRing className={css({ position: 'absolute', right: '6%', top: '34%' })} />
+						</div>
 						<PageSection rhythm="hero" labelledBy="venue-hero-title" name="lobby">
 							<Container>
 								<div

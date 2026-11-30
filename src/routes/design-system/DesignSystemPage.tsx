@@ -1,7 +1,6 @@
 import { css, cx } from '../../../styled-system/css';
-import { Button } from '../../editorial/primitives/Button';
 import { Cluster, listResetClassName } from '../../editorial/primitives/Flow';
-import { Grid, Split } from '../../editorial/primitives/Grid';
+import { Grid } from '../../editorial/primitives/Grid';
 import { PageSection } from '../../editorial/primitives/PageSection';
 import { SectionHeading } from '../../editorial/primitives/SectionHeading';
 import {
@@ -116,92 +115,144 @@ export function DesignSystemPage({ tokenData }: { tokenData: DesignSystemTokenDa
 function Hero({ tokenData }: { tokenData: DesignSystemTokenData }) {
 	return (
 		<PageSection rhythm="hero" hero="statement" labelledBy="design-system-hero-title">
-			<Split rowGap="10" className={css({ alignItems: 'start' })}>
-				<aside
-					aria-hidden="true"
-					className={css({
-						display: { base: 'none', lg: 'flex' },
-						flexDirection: 'column',
-						gap: '1',
-						fontFamily: 'mono',
-						fontSize: 'sm',
-						color: 'text.muted',
-						lineHeight: '1.6',
-					})}
-				>
-					<span lang="en">design system</span>
-					<span lang="en">samuido · editorial</span>
-					<span lang="en">color → typography → spacing → surface → states → status</span>
-				</aside>
+			{/* Proposal C (the-venue): the entry is the building's
+			    DIRECTORY WALL — the system's name hung at display scale
+			    under the picture rail, its didactic label carrying the
+			    scope, and the floor directory below mapping every wing
+			    of the system. */}
+			<div
+				className={css({
+					borderTopWidth: '10px',
+					borderTopStyle: 'solid',
+					borderTopColor: 'border.strong',
+					paddingBlockStart: '8',
+				})}
+			>
 				<div
 					className={css({
 						display: 'flex',
-						flexDirection: 'column',
-						minWidth: '0',
+						flexWrap: 'wrap',
+						justifyContent: 'space-between',
+						alignItems: 'baseline',
+						gap: '3',
 					})}
 				>
-					<span className={css(eyebrowMonoSm)}>/design-system · editorial showcase</span>
-					<h1 id="design-system-hero-title" className={css(pageTitle)}>
-						Design System
-					</h1>
-					<p
+					<span className={css(eyebrowMonoSm)}>/design-system · THE SYSTEM WING</span>
+					<span
 						className={css({
-							margin: '0',
-							marginBlockStart: '4',
-							fontFamily: 'sans',
-							fontSize: 'lg',
-							lineHeight: '1.6',
-							color: 'text.default',
-						})}
-					>
-						src/editorial/ の semantic token / primitive を type 層から読み直せる showcase。
-					</p>
-					<p
-						className={css({
-							margin: '0',
-							marginBlockStart: '4',
-							fontFamily: 'sans',
-							fontSize: 'md',
-							lineHeight: '1.6',
+							...noteMonoSm,
+							letterSpacing: '0.18em',
 							color: 'text.muted',
 						})}
 					>
-						すべての color / typography / spacing は editorial visual language の contract
-						を通ってレンダリングされます。
-						<a
-							href="https://github.com/rebuildup/my-web-2026/blob/main/src/editorial/colors.md"
+						G.00 / ENTRANCE
+					</span>
+				</div>
+				<h1 id="design-system-hero-title" className={css({ ...pageTitle, marginBlockStart: '6' })}>
+					Design System
+				</h1>
+				<div
+					className={css({
+						display: 'grid',
+						gridTemplateColumns: { base: '1fr', lg: 'minmax(0, 7fr) minmax(0, 5fr)' },
+						gap: { base: '6', lg: '10' },
+						alignItems: 'start',
+						marginBlockStart: '8',
+					})}
+				>
+					<div>
+						<p
 							className={css({
-								// Issue #887: `text.accent` is ink now, so the
-								// permanent underline is what marks this as a
-								// link; hover only fattens it.
-								color: 'text.accent',
-								textDecoration: 'underline',
-								textUnderlineOffset: '0.18em',
-								textDecorationThickness: '1px',
-								marginInlineStart: '1',
-								_hover: { textDecorationThickness: '2px' },
-								_focusVisible: focusRing,
+								margin: '0',
+								fontFamily: 'sans',
+								fontSize: 'lg',
+								lineHeight: '1.6',
+								color: 'text.default',
+								maxWidth: '58ch',
 							})}
 						>
-							colors.md
-						</a>{' '}
-						が正本、 このページは視覚的な検証用 mirror。
-					</p>
+							src/editorial/ の semantic token / primitive を type 層から読み直せる showcase。
+						</p>
+						<p
+							className={css({
+								margin: '0',
+								marginBlockStart: '4',
+								fontFamily: 'sans',
+								fontSize: 'md',
+								lineHeight: '1.6',
+								color: 'text.muted',
+								maxWidth: '66ch',
+							})}
+						>
+							すべての color / typography / spacing は editorial visual language の contract
+							を通ってレンダリングされます。
+							<a
+								href="https://github.com/rebuildup/my-web-2026/blob/main/src/editorial/colors.md"
+								className={css({
+									color: 'text.accent',
+									textDecoration: 'underline',
+									textUnderlineOffset: '0.18em',
+									textDecorationThickness: '1px',
+									marginInlineStart: '1',
+									_hover: { textDecorationThickness: '2px' },
+									_focusVisible: focusRing,
+								})}
+							>
+								colors.md
+							</a>{' '}
+							が正本、 このページは視覚的な検証用 mirror。
+						</p>
+					</div>
+					<div
+						className={css({
+							display: 'flex',
+							flexDirection: 'column',
+							gap: '1',
+							padding: '3',
+							backgroundColor: 'bg.surface',
+							borderLeftWidth: '2px',
+							borderLeftStyle: 'solid',
+							borderLeftColor: 'border.strong',
+						})}
+					>
+						<span
+							className={css({
+								fontFamily: 'mono',
+								fontSize: '2xs',
+								letterSpacing: '0.14em',
+								color: 'text.muted',
+							})}
+						>
+							DIDACTIC LABEL — THE SYSTEM
+						</span>
+						<span
+							className={css({
+								marginBlockStart: '1',
+								fontFamily: 'sans',
+								fontSize: 'sm',
+								lineHeight: '1.6',
+								color: 'text.default',
+							})}
+						>
+							Eleven wings demonstrating the semantic token layer — colour fields, type scale,
+							spacing, surface, states, status marks, media, CJK breaking, tables and composition
+							primitives.
+						</span>
+						<span
+							className={css({
+								marginBlockStart: '1',
+								fontFamily: 'mono',
+								fontSize: '2xs',
+								letterSpacing: '0.1em',
+								color: 'text.muted',
+							})}
+						>
+							MEDIA: NONE — LIVE SPECIMENS
+						</span>
+					</div>
 				</div>
-			</Split>
-			{/* Issue #1341 — field-tone hero band: the page's protagonist
-			    is the token layer itself, so the entry carries the three
-			    approved classification fields (the same `accent.field.*`
-			    values + `mono.ink.onColour` ink the Colour section
-			    specimens use) as a compact plate before the section
-			    index. The plate is decorative evidence — the measured
-			    specimens stay in section 01. */}
-			<FieldPlate tokenData={tokenData} />
-			{/* Issue #1298 — wayfinding for a 24k px specimen: the audit
-			    flagged the page as too large to scan, so the entry now
-			    carries a compact index of every section. Compression or
-			    removal of sections remains an owner decision (Epic
-			    #1266 §8.3); this is the navigation half only. */}
+				<FieldPlate tokenData={tokenData} />
+			</div>
 			<SectionIndex />
 		</PageSection>
 	);
@@ -275,48 +326,86 @@ function FieldPlate({ tokenData }: { tokenData: DesignSystemTokenData }) {
  * including the unnumbered tone matrix (which anchors to its first
  * band). Numbers match the eyebrow numbering where one exists.
  */
-const SECTION_INDEX: readonly { readonly href: string; readonly label: string }[] = [
-	{ href: '#design-system-color', label: '01 Color' },
-	{ href: '#design-system-typography', label: '02 Typography' },
-	{ href: '#design-system-spacing', label: '03 Spacing' },
-	{ href: '#design-system-surface', label: '04 Surface' },
-	{ href: '#tone-matrix-ground', label: '05 Tone matrix' },
-	{ href: '#design-system-states', label: '06 Interactive' },
-	{ href: '#design-system-status', label: '07 Status' },
-	{ href: '#design-system-image', label: '08 Image / CLS' },
-	{ href: '#design-system-cjk', label: '09 CJK' },
-	{ href: '#design-system-table-code', label: '10 Table & code' },
-	{ href: '#design-system-composition', label: '11 Composition' },
+const SECTION_INDEX: readonly { href: string; label: string; room: string }[] = [
+	{ href: '#design-system-color', label: '01 Color', room: 'G.01' },
+	{ href: '#design-system-typography', label: '02 Typography', room: 'G.02' },
+	{ href: '#design-system-spacing', label: '03 Spacing', room: 'G.03' },
+	{ href: '#design-system-surface', label: '04 Surface', room: 'G.04' },
+	{ href: '#tone-matrix-ground', label: '05 Tone matrix', room: 'G.05' },
+	{ href: '#design-system-states', label: '06 Interactive', room: 'G.06' },
+	{ href: '#design-system-status', label: '07 Status', room: 'G.07' },
+	{ href: '#design-system-image', label: '08 Image / CLS', room: 'G.08' },
+	{ href: '#design-system-cjk', label: '09 CJK', room: 'G.09' },
+	{ href: '#design-system-table-code', label: '10 Table & code', room: 'G.10' },
+	{ href: '#design-system-composition', label: '11 Composition', room: 'G.11' },
 ];
 
 function SectionIndex() {
 	return (
-		<nav aria-label="セクション index" className={css({ marginBlockStart: '10' })}>
-			<p className={css(noteMonoSm)}>Sections</p>
-			<Cluster as="ul" gap="2" className={cx(listResetClassName, css({ marginBlockStart: '3' }))}>
+		<nav aria-label="セクション index" className={css({ marginBlockStart: '8' })}>
+			<p
+				className={css({
+					...noteMonoSm,
+					margin: '0',
+					letterSpacing: '0.18em',
+					color: 'text.muted',
+				})}
+			>
+				Floor directory · Wing G
+			</p>
+			<ol
+				className={cx(
+					listResetClassName,
+					css({
+						margin: '4 0 0',
+						padding: '0',
+						display: 'grid',
+						gridTemplateColumns: { base: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' },
+						columnGap: '8',
+						rowGap: '0',
+					}),
+				)}
+			>
 				{SECTION_INDEX.map((item) => (
-					<li key={item.href}>
-						<Button
-							as="a"
-							href={item.href}
-							variant="secondary"
-							size="sm"
+					<li
+						key={item.href}
+						className={css({
+							display: 'flex',
+							alignItems: 'baseline',
+							gap: '3',
+							paddingBlock: '3',
+							borderBlockEndWidth: '1px',
+							borderBlockEndStyle: 'solid',
+							borderBlockEndColor: 'border.subtle',
+						})}
+					>
+						<span
 							className={css({
-								minHeight: '8',
-								borderRadius: 'full',
-								fontFamily: 'mono',
-								fontSize: 'xs',
-								fontWeight: '400',
-								letterSpacing: '0.04em',
+								...noteMonoSm,
+								letterSpacing: '0.1em',
 								color: 'text.muted',
-								_hover: { borderColor: 'border.strong', color: 'text.default' },
+								minWidth: '4ch',
+							})}
+						>
+							{item.room}
+						</span>
+						<a
+							href={item.href}
+							className={css({
+								fontFamily: 'sans',
+								fontSize: 'sm',
+								fontWeight: '600',
+								color: 'text.muted',
+								textDecoration: 'none',
+								_hover: { color: 'text.default' },
+								_focusVisible: focusRing,
 							})}
 						>
 							{item.label}
-						</Button>
+						</a>
 					</li>
 				))}
-			</Cluster>
+			</ol>
 		</nav>
 	);
 }

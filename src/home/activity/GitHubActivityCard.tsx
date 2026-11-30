@@ -1,4 +1,4 @@
-import { css } from '../../../styled-system/css';
+import { css, cx } from '../../../styled-system/css';
 import { Stack, listResetClassName } from '../../editorial/primitives/Flow';
 import {
 	monoXsPlain,
@@ -43,6 +43,20 @@ const itemClassName = /*#__PURE__*/ css({
 	fontFamily: 'sans',
 	fontSize: 'sm',
 	lineHeight: '1.5',
+	borderTopWidth: '1px',
+	borderTopStyle: 'solid',
+	borderTopColor: 'border.subtle',
+	paddingBlockStart: '2',
+});
+
+const frameClassName = /*#__PURE__*/ css({
+	borderTopWidth: '1px',
+	borderBottomWidth: '1px',
+	borderTopStyle: 'solid',
+	borderBottomStyle: 'solid',
+	borderTopColor: 'border.subtle',
+	borderBottomColor: 'border.subtle',
+	paddingBlock: '2',
 });
 
 const mutedClassName = /*#__PURE__*/ css({
@@ -95,7 +109,7 @@ export function GitHubActivityCard({ activity }: GitHubActivityCardProps) {
 	const publicState = SOURCE_STATUS_LABELS[activity.sources.public.status] ?? '不明';
 	const privateState = SOURCE_STATUS_LABELS[activity.sources.private.status] ?? '不明';
 	return (
-		<div className={css(vStackGap4)} data-testid="github-activity-card">
+		<div className={cx(css(vStackGap4), frameClassName)} data-testid="github-activity-card">
 			<p className={css(noteSansMdPlain)}>
 				公開ソース: {publicState} / 非公開ソース: {privateState} ・ 観測日{' '}
 				<span className={monoClassName}>{activity.generatedOn}</span> ・ 直近 {activity.windowDays}{' '}

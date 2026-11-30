@@ -1,11 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router';
 import type { HomeAdProject } from '../home/ads/placements';
+import { FieldHome, type FieldWork } from '../home/field/field-home';
 import type { HomeHeroWork } from '../home/hero';
 import { getPrivacyNoticeData } from '../home/privacy/load';
 import { getDiscordPresence } from '../home/public';
 import {
 	HOME_REACTIONS_TARGET,
-	HomePage,
 	KNOWN_INCIDENTS,
 	SYSTEM_SERVICES,
 	getCurrentProjects,
@@ -181,9 +181,14 @@ export const Route = createFileRoute('/')({
 
 function HomeRoute() {
 	const data = Route.useLoaderData();
+	// Issue #1266 proposal B — the home surface is the field-ledger
+	// composition (`src/home/field/`); the loader contract is
+	// unchanged, only the page grammar differs. The works wall reads
+	// the same resolved selection the evidence rail does.
 	return (
-		<HomePage
+		<FieldHome
 			data={data}
+			works={toFieldWorks(data.selectedProjects)}
 			selectedWorksBand={
 				data.selectedProjects.length > 0 ? (
 					// Home exhibits the SAME band over a shorter slice —
@@ -195,6 +200,34 @@ function HomeRoute() {
 			}
 		/>
 	);
+}
+
+/**
+ * Selection rows → the field wall's exhibit shape (Issue #1266
+ * proposal B). Up to eight plates — the wall is evidence, not a
+ * second catalogue — and only rows whose cover resolves a public
+ * URL: a work without one is skipped, never rendered as a broken
+ * frame. `meta` reuses `workMeta` so the wall, the rail and the
+ * band can never disagree about provenance.
+ */
+function toFieldWorks(projects: readonly PortfolioProject[]): FieldWork[] {
+	const works: FieldWork[] = [];
+	for (const project of projects) {
+		if (works.length >= 8) break;
+		const media = project.media.find((m) => m.isCover) ?? project.media[0];
+		const coverUrl = media?.url;
+		if (!media || !coverUrl) continue;
+		works.push({
+			slug: project.slug,
+			title: project.title,
+			meta: workMeta(project),
+			coverUrl,
+			coverAlt: media.alt || project.title,
+			coverWidth: media.width ?? undefined,
+			coverHeight: media.height ?? undefined,
+		});
+	}
+	return works;
 }
 
 /**

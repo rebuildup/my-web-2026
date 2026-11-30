@@ -230,7 +230,8 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 										<div className={css({ display: 'contents' })}>
 											<dt className={css({ ...noteMonoSm, color: 'text.muted' })}>SCOPE</dt>
 											<dd className={css({ margin: '0' })}>
-												ユーザーレベル設定の公開リポジトリ。home リンク・エージェント共通設定の固定・実行時 secret 注入を担う。
+												ユーザーレベル設定の公開リポジトリ。home
+												リンク・エージェント共通設定の固定・実行時 secret 注入を担う。
 											</dd>
 										</div>
 										<div className={css({ display: 'contents' })}>

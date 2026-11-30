@@ -78,7 +78,8 @@ const eyebrowStyle = css({
 	margin: '0',
 	fontFamily: 'mono',
 	fontSize: 'xs',
-	letterSpacing: '0.08em',
+	letterSpacing: '0.12em',
+	fontVariantNumeric: 'tabular-nums',
 	textTransform: 'uppercase',
 	// Issue #887: `text.accent` is the LINK ink now, and this eyebrow is
 	// not a link. It keeps plain ink and no underline — an underline
@@ -123,7 +124,7 @@ const statusStripStyle = css({
 	alignItems: { base: 'flex-start', md: 'center' },
 	gap: '3',
 	padding: '4',
-	borderRadius: 'md',
+	borderRadius: '0',
 	borderWidth: '1px',
 	borderStyle: 'solid',
 	borderColor: 'border.subtle',
@@ -150,7 +151,7 @@ const flowCardStyle = css({
 	flexDirection: 'column',
 	gap: '3',
 	padding: '5',
-	borderRadius: 'md',
+	borderRadius: '0',
 	borderWidth: '1px',
 	borderStyle: 'solid',
 	borderColor: 'border.subtle',
@@ -208,7 +209,7 @@ const platformTabStyle = css({
 	minHeight: '11',
 	paddingInline: '4',
 	paddingBlock: '2',
-	borderRadius: 'full',
+	borderRadius: '0',
 	borderWidth: '1px',
 	borderStyle: 'solid',
 	borderColor: 'border.subtle',
@@ -222,7 +223,9 @@ const platformTabStyle = css({
 	_focusVisible: focusRing,
 	'&[aria-selected="true"]': {
 		borderColor: 'border.strong',
-		backgroundColor: 'accent.surface',
+		borderWidth: '2px',
+		backgroundColor: 'bg.surface',
+		fontWeight: '700',
 	},
 });
 
@@ -248,7 +251,7 @@ const layerTabStyle = css({
 	minHeight: '10',
 	paddingInline: '3',
 	paddingBlock: '2',
-	borderRadius: 'sm',
+	borderRadius: '0',
 	borderWidth: '1px',
 	borderStyle: 'solid',
 	borderColor: 'border.subtle',
@@ -289,7 +292,7 @@ const safePanelStyle = css({
 	alignItems: 'flex-start',
 	gap: '3',
 	padding: '5',
-	borderRadius: 'md',
+	borderRadius: '0',
 	borderWidth: '1px',
 	borderStyle: 'solid',
 	borderColor: 'border.strong',
@@ -300,7 +303,7 @@ const tableWrapStyle = css({
 	borderWidth: '1px',
 	borderStyle: 'solid',
 	borderColor: 'border.subtle',
-	borderRadius: 'md',
+	borderRadius: '0',
 });
 
 const tableStyle = css({
@@ -345,7 +348,7 @@ const tableStyle = css({
 const calloutStyle = css({
 	margin: '0',
 	padding: '4',
-	borderRadius: 'md',
+	borderRadius: '0',
 	borderWidth: '1px',
 	borderStyle: 'solid',
 	borderColor: 'border.subtle',

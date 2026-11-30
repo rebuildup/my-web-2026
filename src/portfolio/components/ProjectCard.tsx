@@ -155,11 +155,17 @@ export function ProjectCard({ project }: ProjectCardProps) {
 				// the gutter, so the hairline had nothing left to separate
 				// — and a bordered box is what §1/§4 forbid. The radius
 				// matches the cover's so the bleed has no corner seams.
+				// Proposal B (field-ledger): the card is a LEDGER ROW
+				// plane — canvas ground with a strong head rule, squared,
+				// tabular figures for the meta columns.
 				backgroundColor: 'bg.surface',
 				display: 'flex',
 				flexDirection: 'column',
 				minWidth: '0',
-				borderRadius: '6px',
+				borderRadius: '0',
+				borderBlockStartWidth: '2px',
+				borderBlockStartStyle: 'solid',
+				borderBlockStartColor: 'border.strong',
 				overflow: 'hidden',
 			})}
 		>
@@ -203,6 +209,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
 								fontSize: 'xs',
 								letterSpacing: '0.06em',
 								textTransform: 'uppercase',
+								fontVariantNumeric: 'tabular-nums',
 								color: 'text.muted',
 							})}
 						>

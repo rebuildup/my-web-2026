@@ -105,7 +105,7 @@ const actionClassName = css({
 	alignItems: 'center',
 	minHeight: '10',
 	paddingInline: '4',
-	borderRadius: 'md',
+	borderRadius: '0',
 	borderWidth: '1px',
 	borderStyle: 'solid',
 	borderColor: 'border.subtle',
@@ -155,7 +155,8 @@ export function ErrorState({
 						margin: '0',
 						fontFamily: 'mono',
 						fontSize: 'xs',
-						letterSpacing: '0.06em',
+						letterSpacing: '0.12em',
+						fontVariantNumeric: 'tabular-nums',
 						textTransform: 'uppercase',
 						color: 'text.muted',
 					})}
@@ -197,7 +198,7 @@ export function ErrorState({
 					className={css({
 						marginBlockStart: '6',
 						paddingBlockStart: '4',
-						borderTop: '1px solid {colors.border.subtle}',
+						borderTop: '2px solid {colors.border.strong}',
 					})}
 				>
 					<p
@@ -343,7 +344,7 @@ function AlternativeList({ alternatives }: { alternatives: readonly ErrorStateAl
 								alignItems: 'center',
 								minHeight: '8',
 								paddingInline: '3',
-								borderRadius: 'md',
+								borderRadius: '0',
 								borderWidth: '1px',
 								borderStyle: 'solid',
 								borderColor: 'border.subtle',

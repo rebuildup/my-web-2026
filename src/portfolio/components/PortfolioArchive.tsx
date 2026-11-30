@@ -82,10 +82,16 @@ const groupHeadingClassName = /*#__PURE__*/ css({
 	margin: '0',
 	marginBlockStart: '8',
 	marginBlockEnd: '2',
-	fontFamily: 'sans',
-	fontSize: 'md',
+	paddingBlockEnd: '2',
+	borderBottomWidth: '1px',
+	borderBottomStyle: 'solid',
+	borderBottomColor: 'border.subtle',
+	fontFamily: 'mono',
+	fontSize: 'sm',
 	fontWeight: '700',
 	lineHeight: '1.3',
+	letterSpacing: '0.12em',
+	textTransform: 'uppercase',
 	color: 'text.default',
 });
 
@@ -106,6 +112,7 @@ const rowClassName = /*#__PURE__*/ css({
 	borderBottomWidth: '1px',
 	borderBottomStyle: 'solid',
 	borderBottomColor: 'border.subtle',
+	paddingInlineStart: '2',
 });
 
 const rowHeadClassName = /*#__PURE__*/ css({

@@ -1,7 +1,10 @@
 import type { ReactNode } from 'react';
 import { css, cx } from '../../../styled-system/css';
+import { MeltyActor } from '../spatial/melty';
 import { GrainOverlay } from '../spatial/poster';
+import { SpatialReveal } from '../spatial/reveal';
 import { SpatialStage } from '../spatial/stage';
+import { SpatialTicker } from '../spatial/ticker';
 import { VenuePlan, type VenueRoomRef } from './floor-plan';
 
 /**
@@ -71,7 +74,33 @@ export function VenueShell({
 		<SpatialStage>
 			<VenuePlan rooms={rooms} label={planLabel} />
 			<GrainOverlay />
-			<div className={cx(css({ position: 'relative' }), venueInterior)}>{children}</div>
+			<div className={cx(css({ position: 'relative' }), venueInterior)}>
+				{/* The building breathes: hung pieces rise into place on
+				    entry, a visitor sprite walks the gallery margin with
+				    the scroll, and the directory ticker names the rooms
+				    this page belongs to. Scroll-bus driven, reduced-
+				    motion safe by construction. */}
+				<SpatialReveal>{children}</SpatialReveal>
+				<MeltyActor
+					schedule={[
+						{ until: 0.35, strip: 'look' },
+						{ until: 0.7, strip: 'run-right' },
+						{ until: 1, strip: 'wave' },
+					]}
+					width={88}
+					height={96}
+					className={css({
+						position: 'absolute',
+						insetInlineEnd: { base: '0', lg: '6' },
+						bottom: '10%',
+						opacity: '0.85',
+					})}
+				/>
+				<SpatialTicker
+					items={rooms.map((room) => `${room.code} ${room.label.toUpperCase()}`)}
+					label="now exhibiting"
+				/>
+			</div>
 		</SpatialStage>
 	);
 }

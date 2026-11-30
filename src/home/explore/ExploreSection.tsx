@@ -1,14 +1,13 @@
 import { css, cx } from '../../../styled-system/css';
 import { Badge } from '../../editorial/primitives/Badge';
-import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
-import { Grid } from '../../editorial/primitives/Grid';
+import { listResetClassName } from '../../editorial/primitives/Flow';
 import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
 import { PageSection } from '../../editorial/primitives/PageSection';
-import { Panel, type PanelVariant } from '../../editorial/primitives/Panel';
 import { SectionHeading } from '../../editorial/primitives/SectionHeading';
 import { TextLink } from '../../editorial/primitives/TextLink';
 import { cardTitleClassName, cardTitleLinkClassName } from '../../editorial/primitives/card-title';
 import { ARROW_FORWARD_PATH } from '../../editorial/primitives/material-symbol-paths';
+import { noteMonoSm } from '../../editorial/primitives/shared-styles';
 import { CAPABILITIES } from '../capabilities/registry';
 import { VisitTrail } from '../guide/VisitTrail';
 import type { GuideCategory, GuideEntry } from '../guide/ledger';
@@ -64,20 +63,6 @@ const CATEGORY_LABELS: Record<GuideCategory, string> = {
 	tool: 'Tool',
 };
 
-/**
- * Category → Panel surface. `tool` deliberately resolves to `subtle`:
- * the canonical system approves field steps for three classes only
- * (`src/editorial/colors.md`), and `tool.500` cannot carry the ink
- * ratio `mono.ink.onColour` demands — its classification still shows
- * through the printed label.
- */
-const CATEGORY_VARIANTS: Record<GuideCategory, PanelVariant> = {
-	design: 'field.design',
-	code: 'field.code',
-	writing: 'field.writing',
-	tool: 'subtle',
-};
-
 interface ExploreDestination {
 	readonly id: string;
 	readonly titleJa: string;
@@ -85,7 +70,6 @@ interface ExploreDestination {
 	/** Internal path or absolute `https://` URL; absent = no surface yet. */
 	readonly href?: string;
 	readonly external: boolean;
-	readonly variant: PanelVariant;
 	/** Small printed classification label (never colour alone). */
 	readonly classLabel: string;
 	readonly featured: boolean;
@@ -99,7 +83,6 @@ function destinationFor(entry: GuideEntry, featured: boolean): ExploreDestinatio
 		summaryJa: entry.summaryJa,
 		href: entry.href,
 		external,
-		variant: external ? 'inverse' : entry.category ? CATEGORY_VARIANTS[entry.category] : 'subtle',
 		classLabel: external ? 'External' : entry.category ? CATEGORY_LABELS[entry.category] : 'Site',
 		featured,
 	};
@@ -116,15 +99,6 @@ function plannedCapabilities() {
 	return CAPABILITIES.filter((capability) => capability.status === 'planned');
 }
 
-const classLabelClassName = /*#__PURE__*/ css({
-	fontFamily: 'sans',
-	fontSize: 'xs',
-	fontWeight: '700',
-	letterSpacing: '0.08em',
-	textTransform: 'uppercase',
-	color: 'text.muted',
-});
-
 const cardSummaryClassName = /*#__PURE__*/ css({
 	margin: '0',
 	fontFamily: 'sans',
@@ -132,6 +106,31 @@ const cardSummaryClassName = /*#__PURE__*/ css({
 	lineHeight: '1.6',
 	color: 'text.muted',
 	textWrap: 'pretty',
+});
+
+/** The directory wall — one ruled row per destination, like the
+ *  printed room index beside a museum lift. */
+const directoryRowClassName = /*#__PURE__*/ css({
+	display: 'grid',
+	gridTemplateColumns: { base: '1fr', md: '7rem minmax(0, 1fr) auto' },
+	gap: { base: '2', md: '6' },
+	alignItems: 'baseline',
+	paddingBlock: '5',
+	borderBottomWidth: '1px',
+	borderBottomStyle: 'solid',
+	borderBottomColor: 'border.subtle',
+	'&:first-child': {
+		borderTopWidth: '1px',
+		borderTopStyle: 'solid',
+		borderTopColor: 'border.subtle',
+	},
+	'&:hover': { background: 'bg.surface' },
+});
+
+const directoryCodeClassName = /*#__PURE__*/ css({
+	...noteMonoSm,
+	letterSpacing: '0.14em',
+	color: 'text.muted',
 });
 
 const plannedClassName = /*#__PURE__*/ css({
@@ -161,17 +160,6 @@ const plannedClassName = /*#__PURE__*/ css({
  * the title it points at. In the text flow the arrow follows the
  * last word of the title on the line the title ends on.
  */
-/**
- * Issue #1135 — the destination cards sit on the row's TOP edge.
- *
- * A grid item is stretched to its row's height by default, so the
- * shortest card of a row ran its colour field far below its own copy.
- * The L-C review measured the empty tail at 0.57 of the card's height.
- */
-const cardsTopAlignedClassName = /*#__PURE__*/ css({
-	alignItems: 'start',
-});
-
 const cardLinkClassName = /*#__PURE__*/ css({
 	display: 'inline',
 	maxWidth: '100%',
@@ -181,41 +169,16 @@ const cardLinkArrowClassName = /*#__PURE__*/ css({
 	marginInlineStart: '1',
 });
 
-function ExploreCard({ destination }: { readonly destination: ExploreDestination }) {
+function ExploreRow({
+	destination,
+	index,
+}: { readonly destination: ExploreDestination; readonly index: number }) {
 	return (
-		<Panel
-			variant={destination.variant}
-			padding="6"
-			radius="lg"
-			as="li"
-			// Issue #1279 — the section copy promises a dotted rule on
-			// external bases ("点線の別線はサイトの外へ出る拠点です").
-			// The rule lives on an inner overlay, not the Panel
-			// element: `Panel` re-binds `border.strong` to the
-			// inverse ink only INSIDE its tone scope, so a border
-			// declared on the card chrome would read the page ground
-			// and vanish on the ink plate.
-			className={destination.external ? css({ position: 'relative' }) : undefined}
-		>
-			{destination.external ? (
-				<span
-					aria-hidden="true"
-					className={css({
-						position: 'absolute',
-						inset: '0',
-						borderWidth: '1px',
-						borderStyle: 'dashed',
-						borderColor: 'border.strong',
-						borderRadius: 'lg',
-						pointerEvents: 'none',
-					})}
-				/>
-			) : null}
-			<Stack gap="2">
-				<Cluster gap="2">
-					<span className={classLabelClassName}>{destination.classLabel}</span>
-					{destination.featured ? <Badge tone="accent">注目</Badge> : null}
-				</Cluster>
+		<li className={directoryRowClassName}>
+			<span className={directoryCodeClassName} aria-hidden="true">
+				D.{String(index + 1).padStart(2, '0')}
+			</span>
+			<div className={css({ minWidth: '0' })}>
 				<h3 className={cardTitleClassName}>
 					{destination.href ? (
 						<TextLink
@@ -231,8 +194,34 @@ function ExploreCard({ destination }: { readonly destination: ExploreDestination
 					)}
 				</h3>
 				<p className={cardSummaryClassName}>{destination.summaryJa}</p>
-			</Stack>
-		</Panel>
+			</div>
+			<span
+				className={css({
+					...noteMonoSm,
+					letterSpacing: '0.14em',
+					textTransform: 'uppercase',
+					color: 'text.muted',
+					display: 'flex',
+					gap: '2',
+					alignItems: 'center',
+				})}
+			>
+				{destination.classLabel}
+				{destination.featured ? <Badge tone="accent">注目</Badge> : null}
+				{destination.external ? (
+					<span
+						aria-hidden="true"
+						className={css({
+							display: 'inline-block',
+							width: '1.5rem',
+							borderBottomWidth: '1px',
+							borderBottomStyle: 'dashed',
+							borderBottomColor: 'border.strong',
+						})}
+					/>
+				) : null}
+			</span>
+		</li>
 	);
 }
 
@@ -266,23 +255,13 @@ export function ExploreSection({ today }: ExploreSectionProps) {
 				eyebrow="00 — Explore"
 				title="サイト案内"
 				titleEn="Site guide"
-				description="このサイトの行き先を、内容の分類ごとの面で並べています。各カードの色面はその行き先の内容分類を示し、点線の別線はサイトの外へ出る拠点です。"
+				description="このサイトの行き先を、館内の directory board のように一列の標識で並べています。破線の標識はサイトの外へ出る拠点です。"
 			/>
-			{/* Issue #1135 — the cards sit on the row's TOP edge. A grid
-			    item is stretched to its row's height by default, so the
-			    shortest card of a row ran its colour field far below its
-			    own copy: the L-C review measured an empty tail of 0.57 on
-			    the explore grid. The cards keep their own height now. */}
-			<Grid
-				columns={3}
-				gap="6"
-				as="ul"
-				className={cx(listResetClassName, cardsTopAlignedClassName)}
-			>
-				{destinations.map((destination) => (
-					<ExploreCard key={destination.id} destination={destination} />
+			<ul className={cx(listResetClassName, css({ margin: '0', padding: '0' }))}>
+				{destinations.map((destination, i) => (
+					<ExploreRow key={destination.id} destination={destination} index={i} />
 				))}
-			</Grid>
+			</ul>
 			{planned.length > 0 ? (
 				<p className={plannedClassName} data-testid="explore-planned">
 					<Badge tone="neutral">planned</Badge>{' '}

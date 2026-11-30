@@ -695,10 +695,81 @@ function KeyboardPageReady({
 					</p>
 				</div>
 			</PageSection>
+
+			{platform.status === 'ready' && platform.hidutil ? (
+				<PageSection separator labelledBy={`${baseId}-hidutil`}>
+					<SectionHeading
+						id={`${baseId}-hidutil`}
+						eyebrow="02 — hidutil"
+						title="macOS のベース差し替え"
+						description="hidutil は物理キーの出力を先に変えます。Kanata はその後の入力をレイヤーで解釈します。"
+					/>
+					<div className={bodyStyle}>
+						<p className={captionStyle}>{platform.hidutil.note}</p>
+						{/* Issue #1298 — the raw mapping table is reference
+						    detail, not the page's story: it folds behind a
+						    disclosure so the diagram-led reading order is
+						    not interrupted by 100+ spec rows. */}
+						<Disclosure
+							summary={`hidutil UserKeyMapping の全対応（${platform.hidutil.mappings.length} 件）`}
+						>
+							<ScrollRegion
+								label="hidutil UserKeyMapping の対応表。横にスクロールできます。"
+								className={tableWrapStyle}
+							>
+								<table className={tableStyle}>
+									<caption>
+										hidutil UserKeyMapping（{platform.hidutil.mappings.length} 件、元の JSON の順）
+									</caption>
+									<thead>
+										<tr>
+											<th scope="col">物理キー</th>
+											<th scope="col">置き換え後</th>
+											<th scope="col">src usage</th>
+											<th scope="col">dst usage</th>
+										</tr>
+									</thead>
+									<tbody>
+										{platform.hidutil.mappings.map((mapping) => (
+											<tr key={`${mapping.fromUsage}-${mapping.toUsage}`}>
+												<td>{mapping.fromKey}</td>
+												<td>{mapping.toKey}</td>
+												<td>
+													<code>0x{mapping.fromUsage.toString(16)}</code>
+												</td>
+												<td>
+													<code>0x{mapping.toUsage.toString(16)}</code>
+												</td>
+											</tr>
+										))}
+									</tbody>
+								</table>
+							</ScrollRegion>
+						</Disclosure>
+					</div>
+				</PageSection>
+			) : null}
+
+			<PageSection separator labelledBy={`${baseId}-how`}>
+				<SectionHeading
+					id={`${baseId}-how`}
+					eyebrow="03 — mechanism"
+					title="二段階で決まる"
+					description="macOS は OS 側のキー差し替えと Kanata のレイヤーが直列に重なります。Windows は Kanata の入力順そのものを表示します。"
+				/>
+				<div className={bodyStyle}>
+					<Grid columns={2} gap="4">
+						{data.catalog.platforms.map((entry) => (
+							<PlatformFlow key={entry.id} platform={entry} />
+						))}
+					</Grid>
+				</div>
+			</PageSection>
+
 			<PageSection separator labelledBy={`${baseId}-layers`} id="keyboard-layers">
 				<SectionHeading
 					id={`${baseId}-layers`}
-					eyebrow="02 — layers"
+					eyebrow="04 — layers"
 					title="配列とレイヤー"
 					description="プラットフォームを選び、次にレイヤーを選びます。キーを選ぶと、tap / hold の分岐と元の構文を表示します。"
 				/>
@@ -831,76 +902,6 @@ function KeyboardPageReady({
 					) : null}
 				</div>
 			</PageSection>
-
-			<PageSection separator labelledBy={`${baseId}-how`}>
-				<SectionHeading
-					id={`${baseId}-how`}
-					eyebrow="03 — mechanism"
-					title="二段階で決まる"
-					description="macOS は OS 側のキー差し替えと Kanata のレイヤーが直列に重なります。Windows は Kanata の入力順そのものを表示します。"
-				/>
-				<div className={bodyStyle}>
-					<Grid columns={2} gap="4">
-						{data.catalog.platforms.map((entry) => (
-							<PlatformFlow key={entry.id} platform={entry} />
-						))}
-					</Grid>
-				</div>
-			</PageSection>
-
-			{platform.status === 'ready' && platform.hidutil ? (
-				<PageSection separator labelledBy={`${baseId}-hidutil`}>
-					<SectionHeading
-						id={`${baseId}-hidutil`}
-						eyebrow="04 — hidutil"
-						title="macOS のベース差し替え"
-						description="hidutil は物理キーの出力を先に変えます。Kanata はその後の入力をレイヤーで解釈します。"
-					/>
-					<div className={bodyStyle}>
-						<p className={captionStyle}>{platform.hidutil.note}</p>
-						{/* Issue #1298 — the raw mapping table is reference
-						    detail, not the page's story: it folds behind a
-						    disclosure so the diagram-led reading order is
-						    not interrupted by 100+ spec rows. */}
-						<Disclosure
-							summary={`hidutil UserKeyMapping の全対応（${platform.hidutil.mappings.length} 件）`}
-						>
-							<ScrollRegion
-								label="hidutil UserKeyMapping の対応表。横にスクロールできます。"
-								className={tableWrapStyle}
-							>
-								<table className={tableStyle}>
-									<caption>
-										hidutil UserKeyMapping（{platform.hidutil.mappings.length} 件、元の JSON の順）
-									</caption>
-									<thead>
-										<tr>
-											<th scope="col">物理キー</th>
-											<th scope="col">置き換え後</th>
-											<th scope="col">src usage</th>
-											<th scope="col">dst usage</th>
-										</tr>
-									</thead>
-									<tbody>
-										{platform.hidutil.mappings.map((mapping) => (
-											<tr key={`${mapping.fromUsage}-${mapping.toUsage}`}>
-												<td>{mapping.fromKey}</td>
-												<td>{mapping.toKey}</td>
-												<td>
-													<code>0x{mapping.fromUsage.toString(16)}</code>
-												</td>
-												<td>
-													<code>0x{mapping.toUsage.toString(16)}</code>
-												</td>
-											</tr>
-										))}
-									</tbody>
-								</table>
-							</ScrollRegion>
-						</Disclosure>
-					</div>
-				</PageSection>
-			) : null}
 		</div>
 	);
 }

@@ -186,7 +186,7 @@ export function CounterTile({ data, locale, now, reducedMotion }: CounterTilePro
 					flexWrap: 'wrap',
 				})}
 			>
-				<span className={css(eyebrowMonoXsLoose)}>04 / KPI · {data.key}</span>
+				<span className={css({ ...eyebrowMonoXsLoose, fontFamily: 'sans', letterSpacing: '0.18em' })}>04 / KPI · {data.key}</span>
 				{enabled ? <span className={css(noteMonoXs)}>{periodLabel}</span> : null}
 			</div>
 			<div
@@ -214,7 +214,7 @@ export function CounterTile({ data, locale, now, reducedMotion }: CounterTilePro
 						—
 					</span>
 				)}
-				<span className={css(eyebrowMonoSm)}>{enabled ? 'page views' : 'counter disabled'}</span>
+				<span className={css({ ...eyebrowMonoSm, fontFamily: 'sans', letterSpacing: '0.18em' })}>{enabled ? 'page views' : 'counter disabled'}</span>
 			</div>
 			<div
 				className={css({

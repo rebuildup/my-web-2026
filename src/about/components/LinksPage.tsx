@@ -203,19 +203,23 @@ function SectorSheet({ group, index }: { group: AboutLinkGroup; index: number })
 				<span className={sheetTag}>
 					{sector} / {group.labelEn.toUpperCase()}
 				</span>
-				<div
-					className={css({
-						display: 'grid',
-						gridTemplateColumns: { base: '1fr', lg: '3fr 9fr' },
-						gap: { base: '6', lg: '10' },
-						marginBlockStart: '6',
-					})}
-				>
-					<div>
+				<div className={css({ marginBlockStart: '6' })}>
+					<div
+						className={css({
+							display: 'flex',
+							alignItems: 'baseline',
+							gap: { base: '4', lg: '8' },
+							flexWrap: 'wrap',
+							paddingBlockEnd: '4',
+							borderBottomWidth: '2px',
+							borderBottomStyle: 'solid',
+							borderBottomColor: 'border.strong',
+						})}
+					>
 						<p
 							className={cx(
 								readout,
-								css({ fontSize: { base: '4xl', lg: '6xl' }, color: 'text.muted' }),
+								css({ fontSize: { base: '3xl', lg: '5xl' }, color: 'text.muted' }),
 							)}
 							aria-hidden="true"
 						>
@@ -224,7 +228,6 @@ function SectorSheet({ group, index }: { group: AboutLinkGroup; index: number })
 						<h2
 							id={`links-group-${group.id}`}
 							className={css(pageTitleFlush, {
-								marginBlockStart: '3',
 								fontSize: { base: 'xl', lg: '2xl' },
 							})}
 						>
@@ -233,11 +236,20 @@ function SectorSheet({ group, index }: { group: AboutLinkGroup; index: number })
 								{group.label}
 							</span>
 						</h2>
-						<p className={css({ ...noteMonoSm, marginBlockStart: '3', fontFamily: 'mono' })}>
+						<p className={css({ ...noteMonoSm, marginBlockStart: '0', fontFamily: 'mono' })}>
 							{group.links.length} waypoints
 						</p>
 					</div>
-					<ul className={css({ listStyle: 'none', margin: '0', padding: '0' })}>
+					<ul
+						className={css({
+							listStyle: 'none',
+							margin: '0',
+							padding: '0',
+							borderBottomWidth: '1px',
+							borderBottomStyle: 'solid',
+							borderBottomColor: 'border.subtle',
+						})}
+					>
 						{group.links.map((link) => (
 							<Waypoint key={link.id} link={link} />
 						))}

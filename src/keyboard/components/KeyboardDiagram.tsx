@@ -50,7 +50,15 @@ const canvasStyle = css({
 	display: 'flex',
 	flexDirection: 'column',
 	gap: '1.5',
-	paddingBlock: '1',
+	padding: '4',
+	// Proposal C (the-venue): the plot is a vitrine — a soft-cased
+	// board the key pieces are mounted inside.
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.subtle',
+	borderRadius: 'lg',
+	backgroundColor: 'bg.surface',
+	boxShadow: 'sm',
 });
 
 const rowStyle = css({

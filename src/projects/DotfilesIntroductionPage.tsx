@@ -162,7 +162,7 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 							gap="10"
 							className={css({ marginBlockStart: '4', alignItems: 'start' })}
 						>
-							<GridItem span={{ base: 12, lg: 7 }}>
+							<GridItem span={{ base: 12 }}>
 								<div>
 									<div
 										className={css({
@@ -350,12 +350,15 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 									</Cluster>
 								</div>
 							</GridItem>
-							{snapshot ? (
-								<GridItem span={{ base: 12, lg: 4 }} start={{ base: 1, lg: 9 }}>
-									<RepoRootPanel snapshot={snapshot} />
-								</GridItem>
-							) : null}
 						</Grid>
+						{/* The vitrine is not a sidebar object — it is a
+						    full-measure case hung beneath the wall text,
+						    like the piece's documentation plinth. */}
+						{snapshot ? (
+							<div className={css({ marginBlockStart: '10', maxWidth: '60rem' })}>
+								<RepoRootPanel snapshot={snapshot} />
+							</div>
+						) : null}
 					</div>
 				</PageSection>
 

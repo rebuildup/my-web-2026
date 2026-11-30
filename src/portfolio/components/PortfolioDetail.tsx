@@ -1,7 +1,7 @@
 import { css, cx } from '../../../styled-system/css';
 import { Badge } from '../../editorial/primitives/Badge';
 import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
-import { Grid, Split } from '../../editorial/primitives/Grid';
+import { Grid } from '../../editorial/primitives/Grid';
 import { PageSection } from '../../editorial/primitives/PageSection';
 import { SectionHeading } from '../../editorial/primitives/SectionHeading';
 import { SkipLink } from '../../editorial/primitives/SkipLink';
@@ -410,7 +410,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 									    dead region, not a composition. Proposal A
 									    frames the media column as the hero plate. */}
 									{cover !== null || video !== null ? (
-										<Split gap="10">
+										<div className={css(vStackGap6)}>
 											{/* agy re-review (#1278): a tall portrait cover left
 											    the whole lower third of the split empty beside
 											    the short copy block. `alignSelf: center` shares
@@ -482,7 +482,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 												</div>
 												{video ? <PortfolioVideoFacade video={video} /> : null}
 											</div>
-										</Split>
+										</div>
 									) : (
 										<>
 											{detailHeading}

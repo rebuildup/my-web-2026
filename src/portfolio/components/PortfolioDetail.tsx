@@ -1,8 +1,8 @@
-import { css } from '../../../styled-system/css';
+import { css, cx } from '../../../styled-system/css';
 import { Badge } from '../../editorial/primitives/Badge';
 import { Container } from '../../editorial/primitives/Container';
 import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
-import { Grid, Split } from '../../editorial/primitives/Grid';
+import { Grid } from '../../editorial/primitives/Grid';
 import { PageSection } from '../../editorial/primitives/PageSection';
 import { SectionHeading } from '../../editorial/primitives/SectionHeading';
 import { SkipLink } from '../../editorial/primitives/SkipLink';
@@ -11,6 +11,7 @@ import {
 	eyebrowMonoXs,
 	eyebrowMonoXsLoose,
 	focusRing,
+	noteMonoSm,
 	pageTitleFlush,
 	rowWrapGap3,
 	sizeDisplay,
@@ -64,6 +65,13 @@ export interface PortfolioDetailProps {
  * read as survey stations — a squared rule down their leading
  * edge with a code-like inset, matching the ledger rows elsewhere.
  */
+const panel = css({
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.strong',
+	background: 'bg.surface',
+});
+
 const ledgerProse = css({
 	'& h3, & h4': {
 		borderInlineStartWidth: '3px',
@@ -264,27 +272,56 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 							    stack — an empty 8/12 column would be a
 							    dead region, not a composition. */}
 									{cover !== null || video !== null ? (
-										<Split gap="10">
-											{/* agy re-review (#1278): a tall portrait cover left
-									    the whole lower third of the split empty beside
-									    the short copy block. `alignSelf: center` shares
-									    that void above and below the identity cluster
-									    instead of parking it under the copy. */}
-											<div className={css({ ...vStackGap6, alignSelf: 'center' })}>
+										<>
+											{/* SHT.C — the case record: catalog entry first
+										    (title, summary, spec rows), then the
+										    exhibit filed full-measure below. */}
+											<div className={cx(panel, css({ padding: { base: '6', lg: '8' } }))}>
+												<div
+													className={css({
+														display: 'flex',
+														flexWrap: 'wrap',
+														justifyContent: 'space-between',
+														alignItems: 'baseline',
+														gap: '3',
+														paddingBlockEnd: '4',
+														borderBlockEndWidth: '2px',
+														borderBlockEndStyle: 'solid',
+														borderBlockEndColor: 'border.strong',
+													})}
+												>
+													<span className={css({ ...noteMonoSm, fontFamily: 'mono' })}>
+														CASE — {project.slug.toUpperCase()}
+													</span>
+													<span
+														className={css({
+															...noteMonoSm,
+															fontFamily: 'mono',
+															color: 'text.muted',
+														})}
+													>
+														FIELD RECORD
+													</span>
+												</div>
 												{detailHeading}
 												<p
 													className={css({
-														margin: '0',
+														margin: '4 0 0',
 														fontFamily: 'sans',
 														fontSize: 'lg',
 														color: 'text.muted',
 														lineHeight: '1.6',
+														maxWidth: '60rem',
 													})}
 												>
 													{project.summary}
 												</p>
-												{rolePeriodList}
-												<Cluster aria-label="facets" gap="2">
+												<div className={css({ marginBlockStart: '6' })}>{rolePeriodList}</div>
+												<Cluster
+													aria-label="facets"
+													gap="2"
+													className={css({ marginBlockStart: '6' })}
+												>
 													{project.facets.map((facet) => (
 														<Badge
 															key={facet}
@@ -299,7 +336,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 												{primaryLink ? (
 													<p
 														className={css({
-															margin: '0',
+															margin: '6 0 0',
 															fontFamily: 'sans',
 															fontSize: 'md',
 														})}
@@ -315,11 +352,24 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 													</p>
 												) : null}
 											</div>
-											<div className={css(vStackGap6)}>
-												{cover ? <PortfolioMediaFigure media={cover} loading="eager" /> : null}
-												{video ? <PortfolioVideoFacade video={video} /> : null}
+											{/* The exhibit: raw media across the full
+										    measure under its field tag. */}
+											<div className={css({ marginBlockStart: '8' })}>
+												<p
+													className={css({
+														...noteMonoSm,
+														margin: '0 0 4',
+														letterSpacing: '0.14em',
+													})}
+												>
+													EXHIBIT — COVER / VIDEO
+												</p>
+												<div className={css(vStackGap6)}>
+													{cover ? <PortfolioMediaFigure media={cover} loading="eager" /> : null}
+													{video ? <PortfolioVideoFacade video={video} /> : null}
+												</div>
 											</div>
-										</Split>
+										</>
 									) : (
 										<>
 											{detailHeading}

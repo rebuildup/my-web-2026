@@ -1573,3 +1573,74 @@ v24-proposals/`）で A ATELIER / B KIKU / C LEDGER GRID を実データ
   のみを受入根拠にしない
 - **データ契約**: `docs/domain/github-profile-data.md` の意味・
   鮮度契約を維持（honest-data: 未計測の比例表現を捏造しない）
+
+### 29.6 ラウンド2結果: proposal H の採用と実装（2026-11-30）
+
+ラウンド1の A/B/C に対し、縦占有を増やさず計器的造形とタイポ階層を
+両立する **proposal H**（`docs/verification/github-profile/
+v24-proposals/h/`）を採用し、実 renderer（`src/http/github-profile/
+bands.ts` ほか）へ実装した（PR #1401、release-0-20-0）。
+
+#### 構図の要点
+
+- **identity**: リング付き円形 avatar seal + Discord accent-bar
+  aux module（パネル廃止）。hero は `heroNum` type role で大数字化
+- **vitals**: hero 数値ペア（streak / contributions）+ rank arc
+  （`drawarc` motion role による描画モーション）+ stat strip
+- **top-langs**: 3 scope（combined / owned / participated）の
+  small-multiples 構成（`langScopeBlock`）
+- **activity-map**: repo table の mobile 単一行化、72h pulse・
+  recent events・repo output の一体構成
+- モーションは静的構図と一体設計（情報単位の組み上がり）。
+  SVG 独立配信の開始時刻差を許容し、複数画像の厳密同期に依存
+  しない。§27 契約（once・`animation-fill-mode:both`・
+  reduced-motion 宣言）を維持
+
+#### 受入条件との対応（fixture 実データ、viewBox 実測）
+
+| surface | desktop | mobile | v0.19.0 desktop | v0.19.0 mobile |
+|---|---|---|---|---|
+| identity | 800×140 | 400×196 | 800×152 | 400×188 |
+| vitals | 800×204 | 400×260 | 800×196 | 400×240 |
+| top-langs | 800×156 | 400×232 | 800×148 | 400×216 |
+| activity-map | 800×368 | 400×452 | 800×416 | 400×544 |
+| **計** | **800×868** | **400×1,140** | 800×912 | 400×1,188 |
+
+- **コンパクトさ**: desktop 計 868px ≤ §29.5 baseline 1,004px
+  （および v0.19.0 実測 912px）を下回る。mobile 計 1,140px も
+  v0.19.0 実測 1,188px を下回る。vitals mobile は footnote/rank
+  の衝突回避 wrap（CodeRabbit #1402 指摘対応、PR #1403）で
+  236→260px に増分したが総量はなお baseline 以下
+- **造形品質**: heroNum 大数字・rank arc・scope small-multiples・
+  avatar seal ring 等、情報単位が形を持つ構成。局所修正の
+  積み重ねではなく構図として再設計
+- **視覚的破綻**: getBBox 監査 16/16 clean
+  （`audit-svg` による text/image 衝突・クリップ検査）
+- **モーション一体設計**: drawarc・pop・rise・settle role が
+  情報単位と対応。`docs/verification/github-profile/v22-motion/`
+  に `<img>` 埋め込み実測の時系列コンタクトシート・
+  capture-report（16/16 variant PASS: progressed=3..5,
+  settleVsReplay=0, docReduce=0）を保存。再現 harness は
+  `scripts/capture-github-profile-motion.mjs` に永続化
+- **データ契約**: `docs/domain/github-profile-data.md` の意味・
+  鮮度契約を維持（honest-data、未計測の比例表現なし）
+
+#### 維持条件の確認
+
+- v0.19.0 の画像事前生成・静的配信・LKG・同期・監視基盤は不変
+  （rendered.ts は bands.ts renderer をそのまま呼ぶ構成を維持）
+- #1394 運用分離は適用済み: 3 launchd ジョブは専用 ops checkout
+  `~/work/my-web-2026-ops`（release tag pin）から実行。2026-11-30
+  朝の定期実行で activity（55 repos/30 feed pushed）・stats
+  （pushed）・discord-presence（running・定期 push）が ops
+  checkout から正常動作することを確認
+
+#### 残件
+
+- **デザイン受入**: §29.1 の区別どおり、ユーザーの視覚レビュー
+  による受入判定が残る。機械的検証（CI・画素差・getBBox・
+  motion report）は全て PASS 済みだが、受入完了の宣言は
+  ユーザーの実画像レビューをもって行う
+- **リリース**: release-0-20-0 の release PR #1402 は freeze
+  round 2（`c605b1b7`）・Phase A attestation・operator gate
+  全 PASS で CLEAN。公開は明示承認待ち

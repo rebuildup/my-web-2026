@@ -102,8 +102,7 @@ const plateClassName = /* @__PURE__ */ css({
 	display: 'grid',
 	placeItems: 'center',
 	backgroundColor: 'bg.subtle',
-	border: '1px solid {colors.border.subtle}',
-	borderRadius: '6px',
+	border: '1px solid {colors.border.strong}',
 	padding: '6',
 	textAlign: 'center',
 });
@@ -195,6 +194,11 @@ const cardClassName = /* @__PURE__ */ css({
 	flexDirection: 'column',
 	gap: '4',
 	minWidth: '0',
+	padding: '5',
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.strong',
+	background: 'bg.surface',
 });
 
 const cardNameClassName = /* @__PURE__ */ css({

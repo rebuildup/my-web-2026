@@ -1,7 +1,6 @@
 import { css } from '../../../styled-system/css';
 import { EditorialIndex } from '../../editorial/primitives/EditorialIndex';
 import { Stack, listResetClassName } from '../../editorial/primitives/Flow';
-import { Split } from '../../editorial/primitives/Grid';
 import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
 import { PageHero } from '../../editorial/primitives/PageHero';
 import { PageSection } from '../../editorial/primitives/PageSection';
@@ -178,26 +177,63 @@ function LinkGroupSection({ group, index }: { group: AboutLinkGroup; index: numb
 				title={group.label}
 				variant="default"
 			/>
-			<Stack as="ul" gap="0" data-testid={`links-group-${group.id}`} className={listResetClassName}>
-				{group.links.map((link) => (
-					<LinkRow key={link.id} link={link} />
+			{/* Proposal C (the venue) — the tenant directory: each
+			    destination is a suite listing on the building
+			    directory board. */}
+			<div
+				data-testid={`links-group-${group.id}`}
+				className={css({
+					display: 'flex',
+					flexDirection: 'column',
+					gap: '4',
+				})}
+			>
+				{group.links.map((link, linkIndex) => (
+					<LinkRow key={link.id} link={link} index={linkIndex + 1} />
 				))}
-			</Stack>
+			</div>
 		</PageSection>
 	);
 }
 
-function LinkRow({ link }: { link: AboutLink }) {
+function LinkRow({ link, index }: { link: AboutLink; index: number }) {
 	const host = link.external ? linkHost(link.url) : null;
 	return (
-		<Split as="li" rowGap="2" separated>
+		<article
+			className={css({
+				display: 'flex',
+				flexDirection: { base: 'column', sm: 'row' },
+				alignItems: { sm: 'center' },
+				justifyContent: 'space-between',
+				gap: '3',
+				padding: '5',
+				paddingInlineStart: '6',
+				borderWidth: '1px',
+				borderStyle: 'solid',
+				borderColor: 'border.subtle',
+				borderInlineStartWidth: '3px',
+				borderInlineStartColor: 'border.strong',
+				background: 'bg.surface',
+			})}
+		>
 			<div className={css(vStackGap1)}>
+				<span
+					aria-hidden="true"
+					className={css({
+						...noteMonoSm,
+						letterSpacing: '0.14em',
+						textTransform: 'uppercase',
+						color: 'text.muted',
+					})}
+				>
+					Suite {String(index).padStart(2, '0')}
+				</span>
 				<span
 					lang="ja"
 					className={css({
-						fontFamily: 'sans',
+						fontFamily: 'heading',
 						fontSize: 'lg',
-						fontWeight: '600',
+						fontWeight: '700',
 						color: 'text.default',
 					})}
 				>
@@ -215,7 +251,7 @@ function LinkRow({ link }: { link: AboutLink }) {
 					display: 'inline-flex',
 					alignItems: 'center',
 					gap: '2',
-					alignSelf: { base: 'start', lg: 'center' },
+					flexShrink: '0',
 					fontFamily: 'sans',
 					fontSize: 'md',
 					fontWeight: '600',
@@ -231,7 +267,7 @@ function LinkRow({ link }: { link: AboutLink }) {
 				<span>{link.url}</span>
 				{link.external ? <span aria-hidden="true">↗</span> : null}
 			</a>
-		</Split>
+		</article>
 	);
 }
 

@@ -202,6 +202,7 @@ function renderBlock(
 						margin: '0',
 						fontFamily: 'sans',
 						fontSize: 'md',
+						fontVariantNumeric: 'tabular-nums',
 						color: 'text.default',
 						lineHeight: '1.7',
 						maxWidth: '640px',
@@ -256,7 +257,7 @@ function renderBlock(
 					className={css({
 						margin: '0',
 						paddingInlineStart: '4',
-						borderInlineStart: '2px solid {colors.border.subtle}',
+						borderInlineStart: '1px solid {colors.border.strong}',
 						color: 'text.muted',
 						maxWidth: '640px',
 					})}

@@ -50,6 +50,11 @@ const plateStyle = /*#__PURE__*/ css({
 	borderColor: 'border.subtle',
 	color: 'inherit',
 	textDecoration: 'none',
+	transition: 'border-color 160ms ease, background-color 160ms ease',
+	_hover: {
+		borderColor: 'accent.field.code',
+		backgroundColor: 'bg.subtle',
+	},
 	_focusVisible: focusRingMedia,
 });
 

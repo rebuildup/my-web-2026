@@ -163,79 +163,10 @@ export function FieldPortfolioList({
 						</SpatialSection>
 					) : (
 						<>
-							{/* P.01 FEATURED — selected works on a design field. */}
-							{featured.length > 0 ? (
-								<SpatialSection
-									station={{
-										code: 'P.01',
-										label: 'FEATURED',
-										no: `/ №001–${String(featured.length).padStart(3, '0')}`,
-									}}
-									ribbon={{ tone: 'field.design', overlap: '-120px', height: '200px' }}
-									className={css({ position: 'relative' })}
-								>
-									<PageSection labelledBy="portfolio-featured-heading" tone="field.design">
-										<Container>
-											<SectionHeading
-												id="portfolio-featured-heading"
-												eyebrow="P.01 — Featured"
-												title="選んだ作品"
-												titleEn="Selected works"
-												description="デザインから実装まで一人で通した制作物を厳選して展示しています。"
-											/>
-											<div
-												className={css({
-													display: 'grid',
-													gridTemplateColumns: { base: '1fr', md: 'repeat(3, minmax(0, 1fr))' },
-													gap: '6',
-												})}
-											>
-												{featured.map((work, i) => {
-													const cover = coverOf(work);
-													return (
-														<SpatialPlate
-															key={work.slug}
-															index={String(i + 1).padStart(3, '0')}
-															title={work.title}
-															meta={workMeta(work) ?? undefined}
-															href={`/portfolio/${work.slug}`}
-														>
-															{cover ? (
-																<img
-																	src={cover.url}
-																	alt={cover.alt}
-																	width={cover.width ?? undefined}
-																	height={cover.height ?? undefined}
-																	loading="lazy"
-																	decoding="async"
-																	className={css({
-																		display: 'block',
-																		width: '100%',
-																		height: 'auto',
-																	})}
-																/>
-															) : (
-																<span
-																	className={css({
-																		display: 'block',
-																		aspectRatio: '4 / 3',
-																		backgroundColor: 'bg.subtle',
-																	})}
-																/>
-															)}
-														</SpatialPlate>
-													);
-												})}
-											</div>
-										</Container>
-									</PageSection>
-								</SpatialSection>
-							) : null}
-
-							{/* P.02 LEDGER — the № archive grouped by facet. */}
+							{/* P.01 LEDGER — the № archive grouped by facet; the transect is read first, featured stations flagged after. */}
 							<SpatialSection
 								station={{
-									code: 'P.02',
+									code: 'P.01',
 									label: 'LEDGER',
 									no: `/ ${allProjects.length} RECORDS`,
 									href: '#portfolio-list',
@@ -247,7 +178,7 @@ export function FieldPortfolioList({
 									<Container>
 										<SectionHeading
 											id="portfolio-ledger-heading"
-											eyebrow="P.02 — Ledger"
+											eyebrow="P.01 — Ledger"
 											title="全記録の目録"
 											titleEn="The archive ledger"
 											description="facet ごとに通し番号で記録された全作品。選ばれた作品には印が付きます。"
@@ -322,6 +253,74 @@ export function FieldPortfolioList({
 									className={css({ left: { base: '4%', lg: '10%' }, bottom: '8%' })}
 								/>
 							</SpatialSection>
+							{/* P.02 FEATURED — the priority stations, flagged after the full transect. */}
+							{featured.length > 0 ? (
+								<SpatialSection
+									station={{
+										code: 'P.02',
+										label: 'FEATURED',
+										no: `/ №001–${String(featured.length).padStart(3, '0')}`,
+									}}
+									ribbon={{ tone: 'field.design', overlap: '-120px', height: '200px' }}
+									className={css({ position: 'relative' })}
+								>
+									<PageSection labelledBy="portfolio-featured-heading" tone="field.design">
+										<Container>
+											<SectionHeading
+												id="portfolio-featured-heading"
+												eyebrow="P.02 — Featured"
+												title="選んだ作品"
+												titleEn="Selected works"
+												description="デザインから実装まで一人で通した制作物を厳選して展示しています。"
+											/>
+											<div
+												className={css({
+													display: 'grid',
+													gridTemplateColumns: { base: '1fr', md: 'repeat(3, minmax(0, 1fr))' },
+													gap: '6',
+												})}
+											>
+												{featured.map((work, i) => {
+													const cover = coverOf(work);
+													return (
+														<SpatialPlate
+															key={work.slug}
+															index={String(i + 1).padStart(3, '0')}
+															title={work.title}
+															meta={workMeta(work) ?? undefined}
+															href={`/portfolio/${work.slug}`}
+														>
+															{cover ? (
+																<img
+																	src={cover.url}
+																	alt={cover.alt}
+																	width={cover.width ?? undefined}
+																	height={cover.height ?? undefined}
+																	loading="lazy"
+																	decoding="async"
+																	className={css({
+																		display: 'block',
+																		width: '100%',
+																		height: 'auto',
+																	})}
+																/>
+															) : (
+																<span
+																	className={css({
+																		display: 'block',
+																		aspectRatio: '4 / 3',
+																		backgroundColor: 'bg.subtle',
+																	})}
+																/>
+															)}
+														</SpatialPlate>
+													);
+												})}
+											</div>
+										</Container>
+									</PageSection>
+								</SpatialSection>
+							) : null}
 						</>
 					)}
 				</main>

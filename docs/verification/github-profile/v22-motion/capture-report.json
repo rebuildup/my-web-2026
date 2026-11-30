@@ -1,214 +1,284 @@
 {
-	"generatedAt": "2026-11-30T01:12:08.883Z",
-	"variants": [
-		{
-			"surface": "identity",
-			"theme": "dark",
-			"layout": "desktop",
-			"name": "identity-dark-desktop",
-			"progressedFrames": 3,
-			"earlyVsSettleDiff": 10579,
-			"settleVsReplayDiff": 0,
-			"reduceImgVsSettleDiff": 186,
-			"docReduceAnimated": 0,
-			"docNormalAnimated": 5,
-			"docNormalNames": ["gp-pop", "gp-rise", "gp-settle"]
-		},
-		{
-			"surface": "identity",
-			"theme": "dark",
-			"layout": "mobile",
-			"name": "identity-dark-mobile",
-			"progressedFrames": 3,
-			"earlyVsSettleDiff": 8445,
-			"settleVsReplayDiff": 0,
-			"reduceImgVsSettleDiff": 2217,
-			"docReduceAnimated": 0,
-			"docNormalAnimated": 5,
-			"docNormalNames": ["gp-pop", "gp-rise", "gp-settle"]
-		},
-		{
-			"surface": "identity",
-			"theme": "light",
-			"layout": "desktop",
-			"name": "identity-light-desktop",
-			"progressedFrames": 3,
-			"earlyVsSettleDiff": 10564,
-			"settleVsReplayDiff": 0,
-			"reduceImgVsSettleDiff": 200,
-			"docReduceAnimated": 0,
-			"docNormalAnimated": 5,
-			"docNormalNames": ["gp-pop", "gp-rise", "gp-settle"]
-		},
-		{
-			"surface": "identity",
-			"theme": "light",
-			"layout": "mobile",
-			"name": "identity-light-mobile",
-			"progressedFrames": 3,
-			"earlyVsSettleDiff": 8324,
-			"settleVsReplayDiff": 0,
-			"reduceImgVsSettleDiff": 313,
-			"docReduceAnimated": 0,
-			"docNormalAnimated": 5,
-			"docNormalNames": ["gp-pop", "gp-rise", "gp-settle"]
-		},
-		{
-			"surface": "vitals",
-			"theme": "dark",
-			"layout": "desktop",
-			"name": "vitals-dark-desktop",
-			"progressedFrames": 4,
-			"earlyVsSettleDiff": 14331,
-			"settleVsReplayDiff": 0,
-			"reduceImgVsSettleDiff": 4772,
-			"docReduceAnimated": 0,
-			"docNormalAnimated": 26,
-			"docNormalNames": ["gp-fade", "gp-pop", "gp-rise", "gp-drawarc"]
-		},
-		{
-			"surface": "vitals",
-			"theme": "dark",
-			"layout": "mobile",
-			"name": "vitals-dark-mobile",
-			"progressedFrames": 4,
-			"earlyVsSettleDiff": 9284,
-			"settleVsReplayDiff": 0,
-			"reduceImgVsSettleDiff": 4883,
-			"docReduceAnimated": 0,
-			"docNormalAnimated": 23,
-			"docNormalNames": ["gp-fade", "gp-pop", "gp-rise"]
-		},
-		{
-			"surface": "vitals",
-			"theme": "light",
-			"layout": "desktop",
-			"name": "vitals-light-desktop",
-			"progressedFrames": 4,
-			"earlyVsSettleDiff": 14306,
-			"settleVsReplayDiff": 0,
-			"reduceImgVsSettleDiff": 5554,
-			"docReduceAnimated": 0,
-			"docNormalAnimated": 26,
-			"docNormalNames": ["gp-fade", "gp-pop", "gp-rise", "gp-drawarc"]
-		},
-		{
-			"surface": "vitals",
-			"theme": "light",
-			"layout": "mobile",
-			"name": "vitals-light-mobile",
-			"progressedFrames": 4,
-			"earlyVsSettleDiff": 9280,
-			"settleVsReplayDiff": 0,
-			"reduceImgVsSettleDiff": 5692,
-			"docReduceAnimated": 0,
-			"docNormalAnimated": 23,
-			"docNormalNames": ["gp-fade", "gp-pop", "gp-rise"]
-		},
-		{
-			"surface": "top-langs",
-			"theme": "dark",
-			"layout": "desktop",
-			"name": "top-langs-dark-desktop",
-			"progressedFrames": 4,
-			"earlyVsSettleDiff": 14825,
-			"settleVsReplayDiff": 0,
-			"reduceImgVsSettleDiff": 5609,
-			"docReduceAnimated": 0,
-			"docNormalAnimated": 59,
-			"docNormalNames": ["gp-rise", "gp-fade", "gp-drawx", "gp-pop"]
-		},
-		{
-			"surface": "top-langs",
-			"theme": "dark",
-			"layout": "mobile",
-			"name": "top-langs-dark-mobile",
-			"progressedFrames": 5,
-			"earlyVsSettleDiff": 13612,
-			"settleVsReplayDiff": 0,
-			"reduceImgVsSettleDiff": 7401,
-			"docReduceAnimated": 0,
-			"docNormalAnimated": 57,
-			"docNormalNames": ["gp-rise", "gp-fade", "gp-drawx", "gp-pop"]
-		},
-		{
-			"surface": "top-langs",
-			"theme": "light",
-			"layout": "desktop",
-			"name": "top-langs-light-desktop",
-			"progressedFrames": 4,
-			"earlyVsSettleDiff": 14825,
-			"settleVsReplayDiff": 0,
-			"reduceImgVsSettleDiff": 4055,
-			"docReduceAnimated": 0,
-			"docNormalAnimated": 59,
-			"docNormalNames": ["gp-rise", "gp-fade", "gp-drawx", "gp-pop"]
-		},
-		{
-			"surface": "top-langs",
-			"theme": "light",
-			"layout": "mobile",
-			"name": "top-langs-light-mobile",
-			"progressedFrames": 5,
-			"earlyVsSettleDiff": 13617,
-			"settleVsReplayDiff": 0,
-			"reduceImgVsSettleDiff": 7441,
-			"docReduceAnimated": 0,
-			"docNormalAnimated": 57,
-			"docNormalNames": ["gp-rise", "gp-fade", "gp-drawx", "gp-pop"]
-		},
-		{
-			"surface": "activity-map",
-			"theme": "dark",
-			"layout": "desktop",
-			"name": "activity-map-dark-desktop",
-			"progressedFrames": 4,
-			"earlyVsSettleDiff": 28292,
-			"settleVsReplayDiff": 0,
-			"reduceImgVsSettleDiff": 10242,
-			"docReduceAnimated": 0,
-			"docNormalAnimated": 17,
-			"docNormalNames": ["gp-rise", "gp-fade", "gp-drawy"]
-		},
-		{
-			"surface": "activity-map",
-			"theme": "dark",
-			"layout": "mobile",
-			"name": "activity-map-dark-mobile",
-			"progressedFrames": 4,
-			"earlyVsSettleDiff": 16296,
-			"settleVsReplayDiff": 0,
-			"reduceImgVsSettleDiff": 10081,
-			"docReduceAnimated": 0,
-			"docNormalAnimated": 16,
-			"docNormalNames": ["gp-rise", "gp-fade", "gp-drawy"]
-		},
-		{
-			"surface": "activity-map",
-			"theme": "light",
-			"layout": "desktop",
-			"name": "activity-map-light-desktop",
-			"progressedFrames": 4,
-			"earlyVsSettleDiff": 25247,
-			"settleVsReplayDiff": 0,
-			"reduceImgVsSettleDiff": 9318,
-			"docReduceAnimated": 0,
-			"docNormalAnimated": 17,
-			"docNormalNames": ["gp-rise", "gp-fade", "gp-drawy"]
-		},
-		{
-			"surface": "activity-map",
-			"theme": "light",
-			"layout": "mobile",
-			"name": "activity-map-light-mobile",
-			"progressedFrames": 4,
-			"earlyVsSettleDiff": 16292,
-			"settleVsReplayDiff": 0,
-			"reduceImgVsSettleDiff": 4035,
-			"docReduceAnimated": 0,
-			"docNormalAnimated": 16,
-			"docNormalNames": ["gp-rise", "gp-fade", "gp-drawy"]
-		}
-	],
-	"failures": []
+  "generatedAt": "2026-11-30T02:10:31.527Z",
+  "variants": [
+    {
+      "surface": "identity",
+      "theme": "dark",
+      "layout": "desktop",
+      "name": "identity-dark-desktop",
+      "progressedFrames": 3,
+      "earlyVsSettleDiff": 10577,
+      "settleVsReplayDiff": 0,
+      "reduceImgVsSettleDiff": 186,
+      "docReduceAnimated": 0,
+      "docNormalAnimated": 5,
+      "docNormalNames": [
+        "gp-pop",
+        "gp-rise",
+        "gp-settle"
+      ]
+    },
+    {
+      "surface": "identity",
+      "theme": "dark",
+      "layout": "mobile",
+      "name": "identity-dark-mobile",
+      "progressedFrames": 3,
+      "earlyVsSettleDiff": 8328,
+      "settleVsReplayDiff": 0,
+      "reduceImgVsSettleDiff": 2217,
+      "docReduceAnimated": 0,
+      "docNormalAnimated": 5,
+      "docNormalNames": [
+        "gp-pop",
+        "gp-rise",
+        "gp-settle"
+      ]
+    },
+    {
+      "surface": "identity",
+      "theme": "light",
+      "layout": "desktop",
+      "name": "identity-light-desktop",
+      "progressedFrames": 3,
+      "earlyVsSettleDiff": 10573,
+      "settleVsReplayDiff": 0,
+      "reduceImgVsSettleDiff": 186,
+      "docReduceAnimated": 0,
+      "docNormalAnimated": 5,
+      "docNormalNames": [
+        "gp-pop",
+        "gp-rise",
+        "gp-settle"
+      ]
+    },
+    {
+      "surface": "identity",
+      "theme": "light",
+      "layout": "mobile",
+      "name": "identity-light-mobile",
+      "progressedFrames": 3,
+      "earlyVsSettleDiff": 8316,
+      "settleVsReplayDiff": 0,
+      "reduceImgVsSettleDiff": 313,
+      "docReduceAnimated": 0,
+      "docNormalAnimated": 5,
+      "docNormalNames": [
+        "gp-pop",
+        "gp-rise",
+        "gp-settle"
+      ]
+    },
+    {
+      "surface": "vitals",
+      "theme": "dark",
+      "layout": "desktop",
+      "name": "vitals-dark-desktop",
+      "progressedFrames": 4,
+      "earlyVsSettleDiff": 14332,
+      "settleVsReplayDiff": 0,
+      "reduceImgVsSettleDiff": 4837,
+      "docReduceAnimated": 0,
+      "docNormalAnimated": 26,
+      "docNormalNames": [
+        "gp-fade",
+        "gp-pop",
+        "gp-rise",
+        "gp-drawarc"
+      ]
+    },
+    {
+      "surface": "vitals",
+      "theme": "dark",
+      "layout": "mobile",
+      "name": "vitals-dark-mobile",
+      "progressedFrames": 5,
+      "earlyVsSettleDiff": 9285,
+      "settleVsReplayDiff": 0,
+      "reduceImgVsSettleDiff": 4788,
+      "docReduceAnimated": 0,
+      "docNormalAnimated": 23,
+      "docNormalNames": [
+        "gp-fade",
+        "gp-pop",
+        "gp-rise"
+      ]
+    },
+    {
+      "surface": "vitals",
+      "theme": "light",
+      "layout": "desktop",
+      "name": "vitals-light-desktop",
+      "progressedFrames": 4,
+      "earlyVsSettleDiff": 14320,
+      "settleVsReplayDiff": 0,
+      "reduceImgVsSettleDiff": 5549,
+      "docReduceAnimated": 0,
+      "docNormalAnimated": 26,
+      "docNormalNames": [
+        "gp-fade",
+        "gp-pop",
+        "gp-rise",
+        "gp-drawarc"
+      ]
+    },
+    {
+      "surface": "vitals",
+      "theme": "light",
+      "layout": "mobile",
+      "name": "vitals-light-mobile",
+      "progressedFrames": 4,
+      "earlyVsSettleDiff": 9277,
+      "settleVsReplayDiff": 0,
+      "reduceImgVsSettleDiff": 5217,
+      "docReduceAnimated": 0,
+      "docNormalAnimated": 23,
+      "docNormalNames": [
+        "gp-fade",
+        "gp-pop",
+        "gp-rise"
+      ]
+    },
+    {
+      "surface": "top-langs",
+      "theme": "dark",
+      "layout": "desktop",
+      "name": "top-langs-dark-desktop",
+      "progressedFrames": 4,
+      "earlyVsSettleDiff": 14827,
+      "settleVsReplayDiff": 0,
+      "reduceImgVsSettleDiff": 4919,
+      "docReduceAnimated": 0,
+      "docNormalAnimated": 59,
+      "docNormalNames": [
+        "gp-rise",
+        "gp-fade",
+        "gp-drawx",
+        "gp-pop"
+      ]
+    },
+    {
+      "surface": "top-langs",
+      "theme": "dark",
+      "layout": "mobile",
+      "name": "top-langs-dark-mobile",
+      "progressedFrames": 5,
+      "earlyVsSettleDiff": 13613,
+      "settleVsReplayDiff": 0,
+      "reduceImgVsSettleDiff": 7495,
+      "docReduceAnimated": 0,
+      "docNormalAnimated": 57,
+      "docNormalNames": [
+        "gp-rise",
+        "gp-fade",
+        "gp-drawx",
+        "gp-pop"
+      ]
+    },
+    {
+      "surface": "top-langs",
+      "theme": "light",
+      "layout": "desktop",
+      "name": "top-langs-light-desktop",
+      "progressedFrames": 4,
+      "earlyVsSettleDiff": 14929,
+      "settleVsReplayDiff": 0,
+      "reduceImgVsSettleDiff": 4041,
+      "docReduceAnimated": 0,
+      "docNormalAnimated": 59,
+      "docNormalNames": [
+        "gp-rise",
+        "gp-fade",
+        "gp-drawx",
+        "gp-pop"
+      ]
+    },
+    {
+      "surface": "top-langs",
+      "theme": "light",
+      "layout": "mobile",
+      "name": "top-langs-light-mobile",
+      "progressedFrames": 5,
+      "earlyVsSettleDiff": 13617,
+      "settleVsReplayDiff": 0,
+      "reduceImgVsSettleDiff": 6920,
+      "docReduceAnimated": 0,
+      "docNormalAnimated": 57,
+      "docNormalNames": [
+        "gp-rise",
+        "gp-fade",
+        "gp-drawx",
+        "gp-pop"
+      ]
+    },
+    {
+      "surface": "activity-map",
+      "theme": "dark",
+      "layout": "desktop",
+      "name": "activity-map-dark-desktop",
+      "progressedFrames": 4,
+      "earlyVsSettleDiff": 25253,
+      "settleVsReplayDiff": 0,
+      "reduceImgVsSettleDiff": 10116,
+      "docReduceAnimated": 0,
+      "docNormalAnimated": 17,
+      "docNormalNames": [
+        "gp-rise",
+        "gp-fade",
+        "gp-drawy"
+      ]
+    },
+    {
+      "surface": "activity-map",
+      "theme": "dark",
+      "layout": "mobile",
+      "name": "activity-map-dark-mobile",
+      "progressedFrames": 4,
+      "earlyVsSettleDiff": 17476,
+      "settleVsReplayDiff": 0,
+      "reduceImgVsSettleDiff": 9901,
+      "docReduceAnimated": 0,
+      "docNormalAnimated": 16,
+      "docNormalNames": [
+        "gp-rise",
+        "gp-fade",
+        "gp-drawy"
+      ]
+    },
+    {
+      "surface": "activity-map",
+      "theme": "light",
+      "layout": "desktop",
+      "name": "activity-map-light-desktop",
+      "progressedFrames": 4,
+      "earlyVsSettleDiff": 28996,
+      "settleVsReplayDiff": 0,
+      "reduceImgVsSettleDiff": 7008,
+      "docReduceAnimated": 0,
+      "docNormalAnimated": 17,
+      "docNormalNames": [
+        "gp-rise",
+        "gp-fade",
+        "gp-drawy"
+      ]
+    },
+    {
+      "surface": "activity-map",
+      "theme": "light",
+      "layout": "mobile",
+      "name": "activity-map-light-mobile",
+      "progressedFrames": 4,
+      "earlyVsSettleDiff": 16088,
+      "settleVsReplayDiff": 0,
+      "reduceImgVsSettleDiff": 8967,
+      "docReduceAnimated": 0,
+      "docNormalAnimated": 16,
+      "docNormalNames": [
+        "gp-rise",
+        "gp-fade",
+        "gp-drawy"
+      ]
+    }
+  ],
+  "failures": []
 }

@@ -82,6 +82,12 @@ export function PrivacyNoticeCompact({
 			data-privacy-notice="compact"
 			className={css({
 				paddingBlock: '10',
+				borderBlockStartWidth: '1px',
+				borderBlockEndWidth: '1px',
+				borderBlockStartStyle: 'solid',
+				borderBlockEndStyle: 'solid',
+				borderBlockStartColor: 'border.subtle',
+				borderBlockEndColor: 'border.subtle',
 			})}
 		>
 			<Container>{line}</Container>

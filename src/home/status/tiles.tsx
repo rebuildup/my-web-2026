@@ -193,6 +193,10 @@ export function StatusTiles({
 								},
 								alignItems: 'baseline',
 								gap: { base: '2', md: '3' },
+								paddingBlock: '5',
+								borderBlockEndWidth: '1px',
+								borderBlockEndStyle: 'solid',
+								borderBlockEndColor: 'border.subtle',
 							})}
 						>
 							<dt
@@ -214,7 +218,7 @@ export function StatusTiles({
 										fontSize: 'sm',
 										fontWeight: '400',
 										color: 'text.muted',
-										letterSpacing: '0.02em',
+										letterSpacing: '0.12em',
 									})}
 								>
 									{service.binding}

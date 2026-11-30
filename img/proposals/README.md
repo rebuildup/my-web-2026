@@ -26,7 +26,8 @@ Goal 正本: `docs/visual/three-design-proposals-goal-2026.md`（PR #1400 / comm
 - `videos/` — 実スクロール録画（通常モーション、desktop 1280×800 WebM、VP9）。収録内容:
   - `<proposal>-home.webm` — 3案すべて。Home の下スクロール→逆スクロールの実ページ連続録画（poster-plate は前回同様長尺、他は 15〜22 秒の連続スクロール）。
   - `<proposal>-portfolio.webm` — 3案すべて。Portfolio 一覧のスクロール録画（17〜21 秒）。
-  - **未収録**: mobile 動画・baseline 動画・detail/about/stack 等の追加シーン録画は未実施（静止画マトリクスで補完）。
+  - `<proposal>-portfolio-detail.webm` — 3案すべて。`/portfolio/aulymo-v03` 詳細のスクロール録画（詳細ページは約2画面分のため 6 秒弱の短い連続録画）。
+  - **未収録**: mobile 動画・baseline 動画・now/stack/activity/tools/about 等の追加シーン録画は未実施（静止画マトリクスで補完）。
 - `consent/<proposal>/consent-first-visit--{desktop,mobile}-light.png` — **初回訪問（同意未選択）状態**の記録。AC-06.2 の「初回同意表示は別に記録」に対応。
 - `comparison.md` — 採用判断用の比較資料（AC-06.6）。強み/弱み/訴求/運用負担/推奨。
 
@@ -73,4 +74,4 @@ Goal 正本: `docs/visual/three-design-proposals-goal-2026.md`（PR #1400 / comm
 - 全量 `vitest run` の再実行（修正後の完全グリーン確認）は未実施。
 - モバイル実機・支援技術（スクリーンリーダー実走）は未実施。a11y は既存契約テスト + reduced-motion 静止画で代替。
 - 性能計測（LCP/CLS の定量値）は未計測 — 3 案とも同一データ・同一素材で、構造差は CSS/DOM のみ。
-- 動画は Home / Portfolio の desktop スクロール 2 本/案（計6本、全て再構成後コードで撮影）。全ルート・全入力操作の録画は未実施（AC-05 の主要経路はカバー、残りは静止画マトリクスで補完）。mobile 動画・baseline 動画は未実施。
+- 動画は Home / Portfolio / Portfolio detail の desktop スクロール 3 本/案（計9本、全て再構成後コードで撮影）。全ルート・全入力操作の録画は未実施（AC-05 の主要経路はカバー、残りは静止画マトリクスで補完）。mobile 動画・baseline 動画は未実施。

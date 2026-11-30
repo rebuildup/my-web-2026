@@ -1,7 +1,6 @@
 import { css } from '../../../styled-system/css';
 import { EditorialIndex } from '../../editorial/primitives/EditorialIndex';
 import { Stack, listResetClassName } from '../../editorial/primitives/Flow';
-import { Split } from '../../editorial/primitives/Grid';
 import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
 import { PageHero } from '../../editorial/primitives/PageHero';
 import { PageSection } from '../../editorial/primitives/PageSection';
@@ -178,26 +177,60 @@ function LinkGroupSection({ group, index }: { group: AboutLinkGroup; index: numb
 				title={group.label}
 				variant="default"
 			/>
-			<Stack as="ul" gap="0" data-testid={`links-group-${group.id}`} className={listResetClassName}>
-				{group.links.map((link) => (
-					<LinkRow key={link.id} link={link} />
+			{/* Proposal B — the directory as an address ledger:
+			    ruled rows, station-numbered, closed by heavy rules. */}
+			<div
+				data-testid={`links-group-${group.id}`}
+				className={css({
+					borderBlockStartWidth: '2px',
+					borderBlockStartStyle: 'solid',
+					borderBlockStartColor: 'border.strong',
+					borderBlockEndWidth: '2px',
+					borderBlockEndStyle: 'solid',
+					borderBlockEndColor: 'border.strong',
+				})}
+			>
+				{group.links.map((link, linkIndex) => (
+					<LinkRow key={link.id} link={link} index={linkIndex + 1} />
 				))}
-			</Stack>
+			</div>
 		</PageSection>
 	);
 }
 
-function LinkRow({ link }: { link: AboutLink }) {
+function LinkRow({ link, index }: { link: AboutLink; index: number }) {
 	const host = link.external ? linkHost(link.url) : null;
 	return (
-		<Split as="li" rowGap="2" separated>
+		<div
+			className={css({
+				display: 'grid',
+				gridTemplateColumns: { base: '1fr', sm: '7rem 1fr auto' },
+				columnGap: '6',
+				alignItems: 'baseline',
+				paddingBlock: '4',
+				borderBlockEndWidth: '1px',
+				borderBlockEndStyle: 'solid',
+				borderBlockEndColor: 'border.subtle',
+			})}
+		>
+			<span
+				aria-hidden="true"
+				className={css({
+					fontFamily: 'mono',
+					fontSize: 'xs',
+					letterSpacing: '0.08em',
+					color: 'text.muted',
+				})}
+			>
+				L-{String(index).padStart(2, '0')}
+			</span>
 			<div className={css(vStackGap1)}>
 				<span
 					lang="ja"
 					className={css({
-						fontFamily: 'sans',
+						fontFamily: 'heading',
 						fontSize: 'lg',
-						fontWeight: '600',
+						fontWeight: '700',
 						color: 'text.default',
 					})}
 				>
@@ -215,9 +248,8 @@ function LinkRow({ link }: { link: AboutLink }) {
 					display: 'inline-flex',
 					alignItems: 'center',
 					gap: '2',
-					alignSelf: { base: 'start', lg: 'center' },
-					fontFamily: 'sans',
-					fontSize: 'md',
+					fontFamily: 'mono',
+					fontSize: 'sm',
 					fontWeight: '600',
 					color: 'text.accent',
 					textDecoration: 'underline',
@@ -231,7 +263,7 @@ function LinkRow({ link }: { link: AboutLink }) {
 				<span>{link.url}</span>
 				{link.external ? <span aria-hidden="true">↗</span> : null}
 			</a>
-		</Split>
+		</div>
 	);
 }
 

@@ -339,7 +339,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 					eyebrow={section.eyebrow}
 					title={section.title}
 				/>
-				<div className={css(porterProse)}>
+				<div className={porterProse}>
 					<PortfolioMarkdown source={body} />
 				</div>
 			</PageSection>

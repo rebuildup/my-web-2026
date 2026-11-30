@@ -1,20 +1,18 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { css } from '../../styled-system/css';
+import { css, cx } from '../../styled-system/css';
 import { PublicNav } from '../editorial/nav';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
 import { Button } from '../editorial/primitives/Button';
+import { Container } from '../editorial/primitives/Container';
 import { MaterialSymbol } from '../editorial/primitives/MaterialSymbol';
-import { PageSection } from '../editorial/primitives/PageSection';
-import { SectionHeading } from '../editorial/primitives/SectionHeading';
 import { TextLink } from '../editorial/primitives/TextLink';
 import { ARROW_FORWARD_PATH } from '../editorial/primitives/material-symbol-paths';
 import {
-	spatialActorCrossLow,
-	spatialActorLead,
-	spatialActorPeek,
-	spatialExitSprite,
-	spatialOrbitNoteRaised,
+	eyebrowMonoXs,
+	ledeSansLg,
+	noteMonoSm,
+	pageTitleFlush,
 } from '../editorial/primitives/shared-styles';
 import {
 	GrainOverlay,
@@ -30,49 +28,29 @@ import {
 import { GITHUB_PROJECT_ID_PREFIX } from '../home/activity/snapshot';
 import { CurrentProjects, currentProjectsSummary } from '../home/current/CurrentProjects';
 import type { CurrentProjectRecord } from '../home/current/types';
-import { NowHero } from './now/NowHero';
+import { NowFocusGrid } from './now/NowFocus';
 import { getNowRouteData } from './now/load';
 
 /**
- * `/now` — the "current activity" page (Issue #1108, ADR-0022 C-8;
- * redesigned Issue #1297; restructured Issue #1316).
+ * `/now` — the "current affairs" page (Issue #1108, ADR-0022 C-8;
+ * redesigned Issue #1297; restructured Issue #1316; rebuilt for
+ * Issue #1266 round 3).
  *
- * The page's job is to say what the owner is focused on NOW —
- * current work, direction, and evidence — not to dump a measurement
- * log. Issue #1316 rebuilt the composition around that job, and
- * Issue #1340 (epic #1266 wave 3) moves the answer into the FIRST
- * VIEW itself:
+ * Proposal A (poster-plate) composition — the page is a CURRENT
+ * AFFAIRS bulletin, not a section stack:
  *
- *   hero — `NowHero`: the page title rail beside the "in focus"
- *        roster (`NowFocusGrid` — the same owner-declared 主軸 /
- *        並行 records with portfolio covers where a case study is
- *        mapped, `src/routes/now/focus.ts`, arranged as a media
- *        shelf instead of reading rows). This is the "so what"
- *        the audit found missing — the page now leads with the
- *        answer instead of the enumeration.
- *   01 — 名付けたプロジェクト. The full named enumeration, grouped
- *        by weight level — the complete record, unchanged.
- *   02 — GitHub で観測されたリポジトリ. The measured `gh-*` records,
- *        ranked by window contribution, with a pointer to `/activity`
- *        for the whole timeline.
- *   03 — closing CTA band, same convention as the other entries.
+ *   SP.00 — the frontispiece plate: path line, the page title set
+ *        as the plate's headline, the lead, the scale sentence, and
+ *        the IN-FOCUS roster hung on the same plate as evidence.
+ *   SP.01 — INDEX: the named enumeration as a numbered index of
+ *        plates (`CurrentProjects` keeps its record rows).
+ *   SP.02 — LOG: the GitHub-observed records as the measurement
+ *        log, closing with the pointer to `/activity`.
+ *   colophon — the inverse closing band.
  *
- * The partition key is still the `gh-` id namespace
- * (`GITHUB_PROJECT_ID_PREFIX`): every published record lands in
- * exactly one enumeration, so sections 01 + 02 still cover the full
- * published set and the hero summary count stays honest.
- *
- * Data obligations are unchanged where they matter: the records come
- * from `getCurrentProjects` (committed artefacts, no request-time
- * fetch). The focus band's covers are the ONE runtime read — the
- * portfolio public server function, resolved fail-soft in
- * `src/routes/now/load.ts` so a cover can never take the page down.
- *
- * Chrome convention matches `/links` and `/contact`: `PublicNav` /
- * `Breadcrumbs` / `BreadcrumbJsonLd` are mounted explicitly.
- * Deliberately NOT in `PUBLIC_NAV_ITEMS`; it is reached from the
- * home section's "see all" link (same class as `/links`,
- * `/keyboard`, `/projects/dotfiles`).
+ * Data obligations are unchanged: records come from
+ * `getCurrentProjects`, the focus covers resolve fail-soft in
+ * `src/routes/now/load.ts`.
  */
 export const Route = createFileRoute('/now')({
 	loader: () => getNowRouteData(),
@@ -110,6 +88,34 @@ const sectionBodyClassName = css({ marginBlockStart: '10' });
 
 const observedFooterClassName = css({ marginBlockStart: '8' });
 
+const plateTag = css({
+	...noteMonoSm,
+	position: 'absolute',
+	top: '5',
+	insetInlineEnd: '5',
+	letterSpacing: '0.18em',
+});
+
+const plateSection = css({
+	position: 'relative',
+	paddingBlock: { base: '14', lg: '20' },
+	borderTopWidth: '1px',
+	borderTopStyle: 'solid',
+	borderTopColor: 'border.subtle',
+});
+
+const spreadHead = css({
+	display: 'grid',
+	gridTemplateColumns: { base: '1fr', lg: '3fr 9fr' },
+	gap: { base: '6', lg: '10' },
+	marginBlockStart: '6',
+});
+
+const folioNumeral = css({
+	...noteMonoSm,
+	margin: '0',
+});
+
 /** The GitHub-observed half of the published list (`gh-*` ids). */
 function isGithubObserved(record: CurrentProjectRecord): boolean {
 	return record.id.startsWith(GITHUB_PROJECT_ID_PREFIX);
@@ -120,32 +126,13 @@ function NowRoute() {
 	const summary = currentProjectsSummary(projects, today);
 	const named = projects.filter((record) => !isGithubObserved(record));
 	const observed = projects.filter(isGithubObserved);
-	// Issue #1392 — the page's ledger, printed as the wave-4 ticker:
-	// every published record's name, bounded so a roster growth can
-	// never turn the band into a wall of text.
 	const tickerItems = projects.map((record) => record.name).slice(0, 24);
+	const hasFocus = focus.length > 0;
 	return (
 		<>
 			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
-			{/* Issue #1185 — `/now` is an ENTRY surface and it had no `<h1>`:
-			    the page's only heading was the current-projects section's
-			    `<h2>`. Issue #1340 — the entry is now `NowHero`: the page
-			    title keeps its left rail AND the "in focus" roster moves
-			    up into the first view as the page's protagonist (the
-			    wave-3 data-led + media composition), so the wave-2
-			    feature band below is gone and the enumeration sections
-			    renumber from 01. Every sentence still lives in this
-			    file so the stale-content records keep matching.
-
-			    Issue #1392 — the wave-4 spatial frame wraps the SAME
-			    composition: the data-led hero keeps its protagonist
-			    (the live roster IS the answer), and the spatial grammar
-			    adds the spine stations N.00–N.03, the project-name
-			    ticker, the Melty traverse and the inverse closing
-			    ribbon. Nothing about the records or their order
-			    changes. */}
 			<SpatialStage interior>
 				<SpatialRail />
 				<GrainOverlay />
@@ -153,30 +140,131 @@ function NowRoute() {
 					station={{ code: 'N.00', label: 'FOCUS', no: '/ LIVE' }}
 					className={css({ position: 'relative' })}
 				>
-					<OrbitLabel className={css(spatialOrbitNoteRaised)}>
+					<OrbitLabel
+						className={css({
+							position: 'absolute',
+							top: '20px',
+							insetInlineEnd: '24px',
+						})}
+					>
 						committed snapshot — no live fetch
 					</OrbitLabel>
 					<SpatialReveal>
-						<NowHero
-							title="現在地"
-							titleEn="Where I am now"
-							description="続けているプロジェクトと、最近動いたリポジトリ。いま注力しているものから読み始められるよう、値の出所（手書き / git / GitHub）を一つずつ添えています。"
-							summary={
-								summary ? (
-									<p data-testid="home-current-projects-summary" className={summaryClassName}>
-										{summary}
-									</p>
-								) : undefined
-							}
-							focus={focus}
-							today={today}
-							focusTitle="いまの焦点"
-							focusTitleEn="In focus"
-							focusDescription="オーナーが重点度「主軸」「並行」と記録したプロジェクトです。case study が公開されているものは表紙を証拠として添え、ないものは文字だけで置きます。"
-						/>
+						{/* SP.00 — frontispiece: the title plate beside the
+						    live roster hung as evidence. */}
+						<section
+							className={css({ paddingBlock: { base: '16', lg: '24' }, position: 'relative' })}
+							aria-labelledby="now-hero-title"
+						>
+							<Container>
+								<span className={plateTag}>SP.00 / CURRENT AFFAIRS</span>
+								<div
+									className={css({
+										display: 'grid',
+										gridTemplateColumns: { base: '1fr', lg: hasFocus ? '4fr 8fr' : '8fr' },
+										gap: { base: '8', lg: '12' },
+										alignItems: 'start',
+									})}
+								>
+									<div>
+										<p className={css({ ...noteMonoSm, margin: '0' })}>/now</p>
+										<h1
+											id="now-hero-title"
+											className={css(pageTitleFlush, { marginBlockStart: '4' })}
+										>
+											現在地{' '}
+											<span
+												className={css({
+													display: 'block',
+													fontFamily: 'heading',
+													fontSize: '2xl',
+													fontWeight: '700',
+													letterSpacing: '-0.02em',
+													lineHeight: '1.2',
+													color: 'text.default',
+													marginBlockStart: '2',
+												})}
+											>
+												Where I am now
+											</span>
+										</h1>
+										<p
+											className={css(ledeSansLg, {
+												marginBlockStart: '6',
+												maxWidth: '34rem',
+												textWrap: 'pretty',
+											})}
+										>
+											続けているプロジェクトと、最近動いたリポジトリ。いま注力しているものから読み始められるよう、値の出所（手書き
+											/ git / GitHub）を一つずつ添えています。
+										</p>
+										{summary ? (
+											<p
+												data-testid="home-current-projects-summary"
+												className={cx(summaryClassName, css({ marginBlockStart: '6' }))}
+											>
+												{summary}
+											</p>
+										) : null}
+									</div>
+									{hasFocus ? (
+										<div>
+											<p
+												className={css({ ...eyebrowMonoXs, margin: '0', letterSpacing: '0.08em' })}
+											>
+												In focus
+											</p>
+											<h2
+												id="now-focus-heading"
+												className={css({
+													margin: '0',
+													marginBlockStart: '3',
+													fontFamily: 'heading',
+													fontSize: '2xl',
+													fontWeight: '700',
+													letterSpacing: '-0.02em',
+													lineHeight: '1.15',
+													color: 'text.default',
+												})}
+											>
+												いまの焦点{' '}
+												<span
+													className={css({
+														display: 'block',
+														fontFamily: 'heading',
+														fontSize: 'xl',
+														fontWeight: '700',
+														letterSpacing: '-0.01em',
+														lineHeight: '1.2',
+														color: 'text.muted',
+													})}
+												>
+													In focus
+												</span>
+											</h2>
+											<p
+												className={css({
+													margin: '0',
+													marginBlockStart: '4',
+													fontFamily: 'sans',
+													fontSize: 'md',
+													lineHeight: '1.6',
+													color: 'text.muted',
+													textWrap: 'pretty',
+												})}
+											>
+												オーナーが重点度「主軸」「並行」と記録したプロジェクトです。case study
+												が公開されているものは表紙を証拠として添え、ないものは文字だけで置きます。
+											</p>
+											<div className={css({ marginBlockStart: '8' })}>
+												<NowFocusGrid items={focus} today={today} />
+											</div>
+										</div>
+									) : null}
+								</div>
+							</Container>
+						</section>
 					</SpatialReveal>
-					{/* The page's actor: it watches the roster (look),
-						    then crosses into the enumeration (run). */}
 					<MeltyActor
 						schedule={[
 							{ until: 0.45, strip: 'look', flip: true },
@@ -185,33 +273,72 @@ function NowRoute() {
 						]}
 						width={105}
 						height={114}
-						className={css(spatialActorLead)}
+						className={css({
+							position: 'absolute',
+							bottom: '24px',
+							insetInlineStart: '24px',
+						})}
 					/>
 				</SpatialSection>
 				{tickerItems.length > 0 ? (
 					<SpatialTicker items={tickerItems} label={`NOW — ${projects.length} RECORDS`} />
 				) : null}
 				<main id="main">
-					<SpatialSection station={{ code: 'N.01', label: 'NAMED', no: `/ ${named.length}` }}>
+					<SpatialSection station={{ code: 'N.01', label: 'INDEX', no: `/ ${named.length}` }}>
 						<SpatialReveal>
-							<PageSection labelledBy="now-named-heading" name="now" testId="now-named-section">
-								<SectionHeading
-									id="now-named-heading"
-									eyebrow="01 — Named projects"
-									title="名付けたプロジェクト"
-									description="オーナーが名付けて記録している継続中のプロジェクトの全件です。開始日・最終更新・注力度は手書きまたは git の記録から読み、値ごとに出所を添えます。"
-									variant="default"
-								/>
-								<div className={sectionBodyClassName}>
-									<CurrentProjects
-										projects={named}
-										today={today}
-										variant="page"
-										groupHeadingLevel="h3"
-										listTestId="now-named-projects-list"
-									/>
-								</div>
-							</PageSection>
+							{/* SP.01 — the index spread: folio numeral + heading
+							    rail on the left, the enumeration on the right. */}
+							<section
+								className={plateSection}
+								aria-labelledby="now-named-heading"
+								data-testid="now-named-section"
+							>
+								<Container>
+									<span className={plateTag}>SP.01 / INDEX</span>
+									<div className={spreadHead}>
+										<div>
+											<p className={folioNumeral}>01</p>
+											<h2
+												id="now-named-heading"
+												className={css({
+													margin: '0',
+													marginBlockStart: '3',
+													fontFamily: 'heading',
+													fontSize: { base: '2xl', lg: '3xl' },
+													fontWeight: '700',
+													letterSpacing: '-0.02em',
+													lineHeight: '1.15',
+													color: 'text.default',
+												})}
+											>
+												名付けたプロジェクト
+											</h2>
+										</div>
+										<p
+											className={css({
+												margin: '0',
+												fontFamily: 'sans',
+												fontSize: 'md',
+												lineHeight: '1.6',
+												color: 'text.muted',
+												textWrap: 'pretty',
+											})}
+										>
+											オーナーが名付けて記録している継続中のプロジェクトの全件です。開始日・最終更新・注力度は手書きまたは
+											git の記録から読み、値ごとに出所を添えます。
+										</p>
+									</div>
+									<div className={sectionBodyClassName}>
+										<CurrentProjects
+											projects={named}
+											today={today}
+											variant="page"
+											groupHeadingLevel="h3"
+											listTestId="now-named-projects-list"
+										/>
+									</div>
+								</Container>
+							</section>
 						</SpatialReveal>
 						<MeltyActor
 							schedule={[
@@ -220,40 +347,75 @@ function NowRoute() {
 							]}
 							width={100}
 							height={109}
-							className={css(spatialActorCrossLow)}
+							className={css({
+								position: 'absolute',
+								bottom: '32px',
+								insetInlineEnd: '32px',
+							})}
 						/>
 					</SpatialSection>
-					<SpatialSection station={{ code: 'N.02', label: 'OBSERVED', no: `/ ${observed.length}` }}>
+					<SpatialSection station={{ code: 'N.02', label: 'LOG', no: `/ ${observed.length}` }}>
 						<SpatialReveal>
-							<PageSection
-								labelledBy="now-observed-heading"
-								separator
-								name="now"
-								testId="now-observed-section"
+							{/* SP.02 — the measurement log spread. */}
+							<section
+								className={cx(plateSection, css({ borderTopColor: 'border.subtle' }))}
+								aria-labelledby="now-observed-heading"
+								data-testid="now-observed-section"
 							>
-								<SectionHeading
-									id="now-observed-heading"
-									eyebrow="02 — Observed on GitHub"
-									title="GitHub で観測されたリポジトリ"
-									description="GitHub の公開イベントとコミット計測から自動選定したリポジトリです。順位は直近の計測窓における貢献量（commits + PR）順で、非公開リポジトリは匿名の集計 1 行にまとめています。イベント単位の全記録は活動タイムラインにあります。"
-									variant="default"
-								/>
-								<div className={sectionBodyClassName}>
-									<CurrentProjects
-										projects={observed}
-										today={today}
-										variant="page"
-										groupHeadingLevel="h3"
-										listTestId="now-observed-projects-list"
-									/>
-									<div className={observedFooterClassName}>
-										<TextLink href="/activity" data-testid="now-activity-link">
-											<span>活動タイムラインですべての記録を読む</span>
-											<MaterialSymbol d={ARROW_FORWARD_PATH} size={16} />
-										</TextLink>
+								<Container>
+									<span className={plateTag}>SP.02 / LOG</span>
+									<div className={spreadHead}>
+										<div>
+											<p className={folioNumeral}>02</p>
+											<h2
+												id="now-observed-heading"
+												className={css({
+													margin: '0',
+													marginBlockStart: '3',
+													fontFamily: 'heading',
+													fontSize: { base: '2xl', lg: '3xl' },
+													fontWeight: '700',
+													letterSpacing: '-0.02em',
+													lineHeight: '1.15',
+													color: 'text.default',
+												})}
+											>
+												GitHub で観測されたリポジトリ
+											</h2>
+										</div>
+										<p
+											className={css({
+												margin: '0',
+												fontFamily: 'sans',
+												fontSize: 'md',
+												lineHeight: '1.6',
+												color: 'text.muted',
+												textWrap: 'pretty',
+											})}
+										>
+											GitHub
+											の公開イベントとコミット計測から自動選定したリポジトリです。順位は直近の計測窓における貢献量（commits
+											+ PR）順で、非公開リポジトリは匿名の集計 1
+											行にまとめています。イベント単位の全記録は活動タイムラインにあります。
+										</p>
 									</div>
-								</div>
-							</PageSection>
+									<div className={sectionBodyClassName}>
+										<CurrentProjects
+											projects={observed}
+											today={today}
+											variant="page"
+											groupHeadingLevel="h3"
+											listTestId="now-observed-projects-list"
+										/>
+										<div className={observedFooterClassName}>
+											<TextLink href="/activity" data-testid="now-activity-link">
+												<span>活動タイムラインですべての記録を読む</span>
+												<MaterialSymbol d={ARROW_FORWARD_PATH} size={16} />
+											</TextLink>
+										</div>
+									</div>
+								</Container>
+							</section>
 						</SpatialReveal>
 						<MeltyActor
 							schedule={[
@@ -262,45 +424,91 @@ function NowRoute() {
 							]}
 							width={100}
 							height={109}
-							className={css(spatialActorPeek)}
+							className={css({
+								position: 'absolute',
+								bottom: '32px',
+								insetInlineStart: '32px',
+							})}
 						/>
 					</SpatialSection>
-					{/* Issue #1297 — the closing band: the enumeration ends with
-					    a next step instead of a dead end (contact / portfolio).
-					    Issue #1392 restages it as the spatial exit gate:
-					    the inverse ribbon eats the archive's bottom edge. */}
 					<SpatialSection
 						station={{ code: 'N.03', label: 'EXIT', no: '/ GATE', tone: 'inverse' }}
 						ribbon={{ tone: 'inverse', overlap: '-160px', height: '260px' }}
 						className={css({ position: 'relative' })}
 					>
-						<PageSection
-							labelledBy="now-closing-heading"
-							rhythm="closing"
-							tone="inverse"
-							separator
-							name="contact"
+						<section
+							className={css({
+								paddingBlock: { base: '16', lg: '24' },
+								background: 'bg.inverse',
+								color: 'text.inverse',
+							})}
+							aria-labelledby="now-closing-heading"
 						>
-							<SectionHeading
-								id="now-closing-heading"
-								eyebrow="03 — Next"
-								title="この活動について話す"
-								titleEn="Keep in touch"
-								description="現在地の記録は portfolio の case study と活動タイムラインにも展開しています。仕事の相談・掲載の訂正は contact の verified channel からどうぞ。"
-								variant="spread"
-							>
-								<Button as="a" href="/contact" variant="primary">
-									<span lang="ja">Contact を見る</span>
-									<MaterialSymbol d={ARROW_FORWARD_PATH} size={18} />
-								</Button>
-							</SectionHeading>
-							<MeltySprite
-								strip="wave"
-								width={110}
-								height={120}
-								className={css(spatialExitSprite)}
-							/>
-						</PageSection>
+							<Container>
+								<p className={css({ ...noteMonoSm, margin: '0', color: 'text.inverse' })}>
+									03 — COLOPHON
+								</p>
+								<h2
+									id="now-closing-heading"
+									className={css({
+										margin: '0',
+										marginBlockStart: '4',
+										fontFamily: 'heading',
+										fontSize: { base: '2xl', lg: '4xl' },
+										fontWeight: '700',
+										letterSpacing: '-0.02em',
+										lineHeight: '1.1',
+										color: 'text.inverse',
+									})}
+								>
+									この活動について話す
+									<span
+										className={css({
+											display: 'block',
+											fontFamily: 'heading',
+											fontSize: { base: 'xl', lg: '2xl' },
+											fontWeight: '700',
+											color: 'text.inverse',
+											opacity: 0.7,
+											marginBlockStart: '2',
+										})}
+									>
+										Keep in touch
+									</span>
+								</h2>
+								<p
+									className={css({
+										margin: '6 0 0',
+										maxWidth: '38rem',
+										fontFamily: 'sans',
+										fontSize: 'md',
+										lineHeight: '1.6',
+										color: 'text.inverse',
+										opacity: 0.85,
+									})}
+								>
+									現在地の記録は portfolio の case study
+									と活動タイムラインにも展開しています。仕事の相談・掲載の訂正は contact の verified
+									channel からどうぞ。
+								</p>
+								<div className={css({ marginBlockStart: '8' })}>
+									<Button as="a" href="/contact" variant="primary">
+										<span lang="ja">Contact を見る</span>
+										<MaterialSymbol d={ARROW_FORWARD_PATH} size={18} />
+									</Button>
+								</div>
+							</Container>
+						</section>
+						<MeltySprite
+							strip="wave"
+							width={110}
+							height={120}
+							className={css({
+								position: 'absolute',
+								bottom: '24px',
+								insetInlineEnd: '24px',
+							})}
+						/>
 					</SpatialSection>
 				</main>
 			</SpatialStage>

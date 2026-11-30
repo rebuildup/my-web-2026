@@ -454,8 +454,10 @@ function ToolPreviewBand({
 	});
 	if (items.length === 0) return null;
 	return (
-		<div className={css({ marginBlockStart: '10' })}>
-			<p className={css({ ...noteMonoSm, margin: '0' })}>Previews</p>
+		<div className={css({ marginBlock: '0' })}>
+			<p className={css({ ...noteMonoSm, margin: '0', marginBlockEnd: '4' })}>
+				Contact sheet — specimen previews
+			</p>
 			<Grid
 				as="ul"
 				columns={3}
@@ -475,7 +477,12 @@ function ToolPreviewBand({
 								minWidth: '0',
 								color: 'inherit',
 								textDecoration: 'none',
-								borderRadius: 'sm',
+								borderRadius: '0',
+								padding: '2',
+								borderWidth: '1px',
+								borderStyle: 'solid',
+								borderColor: 'border.strong',
+								backgroundColor: 'bg.surface',
 								_focusVisible: {
 									outline: '2px solid {colors.border.focus}',
 									outlineOffset: '4px',
@@ -556,7 +563,11 @@ function ToolsIndexRoute() {
 					</OrbitLabel>
 					<SpatialReveal>
 						<PageSection rhythm="hero" labelledBy="tools-hero-title">
-							<p className={css(noteMonoSm)}>Tools</p>
+							{/* Cover order: the contact sheet IS the cover — the
+							    captured screens lead and the title plate is set
+							    beneath them like a catalog imprint. */}
+							<ToolPreviewBand available={available} />
+							<p className={css({ ...noteMonoSm, margin: '0', marginBlockStart: '12' })}>Tools</p>
 							<h1
 								id="tools-hero-title"
 								className={css({ ...pageTitleFlush, marginBlockStart: '4' })}
@@ -570,7 +581,6 @@ function ToolsIndexRoute() {
 							<div className={css({ marginBlockStart: '8', maxWidth: '20rem' })}>
 								<ToolCounts available={available} planned={planned} />
 							</div>
-							<ToolPreviewBand available={available} />
 						</PageSection>
 					</SpatialReveal>
 					<MeltyActor

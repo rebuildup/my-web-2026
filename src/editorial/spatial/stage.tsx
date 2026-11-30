@@ -182,6 +182,11 @@ const posterInterior = css({
 		fontSize: 'xs',
 		fontWeight: '700',
 		letterSpacing: '0.18em',
+		// Proposal A: the plate number is inked like a colophon stamp —
+		// a solid inverse chip, not a bare caption, so document-density
+		// pages still carry the print grammar at a glance.
+		background: 'bg.inverse',
+		color: 'text.inverse',
 	},
 });
 

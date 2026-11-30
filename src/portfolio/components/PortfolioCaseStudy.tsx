@@ -196,6 +196,10 @@ const entryClassName = css({
 	flexDirection: { base: 'column', sm: 'row' },
 	gap: { base: '1', sm: '3' },
 	alignItems: { sm: 'baseline' },
+	paddingBlock: '3',
+	borderBlockEndWidth: '1px',
+	borderBlockEndStyle: 'solid',
+	borderBlockEndColor: 'border.subtle',
 });
 
 const entryLabelClassName = css({

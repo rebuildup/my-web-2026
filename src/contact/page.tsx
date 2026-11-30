@@ -60,8 +60,10 @@ const channelPanel = cx(
 	panel,
 	css({
 		display: 'flex',
-		flexDirection: 'column',
-		gap: '4',
+		flexDirection: { base: 'column', lg: 'row' },
+		flexWrap: 'wrap',
+		alignItems: { lg: 'center' },
+		gap: { base: '4', lg: '8' },
 		padding: { base: '5', lg: '6' },
 	}),
 );
@@ -192,11 +194,20 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 				<section className={desk} aria-labelledby="channels-heading">
 					<Container>
 						<span className={deskTag}>DESK.01 / CHANNELS</span>
+						{/* DESK.01 — the signal bench: an instrument header
+						    band closes on a heavy rule; each channel is a
+						    full-width signal strip, lamp to route. */}
 						<div
 							className={css({
-								display: 'grid',
-								gridTemplateColumns: { base: '1fr', lg: '4fr 8fr' },
-								gap: { base: '8', lg: '12' },
+								display: 'flex',
+								flexWrap: 'wrap',
+								justifyContent: 'space-between',
+								alignItems: 'end',
+								gap: { base: '6', lg: '12' },
+								paddingBlockEnd: '5',
+								borderBlockEndWidth: '2px',
+								borderBlockEndStyle: 'solid',
+								borderBlockEndColor: 'border.strong',
 							})}
 						>
 							<div>
@@ -210,29 +221,42 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 								>
 									現在利用可能な channel
 								</h2>
+							</div>
+							<div className={css({ maxWidth: '40rem' })}>
 								<p
 									className={css({
 										...bodySansMdReset,
-										marginBlockStart: '4',
 										color: 'text.muted',
-										maxWidth: '30rem',
+										paddingBlockEnd: '2',
 									})}
 								>
 									各 channel には用途を明示しています。掲載中の channel
 									は実在が確認されたものです。最終確認から時間が経過した channel
 									には要再検証の注記を付けています。
 								</p>
+								<p
+									className={css({
+										...noteMonoSm,
+										fontVariantNumeric: 'tabular-nums',
+										color: 'text.muted',
+									})}
+								>
+									SIGNAL — {channels.length} ROUTE{channels.length === 1 ? '' : 'S'}{' '}
+									{channels.filter((ch) => ch.audit === 'due').length > 0
+										? '· 1 DUE'
+										: '· ALL LIVE'}
+								</p>
 							</div>
-							<div>
-								{empty ? (
-									<EmptyState unverifiable={unverifiableCount > 0} />
-								) : (
-									<>
-										{channels.some((ch) => ch.audit === 'due') ? <AuditDueNotice /> : null}
-										<ChannelPanels channels={channels} />
-									</>
-								)}
-							</div>
+						</div>
+						<div className={css({ marginBlockStart: '8' })}>
+							{empty ? (
+								<EmptyState unverifiable={unverifiableCount > 0} />
+							) : (
+								<>
+									{channels.some((ch) => ch.audit === 'due') ? <AuditDueNotice /> : null}
+									<ChannelPanels channels={channels} />
+								</>
+							)}
 						</div>
 					</Container>
 				</section>
@@ -247,7 +271,7 @@ function ChannelPanels({ channels }: { channels: readonly PublicContactChannel[]
 			data-testid="contact-channels"
 			className={css({
 				display: 'grid',
-				gridTemplateColumns: { base: '1fr', md: 'repeat(2, 1fr)' },
+				gridTemplateColumns: '1fr',
 				gap: '4',
 			})}
 		>

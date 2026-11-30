@@ -1,5 +1,5 @@
 {
-	"generatedAt": "2026-11-29T16:05:52.121Z",
+	"generatedAt": "2026-11-30T01:12:08.883Z",
 	"variants": [
 		{
 			"surface": "identity",
@@ -7,9 +7,9 @@
 			"layout": "desktop",
 			"name": "identity-dark-desktop",
 			"progressedFrames": 3,
-			"earlyVsSettleDiff": 45778,
+			"earlyVsSettleDiff": 10579,
 			"settleVsReplayDiff": 0,
-			"reduceImgVsSettleDiff": 231,
+			"reduceImgVsSettleDiff": 186,
 			"docReduceAnimated": 0,
 			"docNormalAnimated": 5,
 			"docNormalNames": ["gp-pop", "gp-rise", "gp-settle"]
@@ -20,9 +20,9 @@
 			"layout": "mobile",
 			"name": "identity-dark-mobile",
 			"progressedFrames": 3,
-			"earlyVsSettleDiff": 9378,
+			"earlyVsSettleDiff": 8445,
 			"settleVsReplayDiff": 0,
-			"reduceImgVsSettleDiff": 129,
+			"reduceImgVsSettleDiff": 2217,
 			"docReduceAnimated": 0,
 			"docNormalAnimated": 5,
 			"docNormalNames": ["gp-pop", "gp-rise", "gp-settle"]
@@ -33,9 +33,9 @@
 			"layout": "desktop",
 			"name": "identity-light-desktop",
 			"progressedFrames": 3,
-			"earlyVsSettleDiff": 45162,
+			"earlyVsSettleDiff": 10564,
 			"settleVsReplayDiff": 0,
-			"reduceImgVsSettleDiff": 403,
+			"reduceImgVsSettleDiff": 200,
 			"docReduceAnimated": 0,
 			"docNormalAnimated": 5,
 			"docNormalNames": ["gp-pop", "gp-rise", "gp-settle"]
@@ -46,9 +46,9 @@
 			"layout": "mobile",
 			"name": "identity-light-mobile",
 			"progressedFrames": 3,
-			"earlyVsSettleDiff": 9433,
+			"earlyVsSettleDiff": 8324,
 			"settleVsReplayDiff": 0,
-			"reduceImgVsSettleDiff": 251,
+			"reduceImgVsSettleDiff": 313,
 			"docReduceAnimated": 0,
 			"docNormalAnimated": 5,
 			"docNormalNames": ["gp-pop", "gp-rise", "gp-settle"]
@@ -58,25 +58,25 @@
 			"theme": "dark",
 			"layout": "desktop",
 			"name": "vitals-dark-desktop",
-			"progressedFrames": 3,
-			"earlyVsSettleDiff": 9523,
+			"progressedFrames": 4,
+			"earlyVsSettleDiff": 14331,
 			"settleVsReplayDiff": 0,
-			"reduceImgVsSettleDiff": 2008,
+			"reduceImgVsSettleDiff": 4772,
 			"docReduceAnimated": 0,
-			"docNormalAnimated": 22,
-			"docNormalNames": ["gp-fade", "gp-pop", "gp-rise"]
+			"docNormalAnimated": 26,
+			"docNormalNames": ["gp-fade", "gp-pop", "gp-rise", "gp-drawarc"]
 		},
 		{
 			"surface": "vitals",
 			"theme": "dark",
 			"layout": "mobile",
 			"name": "vitals-dark-mobile",
-			"progressedFrames": 3,
-			"earlyVsSettleDiff": 7800,
+			"progressedFrames": 4,
+			"earlyVsSettleDiff": 9284,
 			"settleVsReplayDiff": 0,
-			"reduceImgVsSettleDiff": 1828,
+			"reduceImgVsSettleDiff": 4883,
 			"docReduceAnimated": 0,
-			"docNormalAnimated": 22,
+			"docNormalAnimated": 23,
 			"docNormalNames": ["gp-fade", "gp-pop", "gp-rise"]
 		},
 		{
@@ -84,25 +84,25 @@
 			"theme": "light",
 			"layout": "desktop",
 			"name": "vitals-light-desktop",
-			"progressedFrames": 3,
-			"earlyVsSettleDiff": 9738,
+			"progressedFrames": 4,
+			"earlyVsSettleDiff": 14306,
 			"settleVsReplayDiff": 0,
-			"reduceImgVsSettleDiff": 1851,
+			"reduceImgVsSettleDiff": 5554,
 			"docReduceAnimated": 0,
-			"docNormalAnimated": 22,
-			"docNormalNames": ["gp-fade", "gp-pop", "gp-rise"]
+			"docNormalAnimated": 26,
+			"docNormalNames": ["gp-fade", "gp-pop", "gp-rise", "gp-drawarc"]
 		},
 		{
 			"surface": "vitals",
 			"theme": "light",
 			"layout": "mobile",
 			"name": "vitals-light-mobile",
-			"progressedFrames": 3,
-			"earlyVsSettleDiff": 8011,
+			"progressedFrames": 4,
+			"earlyVsSettleDiff": 9280,
 			"settleVsReplayDiff": 0,
-			"reduceImgVsSettleDiff": 1629,
+			"reduceImgVsSettleDiff": 5692,
 			"docReduceAnimated": 0,
-			"docNormalAnimated": 22,
+			"docNormalAnimated": 23,
 			"docNormalNames": ["gp-fade", "gp-pop", "gp-rise"]
 		},
 		{
@@ -111,12 +111,12 @@
 			"layout": "desktop",
 			"name": "top-langs-dark-desktop",
 			"progressedFrames": 4,
-			"earlyVsSettleDiff": 20914,
+			"earlyVsSettleDiff": 14825,
 			"settleVsReplayDiff": 0,
-			"reduceImgVsSettleDiff": 9931,
+			"reduceImgVsSettleDiff": 5609,
 			"docReduceAnimated": 0,
-			"docNormalAnimated": 29,
-			"docNormalNames": ["gp-rise", "gp-drawx"]
+			"docNormalAnimated": 59,
+			"docNormalNames": ["gp-rise", "gp-fade", "gp-drawx", "gp-pop"]
 		},
 		{
 			"surface": "top-langs",
@@ -124,12 +124,12 @@
 			"layout": "mobile",
 			"name": "top-langs-dark-mobile",
 			"progressedFrames": 5,
-			"earlyVsSettleDiff": 18178,
+			"earlyVsSettleDiff": 13612,
 			"settleVsReplayDiff": 0,
-			"reduceImgVsSettleDiff": 10186,
+			"reduceImgVsSettleDiff": 7401,
 			"docReduceAnimated": 0,
-			"docNormalAnimated": 29,
-			"docNormalNames": ["gp-rise", "gp-drawx"]
+			"docNormalAnimated": 57,
+			"docNormalNames": ["gp-rise", "gp-fade", "gp-drawx", "gp-pop"]
 		},
 		{
 			"surface": "top-langs",
@@ -137,12 +137,12 @@
 			"layout": "desktop",
 			"name": "top-langs-light-desktop",
 			"progressedFrames": 4,
-			"earlyVsSettleDiff": 21032,
+			"earlyVsSettleDiff": 14825,
 			"settleVsReplayDiff": 0,
-			"reduceImgVsSettleDiff": 9035,
+			"reduceImgVsSettleDiff": 4055,
 			"docReduceAnimated": 0,
-			"docNormalAnimated": 29,
-			"docNormalNames": ["gp-rise", "gp-drawx"]
+			"docNormalAnimated": 59,
+			"docNormalNames": ["gp-rise", "gp-fade", "gp-drawx", "gp-pop"]
 		},
 		{
 			"surface": "top-langs",
@@ -150,12 +150,12 @@
 			"layout": "mobile",
 			"name": "top-langs-light-mobile",
 			"progressedFrames": 5,
-			"earlyVsSettleDiff": 18233,
+			"earlyVsSettleDiff": 13617,
 			"settleVsReplayDiff": 0,
-			"reduceImgVsSettleDiff": 9825,
+			"reduceImgVsSettleDiff": 7441,
 			"docReduceAnimated": 0,
-			"docNormalAnimated": 29,
-			"docNormalNames": ["gp-rise", "gp-drawx"]
+			"docNormalAnimated": 57,
+			"docNormalNames": ["gp-rise", "gp-fade", "gp-drawx", "gp-pop"]
 		},
 		{
 			"surface": "activity-map",
@@ -163,9 +163,9 @@
 			"layout": "desktop",
 			"name": "activity-map-dark-desktop",
 			"progressedFrames": 4,
-			"earlyVsSettleDiff": 25392,
+			"earlyVsSettleDiff": 28292,
 			"settleVsReplayDiff": 0,
-			"reduceImgVsSettleDiff": 9823,
+			"reduceImgVsSettleDiff": 10242,
 			"docReduceAnimated": 0,
 			"docNormalAnimated": 17,
 			"docNormalNames": ["gp-rise", "gp-fade", "gp-drawy"]
@@ -176,9 +176,9 @@
 			"layout": "mobile",
 			"name": "activity-map-dark-mobile",
 			"progressedFrames": 4,
-			"earlyVsSettleDiff": 18064,
+			"earlyVsSettleDiff": 16296,
 			"settleVsReplayDiff": 0,
-			"reduceImgVsSettleDiff": 9557,
+			"reduceImgVsSettleDiff": 10081,
 			"docReduceAnimated": 0,
 			"docNormalAnimated": 16,
 			"docNormalNames": ["gp-rise", "gp-fade", "gp-drawy"]
@@ -189,7 +189,7 @@
 			"layout": "desktop",
 			"name": "activity-map-light-desktop",
 			"progressedFrames": 4,
-			"earlyVsSettleDiff": 25242,
+			"earlyVsSettleDiff": 25247,
 			"settleVsReplayDiff": 0,
 			"reduceImgVsSettleDiff": 9318,
 			"docReduceAnimated": 0,
@@ -202,9 +202,9 @@
 			"layout": "mobile",
 			"name": "activity-map-light-mobile",
 			"progressedFrames": 4,
-			"earlyVsSettleDiff": 18167,
+			"earlyVsSettleDiff": 16292,
 			"settleVsReplayDiff": 0,
-			"reduceImgVsSettleDiff": 8967,
+			"reduceImgVsSettleDiff": 4035,
 			"docReduceAnimated": 0,
 			"docNormalAnimated": 16,
 			"docNormalNames": ["gp-rise", "gp-fade", "gp-drawy"]

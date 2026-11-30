@@ -1,6 +1,6 @@
+import type { ReactNode } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { Cluster, listResetClassName } from '../../editorial/primitives/Flow';
-import { Grid } from '../../editorial/primitives/Grid';
 import { PageSection } from '../../editorial/primitives/PageSection';
 import { SectionHeading } from '../../editorial/primitives/SectionHeading';
 import {
@@ -102,6 +102,11 @@ export function DesignSystemPage({ tokenData }: { tokenData: DesignSystemTokenDa
 				<TableCodeSection />
 				<CjkSection />
 				<ColorSection tokenData={tokenData} />
+				<RegisterGate
+					gate="B-2"
+					title="Foundations register"
+					note="token values and measures — audited after the behaviour specimens"
+				/>
 				<TypographySection />
 				<SpacingSection />
 				<SurfaceSection />
@@ -222,8 +227,8 @@ function Hero({ tokenData }: { tokenData: DesignSystemTokenData }) {
 			    logged as instruments across the full measure, not
 			    exhibited inside the register's cover. */}
 			<div className={css({ marginBlockStart: '10' })}>
-				<p className={css({ ...noteMonoSm, margin: '0 0 4' })}>FIELD READOUT — accent.field.*</p>
-				<FieldPlate tokenData={tokenData} />
+				<p className={css({ ...noteMonoSm, margin: '0 0 4' })}>FIELD REGISTER — accent.field.*</p>
+				<FieldRegister tokenData={tokenData} />
 			</div>
 			<SectionIndex />
 		</PageSection>
@@ -231,68 +236,101 @@ function Hero({ tokenData }: { tokenData: DesignSystemTokenData }) {
 }
 
 /**
- * The hero's field-tone plate (Issue #1341): the three classification
- * colour fields as one band. Values come from the server-resolved
- * `tokenData` — `accent.field.<id>` for the ground and
- * `mono.ink.onColour` for the ink, the same approved pairing the
- * Colour section measures — so the plate can never drift from the
- * tokens it claims to show. English mono labels only: the specimen
- * names are token paths, not prose.
+ * Issue #1266 round 3 (field-ledger) — the hero's field evidence is
+ * a REGISTER, not a swatch card: one ruled row per classification
+ * family logging the token path, the resolved field value as a
+ * measured chip, and both appearance values. Values come from the
+ * server-resolved `tokenData`, so the register cannot drift from
+ * the tokens it claims to record.
  */
-function FieldPlate({ tokenData }: { tokenData: DesignSystemTokenData }) {
+function FieldRegister({ tokenData }: { tokenData: DesignSystemTokenData }) {
+	const headCellProps = {
+		fontFamily: 'mono',
+		fontSize: '2xs',
+		letterSpacing: '0.12em',
+		textTransform: 'uppercase',
+		color: 'text.muted',
+		paddingBlock: '2',
+	} as const;
+	const cellProps = {
+		fontFamily: 'mono',
+		fontSize: 'xs',
+		paddingBlock: '3',
+		overflowWrap: 'anywhere',
+	} as const;
+	const headCell = css(headCellProps);
+	const cell = css(cellProps);
 	return (
-		<Grid columns={3} gap="2">
+		<div
+			className={css({
+				borderTopWidth: '1px',
+				borderTopStyle: 'solid',
+				borderTopColor: 'border.strong',
+			})}
+		>
+			<div
+				className={css({
+					display: 'grid',
+					gridTemplateColumns: { base: '1fr', md: '1.4fr 2.4fr 1.4fr 1fr 1fr' },
+					gap: { base: '1', md: '4' },
+					paddingBlock: '2',
+					borderBottomWidth: '1px',
+					borderBottomStyle: 'solid',
+					borderBottomColor: 'border.subtle',
+				})}
+			>
+				<span className={headCell}>family</span>
+				<span className={headCell}>field token</span>
+				<span className={headCell}>field value</span>
+				<span className={headCell}>light</span>
+				<span className={headCell}>dark</span>
+			</div>
 			{tokenData.families.map((family) => (
 				<div
 					key={family.id}
 					className={css({
-						display: 'flex',
-						flexDirection: 'column',
-						justifyContent: 'space-between',
-						gap: '4',
-						minHeight: '28',
-						paddingBlock: '6',
-						paddingInline: '6',
-						borderRadius: 'sm',
-						borderWidth: '1px',
-						borderStyle: 'solid',
-						borderColor: 'border.subtle',
+						display: 'grid',
+						gridTemplateColumns: { base: '1fr', md: '1.4fr 2.4fr 1.4fr 1fr 1fr' },
+						gap: { base: '1', md: '4' },
+						alignItems: 'center',
+						paddingBlock: '3',
+						borderBottomWidth: '1px',
+						borderBottomStyle: 'solid',
+						borderBottomColor: 'border.subtle',
 					})}
-					style={{ backgroundColor: family.fieldHex, color: tokenData.onColourHex }}
 				>
 					<span
 						className={css({
-							fontFamily: 'mono',
-							fontSize: 'xs',
-							letterSpacing: '0.08em',
-							textTransform: 'uppercase',
-						})}
-					>
-						content classification
-					</span>
-					<span
-						className={css({
+							...cellProps,
 							fontFamily: 'heading',
-							fontSize: { base: '3xl', md: '4xl' },
 							fontWeight: '700',
-							lineHeight: '1.05',
-							letterSpacing: '-0.02em',
+							color: 'text.default',
 						})}
 					>
 						{family.id}
 					</span>
-					<code
-						className={css({
-							fontFamily: 'mono',
-							fontSize: 'xs',
-							overflowWrap: 'anywhere',
-						})}
-					>
-						{family.fieldToken}
-					</code>
+					<code className={cell}>{family.fieldToken}</code>
+					<span className={css({ ...cellProps, display: 'flex', alignItems: 'center', gap: '2' })}>
+						<span
+							aria-hidden="true"
+							className={css({
+								display: 'inline-block',
+								width: '4',
+								height: '4',
+								borderWidth: '1px',
+								borderStyle: 'solid',
+								borderColor: 'border.subtle',
+								flexShrink: '0',
+							})}
+							style={{ backgroundColor: family.fieldHex }}
+						/>
+						{family.fieldHex}
+					</span>
+					<code className={cell}>{family.lightHex}</code>
+					<code className={cell}>{family.darkHex}</code>
 				</div>
 			))}
-		</Grid>
+		</div>
 	);
 }
 
@@ -392,18 +430,93 @@ function SectionIndex() {
 	);
 }
 
+/**
+ * Issue #1266 round 3 (field-ledger) — every section's register is
+ * mounted on a survey sheet: hairline rules above and below the
+ * entry, content set on the ledger ground with open side margins.
+ */
+/**
+ * Issue #1266 round 3 (field-ledger) — the audit is gated in two
+ * registers. The gate is a survey control: hairline rules, a mono
+ * gate number, and the register's scope stated as a field note.
+ */
+function RegisterGate({ gate, title, note }: { gate: string; title: string; note: string }) {
+	return (
+		<PageSection>
+			<div
+				className={css({
+					display: 'flex',
+					alignItems: 'baseline',
+					justifyContent: 'space-between',
+					gap: '6',
+					flexWrap: 'wrap',
+					borderTopWidth: '1px',
+					borderTopStyle: 'solid',
+					borderTopColor: 'border.strong',
+					borderBottomWidth: '1px',
+					borderBottomStyle: 'solid',
+					borderBottomColor: 'border.subtle',
+					paddingBlock: '5',
+				})}
+			>
+				<span
+					className={css({
+						fontFamily: 'mono',
+						fontSize: 'sm',
+						letterSpacing: '0.14em',
+						textTransform: 'uppercase',
+						color: 'text.default',
+					})}
+				>
+					{gate} / {title}
+				</span>
+				<span
+					className={css({
+						fontFamily: 'mono',
+						fontSize: 'xs',
+						letterSpacing: '0.08em',
+						color: 'text.muted',
+					})}
+				>
+					{note}
+				</span>
+			</div>
+		</PageSection>
+	);
+}
+
+function Mount({ children }: { children: ReactNode }) {
+	return (
+		<div
+			className={css({
+				borderTopWidth: '1px',
+				borderTopStyle: 'solid',
+				borderTopColor: 'border.subtle',
+				borderBottomWidth: '1px',
+				borderBottomStyle: 'solid',
+				borderBottomColor: 'border.subtle',
+				paddingBlock: '8',
+			})}
+		>
+			{children}
+		</div>
+	);
+}
+
 function ColorSection({ tokenData }: { tokenData: DesignSystemTokenData }) {
 	return (
 		<PageSection labelledBy="design-system-color" separator>
-			<SectionHeading
-				id="design-system-color"
-				eyebrow="06 — Color"
-				title="色 / Colour as surface"
-				description="色はモノクロの地の上にだけ載ります。分類は語・形・位置が担い、色面の文字は色ではなく地の墨（mono.ink）です。状態は分類色を借り、操作は墨です。"
-				variant="spread"
-			>
-				<ColorSwatches tokenData={tokenData} />
-			</SectionHeading>
+			<Mount>
+				<SectionHeading
+					id="design-system-color"
+					eyebrow="06 — Color"
+					title="色 / Colour as surface"
+					description="色はモノクロの地の上にだけ載ります。分類は語・形・位置が担い、色面の文字は色ではなく地の墨（mono.ink）です。状態は分類色を借り、操作は墨です。"
+					variant="spread"
+				>
+					<ColorSwatches tokenData={tokenData} />
+				</SectionHeading>
+			</Mount>
 		</PageSection>
 	);
 }
@@ -411,15 +524,17 @@ function ColorSection({ tokenData }: { tokenData: DesignSystemTokenData }) {
 function TypographySection() {
 	return (
 		<PageSection labelledBy="design-system-typography" separator>
-			<SectionHeading
-				id="design-system-typography"
-				eyebrow="07 — Typography"
-				title="組版 / Type scale"
-				description="heading (Zen Kaku Gothic New) / body (Noto Sans JP) / mono (JetBrains Mono) を text.xs〜text.2xl の scale で並べます。"
-				variant="spread"
-			>
-				<Typography />
-			</SectionHeading>
+			<Mount>
+				<SectionHeading
+					id="design-system-typography"
+					eyebrow="07 — Typography"
+					title="組版 / Type scale"
+					description="heading (Zen Kaku Gothic New) / body (Noto Sans JP) / mono (JetBrains Mono) を text.xs〜text.2xl の scale で並べます。"
+					variant="spread"
+				>
+					<Typography />
+				</SectionHeading>
+			</Mount>
 		</PageSection>
 	);
 }
@@ -427,15 +542,17 @@ function TypographySection() {
 function SpacingSection() {
 	return (
 		<PageSection labelledBy="design-system-spacing" separator>
-			<SectionHeading
-				id="design-system-spacing"
-				eyebrow="08 — Spacing"
-				title="余白 / Whitespace scale"
-				description="editorial の余白は ≈1.618x で段階を刻みます。 左端は固定のラベル列で揃え、バーは塗りの幅だけで示します。"
-				variant="spread"
-			>
-				<SpacingRuler />
-			</SectionHeading>
+			<Mount>
+				<SectionHeading
+					id="design-system-spacing"
+					eyebrow="08 — Spacing"
+					title="余白 / Whitespace scale"
+					description="editorial の余白は ≈1.618x で段階を刻みます。 左端は固定のラベル列で揃え、バーは塗りの幅だけで示します。"
+					variant="spread"
+				>
+					<SpacingRuler />
+				</SectionHeading>
+			</Mount>
 		</PageSection>
 	);
 }
@@ -443,15 +560,17 @@ function SpacingSection() {
 function SurfaceSection() {
 	return (
 		<PageSection labelledBy="design-system-surface" separator>
-			<SectionHeading
-				id="design-system-surface"
-				eyebrow="09 — Surface"
-				title="面 / Surface treatments"
-				description="bg.canvas / bg.surface / accent.surface の三段を、border ではなく塗りの差だけで区別して示します。"
-				variant="spread"
-			>
-				<SurfaceTreatments />
-			</SectionHeading>
+			<Mount>
+				<SectionHeading
+					id="design-system-surface"
+					eyebrow="09 — Surface"
+					title="面 / Surface treatments"
+					description="bg.canvas / bg.surface / accent.surface の三段を、border ではなく塗りの差だけで区別して示します。"
+					variant="spread"
+				>
+					<SurfaceTreatments />
+				</SectionHeading>
+			</Mount>
 		</PageSection>
 	);
 }
@@ -459,16 +578,18 @@ function SurfaceSection() {
 function InteractiveSection() {
 	return (
 		<PageSection labelledBy="design-system-states" separator>
-			<SectionHeading
-				id="design-system-states"
-				eyebrow="03 — Interactive"
-				title="状態 / Default · Hover · Focus · Pressed"
-				description="primary / secondary / link / button の四系統で、 default / hover / pressed / focus の状態差を semantic token だけで読みます。secondary は border を持たず、塗りと反転で示します。"
-				variant="spread"
-			>
-				<InteractiveStates />
-				<ReactionPicker />
-			</SectionHeading>
+			<Mount>
+				<SectionHeading
+					id="design-system-states"
+					eyebrow="03 — Interactive"
+					title="状態 / Default · Hover · Focus · Pressed"
+					description="primary / secondary / link / button の四系統で、 default / hover / pressed / focus の状態差を semantic token だけで読みます。secondary は border を持たず、塗りと反転で示します。"
+					variant="spread"
+				>
+					<InteractiveStates />
+					<ReactionPicker />
+				</SectionHeading>
+			</Mount>
 		</PageSection>
 	);
 }
@@ -476,15 +597,17 @@ function InteractiveSection() {
 function StatusSection() {
 	return (
 		<PageSection labelledBy="design-system-status" separator>
-			<SectionHeading
-				id="design-system-status"
-				eyebrow="02 — Status"
-				title="識別子 / Status & category marks"
-				description="状態は形（StateMark）と語で示し、色では示しません。状態を示す色トークンはなく、印は見出しの墨（text.default）を継承します（Issue #887）。分類は design / code / writing / tool の 4 形と語で示し、色は 8px の印だけに載せます。"
-				variant="spread"
-			>
-				<StatusAccents />
-			</SectionHeading>
+			<Mount>
+				<SectionHeading
+					id="design-system-status"
+					eyebrow="02 — Status"
+					title="識別子 / Status & category marks"
+					description="状態は形（StateMark）と語で示し、色では示しません。状態を示す色トークンはなく、印は見出しの墨（text.default）を継承します（Issue #887）。分類は design / code / writing / tool の 4 形と語で示し、色は 8px の印だけに載せます。"
+					variant="spread"
+				>
+					<StatusAccents />
+				</SectionHeading>
+			</Mount>
 		</PageSection>
 	);
 }
@@ -492,15 +615,17 @@ function StatusSection() {
 function ImageSection() {
 	return (
 		<PageSection labelledBy="design-system-image" separator>
-			<SectionHeading
-				id="design-system-image"
-				eyebrow="01 — Image"
-				title="画像 / CLS fixture"
-				description="Issue #486 の計測面。実運用の PortfolioMediaFigure を固定データで描画し、width/height・loading=lazy・placeholder の枠予約を E2E で実測する（e2e/image-cls.spec.ts、証跡は docs/verification/perf/images-cls-fixture.webp）。"
-				variant="spread"
-			>
-				<ImageCls />
-			</SectionHeading>
+			<Mount>
+				<SectionHeading
+					id="design-system-image"
+					eyebrow="01 — Image"
+					title="画像 / CLS fixture"
+					description="Issue #486 の計測面。実運用の PortfolioMediaFigure を固定データで描画し、width/height・loading=lazy・placeholder の枠予約を E2E で実測する（e2e/image-cls.spec.ts、証跡は docs/verification/perf/images-cls-fixture.webp）。"
+					variant="spread"
+				>
+					<ImageCls />
+				</SectionHeading>
+			</Mount>
 		</PageSection>
 	);
 }
@@ -517,15 +642,17 @@ function ImageSection() {
 function CjkSection() {
 	return (
 		<PageSection labelledBy="design-system-cjk" separator>
-			<SectionHeading
-				id="design-system-cjk"
-				eyebrow="05 — CJK line-break"
-				title="禁則処理 / Line breaking"
-				description="ja / zh-Hans / zh-Hant / ko の見出しと本文を 3 段階の opt-in（出荷状態 → lang のみ → lang + CJK タイポグラフィ）で並べます。表示用の検証文言であり、公開コピーの推敲ではありません。幅を狭くして禁則と折り返しの実挙動を確認してください。"
-				variant="spread"
-			>
-				<CjkLineBreak />
-			</SectionHeading>
+			<Mount>
+				<SectionHeading
+					id="design-system-cjk"
+					eyebrow="05 — CJK line-break"
+					title="禁則処理 / Line breaking"
+					description="ja / zh-Hans / zh-Hant / ko の見出しと本文を 3 段階の opt-in（出荷状態 → lang のみ → lang + CJK タイポグラフィ）で並べます。表示用の検証文言であり、公開コピーの推敲ではありません。幅を狭くして禁則と折り返しの実挙動を確認してください。"
+					variant="spread"
+				>
+					<CjkLineBreak />
+				</SectionHeading>
+			</Mount>
 		</PageSection>
 	);
 }
@@ -533,15 +660,17 @@ function CjkSection() {
 function TableCodeSection() {
 	return (
 		<PageSection labelledBy="design-system-table-code" separator>
-			<SectionHeading
-				id="design-system-table-code"
-				eyebrow="04 — table & code"
-				title="表とコードブロックの読みやすさ"
-				description="Issue #407 の fixture です。caption と scope 付きヘッダーセルで表構造を伝え、横スクロールはコンポーネント内部に閉じ込め、スクロール領域はキーボードから到達できます。正常 / 空 / 失敗 / 縮小表示の 4 状態をそのまま再現します。"
-				variant="spread"
-			>
-				<TableCode />
-			</SectionHeading>
+			<Mount>
+				<SectionHeading
+					id="design-system-table-code"
+					eyebrow="04 — table & code"
+					title="表とコードブロックの読みやすさ"
+					description="Issue #407 の fixture です。caption と scope 付きヘッダーセルで表構造を伝え、横スクロールはコンポーネント内部に閉じ込め、スクロール領域はキーボードから到達できます。正常 / 空 / 失敗 / 縮小表示の 4 状態をそのまま再現します。"
+					variant="spread"
+				>
+					<TableCode />
+				</SectionHeading>
+			</Mount>
 		</PageSection>
 	);
 }
@@ -557,20 +686,22 @@ function TableCodeSection() {
 function CompositionSection() {
 	return (
 		<PageSection labelledBy="design-system-composition" separator rhythm="feature">
-			<SectionHeading
-				id="design-system-composition"
-				eyebrow="10 — Composition"
-				title="構図 / Composition primitives"
-				description="ADR-0023 の構成原語です。Grid template=&quot;12&quot; + GridItem の非対称配置、Breakout による measure 逸脱、Overlap による figure/ground の重なりを、契約内で宣言的に組みます。"
-			>
-				{/* Issue #1161 — the showcase sits BELOW the heading, not
+			<Mount>
+				<SectionHeading
+					id="design-system-composition"
+					eyebrow="10 — Composition"
+					title="構図 / Composition primitives"
+					description="ADR-0023 の構成原語です。Grid template=&quot;12&quot; + GridItem の非対称配置、Breakout による measure 逸脱、Overlap による figure/ground の重なりを、契約内で宣言的に組みます。"
+				>
+					{/* Issue #1161 — the showcase sits BELOW the heading, not
 				    in the `spread` heading's 8/12 content column: a
 				    Breakout measures its escape against its own parent,
 				    so inside that column the wide block would be centred
 				    on the column and reach past the viewport at `lg`. On
 				    the canonical Container it breaks out of the measure
 				    and stays centred on the page. */}
-			</SectionHeading>
+				</SectionHeading>
+			</Mount>
 			<Composition />
 		</PageSection>
 	);

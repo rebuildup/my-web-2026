@@ -1,10 +1,8 @@
-import { Fragment, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { PetCompanion, petSafeAreaStyle } from '../../editorial/pet';
-import { Badge } from '../../editorial/primitives/Badge';
 import { Container } from '../../editorial/primitives/Container';
 import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
-import { Grid, Split } from '../../editorial/primitives/Grid';
 import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
 import { PageSection } from '../../editorial/primitives/PageSection';
 import { SectionHeading } from '../../editorial/primitives/SectionHeading';
@@ -220,9 +218,14 @@ export function AboutPage({ data, footerExtras }: AboutPageProps) {
 // text block. `NarrativeIndex` moved with it.
 
 /* -------------------------------------------------------------------------- */
-/* Identity section                                                           */
+/* Identity section — spec strip                                              */
 /* -------------------------------------------------------------------------- */
 
+/**
+ * Proposal A (poster-plate): identity is printed as a specimen label —
+ * three bordered cells on one plate, not a spread section. The values
+ * are set at lede scale so the strip reads as data plate, not prose.
+ */
 function IdentitySection({ identity }: { identity: AboutPageData['identity'] }) {
 	const rows: ReadonlyArray<{ label: string; value: string }> = [
 		{ label: 'Name', value: identity.name },
@@ -231,35 +234,48 @@ function IdentitySection({ identity }: { identity: AboutPageData['identity'] }) 
 	];
 	return (
 		<PageSection labelledBy="about-section-identity" separator>
-			<SectionHeading
-				id="about-section-identity"
-				eyebrow="01 — Identity"
-				title="人物像 / Identity"
-				description="学校・制作・開発の surface が分かれても、一人の人物から自然に生えているように。"
-				variant="spread"
+			<div
+				className={css({
+					display: 'grid',
+					gridTemplateColumns: { base: '1fr', sm: 'repeat(3, 1fr)' },
+					borderWidth: '1px',
+					borderStyle: 'solid',
+					borderColor: 'border.strong',
+					background: 'bg.surface',
+				})}
 			>
-				<dl
-					className={css({
-						margin: '0',
-						display: 'grid',
-						gridTemplateColumns: 'auto 1fr',
-						columnGap: '6',
-						rowGap: '3',
-						fontFamily: 'sans',
-						fontSize: 'md',
-						color: 'text.default',
-					})}
-				>
-					{rows.map((row) => (
-						<Fragment key={row.label}>
-							<dt className={css(eyebrowMonoXs)}>{row.label}</dt>
-							<dd lang="ja" className={css({ margin: '0' })}>
-								{row.value}
-							</dd>
-						</Fragment>
-					))}
-				</dl>
-			</SectionHeading>
+				{rows.map((row, index) => (
+					<div
+						key={row.label}
+						className={css({
+							display: 'flex',
+							flexDirection: 'column',
+							gap: '2',
+							padding: '6',
+							borderInlineStartWidth: index === 0 ? '0' : '1px',
+							borderInlineStartStyle: 'solid',
+							borderInlineStartColor: 'border.subtle',
+						})}
+					>
+						<span className={css(eyebrowMonoXs)}>{row.label}</span>
+						<span
+							lang="ja"
+							className={css({
+								fontFamily: 'heading',
+								fontSize: 'xl',
+								fontWeight: '700',
+								lineHeight: '1.2',
+								color: 'text.default',
+							})}
+						>
+							{row.value}
+						</span>
+					</div>
+				))}
+			</div>
+			<h2 id="about-section-identity" className={css({ ...eyebrowMonoXs, margin: '0', marginBlockStart: '3' })}>
+				Specimen · identity
+			</h2>
 		</PageSection>
 	);
 }
@@ -290,43 +306,52 @@ function InterestsSection({ interests }: { interests: AboutPageData['interests']
 				description="バラバラに見える活動が同じ人物から出てくる理由。プロジェクトを貫く throughline。"
 				variant="spread"
 			>
-				<Stack as="ol" gap="10" className={listResetClassName}>
+				{/* Proposal A — throughlines as specimen plates: each
+				    interest is a bordered plate with a large index
+				    numeral, not a ruled list row. */}
+				<div
+					className={css({
+						display: 'grid',
+						gridTemplateColumns: { base: '1fr', md: 'repeat(auto-fit, minmax(16rem, 1fr))' },
+						gap: '4',
+					})}
+				>
 					{interests.map((interest, index) => (
-						<li
+						<article
 							key={interest.title}
 							className={css({
 								display: 'flex',
 								flexDirection: 'column',
-								gap: '2',
-								borderBlockStartWidth: '1px',
-								borderBlockStartStyle: 'solid',
-								borderBlockStartColor: 'border.subtle',
-								paddingBlockStart: '4',
+								gap: '3',
+								padding: '6',
+								borderWidth: '1px',
+								borderStyle: 'solid',
+								borderColor: 'border.strong',
+								background: 'bg.canvas',
 							})}
 						>
-							<header
+							<span
+								aria-hidden="true"
 								className={css({
-									display: 'flex',
-									alignItems: 'baseline',
-									gap: '3',
+									...eyebrowMonoXsLoose,
+									fontSize: '2xl',
+									lineHeight: '1',
 								})}
 							>
-								<span aria-hidden="true" className={css(eyebrowMonoXsLoose)}>
-									{String(index + 1).padStart(2, '0')}
-								</span>
-								<h3
-									className={css({
-										margin: '0',
-										fontFamily: 'heading',
-										fontSize: 'lg',
-										fontWeight: '700',
-										color: 'text.default',
-										letterSpacing: '-0.01em',
-									})}
-								>
-									{interest.title}
-								</h3>
-							</header>
+								{String(index + 1).padStart(2, '0')}
+							</span>
+							<h3
+								className={css({
+									margin: '0',
+									fontFamily: 'heading',
+									fontSize: 'lg',
+									fontWeight: '700',
+									color: 'text.default',
+									letterSpacing: '-0.01em',
+								})}
+							>
+								{interest.title}
+							</h3>
 							<p
 								lang="ja"
 								className={css({
@@ -339,9 +364,9 @@ function InterestsSection({ interests }: { interests: AboutPageData['interests']
 							>
 								{interest.description}
 							</p>
-						</li>
+						</article>
 					))}
-				</Stack>
+				</div>
 			</SectionHeading>
 		</PageSection>
 	);
@@ -396,13 +421,20 @@ function ExperienceSection({ projects }: { projects: readonly PortfolioProject[]
 						</p>
 					</output>
 				) : (
-					<Stack as="ol" gap="0" className={listResetClassName}>
+					/* Proposal A — selected work as specimen plates: each
+					   project is a bordered plate carrying its cover still,
+					   so the section reads as a contact sheet, not a list. */
+					<div
+						className={css({
+							display: 'grid',
+							gridTemplateColumns: { base: '1fr', sm: 'repeat(2, 1fr)' },
+							gap: '5',
+						})}
+					>
 						{projects.map((project) => (
-							<li key={project.id}>
-								<ExperienceCard project={project} />
-							</li>
+							<ExperienceCard key={project.id} project={project} />
 						))}
-					</Stack>
+					</div>
 				)}
 				<p
 					lang="ja"
@@ -425,48 +457,69 @@ function ExperienceCard({ project }: { project: PortfolioProject }) {
 	const type = project.facets[0]
 		? (FACET_LABEL[project.facets[0]] ?? project.facets[0])
 		: 'Project';
+	const cover = project.media.find((m) => m.isCover) ?? project.media[0] ?? null;
 	return (
 		<article
 			className={css({
 				display: 'flex',
 				flexDirection: 'column',
-				gap: '3',
-				paddingBlock: '6',
-				borderBlockStartWidth: '1px',
-				borderBlockStartColor: 'border.subtle',
-				borderBlockStartStyle: 'solid',
+				borderWidth: '1px',
+				borderStyle: 'solid',
+				borderColor: 'border.strong',
+				background: 'bg.surface',
+				overflow: 'hidden',
 			})}
 		>
-			<header className={css(rowWrapGap3)}>
-				<span aria-hidden="true" className={css(eyebrowMonoXsLoose)}>
-					{type}
-				</span>
-				{project.periodLabel ? (
-					<span
+			{cover?.url ? (
+				<a
+					href={`/portfolio/${project.slug}`}
+					className={css({ display: 'block', aspectRatio: '16 / 10', overflow: 'hidden' })}
+				>
+					<img
+						src={cover.url}
+						alt={cover.alt}
+						loading="lazy"
 						className={css({
-							fontFamily: 'mono',
-							fontSize: 'xs',
-							letterSpacing: '0.04em',
-							color: 'text.muted',
+							width: 'full',
+							height: 'full',
+							objectFit: 'cover',
+							display: 'block',
 						})}
-					>
-						{project.periodLabel}
-					</span>
-				) : null}
-			</header>
-			<h3 className={cardTitleClassName}>
-				<a href={`/portfolio/${project.slug}`} className={cardTitleLinkClassName}>
-					{project.title}
+					/>
 				</a>
-			</h3>
-			<p lang="ja" className={css(noteSansMd)}>
-				{project.summary}
-			</p>
-			{project.role ? (
-				<p lang="ja" className={css(noteSansSm)}>
-					役割: {project.role}
-				</p>
 			) : null}
+			<div className={css({ display: 'flex', flexDirection: 'column', gap: '3', padding: '5' })}>
+				<header className={css(rowWrapGap3)}>
+					<span aria-hidden="true" className={css(eyebrowMonoXsLoose)}>
+						{type}
+					</span>
+					{project.periodLabel ? (
+						<span
+							className={css({
+								fontFamily: 'mono',
+								fontSize: 'xs',
+								letterSpacing: '0.04em',
+								color: 'text.muted',
+							})}
+						>
+							{project.periodLabel}
+						</span>
+					) : null}
+				</header>
+				<h3 className={cardTitleClassName}>
+					<a href={`/portfolio/${project.slug}`} className={cardTitleLinkClassName}>
+						{project.title}
+					</a>
+				</h3>
+				<p lang="ja" className={css(noteSansMd)}>
+					{project.summary}
+				</p>
+				{project.role ? (
+					<p lang="ja" className={css(noteSansSm)}>
+						役割: {project.role}
+					</p>
+				) : null}
+			</div>
 		</article>
 	);
 }
@@ -498,40 +551,55 @@ function CareerSection({ entries }: { entries: readonly CareerEntry[] }) {
 function CurrentSection({ items }: { items: readonly string[] }) {
 	return (
 		<PageSection labelledBy="about-section-current" separator tone="sunken">
-			<SectionHeading
-				id="about-section-current"
-				eyebrow="06 — Current"
-				title="現在 / Today"
-				description="今、時間を割いていること。半年程度の freshness を想定。"
-				variant="spread"
+			{/* Proposal A — "today" as a running plate: items hang off a
+			    heavy top rule like entries pinned to a board. */}
+			<div
+				className={css({
+					borderBlockStartWidth: '3px',
+					borderBlockStartStyle: 'solid',
+					borderBlockStartColor: 'border.strong',
+					paddingBlockStart: '6',
+				})}
 			>
-				<Stack as="ul" gap="4" className={cx(listResetClassName, bodyText)}>
-					{items.map((item) => (
-						<li
-							key={item}
-							className={css({
-								display: 'flex',
-								gap: '3',
-								alignItems: 'baseline',
-								borderBlockStartWidth: '1px',
-								borderBlockStartStyle: 'solid',
-								borderBlockStartColor: 'border.subtle',
-								paddingBlockStart: '3',
-							})}
-						>
-							<MaterialSymbol
+				<SectionHeading
+					id="about-section-current"
+					eyebrow="06 — Current"
+					title="現在 / Today"
+					description="今、時間を割いていること。半年程度の freshness を想定。"
+					variant="spread"
+				>
+					<Stack as="ul" gap="0" className={listResetClassName}>
+						{items.map((item, index) => (
+							<li
+								key={item}
 								className={css({
-									flexShrink: '0',
-									color: 'text.muted',
+									display: 'flex',
+									gap: '4',
+									alignItems: 'baseline',
+									paddingBlock: '4',
+									borderBlockEndWidth: '1px',
+									borderBlockEndStyle: 'solid',
+									borderBlockEndColor: 'border.subtle',
 								})}
-								d={ARROW_FORWARD_PATH}
-								size={12}
-							/>
-							<span>{item}</span>
-						</li>
-					))}
-				</Stack>
-			</SectionHeading>
+							>
+								<span
+									aria-hidden="true"
+									className={css({
+										...eyebrowMonoXsLoose,
+										flexShrink: '0',
+										minWidth: '3ch',
+									})}
+								>
+									{String(index + 1).padStart(2, '0')}
+								</span>
+								<span className={css({ fontFamily: 'sans', fontSize: 'md', lineHeight: '1.6', color: 'text.default' })}>
+									{item}
+								</span>
+							</li>
+						))}
+					</Stack>
+				</SectionHeading>
+			</div>
 		</PageSection>
 	);
 }
@@ -559,10 +627,18 @@ function FutureSection({
 				variant="spread"
 			>
 				{plans.length > 0 ? <PlanLane entries={plans} /> : null}
-				<Grid columns={2} columnGap="6" rowGap="6">
+				{/* Proposal A — future as two facing plates: active is
+				    the ink plate (the direction being printed), parked
+				    is the quiet plate beside it. */}
+				<div
+					className={css({
+						display: 'grid',
+						gridTemplateColumns: { base: '1fr', md: 'repeat(2, 1fr)' },
+					})}
+				>
 					<FutureColumn tone="active" label="Active" items={active} />
 					<FutureColumn tone="parked" label="Parked" items={parked} />
-				</Grid>
+				</div>
 			</SectionHeading>
 		</PageSection>
 	);
@@ -626,12 +702,33 @@ function FutureColumn({
 	label: string;
 	items: readonly string[];
 }) {
+	const active = tone === 'active';
 	return (
-		<Stack gap="4">
+		<Stack
+			gap="4"
+			className={css({
+				padding: '8',
+				background: active ? 'bg.inverse' : 'bg.surface',
+				color: active ? 'text.inverse' : 'text.default',
+				borderWidth: '1px',
+				borderStyle: 'solid',
+				borderColor: 'border.strong',
+				borderInlineEndWidth: active ? '0' : undefined,
+			})}
+		>
 			<header className={css(rowGap3)}>
-				<Badge tone={tone === 'active' ? 'accent' : 'neutral'}>{label}</Badge>
+				<span
+					className={css({
+						...eyebrowMonoXs,
+						letterSpacing: '0.12em',
+						textTransform: 'uppercase',
+						color: active ? 'text.inverse' : 'text.muted',
+					})}
+				>
+					{label}
+				</span>
 			</header>
-			<Stack as="ul" gap="4" className={cx(listResetClassName, bodyText)}>
+			<Stack as="ul" gap="0" className={listResetClassName}>
 				{items.map((item) => (
 					<li
 						key={item}
@@ -639,16 +736,31 @@ function FutureColumn({
 							display: 'flex',
 							gap: '3',
 							alignItems: 'baseline',
+							paddingBlock: '3',
 							borderBlockStartWidth: '1px',
 							borderBlockStartStyle: 'solid',
-							borderBlockStartColor: 'border.subtle',
-							paddingBlockStart: '3',
+							borderBlockStartColor: active ? 'border.subtle' : 'border.subtle',
 						})}
 					>
-						<span aria-hidden="true" className={css(eyebrowMonoXsLoose)}>
-							{tone === 'active' ? '◆' : '·'}
+						<span
+							aria-hidden="true"
+							className={css({
+								...eyebrowMonoXsLoose,
+								color: active ? 'text.inverse' : 'text.muted',
+							})}
+						>
+							{active ? '◆' : '·'}
 						</span>
-						<span>{item}</span>
+						<span
+							className={css({
+								fontFamily: 'sans',
+								fontSize: 'md',
+								lineHeight: '1.6',
+								color: active ? 'text.inverse' : 'text.default',
+							})}
+						>
+							{item}
+						</span>
 					</li>
 				))}
 			</Stack>

@@ -352,11 +352,17 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 										</>
 									)}
 								</div>
-								{/* ADR-0019 §2.5 — an asset published without a
-							    rights record says so, on the page that shows
-							    the asset. */}
-								<PortfolioEvidenceNotice evidenceStatus={project.evidenceStatus} />
 							</PageSection>
+							{/* ADR-0019 §2.5 — an asset published without a
+							    rights record says so, on the page that shows
+							    the asset. It sits OUTSIDE the field.design
+							    hero section: `Panel variant="subtle"` is not
+							    allowed on field tones (layout-system.md
+							    §4.3), and the disclosure keeps its boundary
+							    on the ground either way. */}
+							<Container className={css({ paddingBlockEnd: '8' })}>
+								<PortfolioEvidenceNotice evidenceStatus={project.evidenceStatus} />
+							</Container>
 							<MeltyActor
 								schedule={[
 									{ until: 0.4, strip: 'look' },

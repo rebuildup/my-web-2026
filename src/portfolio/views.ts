@@ -228,3 +228,16 @@ export function hasRecordedRole(project: PortfolioProject): boolean {
 export function hasPeriodLabel(project: PortfolioProject): boolean {
 	return project.periodLabel !== null && project.periodLabel.trim() !== '';
 }
+
+/**
+ * The calendar year a project's `periodStart` instant falls in, or
+ * `null` when there is no usable instant. `periodStart` is UNIX ms
+ * (not a year — Issue #1374); printing it raw put a 13-digit epoch on
+ * provenance lines wherever `periodLabel` was absent.
+ */
+export function projectPeriodYear(project: PortfolioProject): number | null {
+	const ms = project.periodStart;
+	if (!Number.isFinite(ms) || ms <= 0) return null;
+	const year = new Date(ms).getUTCFullYear();
+	return Number.isFinite(year) ? year : null;
+}

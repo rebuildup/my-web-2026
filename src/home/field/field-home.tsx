@@ -606,7 +606,7 @@ export function FieldHome({ data, works, selectedWorksBand, locale, timeZone }: 
 						<span className={ghostStyle} aria-hidden="true">
 							GATES
 						</span>
-						<PageSection labelledBy="field-gates-heading" name="explore" id="explore">
+						<PageSection labelledBy="field-gates-heading" name="gates" id="gates">
 							<Container>
 								<SectionHeading
 									id="field-gates-heading"

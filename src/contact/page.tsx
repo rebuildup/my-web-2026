@@ -1,7 +1,5 @@
 import { Fragment } from 'react';
 import { css } from '../../styled-system/css';
-import { Stack, listResetClassName } from '../editorial/primitives/Flow';
-import { Split } from '../editorial/primitives/Grid';
 import { PageHero } from '../editorial/primitives/PageHero';
 import { PageSection } from '../editorial/primitives/PageSection';
 import { Panel } from '../editorial/primitives/Panel';
@@ -118,15 +116,31 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 
 function ChannelList({ channels }: { channels: readonly PublicContactChannel[] }) {
 	return (
-		<Stack as="ul" gap="0" data-testid="contact-channels" className={listResetClassName}>
-			{channels.map((ch) => (
-				<ChannelRow key={ch.id} channel={ch} />
+		/* Proposal C (the venue) — the lobby directory: channels are
+		   entries on the building's notice board, each a framed
+		   directory card. */
+		<div
+			data-testid="contact-channels"
+			className={css({
+				display: 'grid',
+				gridTemplateColumns: { base: '1fr', md: 'repeat(auto-fit, minmax(18rem, 1fr))' },
+				gap: '5',
+			})}
+		>
+			{channels.map((ch, index) => (
+				<ChannelRow key={ch.id} channel={ch} index={index + 1} />
 			))}
-		</Stack>
+		</div>
 	);
 }
 
-function ChannelRow({ channel }: { channel: PublicContactChannel }) {
+function ChannelRow({
+	channel,
+	index,
+}: {
+	channel: PublicContactChannel;
+	index: number;
+}) {
 	const days = channel.verifiedDaysAgo;
 	// Issue #300: `word-break: break-all` tore long links mid-segment
 	// (「my-web-2/**026**」 on a 375px line — a three-character orphan).
@@ -152,17 +166,54 @@ function ChannelRow({ channel }: { channel: PublicContactChannel }) {
 						'検証日が未来です / verification date is in the future'
 					: `${days} 日前に検証 / verified ${days} day${days === 1 ? '' : 's'} ago`;
 	return (
-		<Split as="li" rowGap="2" separated data-channel-id={channel.id}>
+		<article
+			data-channel-id={channel.id}
+			className={css({
+				display: 'flex',
+				flexDirection: 'column',
+				gap: '4',
+				padding: '6',
+				borderWidth: '1px',
+				borderStyle: 'solid',
+				borderColor: 'border.strong',
+				background: 'bg.canvas',
+			})}
+		>
 			{/* the index row's anchor target — the link lives in the entry
 			    column, the destination lives here */}
 			<span id={`contact-channel-${channel.id}`} className="sr-only" />
+			<header
+				className={css({
+					display: 'flex',
+					alignItems: 'baseline',
+					justifyContent: 'space-between',
+					gap: '3',
+					paddingBlockEnd: '3',
+					borderBlockEndWidth: '1px',
+					borderBlockEndStyle: 'solid',
+					borderBlockEndColor: 'border.subtle',
+				})}
+			>
+				<span
+					aria-hidden="true"
+					className={css({
+						...noteMonoSm,
+						letterSpacing: '0.16em',
+						textTransform: 'uppercase',
+						color: 'text.muted',
+					})}
+				>
+					Directory {String(index).padStart(2, '0')}
+				</span>
+			</header>
 			<div className={css(vStackGap1)}>
 				<span
 					lang="ja"
 					className={css({
-						fontFamily: 'sans',
-						fontSize: 'lg',
-						fontWeight: '600',
+						fontFamily: 'heading',
+						fontSize: 'xl',
+						fontWeight: '700',
+						lineHeight: '1.2',
 						color: 'text.default',
 					})}
 				>
@@ -231,7 +282,7 @@ function ChannelRow({ channel }: { channel: PublicContactChannel }) {
 				</a>
 				<span className={css(noteMonoSm)}>{verifiedLabel}</span>
 			</div>
-		</Split>
+		</article>
 	);
 }
 

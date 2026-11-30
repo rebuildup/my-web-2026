@@ -109,8 +109,10 @@ const heroSectionStyle = /*#__PURE__*/ css({
 const heroTitleStyle = /*#__PURE__*/ css({
 	fontFamily: 'heading',
 	fontWeight: '700',
-	fontSize: { base: '3xl', md: '5xl', lg: '6xl' },
-	lineHeight: '1.15',
+	// The study's `.vtitle` is 88 px (`poster-plate/portfolio.html`).
+	// Explicit rem for the same reason as the home statement (#1391).
+	fontSize: { base: '2.5rem', md: '4rem', lg: '5.5rem' },
+	lineHeight: '1.12',
 	color: 'text.default',
 	margin: '0',
 	maxWidth: '900px',
@@ -211,8 +213,8 @@ function PortfolioHero({
 		>
 			<StationMark code="P.00" label="INDEX" no={`/ ${projects.length} WORKS`} />
 			<div style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
-				<PosterSun />
-				<PosterRing />
+				<PosterSun variant="portfolio" />
+				<PosterRing variant="portfolio" />
 			</div>
 			<OrbitLabel
 				className={css({

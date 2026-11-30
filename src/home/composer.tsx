@@ -281,16 +281,22 @@ const heroSectionStyle = /*#__PURE__*/ css({
 const heroTitleStyle = /*#__PURE__*/ css({
 	margin: '0',
 	position: { base: 'static', lg: 'absolute' },
-	right: { base: 'auto', lg: '13rem' },
-	top: { base: 'auto', lg: '18rem' },
+	right: { base: 'auto', lg: '16rem' },
+	top: { base: 'auto', lg: '20rem' },
 	zIndex: '3',
 });
 
 const heroStatementStyle = /*#__PURE__*/ css({
 	fontFamily: 'heading',
 	fontWeight: '700',
-	fontSize: { base: '2xl', md: '5xl', lg: '6xl' },
-	lineHeight: '1.25',
+	// The poster's display statement (`1379-spatial/poster-plate/
+	// home.html` `.vtitle` = 92 px). Explicit rem: the fontSizes ramp
+	// tops out at 4xl/64 px and `5xl`–`9xl` are Panda defaults the
+	// editorial scale does not claim — a raw rem keeps the intent
+	// readable at the call site.
+	fontSize: { base: '2.5rem', md: '4rem', lg: '5.75rem' },
+	lineHeight: '1.12',
+	letterSpacing: '0.01em',
 	color: 'text.default',
 	margin: '0',
 	marginBlockStart: '6',
@@ -531,7 +537,19 @@ function HeroSection({ data }: { data: HomePageData }) {
 				})}
 			/>
 			<h1 id="hero-title" className={heroTitleStyle}>
-				<SiteMark className={css({ height: { base: '16', lg: '30' }, width: 'auto' })} />
+				<SiteMark
+					className={css({
+						// The study's `.sitemark` is a 340 px-wide plate at
+						// right 260 / top 320. `height: '30'` used to emit
+						// `height: 30px` (raw fallback) while `height: '16'`
+						// emitted `var(--sizes-16)` = 64 px — the mark
+						// SHRANK on desktop (#1391). Width-driven sizing
+						// keeps the svg's own ratio.
+						width: { base: '12rem', lg: '21.25rem' },
+						height: 'auto',
+						display: 'block',
+					})}
+				/>
 				<span className={css({ srOnly: true })}>my-web-2026</span>
 			</h1>
 			<div className={posterWrapStyle} style={{ paddingBottom: '16' }}>

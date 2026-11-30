@@ -53,8 +53,11 @@ const tagStyle = /*#__PURE__*/ css({
 });
 
 const tagTickStyle = /*#__PURE__*/ css({
-	width: '9',
-	height: '0.5',
+	// `.tag::before` tick is 34×2 px in the study; `width: '9'` used
+	// to resolve through the rem `sizes` ramp (2.25 rem ≈ 36 px by
+	// accident). Explicit px keeps the intent readable (#1391).
+	width: '34px',
+	height: '2px',
 	backgroundColor: 'accent.field.code',
 	flexShrink: '0',
 });
@@ -72,7 +75,8 @@ export function PosterTag({ children, className }: { children?: ReactNode; class
 const titleStyle = /*#__PURE__*/ css({
 	fontFamily: 'heading',
 	fontWeight: '700',
-	fontSize: { base: '3xl', md: '5xl' },
+	// `.h` in the study is 52 px — explicit rem, off the ramps (#1391).
+	fontSize: { base: '3xl', md: '3.25rem' },
 	lineHeight: '1.2',
 	color: 'text.default',
 	margin: '0',
@@ -167,7 +171,8 @@ const cellIdxStyle = /*#__PURE__*/ css({
 const cellNumStyle = /*#__PURE__*/ css({
 	fontFamily: 'heading',
 	fontWeight: '700',
-	fontSize: { base: '5xl', md: '7xl' },
+	// `.cell .n` in the study is 84 px — explicit rem (#1391).
+	fontSize: { base: '5xl', md: '5.25rem' },
 	color: 'accent.field.code',
 	lineHeight: '1.05',
 	marginTop: '3',
@@ -200,14 +205,16 @@ export interface PosterStat {
 /** The instrument well: bordered cells of mono index / big number / label. */
 export function PosterWell({ stats }: { stats: readonly PosterStat[] }) {
 	return (
-		<div className={wellStyle}>
+		<div className={wellStyle} data-poster-well="">
 			{stats.map((stat) => (
-				<div key={stat.index} className={cellStyle}>
+				<div key={stat.index} className={cellStyle} data-stat-cell={stat.index}>
 					<div className={cellIdxStyle}>
 						<span>STAT / {stat.index}</span>
 						<span aria-hidden="true">■</span>
 					</div>
-					<div className={cellNumStyle}>{stat.value}</div>
+					<div className={cellNumStyle} data-stat-num="">
+						{stat.value}
+					</div>
 					<div className={cellLabelStyle}>{stat.label}</div>
 					{stat.description ? <div className={cellDescStyle}>{stat.description}</div> : null}
 				</div>
@@ -360,13 +367,13 @@ export function PosterFacetChip({
 	);
 	if (href) {
 		return (
-			<a href={href} className={chipStyle} style={style}>
+			<a href={href} className={chipStyle} style={style} data-facet-chip={tone}>
 				{inner}
 			</a>
 		);
 	}
 	return (
-		<div className={chipStyle} style={style}>
+		<div className={chipStyle} style={style} data-facet-chip={tone}>
 			{inner}
 		</div>
 	);
@@ -376,46 +383,85 @@ export function PosterFacetChip({
 /* Print decorations                                                    */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Hero decoration placement. The two pages' studies place the sun
+ * and ring at different offsets AND sizes (home: 500/560 px disc at
+ * right 170/140; portfolio: 460/520 px at right 180/150 —
+ * `1379-spatial/poster-plate/*.html` `.s-hero .sun|.ring`). Every
+ * length is an explicit `px`: the `sizes` token ramp is rem-based
+ * and sparse, so a bare `'125'` resolves to `125px` while `'56'`
+ * resolves to `var(--sizes-56)` = 14rem — the #1391 "key visual
+ * shrunk" defect (the lg disc rendered at 125 px instead of 500).
+ */
+export type PosterDecorationVariant = 'home' | 'portfolio';
+
+const sunFrameStyle = /*#__PURE__*/ css({
+	position: 'absolute',
+	borderRadius: 'full',
+	background:
+		'radial-gradient(circle at 38% 32%, color-mix(in srgb, var(--colors-accent-field-code) 55%, var(--colors-bg-canvas)), var(--colors-accent-field-code) 55%, var(--colors-accent-field-code))',
+	boxShadow:
+		'0 30px 80px -20px color-mix(in srgb, var(--colors-accent-field-code) 40%, transparent)',
+	opacity: '0.9',
+});
+
+const sunPlacement: Record<PosterDecorationVariant, string> = {
+	home: 'home',
+	portfolio: 'portfolio',
+};
+
+const SUN_HOME = /*#__PURE__*/ css({
+	right: { base: '8', lg: '170px' },
+	top: { base: '4', lg: '120px' },
+	width: { base: '15rem', lg: '500px' },
+	height: { base: '15rem', lg: '500px' },
+});
+const SUN_PORTFOLIO = /*#__PURE__*/ css({
+	right: { base: '8', lg: '180px' },
+	top: { base: '4', lg: '130px' },
+	width: { base: '14rem', lg: '460px' },
+	height: { base: '14rem', lg: '460px' },
+});
+
+const RING_HOME = /*#__PURE__*/ css({
+	right: { base: '4', lg: '140px' },
+	top: { base: '2', lg: '90px' },
+	width: { base: '18rem', lg: '560px' },
+	height: { base: '18rem', lg: '560px' },
+});
+const RING_PORTFOLIO = /*#__PURE__*/ css({
+	right: { base: '4', lg: '150px' },
+	top: { base: '2', lg: '100px' },
+	width: { base: '16.5rem', lg: '520px' },
+	height: { base: '16.5rem', lg: '520px' },
+});
+
 /** The radial sun disc of the poster hero. */
-export function PosterSun({ className }: { className?: string }) {
+export function PosterSun({
+	className,
+	variant = 'home',
+}: { className?: string; variant?: PosterDecorationVariant }) {
 	return (
 		<div
 			aria-hidden="true"
-			className={cx(
-				css({
-					position: 'absolute',
-					right: { base: '8', lg: '170px' },
-					top: { base: '4', lg: '120px' },
-					width: { base: '56', lg: '125' },
-					height: { base: '56', lg: '125' },
-					borderRadius: 'full',
-					background:
-						'radial-gradient(circle at 38% 32%, color-mix(in srgb, var(--colors-accent-field-code) 55%, var(--colors-bg-canvas)), var(--colors-accent-field-code) 55%, var(--colors-accent-field-code))',
-					boxShadow:
-						'0 30px 80px -20px color-mix(in srgb, var(--colors-accent-field-code) 40%, transparent)',
-					opacity: '0.9',
-				}),
-				className,
-			)}
+			data-poster-sun=""
+			data-decoration={sunPlacement[variant]}
+			className={cx(sunFrameStyle, variant === 'portfolio' ? SUN_PORTFOLIO : SUN_HOME, className)}
 		/>
 	);
 }
 
 /** The dashed registration ring behind the hero's right side. */
-export function PosterRing({ className }: { className?: string }) {
+export function PosterRing({
+	className,
+	variant = 'home',
+}: { className?: string; variant?: PosterDecorationVariant }) {
 	return (
 		<div
 			aria-hidden="true"
-			className={cx(
-				css({
-					position: 'absolute',
-					right: { base: '4', lg: '140px' },
-					top: { base: '2', lg: '90px' },
-					width: { base: '72', lg: '140' },
-					height: { base: '72', lg: '140' },
-				}),
-				className,
-			)}
+			data-poster-ring=""
+			data-decoration={sunPlacement[variant]}
+			className={cx(variant === 'portfolio' ? RING_PORTFOLIO : RING_HOME, className)}
 		>
 			<svg
 				viewBox="0 0 560 560"
@@ -456,6 +502,7 @@ export function RegMark({ className }: { className?: string }) {
 		<svg
 			viewBox="0 0 26 26"
 			aria-hidden="true"
+			data-reg-mark=""
 			className={cx(css({ width: '26px', height: '26px', opacity: '0.5' }), className)}
 		>
 			<g stroke="currentColor">
@@ -490,6 +537,7 @@ export function OrbitLabel({ children, className }: { children?: ReactNode; clas
 	return (
 		<div
 			aria-hidden="true"
+			data-orbit-label=""
 			className={cx(
 				css({
 					position: 'absolute',

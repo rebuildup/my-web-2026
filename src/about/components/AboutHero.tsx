@@ -23,9 +23,9 @@ import type { AboutPageData } from '../types';
 const NARRATIVE_ORDER = [
 	'identity',
 	'interests',
-	'skills',
 	'experience',
 	'career',
+	'skills',
 	'current',
 	'future',
 ] as const;

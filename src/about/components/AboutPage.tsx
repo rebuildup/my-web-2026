@@ -38,9 +38,9 @@ import { SkillsList } from './SkillsList';
  *   - Hero: identity (name + handle + role)
  *   - 01 — Identity      (name / handle / role cluster as data)
  *   - 02 — Interests     (the throughlines that connect portfolio items)
- *   - 03 — Skills        (evidence-linked toolchain, current vs past)
- *   - 04 — Experience    (curated narrative subset of /portfolio)
- *   - 05 — Career        (verified history timeline, Issue #389)
+ *   - 03 — Experience    (curated narrative subset of /portfolio)
+ *   - 04 — Career        (verified history timeline, Issue #389)
+ *   - 05 — Skills        (evidence-linked toolchain, current vs past)
  *   - 06 — Current       (today)
  *   - 07 — Future        (active vs parked)
  *   - Footer             (finds-me-elsewhere external handles)
@@ -57,6 +57,9 @@ import { SkillsList } from './SkillsList';
  * surfaces.
  *
  * Each section heading is `01`–`05` (the page header is the hero).
+ * Issue #1266 round 3 — the ledger reads the work record before
+ * the instrument inventory: Experience and Career precede Skills,
+ * and numbering follows the new survey sequence.
  * Numbers stay in editorial order; inserting / removing a section
  * means renumbering the remaining ones (per the home `01`–`04`
  * pattern).
@@ -130,9 +133,9 @@ export function AboutPage({ data, footerExtras }: AboutPageProps) {
 			<main id="about-main">
 				<IdentitySection identity={identity} />
 				<InterestsSection interests={interests} />
-				<SkillsSection skills={skills} />
 				<ExperienceSection projects={experience} />
 				<CareerSection entries={careerHistory} />
+				<SkillsSection skills={skills} />
 				<CurrentSection items={current} />
 				<FutureSection active={future.active} parked={future.parked} plans={careerPlans} />
 			</main>
@@ -411,7 +414,7 @@ function SkillsSection({ skills }: { skills: readonly SkillEntry[] }) {
 		<PageSection labelledBy="about-section-skills" separator>
 			<AboutSpread
 				id="about-section-skills"
-				eyebrow="03 — Skills"
+				eyebrow="05 — Skills"
 				title="技術 / Skills"
 				description="制作記録で裏付けられた技術だけを掲載。習熟度の数値化はしません。"
 			>
@@ -430,7 +433,7 @@ function ExperienceSection({ projects }: { projects: readonly PortfolioProject[]
 		<PageSection labelledBy="about-section-experience" separator tone="sunken">
 			<AboutSpread
 				id="about-section-experience"
-				eyebrow="04 — Experience"
+				eyebrow="03 — Experience"
 				title="経験 / Selected work"
 				description="公開作品の中から語り順で選んだ subset。canonical list は /portfolio 側。"
 			>
@@ -569,7 +572,7 @@ function CareerSection({ entries }: { entries: readonly CareerEntry[] }) {
 		<PageSection labelledBy="about-section-career" separator>
 			<AboutSpread
 				id="about-section-career"
-				eyebrow="05 — Career"
+				eyebrow="04 — Career"
 				title="経歴 / History"
 				description="旧サイトの年表を出典つきで再構成し、確認済みの項目だけを掲載しています。"
 			>

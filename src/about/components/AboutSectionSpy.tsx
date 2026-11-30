@@ -33,9 +33,9 @@ interface SpyItem {
 const SPY_ITEMS: readonly SpyItem[] = [
 	{ id: 'identity', label: 'identity' },
 	{ id: 'interests', label: 'interests' },
-	{ id: 'skills', label: 'skills' },
 	{ id: 'experience', label: 'experience' },
 	{ id: 'career', label: 'career' },
+	{ id: 'skills', label: 'skills' },
 	{ id: 'current', label: 'current' },
 	{ id: 'future', label: 'future' },
 ];

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { css } from '../../../styled-system/css';
+import { css, cx } from '../../../styled-system/css';
 import { GrainOverlay } from '../spatial/poster';
 import { SpatialStage } from '../spatial/stage';
 import { VenuePlan, type VenueRoomRef } from './floor-plan';
@@ -28,6 +28,36 @@ export const BUILDING_PLAN: readonly VenueRoomRef[] = [
  * a building section (the gallery floor, a case study) passes its
  * own room list instead.
  */
+/**
+ * Venue interior grammar, Issue #1266. Every `PageSection` on a
+ * venue page is a hung piece: it carries a didactic label
+ * (`PIECE nn`) in a small framed plate at its top-start corner —
+ * the same wall-label convention the gallery floor uses, so
+ * secondary surfaces read as rooms of the same building.
+ */
+const venueInterior = css({
+	counterReset: 'venuePiece',
+	'& section[data-rhythm]': {
+		counterIncrement: 'venuePiece',
+		position: 'relative',
+	},
+	'& section[data-rhythm]::before': {
+		content: '"PIECE " counter(venuePiece, decimal-leading-zero)',
+		position: 'absolute',
+		top: '0',
+		insetInlineStart: '0',
+		padding: '1',
+		fontFamily: 'mono',
+		fontSize: 'xs',
+		letterSpacing: '0.16em',
+		textTransform: 'uppercase',
+		borderWidth: '1px',
+		borderStyle: 'solid',
+		borderColor: 'border.subtle',
+		background: 'bg.surface',
+	},
+});
+
 export function VenueShell({
 	rooms = BUILDING_PLAN,
 	planLabel = 'Floor plan',
@@ -41,7 +71,7 @@ export function VenueShell({
 		<SpatialStage>
 			<VenuePlan rooms={rooms} label={planLabel} />
 			<GrainOverlay />
-			<div className={css({ position: 'relative' })}>{children}</div>
+			<div className={cx(css({ position: 'relative' }), venueInterior)}>{children}</div>
 		</SpatialStage>
 	);
 }

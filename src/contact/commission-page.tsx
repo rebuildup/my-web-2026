@@ -198,18 +198,32 @@ function ServicesSection() {
 								/ {group.titleEn}
 							</span>
 						</h3>
+						{/* Proposal A — each service is a specimen plate:
+						    bordered card, title lettered, spec list ruled. */}
 						<Stack
 							as="ul"
 							gap="4"
 							className={cx(listResetClassName, css({ marginBlockStart: '4' }))}
 						>
 							{group.services.map((service) => (
-								<li key={service.title}>
+								<li
+									key={service.title}
+									className={css({
+										display: 'flex',
+										flexDirection: 'column',
+										gap: '2',
+										padding: '5',
+										borderWidth: '1px',
+										borderStyle: 'solid',
+										borderColor: 'border.strong',
+										background: 'bg.surface',
+									})}
+								>
 									<div
 										className={css({
-											fontFamily: 'sans',
-											fontSize: 'md',
-											fontWeight: '600',
+											fontFamily: 'heading',
+											fontSize: 'lg',
+											fontWeight: '700',
 											color: 'text.default',
 										})}
 									>
@@ -219,7 +233,6 @@ function ServicesSection() {
 										<p
 											className={css({
 												margin: '0',
-												marginBlockStart: '1',
 												fontFamily: 'sans',
 												fontSize: 'sm',
 												color: 'text.muted',
@@ -289,8 +302,7 @@ function ProcessSection() {
 								color: 'text.default',
 								borderWidth: '1px',
 								borderStyle: 'solid',
-								borderColor: 'border.subtle',
-								borderRadius: 'full',
+								borderColor: 'border.strong',
 							})}
 						>
 							{step.step}

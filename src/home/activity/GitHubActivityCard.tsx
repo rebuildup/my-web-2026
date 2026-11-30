@@ -1,4 +1,4 @@
-import { css } from '../../../styled-system/css';
+import { css, cx } from '../../../styled-system/css';
 import { Stack, listResetClassName } from '../../editorial/primitives/Flow';
 import {
 	monoXsPlain,
@@ -62,6 +62,14 @@ const linkClassName = /*#__PURE__*/ css({
 	_hover: { textDecorationThickness: '2px' },
 });
 
+const frameClassName = /*#__PURE__*/ css({
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.subtle',
+	borderRadius: '0',
+	padding: '6',
+});
+
 const sectionLabelClassName = /*#__PURE__*/ css({
 	margin: '0',
 	fontFamily: 'sans',
@@ -95,7 +103,7 @@ export function GitHubActivityCard({ activity }: GitHubActivityCardProps) {
 	const publicState = SOURCE_STATUS_LABELS[activity.sources.public.status] ?? '不明';
 	const privateState = SOURCE_STATUS_LABELS[activity.sources.private.status] ?? '不明';
 	return (
-		<div className={css(vStackGap4)} data-testid="github-activity-card">
+		<div className={cx(css(vStackGap4), frameClassName)} data-testid="github-activity-card">
 			<p className={css(noteSansMdPlain)}>
 				公開ソース: {publicState} / 非公開ソース: {privateState} ・ 観測日{' '}
 				<span className={monoClassName}>{activity.generatedOn}</span> ・ 直近 {activity.windowDays}{' '}

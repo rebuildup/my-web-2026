@@ -196,6 +196,10 @@ const entryClassName = css({
 	flexDirection: { base: 'column', sm: 'row' },
 	gap: { base: '1', sm: '3' },
 	alignItems: { sm: 'baseline' },
+	paddingBlockStart: '3',
+	borderBlockStartWidth: '1px',
+	borderBlockStartStyle: 'solid',
+	borderBlockStartColor: 'border.strong',
 });
 
 const entryLabelClassName = css({
@@ -205,7 +209,7 @@ const entryLabelClassName = css({
 	flexShrink: '0',
 	fontFamily: 'mono',
 	fontSize: 'xs',
-	letterSpacing: '0.04em',
+	letterSpacing: '0.12em',
 	textTransform: 'uppercase',
 	color: 'text.muted',
 });

@@ -50,7 +50,13 @@ const canvasStyle = css({
 	display: 'flex',
 	flexDirection: 'column',
 	gap: '1.5',
-	paddingBlock: '1',
+	padding: '3',
+	// Proposal B (field-ledger): the plot is a framed board —
+	// hairline border on the ledger ground, the keys ruled inside.
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.subtle',
+	backgroundColor: 'bg.subtle',
 });
 
 const rowStyle = css({
@@ -71,6 +77,11 @@ const keyStyle = css({
 	borderWidth: '1px',
 	borderStyle: 'solid',
 	borderColor: 'border.subtle',
+	// Proposal B (field-ledger): the key is a survey cell — a heavy
+	// head rule ties every cap to the plot's baseline like a
+	// levelling staff reading.
+	borderTopWidth: '2px',
+	borderTopColor: 'border.strong',
 	backgroundColor: 'bg.canvas',
 	color: 'text.default',
 	cursor: 'pointer',
@@ -88,6 +99,7 @@ const keyStyle = css({
 });
 
 const capStyle = css({
+	fontFamily: 'mono',
 	fontSize: 'xs',
 	fontWeight: '600',
 	lineHeight: '1.2',
@@ -119,6 +131,11 @@ const posterKeyStyle = css({
 	borderWidth: '1px',
 	borderStyle: 'solid',
 	borderColor: 'border.subtle',
+	// Proposal B (field-ledger): the key is a survey cell — a heavy
+	// head rule ties every cap to the plot's baseline like a
+	// levelling staff reading.
+	borderTopWidth: '2px',
+	borderTopColor: 'border.strong',
 	backgroundColor: 'bg.canvas',
 	color: 'text.default',
 	textAlign: 'left',

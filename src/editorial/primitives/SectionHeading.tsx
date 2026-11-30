@@ -39,6 +39,12 @@ const sectionDescriptionClassName = css({
 	lineHeight: '1.6',
 	color: 'text.muted',
 	textWrap: 'pretty',
+	// Proposal C — the description reads as a didactic label:
+	// the museum wall text's keyed rule.
+	borderInlineStartWidth: '2px',
+	borderInlineStartStyle: 'solid',
+	borderInlineStartColor: 'border.strong',
+	paddingInlineStart: '4',
 });
 
 /**
@@ -179,12 +185,18 @@ export function SectionHeading({
 					{eyebrow ? (
 						<span
 							className={css({
-								fontFamily: 'sans',
-								fontSize: 'sm',
-								fontWeight: '600',
-								letterSpacing: '0.04em',
+								fontFamily: 'mono',
+								fontSize: 'xs',
+								fontWeight: '400',
+								letterSpacing: '0.22em',
 								textTransform: 'uppercase',
 								color: 'text.muted',
+								borderWidth: '1px',
+								borderStyle: 'solid',
+								borderColor: 'border.subtle',
+								backgroundColor: 'bg.surface',
+								padding: '1',
+								alignSelf: 'flex-start',
 							})}
 						>
 							{eyebrow}
@@ -226,12 +238,18 @@ export function SectionHeading({
 			{eyebrow ? (
 				<span
 					className={css({
-						fontFamily: 'sans',
-						fontSize: 'sm',
-						fontWeight: '600',
-						letterSpacing: '0.04em',
+						fontFamily: 'mono',
+						fontSize: 'xs',
+						fontWeight: '400',
+						letterSpacing: '0.22em',
 						textTransform: 'uppercase',
 						color: 'text.muted',
+						borderWidth: '1px',
+						borderStyle: 'solid',
+						borderColor: 'border.subtle',
+						backgroundColor: 'bg.surface',
+						padding: '1',
+						alignSelf: 'flex-start',
 					})}
 				>
 					{eyebrow}

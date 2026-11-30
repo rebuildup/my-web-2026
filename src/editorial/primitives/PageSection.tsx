@@ -122,8 +122,9 @@ export function PageSection({
 			className={cx(
 				css({
 					paddingBlock: RHYTHM_PADDING[rhythm],
+					// Proposal C — the room threshold's ceiling line.
 					borderTop: separator ? '1px solid' : undefined,
-					borderTopColor: separator ? 'border.subtle' : undefined,
+					borderTopColor: separator ? 'border.strong' : undefined,
 				}),
 				sectionRecipe({ tone }),
 				className,

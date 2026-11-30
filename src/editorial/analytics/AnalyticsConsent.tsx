@@ -386,7 +386,7 @@ export function AnalyticsConsentPanel({
 							className={css({
 								minHeight: '10',
 								paddingInline: '4',
-								borderRadius: 'md',
+								borderRadius: 'lg',
 								borderWidth: '1px',
 								borderStyle: 'solid',
 								borderColor: 'border.subtle',
@@ -412,7 +412,7 @@ export function AnalyticsConsentPanel({
 						className={css({
 							minHeight: '10',
 							paddingInline: '4',
-							borderRadius: 'md',
+							borderRadius: 'lg',
 							borderWidth: '1px',
 							borderStyle: 'solid',
 							borderColor: 'border.subtle',

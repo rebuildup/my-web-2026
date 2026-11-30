@@ -67,7 +67,7 @@ const itemClassName = css({
 	paddingBlockStart: '3',
 	borderBlockStartWidth: '1px',
 	borderBlockStartStyle: 'solid',
-	borderBlockStartColor: 'border.subtle',
+	borderBlockStartColor: 'border.strong',
 });
 
 const itemTitleClassName = css({
@@ -84,7 +84,7 @@ const itemMetaClassName = css({
 	fontFamily: 'mono',
 	fontSize: 'xs',
 	color: 'text.muted',
-	letterSpacing: '0.04em',
+	letterSpacing: '0.12em',
 });
 
 const linkClassName = css({

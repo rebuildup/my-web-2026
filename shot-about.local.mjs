@@ -1,0 +1,12 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch();
+const pg = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+await pg.goto('http://localhost:3010/about', { waitUntil: 'networkidle' });
+await pg.screenshot({ path: '/tmp/a-about-1.png' });
+await pg.evaluate(() => window.scrollTo(0, document.body.scrollHeight * 0.35));
+await pg.waitForTimeout(600);
+await pg.screenshot({ path: '/tmp/a-about-2.png' });
+await pg.evaluate(() => window.scrollTo(0, document.body.scrollHeight * 0.7));
+await pg.waitForTimeout(600);
+await pg.screenshot({ path: '/tmp/a-about-3.png' });
+await b.close();

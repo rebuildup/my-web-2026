@@ -7,9 +7,9 @@
 ## 0. 比較条件
 
 - baseline: `1266v3` @ `60f4018d`（比較基準。最新統合を意味しない）
-- A **poster-plate**: `1266-proposal-a` @ `7e3ea92b`
-- B **field-ledger**: `1266-proposal-b` @ `c23177ac`
-- C **the-venue**: `1266-proposal-c` @ `322f6983`
+- A **poster-plate**: `1266-proposal-a` @ `1edb36d5`
+- B **field-ledger**: `1266-proposal-b` @ `96e043a4`
+- C **the-venue**: `1266-proposal-c` @ `da7d9448`
 - 全案とも `MY_WEB_2026_DATA_SOURCE=production-readonly` の同一データ・同一素材。違いは表示層（CSS/DOM/構成）のみ。
 - 撮影条件は `README.md` と各 `manifest.json` を参照。
 
@@ -81,6 +81,23 @@
 - 3案共通の残指摘: `/contact`（verified channel がデータ上1件で notice 化）、`/links`（本質的にリスト）、`/stack`（docs 的密度）、`/tools`（20+ uniform card の反復）。いずれもページ種としてリスト/記録が自然な面であり、案別文法（PL-nn/E-nn/PIECE nn）は全ページに適用済み。
 
 残り6ルート（portfolio index/detail・keyboard・design-system・projects-dotfiles・tools-color-palette）も同レビュアーで評価済み（`reviews/round2-independent-review.md` 追補）。design-system・portfolio detail・keyboard は3案とも 7〜8点で「designed」。`projects-dotfiles` は文書密度ゆえ A=4 / B=7 / C=7 — A の `PL-nn` スタンプをコロフォンチップ化して改善（`91630c86`、head は `77fb7786`）。`/tools/color-palette` は撮影時にツール用 submodule 未初期化で dev ビルドエラーが写り込んでいた環境欠陥で、初期化・再ビルド・再撮影済み。当該ルートは全画面 iframe 埋め込み（#911）のため案間同一画像が正しい状態。
+
+### 第3ラウンド（構造再制作後・first-viewport 全15ルート）
+
+差し戻し指摘（Activity/Contact の全頁比較・横断比較が「案別装飾の追加」）を受け、
+`/activity` `/contact` `/commission` `/links` `/now` `/stack` `/about` `/tools`
+`/design-system` `/projects/dotfiles` `/keyboard` および portfolio 詳細ヒーローを
+PageSection 積層から案別の空間構成へ再制作（シェルのステーション文法・モーション・
+状態面も案別化）。first-viewport 1440×900 の3案比較を全15ルートで実施。
+
+結果: **14/15 ルートが STRUCTURALLY-DISTINCT**。唯一の PARTIALLY-DISTINCT は
+`/tools/color-palette` で、`/tools/<slug>` 埋め込み状態が Issue #911 の
+オーナー決定により chrome なし・全画面 iframe のため3案同一画像が仕様上正しい
+（機能面の忠実性として `/tools` 一覧側のカード文法で差分を表現）。
+
+初回 PARTIALLY-DISTINCT だった `/about` `/design-system` `/links` `/stack` は
+個別に再構成して再レビューで STRUCTURALLY-DISTINCT を確認。
+記録: `reviews/round3-structural-review.md`。
 
 ### 第1ラウンド（first-view / portfolio 下段）
 

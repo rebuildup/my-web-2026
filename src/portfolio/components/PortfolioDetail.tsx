@@ -129,6 +129,13 @@ const SECTION_DEFINITIONS: ReadonlyArray<{
  * read as plate rulings — a heavy ink rule above each, matching the
  * plate grammar the rest of the page composes in.
  */
+const dossierPlateStyle = css({
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.strong',
+	padding: { base: '6', lg: '8' },
+});
+
 const porterProse = css({
 	'& h3, & h4': {
 		borderBlockStartWidth: '3px',
@@ -335,13 +342,18 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 				    makes the exemption exact: the hero, the
 				    links section and the adjacent-works section
 				    are still judged. */}
-				<SectionHeading
-					id={`portfolio-section-${section.id}`}
-					eyebrow={section.eyebrow}
-					title={section.title}
-				/>
-				<div className={porterProse}>
-					<PortfolioMarkdown source={body} />
+				{/* Issue #1266 round 3 (poster-plate) — each dossier
+				    section is a specimen plate: squared frame, the
+				    heading and prose mounted inside the sheet. */}
+				<div className={dossierPlateStyle}>
+					<SectionHeading
+						id={`portfolio-section-${section.id}`}
+						eyebrow={section.eyebrow}
+						title={section.title}
+					/>
+					<div className={porterProse}>
+						<PortfolioMarkdown source={body} />
+					</div>
 				</div>
 			</PageSection>
 		);

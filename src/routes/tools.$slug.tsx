@@ -8,6 +8,7 @@ import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
 import { Container } from '../editorial/primitives/Container';
 import { SectionHeading } from '../editorial/primitives/SectionHeading';
 import { focusRing, linkAccent } from '../editorial/primitives/shared-styles';
+import { GrainOverlay, SpatialRail, SpatialSection, SpatialStage } from '../editorial/spatial';
 import type {
 	AcceptedToolMessage,
 	EmbedViolation,
@@ -257,12 +258,25 @@ const frameArea = css({
 
 function ToolChrome({ children }: { children: ReactNode }) {
 	return (
-		<div className={toolColumn}>
-			<PublicNav />
-			<Breadcrumbs className={breadcrumbsChrome} />
-			<BreadcrumbJsonLd />
-			{children}
-		</div>
+		<SpatialStage>
+			<SpatialRail />
+			<GrainOverlay />
+			<div className={toolColumn}>
+				<PublicNav />
+				<Breadcrumbs className={breadcrumbsChrome} />
+				<BreadcrumbJsonLd />
+				{/* Issue #1266 proposal A — the Tool runtime keeps the
+				    viewport (#911); the editorial states that surround it
+				    (blocked / disabled / not-found) carry the poster-plate
+				    station grammar so the proposal reads consistently. */}
+				<SpatialSection
+					station={{ code: 'T.00', label: 'TOOL', no: '/ STATE' }}
+					className={css({ position: 'relative' })}
+				>
+					{children}
+				</SpatialSection>
+			</div>
+		</SpatialStage>
 	);
 }
 

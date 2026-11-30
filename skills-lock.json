@@ -137,7 +137,7 @@
 			"ref": "14ce6d7f30ccb1a8bd0ec5dd93ab499015172924",
 			"sourceType": "github",
 			"skillPath": "skills/github-delivery/SKILL.md",
-			"computedHash": "fe81062ca2716d282614edc0257d218c32286a50049ef04bc162cb8fe0ce33c9"
+			"computedHash": "80eb45acd32a5d395ccaaa2c1e2f3a63f81c3d4cd1685535b6d7f701c044930f"
 		},
 		"herdr-runtime": {
 			"source": "rebuildup/aude-skills",
@@ -309,10 +309,10 @@
 		},
 		"skill-selection": {
 			"source": "rebuildup/aude-skills",
-			"ref": "v0.14.1",
+			"ref": "v0.14.2",
 			"sourceType": "github",
 			"skillPath": "skills/skill-selection/SKILL.md",
-			"computedHash": "4f77d9fa0aa29b0ed3c7ee33e8e27b5d98a84d073c0abb38f8df48fc0512f37b"
+			"computedHash": "7c42de2a174b9a25a8cfcff6ec688c7925326dd39858d82f3d2bbe2388a03993"
 		},
 		"system-quality": {
 			"source": "rebuildup/aude-skills",
@@ -439,6 +439,13 @@
 			"sourceType": "github",
 			"skillPath": "skills/reduced-motion-design/SKILL.md",
 			"computedHash": "4c49c9d8d8c5fc100cbbd7455060a58deeb13bae60889ac7e35ee944ad69ff46"
+		},
+		"resource-efficiency": {
+			"source": "rebuildup/aude-skills",
+			"ref": "v0.14.2",
+			"sourceType": "github",
+			"skillPath": "skills/resource-efficiency/SKILL.md",
+			"computedHash": "63f00f8b22a0e90fda86208c753770dc4664071242c993051c309beb2573d708"
 		}
 	}
 }

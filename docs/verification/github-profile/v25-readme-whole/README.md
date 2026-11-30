@@ -72,6 +72,22 @@ v0.20.0（proposal H 構図）適用後の**公開 README を実際に表示し�
   0.20–1.27s、vitals 0.53–1.07s、top-languages 0.49–1.01s、
   activity-map 0.22–1.09s — v0.20.0 post-deploy 記録の warm
   TTFB 0.20–0.38s と同等のレンジで非退行
+- **実読者の登場タイミング実測**（2026-11-30、prod、
+  desktop 1280px）: GitHub は README 画像を `loading="auto"`
+  で配信し DOM 上は全件 `complete` になるが、SVG image
+  document の CSS animation は**実際に paint されるまで
+  進行しない**。要素 screenshot で各 surface を順に可視化
+  した計測では、identity は初回 paint 直後に entrance 途中
+  （ink 0.011）を捉え約 4 秒で完成（0.078）、activity-map は
+  scroll で初めて paint された時点でほぼ blank（0.001）から
+  約 4 秒で完成（0.076）を確認。SVG 側の animation 予算は
+  最大 delay 約 1.14s + 最長 duration 0.9s ≈ **2 秒/ surface**
+  （`bands.ts` / `motion.ts` 実測値）で、一度再生後は
+  fill-mode both で完成状態を保持する。実読者には
+  「scroll で surface が見え始める → 約 2 秒の entrance →
+  完成状態が残る」という経路が成立しており、初回表示・
+  登場途中・完成状態の 3 状態全てが設計どおりの構図で
+  提示される
 
 ## v25 初版 still の不備と切り分け（§29.7）
 

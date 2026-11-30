@@ -23,6 +23,7 @@ import {
 	SpatialSection,
 	SpatialStage,
 	posterWrapStyle,
+	useSpatialRevealSections,
 } from '../../editorial/spatial';
 import { isFacetDerivedRole } from '../kind-labels';
 import type { PortfolioAdjacent, PortfolioProject } from '../schema';
@@ -345,13 +346,15 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 			</PageSection>
 		);
 	});
+	const sectionsRef = useSpatialRevealSections<HTMLElement>(70);
+
 	return (
 		<>
 			<SkipLink href="#portfolio-detail" />
 			<SpatialStage>
 				<SpatialRail />
 				<GrainOverlay />
-				<main id="main">
+				<main id="main" ref={sectionsRef}>
 					<article id="portfolio-detail" aria-labelledby="portfolio-detail-heading">
 						<SpatialSection
 							station={{

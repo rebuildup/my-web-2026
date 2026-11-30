@@ -66,7 +66,8 @@ export function useSpatialReveal<T extends HTMLElement = HTMLElement>(): RefObje
  * grid's direct-child contract is preserved.
  */
 /**
- * Reveal every `section[data-rhythm]` descendant of `ref`'s element,
+ * Reveal every rhythm section (`section[data-rhythm]`) or spatial
+ * station block (`[data-spatial-section]`) descendant of `ref`'s element,
  * staggered by document order — the shell-level form of the same
  * entrance contract for pages that compose many sections at once.
  *
@@ -85,9 +86,21 @@ export function useSpatialRevealSections<T extends HTMLElement = HTMLElement>(
 	useEffect(() => {
 		const root = ref.current;
 		if (root === null || reducedMotion || typeof IntersectionObserver === 'undefined') return;
-		const targets = Array.from(root.querySelectorAll<HTMLElement>('section[data-rhythm]')).filter(
+		const selector = 'section[data-rhythm], [data-spatial-section]';
+		const candidates = Array.from(root.querySelectorAll<HTMLElement>(selector)).filter(
 			(el) => !el.hasAttribute('data-motion') && !el.hasAttribute('data-spatial-rv-in'),
 		);
+		// Keep only the TOPMOST match per branch: a PageSection nested
+		// inside a SpatialSection block reveals with its parent, not
+		// twice.
+		const targets = candidates.filter((el) => {
+			let p = el.parentElement;
+			while (p !== null && p !== root) {
+				if (p.matches(selector)) return false;
+				p = p.parentElement;
+			}
+			return true;
+		});
 		if (targets.length === 0) return;
 		targets.forEach((el, i) => {
 			el.setAttribute('data-motion', SPATIAL_RISE_MOTION);

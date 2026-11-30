@@ -100,6 +100,7 @@
 		"verify:status-incident-screenshot": "node scripts/capture-status-incident-context.mjs",
 		"capture:rollback-rehearsal": "node scripts/capture-rollback-rehearsal.mjs",
 		"capture:github-profile-motion": "node scripts/capture-github-profile-motion.mjs",
+		"capture:github-profile-readme": "node scripts/capture-github-profile-readme.mjs",
 		"audit:github-profile-motion-frames": "node scripts/audit-github-profile-motion-frames.mjs",
 		"rollback:rehearsal:check": "node --test scripts/_rollback-rehearsal.test.mjs scripts/_rollback-fixture.test.mjs",
 		"storybook": "storybook dev -p 6006",

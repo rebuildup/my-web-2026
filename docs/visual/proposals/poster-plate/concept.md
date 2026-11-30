@@ -121,3 +121,14 @@ Issue #1266 / Goal 正本: `docs/visual/three-design-proposals-goal-2026.md`
   「目録の声」の一貫性はフォント追加で改善余地あり（別途判断）。
 - 長大ページ（/design-system 等）では poster 文法を chrome に留め、
   本文可読性を優先する境界設計が必要。
+
+## Round 3 — rejection feedback and rebuild (Issue #1266)
+
+**Rejection**: cross-comparison showed Activity/Contact and all pages still read as the baseline composition plus per-proposal decoration. Evidence gathering was explicitly not a substitute for design work.
+
+**Decision**: `/activity` and `/contact` were rebuilt as compositions, not reskins — the PageSection/SectionHeading skeleton was abandoned for bespoke spatial structures:
+
+- `/activity` = annual-report catalog: SP.00 frontispiece (year-range as display numeral), SP.01 highlight plate (asymmetric field), one spread per year with margin numerals, colophon close.
+- `/contact` = correspondence page: ADDR-nn address plates where the URL itself is the dominant element; channel count as display figure.
+
+Same models and honest-state vocabulary; no facts re-derived.

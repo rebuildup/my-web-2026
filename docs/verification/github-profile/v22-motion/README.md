@@ -12,6 +12,15 @@ v23 視覚改善を含む `release-0-19-0` head）から再生成** したもの
 していなかったため、README / Camo と同じ `<img>` 埋め込み状態で
 撮り直した（2026-11-29 改訂）。
 
+**2026-11-30 改訂（#1393 / §29 proposal H）**: 全 surface の構図が
+proposal H（identity = avatar seal + Discord accent-bar module、
+vitals = `heroNum` ヒーロー数値 + `drawarc` ランク弧、top-langs =
+3 scope small-multiples、activity-map = mobile 単行 repo rows）へ
+再構成されたため、本 directory の SVG / contact sheet /
+capture-report を **`release-0-20-0` head の実 renderer から再生成**
+した。モーション契約（§27）と観測結果の構造は不変 — 全 16
+variant で progressed=3..5・settleVsReplay=0・docReduce=0 を再確認。
+
 ## Files
 
 - `svg/<surface>-<theme>-<layout>.svg` — motion 適用後の実

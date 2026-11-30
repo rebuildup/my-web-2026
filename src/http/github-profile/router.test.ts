@@ -251,7 +251,7 @@ describe('GET /vitals', () => {
 		expect(res.headers.get('cache-control')).toBe('public, max-age=300, s-maxage=300');
 		const body = await res.text();
 		expect(body).toContain('<svg');
-		expect(body).toContain('streak');
+		expect(body).toContain('STREAK');
 	});
 
 	it('renders snapshot figures when the stats row exists', async () => {

@@ -39,7 +39,19 @@
  * or without motion.
  */
 
-export type MotionRole = 'rise' | 'fade' | 'drawx' | 'drawy' | 'pop' | 'settle';
+export type MotionRole =
+	| 'rise'
+	| 'fade'
+	| 'drawx'
+	| 'drawy'
+	| 'pop'
+	| 'settle'
+	/** Stroke draw-on for ring/arc marks (visual doc §29, proposal H):
+	 * animates `stroke-dashoffset` between the element's own
+	 * `--gp-arc-from` / `--gp-arc-to` custom properties, so the same
+	 * role serves any sweep fraction. The from-state is an EMPTY arc
+	 * — a valid intermediate frame, never a broken mark. */
+	| 'drawarc';
 
 export interface MotionAnim {
 	readonly role: MotionRole;
@@ -64,13 +76,15 @@ export const ENTRANCE_STYLE = `<style>
 .gp-settle{animation:gp-settle .45s ${EASE};animation-fill-mode:both}
 .gp-drawx{transform-box:fill-box;transform-origin:0 50%;animation:gp-drawx .7s linear;animation-fill-mode:both}
 .gp-drawy{transform-box:fill-box;transform-origin:50% 100%;animation:gp-drawy .7s linear;animation-fill-mode:both}
+.gp-drawarc{animation:gp-drawarc .9s ${EASE};animation-fill-mode:both}
 @keyframes gp-rise{from{opacity:0;transform:translateY(6px)}}
 @keyframes gp-fade{from{opacity:0}}
 @keyframes gp-pop{from{opacity:0;transform:scale(.6)}}
 @keyframes gp-settle{from{opacity:0;transform:translateX(-6px)}}
 @keyframes gp-drawx{from{transform:scaleX(0)}}
 @keyframes gp-drawy{from{transform:scaleY(0)}}
-@media (prefers-reduced-motion:reduce){.gp-rise,.gp-fade,.gp-pop,.gp-settle,.gp-drawx,.gp-drawy{animation:none!important}}
+@keyframes gp-drawarc{from{stroke-dashoffset:var(--gp-arc-from,100)}to{stroke-dashoffset:var(--gp-arc-to,0)}}
+@media (prefers-reduced-motion:reduce){.gp-rise,.gp-fade,.gp-pop,.gp-settle,.gp-drawx,.gp-drawy,.gp-drawarc{animation:none!important}}
 </style>`;
 
 /**
@@ -79,9 +93,10 @@ export const ENTRANCE_STYLE = `<style>
  * cascade cannot express). Returns a leading-space fragment so it
  * can be concatenated inside any tag: `<text ...${motionAttrs(a)}>`.
  */
-export function motionAttrs(anim: MotionAnim): string {
+export function motionAttrs(anim: MotionAnim, vars?: string): string {
 	const d = Math.round(anim.delay * 100) / 100;
-	return ` class="gp-${anim.role}" style="animation-delay:${d}s"`;
+	const extra = vars ? `;${vars}` : '';
+	return ` class="gp-${anim.role}" style="animation-delay:${d}s${extra}"`;
 }
 
 /** Wrap a fragment in a `<g>` carrying one entrance animation —

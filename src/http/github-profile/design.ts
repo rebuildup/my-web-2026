@@ -151,6 +151,11 @@ export const TYPE = {
 	display: { size: 22, msize: 20, weight: 800, track: 1.2, lh: 28 },
 	/** Focal numerals and the profile handle. */
 	hero: { size: 30, msize: 28, weight: 800, track: -0.5, lh: 36 },
+	/** Vitals hero figure — the streak/contribution numeral a profile
+	 * is remembered by (visual doc §29, proposal H). One step above
+	 * `hero` so the figure reads as the surface's protagonist, not
+	 * a headline competing with section titles. */
+	heroNum: { size: 54, msize: 30, weight: 800, track: -1.5, lh: 58 },
 	/** Metric numerals in a totals strip — between hero and strong so
 	 * a row of account figures reads as data, not headlines. */
 	stat: { size: 22, msize: 20, weight: 800, track: -0.3, lh: 26 },

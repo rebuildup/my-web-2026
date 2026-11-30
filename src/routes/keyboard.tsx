@@ -3,6 +3,7 @@ import { PublicNav } from '../editorial/nav';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
 import { composeSocialCard } from '../editorial/social-card';
+import { FieldShell } from '../editorial/spatial';
 import { KEYBOARD_SOURCES, loadKeyboardPage } from '../keyboard';
 import { KeyboardPage } from '../keyboard/components';
 
@@ -54,11 +55,13 @@ export const Route = createFileRoute('/keyboard')({
 function KeyboardRoute() {
 	const data = Route.useLoaderData();
 	return (
-		<>
-			<PublicNav />
-			<Breadcrumbs className={breadcrumbsChrome} />
-			<BreadcrumbJsonLd />
-			<KeyboardPage data={data} />
-		</>
+		<FieldShell station={{ code: 'Y.00', label: 'KEYS', no: '/ INSTRUMENT' }}>
+			<>
+				<PublicNav />
+				<Breadcrumbs className={breadcrumbsChrome} />
+				<BreadcrumbJsonLd />
+				<KeyboardPage data={data} />
+			</>
+		</FieldShell>
 	);
 }

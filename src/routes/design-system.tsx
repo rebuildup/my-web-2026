@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { PublicNav } from '../editorial/nav';
+import { FieldShell } from '../editorial/spatial';
 import { DesignSystemPage } from './design-system/DesignSystemPage';
 import { getDesignSystemTokenData } from './design-system/tokens';
 
@@ -66,9 +67,11 @@ export const Route = createFileRoute('/design-system')({
 function DesignSystemRoute() {
 	const tokenData = Route.useLoaderData();
 	return (
-		<>
-			<PublicNav />
-			<DesignSystemPage tokenData={tokenData} />
-		</>
+		<FieldShell station={{ code: 'D.00', label: 'SYSTEM', no: '/ TOKENS' }}>
+			<>
+				<PublicNav />
+				<DesignSystemPage tokenData={tokenData} />
+			</>
+		</FieldShell>
 	);
 }

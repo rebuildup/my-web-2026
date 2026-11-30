@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { PublicNav } from '../editorial/nav';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
+import { FieldShell } from '../editorial/spatial';
 import { StackPage } from './stack/StackPage';
 import { getStackPageData } from './stack/load';
 
@@ -56,11 +57,13 @@ export const Route = createFileRoute('/stack')({
 function StackRoute() {
 	const data = Route.useLoaderData();
 	return (
-		<>
-			<PublicNav />
-			<Breadcrumbs className={breadcrumbsChrome} />
-			<BreadcrumbJsonLd />
-			<StackPage data={data} />
-		</>
+		<FieldShell station={{ code: 'K.00', label: 'STACK', no: '/ SHELF' }}>
+			<>
+				<PublicNav />
+				<Breadcrumbs className={breadcrumbsChrome} />
+				<BreadcrumbJsonLd />
+				<StackPage data={data} />
+			</>
+		</FieldShell>
 	);
 }

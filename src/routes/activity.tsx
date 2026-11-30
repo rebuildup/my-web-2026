@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { PublicNav } from '../editorial/nav';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
+import { FieldShell } from '../editorial/spatial';
 import { ActivityPage } from './activity/ActivityPage';
 import { getActivityPageData } from './activity/load';
 
@@ -56,11 +57,13 @@ export const Route = createFileRoute('/activity')({
 function ActivityRoute() {
 	const model = Route.useLoaderData();
 	return (
-		<>
-			<PublicNav />
-			<Breadcrumbs className={breadcrumbsChrome} />
-			<BreadcrumbJsonLd />
-			<ActivityPage model={model} />
-		</>
+		<FieldShell station={{ code: 'R.00', label: 'RECORD', no: '/ TIMELINE' }}>
+			<>
+				<PublicNav />
+				<Breadcrumbs className={breadcrumbsChrome} />
+				<BreadcrumbJsonLd />
+				<ActivityPage model={model} />
+			</>
+		</FieldShell>
 	);
 }

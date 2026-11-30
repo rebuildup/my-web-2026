@@ -9,6 +9,7 @@ import { PageSection } from '../editorial/primitives/PageSection';
 import { SectionHeading } from '../editorial/primitives/SectionHeading';
 import { TextLink } from '../editorial/primitives/TextLink';
 import { ARROW_FORWARD_PATH } from '../editorial/primitives/material-symbol-paths';
+import { FieldShell } from '../editorial/spatial';
 import { GITHUB_PROJECT_ID_PREFIX } from '../home/activity/snapshot';
 import { CurrentProjects, currentProjectsSummary } from '../home/current/CurrentProjects';
 import type { CurrentProjectRecord } from '../home/current/types';
@@ -103,11 +104,12 @@ function NowRoute() {
 	const named = projects.filter((record) => !isGithubObserved(record));
 	const observed = projects.filter(isGithubObserved);
 	return (
-		<>
-			<PublicNav />
-			<Breadcrumbs className={breadcrumbsChrome} />
-			<BreadcrumbJsonLd />
-			{/* Issue #1185 — `/now` is an ENTRY surface and it had no `<h1>`:
+		<FieldShell station={{ code: 'N.00', label: 'NOW', no: '/ CURRENT' }}>
+			<>
+				<PublicNav />
+				<Breadcrumbs className={breadcrumbsChrome} />
+				<BreadcrumbJsonLd />
+				{/* Issue #1185 — `/now` is an ENTRY surface and it had no `<h1>`:
 			    the page's only heading was the current-projects section's
 			    `<h2>`. Issue #1340 — the entry is now `NowHero`: the page
 			    title keeps its left rail AND the "in focus" roster moves
@@ -116,95 +118,96 @@ function NowRoute() {
 			    feature band below is gone and the enumeration sections
 			    renumber from 01. Every sentence still lives in this
 			    file so the stale-content records keep matching. */}
-			<NowHero
-				title="現在地"
-				titleEn="Where I am now"
-				description="続けているプロジェクトと、最近動いたリポジトリ。いま注力しているものから読み始められるよう、値の出所（手書き / git / GitHub）を一つずつ添えています。"
-				summary={
-					summary ? (
-						<p data-testid="home-current-projects-summary" className={summaryClassName}>
-							{summary}
-						</p>
-					) : undefined
-				}
-				focus={focus}
-				today={today}
-				focusTitle="いまの焦点"
-				focusTitleEn="In focus"
-				focusDescription="オーナーが重点度「主軸」「並行」と記録したプロジェクトです。case study が公開されているものは表紙を証拠として添え、ないものは文字だけで置きます。"
-			/>
-			<main id="main">
-				<PageSection labelledBy="now-named-heading" name="now" testId="now-named-section">
-					<SectionHeading
-						id="now-named-heading"
-						eyebrow="01 — Named projects"
-						title="名付けたプロジェクト"
-						description="オーナーが名付けて記録している継続中のプロジェクトの全件です。開始日・最終更新・注力度は手書きまたは git の記録から読み、値ごとに出所を添えます。"
-						variant="default"
-					/>
-					<div className={sectionBodyClassName}>
-						<CurrentProjects
-							projects={named}
-							today={today}
-							variant="page"
-							groupHeadingLevel="h3"
-							listTestId="now-named-projects-list"
+				<NowHero
+					title="現在地"
+					titleEn="Where I am now"
+					description="続けているプロジェクトと、最近動いたリポジトリ。いま注力しているものから読み始められるよう、値の出所（手書き / git / GitHub）を一つずつ添えています。"
+					summary={
+						summary ? (
+							<p data-testid="home-current-projects-summary" className={summaryClassName}>
+								{summary}
+							</p>
+						) : undefined
+					}
+					focus={focus}
+					today={today}
+					focusTitle="いまの焦点"
+					focusTitleEn="In focus"
+					focusDescription="オーナーが重点度「主軸」「並行」と記録したプロジェクトです。case study が公開されているものは表紙を証拠として添え、ないものは文字だけで置きます。"
+				/>
+				<main id="main">
+					<PageSection labelledBy="now-named-heading" name="now" testId="now-named-section">
+						<SectionHeading
+							id="now-named-heading"
+							eyebrow="01 — Named projects"
+							title="名付けたプロジェクト"
+							description="オーナーが名付けて記録している継続中のプロジェクトの全件です。開始日・最終更新・注力度は手書きまたは git の記録から読み、値ごとに出所を添えます。"
+							variant="default"
 						/>
-					</div>
-				</PageSection>
-				<PageSection
-					labelledBy="now-observed-heading"
-					separator
-					name="now"
-					testId="now-observed-section"
-				>
-					<SectionHeading
-						id="now-observed-heading"
-						eyebrow="02 — Observed on GitHub"
-						title="GitHub で観測されたリポジトリ"
-						description="GitHub の公開イベントとコミット計測から自動選定したリポジトリです。順位は直近の計測窓における貢献量（commits + PR）順で、非公開リポジトリは匿名の集計 1 行にまとめています。イベント単位の全記録は活動タイムラインにあります。"
-						variant="default"
-					/>
-					<div className={sectionBodyClassName}>
-						<CurrentProjects
-							projects={observed}
-							today={today}
-							variant="page"
-							groupHeadingLevel="h3"
-							listTestId="now-observed-projects-list"
-						/>
-						<div className={observedFooterClassName}>
-							<TextLink href="/activity" data-testid="now-activity-link">
-								<span>活動タイムラインですべての記録を読む</span>
-								<MaterialSymbol d={ARROW_FORWARD_PATH} size={16} />
-							</TextLink>
+						<div className={sectionBodyClassName}>
+							<CurrentProjects
+								projects={named}
+								today={today}
+								variant="page"
+								groupHeadingLevel="h3"
+								listTestId="now-named-projects-list"
+							/>
 						</div>
-					</div>
-				</PageSection>
-				{/* Issue #1297 — the closing band: the enumeration ends with
-				    a next step instead of a dead end (contact / portfolio). */}
-				<PageSection
-					labelledBy="now-closing-heading"
-					rhythm="closing"
-					tone="inverse"
-					separator
-					name="contact"
-				>
-					<SectionHeading
-						id="now-closing-heading"
-						eyebrow="03 — Next"
-						title="この活動について話す"
-						titleEn="Keep in touch"
-						description="現在地の記録は portfolio の case study と活動タイムラインにも展開しています。仕事の相談・掲載の訂正は contact の verified channel からどうぞ。"
-						variant="spread"
+					</PageSection>
+					<PageSection
+						labelledBy="now-observed-heading"
+						separator
+						name="now"
+						testId="now-observed-section"
 					>
-						<Button as="a" href="/contact" variant="primary">
-							<span lang="ja">Contact を見る</span>
-							<MaterialSymbol d={ARROW_FORWARD_PATH} size={18} />
-						</Button>
-					</SectionHeading>
-				</PageSection>
-			</main>
-		</>
+						<SectionHeading
+							id="now-observed-heading"
+							eyebrow="02 — Observed on GitHub"
+							title="GitHub で観測されたリポジトリ"
+							description="GitHub の公開イベントとコミット計測から自動選定したリポジトリです。順位は直近の計測窓における貢献量（commits + PR）順で、非公開リポジトリは匿名の集計 1 行にまとめています。イベント単位の全記録は活動タイムラインにあります。"
+							variant="default"
+						/>
+						<div className={sectionBodyClassName}>
+							<CurrentProjects
+								projects={observed}
+								today={today}
+								variant="page"
+								groupHeadingLevel="h3"
+								listTestId="now-observed-projects-list"
+							/>
+							<div className={observedFooterClassName}>
+								<TextLink href="/activity" data-testid="now-activity-link">
+									<span>活動タイムラインですべての記録を読む</span>
+									<MaterialSymbol d={ARROW_FORWARD_PATH} size={16} />
+								</TextLink>
+							</div>
+						</div>
+					</PageSection>
+					{/* Issue #1297 — the closing band: the enumeration ends with
+				    a next step instead of a dead end (contact / portfolio). */}
+					<PageSection
+						labelledBy="now-closing-heading"
+						rhythm="closing"
+						tone="inverse"
+						separator
+						name="contact"
+					>
+						<SectionHeading
+							id="now-closing-heading"
+							eyebrow="03 — Next"
+							title="この活動について話す"
+							titleEn="Keep in touch"
+							description="現在地の記録は portfolio の case study と活動タイムラインにも展開しています。仕事の相談・掲載の訂正は contact の verified channel からどうぞ。"
+							variant="spread"
+						>
+							<Button as="a" href="/contact" variant="primary">
+								<span lang="ja">Contact を見る</span>
+								<MaterialSymbol d={ARROW_FORWARD_PATH} size={18} />
+							</Button>
+						</SectionHeading>
+					</PageSection>
+				</main>
+			</>
+		</FieldShell>
 	);
 }

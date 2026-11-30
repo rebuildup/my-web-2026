@@ -6,6 +6,7 @@ import { PublicNav } from '../editorial/nav';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
 import { Container } from '../editorial/primitives/Container';
+import { FieldShell } from '../editorial/spatial';
 import { PrivacyNoticeCompact } from '../home/privacy-notice-compact';
 import { getCompactPrivacyNotice } from '../home/privacy/load';
 import { getHomeReactions } from '../home/public';
@@ -78,20 +79,22 @@ export const Route = createFileRoute('/contact')({
 function ContactRoute() {
 	const { channels, empty, unverifiableCount, reactions, privacyNotice } = Route.useLoaderData();
 	return (
-		<>
-			<PublicNav />
-			<Breadcrumbs className={breadcrumbsChrome} />
-			<BreadcrumbJsonLd />
-			<ContactPage channels={channels} empty={empty} unverifiableCount={unverifiableCount} />
-			<ReactionsWidget data={reactions} />
-			{/* Issue #1298 — the page must close on the contact contract,
+		<FieldShell station={{ code: 'C.00', label: 'CONTACT', no: '/ CHANNELS' }}>
+			<>
+				<PublicNav />
+				<Breadcrumbs className={breadcrumbsChrome} />
+				<BreadcrumbJsonLd />
+				<ContactPage channels={channels} empty={empty} unverifiableCount={unverifiableCount} />
+				<ReactionsWidget data={reactions} />
+				{/* Issue #1298 — the page must close on the contact contract,
 			    not on a padded legal band: the notice renders as one
 			    muted line (`bare`) inside the canonical container. */}
-			<div className={css({ paddingBlock: '8' })}>
-				<Container>
-					<PrivacyNoticeCompact {...privacyNotice} bare />
-				</Container>
-			</div>
-		</>
+				<div className={css({ paddingBlock: '8' })}>
+					<Container>
+						<PrivacyNoticeCompact {...privacyNotice} bare />
+					</Container>
+				</div>
+			</>
+		</FieldShell>
 	);
 }

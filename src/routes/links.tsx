@@ -4,6 +4,7 @@ import { ABOUT_LINK_GROUPS } from '../about/links';
 import { PublicNav } from '../editorial/nav';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
+import { FieldShell } from '../editorial/spatial';
 
 /**
  * `/links` — verified external-link inventory (Issue #390).
@@ -51,11 +52,13 @@ export const Route = createFileRoute('/links')({
 
 function LinksRoute() {
 	return (
-		<>
-			<PublicNav />
-			<Breadcrumbs className={breadcrumbsChrome} />
-			<BreadcrumbJsonLd />
-			<LinksPage groups={ABOUT_LINK_GROUPS} />
-		</>
+		<FieldShell station={{ code: 'L.00', label: 'LINKS', no: '/ INDEX' }}>
+			<>
+				<PublicNav />
+				<Breadcrumbs className={breadcrumbsChrome} />
+				<BreadcrumbJsonLd />
+				<LinksPage groups={ABOUT_LINK_GROUPS} />
+			</>
+		</FieldShell>
 	);
 }

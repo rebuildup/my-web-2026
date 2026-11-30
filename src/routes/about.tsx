@@ -6,6 +6,7 @@ import { PublicNav } from '../editorial/nav';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
 import { composeSocialCard } from '../editorial/social-card';
+import { FieldShell } from '../editorial/spatial';
 import { PersonJsonLd } from '../editorial/structured-data';
 import { PrivacyNoticeCompact } from '../home/privacy-notice-compact';
 import { getCompactPrivacyNotice } from '../home/privacy/load';
@@ -117,26 +118,28 @@ export const Route = createFileRoute('/about')({
 function AboutRoute() {
 	const { data, reactions, privacyNotice } = Route.useLoaderData();
 	return (
-		<>
-			<PublicNav />
-			<Breadcrumbs className={breadcrumbsChrome} />
-			<BreadcrumbJsonLd />
-			<PersonJsonLd facts={personFactsFromAbout(data)} />
-			<AboutPage
-				data={data}
-				footerExtras={
-					<>
-						{/* Issue #1296 — reactions and the privacy pointer
+		<FieldShell station={{ code: 'A.00', label: 'ABOUT', no: '/ PERSON' }}>
+			<>
+				<PublicNav />
+				<Breadcrumbs className={breadcrumbsChrome} />
+				<BreadcrumbJsonLd />
+				<PersonJsonLd facts={personFactsFromAbout(data)} />
+				<AboutPage
+					data={data}
+					footerExtras={
+						<>
+							{/* Issue #1296 — reactions and the privacy pointer
 						    are page chrome, not trailing legal bands: they
 						    render inside the footer so the page closes on
 						    the editorial "elsewhere" block, not on a
 						    cookie notice. */}
-						<ReactionsWidget data={reactions} />
-						<PrivacyNoticeCompact {...privacyNotice} bare />
-					</>
-				}
-			/>
-		</>
+							<ReactionsWidget data={reactions} />
+							<PrivacyNoticeCompact {...privacyNotice} bare />
+						</>
+					}
+				/>
+			</>
+		</FieldShell>
 	);
 }
 

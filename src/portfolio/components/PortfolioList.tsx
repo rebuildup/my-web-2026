@@ -25,6 +25,7 @@ import {
 	StationMark,
 	posterChipCellStyle,
 	posterWrapStyle,
+	useSpatialRevealSections,
 } from '../../editorial/spatial';
 import type { PortfolioFacet, PortfolioListPage, PortfolioProject } from '../schema';
 import { resolveSelectedWorks } from '../selected';
@@ -344,13 +345,15 @@ export function PortfolioList({
 		{ develop: 0, video: 0, design: 0, other: 0 } as Record<PortfolioFacet, number>,
 	);
 
+	const sectionsRef = useSpatialRevealSections<HTMLElement>(70);
+
 	return (
 		<>
 			<SkipLink href="#portfolio-list" />
 			<SpatialStage>
 				<SpatialRail />
 				<GrainOverlay />
-				<main id="main">
+				<main id="main" ref={sectionsRef}>
 					<PortfolioHero
 						projects={allProjects}
 						selectedWorks={selectedWorks}

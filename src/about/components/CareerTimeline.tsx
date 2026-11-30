@@ -1,28 +1,30 @@
-import { css } from '../../../styled-system/css';
+import { css, cx } from '../../../styled-system/css';
 import { Badge } from '../../editorial/primitives/Badge';
 import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
 import { TextLink } from '../../editorial/primitives/TextLink';
-import { bodySansMd, noteSansMd, noteSansSm } from '../../editorial/primitives/shared-styles';
+import {
+	bodySansMd,
+	noteMonoSm,
+	noteSansMd,
+	noteSansSm,
+} from '../../editorial/primitives/shared-styles';
 import type { CareerEntry, CareerEntryKind } from '../career';
 
 /**
  * CareerTimeline — the standalone history-timeline component
- * (Issue #389).
+ * (Issue #389; rebuilt for Issue #1266 round 3, Proposal B).
+ *
+ * Proposal B (field-ledger): the chronicle is a SURVEY LOG — each
+ * entry a measured station with a mono date column, a squared
+ * status flag, and the summary set as the field note. The list
+ * closes on a heavy foot rule like the bottom edge of a sheet.
  *
  * Presentation only: it renders whatever `entries` it is given and
  * owns no data. The fail-closed gate is `selectPublishableCareerEntries`
- * in `src/about/career.ts` — a route adapter is expected to pass the
- * filtered list, and this component additionally marks any entry whose
- * `verification.status` is not `verified` so a non-publishable entry
- * can never be shown as if it were confirmed.
+ * in `src/about/career.ts`.
  *
  * Empty state: when no entry is publishable the component renders an
- * honest empty message instead of fabricating a row — the Issue #389
- * acceptance criterion 「データが1件も公開承認されない場合の代替表示」.
- *
- * The component composes editorial primitives (`Badge`) and the Panda
- * style layer only; it imports no route, no binding and no peer
- * obligation, so its Storybook story stands alone.
+ * honest empty message instead of fabricating a row.
  */
 
 export interface CareerTimelineProps {
@@ -48,9 +50,9 @@ const VERIFICATION_STATUS_LABELS: Readonly<Record<string, string>> = {
 };
 
 const itemStyle = css({
-	display: 'flex',
-	flexDirection: 'column',
-	gap: '2',
+	display: 'grid',
+	gridTemplateColumns: { base: '1fr', sm: '9rem 1fr' },
+	gap: { base: '3', sm: '8' },
 	paddingBlock: '5',
 	borderBlockStartWidth: '1px',
 	borderBlockStartColor: 'border.subtle',
@@ -58,11 +60,18 @@ const itemStyle = css({
 });
 
 const dateStyle = css({
-	fontFamily: 'mono',
-	fontSize: 'sm',
-	letterSpacing: '0.04em',
+	...noteMonoSm,
+	display: 'block',
+	fontVariantNumeric: 'tabular-nums',
+	letterSpacing: '0.06em',
+	color: 'text.default',
+});
+
+const stationStyle = css({
+	...noteMonoSm,
+	display: 'block',
+	marginBlockStart: '2',
 	color: 'text.muted',
-	minWidth: '7ch',
 });
 
 const titleStyle = css({
@@ -75,7 +84,17 @@ const titleStyle = css({
 	letterSpacing: '-0.01em',
 });
 
-const summaryStyle = css(noteSansMd);
+const summaryStyle = css({
+	...noteSansMd,
+	margin: '3 0 0',
+	maxWidth: '68ch',
+});
+
+const listFootRule = css({
+	borderBlockEndWidth: '2px',
+	borderBlockEndStyle: 'solid',
+	borderBlockEndColor: 'border.strong',
+});
 
 const emptyStyle = css({
 	paddingBlock: '8',
@@ -94,36 +113,42 @@ export function CareerTimeline({ entries }: CareerTimelineProps) {
 		);
 	}
 	return (
-		<Stack as="ol" gap="0" className={listResetClassName}>
-			{entries.map((entry) => (
+		<Stack as="ol" gap="0" className={cx(listResetClassName, listFootRule)}>
+			{entries.map((entry, index) => (
 				<li key={entry.id} className={itemStyle}>
-					<Cluster gap="3">
+					<div>
 						<span className={dateStyle}>{entry.dateLabel}</span>
-						<Badge tone={KIND_TONES[entry.kind]}>{KIND_LABELS[entry.kind]}</Badge>
-						{entry.verification.status !== 'verified' ? (
-							<Badge tone="neutral">
-								{VERIFICATION_STATUS_LABELS[entry.verification.status] ?? entry.verification.status}
-							</Badge>
-						) : null}
-					</Cluster>
-					<h3 className={titleStyle}>{entry.title}</h3>
-					{entry.summary ? <p className={summaryStyle}>{entry.summary}</p> : null}
-					{entry.sources.length > 0 ? (
-						<Cluster as="p" gap="4" className={css({ margin: '0' })}>
-							{entry.sources.map((source) => (
-								<TextLink
-									key={source.url}
-									href={source.url}
-									rel={source.url.startsWith('http') ? 'noreferrer' : undefined}
-								>
-									{source.label ?? '出典'}
-								</TextLink>
-							))}
+						<span className={stationStyle}>STN.{String(index + 1).padStart(2, '0')}</span>
+					</div>
+					<div>
+						<Cluster gap="3">
+							<Badge tone={KIND_TONES[entry.kind]}>{KIND_LABELS[entry.kind]}</Badge>
+							{entry.verification.status !== 'verified' ? (
+								<Badge tone="neutral">
+									{VERIFICATION_STATUS_LABELS[entry.verification.status] ??
+										entry.verification.status}
+								</Badge>
+							) : null}
 						</Cluster>
-					) : null}
-					{/* `verification.note` is an internal review record
-					    (it names repo modules), so it is deliberately NOT
-					    rendered — only the status badge above is public. */}
+						<h3 className={titleStyle}>{entry.title}</h3>
+						{entry.summary ? <p className={summaryStyle}>{entry.summary}</p> : null}
+						{entry.sources.length > 0 ? (
+							<Cluster as="p" gap="4" className={css({ margin: '4 0 0' })}>
+								{entry.sources.map((source) => (
+									<TextLink
+										key={source.url}
+										href={source.url}
+										rel={source.url.startsWith('http') ? 'noreferrer' : undefined}
+									>
+										{source.label ?? '出典'}
+									</TextLink>
+								))}
+							</Cluster>
+						) : null}
+						{/* `verification.note` is an internal review record
+						    (it names repo modules), so it is deliberately NOT
+						    rendered — only the status badge above is public. */}
+					</div>
 				</li>
 			))}
 		</Stack>

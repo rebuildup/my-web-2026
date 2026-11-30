@@ -2,7 +2,7 @@ import { css } from '../../../styled-system/css';
 import { Badge } from '../../editorial/primitives/Badge';
 import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
 import { TextLink } from '../../editorial/primitives/TextLink';
-import { bodySansMd, noteSansSmBody } from '../../editorial/primitives/shared-styles';
+import { bodySansMd, noteMonoSm, noteSansSmBody } from '../../editorial/primitives/shared-styles';
 import {
 	SKILL_CATEGORY_LABELS,
 	type SkillCategory,
@@ -13,24 +13,18 @@ import {
 /**
  * SkillsList — the evidence-linked skills view, grouped by the body
  * of work each technology primarily belongs to (Issue #391 data,
- * Issue #1296 presentation).
+ * Issue #1296 presentation; rebuilt for Issue #1266 round 3,
+ * Proposal B).
+ *
+ * Proposal B (field-ledger): the collection is an INSTRUMENT LEDGER —
+ * each context a survey station header with a mono readout count,
+ * each skill a spec row on the sheet grid: name in the key column,
+ * category flag squared, evidence set as the row's source log.
  *
  * Presentation only: it renders whatever `skills` it is given. The
  * data contract lives in `src/about/skills.ts` — every entry already
  * carries its evidence links, the current/past split, its primary
  * `context`, and (by construction) no proficiency claim.
- *
- * Why context groups (Issue #1296)
- * -------------------------------
- * The previous 「現在使用 / 過去に使用」 split was a toolchain
- * inventory: eighteen undifferentiated rows that never said WHICH
- * work a technology belonged to. The audit read that as momentum
- * loss. Grouping by `context` (the platform, Tastile, the After
- * Effects tools, past work) makes the project relationship visible;
- * the 「過去の制作」 group still keeps finished work visually
- * separate from the current toolchain, and each skill's evidence
- * row continues to name every work that demonstrates the use —
- * including the ones outside its primary group.
  *
  * Composes `Badge` and the Panda style layer only — no route, no
  * binding, no peer obligation — so the Storybook story stands alone.
@@ -60,12 +54,32 @@ const groupLabelStyle = css({
 	color: 'text.default',
 });
 
-const groupDescriptionStyle = css(noteSansSmBody);
+const groupReadout = css({
+	...noteMonoSm,
+	margin: '0',
+	marginInlineStart: 'auto',
+	fontVariantNumeric: 'tabular-nums',
+	color: 'text.muted',
+});
+
+const groupDescriptionStyle = css({
+	...noteSansSmBody,
+	margin: '1 0 0',
+	maxWidth: '70ch',
+});
+
+const groupRule = css({
+	marginBlockStart: '4',
+	paddingBlockEnd: '3',
+	borderBlockEndWidth: '1px',
+	borderBlockEndStyle: 'solid',
+	borderBlockEndColor: 'border.subtle',
+});
 
 const itemStyle = css({
-	display: 'flex',
-	flexDirection: 'column',
-	gap: '2',
+	display: 'grid',
+	gridTemplateColumns: { base: '1fr', sm: '11rem 1fr' },
+	gap: { base: '2', sm: '6' },
 	paddingBlock: '4',
 	borderBlockStartWidth: '1px',
 	borderBlockStartColor: 'border.subtle',
@@ -74,18 +88,23 @@ const itemStyle = css({
 
 const nameStyle = css({
 	margin: '0',
-	fontFamily: 'heading',
+	fontFamily: 'mono',
 	fontSize: 'md',
 	fontWeight: '700',
 	lineHeight: '1.4',
 	color: 'text.default',
+	letterSpacing: '0.01em',
 });
 
-const summaryStyle = css(noteSansSmBody);
+const summaryStyle = css({
+	...noteSansSmBody,
+	margin: '2 0 0',
+	maxWidth: '70ch',
+});
 
 const evidenceListStyle = css({
 	listStyle: 'none',
-	margin: '0',
+	margin: '3 0 0',
 	padding: '0',
 	fontFamily: 'sans',
 	fontSize: 'sm',
@@ -99,41 +118,54 @@ const emptyStyle = css({
 function SkillItem({ skill }: { skill: SkillEntry }) {
 	return (
 		<li className={itemStyle}>
-			<Cluster as="header" align="baseline" gap="3">
-				<h4 className={nameStyle}>{skill.name}</h4>
-				<Badge tone={CATEGORY_TONES[skill.category]}>{SKILL_CATEGORY_LABELS[skill.category]}</Badge>
-			</Cluster>
-			{skill.summary ? <p className={summaryStyle}>{skill.summary}</p> : null}
-			{skill.evidence.length > 0 ? (
-				<Cluster
-					as="ul"
-					gap="4"
-					align="start"
-					aria-label={`${skill.name} の根拠`}
-					className={evidenceListStyle}
-				>
-					{skill.evidence.map((evidence) => (
-						<li key={evidence.href}>
-							<TextLink
-								href={evidence.href}
-								rel={evidence.href.startsWith('http') ? 'noreferrer' : undefined}
-							>
-								{evidence.label}
-							</TextLink>
-						</li>
-					))}
+			<h4 className={nameStyle}>{skill.name}</h4>
+			<div>
+				<Cluster as="header" align="baseline" gap="3">
+					<Badge tone={CATEGORY_TONES[skill.category]}>
+						{SKILL_CATEGORY_LABELS[skill.category]}
+					</Badge>
 				</Cluster>
-			) : null}
+				{skill.summary ? <p className={summaryStyle}>{skill.summary}</p> : null}
+				{skill.evidence.length > 0 ? (
+					<Cluster
+						as="ul"
+						gap="4"
+						align="start"
+						aria-label={`${skill.name} の根拠`}
+						className={evidenceListStyle}
+					>
+						{skill.evidence.map((evidence) => (
+							<li key={evidence.href}>
+								<TextLink
+									href={evidence.href}
+									rel={evidence.href.startsWith('http') ? 'noreferrer' : undefined}
+								>
+									{evidence.label}
+								</TextLink>
+							</li>
+						))}
+					</Cluster>
+				) : null}
+			</div>
 		</li>
 	);
 }
 
-function ContextGroup({ bucket }: { bucket: ReturnType<typeof groupSkillsByContext>[number] }) {
+function ContextGroup({
+	bucket,
+	groupIndex,
+}: {
+	bucket: ReturnType<typeof groupSkillsByContext>[number];
+	groupIndex: number;
+}) {
 	const { context, skills } = bucket;
 	return (
-		<Stack as="section" gap="3" aria-label={context.label}>
-			<Stack gap="1">
+		<Stack as="section" gap="0" aria-label={context.label}>
+			<Stack gap="1" className={groupRule}>
 				<h3 className={groupLabelStyle}>
+					<span className={css({ color: 'text.muted' })}>
+						STN.{String(groupIndex + 1).padStart(2, '0')}
+					</span>
 					{context.href ? (
 						<TextLink
 							href={context.href}
@@ -144,6 +176,7 @@ function ContextGroup({ bucket }: { bucket: ReturnType<typeof groupSkillsByConte
 					) : (
 						context.label
 					)}
+					<span className={groupReadout}>{skills.length} ENTRIES</span>
 				</h3>
 				{context.description ? (
 					<p className={groupDescriptionStyle}>{context.description}</p>
@@ -169,8 +202,8 @@ export function SkillsList({ skills }: SkillsListProps) {
 	}
 	return (
 		<Stack gap="10">
-			{groups.map((bucket) => (
-				<ContextGroup key={bucket.context.id} bucket={bucket} />
+			{groups.map((bucket, groupIndex) => (
+				<ContextGroup key={bucket.context.id} bucket={bucket} groupIndex={groupIndex} />
 			))}
 		</Stack>
 	);

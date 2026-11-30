@@ -155,105 +155,8 @@ export function CommissionPage() {
 			</VenueRoom>
 
 			<main id="main">
-				{/* Service counters — one desk per group */}
-				<VenueRoom code="C.01" label="Counters" no={`/ ${COMMISSION_SERVICE_GROUPS.length} DESKS`}>
-					<section
-						className={css({ paddingBlock: { base: '14', lg: '20' } })}
-						aria-labelledby="commission-services-heading"
-					>
-						<Container>
-							<div
-								className={css({
-									display: 'grid',
-									gridTemplateColumns: { base: '1fr', lg: '3fr 9fr' },
-									gap: { base: '6', lg: '10' },
-									marginBlockStart: '2',
-								})}
-							>
-								<div>
-									<h2
-										id="commission-services-heading"
-										className={css(pageTitle, { fontSize: { base: '2xl', lg: '3xl' } })}
-									>
-										依頼できる内容
-									</h2>
-								</div>
-								<div
-									className={css({
-										display: 'grid',
-										gridTemplateColumns: { base: '1fr', md: 'repeat(2, 1fr)' },
-										gap: '5',
-									})}
-								>
-									{COMMISSION_SERVICE_GROUPS.map((group) => (
-										<div key={group.id} className={cx(counter, css({ padding: '0' }))}>
-											<DidacticLabel
-												title={group.titleEn}
-												meta={group.title}
-												index={`DESK ${group.id.slice(-1).toUpperCase()}`}
-											/>
-											<div className={css({ padding: '5' })}>
-												<Stack as="ul" gap="3" className={cx(listResetClassName)}>
-													{group.services.map((service) => (
-														<li
-															key={service.title}
-															className={cx(
-																bench,
-																css({
-																	paddingBlockStart: '3',
-																	'&:first-child': { borderTopWidth: '0', paddingBlockStart: '0' },
-																}),
-															)}
-														>
-															<div
-																className={css({
-																	fontFamily: 'sans',
-																	fontSize: 'md',
-																	fontWeight: '600',
-																	color: 'text.default',
-																})}
-															>
-																{service.title}
-															</div>
-															{service.description ? (
-																<p
-																	className={css({
-																		margin: '1 0 0',
-																		fontFamily: 'sans',
-																		fontSize: 'sm',
-																		color: 'text.muted',
-																	})}
-																>
-																	{service.description}
-																</p>
-															) : null}
-															{service.items ? (
-																<Stack
-																	as="ul"
-																	gap="1"
-																	className={cx(listResetClassName, css({ marginBlockStart: '2' }))}
-																>
-																	{service.items.map((item) => (
-																		<li key={item} className={css(noteSansSmBare)}>
-																			{item}
-																		</li>
-																	))}
-																</Stack>
-															) : null}
-														</li>
-													))}
-												</Stack>
-											</div>
-										</div>
-									))}
-								</div>
-							</div>
-						</Container>
-					</section>
-				</VenueRoom>
-
-				{/* The bench — process laid out in sequence */}
-				<VenueRoom code="C.02" label="Bench" no="/ PROCESS">
+				{/* Bench — the process, seen before the desks */}
+				<VenueRoom code="C.01" label="Bench" no="/ PROCESS">
 					<section
 						className={css({ paddingBlock: { base: '14', lg: '20' } })}
 						aria-labelledby="commission-process-heading"
@@ -328,9 +231,7 @@ export function CommissionPage() {
 						</Container>
 					</section>
 				</VenueRoom>
-
-				{/* Annex — requirements + software */}
-				<VenueRoom code="C.03" label="Annex" no="/ REFERENCE">
+				<VenueRoom code="C.02" label="Annex" no="/ REFERENCE">
 					<section
 						className={css({ paddingBlock: { base: '14', lg: '20' } })}
 						aria-labelledby="commission-requirements-heading"
@@ -448,8 +349,101 @@ export function CommissionPage() {
 						</Container>
 					</section>
 				</VenueRoom>
-
-				{/* Exit — contact */}
+				<VenueRoom code="C.03" label="Counters" no={`/ ${COMMISSION_SERVICE_GROUPS.length} DESKS`}>
+					<section
+						className={css({ paddingBlock: { base: '14', lg: '20' } })}
+						aria-labelledby="commission-services-heading"
+					>
+						<Container>
+							<div
+								className={css({
+									display: 'grid',
+									gridTemplateColumns: { base: '1fr', lg: '3fr 9fr' },
+									gap: { base: '6', lg: '10' },
+									marginBlockStart: '2',
+								})}
+							>
+								<div>
+									<h2
+										id="commission-services-heading"
+										className={css(pageTitle, { fontSize: { base: '2xl', lg: '3xl' } })}
+									>
+										依頼できる内容
+									</h2>
+								</div>
+								<div
+									className={css({
+										display: 'grid',
+										gridTemplateColumns: { base: '1fr', md: 'repeat(2, 1fr)' },
+										gap: '5',
+									})}
+								>
+									{COMMISSION_SERVICE_GROUPS.map((group) => (
+										<div key={group.id} className={cx(counter, css({ padding: '0' }))}>
+											<DidacticLabel
+												title={group.titleEn}
+												meta={group.title}
+												index={`DESK ${group.id.slice(-1).toUpperCase()}`}
+											/>
+											<div className={css({ padding: '5' })}>
+												<Stack as="ul" gap="3" className={cx(listResetClassName)}>
+													{group.services.map((service) => (
+														<li
+															key={service.title}
+															className={cx(
+																bench,
+																css({
+																	paddingBlockStart: '3',
+																	'&:first-child': { borderTopWidth: '0', paddingBlockStart: '0' },
+																}),
+															)}
+														>
+															<div
+																className={css({
+																	fontFamily: 'sans',
+																	fontSize: 'md',
+																	fontWeight: '600',
+																	color: 'text.default',
+																})}
+															>
+																{service.title}
+															</div>
+															{service.description ? (
+																<p
+																	className={css({
+																		margin: '1 0 0',
+																		fontFamily: 'sans',
+																		fontSize: 'sm',
+																		color: 'text.muted',
+																	})}
+																>
+																	{service.description}
+																</p>
+															) : null}
+															{service.items ? (
+																<Stack
+																	as="ul"
+																	gap="1"
+																	className={cx(listResetClassName, css({ marginBlockStart: '2' }))}
+																>
+																	{service.items.map((item) => (
+																		<li key={item} className={css(noteSansSmBare)}>
+																			{item}
+																		</li>
+																	))}
+																</Stack>
+															) : null}
+														</li>
+													))}
+												</Stack>
+											</div>
+										</div>
+									))}
+								</div>
+							</div>
+						</Container>
+					</section>
+				</VenueRoom>
 				<VenueRoom code="EXIT" label="Contact" no="/ NEXT">
 					<section
 						className={css({ paddingBlock: { base: '14', lg: '20' } })}

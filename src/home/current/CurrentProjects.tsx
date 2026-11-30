@@ -170,12 +170,13 @@ const groupHeadingClassName = /* @__PURE__ */ css({
 	gap: '3',
 	margin: '0',
 	marginBlockEnd: '3',
-	paddingBlockEnd: '2',
+	paddingBlockEnd: '3',
 	borderBlockEnd: '1px solid {colors.border.subtle}',
 	fontFamily: 'sans',
-	fontSize: 'sm',
+	fontSize: 'xs',
 	fontWeight: '600',
-	letterSpacing: '0.08em',
+	letterSpacing: '0.16em',
+	textTransform: 'uppercase',
 	color: 'text.muted',
 });
 
@@ -195,7 +196,11 @@ const rowClassName = /* @__PURE__ */ css({
  * gives the column a rhythm and lets a reader count the entries
  * without reading them.
  */
-const rowIndexClassName = /* @__PURE__ */ css(tabularDateSm);
+const rowIndexClassName = /* @__PURE__ */ css({
+	...tabularDateSm,
+	fontFamily: 'mono',
+	letterSpacing: '0.06em',
+});
 
 /**
  * Issue #1135 — the facts column.
@@ -281,8 +286,13 @@ const levelTagClassName = /* @__PURE__ */ css({
 	fontFamily: 'sans',
 	fontSize: 'xs',
 	fontWeight: '600',
-	letterSpacing: '0.08em',
-	color: 'text.muted',
+	letterSpacing: '0.1em',
+	textTransform: 'uppercase',
+	color: 'text.default',
+	backgroundColor: 'bg.surface',
+	borderRadius: 'sm',
+	paddingInline: '2',
+	paddingBlock: '0.5',
 });
 
 const emptyClassName = /* @__PURE__ */ css(noteSansMd);

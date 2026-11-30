@@ -921,7 +921,38 @@ function ToolsSection({ tools }: { tools: readonly HomeToolItem[] }) {
 												className={specimenImgStyle}
 											/>
 										) : (
-											<span className={specimenImgStyle} aria-hidden="true" />
+											// No capture on file — the specimen still gets a
+											// plate: a hairline frame holding the tool's
+											// accession numeral, like an un-illustrated
+											// catalog entry awaiting its plate.
+											<span
+												className={cx(
+													specimenImgStyle,
+													css({
+														display: 'flex',
+														alignItems: 'center',
+														justifyContent: 'center',
+														backgroundColor: 'bg.canvas',
+														borderWidth: '1px',
+														borderStyle: 'solid',
+														borderColor: 'border.subtle',
+													}),
+												)}
+												aria-hidden="true"
+											>
+												<span
+													className={css({
+														fontFamily: 'heading',
+														fontSize: '6xl',
+														fontWeight: '800',
+														lineHeight: '1',
+														color: 'text.muted',
+														opacity: '0.5',
+													})}
+												>
+													{tool.name.trim().charAt(0).toUpperCase()}
+												</span>
+											</span>
 										)}
 										<span className={specimenCapStyle}>
 											<b className={css({ color: 'text.default', fontWeight: '400' })}>

@@ -16,6 +16,7 @@ import { ARROW_FORWARD_PATH } from '../../editorial/primitives/material-symbol-p
 import {
 	bodySansSmLoose,
 	eyebrowMonoXs,
+	eyebrowMonoXsLoose,
 	ledeSansLg,
 	noteMonoSm,
 	noteSansXsBody,

@@ -602,10 +602,90 @@ function KeyboardPageReady({
 				</div>
 			</PageSection>
 
+			<PageSection separator labelledBy={`${baseId}-sources`} tone="raised">
+				<SectionHeading
+					id={`${baseId}-sources`}
+					eyebrow="01 — provenance"
+					title="出典と同期"
+					description="表示しているのは公開リポジトリの特定 commit から取得したバイト列です。採用元と最新 head を分けて記録します。"
+				/>
+				<div className={bodyStyle}>
+					<AdoptionCallout manifest={data.manifest} />
+					{/* Issue #1298 — the per-source table is provenance
+					    detail: it folds behind a disclosure. The adoption
+					    callout above already states the decision a reader
+					    needs (which ref is adopted, by whom). */}
+					<Disclosure summary={`出典と最終同期の一覧（${data.manifest.sources.length} sources）`}>
+						<ScrollRegion
+							label="出典と最終同期の一覧。横にスクロールできます。"
+							className={tableWrapStyle}
+						>
+							<table className={tableStyle}>
+								<caption>
+									{syncedLine(data.syncedAt)} / stale 判定 {data.staleAfterDays} 日
+								</caption>
+								<thead>
+									<tr>
+										<th scope="col">用途</th>
+										<th scope="col">repository</th>
+										<th scope="col">ref</th>
+										<th scope="col">path</th>
+										<th scope="col">取得日</th>
+									</tr>
+								</thead>
+								<tbody>
+									{data.manifest.sources.map((source) => (
+										<tr key={source.id}>
+											<td>
+												{source.platform === 'macos'
+													? 'macOS'
+													: source.platform === 'windows'
+														? 'Windows'
+														: '採用 ref'}
+												<br />
+												<span className={metaTextStyle}>
+													{source.role === 'repository-latest'
+														? 'repository latest'
+														: 'pc-setup adopted'}
+												</span>
+											</td>
+											<td>
+												{/* Issue #887: this anchor used to be recognised by
+												    the browser's link colour. The platform ink is
+												    achromatic now, so the underline is what says
+												    "this cell links to the source file". */}
+												<TextLink
+													href={`https://github.com/${source.repository}/blob/${source.ref}/${source.path}`}
+													rel="noreferrer"
+												>
+													{source.repository}
+												</TextLink>
+											</td>
+											<td>
+												<code title={source.ref}>{shortRef(source.ref)}</code>
+											</td>
+											<td>
+												<code>{source.path}</code>
+											</td>
+											<td>{formatDate(source.fetchedAt)}</td>
+										</tr>
+									))}
+								</tbody>
+							</table>
+						</ScrollRegion>
+					</Disclosure>
+					<p className={calloutStyle}>
+						同期はローカルのスケジューラまたは release 手順で実行します。ページの表示時に GitHub
+						へ問い合わせることはありません。壊れた
+						source、未対応の構文、キー数の不一致は、そのプラットフォームだけを安全な状態に落とします。
+					</p>
+				</div>
+			</PageSection>
+
 			<PageSection separator labelledBy={`${baseId}-layers`} id="keyboard-layers">
 				<SectionHeading
 					id={`${baseId}-layers`}
-					eyebrow="01 — layers"
+					eyebrow="02 — layers"
 					title="配列とレイヤー"
 					description="プラットフォームを選び、次にレイヤーを選びます。キーを選ぶと、tap / hold の分岐と元の構文を表示します。"
 				/>
@@ -742,7 +822,7 @@ function KeyboardPageReady({
 			<PageSection separator labelledBy={`${baseId}-how`}>
 				<SectionHeading
 					id={`${baseId}-how`}
-					eyebrow="02 — mechanism"
+					eyebrow="03 — mechanism"
 					title="二段階で決まる"
 					description="macOS は OS 側のキー差し替えと Kanata のレイヤーが直列に重なります。Windows は Kanata の入力順そのものを表示します。"
 				/>
@@ -759,7 +839,7 @@ function KeyboardPageReady({
 				<PageSection separator labelledBy={`${baseId}-hidutil`}>
 					<SectionHeading
 						id={`${baseId}-hidutil`}
-						eyebrow="03 — hidutil"
+						eyebrow="04 — hidutil"
 						title="macOS のベース差し替え"
 						description="hidutil は物理キーの出力を先に変えます。Kanata はその後の入力をレイヤーで解釈します。"
 					/>
@@ -808,86 +888,6 @@ function KeyboardPageReady({
 					</div>
 				</PageSection>
 			) : null}
-
-			<PageSection separator labelledBy={`${baseId}-sources`} tone="raised">
-				<SectionHeading
-					id={`${baseId}-sources`}
-					eyebrow="04 — provenance"
-					title="出典と同期"
-					description="表示しているのは公開リポジトリの特定 commit から取得したバイト列です。採用元と最新 head を分けて記録します。"
-				/>
-				<div className={bodyStyle}>
-					<AdoptionCallout manifest={data.manifest} />
-					{/* Issue #1298 — the per-source table is provenance
-					    detail: it folds behind a disclosure. The adoption
-					    callout above already states the decision a reader
-					    needs (which ref is adopted, by whom). */}
-					<Disclosure summary={`出典と最終同期の一覧（${data.manifest.sources.length} sources）`}>
-						<ScrollRegion
-							label="出典と最終同期の一覧。横にスクロールできます。"
-							className={tableWrapStyle}
-						>
-							<table className={tableStyle}>
-								<caption>
-									{syncedLine(data.syncedAt)} / stale 判定 {data.staleAfterDays} 日
-								</caption>
-								<thead>
-									<tr>
-										<th scope="col">用途</th>
-										<th scope="col">repository</th>
-										<th scope="col">ref</th>
-										<th scope="col">path</th>
-										<th scope="col">取得日</th>
-									</tr>
-								</thead>
-								<tbody>
-									{data.manifest.sources.map((source) => (
-										<tr key={source.id}>
-											<td>
-												{source.platform === 'macos'
-													? 'macOS'
-													: source.platform === 'windows'
-														? 'Windows'
-														: '採用 ref'}
-												<br />
-												<span className={metaTextStyle}>
-													{source.role === 'repository-latest'
-														? 'repository latest'
-														: 'pc-setup adopted'}
-												</span>
-											</td>
-											<td>
-												{/* Issue #887: this anchor used to be recognised by
-												    the browser's link colour. The platform ink is
-												    achromatic now, so the underline is what says
-												    "this cell links to the source file". */}
-												<TextLink
-													href={`https://github.com/${source.repository}/blob/${source.ref}/${source.path}`}
-													rel="noreferrer"
-												>
-													{source.repository}
-												</TextLink>
-											</td>
-											<td>
-												<code title={source.ref}>{shortRef(source.ref)}</code>
-											</td>
-											<td>
-												<code>{source.path}</code>
-											</td>
-											<td>{formatDate(source.fetchedAt)}</td>
-										</tr>
-									))}
-								</tbody>
-							</table>
-						</ScrollRegion>
-					</Disclosure>
-					<p className={calloutStyle}>
-						同期はローカルのスケジューラまたは release 手順で実行します。ページの表示時に GitHub
-						へ問い合わせることはありません。壊れた
-						source、未対応の構文、キー数の不一致は、そのプラットフォームだけを安全な状態に落とします。
-					</p>
-				</div>
-			</PageSection>
 		</div>
 	);
 }

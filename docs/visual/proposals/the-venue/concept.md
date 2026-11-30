@@ -129,3 +129,14 @@ Issue #1266 / Goal 正本: `docs/visual/three-design-proposals-goal-2026.md`
   データと照合して確認する。
 - ページ遷移時の「扉をくぐる」演出は SPA 内遷移に限定され、
   フルリロード時は初期表示で担保する。
+
+## Round 3 — rejection feedback and rebuild (Issue #1266)
+
+**Rejection**: cross-comparison showed Activity/Contact and all pages still read as the baseline composition plus per-proposal decoration. Evidence gathering was explicitly not a substitute for design work.
+
+**Decision**: `/activity` and `/contact` were rebuilt as compositions, not reskins — the PageSection/SectionHeading skeleton was abandoned for bespoke spatial structures:
+
+- `/activity` = retrospective wing: entrance hall with wall text and lobby vitrine, one `VenueRoom` per year with entries hung as didactic pieces, exit through to contact.
+- `/contact` = front desk: directory plaques on the counter, engraved address lines, the channel count as a desk object.
+
+Same models and honest-state vocabulary; no facts re-derived.

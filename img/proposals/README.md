@@ -8,13 +8,15 @@ Goal 正本: `docs/visual/three-design-proposals-goal-2026.md`（PR #1400 / comm
 | 案 | コンセプト | branch | head |
 | --- | --- | --- | --- |
 | baseline | 比較基準（wave-3 統合候補） | `1266v3` | `60f4018d` |
-| A | **poster-plate** — ポスター/プレートの版面構成。作品を「額装された版画」として展示し、station 番号・毛筆罫・grain で編集物らしさを出す | `1266-proposal-a` | `3a6e9e58` |
-| B | **field-ledger** — 暗い野原の上の観測フィールド。FIELD ヒーロー、S.00–S.05 の計測局、HUD 計器、facet ゲート、MeltyActor の移動で「計測・記録」体験を作る | `1266-proposal-b` | `aedc6ae1` |
-| C | **the-venue** — 建物のフロアプランとしてサイトを再構成。R.00 ロビー→各室への回遊、DidacticLabel の展示札、VenuePlan の scroll-spy で「会場見学」体験を作る | `1266-proposal-c` | `bff640ab` |
+| A | **poster-plate** — ポスター/プレートの版面構成。作品を「額装された版画」として展示し、station 番号・毛筆罫・grain で編集物らしさを出す | `1266-proposal-a` | `bd2a166d` |
+| B | **field-ledger** — 暗い野原の上の観測フィールド。FIELD ヒーロー、S.00–S.05 の計測局、HUD 計器、facet ゲート、MeltyActor の移動で「計測・記録」体験を作る | `1266-proposal-b` | `c23177ac` |
+| C | **the-venue** — 建物のフロアプランとしてサイトを再構成。R.00 ロビー→各室への回遊、DidacticLabel の展示札、VenuePlan の scroll-spy で「会場見学」体験を作る | `1266-proposal-c` | `322f6983` |
 
 各案のコンセプト資料: `docs/visual/proposals/{poster-plate,field-ledger,the-venue}/concept.md`（各 branch 内）。
 
 ## 証拠の構成
+
+> **2026-11-30 第2ラウンド再撮影**: 初回提出は「大半のページが baseline と構造的に同一」として差し戻し（AC-01〜03/06/08 未達）。全15ルートのページ内構成を案別文法で再構成し（詳細は `comparison.md` §0 の第2ラウンド注記）、本ディレクトリの静止画・contact sheet・cross-proposal 一覧は**再構成後のコードで全量撮り直し**。動画（Home 3本 + A Portfolio）は flagship 面が前ラウンドから不変のため再利用。`/tools` 一覧カード・portfolio 詳細 prose・残り共有参照ページにも案別内装文法（PL-nn / E-nn / PIECE nn）を適用済み。
 
 - `cross-proposal-firstview-desktop-light.webp` — **15 ルート × 4 構成の first-view 一覧**（desktop light）。最初に見るべき比較資料。
 - `<proposal>/first-view/` — 各条件の viewport 相当を上端から切り出した原寸 first-view（WebP）。

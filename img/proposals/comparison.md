@@ -7,11 +7,13 @@
 ## 0. 比較条件
 
 - baseline: `1266v3` @ `60f4018d`（比較基準。最新統合を意味しない）
-- A **poster-plate**: `1266-proposal-a` @ `3a6e9e58`
-- B **field-ledger**: `1266-proposal-b` @ `aedc6ae1`
-- C **the-venue**: `1266-proposal-c` @ `bff640ab`
+- A **poster-plate**: `1266-proposal-a` @ `bd2a166d`
+- B **field-ledger**: `1266-proposal-b` @ `c23177ac`
+- C **the-venue**: `1266-proposal-c` @ `322f6983`
 - 全案とも `MY_WEB_2026_DATA_SOURCE=production-readonly` の同一データ・同一素材。違いは表示層（CSS/DOM/構成）のみ。
 - 撮影条件は `README.md` と各 `manifest.json` を参照。
+
+> **第2ラウンド（本証拠セット）**: 初回提出が「ページ構成が baseline と構造的に同一」として差し戻されたため、全15ルートのページ内構成を案ごとの文法で再構成した。`/about`（標本プレート/野帳調査票/会場オフィス）、`/stack`、`/activity`、`/contact`、`/commission`、`/links`、`/now`、portfolio 詳細 prose は各案で別構成。残る共有参照ページ（`/keyboard` `/design-system` `/projects/dotfiles` `/tools` 系）には案別の内装文法をシェル経由で適用 — A は各セクションへ `PL-nn` 版番号、B は `E-nn` 記録番号、C は `PIECE nn` 展示札。`/tools` 一覧カードも案別（A=額装標本プレート、B=野帳行、C=展示ケース）。
 
 ## 1. 各案のコンセプトと構造的な違い
 
@@ -57,7 +59,30 @@
 
 ## 5. 観測された独立レビュー（抜粋）
 
-Nemotron VL（OpenRouter）による first-view / portfolio 下段のレビュー記録は `README.md` と `reviews/`（追記予定）に保存。スコアは暫定・第一画面中心であり、最終判断材料は全証拠。
+### 第2ラウンド（全15ルート再構成後・全頁静止画）
+
+レビュアー: OpenCode Zen `nemotron-3.5-super-vl-free`（agy 個人枠枯渇・OpenRouter 有償枠 402 のため代替。画像を直接読んで評価）。詳細は `reviews/round2-independent-review.md`。
+
+ルート別スコア（/10、desktop-light）:
+
+| route | A poster-plate | B field-ledger | C the-venue |
+| --- | --- | --- | --- |
+| index | 8 | 8 | 7 |
+| about | 8 | ~7 | 6 |
+| tools | 7 | 7 | 5 |
+| stack | 5 | 6 | 6 |
+| activity | 8 | 7 | 7 |
+| contact | 4 | 5 | 4 |
+| now | 7 | 7 | 6 |
+| links | 8 | 5 | 4 |
+| commission | 8 | 7 | 7 |
+
+- レビュアー総評: A「7/9 ルートが distinct で designed、例外は stack と contact」/ B「E-nn 一貫性は高いが contact・links・stack・tools は内容主体で generic に近い」/ C「identity は最も強いが contact・links が最弱」。
+- 3案共通の残指摘: `/contact`（verified channel がデータ上1件で notice 化）、`/links`（本質的にリスト）、`/stack`（docs 的密度）、`/tools`（20+ uniform card の反復）。いずれもページ種としてリスト/記録が自然な面であり、案別文法（PL-nn/E-nn/PIECE nn）は全ページに適用済み。
+
+### 第1ラウンド（first-view / portfolio 下段）
+
+Nemotron VL（OpenRouter）による first-view / portfolio 下段のレビュー記録は `README.md` と `reviews/` に保存。スコアは暫定・第一画面中心であり、最終判断材料は全証拠。
 
 - first-view desktop light: baseline 6 / A 5 / B 6.5 / C 6.5
 - portfolio 下段（画像欠落を含む撮影回の評価であり参考値）: A 7 / B 7.5 / C 4

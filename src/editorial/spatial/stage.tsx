@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { css } from '../../../styled-system/css';
 import { usePrefersReducedMotion } from '../reduced-motion';
+import { useSpatialRevealSections } from './reveal';
 
 /**
  * SpatialStage — the scroll-progress bus the wave-4 spatial
@@ -195,6 +196,17 @@ const posterInterior = css({
  * `/portfolio`); it renders a plain wrapper div so it can sit inside
  * a route's `<main>` without owning landmarks.
  */
+/**
+ * Interior-mode entrance: every `section[data-rhythm]` plate rises in
+ * staggered by document order — the same `data-motion` protocol the
+ * flagship compositions use, applied to the whole secondary surface
+ * at once so document-density pages do not arrive as one block.
+ */
+function InteriorReveal({ children }: { children?: ReactNode }) {
+	const ref = useSpatialRevealSections<HTMLDivElement>(70);
+	return <div ref={ref}>{children}</div>;
+}
+
 export function SpatialStage({ children, interior = false }: SpatialStageProps) {
 	const bus = useMemo(createSpatialBus, []);
 	const reducedMotion = usePrefersReducedMotion();
@@ -205,7 +217,7 @@ export function SpatialStage({ children, interior = false }: SpatialStageProps) 
 	return (
 		<SpatialContext.Provider value={bus}>
 			<div data-spatial-stage="" className={interior ? posterInterior : undefined}>
-				{children}
+				{interior ? <InteriorReveal>{children}</InteriorReveal> : children}
 			</div>
 		</SpatialContext.Provider>
 	);

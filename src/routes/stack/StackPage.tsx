@@ -462,16 +462,25 @@ function StackSectionBlock({
 						SHT.{String(index).padStart(2, '0')} / {section.titleEn.toUpperCase()} —{' '}
 						{section.items.length}
 					</span>
-					<div
-						className={css({
-							display: 'grid',
-							gridTemplateColumns: { base: '1fr', lg: '3fr 9fr' },
-							gap: { base: '6', lg: '10' },
-							marginBlockStart: '6',
-							paddingBlock: { base: '10', lg: '14' },
-						})}
-					>
-						<div>
+					<div className={css({ marginBlockStart: '6', paddingBlock: { base: '10', lg: '14' } })}>
+						{/* Issue #1266 round 3 — the station header is a
+						    full-width ruled band, not a side rail: sheet
+						    number, title block, and item count share one
+						    baseline, the description closes the band, and
+						    the parts register runs the full measure
+						    beneath it. */}
+						<div
+							className={css({
+								display: 'flex',
+								alignItems: 'baseline',
+								gap: { base: '4', lg: '10' },
+								flexWrap: 'wrap',
+								paddingBlockEnd: '6',
+								borderBottomWidth: '2px',
+								borderBottomStyle: 'solid',
+								borderBottomColor: 'border.strong',
+							})}
+						>
 							<p className={css({ ...noteMonoSm, margin: '0' })}>
 								SHT.{String(index).padStart(2, '0')}
 							</p>
@@ -479,7 +488,8 @@ function StackSectionBlock({
 								id={`stack-section-${section.id}`}
 								className={css({
 									margin: '0',
-									marginBlockStart: '3',
+									flex: '1 1 20rem',
+									minWidth: '0',
 									fontFamily: 'heading',
 									fontSize: { base: '2xl', lg: '3xl' },
 									fontWeight: '700',
@@ -503,19 +513,23 @@ function StackSectionBlock({
 									{section.titleEn}
 								</span>
 							</h2>
-							<p
-								className={css({
-									margin: '4 0 0',
-									fontFamily: 'sans',
-									fontSize: 'sm',
-									lineHeight: '1.6',
-									color: 'text.muted',
-									textWrap: 'pretty',
-								})}
-							>
-								{section.description}
+							<p className={css({ ...noteMonoSm, margin: '0', whiteSpace: 'nowrap' })}>
+								{section.items.length} ITEMS
 							</p>
 						</div>
+						<p
+							className={css({
+								margin: '4 0 0',
+								maxWidth: '46rem',
+								fontFamily: 'sans',
+								fontSize: 'sm',
+								lineHeight: '1.6',
+								color: 'text.muted',
+								textWrap: 'pretty',
+							})}
+						>
+							{section.description}
+						</p>
 						{/* The ruled parts ledger — one continuous sheet,
 						    no alternating surface bands. */}
 						<Stack
@@ -525,6 +539,7 @@ function StackSectionBlock({
 							className={cx(
 								listResetClassName,
 								css({
+									marginBlockStart: '8',
 									borderTopWidth: '2px',
 									borderTopStyle: 'solid',
 									borderTopColor: 'border.strong',

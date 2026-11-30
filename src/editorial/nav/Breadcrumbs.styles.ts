@@ -33,7 +33,8 @@ import { css } from '../../../styled-system/css';
  * ```
  */
 export const breadcrumbsChrome = css({
-	fontFamily: 'sans',
+	fontFamily: 'mono',
+	fontVariantNumeric: 'tabular-nums',
 	color: 'text.muted',
 	// Constant `xs` (12px) at every viewport — a breadcrumb that
 	// grows with the screen reads as a header, not a navigation aid.
@@ -44,9 +45,9 @@ export const breadcrumbsChrome = css({
 	// content without giving it header chrome. The band stays
 	// full-bleed (this is the border owner) — only the chain text
 	// is put on the grid.
-	borderBlockEndWidth: '1px',
+	borderBlockEndWidth: '2px',
 	borderBlockEndStyle: 'solid',
-	borderBlockEndColor: 'border.subtle',
+	borderBlockEndColor: 'border.strong',
 	'& ol': {
 		// Issue #300: the chain hung at x=8 (`paddingInline: 2` on
 		// the full-width band) while every other public element
@@ -102,7 +103,8 @@ export const breadcrumbsChrome = css({
 		// terminal without tipping into the 600/700 weight band that
 		// headings occupy.
 		color: 'text.default',
-		fontWeight: '500',
+		fontWeight: '700',
+		backgroundColor: 'bg.subtle',
 		// Truncate an unexpectedly long project title so it does not
 		// push the next viewport-overflow bug.
 		overflow: 'hidden',

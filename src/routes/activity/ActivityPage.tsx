@@ -3,12 +3,14 @@ import { css, cx } from '../../../styled-system/css';
 import {
 	ACTIVITY_KIND_LABELS_JA,
 	ACTIVITY_SOURCE_LABELS_JA,
+	ACTIVITY_SOURCE_STATUS_LABELS_JA,
 	type ActivityHighlights,
 	type ActivityPageModel,
 	type ActivityTimeline,
 	type ActivityTimelineItem,
 } from '../../activity/contract';
 import { Button } from '../../editorial/primitives/Button';
+import { Disclosure } from '../../editorial/primitives/Disclosure';
 import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
 import { SkipLink } from '../../editorial/primitives/SkipLink';
 import { TextLink } from '../../editorial/primitives/TextLink';
@@ -238,6 +240,7 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 						<span className={spreadTag}>SP.01 / THE EDITED RECORD</span>
 						<SpatialReveal>
 							<div
+								data-testid="activity-highlights"
 								className={css({
 									display: 'grid',
 									gridTemplateColumns: { base: '1fr', lg: '4fr 8fr' },
@@ -271,41 +274,89 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 						</SpatialReveal>
 					</section>
 
-					{/* SPREAD 02… — the archive, one spread per year */}
-					{years.map(([year, items], i) => (
-						<section
-							key={year}
-							className={spread}
-							aria-label={`${year} archive`}
-							data-testid="activity-page"
+					{/* SPREAD 02… — the archive, folded to one disclosure
+					    (Issue #1319): the full record stays in the DOM but
+					    the year spreads open on demand. */}
+					<div data-testid="activity-timeline">
+						<div
+							data-testid="activity-source-status"
+							className={css({
+								display: 'flex',
+								flexWrap: 'wrap',
+								gap: '6',
+								alignItems: 'baseline',
+								paddingBlock: '4',
+								borderTopWidth: '1px',
+								borderTopStyle: 'solid',
+								borderTopColor: 'border.subtle',
+								borderBottomWidth: '1px',
+								borderBottomStyle: 'solid',
+								borderBottomColor: 'border.subtle',
+							})}
 						>
-							<span className={spreadTag}>
-								SP.{String(i + 2).padStart(2, '0')} / {year}
+							{timeline.sources.map((s) => (
+								<span key={s.id} className={css({ ...noteMonoSm, margin: '0' })}>
+									{ACTIVITY_SOURCE_LABELS_JA[s.id] ?? s.id}
+									<span className={css({ color: 'text.muted' })}>
+										{' '}
+										· {ACTIVITY_SOURCE_STATUS_LABELS_JA[s.status]}
+									</span>
+								</span>
+							))}
+							<span className={css({ ...noteMonoSm, margin: '0', color: 'text.muted' })}>
+								観測日 {timeline.generatedAt.slice(0, 10)}
 							</span>
-							<div
-								className={css({
-									display: 'grid',
-									gridTemplateColumns: { base: '1fr', lg: '3fr 9fr' },
-									gap: { base: '6', lg: '10' },
-								})}
-							>
-								<p className={cx(displayYear, css({ color: 'text.muted' }))} aria-hidden="true">
-									{year}
-								</p>
-								<div>
-									<p className={css({ ...noteMonoSm, margin: '0 0 6' })}>{items.length} entries</p>
-									{items.map((item, j) => (
-										<CatalogRow
-											key={item.id}
-											item={item}
-											lead={item.cover ? <CoverThumb item={item} ratio="16 / 10" /> : null}
-											wide={j % 3 === 0 && !!item.cover}
-										/>
-									))}
-								</div>
-							</div>
-						</section>
-					))}
+						</div>
+						<Disclosure
+							data-testid="activity-archive"
+							className={css({ borderTopColor: 'border.strong' })}
+							summary={
+								<span className={css({ display: 'flex', gap: '4', alignItems: 'baseline' })}>
+									<span className={spreadTag}>ARCHIVE</span>
+									<span className={css(noteMonoSm)}>
+										時系列アーカイブ — 全 {timeline.items.length} 件 · {years.length} 年分
+									</span>
+								</span>
+							}
+						>
+							{years.map(([year, items], i) => (
+								<section
+									key={year}
+									className={spread}
+									aria-label={`${year} archive`}
+									data-testid="activity-page"
+								>
+									<span className={spreadTag}>
+										SP.{String(i + 2).padStart(2, '0')} / {year}
+									</span>
+									<div
+										className={css({
+											display: 'grid',
+											gridTemplateColumns: { base: '1fr', lg: '3fr 9fr' },
+											gap: { base: '6', lg: '10' },
+										})}
+									>
+										<p className={cx(displayYear, css({ color: 'text.muted' }))} aria-hidden="true">
+											{year}
+										</p>
+										<div>
+											<p className={css({ ...noteMonoSm, margin: '0 0 6' })}>
+												{items.length} entries
+											</p>
+											{items.map((item, j) => (
+												<CatalogRow
+													key={item.id}
+													item={item}
+													lead={item.cover ? <CoverThumb item={item} ratio="16 / 10" /> : null}
+													wide={j % 3 === 0 && !!item.cover}
+												/>
+											))}
+										</div>
+									</div>
+								</section>
+							))}
+						</Disclosure>
+					</div>
 
 					{/* COLOPHON */}
 					<section

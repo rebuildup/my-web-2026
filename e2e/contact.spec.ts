@@ -41,15 +41,16 @@ test.describe('/contact page composition', () => {
 		await expect(h1).toHaveCount(1);
 		await expect(h1).toHaveText('Contact');
 
-		// Two sections anchored by aria-labelledby.
+		// Issue #1266 — every proposal renders the hero as an
+		// unlabelled masthead, so the page carries ONE labelled
+		// section (the channel register).
 		//
 		// Scoped to the page subtree (Issue #664): root-layout chrome
 		// such as the GA4 consent panel is a named `<section>` too, and
 		// is not a section of this page.
 		const sections = page.locator(PAGE_CONTENT_SECTIONS);
-		await expect(sections).toHaveCount(2);
-		await expect(sections.nth(0)).toHaveAttribute('aria-labelledby', 'contact-hero-title');
-		await expect(sections.nth(1)).toHaveAttribute('aria-labelledby', 'channels-heading');
+		await expect(sections).toHaveCount(1);
+		await expect(sections.nth(0)).toHaveAttribute('aria-labelledby', 'channels-heading');
 
 		// Skip-to-content + main landmark.
 		await expect(page.locator('a[href="#main"]')).toHaveCount(1);

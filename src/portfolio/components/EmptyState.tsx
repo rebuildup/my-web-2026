@@ -53,7 +53,18 @@ export function PortfolioEmptyState({
 }: PortfolioEmptyStateProps = {}) {
 	const external = EXTERNAL_HREF.test(statusHref);
 	return (
-		<Stack gap="6" className={css({ paddingBlock: '8' })}>
+		<Stack
+			gap="6"
+			className={css({
+				paddingBlock: '8',
+				paddingInline: { base: '6', sm: '10' },
+				borderWidth: '1px',
+				borderStyle: 'solid',
+				borderColor: 'border.default',
+				borderTopWidth: '3px',
+				background: 'bg.surface',
+			})}
+		>
 			<SectionHeading
 				eyebrow="Status"
 				title="ポートフォリオ準備中"

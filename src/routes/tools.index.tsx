@@ -607,7 +607,15 @@ function ToolsIndexRoute() {
  * the shared `listResetClassName` because `display` belongs to the
  * primitive (C-5).
  */
-const cardItem = css(gridMin);
+const cardItem = css({
+	...gridMin,
+	// Proposal B (field-ledger): each tool is a ledger entry — squared,
+	// ruled top and bottom like a survey row, no card chrome.
+	borderBlockStartWidth: '1px',
+	borderBlockEndWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.subtle',
+});
 
 /**
  * The whole card is the link. `height: 100%` lets it fill the `1fr` row
@@ -628,12 +636,11 @@ const cardLinkStyles = {
 	minWidth: '0',
 	color: 'inherit',
 	textDecoration: 'none',
-	// `sm` is the 4 px radii token. The literal `4px` this used to carry
-	// emitted a second utility for the same value (`.bdr_4px` next to the
-	// existing `.bdr_sm`), which is 28 B of shared CSS every route pays
-	// for; the token maps onto the class the rest of the platform already
-	// ships.
-	borderRadius: 'sm',
+	// Proposal B (field-ledger): squared ledger entries — the ruling
+	// lives on `cardItem`, the link only carries the row's breathing
+	// room.
+	padding: '4',
+	borderRadius: '0',
 	_focusVisible: {
 		outline: '2px solid {colors.border.focus}',
 		outlineOffset: '4px',
@@ -728,7 +735,12 @@ const plannedItem = css({
 	flexDirection: 'column',
 	gap: '2',
 	minWidth: '0',
-	paddingBlock: '1',
+	// Proposal B: planned entries carry the same ledger ruling at a
+	// quieter weight.
+	paddingBlock: '4',
+	borderBlockEndWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.subtle',
 });
 
 const plannedTitle = css({

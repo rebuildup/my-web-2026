@@ -58,6 +58,20 @@ export interface PortfolioDetailProps {
 	adjacent: PortfolioAdjacent;
 }
 
+/**
+ * Proposal B (field-ledger) case-study prose: markdown headings
+ * read as survey stations — a squared rule down their leading
+ * edge with a code-like inset, matching the ledger rows elsewhere.
+ */
+const ledgerProse = css({
+	'& h3, & h4': {
+		borderInlineStartWidth: '3px',
+		borderInlineStartStyle: 'solid',
+		borderInlineStartColor: 'border.strong',
+		paddingInlineStart: '3',
+	},
+});
+
 const SECTION_DEFINITIONS: ReadonlyArray<{
 	id: string;
 	eyebrow: string;
@@ -408,7 +422,9 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 											eyebrow={section.eyebrow}
 											title={section.title}
 										/>
-										<PortfolioMarkdown source={body} />
+										<div className={ledgerProse}>
+											<PortfolioMarkdown source={body} />
+										</div>
 									</PageSection>
 								</SpatialSection>
 							);

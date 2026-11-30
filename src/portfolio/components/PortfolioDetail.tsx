@@ -1,6 +1,5 @@
-import { css } from '../../../styled-system/css';
+import { css, cx } from '../../../styled-system/css';
 import { Badge } from '../../editorial/primitives/Badge';
-import { Container } from '../../editorial/primitives/Container';
 import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
 import { Grid, Split } from '../../editorial/primitives/Grid';
 import { PageSection } from '../../editorial/primitives/PageSection';
@@ -11,15 +10,24 @@ import {
 	eyebrowMonoXs,
 	eyebrowMonoXsLoose,
 	focusRing,
-	pageTitleFlush,
 	rowWrapGap3,
-	sizeDisplay,
 	tagMonoXsCaps,
 	vStackGap6,
 } from '../../editorial/primitives/shared-styles';
+import {
+	GrainOverlay,
+	MeltySprite,
+	PosterTag,
+	SpatialPlate,
+	SpatialRail,
+	SpatialSection,
+	SpatialStage,
+	posterWrapStyle,
+} from '../../editorial/spatial';
 import { isFacetDerivedRole } from '../kind-labels';
 import type { PortfolioAdjacent, PortfolioProject } from '../schema';
 import { selectPortfolioVideo } from '../video-facade';
+import { projectPeriodYear } from '../views';
 import { FACET_LABEL, LINK_LABEL } from '../vocabulary';
 import { PortfolioMarkdown } from './Markdown';
 import { PortfolioEvidenceNotice } from './PortfolioEvidenceNotice';
@@ -29,11 +37,19 @@ import { PortfolioVideoFacade } from './PortfolioVideoFacade';
 /**
  * PortfolioDetail — `/portfolio/[slug]` route surface.
  *
+ * Issue #1266 proposal A (poster-plate): the case study is staged as
+ * the print sheet's stations — D.00 cover (the work itself as the
+ * hero plate, № from `displayOrder`), D.01 dossier (the markdown
+ * sections + links), D.02 next (adjacent works as plates) and the
+ * closing index band. The dossier contract is unchanged: same
+ * sections, same omissions, same links block, same adjacent nav —
+ * only the composition around it is new.
+ *
  * First viewport contract:
  *   - Project name (h1)
  *   - One-sentence summary
  *   - Role (only when a role is recorded) + period + facet pills
- *   - Representative media (cover)
+ *   - Representative media (cover) as the hero plate
  *   - Primary link
  *
  * Below-the-fold: data-driven Markdown sections — Motivation,
@@ -103,6 +119,108 @@ const SECTION_DEFINITIONS: ReadonlyArray<{
 	},
 ];
 
+/* ------------------------------------------------------------------ */
+/* Poster-plate case study (proposal A)                                  */
+/* ------------------------------------------------------------------ */
+
+const heroSectionStyle = /*#__PURE__*/ css({
+	position: 'relative',
+	overflow: 'visible',
+	borderBottomWidth: '1px',
+	borderBottomStyle: 'solid',
+	borderBottomColor: 'border.subtle',
+	paddingBlock: { base: '12', lg: '16' },
+});
+
+const heroTitleStyle = /*#__PURE__*/ css({
+	fontFamily: 'heading',
+	fontWeight: '700',
+	fontSize: { base: '3xl', md: '5xl', lg: '6xl' },
+	lineHeight: '1.15',
+	color: 'text.default',
+	margin: '0',
+	textWrap: 'balance',
+});
+
+const heroTitleJaStyle = /*#__PURE__*/ css({ display: 'block' });
+const heroTitleEnStyle = /*#__PURE__*/ css({
+	display: 'block',
+	fontSize: { base: 'lg', md: 'xl' },
+	fontWeight: '700',
+	color: 'text.muted',
+	letterSpacing: '0.08em',
+	marginTop: '3',
+});
+
+const heroPlateWrapStyle = /*#__PURE__*/ css({
+	position: 'relative',
+	marginTop: '10',
+});
+
+const heroMeltyStyle = /*#__PURE__*/ css({
+	position: 'absolute',
+	right: { base: '0.5rem', lg: '1rem' },
+	bottom: { base: '-2rem', lg: '-3rem' },
+	width: '6rem',
+	height: '6.5rem',
+	pointerEvents: 'none',
+	display: { base: 'none', lg: 'block' },
+});
+
+const plateMediaStyle = /*#__PURE__*/ css({
+	display: 'block',
+	width: '100%',
+});
+
+const adjacentPlateStyle = /*#__PURE__*/ css({
+	display: 'flex',
+	flexDirection: 'column',
+	gap: '2',
+	padding: '4',
+	backgroundColor: 'bg.surface',
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.subtle',
+	color: 'text.default',
+	textDecoration: 'none',
+	minHeight: '9rem',
+	_focusVisible: focusRing,
+	_hover: {
+		borderColor: 'border.strong',
+	},
+});
+
+const adjacentPlateMetaStyle = /*#__PURE__*/ css({
+	fontFamily: 'mono',
+	fontSize: '2xs',
+	letterSpacing: '0.14em',
+	textTransform: 'uppercase',
+	color: 'text.muted',
+});
+
+const adjacentPlateTitleStyle = /*#__PURE__*/ css({
+	fontFamily: 'sans',
+	fontSize: 'md',
+	fontWeight: '600',
+	color: 'text.default',
+	lineHeight: '1.4',
+	marginTop: 'auto',
+});
+
+const adjacentPlateSpacerStyle = /*#__PURE__*/ css({
+	display: 'block',
+	padding: '4',
+	fontFamily: 'mono',
+	fontSize: 'xs',
+	letterSpacing: '0.06em',
+	textTransform: 'uppercase',
+	color: 'text.muted',
+});
+
+function padNo(n: number): string {
+	return String(n).padStart(3, '0');
+}
+
 export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 	const cover = project.media.find((m) => m.isCover) ?? project.media[0] ?? null;
 	// Issue #870: a `kind: 'video'` link whose URL this repository can
@@ -168,371 +286,416 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 	// literals would read as a duplicated page heading even though
 	// only one branch ever renders. `textWrap: balance` now applies
 	// to the no-media fallback too, matching the media branch.
+	// Proposal A keeps the same single literal — the poster title
+	// block (Ja statement + slug/№ second line) serves both branches.
+	const plateNo = padNo(project.displayOrder);
 	const detailHeading = (
-		<h1 id="portfolio-detail-heading" className={css({ ...pageTitleFlush, textWrap: 'balance' })}>
-			{project.title}
+		<h1 id="portfolio-detail-heading" className={heroTitleStyle}>
+			<span className={heroTitleJaStyle}>{project.title}</span>
+			<span className={heroTitleEnStyle}>
+				{project.slug} — №{plateNo}
+			</span>
 		</h1>
 	);
+	const plateMetaParts: string[] = [];
+	if (project.facets[0]) {
+		plateMetaParts.push(FACET_LABEL[project.facets[0]] ?? project.facets[0]);
+	}
+	const plateYear = projectPeriodYear(project);
+	if (plateYear !== null) plateMetaParts.push(String(plateYear));
+	const plateMeta = plateMetaParts.join(' · ');
+	const dossierSections = SECTION_DEFINITIONS.map((section) => {
+		const body = project[section.field];
+		if (!body || body.trim() === '') return null;
+		return (
+			<PageSection
+				key={section.id}
+				labelledBy={`portfolio-section-${section.id}`}
+				separator
+				name="prose"
+			>
+				{/* Issue #1149 — the markdown body sections are the
+				    PROSE sections the composition contract's
+				    CL-11 exemption is scoped to. Naming them
+				    makes the exemption exact: the hero, the
+				    links section and the adjacent-works section
+				    are still judged. */}
+				<SectionHeading
+					id={`portfolio-section-${section.id}`}
+					eyebrow={section.eyebrow}
+					title={section.title}
+				/>
+				<PortfolioMarkdown source={body} />
+			</PageSection>
+		);
+	});
 	return (
 		<>
 			<SkipLink href="#portfolio-detail" />
-			<main id="main">
-				<article id="portfolio-detail" aria-labelledby="portfolio-detail-heading">
-					<PageSection rhythm="hero" hero="evidence-split" labelledBy="portfolio-detail-heading">
-						<div className={css(vStackGap6)}>
-							<div className={css(rowWrapGap3)}>
-								<a
-									href="/portfolio"
-									className={css({
-										fontFamily: 'mono',
-										fontSize: 'xs',
-										letterSpacing: '0.04em',
-										textTransform: 'uppercase',
-										color: 'text.muted',
-										textDecoration: 'none',
-										_focusVisible: focusRing,
-										_hover: {
-											color: 'text.default',
-										},
-									})}
-								>
-									← Back to portfolio
-								</a>
-								{project.facets[0] ? (
-									<span aria-hidden="true" className={css(eyebrowMonoXsLoose)}>
-										· {FACET_LABEL[project.facets[0]]}
-									</span>
-								) : null}
-							</div>
-							{/* Issue #1278 — the hero is media-led: the
-							    representative work takes the 8/12 column and
-							    the identity cluster (title, role/period,
-							    facets, primary link) sits in the 4/12
-							    beside it, so the first impression is the
-							    work itself instead of a text stack with
-							    the screenshot below the fold. `Split`
-							    stacks copy-then-media below `lg`, which
-							    also keeps the document order a screen
-							    reader hears (heading before image). A
-							    project with no media keeps the plain
-							    stack — an empty 8/12 column would be a
-							    dead region, not a composition. */}
-							{cover !== null || video !== null ? (
-								<Split gap="10">
-									{/* agy re-review (#1278): a tall portrait cover left
-									    the whole lower third of the split empty beside
-									    the short copy block. `alignSelf: center` shares
-									    that void above and below the identity cluster
-									    instead of parking it under the copy. */}
-									<div className={css({ ...vStackGap6, alignSelf: 'center' })}>
-										{detailHeading}
-										<p
+			<SpatialStage>
+				<SpatialRail />
+				<GrainOverlay />
+				<main id="main">
+					<article id="portfolio-detail" aria-labelledby="portfolio-detail-heading">
+						<SpatialSection
+							station={{
+								code: 'D.00',
+								label: 'CASE',
+								no: `/ №${plateNo} — ${project.slug}`,
+							}}
+						>
+							<section
+								aria-labelledby="portfolio-detail-heading"
+								data-section="cover"
+								data-spatial-section=""
+								className={heroSectionStyle}
+							>
+								<div className={posterWrapStyle}>
+									<div className={css(rowWrapGap3)}>
+										<a
+											href="/portfolio"
 											className={css({
-												margin: '0',
-												fontFamily: 'sans',
-												fontSize: 'lg',
+												fontFamily: 'mono',
+												fontSize: 'xs',
+												letterSpacing: '0.04em',
+												textTransform: 'uppercase',
 												color: 'text.muted',
-												lineHeight: '1.6',
+												textDecoration: 'none',
+												_focusVisible: focusRing,
+												_hover: {
+													color: 'text.default',
+												},
 											})}
 										>
-											{project.summary}
-										</p>
-										{rolePeriodList}
-										<Cluster aria-label="facets" gap="2">
-											{project.facets.map((facet) => (
-												<Badge
-													key={facet}
-													tone={
-														project.pinned && facet === project.facets[0] ? 'accent' : 'neutral'
-													}
+											← Back to portfolio
+										</a>
+										{project.facets[0] ? (
+											<span aria-hidden="true" className={css(eyebrowMonoXsLoose)}>
+												· {FACET_LABEL[project.facets[0]]}
+											</span>
+										) : null}
+									</div>
+									<PosterTag>Case study — №{plateNo} / the plate</PosterTag>
+									{/* Issue #1278 — the hero is media-led: the
+									    representative work takes the 8/12 column and
+									    the identity cluster (title, role/period,
+									    facets, primary link) sits in the 4/12
+									    beside it, so the first impression is the
+									    work itself instead of a text stack with
+									    the screenshot below the fold. `Split`
+									    stacks copy-then-media below `lg`, which
+									    also keeps the document order a screen
+									    reader hears (heading before image). A
+									    project with no media keeps the plain
+									    stack — an empty 8/12 column would be a
+									    dead region, not a composition. Proposal A
+									    frames the media column as the hero plate. */}
+									{cover !== null || video !== null ? (
+										<Split gap="10">
+											{/* agy re-review (#1278): a tall portrait cover left
+											    the whole lower third of the split empty beside
+											    the short copy block. `alignSelf: center` shares
+											    that void above and below the identity cluster
+											    instead of parking it under the copy. */}
+											<div className={css({ ...vStackGap6, alignSelf: 'center' })}>
+												{detailHeading}
+												<p
+													className={css({
+														margin: '0',
+														fontFamily: 'sans',
+														fontSize: 'lg',
+														color: 'text.muted',
+														lineHeight: '1.6',
+													})}
 												>
-													{FACET_LABEL[facet] ?? facet}
-												</Badge>
-											))}
-										</Cluster>
-										{primaryLink ? (
+													{project.summary}
+												</p>
+												{rolePeriodList}
+												<Cluster aria-label="facets" gap="2">
+													{project.facets.map((facet) => (
+														<Badge
+															key={facet}
+															tone={
+																project.pinned && facet === project.facets[0] ? 'accent' : 'neutral'
+															}
+														>
+															{FACET_LABEL[facet] ?? facet}
+														</Badge>
+													))}
+												</Cluster>
+												{primaryLink ? (
+													<p
+														className={css({
+															margin: '0',
+															fontFamily: 'sans',
+															fontSize: 'md',
+														})}
+													>
+														<TextLink
+															href={primaryLink.url}
+															target="_blank"
+															rel="noopener noreferrer"
+														>
+															{LINK_LABEL[primaryLink.kind]}
+															{primaryLink.label ? ` — ${primaryLink.label}` : ''}
+														</TextLink>
+													</p>
+												) : null}
+											</div>
+											<div className={css(vStackGap6)}>
+												<div className={heroPlateWrapStyle}>
+													{cover ? (
+														<SpatialPlate
+															index={plateNo}
+															title={project.title}
+															meta={plateMeta || undefined}
+															className={plateMediaStyle}
+														>
+															<PortfolioMediaFigure media={cover} loading="eager" />
+														</SpatialPlate>
+													) : null}
+													<MeltySprite
+														strip="look"
+														width={96}
+														height={104}
+														className={heroMeltyStyle}
+													/>
+												</div>
+												{video ? <PortfolioVideoFacade video={video} /> : null}
+											</div>
+										</Split>
+									) : (
+										<>
+											{detailHeading}
 											<p
 												className={css({
 													margin: '0',
 													fontFamily: 'sans',
-													fontSize: 'md',
+													fontSize: 'lg',
+													color: 'text.muted',
+													lineHeight: '1.6',
+													maxWidth: '720px',
 												})}
 											>
-												<TextLink href={primaryLink.url} target="_blank" rel="noopener noreferrer">
-													{LINK_LABEL[primaryLink.kind]}
-													{primaryLink.label ? ` — ${primaryLink.label}` : ''}
-												</TextLink>
+												{project.summary}
 											</p>
-										) : null}
-									</div>
-									<div className={css(vStackGap6)}>
-										{cover ? <PortfolioMediaFigure media={cover} loading="eager" /> : null}
-										{video ? <PortfolioVideoFacade video={video} /> : null}
-									</div>
-								</Split>
-							) : (
-								<>
-									{detailHeading}
-									<p
+											{rolePeriodList}
+											<Cluster aria-label="facets" gap="2">
+												{project.facets.map((facet) => (
+													<Badge
+														key={facet}
+														tone={
+															project.pinned && facet === project.facets[0] ? 'accent' : 'neutral'
+														}
+													>
+														{FACET_LABEL[facet] ?? facet}
+													</Badge>
+												))}
+											</Cluster>
+											{primaryLink ? (
+												<p
+													className={css({
+														margin: '0',
+														fontFamily: 'sans',
+														fontSize: 'md',
+													})}
+												>
+													<TextLink
+														href={primaryLink.url}
+														target="_blank"
+														rel="noopener noreferrer"
+													>
+														{LINK_LABEL[primaryLink.kind]}
+														{primaryLink.label ? ` — ${primaryLink.label}` : ''}
+													</TextLink>
+												</p>
+											) : null}
+										</>
+									)}
+								</div>
+								{/* ADR-0019 §2.5 — an asset published without a
+								    rights record says so, on the page that shows
+								    the asset. */}
+								<PortfolioEvidenceNotice evidenceStatus={project.evidenceStatus} />
+							</section>
+						</SpatialSection>
+						<SpatialSection
+							station={{
+								code: 'D.01',
+								label: 'DOSSIER',
+								no: `/ ${dossierSections.filter(Boolean).length + (project.links.length > 0 ? 1 : 0)} PLATES`,
+							}}
+						>
+							{dossierSections}
+							{project.links.length > 0 ? (
+								<PageSection labelledBy="portfolio-section-links" separator tone="sunken">
+									{/* Issue #1166 — the links are SUPPORTING material: a
+									    recessed band says so without a hue. The case-study
+									    body above stays on the ground (it is the page's
+									    reading surface, and the markdown's own headings
+									    already divide it), and the related works below lift
+									    off the page as its last statement. */}
+									<SectionHeading id="portfolio-section-links" eyebrow="07" title="Links" />
+									<Stack as="ul" gap="3" className={listResetClassName}>
+										{project.links.map((link) => (
+											<li key={link.id}>
+												<a
+													href={link.url}
+													target="_blank"
+													rel="noopener noreferrer"
+													className={css({
+														display: 'inline-flex',
+														gap: '3',
+														alignItems: 'baseline',
+														// Issue #871: a URL with no break opportunity
+														// (e.g. `https://github.com/rebuildup/Aulymo_v03`)
+														// is one unbreakable run. Without these three
+														// properties the anchor's max-content width
+														// exceeds the viewport at 390px and the WHOLE
+														// document scrolls sideways (measured
+														// 410 / 390). `flexWrap` lets the label and the
+														// URL sit on separate lines; `minWidth: 0` lets
+														// the flex item shrink below its content size;
+														// `overflowWrap` supplies the break opportunity
+														// inside the URL itself.
+														flexWrap: 'wrap',
+														minWidth: '0',
+														maxWidth: '100%',
+														overflowWrap: 'anywhere',
+														fontFamily: 'sans',
+														fontSize: 'md',
+														color: 'text.accent',
+														textDecoration: 'underline',
+														textUnderlineOffset: '0.18em',
+														textDecorationThickness: '1px',
+														_focusVisible: focusRing,
+														_hover: { textDecorationThickness: '2px' },
+													})}
+												>
+													<span className={css(eyebrowMonoXs)}>{LINK_LABEL[link.kind]}</span>
+													<span>{link.label ?? link.url}</span>
+												</a>
+											</li>
+										))}
+									</Stack>
+								</PageSection>
+							) : null}
+						</SpatialSection>
+						{showAdjacent ? (
+							<SpatialSection station={{ code: 'D.02', label: 'NEXT', no: '/ ADJACENT' }}>
+								<PageSection labelledBy="portfolio-section-adjacent" separator tone="raised">
+									<nav aria-labelledby="portfolio-section-adjacent">
+										{/*
+										 * Issue #767 — no eyebrow here. The numbered
+										 * eyebrows belong to the body sections, and those
+										 * are omitted when their markdown body is empty:
+										 * an adjacent-only page showed a bare `08` with no
+										 * `01`–`07` to belong to. The number is dropped
+										 * rather than renumbered, because the visible
+										 * numbering is a property of the rendered page and
+										 * not of this fixed slot.
+										 *
+										 * The description used to name the SQL columns
+										 * (`display_order`, `updated_at`); that is the
+										 * implementation's vocabulary, not the reader's.
+										 */}
+										<SectionHeading
+											id="portfolio-section-adjacent"
+											title="隣接 project / Adjacent"
+											description="このプロジェクトの前後に並ぶ project。"
+										/>
+										<Grid
+											as="ul"
+											columns={2}
+											columnGap="6"
+											rowGap="4"
+											className={listResetClassName}
+										>
+											<li>
+												{adjacent.prev ? (
+													<a
+														href={`/portfolio/${adjacent.prev.slug}`}
+														className={adjacentPlateStyle}
+													>
+														<span className={adjacentPlateMetaStyle}>← Previous plate</span>
+														<span className={adjacentPlateTitleStyle}>{adjacent.prev.title}</span>
+													</a>
+												) : (
+													<span className={adjacentPlateSpacerStyle} aria-hidden="true">
+														← First project
+													</span>
+												)}
+											</li>
+											<li>
+												{adjacent.next ? (
+													<a
+														href={`/portfolio/${adjacent.next.slug}`}
+														className={cx(
+															adjacentPlateStyle,
+															css({ alignItems: 'flex-end', textAlign: 'right' }),
+														)}
+													>
+														<span className={adjacentPlateMetaStyle}>Next plate →</span>
+														<span className={adjacentPlateTitleStyle}>{adjacent.next.title}</span>
+													</a>
+												) : (
+													<span
+														className={cx(adjacentPlateSpacerStyle, css({ textAlign: 'right' }))}
+														aria-hidden="true"
+													>
+														Last project →
+													</span>
+												)}
+											</li>
+										</Grid>
+									</nav>
+								</PageSection>
+							</SpatialSection>
+						) : null}
+						<SpatialSection
+							station={{ code: 'D.03', label: 'INDEX', no: '/ EXIT' }}
+							className={css({ position: 'relative' })}
+						>
+							<PageSection
+								labelledBy="portfolio-detail-closing-heading"
+								rhythm="closing"
+								tone="inverse"
+								separator
+								name="index"
+							>
+								<SectionHeading
+									id="portfolio-detail-closing-heading"
+									eyebrow="Index"
+									title="目録に戻る"
+									titleEn="Back to the ledger"
+									description="この作品の前後と、公開している全作品の目録へ戻れます。"
+								>
+									<a
+										href="/portfolio"
 										className={css({
-											margin: '0',
-											fontFamily: 'sans',
-											fontSize: 'lg',
-											color: 'text.muted',
-											lineHeight: '1.6',
-											maxWidth: '720px',
+											display: 'inline-flex',
+											alignItems: 'center',
+											gap: '2',
+											padding: '3',
+											paddingInline: '5',
+											backgroundColor: 'accent.solid',
+											color: 'accent.onSolid',
+											fontFamily: 'mono',
+											fontSize: 'sm',
+											letterSpacing: '0.08em',
+											textTransform: 'uppercase',
+											textDecoration: 'none',
+											_focusVisible: focusRing,
 										})}
 									>
-										{project.summary}
-									</p>
-									{rolePeriodList}
-									<Cluster aria-label="facets" gap="2">
-										{project.facets.map((facet) => (
-											<Badge
-												key={facet}
-												tone={project.pinned && facet === project.facets[0] ? 'accent' : 'neutral'}
-											>
-												{FACET_LABEL[facet] ?? facet}
-											</Badge>
-										))}
-									</Cluster>
-									{primaryLink ? (
-										<p
-											className={css({
-												margin: '0',
-												fontFamily: 'sans',
-												fontSize: 'md',
-											})}
-										>
-											<TextLink href={primaryLink.url} target="_blank" rel="noopener noreferrer">
-												{LINK_LABEL[primaryLink.kind]}
-												{primaryLink.label ? ` — ${primaryLink.label}` : ''}
-											</TextLink>
-										</p>
-									) : null}
-								</>
-							)}
-						</div>
-						{/* ADR-0019 §2.5 — an asset published without a
-							    rights record says so, on the page that shows
-							    the asset. */}
-						<PortfolioEvidenceNotice evidenceStatus={project.evidenceStatus} />
-					</PageSection>
-					{SECTION_DEFINITIONS.map((section) => {
-						const body = project[section.field];
-						if (!body || body.trim() === '') return null;
-						return (
-							<PageSection
-								key={section.id}
-								labelledBy={`portfolio-section-${section.id}`}
-								separator
-								name="prose"
-							>
-								{/* Issue #1149 — the markdown body sections are the
-								    PROSE sections the composition contract's
-								    CL-11 exemption is scoped to. Naming them
-								    makes the exemption exact: the hero, the
-								    links section and the adjacent-works section
-								    are still judged. */}
-								<SectionHeading
-									id={`portfolio-section-${section.id}`}
-									eyebrow={section.eyebrow}
-									title={section.title}
-								/>
-								<PortfolioMarkdown source={body} />
+										Portfolio index →
+									</a>
+								</SectionHeading>
 							</PageSection>
-						);
-					})}
-					{project.links.length > 0 ? (
-						<PageSection labelledBy="portfolio-section-links" separator tone="sunken">
-							{/* Issue #1166 — the links are SUPPORTING material: a
-							    recessed band says so without a hue. The case-study
-							    body above stays on the ground (it is the page's
-							    reading surface, and the markdown's own headings
-							    already divide it), and the related works below lift
-							    off the page as its last statement. */}
-							<SectionHeading id="portfolio-section-links" eyebrow="07" title="Links" />
-							<Stack as="ul" gap="3" className={listResetClassName}>
-								{project.links.map((link) => (
-									<li key={link.id}>
-										<a
-											href={link.url}
-											target="_blank"
-											rel="noopener noreferrer"
-											className={css({
-												display: 'inline-flex',
-												gap: '3',
-												alignItems: 'baseline',
-												// Issue #871: a URL with no break opportunity
-												// (e.g. `https://github.com/rebuildup/Aulymo_v03`)
-												// is one unbreakable run. Without these three
-												// properties the anchor's max-content width
-												// exceeds the viewport at 390px and the WHOLE
-												// document scrolls sideways (measured
-												// 410 / 390). `flexWrap` lets the label and the
-												// URL sit on separate lines; `minWidth: 0` lets
-												// the flex item shrink below its content size;
-												// `overflowWrap` supplies the break opportunity
-												// inside the URL itself.
-												flexWrap: 'wrap',
-												minWidth: '0',
-												maxWidth: '100%',
-												overflowWrap: 'anywhere',
-												fontFamily: 'sans',
-												fontSize: 'md',
-												color: 'text.accent',
-												textDecoration: 'underline',
-												textUnderlineOffset: '0.18em',
-												textDecorationThickness: '1px',
-												_focusVisible: focusRing,
-												_hover: { textDecorationThickness: '2px' },
-											})}
-										>
-											<span className={css(eyebrowMonoXs)}>{LINK_LABEL[link.kind]}</span>
-											<span>{link.label ?? link.url}</span>
-										</a>
-									</li>
-								))}
-							</Stack>
-						</PageSection>
-					) : null}
-					{showAdjacent ? (
-						<PageSection labelledBy="portfolio-section-adjacent" separator tone="raised">
-							<nav aria-labelledby="portfolio-section-adjacent">
-								{/*
-								 * Issue #767 — no eyebrow here. The numbered
-								 * eyebrows belong to the body sections, and those
-								 * are omitted when their markdown body is empty:
-								 * an adjacent-only page showed a bare `08` with no
-								 * `01`–`07` to belong to. The number is dropped
-								 * rather than renumbered, because the visible
-								 * numbering is a property of the rendered page and
-								 * not of this fixed slot.
-								 *
-								 * The description used to name the SQL columns
-								 * (`display_order`, `updated_at`); that is the
-								 * implementation's vocabulary, not the reader's.
-								 */}
-								<SectionHeading
-									id="portfolio-section-adjacent"
-									title="隣接 project / Adjacent"
-									description="このプロジェクトの前後に並ぶ project。"
-								/>
-								<Grid as="ul" columns={2} columnGap="6" rowGap="4" className={listResetClassName}>
-									<li>
-										{adjacent.prev ? (
-											<a
-												href={`/portfolio/${adjacent.prev.slug}`}
-												className={css({
-													display: 'flex',
-													flexDirection: 'column',
-													gap: '2',
-													paddingBlock: '4',
-													color: 'text.default',
-													textDecoration: 'none',
-													_focusVisible: {
-														outline: '2px solid {colors.border.focus}',
-														outlineOffset: '4px',
-														borderRadius: '2px',
-													},
-													_hover: {
-														textDecoration: 'underline',
-													},
-												})}
-											>
-												<span aria-hidden="true" className={css(eyebrowMonoXsLoose)}>
-													← Previous
-												</span>
-												<span
-													className={css({
-														fontFamily: 'sans',
-														fontSize: 'md',
-														fontWeight: '600',
-														color: 'text.default',
-														lineHeight: '1.4',
-													})}
-												>
-													{adjacent.prev.title}
-												</span>
-											</a>
-										) : (
-											<span
-												aria-hidden="true"
-												className={css({
-													display: 'block',
-													paddingBlock: '4',
-													fontFamily: 'mono',
-													fontSize: 'xs',
-													letterSpacing: '0.06em',
-													textTransform: 'uppercase',
-													color: 'text.muted',
-												})}
-											>
-												← First project
-											</span>
-										)}
-									</li>
-									<li>
-										{adjacent.next ? (
-											<a
-												href={`/portfolio/${adjacent.next.slug}`}
-												className={css({
-													display: 'flex',
-													flexDirection: 'column',
-													gap: '2',
-													paddingBlock: '4',
-													color: 'text.default',
-													textDecoration: 'none',
-													textAlign: 'right',
-													_focusVisible: {
-														outline: '2px solid {colors.border.focus}',
-														outlineOffset: '4px',
-														borderRadius: '2px',
-													},
-													_hover: {
-														textDecoration: 'underline',
-													},
-												})}
-											>
-												<span aria-hidden="true" className={css(eyebrowMonoXsLoose)}>
-													Next →
-												</span>
-												<span
-													className={css({
-														fontFamily: 'sans',
-														fontSize: 'md',
-														fontWeight: '600',
-														color: 'text.default',
-														lineHeight: '1.4',
-													})}
-												>
-													{adjacent.next.title}
-												</span>
-											</a>
-										) : (
-											<span
-												aria-hidden="true"
-												className={css({
-													display: 'block',
-													paddingBlock: '4',
-													fontFamily: 'mono',
-													fontSize: 'xs',
-													letterSpacing: '0.06em',
-													textTransform: 'uppercase',
-													color: 'text.muted',
-													textAlign: 'right',
-												})}
-											>
-												Last project →
-											</span>
-										)}
-									</li>
-								</Grid>
-							</nav>
-						</PageSection>
-					) : null}
-				</article>
-			</main>
+						</SpatialSection>
+					</article>
+				</main>
+			</SpatialStage>
 		</>
 	);
 }

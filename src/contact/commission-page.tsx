@@ -74,88 +74,112 @@ export function CommissionPage() {
 			<header className={cx(sheet, css({ paddingBlock: { base: '14', lg: '22' } }))}>
 				<Container>
 					<span className={sheetTag}>SHT.00 / INTAKE — SUSPENDED</span>
-					<div
-						className={css({
-							display: 'grid',
-							gridTemplateColumns: { base: '1fr', lg: '7fr 5fr' },
-							gap: { base: '8', lg: '12' },
-							alignItems: 'end',
-							marginBlockStart: '6',
-						})}
-					>
-						<div>
-							<p className={css({ ...noteMonoSm, margin: '0' })}>my-web-2026 · /commission</p>
-							<h1
-								id="commission-hero-title"
-								lang="ja"
-								className={css(pageTitleFlush, {
-									marginBlockStart: '4',
-									fontSize: { base: '3xl', lg: '5xl' },
-								})}
-							>
-								制作依頼 / Commission{' '}
-								<span
-									className={css({ fontFamily: 'mono', fontSize: '0.4em', color: 'text.muted' })}
-								>
-									/ INTAKE LEDGER
-								</span>
-							</h1>
-							<p
-								lang="ja"
-								className={css(ledeSansLg, {
-									marginBlockStart: '6',
-									maxWidth: '34rem',
-									textWrap: 'pretty',
-								})}
-							>
-								Web 開発・アプリケーション開発・映像制作の依頼についての案内です。
-							</p>
-							<Cluster gap="2" className={css({ marginBlockStart: '6' })}>
-								<Badge>Web 開発</Badge>
-								<Badge>アプリケーション開発</Badge>
-								<Badge>映像制作</Badge>
-							</Cluster>
-						</div>
-						<div className={cx(panel, css({ padding: '6' }))} data-testid="commission-status">
-							<p
-								className={css({
-									display: 'flex',
-									alignItems: 'center',
-									gap: '3',
-									margin: '0',
-									fontFamily: 'sans',
-									fontSize: 'lg',
-									fontWeight: '600',
-									color: 'text.default',
-								})}
-							>
-								<StateMark kind="degraded" size="sm" />
-								現在、制作依頼の受付は休止しています。
-							</p>
-							<p
-								lang="ja"
-								className={css({
-									margin: '3 0 0',
-									fontFamily: 'sans',
-									fontSize: 'md',
-									lineHeight: '1.6',
-									color: 'text.muted',
-									maxWidth: '30rem',
-								})}
-							>
-								以下は依頼内容の案内です。受付を再開した場合は、このページと
-								<TextLink href="/contact">/contact</TextLink>
-								の掲載 channel
-								でお知らせします。休止中のため、依頼フォームや料金表は公開していません。
-								依頼を検討する際の実績は
-								<TextLink href="/portfolio">/portfolio</TextLink>
-								で確認できます。
-							</p>
-							<p className={css({ ...noteMonoSm, margin: '4 0 0', fontFamily: 'mono' })}>
-								STATUS: SUSPENDED
-							</p>
-						</div>
+					<div className={css({ marginBlockStart: '6' })}>
+						<p className={css({ ...noteMonoSm, margin: '0' })}>my-web-2026 · /commission</p>
+						<h1
+							id="commission-hero-title"
+							lang="ja"
+							className={css(pageTitleFlush, {
+								marginBlockStart: '4',
+								fontSize: { base: '3xl', lg: '5xl' },
+							})}
+						>
+							制作依頼 / Commission{' '}
+							<span className={css({ fontFamily: 'mono', fontSize: '0.4em', color: 'text.muted' })}>
+								/ INTAKE LEDGER
+							</span>
+						</h1>
+						<p
+							lang="ja"
+							className={css(ledeSansLg, {
+								marginBlockStart: '6',
+								maxWidth: '34rem',
+								textWrap: 'pretty',
+							})}
+						>
+							Web 開発・アプリケーション開発・映像制作の依頼についての案内です。
+						</p>
+						<Cluster gap="2" className={css({ marginBlockStart: '6' })}>
+							<Badge>Web 開発</Badge>
+							<Badge>アプリケーション開発</Badge>
+							<Badge>映像制作</Badge>
+						</Cluster>
 					</div>
+					{/* The intake record runs full-measure under the title —
+					    status, channels and references as ledger rows, not a
+					    side panel. */}
+					<dl
+						className={cx(panel, css({ marginBlockStart: '10', padding: '0' }))}
+						data-testid="commission-status"
+					>
+						<div
+							className={css({
+								display: 'grid',
+								gridTemplateColumns: { base: '1fr', md: '10rem 1fr' },
+								gap: { base: '2', md: '8' },
+								padding: '5',
+								borderBottomWidth: '1px',
+								borderBottomStyle: 'solid',
+								borderBottomColor: 'border.subtle',
+							})}
+						>
+							<dt className={css({ ...noteMonoSm, fontFamily: 'mono' })}>STATUS</dt>
+							<dd className={css({ margin: '0' })}>
+								<p
+									className={css({
+										display: 'flex',
+										alignItems: 'center',
+										gap: '3',
+										margin: '0',
+										fontFamily: 'sans',
+										fontSize: 'lg',
+										fontWeight: '600',
+										color: 'text.default',
+									})}
+								>
+									<StateMark kind="degraded" size="sm" />
+									現在、制作依頼の受付は休止しています。
+								</p>
+								<p className={css({ ...noteMonoSm, margin: '3 0 0', fontFamily: 'mono' })}>
+									INTAKE FLAG: SUSPENDED
+								</p>
+							</dd>
+						</div>
+						<div
+							className={css({
+								display: 'grid',
+								gridTemplateColumns: { base: '1fr', md: '10rem 1fr' },
+								gap: { base: '2', md: '8' },
+								padding: '5',
+								borderBottomWidth: '1px',
+								borderBottomStyle: 'solid',
+								borderBottomColor: 'border.subtle',
+							})}
+						>
+							<dt className={css({ ...noteMonoSm, fontFamily: 'mono' })}>NOTE</dt>
+							<dd className={css({ margin: '0' })}>
+								<p
+									lang="ja"
+									className={css({
+										margin: '0',
+										fontFamily: 'sans',
+										fontSize: 'md',
+										lineHeight: '1.6',
+										color: 'text.muted',
+										maxWidth: '46rem',
+									})}
+								>
+									以下は依頼内容の案内です。受付を再開した場合は、このページと
+									<TextLink href="/contact">/contact</TextLink>
+									の掲載 channel
+									でお知らせします。休止中のため、依頼フォームや料金表は公開していません。
+									依頼を検討する際の実績は
+									<TextLink href="/portfolio">/portfolio</TextLink>
+									で確認できます。
+								</p>
+							</dd>
+						</div>
+					</dl>
 				</Container>
 			</header>
 

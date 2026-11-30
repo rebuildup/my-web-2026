@@ -349,13 +349,18 @@ function ToolCounts({
 	/* The two rows are written out, not mapped: the catalogue split is a
 	   fixed pair, and C-8 counts every map call in this file against the
 	   enumeration allowlist. */
+	/* The instrument bar: the shelf's counts read as a row of gauge
+	   cells across the full measure — the sheet's first datum, not a
+	   margin note. */
 	return (
 		<dl
 			className={css({
 				display: 'flex',
-				flexDirection: 'column',
-				gap: '2',
 				margin: '0',
+				borderWidth: '1px',
+				borderStyle: 'solid',
+				borderColor: 'border.strong',
+				backgroundColor: 'bg.surface',
 			})}
 		>
 			<CountRow label="Available" count={available.length} />
@@ -378,10 +383,15 @@ function CountRow({
 				alignItems: 'baseline',
 				justifyContent: 'space-between',
 				gap: '4',
-				paddingBlock: '2',
-				borderBottomWidth: '1px',
-				borderBottomStyle: 'solid',
-				borderBottomColor: 'border.subtle',
+				flex: '1 1 0',
+				minWidth: '0',
+				padding: '3',
+				paddingInline: '4',
+				'&:not(:first-child)': {
+					borderInlineStartWidth: '1px',
+					borderInlineStartStyle: 'solid',
+					borderInlineStartColor: 'border.subtle',
+				},
 			})}
 		>
 			<dt
@@ -442,7 +452,7 @@ function ToolPreviewBand({
 	if (items.length === 0) return null;
 	return (
 		<div className={css({ marginBlockStart: '10' })}>
-			<p className={css({ ...noteMonoSm, margin: '0' })}>Previews</p>
+			<p className={css({ ...noteMonoSm, margin: '0' })}>Specimen strip — captures on file</p>
 			<Grid
 				as="ul"
 				columns={3}
@@ -520,7 +530,12 @@ function ToolsIndexRoute() {
 			    be faked), so a Tool without a preview simply does not
 			    appear here — its card below still does. */}
 				<PageSection rhythm="hero" labelledBy="tools-hero-title">
-					<p className={css(noteMonoSm)}>Tools</p>
+					{/* The instrument bar leads the sheet: shelf counts are
+					    the first datum, then the station title and lede. */}
+					<div className={css({ marginBlockEnd: '10' })}>
+						<ToolCounts available={available} planned={planned} />
+					</div>
+					<p className={css(noteMonoSm)}>Tools — SHT.00</p>
 					<h1 id="tools-hero-title" className={css({ ...pageTitleFlush, marginBlockStart: '4' })}>
 						ツール
 					</h1>
@@ -528,9 +543,6 @@ function ToolsIndexRoute() {
 						ブラウザだけで動く小さなツールを、開けるものと準備中のものに分けて並べています。各ツールは独立した
 						repository で開発し、同じ origin から配信しています。
 					</p>
-					<div className={css({ marginBlockStart: '8', maxWidth: '20rem' })}>
-						<ToolCounts available={available} planned={planned} />
-					</div>
 					<ToolPreviewBand available={available} />
 				</PageSection>
 				{available.length === 0 && planned.length === 0 ? (

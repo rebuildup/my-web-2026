@@ -96,16 +96,16 @@ export function DesignSystemPage({ tokenData }: { tokenData: DesignSystemTokenDa
 		<>
 			<Hero tokenData={tokenData} />
 			<main id="design-system-main">
+				<ImageSection />
+				<StatusSection />
+				<InteractiveSection />
+				<TableCodeSection />
+				<CjkSection />
 				<ColorSection tokenData={tokenData} />
 				<TypographySection />
 				<SpacingSection />
 				<SurfaceSection />
 				<ToneMatrix />
-				<InteractiveSection />
-				<StatusSection />
-				<ImageSection />
-				<CjkSection />
-				<TableCodeSection />
 				<CompositionSection />
 			</main>
 		</>
@@ -302,16 +302,16 @@ function FieldPlate({ tokenData }: { tokenData: DesignSystemTokenData }) {
  * band). Numbers match the eyebrow numbering where one exists.
  */
 const SECTION_INDEX: readonly { readonly href: string; readonly label: string }[] = [
-	{ href: '#design-system-color', label: '01 Color' },
-	{ href: '#design-system-typography', label: '02 Typography' },
-	{ href: '#design-system-spacing', label: '03 Spacing' },
-	{ href: '#design-system-surface', label: '04 Surface' },
-	{ href: '#tone-matrix-ground', label: '05 Tone matrix' },
-	{ href: '#design-system-states', label: '06 Interactive' },
-	{ href: '#design-system-status', label: '07 Status' },
-	{ href: '#design-system-image', label: '08 Image / CLS' },
-	{ href: '#design-system-cjk', label: '09 CJK' },
-	{ href: '#design-system-table-code', label: '10 Table & code' },
+	{ href: '#design-system-image', label: '01 Image / CLS' },
+	{ href: '#design-system-status', label: '02 Status' },
+	{ href: '#design-system-states', label: '03 Interactive' },
+	{ href: '#design-system-table-code', label: '04 Table & code' },
+	{ href: '#design-system-cjk', label: '05 CJK' },
+	{ href: '#design-system-color', label: '06 Color' },
+	{ href: '#design-system-typography', label: '07 Typography' },
+	{ href: '#design-system-spacing', label: '08 Spacing' },
+	{ href: '#design-system-surface', label: '09 Surface' },
+	{ href: '#tone-matrix-ground', label: '10 Tone matrix' },
 	{ href: '#design-system-composition', label: '11 Composition' },
 ];
 
@@ -397,7 +397,7 @@ function ColorSection({ tokenData }: { tokenData: DesignSystemTokenData }) {
 		<PageSection labelledBy="design-system-color" separator>
 			<SectionHeading
 				id="design-system-color"
-				eyebrow="01 — Color"
+				eyebrow="06 — Color"
 				title="色 / Colour as surface"
 				description="色はモノクロの地の上にだけ載ります。分類は語・形・位置が担い、色面の文字は色ではなく地の墨（mono.ink）です。状態は分類色を借り、操作は墨です。"
 				variant="spread"
@@ -413,7 +413,7 @@ function TypographySection() {
 		<PageSection labelledBy="design-system-typography" separator>
 			<SectionHeading
 				id="design-system-typography"
-				eyebrow="02 — Typography"
+				eyebrow="07 — Typography"
 				title="組版 / Type scale"
 				description="heading (Zen Kaku Gothic New) / body (Noto Sans JP) / mono (JetBrains Mono) を text.xs〜text.2xl の scale で並べます。"
 				variant="spread"
@@ -429,7 +429,7 @@ function SpacingSection() {
 		<PageSection labelledBy="design-system-spacing" separator>
 			<SectionHeading
 				id="design-system-spacing"
-				eyebrow="03 — Spacing"
+				eyebrow="08 — Spacing"
 				title="余白 / Whitespace scale"
 				description="editorial の余白は ≈1.618x で段階を刻みます。 左端は固定のラベル列で揃え、バーは塗りの幅だけで示します。"
 				variant="spread"
@@ -445,7 +445,7 @@ function SurfaceSection() {
 		<PageSection labelledBy="design-system-surface" separator>
 			<SectionHeading
 				id="design-system-surface"
-				eyebrow="04 — Surface"
+				eyebrow="09 — Surface"
 				title="面 / Surface treatments"
 				description="bg.canvas / bg.surface / accent.surface の三段を、border ではなく塗りの差だけで区別して示します。"
 				variant="spread"
@@ -461,7 +461,7 @@ function InteractiveSection() {
 		<PageSection labelledBy="design-system-states" separator>
 			<SectionHeading
 				id="design-system-states"
-				eyebrow="05 — Interactive"
+				eyebrow="03 — Interactive"
 				title="状態 / Default · Hover · Focus · Pressed"
 				description="primary / secondary / link / button の四系統で、 default / hover / pressed / focus の状態差を semantic token だけで読みます。secondary は border を持たず、塗りと反転で示します。"
 				variant="spread"
@@ -478,7 +478,7 @@ function StatusSection() {
 		<PageSection labelledBy="design-system-status" separator>
 			<SectionHeading
 				id="design-system-status"
-				eyebrow="06 — Status"
+				eyebrow="02 — Status"
 				title="識別子 / Status & category marks"
 				description="状態は形（StateMark）と語で示し、色では示しません。状態を示す色トークンはなく、印は見出しの墨（text.default）を継承します（Issue #887）。分類は design / code / writing / tool の 4 形と語で示し、色は 8px の印だけに載せます。"
 				variant="spread"
@@ -494,7 +494,7 @@ function ImageSection() {
 		<PageSection labelledBy="design-system-image" separator>
 			<SectionHeading
 				id="design-system-image"
-				eyebrow="07 — Image"
+				eyebrow="01 — Image"
 				title="画像 / CLS fixture"
 				description="Issue #486 の計測面。実運用の PortfolioMediaFigure を固定データで描画し、width/height・loading=lazy・placeholder の枠予約を E2E で実測する（e2e/image-cls.spec.ts、証跡は docs/verification/perf/images-cls-fixture.webp）。"
 				variant="spread"
@@ -519,7 +519,7 @@ function CjkSection() {
 		<PageSection labelledBy="design-system-cjk" separator>
 			<SectionHeading
 				id="design-system-cjk"
-				eyebrow="08 — CJK line-break"
+				eyebrow="05 — CJK line-break"
 				title="禁則処理 / Line breaking"
 				description="ja / zh-Hans / zh-Hant / ko の見出しと本文を 3 段階の opt-in（出荷状態 → lang のみ → lang + CJK タイポグラフィ）で並べます。表示用の検証文言であり、公開コピーの推敲ではありません。幅を狭くして禁則と折り返しの実挙動を確認してください。"
 				variant="spread"
@@ -535,7 +535,7 @@ function TableCodeSection() {
 		<PageSection labelledBy="design-system-table-code" separator>
 			<SectionHeading
 				id="design-system-table-code"
-				eyebrow="09 — table & code"
+				eyebrow="04 — table & code"
 				title="表とコードブロックの読みやすさ"
 				description="Issue #407 の fixture です。caption と scope 付きヘッダーセルで表構造を伝え、横スクロールはコンポーネント内部に閉じ込め、スクロール領域はキーボードから到達できます。正常 / 空 / 失敗 / 縮小表示の 4 状態をそのまま再現します。"
 				variant="spread"

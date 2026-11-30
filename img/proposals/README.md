@@ -20,8 +20,10 @@ Goal 正本: `docs/visual/three-design-proposals-goal-2026.md`（PR #1400 / comm
 - `<proposal>/first-view/` — 各条件の viewport 相当を上端から切り出した原寸 first-view（WebP）。
 - `<proposal>/shots/` — full-page PNG を 16,000px ごとに分割したものの WebP 版（`--partN`）。
 - `<proposal>/contact-sheet-{desktop,mobile}-{light,dark}.webp` — 案ごとの first-view contact sheet。
-- `<proposal>/manifest.json` — 撮影条件・commit・ファイル一覧。
-- `videos/` — Home / Portfolio の実スクロール録画（通常モーション、desktop 1440×900）。
+- `<proposal>/manifest.json` — 撮影条件・commit・ファイル一覧（`recapturedAt`/`recaptureNote` 参照）。
+- `videos/` — Home / Portfolio の実スクロール録画（通常モーション、desktop 1280×800、WebM）。
+- `consent/<proposal>/consent-first-visit--{desktop,mobile}-light.png` — **初回訪問（同意未選択）状態**の記録。AC-06.2 の「初回同意表示は別に記録」に対応。
+- `comparison.md` — 採用判断用の比較資料（AC-06.6）。強み/弱み/訴求/運用負担/推奨。
 
 ## 撮影条件（全案共通）
 
@@ -62,7 +64,8 @@ Goal 正本: `docs/visual/three-design-proposals-goal-2026.md`（PR #1400 / comm
 
 ## 残リスク / 未実施
 
+- **初回撮影での `/media/*` 一時障害**: 初回マトリクス撮影中に media endpoint が断続的に 500 を返し、`/`, `/portfolio`, `/portfolio/aulymo-v03`, `/activity`, `/now` の一部静止画で作品画像が未描画だった。画像を含む5ルートは全対象で再撮影済み（`{a2,b2,c2,baseline2}` → curated へ反映、manifest に `recaptureNote`）。画像非含有ルート（/about, /tools 等 10 面）は初回撮影のまま。再撮影分は画像 decode を確認済み。
 - 全量 `vitest run` の再実行（修正後の完全グリーン確認）は未実施。
 - モバイル実機・支援技術（スクリーンリーダー実走）は未実施。a11y は既存契約テスト + reduced-motion 静止画で代替。
 - 性能計測（LCP/CLS の定量値）は未計測 — 3 案とも同一データ・同一素材で、構造差は CSS/DOM のみ。
-- 動画は Home / Portfolio の desktop スクロール 2 本/案。全ルート・全入力操作の録画は未実施（AC-05 の主要経路はカバー、残りは静止画マトリクスで補完）。
+- 動画は Home / Portfolio の desktop スクロール 2 本/案。全ルート・全入力操作の録画は未実施（AC-05 の主要経路はカバー、残りは静止画マトリクスで補完）。mobile 動画・baseline 動画は未実施。

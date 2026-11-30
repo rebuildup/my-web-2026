@@ -1756,5 +1756,7 @@
    "viewport": "mobile",
    "scheme": "light"
   }
- ]
+ ],
+ "recapturedAt": "2026-11-30T03:48:47.356991+00:00",
+ "recaptureNote": "Routes /, /portfolio, /portfolio/aulymo-v03, /activity, /now re-captured after transient /media/* 500s during the first pass; images verified loading."
 }

@@ -99,27 +99,26 @@ function StackAtlas({ sections }: { readonly sections: readonly StackSectionView
 					key={section.id}
 					data-testid={`stack-atlas-${section.id}`}
 					className={css({
-						paddingBlock: '4',
+						paddingBlock: '5',
 						borderBlockEndWidth: '1px',
 						borderBlockEndStyle: 'solid',
 						borderBlockEndColor: 'border.subtle',
 					})}
 				>
-					{/* The head row is the shared `Cluster` at baseline —
-					    number · title · EN label · count — not a hand-rolled
-					    flex literal (C-7). */}
 					<Cluster gap="3" align="baseline">
 						<span
-							aria-hidden="true"
 							className={css({
-								fontFamily: 'mono',
-								fontSize: 'xs',
-								fontVariantNumeric: 'tabular-nums',
-								color: 'text.muted',
-								minWidth: '3ch',
+								...noteMonoSm,
+								borderWidth: '1px',
+								borderStyle: 'solid',
+								borderColor: 'border.strong',
+								borderRadius: 'lg',
+								paddingInline: '3',
+								paddingBlock: '1',
+								letterSpacing: '0.12em',
 							})}
 						>
-							{String(index + 1).padStart(2, '0')}
+							ROOM {String(index + 1).padStart(2, '0')}
 						</span>
 						<TextLink href={`#stack-section-${section.id}`} className={css({ fontWeight: '600' })}>
 							<span>{section.title}</span>
@@ -143,23 +142,23 @@ function StackAtlas({ sections }: { readonly sections: readonly StackSectionView
 								color: 'text.muted',
 							})}
 						>
-							{section.items.length} 件
+							{section.items.length} EXHIBITS
 						</span>
 					</Cluster>
 					<p
 						className={css({
 							margin: '0',
-							marginBlockStart: '2',
-							marginInlineStart: '5ch',
-							fontFamily: 'mono',
-							fontSize: 'xs',
-							lineHeight: '1.9',
+							marginBlockStart: '3',
+							marginInlineStart: '0',
+							fontFamily: 'sans',
+							fontSize: 'sm',
+							lineHeight: '2',
 							color: 'text.muted',
 						})}
 					>
 						{section.items.map((item, itemIndex) => (
 							<span key={item.id}>
-								{itemIndex > 0 ? <span aria-hidden="true"> · </span> : null}
+								{itemIndex > 0 ? <span aria-hidden="true"> — </span> : null}
 								{item.name}
 							</span>
 						))}

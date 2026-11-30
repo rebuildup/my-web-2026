@@ -40,6 +40,9 @@ import { VenueRoom } from '../../editorial/venue/floor-plan';
 const hall = css({
 	position: 'relative',
 	paddingBlock: { base: '14', lg: '24' },
+	// The entrance hall runs full-measure, so on wide viewports its
+	// wall text must clear the fixed floor plan card on the left.
+	paddingInlineStart: { base: '0', lg: '12rem' },
 });
 
 const wallText = css({ maxWidth: '44rem' });

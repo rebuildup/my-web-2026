@@ -184,186 +184,10 @@ export function CommissionPage() {
 			</header>
 
 			<main id="main">
-				{/* SHT.01 — service spec sheets */}
-				<section className={sheet} aria-labelledby="commission-services-heading">
-					<Container>
-						<span className={sheetTag}>SHT.01 / SERVICES</span>
-						<div
-							className={css({
-								display: 'grid',
-								gridTemplateColumns: { base: '1fr', lg: '3fr 9fr' },
-								gap: { base: '6', lg: '10' },
-								marginBlockStart: '6',
-							})}
-						>
-							<div>
-								<p className={css({ ...noteMonoSm, margin: '0' })}>01</p>
-								<h2
-									id="commission-services-heading"
-									className={css(pageTitleFlush, {
-										marginBlockStart: '3',
-										fontSize: { base: '2xl', lg: '3xl' },
-									})}
-								>
-									依頼できる内容
-								</h2>
-							</div>
-							<div
-								className={css({
-									display: 'grid',
-									gridTemplateColumns: { base: '1fr', md: 'repeat(2, 1fr)' },
-									gap: '5',
-								})}
-							>
-								{COMMISSION_SERVICE_GROUPS.map((group) => (
-									<div key={group.id} className={cx(panel, css({ padding: '5' }))}>
-										<h3
-											className={css({
-												margin: '0 0 4',
-												fontFamily: 'heading',
-												fontSize: 'lg',
-												fontWeight: '700',
-												color: 'text.default',
-											})}
-										>
-											{group.title}
-											<span lang="en" className={css({ color: 'text.muted', fontSize: 'sm' })}>
-												{' '}
-												/ {group.titleEn}
-											</span>
-										</h3>
-										<Stack as="ul" gap="3" className={cx(listResetClassName)}>
-											{group.services.map((service) => (
-												<li
-													key={service.title}
-													className={css({
-														borderTopWidth: '1px',
-														borderTopStyle: 'solid',
-														borderTopColor: 'border.subtle',
-														paddingBlockStart: '3',
-													})}
-												>
-													<div
-														className={css({
-															fontFamily: 'sans',
-															fontSize: 'md',
-															fontWeight: '600',
-															color: 'text.default',
-														})}
-													>
-														{service.title}
-													</div>
-													{service.description ? (
-														<p
-															className={css({
-																margin: '1 0 0',
-																fontFamily: 'sans',
-																fontSize: 'sm',
-																color: 'text.muted',
-															})}
-														>
-															{service.description}
-														</p>
-													) : null}
-													{service.items ? (
-														<Stack
-															as="ul"
-															gap="1"
-															className={cx(listResetClassName, css({ marginBlockStart: '2' }))}
-														>
-															{service.items.map((item) => (
-																<li key={item} className={css(noteSansSmBare)}>
-																	{item}
-																</li>
-															))}
-														</Stack>
-													) : null}
-												</li>
-											))}
-										</Stack>
-									</div>
-								))}
-							</div>
-						</div>
-					</Container>
-				</section>
-
-				{/* SHT.02 — sequence log */}
-				<section className={sheet} aria-labelledby="commission-process-heading">
-					<Container>
-						<span className={sheetTag}>SHT.02 / PROCESS</span>
-						<div
-							className={css({
-								display: 'grid',
-								gridTemplateColumns: { base: '1fr', lg: '3fr 9fr' },
-								gap: { base: '6', lg: '10' },
-								marginBlockStart: '6',
-							})}
-						>
-							<div>
-								<p className={css({ ...noteMonoSm, margin: '0' })}>02</p>
-								<h2
-									id="commission-process-heading"
-									className={css(pageTitleFlush, {
-										marginBlockStart: '3',
-										fontSize: { base: '2xl', lg: '3xl' },
-									})}
-								>
-									依頼の流れ
-								</h2>
-							</div>
-							<ol
-								className={css({ listStyle: 'none', margin: '0', padding: '0', maxWidth: '46rem' })}
-							>
-								{COMMISSION_STEPS.map((step) => (
-									<li
-										key={step.step}
-										className={css({
-											display: 'grid',
-											gridTemplateColumns: '3.5rem 1fr',
-											gap: '4',
-											paddingBlock: '4',
-											borderTopWidth: '1px',
-											borderTopStyle: 'solid',
-											borderTopColor: 'border.subtle',
-										})}
-									>
-										<span className={cx(readout, css({ fontSize: 'xl', color: 'text.muted' }))}>
-											{step.step}
-										</span>
-										<div>
-											<div
-												className={css({
-													fontFamily: 'sans',
-													fontSize: 'md',
-													fontWeight: '600',
-													color: 'text.default',
-												})}
-											>
-												{step.title}
-											</div>
-											<p
-												className={css({
-													margin: '1 0 0',
-													fontFamily: 'sans',
-													fontSize: 'sm',
-													color: 'text.muted',
-												})}
-											>
-												{step.description}
-											</p>
-										</div>
-									</li>
-								))}
-							</ol>
-						</div>
-					</Container>
-				</section>
-
-				{/* SHT.03 — appendix: requirements + software */}
+				{/* SHT.01 — appendix: requirements + software */}
 				<section className={sheet} aria-labelledby="commission-requirements-heading">
 					<Container>
-						<span className={sheetTag}>SHT.03 / APPENDIX</span>
+						<span className={sheetTag}>SHT.01 / APPENDIX</span>
 						<div
 							className={css({
 								display: 'grid',
@@ -476,6 +300,182 @@ export function CommissionPage() {
 									</div>
 								</div>
 							</div>
+						</div>
+					</Container>
+				</section>
+
+				{/* SHT.02 — service spec sheets */}
+				<section className={sheet} aria-labelledby="commission-services-heading">
+					<Container>
+						<span className={sheetTag}>SHT.02 / SERVICES</span>
+						<div
+							className={css({
+								display: 'grid',
+								gridTemplateColumns: { base: '1fr', lg: '3fr 9fr' },
+								gap: { base: '6', lg: '10' },
+								marginBlockStart: '6',
+							})}
+						>
+							<div>
+								<p className={css({ ...noteMonoSm, margin: '0' })}>01</p>
+								<h2
+									id="commission-services-heading"
+									className={css(pageTitleFlush, {
+										marginBlockStart: '3',
+										fontSize: { base: '2xl', lg: '3xl' },
+									})}
+								>
+									依頼できる内容
+								</h2>
+							</div>
+							<div
+								className={css({
+									display: 'grid',
+									gridTemplateColumns: { base: '1fr', md: 'repeat(2, 1fr)' },
+									gap: '5',
+								})}
+							>
+								{COMMISSION_SERVICE_GROUPS.map((group) => (
+									<div key={group.id} className={cx(panel, css({ padding: '5' }))}>
+										<h3
+											className={css({
+												margin: '0 0 4',
+												fontFamily: 'heading',
+												fontSize: 'lg',
+												fontWeight: '700',
+												color: 'text.default',
+											})}
+										>
+											{group.title}
+											<span lang="en" className={css({ color: 'text.muted', fontSize: 'sm' })}>
+												{' '}
+												/ {group.titleEn}
+											</span>
+										</h3>
+										<Stack as="ul" gap="3" className={cx(listResetClassName)}>
+											{group.services.map((service) => (
+												<li
+													key={service.title}
+													className={css({
+														borderTopWidth: '1px',
+														borderTopStyle: 'solid',
+														borderTopColor: 'border.subtle',
+														paddingBlockStart: '3',
+													})}
+												>
+													<div
+														className={css({
+															fontFamily: 'sans',
+															fontSize: 'md',
+															fontWeight: '600',
+															color: 'text.default',
+														})}
+													>
+														{service.title}
+													</div>
+													{service.description ? (
+														<p
+															className={css({
+																margin: '1 0 0',
+																fontFamily: 'sans',
+																fontSize: 'sm',
+																color: 'text.muted',
+															})}
+														>
+															{service.description}
+														</p>
+													) : null}
+													{service.items ? (
+														<Stack
+															as="ul"
+															gap="1"
+															className={cx(listResetClassName, css({ marginBlockStart: '2' }))}
+														>
+															{service.items.map((item) => (
+																<li key={item} className={css(noteSansSmBare)}>
+																	{item}
+																</li>
+															))}
+														</Stack>
+													) : null}
+												</li>
+											))}
+										</Stack>
+									</div>
+								))}
+							</div>
+						</div>
+					</Container>
+				</section>
+
+				{/* SHT.03 — sequence log */}
+				<section className={sheet} aria-labelledby="commission-process-heading">
+					<Container>
+						<span className={sheetTag}>SHT.03 / PROCESS</span>
+						<div
+							className={css({
+								display: 'grid',
+								gridTemplateColumns: { base: '1fr', lg: '3fr 9fr' },
+								gap: { base: '6', lg: '10' },
+								marginBlockStart: '6',
+							})}
+						>
+							<div>
+								<p className={css({ ...noteMonoSm, margin: '0' })}>02</p>
+								<h2
+									id="commission-process-heading"
+									className={css(pageTitleFlush, {
+										marginBlockStart: '3',
+										fontSize: { base: '2xl', lg: '3xl' },
+									})}
+								>
+									依頼の流れ
+								</h2>
+							</div>
+							<ol
+								className={css({ listStyle: 'none', margin: '0', padding: '0', maxWidth: '46rem' })}
+							>
+								{COMMISSION_STEPS.map((step) => (
+									<li
+										key={step.step}
+										className={css({
+											display: 'grid',
+											gridTemplateColumns: '3.5rem 1fr',
+											gap: '4',
+											paddingBlock: '4',
+											borderTopWidth: '1px',
+											borderTopStyle: 'solid',
+											borderTopColor: 'border.subtle',
+										})}
+									>
+										<span className={cx(readout, css({ fontSize: 'xl', color: 'text.muted' }))}>
+											{step.step}
+										</span>
+										<div>
+											<div
+												className={css({
+													fontFamily: 'sans',
+													fontSize: 'md',
+													fontWeight: '600',
+													color: 'text.default',
+												})}
+											>
+												{step.title}
+											</div>
+											<p
+												className={css({
+													margin: '1 0 0',
+													fontFamily: 'sans',
+													fontSize: 'sm',
+													color: 'text.muted',
+												})}
+											>
+												{step.description}
+											</p>
+										</div>
+									</li>
+								))}
+							</ol>
 						</div>
 					</Container>
 				</section>

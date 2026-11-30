@@ -70,3 +70,29 @@ fullPage スクリーンショットで再評価（同レビュアー・同条�
   （URL を display 化）、B=計器ヘッダ帯+横長 signal strip、
   C=wall label 帯+テナント directory board の横行プラーク。
   再レビュー: **STRUCTURALLY-DISTINCT**。
+
+## 全頁レビュー第2波（v5〜v10: section-stack 同一性の摘出と解消）
+
+first-viewport 合格後、fullPage 横断比較で「セクション積層＋案別 chrome」の
+残存を摘出。ページ骨格（section 順序・構図・面の扱い）を案別に再構成した。
+
+| ルート | v5 判定 | 対応 | 最終判定 |
+| --- | --- | --- | --- |
+| /about | PARTIALLY | A/B/C で section render 順・eyebrow 採番を変更（A=canonical、B=identity→experience→career→skills→interests→current→future、C=identity→current→future→experience→career→skills→interests） | STRUCTURALLY-DISTINCT |
+| /portfolio | PARTIALLY | A は FEATURED↔LEDGER station 順を入替、B/C は既存の別構成を維持 | STRUCTURALLY-DISTINCT |
+| /stack | PARTIALLY→SAME | `orderSections` で B=INTERACTIVE 優先順、C=別順序へ。`StackAtlas` は案別文法化済み | STRUCTURALLY-DISTINCT |
+| /links | PARTIALLY | B=register bands 積層、C=directory board 行、A=catalog spread を維持し group 順も案別化 | STRUCTURALLY-DISTINCT |
+| /now | PARTIALLY | B=OBSERVED↔NAMED station 順入替、C=focus vitrine を Archive room 内へ移動＋room 順再構成 | STRUCTURALLY-DISTINCT |
+| /design-system | PARTIALLY（v7/v8/v9 と3回摘出） | ① section 順を案別化（B=Image/Status/Interactive/TableCode/CJK 先行、C=Typography/CJK/Spacing 先行の type gallery）② 各 section を案別 Mount で額装（A=specimen plate / B=register sheet / C=vitrine case）③ PART/GATE/WING の途切れ帯を案別挿入 ④ hero の field-tone 証拠を案別器具化（A=printer's color bar `FieldStrip`、B=ledger `FieldRegister`、C=field `FieldCorridor`） | STRUCTURALLY-DISTINCT（v10） |
+| /projects/dotfiles | PARTIALLY | B/C で ProvenanceSection を BoundarySection より前へ移動 | STRUCTURALLY-DISTINCT |
+| /keyboard | PARTIALLY | B=provenance→layers→mechanism→hidutil、C=mechanism→layers→hidutil→provenance の別順序＋eyebrow 採番 | STRUCTURALLY-DISTINCT |
+| /commission | PARTIALLY | B=APPENDIX 先行（SHT.01/02/03 採番）、C=Bench(PROCESS)→Annex(REFERENCE)→Counters(SERVICES) の venue 導線順 | STRUCTURALLY-DISTINCT（v7） |
+| /tools | PARTIALLY | B=全幅 ledger rows、C=salon hang rail（available）+ didactic placard rows（planned）で A の2列 grid と構造分離 | STRUCTURALLY-DISTINCT（v7） |
+
+設計判断の記録: `/design-system` はトークン値そのものが「証拠」であるため
+fixture 内部（swatch・type ramp・table）は3案で共有を維持し、差分は
+section の額装・順序・hero 証拠器具・part/wing の pacing で表現した。
+これは「同一コンテンツの別設計」として受入可能な解釈であり、fixture の
+内部まで案別化すると token の正本性（colors.md mirror 契約）を損なう。
+
+`/tools/<slug>` は Issue #911 の chrome-less iframe 契約により3案同一が正しい。

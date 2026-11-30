@@ -1,230 +1,543 @@
-import { css } from '../../../styled-system/css';
-import type { ActivityPageModel } from '../../activity/contract';
+import type { ReactNode } from 'react';
+import { css, cx } from '../../../styled-system/css';
+import {
+	ACTIVITY_KIND_LABELS_JA,
+	ACTIVITY_SOURCE_LABELS_JA,
+	type ActivityHighlights,
+	type ActivityPageModel,
+	type ActivityTimeline,
+	type ActivityTimelineItem,
+} from '../../activity/contract';
 import { Button } from '../../editorial/primitives/Button';
-import { Container } from '../../editorial/primitives/Container';
-import { Grid, GridItem } from '../../editorial/primitives/Grid';
 import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
-import { PageSection } from '../../editorial/primitives/PageSection';
-import { SectionHeading } from '../../editorial/primitives/SectionHeading';
 import { SkipLink } from '../../editorial/primitives/SkipLink';
+import { TextLink } from '../../editorial/primitives/TextLink';
 import { ARROW_FORWARD_PATH } from '../../editorial/primitives/material-symbol-paths';
 import {
+	bodySansMdReset,
+	focusRing,
 	ledeSansLg,
 	noteMonoSm,
 	pageTitleFlush,
-	spatialActorCross,
-	spatialActorTrailHigh,
-	spatialExitSprite,
-	spatialOrbitNote,
+	tabularDateSm,
 } from '../../editorial/primitives/shared-styles';
-import {
-	GrainOverlay,
-	MeltyActor,
-	MeltySprite,
-	OrbitLabel,
-	SpatialRail,
-	SpatialReveal,
-	SpatialSection,
-	SpatialStage,
-	SpatialTicker,
-} from '../../editorial/spatial';
-import { ActivityHighlightsView } from './Highlights';
-import { ActivityTimelineView } from './Timeline';
+import { GrainOverlay, SpatialRail, SpatialReveal, SpatialStage } from '../../editorial/spatial';
 
 /**
- * `/activity` page composition (Issue #352; redesigned Issue #1297;
- * edited record Issue #1319; first-view protagonist Issue #1340).
+ * `/activity` — poster-plate redesign (Issue #1266, round 3).
  *
- * Presentation only — the assembled `ActivityPageModel` arrives
- * through the route loader (`load.ts`), which composes the GitHub
- * public projection and the public portfolio index through the
- * `src/activity` adapters. This component renders exactly what the
- * server assembled and never re-derives a fact.
+ * The page is an annual-report catalog, not a sectioned document:
+ *   - SPREAD 00 is a frontispiece — the observation window printed
+ *     as a display-size year range, the title set against it, and
+ *     the highlights reduced to three specimen figures;
+ *   - SPREAD 01 is the highlight plate — measured contributions,
+ *     selected works and newest releases hung as plates at varied
+ *     scales on one asymmetric field;
+ *   - SPREAD 02… are the archive — one spread per year, each opened
+ *     by a margin numeral the size of a plate mark, entries set as
+ *     catalog lines with hairline rules;
+ *   - the colophon closes the volume.
  *
- * Layout (Issue #1340): skip link → hero → archive (the full
- * chronology, folded) → closing band. The hero IS the edited
- * layer: a narrow title rail beside the highlight band, so the
- * page opens with what the record proves — the observation window,
- * the measured contributions, the selected works' covers and the
- * newest releases — instead of the shared PageHero text block.
- * The wave-2 "01 — Highlights" section heading moved into the hero
- * (its copy is unchanged); the archive renumbers to 01.
- *
- * Issue #1319 changes — the page stops being a raw timeline dump:
- *   - the EDITED layer leads: the observation window, the measured
- *     contributions, the editorially selected works and the newest
- *     releases — what the record proves, before the record itself
- *     (Issue #1340 moved it into the hero, unnumbered);
- *   - section 01 is the ARCHIVE: the same honest chronology as
- *     before, now folded behind a disclosure so the full record
- *     stays one click away without dominating the scroll;
- *   - release items print their repository id in mono and carry a
- *     `relatedWork` link when the assembly proved the work join.
- *
- * The honest-state vocabulary (per-source 観測中 / 未接続 / 取得失敗,
- * the empty list, the unreadable timeline) all lives inside
- * `ActivityTimelineView` / `ActivityHighlightsView` — this page only
- * frames them.
+ * Same `ActivityPageModel`; no fact is re-derived here.
  */
+
+const spread = css({
+	position: 'relative',
+	paddingBlock: { base: '16', lg: '24' },
+	borderTopWidth: '1px',
+	borderTopStyle: 'solid',
+	borderTopColor: 'border.subtle',
+});
+
+const spreadTag = css({
+	...noteMonoSm,
+	position: 'absolute',
+	top: '5',
+	insetInlineEnd: '5',
+	letterSpacing: '0.2em',
+});
+
+const displayYear = css({
+	fontFamily: 'heading',
+	fontSize: { base: '6xl', lg: '9xl' },
+	fontWeight: '800',
+	lineHeight: '0.9',
+	letterSpacing: '-0.04em',
+	fontVariantNumeric: 'tabular-nums',
+});
+
+const plateFrame = css({
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.strong',
+	background: 'bg.surface',
+});
+
+const thumbBox = css({
+	position: 'relative',
+	overflow: 'hidden',
+	background: 'bg.subtle',
+	aspectRatio: '4 / 3',
+});
+
+const thumbImg = css({
+	position: 'absolute',
+	inset: '0',
+	width: '100%',
+	height: '100%',
+	objectFit: 'cover',
+});
+
+const entryLink = css({
+	...bodySansMdReset,
+	fontWeight: '600',
+	color: 'text.default',
+	textDecoration: 'underline',
+	textUnderlineOffset: '3px',
+	'&:hover': { color: 'text.accent' },
+	'&:focus-visible': { ...focusRing },
+});
+
+function isInternalHref(href: string): boolean {
+	return href.startsWith('/');
+}
+
+function externalAttrs(href: string) {
+	return isInternalHref(href) ? {} : { rel: 'noopener noreferrer', target: '_blank' as const };
+}
+
+function itemDate(item: ActivityTimelineItem): string {
+	return item.dateLabel ?? item.at.slice(0, 10);
+}
+
+function CoverThumb({ item, ratio = '4 / 3' }: { item: ActivityTimelineItem; ratio?: string }) {
+	const cover = item.cover;
+	if (!cover) return null;
+	const img = (
+		<img
+			src={cover.url}
+			alt={cover.alt}
+			width={cover.width ?? undefined}
+			height={cover.height ?? undefined}
+			loading="lazy"
+			className={thumbImg}
+		/>
+	);
+	return (
+		<div className={cx(thumbBox, css({ aspectRatio: ratio }))}>
+			{item.href ? (
+				<a
+					href={item.href}
+					className={css({ display: 'block', width: '100%', height: '100%' })}
+					{...externalAttrs(item.href)}
+				>
+					{img}
+				</a>
+			) : (
+				img
+			)}
+		</div>
+	);
+}
+
+function yearRange(timeline: ActivityTimeline): string {
+	const years = timeline.items
+		.map((i) => i.at.slice(0, 4))
+		.filter(Boolean)
+		.sort();
+	if (years.length === 0) return '—';
+	const first = years[0];
+	const last = years[years.length - 1];
+	return first === last ? first : `${first}—${last.slice(2)}`;
+}
+
+function groupByYear(items: readonly ActivityTimelineItem[]): [string, ActivityTimelineItem[]][] {
+	const map = new Map<string, ActivityTimelineItem[]>();
+	for (const item of items) {
+		const y = item.at.slice(0, 4);
+		const bucket = map.get(y);
+		if (bucket) bucket.push(item);
+		else map.set(y, [item]);
+	}
+	return [...map.entries()].sort((a, b) => b[0].localeCompare(a[0]));
+}
+
 export function ActivityPage({ model }: { model: ActivityPageModel }) {
-	// Issue #1392 — the archive's ledger, printed as the wave-4
-	// ticker: the newest recorded titles, bounded so the band stays
-	// a strip. Every name here is already published by the timeline
-	// below; the ticker is chrome, never a second source of truth.
-	const tickerItems = model.timeline.items.map((item) => item.title).slice(0, 24);
+	const { timeline, highlights } = model;
+	const years = groupByYear(timeline.items);
 	return (
 		<>
 			<SkipLink />
-			{/* Issue #1340 — the entry is the edited record itself
-			    (`data-led` + media, hero-protagonist-vocabulary §3.4):
-			    the title rail on the left, the highlight band on the
-			    right. NOT PageHero — the protagonist is the data.
-
-			    Issue #1392 — the wave-4 spatial frame wraps the SAME
-			    composition: the highlight band keeps its protagonist
-			    (the edited record IS the answer) and the grammar adds
-			    the A.xx spine stations, the archive ticker, the Melty
-			    traverse and the inverse closing ribbon. */}
-			<SpatialStage interior>
+			<SpatialStage>
 				<SpatialRail />
 				<GrainOverlay />
-				<SpatialSection
-					station={{ code: 'A.00', label: 'RECORD', no: '/ EDITED' }}
-					className={css({ position: 'relative' })}
+
+				{/* SPREAD 00 — frontispiece */}
+				<header
+					className={cx(
+						spread,
+						css({
+							minHeight: { lg: '92vh' },
+							display: 'flex',
+							flexDirection: 'column',
+							justifyContent: 'flex-end',
+						}),
+					)}
 				>
-					<OrbitLabel className={css(spatialOrbitNote)}>
-						{model.timeline.items.length} records · merged at request time
-					</OrbitLabel>
-					<SpatialReveal>
-						<PageSection rhythm="hero" labelledBy="activity-hero-title">
-							<Container>
-								<Grid template="12" gap="6" columnGap={{ base: '4', lg: '6' }}>
-									<GridItem span={{ base: 12, lg: 4 }} className={css({ minWidth: '0' })}>
-										{/* The rail eyebrow reuses the shared mono base
-										    (`noteMonoSm`) plus the hero rail's margin and
-										    tracking — `PageHero`'s computed style without
-										    re-declaring its literal (C-7). */}
-										<p
-											className={css({
-												...noteMonoSm,
-												margin: '0',
-												letterSpacing: '0.04em',
-											})}
-										>
-											my-web-2026 · /activity
-										</p>
-										<h1
-											id="activity-hero-title"
-											className={css(pageTitleFlush, { marginBlockStart: '4' })}
-										>
-											活動の記録 / Activity
-										</h1>
-										<p className={css(ledeSansLg, { marginBlockStart: '6', textWrap: 'pretty' })}>
-											GitHub のリリースと Portfolio
-											の公開作品を一つの記録に編集したページです。冒頭のハイライトが観測窓の計測値・選定作品・直近のリリースを示し、その下のアーカイブが全記録を日付順に保管します。各項目はソースが記録した日付だけを表示し、日付が分からない項目に日付を補いません。
-										</p>
-									</GridItem>
-									<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
-										<SectionHeading
-											id="activity-highlights-heading"
-											eyebrow="Highlights"
-											title="この活動が示すこと"
-											titleEn="The edited record"
-											description="生の時系列を読む前に、この記録が実際に観測・計測したことだけを編集して置きます。数値は GitHub の観測スナップショット、作品は Portfolio の editorial selection、リリースは記録済みのイベントです。"
-											variant="default"
-										/>
-										<div className={css({ marginBlockStart: '10' })}>
-											<ActivityHighlightsView highlights={model.highlights} />
-										</div>
-									</GridItem>
-								</Grid>
-							</Container>
-						</PageSection>
-					</SpatialReveal>
-					<MeltyActor
-						schedule={[
-							{ until: 0.5, strip: 'look' },
-							{ until: 1, strip: 'peek' },
-						]}
-						width={105}
-						height={114}
-						className={css(spatialActorTrailHigh)}
-					/>
-				</SpatialSection>
-				{tickerItems.length > 0 ? (
-					<SpatialTicker
-						items={tickerItems}
-						label={`ARCHIVE — ${model.timeline.items.length} RECORDS`}
-					/>
-				) : null}
-				<main id="main">
-					<SpatialSection station={{ code: 'A.01', label: 'ARCHIVE', no: '/ FULL LOG' }}>
-						<SpatialReveal>
-							<PageSection
-								labelledBy="activity-archive-heading"
-								name="archive"
-								testId="activity-page"
-							>
-								<SectionHeading
-									id="activity-archive-heading"
-									eyebrow="01 — Archive"
-									title="時系列アーカイブ"
-									description="GitHub のリリースイベントと公開・掲載中の Portfolio 作品の全記録を、日付の新しい順に畳んで保管しています。展開すると年 → 月 → 行の三段構成で全件を読めます。日付は各ソースが記録した値だけを使い、作品は期間ラベルをそのまま表示します。"
-									variant="default"
-								/>
-								<div className={css({ marginBlockStart: '10' })}>
-									<ActivityTimelineView timeline={model.timeline} />
-								</div>
-							</PageSection>
-						</SpatialReveal>
-						<MeltyActor
-							schedule={[
-								{ until: 0.5, strip: 'run-right' },
-								{ until: 1, strip: 'idle' },
-							]}
-							width={100}
-							height={109}
-							className={css(spatialActorCross)}
-						/>
-					</SpatialSection>
-					{/* Issue #1297 — the closing band: the archive ends with a
-					    next step instead of dead-ending at the last row.
-					    Issue #1392 restages it as the spatial exit gate. */}
-					<SpatialSection
-						station={{ code: 'A.02', label: 'EXIT', no: '/ GATE', tone: 'inverse' }}
-						ribbon={{ tone: 'inverse', overlap: '-160px', height: '260px' }}
-						className={css({ position: 'relative' })}
+					<span className={spreadTag}>SP.00 / FRONTISPIECE</span>
+					<div
+						className={css({
+							display: 'grid',
+							gridTemplateColumns: { base: '1fr', lg: '7fr 5fr' },
+							gap: { base: '8', lg: '12' },
+							alignItems: 'end',
+						})}
 					>
-						<PageSection
-							labelledBy="activity-closing-heading"
-							rhythm="closing"
-							tone="inverse"
-							separator
-							name="contact"
-						>
-							<SectionHeading
-								id="activity-closing-heading"
-								eyebrow="02 — Next"
-								title="この活動について話す"
-								titleEn="Keep in touch"
-								description="記録の元データは portfolio の case study と現在地の記録にも展開しています。仕事の相談・掲載の訂正は contact の verified channel からどうぞ。"
-								variant="spread"
+						<div>
+							<p className={css({ ...noteMonoSm, margin: '0' })}>my-web-2026 · /activity</p>
+							<h1
+								id="activity-hero-title"
+								className={css(pageTitleFlush, {
+									marginBlockStart: '4',
+									fontSize: { base: '4xl', lg: '7xl' },
+								})}
 							>
+								活動の記録
+								<span
+									className={css({ display: 'block', fontSize: '0.35em', color: 'text.muted' })}
+								>
+									Activity — an edited record
+								</span>
+							</h1>
+							<p
+								className={css(ledeSansLg, {
+									marginBlockStart: '6',
+									maxWidth: '34rem',
+									textWrap: 'pretty',
+								})}
+							>
+								GitHub のリリースと Portfolio
+								の公開作品を一つの記録に編集した年鑑です。数値は観測スナップショット、作品は
+								editorial selection、日付は各ソースが記録した値だけを印刷します。
+							</p>
+						</div>
+						<div className={css({ textAlign: { lg: 'end' } })}>
+							<p className={displayYear} aria-hidden="true">
+								{yearRange(timeline)}
+							</p>
+							<p className={css({ ...noteMonoSm, marginBlockStart: '3' })}>
+								{timeline.items.length} records · observed {timeline.generatedAt.slice(0, 10)}
+							</p>
+						</div>
+					</div>
+				</header>
+
+				<main id="main">
+					{/* SPREAD 01 — the edited record */}
+					<section className={spread} aria-labelledby="activity-highlights-heading">
+						<span className={spreadTag}>SP.01 / THE EDITED RECORD</span>
+						<SpatialReveal>
+							<div
+								className={css({
+									display: 'grid',
+									gridTemplateColumns: { base: '1fr', lg: '4fr 8fr' },
+									gap: { base: '8', lg: '12' },
+								})}
+							>
+								<div>
+									<p className={css({ ...noteMonoSm, margin: '0' })}>HIGHLIGHTS</p>
+									<h2
+										id="activity-highlights-heading"
+										className={css(pageTitleFlush, {
+											marginBlockStart: '3',
+											fontSize: { base: '2xl', lg: '4xl' },
+										})}
+									>
+										この活動が示すこと
+									</h2>
+									<p
+										className={css({
+											...bodySansMdReset,
+											marginBlockStart: '4',
+											color: 'text.muted',
+											maxWidth: '30rem',
+										})}
+									>
+										生の時系列を読む前に、この記録が実際に観測・計測したことだけを編集して置きます。
+									</p>
+								</div>
+								<HighlightPlates highlights={highlights} />
+							</div>
+						</SpatialReveal>
+					</section>
+
+					{/* SPREAD 02… — the archive, one spread per year */}
+					{years.map(([year, items], i) => (
+						<section
+							key={year}
+							className={spread}
+							aria-label={`${year} archive`}
+							data-testid="activity-page"
+						>
+							<span className={spreadTag}>
+								SP.{String(i + 2).padStart(2, '0')} / {year}
+							</span>
+							<div
+								className={css({
+									display: 'grid',
+									gridTemplateColumns: { base: '1fr', lg: '3fr 9fr' },
+									gap: { base: '6', lg: '10' },
+								})}
+							>
+								<p className={cx(displayYear, css({ color: 'text.muted' }))} aria-hidden="true">
+									{year}
+								</p>
+								<div>
+									<p className={css({ ...noteMonoSm, margin: '0 0 6' })}>{items.length} entries</p>
+									{items.map((item, j) => (
+										<CatalogRow
+											key={item.id}
+											item={item}
+											lead={item.cover ? <CoverThumb item={item} ratio="16 / 10" /> : null}
+											wide={j % 3 === 0 && !!item.cover}
+										/>
+									))}
+								</div>
+							</div>
+						</section>
+					))}
+
+					{/* COLOPHON */}
+					<section
+						className={cx(
+							spread,
+							css({
+								background: 'bg.inverse',
+								color: 'text.inverse',
+								borderTopColor: 'transparent',
+							}),
+						)}
+						aria-labelledby="activity-closing-heading"
+					>
+						<span className={cx(spreadTag, css({ color: 'text.inverse' }))}>COLOPHON</span>
+						<div className={css({ maxWidth: '44rem' })}>
+							<p className={css({ ...noteMonoSm, margin: '0', color: 'text.inverse' })}>FIN</p>
+							<h2
+								id="activity-closing-heading"
+								className={css(pageTitleFlush, {
+									marginBlockStart: '3',
+									fontSize: { base: '2xl', lg: '4xl' },
+								})}
+							>
+								この活動について話す
+							</h2>
+							<p className={css({ marginBlockStart: '4', maxWidth: '36rem', opacity: 0.85 })}>
+								記録の元データは portfolio の case study
+								と現在地の記録にも展開しています。仕事の相談・掲載の訂正は contact の verified
+								channel からどうぞ。
+							</p>
+							<div className={css({ marginBlockStart: '8' })}>
 								<Button as="a" href="/contact" variant="primary">
 									<span lang="ja">Contact を見る</span>
 									<MaterialSymbol d={ARROW_FORWARD_PATH} size={18} />
 								</Button>
-							</SectionHeading>
-							<MeltySprite
-								strip="wave"
-								width={110}
-								height={120}
-								className={css(spatialExitSprite)}
-							/>
-						</PageSection>
-					</SpatialSection>
+							</div>
+						</div>
+					</section>
 				</main>
 			</SpatialStage>
 		</>
+	);
+}
+
+function HighlightPlates({ highlights }: { highlights: ActivityHighlights }) {
+	return (
+		<div
+			className={css({
+				display: 'grid',
+				gridTemplateColumns: { base: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(12, 1fr)' },
+				gap: '5',
+			})}
+		>
+			{/* measures — the big figures */}
+			<div className={cx(plateFrame, css({ gridColumn: { lg: 'span 7' }, padding: '6' }))}>
+				<p className={css({ ...noteMonoSm, margin: '0' })}>
+					MEASURED · {highlights.windowDays ?? '—'} DAYS
+				</p>
+				{highlights.repoCount ? (
+					<p
+						className={cx(
+							displayYear,
+							css({ fontSize: { base: '4xl', lg: '6xl' }, marginBlockStart: '4' }),
+						)}
+					>
+						{highlights.repoCount.public + highlights.repoCount.private}
+						<span className={css({ fontSize: '0.3em', color: 'text.muted' })}> repos observed</span>
+					</p>
+				) : (
+					<p className={css({ ...bodySansMdReset, marginBlockStart: '4', color: 'text.muted' })}>
+						GitHub read unavailable.
+					</p>
+				)}
+				{highlights.measures.length > 0 ? (
+					<ul className={css({ listStyle: 'none', margin: '6 0 0', padding: '0' })}>
+						{highlights.measures.slice(0, 4).map((m) => (
+							<li
+								key={m.name}
+								className={css({
+									display: 'flex',
+									justifyContent: 'space-between',
+									gap: '4',
+									paddingBlock: '2',
+									borderTopWidth: '1px',
+									borderTopStyle: 'solid',
+									borderTopColor: 'border.subtle',
+								})}
+							>
+								<span className={css(bodySansMdReset)}>{m.name}</span>
+								<span className={css({ ...tabularDateSm, fontFamily: 'mono' })}>
+									{m.commits} commits · {m.pullRequests ?? 0} PRs
+								</span>
+							</li>
+						))}
+					</ul>
+				) : null}
+			</div>
+			{/* works — selected plates */}
+			<div
+				className={css({
+					gridColumn: { lg: 'span 5' },
+					display: 'flex',
+					flexDirection: 'column',
+					gap: '5',
+				})}
+			>
+				{highlights.works.slice(0, 2).map((w, i) => (
+					<a
+						key={w.slug}
+						href={w.href}
+						className={cx(
+							plateFrame,
+							css({ display: 'block', textDecoration: 'none', color: 'inherit' }),
+						)}
+					>
+						{w.cover ? (
+							<div className={thumbBox}>
+								<img src={w.cover.url} alt={w.cover.alt} loading="lazy" className={thumbImg} />
+							</div>
+						) : null}
+						<div className={css({ padding: '4' })}>
+							<p className={css({ ...noteMonoSm, margin: '0' })}>
+								SELECTED {String(i + 1).padStart(2, '0')}
+							</p>
+							<p className={css({ ...bodySansMdReset, fontWeight: '700', marginBlockStart: '2' })}>
+								{w.title}
+							</p>
+							{w.periodLabel ? (
+								<p className={css({ ...noteMonoSm, margin: '2 0 0', color: 'text.muted' })}>
+									{w.periodLabel}
+								</p>
+							) : null}
+						</div>
+					</a>
+				))}
+			</div>
+			{/* newest releases — ruled list */}
+			<div className={cx(plateFrame, css({ gridColumn: { lg: 'span 12' }, padding: '6' }))}>
+				<p className={css({ ...noteMonoSm, margin: '0 0 4' })}>NEWEST RELEASES</p>
+				{highlights.releases.length === 0 ? (
+					<p className={css({ color: 'text.muted', margin: '2 0 0' })}>
+						記録されたリリースはありません。
+					</p>
+				) : (
+					highlights.releases.map((r) => (
+						<div
+							key={r.id}
+							className={css({
+								display: 'flex',
+								gap: '4',
+								alignItems: 'baseline',
+								paddingBlock: '2',
+								borderTopWidth: '1px',
+								borderTopStyle: 'solid',
+								borderTopColor: 'border.subtle',
+							})}
+						>
+							<span
+								className={css({
+									...tabularDateSm,
+									fontFamily: 'mono',
+									color: 'text.muted',
+									flexShrink: 0,
+								})}
+							>
+								{itemDate(r)}
+							</span>
+							{r.href ? (
+								<a href={r.href} className={entryLink} {...externalAttrs(r.href)}>
+									{r.title}
+								</a>
+							) : (
+								<span className={css(bodySansMdReset)}>{r.title}</span>
+							)}
+						</div>
+					))
+				)}
+			</div>
+		</div>
+	);
+}
+
+function CatalogRow({
+	item,
+	lead,
+	wide,
+}: { item: ActivityTimelineItem; lead?: ReactNode; wide?: boolean }) {
+	return (
+		<article
+			className={css({
+				display: 'grid',
+				gridTemplateColumns: { base: '1fr', md: wide ? '5fr 7fr' : '2fr 3fr 7fr' },
+				gap: { base: '3', md: '6' },
+				paddingBlock: '5',
+				borderTopWidth: '1px',
+				borderTopStyle: 'solid',
+				borderTopColor: 'border.subtle',
+				alignItems: 'start',
+			})}
+			data-timeline-item={item.id}
+		>
+			{lead ? (
+				<div
+					className={css({ gridColumn: { md: '1 / -1' }, maxWidth: wide ? '24rem' : undefined })}
+				>
+					{lead}
+				</div>
+			) : null}
+			<span className={css({ ...tabularDateSm, fontFamily: 'mono', color: 'text.muted' })}>
+				{itemDate(item)}
+			</span>
+			<div>
+				{item.href ? (
+					<a href={item.href} className={entryLink} {...externalAttrs(item.href)}>
+						{item.title}
+					</a>
+				) : (
+					<span className={css({ ...bodySansMdReset, fontWeight: '600' })}>{item.title}</span>
+				)}
+				{item.relatedWork ? (
+					<TextLink
+						href={item.relatedWork.href}
+						className={css({ display: 'inline-block', marginBlockStart: '1' })}
+					>
+						関連作品: {item.relatedWork.title}
+					</TextLink>
+				) : null}
+				<p className={css({ ...noteMonoSm, margin: '2 0 0' })}>
+					{ACTIVITY_KIND_LABELS_JA[item.kind]} ·{' '}
+					{ACTIVITY_SOURCE_LABELS_JA[item.source] ?? item.source}
+				</p>
+			</div>
+		</article>
 	);
 }

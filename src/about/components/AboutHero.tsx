@@ -25,11 +25,11 @@ import type { AboutPageData } from '../types';
 const NARRATIVE_ORDER = [
 	'identity',
 	'interests',
-	'skills',
-	'experience',
-	'career',
 	'current',
 	'future',
+	'experience',
+	'career',
+	'skills',
 ] as const;
 
 function NarrativeIndex() {

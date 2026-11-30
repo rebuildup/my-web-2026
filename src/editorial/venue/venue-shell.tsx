@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { MeltyActor } from '../spatial/melty';
 import { GrainOverlay } from '../spatial/poster';
-import { SpatialReveal } from '../spatial/reveal';
+import { useSpatialRevealSections } from '../spatial/reveal';
 import { SpatialStage } from '../spatial/stage';
 import { SpatialTicker } from '../spatial/ticker';
 import { VenuePlan, type VenueRoomRef } from './floor-plan';
@@ -70,17 +70,19 @@ export function VenueShell({
 	planLabel?: string;
 	children?: ReactNode;
 }) {
+	const sectionsRef = useSpatialRevealSections<HTMLDivElement>(70);
 	return (
 		<SpatialStage>
 			<VenuePlan rooms={rooms} label={planLabel} />
 			<GrainOverlay />
 			<div className={cx(css({ position: 'relative' }), venueInterior)}>
-				{/* The building breathes: hung pieces rise into place on
-				    entry, a visitor sprite walks the gallery margin with
-				    the scroll, and the directory ticker names the rooms
-				    this page belongs to. Scroll-bus driven, reduced-
-				    motion safe by construction. */}
-				<SpatialReveal>{children}</SpatialReveal>
+				{/* The building breathes: each hung piece rises into
+				    place staggered on entry, a visitor sprite walks the
+				    gallery margin with the scroll, and the directory
+				    ticker names the rooms this page belongs to.
+				    Scroll-bus driven, reduced-motion safe by
+				    construction. */}
+				<div ref={sectionsRef}>{children}</div>
 				<MeltyActor
 					schedule={[
 						{ until: 0.35, strip: 'look' },

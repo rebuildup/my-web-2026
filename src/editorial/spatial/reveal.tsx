@@ -65,6 +65,62 @@ export function useSpatialReveal<T extends HTMLElement = HTMLElement>(): RefObje
  * children. Grid items should use `useSpatialReveal` directly so the
  * grid's direct-child contract is preserved.
  */
+/**
+ * Reveal every `section[data-rhythm]` descendant of `ref`'s element,
+ * staggered by document order — the shell-level form of the same
+ * entrance contract for pages that compose many sections at once.
+ *
+ * Each target gets the identical `data-motion` / `data-spatial-rv-in`
+ * protocol as `useSpatialReveal`, plus an inline `transition-delay`
+ * stepped by `staggerMs` so consecutive sections arrive in sequence
+ * instead of as one block. Elements already in view are marked `in`
+ * in the same pass; under reduced motion, no `SpatialStage` bus and
+ * no marks at all — the resting document.
+ */
+export function useSpatialRevealSections<T extends HTMLElement = HTMLElement>(
+	staggerMs = 70,
+): RefObject<T | null> {
+	const ref = useRef<T | null>(null);
+	const reducedMotion = usePrefersReducedMotion();
+	useEffect(() => {
+		const root = ref.current;
+		if (root === null || reducedMotion || typeof IntersectionObserver === 'undefined') return;
+		const targets = Array.from(root.querySelectorAll<HTMLElement>('section[data-rhythm]')).filter(
+			(el) => !el.hasAttribute('data-motion') && !el.hasAttribute('data-spatial-rv-in'),
+		);
+		if (targets.length === 0) return;
+		targets.forEach((el, i) => {
+			el.setAttribute('data-motion', SPATIAL_RISE_MOTION);
+			el.style.transitionDelay = `${Math.min(i, 10) * staggerMs}ms`;
+		});
+		const vh = window.innerHeight || document.documentElement.clientHeight;
+		const pending: HTMLElement[] = [];
+		for (const el of targets) {
+			const rect = el.getBoundingClientRect();
+			if (rect.top < vh * 0.92 && rect.bottom > 0) {
+				el.setAttribute('data-spatial-rv-in', '');
+			} else {
+				pending.push(el);
+			}
+		}
+		if (pending.length === 0) return;
+		const observer = new IntersectionObserver(
+			(entries) => {
+				for (const entry of entries) {
+					if (entry.isIntersecting) {
+						entry.target.setAttribute('data-spatial-rv-in', '');
+						observer.unobserve(entry.target);
+					}
+				}
+			},
+			{ threshold: 0.12, rootMargin: '0px 0px -6% 0px' },
+		);
+		for (const el of pending) observer.observe(el);
+		return () => observer.disconnect();
+	}, [reducedMotion, staggerMs]);
+	return ref;
+}
+
 export function SpatialReveal({
 	children,
 	className,

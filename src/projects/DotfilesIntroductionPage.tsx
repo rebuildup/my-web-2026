@@ -124,17 +124,15 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 			<SkipLink />
 			<main id="main">
 				<PageSection rhythm="hero" hero="statement" labelledBy="dotfiles-hero-title">
-					{/* Proposal A (poster-plate): the repository is a SPECIMEN
-					    PLATE — one bordered sheet carrying the plate's header
-					    band (project tag + accession number), the title set
-					    at display scale, the catalogue facts as badges, and
-					    the root listing hung beside it as the plate's evidence. */}
+					{/* Proposal A (poster-plate): the repository is a specimen
+					    SPREAD — no card chrome; the accession band and the
+					    display title sit directly on the sheet, and only the
+					    evidence (root listing, quotes) keeps plate framing. */}
 					<div
 						className={css({
-							borderWidth: '1px',
-							borderStyle: 'solid',
-							borderColor: 'border.strong',
-							background: 'bg.surface',
+							borderBlockStartWidth: '1px',
+							borderBlockStartStyle: 'solid',
+							borderBlockStartColor: 'border.strong',
 						})}
 					>
 						<div

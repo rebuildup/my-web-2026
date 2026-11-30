@@ -41,10 +41,18 @@ export interface NowFocusProps {
 const FOCUS_MEDIA_RATIO = '16 / 9';
 
 const levelTagClassName = /* @__PURE__ */ css({
-	fontFamily: 'sans',
+	display: 'inline-flex',
+	alignItems: 'center',
+	paddingInline: '2',
+	paddingBlock: '1',
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.subtle',
+	fontFamily: 'mono',
 	fontSize: 'xs',
 	fontWeight: '600',
-	letterSpacing: '0.08em',
+	letterSpacing: '0.14em',
+	textTransform: 'uppercase',
 	color: 'text.muted',
 });
 
@@ -102,9 +110,8 @@ const plateClassName = /* @__PURE__ */ css({
 	display: 'grid',
 	placeItems: 'center',
 	backgroundColor: 'bg.subtle',
-	border: '1px solid {colors.border.subtle}',
-	borderRadius: '6px',
-	padding: '6',
+	border: '1px solid {colors.border.strong}',
+	padding: '8',
 	textAlign: 'center',
 });
 
@@ -195,6 +202,11 @@ const cardClassName = /* @__PURE__ */ css({
 	flexDirection: 'column',
 	gap: '4',
 	minWidth: '0',
+	padding: '5',
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.strong',
+	background: 'bg.canvas',
 });
 
 const cardNameClassName = /* @__PURE__ */ css({

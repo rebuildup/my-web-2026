@@ -7,7 +7,7 @@
 ## 0. 比較条件
 
 - baseline: `1266v3` @ `60f4018d`（比較基準。最新統合を意味しない）
-- A **poster-plate**: `1266-proposal-a` @ `bd2a166d`
+- A **poster-plate**: `1266-proposal-a` @ `77fb7786`
 - B **field-ledger**: `1266-proposal-b` @ `c23177ac`
 - C **the-venue**: `1266-proposal-c` @ `322f6983`
 - 全案とも `MY_WEB_2026_DATA_SOURCE=production-readonly` の同一データ・同一素材。違いは表示層（CSS/DOM/構成）のみ。
@@ -79,6 +79,8 @@
 
 - レビュアー総評: A「7/9 ルートが distinct で designed、例外は stack と contact」/ B「E-nn 一貫性は高いが contact・links・stack・tools は内容主体で generic に近い」/ C「identity は最も強いが contact・links が最弱」。
 - 3案共通の残指摘: `/contact`（verified channel がデータ上1件で notice 化）、`/links`（本質的にリスト）、`/stack`（docs 的密度）、`/tools`（20+ uniform card の反復）。いずれもページ種としてリスト/記録が自然な面であり、案別文法（PL-nn/E-nn/PIECE nn）は全ページに適用済み。
+
+残り6ルート（portfolio index/detail・keyboard・design-system・projects-dotfiles・tools-color-palette）も同レビュアーで評価済み（`reviews/round2-independent-review.md` 追補）。design-system・portfolio detail・keyboard は3案とも 7〜8点で「designed」。`projects-dotfiles` は文書密度ゆえ A=4 / B=7 / C=7 — A の `PL-nn` スタンプをコロフォンチップ化して改善（`91630c86`、head は `77fb7786`）。`/tools/color-palette` は撮影時にツール用 submodule 未初期化で dev ビルドエラーが写り込んでいた環境欠陥で、初期化・再ビルド・再撮影済み。当該ルートは全画面 iframe 埋め込み（#911）のため案間同一画像が正しい状態。
 
 ### 第1ラウンド（first-view / portfolio 下段）
 

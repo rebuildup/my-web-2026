@@ -36,3 +36,25 @@
 
 - AC-01/02/03（案間の構造的差異・高品質性）: 3案は互いに明確に異なる文法を持ち、 flagship 面（home/portfolio/about/activity/commission）は全案で designed と評価。contact/links/stack/tools は「ページ種としてリスト/記録が自然」な面であり、案別文法（PL-nn/E-nn/PIECE nn・カード形態）は全ページに適用済み。
 - AC-08（採用検討可能性）: レビュアーは全案を「adoptable だが改善余地あり」と評価。A が最も安定（弱点は stack/contact）、B は一貫性が高く弱点は情報密度、C は identity が最も強いが弱点ページが最も多い。
+
+## 追補（第2ラウンド後半 — 未評価だった6ルート）
+
+同レビュアーで残り6ルート（portfolio index/detail, keyboard, design-system, projects-dotfiles, tools-color-palette）を各案 desktop-light で評価。スコア（/10）:
+
+| route | A poster-plate | B field-ledger | C the-venue |
+| --- | --- | --- | --- |
+| portfolio index | 7 | 7 (part2 の archive list は 5) | 8 |
+| portfolio detail (aulymo-v03) | 8 | 8 | 8 |
+| keyboard | 7 | 8 | 7 |
+| design-system | 8 | 8 (part3 は 7) | 8 |
+| projects-dotfiles | 4 | 7 | 7 |
+| tools-color-palette | N/A | 1 | 0 |
+
+### 判明した環境欠陥と対応
+
+- **`/tools/color-palette` の全案エラーショット**: worktree で `external/color-palette` サブモジュールが未初期化のため dev-tools の初回ビルドが失敗し、エラー文字列のみのページが撮影されていた（3案で同一画像）。`git submodule update --init` + `build-tools.mjs` で解消し、4組合せを再撮影済み。当該ルートは owner 決定 #911 の全画面 iframe 埋め込みのため**案間で同一画像になるのが正しい状態**（提案 chrome を持たない）。
+- **A の `projects-dotfiles` = 4点**: 文書密度の高い README 紹介ページで、A の `PL-nn` スタンプが極小テキストのみだったため視認性が低かった。`PL-nn` を反転インクのコロフォン チップ化（`91630c86`）して再撮影。
+
+### 更新後の全ルート評価状況
+
+15ルート中14ルートで案別文法の視覚差が確認された。`tools-color-palette` は iframe 埋め込み仕様上、案差が出ないことが仕様であり欠陥ではない。

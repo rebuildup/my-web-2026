@@ -32,9 +32,10 @@ import { getNowRouteData } from './now/load';
  *   SHT.00 — the header sheet: instrument readout (record counts),
  *        the page title, and the IN-FOCUS roster logged as the
  *        sheet's active targets.
- *   SHT.01 — NAMED station: the owner-named enumeration.
- *   SHT.02 — OBSERVED station: the GitHub-measured records, closing
+ *   SHT.01 — OBSERVED station: the GitHub-measured records, closing
  *        with the pointer to `/activity`.
+ *   SHT.02 — NAMED station: the owner-named enumeration — the log's
+ *        annotations after the raw readings.
  *   end-of-log — the inverse closing band.
  *
  * Data obligations are unchanged: records come from
@@ -287,18 +288,18 @@ function NowRoute() {
 					</div>
 				</header>
 				<main id="main">
-					{/* SHT.01 — NAMED station */}
+					{/* SHT.01 — OBSERVED station */}
 					<section
 						className={sheet}
-						aria-labelledby="now-named-heading"
-						data-testid="now-named-section"
+						aria-labelledby="now-observed-heading"
+						data-testid="now-observed-section"
 					>
 						<div className={rail} aria-hidden="true">
-							<span className={stationFlag}>STN.01 — NAMED</span>
+							<span className={stationFlag}>STN.01 — OBSERVED</span>
 						</div>
 						<div>
 							<Container>
-								<span className={sheetTag}>SHT.01 / NAMED — {named.length}</span>
+								<span className={sheetTag}>SHT.01 / OBSERVED — {observed.length}</span>
 								<div className={sheetHead}>
 									<div>
 										<p
@@ -308,70 +309,6 @@ function NowRoute() {
 											)}
 										>
 											STN.01
-										</p>
-										<h2
-											id="now-named-heading"
-											className={css({
-												margin: '0',
-												marginBlockStart: '3',
-												fontFamily: 'heading',
-												fontSize: { base: '2xl', lg: '3xl' },
-												fontWeight: '700',
-												letterSpacing: '-0.02em',
-												lineHeight: '1.15',
-												color: 'text.default',
-											})}
-										>
-											名付けたプロジェクト
-										</h2>
-									</div>
-									<p
-										className={css({
-											margin: '0',
-											fontFamily: 'sans',
-											fontSize: 'md',
-											lineHeight: '1.6',
-											color: 'text.muted',
-											textWrap: 'pretty',
-										})}
-									>
-										オーナーが名付けて記録している継続中のプロジェクトの全件です。開始日・最終更新・注力度は手書きまたは
-										git の記録から読み、値ごとに出所を添えます。
-									</p>
-								</div>
-								<div className={sectionBodyClassName}>
-									<CurrentProjects
-										projects={named}
-										today={today}
-										variant="page"
-										groupHeadingLevel="h3"
-										listTestId="now-named-projects-list"
-									/>
-								</div>
-							</Container>
-						</div>
-					</section>
-					{/* SHT.02 — OBSERVED station */}
-					<section
-						className={sheet}
-						aria-labelledby="now-observed-heading"
-						data-testid="now-observed-section"
-					>
-						<div className={rail} aria-hidden="true">
-							<span className={stationFlag}>STN.02 — OBSERVED</span>
-						</div>
-						<div>
-							<Container>
-								<span className={sheetTag}>SHT.02 / OBSERVED — {observed.length}</span>
-								<div className={sheetHead}>
-									<div>
-										<p
-											className={cx(
-												readout,
-												css({ ...noteMonoSm, margin: '0', color: 'text.muted' }),
-											)}
-										>
-											STN.02
 										</p>
 										<h2
 											id="now-observed-heading"
@@ -419,6 +356,70 @@ function NowRoute() {
 											<MaterialSymbol d={ARROW_FORWARD_PATH} size={16} />
 										</TextLink>
 									</div>
+								</div>
+							</Container>
+						</div>
+					</section>
+					{/* SHT.02 — NAMED station */}
+					<section
+						className={sheet}
+						aria-labelledby="now-named-heading"
+						data-testid="now-named-section"
+					>
+						<div className={rail} aria-hidden="true">
+							<span className={stationFlag}>STN.02 — NAMED</span>
+						</div>
+						<div>
+							<Container>
+								<span className={sheetTag}>SHT.02 / NAMED — {named.length}</span>
+								<div className={sheetHead}>
+									<div>
+										<p
+											className={cx(
+												readout,
+												css({ ...noteMonoSm, margin: '0', color: 'text.muted' }),
+											)}
+										>
+											STN.02
+										</p>
+										<h2
+											id="now-named-heading"
+											className={css({
+												margin: '0',
+												marginBlockStart: '3',
+												fontFamily: 'heading',
+												fontSize: { base: '2xl', lg: '3xl' },
+												fontWeight: '700',
+												letterSpacing: '-0.02em',
+												lineHeight: '1.15',
+												color: 'text.default',
+											})}
+										>
+											名付けたプロジェクト
+										</h2>
+									</div>
+									<p
+										className={css({
+											margin: '0',
+											fontFamily: 'sans',
+											fontSize: 'md',
+											lineHeight: '1.6',
+											color: 'text.muted',
+											textWrap: 'pretty',
+										})}
+									>
+										オーナーが名付けて記録している継続中のプロジェクトの全件です。開始日・最終更新・注力度は手書きまたは
+										git の記録から読み、値ごとに出所を添えます。
+									</p>
+								</div>
+								<div className={sectionBodyClassName}>
+									<CurrentProjects
+										projects={named}
+										today={today}
+										variant="page"
+										groupHeadingLevel="h3"
+										listTestId="now-named-projects-list"
+									/>
 								</div>
 							</Container>
 						</div>

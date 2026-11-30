@@ -3,43 +3,29 @@ import { Container } from '../../editorial/primitives/Container';
 import { EditorialIndex } from '../../editorial/primitives/EditorialIndex';
 import { Grid, GridItem } from '../../editorial/primitives/Grid';
 import { PageSection } from '../../editorial/primitives/PageSection';
-import { eyebrowMonoXs, ledeSansLg, noteMonoSm } from '../../editorial/primitives/shared-styles';
+import {
+	eyebrowMonoXs,
+	ledeSansLg,
+	noteMonoSm,
+} from '../../editorial/primitives/shared-styles';
 import type { AboutPageData } from '../types';
 
 /**
  * AboutHero — the `/about` entry composition (Issue #1340, epic #1266
- * wave 3, `docs/visual/hero-protagonist-vocabulary.md` §3.4).
+ * wave 3; rebuilt for Issue #1266 round 3, Proposal A).
  *
- * The page's protagonist is the PERSON, so the first view is a
- * poster, not a statement: the Japanese name is set at display scale
- * — larger than the shared `pageTitleFlush` step, via a `clamp()`
- * the token scale does not carry because a poster is allowed to
- * exceed the body measure's type ladder — with the latin name as
- * its smaller second line, the role as the lead, and the narrative
- * index kept as the right column it already was.
+ * Proposal A (poster-plate): the first view is a SPECIMEN PLATE —
+ * the person's name printed at display scale inside a bordered
+ * plate with a colophon tag, the role/lead set as the plate's
+ * caption, and the narrative index hung beside it as the contents
+ * table. The name is the plate's subject, not a heading among
+ * headings.
  *
- * Deliberately NOT `PageHero`: the shared primitive's
- * eyebrow → title → lede → aside syntax is exactly the uniform
- * entry this wave removes. This composition keeps the same
- * obligations (a labelled `hero`-rhythm section, the 12-track
- * grid, the page's own index in the right column) while the name
- * itself — not a description of the name — is the image.
- *
- * The `nameJa` field (`src/about/types.ts`) supplies the Japanese
- * half; `firstName`/`lastName` supply the latin line. Both are
- * optional in the snapshot, so every piece degrades honestly: no
- * `nameJa` → the bilingual `name` takes the display step; no latin
- * parts → the EN line is omitted rather than guessed.
+ * Same obligations as before: a labelled `hero`-rhythm section,
+ * the 12-track grid, `h1#about-hero-title` carrying the whole name,
+ * honest degradation when `nameJa` / latin parts are absent.
  */
 
-/**
- * The narrative order the hero rail names (Issue #823).
- *
- * The separators between the steps are DRAWN, not typed: the `→`
- * is a Material Symbols glyph, so the rail carries no `→`
- * character in the text layer any more (the rail itself is
- * `aria-hidden`, so the sequence stays a visual cue).
- */
 const NARRATIVE_ORDER = [
 	'identity',
 	'interests',
@@ -50,15 +36,6 @@ const NARRATIVE_ORDER = [
 	'future',
 ] as const;
 
-/**
- * The narrative index — the page's own seven sections, in order.
- *
- * Issue #1163 — the index used to be one wrapped mono line in the
- * left column: unreadable, and the right half of the entry stayed
- * empty. It is now the hero's right column, one row per section, and
- * each row links to its section, so the index is a way into the page
- * rather than a caption.
- */
 function NarrativeIndex() {
 	return (
 		<EditorialIndex
@@ -72,23 +49,12 @@ function NarrativeIndex() {
 	);
 }
 
-/* The page eyebrow / aside label reuse the shared mono bases
-   (`noteMonoSm`, `eyebrowMonoXs`) plus the margin and tracking the
-   hero rail needs — the same computed style `PageHero` keeps
-   privately, without re-declaring the literal (C-7). */
 const eyebrowClassName = css({
 	...noteMonoSm,
 	margin: '0',
 	letterSpacing: '0.04em',
 });
 
-/**
- * The poster name. `clamp()` is deliberate: the display step is a
- * function of the viewport, not a fifth token — a poster sets type
- * against the measure it lives in. 9vw keeps four JA glyphs inside
- * the 7/12 column at every breakpoint above `base`; the floor keeps
- * the phone from shrinking into caption size.
- */
 const nameJaClassName = css({
 	display: 'block',
 	margin: '0',
@@ -112,10 +78,31 @@ const nameEnClassName = css({
 	color: 'text.default',
 });
 
-const roleClassName = css({
+const plateTag = css({
+	...noteMonoSm,
+	position: 'absolute',
+	top: '5',
+	insetInlineEnd: '5',
+	letterSpacing: '0.18em',
+});
+
+const plate = css({
+	position: 'relative',
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.strong',
+	background: 'bg.surface',
+	padding: { base: '8', lg: '12' },
+});
+
+const captionClassName = css({
 	...ledeSansLg,
 	margin: '0',
-	marginBlockStart: '6',
+	marginBlockStart: '8',
+	paddingBlockStart: '6',
+	borderTopWidth: '1px',
+	borderTopStyle: 'solid',
+	borderTopColor: 'border.subtle',
 	textWrap: 'pretty',
 });
 
@@ -138,44 +125,42 @@ export function AboutHero({ identity }: { identity: AboutPageData['identity'] })
 	const { firstName, lastName, nameJa } = identity;
 	const enName = firstName && lastName ? `${firstName} ${lastName}` : null;
 	return (
-		/* `tone="raised"` — the poster sits on a lifted plate so the
-		   first view reads as an object, not as more page ground. The
-		   monochrome ladder keeps the section tones honest (no hue). */
 		<PageSection rhythm="hero" tone="raised" labelledBy="about-hero-title">
 			<Container>
 				<Grid template="12" gap="6" columnGap={{ base: '4', lg: '6' }}>
 					<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>
 						<p className={eyebrowClassName}>/about · profile</p>
-						{/* The `<h1>` carries the whole name — the JA display
-						    line and the latin line — so a screen reader hears
-						    the full identity at the page's title, same
-						    contract the shared PageHero keeps. */}
-						<h1 id="about-hero-title" className={css({ marginBlockStart: '4' })}>
-							<span className={nameJaClassName} lang={nameJa ? 'ja' : undefined}>
-								{nameJa ?? identity.name}
-							</span>
-							{enName ? (
-								<span className={nameEnClassName} lang="en">
-									{enName}
+						{/* SP.00 — the specimen plate: the name printed
+						    inside a bordered plate with its colophon tag. */}
+						<div className={plate}>
+							<span className={plateTag}>SP.00 / PROFILE PLATE</span>
+							<h1 id="about-hero-title" className={css({ margin: '0' })}>
+								<span className={nameJaClassName} lang={nameJa ? 'ja' : undefined}>
+									{nameJa ?? identity.name}
 								</span>
-							) : null}
-						</h1>
-						<p className={roleClassName}>{identity.role}</p>
-						<p lang="ja" className={proseClassName}>
-							{identity.lead}
-						</p>
-						{identity.secondary ? (
+								{enName ? (
+									<span className={nameEnClassName} lang="en">
+										{enName}
+									</span>
+								) : null}
+							</h1>
+							<p className={captionClassName}>{identity.role}</p>
 							<p lang="ja" className={proseClassName}>
-								{identity.secondary}
+								{identity.lead}
 							</p>
-						) : null}
+							{identity.secondary ? (
+								<p lang="ja" className={proseClassName}>
+									{identity.secondary}
+								</p>
+							) : null}
+						</div>
 					</GridItem>
 					<GridItem
 						span={{ base: 12, lg: 4 }}
 						start={{ base: 1, lg: 10 }}
 						className={css({ alignSelf: 'end', minWidth: '0' })}
 					>
-						<p className={asideLabelClassName}>Narrative</p>
+						<p className={asideLabelClassName}>Contents</p>
 						<div className={css({ marginBlockStart: '3' })}>
 							<NarrativeIndex />
 						</div>

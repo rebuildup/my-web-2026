@@ -69,9 +69,12 @@ const GROUP_LABEL: Readonly<Record<KeyboardLayerGroup, string>> = {
 const heroInnerStyle = css({
 	display: 'flex',
 	flexDirection: 'column',
-	alignItems: 'flex-start',
+	alignItems: 'center',
 	gap: '5',
+	width: '100%',
 	maxWidth: '52rem',
+	marginInline: 'auto',
+	textAlign: 'center',
 });
 
 const eyebrowStyle = css({
@@ -492,15 +495,28 @@ function KeyboardHero({
 					<Badge tone="neutral">Windows: Kanata</Badge>
 				</div>
 			</div>
-			{/* The poster: the default platform + base layer drawn at full
-			    measure. `poster` keys are spans — the hero teaches what the
+			{/* The poster hangs in the vitrine: the default platform +
+			    base layer drawn as the exhibition piece, wall plaque and
+			    all. `poster` keys are spans — the hero teaches what the
 			    page IS; the section below stays the instrument. */}
-			<div className={css({ marginBlockStart: '8' })}>
+			<div className={css({ marginBlockStart: '10' })}>
 				<p className={captionStyle}>
 					{layerCaption(platform, layer)}
 					レイヤーの切り替えとキーごとの詳細は「配列とレイヤー」セクションで確認できます。
 				</p>
-				<div className={css({ marginBlockStart: '3' })}>
+				<div
+					className={css({
+						marginBlockStart: '3',
+						maxWidth: '64rem',
+						marginInline: 'auto',
+						padding: '4',
+						borderRadius: 'lg',
+						borderWidth: '1px',
+						borderStyle: 'solid',
+						borderColor: 'border.strong',
+						backgroundColor: 'bg.surface',
+					})}
+				>
 					<KeyboardDiagram
 						platform={platform}
 						layer={layer}
@@ -509,6 +525,18 @@ function KeyboardHero({
 						poster
 					/>
 				</div>
+				<p
+					className={css({
+						margin: '3 0 0',
+						fontFamily: 'mono',
+						fontSize: '2xs',
+						letterSpacing: '0.2em',
+						textTransform: 'uppercase',
+						color: 'text.muted',
+					})}
+				>
+					Piece KB — keyboard layout, {platform.label} · base layer
+				</p>
 			</div>
 		</PageSection>
 	);

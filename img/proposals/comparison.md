@@ -96,7 +96,7 @@ Nemotron VL（OpenRouter）による first-view / portfolio 下段のレビュ�
 - 全量 `vitest run` は3案すべてで実行済み・グリーン（A: 3903 tests / B・C: 3901 tests、250 files、2026-11-30 再構成後 head で実行）。
 - モバイル実機・スクリーンリーダー実走は未実施。a11y は契約テスト + reduced-motion 静止画で代替。
 - LCP/CLS の定量計測は未実施（同一データ・素材で構造差は CSS/DOM のみ。採用案決定時に計測を推奨）。
-- 動画は Home / Portfolio / Portfolio detail の desktop スクロール（3案×3面=9本、全て再構成後コードで再撮影済み）。mobile 動画・now/stack/activity/tools/about 等の追加シーン・全ルート録画・ホバー/フォーカス/タッチ等の個別操作録画は未実施（静止画マトリクスで補完）。
+- 動画は Home / Portfolio / Portfolio detail の desktop スクロール + Home / Portfolio の mobile スクロール（3案×計5面=15本、全て再構成後コードで再撮影済み）。now/stack/activity/tools/about 等の追加シーン・全ルート録画・ホバー/フォーカス/タッチ等の個別操作録画は未実施（静止画マトリクスで補完）。
 - デザインツール UI（Figma chrome 等）が作品スクリーンショット内に写り込む素材があり、A の hero で指摘された。素材の再トリミングは採用案側の判断事項。
 
 ## 7. 推奨（採用判断の材料であり決定ではない）

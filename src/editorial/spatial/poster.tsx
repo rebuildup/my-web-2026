@@ -475,7 +475,7 @@ export function GrainOverlay() {
 			className={css({
 				position: 'absolute',
 				inset: '0',
-				opacity: '0.04',
+				opacity: '0.025',
 				backgroundImage: 'url(/spatial/grain.png)',
 				backgroundSize: '256px',
 				pointerEvents: 'none',

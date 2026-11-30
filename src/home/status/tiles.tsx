@@ -193,6 +193,10 @@ export function StatusTiles({
 								},
 								alignItems: 'baseline',
 								gap: { base: '2', md: '3' },
+								paddingBlock: '5',
+								borderBlockEndWidth: '1px',
+								borderBlockEndStyle: 'solid',
+								borderBlockEndColor: 'border.subtle',
 							})}
 						>
 							<dt

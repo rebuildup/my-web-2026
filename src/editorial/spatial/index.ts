@@ -20,4 +20,4 @@ export {
 } from './poster';
 export type { PosterStat } from './poster';
 export { SpatialTicker } from './ticker';
-export { FieldShell } from './field-shell';
+export { FieldShell, TransectGauge } from './field-shell';

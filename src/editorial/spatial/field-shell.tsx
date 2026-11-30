@@ -1,10 +1,10 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useRef } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { MeltyActor } from './melty';
 import { GrainOverlay } from './poster';
 import { useSpatialRevealSections } from './reveal';
 import { SpatialSection } from './section';
-import { SpatialStage } from './stage';
+import { SpatialStage, useSpatialScrub } from './stage';
 import { SpatialRail, type StationMarkProps } from './station';
 import { SpatialTicker } from './ticker';
 
@@ -52,12 +52,55 @@ const ledgerInterior = css({
 	},
 });
 
+/**
+ * The transect gauge — Proposal B's "you are here" instrument.
+ * A hairline pinned to the viewport's top edge that fills
+ * start→end as the survey progresses; the fill is a scroll-bus
+ * scrub on the page wrapper, so it retraces exactly when the
+ * reader scrolls back. Reduced motion keeps the resting empty
+ * rule — the gauge is an instrument, not a requirement.
+ */
+export function TransectGauge({ pageRef }: { pageRef: React.RefObject<HTMLDivElement | null> }) {
+	const fillRef = useRef<HTMLDivElement | null>(null);
+	useSpatialScrub(pageRef, (progress) => {
+		const el = fillRef.current;
+		if (el) el.style.transform = `scaleX(${progress.toFixed(4)})`;
+	});
+	return (
+		<div
+			aria-hidden="true"
+			className={css({
+				position: 'fixed',
+				top: '0',
+				left: '0',
+				right: '0',
+				height: '2px',
+				zIndex: '40',
+				pointerEvents: 'none',
+			})}
+		>
+			<div
+				ref={fillRef}
+				className={css({
+					height: '100%',
+					width: '100%',
+					background: 'bg.inverse',
+					transformOrigin: '0 50%',
+					transform: 'scaleX(0)',
+				})}
+			/>
+		</div>
+	);
+}
+
 export function FieldShell({ station, children }: FieldShellProps) {
 	const sectionsRef = useSpatialRevealSections<HTMLDivElement>(70);
+	const pageRef = useRef<HTMLDivElement | null>(null);
 	return (
 		<SpatialStage>
 			<SpatialRail />
 			<GrainOverlay />
+			<TransectGauge pageRef={pageRef} />
 			<SpatialSection
 				station={station}
 				className={cx(css({ position: 'relative' }), ledgerInterior)}
@@ -67,26 +110,34 @@ export function FieldShell({ station, children }: FieldShellProps) {
 				    margin as the transect progresses, and the ledger
 				    ticker closes the sheet. All three are scroll-bus
 				    driven and reduced-motion safe by construction. */}
-				<div ref={sectionsRef}>{children}</div>
-				<MeltyActor
-					schedule={[
-						{ until: 0.3, strip: 'look' },
-						{ until: 0.65, strip: 'run-right' },
-						{ until: 1, strip: 'wave' },
-					]}
-					width={88}
-					height={96}
-					className={css({
-						position: 'absolute',
-						insetInlineEnd: { base: '0', lg: '6' },
-						bottom: '12%',
-						opacity: '0.85',
-					})}
-				/>
-				<SpatialTicker
-					items={[station.code, station.label.toUpperCase(), 'FIELD LEDGER', 'SURVEY LOG', 'E-nn']}
-					label="field record"
-				/>
+				<div ref={pageRef} className={css({ position: 'relative' })}>
+					<div ref={sectionsRef}>{children}</div>
+					<MeltyActor
+						schedule={[
+							{ until: 0.3, strip: 'look' },
+							{ until: 0.65, strip: 'run-right' },
+							{ until: 1, strip: 'wave' },
+						]}
+						width={88}
+						height={96}
+						className={css({
+							position: 'absolute',
+							insetInlineEnd: { base: '0', lg: '6' },
+							bottom: '12%',
+							opacity: '0.85',
+						})}
+					/>
+					<SpatialTicker
+						items={[
+							station.code,
+							station.label.toUpperCase(),
+							'FIELD LEDGER',
+							'SURVEY LOG',
+							'E-nn',
+						]}
+						label="field record"
+					/>
+				</div>
 			</SpatialSection>
 		</SpatialStage>
 	);

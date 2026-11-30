@@ -255,8 +255,8 @@ function renderBlock(
 					key={key}
 					className={css({
 						margin: '0',
-						paddingInlineStart: '4',
-						borderInlineStart: '2px solid {colors.border.subtle}',
+						paddingInlineStart: '5',
+						borderInlineStart: '4px solid {colors.border.strong}',
 						color: 'text.muted',
 						maxWidth: '640px',
 					})}
@@ -270,8 +270,8 @@ function renderBlock(
 					key={key}
 					className={css({
 						border: 'none',
-						borderBlockStartWidth: '1px',
-						borderBlockStartColor: 'border.subtle',
+						borderBlockStartWidth: '2px',
+						borderBlockStartColor: 'border.strong',
 						borderBlockStartStyle: 'solid',
 						maxWidth: '640px',
 					})}

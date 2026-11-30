@@ -1513,10 +1513,10 @@ export function renderVitalsSvg(model: StatsSurfaceModel, opts: { grid?: boolean
 	const rankTxt = rankParts.length > 0 ? `rank ${rankParts.join(' · ')}` : null;
 	if (proj !== null || pst !== null) {
 		const parts: string[] = [];
-		if (proj !== null) parts.push(`${proj.toLocaleString('en-US')} contributed projects`);
+		if (proj !== null) parts.push(`${proj.toLocaleString('en-US')} contributed repos`);
 		if (pst !== null) parts.push(`${pst.toLocaleString('en-US')} stars`);
 		const footTxt = parts.join(' · ');
-		const ly = snap(spec, bottom + SPACE.s4);
+		const ly = snap(spec, bottom + SPACE.s2);
 		s += lucide('git-fork', m + ICON.sm / 2, iconCenterY(ly, TT.label.size), ICON.sm, T.faint, {
 			role: 'fade',
 			delay: 1.1,
@@ -1544,7 +1544,7 @@ export function renderVitalsSvg(model: StatsSurfaceModel, opts: { grid?: boolean
 		}
 		bottom = snap(spec, Math.max(ly, rankY) + SPACE.s2);
 	} else if (rankTxt) {
-		const ly = snap(spec, bottom + SPACE.s4);
+		const ly = snap(spec, bottom + SPACE.s2);
 		s += bandText(spec, 'caption', m + w, ly, T.faint, rankTxt, {
 			anchor: 'end',
 			anim: { role: 'fade', delay: 1.1 },

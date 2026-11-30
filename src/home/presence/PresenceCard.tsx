@@ -73,7 +73,7 @@ const customStatusClassName = /*#__PURE__*/ css({
 	gap: '2',
 	padding: '3',
 	backgroundColor: 'bg.subtle',
-	borderRadius: 'md',
+	borderRadius: '0',
 	fontFamily: 'sans',
 	fontSize: 'sm',
 	lineHeight: '1.5',
@@ -91,7 +91,7 @@ const activityClassName = /*#__PURE__*/ css({
 	gap: '1',
 	padding: '3',
 	backgroundColor: 'bg.subtle',
-	borderRadius: 'md',
+	borderRadius: '0',
 });
 
 const activityHeaderClassName = /*#__PURE__*/ css({
@@ -140,7 +140,7 @@ const additionalActivityClassName = /*#__PURE__*/ css({
 	gap: '2',
 	padding: '2',
 	backgroundColor: 'bg.subtle',
-	borderRadius: 'sm',
+	borderRadius: '0',
 	fontFamily: 'sans',
 	fontSize: 'sm',
 	color: 'text.default',
@@ -166,7 +166,7 @@ const unavailableClassName = /*#__PURE__*/ css({
 	gap: '2',
 	padding: '3',
 	backgroundColor: 'bg.subtle',
-	borderRadius: 'md',
+	borderRadius: '0',
 	fontFamily: 'sans',
 	fontSize: 'sm',
 	color: 'text.muted',

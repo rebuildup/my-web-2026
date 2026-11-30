@@ -186,7 +186,7 @@ function ExploreCard({ destination }: { readonly destination: ExploreDestination
 		<Panel
 			variant={destination.variant}
 			padding="6"
-			radius="md"
+			radius="sm"
 			as="li"
 			// Issue #1279 — the section copy promises a dotted rule on
 			// external bases ("点線の別線はサイトの外へ出る拠点です").
@@ -206,7 +206,7 @@ function ExploreCard({ destination }: { readonly destination: ExploreDestination
 						borderWidth: '1px',
 						borderStyle: 'dashed',
 						borderColor: 'border.strong',
-						borderRadius: 'md',
+						borderRadius: '0',
 						pointerEvents: 'none',
 					})}
 				/>

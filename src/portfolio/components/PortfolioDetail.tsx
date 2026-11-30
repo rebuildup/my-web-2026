@@ -72,6 +72,36 @@ const panel = css({
 	background: 'bg.surface',
 });
 
+const logListStyle = css({
+	listStyle: 'none',
+	margin: '0',
+	padding: '0',
+	display: 'flex',
+	flexDirection: 'column',
+});
+
+const logEntryStyle = css({
+	paddingBlock: '6',
+	borderTopWidth: '1px',
+	borderTopStyle: 'solid',
+	borderTopColor: 'border.subtle',
+	_first: {
+		borderTopWidth: '0',
+	},
+});
+
+const logEntryHeadStyle = css({
+	display: 'flex',
+	alignItems: 'baseline',
+	justifyContent: 'space-between',
+	gap: '4',
+	flexWrap: 'wrap',
+	paddingBlockEnd: '3',
+	borderBottomWidth: '1px',
+	borderBottomStyle: 'solid',
+	borderBottomColor: 'border.subtle',
+});
+
 const ledgerProse = css({
 	'& h3, & h4': {
 		borderInlineStartWidth: '3px',
@@ -131,6 +161,21 @@ const SECTION_DEFINITIONS: ReadonlyArray<{
 		title: '振り返り / Retrospective',
 		field: 'retrospectiveMd',
 	},
+];
+
+/**
+ * Issue #1266 round 3 (field-ledger) — the log is read RESULTS-FIRST:
+ * evidence and implementation lead, the motive closes the entry.
+ * This is the audit's reading order, deliberately not the canonical
+ * SECTION_DEFINITIONS sequence the poster and the venue keep.
+ */
+const LOG_ORDER: readonly string[] = [
+	'evidence',
+	'implementation',
+	'retrospective',
+	'constraints',
+	'architecture',
+	'motivation',
 ];
 
 export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
@@ -439,49 +484,72 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 								className={css({ right: { base: '4%', lg: '9%' }, bottom: '10%' })}
 							/>
 						</SpatialSection>
-						{SECTION_DEFINITIONS.map((section, sectionIndex) => {
+						{/* Issue #1266 round 3 (field-ledger) — the case study is
+						    ONE field notebook, not six ribboned sections: every
+						    recorded entry rides the same sheet as a ruled log
+						    entry with its station mark, read top to bottom. */}
+						{SECTION_DEFINITIONS.some((section) => {
 							const body = project[section.field];
-							if (!body || body.trim() === '') return null;
-							const fieldTones = ['field.code', 'field.writing', 'field.design'] as const;
-							const sectionTone = fieldTones[sectionIndex % fieldTones.length];
-							return (
-								<SpatialSection
-									key={section.id}
-									station={{
-										code: `C.${String(sectionIndex + 1).padStart(2, '0')}`,
-										label: section.id.toUpperCase(),
-									}}
-									ribbon={{
-										tone: sectionTone,
-										overlap: '-100px',
-										height: '180px',
-									}}
-									className={css({ position: 'relative' })}
-								>
-									<PageSection
-										labelledBy={`portfolio-section-${section.id}`}
-										separator
-										name="prose"
-										tone="sunken"
-									>
-										{/* Issue #1149 — the markdown body sections are the
-										    PROSE sections the composition contract's
-										    CL-11 exemption is scoped to. Naming them
-										    makes the exemption exact: the hero, the
-										    links section and the adjacent-works section
-										    are still judged. */}
-										<SectionHeading
-											id={`portfolio-section-${section.id}`}
-											eyebrow={section.eyebrow}
-											title={section.title}
-										/>
-										<div className={ledgerProse}>
-											<PortfolioMarkdown source={body} />
-										</div>
-									</PageSection>
-								</SpatialSection>
-							);
-						})}
+							return body !== null && body !== undefined && body.trim() !== '';
+						}) ? (
+							<SpatialSection
+								station={{ code: 'C.01', label: 'LOG' }}
+								className={css({ position: 'relative' })}
+							>
+								<PageSection labelledBy="portfolio-case-log" separator name="prose" tone="sunken">
+									<SectionHeading
+										id="portfolio-case-log"
+										eyebrow="01 — 06"
+										title="Case log"
+										description="観測ノート — 各項目は field note として一枚の帳票に記録。"
+									/>
+									<ol className={logListStyle}>
+										{LOG_ORDER.flatMap((sectionId) =>
+											SECTION_DEFINITIONS.filter((entry) => entry.id === sectionId),
+										).map((section, sectionIndex) => {
+											const body = project[section.field];
+											if (!body || body.trim() === '') return null;
+											return (
+												<li key={section.id}>
+													{/* Issue #1149 — the markdown body sections are the
+													    PROSE sections the composition contract's
+													    CL-11 exemption is scoped to. Each log entry
+													    carries `data-section="prose"` so the exemption
+													    stays exact. */}
+													<section
+														aria-labelledby={`portfolio-section-${section.id}`}
+														data-section="prose"
+														className={logEntryStyle}
+													>
+														<header className={logEntryHeadStyle}>
+															<span className={css(eyebrowMonoXs)}>
+																E.{String(sectionIndex + 1).padStart(2, '0')}
+															</span>
+															<h3
+																id={`portfolio-section-${section.id}`}
+																className={css({
+																	margin: '0',
+																	fontFamily: 'heading',
+																	fontSize: 'xl',
+																	fontWeight: '700',
+																	color: 'text.default',
+																	letterSpacing: '-0.01em',
+																})}
+															>
+																{section.title}
+															</h3>
+														</header>
+														<div className={ledgerProse}>
+															<PortfolioMarkdown source={body} />
+														</div>
+													</section>
+												</li>
+											);
+										})}
+									</ol>
+								</PageSection>
+							</SpatialSection>
+						) : null}
 						{project.links.length > 0 ? (
 							<SpatialSection
 								station={{ code: 'C.07', label: 'LINKS' }}

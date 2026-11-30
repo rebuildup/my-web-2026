@@ -310,6 +310,30 @@ export function PublicNav({ currentPath }: PublicNavProps = {}) {
 					))}
 				</ul>
 
+				{/* Directory plaque — the building's nameplate beside the
+				    door schedule, visible only while the strip is. */}
+				<span
+					aria-hidden="true"
+					className={css({
+						display: 'none',
+						[NAV_STRIP_QUERY]: { display: 'inline-flex' },
+						alignItems: 'center',
+						paddingInline: '3',
+						paddingBlock: '1',
+						borderRadius: 'md',
+						borderWidth: '2px',
+						borderStyle: 'solid',
+						borderColor: 'border.strong',
+						fontFamily: 'mono',
+						fontSize: '2xs',
+						letterSpacing: '0.16em',
+						textTransform: 'uppercase',
+						color: 'text.default',
+					})}
+				>
+					The Venue
+				</span>
+
 				{/* Mobile menu toggle — visible below md. Always
 				    rendered (not conditionally mounted) so the
 				    `aria-expanded` / `aria-controls` wiring is

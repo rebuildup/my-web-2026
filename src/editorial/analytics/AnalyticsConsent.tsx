@@ -288,19 +288,20 @@ export function AnalyticsConsentPanel({
 				// chrome uses.
 				backgroundColor: 'bg.surface',
 				color: 'text.default',
-				borderBottomWidth: '1px',
+				borderBottomWidth: '2px',
 				borderBottomStyle: 'solid',
-				borderBottomColor: 'border.subtle',
+				borderBottomColor: 'border.strong',
 			})}
 		>
 			<Container
 				className={css({
 					display: 'grid',
-					gridTemplateColumns: { base: 'minmax(0, 1fr)', lg: 'minmax(0, 1fr) auto' },
-					columnGap: '8',
-					rowGap: '4',
+					gridTemplateColumns: { base: 'minmax(0, 1fr)', lg: 'minmax(0, 44rem)' },
+					justifyContent: 'center',
+					rowGap: '5',
 					alignItems: 'start',
-					paddingBlock: { base: '4', lg: '5' },
+					paddingBlock: { base: '6', lg: '8' },
+					textAlign: 'center',
 				})}
 			>
 				<div className={css({ maxWidth: { lg: '68ch' } })}>
@@ -375,7 +376,8 @@ export function AnalyticsConsentPanel({
 						flexWrap: 'wrap',
 						gap: '2',
 						alignItems: 'center',
-						justifySelf: { base: 'start', lg: 'end' },
+						justifyContent: 'center',
+						justifySelf: 'center',
 					})}
 				>
 					{offSwitch === null ? (
@@ -599,16 +601,18 @@ export function AnalyticsConsentControl() {
 				bottom: '3',
 				insetInlineEnd: '3',
 				minHeight: '9',
-				paddingInline: '3',
-				borderRadius: 'full',
-				borderWidth: '1px',
+				paddingInline: '4',
+				borderRadius: 'md',
+				borderWidth: '2px',
 				borderStyle: 'solid',
-				borderColor: 'border.subtle',
+				borderColor: 'border.strong',
 				backgroundColor: 'bg.surface',
 				color: 'text.default',
-				fontFamily: 'sans',
+				fontFamily: 'heading',
 				fontSize: 'xs',
-				fontWeight: '600',
+				letterSpacing: '0.12em',
+				textTransform: 'uppercase',
+				fontWeight: '700',
 				cursor: 'pointer',
 				_focusVisible: {
 					outline: '2px solid {colors.border.focus}',

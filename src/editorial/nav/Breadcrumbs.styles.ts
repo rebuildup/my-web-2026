@@ -34,6 +34,7 @@ import { css } from '../../../styled-system/css';
  */
 export const breadcrumbsChrome = css({
 	fontFamily: 'sans',
+	letterSpacing: '0.04em',
 	color: 'text.muted',
 	// Constant `xs` (12px) at every viewport — a breadcrumb that
 	// grows with the screen reads as a header, not a navigation aid.
@@ -44,6 +45,9 @@ export const breadcrumbsChrome = css({
 	// content without giving it header chrome. The band stays
 	// full-bleed (this is the border owner) — only the chain text
 	// is put on the grid.
+	borderBlockStartWidth: '6px',
+	borderBlockStartStyle: 'solid',
+	borderBlockStartColor: 'border.strong',
 	borderBlockEndWidth: '1px',
 	borderBlockEndStyle: 'solid',
 	borderBlockEndColor: 'border.subtle',
@@ -102,7 +106,11 @@ export const breadcrumbsChrome = css({
 		// terminal without tipping into the 600/700 weight band that
 		// headings occupy.
 		color: 'text.default',
-		fontWeight: '500',
+		fontWeight: '600',
+		borderInlineStartWidth: '2px',
+		borderInlineStartStyle: 'solid',
+		borderInlineStartColor: 'border.strong',
+		paddingInlineStart: '2',
 		// Truncate an unexpectedly long project title so it does not
 		// push the next viewport-overflow bug.
 		overflow: 'hidden',

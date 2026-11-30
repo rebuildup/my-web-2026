@@ -96,12 +96,12 @@ export function DesignSystemPage({ tokenData }: { tokenData: DesignSystemTokenDa
 		<>
 			<Hero tokenData={tokenData} />
 			<main id="design-system-main">
-				<ColorSection tokenData={tokenData} />
-				<SurfaceSection />
-				<ToneMatrix />
 				<TypographySection />
 				<CjkSection />
 				<SpacingSection />
+				<ColorSection tokenData={tokenData} />
+				<SurfaceSection />
+				<ToneMatrix />
 				<InteractiveSection />
 				<StatusSection />
 				<ImageSection />
@@ -251,7 +251,7 @@ function Hero({ tokenData }: { tokenData: DesignSystemTokenData }) {
 						</span>
 					</div>
 				</div>
-				<FieldPlate tokenData={tokenData} />
+				<FieldCorridor tokenData={tokenData} />
 			</div>
 			<SectionIndex />
 		</PageSection>
@@ -267,6 +267,63 @@ function Hero({ tokenData }: { tokenData: DesignSystemTokenData }) {
  * tokens it claims to show. English mono labels only: the specimen
  * names are token paths, not prose.
  */
+
+/**
+ * Issue #1266 round 3 (the-venue) — the hero's colour study is a
+ * CORRIDOR of full-width field walls, not the shared three-cell
+ * plate: each classification field runs the room's whole measure as
+ * a didactic band with its specimen label hung at the wall edge.
+ * Same approved token pairing as `FieldPlate` — the values still
+ * come from `tokenData`, so the corridor cannot drift from the
+ * tokens it claims to show.
+ */
+function FieldCorridor({ tokenData }: { tokenData: DesignSystemTokenData }) {
+	return (
+		<div className={css({ marginBlockStart: '10' })}>
+			{tokenData.families.map((family) => (
+				<div
+					key={family.id}
+					className={css({
+						display: 'flex',
+						alignItems: 'baseline',
+						justifyContent: 'space-between',
+						gap: '6',
+						flexWrap: 'wrap',
+						minHeight: '16',
+						paddingBlock: '5',
+						paddingInline: { base: '5', md: '8' },
+						borderTopWidth: '1px',
+						borderTopStyle: 'solid',
+						borderTopColor: 'border.subtle',
+					})}
+					style={{ backgroundColor: family.fieldHex, color: tokenData.onColourHex }}
+				>
+					<span
+						className={css({
+							fontFamily: 'mono',
+							fontSize: 'xs',
+							letterSpacing: '0.1em',
+							textTransform: 'uppercase',
+						})}
+					>
+						{family.id} — content classification
+					</span>
+					<span
+						className={css({
+							fontFamily: 'mono',
+							fontSize: '2xs',
+							letterSpacing: '0.1em',
+							opacity: 0.75,
+						})}
+					>
+						{family.fieldToken}
+					</span>
+				</div>
+			))}
+		</div>
+	);
+}
+
 function FieldPlate({ tokenData }: { tokenData: DesignSystemTokenData }) {
 	return (
 		<Grid columns={3} gap="2" className={css({ marginBlockStart: '10' })}>
@@ -327,12 +384,12 @@ function FieldPlate({ tokenData }: { tokenData: DesignSystemTokenData }) {
  * band). Numbers match the eyebrow numbering where one exists.
  */
 const SECTION_INDEX: readonly { href: string; label: string; room: string }[] = [
-	{ href: '#design-system-color', label: '01 Color', room: 'G.01' },
-	{ href: '#design-system-surface', label: '02 Surface', room: 'G.02' },
-	{ href: '#tone-matrix-ground', label: '03 Tone matrix', room: 'G.03' },
-	{ href: '#design-system-typography', label: '04 Typography', room: 'G.04' },
-	{ href: '#design-system-cjk', label: '05 CJK', room: 'G.05' },
-	{ href: '#design-system-spacing', label: '06 Spacing', room: 'G.06' },
+	{ href: '#design-system-typography', label: '01 Typography', room: 'G.01' },
+	{ href: '#design-system-cjk', label: '02 CJK', room: 'G.02' },
+	{ href: '#design-system-spacing', label: '03 Spacing', room: 'G.03' },
+	{ href: '#design-system-color', label: '04 Color', room: 'G.04' },
+	{ href: '#design-system-surface', label: '05 Surface', room: 'G.05' },
+	{ href: '#tone-matrix-ground', label: '06 Tone matrix', room: 'G.06' },
 	{ href: '#design-system-states', label: '07 Interactive', room: 'G.07' },
 	{ href: '#design-system-status', label: '08 Status', room: 'G.08' },
 	{ href: '#design-system-image', label: '09 Image / CLS', room: 'G.09' },
@@ -415,7 +472,7 @@ function ColorSection({ tokenData }: { tokenData: DesignSystemTokenData }) {
 		<PageSection labelledBy="design-system-color" separator>
 			<SectionHeading
 				id="design-system-color"
-				eyebrow="01 — Color"
+				eyebrow="04 — Color"
 				title="色 / Colour as surface"
 				description="色はモノクロの地の上にだけ載ります。分類は語・形・位置が担い、色面の文字は色ではなく地の墨（mono.ink）です。状態は分類色を借り、操作は墨です。"
 				variant="spread"
@@ -431,7 +488,7 @@ function TypographySection() {
 		<PageSection labelledBy="design-system-typography" separator>
 			<SectionHeading
 				id="design-system-typography"
-				eyebrow="03 — Typography"
+				eyebrow="01 — Typography"
 				title="組版 / Type scale"
 				description="heading (Zen Kaku Gothic New) / body (Noto Sans JP) / mono (JetBrains Mono) を text.xs〜text.2xl の scale で並べます。"
 				variant="spread"
@@ -447,7 +504,7 @@ function SpacingSection() {
 		<PageSection labelledBy="design-system-spacing" separator>
 			<SectionHeading
 				id="design-system-spacing"
-				eyebrow="05 — Spacing"
+				eyebrow="03 — Spacing"
 				title="余白 / Whitespace scale"
 				description="editorial の余白は ≈1.618x で段階を刻みます。 左端は固定のラベル列で揃え、バーは塗りの幅だけで示します。"
 				variant="spread"
@@ -463,7 +520,7 @@ function SurfaceSection() {
 		<PageSection labelledBy="design-system-surface" separator>
 			<SectionHeading
 				id="design-system-surface"
-				eyebrow="02 — Surface"
+				eyebrow="05 — Surface"
 				title="面 / Surface treatments"
 				description="bg.canvas / bg.surface / accent.surface の三段を、border ではなく塗りの差だけで区別して示します。"
 				variant="spread"
@@ -537,7 +594,7 @@ function CjkSection() {
 		<PageSection labelledBy="design-system-cjk" separator>
 			<SectionHeading
 				id="design-system-cjk"
-				eyebrow="04 — CJK line-break"
+				eyebrow="02 — CJK line-break"
 				title="禁則処理 / Line breaking"
 				description="ja / zh-Hans / zh-Hant / ko の見出しと本文を 3 段階の opt-in（出荷状態 → lang のみ → lang + CJK タイポグラフィ）で並べます。表示用の検証文言であり、公開コピーの推敲ではありません。幅を狭くして禁則と折り返しの実挙動を確認してください。"
 				variant="spread"

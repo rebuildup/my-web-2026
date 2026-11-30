@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { MeltyActor } from './melty';
 import { GrainOverlay } from './poster';
-import { SpatialReveal } from './reveal';
+import { useSpatialRevealSections } from './reveal';
 import { SpatialSection } from './section';
 import { SpatialStage } from './stage';
 import { SpatialRail, type StationMarkProps } from './station';
@@ -53,6 +53,7 @@ const ledgerInterior = css({
 });
 
 export function FieldShell({ station, children }: FieldShellProps) {
+	const sectionsRef = useSpatialRevealSections<HTMLDivElement>(70);
 	return (
 		<SpatialStage>
 			<SpatialRail />
@@ -61,12 +62,12 @@ export function FieldShell({ station, children }: FieldShellProps) {
 				station={station}
 				className={cx(css({ position: 'relative' }), ledgerInterior)}
 			>
-				{/* The field record moves: the page content rises in on
-				    entry, the survey sprite walks the margin as the
-				    transect progresses, and the ledger ticker closes
-				    the sheet. All three are scroll-bus driven and
-				    reduced-motion safe by construction. */}
-				<SpatialReveal>{children}</SpatialReveal>
+				{/* The field record moves: each ledger entry rises in
+				    staggered on entry, the survey sprite walks the
+				    margin as the transect progresses, and the ledger
+				    ticker closes the sheet. All three are scroll-bus
+				    driven and reduced-motion safe by construction. */}
+				<div ref={sectionsRef}>{children}</div>
 				<MeltyActor
 					schedule={[
 						{ until: 0.3, strip: 'look' },
@@ -83,13 +84,7 @@ export function FieldShell({ station, children }: FieldShellProps) {
 					})}
 				/>
 				<SpatialTicker
-					items={[
-						station.code,
-						station.label.toUpperCase(),
-						'FIELD LEDGER',
-						'SURVEY LOG',
-						'E-nn',
-					]}
+					items={[station.code, station.label.toUpperCase(), 'FIELD LEDGER', 'SURVEY LOG', 'E-nn']}
 					label="field record"
 				/>
 			</SpatialSection>

@@ -159,8 +159,11 @@ export function ProjectCard({ project }: ProjectCardProps) {
 				display: 'flex',
 				flexDirection: 'column',
 				minWidth: '0',
-				borderRadius: '6px',
+				// Proposal C (the-venue): the card is a DISPLAY CASE —
+				// a softly rounded vitrine with a didactic-label eyebrow.
+				borderRadius: '12px',
 				overflow: 'hidden',
+				boxShadow: 'sm',
 			})}
 		>
 			{cover ? (
@@ -199,6 +202,10 @@ export function ProjectCard({ project }: ProjectCardProps) {
 								display: 'inline-flex',
 								alignItems: 'center',
 								gap: '1',
+								paddingInline: '2',
+								paddingBlock: '1',
+								borderRadius: 'full',
+								backgroundColor: 'bg.canvas',
 								fontFamily: 'mono',
 								fontSize: 'xs',
 								letterSpacing: '0.06em',

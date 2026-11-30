@@ -170,6 +170,7 @@ function VideoTile({
 								borderStyle: 'solid',
 								borderColor: 'border.strong',
 								backgroundColor: 'bg.surface',
+								boxShadow: 'sm',
 								color: 'text.default',
 								fontFamily: 'sans',
 								fontSize: 'lg',

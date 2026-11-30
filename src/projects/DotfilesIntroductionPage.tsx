@@ -242,8 +242,8 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 												color: 'text.default',
 											})}
 										>
-											dotfiles — user-level configuration for development machines:
-											home links, pinned agent config, runtime secret injection.
+											dotfiles — user-level configuration for development machines: home links,
+											pinned agent config, runtime secret injection.
 										</span>
 										<span
 											className={css({

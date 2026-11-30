@@ -173,7 +173,7 @@ const mediaFrameStyle = css({
 	aspectRatio: '16 / 9',
 	backgroundColor: 'bg.subtle',
 	border: '1px solid {colors.border.subtle}',
-	borderRadius: '6px',
+	borderRadius: '12px',
 });
 
 const mediaFrameLabel = css(eyebrowMonoXsLoose);
@@ -181,7 +181,7 @@ const mediaFrameLabel = css(eyebrowMonoXsLoose);
 const imageStyle = css({
 	width: '100%',
 	height: 'auto',
-	borderRadius: '6px',
+	borderRadius: '12px',
 	backgroundColor: 'bg.subtle',
 	// Issue #1295 (agy review of PR #1299): a bare bitmap dissolves
 	// into same-value surfaces — dark UI shots on the dark canvas,

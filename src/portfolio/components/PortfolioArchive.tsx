@@ -80,8 +80,12 @@ const groupHeadingClassName = /*#__PURE__*/ css({
 	alignItems: 'baseline',
 	gap: '3',
 	margin: '0',
-	marginBlockStart: '8',
-	marginBlockEnd: '2',
+	marginBlockStart: '10',
+	marginBlockEnd: '3',
+	paddingInlineStart: '3',
+	borderInlineStartWidth: '3px',
+	borderInlineStartStyle: 'solid',
+	borderInlineStartColor: 'border.strong',
 	fontFamily: 'sans',
 	fontSize: 'md',
 	fontWeight: '700',
@@ -99,7 +103,7 @@ const groupCountClassName = /*#__PURE__*/ css({
 
 const rowClassName = /*#__PURE__*/ css({
 	display: 'block',
-	paddingBlock: '3',
+	paddingBlock: '4',
 	// Row separators are hairlines, not boxes (layout-system.md §4):
 	// longhand border props — the `borderBottom` shorthand is the
 	// section-separator property C-1 reserves for PageSection.

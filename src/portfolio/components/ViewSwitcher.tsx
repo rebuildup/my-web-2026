@@ -73,7 +73,16 @@ export function ViewSwitcher({ value }: ViewSwitcherProps) {
 			gap="3"
 			className={css({ margin: '0', marginBlockStart: '6', padding: '0', border: 'none' })}
 		>
-			<legend className={css(eyebrowSans)}>View</legend>
+			<legend
+				className={css(eyebrowSans, {
+					paddingInlineStart: '2',
+					borderInlineStartWidth: '2px',
+					borderInlineStartStyle: 'solid',
+					borderInlineStartColor: 'border.strong',
+				})}
+			>
+				View
+			</legend>
 			{/* No `aria-label` here: the `<fieldset>`/`<legend>` above
 			    already names this group, and a bare `<div>` cannot carry
 			    one anyway (implicit role `generic` — the Issue #490

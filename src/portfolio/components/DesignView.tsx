@@ -107,7 +107,11 @@ function DesignTile({ project }: { project: PortfolioProject }) {
 						gap: '1',
 						minWidth: '0',
 						marginBlockStart: 'auto',
-						paddingBlockStart: '1',
+						paddingBlockStart: '2',
+						paddingInlineStart: '3',
+						borderInlineStartWidth: '2px',
+						borderInlineStartStyle: 'solid',
+						borderInlineStartColor: 'border.strong',
 					})}
 				>
 					<h3

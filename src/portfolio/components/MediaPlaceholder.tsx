@@ -37,7 +37,7 @@ export function MediaPlaceholder({ ratio = '4 / 3', label = 'no media' }: MediaP
 				borderWidth: '1px',
 				borderStyle: 'solid',
 				borderColor: 'border.subtle',
-				borderRadius: '6px',
+				borderRadius: '12px',
 			})}
 			style={{ aspectRatio: ratio }}
 		>

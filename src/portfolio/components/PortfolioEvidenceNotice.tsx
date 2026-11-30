@@ -74,7 +74,7 @@ export function PortfolioEvidenceNotice({ evidenceStatus }: PortfolioEvidenceNot
 			as="aside"
 			variant="subtle"
 			padding="4"
-			radius="sm"
+			radius="lg"
 			role="note"
 			className={noticeClassName}
 			// The marker the rights gate reads out of this file. Changing

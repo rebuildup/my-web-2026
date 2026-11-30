@@ -189,9 +189,36 @@ export function AboutHero({ identity }: { identity: AboutPageData['identity'] })
 					</div>
 				</div>
 				<div className={css({ marginBlockStart: '8' })}>
-					<p className={asideLabelClassName}>Stations</p>
-					<div className={css({ marginBlockStart: '3' })}>
-						<NarrativeIndex />
+					{/* The station index is filed as a register plate —
+					    column heads and a heavy foot rule make it read as
+					    the survey's table of contents, not a bare list. */}
+					<div
+						className={css({
+							borderWidth: '1px',
+							borderStyle: 'solid',
+							borderColor: 'border.strong',
+							background: 'bg.surface',
+						})}
+					>
+						<div
+							className={css({
+								display: 'flex',
+								justifyContent: 'space-between',
+								alignItems: 'baseline',
+								padding: '3 5',
+								borderBottomWidth: '1px',
+								borderBottomStyle: 'solid',
+								borderBottomColor: 'border.strong',
+							})}
+						>
+							<span className={asideLabelClassName}>Stations</span>
+							<span className={css({ ...noteMonoSm, color: 'text.muted' })}>
+								{NARRATIVE_ORDER.length} ENTRIES
+							</span>
+						</div>
+						<div className={css({ paddingInline: '5' })}>
+							<NarrativeIndex />
+						</div>
 					</div>
 				</div>
 			</Container>

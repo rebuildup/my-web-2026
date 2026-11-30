@@ -1,4 +1,4 @@
-import { css } from '../../../styled-system/css';
+import { css, cx } from '../../../styled-system/css';
 import { Badge } from '../../editorial/primitives/Badge';
 import { listResetClassName } from '../../editorial/primitives/Flow';
 import { focusRing, noteSansSmBody } from '../../editorial/primitives/shared-styles';
@@ -218,7 +218,34 @@ function ArchiveRow({
 					className={rowThumbClassName}
 				/>
 			) : (
-				<span className={rowThumbClassName} aria-hidden="true" />
+				// No cover on file — the specimen cell still gets a
+				// plate: a hairline frame holding the work's initial,
+				// like an un-illustrated ledger entry.
+				<span
+					className={cx(
+						rowThumbClassName,
+						css({
+							display: { base: 'none', sm: 'flex' },
+							alignItems: 'center',
+							justifyContent: 'center',
+							backgroundColor: 'bg.canvas',
+						}),
+					)}
+					aria-hidden="true"
+				>
+					<span
+						className={css({
+							fontFamily: 'heading',
+							fontSize: 'xl',
+							fontWeight: '800',
+							lineHeight: '1',
+							color: 'text.muted',
+							opacity: '0.5',
+						})}
+					>
+						{project.title.trim().charAt(0).toUpperCase()}
+					</span>
+				</span>
 			)}
 		</li>
 	);

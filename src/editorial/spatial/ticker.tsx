@@ -77,7 +77,7 @@ export function SpatialTicker({ items, label }: SpatialTickerProps) {
 	// without a client preference read.
 	const trackMotionStyle = reducedMotion
 		? undefined
-		: css({ animation: 'spatialTicker 48s linear infinite' });
+		: css({ animation: 'spatialTicker 52s linear infinite reverse' });
 	return (
 		<div className={bandStyle} data-spatial-ticker="" aria-hidden="true">
 			<div

@@ -133,11 +133,13 @@ const yearHeadingClassName = css({
 	justifyContent: 'space-between',
 	gap: '4',
 	margin: '0',
-	paddingBlock: '3',
-	paddingBlockEnd: '2',
-	borderBottomWidth: '1px',
-	borderBottomStyle: 'solid',
-	borderBottomColor: 'border.strong',
+	marginBlockStart: '8',
+	padding: '5',
+	paddingInline: '6',
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.strong',
+	background: 'bg.surface',
 	fontFamily: 'heading',
 	fontSize: 'xl',
 	fontWeight: '700',
@@ -159,9 +161,11 @@ const monthLabelClassName = css({
 	gap: '3',
 	margin: '0',
 	marginBlockStart: '6',
+	paddingInlineStart: '2',
 	fontFamily: 'mono',
 	fontSize: 'xs',
-	letterSpacing: '0.08em',
+	letterSpacing: '0.14em',
+	textTransform: 'uppercase',
 	color: 'text.muted',
 });
 
@@ -179,13 +183,12 @@ const kindCountsClassName = css({
 });
 
 const itemClassName = css({
-	paddingBlock: '4',
-	borderBottomWidth: '1px',
-	borderBottomStyle: 'solid',
-	borderBottomColor: 'border.subtle',
-	'&:last-child': {
-		borderBottomWidth: '0',
-	},
+	padding: '5',
+	marginBlock: '3',
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.subtle',
+	background: 'bg.canvas',
 });
 
 /**
@@ -202,8 +205,7 @@ const thumbClassName = css({
 	objectFit: 'cover',
 	borderWidth: '1px',
 	borderStyle: 'solid',
-	borderColor: 'border.subtle',
-	borderRadius: 'sm',
+	borderColor: 'border.strong',
 	backgroundColor: 'bg.subtle',
 });
 

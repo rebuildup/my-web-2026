@@ -202,6 +202,7 @@ const HEADER_CELL_STYLE = {
 	verticalAlign: 'bottom',
 	fontWeight: '600',
 	color: 'text.muted',
+	letterSpacing: '0.08em',
 	// A hairline rule, not a box: the header separates, it does not
 	// enclose (`layout-system.md` §1).
 	borderBottom: '1px solid {colors.border.subtle}',
@@ -397,7 +398,7 @@ const CODE_SCROLL_STYLE = {
 	// The `pre` box is one of the surfaces `layout-system.md` §1 allows
 	// a box for: it says "this is code, not prose".
 	backgroundColor: 'bg.subtle',
-	borderRadius: '6px',
+	borderRadius: '0',
 	padding: '4',
 	fontFamily: 'mono',
 	fontSize: 'sm',

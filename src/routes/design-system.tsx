@@ -1,5 +1,16 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { css } from '../../styled-system/css';
 import { PublicNav } from '../editorial/nav';
+import { spatialActorTrail } from '../editorial/primitives/shared-styles';
+import {
+	GrainOverlay,
+	MeltyActor,
+	SpatialRail,
+	SpatialReveal,
+	SpatialSection,
+	SpatialStage,
+	SpatialTicker,
+} from '../editorial/spatial';
 import { DesignSystemPage } from './design-system/DesignSystemPage';
 import { getDesignSystemTokenData } from './design-system/tokens';
 
@@ -65,10 +76,39 @@ export const Route = createFileRoute('/design-system')({
 
 function DesignSystemRoute() {
 	const tokenData = Route.useLoaderData();
+	// Issue #1392 — the wave-4 spatial frame wraps the showcase:
+	// the token ledger stays the protagonist and the grammar adds
+	// the Y.xx spine station, the token-path ticker, the Melty
+	// traverse and the reveal entrance. Paths come from the same
+	// server-resolved `tokenData` the page renders.
+	const tickerItems = tokenData.ledger.map((pair) => pair.path).slice(0, 24);
 	return (
 		<>
 			<PublicNav />
-			<DesignSystemPage tokenData={tokenData} />
+			<SpatialStage>
+				<SpatialRail />
+				<GrainOverlay />
+				<SpatialSection
+					station={{ code: 'Y.00', label: 'TOKENS', no: `/ ${tokenData.ledger.length}` }}
+					className={css({ position: 'relative' })}
+				>
+					<SpatialReveal>
+						<DesignSystemPage tokenData={tokenData} />
+					</SpatialReveal>
+					<MeltyActor
+						schedule={[
+							{ until: 0.5, strip: 'look' },
+							{ until: 1, strip: 'wave' },
+						]}
+						width={100}
+						height={109}
+						className={css(spatialActorTrail)}
+					/>
+				</SpatialSection>
+				{tickerItems.length > 0 ? (
+					<SpatialTicker items={tickerItems} label="LEDGER — SEMANTIC TOKENS" />
+				) : null}
+			</SpatialStage>
 		</>
 	);
 }

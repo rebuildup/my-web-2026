@@ -1,8 +1,19 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { css } from '../../styled-system/css';
 import { PublicNav } from '../editorial/nav';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
+import { spatialActorTrail } from '../editorial/primitives/shared-styles';
 import { composeSocialCard } from '../editorial/social-card';
+import {
+	GrainOverlay,
+	MeltyActor,
+	SpatialRail,
+	SpatialReveal,
+	SpatialSection,
+	SpatialStage,
+	SpatialTicker,
+} from '../editorial/spatial';
 import { KEYBOARD_SOURCES, loadKeyboardPage } from '../keyboard';
 import { KeyboardPage } from '../keyboard/components';
 
@@ -53,12 +64,47 @@ export const Route = createFileRoute('/keyboard')({
 
 function KeyboardRoute() {
 	const data = Route.useLoaderData();
+	// Issue #1392 — the wave-4 spatial frame wraps the read-only
+	// reference: the catalog stays the protagonist and the grammar
+	// adds the K.xx spine station, the layer ticker, the Melty
+	// traverse and the reveal entrance. Layer names come from the
+	// same validated catalog the page renders — the ticker is
+	// chrome, never a second source of truth.
+	const tickerItems =
+		data.status === 'ready'
+			? data.catalog.platforms
+					.flatMap((platform) => platform.layers.map((layer) => layer.label))
+					.slice(0, 24)
+			: [];
 	return (
 		<>
 			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
-			<KeyboardPage data={data} />
+			<SpatialStage>
+				<SpatialRail />
+				<GrainOverlay />
+				<SpatialSection
+					station={{ code: 'K.00', label: 'LAYOUT', no: '/ REFERENCE' }}
+					className={css({ position: 'relative' })}
+				>
+					<SpatialReveal>
+						<KeyboardPage data={data} />
+					</SpatialReveal>
+					<MeltyActor
+						schedule={[
+							{ until: 0.5, strip: 'look' },
+							{ until: 1, strip: 'peek' },
+						]}
+						width={100}
+						height={109}
+						className={css(spatialActorTrail)}
+					/>
+				</SpatialSection>
+				{tickerItems.length > 0 ? (
+					<SpatialTicker items={tickerItems} label="LAYERS — ONISHI / QWERTY / EXTRA" />
+				) : null}
+			</SpatialStage>
 		</>
 	);
 }

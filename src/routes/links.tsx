@@ -1,9 +1,20 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { css } from '../../styled-system/css';
 import { LinksPage } from '../about/components';
 import { ABOUT_LINK_GROUPS } from '../about/links';
 import { PublicNav } from '../editorial/nav';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
+import { spatialActorTrail } from '../editorial/primitives/shared-styles';
+import {
+	GrainOverlay,
+	MeltyActor,
+	SpatialRail,
+	SpatialReveal,
+	SpatialSection,
+	SpatialStage,
+	SpatialTicker,
+} from '../editorial/spatial';
 
 /**
  * `/links` — verified external-link inventory (Issue #390).
@@ -50,12 +61,43 @@ export const Route = createFileRoute('/links')({
 });
 
 function LinksRoute() {
+	// Issue #1392 — the wave-4 spatial frame wraps the verified
+	// inventory: the link groups stay the protagonist and the
+	// grammar adds the L.xx spine station, the destination ticker,
+	// the Melty traverse and the reveal entrance. Titles come from
+	// the same `ABOUT_LINK_GROUPS` the page renders.
+	const tickerItems = ABOUT_LINK_GROUPS.flatMap((group) =>
+		group.links.map((item) => item.title),
+	).slice(0, 24);
 	return (
 		<>
 			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
-			<LinksPage groups={ABOUT_LINK_GROUPS} />
+			<SpatialStage>
+				<SpatialRail />
+				<GrainOverlay />
+				<SpatialSection
+					station={{ code: 'L.00', label: 'LINKS', no: `/ ${tickerItems.length}` }}
+					className={css({ position: 'relative' })}
+				>
+					<SpatialReveal>
+						<LinksPage groups={ABOUT_LINK_GROUPS} />
+					</SpatialReveal>
+					<MeltyActor
+						schedule={[
+							{ until: 0.5, strip: 'peek' },
+							{ until: 1, strip: 'look' },
+						]}
+						width={100}
+						height={109}
+						className={css(spatialActorTrail)}
+					/>
+				</SpatialSection>
+				{tickerItems.length > 0 ? (
+					<SpatialTicker items={tickerItems} label="DESTINATIONS — VERIFIED" />
+				) : null}
+			</SpatialStage>
 		</>
 	);
 }

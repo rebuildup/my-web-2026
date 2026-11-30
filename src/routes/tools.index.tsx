@@ -35,7 +35,21 @@ import {
 	noteMonoSm,
 	noteSansMdPlain,
 	pageTitleFlush,
+	spatialActorCrossFloor,
+	spatialActorCrossRight,
+	spatialActorShelf,
+	spatialOrbitNote,
 } from '../editorial/primitives/shared-styles';
+import {
+	GrainOverlay,
+	MeltyActor,
+	OrbitLabel,
+	SpatialRail,
+	SpatialReveal,
+	SpatialSection,
+	SpatialStage,
+	SpatialTicker,
+} from '../editorial/spatial';
 import { PrivacyNoticeCompact } from '../home/privacy-notice-compact';
 import { getCompactPrivacyNotice } from '../home/privacy/load';
 import { getHomeReactions } from '../home/public';
@@ -502,6 +516,9 @@ function ToolPreviewBand({
 
 function ToolsIndexRoute() {
 	const { available, planned, reactions, privacyNotice } = Route.useLoaderData();
+	// Issue #1392 — the shelf's ledger, printed as the wave-4 ticker:
+	// every listed Tool's name, bounded so the band stays a strip.
+	const tickerItems = [...available, ...planned].map((tool) => tool.display_name).slice(0, 24);
 	return (
 		<>
 			<PublicNav />
@@ -517,70 +534,139 @@ function ToolsIndexRoute() {
 			    links to its Tool's own page; the band renders only
 			    Tools that HAVE a committed capture (an image may never
 			    be faked), so a Tool without a preview simply does not
-			    appear here — its card below still does. */}
-			<PageSection rhythm="hero" labelledBy="tools-hero-title">
-				<p className={css(noteMonoSm)}>Tools</p>
-				<h1 id="tools-hero-title" className={css({ ...pageTitleFlush, marginBlockStart: '4' })}>
-					ツール
-				</h1>
-				<p className={css({ ...ledeSansLg, marginBlockStart: '6', maxWidth: '640px' })}>
-					ブラウザだけで動く小さなツールを、開けるものと準備中のものに分けて並べています。各ツールは独立した
-					repository で開発し、同じ origin から配信しています。
-				</p>
-				<div className={css({ marginBlockStart: '8', maxWidth: '20rem' })}>
-					<ToolCounts available={available} planned={planned} />
-				</div>
-				<ToolPreviewBand available={available} />
-			</PageSection>
-			{available.length === 0 && planned.length === 0 ? (
-				<PageSection>
-					<p className={css(noteSansMdPlain)}>登録されているツールはまだありません。</p>
-				</PageSection>
-			) : null}
-			{available.length > 0 ? (
-				<PageSection labelledBy="tools-available-heading">
-					<SectionHeading
-						id="tools-available-heading"
-						description="このページから開けます。カードを選ぶとツールが開きます。"
-						eyebrow="01 — Available"
-						title="使えるツール"
+			    appear here — its card below still does.
+
+			    Issue #1392 — the wave-4 spatial frame wraps the SAME
+			    composition: the media band keeps its protagonist and
+			    the grammar adds the T.xx spine stations, the specimen
+			    ticker, the Melty traverse and the reveal entrances. */}
+			<SpatialStage>
+				<SpatialRail />
+				<GrainOverlay />
+				<SpatialSection
+					station={{
+						code: 'T.00',
+						label: 'SHELF',
+						no: `/ ${available.length} OPEN / ${planned.length} PLANNED`,
+					}}
+					className={css({ position: 'relative' })}
+				>
+					<OrbitLabel className={css(spatialOrbitNote)}>
+						same origin — every tool self-hosted
+					</OrbitLabel>
+					<SpatialReveal>
+						<PageSection rhythm="hero" labelledBy="tools-hero-title">
+							<p className={css(noteMonoSm)}>Tools</p>
+							<h1
+								id="tools-hero-title"
+								className={css({ ...pageTitleFlush, marginBlockStart: '4' })}
+							>
+								ツール
+							</h1>
+							<p className={css({ ...ledeSansLg, marginBlockStart: '6', maxWidth: '640px' })}>
+								ブラウザだけで動く小さなツールを、開けるものと準備中のものに分けて並べています。各ツールは独立した
+								repository で開発し、同じ origin から配信しています。
+							</p>
+							<div className={css({ marginBlockStart: '8', maxWidth: '20rem' })}>
+								<ToolCounts available={available} planned={planned} />
+							</div>
+							<ToolPreviewBand available={available} />
+						</PageSection>
+					</SpatialReveal>
+					<MeltyActor
+						schedule={[
+							{ until: 0.5, strip: 'look' },
+							{ until: 1, strip: 'wave' },
+						]}
+						width={100}
+						height={109}
+						className={css(spatialActorShelf)}
 					/>
-					<Grid
-						as="ul"
-						columns={2}
-						columnGap="6"
-						rowGap="10"
-						equalRows
-						className={listResetClassName}
-					>
-						{available.map((tool) => (
-							<ToolCard key={tool.slug} tool={tool} />
-						))}
-					</Grid>
-				</PageSection>
-			) : null}
-			{planned.length > 0 ? (
-				<PageSection labelledBy="tools-planned-heading">
-					<SectionHeading
-						id="tools-planned-heading"
-						description="公開に向けて準備しているツールです。開けるようになるまで、分かっている内容だけを載せています。"
-						eyebrow="02 — Planned"
-						title="準備中"
+				</SpatialSection>
+				{tickerItems.length > 0 ? (
+					<SpatialTicker
+						items={tickerItems}
+						label={`SPECIMEN — ${available.length + planned.length} TOOLS`}
 					/>
-					<Grid
-						as="ul"
-						columns={2}
-						columnGap="6"
-						rowGap="6"
-						equalRows
-						className={listResetClassName}
+				) : null}
+				{available.length === 0 && planned.length === 0 ? (
+					<PageSection>
+						<p className={css(noteSansMdPlain)}>登録されているツールはまだありません。</p>
+					</PageSection>
+				) : null}
+				{available.length > 0 ? (
+					<SpatialSection
+						station={{ code: 'T.01', label: 'AVAILABLE', no: `/ ${available.length}` }}
 					>
-						{planned.map((tool) => (
-							<PlannedToolItem key={tool.slug} tool={tool} />
-						))}
-					</Grid>
-				</PageSection>
-			) : null}
+						<SpatialReveal>
+							<PageSection labelledBy="tools-available-heading">
+								<SectionHeading
+									id="tools-available-heading"
+									description="このページから開けます。カードを選ぶとツールが開きます。"
+									eyebrow="01 — Available"
+									title="使えるツール"
+								/>
+								<Grid
+									as="ul"
+									columns={2}
+									columnGap="6"
+									rowGap="10"
+									equalRows
+									className={listResetClassName}
+								>
+									{available.map((tool) => (
+										<ToolCard key={tool.slug} tool={tool} />
+									))}
+								</Grid>
+							</PageSection>
+						</SpatialReveal>
+						<MeltyActor
+							schedule={[
+								{ until: 0.5, strip: 'run-right' },
+								{ until: 1, strip: 'peek' },
+							]}
+							width={100}
+							height={109}
+							className={css(spatialActorCrossFloor)}
+						/>
+					</SpatialSection>
+				) : null}
+				{planned.length > 0 ? (
+					<SpatialSection station={{ code: 'T.02', label: 'PLANNED', no: `/ ${planned.length}` }}>
+						<SpatialReveal>
+							<PageSection labelledBy="tools-planned-heading">
+								<SectionHeading
+									id="tools-planned-heading"
+									description="公開に向けて準備しているツールです。開けるようになるまで、分かっている内容だけを載せています。"
+									eyebrow="02 — Planned"
+									title="準備中"
+								/>
+								<Grid
+									as="ul"
+									columns={2}
+									columnGap="6"
+									rowGap="6"
+									equalRows
+									className={listResetClassName}
+								>
+									{planned.map((tool) => (
+										<PlannedToolItem key={tool.slug} tool={tool} />
+									))}
+								</Grid>
+							</PageSection>
+						</SpatialReveal>
+						<MeltyActor
+							schedule={[
+								{ until: 0.5, strip: 'hover' },
+								{ until: 1, strip: 'idle' },
+							]}
+							width={96}
+							height={104}
+							className={css(spatialActorCrossRight)}
+						/>
+					</SpatialSection>
+				) : null}
+			</SpatialStage>
 			<ReactionsWidget data={reactions} />
 			{/* Issue #1298 — the legal pointer is page chrome, not a
 			    closing band: `bare` renders the one notice line inside

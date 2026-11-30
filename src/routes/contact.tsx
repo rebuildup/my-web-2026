@@ -6,6 +6,16 @@ import { PublicNav } from '../editorial/nav';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
 import { Container } from '../editorial/primitives/Container';
+import { spatialActorTrail } from '../editorial/primitives/shared-styles';
+import {
+	GrainOverlay,
+	MeltyActor,
+	SpatialRail,
+	SpatialReveal,
+	SpatialSection,
+	SpatialStage,
+	SpatialTicker,
+} from '../editorial/spatial';
 import { PrivacyNoticeCompact } from '../home/privacy-notice-compact';
 import { getCompactPrivacyNotice } from '../home/privacy/load';
 import { getHomeReactions } from '../home/public';
@@ -77,12 +87,45 @@ export const Route = createFileRoute('/contact')({
 
 function ContactRoute() {
 	const { channels, empty, unverifiableCount, reactions, privacyNotice } = Route.useLoaderData();
+	// Issue #1392 — the wave-4 spatial frame wraps the verified
+	// channel list: the fail-closed projection stays the
+	// protagonist and the grammar adds the C.xx spine station, the
+	// channel ticker, the Melty traverse and the reveal entrance.
+	// Channel labels come from the same verified loader payload.
+	const tickerItems = channels.map((channel) => channel.label).slice(0, 24);
 	return (
 		<>
 			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
-			<ContactPage channels={channels} empty={empty} unverifiableCount={unverifiableCount} />
+			<SpatialStage>
+				<SpatialRail />
+				<GrainOverlay />
+				<SpatialSection
+					station={{
+						code: 'C.00',
+						label: 'CONTACT',
+						no: `/ ${channels.length} VERIFIED`,
+					}}
+					className={css({ position: 'relative' })}
+				>
+					<SpatialReveal>
+						<ContactPage channels={channels} empty={empty} unverifiableCount={unverifiableCount} />
+					</SpatialReveal>
+					<MeltyActor
+						schedule={[
+							{ until: 0.5, strip: 'wave' },
+							{ until: 1, strip: 'idle' },
+						]}
+						width={100}
+						height={109}
+						className={css(spatialActorTrail)}
+					/>
+				</SpatialSection>
+				{tickerItems.length > 0 ? (
+					<SpatialTicker items={tickerItems} label="CHANNELS — VERIFIED ONLY" />
+				) : null}
+			</SpatialStage>
 			<ReactionsWidget data={reactions} />
 			{/* Issue #1298 — the page must close on the contact contract,
 			    not on a padded legal band: the notice renders as one

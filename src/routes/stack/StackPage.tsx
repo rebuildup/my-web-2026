@@ -20,8 +20,25 @@ import {
 	noteMonoSm,
 	noteSansXsBody,
 	pageTitleFlush,
+	spatialActorTrailHigh,
+	spatialExitSprite,
+	spatialOrbitNote,
+	spatialSectionActorLeft,
+	spatialSectionActorRight,
 	vStackGap1,
 } from '../../editorial/primitives/shared-styles';
+import {
+	GrainOverlay,
+	MeltyActor,
+	MeltySprite,
+	OrbitLabel,
+	PosterRing,
+	SpatialRail,
+	SpatialReveal,
+	SpatialSection,
+	SpatialStage,
+	SpatialTicker,
+} from '../../editorial/spatial';
 import { CodeBlock, DataTable, type TableRow } from '../../editorial/table-code';
 import { BIOME_SETTINGS_COLUMNS } from './biome-settings-table';
 import type { StackItemView, StackPageData, StackSectionView } from './resolve';
@@ -151,6 +168,13 @@ function StackAtlas({ sections }: { readonly sections: readonly StackSectionView
 }
 
 export function StackPage({ data }: { data: StackPageData }) {
+	// Issue #1392 — the stack's ledger, printed as the wave-4 ticker:
+	// every adopted technology's name, bounded so the band stays a
+	// strip, not a wall.
+	const tickerItems = data.sections
+		.flatMap((section) => section.items.map((item) => item.name))
+		.slice(0, 30);
+	const totalItems = data.sections.reduce((count, section) => count + section.items.length, 0);
 	return (
 		<>
 			<SkipLink />
@@ -170,103 +194,163 @@ export function StackPage({ data }: { data: StackPageData }) {
 			    shared PageHero text block: a narrow title rail beside
 			    `StackAtlas`, the whole section/item inventory rendered
 			    data-led. The wave-2 right-column `StackIndex` is gone —
-			    the atlas IS the index, promoted to the protagonist. */}
-			<PageSection rhythm="hero" labelledBy="stack-hero-title">
-				<Container>
-					<Grid template="12" gap="6" columnGap={{ base: '4', lg: '6' }}>
-						<GridItem span={{ base: 12, lg: 4 }} className={css({ minWidth: '0' })}>
-							{/* The rail eyebrow reuses the shared mono base
-							    (`noteMonoSm`) plus the hero rail's margin and
-							    tracking — `PageHero`'s computed style without
-							    re-declaring its literal (C-7). */}
-							<p
-								className={css({
-									...noteMonoSm,
-									margin: '0',
-									letterSpacing: '0.04em',
-								})}
-							>
-								my-web-2026 · /stack
-							</p>
-							<h1 id="stack-hero-title" className={css(pageTitleFlush, { marginBlockStart: '4' })}>
-								開発スタック / Stack
-							</h1>
-							<p className={css(ledeSansLg, { marginBlockStart: '6', textWrap: 'pretty' })}>
-								このサイトの技術選定を、採用理由と根拠ファイルへのリンク付きで記録した一覧です。version
-								は package.json と profile.yaml
-								から読み取り、判断の背景は各項目の「採用理由」が語ります。検討して見送った案は末尾の
-								Exploration 節に分けています。
-							</p>
-							<p
-								className={css({
-									margin: '0',
-									marginBlockStart: '6',
-									fontFamily: 'mono',
-									fontSize: 'sm',
-									fontVariantNumeric: 'tabular-nums',
-									color: 'text.muted',
-								})}
-								data-testid="stack-hero-counts"
-							>
-								{data.sections.length} sections ·{' '}
-								{data.sections.reduce((count, section) => count + section.items.length, 0)} items
-							</p>
-						</GridItem>
-						<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
-							<StackAtlas sections={data.sections} />
-						</GridItem>
-					</Grid>
-				</Container>
-			</PageSection>
-			<main id="main">
-				{data.sections.map((section, index) => (
-					<StackSectionBlock key={section.id} section={section} index={index + 1} />
-				))}
-				{/* Issue #1297 — the closing band: the reference list ends
-				    with a next step (contact / the repository itself)
-				    instead of dead-ending at the last item. */}
-				<PageSection
-					labelledBy="stack-closing-heading"
-					rhythm="closing"
-					tone="inverse"
-					separator
-					name="contact"
+			    the atlas IS the index, promoted to the protagonist.
+
+			    Issue #1392 — the wave-4 spatial frame wraps the SAME
+			    composition: `StackAtlas` keeps its protagonist (the
+			    whole engineering map IS the answer) and the grammar
+			    adds the S.xx spine stations, the technology ticker,
+			    the Melty traverse and the closing gate. */}
+			<SpatialStage>
+				<SpatialRail />
+				<GrainOverlay />
+				<SpatialSection
+					station={{ code: 'S.00', label: 'ATLAS', no: `/ ${data.sections.length} SECTIONS` }}
+					className={css({ position: 'relative' })}
 				>
-					<SectionHeading
-						id="stack-closing-heading"
-						eyebrow="Next"
-						title="スタックの判断について話す"
-						titleEn="Keep in touch"
-						description="この一覧は公開リポジトリの設定ファイルと検証記録から生成しています。技術選定の背景・記事執筆の相談・掲載の訂正は contact の verified channel から、実装の一次情報は GitHub repository からどうぞ。"
-						variant="spread"
+					<div style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
+						<PosterRing />
+					</div>
+					<OrbitLabel className={css(spatialOrbitNote)}>
+						{totalItems} items · resolved at request time
+					</OrbitLabel>
+					<SpatialReveal>
+						<PageSection rhythm="hero" labelledBy="stack-hero-title">
+							<Container>
+								<Grid template="12" gap="6" columnGap={{ base: '4', lg: '6' }}>
+									<GridItem span={{ base: 12, lg: 4 }} className={css({ minWidth: '0' })}>
+										{/* The rail eyebrow reuses the shared mono base
+										    (`noteMonoSm`) plus the hero rail's margin and
+										    tracking — `PageHero`'s computed style without
+										    re-declaring its literal (C-7). */}
+										<p
+											className={css({
+												...noteMonoSm,
+												margin: '0',
+												letterSpacing: '0.04em',
+											})}
+										>
+											my-web-2026 · /stack
+										</p>
+										<h1
+											id="stack-hero-title"
+											className={css(pageTitleFlush, { marginBlockStart: '4' })}
+										>
+											開発スタック / Stack
+										</h1>
+										<p className={css(ledeSansLg, { marginBlockStart: '6', textWrap: 'pretty' })}>
+											このサイトの技術選定を、採用理由と根拠ファイルへのリンク付きで記録した一覧です。version
+											は package.json と profile.yaml
+											から読み取り、判断の背景は各項目の「採用理由」が語ります。検討して見送った案は末尾の
+											Exploration 節に分けています。
+										</p>
+										<p
+											className={css({
+												margin: '0',
+												marginBlockStart: '6',
+												fontFamily: 'mono',
+												fontSize: 'sm',
+												fontVariantNumeric: 'tabular-nums',
+												color: 'text.muted',
+											})}
+											data-testid="stack-hero-counts"
+										>
+											{data.sections.length} sections · {totalItems} items
+										</p>
+									</GridItem>
+									<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
+										<StackAtlas sections={data.sections} />
+									</GridItem>
+								</Grid>
+							</Container>
+						</PageSection>
+					</SpatialReveal>
+					<MeltyActor
+						schedule={[
+							{ until: 0.5, strip: 'look' },
+							{ until: 1, strip: 'peek' },
+						]}
+						width={105}
+						height={114}
+						className={css(spatialActorTrailHigh)}
+					/>
+				</SpatialSection>
+				{tickerItems.length > 0 ? (
+					<SpatialTicker items={tickerItems} label={`STACK — ${totalItems} ITEMS`} />
+				) : null}
+				<main id="main">
+					{data.sections.map((section, index) => (
+						<StackSectionBlock
+							key={section.id}
+							section={section}
+							index={index + 1}
+							stationNo={index + 1}
+						/>
+					))}
+					{/* Issue #1297 — the closing band: the reference list ends
+					    with a next step (contact / the repository itself)
+					    instead of dead-ending at the last item. Issue #1392
+					    restages it as the spatial exit gate. */}
+					<SpatialSection
+						station={{
+							code: `S.${String(data.sections.length + 1).padStart(2, '0')}`,
+							label: 'EXIT',
+							no: '/ GATE',
+							tone: 'inverse',
+						}}
+						ribbon={{ tone: 'inverse', overlap: '-160px', height: '260px' }}
+						className={css({ position: 'relative' })}
 					>
-						<Cluster gap="3">
-							<Button as="a" href="/contact" variant="primary">
-								<span lang="ja">Contact を見る</span>
-								<MaterialSymbol d={ARROW_FORWARD_PATH} size={18} />
-							</Button>
-							{/* Issue #1323 — `Button variant="secondary"` is not
-							    inverse-safe: on an inverse tone `bg.surface`
-							    steps to `mono.surface.control` while
-							    `text.default` steps to `mono.ink.inverse`,
-							    which axe measures below AA in both
-							    appearances. The tone contract only promises
-							    Button/TextLink correctness for the primary
-							    operation fill, so the reference link takes
-							    the chip affordance instead. */}
-							<TextLink
-								href="https://github.com/rebuildup/my-web-2026"
-								target="_blank"
-								rel="noopener noreferrer"
-								variant="chip"
+						<PageSection
+							labelledBy="stack-closing-heading"
+							rhythm="closing"
+							tone="inverse"
+							separator
+							name="contact"
+						>
+							<SectionHeading
+								id="stack-closing-heading"
+								eyebrow="Next"
+								title="スタックの判断について話す"
+								titleEn="Keep in touch"
+								description="この一覧は公開リポジトリの設定ファイルと検証記録から生成しています。技術選定の背景・記事執筆の相談・掲載の訂正は contact の verified channel から、実装の一次情報は GitHub repository からどうぞ。"
+								variant="spread"
 							>
-								<span>GitHub repository</span>
-								<MaterialSymbol d={ARROW_FORWARD_PATH} size={18} />
-							</TextLink>
-						</Cluster>
-					</SectionHeading>
-				</PageSection>
-			</main>
+								<Cluster gap="3">
+									<Button as="a" href="/contact" variant="primary">
+										<span lang="ja">Contact を見る</span>
+										<MaterialSymbol d={ARROW_FORWARD_PATH} size={18} />
+									</Button>
+									{/* Issue #1323 — `Button variant="secondary"` is not
+									    inverse-safe: on an inverse tone `bg.surface`
+									    steps to `mono.surface.control` while
+									    `text.default` steps to `mono.ink.inverse`,
+									    which axe measures below AA in both
+									    appearances. The tone contract only promises
+									    Button/TextLink correctness for the primary
+									    operation fill, so the reference link takes
+									    the chip affordance instead. */}
+									<TextLink
+										href="https://github.com/rebuildup/my-web-2026"
+										target="_blank"
+										rel="noopener noreferrer"
+										variant="chip"
+									>
+										<span>GitHub repository</span>
+										<MaterialSymbol d={ARROW_FORWARD_PATH} size={18} />
+									</TextLink>
+								</Cluster>
+							</SectionHeading>
+							<MeltySprite
+								strip="wave"
+								width={110}
+								height={120}
+								className={css(spatialExitSprite)}
+							/>
+						</PageSection>
+					</SpatialSection>
+				</main>
+			</SpatialStage>
 		</>
 	);
 }
@@ -274,40 +358,66 @@ export function StackPage({ data }: { data: StackPageData }) {
 function StackSectionBlock({
 	section,
 	index,
+	stationNo,
 }: {
 	section: StackSectionView;
 	index: number;
+	/** Spine position for the S.xx station (Issue #1392). */
+	stationNo: number;
 }) {
 	return (
-		<PageSection
-			labelledBy={`stack-section-${section.id}`}
-			separator
-			testId={`stack-section-${section.id}`}
-			// Issue #1320 — the page's sections get the same monochrome
-			// ladder `/about` uses (Issue #1166): alternating `sunken`
-			// bands break the uniform two-column wall into positional
-			// groups without adding hue. The closing band stays
-			// `inverse`, outside this rhythm.
-			tone={index % 2 === 0 ? 'sunken' : 'ground'}
+		<SpatialSection
+			station={{
+				code: `S.${String(stationNo).padStart(2, '0')}`,
+				label: section.titleEn.toUpperCase(),
+				no: `/ ${section.items.length} ITEMS`,
+			}}
 		>
-			<SectionHeading
-				id={`stack-section-${section.id}`}
-				eyebrow={`${String(index).padStart(2, '0')} — ${section.titleEn}`}
-				title={section.title}
-				description={section.description}
-				variant="default"
+			<SpatialReveal>
+				<PageSection
+					labelledBy={`stack-section-${section.id}`}
+					separator
+					testId={`stack-section-${section.id}`}
+					// Issue #1320 — the page's sections get the same monochrome
+					// ladder `/about` uses (Issue #1166): alternating `sunken`
+					// bands break the uniform two-column wall into positional
+					// groups without adding hue. The closing band stays
+					// `inverse`, outside this rhythm.
+					tone={index % 2 === 0 ? 'sunken' : 'ground'}
+				>
+					<SectionHeading
+						id={`stack-section-${section.id}`}
+						eyebrow={`${String(index).padStart(2, '0')} — ${section.titleEn}`}
+						title={section.title}
+						description={section.description}
+						variant="default"
+					/>
+					<Stack
+						as="ul"
+						gap="0"
+						data-testid={`stack-items-${section.id}`}
+						className={cx(listResetClassName, css({ marginBlockStart: '10' }))}
+					>
+						{section.items.map((item) => (
+							<StackItemRow key={item.id} item={item} />
+						))}
+					</Stack>
+				</PageSection>
+			</SpatialReveal>
+			{/* Issue #1392 — the traverse: each ledger section gets the
+			    actor in its "reading the record" posture; the bus elects
+			    exactly one per viewport, alternating sides by section
+			    parity so the walk never stacks two sprites on one edge. */}
+			<MeltyActor
+				schedule={[
+					{ until: 0.5, strip: index % 2 === 0 ? 'look' : 'peek' },
+					{ until: 1, strip: 'idle' },
+				]}
+				width={96}
+				height={104}
+				className={css(index % 2 === 0 ? spatialSectionActorLeft : spatialSectionActorRight)}
 			/>
-			<Stack
-				as="ul"
-				gap="0"
-				data-testid={`stack-items-${section.id}`}
-				className={cx(listResetClassName, css({ marginBlockStart: '10' }))}
-			>
-				{section.items.map((item) => (
-					<StackItemRow key={item.id} item={item} />
-				))}
-			</Stack>
-		</PageSection>
+		</SpatialSection>
 	);
 }
 

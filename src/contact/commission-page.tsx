@@ -77,84 +77,98 @@ export function CommissionPage() {
 			>
 				<Container>
 					<span className={spreadTag}>SP.00 / SPECIMEN CATALOG</span>
+					<div className={css({ marginBlockStart: '6' })}>
+						<p className={css({ ...noteMonoSm, margin: '0' })}>my-web-2026 · /commission</p>
+						<h1
+							id="commission-hero-title"
+							lang="ja"
+							className={css(pageTitleFlush, {
+								marginBlockStart: '4',
+								fontSize: { base: '4xl', lg: '8xl' },
+							})}
+						>
+							制作依頼 / Commission
+							<span className={css({ display: 'block', fontSize: '0.3em', color: 'text.muted' })}>
+								Web · App · Film — specimen catalog
+							</span>
+						</h1>
+						<p
+							lang="ja"
+							className={css(ledeSansLg, {
+								marginBlockStart: '6',
+								maxWidth: '34rem',
+								textWrap: 'pretty',
+							})}
+						>
+							Web 開発・アプリケーション開発・映像制作の依頼についての案内です。
+						</p>
+						<Cluster gap="2" className={css({ marginBlockStart: '6' })}>
+							<Badge>Web 開発</Badge>
+							<Badge>アプリケーション開発</Badge>
+							<Badge>映像制作</Badge>
+						</Cluster>
+					</div>
+					{/* The status plate is the catalog's bottom rule — a
+					    full-measure specimen label, not a side panel. */}
 					<div
+						className={cx(
+							plate,
+							css({
+								marginBlockStart: '10',
+								display: 'grid',
+								gridTemplateColumns: { base: '1fr', md: '1fr auto' },
+								alignItems: 'center',
+								gap: { base: '4', md: '8' },
+								padding: { base: '6', lg: '8' },
+							}),
+						)}
+						data-testid="commission-status"
+					>
+						<p
+							className={css({
+								display: 'flex',
+								alignItems: 'center',
+								gap: '3',
+								margin: '0',
+								fontFamily: 'sans',
+								fontSize: { base: 'lg', lg: 'xl' },
+								fontWeight: '600',
+								color: 'text.default',
+							})}
+						>
+							<StateMark kind="degraded" size="sm" />
+							現在、制作依頼の受付は休止しています。
+						</p>
+						<p
+							className={css({
+								...noteMonoSm,
+								margin: '0',
+								letterSpacing: '0.2em',
+								color: 'text.muted',
+								whiteSpace: 'nowrap',
+							})}
+						>
+							STATUS: SUSPENDED
+						</p>
+					</div>
+					<p
+						lang="ja"
 						className={css({
-							display: 'grid',
-							gridTemplateColumns: { base: '1fr', lg: '7fr 5fr' },
-							gap: { base: '8', lg: '12' },
-							alignItems: 'end',
+							margin: '6 0 0',
+							fontFamily: 'sans',
+							fontSize: 'md',
+							lineHeight: '1.6',
+							color: 'text.muted',
+							maxWidth: '46rem',
 						})}
 					>
-						<div>
-							<p className={css({ ...noteMonoSm, margin: '0' })}>my-web-2026 · /commission</p>
-							<h1
-								id="commission-hero-title"
-								lang="ja"
-								className={css(pageTitleFlush, {
-									marginBlockStart: '4',
-									fontSize: { base: '4xl', lg: '7xl' },
-								})}
-							>
-								制作依頼 / Commission
-								<span
-									className={css({ display: 'block', fontSize: '0.35em', color: 'text.muted' })}
-								>
-									Web · App · Film — specimen catalog
-								</span>
-							</h1>
-							<p
-								lang="ja"
-								className={css(ledeSansLg, {
-									marginBlockStart: '6',
-									maxWidth: '34rem',
-									textWrap: 'pretty',
-								})}
-							>
-								Web 開発・アプリケーション開発・映像制作の依頼についての案内です。
-							</p>
-							<Cluster gap="2" className={css({ marginBlockStart: '6' })}>
-								<Badge>Web 開発</Badge>
-								<Badge>アプリケーション開発</Badge>
-								<Badge>映像制作</Badge>
-							</Cluster>
-						</div>
-						<div className={cx(plate, css({ padding: '8' }))} data-testid="commission-status">
-							<p
-								className={css({
-									display: 'flex',
-									alignItems: 'center',
-									gap: '3',
-									margin: '0',
-									fontFamily: 'sans',
-									fontSize: 'lg',
-									fontWeight: '600',
-									color: 'text.default',
-								})}
-							>
-								<StateMark kind="degraded" size="sm" />
-								現在、制作依頼の受付は休止しています。
-							</p>
-							<p
-								lang="ja"
-								className={css({
-									margin: '3 0 0',
-									fontFamily: 'sans',
-									fontSize: 'md',
-									lineHeight: '1.6',
-									color: 'text.muted',
-									maxWidth: '30rem',
-								})}
-							>
-								以下は依頼内容の案内です。受付を再開した場合は、このページと
-								<TextLink href="/contact">/contact</TextLink>
-								の掲載 channel
-								でお知らせします。休止中のため、依頼フォームや料金表は公開していません。
-								依頼を検討する際の実績は
-								<TextLink href="/portfolio">/portfolio</TextLink>
-								で確認できます。
-							</p>
-						</div>
-					</div>
+						以下は依頼内容の案内です。受付を再開した場合は、このページと
+						<TextLink href="/contact">/contact</TextLink>
+						の掲載 channel でお知らせします。休止中のため、依頼フォームや料金表は公開していません。
+						依頼を検討する際の実績は
+						<TextLink href="/portfolio">/portfolio</TextLink>
+						で確認できます。
+					</p>
 				</Container>
 			</header>
 

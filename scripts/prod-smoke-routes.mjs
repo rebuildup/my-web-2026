@@ -357,7 +357,7 @@ export const PAGE_CONTENT_SECTIONS = '#app-root section[aria-labelledby]';
  * @type {Readonly<Record<string, Readonly<Record<string, number>>>>}
  */
 export const EXPECTED_SECTION_COUNTS = Object.freeze({
-	'/': Object.freeze({ labelled: 7 }),
+	'/': Object.freeze({ labelled: 9 }),
 	'/about': Object.freeze({ narrative: 7 }),
 });
 

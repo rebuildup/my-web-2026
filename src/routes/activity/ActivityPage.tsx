@@ -8,6 +8,7 @@ import {
 	type ActivityTimelineItem,
 } from '../../activity/contract';
 import { Button } from '../../editorial/primitives/Button';
+import { Disclosure } from '../../editorial/primitives/Disclosure';
 import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
 import { SkipLink } from '../../editorial/primitives/SkipLink';
 import { TextLink } from '../../editorial/primitives/TextLink';
@@ -215,48 +216,95 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 			</header>
 
 			<main id="main">
-				{/* the wing — one room per year */}
-				{years.map(([year, items], i) => (
-					<VenueRoom
-						key={year}
-						code={`R.${String(i + 1).padStart(2, '0')}`}
-						label={year}
-						no={`/ ${items.length} WORKS`}
+				{/* the wing — one room per year, folded to one disclosure
+				    (Issue #1319): the full record stays in the DOM but the
+				    rooms open on demand. */}
+				<div data-testid="activity-timeline">
+					<div
+						data-testid="activity-source-status"
+						className={cx(
+							vitrine,
+							css({
+								display: 'flex',
+								flexWrap: 'wrap',
+								gap: '6',
+								alignItems: 'baseline',
+								padding: '4',
+								marginBlock: '8',
+							}),
+						)}
 					>
-						<section
-							className={css({
-								paddingBlock: { base: '12', lg: '16' },
-								paddingInline: { base: '5', lg: '10' },
-							})}
-							aria-label={`${year} gallery`}
-							data-testid="activity-page"
-						>
-							<div className={wallText}>
-								<p className={css({ ...noteMonoSm, margin: '0' })}>DIDACTIC LABEL</p>
-								<h2
-									className={css(pageTitleFlush, {
-										marginBlockStart: '2',
-										fontSize: { base: 'xl', lg: '2xl' },
-									})}
-								>
-									{year} — {items.length} records
-								</h2>
-							</div>
-							<div
-								className={css({
-									display: 'grid',
-									gridTemplateColumns: { base: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' },
-									gap: '6',
-									marginBlockStart: '8',
-								})}
+						{timeline.sources.map((s) => (
+							<span key={s.id} className={css({ ...noteMonoSm, margin: '0' })}>
+								{ACTIVITY_SOURCE_LABELS_JA[s.id] ?? s.id}
+								<span className={css({ color: 'text.muted' })}>
+									{' '}
+									· {ACTIVITY_SOURCE_STATUS_LABELS_JA[s.status]}
+								</span>
+							</span>
+						))}
+						<span className={css({ ...noteMonoSm, margin: '0', color: 'text.muted' })}>
+							観測日 {timeline.generatedAt.slice(0, 10)}
+						</span>
+					</div>
+					<Disclosure
+						data-testid="activity-archive"
+						summary={
+							<span className={css({ display: 'flex', gap: '4', alignItems: 'baseline' })}>
+								<span className={cx(vitrine, css({ padding: '1 3' }))}>ARCHIVE WING</span>
+								<span className={css(noteMonoSm)}>
+									全 {timeline.items.length} WORKS · {years.length} ROOMS
+								</span>
+							</span>
+						}
+					>
+						{years.map(([year, items], i) => (
+							<VenueRoom
+								key={year}
+								code={`R.${String(i + 1).padStart(2, '0')}`}
+								label={year}
+								no={`/ ${items.length} WORKS`}
 							>
-								{items.map((item, j) => (
-									<Piece key={item.id} item={item} tall={j % 3 === 1} />
-								))}
-							</div>
-						</section>
-					</VenueRoom>
-				))}
+								<section
+									className={css({
+										paddingBlock: { base: '12', lg: '16' },
+										paddingInline: { base: '5', lg: '10' },
+									})}
+									aria-label={`${year} gallery`}
+									data-testid="activity-page"
+								>
+									<div className={wallText}>
+										<p className={css({ ...noteMonoSm, margin: '0' })}>DIDACTIC LABEL</p>
+										<h2
+											className={css(pageTitleFlush, {
+												marginBlockStart: '2',
+												fontSize: { base: 'xl', lg: '2xl' },
+											})}
+										>
+											{year} — {items.length} records
+										</h2>
+									</div>
+									<div
+										className={css({
+											display: 'grid',
+											gridTemplateColumns: {
+												base: '1fr',
+												sm: 'repeat(2, 1fr)',
+												lg: 'repeat(3, 1fr)',
+											},
+											gap: '6',
+											marginBlockStart: '8',
+										})}
+									>
+										{items.map((item, j) => (
+											<Piece key={item.id} item={item} tall={j % 3 === 1} />
+										))}
+									</div>
+								</section>
+							</VenueRoom>
+						))}
+					</Disclosure>
+				</div>
 
 				{/* EXIT */}
 				<VenueRoom code="EXIT" label="Contact" no="/ NEXT">
@@ -329,7 +377,7 @@ function Vitrine({
 			})}
 		>
 			{/* the vitrine — measured contributions as the display */}
-			<div className={cx(vitrine, css({ padding: '6' }))}>
+			<div data-testid="activity-highlights" className={cx(vitrine, css({ padding: '6' }))}>
 				<p className={css({ ...noteMonoSm, margin: '0' })}>THE VITRINE — WHAT THE RECORD PROVES</p>
 				{highlights.measures.length > 0 ? (
 					<div className={css({ marginBlockStart: '5' })}>

@@ -36,6 +36,7 @@ import {
 import { CurrentProjects } from '../current/CurrentProjects';
 import type { CurrentProjectRecord } from '../current/types';
 import { DataSourceBadge } from '../data-source-badge';
+import { ExploreSection } from '../explore/ExploreSection';
 import { Footer } from '../footer';
 import type { HomeLocale } from '../format';
 import { SiteMark } from '../mark';
@@ -53,7 +54,7 @@ import { StatusTiles } from '../status/tiles';
  * VenueHome — Proposal C (THE VENUE) home surface, Issue #1266.
  *
  * The site is a small exhibition building: a lobby, then rooms —
- * gallery, workshop, studio, screen, exit — each with its own floor,
+ * gallery, workshop, directory, studio, screen, exit — each with its own floor,
  * lighting and display grammar. Works hang as exhibits with
  * didactic labels; thresholds mark where one room ends and the next
  * begins; Melty is each room's attendant. The floor plan (not a
@@ -101,9 +102,10 @@ const ROOMS: readonly VenueRoomRef[] = [
 	{ code: 'R.00', label: 'Lobby' },
 	{ code: 'R.01', label: 'Gallery' },
 	{ code: 'R.02', label: 'Workshop' },
-	{ code: 'R.03', label: 'Studio' },
-	{ code: 'R.04', label: 'Screen' },
-	{ code: 'R.05', label: 'Exit' },
+	{ code: 'R.03', label: 'Directory' },
+	{ code: 'R.04', label: 'Studio' },
+	{ code: 'R.05', label: 'Screen' },
+	{ code: 'R.06', label: 'Exit' },
 ];
 
 const plaqueStyle = /*#__PURE__*/ css({
@@ -284,13 +286,24 @@ export function VenueHome({ data, works, locale, timeZone }: VenueHomeProps) {
 										paddingBlock: { base: '16', lg: '24' },
 									})}
 								>
-									<div className={css({ display: 'flex', justifyContent: 'center' })}>
+									{/* Issue #287 — the page's single h1 names the
+									    venue identity (the mark + sr-only name); the
+									    positioning statement is the lobby's wall
+									    text, kept as display copy below it. */}
+									<h1
+										id="venue-hero-title"
+										className={css({
+											margin: '0',
+											display: 'flex',
+											justifyContent: 'center',
+										})}
+									>
 										<SiteMark className={css({ width: '120px', height: '120px' })} />
-									</div>
+										<span className={css({ srOnly: true })}>my-web-2026</span>
+									</h1>
 									<div>
 										<p className={plaqueStyle}>rebuildup — a small venue</p>
-										<h1
-											id="venue-hero-title"
+										<p
 											className={css({
 												margin: '4 0 0',
 												fontFamily: 'sans',
@@ -303,7 +316,7 @@ export function VenueHome({ data, works, locale, timeZone }: VenueHomeProps) {
 											})}
 										>
 											ソフトウェアを作りながら、映像やデザインも作る。
-										</h1>
+										</p>
 										<p
 											className={css({
 												margin: '6 0 0',
@@ -327,6 +340,7 @@ export function VenueHome({ data, works, locale, timeZone }: VenueHomeProps) {
 											{[
 												{ href: '/portfolio', label: 'Gallery — 作品' },
 												{ href: '/tools', label: 'Workshop — 道具' },
+												{ href: '/about', label: 'Office — 自己紹介' },
 												{ href: '/contact', label: 'Exit — 連絡' },
 											].map((door) => (
 												<a
@@ -523,6 +537,19 @@ export function VenueHome({ data, works, locale, timeZone }: VenueHomeProps) {
 						</PageSection>
 					</VenueRoom>
 
+					{/* R.03 DIRECTORY — the building's wayfinding wall:
+					    the same destination grid every proposal publishes,
+					    hung as the directory board between the workshop
+					    and the studio. */}
+					<VenueRoom
+						code="R.03"
+						label="Directory"
+						no="/ WAYFINDING"
+						className={css({ position: 'relative' })}
+					>
+						<ExploreSection today={data.observedAt.slice(0, 10)} />
+					</VenueRoom>
+
 					{/* ad slot: in-feed link card */}
 					<Container>
 						<div className={css({ marginBlock: '10' })}>
@@ -530,9 +557,9 @@ export function VenueHome({ data, works, locale, timeZone }: VenueHomeProps) {
 						</div>
 					</Container>
 
-					{/* R.03 STUDIO — warm paper room: work in progress. */}
+					{/* R.04 STUDIO — warm paper room: work in progress. */}
 					<VenueRoom
-						code="R.03"
+						code="R.04"
 						label="Studio"
 						no="/ IN PROGRESS"
 						className={css({ position: 'relative' })}
@@ -541,7 +568,7 @@ export function VenueHome({ data, works, locale, timeZone }: VenueHomeProps) {
 							<Container>
 								<SectionHeading
 									id="venue-studio-heading"
-									eyebrow="R.03 — Studio"
+									eyebrow="R.04 — Studio"
 									title="工房のいま"
 									titleEn="Work in progress"
 									description="続けている制作と、最近動いた記録。値の出所は一つずつ添えています。"
@@ -595,9 +622,9 @@ export function VenueHome({ data, works, locale, timeZone }: VenueHomeProps) {
 						</div>
 					</Container>
 
-					{/* R.04 SCREEN — dark projection room: telemetry. */}
+					{/* R.05 SCREEN — dark projection room: telemetry. */}
 					<VenueRoom
-						code="R.04"
+						code="R.05"
 						label="Screen"
 						no="/ TELEMETRY"
 						className={css({ position: 'relative' })}
@@ -606,7 +633,7 @@ export function VenueHome({ data, works, locale, timeZone }: VenueHomeProps) {
 							<Container>
 								<SectionHeading
 									id="venue-screen-heading"
-									eyebrow="R.04 — Screen"
+									eyebrow="R.05 — Screen"
 									title="上映中の状態"
 									titleEn="Now showing"
 									description="binding の到達性、ページビュー、訪問者の反応をスクリーンに映しています。"
@@ -734,9 +761,9 @@ export function VenueHome({ data, works, locale, timeZone }: VenueHomeProps) {
 						</Container>
 					</PageSection>
 
-					{/* R.05 EXIT — the way out. */}
+					{/* R.06 EXIT — the way out. */}
 					<VenueRoom
-						code="R.05"
+						code="R.06"
 						label="Exit"
 						no="/ FAREWELL"
 						className={css({ position: 'relative' })}
@@ -751,7 +778,7 @@ export function VenueHome({ data, works, locale, timeZone }: VenueHomeProps) {
 							<Container>
 								<SectionHeading
 									id="venue-exit-heading"
-									eyebrow="R.05 — Exit"
+									eyebrow="R.06 — Exit"
 									title="出口"
 									titleEn="The way out"
 									description="re-verified されている contact channel だけを掲載しています。ご見学ありがとうございました。"

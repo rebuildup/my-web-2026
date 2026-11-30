@@ -24,7 +24,9 @@ test.describe('activity — /activity edited record', () => {
 		const res = await page.goto('/activity');
 		expect(res?.status()).toBe(200);
 
-		await expect(page.locator('h1')).toHaveText('活動の記録 / Activity');
+		// Issue #1266 proposal C — the entrance-hall h1 carries the
+		// wing subtitle instead of the shared '/ Activity' suffix.
+		await expect(page.locator('h1')).toHaveText(/活動の記録\s*THE RETROSPECTIVE WING/);
 
 		// Issue #1319 — the edited layer leads: the highlight band is
 		// the page's protagonist, the chronology is the archive.
@@ -57,6 +59,10 @@ test.describe('activity — /activity edited record', () => {
 		const timeline = page.locator('[data-testid="activity-timeline"]');
 		const items = page.locator('[data-timeline-item]');
 		const itemCount = await items.count();
+
+		// Issue #1266 — the archive is a closed disclosure in every
+		// proposal; open it so the folded rows' text is readable.
+		await page.locator('[data-testid="activity-archive"] summary').click();
 
 		if (itemCount === 0) {
 			// The honest empty state is one of the two contract

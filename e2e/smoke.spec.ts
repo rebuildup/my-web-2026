@@ -129,14 +129,20 @@ test.describe('home page composition', () => {
 		// is itself a named `<section>` — is rendered outside it and is
 		// not a section of this page.
 		const sections = page.locator(PAGE_CONTENT_SECTIONS);
-		await expect(sections).toHaveCount(7);
-		await expect(sections.nth(0)).toHaveAttribute('aria-labelledby', 'hero-title');
-		await expect(sections.nth(1)).toHaveAttribute('aria-labelledby', 'selected-works-heading');
-		await expect(sections.nth(2)).toHaveAttribute('aria-labelledby', 'current-projects-heading');
+		// Issue #1266 proposal C — the venue home composes nine
+		// labelled rooms; the directory room carries the shared
+		// site-guide section and current-projects keeps its own
+		// heading between the studio and the screen rooms.
+		await expect(sections).toHaveCount(9);
+		await expect(sections.nth(0)).toHaveAttribute('aria-labelledby', 'venue-hero-title');
+		await expect(sections.nth(1)).toHaveAttribute('aria-labelledby', 'venue-gallery-heading');
+		await expect(sections.nth(2)).toHaveAttribute('aria-labelledby', 'venue-workshop-heading');
 		await expect(sections.nth(3)).toHaveAttribute('aria-labelledby', 'site-guide-heading');
-		await expect(sections.nth(4)).toHaveAttribute('aria-labelledby', 'site-status-heading');
-		await expect(sections.nth(5)).toHaveAttribute('aria-labelledby', 'sponsored-heading');
-		await expect(sections.nth(6)).toHaveAttribute('aria-labelledby', 'contact-cta-heading');
+		await expect(sections.nth(4)).toHaveAttribute('aria-labelledby', 'venue-studio-heading');
+		await expect(sections.nth(5)).toHaveAttribute('aria-labelledby', 'current-projects-heading');
+		await expect(sections.nth(6)).toHaveAttribute('aria-labelledby', 'venue-screen-heading');
+		await expect(sections.nth(7)).toHaveAttribute('aria-labelledby', 'venue-sponsored-heading');
+		await expect(sections.nth(8)).toHaveAttribute('aria-labelledby', 'venue-exit-heading');
 
 		// Issue #925 second pass — the hero is editorial flow content
 		// again with a single /about link; the ad units are a separate
@@ -145,7 +151,7 @@ test.describe('home page composition', () => {
 		// /portfolio stays reachable through the capabilities grid
 		// and the footer index.
 		await expect(
-			page.locator('section[aria-labelledby="hero-title"] a[href="/about"]'),
+			page.locator('section[aria-labelledby="venue-hero-title"] a[href="/about"]'),
 		).toHaveCount(1);
 		await expect(page.locator('footer a[href="/portfolio"]')).toHaveCount(1);
 		await expect(page.locator('a[href*="yusuke-kim.com"]')).toHaveCount(0);

@@ -88,9 +88,11 @@ test.describe('portfolio — list (/portfolio)', () => {
 		// always-present entry; if no seed is present the visibility
 		// boundary test below still gates the surface.
 		// Issue #1318 — the `all` catalogue is the facet-grouped
-		// archive (compact rows), not the card grid; each row is an
-		// <li> linking to the detail page.
-		const rows = page.locator('#portfolio-archive ol > li');
+		// archive, not the card grid; each entry links to the
+		// detail page. Issue #1266 proposal C hangs the catalogue
+		// as venue rooms of exhibit cards, so the row contract is
+		// asserted on the exhibit anchors instead of <li> rows.
+		const rows = page.locator('main#main a[href^="/portfolio/"]');
 		await expect(rows.first()).toBeVisible();
 	});
 
@@ -118,7 +120,7 @@ test.describe('portfolio — list (/portfolio)', () => {
 
 		// Sanity: the develop-only filter MUST still surface at
 		// least one seeded public project (the `my-web-2026` row).
-		const rows = page.locator('#portfolio-archive ol > li');
+		const rows = page.locator('main#main a[href^="/portfolio/"]');
 		await expect(rows.first()).toBeVisible();
 	});
 

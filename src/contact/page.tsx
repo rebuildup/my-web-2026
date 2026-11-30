@@ -96,66 +96,94 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 					<p className={css({ ...noteMonoSm, margin: '0' })}>
 						my-web-2026 · /contact · verified-only contract
 					</p>
-					<div
-						className={css({
-							display: 'grid',
-							gridTemplateColumns: { base: '1fr', lg: '7fr 5fr' },
-							gap: { base: '8', lg: '12' },
-							alignItems: 'end',
-							marginBlockStart: '6',
-						})}
+					{/* The bench leads: live instrument readouts across the
+				    full measure, then the desk's title block filed
+				    underneath like a log header. */}
+					<dl
+						className={cx(panel, css({ marginBlockStart: '8', padding: '0' }))}
+						data-testid="contact-bench"
 					>
-						<div>
-							<h1
-								id="contact-hero-title"
-								className={css(pageTitleFlush, { fontSize: { base: '3xl', lg: '5xl' } })}
-							>
-								Contact{' '}
-								<span
-									className={css({ fontFamily: 'mono', fontSize: '0.4em', color: 'text.muted' })}
+						<div
+							className={css({
+								display: 'grid',
+								gridTemplateColumns: { base: '1fr', sm: 'repeat(3, 1fr)' },
+							})}
+						>
+							{[
+								{ label: 'CHANNELS ON BENCH', value: String(channels.length) },
+								{
+									label: 'RE-VERIFY DUE',
+									value: String(channels.filter((ch) => ch.audit === 'due').length),
+								},
+								{ label: 'CONTRACT', value: empty ? 'EMPTY' : 'VERIFIED-ONLY' },
+							].map((cell, i) => (
+								<div
+									key={cell.label}
+									className={css({
+										padding: { base: '5', lg: '6' },
+										borderInlineEndWidth: i < 2 ? '1px' : '0',
+										borderInlineEndStyle: 'solid',
+										borderInlineEndColor: 'border.subtle',
+										borderBlockEndWidth: { base: '1px', sm: '0' },
+										borderBlockEndStyle: 'solid',
+										borderBlockEndColor: 'border.subtle',
+									})}
 								>
-									/ COMMS DESK
-								</span>
-							</h1>
-							<p
-								className={css(ledeSansLg, {
-									marginBlockStart: '6',
-									maxWidth: '36rem',
-									textWrap: 'pretty',
-								})}
-							>
-								現在 re-verified な連絡手段は {channels.length} 件です。各 channel
-								は用途別にラベル付けし、最終確認から時間が経過したものには要再検証の注記を付けています。掲載されていない手段(メール直送・フォームなど)は現在公開していません。
-							</p>
-							<p
-								className={css({
-									...bodySansMdReset,
-									marginBlockStart: '4',
-									color: 'text.muted',
-									maxWidth: '36rem',
-								})}
-							>
-								連絡は掲載 channel のリンク先(GitHub の Issue / Discussion
-								など)から行います。制作依頼の受付状況は{' '}
-								<TextLink href="/commission">/commission</TextLink>
-								を、公開アカウントの一覧は <TextLink href="/links">/links</TextLink>{' '}
-								を参照してください。
-							</p>
+									<dt className={css({ ...noteMonoSm, fontFamily: 'mono' })}>{cell.label}</dt>
+									<dd
+										className={css({
+											margin: '2 0 0',
+											fontFamily: 'mono',
+											fontSize: { base: '3xl', lg: '5xl' },
+											fontWeight: '700',
+											lineHeight: '1',
+											fontVariantNumeric: 'tabular-nums',
+										})}
+									>
+										{cell.value}
+									</dd>
+								</div>
+							))}
 						</div>
-						<div className={cx(panel, css({ padding: '6', textAlign: { lg: 'end' } }))}>
-							<p
-								className={css({
-									fontFamily: 'mono',
-									fontSize: { base: '5xl', lg: '7xl' },
-									fontWeight: '700',
-									lineHeight: '1',
-									fontVariantNumeric: 'tabular-nums',
-								})}
-							>
-								{channels.length}
-							</p>
-							<p className={css({ ...noteMonoSm, marginBlockStart: '2' })}>channels on the bench</p>
-						</div>
+					</dl>
+					<div className={css({ marginBlockStart: '10' })}>
+						<h1
+							id="contact-hero-title"
+							className={css(pageTitleFlush, {
+								fontFamily: 'mono',
+								fontSize: { base: '3xl', lg: '5xl' },
+								fontWeight: '700',
+							})}
+						>
+							Contact{' '}
+							<span className={css({ fontFamily: 'mono', fontSize: '0.4em', color: 'text.muted' })}>
+								/ COMMS DESK
+							</span>
+						</h1>
+						<p
+							className={css(ledeSansLg, {
+								marginBlockStart: '6',
+								maxWidth: '36rem',
+								textWrap: 'pretty',
+							})}
+						>
+							現在 re-verified な連絡手段は {channels.length} 件です。各 channel
+							は用途別にラベル付けし、最終確認から時間が経過したものには要再検証の注記を付けています。掲載されていない手段(メール直送・フォームなど)は現在公開していません。
+						</p>
+						<p
+							className={css({
+								...bodySansMdReset,
+								marginBlockStart: '4',
+								color: 'text.muted',
+								maxWidth: '36rem',
+							})}
+						>
+							連絡は掲載 channel のリンク先(GitHub の Issue / Discussion
+							など)から行います。制作依頼の受付状況は{' '}
+							<TextLink href="/commission">/commission</TextLink>
+							を、公開アカウントの一覧は <TextLink href="/links">/links</TextLink>{' '}
+							を参照してください。
+						</p>
 					</div>
 				</Container>
 			</header>

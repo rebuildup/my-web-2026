@@ -8,8 +8,6 @@ import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/F
 import { Split } from '../../editorial/primitives/Grid';
 import { Grid, GridItem } from '../../editorial/primitives/Grid';
 import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
-import { PageSection } from '../../editorial/primitives/PageSection';
-import { SectionHeading } from '../../editorial/primitives/SectionHeading';
 import { SkipLink } from '../../editorial/primitives/SkipLink';
 import { TextLink } from '../../editorial/primitives/TextLink';
 import { ARROW_FORWARD_PATH } from '../../editorial/primitives/material-symbol-paths';
@@ -45,6 +43,50 @@ import type { StackCheckStatus, StackFactRow } from './stack';
  * renders the 「未確定」 badge instead of a guessed value — the same
  * fail-closed posture the data module documents.
  */
+const sheet = css({
+	position: 'relative',
+	display: 'grid',
+	gridTemplateColumns: { base: '1fr', lg: '88px minmax(0, 1fr)' },
+	borderTopWidth: '1px',
+	borderTopStyle: 'solid',
+	borderTopColor: 'border.strong',
+});
+
+const rail = css({
+	position: 'relative',
+	display: { base: 'none', lg: 'block' },
+	borderInlineEndWidth: '1px',
+	borderInlineEndStyle: 'solid',
+	borderInlineEndColor: 'border.strong',
+	backgroundImage:
+		'repeating-linear-gradient(to bottom, var(--colors-border-subtle) 0 1px, transparent 1px 24px)',
+});
+
+const stationFlag = css({
+	...noteMonoSm,
+	writingMode: 'vertical-rl',
+	position: 'absolute',
+	top: '8',
+	insetInlineStart: '4',
+	letterSpacing: '0.2em',
+	color: 'text.muted',
+});
+
+const sheetTag = css({
+	...noteMonoSm,
+	position: 'absolute',
+	top: '5',
+	insetInlineEnd: '5',
+	letterSpacing: '0.18em',
+});
+
+const panel = css({
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.strong',
+	background: 'bg.surface',
+});
+
 /**
  * StackAtlas — the `/stack` first-view protagonist (Issue #1340,
  * epic #1266 wave 3, `docs/visual/hero-protagonist-vocabulary.md`
@@ -172,101 +214,159 @@ export function StackPage({ data }: { data: StackPageData }) {
 			    `StackAtlas`, the whole section/item inventory rendered
 			    data-led. The wave-2 right-column `StackIndex` is gone —
 			    the atlas IS the index, promoted to the protagonist. */}
-			<PageSection rhythm="hero" labelledBy="stack-hero-title">
-				<Container>
-					<Grid template="12" gap="6" columnGap={{ base: '4', lg: '6' }}>
-						<GridItem span={{ base: 12, lg: 4 }} className={css({ minWidth: '0' })}>
-							{/* The rail eyebrow reuses the shared mono base
-							    (`noteMonoSm`) plus the hero rail's margin and
-							    tracking — `PageHero`'s computed style without
-							    re-declaring its literal (C-7). */}
-							<p
-								className={css({
-									...noteMonoSm,
-									margin: '0',
-									letterSpacing: '0.04em',
-								})}
-							>
-								my-web-2026 · /stack
-							</p>
-							<h1 id="stack-hero-title" className={css(pageTitleFlush, { marginBlockStart: '4' })}>
-								開発スタック / Stack
-							</h1>
-							<p className={css(ledeSansLg, { marginBlockStart: '6', textWrap: 'pretty' })}>
-								このサイトの技術選定を、採用理由と根拠ファイルへのリンク付きで記録した一覧です。version
-								は package.json と profile.yaml
-								から読み取り、判断の背景は各項目の「採用理由」が語ります。検討して見送った案は末尾の
-								Exploration 節に分けています。
-							</p>
-							<p
-								className={css({
-									margin: '0',
-									marginBlockStart: '6',
-									fontFamily: 'mono',
-									fontSize: 'sm',
-									fontVariantNumeric: 'tabular-nums',
-									color: 'text.muted',
-								})}
-								data-testid="stack-hero-counts"
-							>
-								{data.sections.length} sections ·{' '}
-								{data.sections.reduce((count, section) => count + section.items.length, 0)} items
-							</p>
-						</GridItem>
-						<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
-							<StackAtlas sections={data.sections} />
-						</GridItem>
-					</Grid>
-				</Container>
-			</PageSection>
+			{/* SHT.00 — the header sheet: survey rail + instrument
+			    readout + the page title + the atlas as the sheet's
+			    specimen index. Proposal B, Issue #1266 round 3. */}
+			<header className={sheet}>
+				<div className={rail} aria-hidden="true">
+					<span className={stationFlag}>SPECIMEN LEDGER</span>
+				</div>
+				<div>
+					<Container>
+						<span className={sheetTag}>SHT.00 / HEADER</span>
+						<div className={css({ paddingBlock: { base: '14', lg: '22' } })}>
+							<Grid template="12" gap="6" columnGap={{ base: '4', lg: '6' }}>
+								<GridItem span={{ base: 12, lg: 4 }} className={css({ minWidth: '0' })}>
+									<p
+										className={css({
+											...noteMonoSm,
+											margin: '0',
+											letterSpacing: '0.04em',
+										})}
+									>
+										my-web-2026 · /stack
+									</p>
+									<h1
+										id="stack-hero-title"
+										className={css(pageTitleFlush, { marginBlockStart: '4' })}
+									>
+										開発スタック / Stack
+									</h1>
+									<p className={css(ledeSansLg, { marginBlockStart: '6', textWrap: 'pretty' })}>
+										このサイトの技術選定を、採用理由と根拠ファイルへのリンク付きで記録した一覧です。version
+										は package.json と profile.yaml
+										から読み取り、判断の背景は各項目の「採用理由」が語ります。検討して見送った案は末尾の
+										Exploration 節に分けています。
+									</p>
+									<p
+										className={css({
+											margin: '0',
+											marginBlockStart: '6',
+											fontFamily: 'mono',
+											fontSize: 'sm',
+											fontVariantNumeric: 'tabular-nums',
+											color: 'text.muted',
+										})}
+										data-testid="stack-hero-counts"
+									>
+										{data.sections.length} sections ·{' '}
+										{data.sections.reduce((count, section) => count + section.items.length, 0)}{' '}
+										items
+									</p>
+								</GridItem>
+								<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
+									<div className={cx(panel, css({ padding: '6' }))}>
+										<p className={css({ ...noteMonoSm, margin: '0 0 4', letterSpacing: '0.14em' })}>
+											INDEX — {data.sections.length} GROUPS
+										</p>
+										<StackAtlas sections={data.sections} />
+									</div>
+								</GridItem>
+							</Grid>
+						</div>
+					</Container>
+				</div>
+			</header>
 			<main id="main">
 				{data.sections.map((section, index) => (
 					<StackSectionBlock key={section.id} section={section} index={index + 1} />
 				))}
-				{/* Issue #1297 — the closing band: the reference list ends
-				    with a next step (contact / the repository itself)
-				    instead of dead-ending at the last item. */}
-				<PageSection
-					labelledBy="stack-closing-heading"
-					rhythm="closing"
-					tone="inverse"
-					separator
-					name="contact"
+				{/* End of ledger — the inverse closing band. */}
+				<section
+					className={css({
+						paddingBlock: { base: '16', lg: '24' },
+						background: 'bg.inverse',
+						color: 'text.inverse',
+						borderTopWidth: '1px',
+						borderTopStyle: 'solid',
+						borderTopColor: 'border.strong',
+					})}
+					aria-labelledby="stack-closing-heading"
 				>
-					<SectionHeading
-						id="stack-closing-heading"
-						eyebrow="Next"
-						title="スタックの判断について話す"
-						titleEn="Keep in touch"
-						description="この一覧は公開リポジトリの設定ファイルと検証記録から生成しています。技術選定の背景・記事執筆の相談・掲載の訂正は contact の verified channel から、実装の一次情報は GitHub repository からどうぞ。"
-						variant="spread"
-					>
-						<Cluster gap="3">
-							<Button as="a" href="/contact" variant="primary">
-								<span lang="ja">Contact を見る</span>
-								<MaterialSymbol d={ARROW_FORWARD_PATH} size={18} />
-							</Button>
-							{/* Issue #1323 — `Button variant="secondary"` is not
-							    inverse-safe: on an inverse tone `bg.surface`
-							    steps to `mono.surface.control` while
-							    `text.default` steps to `mono.ink.inverse`,
-							    which axe measures below AA in both
-							    appearances. The tone contract only promises
-							    Button/TextLink correctness for the primary
-							    operation fill, so the reference link takes
-							    the chip affordance instead. */}
-							<TextLink
-								href="https://github.com/rebuildup/my-web-2026"
-								target="_blank"
-								rel="noopener noreferrer"
-								variant="chip"
-							>
-								<span>GitHub repository</span>
-								<MaterialSymbol d={ARROW_FORWARD_PATH} size={18} />
-							</TextLink>
-						</Cluster>
-					</SectionHeading>
-				</PageSection>
+					<Container>
+						<p className={css({ ...noteMonoSm, margin: '0', color: 'text.inverse' })}>
+							END OF LEDGER
+						</p>
+						<div
+							className={css({
+								display: 'grid',
+								gridTemplateColumns: { base: '1fr', lg: '7fr 5fr' },
+								gap: { base: '8', lg: '12' },
+								alignItems: 'end',
+								marginBlockStart: '6',
+							})}
+						>
+							<div>
+								<h2
+									id="stack-closing-heading"
+									className={css({
+										margin: '0',
+										fontFamily: 'heading',
+										fontSize: { base: '2xl', lg: '4xl' },
+										fontWeight: '700',
+										letterSpacing: '-0.02em',
+										lineHeight: '1.1',
+										color: 'text.inverse',
+									})}
+								>
+									スタックの判断について話す
+									<span
+										className={css({
+											display: 'block',
+											fontFamily: 'heading',
+											fontSize: { base: 'xl', lg: '2xl' },
+											fontWeight: '700',
+											color: 'text.inverse',
+											opacity: 0.7,
+											marginBlockStart: '2',
+										})}
+									>
+										Keep in touch
+									</span>
+								</h2>
+								<p
+									className={css({
+										margin: '6 0 0',
+										maxWidth: '38rem',
+										fontFamily: 'sans',
+										fontSize: 'md',
+										lineHeight: '1.6',
+										color: 'text.inverse',
+										opacity: 0.85,
+									})}
+								>
+									この一覧は公開リポジトリの設定ファイルと検証記録から生成しています。技術選定の背景・記事執筆の相談・掲載の訂正は
+									contact の verified channel から、実装の一次情報は GitHub repository からどうぞ。
+								</p>
+								<Cluster gap="3" className={css({ marginBlockStart: '8' })}>
+									<Button as="a" href="/contact" variant="primary">
+										<span lang="ja">Contact を見る</span>
+										<MaterialSymbol d={ARROW_FORWARD_PATH} size={18} />
+									</Button>
+									<TextLink
+										href="https://github.com/rebuildup/my-web-2026"
+										target="_blank"
+										rel="noopener noreferrer"
+										variant="chip"
+									>
+										<span>GitHub repository</span>
+										<MaterialSymbol d={ARROW_FORWARD_PATH} size={18} />
+									</TextLink>
+								</Cluster>
+							</div>
+						</div>
+					</Container>
+				</section>
 			</main>
 		</>
 	);
@@ -280,51 +380,104 @@ function StackSectionBlock({
 	index: number;
 }) {
 	return (
-		<PageSection
-			labelledBy={`stack-section-${section.id}`}
-			separator
-			testId={`stack-section-${section.id}`}
-			// Issue #1320 — the page's sections get the same monochrome
-			// ladder `/about` uses (Issue #1166): alternating `sunken`
-			// bands break the uniform two-column wall into positional
-			// groups without adding hue. The closing band stays
-			// `inverse`, outside this rhythm.
-			// Proposal B — the ledger keeps one ground; the ruled
-			// item sheet below carries the section rhythm instead of
-			// alternating surface bands.
-			tone="ground"
+		/* SHT.nn — one ruled ledger sheet per stack section; the
+		   measuring rail carries the station flag. */
+		<section
+			className={sheet}
+			data-testid={`stack-section-${section.id}`}
+			aria-labelledby={`stack-section-${section.id}`}
 		>
-			<SectionHeading
-				id={`stack-section-${section.id}`}
-				eyebrow={`${String(index).padStart(2, '0')} — ${section.titleEn}`}
-				title={section.title}
-				description={section.description}
-				variant="default"
-			/>
-			{/* Proposal B — the stack reads as a parts ledger: one
-			    continuous ruled sheet, no alternating surface bands. */}
-			<Stack
-				as="ul"
-				gap="0"
-				data-testid={`stack-items-${section.id}`}
-				className={cx(
-					listResetClassName,
-					css({
-						marginBlockStart: '10',
-						borderBlockStartWidth: '2px',
-						borderBlockStartStyle: 'solid',
-						borderBlockStartColor: 'border.strong',
-						borderBlockEndWidth: '2px',
-						borderBlockEndStyle: 'solid',
-						borderBlockEndColor: 'border.strong',
-					}),
-				)}
-			>
-				{section.items.map((item, itemIndex) => (
-					<StackItemRow key={item.id} item={item} index={itemIndex + 1} />
-				))}
-			</Stack>
-		</PageSection>
+			<div className={rail} aria-hidden="true">
+				<span className={stationFlag}>
+					STN.{String(index).padStart(2, '0')} — {section.titleEn.toUpperCase()}
+				</span>
+			</div>
+			<div>
+				<Container>
+					<span className={sheetTag}>
+						SHT.{String(index).padStart(2, '0')} / {section.titleEn.toUpperCase()} —{' '}
+						{section.items.length}
+					</span>
+					<div
+						className={css({
+							display: 'grid',
+							gridTemplateColumns: { base: '1fr', lg: '3fr 9fr' },
+							gap: { base: '6', lg: '10' },
+							marginBlockStart: '6',
+							paddingBlock: { base: '10', lg: '14' },
+						})}
+					>
+						<div>
+							<p className={css({ ...noteMonoSm, margin: '0' })}>
+								SHT.{String(index).padStart(2, '0')}
+							</p>
+							<h2
+								id={`stack-section-${section.id}`}
+								className={css({
+									margin: '0',
+									marginBlockStart: '3',
+									fontFamily: 'heading',
+									fontSize: { base: '2xl', lg: '3xl' },
+									fontWeight: '700',
+									letterSpacing: '-0.02em',
+									lineHeight: '1.15',
+									color: 'text.default',
+								})}
+							>
+								{section.title}
+								<span
+									className={css({
+										display: 'block',
+										fontFamily: 'mono',
+										fontSize: 'sm',
+										fontWeight: '400',
+										letterSpacing: '0.06em',
+										color: 'text.muted',
+										marginBlockStart: '2',
+									})}
+								>
+									{section.titleEn}
+								</span>
+							</h2>
+							<p
+								className={css({
+									margin: '4 0 0',
+									fontFamily: 'sans',
+									fontSize: 'sm',
+									lineHeight: '1.6',
+									color: 'text.muted',
+									textWrap: 'pretty',
+								})}
+							>
+								{section.description}
+							</p>
+						</div>
+						{/* The ruled parts ledger — one continuous sheet,
+						    no alternating surface bands. */}
+						<Stack
+							as="ul"
+							gap="0"
+							data-testid={`stack-items-${section.id}`}
+							className={cx(
+								listResetClassName,
+								css({
+									borderTopWidth: '2px',
+									borderTopStyle: 'solid',
+									borderTopColor: 'border.strong',
+									borderBlockEndWidth: '2px',
+									borderBlockEndStyle: 'solid',
+									borderBlockEndColor: 'border.strong',
+								}),
+							)}
+						>
+							{section.items.map((item, itemIndex) => (
+								<StackItemRow key={item.id} item={item} index={itemIndex + 1} />
+							))}
+						</Stack>
+					</div>
+				</Container>
+			</div>
+		</section>
 	);
 }
 

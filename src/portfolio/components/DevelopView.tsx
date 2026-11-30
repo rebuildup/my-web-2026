@@ -91,6 +91,10 @@ function DevelopRow({ project, index }: { project: PortfolioProject; index: numb
 					display: 'flex',
 					flexDirection: 'column',
 					gap: '6',
+					paddingBlock: '8',
+					borderBlockEndWidth: '1px',
+					borderBlockEndStyle: 'solid',
+					borderBlockEndColor: 'border.subtle',
 					lg: { flexDirection: 'row', alignItems: 'center', gap: '8' },
 				})}
 			>
@@ -141,7 +145,7 @@ function DevelopRow({ project, index }: { project: PortfolioProject; index: numb
 									gap: '1',
 									fontFamily: 'mono',
 									fontSize: 'xs',
-									letterSpacing: '0.06em',
+									letterSpacing: '0.14em',
 									textTransform: 'uppercase',
 									color: 'text.muted',
 								})}
@@ -208,7 +212,7 @@ function DevelopRow({ project, index }: { project: PortfolioProject; index: numb
 										borderWidth: '1px',
 										borderStyle: 'solid',
 										borderColor: 'border.subtle',
-										borderRadius: 'full',
+										borderRadius: '2px',
 										paddingInline: '3',
 										paddingBlock: '1',
 									})}

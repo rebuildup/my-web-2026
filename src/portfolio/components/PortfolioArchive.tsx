@@ -80,12 +80,17 @@ const groupHeadingClassName = /*#__PURE__*/ css({
 	alignItems: 'baseline',
 	gap: '3',
 	margin: '0',
-	marginBlockStart: '8',
+	marginBlockStart: '10',
 	marginBlockEnd: '2',
+	paddingBlockEnd: '2',
+	borderBottomWidth: '2px',
+	borderBottomStyle: 'solid',
+	borderBottomColor: 'border.strong',
 	fontFamily: 'sans',
 	fontSize: 'md',
 	fontWeight: '700',
 	lineHeight: '1.3',
+	letterSpacing: '-0.01em',
 	color: 'text.default',
 });
 
@@ -122,7 +127,7 @@ const indexNumberClassName = /*#__PURE__*/ css({
 	fontFamily: 'mono',
 	fontSize: 'xs',
 	fontVariantNumeric: 'tabular-nums',
-	letterSpacing: '0.04em',
+	letterSpacing: '0.14em',
 	color: 'text.muted',
 });
 

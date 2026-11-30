@@ -107,7 +107,10 @@ function DesignTile({ project }: { project: PortfolioProject }) {
 						gap: '1',
 						minWidth: '0',
 						marginBlockStart: 'auto',
-						paddingBlockStart: '1',
+						paddingBlockStart: '2',
+						borderBlockStartWidth: '1px',
+						borderBlockStartStyle: 'solid',
+						borderBlockStartColor: 'border.subtle',
 					})}
 				>
 					<h3
@@ -146,7 +149,7 @@ function DesignTile({ project }: { project: PortfolioProject }) {
 							flexWrap: 'wrap',
 							fontFamily: 'mono',
 							fontSize: 'xs',
-							letterSpacing: '0.04em',
+							letterSpacing: '0.14em',
 							textTransform: 'uppercase',
 							color: 'text.muted',
 						})}

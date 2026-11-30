@@ -114,7 +114,7 @@ function VideoTile({
 									justifyContent: 'center',
 									h: '8',
 									w: '8',
-									borderRadius: 'full',
+									borderRadius: '0',
 									borderWidth: '1px',
 									borderStyle: 'solid',
 									borderColor: 'border.subtle',
@@ -165,7 +165,7 @@ function VideoTile({
 								justifyContent: 'center',
 								h: '12',
 								w: '12',
-								borderRadius: 'full',
+								borderRadius: '0',
 								borderWidth: '1px',
 								borderStyle: 'solid',
 								borderColor: 'border.strong',
@@ -191,7 +191,7 @@ function VideoTile({
 							fontWeight: '700',
 							color: 'text.default',
 							lineHeight: '1.3',
-							letterSpacing: '-0.01em',
+							letterSpacing: '0',
 						})}
 					>
 						<a href={detailHref} className={cardTitleLinkClassName}>

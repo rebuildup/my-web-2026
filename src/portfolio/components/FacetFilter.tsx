@@ -83,8 +83,20 @@ export function FacetFilter({ value }: FacetFilterProps) {
 	};
 
 	return (
-		<Stack as="fieldset" gap="3" className={css({ margin: '0', padding: '0', border: 'none' })}>
-			<legend className={css(eyebrowSans)}>Facet filter</legend>
+		<Stack
+			as="fieldset"
+			gap="3"
+			className={css({
+				margin: '0',
+				padding: '0',
+				border: 'none',
+				paddingBlockEnd: '3',
+				borderBlockEndWidth: '1px',
+				borderBlockEndStyle: 'solid',
+				borderBlockEndColor: 'border.subtle',
+			})}
+		>
+			<legend className={css(eyebrowSans, { letterSpacing: '0.14em' })}>Facet filter</legend>
 			<Cluster aria-label="facet filter chips" gap="2">
 				{PORTFOLIO_FACETS.map((facet) => {
 					const isActive = active.has(facet);

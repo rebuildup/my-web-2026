@@ -159,7 +159,10 @@ export function ProjectCard({ project }: ProjectCardProps) {
 				display: 'flex',
 				flexDirection: 'column',
 				minWidth: '0',
-				borderRadius: '6px',
+				// Proposal A (poster-plate): the card is a PLATE — squared
+				// registration corners, no radius, copy set on the plate
+				// margin rather than a soft card inset.
+				borderRadius: '0',
 				overflow: 'hidden',
 			})}
 		>
@@ -201,7 +204,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
 								gap: '1',
 								fontFamily: 'mono',
 								fontSize: 'xs',
-								letterSpacing: '0.06em',
+								letterSpacing: '0.14em',
 								textTransform: 'uppercase',
 								color: 'text.muted',
 							})}

@@ -82,9 +82,9 @@ function StackAtlas({ sections }: { readonly sections: readonly StackSectionView
 				margin: '0',
 				padding: '0',
 				listStyle: 'none',
-				borderBlockStartWidth: '1px',
+				borderBlockStartWidth: '2px',
 				borderBlockStartStyle: 'solid',
-				borderBlockStartColor: 'border.subtle',
+				borderBlockStartColor: 'border.strong',
 			})}
 		>
 			{sections.map((section, index) => (
@@ -92,71 +92,89 @@ function StackAtlas({ sections }: { readonly sections: readonly StackSectionView
 					key={section.id}
 					data-testid={`stack-atlas-${section.id}`}
 					className={css({
-						paddingBlock: '4',
+						display: 'grid',
+						gridTemplateColumns: { base: '1fr', lg: '5ch 1fr' },
+						gap: { base: '3', lg: '6' },
+						paddingBlock: '5',
 						borderBlockEndWidth: '1px',
 						borderBlockEndStyle: 'solid',
 						borderBlockEndColor: 'border.subtle',
 					})}
 				>
-					{/* The head row is the shared `Cluster` at baseline —
-					    number · title · EN label · count — not a hand-rolled
-					    flex literal (C-7). */}
-					<Cluster gap="3" align="baseline">
-						<span
-							aria-hidden="true"
-							className={css({
-								fontFamily: 'mono',
-								fontSize: 'xs',
-								fontVariantNumeric: 'tabular-nums',
-								color: 'text.muted',
-								minWidth: '3ch',
-							})}
-						>
-							{String(index + 1).padStart(2, '0')}
-						</span>
-						<TextLink href={`#stack-section-${section.id}`} className={css({ fontWeight: '600' })}>
-							<span>{section.title}</span>
-						</TextLink>
-						<span
-							className={css({
-								fontFamily: 'mono',
-								fontSize: 'xs',
-								letterSpacing: '0.04em',
-								color: 'text.muted',
-							})}
-						>
-							{section.titleEn}
-						</span>
-						<span
-							className={css({
-								marginInlineStart: 'auto',
-								fontFamily: 'mono',
-								fontSize: 'xs',
-								fontVariantNumeric: 'tabular-nums',
-								color: 'text.muted',
-							})}
-						>
-							{section.items.length} 件
-						</span>
-					</Cluster>
-					<p
+					<span
+						aria-hidden="true"
 						className={css({
-							margin: '0',
-							marginBlockStart: '2',
-							marginInlineStart: '5ch',
-							fontFamily: 'mono',
-							fontSize: 'xs',
-							lineHeight: '1.9',
+							fontFamily: 'heading',
+							fontSize: { base: '3xl', lg: '5xl' },
+							fontWeight: '800',
+							lineHeight: '0.9',
+							fontVariantNumeric: 'tabular-nums',
 							color: 'text.muted',
 						})}
 					>
-						{section.items.map((item, itemIndex) => (
-							<span key={item.id}>
-								{itemIndex > 0 ? <span aria-hidden="true"> · </span> : null}
-								{item.name}
+						{String(index + 1).padStart(2, '0')}
+					</span>
+					<div className={css({ minWidth: '0' })}>
+						<Cluster gap="3" align="baseline">
+							<TextLink
+								href={`#stack-section-${section.id}`}
+								className={css({ fontWeight: '700', fontSize: 'lg' })}
+							>
+								<span>{section.title}</span>
+							</TextLink>
+							<span
+								className={css({
+									fontFamily: 'mono',
+									fontSize: 'xs',
+									letterSpacing: '0.04em',
+									color: 'text.muted',
+								})}
+							>
+								{section.titleEn}
 							</span>
-						))}
-					</p>
+							<span
+								className={css({
+									marginInlineStart: 'auto',
+									fontFamily: 'mono',
+									fontSize: 'xs',
+									fontVariantNumeric: 'tabular-nums',
+									color: 'text.muted',
+								})}
+							>
+								{section.items.length} PLATES
+							</span>
+						</Cluster>
+						<ul
+							className={cx(
+								listResetClassName,
+								css({
+									display: 'flex',
+									flexWrap: 'wrap',
+									gap: '2',
+									marginBlockStart: '4',
+								}),
+							)}
+						>
+							{section.items.map((item) => (
+								<li
+									key={item.id}
+									className={css({
+										borderWidth: '1px',
+										borderStyle: 'solid',
+										borderColor: 'border.subtle',
+										background: 'bg.surface',
+										paddingInline: '3',
+										paddingBlock: '1',
+										fontFamily: 'mono',
+										fontSize: 'xs',
+										color: 'text.muted',
+									})}
+								>
+									{item.name}
+								</li>
+							))}
+						</ul>
+					</div>
 				</li>
 			))}
 		</ol>

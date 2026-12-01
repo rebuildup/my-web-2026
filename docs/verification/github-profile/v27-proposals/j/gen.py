@@ -104,12 +104,13 @@ def top_langs():
             w = bw2 * pct / 100
             b.append(R(cx, by, w, bh, fill=LANG[name], op=0.9 if name == 'Other' else 1))
             cx += w
-        # legend row under the bar, evenly spaced
+        # legend row under the bar, cumulative spacing by text width
         lx = 170
         for name, pct in segs:
+            label = f'{name} {pct:.1f}%'
             b.append(C(lx + 3, y + 8, 3.5, fill=LANG[name]))
-            b.append(T(lx + 12, y + 12, f'{name} {pct:.1f}%', 11, MUT, 500))
-            lx += 188
+            b.append(T(lx + 12, y + 12, label, 11, MUT, 500))
+            lx += 12 + len(label) * 6.4 + 20
         y += 58
     b.append(T(24, y + 8, 'share of repository language bytes', 11, FAINT))
     return svg(800, y + 24, ''.join(b))
@@ -138,11 +139,11 @@ def activity():
         y += 30
     b.append(T(24, y + 16, 'Total — 10.6k commits · 4.4k PRs · 55 active repos', 13, INK, 700))
     b.append(T(776, y + 16, 'bar = commits · max 2.9k', 10, FAINT, anchor='end'))
-    # last 72 hours + recent events
+    # last 72 hours + recent events — two real columns, no overlap
     py = y + 52
     b.append(T(24, py, 'LAST 72 HOURS', 12, MUT2, 700, ls=1.2))
     b.append(T(776, py, '30 events · peak 5/hr', 11, MUT2, anchor='end'))
-    b.append(T(24, py + 18, 'RECENT EVENTS', 12, MUT2, 700, ls=1.2))
+    b.append(T(420, py, 'RECENT EVENTS', 12, MUT2, 700, ls=1.2))
     vals = []
     seed = 7
     for i in range(48):
@@ -150,7 +151,7 @@ def activity():
         vals.append((seed % 100) / 100)
     vals = [min(1, v * 0.7 + math.exp(-((i - 30) ** 2) / 60) * 0.8) for i, v in enumerate(vals)]
     mx = max(vals)
-    plotx, plotw, base = 150, 330, py + 66
+    plotx, plotw, base = 24, 340, py + 62
     bw2 = plotw / 48
     for i, v in enumerate(vals):
         h = 44 * v / mx
@@ -160,11 +161,11 @@ def activity():
           ('ty-plus', 'created', 'Nov 29 21:06'), ('hoxay', '3 pushes', 'Nov 29 21:00')]
     ey = py + 22
     for repo, verb, ts in ev:
-        b.append(T(150, ey, verb, 12, INK, 600))
-        b.append(T(250, ey, repo, 11, MUT, 500))
+        b.append(T(420, ey, verb, 12, INK, 600))
+        b.append(T(540, ey, repo, 11, MUT, 500))
         b.append(T(776, ey, ts, 10, FAINT, anchor='end'))
         ey += 20
-    b.append(T(150, ey + 2, '+23 more', 11, MUT, 500))
+    b.append(T(420, ey + 2, '+23 more', 11, MUT, 500))
     return svg(800, base + 40, ''.join(b))
 
 for name, fn in [('identity', identity), ('vitals', vitals), ('top-langs', top_langs), ('activity-map', activity)]:

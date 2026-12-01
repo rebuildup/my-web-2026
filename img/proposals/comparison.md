@@ -1082,3 +1082,9 @@ contact-sheet VL が挙げた C の under-composed 残件 `/activity`
 timeline / wing directory / year rooms が隙間なく続き、
 sparse 印象は venue の dark ground が thumbnail 縮小で
 空に見えることによる誤読と判断。修正不要。
+
+## 追加50: C `/contact` VL 再採点（round 43 追補）
+
+protocol plaque 追加後の first-view を pixtral-12b で再採点:
+**8/10**。残 flag は全て fixed VenuePlan / consent band /
+desk-tag の intentional chrome で実欠陥なし。

@@ -1,0 +1,6 @@
+SCORE 8/10 (pixtral-12b, the-venue /contact first-view desktop-light, head ca7059eb)
+
+Flags (all triaged intentional chrome):
+- floor plan labels overlap text — fixed VenuePlan marginalium, in-canvas
+- 解析の設定 button disconnected — contractual consent band (#1374)
+- HOW TO REACH / COUNTER / THE VENUE labels — desk-tag marginalia grammar

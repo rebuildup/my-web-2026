@@ -34,3 +34,14 @@
 Conclusion: dark theme is healthy across proposals; no code
 changes required this round. Remaining nuance = decorative
 marginalia contrast in dark, documented.
+
+## Reduced-motion spot check (AC-06, same round)
+
+`reducedMotion: 'reduce'` emulation on home ×3: **0 running CSS
+animations** on all proposals. The site has layered reduced-motion
+support — global `@media (prefers-reduced-motion: reduce)` blocks
+in `src/styles.css`, `usePrefersReducedMotion()` hook that emits
+no `animation-name`, `scripts/check-reduced-motion.mjs` gate, and
+unit tests. Pages render complete static compositions (verified
+via screenshots `rm-*-home.webp` in /tmp evidence set — melty
+sprites remain as static strips where present).

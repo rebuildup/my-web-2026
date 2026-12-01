@@ -68,6 +68,7 @@ export interface CommissionWork {
 	readonly slug: string;
 	readonly title: string;
 	readonly periodLabel: string | null;
+	readonly kindLabel: string | null;
 	readonly coverUrl: string;
 	readonly coverAlt: string;
 	readonly coverWidth: number | null;
@@ -521,7 +522,7 @@ export function CommissionPage({ works = [] }: { works?: readonly CommissionWork
 											>
 												{work.title}
 											</span>
-											{work.periodLabel ? (
+											{work.kindLabel || work.periodLabel ? (
 												<span
 													className={css({
 														...noteMonoSm,
@@ -529,7 +530,7 @@ export function CommissionPage({ works = [] }: { works?: readonly CommissionWork
 														marginBlockStart: '1',
 													})}
 												>
-													{work.periodLabel}
+													{[work.kindLabel, work.periodLabel].filter(Boolean).join(' · ')}
 												</span>
 											) : null}
 										</span>

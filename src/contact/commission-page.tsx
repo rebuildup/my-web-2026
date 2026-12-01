@@ -58,6 +58,22 @@ const hairline = css({
 	borderColor: 'border.subtle',
 });
 
+/**
+ * A published work the commission sheet can log as evidence.
+ * The route maps `PortfolioProject` rows into this narrow shape so
+ * this page never imports the portfolio obligation (AC §4 — the
+ * 実績 section must show the actual shipped work, not prose).
+ */
+export interface CommissionWork {
+	readonly slug: string;
+	readonly title: string;
+	readonly periodLabel: string | null;
+	readonly coverUrl: string;
+	readonly coverAlt: string;
+	readonly coverWidth: number | null;
+	readonly coverHeight: number | null;
+}
+
 const readout = css({
 	fontFamily: 'mono',
 	fontWeight: '700',
@@ -65,7 +81,7 @@ const readout = css({
 	fontVariantNumeric: 'tabular-nums',
 });
 
-export function CommissionPage() {
+export function CommissionPage({ works = [] }: { works?: readonly CommissionWork[] }) {
 	return (
 		<>
 			<SkipLink />
@@ -415,10 +431,129 @@ export function CommissionPage() {
 					</Container>
 				</section>
 
-				{/* SHT.03 — sequence log */}
+				{/* SHT.03 — reference specimens; the 実績 claim logs the
+				    actual published works, not prose. */}
+				<section className={sheet} aria-labelledby="commission-works-heading">
+					<Container>
+						<span className={sheetTag}>SHT.03 / REFERENCES</span>
+						<div
+							className={css({
+								display: 'grid',
+								gridTemplateColumns: { base: '1fr', lg: '3fr 9fr' },
+								gap: { base: '6', lg: '10' },
+								marginBlockStart: '6',
+							})}
+						>
+							<div>
+								<p className={css({ ...noteMonoSm, margin: '0' })}>02</p>
+								<h2
+									id="commission-works-heading"
+									className={css(pageTitleFlush, {
+										marginBlockStart: '3',
+										fontSize: { base: '2xl', lg: '3xl' },
+									})}
+								>
+									制作実績
+								</h2>
+								<p
+									lang="ja"
+									className={css({
+										margin: '4 0 0',
+										fontFamily: 'sans',
+										fontSize: 'sm',
+										lineHeight: '1.7',
+										color: 'text.muted',
+										maxWidth: '24rem',
+									})}
+								>
+									公開済みの作品の一部です。依頼の規模感や仕上がりの参考にしてください。
+								</p>
+								<p className={css({ ...noteMonoSm, margin: '4 0 0' })}>
+									<TextLink href="/portfolio">LOG → /portfolio</TextLink>
+								</p>
+							</div>
+							<div className={panel}>
+								{works.map((work, index) => (
+									<a
+										key={work.slug}
+										href={`/portfolio/${work.slug}`}
+										className={css({
+											display: 'grid',
+											gridTemplateColumns: { base: '1fr', sm: '7rem 1fr auto' },
+											alignItems: 'center',
+											gap: { base: '3', sm: '6' },
+											padding: '4',
+											textDecoration: 'none',
+											color: 'inherit',
+											borderTopWidth: index === 0 ? '0' : '1px',
+											borderTopStyle: 'solid',
+											borderTopColor: 'border.subtle',
+											transition: 'background-color 160ms ease',
+											_hover: { background: 'bg.subtle' },
+										})}
+									>
+										<img
+											src={work.coverUrl}
+											alt={work.coverAlt}
+											width={work.coverWidth ?? undefined}
+											height={work.coverHeight ?? undefined}
+											loading="lazy"
+											decoding="async"
+											className={css({
+												display: 'block',
+												width: '7rem',
+												height: '4.5rem',
+												objectFit: 'cover',
+												borderWidth: '1px',
+												borderStyle: 'solid',
+												borderColor: 'border.strong',
+											})}
+										/>
+										<span>
+											<span
+												className={css({
+													display: 'block',
+													fontFamily: 'sans',
+													fontSize: 'md',
+													fontWeight: '600',
+													color: 'text.default',
+												})}
+											>
+												{work.title}
+											</span>
+											{work.periodLabel ? (
+												<span
+													className={css({
+														...noteMonoSm,
+														display: 'block',
+														marginBlockStart: '1',
+													})}
+												>
+													{work.periodLabel}
+												</span>
+											) : null}
+										</span>
+										<span
+											className={css({ ...noteMonoSm, fontFamily: 'mono', whiteSpace: 'nowrap' })}
+										>
+											VIEW →
+										</span>
+									</a>
+								))}
+								{works.length === 0 ? (
+									<p className={css({ ...noteMonoSm, margin: '0', padding: '4' })}>
+										NO SPECIMENS LOGGED — see <TextLink href="/portfolio">/portfolio</TextLink>
+									</p>
+								) : null}
+							</div>
+						</div>
+					</Container>
+				</section>
+
+				{/* SHT.04 — sequence log */}
 				<section className={sheet} aria-labelledby="commission-process-heading">
 					<Container>
-						<span className={sheetTag}>SHT.03 / PROCESS</span>
+						<span className={sheetTag}>SHT.04 / PROCESS</span>
 						<div
 							className={css({
 								display: 'grid',
@@ -499,7 +634,7 @@ export function CommissionPage() {
 					</Container>
 				</section>
 
-				{/* SHT.04 — contact appendix */}
+				{/* SHT.05 — contact appendix */}
 				<section
 					className={cx(
 						sheet,
@@ -508,7 +643,7 @@ export function CommissionPage() {
 					aria-labelledby="commission-contact-heading"
 				>
 					<Container>
-						<span className={cx(sheetTag, css({ color: 'text.inverse' }))}>SHT.04 / CONTACT</span>
+						<span className={cx(sheetTag, css({ color: 'text.inverse' }))}>SHT.05 / CONTACT</span>
 						<div className={css({ maxWidth: '44rem' })}>
 							<h2
 								id="commission-contact-heading"

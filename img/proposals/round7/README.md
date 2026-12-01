@@ -62,3 +62,8 @@ hairline + 丸ドットのまま）。
 | ファイル | 対象 |
 |---|---|
 | `b-survey-rail.webp` | B `/now` 左端 rail（破線 + stake station） |
+
+## 追加: reduced-motion 証跡
+
+`/commission` works 面の reduced-motion first-view を3案分収録
+（`*-commission-works-rm.webp`）。console error 0。

@@ -112,8 +112,9 @@ export function TransectGauge({ pageRef }: { pageRef: React.RefObject<HTMLDivEle
 				ref={readoutRef}
 				className={css({
 					position: 'absolute',
-					right: '8px',
-					top: '8px',
+					right: '10px',
+					top: '1px',
+					lineHeight: '12px',
 					fontFamily: 'mono',
 					fontSize: '2xs',
 					letterSpacing: '0.14em',

@@ -133,7 +133,14 @@ export function LinksPage({ groups }: LinksPageProps) {
 							})}
 						>
 							リンク集 / Links{' '}
-							<span className={css({ fontFamily: 'mono', fontSize: '0.4em', color: 'text.muted' })}>
+							<span
+								className={css({
+									fontFamily: 'mono',
+									fontSize: '0.4em',
+									color: 'text.muted',
+									marginInlineStart: '2',
+								})}
+							>
 								/ GAZETTEER
 							</span>
 						</h1>

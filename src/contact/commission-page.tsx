@@ -1,4 +1,5 @@
 import { css, cx } from '../../styled-system/css';
+import { Button } from '../editorial/primitives/Button';
 import { Container } from '../editorial/primitives/Container';
 import { Stack, listResetClassName } from '../editorial/primitives/Flow';
 import { SkipLink } from '../editorial/primitives/SkipLink';
@@ -163,6 +164,14 @@ export function CommissionPage({ works = [] }: { works?: readonly CommissionWork
 									<TextLink href="/portfolio">/portfolio</TextLink>
 									で確認できます。
 								</p>
+								<div className={css({ display: 'flex', gap: '4', flexWrap: 'wrap', marginBlockStart: '6' })}>
+									<Button as="a" href="/contact" variant="primary">
+										連絡方法を確認 / Contact channels
+									</Button>
+									<Button as="a" href="/portfolio" variant="secondary">
+										実績を見る / Selected works
+									</Button>
+								</div>
 							</dd>
 						</div>
 					</dl>

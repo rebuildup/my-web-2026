@@ -131,7 +131,7 @@ const verticalTitleStyle = /*#__PURE__*/ css({
 	writingMode: 'vertical-rl',
 	fontFamily: 'sans',
 	fontWeight: '800',
-	fontSize: 'clamp(40px, 6vw, 84px)',
+	fontSize: 'clamp(30px, 4vw, 56px)',
 	lineHeight: '1.05',
 	letterSpacing: '-0.02em',
 	color: 'text.default',
@@ -387,7 +387,7 @@ export function FieldHome({ data, works, selectedWorksBand, locale, timeZone }: 
 							</span>
 							<div ref={decoRef} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
 								<PosterSun
-									className={css({ position: 'absolute', right: '-8%', top: '8%', opacity: 0.5 })}
+									className={css({ position: 'absolute', right: '-8%', top: '8%', opacity: 0.2 })}
 								/>
 								<PosterRing className={css({ position: 'absolute', right: '4%', top: '30%' })} />
 							</div>
@@ -398,7 +398,7 @@ export function FieldHome({ data, works, selectedWorksBand, locale, timeZone }: 
 											display: 'grid',
 											gridTemplateColumns: { base: '1fr', lg: 'auto 1fr' },
 											gap: { base: '8', lg: '12' },
-											alignItems: 'center',
+											alignItems: 'start',
 										})}
 									>
 										<div className={css({ display: 'flex', gap: '6', alignItems: 'flex-start' })}>
@@ -448,7 +448,7 @@ export function FieldHome({ data, works, selectedWorksBand, locale, timeZone }: 
 												className={css({
 													display: 'flex',
 													gap: '3',
-													marginBlockStart: '8',
+													marginBlockStart: '6',
 													flexWrap: 'wrap',
 												})}
 											>
@@ -464,17 +464,23 @@ export function FieldHome({ data, works, selectedWorksBand, locale, timeZone }: 
 															fontSize: 'xs',
 															letterSpacing: '0.14em',
 															textTransform: 'uppercase',
-															color: 'text.default',
+															color: door.href === '/portfolio' ? 'text.inverse' : 'text.default',
 															display: 'inline-flex',
 															alignItems: 'center',
 															gap: '1',
-															padding: '2 3',
+															padding: door.href === '/portfolio' ? '3 5' : '2 3',
 															borderWidth: '1px',
 															borderStyle: 'solid',
 															borderColor: 'border.strong',
+															backgroundColor:
+																door.href === '/portfolio' ? 'bg.inverse' : undefined,
 															textDecoration: 'none',
 															_focusVisible: focusRing,
-															_hover: { background: 'bg.inverse', color: 'text.inverse' },
+															_hover: {
+																background:
+																	door.href === '/portfolio' ? 'accent.field.code' : 'bg.inverse',
+																color: 'text.inverse',
+															},
 														})}
 													>
 														{door.label}
@@ -487,7 +493,7 @@ export function FieldHome({ data, works, selectedWorksBand, locale, timeZone }: 
 												   exhibit at survey scale, not a thumbnail
 												   strip (Issue #1266 round 4). One plate,
 												   corner registration ticks, depth tag. */
-												<div className={css({ marginBlockStart: '10' })}>
+												<div className={css({ marginBlockStart: '8' })}>
 													<FieldDrift distancePx={-60}>
 														<a
 															key={heroWorks[0].slug}
@@ -516,7 +522,7 @@ export function FieldHome({ data, works, selectedWorksBand, locale, timeZone }: 
 																	...coverGrade,
 																	display: 'block',
 																	width: '100%',
-																	aspectRatio: '16 / 10',
+																	aspectRatio: '2 / 1',
 																	objectFit: 'cover',
 																})}
 															/>

@@ -222,12 +222,12 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 						{ until: 0.7, strip: 'dash-turn' },
 						{ until: 1, strip: 'wave' },
 					]}
+					width={96}
+					height={104}
 					className={css({
 						position: 'absolute',
 						right: { base: '6%', lg: '10%' },
 						bottom: '10%',
-						width: { base: '70px', lg: '96px' },
-						height: { base: '76px', lg: '104px' },
 						pointerEvents: 'none',
 					})}
 				/>

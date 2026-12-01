@@ -103,3 +103,7 @@ overrides:
   # override has to be scoped per major instead of replacing the name.
   brace-expansion@>=2.0.0 <3.0.0: 2.1.7
   brace-expansion@>=4.0.0 <6.0.0: 5.0.12
+  # GHSA-ghv9-86vm-4v8m (critical, <7.1.0); dev-only transitive copies
+  # via the vite/tsx toolchain. 7.1.2 is the latest 7.x patch and the
+  # tree only resolves the 7.x line, so no major is crossed.
+  cross-spawn: 7.1.2

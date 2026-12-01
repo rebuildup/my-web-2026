@@ -449,3 +449,14 @@ DOM 実測で否定）。`round12/` 2 webp 追加。
 - /about の VL 指摘は全件 DOM 検証で誤検出/意図的と判定、変更不要。
 
 `round13/` 3 webp 追加。
+
+## 追加15: /commission・/links VL review → CTA 導線 + 微細修正（round 14）
+
+- A `a8df0cf9` / B `7e31e44f` / C `6254ff8a`: 休止中 commission の
+  hero に /contact primary + /portfolio secondary の CTA ボタンを追加
+  （VL 全案「CTA 不在」指摘、連絡導線の優先順位に合致）。
+- B `7e31e44f`: TransectGauge readout をバー内へ収める、/links
+  GAZETTEER 見出しの spacing 修正。
+- A /links tofu・C PIECE 01 等は DOM 検証で誤検出と判定。
+
+`round14/` 3 webp 追加。

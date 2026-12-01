@@ -7,9 +7,9 @@
 ## 0. 比較条件
 
 - baseline: `1266v3` @ `60f4018d`（比較基準。最新統合を意味しない）
-- A **poster-plate**: `1266-proposal-a` @ `ed7bb24d`
-- B **field-ledger**: `1266-proposal-b` @ `bf164df4`
-- C **the-venue**: `1266-proposal-c` @ `dfcede8b`
+- A **poster-plate**: `1266-proposal-a` @ `7fc767fe`
+- B **field-ledger**: `1266-proposal-b` @ `f78e39d8`
+- C **the-venue**: `1266-proposal-c` @ `09933f72`
 - 全案とも `MY_WEB_2026_DATA_SOURCE=production-readonly` の同一データ・同一素材。違いは表示層（CSS/DOM/構成）のみ。
 - 撮影条件は `README.md` と各 `manifest.json` を参照。
 
@@ -138,6 +138,29 @@ PageSection 積層から案別の空間構成へ再制作（シェルのステ�
 センターピース評価）と portfolio/activity/contact の再比較。無料モデルの
 指摘（全案共通で consent 後の解析設定表示・footer コントラスト）は案間共通の
 共有クローム由来で、案別設計の欠陥ではない。
+
+### 第5ラウンド（ページ目的優先の再設計）
+
+第4ラウンドは構造的再制作として前進したが品質未受入。差し戻し理由:
+「巨大な文字・罫線・番号・額装・余白の追加による表現探索から離れ、実素材の
+加工・合成・グラフィック制作・キャラクターの演技・色面・空間・時間的演出を
+統合せよ」「Activity の過大な空白とデータ表現、Contact の連絡導線より管理情報を
+優先する構成を再設計せよ」。
+
+対応した制作変更（全て push 済み）:
+
+- **/contact（3案共通の目的転換）**: ヒーローの支配要素を channel 数の
+  display figure から**リード channel の実アドレス**へ変更。A は全面 measure の
+  クリック可能 URL、B は "PRIMARY SIGNAL" パネル、C は "DIRECT LINE" —
+  管理情報（verified count / bench readouts）は周縁情報へ降格。
+- **/activity（データ表現の実装）**: 折り畳まれた archive の形を可視化。
+  A は YEAR INDEX（records/year をインク棒で比例描画）、B は TRANSECT PROFILE
+  （同データを計器バーで）、C は WING DIRECTORY（各年の room と作品数を
+  アンカー付きで一覧）。A の frontispiece は 92vh→78vh に圧縮。
+
+head: A `7fc767fe` / B `f78e39d8` / C `09933f72`。
+typecheck / biome クリーン、contact page.test 13件パス。
+再撮影・VL 再レビューは未実施（制作優先の指示に従い証跡収集は最小化）。
 
 ### 第1ラウンド（first-view / portfolio 下段）
 

@@ -201,6 +201,16 @@ Nemotron VL（OpenRouter）による first-view / portfolio 下段のレビュ�
 
 注意: 一部の撮影回で `/media/*` の一時的な 500 により作品画像が未描画のまま撮影された区間があり、当該画像は再撮影版で差し替え済み（`manifest.json` の `recaptured` 注記参照）。画像欠落を理由とする減点は評価から除外して読むこと。
 
+### ピクセル分散デッドゾーン監査（ホーム）
+
+round4 VL が A home 中盤の「gray dead zones」を指摘した件を、
+lazy media 読込済みの再撮影 full-page に対する輝度標準偏差の
+ピクセル監査で再検証: A・C は全バンドで std≥21（フラット帯なし）、
+B は S.01 WORKS 壁の y≈3600 に std=9 のフラット帯1件。該当帯を
+切り出して VL 確認したところ「composed（意図的な余白）」判定 —
+scattered plates の field 組成におけるネガティブスペースであり、
+A の指摘は撮影時の lazy-media 未読込アーティファクトと結論。
+
 ## 6. 残リスク / 未実施（全案共通）
 
 - 全量 `vitest run` は3案すべてで実行済み・グリーン（A: 3903 tests / B・C: 3901 tests、250 files、2026-11-30 再構成後 head で実行）。

@@ -12,7 +12,7 @@ Heads at capture time (2026-12-01 (recaptured after MeltyActor prop-sizing fix))
 |---|---|---|
 | poster-plate | `1266-proposal-a` | `437cc23f` |
 | field-ledger | `1266-proposal-b` | `7bc85ce4` |
-| the-venue | `1266-proposal-c` | `792eb796` |
+| the-venue | `1266-proposal-c` | `e9f113e5` |
 
 Files: `{a,b,c}-{contact,activity}-{fv,full}.webp` (12 files).
 Consent banner was not dismissed in this pass; it overlays the

@@ -164,9 +164,9 @@ PageSection 積層から案別の空間構成へ再制作（シェルのステ�
   run-left/dash-turn/wave の schedule で、scroll 位置に応じた演技が
   ページの役割に沿って変化する。capture: `round5/`（変更面の
   contact/activity first-view + full-page、desktop light、head 対応済み）。
-- **B /contact ヒーロー増幅**: PRIMARY SIGNAL のリードアドレスを
-  display measure（lg:4xl）へ拡大し、連絡導線の主役としての
-  存在感を強化（`7094beab`）。
+- **contact ヒーロー増幅（B・C）**: PRIMARY SIGNAL / DIRECT LINE の
+  リードアドレスを display measure へ拡大（B lg:4xl `7094beab`、
+  C lg:3xl `e9f113e5`）。連絡導線の主役が first view を支配する。
 - **年インデックスのアンカー化（A・B）**: YEAR INDEX / TRANSECT PROFILE
   の各バーを `#activity-year-<year>` へのリンク化し、データグラフィックが
   そのまま目次として機能（C の WING DIRECTORY と同等の到達性を
@@ -179,7 +179,7 @@ PageSection 積層から案別の空間構成へ再制作（シェルのステ�
   A はさらに `/portfolio/[slug]` の cover plate にも resident を追加
   （B/C は既に detail に配置済み）。
 
-head: A `437cc23f` / B `7bc85ce4` / C `792eb796`。
+head: A `437cc23f` / B `7bc85ce4` / C `e9f113e5`。
 typecheck / biome クリーン、contact page.test 13件パス（A）。
 `round5/` に変更面（/contact・/activity、desktop light first-view +
 full-page、12枚）を追加収録。無料 VL モデル

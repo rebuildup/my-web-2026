@@ -7,7 +7,7 @@
 ## 0. 比較条件
 
 - baseline: `1266v3` @ `60f4018d`（比較基準。最新統合を意味しない）
-- A **poster-plate**: `1266-proposal-a` @ `fe596632`
+- A **poster-plate**: `1266-proposal-a` @ `0ef6d71c`
 - B **field-ledger**: `1266-proposal-b` @ `2a145106`
 - C **the-venue**: `1266-proposal-c` @ `dd90ec96`
 - （head は round ごとに更新。各 `img/proposals/round*/README.md` がその時点の対応 head を記録する）
@@ -244,6 +244,8 @@ cover 付き最大6作品を各案の文法で展示する。
 - B `2a145106`（追加）: A/B でピクセル同一だった station rail を
   B 側で測量器具化 — 破線 transect + 角型 stake station。
   証跡: `round7/b-survey-rail.webp`。
+- A `0ef6d71c`（追加）: rail head を印刷のレジストレーション
+  マーク（版合わせ十字）に。証跡: `round7/a-registration-rail.webp`。
 - C `dd90ec96`（追加）: VenuePlan に SVG 平面図を製図 — corridor
   spine + 可変幅 room 矩形 + 扉 gap + active room accent 塗り。
   これまで room code のテキスト一覧のみで「the venue」の建築図面を

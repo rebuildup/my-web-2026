@@ -1,6 +1,6 @@
 # round7 — Commission 実績の実作品化
 
-heads: A `fe596632` / B `2a145106` / C `dd90ec96`（`1266-proposal-*`）
+heads: A `0ef6d71c` / B `2a145106` / C `dd90ec96`（`1266-proposal-*`）
 
 ## 変更
 
@@ -62,6 +62,14 @@ hairline + 丸ドットのまま）。
 | ファイル | 対象 |
 |---|---|
 | `b-survey-rail.webp` | B `/now` 左端 rail（破線 + stake station） |
+| `a-registration-rail.webp` | A `/now` 左端 rail（registration mark） |
+
+## 追加: A rail head の registration mark 化（`0ef6d71c`）
+
+A の rail は B と同じ無地 accent dot だった。poster-plate の文法に
+沿って印刷のレジストレーションマーク（版合わせ十字）に変更。
+B の survey stake と対になる記号で、2つの spine が各々の
+職能を名乗る。`aria-hidden` 装飾、console error 0。
 
 ## 追加: reduced-motion 証跡
 

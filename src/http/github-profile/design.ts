@@ -141,6 +141,17 @@ export interface TypeRole {
  *
  * Legibility floor: nothing ships below 12px desktop / 13px mobile
  * SVG px — at GitHub display size that is ≈12px / ≈11.4px CSS.
+ *
+ * Data-face contract (§29.13 R1): a glyph that expresses a MEASURED
+ * value — a numeral, a bound unit, a percentage, a percentile, a
+ * rank figure, a count — wears the mono face; prose, labels and
+ * names stay sans. The contract lives here, not per call site:
+ * roles that are always measured values carry `mono: true`, and
+ * `bandText` additionally splits any digit-bearing run inside a
+ * prose string into a mono tspan, so a caption like
+ * '18,970 in the last year · 47.2% of all-time' can never mix
+ * faces mid-datum. Identifiers that merely CONTAIN digits
+ * ('my-web-2026') are not measurements and stay in the role face.
  */
 export const TYPE = {
 	/** Section-level title — the composed profile's part names
@@ -152,14 +163,19 @@ export const TYPE = {
 	/** Vitals hero figure — the streak/contribution numeral a profile
 	 * is remembered by (visual doc §29, proposal H). One step above
 	 * `hero` so the figure reads as the surface's protagonist, not
-	 * a headline competing with section titles. */
-	heroNum: { size: 54, msize: 42, weight: 800, track: -1.5, lh: 58 },
+	 * a headline competing with section titles. `mono`: it is a
+	 * measured value, so it wears the data face (§29.13 R1). */
+	heroNum: { size: 54, msize: 42, weight: 800, track: -1.5, lh: 58, mono: true },
 	/** Metric numerals in a totals strip — between hero and strong so
-	 * a row of account figures reads as data, not headlines. */
-	stat: { size: 22, msize: 20, weight: 800, track: -0.3, lh: 26 },
+	 * a row of account figures reads as data, not headlines. `mono`:
+	 * measured values only (§29.13 R1). */
+	stat: { size: 22, msize: 20, weight: 800, track: -0.3, lh: 26, mono: true },
 	/** Bound unit beside a hero numeral ('days', 'all time') — the
 	 * GAUGE instruments' scale word, one step under strong so the
-	 * figure stays protagonist (proposal L). */
+	 * figure stays protagonist (proposal L). Stays sans: it is a
+	 * word, not a measured glyph — the mono contract (§29.13 R1)
+	 * covers numerals, units-of-measure suffixes inside data runs,
+	 * percentages and ranks, not every word bound to a figure. */
 	unit: { size: 18, msize: 15, weight: 500, track: 0, lh: 22 },
 	/** Detail-strip numeral — the hairline stats row's mono figure,
 	 * between label and strong so it reads as a bound datum, not a

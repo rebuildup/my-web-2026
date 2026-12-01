@@ -7,9 +7,9 @@
 ## 0. 比較条件
 
 - baseline: `1266v3` @ `60f4018d`（比較基準。最新統合を意味しない）
-- A **poster-plate**: `1266-proposal-a` @ `9ca07fea`
-- B **field-ledger**: `1266-proposal-b` @ `5926cb30`
-- C **the-venue**: `1266-proposal-c` @ `e1ee4047`
+- A **poster-plate**: `1266-proposal-a` @ `ed7bb24d`
+- B **field-ledger**: `1266-proposal-b` @ `bf164df4`
+- C **the-venue**: `1266-proposal-c` @ `02d9e974`
 - 全案とも `MY_WEB_2026_DATA_SOURCE=production-readonly` の同一データ・同一素材。違いは表示層（CSS/DOM/構成）のみ。
 - 撮影条件は `README.md` と各 `manifest.json` を参照。
 
@@ -98,6 +98,31 @@ PageSection 積層から案別の空間構成へ再制作（シェルのステ�
 初回 PARTIALLY-DISTINCT だった `/about` `/design-system` `/links` `/stack` は
 個別に再構成して再レビューで STRUCTURALLY-DISTINCT を確認。
 記録: `reviews/round3-structural-review.md`。
+
+### 第4ラウンド（home 空間構成の再制作）
+
+第3ラウンド証跡に対し「既存構成への案別装飾の追加に留まる」との差し戻しを受け、
+ホーム面の空間構成そのものを3案で別々に再制作した（機能・データ・ブランド資産は維持）:
+
+- **A** (`ed7bb24d`): ヒーローを「版面フィールド」へ — リード版 + 右端から bleed する
+  重なりプレート2枚を scroll-scrubbed parallax（`PlateDrift`/`useSpatialScrub`）で
+  奥行き化。エビデンス面は12カラムのサロンハング（`HANG_PLACEMENT`、可変アスペクト・
+  奥行き・余白）。
+- **B** (`bf164df4`): ヒーローの3サムネイル帯を「SPECIMEN №001 — MARKED」の
+  測量標本プレート（16/10、四隅レジストレーションマーク）へ置換。作品ウォールの
+  各プレートを `FieldDrift` で個別の奥行き面に stagger。
+- **C** (`02d9e974`): ギャラリーの均一4列ショーケースを12カラムのサロンハング
+  （`VenueDrift` の奥行き面）へ。ロビーは「CENTERPIECE」ショーケース —
+  ガラスケース + 台座 + 学芸員ラベルでリード作品を展示。
+
+独立 VL レビュー（`reviews/round4/`、OpenRouter `nvidia/nemotron-3.5-super-vl`）:
+home 3案比較のみ完了（以降クレジット枯渇で portfolio/activity/contact の
+再レビューは未実施）。観測: B=「genuinely redesigned」（縦組タイポ・色面構成が
+最も distinct）、A=「mostly restyled」（中盤の灰色ブロック — lazy media の
+撮影 artifact の可能性。scroll-through 再撮影 `*-home2-full.png` を保存・未レビュー）、
+C=「still conventional」（センターピース化前の撮影に対する評価）。
+**残課題**: VL 再レビューによる3案 home の最終判定と、portfolio/activity/contact の
+round-4 再比較。
 
 ### 第1ラウンド（first-view / portfolio 下段）
 

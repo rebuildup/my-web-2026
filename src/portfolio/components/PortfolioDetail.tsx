@@ -154,7 +154,7 @@ const heroSectionStyle = /*#__PURE__*/ css({
 	borderBottomWidth: '1px',
 	borderBottomStyle: 'solid',
 	borderBottomColor: 'border.subtle',
-	paddingBlock: { base: '12', lg: '12' },
+	paddingBlock: { base: '10', lg: '10' },
 });
 
 const heroTitleStyle = /*#__PURE__*/ css({
@@ -179,7 +179,7 @@ const heroTitleEnStyle = /*#__PURE__*/ css({
 
 const heroPlateWrapStyle = /*#__PURE__*/ css({
 	position: 'relative',
-	marginTop: '6',
+	marginTop: '4',
 });
 
 const heroMeltyStyle = /*#__PURE__*/ css({

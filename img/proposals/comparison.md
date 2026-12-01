@@ -165,7 +165,7 @@ PageSection 積層から案別の空間構成へ再制作（シェルのステ�
   ページの役割に沿って変化する。capture: `round5/`（変更面の
   contact/activity first-view + full-page、desktop light、head 対応済み）。
 
-head: A `9e316735` / B `1f959acd` / C `7eda99c1`。
+head: A `aa43cba9` / B `23e79760` / C `84c0c444`。
 typecheck / biome クリーン、contact page.test 13件パス（A）。
 `round5/` に変更面（/contact・/activity、desktop light first-view +
 full-page、12枚）を追加収録。全量再撮影・VL 再レビューは未実施

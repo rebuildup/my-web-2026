@@ -1059,3 +1059,17 @@ pixtral-12b で変更3面の first-view を再採点:
   「FEATURED — SPECIMEN 01」と画像の「わずかな重なり」は
   テキスト列と画像列が別トラックのため誤読と判断）。
   blocking な実欠陥なし。
+
+## 追加48: C `/contact` directory board の PROTOCOL plaque（round 43）
+
+contact-sheet VL の「C の list ルートが under-composed」残件
+の一つ。verified channel が1本のみのため counter が疎に
+見えていたのを、channel ではない standing-rule plaque
+（RULE 00 — STANDING）で補完: 返答は GitHub 通知経由・
+SLA なし・掲載情報の誤りは Issue で、という実際に保持
+できる期待値のみを記載（捏造 channel なし）。併せて
+round21 の intent guide に残っていた useJsxKeyInIterable
+lint 2件を修正（C `ca7059eb`）。contact 4条件を再撮影し
+manifest/contact sheet/cross sheet、scroll 動画
+`the-venue-contact.webm` を新 head で更新。
+対応 head: A `86b3f74a` / B `aee088d4` / C `ca7059eb`。

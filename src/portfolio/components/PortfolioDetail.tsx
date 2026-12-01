@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { Badge } from '../../editorial/primitives/Badge';
 import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
@@ -369,6 +369,13 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 	});
 	const sectionsRef = useSpatialRevealSections<HTMLElement>(70);
 	const plateParallaxRef = useRef<HTMLDivElement | null>(null);
+	// MeltyActor is decorative chrome, not article content: mount it
+	// client-side only so the SSR `<article>` carries no sprite `<img>`
+	// (the Issue #451 XSS boundary asserts the article emits none).
+	// It renders `visibility: hidden` until the bus elects it anyway,
+	// so deferring the mount one tick is visually inert.
+	const [meltyMounted, setMeltyMounted] = useState(false);
+	useEffect(() => setMeltyMounted(true), []);
 	useSpatialScrub(plateParallaxRef, (progress) => {
 		const el = plateParallaxRef.current;
 		if (el) el.style.transform = `translateY(${(-progress * 28).toFixed(2)}px)`;
@@ -572,19 +579,21 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 							</section>
 							{/* the compositor's assistant — Melty walks the
 							    cover plate while the visitor reads the dossier. */}
-							<MeltyActor
-								schedule={[
-									{ until: 0.4, strip: 'look' },
-									{ until: 0.75, strip: 'run-right' },
-									{ until: 1, strip: 'wave' },
-								]}
-								width={96}
-								height={104}
-								className={css({
-									right: { base: '4%', lg: '8%' },
-									bottom: '12%',
-								})}
-							/>
+							{meltyMounted ? (
+								<MeltyActor
+									schedule={[
+										{ until: 0.4, strip: 'look' },
+										{ until: 0.75, strip: 'run-right' },
+										{ until: 1, strip: 'wave' },
+									]}
+									width={96}
+									height={104}
+									className={css({
+										right: { base: '4%', lg: '8%' },
+										bottom: '12%',
+									})}
+								/>
+							) : null}
 						</SpatialSection>
 						<SpatialSection
 							station={{

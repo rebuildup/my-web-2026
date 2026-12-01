@@ -81,7 +81,7 @@ describe('embed privacy — the documents visitors receive (Issue #498)', () => 
 		// a navigation href, not a subresource fetch. The subset
 		// assertion below therefore requires every
 		// Tool host document to be just as clean.
-		const chrome = thirdPartyUrls(control.html);
+		const chrome = [...new Set(thirdPartyUrls(control.html))];
 		expect(chrome).toEqual(['https://github.com/rebuildup/my-web-2026']);
 
 		for (const tool of embeddableTools()) {

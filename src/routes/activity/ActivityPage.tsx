@@ -206,24 +206,76 @@ function CorridorTimeline({
 	const yearTicks = [...new Set(pts.map((p) => new Date(p.t).getUTCFullYear()))].sort(
 		(a, b) => a - b,
 	);
+	// Lane packing — records nearer than LANE_GAP percent share
+	// vertical lanes, so co-located plinths stay individually
+	// distinguishable instead of collapsing into one blob.
+	const LANE_GAP = 1.6;
+	const laneEnds: number[] = [];
+	const laneOf = new Map<string, number>();
+	let maxLane = 0;
+	for (const p of pts) {
+		const x = pct(p.t);
+		let lane = laneEnds.findIndex((end) => x - end >= LANE_GAP);
+		if (lane === -1) lane = laneEnds.length;
+		laneEnds[lane] = x;
+		laneOf.set(p.item.id, lane);
+		if (lane > maxLane) maxLane = lane;
+	}
+	// Stack counts — runs of ≥5 records at nearly the same position
+	// get a ×N label above the tallest lane, so a dense day reads as
+	// a counted stack instead of a plinth ladder to count by eye.
+	const STACK_GAP = 1.0;
+	const stacks: { x: number; count: number; topLane: number }[] = [];
+	let cur: { firstX: number; lastX: number; count: number; topLane: number } | null = null;
+	for (const p of pts) {
+		const x = pct(p.t);
+		const lane = laneOf.get(p.item.id) ?? 0;
+		if (cur && x - cur.lastX <= STACK_GAP) {
+			cur.lastX = x;
+			cur.count += 1;
+			cur.topLane = Math.max(cur.topLane, lane);
+		} else {
+			if (cur && cur.count >= 5)
+				stacks.push({ x: cur.firstX, count: cur.count, topLane: cur.topLane });
+			cur = { firstX: x, lastX: x, count: 1, topLane: lane };
+		}
+	}
+	if (cur && cur.count >= 5) stacks.push({ x: cur.firstX, count: cur.count, topLane: cur.topLane });
+	const LANE_H = 13;
 	return (
 		<div className={css({ padding: '6' })}>
-			<div className={css({ position: 'relative', height: '96px' })}>
+			<div
+				className={css({ position: 'relative' })}
+				style={{ height: `${96 + maxLane * LANE_H}px` }}
+			>
 				{yearTicks.map((y) => {
 					const first = Date.UTC(y, 0, 1);
 					if (first < t0 || first > t1) return null;
 					return (
-						<span
-							key={y}
-							style={{ left: `${pct(first)}%` }}
-							className={css({
-								...noteMonoSm,
-								position: 'absolute',
-								top: '0',
-								transform: 'translateX(-50%)',
-							})}
-						>
-							{y}
+						<span key={y}>
+							<span
+								style={{ left: `${pct(first)}%` }}
+								className={css({
+									...noteMonoSm,
+									position: 'absolute',
+									top: '0',
+									transform: 'translateX(-50%)',
+								})}
+							>
+								{y}
+							</span>
+							<span
+								aria-hidden="true"
+								style={{ left: `${pct(first)}%` }}
+								className={css({
+									position: 'absolute',
+									top: '18px',
+									width: '1px',
+									height: '6px',
+									transform: 'translateX(-50%)',
+									background: 'border.strong',
+								})}
+							/>
 						</span>
 					);
 				})}
@@ -245,14 +297,14 @@ function CorridorTimeline({
 						key={item.id}
 						title={`${item.at.slice(0, 10)} — ${item.title}`}
 						style={{
-							left: `${pct(t)}%`,
+							left: `min(max(${pct(t)}%, 10px), calc(100% - 10px))`,
+							bottom: `${9 + (laneOf.get(item.id) ?? 0) * LANE_H}px`,
 							background: KIND_VAR[item.kind],
 							transform: `translateX(-50%) ${KIND_FORM[item.kind].transform}`,
 							borderRadius: KIND_FORM[item.kind].borderRadius,
 						}}
 						className={css({
 							position: 'absolute',
-							bottom: '9px',
 							width: '10px',
 							height: '10px',
 							borderWidth: '1px',
@@ -261,9 +313,26 @@ function CorridorTimeline({
 						})}
 					/>
 				))}
+				{stacks.map((s) => (
+					<span
+						key={`stack-${s.x}`}
+						style={{
+							left: `${Math.min(s.x, 95)}%`,
+							bottom: `${21 + s.topLane * LANE_H}px`,
+						}}
+						className={css({
+							...noteMonoSm,
+							position: 'absolute',
+							transform: 'translateX(-50%)',
+							color: 'text.muted',
+						})}
+					>
+						×{s.count}
+					</span>
+				))}
 				{!Number.isNaN(genT) && genT >= t0 && genT <= t1 ? (
 					<span
-						style={{ left: `${pct(genT)}%` }}
+						style={{ left: `min(max(${pct(genT)}%, 10px), calc(100% - 10px))` }}
 						className={css({
 							position: 'absolute',
 							bottom: '8px',
@@ -317,6 +386,27 @@ function CorridorTimeline({
 						{ACTIVITY_KIND_LABELS_JA[kind]}
 					</span>
 				))}
+				<span
+					className={css({
+						...noteMonoSm,
+						display: 'inline-flex',
+						alignItems: 'center',
+						gap: '2',
+						color: 'text.muted',
+					})}
+				>
+					<span
+						aria-hidden="true"
+						className={css({
+							display: 'inline-block',
+							width: '10px',
+							height: '10px',
+							borderRadius: 'full',
+							background: 'text.default',
+						})}
+					/>
+					OBS
+				</span>
 				<span className={css({ ...noteMonoSm, marginInlineStart: 'auto', color: 'text.muted' })}>
 					{pts[0].item.at.slice(0, 10)} — OBSERVED {observedAt.slice(0, 10)}
 				</span>

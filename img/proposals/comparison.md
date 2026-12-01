@@ -7,9 +7,9 @@
 ## 0. 比較条件
 
 - baseline: `1266v3` @ `60f4018d`（比較基準。最新統合を意味しない）
-- A **poster-plate**: `1266-proposal-a` @ `26a9b76f`
-- B **field-ledger**: `1266-proposal-b` @ `b93f4b9c`
-- C **the-venue**: `1266-proposal-c` @ `cea9ecc3`
+- A **poster-plate**: `1266-proposal-a` @ `78f2c312`
+- B **field-ledger**: `1266-proposal-b` @ `14d4f726`
+- C **the-venue**: `1266-proposal-c` @ `122df9c7`
 - （head は round ごとに更新。各 `img/proposals/round*/README.md` がその時点の対応 head を記録する）
 - 全案とも `MY_WEB_2026_DATA_SOURCE=production-readonly` の同一データ・同一素材。違いは表示層（CSS/DOM/構成）のみ。
 - 撮影条件は `README.md` と各 `manifest.json` を参照。
@@ -877,3 +877,32 @@ round35 修正後の dark first-viewport VL 再レビュー
 あわせて C `cea9ecc3`: DidacticLabel の title/meta を
 2xs→xs に拡大（VL "illegible micro-text" 対応、
 case-file の唯一の provenance 面）。
+
+## 追加38: portfolio detail fold 圧縮 + vitrine min-content 欠陥（round 37）
+
+`/portfolio/kosen-fes-2025` first-view VL（round36: A7/B6/C5）の
+「hero media が fold 下端で切断」「C の chrome stack が fold の
+~45%」を DOM 計測で追跡。主因は PageSection `rhythm="hero"` の
+padding（base16/lg32 = lg で上下 128px）。
+
+- B/C: `PageSection` に `paddingBlock` prop を追加し detail hero
+  を `{base:'10', lg:'14'}` に（className 追加は Panda 生成
+  順で C 側が負けることを実測確認したため prop 化）。
+- A `78f2c312`: heroSection padding 12→10 + plate marginTop 6→4。
+- C `f8a72207`: hero を `Split`（copy 4fr / vitrine 8fr）化し
+  h1 を fold 内へ（y1099→500）。
+- C `122df9c7`: vitrine 内 `8fr 4fr` grid の min-content 欠陥を
+  修正 — DidacticLabel の `PIECE — <SLUG>` mono index が
+  4fr track の min を ~207px に固定し media track が
+  **300px に圧縮**（実測 gridCols `300px 207px`）。単列化して
+  label を piece 下に file → img **300×230 → 547×420**。
+
+結果 (1440×900): B img y557–886（fold 内完結）、C h1 y500 +
+img 547×420、A img y435–969。VL 再レビュー: mistral-large-4
+C 5→**6/10**（title in fold 明記）、pixtral-12b A6/B7/C6
+（小モデル誤読あり）。残指摘は consent banner（#1374）・
+ticker marquee・CASE PLAN wireframe の意図 grammar。
+
+証跡: `img/proposals/round37/`。vitest 456/456 (C portfolio)、
+tsc clean ×3。
+

@@ -7,9 +7,9 @@
 ## 0. 比較条件
 
 - baseline: `1266v3` @ `60f4018d`（比較基準。最新統合を意味しない）
-- A **poster-plate**: `1266-proposal-a` @ `0ef6d71c`
-- B **field-ledger**: `1266-proposal-b` @ `2a145106`
-- C **the-venue**: `1266-proposal-c` @ `dd90ec96`
+- A **poster-plate**: `1266-proposal-a` @ `a3c6e06c`
+- B **field-ledger**: `1266-proposal-b` @ `bf2cac61`
+- C **the-venue**: `1266-proposal-c` @ `b698cc0e`
 - （head は round ごとに更新。各 `img/proposals/round*/README.md` がその時点の対応 head を記録する）
 - 全案とも `MY_WEB_2026_DATA_SOURCE=production-readonly` の同一データ・同一素材。違いは表示層（CSS/DOM/構成）のみ。
 - 撮影条件は `README.md` と各 `manifest.json` を参照。
@@ -300,3 +300,6 @@ A の指摘は撮影時の lazy-media 未読込アーティファクトと結論
 - **データ・技術の個性を前面に出すなら B**: 計測フィールドは activity/stack 等の実データと意味的に整合し、エンジニアとしての記録・計測能力を視覚化できる。鑑賞体験としての暖かみはやや弱い。
 
 最終採否は owner の比較判断に委ねる。3案とも AC-01〜AC-09 の証拠を `img/proposals/` に揃えて提示する。
+- A `a3c6e06c` / B `bf2cac61` / C `b698cc0e`（追加）: commission works
+  カードに portfolio facet の kind ラベル（開発/映像/デザイン/その他）を
+  付与 — 実績が「作品」であるだけでなく「どの媒体の仕事か」まで判別可能に。

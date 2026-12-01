@@ -1,6 +1,6 @@
 # round7 — Commission 実績の実作品化
 
-heads: A `0ef6d71c` / B `2a145106` / C `dd90ec96`（`1266-proposal-*`）
+heads: A `a3c6e06c` / B `bf2cac61` / C `b698cc0e`（`1266-proposal-*`）
 
 ## 変更
 
@@ -75,3 +75,10 @@ B の survey stake と対になる記号で、2つの spine が各々の
 
 `/commission` works 面の reduced-motion first-view を3案分収録
 （`*-commission-works-rm.webp`）。console error 0。
+
+## 追加: commission works への kind ラベル（A `a3c6e06c` / B `bf2cac61` / C `b698cc0e`）
+
+各カードのメタ情報に portfolio facet の kind（開発 / 映像 / デザイン / その他）を
+`FACET_LABEL_JA` 経由で付与。A は `[kindLabel, periodLabel]` join、
+B は period 行に併記、C は DidacticLabel meta に併記（periodLabel 無しは `published` fallback）。
+`*-commission-works.webp` / `*-commission-full.webp` を現行 head で再撮影。

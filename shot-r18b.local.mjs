@@ -1,0 +1,11 @@
+import { createRequire } from 'node:module';
+const require = createRequire('/Users/rebui/work/my-web-2026/node_modules/.pnpm/playwright@1.63.0/node_modules/');
+const { chromium } = require('playwright');
+const b = await chromium.launch();
+const pg = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+await pg.addInitScript(() => { try { localStorage.setItem('my-web-2026:analytics-consent', 'denied'); } catch {} });
+await pg.goto('http://localhost:3011/portfolio/kosen-fes-2025', { waitUntil: 'networkidle' });
+await pg.waitForTimeout(800);
+await pg.screenshot({ path: 'img/proposals/round18/b-portfolio-detail-exhibit.webp', type: 'webp', quality: 82 });
+await b.close();
+console.log('done');

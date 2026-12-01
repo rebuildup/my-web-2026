@@ -501,3 +501,14 @@ projects-dotfiles の first-view ×3、score A 6–8 / B 7–8 / C 6.5–7）。
 - A `b4b7e8c6` / B `979347c0` / C `2f804bb6`: APP cargo の `react`
   重複除去、flow 矢印を強調、B の GROUPS→SECTIONS 用語統一。
   VL 再評価 A 8 / B 8 / C 7。
+
+## 追加19: VL 再評価 + B detail exhibit 前移動（round 18）
+
+- C /links 8（floor-plan lane 修正が奏功）、A/C dotfiles 7。
+- B `47f9238b`: /portfolio/[slug] の EXHIBIT を spec rows の下から
+  summary 直下へ移動。cover top 1006→824px@900vh（fold 内に
+  上部が入る）。VL「fold-cut」は正しかった。
+- 残フラグは doorPlate 中央揃え・hero rhythm・`/` separator 誤読
+  等、 idiom/誤検出と判定。
+
+`round18/` + `reviews/round18/` 追加。

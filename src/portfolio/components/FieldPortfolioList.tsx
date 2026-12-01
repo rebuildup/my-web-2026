@@ -12,6 +12,7 @@ import {
 	SpatialRail,
 	SpatialSection,
 	SpatialStage,
+	coverGrade,
 	useSpatialRevealSections,
 } from '../../editorial/spatial';
 import type { PortfolioFacet, PortfolioListPage, PortfolioProject } from '../schema';
@@ -299,6 +300,7 @@ export function FieldPortfolioList({
 																	loading="lazy"
 																	decoding="async"
 																	className={css({
+																		...coverGrade,
 																		display: 'block',
 																		width: '100%',
 																		height: 'auto',

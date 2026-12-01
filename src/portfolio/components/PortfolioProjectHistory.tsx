@@ -11,6 +11,7 @@ import {
 	noteSansXsBody,
 	titleHeadingLg,
 } from '../../editorial/primitives/shared-styles';
+import { coverGrade } from '../../editorial/spatial/cover-grade';
 
 /**
  * PortfolioProjectHistory — the production-history timeline of
@@ -260,6 +261,7 @@ const detailClassName = css({
 });
 
 const imageClassName = css({
+	...coverGrade,
 	display: 'block',
 	width: '100%',
 	height: 'auto',

@@ -2,6 +2,7 @@ import { css, cx } from '../../../styled-system/css';
 import { Badge } from '../../editorial/primitives/Badge';
 import { listResetClassName } from '../../editorial/primitives/Flow';
 import { focusRing, noteSansSmBody } from '../../editorial/primitives/shared-styles';
+import { coverGrade } from '../../editorial/spatial/cover-grade';
 import type { PortfolioFacet, PortfolioProject } from '../schema';
 import { PORTFOLIO_FACETS } from '../schema';
 import { hasPeriodLabel, hasRecordedRole } from '../views';
@@ -137,6 +138,7 @@ const indexNumberClassName = /*#__PURE__*/ css({
 });
 
 const rowThumbClassName = /*#__PURE__*/ css({
+	...coverGrade,
 	display: { base: 'none', sm: 'block' },
 	width: '4.5rem',
 	height: '4.5rem',

@@ -438,3 +438,14 @@ DOM 実測で否定）。`round12/` 2 webp 追加。
   「関係・使い方を視覚化」要求へ対応、各案文法で差別化）。
 
 `round12/` に `*-stack-reqpath.webp` 3 点追加。
+
+## 追加14: /portfolio・/about VL review → fold 内作品露出（round 13）
+
+- B `1a30cf23` / C `095711fd`: hero に featured specimen strip を追加し
+  初出 work link を fold 内へ（y1281→807 / y1229→782）。A は既に
+  featured plate が fold 内。
+- A `77abdf1a`: 「est. 2024 —」marginalia の段落重なりを左マージンへ修正。
+- B/C: hero watermark opacity 0.05→0.035。
+- /about の VL 指摘は全件 DOM 検証で誤検出/意図的と判定、変更不要。
+
+`round13/` 3 webp 追加。

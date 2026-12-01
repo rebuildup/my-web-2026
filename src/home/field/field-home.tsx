@@ -592,8 +592,6 @@ export function FieldHome({ data, works, selectedWorksBand, locale, timeZone }: 
 								className={css({
 									left: { base: '4%', lg: '12%' },
 									bottom: '12%',
-									width: { base: '72px', lg: '104px' },
-									height: { base: '78px', lg: '113px' },
 								})}
 							/>
 						</SpatialSection>

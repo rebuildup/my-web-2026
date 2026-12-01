@@ -311,12 +311,12 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 								{ until: 0.7, strip: 'wave' },
 								{ until: 1, strip: 'peek' },
 							]}
+							width={88}
+							height={96}
 							className={css({
 								position: 'absolute',
 								right: { base: '4%', lg: '8%' },
 								bottom: '8%',
-								width: { base: '64px', lg: '88px' },
-								height: { base: '70px', lg: '96px' },
 								pointerEvents: 'none',
 							})}
 						/>

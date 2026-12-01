@@ -72,6 +72,7 @@ export function TransectGauge({ pageRef }: { pageRef: React.RefObject<HTMLDivEle
 	return (
 		<div
 			aria-hidden="true"
+			data-transect-gauge=""
 			className={css({
 				position: 'fixed',
 				top: '0',

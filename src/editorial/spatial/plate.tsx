@@ -120,13 +120,13 @@ export function SpatialPlate({
 	const cls = cx(plateStyle, className);
 	if (href) {
 		return (
-			<a {...rest} href={href} className={cls}>
+			<a {...rest} data-spatial-plate="" href={href} className={cls}>
 				{inner}
 			</a>
 		);
 	}
 	return (
-		<figure {...rest} className={cls} style={{ margin: 0 }}>
+		<figure {...rest} data-spatial-plate="" className={cls} style={{ margin: 0 }}>
 			{inner}
 		</figure>
 	);

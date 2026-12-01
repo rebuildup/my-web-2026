@@ -21,6 +21,7 @@ import {
 	pageTitleFlush,
 	tabularDateSm,
 } from '../../editorial/primitives/shared-styles';
+import { MeltyActor } from '../../editorial/spatial';
 import { VenueRoom } from '../../editorial/venue/floor-plan';
 
 /**
@@ -213,6 +214,23 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 				<div className={css({ marginBlockStart: '12' })}>
 					<Vitrine highlights={highlights} sources={timeline.sources} />
 				</div>
+				{/* the curator's round — Melty takes the hall on his
+				    rounds while the visitor reads the wall. */}
+				<MeltyActor
+					schedule={[
+						{ until: 0.3, strip: 'run-left' },
+						{ until: 0.7, strip: 'dash-turn' },
+						{ until: 1, strip: 'wave' },
+					]}
+					className={css({
+						position: 'absolute',
+						right: { base: '6%', lg: '10%' },
+						bottom: '10%',
+						width: { base: '70px', lg: '96px' },
+						height: { base: '76px', lg: '104px' },
+						pointerEvents: 'none',
+					})}
+				/>
 			</header>
 
 			<main id="main">

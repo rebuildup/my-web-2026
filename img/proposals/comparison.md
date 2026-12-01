@@ -1073,3 +1073,12 @@ lint 2件を修正（C `ca7059eb`）。contact 4条件を再撮影し
 manifest/contact sheet/cross sheet、scroll 動画
 `the-venue-contact.webm` を新 head で更新。
 対応 head: A `86b3f74a` / B `aee088d4` / C `ca7059eb`。
+
+## 追加49: C `/activity` sparse 指摘の画素検証（round 43 追補）
+
+contact-sheet VL が挙げた C の under-composed 残件 `/activity`
+について、fullPage screenshot の中心カラムを行ごと分散解析。
+300px 以上の完全フラット帯は **0件** — vitrine / corridor
+timeline / wing directory / year rooms が隙間なく続き、
+sparse 印象は venue の dark ground が thumbnail 縮小で
+空に見えることによる誤読と判断。修正不要。

@@ -128,7 +128,7 @@ const FLOW_STATIONS = [
 		code: 'APP',
 		name: 'Start · React',
 		role: 'SSR + Hono API',
-		cargo: ['tanstack-start', 'react', 'hono'],
+		cargo: ['tanstack-start', 'hono'],
 	},
 	{
 		code: 'DATA',
@@ -186,7 +186,8 @@ function StackFlow({ sections }: { readonly sections: readonly StackSectionView[
 										alignSelf: 'center',
 										fontFamily: 'mono',
 										fontSize: 'sm',
-										color: 'text.muted',
+										fontWeight: '700',
+										color: 'text.default',
 										paddingInline: '1',
 									})}
 								>
@@ -478,7 +479,7 @@ export function StackPage({ data }: { data: StackPageData }) {
 							</div>
 							<div className={cx(panel, css({ marginBlockStart: '8', padding: '6' }))}>
 								<p className={css({ ...noteMonoSm, margin: '0 0 4', letterSpacing: '0.14em' })}>
-									INDEX — {sections.length} GROUPS
+									INDEX — {sections.length} SECTIONS
 								</p>
 								<StackFlow sections={sections} />
 								<StackAtlas sections={sections} />

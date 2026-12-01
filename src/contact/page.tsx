@@ -80,7 +80,8 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 				className={cx(
 					spread,
 					css({
-						minHeight: { lg: '70vh' },
+						minHeight: { lg: '50vh' },
+						paddingBlock: { lg: '16' },
 						display: 'flex',
 						flexDirection: 'column',
 						justifyContent: 'flex-end',

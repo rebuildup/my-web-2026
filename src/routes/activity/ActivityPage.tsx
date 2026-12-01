@@ -275,6 +275,29 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 					</div>
 				</section>
 
+				{/* SHEET 01b — the transect profile: log entries per year
+				    drawn as instrument bars, so the archive's density is
+				    measured before any station is opened. */}
+				<section className={sheet} aria-labelledby="activity-profile-heading">
+					<div className={rail} aria-hidden="true">
+						<span className={stationFlag}>TRANSECT PROFILE</span>
+					</div>
+					<div className={css({ padding: { base: '10 5', lg: '14 10' }, position: 'relative' })}>
+						<span className={sheetTag}>SHT.01b / PROFILE</span>
+						<p className={css({ ...noteMonoSm, margin: '0' })}>DENSITY BY YEAR</p>
+						<h2
+							id="activity-profile-heading"
+							className={css(pageTitleFlush, {
+								marginBlockStart: '3',
+								fontSize: { base: '2xl', lg: '3xl' },
+							})}
+						>
+							年ごとの記録密度
+						</h2>
+						<YearProfile years={years} />
+					</div>
+				</section>
+
 				{/* SHEET 02… — transect stations, folded to one disclosure
 				    (Issue #1319): the full record stays in the DOM but the
 				    stations open on demand. */}
@@ -382,6 +405,76 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 				</section>
 			</main>
 		</>
+	);
+}
+
+/**
+ * YearProfile — records-per-year as instrument bars (Issue #1266
+ * round 5). Real counts from `groupByYear`; mono readout cells on a
+ * survey-tape track, matching the field-ledger sheet grammar.
+ */
+function YearProfile({
+	years,
+}: {
+	years: readonly (readonly [string, readonly ActivityTimelineItem[]])[];
+}) {
+	const max = Math.max(1, ...years.map(([, items]) => items.length));
+	return (
+		<ol
+			className={css({
+				listStyle: 'none',
+				margin: '8 0 0',
+				padding: '0',
+				display: 'grid',
+				gap: '3',
+			})}
+		>
+			{years.map(([year, items]) => (
+				<li
+					key={year}
+					className={css({
+						display: 'grid',
+						gridTemplateColumns: { base: '3.5rem 1fr 3rem', lg: '5rem 1fr 4rem' },
+						gap: '4',
+						alignItems: 'center',
+					})}
+				>
+					<span className={css({ ...noteMonoSm, fontFamily: 'mono' })}>{year}</span>
+					<span
+						aria-hidden="true"
+						className={css({
+							display: 'block',
+							height: '1.25rem',
+							backgroundColor: 'bg.subtle',
+							borderWidth: '1px',
+							borderStyle: 'solid',
+							borderColor: 'border.subtle',
+							position: 'relative',
+						})}
+					>
+						<span
+							className={css({
+								position: 'absolute',
+								insetBlock: '0',
+								insetInlineStart: '0',
+								backgroundColor: 'bg.accent',
+							})}
+							style={{ width: `${Math.max(4, (items.length / max) * 100)}%` }}
+						/>
+					</span>
+					<span
+						className={css({
+							...noteMonoSm,
+							fontFamily: 'mono',
+							textAlign: 'end',
+							fontVariantNumeric: 'tabular-nums',
+						})}
+					>
+						{items.length}
+					</span>
+				</li>
+			))}
+		</ol>
 	);
 }
 

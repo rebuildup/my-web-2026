@@ -1,0 +1,17 @@
+Working...
+SCORE 7/10
+
+- **Horizontal overflow**:
+  - The "FACET FILTER" section's filter buttons (e.g., "開発 DEVELOP") extend beyond the viewport width, causing horizontal scrolling.
+  - The "VIEW" section's content (likely a grid or list) is partially clipped on the right side.
+
+- **Clipped text**:
+  - The text under the project image ("デザインから実装...") is partially clipped at the bottom, making the last few characters unreadable.
+
+- **Overlap**:
+  - The "PIECE 01" label and the "G.00 — / 74" text overlap slightly with the project title ("PORTFOLIO 主要な制作物..."), reducing readability.
+
+- **Unreadable text**:
+  - The small text in the project image (e.g., "UBE KOSEN FESTIVAL 2025") is too small and low-contrast to read clearly on mobile.
+
+No other defects are visible in this viewport.

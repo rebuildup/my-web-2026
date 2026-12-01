@@ -1,0 +1,17 @@
+Working...
+SCORE 7/10
+
+- **Horizontal overflow**:
+  - The "LOBBY · FRONT DESK" text is clipped on the right side, causing horizontal overflow.
+  - The GitHub URL (`https://github.com/rebuildup/my-web-2026`) is partially clipped on the right, requiring horizontal scrolling to read fully.
+
+- **Clipped text**:
+  - The Japanese text under "THE FRONT DESK — VERIFIED ROUTES ONLY" is partially clipped at the bottom of the viewport, requiring scrolling to read the full message.
+
+- **Unreadable text**:
+  - The "解析の設定: 無効" (Analytics setting: disabled) button text is too small and lacks contrast against the background, making it difficult to read.
+
+- **Layout issues**:
+  - The "REPO ISSUE / DISCUSSION" and "commission INTAKE STATUS" links are too close to each other, potentially causing confusion or misclicks.
+
+No other defects are visible in this viewport.

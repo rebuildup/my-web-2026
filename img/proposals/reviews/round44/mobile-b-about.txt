@@ -1,0 +1,6 @@
+Working...
+SCORE 6/10
+- Horizontal overflow in the **ROLE** section (clipped text on the right).
+- Horizontal overflow in the **LEAD** section (clipped text on the right).
+- Horizontal overflow in the **NOTE** section (clipped text on the right).
+- Emoji partially cut off at the bottom-right corner.

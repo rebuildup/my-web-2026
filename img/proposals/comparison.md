@@ -1112,3 +1112,18 @@ touch-interaction 3本収録済みへ、動画本数を実数59本
 （aude-skills v0.14.1 / design-skills v0.7.1、skills-lock
 canonical）を追記。これで AC-09「未達/未実施の追跡」が
 現行状態と一致。
+
+## 追加53: mobile first-view VL スポット検査（round 44）
+
+変更面4件の mobile first-view（390×844）を pixtral-12b で検査:
+B about 6 / B port（採点行欠落・指摘のみ）/ C port / C contact。
+全 flag を DOM 検証した結果 **実欠陥ゼロ**:
+
+- scrollWidth=390・clip 要素 0件（4面とも、先頭3 viewport 分）
+- 「ROLE/LEAD/NOTE clipped」「URL clipped」= fold crop +
+  `overflowWrap`/`<wbr>` の正常動作
+- 「FEAT URED」「SPECI MEN N°001」= letterSpacing 付き mono
+  eyebrow の字間を VL が分断語と誤読
+- 「解析の設定: 無効」= 契約上の consent band（#1374）
+- 「PIECE 01 重なり」= fixed VenuePlan chrome、本文との
+  水平離隔は desktop 実測済み

@@ -1,0 +1,20 @@
+Working...
+SCORE 7/10
+
+- **Horizontal overflow**:
+  - The "SPECI MEN N°001" and "FEAT URED" labels on the right side of the project card are clipped and overflow horizontally.
+  - The "2025-11-08" date at the bottom of the project card is partially clipped.
+  - The "スケジュールを見る" (View Schedule) link at the bottom of the project card is clipped and overflows horizontally.
+
+- **Clipped text**:
+  - The text "デザインから実装・公開まで一人で通した" is partially clipped at the bottom of the description section.
+  - The text "解析の設定: 無効" is partially clipped and overlaps with the description text below it.
+
+- **Unreadable text**:
+  - The "FEAT URED" label is partially obscured by the project title and overflows, making it difficult to read.
+
+- **Layout issues**:
+  - The project card's right-side labels ("SPECI MEN N°001", "FEAT URED") are not aligned properly, causing visual clutter and misalignment.
+  - The "ステージ" section images are too small and lack proper spacing, making them hard to distinguish.
+
+No other critical defects observed.

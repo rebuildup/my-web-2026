@@ -962,3 +962,24 @@ viewport 内収容・SVG text 0 件（"P1… clipped" は geometry
 10px plate rule。「empty hero slot」も section padding +
 rule で dead band 非該当。証跡 `img/proposals/round39/`
 + `reviews/round39/`。
+
+## 追加42: Grid primitive の minmax 契約違反を修正（round 40）
+
+全16ルート × desktop/mobile の最終 audit sweep で C
+`/portfolio` mobile の scrollWidth=406（390 超過）を検出。
+原因は共有 primitive `Grid` の `COLUMN_TRACKS` —
+docstring が「minmax(0,…) は preset 内で必須」と規定しながら
+`columns=1` 全 breakpoint、`columns=2/4/5` の base、
+および `Split` base が裸の `'1fr'`（= `minmax(auto,1fr)`、
+min-content floor あり）だった。card min-content 374px が
+track を container 358px より広げていた。
+
+3案の `Grid.tsx` は同一ファイル（md5 一致）のため潜在欠陥も
+共通 — 全て `minmax(0, 1fr)` に統一（表示上の差分は
+overflow 発生時のみ）。C `DesignView` base track も同修正。
+head: A `86b3f74a` / B `314a1746` / C `cf9d3e5f`。
+
+検証: 12ルート mobile sweep ×3 clean、16ルート desktop
+sweep ×3 clean、tsc/biome clean。C portfolio mobile 動画を
+新 head で再収録（`the-venue-portfolio--mobile.webm`）。
+A/B は描画差分なし（overflow 非発生のため pixel 同一）。

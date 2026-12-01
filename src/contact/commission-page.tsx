@@ -1,5 +1,6 @@
 import { css, cx } from '../../styled-system/css';
 import { Badge } from '../editorial/primitives/Badge';
+import { Button } from '../editorial/primitives/Button';
 import { Container } from '../editorial/primitives/Container';
 import { Cluster, Stack, listResetClassName } from '../editorial/primitives/Flow';
 import { SkipLink } from '../editorial/primitives/SkipLink';
@@ -187,6 +188,14 @@ export function CommissionPage({ works = [] }: { works?: readonly CommissionWork
 						<TextLink href="/portfolio">/portfolio</TextLink>
 						で確認できます。
 					</p>
+					<Cluster gap="4" className={css({ marginBlockStart: '8' })}>
+						<Button as="a" href="/contact" variant="primary">
+							連絡方法を確認 / Contact channels
+						</Button>
+						<Button as="a" href="/portfolio" variant="secondary">
+							実績を見る / Selected works
+						</Button>
+					</Cluster>
 				</Container>
 			</header>
 

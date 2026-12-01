@@ -16,8 +16,9 @@ Heads at capture time (2026-12-01 (recaptured after MeltyActor prop-sizing fix))
 
 Files: `{a,b,c}-{contact,activity}-{fv,full}.webp` (12 files) plus
 `{a,b,c}-{contact,activity}-fv-dark.webp` first-views under
-`prefers-color-scheme: dark` (6 files) for the AC-06 dark-state
-check on the changed surfaces.
+`prefers-color-scheme: dark` (6 files), `-fv-rm` reduced-motion
+first-views (6 files) and `-fv-mobile` 390px first-views (6 files)
+for the AC-06 state matrix on the changed surfaces.
 Consent banner was not dismissed in this pass; it overlays the
 bottom of first-views identically across proposals (shared chrome,
 not a proposal defect).

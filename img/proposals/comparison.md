@@ -182,7 +182,7 @@ PageSection 積層から案別の空間構成へ再制作（シェルのステ�
 head: A `437cc23f` / B `7bc85ce4` / C `e9f113e5`。
 typecheck / biome クリーン、contact page.test 13件パス（A）。
 `round5/` に変更面（/contact・/activity、desktop light first-view +
-full-page、12枚）に加え、変更面の dark first-view 6枚を収録。無料 VL モデル
+full-page、12枚）に加え、変更面の状態別 first-view（dark 6・reduced-motion 6・mobile 6）を追加収録。無料 VL モデル
 （nemotron-3-nano-omni-30b-a3b-reasoning:free）による変更面レビューを
 `reviews/round5/` に保存: /activity は3案とも genuinely redesigned、
 /contact は A・C が genuinely redesigned・B が mostly restyled

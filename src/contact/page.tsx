@@ -78,7 +78,7 @@ const statusLamp = css({
 
 const readoutLine = css({
 	fontFamily: 'mono',
-	fontSize: { base: 'sm', lg: 'md' },
+	fontSize: { base: 'sm', lg: 'xl' },
 	fontWeight: '600',
 	lineHeight: '1.5',
 	color: 'text.accent',
@@ -394,7 +394,7 @@ function ChannelPanel({ channel, index }: { channel: PublicContactChannel; index
 						color: due ? 'text.default' : 'text.muted',
 					})}
 				>
-					{due ? 'DUE' : 'LIVE'}
+					{due ? 'DUE' : null}
 				</span>
 			</header>
 			<div>
@@ -412,26 +412,12 @@ function ChannelPanel({ channel, index }: { channel: PublicContactChannel; index
 				<span lang="en" className={css({ ...noteMonoSm, display: 'block' })}>
 					{channel.labelEn}
 				</span>
-			</div>
-			{/* spec sheet */}
-			<dl
-				className={css({
-					margin: '0',
-					display: 'grid',
-					gridTemplateColumns: 'auto 1fr',
-					gap: '1 4',
-					...noteMonoSm,
-				})}
-			>
-				<dt className={css({ color: 'text.muted' })}>PURPOSE</dt>
-				<dd className={css({ margin: '0' })}>
-					<span lang="ja">{PURPOSE_LABEL_JA[channel.purpose]}</span>
+				<p className={css({ ...noteMonoSm, margin: '2 0 0' })}>
+					<span lang="ja">用途: {PURPOSE_LABEL_JA[channel.purpose]}</span>
 					<span lang="en"> · {PURPOSE_LABEL_EN[channel.purpose]}</span>
-				</dd>
-				<dt className={css({ color: 'text.muted' })}>VERIFIED</dt>
-				<dd className={css({ margin: '0' })}>{verifiedLabel}</dd>
-			</dl>
-			{/* the route readout */}
+				</p>
+			</div>
+			{/* the route readout — the panel's dominant element */}
 			<a
 				href={channel.url}
 				rel="noopener noreferrer"
@@ -454,6 +440,7 @@ function ChannelPanel({ channel, index }: { channel: PublicContactChannel; index
 				</span>
 				<span aria-hidden="true"> →</span>
 			</a>
+			<span className={css({ ...noteMonoSm, flexBasis: '100%' })}>{verifiedLabel}</span>
 		</article>
 	);
 }

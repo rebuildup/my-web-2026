@@ -7,9 +7,9 @@
 ## 0. 比較条件
 
 - baseline: `1266v3` @ `60f4018d`（比較基準。最新統合を意味しない）
-- A **poster-plate**: `1266-proposal-a` @ `7882358d`
-- B **field-ledger**: `1266-proposal-b` @ `b2eecf65`
-- C **the-venue**: `1266-proposal-c` @ `a9b400f7`
+- A **poster-plate**: `1266-proposal-a` @ `40626c79`
+- B **field-ledger**: `1266-proposal-b` @ `805856b3`
+- C **the-venue**: `1266-proposal-c` @ `41d9f86c`
 - （head は round ごとに更新。各 `img/proposals/round*/README.md` がその時点の対応 head を記録する）
 - 全案とも `MY_WEB_2026_DATA_SOURCE=production-readonly` の同一データ・同一素材。違いは表示層（CSS/DOM/構成）のみ。
 - 撮影条件は `README.md` と各 `manifest.json` を参照。
@@ -553,3 +553,24 @@ fold 前にアーカイブ全体の形が一つの軸で見える面が無かっ
   contact vitest 40/40 ×3。
 
 `round21/` 3 webp + README 追加。
+
+## 追加23: /contact hero URL の一行化（round 22）
+
+round 21 VL 再レビュー指摘: hero address が狭いカラム内で語中
+（`my-` / `web-2026`）分割され、h1 との天端もずれていた。
+
+- A `40626c79`: hero grid を再構成。lead channel URL を全幅行
+  （`gridColumn: 1 / -1`）へ移し 3xl で **1行**（y715–767）。
+  intent→route guide はその下の独立行へ — 主経路優先の順序を維持。
+  `/` 後の segment `<wbr>` を狭幅フォールバックとして残置。
+- B `805856b3`: PRIMARY SIGNAL URL を 4xl→3xl へ。64px mono は
+  パネル実測の約1.4倍を要し2行化していた。40px で1行。
+- C `41d9f86c`: hero を積層デスク化。題字 → 全幅 DIRECT LINE
+  counter plate（URL 1行・y807–863）→ floor guide の順。
+  A と同じ優先順位（経路→代替入口）。
+
+実測: URL 行数 A/B/C = 1/1/1（旧 2–4）、全案 first viewport 内
+（bottom ≤ 863/900）。scrollWidth 390 ×3、contact vitest 40/40 ×3、
+`tsc` クリーン。
+
+`round22/` 3 webp + README 追加。

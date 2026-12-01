@@ -512,6 +512,26 @@ const KIND_VAR: Readonly<Record<ActivityTimelineKind, string>> = {
 	work: 'var(--colors-accent-field-design)',
 };
 
+/**
+ * Kind is carried by FORM as well as colour — the archive is mostly
+ * `work` records, so hue alone leaves the tape reading monochrome.
+ * Triangle = release, stake = article, diamond = work: survey
+ * markers, not just paint.
+ */
+const KIND_FORM: Readonly<
+	Record<
+		ActivityTimelineKind,
+		{ clipPath?: string; transform: string; width?: string; height?: string }
+	>
+> = {
+	release: {
+		clipPath: 'polygon(50% 0%, 100% 100%, 0% 100%)',
+		transform: '',
+	},
+	article: { transform: '' },
+	work: { transform: 'rotate(45deg)', width: '10px', height: '10px' },
+};
+
 const KIND_ORDER: readonly ActivityTimelineKind[] = ['release', 'article', 'work'];
 
 function TransectTape({
@@ -571,13 +591,19 @@ function TransectTape({
 					<span
 						key={item.id}
 						title={`${item.at.slice(0, 10)} — ${item.title}`}
-						style={{ left: `${pct(t)}%`, background: KIND_VAR[item.kind] }}
+						style={{
+							left: `${pct(t)}%`,
+							background: KIND_VAR[item.kind],
+							clipPath: KIND_FORM[item.kind].clipPath,
+							width: KIND_FORM[item.kind].width,
+							height: KIND_FORM[item.kind].height,
+							transform: `translateX(-50%) ${KIND_FORM[item.kind].transform}`,
+						}}
 						className={css({
 							position: 'absolute',
 							bottom: '10px',
 							width: '6px',
 							height: '14px',
-							transform: 'translateX(-50%)',
 						})}
 					/>
 				))}
@@ -619,7 +645,13 @@ function TransectTape({
 					>
 						<span
 							aria-hidden="true"
-							style={{ background: KIND_VAR[kind] }}
+							style={{
+								background: KIND_VAR[kind],
+								clipPath: KIND_FORM[kind].clipPath,
+								transform: KIND_FORM[kind].transform || undefined,
+								width: KIND_FORM[kind].transform ? '8px' : undefined,
+								height: KIND_FORM[kind].transform ? '8px' : undefined,
+							}}
 							className={css({
 								display: 'inline-block',
 								width: '6px',

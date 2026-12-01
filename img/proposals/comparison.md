@@ -460,3 +460,14 @@ DOM 実測で否定）。`round12/` 2 webp 追加。
 - A /links tofu・C PIECE 01 等は DOM 検証で誤検出と判定。
 
 `round14/` 3 webp 追加。
+
+## 追加16: /portfolio/[slug]・/links VL review → rail wrap + plan lane（round 15）
+
+- A `639ac409` / B `74268045` / C `945c5faf`: detail page station
+  `no` label の縦 rail wrap を短縮（`/ №02`・`/ CASE FILE`）。
+- C `3e2e8272`: `/links` DIRECTORY BOARD が fixed FLOOR PLAN に
+  leaf text を潜らせる実害を修正（paddingInlineStart lg:44 で
+  plan lane 確保）。全13ルート走査で同種 overlap は `/links` のみ。
+- A `/links` tofu 指摘は inline SVG icon の誤認と判定（DOM 実測 0件）。
+
+`round15/` 4 webp 追加。

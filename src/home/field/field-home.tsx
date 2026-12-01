@@ -199,6 +199,8 @@ const gateTitleStyle = /*#__PURE__*/ css({
 	marginBlockStart: '2',
 });
 
+const WALL_ASPECTS = ['4 / 3', '1 / 1', '3 / 4', '16 / 10'] as const;
+
 const wallPlateStyle = /*#__PURE__*/ css({
 	transition: 'transform 200ms ease',
 	_hover: { transform: 'translateY(-4px) rotate(0deg) !important' },
@@ -642,11 +644,13 @@ export function FieldHome({ data, works, selectedWorksBand, locale, timeZone }: 
 																height={work.coverHeight}
 																loading="lazy"
 																decoding="async"
+																style={{ aspectRatio: WALL_ASPECTS[i % WALL_ASPECTS.length] }}
 																className={css({
 																	...coverGrade,
 																	display: 'block',
 																	width: '100%',
 																	height: 'auto',
+																	objectFit: 'cover',
 																})}
 															/>
 														</SpatialPlate>

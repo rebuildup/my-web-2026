@@ -2,6 +2,7 @@ import { type ReactEventHandler, useState } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { Stack } from '../../editorial/primitives/Flow';
 import { eyebrowMonoXsLoose } from '../../editorial/primitives/shared-styles';
+import { coverGrade } from '../../editorial/venue/cover-grade';
 import type { PortfolioMedia as PortfolioMediaData } from '../schema';
 
 /**
@@ -179,6 +180,7 @@ const mediaFrameStyle = css({
 const mediaFrameLabel = css(eyebrowMonoXsLoose);
 
 const imageStyle = css({
+	...coverGrade,
 	width: '100%',
 	height: 'auto',
 	borderRadius: '12px',

@@ -13,6 +13,7 @@ import {
 	noteSansSmBare,
 	pageTitle,
 } from '../editorial/primitives/shared-styles';
+import { coverGrade } from '../editorial/venue/cover-grade';
 import { DidacticLabel, VenueRoom } from '../editorial/venue/floor-plan';
 import {
 	COMMISSION_REQUIREMENTS,
@@ -543,6 +544,7 @@ export function CommissionPage({ works = [] }: { works?: readonly CommissionWork
 												loading="lazy"
 												decoding="async"
 												className={css({
+													...coverGrade,
 													display: 'block',
 													width: '100%',
 													height: '9rem',

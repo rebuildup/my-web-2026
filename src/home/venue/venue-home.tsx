@@ -19,7 +19,13 @@ import {
 	useSpatialScrub,
 } from '../../editorial/spatial';
 import { useMediaQuery } from '../../editorial/use-media-query';
-import { DidacticLabel, VenueRoom, type VenueRoomRef, VenueShell } from '../../editorial/venue';
+import {
+	DidacticLabel,
+	VenueRoom,
+	type VenueRoomRef,
+	VenueShell,
+	coverGrade,
+} from '../../editorial/venue';
 import type { HomeCounterData } from '../access/load';
 import { CounterTile } from '../access/tiles';
 import { GitHubActivityCard } from '../activity/GitHubActivityCard';
@@ -446,6 +452,7 @@ export function VenueHome({ data, works, locale, timeZone }: VenueHomeProps) {
 															loading="eager"
 															decoding="async"
 															className={css({
+																...coverGrade,
 																display: 'block',
 																width: '100%',
 																height: '100%',
@@ -601,6 +608,7 @@ export function VenueHome({ data, works, locale, timeZone }: VenueHomeProps) {
 																	decoding="async"
 																	style={{ aspectRatio: slot.aspect }}
 																	className={css({
+																		...coverGrade,
 																		display: 'block',
 																		width: '100%',
 																		objectFit: 'cover',

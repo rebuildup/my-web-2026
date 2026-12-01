@@ -366,3 +366,20 @@ activity-full / portfolio-fv の VL レビューで C の wing-directory
 MonthStrip が 0.5rem(8px) と細すぎて12列の月次分布が読めないと指摘。
 1.25rem（B の transect tape と同スケール）へ修正 `8e91cda9`。
 他の指摘は DOM 実測で誤検知/意図的表現と確認（reviews/round10 追補表）。
+
+## 追加9: first-viewport リンク露出 + sheet-tag 衝突解消（round 10 追補2）
+
+VL レビュー派生の実欠陥2件を修正:
+
+- A `c273f4d6` / C `54ba9324`: /links の first viewport にリンクが
+  0件だった問題。A は hero の 80vh poster spread を圧縮、C は header の
+  大きな summary board を marginalia 化し、first link を y~900 以内へ。
+  B は変更不要（first link y821）。
+- B `6264b4df`: `SHT.*` absolute シートタグが desktop（/stack counts・
+  /now lede 等）と mobile（/now・/activity・/about・/links・/commission
+  の heading）で glyph 衝突。/now sheet 列に右レーン余白、/stack counts
+  を退避、タグの record-count 接尾辞を短縮、mobile では全6定義を
+  `base:'static'` でシート先頭スタンプ化。
+
+Playwright DOM 実測で衝突 0 件を確認（意図的オーバーレイ除く）。
+`round10/` 5 webp 追加。

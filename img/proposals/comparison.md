@@ -934,3 +934,16 @@ glyph（marquee）、rights notice の fold crop、Melty mascot
 vitest 456/456 (C) + 458/458 (A portfolio)、tsc clean、
 scrollWidth 1440/390 clean。証跡 `img/proposals/round38/`。
 
+## 追加40: scroll 動画の現行 head 再収録（round 38 証跡整備）
+
+rounds 10–38 で改訂の大きかった11面（activity / contact /
+commission / stack / now / portfolio / portfolio-detail /
+keyboard / links / about / projects-dotfiles）の desktop
+scroll 動画33本を現行 head で再撮影（旧動画は 2026-11-30 収録で
+chronology strip・contact guide・REQ PATH・detail hero split
+等を反映していなかった）。収録条件: 1440×900、下スクロール
+→逆スクロール連続（AC-05 逆方向要件）。変更の小さい面
+（home / tools / design-system / mobile / interaction）は
+前回収録を維持。対応 head: A `3f3acf05` / B `167df621` /
+C `b629de2c`。
+

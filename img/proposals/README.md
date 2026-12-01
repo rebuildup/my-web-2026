@@ -31,7 +31,15 @@ Goal 正本: `docs/visual/three-design-proposals-goal-2026.md`（PR #1400 / comm
   - `<proposal>-portfolio-interaction.webm` — 3案。Portfolio カード hover → 詳細遷移 → スクロール → 戻る、の操作一連録画（desktop、約20秒）。
   - `<proposal>-tools-interaction.webm` — 3案。Tools カード hover → `/tools/color-palette` 起動（iframe embed）→ 戻る、の操作一連録画（desktop、約12〜14秒）。
   - `<proposal>-{about,stack,activity,now,commission,contact,links,tools,keyboard,design-system,projects-dotfiles}.webm` — 3案×11面=33本。残り全シーンの desktop 連続スクロール録画。
-  - `baseline-{home,portfolio}.webm` — baseline（1266v3）の Home / Portfolio desktop スクロール録画。
+  - **2026-12-02 round38 再収録**: rounds 10–38 で大きく改訂された11面
+  （activity / contact / commission / stack / now / portfolio /
+  portfolio-detail / keyboard / links / about / projects-dotfiles）
+  の desktop スクロール動画を現行 head で再撮影し差し替え。
+  収録は 1440×900 viewport、ページ下端までの下スクロール→
+  逆スクロールの連続録画（AC-05 の逆方向要件を含む）。
+  home / tools / design-system / tools-detail / portfolio mobile /
+  interaction 動画は当該面のコード変更が小さいため前回収録のまま。
+- `baseline-{home,portfolio}.webm` — baseline（1266v3）の Home / Portfolio desktop スクロール録画。
   - **未収録**: `/tools/$slug`（全画面 iframe 埋め込みで静止・提案 chrome なし）・タッチ操作の個別録画・baseline の mobile/その他シーン録画は未実施。
 - `consent/<proposal>/consent-first-visit--{desktop,mobile}-light.png` — **初回訪問（同意未選択）状態**の記録。AC-06.2 の「初回同意表示は別に記録」に対応。
 - `comparison.md` — 採用判断用の比較資料（AC-06.6）。強み/弱み/訴求/運用負担/推奨。

@@ -314,7 +314,7 @@ function ChannelAddress({
 					ADDR-{String(index).padStart(2, '0')}
 				</span>
 				<span className={css({ ...noteMonoSm, color: 'text.muted' })}>
-					{channel.audit === 'due' ? 'RE-VERIFY DUE' : 'VERIFIED'}
+					{channel.audit === 'due' ? 'RE-VERIFY DUE' : null}
 				</span>
 			</header>
 			<div>
@@ -347,7 +347,7 @@ function ChannelAddress({
 				className={css({
 					display: 'block',
 					fontFamily: 'mono',
-					fontSize: { base: 'md', lg: 'xl' },
+					fontSize: { base: 'md', lg: '2xl' },
 					fontWeight: '600',
 					lineHeight: '1.5',
 					color: 'text.accent',

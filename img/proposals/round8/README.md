@@ -1,6 +1,6 @@
 # Round 8 — cover grade（実素材の加工）
 
-heads: A `3d90e742` / B `094019ce` / C `86d51f0a`（`1266-proposal-*`）
+heads: A `02fe14ed` / B `6b44dab9` / C `ec826da0`（`1266-proposal-*`）
 
 公開カバー（作品 evidence）に各案固有の「仕上げグレード」を適用。
 home・portfolio・commission・/now の全 `PortfolioMediaFigure` / cover `<img>`
@@ -59,3 +59,11 @@ DOM 実測: `/activity` 40-41/40-41、`/about` 2/2、`/tools` 30/30 graded、con
 display が全て none、`page.pdf()` で A4 19-29 ページの PDF 生成を確認。
 `*-print-p1.webp` は print エミュレーションの first view。
 editorial vitest 448/448 ×3、`tsc`/`biome` グリーン。
+
+## 追加4: closed disclosure の印刷完全性（A `02fe14ed` / B `6b44dab9` / C `ec826da0`）
+
+`/activity` の年別アーカイブ等、既定で閉じた `<details>` が印刷で
+内容ごと欠落する問題を `details::details-content { content-visibility: visible }`
+で解消（Chromium/Firefox 対応、非対応 UA は従来動作に退化）。
+print エミュレーションで archive section の高さ 12–20k px を実測、
+`page.pdf()` で 33/37/52 ページを確認。`*-print-activity-p1.webp` 追加。

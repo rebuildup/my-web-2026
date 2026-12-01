@@ -7,9 +7,9 @@
 ## 0. 比較条件
 
 - baseline: `1266v3` @ `60f4018d`（比較基準。最新統合を意味しない）
-- A **poster-plate**: `1266-proposal-a` @ `3d90e742`
-- B **field-ledger**: `1266-proposal-b` @ `094019ce`
-- C **the-venue**: `1266-proposal-c` @ `86d51f0a`
+- A **poster-plate**: `1266-proposal-a` @ `02fe14ed`
+- B **field-ledger**: `1266-proposal-b` @ `6b44dab9`
+- C **the-venue**: `1266-proposal-c` @ `ec826da0`
 - （head は round ごとに更新。各 `img/proposals/round*/README.md` がその時点の対応 head を記録する）
 - 全案とも `MY_WEB_2026_DATA_SOURCE=production-readonly` の同一データ・同一素材。違いは表示層（CSS/DOM/構成）のみ。
 - 撮影条件は `README.md` と各 `manifest.json` を参照。
@@ -318,3 +318,6 @@ A の指摘は撮影時の lazy-media 未読込アーティファクトと結論
   印刷ドシエ — 画面用 chrome（nav/rail/ticker/actor/pet/consent/spy/gauge）を
   除去し文書として印刷。A は plate を `print-color-adjust: exact` で
   poster どおりに出力。`page.pdf()` で実測確認。
+- A `02fe14ed` / B `6b44dab9` / C `ec826da0`（round 8 追加4）: 印刷時に
+  closed `<details>`（activity archive 等）の内容が欠落する問題を
+  `::details-content` で解消 — 印刷ドシエの完全性を担保。

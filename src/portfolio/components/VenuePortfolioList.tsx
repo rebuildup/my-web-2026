@@ -221,31 +221,6 @@ export function VenuePortfolioList({
 								<h1 id="portfolio-heading" className={css(pageTitleFlush)}>
 									主要な制作物 / Selected projects
 								</h1>
-								<p
-									className={css({
-										margin: '4 0 0',
-										fontFamily: 'sans',
-										fontSize: 'md',
-										color: 'text.muted',
-										lineHeight: '1.6',
-										maxWidth: '640px',
-									})}
-								>
-									デザインから実装・公開まで一人で通した制作物を、部屋ごとに展示しています。 facet
-									で絞り込み、各 project の詳細ページから repository / release /
-									解説へ移動できます。
-								</p>
-								<div
-									className={css({
-										display: 'flex',
-										flexDirection: 'column',
-										gap: '6',
-										marginBlockStart: '10',
-									})}
-								>
-									<FacetFilter value={activeFacets} />
-									<ViewSwitcher value={view} />
-								</div>
 								{featured[0] && featuredCover ? (
 									<a
 										href={`/portfolio/${featured[0].slug}`}
@@ -253,8 +228,8 @@ export function VenuePortfolioList({
 											display: 'flex',
 											alignItems: 'center',
 											gap: '4',
-											marginBlockStart: '8',
-											padding: '3',
+											marginBlockStart: '4',
+											padding: '2',
 											borderWidth: '1px',
 											borderStyle: 'solid',
 											borderColor: 'border.subtle',
@@ -274,7 +249,7 @@ export function VenuePortfolioList({
 											className={css({
 												...coverGrade,
 												display: 'block',
-												width: '7rem',
+												width: '6rem',
 												height: 'auto',
 												aspectRatio: '4 / 3',
 												objectFit: 'cover',
@@ -310,6 +285,31 @@ export function VenuePortfolioList({
 										</span>
 									</a>
 								) : null}
+								<p
+									className={css({
+										margin: '6 0 0',
+										fontFamily: 'sans',
+										fontSize: 'md',
+										color: 'text.muted',
+										lineHeight: '1.6',
+										maxWidth: '640px',
+									})}
+								>
+									デザインから実装・公開まで一人で通した制作物を、部屋ごとに展示しています。 facet
+									で絞り込み、各 project の詳細ページから repository / release /
+									解説へ移動できます。
+								</p>
+								<div
+									className={css({
+										display: 'flex',
+										flexDirection: 'column',
+										gap: '6',
+										marginBlockStart: '8',
+									})}
+								>
+									<FacetFilter value={activeFacets} />
+									<ViewSwitcher value={view} />
+								</div>
 							</Container>
 						</PageSection>
 					</VenueRoom>

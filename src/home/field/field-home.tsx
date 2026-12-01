@@ -438,7 +438,7 @@ export function FieldHome({ data, works, selectedWorksBand, locale, timeZone }: 
 												})}
 											>
 												ソフトウェアを作りながら、映像やデザインも作る developer /
-												creator。この場には制作物・道具・稼働状態の証拠が置かれています——探してみてください。
+												&nbsp;creator。この場には制作物・道具・稼働状態の証拠が置かれています——探してみてください。
 											</p>
 											{/* Issue #500 — the hero keeps the one-click
 											    contract: About and the works index are

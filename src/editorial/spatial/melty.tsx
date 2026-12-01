@@ -223,6 +223,7 @@ export function MeltyActor({ schedule, width = 104, height = 113, className }: M
 			// which `subscribe` now schedules immediately.
 			style={{ width, height, visibility: 'hidden' }}
 			data-flip={active?.flip === true ? 'true' : undefined}
+			data-melty-actor=""
 			aria-hidden="true"
 		>
 			<div

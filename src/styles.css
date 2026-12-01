@@ -506,3 +506,41 @@
 		transition: none;
 	}
 }
+
+/*
+ * Print dossier (Issue #1266 proposals) — the page prints as its
+ * document, not its instrument chrome. Screen-only furniture (top
+ * nav, site footer, the spatial rail / ticker, every acting sprite,
+ * the consent surface, the section spy, B's transect gauge) is
+ * removed; the reveal hook is reset to its resting transform so a
+ * print taken before IntersectionObserver fires still carries the
+ * complete composition. Plates keep their hairline and are kept
+ * whole across page breaks.
+ */
+@media print {
+	@page {
+		margin: 14mm;
+	}
+
+	nav[aria-label='Public'],
+	nav[aria-label='Section index'],
+	footer,
+	[data-spatial-rail],
+	[data-spatial-ticker],
+	[data-melty-actor],
+	[data-motion='pet-reaction'],
+	[data-testid='pet-companion'],
+	[data-testid='analytics-consent'],
+	[data-transect-gauge] {
+		display: none !important;
+	}
+
+	[data-motion='spatial-rise'] {
+		transform: none !important;
+		transition: none !important;
+	}
+
+	[data-spatial-plate] {
+		break-inside: avoid;
+	}
+}

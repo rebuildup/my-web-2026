@@ -209,6 +209,9 @@ const cardNameClassName = /* @__PURE__ */ css({
 	color: 'text.default',
 	lineHeight: '1.25',
 	letterSpacing: '-0.01em',
+	// Phrase-aware breaks where supported — keeps 「トップページ」 whole
+	// instead of snapping after 「トッ」; falls back to normal CJK breaks.
+	wordBreak: 'auto-phrase',
 });
 
 const cardStatusClassName = /* @__PURE__ */ css({

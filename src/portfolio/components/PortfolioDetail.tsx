@@ -273,7 +273,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 							station={{
 								code: 'C.00',
 								label: 'CASE',
-								no: `/ CASE FILE`,
+								no: '/ CASE FILE',
 								href: '/portfolio',
 							}}
 							ribbon={{ tone: 'field.design', overlap: '-120px', height: '200px' }}
@@ -368,6 +368,25 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 												>
 													{project.summary}
 												</p>
+												{/* The exhibit is filed inside the case
+												    record, right under the summary — the
+												    work itself leads the dossier instead
+												    of sitting below the spec rows. */}
+												<div ref={exhibitParallaxRef} className={css({ marginBlockStart: '6' })}>
+													<p
+														className={css({
+															...noteMonoSm,
+															margin: '0 0 4',
+															letterSpacing: '0.14em',
+														})}
+													>
+														EXHIBIT — COVER / VIDEO
+													</p>
+													<div className={css(vStackGap6)}>
+														{cover ? <PortfolioMediaFigure media={cover} loading="eager" /> : null}
+														{video ? <PortfolioVideoFacade video={video} /> : null}
+													</div>
+												</div>
 												<div className={css({ marginBlockStart: '6' })}>{rolePeriodList}</div>
 												<Cluster
 													aria-label="facets"
@@ -403,23 +422,6 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 														</TextLink>
 													</p>
 												) : null}
-											</div>
-											{/* The exhibit: raw media across the full
-										    measure under its field tag. */}
-											<div ref={exhibitParallaxRef} className={css({ marginBlockStart: '8' })}>
-												<p
-													className={css({
-														...noteMonoSm,
-														margin: '0 0 4',
-														letterSpacing: '0.14em',
-													})}
-												>
-													EXHIBIT — COVER / VIDEO
-												</p>
-												<div className={css(vStackGap6)}>
-													{cover ? <PortfolioMediaFigure media={cover} loading="eager" /> : null}
-													{video ? <PortfolioVideoFacade video={video} /> : null}
-												</div>
 											</div>
 										</>
 									) : (

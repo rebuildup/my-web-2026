@@ -6,7 +6,11 @@ J "INDEX" が cumulative requirements C1–C12（`3bda4a7c`）で不合格と
 `src/http/github-profile/bands.ts` の 4 surface renderer へ実装した
 差分の Proof。before は **J 最終形**（R4 修正込み `24b3db75` 相当）、
 after は L 実装（`fcc57a22` + dark-audit 修正 `bff112db`、branch
-`1393i` head）。
+`1393i` head）に、ユーザー視覚レビューで検出された 6 件の不整合
+（§29.13 の R1–R6、記録 `cbe42d5c`）を解消した修正 `6327e2d1`
+（branch `1393k` head）を適用した再レンダー。**after 側の証跡は
+R1–R6 修正後に再撮影したもの**（後述「R1–R6 修正後の証跡
+リフレッシュ」）。before 側は変更なし。
 
 ## before レンダラの確定（証跡上の注意）
 
@@ -20,8 +24,10 @@ dark}-{desktop,mobile}/`（2026-12-01 18:11 生成、R4 修正 commit
 命名で symlink した `.tmp/readme-v30/jsvg-all/` を使用した
 （寸法は commit `24b3db75` で再撮影された v28 `stacks-after/` と一致:
 desktop 1,144px / mobile 1,584px）。after は
-`.tmp/v29-impl/svg/`（dark-audit 修正後の post-fix レンダー、
-`bff112db` の commit message が "APPROVE on all four renders" を記録）。
+`.tmp/v29-impl/svg/`（R1–R6 修正 `6327e2d1` 後の post-fix
+レンダー。R4 までは `bff112db` の commit message が "APPROVE on
+all four renders" を記録していたが、R1–R6 修正後の再監査は後述の
+とおり機械検証のみ）。
 
 ## 変更内容（J → L GAUGE）
 
@@ -77,8 +83,9 @@ budget（952 / 1,172）へ正確に復帰する。**非回帰達成**。
 
 - 全 8 variant（2 phase × 4）で `status=200`、**broken 0**、profile
   surface **4/4 検出**
-- after の surface ink 率: desktop-light 0.075–0.205、desktop-dark
-  0.066–0.208、mobile-light 0.096–0.981、mobile-dark 0.104–0.987
+- after の surface ink 率（R1–R6 修正後の再撮影）:
+  desktop-light 0.076–0.207、desktop-dark 0.067–0.209、
+  mobile-light 0.112–0.981、mobile-dark 0.117–0.987
   （before も同系: 0.042–0.135）。gate は `inkRatio < 0.01` の blank
   検出のみで全 surface PASS
 - **ink 計測の既知アーティファクト**: mobile variant で 1 surface が
@@ -102,18 +109,58 @@ budget（952 / 1,172）へ正確に復帰する。**非回帰達成**。
   peak 9`、`bar = commits · max` 凡例・hairline 分離）・rank の `B+`
   重複・Discord 文言不一致の指摘を `bff112db` で全て修正し、
   **全 4 render APPROVE・指摘ゼロ**（`.tmp/review-v29-impl-r4.txt`）
+- **R5（R1–R6 修正後の再監査）**: `6327e2d1` の 6 修正について、
+  レンダリング済み SVG に対する**機械的検証のみ**実施
+  （mono tspan・meter caption・rank inputs・`stars owned`・
+  `of longest streak`・ラベル付き未計測値の存在を確認）。
+  独立 vision 監査はレビュアー CLI の rate limit により本ラウンド
+  では**未実施・保留**。R4 までの APPROVE は修正前レンダーに対する
+  ものであり、R1–R6 後の視覚再監査は別途必要
+
+## R1–R6 修正後の証跡リフレッシュ（2026-12-02）
+
+ユーザー視覚レビューで検出された 6 件の不整合（§29.13 の R1–R6、
+記録 commit `cbe42d5c`）を `6327e2d1` で修正した後、**after 側の
+証跡のみ**を再生成した。before 側（`before/`、`stacks-before/`）は
+J 最終形のまま不変。
+
+- **入力 SVG**: `.tmp/v29-impl/svg/` の 16 ファイル
+  （`<surface>-<light|dark>-<desktop|mobile>.svg`）は
+  `6327e2d1` 適用後の現行レンダーであることを確認済み
+  （例: `vitals-light-desktop.svg` に `stars owned` と
+  `of longest streak` を含有 — R5 / R3 の修正痕跡）
+- **再撮影**: `.tmp/readme-ba/capture.mjs` を `PHASE=after` /
+  `SVG_DIR=.tmp/v29-impl/svg` で再実行し、`.tmp/readme-v30/after/`
+  の still 4 variant・motion frame・sheet・`capture-report.json` を
+  上書き。`docs/verification/.../after/` へ `readme-*.png` 4 点・
+  `motion-*-sheet.png` 2 点・`capture-report.json` を再配置
+- **stack PNG**: `.tmp/readme-v30/stacksrc/after/` の symlink が
+  指す現行 SVG から `.tmp/stack-shot-wait.mjs` で
+  `stacks-after/` 4 点を再生成。実測高さは **desktop 952px /
+  mobile 1,172px で予算不変**（C1 テーブルの after 列はそのまま
+  有効）
+- **機械的検証**: `capture-report.json` は 4 variant 全て
+  `status=200`・broken 0・surface ink 4/4 検出。R1–R6 各修正の
+  存在確認はレンダー済み SVG に対する grep レベルの機械検証で
+  実施（上記 R5 項参照）
+- **視覚監査の保留（正直な記録）**: R1–R6 修正後の独立 vision
+  監査は、レビュアー CLI（pi / codex）の rate limit により本
+  ラウンドでは**未実施**。本リフレッシュは機械的検証と実測値の
+  記録であり、視覚再監査の合格を意味しない
 
 ## 配信サイズ（同一実データ render の SVG byte 数）
 
-| canvas（4 surface 合計、light/dark 同一 byte 数） | J (before) | L (after) | 差分 |
-|---|---|---|---|
-| desktop | 46,788 B | 54,218 B | +15.9% |
-| mobile | 46,273 B | 50,296 B | +8.7% |
+| canvas（4 surface 合計、light/dark 同一 byte 数） | J (before) | L (after、R1–R6 修正前) | L (after、`6327e2d1` 後) | 差分（修正後 vs J） |
+|---|---|---|---|---|
+| desktop | 46,788 B | 54,218 B | 59,596 B | +27.4% |
+| mobile | 46,273 B | 50,296 B | 55,717 B | +20.4% |
 
-増分は rank ring・share meter・pulse 等の造形要素分。render 経路・
-camo・事前生成は不変のため TTFB への影響なし。surface 別では
-activity-map が最大（desktop 13.2→16.3KB、pulse + events ledger
-の造形分）、vitals は 4.0→7.7KB（ring + meters）。
+増分は rank ring・share meter・pulse 等の造形要素に加え、R1–R6
+修正（mono tspan・rank inputs 列挙・ラベル付き未計測値等）の
+テキスト量分。render 経路・camo・事前生成は不変のため TTFB への
+影響なし。surface 別（修正後、desktop）では activity-map が最大
+（19.7KB、pulse + events ledger の造形分）、vitals は 8.9KB
+（ring + meters + rank inputs）。
 
 ## 既知の許容差分
 

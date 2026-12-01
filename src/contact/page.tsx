@@ -79,7 +79,7 @@ const plaqueTitle = css({
 
 const addressLine = css({
 	fontFamily: 'mono',
-	fontSize: { base: 'sm', lg: 'md' },
+	fontSize: { base: 'sm', lg: 'xl' },
 	fontWeight: '600',
 	lineHeight: '1.5',
 	color: 'text.accent',
@@ -371,7 +371,7 @@ function Plaque({
 					PLAQUE {String(index).padStart(2, '0')}
 				</span>
 				<span className={css({ ...noteMonoSm, fontFamily: 'mono' })}>
-					{due ? 'RE-VERIFY' : 'VERIFIED'}
+					{due ? 'RE-VERIFY' : null}
 				</span>
 			</div>
 			<div>

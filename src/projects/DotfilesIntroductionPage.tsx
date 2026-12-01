@@ -122,7 +122,7 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 	return (
 		<>
 			<SkipLink />
-			<main id="main">
+			<main id="main" className={css({ overflowX: 'clip' })}>
 				<PageSection rhythm="hero" hero="statement" labelledBy="dotfiles-hero-title">
 					{/* Proposal C (the-venue): the repository is a GALLERY
 					    PIECE — the name hung at display scale under the

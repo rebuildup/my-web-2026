@@ -59,7 +59,7 @@ const vitrine = css({
 
 const roomHead = css({
 	display: 'grid',
-	gridTemplateColumns: { base: '1fr', lg: '3fr 9fr' },
+	gridTemplateColumns: { base: 'minmax(0, 1fr)', lg: 'minmax(0, 3fr) minmax(0, 9fr)' },
 	gap: { base: '6', lg: '10' },
 	marginBlockStart: '6',
 });
@@ -298,7 +298,10 @@ export function StackPage({ data }: { data: StackPageData }) {
 							<div
 								className={css({
 									display: 'grid',
-									gridTemplateColumns: { base: '1fr', lg: '7fr 5fr' },
+									gridTemplateColumns: {
+										base: 'minmax(0, 1fr)',
+										lg: 'minmax(0, 7fr) minmax(0, 5fr)',
+									},
 									gap: { base: '8', lg: '12' },
 									alignItems: 'end',
 									marginBlockStart: '6',

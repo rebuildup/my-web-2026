@@ -200,12 +200,12 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 											>
 												ユーザー設定・エージェント配線・実行時 secret 注入
 											</p>
+											<Cluster gap="2" className={css({ marginBlockStart: '4' })}>
+												<Badge>user-level config</Badge>
+												<Badge>agent wiring</Badge>
+												<Badge>runtime secrets</Badge>
+											</Cluster>
 										</div>
-										<Cluster gap="2">
-											<Badge>user-level config</Badge>
-											<Badge>agent wiring</Badge>
-											<Badge>runtime secrets</Badge>
-										</Cluster>
 									</div>
 									{/* The didactic label — the museum's standard
 									    object card beside the wall piece. */}

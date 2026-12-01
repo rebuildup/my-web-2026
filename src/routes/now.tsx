@@ -115,7 +115,7 @@ function NowRoute() {
 				<BreadcrumbJsonLd />
 				{/* Lobby — the entrance: wall text + current exhibition */}
 				<VenueRoom code="L.00" label="Lobby" no="/ ENTRANCE">
-					<header className={css({ paddingBlock: { base: '16', lg: '24' } })}>
+					<header className={css({ paddingBlock: { base: '12', lg: '20' } })}>
 						<Container>
 							{/* Proposal C — the lobby wall: a slim directory
 							    band carries the plaque and room code, the wall
@@ -136,8 +136,8 @@ function NowRoute() {
 									rebuildup.dev · /now · committed snapshot — no live fetch
 								</p>
 							</div>
-							<div className={css({ paddingBlock: { base: '10', lg: '14' } })}>
-								<h1 id="now-hero-title" className={css(pageTitle, { marginBlockStart: '4' })}>
+							<div className={css({ paddingBlock: { base: '8', lg: '10' } })}>
+								<h1 id="now-hero-title" className={css(pageTitle, { marginBlockStart: '2' })}>
 									現在地{' '}
 									<span
 										className={css({
@@ -154,9 +154,59 @@ function NowRoute() {
 										Where I am now
 									</span>
 								</h1>
+								{hasFocus ? (
+									<div className={cx(vitrine, css({ marginBlockStart: '4', padding: '4' }))}>
+										<p className={cx(plaque, css({ margin: '0' }))}>CURRENT EXHIBITION</p>
+										<h2
+											id="now-focus-heading"
+											className={css({
+												margin: '0',
+												marginBlockStart: '4',
+												fontFamily: 'heading',
+												fontSize: '2xl',
+												fontWeight: '700',
+												letterSpacing: '-0.02em',
+												lineHeight: '1.15',
+												color: 'text.default',
+											})}
+										>
+											いまの焦点{' '}
+											<span
+												className={css({
+													display: 'block',
+													fontFamily: 'heading',
+													fontSize: 'xl',
+													fontWeight: '700',
+													letterSpacing: '-0.01em',
+													lineHeight: '1.2',
+													color: 'text.muted',
+												})}
+											>
+												In focus
+											</span>
+										</h2>
+										<p
+											className={css({
+												margin: '0',
+												marginBlockStart: '4',
+												fontFamily: 'sans',
+												fontSize: 'md',
+												lineHeight: '1.6',
+												color: 'text.muted',
+												textWrap: 'pretty',
+											})}
+										>
+											オーナーが重点度「主軸」「並行」と記録したプロジェクトです。case study
+											が公開されているものは表紙を証拠として添えます。
+										</p>
+										<div className={css({ marginBlockStart: '5' })}>
+											<NowFocusGrid items={focus} today={today} />
+										</div>
+									</div>
+								) : null}
 								<p
 									className={css(ledeSansLg, {
-										marginBlockStart: '6',
+										marginBlockStart: '8',
 										maxWidth: '46rem',
 										textWrap: 'pretty',
 									})}
@@ -280,56 +330,6 @@ function NowRoute() {
 										git の記録から読み、値ごとに出所を添えます。
 									</p>
 								</div>
-								{hasFocus ? (
-									<div className={cx(vitrine, css({ marginBlockStart: '10', padding: '8' }))}>
-										<p className={cx(plaque, css({ margin: '0' }))}>CURRENT EXHIBITION</p>
-										<h2
-											id="now-focus-heading"
-											className={css({
-												margin: '0',
-												marginBlockStart: '4',
-												fontFamily: 'heading',
-												fontSize: '2xl',
-												fontWeight: '700',
-												letterSpacing: '-0.02em',
-												lineHeight: '1.15',
-												color: 'text.default',
-											})}
-										>
-											いまの焦点{' '}
-											<span
-												className={css({
-													display: 'block',
-													fontFamily: 'heading',
-													fontSize: 'xl',
-													fontWeight: '700',
-													letterSpacing: '-0.01em',
-													lineHeight: '1.2',
-													color: 'text.muted',
-												})}
-											>
-												In focus
-											</span>
-										</h2>
-										<p
-											className={css({
-												margin: '0',
-												marginBlockStart: '4',
-												fontFamily: 'sans',
-												fontSize: 'md',
-												lineHeight: '1.6',
-												color: 'text.muted',
-												textWrap: 'pretty',
-											})}
-										>
-											オーナーが重点度「主軸」「並行」と記録したプロジェクトです。case study
-											が公開されているものは表紙を証拠として添え、ないものは文字だけで置きます。
-										</p>
-										<div className={css({ marginBlockStart: '8' })}>
-											<NowFocusGrid items={focus} today={today} />
-										</div>
-									</div>
-								) : null}
 								<div className={sectionBodyClassName}>
 									<CurrentProjects
 										projects={named}

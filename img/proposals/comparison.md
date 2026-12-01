@@ -983,3 +983,26 @@ head: A `86b3f74a` / B `314a1746` / C `cf9d3e5f`。
 sweep ×3 clean、tsc/biome clean。C portfolio mobile 動画を
 新 head で再収録（`the-venue-portfolio--mobile.webm`）。
 A/B は描画差分なし（overflow 非発生のため pixel 同一）。
+
+## 追加43: 正規証拠セットの現行 head 全量再撮影 + Web Vitals 観測
+
+`<proposal>/{shots,first-view}/`・contact sheet 4面×3案・
+cross-proposal first-view sheet が 2026-11-30 head
+（A `91630c86` / B `c23177ac` / C `322f6983`）のまま
+40ラウンド以上の改訂を反映していなかったため、AC-02/06/08
+の「同条件比較資料」として現行 head で全量再撮影:
+
+- 15ルート × desktop 1440×900 / mobile 390×844 × light/dark
+  = 各案60条件、deviceScaleFactor 2、reducedMotion reduce、
+  consent denied (seeded)、fullPage を 16,000px ごとに分割。
+- poster-plate 160 / field-ledger 158 / the-venue 166 files
+  （manifest.json の commit/capturedAt 更新済み）。
+- 対応 head: A `86b3f74a` / B `314a1746` / C `cf9d3e5f`。
+
+**Web Vitals 初回観測**（AC-07「性能観測」の未実施項目を解消、
+`img/proposals/perf/`）: dev server 条件で LCP/CLS を6主要
+ルート×3案計測。CLS の主要因は webfont swap（size-adjusted
+fallback 適用済みでも CJK auto-phrase 改行の残差で ~1 行分の
+reflow）と media decode と推定。dev 環境のため絶対値は参考値、
+本番 build での再計測を採用時に推奨。生データ JSON + 観測メモ
+を perf/ に保存。

@@ -1,0 +1,32 @@
+{
+	"proposal": "field-ledger",
+	"port": 3011,
+	"measuredAt": "2026-12-01T18:53:46.536Z",
+	"conditions": "desktop 1440x900 light, dsf1, consent denied, dev server",
+	"results": {
+		"index": {
+			"lcp": 392,
+			"cls": 0.026447397650154858
+		},
+		"portfolio": {
+			"lcp": 192,
+			"cls": 0.26748047484514315
+		},
+		"portfolio-aulymo-v03": {
+			"lcp": 156,
+			"cls": 0.2986624528463649
+		},
+		"about": {
+			"lcp": 588,
+			"cls": 4.943094135802469e-7
+		},
+		"activity": {
+			"lcp": 296,
+			"cls": 0.0008971836419753086
+		},
+		"contact": {
+			"lcp": 144,
+			"cls": 0.0004767771026234568
+		}
+	}
+}

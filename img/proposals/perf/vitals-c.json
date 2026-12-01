@@ -1,0 +1,32 @@
+{
+	"proposal": "the-venue",
+	"port": 3012,
+	"measuredAt": "2026-12-01T18:53:47.762Z",
+	"conditions": "desktop 1440x900 light, dsf1, consent denied, dev server",
+	"results": {
+		"index": {
+			"lcp": 1060,
+			"cls": 0.2993321544924554
+		},
+		"portfolio": {
+			"lcp": 356,
+			"cls": 0.00026425624685195905
+		},
+		"portfolio-aulymo-v03": {
+			"lcp": 392,
+			"cls": 0.3192118923276213
+		},
+		"about": {
+			"lcp": 756,
+			"cls": 0.00012943528833376201
+		},
+		"activity": {
+			"lcp": 500,
+			"cls": 0.00012264948506087106
+		},
+		"contact": {
+			"lcp": 236,
+			"cls": 0.0007778418437607167
+		}
+	}
+}

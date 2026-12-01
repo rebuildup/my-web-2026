@@ -1,0 +1,32 @@
+{
+	"proposal": "poster-plate",
+	"port": 3010,
+	"measuredAt": "2026-12-01T18:53:48.078Z",
+	"conditions": "desktop 1440x900 light, dsf1, consent denied, dev server",
+	"results": {
+		"index": {
+			"lcp": 1700,
+			"cls": 0.19086338796733338
+		},
+		"portfolio": {
+			"lcp": 780,
+			"cls": 0.00015054829496742112
+		},
+		"portfolio-aulymo-v03": {
+			"lcp": 324,
+			"cls": 0.19035888703690307
+		},
+		"about": {
+			"lcp": 6984,
+			"cls": 0.18430853440607853
+		},
+		"activity": {
+			"lcp": 192,
+			"cls": 0.18957384476942946
+		},
+		"contact": {
+			"lcp": 144,
+			"cls": 0.0008913613736711247
+		}
+	}
+}

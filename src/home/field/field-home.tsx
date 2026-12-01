@@ -136,6 +136,10 @@ const verticalTitleStyle = /*#__PURE__*/ css({
 	letterSpacing: '-0.02em',
 	color: 'text.default',
 	margin: '0',
+	// The inscription wraps into a second column (vertical-rl flows
+	// right-to-left) instead of running past the fold — the whole
+	// motto stays inside the first viewport.
+	maxHeight: '26rem',
 });
 
 const hudCellStyle = /*#__PURE__*/ css({

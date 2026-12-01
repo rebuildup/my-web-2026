@@ -430,82 +430,155 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 }
 
 /**
- * YearProfile — records-per-year as instrument bars (Issue #1266
- * round 5). Real counts from `groupByYear`; mono readout cells on a
- * survey-tape track, matching the field-ledger sheet grammar.
+ * YearProfile — records-per-year as instrument tapes, each divided
+ * into twelve month columns (Issue #1266 round 5/6). Real counts
+ * from `groupByYear`; mono readout cells on a survey-tape track,
+ * matching the field-ledger sheet grammar. Tape length is the
+ * year's share of the busiest year; column height is that month's
+ * share of the busiest month anywhere in the archive, so intensity
+ * compares ACROSS transects. Columns always run JAN→DEC — position,
+ * not hue, is the non-colour channel; the ink fill only reinforces.
  */
+const monthGridStyle = css({
+	display: 'grid',
+	gridTemplateColumns: 'repeat(12, 1fr)',
+	gap: '1px',
+	height: '100%',
+});
+
+const monthCellStyle = css({
+	display: 'flex',
+	alignItems: 'flex-end',
+	height: '100%',
+	minWidth: 0,
+});
+
+const monthBarStyle = css({
+	display: 'block',
+	width: '100%',
+	backgroundColor: 'bg.accent',
+});
+
+const MONTH_KEYS = [
+	'JAN',
+	'FEB',
+	'MAR',
+	'APR',
+	'MAY',
+	'JUN',
+	'JUL',
+	'AUG',
+	'SEP',
+	'OCT',
+	'NOV',
+	'DEC',
+] as const;
+
+function monthCounts(items: readonly ActivityTimelineItem[]): number[] {
+	const counts = new Array<number>(12).fill(0);
+	for (const item of items) {
+		const month = Number.parseInt(item.at.slice(5, 7), 10);
+		if (month >= 1 && month <= 12) counts[month - 1] += 1;
+	}
+	return counts;
+}
+
 function YearProfile({
 	years,
 }: {
 	years: readonly (readonly [string, readonly ActivityTimelineItem[]])[];
 }) {
 	const max = Math.max(1, ...years.map(([, items]) => items.length));
+	const monthMax = Math.max(1, ...years.flatMap(([, items]) => monthCounts(items)));
 	return (
-		<ol
-			className={css({
-				listStyle: 'none',
-				margin: '8 0 0',
-				padding: '0',
-				display: 'grid',
-				gap: '3',
-			})}
-		>
-			{years.map(([year, items]) => (
-				<li key={year}>
-					<a
-						href={`#activity-year-${year}`}
-						onClick={() => {
-							const archive = document.getElementById('activity-archive');
-							if (archive instanceof HTMLDetailsElement) archive.open = true;
-						}}
-						className={css({
-							display: 'grid',
-							gridTemplateColumns: { base: '3.5rem 1fr 3rem', lg: '5rem 1fr 4rem' },
-							gap: '4',
-							alignItems: 'center',
-							color: 'inherit',
-							textDecoration: 'none',
-							_hover: { color: 'text.accent' },
-							_focusVisible: focusRing,
-						})}
-					>
-						<span className={css({ ...noteMonoSm, fontFamily: 'mono' })}>{year}</span>
-						<span
-							aria-hidden="true"
-							className={css({
-								display: 'block',
-								height: '1.25rem',
-								backgroundColor: 'bg.subtle',
-								borderWidth: '1px',
-								borderStyle: 'solid',
-								borderColor: 'border.subtle',
-								position: 'relative',
-							})}
-						>
-							<span
+		<div>
+			<p className={css({ ...noteMonoSm, margin: '8 0 0' })}>
+				TAPE COLUMNS JAN→DEC · HEIGHT = MONTHLY COUNT
+			</p>
+			<ol
+				className={css({
+					listStyle: 'none',
+					margin: '8 0 0',
+					padding: '0',
+					display: 'grid',
+					gap: '3',
+				})}
+			>
+				{years.map(([year, items]) => {
+					const months = monthCounts(items);
+					return (
+						<li key={year}>
+							<a
+								href={`#activity-year-${year}`}
+								onClick={() => {
+									const archive = document.getElementById('activity-archive');
+									if (archive instanceof HTMLDetailsElement) archive.open = true;
+								}}
 								className={css({
-									position: 'absolute',
-									insetBlock: '0',
-									insetInlineStart: '0',
-									backgroundColor: 'bg.accent',
+									display: 'grid',
+									gridTemplateColumns: { base: '3.5rem 1fr 3rem', lg: '5rem 1fr 4rem' },
+									gap: '4',
+									alignItems: 'center',
+									color: 'inherit',
+									textDecoration: 'none',
+									_hover: { color: 'text.accent' },
+									_focusVisible: focusRing,
 								})}
-								style={{ width: `${Math.max(4, (items.length / max) * 100)}%` }}
-							/>
-						</span>
-						<span
-							className={css({
-								...noteMonoSm,
-								fontFamily: 'mono',
-								textAlign: 'end',
-								fontVariantNumeric: 'tabular-nums',
-							})}
-						>
-							{items.length}
-						</span>
-					</a>
-				</li>
-			))}
-		</ol>
+							>
+								<span className={css({ ...noteMonoSm, fontFamily: 'mono' })}>{year}</span>
+								<span
+									aria-hidden="true"
+									className={css({
+										display: 'block',
+										height: '1.25rem',
+										backgroundColor: 'bg.subtle',
+										borderWidth: '1px',
+										borderStyle: 'solid',
+										borderColor: 'border.subtle',
+										position: 'relative',
+									})}
+								>
+									<span
+										className={css({
+											position: 'absolute',
+											insetBlock: '0',
+											insetInlineStart: '0',
+											padding: '1px',
+										})}
+										style={{ width: `${Math.max(4, (items.length / max) * 100)}%` }}
+									>
+										<span className={monthGridStyle}>
+											{MONTH_KEYS.map((key, month) => (
+												<span key={key} className={monthCellStyle}>
+													{months[month] > 0 ? (
+														<span
+															className={monthBarStyle}
+															style={{
+																height: `${Math.max(8, (months[month] / monthMax) * 100)}%`,
+															}}
+														/>
+													) : null}
+												</span>
+											))}
+										</span>
+									</span>
+								</span>
+								<span
+									className={css({
+										...noteMonoSm,
+										fontFamily: 'mono',
+										textAlign: 'end',
+										fontVariantNumeric: 'tabular-nums',
+									})}
+								>
+									{items.length}
+								</span>
+							</a>
+						</li>
+					);
+				})}
+			</ol>
+		</div>
 	);
 }
 

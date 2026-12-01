@@ -71,10 +71,11 @@ def identity():
     b.append(T(84, 92, 'github data synced Nov 30 · 09:00 JST', 11, MUT2))
     # Discord row: chip + handle + platform word + status
     b.append(discord_chip(84, 112, 20))
-    b.append(T(114, 126, 'samuido', 13, INK, 600))
-    b.append(T(168, 126, 'Discord', 12, MUT2, 500))
-    b.append(C(214, 122, 3.5, fill=OFFLINE))
-    b.append(T(222, 126, 'status unknown · never synced', 12, MUT))
+    b.append(T(114, 126, 'Discord', 12, MUT2, 500))
+    b.append(T(163, 126, '·', 12, MUT2))
+    b.append(T(173, 126, 'samuido', 13, INK, 600))
+    b.append(C(231, 122, 3.5, fill=OFFLINE))
+    b.append(T(239, 126, 'unknown · never synced', 12, MUT))
     return svg(140,
         '<defs><clipPath id="av"><circle cx="40" cy="42" r="26"/></clipPath></defs>' + ''.join(b))
 
@@ -140,11 +141,12 @@ def activity():
     b.append(T(M, 26, 'REPO OUTPUT', 14, INK, 800, ls=0.8))
     b.append(T(W - M, 26, 'last 30 days', 11, MUT2, anchor='end'))
     b.append(T(W - M, 42, 'activity observed Dec 1 · 09:00 JST', 11, MUT2, anchor='end'))
+    b.append(T(M, 56, 'bar = commits · max 2.9k', 11, FAINT))
     rows = [('FlashBeat', 2100, 574), ('ty-plus', 1300, 478),
             ('my-web-2026', 1100, 455), ('hoxay', 1000, 449),
             ('ae-devtools', 630, 235), ('Other public (44)', 2900, 1400),
             ('Private repos', 1700, 786)]
-    maxc = 2900; y = 58
+    maxc = 2900; y = 76
     for name, c, pr in rows:
         rollup = name.startswith('Other'); private = name == 'Private repos'
         cs = f'{c/1000:.1f}k' if c >= 1000 else str(c)
@@ -159,11 +161,9 @@ def activity():
         b.append(R(M, y + 8, max(bw, 2), 8, rx=4, fill=INK, op=0.15 + 0.62 * (bw / 250)))
         b.append(T(280, y + 15, f'{ps} PRs', 11, MUT2))
         y += 32
-    b.append(LN(M, y - 10, W - M, y - 10, LINE, 1, 0.7))
     b.append(T(M, y + 8, 'Total — 10.6k commits · 4.4k PRs · 55 active repos', 12, INK, 700))
-    b.append(T(M, y + 26, 'bar = commits · max 2.9k', 11, FAINT))
     # last 72 hours — 24 three-hour buckets
-    py = y + 56
+    py = y + 44
     b.append(T(M, py, 'LAST 72 HOURS', 12, MUT2, 700, ls=1.1))
     b.append(T(W - M, py, '30 events · peak 5/hr', 11, MUT2, anchor='end'))
     vals = []
@@ -189,10 +189,10 @@ def activity():
           ('ty-plus', 'created', 'Nov 29 21:06'), ('hoxay', '3 pushes', 'Nov 29 21:00')]
     for repo, verb, ts in ev:
         b.append(T(M, ey, f'{verb} — {repo}', 12, INK, 600))
-        b.append(T(W - M, ey, ts, 11, FAINT, anchor='end'))
-        ey += 18
-    b.append(T(M, ey + 2, '+23 more', 11, MUT, 500))
-    return svg(ey + 14, ''.join(b))
+        b.append(T(M + 2, ey + 15, ts, 11, FAINT))
+        ey += 34
+    b.append(T(M, ey + 4, '+23 more', 11, MUT, 500))
+    return svg(ey + 16, ''.join(b))
 
 for name, fn in [('identity', identity), ('vitals', vitals), ('top-langs', top_langs), ('activity-map', activity)]:
     open(os.path.join(OUT, name + '.svg'), 'w').write(fn())

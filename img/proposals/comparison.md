@@ -7,9 +7,9 @@
 ## 0. 比較条件
 
 - baseline: `1266v3` @ `60f4018d`（比較基準。最新統合を意味しない）
-- A **poster-plate**: `1266-proposal-a` @ `bd31a12c`
-- B **field-ledger**: `1266-proposal-b` @ `d19407f5`
-- C **the-venue**: `1266-proposal-c` @ `4a31886c`
+- A **poster-plate**: `1266-proposal-a` @ `7f5ead9e`
+- B **field-ledger**: `1266-proposal-b` @ `24e95c2d`
+- C **the-venue**: `1266-proposal-c` @ `4b31db5c`
 - （head は round ごとに更新。各 `img/proposals/round*/README.md` がその時点の対応 head を記録する）
 - 全案とも `MY_WEB_2026_DATA_SOURCE=production-readonly` の同一データ・同一素材。違いは表示層（CSS/DOM/構成）のみ。
 - 撮影条件は `README.md` と各 `manifest.json` を参照。
@@ -625,3 +625,27 @@ C の「clipped floating panel」（fixed VenuePlan の fullPage スクショ ar
 （別指標の正直な併記）、A の右端 flush type（意図的 full-bleed）。
 
 `round24/` 3 webp（strip close-up）+ `reviews/round24/` full-page 証跡。
+
+## 追加26: chronology strip レーン化 + ×N stack count（round 25）
+
+/activity chronology strip の VL 再レビュー（strip close-up: A 6→7 / B 7 / C 6→7→8）で
+指摘された「密集クラスタが単色の帯に潰れる」「同日レコードが完全に重なる」を解消:
+
+- **レーンパッキング** ×3: LANE_GAP=1.6% 以内のレコードを垂直レーンに展開
+  （A 14px/レーン、B 15px、C 13px）。2026-01-01 の 13件バーストを含む全74件が
+  個別識別可能に。strip 高さは maxLane に応じて伸長（~265–291px）。
+- **×N stack count** ×3: ≥5件の近接クラスタ上端に件数ラベル
+  （×5/×8/×9/×10/×14 の5箇所を実測確認）。
+- **year tick marks** ×3: 年ラベル下に 1px tick を追加（C の「float するだけ」指摘）。
+- **OBS legend swatch** ×3: 観測端点マーカー（A 縦罫 / B 黒菱形 / C 黒丸）を凡例に追加。
+- **端部 clamp** ×3: mark の left を `min(max(pct, Npx), calc(100% - Npx))` に —
+  390px で OBS マーカーが 393px にはみ出していた実害を scrollW 390 に修正。
+- **A コピー修正**: 「菱形の色が記録の種類」→「印の形と色が記録の種類」
+  （実際は release=菱形/文章=丸/work=四角の3形状）。
+
+VL 残件はほぼデータ実態由来: リリース/文章レコードが実データにほぼ無く
+（work が ~97%）、strip 上で3種が「見える」状態にはならない — 凡例が符号化を
+説明する正直な表現として維持。A の右端 flush はゼロインセットの poster
+文法であり scrollW=1440 で clip 無しを確認済み。
+
+`round25/` 3 webp（lane strip）+ `reviews/round25/` dotfiles full-page。

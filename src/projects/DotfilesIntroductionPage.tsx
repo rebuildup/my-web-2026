@@ -122,7 +122,7 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 	return (
 		<>
 			<SkipLink />
-			<main id="main">
+			<main id="main" className={css({ overflowX: 'clip' })}>
 				<PageSection rhythm="hero" hero="statement" labelledBy="dotfiles-hero-title">
 					{/* Proposal A (poster-plate): the repository is a specimen
 					    SPREAD — no card chrome; the accession band and the

@@ -1088,3 +1088,13 @@ sparse 印象は venue の dark ground が thumbnail 縮小で
 protocol plaque 追加後の first-view を pixtral-12b で再採点:
 **8/10**。残 flag は全て fixed VenuePlan / consent band /
 desk-tag の intentional chrome で実欠陥なし。
+
+## 追加51: B `/about` stations register の foot rule（round 43d）
+
+追加46 で dossier のみに施した帳票構造を、同じ VL 指摘の
+もう一枚の gray plate（Stations index）にも適用: footer
+strip に `INDEX — SECTION REGISTRY` / `SHT.01 / TABLE OF
+CONTENTS` を追加し、header/footer rule で挟まれた完成形に
+（B `729b5a99`）。about 4条件を再撮影、manifest/sheet 更新、
+`field-ledger-about.webm` を新 head で再収録。
+対応 head: A `86b3f74a` / B `729b5a99` / C `ca7059eb`。

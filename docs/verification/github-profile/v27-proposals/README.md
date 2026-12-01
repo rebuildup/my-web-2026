@@ -32,7 +32,8 @@ light・実データ（2026-12-01 prod snapshot）で制作。stack / showcase
 
 - 独立ビジュアルレビュー未実施（外部レビュー quota 切れのため
   codex 復帰後に実施予定）
-- dark / mobile / motion variant 未生成
+- dark variant は各案 `dark/` に生成済み（page-dark.png 含む）。
+  mobile / motion variant は方向確定後に生成
 - モーションは静的モックのみ（実装時に §27 once/forwards 契約へ）
 
 生成器: 各 dir の `gen.py`（Python 文字列テンプレート）。

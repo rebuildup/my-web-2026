@@ -82,7 +82,8 @@ export function LinksPage({ groups }: LinksPageProps) {
 				className={cx(
 					spread,
 					css({
-						minHeight: { lg: '80vh' },
+						minHeight: { lg: '50vh' },
+						paddingBlock: { lg: '16' },
 						display: 'flex',
 						flexDirection: 'column',
 						justifyContent: 'flex-end',

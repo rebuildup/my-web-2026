@@ -21,8 +21,6 @@
  *                the README renders the 800px asset ~1:1 on desktop,
  *                so these ARE the CSS pixels a reader sees. The
  *                floor is 11px — nothing smaller ships.
- *   - ICON     — optical icon sizes and the baseline-relative
- *                optical-centre rule for inline glyphs.
  *   - MOTION   — the SMIL marquee contract (constant velocity,
  *                seamless duplicated track, computed period).
  *   - overlay  — the grid/type guides a `?grid=1` render draws so a
@@ -203,38 +201,6 @@ export function typeTable(spec: CanvasSpec): Record<TypeName, TypeRole> {
 		out[name] = r.msize === undefined ? r : { ...r, size: r.msize };
 	}
 	return out;
-}
-
-// ------------------------------------------------------------------
-// Icons — size steps + optical alignment
-// ------------------------------------------------------------------
-
-/** Icon box sizes. Inline glyphs align optically, not geometrically:
- * a stroke glyph's visual centre sits slightly above the geometric
- * centre, so `iconCenterY` returns the y a glyph box should be
- * centred on relative to a text baseline. */
-export const ICON = {
-	/** inline glyph beside `label`/`caption` text */
-	xs: 12,
-	/** meta-stat glyph */
-	sm: 14,
-	/** presence / module glyph */
-	md: 18,
-	/** avatar-scale badge */
-	lg: 24,
-	/** stack chip (desktop) */
-	xl: 44,
-	/** stack chip (mobile) */
-	xxl: 48,
-} as const;
-
-/**
- * Optical centre of an inline icon relative to a text baseline.
- * Cap-height middle ≈ baseline − 0.34em for the sans roles used
- * here; icons optically centred on the x-height read as aligned.
- */
-export function iconCenterY(baseline: number, fontSize: number): number {
-	return baseline - fontSize * 0.34;
 }
 
 // ------------------------------------------------------------------

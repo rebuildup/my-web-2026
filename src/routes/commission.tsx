@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { css } from '../../styled-system/css';
 import { COMMISSION_SERVICE_GROUPS } from '../contact/commission';
-import { CommissionPage } from '../contact/commission-page';
+import { CommissionPage, type CommissionWork } from '../contact/commission-page';
 import { PublicNav } from '../editorial/nav';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
@@ -15,6 +15,7 @@ import {
 	SpatialStage,
 	SpatialTicker,
 } from '../editorial/spatial';
+import { listPortfolioProjects } from '../portfolio/public';
 
 /**
  * `/commission` — 制作依頼の受付状況と依頼内容 (Issue #390;
@@ -46,6 +47,30 @@ import {
  * `scripts/check-index-boundary.mjs` cross-checks it textually.
  */
 export const Route = createFileRoute('/commission')({
+	// The 実績 spread shows the actual published works (AC §4), so the
+	// route reads the public portfolio index — the same server
+	// function `/` and `/portfolio` use. A portfolio outage must not
+	// take the commission page down: it degrades to the index link.
+	loader: async () => {
+		const page = await listPortfolioProjects({ data: { limit: 50 } }).catch(() => null);
+		const works: CommissionWork[] = (page?.projects ?? [])
+			.map((project) => {
+				const media = project.media.find((m) => m.isCover) ?? project.media[0];
+				if (!media?.url) return null;
+				return {
+					slug: project.slug,
+					title: project.title,
+					periodLabel: project.periodLabel,
+					coverUrl: media.url,
+					coverAlt: media.alt || project.title,
+					coverWidth: media.width,
+					coverHeight: media.height,
+				};
+			})
+			.filter((work): work is CommissionWork => work !== null)
+			.slice(0, 6);
+		return { works };
+	},
 	head: () => {
 		const title = '制作依頼 / Commission — rebuildup.dev';
 		const description =
@@ -69,6 +94,7 @@ export const Route = createFileRoute('/commission')({
 });
 
 function CommissionRoute() {
+	const { works } = Route.useLoaderData();
 	// Issue #1392 — the wave-4 spatial frame wraps the parked
 	// commission surface: the status notice stays first and the
 	// grammar adds the M.xx spine station, the service ticker, the
@@ -90,7 +116,7 @@ function CommissionRoute() {
 					className={css({ position: 'relative' })}
 				>
 					<SpatialReveal>
-						<CommissionPage />
+						<CommissionPage works={works} />
 					</SpatialReveal>
 					<MeltyActor
 						schedule={[

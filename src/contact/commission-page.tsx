@@ -59,7 +59,23 @@ const hairline = css({
 	borderColor: 'border.subtle',
 });
 
-export function CommissionPage() {
+/**
+ * A published work the commission page can point at as evidence.
+ * The route maps `PortfolioProject` rows into this narrow shape so
+ * this page never imports the portfolio obligation (AC §4 — the
+ * 実績 section must show the actual shipped work, not prose).
+ */
+export interface CommissionWork {
+	readonly slug: string;
+	readonly title: string;
+	readonly periodLabel: string | null;
+	readonly coverUrl: string;
+	readonly coverAlt: string;
+	readonly coverWidth: number | null;
+	readonly coverHeight: number | null;
+}
+
+export function CommissionPage({ works = [] }: { works?: readonly CommissionWork[] }) {
 	return (
 		<>
 			<SkipLink />
@@ -279,10 +295,122 @@ export function CommissionPage() {
 					</Container>
 				</section>
 
-				{/* SP.02 — process sequence */}
+				{/* SP.02 — realized works; the 実績 claim points at the
+				    actual published pieces, not prose. */}
+				<section className={spread} aria-labelledby="commission-works-heading">
+					<Container>
+						<span className={spreadTag}>SP.02 / REFERENCES</span>
+						<div
+							className={css({
+								display: 'grid',
+								gridTemplateColumns: { base: '1fr', lg: '4fr 8fr' },
+								gap: { base: '8', lg: '12' },
+							})}
+						>
+							<div>
+								<p className={css({ ...noteMonoSm, margin: '0' })}>02 — REALIZED</p>
+								<h2
+									id="commission-works-heading"
+									className={css(pageTitleFlush, {
+										marginBlockStart: '3',
+										fontSize: { base: '2xl', lg: '4xl' },
+									})}
+								>
+									制作実績
+								</h2>
+								<p
+									className={css(ledeSansLg, {
+										marginBlockStart: '4',
+										maxWidth: '26rem',
+										textWrap: 'pretty',
+									})}
+								>
+									公開済みの作品の一部です。依頼の規模感や仕上がりの参考にしてください。
+								</p>
+								<p className={css({ ...noteMonoSm, margin: '16px 0 0' })}>
+									<TextLink href="/portfolio">/portfolio — 全作品一覧</TextLink>
+								</p>
+							</div>
+							<div
+								className={css({
+									display: 'grid',
+									gridTemplateColumns: { base: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' },
+									gap: '5',
+								})}
+							>
+								{works.map((work, index) => (
+									<a
+										key={work.slug}
+										href={`/portfolio/${work.slug}`}
+										className={cx(
+											plate,
+											css({
+												display: 'flex',
+												flexDirection: 'column',
+												textDecoration: 'none',
+												color: 'inherit',
+												transition: 'transform 200ms ease',
+												_hover: { transform: 'translateY(-0.25rem)' },
+												marginBlockStart:
+													index % 2 === 1 ? { base: '0', lg: '8' } : { base: '0', lg: '0' },
+											}),
+										)}
+									>
+										<img
+											src={work.coverUrl}
+											alt={work.coverAlt}
+											width={work.coverWidth ?? undefined}
+											height={work.coverHeight ?? undefined}
+											loading="lazy"
+											decoding="async"
+											className={css({
+												display: 'block',
+												width: '100%',
+												height: '10rem',
+												objectFit: 'cover',
+												borderBottomWidth: '1px',
+												borderBottomStyle: 'solid',
+												borderBottomColor: 'border.subtle',
+											})}
+										/>
+										<div
+											className={css({
+												padding: '4',
+												display: 'flex',
+												flexDirection: 'column',
+												gap: '1',
+											})}
+										>
+											<span
+												className={css({
+													fontFamily: 'heading',
+													fontSize: 'lg',
+													fontWeight: '700',
+													color: 'text.default',
+												})}
+											>
+												{work.title}
+											</span>
+											{work.periodLabel ? (
+												<span className={css(noteMonoSm)}>{work.periodLabel}</span>
+											) : null}
+										</div>
+									</a>
+								))}
+								{works.length === 0 ? (
+									<p className={css({ ...noteMonoSm, margin: '0', gridColumn: '1 / -1' })}>
+										公開作品は<TextLink href="/portfolio">/portfolio</TextLink>を参照してください。
+									</p>
+								) : null}
+							</div>
+						</div>
+					</Container>
+				</section>
+
+				{/* SP.03 — process sequence */}
 				<section className={spread} aria-labelledby="commission-process-heading">
 					<Container>
-						<span className={spreadTag}>SP.02 / SEQUENCE</span>
+						<span className={spreadTag}>SP.03 / SEQUENCE</span>
 						<div
 							className={css({
 								display: 'grid',
@@ -360,10 +488,10 @@ export function CommissionPage() {
 					</Container>
 				</section>
 
-				{/* SP.03 — requirements + software back matter */}
+				{/* SP.04 — requirements + software back matter */}
 				<section className={spread} aria-labelledby="commission-requirements-heading">
 					<Container>
-						<span className={spreadTag}>SP.03 / APPENDIX</span>
+						<span className={spreadTag}>SP.04 / APPENDIX</span>
 						<div
 							className={css({
 								display: 'grid',
@@ -478,7 +606,7 @@ export function CommissionPage() {
 					</Container>
 				</section>
 
-				{/* SP.04 — contact colophon */}
+				{/* SP.05 — contact colophon */}
 				<section
 					className={cx(
 						spread,

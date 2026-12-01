@@ -63,6 +63,7 @@ export interface CommissionWork {
 	readonly slug: string;
 	readonly title: string;
 	readonly periodLabel: string | null;
+	readonly kindLabel: string | null;
 	readonly coverUrl: string;
 	readonly coverAlt: string;
 	readonly coverWidth: number | null;
@@ -528,7 +529,10 @@ export function CommissionPage({ works = [] }: { works?: readonly CommissionWork
 										>
 											<DidacticLabel
 												title={work.slug}
-												meta={work.periodLabel ?? 'published'}
+												meta={
+													[work.kindLabel, work.periodLabel].filter(Boolean).join(' · ') ||
+													'published'
+												}
 												index={`PIECE ${String(index + 1).padStart(2, '0')}`}
 											/>
 											<img

@@ -1743,6 +1743,25 @@ crop 4 枚と motion sheet（desktop 1 枚 + mobile 3 分割）を
 この独立レビューは受入根拠ではなく、§29.3 のとおり最終受入は
 ユーザーの実画像レビューに残す。
 
+#### 修正と Proof（2026-12-01）
+
+実 defect 1 件を `1393e`（PR #1416 → `release-0-20-0`）で修正し、
+同一条件の before/after 証跡を
+`docs/verification/github-profile/v26-readme-mobile-rollup/` に
+記録した。
+
+- mobile `activity-map` aggregate 行の label 幅を、meter を描か
+  ない分だけ bar zone 側へ拡張（`dimNameW`）。desktop は無変更
+- 実ページ + Camo override で同一 snapshot の before/after を撮影:
+  全 variant broken 0・surface ink PASS、override hit 記録済み
+- surface 限定画素差は desktop-light 0、mobile-light/dark は
+  `activity-map` aggregate label のみに局在（0.00015 前後）
+- mobile SVG は `Other public (4…` → `Other public (44)`、
+  desktop SVG は byte 完全一致、応答サイズは mobile で 1 B 減
+- prod warm TTFB（mobile light 3 回）は 0.15–0.33s で非退行
+- 機械的証跡は受入根拠にせず、#1393 の視覚受入はユーザーの実画像
+  レビューに残す
+
 #### ゴール（本ラウンド）
 
 公開 README が、初回表示・登場途中・完成状態のすべてにおいて、

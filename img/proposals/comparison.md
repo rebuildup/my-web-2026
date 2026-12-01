@@ -7,9 +7,9 @@
 ## 0. 比較条件
 
 - baseline: `1266v3` @ `60f4018d`（比較基準。最新統合を意味しない）
-- A **poster-plate**: `1266-proposal-a` @ `3f3acf05`
-- B **field-ledger**: `1266-proposal-b` @ `167df621`
-- C **the-venue**: `1266-proposal-c` @ `b629de2c`
+- A **poster-plate**: `1266-proposal-a` @ `86b3f74a`
+- B **field-ledger**: `1266-proposal-b` @ `729b5a99`
+- C **the-venue**: `1266-proposal-c` @ `ca7059eb`
 - （head は round ごとに更新。各 `img/proposals/round*/README.md` がその時点の対応 head を記録する）
 - 全案とも `MY_WEB_2026_DATA_SOURCE=production-readonly` の同一データ・同一素材。違いは表示層（CSS/DOM/構成）のみ。
 - 撮影条件は `README.md` と各 `manifest.json` を参照。
@@ -289,8 +289,9 @@ A の指摘は撮影時の lazy-media 未読込アーティファクトと結論
 - 全量 `vitest run` は3案すべてで実行済み・グリーン（A: 3903 tests / B・C: 3901 tests、250 files、2026-11-30 再構成後 head で実行）。
 - LCP/CLS の簡易観測（dev サーバ・production-readonly、`/`、PerformanceObserver、2026-11-30）: desktop LCP A 1360ms / B 1380ms / C 1928ms、mobile LCP A 1296ms / B 788ms / C 2392ms。CLS はロード時のみの計測で A 0.010 / B 0.054 / C 0、スクロール込みの計測では B が 0.23〜0.32 と振れたが、再計測ではスクロール由来の shift はほぼなく dev 環境の画像/フォント timing ばらつきと判断（本番計測は未実施・要精査）。
 - モバイル実機・スクリーンリーダー実走は未実施。a11y は契約テスト + reduced-motion 静止画で代替。
-- LCP/CLS の定量計測は未実施（同一データ・素材で構造差は CSS/DOM のみ。採用案決定時に計測を推奨）。
-- 動画は全公開 editorial ルート14面の desktop スクロール + Home / Portfolio の mobile スクロール + Portfolio / Tools の hover→遷移→戻る操作録画（3案×計19面=54本、全て再構成後コードで再撮影済み）。`/tools/$slug` は全画面 iframe 埋め込みで静止のため対象外。baseline は home/portfolio の desktop 動画2本を併記。タッチ操作の個別録画は未実施。
+- LCP/CLS は `perf/vitals-{a,b,c}.json` に dev サーバ条件で観測済み（2026-12-01、6主要ルート×3案）。dev 環境のため絶対値は参考値であり、本番 build での再計測を採用時に推奨（`perf/README.md` 参照）。
+- 動画は `videos/` に59本: 案別19本×3 + baseline 2本。内訳/案 = 14ルートの desktop スクロール（home, about, portfolio, portfolio-detail, tools, stack, activity, contact, now, links, keyboard, commission, design-system, projects-dotfiles）+ home/portfolio の mobile スクロール2本 + portfolio/tools の hover→遷移→戻る操作2本 + touch-interaction 1本。全て現行 head で再収録済み（round38/41）。`/tools/$slug` は全画面 iframe 埋め込みで静止のため対象外。
+- 使用スキルと版: aude-skills v0.14.1（lock `2ac7951`）、design-skills v0.7.1（lock `5ca210a`、`skills-lock.json` が canonical）。制作では vendored design skills の layout-system / design-refinement 系を参照し、評価は VL モデル（mistral-large-4 / pixtral-12b）による画像レビューと DOM/画素の決定的検証で実施。レビュー score は美的品質の証明ではなく観測記録。
 - デザインツール UI（Figma chrome 等）が作品スクリーンショット内に写り込む素材があり、A の hero で指摘された。素材の再トリミングは採用案側の判断事項。
 
 ## 7. 推奨（採用判断の材料であり決定ではない）
@@ -1098,3 +1099,16 @@ CONTENTS` を追加し、header/footer rule で挟まれた完成形に
 （B `729b5a99`）。about 4条件を再撮影、manifest/sheet 更新、
 `field-ledger-about.webm` を新 head で再収録。
 対応 head: A `86b3f74a` / B `729b5a99` / C `ca7059eb`。
+
+## 追加52: 正本 §6 証跡照合と §0/§6 の陳腐化修正（round 44）
+
+`three-design-proposals-goal-2026.md` の AC-01〜09 と証跡を
+再照合。§0 の対応 head が round38 時点のままだったため現行
+head（A `86b3f74a` / B `729b5a99` / C `ca7059eb`）へ更新。
+§6 残リスク節の陳腐化を修正: 「LCP/CLS 未実施」→
+`perf/vitals-*.json` 観測済みへ、「タッチ録画未実施」→
+touch-interaction 3本収録済みへ、動画本数を実数59本
+（案別19×3 + baseline 2）と内訳へ更新、使用スキルと版
+（aude-skills v0.14.1 / design-skills v0.7.1、skills-lock
+canonical）を追記。これで AC-09「未達/未実施の追跡」が
+現行状態と一致。

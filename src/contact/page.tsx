@@ -129,12 +129,47 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 									maxWidth: '36rem',
 								})}
 							>
-								連絡は掲載 channel のリンク先(GitHub の Issue / Discussion
-								など)から行います。制作依頼の受付状況は{' '}
-								<TextLink href="/commission">/commission</TextLink>
-								を、公開アカウントの一覧は <TextLink href="/links">/links</TextLink>{' '}
-								を参照してください。
+								連絡経路は現在1本 — GitHub リポジトリの Issue / Discussion
+								です。用件に応じた入口は次の通り。
 							</p>
+							<dl
+								className={css({
+									margin: '6 0 0',
+									padding: '0',
+									maxWidth: '36rem',
+									borderTopWidth: '1px',
+									borderTopStyle: 'solid',
+									borderTopColor: 'border.strong',
+								})}
+							>
+								{[
+									['技術的な議論・掲載の確認と訂正', 'このリポジトリの Issue / Discussion'],
+									[
+										'制作依頼の相談',
+										<>
+											<TextLink href="/commission">/commission</TextLink> の受付状況
+										</>,
+									],
+									['公開アカウント・関連リンク', <TextLink href="/links">/links</TextLink>],
+								].map(([intent, route]) => (
+									<div
+										key={String(intent)}
+										className={css({
+											display: 'flex',
+											justifyContent: 'space-between',
+											gap: '6',
+											paddingBlock: '2',
+											borderBottomWidth: '1px',
+											borderBottomStyle: 'solid',
+											borderBottomColor: 'border.subtle',
+											fontSize: 'sm',
+										})}
+									>
+										<dt className={css({ color: 'text.muted' })}>{intent}</dt>
+										<dd className={css({ margin: '0', fontWeight: '600' })}>{route}</dd>
+									</div>
+								))}
+							</dl>
 						</div>
 						{/* The address IS the hero — the lead channel's URL set
 						    as the poster's display line, clickable at full
@@ -287,12 +322,12 @@ function ChannelAddress({
 	const urlSegments = channel.url.split('/');
 	const verifiedLabel =
 		channel.audit === 'due'
-			? `${days} 日前に最終確認・要再検証 / last verified ${days} day${days === 1 ? '' : 's'} ago — re-verification due`
+			? `要再検証 — verified ${days}d ago / re-verification due`
 			: Number.isNaN(days)
 				? '検証日を確認できません / verification date unavailable'
 				: days < 0
 					? '検証日が未来です / verification date is in the future'
-					: `${days} 日前に検証 / verified ${days} day${days === 1 ? '' : 's'} ago`;
+					: `${days}日前に検証 / verified ${days}d ago`;
 	return (
 		<article
 			data-channel-id={channel.id}

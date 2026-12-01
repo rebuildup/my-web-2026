@@ -302,7 +302,7 @@ const heroStatementStyle = /*#__PURE__*/ css({
 });
 
 const heroMetaStyle = /*#__PURE__*/ css({
-	marginTop: '6',
+	marginTop: '4',
 	fontFamily: 'mono',
 	fontSize: 'sm',
 	letterSpacing: '0.12em',
@@ -320,7 +320,7 @@ const heroMetaValueStyle = /*#__PURE__*/ css({
 const ctaRowStyle = /*#__PURE__*/ css({
 	display: 'flex',
 	gap: '4',
-	marginBlockStart: '8',
+	marginBlockStart: '6',
 	flexWrap: 'wrap',
 });
 
@@ -613,7 +613,7 @@ function HeroSection({ data }: { data: HomePageData }) {
 					// ever runs under a plate.
 					css({ maxWidth: { base: 'none', lg: '46rem' } }),
 				)}
-				style={{ paddingBottom: '16' }}
+				style={{ paddingBottom: '10' }}
 			>
 				<header className={mastheadStyle}>
 					<a href="/" className={mastheadLinkStyle}>

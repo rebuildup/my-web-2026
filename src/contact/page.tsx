@@ -123,7 +123,7 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 							</p>
 						</div>
 						<p className={css({ ...noteMonoSm, margin: '0' })}>
-							{channels.length} verified channel{channels.length === 1 ? '' : 's'} — full addresses
+							{channels.length} verified channel{channels.length === 1 ? '' : 's'} — directory
 							below
 						</p>
 						{/* The address IS the hero — the lead channel's URL set

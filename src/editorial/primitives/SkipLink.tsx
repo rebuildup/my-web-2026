@@ -21,7 +21,7 @@ export function SkipLink({ href = '#main' }: { href?: string }) {
 		<a
 			href={href}
 			className={css({
-				position: 'absolute',
+				position: 'fixed',
 				left: '0',
 				top: '0',
 				padding: '2',

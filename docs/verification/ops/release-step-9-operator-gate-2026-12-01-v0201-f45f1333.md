@@ -1,7 +1,7 @@
-# release step 9（operator ゲート）実行記録 — v0.20.1 候補 5ed6b4c0
+# release step 9（operator ゲート）実行記録 — v0.20.1 候補 f45f1333
 
 - 対象: release ブランチ `release-0-20-1` の freeze 対象 commit
-  `5ed6b4c0e6723163988ec5444b057dc7ed096e1f`（#1416 mobile 集計行
+  `f45f13338c7940ccdbd177150829171a22b44bc4`（#1416 mobile 集計行
   修正・#1417 §29.8 収束評価・cut commit の統合 head）
 - 状態: **実施済み**。agent が operator 権限のある環境
   （本機の Infisical CLI ログイン済みセッション + Infisical `dev`
@@ -20,7 +20,7 @@
 | A | R2 key-set audit（production read-only） | `OK` | **PASS** |
 | B-1 | Infisical prod 契約観測 + live Worker（`check-cf-secrets --execute --require-live-worker`） | `all checks OK`（Tier 3 live Worker 含む） | **PASS** |
 | B-2 | secret 名 parity 分類（`secrets:status:check --observation`） | `OK`（drift_failures=0 / overdue=0 / advisory=5） | **PASS** |
-| freeze | CI run [46559888941](https://github.com/rebuildup/my-web-2026/actions/runs/46559888941) `workflow_dispatch` @ `5ed6b4c0` | （Phase A 記録を参照） | **PASS** |
+| freeze | CI run [46562601032](https://github.com/rebuildup/my-web-2026/actions/runs/46562601032) `workflow_dispatch` @ `f45f1333` | （Phase A 記録を参照） | **PASS** |
 
 ## A. R2 key-set audit
 
@@ -48,7 +48,7 @@ SVG markup のみで R2 key 空間に影響しない。
 ```
 
 Tier 3（live Worker binding 観測）まで実施。transcript は
-`.tmp/cf-secrets-prod-5ed6b4c0.txt`（status-only、値なし）。
+`.tmp/cf-secrets-prod-f45f1333.txt`（status-only、値なし）。
 
 ## B-2. secret 名 parity 分類
 

@@ -9,7 +9,7 @@
 - baseline: `1266v3` @ `60f4018d`（比較基準。最新統合を意味しない）
 - A **poster-plate**: `1266-proposal-a` @ `4e8dd46e`
 - B **field-ledger**: `1266-proposal-b` @ `7db452c2`
-- C **the-venue**: `1266-proposal-c` @ `bf01be68`
+- C **the-venue**: `1266-proposal-c` @ `448f78c0`
 - （head は round ごとに更新。各 `img/proposals/round*/README.md` がその時点の対応 head を記録する）
 - 全案とも `MY_WEB_2026_DATA_SOURCE=production-readonly` の同一データ・同一素材。違いは表示層（CSS/DOM/構成）のみ。
 - 撮影条件は `README.md` と各 `manifest.json` を参照。
@@ -804,3 +804,18 @@ consent panel 自身の status eyebrow と確認、誤読。
   top/mid/bot の3分割撮影に変更。
 
 `round32/` 証跡。
+
+## 追加34: C /portfolio list 分割 VL → floor-plan directory 可読化（round 33）
+
+C の portfolio list は 19,011px（74 exhibits）で fullPage capture
+不可のため top/mid/bot 3分割で VL レビュー。
+
+- 「GALLERY PLAN panel が clip・directory が half-unreadable」—
+  panel 自体は正常（fixed l=16 w=148）だが directory の文字が
+  実際に小さかった: codes 2xs(8px) / labels xs(12px) muted。
+  C `448f78c0` で codes→xs(12px)、labels→sm(14px) に拡大
+  （全 C ページ共通の wayfinding chrome）。panel 高 302→317px。
+- dead gap・浮遊タグ・reaction band の指摘は共有 chrome の
+  rhythm/意図的 grammar として維持。
+
+`round33/` 証跡。

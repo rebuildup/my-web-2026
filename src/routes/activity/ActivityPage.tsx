@@ -233,7 +233,7 @@ function CorridorTimeline({
 						style={{ left: `${pct(t)}%`, background: KIND_VAR[item.kind] }}
 						className={css({
 							position: 'absolute',
-							bottom: '14px',
+							bottom: '9px',
 							width: '10px',
 							height: '10px',
 							transform: 'translateX(-50%)',
@@ -249,7 +249,7 @@ function CorridorTimeline({
 						style={{ left: `${pct(genT)}%` }}
 						className={css({
 							position: 'absolute',
-							bottom: '14px',
+							bottom: '8px',
 							width: '12px',
 							height: '12px',
 							transform: 'translateX(-50%)',
@@ -490,7 +490,7 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 				/>
 			</header>
 
-			<main id="main">
+			<main id="main" className={css({ paddingInlineStart: { base: '0', lg: '12rem' } })}>
 				{/* the wing — one room per year, folded to one disclosure
 				    (Issue #1319): the full record stays in the DOM but the
 				    rooms open on demand. */}
@@ -597,7 +597,9 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 											})}
 										>
 											{items.length}
-											<span className={css({ ...noteMonoSm, fontFamily: 'sans' })}> works</span>
+											<span className={css({ ...noteMonoSm, fontFamily: 'sans' })}>
+												{items.length === 1 ? ' work' : ' works'}
+											</span>
 										</span>
 										<MonthStrip items={items} monthMax={monthMax} />
 									</a>
@@ -623,7 +625,8 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 							<span className={css({ display: 'flex', gap: '4', alignItems: 'baseline' })}>
 								<span className={cx(vitrine, css({ padding: '1 3' }))}>ARCHIVE WING</span>
 								<span className={css(noteMonoSm)}>
-									全 {timeline.items.length} WORKS · {years.length} ROOMS
+									全 {timeline.items.length} WORK{timeline.items.length === 1 ? '' : 'S'} ·{' '}
+									{years.length} ROOM{years.length === 1 ? '' : 'S'}
 								</span>
 							</span>
 						}
@@ -633,7 +636,7 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 								key={year}
 								code={`R.${String(i + 1).padStart(2, '0')}`}
 								label={year}
-								no={`/ ${items.length} WORKS`}
+								no={`/ ${items.length} WORK${items.length === 1 ? '' : 'S'}`}
 							>
 								<section
 									id={`activity-year-${year}`}

@@ -557,7 +557,11 @@ function ToolsIndexRoute() {
 					</PageSection>
 				) : null}
 				{available.length > 0 ? (
-					<VenueRoom code="W.01" label="On view" no={`/ ${available.length} WORKS`}>
+					<VenueRoom
+						code="W.01"
+						label="On view"
+						no={`/ ${available.length} WORK${available.length === 1 ? '' : 'S'}`}
+					>
 						<PageSection labelledBy="tools-available-heading">
 							<SectionHeading
 								id="tools-available-heading"
@@ -574,7 +578,11 @@ function ToolsIndexRoute() {
 					</VenueRoom>
 				) : null}
 				{planned.length > 0 ? (
-					<VenueRoom code="W.02" label="Preparing" no={`/ ${planned.length} WORKS`}>
+					<VenueRoom
+						code="W.02"
+						label="Preparing"
+						no={`/ ${planned.length} WORK${planned.length === 1 ? '' : 'S'}`}
+					>
 						<PageSection labelledBy="tools-planned-heading">
 							<SectionHeading
 								id="tools-planned-heading"

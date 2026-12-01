@@ -238,7 +238,11 @@ function NowRoute() {
 					</VenueRoom>
 					{/* Archive — the named enumeration, the IN-FOCUS
 					    roster hung inside as the room's exhibition */}
-					<VenueRoom code="R.04" label="Archive" no={`/ ${named.length} WORKS`}>
+					<VenueRoom
+						code="R.04"
+						label="Archive"
+						no={`/ ${named.length} WORK${named.length === 1 ? '' : 'S'}`}
+					>
 						<section
 							className={css({ paddingBlock: { base: '14', lg: '20' } })}
 							aria-labelledby="now-named-heading"

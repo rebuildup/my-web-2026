@@ -339,7 +339,7 @@ export function VenuePortfolioList({
 									key={group.facet}
 									code={ROOM_CODES[group.facet]}
 									label={FACET_LABEL[group.facet]}
-									no={`/ ${group.projects.length} WORKS`}
+									no={`/ ${group.projects.length} WORK${group.projects.length === 1 ? '' : 'S'}`}
 									className={css({ position: 'relative' })}
 								>
 									<PageSection

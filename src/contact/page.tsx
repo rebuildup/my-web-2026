@@ -10,6 +10,7 @@ import {
 	noteMonoSm,
 	pageTitleFlush,
 } from '../editorial/primitives/shared-styles';
+import { MeltyActor } from '../editorial/spatial';
 import { PURPOSE_LABEL_EN, PURPOSE_LABEL_JA } from './labels';
 import type { PublicContactChannel } from './public';
 
@@ -171,6 +172,23 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 						</p>
 					</div>
 				</Container>
+				{/* the compositor's assistant — Melty checks the
+				    address plate while the visitor reads it. */}
+				<MeltyActor
+					schedule={[
+						{ until: 0.4, strip: 'look' },
+						{ until: 0.7, strip: 'wave' },
+						{ until: 1, strip: 'peek' },
+					]}
+					className={css({
+						position: 'absolute',
+						right: { base: '4%', lg: '8%' },
+						bottom: '12%',
+						width: { base: '64px', lg: '88px' },
+						height: { base: '70px', lg: '96px' },
+						pointerEvents: 'none',
+					})}
+				/>
 			</header>
 
 			<main id="main">

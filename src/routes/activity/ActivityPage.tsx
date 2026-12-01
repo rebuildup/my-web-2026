@@ -23,7 +23,13 @@ import {
 	pageTitleFlush,
 	tabularDateSm,
 } from '../../editorial/primitives/shared-styles';
-import { GrainOverlay, SpatialRail, SpatialReveal, SpatialStage } from '../../editorial/spatial';
+import {
+	GrainOverlay,
+	MeltyActor,
+	SpatialRail,
+	SpatialReveal,
+	SpatialStage,
+} from '../../editorial/spatial';
 
 /**
  * `/activity` — poster-plate redesign (Issue #1266, round 3).
@@ -232,6 +238,23 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 							</p>
 						</div>
 					</div>
+					{/* the proofreader's assistant — Melty walks the
+					    frontispiece while the visitor reads the record. */}
+					<MeltyActor
+						schedule={[
+							{ until: 0.4, strip: 'run-left' },
+							{ until: 0.7, strip: 'wave' },
+							{ until: 1, strip: 'peek' },
+						]}
+						className={css({
+							position: 'absolute',
+							right: { base: '4%', lg: '8%' },
+							bottom: '14%',
+							width: { base: '64px', lg: '88px' },
+							height: { base: '70px', lg: '96px' },
+							pointerEvents: 'none',
+						})}
+					/>
 				</header>
 
 				<main id="main">

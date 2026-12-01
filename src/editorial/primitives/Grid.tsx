@@ -32,8 +32,12 @@ export type FlowGap =
 	| { base?: FlowGapToken; sm?: FlowGapToken; md?: FlowGapToken; lg?: FlowGapToken };
 
 const COLUMN_TRACKS: Record<GridColumns, Record<string, string>> = {
-	1: { base: '1fr', md: '1fr', lg: '1fr' },
-	2: { base: '1fr', md: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(2, minmax(0, 1fr))' },
+	1: { base: 'minmax(0, 1fr)', md: 'minmax(0, 1fr)', lg: 'minmax(0, 1fr)' },
+	2: {
+		base: 'minmax(0, 1fr)',
+		md: 'repeat(2, minmax(0, 1fr))',
+		lg: 'repeat(2, minmax(0, 1fr))',
+	},
 	3: {
 		// Two columns even at `base`: the only consumer is the home
 		// Explore destination grid, whose single-column mobile stack
@@ -44,7 +48,7 @@ const COLUMN_TRACKS: Record<GridColumns, Record<string, string>> = {
 		lg: 'repeat(3, minmax(0, 1fr))',
 	},
 	4: {
-		base: '1fr',
+		base: 'minmax(0, 1fr)',
 		md: 'repeat(2, minmax(0, 1fr))',
 		lg: 'repeat(4, minmax(0, 1fr))',
 	},
@@ -52,7 +56,7 @@ const COLUMN_TRACKS: Record<GridColumns, Record<string, string>> = {
 		// The portfolio card progression: one column on phones, pairs on
 		// tablet, a 3-up sheet on desktop — the documented card-grid
 		// pattern (`/portfolio` index, Issue #912 round 2).
-		base: '1fr',
+		base: 'minmax(0, 1fr)',
 		md: 'repeat(2, minmax(0, 1fr))',
 		lg: 'repeat(3, minmax(0, 1fr))',
 	},
@@ -343,7 +347,7 @@ export function Split({
 				css({
 					display: 'grid',
 					gridTemplateColumns: {
-						base: '1fr',
+						base: 'minmax(0, 1fr)',
 						lg: 'minmax(0, 4fr) minmax(0, 8fr)',
 					},
 					columnGap: { base: '0', lg: gap },

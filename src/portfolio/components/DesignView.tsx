@@ -47,7 +47,7 @@ export function DesignView({ projects }: DesignViewProps) {
 				padding: '0',
 				display: 'grid',
 				gridTemplateColumns: {
-					base: '1fr',
+					base: 'minmax(0, 1fr)',
 					md: 'repeat(2, minmax(0, 1fr))',
 					lg: 'repeat(3, minmax(0, 1fr))',
 				},

@@ -183,7 +183,14 @@ PageSection 積層から案別の空間構成へ再制作（シェルのステ�
   A はさらに `/portfolio/[slug]` の cover plate にも resident を追加
   （B/C は既に detail に配置済み）。
 
-head: A `437cc23f` / B `19922976` / C `e9f113e5`。
+head: A `41707d98` / B `743c832d` / C `623a5992`。
+
+- **SpatialTicker 重複キー修正（3案共通）**: ledger item を
+  `${copy}-${item}` の文字列キーで描画していたため、セクション間で
+  重複する名称（stack の同名技術、keyboard の同名レイヤー）が
+  React duplicate-key warning を出していた（A `/stack`・`/keyboard`
+  で実測）。位置キー `${copy}-${index}` に変更。視覚差分なし、
+  修正後の console sweep で全対象ルート clean を確認。
 typecheck / biome クリーン、contact page.test 13件パス（A）。
 `round5/` に変更面（/contact・/activity、desktop light first-view +
 full-page、12枚）に加え、変更面の状態別 first-view（dark 6・reduced-motion 6・mobile 6）を追加収録。無料 VL モデル

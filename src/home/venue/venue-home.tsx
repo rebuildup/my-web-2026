@@ -150,6 +150,24 @@ const centerpieceStyle = /*#__PURE__*/ css({
 	alignItems: 'center',
 	gap: '3',
 	width: { base: 'min(78vw, 340px)', lg: 'min(30vw, 380px)' },
+	position: 'relative',
+});
+
+/**
+ * The spotlight cone — a soft radial wash falling from above the
+ * case, the only "lighting" the lobby needs to read as a gallery
+ * at viewing hour rather than an empty room.
+ */
+const spotlightStyle = /*#__PURE__*/ css({
+	position: 'absolute',
+	top: '-38%',
+	left: '50%',
+	transform: 'translateX(-50%)',
+	width: '190%',
+	aspectRatio: '1 / 0.9',
+	pointerEvents: 'none',
+	background:
+		'radial-gradient(ellipse 50% 60% at 50% 0%, rgba(255,236,190,0.5) 0%, rgba(255,236,190,0.12) 55%, transparent 75%)',
 });
 
 const caseStyle = /*#__PURE__*/ css({
@@ -418,6 +436,7 @@ export function VenueHome({ data, works, locale, timeZone }: VenueHomeProps) {
 											</h1>
 											{works[0] ? (
 												<div className={centerpieceStyle}>
+													<span className={spotlightStyle} aria-hidden="true" />
 													<div className={caseStyle}>
 														<img
 															src={works[0].coverUrl}

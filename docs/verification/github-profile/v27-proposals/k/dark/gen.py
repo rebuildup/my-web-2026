@@ -155,7 +155,7 @@ def activity():
     py = y + 36
     b.append(T(24, py, 'last 72 hours', 12, INK, 700, ls=1.2))
     b.append(T(776, py, '30 events · peak 5/hr', 10, MUT2, anchor='end'))
-    b.append(T(24, py + 16, 'recent events', 12, INK, 700, ls=1.2))
+    b.append(T(500, py, 'recent events', 12, INK, 700, ls=1.2))
     vals = []
     seed = 7
     for i in range(48):
@@ -173,11 +173,11 @@ def activity():
           ('ty-plus', 'created', 'nov 29 21:06'), ('hoxay', '3 pushes', 'nov 29 21:00')]
     ey = py + 20
     for repo, verb, ts in ev:
-        b.append(T(170, ey, verb, 11, INK, 600))
-        b.append(T(280, ey, repo, 10, MUT, 500))
+        b.append(T(500, ey, verb, 11, INK, 600))
+        b.append(T(610, ey, repo, 10, MUT, 500))
         b.append(T(776, ey, ts, 9, FAINT, anchor='end'))
         ey += 18
-    b.append(T(170, ey + 2, '+23 more', 10, MUT, 500))
+    b.append(T(500, ey + 2, '+23 more', 10, MUT, 500))
     return svg(800, base + 36, ''.join(b))
 
 for name, fn in [('identity', identity), ('vitals', vitals), ('top-langs', top_langs), ('activity-map', activity)]:

@@ -170,6 +170,20 @@ const KIND_VAR: Readonly<Record<ActivityTimelineKind, string>> = {
 	work: 'var(--colors-accent-field-design)',
 };
 
+/**
+ * Kind is carried by FORM as well as colour — the archive is mostly
+ * `work` records, so hue alone leaves the corridor reading
+ * monochrome. Round plinth = release, square plinth = article,
+ * diamond = work: the vitrine's object shapes.
+ */
+const KIND_FORM: Readonly<
+	Record<ActivityTimelineKind, { transform: string; borderRadius: string }>
+> = {
+	release: { transform: '', borderRadius: '50%' },
+	article: { transform: '', borderRadius: '0' },
+	work: { transform: 'rotate(45deg)', borderRadius: '0' },
+};
+
 const KIND_ORDER: readonly ActivityTimelineKind[] = ['release', 'article', 'work'];
 
 function CorridorTimeline({
@@ -230,14 +244,17 @@ function CorridorTimeline({
 					<span
 						key={item.id}
 						title={`${item.at.slice(0, 10)} — ${item.title}`}
-						style={{ left: `${pct(t)}%`, background: KIND_VAR[item.kind] }}
+						style={{
+							left: `${pct(t)}%`,
+							background: KIND_VAR[item.kind],
+							transform: `translateX(-50%) ${KIND_FORM[item.kind].transform}`,
+							borderRadius: KIND_FORM[item.kind].borderRadius,
+						}}
 						className={css({
 							position: 'absolute',
 							bottom: '9px',
 							width: '10px',
 							height: '10px',
-							transform: 'translateX(-50%)',
-							borderRadius: 'full',
 							borderWidth: '1px',
 							borderStyle: 'solid',
 							borderColor: 'border.strong',
@@ -283,12 +300,15 @@ function CorridorTimeline({
 					>
 						<span
 							aria-hidden="true"
-							style={{ background: KIND_VAR[kind] }}
+							style={{
+								background: KIND_VAR[kind],
+								transform: KIND_FORM[kind].transform || undefined,
+								borderRadius: KIND_FORM[kind].borderRadius,
+							}}
 							className={css({
 								display: 'inline-block',
 								width: '8px',
 								height: '8px',
-								borderRadius: 'full',
 								borderWidth: '1px',
 								borderStyle: 'solid',
 								borderColor: 'border.strong',

@@ -226,6 +226,27 @@ full-page、12枚）に加え、変更面の状態別 first-view（dark 6・redu
 3カラム」と読み違える傾向があり、モデル限界として記録）。
 有償 VL枠は枯渇のため最終判定材料とはしない。
 
+### 第7ラウンド（/commission 実績の実作品化）
+
+AC §4 の「実績を実際の制作物と結び付ける」要件に対し、3案とも
+実績が散文 + `/portfolio` リンクのみだった欠陥を修正。各 route が
+公開 portfolio index（`/`・`/portfolio` と同一の
+`listPortfolioProjects`、障害時は index リンクへ縮退）を読み、
+cover 付き最大6作品を各案の文法で展示する。
+
+- A `fe596632`: SP.02 / REFERENCES — poster plate + stagger
+- B `a5e4ab34`: SHT.03 / REFERENCES — ledger rows（cover thumb +
+  title + period + VIEW →）
+- C `f6dd21ac`: C.04 Gallery — DidacticLabel 付き vitrine pieces
+
+`CommissionPage` は狭い `CommissionWork` prop のみ受け、portfolio
+obligation を import しない（routes → portfolio の許可 edge のみ
+使用）。実データ6作品の cover が `/media/portfolio/...` から配信
+され各 plate は `/portfolio/<slug>` へリンク。SSR HTML に6リンク・
+6 cover img、console error 0（3案）、contact vitest 40/40 ×3、
+tsc/biome clean。証跡: `round7/`（works 面 + full-page、desktop
+light、1440px、@2x）。
+
 ### 第1ラウンド（first-view / portfolio 下段）
 
 Nemotron VL（OpenRouter）による first-view / portfolio 下段のレビュー記録は `README.md` と `reviews/` に保存。スコアは暫定・第一画面中心であり、最終判断材料は全証拠。

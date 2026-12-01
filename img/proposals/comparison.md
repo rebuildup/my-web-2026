@@ -157,10 +157,19 @@ PageSection 積層から案別の空間構成へ再制作（シェルのステ�
   A は YEAR INDEX（records/year をインク棒で比例描画）、B は TRANSECT PROFILE
   （同データを計器バーで）、C は WING DIRECTORY（各年の room と作品数を
   アンカー付きで一覧）。A の frontispiece は 92vh→78vh に圧縮。
+- **キャラクターの演技（3案共通・ラウンド5追加）**: MeltyActor を home のみ
+  ならず、訪問者が実際に読む /contact（address plate / PRIMARY SIGNAL /
+  DIRECT LINE の番人）と /activity（frontispiece / observation board /
+  entrance hall の curator's round）へ配置。look/wave/peek と
+  run-left/dash-turn/wave の schedule で、scroll 位置に応じた演技が
+  ページの役割に沿って変化する。capture: `round5/`（変更面の
+  contact/activity first-view + full-page、desktop light、head 対応済み）。
 
-head: A `7fc767fe` / B `f78e39d8` / C `09933f72`。
-typecheck / biome クリーン、contact page.test 13件パス。
-再撮影・VL 再レビューは未実施（制作優先の指示に従い証跡収集は最小化）。
+head: A `9e316735` / B `1f959acd` / C `7eda99c1`。
+typecheck / biome クリーン、contact page.test 13件パス（A）。
+`round5/` に変更面（/contact・/activity、desktop light first-view +
+full-page、12枚）を追加収録。全量再撮影・VL 再レビューは未実施
+（証跡は変更箇所の検証を優先する既存正本の方針に従う）。
 
 ### 第1ラウンド（first-view / portfolio 下段）
 

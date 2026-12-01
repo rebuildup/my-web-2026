@@ -30,6 +30,7 @@ import {
 	SpatialReveal,
 	SpatialStage,
 } from '../../editorial/spatial';
+import { coverGrade } from '../../editorial/spatial/cover-grade';
 
 /**
  * `/activity` — poster-plate redesign (Issue #1266, round 3).
@@ -89,6 +90,7 @@ const thumbBox = css({
 });
 
 const thumbImg = css({
+	...coverGrade,
 	position: 'absolute',
 	inset: '0',
 	width: '100%',

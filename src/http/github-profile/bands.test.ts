@@ -562,65 +562,52 @@ describe('entrance motion (§27)', () => {
  * records, a 24×3h pulse strip and an event ledger. These pins
  * keep the L composition from silently regressing.
  */
-describe('visual anatomy (§29.9 / proposal L)', () => {
-	it('vitals: two instruments, a rank ring and a bound detail strip', () => {
+describe('visual anatomy (§29.15 unified sans instruments + icons)', () => {
+	it('vitals: two instruments, dedicated rank column and icon-led detail strip', () => {
 		const svg = renderVitalsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS });
 		expect(svg).toContain('CURRENT STREAK');
 		expect(svg).toContain('CONTRIBUTIONS');
-		expect(svg).toMatch(/font-size="54"[^>]*>204<\/text>/);
+		expect(svg).toContain('GITHUB RANK');
+		expect(svg).toMatch(/font-size="50"[^>]*>204<\/text>/);
 		expect(svg).toMatch(/<text[^>]*>days<\/text>/);
-		expect(svg).toMatch(/font-size="54"[^>]*>35,239<\/text>/);
+		expect(svg).toMatch(/font-size="50"[^>]*>35,239<\/text>/);
 		expect(svg).toContain('all time');
-		// L: the rank is a radial instrument — the arc sweeps the
-		// percentile, the level sits inside the ring, and the
-		// population binds on the caption row (never an isolated
-		// 'top N%' claim)
+		// Dedicated GITHUB RANK instrument — achieved standing arc +
+		// concise context beside ring (no cramped schema-field dump)
 		expect(svg).toContain('class="gp-drawarc"');
 		expect(svg).toContain('>B+</text>');
-		expect(plain(svg)).toContain('45.2 percentile');
-		expect(plain(svg)).toContain('of all-time model inputs');
-		// §29.13 R4: the rank caption stack names the model's measured
-		// inputs — two balanced enumeration lines beside the
-		// population claim, never a bare percentile
-		expect(plain(svg)).toContain('commits·PRs·issues');
-		expect(plain(svg)).toContain('reviews·repos·stars·followers');
-		// share meter binds numerator + denominator + unit (§29.13
-		// R3): 'N in last year · P% of all-time'
-		expect(plain(svg)).toContain('18,410 in last year · 52.2% of all-time');
-		// §29.13 R3: the streak meter's denominator is the account's
-		// own longest streak — never an arbitrary '365-day year'
-		expect(plain(svg)).toContain('of longest streak · 206d');
+		expect(plain(svg)).toContain('Top 45.2%');
+		expect(plain(svg)).toContain('all-time model');
+		expect(plain(svg)).toContain('7 activity metrics');
+		// share meter binds numerator + denominator + unit (§29.13 R3)
+		expect(plain(svg)).toContain('18,410 last year · 52.2% of all-time');
+		// streak meter denominator is the account's own longest streak
+		expect(plain(svg)).toContain('of 206d longest');
 		expect(svg).not.toContain('365-day');
-		// detail strip: hairline + three number+unit cells, then
-		// the stars scope as one muted phrase — §29.13 R5 binds BOTH
-		// figures: owned first, participated scope after (Issue
-		// #1264: never a second metric lane)
+		// icon-led primary metric cells (commits / PRs / issues / stars owned)
+		// + axis-aligned participated scope
 		expect(svg).toContain('>4,211</text>');
 		expect(svg).toContain('>1,302</text>');
 		expect(svg).toContain('>87</text>');
-		expect(plain(svg)).toContain('128 stars owned · 48,120 across 26 contributed repos');
-		// the 400px re-grid carries the same rank claim as a
-		// compact row plus the owned/participated footnote — the
-		// ring already prints 'B+', so the text line binds only
-		// the percentile (no 'rank B+ ·' duplication); §29.13 R4
-		// adds the same input enumeration under the population
+		expect(svg).toContain('>128</text>');
+		expect(svg).toContain('>stars owned</text>');
+		expect(svg).toContain('>48,120</text>');
+		expect(plain(svg)).toContain('across 26 contributed repos');
+		// mobile re-grid keeps rank concise beside ring + 2x2 icon grid
 		const mob = renderVitalsSvg({ theme: 'dark', mobile: true, stats: FULL_STATS });
-		expect(plain(mob)).toContain('45.2 percentile');
+		expect(plain(mob)).toContain('Top 45.2% · GitHub Rank');
 		expect(mob).not.toContain('rank B+');
-		expect(plain(mob)).toContain('of all-time model inputs');
-		expect(plain(mob)).toContain('commits·PRs·issues');
-		expect(plain(mob)).toContain('reviews·repos·stars·followers');
-		expect(plain(mob)).toContain('128 stars owned · 48,120 across contributed repos');
+		expect(plain(mob)).toContain('all-time model · 7 activity metrics');
+		expect(mob).toContain('>128</text>');
+		expect(mob).toContain('>stars owned</text>');
+		expect(mob).toContain('>48,120</text>');
+		expect(mob).toContain('>stars across 26 contributed repos</text>');
 	});
 
 	it('vitals: unmeasured figures render labelled honest states', () => {
 		const svg = renderVitalsSvg({ theme: 'dark', mobile: false, stats: EMPTY_STATS });
 		expect(plain(svg)).toContain('—');
 		expect(svg).not.toContain('contributed repos');
-		// §29.13 R4/R6: no rank snapshot → the caption stack says the
-		// inputs are unmeasured, the share caption keeps its window,
-		// and the streak meter names its missing denominator —
-		// never a bare dash or an implied 0%
 		expect(plain(svg)).toContain('inputs unmeasured');
 		expect(plain(svg)).toContain('streak unmeasured');
 		expect(plain(svg)).toContain('— in last year');
@@ -661,9 +648,11 @@ describe('visual anatomy (§29.9 / proposal L)', () => {
 	it('top-langs: the scope label column clears the widest label', () => {
 		const svg = renderTopLangsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS });
 		// 'PARTICIPATED' + tracking needs ~130px from the margin;
-		// the mock's bar column starts at x196. Every scope track
-		// and segment must start right of that column.
-		const xs = [...svg.matchAll(/<rect x="(\d+)"[^>]*height="12"/g)].map((m) => Number(m[1]));
+		// bar column starts at x196. Every scope track (12px primary,
+		// 10px comparison) must start right of that column.
+		const xs = [...svg.matchAll(/<rect x="(\d+)"[^>]*height="(?:10|12)"/g)].map((m) =>
+			Number(m[1]),
+		);
 		expect(xs.length).toBeGreaterThanOrEqual(3);
 		expect(Math.min(...xs)).toBeGreaterThanOrEqual(190);
 	});
@@ -729,27 +718,28 @@ describe('visual anatomy (§29.9 / proposal L)', () => {
 });
 
 /**
- * §29.13 review fixes — the data-typography contract (R1), the
- * Discord module's labelled activity states (R2/R6) and the mono
- * data face inside prose (R1).
+ * §29.15 evaluation fixes — R1 unified sans typography (no monospace
+ * expansion; tabular-nums where numeric alignment matters), icon-led
+ * metric/event identification, and labelled Discord states.
  */
-describe('§29.13 review fixes', () => {
-	it('R1: measured runs inside prose render in the mono data face', () => {
-		const svg = renderVitalsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS });
-		// '45.2 percentile' splits into a mono tspan — the digit run
-		// wears the data face while the unit stays in the role's
-		// family
-		expect(svg).toMatch(
-			/<tspan font-family="ui-monospace[^"]*">45\.2<\/tspan><\/text>|<tspan font-family="ui-monospace[^"]*">45\.2<\/tspan>/,
-		);
-		// hero numerals are mono-all via the role contract — no
-		// ad-hoc per-call flag needed
-		expect(svg).toMatch(/font-family="ui-monospace[^"]*" font-size="54"/);
-		// identifiers keep their digits in the prose face —
-		// 'my-web-2026' must NOT split '2026' into a mono run
-		const id = renderBand2Svg(band2());
-		expect(id).toContain('my-web-2026');
-		expect(id).not.toMatch(/<tspan font-family="ui-monospace[^"]*">2026<\/tspan>/);
+describe('§29.15 review fixes', () => {
+	it('R1: unifies all profile surfaces on the single sans family with tabular-nums (no monospace)', () => {
+		const all = [
+			renderBand1Svg(band1()),
+			renderBand1Svg(band1({ mobile: true })),
+			renderVitalsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS }),
+			renderVitalsSvg({ theme: 'light', mobile: true, stats: FULL_STATS }),
+			renderTopLangsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS }),
+			renderBand2Svg(band2()),
+			renderBand2Svg(band2({ mobile: true })),
+		];
+		for (const svg of all) {
+			expect(svg).not.toContain('ui-monospace');
+			expect(svg).not.toContain('<tspan');
+		}
+		const vitals = renderVitalsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS });
+		expect(vitals).toContain('font-variant-numeric:tabular-nums');
+		expect(vitals).toMatch(/font-family="-apple-system[^"]*" font-size="50"/);
 	});
 
 	it('R2: the Discord module names its unmeasured activity states', () => {

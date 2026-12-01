@@ -273,23 +273,19 @@ describe('GET /vitals', () => {
 		expect(res.status).toBe(405);
 	});
 
-	it('renders the participated scope as one muted line when measured (Issue #1264)', async () => {
+	it('renders the participated scope as a subordinate block when measured (Issue #1264)', async () => {
 		const res = await githubProfileRouter.request('/vitals', { method: 'GET' }, {
 			...ENV_BASE,
 			DB: fakeDb({ github_stats_snapshot: STATS }),
 		} as never);
 		expect(res.status).toBe(200);
-		// §29.13 R1 splits measured runs into mono tspans — assert on
-		// the flattened character stream, not the raw markup
-		const body = (await res.text()).replace(/<[^>]+>/g, '');
-		expect(body).toContain('12 contributed repos');
-		// §29.13 R5: the strip binds owned stars first, then the
-		// participated figure in scope ('60 across …' — the unit is
-		// inherited from the owned clause, same as mobile)
-		expect(body).toContain('55 stars owned');
-		expect(body).toContain('60 across 12 contributed repos');
+		const raw = await res.text();
+		expect(raw).toContain('>55</text>');
+		expect(raw).toContain('>stars owned</text>');
+		expect(raw).toContain('>60</text>');
+		expect(raw).toContain('across 12 contributed repos');
 		// The scope note must not read as a second metric lane.
-		expect(body).not.toContain('PARTICIPATED');
+		expect(raw).not.toContain('PARTICIPATED');
 	});
 
 	it('hides the participated line when the scope was not measured', async () => {

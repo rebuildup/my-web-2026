@@ -44,6 +44,7 @@ import { GitHubActivitySnapshotBody } from '../activity/schema';
 import { escapeXml, truncate } from './card';
 import {
 	type CanvasSpec,
+	ICON,
 	SPACE,
 	type TypeName,
 	canvasSpec,
@@ -51,6 +52,7 @@ import {
 	gridOverlay,
 	gridRight,
 	gridX,
+	iconCenterY,
 	snap,
 	typeTable,
 } from './design';
@@ -61,7 +63,6 @@ export const BAND_WIDTH = 800;
 export const BAND_MOBILE_WIDTH = 400;
 
 const FONT = "-apple-system,'Segoe UI',Helvetica,Arial,sans-serif";
-const MONO = "ui-monospace,'SF Mono',Menlo,monospace";
 
 export interface Theme {
 	readonly bg: string;
@@ -339,11 +340,12 @@ function flowWidth(text: string, fontSize: number): number {
 			width += fontSize * 0.85;
 		} else if (/[iljtf.,;:'|()[\]{}]/.test(ch)) {
 			width += fontSize * 0.34;
+		} else if (ch === '—' || ch === '–') {
+			// em/en dash spans ~1em in the unified sans family
+			width += fontSize * (ch === '—' ? 1.0 : 0.65);
 		} else if (/[0-9]/.test(ch)) {
-			// digits now render in the mono data face (§29.13 R1) —
-			// estimate at the mono advance so fit decisions stay
-			// conservative
-			width += fontSize * 0.6;
+			// unified sans-serif tabular figures (§29.15 R1)
+			width += fontSize * 0.55;
 		} else {
 			width += fontSize * 0.52;
 		}
@@ -409,44 +411,15 @@ function wrapFlow(text: string, widths: readonly number[], fontSize: number): re
 // ---- shared render helpers ----
 
 /**
- * Data-face run splitter (§29.13 R1, contract in `design.ts` TYPE):
- * a maximal token that STARTS with a digit and contains only
- * word/punctuation characters is a measured value and renders in
- * the mono face; everything else stays in the role's family. The
- * preceding-character rule keeps identifiers whole — '2026' inside
- * 'my-web-2026' is preceded by '-' and stays sans, while '18,970'
- * or '47.2%' after a space or '(' becomes a mono run. Returns null
- * when the string carries no measured run (the common case), so
- * plain prose pays nothing.
- */
-const DATA_TOKEN = /[0-9][0-9A-Za-z.,:%+×\-–—'’]*/g;
-const IDENT_PREV = /[A-Za-z0-9-]/;
-
-function dataRuns(text: string): readonly { t: string; data: boolean }[] | null {
-	const spans: [number, number][] = [];
-	for (const m of text.matchAll(DATA_TOKEN)) {
-		const prev = m.index > 0 ? text[m.index - 1] : '';
-		if (!IDENT_PREV.test(prev)) spans.push([m.index, m.index + m[0].length]);
-	}
-	if (spans.length === 0) return null;
-	const runs: { t: string; data: boolean }[] = [];
-	let pos = 0;
-	for (const [a, b] of spans) {
-		if (a > pos) runs.push({ t: text.slice(pos, a), data: false });
-		runs.push({ t: text.slice(a, b), data: true });
-		pos = b;
-	}
-	if (pos < text.length) runs.push({ t: text.slice(pos), data: false });
-	return runs;
-}
-
-/**
  * The only way this module draws type: a TYPE role from the shared
  * contract (`design.ts`) plus position/fill/anchor. Renderers never
  * pass a raw font-size — the legibility floor is enforced here.
- * Measured runs inside prose render mono via `dataRuns` (§29.13 R1);
- * a role already marked `mono` (or an explicit `mono` opt) renders
- * the whole string in the data face and skips the split.
+ *
+ * Unified typeface contract (§29.9 P1 / §29.11 C5 / §29.15 R1):
+ * every surface renders in the single sans-serif family (`FONT`).
+ * Comparable and KPI figures opt into `font-variant-numeric:
+ * tabular-nums` via `r.tabular` or `opts.tabular`, NEVER via a
+ * monospace font swap.
  */
 export function bandText(
 	spec: CanvasSpec,
@@ -457,7 +430,7 @@ export function bandText(
 	content: string,
 	opts: {
 		readonly anchor?: 'start' | 'end' | 'middle';
-		readonly mono?: boolean;
+		readonly tabular?: boolean;
 		readonly ls?: number;
 		readonly weight?: number;
 		/** Entrance role (Issue #1359, §27) — opacity/transform only,
@@ -466,25 +439,90 @@ export function bandText(
 	} = {},
 ): string {
 	const r = typeTable(spec)[role];
-	const monoAll = opts.mono === true || r.mono === true;
-	const fam = monoAll ? MONO : FONT;
-	const attrs = `x="${x}" y="${y}" text-anchor="${opts.anchor ?? 'start'}" font-family="${fam}" font-size="${r.size}" font-weight="${opts.weight ?? r.weight}" fill="${fill}" letter-spacing="${opts.ls ?? r.track}"${opts.anim ? motionAttrs(opts.anim) : ''}`;
-	if (!monoAll) {
-		const runs = dataRuns(content);
-		if (runs) {
-			// tspans without x/y stay inside the parent's text chunk,
-			// so text-anchor still positions the whole run as one
-			const inner = runs
-				.map((run) =>
-					run.data
-						? `<tspan font-family="${MONO}">${esc(run.t)}</tspan>`
-						: `<tspan>${esc(run.t)}</tspan>`,
-				)
-				.join('');
-			return `<text ${attrs}>${inner}</text>`;
-		}
+	const useTabular = opts.tabular ?? r.tabular === true;
+	const styleParts: string[] = [];
+	if (useTabular) styleParts.push('font-variant-numeric:tabular-nums');
+	let clsAttr = '';
+	if (opts.anim) {
+		const d = Math.round(opts.anim.delay * 100) / 100;
+		clsAttr = ` class="gp-${opts.anim.role}"`;
+		styleParts.push(`animation-delay:${d}s`);
 	}
+	const styleAttr = styleParts.length > 0 ? ` style="${styleParts.join(';')}"` : '';
+	const attrs = `x="${x}" y="${y}" text-anchor="${opts.anchor ?? 'start'}" font-family="${FONT}" font-size="${r.size}" font-weight="${opts.weight ?? r.weight}" fill="${fill}" letter-spacing="${opts.ls ?? r.track}"${clsAttr}${styleAttr}`;
 	return `<text ${attrs}>${esc(content)}</text>`;
+}
+
+// ---- cohesive 16×16 geometric icon family (skills/iconography-system) ----
+// Single 1.6px rounded-stroke grammar across all metric and event marks.
+// Color stays on the geometric mark; accompanying text remains neutral ink (P2/C6).
+
+type IconName =
+	| 'commit'
+	| 'pr'
+	| 'issue'
+	| 'star'
+	| 'repo'
+	| 'lock'
+	| 'comment'
+	| 'branch'
+	| 'delete'
+	| 'fork';
+
+const ICON_PATHS: Record<IconName, string> = {
+	commit: '<circle cx="8" cy="8" r="2.8"/><path d="M1.5 8h3.7M10.8 8h3.7"/>',
+	pr: '<circle cx="4.5" cy="4" r="1.8"/><circle cx="4.5" cy="12" r="1.8"/><circle cx="11.5" cy="12" r="1.8"/><path d="M4.5 5.8v4.4M8.5 4h1.5a1.5 1.5 0 0 1 1.5 1.5v4.7M9.6 2.6L8.2 4l1.4 1.4"/>',
+	issue:
+		'<circle cx="8" cy="8" r="5.6"/><circle cx="8" cy="8" r="1.5" fill="currentColor" stroke="none"/>',
+	star: '<path d="M8 2.1l1.75 3.55 3.92.57-2.83 2.76.67 3.9L8 11.04l-3.51 1.84.67-3.9L2.33 6.22l3.92-.57z"/>',
+	repo: '<path d="M3.2 2.8h9.6a1 1 0 0 1 1 1v9.4a1 1 0 0 1-1 1H3.2a1 1 0 0 1-1-1V3.8a1 1 0 0 1 1-1z"/><path d="M5.4 2.8v11.4M7.8 6.4h3.6M7.8 9.2h2.4"/>',
+	lock: '<rect x="3.5" y="7.2" width="9" height="6.2" rx="1.4"/><path d="M5.5 7.2V5.4a2.5 2.5 0 0 1 5 0v1.8"/>',
+	comment:
+		'<path d="M2.6 3.5h10.8a1 1 0 0 1 1 1v6.2a1 1 0 0 1-1 1H6.6L3.6 14v-2.3H2.6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z"/>',
+	branch:
+		'<circle cx="4.5" cy="4" r="1.7"/><circle cx="4.5" cy="12" r="1.7"/><circle cx="11.5" cy="5.5" r="1.7"/><path d="M4.5 5.7v4.6M11.5 7.2c0 2.1-1.6 3.1-4.8 3.1H4.5"/>',
+	delete: '<circle cx="8" cy="8" r="5.6"/><path d="M5.4 8h5.2"/>',
+	fork: '<circle cx="4.5" cy="4" r="1.6"/><circle cx="11.5" cy="4" r="1.6"/><circle cx="8" cy="12" r="1.6"/><path d="M4.5 5.6v1a2 2 0 0 0 2 2h3a2 2 0 0 0 2-2v-1M8 8.6v1.8"/>',
+};
+
+function iconGlyph(
+	name: IconName,
+	x: number,
+	cy: number,
+	size: number,
+	color: string,
+	anim?: MotionAnim,
+): string {
+	const top = cy - size / 2;
+	const inner = ICON_PATHS[name].replaceAll('currentColor', color);
+	return `<svg x="${x.toFixed(1)}" y="${top.toFixed(1)}" width="${size}" height="${size}" viewBox="0 0 16 16" fill="none" stroke="${color}" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"${anim ? motionAttrs(anim) : ''}>${inner}</svg>`;
+}
+
+function eventIconName(type: string): IconName {
+	switch (type) {
+		case 'PushEvent':
+			return 'commit';
+		case 'PullRequestEvent':
+		case 'PullRequestReviewEvent':
+		case 'PullRequestReviewCommentEvent':
+			return 'pr';
+		case 'IssuesEvent':
+			return 'issue';
+		case 'IssueCommentEvent':
+		case 'CommitCommentEvent':
+			return 'comment';
+		case 'CreateEvent':
+		case 'ReleaseEvent':
+			return 'branch';
+		case 'DeleteEvent':
+			return 'delete';
+		case 'WatchEvent':
+			return 'star';
+		case 'ForkEvent':
+			return 'fork';
+		default:
+			return 'commit';
+	}
 }
 
 /** Attribute fragment for raw SVG elements (rect/circle/line) —
@@ -686,155 +724,158 @@ function identityBody(
 	if (!spec.mobile) {
 		// ---- desktop: avatar seal + text column + Discord panel ----
 		const cx = m + 24; // 48
-		const cy = y0 + 46; // 70 — avatar and panel share band centre
+		const cy = y0 + 44; // 68 — avatar and panel share band centre
 		const tile = avatarSeal(cx, cy, 27, 26, model.avatarDataUri, T, 'b1iav');
 		s += motion ? motionGroup({ role: 'pop', delay: 0 }, tile) : tile;
 		const nx = cx + 48; // 96
-		const nameY = cy - 8; // 62
+		const nameY = cy - 10; // 58
 		s += bandText(spec, 'hero', nx, nameY, T.fg, OWNER_NAME, {
 			ls: -0.6,
-			anim: anim('rise', 0.08),
+			anim: anim('rise', 0.06),
 		});
-		s += bandText(spec, 'body', nx, nameY + 26, T.muted, OWNER_TAGLINE, {
-			anim: anim('rise', 0.16),
+		s += bandText(spec, 'body', nx, nameY + 24, T.muted, OWNER_TAGLINE, {
+			anim: anim('rise', 0.12),
 		});
-		s += bandText(spec, 'caption', nx, nameY + 56, T.faint, githubStamp(model), {
-			anim: anim('rise', 0.24),
+		s += bandText(spec, 'caption', nx, nameY + 50, T.faint, githubStamp(model), {
+			anim: anim('fade', 0.18),
 		});
 
 		// Discord auxiliary module — quiet panel on cols 7–11,
-		// vertically centred in the masthead band (§26.2 / C3).
-		// Internal composition (§29.13 R2): ONE contract — a header
-		// row (brand chip + handle + status dot/word on one baseline)
-		// over a body row (activity lines in the handle's text column
-		// | sync stamp pinned right). The text column starts at
-		// nameX so chip and prose share one left edge discipline.
+		// vertically centred in the masthead band (§26.2 / C3 / §29.15).
+		// Header row spans the panel cleanly (brand chip + handle left,
+		// status dot + word right); a subtle hairline separates the
+		// full-width 2-row activity body + right-aligned sync stamp,
+		// eliminating the L-shaped dead void on the left.
 		const px = gridX(spec, 7); // 472
 		const pw = gridRight(spec, 11, 1) - px; // 304
-		const py = y0 - 2; // 22
+		const py = y0 - 4; // 20
 		const ph = 96;
+		const innerL = px + 14; // 486
 		const innerR = px + pw - 14; // 762
 		let panel = `<rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="10" fill="${T.panel}" stroke="${T.line}"/>`;
-		const chipS = 30;
-		panel += discordChip(px + 16, py + 14, chipS, anim('pop', 0.3));
-		const nameX = px + 58;
-		const nameBase = py + 34; // 56
+		const chipS = 26;
+		panel += discordChip(innerL, py + 11, chipS, anim('pop', 0.3));
+		const nameX = innerL + chipS + 10; // 522
+		const nameBase = py + 29; // 49
 		panel += bandText(spec, 'strong', nameX, nameBase, T.fg, DISCORD_NAME, {
-			anim: anim('rise', 0.34),
+			anim: anim('rise', 0.32),
 		});
-		// status dot + word INLINE after the handle — the header row
-		// is one composed line, not a name row plus a status row
-		const statusX = nameX + flowWidth(DISCORD_NAME, TT.strong.size) + 12;
-		const dotCx = statusX + 3;
-		const dotCy = nameBase - TT.strong.size * 0.34;
-		const dotAnim = anim('fade', 0.4);
+		const statusTxt = discordStatusWord(model);
+		const statusW = flowWidth(statusTxt, TT.label.size);
+		const dotCx = innerR - statusW - 9;
+		const dotCy = iconCenterY(nameBase, TT.label.size);
+		const dotAnim = anim('fade', 0.36);
 		panel += `<circle cx="${dotCx.toFixed(1)}" cy="${dotCy.toFixed(1)}" r="3.5" fill="${discordDotFill(model, T)}"${dotAnim ? motionAttrs(dotAnim) : ''}/>`;
-		panel += bandText(spec, 'label', statusX + 12, nameBase, T.muted, discordStatusWord(model), {
-			weight: 400,
-			anim: anim('fade', 0.42),
+		panel += bandText(spec, 'label', innerR, nameBase, T.muted, statusTxt, {
+			anchor: 'end',
+			weight: 500,
+			anim: anim('fade', 0.36),
 		});
-		// body row — activity lines in the text column, sync stamp
-		// pinned to the right edge on the second baseline
-		const actX = nameX;
+		panel += `<line x1="${innerL}" y1="${py + 46}" x2="${innerR}" y2="${py + 46}" stroke="${T.line}" opacity="0.45"/>`;
 		const stampTxt = discordStamp(model);
-		const stampW = flowWidth(stampTxt, TT.caption.size) + 10;
-		const row1Y = py + 56; // 78
-		const row2Y = py + 76; // 98
-		const avail1 = innerR - 8 - actX;
-		const avail2 = innerR - 8 - actX - stampW - 8;
+		const stampW = flowWidth(stampTxt, TT.caption.size) + 12;
+		const row1Y = py + 65; // 85
+		const row2Y = py + 84; // 104
+		const avail1 = innerR - innerL;
+		const avail2 = Math.max(40, innerR - innerL - stampW);
 		const [l1, l2] = discordActivityLines(model, [avail1, avail2]);
 		if (l1 !== '') {
-			panel += bandText(spec, 'label', actX, row1Y, T.faint, l1, {
-				weight: 400,
-				anim: anim('rise', 0.46),
-			});
+			panel += bandText(
+				spec,
+				'label',
+				innerL,
+				row1Y,
+				model.presenceDetail ? T.muted : T.faint,
+				l1,
+				{
+					weight: 400,
+					anim: anim('rise', 0.4),
+				},
+			);
 		}
 		if (l2 !== '') {
-			panel += bandText(spec, 'label', actX, row2Y, T.faint, l2, {
+			panel += bandText(spec, 'label', innerL, row2Y, T.faint, l2, {
 				weight: 400,
-				anim: anim('rise', 0.5),
+				anim: anim('rise', 0.44),
 			});
 		}
 		panel += bandText(spec, 'caption', innerR, row2Y, T.faint, stampTxt, {
 			anchor: 'end',
-			anim: anim('fade', 0.54),
+			anim: anim('fade', 0.46),
 		});
-		s += motion ? motionGroup({ role: 'settle', delay: 0.28 }, panel) : panel;
+		s += motion ? motionGroup({ role: 'settle', delay: 0.26 }, panel) : panel;
 		return { svg: s, bottom: py + ph + 4 };
 	}
 
-	// ---- mobile: open-row flow under the profile text ----
+	// ---- mobile: masthead + margin-aligned Discord open row (§26.2) ----
 	const cx = m + 24; // 40
-	const cy = y0 + 18; // 42
-	const tile = avatarSeal(cx, cy, 26, 25, model.avatarDataUri, T, 'b1iav');
+	const cy = y0 + 16; // 40
+	const tile = avatarSeal(cx, cy, 25, 24, model.avatarDataUri, T, 'b1iav');
 	s += motion ? motionGroup({ role: 'pop', delay: 0 }, tile) : tile;
-	const nx = m + 66; // 82 — the text column the Discord row joins
-	const nameY = cy + 6; // 48
+	const nx = m + 64; // 80
+	const nameY = cy + 4; // 44
 	s += bandText(spec, 'hero', nx, nameY, T.fg, OWNER_NAME, {
-		anim: anim('rise', 0.08),
+		anim: anim('rise', 0.06),
 	});
 	const availTag = spec.width - spec.margin - nx;
 	const tagTxt =
 		flowWidth(OWNER_TAGLINE, TT.label.size) <= availTag ? OWNER_TAGLINE : OWNER_TAGLINE_MOBILE;
 	s += bandText(spec, 'label', nx, nameY + 19, T.muted, tagTxt, {
 		weight: 400,
-		anim: anim('rise', 0.16),
+		anim: anim('rise', 0.12),
 	});
-	const syncY = nameY + 40; // 88
+	const syncY = nameY + 39; // 83
 	s += bandText(spec, 'caption', nx, syncY, T.faint, githubStamp(model), {
-		anim: anim('rise', 0.24),
+		anim: anim('fade', 0.18),
 	});
-	// Discord open row — the SAME composition contract as the
-	// desktop panel (§29.13 R2): header line (chip + handle +
-	// status dot/word), then a body line (activity in the handle's
-	// text column | sync stamp right). The 400px canvas drops the
-	// 'Discord' prefix from the stamp — the brand chip already
-	// identifies the module, and the reclaimed width keeps the
-	// activity state readable.
+	const right = spec.width - spec.margin;
+	const divY = syncY + 13; // 96
+	s += `<line x1="${m}" y1="${divY}" x2="${right}" y2="${divY}" stroke="${T.line}" opacity="0.5"${mAttr(motion, 'fade', 0.24)}/>`;
+	// Discord open row on the left margin axis (§26.2): full content
+	// width, status right-aligned on the header row so the dot can
+	// never collide with `samuido`.
 	const chipS = 20;
-	const chipY = syncY + 18; // 106
-	const dBase = chipY + 14; // 120
-	let d = discordChip(nx, chipY, chipS, anim('pop', 0.3));
-	const dNameX = nx + chipS + SPACE.s2; // 110
-	d += bandText(spec, 'label', dNameX, dBase, T.fg, DISCORD_NAME, {
-		weight: 600,
-		anim: anim('rise', 0.34),
+	const chipY = divY + 10; // 106
+	const dBase = chipY + 15; // 121
+	let d = discordChip(m, chipY, chipS, anim('pop', 0.3));
+	const dNameX = m + chipS + SPACE.s2; // 44
+	d += bandText(spec, 'strong', dNameX, dBase, T.fg, DISCORD_NAME, {
+		anim: anim('rise', 0.32),
 	});
-	const dotCx = dNameX + flowWidth(DISCORD_NAME, TT.label.size) + 9;
-	const dotAnimM = anim('fade', 0.4);
-	d += `<circle cx="${dotCx.toFixed(1)}" cy="${(dBase - TT.label.size * 0.34).toFixed(1)}" r="3.5" fill="${discordDotFill(model, T)}"${dotAnimM ? motionAttrs(dotAnimM) : ''}/>`;
-	d += bandText(spec, 'label', dotCx + 9, dBase, T.muted, discordStatusWord(model), {
-		weight: 400,
-		anim: anim('fade', 0.42),
+	const statusTxt = discordStatusWord(model);
+	const statusW = flowWidth(statusTxt, TT.label.size);
+	const dotCx = right - statusW - 9;
+	const dotAnimM = anim('fade', 0.36);
+	d += `<circle cx="${dotCx.toFixed(1)}" cy="${iconCenterY(dBase, TT.label.size).toFixed(1)}" r="3.5" fill="${discordDotFill(model, T)}"${dotAnimM ? motionAttrs(dotAnimM) : ''}/>`;
+	d += bandText(spec, 'label', right, dBase, T.muted, statusTxt, {
+		anchor: 'end',
+		weight: 500,
+		anim: anim('fade', 0.36),
 	});
-	const actY = chipY + 40; // 146
+	const actY = chipY + 37; // 143
 	const stampTxt = model.presenceObservedAt
 		? `synced ${observedJst(model.presenceObservedAt)}`
 		: 'never synced';
-	const stampW = flowWidth(stampTxt, TT.caption.size) + 10;
-	const avail = spec.width - spec.margin - 8 - dNameX - stampW - 8;
+	const stampW = flowWidth(stampTxt, TT.caption.size) + 12;
+	const avail = right - dNameX - stampW;
 	let actTxt: string;
 	if (model.presenceDetail) {
 		actTxt = fitFlow(model.presenceDetail, avail, TT.label.size);
 	} else {
-		// same labelled-state contract as the desktop panel: an
-		// observed-but-empty presence says 'no current activity',
-		// an absent/stale snapshot says 'activity not observed';
-		// a narrow canvas degrades to an ellipsis, never a bare '—'
 		const state = model.presenceOk ? 'no current activity' : 'activity not observed';
 		const fitted = fitFlow(state, avail, TT.label.size);
 		actTxt = fitted === '…' ? 'activity —' : fitted;
 	}
-	d += bandText(spec, 'label', dNameX, actY, T.faint, actTxt, {
+	d += bandText(spec, 'label', dNameX, actY, model.presenceDetail ? T.muted : T.faint, actTxt, {
 		weight: 400,
-		anim: anim('rise', 0.46),
+		anim: anim('rise', 0.4),
 	});
-	d += bandText(spec, 'caption', spec.width - spec.margin, actY, T.faint, stampTxt, {
+	d += bandText(spec, 'caption', right, actY, T.faint, stampTxt, {
 		anchor: 'end',
-		anim: anim('fade', 0.5),
+		anim: anim('fade', 0.44),
 	});
-	s += motion ? motionGroup({ role: 'settle', delay: 0.28 }, d) : d;
-	return { svg: s, bottom: actY + 10 };
+	s += motion ? motionGroup({ role: 'settle', delay: 0.26 }, d) : d;
+	return { svg: s, bottom: actY + 6 };
 }
 
 /** Identity section — dispatches on the model's canvas.
@@ -868,7 +909,8 @@ export function renderBand1Svg(model: Band1Model, opts: { grid?: boolean } = {})
 	const spec = canvasSpec(model.mobile);
 	const { T } = skinFor(model.theme);
 	const sec = drawIdentitySection(model, SPACE.s6, { accountStats: false, motion: true });
-	const H = snap(spec, sec.bottom + SPACE.s4) + (opts.grid && model.mobile ? 28 : 0);
+	const tailPad = model.mobile ? SPACE.s2 : SPACE.s4;
+	const H = snap(spec, sec.bottom + tailPad) + (opts.grid && model.mobile ? 28 : 0);
 	let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${spec.width}" height="${H}" viewBox="0 0 ${spec.width} ${H}" font-family="${FONT}">`;
 	// §27 entrance contract: the `<style>` block lives inside the
 	// standalone SVG document so `<img>`/Camo delivery carries it
@@ -925,19 +967,40 @@ function streakStartShort(start: string | null): string | null {
 	return head && head !== '' ? head : null;
 }
 
-// ---- vitals — proposal L 「GAUGE」 instruments ----
+// ---- vitals — §29.15 unified sans instruments + icon-led metrics ----
 
-/** The streak flame — a thematic mark for the streak instrument.
- * Path coords are relative to the module origin `(x, y0)`; desktop
- * and mobile carry their own silhouette from the approved mock. */
-const FLAME_DESKTOP =
-	'M10 16c2 6-5 8-5 14a5 5 0 0 0 10 0c0-4-2-6-3-8 1 3 3 4 3 4-1-5-2-8 0-12-1 3-3 4-5 2z';
-const FLAME_MOBILE =
-	'M6 22c2 6-5 8-5 14a5 5 0 0 0 10 0c0-4-2-6-3-8 1 3 3 4 3 4-1-5-2-8 0-12-1 3-3 4-5 2z';
+/** Calibrated width estimate for bold sans tabular hero numerals
+ * (`heroNum` 50px desktop / 40px mobile) so the bound unit ('days' /
+ * 'all time') lands at a tight, harmonious optical gap beside the
+ * figure instead of drifting 30px away. */
+function heroNumWidth(text: string, size: number, ls: number): number {
+	let w = 0;
+	for (const ch of text) {
+		if (/[0-9]/.test(ch)) w += size * 0.55;
+		else if (ch === ',' || ch === '.') w += size * 0.25;
+		else if (ch === 'M' || ch === 'k') w += size * 0.7;
+		else if (ch === '—') w += size * 1.02;
+		else w += size * 0.58;
+	}
+	if (text.length > 1) w += ls * (text.length - 1);
+	return Math.max(size * 0.45, w);
+}
 
-function flameGlyph(spec: CanvasSpec, x: number, y0: number, fill: string): string {
-	const d = spec.mobile ? FLAME_MOBILE : FLAME_DESKTOP;
-	return `<g transform="translate(${x},${y0})"><path d="${d}" fill="${fill}" opacity="0.95"/></g>`;
+/** Balanced streak flame silhouette (viewBox 0 0 24 28) optically
+ * scaled and seated beside the hero streak numeral. */
+const FLAME_MARK =
+	'<path d="M12.8 1.8c.5 4.2-2.2 6.5-3.4 8.5-.7 1.2-1 2.4-.7 3.7-1.5-.9-2.2-2.4-2.1-4.3-2.6 2.1-4.1 5.1-4.1 8.4 0 5.1 4.2 8.7 9.5 8.7s9.5-3.8 9.5-9.1c0-5.4-3.2-10.9-8.7-15.9zm-.8 21.8c-2.6 0-4.5-1.8-4.5-4.3 0-1.9 1-3.3 2.5-4.5.3 1.4 1.1 2.4 2.3 2.9-.4-1.5.1-3.2 1.4-4.6 1.8 1.9 2.8 4 2.8 6.2 0 2.6-1.9 4.3-4.5 4.3z"/>';
+
+function flameGlyph(
+	x: number,
+	baseline: number,
+	height: number,
+	fill: string,
+	anim?: MotionAnim,
+): string {
+	const w = (height * 24) / 28;
+	const y = baseline - height + 1;
+	return `<svg x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${height}" viewBox="0 0 24 28" fill="${fill}" opacity="0.95"${anim ? motionAttrs(anim) : ''}>${FLAME_MARK}</svg>`;
 }
 
 interface GaugeCtx {
@@ -958,99 +1021,99 @@ function gaugeCtx(spec: CanvasSpec, T: Theme, skin: Skin, motion: boolean): Gaug
 	};
 }
 
-/** Streak instrument — label + flame + hero numeral + 'days' +
- * context + 365-day meter. Offsets are relative to the shared
- * `y0` (the instruments' common top). */
+/** Streak instrument — label + balanced flame + unified sans hero
+ * numeral + bound 'days' + honest longest-streak meter + context
+ * caption (matches Contributions' exact bar-then-caption vertical
+ * anatomy on both desktop and mobile). */
 function streakInstrument(ctx: GaugeCtx, x: number, y0: number, st: BandStats): string {
 	const { spec, T, skin, anim } = ctx;
 	const TT = typeTable(spec);
 	const mobile = spec.mobile;
 	let s = '';
-	s += gaugeLabel(spec, x, y0 + (mobile ? 6 : 4), 'CURRENT STREAK', T, {
-		anim: anim('fade', 0.05),
+	s += gaugeLabel(spec, x, y0 + (mobile ? 4 : 2), 'CURRENT STREAK', T, {
+		anim: anim('fade', 0.04),
 	});
-	const numY = y0 + (mobile ? 58 : 68);
-	const numX = x + (mobile ? 32 : 40);
-	s += flameGlyph(spec, x, y0, skin.sem('orange'));
+	const numY = y0 + (mobile ? 44 : 52);
+	const flameH = mobile ? 24 : 30;
+	const flameW = (flameH * 24) / 28;
+	// Use `rise` (translateY only) on nested `<svg>` glyphs — Blink
+	// resolves `transform-box: fill-box` on nested `<svg x y>` against
+	// the outer origin, which caused `scale()` to drift mid-motion.
+	s += flameGlyph(x, numY - 2, flameH, skin.sem('orange'), anim('rise', 0.08));
+	const numX = x + Math.round(flameW) + (mobile ? 8 : 10);
 	const hv = heroValue(st.currentStreak);
+	const heroLs = mobile ? -0.9 : -1.2;
 	s += bandText(spec, 'heroNum', numX, numY, T.fg, hv, {
-		ls: -2,
-		anim: anim('pop', 0.16),
+		ls: heroLs,
+		anim: anim('pop', 0.12),
 	});
-	const unitX = numX + flowWidth(hv, TT.heroNum.size) * 1.1 + SPACE.s6;
+	const unitX = numX + heroNumWidth(hv, TT.heroNum.size, heroLs) + SPACE.s2;
 	s += bandText(spec, 'unit', unitX, numY, T.muted, 'days', {
-		anim: anim('fade', 0.3),
+		anim: anim('fade', 0.2),
 	});
-	const ctxParts = [mobile ? 'consecutive days' : 'consecutive days with commits'];
-	const started = streakStartShort(st.currentStreakStart);
-	if (!mobile && started) ctxParts.push(`since ${started}`);
-	s += bandText(spec, 'caption', x, y0 + (mobile ? 78 : 94), T.faint, ctxParts.join(' · '), {
-		anim: anim('fade', 0.4),
-	});
-	const meterY = y0 + (mobile ? 88 : 108);
+	// Shared bar band aligned with CONTRIBUTIONS (desktop y0+70,
+	// mobile y0+56), followed by the explanatory caption beneath it.
+	const meterY = y0 + (mobile ? 56 : 70);
 	const streak = st.currentStreak ?? null;
 	const longest = st.longestStreak ?? null;
-	// §29.13 R3: the meter's denominator must be defensible — the
-	// streak is measured against the account's OWN longest streak
-	// (progress toward the record), never an arbitrary '365-day
-	// year'. A missing numerator or denominator draws the bare
-	// track and the caption carries the labelled state instead.
+	// §29.13 R3: honest denominator — streak against the account's
+	// own longest streak, never an arbitrary 365-day year.
 	const frac =
 		streak !== null && longest !== null && longest > 0 ? Math.min(1, streak / longest) : null;
-	s += gaugeMeter(spec, x, meterY, 200, 6, frac, skin.sem('orange'), T, ctx.motion, 0.5);
+	const meterW = mobile ? 196 : 152;
+	s += gaugeMeter(spec, x, meterY, meterW, 6, frac, skin.sem('orange'), T, ctx.motion, 0.3);
 	const meterCap =
 		streak === null
 			? 'streak unmeasured'
 			: longest !== null && longest > 0
-				? mobile
-					? `of longest · ${longest.toLocaleString('en-US')}d`
-					: `of longest streak · ${longest.toLocaleString('en-US')}d`
-				: mobile
-					? 'of longest —'
-					: 'of longest streak —';
-	s += bandText(spec, 'caption', x + 208, meterY + 5, T.faint, meterCap, {
-		anim: anim('fade', 0.58),
+				? `of ${longest.toLocaleString('en-US')}d longest`
+				: 'of longest —';
+	s += bandText(spec, 'caption', x + meterW + SPACE.s2, meterY + 5, T.faint, meterCap, {
+		tabular: true,
+		anim: anim('fade', 0.36),
+	});
+	const ctxParts = [mobile ? 'consecutive days' : 'consecutive days with commits'];
+	const started = streakStartShort(st.currentStreakStart);
+	if (started) ctxParts.push(`since ${started}`);
+	s += bandText(spec, 'caption', x, meterY + (mobile ? 18 : 20), T.muted, ctxParts.join(' · '), {
+		anim: anim('fade', 0.4),
 	});
 	return s;
 }
 
-/** Contributions instrument — hero + 'all time' + last-year share
- * meter. Desktop also carries the rank ring on the right. */
+/** Contributions instrument — unified sans hero + bound 'all time' +
+ * last-year share meter + caption on the exact same vertical band as
+ * Streak. Desktop pairs with the dedicated GITHUB RANK column. */
 function contributionsInstrument(ctx: GaugeCtx, x: number, y0: number, st: BandStats): string {
 	const { spec, T, skin, anim } = ctx;
 	const TT = typeTable(spec);
 	const mobile = spec.mobile;
 	let s = '';
-	// mobile offsets continue below the stacked streak instrument —
-	// the §29.13 R4 input lines added a row, so the block packs
-	// tighter to hold the C1 mobile budget (surface ≤ 328px)
-	const base = mobile ? y0 + 56 : y0;
-	s += gaugeLabel(spec, x, base + (mobile ? 58 : 4), 'CONTRIBUTIONS', T, {
-		anim: anim('fade', 0.1),
+	// Mobile inter-section separation: Streak ends at y0+74 (+4
+	// descender = y0+78); Contributions kicker sits at y0+100
+	// (cap-top ~y0+90 -> 16px+ clear inter-section air vs 10px
+	// intra-section gap, restoring Gestalt proximity).
+	const base = mobile ? y0 + 96 : y0;
+	s += gaugeLabel(spec, x, base + (mobile ? 4 : 2), 'CONTRIBUTIONS', T, {
+		anim: anim('fade', 0.08),
 	});
-	const numY = base + (mobile ? 104 : 68);
+	const numY = base + (mobile ? 44 : 52);
 	const hv = heroValue(st.totalContributions);
+	const heroLs = mobile ? -0.9 : -1.2;
 	s += bandText(spec, 'heroNum', x, numY, T.fg, hv, {
-		ls: -2,
-		anim: anim('pop', 0.22),
+		ls: heroLs,
+		anim: anim('pop', 0.16),
 	});
-	const unitX = x + flowWidth(hv, TT.heroNum.size) * 1.1 + SPACE.s6;
+	const unitX = x + heroNumWidth(hv, TT.heroNum.size, heroLs) + SPACE.s2;
 	s += bandText(spec, 'unit', unitX, numY, T.muted, 'all time', {
-		anim: anim('fade', 0.34),
+		anim: anim('fade', 0.24),
 	});
-	// desktop meter sits 2px higher so the share caption's baseline
-	// aligns with the first rank-input line without grazing the bar
-	const meterY = base + (mobile ? 114 : 90);
+	const meterY = base + (mobile ? 56 : 70);
 	const y1 = st.contributionsY1 ?? null;
 	const shareFrac =
 		y1 !== null && st.totalContributions !== null && st.totalContributions > 0
 			? y1 / st.totalContributions
 			: null;
-	// §29.13 R3: this IS a true proportion (last-year window over the
-	// all-time total), so the caption binds numerator + denominator +
-	// unit explicitly — 'N last year · P% of all-time'. An
-	// unmeasured numerator keeps the dash but stays labelled; an
-	// unmeasurable share says 'share —' rather than implying 0%.
 	const sharePct = shareFrac !== null ? (shareFrac * 100).toFixed(1) : null;
 	const shareCap =
 		y1 === null
@@ -1058,91 +1121,76 @@ function contributionsInstrument(ctx: GaugeCtx, x: number, y0: number, st: BandS
 				? '— last year'
 				: '— in last year'
 			: sharePct !== null
-				? mobile
-					? `${y1.toLocaleString('en-US')} last year · ${sharePct}% of all-time`
-					: `${y1.toLocaleString('en-US')} in last year · ${sharePct}% of all-time`
-				: mobile
-					? `${y1.toLocaleString('en-US')} last year · share —`
-					: `${y1.toLocaleString('en-US')} in last year · share —`;
+				? `${y1.toLocaleString('en-US')} last year · ${sharePct}% of all-time`
+				: `${y1.toLocaleString('en-US')} last year · share —`;
 	s += gaugeMeter(
 		spec,
 		x,
 		meterY,
-		mobile ? 240 : 232,
+		mobile ? 236 : 244,
 		6,
 		shareFrac,
 		skin.sem('accent'),
 		T,
 		ctx.motion,
-		0.56,
+		0.34,
 	);
-	// desktop: the caption shares its baseline with the first input
-	// line (x-disjoint columns) so the stack stays inside the
-	// instrument's bottom air before the detail rule
-	s += bandText(spec, 'caption', x, meterY + 18, T.faint, shareCap, {
-		anim: anim('fade', 0.64),
+	s += bandText(spec, 'caption', x, meterY + (mobile ? 18 : 20), T.muted, shareCap, {
+		tabular: true,
+		anim: anim('fade', 0.42),
 	});
 
 	if (!mobile) {
-		// rank instrument — right column of the contributions
-		// instrument (§29.13 R4): the arc sweeps the percentile, the
-		// level sits inside the ring, and the population + the
-		// model's measured inputs are bound on the caption stack —
-		// 'of all-time model inputs' names WHAT is compared, the
-		// two enumeration lines name WHICH fields the weighted
-		// score consumes (snapshot rank.inputs, contract §3.1).
-		const rcx = spec.width - spec.margin - 40; // 736
-		const rcy = y0 + 38; // 62
+		// Dedicated GITHUB RANK instrument column (x = 596..776) —
+		// separated by a quiet vertical hairline at x = 582 that aligns
+		// with the participated-scope divider in the bottom strip.
+		// Context sits BESIDE the ring (never piled beneath it to crash
+		// into the bottom rule, §29.15 item 2). Arc sweeps achieved
+		// standing `1 - percentile/100` (higher rank = fuller arc,
+		// matching vendored calculateRank).
+		const divX = 582;
+		s += `<line x1="${divX}" y1="${y0 - 2}" x2="${divX}" y2="${y0 + 94}" stroke="${T.line}" opacity="0.55"${mAttr(ctx.motion, 'fade', 0.26)}/>`;
+		const rx = 596;
+		s += gaugeLabel(spec, rx, y0 + 2, 'GITHUB RANK', T, {
+			anim: anim('fade', 0.14),
+		});
+		const rcx = rx + 26; // 622
+		const rcy = y0 + 54; // 78
 		const pct = st.rankPercentile ?? null;
-		const frac = pct !== null ? Math.min(1, Math.max(0, pct / 100)) : null;
-		s += rankRing(rcx, rcy, 26, 5, frac, skin.sem('purple'), T, ctx.motion, 0.6);
+		const frac = pct !== null ? Math.min(1, Math.max(0, 1 - pct / 100)) : null;
+		s += rankRing(rcx, rcy, 23, 5, frac, skin.sem('purple'), T, ctx.motion, 0.32);
 		s += bandText(spec, 'strong', rcx, rcy + 5, T.fg, st.rankLevel ?? '—', {
 			anchor: 'middle',
 			weight: 800,
-			anim: anim('pop', 1.0),
+			anim: anim('pop', 0.56),
+		});
+		const tx = rcx + 34; // 656
+		const standTxt =
+			pct !== null ? `Top ${pct.toFixed(1)}%` : st.rankLevel ? `Rank ${st.rankLevel}` : 'rank —';
+		s += bandText(spec, 'strong', tx, rcy - 7, T.fg, standTxt, {
+			tabular: true,
+			anim: anim('fade', 0.6),
+		});
+		s += bandText(spec, 'caption', tx, rcy + 10, T.muted, 'all-time model', {
+			anim: anim('fade', 0.64),
 		});
 		s += bandText(
 			spec,
-			'label',
-			rcx,
-			rcy + 26 + 16,
-			T.fg,
-			pct !== null ? `${pct.toFixed(1)} percentile` : 'percentile —',
-			{ anchor: 'middle', weight: 700, anim: anim('fade', 1.05) },
+			'caption',
+			tx,
+			rcy + 26,
+			T.faint,
+			st.rankInputs ? '7 activity metrics' : 'inputs unmeasured',
+			{ anim: anim('fade', 0.68) },
 		);
-		const right = spec.width - spec.margin;
-		s += bandText(spec, 'caption', right, rcy + 56, T.faint, 'of all-time model inputs', {
-			anchor: 'end',
-			anim: anim('fade', 1.08),
-		});
-		// input enumeration — two balanced lines that stay inside
-		// the caption column; 'inputs unmeasured' replaces them
-		// honestly when the snapshot carried no rank inputs
-		const inputs = st.rankInputs;
-		if (inputs) {
-			s += bandText(spec, 'caption', right, rcy + 70, T.faint, 'commits·PRs·issues', {
-				anchor: 'end',
-				anim: anim('fade', 1.1),
-			});
-			s += bandText(spec, 'caption', right, rcy + 86, T.faint, 'reviews·repos·stars·followers', {
-				anchor: 'end',
-				anim: anim('fade', 1.12),
-			});
-		} else {
-			s += bandText(spec, 'caption', right, rcy + 70, T.faint, 'inputs unmeasured', {
-				anchor: 'end',
-				anim: anim('fade', 1.1),
-			});
-		}
 	}
 	return s;
 }
 
-/** VITALS body — proposal L composition: two hero instruments,
- * the rank ring, then the hairline detail strip (bound
- * number+unit stats + the scope muted line).
- * `y0` is the shared instrument top (SPACE.s6 desktop /
- * SPACE.s4 mobile for the standalone surface). */
+/** VITALS body — §29.15: unified sans-serif + tabular numerals,
+ * balanced streak/contributions/rank instruments, and icon-led
+ * metric cells (commits / PRs / issues / stars owned + axis-aligned
+ * participated scope). */
 function vitalsBody(
 	spec: CanvasSpec,
 	y0: number,
@@ -1154,171 +1202,242 @@ function vitalsBody(
 	const ctx = gaugeCtx(spec, T, skin, motion);
 	const TT = typeTable(spec);
 	const m = spec.margin;
+	const right = spec.width - spec.margin;
 	let s = '';
 
 	if (!spec.mobile) {
 		s += streakInstrument(ctx, m, y0, st);
-		s += contributionsInstrument(ctx, gridX(spec, 6), y0, st);
+		s += contributionsInstrument(ctx, 296, y0, st);
 
-		// detail strip — hairline + three bound number+unit stat
-		// cells on a 172px pitch (§29.13 R5 tightened it from 200 so
-		// the merged stars clause can carry BOTH figures), then the
-		// participated scope as ONE muted phrase on the label row
-		// (Issue #1264: never a second metric lane). The merged
-		// clause keeps owned and participated stars bound to their
-		// scopes in a single phrase even when `fitFlow` has to
-		// ellipsise the tail.
-		const ruleY = y0 + 128; // 152
-		const right = spec.width - spec.margin;
-		const cells: { v: number | null; unit: string; color: string }[] = [
-			{ v: st.totalCommits, unit: 'commits', color: skin.sem('accent') },
-			{ v: st.totalPRs, unit: 'PRs', color: skin.sem('purple') },
-			{ v: st.totalIssues, unit: 'issues', color: skin.sem('green') },
+		// Hairline + 4 icon-led primary metric cells + axis-aligned
+		// participated scope (shares x=582 vertical axis with GITHUB RANK).
+		const ruleY = y0 + 108; // 132
+		const numY = ruleY + 26; // 156
+		const unitY = ruleY + 44; // 174
+		const cells: { v: number | null; unit: string; icon: IconName; color: string; x: number }[] = [
+			{ v: st.totalCommits, unit: 'commits', icon: 'commit', color: skin.sem('accent'), x: m },
+			{ v: st.totalPRs, unit: 'PRs', icon: 'pr', color: skin.sem('purple'), x: 168 },
+			{ v: st.totalIssues, unit: 'issues', icon: 'issue', color: skin.sem('green'), x: 304 },
+			{ v: st.totalStars, unit: 'stars owned', icon: 'star', color: skin.sem('orange'), x: 436 },
 		];
-		s += `<line x1="${m}" y1="${ruleY}" x2="${right}" y2="${ruleY}" stroke="${T.line}" opacity="0.7"${mAttr(motion, 'fade', 0.5)}/>`;
+		s += `<line x1="${m}" y1="${ruleY}" x2="${right}" y2="${ruleY}" stroke="${T.line}" opacity="0.7"${mAttr(motion, 'fade', 0.46)}/>`;
 		cells.forEach((c, i) => {
-			const x = m + i * 172;
-			const d = 0.56 + i * 0.05;
-			s += `<circle cx="${(x + 4).toFixed(1)}" cy="${(ruleY + 10).toFixed(1)}" r="3.5" fill="${c.color}"${mAttr(motion, 'pop', d)}/>`;
+			const d = 0.5 + i * 0.05;
+			s += iconGlyph(
+				c.icon,
+				c.x,
+				iconCenterY(numY, TT.detail.size),
+				ICON.sm + 1,
+				c.color,
+				ctx.anim('rise', d),
+			);
 			s += bandText(
 				spec,
 				'detail',
-				x + 14,
-				ruleY + 16,
+				c.x + 21,
+				numY,
 				c.v === null || c.v === undefined ? T.faint : T.fg,
 				heroValue(c.v),
-				{ anim: ctx.anim('pop', d) },
+				{ anim: ctx.anim('rise', d) },
 			);
-			s += bandText(spec, 'caption', x + 14, ruleY + 34, T.faint, c.unit, {
+			s += bandText(spec, 'caption', c.x + 21, unitY, T.faint, c.unit, {
 				weight: 500,
 				anim: ctx.anim('fade', d + 0.04),
 			});
 		});
-		// stars scope muted phrase — measured parts only, never a
-		// zero; reservation keeps it clear of the last cell. §29.13
-		// R5: the desktop strip now binds BOTH star figures —
-		// 'N stars owned' (own repos) · 'M across K contributed
-		// repos' (participated scope) — the second 'stars' is
-		// elided because the owned clause already carries the unit
-		// (same convention as the mobile footnote).
+
 		const partRepos = st.participatedRepos ?? null;
 		const partStars = st.participatedStars ?? null;
-		const totalStars = st.totalStars ?? null;
-		const phraseParts: string[] = [];
-		if (totalStars !== null) {
-			phraseParts.push(`${totalStars.toLocaleString('en-US')} stars owned`);
-		}
-		if (partRepos !== null && partStars !== null) {
-			phraseParts.push(
-				`${partStars.toLocaleString('en-US')} across ${partRepos.toLocaleString('en-US')} contributed repos`,
+		if (partStars !== null || partRepos !== null) {
+			const divX = 582;
+			const px = 596;
+			s += `<line x1="${divX}" y1="${ruleY + 10}" x2="${divX}" y2="${unitY + 2}" stroke="${T.line}" opacity="0.45"${mAttr(motion, 'fade', 0.66)}/>`;
+			s += iconGlyph(
+				'repo',
+				px,
+				iconCenterY(numY, TT.detail.size),
+				ICON.sm,
+				T.muted,
+				ctx.anim('rise', 0.68),
 			);
-		} else {
-			if (partRepos !== null) {
-				phraseParts.push(`${partRepos.toLocaleString('en-US')} contributed repos`);
-			}
 			if (partStars !== null) {
-				phraseParts.push(`${partStars.toLocaleString('en-US')} stars across contributed repos`);
+				const starNum = partStars.toLocaleString('en-US');
+				s += bandText(spec, 'detail', px + 20, numY, T.muted, starNum, {
+					anim: ctx.anim('rise', 0.68),
+				});
+				const starUnitX = px + 20 + flowWidth(starNum, TT.detail.size) + 6;
+				s += bandText(spec, 'caption', starUnitX, numY, T.faint, 'stars', {
+					weight: 500,
+					anim: ctx.anim('fade', 0.7),
+				});
+				const scopeCap =
+					partRepos !== null
+						? `across ${partRepos.toLocaleString('en-US')} contributed repos`
+						: 'across contributed repos';
+				s += bandText(spec, 'caption', px + 20, unitY, T.faint, scopeCap, {
+					weight: 500,
+					anim: ctx.anim('fade', 0.72),
+				});
+			} else if (partRepos !== null) {
+				s += bandText(spec, 'detail', px + 20, numY, T.muted, partRepos.toLocaleString('en-US'), {
+					anim: ctx.anim('rise', 0.68),
+				});
+				s += bandText(spec, 'caption', px + 20, unitY, T.faint, 'contributed repos', {
+					weight: 500,
+					anim: ctx.anim('fade', 0.72),
+				});
 			}
 		}
-		if (phraseParts.length > 0) {
-			const last = cells[cells.length - 1];
-			const lastX = m + (cells.length - 1) * 172;
-			const lastW = Math.max(
-				flowWidth(heroValue(last.v), TT.detail.size),
-				flowWidth(last.unit, TT.caption.size),
-			);
-			const avail = right - (lastX + 14 + lastW) - SPACE.s2;
-			const phrase = phraseParts.join(' · ');
-			const txt =
-				flowWidth(phrase, TT.caption.size) <= avail
-					? phrase
-					: fitFlow(phrase, avail, TT.caption.size);
-			s += bandText(spec, 'caption', right, ruleY + 34, T.faint, txt, {
-				anchor: 'end',
-				weight: 500,
-				anim: ctx.anim('fade', 0.85),
-			});
-		}
-		return { svg: s, bottom: ruleY + 36 };
+		return { svg: s, bottom: unitY + 10 };
 	}
 
-	// ---- mobile: stacked instruments + rank row + stats line ----
+	// ---- mobile: stacked instruments + clean 2-line rank + 2×2 icon grid ----
 	s += streakInstrument(ctx, m, y0, st);
 	s += contributionsInstrument(ctx, m, y0, st);
 
-	// rank row — hairline + compact ring + bound context stack
-	// (§29.13 R4): percentile, population, then the model's measured
-	// inputs on two caption lines, same contract as desktop
-	const ruleY = y0 + 198; // 214
-	const rcx = m + 22; // 38
-	const rcy = ruleY + 32; // 246
+	// Rank row — hairline + compact ring + 2 concise lines beside it
+	const ruleY = y0 + 184; // 200
+	const rcx = m + 20; // 36
+	const rcy = ruleY + 25; // 225
 	const pct = st.rankPercentile ?? null;
-	const frac = pct !== null ? Math.min(1, Math.max(0, pct / 100)) : null;
-	s += `<line x1="${m}" y1="${ruleY}" x2="${spec.width - spec.margin}" y2="${ruleY}" stroke="${T.line}" opacity="0.7"${mAttr(motion, 'fade', 0.5)}/>`;
-	s += rankRing(rcx, rcy, 18, 4, frac, skin.sem('purple'), T, motion, 0.6);
+	const frac = pct !== null ? Math.min(1, Math.max(0, 1 - pct / 100)) : null;
+	s += `<line x1="${m}" y1="${ruleY}" x2="${right}" y2="${ruleY}" stroke="${T.line}" opacity="0.7"${mAttr(motion, 'fade', 0.42)}/>`;
+	s += rankRing(rcx, rcy, 18, 4, frac, skin.sem('purple'), T, motion, 0.44);
 	s += bandText(spec, 'label', rcx, rcy + 4, T.fg, st.rankLevel ?? '—', {
 		anchor: 'middle',
 		weight: 800,
-		anim: ctx.anim('pop', 1.0),
+		anim: ctx.anim('pop', 0.62),
 	});
-	const rankX = rcx + 30; // 68
+	const rankX = rcx + 28; // 64
 	const lvl = st.rankLevel ?? null;
-	// the ring already carries the level glyph — the text line binds
-	// only the percentile so 'B+' is never printed twice; an
-	// unmeasured rank says 'rank —', never a bare dash (R6)
-	const l1 =
-		pct !== null ? `${pct.toFixed(1)} percentile` : lvl !== null ? `rank ${lvl}` : 'rank —';
-	s += bandText(spec, 'label', rankX, rcy - 4, T.fg, l1, {
+	const headTxt =
+		pct !== null
+			? `Top ${pct.toFixed(1)}% · GitHub Rank`
+			: lvl !== null
+				? `Rank ${lvl} · GitHub Rank`
+				: 'rank — · GitHub Rank';
+	s += bandText(spec, 'label', rankX, rcy - 4, T.fg, headTxt, {
 		weight: 700,
-		anim: ctx.anim('fade', 1.02),
+		tabular: true,
+		anim: ctx.anim('fade', 0.64),
 	});
-	s += bandText(spec, 'caption', rankX, rcy + 12, T.faint, 'of all-time model inputs', {
-		anim: ctx.anim('fade', 1.06),
+	const subTxt = st.rankInputs
+		? 'all-time model · 7 activity metrics'
+		: 'all-time model · inputs unmeasured';
+	s += bandText(spec, 'caption', rankX, rcy + 14, T.muted, subTxt, {
+		anim: ctx.anim('fade', 0.68),
 	});
-	if (st.rankInputs) {
-		s += bandText(spec, 'caption', rankX, rcy + 26, T.faint, 'commits·PRs·issues', {
-			anim: ctx.anim('fade', 1.08),
-		});
-		s += bandText(spec, 'caption', rankX, rcy + 40, T.faint, 'reviews·repos·stars·followers', {
-			anim: ctx.anim('fade', 1.1),
-		});
-	} else {
-		s += bandText(spec, 'caption', rankX, rcy + 26, T.faint, 'inputs unmeasured', {
-			anim: ctx.anim('fade', 1.08),
-		});
-	}
 
-	// stats line — bound number+unit phrases in one strong row
-	const statsY = rcy + 52; // 298
-	const parts = [
-		`${heroValue(st.totalCommits)} commits`,
-		`${heroValue(st.totalPRs)} PRs`,
-		`${heroValue(st.totalIssues)} issues`,
-		`${heroValue(st.participatedRepos)} repos`,
+	// 2×2 icon-led primary metrics grid + participated scope row
+	const gridRuleY = rcy + 26; // 248
+	s += `<line x1="${m}" y1="${gridRuleY}" x2="${right}" y2="${gridRuleY}" stroke="${T.line}" opacity="0.45"${mAttr(motion, 'fade', 0.68)}/>`;
+	const col2X = m + 188; // 204
+	const mCells: {
+		v: number | null;
+		unit: string;
+		icon: IconName;
+		color: string;
+		x: number;
+		y: number;
+	}[] = [
+		{
+			v: st.totalCommits,
+			unit: 'commits',
+			icon: 'commit',
+			color: skin.sem('accent'),
+			x: m,
+			y: gridRuleY + 20,
+		},
+		{
+			v: st.totalPRs,
+			unit: 'PRs',
+			icon: 'pr',
+			color: skin.sem('purple'),
+			x: col2X,
+			y: gridRuleY + 20,
+		},
+		{
+			v: st.totalIssues,
+			unit: 'issues',
+			icon: 'issue',
+			color: skin.sem('green'),
+			x: m,
+			y: gridRuleY + 41,
+		},
+		{
+			v: st.totalStars,
+			unit: 'stars owned',
+			icon: 'star',
+			color: skin.sem('orange'),
+			x: col2X,
+			y: gridRuleY + 41,
+		},
 	];
-	s += bandText(spec, 'label', m, statsY, T.fg, parts.join(' · '), {
-		weight: 600,
-		anim: ctx.anim('rise', 0.7),
+	mCells.forEach((c, i) => {
+		const d = 0.7 + i * 0.04;
+		s += iconGlyph(
+			c.icon,
+			c.x,
+			iconCenterY(c.y, TT.label.size),
+			ICON.sm,
+			c.color,
+			ctx.anim('rise', d),
+		);
+		const val = heroValue(c.v);
+		s += bandText(spec, 'label', c.x + 19, c.y, c.v === null ? T.faint : T.fg, val, {
+			weight: 700,
+			tabular: true,
+			anim: ctx.anim('rise', d),
+		});
+		const ux = c.x + 19 + flowWidth(val, TT.label.size) + 4;
+		s += bandText(spec, 'caption', ux, c.y, T.faint, c.unit, {
+			anim: ctx.anim('fade', d + 0.03),
+		});
 	});
 
-	// owned + participated stars footnote — measured parts only,
-	// owned first (the mobile mock's order)
-	const footParts: string[] = [];
-	const totalStars = st.totalStars ?? null;
 	const partStars = st.participatedStars ?? null;
 	const partRepos = st.participatedRepos ?? null;
-	if (totalStars !== null) footParts.push(`${totalStars.toLocaleString('en-US')} stars owned`);
-	if (partStars !== null) {
-		footParts.push(`${partStars.toLocaleString('en-US')} across contributed repos`);
-	} else if (partRepos !== null) {
-		footParts.push(`${partRepos.toLocaleString('en-US')} contributed repos`);
-	}
-	let bottom = statsY + 8;
-	if (footParts.length > 0) {
-		const footY = statsY + 18; // 314
-		s += bandText(spec, 'caption', m, footY, T.faint, footParts.join(' · '), {
-			anim: ctx.anim('fade', 0.9),
-		});
+	let bottom = gridRuleY + 48;
+	if (partStars !== null || partRepos !== null) {
+		const footY = gridRuleY + 60; // 311
+		s += iconGlyph(
+			'repo',
+			m,
+			iconCenterY(footY, TT.caption.size),
+			ICON.xs + 1,
+			T.muted,
+			ctx.anim('rise', 0.86),
+		);
+		if (partStars !== null) {
+			// Match desktop's exact typographic weight: bold secondary
+			// numeral followed by muted scope label.
+			const starNum = partStars.toLocaleString('en-US');
+			s += bandText(spec, 'caption', m + 19, footY, T.muted, starNum, {
+				weight: 700,
+				tabular: true,
+				anim: ctx.anim('fade', 0.86),
+			});
+			const restX = m + 19 + flowWidth(starNum, TT.caption.size) + 5;
+			const restTxt =
+				partRepos !== null
+					? `stars across ${partRepos.toLocaleString('en-US')} contributed repos`
+					: 'stars across contributed repos';
+			s += bandText(spec, 'caption', restX, footY, T.faint, restTxt, {
+				tabular: true,
+				anim: ctx.anim('fade', 0.88),
+			});
+		} else if (partRepos !== null) {
+			const repoNum = partRepos.toLocaleString('en-US');
+			s += bandText(spec, 'caption', m + 19, footY, T.muted, repoNum, {
+				weight: 700,
+				tabular: true,
+				anim: ctx.anim('fade', 0.86),
+			});
+			const restX = m + 19 + flowWidth(repoNum, TT.caption.size) + 5;
+			s += bandText(spec, 'caption', restX, footY, T.faint, 'contributed repos', {
+				anim: ctx.anim('fade', 0.88),
+			});
+		}
 		bottom = footY + 4;
 	}
 	return { svg: s, bottom: snap(spec, bottom) };
@@ -1384,19 +1503,16 @@ function langLegend(
 			lx = x;
 			ly = snap(spec, ly + TT.label.lh + 2);
 		}
-		const a = motion ? { role: 'rise' as const, delay: delay + 0.3 + i * 0.05 } : undefined;
-		s += `<circle cx="${(lx + 3).toFixed(1)}" cy="${(ly - TT.label.size * 0.32).toFixed(1)}" r="3.5" fill="${r.swatch}"${r.name === 'Other' ? ' opacity="0.55"' : ''}${a ? motionAttrs(a) : ''}/>`;
-		s += bandText(spec, 'label', lx + 12, ly, T.muted, txt, { anim: a });
+		const a = motion ? { role: 'rise' as const, delay: delay + 0.24 + i * 0.04 } : undefined;
+		s += `<circle cx="${(lx + 3).toFixed(1)}" cy="${iconCenterY(ly, TT.label.size).toFixed(1)}" r="3.5" fill="${r.swatch}"${r.name === 'Other' ? ' opacity="0.55"' : ''}${a ? motionAttrs(a) : ''}/>`;
+		s += bandText(spec, 'label', lx + 12, ly, T.muted, txt, { tabular: true, anim: a });
 		lx += itemW;
 	});
-	// glyph bottom, not the line box — the footer baseline may sit
-	// inside the row's leading without touching the letters
 	return { svg: s, bottom: snap(spec, ly + 6) };
 }
 
-/** Mobile legend — items flow left-to-right but wrap after two
- * items per row (the approved re-grid keeps every scope's legend
- * inside two baselines). */
+/** Mobile legend — crisp 2-column grid (col 0 at `x`, col 1 at
+ * `x + 188`) so swatches align vertically across all three scopes. */
 function langLegendMobile(
 	spec: CanvasSpec,
 	x: number,
@@ -1408,35 +1524,29 @@ function langLegendMobile(
 	delay: number,
 ): { svg: string; bottom: number } {
 	const TT = typeTable(spec);
+	const colW = Math.floor(maxW / 2);
 	let s = '';
 	let ly = y;
 	for (let start = 0; start < rows.length; start += 2) {
 		const chunk = rows.slice(start, start + 2);
-		let lx = x;
 		chunk.forEach((r, j) => {
 			const i = start + j;
+			const lx = x + j * colW;
 			const txt = `${r.name} ${r.pct.toFixed(1)}%`;
-			const itemW = 11 + flowWidth(txt, TT.label.size) + 14;
-			if (lx > x && lx + itemW > x + maxW) {
-				lx = x;
-				ly = snap(spec, ly + 16);
-			}
-			const a = motion ? { role: 'rise' as const, delay: delay + 0.3 + i * 0.05 } : undefined;
-			s += `<circle cx="${(lx + 3).toFixed(1)}" cy="${(ly - TT.label.size * 0.32).toFixed(1)}" r="3" fill="${r.swatch}"${r.name === 'Other' ? ' opacity="0.55"' : ''}${a ? motionAttrs(a) : ''}/>`;
-			s += bandText(spec, 'label', lx + 11, ly, T.muted, txt, { anim: a });
-			lx += itemW;
+			const a = motion ? { role: 'rise' as const, delay: delay + 0.24 + i * 0.04 } : undefined;
+			s += `<circle cx="${(lx + 3).toFixed(1)}" cy="${iconCenterY(ly, TT.label.size).toFixed(1)}" r="3" fill="${r.swatch}"${r.name === 'Other' ? ' opacity="0.55"' : ''}${a ? motionAttrs(a) : ''}/>`;
+			s += bandText(spec, 'label', lx + 11, ly, T.muted, txt, { tabular: true, anim: a });
 		});
 		ly = snap(spec, ly + 16);
 	}
 	return { svg: s, bottom: ly };
 }
 
-/** TOP LANGUAGES body — proposal L: each measured scope is one
- * band — scope label, thick segmented hue bar on a track,
- * dot+name+share legend row — stacked ALL → OWNED → PARTICIPATED.
- * The 400px re-grid puts the label above a full-width bar and wraps
- * the legend two items per row. An unmeasured scope renders
- * nothing rather than a fake zero. */
+/** TOP LANGUAGES body — three scope bands (ALL REPOS primary,
+ * OWNED / PARTICIPATED comparison), each a scope label, thick
+ * segmented hue bar on a visible track, and tabular legend row.
+ * Desktop footer sits cleanly below the last legend baseline with
+ * zero overlap (§29.15). */
 function langsBody(
 	spec: CanvasSpec,
 	y0: number,
@@ -1445,17 +1555,18 @@ function langsBody(
 	motion: boolean,
 	delay: number,
 ): { svg: string; bottom: number } {
-	const TT = typeTable(spec);
 	const m = spec.margin;
-	const scopes: { label: string; langs: readonly BandLang[] }[] = [];
+	const scopes: { label: string; langs: readonly BandLang[]; primary: boolean }[] = [];
 	const comb = stats.combinedLangs;
 	const owned = stats.topLangs;
 	const part = stats.participatedLangs;
 	if (comb && comb.length > 0 && owned && owned.length > 0 && part && part.length > 0) {
-		scopes.push({ label: 'ALL REPOS', langs: comb });
+		scopes.push({ label: 'ALL REPOS', langs: comb, primary: true });
 	}
-	if (owned && owned.length > 0) scopes.push({ label: 'OWNED', langs: owned });
-	if (part && part.length > 0) scopes.push({ label: 'PARTICIPATED', langs: part });
+	if (owned && owned.length > 0)
+		scopes.push({ label: 'OWNED', langs: owned, primary: scopes.length === 0 });
+	if (part && part.length > 0)
+		scopes.push({ label: 'PARTICIPATED', langs: part, primary: scopes.length === 0 });
 
 	if (scopes.length === 0) {
 		return {
@@ -1470,55 +1581,58 @@ function langsBody(
 	let s = '';
 
 	if (!spec.mobile) {
-		// scope label column (x24) + bar column (x196 w580, the
-		// approved mock geometry) + legend per scope on a 44px
-		// pitch; the footer caption sits at the mock's y150 and
-		// only drops lower if a legend ever wraps to a second row
-		const bx = m + 172; // 196
-		const bw = spec.width - spec.margin - bx; // 580
+		// Shared x=200 bar left axis with activity-map for a continuous
+		// vertical spine across surfaces.
+		const bx = m + 176; // 200
+		const bw = spec.width - spec.margin - bx; // 576
 		let lastLegendBottom = y0;
 		scopes.forEach((sc, i) => {
 			const rows = langMixRows(sc.langs);
-			const mb = delay + i * 0.15;
-			const barY = y0 + 2 + i * 44;
-			s += gaugeLabel(spec, m, barY + 9, sc.label, T, {
+			const mb = delay + i * 0.14;
+			const barY = y0 + i * 40;
+			const barH = sc.primary ? 12 : 10;
+			s += bandText(spec, 'label', m, barY + barH - 1, sc.primary ? T.fg : T.faint, sc.label, {
 				ls: 1.1,
-				anim: motion ? { role: 'rise', delay: mb - 0.05 } : undefined,
+				weight: 700,
+				anim: motion ? { role: 'rise', delay: Math.max(0, mb - 0.04) } : undefined,
 			});
-			s += langScopeBar(spec, bx, barY, bw, 12, rows, T, motion, mb);
-			const leg = langLegend(spec, bx, barY + 27, bw, rows, T, motion, mb);
+			s += langScopeBar(spec, bx, barY, bw, barH, rows, T, motion, mb);
+			const leg = langLegend(spec, bx, barY + barH + 15, bw, rows, T, motion, mb);
 			s += leg.svg;
 			lastLegendBottom = Math.max(lastLegendBottom, leg.bottom);
 		});
-		const footY = Math.max(y0 + 126, lastLegendBottom + 2); // 150
+		// Clear vertical separation below last legend row (never
+		// overlapping PARTICIPATED's TypeScript swatch/label, §29.15)
+		const footY = snap(spec, lastLegendBottom + 16);
 		s += bandText(spec, 'caption', m, footY, T.faint, FOOTER, {
-			anim: motion ? { role: 'fade', delay: delay + 0.9 } : undefined,
+			anim: motion ? { role: 'fade', delay: delay + 0.65 } : undefined,
 		});
-		return { svg: s, bottom: snap(spec, footY + 2) };
+		return { svg: s, bottom: snap(spec, footY + 4) };
 	}
 
-	// mobile re-grid — label above a full-width bar, legend wraps
-	// two items per row so nothing clips the right margin
-	const barH = 10;
+	// mobile re-grid — primary ALL REPOS slightly emphasized, 2-col
+	// aligned legend beneath each full-width bar
 	let lastLegendBottom = y0;
 	scopes.forEach((sc, i) => {
 		const rows = langMixRows(sc.langs);
-		const mb = delay + i * 0.18;
-		const labelY = y0 + 10 + i * 70;
-		const barY = labelY + 6;
-		s += gaugeLabel(spec, m, labelY, sc.label, T, {
+		const mb = delay + i * 0.14;
+		const labelY = y0 + 8 + i * 64;
+		const barY = labelY + 5;
+		const barH = sc.primary ? 11 : 9;
+		s += bandText(spec, 'label', m, labelY, sc.primary ? T.fg : T.faint, sc.label, {
 			ls: 1.0,
-			anim: motion ? { role: 'rise', delay: mb - 0.05 } : undefined,
+			weight: 700,
+			anim: motion ? { role: 'rise', delay: Math.max(0, mb - 0.04) } : undefined,
 		});
 		const bw = contentWidth(spec);
 		s += langScopeBar(spec, m, barY, bw, barH, rows, T, motion, mb);
-		const leg = langLegendMobile(spec, m, barY + barH + 18, bw, rows, T, motion, mb);
+		const leg = langLegendMobile(spec, m, barY + barH + 14, bw, rows, T, motion, mb);
 		s += leg.svg;
 		lastLegendBottom = Math.max(lastLegendBottom, leg.bottom);
 	});
-	const footY = lastLegendBottom + 8; // mock footer baseline 240
+	const footY = snap(spec, lastLegendBottom + 6);
 	s += bandText(spec, 'caption', m, footY, T.faint, FOOTER, {
-		anim: motion ? { role: 'fade', delay: delay + 0.9 } : undefined,
+		anim: motion ? { role: 'fade', delay: delay + 0.65 } : undefined,
 	});
 	return { svg: s, bottom: snap(spec, footY + 4) };
 }
@@ -1529,7 +1643,7 @@ function langsBody(
 export function renderTopLangsSvg(model: StatsSurfaceModel, opts: { grid?: boolean } = {}): string {
 	const spec = canvasSpec(model.mobile);
 	const skin = skinFor(model.theme);
-	const body = langsBody(spec, spec.mobile ? SPACE.s4 : SPACE.s6, model.stats, skin.T, true, 0.05);
+	const body = langsBody(spec, SPACE.s4, model.stats, skin.T, true, 0.04);
 	return statsSurfaceShell(model, body.svg, body.bottom, opts);
 }
 
@@ -1611,7 +1725,7 @@ function pulseBuckets(model: Band2Model): readonly number[] {
 
 /** LAST 72 HOURS pulse — 24 bucket bars on a baseline; zero buckets
  * draw a faint stub so silence reads as silence, the peak bucket
- * carries an orange dot (the header caption names the count). */
+ * carries an orange dot (the module's own header names the peak). */
 function pulseStrip(
 	ctx: GaugeCtx,
 	x: number,
@@ -1623,42 +1737,43 @@ function pulseStrip(
 	const mobile = spec.mobile;
 	const buckets = pulseBuckets(model);
 	const peak = Math.max(0, ...buckets);
-	const maxH = mobile ? 40 : 52;
-	const baseY = snap(spec, plotY + (mobile ? 36 : 46));
+	const maxH = mobile ? 34 : 44;
+	const baseY = snap(spec, plotY + (mobile ? 34 : 48));
 	const pitch = w / 24;
 	let s = '';
 	buckets.forEach((c, i) => {
 		const bx = x + i * pitch + (mobile ? 0.5 : 1);
 		const bw = pitch - (mobile ? 1 : 2);
 		if (c === 0) {
-			s += `<rect x="${bx.toFixed(1)}" y="${(baseY - 2).toFixed(1)}" width="${bw.toFixed(1)}" height="2" rx="1" fill="${T.faint}" opacity="0.5"${mAttr(motion, 'fade', 0.7 + i * 0.004)}/>`;
+			s += `<rect x="${bx.toFixed(1)}" y="${(baseY - 2).toFixed(1)}" width="${bw.toFixed(1)}" height="2" rx="1" fill="${T.faint}" opacity="0.45"${mAttr(motion, 'fade', 0.6 + i * 0.004)}/>`;
 			return;
 		}
-		const h = maxH * (c / peak);
-		const op = (0.18 + 0.62 * (c / peak)).toFixed(3);
-		s += `<rect x="${bx.toFixed(1)}" y="${(baseY - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="${skin.sem('accent')}" opacity="${op}"${mAttr(motion, 'drawy', 0.7 + Math.min(0.2, i * 0.008))}/>`;
+		const h = Math.max(4, maxH * (c / peak));
+		const op = (0.34 + 0.6 * (c / peak)).toFixed(3);
+		s += `<rect x="${bx.toFixed(1)}" y="${(baseY - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="${skin.sem('accent')}" opacity="${op}"${mAttr(motion, 'drawy', 0.6 + Math.min(0.22, i * 0.009))}/>`;
 	});
-	s += `<line x1="${x}" y1="${baseY}" x2="${x + w}" y2="${baseY}" stroke="${T.faint}"${mAttr(motion, 'fade', 0.66)}/>`;
+	s += `<line x1="${x}" y1="${baseY}" x2="${x + w}" y2="${baseY}" stroke="${T.faint}" opacity="0.7"${mAttr(motion, 'fade', 0.58)}/>`;
 	if (peak > 0) {
 		const pi = buckets.indexOf(peak);
 		const px = x + pi * pitch + pitch / 2;
-		s += `<circle cx="${px.toFixed(1)}" cy="${(baseY - maxH - 5).toFixed(1)}" r="${mobile ? 2.5 : 3}" fill="${skin.sem('orange')}"${mAttr(motion, 'pop', 0.9)}/>`;
+		s += `<circle cx="${px.toFixed(1)}" cy="${(baseY - maxH - 5).toFixed(1)}" r="${mobile ? 2.5 : 3}" fill="${skin.sem('orange')}"${mAttr(motion, 'pop', 0.86)}/>`;
 	}
-	s += bandText(spec, 'caption', x, baseY + 16, T.faint, '72h ago', {
-		anim: motion ? { role: 'fade', delay: 0.78 } : undefined,
+	const axisY = baseY + (mobile ? 14 : 15);
+	s += bandText(spec, 'caption', x, axisY, T.faint, '72h ago', {
+		anim: motion ? { role: 'fade', delay: 0.72 } : undefined,
 	});
-	s += bandText(spec, 'caption', x + w, baseY + 16, T.faint, 'now', {
+	s += bandText(spec, 'caption', x + w, axisY, T.faint, 'now', {
 		anchor: 'end',
-		anim: motion ? { role: 'fade', delay: 0.78 } : undefined,
+		anim: motion ? { role: 'fade', delay: 0.72 } : undefined,
 	});
-	// mobile tail pad 10 (was 14) keeps the stacked re-grid inside
-	// the C1 mobile ceiling — the caption baseline still clears
-	// the baseline rule by a full grid step
-	return { svg: s, bottom: snap(spec, baseY + (mobile ? 10 : 20)) };
+	// True bottom clears the '72h ago' / 'now' descenders on both
+	// canvases so the mobile hairline can never slice RECENT EVENTS.
+	return { svg: s, bottom: snap(spec, axisY + (mobile ? 4 : 6)) };
 }
 
-/** RECENT EVENTS ledger — collapsed runs, verb + repo + absolute
- * stamp per row, '+N more in window' keeps the tail honest. */
+/** RECENT EVENTS ledger — collapsed runs with semantic 12px
+ * event-type icons (colored mark, neutral ink verb per P2/C6),
+ * repo name, and tabular absolute JST stamp. */
 function eventsLedger(
 	ctx: GaugeCtx,
 	x: number,
@@ -1666,7 +1781,7 @@ function eventsLedger(
 	w: number,
 	model: Band2Model,
 ): { svg: string; bottom: number } {
-	const { spec, T, motion } = ctx;
+	const { spec, T, skin, motion } = ctx;
 	const TT = typeTable(spec);
 	const mobile = spec.mobile;
 	if (model.feed72.length === 0) {
@@ -1688,22 +1803,27 @@ function eventsLedger(
 	const runs = eventRuns(model);
 	const maxRows = mobile ? 4 : 5;
 	const shown = runs.slice(0, maxRows);
-	// mobile pitch 16 (was 18): the 13px ledger still keeps ~3px of
-	// air between descender and next ascender, and the reclaimed
-	// height pays for the module-separation rule the audit required
 	const pitch = mobile ? 16 : 20;
 	const firstBaseline = snap(spec, headY + (mobile ? 16 : 20));
 	let s = '';
 	shown.forEach((r, i) => {
 		const ry = firstBaseline + i * pitch;
-		const a = motion ? { role: 'rise' as const, delay: 0.8 + i * 0.06 } : undefined;
+		const a = motion ? { role: 'rise' as const, delay: 0.64 + i * 0.05 } : undefined;
 		const verb =
 			r.count > 1
 				? `${r.count} ${EVENT_NOUN[r.type] ?? EVENT_FALLBACK_NOUN}`
 				: (EVENT_VERB[r.type] ?? EVENT_FALLBACK_VERB);
-		const stampW = mobile ? 120 : 110;
-		const repoX = x + (mobile ? 96 : 90);
-		let row = bandText(spec, 'label', x, ry, T.fg, verb, { weight: 600 });
+		const stampW = mobile ? 104 : 96;
+		const verbX = x + 17;
+		const repoX = x + (mobile ? 104 : 102);
+		let row = iconGlyph(
+			eventIconName(r.type),
+			x,
+			iconCenterY(ry, TT.label.size),
+			ICON.xs,
+			skin.typeColor(r.type),
+		);
+		row += bandText(spec, 'label', verbX, ry, T.fg, verb, { weight: 600, tabular: true });
 		row += bandText(
 			spec,
 			'label',
@@ -1715,20 +1835,19 @@ function eventsLedger(
 		);
 		row += bandText(spec, 'caption', x + w, ry, T.faint, eventStamp(r.at), {
 			anchor: 'end',
+			tabular: true,
 		});
 		s += a ? motionGroup(a, row) : row;
 	});
 	const shownEvents = shown.reduce((a, r) => a + r.count, 0);
 	const remaining = model.feed72.length - shownEvents;
 	const lastBaseline = firstBaseline + (shown.length - 1) * pitch;
-	// tail pad 6 on both canvases keeps the surface inside the C1
-	// height ceiling — the tighter mobile ledger pitch above already
-	// returned the audit's separation budget without growing it
 	let bottom = lastBaseline + 6;
 	if (remaining > 0) {
 		const moreY = lastBaseline + pitch;
-		s += bandText(spec, 'caption', x, moreY, T.muted, `+${remaining} more in window`, {
-			anim: motion ? { role: 'fade', delay: 0.8 + shown.length * 0.06 } : undefined,
+		s += bandText(spec, 'caption', x + 17, moreY, T.muted, `+${remaining} more in window`, {
+			tabular: true,
+			anim: motion ? { role: 'fade', delay: 0.64 + shown.length * 0.05 } : undefined,
 		});
 		bottom = moreY + 6;
 	}
@@ -1736,10 +1855,9 @@ function eventsLedger(
 }
 
 /** Repo output records — name + proportional commit meter on a
- * track + bound '{n} commits' / '{n} PRs' phrases; aggregate rollups
- * render muted. Unmeasured counts render '—', never a fake zero.
- * `firstRy` is the first row's base y (mock: 56 desktop / 42
- * mobile). */
+ * track + bound tabular '{n} commits' / '{n} PRs' phrases; private
+ * aggregate carries a subtle lock glyph for immediate visual
+ * recognition. Unmeasured counts render 'commits —' / 'PRs —'. */
 function repoRowsBody(
 	ctx: GaugeCtx,
 	firstRy: number,
@@ -1757,20 +1875,26 @@ function repoRowsBody(
 	let ry = firstRy;
 	let ri = 0;
 	for (const r of model.rows) {
-		const a = motion ? { role: 'rise' as const, delay: 0.15 + ri * 0.06 } : undefined;
+		const a = motion ? { role: 'rise' as const, delay: 0.12 + ri * 0.05 } : undefined;
 		ri += 1;
 		let row = '';
+		const isPrivate = r.dim && r.name === 'Private repos';
 		if (!mobile) {
-			const nameW = 186 - SPACE.s4;
-			const barX = m + 186;
-			const barW = 340;
+			// Shared x=200 bar left axis with top-langs (m=24, +176=200)
+			const nameX = isPrivate ? m + 16 : m;
+			const nameW = 176 - SPACE.s4 - (isPrivate ? 16 : 0);
+			const barX = m + 176;
+			const barW = 350;
 			const prsEnd = m + 640;
 			const commitsEnd = spec.width - spec.margin;
 			const nameBaseline = ry + 5;
+			if (isPrivate) {
+				row += iconGlyph('lock', m, iconCenterY(nameBaseline, TT.body.size), ICON.xs, T.muted);
+			}
 			row += bandText(
 				spec,
 				'body',
-				m,
+				nameX,
 				nameBaseline,
 				r.dim ? T.muted : T.fg,
 				truncate(r.name, nameW, TT.body.size),
@@ -1782,12 +1906,15 @@ function repoRowsBody(
 				row += `<rect x="${barX}" y="${by}" width="${barW}" height="${bh}" rx="6" fill="${T.track}"/>`;
 				if (r.commits > 0) {
 					const bw = barW * (r.commits / maxC);
-					row += `<rect x="${barX}" y="${by}" width="${Math.max(2, bw).toFixed(1)}" height="${bh}" rx="6" fill="${skin.sem('accent')}" opacity="${(0.15 + 0.62 * (bw / barW)).toFixed(3)}"${mAttr(motion, 'drawx', 0.15 + ri * 0.06 + 0.05)}/>`;
+					// Named repos wear accent blue; aggregate rollup rows
+					// (`Other public`, `Private repos`) keep exact honest
+					// scale in neutral slate so the catch-all bucket never
+					// visually upstages named projects.
+					const fill = r.dim ? T.muted : skin.sem('accent');
+					const op = r.dim ? '0.45' : (0.34 + 0.6 * (bw / barW)).toFixed(3);
+					row += `<rect x="${barX}" y="${by}" width="${Math.max(2, bw).toFixed(1)}" height="${bh}" rx="6" fill="${fill}" opacity="${op}"${mAttr(motion, 'drawx', 0.12 + ri * 0.05 + 0.04)}/>`;
 				}
 			}
-			// §29.13 R6: an unmeasured count keeps its unit bound —
-			// 'commits —' / 'PRs —', never a bare dash the reader
-			// cannot attribute to a field
 			const commitsTxt = r.commits === null ? 'commits —' : `${countLabel(r.commits)} commits`;
 			row += bandText(
 				spec,
@@ -1798,6 +1925,7 @@ function repoRowsBody(
 				commitsTxt,
 				{
 					anchor: 'end',
+					tabular: true,
 				},
 			);
 			row += bandText(
@@ -1807,18 +1935,25 @@ function repoRowsBody(
 				nameBaseline,
 				T.faint,
 				r.prs === null ? 'PRs —' : `${countLabel(r.prs)} PRs`,
-				{ anchor: 'end', weight: 500 },
+				{ anchor: 'end', weight: 500, tabular: true },
 			);
 			ry += 30;
 		} else {
-			// two-line mobile record: name + commits phrase, then
-			// meter + PRs phrase — units stay bound to their numbers
+			// Mobile 2-line repo record: tight 4px intra-row gap (title ->
+			// bar) vs 10px inter-row gap (bar -> next title) for clear
+			// Gestalt grouping; PRs shares the exact right margin axis
+			// with commits (`anchor="end"`).
+			const rightEdge = spec.width - spec.margin;
 			const commitsTxt = r.commits === null ? 'commits —' : `${countLabel(r.commits)} commits`;
-			const nameW = spec.width - spec.margin - m - flowWidth(commitsTxt, TT.label.size) - SPACE.s4;
+			const nameX = isPrivate ? m + 16 : m;
+			const nameW = rightEdge - nameX - flowWidth(commitsTxt, TT.label.size) - SPACE.s4;
+			if (isPrivate) {
+				row += iconGlyph('lock', m, iconCenterY(ry, TT.body.size), ICON.xs, T.muted);
+			}
 			row += bandText(
 				spec,
 				'body',
-				m,
+				nameX,
 				ry,
 				r.dim ? T.muted : T.fg,
 				truncate(r.name, nameW, TT.body.size),
@@ -1827,52 +1962,49 @@ function repoRowsBody(
 			row += bandText(
 				spec,
 				'label',
-				spec.width - spec.margin,
+				rightEdge,
 				ry,
 				r.commits === null ? T.faint : T.fg,
 				commitsTxt,
 				{
 					anchor: 'end',
 					weight: 700,
+					tabular: true,
 				},
 			);
-			const barY = ry + 7;
+			const barY = ry + 6;
 			if (r.commits !== null) {
-				const mw = 240;
-				row += `<rect x="${m}" y="${barY}" width="${mw}" height="8" rx="4" fill="${T.track}"/>`;
+				const mw = 276;
+				row += `<rect x="${m}" y="${barY}" width="${mw}" height="7" rx="3.5" fill="${T.track}"/>`;
 				if (r.commits > 0) {
 					const bw = mw * (r.commits / maxC);
-					row += `<rect x="${m}" y="${barY}" width="${Math.max(2, bw).toFixed(1)}" height="8" rx="4" fill="${skin.sem('accent')}" opacity="${(0.15 + 0.62 * (bw / mw)).toFixed(3)}"${mAttr(motion, 'drawx', 0.15 + ri * 0.06 + 0.05)}/>`;
+					const fill = r.dim ? T.muted : skin.sem('accent');
+					const op = r.dim ? '0.45' : (0.34 + 0.6 * (bw / mw)).toFixed(3);
+					row += `<rect x="${m}" y="${barY}" width="${Math.max(2, bw).toFixed(1)}" height="7" rx="3.5" fill="${fill}" opacity="${op}"${mAttr(motion, 'drawx', 0.12 + ri * 0.05 + 0.04)}/>`;
 				}
 			}
 			row += bandText(
 				spec,
-				'label',
-				m + 252,
-				ry + 14,
+				'caption',
+				rightEdge,
+				ry + 16,
 				T.faint,
 				r.prs === null ? 'PRs —' : `${countLabel(r.prs)} PRs`,
-				{ weight: 400 },
+				{ anchor: 'end', weight: 500, tabular: true },
 			);
-			// 28px pitch (was 30): the two-line record still clears
-			// its neighbour, and the reclaimed 10px pays for the
-			// scale legend + module separation the audit required
-			ry += 28;
+			ry += 32;
 		}
 		s += a ? motionGroup(a, row) : row;
 	}
 
-	// Total row — same record structure, stronger ink; the scale
-	// note rides the right edge on desktop only
 	let bottom = ry;
 	if (model.repoCount > 0) {
-		// mock: total baseline = last row base + 14 (desktop) /
-		// + 8 (mobile); the table's bottom edge reserves 8px under it
 		const totalY = ry + (mobile ? 8 : 14);
 		const totalTxt = `Total — ${countLabel(model.totalCommits)} commits · ${countLabel(model.totalPrs)} PRs · ${model.repoCount} active repos`;
 		s += bandText(spec, mobile ? 'label' : 'strong', m, totalY, T.fg, totalTxt, {
 			weight: mobile ? 700 : undefined,
-			anim: motion ? { role: 'fade', delay: 0.55 } : undefined,
+			tabular: true,
+			anim: motion ? { role: 'fade', delay: 0.48 } : undefined,
 		});
 		if (!mobile) {
 			s += bandText(
@@ -1884,28 +2016,29 @@ function repoRowsBody(
 				`bar = commits · max ${countLabel(maxC)}`,
 				{
 					anchor: 'end',
-					anim: motion ? { role: 'fade', delay: 0.58 } : undefined,
+					tabular: true,
+					anim: motion ? { role: 'fade', delay: 0.5 } : undefined,
 				},
 			);
 			bottom = totalY + 8;
 		} else {
-			// mobile: the Total phrase already spans the full measure,
-			// so the scale legend rides its own caption baseline
-			// directly under the row — same wording as desktop
-			const scaleY = totalY + 16;
+			// Left-aligned directly under Total so the repo-chart scale
+			// note never stacks on top of LAST 72 HOURS's right-aligned
+			// bucket caption.
+			const scaleY = totalY + 15;
 			s += bandText(
 				spec,
 				'caption',
-				spec.width - spec.margin,
+				m,
 				scaleY,
 				T.faint,
 				`bar = commits · max ${countLabel(maxC)}`,
 				{
-					anchor: 'end',
-					anim: motion ? { role: 'fade', delay: 0.58 } : undefined,
+					tabular: true,
+					anim: motion ? { role: 'fade', delay: 0.5 } : undefined,
 				},
 			);
-			bottom = scaleY + 6;
+			bottom = scaleY + 4;
 		}
 	}
 	return { svg: s, bottom: snap(spec, bottom) };
@@ -1927,37 +2060,25 @@ export function activityHeadMeta(model: Band2Model, mobile: boolean): string {
 		: `last ${model.windowDays} days · observed ${observedJst(model.observedAt)}${sourceWarn(model)}`;
 }
 
-/** Pulse header caption — event count + bucket width + peak bucket
- * size, all measured from the real feed. Desktop keeps this on the
- * shared header baseline (its side-by-side layout binds it to the
- * pulse column). */
-function pulseCaption(model: Band2Model): string {
+/** Pulse header caption — bucket scale + peak bucket size, anchored
+ * directly above the LAST 72 HOURS histogram it describes (§29.15). */
+function pulseScaleHeader(model: Band2Model): string {
 	const buckets = pulseBuckets(model);
 	const peak = Math.max(0, ...buckets);
-	return `${model.feed72.length} events · per 3h bucket${peak > 0 ? ` · peak ${peak}` : ''}`;
+	return `per 3h bucket${peak > 0 ? ` · peak ${peak}` : ''}`;
 }
 
-/** Mobile LAST 72 HOURS caption — describes the pulse strip itself
- * (bucket geometry), never the event ledger beside/below it. */
-function pulseScaleCaption(model: Band2Model): string {
-	return `${pulseBuckets(model).length} × 3h buckets`;
-}
-
-/** Mobile RECENT EVENTS caption — the ledger's own summary: window
- * event count plus the busiest 3h bucket, both measured. */
-function eventsCaption(model: Band2Model): string {
-	const peak = Math.max(0, ...pulseBuckets(model));
-	return `${model.feed72.length} events${peak > 0 ? ` · peak ${peak}` : ''}`;
+/** RECENT EVENTS header caption — total event count in the 72h
+ * window, anchored directly above the event ledger it summarizes. */
+function eventsHeader(model: Band2Model): string {
+	return `${model.feed72.length} events in 72h`;
 }
 
 /**
- * Activity section body — proposal L composition: the GITHUB
- * ACTIVITY surface head (skipped when a composed section head
- * already carries it), repo output records, the Total row, then
- * LAST 72 HOURS beside RECENT EVENTS as peer modules on the
- * column grid (desktop) or stacked full-width modules (mobile
- * re-grid). `sectioned` tells the composer whether a section-level
- * head already carries the window meta.
+ * Activity section body — GITHUB ACTIVITY surface head, repo output
+ * records, Total row, then LAST 72 HOURS beside RECENT EVENTS as
+ * peer modules (desktop) or stacked full-width modules (mobile),
+ * each carrying its own correctly attributed right caption.
  */
 function activityBody(
 	spec: CanvasSpec,
@@ -1970,47 +2091,35 @@ function activityBody(
 	const ctx = gaugeCtx(spec, T, skin, opts.motion === true);
 	const { motion } = ctx;
 	const m = spec.margin;
+	const right = spec.width - spec.margin;
 	const mobile = spec.mobile;
 	const sectioned = opts.sectioned === true;
 	let s = '';
 
 	if (!model.snapshotAvailable) {
-		s += bandText(
-			spec,
-			'body',
-			spec.width / 2,
-			snap(spec, y0 + 40),
-			T.faint,
-			'no activity snapshot — the sync pipeline has not published data',
-			{ anchor: 'middle', anim: motion ? { role: 'fade', delay: 0.1 } : undefined },
-		);
+		const emptyMsg = mobile
+			? 'no activity snapshot published yet'
+			: 'no activity snapshot — the sync pipeline has not published data';
+		s += bandText(spec, 'body', spec.width / 2, snap(spec, y0 + 40), T.faint, emptyMsg, {
+			anchor: 'middle',
+			anim: motion ? { role: 'fade', delay: 0.1 } : undefined,
+		});
 		return { svg: s, bottom: snap(spec, y0 + 80) };
 	}
 
-	// surface head — 'GITHUB ACTIVITY' + window/observed meta; the
-	// composed /profile path supplies its own section head instead
 	let headY = y0;
 	if (!sectioned) {
 		headY = snap(spec, y0 + (mobile ? 8 : 14));
 		s += bandText(spec, 'surface', m, headY, T.fg, 'GITHUB ACTIVITY', {
-			anim: motion ? { role: 'rise', delay: 0.05 } : undefined,
+			anim: motion ? { role: 'rise', delay: 0.04 } : undefined,
 		});
-		s += bandText(
-			spec,
-			'caption',
-			spec.width - spec.margin,
-			headY,
-			T.faint,
-			activityHeadMeta(model, mobile),
-			{
-				anchor: 'end',
-				anim: motion ? { role: 'fade', delay: 0.08 } : undefined,
-			},
-		);
+		s += bandText(spec, 'caption', right, headY, T.faint, activityHeadMeta(model, mobile), {
+			anchor: 'end',
+			tabular: true,
+			anim: motion ? { role: 'fade', delay: 0.08 } : undefined,
+		});
 	}
 
-	// repo records — first row base follows the head (or the
-	// composed section head when `sectioned`)
 	const firstRy = sectioned
 		? snap(spec, y0 + (mobile ? 12 : 16))
 		: snap(spec, headY + (mobile ? 18 : 26));
@@ -2018,23 +2127,27 @@ function activityBody(
 	s += table.svg;
 
 	if (!mobile) {
-		// peer modules — pulse left (x24 w360), events right
-		// (x430 w346), one shared baseline row (the approved mock
-		// geometry, not strict 6/6 grid columns)
 		const py = snap(spec, table.bottom + SPACE.s6);
 		const pulseW = 360;
 		const eventsX = m + 406; // 430
-		const eventsW = spec.width - spec.margin - eventsX; // 346
+		const eventsW = right - eventsX; // 346
+		// Each module header carries its OWN right-edge caption (§29.15)
 		s += gaugeLabel(spec, m, py, 'LAST 72 HOURS', T, {
 			ls: 1.2,
-			anim: motion ? { role: 'rise', delay: 0.6 } : undefined,
+			anim: motion ? { role: 'rise', delay: 0.56 } : undefined,
+		});
+		s += bandText(spec, 'caption', m + pulseW, py, T.faint, pulseScaleHeader(model), {
+			anchor: 'end',
+			tabular: true,
+			anim: motion ? { role: 'fade', delay: 0.58 } : undefined,
 		});
 		s += gaugeLabel(spec, eventsX, py, 'RECENT EVENTS', T, {
 			ls: 1.2,
-			anim: motion ? { role: 'rise', delay: 0.66 } : undefined,
+			anim: motion ? { role: 'rise', delay: 0.6 } : undefined,
 		});
-		s += bandText(spec, 'caption', spec.width - spec.margin, py, T.faint, pulseCaption(model), {
+		s += bandText(spec, 'caption', right, py, T.faint, eventsHeader(model), {
 			anchor: 'end',
+			tabular: true,
 			anim: motion ? { role: 'fade', delay: 0.62 } : undefined,
 		});
 		const plotY = snap(spec, py + 16);
@@ -2044,35 +2157,36 @@ function activityBody(
 		return { svg: s, bottom: snap(spec, Math.max(pulse.bottom, events.bottom) + SPACE.s1) };
 	}
 
-	// mobile re-grid — pulse full width, then the events ledger.
-	// Each module head carries its OWN right caption: the pulse
-	// describes its bucket geometry, the ledger its event summary
-	// (the old shared caption described the ledger while sitting on
-	// the pulse head — the dark-theme audit's mislabel finding).
-	const py = snap(spec, table.bottom + SPACE.s4);
+	// mobile re-grid — hairline cleanly separates repo table from
+	// LAST 72 HOURS, matching the hairline before RECENT EVENTS.
+	const pulseRuleY = snap(spec, table.bottom + 8);
+	s += `<line x1="${m}" y1="${pulseRuleY}" x2="${right}" y2="${pulseRuleY}" stroke="${T.line}" opacity="0.7"${mAttr(motion, 'fade', 0.54)}/>`;
+	const py = snap(spec, pulseRuleY + 18);
 	s += gaugeLabel(spec, m, py, 'LAST 72 HOURS', T, {
 		ls: 1.2,
-		anim: motion ? { role: 'rise', delay: 0.6 } : undefined,
+		anim: motion ? { role: 'rise', delay: 0.56 } : undefined,
 	});
-	s += bandText(spec, 'caption', spec.width - spec.margin, py, T.faint, pulseScaleCaption(model), {
+	s += bandText(spec, 'caption', right, py, T.faint, pulseScaleHeader(model), {
 		anchor: 'end',
-		anim: motion ? { role: 'fade', delay: 0.62 } : undefined,
+		tabular: true,
+		anim: motion ? { role: 'fade', delay: 0.58 } : undefined,
 	});
-	const pulse = pulseStrip(ctx, m, snap(spec, py + 16), contentWidth(spec), model);
+	const pulse = pulseStrip(ctx, m, snap(spec, py + 12), contentWidth(spec), model);
 	s += pulse.svg;
-	// hairline + a full s6 gap keep the pulse axis labels ('72h ago'
-	// / 'now') from touching the ledger head — the audit measured
-	// ~12px of visual air where a module boundary needs ~20px+
-	const ey = snap(spec, pulse.bottom + SPACE.s6);
-	const ruleY = snap(spec, pulse.bottom + SPACE.s4);
-	s += `<line x1="${m}" y1="${ruleY}" x2="${spec.width - spec.margin}" y2="${ruleY}" stroke="${T.line}" opacity="0.7"${mAttr(motion, 'fade', 0.64)}/>`;
+	// Clear separation: rule sits 6px below pulse.bottom ('72h ago'
+	// descender), RECENT EVENTS baseline sits 18px below rule (~8px
+	// above cap-height) — zero hairline interference (§29.15).
+	const ruleY = snap(spec, pulse.bottom + 6);
+	const ey = snap(spec, ruleY + 18);
+	s += `<line x1="${m}" y1="${ruleY}" x2="${right}" y2="${ruleY}" stroke="${T.line}" opacity="0.7"${mAttr(motion, 'fade', 0.6)}/>`;
 	s += gaugeLabel(spec, m, ey, 'RECENT EVENTS', T, {
 		ls: 1.2,
-		anim: motion ? { role: 'rise', delay: 0.66 } : undefined,
+		anim: motion ? { role: 'rise', delay: 0.62 } : undefined,
 	});
-	s += bandText(spec, 'caption', spec.width - spec.margin, ey, T.faint, eventsCaption(model), {
+	s += bandText(spec, 'caption', right, ey, T.faint, eventsHeader(model), {
 		anchor: 'end',
-		anim: motion ? { role: 'fade', delay: 0.68 } : undefined,
+		tabular: true,
+		anim: motion ? { role: 'fade', delay: 0.64 } : undefined,
 	});
 	const events = eventsLedger(ctx, m, ey, contentWidth(spec), model);
 	s += events.svg;

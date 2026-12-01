@@ -543,4 +543,12 @@
 	[data-spatial-plate] {
 		break-inside: avoid;
 	}
+
+	/* Closed disclosures still print their full content — the
+	   `::details-content` hook is honoured by current Chromium and
+	   Firefox; engines without it degrade to the pre-print
+	   behaviour (collapsed archive stays collapsed). */
+	details::details-content {
+		content-visibility: visible !important;
+	}
 }

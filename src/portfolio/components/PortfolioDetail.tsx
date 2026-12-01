@@ -273,7 +273,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 							station={{
 								code: 'C.00',
 								label: 'CASE',
-								no: `/ ${project.slug.toUpperCase()}`,
+								no: `/ CASE FILE`,
 								href: '/portfolio',
 							}}
 							ribbon={{ tone: 'field.design', overlap: '-120px', height: '200px' }}

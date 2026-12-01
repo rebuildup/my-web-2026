@@ -218,9 +218,9 @@ function PortfolioHero({
 			</div>
 			<OrbitLabel
 				className={css({
-					right: { base: 'auto', lg: '46rem' },
+					right: { base: 'auto', lg: 'auto' },
 					top: { base: 'auto', lg: '12rem' },
-					left: { base: '1rem', lg: 'auto' },
+					left: { base: '1rem', lg: '2rem' },
 				})}
 			>
 				est. 2024 —

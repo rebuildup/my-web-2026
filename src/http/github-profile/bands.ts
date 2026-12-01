@@ -718,15 +718,18 @@ function vitalsBody(
 		motion ? { role, delay } : undefined;
 	let s = '';
 
-	// rank context — 'rank B+ · top 40%'; the scope tail
-	// ('all-time model inputs') only rides the desktop line where
-	// the measure was already declared upstream
+	// rank context — 'rank B+ · top 45% of all-time model inputs':
+	// the percentile binds to its population on BOTH canvases — the
+	// 400px re-grid has the room (~280px < 368px column), and the
+	// scope tail is honesty copy, not decoration
 	const rankParts: string[] = [];
 	if (st.rankLevel) rankParts.push(`rank ${st.rankLevel}`);
-	if (st.rankPercentile !== null) rankParts.push(`top ${st.rankPercentile.toFixed(0)}%`);
-	const rankDesktop =
-		rankParts.length > 0 ? `${rankParts.join(' · ')} · all-time model inputs` : '—';
-	const rankMobile = rankParts.length > 0 ? rankParts.join(' · ') : '—';
+	if (st.rankPercentile !== null) {
+		rankParts.push(`top ${st.rankPercentile.toFixed(0)}% of all-time model inputs`);
+	} else if (rankParts.length > 0) {
+		rankParts.push('all-time model inputs');
+	}
+	const rankTxt = rankParts.length > 0 ? rankParts.join(' · ') : '—';
 
 	// participated scope footnote — shown only when the snapshot
 	// measured it, so an absent aggregation never prints a fake zero.
@@ -788,7 +791,7 @@ function vitalsBody(
 				anim: anim('fade', 0.3 + gi * 0.1),
 			});
 			if (g.rank) {
-				s += bandText(spec, 'label', g.x, subY, T.muted, rankDesktop, {
+				s += bandText(spec, 'label', g.x, subY, T.muted, rankTxt, {
 					anim: anim('fade', 0.42),
 				});
 			} else {
@@ -875,7 +878,7 @@ function vitalsBody(
 			anim: anim('fade', 0.3 + gi * 0.1),
 		});
 		if (g.rank) {
-			s += bandText(spec, 'label', m, snap(spec, g.sy), T.muted, rankMobile, {
+			s += bandText(spec, 'label', m, snap(spec, g.sy), T.muted, rankTxt, {
 				anim: anim('fade', 0.42),
 			});
 		} else {
@@ -1033,6 +1036,18 @@ function langsBody(
 		};
 	}
 
+	// the desktop label column clears the WIDEST scope label
+	// including its tracked spacing — a fixed gutter let
+	// 'PARTICIPATED REPOS' run under the bar's first segment (the
+	// bar paints over the overflow, so the tail glyph silently
+	// vanished)
+	const scopeLabelW = spec.mobile
+		? 0
+		: Math.max(
+				...scopes.map((sc2) => flowWidth(sc2.label, TT.label.size) + sc2.label.length * 1.2),
+			);
+	const bx = m + snap(spec, scopeLabelW + SPACE.s4);
+
 	let s = '';
 	let y = y0;
 	let bottom = y0;
@@ -1061,7 +1076,6 @@ function langsBody(
 				weight: 700,
 				anim: labelAnim,
 			});
-			const bx = m + 146;
 			const bw = gridRight(spec, 9, 1) - bx;
 			s += langScopeBar(spec, bx, barY, bw, 10, rows, T, mb);
 			const leg = langLegend(spec, bx, snap(spec, labY + 13), spec.width - m - bx, rows, T, mb);

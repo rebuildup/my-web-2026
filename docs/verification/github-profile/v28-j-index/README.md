@@ -14,7 +14,8 @@ proposal H 系 renderer（v0.20.1 相当）、after は J 実装。
   パネル・第 2 hero・装飾色なし
 - **vitals**: `CURRENT STREAK` / `CONTRIBUTIONS` の hero figure
   （数値+単位を同 baseline で結合）、rank は muted context
-  （desktop `rank B+ · top 40% · all-time model inputs`）、
+  （`rank B+ · top 40% of all-time model inputs`、desktop/mobile
+  共通 — R4 で mobile の scope tail 欠落を修正）、
   detail totals 1 行 + participated scope footnote
   （`53,555 stars across 28 contributed repos`）。mobile は
   hero 2 段積み + 2×2 stat grid に再グリッド
@@ -85,6 +86,31 @@ v26 と同一 harness（`.tmp/readme-ba/capture.mjs`）:
 - **P1–P8 対応**: R2 レポート §4 の原則別監査で P1–P7 PASS、
   P8 は once-only 契約どおり最終状態で全要素が完了（途中状態も
   `motion/` sheet で破綻なし）
+- **R4（最終受入級 audit、commit 済み after/ 画像 6 点対象）**:
+  NEEDS-FIXES → 実装との照合で 2 件を実 defect と裁定し修正、
+  残りは approved mock どおりの構図または撮影標本の誤読と裁定:
+  - **修正1（P1）**: desktop top-langs の scope label 列が固定
+    146px で、`PARTICIPATED REPOS`（tracking 込み ~159px）が
+    bar の第 1 segment 下へ潜り込み末尾 glyph が消失 →
+    最長 label + tracking から列幅を算出するよう変更
+    （bar 左端 170→200px）
+  - **修正2（P1 相当）**: vitals rank が desktop のみ
+    `all-time model inputs` を持ち mobile は `rank B+ · top 40%`
+    で scope を欠落 → percentile を母集団に結合した
+    `top X% of all-time model inputs` へ両 canvas で統一
+  - **裁定（対応不要）**: REPO OUTPUT の `bar = commits · max X`
+    は desktop（Total 行右）・mobile（head 直下）ともに存在し
+    approved mock と同位置（P1-2 は caption 見落とし）；
+    stack marquee 端の icon は edge-dissolve mask の途中状態で
+    「不可視」に見えたもの（48 icon 全てが marquee で render
+    され、caption `48 technologies · 2 categories` は正しい）；
+    vitals hero 右側の余白・event ledger の右寄せ timestamp・
+    Total 行の `commits · PRs` 語順はいずれも approved J mock
+    どおりの構図；light/dark still の `Selected work` frame 差は
+    GitHub chrome 側の標本差で SVG surface の差ではない
+  - 修正後に after/ 全成果物（4 still・2 motion sheet・
+    4 stack PNG・4 per-surface motion sheet・capture-report）を
+    同一 real-data snapshot で再撮影
 
 ## 残ゲート
 

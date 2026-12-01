@@ -1859,6 +1859,35 @@ renderer へ実装した記録であり、**デザイン受入の宣言ではな
 vitals grid 欠落・lang bar 不整合等の指摘は、縮小した登場途中
 frame の誤読と裁定し、最終状態 capture で全て否定された。
 
+### 最終受入級 audit（R4）と修正
+
+commit 済み after/ 証跡 6 点への独立視覚 audit（MiniMax-M3
+pi CLI vision）が NEEDS-FIXES を返したため、各指摘を SVG
+source・approved J mock（`v27-proposals/j/gen.py`・
+`j/mobile/gen.py`）・実データ render に照合して裁定した。
+
+- **実 defect として修正**:
+  - desktop top-langs の scope label 列が固定 146px で、
+    `PARTICIPATED REPOS`（letter-spacing 込み ~159px）が bar
+    第 1 segment の下に潜り込み末尾 glyph が消失していた
+    → 最長 label + tracking から列幅を算出（bar 左端
+    170→200px、回帰 pin 追加）
+  - vitals rank の scope tail `all-time model inputs` が
+    desktop のみで mobile は `rank B+ · top 40%` と母集団を
+    欠落 → percentile を母集団に結合した
+    `top X% of all-time model inputs` へ両 canvas で統一
+    （mobile 列 368px に対し ~281px で収まることを確認、
+    回帰 pin 追加）
+- **裁定（対応不要）**: `bar = commits · max X` caption は
+  desktop/mobile 双方に存在し approved mock と同位置、
+  stack marquee 端 icon の「不可視」は edge-dissolve mask の
+  途中状態、vitals hero 右余白・event ledger の右寄せ
+  timestamp・Total 行語順は approved mock どおり、
+  light/dark still の `Selected work` frame 差は GitHub
+  chrome 側の標本差
+- 修正後、after/ 全成果物を同一 real-data snapshot で再撮影
+  （`v28-j-index/README.md` R4 節に詳細）
+
 ### Proof
 
 `docs/verification/github-profile/v28-j-index/`:

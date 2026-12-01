@@ -547,8 +547,9 @@ describe('visual anatomy (§29.9 / proposal J)', () => {
 		expect(svg).toMatch(/<text[^>]*>days<\/text>/);
 		expect(svg).toMatch(/font-size="54"[^>]*>35,239<\/text>/);
 		expect(svg).toContain('all time');
-		// rank percentile is plain muted context, never an isolated arc
-		expect(svg).toContain('rank B+ · top 45% · all-time model inputs');
+		// rank percentile binds to its population as plain muted
+		// context, never an isolated arc — same claim on mobile
+		expect(svg).toContain('rank B+ · top 45% of all-time model inputs');
 		// no element draws an arc — the role's keyframes stay defined
 		// in the shared stylesheet but nothing references the class
 		expect(svg).not.toContain('class="gp-drawarc"');
@@ -556,6 +557,10 @@ describe('visual anatomy (§29.9 / proposal J)', () => {
 		// scope footnote only prints what the snapshot measured
 		expect(svg).toContain('4,211 commits · 1,302 PRs · 87 issues · 128 stars on owned repos');
 		expect(svg).toContain('48,120 stars across 26 contributed repos');
+		// the 400px re-grid carries the same rank claim — the scope
+		// tail is honesty copy, not a desktop-only extra
+		const mob = renderVitalsSvg({ theme: 'dark', mobile: true, stats: FULL_STATS });
+		expect(mob).toContain('rank B+ · top 45% of all-time model inputs');
 	});
 
 	it('vitals: unmeasured figures render the honest dash', () => {
@@ -585,6 +590,16 @@ describe('visual anatomy (§29.9 / proposal J)', () => {
 		const svg = renderTopLangsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS });
 		// hero + owned + participated tracks (dark panel2 #232b38)
 		expect(svg.match(/fill="#232b38"/g)?.length).toBeGreaterThanOrEqual(3);
+	});
+
+	it('top-langs: the scope label column clears the widest label', () => {
+		const svg = renderTopLangsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS });
+		// 'PARTICIPATED REPOS' + tracking needs ~183px from the margin;
+		// a fixed gutter let the bar paint over the tail glyph. Every
+		// scope track must start right of that column.
+		const xs = [...svg.matchAll(/<rect x="(\d+)"[^>]*height="10"/g)].map((m) => Number(m[1]));
+		expect(xs.length).toBeGreaterThanOrEqual(3);
+		expect(Math.min(...xs)).toBeGreaterThanOrEqual(190);
 	});
 
 	it('activity-map: module heads stay plain labels — no motif glyphs', () => {

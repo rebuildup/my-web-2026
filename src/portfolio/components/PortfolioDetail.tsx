@@ -328,7 +328,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 											{/* SHT.C — the case record: catalog entry first
 										    (title, summary, spec rows), then the
 										    exhibit filed full-measure below. */}
-											<div className={cx(panel, css({ padding: { base: '6', lg: '8' } }))}>
+											<div className={cx(panel, css({ padding: { base: '5', lg: '6' } }))}>
 												<div
 													className={css({
 														display: 'flex',
@@ -430,7 +430,11 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 														</p>
 														<div className={css(vStackGap6)}>
 															{cover ? (
-																<PortfolioMediaFigure media={cover} loading="eager" />
+																<PortfolioMediaFigure
+																	media={cover}
+																	loading="eager"
+																	frameAspectRatio="4 / 3"
+																/>
 															) : null}
 															{video ? <PortfolioVideoFacade video={video} /> : null}
 														</div>

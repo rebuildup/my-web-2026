@@ -22,6 +22,7 @@ import {
 	tabularDateSm,
 } from '../../editorial/primitives/shared-styles';
 import { MeltyActor } from '../../editorial/spatial';
+import { coverGrade } from '../../editorial/venue/cover-grade';
 import { VenueRoom } from '../../editorial/venue/floor-plan';
 
 /**
@@ -209,7 +210,13 @@ function PieceImage({ item, tall }: { item: ActivityTimelineItem; tall?: boolean
 			width={cover.width ?? undefined}
 			height={cover.height ?? undefined}
 			loading="lazy"
-			className={css({ display: 'block', width: '100%', height: '100%', objectFit: 'cover' })}
+			className={css({
+				...coverGrade,
+				display: 'block',
+				width: '100%',
+				height: '100%',
+				objectFit: 'cover',
+			})}
 		/>
 	);
 	return (
@@ -603,6 +610,7 @@ function Vitrine({
 											alt={w.cover.alt}
 											loading="lazy"
 											className={css({
+												...coverGrade,
 												display: 'block',
 												width: '100%',
 												aspectRatio: '16 / 9',

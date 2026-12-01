@@ -10,6 +10,7 @@ import {
 import { Disclosure } from '../../editorial/primitives/Disclosure';
 import { Grid, GridItem } from '../../editorial/primitives/Grid';
 import { noteSansMdPlain, tabularDateSm } from '../../editorial/primitives/shared-styles';
+import { coverGrade } from '../../editorial/venue/cover-grade';
 
 /**
  * ActivityTimeline — the unified read-only chronology of published
@@ -199,6 +200,7 @@ const itemClassName = css({
  * with the `<img>` for engines that derive the ratio themselves.
  */
 const thumbClassName = css({
+	...coverGrade,
 	display: 'block',
 	width: '100%',
 	aspectRatio: '4 / 3',

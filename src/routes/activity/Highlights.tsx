@@ -17,6 +17,7 @@ import {
 	tabularDateSm,
 	vStackGap2,
 } from '../../editorial/primitives/shared-styles';
+import { coverGrade } from '../../editorial/venue/cover-grade';
 import { ACTIVITY_HIGHLIGHT_WORK_COUNT } from './assemble';
 
 /**
@@ -123,6 +124,7 @@ const releaseRowClassName = css({
 const workCardClassName = cx(css(vStackGap2), css({ minWidth: '0' }));
 
 const workCoverClassName = css({
+	...coverGrade,
 	display: 'block',
 	width: '100%',
 	aspectRatio: '4 / 3',

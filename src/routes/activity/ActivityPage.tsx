@@ -21,6 +21,7 @@ import {
 	pageTitleFlush,
 	tabularDateSm,
 } from '../../editorial/primitives/shared-styles';
+import { MeltyActor } from '../../editorial/spatial';
 
 /**
  * `/activity` — field-ledger redesign (Issue #1266, round 3).
@@ -272,6 +273,23 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 							この活動が示すこと
 						</h2>
 						<ObservationBoard highlights={highlights} sources={timeline.sources} />
+						{/* the recorder — Melty works the observation board
+						    while the visitor reads the readings. */}
+						<MeltyActor
+							schedule={[
+								{ until: 0.35, strip: 'look' },
+								{ until: 0.65, strip: 'run-right' },
+								{ until: 1, strip: 'wave' },
+							]}
+							className={css({
+								position: 'absolute',
+								right: { base: '4%', lg: '8%' },
+								bottom: '10%',
+								width: { base: '64px', lg: '88px' },
+								height: { base: '70px', lg: '96px' },
+								pointerEvents: 'none',
+							})}
+						/>
 					</div>
 				</section>
 

@@ -948,3 +948,17 @@ chronology strip・contact guide・REQ PATH・detail hero split
 3本も再収録し、動画証跡は全て現行 head と一致。
 対応 head: A `3f3acf05` / B `167df621` / C `b629de2c`。
 
+
+## 追加41: /projects/dotfiles first-view VL 再レビュー（実欠陥ゼロ）
+
+round16（A6/B8/C6）以来の現行 head で再採点:
+A 7 / B 7.5 / C 6（mistral-large-4）。全フラグを DOM 実測で
+triage し実欠陥ゼロを確認 — A「PL-01 clipped」は要素非存在、
+rail label 段積みは marginalia 仕様。B sidebar 色は実測
+rgb(84,85,94) で "near-white" は誤読、offset は全て
+left_18px で一致。C VenuePlan は fixed nav (w148px) で
+viewport 内収容・SVG text 0 件（"P1… clipped" は geometry
+誤読）、consent は in-flow y0–284、hero の dark bar は
+10px plate rule。「empty hero slot」も section padding +
+rule で dead band 非該当。証跡 `img/proposals/round39/`
++ `reviews/round39/`。

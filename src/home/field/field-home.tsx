@@ -23,6 +23,7 @@ import {
 	SpatialStage,
 	SpatialTicker,
 	TransectGauge,
+	coverGrade,
 	useSpatialScrub,
 } from '../../editorial/spatial';
 import { useMediaQuery } from '../../editorial/use-media-query';
@@ -510,6 +511,7 @@ export function FieldHome({ data, works, selectedWorksBand, locale, timeZone }: 
 																loading="eager"
 																decoding="async"
 																className={css({
+																	...coverGrade,
 																	display: 'block',
 																	width: '100%',
 																	aspectRatio: '16 / 10',
@@ -640,7 +642,12 @@ export function FieldHome({ data, works, selectedWorksBand, locale, timeZone }: 
 																height={work.coverHeight}
 																loading="lazy"
 																decoding="async"
-																className={css({ display: 'block', width: '100%', height: 'auto' })}
+																className={css({
+																	...coverGrade,
+																	display: 'block',
+																	width: '100%',
+																	height: 'auto',
+																})}
 															/>
 														</SpatialPlate>
 													</FieldDrift>

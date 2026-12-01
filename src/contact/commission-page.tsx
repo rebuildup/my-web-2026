@@ -12,6 +12,7 @@ import {
 	noteSansSmBare,
 	pageTitleFlush,
 } from '../editorial/primitives/shared-styles';
+import { coverGrade } from '../editorial/spatial/cover-grade';
 import {
 	COMMISSION_REQUIREMENTS,
 	COMMISSION_SERVICE_GROUPS,
@@ -501,6 +502,7 @@ export function CommissionPage({ works = [] }: { works?: readonly CommissionWork
 											loading="lazy"
 											decoding="async"
 											className={css({
+												...coverGrade,
 												display: 'block',
 												width: '7rem',
 												height: '4.5rem',

@@ -21,3 +21,5 @@ export {
 export type { PosterStat } from './poster';
 export { SpatialTicker } from './ticker';
 export { FieldShell, TransectGauge } from './field-shell';
+
+export { coverGrade } from './cover-grade';

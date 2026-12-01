@@ -7,9 +7,9 @@
 ## 0. 比較条件
 
 - baseline: `1266v3` @ `60f4018d`（比較基準。最新統合を意味しない）
-- A **poster-plate**: `1266-proposal-a` @ `86b3f74a`
-- B **field-ledger**: `1266-proposal-b` @ `729b5a99`
-- C **the-venue**: `1266-proposal-c` @ `ca7059eb`
+- A **poster-plate**: `1266-proposal-a` @ `6b5c3b28`
+- B **field-ledger**: `1266-proposal-b` @ `de7ff7a0`
+- C **the-venue**: `1266-proposal-c` @ `300e610e`
 - （head は round ごとに更新。各 `img/proposals/round*/README.md` がその時点の対応 head を記録する）
 - 全案とも `MY_WEB_2026_DATA_SOURCE=production-readonly` の同一データ・同一素材。違いは表示層（CSS/DOM/構成）のみ。
 - 撮影条件は `README.md` と各 `manifest.json` を参照。
@@ -1146,3 +1146,28 @@ A `5d075c0c` 等）と design-system/tools 改訂を反映していない
 （now--mobile-*--partN、tools--desktop-*.webp 非分割）が
 manifest 未参照で残存していたため削除。監査後は3案とも
 unlisted=0 / missing=0 で完全一致。
+
+## 追加56: 全量 vitest グリーン回復 — Issue #451/#498 境界の修復（round 45）
+
+最終品質ゲートとして3案の `vitest run` 全量を実行したところ、
+A に実害3件・B/C はディスク満杯（SQLITE_FULL/IOERR、環境要因）
+で中断していた。ディスク解放後に再実行し、真の回帰2系統を
+3案共通で修復:
+
+- **markdown-xss-ssr（Issue #451）**: proposal が dossier に常駐
+  させた `MeltyActor` が sprite `<img>` を SSR `<article>` 内に
+  出力し、「article は実行可能 markup を出さない」境界を破って
+  いた。actor は `aria-hidden` 装飾で bus 選出まで
+  `visibility:hidden` のため、client mount に遅延しても視覚不変。
+  SSR article は再び img ゼロ（媒体 cover がある実記事の img は
+  別経路で従来どおり）。
+- **embed-privacy（Issue #498）**: /contact が repo origin を
+  hero address + channel card の2箇所で参照するようになり、
+  multiset 完全一致 assertion が失敗。参照の重複は privacy 的に
+  同値のため、chrome URL を origin 単位で dedupe して比較
+  （新規 third-party origin の混入は従来どおり検出される）。
+
+修復後の全量結果: A 3903 pass / B 3901 pass / C 3901 pass、
+失敗ゼロ。対応 head: A `6b5c3b28` / B `de7ff7a0` /
+C `300e610e`（manifest commit 欄・§0 heads を同期済み）。
+スクリーンショット/動画は client 描画のため見た目不変。

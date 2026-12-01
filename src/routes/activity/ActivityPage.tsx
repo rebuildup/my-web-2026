@@ -237,7 +237,7 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 						})}
 					>
 						<Readout
-							label="WINDOW"
+							label="OBS WINDOW"
 							value={highlights.windowDays !== null ? `${highlights.windowDays}d` : '—'}
 						/>
 						<Readout

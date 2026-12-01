@@ -3,7 +3,7 @@ import { css } from '../../../styled-system/css';
 import { Badge } from '../../editorial/primitives/Badge';
 import { Container } from '../../editorial/primitives/Container';
 import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
-import { Grid } from '../../editorial/primitives/Grid';
+import { Grid, Split } from '../../editorial/primitives/Grid';
 import { PageSection } from '../../editorial/primitives/PageSection';
 import { SectionHeading } from '../../editorial/primitives/SectionHeading';
 import { SkipLink } from '../../editorial/primitives/SkipLink';
@@ -251,6 +251,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 								hero="evidence-split"
 								labelledBy="portfolio-detail-heading"
 								tone="raised"
+								paddingBlock={{ base: '10', lg: '14' }}
 							>
 								<div className={css(vStackGap6)}>
 									<div className={css(rowWrapGap3)}>
@@ -291,24 +292,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 							    stack — an empty 8/12 column would be a
 							    dead region, not a composition. */}
 									{cover !== null || video !== null ? (
-										<>
-											{/* The piece hangs first: the vitrine case
-										    carries the work and its didactic label;
-										    the wall text files beneath as the
-										    room's label copy. */}
-											<div ref={vitrineParallaxRef} className={vitrine}>
-												<div className={css(vStackGap6)}>
-													{cover ? <PortfolioMediaFigure media={cover} loading="eager" /> : null}
-													{video ? <PortfolioVideoFacade video={video} /> : null}
-												</div>
-												<DidacticLabel
-													title={project.title}
-													meta={
-														[project.periodLabel, project.role].filter(Boolean).join(' — ') || null
-													}
-													index={`PIECE — ${project.slug.toUpperCase()}`}
-												/>
-											</div>
+										<Split>
 											<div className={css(vStackGap6)}>
 												{detailHeading}
 												<p
@@ -355,7 +339,30 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 													</p>
 												) : null}
 											</div>
-										</>
+											{/* The piece hangs beside the wall text: the
+											    vitrine case carries the work and its didactic
+											    label, so the first viewport holds both the
+											    title and the work itself. `Split` stacks
+											    copy-then-media below `lg`, which also keeps
+											    the document order a screen reader hears
+											    (heading before image). A project with no
+											    media keeps the plain stack — an empty
+											    column would be a dead region, not a
+											    composition. */}
+											<div ref={vitrineParallaxRef} className={vitrine}>
+												<div className={css(vStackGap6)}>
+													{cover ? <PortfolioMediaFigure media={cover} loading="eager" /> : null}
+													{video ? <PortfolioVideoFacade video={video} /> : null}
+												</div>
+												<DidacticLabel
+													title={project.title}
+													meta={
+														[project.periodLabel, project.role].filter(Boolean).join(' — ') || null
+													}
+													index={`PIECE — ${project.slug.toUpperCase()}`}
+												/>
+											</div>
+										</Split>
 									) : (
 										<>
 											{detailHeading}

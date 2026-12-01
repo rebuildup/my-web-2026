@@ -1,6 +1,6 @@
 # round10 — VL review (gemma-4-31b-it via requesty) + contact first-viewport fix
 
-head at capture: A `c46b5578` / B `7a810959` / C `42fb96c8`
+head at capture: A `c46b5578` / B `7a810959` / C `42fb96c8`（C strip 修正後 `8e91cda9`）
 （fv 撮影は fix 後。`*-fv.png` は fix 前、`*-fv-v2.webp` は fix 後）
 
 ## VL findings → 検証結果
@@ -23,3 +23,15 @@ head at capture: A `c46b5578` / B `7a810959` / C `42fb96c8`
 - **C** `42fb96c8`: lobby grid の列順を入替（DIRECT LINE counter が 7fr のワイド列を先導）、`alignItems: 'start'` + 余白圧縮 → counter y537–649
 
 計測は Playwright `getBoundingClientRect`（viewport 1280×900）。contact vitest 40/40 ×3、tsc/biome グリーン。
+
+## 追補: activity-full / portfolio-fv レビュー（同モデル）
+
+| 指摘 | 判定 | 対応 |
+|---|---|---|
+| C activity「sparklines がほぼ見えない」 | 正しい — MonthStrip が 0.5rem(8px) で12列分布が読めない | **修正** C `8e91cda9`（1.25rem へ、B の transect tape と同スケール） |
+| B activity「Measured Contributions の黒バーが太すぎ」 | 許容 — 10px の instrument bar は field-ledger の意図的表現 | なし |
+| B activity「preview 画像内に cookie banner」 | 実素材の画面収録に旧 consent UI が写り込み（production media、資産側の問題） | 記録のみ |
+| A portfolio「縦線・数字(24)が本文に重なる」 | 誤検知 — 該当 '24' は y6654（fv外）、縦書き marginalia は意図的 | なし |
+| C portfolio「GALLERY watermark が本文と交差」 | 許容 — opacity 0.05 の意図的ウォーターマーク、DOM 順で下層 | なし |
+| A activity「年バーが細く意味をなさない」 | 許容 — 月次分布は数値併記済み、strip は 1.5rem | なし |
+| B portfolio「上部 dead whitespace」 | 許容 — ARCHIVE watermark のネガティブスペース | なし |

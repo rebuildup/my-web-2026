@@ -9,7 +9,7 @@
 - baseline: `1266v3` @ `60f4018d`（比較基準。最新統合を意味しない）
 - A **poster-plate**: `1266-proposal-a` @ `c46b5578`
 - B **field-ledger**: `1266-proposal-b` @ `7a810959`
-- C **the-venue**: `1266-proposal-c` @ `42fb96c8`
+- C **the-venue**: `1266-proposal-c` @ `8e91cda9`
 - （head は round ごとに更新。各 `img/proposals/round*/README.md` がその時点の対応 head を記録する）
 - 全案とも `MY_WEB_2026_DATA_SOURCE=production-readonly` の同一データ・同一素材。違いは表示層（CSS/DOM/構成）のみ。
 - 撮影条件は `README.md` と各 `manifest.json` を参照。
@@ -359,3 +359,10 @@ AC の「連絡導線を優先」に直結するため構造修正:
 
 他の指摘（A activity 年表記クリップ、B home whitespace、C home fold）は
 DOM 実測で誤検知/意図的デザインと確認。`reviews/round10/` 参照。
+
+## 追加8: venue MonthStrip の視認性修正（round 10 追補）
+
+activity-full / portfolio-fv の VL レビューで C の wing-directory
+MonthStrip が 0.5rem(8px) と細すぎて12列の月次分布が読めないと指摘。
+1.25rem（B の transect tape と同スケール）へ修正 `8e91cda9`。
+他の指摘は DOM 実測で誤検知/意図的表現と確認（reviews/round10 追補表）。

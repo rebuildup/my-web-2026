@@ -183,7 +183,19 @@ PageSection 積層から案別の空間構成へ再制作（シェルのステ�
   A はさらに `/portfolio/[slug]` の cover plate にも resident を追加
   （B/C は既に detail に配置済み）。
 
-head: A `41707d98` / B `743c832d` / C `623a5992`。
+head: A `88544edb` / B `6e1f2631` / C `ca1536ba`。
+
+- **Activity 年次グラフィックの月次化（round 6、3案共通）**:
+  年ごとの棒/テープが「その年の総件数」だけを符号化していたのを、
+  各ストリップを固定12列（JAN→DEC）に分割し、列の高さを
+  「アーカイブ内で最も記録の多い月」を基準にしたその月の件数比に
+  変更。帯長=年の相対量・列高=月の相対強度で年を跨いだ比較が可能。
+  符号化は位置（JAN→DEC順）のみで色相に依存しない（StateMark の
+  silhouette ルールを bar chart に適用）。実データ74件・4年分で
+  26の月列が描画されることを DOM 実測で確認。kind 別内訳は
+  production データが全件 `work` で退化するため不採用。
+  A=YearIndex / B=YearProfile（tape）/ C=Wing Directory の各カードに
+  MonthStrip を配置。証跡: `round6/*-activity-yearindex.webp` 3枚。
 
 - **SpatialTicker 重複キー修正（3案共通）**: ledger item を
   `${copy}-${item}` の文字列キーで描画していたため、セクション間で

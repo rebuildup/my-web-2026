@@ -90,8 +90,8 @@ export function SpatialTicker({ items, label }: SpatialTickerProps) {
 					// trip the focusable-element rule on the spans).
 					<span key={copy === 0 ? 'first' : 'second'} className={css({ display: 'contents' })}>
 						{label ? <span className={labelStyle}>{label}</span> : null}
-						{items.map((item) => (
-							<span key={`${copy}-${item}`} className={itemStyle}>
+						{items.map((item, index) => (
+							<span key={`${copy}-${index}`} className={itemStyle}>
 								{item}
 								<i className={separatorStyle}>◆</i>
 							</span>

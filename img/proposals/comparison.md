@@ -383,3 +383,17 @@ VL レビュー派生の実欠陥2件を修正:
 
 Playwright DOM 実測で衝突 0 件を確認（意図的オーバーレイ除く）。
 `round10/` 5 webp 追加。
+
+## 追加10: hero 再バランス — VL first-view 指摘への対応（round 11）
+
+独立 VL レビュー（gemma-4-31b-it / pixtral-12b）の home first-view
+指摘を DOM 実測で検証し、実欠陥のみ修正:
+
+- A `5d075c0c`: hero CTA が fold 端 (y900) に接触 → y884 へ後退
+- B `20980374`: motto 縮小・PosterSun 減光・Works index を filled
+  primary 化・specimen plate を fold 内へ（y435–813）
+- C `e377e67b`/`0f3da910`: lobby 二重 padding 除去・doors を fold 内へ
+  （y579–602）・Gallery filled primary・PosterSun 除去・plan label 増補
+
+「解析の設定」chip・mascot・日本語 headline は意図的設計として維持
+（round11/README の判定表参照）。`round11/` 3 webp 追加。

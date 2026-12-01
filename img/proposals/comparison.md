@@ -1189,3 +1189,24 @@ dev server では検証できない本番パイプラインを3案全てで実�
   後に cf build を再実行して 15/15 を確認。）
 
 対応 head: A `6b5c3b28` / B `de7ff7a0` / C `300e610e`。
+
+## 追加58: main との drift 監査 — 採用時マージ表面の見積もり（round 45c）
+
+owner の選定後に必要になる main 取り込みコストを計測
+（merge-base `0caf8d3d`、origin/main `f96fb927` 時点）:
+
+| ref | ahead | behind | 提案側変更ファイル数 | main 側との重複 |
+|---|---|---|---|---|
+| A `1266-proposal-a` | 153 | 131 | 624 | 14（src/ 重複 0） |
+| B `1266-proposal-b` | 188 | 131 | 298 | 11（src/ 重複 0） |
+| C `1266-proposal-c` | 175 | 131 | 293 | 11（src/ 重複 0） |
+| caps `1266-design-captures` | 128 | 181 | — | — |
+
+main 側 131 commit の内訳は docs 267・release-assets 25・
+src わずか15件で、v0.20.1 リリース/検証サイクルが主体。
+**3案とも src/ の変更ファイルに main との重複はゼロ** —
+マージ表面は AGENTS.md / package.json / skills-lock.json /
+skill reference 等の管理ファイルに限定され、ソース競合の
+リスクは低い。証拠画像は旧 baseline（merge-base 時点の
+main + proposal head）に対するものであり、採用後の再検証は
+選定案のみに必要。

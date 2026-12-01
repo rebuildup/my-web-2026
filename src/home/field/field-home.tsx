@@ -338,7 +338,7 @@ export function FieldHome({ data, works, selectedWorksBand, locale, timeZone }: 
 									<ul
 										className={css({
 											display: 'flex',
-											gap: '5',
+											gap: { base: '3', lg: '5' },
 											listStyle: 'none',
 											margin: '0',
 											padding: '0',
@@ -1026,7 +1026,7 @@ export function FieldHome({ data, works, selectedWorksBand, locale, timeZone }: 
 						<SpatialSection
 							station={{ code: 'S.05', label: 'CONTACT', no: '/ EXIT' }}
 							ribbon={{ tone: 'inverse', overlap: '-120px', height: '200px' }}
-							className={css({ position: 'relative' })}
+							className={css({ position: 'relative', overflow: 'clip' })}
 						>
 							<span className={ghostStyle} aria-hidden="true">
 								CONTACT

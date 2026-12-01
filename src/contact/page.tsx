@@ -440,7 +440,9 @@ function ChannelPanel({ channel, index }: { channel: PublicContactChannel; index
 				</span>
 				<span aria-hidden="true"> →</span>
 			</a>
-			<span className={css({ ...noteMonoSm, flexBasis: '100%' })}>{verifiedLabel}</span>
+			<span className={css({ ...noteMonoSm, flexBasis: { base: 'auto', lg: '100%' } })}>
+				{verifiedLabel}
+			</span>
 		</article>
 	);
 }

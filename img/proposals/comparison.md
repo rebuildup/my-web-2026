@@ -1006,3 +1006,13 @@ fallback 適用済みでも CJK auto-phrase 改行の残差で ~1 行分の
 reflow）と media decode と推定。dev 環境のため絶対値は参考値、
 本番 build での再計測を採用時に推奨。生データ JSON + 観測メモ
 を perf/ に保存。
+
+## 追加44: C featured specimen の vitrine 格上げ（round 41b）
+
+cross-sheet VL（A9/B7/C6）の「C は list-heavy ルートで
+under-composed」指摘に対応。C `/portfolio` の featured
+work が 6rem 円形 thumb + pill 行だったのを、Exhibit card
+と同じ vitrine 文法の 560px specimen plate（240px 4:3 cover
++ FEATURED eyebrow + title + workMeta）へ格上げ
+（C `b827974f`）。portfolio 4条件を再撮影し the-venue
+manifest/contact sheet/cross sheet を更新。他2案は変更なし。

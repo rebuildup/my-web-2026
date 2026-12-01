@@ -217,7 +217,7 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 										display: 'block',
 										marginBlockStart: '3',
 										fontFamily: 'mono',
-										fontSize: { base: 'md', lg: '2xl' },
+										fontSize: { base: 'lg', lg: '4xl' },
 										fontWeight: '700',
 										lineHeight: '1.4',
 										color: 'text.accent',

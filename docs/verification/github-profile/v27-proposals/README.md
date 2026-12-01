@@ -68,3 +68,23 @@ vs `activity observed` の時刻源ラベル）は本コミットで適用。
 - `stars` 指標の意味を確認: `totalStars` = owned repos の star 合計、
   footer の `53,555 stars` = participated repos 横断 — ラベルで
   scope を明示する方針を全案に適用
+
+## ラウンド3 — mobile variant レビュー（2026-12-01）
+
+案J の mobile recut（`j/mobile/`、400px 実グリッド、全4バンド）を
+同一レビュアーで3ラウンド審査。
+
+| 版 | 判定 | 主な指摘 |
+|---|---|---|
+| v1 | REVISE | Discord mark 16px で判読不能、rank 文脈不足、数値+単位不統一、repo行がデスクトップ表の縮小、10–11px 副次書体、3列イベント表、凡例重複、sparkline 判読不能、canvas ~700–850px 目標 |
+| v2 | REVISE | `samuidoDiscord` の融合、Total 直上の説明不能な全幅バー（divider か scale か曖昧）、Recent Events が依然1行2カラム |
+| v3 | **APPROVE** | P1–P8 全項パス。`Discord · samuido` 表記、scale 注記を REPO OUTPUT ヘッダ直下へ移動、イベントを真の2行レコード化、hairline divider 撤去で解消 |
+
+mobile v3 の構成: 16px ガター、language legend 折返し、repo 記録は
+2行（name+commits / meter+PRs）、sparkline は 24 バケット
+（3時間刻み）+ `72h ago`/`now` 軸ラベル、イベントは action 行 +
+第2行 timestamp、`+23 more` 明示、全副次書体 >=11px、
+light/dark 両テーマ（`j/mobile/dark/`）。
+
+**方向J は desktop light/dark + mobile light/dark 全て APPROVE。
+実装フェーズへ移行可能。**

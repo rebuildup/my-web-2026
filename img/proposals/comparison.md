@@ -7,9 +7,9 @@
 ## 0. 比較条件
 
 - baseline: `1266v3` @ `60f4018d`（比較基準。最新統合を意味しない）
-- A **poster-plate**: `1266-proposal-a` @ `02fe14ed`
-- B **field-ledger**: `1266-proposal-b` @ `5dc499d0`
-- C **the-venue**: `1266-proposal-c` @ `e0daa971`
+- A **poster-plate**: `1266-proposal-a` @ `b3124d3a`
+- B **field-ledger**: `1266-proposal-b` @ `5e26802e`
+- C **the-venue**: `1266-proposal-c` @ `23fa66fb`
 - （head は round ごとに更新。各 `img/proposals/round*/README.md` がその時点の対応 head を記録する）
 - 全案とも `MY_WEB_2026_DATA_SOURCE=production-readonly` の同一データ・同一素材。違いは表示層（CSS/DOM/構成）のみ。
 - 撮影条件は `README.md` と各 `manifest.json` を参照。
@@ -324,3 +324,24 @@ A の指摘は撮影時の lazy-media 未読込アーティファクトと結論
 - B `5dc499d0` / C `e0daa971`（round 8 追加5）: cover の aspect-ratio 未確保による
   CLS（B home 0.23–0.32 の観測原因）を解消 — wall は散らばり比率サイクル、
   portfolio plate/vitrine は 4/3 placeholder と同一比率で box を確保。
+
+## 追加6: disclosure marker の案別化（round 9）
+
+`Disclosure` primitive の summary マーカーが3案とも UA 既定の三角だったため、
+各案の文法に対応するマーカーへ置き換え（activity archive・stack・keyboard・
+dotfiles・privacy notice など全 disclosure surface に波及）:
+
+- A `b3124d3a`: 版合わせの正方形 → open で45°回転し inset shadow で墨色に充填
+  （登録マークが菱形に「決まる」印刷の所作）
+- B `5e26802e`: 測量の十字 `+` → open で `−` に切替（mono）
+- C `23fa66fb`: 展示室の円 → open で墨色に充填
+
+実装上の注意: `summary::before` の `background-color` が当該環境で computed
+transparent を返す Chromium の挙動を確認したため、充填は `box-shadow: inset`
+で実現（`{colors.text.default}` トークン参照）。`content: ''` の空ボックス +
+absolute 配置で UA マーカーを `list-style:none` + `::-webkit-details-marker`
+非表示に置き換え。
+
+Playwright 実測: A は closed square → open で rotate(45deg)+inset fill、
+B は `+`→`−` content swap、C は circle → inset fill を確認。console error 0。
+`round9/*-disclosure-marker.webp` 追加。

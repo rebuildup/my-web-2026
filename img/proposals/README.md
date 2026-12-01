@@ -37,8 +37,12 @@ Goal 正本: `docs/visual/three-design-proposals-goal-2026.md`（PR #1400 / comm
   の desktop スクロール動画を現行 head で再撮影し差し替え。
   収録は 1440×900 viewport、ページ下端までの下スクロール→
   逆スクロールの連続録画（AC-05 の逆方向要件を含む）。
-  home / tools / design-system / tools-detail / portfolio mobile /
-  interaction 動画は当該面のコード変更が小さいため前回収録のまま。
+  あわせて home / portfolio の mobile 動画6本と
+  portfolio-interaction 動画3本も現行 head で再収録
+  （portfolio 面の featured strip / placeholder / detail hero
+  変更を反映）。tools / design-system / tools-detail /
+  tools-interaction 動画は当該面のコード変更がないため
+  前回収録のまま。
 - `baseline-{home,portfolio}.webm` — baseline（1266v3）の Home / Portfolio desktop スクロール録画。
   - **未収録**: `/tools/$slug`（全画面 iframe 埋め込みで静止・提案 chrome なし）・タッチ操作の個別録画・baseline の mobile/その他シーン録画は未実施。
 - `consent/<proposal>/consent-first-visit--{desktop,mobile}-light.png` — **初回訪問（同意未選択）状態**の記録。AC-06.2 の「初回同意表示は別に記録」に対応。

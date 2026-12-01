@@ -943,7 +943,8 @@ scroll 動画33本を現行 head で再撮影（旧動画は 2026-11-30 収録�
 chronology strip・contact guide・REQ PATH・detail hero split
 等を反映していなかった）。収録条件: 1440×900、下スクロール
 →逆スクロール連続（AC-05 逆方向要件）。変更の小さい面
-（home / tools / design-system / mobile / interaction）は
-前回収録を維持。対応 head: A `3f3acf05` / B `167df621` /
-C `b629de2c`。
+（tools / design-system / tools-detail / tools-interaction）は
+前回収録を維持。portfolio mobile 6本と portfolio-interaction
+3本も再収録し、動画証跡は全て現行 head と一致。
+対応 head: A `3f3acf05` / B `167df621` / C `b629de2c`。
 

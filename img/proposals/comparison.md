@@ -7,9 +7,9 @@
 ## 0. 比較条件
 
 - baseline: `1266v3` @ `60f4018d`（比較基準。最新統合を意味しない）
-- A **poster-plate**: `1266-proposal-a` @ `4e8dd46e`
-- B **field-ledger**: `1266-proposal-b` @ `2898c6dd`
-- C **the-venue**: `1266-proposal-c` @ `e3a3d295`
+- A **poster-plate**: `1266-proposal-a` @ `26a9b76f`
+- B **field-ledger**: `1266-proposal-b` @ `b93f4b9c`
+- C **the-venue**: `1266-proposal-c` @ `9e25d95c`
 - （head は round ごとに更新。各 `img/proposals/round*/README.md` がその時点の対応 head を記録する）
 - 全案とも `MY_WEB_2026_DATA_SOURCE=production-readonly` の同一データ・同一素材。違いは表示層（CSS/DOM/構成）のみ。
 - 撮影条件は `README.md` と各 `manifest.json` を参照。
@@ -835,3 +835,25 @@ C list mid/bot 分割 VL が 3/10 —「カードが空白で broken load に
   一貫性のため）。
 
 vitest 456/456 ×2、tsc clean ×2。
+
+## 追加36: dark-mode コントラスト欠陥クラス修正（round 35）
+
+computed-style 監査（colorScheme: dark）+ VL dark sweep で
+トークン系が見逃した実欠陥を2系統修正:
+
+1. **field.* tone の dark plate**: テキスト ink は常に暗色
+   （onColour）に rebind されるが bg.surface/subtle/canvas は
+   dark ladder のまま → colour-field room 内の plate が
+   dark mode で near-black-on-near-black（C exhibit card /
+   didactic label で DOM 実測 rgb(10,10,12) on rgb(26,26,30)）。
+   surface ladder を light 値に固定（light appearance は同一値で
+   pixel-identical）。×3 適用。
+2. **手動 bg.inverse colophon（A/B）**: /activity・/commission の
+   colophon が bg.inverse を手動指定しつつ子孫が semantic 色を
+   保持 → pageTitleFlush h2・TextLink が plate と同色で
+   **両 appearance で不可視**（実測 #f2f2ef on #f2f2ef 等）。
+   中身を toneRebinds('inverse') wrapper に収め PageSection
+   tone="inverse" と同機構に統一。検証: h2 が light/dark 両方で
+   可読に。
+
+vitest 94/94 ×2 + 448/448、tsc clean ×3。

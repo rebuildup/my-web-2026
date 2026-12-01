@@ -154,7 +154,13 @@ const heroSectionStyle = /*#__PURE__*/ css({
 	borderBottomWidth: '1px',
 	borderBottomStyle: 'solid',
 	borderBottomColor: 'border.subtle',
-	paddingBlock: { base: '10', lg: '10' },
+	// The station mark (`D.00 — CASE`) hangs at +48px from the section
+	// top and its label band runs to ~+60px; the first content row must
+	// start below it on `lg` or the marginalia prints over the back
+	// link. The block-end stays tight — only the start needs the
+	// station clearance.
+	paddingBlockStart: { base: '10', lg: '16' },
+	paddingBlockEnd: { base: '10', lg: '10' },
 });
 
 const heroTitleStyle = /*#__PURE__*/ css({

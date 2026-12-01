@@ -106,6 +106,11 @@ const heroSectionStyle = /*#__PURE__*/ css({
 	borderBottomWidth: '1px',
 	borderBottomStyle: 'solid',
 	borderBottomColor: 'border.subtle',
+	// Station clearance: `P.00 — INDEX` hangs at +48px and its label
+	// band runs to ~+60px; the first content row must start below it
+	// on `lg` or the marginalia prints over the h1. The station is
+	// hidden below `lg`, so the base beat stays tight.
+	paddingBlockStart: { base: '6', lg: '16' },
 });
 
 const heroTitleStyle = /*#__PURE__*/ css({

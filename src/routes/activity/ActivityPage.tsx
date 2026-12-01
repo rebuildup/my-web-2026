@@ -173,29 +173,47 @@ function MonthStrip({
 }) {
 	const months = monthCounts(items);
 	return (
-		<span
-			aria-hidden="true"
-			className={css({
-				display: 'grid',
-				gridTemplateColumns: 'repeat(12, 1fr)',
-				gap: '1px',
-				height: '1.25rem',
-				borderWidth: '1px',
-				borderStyle: 'solid',
-				borderColor: 'border.subtle',
-				padding: '1px',
-			})}
-		>
-			{MONTH_KEYS.map((key, month) => (
-				<span key={key} className={monthCellStyle}>
-					{months[month] > 0 ? (
-						<span
-							className={monthBarStyle}
-							style={{ height: `${Math.max(10, (months[month] / monthMax) * 100)}%` }}
-						/>
-					) : null}
-				</span>
-			))}
+		<span aria-hidden="true" className={css({ display: 'block' })}>
+			<span
+				className={css({
+					display: 'grid',
+					gridTemplateColumns: 'repeat(12, 1fr)',
+					gap: '1px',
+					height: '1.5rem',
+					borderWidth: '1px',
+					borderStyle: 'solid',
+					borderColor: 'border.subtle',
+					padding: '1px',
+				})}
+			>
+				{MONTH_KEYS.map((key, month) => (
+					<span key={key} className={monthCellStyle}>
+						{months[month] > 0 ? (
+							<span
+								className={monthBarStyle}
+								style={{ height: `${Math.max(10, (months[month] / monthMax) * 100)}%` }}
+							/>
+						) : null}
+					</span>
+				))}
+			</span>
+			<span
+				className={css({
+					display: 'grid',
+					gridTemplateColumns: 'repeat(12, 1fr)',
+					gap: '1px',
+					marginBlockStart: '1',
+					fontFamily: 'mono',
+					fontSize: '2xs',
+					letterSpacing: '0.04em',
+					color: 'text.muted',
+					textAlign: 'center',
+				})}
+			>
+				{MONTH_KEYS.map((key) => (
+					<span key={key}>{key.slice(0, 1)}</span>
+				))}
+			</span>
 		</span>
 	);
 }
@@ -342,7 +360,17 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 						)}
 					>
 						{timeline.sources.map((s) => (
-							<span key={s.id} className={css({ ...noteMonoSm, margin: '0' })}>
+							<span
+								key={s.id}
+								className={css({
+									...noteMonoSm,
+									margin: '0',
+									paddingInlineEnd: '5',
+									borderRightWidth: '1px',
+									borderRightStyle: 'solid',
+									borderRightColor: 'border.subtle',
+								})}
+							>
 								{ACTIVITY_SOURCE_LABELS_JA[s.id] ?? s.id}
 								<span className={css({ color: 'text.muted' })}>
 									{' '}
@@ -350,7 +378,14 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 								</span>
 							</span>
 						))}
-						<span className={css({ ...noteMonoSm, margin: '0', color: 'text.muted' })}>
+						<span
+							className={css({
+								...noteMonoSm,
+								margin: '0',
+								color: 'text.muted',
+								paddingInlineStart: '5',
+							})}
+						>
 							観測日 {timeline.generatedAt.slice(0, 10)}
 						</span>
 					</div>

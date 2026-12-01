@@ -7,9 +7,9 @@
 ## 0. 比較条件
 
 - baseline: `1266v3` @ `60f4018d`（比較基準。最新統合を意味しない）
-- A **poster-plate**: `1266-proposal-a` @ `c46b5578`
-- B **field-ledger**: `1266-proposal-b` @ `7a810959`
-- C **the-venue**: `1266-proposal-c` @ `8e91cda9`
+- A **poster-plate**: `1266-proposal-a` @ `b4b7e8c6`
+- B **field-ledger**: `1266-proposal-b` @ `4b7f8ec9`
+- C **the-venue**: `1266-proposal-c` @ `ce8997d9`
 - （head は round ごとに更新。各 `img/proposals/round*/README.md` がその時点の対応 head を記録する）
 - 全案とも `MY_WEB_2026_DATA_SOURCE=production-readonly` の同一データ・同一素材。違いは表示層（CSS/DOM/構成）のみ。
 - 撮影条件は `README.md` と各 `manifest.json` を参照。
@@ -512,3 +512,15 @@ projects-dotfiles の first-view ×3、score A 6–8 / B 7–8 / C 6.5–7）。
   等、 idiom/誤検出と判定。
 
 `round18/` + `reviews/round18/` 追加。
+
+## 追加20: home 再レビュー + VenuePlan 可読性修正（round 19）
+
+- home first-view VL: A 9/8・B 8・C 8。残フラグはほぼ意図的文法
+  （collage bleed・consent pill・fold crop）。
+- B `4b7f8ec9`: hero tagline の `developer / creator` orphan 改行を
+  `&nbsp;` で解消。
+- C `ce8997d9`: VenuePlan SVG 内の部屋ラベルが 148px カード内で
+  4–5px 描画と実測 → drawing の text を除去し、directory list を
+  唯一の可読ラベル面に。図面は矩形+ドアの geometry のみ。
+
+`reviews/round19/` 4 webp + README 追加。

@@ -79,7 +79,7 @@ const plaque = css({
 	fontSize: 'xs',
 	letterSpacing: '0.2em',
 	textTransform: 'uppercase',
-	color: 'text.muted',
+	color: 'text.default',
 });
 
 const vitrine = css({
@@ -134,9 +134,6 @@ function NowRoute() {
 							>
 								<p className={cx(plaque, css({ margin: '0' }))}>
 									rebuildup.dev · /now · committed snapshot — no live fetch
-								</p>
-								<p className={css({ ...noteMonoSm, margin: '0', color: 'text.muted' })}>
-									L.00 / ENTRANCE
 								</p>
 							</div>
 							<div className={css({ paddingBlock: { base: '10', lg: '14' } })}>

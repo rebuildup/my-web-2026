@@ -8,7 +8,7 @@
 
 - baseline: `1266v3` @ `60f4018d`（比較基準。最新統合を意味しない）
 - A **poster-plate**: `1266-proposal-a` @ `4e8dd46e`
-- B **field-ledger**: `1266-proposal-b` @ `f621fd11`
+- B **field-ledger**: `1266-proposal-b` @ `22cb53a7`
 - C **the-venue**: `1266-proposal-c` @ `bf01be68`
 - （head は round ごとに更新。各 `img/proposals/round*/README.md` がその時点の対応 head を記録する）
 - 全案とも `MY_WEB_2026_DATA_SOURCE=production-readonly` の同一データ・同一素材。違いは表示層（CSS/DOM/構成）のみ。
@@ -763,3 +763,25 @@ contractual consent band（Issue #1374）と各案の意図的 chrome
 博物館文法）。
 
 `round29/` 3 webp+png（detail fv）。
+
+## 追加32: /tools/[slug] — submodule 未初期化の環境修正 + 初 VL（round 30）
+
+/tools/fillgen 初 VL で3案とも 1/10 — iframe が dev エラー行のみ。
+原因は提案コードではなく環境: worktree で `external/*` submodule が
+未初期化（空 dir）で build-tools.mjs が失敗していた。
+
+- `git submodule update --init` ×3 worktree で15ツール全てを
+  pinned gitlink SHA で checkout。Issue #1342 の lazy build
+  middleware が初回 request で fillgen を build
+  （`dist/client/tools/fillgen/app/` に出力、200 確認）。
+- ツール artefact は3案共通バイト（同一 submodule build）—
+  提案差は host page chrome のみ。
+
+VL 再レビュー（first-view）: A 7 / B 6 / C 5。Fillgen editor は
+全案で first viewport 内に操作可能。残減点は contractual consent
+band（#1374）と shared tool artefact 自身の editor→output 構成
+（出力が fold 下 — artefact 共通のため提案差にならない）。
+C の「breadcrumb がアクセス解析/未選択を表示」指摘は DOM 検証で
+consent panel 自身の status eyebrow と確認、誤読。
+
+`round30/` 3 webp+png。

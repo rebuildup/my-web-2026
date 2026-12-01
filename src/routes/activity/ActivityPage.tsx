@@ -330,7 +330,7 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 											maxWidth: '30rem',
 										})}
 									>
-										各年に記録された項目数をそのまま棒の長さに写しています。全件は下のアーカイブを開くと年ごとに並びます。
+										各年の帯は左から1〜12月。帯の長さがその年の記録量、各列の高さがその月の記録数です。全件は下のアーカイブを開くと年ごとに並びます。
 									</p>
 								</div>
 								<YearIndex years={years} />
@@ -469,15 +469,66 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 }
 
 /**
- * YearIndex — records-per-year as proportional bars (Issue #1266
- * round 5). Real counts from the same `groupByYear` model; the bar
- * is ink on a sunken track, the year and count set in mono. This is
- * the page's data graphic — the archive's shape readable at a glance.
+ * YearIndex — records-per-year as proportional strips, each divided
+ * into twelve month columns (Issue #1266 round 5/6). Real counts
+ * from the same `groupByYear` model; the strip is ink on a sunken
+ * track, the year and count set in mono. This is the page's data
+ * graphic — the archive's shape AND its seasonal rhythm readable at
+ * a glance: strip length is the year's share of the busiest year,
+ * column height is that month's share of the busiest month
+ * anywhere in the archive, so intensity compares ACROSS years.
+ * Columns always run JAN→DEC — position is the non-colour channel;
+ * the ink fill only reinforces it.
  */
+const monthGridStyle = css({
+	display: 'grid',
+	gridTemplateColumns: 'repeat(12, 1fr)',
+	gap: '1px',
+	height: '100%',
+});
+
+const monthCellStyle = css({
+	display: 'flex',
+	alignItems: 'flex-end',
+	height: '100%',
+	minWidth: 0,
+});
+
+const monthBarStyle = css({
+	display: 'block',
+	width: '100%',
+	backgroundColor: 'bg.accent',
+});
+
+const MONTH_KEYS = [
+	'JAN',
+	'FEB',
+	'MAR',
+	'APR',
+	'MAY',
+	'JUN',
+	'JUL',
+	'AUG',
+	'SEP',
+	'OCT',
+	'NOV',
+	'DEC',
+] as const;
+
+function monthCounts(items: readonly ActivityTimelineItem[]): number[] {
+	const counts = new Array<number>(12).fill(0);
+	for (const item of items) {
+		const month = Number.parseInt(item.at.slice(5, 7), 10);
+		if (month >= 1 && month <= 12) counts[month - 1] += 1;
+	}
+	return counts;
+}
+
 function YearIndex({
 	years,
 }: { years: readonly (readonly [string, readonly ActivityTimelineItem[]])[] }) {
 	const max = Math.max(1, ...years.map(([, items]) => items.length));
+	const monthMax = Math.max(1, ...years.flatMap(([, items]) => monthCounts(items)));
 	return (
 		<ol
 			className={css({
@@ -488,61 +539,79 @@ function YearIndex({
 				gap: '4',
 			})}
 		>
-			{years.map(([year, items]) => (
-				<li key={year}>
-					<a
-						href={`#activity-year-${year}`}
-						onClick={() => {
-							const archive = document.getElementById('activity-archive');
-							if (archive instanceof HTMLDetailsElement) archive.open = true;
-						}}
-						className={css({
-							display: 'grid',
-							gridTemplateColumns: { base: '3.5rem 1fr 3rem', lg: '4.5rem 1fr 4rem' },
-							gap: '4',
-							alignItems: 'center',
-							color: 'inherit',
-							textDecoration: 'none',
-							_hover: { color: 'text.accent' },
-							_focusVisible: focusRing,
-						})}
-					>
-						<span className={css({ ...noteMonoSm, fontFamily: 'mono' })}>{year}</span>
-						<span
-							aria-hidden="true"
+			{years.map(([year, items]) => {
+				const months = monthCounts(items);
+				return (
+					<li key={year}>
+						<a
+							href={`#activity-year-${year}`}
+							onClick={() => {
+								const archive = document.getElementById('activity-archive');
+								if (archive instanceof HTMLDetailsElement) archive.open = true;
+							}}
 							className={css({
-								display: 'block',
-								height: '1.5rem',
-								backgroundColor: 'bg.subtle',
-								borderWidth: '1px',
-								borderStyle: 'solid',
-								borderColor: 'border.subtle',
-								position: 'relative',
+								display: 'grid',
+								gridTemplateColumns: { base: '3.5rem 1fr 3rem', lg: '4.5rem 1fr 4rem' },
+								gap: '4',
+								alignItems: 'center',
+								color: 'inherit',
+								textDecoration: 'none',
+								_hover: { color: 'text.accent' },
+								_focusVisible: focusRing,
 							})}
 						>
+							<span className={css({ ...noteMonoSm, fontFamily: 'mono' })}>{year}</span>
+							<span
+								aria-hidden="true"
+								className={css({
+									display: 'block',
+									height: '1.5rem',
+									backgroundColor: 'bg.subtle',
+									borderWidth: '1px',
+									borderStyle: 'solid',
+									borderColor: 'border.subtle',
+									position: 'relative',
+								})}
+							>
+								<span
+									className={css({
+										position: 'absolute',
+										insetBlock: '0',
+										insetInlineStart: '0',
+										padding: '1px',
+									})}
+									style={{ width: `${Math.max(4, (items.length / max) * 100)}%` }}
+								>
+									<span className={monthGridStyle}>
+										{MONTH_KEYS.map((key, month) => (
+											<span key={key} className={monthCellStyle}>
+												{months[month] > 0 ? (
+													<span
+														className={monthBarStyle}
+														style={{
+															height: `${Math.max(8, (months[month] / monthMax) * 100)}%`,
+														}}
+													/>
+												) : null}
+											</span>
+										))}
+									</span>
+								</span>
+							</span>
 							<span
 								className={css({
-									position: 'absolute',
-									insetBlock: '0',
-									insetInlineStart: '0',
-									backgroundColor: 'bg.accent',
+									...noteMonoSm,
+									fontFamily: 'mono',
+									textAlign: 'end',
+									fontVariantNumeric: 'tabular-nums',
 								})}
-								style={{ width: `${Math.max(4, (items.length / max) * 100)}%` }}
-							/>
-						</span>
-						<span
-							className={css({
-								...noteMonoSm,
-								fontFamily: 'mono',
-								textAlign: 'end',
-								fontVariantNumeric: 'tabular-nums',
-							})}
-						>
-							{items.length}
-						</span>
-					</a>
-				</li>
-			))}
+							>
+								{items.length}
+							</span>
+						</a>
+					</li>
+				);
+			})}
 		</ol>
 	);
 }

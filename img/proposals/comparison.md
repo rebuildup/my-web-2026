@@ -1138,3 +1138,11 @@ A `5d075c0c` 等）と design-system/tools 改訂を反映していない
 `/tools/color-palette` カードの hover→iframe 起動→戻るを再現）。
 これで videos/ 59本中 baseline 2本を除く57本が現行 head と一致。
 対応 head: A `86b3f74a` / B `729b5a99` / C `ca7059eb`。
+
+## 追加55: manifest↔disk 完全一致監査（round 44d）
+
+3案の manifest.json と shots//first-view/ の実ファイルを
+突合。field-ledger に 2026-11-30 収録の旧命名重複10件
+（now--mobile-*--partN、tools--desktop-*.webp 非分割）が
+manifest 未参照で残存していたため削除。監査後は3案とも
+unlisted=0 / missing=0 で完全一致。

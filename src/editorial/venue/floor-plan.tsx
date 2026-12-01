@@ -66,7 +66,7 @@ const roomRowStyle = /*#__PURE__*/ css({
 
 const roomCodeStyle = /*#__PURE__*/ css({
 	fontFamily: 'mono',
-	fontSize: '2xs',
+	fontSize: 'xs',
 	letterSpacing: '0.12em',
 	color: 'text.muted',
 	minWidth: '2.5em',
@@ -74,7 +74,7 @@ const roomCodeStyle = /*#__PURE__*/ css({
 
 const roomLabelStyle = /*#__PURE__*/ css({
 	fontFamily: 'mono',
-	fontSize: 'xs',
+	fontSize: 'sm',
 	letterSpacing: '0.14em',
 	textTransform: 'uppercase',
 	color: 'text.muted',

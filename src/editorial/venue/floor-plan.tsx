@@ -95,6 +95,91 @@ const roomDotStyle = /*#__PURE__*/ css({
 	},
 });
 
+/**
+ * The plan drawing itself: rooms as rectangles off a corridor spine,
+ * widths cycling so the sheet reads like an architect's sketch rather
+ * than a uniform list. The room under the reading band fills with the
+ * code-field accent — the same signal the dot row carries.
+ */
+const PLAN_ROOM_HEIGHT = 13;
+const PLAN_GAP = 3;
+const PLAN_CORRIDOR = 7;
+const PLAN_WIDTH = 96;
+const PLAN_ROOM_WIDTHS = [72, 58, 80, 64, 76, 60, 70, 66] as const;
+
+function VenuePlanDrawing({
+	rooms,
+	active,
+}: { rooms: readonly VenueRoomRef[]; active: string | null }) {
+	const height = rooms.length * (PLAN_ROOM_HEIGHT + PLAN_GAP) - PLAN_GAP + 8;
+	return (
+		<svg
+			viewBox={`0 0 ${PLAN_WIDTH} ${height}`}
+			className={css({ display: 'block', width: '100%', height: 'auto', marginBlockEnd: '2' })}
+			aria-hidden="true"
+		>
+			{/* corridor spine */}
+			<rect
+				x="0"
+				y="4"
+				width={PLAN_CORRIDOR}
+				height={height - 8}
+				fill="none"
+				stroke="var(--colors-border-strong)"
+				strokeWidth="1"
+			/>
+			{rooms.map((room, index) => {
+				const y = 4 + index * (PLAN_ROOM_HEIGHT + PLAN_GAP);
+				const w = PLAN_ROOM_WIDTHS[index % PLAN_ROOM_WIDTHS.length];
+				const isActive = active === room.code;
+				return (
+					<g key={room.code}>
+						<rect
+							x={PLAN_CORRIDOR}
+							y={y}
+							width={w}
+							height={PLAN_ROOM_HEIGHT}
+							fill={isActive ? 'var(--colors-accent-field-code)' : 'var(--colors-bg-surface)'}
+							fillOpacity={isActive ? 0.28 : 1}
+							stroke="var(--colors-border-strong)"
+							strokeWidth="1"
+						/>
+						{/* door gap on the corridor side */}
+						<line
+							x1={PLAN_CORRIDOR}
+							y1={y + PLAN_ROOM_HEIGHT / 2}
+							x2={PLAN_CORRIDOR + 5}
+							y2={y + PLAN_ROOM_HEIGHT / 2}
+							stroke="var(--colors-border-strong)"
+							strokeWidth="1"
+						/>
+						<text
+							x={PLAN_CORRIDOR + 7}
+							y={y + PLAN_ROOM_HEIGHT / 2 + 2.5}
+							fontFamily="var(--fonts-mono)"
+							fontSize="4.5"
+							letterSpacing="0.8"
+							fill={isActive ? 'var(--colors-text-default)' : 'var(--colors-text-muted)'}
+						>
+							{room.code}
+						</text>
+						<text
+							x={PLAN_CORRIDOR + w - 4}
+							y={y + PLAN_ROOM_HEIGHT / 2 + 2.5}
+							fontFamily="var(--fonts-mono)"
+							fontSize="3.5"
+							textAnchor="end"
+							fill="var(--colors-text-muted)"
+						>
+							{room.label.slice(0, 10)}
+						</text>
+					</g>
+				);
+			})}
+		</svg>
+	);
+}
+
 export function VenuePlan({
 	rooms,
 	label = 'Floor plan',
@@ -127,6 +212,7 @@ export function VenuePlan({
 			<div className={planTitleStyle} aria-hidden="true">
 				{label}
 			</div>
+			<VenuePlanDrawing rooms={rooms} active={active} />
 			<ul className={css({ listStyle: 'none', margin: '0', padding: '0' })}>
 				{rooms.map((room) => {
 					const row = (

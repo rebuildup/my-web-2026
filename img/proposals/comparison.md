@@ -7,9 +7,10 @@
 ## 0. 比較条件
 
 - baseline: `1266v3` @ `60f4018d`（比較基準。最新統合を意味しない）
-- A **poster-plate**: `1266-proposal-a` @ `7fc767fe`
-- B **field-ledger**: `1266-proposal-b` @ `f78e39d8`
-- C **the-venue**: `1266-proposal-c` @ `09933f72`
+- A **poster-plate**: `1266-proposal-a` @ `fe596632`
+- B **field-ledger**: `1266-proposal-b` @ `2a145106`
+- C **the-venue**: `1266-proposal-c` @ `dd90ec96`
+- （head は round ごとに更新。各 `img/proposals/round*/README.md` がその時点の対応 head を記録する）
 - 全案とも `MY_WEB_2026_DATA_SOURCE=production-readonly` の同一データ・同一素材。違いは表示層（CSS/DOM/構成）のみ。
 - 撮影条件は `README.md` と各 `manifest.json` を参照。
 

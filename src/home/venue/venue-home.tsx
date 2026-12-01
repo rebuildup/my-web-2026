@@ -152,6 +152,72 @@ function useVenueParallax(distancePx: number) {
 	return ref;
 }
 
+/**
+ * VenueDrift — a scroll-scrubbed depth layer for the hang (Issue
+ * #1266 round 4). Pieces on the wall sit at different depths:
+ * nearer pieces travel farther against the scroll, so the gallery
+ * reads as a room with relief rather than a flat vitrine grid.
+ * The resting transform is the mid-scroll composition; reduced
+ * motion keeps it and never registers the subscriber.
+ */
+function VenueDrift({
+	distancePx,
+	baseTransform = '',
+	className,
+	children,
+}: {
+	distancePx: number;
+	baseTransform?: string;
+	className?: string;
+	children?: ReactNode;
+}) {
+	const ref = useRef<HTMLDivElement | null>(null);
+	useSpatialScrub(ref, (progress) => {
+		const el = ref.current;
+		if (el) el.style.transform = `${baseTransform} translateY(${(progress - 0.5) * distancePx}px)`;
+	});
+	return (
+		<div ref={ref} className={className} style={{ transform: baseTransform || undefined }}>
+			{children}
+		</div>
+	);
+}
+
+/**
+ * The salon hang — the gallery wall's authored placement (Issue
+ * #1266 round 4). A real hang, not a uniform grid: the lead piece
+ * takes seven columns at panorama crop, a portrait piece drops
+ * beside it, and the rest stagger on their own depth planes.
+ */
+const HANG_PLACEMENT: readonly {
+	gridColumn: { base: string; lg: string };
+	aspect: string;
+	marginTop?: { base: string; lg: string };
+	depth: number;
+}[] = [
+	{ gridColumn: { base: '1 / -1', lg: '1 / 8' }, aspect: '16 / 10', depth: -50 },
+	{
+		gridColumn: { base: '1 / -1', lg: '9 / 13' },
+		aspect: '3 / 4',
+		marginTop: { base: '0', lg: '10rem' },
+		depth: 60,
+	},
+	{ gridColumn: { base: '1 / -1', lg: '1 / 5' }, aspect: '4 / 3', depth: 30 },
+	{
+		gridColumn: { base: '1 / -1', lg: '5 / 9' },
+		aspect: '4 / 3',
+		marginTop: { base: '0', lg: '4rem' },
+		depth: -30,
+	},
+	{
+		gridColumn: { base: '1 / -1', lg: '9 / 13' },
+		aspect: '4 / 3',
+		marginTop: { base: '0', lg: '9rem' },
+		depth: 70,
+	},
+	{ gridColumn: { base: '1 / -1', lg: '4 / 10' }, aspect: '21 / 9', depth: -40 },
+];
+
 export function VenueHome({ data, works, locale, timeZone }: VenueHomeProps) {
 	const isDesktop = useMediaQuery('(width >= 1024px)');
 	const decoRef = useVenueParallax(-50);
@@ -407,30 +473,54 @@ export function VenueHome({ data, works, locale, timeZone }: VenueHomeProps) {
 									description="各作品は学芸員ラベル（didactic label）付きの展示品として壁に掛かっています。"
 								/>
 								{exhibits.length > 0 ? (
-									<Grid columns={4} gap="6">
-										{exhibits.map((work, i) => (
-											<SpatialReveal key={work.slug}>
-												<a href={`/portfolio/${work.slug}`} className={exhibitFigureStyle}>
-													<span className={vitrineStyle}>
-														<img
-															src={work.coverUrl}
-															alt={work.coverAlt}
-															width={work.coverWidth}
-															height={work.coverHeight}
-															loading="lazy"
-															decoding="async"
-															className={css({ display: 'block', width: '100%', height: 'auto' })}
-														/>
-													</span>
-													<DidacticLabel
-														title={work.title}
-														meta={work.meta}
-														index={`№${String(i + 1).padStart(3, '0')}`}
-													/>
-												</a>
-											</SpatialReveal>
-										))}
-									</Grid>
+									<div
+										className={css({
+											display: 'grid',
+											gridTemplateColumns: { base: '1fr', lg: 'repeat(12, 1fr)' },
+											gap: { base: '5', lg: '8' },
+											marginBlockStart: '8',
+											alignItems: 'start',
+										})}
+									>
+										{exhibits.map((work, i) => {
+											const slot = HANG_PLACEMENT[i] ?? HANG_PLACEMENT[HANG_PLACEMENT.length - 1];
+											return (
+												<SpatialReveal
+													key={work.slug}
+													className={css({
+														gridColumn: slot.gridColumn,
+														marginTop: slot.marginTop,
+													})}
+												>
+													<VenueDrift distancePx={slot.depth}>
+														<a href={`/portfolio/${work.slug}`} className={exhibitFigureStyle}>
+															<span className={vitrineStyle}>
+																<img
+																	src={work.coverUrl}
+																	alt={work.coverAlt}
+																	width={work.coverWidth}
+																	height={work.coverHeight}
+																	loading="lazy"
+																	decoding="async"
+																	style={{ aspectRatio: slot.aspect }}
+																	className={css({
+																		display: 'block',
+																		width: '100%',
+																		objectFit: 'cover',
+																	})}
+																/>
+															</span>
+															<DidacticLabel
+																title={work.title}
+																meta={work.meta}
+																index={`№${String(i + 1).padStart(3, '0')}`}
+															/>
+														</a>
+													</VenueDrift>
+												</SpatialReveal>
+											);
+										})}
+									</div>
 								) : null}
 								<div className={css({ marginBlockStart: '8' })}>
 									<a

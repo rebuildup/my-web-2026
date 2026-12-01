@@ -1,0 +1,13 @@
+Working...
+SCORE 7/10
+
+- The "G.00 ENTRANCE" and "G.01 DEVELOP" labels in the gallery plan overlap with the grid lines, making them partially unreadable.
+- The "FACET FILTER" section has a slight misalignment with the filter buttons, creating a small visual gap.
+- The "VIEW" label in the bottom-left corner is too close to the edge of the screen, risking clipping on smaller viewports.
+- The "Selected projects" heading is visually heavy and could benefit from better spacing or hierarchy to avoid overwhelming the viewer.
+- The "FACET FILTER" label and its buttons are not perfectly aligned, causing a minor layout inconsistency.
+- The "PIECE 01" label in the top-left corner is visually isolated and could be better integrated with the layout.
+- The "G.00 — ENTRANCE / 74 EXHIBITS" text in the top-right corner is too close to the edge, risking truncation on smaller screens.
+- The "解析の設定: 無効" button in the bottom-right corner is visually disconnected from the rest of the UI, making it look like an afterthought.
+- The "FEATURED — SPECIMEN 01" label overlaps slightly with the project image, causing a minor visual conflict.
+- The "デザインから実装・公開まで一人で通した制作物を、部屋ごとに展示しています。" text is too close to the bottom edge, risking truncation on smaller screens.

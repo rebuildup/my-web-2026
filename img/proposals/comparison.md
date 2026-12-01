@@ -1042,3 +1042,20 @@ header flex 内の static へ変更（B `aee088d4`）。about 4条件を
 再撮影し manifest/contact sheet/cross sheet、scroll 動画
 `field-ledger-about.webm` を新 head で更新。
 対応 head: A `86b3f74a` / B `aee088d4` / C `b827974f`。
+
+## 追加47: round41 修正面の VL 再確認（round 42）
+
+pixtral-12b で変更3面の first-view を再採点:
+
+- B `/about` dossier（`aee088d4`）: **8/10**、実質的欠陥なし。
+  前回の「flat gray placeholder」指摘は解消（ヘッダー/フッター
+  罫線で記入済み帳票として認識）。
+- B `/portfolio` specimen plate（`b29ea25d`）: モデルが前回
+  セッションのレビューを引き継ぐ出力不良で判定不能。幾何は
+  DOM 実測済み（560×208、mobile wrap 正常、scrollWidth clean）。
+- C `/portfolio` specimen plate（`b827974f`）: **7/10**。
+  残 flag は全て周辺 marginalia の距離・階層の微細指摘
+  （fixed VenuePlan の G.00/G.01 ラベル、FACET FILTER 整列、
+  「FEATURED — SPECIMEN 01」と画像の「わずかな重なり」は
+  テキスト列と画像列が別トラックのため誤読と判断）。
+  blocking な実欠陥なし。

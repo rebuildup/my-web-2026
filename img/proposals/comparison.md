@@ -164,6 +164,11 @@ PageSection 積層から案別の空間構成へ再制作（シェルのステ�
   run-left/dash-turn/wave の schedule で、scroll 位置に応じた演技が
   ページの役割に沿って変化する。capture: `round5/`（変更面の
   contact/activity first-view + full-page、desktop light、head 対応済み）。
+- **MeltyActor サイズ指定の修正**: `className` の width/height は
+  inline style（width/height props）に常に負ける dead CSS だったため、
+  意図したサイズを props へ移し dead 宣言を除去（3案共通）。
+  A はさらに `/portfolio/[slug]` の cover plate にも resident を追加
+  （B/C は既に detail に配置済み）。
 
 head: A `aa43cba9` / B `23e79760` / C `84c0c444`。
 typecheck / biome クリーン、contact page.test 13件パス（A）。

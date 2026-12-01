@@ -404,7 +404,7 @@ export function VenueHome({ data, works, locale, timeZone }: VenueHomeProps) {
 						</div>
 						<div ref={decoRef} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
 							<PosterSun
-								className={css({ position: 'absolute', right: '-6%', top: '6%', opacity: 0.45 })}
+								className={css({ position: 'absolute', right: '-6%', top: '6%', opacity: 0.3 })}
 							/>
 							<PosterRing className={css({ position: 'absolute', right: '6%', top: '34%' })} />
 						</div>
@@ -415,8 +415,7 @@ export function VenueHome({ data, works, locale, timeZone }: VenueHomeProps) {
 										display: 'grid',
 										gridTemplateColumns: { base: '1fr', lg: 'auto 1fr' },
 										gap: { base: '8', lg: '14' },
-										alignItems: 'center',
-										paddingBlock: { base: '16', lg: '24' },
+										alignItems: 'start',
 									})}
 								>
 									{/* Issue #287 — the page's single h1 names the
@@ -478,7 +477,7 @@ export function VenueHome({ data, works, locale, timeZone }: VenueHomeProps) {
 												margin: '4 0 0',
 												fontFamily: 'sans',
 												fontWeight: '800',
-												fontSize: 'clamp(34px, 5vw, 64px)',
+												fontSize: 'clamp(30px, 4vw, 56px)',
 												lineHeight: '1.15',
 												letterSpacing: '-0.02em',
 												color: 'text.default',
@@ -501,7 +500,7 @@ export function VenueHome({ data, works, locale, timeZone }: VenueHomeProps) {
 										</p>
 										<div
 											className={css({
-												marginBlockStart: '8',
+												marginBlockStart: '6',
 												display: 'flex',
 												gap: '6',
 												flexWrap: 'wrap',
@@ -520,17 +519,23 @@ export function VenueHome({ data, works, locale, timeZone }: VenueHomeProps) {
 														fontFamily: 'mono',
 														fontSize: 'sm',
 														letterSpacing: '0.1em',
-														color: 'text.default',
+														color: door.href === '/portfolio' ? 'text.inverse' : 'text.default',
 														display: 'inline-flex',
 														alignItems: 'center',
 														gap: '1',
 														textDecoration: 'none',
-														paddingBlock: '2',
-														borderBottomWidth: '1px',
-														borderBottomStyle: 'solid',
-														borderBottomColor: 'border.strong',
+														padding: '2 4',
+														borderWidth: '1px',
+														borderStyle: 'solid',
+														borderColor: 'border.strong',
+														backgroundColor: door.href === '/portfolio' ? 'bg.inverse' : undefined,
 														_focusVisible: focusRing,
-														_hover: { borderBottomColor: 'accent.field.code' },
+														_hover: {
+															background:
+																door.href === '/portfolio' ? 'accent.field.code' : 'bg.inverse',
+															color: 'text.inverse',
+															borderColor: 'border.strong',
+														},
 													})}
 												>
 													{door.label}

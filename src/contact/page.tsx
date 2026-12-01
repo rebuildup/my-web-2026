@@ -186,6 +186,50 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 							を、公開アカウントの一覧は <TextLink href="/links">/links</TextLink>{' '}
 							を参照してください。
 						</p>
+						{/* the bench's primary signal — the lead channel's
+						    address as the desk's loudest readout, not a
+						    count. */}
+						{channels[0] && !empty ? (
+							<a
+								href={channels[0].url}
+								rel="noopener noreferrer"
+								target="_blank"
+								data-testid="contact-hero-address"
+								className={cx(
+									panel,
+									css({
+										display: 'block',
+										marginBlockStart: '8',
+										padding: '6',
+										textDecoration: 'none',
+										color: 'inherit',
+										_hover: { borderColor: 'text.default' },
+										_focusVisible: focusRing,
+									}),
+								)}
+							>
+								<span className={css({ ...noteMonoSm, display: 'block' })}>
+									PRIMARY SIGNAL — {channels[0].label}
+								</span>
+								<span
+									className={css({
+										display: 'block',
+										marginBlockStart: '3',
+										fontFamily: 'mono',
+										fontSize: { base: 'md', lg: '2xl' },
+										fontWeight: '700',
+										lineHeight: '1.4',
+										color: 'text.accent',
+										textDecoration: 'underline',
+										textUnderlineOffset: '0.16em',
+										textDecorationThickness: '2px',
+										overflowWrap: 'break-word',
+									})}
+								>
+									{channels[0].url}
+								</span>
+							</a>
+						) : null}
 					</div>
 				</Container>
 			</header>

@@ -1880,3 +1880,91 @@ release 工程・運用反映）は維持するが、視覚設計としては
   比較証跡を `docs/verification/github-profile/` 配下に記録
 - **受入ゲート**: ユーザーの視覚受入まで #1393 は open。
   正式公開は別途明示承認を要する
+
+## 29.10 proposal J "INDEX" の実装と実データ検証（2026-12-01、#1393）
+
+### 判定と前提
+
+v0.20.1 の視覚不合格（§29.9）を受け、P1–P8 を前提に構図案
+I/J/K を制作・独立レビューし、**案J "INDEX"** を確定方向と
+した（`v27-proposals/`、desktop APPROVE・mobile v3 APPROVE）。
+本節はその J を `src/http/github-profile/bands.ts` の 4 surface
+renderer へ実装した記録であり、**デザイン受入の宣言ではない**
+（§29.3 の区別を維持）。
+
+### 実装範囲
+
+- identity / vitals / top-langs / activity-map の 4 renderer を
+  J 構図へ置換。model composition・snapshot 契約・honesty 規則
+  （未計測は `—`、fake zero 禁止）・§27 once-only entrance 契約は
+  不変
+- データ・機能・配信基盤（snapshot、works 選定、camo、事前生成・
+  LKG・同期・監視）は §29.9 の維持条件どおり無変更
+- 実装過程で検出・修正した実 defect:
+  - mobile Discord row の `unknown · never s…` 途中切断
+    （chip・gap を mobile で引き締め、`fitFlow` の word-boundary
+    fit へ変更）
+  - status dot の `samuido` への接触（両側 ~4px の空気を確保）
+  - `github` → `GitHub` の brand 表記
+  - footnote の scope 曖昧性（`53,555 stars across 28 contributed
+    repos` へ copy 修正）
+
+### P1–P8 と実装の整合
+
+独立レビュー（MiniMax-M3 pi CLI vision、最終状態・ネイティブ
+解像度）の原則別監査で P1–P7 PASS、P8 は once-only 契約どおり
+最終状態で全要素完了・途中状態も破綻なし（`v28-j-index/motion/`
+の surface 別 sheet で確認）。R1 レビューの activity band 欠落・
+vitals grid 欠落・lang bar 不整合等の指摘は、縮小した登場途中
+frame の誤読と裁定し、最終状態 capture で全て否定された。
+
+### 最終受入級 audit（R4）と修正
+
+commit 済み after/ 証跡 6 点への独立視覚 audit（MiniMax-M3
+pi CLI vision）が NEEDS-FIXES を返したため、各指摘を SVG
+source・approved J mock（`v27-proposals/j/gen.py`・
+`j/mobile/gen.py`）・実データ render に照合して裁定した。
+
+- **実 defect として修正**:
+  - desktop top-langs の scope label 列が固定 146px で、
+    `PARTICIPATED REPOS`（letter-spacing 込み ~159px）が bar
+    第 1 segment の下に潜り込み末尾 glyph が消失していた
+    → 最長 label + tracking から列幅を算出（bar 左端
+    170→200px、回帰 pin 追加）
+  - vitals rank の scope tail `all-time model inputs` が
+    desktop のみで mobile は `rank B+ · top 40%` と母集団を
+    欠落 → percentile を母集団に結合した
+    `top X% of all-time model inputs` へ両 canvas で統一
+    （mobile 列 368px に対し ~281px で収まることを確認、
+    回帰 pin 追加）
+- **裁定（対応不要）**: `bar = commits · max X` caption は
+  desktop/mobile 双方に存在し approved mock と同位置、
+  stack marquee 端 icon の「不可視」は edge-dissolve mask の
+  途中状態、vitals hero 右余白・event ledger の右寄せ
+  timestamp・Total 行語順は approved mock どおり、
+  light/dark still の `Selected work` frame 差は GitHub
+  chrome 側の標本差
+- 修正後、after/ 全成果物を同一 real-data snapshot で再撮影
+  （`v28-j-index/README.md` R4 節に詳細）
+
+### Proof
+
+`docs/verification/github-profile/v28-j-index/`:
+
+- **README 全体実画像**: `before/`・`after/` の 4 variant
+  scroll-stitch still（実 github.com + camo 差し替え、同一
+  production snapshot dump）
+- **完成状態**: `stacks-{before,after}/` の surface 縦積み比較と
+  surface ink 検査（after 全 variant 4/4 surface 検出、broken 0）
+- **登場アニメーション**: `before|after/motion-*-sheet.png`
+  （18 フレーム）と `motion/*-sheet.png`（surface 別 7 時点）
+- **変更前後比較**: before = proposal H 系（v0.20.1 相当）、
+  after = J。寸法は desktop 952→1,168px、mobile 1,172→1,584px
+  （J は whitespace 主導の再設計で、高さ予算は §29.9 で再固定
+  されていない）
+
+### 残件
+
+- **#1393 のデザイン受入はユーザーの実画像レビュー待ち**。
+  本節と v28 証跡は受入の代替ではない
+- 正式公開は別途明示承認を要する

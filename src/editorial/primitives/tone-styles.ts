@@ -88,6 +88,16 @@ const TONE_REBINDS: Record<Exclude<SectionTone, 'ground'>, ToneRebinds> = {
 	// Surfaces, borders and the ink operation fill are untouched — a
 	// primary Button stays an ink plate on the field.
 	'field.design': {
+		// Plates inside a colour field must stay light in BOTH
+		// appearances: the field ink (`mono.ink.onColour`) is always
+		// dark, so a dark-mode `bg.surface` plate rendered
+		// near-black-on-near-black (VL dark sweep, Issue #1266).
+		// Pinning the surface ladder to the light values keeps the
+		// light appearance pixel-identical and gives dark mode the
+		// same printed-label plates.
+		'--colors-bg-canvas': 'var(--colors-mono-light-ground)',
+		'--colors-bg-surface': 'var(--colors-mono-light-raised)',
+		'--colors-bg-subtle': 'var(--colors-mono-light-sunken)',
 		'--colors-text-default': 'var(--colors-mono-ink-on-colour)',
 		'--colors-text-muted': 'var(--colors-mono-ink-on-colour)',
 		'--colors-text-accent': 'var(--colors-mono-ink-on-colour)',
@@ -97,6 +107,16 @@ const TONE_REBINDS: Record<Exclude<SectionTone, 'ground'>, ToneRebinds> = {
 		'--colors-mono-ink-on-colour-inverse': 'var(--colors-mono-ink-on-colour)',
 	},
 	'field.code': {
+		// Plates inside a colour field must stay light in BOTH
+		// appearances: the field ink (`mono.ink.onColour`) is always
+		// dark, so a dark-mode `bg.surface` plate rendered
+		// near-black-on-near-black (VL dark sweep, Issue #1266).
+		// Pinning the surface ladder to the light values keeps the
+		// light appearance pixel-identical and gives dark mode the
+		// same printed-label plates.
+		'--colors-bg-canvas': 'var(--colors-mono-light-ground)',
+		'--colors-bg-surface': 'var(--colors-mono-light-raised)',
+		'--colors-bg-subtle': 'var(--colors-mono-light-sunken)',
 		'--colors-text-default': 'var(--colors-mono-ink-on-colour)',
 		'--colors-text-muted': 'var(--colors-mono-ink-on-colour)',
 		'--colors-text-accent': 'var(--colors-mono-ink-on-colour)',
@@ -106,6 +126,16 @@ const TONE_REBINDS: Record<Exclude<SectionTone, 'ground'>, ToneRebinds> = {
 		'--colors-mono-ink-on-colour-inverse': 'var(--colors-mono-ink-on-colour)',
 	},
 	'field.writing': {
+		// Plates inside a colour field must stay light in BOTH
+		// appearances: the field ink (`mono.ink.onColour`) is always
+		// dark, so a dark-mode `bg.surface` plate rendered
+		// near-black-on-near-black (VL dark sweep, Issue #1266).
+		// Pinning the surface ladder to the light values keeps the
+		// light appearance pixel-identical and gives dark mode the
+		// same printed-label plates.
+		'--colors-bg-canvas': 'var(--colors-mono-light-ground)',
+		'--colors-bg-surface': 'var(--colors-mono-light-raised)',
+		'--colors-bg-subtle': 'var(--colors-mono-light-sunken)',
 		'--colors-text-default': 'var(--colors-mono-ink-on-colour)',
 		'--colors-text-muted': 'var(--colors-mono-ink-on-colour)',
 		'--colors-text-accent': 'var(--colors-mono-ink-on-colour)',

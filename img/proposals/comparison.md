@@ -7,8 +7,8 @@
 ## 0. 比較条件
 
 - baseline: `1266v3` @ `60f4018d`（比較基準。最新統合を意味しない）
-- A **poster-plate**: `1266-proposal-a` @ `7f5ead9e`
-- B **field-ledger**: `1266-proposal-b` @ `6e8a3976`
+- A **poster-plate**: `1266-proposal-a` @ `4e8dd46e`
+- B **field-ledger**: `1266-proposal-b` @ `f621fd11`
 - C **the-venue**: `1266-proposal-c` @ `bf01be68`
 - （head は round ごとに更新。各 `img/proposals/round*/README.md` がその時点の対応 head を記録する）
 - 全案とも `MY_WEB_2026_DATA_SOURCE=production-readonly` の同一データ・同一素材。違いは表示層（CSS/DOM/構成）のみ。
@@ -737,3 +737,29 @@ VL 再レビュー（mistral-large-4）: **5/10**（2 から改善）。focus �
 レイヤリング（C の意図的 chrome）が主因。
 
 `round28/` a-now-fv / c-now-fv（png+webp）。
+
+## 追加31: /portfolio/[slug] detail VL 初レビュー → hero media-led split 実装（round 29）
+
+portfolio 詳細ページ（/portfolio/foldlayers）の初 VL レビュー
+（A 5 / B 4 / C 4）— 3案共通の最大減点は「作品そのものが fold に
+無い」。DOM 実測で cover 位置を確認: A y809 / B y786 / C y605。
+
+- A `4e8dd46e`: #1278 コメントが謳う "8/12 work + 4/12 identity"
+  split が実装では vStackGap6 の縦積みだった実害を修正。
+  lg で `7fr media / 5fr copy` の grid 化（base は copy 先行の
+  縦積みで SR order 維持）。hero padding 16→12、plate margin
+  10→6。cover y809→**y451**（fold 内 ~450px）。
+- B `76df93ba`+`f621fd11`: case panel 内を grid 化 — 左 5fr に
+  identity cluster（title/summary/spec/facets/link）、右 7fr に
+  EXHIBIT plate。cover に `frameAspectRatio="4 / 3"`（SelectedWorks
+  と同じ convention）で中央バンドを crop し wordmark が fold に
+  入るように。panel padding lg 8→6。cover y786→**y629** h384。
+- C: 既に vitrine-first（作品が壁テキストより先）で img y605・
+  ~295px 表示 — 変更不要と判断。
+
+VL 再レビュー: A 5 / B 6（4 から改善）。残減点は全案共通の
+contractual consent band（Issue #1374）と各案の意図的 chrome
+（A の № badge 角タグ、B の dead pink gap、C の piece-first
+博物館文法）。
+
+`round29/` 3 webp+png（detail fv）。

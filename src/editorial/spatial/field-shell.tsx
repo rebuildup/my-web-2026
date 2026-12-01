@@ -62,9 +62,12 @@ const ledgerInterior = css({
  */
 export function TransectGauge({ pageRef }: { pageRef: React.RefObject<HTMLDivElement | null> }) {
 	const fillRef = useRef<HTMLDivElement | null>(null);
+	const readoutRef = useRef<HTMLSpanElement | null>(null);
 	useSpatialScrub(pageRef, (progress) => {
 		const el = fillRef.current;
 		if (el) el.style.transform = `scaleX(${progress.toFixed(4)})`;
+		const readout = readoutRef.current;
+		if (readout) readout.textContent = `${Math.round(progress * 100)}%`;
 	});
 	return (
 		<div
@@ -74,21 +77,50 @@ export function TransectGauge({ pageRef }: { pageRef: React.RefObject<HTMLDivEle
 				top: '0',
 				left: '0',
 				right: '0',
-				height: '2px',
+				height: '14px',
 				zIndex: '40',
 				pointerEvents: 'none',
 			})}
 		>
+			{/* survey ticks: a hairline every 10% of the transect */}
+			<div
+				className={css({
+					position: 'absolute',
+					insetInline: '0',
+					top: '0',
+					height: '5px',
+					backgroundImage:
+						'repeating-linear-gradient(to right, var(--colors-border-subtle) 0 1px, transparent 1px 10%)',
+					backgroundSize: '100% 5px',
+				})}
+			/>
 			<div
 				ref={fillRef}
 				className={css({
-					height: '100%',
-					width: '100%',
+					position: 'absolute',
+					left: '0',
+					right: '0',
+					top: '6px',
+					height: '2px',
 					background: 'bg.inverse',
 					transformOrigin: '0 50%',
 					transform: 'scaleX(0)',
 				})}
 			/>
+			<span
+				ref={readoutRef}
+				className={css({
+					position: 'absolute',
+					right: '8px',
+					top: '8px',
+					fontFamily: 'mono',
+					fontSize: '2xs',
+					letterSpacing: '0.14em',
+					color: 'text.muted',
+				})}
+			>
+				0%
+			</span>
 		</div>
 	);
 }

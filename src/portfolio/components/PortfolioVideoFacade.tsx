@@ -38,6 +38,13 @@ export function PortfolioVideoFacade({ video, className }: PortfolioVideoFacadeP
 
 	return (
 		<div className={cx(frameStyle, className)}>
+			{/* The lazy frame is transparent until YouTube's player
+			    paints, and stays blank where the embed is blocked —
+			    the plate names what the block is instead of reading
+			    as an empty grey slab. */}
+			<span className={facadeLabelStyle} aria-hidden="true">
+				▶ VIDEO — YOUTUBE
+			</span>
 			<iframe
 				src={video.embedUrl}
 				title={title}
@@ -58,6 +65,19 @@ const frameStyle = css({
 	backgroundColor: 'bg.subtle',
 	borderRadius: '0',
 	overflow: 'hidden',
+});
+
+const facadeLabelStyle = css({
+	position: 'absolute',
+	inset: '0',
+	display: 'grid',
+	placeItems: 'center',
+	fontFamily: 'mono',
+	fontSize: 'xs',
+	letterSpacing: '0.18em',
+	textTransform: 'uppercase',
+	color: 'text.muted',
+	pointerEvents: 'none',
 });
 
 const iframeStyle = css({

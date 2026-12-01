@@ -121,10 +121,57 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 								現在 re-verified な連絡手段は {channels.length} 件です。各 channel
 								は用途別にラベル付けし、最終確認から時間が経過したものには要再検証の注記を付けています。掲載されていない手段(メール直送・フォームなど)は現在公開していません。
 							</p>
+						</div>
+						<p className={css({ ...noteMonoSm, margin: '0' })}>
+							{channels.length} verified channel{channels.length === 1 ? '' : 's'} — full addresses
+							below
+						</p>
+						{/* The address IS the hero — the lead channel's URL set
+						    as the poster's display line at full measure, so it
+						    holds one line instead of wrapping inside a column. */}
+						{channels[0] && !empty ? (
+							<a
+								href={channels[0].url}
+								rel="noopener noreferrer"
+								target="_blank"
+								data-testid="contact-hero-address"
+								className={css({
+									gridColumn: '1 / -1',
+									display: 'block',
+									marginBlockStart: '2',
+									fontFamily: 'mono',
+									fontSize: { base: 'lg', lg: '3xl' },
+									fontWeight: '700',
+									lineHeight: '1.3',
+									letterSpacing: '-0.02em',
+									color: 'text.accent',
+									textDecoration: 'underline',
+									textUnderlineOffset: '0.16em',
+									textDecorationThickness: '2px',
+									overflowWrap: 'break-word',
+									_hover: { color: 'text.default' },
+									_focusVisible: focusRing,
+									transition: 'color 160ms ease',
+								})}
+							>
+								{channels[0].url.split('/').map((segment, i) => (
+									<Fragment key={`${i}:${segment}`}>
+										{i > 0 ? (
+											<>
+												/
+												<wbr />
+											</>
+										) : null}
+										{segment}
+									</Fragment>
+								))}
+							</a>
+						) : null}
+						<div className={css({ gridColumn: '1 / -1' })}>
 							<p
 								className={css({
 									...bodySansMdReset,
-									marginBlockStart: '4',
+									margin: '0',
 									color: 'text.muted',
 									maxWidth: '36rem',
 								})}
@@ -134,7 +181,7 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 							</p>
 							<dl
 								className={css({
-									margin: '6 0 0',
+									margin: '4 0 0',
 									padding: '0',
 									maxWidth: '36rem',
 									borderTopWidth: '1px',
@@ -171,40 +218,6 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 								))}
 							</dl>
 						</div>
-						{/* The address IS the hero — the lead channel's URL set
-						    as the poster's display line, clickable at full
-						    measure. The count drops to marginalia. */}
-						{channels[0] && !empty ? (
-							<a
-								href={channels[0].url}
-								rel="noopener noreferrer"
-								target="_blank"
-								data-testid="contact-hero-address"
-								className={css({
-									display: 'block',
-									marginBlockStart: { lg: '2' },
-									fontFamily: 'mono',
-									fontSize: { base: 'lg', lg: '3xl' },
-									fontWeight: '700',
-									lineHeight: '1.3',
-									letterSpacing: '-0.02em',
-									color: 'text.accent',
-									textDecoration: 'underline',
-									textUnderlineOffset: '0.16em',
-									textDecorationThickness: '2px',
-									overflowWrap: 'break-word',
-									_hover: { color: 'text.default' },
-									_focusVisible: focusRing,
-									transition: 'color 160ms ease',
-								})}
-							>
-								{channels[0].url}
-							</a>
-						) : null}
-						<p className={css({ ...noteMonoSm, marginBlockStart: '4' })}>
-							{channels.length} verified channel{channels.length === 1 ? '' : 's'} — full addresses
-							below
-						</p>
 					</div>
 				</Container>
 				{/* the compositor's assistant — Melty checks the

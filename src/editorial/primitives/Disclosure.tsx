@@ -23,13 +23,35 @@ export interface DisclosureProps extends DetailsHTMLAttributes<HTMLDetailsElemen
 export function Disclosure({ summary, className, children, ...rest }: DisclosureProps) {
 	return (
 		<details
-			className={cx(css({ borderTop: '1px solid', borderTopColor: 'border.subtle' }), className)}
+			className={cx(
+				css({
+					borderTop: '1px solid',
+					borderTopColor: 'border.subtle',
+					'&[open] summary::before': {
+						content: '"−"',
+					},
+				}),
+				className,
+			)}
 			{...rest}
 		>
 			<summary
 				className={css({
 					paddingBlock: '4',
+					paddingInlineStart: '1.5em',
+					position: 'relative',
+					listStyle: 'none',
 					cursor: 'pointer',
+					'&::-webkit-details-marker': { display: 'none' },
+					'&::before': {
+						content: '"+"',
+						position: 'absolute',
+						left: '0.1em',
+						top: '50%',
+						transform: 'translateY(-50%)',
+						fontFamily: 'mono',
+						fontSize: '0.9em',
+					},
 					fontWeight: '600',
 					color: 'text.default',
 					_hover: { color: 'text.muted' },

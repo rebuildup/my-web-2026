@@ -167,13 +167,17 @@ PageSection 積層から案別の空間構成へ再制作（シェルのステ�
 - **B /contact ヒーロー増幅**: PRIMARY SIGNAL のリードアドレスを
   display measure（lg:4xl）へ拡大し、連絡導線の主役としての
   存在感を強化（`7094beab`）。
+- **年インデックスのアンカー化（A・B）**: YEAR INDEX / TRANSECT PROFILE
+  の各バーを `#activity-year-<year>` へのリンク化し、データグラフィックが
+  そのまま目次として機能（C の WING DIRECTORY と同等の到達性を
+  案別文法で実現）。年セクションに id + scroll-margin を付与。
 - **MeltyActor サイズ指定の修正**: `className` の width/height は
   inline style（width/height props）に常に負ける dead CSS だったため、
   意図したサイズを props へ移し dead 宣言を除去（3案共通）。
   A はさらに `/portfolio/[slug]` の cover plate にも resident を追加
   （B/C は既に detail に配置済み）。
 
-head: A `aa43cba9` / B `7094beab` / C `84c0c444`。
+head: A `92cfa908` / B `06740328` / C `84c0c444`。
 typecheck / biome クリーン、contact page.test 13件パス（A）。
 `round5/` に変更面（/contact・/activity、desktop light first-view +
 full-page、12枚）を追加収録。無料 VL モデル

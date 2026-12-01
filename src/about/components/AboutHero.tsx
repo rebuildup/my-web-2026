@@ -240,6 +240,25 @@ export function AboutHero({ identity }: { identity: AboutPageData['identity'] })
 						<div className={css({ paddingInline: '5' })}>
 							<NarrativeIndex />
 						</div>
+						<div
+							className={css({
+								display: 'flex',
+								justifyContent: 'space-between',
+								alignItems: 'baseline',
+								gap: '4',
+								padding: '3 5',
+								borderTopWidth: '1px',
+								borderTopStyle: 'solid',
+								borderTopColor: 'border.subtle',
+							})}
+						>
+							<span className={css({ ...noteMonoSm, color: 'text.muted' })}>
+								INDEX — SECTION REGISTRY
+							</span>
+							<span className={css({ ...noteMonoSm, color: 'text.muted' })}>
+								SHT.01 / TABLE OF CONTENTS
+							</span>
+						</div>
 					</div>
 				</div>
 			</Container>

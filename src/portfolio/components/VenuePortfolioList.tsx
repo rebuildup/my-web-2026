@@ -179,6 +179,8 @@ export function VenuePortfolioList({
 	const numbers = new Map<string, number>();
 	let next = 1;
 	for (const group of groups) for (const p of group.projects) numbers.set(p.slug, next++);
+	const featured = view === 'all' ? resolveSelectedWorks(allProjects).slice(0, 1) : [];
+	const featuredCover = featured[0] ? coverOf(featured[0]) : null;
 
 	return (
 		<>
@@ -204,7 +206,7 @@ export function VenuePortfolioList({
 								lineHeight: '1',
 								letterSpacing: '-0.04em',
 								color: 'text.default',
-								opacity: '0.05',
+								opacity: '0.035',
 								whiteSpace: 'nowrap',
 								pointerEvents: 'none',
 								userSelect: 'none',
@@ -244,6 +246,70 @@ export function VenuePortfolioList({
 									<FacetFilter value={activeFacets} />
 									<ViewSwitcher value={view} />
 								</div>
+								{featured[0] && featuredCover ? (
+									<a
+										href={`/portfolio/${featured[0].slug}`}
+										className={css({
+											display: 'flex',
+											alignItems: 'center',
+											gap: '4',
+											marginBlockStart: '8',
+											padding: '3',
+											borderWidth: '1px',
+											borderStyle: 'solid',
+											borderColor: 'border.subtle',
+											borderRadius: '999px',
+											background: 'bg.surface',
+											textDecoration: 'none',
+											color: 'inherit',
+										})}
+									>
+										<img
+											src={featuredCover.url}
+											alt={featuredCover.alt}
+											width={featuredCover.width ?? undefined}
+											height={featuredCover.height ?? undefined}
+											loading="eager"
+											decoding="async"
+											className={css({
+												...coverGrade,
+												display: 'block',
+												width: '7rem',
+												height: 'auto',
+												aspectRatio: '4 / 3',
+												objectFit: 'cover',
+												borderRadius: '999px',
+												flexShrink: '0',
+											})}
+										/>
+										<span className={css({ minWidth: '0' })}>
+											<span
+												className={css({
+													display: 'block',
+													fontFamily: 'mono',
+													fontSize: '2xs',
+													letterSpacing: '0.14em',
+													color: 'text.muted',
+													textTransform: 'uppercase',
+												})}
+											>
+												FEATURED — SPECIMEN 01
+											</span>
+											<span
+												className={css({
+													display: 'block',
+													marginBlockStart: '1',
+													fontFamily: 'heading',
+													fontSize: 'sm',
+													fontWeight: '700',
+													color: 'text.default',
+												})}
+											>
+												{featured[0].title}
+											</span>
+										</span>
+									</a>
+								) : null}
 							</Container>
 						</PageSection>
 					</VenueRoom>

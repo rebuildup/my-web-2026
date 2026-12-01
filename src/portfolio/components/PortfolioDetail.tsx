@@ -380,7 +380,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 							station={{
 								code: 'D.00',
 								label: 'CASE',
-								no: `/ №${plateNo} — ${project.slug}`,
+								no: `/ №${plateNo}`,
 							}}
 						>
 							<section

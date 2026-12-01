@@ -135,7 +135,14 @@ function Exhibit({ project, index }: { project: PortfolioProject; index: number 
 						height={cover.height ?? undefined}
 						loading="lazy"
 						decoding="async"
-						className={css({ ...coverGrade, display: 'block', width: '100%', height: 'auto' })}
+						className={css({
+							...coverGrade,
+							display: 'block',
+							width: '100%',
+							height: 'auto',
+							aspectRatio: '4 / 3',
+							objectFit: 'cover',
+						})}
 					/>
 				</span>
 			) : (

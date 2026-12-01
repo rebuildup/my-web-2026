@@ -7,9 +7,9 @@
 ## 0. 比較条件
 
 - baseline: `1266v3` @ `60f4018d`（比較基準。最新統合を意味しない）
-- A **poster-plate**: `1266-proposal-a` @ `40626c79`
-- B **field-ledger**: `1266-proposal-b` @ `805856b3`
-- C **the-venue**: `1266-proposal-c` @ `41d9f86c`
+- A **poster-plate**: `1266-proposal-a` @ `e3395c85`
+- B **field-ledger**: `1266-proposal-b` @ `7cad78e1`
+- C **the-venue**: `1266-proposal-c` @ `bca76714`
 - （head は round ごとに更新。各 `img/proposals/round*/README.md` がその時点の対応 head を記録する）
 - 全案とも `MY_WEB_2026_DATA_SOURCE=production-readonly` の同一データ・同一素材。違いは表示層（CSS/DOM/構成）のみ。
 - 撮影条件は `README.md` と各 `manifest.json` を参照。
@@ -574,3 +574,34 @@ round 21 VL 再レビュー指摘: hero address が狭いカラム内で語中
 `tsc` クリーン。
 
 `round22/` 3 webp + README 追加。
+
+## 追加24: /contact VL 再レビュー → skip link 実バグ + dead space 解消（round 23）
+
+round 22 hero の VL first-view 再レビュー（A 6→7 / B 6 / C 5→7）を受け、
+実測で実バグと偽陽性を切り分けて対応。
+
+実バグ修正:
+- **Skip link が viewport 内に描画されていた ×3** — `position:absolute;
+  top:0` が consent band より下の positioned ancestor を基準に解決し、
+  `translateY(-200%)` では画面外にならず y≈190–235 に「本文へスキップ」が
+  見えていた。`position:fixed` で focus まで完全に画面外へ
+  （`611a5ae6`/`7cad78e1`/`a5f00cb1`）。
+- **A dead right column** — intent→route guide を右カラムへ移し
+  count marginalium の下に配置。モバイルは grid `order` で
+  title→URL→guide の順を維持（`0535cc4c`）。
+- **C dead measure** — lede 44rem 化 + floor-guide 行の measure cap 撤去
+  で左右端まで展開（`bca76714`）。
+- **A hero dead band** — 70vh min-height の slack を解消し content-driven
+  化。URL y683–735、band は通常の frontispiece air のみ（`e3395c85`）。
+- **C hero fold** — counter/guide gap 8→5 で URL bottom 863→851。
+
+偽陽性（DOM 実測で棄却）:
+- 「my-web-2025 へのリンク」— href は `my-web-2026`（A/C 両 VL が誤読）
+- 「nav active state なし」— aria-current + weight/underline の複合表現済み
+- 「breadcrumb の `|`」— separator は `/` の誤読
+- 「teal square / 225 / ghosted rects」— 提案 chrome（survey tick・
+  access counter・grain overlay）の意図的文法
+- consent band の FV 占有 — Issue #1374 の in-flow 契約 + copy 長は
+  契約上の要件。存在自体は仕様、サイズのみ評価対象とした
+
+`round23/` 3 webp + README 追加。

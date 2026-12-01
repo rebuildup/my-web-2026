@@ -1,0 +1,12 @@
+import { chromium } from '@playwright/test';
+const b = await chromium.launch();
+const pg = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+const errs = [];
+pg.on('pageerror', e => errs.push(String(e)));
+pg.on('console', m => { if (m.type()==='error') errs.push(m.text()); });
+await pg.goto('http://localhost:3010/now', { waitUntil: 'networkidle' });
+await pg.waitForTimeout(600);
+const svg = await pg.evaluate(() => !!document.querySelector('[data-spatial-rail] svg'));
+console.log('regmark svg:', svg, 'errors:', errs.length);
+await pg.screenshot({ path: '/tmp/a-rail.png', clip: { x: 0, y: 0, width: 300, height: 900 } });
+await b.close();

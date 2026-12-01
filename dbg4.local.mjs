@@ -1,0 +1,10 @@
+import { chromium } from '@playwright/test';
+const b = await chromium.launch();
+const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+const errs = [];
+p.on('console', m => { if (m.type() === 'error') errs.push(m.text().slice(0,200)); });
+p.on('pageerror', e => errs.push('PAGEERROR: '+String(e).slice(0,200)));
+await p.goto('http://localhost:3011/', { waitUntil: 'networkidle', timeout: 90000 });
+await p.waitForTimeout(4000);
+console.log(errs.slice(0,10).join('\n') || 'no errors');
+await b.close();

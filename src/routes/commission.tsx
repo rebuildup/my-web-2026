@@ -16,6 +16,7 @@ import {
 	SpatialTicker,
 } from '../editorial/spatial';
 import { listPortfolioProjects } from '../portfolio/public';
+import { FACET_LABEL_JA } from '../portfolio/vocabulary';
 
 /**
  * `/commission` — 制作依頼の受付状況と依頼内容 (Issue #390;
@@ -54,13 +55,14 @@ export const Route = createFileRoute('/commission')({
 	loader: async () => {
 		const page = await listPortfolioProjects({ data: { limit: 50 } }).catch(() => null);
 		const works: CommissionWork[] = (page?.projects ?? [])
-			.map((project) => {
+			.map((project): CommissionWork | null => {
 				const media = project.media.find((m) => m.isCover) ?? project.media[0];
 				if (!media?.url) return null;
 				return {
 					slug: project.slug,
 					title: project.title,
 					periodLabel: project.periodLabel,
+					kindLabel: project.facets[0] ? FACET_LABEL_JA[project.facets[0]] : null,
 					coverUrl: media.url,
 					coverAlt: media.alt || project.title,
 					coverWidth: media.width,

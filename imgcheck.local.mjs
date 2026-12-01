@@ -1,0 +1,10 @@
+import { chromium } from '@playwright/test';
+const b = await chromium.launch();
+const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+await p.goto('http://localhost:3010/', { waitUntil: 'networkidle', timeout: 60000 });
+await p.waitForTimeout(2000);
+const broken = await p.evaluate(() => [...document.images].filter(i => i.complete && i.naturalWidth === 0).map(i => i.src));
+console.log('broken:', JSON.stringify(broken.slice(0,20), null, 1));
+const overflow = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+console.log('h-overflow px:', overflow);
+await b.close();

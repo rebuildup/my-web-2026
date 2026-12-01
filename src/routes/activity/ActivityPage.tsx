@@ -647,9 +647,11 @@ function ObservationBoard({
 								<div
 									className={css({
 										height: '100%',
-										width: `${Math.round((m.commits / maxCommits) * 100)}%`,
 										background: 'bg.inverse',
 									})}
+									style={{
+										width: `${Math.round((m.commits / maxCommits) * 100)}%`,
+									}}
 								/>
 							</div>
 						</div>

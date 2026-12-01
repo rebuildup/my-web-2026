@@ -143,7 +143,7 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 										display: 'block',
 										marginBlockStart: '3',
 										fontFamily: 'mono',
-										fontSize: { base: 'lg', lg: '4xl' },
+										fontSize: { base: 'lg', lg: '3xl' },
 										fontWeight: '700',
 										lineHeight: '1.4',
 										color: 'text.accent',
@@ -153,7 +153,17 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 										overflowWrap: 'break-word',
 									})}
 								>
-									{channels[0].url}
+									{channels[0].url.split('/').map((segment, i) => (
+										<Fragment key={`${i}:${segment}`}>
+											{i > 0 ? (
+												<>
+													/
+													<wbr />
+												</>
+											) : null}
+											{segment}
+										</Fragment>
+									))}
 								</span>
 							</a>
 						) : null}

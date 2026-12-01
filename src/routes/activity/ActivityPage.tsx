@@ -595,7 +595,13 @@ function ObservationBoard({
 							}),
 						)}
 					>
-						{w.cover ? <WorkThumb cover={w.cover} href={w.href} /> : null}
+						{/* the card itself is the link — the thumb must not
+						    nest a second anchor inside it. */}
+						{w.cover ? (
+							<div className={thumbBox}>
+								<img src={w.cover.url} alt={w.cover.alt} loading="lazy" className={thumbImg} />
+							</div>
+						) : null}
 						<div className={css({ padding: '3' })}>
 							<p className={css({ ...bodySansMdReset, fontWeight: '700', margin: '0' })}>
 								{w.title}

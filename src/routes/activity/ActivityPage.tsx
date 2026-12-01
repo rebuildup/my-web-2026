@@ -118,6 +118,87 @@ function groupByYear(items: readonly ActivityTimelineItem[]): [string, ActivityT
 	return [...map.entries()].sort((a, b) => b[0].localeCompare(a[0]));
 }
 
+/**
+ * The wing directory's composition key (Issue #1266 round 6): each
+ * room card carries a twelve-column strip — one column per month,
+ * height the month's share of the busiest month in the archive —
+ * so the directory reads WHEN each year held its records, not only
+ * how many. Columns always run JAN→DEC; position, not hue, is the
+ * non-colour channel and the ink fill only reinforces it.
+ */
+const MONTH_KEYS = [
+	'JAN',
+	'FEB',
+	'MAR',
+	'APR',
+	'MAY',
+	'JUN',
+	'JUL',
+	'AUG',
+	'SEP',
+	'OCT',
+	'NOV',
+	'DEC',
+] as const;
+
+const monthCellStyle = css({
+	display: 'flex',
+	alignItems: 'flex-end',
+	height: '100%',
+	minWidth: 0,
+});
+
+const monthBarStyle = css({
+	display: 'block',
+	width: '100%',
+	backgroundColor: 'bg.accent',
+});
+
+function monthCounts(items: readonly ActivityTimelineItem[]): number[] {
+	const counts = new Array<number>(12).fill(0);
+	for (const item of items) {
+		const month = Number.parseInt(item.at.slice(5, 7), 10);
+		if (month >= 1 && month <= 12) counts[month - 1] += 1;
+	}
+	return counts;
+}
+
+function MonthStrip({
+	items,
+	monthMax,
+}: {
+	items: readonly ActivityTimelineItem[];
+	monthMax: number;
+}) {
+	const months = monthCounts(items);
+	return (
+		<span
+			aria-hidden="true"
+			className={css({
+				display: 'grid',
+				gridTemplateColumns: 'repeat(12, 1fr)',
+				gap: '1px',
+				height: '0.5rem',
+				borderWidth: '1px',
+				borderStyle: 'solid',
+				borderColor: 'border.subtle',
+				padding: '1px',
+			})}
+		>
+			{MONTH_KEYS.map((key, month) => (
+				<span key={key} className={monthCellStyle}>
+					{months[month] > 0 ? (
+						<span
+							className={monthBarStyle}
+							style={{ height: `${Math.max(10, (months[month] / monthMax) * 100)}%` }}
+						/>
+					) : null}
+				</span>
+			))}
+		</span>
+	);
+}
+
 function PieceImage({ item, tall }: { item: ActivityTimelineItem; tall?: boolean }) {
 	const cover = item.cover;
 	if (!cover) return null;
@@ -157,6 +238,7 @@ function PieceImage({ item, tall }: { item: ActivityTimelineItem; tall?: boolean
 export function ActivityPage({ model }: { model: ActivityPageModel }) {
 	const { timeline, highlights } = model;
 	const years = groupByYear(timeline.items);
+	const monthMax = Math.max(1, ...years.flatMap(([, items]) => monthCounts(items)));
 	return (
 		<>
 			<SkipLink />
@@ -269,7 +351,12 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 					    its piece count, so the archive's shape is on the
 					    wall before any door is opened. */}
 					<nav aria-label="Archive wing directory" className={css({ marginBlock: '8' })}>
-						<p className={css({ ...noteMonoSm, margin: '0 0 4' })}>WING DIRECTORY</p>
+						<p className={css({ ...noteMonoSm, margin: '0 0 4' })}>
+							WING DIRECTORY
+							<span className={css({ marginInlineStart: '5' })}>
+								strip columns run JAN→DEC — height is the month's record count
+							</span>
+						</p>
 						<ol
 							className={css({
 								listStyle: 'none',
@@ -320,6 +407,7 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 											{items.length}
 											<span className={css({ ...noteMonoSm, fontFamily: 'sans' })}> works</span>
 										</span>
+										<MonthStrip items={items} monthMax={monthMax} />
 									</a>
 								</li>
 							))}

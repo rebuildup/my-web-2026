@@ -972,6 +972,11 @@ the `v0.14.1` sync (`code-naming`, `design-refinement`,
 `skill-selection` re-synced to aude-skills `v0.14.2` on 2026-11-30;
 `v0.14.2` changed no other vendored skill, and the `github-delivery`
 fork absorbed only the narrowed ruleset-repair clause described above.
+`debug-execution` was adopted verbatim from aude-skills `v0.15.0`
+(`388d6e3`) on 2026-12-02 (Issue #1393); `v0.15.0`'s only other skill
+edits touched `quality-gate/references/verification-stage-placement.md`
+(absent from the local `quality-gate` fork) and `sandbox-runtime` (held
+at `0.1.1` per the fork table above).
 
 `GoogleChrome/modern-web-guidance` was evaluated and **deferred**
 (2026-11-27): the skill's operative content is fetched at runtime via
@@ -1020,6 +1025,8 @@ copy and diff it into `skills/<name>/` by hand. Clone the upstream into
 - `skills/tdd/SKILL.md` — red → green test-first slices
 
 ### Runtime / recovery
+- `skills/debug-execution/SKILL.md` — non-intrusive debug / GUI observation routes
+- `skills/resource-efficiency/SKILL.md` — resource-conscious execution / artifact hygiene
 - `skills/herdr-runtime/SKILL.md` — Herdr as an optional Supervisor / session runtime
 - `skills/sandbox-runtime/SKILL.md` — per-worker isolated runtime
 - `skills/worktree-workflow/SKILL.md` — Worktrunk / git worktree mechanics

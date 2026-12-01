@@ -248,11 +248,13 @@ describe('renderBand1Svg', () => {
 		expect(svg).not.toContain('>DISCORD<');
 		expect(svg).toContain('samuido');
 		expect(svg).toContain('rebuildup');
-		// the Discord name sits at strong tier, never hero
+		// proposal J (§29.9): handle in `hero`, Discord name at label
+		// weight — never a second hero, never a fused 'Discord ·' string
 		expect(svg).toMatch(/font-size="30"[^>]*>rebuildup<\/text>/);
-		expect(svg).toMatch(/font-size="14"[^>]*>samuido<\/text>/);
+		expect(svg).toMatch(/font-size="12" font-weight="600"[^>]*>samuido<\/text>/);
+		expect(svg).toContain('>Discord</text>');
 		// each identity carries its own freshness stamp
-		expect(svg).toContain('last synced Nov 24 · 22:00 JST'); // github observedAt 13:00Z
+		expect(svg).toContain('GitHub data synced Nov 24 · 22:00 JST'); // github observedAt 13:00Z
 		expect(svg).toContain('last synced Nov 24 · 22:30 JST'); // presence 13:30Z
 	});
 
@@ -271,13 +273,14 @@ describe('renderBand1Svg', () => {
 			}),
 		);
 		const withoutDetail = renderBand1Svg(band1());
-		// same canvas height whether or not an activity was observed
+		// same canvas height whether or not an activity was observed —
+		// the J Discord row is a single line either way
 		expect(withDetail).toContain('Playing: Visual Studio Code');
 		expect(withDetail.match(/viewBox="0 0 800 \d+"/)?.[0]).toBe(
 			withoutDetail.match(/viewBox="0 0 800 \d+"/)?.[0],
 		);
-		// unmeasured activity renders the honest dash, never a guess
-		expect(withoutDetail).toContain('>—<');
+		// unmeasured activity simply does not print a detail phrase
+		expect(withoutDetail).not.toContain('Playing');
 		// mobile re-grid holds the same contract on its own canvas
 		const mobWith = renderBand1Svg(
 			band1({
@@ -301,10 +304,10 @@ describe('renderBand1Svg', () => {
 
 	it('keeps the compat /profile composition intact by default', () => {
 		const compat = drawIdentitySection(band1(), 0);
-		expect(compat.svg).toContain('streak');
+		expect(compat.svg).toContain('CURRENT STREAK');
 		expect(compat.svg).toContain('TypeScript');
 		const scoped = drawIdentitySection(band1(), 0, { accountStats: false });
-		expect(scoped.svg).not.toContain('streak');
+		expect(scoped.svg).not.toContain('CURRENT STREAK');
 		expect(scoped.bottom).toBeLessThan(compat.bottom);
 	});
 
@@ -356,8 +359,9 @@ describe('composeBand2Model', () => {
 			],
 		};
 		const svg = renderBand2Svg(band2({ activityPayload: payload }));
-		expect(svg).toContain('· issue');
-		expect(svg).toContain('· activity');
+		// J rows lead with the bare verb — the '· ' separator is gone
+		expect(svg).toContain('>issue</text>');
+		expect(svg).toContain('>activity</text>');
 		expect(svg).not.toContain('IssuesEvent');
 		expect(svg).not.toContain('SomeFutureEvent');
 	});
@@ -377,13 +381,13 @@ describe('renderBand2Svg', () => {
 		expect(svg).toContain('REPO OUTPUT');
 		expect(svg).toContain('LAST 72 HOURS');
 		expect(svg).toContain('RECENT EVENTS');
-		// same-day events collapse to HH:MM in their own right-aligned
-		// stamp column — the footer already declares the observed day
-		expect(svg).toContain('· pushed');
-		expect(svg).toContain('19:00');
-		// units live once in the Total legend line, not per-row headers
-		expect(svg).toContain('commits');
-		expect(svg).toContain('PRs');
+		// J rows lead with the bare verb; the absolute stamp carries the
+		// full JST date ('Nov 24 19:00'), never a bare HH:MM
+		expect(svg).toContain('>pushed</text>');
+		expect(svg).toContain('Nov 24 19:00');
+		// units bind to the numbers — '{n} commits' / '{n} PRs' per row
+		expect(svg).toContain('1.8k commits');
+		expect(svg).toContain('352 PRs');
 		expect(svg).toContain('my-web-2026');
 	});
 
@@ -528,30 +532,53 @@ describe('entrance motion (§27)', () => {
 });
 
 /**
- * §28 visual anatomy (Issue #1314 remaining scope): per-surface
- * motif icons, semantic metric colors, number/label grouping,
- * meter tracks, table ruling and the pulse calendar grid. These
- * pins keep the improvements from silently regressing.
+ * §29.9 visual anatomy — proposal J "INDEX": neutral ink everywhere
+ * (the only hues are data marks and the Discord brand chip), hero
+ * figures with bound units, rank as plain context text, per-scope
+ * language bands, sparkline pulse and ledger event rows. These
+ * pins keep the J composition from silently regressing.
  */
-describe('visual anatomy (§28)', () => {
-	it('vitals: every metric icon carries its semantic swatch', () => {
+describe('visual anatomy (§29.9 / proposal J)', () => {
+	it('vitals: heroes carry bound units and the rank reads as context', () => {
 		const svg = renderVitalsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS });
-		// dark palette: streak orange, contributions+commits accent,
-		// PRs purple, issues green, stars pink (WatchEvent hue)
+		expect(svg).toContain('CURRENT STREAK');
+		expect(svg).toContain('CONTRIBUTIONS');
+		expect(svg).toMatch(/font-size="54"[^>]*>204<\/text>/);
+		expect(svg).toMatch(/<text[^>]*>days<\/text>/);
+		expect(svg).toMatch(/font-size="54"[^>]*>35,239<\/text>/);
+		expect(svg).toContain('all time');
+		// rank percentile is plain muted context, never an isolated arc
+		expect(svg).toContain('rank B+ · top 45% · all-time model inputs');
+		// no element draws an arc — the role's keyframes stay defined
+		// in the shared stylesheet but nothing references the class
+		expect(svg).not.toContain('class="gp-drawarc"');
+		// the detail line binds units to totals; the participated
+		// scope footnote only prints what the snapshot measured
+		expect(svg).toContain('4,211 commits · 1,302 PRs · 87 issues · 128 stars on owned repos');
+		expect(svg).toContain('48,120 stars across 26 contributed repos');
+	});
+
+	it('vitals: unmeasured figures render the honest dash', () => {
+		const svg = renderVitalsSvg({ theme: 'dark', mobile: false, stats: EMPTY_STATS });
+		expect(svg).toContain('—');
+		expect(svg).not.toContain('contributed repos');
+	});
+
+	it('vitals: no decorative hue — icons and metric colors are gone', () => {
+		const svg = renderVitalsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS });
 		for (const c of ['#d29922', '#58a6ff', '#bc8cff', '#3fb950', '#f778ba']) {
-			expect(svg).toContain(`stroke="${c}"`);
+			expect(svg).not.toContain(c);
 		}
 	});
 
-	it('vitals: hero figures carry caption + numeral + unit (§29 H)', () => {
-		const svg = renderVitalsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS });
-		// proposal H: 'CURRENT STREAK' caption, 54px hero numeral '204',
-		// 'days' unit trailing on the same baseline — not icon+label
-		expect(svg).toContain('CURRENT STREAK');
-		expect(svg).toMatch(/font-size="54"[^>]*>204<\/text>/);
-		expect(svg).toMatch(/<text[^>]*>days<\/text>/);
-		// the rank percentile closes the header as a draw-on arc
-		expect(svg).toContain('gp-drawarc');
+	it('top-langs: each scope is one labelled band with a legend row', () => {
+		const svg = renderTopLangsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS });
+		expect(svg).toContain('ALL REPOS');
+		expect(svg).toContain('OWNED REPOS');
+		expect(svg).toContain('PARTICIPATED REPOS');
+		expect(svg).toContain('share of repository language bytes');
+		// legend binds share to the name — same mix the bar draws
+		expect(svg).toContain('TypeScript 40.1%');
 	});
 
 	it('top-langs: bars sit in a panel-colored meter track', () => {
@@ -560,50 +587,48 @@ describe('visual anatomy (§28)', () => {
 		expect(svg.match(/fill="#232b38"/g)?.length).toBeGreaterThanOrEqual(3);
 	});
 
-	it('top-langs: scope captions carry a motif glyph and the bytes unit', () => {
-		const svg = renderTopLangsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS });
-		expect(svg).toContain('ALL REPOS · BYTES');
-		expect(svg).toContain('OWNED REPOS · BYTES');
-		expect(svg).toContain('PARTICIPATED REPOS · BYTES');
-		// layers = combined scope, folder = owned, git-fork = participated
-		expect(svg).toContain('m12.83 2.18a2 2'); // lucide layers
-		expect(svg).toContain('M20 20a2 2 0 0 0 2-2V8'); // lucide folder
-	});
-
-	it('activity-map: module heads carry motif glyphs', () => {
+	it('activity-map: module heads stay plain labels — no motif glyphs', () => {
 		const svg = renderBand2Svg(band2());
 		expect(svg).toContain('REPO OUTPUT');
 		expect(svg).toContain('LAST 72 HOURS');
 		expect(svg).toContain('RECENT EVENTS');
-		expect(svg).toContain('M10.3 21a1.94'); // lucide bell — RECENT EVENTS
-		expect(svg).toContain('points="22 12 18 12 15 21 9 3 6 12 2 12"'); // lucide activity — LAST 72 HOURS
+		// J removed the §28 head icons — the modules separate by
+		// whitespace and weight, not decoration
+		expect(svg).not.toContain('lucide');
 	});
 
-	it('activity-map: the pulse draws JST-midnight grid verticals', () => {
+	it('activity-map: the pulse is a neutral sparkline with honest captions', () => {
 		const svg = renderBand2Svg(band2());
-		// fixture feed spans Nov 22–24 JST → at least one day boundary
-		// inside the 72h window carries a whisper vertical (opacity .18)
-		expect(svg.match(/opacity="0\.18"/g)?.length).toBeGreaterThanOrEqual(1);
+		// fixture feed = 2 public events in 72h → '2 events · peak 1/hr'
+		expect(svg).toContain('2 events');
+		expect(svg).toContain('72h ago');
+		expect(svg).toContain('>now</text>');
+		// bars grow from a single baseline in neutral ink — no grid
+		// verticals, no per-hour cells
+		expect(svg).not.toContain('opacity="0.18"');
 	});
 
-	it('activity-map: named repo rows are ruled by hairlines', () => {
+	it('activity-map: repo records bind units to numbers, no hairlines', () => {
 		const svg = renderBand2Svg(band2());
-		// fixture names 3 public repos → 2 separators, full content width
-		expect(
-			svg.match(/<line x1="24" y1="\d+" x2="776" y2="\d+" stroke="#2d333f" opacity="0.7"/g),
-		).toHaveLength(2);
-		// mobile re-grid: same 3 named rows → 2 separators on 400px
-		const mob = renderBand2Svg(band2({ mobile: true }));
-		expect(
-			mob.match(/<line x1="16" y1="\d+" x2="384" y2="\d+" stroke="#2d333f" opacity="0.7"/g),
-		).toHaveLength(2);
+		// J rows: '{n} commits' right-aligned, '{n} PRs' beside it,
+		// proportional meter between name and figures
+		expect(svg).toContain('1.8k commits');
+		expect(svg).toContain('240 commits');
+		expect(svg).toContain('352 PRs');
+		expect(svg).toContain('bar = commits · max 1.8k');
+		// the Total row closes the module with window + scale
+		expect(svg).toContain('Total —');
+		expect(svg).toContain('active repos');
+		// J separates records by space, never by rules
+		expect(svg).not.toContain('stroke="#2d333f"');
 	});
 
-	it('activity-map: event verbs take the feed type color', () => {
+	it('activity-map: event verbs are neutral ink — no feed-type hue', () => {
 		const svg = renderBand2Svg(band2());
-		// PullRequestEvent → purple verb, matching the pulse bar hue
-		expect(svg).toContain('fill="#bc8cff"> · PR</tspan>');
-		// PushEvent → accent verb
-		expect(svg).toContain('fill="#58a6ff"> · pushed</tspan>');
+		expect(svg).toContain('>pushed</text>');
+		expect(svg).toContain('>PR</text>');
+		for (const c of ['#bc8cff', '#58a6ff', '#3fb950', '#f778ba']) {
+			expect(svg).not.toContain(c);
+		}
 	});
 });

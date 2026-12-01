@@ -355,73 +355,87 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 														FIELD RECORD
 													</span>
 												</div>
-												{detailHeading}
-												<p
+												<div
 													className={css({
-														margin: '4 0 0',
-														fontFamily: 'sans',
-														fontSize: 'lg',
-														color: 'text.muted',
-														lineHeight: '1.6',
-														maxWidth: '60rem',
+														display: 'grid',
+														gridTemplateColumns: {
+															base: '1fr',
+															lg: 'minmax(0, 5fr) minmax(0, 7fr)',
+														},
+														gap: { base: '6', lg: '8' },
+														alignItems: 'start',
 													})}
 												>
-													{project.summary}
-												</p>
-												{/* The exhibit is filed inside the case
-												    record, right under the summary — the
-												    work itself leads the dossier instead
-												    of sitting below the spec rows. */}
-												<div ref={exhibitParallaxRef} className={css({ marginBlockStart: '6' })}>
-													<p
-														className={css({
-															...noteMonoSm,
-															margin: '0 0 4',
-															letterSpacing: '0.14em',
-														})}
-													>
-														EXHIBIT — COVER / VIDEO
-													</p>
-													<div className={css(vStackGap6)}>
-														{cover ? <PortfolioMediaFigure media={cover} loading="eager" /> : null}
-														{video ? <PortfolioVideoFacade video={video} /> : null}
+													<div>
+														{detailHeading}
+														<p
+															className={css({
+																margin: '4 0 0',
+																fontFamily: 'sans',
+																fontSize: 'lg',
+																color: 'text.muted',
+																lineHeight: '1.6',
+																maxWidth: '60rem',
+															})}
+														>
+															{project.summary}
+														</p>
+														<div className={css({ marginBlockStart: '6' })}>{rolePeriodList}</div>
+														<Cluster
+															aria-label="facets"
+															gap="2"
+															className={css({ marginBlockStart: '6' })}
+														>
+															{project.facets.map((facet) => (
+																<Badge
+																	key={facet}
+																	tone={
+																		project.pinned && facet === project.facets[0]
+																			? 'accent'
+																			: 'neutral'
+																	}
+																>
+																	{FACET_LABEL[facet] ?? facet}
+																</Badge>
+															))}
+														</Cluster>
+														{primaryLink ? (
+															<p
+																className={css({
+																	margin: '6 0 0',
+																	fontFamily: 'sans',
+																	fontSize: 'md',
+																})}
+															>
+																<TextLink
+																	href={primaryLink.url}
+																	target="_blank"
+																	rel="noopener noreferrer"
+																>
+																	{LINK_LABEL[primaryLink.kind]}
+																	{primaryLink.label ? ` — ${primaryLink.label}` : ''}
+																</TextLink>
+															</p>
+														) : null}
+													</div>
+													<div ref={exhibitParallaxRef}>
+														<p
+															className={css({
+																...noteMonoSm,
+																margin: '0 0 4',
+																letterSpacing: '0.14em',
+															})}
+														>
+															EXHIBIT — COVER / VIDEO
+														</p>
+														<div className={css(vStackGap6)}>
+															{cover ? (
+																<PortfolioMediaFigure media={cover} loading="eager" />
+															) : null}
+															{video ? <PortfolioVideoFacade video={video} /> : null}
+														</div>
 													</div>
 												</div>
-												<div className={css({ marginBlockStart: '6' })}>{rolePeriodList}</div>
-												<Cluster
-													aria-label="facets"
-													gap="2"
-													className={css({ marginBlockStart: '6' })}
-												>
-													{project.facets.map((facet) => (
-														<Badge
-															key={facet}
-															tone={
-																project.pinned && facet === project.facets[0] ? 'accent' : 'neutral'
-															}
-														>
-															{FACET_LABEL[facet] ?? facet}
-														</Badge>
-													))}
-												</Cluster>
-												{primaryLink ? (
-													<p
-														className={css({
-															margin: '6 0 0',
-															fontFamily: 'sans',
-															fontSize: 'md',
-														})}
-													>
-														<TextLink
-															href={primaryLink.url}
-															target="_blank"
-															rel="noopener noreferrer"
-														>
-															{LINK_LABEL[primaryLink.kind]}
-															{primaryLink.label ? ` — ${primaryLink.label}` : ''}
-														</TextLink>
-													</p>
-												) : null}
 											</div>
 										</>
 									) : (

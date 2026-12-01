@@ -1,0 +1,120 @@
+# v30 — proposal L "GAUGE" 実装の before/after 証跡（Issue #1393）
+
+J "INDEX" が cumulative requirements C1–C12（`3bda4a7c`）で不合格と
+なった後の再構成ラウンドで、承認済み構図 **proposal L "GAUGE"**
+（`v29-proposals/`、選定記録 `f7e73a19`）を
+`src/http/github-profile/bands.ts` の 4 surface renderer へ実装した
+差分の Proof。before は **J 最終形**（R4 修正込み `24b3db75` 相当）、
+after は L 実装（`fcc57a22` + dark-audit 修正 `bff112db`、branch
+`1393i` head）。
+
+## before レンダラの確定（証跡上の注意）
+
+依頼時に指定された `.tmp/realdata-after/svg/` は **proposal H の
+レンダリングと byte 同一**（`.tmp/realdata/svg-h-baseline/` と全 16
+ファイル一致、`Discord` / `rank` / `share of repository language
+bytes` 等の J 固有要素を含まない）であり、J ではなかった。実際の
+before には J 最終形の実データ SVG レンダー `.tmp/stacktmp-{light,
+dark}-{desktop,mobile}/`（2026-12-01 18:11 生成、R4 修正 commit
+`24b3db75` の作業木由来）を `<surface>-<theme>-<layout>`
+命名で symlink した `.tmp/readme-v30/jsvg-all/` を使用した
+（寸法は commit `24b3db75` で再撮影された v28 `stacks-after/` と一致:
+desktop 1,144px / mobile 1,584px）。after は
+`.tmp/v29-impl/svg/`（dark-audit 修正後の post-fix レンダー、
+`bff112db` の commit message が "APPROVE on all four renders" を記録）。
+
+## 変更内容（J → L GAUGE）
+
+- **identity**: avatar seal + hero + tagline + Discord row の骨格は
+  維持しつつ、L は gauge 表現へ再構成（詳細は `v29-proposals/` と
+  `docs/visual/github-profile-readme.md` を参照）
+- **vitals**: hero figure + rank ring（`B+ · 39.8 percentile · of
+  all-time model inputs`）+ streak / contribution-share meter
+  （`210 / 365 = 57.5%`、`18,970 / 40,187 ≈ 47.2%`）
+- **top-langs**: ALL / OWNED / PARTICIPATED の 3 scope band + legend
+- **activity-map**: `GITHUB ACTIVITY` — `LAST 72 HOURS` pulse
+  （`24 × 3h buckets`）、`RECENT EVENTS` ledger（`30 events · peak 9`）、
+  repo bar ledger（`bar = commits · max …`）。mobile は単一カラム
+  reflow、Discord は open row
+- データ契約・honesty 規則（未計測は `—`、fake zero 禁止）・§27
+  once-only entrance 契約は不変
+
+## 撮影方法
+
+v26–v28 と同一 harness（`.tmp/readme-ba/capture.mjs`）:
+
+- 実ページ `https://github.com/rebuildup` を headless Chromium で
+  読み込み、profile surface 4 種の **Camo リクエストのみ**を local
+  real-data SVG render へ差し替え
+- before/after は同一 production D1 snapshot dump
+  （`.tmp/realdata/*.json`、observedAt = 2026-11-30）から render
+  するため、差は renderer のみ
+- still は scroll-stitch（実 scroll + settle → 縦 composite）、
+  motion は surface 表示中 18 フレームを contact sheet 化
+- stack PNG は `.tmp/stack-shot-wait.mjs`（entrance 3.5s 待機後に
+  4 surface を縦積み、desktop 幅 800px / mobile 幅 400px）
+
+## C1 高さテーブル（stack PNG 実測）
+
+| canvas | before (J final) | after (L GAUGE) | budget | 判定 |
+|---|---|---|---|---|
+| desktop | 1,144px | **952px** | 952px | 予算内・J 比 −192px |
+| mobile | 1,584px | **1,172px** | 1,172px | 予算内・J 比 −412px |
+
+L は J が拡大させた whitespace を解消し、proposal H 時代の compactness
+budget（952 / 1,172）へ正確に復帰する。**非回帰達成**。
+
+## 成果物
+
+| path | 内容 |
+|---|---|
+| `before/readme-*.png` / `after/readme-*.png` | README 全体 still 4 variant（desktop/mobile × light/dark） |
+| `before/motion-*-sheet.png` / `after/motion-*-sheet.png` | desktop-light / mobile-light の登場時系列 18 フレーム sheet |
+| `before/capture-report.json` / `after/capture-report.json` | status・画像数・broken・surface ink 率・override hit の機械記録 |
+| `stacks-before/*.png` / `stacks-after/*.png` | 4 surface 縦積み比較（desktop 800px / mobile 400px × light/dark） |
+
+## 結果
+
+- 全 8 variant（2 phase × 4）で `status=200`、**broken 0**、profile
+  surface **4/4 検出**
+- after の surface ink 率: desktop-light 0.075–0.205、desktop-dark
+  0.066–0.208、mobile-light 0.096–0.981、mobile-dark 0.104–0.987
+  （before も同系: 0.042–0.135）。gate は `inkRatio < 0.01` の blank
+  検出のみで全 surface PASS
+- **ink 計測の既知アーティファクト**: mobile variant で 1 surface が
+  ~0.98 を記録する（after は identity、before は vitals）。原因は
+  scroll-stitch 端の corner 4 点サンプリングが直下セクションの暗い
+  要素を拾い背景推定を汚染する harness 側の事象で、still 本体の
+  crop 検証では描画欠落なし。before/after で発生 surface が異なる
+  ことからも renderer 差ではない。実装上の対応は不要と裁定
+- **motion**: 両 phase とも 18 フレームの登場 sequence を撮影。
+  once-only entrance 契約どおり最終状態で全要素が完了し、途中状態
+  の破綻なし（`motion-*-sheet.png` 参照）
+
+## 独立レビュー
+
+- **R3（light、stack 800×952 / 400×1172）**: desktop / mobile とも
+  **APPROVE**、P1–P3 指摘なし（`.tmp/review-v29-impl-r3.txt`、
+  commit 対象外の review ログ）
+- **R4（最終 visual audit、light/dark × desktop/mobile 4 render +
+  approved mock 2 点）**: dark theme で meter / bar track の
+  判別性・mobile caption 欠落（`24 × 3h buckets`、`30 events ·
+  peak 9`、`bar = commits · max` 凡例・hairline 分離）・rank の `B+`
+  重複・Discord 文言不一致の指摘を `bff112db` で全て修正し、
+  **全 4 render APPROVE・指摘ゼロ**（`.tmp/review-v29-impl-r4.txt`）
+
+## 既知の許容差分
+
+- `28 contributed repos · 53,555 stars` の muted strip は R3 で
+  stated acceptable deviation と裁定済み
+- real-data 依存の表示差（repo 集約・`Other public` rollup 等）は
+  renderer の視覚 defect ではない
+- before/after の still 全体高さは同一（GitHub chrome + 同一
+  snapshot のため）。差分は 4 surface の SVG 内容のみ
+
+## 残ゲート
+
+- **#1393 のデザイン受入はユーザーの視覚レビュー待ち**。
+  本証跡は機械的検証と独立レビューの記録であり、受入の代替では
+  ない（§29.3）
+- 正式公開は別途明示承認を要する

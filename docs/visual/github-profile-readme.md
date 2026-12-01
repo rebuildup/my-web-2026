@@ -2046,3 +2046,76 @@ J の不合格を受け、以後の全構図案は以下の**累積要件**を�
   経て選定する（§29.5 のラウンド方式を継続）
 - **受入ゲート不変**: ユーザーの視覚受入まで #1393 は open。
   正式公開は別途明示承認を要する
+
+## 29.12 proposal L "GAUGE" の選定・実装・独立監査（2026-12-01、#1393）
+
+§29.11 で再固定した累積要件 C1–C12 に対し、ラウンド3 として
+3 案の全構成モックを実データ（2026-11-30 本番 snapshot）で制作・
+比較した（`docs/verification/github-profile/v29-proposals/`）。
+
+### 案と独立レビュー
+
+| 案 | 方向 | R1 | R2 |
+|---|---|---|---|
+| `l/` GAUGE | instrument panel（rank ring・share meter・72h pulse・Discord quiet panel） | REVISE | **選定** |
+| `m/` PLATE | tinted plates（blurple Discord card・donut langs・dual meters） | REVISE | REVISE |
+| `n/` SPARK | radial/field（streak gauge・equalizer・event scatter） | REVISE | REVISE |
+
+- MiniMax-M3 独立レビュー R1: 全案 REVISE。L の指摘 4 件
+  （rank の母集団文脈・streak meter の ratio・pulse の単位/
+  peak 未定義・注釈色コントラスト）を修正
+- R2 残件は全て裁定: streak 比率はピクセル計測で 57.5% 完全一致
+  （誤読）、mobile Discord は open-row が契約（§26.2/C3 の右側
+  配置は desktop のみ）、`Other public (42)/(44)` は renderer の
+  集約差で忠実（v28 R4 と同裁定）
+- **方向確定: L GAUGE** — desktop 952px / mobile 1168px、C1 予算内。
+  M/N は desktop のみで mobile 未検証 + 固有の比例/可読性課題
+
+### 実装（`src/http/github-profile/bands.ts`）
+
+- vitals: CURRENT STREAK（flame glyph + hero numeral + 365-day
+  meter、fill = streak/365 厳密）と CONTRIBUTIONS（hero + last-year
+  share meter = Y1/total 厳密 + rank ring、arc sweep = percentile、
+  `39.8 percentile · of all-time model inputs`）+ bound number+unit
+  detail strip
+- top-langs: 3 scope（ALL REPOS / OWNED / PARTICIPATED）× scope
+  label + 比例 hue segment bar on track + dot/name/share legend
+- activity-map: repo rows（commit meter on track）+ Total row +
+  LAST 72 HOURS pulse（24×3h buckets、peak tag）| RECENT EVENTS
+- identity: Discord を desktop 右側補助モジュール / mobile
+  open-row（§26.2/C3）
+- motion: §27 once/forwards を既存 class 機構で（pop/drawarc/
+  drawx/rise/growy/fade）
+- `stats-source.ts` は additive のみ（`contributionsY1`・
+  `currentStreakStart` を既存 snapshot から配線）、data contract
+  不変
+
+### 検証
+
+- `pnpm vitest run src/http/github-profile/` 155/155 pass、
+  `tsc --noEmit` 0 errors、biome clean
+- **C1 非退行（同一実データ）**: desktop 計 **952px** / mobile 計
+  **1,172px** — H baseline の上限ちょうど（J 確定形の 1,144/1,584
+  から desktop −192px・mobile −412px 回復）。per-surface: desktop 140+196+160+456、
+  mobile 172+328+252+420
+- **独立視覚 audit（MiniMax-M3、実データ render）**:
+  - R1 は animation 途中 capture による誤検出（'missing modules'）
+    → settle 後再撮影で解消
+  - R2（dark render 同士の比較）で実 defect を検出 → 修正:
+    mobile activity header の caption 誤配置（pulse/events 分離 +
+    `bar = commits · max` 凡例復帰 + hairline 隔離）、dark track
+    コントラスト（`Theme.track` 新設）、mobile rank の `B+` 重複、
+    Discord mobile の `no current activity` 文言統一、stars の
+    scope 明示（`53,555 stars across 28 contributed repos`）
+  - **R4: light/dark × desktop/mobile 全 4 render APPROVE・指摘
+    ゼロ**（修正確認 + コア要件の再照合）
+- 実 README 全体 still・登場時系列・surface stack の証跡は
+  `docs/verification/github-profile/v30-l-gauge/` に収録
+- 機能・配信: route/集計/camo/事前生成/LKG/同期経路は不変。
+  SVG byte 数は J 比で増加（ring・meter・pulse の造形分）するが
+  render 経路は同一で TTFB 影響なし
+
+### 残ゲート
+
+- **#1393 の視覚受入はユーザーの実画像レビューに残る**（v30 証跡
+  パッケージ）。受入まで issue は open、v0.21.0 正式公開は未承認

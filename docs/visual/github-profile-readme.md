@@ -2351,3 +2351,25 @@ SVG 本文・ピクセル計測・158 テストで確認されている。
   + per-surface 途中状態監査）、寸法（desktop ≤ 952px / mobile ≤
   1,172px）・機能・配信性能の非退行。
 - **承認境界**: 視覚受入と正式公開のみ人間の明示承認を必要とする。
+
+## 29.16 §29.15 の実装・独立視覚レビュー・Proof（2026-12-02、#1393）
+
+§29.15 の確定要件および `aude-skills` v0.15.0（`skills/debug-execution`）を反映し、`src/http/github-profile/{design,bands}.ts` へ実装・検証した（branch `1393m`, PR #1429）。
+
+### 実装内容
+
+- **R1 書体統一の是正（`design.ts`, `bands.ts`）**: `heroNum`/`stat`/`detail`/`data` の `mono: true` と散文中 `dataRuns()` の `<tspan font-family="ui-monospace...">` を全面廃止し、単一 sans-serif ファミリー＋`font-variant-numeric: tabular-nums` へ統一（`skills/numeric-typography`）。
+- **Rank 構図の再設計（R4）**: 内部スキーマ 7 項目列挙の詰め込みを廃止。desktop は縦罫線 `x=582` で区切る専用 `GITHUB RANK` カラムとし、vendored `calculateRank` と一致する到達度 `1 - percentile/100` のリング横に `Top 39.8% / all-time model / 7 activity metrics` を配置。mobile もリング横 2 行構成に収束。
+- **指標の視覚的識別と空間整合**: `design.ts` に `ICON` / `iconCenterY` を再定義し、16×16 / 1.55px stroke の統一幾何アイコン（flame / commit / PR / issue / star / repo / lock / event-type 各種）を導入。desktop `vitals` 下段は 4 主指標（commits / PRs / issues / stars owned）＋ `x=582` 縦軸揃いの participated scope（`53,555 stars / across 28 contributed repos`）。`top-langs` フッター衝突・`activity-map` キャプション帰属ずれ・mobile 罫線干渉・Discord 内部空白と mobile マージン軸配置を全て是正し、desktop のバー左軸を `x=200` で統一、集約行バーをニュートラル色化して実名リポジトリの視認性を回復。
+- **モーション途中フレームの修正**: 実データ `<img>` モーションシート目視で検出した `vitals` ネスト `<svg>` アイコンの `gp-pop` 原点ドリフトを `gp-rise` へ修正し、全 4 surface で途中フレーム破綻ゼロを確認。
+
+### 検証と Proof
+
+- **ユニットテスト**: `pnpm vitest run src/http/github-profile/` 158/158 pass（`ui-monospace` 不在・`tabular-nums`・アイコン・Rank・owned/participated stars・未観測状態を固定）。
+- **寸法非退行（2026-11-30 実データ）**: desktop **944px** ≤ 952px（136+196+156+456）、mobile **1,168px** ≤ 1,172px（156+324+232+456）。
+- **配信サイズ・性能**: desktop 61,159 B（+2.6%）・mobile 57,546 B（+3.3%）。事前生成・R2 静的配信・LKG・同期・監視・Camo 経路・Stack マーキー・Selected Work は無変更。
+- **幾何・モーション監査**: settled 実データ 16 SVG + エッジ状態 8 SVG + 途中フレーム 16×7 時点ですべて **0 issues**。`scripts/capture-github-profile-motion.mjs --check` 16/16 PASS。
+- **独立 2 パス視覚レビュー**: Round 1 `REVISE`（mobile 行間/PR 右揃え、`bar = commits` 境界、Streak→Contributions 余白等の 6 defect + 2 提案）を全件修正後、Round 2 で全 4 バリアント **`APPROVE`**（特定外部レビューモデルの quota に依存しない独立検証）。
+- **Proof パッケージ**: `docs/verification/github-profile/v31-unified-gauge/`（`stacks-before/`, `stacks-after/`, `after/readme-*.png`, `after/motion-*-sheet.png`, `after/capture-report.json`, `motion/*-sheet.png`, `motion/motion-report.json`, `README.md`）。
+
+**残ゲート**: #1393 の視覚受入および v0.21.0 の正式公開は人間の明示承認待ち。

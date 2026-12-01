@@ -210,6 +210,8 @@ B は S.01 WORKS 壁の y≈3600 に std=9 のフラット帯1件。該当帯を
 切り出して VL 確認したところ「composed（意図的な余白）」判定 —
 scattered plates の field 組成におけるネガティブスペースであり、
 A の指摘は撮影時の lazy-media 未読込アーティファクトと結論。
+同監査を /activity・/contact の full-page（round5 再撮影分）にも
+適用: 6面すべてフラット帯 0 件。
 
 ## 6. 残リスク / 未実施（全案共通）
 

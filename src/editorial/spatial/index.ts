@@ -20,3 +20,4 @@ export {
 } from './poster';
 export type { PosterStat } from './poster';
 export { SpatialTicker } from './ticker';
+export { coverGrade } from './cover-grade';

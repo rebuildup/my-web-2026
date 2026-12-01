@@ -29,6 +29,7 @@ import {
 	SpatialStage,
 	SpatialTicker,
 	StationMark,
+	coverGrade,
 	posterChipCellStyle,
 	posterWrapStyle,
 	useSpatialScrub,
@@ -380,6 +381,7 @@ const plateImgStyle = /*#__PURE__*/ css({
 	width: '100%',
 	objectFit: 'cover',
 	backgroundColor: 'bg.subtle',
+	...coverGrade,
 });
 
 /** Tools specimen strip — S.03. */
@@ -703,6 +705,7 @@ function HeroSection({ data }: { data: HomePageData }) {
 								loading="eager"
 								decoding="async"
 								className={css({
+									...coverGrade,
 									display: 'block',
 									width: '100%',
 									height: 'min(58vh, 34rem)',
@@ -743,6 +746,7 @@ function HeroSection({ data }: { data: HomePageData }) {
 									loading="lazy"
 									decoding="async"
 									className={css({
+										...coverGrade,
 										display: 'block',
 										width: '100%',
 										aspectRatio: '4 / 3',
@@ -784,6 +788,7 @@ function HeroSection({ data }: { data: HomePageData }) {
 									loading="lazy"
 									decoding="async"
 									className={css({
+										...coverGrade,
 										display: 'block',
 										width: '100%',
 										aspectRatio: '1 / 1',
@@ -814,6 +819,7 @@ function HeroSection({ data }: { data: HomePageData }) {
 							loading="eager"
 							decoding="async"
 							className={css({
+								...coverGrade,
 								display: 'block',
 								width: '100%',
 								aspectRatio: '4 / 3',
@@ -1016,6 +1022,7 @@ function NowSection({ data }: { data: HomePageData }) {
 							loading="lazy"
 							decoding="async"
 							className={css({
+								...coverGrade,
 								display: 'block',
 								width: '100%',
 								height: '7rem',
@@ -1544,6 +1551,7 @@ export function HomePage({ data, locale, timeZone }: HomePageProps) {
 													loading="lazy"
 													decoding="async"
 													className={css({
+														...coverGrade,
 														display: 'block',
 														width: '150px',
 														height: '84px',

@@ -97,6 +97,9 @@ const plateFrameStyle = {
 	borderStyle: 'solid',
 	borderColor: 'border.subtle',
 	borderRadius: '6px',
+	filter: 'saturate(0.88) contrast(1.04)',
+	transition: 'filter 200ms ease',
+	_hover: { filter: 'saturate(1) contrast(1)' },
 } as const;
 
 const plateTitleStyle = {

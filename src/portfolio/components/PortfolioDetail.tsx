@@ -360,7 +360,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 														display: 'grid',
 														gridTemplateColumns: {
 															base: '1fr',
-															lg: 'minmax(0, 5fr) minmax(0, 7fr)',
+															lg: 'minmax(0, 6fr) minmax(0, 6fr)',
 														},
 														gap: { base: '6', lg: '8' },
 														alignItems: 'start',

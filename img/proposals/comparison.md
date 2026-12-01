@@ -413,3 +413,17 @@ Playwright DOM 実測で衝突 0 件を確認（意図的オーバーレイ除�
 
 全 route で scrollWidth == viewport を確認。`round11/` に
 `*-mobile-fix.webp` 3 点追加。
+
+## 追加12: /activity VL review → データ符号化の実バグ修正（round 12）
+
+full-page VL レビュー（mistral-large-4）で /activity ×3 を再審し、
+実欠陥のみ修正:
+
+- B `1bfbf52a`: MEASURED CONTRIBUTIONS バーが Panda `css()` の
+  runtime template `width` 非対応で全件 100% 描画 → inline style 化。
+  実測勾配 100/60/48/30/26% を確認。
+- C `5a12adca`: wing MonthStrip を 1.5rem + JAN–DEC 月軸ラベル化、
+  SOURCES strip に hairline 区切り。
+
+A は変更不要（クリップ指摘は fullPage screenshot artifact、
+DOM 実測で否定）。`round12/` 2 webp 追加。

@@ -60,6 +60,10 @@ v26 と同一 harness（`.tmp/readme-ba/capture.mjs`）:
   **4/4 検出**。after の surface ink 率: desktop-light
   0.042–0.101、desktop-dark 同水準、mobile-light 0.093、
   mobile-dark 0.089（before と同じ計測系・同じく PASS 域）
+- **配信サイズ**: SVG byte 数は vitals 8.0→4.0KB、top-langs
+  12.5→9.0KB、activity-map 19.3→13.2KB（desktop dark）と縮小、
+  identity のみ +1.6KB（avatar data URI が支配的）。render 経路・
+  camo・事前生成は不変のため TTFB への影響なし
 - **寸法**: desktop 合計 952px → **1,168px**、mobile 合計
   1,172px → **1,584px**。J は whitespace 主導の再設計で、
   §29.5 の compactness baseline（1,004px）は proposal H 確定前の

@@ -363,9 +363,11 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 						{years.map(([year, items], i) => (
 							<section
 								key={year}
+								id={`activity-year-${year}`}
 								className={sheet}
 								aria-label={`${year} transect`}
 								data-testid="activity-page"
+								style={{ scrollMarginBlockStart: '6' }}
 							>
 								<div className={rail} aria-hidden="true">
 									<span className={stationFlag}>
@@ -448,48 +450,54 @@ function YearProfile({
 			})}
 		>
 			{years.map(([year, items]) => (
-				<li
-					key={year}
-					className={css({
-						display: 'grid',
-						gridTemplateColumns: { base: '3.5rem 1fr 3rem', lg: '5rem 1fr 4rem' },
-						gap: '4',
-						alignItems: 'center',
-					})}
-				>
-					<span className={css({ ...noteMonoSm, fontFamily: 'mono' })}>{year}</span>
-					<span
-						aria-hidden="true"
+				<li key={year}>
+					<a
+						href={`#activity-year-${year}`}
 						className={css({
-							display: 'block',
-							height: '1.25rem',
-							backgroundColor: 'bg.subtle',
-							borderWidth: '1px',
-							borderStyle: 'solid',
-							borderColor: 'border.subtle',
-							position: 'relative',
+							display: 'grid',
+							gridTemplateColumns: { base: '3.5rem 1fr 3rem', lg: '5rem 1fr 4rem' },
+							gap: '4',
+							alignItems: 'center',
+							color: 'inherit',
+							textDecoration: 'none',
+							_hover: { color: 'text.accent' },
+							_focusVisible: focusRing,
 						})}
 					>
+						<span className={css({ ...noteMonoSm, fontFamily: 'mono' })}>{year}</span>
+						<span
+							aria-hidden="true"
+							className={css({
+								display: 'block',
+								height: '1.25rem',
+								backgroundColor: 'bg.subtle',
+								borderWidth: '1px',
+								borderStyle: 'solid',
+								borderColor: 'border.subtle',
+								position: 'relative',
+							})}
+						>
+							<span
+								className={css({
+									position: 'absolute',
+									insetBlock: '0',
+									insetInlineStart: '0',
+									backgroundColor: 'bg.accent',
+								})}
+								style={{ width: `${Math.max(4, (items.length / max) * 100)}%` }}
+							/>
+						</span>
 						<span
 							className={css({
-								position: 'absolute',
-								insetBlock: '0',
-								insetInlineStart: '0',
-								backgroundColor: 'bg.accent',
+								...noteMonoSm,
+								fontFamily: 'mono',
+								textAlign: 'end',
+								fontVariantNumeric: 'tabular-nums',
 							})}
-							style={{ width: `${Math.max(4, (items.length / max) * 100)}%` }}
-						/>
-					</span>
-					<span
-						className={css({
-							...noteMonoSm,
-							fontFamily: 'mono',
-							textAlign: 'end',
-							fontVariantNumeric: 'tabular-nums',
-						})}
-					>
-						{items.length}
-					</span>
+						>
+							{items.length}
+						</span>
+					</a>
 				</li>
 			))}
 		</ol>

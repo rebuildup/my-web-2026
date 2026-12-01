@@ -73,12 +73,18 @@ const galleryProse = css({
 
 /**
  * The case vitrine: the piece hangs in a framed case with its
- * didactic label beside it — object first, wall text after.
+ * didactic label filed beneath — object first, wall text after.
  */
 const vitrine = css({
 	display: 'grid',
-	gridTemplateColumns: { base: '1fr', lg: '8fr 4fr' },
-	gap: { base: '6', lg: '10' },
+	// Single column: the didactic label files beneath the piece at
+	// full measure. A side-by-side 8fr/4fr let the label's unbreakable
+	// mono index (`PIECE — <SLUG>`) set a min-content floor that
+	// squeezed the media track to ~300px — a small plate in a large
+	// case. `minmax(0, …)` alone would still cap the plate at ~360px;
+	// stacking gives the work the case's full width.
+	gridTemplateColumns: '1fr',
+	gap: '6',
 	alignItems: 'start',
 	padding: { base: '5', lg: '8' },
 	borderWidth: '1px',

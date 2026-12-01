@@ -37,3 +37,34 @@ light・実データ（2026-12-01 prod snapshot）で制作。stack / showcase
 - モーションは静的モックのみ（実装時に §27 once/forwards 契約へ）
 
 生成器: 各 dir の `gen.py`（Python 文字列テンプレート）。
+
+## ラウンド2 — 独立レビュー結果と方向確定（2026-12-01）
+
+MiniMax-M3（pi CLI、vision）による独立 art-director レビューを
+2 ラウンド実施。ラウンド1 の指摘（footer 衝突・legend overflow・
+events/sparkline 重なり・星数の意味曖昧・avatar placeholder・
+単位の分離）を全て修正した上で再レビュー。
+
+| 案 | R1 | R2 |
+|---|---|---|
+| `i/` FIELD LEDGER | REVISE | **APPROVE**（runner-up） |
+| `j/` INDEX | REJECT（下段破綻） | **APPROVE — 推奨方向** |
+| `k/` CONSOLE | REVISE | REVISE（footer クリップ等、残課題） |
+
+**確定方向: 案J INDEX** — 最もクリーンな scan path、P1–P8 を
+違反なく充足。I の grid/activity 構造と K の inline number+unit
+処理は J に既に反映済みの要素を確認。残る copy 修正
+（`53,555 stars across them` の referent 明示、`github data synced`
+vs `activity observed` の時刻源ラベル）は本コミットで適用。
+
+レビュー記録の要点:
+
+- 現行 production は P1（sans/mono 混在）・P2（`40,187` の装飾的
+  青）・P3（装飾罫線）・P4（Discord 識別子なし）・P6（単位分離）・
+  P7（帯域ごとの grid 不統一 + 末尾の空白帯）で不合格 — ユーザー
+  評価と一致
+- P8 は静止評価のみ合格。実装時に §27 once/forwards 契約で
+  時系列証跡を取得する
+- `stars` 指標の意味を確認: `totalStars` = owned repos の star 合計、
+  footer の `53,555 stars` = participated repos 横断 — ラベルで
+  scope を明示する方針を全案に適用

@@ -56,14 +56,14 @@ def discord_chip(x, y, s=18):
 def identity():
     b = []
     b.append(C(48, 52, 26, fill=PANEL, stroke=LINE, sw=1))
-    b.append('<image href="https://avatars.githubusercontent.com/u/1?v=4" x="22" y="26" width="52" height="52" clip-path="url(#av)"/>')
+    b.append('<image href="https://avatars.githubusercontent.com/u/176191237?v=4" x="22" y="26" width="52" height="52" clip-path="url(#av)"/>')
     b.append(T(96, 62, 'rebuildup', 34, INK, 800, ls=-0.8))
     b.append(T(96, 88, 'After Effects tools · Web apps · Motion design', 14, MUT))
-    b.append(T(96, 132, 'last synced Nov 30 · 09:00 JST', 11, MUT2))
-    b.append(discord_chip(96, 146, 18))
-    b.append(T(122, 160, 'samuido', 13, INK, 600))
-    b.append(C(192, 156, 3.5, fill=OFFLINE))
-    b.append(T(200, 160, 'status unknown · never synced', 12, MUT))
+    b.append(T(96, 132, 'github data synced Nov 30 · 09:00 JST', 11, MUT2))
+    b.append(discord_chip(96, 144, 20))
+    b.append(T(124, 159, 'samuido', 13, INK, 600))
+    b.append(C(194, 155, 3.5, fill=OFFLINE))
+    b.append(T(202, 159, 'status unknown · never synced', 12, MUT))
     return svg(800, 176,
         '<defs><clipPath id="av"><circle cx="48" cy="52" r="26"/></clipPath></defs>' + ''.join(b))
 
@@ -73,15 +73,15 @@ def vitals():
     # Two hero figures with generous air; rank rides inside contributions.
     b.append(T(24, 56, 'CURRENT STREAK', 12, MUT2, 700, ls=1.4))
     b.append(T(24, 128, '210', 64, INK, 800, ls=-2))
-    b.append(T(160, 128, 'days', 18, MUT, 500))
+    b.append(T(146, 128, 'days', 18, MUT, 500))
     b.append(T(24, 168, 'consecutive days with commits', 11, FAINT))
     b.append(T(420, 56, 'CONTRIBUTIONS', 12, MUT2, 700, ls=1.4))
     b.append(T(420, 128, '40,187', 64, INK, 800, ls=-2))
-    b.append(T(640, 128, 'all time', 18, MUT, 500))
+    b.append(T(634, 128, 'all time', 18, MUT, 500))
     b.append(T(420, 168, 'GitHub rank B+ · top 40% of contributors', 12, MUT))
     # detail counts as one quiet line, no separators
-    b.append(T(24, 208, '26,974 commits · 6,709 PRs · 5,834 issues · 179 stars', 14, INK, 600))
-    b.append(T(776, 208, '28 contributed repos · 53,555 stars', 11, FAINT, anchor='end'))
+    b.append(T(24, 208, '26,974 commits · 6,709 PRs · 5,834 issues · 179 stars on owned repos', 14, INK, 600))
+    b.append(T(776, 208, '28 contributed repos · 53,555 stars across them', 11, FAINT, anchor='end'))
     return svg(800, 228, ''.join(b))
 
 # ---------------- top-langs (~168) ----------------
@@ -119,7 +119,7 @@ def top_langs():
 def activity():
     b = []
     b.append(T(24, 34, 'REPO OUTPUT', 16, INK, 800, ls=0.6))
-    b.append(T(776, 34, 'last 30 days · observed Dec 1 · 09:00 JST', 11, MUT2, anchor='end'))
+    b.append(T(776, 34, 'last 30 days · activity observed Dec 1 · 09:00 JST', 11, MUT2, anchor='end'))
     rows = [('FlashBeat', 2100, 574), ('ty-plus', 1300, 478),
             ('my-web-2026', 1100, 455), ('hoxay', 1000, 449),
             ('ae-devtools', 630, 235), ('Other public (44)', 2900, 1400),

@@ -57,14 +57,14 @@ def discord_chip(x, y, s=18):
 def identity():
     b = []
     b.append(C(46, 46, 24, fill=PANEL, stroke=LINE, sw=1))
-    b.append('<image href="https://avatars.githubusercontent.com/u/1?v=4" x="22" y="22" width="48" height="48" clip-path="url(#av)"/>')
+    b.append('<image href="https://avatars.githubusercontent.com/u/176191237?v=4" x="22" y="22" width="48" height="48" clip-path="url(#av)"/>')
     b.append(T(88, 50, 'rebuildup', 24, INK, 700))
     b.append(T(88, 72, 'after effects tools · web apps · motion design', 12, MUT))
     b.append(T(88, 94, 'last synced nov 30 · 09:00 jst', 11, MUT2))
-    b.append(discord_chip(88, 112, 16))
-    b.append(T(112, 124, 'samuido', 12, INK, 700))
-    b.append(C(160, 120, 3, fill=OFFLINE))
-    b.append(T(168, 124, 'status unknown · never synced', 11, MUT))
+    b.append(discord_chip(88, 110, 18))
+    b.append(T(114, 123, 'samuido', 12, INK, 700))
+    b.append(C(162, 119, 3, fill=OFFLINE))
+    b.append(T(170, 123, 'status unknown · never synced', 11, MUT))
     return svg(800, 140,
         '<defs><clipPath id="av"><circle cx="46" cy="46" r="24"/></clipPath></defs>' + ''.join(b))
 
@@ -78,7 +78,7 @@ def vitals():
         ('commits',      '26,974',              ''),
         ('prs',          '6,709',               ''),
         ('issues',       '5,834',               ''),
-        ('stars',        '179',                 ''),
+        ('stars · owned', '179',            ''),
     ]
     y = 34
     for i, (lab, val, note) in enumerate(rows):
@@ -90,7 +90,7 @@ def vitals():
         if note:
             b.append(T(430, y, note, 11, MUT))
         y += 26
-    b.append(T(24, y + 2, '28 contributed repos · 53,555 stars', 11, FAINT))
+    b.append(T(24, y + 2, '28 contributed repos · 53,555 stars across them', 11, FAINT))
     b.append(T(776, y + 2, 'observed dec 1 · 09:00 jst', 11, FAINT, anchor='end'))
     return svg(800, y + 14, ''.join(b))
 
@@ -152,7 +152,7 @@ def activity():
     b.append(T(24, y + 12, 'total — 10.6k commits · 4.4k prs · 55 active repos', 11, INK, 700))
     b.append(T(776, y + 12, 'bar = commits · max 2.9k', 11, FAINT, anchor='end'))
     # last 72 hours + recent events
-    py = y + 36
+    py = y + 48
     b.append(T(24, py, 'last 72 hours', 12, INK, 700, ls=1.2))
     b.append(T(776, py, '30 events · peak 5/hr', 11, MUT2, anchor='end'))
     b.append(T(500, py, 'recent events', 12, INK, 700, ls=1.2))
@@ -178,7 +178,7 @@ def activity():
         b.append(T(776, ey, ts, 11, FAINT, anchor='end'))
         ey += 18
     b.append(T(500, ey + 2, '+23 more', 11, MUT, 500))
-    return svg(800, base + 36, ''.join(b))
+    return svg(800, base + 48, ''.join(b))
 
 for name, fn in [('identity', identity), ('vitals', vitals), ('top-langs', top_langs), ('activity-map', activity)]:
     open(os.path.join(OUT, name + '.svg'), 'w').write(fn())

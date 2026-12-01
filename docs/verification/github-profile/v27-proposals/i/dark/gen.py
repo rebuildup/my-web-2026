@@ -65,16 +65,16 @@ def identity():
     b = []
     # avatar
     b.append(C(46, 46, 24, fill=PANEL, stroke=LINE, sw=1))
-    b.append('<image href="https://avatars.githubusercontent.com/u/1?v=4" x="22" y="22" width="48" height="48" clip-path="url(#av)"/>')
+    b.append('<image href="https://avatars.githubusercontent.com/u/176191237?v=4" x="22" y="22" width="48" height="48" clip-path="url(#av)"/>')
     # name + tagline lockup
     b.append(T(88, 52, 'rebuildup', 28, INK, 800, ls=-0.5))
     b.append(T(88, 74, 'After Effects tools · Web apps · Motion design', 13, MUT))
     b.append(T(88, 96, 'last synced Nov 30 · 09:00 JST', 11, MUT2))
     # Discord presence: brand chip + handle + semantic status
-    b.append(discord_chip(88, 116, 18))
-    b.append(T(114, 130, 'samuido', 13, INK, 600))
-    b.append(C(188, 126, 3.5, fill=OFFLINE))
-    b.append(T(196, 130, 'status unknown · never synced', 12, MUT))
+    b.append(discord_chip(88, 114, 20))
+    b.append(T(116, 129, 'samuido', 13, INK, 600))
+    b.append(C(190, 125, 3.5, fill=OFFLINE))
+    b.append(T(198, 129, 'status unknown · never synced', 12, MUT))
     return svg(800, 152,
         '<defs><clipPath id="av"><circle cx="46" cy="46" r="24"/></clipPath></defs>' + ''.join(b))
 
@@ -84,23 +84,23 @@ def vitals():
     # Group 1: current streak — number+unit lockup
     b.append(T(24, 34, 'CURRENT STREAK', 11, MUT2, 700, ls=1.2))
     b.append(T(24, 88, '210', 46, INK, 800, ls=-1.5))
-    b.append(T(140, 88, 'days', 15, MUT, 500))
+    b.append(T(118, 88, 'days', 15, MUT, 500))
     # Group 2: contributions — number lockup, rank as qualifier line
     b.append(T(400, 34, 'CONTRIBUTIONS', 11, MUT2, 700, ls=1.2))
     b.append(T(400, 88, '40,187', 46, INK, 800, ls=-1.5))
-    b.append(T(556, 88, 'all time', 15, MUT, 500))
+    b.append(T(542, 88, 'all time', 15, MUT, 500))
     b.append(T(400, 116, 'GitHub rank B+ · top 40% of contributors', 12, MUT))
     # group separator (real boundary: two metric clusters)
     b.append(LN(392, 20, 392, 140, LINE, 1, 0.8))
     # detail row: 4 counts, uniform style
     b.append(LN(24, 156, 776, 156, LINE, 1, 0.7))
     stats = [('commits', '26,974'), ('pull requests', '6,709'),
-             ('issues', '5,834'), ('stars', '179')]
+             ('issues', '5,834'), ('stars · owned repos', '179')]
     xs = [24, 216, 408, 600]
     for (lab, num), x in zip(stats, xs):
         b.append(T(x, 180, num, 18, INK, 700))
         b.append(T(x, 198, lab, 11, MUT2, 500))
-    b.append(T(776, 216, '28 contributed repos · 53,555 stars', 11, FAINT, anchor='end'))
+    b.append(T(776, 216, '28 contributed repos · 53,555 stars across them', 11, FAINT, anchor='end'))
     return svg(800, 224, ''.join(b))
 
 # ---------------- top-langs (~148) ----------------

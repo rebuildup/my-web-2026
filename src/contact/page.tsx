@@ -140,7 +140,7 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 							<p
 								className={css(ledeSansLg, {
 									marginBlockStart: '6',
-									maxWidth: '36rem',
+									maxWidth: '44rem',
 									textWrap: 'pretty',
 								})}
 							>
@@ -230,7 +230,6 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 									className={css({
 										margin: '6 0 0',
 										padding: '0',
-										maxWidth: '36rem',
 										borderTopWidth: '1px',
 										borderTopStyle: 'solid',
 										borderTopColor: 'border.strong',

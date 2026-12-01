@@ -44,7 +44,8 @@ Goal 正本: `docs/visual/three-design-proposals-goal-2026.md`（PR #1400 / comm
   tools-interaction 動画は当該面のコード変更がないため
   前回収録のまま。
 - `baseline-{home,portfolio}.webm` — baseline（1266v3）の Home / Portfolio desktop スクロール録画。
-  - **未収録**: `/tools/$slug`（全画面 iframe 埋め込みで静止・提案 chrome なし）・タッチ操作の個別録画・baseline の mobile/その他シーン録画は未実施。
+  - `<proposal>-touch-interaction.webm` — 3案。mobile viewport（390×844, hasTouch）でのタップ操作一連録画: portfolio カード tap → 詳細 → スクロール → 戻る → home 遷移（AC-05 タッチ要件）。
+  - **未収録**: `/tools/$slug`（全画面 iframe 埋め込みで静止・提案 chrome なし）・baseline の mobile/その他シーン録画は未実施。
 - `consent/<proposal>/consent-first-visit--{desktop,mobile}-light.png` — **初回訪問（同意未選択）状態**の記録。AC-06.2 の「初回同意表示は別に記録」に対応。
 - `comparison.md` — 採用判断用の比較資料（AC-06.6）。強み/弱み/訴求/運用負担/推奨。
 

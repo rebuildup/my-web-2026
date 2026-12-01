@@ -104,6 +104,17 @@ export function bandStatsFromSnapshot(snapshot: GitHubStatsSnapshotValue | null)
 		currentStreakStart: snapshot?.streak?.currentStreakStart ?? null,
 		rankLevel: snapshot?.rank?.current.level ?? null,
 		rankPercentile: snapshot?.rank?.current.percentile ?? null,
+		rankInputs: snapshot?.rank?.inputs
+			? {
+					commits: snapshot.rank.inputs.commits,
+					prs: snapshot.rank.inputs.prs,
+					issues: snapshot.rank.inputs.issues,
+					reviews: snapshot.rank.inputs.reviews,
+					repos: snapshot.rank.inputs.repos,
+					stars: snapshot.rank.inputs.stars,
+					followers: snapshot.rank.inputs.followers,
+				}
+			: null,
 		topLangs: bandLangs(snapshot, 'owned'),
 		participatedRepos: snapshot?.repos?.participated ?? null,
 		participatedStars: snapshot?.stars?.participated ?? null,

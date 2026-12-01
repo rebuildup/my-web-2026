@@ -2185,3 +2185,37 @@ v30-l-gauge 証跡に対するユーザー評価: 方向性は改善している
   配信性能の非退行を確認し、全 variant の完成状態・登場
   モーションを再証跡化する
 - **視覚受入と正式公開は引き続き人間の明示承認が必要**
+
+## 29.14 §29.13 R1–R6 の実装と再証跡（2026-12-02、#1393）
+
+§29.13 の 6 件を `src/http/github-profile/` へ実装（commit
+`6327e2d1`、PR #1427）:
+
+- **R1 等幅フォント**: `heroNum`/`stat`/`detail` role を mono 化し、
+  `dataRuns()` が散文中の数値 token を MONO tspan で包む契約を
+  design.ts に明文化（識別子・単語は sans 維持）
+- **R2 Discord 内部構成**: header row（chip+handle+status）と
+  body row（activity|sync stamp）の一契約へ desktop panel /
+  mobile open-row を再構成
+- **R3 メーター分母**: streak を `streak/longestStreak`（自己記録
+  への進捗、恣意的 365 日分母を廃止）、share caption を
+  `18,970 in last year · 47.2% of all-time` へ結合、未計測は
+  labeled `—`
+- **R4 Rank 文脈**: `rankInputs` を `snapshot.rank.inputs` から
+  配線し `commits·PRs·issues` / `reviews·repos·stars·followers`
+  を両 canvas で列挙
+- **R5 Desktop 所有 stars**: detail phrase を
+  `179 stars owned · 53,555 across 28 contributed repos` へ
+- **R6 未観測状態**: `commits —`/`PRs —`/`rank —` 等 labeled dash
+  へ統一、裸の `—` を解消
+
+検証: 158/158 tests（§29.13 regression describe 追加）、tsc/biome
+clean、実データ render で desktop 952px / mobile 1,172px 非退行。
+v30-l-gauge の after/ 証跡を同一 snapshot で再撮影（capture-report
+全 variant 200・4/4 surfaces）。SVG byte 数は desktop 59,596B /
+mobile 55,717B（J 比 +27.4%/+20.4%、造形増分・render 経路不変）。
+
+**既知の未達**: 独立視覚 audit（MiniMax-M3/codex）は reviewer CLI
+の rate limit で未実施 — 修正は SVG 本文の機械検証 + テストで
+確認済みだが、視覚再 audit は quota 回復後に実施する。
+**#1393 視覚受入・v0.21.0 正式公開は引き続き人間の明示承認待ち**。

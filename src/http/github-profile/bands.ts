@@ -198,6 +198,20 @@ export interface BandStats {
 	/** "top X%" — lower is better (vendor calculateRank contract). */
 	readonly rankLevel: string | null;
 	readonly rankPercentile: number | null;
+	/** The rank model's measured inputs (snapshot `rank.inputs`,
+	 * contract §3.1): the weighted-score fields the percentile is
+	 * computed from. `null` when the snapshot carried no rank —
+	 * the surface then says the inputs are unmeasured instead of
+	 * printing a bare dash (§29.13 R4/R6). */
+	readonly rankInputs: {
+		readonly commits: number;
+		readonly prs: number;
+		readonly issues: number;
+		readonly reviews: number;
+		readonly repos: number;
+		readonly stars: number;
+		readonly followers: number;
+	} | null;
 	readonly topLangs: readonly BandLang[] | null;
 	/** All-time GitHub stats-card metrics (readme-stats fetchStats). */
 	readonly totalStars: number | null;
@@ -326,7 +340,10 @@ function flowWidth(text: string, fontSize: number): number {
 		} else if (/[iljtf.,;:'|()[\]{}]/.test(ch)) {
 			width += fontSize * 0.34;
 		} else if (/[0-9]/.test(ch)) {
-			width += fontSize * 0.56;
+			// digits now render in the mono data face (§29.13 R1) —
+			// estimate at the mono advance so fit decisions stay
+			// conservative
+			width += fontSize * 0.6;
 		} else {
 			width += fontSize * 0.52;
 		}
@@ -392,9 +409,44 @@ function wrapFlow(text: string, widths: readonly number[], fontSize: number): re
 // ---- shared render helpers ----
 
 /**
+ * Data-face run splitter (§29.13 R1, contract in `design.ts` TYPE):
+ * a maximal token that STARTS with a digit and contains only
+ * word/punctuation characters is a measured value and renders in
+ * the mono face; everything else stays in the role's family. The
+ * preceding-character rule keeps identifiers whole — '2026' inside
+ * 'my-web-2026' is preceded by '-' and stays sans, while '18,970'
+ * or '47.2%' after a space or '(' becomes a mono run. Returns null
+ * when the string carries no measured run (the common case), so
+ * plain prose pays nothing.
+ */
+const DATA_TOKEN = /[0-9][0-9A-Za-z.,:%+×\-–—'’]*/g;
+const IDENT_PREV = /[A-Za-z0-9-]/;
+
+function dataRuns(text: string): readonly { t: string; data: boolean }[] | null {
+	const spans: [number, number][] = [];
+	for (const m of text.matchAll(DATA_TOKEN)) {
+		const prev = m.index > 0 ? text[m.index - 1] : '';
+		if (!IDENT_PREV.test(prev)) spans.push([m.index, m.index + m[0].length]);
+	}
+	if (spans.length === 0) return null;
+	const runs: { t: string; data: boolean }[] = [];
+	let pos = 0;
+	for (const [a, b] of spans) {
+		if (a > pos) runs.push({ t: text.slice(pos, a), data: false });
+		runs.push({ t: text.slice(a, b), data: true });
+		pos = b;
+	}
+	if (pos < text.length) runs.push({ t: text.slice(pos), data: false });
+	return runs;
+}
+
+/**
  * The only way this module draws type: a TYPE role from the shared
  * contract (`design.ts`) plus position/fill/anchor. Renderers never
  * pass a raw font-size — the legibility floor is enforced here.
+ * Measured runs inside prose render mono via `dataRuns` (§29.13 R1);
+ * a role already marked `mono` (or an explicit `mono` opt) renders
+ * the whole string in the data face and skips the split.
  */
 export function bandText(
 	spec: CanvasSpec,
@@ -414,8 +466,25 @@ export function bandText(
 	} = {},
 ): string {
 	const r = typeTable(spec)[role];
-	const fam = opts.mono || ('mono' in r && r.mono) ? MONO : FONT;
-	return `<text x="${x}" y="${y}" text-anchor="${opts.anchor ?? 'start'}" font-family="${fam}" font-size="${r.size}" font-weight="${opts.weight ?? r.weight}" fill="${fill}" letter-spacing="${opts.ls ?? r.track}"${opts.anim ? motionAttrs(opts.anim) : ''}>${esc(content)}</text>`;
+	const monoAll = opts.mono === true || r.mono === true;
+	const fam = monoAll ? MONO : FONT;
+	const attrs = `x="${x}" y="${y}" text-anchor="${opts.anchor ?? 'start'}" font-family="${fam}" font-size="${r.size}" font-weight="${opts.weight ?? r.weight}" fill="${fill}" letter-spacing="${opts.ls ?? r.track}"${opts.anim ? motionAttrs(opts.anim) : ''}`;
+	if (!monoAll) {
+		const runs = dataRuns(content);
+		if (runs) {
+			// tspans without x/y stay inside the parent's text chunk,
+			// so text-anchor still positions the whole run as one
+			const inner = runs
+				.map((run) =>
+					run.data
+						? `<tspan font-family="${MONO}">${esc(run.t)}</tspan>`
+						: `<tspan>${esc(run.t)}</tspan>`,
+				)
+				.join('');
+			return `<text ${attrs}>${inner}</text>`;
+		}
+	}
+	return `<text ${attrs}>${esc(content)}</text>`;
 }
 
 /** Attribute fragment for raw SVG elements (rect/circle/line) —
@@ -578,17 +647,25 @@ function discordDotFill(model: Band1Model, T: Theme): string {
 	return DISCORD_STATUS_COLOR[model.presenceLabel] ?? T.faint;
 }
 
-/** The two fixed activity slots of the Discord module. Unmeasured
- * presence renders '—'; a measured detail wraps into the two rows
- * and overflows to an ellipsis — the reservation never reflows the
+/** The Discord module's activity slot — ONE composition contract
+ * on both canvases (§29.13 R2): a header row (brand chip + handle +
+ * status dot/word) over a body row (activity lines in the text
+ * column | sync stamp right). Unmeasured presence never prints a
+ * bare '—' (§29.13 R6): it renders the labelled state — 'no current
+ * activity' when the presence WAS observed and carried no detail,
+ * 'activity not observed' when the snapshot itself is absent or
+ * stale. A measured detail wraps into the two reserved rows and
+ * overflows to an ellipsis — the reservation never reflows the
  * panel height (§26.2 / C12). */
 function discordActivityLines(
-	detail: string | null,
+	model: Band1Model,
 	widths: readonly [number, number],
 ): readonly [string, string] {
-	if (!detail) return ['—', '—'];
-	const lines = wrapFlow(detail, widths, 12);
-	return [lines[0] ?? '—', lines[1] ?? '—'];
+	if (!model.presenceDetail) {
+		return [model.presenceOk ? 'no current activity' : 'activity not observed', ''];
+	}
+	const lines = wrapFlow(model.presenceDetail, widths, 12);
+	return [lines[0] ?? '', lines[1] ?? ''];
 }
 
 // ---- identity — proposal L 「GAUGE」 masthead (visual doc §29.11) ----
@@ -626,7 +703,12 @@ function identityBody(
 		});
 
 		// Discord auxiliary module — quiet panel on cols 7–11,
-		// vertically centred in the masthead band (§26.2 / C3)
+		// vertically centred in the masthead band (§26.2 / C3).
+		// Internal composition (§29.13 R2): ONE contract — a header
+		// row (brand chip + handle + status dot/word on one baseline)
+		// over a body row (activity lines in the handle's text column
+		// | sync stamp pinned right). The text column starts at
+		// nameX so chip and prose share one left edge discipline.
 		const px = gridX(spec, 7); // 472
 		const pw = gridRight(spec, 11, 1) - px; // 304
 		const py = y0 - 2; // 22
@@ -634,43 +716,43 @@ function identityBody(
 		const innerR = px + pw - 14; // 762
 		let panel = `<rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="10" fill="${T.panel}" stroke="${T.line}"/>`;
 		const chipS = 30;
-		panel += discordChip(px + 16, py + 20, chipS, anim('pop', 0.3));
+		panel += discordChip(px + 16, py + 14, chipS, anim('pop', 0.3));
 		const nameX = px + 58;
-		const nameBase = py + 38; // 60
+		const nameBase = py + 34; // 56
 		panel += bandText(spec, 'strong', nameX, nameBase, T.fg, DISCORD_NAME, {
 			anim: anim('rise', 0.34),
 		});
-		// status dot + word on the row under the handle (mock:
-		// dot at nameX+2 / word at nameX+12, baseline nameBase+24)
-		const dotCx = nameX + 2;
-		const dotCy = nameBase + 20;
+		// status dot + word INLINE after the handle — the header row
+		// is one composed line, not a name row plus a status row
+		const statusX = nameX + flowWidth(DISCORD_NAME, TT.strong.size) + 12;
+		const dotCx = statusX + 3;
+		const dotCy = nameBase - TT.strong.size * 0.34;
 		const dotAnim = anim('fade', 0.4);
 		panel += `<circle cx="${dotCx.toFixed(1)}" cy="${dotCy.toFixed(1)}" r="3.5" fill="${discordDotFill(model, T)}"${dotAnim ? motionAttrs(dotAnim) : ''}/>`;
-		panel += bandText(spec, 'label', nameX + 12, nameBase + 24, T.muted, discordStatusWord(model), {
+		panel += bandText(spec, 'label', statusX + 12, nameBase, T.muted, discordStatusWord(model), {
 			weight: 400,
 			anim: anim('fade', 0.42),
 		});
-		// fixed two-line activity reservation + right meta column
-		const actX = px + 16;
+		// body row — activity lines in the text column, sync stamp
+		// pinned to the right edge on the second baseline
+		const actX = nameX;
 		const stampTxt = discordStamp(model);
 		const stampW = flowWidth(stampTxt, TT.caption.size) + 10;
 		const row1Y = py + 56; // 78
 		const row2Y = py + 76; // 98
 		const avail1 = innerR - 8 - actX;
 		const avail2 = innerR - 8 - actX - stampW - 8;
-		const [l1, l2] = discordActivityLines(model.presenceDetail, [avail1, avail2]);
-		panel += bandText(spec, 'label', actX, row1Y, T.faint, l1, {
-			weight: 400,
-			anim: anim('rise', 0.46),
-		});
-		panel += bandText(spec, 'label', actX, row2Y, T.faint, l2, {
-			weight: 400,
-			anim: anim('rise', 0.5),
-		});
-		if (!model.presenceDetail) {
-			panel += bandText(spec, 'caption', innerR, row1Y, T.faint, 'no current activity', {
-				anchor: 'end',
-				anim: anim('fade', 0.52),
+		const [l1, l2] = discordActivityLines(model, [avail1, avail2]);
+		if (l1 !== '') {
+			panel += bandText(spec, 'label', actX, row1Y, T.faint, l1, {
+				weight: 400,
+				anim: anim('rise', 0.46),
+			});
+		}
+		if (l2 !== '') {
+			panel += bandText(spec, 'label', actX, row2Y, T.faint, l2, {
+				weight: 400,
+				anim: anim('rise', 0.5),
 			});
 		}
 		panel += bandText(spec, 'caption', innerR, row2Y, T.faint, stampTxt, {
@@ -702,8 +784,13 @@ function identityBody(
 	s += bandText(spec, 'caption', nx, syncY, T.faint, githubStamp(model), {
 		anim: anim('rise', 0.24),
 	});
-	// Discord open row: chip + handle + status dot/word, then the
-	// activity slot + stamp on one baseline
+	// Discord open row — the SAME composition contract as the
+	// desktop panel (§29.13 R2): header line (chip + handle +
+	// status dot/word), then a body line (activity in the handle's
+	// text column | sync stamp right). The 400px canvas drops the
+	// 'Discord' prefix from the stamp — the brand chip already
+	// identifies the module, and the reclaimed width keeps the
+	// activity state readable.
 	const chipS = 20;
 	const chipY = syncY + 18; // 106
 	const dBase = chipY + 14; // 120
@@ -721,21 +808,24 @@ function identityBody(
 		anim: anim('fade', 0.42),
 	});
 	const actY = chipY + 40; // 146
-	const stampTxt = discordStamp(model);
+	const stampTxt = model.presenceObservedAt
+		? `synced ${observedJst(model.presenceObservedAt)}`
+		: 'never synced';
 	const stampW = flowWidth(stampTxt, TT.caption.size) + 10;
-	const avail = spec.width - spec.margin - 8 - nx - stampW - 8;
-	// field parity with the desktop panel: an unmeasured activity
-	// slot never prints a bare '—' — it carries the desktop wording
-	// 'no current activity' when it fits, else a labelled dash
+	const avail = spec.width - spec.margin - 8 - dNameX - stampW - 8;
 	let actTxt: string;
 	if (model.presenceDetail) {
 		actTxt = fitFlow(model.presenceDetail, avail, TT.label.size);
-	} else if (flowWidth('no current activity', TT.label.size) <= avail) {
-		actTxt = 'no current activity';
 	} else {
-		actTxt = flowWidth('activity —', TT.label.size) <= avail ? 'activity —' : '—';
+		// same labelled-state contract as the desktop panel: an
+		// observed-but-empty presence says 'no current activity',
+		// an absent/stale snapshot says 'activity not observed';
+		// a narrow canvas degrades to an ellipsis, never a bare '—'
+		const state = model.presenceOk ? 'no current activity' : 'activity not observed';
+		const fitted = fitFlow(state, avail, TT.label.size);
+		actTxt = fitted === '…' ? 'activity —' : fitted;
 	}
-	d += bandText(spec, 'label', nx, actY, T.faint, actTxt, {
+	d += bandText(spec, 'label', dNameX, actY, T.faint, actTxt, {
 		weight: 400,
 		anim: anim('rise', 0.46),
 	});
@@ -884,7 +974,6 @@ function streakInstrument(ctx: GaugeCtx, x: number, y0: number, st: BandStats): 
 	s += flameGlyph(spec, x, y0, skin.sem('orange'));
 	const hv = heroValue(st.currentStreak);
 	s += bandText(spec, 'heroNum', numX, numY, T.fg, hv, {
-		mono: true,
 		ls: -2,
 		anim: anim('pop', 0.16),
 	});
@@ -893,10 +982,6 @@ function streakInstrument(ctx: GaugeCtx, x: number, y0: number, st: BandStats): 
 		anim: anim('fade', 0.3),
 	});
 	const ctxParts = [mobile ? 'consecutive days' : 'consecutive days with commits'];
-	const longest = st.longestStreak ?? null;
-	if (longest !== null) {
-		ctxParts.push(`longest ${longest.toLocaleString('en-US')}`);
-	}
 	const started = streakStartShort(st.currentStreakStart);
 	if (!mobile && started) ctxParts.push(`since ${started}`);
 	s += bandText(spec, 'caption', x, y0 + (mobile ? 78 : 94), T.faint, ctxParts.join(' · '), {
@@ -904,17 +989,28 @@ function streakInstrument(ctx: GaugeCtx, x: number, y0: number, st: BandStats): 
 	});
 	const meterY = y0 + (mobile ? 88 : 108);
 	const streak = st.currentStreak ?? null;
-	const frac = streak !== null ? Math.min(1, streak / 365) : null;
+	const longest = st.longestStreak ?? null;
+	// §29.13 R3: the meter's denominator must be defensible — the
+	// streak is measured against the account's OWN longest streak
+	// (progress toward the record), never an arbitrary '365-day
+	// year'. A missing numerator or denominator draws the bare
+	// track and the caption carries the labelled state instead.
+	const frac =
+		streak !== null && longest !== null && longest > 0 ? Math.min(1, streak / longest) : null;
 	s += gaugeMeter(spec, x, meterY, 200, 6, frac, skin.sem('orange'), T, ctx.motion, 0.5);
-	s += bandText(
-		spec,
-		'caption',
-		x + 208,
-		meterY + 5,
-		T.faint,
-		mobile ? 'of a year' : 'of a 365-day year',
-		{ anim: anim('fade', 0.58) },
-	);
+	const meterCap =
+		streak === null
+			? 'streak unmeasured'
+			: longest !== null && longest > 0
+				? mobile
+					? `of longest · ${longest.toLocaleString('en-US')}d`
+					: `of longest streak · ${longest.toLocaleString('en-US')}d`
+				: mobile
+					? 'of longest —'
+					: 'of longest streak —';
+	s += bandText(spec, 'caption', x + 208, meterY + 5, T.faint, meterCap, {
+		anim: anim('fade', 0.58),
+	});
 	return s;
 }
 
@@ -925,15 +1021,16 @@ function contributionsInstrument(ctx: GaugeCtx, x: number, y0: number, st: BandS
 	const TT = typeTable(spec);
 	const mobile = spec.mobile;
 	let s = '';
-	// mobile offsets continue below the stacked streak instrument
-	const base = mobile ? y0 + 62 : y0;
+	// mobile offsets continue below the stacked streak instrument —
+	// the §29.13 R4 input lines added a row, so the block packs
+	// tighter to hold the C1 mobile budget (surface ≤ 328px)
+	const base = mobile ? y0 + 56 : y0;
 	s += gaugeLabel(spec, x, base + (mobile ? 58 : 4), 'CONTRIBUTIONS', T, {
 		anim: anim('fade', 0.1),
 	});
 	const numY = base + (mobile ? 104 : 68);
 	const hv = heroValue(st.totalContributions);
 	s += bandText(spec, 'heroNum', x, numY, T.fg, hv, {
-		mono: true,
 		ls: -2,
 		anim: anim('pop', 0.22),
 	});
@@ -941,28 +1038,59 @@ function contributionsInstrument(ctx: GaugeCtx, x: number, y0: number, st: BandS
 	s += bandText(spec, 'unit', unitX, numY, T.muted, 'all time', {
 		anim: anim('fade', 0.34),
 	});
-	const meterY = base + (mobile ? 114 : 92);
+	// desktop meter sits 2px higher so the share caption's baseline
+	// aligns with the first rank-input line without grazing the bar
+	const meterY = base + (mobile ? 114 : 90);
 	const y1 = st.contributionsY1 ?? null;
 	const shareFrac =
 		y1 !== null && st.totalContributions !== null && st.totalContributions > 0
 			? y1 / st.totalContributions
 			: null;
-	s += gaugeMeter(spec, x, meterY, 240, 6, shareFrac, skin.sem('accent'), T, ctx.motion, 0.56);
-	const y1Txt = y1 !== null ? y1.toLocaleString('en-US') : '—';
-	s += bandText(
+	// §29.13 R3: this IS a true proportion (last-year window over the
+	// all-time total), so the caption binds numerator + denominator +
+	// unit explicitly — 'N last year · P% of all-time'. An
+	// unmeasured numerator keeps the dash but stays labelled; an
+	// unmeasurable share says 'share —' rather than implying 0%.
+	const sharePct = shareFrac !== null ? (shareFrac * 100).toFixed(1) : null;
+	const shareCap =
+		y1 === null
+			? mobile
+				? '— last year'
+				: '— in last year'
+			: sharePct !== null
+				? mobile
+					? `${y1.toLocaleString('en-US')} last year · ${sharePct}% of all-time`
+					: `${y1.toLocaleString('en-US')} in last year · ${sharePct}% of all-time`
+				: mobile
+					? `${y1.toLocaleString('en-US')} last year · share —`
+					: `${y1.toLocaleString('en-US')} in last year · share —`;
+	s += gaugeMeter(
 		spec,
-		'caption',
 		x,
-		meterY + (mobile ? 18 : 20),
-		T.faint,
-		mobile ? `${y1Txt} last year` : `${y1Txt} in the last year`,
-		{ anim: anim('fade', 0.64) },
+		meterY,
+		mobile ? 240 : 232,
+		6,
+		shareFrac,
+		skin.sem('accent'),
+		T,
+		ctx.motion,
+		0.56,
 	);
+	// desktop: the caption shares its baseline with the first input
+	// line (x-disjoint columns) so the stack stays inside the
+	// instrument's bottom air before the detail rule
+	s += bandText(spec, 'caption', x, meterY + 18, T.faint, shareCap, {
+		anim: anim('fade', 0.64),
+	});
 
 	if (!mobile) {
-		// rank ring — right side of the contributions column; the
-		// arc sweeps the percentile, 'B+' sits inside, the
-		// population binds on the caption row (C9)
+		// rank instrument — right column of the contributions
+		// instrument (§29.13 R4): the arc sweeps the percentile, the
+		// level sits inside the ring, and the population + the
+		// model's measured inputs are bound on the caption stack —
+		// 'of all-time model inputs' names WHAT is compared, the
+		// two enumeration lines name WHICH fields the weighted
+		// score consumes (snapshot rank.inputs, contract §3.1).
 		const rcx = spec.width - spec.margin - 40; // 736
 		const rcy = y0 + 38; // 62
 		const pct = st.rankPercentile ?? null;
@@ -979,18 +1107,33 @@ function contributionsInstrument(ctx: GaugeCtx, x: number, y0: number, st: BandS
 			rcx,
 			rcy + 26 + 16,
 			T.fg,
-			pct !== null ? `${pct.toFixed(1)} percentile` : '—',
+			pct !== null ? `${pct.toFixed(1)} percentile` : 'percentile —',
 			{ anchor: 'middle', weight: 700, anim: anim('fade', 1.05) },
 		);
-		s += bandText(
-			spec,
-			'caption',
-			spec.width - spec.margin,
-			y0 + 112,
-			T.faint,
-			'of all-time model inputs',
-			{ anchor: 'end', anim: anim('fade', 1.1) },
-		);
+		const right = spec.width - spec.margin;
+		s += bandText(spec, 'caption', right, rcy + 56, T.faint, 'of all-time model inputs', {
+			anchor: 'end',
+			anim: anim('fade', 1.08),
+		});
+		// input enumeration — two balanced lines that stay inside
+		// the caption column; 'inputs unmeasured' replaces them
+		// honestly when the snapshot carried no rank inputs
+		const inputs = st.rankInputs;
+		if (inputs) {
+			s += bandText(spec, 'caption', right, rcy + 70, T.faint, 'commits·PRs·issues', {
+				anchor: 'end',
+				anim: anim('fade', 1.1),
+			});
+			s += bandText(spec, 'caption', right, rcy + 86, T.faint, 'reviews·repos·stars·followers', {
+				anchor: 'end',
+				anim: anim('fade', 1.12),
+			});
+		} else {
+			s += bandText(spec, 'caption', right, rcy + 70, T.faint, 'inputs unmeasured', {
+				anchor: 'end',
+				anim: anim('fade', 1.1),
+			});
+		}
 	}
 	return s;
 }
@@ -1018,11 +1161,13 @@ function vitalsBody(
 		s += contributionsInstrument(ctx, gridX(spec, 6), y0, st);
 
 		// detail strip — hairline + three bound number+unit stat
-		// cells on the mock's 200px pitch, then the participated
-		// scope as ONE muted phrase on the label row (Issue #1264:
-		// never a second metric lane). The merged stars-across-repos
-		// clause keeps the scope bound to the figure even when
-		// `fitFlow` has to ellipsise the tail.
+		// cells on a 172px pitch (§29.13 R5 tightened it from 200 so
+		// the merged stars clause can carry BOTH figures), then the
+		// participated scope as ONE muted phrase on the label row
+		// (Issue #1264: never a second metric lane). The merged
+		// clause keeps owned and participated stars bound to their
+		// scopes in a single phrase even when `fitFlow` has to
+		// ellipsise the tail.
 		const ruleY = y0 + 128; // 152
 		const right = spec.width - spec.margin;
 		const cells: { v: number | null; unit: string; color: string }[] = [
@@ -1032,7 +1177,7 @@ function vitalsBody(
 		];
 		s += `<line x1="${m}" y1="${ruleY}" x2="${right}" y2="${ruleY}" stroke="${T.line}" opacity="0.7"${mAttr(motion, 'fade', 0.5)}/>`;
 		cells.forEach((c, i) => {
-			const x = m + i * 200;
+			const x = m + i * 172;
 			const d = 0.56 + i * 0.05;
 			s += `<circle cx="${(x + 4).toFixed(1)}" cy="${(ruleY + 10).toFixed(1)}" r="3.5" fill="${c.color}"${mAttr(motion, 'pop', d)}/>`;
 			s += bandText(
@@ -1049,19 +1194,23 @@ function vitalsBody(
 				anim: ctx.anim('fade', d + 0.04),
 			});
 		});
-		// participated scope muted phrase — measured parts only,
-		// never a zero; reservation keeps it clear of the last cell
+		// stars scope muted phrase — measured parts only, never a
+		// zero; reservation keeps it clear of the last cell. §29.13
+		// R5: the desktop strip now binds BOTH star figures —
+		// 'N stars owned' (own repos) · 'M across K contributed
+		// repos' (participated scope) — the second 'stars' is
+		// elided because the owned clause already carries the unit
+		// (same convention as the mobile footnote).
 		const partRepos = st.participatedRepos ?? null;
 		const partStars = st.participatedStars ?? null;
+		const totalStars = st.totalStars ?? null;
 		const phraseParts: string[] = [];
+		if (totalStars !== null) {
+			phraseParts.push(`${totalStars.toLocaleString('en-US')} stars owned`);
+		}
 		if (partRepos !== null && partStars !== null) {
-			// one merged clause: the stars figure can never print
-			// without its scope, and the repo count stays bound to
-			// the same phrase (the two-clause 'N contributed repos ·
-			// M stars across contributed repos' overflowed the strip
-			// and ellipsised the scope away)
 			phraseParts.push(
-				`${partStars.toLocaleString('en-US')} stars across ${partRepos.toLocaleString('en-US')} contributed repos`,
+				`${partStars.toLocaleString('en-US')} across ${partRepos.toLocaleString('en-US')} contributed repos`,
 			);
 		} else {
 			if (partRepos !== null) {
@@ -1073,7 +1222,7 @@ function vitalsBody(
 		}
 		if (phraseParts.length > 0) {
 			const last = cells[cells.length - 1];
-			const lastX = m + (cells.length - 1) * 200;
+			const lastX = m + (cells.length - 1) * 172;
 			const lastW = Math.max(
 				flowWidth(heroValue(last.v), TT.detail.size),
 				flowWidth(last.unit, TT.caption.size),
@@ -1097,10 +1246,12 @@ function vitalsBody(
 	s += streakInstrument(ctx, m, y0, st);
 	s += contributionsInstrument(ctx, m, y0, st);
 
-	// rank row — hairline + compact ring + two bound context lines
-	const ruleY = y0 + 210; // 226
+	// rank row — hairline + compact ring + bound context stack
+	// (§29.13 R4): percentile, population, then the model's measured
+	// inputs on two caption lines, same contract as desktop
+	const ruleY = y0 + 198; // 214
 	const rcx = m + 22; // 38
-	const rcy = ruleY + 32; // 258
+	const rcy = ruleY + 32; // 246
 	const pct = st.rankPercentile ?? null;
 	const frac = pct !== null ? Math.min(1, Math.max(0, pct / 100)) : null;
 	s += `<line x1="${m}" y1="${ruleY}" x2="${spec.width - spec.margin}" y2="${ruleY}" stroke="${T.line}" opacity="0.7"${mAttr(motion, 'fade', 0.5)}/>`;
@@ -1113,8 +1264,10 @@ function vitalsBody(
 	const rankX = rcx + 30; // 68
 	const lvl = st.rankLevel ?? null;
 	// the ring already carries the level glyph — the text line binds
-	// only the percentile so 'B+' is never printed twice
-	const l1 = pct !== null ? `${pct.toFixed(1)} percentile` : lvl !== null ? `rank ${lvl}` : '—';
+	// only the percentile so 'B+' is never printed twice; an
+	// unmeasured rank says 'rank —', never a bare dash (R6)
+	const l1 =
+		pct !== null ? `${pct.toFixed(1)} percentile` : lvl !== null ? `rank ${lvl}` : 'rank —';
 	s += bandText(spec, 'label', rankX, rcy - 4, T.fg, l1, {
 		weight: 700,
 		anim: ctx.anim('fade', 1.02),
@@ -1122,9 +1275,21 @@ function vitalsBody(
 	s += bandText(spec, 'caption', rankX, rcy + 12, T.faint, 'of all-time model inputs', {
 		anim: ctx.anim('fade', 1.06),
 	});
+	if (st.rankInputs) {
+		s += bandText(spec, 'caption', rankX, rcy + 26, T.faint, 'commits·PRs·issues', {
+			anim: ctx.anim('fade', 1.08),
+		});
+		s += bandText(spec, 'caption', rankX, rcy + 40, T.faint, 'reviews·repos·stars·followers', {
+			anim: ctx.anim('fade', 1.1),
+		});
+	} else {
+		s += bandText(spec, 'caption', rankX, rcy + 26, T.faint, 'inputs unmeasured', {
+			anim: ctx.anim('fade', 1.08),
+		});
+	}
 
 	// stats line — bound number+unit phrases in one strong row
-	const statsY = rcy + 38; // 296
+	const statsY = rcy + 52; // 298
 	const parts = [
 		`${heroValue(st.totalCommits)} commits`,
 		`${heroValue(st.totalPRs)} PRs`,
@@ -1620,7 +1785,10 @@ function repoRowsBody(
 					row += `<rect x="${barX}" y="${by}" width="${Math.max(2, bw).toFixed(1)}" height="${bh}" rx="6" fill="${skin.sem('accent')}" opacity="${(0.15 + 0.62 * (bw / barW)).toFixed(3)}"${mAttr(motion, 'drawx', 0.15 + ri * 0.06 + 0.05)}/>`;
 				}
 			}
-			const commitsTxt = r.commits === null ? '—' : `${countLabel(r.commits)} commits`;
+			// §29.13 R6: an unmeasured count keeps its unit bound —
+			// 'commits —' / 'PRs —', never a bare dash the reader
+			// cannot attribute to a field
+			const commitsTxt = r.commits === null ? 'commits —' : `${countLabel(r.commits)} commits`;
 			row += bandText(
 				spec,
 				'strong',
@@ -1638,14 +1806,14 @@ function repoRowsBody(
 				prsEnd,
 				nameBaseline,
 				T.faint,
-				r.prs === null ? '—' : `${countLabel(r.prs)} PRs`,
+				r.prs === null ? 'PRs —' : `${countLabel(r.prs)} PRs`,
 				{ anchor: 'end', weight: 500 },
 			);
 			ry += 30;
 		} else {
 			// two-line mobile record: name + commits phrase, then
 			// meter + PRs phrase — units stay bound to their numbers
-			const commitsTxt = r.commits === null ? '—' : `${countLabel(r.commits)} commits`;
+			const commitsTxt = r.commits === null ? 'commits —' : `${countLabel(r.commits)} commits`;
 			const nameW = spec.width - spec.margin - m - flowWidth(commitsTxt, TT.label.size) - SPACE.s4;
 			row += bandText(
 				spec,
@@ -1683,7 +1851,7 @@ function repoRowsBody(
 				m + 252,
 				ry + 14,
 				T.faint,
-				r.prs === null ? '—' : `${countLabel(r.prs)} PRs`,
+				r.prs === null ? 'PRs —' : `${countLabel(r.prs)} PRs`,
 				{ weight: 400 },
 			);
 			// 28px pitch (was 30): the two-line record still clears

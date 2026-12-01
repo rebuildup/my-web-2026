@@ -8,7 +8,7 @@
 
 - baseline: `1266v3` @ `60f4018d`（比較基準。最新統合を意味しない）
 - A **poster-plate**: `1266-proposal-a` @ `7f5ead9e`
-- B **field-ledger**: `1266-proposal-b` @ `47294a27`
+- B **field-ledger**: `1266-proposal-b` @ `42a86695`
 - C **the-venue**: `1266-proposal-c` @ `4b31db5c`
 - （head は round ごとに更新。各 `img/proposals/round*/README.md` がその時点の対応 head を記録する）
 - 全案とも `MY_WEB_2026_DATA_SOURCE=production-readonly` の同一データ・同一素材。違いは表示層（CSS/DOM/構成）のみ。
@@ -676,3 +676,20 @@ A の「3 swatch が同一ラベル」は family.id + fieldToken が各バンド
 描画済み（fold 外を VL が未認識）、B の「E-01 クリップ」は該当要素が
 l=33 で非クリップ、C の「P 断片」「floor plan 重なり」は fixed
 VenuePlan + マーキーのスクショ artifact。コード変更なし。
+
+## 追加28: home first-view 比較 VL → B hero motto の fold 内収容（round 26 続）
+
+3案 home first-view の比較 VL（A 8 / B 6 / C 8）で B のみ実質指摘:
+縦書き hero モットー「証拠は、この場のどこかにある。」が 56px×14字で
+y458–1281 を占め、900px fold で文が途中で切れていた（実測確認）。
+
+- B `42a86695`: `writing-mode: vertical-rl` のブロックに `maxHeight: 26rem`。
+  縦書きは block 方向が右→左のため、高さ制約で本文が第2カラムへ折り返す
+  （看板の連綴り組版）。モットー全体が y874 までに収まり first viewport
+  内で完結。フォントサイズ 56px の存在感は維持。
+
+A/C の指摘（collage の anchor・ARTIFACTS watermark・floor-plan bleed）は
+各案の意図的構図文法として維持。B の「scattered emoji/circle」も
+フィールド文法の意図的装飾。
+
+`round26/` 3 webp（home fv）。

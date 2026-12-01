@@ -9,7 +9,7 @@
 - baseline: `1266v3` @ `60f4018d`（比較基準。最新統合を意味しない）
 - A **poster-plate**: `1266-proposal-a` @ `ed7bb24d`
 - B **field-ledger**: `1266-proposal-b` @ `bf164df4`
-- C **the-venue**: `1266-proposal-c` @ `02d9e974`
+- C **the-venue**: `1266-proposal-c` @ `dfcede8b`
 - 全案とも `MY_WEB_2026_DATA_SOURCE=production-readonly` の同一データ・同一素材。違いは表示層（CSS/DOM/構成）のみ。
 - 撮影条件は `README.md` と各 `manifest.json` を参照。
 
@@ -111,18 +111,33 @@ PageSection 積層から案別の空間構成へ再制作（シェルのステ�
 - **B** (`bf164df4`): ヒーローの3サムネイル帯を「SPECIMEN №001 — MARKED」の
   測量標本プレート（16/10、四隅レジストレーションマーク）へ置換。作品ウォールの
   各プレートを `FieldDrift` で個別の奥行き面に stagger。
-- **C** (`02d9e974`): ギャラリーの均一4列ショーケースを12カラムのサロンハング
+- **C** (`dfcede8b`): ギャラリーの均一4列ショーケースを12カラムのサロンハング
   （`VenueDrift` の奥行き面）へ。ロビーは「CENTERPIECE」ショーケース —
-  ガラスケース + 台座 + 学芸員ラベルでリード作品を展示。
+  ガラスケース + 台座 + 学芸員ラベル + 展示時間のスポットライトで
+  リード作品を展示。
 
-独立 VL レビュー（`reviews/round4/`、OpenRouter `nvidia/nemotron-3.5-super-vl`）:
-home 3案比較のみ完了（以降クレジット枯渇で portfolio/activity/contact の
-再レビューは未実施）。観測: B=「genuinely redesigned」（縦組タイポ・色面構成が
-最も distinct）、A=「mostly restyled」（中盤の灰色ブロック — lazy media の
-撮影 artifact の可能性。scroll-through 再撮影 `*-home2-full.png` を保存・未レビュー）、
-C=「still conventional」（センターピース化前の撮影に対する評価）。
-**残課題**: VL 再レビューによる3案 home の最終判定と、portfolio/activity/contact の
-round-4 再比較。
+独立 VL レビュー（`reviews/round4/`）は2系統:
+
+1. **有償 `nvidia/nemotron-3.5-super-vl`**（home 3案比較のみ完了、以降クレジット枯渇）:
+   B=「genuinely redesigned」（縦組タイポ・色面構成が最も distinct）、
+   A=「mostly restyled」（中盤の灰色ブロック — lazy media の撮影 artifact の
+   可能性。scroll-through 再撮影 `*-home2-full.png` を保存）、
+   C=「still conventional」（センターピース化前の撮影に対する評価）。
+2. **無料 `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free`**（reasoning off、
+   consent バナー解除 + scroll-through 済みの v2 全15面を `captures/` に保存）:
+   portfolio/activity/contact の3案比較は全ルート「genuinely redesigned」判定
+   （B の activity が最も構造革新、C の contact が最弱との観測）。home 3案比較は
+   A=「genuinely redesigned」/ B=「mostly restyled」/ C=「still conventional」—
+   v2 撮影はセンターピース追加後のため C の低評価は新版に対するもの。
+   その後スポットライトを追加した `dfcede8b` の fv 再撮影・再レビューでは
+   「still conventional」→「mostly restyled」に改善（`reviews9/`、無料モデル）。
+   ただし無料モデルは構造ラベルの読み違いが多く参考値。両レビューで一致するのは
+   **C の home が最も弱い**という点。
+
+**残課題**: 有償 VL による home 3案の再判定（A の灰色ブロック確認・C の
+センターピース評価）と portfolio/activity/contact の再比較。無料モデルの
+指摘（全案共通で consent 後の解析設定表示・footer コントラスト）は案間共通の
+共有クローム由来で、案別設計の欠陥ではない。
 
 ### 第1ラウンド（first-view / portfolio 下段）
 

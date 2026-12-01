@@ -1,6 +1,6 @@
 # Round 8 — cover grade（実素材の加工）
 
-heads: A `02fe14ed` / B `6b44dab9` / C `ec826da0`（`1266-proposal-*`）
+heads: A `02fe14ed` / B `5dc499d0` / C `e0daa971`（`1266-proposal-*`）
 
 公開カバー（作品 evidence）に各案固有の「仕上げグレード」を適用。
 home・portfolio・commission・/now の全 `PortfolioMediaFigure` / cover `<img>`
@@ -67,3 +67,21 @@ editorial vitest 448/448 ×3、`tsc`/`biome` グリーン。
 で解消（Chromium/Firefox 対応、非対応 UA は従来動作に退化）。
 print エミュレーションで archive section の高さ 12–20k px を実測、
 `page.pdf()` で 33/37/52 ページを確認。`*-print-activity-p1.webp` 追加。
+
+## 追加5: aspect-ratio 未確保カバーの CLS 解消（B `5dc499d0` / C `e0daa971`）
+
+comparison.md §6 で観測された B home の scroll CLS 0.23–0.32 の原因を特定:
+本番データの cover に width/height が無く、B の WORKS wall（8枚）と
+`/portfolio` specimen plate、C の `/portfolio` vitrine cover が
+`aspect-ratio: auto` のまま lazy load で領域を確保していなかった。
+
+- B WORKS wall: `WALL_ASPECTS`（4/3・1/1・3/4・16/10 の散らばりプレート用サイクル）を
+  inline `aspectRatio` で付与 + `objectFit: cover` — 散らばり標本の意匠を維持しつつ box を確保
+- B `/portfolio` specimen plate: `aspectRatio: '4 / 3'`（placeholder と同一）
+- C `/portfolio` vitrine: `aspectRatio: '4 / 3'`（placeholder と同一）
+
+DOM 実測: B home の `/media/portfolio/` img で `aspect-ratio: auto` が 8→0、
+C `/portfolio` も 0。残る auto は固定サイズ box 内（archive thumb 4.5rem、
+C centerpiece の 4/5 frame 内）のため CLS 対象外。
+portfolio+home vitest 764/764 ×2、`tsc`/`biome` グリーン。
+`b-works-wall.webp` / `c-portfolio-vitrines.webp` 追加。

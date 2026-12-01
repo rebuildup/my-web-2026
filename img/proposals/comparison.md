@@ -187,7 +187,10 @@ full-page、12枚）に加え、変更面の状態別 first-view（dark 6・redu
 `reviews/round5/` に保存: /activity は3案とも genuinely redesigned、
 /contact は A・C が genuinely redesigned・B が mostly restyled
 （B の PRIMARY SIGNAL 構成は目的優先転換済みだが、無料モデルの
-認識精度は限定的）。有償 VL枠は枯渇のため最終判定材料とはしない。
+認識精度は限定的）。増幅後の再レビューを `reviews/round5/contact-post-boost.md`
+に保存（判定は変わらず — B は計器盤的構成を「ledger/vitrine の
+3カラム」と読み違える傾向があり、モデル限界として記録）。
+有償 VL枠は枯渇のため最終判定材料とはしない。
 
 ### 第1ラウンド（first-view / portfolio 下段）
 

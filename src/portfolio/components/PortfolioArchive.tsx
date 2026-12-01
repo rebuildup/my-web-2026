@@ -2,6 +2,7 @@ import { css } from '../../../styled-system/css';
 import { Badge } from '../../editorial/primitives/Badge';
 import { listResetClassName } from '../../editorial/primitives/Flow';
 import { focusRing, noteSansSmBody } from '../../editorial/primitives/shared-styles';
+import { coverGrade } from '../../editorial/venue/cover-grade';
 import type { PortfolioFacet, PortfolioProject } from '../schema';
 import { PORTFOLIO_FACETS } from '../schema';
 import { hasPeriodLabel, hasRecordedRole } from '../views';

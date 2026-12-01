@@ -13,6 +13,7 @@ import {
 } from '../../editorial/primitives/shared-styles';
 import { MeltyActor, SpatialReveal } from '../../editorial/spatial';
 import { DidacticLabel, VenueRoom, type VenueRoomRef, VenueShell } from '../../editorial/venue';
+import { coverGrade } from '../../editorial/venue/cover-grade';
 import {
 	PORTFOLIO_FACETS,
 	type PortfolioFacet,
@@ -134,7 +135,7 @@ function Exhibit({ project, index }: { project: PortfolioProject; index: number 
 						height={cover.height ?? undefined}
 						loading="lazy"
 						decoding="async"
-						className={css({ display: 'block', width: '100%', height: 'auto' })}
+						className={css({ ...coverGrade, display: 'block', width: '100%', height: 'auto' })}
 					/>
 				</span>
 			) : (

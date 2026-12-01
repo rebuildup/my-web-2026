@@ -45,7 +45,10 @@ const railStyle = /*#__PURE__*/ css({
 	// the focus-compensation contract (and this rail) does not need.
 	height: '100%',
 	width: '2px',
-	backgroundColor: 'border.subtle',
+	// Proposal B (field-ledger): the spine is a surveyed transect —
+	// a dashed line, not the solid hairline Proposal A prints.
+	backgroundImage:
+		'repeating-linear-gradient(to bottom, var(--colors-border-subtle) 0 7px, transparent 7px 14px)',
 	zIndex: '20',
 	pointerEvents: 'none',
 	display: { base: 'none', lg: 'block' },
@@ -96,7 +99,9 @@ const stationDotStyle = /*#__PURE__*/ css({
 	top: '2px',
 	width: '10px',
 	height: '10px',
-	borderRadius: 'full',
+	// Proposal B: stations are survey stakes — square marks on the
+	// transect, where Proposal A hangs round station dots.
+	borderRadius: '1px',
 	backgroundColor: 'bg.canvas',
 	borderWidth: '2px',
 	borderStyle: 'solid',

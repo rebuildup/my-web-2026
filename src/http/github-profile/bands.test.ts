@@ -399,6 +399,23 @@ describe('renderBand2Svg', () => {
 		expect(mob).toContain(`width="${BAND_MOBILE_WIDTH}"`);
 		expect(mob).toContain('REPO OUTPUT');
 	});
+
+	it('keeps mobile aggregate repo labels fully readable (#1393)', () => {
+		const publicRepos = Array.from({ length: 13 }, (_, i) => ({
+			id: `rebuildup/repo-${i}`,
+			kind: 'public',
+			name: `rebuildup/repo-${i}`,
+			activity: { events: 0, commits: i + 1, prs: i, windowDays: 30 },
+		}));
+		const payload = {
+			...ACTIVITY_SNAPSHOT,
+			repos: [...ACTIVITY_SNAPSHOT.repos.filter((r) => r.kind !== 'public'), ...publicRepos],
+			feed: [],
+		};
+		const svg = renderBand2Svg(band2({ mobile: true, activityPayload: payload }));
+		expect(svg).toContain('Other public (10)');
+		expect(svg).not.toContain('Other public (1…');
+	});
 });
 
 /**

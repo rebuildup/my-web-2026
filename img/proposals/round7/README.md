@@ -1,6 +1,6 @@
 # round7 — Commission 実績の実作品化
 
-heads: A `fe596632` / B `a5e4ab34` / C `f6dd21ac`（`1266-proposal-*`）
+heads: A `fe596632` / B `a5e4ab34` / C `dd90ec96`（`1266-proposal-*`）
 
 ## 変更
 
@@ -28,3 +28,16 @@ my-web-2026 / ty-plus）の cover が `/media/portfolio/...` から配信
 検証: SSR HTML に6リンク・6 cover img、console error 0（3案）、
 contact vitest 40/40 ×3、tsc/biome clean。desktop light、1440px、
 @2x、2026-12-01 撮影。
+
+## 追加: C floor plan の製図化（`dd90ec96`）
+
+C の VenuePlan はこれまで room code のテキスト一覧だけで、
+「the venue」が約束する建築図面を実際には描いていなかった。
+SVG の平面図（corridor spine + 幅の異なる room 矩形 + 扉 gap +
+active room の code-field accent 塗り）を追加。`aria-hidden` の
+装飾で、セマンティック token 駆動のため dark mode / reduced
+motion は追加対応不要。
+
+| ファイル | 対象 |
+|---|---|
+| `c-floorplan-drawing.webp` | C `/` 左上の floor plan カード（SVG 平面図 + 一覧） |

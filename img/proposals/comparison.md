@@ -238,6 +238,11 @@ cover 付き最大6作品を各案の文法で展示する。
 - B `a5e4ab34`: SHT.03 / REFERENCES — ledger rows（cover thumb +
   title + period + VIEW →）
 - C `f6dd21ac`: C.04 Gallery — DidacticLabel 付き vitrine pieces
+- C `dd90ec96`（追加）: VenuePlan に SVG 平面図を製図 — corridor
+  spine + 可変幅 room 矩形 + 扉 gap + active room accent 塗り。
+  これまで room code のテキスト一覧のみで「the venue」の建築図面を
+  実際には描いていなかった欠陥を解消。証跡:
+  `round7/c-floorplan-drawing.webp`。
 
 `CommissionPage` は狭い `CommissionWork` prop のみ受け、portfolio
 obligation を import しない（routes → portfolio の許可 edge のみ

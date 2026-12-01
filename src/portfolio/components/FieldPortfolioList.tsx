@@ -61,7 +61,7 @@ const ghostStyle = /*#__PURE__*/ css({
 	lineHeight: '1',
 	letterSpacing: '-0.04em',
 	color: 'text.default',
-	opacity: '0.05',
+	opacity: '0.035',
 	whiteSpace: 'nowrap',
 	pointerEvents: 'none',
 	userSelect: 'none',
@@ -93,6 +93,7 @@ export function FieldPortfolioList({
 	const selectedWorks = view === 'all' ? resolveSelectedWorks(allProjects) : [];
 	const selectedSlugs = new Set(selectedWorks.map((work) => work.slug));
 	const featured = selectedWorks.slice(0, 3);
+	const specimen = featured[0] ? coverOf(featured[0]) : null;
 
 	const sectionsRef = useSpatialRevealSections<HTMLElement>(70);
 
@@ -142,6 +143,68 @@ export function FieldPortfolioList({
 									<FacetFilter value={activeFacets} />
 									<ViewSwitcher value={view} />
 								</div>
+								{featured[0] && specimen ? (
+									<a
+										href={`/portfolio/${featured[0].slug}`}
+										className={css({
+											display: 'flex',
+											alignItems: 'center',
+											gap: '4',
+											marginBlockStart: '8',
+											padding: '3',
+											borderWidth: '1px',
+											borderStyle: 'solid',
+											borderColor: 'border.subtle',
+											borderBlockStartWidth: '3px',
+											borderBlockStartColor: 'border.strong',
+											background: 'bg.surface',
+											textDecoration: 'none',
+											color: 'inherit',
+											_hover: { borderColor: 'border.strong' },
+										})}
+									>
+										<img
+											src={specimen.url}
+											alt={specimen.alt}
+											width={specimen.width ?? undefined}
+											height={specimen.height ?? undefined}
+											loading="eager"
+											decoding="async"
+											className={css({
+												...coverGrade,
+												display: 'block',
+												width: '7rem',
+												height: 'auto',
+												aspectRatio: '4 / 3',
+												objectFit: 'cover',
+												flexShrink: '0',
+											})}
+										/>
+										<span className={css({ minWidth: '0' })}>
+											<span
+												className={css({
+													...eyebrowSans,
+													display: 'block',
+													margin: '0',
+												})}
+											>
+												SPECIMEN №001 — FEATURED
+											</span>
+											<span
+												className={css({
+													display: 'block',
+													marginBlockStart: '1',
+													fontFamily: 'heading',
+													fontSize: 'lg',
+													fontWeight: '700',
+													color: 'text.default',
+												})}
+											>
+												{featured[0].title}
+											</span>
+										</span>
+									</a>
+								) : null}
 							</Container>
 						</PageSection>
 					</SpatialSection>

@@ -8,8 +8,8 @@
 
 - baseline: `1266v3` @ `60f4018d`（比較基準。最新統合を意味しない）
 - A **poster-plate**: `1266-proposal-a` @ `4e8dd46e`
-- B **field-ledger**: `1266-proposal-b` @ `7db452c2`
-- C **the-venue**: `1266-proposal-c` @ `448f78c0`
+- B **field-ledger**: `1266-proposal-b` @ `2898c6dd`
+- C **the-venue**: `1266-proposal-c` @ `e3a3d295`
 - （head は round ごとに更新。各 `img/proposals/round*/README.md` がその時点の対応 head を記録する）
 - 全案とも `MY_WEB_2026_DATA_SOURCE=production-readonly` の同一データ・同一素材。違いは表示層（CSS/DOM/構成）のみ。
 - 撮影条件は `README.md` と各 `manifest.json` を参照。
@@ -819,3 +819,19 @@ C の portfolio list は 19,011px（74 exhibits）で fullPage capture
   rhythm/意図的 grammar として維持。
 
 `round33/` 証跡。
+
+## 追加35: no-cover exhibit placeholder 修正（round 34）
+
+C list mid/bot 分割 VL が 3/10 —「カードが空白で broken load に
+見える」。DOM 検証で実害確認: 75 works 中 33 が cover media を
+持たず、C の Exhibit grid は裸の `bg.subtle` 4:3 span を描画
+（broken image と区別不能）。A の ProjectCard・全 facet view は
+既に Issue #1048 の `MediaPlaceholder`（"no media" ラベル）を使用。
+
+- C `e3a3d295` — Exhibit の no-cover 分岐を vitrine mat 内の
+  `MediaPlaceholder` に変更（`round34/c-nomedia.webp`）。
+- B `2898c6dd` — featured strip の同分岐を同様に修正
+  （現在 featured 3件全て cover ありで休眠。facet view との
+  一貫性のため）。
+
+vitest 456/456 ×2、tsc clean ×2。

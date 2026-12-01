@@ -7,9 +7,9 @@
 ## 0. 比較条件
 
 - baseline: `1266v3` @ `60f4018d`（比較基準。最新統合を意味しない）
-- A **poster-plate**: `1266-proposal-a` @ `78f2c312`
-- B **field-ledger**: `1266-proposal-b` @ `14d4f726`
-- C **the-venue**: `1266-proposal-c` @ `122df9c7`
+- A **poster-plate**: `1266-proposal-a` @ `3f3acf05`
+- B **field-ledger**: `1266-proposal-b` @ `167df621`
+- C **the-venue**: `1266-proposal-c` @ `b629de2c`
 - （head は round ごとに更新。各 `img/proposals/round*/README.md` がその時点の対応 head を記録する）
 - 全案とも `MY_WEB_2026_DATA_SOURCE=production-readonly` の同一データ・同一素材。違いは表示層（CSS/DOM/構成）のみ。
 - 撮影条件は `README.md` と各 `manifest.json` を参照。
@@ -905,4 +905,32 @@ ticker marquee・CASE PLAN wireframe の意図 grammar。
 
 証跡: `img/proposals/round37/`。vitest 456/456 (C portfolio)、
 tsc clean ×3。
+
+## 追加39: video detail VL → facade plate + station 衝突 + CJK h1（round 38）
+
+`/portfolio/yukikate` first-view VL（A 6 / B 7 / C 5、
+mistral-large-4）から3件の実欠陥を修正:
+
+- **video facade 無ラベル空白 ×3**（A `aff16956` / B `167df621`
+  / C `d4333c01`）: lazy YouTube iframe の待機中・ブロック時に
+  無地灰色 16:9 が broken image に見えた。frame 裏に
+  `▶ VIDEO — YOUTUBE` mono plate を敷設（読み込み後は
+  player が覆う。elementFromPoint=IFRAME で上位維持を実測）。
+- **A station marginalia 衝突 ×2**（A `3f3acf05`）:
+  `D.00 — CASE`/`P.00 — INDEX` が hero 第一行に 38–47px
+  重なり印字（DOM 実測）。station label 帯（top+48→~+60px）
+  と hero content（padding 40px 開始）の衝突 — detail hero を
+  paddingBlockStart lg:16、list hero に paddingBlockStart
+  lg:16 を追加。全14ルート overlap sweep で 0 件。
+- **C h1 CJK 語中分割**（C `b629de2c`）: 4fr column (~307px)
+  の display-size CJK title が「二次創/作】」と orphan break。
+  h1 を Split 上の full-measure row へ → 1行 (y487)、media
+  y624–932 で fold 内確保。
+
+対応不要と判定: consent banner（#1374）、ticker partial
+glyph（marquee）、rights notice の fold crop、Melty mascot
+重なり、CASE PLAN wireframe — すべて意図 grammar。
+
+vitest 456/456 (C) + 458/458 (A portfolio)、tsc clean、
+scrollWidth 1440/390 clean。証跡 `img/proposals/round38/`。
 

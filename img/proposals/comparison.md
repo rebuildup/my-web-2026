@@ -240,6 +240,9 @@ cover 付き最大6作品を各案の文法で展示する。
 - C `f6dd21ac`: C.04 Gallery — DidacticLabel 付き vitrine pieces
 - B `0f99f5a2`（追加）: TransectGauge を実計器化 — 10% tick +
   mono readout。証跡: `round7/b-transect-gauge.webp`。
+- B `2a145106`（追加）: A/B でピクセル同一だった station rail を
+  B 側で測量器具化 — 破線 transect + 角型 stake station。
+  証跡: `round7/b-survey-rail.webp`。
 - C `dd90ec96`（追加）: VenuePlan に SVG 平面図を製図 — corridor
   spine + 可変幅 room 矩形 + 扉 gap + active room accent 塗り。
   これまで room code のテキスト一覧のみで「the venue」の建築図面を

@@ -1,6 +1,6 @@
 # round7 — Commission 実績の実作品化
 
-heads: A `fe596632` / B `0f99f5a2` / C `dd90ec96`（`1266-proposal-*`）
+heads: A `fe596632` / B `2a145106` / C `dd90ec96`（`1266-proposal-*`）
 
 ## 変更
 
@@ -51,3 +51,14 @@ B の scroll-progress chrome は 2px の fill bar のみだった。
 | ファイル | 対象 |
 |---|---|
 | `b-transect-gauge.webp` | B `/` 上端の transect gauge（scroll 53% 地点） |
+
+## 追加: B spine の測量化（`2a145106`）
+
+A・B で station rail / dots がピクセル同一だったため、B 側を
+field-ledger の器具に差別化: spine を破線 transect に、
+station mark を角ばった survey stake に変更（A は印刷の
+hairline + 丸ドットのまま）。
+
+| ファイル | 対象 |
+|---|---|
+| `b-survey-rail.webp` | B `/now` 左端 rail（破線 + stake station） |

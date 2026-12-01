@@ -2215,7 +2215,42 @@ v30-l-gauge の after/ 証跡を同一 snapshot で再撮影（capture-report
 全 variant 200・4/4 surfaces）。SVG byte 数は desktop 59,596B /
 mobile 55,717B（J 比 +27.4%/+20.4%、造形増分・render 経路不変）。
 
-**既知の未達**: 独立視覚 audit（MiniMax-M3/codex）は reviewer CLI
-の rate limit で未実施 — 修正は SVG 本文の機械検証 + テストで
-確認済みだが、視覚再 audit は quota 回復後に実施する。
+**独立視覚 re-audit（quota 代替経路で実施・裁定済み）**:
+MiniMax-M3 / codex は quota 切れのままだったため、opencode の
+`nemotron-3.5-super-vl-free`（vision 対応 free route）で after/
+実画像を audit した。初回の broad audit は NEEDS-FIXES を返した
+が、全 5 指摘を SVG 本文・ピクセル計測へ照合した結果すべて
+誤検出と裁定した:
+
+- 「数値が非等幅」→ 誤検出。`vitals` SVG の `40,187` は
+  `font-family="ui-monospace,…,monospace"` で、PNG 上の字幅を
+  計測すると `1` を含む全数字が同一 advance（約 60px pitch）。
+  focused 再質問でも「even-width/tabular digits」と確認
+- 「Discord module 不在」→ 誤検出。identity SVG 本文に
+  `samuido / unknown / activity not observed / never synced`
+  （desktop は panel、mobile は open-row）が全 variant に存在。
+  初回 audit は GitHub ページ右 rail を見て card 内 module を
+  見落とした。focused 再質問では desktop/mobile とも YES
+- 「owned stars 行なし」→ 誤検出。`179 stars owned · 53,555
+  across 28 contributed repos` が vitals detail strip に存在
+  （小 caption のため reviewer が判読不能だったのみ）
+- 「メーター分母なし」→ 誤検出。`bar = commits · max 2.9k`、
+  `per 3h bucket · peak 9`、streak/longestStreak、
+  `18,970 in last year · 47.2% of all-time` が全て明記
+- 「言語ラベルが brand 色」→ 誤検出。brand hue は segment bar
+  rect と legend circle のみで、name/percent の text fill は
+  中立色（#525c68 等）
+
+dark variant の broad audit は実在しない文字列
+（`Discord now offline` / `GLOBAL DATA sync … UTC` — SVG 本文に
+非存在）を報告したため hallucination として破棄。dark も
+SVG 本文の同一構造 + テストで検証済み。focused light audit
+（desktop/mobile）では clipping・truncation・空 panel・裸の
+`—` も検出されず、実質的な defect 指摘はゼロだった。
+
+**残存する正直な留保**: 使用したのは free tier の軽量 VL
+モデルであり、MiniMax-M3 等の強モデルによる再 audit は quota
+回復まで未実施。ただし今回の audit で提起された全指摘は客観的
+証拠で反証済みであり、R1–R6 の実装が正本へ反映されていることは
+SVG 本文・ピクセル計測・158 テストで確認されている。
 **#1393 視覚受入・v0.21.0 正式公開は引き続き人間の明示承認待ち**。

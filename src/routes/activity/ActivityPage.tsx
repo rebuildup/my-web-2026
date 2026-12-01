@@ -288,6 +288,10 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 								<li key={year}>
 									<a
 										href={`#activity-year-${year}`}
+										onClick={() => {
+											const archive = document.getElementById('activity-archive');
+											if (archive instanceof HTMLDetailsElement) archive.open = true;
+										}}
 										className={cx(
 											vitrine,
 											css({
@@ -322,6 +326,7 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 						</ol>
 					</nav>
 					<Disclosure
+						id="activity-archive"
 						data-testid="activity-archive"
 						summary={
 							<span className={css({ display: 'flex', gap: '4', alignItems: 'baseline' })}>

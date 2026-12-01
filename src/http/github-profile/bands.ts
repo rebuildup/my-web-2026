@@ -2251,6 +2251,10 @@ function renderRepoTable(
 	const mobBarX = compact ? gridX(spec, 2) : barX;
 	const mobZoneW = compact ? commitsRight - 72 - mobBarX : 0;
 	const nameW = compact ? mobBarX - x - 8 : 160;
+	// mobile aggregate rows draw no meter, so their caption may use the
+	// freed bar zone — but must still clear the commit glyph+number cell
+	// (worst-case countLabel + glyph ≈ 96px left of commitsRight)
+	const dimNameW = compact ? commitsRight - x - 96 : nameW;
 	// §27.6/.7: repo rows `rise` on the 0.06s row stagger behind the
 	// module head; named and aggregate rows share one counter so the
 	// cascade never repeats a beat
@@ -2322,7 +2326,7 @@ function renderRepoTable(
 				row += `<rect x="${bx}" y="${by}" width="${Math.max(3, zoneW * ((d.commits ?? 0) / maxC))}" height="${bh}" rx="${bh / 2}" fill="${sem('accent')}" opacity="0.45"/>`;
 			}
 		}
-		row += bandText(spec, 'caption', x, ay, T.faint, truncate(d.name, nameW, TT.caption.size));
+		row += bandText(spec, 'caption', x, ay, T.faint, truncate(d.name, dimNameW, TT.caption.size));
 		row += commitCount(spec, commitsRight, ay, d.commits, TT, T, true);
 		row += prCount(spec, prsRight, ay, d.prs, TT, T, true);
 		s += anim ? motionGroup(anim, row) : row;

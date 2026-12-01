@@ -1704,9 +1704,120 @@ blank の原因を実表示側と撮影側に分離して検証した:
 - §29.3 の原則は維持: 機械的証跡は受入根拠にせず、#1393 の
   視覚受入はユーザーの実画像レビューによる
 
+#### 独立画像レビューの反映と裁定（2026-12-01）
+
+agy の visual review quota は枯渇（Gemini / Claude+GPT weekly
+0%、reset は 2026-12-03 / 2026-12-04）していたため、`agent
+review` 契約を迂回せず同一 spec を OpenCode Zen の vision route
+（`nemotron-3.5-super-vl-free`）へ渡し、uncropped の profile
+crop 4 枚と motion sheet（desktop 1 枚 + mobile 3 分割）を
+再レビューした。結果は **approve / findings は suggestion・info
+のみ**だったが、機械的検証で 1 件の実 defect を確認した。
+
+裁定:
+
+- **実 defect（修正対象）**: mobile `activity-map` の
+  `REPO OUTPUT` aggregate 行で `Other public (42)` が
+  `Other public (4…` に truncate される。prod
+  `/api/v1/github-profile/activity-map?theme=light&layout=mobile`
+  の SVG 本文でも同じ文字列を確認した。mobile の aggregate 行は
+  meter を描かないため、named row 用の狭い name column を
+  そのまま使う必要がなく、解放された meter 列を label に
+  使うのが正しい修正。label を短くして count を隠す方向は
+  honest-data 契約に反するため採らない
+- **spec-mismatch ではない**: mobile `vitals` の rank は desktop
+  header arc を持たず `rank B+ · top 40%` caption で読む設計
+  （`bands.ts` の mobile re-grid コメントどおり）。欠落ではなく
+  canvas 幅に応じた意図的な再配置
+- **意図的仕様**: identity の `last synced` が GitHub / Discord
+  で 2 本あるのは source 別 freshness を各 identity に持たせる
+  既存契約（`composeBand1Model` / §18 系の設計）であり、重複
+  表示の defect ではない
+- **撮影 artifact として棄却**: 初回 crop の右端 clipping、
+  scroll-stitch の sticky nav 重なり、contact sheet 解像度での
+  mid-entrance 判定不能は製品 defect の根拠にしない。v2 crop と
+  分割 sheet で再確認済み
+- **suggestion のみ**: mobile `top-languages` の scope legend が
+  2 行に dense に並ぶ点は可読であり、今回の defect にはしない
+
+この独立レビューは受入根拠ではなく、§29.3 のとおり最終受入は
+ユーザーの実画像レビューに残す。
+
+#### 修正と Proof（2026-12-01）
+
+実 defect 1 件を `1393e`（PR #1416 → `release-0-20-0`）で修正し、
+同一条件の before/after 証跡を
+`docs/verification/github-profile/v26-readme-mobile-rollup/` に
+記録した。
+
+- mobile `activity-map` aggregate 行の label 幅を、meter を描か
+  ない分だけ bar zone 側へ拡張（`dimNameW`）。desktop は無変更
+- 実ページ + Camo override で同一 snapshot の before/after を撮影:
+  全 variant broken 0・surface ink PASS、override hit 記録済み
+- surface 限定画素差は desktop-light 0、mobile-light/dark は
+  `activity-map` aggregate label のみに局在（0.00015 前後）
+- mobile SVG は `Other public (4…` → `Other public (44)`、
+  desktop SVG は byte 完全一致、応答サイズは mobile で 1 B 減
+- prod warm TTFB（mobile light 3 回）は 0.15–0.33s で非退行
+- 機械的証跡は受入根拠にせず、#1393 の視覚受入はユーザーの実画像
+  レビューに残す
+
 #### ゴール（本ラウンド）
 
 公開 README が、初回表示・登場途中・完成状態のすべてにおいて、
 コンパクトで視覚的に豊かな構図として成立すること。表示速度と
 モーション品質を両立させ、配信性能を非退行とする。正式公開は
 改めて明示承認を要する。
+
+### 29.8 v0.20.1 収束評価: 受入条件の対応確認と残件の記録（2026-12-01）
+
+#### 対象と適用 Skill
+
+- 対象: `release-0-20-1`（`release-0-20-0` tip `87bf7562` 起点。
+  #1416 の mobile 集計行修正と v26 証跡を含む）。公開済み
+  v0.20.0 の製品コードは変更せず、今回の製品差分は v0.20.1
+  保守リリースとして収束させる
+- aude-skills は最新正式版 **v0.14.2**（2026-11-29 release）を
+  適用済み: #1406 で `skills/resource-efficiency` を vendor し、
+  `skill-selection` を byte-identical sync、`github-delivery` は
+  意図的 fork として v0.14.2 の ruleset-repair narrowing のみ
+  移植（AGENTS.md §10 fork table 参照）。design-skills は
+  **v0.7.1** = 最新 tag で §29.3 の固定 SHA 条件を維持
+
+#### 受入条件との対応（release candidate での確認）
+
+§29.5 の受入条件を `release-0-20-1` の実コードで再確認した:
+
+- **コンパクトさ**: production D1 snapshot 実データを現行
+  renderer に通した viewBox 実測（`.tmp/realdata` harness、
+  2026-12-01 再実行）で desktop 計 **952px**（140+196+156+460）、
+  mobile 計 **1,172px**（196+228+232+516）。§29.5 baseline
+  1,004px を下回り、§29.6 の v0.19.0 同一データ比較（956→952 /
+  1,188→1,172）を維持。#1416 は aggregate 行の label 幅のみの
+  変更で viewBox は不変
+- **造形品質**: proposal H の構図（heroNum 大数字・rank arc・
+  scope small-multiples・avatar seal ring）は §29.6 のまま不変
+- **視覚的破綻**: getBBox 監査 16/16 clean（§29.6）に加え、
+  v26 scroll-stitch still で全 variant broken=0・surface ink
+  PASS。mobile `activity-map` aggregate 行の `Other public (4…`
+  切断は #1416 で修正済み（`Other public (44)` を SVG 本文で
+  再確認）
+- **モーション一体設計**: §27 契約（once・forwards・
+  reduced-motion 宣言）と v22-motion の `<img>` 埋め込み時系列
+  証跡を維持。#1416 は静的 label 幅のみで motion 経路に変更なし
+- **レビュー**: v25 で是正した scroll-stitch + ink gate harness
+  による同一条件 before/after（`v26-readme-mobile-rollup/`）と
+  独立画像レビュー（approve、実 defect 1 件を修正・裁定記録済み）
+- **データ契約**: `docs/domain/github-profile-data.md` の意味・
+  鮮度契約を維持（honest-data、未計測の比例表現なし）
+- **配信性能非退行**: prod warm TTFB 0.15–0.33s（v26 記録）
+
+#### 未達事項の反映
+
+- 機械的・手続き的な受入条件は全て証跡付きで充足した
+- §29.1 の区別どおり、**デザイン受入の最終判定はユーザーの
+  実画像レビュー**に残る。#1393 の close はユーザーが v26
+  証跡パッケージを確認した時点で行う。本評価は受入宣言ではなく
+  到達条件の対応確認である
+- v0.20.1 の正式公開はリリースゲート（`validate:release`・
+  operator gate・release PR merge の明示承認）成立を条件とする

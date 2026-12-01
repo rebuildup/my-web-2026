@@ -53,7 +53,23 @@ const bench = css({
 	borderTopColor: 'border.subtle',
 });
 
-export function CommissionPage() {
+/**
+ * A published work the gallery room can display (AC §4 — the 実績
+ * claim shows the actual shipped pieces, not prose). The route maps
+ * `PortfolioProject` rows into this narrow shape so this page never
+ * imports the portfolio obligation.
+ */
+export interface CommissionWork {
+	readonly slug: string;
+	readonly title: string;
+	readonly periodLabel: string | null;
+	readonly coverUrl: string;
+	readonly coverAlt: string;
+	readonly coverWidth: number | null;
+	readonly coverHeight: number | null;
+}
+
+export function CommissionPage({ works = [] }: { works?: readonly CommissionWork[] }) {
 	return (
 		<>
 			<SkipLink />
@@ -439,6 +455,128 @@ export function CommissionPage() {
 											</div>
 										</div>
 									))}
+								</div>
+							</div>
+						</Container>
+					</section>
+				</VenueRoom>
+				{/* Gallery — the realized works on display before the exit */}
+				<VenueRoom code="C.04" label="Gallery" no={`/ ${works.length} PIECES`}>
+					<section
+						className={css({ paddingBlock: { base: '14', lg: '20' } })}
+						aria-labelledby="commission-works-heading"
+					>
+						<Container>
+							<div
+								className={css({
+									display: 'grid',
+									gridTemplateColumns: { base: '1fr', lg: '3fr 9fr' },
+									gap: { base: '6', lg: '10' },
+									marginBlockStart: '2',
+								})}
+							>
+								<div>
+									<h2
+										id="commission-works-heading"
+										className={css(pageTitle, { fontSize: { base: '2xl', lg: '3xl' } })}
+									>
+										制作実績
+									</h2>
+									<p
+										lang="ja"
+										className={css({
+											margin: '4 0 0',
+											fontFamily: 'sans',
+											fontSize: 'sm',
+											lineHeight: '1.7',
+											color: 'text.muted',
+											maxWidth: '24rem',
+										})}
+									>
+										公開済みの作品の一部です。依頼の規模感や仕上がりの参考にしてください。
+									</p>
+									<p className={css({ ...noteMonoSm, margin: '4 0 0' })}>
+										<TextLink href="/portfolio">/portfolio — 全作品一覧</TextLink>
+									</p>
+								</div>
+								<div
+									className={css({
+										display: 'grid',
+										gridTemplateColumns: {
+											base: '1fr',
+											sm: 'repeat(2, 1fr)',
+											lg: 'repeat(3, 1fr)',
+										},
+										gap: '5',
+									})}
+								>
+									{works.map((work, index) => (
+										<a
+											key={work.slug}
+											href={`/portfolio/${work.slug}`}
+											className={cx(
+												counter,
+												css({
+													display: 'flex',
+													flexDirection: 'column',
+													textDecoration: 'none',
+													color: 'inherit',
+													transition: 'border-color 160ms ease',
+													_hover: { borderColor: 'border.strong' },
+												}),
+											)}
+										>
+											<DidacticLabel
+												title={work.slug}
+												meta={work.periodLabel ?? 'published'}
+												index={`PIECE ${String(index + 1).padStart(2, '0')}`}
+											/>
+											<img
+												src={work.coverUrl}
+												alt={work.coverAlt}
+												width={work.coverWidth ?? undefined}
+												height={work.coverHeight ?? undefined}
+												loading="lazy"
+												decoding="async"
+												className={css({
+													display: 'block',
+													width: '100%',
+													height: '9rem',
+													objectFit: 'cover',
+													borderBottomWidth: '1px',
+													borderBottomStyle: 'solid',
+													borderBottomColor: 'border.subtle',
+												})}
+											/>
+											<div className={css({ padding: '4' })}>
+												<span
+													className={css({
+														display: 'block',
+														fontFamily: 'sans',
+														fontSize: 'md',
+														fontWeight: '600',
+														color: 'text.default',
+													})}
+												>
+													{work.title}
+												</span>
+												<span
+													className={css({
+														...noteMonoSm,
+														display: 'block',
+														marginBlockStart: '1',
+													})}
+												>
+													VIEW →
+												</span>
+											</div>
+										</a>
+									))}
+									{works.length === 0 ? (
+										<p className={css({ ...noteMonoSm, margin: '0', gridColumn: '1 / -1' })}>
+											Gallery is empty — see <TextLink href="/portfolio">/portfolio</TextLink>
+										</p>
+									) : null}
 								</div>
 							</div>
 						</Container>

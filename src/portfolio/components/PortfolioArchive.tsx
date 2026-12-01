@@ -133,6 +133,9 @@ const indexNumberClassName = /*#__PURE__*/ css({
 });
 
 const titleLinkClassName = /*#__PURE__*/ css({
+	// Flex item in the row head — `minWidth: 0` lets a long title
+	// shrink below its min-content so the row never overflows.
+	minWidth: '0',
 	fontFamily: 'heading',
 	fontSize: 'lg',
 	fontWeight: '600',

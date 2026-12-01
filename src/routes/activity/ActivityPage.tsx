@@ -6,6 +6,7 @@ import {
 	type ActivityHighlights,
 	type ActivityPageModel,
 	type ActivityTimelineItem,
+	type ActivityTimelineKind,
 } from '../../activity/contract';
 import { Button } from '../../editorial/primitives/Button';
 import { Disclosure } from '../../editorial/primitives/Disclosure';
@@ -154,6 +155,156 @@ const monthBarStyle = css({
 	width: '100%',
 	backgroundColor: 'bg.accent',
 });
+
+/**
+ * CorridorTimeline — the whole archive hung along one corridor
+ * wall (Issue #1266 round 19). Every record's recorded `at` is a
+ * wall label at its proportional position between the first
+ * record and the observation mark; label colour carries the
+ * kind. The wing's full chronology is on the wall before any
+ * room is opened.
+ */
+const KIND_VAR: Readonly<Record<ActivityTimelineKind, string>> = {
+	release: 'var(--colors-accent-field-code)',
+	article: 'var(--colors-accent-field-writing)',
+	work: 'var(--colors-accent-field-design)',
+};
+
+const KIND_ORDER: readonly ActivityTimelineKind[] = ['release', 'article', 'work'];
+
+function CorridorTimeline({
+	items,
+	observedAt,
+}: {
+	items: readonly ActivityTimelineItem[];
+	observedAt: string;
+}) {
+	const pts = items
+		.map((item) => ({ item, t: Date.parse(item.at) }))
+		.filter((p) => !Number.isNaN(p.t))
+		.sort((a, b) => a.t - b.t);
+	if (pts.length < 2) return null;
+	const t0 = pts[0].t;
+	const genT = Date.parse(observedAt);
+	const t1 = Math.max(pts[pts.length - 1].t, Number.isNaN(genT) ? 0 : genT);
+	const span = Math.max(1, t1 - t0);
+	const pct = (t: number) => Math.min(99.4, Math.max(0.6, ((t - t0) / span) * 100));
+	const yearTicks = [...new Set(pts.map((p) => new Date(p.t).getUTCFullYear()))].sort(
+		(a, b) => a - b,
+	);
+	return (
+		<div className={css({ padding: '6' })}>
+			<div className={css({ position: 'relative', height: '96px' })}>
+				{yearTicks.map((y) => {
+					const first = Date.UTC(y, 0, 1);
+					if (first < t0 || first > t1) return null;
+					return (
+						<span
+							key={y}
+							className={css({
+								...noteMonoSm,
+								position: 'absolute',
+								top: '0',
+								left: `${pct(first)}%`,
+								transform: 'translateX(-50%)',
+							})}
+						>
+							{y}
+						</span>
+					);
+				})}
+				{/* the corridor floor line */}
+				<div
+					className={css({
+						position: 'absolute',
+						left: '0',
+						right: '0',
+						bottom: '14px',
+						height: '0',
+						borderTopWidth: '1px',
+						borderTopStyle: 'solid',
+						borderTopColor: 'border.strong',
+					})}
+				/>
+				{pts.map(({ item, t }) => (
+					<span
+						key={item.id}
+						title={`${item.at.slice(0, 10)} — ${item.title}`}
+						style={{ background: KIND_VAR[item.kind] }}
+						className={css({
+							position: 'absolute',
+							bottom: '14px',
+							left: `${pct(t)}%`,
+							width: '10px',
+							height: '10px',
+							transform: 'translateX(-50%)',
+							borderRadius: 'full',
+							borderWidth: '1px',
+							borderStyle: 'solid',
+							borderColor: 'border.strong',
+						})}
+					/>
+				))}
+				{!Number.isNaN(genT) && genT >= t0 && genT <= t1 ? (
+					<span
+						className={css({
+							position: 'absolute',
+							bottom: '14px',
+							left: `${pct(genT)}%`,
+							width: '12px',
+							height: '12px',
+							transform: 'translateX(-50%)',
+							borderRadius: 'full',
+							background: 'text.default',
+						})}
+					/>
+				) : null}
+			</div>
+			<div
+				className={css({
+					display: 'flex',
+					flexWrap: 'wrap',
+					gap: '6',
+					alignItems: 'center',
+					borderTopWidth: '1px',
+					borderTopStyle: 'solid',
+					borderTopColor: 'border.subtle',
+					paddingBlockStart: '3',
+				})}
+			>
+				{KIND_ORDER.map((kind) => (
+					<span
+						key={kind}
+						className={css({
+							...noteMonoSm,
+							display: 'inline-flex',
+							alignItems: 'center',
+							gap: '2',
+						})}
+					>
+						<span
+							aria-hidden="true"
+							style={{ background: KIND_VAR[kind] }}
+							className={css({
+								display: 'inline-block',
+								width: '8px',
+								height: '8px',
+								borderRadius: 'full',
+								borderWidth: '1px',
+								borderStyle: 'solid',
+								borderColor: 'border.strong',
+							})}
+						/>
+						{ACTIVITY_KIND_LABELS_JA[kind]}
+					</span>
+				))}
+				<span className={css({ ...noteMonoSm, marginInlineStart: 'auto', color: 'text.muted' })}>
+					{pts[0].item.at.slice(0, 10)} — OBSERVED {observedAt.slice(0, 10)}
+				</span>
+			</div>
+		</div>
+	);
+}
 
 function monthCounts(items: readonly ActivityTimelineItem[]): number[] {
 	const counts = new Array<number>(12).fill(0);
@@ -455,6 +606,17 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 							))}
 						</ol>
 					</nav>
+					{/* the corridor wall — every record hung along one
+					    timeline before any year's room is opened. */}
+					<div className={cx(vitrine, css({ marginBlock: '8' }))}>
+						<p className={css({ ...noteMonoSm, margin: '0', padding: '4 6 0' })}>
+							CORRIDOR TIMELINE
+							<span className={css({ marginInlineStart: '5', color: 'text.muted' })}>
+								each marker is one record — position is its recorded date
+							</span>
+						</p>
+						<CorridorTimeline items={timeline.items} observedAt={timeline.generatedAt} />
+					</div>
 					<Disclosure
 						id="activity-archive"
 						data-testid="activity-archive"

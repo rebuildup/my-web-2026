@@ -502,7 +502,18 @@ function KeyboardHero({
 			<div className={css({ marginBlockStart: '10' })}>
 				<p className={captionStyle}>
 					{layerCaption(platform, layer)}
-					レイヤーの切り替えとキーごとの詳細は「配列とレイヤー」セクションで確認できます。
+					レイヤーの切り替えとキーごとの詳細は
+					<a
+						className={css({
+							color: 'inherit',
+							textDecorationLine: 'underline',
+							textUnderlineOffset: '0.15em',
+						})}
+						href={`#${baseId}-layers`}
+					>
+						「配列とレイヤー」
+					</a>
+					セクションで確認できます。
 				</p>
 				<div
 					className={css({

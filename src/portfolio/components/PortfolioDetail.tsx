@@ -243,7 +243,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 						<VenueRoom
 							code="E.00"
 							label="Case"
-							no={`/ ${project.slug.toUpperCase()}`}
+							no="/ CASE FILE"
 							className={css({ position: 'relative' })}
 						>
 							<PageSection

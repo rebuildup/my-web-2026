@@ -397,3 +397,19 @@ Playwright DOM 実測で衝突 0 件を確認（意図的オーバーレイ除�
 
 「解析の設定」chip・mascot・日本語 headline は意図的設計として維持
 （round11/README の判定表参照）。`round11/` 3 webp 追加。
+
+## 追加11: mobile horizontal-overflow sweep（round 11 追補）
+
+390×844 viewport での全公開 route 横スクロール監査（scrollWidth 計測 +
+非クリップ要素の矩形検査）で検出した実欠陥を全案で解消:
+
+- B `6eb4cfa9`: home nav strip・contact verifiedLabel・portfolio
+  title link。
+- A `7ca676a8` / C `718e6e38`: /portfolio archive title link の
+  min-content はみ出し。
+- A `143e996d`: /projects/dotfiles の grid item 膨張 → `overflowX: clip`。
+- C `6b79d9c6`: /stack の `1fr` track が BENCH card min-content で
+  706px に膨張 → `minmax(0, …)` 化 + dotfiles 同 clip。
+
+全 route で scrollWidth == viewport を確認。`round11/` に
+`*-mobile-fix.webp` 3 点追加。

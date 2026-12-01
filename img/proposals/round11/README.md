@@ -37,3 +37,21 @@ head at capture: A `5d075c0c` / B `20980374` / C `0f3da910`
 スコア推移（pixtral-12b、異なるモデル間で直接比較不可）:
 B v1≈4相当 → v2 6/10、C v1 6/10 → v4 6/10、A 6.5/10。
 requesty gemma は free-tier 429 で今回未取得。
+
+## 追補: mobile horizontal-overflow sweep (390px)
+
+head at capture: A `143e996d` / B `6eb4cfa9` / C `6b79d9c6`
+
+390×844 での全公開 route 横スクロール監査で検出・修正した残件:
+
+- B `6eb4cfa9`: home nav strip・contact verifiedLabel・portfolio
+  title link の overflow（前段）。
+- A `7ca676a8` / C `718e6e38`: /portfolio archive title link の
+  min-content はみ出し。
+- A `143e996d`: /projects/dotfiles の grid item が内容 min-content で
+  440px に膨張 → `<main>` に `overflowX: clip`。
+- C `6b79d9c6`: /stack の `1fr` grid track が BENCH card の
+  min-content で 706px に膨張 → `minmax(0, …fr)` 化。/projects/dotfiles
+  は A と同じ clip 修正。
+
+検証: 全 route scrollWidth == 390。`*-mobile-fix.webp` 3 点追加。

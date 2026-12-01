@@ -100,8 +100,8 @@ def vitals():
     for (lab, num), x in zip(stats, xs):
         b.append(T(x, 180, num, 18, INK, 700))
         b.append(T(x, 198, lab, 11, MUT2, 500))
-    b.append(T(776, 198, '28 contributed repos · 53,555 stars', 11, FAINT, anchor='end'))
-    return svg(800, 208, ''.join(b))
+    b.append(T(776, 216, '28 contributed repos · 53,555 stars', 11, FAINT, anchor='end'))
+    return svg(800, 224, ''.join(b))
 
 # ---------------- top-langs (~148) ----------------
 LANG = {'TypeScript': '#3178c6', 'Rust': '#dea584', 'JavaScript': '#f1e05a', 'Other': '#8b949e'}

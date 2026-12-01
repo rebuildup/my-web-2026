@@ -7,9 +7,9 @@
 ## 0. 比較条件
 
 - baseline: `1266v3` @ `60f4018d`（比較基準。最新統合を意味しない）
-- A **poster-plate**: `1266-proposal-a` @ `3a18a79f`
-- B **field-ledger**: `1266-proposal-b` @ `dd7260d9`
-- C **the-venue**: `1266-proposal-c` @ `a86c0153`
+- A **poster-plate**: `1266-proposal-a` @ `499f10cc`
+- B **field-ledger**: `1266-proposal-b` @ `e3e48394`
+- C **the-venue**: `1266-proposal-c` @ `b7933a0b`
 - （head は round ごとに更新。各 `img/proposals/round*/README.md` がその時点の対応 head を記録する）
 - 全案とも `MY_WEB_2026_DATA_SOURCE=production-readonly` の同一データ・同一素材。違いは表示層（CSS/DOM/構成）のみ。
 - 撮影条件は `README.md` と各 `manifest.json` を参照。
@@ -308,3 +308,6 @@ A の指摘は撮影時の lazy-media 未読込アーティファクトと結論
   C gallery 暖色調。ホバーで 200ms の filter transition によりフルカラーへ。
   home・portfolio・commission・/now の cover `<img>` と
   `PortfolioMediaFigure` に適用（`coverGrade` を各案 editorial 層に定義）。
+- A `499f10cc` / B `e3e48394` / C `b7933a0b`（round 8 追加）: cover grade を
+  exhibition featured plate・archive 索引サムネイル・project history 画像へ拡張
+  — `/portfolio` の公開メディア画像 graded 率 100%（DOM 実測）。

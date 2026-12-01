@@ -1,6 +1,6 @@
 # Round 8 — cover grade（実素材の加工）
 
-heads: A `3a18a79f` / B `dd7260d9` / C `a86c0153`（`1266-proposal-*`）
+heads: A `499f10cc` / B `e3e48394` / C `b7933a0b`（`1266-proposal-*`）
 
 公開カバー（作品 evidence）に各案固有の「仕上げグレード」を適用。
 home・portfolio・commission・/now の全 `PortfolioMediaFigure` / cover `<img>`
@@ -22,3 +22,12 @@ cover `<img>` の `css({ ... })` に spread。hero の `plateFrameStyle` と
 - `*-portfolio-hover.webp` — 最初の cover にホバーした状態（グレード解除の確認用）
 
 console error 0 ×3、`tsc --noEmit` / `biome` / portfolio vitest（458/456/456）グリーン。
+
+## 追加: grade の適用範囲を全公開メディアへ拡張（A `499f10cc` / B `e3e48394` / C `b7933a0b`）
+
+初回適用で漏れていた残りの cover surface を網羅:
+- `/portfolio` exhibition view の featured plate（A `PortfolioList`、B `FieldPortfolioList`、C `VenuePortfolioList`）
+- `PortfolioArchive` の facet 別コンパクト索引サムネイル（`rowThumbClassName`）
+- `PortfolioProjectHistory` のイベント画像（`imageClassName`）
+
+DOM 実測で `/portfolio` の `/media/` 画像の graded 率が A 18/18・B 44/44・C 41/41 に。

@@ -102,7 +102,7 @@ export function LinksPage({ groups }: LinksPageProps) {
 							gridTemplateColumns: { base: '1fr', lg: '7fr 5fr' },
 							gap: { base: '8', lg: '12' },
 							alignItems: 'end',
-							marginBlockStart: '8',
+							marginBlockStart: '4',
 						})}
 					>
 						<div>
@@ -110,8 +110,8 @@ export function LinksPage({ groups }: LinksPageProps) {
 							<h1
 								id="links-hero-title"
 								className={css(pageTitleFlush, {
-									marginBlockStart: '4',
-									fontSize: { base: '3xl', lg: '6xl' },
+									marginBlockStart: '3',
+									fontSize: { base: '3xl', lg: '4xl' },
 								})}
 							>
 								リンク集 / Links
@@ -130,7 +130,7 @@ export function LinksPage({ groups }: LinksPageProps) {
 							</h1>
 							<p
 								className={css(ledeSansLg, {
-									marginBlockStart: '6',
+									marginBlockStart: '4',
 									maxWidth: '36rem',
 									textWrap: 'pretty',
 								})}
@@ -139,11 +139,11 @@ export function LinksPage({ groups }: LinksPageProps) {
 								に掲載している verified channel を参照してください。
 							</p>
 						</div>
-						<div className={cx(boardFrame, css({ padding: '8', textAlign: { lg: 'center' } }))}>
+						<div className={css({ textAlign: { lg: 'end' } })}>
 							<p
 								className={css({
 									fontFamily: 'heading',
-									fontSize: { base: '6xl', lg: '8xl' },
+									fontSize: { base: '5xl', lg: '6xl' },
 									fontWeight: '800',
 									lineHeight: '1',
 									fontVariantNumeric: 'tabular-nums',
@@ -152,7 +152,7 @@ export function LinksPage({ groups }: LinksPageProps) {
 							>
 								{total}
 							</p>
-							<p className={css({ ...noteMonoSm, marginBlockStart: '3' })}>
+							<p className={css({ ...noteMonoSm, marginBlockStart: '2' })}>
 								listings · {visibleGroups.length} boards
 							</p>
 						</div>
@@ -212,7 +212,7 @@ function DirectoryBoard({ group, index }: { group: AboutLinkGroup; index: number
 	return (
 		<section
 			className={css({
-				paddingBlock: { base: '12', lg: '16' },
+				paddingBlock: { base: '5', lg: '5' },
 				paddingInline: { base: '5', lg: '10' },
 			})}
 			aria-labelledby={`links-group-${group.id}`}
@@ -225,7 +225,7 @@ function DirectoryBoard({ group, index }: { group: AboutLinkGroup; index: number
 				<h2
 					id={`links-group-${group.id}`}
 					className={css(pageTitleFlush, {
-						marginBlockStart: '2',
+						marginBlockStart: '1',
 						fontSize: { base: 'xl', lg: '2xl' },
 					})}
 				>
@@ -240,7 +240,7 @@ function DirectoryBoard({ group, index }: { group: AboutLinkGroup; index: number
 					display: 'grid',
 					gridTemplateColumns: { base: '1fr', md: 'repeat(2, 1fr)' },
 					gap: '4',
-					marginBlockStart: '8',
+					marginBlockStart: '3',
 				})}
 			>
 				{group.links.map((link) => (

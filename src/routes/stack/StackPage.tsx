@@ -81,6 +81,117 @@ const roomHead = css({
  * `data.sections` — nothing is hand-listed, so a section appended
  * later appears here without a second edit.
  */
+/**
+ * StackFlow — the request path as a gallery route (Issue #1266
+ * round 12): the spec asks for relationships/usages, not a name
+ * list, so the vitrine opens with how a request actually crosses
+ * the venue — request → edge → SSR → API → data → response, each
+ * stop a room on the path. The atlas below remains the directory.
+ */
+const FLOW_STATIONS = [
+	{ code: 'REQ', name: 'Request', role: 'browser navigation' },
+	{ code: 'EDGE', name: 'Workers', role: 'edge runtime' },
+	{ code: 'APP', name: 'Start · React', role: 'SSR + Hono API' },
+	{ code: 'DATA', name: 'D1 · R2', role: 'query + objects' },
+	{ code: 'OUT', name: 'Response', role: 'HTML · JSON · media' },
+] as const;
+
+function StackFlow() {
+	return (
+		<figure
+			className={css({
+				margin: '0 0 6',
+				padding: '4',
+				borderWidth: '1px',
+				borderStyle: 'solid',
+				borderColor: 'border.subtle',
+				background: 'bg.canvas',
+			})}
+		>
+			<figcaption className={cx(plaque, css({ margin: '0 0 3' }))}>
+				REQ PATH — request lifecycle
+			</figcaption>
+			<ol
+				className={css({
+					margin: '0',
+					padding: '0',
+					listStyle: 'none',
+					display: 'flex',
+					flexWrap: 'wrap',
+					alignItems: 'stretch',
+					gap: '2',
+				})}
+			>
+				{FLOW_STATIONS.map((station, index) => (
+					<li key={station.code} className={css({ display: 'contents' })}>
+						{index > 0 ? (
+							<span
+								aria-hidden="true"
+								className={css({
+									alignSelf: 'center',
+									fontFamily: 'mono',
+									fontSize: 'sm',
+									color: 'text.muted',
+									paddingInline: '1',
+								})}
+							>
+								→
+							</span>
+						) : null}
+						<span
+							className={css({
+								flex: '1 1 7rem',
+								minWidth: '0',
+								padding: '3',
+								borderWidth: '1px',
+								borderStyle: 'solid',
+								borderColor: 'border.subtle',
+								borderRadius: '999px',
+								background: 'bg.surface',
+							})}
+						>
+							<span
+								className={css({
+									display: 'block',
+									fontFamily: 'mono',
+									fontSize: '2xs',
+									letterSpacing: '0.14em',
+									color: 'text.muted',
+								})}
+							>
+								{station.code}
+							</span>
+							<span
+								className={css({
+									display: 'block',
+									marginBlockStart: '1',
+									fontFamily: 'heading',
+									fontSize: 'sm',
+									fontWeight: '700',
+									color: 'text.default',
+								})}
+							>
+								{station.name}
+							</span>
+							<span
+								className={css({
+									display: 'block',
+									marginBlockStart: '1',
+									fontFamily: 'mono',
+									fontSize: '2xs',
+									color: 'text.muted',
+								})}
+							>
+								{station.role}
+							</span>
+						</span>
+					</li>
+				))}
+			</ol>
+		</figure>
+	);
+}
+
 function StackAtlas({ sections }: { readonly sections: readonly StackSectionView[] }) {
 	return (
 		<ol
@@ -228,6 +339,7 @@ export function StackPage({ data }: { data: StackPageData }) {
 						<p className={cx(plaque, css({ margin: '0 0 4' }))}>
 							TOOL WALL — {sections.length} BENCHES
 						</p>
+						<StackFlow />
 						<StackAtlas sections={sections} />
 					</div>
 					<Grid

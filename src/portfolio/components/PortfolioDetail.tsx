@@ -154,7 +154,7 @@ const heroSectionStyle = /*#__PURE__*/ css({
 	borderBottomWidth: '1px',
 	borderBottomStyle: 'solid',
 	borderBottomColor: 'border.subtle',
-	paddingBlock: { base: '12', lg: '16' },
+	paddingBlock: { base: '12', lg: '12' },
 });
 
 const heroTitleStyle = /*#__PURE__*/ css({
@@ -179,7 +179,7 @@ const heroTitleEnStyle = /*#__PURE__*/ css({
 
 const heroPlateWrapStyle = /*#__PURE__*/ css({
 	position: 'relative',
-	marginTop: '10',
+	marginTop: '6',
 });
 
 const heroMeltyStyle = /*#__PURE__*/ css({
@@ -430,7 +430,14 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 									    dead region, not a composition. Proposal A
 									    frames the media column as the hero plate. */}
 									{cover !== null || video !== null ? (
-										<div className={css(vStackGap6)}>
+										<div
+											className={css({
+												display: 'grid',
+												gridTemplateColumns: { base: '1fr', lg: 'minmax(0, 7fr) minmax(0, 5fr)' },
+												gap: '6',
+												alignItems: 'start',
+											})}
+										>
 											{/* agy re-review (#1278): a tall portrait cover left
 											    the whole lower third of the split empty beside
 											    the short copy block. `alignSelf: center` shares
@@ -481,7 +488,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 													</p>
 												) : null}
 											</div>
-											<div className={css(vStackGap6)}>
+											<div className={css({ ...vStackGap6, order: { lg: -1 } })}>
 												<div ref={plateParallaxRef} className={heroPlateWrapStyle}>
 													{cover ? (
 														<SpatialPlate

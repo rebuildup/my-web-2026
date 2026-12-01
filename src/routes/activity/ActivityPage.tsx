@@ -8,6 +8,7 @@ import {
 	type ActivityPageModel,
 	type ActivityTimeline,
 	type ActivityTimelineItem,
+	type ActivityTimelineKind,
 } from '../../activity/contract';
 import { Button } from '../../editorial/primitives/Button';
 import { Disclosure } from '../../editorial/primitives/Disclosure';
@@ -159,6 +160,145 @@ function yearRange(timeline: ActivityTimeline): string {
 	const first = years[0];
 	const last = years[years.length - 1];
 	return first === last ? first : `${first}—${last.slice(2)}`;
+}
+
+/**
+ * ChronologyRule — the whole archive on one printed rule (Issue
+ * #1266 round 19). Every record's recorded `at` is plotted at its
+ * proportional position between the first record and the
+ * observation date; the mark's colour carries the kind. This is
+ * the shape of the record before any year is opened — the same
+ * items the archive lists, never a re-derived statistic.
+ */
+const KIND_VAR: Readonly<Record<ActivityTimelineKind, string>> = {
+	release: 'var(--colors-accent-field-code)',
+	article: 'var(--colors-accent-field-writing)',
+	work: 'var(--colors-accent-field-design)',
+};
+
+const KIND_ORDER: readonly ActivityTimelineKind[] = ['release', 'article', 'work'];
+
+function ChronologyRule({
+	items,
+	observedAt,
+}: {
+	items: readonly ActivityTimelineItem[];
+	observedAt: string;
+}) {
+	const pts = items
+		.map((item) => ({ item, t: Date.parse(item.at) }))
+		.filter((p) => !Number.isNaN(p.t))
+		.sort((a, b) => a.t - b.t);
+	if (pts.length < 2) return null;
+	const t0 = pts[0].t;
+	const genT = Date.parse(observedAt);
+	const t1 = Math.max(pts[pts.length - 1].t, Number.isNaN(genT) ? 0 : genT);
+	const span = Math.max(1, t1 - t0);
+	const pct = (t: number) => Math.min(99.4, Math.max(0.6, ((t - t0) / span) * 100));
+	const yearTicks = [...new Set(pts.map((p) => new Date(p.t).getUTCFullYear()))].sort(
+		(a, b) => a - b,
+	);
+	return (
+		<div className={css({ paddingBlockStart: '12', paddingBlockEnd: '4' })}>
+			<div className={css({ position: 'relative', height: '104px' })}>
+				{yearTicks.map((y) => {
+					const first = Date.UTC(y, 0, 1);
+					if (first < t0 || first > t1) return null;
+					return (
+						<span
+							key={y}
+							className={css({
+								...noteMonoSm,
+								position: 'absolute',
+								top: '0',
+								left: `${pct(first)}%`,
+								transform: 'translateX(-50%)',
+							})}
+						>
+							{y}
+						</span>
+					);
+				})}
+				<div
+					className={css({
+						position: 'absolute',
+						left: '0',
+						right: '0',
+						bottom: '10px',
+						borderTopWidth: '1px',
+						borderTopStyle: 'solid',
+						borderTopColor: 'border.strong',
+					})}
+				/>
+				{pts.map(({ item, t }) => (
+					<span
+						key={item.id}
+						title={`${item.at.slice(0, 10)} — ${item.title}`}
+						style={{ background: KIND_VAR[item.kind] }}
+						className={css({
+							position: 'absolute',
+							bottom: '10px',
+							left: `${pct(t)}%`,
+							width: '8px',
+							height: '8px',
+							transform: 'translateX(-50%) rotate(45deg)',
+						})}
+					/>
+				))}
+				{!Number.isNaN(genT) && genT >= t0 && genT <= t1 ? (
+					<span
+						className={css({
+							position: 'absolute',
+							bottom: '10px',
+							left: `${pct(genT)}%`,
+							width: '1px',
+							height: '72px',
+							background: 'border.strong',
+						})}
+					/>
+				) : null}
+			</div>
+			<div
+				className={css({
+					display: 'flex',
+					flexWrap: 'wrap',
+					gap: '6',
+					alignItems: 'center',
+					borderTopWidth: '1px',
+					borderTopStyle: 'solid',
+					borderTopColor: 'border.subtle',
+					paddingBlockStart: '3',
+				})}
+			>
+				{KIND_ORDER.map((kind) => (
+					<span
+						key={kind}
+						className={css({
+							...noteMonoSm,
+							display: 'inline-flex',
+							alignItems: 'center',
+							gap: '2',
+						})}
+					>
+						<span
+							aria-hidden="true"
+							style={{ background: KIND_VAR[kind] }}
+							className={css({
+								display: 'inline-block',
+								width: '7px',
+								height: '7px',
+								transform: 'rotate(45deg)',
+							})}
+						/>
+						{ACTIVITY_KIND_LABELS_JA[kind]}
+					</span>
+				))}
+				<span className={css({ ...noteMonoSm, marginInlineStart: 'auto', color: 'text.muted' })}>
+					{pts[0].item.at.slice(0, 10)} — OBS {observedAt.slice(0, 10)}
+				</span>
+			</div>
+		</div>
+	);
 }
 
 function groupByYear(items: readonly ActivityTimelineItem[]): [string, ActivityTimelineItem[]][] {
@@ -336,6 +476,47 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 									</p>
 								</div>
 								<YearIndex years={years} />
+							</div>
+						</SpatialReveal>
+					</section>
+
+					{/* SPREAD 01c — the whole record on one rule: every
+					    item's recorded date plotted between the first
+					    record and the observation date. */}
+					<section className={spread} aria-labelledby="activity-chronology-heading">
+						<span className={spreadTag}>SP.01c / CHRONOLOGY</span>
+						<SpatialReveal>
+							<div
+								className={css({
+									display: 'grid',
+									gridTemplateColumns: { base: '1fr', lg: '4fr 8fr' },
+									gap: { base: '8', lg: '12' },
+									alignItems: 'start',
+								})}
+							>
+								<div>
+									<p className={css({ ...noteMonoSm, margin: '0' })}>ONE RULE</p>
+									<h2
+										id="activity-chronology-heading"
+										className={css(pageTitleFlush, {
+											marginBlockStart: '3',
+											fontSize: { base: '2xl', lg: '4xl' },
+										})}
+									>
+										通しの年表
+									</h2>
+									<p
+										className={css({
+											...bodySansMdReset,
+											marginBlockStart: '4',
+											color: 'text.muted',
+											maxWidth: '30rem',
+										})}
+									>
+										全記録を一つの罫に並べました。菱形の色が記録の種類、位置が記録日、右端の縦罫が観測日です。各年の内訳は下のアーカイブを開くと読めます。
+									</p>
+								</div>
+								<ChronologyRule items={timeline.items} observedAt={timeline.generatedAt} />
 							</div>
 						</SpatialReveal>
 					</section>

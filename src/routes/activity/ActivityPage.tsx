@@ -176,6 +176,20 @@ const KIND_VAR: Readonly<Record<ActivityTimelineKind, string>> = {
 	work: 'var(--colors-accent-field-design)',
 };
 
+/**
+ * Kind is carried by FORM as well as colour — the archive is mostly
+ * `work` records, so hue alone leaves the strip reading monochrome.
+ * Diamond = release, circle = article, square = work: the same
+ * registration-mark grammar the plates use.
+ */
+const KIND_FORM: Readonly<
+	Record<ActivityTimelineKind, { transform: string; borderRadius?: string }>
+> = {
+	release: { transform: 'rotate(45deg)' },
+	article: { transform: '', borderRadius: '50%' },
+	work: { transform: '' },
+};
+
 const KIND_ORDER: readonly ActivityTimelineKind[] = ['release', 'article', 'work'];
 
 function ChronologyRule({
@@ -234,13 +248,17 @@ function ChronologyRule({
 					<span
 						key={item.id}
 						title={`${item.at.slice(0, 10)} — ${item.title}`}
-						style={{ left: `${pct(t)}%`, background: KIND_VAR[item.kind] }}
+						style={{
+							left: `${pct(t)}%`,
+							background: KIND_VAR[item.kind],
+							transform: `translateX(-50%) ${KIND_FORM[item.kind].transform}`,
+							borderRadius: KIND_FORM[item.kind].borderRadius,
+						}}
 						className={css({
 							position: 'absolute',
 							bottom: '10px',
 							width: '8px',
 							height: '8px',
-							transform: 'translateX(-50%) rotate(45deg)',
 						})}
 					/>
 				))}
@@ -281,12 +299,15 @@ function ChronologyRule({
 					>
 						<span
 							aria-hidden="true"
-							style={{ background: KIND_VAR[kind] }}
+							style={{
+								background: KIND_VAR[kind],
+								transform: KIND_FORM[kind].transform || undefined,
+								borderRadius: KIND_FORM[kind].borderRadius,
+							}}
 							className={css({
 								display: 'inline-block',
 								width: '7px',
 								height: '7px',
-								transform: 'rotate(45deg)',
 							})}
 						/>
 						{ACTIVITY_KIND_LABELS_JA[kind]}

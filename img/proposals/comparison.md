@@ -173,13 +173,17 @@ PageSection 積層から案別の空間構成へ再制作（シェルのステ�
   案別文法で実現）。年セクションに id + scroll-margin を付与し、
   closed `<details>` 内への fragment が届かない問題を onClick で
   archive を open してから遷移する方式で解消（3案共通）。
+- **B /activity hydration 欠陥の修正**: selected-work カードの
+  外側 `<a>` が WorkThumb 内側の `<a>` を内包する不正 HTML
+  （React hydration error）を、サムネイルを非リンク画像化して解消
+  （`19922976`）。A/C は同パターンなし（article + 兄弟アンカー構成）。
 - **MeltyActor サイズ指定の修正**: `className` の width/height は
   inline style（width/height props）に常に負ける dead CSS だったため、
   意図したサイズを props へ移し dead 宣言を除去（3案共通）。
   A はさらに `/portfolio/[slug]` の cover plate にも resident を追加
   （B/C は既に detail に配置済み）。
 
-head: A `437cc23f` / B `7bc85ce4` / C `e9f113e5`。
+head: A `437cc23f` / B `19922976` / C `e9f113e5`。
 typecheck / biome クリーン、contact page.test 13件パス（A）。
 `round5/` に変更面（/contact・/activity、desktop light first-view +
 full-page、12枚）に加え、変更面の状態別 first-view（dark 6・reduced-motion 6・mobile 6）を追加収録。無料 VL モデル

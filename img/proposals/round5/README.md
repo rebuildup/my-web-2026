@@ -11,7 +11,7 @@ Heads at capture time (2026-12-01 (recaptured after MeltyActor prop-sizing fix))
 | proposal | branch | head |
 |---|---|---|
 | poster-plate | `1266-proposal-a` | `437cc23f` |
-| field-ledger | `1266-proposal-b` | `7bc85ce4` |
+| field-ledger | `1266-proposal-b` | `19922976` |
 | the-venue | `1266-proposal-c` | `e9f113e5` |
 
 Files: `{a,b,c}-{contact,activity}-{fv,full}.webp` (12 files) plus

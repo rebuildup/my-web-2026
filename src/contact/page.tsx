@@ -147,7 +147,7 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 								現在 re-verified な連絡手段は {channels.length} 件です。各 channel
 								は用途別にラベル付けし、最終確認から時間が経過したものには要再検証の注記を付けています。掲載されていない手段(メール直送・フォームなど)は現在公開していません。
 							</p>
-							<div className={css({ marginBlockStart: '8' })}>
+							<div className={css({ marginBlockStart: '5' })}>
 								{/* the directory's direct line — the lead channel's
 						    address as the desk's displayed object, not a
 						    count. The count drops to marginalia. */}
@@ -214,7 +214,7 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 									</div>
 								)}
 							</div>
-							<div className={css({ marginBlockStart: '8' })}>
+							<div className={css({ marginBlockStart: '5' })}>
 								<p
 									className={css({
 										...bodySansMdReset,

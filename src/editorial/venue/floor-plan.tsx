@@ -157,7 +157,7 @@ function VenuePlanDrawing({
 							x={PLAN_CORRIDOR + 7}
 							y={y + PLAN_ROOM_HEIGHT / 2 + 2.5}
 							fontFamily="var(--fonts-mono)"
-							fontSize="4.5"
+							fontSize="5"
 							letterSpacing="0.8"
 							fill={isActive ? 'var(--colors-text-default)' : 'var(--colors-text-muted)'}
 						>
@@ -167,7 +167,7 @@ function VenuePlanDrawing({
 							x={PLAN_CORRIDOR + w - 4}
 							y={y + PLAN_ROOM_HEIGHT / 2 + 2.5}
 							fontFamily="var(--fonts-mono)"
-							fontSize="3.5"
+							fontSize="4"
 							textAnchor="end"
 							fill="var(--colors-text-muted)"
 						>

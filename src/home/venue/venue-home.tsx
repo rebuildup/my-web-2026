@@ -13,7 +13,6 @@ import { focusRing } from '../../editorial/primitives/shared-styles';
 import {
 	MeltyActor,
 	PosterRing,
-	PosterSun,
 	SpatialReveal,
 	SpatialTicker,
 	useSpatialScrub,
@@ -403,10 +402,7 @@ export function VenueHome({ data, works, locale, timeZone }: VenueHomeProps) {
 							</span>
 						</div>
 						<div ref={decoRef} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
-							<PosterSun
-								className={css({ position: 'absolute', right: '-6%', top: '6%', opacity: 0.3 })}
-							/>
-							<PosterRing className={css({ position: 'absolute', right: '6%', top: '34%' })} />
+							<PosterRing className={css({ position: 'absolute', right: '6%', top: '20%' })} />
 						</div>
 						<PageSection rhythm="hero" labelledBy="venue-hero-title" name="lobby">
 							<Container>

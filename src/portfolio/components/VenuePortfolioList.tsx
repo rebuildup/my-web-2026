@@ -227,14 +227,13 @@ export function VenuePortfolioList({
 										href={`/portfolio/${featured[0].slug}`}
 										className={css({
 											display: 'flex',
-											alignItems: 'center',
-											gap: '4',
-											marginBlockStart: '4',
-											padding: '2',
+											alignItems: 'stretch',
+											gap: '0',
+											marginBlockStart: '5',
+											maxWidth: '560px',
 											borderWidth: '1px',
 											borderStyle: 'solid',
 											borderColor: 'border.subtle',
-											borderRadius: '999px',
 											background: 'bg.surface',
 											textDecoration: 'none',
 											color: 'inherit',
@@ -250,15 +249,23 @@ export function VenuePortfolioList({
 											className={css({
 												...coverGrade,
 												display: 'block',
-												width: '6rem',
+												width: '15rem',
 												height: 'auto',
 												aspectRatio: '4 / 3',
 												objectFit: 'cover',
-												borderRadius: '999px',
 												flexShrink: '0',
 											})}
 										/>
-										<span className={css({ minWidth: '0' })}>
+										<span
+											className={css({
+												display: 'flex',
+												flexDirection: 'column',
+												justifyContent: 'center',
+												gap: '1',
+												padding: '3',
+												minWidth: '0',
+											})}
+										>
 											<span
 												className={css({
 													display: 'block',
@@ -276,13 +283,27 @@ export function VenuePortfolioList({
 													display: 'block',
 													marginBlockStart: '1',
 													fontFamily: 'heading',
-													fontSize: 'sm',
+													fontSize: 'md',
 													fontWeight: '700',
+													lineHeight: '1.35',
 													color: 'text.default',
 												})}
 											>
 												{featured[0].title}
 											</span>
+											{workMeta(featured[0]) ? (
+												<span
+													className={css({
+														display: 'block',
+														marginBlockStart: '1',
+														fontFamily: 'mono',
+														fontSize: 'xs',
+														color: 'text.muted',
+													})}
+												>
+													{workMeta(featured[0])}
+												</span>
+											) : null}
 										</span>
 									</a>
 								) : null}

@@ -9,7 +9,7 @@
 - baseline: `1266v3` @ `60f4018d`（比較基準。最新統合を意味しない）
 - A **poster-plate**: `1266-proposal-a` @ `7f5ead9e`
 - B **field-ledger**: `1266-proposal-b` @ `6e8a3976`
-- C **the-venue**: `1266-proposal-c` @ `37380192`
+- C **the-venue**: `1266-proposal-c` @ `bf01be68`
 - （head は round ごとに更新。各 `img/proposals/round*/README.md` がその時点の対応 head を記録する）
 - 全案とも `MY_WEB_2026_DATA_SOURCE=production-readonly` の同一データ・同一素材。違いは表示層（CSS/DOM/構成）のみ。
 - 撮影条件は `README.md` と各 `manifest.json` を参照。
@@ -714,3 +714,26 @@ VL 再確認: B 7（作品識別可能に）。C は consent modal が上部を
 カード全体が fold 内に入った。
 
 `round27/` 3 webp。
+
+## 追加30: /now first-view VL → C focus vitrine を lobby hero へ（round 28）
+
+/now first-view VL（A 5 / B 8 / C 2）— C の「In focus」節が Archive
+room 内 y≈4589 に埋没していたのが最大減点。A は DOM 実測で既に
+hero 内（focus heading y466 / first card y677–881、fold 内）と確認、
+B は 8 点で対応不要。
+
+- C `bf01be68`: hasFocus vitrine（CURRENT EXHIBITION / いまの焦点 /
+  NowFocusGrid）を Archive room から Lobby header（h1 直下）へ移動、
+  Archive 側の重複を削除。lobby padding を段階的に圧縮
+  （outer 24→20 / inner 14→10 / vitrine 8→4 / h1 mt 4→2 /
+  grid mt 8→5）し vitrine lede を短縮。
+- 実測（1440×900）: focus heading y935→**y729**、first focus card
+  top → **y902**（fold 端）。scrollW=1440 で overflow 無し。
+- C vitest 54/54・tsc clean。
+
+VL 再レビュー（mistral-large-4）: **5/10**（2 から改善）。focus 節
+ヘッダが first viewport に完全収容。残減点は consent band
+（Issue #1374 contractual、文書化済み）と fixed VenuePlan の
+レイヤリング（C の意図的 chrome）が主因。
+
+`round28/` a-now-fv / c-now-fv（png+webp）。

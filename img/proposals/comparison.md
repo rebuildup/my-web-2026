@@ -8,8 +8,8 @@
 
 - baseline: `1266v3` @ `60f4018d`（比較基準。最新統合を意味しない）
 - A **poster-plate**: `1266-proposal-a` @ `7f5ead9e`
-- B **field-ledger**: `1266-proposal-b` @ `42a86695`
-- C **the-venue**: `1266-proposal-c` @ `4b31db5c`
+- B **field-ledger**: `1266-proposal-b` @ `6e8a3976`
+- C **the-venue**: `1266-proposal-c` @ `37380192`
 - （head は round ごとに更新。各 `img/proposals/round*/README.md` がその時点の対応 head を記録する）
 - 全案とも `MY_WEB_2026_DATA_SOURCE=production-readonly` の同一データ・同一素材。違いは表示層（CSS/DOM/構成）のみ。
 - 撮影条件は `README.md` と各 `manifest.json` を参照。
@@ -693,3 +693,24 @@ A/C の指摘（collage の anchor・ARTIFACTS watermark・floor-plan bleed）�
 フィールド文法の意図的装飾。
 
 `round26/` 3 webp（home fv）。
+
+## 追加29: /portfolio comparative VL → featured specimen を fold 内へ（round 27）
+
+/portfolio first-view の比較 VL（A 6.5 / B 5.0 / C 5.5）— 「作品が
+fold 上で識別できない」が3案共通の最大減点。DOM 実測で B/C は
+featured カードが y792–930 にあり fold 下端を跨いでいたことを確認
+（lede + facet filter が先に垂直を消費）。
+
+- B `6e8a3976` / C `37380192`: specimen strip を h1 直下へ移動
+  （lede・facet filter はその下へ）。strip の margin/padding/thumb を
+  微調整し、カード全体が fold 内に収まるようにした。
+  実測: B y776–876 / C y804–894（viewport 900）。
+- A は既に featured plate が y462–700 で fold 内（eager load、
+  title+featured meta 付き）— VL の「色ブロック」指摘は facet
+  chips の誤読。
+
+VL 再確認: B 7（作品識別可能に）。C は consent modal が上部を
+占める contractual trade-off（Issue #1374）を差し引いても featured
+カード全体が fold 内に入った。
+
+`round27/` 3 webp。

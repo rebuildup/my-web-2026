@@ -74,9 +74,6 @@ const nameEnClassName = css({
 
 const sheetTag = css({
 	...noteMonoSm,
-	position: { base: 'static', lg: 'absolute' },
-	top: '5',
-	insetInlineEnd: '5',
 	letterSpacing: '0.18em',
 });
 
@@ -145,7 +142,23 @@ export function AboutHero({ identity }: { identity: AboutPageData['identity'] })
 					{/* SHT.00 — the dossier: name as the record's
 						    subject line, role/lead as spec rows. */}
 					<div className={dossier}>
-						<span className={sheetTag}>SHT.00 / DOSSIER</span>
+						<div
+							className={css({
+								display: 'flex',
+								justifyContent: 'space-between',
+								alignItems: 'baseline',
+								gap: '4',
+								padding: '3 5',
+								borderBottomWidth: '1px',
+								borderBottomStyle: 'solid',
+								borderBottomColor: 'border.subtle',
+							})}
+						>
+							<span className={sheetTag}>SHT.00 / DOSSIER</span>
+							<span className={css({ ...noteMonoSm, color: 'text.muted' })}>
+								SUBJECT — PERSONNEL RECORD · PAGE 1/1
+							</span>
+						</div>
 						<div className={css({ padding: { base: '8', lg: '10' } })}>
 							<h1 id="about-hero-title" className={css({ margin: '0' })}>
 								<span className={nameJaClassName} lang={nameJa ? 'ja' : undefined}>
@@ -180,7 +193,15 @@ export function AboutHero({ identity }: { identity: AboutPageData['identity'] })
 							<p
 								className={cx(
 									readout,
-									css({ ...noteMonoSm, margin: '6 0 0', color: 'text.muted' }),
+									css({
+										...noteMonoSm,
+										margin: '6 0 0',
+										paddingBlockStart: '4',
+										borderTopWidth: '1px',
+										borderTopStyle: 'solid',
+										borderTopColor: 'border.subtle',
+										color: 'text.muted',
+									}),
 								)}
 							>
 								READOUT — {NARRATIVE_ORDER.length} STATIONS LOGGED

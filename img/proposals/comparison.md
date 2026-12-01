@@ -7,9 +7,9 @@
 ## 0. 比較条件
 
 - baseline: `1266v3` @ `60f4018d`（比較基準。最新統合を意味しない）
-- A **poster-plate**: `1266-proposal-a` @ `e3395c85`
-- B **field-ledger**: `1266-proposal-b` @ `7cad78e1`
-- C **the-venue**: `1266-proposal-c` @ `bca76714`
+- A **poster-plate**: `1266-proposal-a` @ `bd31a12c`
+- B **field-ledger**: `1266-proposal-b` @ `d19407f5`
+- C **the-venue**: `1266-proposal-c` @ `4a31886c`
 - （head は round ごとに更新。各 `img/proposals/round*/README.md` がその時点の対応 head を記録する）
 - 全案とも `MY_WEB_2026_DATA_SOURCE=production-readonly` の同一データ・同一素材。違いは表示層（CSS/DOM/構成）のみ。
 - 撮影条件は `README.md` と各 `manifest.json` を参照。
@@ -605,3 +605,23 @@ round 22 hero の VL first-view 再レビュー（A 6→7 / B 6 / C 5→7）を�
   契約上の要件。存在自体は仕様、サイズのみ評価対象とした
 
 `round23/` 3 webp + README 追加。
+
+## 追加25: /activity VL full-page → kind の形状符号化（round 24）
+
+/activity 全頁 VL レビュー（A 6 / B 7 / C 6）で全案共通の実質的指摘:
+chronology strip がほぼ単色に見える（74件中 ~97% が work kind のため
+3色相の区別が実質検証不能）。
+
+- A `bd31a12c`: registration mark 文法で ◆ release / ● article / ■ work
+- B `d19407f5`: survey marker で ▲ / ▮ stake / ◆ diamond
+- C `4a31886c`: vitrine plinth で round / square / diamond
+
+いずれも色＋形の二重符号化（色覚多様性にも有効）。凡例 swatch も同形に統一。
+
+偽陽性（DOM 実測で棄却）: 「76 vs 74 件」のカウント矛盾（実際は全箇所 74）、
+C の「clipped floating panel」（fixed VenuePlan の fullPage スクショ artifact）、
+「unloaded images」（lazy-load artifact、failed request 0）、「NEXT/PREV」
+（EXIT door-plate の aria-hidden 装飾 marginalium）、「30d window vs 年軸」
+（別指標の正直な併記）、A の右端 flush type（意図的 full-bleed）。
+
+`round24/` 3 webp（strip close-up）+ `reviews/round24/` full-page 証跡。

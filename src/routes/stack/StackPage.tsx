@@ -83,7 +83,7 @@ const FLOW_STATIONS = [
 		code: 'APP',
 		name: 'Start · React',
 		role: 'SSR + Hono API',
-		cargo: ['tanstack-start', 'react', 'hono'],
+		cargo: ['tanstack-start', 'hono'],
 	},
 	{
 		code: 'DATA',
@@ -141,7 +141,8 @@ function StackFlow({ sections }: { readonly sections: readonly StackSectionView[
 										alignSelf: 'center',
 										fontFamily: 'mono',
 										fontSize: 'sm',
-										color: 'text.muted',
+										fontWeight: '700',
+										color: 'text.default',
 										paddingInline: '1',
 									})}
 								>

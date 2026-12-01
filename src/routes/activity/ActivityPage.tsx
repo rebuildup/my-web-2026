@@ -179,7 +179,7 @@ function MonthStrip({
 				display: 'grid',
 				gridTemplateColumns: 'repeat(12, 1fr)',
 				gap: '1px',
-				height: '0.5rem',
+				height: '1.25rem',
 				borderWidth: '1px',
 				borderStyle: 'solid',
 				borderColor: 'border.subtle',

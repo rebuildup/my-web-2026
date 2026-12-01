@@ -89,7 +89,7 @@ def vitals():
     b.append(T(400, 34, 'CONTRIBUTIONS', 11, MUT2, 700, ls=1.2))
     b.append(T(400, 88, '40,187', 46, INK, 800, ls=-1.5))
     b.append(T(542, 88, 'all time', 15, MUT, 500))
-    b.append(T(400, 116, 'GitHub rank B+ · top 40% of contributors', 12, MUT))
+    b.append(T(400, 116, 'rank B+ · top 40% · all-time model inputs', 12, MUT))
     # group separator (real boundary: two metric clusters)
     b.append(LN(392, 20, 392, 140, LINE, 1, 0.8))
     # detail row: 4 counts, uniform style
@@ -150,7 +150,7 @@ def activity():
     for name, c, pr in rows:
         private = name == 'Private repos'
         rollup = name.startswith('Other')
-        b.append(T(namex, y + 4, name + (' · private' if private else ''),
+        b.append(T(namex, y + 4, name,
                    13, MUT if (rollup or private) else INK, 600 if not (rollup or private) else 500))
         bw = barw * c / maxc
         b.append(R(barx, y - 9, barw, 10, rx=5, fill=TRACK))

@@ -78,7 +78,7 @@ def vitals():
     b.append(T(420, 56, 'CONTRIBUTIONS', 12, MUT2, 700, ls=1.4))
     b.append(T(420, 128, '40,187', 64, INK, 800, ls=-2))
     b.append(T(634, 128, 'all time', 18, MUT, 500))
-    b.append(T(420, 168, 'GitHub rank B+ · top 40% of contributors', 12, MUT))
+    b.append(T(420, 168, 'rank B+ · top 40% · all-time model inputs', 12, MUT))
     # detail counts as one quiet line, no separators
     b.append(T(24, 208, '26,974 commits · 6,709 PRs · 5,834 issues · 179 stars on owned repos', 14, INK, 600))
     b.append(T(776, 208, '28 contributed repos · 53,555 stars across them', 11, FAINT, anchor='end'))
@@ -127,7 +127,7 @@ def activity():
     maxc = 2900; y = 56
     for name, c, pr in rows:
         private = name == 'Private repos'; rollup = name.startswith('Other')
-        b.append(T(24, y + 5, name + (' · private' if private else ''),
+        b.append(T(24, y + 5, name,
                    14, MUT if (rollup or private) else INK, 600 if not (rollup or private) else 500))
         bw = 340 * c / maxc
         b.append(R(210, y - 10, 340, 12, rx=6, fill=TRACK))

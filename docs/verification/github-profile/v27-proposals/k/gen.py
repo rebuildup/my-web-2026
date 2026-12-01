@@ -74,7 +74,7 @@ def vitals():
     # ledger: label column | value column, one row per metric
     rows = [
         ('streak',       '210 days',            'consecutive days with commits'),
-        ('contributions','40,187 all time',     'github rank b+ · top 40% of contributors'),
+        ('contributions','40,187 all time',     'rank b+ · top 40% · all-time inputs'),
         ('commits',      '26,974',              ''),
         ('prs',          '6,709',               ''),
         ('issues',       '5,834',               ''),

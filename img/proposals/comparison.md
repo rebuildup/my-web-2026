@@ -1127,3 +1127,14 @@ B about 6 / B port（採点行欠落・指摘のみ）/ C port / C contact。
 - 「解析の設定: 無効」= 契約上の consent band（#1374）
 - 「PIECE 01 重なり」= fixed VenuePlan chrome、本文との
   水平離隔は desktop 実測済み
+
+## 追加54: 残存 stale 動画12本の現行 head 再収録（round 44c）
+
+動画タイムスタンプ監査で `home` / `design-system` / `tools` /
+`tools-interaction` の各3本（計12本）が 2026-11-30 収録のまま
+残り、Dec 1 の home 再構成（B `42a86695`・C `ce927c65`・
+A `5d075c0c` 等）と design-system/tools 改訂を反映していない
+ことが判明。全12本を現行 head で再収録（tools-interaction は
+`/tools/color-palette` カードの hover→iframe 起動→戻るを再現）。
+これで videos/ 59本中 baseline 2本を除く57本が現行 head と一致。
+対応 head: A `86b3f74a` / B `729b5a99` / C `ca7059eb`。

@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { type ReactNode, useRef } from 'react';
 import { css, cx } from '../../styled-system/css';
 import { Button } from '../editorial/primitives/Button';
 import { Container } from '../editorial/primitives/Container';
@@ -271,7 +271,9 @@ const mastheadLinkStyle = /*#__PURE__*/ css({
 
 const heroSectionStyle = /*#__PURE__*/ css({
 	position: 'relative',
-	overflow: 'visible',
+	// The plate field bleeds off the right edge by design — clip at
+	// the section box so the bleed reads as a crop, not a scrollbar.
+	overflow: 'clip',
 	minHeight: { base: 'auto', lg: '100svh' },
 	borderBottomWidth: '1px',
 	borderBottomStyle: 'solid',
@@ -321,28 +323,63 @@ const ctaRowStyle = /*#__PURE__*/ css({
 	flexWrap: 'wrap',
 });
 
-/** Evidence grid — the plates of S.01. */
-const evidenceGridStyle = /*#__PURE__*/ css({
-	display: 'grid',
-	gridTemplateColumns: { base: 'repeat(2, 1fr)', lg: 'repeat(4, 1fr)' },
-	gap: { base: '4', lg: '7' },
-	marginTop: '14',
-});
+/**
+ * The hang — the evidence wall's asymmetric placement (Issue #1266
+ * round 4). A salon hang, not a card grid: the lead plate takes
+ * seven columns at letterbox crop, a portrait plate hangs beside
+ * it dropped by a full column, and the remaining plates stagger
+ * on their own depth planes. Index → placement is fixed so the
+ * composition is authored, not computed.
+ */
+const HANG_PLACEMENT: readonly {
+	gridColumn: { base: string; lg: string };
+	aspect: string;
+	marginTop?: { base: string; lg: string };
+	depth: number;
+}[] = [
+	{ gridColumn: { base: '1 / -1', lg: '1 / 8' }, aspect: '16 / 10', depth: -50 },
+	{
+		gridColumn: { base: '1 / -1', lg: '9 / 13' },
+		aspect: '3 / 4',
+		marginTop: { base: '0', lg: '12rem' },
+		depth: 60,
+	},
+	{ gridColumn: { base: '1 / -1', lg: '1 / 5' }, aspect: '4 / 3', depth: 30 },
+	{
+		gridColumn: { base: '1 / -1', lg: '5 / 9' },
+		aspect: '4 / 3',
+		marginTop: { base: '0', lg: '5rem' },
+		depth: -30,
+	},
+	{
+		gridColumn: { base: '1 / -1', lg: '9 / 13' },
+		aspect: '4 / 3',
+		marginTop: { base: '0', lg: '11rem' },
+		depth: 70,
+	},
+	{ gridColumn: { base: '1 / -1', lg: '1 / 7' }, aspect: '16 / 9', depth: -60 },
+	{
+		gridColumn: { base: '1 / -1', lg: '7 / 13' },
+		aspect: '16 / 9',
+		marginTop: { base: '0', lg: '4rem' },
+		depth: 40,
+	},
+	{ gridColumn: { base: '1 / -1', lg: '4 / 10' }, aspect: '21 / 9', depth: -40 },
+];
 
-const evidenceWideStyle = /*#__PURE__*/ css({
-	gridColumn: { base: 'span 2', lg: 'span 2' },
+const hangGridStyle = /*#__PURE__*/ css({
+	display: 'grid',
+	gridTemplateColumns: { base: '1fr', lg: 'repeat(12, 1fr)' },
+	gap: { base: '5', lg: '8' },
+	marginTop: '14',
+	alignItems: 'start',
 });
 
 const plateImgStyle = /*#__PURE__*/ css({
 	display: 'block',
 	width: '100%',
-	aspectRatio: '2 / 1',
 	objectFit: 'cover',
 	backgroundColor: 'bg.subtle',
-});
-
-const plateImgWideStyle = /*#__PURE__*/ css({
-	aspectRatio: '7 / 2',
 });
 
 /** Tools specimen strip — S.03. */
@@ -480,11 +517,43 @@ function usePosterParallax(distancePx: number) {
 	return ref;
 }
 
+/**
+ * PlateDrift — a scroll-scrubbed translate layer for the plate
+ * field (Issue #1266 round 4). Every plate sits on its own depth
+ * plane: nearer plates travel farther against the scroll, so the
+ * hang reads as a room the visitor moves through rather than a
+ * list that slides past. `baseTransform` composes the plate's
+ * resting rotation/offset with the scrubbed drift — the element's
+ * resting styles ARE the mid-scroll composition, and reduced
+ * motion keeps exactly that (the subscriber never registers).
+ */
+function PlateDrift({
+	distancePx,
+	baseTransform = '',
+	className,
+	children,
+}: {
+	distancePx: number;
+	baseTransform?: string;
+	className?: string;
+	children?: ReactNode;
+}) {
+	const ref = useRef<HTMLDivElement | null>(null);
+	useSpatialScrub(ref, (progress) => {
+		const el = ref.current;
+		if (el) el.style.transform = `${baseTransform} translateY(${(progress - 0.5) * distancePx}px)`;
+	});
+	return (
+		<div ref={ref} className={className} style={{ transform: baseTransform || undefined }}>
+			{children}
+		</div>
+	);
+}
+
 function HeroSection({ data }: { data: HomePageData }) {
 	const works = data.works ?? [];
 	const bleed = works[0];
 	const sunRef = usePosterParallax(-70);
-	const bleedRef = usePosterParallax(50);
 	const tickerItems = [
 		...works.map((w) => w.title),
 		...(data.tools ?? []).map((t) => t.name),
@@ -534,7 +603,16 @@ function HeroSection({ data }: { data: HomePageData }) {
 				<SiteMark className={css({ height: { base: '16', lg: '30' }, width: 'auto' })} />
 				<span className={css({ srOnly: true })}>my-web-2026</span>
 			</h1>
-			<div className={posterWrapStyle} style={{ paddingBottom: '16' }}>
+			<div
+				className={cx(
+					posterWrapStyle,
+					// The plate field owns the right half of the cover —
+					// the statement column stops short of it so no glyph
+					// ever runs under a plate.
+					css({ maxWidth: { base: 'none', lg: '46rem' } }),
+				)}
+				style={{ paddingBottom: '16' }}
+			>
 				<header className={mastheadStyle}>
 					<a href="/" className={mastheadLinkStyle}>
 						my-web-2026
@@ -582,26 +660,151 @@ function HeroSection({ data }: { data: HomePageData }) {
 					</Button>
 				</div>
 			</div>
+			{/* The cover's plate field — the selected works ARE the
+			    poster's image plane (Issue #1266 round 4). The lead
+			    plate is a room-scale object bleeding off the right
+			    edge; two secondary plates overlap its corners on
+			    their own depth planes, so the first viewport reads
+			    as a composed still, not a text column with a
+			    thumbnail. Each plate drifts at its own rate — the
+			    visitor scrolls THROUGH the hang. */}
 			{bleed ? (
 				<div
-					ref={bleedRef}
 					className={css({
 						position: 'absolute',
-						right: { base: '1rem', lg: '9rem' },
-						bottom: { base: 'auto', lg: '-4.5rem' },
-						top: { base: 'auto', lg: 'auto' },
-						width: { base: '12rem', lg: '19rem' },
-						transform: 'rotate(2deg)',
-						zIndex: '6',
+						right: { base: 'auto', lg: '-3rem' },
+						left: { base: '1rem', lg: 'auto' },
+						top: { base: 'auto', lg: '9rem' },
+						bottom: { base: '9rem', lg: 'auto' },
+						width: { base: 'auto', lg: '42vw' },
+						maxWidth: { base: '22rem', lg: 'none' },
+						zIndex: '5',
 						display: { base: 'none', lg: 'block' },
-						boxShadow: '0 18px 40px -12px rgba(15,23,42,.35)',
 					})}
 				>
+					<PlateDrift distancePx={-110} baseTransform="rotate(1.6deg)">
+						<SpatialPlate
+							index={padIndex(1)}
+							title={bleed.title}
+							meta={`${bleed.facetLabel} — lead plate`}
+							href={`/portfolio/${bleed.slug}`}
+							className={css({
+								display: 'block',
+								backgroundColor: 'bg.surface',
+								borderColor: 'mono.line.rule',
+								boxShadow: '0 30px 60px -20px rgba(15,23,42,.4)',
+							})}
+						>
+							<img
+								src={bleed.coverUrl}
+								alt={bleed.coverAlt}
+								width={bleed.coverWidth ?? undefined}
+								height={bleed.coverHeight ?? undefined}
+								loading="eager"
+								decoding="async"
+								className={css({
+									display: 'block',
+									width: '100%',
+									height: 'min(58vh, 34rem)',
+									objectFit: 'cover',
+								})}
+							/>
+						</SpatialPlate>
+					</PlateDrift>
+					{works[1] ? (
+						<PlateDrift
+							distancePx={70}
+							baseTransform="rotate(-2.4deg)"
+							className={css({
+								position: 'absolute',
+								left: '-7rem',
+								bottom: '-3rem',
+								width: '16rem',
+								zIndex: '7',
+							})}
+						>
+							<SpatialPlate
+								index={padIndex(2)}
+								title={works[1].title}
+								meta={works[1].facetLabel}
+								href={`/portfolio/${works[1].slug}`}
+								className={css({
+									display: 'block',
+									backgroundColor: 'bg.surface',
+									borderColor: 'mono.line.rule',
+									boxShadow: '0 18px 40px -14px rgba(15,23,42,.35)',
+								})}
+							>
+								<img
+									src={works[1].coverUrl}
+									alt={works[1].coverAlt}
+									width={works[1].coverWidth ?? undefined}
+									height={works[1].coverHeight ?? undefined}
+									loading="lazy"
+									decoding="async"
+									className={css({
+										display: 'block',
+										width: '100%',
+										aspectRatio: '4 / 3',
+										objectFit: 'cover',
+									})}
+								/>
+							</SpatialPlate>
+						</PlateDrift>
+					) : null}
+					{works[2] ? (
+						<PlateDrift
+							distancePx={40}
+							baseTransform="rotate(2.2deg)"
+							className={css({
+								position: 'absolute',
+								right: '-4rem',
+								top: '-4rem',
+								width: '13rem',
+								zIndex: '8',
+							})}
+						>
+							<SpatialPlate
+								index={padIndex(3)}
+								title={works[2].title}
+								meta={works[2].facetLabel}
+								href={`/portfolio/${works[2].slug}`}
+								className={css({
+									display: 'block',
+									backgroundColor: 'bg.surface',
+									borderColor: 'mono.line.rule',
+									boxShadow: '0 14px 34px -14px rgba(15,23,42,.3)',
+								})}
+							>
+								<img
+									src={works[2].coverUrl}
+									alt={works[2].coverAlt}
+									width={works[2].coverWidth ?? undefined}
+									height={works[2].coverHeight ?? undefined}
+									loading="lazy"
+									decoding="async"
+									className={css({
+										display: 'block',
+										width: '100%',
+										aspectRatio: '1 / 1',
+										objectFit: 'cover',
+									})}
+								/>
+							</SpatialPlate>
+						</PlateDrift>
+					) : null}
+				</div>
+			) : null}
+			{/* Mobile cover plate — the lead work stays the poster's
+			    image on small screens, in flow under the statement. */}
+			{bleed ? (
+				<div className={css({ display: { base: 'block', lg: 'none' }, marginBlockStart: '10' })}>
 					<SpatialPlate
 						index={padIndex(1)}
 						title={bleed.title}
-						meta="featured"
+						meta={`${bleed.facetLabel} — lead plate`}
 						href={`/portfolio/${bleed.slug}`}
+						className={css({ display: 'block' })}
 					>
 						<img
 							src={bleed.coverUrl}
@@ -613,7 +816,7 @@ function HeroSection({ data }: { data: HomePageData }) {
 							className={css({
 								display: 'block',
 								width: '100%',
-								height: '10rem',
+								aspectRatio: '4 / 3',
 								objectFit: 'cover',
 							})}
 						/>
@@ -677,9 +880,9 @@ function EvidenceSection({ works }: { works: readonly HomeWorkItem[] }) {
 							展示できる作品カバーはまだありません。作品の一覧は /portfolio を参照してください。
 						</p>
 					) : (
-						<div className={evidenceGridStyle}>
+						<div className={hangGridStyle}>
 							{all.map((work, i) => (
-								<EvidencePlate key={work.slug} work={work} index={i + 1} wide={i === 0} />
+								<EvidencePlate key={work.slug} work={work} index={i + 1} placement={i} />
 							))}
 						</div>
 					)}
@@ -724,27 +927,37 @@ function EvidenceSection({ works }: { works: readonly HomeWorkItem[] }) {
 function EvidencePlate({
 	work,
 	index,
-	wide,
-}: { work: HomeWorkItem; index: number; wide?: boolean }) {
+	placement,
+}: { work: HomeWorkItem; index: number; placement: number }) {
+	const slot = HANG_PLACEMENT[placement] ?? HANG_PLACEMENT[HANG_PLACEMENT.length - 1];
 	return (
-		<SpatialReveal className={wide ? evidenceWideStyle : undefined} as="div">
-			<SpatialPlate
-				index={padIndex(index)}
-				title={work.title}
-				meta={work.facetLabel}
-				href={`/portfolio/${work.slug}`}
-				className={css({ display: 'block' })}
-			>
-				<img
-					src={work.coverUrl}
-					alt={work.coverAlt}
-					width={work.coverWidth ?? undefined}
-					height={work.coverHeight ?? undefined}
-					loading="lazy"
-					decoding="async"
-					className={cx(plateImgStyle, wide ? plateImgWideStyle : undefined)}
-				/>
-			</SpatialPlate>
+		<SpatialReveal
+			as="div"
+			className={css({
+				gridColumn: slot.gridColumn,
+				marginTop: slot.marginTop,
+			})}
+		>
+			<PlateDrift distancePx={slot.depth}>
+				<SpatialPlate
+					index={padIndex(index)}
+					title={work.title}
+					meta={work.facetLabel}
+					href={`/portfolio/${work.slug}`}
+					className={css({ display: 'block' })}
+				>
+					<img
+						src={work.coverUrl}
+						alt={work.coverAlt}
+						width={work.coverWidth ?? undefined}
+						height={work.coverHeight ?? undefined}
+						loading="lazy"
+						decoding="async"
+						style={{ aspectRatio: slot.aspect }}
+						className={plateImgStyle}
+					/>
+				</SpatialPlate>
+			</PlateDrift>
 		</SpatialReveal>
 	);
 }

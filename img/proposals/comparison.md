@@ -9,7 +9,7 @@
 - baseline: `1266v3` @ `60f4018d`（比較基準。最新統合を意味しない）
 - A **poster-plate**: `1266-proposal-a` @ `26a9b76f`
 - B **field-ledger**: `1266-proposal-b` @ `b93f4b9c`
-- C **the-venue**: `1266-proposal-c` @ `9e25d95c`
+- C **the-venue**: `1266-proposal-c` @ `cea9ecc3`
 - （head は round ごとに更新。各 `img/proposals/round*/README.md` がその時点の対応 head を記録する）
 - 全案とも `MY_WEB_2026_DATA_SOURCE=production-readonly` の同一データ・同一素材。違いは表示層（CSS/DOM/構成）のみ。
 - 撮影条件は `README.md` と各 `manifest.json` を参照。
@@ -857,3 +857,23 @@ computed-style 監査（colorScheme: dark）+ VL dark sweep で
    可読に。
 
 vitest 94/94 ×2 + 448/448、tsc clean ×3。
+
+## 追加37: dark 再レビュー + didactic label 可読化（round 35 続き）
+
+round35 修正後の dark first-viewport VL 再レビュー
+（c-dark-portfolio2 / a-dark-activity2 / b-dark-activity2）:
+
+- C portfolio: exhibit card は white plate 化を確認
+  （DOM: cardBg rgb(255,255,255)）。VL の "solid black
+  rectangles" は cover 画像自体が dark artwork + lazy-load
+  タイミング由来と判定。GALLERY PLAN の "P1 clipped" は
+  fixed sidebar の fullPage 誤読（l=16 で完全に frame 内）。
+- A activity: "four-column block invisible" は muted
+  #8d8d96 on #0a0a0c で実測コントラスト約6:1 — 読み取り可能、
+  VL の知覚過剰評価と判定。
+- B activity: dim mono labels・"no releases recorded" 空列は
+  意図的 grammar / honest empty state。
+
+あわせて C `cea9ecc3`: DidacticLabel の title/meta を
+2xs→xs に拡大（VL "illegible micro-text" 対応、
+case-file の唯一の provenance 面）。

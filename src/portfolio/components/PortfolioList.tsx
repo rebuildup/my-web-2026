@@ -23,6 +23,7 @@ import {
 	SpatialStage,
 	SpatialTicker,
 	StationMark,
+	coverGrade,
 	posterChipCellStyle,
 	posterWrapStyle,
 	useSpatialRevealSections,
@@ -283,6 +284,7 @@ function PortfolioHero({
 							loading="eager"
 							decoding="async"
 							className={css({
+								...coverGrade,
 								display: 'block',
 								width: '100%',
 								height: '15rem',

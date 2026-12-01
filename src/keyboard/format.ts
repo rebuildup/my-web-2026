@@ -256,11 +256,11 @@ export function actionLabel(
 				action.hold ? actionLabel(action.hold, platform) : '?'
 			}`;
 		case 'layer-switch':
-			return `→${action.layer ? layerShort(action.layer) : '?'}`;
+			return `→ ${action.layer ? layerShort(action.layer) : '?'}`;
 		case 'layer-while-held':
-			return `⇩${action.layer ? layerShort(action.layer) : '?'}`;
+			return `⇩ ${action.layer ? layerShort(action.layer) : '?'}`;
 		case 'layer-toggle':
-			return `⇄${action.layer ? layerShort(action.layer) : '?'}`;
+			return `⇄ ${action.layer ? layerShort(action.layer) : '?'}`;
 		case 'one-shot': {
 			const seconds =
 				action.timeoutMs === null || action.timeoutMs === undefined

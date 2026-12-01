@@ -104,7 +104,8 @@ const capStyle = css({
 });
 
 const actionStyle = css({
-	fontSize: 'xs',
+	fontFamily: 'mono',
+	fontSize: '2xs',
 	lineHeight: '1.25',
 	color: 'text.default',
 	overflowWrap: 'anywhere',

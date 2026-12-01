@@ -27,7 +27,7 @@ describe('keyboard formatting', () => {
 	});
 
 	it('keeps tap and hold visible in the cap label', () => {
-		expect(actionLabel(space, 'macos')).toBe('Space / ⇩HUB');
+		expect(actionLabel(space, 'macos')).toBe('Space / ⇩ HUB');
 	});
 
 	it('describes tap and hold as separate actions', () => {

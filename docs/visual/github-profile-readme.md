@@ -2119,3 +2119,69 @@ J の不合格を受け、以後の全構図案は以下の**累積要件**を�
 
 - **#1393 の視覚受入はユーザーの実画像レビューに残る**（v30 証跡
   パッケージ）。受入まで issue は open、v0.21.0 正式公開は未承認
+
+## 29.13 proposal L "GAUGE" ユーザーレビュー — 6 件の不整合と修正要求（2026-12-01、#1393）
+
+v30-l-gauge 証跡に対するユーザー評価: 方向性は改善しているが
+視覚受入・正式公開は未承認。以下 6 件を「実装と設計原則の
+不整合」として確定し、累積要件 C1–C12 を撤回せず修正要求と
+する。実装前に本節で要求を固定する。
+
+### R1 等幅フォントの再導入（タイポグラフィ一貫性）
+
+- hero 数値は mono 化済みだが、data role 全体で等幅の適用が
+  不統一。数値・単位・割合・順位など「計測値」を表す glyph は
+  sans/mono の混在を許さず、data 表現の書体契約を一本化する
+  （mono を再導入する対象範囲を design.ts の role 契約として
+  明文化する）
+
+### R2 Discord モジュール内部構成
+
+- desktop panel / mobile open-row とも、chip・handle・status・
+  activity の内部配置が場当たり的。brand chip・handle・status
+  dot/word・activity・sync stamp の視覚的主従と整列を一つの
+  構成契約にまとめる（§26.2 補助モジュールの格を保ちつつ）
+
+### R3 根拠の弱いメーター
+
+- streak の `of a 365-day year` meter は「365 日」という恣意的
+  参照系であり、分母としての根拠が弱い。share meter
+  （last-year/total）も同様に「比率の見せ方」が実データの
+  意味を超えていないか監査し、比例カプセルが正直な分母を
+  持つ形へ修正する（§29.9 P6 / C12: 視覚量と数値の矛盾禁止、
+  数値なき比例帯の禁止 — design-discipline §4）
+
+### R4 Rank の文脈と配置
+
+- rank ring は percentile arc + `39.8 percentile · of all-time
+  model inputs` を持つが、「何の順位か」の文脈（model inputs
+  の内訳・比較母集団の説明）が不足し、配置も contributions
+  instrument の右端に孤立している。文脈を補い、情報階層上の
+  位置を再検討する（§29.9 P5: rank は孤立させない）
+
+### R5 Desktop の所有 Stars 欠落
+
+- mobile footnote は `179 stars owned · 53,555 across contributed
+  repos` と owned/participated を区別するが、desktop vitals の
+  phrase は `53,555 stars across 28 contributed repos` のみで
+  **所有 stars が欠落**。同一情報契約を desktop にも適用する
+
+### R6 未観測状態の誤表示
+
+- `discordActivityLines` は未計測時に `['—','—']` を返し、
+  ラベルなしの裸のダッシュ 2 つが積まれる（dark audit A2 でも
+  指摘済み）。未観測・未同期・オフラインの状態を「値がない」
+  のではなく「観測されていない」状態として正しく表示する
+  （C12 honest-data: `—` は未計測の表現だが、何が未計測かを
+  示さない裸の記号は誤表示にあたる）
+
+### プロセス
+
+- 本節を実装前の確定要求として Git 正本へ記録。修正は累積
+  要件 C1–C12（高さ予算・Discord 配置・造形・モチーフ・色面・
+  書体統一・単位結合・grid/モーション一貫性・honest-data）と
+  整合させる
+- 修正後は同一実データで寸法（desktop ≤952 / mobile ≤1172）・
+  配信性能の非退行を確認し、全 variant の完成状態・登場
+  モーションを再証跡化する
+- **視覚受入と正式公開は引き続き人間の明示承認が必要**

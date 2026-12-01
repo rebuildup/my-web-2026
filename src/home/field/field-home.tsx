@@ -252,6 +252,37 @@ function useFieldParallax(distancePx: number) {
 	return ref;
 }
 
+/**
+ * FieldDrift — a scroll-scrubbed depth layer for the specimen
+ * field (Issue #1266 round 4). Specimens sit at different ranges:
+ * nearer plates travel farther against the scroll, so the wall
+ * reads as surveyed terrain with relief, not a flat grid. The
+ * resting transform is the mid-scroll composition; reduced
+ * motion keeps it and never registers the subscriber.
+ */
+function FieldDrift({
+	distancePx,
+	baseTransform = '',
+	className,
+	children,
+}: {
+	distancePx: number;
+	baseTransform?: string;
+	className?: string;
+	children?: ReactNode;
+}) {
+	const ref = useRef<HTMLDivElement | null>(null);
+	useSpatialScrub(ref, (progress) => {
+		const el = ref.current;
+		if (el) el.style.transform = `${baseTransform} translateY(${(progress - 0.5) * distancePx}px)`;
+	});
+	return (
+		<div ref={ref} className={className} style={{ transform: baseTransform || undefined }}>
+			{children}
+		</div>
+	);
+}
+
 export function FieldHome({ data, works, selectedWorksBand, locale, timeZone }: FieldHomeProps) {
 	const isDesktop = useMediaQuery('(width >= 1024px)');
 	const heroWorks = works.slice(0, 3);
@@ -449,89 +480,99 @@ export function FieldHome({ data, works, selectedWorksBand, locale, timeZone }: 
 												))}
 											</div>
 											{heroWorks.length > 0 ? (
-												<div
-													className={css({
-														display: 'grid',
-														gridTemplateColumns: { base: '1fr', sm: 'repeat(3, 1fr)' },
-														gap: '0',
-														marginBlockStart: '10',
-														borderTopWidth: '1px',
-														borderTopStyle: 'solid',
-														borderTopColor: 'border.strong',
-													})}
-												>
-													{heroWorks.map((work, i) => (
+												/* The marked specimen — the field's first
+												   exhibit at survey scale, not a thumbnail
+												   strip (Issue #1266 round 4). One plate,
+												   corner registration ticks, depth tag. */
+												<div className={css({ marginBlockStart: '10' })}>
+													<FieldDrift distancePx={-60}>
 														<a
-															key={work.slug}
-															href={`/portfolio/${work.slug}`}
+															key={heroWorks[0].slug}
+															href={`/portfolio/${heroWorks[0].slug}`}
 															className={css({
-																display: 'flex',
-																gap: '4',
-																alignItems: 'center',
-																padding: '4 4 4 0',
-																borderBottomWidth: '1px',
-																borderBottomStyle: 'solid',
-																borderBottomColor: 'border.subtle',
+																display: 'block',
+																position: 'relative',
 																textDecoration: 'none',
 																color: 'inherit',
+																borderWidth: '1px',
+																borderStyle: 'solid',
+																borderColor: 'border.strong',
+																backgroundColor: 'bg.surface',
+																padding: '3',
 																_focusVisible: focusRing,
-																_hover: { background: 'bg.surface' },
 															})}
 														>
 															<img
-																src={work.coverUrl}
-																alt={work.coverAlt}
-																width={work.coverWidth}
-																height={work.coverHeight}
+																src={heroWorks[0].coverUrl}
+																alt={heroWorks[0].coverAlt}
+																width={heroWorks[0].coverWidth}
+																height={heroWorks[0].coverHeight}
 																loading="eager"
 																decoding="async"
 																className={css({
 																	display: 'block',
-																	width: '72px',
-																	height: '72px',
+																	width: '100%',
+																	aspectRatio: '16 / 10',
 																	objectFit: 'cover',
-																	flexShrink: 0,
 																})}
 															/>
-															<span className={css({ minWidth: '0' })}>
-																<span
-																	className={css({
-																		fontFamily: 'mono',
-																		fontSize: '2xs',
-																		letterSpacing: '0.18em',
-																		color: 'accent.field.code',
-																		display: 'block',
-																	})}
-																>
-																	FIND.{String(i + 1).padStart(2, '0')}
-																</span>
-																<span
-																	className={css({
-																		fontFamily: 'sans',
-																		fontSize: 'sm',
-																		fontWeight: '600',
-																		display: 'block',
-																		marginBlockStart: '1',
-																	})}
-																>
-																	{work.title}
-																</span>
-																{work.meta ? (
+															<span
+																className={css({
+																	position: 'absolute',
+																	top: '5',
+																	insetInlineStart: '5',
+																	fontFamily: 'mono',
+																	fontSize: '2xs',
+																	letterSpacing: '0.2em',
+																	color: 'accent.field.code',
+																	backgroundColor: 'bg.canvas',
+																	padding: '1 2',
+																})}
+															>
+																SPECIMEN №001 — MARKED
+															</span>
+															<span
+																className={css({
+																	position: 'absolute',
+																	bottom: '5',
+																	insetInlineEnd: '5',
+																	display: 'flex',
+																	gap: '3',
+																})}
+															>
+																{['↖', '↗', '↙', '↘'].map((m) => (
 																	<span
+																		key={m}
+																		aria-hidden="true"
 																		className={css({
 																			fontFamily: 'mono',
-																			fontSize: '2xs',
+																			fontSize: 'sm',
 																			color: 'text.muted',
-																			display: 'block',
-																			marginBlockStart: '1',
 																		})}
 																	>
-																		{work.meta}
+																		{m}
 																	</span>
-																) : null}
+																))}
+															</span>
+															<span
+																className={css({
+																	display: 'flex',
+																	justifyContent: 'space-between',
+																	alignItems: 'baseline',
+																	padding: '3 4 0',
+																	fontFamily: 'mono',
+																	fontSize: 'xs',
+																})}
+															>
+																<span className={css({ fontWeight: '700', color: 'text.default' })}>
+																	{heroWorks[0].title}
+																</span>
+																<span className={css({ color: 'text.muted' })}>
+																	{heroWorks[0].meta}
+																</span>
 															</span>
 														</a>
-													))}
+													</FieldDrift>
 												</div>
 											) : null}
 										</div>
@@ -583,28 +624,28 @@ export function FieldHome({ data, works, selectedWorksBand, locale, timeZone }: 
 										<Grid columns={4} gap="6">
 											{wallWorks.map((work, i) => (
 												<SpatialReveal key={work.slug}>
-													<SpatialPlate
-														index={String(i + 1).padStart(3, '0')}
-														title={work.title}
-														meta={work.meta ?? undefined}
-														href={`/portfolio/${work.slug}`}
-														className={cx(
-															wallPlateStyle,
-															css({
-																transform: `rotate(${((i % 3) - 1) * 1.2}deg) translateX(${((i % 2) - 0.5) * 8}px)`,
-															}),
-														)}
+													<FieldDrift
+														distancePx={((i % 4) - 1.5) * 36}
+														baseTransform={`rotate(${((i % 3) - 1) * 1.2}deg)`}
 													>
-														<img
-															src={work.coverUrl}
-															alt={work.coverAlt}
-															width={work.coverWidth}
-															height={work.coverHeight}
-															loading="lazy"
-															decoding="async"
-															className={css({ display: 'block', width: '100%', height: 'auto' })}
-														/>
-													</SpatialPlate>
+														<SpatialPlate
+															index={String(i + 1).padStart(3, '0')}
+															title={work.title}
+															meta={work.meta ?? undefined}
+															href={`/portfolio/${work.slug}`}
+															className={wallPlateStyle}
+														>
+															<img
+																src={work.coverUrl}
+																alt={work.coverAlt}
+																width={work.coverWidth}
+																height={work.coverHeight}
+																loading="lazy"
+																decoding="async"
+																className={css({ display: 'block', width: '100%', height: 'auto' })}
+															/>
+														</SpatialPlate>
+													</FieldDrift>
 												</SpatialReveal>
 											))}
 										</Grid>

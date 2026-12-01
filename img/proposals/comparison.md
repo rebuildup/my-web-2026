@@ -212,8 +212,9 @@ scattered plates の field 組成におけるネガティブスペースであ�
 A の指摘は撮影時の lazy-media 未読込アーティファクトと結論。
 同監査を /activity・/contact の full-page（round5 再撮影分）にも
 適用: 6面すべてフラット帯 0 件。副次面（/portfolio/[slug]・/now・
-/links、9面）も同様に監査: フラット帯は A detail・A now の
-末尾フッター帯のみで、本文中のデッドゾーンは検出されず。
+/links、9面）および /portfolio index 3面も同様に監査:
+フラット帯は A detail・A now の末尾フッター帯のみで、
+本文中のデッドゾーンは全公開主要面で検出されず。
 
 ## 6. 残リスク / 未実施（全案共通）
 

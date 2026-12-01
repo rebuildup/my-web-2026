@@ -112,14 +112,42 @@ const panel = css({
  * inventory.
  */
 const FLOW_STATIONS = [
-	{ code: 'REQ', name: 'Request', role: 'browser navigation' },
-	{ code: 'EDGE', name: 'Workers', role: 'edge runtime' },
-	{ code: 'APP', name: 'Start · React', role: 'SSR + Hono API' },
-	{ code: 'DATA', name: 'D1 · R2', role: 'query + objects' },
-	{ code: 'OUT', name: 'Response', role: 'HTML · JSON · media' },
+	{
+		code: 'REQ',
+		name: 'Request',
+		role: 'browser navigation',
+		cargo: [] as readonly string[],
+	},
+	{
+		code: 'EDGE',
+		name: 'Workers',
+		role: 'edge runtime',
+		cargo: ['cloudflare-workers'],
+	},
+	{
+		code: 'APP',
+		name: 'Start · React',
+		role: 'SSR + Hono API',
+		cargo: ['tanstack-start', 'react', 'hono'],
+	},
+	{
+		code: 'DATA',
+		name: 'D1 · R2',
+		role: 'query + objects',
+		cargo: ['cloudflare-d1', 'cloudflare-r2', 'static-assets'],
+	},
+	{
+		code: 'OUT',
+		name: 'Response',
+		role: 'HTML · JSON · media',
+		cargo: [] as readonly string[],
+	},
 ] as const;
 
-function StackFlow() {
+function StackFlow({ sections }: { readonly sections: readonly StackSectionView[] }) {
+	const itemNames = new Map(
+		sections.flatMap((section) => section.items.map((item) => [item.id, item.name] as const)),
+	);
 	return (
 		<figure
 			className={css({
@@ -145,73 +173,91 @@ function StackFlow() {
 					gap: '2',
 				})}
 			>
-				{FLOW_STATIONS.map((station, index) => (
-					<li key={station.code} className={css({ display: 'contents' })}>
-						{index > 0 ? (
-							<span
-								aria-hidden="true"
-								className={css({
-									alignSelf: 'center',
-									fontFamily: 'mono',
-									fontSize: 'sm',
-									color: 'text.muted',
-									paddingInline: '1',
-								})}
-							>
-								→
-							</span>
-						) : null}
-						<span
-							className={css({
-								flex: '1 1 7rem',
-								minWidth: '0',
-								padding: '3',
-								borderWidth: '1px',
-								borderStyle: 'solid',
-								borderColor: 'border.subtle',
-								borderBlockStartWidth: '3px',
-								borderBlockStartColor: 'border.strong',
-								borderRadius: '1px',
-								background: 'bg.surface',
-							})}
-						>
+				{FLOW_STATIONS.map((station, index) => {
+					const cargo = station.cargo
+						.map((id) => itemNames.get(id))
+						.filter((name): name is string => name !== undefined);
+					return (
+						<li key={station.code} className={css({ display: 'contents' })}>
+							{index > 0 ? (
+								<span
+									aria-hidden="true"
+									className={css({
+										alignSelf: 'center',
+										fontFamily: 'mono',
+										fontSize: 'sm',
+										color: 'text.muted',
+										paddingInline: '1',
+									})}
+								>
+									→
+								</span>
+							) : null}
 							<span
 								className={css({
-									display: 'block',
-									fontFamily: 'mono',
-									fontSize: '2xs',
-									letterSpacing: '0.14em',
-									color: 'text.muted',
+									flex: '1 1 7rem',
+									minWidth: '0',
+									padding: '3',
+									borderWidth: '1px',
+									borderStyle: 'solid',
+									borderColor: 'border.subtle',
+									borderBlockStartWidth: '3px',
+									borderBlockStartColor: 'border.strong',
+									borderRadius: '1px',
+									background: 'bg.surface',
 								})}
 							>
-								{station.code}
+								<span
+									className={css({
+										display: 'block',
+										fontFamily: 'mono',
+										fontSize: '2xs',
+										letterSpacing: '0.14em',
+										color: 'text.muted',
+									})}
+								>
+									{station.code}
+								</span>
+								<span
+									className={css({
+										display: 'block',
+										marginBlockStart: '1',
+										fontFamily: 'heading',
+										fontSize: 'sm',
+										fontWeight: '700',
+										color: 'text.default',
+									})}
+								>
+									{station.name}
+								</span>
+								<span
+									className={css({
+										display: 'block',
+										marginBlockStart: '1',
+										fontFamily: 'mono',
+										fontSize: '2xs',
+										color: 'text.muted',
+									})}
+								>
+									{station.role}
+								</span>
+								{cargo.length > 0 ? (
+									<span
+										className={css({
+											display: 'block',
+											marginBlockStart: '2',
+											fontFamily: 'mono',
+											fontSize: '2xs',
+											color: 'text.default',
+										})}
+									>
+										{cargo.join(' · ')}
+									</span>
+								) : null}
 							</span>
-							<span
-								className={css({
-									display: 'block',
-									marginBlockStart: '1',
-									fontFamily: 'heading',
-									fontSize: 'sm',
-									fontWeight: '700',
-									color: 'text.default',
-								})}
-							>
-								{station.name}
-							</span>
-							<span
-								className={css({
-									display: 'block',
-									marginBlockStart: '1',
-									fontFamily: 'mono',
-									fontSize: '2xs',
-									color: 'text.muted',
-								})}
-							>
-								{station.role}
-							</span>
-						</span>
-					</li>
-				))}
+						</li>
+					);
+				})}
 			</ol>
 		</figure>
 	);
@@ -434,7 +480,7 @@ export function StackPage({ data }: { data: StackPageData }) {
 								<p className={css({ ...noteMonoSm, margin: '0 0 4', letterSpacing: '0.14em' })}>
 									INDEX — {sections.length} GROUPS
 								</p>
-								<StackFlow />
+								<StackFlow sections={sections} />
 								<StackAtlas sections={sections} />
 							</div>
 							<p

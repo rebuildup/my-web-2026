@@ -1171,3 +1171,21 @@ A に実害3件・B/C はディスク満杯（SQLITE_FULL/IOERR、環境要因�
 失敗ゼロ。対応 head: A `6b5c3b28` / B `de7ff7a0` /
 C `300e610e`（manifest commit 欄・§0 heads を同期済み）。
 スクリーンショット/動画は client 描画のため見た目不変。
+
+## 追加57: 本番ビルドゲート完走（round 45b）
+
+dev server では検証できない本番パイプラインを3案全てで実行:
+
+- `pnpm run build`（vite build + build-tools 全15ツール +
+  check-client-bundle）: 3案とも成功。ツール artifact は
+  provenance stamp・gitlink SHA・outbound hosts 検証込みで
+  15/15 ビルド。
+- `pnpm run build:cf:production` + `build:cf:verify`
+  （Workers bundle + tool artifact sync + verify）: 3案とも
+  OK。各 249 ファイル / 15 ツールが Build Output に同期され、
+  client chunk に internal data marker なし。
+  （初回 B/C の cf 実行は `pnpm run build` 未経由で tool
+  artifact が3件のみ同期されていたため、`pnpm run build`
+  後に cf build を再実行して 15/15 を確認。）
+
+対応 head: A `6b5c3b28` / B `de7ff7a0` / C `300e610e`。

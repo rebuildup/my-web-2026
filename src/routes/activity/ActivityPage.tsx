@@ -22,6 +22,7 @@ import {
 	tabularDateSm,
 } from '../../editorial/primitives/shared-styles';
 import { MeltyActor } from '../../editorial/spatial';
+import { coverGrade } from '../../editorial/spatial/cover-grade';
 
 /**
  * `/activity` — field-ledger redesign (Issue #1266, round 3).
@@ -124,6 +125,7 @@ const thumbBox = css({
 });
 
 const thumbImg = css({
+	...coverGrade,
 	position: 'absolute',
 	inset: '0',
 	width: '100%',

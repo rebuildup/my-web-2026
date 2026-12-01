@@ -22,6 +22,7 @@ import {
 	sizeTitle,
 	spaceSection,
 } from '../../editorial/primitives/shared-styles';
+import { coverGrade } from '../../editorial/spatial/cover-grade';
 import type { PortfolioProject } from '../../portfolio/schema';
 import type { CareerEntry } from '../career';
 import type { SkillEntry } from '../skills';
@@ -513,6 +514,7 @@ function ExperienceCard({ project }: { project: PortfolioProject }) {
 						alt={cover.alt}
 						loading="lazy"
 						className={css({
+							...coverGrade,
 							width: 'full',
 							height: 'full',
 							objectFit: 'cover',

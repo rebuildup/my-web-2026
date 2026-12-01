@@ -37,6 +37,7 @@ import {
 	pageTitleFlush,
 } from '../editorial/primitives/shared-styles';
 import { FieldShell } from '../editorial/spatial';
+import { coverGrade } from '../editorial/spatial/cover-grade';
 import { PrivacyNoticeCompact } from '../home/privacy-notice-compact';
 import { getCompactPrivacyNotice } from '../home/privacy/load';
 import { getHomeReactions } from '../home/public';
@@ -684,6 +685,7 @@ const cardLinkTextOnly = css({ ...cardLinkStyles, justifyContent: 'center' });
  * promise renditions the delivery surface cannot produce.
  */
 const previewImage = css({
+	...coverGrade,
 	display: 'block',
 	width: '100%',
 	height: 'auto',

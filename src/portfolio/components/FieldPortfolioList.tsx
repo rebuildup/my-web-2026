@@ -22,6 +22,7 @@ import { DesignView } from './DesignView';
 import { DevelopView } from './DevelopView';
 import { PortfolioEmptyState } from './EmptyState';
 import { FacetFilter } from './FacetFilter';
+import { MediaPlaceholder } from './MediaPlaceholder';
 import { PortfolioArchive } from './PortfolioArchive';
 import { workMeta } from './SelectedWorks';
 import { VideoView } from './VideoView';
@@ -372,13 +373,7 @@ export function FieldPortfolioList({
 																	})}
 																/>
 															) : (
-																<span
-																	className={css({
-																		display: 'block',
-																		aspectRatio: '4 / 3',
-																		backgroundColor: 'bg.subtle',
-																	})}
-																/>
+																<MediaPlaceholder ratio="4 / 3" label="no media" />
 															)}
 														</SpatialPlate>
 													);

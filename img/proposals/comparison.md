@@ -7,9 +7,9 @@
 ## 0. 比較条件
 
 - baseline: `1266v3` @ `60f4018d`（比較基準。最新統合を意味しない）
-- A **poster-plate**: `1266-proposal-a` @ `b3124d3a`
-- B **field-ledger**: `1266-proposal-b` @ `5e26802e`
-- C **the-venue**: `1266-proposal-c` @ `23fa66fb`
+- A **poster-plate**: `1266-proposal-a` @ `c46b5578`
+- B **field-ledger**: `1266-proposal-b` @ `7a810959`
+- C **the-venue**: `1266-proposal-c` @ `42fb96c8`
 - （head は round ごとに更新。各 `img/proposals/round*/README.md` がその時点の対応 head を記録する）
 - 全案とも `MY_WEB_2026_DATA_SOURCE=production-readonly` の同一データ・同一素材。違いは表示層（CSS/DOM/構成）のみ。
 - 撮影条件は `README.md` と各 `manifest.json` を参照。
@@ -345,3 +345,17 @@ absolute 配置で UA マーカーを `list-style:none` + `::-webkit-details-mar
 Playwright 実測: A は closed square → open で rotate(45deg)+inset fill、
 B は `+`→`−` content swap、C は circle → inset fill を確認。console error 0。
 `round9/*-disclosure-marker.webp` 追加。
+
+## 追加7: contact route の first-viewport 化（round 10）
+
+gemma-4-31b-it（requesty 経由）による fv/full VL レビューで、3案とも
+/contact の実 route（lead channel のアドレス）が first viewport 外に
+あることが判明（A y870–974 / B y1025–1287 / C y1091–1203 @900px）。
+AC の「連絡導線を優先」に直結するため構造修正:
+
+- A `c46b5578`: hero grid top-align + minHeight 80→70vh → y420–524
+- B `7a810959`: h1 → PRIMARY SIGNAL → bench → contract copy の順に再構成 → y566–821
+- C `42fb96c8`: DIRECT LINE counter を 7fr 列の先頭へ + top-align → y537–649
+
+他の指摘（A activity 年表記クリップ、B home whitespace、C home fold）は
+DOM 実測で誤検知/意図的デザインと確認。`reviews/round10/` 参照。

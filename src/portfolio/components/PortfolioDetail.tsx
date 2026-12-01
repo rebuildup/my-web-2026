@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { css } from '../../../styled-system/css';
 import { Badge } from '../../editorial/primitives/Badge';
 import { Container } from '../../editorial/primitives/Container';
@@ -242,6 +242,13 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 		'raised',
 	] as const;
 	const vitrineParallaxRef = useRef<HTMLDivElement | null>(null);
+	// MeltyActor is decorative chrome, not article content: mount it
+	// client-side only so the SSR `<article>` carries no sprite `<img>`
+	// (the Issue #451 XSS boundary asserts the article emits none).
+	// It renders `visibility: hidden` until the bus elects it anyway,
+	// so deferring the mount one tick is visually inert.
+	const [meltyMounted, setMeltyMounted] = useState(false);
+	useEffect(() => setMeltyMounted(true), []);
 	useSpatialScrub(vitrineParallaxRef, (progress) => {
 		const el = vitrineParallaxRef.current;
 		if (el) el.style.transform = `translateY(${(-progress * 20).toFixed(2)}px)`;
@@ -439,14 +446,16 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 							    the asset. */}
 								<PortfolioEvidenceNotice evidenceStatus={project.evidenceStatus} />
 							</PageSection>
-							<MeltyActor
-								schedule={[
-									{ until: 0.4, strip: 'look' },
-									{ until: 0.75, strip: 'run-right' },
-									{ until: 1, strip: 'wave' },
-								]}
-								className={css({ right: { base: '4%', lg: '9%' }, bottom: '10%' })}
-							/>
+							{meltyMounted ? (
+								<MeltyActor
+									schedule={[
+										{ until: 0.4, strip: 'look' },
+										{ until: 0.75, strip: 'run-right' },
+										{ until: 1, strip: 'wave' },
+									]}
+									className={css({ right: { base: '4%', lg: '9%' }, bottom: '10%' })}
+								/>
+							) : null}
 						</VenueRoom>
 						{SECTION_DEFINITIONS.map((section, sectionIndex) => {
 							const body = project[section.field];
@@ -683,13 +692,15 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 										</Grid>
 									</nav>
 								</PageSection>
-								<MeltyActor
-									schedule={[
-										{ until: 0.5, strip: 'wave' },
-										{ until: 1, strip: 'celebrate' },
-									]}
-									className={css({ left: { base: '6%', lg: '12%' }, bottom: '10%' })}
-								/>
+								{meltyMounted ? (
+									<MeltyActor
+										schedule={[
+											{ until: 0.5, strip: 'wave' },
+											{ until: 1, strip: 'celebrate' },
+										]}
+										className={css({ left: { base: '6%', lg: '12%' }, bottom: '10%' })}
+									/>
+								) : null}
 							</VenueRoom>
 						) : null}
 					</article>

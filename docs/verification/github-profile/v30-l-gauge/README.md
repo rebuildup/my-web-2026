@@ -110,12 +110,19 @@ budget（952 / 1,172）へ正確に復帰する。**非回帰達成**。
   重複・Discord 文言不一致の指摘を `bff112db` で全て修正し、
   **全 4 render APPROVE・指摘ゼロ**（`.tmp/review-v29-impl-r4.txt`）
 - **R5（R1–R6 修正後の再監査）**: `6327e2d1` の 6 修正について、
-  レンダリング済み SVG に対する**機械的検証のみ**実施
-  （mono tspan・meter caption・rank inputs・`stars owned`・
-  `of longest streak`・ラベル付き未計測値の存在を確認）。
-  独立 vision 監査はレビュアー CLI の rate limit により本ラウンド
-  では**未実施・保留**。R4 までの APPROVE は修正前レンダーに対する
-  ものであり、R1–R6 後の視覚再監査は別途必要
+  レンダリング済み SVG に対する機械的検証に加え、quota 代替経路
+  （opencode `nemotron-3.5-super-vl-free`）で after/ 実画像の
+  独立 vision audit を実施した。初回 broad audit の NEEDS-FIXES
+  5 指摘は全て SVG 本文・PNG 字幅計測との照合で誤検出と裁定
+  （mono 数字・Discord module・owned stars・メーター分母・
+  brand 色 text の各指摘を反証）。focused 再質問では
+  desktop/mobile とも defect 検出ゼロ。dark broad audit は
+  実在しない文字列を報告したため破棄し、dark は SVG 本文の
+  同一構造で検証。裁定の詳細は正本 §29.14 を参照。
+  R4 までの APPROVE は修正前レンダーに対するものであり、
+  本 R5 audit が R1–R6 後レンダーに対する独立確認に相当する
+  （ただし free tier 軽量モデルであり、強モデルでの再 audit は
+  quota 回復まで保留 — §29.14 の留保参照）
 
 ## R1–R6 修正後の証跡リフレッシュ（2026-12-02）
 
@@ -143,10 +150,13 @@ J 最終形のまま不変。
   `status=200`・broken 0・surface ink 4/4 検出。R1–R6 各修正の
   存在確認はレンダー済み SVG に対する grep レベルの機械検証で
   実施（上記 R5 項参照）
-- **視覚監査の保留（正直な記録）**: R1–R6 修正後の独立 vision
-  監査は、レビュアー CLI（pi / codex）の rate limit により本
-  ラウンドでは**未実施**。本リフレッシュは機械的検証と実測値の
-  記録であり、視覚再監査の合格を意味しない
+- **視覚監査の実施状況（正直な記録）**: R1–R6 修正後の独立
+  vision 監査は opencode `nemotron-3.5-super-vl-free` で実施し、
+  提起された全指摘を客観的証拠で裁定済み（上記 R5 項・§29.14）。
+  ただしレビュアーは free tier 軽量モデルであり、MiniMax-M3 /
+  codex 等の強モデルでの再 audit は quota 回復まで保留される。
+  本リフレッシュは機械的検証・実測値・代替 vision audit の記録
+  であり、最終的な視覚受入はユーザーレビューに委ねられる
 
 ## 配信サイズ（同一実データ render の SVG byte 数）
 

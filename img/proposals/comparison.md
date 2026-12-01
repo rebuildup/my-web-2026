@@ -7,9 +7,9 @@
 ## 0. 比較条件
 
 - baseline: `1266v3` @ `60f4018d`（比較基準。最新統合を意味しない）
-- A **poster-plate**: `1266-proposal-a` @ `13ab7e21`
-- B **field-ledger**: `1266-proposal-b` @ `9c1442ce`
-- C **the-venue**: `1266-proposal-c` @ `a4a338b2`
+- A **poster-plate**: `1266-proposal-a` @ `7882358d`
+- B **field-ledger**: `1266-proposal-b` @ `b2eecf65`
+- C **the-venue**: `1266-proposal-c` @ `a9b400f7`
 - （head は round ごとに更新。各 `img/proposals/round*/README.md` がその時点の対応 head を記録する）
 - 全案とも `MY_WEB_2026_DATA_SOURCE=production-readonly` の同一データ・同一素材。違いは表示層（CSS/DOM/構成）のみ。
 - 撮影条件は `README.md` と各 `manifest.json` を参照。
@@ -538,3 +538,18 @@ fold 前にアーカイブ全体の形が一つの軸で見える面が無かっ
 - 検証: console 0、mobile scrollWidth=390、activity vitest 28/28 ×3。
 
 `round20/` 3 webp + README 追加。
+
+## 追加22: /contact intent-first 再設計（round 21）
+
+正本 §4「連絡手段と用途の理解・選択が最優先」に対応。verified channel が
+実質1本のため、検証メタ情報が連絡導線を圧倒していた。
+
+- A `7882358d` / B `b2eecf65` / C `a9b400f7`: hero に「経路は現在1本」
+  を明示し、用件→経路の guide を追加（技術的議論→repo Issue/Discussion、
+  制作依頼→/commission、アカウント→/links）。案ごとの文法で実装
+  （A=罫の往復書簡行、B=破線 dispatch、C=フロア案内行）。
+- channel 毎の検証 stamp を一文から1行へ圧縮。Issue #833 の
+  honest-state token（要再検証 / re-verification due）は維持、
+  contact vitest 40/40 ×3。
+
+`round21/` 3 webp + README 追加。

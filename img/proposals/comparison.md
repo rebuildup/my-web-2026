@@ -1016,3 +1016,17 @@ work が 6rem 円形 thumb + pill 行だったのを、Exhibit card
 + FEATURED eyebrow + title + workMeta）へ格上げ
 （C `b827974f`）。portfolio 4条件を再撮影し the-venue
 manifest/contact sheet/cross sheet を更新。他2案は変更なし。
+
+## 追加45: B featured specimen の同格上げ（round 41c）
+
+追加44 で C に施した featured specimen plate と同じ
+「tiny thumbnail」指摘が B にも残っていたため揃えた。
+B `/portfolio` P.00 ARCHIVE hero の featured entry を
+6rem thumb pill から 560px specimen plate（15rem 4:3 cover
++ SPECIMEN №001 — FEATURED eyebrow + title + workMeta、
+3px strong top-border の field-ledger 文法維持）へ格上げ
+（B `b29ea25d`）。portfolio 4条件を再撮影し field-ledger
+manifest/contact sheet 4面/cross sheet、scroll 動画
+`field-ledger-portfolio{,--mobile}.webm` を新 head で更新。
+A は既に featured plate が fold 内で VL 9/10 のため変更なし。
+対応 head: A `86b3f74a` / B `b29ea25d` / C `b827974f`。

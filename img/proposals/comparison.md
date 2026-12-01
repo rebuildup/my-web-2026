@@ -471,3 +471,17 @@ DOM 実測で否定）。`round12/` 2 webp 追加。
 - A `/links` tofu 指摘は inline SVG icon の誤認と判定（DOM 実測 0件）。
 
 `round15/` 4 webp 追加。
+
+## 追加17: 第2グループ VL review → keyboard label 修正（round 16）
+
+全公開ルートの VL カバレッジ完了（keyboard/tools/design-system/
+projects-dotfiles の first-view ×3、score A 6–8 / B 7–8 / C 6.5–7）。
+
+- A `85620216` / B `ba2572e9` / C `53fd5d2d`: keycap 内 action
+  label の mid-word 分割を修正（2xs mono + 矢印後空白で clean wrap）。
+- A `cb7d0fc9` / B `6895c60c` / C `8f188dc3`: 「配列とレイヤー」
+  言及にページ内 anchor 付与。
+- 残りの指摘は DOM 検証で誤検出/意図的と判定（h1 実在、コントラスト
+  実測、ScrollRegion の keyboard-reachability、plan overlap 0 件等）。
+
+`reviews/round16/` 12 面 + README 追加。

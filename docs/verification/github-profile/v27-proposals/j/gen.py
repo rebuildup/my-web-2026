@@ -138,7 +138,7 @@ def activity():
         b.append(T(776, y + 5, f'{cs} commits', 15, INK, 700, anchor='end'))
         y += 30
     b.append(T(24, y + 16, 'Total — 10.6k commits · 4.4k PRs · 55 active repos', 13, INK, 700))
-    b.append(T(776, y + 16, 'bar = commits · max 2.9k', 10, FAINT, anchor='end'))
+    b.append(T(776, y + 16, 'bar = commits · max 2.9k', 11, FAINT, anchor='end'))
     # last 72 hours + recent events — two real columns, no overlap
     py = y + 52
     b.append(T(24, py, 'LAST 72 HOURS', 12, MUT2, 700, ls=1.2))
@@ -163,7 +163,7 @@ def activity():
     for repo, verb, ts in ev:
         b.append(T(420, ey, verb, 12, INK, 600))
         b.append(T(540, ey, repo, 11, MUT, 500))
-        b.append(T(776, ey, ts, 10, FAINT, anchor='end'))
+        b.append(T(776, ey, ts, 11, FAINT, anchor='end'))
         ey += 20
     b.append(T(420, ey + 2, '+23 more', 11, MUT, 500))
     return svg(800, base + 40, ''.join(b))

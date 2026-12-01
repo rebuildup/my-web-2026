@@ -60,7 +60,7 @@ def identity():
     b.append('<image href="https://avatars.githubusercontent.com/u/1?v=4" x="22" y="22" width="48" height="48" clip-path="url(#av)"/>')
     b.append(T(88, 50, 'rebuildup', 24, INK, 700))
     b.append(T(88, 72, 'after effects tools · web apps · motion design', 12, MUT))
-    b.append(T(88, 94, 'last synced nov 30 · 09:00 jst', 10, MUT2))
+    b.append(T(88, 94, 'last synced nov 30 · 09:00 jst', 11, MUT2))
     b.append(discord_chip(88, 112, 16))
     b.append(T(112, 124, 'samuido', 12, INK, 700))
     b.append(C(160, 120, 3, fill=OFFLINE))
@@ -85,13 +85,13 @@ def vitals():
         if i in (2,):  # real group boundary: headline metrics vs detail counts
             b.append(LN(24, y - 12, 776, y - 12, LINE, 1, 0.7))
         hero = i < 2
-        b.append(T(24, y, lab.upper(), 10, MUT2, 700, ls=1.4))
+        b.append(T(24, y, lab.upper(), 11, MUT2, 700, ls=1.4))
         b.append(T(150, y, val, 20 if hero else 15, INK, 700))
         if note:
             b.append(T(430, y, note, 11, MUT))
         y += 26
-    b.append(T(24, y + 2, '28 contributed repos · 53,555 stars', 10, FAINT))
-    b.append(T(776, y + 2, 'observed dec 1 · 09:00 jst', 10, FAINT, anchor='end'))
+    b.append(T(24, y + 2, '28 contributed repos · 53,555 stars', 11, FAINT))
+    b.append(T(776, y + 2, 'observed dec 1 · 09:00 jst', 11, FAINT, anchor='end'))
     return svg(800, y + 14, ''.join(b))
 
 # ---------------- top-langs (~150) — aligned columns ----------------
@@ -108,7 +108,7 @@ def top_langs():
         x = gx + si * (colw + 6)
         if si:
             b.append(LN(x - 3, 16, x - 3, 128, LINE, 1, 0.6))
-        b.append(T(x, 26, scope, 10, MUT2, 700, ls=1.0))
+        b.append(T(x, 26, scope, 11, MUT2, 700, ls=1.0))
         # composition bar
         bx, by, bw2, bh = x, 34, colw, 8
         b.append(R(bx, by, bw2, bh, rx=3, fill=TRACK))
@@ -124,14 +124,14 @@ def top_langs():
             b.append(T(x + 12, y, name, 11, MUT, 600))
             b.append(T(x + colw - 8, y, f'{pct:.1f}%', 11, INK, 700, anchor='end'))
             y += 17
-    b.append(T(24, 140, 'share of repository language bytes', 10, FAINT))
+    b.append(T(24, 140, 'share of repository language bytes', 11, FAINT))
     return svg(800, 152, ''.join(b))
 
 # ---------------- activity-map (~440) — aligned columns ----------------
 def activity():
     b = []
     b.append(T(24, 26, 'repo output', 12, INK, 700, ls=1.2))
-    b.append(T(776, 26, 'last 30 days · observed dec 1 · 09:00 jst', 10, MUT2, anchor='end'))
+    b.append(T(776, 26, 'last 30 days · observed dec 1 · 09:00 jst', 11, MUT2, anchor='end'))
     rows = [('flashbeat', 2100, 574), ('ty-plus', 1300, 478),
             ('my-web-2026', 1100, 455), ('hoxay', 1000, 449),
             ('ae-devtools', 630, 235), ('other public (44)', 2900, 1400),
@@ -145,16 +145,16 @@ def activity():
         b.append(R(170, y - 8, max(bw, 2), 9, rx=4, fill=INK, op=0.15 + 0.62 * (bw / 280)))
         cs = f'{c/1000:.1f}k' if c >= 1000 else str(c)
         ps = f'{pr/1000:.1f}k' if pr >= 1000 else str(pr)
-        b.append(T(560, y + 4, f'{ps} pr', 10, MUT2))
+        b.append(T(560, y + 4, f'{ps} pr', 11, MUT2))
         b.append(T(776, y + 4, f'{cs} commits', 12, INK, 700, anchor='end'))
         y += 20
     b.append(LN(24, y - 6, 776, y - 6, LINE, 1, 0.7))
     b.append(T(24, y + 12, 'total — 10.6k commits · 4.4k prs · 55 active repos', 11, INK, 700))
-    b.append(T(776, y + 12, 'bar = commits · max 2.9k', 9, FAINT, anchor='end'))
+    b.append(T(776, y + 12, 'bar = commits · max 2.9k', 11, FAINT, anchor='end'))
     # last 72 hours + recent events
     py = y + 36
     b.append(T(24, py, 'last 72 hours', 12, INK, 700, ls=1.2))
-    b.append(T(776, py, '30 events · peak 5/hr', 10, MUT2, anchor='end'))
+    b.append(T(776, py, '30 events · peak 5/hr', 11, MUT2, anchor='end'))
     b.append(T(500, py, 'recent events', 12, INK, 700, ls=1.2))
     vals = []
     seed = 7
@@ -174,10 +174,10 @@ def activity():
     ey = py + 20
     for repo, verb, ts in ev:
         b.append(T(500, ey, verb, 11, INK, 600))
-        b.append(T(610, ey, repo, 10, MUT, 500))
-        b.append(T(776, ey, ts, 9, FAINT, anchor='end'))
+        b.append(T(610, ey, repo, 11, MUT, 500))
+        b.append(T(776, ey, ts, 11, FAINT, anchor='end'))
         ey += 18
-    b.append(T(500, ey + 2, '+23 more', 10, MUT, 500))
+    b.append(T(500, ey + 2, '+23 more', 11, MUT, 500))
     return svg(800, base + 36, ''.join(b))
 
 for name, fn in [('identity', identity), ('vitals', vitals), ('top-langs', top_langs), ('activity-map', activity)]:

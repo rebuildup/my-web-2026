@@ -164,7 +164,7 @@ def activity():
     # totals
     b.append(LN(24, y - 10, 776, y - 10, LINE, 1, 0.7))
     b.append(T(24, y + 12, 'Total — 10.6k commits · 4.4k PRs · 55 active repos', 12, INK, 700))
-    b.append(T(776, y + 12, 'bar = commits · max 2.9k', 10, FAINT, anchor='end'))
+    b.append(T(776, y + 12, 'bar = commits · max 2.9k', 11, FAINT, anchor='end'))
     # last 72 hours sparkline — neutral ink
     py = y + 40
     b.append(T(24, py, 'LAST 72 HOURS', 14, INK, 800, ls=1.0))
@@ -192,7 +192,7 @@ def activity():
     for repo, verb, ts in ev:
         b.append(T(430, ey, verb, 12, INK, 600))
         b.append(T(540, ey, repo, 11, MUT, 500))
-        b.append(T(776, ey, ts, 10, FAINT, anchor='end'))
+        b.append(T(776, ey, ts, 11, FAINT, anchor='end'))
         ey += 20
     b.append(T(430, ey + 2, '+23 more', 11, MUT, 500))
     return svg(800, base + 44, ''.join(b))

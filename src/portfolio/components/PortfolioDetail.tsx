@@ -211,7 +211,13 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 	// only one branch ever renders. `textWrap: balance` now applies
 	// to the no-media fallback too, matching the media branch.
 	const detailHeading = (
-		<h1 id="portfolio-detail-heading" className={css({ ...pageTitleFlush, textWrap: 'balance' })}>
+		// `keep-all` stops CJK titles from breaking mid-word
+		// (【二次創 / 作】 type orphans); `balance` still evens the
+		// surviving break opportunities.
+		<h1
+			id="portfolio-detail-heading"
+			className={css({ ...pageTitleFlush, textWrap: 'balance', wordBreak: 'keep-all' })}
+		>
 			{project.title}
 		</h1>
 	);
@@ -298,54 +304,62 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 							    stack — an empty 8/12 column would be a
 							    dead region, not a composition. */}
 									{cover !== null || video !== null ? (
-										<Split>
-											<div className={css(vStackGap6)}>
-												{detailHeading}
-												<p
-													className={css({
-														margin: '0',
-														fontFamily: 'sans',
-														fontSize: 'lg',
-														color: 'text.muted',
-														lineHeight: '1.6',
-														maxWidth: '60rem',
-													})}
-												>
-													{project.summary}
-												</p>
-												{rolePeriodList}
-												<Cluster aria-label="facets" gap="2">
-													{project.facets.map((facet) => (
-														<Badge
-															key={facet}
-															tone={
-																project.pinned && facet === project.facets[0] ? 'accent' : 'neutral'
-															}
-														>
-															{FACET_LABEL[facet] ?? facet}
-														</Badge>
-													))}
-												</Cluster>
-												{primaryLink ? (
+										<>
+											{/* The h1 takes the full measure above the
+											    split: at display size a CJK case title is
+											    7+ unbreakable characters and the 4fr copy
+											    column (~307px) could only break it
+											    mid-word. Full width it holds one line. */}
+											{detailHeading}
+											<Split>
+												<div className={css(vStackGap6)}>
 													<p
 														className={css({
 															margin: '0',
 															fontFamily: 'sans',
-															fontSize: 'md',
+															fontSize: 'lg',
+															color: 'text.muted',
+															lineHeight: '1.6',
+															maxWidth: '60rem',
 														})}
 													>
-														<TextLink
-															href={primaryLink.url}
-															target="_blank"
-															rel="noopener noreferrer"
-														>
-															{LINK_LABEL[primaryLink.kind]}
-															{primaryLink.label ? ` — ${primaryLink.label}` : ''}
-														</TextLink>
+														{project.summary}
 													</p>
-												) : null}
-											</div>
-											{/* The piece hangs beside the wall text: the
+													{rolePeriodList}
+													<Cluster aria-label="facets" gap="2">
+														{project.facets.map((facet) => (
+															<Badge
+																key={facet}
+																tone={
+																	project.pinned && facet === project.facets[0]
+																		? 'accent'
+																		: 'neutral'
+																}
+															>
+																{FACET_LABEL[facet] ?? facet}
+															</Badge>
+														))}
+													</Cluster>
+													{primaryLink ? (
+														<p
+															className={css({
+																margin: '0',
+																fontFamily: 'sans',
+																fontSize: 'md',
+															})}
+														>
+															<TextLink
+																href={primaryLink.url}
+																target="_blank"
+																rel="noopener noreferrer"
+															>
+																{LINK_LABEL[primaryLink.kind]}
+																{primaryLink.label ? ` — ${primaryLink.label}` : ''}
+															</TextLink>
+														</p>
+													) : null}
+												</div>
+												{/* The piece hangs beside the wall text: the
 											    vitrine case carries the work and its didactic
 											    label, so the first viewport holds both the
 											    title and the work itself. `Split` stacks
@@ -355,20 +369,22 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 											    media keeps the plain stack — an empty
 											    column would be a dead region, not a
 											    composition. */}
-											<div ref={vitrineParallaxRef} className={vitrine}>
-												<div className={css(vStackGap6)}>
-													{cover ? <PortfolioMediaFigure media={cover} loading="eager" /> : null}
-													{video ? <PortfolioVideoFacade video={video} /> : null}
+												<div ref={vitrineParallaxRef} className={vitrine}>
+													<div className={css(vStackGap6)}>
+														{cover ? <PortfolioMediaFigure media={cover} loading="eager" /> : null}
+														{video ? <PortfolioVideoFacade video={video} /> : null}
+													</div>
+													<DidacticLabel
+														title={project.title}
+														meta={
+															[project.periodLabel, project.role].filter(Boolean).join(' — ') ||
+															null
+														}
+														index={`PIECE — ${project.slug.toUpperCase()}`}
+													/>
 												</div>
-												<DidacticLabel
-													title={project.title}
-													meta={
-														[project.periodLabel, project.role].filter(Boolean).join(' — ') || null
-													}
-													index={`PIECE — ${project.slug.toUpperCase()}`}
-												/>
-											</div>
-										</Split>
+											</Split>
+										</>
 									) : (
 										<>
 											{detailHeading}

@@ -6,6 +6,7 @@ import { Cluster, Stack, listResetClassName } from '../editorial/primitives/Flow
 import { SkipLink } from '../editorial/primitives/SkipLink';
 import { StateMark } from '../editorial/primitives/StateMark';
 import { TextLink } from '../editorial/primitives/TextLink';
+import { toneRebinds } from '../editorial/primitives/tone-styles';
 import {
 	bodySansMdPlain,
 	bodySansMdReset,
@@ -628,38 +629,40 @@ export function CommissionPage({ works = [] }: { works?: readonly CommissionWork
 					)}
 					aria-labelledby="commission-contact-heading"
 				>
-					<Container>
-						<span className={cx(spreadTag, css({ color: 'text.inverse' }))}>COLOPHON</span>
-						<div className={css({ maxWidth: '44rem' })}>
-							<p className={css({ ...noteMonoSm, margin: '0', color: 'text.inverse' })}>
-								04 — CONTACT
-							</p>
-							<h2
-								id="commission-contact-heading"
-								className={css(pageTitleFlush, {
-									marginBlockStart: '3',
-									fontSize: { base: '2xl', lg: '4xl' },
-								})}
-							>
-								連絡方法
-							</h2>
-							<p className={css({ marginBlockStart: '4', maxWidth: '38rem', opacity: 0.9 })}>
-								連絡は<TextLink href="/contact">/contact</TextLink>
-								に掲載している verified channel
-								経由で行います。このページにはメールアドレスを直接掲載していません。
-							</p>
-							<p
-								className={css({
-									marginBlockStart: '3',
-									fontFamily: 'sans',
-									fontSize: 'sm',
-									opacity: 0.75,
-								})}
-							>
-								通話などでのミーティングの対応は行っていません。料金は公開していません。受付再開後、依頼内容に応じて個別にお見積もりします。
-							</p>
-						</div>
-					</Container>
+					<div style={toneRebinds('inverse')}>
+						<Container>
+							<span className={cx(spreadTag, css({ color: 'text.default' }))}>COLOPHON</span>
+							<div className={css({ maxWidth: '44rem' })}>
+								<p className={css({ ...noteMonoSm, margin: '0', color: 'text.default' })}>
+									04 — CONTACT
+								</p>
+								<h2
+									id="commission-contact-heading"
+									className={css(pageTitleFlush, {
+										marginBlockStart: '3',
+										fontSize: { base: '2xl', lg: '4xl' },
+									})}
+								>
+									連絡方法
+								</h2>
+								<p className={css({ marginBlockStart: '4', maxWidth: '38rem', opacity: 0.9 })}>
+									連絡は<TextLink href="/contact">/contact</TextLink>
+									に掲載している verified channel
+									経由で行います。このページにはメールアドレスを直接掲載していません。
+								</p>
+								<p
+									className={css({
+										marginBlockStart: '3',
+										fontFamily: 'sans',
+										fontSize: 'sm',
+										opacity: 0.75,
+									})}
+								>
+									通話などでのミーティングの対応は行っていません。料金は公開していません。受付再開後、依頼内容に応じて個別にお見積もりします。
+								</p>
+							</div>
+						</Container>
+					</div>
 				</section>
 			</main>
 		</>

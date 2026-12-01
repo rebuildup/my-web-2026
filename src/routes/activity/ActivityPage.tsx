@@ -15,6 +15,7 @@ import { Disclosure } from '../../editorial/primitives/Disclosure';
 import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
 import { SkipLink } from '../../editorial/primitives/SkipLink';
 import { TextLink } from '../../editorial/primitives/TextLink';
+import { toneRebinds } from '../../editorial/primitives/tone-styles';
 import { ARROW_FORWARD_PATH } from '../../editorial/primitives/material-symbol-paths';
 import {
 	bodySansMdReset,
@@ -732,28 +733,30 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 						)}
 						aria-labelledby="activity-closing-heading"
 					>
-						<span className={cx(spreadTag, css({ color: 'text.inverse' }))}>COLOPHON</span>
-						<div className={css({ maxWidth: '44rem' })}>
-							<p className={css({ ...noteMonoSm, margin: '0', color: 'text.inverse' })}>FIN</p>
-							<h2
-								id="activity-closing-heading"
-								className={css(pageTitleFlush, {
-									marginBlockStart: '3',
-									fontSize: { base: '2xl', lg: '4xl' },
-								})}
-							>
-								この活動について話す
-							</h2>
-							<p className={css({ marginBlockStart: '4', maxWidth: '36rem', opacity: 0.85 })}>
-								記録の元データは portfolio の case study
-								と現在地の記録にも展開しています。仕事の相談・掲載の訂正は contact の verified
-								channel からどうぞ。
-							</p>
-							<div className={css({ marginBlockStart: '8' })}>
-								<Button as="a" href="/contact" variant="primary">
-									<span lang="ja">Contact を見る</span>
-									<MaterialSymbol d={ARROW_FORWARD_PATH} size={18} />
-								</Button>
+						<div style={toneRebinds('inverse')}>
+							<span className={cx(spreadTag, css({ color: 'text.default' }))}>COLOPHON</span>
+							<div className={css({ maxWidth: '44rem' })}>
+								<p className={css({ ...noteMonoSm, margin: '0', color: 'text.default' })}>FIN</p>
+								<h2
+									id="activity-closing-heading"
+									className={css(pageTitleFlush, {
+										marginBlockStart: '3',
+										fontSize: { base: '2xl', lg: '4xl' },
+									})}
+								>
+									この活動について話す
+								</h2>
+								<p className={css({ marginBlockStart: '4', maxWidth: '36rem', opacity: 0.85 })}>
+									記録の元データは portfolio の case study
+									と現在地の記録にも展開しています。仕事の相談・掲載の訂正は contact の verified
+									channel からどうぞ。
+								</p>
+								<div className={css({ marginBlockStart: '8' })}>
+									<Button as="a" href="/contact" variant="primary">
+										<span lang="ja">Contact を見る</span>
+										<MaterialSymbol d={ARROW_FORWARD_PATH} size={18} />
+									</Button>
+								</div>
 							</div>
 						</div>
 					</section>

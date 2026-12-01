@@ -17,6 +17,7 @@ import {
 } from '../../editorial/primitives/shared-styles';
 import {
 	GrainOverlay,
+	MeltyActor,
 	MeltySprite,
 	PosterTag,
 	SpatialPlate,
@@ -556,6 +557,21 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 								    the asset. */}
 								<PortfolioEvidenceNotice evidenceStatus={project.evidenceStatus} />
 							</section>
+							{/* the compositor's assistant — Melty walks the
+							    cover plate while the visitor reads the dossier. */}
+							<MeltyActor
+								schedule={[
+									{ until: 0.4, strip: 'look' },
+									{ until: 0.75, strip: 'run-right' },
+									{ until: 1, strip: 'wave' },
+								]}
+								width={96}
+								height={104}
+								className={css({
+									right: { base: '4%', lg: '8%' },
+									bottom: '12%',
+								})}
+							/>
 						</SpatialSection>
 						<SpatialSection
 							station={{

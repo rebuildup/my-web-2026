@@ -153,26 +153,8 @@ function VenuePlanDrawing({
 							stroke="var(--colors-border-strong)"
 							strokeWidth="1"
 						/>
-						<text
-							x={PLAN_CORRIDOR + 7}
-							y={y + PLAN_ROOM_HEIGHT / 2 + 2.5}
-							fontFamily="var(--fonts-mono)"
-							fontSize="5"
-							letterSpacing="0.8"
-							fill={isActive ? 'var(--colors-text-default)' : 'var(--colors-text-muted)'}
-						>
-							{room.code}
-						</text>
-						<text
-							x={PLAN_CORRIDOR + w - 4}
-							y={y + PLAN_ROOM_HEIGHT / 2 + 2.5}
-							fontFamily="var(--fonts-mono)"
-							fontSize="4"
-							textAnchor="end"
-							fill="var(--colors-text-muted)"
-						>
-							{room.label.slice(0, 10)}
-						</text>
+						{/* Room labels live in the directory list below —
+						    at plan scale they would render under 6px. */}
 					</g>
 				);
 			})}

@@ -287,6 +287,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 								hero="evidence-split"
 								labelledBy="portfolio-detail-heading"
 								tone="field.design"
+								paddingBlock={{ base: '10', lg: '14' }}
 							>
 								<div className={css(vStackGap6)}>
 									<div className={css(rowWrapGap3)}>

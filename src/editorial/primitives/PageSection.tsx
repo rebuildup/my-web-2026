@@ -60,6 +60,14 @@ export interface PageSectionProps {
 	separator?: boolean;
 	/** `data-testid` hook for e2e/integration selectors. */
 	testId?: string;
+	/**
+	 * Padding override for the rhythm beat. Page detail heroes reuse
+	 * `rhythm="hero"` semantics but carry media the fold must reach —
+	 * the full 16/32 beat pushed case media below the first viewport,
+	 * so these pages pass a tighter beat explicitly rather than
+	 * fighting the generated cascade order with a `className`.
+	 */
+	paddingBlock?: { base: string; lg: string };
 	className?: string;
 	children?: ReactNode;
 }
@@ -110,6 +118,7 @@ export function PageSection({
 	id,
 	separator = false,
 	testId,
+	paddingBlock,
 	className,
 	children,
 }: PageSectionProps) {
@@ -126,7 +135,7 @@ export function PageSection({
 			data-hero={hero}
 			className={cx(
 				css({
-					paddingBlock: RHYTHM_PADDING[rhythm],
+					paddingBlock: paddingBlock ?? RHYTHM_PADDING[rhythm],
 					// Proposal B — the ledger's sheet edge is a strong rule.
 					borderTop: separator ? '2px solid' : undefined,
 					borderTopColor: separator ? 'border.strong' : undefined,

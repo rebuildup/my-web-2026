@@ -7,9 +7,9 @@
 ## 0. 比較条件
 
 - baseline: `1266v3` @ `60f4018d`（比較基準。最新統合を意味しない）
-- A **poster-plate**: `1266-proposal-a` @ `b4b7e8c6`
-- B **field-ledger**: `1266-proposal-b` @ `4b7f8ec9`
-- C **the-venue**: `1266-proposal-c` @ `ce8997d9`
+- A **poster-plate**: `1266-proposal-a` @ `13ab7e21`
+- B **field-ledger**: `1266-proposal-b` @ `9c1442ce`
+- C **the-venue**: `1266-proposal-c` @ `a4a338b2`
 - （head は round ごとに更新。各 `img/proposals/round*/README.md` がその時点の対応 head を記録する）
 - 全案とも `MY_WEB_2026_DATA_SOURCE=production-readonly` の同一データ・同一素材。違いは表示層（CSS/DOM/構成）のみ。
 - 撮影条件は `README.md` と各 `manifest.json` を参照。
@@ -524,3 +524,17 @@ projects-dotfiles の first-view ×3、score A 6–8 / B 7–8 / C 6.5–7）。
   唯一の可読ラベル面に。図面は矩形+ドアの geometry のみ。
 
 `reviews/round19/` 4 webp + README 追加。
+
+## 追加21: /activity 全記録 chronology strip（round 20）
+
+Goal の「Activity のデータ表現」要求に対応。年別集計は既にあったが、
+fold 前にアーカイブ全体の形が一つの軸で見える面が無かった。
+
+- A `13ab7e21` / B `9c1442ce` / C `a4a338b2`: 全 record の記録日を
+  first record〜観測日の一本の時間軸に kind 色でプロット
+  （A=版面の年表罫・菱形、B=測量テープ・杭、C=会場コリドールの
+  展示マーカー）。実測 75 tick ×3、kind 色は inline CSS var で付与
+  （Panda の runtime token lookup 不可のため — round12 bars と同型）。
+- 検証: console 0、mobile scrollWidth=390、activity vitest 28/28 ×3。
+
+`round20/` 3 webp + README 追加。

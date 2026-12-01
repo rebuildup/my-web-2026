@@ -485,3 +485,13 @@ projects-dotfiles の first-view ×3、score A 6–8 / B 7–8 / C 6.5–7）。
   実測、ScrollRegion の keyboard-reachability、plan overlap 0 件等）。
 
 `reviews/round16/` 12 面 + README 追加。
+
+## 追加18: /stack cargo map + dotfiles badge 整列（round 17）
+
+- A `e822dab9` / B `b9cdb922` / C `9d5ced97`: REQ PATH の各 station に
+  実 catalog item を cargo として併記（EDGE→Workers、APP→Start·React·
+  Hono、DATA→D1·R2·Static Assets）。id 解決で catalog 変更に追従。
+- A `8a1b15f8` / C `0d3adbf2`: dotfiles hero の tag badge が 1+2 に
+  崩れていたのを subtitle 直下の 1 行左揃えへ。
+
+`round17/` 5 webp 追加。

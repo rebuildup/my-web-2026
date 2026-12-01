@@ -1,6 +1,6 @@
 # round7 — Commission 実績の実作品化
 
-heads: A `fe596632` / B `a5e4ab34` / C `dd90ec96`（`1266-proposal-*`）
+heads: A `fe596632` / B `0f99f5a2` / C `dd90ec96`（`1266-proposal-*`）
 
 ## 変更
 
@@ -41,3 +41,13 @@ motion は追加対応不要。
 | ファイル | 対象 |
 |---|---|
 | `c-floorplan-drawing.webp` | C `/` 左上の floor plan カード（SVG 平面図 + 一覧） |
+
+## 追加: B transect gauge の計器化（`0f99f5a2`）
+
+B の scroll-progress chrome は 2px の fill bar のみだった。
+10% ごとの survey tick + mono パーセント readout を持つ実際の
+計器に変更（同一 scrub、reduced-motion では静止の空計器）。
+
+| ファイル | 対象 |
+|---|---|
+| `b-transect-gauge.webp` | B `/` 上端の transect gauge（scroll 53% 地点） |

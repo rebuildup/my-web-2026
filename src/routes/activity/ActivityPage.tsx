@@ -179,7 +179,7 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 					className={cx(
 						spread,
 						css({
-							minHeight: { lg: '92vh' },
+							minHeight: { lg: '78vh' },
 							display: 'flex',
 							flexDirection: 'column',
 							justifyContent: 'flex-end',
@@ -270,6 +270,47 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 									</p>
 								</div>
 								<HighlightPlates highlights={highlights} />
+							</div>
+						</SpatialReveal>
+					</section>
+
+					{/* SPREAD 01b — the year index: records per year drawn
+					    as proportional bars from the same model, so the
+					    archive's shape is visible before it is opened. */}
+					<section className={spread} aria-labelledby="activity-years-heading">
+						<span className={spreadTag}>SP.01b / YEAR INDEX</span>
+						<SpatialReveal>
+							<div
+								className={css({
+									display: 'grid',
+									gridTemplateColumns: { base: '1fr', lg: '4fr 8fr' },
+									gap: { base: '8', lg: '12' },
+									alignItems: 'start',
+								})}
+							>
+								<div>
+									<p className={css({ ...noteMonoSm, margin: '0' })}>BY YEAR</p>
+									<h2
+										id="activity-years-heading"
+										className={css(pageTitleFlush, {
+											marginBlockStart: '3',
+											fontSize: { base: '2xl', lg: '4xl' },
+										})}
+									>
+										年別の記録量
+									</h2>
+									<p
+										className={css({
+											...bodySansMdReset,
+											marginBlockStart: '4',
+											color: 'text.muted',
+											maxWidth: '30rem',
+										})}
+									>
+										各年に記録された項目数をそのまま棒の長さに写しています。全件は下のアーカイブを開くと年ごとに並びます。
+									</p>
+								</div>
+								<YearIndex years={years} />
 							</div>
 						</SpatialReveal>
 					</section>
@@ -398,6 +439,75 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 				</main>
 			</SpatialStage>
 		</>
+	);
+}
+
+/**
+ * YearIndex — records-per-year as proportional bars (Issue #1266
+ * round 5). Real counts from the same `groupByYear` model; the bar
+ * is ink on a sunken track, the year and count set in mono. This is
+ * the page's data graphic — the archive's shape readable at a glance.
+ */
+function YearIndex({
+	years,
+}: { years: readonly (readonly [string, readonly ActivityTimelineItem[]])[] }) {
+	const max = Math.max(1, ...years.map(([, items]) => items.length));
+	return (
+		<ol
+			className={css({
+				listStyle: 'none',
+				margin: '0',
+				padding: '0',
+				display: 'grid',
+				gap: '4',
+			})}
+		>
+			{years.map(([year, items]) => (
+				<li
+					key={year}
+					className={css({
+						display: 'grid',
+						gridTemplateColumns: { base: '3.5rem 1fr 3rem', lg: '4.5rem 1fr 4rem' },
+						gap: '4',
+						alignItems: 'center',
+					})}
+				>
+					<span className={css({ ...noteMonoSm, fontFamily: 'mono' })}>{year}</span>
+					<span
+						aria-hidden="true"
+						className={css({
+							display: 'block',
+							height: '1.5rem',
+							backgroundColor: 'bg.subtle',
+							borderWidth: '1px',
+							borderStyle: 'solid',
+							borderColor: 'border.subtle',
+							position: 'relative',
+						})}
+					>
+						<span
+							className={css({
+								position: 'absolute',
+								insetBlock: '0',
+								insetInlineStart: '0',
+								backgroundColor: 'bg.accent',
+							})}
+							style={{ width: `${Math.max(4, (items.length / max) * 100)}%` }}
+						/>
+					</span>
+					<span
+						className={css({
+							...noteMonoSm,
+							fontFamily: 'mono',
+							textAlign: 'end',
+							fontVariantNumeric: 'tabular-nums',
+						})}
+					>
+						{items.length}
+					</span>
+				</li>
+			))}
+		</ol>
 	);
 }
 

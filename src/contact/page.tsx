@@ -71,15 +71,6 @@ const addressPlate = css({
 	background: 'bg.surface',
 });
 
-const displayCount = css({
-	fontFamily: 'heading',
-	fontSize: { base: '7xl', lg: '9xl' },
-	fontWeight: '800',
-	lineHeight: '0.9',
-	letterSpacing: '-0.04em',
-	fontVariantNumeric: 'tabular-nums',
-});
-
 export function ContactPage({ channels, empty, unverifiableCount }: ContactPageProps) {
 	return (
 		<>
@@ -111,14 +102,12 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 								id="contact-hero-title"
 								className={css(pageTitleFlush, {
 									marginBlockStart: '4',
-									fontSize: { base: '4xl', lg: '7xl' },
+									fontSize: { base: '3xl', lg: '5xl' },
 								})}
 							>
-								Contact
-								<span
-									className={css({ display: 'block', fontSize: '0.35em', color: 'text.muted' })}
-								>
-									Write to me — verified channels only
+								Write to me
+								<span className={css({ display: 'block', fontSize: '0.4em', color: 'text.muted' })}>
+									連絡先はこのページのアドレスそのもの — verified channels only
 								</span>
 							</h1>
 							<p
@@ -146,12 +135,40 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 								を参照してください。
 							</p>
 						</div>
-						<div className={css({ textAlign: { lg: 'end' } })}>
-							<p className={displayCount} aria-hidden="true">
-								{channels.length}
-							</p>
-							<p className={css({ ...noteMonoSm, marginBlockStart: '3' })}>verified channels</p>
-						</div>
+						{/* The address IS the hero — the lead channel's URL set
+						    as the poster's display line, clickable at full
+						    measure. The count drops to marginalia. */}
+						{channels[0] && !empty ? (
+							<a
+								href={channels[0].url}
+								rel="noopener noreferrer"
+								target="_blank"
+								data-testid="contact-hero-address"
+								className={css({
+									display: 'block',
+									marginBlockStart: { lg: '2' },
+									fontFamily: 'mono',
+									fontSize: { base: 'lg', lg: '3xl' },
+									fontWeight: '700',
+									lineHeight: '1.3',
+									letterSpacing: '-0.02em',
+									color: 'text.accent',
+									textDecoration: 'underline',
+									textUnderlineOffset: '0.16em',
+									textDecorationThickness: '2px',
+									overflowWrap: 'break-word',
+									_hover: { color: 'text.default' },
+									_focusVisible: focusRing,
+									transition: 'color 160ms ease',
+								})}
+							>
+								{channels[0].url}
+							</a>
+						) : null}
+						<p className={css({ ...noteMonoSm, marginBlockStart: '4' })}>
+							{channels.length} verified channel{channels.length === 1 ? '' : 's'} — full addresses
+							below
+						</p>
 					</div>
 				</Container>
 			</header>

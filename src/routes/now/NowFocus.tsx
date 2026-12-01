@@ -221,6 +221,9 @@ const cardNameClassName = /* @__PURE__ */ css({
 	color: 'text.default',
 	lineHeight: '1.25',
 	letterSpacing: '-0.01em',
+	// Phrase-aware breaks where supported — keeps Japanese titles whole
+	// instead of snapping mid-word; falls back to normal CJK breaks.
+	wordBreak: 'auto-phrase',
 });
 
 const cardStatusClassName = /* @__PURE__ */ css({
@@ -283,7 +286,7 @@ export function NowFocusGrid({ items, today }: NowFocusProps) {
 	return (
 		<Grid
 			as="ul"
-			columns={3}
+			columns={2}
 			gap="6"
 			data-testid="now-focus-grid"
 			className={cx(listResetClassName, css({ margin: '0', padding: '0' }))}

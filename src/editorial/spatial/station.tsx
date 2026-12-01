@@ -66,17 +66,46 @@ export function SpatialRail() {
 
 	return (
 		<div className={railStyle} aria-hidden="true" data-spatial-rail="">
-			<span
+			{/* Proposal A (poster-plate): the rail's head is a print
+			    registration mark — the crosshair a printer uses to
+			    align colour plates, where Proposal B stakes a survey
+			    mark on its transect. */}
+			<svg
+				viewBox="0 0 12 12"
+				aria-hidden="true"
 				className={css({
 					position: 'absolute',
-					left: '-3px',
-					top: '0',
-					width: '8px',
-					height: '8px',
-					borderRadius: 'full',
-					backgroundColor: 'accent.field.code',
+					left: '-5px',
+					top: '-1px',
+					width: '12px',
+					height: '12px',
 				})}
-			/>
+			>
+				<circle
+					cx="6"
+					cy="6"
+					r="4.5"
+					fill="none"
+					stroke="var(--colors-accent-field-code)"
+					strokeWidth="1.2"
+				/>
+				<line
+					x1="6"
+					y1="0"
+					x2="6"
+					y2="12"
+					stroke="var(--colors-accent-field-code)"
+					strokeWidth="1"
+				/>
+				<line
+					x1="0"
+					y1="6"
+					x2="12"
+					y2="6"
+					stroke="var(--colors-accent-field-code)"
+					strokeWidth="1"
+				/>
+			</svg>
 		</div>
 	);
 }

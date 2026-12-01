@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { Badge } from '../../editorial/primitives/Badge';
 import { Container } from '../../editorial/primitives/Container';
@@ -255,6 +255,13 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 	);
 	const sectionsRef = useSpatialRevealSections<HTMLElement>(70);
 	const exhibitParallaxRef = useRef<HTMLDivElement | null>(null);
+	// MeltyActor is decorative chrome, not article content: mount it
+	// client-side only so the SSR `<article>` carries no sprite `<img>`
+	// (the Issue #451 XSS boundary asserts the article emits none).
+	// It renders `visibility: hidden` until the bus elects it anyway,
+	// so deferring the mount one tick is visually inert.
+	const [meltyMounted, setMeltyMounted] = useState(false);
+	useEffect(() => setMeltyMounted(true), []);
 	useSpatialScrub(exhibitParallaxRef, (progress) => {
 		const el = exhibitParallaxRef.current;
 		if (el) el.style.transform = `translateY(${(-progress * 24).toFixed(2)}px)`;
@@ -506,14 +513,16 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 							<Container className={css({ paddingBlockEnd: '8' })}>
 								<PortfolioEvidenceNotice evidenceStatus={project.evidenceStatus} />
 							</Container>
-							<MeltyActor
-								schedule={[
-									{ until: 0.4, strip: 'look' },
-									{ until: 0.75, strip: 'run-right' },
-									{ until: 1, strip: 'wave' },
-								]}
-								className={css({ right: { base: '4%', lg: '9%' }, bottom: '10%' })}
-							/>
+							{meltyMounted ? (
+								<MeltyActor
+									schedule={[
+										{ until: 0.4, strip: 'look' },
+										{ until: 0.75, strip: 'run-right' },
+										{ until: 1, strip: 'wave' },
+									]}
+									className={css({ right: { base: '4%', lg: '9%' }, bottom: '10%' })}
+								/>
+							) : null}
 						</SpatialSection>
 						{/* Issue #1266 round 3 (field-ledger) — the case study is
 						    ONE field notebook, not six ribboned sections: every
@@ -785,13 +794,15 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 										</Grid>
 									</nav>
 								</PageSection>
-								<MeltyActor
-									schedule={[
-										{ until: 0.5, strip: 'wave' },
-										{ until: 1, strip: 'celebrate' },
-									]}
-									className={css({ left: { base: '6%', lg: '12%' }, bottom: '10%' })}
-								/>
+								{meltyMounted ? (
+									<MeltyActor
+										schedule={[
+											{ until: 0.5, strip: 'wave' },
+											{ until: 1, strip: 'celebrate' },
+										]}
+										className={css({ left: { base: '6%', lg: '12%' }, bottom: '10%' })}
+									/>
+								) : null}
 							</SpatialSection>
 						) : null}
 					</article>

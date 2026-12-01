@@ -6,6 +6,7 @@ import {
 	type ActivityHighlights,
 	type ActivityPageModel,
 	type ActivityTimelineItem,
+	type ActivityTimelineKind,
 } from '../../activity/contract';
 import { Button } from '../../editorial/primitives/Button';
 import { Disclosure } from '../../editorial/primitives/Disclosure';
@@ -318,6 +319,28 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 					</div>
 				</section>
 
+				{/* SHEET 01c — the transect tape: every record's date as
+				    a stake on one measured line, before any station. */}
+				<section className={sheet} aria-labelledby="activity-tape-heading">
+					<div className={rail} aria-hidden="true">
+						<span className={stationFlag}>TRANSECT TAPE</span>
+					</div>
+					<div className={css({ padding: { base: '10 5', lg: '14 10' }, position: 'relative' })}>
+						<span className={sheetTag}>SHT.01c / TAPE</span>
+						<p className={css({ ...noteMonoSm, margin: '0' })}>ONE BASELINE</p>
+						<h2
+							id="activity-tape-heading"
+							className={css(pageTitleFlush, {
+								marginBlockStart: '3',
+								fontSize: { base: '2xl', lg: '3xl' },
+							})}
+						>
+							通しの基線
+						</h2>
+						<TransectTape items={timeline.items} observedAt={timeline.generatedAt} />
+					</div>
+				</section>
+
 				{/* SHEET 02… — transect stations, folded to one disclosure
 				    (Issue #1319): the full record stays in the DOM but the
 				    stations open on demand. */}
@@ -475,6 +498,145 @@ const MONTH_KEYS = [
 	'NOV',
 	'DEC',
 ] as const;
+
+/**
+ * TransectTape — the whole archive plotted on one survey tape
+ * (Issue #1266 round 19). Every record's recorded `at` becomes a
+ * stake at its proportional position between the first record
+ * and the observation mark; stake colour carries the kind. The
+ * archive's density is measured before any station is opened.
+ */
+const KIND_VAR: Readonly<Record<ActivityTimelineKind, string>> = {
+	release: 'var(--colors-accent-field-code)',
+	article: 'var(--colors-accent-field-writing)',
+	work: 'var(--colors-accent-field-design)',
+};
+
+const KIND_ORDER: readonly ActivityTimelineKind[] = ['release', 'article', 'work'];
+
+function TransectTape({
+	items,
+	observedAt,
+}: {
+	items: readonly ActivityTimelineItem[];
+	observedAt: string;
+}) {
+	const pts = items
+		.map((item) => ({ item, t: Date.parse(item.at) }))
+		.filter((p) => !Number.isNaN(p.t))
+		.sort((a, b) => a.t - b.t);
+	if (pts.length < 2) return null;
+	const t0 = pts[0].t;
+	const genT = Date.parse(observedAt);
+	const t1 = Math.max(pts[pts.length - 1].t, Number.isNaN(genT) ? 0 : genT);
+	const span = Math.max(1, t1 - t0);
+	const pct = (t: number) => Math.min(99.4, Math.max(0.6, ((t - t0) / span) * 100));
+	const yearTicks = [...new Set(pts.map((p) => new Date(p.t).getUTCFullYear()))].sort(
+		(a, b) => a - b,
+	);
+	return (
+		<div className={css({ paddingBlockStart: '10', paddingBlockEnd: '4' })}>
+			<div className={css({ position: 'relative', height: '96px' })}>
+				{yearTicks.map((y) => {
+					const first = Date.UTC(y, 0, 1);
+					if (first < t0 || first > t1) return null;
+					return (
+						<span
+							key={y}
+							className={css({
+								...noteMonoSm,
+								position: 'absolute',
+								top: '0',
+								left: `${pct(first)}%`,
+								transform: 'translateX(-50%)',
+							})}
+						>
+							{y}
+						</span>
+					);
+				})}
+				<div
+					className={css({
+						position: 'absolute',
+						left: '0',
+						right: '0',
+						bottom: '10px',
+						height: '0',
+						borderTopWidth: '2px',
+						borderTopStyle: 'dashed',
+						borderTopColor: 'border.strong',
+					})}
+				/>
+				{pts.map(({ item, t }) => (
+					<span
+						key={item.id}
+						title={`${item.at.slice(0, 10)} — ${item.title}`}
+						style={{ background: KIND_VAR[item.kind] }}
+						className={css({
+							position: 'absolute',
+							bottom: '10px',
+							left: `${pct(t)}%`,
+							width: '6px',
+							height: '14px',
+							transform: 'translateX(-50%)',
+						})}
+					/>
+				))}
+				{!Number.isNaN(genT) && genT >= t0 && genT <= t1 ? (
+					<span
+						className={css({
+							position: 'absolute',
+							bottom: '10px',
+							left: `${pct(genT)}%`,
+							width: '8px',
+							height: '8px',
+							transform: 'translate(-50%, -50%) rotate(45deg)',
+							background: 'text.default',
+						})}
+					/>
+				) : null}
+			</div>
+			<div
+				className={css({
+					display: 'flex',
+					flexWrap: 'wrap',
+					gap: '6',
+					alignItems: 'center',
+					borderTopWidth: '1px',
+					borderTopStyle: 'solid',
+					borderTopColor: 'border.subtle',
+					paddingBlockStart: '3',
+				})}
+			>
+				{KIND_ORDER.map((kind) => (
+					<span
+						key={kind}
+						className={css({
+							...noteMonoSm,
+							display: 'inline-flex',
+							alignItems: 'center',
+							gap: '2',
+						})}
+					>
+						<span
+							aria-hidden="true"
+							style={{ background: KIND_VAR[kind] }}
+							className={css({
+								display: 'inline-block',
+								width: '6px',
+								height: '10px',
+							})}
+						/>
+						{ACTIVITY_KIND_LABELS_JA[kind]}
+					</span>
+				))}
+				<span className={css({ ...noteMonoSm, marginInlineStart: 'auto', color: 'text.muted' })}>
+					{pts[0].item.at.slice(0, 10)} → OBS {observedAt.slice(0, 10)}
+				</span>
+			</div>
+		</div>
+	);
+}
 
 function monthCounts(items: readonly ActivityTimelineItem[]): number[] {
 	const counts = new Array<number>(12).fill(0);

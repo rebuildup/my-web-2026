@@ -1,606 +1,606 @@
 {
-  "url": "https://github.com/rebuildup",
-  "phase": "before",
-  "svgDir": "/Users/rebui/work/my-web-2026-0200/.tmp/realdata-before/svg",
-  "capturedAt": "2026-12-01T00:42:37.351Z",
-  "variants": {
-    "desktop-light": {
-      "status": 200,
-      "images": 29,
-      "broken": [],
-      "stillMethod": "scroll-stitch",
-      "svgOverrideDir": "/Users/rebui/work/my-web-2026-0200/.tmp/realdata-before/svg",
-      "tiles": 5,
-      "surfaceInk": {
-        "identity": {
-          "inkRatio": 0.0705,
-          "rect": {
-            "key": "identity",
-            "left": 377,
-            "top": 992.09375,
-            "width": 800,
-            "height": 140
-          }
-        },
-        "vitals": {
-          "inkRatio": 0.0692,
-          "rect": {
-            "key": "vitals",
-            "left": 377,
-            "top": 1137.09375,
-            "width": 800,
-            "height": 196
-          }
-        },
-        "top-languages": {
-          "inkRatio": 0.0938,
-          "rect": {
-            "key": "top-languages",
-            "left": 377,
-            "top": 1338.09375,
-            "width": 800,
-            "height": 156
-          }
-        },
-        "activity-map": {
-          "inkRatio": 0.0832,
-          "rect": {
-            "key": "activity-map",
-            "left": 377,
-            "top": 1499.09375,
-            "width": 800,
-            "height": 460
-          }
-        }
-      }
-    },
-    "desktop-dark": {
-      "status": 200,
-      "images": 29,
-      "broken": [],
-      "stillMethod": "scroll-stitch",
-      "svgOverrideDir": "/Users/rebui/work/my-web-2026-0200/.tmp/realdata-before/svg",
-      "tiles": 5,
-      "surfaceInk": {
-        "identity": {
-          "inkRatio": 0.0536,
-          "rect": {
-            "key": "identity",
-            "left": 377,
-            "top": 992.09375,
-            "width": 800,
-            "height": 140
-          }
-        },
-        "vitals": {
-          "inkRatio": 0.0664,
-          "rect": {
-            "key": "vitals",
-            "left": 377,
-            "top": 1137.09375,
-            "width": 800,
-            "height": 196
-          }
-        },
-        "top-languages": {
-          "inkRatio": 0.0953,
-          "rect": {
-            "key": "top-languages",
-            "left": 377,
-            "top": 1338.09375,
-            "width": 800,
-            "height": 156
-          }
-        },
-        "activity-map": {
-          "inkRatio": 0.076,
-          "rect": {
-            "key": "activity-map",
-            "left": 377,
-            "top": 1499.09375,
-            "width": 800,
-            "height": 460
-          }
-        }
-      }
-    },
-    "mobile-light": {
-      "status": 200,
-      "images": 29,
-      "broken": [],
-      "stillMethod": "scroll-stitch",
-      "svgOverrideDir": "/Users/rebui/work/my-web-2026-0200/.tmp/realdata-before/svg",
-      "tiles": 7,
-      "surfaceInk": {
-        "identity": {
-          "inkRatio": 0.0992,
-          "rect": {
-            "key": "identity",
-            "left": 41,
-            "top": 1572.6875,
-            "width": 308,
-            "height": 150.90625
-          }
-        },
-        "vitals": {
-          "inkRatio": 0.0806,
-          "rect": {
-            "key": "vitals",
-            "left": 41,
-            "top": 1728.59375,
-            "width": 308,
-            "height": 175.546875
-          }
-        },
-        "top-languages": {
-          "inkRatio": 0.1349,
-          "rect": {
-            "key": "top-languages",
-            "left": 41,
-            "top": 1909.140625,
-            "width": 308,
-            "height": 178.625
-          }
-        },
-        "activity-map": {
-          "inkRatio": 0.0741,
-          "rect": {
-            "key": "activity-map",
-            "left": 41,
-            "top": 2092.765625,
-            "width": 308,
-            "height": 397.3125
-          }
-        }
-      }
-    },
-    "mobile-dark": {
-      "status": 200,
-      "images": 29,
-      "broken": [],
-      "stillMethod": "scroll-stitch",
-      "svgOverrideDir": "/Users/rebui/work/my-web-2026-0200/.tmp/realdata-before/svg",
-      "tiles": 7,
-      "surfaceInk": {
-        "identity": {
-          "inkRatio": 0.0867,
-          "rect": {
-            "key": "identity",
-            "left": 41,
-            "top": 1572.6875,
-            "width": 308,
-            "height": 150.90625
-          }
-        },
-        "vitals": {
-          "inkRatio": 0.0828,
-          "rect": {
-            "key": "vitals",
-            "left": 41,
-            "top": 1728.59375,
-            "width": 308,
-            "height": 175.546875
-          }
-        },
-        "top-languages": {
-          "inkRatio": 0.1384,
-          "rect": {
-            "key": "top-languages",
-            "left": 41,
-            "top": 1909.140625,
-            "width": 308,
-            "height": 178.625
-          }
-        },
-        "activity-map": {
-          "inkRatio": 0.0766,
-          "rect": {
-            "key": "activity-map",
-            "left": 41,
-            "top": 2092.765625,
-            "width": 308,
-            "height": 397.3125
-          }
-        }
-      }
-    },
-    "motion-desktop-light": {
-      "frames": 18,
-      "svgOverrideDir": "/Users/rebui/work/my-web-2026-0200/.tmp/realdata-before/svg"
-    },
-    "motion-mobile-light": {
-      "frames": 18,
-      "svgOverrideDir": "/Users/rebui/work/my-web-2026-0200/.tmp/realdata-before/svg"
-    }
-  },
-  "overrideHits": [
-    {
-      "variant": "desktop-light",
-      "url": "https://camo.githubusercontent.com/2449026c9f266568e04408178bc222e74fb5b396a4e08abc85ed67813477dd8d/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f6964656e746974793f7468656d653d6c69676874",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/identity?theme=light",
-      "bytes": 18986
-    },
-    {
-      "variant": "desktop-light",
-      "url": "https://camo.githubusercontent.com/4fef6df4f83046bd8a6991ba19334c805131ee11e464e2cbad20786c7f0e6fd8/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f766974616c733f7468656d653d6c69676874",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/vitals?theme=light",
-      "bytes": 8015
-    },
-    {
-      "variant": "desktop-light",
-      "url": "https://camo.githubusercontent.com/ee51a1ea930d84f1c6a5efb81496b43b0c0a0898e99c55d90b24013f0c5c2583/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f746f702d6c616e6775616765733f7468656d653d6c69676874",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/top-languages?theme=light",
-      "bytes": 12492
-    },
-    {
-      "variant": "desktop-light",
-      "url": "https://camo.githubusercontent.com/6713cfe44e7e3c09d4ade69ad31bb220b2e69bcc8bd9c337e21c280f046bb972/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f61637469766974792d6d61703f7468656d653d6c69676874",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/activity-map?theme=light",
-      "bytes": 19253
-    },
-    {
-      "variant": "desktop-dark",
-      "url": "https://camo.githubusercontent.com/35516c4b0401f1708a43a8ab4a4a0c0d70b657bddccb4c79444b112aa27698cb/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f6964656e746974793f7468656d653d6461726b",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/identity?theme=dark",
-      "bytes": 18986
-    },
-    {
-      "variant": "desktop-dark",
-      "url": "https://camo.githubusercontent.com/51af40ab14692b2ce27eb0c6ded0ce02633dcec209b3ad92fc40b657db96c22a/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f766974616c733f7468656d653d6461726b",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/vitals?theme=dark",
-      "bytes": 8015
-    },
-    {
-      "variant": "desktop-dark",
-      "url": "https://camo.githubusercontent.com/46348b7f9e18bc6a7486d2ed85794f44d5241dd7459123170ac480bce4384089/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f746f702d6c616e6775616765733f7468656d653d6461726b",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/top-languages?theme=dark",
-      "bytes": 12492
-    },
-    {
-      "variant": "desktop-dark",
-      "url": "https://camo.githubusercontent.com/3ae52ed36b03507dc73fdae154226f37d35d7df61830d67d35b67b69379e91a4/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f61637469766974792d6d61703f7468656d653d6461726b",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/activity-map?theme=dark",
-      "bytes": 19253
-    },
-    {
-      "variant": "mobile-light",
-      "url": "https://camo.githubusercontent.com/c9e086bbe23068fba1e06cbb57196a069a91abea45083e9a434801a30c015607/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f6964656e746974793f6c61796f75743d6d6f62696c65267468656d653d6c69676874",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/identity?layout=mobile&theme=light",
-      "bytes": 18995
-    },
-    {
-      "variant": "mobile-light",
-      "url": "https://camo.githubusercontent.com/b6e10a56dceaebbdaff502b6858ffcbbe6bb840db43e1e4ca40b42f21e79371e/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f766974616c733f6c61796f75743d6d6f62696c65267468656d653d6c69676874",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/vitals?layout=mobile&theme=light",
-      "bytes": 7397
-    },
-    {
-      "variant": "mobile-light",
-      "url": "https://camo.githubusercontent.com/2fec2c24175359bbb4c0c0b238f1860d32c50ad27f3cd7b5b74e27faa8292e13/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f746f702d6c616e6775616765733f6c61796f75743d6d6f62696c65267468656d653d6c69676874",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/top-languages?layout=mobile&theme=light",
-      "bytes": 12222
-    },
-    {
-      "variant": "mobile-light",
-      "url": "https://camo.githubusercontent.com/40a69106eb0a3b36b82768a6d686ffc405aee5912c33f1ef2c2ab94023ae989a/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f61637469766974792d6d61703f6c61796f75743d6d6f62696c65267468656d653d6c69676874",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/activity-map?layout=mobile&theme=light",
-      "bytes": 15063
-    },
-    {
-      "variant": "mobile-dark",
-      "url": "https://camo.githubusercontent.com/81657dd97a6e839b3110917da307b57c3dca19031935b8e40cc96200baff266b/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f6964656e746974793f6c61796f75743d6d6f62696c65267468656d653d6461726b",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/identity?layout=mobile&theme=dark",
-      "bytes": 18995
-    },
-    {
-      "variant": "mobile-dark",
-      "url": "https://camo.githubusercontent.com/5687b40138120d0b9d9a7e59ec3ceba428fff27c64496fc316250241c0453dca/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f766974616c733f6c61796f75743d6d6f62696c65267468656d653d6461726b",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/vitals?layout=mobile&theme=dark",
-      "bytes": 7397
-    },
-    {
-      "variant": "mobile-dark",
-      "url": "https://camo.githubusercontent.com/7c343f73966e10698e266bc4d95b08104a0141bc17b4a89c24640101fcfb88fa/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f746f702d6c616e6775616765733f6c61796f75743d6d6f62696c65267468656d653d6461726b",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/top-languages?layout=mobile&theme=dark",
-      "bytes": 12222
-    },
-    {
-      "variant": "mobile-dark",
-      "url": "https://camo.githubusercontent.com/4e57e1a4ac9e5a15624493a9774dab6eeeed34b6b24be1d107e74b03350d0f4a/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f61637469766974792d6d61703f6c61796f75743d6d6f62696c65267468656d653d6461726b",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/activity-map?layout=mobile&theme=dark",
-      "bytes": 15063
-    },
-    {
-      "variant": "motion-desktop-light",
-      "url": "https://camo.githubusercontent.com/2449026c9f266568e04408178bc222e74fb5b396a4e08abc85ed67813477dd8d/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f6964656e746974793f7468656d653d6c69676874",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/identity?theme=light",
-      "bytes": 18986
-    },
-    {
-      "variant": "motion-desktop-light",
-      "url": "https://camo.githubusercontent.com/4fef6df4f83046bd8a6991ba19334c805131ee11e464e2cbad20786c7f0e6fd8/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f766974616c733f7468656d653d6c69676874",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/vitals?theme=light",
-      "bytes": 8015
-    },
-    {
-      "variant": "motion-desktop-light",
-      "url": "https://camo.githubusercontent.com/ee51a1ea930d84f1c6a5efb81496b43b0c0a0898e99c55d90b24013f0c5c2583/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f746f702d6c616e6775616765733f7468656d653d6c69676874",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/top-languages?theme=light",
-      "bytes": 12492
-    },
-    {
-      "variant": "motion-desktop-light",
-      "url": "https://camo.githubusercontent.com/6713cfe44e7e3c09d4ade69ad31bb220b2e69bcc8bd9c337e21c280f046bb972/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f61637469766974792d6d61703f7468656d653d6c69676874",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/activity-map?theme=light",
-      "bytes": 19253
-    },
-    {
-      "variant": "motion-mobile-light",
-      "url": "https://camo.githubusercontent.com/c9e086bbe23068fba1e06cbb57196a069a91abea45083e9a434801a30c015607/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f6964656e746974793f6c61796f75743d6d6f62696c65267468656d653d6c69676874",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/identity?layout=mobile&theme=light",
-      "bytes": 18995
-    },
-    {
-      "variant": "motion-mobile-light",
-      "url": "https://camo.githubusercontent.com/b6e10a56dceaebbdaff502b6858ffcbbe6bb840db43e1e4ca40b42f21e79371e/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f766974616c733f6c61796f75743d6d6f62696c65267468656d653d6c69676874",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/vitals?layout=mobile&theme=light",
-      "bytes": 7397
-    },
-    {
-      "variant": "motion-mobile-light",
-      "url": "https://camo.githubusercontent.com/2fec2c24175359bbb4c0c0b238f1860d32c50ad27f3cd7b5b74e27faa8292e13/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f746f702d6c616e6775616765733f6c61796f75743d6d6f62696c65267468656d653d6c69676874",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/top-languages?layout=mobile&theme=light",
-      "bytes": 12222
-    },
-    {
-      "variant": "motion-mobile-light",
-      "url": "https://camo.githubusercontent.com/40a69106eb0a3b36b82768a6d686ffc405aee5912c33f1ef2c2ab94023ae989a/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f61637469766974792d6d61703f6c61796f75743d6d6f62696c65267468656d653d6c69676874",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/activity-map?layout=mobile&theme=light",
-      "bytes": 15063
-    }
-  ],
-  "routeDebug": [
-    {
-      "variant": "desktop-light",
-      "decoded": "https://rebuildup.dev/github-profile/showcase-light.webp",
-      "hit": false
-    },
-    {
-      "variant": "desktop-light",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/identity?theme=light",
-      "hit": true
-    },
-    {
-      "variant": "desktop-light",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/vitals?theme=light",
-      "hit": true
-    },
-    {
-      "variant": "desktop-light",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/top-languages?theme=light",
-      "hit": true
-    },
-    {
-      "variant": "desktop-light",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/activity-map?theme=light",
-      "hit": true
-    },
-    {
-      "variant": "desktop-light",
-      "decoded": "https://rebuildup.dev/github-profile/stack/light-desktop.svg",
-      "hit": false
-    },
-    {
-      "variant": "desktop-dark",
-      "decoded": "https://rebuildup.dev/github-profile/showcase.webp",
-      "hit": false
-    },
-    {
-      "variant": "desktop-dark",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/identity?theme=dark",
-      "hit": true
-    },
-    {
-      "variant": "desktop-dark",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/vitals?theme=dark",
-      "hit": true
-    },
-    {
-      "variant": "desktop-dark",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/top-languages?theme=dark",
-      "hit": true
-    },
-    {
-      "variant": "desktop-dark",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/activity-map?theme=dark",
-      "hit": true
-    },
-    {
-      "variant": "desktop-dark",
-      "decoded": "https://rebuildup.dev/github-profile/stack/dark-desktop.svg",
-      "hit": false
-    },
-    {
-      "variant": "mobile-light",
-      "decoded": "https://rebuildup.dev/github-profile/showcase-light.webp",
-      "hit": false
-    },
-    {
-      "variant": "mobile-light",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/identity?layout=mobile&theme=light",
-      "hit": true
-    },
-    {
-      "variant": "mobile-light",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/vitals?layout=mobile&theme=light",
-      "hit": true
-    },
-    {
-      "variant": "mobile-light",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/top-languages?layout=mobile&theme=light",
-      "hit": true
-    },
-    {
-      "variant": "mobile-light",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/activity-map?layout=mobile&theme=light",
-      "hit": true
-    },
-    {
-      "variant": "mobile-light",
-      "decoded": "https://rebuildup.dev/github-profile/stack/light-mobile.svg",
-      "hit": false
-    },
-    {
-      "variant": "mobile-dark",
-      "decoded": "https://rebuildup.dev/github-profile/showcase.webp",
-      "hit": false
-    },
-    {
-      "variant": "mobile-dark",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/identity?layout=mobile&theme=dark",
-      "hit": true
-    },
-    {
-      "variant": "mobile-dark",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/vitals?layout=mobile&theme=dark",
-      "hit": true
-    },
-    {
-      "variant": "mobile-dark",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/top-languages?layout=mobile&theme=dark",
-      "hit": true
-    },
-    {
-      "variant": "mobile-dark",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/activity-map?layout=mobile&theme=dark",
-      "hit": true
-    },
-    {
-      "variant": "mobile-dark",
-      "decoded": "https://rebuildup.dev/github-profile/stack/dark-mobile.svg",
-      "hit": false
-    },
-    {
-      "variant": "motion-desktop-light",
-      "decoded": "https://rebuildup.dev/github-profile/showcase-light.webp",
-      "hit": false
-    },
-    {
-      "variant": "motion-desktop-light",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/identity?theme=light",
-      "hit": true
-    },
-    {
-      "variant": "motion-desktop-light",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/vitals?theme=light",
-      "hit": true
-    },
-    {
-      "variant": "motion-desktop-light",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/top-languages?theme=light",
-      "hit": true
-    },
-    {
-      "variant": "motion-desktop-light",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/activity-map?theme=light",
-      "hit": true
-    },
-    {
-      "variant": "motion-desktop-light",
-      "decoded": "https://rebuildup.dev/github-profile/stack/light-desktop.svg",
-      "hit": false
-    },
-    {
-      "variant": "motion-mobile-light",
-      "decoded": "https://rebuildup.dev/github-profile/showcase-light.webp",
-      "hit": false
-    },
-    {
-      "variant": "motion-mobile-light",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/identity?layout=mobile&theme=light",
-      "hit": true
-    },
-    {
-      "variant": "motion-mobile-light",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/vitals?layout=mobile&theme=light",
-      "hit": true
-    },
-    {
-      "variant": "motion-mobile-light",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/top-languages?layout=mobile&theme=light",
-      "hit": true
-    },
-    {
-      "variant": "motion-mobile-light",
-      "decoded": "https://rebuildup.dev/api/v1/github-profile/activity-map?layout=mobile&theme=light",
-      "hit": true
-    },
-    {
-      "variant": "motion-mobile-light",
-      "decoded": "https://rebuildup.dev/github-profile/stack/light-mobile.svg",
-      "hit": false
-    }
-  ],
-  "routeRejects": [
-    {
-      "variant": "desktop-light",
-      "decoded": "https://rebuildup.dev/github-profile/showcase-light.webp",
-      "reason": "outside api: /github-profile/showcase-light.webp"
-    },
-    {
-      "variant": "desktop-light",
-      "decoded": "https://rebuildup.dev/github-profile/stack/light-desktop.svg",
-      "reason": "outside api: /github-profile/stack/light-desktop.svg"
-    },
-    {
-      "variant": "desktop-dark",
-      "decoded": "https://rebuildup.dev/github-profile/showcase.webp",
-      "reason": "outside api: /github-profile/showcase.webp"
-    },
-    {
-      "variant": "desktop-dark",
-      "decoded": "https://rebuildup.dev/github-profile/stack/dark-desktop.svg",
-      "reason": "outside api: /github-profile/stack/dark-desktop.svg"
-    },
-    {
-      "variant": "mobile-light",
-      "decoded": "https://rebuildup.dev/github-profile/showcase-light.webp",
-      "reason": "outside api: /github-profile/showcase-light.webp"
-    },
-    {
-      "variant": "mobile-light",
-      "decoded": "https://rebuildup.dev/github-profile/stack/light-mobile.svg",
-      "reason": "outside api: /github-profile/stack/light-mobile.svg"
-    },
-    {
-      "variant": "mobile-dark",
-      "decoded": "https://rebuildup.dev/github-profile/showcase.webp",
-      "reason": "outside api: /github-profile/showcase.webp"
-    },
-    {
-      "variant": "mobile-dark",
-      "decoded": "https://rebuildup.dev/github-profile/stack/dark-mobile.svg",
-      "reason": "outside api: /github-profile/stack/dark-mobile.svg"
-    },
-    {
-      "variant": "motion-desktop-light",
-      "decoded": "https://rebuildup.dev/github-profile/showcase-light.webp",
-      "reason": "outside api: /github-profile/showcase-light.webp"
-    },
-    {
-      "variant": "motion-desktop-light",
-      "decoded": "https://rebuildup.dev/github-profile/stack/light-desktop.svg",
-      "reason": "outside api: /github-profile/stack/light-desktop.svg"
-    },
-    {
-      "variant": "motion-mobile-light",
-      "decoded": "https://rebuildup.dev/github-profile/showcase-light.webp",
-      "reason": "outside api: /github-profile/showcase-light.webp"
-    },
-    {
-      "variant": "motion-mobile-light",
-      "decoded": "https://rebuildup.dev/github-profile/stack/light-mobile.svg",
-      "reason": "outside api: /github-profile/stack/light-mobile.svg"
-    }
-  ]
+	"url": "https://github.com/rebuildup",
+	"phase": "before",
+	"svgDir": ".tmp/realdata-before/svg",
+	"capturedAt": "2026-12-01T00:42:37.351Z",
+	"variants": {
+		"desktop-light": {
+			"status": 200,
+			"images": 29,
+			"broken": [],
+			"stillMethod": "scroll-stitch",
+			"svgOverrideDir": ".tmp/realdata-before/svg",
+			"tiles": 5,
+			"surfaceInk": {
+				"identity": {
+					"inkRatio": 0.0705,
+					"rect": {
+						"key": "identity",
+						"left": 377,
+						"top": 992.09375,
+						"width": 800,
+						"height": 140
+					}
+				},
+				"vitals": {
+					"inkRatio": 0.0692,
+					"rect": {
+						"key": "vitals",
+						"left": 377,
+						"top": 1137.09375,
+						"width": 800,
+						"height": 196
+					}
+				},
+				"top-languages": {
+					"inkRatio": 0.0938,
+					"rect": {
+						"key": "top-languages",
+						"left": 377,
+						"top": 1338.09375,
+						"width": 800,
+						"height": 156
+					}
+				},
+				"activity-map": {
+					"inkRatio": 0.0832,
+					"rect": {
+						"key": "activity-map",
+						"left": 377,
+						"top": 1499.09375,
+						"width": 800,
+						"height": 460
+					}
+				}
+			}
+		},
+		"desktop-dark": {
+			"status": 200,
+			"images": 29,
+			"broken": [],
+			"stillMethod": "scroll-stitch",
+			"svgOverrideDir": ".tmp/realdata-before/svg",
+			"tiles": 5,
+			"surfaceInk": {
+				"identity": {
+					"inkRatio": 0.0536,
+					"rect": {
+						"key": "identity",
+						"left": 377,
+						"top": 992.09375,
+						"width": 800,
+						"height": 140
+					}
+				},
+				"vitals": {
+					"inkRatio": 0.0664,
+					"rect": {
+						"key": "vitals",
+						"left": 377,
+						"top": 1137.09375,
+						"width": 800,
+						"height": 196
+					}
+				},
+				"top-languages": {
+					"inkRatio": 0.0953,
+					"rect": {
+						"key": "top-languages",
+						"left": 377,
+						"top": 1338.09375,
+						"width": 800,
+						"height": 156
+					}
+				},
+				"activity-map": {
+					"inkRatio": 0.076,
+					"rect": {
+						"key": "activity-map",
+						"left": 377,
+						"top": 1499.09375,
+						"width": 800,
+						"height": 460
+					}
+				}
+			}
+		},
+		"mobile-light": {
+			"status": 200,
+			"images": 29,
+			"broken": [],
+			"stillMethod": "scroll-stitch",
+			"svgOverrideDir": ".tmp/realdata-before/svg",
+			"tiles": 7,
+			"surfaceInk": {
+				"identity": {
+					"inkRatio": 0.0992,
+					"rect": {
+						"key": "identity",
+						"left": 41,
+						"top": 1572.6875,
+						"width": 308,
+						"height": 150.90625
+					}
+				},
+				"vitals": {
+					"inkRatio": 0.0806,
+					"rect": {
+						"key": "vitals",
+						"left": 41,
+						"top": 1728.59375,
+						"width": 308,
+						"height": 175.546875
+					}
+				},
+				"top-languages": {
+					"inkRatio": 0.1349,
+					"rect": {
+						"key": "top-languages",
+						"left": 41,
+						"top": 1909.140625,
+						"width": 308,
+						"height": 178.625
+					}
+				},
+				"activity-map": {
+					"inkRatio": 0.0741,
+					"rect": {
+						"key": "activity-map",
+						"left": 41,
+						"top": 2092.765625,
+						"width": 308,
+						"height": 397.3125
+					}
+				}
+			}
+		},
+		"mobile-dark": {
+			"status": 200,
+			"images": 29,
+			"broken": [],
+			"stillMethod": "scroll-stitch",
+			"svgOverrideDir": ".tmp/realdata-before/svg",
+			"tiles": 7,
+			"surfaceInk": {
+				"identity": {
+					"inkRatio": 0.0867,
+					"rect": {
+						"key": "identity",
+						"left": 41,
+						"top": 1572.6875,
+						"width": 308,
+						"height": 150.90625
+					}
+				},
+				"vitals": {
+					"inkRatio": 0.0828,
+					"rect": {
+						"key": "vitals",
+						"left": 41,
+						"top": 1728.59375,
+						"width": 308,
+						"height": 175.546875
+					}
+				},
+				"top-languages": {
+					"inkRatio": 0.1384,
+					"rect": {
+						"key": "top-languages",
+						"left": 41,
+						"top": 1909.140625,
+						"width": 308,
+						"height": 178.625
+					}
+				},
+				"activity-map": {
+					"inkRatio": 0.0766,
+					"rect": {
+						"key": "activity-map",
+						"left": 41,
+						"top": 2092.765625,
+						"width": 308,
+						"height": 397.3125
+					}
+				}
+			}
+		},
+		"motion-desktop-light": {
+			"frames": 18,
+			"svgOverrideDir": ".tmp/realdata-before/svg"
+		},
+		"motion-mobile-light": {
+			"frames": 18,
+			"svgOverrideDir": ".tmp/realdata-before/svg"
+		}
+	},
+	"overrideHits": [
+		{
+			"variant": "desktop-light",
+			"url": "https://camo.githubusercontent.com/2449026c9f266568e04408178bc222e74fb5b396a4e08abc85ed67813477dd8d/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f6964656e746974793f7468656d653d6c69676874",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/identity?theme=light",
+			"bytes": 18986
+		},
+		{
+			"variant": "desktop-light",
+			"url": "https://camo.githubusercontent.com/4fef6df4f83046bd8a6991ba19334c805131ee11e464e2cbad20786c7f0e6fd8/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f766974616c733f7468656d653d6c69676874",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/vitals?theme=light",
+			"bytes": 8015
+		},
+		{
+			"variant": "desktop-light",
+			"url": "https://camo.githubusercontent.com/ee51a1ea930d84f1c6a5efb81496b43b0c0a0898e99c55d90b24013f0c5c2583/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f746f702d6c616e6775616765733f7468656d653d6c69676874",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/top-languages?theme=light",
+			"bytes": 12492
+		},
+		{
+			"variant": "desktop-light",
+			"url": "https://camo.githubusercontent.com/6713cfe44e7e3c09d4ade69ad31bb220b2e69bcc8bd9c337e21c280f046bb972/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f61637469766974792d6d61703f7468656d653d6c69676874",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/activity-map?theme=light",
+			"bytes": 19253
+		},
+		{
+			"variant": "desktop-dark",
+			"url": "https://camo.githubusercontent.com/35516c4b0401f1708a43a8ab4a4a0c0d70b657bddccb4c79444b112aa27698cb/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f6964656e746974793f7468656d653d6461726b",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/identity?theme=dark",
+			"bytes": 18986
+		},
+		{
+			"variant": "desktop-dark",
+			"url": "https://camo.githubusercontent.com/51af40ab14692b2ce27eb0c6ded0ce02633dcec209b3ad92fc40b657db96c22a/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f766974616c733f7468656d653d6461726b",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/vitals?theme=dark",
+			"bytes": 8015
+		},
+		{
+			"variant": "desktop-dark",
+			"url": "https://camo.githubusercontent.com/46348b7f9e18bc6a7486d2ed85794f44d5241dd7459123170ac480bce4384089/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f746f702d6c616e6775616765733f7468656d653d6461726b",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/top-languages?theme=dark",
+			"bytes": 12492
+		},
+		{
+			"variant": "desktop-dark",
+			"url": "https://camo.githubusercontent.com/3ae52ed36b03507dc73fdae154226f37d35d7df61830d67d35b67b69379e91a4/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f61637469766974792d6d61703f7468656d653d6461726b",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/activity-map?theme=dark",
+			"bytes": 19253
+		},
+		{
+			"variant": "mobile-light",
+			"url": "https://camo.githubusercontent.com/c9e086bbe23068fba1e06cbb57196a069a91abea45083e9a434801a30c015607/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f6964656e746974793f6c61796f75743d6d6f62696c65267468656d653d6c69676874",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/identity?layout=mobile&theme=light",
+			"bytes": 18995
+		},
+		{
+			"variant": "mobile-light",
+			"url": "https://camo.githubusercontent.com/b6e10a56dceaebbdaff502b6858ffcbbe6bb840db43e1e4ca40b42f21e79371e/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f766974616c733f6c61796f75743d6d6f62696c65267468656d653d6c69676874",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/vitals?layout=mobile&theme=light",
+			"bytes": 7397
+		},
+		{
+			"variant": "mobile-light",
+			"url": "https://camo.githubusercontent.com/2fec2c24175359bbb4c0c0b238f1860d32c50ad27f3cd7b5b74e27faa8292e13/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f746f702d6c616e6775616765733f6c61796f75743d6d6f62696c65267468656d653d6c69676874",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/top-languages?layout=mobile&theme=light",
+			"bytes": 12222
+		},
+		{
+			"variant": "mobile-light",
+			"url": "https://camo.githubusercontent.com/40a69106eb0a3b36b82768a6d686ffc405aee5912c33f1ef2c2ab94023ae989a/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f61637469766974792d6d61703f6c61796f75743d6d6f62696c65267468656d653d6c69676874",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/activity-map?layout=mobile&theme=light",
+			"bytes": 15063
+		},
+		{
+			"variant": "mobile-dark",
+			"url": "https://camo.githubusercontent.com/81657dd97a6e839b3110917da307b57c3dca19031935b8e40cc96200baff266b/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f6964656e746974793f6c61796f75743d6d6f62696c65267468656d653d6461726b",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/identity?layout=mobile&theme=dark",
+			"bytes": 18995
+		},
+		{
+			"variant": "mobile-dark",
+			"url": "https://camo.githubusercontent.com/5687b40138120d0b9d9a7e59ec3ceba428fff27c64496fc316250241c0453dca/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f766974616c733f6c61796f75743d6d6f62696c65267468656d653d6461726b",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/vitals?layout=mobile&theme=dark",
+			"bytes": 7397
+		},
+		{
+			"variant": "mobile-dark",
+			"url": "https://camo.githubusercontent.com/7c343f73966e10698e266bc4d95b08104a0141bc17b4a89c24640101fcfb88fa/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f746f702d6c616e6775616765733f6c61796f75743d6d6f62696c65267468656d653d6461726b",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/top-languages?layout=mobile&theme=dark",
+			"bytes": 12222
+		},
+		{
+			"variant": "mobile-dark",
+			"url": "https://camo.githubusercontent.com/4e57e1a4ac9e5a15624493a9774dab6eeeed34b6b24be1d107e74b03350d0f4a/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f61637469766974792d6d61703f6c61796f75743d6d6f62696c65267468656d653d6461726b",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/activity-map?layout=mobile&theme=dark",
+			"bytes": 15063
+		},
+		{
+			"variant": "motion-desktop-light",
+			"url": "https://camo.githubusercontent.com/2449026c9f266568e04408178bc222e74fb5b396a4e08abc85ed67813477dd8d/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f6964656e746974793f7468656d653d6c69676874",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/identity?theme=light",
+			"bytes": 18986
+		},
+		{
+			"variant": "motion-desktop-light",
+			"url": "https://camo.githubusercontent.com/4fef6df4f83046bd8a6991ba19334c805131ee11e464e2cbad20786c7f0e6fd8/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f766974616c733f7468656d653d6c69676874",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/vitals?theme=light",
+			"bytes": 8015
+		},
+		{
+			"variant": "motion-desktop-light",
+			"url": "https://camo.githubusercontent.com/ee51a1ea930d84f1c6a5efb81496b43b0c0a0898e99c55d90b24013f0c5c2583/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f746f702d6c616e6775616765733f7468656d653d6c69676874",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/top-languages?theme=light",
+			"bytes": 12492
+		},
+		{
+			"variant": "motion-desktop-light",
+			"url": "https://camo.githubusercontent.com/6713cfe44e7e3c09d4ade69ad31bb220b2e69bcc8bd9c337e21c280f046bb972/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f61637469766974792d6d61703f7468656d653d6c69676874",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/activity-map?theme=light",
+			"bytes": 19253
+		},
+		{
+			"variant": "motion-mobile-light",
+			"url": "https://camo.githubusercontent.com/c9e086bbe23068fba1e06cbb57196a069a91abea45083e9a434801a30c015607/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f6964656e746974793f6c61796f75743d6d6f62696c65267468656d653d6c69676874",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/identity?layout=mobile&theme=light",
+			"bytes": 18995
+		},
+		{
+			"variant": "motion-mobile-light",
+			"url": "https://camo.githubusercontent.com/b6e10a56dceaebbdaff502b6858ffcbbe6bb840db43e1e4ca40b42f21e79371e/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f766974616c733f6c61796f75743d6d6f62696c65267468656d653d6c69676874",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/vitals?layout=mobile&theme=light",
+			"bytes": 7397
+		},
+		{
+			"variant": "motion-mobile-light",
+			"url": "https://camo.githubusercontent.com/2fec2c24175359bbb4c0c0b238f1860d32c50ad27f3cd7b5b74e27faa8292e13/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f746f702d6c616e6775616765733f6c61796f75743d6d6f62696c65267468656d653d6c69676874",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/top-languages?layout=mobile&theme=light",
+			"bytes": 12222
+		},
+		{
+			"variant": "motion-mobile-light",
+			"url": "https://camo.githubusercontent.com/40a69106eb0a3b36b82768a6d686ffc405aee5912c33f1ef2c2ab94023ae989a/68747470733a2f2f72656275696c6475702e6465762f6170692f76312f6769746875622d70726f66696c652f61637469766974792d6d61703f6c61796f75743d6d6f62696c65267468656d653d6c69676874",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/activity-map?layout=mobile&theme=light",
+			"bytes": 15063
+		}
+	],
+	"routeDebug": [
+		{
+			"variant": "desktop-light",
+			"decoded": "https://rebuildup.dev/github-profile/showcase-light.webp",
+			"hit": false
+		},
+		{
+			"variant": "desktop-light",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/identity?theme=light",
+			"hit": true
+		},
+		{
+			"variant": "desktop-light",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/vitals?theme=light",
+			"hit": true
+		},
+		{
+			"variant": "desktop-light",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/top-languages?theme=light",
+			"hit": true
+		},
+		{
+			"variant": "desktop-light",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/activity-map?theme=light",
+			"hit": true
+		},
+		{
+			"variant": "desktop-light",
+			"decoded": "https://rebuildup.dev/github-profile/stack/light-desktop.svg",
+			"hit": false
+		},
+		{
+			"variant": "desktop-dark",
+			"decoded": "https://rebuildup.dev/github-profile/showcase.webp",
+			"hit": false
+		},
+		{
+			"variant": "desktop-dark",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/identity?theme=dark",
+			"hit": true
+		},
+		{
+			"variant": "desktop-dark",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/vitals?theme=dark",
+			"hit": true
+		},
+		{
+			"variant": "desktop-dark",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/top-languages?theme=dark",
+			"hit": true
+		},
+		{
+			"variant": "desktop-dark",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/activity-map?theme=dark",
+			"hit": true
+		},
+		{
+			"variant": "desktop-dark",
+			"decoded": "https://rebuildup.dev/github-profile/stack/dark-desktop.svg",
+			"hit": false
+		},
+		{
+			"variant": "mobile-light",
+			"decoded": "https://rebuildup.dev/github-profile/showcase-light.webp",
+			"hit": false
+		},
+		{
+			"variant": "mobile-light",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/identity?layout=mobile&theme=light",
+			"hit": true
+		},
+		{
+			"variant": "mobile-light",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/vitals?layout=mobile&theme=light",
+			"hit": true
+		},
+		{
+			"variant": "mobile-light",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/top-languages?layout=mobile&theme=light",
+			"hit": true
+		},
+		{
+			"variant": "mobile-light",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/activity-map?layout=mobile&theme=light",
+			"hit": true
+		},
+		{
+			"variant": "mobile-light",
+			"decoded": "https://rebuildup.dev/github-profile/stack/light-mobile.svg",
+			"hit": false
+		},
+		{
+			"variant": "mobile-dark",
+			"decoded": "https://rebuildup.dev/github-profile/showcase.webp",
+			"hit": false
+		},
+		{
+			"variant": "mobile-dark",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/identity?layout=mobile&theme=dark",
+			"hit": true
+		},
+		{
+			"variant": "mobile-dark",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/vitals?layout=mobile&theme=dark",
+			"hit": true
+		},
+		{
+			"variant": "mobile-dark",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/top-languages?layout=mobile&theme=dark",
+			"hit": true
+		},
+		{
+			"variant": "mobile-dark",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/activity-map?layout=mobile&theme=dark",
+			"hit": true
+		},
+		{
+			"variant": "mobile-dark",
+			"decoded": "https://rebuildup.dev/github-profile/stack/dark-mobile.svg",
+			"hit": false
+		},
+		{
+			"variant": "motion-desktop-light",
+			"decoded": "https://rebuildup.dev/github-profile/showcase-light.webp",
+			"hit": false
+		},
+		{
+			"variant": "motion-desktop-light",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/identity?theme=light",
+			"hit": true
+		},
+		{
+			"variant": "motion-desktop-light",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/vitals?theme=light",
+			"hit": true
+		},
+		{
+			"variant": "motion-desktop-light",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/top-languages?theme=light",
+			"hit": true
+		},
+		{
+			"variant": "motion-desktop-light",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/activity-map?theme=light",
+			"hit": true
+		},
+		{
+			"variant": "motion-desktop-light",
+			"decoded": "https://rebuildup.dev/github-profile/stack/light-desktop.svg",
+			"hit": false
+		},
+		{
+			"variant": "motion-mobile-light",
+			"decoded": "https://rebuildup.dev/github-profile/showcase-light.webp",
+			"hit": false
+		},
+		{
+			"variant": "motion-mobile-light",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/identity?layout=mobile&theme=light",
+			"hit": true
+		},
+		{
+			"variant": "motion-mobile-light",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/vitals?layout=mobile&theme=light",
+			"hit": true
+		},
+		{
+			"variant": "motion-mobile-light",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/top-languages?layout=mobile&theme=light",
+			"hit": true
+		},
+		{
+			"variant": "motion-mobile-light",
+			"decoded": "https://rebuildup.dev/api/v1/github-profile/activity-map?layout=mobile&theme=light",
+			"hit": true
+		},
+		{
+			"variant": "motion-mobile-light",
+			"decoded": "https://rebuildup.dev/github-profile/stack/light-mobile.svg",
+			"hit": false
+		}
+	],
+	"routeRejects": [
+		{
+			"variant": "desktop-light",
+			"decoded": "https://rebuildup.dev/github-profile/showcase-light.webp",
+			"reason": "outside api: /github-profile/showcase-light.webp"
+		},
+		{
+			"variant": "desktop-light",
+			"decoded": "https://rebuildup.dev/github-profile/stack/light-desktop.svg",
+			"reason": "outside api: /github-profile/stack/light-desktop.svg"
+		},
+		{
+			"variant": "desktop-dark",
+			"decoded": "https://rebuildup.dev/github-profile/showcase.webp",
+			"reason": "outside api: /github-profile/showcase.webp"
+		},
+		{
+			"variant": "desktop-dark",
+			"decoded": "https://rebuildup.dev/github-profile/stack/dark-desktop.svg",
+			"reason": "outside api: /github-profile/stack/dark-desktop.svg"
+		},
+		{
+			"variant": "mobile-light",
+			"decoded": "https://rebuildup.dev/github-profile/showcase-light.webp",
+			"reason": "outside api: /github-profile/showcase-light.webp"
+		},
+		{
+			"variant": "mobile-light",
+			"decoded": "https://rebuildup.dev/github-profile/stack/light-mobile.svg",
+			"reason": "outside api: /github-profile/stack/light-mobile.svg"
+		},
+		{
+			"variant": "mobile-dark",
+			"decoded": "https://rebuildup.dev/github-profile/showcase.webp",
+			"reason": "outside api: /github-profile/showcase.webp"
+		},
+		{
+			"variant": "mobile-dark",
+			"decoded": "https://rebuildup.dev/github-profile/stack/dark-mobile.svg",
+			"reason": "outside api: /github-profile/stack/dark-mobile.svg"
+		},
+		{
+			"variant": "motion-desktop-light",
+			"decoded": "https://rebuildup.dev/github-profile/showcase-light.webp",
+			"reason": "outside api: /github-profile/showcase-light.webp"
+		},
+		{
+			"variant": "motion-desktop-light",
+			"decoded": "https://rebuildup.dev/github-profile/stack/light-desktop.svg",
+			"reason": "outside api: /github-profile/stack/light-desktop.svg"
+		},
+		{
+			"variant": "motion-mobile-light",
+			"decoded": "https://rebuildup.dev/github-profile/showcase-light.webp",
+			"reason": "outside api: /github-profile/showcase-light.webp"
+		},
+		{
+			"variant": "motion-mobile-light",
+			"decoded": "https://rebuildup.dev/github-profile/stack/light-mobile.svg",
+			"reason": "outside api: /github-profile/stack/light-mobile.svg"
+		}
+	]
 }

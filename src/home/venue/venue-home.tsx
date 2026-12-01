@@ -140,6 +140,49 @@ const vitrineStyle = /*#__PURE__*/ css({
 });
 
 /**
+ * The centerpiece vitrine (Issue #1266 round 4) — the lobby's lead
+ * exhibit presented as a museum case: a glass-fronted box on a plinth
+ * under a soft spotlight gradient, never a bare image.
+ */
+const centerpieceStyle = /*#__PURE__*/ css({
+	display: 'flex',
+	flexDirection: 'column',
+	alignItems: 'center',
+	gap: '3',
+	width: { base: 'min(78vw, 340px)', lg: 'min(30vw, 380px)' },
+});
+
+const caseStyle = /*#__PURE__*/ css({
+	position: 'relative',
+	width: '100%',
+	aspectRatio: '4 / 5',
+	backgroundColor: 'bg.surface',
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.strong',
+	boxShadow: '0 24px 48px -24px rgba(0,0,0,0.55)',
+	overflow: 'hidden',
+});
+
+const glassStyle = /*#__PURE__*/ css({
+	position: 'absolute',
+	inset: '0',
+	pointerEvents: 'none',
+	background:
+		'linear-gradient(115deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.05) 28%, transparent 45%)',
+});
+
+const plinthStyle = /*#__PURE__*/ css({
+	width: '112%',
+	height: '14px',
+	backgroundColor: 'bg.inverse',
+	borderTopWidth: '1px',
+	borderTopStyle: 'solid',
+	borderTopColor: 'border.strong',
+	marginTop: '-8px',
+});
+
+/**
  * Scroll parallax for the lobby's print decorations — a pure
  * transform driven by the stage bus, reversible by construction.
  */
@@ -355,18 +398,53 @@ export function VenueHome({ data, works, locale, timeZone }: VenueHomeProps) {
 									{/* Issue #287 — the page's single h1 names the
 									    venue identity (the mark + sr-only name); the
 									    positioning statement is the lobby's wall
-									    text, kept as display copy below it. */}
-									<h1
-										id="venue-hero-title"
-										className={css({
-											margin: '0',
-											display: 'flex',
-											justifyContent: 'center',
-										})}
-									>
-										<SiteMark className={css({ width: '120px', height: '120px' })} />
-										<span className={css({ srOnly: true })}>my-web-2026</span>
-									</h1>
+									    text, kept as display copy below it.
+									    Round 4: the lobby's left column is the
+									    centerpiece vitrine — the venue sign above
+									    a glass case holding the lead exhibit on
+									    its plinth. */}
+									<VenueDrift distancePx={-40} className={css({ justifySelf: 'center' })}>
+										<div
+											className={css({
+												display: 'flex',
+												flexDirection: 'column',
+												alignItems: 'center',
+												gap: '6',
+											})}
+										>
+											<h1 id="venue-hero-title" className={css({ margin: '0', display: 'flex' })}>
+												<SiteMark className={css({ width: '88px', height: '88px' })} />
+												<span className={css({ srOnly: true })}>my-web-2026</span>
+											</h1>
+											{works[0] ? (
+												<div className={centerpieceStyle}>
+													<div className={caseStyle}>
+														<img
+															src={works[0].coverUrl}
+															alt={works[0].coverAlt}
+															width={works[0].coverWidth}
+															height={works[0].coverHeight}
+															loading="eager"
+															decoding="async"
+															className={css({
+																display: 'block',
+																width: '100%',
+																height: '100%',
+																objectFit: 'cover',
+															})}
+														/>
+														<span className={glassStyle} aria-hidden="true" />
+													</div>
+													<div className={plinthStyle} aria-hidden="true" />
+													<DidacticLabel
+														title={works[0].title}
+														meta={works[0].meta ?? undefined}
+														index="CENTERPIECE"
+													/>
+												</div>
+											) : null}
+										</div>
+									</VenueDrift>
 									<div>
 										<p className={plaqueStyle}>rebuildup — a small venue</p>
 										<p

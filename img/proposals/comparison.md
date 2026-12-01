@@ -8,7 +8,7 @@
 
 - baseline: `1266v3` @ `60f4018d`（比較基準。最新統合を意味しない）
 - A **poster-plate**: `1266-proposal-a` @ `7f5ead9e`
-- B **field-ledger**: `1266-proposal-b` @ `24e95c2d`
+- B **field-ledger**: `1266-proposal-b` @ `47294a27`
 - C **the-venue**: `1266-proposal-c` @ `4b31db5c`
 - （head は round ごとに更新。各 `img/proposals/round*/README.md` がその時点の対応 head を記録する）
 - 全案とも `MY_WEB_2026_DATA_SOURCE=production-readonly` の同一データ・同一素材。違いは表示層（CSS/DOM/構成）のみ。
@@ -649,3 +649,30 @@ VL 残件はほぼデータ実態由来: リリース/文章レコードが実�
 文法であり scrollW=1440 で clip 無しを確認済み。
 
 `round25/` 3 webp（lane strip）+ `reviews/round25/` dotfiles full-page。
+
+## 追加27: /activity full-page VL 再レビュー + /design-system 初レビュー（round 26）
+
+/activity 全頁 VL 再レビュー（lane-stack 適用後）: A 7 / B 6 / C 6。
+strip close-up は 7/7/7 に改善済み。full-page 指摘の大半は検証で棄却:
+
+- 「selected work カードが空白」「画像未ロード」— fullPage スクショの
+  lazy-load artifact（failed request 0、DOM 上 cover は width:100%/aspect
+  予約済み）。
+- 「年密度グラフの右端ラベル欠け」「横にはみ出し」— scrollW=1440/390 で
+  実 overflow 無し。A の flush-right はゼロインセット poster 文法、
+  B/C の縦書き・マーキー要素は意図的 bleed。
+- 「WINDOW 30d vs 記録期間の矛盾」— 実在した曖昧さ。B `47294a27` で
+  ラベルを `OBS WINDOW` に修正（C は既に "day observation window"）。
+- 「×14 と 2026 年ヘッダ衝突」「range caption の左右誤読」「9.0x
+  quarter カード」— DOM 実測で非衝突・正しい順序を確認、VL の
+  fullPage スケール誤読。
+- 残る実質指摘はデータ実態由来: work が ~97% のため3種別が strip 上で
+  「見える」状態にならない（凡例が符号化を説明する正直な表現）。
+  B の年別密度 2026 スパイクは線形スケールの正直な反映 — 対数軸化は
+  比例を歪めるため採用せず。
+
+/design-system first-view VL ×3: A 6 / B 6 / C 6。全フラグを DOM 検証:
+A の「3 swatch が同一ラベル」は family.id + fieldToken が各バンドに
+描画済み（fold 外を VL が未認識）、B の「E-01 クリップ」は該当要素が
+l=33 で非クリップ、C の「P 断片」「floor plan 重なり」は fixed
+VenuePlan + マーキーのスクショ artifact。コード変更なし。

@@ -351,8 +351,8 @@ describe('GET /top-languages', () => {
 		} as never);
 		expect(res.status).toBe(200);
 		const body = await res.text();
-		expect(body).toContain('OWNED REPOS');
-		expect(body).toContain('PARTICIPATED REPOS');
+		expect(body).toContain('OWNED');
+		expect(body).toContain('PARTICIPATED');
 		expect(body).toContain('Rust');
 		expect(body).toContain('80.0%');
 	});

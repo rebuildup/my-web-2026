@@ -21,8 +21,6 @@
  *                the README renders the 800px asset ~1:1 on desktop,
  *                so these ARE the CSS pixels a reader sees. The
  *                floor is 11px — nothing smaller ships.
- *   - ICON     — optical icon sizes and the baseline-relative
- *                optical-centre rule for inline glyphs.
  *   - MOTION   — the SMIL marquee contract (constant velocity,
  *                seamless duplicated track, computed period).
  *   - overlay  — the grid/type guides a `?grid=1` render draws so a
@@ -155,11 +153,23 @@ export const TYPE = {
 	 * is remembered by (visual doc §29, proposal H). One step above
 	 * `hero` so the figure reads as the surface's protagonist, not
 	 * a headline competing with section titles. */
-	heroNum: { size: 54, msize: 30, weight: 800, track: -1.5, lh: 58 },
+	heroNum: { size: 54, msize: 42, weight: 800, track: -1.5, lh: 58 },
 	/** Metric numerals in a totals strip — between hero and strong so
 	 * a row of account figures reads as data, not headlines. */
 	stat: { size: 22, msize: 20, weight: 800, track: -0.3, lh: 26 },
-	/** Module label — uppercase, tracked ('REPO OUTPUT'). Same size
+	/** Bound unit beside a hero numeral ('days', 'all time') — the
+	 * GAUGE instruments' scale word, one step under strong so the
+	 * figure stays protagonist (proposal L). */
+	unit: { size: 18, msize: 15, weight: 500, track: 0, lh: 22 },
+	/** Detail-strip numeral — the hairline stats row's mono figure,
+	 * between label and strong so it reads as a bound datum, not a
+	 * headline (proposal L vitals). */
+	detail: { size: 17, msize: 15, weight: 800, track: 0, lh: 20, mono: true },
+	/** Standalone surface head — 'GITHUB ACTIVITY' on its own SVG
+	 * canvas. Between display and title: a whole surface names
+	 * itself once, above every module label inside it. */
+	surface: { size: 16, msize: 15, weight: 800, track: 0.6, lh: 22 },
+	/** Module label — uppercase, tracked ('LAST 72 HOURS'). Same size
 	 * as body but bold + tracked + uppercase, so the kicker reads as
 	 * a label tier, never smaller than the text it introduces. */
 	title: { size: 14, msize: 15, weight: 700, track: 1.2, lh: 20 },
@@ -191,38 +201,6 @@ export function typeTable(spec: CanvasSpec): Record<TypeName, TypeRole> {
 		out[name] = r.msize === undefined ? r : { ...r, size: r.msize };
 	}
 	return out;
-}
-
-// ------------------------------------------------------------------
-// Icons — size steps + optical alignment
-// ------------------------------------------------------------------
-
-/** Icon box sizes. Inline glyphs align optically, not geometrically:
- * a stroke glyph's visual centre sits slightly above the geometric
- * centre, so `iconCenterY` returns the y a glyph box should be
- * centred on relative to a text baseline. */
-export const ICON = {
-	/** inline glyph beside `label`/`caption` text */
-	xs: 12,
-	/** meta-stat glyph */
-	sm: 14,
-	/** presence / module glyph */
-	md: 18,
-	/** avatar-scale badge */
-	lg: 24,
-	/** stack chip (desktop) */
-	xl: 44,
-	/** stack chip (mobile) */
-	xxl: 48,
-} as const;
-
-/**
- * Optical centre of an inline icon relative to a text baseline.
- * Cap-height middle ≈ baseline − 0.34em for the sans roles used
- * here; icons optically centred on the x-height read as aligned.
- */
-export function iconCenterY(baseline: number, fontSize: number): number {
-	return baseline - fontSize * 0.34;
 }
 
 // ------------------------------------------------------------------

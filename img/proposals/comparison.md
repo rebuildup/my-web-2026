@@ -8,7 +8,7 @@
 
 - baseline: `1266v3` @ `60f4018d`（比較基準。最新統合を意味しない）
 - A **poster-plate**: `1266-proposal-a` @ `4e8dd46e`
-- B **field-ledger**: `1266-proposal-b` @ `22cb53a7`
+- B **field-ledger**: `1266-proposal-b` @ `7db452c2`
 - C **the-venue**: `1266-proposal-c` @ `bf01be68`
 - （head は round ごとに更新。各 `img/proposals/round*/README.md` がその時点の対応 head を記録する）
 - 全案とも `MY_WEB_2026_DATA_SOURCE=production-readonly` の同一データ・同一素材。違いは表示層（CSS/DOM/構成）のみ。
@@ -785,3 +785,22 @@ C の「breadcrumb がアクセス解析/未選択を表示」指摘は DOM 検�
 consent panel 自身の status eyebrow と確認、誤読。
 
 `round30/` 3 webp+png。
+
+## 追加33: portfolio detail full-page VL + B case split 6/6（round 32）
+
+/portfolio/foldlayers 詳細の full-page VL: A 7 / B 5 / C 7。
+
+- B `2eaab92a`+`7db452c2`: 「Aeプラグイ/ン」orphan wrap が
+  lineBreak:'strict' でも残存（ンは kinsoku-small ではない）。
+  case split を 5fr/7fr → 6fr/6fr に広げ、タイトル列に ~90px
+  追加 — 「Aeプラグイン」/「FoldLayers」の2行に修正（文字単位の
+  row 計測で検証）。exhibit は ~440px で fold 内を維持。
+- B "unloaded gray block" = YouTube facade iframe の lazy-load
+  fullPage artifact（src 有効、16:9 bg.subtle）。
+- A "adjacent empty cards" = adjacentPlate は text-only plate が
+  設計。A "PRICE/date meta" = DOM に該当行なし（誤読）。
+- C "media→H1 の ~370px 帯" = piece-first vitrine grammar、維持。
+- C portfolio list は 19011px で fullPage capture 不可 →
+  top/mid/bot の3分割撮影に変更。
+
+`round32/` 証跡。

@@ -239,11 +239,16 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 										['技術的な議論・掲載の確認と訂正', 'REPO ISSUE / DISCUSSION'],
 										[
 											'制作依頼の相談',
-											<>
+											<Fragment key="commission">
 												<TextLink href="/commission">/commission</TextLink> INTAKE STATUS
-											</>,
+											</Fragment>,
 										],
-										['公開アカウント・関連リンク', <TextLink href="/links">/links</TextLink>],
+										[
+											'公開アカウント・関連リンク',
+											<TextLink key="links" href="/links">
+												/links
+											</TextLink>,
+										],
 									].map(([intent, route]) => (
 										<div
 											key={String(intent)}
@@ -372,9 +377,62 @@ function DirectoryBoard({ channels }: { channels: readonly PublicContactChannel[
 			)}
 		>
 			{channels.map((ch, index) => (
-				<Plaque key={ch.id} channel={ch} index={index + 1} last={index === channels.length - 1} />
+				<Plaque key={ch.id} channel={ch} index={index + 1} last={false} />
 			))}
+			<ProtocolPlaque last />
 		</div>
+	);
+}
+
+/**
+ * PROTOCOL — the board's standing rules, posted as a plaque of its
+ * own. Not a channel: it states the honest expectations a visitor
+ * can hold (where replies arrive, that no SLA exists, and that
+ * corrections to published facts are welcome). Keeps the counter
+ * composed when only one verified route is on the board.
+ */
+function ProtocolPlaque({ last }: { last?: boolean }) {
+	return (
+		<article
+			data-testid="contact-protocol"
+			className={css({
+				display: 'grid',
+				gridTemplateColumns: { base: '1fr', lg: '9rem minmax(0, 1fr) minmax(0, 1.1fr)' },
+				gap: { base: '4', lg: '8' },
+				alignItems: 'start',
+				padding: { base: '5', lg: '6' },
+				borderBlockEndWidth: last ? '0' : '1px',
+				borderBlockEndStyle: 'solid',
+				borderBlockEndColor: 'border.subtle',
+			})}
+		>
+			<span className={css({ ...noteMonoSm, fontFamily: 'mono', color: 'text.muted' })}>
+				RULE 00 — STANDING
+			</span>
+			<div>
+				<span lang="ja" className={plaqueTitle}>
+					対応について
+				</span>
+				<span lang="en" className={css({ ...noteMonoSm, display: 'block' })}>
+					Protocol — how contact works here
+				</span>
+				<p className={css({ ...bodySansMdReset, marginBlockStart: '3' })}>
+					<span lang="ja">返答は GitHub の通知を通じて届きます。応答時期の保証はありません。</span>
+					<span lang="en">
+						{' '}
+						· Replies arrive via GitHub notifications; no response-time guarantee.
+					</span>
+				</p>
+			</div>
+			<div>
+				<span className={css({ ...noteMonoSm, fontFamily: 'mono', color: 'text.muted' })}>
+					掲載情報の誤りは Issue でお知らせください / report errors via Issue
+				</span>
+				<span className={cx(smallPrint, css({ display: 'block', marginBlockStart: '2' }))}>
+					STANDING RULE — ALWAYS POSTED
+				</span>
+			</div>
+		</article>
 	);
 }
 

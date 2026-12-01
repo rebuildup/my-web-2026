@@ -183,7 +183,18 @@ PageSection 積層から案別の空間構成へ再制作（シェルのステ�
   A はさらに `/portfolio/[slug]` の cover plate にも resident を追加
   （B/C は既に detail に配置済み）。
 
-head: A `88544edb` / B `6e1f2631` / C `ca1536ba`。
+head: A `f51c5b26` / B `94a6ab83` / C `82889565`。
+
+- **Contact channel カードの再優先順位付け（round 6）**:
+  各 channel カードが管理メタデータ（VERIFIED/LIVE バッジ、
+  CH-NN/ADDR-NN/PLAQUE-NN スタンプ、B の VERIFIED spec 行）を
+  連絡 route と同等以上に表示していたのを、verified-only 契約は
+  セクション導入文が既に宣言しているため per-channel の VERIFIED
+  表示を撤去し例外（RE-VERIFY/DUE）のみ残す形に変更。検証日は
+  末尾の小活字へ降格。address URL は1段階拡大（A `2xl`、B/C `xl`）。
+  `要再検証`・`data-channel-id`・`contact-audit-due` 等の契約属性は
+  全て維持。contact vitest 40/40・console clean を3案で確認。
+  証跡: `round6/*-contact-channels.webp` 3枚。
 
 - **Activity 年次グラフィックの月次化（round 6、3案共通）**:
   年ごとの棒/テープが「その年の総件数」だけを符号化していたのを、

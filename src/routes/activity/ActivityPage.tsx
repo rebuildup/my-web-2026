@@ -247,6 +247,62 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 							観測日 {timeline.generatedAt.slice(0, 10)}
 						</span>
 					</div>
+					{/* the wing directory — every year's room listed with
+					    its piece count, so the archive's shape is on the
+					    wall before any door is opened. */}
+					<nav aria-label="Archive wing directory" className={css({ marginBlock: '8' })}>
+						<p className={css({ ...noteMonoSm, margin: '0 0 4' })}>WING DIRECTORY</p>
+						<ol
+							className={css({
+								listStyle: 'none',
+								margin: '0',
+								padding: '0',
+								display: 'grid',
+								gridTemplateColumns: {
+									base: 'repeat(2, 1fr)',
+									sm: 'repeat(3, 1fr)',
+									lg: 'repeat(6, 1fr)',
+								},
+								gap: '3',
+							})}
+						>
+							{years.map(([year, items], i) => (
+								<li key={year}>
+									<a
+										href={`#activity-year-${year}`}
+										className={cx(
+											vitrine,
+											css({
+												display: 'flex',
+												flexDirection: 'column',
+												gap: '1',
+												padding: '4',
+												textDecoration: 'none',
+												color: 'inherit',
+												_hover: { borderColor: 'border.strong' },
+												_focusVisible: focusRing,
+											}),
+										)}
+									>
+										<span className={css({ ...noteMonoSm, fontFamily: 'mono' })}>
+											R.{String(i + 1).padStart(2, '0')} · {year}
+										</span>
+										<span
+											className={css({
+												fontFamily: 'heading',
+												fontSize: 'xl',
+												fontWeight: '700',
+												fontVariantNumeric: 'tabular-nums',
+											})}
+										>
+											{items.length}
+											<span className={css({ ...noteMonoSm, fontFamily: 'sans' })}> works</span>
+										</span>
+									</a>
+								</li>
+							))}
+						</ol>
+					</nav>
 					<Disclosure
 						data-testid="activity-archive"
 						summary={
@@ -266,9 +322,11 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 								no={`/ ${items.length} WORKS`}
 							>
 								<section
+									id={`activity-year-${year}`}
 									className={css({
 										paddingBlock: { base: '12', lg: '16' },
 										paddingInline: { base: '5', lg: '10' },
+										scrollMarginBlockStart: '6',
 									})}
 									aria-label={`${year} gallery`}
 									data-testid="activity-page"

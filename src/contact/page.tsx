@@ -161,24 +161,61 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 								を参照してください。
 							</p>
 						</div>
-						{/* the desk bell — the count as an object */}
-						<div className={cx(counter, css({ padding: '8', textAlign: { lg: 'center' } }))}>
-							<p
-								className={css({
-									fontFamily: 'heading',
-									fontSize: { base: '6xl', lg: '8xl' },
-									fontWeight: '800',
-									lineHeight: '1',
-									fontVariantNumeric: 'tabular-nums',
-									margin: '0',
-								})}
-							>
-								{channels.length}
-							</p>
-							<p className={css({ ...noteMonoSm, marginBlockStart: '3' })}>
-								routes on the directory board
-							</p>
-						</div>
+						{/* the directory's direct line — the lead channel's
+						    address as the desk's displayed object, not a
+						    count. The count drops to marginalia. */}
+						{channels[0] && !empty ? (
+							<div className={cx(counter, css({ padding: '8' }))}>
+								<p className={css({ ...noteMonoSm, margin: '0' })}>
+									DIRECT LINE — {channels[0].label}
+								</p>
+								<a
+									href={channels[0].url}
+									rel="noopener noreferrer"
+									target="_blank"
+									data-testid="contact-hero-address"
+									className={css({
+										display: 'block',
+										marginBlockStart: '4',
+										fontFamily: 'mono',
+										fontSize: { base: 'md', lg: 'xl' },
+										fontWeight: '700',
+										lineHeight: '1.4',
+										color: 'text.accent',
+										textDecoration: 'underline',
+										textUnderlineOffset: '0.16em',
+										textDecorationThickness: '2px',
+										overflowWrap: 'break-word',
+										_hover: { color: 'text.default' },
+										_focusVisible: focusRing,
+									})}
+								>
+									{channels[0].url}
+								</a>
+								<p className={css({ ...noteMonoSm, marginBlockStart: '4' })}>
+									{channels.length} route{channels.length === 1 ? '' : 's'} on the board — all
+									addresses below
+								</p>
+							</div>
+						) : (
+							<div className={cx(counter, css({ padding: '8', textAlign: { lg: 'center' } }))}>
+								<p
+									className={css({
+										fontFamily: 'heading',
+										fontSize: { base: '6xl', lg: '8xl' },
+										fontWeight: '800',
+										lineHeight: '1',
+										fontVariantNumeric: 'tabular-nums',
+										margin: '0',
+									})}
+								>
+									{channels.length}
+								</p>
+								<p className={css({ ...noteMonoSm, marginBlockStart: '3' })}>
+									routes on the directory board
+								</p>
+							</div>
+						)}
 					</div>
 				</Container>
 			</header>

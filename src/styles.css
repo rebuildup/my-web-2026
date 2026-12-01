@@ -546,4 +546,12 @@
 		   print them exact rather than letting the UA drain them. */
 		print-color-adjust: exact;
 	}
+
+	/* Closed disclosures still print their full content — the
+	   `::details-content` hook is honoured by current Chromium and
+	   Firefox; engines without it degrade to the pre-print
+	   behaviour (collapsed archive stays collapsed). */
+	details::details-content {
+		content-visibility: visible !important;
+	}
 }

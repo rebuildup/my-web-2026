@@ -427,3 +427,14 @@ full-page VL レビュー（mistral-large-4）で /activity ×3 を再審し、
 
 A は変更不要（クリップ指摘は fullPage screenshot artifact、
 DOM 実測で否定）。`round12/` 2 webp 追加。
+
+## 追加13: /now・/stack VL review → 可読性 + 関係図式（round 12 追補2）
+
+- B `26752f3b`: /now focus roster 3列→2列（~130px→229px カード）。
+- A/B/C: focus card 題名 `wordBreak: auto-phrase`。
+- C `e1de696d`: /now の room chip 重複除去 + plaque コントラスト向上。
+- A `d73d3828` / B `74067eb0` / C `1190c2f1`: /stack 全案に
+  REQ PATH request-lifecycle ダイアグラム追加（spec の
+  「関係・使い方を視覚化」要求へ対応、各案文法で差別化）。
+
+`round12/` に `*-stack-reqpath.webp` 3 点追加。

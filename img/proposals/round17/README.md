@@ -32,3 +32,13 @@ round16 VL レビューの残課題から、実害のあった2件を修正。
 
 - `a-stack.webp` / `b-stack.webp` / `c-stack.webp` — cargo 併記後
 - `a-projects-dotfiles.webp` / `c-projects-dotfiles.webp` — badge 整列後
+
+## 追補（VL 再レビュー round17b）
+
+cargo 追加後の /stack first-view を VL 再評価: A 8 / B 8 / C 7。
+- A `b4b7e8c6` / B `979347c0` / C `2f804bb6`:
+  APP cargo から station 名と重複する `react` を除外、flow 矢印を
+  text.default + bold に強調、B の `INDEX — 8 GROUPS` を
+  `SECTIONS` に統一（hero count との用語揃え）。
+- C の「empty framed rectangle」「underlined room titles」等は
+  DOM 検証で誤検出（枠要素・下線スタイル共に不存在）。

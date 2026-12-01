@@ -495,3 +495,9 @@ projects-dotfiles の first-view ×3、score A 6–8 / B 7–8 / C 6.5–7）。
   崩れていたのを subtitle 直下の 1 行左揃えへ。
 
 `round17/` 5 webp 追加。
+
+### 追加18 追補: REQ PATH 微調整（round 17b）
+
+- A `b4b7e8c6` / B `979347c0` / C `2f804bb6`: APP cargo の `react`
+  重複除去、flow 矢印を強調、B の GROUPS→SECTIONS 用語統一。
+  VL 再評価 A 8 / B 8 / C 7。

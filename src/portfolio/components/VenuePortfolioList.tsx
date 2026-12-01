@@ -27,6 +27,7 @@ import { DesignView } from './DesignView';
 import { DevelopView } from './DevelopView';
 import { PortfolioEmptyState } from './EmptyState';
 import { FacetFilter } from './FacetFilter';
+import { MediaPlaceholder } from './MediaPlaceholder';
 import { workMeta } from './SelectedWorks';
 import { VideoView } from './VideoView';
 import { ViewSwitcher } from './ViewSwitcher';
@@ -146,9 +147,9 @@ function Exhibit({ project, index }: { project: PortfolioProject; index: number 
 					/>
 				</span>
 			) : (
-				<span
-					className={css({ display: 'block', aspectRatio: '4 / 3', backgroundColor: 'bg.subtle' })}
-				/>
+				<div className={vitrineStyle}>
+					<MediaPlaceholder ratio="4 / 3" label="no media" />
+				</div>
 			)}
 			<DidacticLabel
 				title={project.title}

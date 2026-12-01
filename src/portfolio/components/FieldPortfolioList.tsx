@@ -124,9 +124,10 @@ export function FieldPortfolioList({
 										href={`/portfolio/${featured[0].slug}`}
 										className={css({
 											display: 'flex',
-											alignItems: 'center',
-											gap: '4',
+											alignItems: 'stretch',
+											gap: '0',
 											marginBlockStart: '4',
+											maxWidth: '560px',
 											padding: '3',
 											borderWidth: '1px',
 											borderStyle: 'solid',
@@ -149,14 +150,23 @@ export function FieldPortfolioList({
 											className={css({
 												...coverGrade,
 												display: 'block',
-												width: '6rem',
+												width: '15rem',
 												height: 'auto',
 												aspectRatio: '4 / 3',
 												objectFit: 'cover',
 												flexShrink: '0',
 											})}
 										/>
-										<span className={css({ minWidth: '0' })}>
+										<span
+											className={css({
+												display: 'flex',
+												flexDirection: 'column',
+												justifyContent: 'center',
+												gap: '1',
+												paddingInlineStart: '4',
+												minWidth: '0',
+											})}
+										>
 											<span
 												className={css({
 													...eyebrowSans,
@@ -173,11 +183,25 @@ export function FieldPortfolioList({
 													fontFamily: 'heading',
 													fontSize: 'lg',
 													fontWeight: '700',
+													lineHeight: '1.3',
 													color: 'text.default',
 												})}
 											>
 												{featured[0].title}
 											</span>
+											{workMeta(featured[0]) ? (
+												<span
+													className={css({
+														display: 'block',
+														marginBlockStart: '1',
+														fontFamily: 'mono',
+														fontSize: 'xs',
+														color: 'text.muted',
+													})}
+												>
+													{workMeta(featured[0])}
+												</span>
+											) : null}
 										</span>
 									</a>
 								) : null}

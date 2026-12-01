@@ -155,11 +155,23 @@ export const TYPE = {
 	 * is remembered by (visual doc §29, proposal H). One step above
 	 * `hero` so the figure reads as the surface's protagonist, not
 	 * a headline competing with section titles. */
-	heroNum: { size: 54, msize: 30, weight: 800, track: -1.5, lh: 58 },
+	heroNum: { size: 54, msize: 42, weight: 800, track: -1.5, lh: 58 },
 	/** Metric numerals in a totals strip — between hero and strong so
 	 * a row of account figures reads as data, not headlines. */
 	stat: { size: 22, msize: 20, weight: 800, track: -0.3, lh: 26 },
-	/** Module label — uppercase, tracked ('REPO OUTPUT'). Same size
+	/** Bound unit beside a hero numeral ('days', 'all time') — the
+	 * GAUGE instruments' scale word, one step under strong so the
+	 * figure stays protagonist (proposal L). */
+	unit: { size: 18, msize: 15, weight: 500, track: 0, lh: 22 },
+	/** Detail-strip numeral — the hairline stats row's mono figure,
+	 * between label and strong so it reads as a bound datum, not a
+	 * headline (proposal L vitals). */
+	detail: { size: 17, msize: 15, weight: 800, track: 0, lh: 20, mono: true },
+	/** Standalone surface head — 'GITHUB ACTIVITY' on its own SVG
+	 * canvas. Between display and title: a whole surface names
+	 * itself once, above every module label inside it. */
+	surface: { size: 16, msize: 15, weight: 800, track: 0.6, lh: 22 },
+	/** Module label — uppercase, tracked ('LAST 72 HOURS'). Same size
 	 * as body but bold + tracked + uppercase, so the kicker reads as
 	 * a label tier, never smaller than the text it introduces. */
 	title: { size: 14, msize: 15, weight: 700, track: 1.2, lh: 20 },

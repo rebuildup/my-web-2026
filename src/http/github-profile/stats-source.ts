@@ -100,6 +100,8 @@ export function bandStatsFromSnapshot(snapshot: GitHubStatsSnapshotValue | null)
 		longestStreak: snapshot?.streak?.longestStreak ?? null,
 		totalContributions: snapshot?.streak?.totalContributions ?? null,
 		contributedTo: snapshot?.metrics.contributedTo ?? null,
+		contributionsY1: snapshot?.metrics.contributionsY1 ?? null,
+		currentStreakStart: snapshot?.streak?.currentStreakStart ?? null,
 		rankLevel: snapshot?.rank?.current.level ?? null,
 		rankPercentile: snapshot?.rank?.current.percentile ?? null,
 		topLangs: bandLangs(snapshot, 'owned'),

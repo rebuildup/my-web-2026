@@ -213,7 +213,8 @@ function DirectoryBoard({ group, index }: { group: AboutLinkGroup; index: number
 		<section
 			className={css({
 				paddingBlock: { base: '5', lg: '5' },
-				paddingInline: { base: '5', lg: '10' },
+				paddingInlineEnd: { base: '5', lg: '10' },
+				paddingInlineStart: { base: '5', lg: '44' },
 			})}
 			aria-labelledby={`links-group-${group.id}`}
 			data-testid={`links-group-${group.id}`}

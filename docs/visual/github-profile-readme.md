@@ -1704,6 +1704,45 @@ blank の原因を実表示側と撮影側に分離して検証した:
 - §29.3 の原則は維持: 機械的証跡は受入根拠にせず、#1393 の
   視覚受入はユーザーの実画像レビューによる
 
+#### 独立画像レビューの反映と裁定（2026-12-01）
+
+agy の visual review quota は枯渇（Gemini / Claude+GPT weekly
+0%、reset は 2026-12-03 / 2026-12-04）していたため、`agent
+review` 契約を迂回せず同一 spec を OpenCode Zen の vision route
+（`nemotron-3.5-super-vl-free`）へ渡し、uncropped の profile
+crop 4 枚と motion sheet（desktop 1 枚 + mobile 3 分割）を
+再レビューした。結果は **approve / findings は suggestion・info
+のみ**だったが、機械的検証で 1 件の実 defect を確認した。
+
+裁定:
+
+- **実 defect（修正対象）**: mobile `activity-map` の
+  `REPO OUTPUT` aggregate 行で `Other public (42)` が
+  `Other public (4…` に truncate される。prod
+  `/api/v1/github-profile/activity-map?theme=light&layout=mobile`
+  の SVG 本文でも同じ文字列を確認した。mobile の aggregate 行は
+  meter を描かないため、named row 用の狭い name column を
+  そのまま使う必要がなく、解放された meter 列を label に
+  使うのが正しい修正。label を短くして count を隠す方向は
+  honest-data 契約に反するため採らない
+- **spec-mismatch ではない**: mobile `vitals` の rank は desktop
+  header arc を持たず `rank B+ · top 40%` caption で読む設計
+  （`bands.ts` の mobile re-grid コメントどおり）。欠落ではなく
+  canvas 幅に応じた意図的な再配置
+- **意図的仕様**: identity の `last synced` が GitHub / Discord
+  で 2 本あるのは source 別 freshness を各 identity に持たせる
+  既存契約（`composeBand1Model` / §18 系の設計）であり、重複
+  表示の defect ではない
+- **撮影 artifact として棄却**: 初回 crop の右端 clipping、
+  scroll-stitch の sticky nav 重なり、contact sheet 解像度での
+  mid-entrance 判定不能は製品 defect の根拠にしない。v2 crop と
+  分割 sheet で再確認済み
+- **suggestion のみ**: mobile `top-languages` の scope legend が
+  2 行に dense に並ぶ点は可読であり、今回の defect にはしない
+
+この独立レビューは受入根拠ではなく、§29.3 のとおり最終受入は
+ユーザーの実画像レビューに残す。
+
 #### ゴール（本ラウンド）
 
 公開 README が、初回表示・登場途中・完成状態のすべてにおいて、

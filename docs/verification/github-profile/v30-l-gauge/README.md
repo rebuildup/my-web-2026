@@ -103,6 +103,18 @@ budget（952 / 1,172）へ正確に復帰する。**非回帰達成**。
   重複・Discord 文言不一致の指摘を `bff112db` で全て修正し、
   **全 4 render APPROVE・指摘ゼロ**（`.tmp/review-v29-impl-r4.txt`）
 
+## 配信サイズ（同一実データ render の SVG byte 数）
+
+| canvas（4 surface 合計、light/dark 同一 byte 数） | J (before) | L (after) | 差分 |
+|---|---|---|---|
+| desktop | 46,788 B | 54,218 B | +15.9% |
+| mobile | 46,273 B | 50,296 B | +8.7% |
+
+増分は rank ring・share meter・pulse 等の造形要素分。render 経路・
+camo・事前生成は不変のため TTFB への影響なし。surface 別では
+activity-map が最大（desktop 13.2→16.3KB、pulse + events ledger
+の造形分）、vitals は 4.0→7.7KB（ring + meters）。
+
 ## 既知の許容差分
 
 - `28 contributed repos · 53,555 stars` の muted strip は R3 で

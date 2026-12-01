@@ -574,11 +574,16 @@ describe('visual anatomy (§29.9 / proposal L)', () => {
 		expect(svg).toContain('>4,211</text>');
 		expect(svg).toContain('>1,302</text>');
 		expect(svg).toContain('>87</text>');
-		expect(svg).toContain('26 contributed repos · 48,120 stars');
+		// the stars figure carries its scope in one merged clause —
+		// a bare 'N stars' would read as owned stars
+		expect(svg).toContain('48,120 stars across 26 contributed repos');
 		// the 400px re-grid carries the same rank claim as a
-		// compact row plus the owned/participated footnote
+		// compact row plus the owned/participated footnote — the
+		// ring already prints 'B+', so the text line binds only
+		// the percentile (no 'rank B+ ·' duplication)
 		const mob = renderVitalsSvg({ theme: 'dark', mobile: true, stats: FULL_STATS });
-		expect(mob).toContain('rank B+ · 45.2 percentile');
+		expect(mob).toContain('45.2 percentile');
+		expect(mob).not.toContain('rank B+');
 		expect(mob).toContain('of all-time model inputs');
 		expect(mob).toContain('128 stars owned · 48,120 across contributed repos');
 	});
@@ -610,10 +615,12 @@ describe('visual anatomy (§29.9 / proposal L)', () => {
 		expect(svg).toContain('TypeScript 40.1%');
 	});
 
-	it('top-langs: bars sit in a panel-colored meter track', () => {
+	it('top-langs: bars sit in a visible meter track', () => {
 		const svg = renderTopLangsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS });
-		// hero + owned + participated tracks (dark panel2 #232b38)
-		expect(svg.match(/fill="#232b38"/g)?.length).toBeGreaterThanOrEqual(3);
+		// hero + owned + participated tracks — the dedicated track
+		// tone (#2d333f), NOT panel2: on the dark canvas panel2 sat
+		// ~1.3:1 on bg and the empty lane was nearly invisible
+		expect(svg.match(/fill="#2d333f"/g)?.length).toBeGreaterThanOrEqual(3);
 	});
 
 	it('top-langs: the scope label column clears the widest label', () => {

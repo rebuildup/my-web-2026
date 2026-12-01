@@ -67,6 +67,12 @@ export interface Theme {
 	readonly bg: string;
 	readonly panel: string;
 	readonly panel2: string;
+	/** Recessed gauge/bar track tone — a meter's empty lane must
+	 * stay visible against `bg` behind its fill. Deliberately NOT
+	 * `panel2`: on the dark canvas panel2 sits ~1.3:1 on bg, which
+	 * made every track nearly invisible (dark-theme audit P2).
+	 * Panels/cards keep `panel`/`panel2`; only track lanes use this. */
+	readonly track: string;
 	readonly line: string;
 	readonly fg: string;
 	readonly muted: string;
@@ -79,6 +85,7 @@ const THEMES: Record<'dark' | 'light', Theme> = {
 		bg: '#0d1117',
 		panel: '#161b22',
 		panel2: '#232b38',
+		track: '#2d333f',
 		line: '#2d333f',
 		fg: '#e6edf3',
 		muted: '#bcc6d4',
@@ -89,6 +96,7 @@ const THEMES: Record<'dark' | 'light', Theme> = {
 		bg: '#ffffff',
 		panel: '#f6f8fa',
 		panel2: '#eaeef2',
+		track: '#eaeef2',
 		line: '#d1d9e0',
 		fg: '#1f2328',
 		muted: '#525c68',
@@ -456,7 +464,7 @@ function gaugeMeter(
 ): string {
 	const clipId = `gm${Math.round(x)}-${Math.round(y)}-${Math.round(w)}`;
 	let s = `<clipPath id="${clipId}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}"/></clipPath>`;
-	s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" fill="${T.panel2}"${mAttr(motion, 'fade', delay)}/>`;
+	s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" fill="${T.track}"${mAttr(motion, 'fade', delay)}/>`;
 	if (frac !== null && frac > 0) {
 		const fw = Math.max(2, w * Math.min(1, frac));
 		s += `<rect x="${x}" y="${y}" width="${fw.toFixed(1)}" height="${h}" rx="${h / 2}" fill="${fill}" clip-path="url(#${clipId})"${mAttr(motion, 'drawx', delay + 0.08)}/>`;
@@ -480,7 +488,7 @@ function rankRing(
 	delay: number,
 ): string {
 	const CIRC = 2 * Math.PI * r;
-	let s = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${T.panel2}" stroke-width="${sw}"${mAttr(motion, 'fade', delay)}/>`;
+	let s = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${T.track}" stroke-width="${sw}"${mAttr(motion, 'fade', delay)}/>`;
 	if (frac !== null) {
 		const arcLen = CIRC * Math.min(1, Math.max(0, frac));
 		const arcOff = CIRC - arcLen;
@@ -716,7 +724,17 @@ function identityBody(
 	const stampTxt = discordStamp(model);
 	const stampW = flowWidth(stampTxt, TT.caption.size) + 10;
 	const avail = spec.width - spec.margin - 8 - nx - stampW - 8;
-	const actTxt = model.presenceDetail ? fitFlow(model.presenceDetail, avail, TT.label.size) : '—';
+	// field parity with the desktop panel: an unmeasured activity
+	// slot never prints a bare '—' — it carries the desktop wording
+	// 'no current activity' when it fits, else a labelled dash
+	let actTxt: string;
+	if (model.presenceDetail) {
+		actTxt = fitFlow(model.presenceDetail, avail, TT.label.size);
+	} else if (flowWidth('no current activity', TT.label.size) <= avail) {
+		actTxt = 'no current activity';
+	} else {
+		actTxt = flowWidth('activity —', TT.label.size) <= avail ? 'activity —' : '—';
+	}
 	d += bandText(spec, 'label', nx, actY, T.faint, actTxt, {
 		weight: 400,
 		anim: anim('rise', 0.46),
@@ -1002,9 +1020,9 @@ function vitalsBody(
 		// detail strip — hairline + three bound number+unit stat
 		// cells on the mock's 200px pitch, then the participated
 		// scope as ONE muted phrase on the label row (Issue #1264:
-		// never a second metric lane). The repos clause leads so a
-		// width-constrained `fitFlow` can only ever cut the stars
-		// tail, never the bound 'N contributed repos' phrase.
+		// never a second metric lane). The merged stars-across-repos
+		// clause keeps the scope bound to the figure even when
+		// `fitFlow` has to ellipsise the tail.
 		const ruleY = y0 + 128; // 152
 		const right = spec.width - spec.margin;
 		const cells: { v: number | null; unit: string; color: string }[] = [
@@ -1036,11 +1054,22 @@ function vitalsBody(
 		const partRepos = st.participatedRepos ?? null;
 		const partStars = st.participatedStars ?? null;
 		const phraseParts: string[] = [];
-		if (partRepos !== null) {
-			phraseParts.push(`${partRepos.toLocaleString('en-US')} contributed repos`);
-		}
-		if (partStars !== null) {
-			phraseParts.push(`${partStars.toLocaleString('en-US')} stars`);
+		if (partRepos !== null && partStars !== null) {
+			// one merged clause: the stars figure can never print
+			// without its scope, and the repo count stays bound to
+			// the same phrase (the two-clause 'N contributed repos ·
+			// M stars across contributed repos' overflowed the strip
+			// and ellipsised the scope away)
+			phraseParts.push(
+				`${partStars.toLocaleString('en-US')} stars across ${partRepos.toLocaleString('en-US')} contributed repos`,
+			);
+		} else {
+			if (partRepos !== null) {
+				phraseParts.push(`${partRepos.toLocaleString('en-US')} contributed repos`);
+			}
+			if (partStars !== null) {
+				phraseParts.push(`${partStars.toLocaleString('en-US')} stars across contributed repos`);
+			}
 		}
 		if (phraseParts.length > 0) {
 			const last = cells[cells.length - 1];
@@ -1083,14 +1112,9 @@ function vitalsBody(
 	});
 	const rankX = rcx + 30; // 68
 	const lvl = st.rankLevel ?? null;
-	const l1 =
-		lvl !== null && pct !== null
-			? `rank ${lvl} · ${pct.toFixed(1)} percentile`
-			: lvl !== null
-				? `rank ${lvl}`
-				: pct !== null
-					? `${pct.toFixed(1)} percentile`
-					: '—';
+	// the ring already carries the level glyph — the text line binds
+	// only the percentile so 'B+' is never printed twice
+	const l1 = pct !== null ? `${pct.toFixed(1)} percentile` : lvl !== null ? `rank ${lvl}` : '—';
 	s += bandText(spec, 'label', rankX, rcy - 4, T.fg, l1, {
 		weight: 700,
 		anim: ctx.anim('fade', 1.02),
@@ -1159,7 +1183,7 @@ function langScopeBar(
 ): string {
 	const clipId = `tl${Math.round(x)}-${Math.round(y)}-${Math.round(w)}`;
 	let s = `<clipPath id="${clipId}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}"/></clipPath>`;
-	s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" fill="${T.panel2}"${mAttr(motion, 'fade', delay)}/>`;
+	s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" fill="${T.track}"${mAttr(motion, 'fade', delay)}/>`;
 	let cx = x;
 	rows.forEach((r, i) => {
 		const sw = (w * r.pct) / 100;
@@ -1499,8 +1523,11 @@ function eventsLedger(
 	const runs = eventRuns(model);
 	const maxRows = mobile ? 4 : 5;
 	const shown = runs.slice(0, maxRows);
-	const pitch = mobile ? 18 : 20;
-	const firstBaseline = snap(spec, headY + (mobile ? 18 : 20));
+	// mobile pitch 16 (was 18): the 13px ledger still keeps ~3px of
+	// air between descender and next ascender, and the reclaimed
+	// height pays for the module-separation rule the audit required
+	const pitch = mobile ? 16 : 20;
+	const firstBaseline = snap(spec, headY + (mobile ? 16 : 20));
 	let s = '';
 	shown.forEach((r, i) => {
 		const ry = firstBaseline + i * pitch;
@@ -1529,15 +1556,16 @@ function eventsLedger(
 	const shownEvents = shown.reduce((a, r) => a + r.count, 0);
 	const remaining = model.feed72.length - shownEvents;
 	const lastBaseline = firstBaseline + (shown.length - 1) * pitch;
-	// desktop tail pad 6 keeps the surface inside the C1 height
-	// ceiling (mock activity-map = 456); mobile keeps 8
-	let bottom = lastBaseline + (mobile ? 8 : 6);
+	// tail pad 6 on both canvases keeps the surface inside the C1
+	// height ceiling — the tighter mobile ledger pitch above already
+	// returned the audit's separation budget without growing it
+	let bottom = lastBaseline + 6;
 	if (remaining > 0) {
 		const moreY = lastBaseline + pitch;
 		s += bandText(spec, 'caption', x, moreY, T.muted, `+${remaining} more in window`, {
 			anim: motion ? { role: 'fade', delay: 0.8 + shown.length * 0.06 } : undefined,
 		});
-		bottom = moreY + (mobile ? 8 : 6);
+		bottom = moreY + 6;
 	}
 	return { svg: s, bottom: snap(spec, bottom) };
 }
@@ -1586,7 +1614,7 @@ function repoRowsBody(
 			if (r.commits !== null) {
 				const by = ry - 10;
 				const bh = 12;
-				row += `<rect x="${barX}" y="${by}" width="${barW}" height="${bh}" rx="6" fill="${T.panel2}"/>`;
+				row += `<rect x="${barX}" y="${by}" width="${barW}" height="${bh}" rx="6" fill="${T.track}"/>`;
 				if (r.commits > 0) {
 					const bw = barW * (r.commits / maxC);
 					row += `<rect x="${barX}" y="${by}" width="${Math.max(2, bw).toFixed(1)}" height="${bh}" rx="6" fill="${skin.sem('accent')}" opacity="${(0.15 + 0.62 * (bw / barW)).toFixed(3)}"${mAttr(motion, 'drawx', 0.15 + ri * 0.06 + 0.05)}/>`;
@@ -1643,7 +1671,7 @@ function repoRowsBody(
 			const barY = ry + 7;
 			if (r.commits !== null) {
 				const mw = 240;
-				row += `<rect x="${m}" y="${barY}" width="${mw}" height="8" rx="4" fill="${T.panel2}"/>`;
+				row += `<rect x="${m}" y="${barY}" width="${mw}" height="8" rx="4" fill="${T.track}"/>`;
 				if (r.commits > 0) {
 					const bw = mw * (r.commits / maxC);
 					row += `<rect x="${m}" y="${barY}" width="${Math.max(2, bw).toFixed(1)}" height="8" rx="4" fill="${skin.sem('accent')}" opacity="${(0.15 + 0.62 * (bw / mw)).toFixed(3)}"${mAttr(motion, 'drawx', 0.15 + ri * 0.06 + 0.05)}/>`;
@@ -1658,7 +1686,10 @@ function repoRowsBody(
 				r.prs === null ? '—' : `${countLabel(r.prs)} PRs`,
 				{ weight: 400 },
 			);
-			ry += 30;
+			// 28px pitch (was 30): the two-line record still clears
+			// its neighbour, and the reclaimed 10px pays for the
+			// scale legend + module separation the audit required
+			ry += 28;
 		}
 		s += a ? motionGroup(a, row) : row;
 	}
@@ -1688,8 +1719,26 @@ function repoRowsBody(
 					anim: motion ? { role: 'fade', delay: 0.58 } : undefined,
 				},
 			);
+			bottom = totalY + 8;
+		} else {
+			// mobile: the Total phrase already spans the full measure,
+			// so the scale legend rides its own caption baseline
+			// directly under the row — same wording as desktop
+			const scaleY = totalY + 16;
+			s += bandText(
+				spec,
+				'caption',
+				spec.width - spec.margin,
+				scaleY,
+				T.faint,
+				`bar = commits · max ${countLabel(maxC)}`,
+				{
+					anchor: 'end',
+					anim: motion ? { role: 'fade', delay: 0.58 } : undefined,
+				},
+			);
+			bottom = scaleY + 6;
 		}
-		bottom = totalY + 8;
 	}
 	return { svg: s, bottom: snap(spec, bottom) };
 }
@@ -1711,11 +1760,26 @@ export function activityHeadMeta(model: Band2Model, mobile: boolean): string {
 }
 
 /** Pulse header caption — event count + bucket width + peak bucket
- * size, all measured from the real feed. */
+ * size, all measured from the real feed. Desktop keeps this on the
+ * shared header baseline (its side-by-side layout binds it to the
+ * pulse column). */
 function pulseCaption(model: Band2Model): string {
 	const buckets = pulseBuckets(model);
 	const peak = Math.max(0, ...buckets);
 	return `${model.feed72.length} events · per 3h bucket${peak > 0 ? ` · peak ${peak}` : ''}`;
+}
+
+/** Mobile LAST 72 HOURS caption — describes the pulse strip itself
+ * (bucket geometry), never the event ledger beside/below it. */
+function pulseScaleCaption(model: Band2Model): string {
+	return `${pulseBuckets(model).length} × 3h buckets`;
+}
+
+/** Mobile RECENT EVENTS caption — the ledger's own summary: window
+ * event count plus the busiest 3h bucket, both measured. */
+function eventsCaption(model: Band2Model): string {
+	const peak = Math.max(0, ...pulseBuckets(model));
+	return `${model.feed72.length} events${peak > 0 ? ` · peak ${peak}` : ''}`;
 }
 
 /**
@@ -1812,22 +1876,35 @@ function activityBody(
 		return { svg: s, bottom: snap(spec, Math.max(pulse.bottom, events.bottom) + SPACE.s1) };
 	}
 
-	// mobile re-grid — pulse full width, then the events ledger
+	// mobile re-grid — pulse full width, then the events ledger.
+	// Each module head carries its OWN right caption: the pulse
+	// describes its bucket geometry, the ledger its event summary
+	// (the old shared caption described the ledger while sitting on
+	// the pulse head — the dark-theme audit's mislabel finding).
 	const py = snap(spec, table.bottom + SPACE.s4);
 	s += gaugeLabel(spec, m, py, 'LAST 72 HOURS', T, {
 		ls: 1.2,
 		anim: motion ? { role: 'rise', delay: 0.6 } : undefined,
 	});
-	s += bandText(spec, 'caption', spec.width - spec.margin, py, T.faint, pulseCaption(model), {
+	s += bandText(spec, 'caption', spec.width - spec.margin, py, T.faint, pulseScaleCaption(model), {
 		anchor: 'end',
 		anim: motion ? { role: 'fade', delay: 0.62 } : undefined,
 	});
 	const pulse = pulseStrip(ctx, m, snap(spec, py + 16), contentWidth(spec), model);
 	s += pulse.svg;
-	const ey = snap(spec, pulse.bottom + SPACE.s4);
+	// hairline + a full s6 gap keep the pulse axis labels ('72h ago'
+	// / 'now') from touching the ledger head — the audit measured
+	// ~12px of visual air where a module boundary needs ~20px+
+	const ey = snap(spec, pulse.bottom + SPACE.s6);
+	const ruleY = snap(spec, pulse.bottom + SPACE.s4);
+	s += `<line x1="${m}" y1="${ruleY}" x2="${spec.width - spec.margin}" y2="${ruleY}" stroke="${T.line}" opacity="0.7"${mAttr(motion, 'fade', 0.64)}/>`;
 	s += gaugeLabel(spec, m, ey, 'RECENT EVENTS', T, {
 		ls: 1.2,
 		anim: motion ? { role: 'rise', delay: 0.66 } : undefined,
+	});
+	s += bandText(spec, 'caption', spec.width - spec.margin, ey, T.faint, eventsCaption(model), {
+		anchor: 'end',
+		anim: motion ? { role: 'fade', delay: 0.68 } : undefined,
 	});
 	const events = eventsLedger(ctx, m, ey, contentWidth(spec), model);
 	s += events.svg;

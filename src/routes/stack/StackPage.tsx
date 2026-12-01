@@ -73,7 +73,7 @@ const stationFlag = css({
 
 const sheetTag = css({
 	...noteMonoSm,
-	position: 'absolute',
+	position: { base: 'static', lg: 'absolute' },
 	top: '5',
 	insetInlineEnd: '5',
 	letterSpacing: '0.18em',
@@ -304,6 +304,7 @@ export function StackPage({ data }: { data: StackPageData }) {
 								<p
 									className={css({
 										margin: '0',
+										marginInlineEnd: { lg: '40' },
 										fontFamily: 'mono',
 										fontSize: 'sm',
 										fontVariantNumeric: 'tabular-nums',

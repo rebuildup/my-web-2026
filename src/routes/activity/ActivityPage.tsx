@@ -76,7 +76,7 @@ const stationFlag = css({
 
 const sheetTag = css({
 	...noteMonoSm,
-	position: 'absolute',
+	position: { base: 'static', lg: 'absolute' },
 	top: '5',
 	insetInlineEnd: '5',
 	letterSpacing: '0.18em',

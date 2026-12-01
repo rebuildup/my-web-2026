@@ -109,7 +109,7 @@ const stationFlag = css({
 
 const sheetTag = css({
 	...noteMonoSm,
-	position: 'absolute',
+	position: { base: 'static', lg: 'absolute' },
 	top: '5',
 	insetInlineEnd: '5',
 	letterSpacing: '0.18em',
@@ -159,9 +159,9 @@ function NowRoute() {
 					<div className={rail} aria-hidden="true">
 						<span className={stationFlag}>FIELD LOG — CURRENT</span>
 					</div>
-					<div>
+					<div className={css({ paddingInlineEnd: { lg: '40' } })}>
 						<Container>
-							<span className={sheetTag}>SHT.00 / HEADER — {projects.length} RECORDS</span>
+							<span className={sheetTag}>SHT.00 / HEADER</span>
 							<div className={css({ paddingBlock: { base: '14', lg: '22' } })}>
 								<div
 									className={css({
@@ -297,9 +297,9 @@ function NowRoute() {
 						<div className={rail} aria-hidden="true">
 							<span className={stationFlag}>STN.01 — OBSERVED</span>
 						</div>
-						<div>
+						<div className={css({ paddingInlineEnd: { lg: '40' } })}>
 							<Container>
-								<span className={sheetTag}>SHT.01 / OBSERVED — {observed.length}</span>
+								<span className={sheetTag}>SHT.01 / OBSERVED</span>
 								<div className={sheetHead}>
 									<div>
 										<p
@@ -369,9 +369,9 @@ function NowRoute() {
 						<div className={rail} aria-hidden="true">
 							<span className={stationFlag}>STN.02 — NAMED</span>
 						</div>
-						<div>
+						<div className={css({ paddingInlineEnd: { lg: '40' } })}>
 							<Container>
-								<span className={sheetTag}>SHT.02 / NAMED — {named.length}</span>
+								<span className={sheetTag}>SHT.02 / NAMED</span>
 								<div className={sheetHead}>
 									<div>
 										<p

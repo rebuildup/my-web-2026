@@ -207,11 +207,11 @@ function ChronologyRule({
 					return (
 						<span
 							key={y}
+							style={{ left: `${pct(first)}%` }}
 							className={css({
 								...noteMonoSm,
 								position: 'absolute',
 								top: '0',
-								left: `${pct(first)}%`,
 								transform: 'translateX(-50%)',
 							})}
 						>
@@ -234,11 +234,10 @@ function ChronologyRule({
 					<span
 						key={item.id}
 						title={`${item.at.slice(0, 10)} — ${item.title}`}
-						style={{ background: KIND_VAR[item.kind] }}
+						style={{ left: `${pct(t)}%`, background: KIND_VAR[item.kind] }}
 						className={css({
 							position: 'absolute',
 							bottom: '10px',
-							left: `${pct(t)}%`,
 							width: '8px',
 							height: '8px',
 							transform: 'translateX(-50%) rotate(45deg)',
@@ -247,10 +246,10 @@ function ChronologyRule({
 				))}
 				{!Number.isNaN(genT) && genT >= t0 && genT <= t1 ? (
 					<span
+						style={{ left: `${pct(genT)}%` }}
 						className={css({
 							position: 'absolute',
 							bottom: '10px',
-							left: `${pct(genT)}%`,
 							width: '1px',
 							height: '72px',
 							background: 'border.strong',

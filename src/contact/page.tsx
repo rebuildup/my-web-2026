@@ -80,7 +80,7 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 				className={cx(
 					spread,
 					css({
-						minHeight: { lg: '80vh' },
+						minHeight: { lg: '70vh' },
 						display: 'flex',
 						flexDirection: 'column',
 						justifyContent: 'flex-end',
@@ -94,7 +94,7 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 							display: 'grid',
 							gridTemplateColumns: { base: '1fr', lg: '7fr 5fr' },
 							gap: { base: '8', lg: '12' },
-							alignItems: 'end',
+							alignItems: 'start',
 						})}
 					>
 						<div>

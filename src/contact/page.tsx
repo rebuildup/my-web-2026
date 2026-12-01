@@ -114,62 +114,7 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 							marginBlockStart: '5',
 						})}
 					>
-						{/* the directory's direct line — the lead channel's
-						    address as the desk's displayed object, not a
-						    count. The count drops to marginalia. */}
-						{channels[0] && !empty ? (
-							<div className={cx(counter, css({ padding: '6' }))}>
-								<p className={css({ ...noteMonoSm, margin: '0' })}>
-									DIRECT LINE — {channels[0].label}
-								</p>
-								<a
-									href={channels[0].url}
-									rel="noopener noreferrer"
-									target="_blank"
-									data-testid="contact-hero-address"
-									className={css({
-										display: 'block',
-										marginBlockStart: '3',
-										fontFamily: 'mono',
-										fontSize: { base: 'lg', lg: '3xl' },
-										fontWeight: '700',
-										lineHeight: '1.4',
-										color: 'text.accent',
-										textDecoration: 'underline',
-										textUnderlineOffset: '0.16em',
-										textDecorationThickness: '2px',
-										overflowWrap: 'break-word',
-										_hover: { color: 'text.default' },
-										_focusVisible: focusRing,
-									})}
-								>
-									{channels[0].url}
-								</a>
-								<p className={css({ ...noteMonoSm, marginBlockStart: '3' })}>
-									{channels.length} route{channels.length === 1 ? '' : 's'} on the board — all
-									addresses below
-								</p>
-							</div>
-						) : (
-							<div className={cx(counter, css({ padding: '6', textAlign: { lg: 'center' } }))}>
-								<p
-									className={css({
-										fontFamily: 'heading',
-										fontSize: { base: '6xl', lg: '8xl' },
-										fontWeight: '800',
-										lineHeight: '1',
-										fontVariantNumeric: 'tabular-nums',
-										margin: '0',
-									})}
-								>
-									{channels.length}
-								</p>
-								<p className={css({ ...noteMonoSm, marginBlockStart: '3' })}>
-									routes on the directory board
-								</p>
-							</div>
-						)}
-						<div>
+						<div className={css({ gridColumn: '1 / -1' })}>
 							<p className={css({ ...noteMonoSm, margin: '0' })}>my-web-2026 · /contact</p>
 							<h1
 								id="contact-hero-title"
@@ -202,56 +147,125 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 								現在 re-verified な連絡手段は {channels.length} 件です。各 channel
 								は用途別にラベル付けし、最終確認から時間が経過したものには要再検証の注記を付けています。掲載されていない手段(メール直送・フォームなど)は現在公開していません。
 							</p>
-							<p
-								className={css({
-									...bodySansMdReset,
-									marginBlockStart: '4',
-									color: 'text.muted',
-									maxWidth: '36rem',
-								})}
-							>
-								出口は現在1本 — GitHub リポジトリの Issue / Discussion。
-								用件ごとの案内はフロア案内の通り。
-							</p>
-							<dl
-								className={css({
-									margin: '6 0 0',
-									padding: '0',
-									maxWidth: '36rem',
-									borderTopWidth: '1px',
-									borderTopStyle: 'solid',
-									borderTopColor: 'border.strong',
-								})}
-							>
-								{[
-									['技術的な議論・掲載の確認と訂正', 'REPO ISSUE / DISCUSSION'],
-									[
-										'制作依頼の相談',
-										<>
-											<TextLink href="/commission">/commission</TextLink> INTAKE STATUS
-										</>,
-									],
-									['公開アカウント・関連リンク', <TextLink href="/links">/links</TextLink>],
-								].map(([intent, route]) => (
-									<div
-										key={String(intent)}
-										className={css({
-											display: 'flex',
-											justifyContent: 'space-between',
-											gap: '6',
-											paddingBlock: '2',
-											borderBottomWidth: '1px',
-											borderBottomStyle: 'solid',
-											borderBottomColor: 'border.subtle',
-											fontFamily: 'mono',
-											fontSize: 'xs',
-										})}
-									>
-										<span className={css({ color: 'text.muted' })}>{intent}</span>
-										<span className={css({ fontWeight: '700' })}>{route}</span>
+							<div className={css({ marginBlockStart: '8' })}>
+								{/* the directory's direct line — the lead channel's
+						    address as the desk's displayed object, not a
+						    count. The count drops to marginalia. */}
+								{channels[0] && !empty ? (
+									<div className={cx(counter, css({ padding: '6' }))}>
+										<p className={css({ ...noteMonoSm, margin: '0' })}>
+											DIRECT LINE — {channels[0].label}
+										</p>
+										<a
+											href={channels[0].url}
+											rel="noopener noreferrer"
+											target="_blank"
+											data-testid="contact-hero-address"
+											className={css({
+												display: 'block',
+												marginBlockStart: '3',
+												fontFamily: 'mono',
+												fontSize: { base: 'lg', lg: '3xl' },
+												fontWeight: '700',
+												lineHeight: '1.4',
+												color: 'text.accent',
+												textDecoration: 'underline',
+												textUnderlineOffset: '0.16em',
+												textDecorationThickness: '2px',
+												overflowWrap: 'break-word',
+												_hover: { color: 'text.default' },
+												_focusVisible: focusRing,
+											})}
+										>
+											{channels[0].url.split('/').map((segment, i) => (
+												<Fragment key={`${i}:${segment}`}>
+													{i > 0 ? (
+														<>
+															/
+															<wbr />
+														</>
+													) : null}
+													{segment}
+												</Fragment>
+											))}
+										</a>
+										<p className={css({ ...noteMonoSm, marginBlockStart: '3' })}>
+											{channels.length} route{channels.length === 1 ? '' : 's'} on the board — all
+											addresses below
+										</p>
 									</div>
-								))}
-							</dl>
+								) : (
+									<div className={cx(counter, css({ padding: '6', textAlign: { lg: 'center' } }))}>
+										<p
+											className={css({
+												fontFamily: 'heading',
+												fontSize: { base: '6xl', lg: '8xl' },
+												fontWeight: '800',
+												lineHeight: '1',
+												fontVariantNumeric: 'tabular-nums',
+												margin: '0',
+											})}
+										>
+											{channels.length}
+										</p>
+										<p className={css({ ...noteMonoSm, marginBlockStart: '3' })}>
+											routes on the directory board
+										</p>
+									</div>
+								)}
+							</div>
+							<div className={css({ marginBlockStart: '8' })}>
+								<p
+									className={css({
+										...bodySansMdReset,
+										margin: '0',
+										color: 'text.muted',
+										maxWidth: '36rem',
+									})}
+								>
+									出口は現在1本 — GitHub リポジトリの Issue / Discussion。
+									用件ごとの案内はフロア案内の通り。
+								</p>
+								<dl
+									className={css({
+										margin: '6 0 0',
+										padding: '0',
+										maxWidth: '36rem',
+										borderTopWidth: '1px',
+										borderTopStyle: 'solid',
+										borderTopColor: 'border.strong',
+									})}
+								>
+									{[
+										['技術的な議論・掲載の確認と訂正', 'REPO ISSUE / DISCUSSION'],
+										[
+											'制作依頼の相談',
+											<>
+												<TextLink href="/commission">/commission</TextLink> INTAKE STATUS
+											</>,
+										],
+										['公開アカウント・関連リンク', <TextLink href="/links">/links</TextLink>],
+									].map(([intent, route]) => (
+										<div
+											key={String(intent)}
+											className={css({
+												display: 'flex',
+												justifyContent: 'space-between',
+												gap: '6',
+												paddingBlock: '2',
+												borderBottomWidth: '1px',
+												borderBottomStyle: 'solid',
+												borderBottomColor: 'border.subtle',
+												fontFamily: 'mono',
+												fontSize: 'xs',
+											})}
+										>
+											<span className={css({ color: 'text.muted' })}>{intent}</span>
+											<span className={css({ fontWeight: '700' })}>{route}</span>
+										</div>
+									))}
+								</dl>
+							</div>
 						</div>
 					</div>
 				</Container>

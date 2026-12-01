@@ -338,7 +338,7 @@ export function DidacticLabel({
 					justifyContent: 'space-between',
 					gap: '3',
 					fontFamily: 'mono',
-					fontSize: '2xs',
+					fontSize: 'xs',
 					letterSpacing: '0.14em',
 					color: 'text.muted',
 					textTransform: 'uppercase',
@@ -348,7 +348,7 @@ export function DidacticLabel({
 				{index ? <span>{index}</span> : null}
 			</div>
 			{meta ? (
-				<div className={css({ fontFamily: 'mono', fontSize: '2xs', color: 'text.muted' })}>
+				<div className={css({ fontFamily: 'mono', fontSize: 'xs', color: 'text.muted' })}>
 					{meta}
 				</div>
 			) : null}

@@ -1030,3 +1030,15 @@ manifest/contact sheet 4面/cross sheet、scroll 動画
 `field-ledger-portfolio{,--mobile}.webm` を新 head で更新。
 A は既に featured plate が fold 内で VL 9/10 のため変更なし。
 対応 head: A `86b3f74a` / B `b29ea25d` / C `b827974f`。
+
+## 追加46: B `/about` dossier の書式化（round 41d）
+
+contact-sheet VL が「B about の大きな flat gray rect
+（SHT.00 / DOSSIER・stations）が placeholder に見える」と
+指摘。dossier を記入済み帳票として再構成: ヘッダー罫線に
+`SHT.00 / DOSSIER` + `SUBJECT — PERSONNEL RECORD · PAGE 1/1`、
+READOUT 行に foot 罫線を追加し、sheetTag の absolute 配置を
+header flex 内の static へ変更（B `aee088d4`）。about 4条件を
+再撮影し manifest/contact sheet/cross sheet、scroll 動画
+`field-ledger-about.webm` を新 head で更新。
+対応 head: A `86b3f74a` / B `aee088d4` / C `b827974f`。

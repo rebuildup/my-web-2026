@@ -372,6 +372,7 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 							</span>
 						</div>
 						<Disclosure
+							id="activity-archive"
 							data-testid="activity-archive"
 							className={css({ borderTopColor: 'border.strong' })}
 							summary={
@@ -491,6 +492,10 @@ function YearIndex({
 				<li key={year}>
 					<a
 						href={`#activity-year-${year}`}
+						onClick={() => {
+							const archive = document.getElementById('activity-archive');
+							if (archive instanceof HTMLDetailsElement) archive.open = true;
+						}}
 						className={css({
 							display: 'grid',
 							gridTemplateColumns: { base: '3.5rem 1fr 3rem', lg: '4.5rem 1fr 4rem' },

@@ -1,6 +1,6 @@
 # Round 8 — cover grade（実素材の加工）
 
-heads: A `426027b4` / B `4e4bf62d` / C `065b4350`（`1266-proposal-*`）
+heads: A `3d90e742` / B `094019ce` / C `86d51f0a`（`1266-proposal-*`）
 
 公開カバー（作品 evidence）に各案固有の「仕上げグレード」を適用。
 home・portfolio・commission・/now の全 `PortfolioMediaFigure` / cover `<img>`
@@ -40,3 +40,22 @@ DOM 実測で `/portfolio` の `/media/` 画像の graded 率が A 18/18・B 44/
 
 DOM 実測: `/activity` 40-41/40-41、`/about` 2/2、`/tools` 30/30 graded、console error 0。
 `*-activity.webp` を追加撮影。
+
+## 追加3: 印刷スタイルシート（print dossier）（A `3d90e742` / B `094019ce` / C `86d51f0a`）
+
+`@media print` を各案の `styles.css` に追加。画面用の計器類を全て除き、
+文書として印刷される:
+
+- 非表示: Public nav / footer / SpatialRail / SpatialTicker / MeltyActor
+  （新設 `data-melty-actor`）/ PetCompanion（`data-testid`）/ analytics consent /
+  SectionSpy（fixed のため全ページに重複印字される）/ B の TransectGauge
+  （新設 `data-transect-gauge`）
+- `[data-motion="spatial-rise"]` を resting transform にリセット
+  （IO 未発火でも全文が印字される）
+- `[data-spatial-plate]`（SpatialPlate root に新設）に `break-inside: avoid`
+- A のみ `print-color-adjust: exact` — plate の ink/paper をそのまま印刷
+
+検証: Playwright `emulateMedia({media:'print'})` で chrome の computed
+display が全て none、`page.pdf()` で A4 19-29 ページの PDF 生成を確認。
+`*-print-p1.webp` は print エミュレーションの first view。
+editorial vitest 448/448 ×3、`tsc`/`biome` グリーン。

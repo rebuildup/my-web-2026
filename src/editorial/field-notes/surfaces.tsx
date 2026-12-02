@@ -9,7 +9,7 @@ import { FigStamp } from './marks';
  *
  * The observation-log world: the whole site reads as one bound field
  * notebook. This module owns the notebook GROUND — the paper fill,
- * the graph ruling, the paper grain and the central binding spine —
+ * the graph ruling, the paper grain and the margin binding spine —
  * plus the chapter grammar (`FieldSection` / `FieldHeading`) every
  * route composes. The hand-placed marks (tape, FIG stamp, margin
  * note) live in `./marks`, the stock sheet in `./paper`, the entry /
@@ -23,8 +23,8 @@ import { FigStamp } from './marks';
 
 /**
  * The notebook ground. Paints the paper, the graph ruling, the paper
- * grain and — on `lg` and up — the central binding spine of the open
- * notebook. The spine is decorative (`aria-hidden`, no pointer
+ * grain and — on `xl` and up — the binding spine in the outer page
+ * gutter. The spine is decorative (`aria-hidden`, no pointer
  * events); on narrow viewports the page reads as a single sheet, so
  * it is not rendered at all.
  *
@@ -82,9 +82,15 @@ const grainClassName = css({
 });
 
 /**
- * The binding spine — the gutter shadow and stitch marks at the
- * horizontal centre of the open notebook. Hidden below `lg`: a phone
- * shows one page, not a spread.
+ * The binding spine — the gutter shadow and stitch marks of the
+ * bound notebook. Vision-review fix (Issue #1266 v2): the spine used
+ * to ride the horizontal centre of the spread, which put a dark band
+ * across body text, hero images, thumbnails and colour specimens on
+ * every route. It is now a MARGIN motif: it lives in the outer gutter
+ * beside the canonical 1024 px measure, anchored to the viewport's
+ * inline end, and only renders at `xl` and up — below that the page
+ * margins are too narrow to hold it without touching content, so the
+ * page reads as a single unbound sheet.
  */
 function Spine() {
 	return (
@@ -100,10 +106,13 @@ const spineClassName = css({
 	position: 'absolute',
 	top: '0',
 	bottom: '0',
-	left: '50%',
-	width: '56px',
-	transform: 'translateX(-50%)',
-	display: { base: 'none', lg: 'block' },
+	// `clamp()` keeps the strip inside the gutter at every wide
+	// viewport: at `xl` (1280 px) the 1024 px measure leaves a 128 px
+	// margin per side, and the strip's inline-end edge never comes
+	// closer than ~20 px to the screen edge nor ~36 px to the measure.
+	right: 'clamp(20px, 3vw, 48px)',
+	width: '44px',
+	display: { base: 'none', xl: 'block' },
 	pointerEvents: 'none',
 });
 
@@ -112,10 +121,10 @@ const spineEdgeStartClassName = css({
 	top: '0',
 	bottom: '0',
 	left: '0',
-	width: '28px',
+	width: '16px',
 	backgroundImage: {
-		base: 'linear-gradient(to right, rgba(20, 18, 12, 0.07), rgba(20, 18, 12, 0))',
-		_dark: 'linear-gradient(to right, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0))',
+		base: 'linear-gradient(to right, rgba(20, 18, 12, 0), rgba(20, 18, 12, 0.07))',
+		_dark: 'linear-gradient(to right, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.5))',
 	},
 });
 
@@ -124,7 +133,7 @@ const spineEdgeEndClassName = css({
 	top: '0',
 	bottom: '0',
 	right: '0',
-	width: '28px',
+	width: '16px',
 	backgroundImage: {
 		base: 'linear-gradient(to left, rgba(20, 18, 12, 0.07), rgba(20, 18, 12, 0))',
 		_dark: 'linear-gradient(to left, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0))',

@@ -1,4 +1,5 @@
 import { css, cx } from '../../../styled-system/css';
+import { MarginNote } from '../../editorial/field-notes';
 import { Button } from '../../editorial/primitives/Button';
 import { Cluster, listResetClassName } from '../../editorial/primitives/Flow';
 import { Grid, Split } from '../../editorial/primitives/Grid';
@@ -140,7 +141,11 @@ function Hero({ tokenData }: { tokenData: DesignSystemTokenData }) {
 						minWidth: '0',
 					})}
 				>
-					<span className={css(eyebrowMonoSm)}>/design-system · editorial showcase</span>
+					{/* Issue #1266 v2 vision review — the page reads as a
+					    specimen sheet of the token layer, so the entry
+					    carries the log's chapter stamp instead of a bare
+					    path line. */}
+					<span className={css(eyebrowMonoSm)}>FIELD LOG — CH.00 · /design-system</span>
 					<h1 id="design-system-hero-title" className={css(pageTitle)}>
 						Design System
 					</h1>
@@ -186,6 +191,14 @@ function Hero({ tokenData }: { tokenData: DesignSystemTokenData }) {
 							colors.md
 						</a>{' '}
 						が正本、 このページは視覚的な検証用 mirror。
+					</p>
+					{/* Issue #1266 v2 — the margin annotation: every
+					    swatch below is a mounted specimen, not a swatch
+					    picker. */}
+					<p className={css({ margin: '0', marginBlockStart: '4' })}>
+						<MarginNote flag="reference">
+							標本棚 — every colour below is a mounted specimen of the token layer
+						</MarginNote>
 					</p>
 				</div>
 			</Split>

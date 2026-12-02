@@ -1,6 +1,6 @@
 import { Link, createFileRoute } from '@tanstack/react-router';
 import { css } from '../../styled-system/css';
-import { FieldLog, FieldSection } from '../editorial/field-notes';
+import { FieldLog, FieldSection, MeltyResearcher } from '../editorial/field-notes';
 import { PublicNav } from '../editorial/nav';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
@@ -386,10 +386,13 @@ function CountRow({
 			<dt
 				className={css({
 					fontFamily: 'mono',
-					fontSize: 'xs',
+					// Vision-review fix (Issue #1266 v2): the catalogue
+					// split is the hero's quick answer — `sm` + default
+					// ink keeps it readable at a glance.
+					fontSize: 'sm',
 					letterSpacing: '0.08em',
 					textTransform: 'uppercase',
-					color: 'text.muted',
+					color: 'text.default',
 				})}
 			>
 				{label}
@@ -480,13 +483,16 @@ function ToolPreviewBand({
 							<span
 								className={css({
 									fontFamily: 'mono',
-									fontSize: 'xs',
+									// Vision-review fix (Issue #1266 v2): the
+									// caption is the thumbnail's only label —
+									// `sm` + default ink, not a faint aside.
+									fontSize: 'sm',
 									letterSpacing: '0.04em',
-									color: 'text.muted',
+									color: 'text.default',
 									textDecoration: 'underline',
 									textDecorationColor: 'transparent',
 									textUnderlineOffset: '0.18em',
-									_hover: { color: 'text.default', textDecorationColor: 'currentColor' },
+									_hover: { color: 'text.accent', textDecorationColor: 'currentColor' },
 								})}
 							>
 								{tool.display_name}
@@ -530,6 +536,14 @@ function ToolsIndexRoute() {
 					<ToolCounts available={available} planned={planned} />
 				</div>
 				<ToolPreviewBand available={available} />
+				{/* Issue #1266 v2 vision review — the field-notes grammar
+				    reaches this page as the researcher's observation
+				    kit: Melty stationed at the shelf of specimens the
+				    catalogue just showed. Decorative (`aria-hidden`
+				    inside the component). */}
+				<div className={css({ marginBlockStart: '8', maxWidth: '24rem' })}>
+					<MeltyResearcher pose="record" fig="KIT.01" caption="調査員 MELTY — FIELD KIT" />
+				</div>
 			</PageSection>
 			{available.length === 0 && planned.length === 0 ? (
 				<PageSection>

@@ -69,7 +69,10 @@ const subjectClassName = css({
 
 const numberClassName = css({
 	fontFamily: 'mono',
-	fontSize: 'xs',
+	// Vision-review fix (Issue #1266 v2): the ordinal is aria-hidden
+	// decoration, but at `xs` + muted it still read as noise; `sm` keeps
+	// the quiet tabular voice without disappearing.
+	fontSize: 'sm',
 	fontVariantNumeric: 'tabular-nums',
 	color: 'text.muted',
 });

@@ -6,7 +6,7 @@
     "culprits": [
       {
         "selector": "img.pos_absolute.left_0",
-        "overRight": 95,
+        "overRight": 36,
         "overLeft": 0
       }
     ],
@@ -49,7 +49,7 @@
       },
       {
         "selector": "div.pos_relative.w_100%",
-        "scrollWidth": 288,
+        "scrollWidth": 192,
         "clientWidth": 96,
         "scrollHeight": 104,
         "clientHeight": 104
@@ -91,8 +91,36 @@
     "overflowX": 0,
     "parts": [],
     "culprits": [],
-    "clippedCount": 6,
+    "clippedCount": 10,
     "clipped": [
+      {
+        "selector": "span.sr_true",
+        "scrollWidth": 214,
+        "clientWidth": 1,
+        "scrollHeight": 24,
+        "clientHeight": 1
+      },
+      {
+        "selector": "span.sr_true",
+        "scrollWidth": 76,
+        "clientWidth": 1,
+        "scrollHeight": 24,
+        "clientHeight": 1
+      },
+      {
+        "selector": "span.sr_true",
+        "scrollWidth": 104,
+        "clientWidth": 1,
+        "scrollHeight": 24,
+        "clientHeight": 1
+      },
+      {
+        "selector": "span.sr_true",
+        "scrollWidth": 180,
+        "clientWidth": 1,
+        "scrollHeight": 24,
+        "clientHeight": 1
+      },
       {
         "selector": "p.m_0.ff_sans",
         "scrollWidth": 293,
@@ -337,7 +365,7 @@
     "culprits": [
       {
         "selector": "img.pos_absolute.left_0",
-        "overRight": 274,
+        "overRight": 155,
         "overLeft": 0
       }
     ],
@@ -394,7 +422,7 @@
       },
       {
         "selector": "div.pos_relative.w_100%",
-        "scrollWidth": 576,
+        "scrollWidth": 384,
         "clientWidth": 96,
         "scrollHeight": 104,
         "clientHeight": 104
@@ -488,8 +516,36 @@
     "overflowX": 0,
     "parts": [],
     "culprits": [],
-    "clippedCount": 21,
+    "clippedCount": 25,
     "clipped": [
+      {
+        "selector": "span.sr_true",
+        "scrollWidth": 214,
+        "clientWidth": 1,
+        "scrollHeight": 24,
+        "clientHeight": 1
+      },
+      {
+        "selector": "span.sr_true",
+        "scrollWidth": 76,
+        "clientWidth": 1,
+        "scrollHeight": 24,
+        "clientHeight": 1
+      },
+      {
+        "selector": "span.sr_true",
+        "scrollWidth": 104,
+        "clientWidth": 1,
+        "scrollHeight": 24,
+        "clientHeight": 1
+      },
+      {
+        "selector": "span.sr_true",
+        "scrollWidth": 180,
+        "clientWidth": 1,
+        "scrollHeight": 24,
+        "clientHeight": 1
+      },
       {
         "selector": "p.m_0.ff_sans",
         "scrollWidth": 358,

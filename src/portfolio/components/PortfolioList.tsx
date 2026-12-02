@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { css } from '../../../styled-system/css';
 import { FieldHeading, FieldSection } from '../../editorial/field-notes';
 import { Button } from '../../editorial/primitives/Button';
@@ -69,6 +70,16 @@ export interface PortfolioListProps {
 	error: string | null;
 	onLoadMore: () => void;
 	extra: readonly PortfolioProject[];
+	/**
+	 * Route-owned reaction surface for the `portfolio-list` target
+	 * (Issue #1266 v2 vision review). Passed as a node — not data —
+	 * so this obligation never imports the home reactions module.
+	 * It renders inside the hero's copy rail UNDER the page heading
+	 * and lede: the widget used to sit between the breadcrumbs and
+	 * the `<h1>`, so the first view opened on controls for a list
+	 * the reader had not seen yet.
+	 */
+	reactions?: ReactNode;
 }
 
 export function PortfolioList({
@@ -81,6 +92,7 @@ export function PortfolioList({
 	error,
 	onLoadMore,
 	extra,
+	reactions,
 }: PortfolioListProps) {
 	const allProjects: PortfolioProject[] = [...initialPage.projects, ...extra];
 	// Issue #1295 — the editorial band reads the SAME committed
@@ -112,7 +124,7 @@ export function PortfolioList({
 					    way. */}
 					<Grid template="12" gap="6" columnGap={{ base: '4', lg: '10' }}>
 						<GridItem
-							span={{ base: 12, lg: selectedWorks.length > 0 ? 4 : 12 }}
+							span={{ base: 12, lg: selectedWorks.length > 0 ? 5 : 12 }}
 							className={css({
 								minWidth: '0',
 								display: 'flex',
@@ -155,9 +167,10 @@ export function PortfolioList({
 								を渡されただけで辿れるように整理しています。 facet で絞り込み、各 project
 								の詳細ページから repository / release / 解説へ移動できます。
 							</p>
+							{reactions ? <div className={css({ marginBlockStart: '6' })}>{reactions}</div> : null}
 						</GridItem>
 						{selectedWorks.length > 0 ? (
-							<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
+							<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>
 								<PortfolioHeroWall works={selectedWorks} />
 							</GridItem>
 						) : null}

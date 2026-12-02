@@ -201,6 +201,12 @@ const imageStyle = css({
  */
 const frameCropStyle = css({
 	objectFit: 'cover',
+	// Vision-review fix (Issue #1266 v2): the covers are screen
+	// captures whose identity sits at the TOP of the bitmap (title
+	// bar, hero heading). The UA default `50% 50%` centred the crop
+	// and clipped that heading at the frame's top edge; anchoring to
+	// `top` keeps the capture's own header inside every plate.
+	objectPosition: 'top',
 });
 
 const captionStyle = css({

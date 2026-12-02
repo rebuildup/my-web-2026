@@ -132,6 +132,11 @@ const asideLabelClassName = css({
 	...eyebrowMonoXs,
 	margin: '0',
 	letterSpacing: '0.08em',
+	// Vision-review fix (Issue #1266 v2): the rail's label and its
+	// ordinals read as faint smudges at `xs`; the index is wayfinding,
+	// so it takes the `sm` step.
+	fontSize: 'sm',
+	color: 'text.default',
 });
 
 export function AboutHero({ identity }: { identity: AboutPageData['identity'] }) {
@@ -145,7 +150,7 @@ export function AboutHero({ identity }: { identity: AboutPageData['identity'] })
 			<Container>
 				<Grid template="12" gap="6" columnGap={{ base: '4', lg: '6' }}>
 					<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>
-						<p className={eyebrowClassName}>/about · profile</p>
+						<p className={eyebrowClassName}>FIELD LOG — CH.00 · /about · profile</p>
 						{/* The `<h1>` carries the whole name — the JA display
 						    line and the latin line — so a screen reader hears
 						    the full identity at the page's title, same
@@ -175,7 +180,7 @@ export function AboutHero({ identity }: { identity: AboutPageData['identity'] })
 						start={{ base: 1, lg: 10 }}
 						className={css({ alignSelf: 'end', minWidth: '0' })}
 					>
-						<p className={asideLabelClassName}>Narrative</p>
+						<p className={asideLabelClassName}>Narrative — section index</p>
 						<div className={css({ marginBlockStart: '3' })}>
 							<NarrativeIndex />
 						</div>

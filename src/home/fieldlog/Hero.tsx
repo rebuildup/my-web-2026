@@ -77,7 +77,10 @@ export function FieldLogHero({ works, logDate }: FieldLogHeroProps) {
 							alignItems: 'baseline',
 							gap: '3',
 							fontFamily: 'mono',
-							fontSize: 'xs',
+							// Vision-review fix (Issue #1266 v2): the dated
+							// entry header is the page's first read; `sm`
+							// keeps it legible at arm's length.
+							fontSize: 'sm',
 							letterSpacing: '0.1em',
 							textTransform: 'uppercase',
 							color: 'text.muted',
@@ -151,7 +154,7 @@ export function FieldLogHero({ works, logDate }: FieldLogHeroProps) {
 										alignItems: 'baseline',
 										gap: '3',
 										fontFamily: 'mono',
-										fontSize: 'xs',
+										fontSize: 'sm',
 										letterSpacing: '0.08em',
 										textTransform: 'uppercase',
 										color: 'text.muted',

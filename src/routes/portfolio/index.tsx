@@ -6,7 +6,6 @@ import { FieldLog } from '../../editorial/field-notes';
 import { PublicNav } from '../../editorial/nav';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../../editorial/nav/Breadcrumbs.styles';
-import { Container } from '../../editorial/primitives/Container';
 import { composeSocialCard } from '../../editorial/social-card';
 import { PrivacyNoticeCompact } from '../../home/privacy-notice-compact';
 import { getCompactPrivacyNotice } from '../../home/privacy/load';
@@ -169,15 +168,14 @@ function PortfolioFacetView() {
 			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
-			{/* Issue #1136 — the reactions band is a full-bleed row by
-			    itself, so on this route it started at the viewport's left
-			    edge while every other block on the page sits on the
-			    container's left key line. The Container puts it back on
-			    the page's shared axis. */}
-			<Container>
-				<ReactionsWidget data={reactions} />
-			</Container>
+			{/* Issue #1266 v2 vision review — the reactions band used to
+			    sit between the breadcrumbs and the page `<h1>`, so the
+			    first view opened on controls for a list the reader had
+			    not seen. It now renders inside the hero's copy rail,
+			    under the heading and lede, through the list's own
+			    `reactions` slot. */}
 			<PortfolioList
+				reactions={<ReactionsWidget data={reactions} />}
 				initialPage={initialPage}
 				activeFacets={activeFacets}
 				queryFacets={queryFacets}

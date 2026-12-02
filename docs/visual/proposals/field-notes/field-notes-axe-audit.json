@@ -2,14 +2,7 @@
   "light:index": [],
   "light:about": [],
   "light:now": [],
-  "light:portfolio": [
-    {
-      "rule": "label-content-name-mismatch",
-      "impact": "serious",
-      "nodes": 1,
-      "help": "Elements must have their visible text as part of their accessible name"
-    }
-  ],
+  "light:portfolio": [],
   "light:portfolio-my-web-2026": [],
   "light:stack": [],
   "light:activity": [],
@@ -32,14 +25,7 @@
   "dark:index": [],
   "dark:about": [],
   "dark:now": [],
-  "dark:portfolio": [
-    {
-      "rule": "label-content-name-mismatch",
-      "impact": "serious",
-      "nodes": 1,
-      "help": "Elements must have their visible text as part of their accessible name"
-    }
-  ],
+  "dark:portfolio": [],
   "dark:portfolio-my-web-2026": [],
   "dark:stack": [],
   "dark:activity": [],

@@ -59,3 +59,57 @@ Issue #1266 / proposal K。ブランチ `1266-proposal-k`、worktree `my-web-202
 - portfolio-detail の CL-6 はローカルメディア不在による環境要因（上記）。
 - 各ページの章番号・FIG 採番は手動。今後ページが増えたら採番規約の明文化が望ましい。
 - e2e smoke（playwright）は未実行。契約フック（h1/section ids/testids）はコード上維持済み。
+
+## Vision-review fix round（Issue #1266 v2 レビュー対応）
+
+独立ビジョンレビュー（desktop light/dark・mobile light の first-view コンタクトシート）
+の FIX 判定に対する修正ラウンド。
+
+- **綴じ目スパイン（最重要）**: `FieldLog` の spine が画面中央を縦断し本文・画像・
+  色見本を横切っていた。`xl` 以上でのみ描画し、ビューポート inline-end の外側
+  ガター（1024px measure の外）に `clamp(20px, 3vw, 48px)` で退避。
+  `lg` 以下では非表示（単ページの読み）。本文・画像・操作要素との交差を解消。
+- **Portfolio index**: ヒーローの reactions widget がパンくず直下・h1 より前に
+  あったのを、`PortfolioList` の `reactions` スロット経由でコピー列の lede 直下へ
+  移動（portfolio → home の import edge を作らない ReactNode 注入）。
+  メイン図版の `object-fit: cover` を `object-position: top` に変更し、
+  画像内見出しの上端クリップを解消。コピー列を 4/12 → 5/12、壁を 8/12 → 7/12 に調整。
+- **Contact**: `PageHero` の aside に実際の channel リンク一覧（`ChannelAside`）を追加し
+  first view で連絡先へ到達可能に。eyebrow を `FIELD LOG — CH.00 · /contact` に、
+  欄外に MarginNote を追加。
+- **可読性**: `MarginNote` を xs → sm。`EditorialIndex` の項目番号を xs → sm。
+  About hero の `Narrative` ラベルを sm + default ink に。tools の件数ラベルと
+  サムネイル下キャプションを sm + default ink に。ObservationEntry の日付に
+  「観察日」ラベルを付与。FieldLogHero の日付ヘッダーと採取物ラベルを xs → sm。
+- **FIELD NOTES のリーチ**: tools index に `MeltyResearcher`（観察器材 KIT.01）を
+  ヒーロー末尾に追加。design-system hero の eyebrow を章スタンプ化 + MarginNote
+  （標本棚）追加。about hero eyebrow を `FIELD LOG — CH.00 · /about · profile` に。
+- **ナビ統一**: home masthead の wordmark を `rebuildup` → `samuido`、ナビを
+  `PUBLIC_NAV_ITEMS` の日本語 6 項目に統一（`PublicNav` と同一 roster、`/` は
+  `aria-current="page"`）。e2e の「home に PublicNav を mount しない」契約は維持
+  （カスタム masthead のまま、中身だけを揃えた）。
+
+### 見送り（理由付き）
+
+- **同意設定フローティングボタンの重なり**: `src/editorial/analytics/` の共有
+  コンポーネントで K 固有の surface ではない。全ルート共通の chrome のため
+  本ラウンドでは触らず、別 Issue での対応が妥当。
+- **About mobile で Melty が skills 行の区切り線に接触**: `PetCompanion` は共有
+  overlay で、`petSafeAreaStyle` は base viewport で corridor を意図的に予約しない
+  設計（Issue #1162、約 20% の measure を削るコストを避ける判断済み）。K の
+  surface ではないため文書化のみ。
+- **contact のセクション間 gap**: `PageSection` の rhythm 契約（hero 32 / body 24）
+  が規定する標準ビートであり、feature code が padding を手で詰めることは
+  layout-system 契約違反。channel リンク自体は hero aside で first view に出した。
+
+### 検証（fix round）
+
+- `pnpm exec biome check --write`（変更 13 ファイル）— clean
+- `pnpm typecheck` — clean
+- `node scripts/check-architecture.mjs` — OK
+- `vitest run`（contact/page, PortfolioDetail, list-scale, SectionHeading）— 27 tests pass
+- `pnpm build` — OK
+- Playwright 実測（127.0.0.1:3022）: spine は 1440px で x=1353–1397（measure 右端
+  1232px より 121px 外側）、1280px で x=1198–1242（46px クリア）、1024px/390px では
+  非描画。contact の channel リンクは y=543（first view 内）、portfolio は
+  h1 y=296 → reactions y=771 の順。

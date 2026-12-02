@@ -1,5 +1,6 @@
 import { Fragment } from 'react';
 import { css } from '../../styled-system/css';
+import { MarginNote } from '../editorial/field-notes';
 import { Stack, listResetClassName } from '../editorial/primitives/Flow';
 import { Split } from '../editorial/primitives/Grid';
 import { PageHero } from '../editorial/primitives/PageHero';
@@ -69,9 +70,11 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 			    content itself. */}
 			<PageHero
 				labelledBy="contact-hero-title"
-				eyebrow="my-web-2026 · /contact"
+				eyebrow="FIELD LOG — CH.00 · /contact"
 				title="Contact"
 				description={`現在 re-verified な連絡手段は ${channels.length} 件です。各 channel は用途別にラベル付けし、最終確認から時間が経過したものには要再検証の注記を付けています。掲載されていない手段(メール直送・フォームなど)は現在公開していません。`}
+				asideLabel="CH.01 — Channels"
+				aside={<ChannelAside channels={channels} empty={empty} />}
 			>
 				<p
 					lang="ja"
@@ -91,6 +94,11 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 					を、公開アカウントの一覧は
 					<TextLink href="/links">/links</TextLink>
 					を参照してください。
+				</p>
+				{/* Issue #1266 v2 — the field-notes margin note: the
+				    page's own pencil annotation, not a second lede. */}
+				<p className={css({ margin: '0', marginBlockStart: '4' })}>
+					<MarginNote flag="reference">検証済みの channel のみ — verified only</MarginNote>
 				</p>
 			</PageHero>
 			<main id="main">
@@ -113,6 +121,61 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 				</PageSection>
 			</main>
 		</>
+	);
+}
+
+/**
+ * The hero's right column (Issue #1266 v2 vision review): the actual
+ * contact links, not a description of them. The full channel rows
+ * (purpose, verification note, audit state) stay in the section
+ * below — this aside is the index that gets the reader to the link
+ * inside the first view. Each entry is the same external URL the row
+ * carries, with the same safe link attributes.
+ */
+function ChannelAside({
+	channels,
+	empty,
+}: {
+	channels: readonly PublicContactChannel[];
+	empty: boolean;
+}) {
+	if (empty) {
+		return (
+			<p className={css({ margin: '0', fontFamily: 'sans', fontSize: 'sm', color: 'text.muted' })}>
+				現在利用可能な channel はありません。
+			</p>
+		);
+	}
+	return (
+		<Stack as="ul" gap="3" className={listResetClassName}>
+			{channels.map((ch) => (
+				<li key={ch.id}>
+					<a
+						href={ch.url}
+						rel="noopener noreferrer"
+						target="_blank"
+						className={css({
+							display: 'inline-flex',
+							alignItems: 'baseline',
+							gap: '2',
+							fontFamily: 'sans',
+							fontSize: 'md',
+							fontWeight: '600',
+							color: 'text.accent',
+							textDecoration: 'underline',
+							textUnderlineOffset: '0.18em',
+							textDecorationThickness: '1px',
+							_hover: { textDecorationThickness: '2px' },
+							_focusVisible: focusRing,
+						})}
+					>
+						<span lang="ja">{ch.label}</span>
+						<span aria-hidden="true">→</span>
+					</a>
+					<p className={css({ ...noteMonoSm, margin: '1 0 0' })}>{PURPOSE_LABEL_JA[ch.purpose]}</p>
+				</li>
+			))}
+		</Stack>
 	);
 }
 

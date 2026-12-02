@@ -109,7 +109,13 @@ export function ObservationEntry({
 				>
 					<span className={css({ color: 'text.default', fontWeight: '600' })}>{index}</span>
 					<span aria-hidden="true">·</span>
-					<time dateTime={/^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined}>{date}</time>
+					{/* Vision-review fix (Issue #1266 v2): a bare
+					    `YYYY-MM-DD` did not say WHAT was dated; the
+					    collection stamp now names the date's role. */}
+					<span className={css({ display: 'inline-flex', alignItems: 'baseline', gap: '1' })}>
+						<span className={css({ color: 'text.default' })}>観察日</span>
+						<time dateTime={/^\d{4}-\d{2}-\d{2}$/.test(date) ? date : undefined}>{date}</time>
+					</span>
 					{place ? (
 						<>
 							<span aria-hidden="true">·</span>

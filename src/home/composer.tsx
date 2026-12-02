@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { css, cx } from '../../styled-system/css';
 import { FieldLog, FieldSection, Postcard } from '../editorial/field-notes';
+import { PUBLIC_NAV_ITEMS } from '../editorial/nav';
 import { PetCompanion, petSafeAreaStyle } from '../editorial/pet';
 import { Button } from '../editorial/primitives/Button';
 import { Container } from '../editorial/primitives/Container';
@@ -274,7 +275,11 @@ export function HomePage({ data, locale, timeZone, selectedWorksBand }: HomePage
 									_focusVisible: focusRing,
 								})}
 							>
-								rebuildup
+								{/* Issue #1266 v2 vision review — the masthead
+								    used to brand the page "rebuildup" while every
+								    other surface brands it "samuido"; the wordmark
+								    and the roster now match `PublicNav` exactly. */}
+								samuido
 							</a>
 							<nav aria-label="Site">
 								<Cluster
@@ -285,14 +290,11 @@ export function HomePage({ data, locale, timeZone, selectedWorksBand }: HomePage
 										css({ fontFamily: 'sans', fontSize: 'sm', fontWeight: '600' }),
 									)}
 								>
-									{[
-										{ href: '/tools', label: 'Tools' },
-										{ href: '/portfolio', label: 'Portfolio' },
-										{ href: '/about', label: 'About' },
-									].map((item) => (
-										<li key={item.href}>
+									{PUBLIC_NAV_ITEMS.map((item) => (
+										<li key={item.to}>
 											<a
-												href={item.href}
+												href={item.to}
+												aria-current={item.to === '/' ? 'page' : undefined}
 												className={css({
 													color: 'text.muted',
 													textDecoration: 'none',
@@ -300,7 +302,7 @@ export function HomePage({ data, locale, timeZone, selectedWorksBand }: HomePage
 													_focusVisible: focusRing,
 												})}
 											>
-												{item.label}
+												<span lang="ja">{item.labelJa}</span>
 											</a>
 										</li>
 									))}

@@ -126,7 +126,10 @@ export function MarginNote({
 					alignItems: 'baseline',
 					gap: '1',
 					fontFamily: 'mono',
-					fontSize: 'xs',
+					// Vision-review fix (Issue #1266 v2): `xs` read as a
+					// faint pencil smear at arm's length; the margin note
+					// is content, so it takes the `sm` step.
+					fontSize: 'sm',
 					letterSpacing: '0.02em',
 					lineHeight: '1.5',
 					color: flagColor ?? 'text.muted',

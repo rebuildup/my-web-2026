@@ -2497,3 +2497,10 @@ v32（#1433 / PR #1434）の単一プロフィール・拡大 Rank リング・�
 - 実再生・視認可能性の実測レポートおよび契約テスト・独立視覚レビュー・リリース候補再検証。
 
 **承認境界**: #1393 の人間視覚受入および #1432 の `main` マージ・タグ・正式公開は引き続き未承認のまま維持する。
+
+### 実装・検証サマリ（#1435、2026-12-02）
+
+- **実装**: `src/http/github-profile/bands.ts`（`presenceBadge` 廃止・右側 `discordHeader` 統合・非アクティブ `No live activity` 非冗長化・mobile 補助統計 `owned repos` / `reviews (1y)` 復旧・Rank `weighted standing` 化）、`src/vendor/github-readme-stats-fast/calculateRank.ts`・`scripts/sync-github-stats.mjs`（未丸め厳密 `rank * 100` 返却へ統一）。
+- **テスト・ゲート**: `vitest` 14 files / 180 tests PASS、`sync-github-stats.test.mjs` 11/11 PASS、`capture-github-profile-motion.mjs --check` 16/16 PASS、`audit-github-profile-motion-frames.mjs` 16×7 時点 `TOTAL issues=0`、静的 `getBBox` 全 52 SVG 衝突 `0`、寸法 Desktop **944px** ≤ 952px・Mobile **1,168px** ≤ 1,172px（v32 比 +0px）。
+- **Proof & 30fps MP4 動画**: `docs/verification/github-profile/v33-discord-motion/`（v32 vs v33 比較、Discord 全 9 状態×4 バリアント、30fps 等速無編集 MP4 15 本 — Layer 1 単体 10 本 + Layer 2 実 `github.com/rebuildup` スクロール 5 本、`videos/video-report.json`, `metrics-summary.json`, `README.md`）。
+- **独立 2 パス視覚・映像レビュー**: **`APPROVE`**（P0: 0 / P1: 0 / P2: 5 非ブロッキング、うち証跡数値由来表記を即時反映）。

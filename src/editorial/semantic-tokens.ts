@@ -286,56 +286,56 @@ export const semanticTokens = {
 		workshop: {
 			// The bench / floor wood.
 			bench: {
-				value: { base: '{colors.workshop.wood}', _dark: '{colors.workshop.woodNight}' },
+				value: { base: '{colors.workshopStep.wood}', _dark: '{colors.workshopStep.woodNight}' },
 			},
 			benchPale: {
-				value: { base: '{colors.workshop.woodPale}', _dark: '{colors.workshop.woodDeep}' },
+				value: { base: '{colors.workshopStep.woodPale}', _dark: '{colors.workshopStep.woodDeep}' },
 			},
 			benchDeep: {
-				value: { base: '{colors.workshop.woodDeep}', _dark: '{colors.workshop.woodNight}' },
+				value: { base: '{colors.workshopStep.woodDeep}', _dark: '{colors.workshopStep.woodNight}' },
 			},
 			// The cutting mat the work is laid out on.
 			mat: {
-				value: { base: '{colors.workshop.mat}', _dark: '{colors.workshop.matNight}' },
+				value: { base: '{colors.workshopStep.mat}', _dark: '{colors.workshopStep.matNight}' },
 			},
 			// Paper — notes, prints, job tickets.
 			paper: {
-				value: { base: '{colors.workshop.paper}', _dark: '{colors.workshop.paperNight}' },
+				value: { base: '{colors.workshopStep.paper}', _dark: '{colors.workshopStep.paperNight}' },
 			},
 			paperShade: {
-				value: { base: '{colors.workshop.paperShade}', _dark: '{colors.workshop.paperNight}' },
+				value: { base: '{colors.workshopStep.paperShade}', _dark: '{colors.workshopStep.paperNight}' },
 			},
 			// Cork wall.
 			cork: {
-				value: { base: '{colors.workshop.cork}', _dark: '{colors.workshop.corkNight}' },
+				value: { base: '{colors.workshopStep.cork}', _dark: '{colors.workshopStep.corkNight}' },
 			},
 			// Masking tape / label stock.
 			tape: {
-				value: { base: '{colors.workshop.tape}', _dark: '{colors.workshop.tapeNight}' },
+				value: { base: '{colors.workshopStep.tape}', _dark: '{colors.workshopStep.tapeNight}' },
 			},
 			// Metal — tool silhouettes, clamps.
 			metal: {
-				value: { base: '{colors.workshop.metal}', _dark: '{colors.workshop.metalDark}' },
+				value: { base: '{colors.workshopStep.metal}', _dark: '{colors.workshopStep.metalDark}' },
 			},
 			// The desk lamp — warm accent for glows, pins, active states.
 			lamp: {
-				value: { base: '{colors.workshop.lamp}', _dark: '{colors.workshop.lamp}' },
+				value: { base: '{colors.workshopStep.lamp}', _dark: '{colors.workshopStep.lamp}' },
 			},
 			lampDeep: {
-				value: { base: '{colors.workshop.lampDeep}', _dark: '{colors.workshop.lampDeep}' },
+				value: { base: '{colors.workshopStep.lampDeep}', _dark: '{colors.workshopStep.lampDeep}' },
 			},
 			// Tool identifier colours — decorative only (pin heads,
 			// tool silhouettes, shelf labels). Never text: a tool's
 			// colour identifies the OBJECT, the label beside it carries
 			// the words.
 			toolRed: {
-				value: { base: '{colors.workshop.toolRed}', _dark: '{colors.workshop.toolRed}' },
+				value: { base: '{colors.workshopStep.toolRed}', _dark: '{colors.workshopStep.toolRed}' },
 			},
 			toolBlue: {
-				value: { base: '{colors.workshop.toolBlue}', _dark: '{colors.workshop.toolBlue}' },
+				value: { base: '{colors.workshopStep.toolBlue}', _dark: '{colors.workshopStep.toolBlue}' },
 			},
 			toolYellow: {
-				value: { base: '{colors.workshop.toolYellow}', _dark: '{colors.workshop.toolYellow}' },
+				value: { base: '{colors.workshopStep.toolYellow}', _dark: '{colors.workshopStep.toolYellow}' },
 			},
 		},
 	},

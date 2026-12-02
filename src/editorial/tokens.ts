@@ -233,7 +233,7 @@ export const rawTokens = {
 		// RAW steps; the appearance split (day bench vs night bench)
 		// lives in the semantic layer (`semantic-tokens.ts#workshop`),
 		// which picks the step each role reads at per appearance.
-		workshop: {
+		workshopStep: {
 			// Wood — bench top, shelf plank, counter front.
 			woodPale: { value: '#d9b98c' },
 			wood: { value: '#b98d5f' },

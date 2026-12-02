@@ -1319,8 +1319,14 @@ stack の marquee（infinite・SMIL）は本契約の対象外で変更しない
 3. **`@media (prefers-reduced-motion: reduce)`**: surface ごとの
    animated class 全てに `animation: none !important` を適用し、
    base = 完成状態で即時静止表示。
-4. **一度のみ**: `iteration-count` は常に 1（`infinite` 禁止）。
-   総再生時間は surface あたり ≤1.8s に収める。
+4. **出現演出は一度のみ、局所アンビエントは意味限定（§29.20 で改定）**:
+   出現系 role（`rise` / `fade` / `pop` / `settle` / `drawx` / `drawy` / `drawarc`）は
+   引き続き `iteration-count: 1`（≤1.8s）とし、全体の再出現・テキストや計測値の消失を
+   禁止する。一方、GitHub README の通常スクロール閲覧時にもモーションを視認可能に
+   するため、完成状態（テキスト・数値・バー長・Rank 弧の実測値）を 100% 維持したまま
+   ライブ／アクティブ計器マークのみを低頻度で駆動する局所アンビエント role（`halo` /
+   `breath` / `sheen` / `arcgleam`）を §29.20 の契約に従い許可する。すべての局所
+   アンビエント role も `@media (prefers-reduced-motion: reduce)` で全停止する。
 
 ### 27.5 モーション語彙（role）
 
@@ -2504,3 +2510,102 @@ v32（#1433 / PR #1434）の単一プロフィール・拡大 Rank リング・�
 - **テスト・ゲート**: `vitest` 14 files / 180 tests PASS、`sync-github-stats.test.mjs` 11/11 PASS、`capture-github-profile-motion.mjs --check` 16/16 PASS、`audit-github-profile-motion-frames.mjs` 16×7 時点 `TOTAL issues=0`、静的 `getBBox` 全 52 SVG 衝突 `0`、寸法 Desktop **944px** ≤ 952px・Mobile **1,168px** ≤ 1,172px（v32 比 +0px）。
 - **Proof & 30fps MP4 動画**: `docs/verification/github-profile/v33-discord-motion/`（v32 vs v33 比較、Discord 全 9 状態×4 バリアント、30fps 等速無編集 MP4 15 本 — Layer 1 単体 10 本 + Layer 2 実 `github.com/rebuildup` スクロール 5 本、`videos/video-report.json`, `metrics-summary.json`, `README.md`）。
 - **独立 2 パス視覚・映像レビュー**: **`APPROVE`**（P0: 0 / P1: 0 / P2: 5 非ブロッキング、うち証跡数値由来表記を即時反映）。
+
+## 29.20 GitHub README 通常閲覧で視認可能な局所アンビエント計器モーションの確立（2026-12-02、#1439 / #1393）
+
+v33（#1435）で実測した「GitHub GFM sanitizer が `loading="lazy"` を除去するため、初期ビューポート外の Profile 4 surface は通常スクロール到達時に一度きりの出現演出が完了済み（`diffVsFinalPx = 0`）になる」という事象に対し、要求の再定義だけで済ませず、**実際の GitHub README 通常閲覧体験を判断基準**として実現可能な方式を比較し、採用方式と受入条件を本節に確定する。v33 の構図・寸法（desktop ≤ 952px / mobile ≤ 1,172px）・Discord 状態表示・Rank 整合性は一切変更しない。
+
+### 1. 方式比較（GitHub README / Camo / `<img>` SVG 制約下）
+
+| 方式 | 実 `github.com/rebuildup` 通常スクロール視認性 | 静止画品質・可読性・データ誠実性 | 採否と理由 |
+| --- | --- | --- | --- |
+| **案 A: 現行（一度きりの出現演出のみ）** | 到達時 `diffPx = 0`（視認不可） | 良好 | **不採用** — 通常閲覧では動きが一切見えず、単体 SVG 再生成立と実 README 閲覧体験の乖離が解消しない。 |
+| **案 B: 完成状態維持＋意味に紐づく局所アンビエント計器モーション** | 到達後も常時視認可能（瞬間最大変化面積 `< 1%`、6.5s 累積 `1.49%`） | **最良** — 全テキスト・数値・ラベル・バー長・Rank 弧は 100% 静止・実測値固定。任意フレームの静止画も完成状態と一致。 | **採用** — 静止品質・可読性・データ誠実性を一切損なわず、通常スクロール閲覧時に精密計器としての生きた質感を提供できる。 |
+| **案 C: ゲージのみ周期再描画（バー・弧を 0→実測値へ周期リセット）** | 視認可能（6.5s 累積 `5.35%`、瞬間最大 `top-langs 12.5%` 消失） | **不可** — 周期的にバーや Rank 弧が 0% へ空になり実測値を一時的に偽るうえ、読書中に大面積が明滅し注意を奪う。 | **不採用** — データ誠実性と可読性を損なう。 |
+| **参考棄却: 全体再出現 / 固定遅延ハック** | 不安定（固定遅延は初期到達時に空白化） | **不可** — 読解阻害・空白画面・装飾過多。 | **不採用**（制約で明示禁止）。 |
+
+### 2. 採用方式（案 B）の設計契約
+
+1. **出現演出の維持**: 既存の 1 回限り出現演出（`rise` / `fade` / `pop` / `settle` / `drawx` / `drawy` / `drawarc`、≤1.8s）は、即スクロール・縦長ビューポート・単独 `<img>` 埋め込み向けにそのまま維持する（出現系 role への `infinite` 適用は禁止）。
+2. **局所アンビエント role（完成後 `delay ≥ 1.6s` から開始、テキスト・レイアウト不動）**:
+   - **`gp-halo`**（3.6s 周期、前半 45% で穏やかに拡散フェード・後半 55% は静止休止、base `opacity="0"`）:
+     - `identity`: Discord が**ライブ状態（`online` / `idle` / `dnd`）の時のみ**アバター右下状態ドット周囲に同心円ハロー。**`offline`・`unobserved` では描画しない**（状態の誠実性を担保）。
+     - `activity-map`: `LAST 72 HOURS` のピーク点（`peak > 0` の時のみ）周囲に穏やかなレーダー波紋。
+   - **`gp-breath`**（3.4s 周期、移動・拡縮なしの極小輝度呼吸）:
+     - `identity`: アクティブな Discord activity がある時のみ波形アイコン。
+     - `vitals`: `currentStreak > 0` の時のみ炎マーク（ゼロ／未計測時は静止）。
+   - **`gp-sheen`**（5.2s 周期、約 1.4s で通過し約 3.8s は静止休止、base `opacity="0"`、`clip-path` で計測済みバー領域内部へ厳密クリップ）:
+     - `vitals`: `CURRENT STREAK` / `CONTRIBUTIONS` の塗潰しバー内部（`frac > 0` 時のみ）。
+     - `top-langs`: 主表示 **`ALL REPOS`** バー内部のみ（従属 `OWNED` / `PARTICIPATED` は静止させ主従を維持）。
+     - `activity-map`: 最上位実名 repo バー内部のみ（先頭行かつ非 `dim`・`commits > 0` 時のみ）。
+   - **`gp-arcgleam`**（5.2s 周期、約 1.6s で到達弧に沿って光沢セグメントが通過し約 3.6s 静止休止、base `opacity="0"`）:
+     - `vitals`: `GITHUB RANK` の**到達済み弧の上**を短い光沢弧が滑走（下層の紫到達弧・`A+`・`Top 10.0%` は常時 100% 不動、`rankPercentile === null` 時は非描画）。
+3. **アクセシビリティ・静的フォールバック**:
+   - 全アンビエント class を `@media (prefers-reduced-motion: reduce)` で `animation: none !important` とし、加算オーバーレイ（`gp-halo` / `gp-sheen` / `gp-arcgleam`）は base `opacity="0"` のため reduced-motion・CSS 非対応環境では余計な残像なく完全な静止計器のみが表示される。
+   - すべての `<svg>` で属性重複のない厳密な XML 妥当性を保証し、静的 `getBBox` および途中フレーム幾何監査で衝突 `0` を維持する。
+
+### 3. 受入条件と Proof（#1439）
+
+- **比較動画**: 案 A / 案 B / 案 C の実 `github.com/rebuildup` 通常スクロール **30fps 等速・無編集 MP4** と変化面積・視認性の定量比較。
+- **実 README 通常閲覧視認性**: 採用案 B による実 `github.com/rebuildup` 通常スクロール（cold / warm / light / mobile + Discord online ライブ状態）の **30fps 等速・無編集 MP4** で、通常閲覧中にモーションが視認でき、かつ全数値・テキスト・バー長・Rank 弧が一切欠損・明滅しないこと。
+- **非退行**: v33 の構図・寸法（Desktop 944px / Mobile 1,168px）・Discord 全 9 状態固定高・Rank 整合性・`prefers-reduced-motion: reduce`（document-mode `animated === 0`）・契約テスト全 PASS・独立視覚／映像レビュー `APPROVE`。
+
+**承認境界**: #1393 の最終視覚受入および PR #1432 の `main` マージ・タグ・正式公開は未承認のまま維持する。
+
+### 4. 実装・検証サマリ（#1439、2026-12-02）
+
+- **実装**: `src/http/github-profile/motion.ts`（`AmbientRole` 4 種 `gp-halo` / `gp-breath` / `gp-sheen` / `gp-arcgleam`、`SHEEN_GRADIENT_DEF`、`0%{opacity:0}` 待機契約、`@media (prefers-reduced-motion:reduce)` 全 11 class 停止）、`src/http/github-profile/bands.ts`（未変換外側 `<g clip-path="url(#...)">` による塗潰し領域内厳密クリップ、状態連動ゲーティング、XML 属性非重複）、`src/http/github-profile/bands.test.ts`・`scripts/capture-github-profile-motion.mjs`（§29.20 契約回帰テスト・局所アンビエント上限 `< 2.5%` ゲート）。
+- **検証・ゲート**: `vitest` 14 files / 180 tests PASS、`sync-github-stats.test.mjs` 11/11 PASS、`capture-github-profile-motion.mjs --check` **16/16 PASS**（全 16 バリアント `docReduce=0`）、`audit-github-profile-motion-frames.mjs` 16×7 時点 `TOTAL issues=0`、`check-reduced-motion.mjs` OK、静的 `getBBox` 衝突 `0`、寸法 Desktop **944px** ≤ 952px・Mobile **1,168px** ≤ 1,172px（v33 比 +0px）。
+- **Proof & 30fps MP4 動画**: `docs/verification/github-profile/v34-ambient-motion/`（3 方式比較 3 本 + 実 `github.com/rebuildup` 通常スクロール 5 本 + 単独 surface 4 本の計 12 本の 30fps 等速無編集 MP4、完成スタック静止画 4 枚、`comparison-report.json`, `proof-summary.json`, `README.md`）。
+- **独立 2 パス視覚・映像レビュー**: **`APPROVE`**（P0: 0 / P1: 0 / P2: 4 非ブロッキング、うち正本数値表記・JSDoc 同期・動画補足注記を即時反映）。
+
+## 29.21 タイポグラフィスケール再設計 — 数値の過剰強調の解消（2026-12-02、#1393 / PR #1441）
+
+v34 の情報構成・データ整合性・アンビエントモーションを維持したまま、Current Streak / Contributions の数値が過剰に巨大化していた視覚的不整合を解消する。トークンを「使っていること」ではなく、**全プロフィールを通した実際の視覚的統一感**を受入基準とする。
+
+### 1. 問題
+
+旧 `heroNum` は Desktop 50px / Mobile 40px で、セクション見出し（`display` 22px）の約 2.3 倍、プロフィール名（`hero` 30px）の約 1.7 倍だった。ラダー上の位置を持たず、レンダラー側に `heroLs`（-1.2 / -0.9）と専用の数値幅テーブル `heroNumWidth` が並存し、サイズ・字間・幅推定がトークンと実装に分断されていた。
+
+### 2. 採用した共通ラダーと役割対応
+
+サイズ・字間・行間は **T0〜T6 の一段のラダー**のみが供給し、役割はそこへ投影する（Desktop / Mobile の 2 投影、役割ごとの `msize` パッチは廃止）。行間は常に 4px ベースライン grid の整数倍。字間は段が上がるほど締まるが、大文字 kicker のみ意味として正の値を許す。
+
+| 段 | Desktop / Mobile | track | lh | 対応する意味的役割 |
+|---|---|---|---|---|
+| T0 | 12 / 13px | 0 | 16 | `caption`（400）, `label`（500）, `kicker`（700 / +1.2 のみ） |
+| T1 | 14 / 15px | 0 | 20 | `body`（400）, `strong`（700）, `data`（600 / tabular）, `title`（700 / +1.2） |
+| T2 | 16 / 16px | -0.1 | 20 | `detail`（700 / tabular）, `surface`（700 / +0.6）, `unit`（500） |
+| T3 | 20 / 19px | -0.2 | 24 | `stat`（700 / tabular） |
+| T4 | 24 / 22px | -0.3 | 28 | `display`（700 / +1.2）, `rankGrade`（700） |
+| T5 | 28 / 26px | -0.5 | 32 | **`heroNum`（700 / tabular）** |
+| T6 | 32 / 29px | -0.6 | 36 | **`hero`（800 / 本人名）** |
+
+階層の判断: 本人名を最上位 T6 に置き、計測数値をその一段下 T5、セクション見出しと Rank 評価を T4、集計指標を T3、単位・詳細を T2、本文を T1、注記を T0 とする。数値のウェイトを 800→700 に下げ、名義のみ 800 を保持することで、「数値が主役を奪う」状態を構造的に解消する。単位（`days` / `all time`）は数値と同じベースラインに T2 で結合し、幅推定は全テキスト共通の `flowWidth` と役割の track から求める。炎アイコンは `ICON.lg` / `ICON.md` のトークン尺寸に揃える。
+
+### 3. 同一データ・同一倍率の比較と採否
+
+証跡: `docs/verification/github-profile/v35-typography/`（全 4 バリアントの静止画、各案の `type-scale.json` / `manifest.json`）。
+
+| 案 | 数値 / 名義 | 視覚評価 | 採否 |
+|---|---|---|---|
+| 現行 | 50 / 30px・800 | 数値が面を支配し、名義・セクション見出しとの階層が破綻。 | 不採用 |
+| A（抑制的最小） | 32 / 32px・800 | 巨大多値は改善するが数値と名義が同格で、依然として数値主導。 | 不採用 |
+| **採用** | **28 / 32px・700 vs 800** | 名義が明確な主役、数値は十分大きく計器として功能し、単位・バー・キャプションとの関係が自然。 | **採用** |
+| C（過小） | 24 / 32px・700 | 数値がセクション見出しと同格になり、Vitals の計器としての存在感が失われる。 | 不採用 |
+
+### 4. トークンと実装の責務分離（棚卸し）
+
+- 廃止: `heroNumWidth`（数値専用の第 2 の幅テーブル）→ `measuredFigureWidth` は `flowWidth` + 役割 track に統一。
+- 廃止: 呼び出し側の `ls: -1.2 / -0.9 / 1.2 / 1.1 / 1.0` 上書き → `hero` / `kicker` 役割へ集約。`bands.ts` に `ls:` は残存しない（`scripts/check-github-profile-typography.test.mjs` が固定）。
+- アイコン: 炎の 30 / 24px の直書きを `ICON.lg` / `ICON.md` へ置換。
+- Mobile: `typeTable()` が同じ段をモバイル・ラダーへ再解決し、役割ごとの `msize` は存在しない。
+
+### 5. 受入条件と非退行
+
+- 同一データ・同一倍率で現行案と 3 案を比較し、採用案の全プロフィール静止画（Desktop / Mobile × Dark / Light）を提示する。
+- 桁数変化（`7` / `999`、`1,234` / `1,234,567`）でも幅・高さ・配置が不変で、単位・キャプションとの衝突がないこと。
+- v34 の構図・Discord 状態・Rank 整合性・データ値・モーション（§29.20）を変更しない。既存寸法は上限として扱い、空白確保のための固定は行わない。
+- `design.test.ts`（ラダー単調性・役割階層・モバイル再解決）、`bands.test.ts`（トークン由来のサイズ）、`scripts/check-github-profile-typography.test.mjs`（実装側上書きゼロ）、全 vitest、motion gate、typecheck / lint / format / architecture / contamination が PASS すること。
+
+**承認境界**: 本節の採用は自律検証の完了であり、#1393 の人間による最終視覚受入および PR #1432 の `main` マージ・タグ・正式公開の承認ではない。いずれも未承認のまま維持する。

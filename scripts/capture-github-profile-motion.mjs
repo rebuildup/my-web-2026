@@ -368,12 +368,17 @@ export async function run({ checkOnly = false } = {}) {
 			const settleVsReplay = await diffBytes(settle, replay);
 			const earlyVsSettle = await diffBytes(frames['60ms'], settle);
 			const reduceImgVsSettle = await diffBytes(reduceFrames.img, settle);
+			const sharpMod = (await import('sharp')).default;
+			const settleMeta = await sharpMod(settle).metadata();
+			const totalPixels = (settleMeta.width ?? 1) * (settleMeta.height ?? 1);
+			const settleVsReplayRatio = settleVsReplay / totalPixels;
 
 			const verdict = {
 				name: variant.name,
 				progressedFrames: progressed,
 				earlyVsSettleDiff: earlyVsSettle,
 				settleVsReplayDiff: settleVsReplay,
+				settleVsReplayRatio: Number(settleVsReplayRatio.toFixed(5)),
 				reduceImgVsSettleDiff: reduceImgVsSettle,
 				docReduceAnimated: docAnim.reduce?.animated ?? null,
 				docNormalAnimated: docAnim.normal?.animated ?? null,
@@ -387,8 +392,15 @@ export async function run({ checkOnly = false } = {}) {
 					`entrance did not progress (progressed=${progressed}, earlyVsSettle=${earlyVsSettle})`,
 				);
 			}
-			if (settleVsReplay > DIFF_THRESHOLD) {
-				problems.push(`frames still changing after settle (settleVsReplay=${settleVsReplay})`);
+			// §29.20: entrance animations settle once and never replay; local
+			// ambient instrument motion (`gp-halo`/`gp-breath`/`gp-sheen`/`gp-arcgleam`)
+			// may touch a tightly bounded local fraction (< 2.5% of canvas pixels)
+			// while keeping 100% of text, numerals, tracks, and measured fills solid.
+			// Full-card re-entry or periodic gauge re-draw exceeds this ceiling.
+			if (settleVsReplayRatio > 0.025) {
+				problems.push(
+					`post-settle change exceeds 2.5% local ambient budget (settleVsReplay=${settleVsReplay}, ratio=${(settleVsReplayRatio * 100).toFixed(2)}%)`,
+				);
 			}
 			// reduced-motion probes: the img-embed non-propagation is a
 			// documented engine limitation (recorded, not gated); the

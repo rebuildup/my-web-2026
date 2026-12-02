@@ -126,103 +126,127 @@ export const SPACE = {
 } as const;
 
 // ------------------------------------------------------------------
-// Type scale — semantic roles, not sizes
+// Type scale — one ladder, semantic roles as projections
 // ------------------------------------------------------------------
 
-export interface TypeRole {
-	/** Desktop SVG px — ≈ CSS px at GitHub's ~1:1 desktop render. */
+export interface TypeStep {
+	/** SVG px on this canvas (≈ CSS px at GitHub's ~1:1 render). */
 	readonly size: number;
-	/** Mobile override: the 400px asset renders at ~0.88× on a phone,
-	 * so the small roles carry +1px to keep the CSS-px floor. */
-	readonly msize?: number;
-	readonly weight: number;
+	/** Optical tracking — tighter as the tier grows. */
 	readonly track: number;
+	/** Line box, always a multiple of the 4px baseline unit. */
 	readonly lh: number;
-	/** Numeric column / KPI stability via OpenType `tabular-nums` in
-	 * the unified sans family — NEVER a monospace typeface swap
-	 * (§29.15 R1 correction, skills/numeric-typography). */
+}
+
+/**
+ * The profile's single type ladder (visual doc §29.21). T0..T6 is
+ * the ONLY source of size, tracking and leading. A role projects
+ * onto a tier; nothing invents a size, and the renderer never
+ * overrides a scale-derived value. Mobile is a second projection
+ * of the same tiers, not a per-role `msize` patch list.
+ *
+ * Floor: T0 = 12px desktop / 13px mobile SVG px.
+ */
+export const TYPE_SCALE = {
+	desktop: [
+		{ size: 12, track: 0, lh: 16 }, // T0 footnote
+		{ size: 14, track: 0, lh: 20 }, // T1 body
+		{ size: 16, track: -0.1, lh: 20 }, // T2 bound unit / detail
+		{ size: 20, track: -0.2, lh: 24 }, // T3 metric
+		{ size: 24, track: -0.3, lh: 28 }, // T4 section / grade
+		{ size: 28, track: -0.5, lh: 32 }, // T5 measured figure
+		{ size: 32, track: -0.6, lh: 36 }, // T6 owner identity
+	],
+	mobile: [
+		{ size: 13, track: 0, lh: 16 }, // T0
+		{ size: 15, track: 0, lh: 20 }, // T1
+		{ size: 16, track: -0.1, lh: 20 }, // T2
+		{ size: 19, track: -0.2, lh: 24 }, // T3
+		{ size: 22, track: -0.3, lh: 28 }, // T4
+		{ size: 26, track: -0.5, lh: 32 }, // T5
+		{ size: 29, track: -0.6, lh: 36 }, // T6
+	],
+} as const satisfies Record<'desktop' | 'mobile', readonly TypeStep[]>;
+
+export type TypeTier = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+
+interface RoleSpec {
+	readonly tier: TypeTier;
+	readonly weight: number;
+	/** Positive tracking belongs to uppercase kickers ONLY — it is
+	 * their semantic role, not a font-size accident. */
+	readonly track?: number;
+	/** Tabular figures inside the unified sans family, never a
+	 * monospace swap (§29.15 R1, skills/numeric-typography). */
 	readonly tabular?: boolean;
 }
 
 /**
- * The profile type scale — real steps, not a flat 11/12px soup.
- * Every text element resolves to one role; renderers read sizes
- * through `typeTable(spec)` so the mobile re-grid gets its own
- * floor without a second scale definition.
- *
- * Legibility floor: nothing ships below 12px desktop / 13px mobile
- * SVG px — at GitHub display size that is ≈12px / ≈11.4px CSS.
- *
- * Unified typeface contract (§29.9 P1 / §29.11 C5 / §29.15 R1):
- * every surface uses ONE cohesive sans-serif family — never a mix
- * of sans prose and slashed-zero monospace numerals. Where digits
- * need stable column or KPI alignment (`heroNum`, `stat`, `detail`,
- * `data`), the role opts into `tabular: true` (`font-variant-numeric:
- * tabular-nums`) inside the same sans family, following
- * `skills/numeric-typography`.
+ * Semantic roles. Order is meaning, not size: the owner's name is
+ * the protagonist at T6; measured figures sit one tier below at
+ * T5; section heads and the Rank grade share T4. The old 50px
+ * `heroNum` had no ladder position at all.
  */
-export const TYPE = {
-	/** Section-level title — the composed profile's part names
-	 * ('GITHUB ACTIVITY', 'STACK'). One step under hero so a section
-	 * head clearly outranks every module label inside it. */
-	display: { size: 22, msize: 20, weight: 800, track: 1.2, lh: 28 },
-	/** Focal numerals and the profile handle. */
-	hero: { size: 30, msize: 28, weight: 800, track: -0.5, lh: 36 },
-	/** Vitals hero figure — the streak/contribution numeral a profile
-	 * is remembered by (visual doc §29). One step above `hero` so the
-	 * figure reads as the surface's protagonist; uses the unified
-	 * sans family with tabular figures (§29.15 R1). */
-	heroNum: { size: 50, msize: 40, weight: 800, track: -1.2, lh: 54, tabular: true },
-	/** Metric numerals in a totals strip — between hero and strong so
-	 * a row of account figures reads as data, not headlines. */
-	stat: { size: 22, msize: 20, weight: 800, track: -0.3, lh: 26, tabular: true },
-	/** Protagonist grade inside the enlarged radial Rank ring (§29.17 C8/C9) —
-	 * one step above `stat` so the grade reads cleanly at arm's length. */
-	rankGrade: { size: 26, msize: 22, weight: 800, track: -0.5, lh: 28 },
-	/** Bound unit beside a hero numeral ('days', 'all time') — the
-	 * instruments' scale word, one step under strong so the figure
-	 * stays protagonist. */
-	unit: { size: 17, msize: 15, weight: 500, track: 0, lh: 22 },
-	/** Detail-strip numeral — the hairline stats row's figure, between
-	 * label and strong so it reads as a bound datum with tabular
-	 * alignment inside the unified sans family. */
-	detail: { size: 16, msize: 15, weight: 700, track: -0.2, lh: 20, tabular: true },
-	/** Standalone surface head — 'GITHUB ACTIVITY' on its own SVG
-	 * canvas. Between display and title: a whole surface names
-	 * itself once, above every module label inside it. */
-	surface: { size: 16, msize: 15, weight: 800, track: 0.6, lh: 22 },
-	/** Module label — uppercase, tracked ('LAST 72 HOURS'). Same size
-	 * as body but bold + tracked + uppercase, so the kicker reads as
-	 * a label tier, never smaller than the text it introduces. */
-	title: { size: 14, msize: 15, weight: 700, track: 1.2, lh: 20 },
-	/** Primary text. */
-	body: { size: 14, msize: 15, weight: 400, track: 0, lh: 20 },
-	/** Emphasised primary text (names, totals). */
-	strong: { size: 14, msize: 15, weight: 700, track: 0, lh: 20 },
-	/** Tabular data (counts, stamps). */
-	data: { size: 14, msize: 15, weight: 600, track: 0, lh: 20, tabular: true },
-	/** Secondary inline text. */
-	label: { size: 12, msize: 13, weight: 500, track: 0, lh: 18 },
-	/** Footnote / observation meta — the legibility floor. */
-	caption: { size: 12, msize: 13, weight: 400, track: 0, lh: 18 },
-} as const satisfies Record<string, TypeRole>;
+const ROLE_SPEC = {
+	caption: { tier: 0, weight: 400 },
+	label: { tier: 0, weight: 500 },
+	kicker: { tier: 0, weight: 700, track: 1.2 },
+	body: { tier: 1, weight: 400 },
+	strong: { tier: 1, weight: 700 },
+	data: { tier: 1, weight: 600, tabular: true },
+	title: { tier: 1, weight: 700, track: 1.2 },
+	detail: { tier: 2, weight: 700, tabular: true },
+	surface: { tier: 2, weight: 700, track: 0.6 },
+	unit: { tier: 2, weight: 500 },
+	stat: { tier: 3, weight: 700, tabular: true },
+	display: { tier: 4, weight: 700, track: 1.2 },
+	rankGrade: { tier: 4, weight: 700 },
+	heroNum: { tier: 5, weight: 700, tabular: true },
+	hero: { tier: 6, weight: 800 },
+} as const satisfies Record<string, RoleSpec>;
 
-export type TypeName = keyof typeof TYPE;
+export type TypeName = keyof typeof ROLE_SPEC;
 
-/**
- * The type table resolved for a canvas: identical roles, with
- * `msize` applied on the mobile re-grid. Renderers call this once
- * per band (`const TT = typeTable(spec)`) and never read `TYPE`
- * directly, so the floor cannot drift per call site.
- */
-export function typeTable(spec: CanvasSpec): Record<TypeName, TypeRole> {
-	if (!spec.mobile) return TYPE;
+/** The tier a role projects onto — the only legal answer to "what
+ * size is this role?" (used by contract tests and overlays). */
+export function resolveTypeTier(name: TypeName): TypeTier {
+	return ROLE_SPEC[name].tier;
+}
+
+export interface TypeRole {
+	readonly size: number;
+	readonly weight: number;
+	readonly track: number;
+	readonly lh: number;
+	readonly tabular?: boolean;
+}
+
+function resolveType(scale: readonly TypeStep[], spec: RoleSpec): TypeRole {
+	const step = scale[spec.tier];
+	return {
+		size: step.size,
+		weight: spec.weight,
+		track: spec.track ?? step.track,
+		lh: step.lh,
+		...(spec.tabular ? { tabular: true } : {}),
+	};
+}
+
+function resolveAll(scale: readonly TypeStep[]): Record<TypeName, TypeRole> {
 	const out = {} as Record<TypeName, TypeRole>;
-	for (const name of Object.keys(TYPE) as TypeName[]) {
-		const r = TYPE[name];
-		out[name] = r.msize === undefined ? r : { ...r, size: r.msize };
+	for (const name of Object.keys(ROLE_SPEC) as TypeName[]) {
+		out[name] = resolveType(scale, ROLE_SPEC[name]);
 	}
 	return out;
+}
+
+/** Desktop table — the canonical projection of the ladder. */
+export const TYPE: Record<TypeName, TypeRole> = resolveAll(TYPE_SCALE.desktop);
+
+/** Renderers call this once per band. Mobile re-resolves the SAME
+ * tiers against the mobile ladder; there is no second role table. */
+export function typeTable(spec: CanvasSpec): Record<TypeName, TypeRole> {
+	return spec.mobile ? resolveAll(TYPE_SCALE.mobile) : TYPE;
 }
 
 // ------------------------------------------------------------------

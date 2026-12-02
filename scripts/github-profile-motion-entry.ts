@@ -22,9 +22,9 @@ import {
 } from '../src/http/github-profile/bands';
 import type { ProfileCardModel } from '../src/http/github-profile/model';
 
-const NOW = Date.parse('2026-11-24T14:00:00Z');
+export const NOW = Date.parse('2026-11-24T14:00:00Z');
 
-const BASE_MODEL: ProfileCardModel = {
+export const BASE_MODEL: ProfileCardModel = {
 	works: [],
 	github: {
 		state: 'ok',
@@ -43,7 +43,7 @@ const BASE_MODEL: ProfileCardModel = {
 	generatedAt: '2026-11-24T14:00:00.000Z',
 };
 
-const FULL_STATS: BandStats = {
+export const FULL_STATS: BandStats = {
 	currentStreak: 204,
 	longestStreak: 206,
 	currentStreakStart: 'Apr 4, 2026',
@@ -88,7 +88,7 @@ const FULL_STATS: BandStats = {
 	],
 };
 
-const ACTIVITY_SNAPSHOT = {
+export const ACTIVITY_SNAPSHOT = {
 	schemaVersion: 1,
 	generatedOn: '2026-11-24',
 	windowDays: 30,
@@ -160,7 +160,12 @@ const LAYOUTS = [
 	{ layout: 'mobile', mobile: true, width: 400 },
 ] as const;
 
-function renderSurface(surface: string, theme: (typeof THEMES)[number], mobile: boolean): string {
+export function renderSurface(
+	surface: string,
+	theme: (typeof THEMES)[number],
+	mobile: boolean,
+	stats: BandStats = FULL_STATS,
+): string {
 	switch (surface) {
 		case 'identity':
 			return renderBand1Svg(
@@ -168,15 +173,15 @@ function renderSurface(surface: string, theme: (typeof THEMES)[number], mobile: 
 					theme,
 					mobile,
 					model: BASE_MODEL,
-					stats: FULL_STATS,
+					stats,
 					avatarDataUri: null,
 					now: NOW,
 				}),
 			);
 		case 'vitals':
-			return renderVitalsSvg({ theme, mobile, stats: FULL_STATS });
+			return renderVitalsSvg({ theme, mobile, stats });
 		case 'top-langs':
-			return renderTopLangsSvg({ theme, mobile, stats: FULL_STATS });
+			return renderTopLangsSvg({ theme, mobile, stats });
 		case 'activity-map':
 			return renderBand2Svg(
 				composeBand2Model({ theme, mobile, activityPayload: ACTIVITY_SNAPSHOT, now: NOW }),

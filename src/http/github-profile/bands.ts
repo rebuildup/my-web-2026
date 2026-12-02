@@ -48,6 +48,7 @@ import {
 	ICON,
 	SPACE,
 	type TypeName,
+	type TypeRole,
 	canvasSpec,
 	contentWidth,
 	gridOverlay,
@@ -59,7 +60,14 @@ import {
 	typeTable,
 } from './design';
 import type { PresenceStatusKind, ProfileCardModel } from './model';
-import { ENTRANCE_STYLE, type MotionAnim, motionAttrs, motionGroup } from './motion';
+import {
+	ENTRANCE_STYLE,
+	type MotionAnim,
+	SHEEN_GRADIENT_DEF,
+	ambientAttrs,
+	motionAttrs,
+	motionGroup,
+} from './motion';
 
 export const BAND_WIDTH = 800;
 export const BAND_MOBILE_WIDTH = 400;
@@ -561,10 +569,12 @@ function iconGlyph(
 	size: number,
 	color: string,
 	anim?: MotionAnim,
+	extraAttrs = '',
 ): string {
 	const top = cy - size / 2;
 	const inner = ICON_PATHS[name].replaceAll('currentColor', color);
-	return `<svg x="${x.toFixed(1)}" y="${top.toFixed(1)}" width="${size}" height="${size}" viewBox="0 0 16 16" fill="none" stroke="${color}" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"${anim ? motionAttrs(anim) : ''}>${inner}</svg>`;
+	const svg = `<svg x="${x.toFixed(1)}" y="${top.toFixed(1)}" width="${size}" height="${size}" viewBox="0 0 16 16" fill="none" stroke="${color}" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"${extraAttrs}>${inner}</svg>`;
+	return anim ? motionGroup(anim, svg) : svg;
 }
 
 function eventIconName(type: string): IconName {
@@ -611,21 +621,22 @@ function gaugeLabel(
 	T: Theme,
 	opts: {
 		readonly anchor?: 'start' | 'end' | 'middle';
-		readonly ls?: number;
 		readonly anim?: MotionAnim;
 	} = {},
 ): string {
-	return bandText(spec, 'label', x, y, T.faint, label.toUpperCase(), {
+	// Uppercase kicker tracking belongs to the `kicker` role, not to
+	// each call site (§29.21: renderer never overrides scale values).
+	return bandText(spec, 'kicker', x, y, T.faint, label.toUpperCase(), {
 		anchor: opts.anchor,
-		ls: opts.ls ?? 1.2,
-		weight: 700,
 		anim: opts.anim,
 	});
 }
 
 /** Proportional meter on a track — the GAUGE fill form. The track
  * is always drawn (an unmeasured value simply has no fill, never a
- * fake zero-length claim); the fill grows `drawx` on entrance. */
+ * fake zero-length claim); the fill grows `drawx` on entrance, and
+ * optionally carries a restrained specular sheen clipped strictly to
+ * the filled bar width (§29.20). */
 function gaugeMeter(
 	spec: CanvasSpec,
 	x: number,
@@ -637,6 +648,7 @@ function gaugeMeter(
 	T: Theme,
 	motion: boolean,
 	delay: number,
+	sheenDelay?: number,
 ): string {
 	const clipId = `gm${Math.round(x)}-${Math.round(y)}-${Math.round(w)}`;
 	let s = `<clipPath id="${clipId}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}"/></clipPath>`;
@@ -644,6 +656,13 @@ function gaugeMeter(
 	if (frac !== null && frac > 0) {
 		const fw = Math.max(2, w * Math.min(1, frac));
 		s += `<rect x="${x}" y="${y}" width="${fw.toFixed(1)}" height="${h}" rx="${h / 2}" fill="${fill}" clip-path="url(#${clipId})"${mAttr(motion, 'drawx', delay + 0.08)}/>`;
+		if (motion && sheenDelay !== undefined && fw >= 18) {
+			const fillClip = `${clipId}-f`;
+			const sheenOp = T.bg === '#ffffff' ? '0.42' : '0.3';
+			const sheenW = Math.min(54, Math.max(24, Math.round(fw * 0.42)));
+			s += `<clipPath id="${fillClip}"><rect x="${x}" y="${y}" width="${fw.toFixed(1)}" height="${h}" rx="${h / 2}"/></clipPath>`;
+			s += `<g clip-path="url(#${fillClip})"><rect x="${x}" y="${y}" width="${sheenW}" height="${h}" fill="url(#gp-sheen-grad)" opacity="0"${ambientAttrs('sheen', sheenDelay, `--gp-sheen-to:${Math.round(fw + 24)}px;--gp-sheen-op:${sheenOp}`)}/></g>`;
+		}
 	}
 	return s;
 }
@@ -651,7 +670,8 @@ function gaugeMeter(
 /** Radial rank gauge — track ring + arc whose sweep is the
  * percentile fraction itself (mock: `arc = percentile/100`). A
  * null frac draws the bare track so an unmeasured rank never fakes
- * a sweep. */
+ * a sweep. When motion is enabled on a measured rank, a restrained
+ * luminous gleam glides along ONLY the achieved arc (§29.20). */
 function rankRing(
 	cx: number,
 	cy: number,
@@ -669,6 +689,14 @@ function rankRing(
 		const arcLen = CIRC * Math.min(1, Math.max(0, frac));
 		const arcOff = CIRC - arcLen;
 		s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${arcColor}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${CIRC.toFixed(1)}" stroke-dashoffset="${arcOff.toFixed(1)}" transform="rotate(-90 ${cx} ${cy})"${motion ? motionAttrs({ role: 'drawarc', delay: delay + 0.1 }, `--gp-arc-from:${CIRC.toFixed(1)};--gp-arc-to:${arcOff.toFixed(1)}`) : ''}/>`;
+		if (motion && arcLen >= 24) {
+			const gleamLen = Math.min(r * 0.62, arcLen * 0.35);
+			const gleamColor = T.bg === '#ffffff' ? '#ffffff' : '#f3e8ff';
+			const gleamSw = Math.max(3, sw - 1.8);
+			const fromOff = gleamLen.toFixed(1);
+			const toOff = (-(arcLen - gleamLen)).toFixed(1);
+			s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${gleamColor}" stroke-width="${gleamSw.toFixed(1)}" stroke-linecap="round" stroke-dasharray="${gleamLen.toFixed(1)} ${CIRC.toFixed(1)}" stroke-dashoffset="${fromOff}" opacity="0" transform="rotate(-90 ${cx} ${cy})"${ambientAttrs('arcgleam', 1.9, `--gp-gleam-from:${fromOff};--gp-gleam-to:${toOff}`)}/>`;
+		}
 	}
 	return s;
 }
@@ -819,8 +847,18 @@ function statusMark(
 	status: BandPresenceStatus,
 	T: Theme,
 	cutout: boolean,
+	motion = false,
 ): string {
 	let s = '';
+	if (motion && (status === 'online' || status === 'idle' || status === 'dnd')) {
+		const liveColor =
+			status === 'online'
+				? DISCORD_STATUS_COLOR.Online
+				: status === 'idle'
+					? DISCORD_STATUS_COLOR.Idle
+					: DISCORD_STATUS_COLOR['Do Not Disturb'];
+		s += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r}" fill="none" stroke="${liveColor}" stroke-width="1.8" opacity="0"${ambientAttrs('halo', 1.6)}/>`;
+	}
 	if (cutout) {
 		s += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(r + 2.2).toFixed(1)}" fill="${T.bg}"/>`;
 	}
@@ -866,7 +904,7 @@ function discordHeader(
 	const live = status === 'online' || status === 'idle' || status === 'dnd';
 	const clydeAnim = anim('fade', 0.26);
 	let s = `<svg x="${x.toFixed(1)}" y="${clydeY.toFixed(1)}" width="${clydeS}" height="${clydeS}" viewBox="0 0 24 24"${clydeAnim ? motionAttrs(clydeAnim) : ''}>${DISCORD_LOGO.replace('/>', ` fill="${T.discord}"/>`)}</svg>`;
-	s += gaugeLabel(spec, x + 17, y, 'DISCORD', T, { ls: 1.1, anim: anim('fade', 0.26) });
+	s += gaugeLabel(spec, x + 17, y, 'DISCORD', T, { anim: anim('fade', 0.26) });
 	s += bandText(spec, 'label', x + (spec.mobile ? 92 : 85), y, live ? T.fg : T.muted, `· ${word}`, {
 		weight: live ? 600 : 500,
 		anim: anim('fade', 0.28),
@@ -963,13 +1001,12 @@ function identityBody(
 		const cy = y0 + 44; // 68
 		const tile =
 			avatarSeal(cx, cy, 30, 29, model.avatarDataUri, T, 'b1iav') +
-			statusMark(cx + 21, cy + 21, 6.2, status, T, true);
+			statusMark(cx + 21, cy + 21, 6.2, status, T, true, motion);
 		s += motion ? motionGroup({ role: 'pop', delay: 0 }, tile) : tile;
 
 		const nx = cx + 46; // 100
 		const nameY = y0 + 32; // 56
 		s += bandText(spec, 'hero', nx, nameY, T.fg, OWNER_NAME, {
-			ls: -0.6,
 			anim: anim('rise', 0.06),
 		});
 		s += bandText(spec, 'body', nx, nameY + 24, T.muted, OWNER_TAGLINE, {
@@ -1005,6 +1042,7 @@ function identityBody(
 				ICON.xs + 1,
 				T.discord,
 				anim('rise', 0.32),
+				motion ? ambientAttrs('breath', 1.7) : '',
 			);
 			rPanel += bandText(spec, 'label', rx + iconIndent, l1Y, T.fg, slot.lines[0], {
 				weight: 500,
@@ -1066,7 +1104,7 @@ function identityBody(
 	const cy = y0 + 26; // 42
 	const tile =
 		avatarSeal(cx, cy, 24, 23, model.avatarDataUri, T, 'b1iav') +
-		statusMark(cx + 17, cy + 17, 5.2, status, T, true);
+		statusMark(cx + 17, cy + 17, 5.2, status, T, true, motion);
 	s += motion ? motionGroup({ role: 'pop', delay: 0 }, tile) : tile;
 
 	const nx = m + 60; // 76
@@ -1106,6 +1144,7 @@ function identityBody(
 			ICON.xs + 1,
 			T.discord,
 			anim('rise', 0.32),
+			motion ? ambientAttrs('breath', 1.7) : '',
 		);
 		d += bandText(spec, 'label', m + mIndent, l1Y, T.fg, mSlot.lines[0], {
 			weight: 500,
@@ -1235,6 +1274,7 @@ function statsSurfaceShell(
 	const H = snap(spec, bottom + SPACE.s2) + (opts.grid && model.mobile ? 28 : 0);
 	let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${spec.width}" height="${H}" viewBox="0 0 ${spec.width} ${H}" font-family="${FONT}">`;
 	svg += ENTRANCE_STYLE;
+	svg += SHEEN_GRADIENT_DEF;
 	svg += `<rect width="${spec.width}" height="${H}" fill="${T.bg}"/>`;
 	svg += body;
 	if (opts.grid) svg += gridOverlay(spec, H);
@@ -1261,21 +1301,12 @@ function streakStartShort(start: string | null): string | null {
 
 // ---- vitals — §29.15 unified sans instruments + icon-led metrics ----
 
-/** Calibrated width estimate for bold sans tabular hero numerals
- * (`heroNum` 50px desktop / 40px mobile) so the bound unit ('days' /
- * 'all time') lands at a tight, harmonious optical gap beside the
- * figure instead of drifting 30px away. */
-function heroNumWidth(text: string, size: number, ls: number): number {
-	let w = 0;
-	for (const ch of text) {
-		if (/[0-9]/.test(ch)) w += size * 0.55;
-		else if (ch === ',' || ch === '.') w += size * 0.25;
-		else if (ch === 'M' || ch === 'k') w += size * 0.7;
-		else if (ch === '—') w += size * 1.02;
-		else w += size * 0.58;
-	}
-	if (text.length > 1) w += ls * (text.length - 1);
-	return Math.max(size * 0.45, w);
+/** Width of a measured figure for bound-unit placement. Uses the SAME
+ * `flowWidth` metrics as every other text run plus the role's own
+ * tracking — the renderer no longer keeps a second calibrated
+ * numeral-width table (§29.21 token/implementation split). */
+function measuredFigureWidth(text: string, role: TypeRole): number {
+	return flowWidth(text, role.size) + Math.max(0, text.length - 1) * role.track;
 }
 
 /** Balanced streak flame silhouette (viewBox 0 0 24 28) optically
@@ -1289,10 +1320,12 @@ function flameGlyph(
 	height: number,
 	fill: string,
 	anim?: MotionAnim,
+	extraAttrs = '',
 ): string {
 	const w = (height * 24) / 28;
 	const y = baseline - height + 1;
-	return `<svg x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${height}" viewBox="0 0 24 28" fill="${fill}" opacity="0.95"${anim ? motionAttrs(anim) : ''}>${FLAME_MARK}</svg>`;
+	const svg = `<svg x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${height}" viewBox="0 0 24 28" fill="${fill}" opacity="0.95"${extraAttrs}>${FLAME_MARK}</svg>`;
+	return anim ? motionGroup(anim, svg) : svg;
 }
 
 interface GaugeCtx {
@@ -1326,20 +1359,19 @@ function streakInstrument(ctx: GaugeCtx, x: number, y0: number, st: BandStats): 
 		anim: anim('fade', 0.04),
 	});
 	const numY = y0 + (mobile ? 44 : 52);
-	const flameH = mobile ? 24 : 30;
+	const flameH = mobile ? ICON.md : ICON.lg;
 	const flameW = (flameH * 24) / 28;
 	// Use `rise` (translateY only) on nested `<svg>` glyphs — Blink
 	// resolves `transform-box: fill-box` on nested `<svg x y>` against
 	// the outer origin, which caused `scale()` to drift mid-motion.
-	s += flameGlyph(x, numY - 2, flameH, skin.sem('orange'), anim('rise', 0.08));
+	const flameAmbient = ctx.motion && (st.currentStreak ?? 0) > 0 ? ambientAttrs('breath', 1.6) : '';
+	s += flameGlyph(x, numY - 2, flameH, skin.sem('orange'), anim('rise', 0.08), flameAmbient);
 	const numX = x + Math.round(flameW) + (mobile ? 8 : 10);
 	const hv = heroValue(st.currentStreak);
-	const heroLs = mobile ? -0.9 : -1.2;
 	s += bandText(spec, 'heroNum', numX, numY, T.fg, hv, {
-		ls: heroLs,
 		anim: anim('pop', 0.12),
 	});
-	const unitX = numX + heroNumWidth(hv, TT.heroNum.size, heroLs) + SPACE.s2;
+	const unitX = numX + measuredFigureWidth(hv, TT.heroNum) + SPACE.s2;
 	s += bandText(spec, 'unit', unitX, numY, T.muted, 'days', {
 		anim: anim('fade', 0.2),
 	});
@@ -1353,7 +1385,7 @@ function streakInstrument(ctx: GaugeCtx, x: number, y0: number, st: BandStats): 
 	const frac =
 		streak !== null && longest !== null && longest > 0 ? Math.min(1, streak / longest) : null;
 	const meterW = mobile ? 196 : 138;
-	s += gaugeMeter(spec, x, meterY, meterW, 6, frac, skin.sem('orange'), T, ctx.motion, 0.3);
+	s += gaugeMeter(spec, x, meterY, meterW, 6, frac, skin.sem('orange'), T, ctx.motion, 0.3, 1.6);
 	const meterCap =
 		streak === null
 			? 'streak unmeasured'
@@ -1391,12 +1423,10 @@ function contributionsInstrument(ctx: GaugeCtx, x: number, y0: number, st: BandS
 	});
 	const numY = base + (mobile ? 44 : 52);
 	const hv = heroValue(st.totalContributions);
-	const heroLs = mobile ? -0.9 : -1.2;
 	s += bandText(spec, 'heroNum', x, numY, T.fg, hv, {
-		ls: heroLs,
 		anim: anim('pop', 0.16),
 	});
-	const unitX = x + heroNumWidth(hv, TT.heroNum.size, heroLs) + SPACE.s2;
+	const unitX = x + measuredFigureWidth(hv, TT.heroNum) + SPACE.s2;
 	s += bandText(spec, 'unit', unitX, numY, T.muted, 'all time', {
 		anim: anim('fade', 0.24),
 	});
@@ -1426,6 +1456,7 @@ function contributionsInstrument(ctx: GaugeCtx, x: number, y0: number, st: BandS
 		T,
 		ctx.motion,
 		0.34,
+		2.2,
 	);
 	s += bandText(spec, 'caption', x, meterY + (mobile ? 18 : 20), T.muted, shareCap, {
 		tabular: true,
@@ -1755,6 +1786,7 @@ function langScopeBar(
 	T: Theme,
 	motion: boolean,
 	delay: number,
+	sheen = false,
 ): string {
 	const clipId = `tl${Math.round(x)}-${Math.round(y)}-${Math.round(w)}`;
 	let s = `<clipPath id="${clipId}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}"/></clipPath>`;
@@ -1768,6 +1800,11 @@ function langScopeBar(
 		s += `<rect x="${cx.toFixed(1)}" y="${y}" width="${segW.toFixed(1)}" height="${h}" fill="${r.swatch}"${r.name === 'Other' ? ' opacity="0.55"' : ''} clip-path="url(#${clipId})"${mAttr(motion, 'drawx', delay + 0.08 + i * 0.06)}/>`;
 		cx += sw;
 	});
+	if (motion && sheen && rows.length > 0) {
+		const sheenOp = T.bg === '#ffffff' ? '0.36' : '0.24';
+		const sheenW = Math.min(84, Math.max(40, Math.round(w * 0.16)));
+		s += `<g clip-path="url(#${clipId})"><rect x="${x}" y="${y}" width="${sheenW}" height="${h}" fill="url(#gp-sheen-grad)" opacity="0"${ambientAttrs('sheen', 1.8, `--gp-sheen-to:${Math.round(w + 24)}px;--gp-sheen-op:${sheenOp}`)}/></g>`;
+	}
 	return s;
 }
 
@@ -1882,12 +1919,10 @@ function langsBody(
 			const mb = delay + i * 0.14;
 			const barY = y0 + i * 40;
 			const barH = sc.primary ? 12 : 10;
-			s += bandText(spec, 'label', m, barY + barH - 1, sc.primary ? T.fg : T.faint, sc.label, {
-				ls: 1.1,
-				weight: 700,
+			s += bandText(spec, 'kicker', m, barY + barH - 1, sc.primary ? T.fg : T.faint, sc.label, {
 				anim: motion ? { role: 'rise', delay: Math.max(0, mb - 0.04) } : undefined,
 			});
-			s += langScopeBar(spec, bx, barY, bw, barH, rows, T, motion, mb);
+			s += langScopeBar(spec, bx, barY, bw, barH, rows, T, motion, mb, sc.primary);
 			const leg = langLegend(spec, bx, barY + barH + 15, bw, rows, T, motion, mb);
 			s += leg.svg;
 			lastLegendBottom = Math.max(lastLegendBottom, leg.bottom);
@@ -1910,13 +1945,11 @@ function langsBody(
 		const labelY = y0 + 8 + i * 64;
 		const barY = labelY + 5;
 		const barH = sc.primary ? 11 : 9;
-		s += bandText(spec, 'label', m, labelY, sc.primary ? T.fg : T.faint, sc.label, {
-			ls: 1.0,
-			weight: 700,
+		s += bandText(spec, 'kicker', m, labelY, sc.primary ? T.fg : T.faint, sc.label, {
 			anim: motion ? { role: 'rise', delay: Math.max(0, mb - 0.04) } : undefined,
 		});
 		const bw = contentWidth(spec);
-		s += langScopeBar(spec, m, barY, bw, barH, rows, T, motion, mb);
+		s += langScopeBar(spec, m, barY, bw, barH, rows, T, motion, mb, sc.primary);
 		const leg = langLegendMobile(spec, m, barY + barH + 14, bw, rows, T, motion, mb);
 		s += leg.svg;
 		lastLegendBottom = Math.max(lastLegendBottom, leg.bottom);
@@ -2047,7 +2080,12 @@ function pulseStrip(
 	if (peak > 0) {
 		const pi = buckets.indexOf(peak);
 		const px = x + pi * pitch + pitch / 2;
-		s += `<circle cx="${px.toFixed(1)}" cy="${(baseY - maxH - 5).toFixed(1)}" r="${mobile ? 2.5 : 3}" fill="${skin.sem('orange')}"${mAttr(motion, 'pop', 0.86)}/>`;
+		const py = baseY - maxH - 5;
+		const pr = mobile ? 2.5 : 3;
+		if (motion) {
+			s += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${pr}" fill="none" stroke="${skin.sem('orange')}" stroke-width="1.6" opacity="0"${ambientAttrs('halo', 1.8)}/>`;
+		}
+		s += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${pr}" fill="${skin.sem('orange')}"${mAttr(motion, 'pop', 0.86)}/>`;
 	}
 	const axisY = baseY + (mobile ? 14 : 15);
 	s += bandText(spec, 'caption', x, axisY, T.faint, '72h ago', {
@@ -2203,7 +2241,14 @@ function repoRowsBody(
 					// visually upstages named projects.
 					const fill = r.dim ? T.muted : skin.sem('accent');
 					const op = r.dim ? '0.45' : (0.34 + 0.6 * (bw / barW)).toFixed(3);
-					row += `<rect x="${barX}" y="${by}" width="${Math.max(2, bw).toFixed(1)}" height="${bh}" rx="6" fill="${fill}" opacity="${op}"${mAttr(motion, 'drawx', 0.12 + ri * 0.05 + 0.04)}/>`;
+					const fw = Math.max(2, bw);
+					row += `<rect x="${barX}" y="${by}" width="${fw.toFixed(1)}" height="${bh}" rx="6" fill="${fill}" opacity="${op}"${mAttr(motion, 'drawx', 0.12 + ri * 0.05 + 0.04)}/>`;
+					if (motion && ri === 1 && !r.dim && fw >= 24) {
+						const sheenOp = T.bg === '#ffffff' ? '0.38' : '0.26';
+						const sheenW = Math.min(72, Math.max(32, Math.round(fw * 0.2)));
+						row += `<clipPath id="act-top-f"><rect x="${barX}" y="${by}" width="${fw.toFixed(1)}" height="${bh}" rx="6"/></clipPath>`;
+						row += `<g clip-path="url(#act-top-f)"><rect x="${barX}" y="${by}" width="${sheenW}" height="${bh}" fill="url(#gp-sheen-grad)" opacity="0"${ambientAttrs('sheen', 2.0, `--gp-sheen-to:${Math.round(fw + 24)}px;--gp-sheen-op:${sheenOp}`)}/></g>`;
+					}
 				}
 			}
 			const commitsTxt = r.commits === null ? 'commits —' : `${countLabel(r.commits)} commits`;
@@ -2271,7 +2316,14 @@ function repoRowsBody(
 					const bw = mw * (r.commits / maxC);
 					const fill = r.dim ? T.muted : skin.sem('accent');
 					const op = r.dim ? '0.45' : (0.34 + 0.6 * (bw / mw)).toFixed(3);
-					row += `<rect x="${m}" y="${barY}" width="${Math.max(2, bw).toFixed(1)}" height="7" rx="3.5" fill="${fill}" opacity="${op}"${mAttr(motion, 'drawx', 0.12 + ri * 0.05 + 0.04)}/>`;
+					const fw = Math.max(2, bw);
+					row += `<rect x="${m}" y="${barY}" width="${fw.toFixed(1)}" height="7" rx="3.5" fill="${fill}" opacity="${op}"${mAttr(motion, 'drawx', 0.12 + ri * 0.05 + 0.04)}/>`;
+					if (motion && ri === 1 && !r.dim && fw >= 24) {
+						const sheenOp = T.bg === '#ffffff' ? '0.38' : '0.26';
+						const sheenW = Math.min(60, Math.max(28, Math.round(fw * 0.22)));
+						row += `<clipPath id="act-top-f"><rect x="${m}" y="${barY}" width="${fw.toFixed(1)}" height="7" rx="3.5"/></clipPath>`;
+						row += `<g clip-path="url(#act-top-f)"><rect x="${m}" y="${barY}" width="${sheenW}" height="7" fill="url(#gp-sheen-grad)" opacity="0"${ambientAttrs('sheen', 2.0, `--gp-sheen-to:${Math.round(fw + 24)}px;--gp-sheen-op:${sheenOp}`)}/></g>`;
+					}
 				}
 			}
 			row += bandText(
@@ -2424,7 +2476,6 @@ function activityBody(
 		const eventsW = right - eventsX; // 346
 		// Each module header carries its OWN right-edge caption (§29.15)
 		s += gaugeLabel(spec, m, py, 'LAST 72 HOURS', T, {
-			ls: 1.2,
 			anim: motion ? { role: 'rise', delay: 0.56 } : undefined,
 		});
 		s += bandText(spec, 'caption', m + pulseW, py, T.faint, pulseScaleHeader(model), {
@@ -2433,7 +2484,6 @@ function activityBody(
 			anim: motion ? { role: 'fade', delay: 0.58 } : undefined,
 		});
 		s += gaugeLabel(spec, eventsX, py, 'RECENT EVENTS', T, {
-			ls: 1.2,
 			anim: motion ? { role: 'rise', delay: 0.6 } : undefined,
 		});
 		s += bandText(spec, 'caption', right, py, T.faint, eventsHeader(model), {
@@ -2457,7 +2507,6 @@ function activityBody(
 	});
 	const py = snap(spec, pulseRuleY + 16);
 	s += gaugeLabel(spec, m, py, 'LAST 72 HOURS', T, {
-		ls: 1.2,
 		anim: motion ? { role: 'rise', delay: 0.56 } : undefined,
 	});
 	s += bandText(spec, 'caption', right, py, T.faint, pulseScaleHeader(model), {
@@ -2477,7 +2526,6 @@ function activityBody(
 		anim: motion ? { role: 'fade', delay: 0.6 } : undefined,
 	});
 	s += gaugeLabel(spec, m, ey, 'RECENT EVENTS', T, {
-		ls: 1.2,
 		anim: motion ? { role: 'rise', delay: 0.62 } : undefined,
 	});
 	s += bandText(spec, 'caption', right, ey, T.faint, eventsHeader(model), {
@@ -2510,6 +2558,7 @@ export function renderBand2Svg(model: Band2Model, opts: { grid?: boolean } = {})
 	const H = snap(spec, sec.bottom + SPACE.s2) + (opts.grid && model.mobile ? 28 : 0);
 	let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${spec.width}" height="${H}" viewBox="0 0 ${spec.width} ${H}" font-family="${FONT}">`;
 	svg += ENTRANCE_STYLE;
+	svg += SHEEN_GRADIENT_DEF;
 	svg += `<rect width="${spec.width}" height="${H}" fill="${T.bg}"/>`;
 	svg += sec.svg;
 	if (opts.grid) svg += gridOverlay(spec, H);

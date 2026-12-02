@@ -52,7 +52,10 @@ describe('the committed snapshot', () => {
 			cwd: REPO_ROOT,
 			encoding: 'utf8',
 		});
-		assert.match(output, /^ok: src\/home\/current\/git-facts\.json:/);
+		// Advisory age warnings precede the `ok:` summary line once the
+		// committed snapshot exceeds WINDOW_DAYS; multiline matching keeps
+		// the test aligned with the contract that age is advisory only.
+		assert.match(output, /^ok: src\/home\/current\/git-facts\.json:/m);
 	});
 });
 

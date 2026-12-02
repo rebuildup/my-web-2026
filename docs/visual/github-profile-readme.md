@@ -2254,3 +2254,122 @@ SVG 本文の同一構造 + テストで検証済み。focused light audit
 証拠で反証済みであり、R1–R6 の実装が正本へ反映されていることは
 SVG 本文・ピクセル計測・158 テストで確認されている。
 **#1393 視覚受入・v0.21.0 正式公開は引き続き人間の明示承認待ち**。
+
+## 29.15 §29.14 候補の視覚評価 — R1 解釈是正・構図と視認性の再設計要求（2026-12-02、#1393）
+
+### 判定と前提
+
+`4195ea55`（`release-0-21-0` / §29.14 候補・v30-l-gauge R1–R6
+修正版）は**視覚受入・正式公開ともに未承認**。本節を実装前の
+確定評価・設計要件として Git 正本へ反映し、既存の正常な改善を
+維持したまま、設計そのものの妥当性を評価して自律的に収束させる。
+
+### 維持する既存の正常な改善
+
+- **C1 コンパクトさ**: 同一実データ（2026-11-30 snapshot）で
+  desktop 4 面合計 ≤ 952px・mobile ≤ 1,172px
+- **R3 の誠実な分母**: streak の恣意的 `365-day` 分母廃止
+  （`streak / longestStreak`）と last-year share 分母の明示
+- **R5 の情報完全性**: desktop / mobile 双方で所有 stars と
+  participated stars/repos を欠落なく表現（視認性・識別性は下記で是正）
+- **R6 の未観測状態**: 裸の `—` を廃し、何が未観測かを明示する
+  ラベル付き表記（`activity not observed` / `commits —` 等）
+- **C3 Discord 配置**: desktop は masthead 右側補助モジュール、
+  mobile は open-row（内部構成のバランス・余白は下記で是正）
+- **C12 データ契約・配信基盤・モーション契約**:
+  `docs/domain/github-profile-data.md`、事前生成・静的配信・LKG・
+  同期・監視、Stack マーキー・Selected Work アニメーション、§27
+  once/forwards/reduced-motion 契約
+
+### 是正対象（実装前の確定要件）
+
+1. **§29.13 R1 の要求解釈是正（書体統一 ≠ 等幅フォント適用拡大）**:
+   - §29.13 R1 の趣旨は「L GAUGE で再導入された等幅フォントによる
+     書体不統一（sans と slashed-zero monospace の混在）の是正」で
+     あり、等幅フォントを全数値へ拡大適用することではなかった。
+   - `skills/numeric-typography` に従い、書体統一は設計された単一の
+     sans-serif 書体ファミリーで行う。桁揃えが必要な比較・計測数値
+     は monospace 置換ではなく同一ファミリーの
+     `font-variant-numeric: tabular-nums` を用いる。`heroNum` /
+     `stat` / `detail` の `mono: true` および散文中の `dataRuns()`
+     による `<tspan font-family="ui-monospace...">` 差し替えを廃止する。
+2. **Rank の説明追加による構図悪化の是正（R4 再設計）**:
+   - §29.14 では rank ring 下に `commits·PRs·issues` /
+     `reviews·repos·stars·followers` の 2 行列挙を押し込んだ結果、
+     desktop では detail 罫線へ接触、mobile では stats 行へほぼ接触し、
+     `all time` と ring の余白も圧迫された（C8 違反: テキスト追加に
+     よる構図悪化）。
+   - Rank の文脈（比較母集団・意味）は、内部スキーマ項目名の羅列
+     ではなく、一見で「何のランクか」が伝わる簡潔な文脈表現と
+     安定した空間配置で成立させる（P5 / C8 / C9）。
+3. **指標の視覚的識別と実描画の構図欠陥の是正**:
+   - vitals の commits / PRs / issues / stars（owned・participated）
+     および activity-map のイベント種別等が、無差別な色ドットや
+     単調なテキスト行ではなく、`skills/iconography-system` に沿った
+     一貫した幾何アイコン・計器モチーフ・意味色で直感的に識別できる
+     構成とする（P2 遵守: テキストの装飾着色ではなく、意味的グリフ
+     と明確な階層で識別する）。
+   - `v30-l-gauge/stacks-after/` の実描画監査で確認された構図欠陥も
+     同一ラウンドで是正する:
+     - `top-langs` desktop: `share of repository language bytes` が
+       `PARTICIPATED` 凡例の `TypeScript` と衝突している
+     - `activity-map` desktop: `30 events · per 3h bucket · peak 9` が
+       右側 `RECENT EVENTS` 見出し上に置かれ、左の `LAST 72 HOURS`
+       パルスとの帰属がずれている
+     - `activity-map` mobile: `RECENT EVENTS` 上の区切り罫線が
+       見出し・件数行へ極端に近接／干渉している
+     - `identity` desktop/mobile: Discord モジュール内の `Discord never
+       synced` の右下孤立による L 字空白、mobile での `samuido` と
+       ステータスドットの接触
+     - `vitals` desktop: streak 炎アイコンと `210` と `days` の間の
+       不均衡な横余白、所有 stars 表現の視認性・識別性不足
+4. **データの存在確認と視認性評価の混同の是正**:
+   - §29.14 の re-audit 裁定では「SVG 文字列に存在する」「字幅が
+     等幅である」というデータ存在・機械属性をもって、視認性・識別性
+     の欠陥指摘を誤検出として棄却した。
+   - 以後、データ存在確認（SVG テキスト・unit test）と視認性／構図
+     評価（実描画画像の原寸目視・SVG `getBBox` 幾何衝突監査・独立
+     視覚レビューの first-encounter / grounded critique）を明確に
+     分離する。SVG に文字列が存在しても、小文字で埋もれる・隣接要素
+     と衝突する・視覚的に識別できない場合は実 defect として修正する。
+   - 特定外部レビューモデルの quota 回復を作業継続・完了の前提にしな
+     い。既知の未達事項が残る限り自律作業を完了扱いしない。
+
+### Skill 適用
+
+- `aude-skills` 最新正式版 **v0.15.0** を適用（`skills/debug-execution`
+  を verbatim vendor、`skills-lock.json`・`AGENTS.md` §10 更新）。
+- `design-skills` 最新正式版 **v0.7.1** を維持し、`design-discipline`
+  / `numeric-typography` / `iconography-system` / `composition-review` /
+  `visual-review` / `motion-system` / `design-review-routing` を適用。
+
+### Proof と承認境界
+
+- **Proof**: 累積要件 C1–C12 + 本節 4 是正項目への適合、同一実データ
+  による全 4 バリアント（desktop/mobile × light/dark）の完成画像
+  （README 全体 + surface stack）と実モーション（`<img>` 埋め込み時系列
+  + per-surface 途中状態監査）、寸法（desktop ≤ 952px / mobile ≤
+  1,172px）・機能・配信性能の非退行。
+- **承認境界**: 視覚受入と正式公開のみ人間の明示承認を必要とする。
+
+## 29.16 §29.15 の実装・独立視覚レビュー・Proof（2026-12-02、#1393）
+
+§29.15 の確定要件および `aude-skills` v0.15.0（`skills/debug-execution`）を反映し、`src/http/github-profile/{design,bands}.ts` へ実装・検証した（branch `1393m`, PR #1429）。
+
+### 実装内容
+
+- **R1 書体統一の是正（`design.ts`, `bands.ts`）**: `heroNum`/`stat`/`detail`/`data` の `mono: true` と散文中 `dataRuns()` の `<tspan font-family="ui-monospace...">` を全面廃止し、単一 sans-serif ファミリー＋`font-variant-numeric: tabular-nums` へ統一（`skills/numeric-typography`）。
+- **Rank 構図の再設計（R4）**: 内部スキーマ 7 項目列挙の詰め込みを廃止。desktop は縦罫線 `x=582` で区切る専用 `GITHUB RANK` カラムとし、vendored `calculateRank` と一致する到達度 `1 - percentile/100` のリング横に `Top 39.8% / all-time model / 7 activity metrics` を配置。mobile もリング横 2 行構成に収束。
+- **指標の視覚的識別と空間整合**: `design.ts` に `ICON` / `iconCenterY` を再定義し、16×16 / 1.55px stroke の統一幾何アイコン（flame / commit / PR / issue / star / repo / lock / event-type 各種）を導入。desktop `vitals` 下段は 4 主指標（commits / PRs / issues / stars owned）＋ `x=582` 縦軸揃いの participated scope（`53,555 stars / across 28 contributed repos`）。`top-langs` フッター衝突・`activity-map` キャプション帰属ずれ・mobile 罫線干渉・Discord 内部空白と mobile マージン軸配置を全て是正し、desktop のバー左軸を `x=200` で統一、集約行バーをニュートラル色化して実名リポジトリの視認性を回復。
+- **モーション途中フレームの修正**: 実データ `<img>` モーションシート目視で検出した `vitals` ネスト `<svg>` アイコンの `gp-pop` 原点ドリフトを `gp-rise` へ修正し、全 4 surface で途中フレーム破綻ゼロを確認。
+
+### 検証と Proof
+
+- **ユニットテスト**: `pnpm vitest run src/http/github-profile/` 158/158 pass（`ui-monospace` 不在・`tabular-nums`・アイコン・Rank・owned/participated stars・未観測状態を固定）。
+- **寸法非退行（2026-11-30 実データ）**: desktop **944px** ≤ 952px（136+196+156+456）、mobile **1,168px** ≤ 1,172px（156+324+232+456）。
+- **配信サイズ・性能**: desktop 61,159 B（+2.6%）・mobile 57,546 B（+3.3%）。事前生成・R2 静的配信・LKG・同期・監視・Camo 経路・Stack マーキー・Selected Work は無変更。
+- **幾何・モーション監査**: settled 実データ 16 SVG + エッジ状態 8 SVG + 途中フレーム 16×7 時点ですべて **0 issues**。`scripts/capture-github-profile-motion.mjs --check` 16/16 PASS。
+- **独立 2 パス視覚レビュー**: Round 1 `REVISE`（mobile 行間/PR 右揃え、`bar = commits` 境界、Streak→Contributions 余白等の 6 defect + 2 提案）を全件修正後、Round 2 で全 4 バリアント **`APPROVE`**（特定外部レビューモデルの quota に依存しない独立検証）。
+- **Proof パッケージ**: `docs/verification/github-profile/v31-unified-gauge/`（`stacks-before/`, `stacks-after/`, `after/readme-*.png`, `after/motion-*-sheet.png`, `after/capture-report.json`, `motion/*-sheet.png`, `motion/motion-report.json`, `README.md`）。
+
+**残ゲート**: #1393 の視覚受入および v0.21.0 の正式公開は人間の明示承認待ち。

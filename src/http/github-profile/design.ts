@@ -21,6 +21,8 @@
  *                the README renders the 800px asset ~1:1 on desktop,
  *                so these ARE the CSS pixels a reader sees. The
  *                floor is 11px — nothing smaller ships.
+ *   - ICON     — optical icon sizes and the baseline-relative
+ *                optical-centre rule for inline geometric glyphs.
  *   - MOTION   — the SMIL marquee contract (constant velocity,
  *                seamless duplicated track, computed period).
  *   - overlay  — the grid/type guides a `?grid=1` render draws so a
@@ -130,7 +132,10 @@ export interface TypeRole {
 	readonly weight: number;
 	readonly track: number;
 	readonly lh: number;
-	readonly mono?: boolean;
+	/** Numeric column / KPI stability via OpenType `tabular-nums` in
+	 * the unified sans family — NEVER a monospace typeface swap
+	 * (§29.15 R1 correction, skills/numeric-typography). */
+	readonly tabular?: boolean;
 }
 
 /**
@@ -142,16 +147,13 @@ export interface TypeRole {
  * Legibility floor: nothing ships below 12px desktop / 13px mobile
  * SVG px — at GitHub display size that is ≈12px / ≈11.4px CSS.
  *
- * Data-face contract (§29.13 R1): a glyph that expresses a MEASURED
- * value — a numeral, a bound unit, a percentage, a percentile, a
- * rank figure, a count — wears the mono face; prose, labels and
- * names stay sans. The contract lives here, not per call site:
- * roles that are always measured values carry `mono: true`, and
- * `bandText` additionally splits any digit-bearing run inside a
- * prose string into a mono tspan, so a caption like
- * '18,970 in the last year · 47.2% of all-time' can never mix
- * faces mid-datum. Identifiers that merely CONTAIN digits
- * ('my-web-2026') are not measurements and stay in the role face.
+ * Unified typeface contract (§29.9 P1 / §29.11 C5 / §29.15 R1):
+ * every surface uses ONE cohesive sans-serif family — never a mix
+ * of sans prose and slashed-zero monospace numerals. Where digits
+ * need stable column or KPI alignment (`heroNum`, `stat`, `detail`,
+ * `data`), the role opts into `tabular: true` (`font-variant-numeric:
+ * tabular-nums`) inside the same sans family, following
+ * `skills/numeric-typography`.
  */
 export const TYPE = {
 	/** Section-level title — the composed profile's part names
@@ -161,26 +163,21 @@ export const TYPE = {
 	/** Focal numerals and the profile handle. */
 	hero: { size: 30, msize: 28, weight: 800, track: -0.5, lh: 36 },
 	/** Vitals hero figure — the streak/contribution numeral a profile
-	 * is remembered by (visual doc §29, proposal H). One step above
-	 * `hero` so the figure reads as the surface's protagonist, not
-	 * a headline competing with section titles. `mono`: it is a
-	 * measured value, so it wears the data face (§29.13 R1). */
-	heroNum: { size: 54, msize: 42, weight: 800, track: -1.5, lh: 58, mono: true },
+	 * is remembered by (visual doc §29). One step above `hero` so the
+	 * figure reads as the surface's protagonist; uses the unified
+	 * sans family with tabular figures (§29.15 R1). */
+	heroNum: { size: 50, msize: 40, weight: 800, track: -1.2, lh: 54, tabular: true },
 	/** Metric numerals in a totals strip — between hero and strong so
-	 * a row of account figures reads as data, not headlines. `mono`:
-	 * measured values only (§29.13 R1). */
-	stat: { size: 22, msize: 20, weight: 800, track: -0.3, lh: 26, mono: true },
+	 * a row of account figures reads as data, not headlines. */
+	stat: { size: 22, msize: 20, weight: 800, track: -0.3, lh: 26, tabular: true },
 	/** Bound unit beside a hero numeral ('days', 'all time') — the
-	 * GAUGE instruments' scale word, one step under strong so the
-	 * figure stays protagonist (proposal L). Stays sans: it is a
-	 * word, not a measured glyph — the mono contract (§29.13 R1)
-	 * covers numerals, units-of-measure suffixes inside data runs,
-	 * percentages and ranks, not every word bound to a figure. */
-	unit: { size: 18, msize: 15, weight: 500, track: 0, lh: 22 },
-	/** Detail-strip numeral — the hairline stats row's mono figure,
-	 * between label and strong so it reads as a bound datum, not a
-	 * headline (proposal L vitals). */
-	detail: { size: 17, msize: 15, weight: 800, track: 0, lh: 20, mono: true },
+	 * instruments' scale word, one step under strong so the figure
+	 * stays protagonist. */
+	unit: { size: 17, msize: 15, weight: 500, track: 0, lh: 22 },
+	/** Detail-strip numeral — the hairline stats row's figure, between
+	 * label and strong so it reads as a bound datum with tabular
+	 * alignment inside the unified sans family. */
+	detail: { size: 16, msize: 15, weight: 700, track: -0.2, lh: 20, tabular: true },
 	/** Standalone surface head — 'GITHUB ACTIVITY' on its own SVG
 	 * canvas. Between display and title: a whole surface names
 	 * itself once, above every module label inside it. */
@@ -193,8 +190,8 @@ export const TYPE = {
 	body: { size: 14, msize: 15, weight: 400, track: 0, lh: 20 },
 	/** Emphasised primary text (names, totals). */
 	strong: { size: 14, msize: 15, weight: 700, track: 0, lh: 20 },
-	/** Monospaced data (repo names, counts). */
-	data: { size: 14, msize: 15, weight: 600, track: 0, lh: 20, mono: true },
+	/** Tabular data (counts, stamps). */
+	data: { size: 14, msize: 15, weight: 600, track: 0, lh: 20, tabular: true },
 	/** Secondary inline text. */
 	label: { size: 12, msize: 13, weight: 500, track: 0, lh: 18 },
 	/** Footnote / observation meta — the legibility floor. */
@@ -217,6 +214,38 @@ export function typeTable(spec: CanvasSpec): Record<TypeName, TypeRole> {
 		out[name] = r.msize === undefined ? r : { ...r, size: r.msize };
 	}
 	return out;
+}
+
+// ------------------------------------------------------------------
+// Icons — size steps + optical alignment (skills/iconography-system)
+// ------------------------------------------------------------------
+
+/** Icon box sizes. Inline glyphs align optically, not geometrically:
+ * a stroke glyph's visual centre sits slightly above the geometric
+ * centre, so `iconCenterY` returns the y a glyph box should be
+ * centred on relative to a text baseline. */
+export const ICON = {
+	/** inline glyph beside `label`/`caption` text (events, rollup) */
+	xs: 12,
+	/** meta-stat glyph (commits / PRs / issues / stars / repos) */
+	sm: 14,
+	/** presence / module glyph */
+	md: 18,
+	/** avatar-scale badge / hero instrument mark */
+	lg: 24,
+	/** stack chip (desktop) */
+	xl: 44,
+	/** stack chip (mobile) */
+	xxl: 48,
+} as const;
+
+/**
+ * Optical centre of an inline icon relative to a text baseline.
+ * Cap-height middle ≈ baseline − 0.34em for the sans roles used
+ * here; icons optically centred on the cap-height read as aligned.
+ */
+export function iconCenterY(baseline: number, fontSize: number): number {
+	return baseline - fontSize * 0.34;
 }
 
 // ------------------------------------------------------------------

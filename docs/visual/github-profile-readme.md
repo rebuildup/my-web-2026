@@ -1319,8 +1319,14 @@ stack の marquee（infinite・SMIL）は本契約の対象外で変更しない
 3. **`@media (prefers-reduced-motion: reduce)`**: surface ごとの
    animated class 全てに `animation: none !important` を適用し、
    base = 完成状態で即時静止表示。
-4. **一度のみ**: `iteration-count` は常に 1（`infinite` 禁止）。
-   総再生時間は surface あたり ≤1.8s に収める。
+4. **出現演出は一度のみ、局所アンビエントは意味限定（§29.20 で改定）**:
+   出現系 role（`rise` / `fade` / `pop` / `settle` / `drawx` / `drawy` / `drawarc`）は
+   引き続き `iteration-count: 1`（≤1.8s）とし、全体の再出現・テキストや計測値の消失を
+   禁止する。一方、GitHub README の通常スクロール閲覧時にもモーションを視認可能に
+   するため、完成状態（テキスト・数値・バー長・Rank 弧の実測値）を 100% 維持したまま
+   ライブ／アクティブ計器マークのみを低頻度で駆動する局所アンビエント role（`halo` /
+   `breath` / `sheen` / `arcgleam`）を §29.20 の契約に従い許可する。すべての局所
+   アンビエント role も `@media (prefers-reduced-motion: reduce)` で全停止する。
 
 ### 27.5 モーション語彙（role）
 
@@ -2504,3 +2510,44 @@ v32（#1433 / PR #1434）の単一プロフィール・拡大 Rank リング・�
 - **テスト・ゲート**: `vitest` 14 files / 180 tests PASS、`sync-github-stats.test.mjs` 11/11 PASS、`capture-github-profile-motion.mjs --check` 16/16 PASS、`audit-github-profile-motion-frames.mjs` 16×7 時点 `TOTAL issues=0`、静的 `getBBox` 全 52 SVG 衝突 `0`、寸法 Desktop **944px** ≤ 952px・Mobile **1,168px** ≤ 1,172px（v32 比 +0px）。
 - **Proof & 30fps MP4 動画**: `docs/verification/github-profile/v33-discord-motion/`（v32 vs v33 比較、Discord 全 9 状態×4 バリアント、30fps 等速無編集 MP4 15 本 — Layer 1 単体 10 本 + Layer 2 実 `github.com/rebuildup` スクロール 5 本、`videos/video-report.json`, `metrics-summary.json`, `README.md`）。
 - **独立 2 パス視覚・映像レビュー**: **`APPROVE`**（P0: 0 / P1: 0 / P2: 5 非ブロッキング、うち証跡数値由来表記を即時反映）。
+
+## 29.20 GitHub README 通常閲覧で視認可能な局所アンビエント計器モーションの確立（2026-12-02、#1439 / #1393）
+
+v33（#1435）で実測した「GitHub GFM sanitizer が `loading="lazy"` を除去するため、初期ビューポート外の Profile 4 surface は通常スクロール到達時に一度きりの出現演出が完了済み（`diffVsFinalPx = 0`）になる」という事象に対し、要求の再定義だけで済ませず、**実際の GitHub README 通常閲覧体験を判断基準**として実現可能な方式を比較し、採用方式と受入条件を本節に確定する。v33 の構図・寸法（desktop ≤ 952px / mobile ≤ 1,172px）・Discord 状態表示・Rank 整合性は一切変更しない。
+
+### 1. 方式比較（GitHub README / Camo / `<img>` SVG 制約下）
+
+| 方式 | 実 `github.com/rebuildup` 通常スクロール視認性 | 静止画品質・可読性・データ誠実性 | 採否と理由 |
+| --- | --- | --- | --- |
+| **案 A: 現行（一度きりの出現演出のみ）** | 到達時 `diffPx = 0`（視認不可） | 良好 | **不採用** — 通常閲覧では動きが一切見えず、単体 SVG 再生成立と実 README 閲覧体験の乖離が解消しない。 |
+| **案 B: 完成状態維持＋意味に紐づく局所アンビエント計器モーション** | 到達後も常時視認可能（変化面積 `< 1%` の極小局所） | **最良** — 全テキスト・数値・ラベル・バー長・Rank 弧は 100% 静止・実測値固定。任意フレームの静止画も完成状態と一致。 | **採用** — 静止品質・可読性・データ誠実性を一切損なわず、通常スクロール閲覧時に精密計器としての生きた質感を提供できる。 |
+| **案 C: ゲージのみ周期再描画（バー・弧を 0→実測値へ周期リセット）** | 視認可能（変化面積 `~4.2%`） | **不可** — 周期的にバーや Rank 弧が 0% へ空になり実測値を一時的に偽るうえ、読書中に大面積が明滅し注意を奪う。 | **不採用** — データ誠実性と可読性を損なう。 |
+| **参考棄却: 全体再出現 / 固定遅延ハック** | 不安定（固定遅延は初期到達時に空白化） | **不可** — 読解阻害・空白画面・装飾過多。 | **不採用**（制約で明示禁止）。 |
+
+### 2. 採用方式（案 B）の設計契約
+
+1. **出現演出の維持**: 既存の 1 回限り出現演出（`rise` / `fade` / `pop` / `settle` / `drawx` / `drawy` / `drawarc`、≤1.8s）は、即スクロール・縦長ビューポート・単独 `<img>` 埋め込み向けにそのまま維持する（出現系 role への `infinite` 適用は禁止）。
+2. **局所アンビエント role（完成後 `delay ≥ 1.6s` から開始、テキスト・レイアウト不動）**:
+   - **`gp-halo`**（3.6s 周期、前半 45% で穏やかに拡散フェード・後半 55% は静止休止、base `opacity="0"`）:
+     - `identity`: Discord が**ライブ状態（`online` / `idle` / `dnd`）の時のみ**アバター右下状態ドット周囲に同心円ハロー。**`offline`・`unobserved` では描画しない**（状態の誠実性を担保）。
+     - `activity-map`: `LAST 72 HOURS` のピーク点（`peak > 0` の時のみ）周囲に穏やかなレーダー波紋。
+   - **`gp-breath`**（3.4s 周期、移動・拡縮なしの極小輝度呼吸）:
+     - `identity`: アクティブな Discord activity がある時のみ波形アイコン。
+     - `vitals`: `currentStreak > 0` の時のみ炎マーク（ゼロ／未計測時は静止）。
+   - **`gp-sheen`**（5.2s 周期、約 1.4s で通過し約 3.8s は静止休止、base `opacity="0"`、`clip-path` で計測済みバー領域内部へ厳密クリップ）:
+     - `vitals`: `CURRENT STREAK` / `CONTRIBUTIONS` の塗潰しバー内部（`frac > 0` 時のみ）。
+     - `top-langs`: 主表示 **`ALL REPOS`** バー内部のみ（従属 `OWNED` / `PARTICIPATED` は静止させ主従を維持）。
+     - `activity-map`: 最上位実名 repo バー内部のみ（先頭行かつ非 `dim`・`commits > 0` 時のみ）。
+   - **`gp-arcgleam`**（5.2s 周期、約 1.6s で到達弧に沿って光沢セグメントが通過し約 3.6s 静止休止、base `opacity="0"`）:
+     - `vitals`: `GITHUB RANK` の**到達済み弧の上**を短い光沢弧が滑走（下層の紫到達弧・`A+`・`Top 10.0%` は常時 100% 不動、`rankPercentile === null` 時は非描画）。
+3. **アクセシビリティ・静的フォールバック**:
+   - 全アンビエント class を `@media (prefers-reduced-motion: reduce)` で `animation: none !important` とし、加算オーバーレイ（`gp-halo` / `gp-sheen` / `gp-arcgleam`）は base `opacity="0"` のため reduced-motion・CSS 非対応環境では余計な残像なく完全な静止計器のみが表示される。
+   - すべての `<svg>` で属性重複のない厳密な XML 妥当性を保証し、静的 `getBBox` および途中フレーム幾何監査で衝突 `0` を維持する。
+
+### 3. 受入条件と Proof（#1439）
+
+- **比較動画**: 案 A / 案 B / 案 C の実 `github.com/rebuildup` 通常スクロール **30fps 等速・無編集 MP4** と変化面積・視認性の定量比較。
+- **実 README 通常閲覧視認性**: 採用案 B による実 `github.com/rebuildup` 通常スクロール（cold / warm / light / mobile + Discord online ライブ状態）の **30fps 等速・無編集 MP4** で、通常閲覧中にモーションが視認でき、かつ全数値・テキスト・バー長・Rank 弧が一切欠損・明滅しないこと。
+- **非退行**: v33 の構図・寸法（Desktop 944px / Mobile 1,168px）・Discord 全 9 状態固定高・Rank 整合性・`prefers-reduced-motion: reduce`（document-mode `animated === 0`）・契約テスト全 PASS・独立視覚／映像レビュー `APPROVE`。
+
+**承認境界**: #1393 の最終視覚受入および PR #1432 の `main` マージ・タグ・正式公開は未承認のまま維持する。

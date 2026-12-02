@@ -191,3 +191,51 @@ firstview を修正。
   を再生成して同梱）。
 - 実測: portfolio h1 は 3 行折返し、contact デスクトップのチャネル
   リンク y=870（fold=900 内）。
+
+## Vision-review 修正ラウンド 2（round-2 FIX 対応）
+
+`.tmp/v2/reviews-r2/` の 3 件の再レビュー（desktop light / dark /
+mobile light、いずれも FIX）を受け、残存 3 欠陥を外科的に修正。
+モバイルの指摘は共有の解析同意ピルのみで、提案範囲外として据え置き
+（round-1 と同じ判断）。
+
+### 修正内容
+
+- **portfolio ヒーローの作品ボード**: strip が 3 枚均等（各 ~127px）
+  で、figcaption の `paddingInline: 6` を引くと本文カラムが ~79px
+  しかなく、"my-web-2026" / "rebuildup.dev" が語中で分断されていた
+  （実測 6 行）。`PortfolioHeroWall` の strip を 2×2 グリッド
+  （`STRIP_COUNT` 3→4）に変更しプレートを ~198px に拡幅、さらに
+  `PortfolioMediaFigure` に `captionFlush` prop を追加してヒーロー
+  壁のプレートだけ caption inset を `6`→`2` に。実測: デスクトップ
+  caption 3 行・モバイル（147px プレート）でも 3 行で両トークンが
+  各 1 行に収まる。captionFlush は `cx()` 合成ではなく完全なクラスと
+  して定義（atomic 宣言の順序は cx では保証されないため）。
+- **home ヒーロー右上の小ラベル**: 「Selected works」レールラベルが
+  素材上で判読不能と指摘。裸の木目ベンチ直上にあり `text.muted`
+  （workshop inkMuted #2e1f12）ではコントラスト不足に見えたため、
+  `text.default`（全素材で 4.5:1 をクリアする ink role）+ weight 600
+  に変更し、ポロライドのテープがベースラインに接しないよう
+  `marginBlockEnd` を 6→8 に拡大。実測でテープ上端とテキスト下端の
+  クリアランスを確認。
+- **home masthead ナビの強調ルール統一**: `mastheadNavItems` が
+  `textDecoration: none`・現在地強調なしだったのを、`PublicNav` の
+  `NavLink` と同じ契約に揃えた — 全リンクに underline（offset
+  0.18em、通常 1px / current 2px）、`/` 項目に `aria-current="page"`
+  + weight 700 + `text.default`。ブランド "samuido" にも PublicNav
+  と同じ rule-ink underline（hover で 2px/currentColor）。モバイル
+  メニュー行には PublicNav パネルと同じ EN eyebrow span と active
+  border を追加し parity を確保。`nav[aria-label="Public"]` を home
+  で 0 件に pin する `e2e/nav.spec.ts` 契約は `Site` ランドマーク
+  名で維持。
+
+### 検証（round-2 修正後・dev server :3023 実測）
+
+- `pnpm exec biome check`（変更4ファイル）✅
+- `pnpm exec vitest run`（PortfolioMedia / src/home 配下 25 ファイル
+  311 テスト）✅
+- `pnpm build` ✅
+- playwright 実測: portfolio hero plate 198px・caption 3 行、
+  mobile 147px・caption 3 行。masthead は underline +
+  `aria-current="page"`（ホーム、weight 700）を desktop light/dark・
+  mobile menu の双方で確認。

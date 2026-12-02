@@ -207,30 +207,75 @@ const subsectionDescriptionClassName = /*#__PURE__*/ css({
  * `menu` switches the link box from the strip's inline label to the
  * panel's full-width row; the destinations and accessible names are
  * identical either way.
+ *
+ * Issue #1266 round-2 vision review — the emphasis contract is
+ * `PublicNav`'s, restated here because the home keeps its own chrome
+ * (`e2e/nav.spec.ts` pins the `Public` landmark exclusion): every
+ * link carries the underline affordance, and the current location —
+ * always `/` on this surface — gets `aria-current="page"`, the
+ * heavier weight, the darker ink and the thicker rule, exactly like
+ * `NavLink` in `src/editorial/nav/PublicNav.tsx`. The compact-menu
+ * rows also carry the EN eyebrow the subpage panel shows, so the two
+ * menus read the same.
  */
 function mastheadNavItems(menu = false) {
-	return PUBLIC_NAV_ITEMS.map((item) => (
-		<li key={item.to}>
-			<a
-				href={item.to}
-				aria-label={`${item.labelJa} / ${item.labelEn}`}
-				className={css({
-					display: menu ? 'block' : 'inline-flex',
-					alignItems: 'center',
-					paddingBlock: menu ? '2' : '0',
-					paddingInline: menu ? '2' : '0',
-					color: menu ? 'text.default' : 'text.muted',
-					textDecoration: 'none',
-					whiteSpace: 'nowrap',
-					borderRadius: menu ? 'sm' : undefined,
-					_hover: { color: 'text.default' },
-					_focusVisible: focusRing,
-				})}
-			>
-				{item.labelJa}
-			</a>
-		</li>
-	));
+	return PUBLIC_NAV_ITEMS.map((item) => {
+		const isActive = item.to === '/';
+		return (
+			<li key={item.to}>
+				<a
+					href={item.to}
+					aria-label={`${item.labelJa} / ${item.labelEn}`}
+					aria-current={isActive ? 'page' : undefined}
+					className={css({
+						display: 'inline-flex',
+						alignItems: 'center',
+						gap: '2',
+						paddingBlock: menu ? '3' : '1',
+						paddingInline: menu ? '2' : '0',
+						fontWeight: isActive ? '700' : '600',
+						color: isActive ? 'text.default' : 'text.muted',
+						// Direction B (Issue #887), same as PublicNav:
+						// the underline is the affordance; the current
+						// page thickens it rather than colouring alone.
+						textDecoration: 'underline',
+						textUnderlineOffset: '0.18em',
+						textDecorationThickness: isActive ? '2px' : '1px',
+						whiteSpace: 'nowrap',
+						borderRadius: menu ? 'md' : undefined,
+						transition: 'color 120ms ease',
+						...(!menu && {
+							_hover: { color: 'text.default', textDecorationThickness: '2px' },
+						}),
+						...(menu && {
+							_hover: { backgroundColor: 'bg.surface', textDecorationThickness: '2px' },
+							borderWidth: '1px',
+							borderStyle: 'solid',
+							borderColor: isActive ? 'border.strong' : 'border.subtle',
+						}),
+						_focusVisible: focusRing,
+					})}
+				>
+					<span lang="ja">{item.labelJa}</span>
+					{menu ? (
+						<span
+							aria-hidden="true"
+							lang="en"
+							className={css({
+								fontFamily: 'mono',
+								fontSize: 'xs',
+								letterSpacing: '0.04em',
+								textTransform: 'uppercase',
+								color: 'text.muted',
+							})}
+						>
+							{item.labelEn}
+						</span>
+					) : null}
+				</a>
+			</li>
+		);
+	});
 }
 
 /**
@@ -335,7 +380,18 @@ export function HomePage({ data, locale, timeZone, selectedWorksBand }: HomePage
 								fontWeight: '800',
 								letterSpacing: '-0.02em',
 								color: 'text.default',
-								textDecoration: 'none',
+								// Issue #1266 round-2 vision review — the same
+								// underline affordance PublicNav's brand mark
+								// carries (rule ink, thickens on hover), so the
+								// two headers read as one chrome.
+								textDecoration: 'underline',
+								textUnderlineOffset: '0.18em',
+								textDecorationThickness: '1px',
+								textDecorationColor: 'border.strong',
+								_hover: {
+									textDecorationThickness: '2px',
+									textDecorationColor: 'currentColor',
+								},
 								_focusVisible: focusRing,
 							})}
 						>

@@ -1,5 +1,4 @@
 import { css, cx } from '../../../styled-system/css';
-import { Cluster } from '../../editorial/primitives/Flow';
 import { focusRingMedia } from '../../editorial/primitives/shared-styles';
 import type { PortfolioProject } from '../schema';
 import { MediaPlaceholder } from './MediaPlaceholder';
@@ -22,7 +21,13 @@ import { PortfolioMediaFigure } from './PortfolioMedia';
  *   - lead plate — full cell width at `16 / 9`, the same frame the
  *     exhibition band's feature media uses, so hero and band agree
  *     on what "exhibition scale" means,
- *   - plate strip — up to three `4 / 3` covers in one wrapping row.
+ *   - plate grid — up to four `4 / 3` covers in a 2×2 block.
+ *     Issue #1266 round-2 vision review: the earlier single row of
+ *     three gave each plate ~127px, and the media caption's own
+ *     `paddingInline` left ~79px of text column — "my-web-2026" and
+ *     "rebuildup.dev" broke mid-word across lines. Two columns
+ *     roughly double the caption measure (~166px), so every token
+ *     the committed captions carry stays on one line.
  *
  * Data discipline is inherited, not re-decided: the cover is the
  * row's `isCover` media (first media row as fallback), a work with
@@ -40,8 +45,8 @@ export interface PortfolioHeroWallProps {
 	works: readonly PortfolioProject[];
 }
 
-/** Plates in the strip under the lead — bounded so the hero stays a hero. */
-const STRIP_COUNT = 3;
+/** Plates in the grid under the lead — bounded so the hero stays a hero. */
+const STRIP_COUNT = 4;
 
 function coverOf(project: PortfolioProject) {
 	return project.media.find((m) => m.isCover) ?? project.media[0] ?? null;
@@ -100,6 +105,7 @@ function HeroPlate({
 					loading={loading}
 					frameAspectRatio={ratio}
 					frameObjectPosition="top"
+					captionFlush
 				/>
 			) : (
 				<MediaPlaceholder ratio={ratio} />
@@ -116,17 +122,17 @@ export function PortfolioHeroWall({ works }: PortfolioHeroWallProps) {
 		<div className={css({ display: 'flex', flexDirection: 'column', gap: '4', minWidth: '0' })}>
 			<HeroPlate project={lead} ratio="16 / 9" loading="eager" />
 			{strip.length > 0 ? (
-				<Cluster gap="4" className={css({ alignItems: 'stretch' })}>
+				<div
+					className={css({
+						display: 'grid',
+						gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+						gap: '4',
+					})}
+				>
 					{strip.map((project) => (
-						<HeroPlate
-							key={project.slug}
-							project={project}
-							ratio="4 / 3"
-							loading="lazy"
-							className={css({ flex: '1 1 0' })}
-						/>
+						<HeroPlate key={project.slug} project={project} ratio="4 / 3" loading="lazy" />
 					))}
-				</Cluster>
+				</div>
 			) : null}
 		</div>
 	);

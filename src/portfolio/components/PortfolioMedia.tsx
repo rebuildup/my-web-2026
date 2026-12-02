@@ -85,6 +85,17 @@ export interface PortfolioMediaProps {
 	 */
 	frameAspectRatio?: string;
 	/**
+	 * Issue #1266 round-2 vision review — caption inset for plates
+	 * whose frame is itself narrow (the `/portfolio` hero wall's
+	 * ~200px exhibits). The default `paddingInline: 6` aligns the
+	 * caption with a full-width card's body column, but inside a
+	 * ~127–200px plate it eats a third of the text measure and
+	 * shreds tokens like `my-web-2026` / `rebuildup.dev` across
+	 * lines. `true` drops the inset to `2` so the caption measure
+	 * tracks the plate it captions.
+	 */
+	captionFlush?: boolean;
+	/**
 	 * Issue #1266 vision review — `object-position` for the frame
 	 * crop. The default `50% 50%` centres the bitmap; a cover whose
 	 * subject sits at the top of the source (a page screenshot whose
@@ -128,6 +139,7 @@ export function PortfolioMediaFigure({
 	className,
 	frameAspectRatio,
 	frameObjectPosition,
+	captionFlush = false,
 }: PortfolioMediaProps) {
 	const [errored, setErrored] = useState(false);
 	const handleError: ReactEventHandler<HTMLImageElement> = () => {
@@ -179,7 +191,11 @@ export function PortfolioMediaFigure({
 						: undefined
 				}
 			/>
-			{media.caption ? <figcaption className={captionStyle}>{media.caption}</figcaption> : null}
+			{media.caption ? (
+				<figcaption className={captionFlush ? captionFlushStyle : captionStyle}>
+					{media.caption}
+				</figcaption>
+			) : null}
 		</Stack>
 	);
 }
@@ -233,4 +249,18 @@ const captionStyle = css({
 	// inset the project card's body column uses, so the caption and
 	// the copy share one text axis.
 	paddingInline: '6',
+});
+
+/**
+ * `captionFlush` variant — the narrow-plate inset (`paddingInline: 2`,
+ * 8px). A COMPLETE class, not an override composed over `captionStyle`:
+ * `cx()` does not order conflicting atomic declarations, so the flush
+ * caption restates the whole contract with only the inset changed.
+ */
+const captionFlushStyle = css({
+	fontFamily: 'sans',
+	fontSize: 'sm',
+	color: 'text.muted',
+	lineHeight: '1.5',
+	paddingInline: '2',
 });

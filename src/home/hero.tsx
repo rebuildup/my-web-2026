@@ -245,19 +245,25 @@ function BenchWorksRail({ works }: { works: readonly HomeHeroWork[] }) {
 			<p
 				className={css({
 					margin: '0',
-					// The rail label sits directly above the lead print;
-					// its taped top-left corner reaches ~20px upward, so
-					// the gap must clear the strip or the tape crosses
-					// the label's left edge (mobile vision review).
-					marginBlockEnd: '6',
+					// The rail label sits directly on the bare bench —
+					// wood grain, no paper behind it — and its taped
+					// polaroid reaches ~20px upward, so the gap must
+					// clear the strip or the tape kisses the label's
+					// baseline (mobile vision review).
+					// Issue #1266 round-2 vision review — at `text.muted`
+					// the quiet-ink rebind still read as a smudge on the
+					// busy wood in the day appearance; `text.default` is
+					// the ink role that clears 4.5:1 on every material.
+					marginBlockEnd: '8',
 					fontFamily: 'mono',
 					// Issue #1266 vision review — the rail marker names
 					// the evidence below it; `xs` vanished on the dark
 					// bench. `sm` keeps it a marker, not a headline.
 					fontSize: 'sm',
+					fontWeight: '600',
 					letterSpacing: '0.08em',
 					textTransform: 'uppercase',
-					color: 'text.muted',
+					color: 'text.default',
 				})}
 			>
 				Selected works

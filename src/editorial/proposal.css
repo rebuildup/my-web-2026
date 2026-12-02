@@ -320,3 +320,20 @@
 		background-attachment: fixed;
 	}
 }
+
+/* Scroll linkage — the console scrolls under a fixed instrument grid:
+   the readout column lifts while the panel column holds its gauge. */
+
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+	[data-proposal="control-surface"] section[data-rhythm="hero"] [data-hero-part="copy"] {
+		transform: translateY(calc(var(--proposal-scroll, 0) * -22px));
+	}
+	[data-proposal="control-surface"] section[data-rhythm="hero"] [data-grid="12"] > [data-hero-part="rail"],
+	[data-proposal="control-surface"] section[data-rhythm="hero"] [data-grid="12"] > [data-hero-part="aside"],
+	[data-proposal="control-surface"] section[data-rhythm="hero"] [data-grid="12"] > [data-hero-part="index"],
+	[data-proposal="control-surface"] section[data-rhythm="hero"] [data-grid="12"] > [data-hero-part="focus"],
+	[data-proposal="control-surface"] section[data-hero="evidence-split"] [data-hero-part="media"],
+	[data-proposal="control-surface"] section[data-hero="field-tone"] [data-hero-part="protagonist"] {
+		transform: translateY(calc(var(--proposal-scroll, 0) * 14px));
+	}
+}

@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers';
 import { HeadContent, Outlet, Scripts, createRootRoute, useLocation } from '@tanstack/react-router';
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { AnalyticsConsentControl, AnalyticsGate } from '../editorial/analytics/AnalyticsConsent';
 import { isAnalyticsMountPath } from '../editorial/analytics/consent';
 import { VisitTrailRecorder } from '../home/guide/VisitTrailRecorder';
@@ -227,6 +227,37 @@ function RootComponent() {
 }
 
 function RootLayout({ children, proposal }: { children: ReactNode; proposal?: string }) {
+	useEffect(() => {
+		if (!proposal) return;
+		const root = document.getElementById('app-root');
+		if (!root) return;
+		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+		let raf = 0;
+		const update = () => {
+			raf = 0;
+			if (reduceMotion.matches) {
+				root.style.removeProperty('--proposal-scroll');
+				return;
+			}
+			const doc = document.documentElement;
+			const range = doc.scrollHeight - window.innerHeight;
+			const progress = range > 0 ? Math.min(1, Math.max(0, window.scrollY / range)) : 0;
+			root.style.setProperty('--proposal-scroll', progress.toFixed(4));
+		};
+		const onScroll = () => {
+			if (!raf) raf = requestAnimationFrame(update);
+		};
+		update();
+		window.addEventListener('scroll', onScroll, { passive: true });
+		window.addEventListener('resize', onScroll, { passive: true });
+		reduceMotion.addEventListener('change', onScroll);
+		return () => {
+			window.removeEventListener('scroll', onScroll);
+			window.removeEventListener('resize', onScroll);
+			reduceMotion.removeEventListener('change', onScroll);
+			if (raf) cancelAnimationFrame(raf);
+		};
+	}, [proposal]);
 	return (
 		<div id="app-root" data-app="my-web-2026" data-proposal={proposal}>
 			{children}

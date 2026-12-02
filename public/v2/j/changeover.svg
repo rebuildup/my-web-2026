@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <!-- Proposal J (Issue #1266) — the film "changeover" cue: the ring
+       and cross projectionists look for at the head of a reel. Used
+       as a decorative mark on scene-break bands. -->
+  <circle cx="24" cy="24" r="17" fill="none" stroke="#f59e0b" stroke-width="3"/>
+  <path d="M24 10v28M10 24h28" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+</svg>

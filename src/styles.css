@@ -463,3 +463,19 @@
 		animation: none !important;
 	}
 }
+
+/*
+ * Layer 2, the Screening Room proposal's motion surfaces (Issue #1266,
+ * proposal J — `src/editorial/screening/`): the scene band's light
+ * sweep and the Melty projectionist's pose strips (`petIdle`,
+ * `petReaction`, `petRun` keyframes applied by `Projectorist`). The
+ * components already emit no `animation-name` under the preference;
+ * this selector is the stylesheet half of the same decision for markup
+ * produced without a client preference read, paired with the contract
+ * constant `SCREENING_ROOM_MOTION`.
+ */
+@media (prefers-reduced-motion: reduce) {
+	:where([data-motion="screening-room"]) {
+		animation: none !important;
+	}
+}

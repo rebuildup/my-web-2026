@@ -176,6 +176,15 @@ export default defineConfig({
 					'0%': { transform: 'translateY(8px)' },
 					'100%': { transform: 'translateY(0)' },
 				},
+				// Issue #1266 (proposal J — Screening Room): the scene
+				// band's projector-light sweep. Transform-only, infinite,
+				// and gated at render time through
+				// `usePrefersReducedMotion` + the `screening-room`
+				// `data-motion` hook (`src/editorial/screening/`).
+				screeningSweep: {
+					'0%': { transform: 'translateX(-140%)' },
+					'100%': { transform: 'translateX(340%)' },
+				},
 			},
 		},
 	},

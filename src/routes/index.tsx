@@ -1,11 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router';
 import type { HomeAdProject } from '../home/ads/placements';
-import type { HomeHeroWork } from '../home/hero';
 import { getPrivacyNoticeData } from '../home/privacy/load';
 import { getDiscordPresence } from '../home/public';
 import {
 	HOME_REACTIONS_TARGET,
-	HomePage,
 	KNOWN_INCIDENTS,
 	SYSTEM_SERVICES,
 	getCurrentProjects,
@@ -16,7 +14,8 @@ import {
 	getHomeSystemStatus,
 	recordHomeHit,
 } from '../home/public';
-import { SelectedWorks, workMeta } from '../portfolio/components/SelectedWorks';
+import { ScreeningHome, type ScreeningWork } from '../home/screening/home';
+import { workMeta } from '../portfolio/components/SelectedWorks';
 import { listPortfolioProjects } from '../portfolio/public';
 import type { PortfolioProject } from '../portfolio/schema';
 import { resolveSelectedWorks } from '../portfolio/selected';
@@ -115,18 +114,12 @@ export const Route = createFileRoute('/')({
 				.map(toHomeAdProject)
 				.filter((project): project is HomeAdProject => project !== null)
 				.slice(0, 4),
-			// Issue #1294 — the Selected Works band reads the portfolio
+			// Issue #1294 — the home repertoire reads the portfolio
 			// obligation's committed selection (`selected.ts`) resolved
-			// against the same catalogue page. The route owns the
-			// composition edge: the loader ships the resolved rows and
-			// `HomeRoute` renders the SAME `SelectedWorks` component the
-			// /portfolio index uses, so the two surfaces cannot drift.
+			// against the same catalogue page. Issue #1266 (proposal J)
+			// renders it as the Screening Room film wall; the route
+			// keeps the composition edge by shipping the resolved rows.
 			selectedProjects,
-			// Issue #1339 — the hero's evidence rail: the selection's
-			// lead entries that resolve a usable cover, mapped into the
-			// narrow `HomeHeroWork` shape. Same mapping rule as
-			// `toHomeAdProject`: no cover URL, no exhibit.
-			heroWorks: toHomeHeroWorks(selectedProjects),
 			// Issue #320 — Discord presence card from the D1 snapshot.
 			// Optional: degrades to unavailable when missing/stale.
 			discordPresence,
@@ -181,20 +174,11 @@ export const Route = createFileRoute('/')({
 
 function HomeRoute() {
 	const data = Route.useLoaderData();
-	return (
-		<HomePage
-			data={data}
-			selectedWorksBand={
-				data.selectedProjects.length > 0 ? (
-					// Home exhibits the SAME band over a shorter slice —
-					// one hierarchy, two placements. The agy review of
-					// PR #1299 rejected a second home-only presentation
-					// as layout whiplash (Issue #1294).
-					<SelectedWorks works={data.selectedProjects.slice(0, 6)} headingLevel="h2" />
-				) : null
-			}
-		/>
-	);
+	// Issue #1266 (proposal J) — the Screening Room composition. The
+	// loader contract is unchanged; the route maps the committed
+	// portfolio selection into the kit's narrow `ScreeningWork`
+	// shape and the new composition owns the whole reading order.
+	return <ScreeningHome data={data} works={toScreeningWorks(data.selectedProjects)} />;
 }
 
 /**
@@ -216,18 +200,18 @@ function toHomeAdProject(project: PortfolioProject): HomeAdProject | null {
 }
 
 /**
- * Selection rows → the hero rail's narrow exhibit shape (Issue
- * #1339). Up to three entries — the rail is evidence, not a second
- * catalogue — and only rows whose cover resolves a public URL: a
- * work without one is skipped, never rendered as a broken frame.
- * `meta` reuses the exhibition band's own provenance formatter
- * (`workMeta`) so the rail and the band can never disagree about
- * what "2025 — Video production" means.
+ * Selection rows → the Screening Room repertoire shape (Issue #1266,
+ * proposal J). Up to eight entries — the hero reel takes the first
+ * five and the works wall the rest — and only rows whose cover
+ * resolves a public URL: a work without one is skipped, never
+ * rendered as a broken frame. `meta` reuses the exhibition band's own
+ * provenance formatter (`workMeta`) so the wall and `/portfolio`
+ * can never disagree about what "2025 — Video production" means.
  */
-function toHomeHeroWorks(projects: readonly PortfolioProject[]): HomeHeroWork[] {
-	const works: HomeHeroWork[] = [];
+function toScreeningWorks(projects: readonly PortfolioProject[]): ScreeningWork[] {
+	const works: ScreeningWork[] = [];
 	for (const project of projects) {
-		if (works.length >= 3) break;
+		if (works.length >= 8) break;
 		const media = project.media.find((m) => m.isCover) ?? project.media[0];
 		if (!media?.url) continue;
 		works.push({

@@ -1,0 +1,264 @@
+import type { ReactNode } from 'react';
+import { css, cx } from '../../../styled-system/css';
+import { focusRing } from '../primitives/shared-styles';
+import { FilmPerforation, TimecodeChip, screeningTimecode } from './film';
+
+/**
+ * screening/chrome — the Screening Room proposal's page-level chrome
+ * (Issue #1266, proposal J): the marquee masthead every public page
+ * shares and the "theater program" header a subpage opens with.
+ *
+ * Display-only. Callers own their navigation and their heading
+ * hierarchy; this module owns the frame they sit in.
+ */
+
+export interface ScreeningMastheadProps {
+	/** What is on the marquee — e.g. 'NOW SHOWING', ' matinée '. */
+	marquee?: string;
+	/** The publication name shown as the masthead's anchor. */
+	title?: string;
+	titleHref?: string;
+	/** Deterministic timecode seed for the right-hand chip. */
+	timecodeSeed?: number;
+	/** Navigation slot — rendered inside the bar, right of the title. */
+	children?: ReactNode;
+	className?: string;
+}
+
+/**
+ * The marquee masthead: an inverse band edged by film perforations,
+ * carrying the "now showing" legend, the site wordmark and a
+ * timecode. In the light appearance the band is near-black (the
+ * evening screening room); in dark it flips to near-white (the
+ * concept's daylight screening room) — `bg.inverse` / `text.inverse`
+ * already encode that inversion.
+ */
+export function ScreeningMasthead({
+	marquee = 'NOW SHOWING',
+	title = 'rebuildup.dev',
+	titleHref = '/',
+	timecodeSeed = 0,
+	children,
+	className,
+}: ScreeningMastheadProps) {
+	return (
+		<header
+			className={cx(
+				css({
+					backgroundColor: 'bg.inverse',
+					color: 'text.inverse',
+					borderBlockEndWidth: '1px',
+					borderBlockEndStyle: 'solid',
+					borderBlockEndColor: 'border.strong',
+				}),
+				className,
+			)}
+		>
+			<FilmPerforation
+				className={css({
+					display: 'block',
+					width: '100%',
+					height: '12px',
+					color: 'mono.surface.inverse',
+					opacity: '0.5',
+				})}
+			/>
+			<div
+				className={css({
+					display: 'flex',
+					alignItems: 'center',
+					justifyContent: 'space-between',
+					gap: '4',
+					paddingBlock: '3',
+					paddingInline: { base: '4', lg: '10' },
+					flexWrap: 'wrap',
+				})}
+			>
+				<div
+					className={css({
+						display: 'flex',
+						alignItems: 'baseline',
+						gap: '4',
+						minWidth: '0',
+					})}
+				>
+					<span
+						className={css({
+							fontFamily: 'mono',
+							fontSize: 'xs',
+							letterSpacing: '0.18em',
+							textTransform: 'uppercase',
+							color: { base: 'warning.500', _dark: 'warning.700' },
+							whiteSpace: 'nowrap',
+						})}
+					>
+						{marquee}
+					</span>
+					<a
+						href={titleHref}
+						className={css({
+							fontFamily: 'sans',
+							fontSize: 'lg',
+							fontWeight: '800',
+							letterSpacing: '-0.02em',
+							color: 'text.inverse',
+							textDecoration: 'none',
+							_focusVisible: focusRing,
+						})}
+					>
+						{title}
+					</a>
+				</div>
+				<div
+					className={css({
+						display: 'flex',
+						alignItems: 'center',
+						gap: '6',
+						minWidth: '0',
+					})}
+				>
+					{children}
+					{/* Inherits the masthead's `text.inverse` ink. */}
+					<TimecodeChip seed={timecodeSeed} />
+				</div>
+			</div>
+			<FilmPerforation
+				className={css({
+					display: 'block',
+					width: '100%',
+					height: '12px',
+					color: 'mono.surface.inverse',
+					opacity: '0.5',
+				})}
+			/>
+		</header>
+	);
+}
+
+export interface ScreeningPageHeaderProps {
+	/** Scene ordinal shown as the eyebrow (`SCENE 02`). */
+	scene: number;
+	/** Short all-caps legend beside the ordinal. */
+	legend?: string;
+	/** The page's single `<h1>` content. */
+	title: ReactNode;
+	/** Optional muted standfirst under the title. */
+	description?: ReactNode;
+	/** Optional slot beside/below the heading cluster (badges, actions). */
+	children?: ReactNode;
+	timecodeSeed?: number;
+	className?: string;
+}
+
+/**
+ * The "theater program" header a Screening Room page opens with:
+ * a scene eyebrow with timecode, the display title, an optional
+ * standfirst and a caller slot. Semantic contract: renders exactly
+ * one `<h1>`; pages that already own an h1 must not use this.
+ */
+export function ScreeningPageHeader({
+	scene,
+	legend,
+	title,
+	description,
+	children,
+	timecodeSeed = 0,
+	className,
+}: ScreeningPageHeaderProps) {
+	return (
+		<header
+			className={cx(
+				css({
+					display: 'flex',
+					flexDirection: 'column',
+					gap: '4',
+				}),
+				className,
+			)}
+		>
+			<div
+				className={css({
+					display: 'flex',
+					alignItems: 'center',
+					justifyContent: 'space-between',
+					gap: '4',
+				})}
+			>
+				<span
+					className={css({
+						fontFamily: 'mono',
+						fontSize: 'sm',
+						letterSpacing: '0.14em',
+						textTransform: 'uppercase',
+						color: 'text.muted',
+					})}
+				>
+					SCENE {String(scene).padStart(2, '0')}
+					{legend ? ` — ${legend}` : ''}
+				</span>
+				<TimecodeChip seed={timecodeSeed} />
+			</div>
+			<h1
+				className={css({
+					margin: '0',
+					fontFamily: 'heading',
+					fontSize: { base: '3xl', lg: '4xl' },
+					fontWeight: '700',
+					lineHeight: '1.15',
+					letterSpacing: '-0.02em',
+					color: 'text.default',
+					textWrap: 'balance',
+				})}
+			>
+				{title}
+			</h1>
+			{description ? (
+				<p
+					className={css({
+						margin: '0',
+						maxWidth: '640px',
+						fontFamily: 'sans',
+						fontSize: 'md',
+						lineHeight: '1.7',
+						color: 'text.muted',
+						textWrap: 'pretty',
+					})}
+				>
+					{description}
+				</p>
+			) : null}
+			{children}
+		</header>
+	);
+}
+
+/**
+ * A quiet on-light variant of the masthead legend used inside page
+ * bodies — the "coming attractions" line. Decorative mono caps.
+ */
+export function ScreeningLegend({
+	children,
+	className,
+}: {
+	children: ReactNode;
+	className?: string;
+}) {
+	return (
+		<span
+			className={cx(
+				css({
+					fontFamily: 'mono',
+					fontSize: 'xs',
+					letterSpacing: '0.16em',
+					textTransform: 'uppercase',
+					color: 'text.muted',
+				}),
+				className,
+			)}
+		>
+			{children}
+		</span>
+	);
+}
+
+export { screeningTimecode };

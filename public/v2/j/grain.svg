@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180">
+  <!-- Proposal J (Issue #1266) — film-grain tile for the Screening Room
+       world. Monochrome feTurbulence noise, alpha-only: the consuming
+       layer sets the opacity and blend, so one asset serves light and
+       dark appearances. Generated for this proposal; not derived from
+       any licensed photography. -->
+  <filter id="grain">
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/>
+    <feColorMatrix type="saturate" values="0"/>
+  </filter>
+  <rect width="180" height="180" filter="url(#grain)" opacity="0.55"/>
+</svg>

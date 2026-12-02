@@ -150,6 +150,18 @@ export const MELTING_FACE_MOTION = 'melting-face';
 export const ENGAGEMENT_STEP_MOTION = 'engagement-step';
 
 /**
+ * The `data-motion` value the Screening Room proposal's decorative
+ * motion uses (Issue #1266, proposal J,
+ * `src/editorial/screening/`): the scene band's light sweep and the
+ * Melty projectionist's pose strips. Both are decoration on a resting
+ * document that already carries every fact — under reduced motion the
+ * components emit no `animation-name` (the projectorist keeps its
+ * static first frame, the sweep never translates), and this constant
+ * names the stylesheet backstop selector in `src/styles.css`.
+ */
+export const SCREENING_ROOM_MOTION = 'screening-room';
+
+/**
  * The `data-motion` value the in-creative attention pulses use
  * (Issue #925): the video spot's play affordance and the playable
  * unit's TRY IT badge breathe once per cycle to pull the eye the way

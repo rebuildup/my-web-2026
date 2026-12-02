@@ -212,12 +212,14 @@ const frameCropStyle = css({
 });
 
 /**
- * The media caption voice — exported so `PortfolioHeroWall` can paint
- * the SAME caption under a placeholder plate (a work with no cover
- * still gets its title caption; the three hero plates read as one
- * set, Issue #1266 v2 round-2 vision review).
+ * The caption VOICE — face, size, ink and wrap rules — shared by the
+ * media figure's `figcaption` and by `PortfolioHeroWall`'s own plate
+ * captions (Issue #1266 v2 round 3). The box (margin, inline inset)
+ * stays with each surface: the figure caption aligns to the card
+ * body column (`paddingInline: '6'`, Issue #1277), while a hero-wall
+ * plate needs a tighter measure for its glued CJK runs.
  */
-export const portfolioMediaCaptionStyle = css({
+export const portfolioMediaCaptionVoice = {
 	fontFamily: 'sans',
 	fontSize: 'sm',
 	// Vision-review fix (Issue #1266 v2 round 2): `text.muted` read as
@@ -236,6 +238,10 @@ export const portfolioMediaCaptionStyle = css({
 	// is a label, not prose — ordinary CJK breaking plus `pretty`
 	// wraps it as a unit.
 	wordBreak: 'normal',
+} as const;
+
+export const portfolioMediaCaptionStyle = css({
+	...portfolioMediaCaptionVoice,
 	// Issue #1277 — the caption sits under a full-bleed bitmap, so
 	// without an inset it printed flush against the card's left and
 	// right edges while the copy below it is padded. `6` is the same

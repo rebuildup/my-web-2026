@@ -352,7 +352,14 @@ export function HomePage({ data, locale, timeZone, selectedWorksBand }: HomePage
 			    banner. */}
 				<header
 					className={css({
-						paddingBlock: '4',
+						// Vision-review fix (Issue #1266 v2 round 3): the
+						// bar used a flat `4` (16 px) block padding while
+						// `PublicNav`'s strip pads `3` below `md`, so the
+						// Home chrome stood 8 px taller than the other
+						// four routes' at phone width. The same
+						// responsive pair keeps logo and Menu on the
+						// same baselines on every route.
+						paddingBlock: { base: '3', md: '4' },
 						// Vision-review fix (Issue #1266 v2 round 2): the bar
 						// used to float on the paper ground while every
 						// subpage's `PublicNav` strip paints `bg.canvas`;

@@ -444,7 +444,11 @@ function ToolPreviewBand({
 	if (items.length === 0) return null;
 	return (
 		<div className={css({ marginBlockStart: '10' })}>
-			<p className={css({ ...noteMonoSm, margin: '0' })}>Previews</p>
+			{/* Vision-review fix (Issue #1266 v2 round 3): `text.muted`
+			    read as grey-on-dark on the field-notes paper; the band
+			    label takes the secondary ink step like the round-2
+			    stamps. */}
+			<p className={css({ ...noteMonoSm, margin: '0', color: 'mono.ink.secondary' })}>Previews</p>
 			<Grid
 				as="ul"
 				columns={3}
@@ -524,7 +528,9 @@ function ToolsIndexRoute() {
 			    be faked), so a Tool without a preview simply does not
 			    appear here — its card below still does. */}
 			<PageSection rhythm="hero" hero="statement" labelledBy="tools-hero-title">
-				<p className={css(noteMonoSm)}>Tools</p>
+				{/* Same round-3 fix as the Previews band label: the page
+				    stamp reads on the secondary ink, not muted. */}
+				<p className={css({ ...noteMonoSm, color: 'mono.ink.secondary' })}>Tools</p>
 				<h1 id="tools-hero-title" className={css({ ...pageTitleFlush, marginBlockStart: '4' })}>
 					ツール
 				</h1>

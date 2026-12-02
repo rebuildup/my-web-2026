@@ -307,7 +307,10 @@ const SECTION_INDEX: readonly { readonly href: string; readonly label: string }[
 function SectionIndex() {
 	return (
 		<nav aria-label="セクション index" className={css({ marginBlockStart: '10' })}>
-			<p className={css(noteMonoSm)}>Sections</p>
+			{/* Vision-review fix (Issue #1266 v2 round 3): the index
+			    label took `text.muted`, which sinks into the dark paper;
+			    secondary ink matches the chips below it. */}
+			<p className={css({ ...noteMonoSm, color: 'mono.ink.secondary' })}>Sections</p>
 			<Cluster as="ul" gap="2" className={cx(listResetClassName, css({ marginBlockStart: '3' }))}>
 				{SECTION_INDEX.map((item) => (
 					<li key={item.href}>

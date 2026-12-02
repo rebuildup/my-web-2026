@@ -157,3 +157,55 @@ Issue #1266 / proposal K。ブランチ `1266-proposal-k`、worktree `my-web-202
   light/dark で一字孤立なし（最長「my-web-2026 公開版トップページ
   （rebuildup.dev）」が 3 行でクリーンに折り返し）。
   secondary ink の実測色: light rgb(64,64,71) / dark rgb(185,185,192)。
+
+### ラウンド 3（codex 再々レビュー FIX 指摘への対応）
+
+- **ヒーロー壁キャプションの語中切断**: 中央プレートで
+  「公開版トップページ」が「公開」/「版トップページ」に裂けていた。
+  原因は strip プレートのキャプション実測幅 ~122px に対し、接着した
+  CJK ラン「公開版トップページ」が 126px あり `overflow-wrap:
+  break-word` が語中で切ったこと。対応は 3 点:
+  1. `PortfolioHeroWall` が各キャプション文字列の CJK 連続ラン
+     （漢字・かな・カナ・ー）を WORD JOINER (U+2060) で接着する
+     `keepCjkCaptionRunTogether` を追加 — ランは丸ごと次行へ逃げ、
+     語中では切れない。ラテン・数字・CJK 約物の境界は通常の
+     break opportunity を維持。
+  2. プレートのキャプションを `PortfolioMediaFigure` の figcaption
+     から独立した `<p>` に統一（cover / placeholder で同一要素）。
+     `PortfolioMedia.tsx` は caption の「声」（face/size/ink/wrap）を
+     `portfolioMediaCaptionVoice` として分離し、壁側は
+     `heroPlateCaptionStyle` で独自の箱を持つ — `paddingInline` を
+     `6`→`4` に締めて measure を 122px→138px に回復（`cx` での
+     utility 上書きは stylesheet 順で `px_6` が勝つため不可）。
+  3. 結果の折り返し: 「my-web-2026」/「公開版トップページ」/
+     「（rebuildup.dev）」の 3 行。1440px・390px × light/dark の
+     全組合せで語中切断ゼロを Range 実測で確認。
+- **dark のかすれラベル**: tools index の「Previews」バンドラベルと
+  ページスタンプ「Tools」、design-system の「Sections」索引ラベルが
+  `text.muted`（dark で rgb(141,141,150)）のままだったのを
+  `mono.ink.secondary`（dark rgb(185,185,192) / light rgb(64,64,71)、
+  チップと同色）へ。チップ自体は round 2 で対応済み。
+- **モバイルヘッダー段差**: home masthead の `paddingBlock: '4'`
+  （16px）を `PublicNav` と同じ `{ base: '3', md: '4' }` に変更。
+  390px で home header が 69px→61px となり、subpage の
+  `nav[aria-label="Public"]`（61px）と一致。logoTop 16.5 / menuTop 12
+  / menuH 36 が 5 ルート全てで同一に。
+- **見送り（親指示）**: analytics-consent ピル（共有 chrome、別 Issue
+  送り）と PetCompanion safe-area（Issue #1162 契約）は不変更。
+
+### 検証（round 3）
+
+- `pnpm exec biome check --write`（変更 5 ファイル）— clean
+- `pnpm typecheck` — clean
+- `node scripts/check-architecture.mjs` — OK
+- `vitest run src/portfolio/components src/home` — 363 tests pass
+- `pnpm build` — OK
+- Playwright 実測（127.0.0.1:3022、Range 計測）:
+  - portfolio hero wall キャプション: 1440/390px × light/dark で
+    「公開版トップページ」が常に 1 行。全 3 サムネイルで語中切断なし
+    （「Aeプラグイン FoldLayers」は空白位置でのみ分割）。
+  - tools「Previews」「Tools」/ design-system「Sections」:
+    computed color が dark rgb(185,185,192)・light rgb(64,64,71)
+    （= mono.ink.secondary、Sections チップと同値）。
+  - 390px ヘッダー: `/`・`/tools`・`/about`・`/portfolio`・`/contact`
+    全て h=61、logoTop=16.5、menuTop=12、menuH=36 で一致。

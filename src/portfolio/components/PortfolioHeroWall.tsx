@@ -3,7 +3,7 @@ import { Cluster } from '../../editorial/primitives/Flow';
 import { focusRingMedia } from '../../editorial/primitives/shared-styles';
 import type { PortfolioProject } from '../schema';
 import { MediaPlaceholder } from './MediaPlaceholder';
-import { PortfolioMediaFigure, portfolioMediaCaptionStyle } from './PortfolioMedia';
+import { PortfolioMediaFigure, portfolioMediaCaptionVoice } from './PortfolioMedia';
 
 /**
  * PortfolioHeroWall — the `/portfolio` first-view protagonist
@@ -48,6 +48,48 @@ function coverOf(project: PortfolioProject) {
 }
 
 /**
+ * Vision-review fix (Issue #1266 v2 round 3): at the strip plate's
+ * ~122 px caption measure the browser's per-glyph CJK breaking split
+ * 「公開版トップページ」 across a line edge (「公開」/「版トップページ」).
+ * A plate caption is a label, not prose, so each maximal run of CJK
+ * letters is glued with WORD JOINER (U+2060): the run wraps onto the
+ * next line whole or stays put — it can never be cut mid-word. Latin
+ * words, digits and CJK punctuation keep their ordinary break
+ * opportunities, so the caption still wraps naturally around them.
+ */
+const CJK_CAPTION_LETTER = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]/u;
+
+function keepCjkCaptionRunTogether(text: string): string {
+	let out = '';
+	let prevWasCjk = false;
+	for (const char of text) {
+		const isCjk = CJK_CAPTION_LETTER.test(char);
+		if (isCjk && prevWasCjk) out += '\u2060';
+		out += char;
+		prevWasCjk = isCjk;
+	}
+	return out;
+}
+
+/**
+ * The plate caption's own box — the shared `portfolioMediaCaptionVoice`
+ * plus the plate rhythm (`margin` reset + the `2` gap the figure
+ * Stack used to supply) and a TIGHTER inline inset: at the strip's
+ * ~170 px plate the figure caption's `6` (24 px) inset leaves a
+ * 122 px measure, and the longest glued CJK run in the current
+ * captions — 「公開版トップページ」 — measures 126 px, so
+ * `overflow-wrap: break-word` was forced to cut it mid-word. `4`
+ * (16 px) restores a 138 px measure: the run fits whole, and every
+ * plate in the wall shares the same caption axis.
+ */
+const heroPlateCaptionStyle = css({
+	...portfolioMediaCaptionVoice,
+	margin: '0',
+	marginBlockStart: '2',
+	paddingInline: '4',
+});
+
+/**
  * One plate — the cover (or its honest placeholder) inside the
  * case-study link. The link wraps the figure so the whole artifact
  * is the affordance; the figure's own alt text is the link's
@@ -70,9 +112,9 @@ function HeroPlate({
 	// a `caption`, so two plates showed a figure caption and the third
 	// showed none. Every plate now falls back to the work's own title,
 	// which gives the strip ONE caption structure — and the shared
-	// `portfolioMediaCaptionStyle` (`text-wrap: pretty`) keeps a lone
-	// glyph from orphaning on the last line at this narrow measure.
-	const caption = cover?.caption?.trim() ? cover.caption : project.title;
+	// caption voice (`text-wrap: pretty`) keeps a lone glyph from
+	// orphaning on the last line at this narrow measure.
+	const caption = keepCjkCaptionRunTogether(cover?.caption?.trim() ? cover.caption : project.title);
 	return (
 		<a
 			href={`/portfolio/${project.slug}`}
@@ -92,20 +134,19 @@ function HeroPlate({
 			<span className={css({ srOnly: true })}>{project.title}</span>
 			{cover ? (
 				<PortfolioMediaFigure
-					media={{ ...cover, caption }}
+					// The plate paints its OWN caption below (same
+					// element for cover and placeholder), so the media
+					// row's caption is withheld here — the wall's
+					// caption is the WJ-glued label, not the raw
+					// figcaption text.
+					media={{ ...cover, caption: null }}
 					loading={loading}
 					frameAspectRatio={ratio}
 				/>
 			) : (
-				<>
-					<MediaPlaceholder ratio={ratio} />
-					<p
-						className={cx(portfolioMediaCaptionStyle, css({ margin: '0', marginBlockStart: '2' }))}
-					>
-						{caption}
-					</p>
-				</>
+				<MediaPlaceholder ratio={ratio} />
 			)}
+			<p className={heroPlateCaptionStyle}>{caption}</p>
 		</a>
 	);
 }

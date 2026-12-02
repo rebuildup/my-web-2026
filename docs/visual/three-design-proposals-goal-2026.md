@@ -173,3 +173,13 @@ Goal を親の #1266 に接続し、実行側が必要に応じ子 Issue / Spec 
 - **視覚批評ラウンド3 結果**: J desktop light/dark = **PASS**、J mobile = FIX（残件は deferred 項目+検証済み修正の確認待ち）、K = 小項目 FIX → round-3 で対応済み。L の round-3 レビューは Codex クォータ枯渇のためリセット後に実施予定。
 - **意図的 deferred（全案共通・文書化済み）**: analytics-consent フローティングピルの mobile 被り（共有 `editorial/analytics` コンポーネント、baseline と同一挙動）、PetCompanion safe-area（Issue #1162 の意図的契約）。
 - 各 `progress.md` に "Vision-review fix round" 節を記録。証跡は `docs/visual/proposals/<name>/vision-review/{,round-2,round-3}/` に commit。
+
+### 11.4 視覚批評ラウンド4/5（最終、2026-12-03）— 全案 PASS
+
+- Codex クォータリセット（05:36 JST）後に `vision-batch-r4.sh` を実行。J/K は round-4、L は round-3 相当の sheet（`.tmp/v2/sheets-r4/`）で再批評。
+- **J SCREENING ROOM**: desktop light / desktop dark / mobile light = 全て **PASS**（`reviews-r4/j-*.md`）。
+- **K FIELD NOTES**: desktop light / desktop dark / mobile light = 全て **PASS**（`reviews-r4/k-*.md`、mobile は deferred 項目のみ指摘）。
+- **L WORKSHOP FLOOR**: mobile light = **PASS**。desktop light/dark = FIX（残件4点: 作品ボードラベルの上端クリップ、MultiSlicer の生 ISO 日付、NARRATIVE 上のテープ重なり、contact 注記の dark での薄さ）→ commit `29f677e2` で全て修正（stage paddingBlockStart / `periodLabelText` で `2025年5月2日` 表記 / PinnedArtifact edge 変更 / `mono.ink.secondary` へ再バインド）。再撮影（`.tmp/v2/sheets-r5/`）→ codex exec 再批評で desktop light / dark ともに **PASS**（`reviews-r4/l-desktop-*-r5.md`）。
+- **最終状態**: 3案 × 全レビュー sheet で PASS。残存指摘は意図的 deferred のみ（analytics-consent ピル=共有コンポーネント、PetCompanion safe-area=Issue #1162 契約）。
+- 証跡: J `1f4974ca` / K `008ee7e6` / L `c96f6e82` + L round-5 `32a8ca8b`（`docs/visual/proposals/<name>/vision-review/round-{4,5}/`）。
+- 機械検査は最終 head でグリーン維持（axe: iframe 内部 baseline のみ、geometry overflowX=0、perf CLS=0.0000）。

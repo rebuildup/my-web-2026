@@ -334,3 +334,10 @@
 		transform: translateY(calc(var(--proposal-scroll, 0) * 22px));
 	}
 }
+
+/* Companion character — Melty is a festival mascot: warmer, slightly
+   larger presence with a lantern-like accent glow. */
+
+[data-proposal="festival-grounds"] [data-testid="pet-companion"] {
+	filter: saturate(1.18) drop-shadow(0 8px 14px color-mix(in srgb, var(--proposal-accent) 34%, transparent));
+}

@@ -4,10 +4,10 @@
   "light:now": [],
   "light:portfolio": [
     {
-      "rule": "link-name",
+      "rule": "label-content-name-mismatch",
       "impact": "serious",
       "nodes": 1,
-      "help": "Links must have discernible text"
+      "help": "Elements must have their visible text as part of their accessible name"
     }
   ],
   "light:portfolio-my-web-2026": [],
@@ -34,10 +34,10 @@
   "dark:now": [],
   "dark:portfolio": [
     {
-      "rule": "link-name",
+      "rule": "label-content-name-mismatch",
       "impact": "serious",
       "nodes": 1,
-      "help": "Links must have discernible text"
+      "help": "Elements must have their visible text as part of their accessible name"
     }
   ],
   "dark:portfolio-my-web-2026": [],

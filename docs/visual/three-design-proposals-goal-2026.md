@@ -135,3 +135,37 @@ Goal を親の #1266 に接続し、実行側が必要に応じ子 Issue / Spec 
 - `devin --model` の他モデルは全て Pro ゲートで利用不可、`claude` CLI は課金不備、画像入力可能な他のローカル経路なし — codex exec が唯一の視覚批評経路。
 - 動作確認済み: `/Users/rebui/work/my-web-2026/.tmp/v2/vision-review.sh <image> [context]` が構造化された日本語批評（概要/明白な欠陥/意図整合/PASS-FIX-FAIL 判定）を返すことを実画像で検証。
 - 今後の工程: 各案の実装 → キャプチャ → codex exec による視覚批評 → 欠陥差し戻し → 修正、のループを制作工程に組み込む。
+
+## 11. v2 初回検証と視覚批評ラウンド1（2026-12-02/03）
+
+### 11.1 機械検査の結果（実装完了時点）
+
+- 3案とも全 public route を実装（`pnpm build` green）。parity 15 route × 3案 = 全 200、`data-proposal` 属性正常。
+- dynamic-route 同等性: 267 route（`/portfolio` 74 slug + `/tools` 15 slug 含む）で機能カウント一致・不一致 0。
+- geometry: overflowX=0（`/projects/dotfiles` mobile の 66px は D/E/F と同一の baseline 既存欠陥 → L が修正、J/K にも cherry-pick 済み `ebcd4d39`/`78b4c7c5`）。J index mobile の 26px overflow は Projectorist beam 由来で `overflow-x: clip` により解消（`13114ae9`）。
+- axe: `tools-color-palette` の iframe 内部コントラストのみ残存（埋め込み tool 自身の UI、baseline 継承）。他 route は color-contrast / link-name / label-content-name-mismatch すべて 0。
+- preview build 性能: `vite preview` で index/portfolio/about × 3案、CLS=0.0000、LCP<60ms（ローカル計測・案間に差なし）。
+- interaction: focus order（skip link→nav 正順）、2px solid focus ring、client-side 遷移、consent flow、mobile tap を `interaction-v2.json`/`interaction2-v2.json` に記録。
+- 共有データ起因の修正: `SelectedWorks.workMeta` が epoch ms を生値表示 → UTC 年へ変換（J `a10ed549` / K `07d864d8` / L `7238ba2b`）。
+
+### 11.2 視覚批評ラウンド1（codex exec、9 sheet）
+
+- `.tmp/v2/sheets/` に desktop light/dark + mobile light の firstview contact sheet を生成し、`vision-review.sh` で批評。全9件が **FIX** 判定（PASS/FAIL なし）。
+- レビュー全文: `.tmp/v2/reviews/{j,k,l}-*.md`（ローカル証跡。Git 正本には判定結果と対応を記録）。
+
+**3案共通の指摘**:
+1. index の masthead（`rebuildup`+英語nav）と下層（`samuido`+日本語nav）の不一致。
+2. contact: 導入文と連絡先セクションの間の大きな空白、連絡先リンクが first view 外。
+3. 小さく淡い補助ラベル（件数・目次・キャプション・トークン名）の可読性不足（dark で顕著）。
+4. portfolio: cover 画像内タイトルの上端クリップ、reactions の位置。
+5. mobile: 解析設定フローティングボタンのコンテンツ被り（共有コンポーネント由来）。
+
+**案固有の指摘**:
+- **J**: 下層4画面が「テーマ帯止まり」で映画館語彙が本文に浸透していない。Melty が index に3箇所。予告コマの識別性。
+- **K**: 中央の綴じ目帯が全画面で本文・画像・色見本を横断（最重要）。FIELD NOTES 語彙が tools/contact/design-system に未浸透。観察カードの日付に意味ラベルなし。
+- **L**: portfolio 見出しカードが細すぎて4行折返し+説明文接触。about/contact/design-system で作業場の温度が消失。index mobile で自己紹介カード本文が右端で切断。
+
+### 11.3 修正ラウンド（進行中）
+
+- 各案に修正 subagent を割当（レビュー全文を入力）。優先度: K=綴じ目帯の隔離、J=下層への語彙浸透+可読性、L=portfolio 組版+index mobile 切断+可読性。
+- 修正後に axe/geometry 再監査・主要 route 再撮影・必要に応じて codex exec 再批評を行い、結果を本書と各 `progress.md` に記録する。

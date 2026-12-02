@@ -1,0 +1,504 @@
+/* Proposal I — Companion Garden / どうぶつえん.
+ * Art direction: the owner's character-led creative world — a garden where
+ * works grow as seed packets, polaroids and terrariums. Melty is the guide;
+ * scroll is a path, not a conveyor. */
+
+[data-proposal='companion-garden'] {
+	--proposal-sky: #fff6df;
+	--proposal-sky-raised: #fffdf4;
+	--proposal-grass: #e4f2c8;
+	--proposal-leaf: #3f8f5f;
+	--proposal-leaf-deep: #245c3c;
+	--proposal-ink: #26301f;
+	--proposal-ink-soft: #4e5b45;
+	--proposal-muted: #74836a;
+	--proposal-line: #c9d8ae;
+	--proposal-rule: #8aa86f;
+	--proposal-coral: #ff7a59;
+	--proposal-skyblue: #6fb7e8;
+	--proposal-sun: #ffd166;
+	--proposal-soil: #6b4f35;
+
+	--colors-bg-canvas: var(--proposal-sky);
+	--colors-bg-surface: var(--proposal-sky-raised);
+	--colors-bg-subtle: var(--proposal-grass);
+	--colors-bg-accent: var(--proposal-leaf);
+	--colors-bg-inverse: var(--proposal-leaf-deep);
+	--colors-text-default: var(--proposal-ink);
+	--colors-text-muted: var(--proposal-ink-soft);
+	--colors-text-accent: var(--proposal-coral);
+	--colors-text-inverse: #fff8e8;
+	--colors-border-subtle: var(--proposal-line);
+	--colors-border-strong: var(--proposal-rule);
+	--colors-border-focus: var(--proposal-coral);
+
+	--colors-mono-surface-ground: var(--proposal-sky);
+	--colors-mono-surface-sunken: var(--proposal-grass);
+	--colors-mono-surface-raised: var(--proposal-sky-raised);
+	--colors-mono-surface-control: #d9e9b8;
+	--colors-mono-surface-inverse: var(--proposal-leaf-deep);
+	--colors-mono-surface-disabled: #dce8c9;
+	--colors-mono-line-hairline: var(--proposal-line);
+	--colors-mono-line-rule: var(--proposal-rule);
+	--colors-mono-ink-text: var(--proposal-ink);
+	--colors-mono-ink-secondary: var(--proposal-ink-soft);
+	--colors-mono-ink-muted: var(--proposal-muted);
+	--colors-mono-ink-disabled: #9aa88b;
+	--colors-mono-ink-inverse: #fff8e8;
+	--colors-mono-ink-on-colour: #fff8e8;
+	--colors-mono-ink-on-colour-inverse: var(--proposal-ink);
+	--colors-accent-surface: var(--proposal-grass);
+	--colors-accent-interactive: var(--proposal-coral);
+
+	background: var(--proposal-sky);
+	color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+	[data-proposal='companion-garden'] {
+		--proposal-sky: #11180f;
+		--proposal-sky-raised: #182015;
+		--proposal-grass: #20301d;
+		--proposal-leaf: #8fd6a0;
+		--proposal-leaf-deep: #d7f4df;
+		--proposal-ink: #f1ecd8;
+		--proposal-ink-soft: #c4cfb4;
+		--proposal-muted: #93a181;
+		--proposal-line: #38492f;
+		--proposal-rule: #6d8257;
+		--proposal-coral: #ff9a7d;
+		--proposal-skyblue: #8fd0ff;
+		--proposal-sun: #ffd166;
+		--proposal-soil: #d8b58a;
+
+		--colors-bg-canvas: var(--proposal-sky);
+		--colors-bg-surface: var(--proposal-sky-raised);
+		--colors-bg-subtle: var(--proposal-grass);
+		--colors-bg-accent: var(--proposal-leaf);
+		--colors-bg-inverse: var(--proposal-leaf-deep);
+		--colors-text-default: var(--proposal-ink);
+		--colors-text-muted: var(--proposal-ink-soft);
+		--colors-text-accent: var(--proposal-coral);
+		--colors-text-inverse: #142014;
+		--colors-border-subtle: var(--proposal-line);
+		--colors-border-strong: var(--proposal-rule);
+		--colors-border-focus: var(--proposal-coral);
+		--colors-mono-surface-disabled: #27331f;
+		--colors-mono-ink-disabled: #75866b;
+		--colors-mono-ink-on-colour: #142014;
+		--colors-mono-ink-on-colour-inverse: #f1ecd8;
+		color-scheme: dark;
+	}
+}
+
+[data-proposal='companion-garden'] {
+	min-height: 100vh;
+	background-image:
+		radial-gradient(circle at 12% 8%, color-mix(in srgb, var(--proposal-sun) 24%, transparent), transparent 24%),
+		radial-gradient(circle at 88% 18%, color-mix(in srgb, var(--proposal-skyblue) 16%, transparent), transparent 30%),
+		repeating-linear-gradient(90deg, transparent 0 118px, color-mix(in srgb, var(--proposal-rule) 8%, transparent) 118px 119px);
+}
+
+[data-proposal='companion-garden'] ::selection {
+	background: var(--proposal-sun);
+	color: var(--proposal-ink);
+}
+
+[data-proposal='companion-garden'] [data-proposal-nav] {
+	background: color-mix(in srgb, var(--proposal-sky-raised) 90%, transparent);
+	border-block-end: 2px dashed var(--proposal-rule);
+}
+
+[data-proposal='companion-garden'] [data-proposal-nav] a {
+	border-radius: 999px;
+	padding-inline: 0.2rem;
+}
+
+[data-proposal='companion-garden'] [data-proposal-nav] [aria-current='page'] {
+	color: var(--proposal-coral);
+	text-decoration: none;
+	box-shadow: inset 0 -2px 0 var(--proposal-coral);
+}
+
+[data-proposal='companion-garden'] section {
+	position: relative;
+}
+
+[data-proposal='companion-garden'] [data-page-section-content] {
+	position: relative;
+	z-index: 1;
+}
+
+[data-proposal='companion-garden'] section[data-rhythm='hero'],
+[data-proposal='companion-garden'] section[data-hero] {
+	background:
+		radial-gradient(circle at 78% 22%, color-mix(in srgb, var(--proposal-sun) 34%, transparent), transparent 22%),
+		linear-gradient(180deg, color-mix(in srgb, var(--proposal-skyblue) 12%, transparent), transparent 54%),
+		var(--proposal-sky);
+	border-block-end: 2px dashed var(--proposal-rule);
+	overflow: hidden;
+}
+
+[data-proposal='companion-garden'] section[data-rhythm='hero']::before,
+[data-proposal='companion-garden'] section[data-hero]::before {
+	content: '';
+	position: absolute;
+	width: clamp(9rem, 24vw, 18rem);
+	height: clamp(9rem, 24vw, 18rem);
+	right: -6%;
+	top: 12%;
+	border-radius: 58% 42% 55% 45%;
+	background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--proposal-leaf) 26%, transparent), transparent 68%);
+	pointer-events: none;
+}
+
+[data-proposal='companion-garden'] section[data-rhythm='hero']::after,
+[data-proposal='companion-garden'] section[data-hero]::after {
+	content: 'MEADOW / FIELD NOTES';
+	position: absolute;
+	left: clamp(1rem, 5vw, 4rem);
+	bottom: 1rem;
+	font-family: var(--fonts-mono);
+	font-size: 0.72rem;
+	letter-spacing: 0.2em;
+	text-transform: uppercase;
+	color: var(--proposal-leaf-deep);
+	pointer-events: none;
+}
+
+[data-proposal='companion-garden'] section[data-rhythm='body'],
+[data-proposal='companion-garden'] section[data-rhythm='feature'],
+[data-proposal='companion-garden'] section[data-rhythm='closing'] {
+	border-block-start: 2px dashed color-mix(in srgb, var(--proposal-rule) 70%, transparent);
+}
+
+[data-proposal='companion-garden'] section[data-tone='sunken'],
+[data-proposal='companion-garden'] section[data-tone='field.tool'] {
+	background: var(--proposal-grass);
+}
+
+[data-proposal='companion-garden'] section[data-tone='field.design'] {
+	background: color-mix(in srgb, var(--proposal-skyblue) 14%, var(--proposal-sky));
+}
+
+[data-proposal='companion-garden'] section[data-tone='field.code'] {
+	background: color-mix(in srgb, var(--proposal-sun) 14%, var(--proposal-sky));
+}
+
+[data-proposal='companion-garden'] section[data-tone='field.writing'] {
+	background: color-mix(in srgb, var(--proposal-coral) 10%, var(--proposal-sky));
+}
+
+[data-proposal='companion-garden'] section[data-tone='inverse'] {
+	background: var(--proposal-leaf-deep);
+	color: #fff8e8;
+}
+
+[data-proposal='companion-garden'] h1,
+[data-proposal='companion-garden'] h2,
+[data-proposal='companion-garden'] h3 {
+	font-family: var(--fonts-heading);
+	letter-spacing: -0.02em;
+	text-wrap: balance;
+}
+
+[data-proposal='companion-garden'] h1 {
+	font-size: clamp(2.5rem, 6.4vw, 5.6rem);
+	line-height: 0.96;
+}
+
+[data-proposal='companion-garden'] h2 {
+	border-block-start: 0;
+	padding-block-start: 0;
+}
+
+[data-proposal='companion-garden'] [data-section-heading] [data-heading-part='eyebrow'],
+[data-proposal='companion-garden'] [data-hero-eyebrow] {
+	font-family: var(--fonts-mono);
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+	color: var(--proposal-leaf-deep);
+}
+
+[data-proposal='companion-garden'] [data-hero-title-en],
+[data-proposal='companion-garden'] [data-hero-aside-label],
+[data-proposal='companion-garden'] [data-hero-slot-label] {
+	font-family: var(--fonts-mono);
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: var(--proposal-muted);
+}
+
+[data-proposal='companion-garden'] [data-hero-part='copy'] {
+	position: relative;
+}
+
+[data-proposal='companion-garden'] [data-hero-part='copy']::after {
+	content: '';
+	position: absolute;
+	width: 0.8rem;
+	height: 0.8rem;
+	right: -0.4rem;
+	top: 0.4rem;
+	border-radius: 50%;
+	background: var(--proposal-coral);
+	box-shadow: 0.9rem 0.5rem 0 var(--proposal-sun), 1.8rem -0.2rem 0 var(--proposal-skyblue);
+	pointer-events: none;
+}
+
+[data-proposal='companion-garden'] [data-hero-part='rail'],
+[data-proposal='companion-garden'] [data-hero-part='index'],
+[data-proposal='companion-garden'] [data-hero-part='aside'] {
+	border: 2px dashed var(--proposal-rule);
+	border-radius: 24px;
+	padding: clamp(0.9rem, 2.4vw, 1.4rem);
+	background: color-mix(in srgb, var(--proposal-sky-raised) 78%, transparent);
+}
+
+[data-proposal='companion-garden'] [data-hero-part='works'] a,
+[data-proposal='companion-garden'] [data-testid='portfolio-hero-plate'] {
+	background: var(--proposal-sky-raised);
+	border: 2px solid var(--proposal-ink);
+	border-radius: 18px 18px 22px 18px;
+	padding: 0.5rem;
+	box-shadow: 3px 4px 0 color-mix(in srgb, var(--proposal-leaf-deep) 24%, transparent);
+	transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+[data-proposal='companion-garden'] [data-hero-part='works'] a:nth-child(2),
+[data-proposal='companion-garden'] [data-testid='portfolio-hero-plate']:nth-child(2) {
+	transform: rotate(0.6deg);
+}
+
+[data-proposal='companion-garden'] [data-hero-part='works'] a:hover,
+[data-proposal='companion-garden'] [data-testid='portfolio-hero-plate']:hover {
+	transform: translateY(-3px) rotate(-0.5deg);
+	box-shadow: 5px 8px 0 color-mix(in srgb, var(--proposal-coral) 28%, transparent);
+}
+
+[data-proposal='companion-garden'] [data-editorial-index] [data-index-row] {
+	display: grid;
+	grid-template-columns: 2.6rem minmax(0, 1fr);
+	gap: 0.6rem;
+	border-block-end: 1px dashed var(--proposal-line);
+	padding-block: 0.55rem;
+}
+
+[data-proposal='companion-garden'] [data-index-number] {
+	width: 2rem;
+	height: 2rem;
+	border-radius: 50%;
+	display: grid;
+	place-items: center;
+	background: var(--proposal-sun);
+	color: var(--proposal-ink);
+	font-family: var(--fonts-mono);
+	font-size: 0.72rem;
+}
+
+[data-proposal='companion-garden'] [data-index-label] {
+	font-family: var(--fonts-heading);
+	font-size: 1.05rem;
+}
+
+[data-proposal='companion-garden'] [data-index-meta] {
+	grid-column: 2;
+	font-family: var(--fonts-mono);
+	font-size: 0.72rem;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+[data-proposal='companion-garden'] [data-media-frame],
+[data-proposal='companion-garden'] [data-media-frame-canvas] {
+	background: var(--proposal-sky-raised);
+	border: 2px solid var(--proposal-ink);
+	border-radius: 18px 18px 24px 18px;
+	box-shadow: 4px 5px 0 color-mix(in srgb, var(--proposal-soil) 22%, transparent);
+}
+
+[data-proposal='companion-garden'] [data-media-frame-canvas] img,
+[data-proposal='companion-garden'] [data-media-frame-canvas] video {
+	border-radius: 12px;
+	filter: saturate(1.08) contrast(1.02);
+}
+
+[data-proposal='companion-garden'] [data-media-frame-caption] {
+	font-family: var(--fonts-heading);
+	font-style: italic;
+	letter-spacing: 0.02em;
+	color: var(--proposal-ink-soft);
+}
+
+[data-proposal='companion-garden'] article[data-category] {
+	background: var(--proposal-sky-raised);
+	border: 2px solid var(--proposal-ink);
+	border-radius: 22px 22px 28px 20px;
+	box-shadow: 4px 5px 0 color-mix(in srgb, var(--proposal-leaf-deep) 22%, transparent);
+	overflow: visible;
+}
+
+[data-proposal='companion-garden'] article[data-category]::after {
+	content: '';
+	position: absolute;
+	width: 1.1rem;
+	height: 1.1rem;
+	right: 0.8rem;
+	top: -0.55rem;
+	border-radius: 50%;
+	background: var(--proposal-coral);
+	border: 2px solid var(--proposal-sky-raised);
+}
+
+[data-proposal='companion-garden'] [data-testid='selected-work'][data-variant='feature'],
+[data-proposal='companion-garden'] [data-testid='selected-work'][data-variant='series'],
+[data-proposal='companion-garden'] [data-testid='selected-work'][data-variant='plate'] {
+	background: color-mix(in srgb, var(--proposal-sky-raised) 86%, transparent);
+	border: 2px dashed var(--proposal-rule);
+	border-radius: 26px;
+	padding: clamp(0.8rem, 2vw, 1.2rem);
+}
+
+[data-proposal='companion-garden'] [data-testid='selected-work'][data-variant='feature'] {
+	border-style: solid;
+	border-color: var(--proposal-ink);
+}
+
+[data-proposal='companion-garden'] [data-testid='portfolio-archive'] [data-facet] > h3 {
+	font-family: var(--fonts-mono);
+	font-size: 0.8rem;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	color: var(--proposal-leaf-deep);
+	border-block-end: 2px dashed var(--proposal-rule);
+	padding-block-end: 0.45rem;
+}
+
+[data-proposal='companion-garden'] [data-testid='portfolio-archive'] li[data-slug] {
+	display: grid;
+	grid-template-columns: 3rem minmax(0, 1fr);
+	gap: 0.75rem;
+	padding-block: 0.8rem;
+	border-block-end: 1px dashed var(--proposal-line);
+}
+
+[data-proposal='companion-garden'] [data-testid='portfolio-archive'] li[data-slug] > div {
+	grid-column: 2;
+	display: flex;
+	align-items: baseline;
+	gap: 0.6rem;
+	min-width: 0;
+}
+
+[data-proposal='companion-garden'] [data-testid='portfolio-archive'] li[data-slug] > p {
+	grid-column: 2;
+}
+
+[data-proposal='companion-garden'] [data-testid='portfolio-archive'] li[data-slug]:hover {
+	background: color-mix(in srgb, var(--proposal-sun) 18%, transparent);
+}
+
+[data-proposal='companion-garden'] [data-panel='surface'] {
+	background: var(--proposal-sky-raised);
+	border: 2px solid var(--proposal-ink);
+	border-radius: 24px;
+	box-shadow: 4px 5px 0 color-mix(in srgb, var(--proposal-soil) 18%, transparent);
+}
+
+[data-proposal='companion-garden'] [data-record-list] [data-record-row] {
+	border-block-end: 1px dashed var(--proposal-line);
+	padding-block: 0.55rem;
+}
+
+[data-proposal='companion-garden'] [data-record-label] {
+	font-family: var(--fonts-mono);
+	font-size: 0.72rem;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: var(--proposal-leaf-deep);
+}
+
+[data-proposal='companion-garden'] fieldset {
+	border: 2px dashed var(--proposal-rule);
+	border-radius: 22px;
+	background: color-mix(in srgb, var(--proposal-grass) 72%, transparent);
+	padding: 0.9rem;
+}
+
+[data-proposal='companion-garden'] legend {
+	font-family: var(--fonts-mono);
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	color: var(--proposal-leaf-deep);
+}
+
+[data-testid='pet-companion'] {
+	filter: drop-shadow(0 6px 0 color-mix(in srgb, var(--proposal-soil) 18%, transparent));
+}
+
+[data-proposal='companion-garden'] button,
+[data-proposal='companion-garden'] a {
+	transition: background-color 140ms ease, color 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+}
+
+[data-proposal='companion-garden'] a:focus-visible,
+[data-proposal='companion-garden'] button:focus-visible,
+[data-proposal='companion-garden'] [tabindex]:focus-visible {
+	outline: 3px solid var(--proposal-coral);
+	outline-offset: 3px;
+	border-radius: 12px;
+}
+
+[data-proposal='companion-garden'] section[data-rhythm='hero']::before,
+[data-proposal='companion-garden'] section[data-hero]::before {
+	transform: translate3d(calc(var(--proposal-scroll, 0) * 26px), calc(var(--proposal-scroll, 0) * -18px), 0) rotate(calc(var(--proposal-scroll, 0) * 7deg));
+}
+
+[data-proposal='companion-garden'] [data-hero-part='works'],
+[data-proposal='companion-garden'] [data-hero-part='media'],
+[data-proposal='companion-garden'] [data-hero-part='media-band'] {
+	transform: translate3d(0, calc(var(--proposal-scroll, 0) * -14px), 0);
+}
+
+@keyframes proposal-garden-drift {
+	from { transform: translate3d(0, 0, 0) rotate(0deg); }
+	to { transform: translate3d(0, -14px, 0) rotate(4deg); }
+}
+
+[data-proposal='companion-garden'] [data-hero-part='rail']::after,
+[data-proposal='companion-garden'] [data-hero-part='index']::after {
+	content: '';
+	position: absolute;
+	width: 0.7rem;
+	height: 0.7rem;
+	right: 1rem;
+	bottom: 1rem;
+	border-radius: 50%;
+	background: var(--proposal-skyblue);
+	animation: proposal-garden-drift 5s ease-in-out infinite alternate;
+	pointer-events: none;
+}
+
+@media (max-width: 1023px) {
+	[data-proposal='companion-garden'] [data-hero-part='rail'],
+	[data-proposal='companion-garden'] [data-hero-part='index'],
+	[data-proposal='companion-garden'] [data-hero-part='aside'] {
+		border-radius: 20px;
+	}
+
+	[data-proposal='companion-garden'] section[data-rhythm='hero']::before,
+	[data-proposal='companion-garden'] section[data-hero]::before {
+		right: -18%;
+		top: 22%;
+		opacity: 0.75;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-proposal='companion-garden'] *,
+	[data-proposal='companion-garden'] *::before,
+	[data-proposal='companion-garden'] *::after {
+		animation: none !important;
+		transition: none !important;
+	}
+}

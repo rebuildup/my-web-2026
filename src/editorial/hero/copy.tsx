@@ -89,9 +89,14 @@ export function HeroTitle({
 }: HeroTitleProps) {
 	return (
 		<>
-			{eyebrow ? <p className={eyebrowClassName}>{eyebrow}</p> : null}
+			{eyebrow ? (
+				<p data-hero-eyebrow="" className={eyebrowClassName}>
+					{eyebrow}
+				</p>
+			) : null}
 			<h1
 				id={labelledBy}
+				data-hero-title=""
 				className={cx(titleClassName, css({ marginBlockStart: eyebrow ? '4' : '0' }))}
 			>
 				{title}
@@ -103,6 +108,7 @@ export function HeroTitle({
 					// lines (the slash-break Issue #792 fixed for
 					// SectionHeading applies here too).
 					<span
+						data-hero-title-en=""
 						className={
 							titleEnTier === 'display' ? titleEnDisplayClassName : titleEnSubheadClassName
 						}
@@ -138,7 +144,11 @@ const slotLabelClassName = css({
  * protagonist identically.
  */
 export function HeroSlotLabel({ children }: { readonly children: ReactNode }) {
-	return <p className={slotLabelClassName}>{children}</p>;
+	return (
+		<p data-hero-slot-label="" className={slotLabelClassName}>
+			{children}
+		</p>
+	);
 }
 
 export interface HeroCopyProps extends HeroTitleProps {
@@ -172,7 +182,10 @@ export function HeroCopy({
 				titleEnTier={titleEnTier}
 			/>
 			{description ? (
-				<p className={cx(heroLedeClassName, css({ marginBlockStart: titleEn ? '4' : '6' }))}>
+				<p
+					data-hero-lede=""
+					className={cx(heroLedeClassName, css({ marginBlockStart: titleEn ? '4' : '6' }))}
+				>
 					{description}
 				</p>
 			) : null}

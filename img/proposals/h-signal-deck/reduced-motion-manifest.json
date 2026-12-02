@@ -1,0 +1,486 @@
+{
+  "proposal": "h-signal-deck",
+  "capturedAt": "2026-12-02T06:34:30.014Z",
+  "files": [
+    {
+      "route": "index",
+      "path": "/",
+      "viewport": "desktop",
+      "scheme": "light",
+      "status": 200,
+      "firstview": "index--desktop-light-rm-firstview.png"
+    },
+    {
+      "route": "about",
+      "path": "/about",
+      "viewport": "desktop",
+      "scheme": "light",
+      "status": 200,
+      "firstview": "about--desktop-light-rm-firstview.png"
+    },
+    {
+      "route": "now",
+      "path": "/now",
+      "viewport": "desktop",
+      "scheme": "light",
+      "status": 200,
+      "firstview": "now--desktop-light-rm-firstview.png"
+    },
+    {
+      "route": "portfolio",
+      "path": "/portfolio",
+      "viewport": "desktop",
+      "scheme": "light",
+      "status": 200,
+      "firstview": "portfolio--desktop-light-rm-firstview.png"
+    },
+    {
+      "route": "portfolio-my-web-2026",
+      "path": "/portfolio/my-web-2026",
+      "viewport": "desktop",
+      "scheme": "light",
+      "status": 200,
+      "firstview": "portfolio-my-web-2026--desktop-light-rm-firstview.png"
+    },
+    {
+      "route": "stack",
+      "path": "/stack",
+      "viewport": "desktop",
+      "scheme": "light",
+      "status": 200,
+      "firstview": "stack--desktop-light-rm-firstview.png"
+    },
+    {
+      "route": "activity",
+      "path": "/activity",
+      "viewport": "desktop",
+      "scheme": "light",
+      "status": 200,
+      "firstview": "activity--desktop-light-rm-firstview.png"
+    },
+    {
+      "route": "tools",
+      "path": "/tools",
+      "viewport": "desktop",
+      "scheme": "light",
+      "status": 200,
+      "firstview": "tools--desktop-light-rm-firstview.png"
+    },
+    {
+      "route": "tools-color-palette",
+      "path": "/tools/color-palette",
+      "viewport": "desktop",
+      "scheme": "light",
+      "status": 200,
+      "firstview": "tools-color-palette--desktop-light-rm-firstview.png"
+    },
+    {
+      "route": "keyboard",
+      "path": "/keyboard",
+      "viewport": "desktop",
+      "scheme": "light",
+      "status": 200,
+      "firstview": "keyboard--desktop-light-rm-firstview.png"
+    },
+    {
+      "route": "projects-dotfiles",
+      "path": "/projects/dotfiles",
+      "viewport": "desktop",
+      "scheme": "light",
+      "status": 200,
+      "firstview": "projects-dotfiles--desktop-light-rm-firstview.png"
+    },
+    {
+      "route": "contact",
+      "path": "/contact",
+      "viewport": "desktop",
+      "scheme": "light",
+      "status": 200,
+      "firstview": "contact--desktop-light-rm-firstview.png"
+    },
+    {
+      "route": "links",
+      "path": "/links",
+      "viewport": "desktop",
+      "scheme": "light",
+      "status": 200,
+      "firstview": "links--desktop-light-rm-firstview.png"
+    },
+    {
+      "route": "commission",
+      "path": "/commission",
+      "viewport": "desktop",
+      "scheme": "light",
+      "status": 200,
+      "firstview": "commission--desktop-light-rm-firstview.png"
+    },
+    {
+      "route": "design-system",
+      "path": "/design-system",
+      "viewport": "desktop",
+      "scheme": "light",
+      "status": 200,
+      "firstview": "design-system--desktop-light-rm-firstview.png"
+    },
+    {
+      "route": "index",
+      "path": "/",
+      "viewport": "desktop",
+      "scheme": "dark",
+      "status": 200,
+      "firstview": "index--desktop-dark-rm-firstview.png"
+    },
+    {
+      "route": "about",
+      "path": "/about",
+      "viewport": "desktop",
+      "scheme": "dark",
+      "status": 200,
+      "firstview": "about--desktop-dark-rm-firstview.png"
+    },
+    {
+      "route": "now",
+      "path": "/now",
+      "viewport": "desktop",
+      "scheme": "dark",
+      "status": 200,
+      "firstview": "now--desktop-dark-rm-firstview.png"
+    },
+    {
+      "route": "portfolio",
+      "path": "/portfolio",
+      "viewport": "desktop",
+      "scheme": "dark",
+      "status": 200,
+      "firstview": "portfolio--desktop-dark-rm-firstview.png"
+    },
+    {
+      "route": "portfolio-my-web-2026",
+      "path": "/portfolio/my-web-2026",
+      "viewport": "desktop",
+      "scheme": "dark",
+      "status": 200,
+      "firstview": "portfolio-my-web-2026--desktop-dark-rm-firstview.png"
+    },
+    {
+      "route": "stack",
+      "path": "/stack",
+      "viewport": "desktop",
+      "scheme": "dark",
+      "status": 200,
+      "firstview": "stack--desktop-dark-rm-firstview.png"
+    },
+    {
+      "route": "activity",
+      "path": "/activity",
+      "viewport": "desktop",
+      "scheme": "dark",
+      "status": 200,
+      "firstview": "activity--desktop-dark-rm-firstview.png"
+    },
+    {
+      "route": "tools",
+      "path": "/tools",
+      "viewport": "desktop",
+      "scheme": "dark",
+      "status": 200,
+      "firstview": "tools--desktop-dark-rm-firstview.png"
+    },
+    {
+      "route": "tools-color-palette",
+      "path": "/tools/color-palette",
+      "viewport": "desktop",
+      "scheme": "dark",
+      "status": 200,
+      "firstview": "tools-color-palette--desktop-dark-rm-firstview.png"
+    },
+    {
+      "route": "keyboard",
+      "path": "/keyboard",
+      "viewport": "desktop",
+      "scheme": "dark",
+      "status": 200,
+      "firstview": "keyboard--desktop-dark-rm-firstview.png"
+    },
+    {
+      "route": "projects-dotfiles",
+      "path": "/projects/dotfiles",
+      "viewport": "desktop",
+      "scheme": "dark",
+      "status": 200,
+      "firstview": "projects-dotfiles--desktop-dark-rm-firstview.png"
+    },
+    {
+      "route": "contact",
+      "path": "/contact",
+      "viewport": "desktop",
+      "scheme": "dark",
+      "status": 200,
+      "firstview": "contact--desktop-dark-rm-firstview.png"
+    },
+    {
+      "route": "links",
+      "path": "/links",
+      "viewport": "desktop",
+      "scheme": "dark",
+      "status": 200,
+      "firstview": "links--desktop-dark-rm-firstview.png"
+    },
+    {
+      "route": "commission",
+      "path": "/commission",
+      "viewport": "desktop",
+      "scheme": "dark",
+      "status": 200,
+      "firstview": "commission--desktop-dark-rm-firstview.png"
+    },
+    {
+      "route": "design-system",
+      "path": "/design-system",
+      "viewport": "desktop",
+      "scheme": "dark",
+      "status": 200,
+      "firstview": "design-system--desktop-dark-rm-firstview.png"
+    },
+    {
+      "route": "index",
+      "path": "/",
+      "viewport": "mobile",
+      "scheme": "light",
+      "status": 200,
+      "firstview": "index--mobile-light-rm-firstview.png"
+    },
+    {
+      "route": "about",
+      "path": "/about",
+      "viewport": "mobile",
+      "scheme": "light",
+      "status": 200,
+      "firstview": "about--mobile-light-rm-firstview.png"
+    },
+    {
+      "route": "now",
+      "path": "/now",
+      "viewport": "mobile",
+      "scheme": "light",
+      "status": 200,
+      "firstview": "now--mobile-light-rm-firstview.png"
+    },
+    {
+      "route": "portfolio",
+      "path": "/portfolio",
+      "viewport": "mobile",
+      "scheme": "light",
+      "status": 200,
+      "firstview": "portfolio--mobile-light-rm-firstview.png"
+    },
+    {
+      "route": "portfolio-my-web-2026",
+      "path": "/portfolio/my-web-2026",
+      "viewport": "mobile",
+      "scheme": "light",
+      "status": 200,
+      "firstview": "portfolio-my-web-2026--mobile-light-rm-firstview.png"
+    },
+    {
+      "route": "stack",
+      "path": "/stack",
+      "viewport": "mobile",
+      "scheme": "light",
+      "status": 200,
+      "firstview": "stack--mobile-light-rm-firstview.png"
+    },
+    {
+      "route": "activity",
+      "path": "/activity",
+      "viewport": "mobile",
+      "scheme": "light",
+      "status": 200,
+      "firstview": "activity--mobile-light-rm-firstview.png"
+    },
+    {
+      "route": "tools",
+      "path": "/tools",
+      "viewport": "mobile",
+      "scheme": "light",
+      "status": 200,
+      "firstview": "tools--mobile-light-rm-firstview.png"
+    },
+    {
+      "route": "tools-color-palette",
+      "path": "/tools/color-palette",
+      "viewport": "mobile",
+      "scheme": "light",
+      "status": 200,
+      "firstview": "tools-color-palette--mobile-light-rm-firstview.png"
+    },
+    {
+      "route": "keyboard",
+      "path": "/keyboard",
+      "viewport": "mobile",
+      "scheme": "light",
+      "status": 200,
+      "firstview": "keyboard--mobile-light-rm-firstview.png"
+    },
+    {
+      "route": "projects-dotfiles",
+      "path": "/projects/dotfiles",
+      "viewport": "mobile",
+      "scheme": "light",
+      "status": 200,
+      "firstview": "projects-dotfiles--mobile-light-rm-firstview.png"
+    },
+    {
+      "route": "contact",
+      "path": "/contact",
+      "viewport": "mobile",
+      "scheme": "light",
+      "status": 200,
+      "firstview": "contact--mobile-light-rm-firstview.png"
+    },
+    {
+      "route": "links",
+      "path": "/links",
+      "viewport": "mobile",
+      "scheme": "light",
+      "status": 200,
+      "firstview": "links--mobile-light-rm-firstview.png"
+    },
+    {
+      "route": "commission",
+      "path": "/commission",
+      "viewport": "mobile",
+      "scheme": "light",
+      "status": 200,
+      "firstview": "commission--mobile-light-rm-firstview.png"
+    },
+    {
+      "route": "design-system",
+      "path": "/design-system",
+      "viewport": "mobile",
+      "scheme": "light",
+      "status": 200,
+      "firstview": "design-system--mobile-light-rm-firstview.png"
+    },
+    {
+      "route": "index",
+      "path": "/",
+      "viewport": "mobile",
+      "scheme": "dark",
+      "status": 200,
+      "firstview": "index--mobile-dark-rm-firstview.png"
+    },
+    {
+      "route": "about",
+      "path": "/about",
+      "viewport": "mobile",
+      "scheme": "dark",
+      "status": 200,
+      "firstview": "about--mobile-dark-rm-firstview.png"
+    },
+    {
+      "route": "now",
+      "path": "/now",
+      "viewport": "mobile",
+      "scheme": "dark",
+      "status": 200,
+      "firstview": "now--mobile-dark-rm-firstview.png"
+    },
+    {
+      "route": "portfolio",
+      "path": "/portfolio",
+      "viewport": "mobile",
+      "scheme": "dark",
+      "status": 200,
+      "firstview": "portfolio--mobile-dark-rm-firstview.png"
+    },
+    {
+      "route": "portfolio-my-web-2026",
+      "path": "/portfolio/my-web-2026",
+      "viewport": "mobile",
+      "scheme": "dark",
+      "status": 200,
+      "firstview": "portfolio-my-web-2026--mobile-dark-rm-firstview.png"
+    },
+    {
+      "route": "stack",
+      "path": "/stack",
+      "viewport": "mobile",
+      "scheme": "dark",
+      "status": 200,
+      "firstview": "stack--mobile-dark-rm-firstview.png"
+    },
+    {
+      "route": "activity",
+      "path": "/activity",
+      "viewport": "mobile",
+      "scheme": "dark",
+      "status": 200,
+      "firstview": "activity--mobile-dark-rm-firstview.png"
+    },
+    {
+      "route": "tools",
+      "path": "/tools",
+      "viewport": "mobile",
+      "scheme": "dark",
+      "status": 200,
+      "firstview": "tools--mobile-dark-rm-firstview.png"
+    },
+    {
+      "route": "tools-color-palette",
+      "path": "/tools/color-palette",
+      "viewport": "mobile",
+      "scheme": "dark",
+      "status": 200,
+      "firstview": "tools-color-palette--mobile-dark-rm-firstview.png"
+    },
+    {
+      "route": "keyboard",
+      "path": "/keyboard",
+      "viewport": "mobile",
+      "scheme": "dark",
+      "status": 200,
+      "firstview": "keyboard--mobile-dark-rm-firstview.png"
+    },
+    {
+      "route": "projects-dotfiles",
+      "path": "/projects/dotfiles",
+      "viewport": "mobile",
+      "scheme": "dark",
+      "status": 200,
+      "firstview": "projects-dotfiles--mobile-dark-rm-firstview.png"
+    },
+    {
+      "route": "contact",
+      "path": "/contact",
+      "viewport": "mobile",
+      "scheme": "dark",
+      "status": 200,
+      "firstview": "contact--mobile-dark-rm-firstview.png"
+    },
+    {
+      "route": "links",
+      "path": "/links",
+      "viewport": "mobile",
+      "scheme": "dark",
+      "status": 200,
+      "firstview": "links--mobile-dark-rm-firstview.png"
+    },
+    {
+      "route": "commission",
+      "path": "/commission",
+      "viewport": "mobile",
+      "scheme": "dark",
+      "status": 200,
+      "firstview": "commission--mobile-dark-rm-firstview.png"
+    },
+    {
+      "route": "design-system",
+      "path": "/design-system",
+      "viewport": "mobile",
+      "scheme": "dark",
+      "status": 200,
+      "firstview": "design-system--mobile-dark-rm-firstview.png"
+    }
+  ]
+}

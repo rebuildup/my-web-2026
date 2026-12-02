@@ -200,6 +200,7 @@ export function PublicNav({ currentPath }: PublicNavProps = {}) {
 	return (
 		<nav
 			aria-label={NAV_LABEL_TEXT}
+			data-proposal-nav="true"
 			className={css({
 				borderBlockEndWidth: '1px',
 				borderBlockEndColor: 'border.subtle',

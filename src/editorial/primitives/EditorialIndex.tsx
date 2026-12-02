@@ -91,25 +91,31 @@ const metaClassName = css({
 
 export function EditorialIndex({ ariaLabel, items, variant = 'linked' }: EditorialIndexProps) {
 	return (
-		<nav aria-label={ariaLabel}>
-			<ol className={listClassName}>
+		<nav aria-label={ariaLabel} data-editorial-index="">
+			<ol data-editorial-index-list="" className={listClassName}>
 				{items.map((item) => (
-					<li key={item.href ?? item.label} className={rowClassName}>
-						<span className={subjectClassName}>
+					<li key={item.href ?? item.label} data-index-row="" className={rowClassName}>
+						<span data-index-subject="" className={subjectClassName}>
 							{item.number ? (
-								<span aria-hidden="true" className={numberClassName}>
+								<span aria-hidden="true" data-index-number="" className={numberClassName}>
 									{item.number}
 								</span>
 							) : null}
 							{variant === 'linked' && item.href ? (
-								<TextLink href={item.href} className={labelClassName}>
+								<TextLink href={item.href} data-index-label="" className={labelClassName}>
 									{item.label}
 								</TextLink>
 							) : (
-								<span className={labelClassName}>{item.label}</span>
+								<span data-index-label="" className={labelClassName}>
+									{item.label}
+								</span>
 							)}
 						</span>
-						{item.meta ? <span className={metaClassName}>{item.meta}</span> : null}
+						{item.meta ? (
+							<span data-index-meta="" className={metaClassName}>
+								{item.meta}
+							</span>
+						) : null}
 					</li>
 				))}
 			</ol>

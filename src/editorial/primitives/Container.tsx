@@ -9,6 +9,8 @@ export interface ContainerProps {
 	 */
 	as?: ElementType;
 	className?: string;
+	/** Pass-through `data-*` attributes for E2E/integration selectors. */
+	[key: `data-${string}`]: string | number | boolean | undefined;
 }
 
 /**
@@ -23,10 +25,11 @@ export interface ContainerProps {
  * capability grid that needs a wider canvas) define their own
  * max-width and must not use this primitive for that purpose.
  */
-export function Container({ as, children, className }: PropsWithChildren<ContainerProps>) {
+export function Container({ as, children, className, ...rest }: PropsWithChildren<ContainerProps>) {
 	const Tag: ElementType = as ?? 'div';
 	return (
 		<Tag
+			{...rest}
 			className={cx(
 				css({
 					width: '100%',

@@ -120,7 +120,14 @@ export function Panel({
 				: 'ground';
 	const content = tone === 'ground' ? children : <div style={toneRebinds(tone)}>{children}</div>;
 	return (
-		<Tag {...rest} className={cx(panelRecipe({ variant, padding, radius }), className)}>
+		<Tag
+			{...rest}
+			data-panel="surface"
+			data-panel-variant={variant}
+			data-panel-padding={padding}
+			data-panel-radius={radius}
+			className={cx(panelRecipe({ variant, padding, radius }), className)}
+		>
 			{content}
 		</Tag>
 	);

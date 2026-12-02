@@ -94,7 +94,7 @@ export function PageHero({
 	return (
 		<PageSection rhythm="hero" hero="statement" labelledBy={labelledBy}>
 			<Grid template="12" gap="6">
-				<GridItem span={{ base: 12, md: 12, lg: 7 }}>
+				<GridItem span={{ base: 12, md: 12, lg: 7 }} data-hero-part="copy">
 					<HeroCopy
 						labelledBy={labelledBy}
 						eyebrow={eyebrow}
@@ -109,9 +109,14 @@ export function PageHero({
 					<GridItem
 						span={{ base: 12, md: 12, lg: 4 }}
 						start={{ base: 1, lg: 9 }}
+						data-hero-part="aside"
 						className={css({ alignSelf: 'end' })}
 					>
-						{asideLabel ? <p className={asideLabelClassName}>{asideLabel}</p> : null}
+						{asideLabel ? (
+							<p data-hero-aside-label="" className={asideLabelClassName}>
+								{asideLabel}
+							</p>
+						) : null}
 						{aside}
 					</GridItem>
 				) : null}

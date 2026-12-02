@@ -2633,3 +2633,18 @@ v0.21.0 最終視覚受入に向けた微調整。§29.17–§29.21 の情報構
 - 契約検証: `src/http/github-profile/` + `src/http/github-readme-stats/` vitest、`scripts/capture-github-profile-motion.mjs --check`（16/16）、lint / format / typecheck / architecture / contamination。
 
 **承認境界**: 本節の変更は ticket PR 統合と最終候補の再 freeze・リリースゲート再確立までを範囲とし、#1393 の人間による最終視覚受入および PR #1432 の `main` マージ・タグ・正式公開の承認ではない。いずれも未承認のまま維持する。
+
+## 29.23 v0.21.0 最終視覚受入とリリース（2026-12-03、#1393）
+
+§29.22 までの構成（L GAUGE 系統の統一ゲージ・単一プロフィール左＋右側変動情報・Discord 状態の右ヘッダ統合・Rank リング実寸拡大・タイポグラフィラダー・局所アンビエントモーション）に対し、owner が最終候補 `51c20bc719f95fcf8c5dedb6f2fe18ea6a1e868e` の視覚受入を明示承認した（PR #1432 comment `7352983018`、2026-12-03 JST「はい 承認してリリースしましょう」）。
+
+### 受入の範囲
+
+- 承認対象: #1393 最終視覚受入、release PR #1432 の `main` マージ、merge commit `57ae79103e1796f1f5074191476f503d8dfb0efc` への tag `v0.21.0`、GitHub Release 公開。
+- 承認境界の確認: PR head `e0a93407` との差分は #1449 の検証記録 2 ファイルのみ（compare 確認済み）で、実装差分の追加は承認対象外だった。リリース作業中にコード変更は行っていない。
+- 機械的証跡: freeze run 46920707887（`51c20bc7`）success、Phase A attestation/byte comparison PASS、Phase B（tag target `57ae7910`、dispatch run 46938994559 — main push run は GitHub Actions 障害で未発火のため tag commit 自身の dispatch run で代替）byte 完全一致 PASS、step 9 operator gate 全 PASS、prod-smoke（run 46944561898）profile surfaces + camo PASS、本番 `/api/v1/health` `version: "0.21.0"` 確認。
+- 運用受入: ops checkout を `releases/v0.21.0`（tag commit）へ更新、discord-presence 再起動・稼働確認、github-stats / github-activity の手動 publish で snapshot fresh を確認（`docs/verification/release/0.21.0-post-deploy.md`）。
+
+### 結論
+
+#1393 のデザイン受入プロセスは v0.21.0 をもって完了とする。v0.19.0 不合格（§29.2）からの再設計プログラム（§29.3 要求 1–7）は、複数構図案の比較・選定（J INDEX 不合格 → L GAUGE 採用）・実データ全バリアント・実 `<img>` 埋め込み・30fps 連続動画を含むレビューを経て、owner の最終視覚受入に到達した。

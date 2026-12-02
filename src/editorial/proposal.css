@@ -4,8 +4,9 @@
 
 [data-proposal="control-surface"] {
 	--proposal-accent: #67e8f9;
+	--proposal-accent-text: #155e75;
 	--proposal-ink: #101820;
-	--proposal-muted: #52616f;
+	--proposal-muted: #47586a;
 	--proposal-canvas: #eef2f5;
 	--proposal-surface: #f8fafc;
 	--proposal-raised: #ffffff;
@@ -45,7 +46,7 @@
 	--colors-mono-ink-on-colour-inverse: #f2fbff;
 
 	--colors-accent-surface: var(--proposal-subtle);
-	--colors-accent-interactive: var(--proposal-rule);
+	--colors-accent-interactive: var(--proposal-accent-text);
 	background-color: var(--proposal-canvas);
 }
 
@@ -61,6 +62,7 @@
 		--proposal-rule: #48637a;
 		--proposal-inverse: #dff3ff;
 		--proposal-inverse-ink: #0b1420;
+		--proposal-accent-text: #67e8f9;
 		--colors-mono-surface-disabled: #18222d;
 		--colors-mono-ink-muted: #72879a;
 		--colors-mono-ink-disabled: #4f6172;
@@ -228,15 +230,19 @@
 [data-proposal="control-surface"] [data-section-heading="spread"] [data-heading-part="cluster"] {
 	border: 1px solid var(--proposal-rule);
 	border-inline-start: 4px solid var(--proposal-accent);
-	background: var(--proposal-surface);
+	background: var(--colors-bg-canvas);
 	padding: clamp(0.75rem, 2vw, 1.25rem);
 }
 
 [data-proposal="control-surface"] [data-panel] {
 	border: 1px solid var(--proposal-rule);
 	border-radius: 0;
-	background: var(--proposal-surface);
 	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--proposal-line) 70%, transparent);
+}
+
+[data-proposal="control-surface"] [data-panel-variant="surface"],
+[data-proposal="control-surface"] [data-panel-variant="subtle"] {
+	background: var(--proposal-surface);
 }
 
 [data-proposal="control-surface"] [data-panel-variant="inverse"] {
@@ -261,7 +267,7 @@
 }
 
 [data-proposal="control-surface"] [data-index-number] {
-	color: var(--proposal-accent);
+	color: var(--proposal-accent-text);
 	font-family: var(--fonts-mono);
 }
 
@@ -343,4 +349,15 @@
 
 [data-proposal="control-surface"] [data-testid="pet-companion"] {
 	filter: saturate(0.55) contrast(1.08);
+}
+
+/* Field-tone surfaces keep their measured on-colour ink pairing. */
+
+[data-proposal="control-surface"] [data-panel-variant^="field"] [data-media-frame],
+[data-proposal="control-surface"] [data-panel-variant^="field"] [data-record-row],
+[data-proposal="control-surface"] [data-panel-variant^="field"] [data-index-row],
+[data-proposal="control-surface"] section[data-tone^="field"] [data-media-frame],
+[data-proposal="control-surface"] section[data-tone^="field"] [data-record-row],
+[data-proposal="control-surface"] section[data-tone^="field"] [data-index-row] {
+	background: transparent;
 }

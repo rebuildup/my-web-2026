@@ -17,7 +17,10 @@ export interface RecordListProps {
 
 export function RecordList({ className, children }: RecordListProps) {
 	return (
-		<dl className={cx(css({ margin: '0', display: 'flex', flexDirection: 'column' }), className)}>
+		<dl
+			data-record-list=""
+			className={cx(css({ margin: '0', display: 'flex', flexDirection: 'column' }), className)}
+		>
 			{children}
 		</dl>
 	);
@@ -34,6 +37,7 @@ export interface RecordRowProps {
 export function RecordRow({ label, children, className }: RecordRowProps) {
 	return (
 		<div
+			data-record-row=""
 			className={cx(
 				css({
 					display: 'flex',
@@ -48,6 +52,7 @@ export function RecordRow({ label, children, className }: RecordRowProps) {
 			)}
 		>
 			<dt
+				data-record-label=""
 				className={css({
 					flex: '0 0 12rem',
 					maxWidth: '100%',
@@ -57,7 +62,9 @@ export function RecordRow({ label, children, className }: RecordRowProps) {
 			>
 				{label}
 			</dt>
-			<dd className={css({ margin: '0', flex: '1 1 16rem', minWidth: '0' })}>{children}</dd>
+			<dd data-record-value="" className={css({ margin: '0', flex: '1 1 16rem', minWidth: '0' })}>
+				{children}
+			</dd>
 		</div>
 	);
 }

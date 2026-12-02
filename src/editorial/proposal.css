@@ -1,0 +1,280 @@
+/* Proposal F — Festival Grounds / 祭り場.
+ * Scoped visual system only: tokens, chrome and section treatments.
+ * Structure, content and behaviour stay owned by the route components. */
+
+[data-proposal="festival-grounds"] {
+	--proposal-accent: #f59e0b;
+	--proposal-ink: #2b1d12;
+	--proposal-muted: #6d5638;
+	--proposal-canvas: #f7ead2;
+	--proposal-surface: #efe0c4;
+	--proposal-raised: #fff7e8;
+	--proposal-subtle: #e4cfA8;
+	--proposal-line: #c9a76f;
+	--proposal-rule: #8f5f2d;
+	--proposal-inverse: #241407;
+	--proposal-inverse-ink: #ffe8bd;
+
+	--colors-bg-canvas: var(--proposal-canvas);
+	--colors-bg-surface: var(--proposal-raised);
+	--colors-bg-subtle: var(--proposal-subtle);
+	--colors-bg-accent: var(--proposal-inverse);
+	--colors-bg-inverse: var(--proposal-inverse);
+	--colors-text-default: var(--proposal-ink);
+	--colors-text-muted: var(--proposal-muted);
+	--colors-text-accent: var(--proposal-ink);
+	--colors-text-inverse: var(--proposal-inverse-ink);
+	--colors-border-subtle: var(--proposal-line);
+	--colors-border-strong: var(--proposal-rule);
+	--colors-border-focus: #b45309;
+
+	--colors-mono-surface-ground: var(--proposal-canvas);
+	--colors-mono-surface-sunken: var(--proposal-subtle);
+	--colors-mono-surface-raised: var(--proposal-raised);
+	--colors-mono-surface-control: var(--proposal-surface);
+	--colors-mono-surface-inverse: var(--proposal-inverse);
+	--colors-mono-surface-disabled: #e8d3ae;
+	--colors-mono-line-hairline: var(--proposal-line);
+	--colors-mono-line-rule: var(--proposal-rule);
+	--colors-mono-ink-text: var(--proposal-ink);
+	--colors-mono-ink-secondary: var(--proposal-muted);
+	--colors-mono-ink-muted: #7a6244;
+	--colors-mono-ink-disabled: #a68d63;
+	--colors-mono-ink-inverse: var(--proposal-inverse-ink);
+	--colors-mono-ink-on-colour: #241407;
+	--colors-mono-ink-on-colour-inverse: #ffe8bd;
+
+	--colors-accent-surface: var(--proposal-subtle);
+	--colors-accent-interactive: var(--proposal-rule);
+	background-color: var(--proposal-canvas);
+}
+
+@media (prefers-color-scheme: dark) {
+	[data-proposal="festival-grounds"] {
+		--proposal-ink: #f4dfba;
+		--proposal-muted: #c7a06f;
+		--proposal-canvas: #17100a;
+		--proposal-surface: #241a10;
+		--proposal-raised: #2e2114;
+		--proposal-subtle: #0f0a06;
+		--proposal-line: #5c452a;
+		--proposal-rule: #a76b32;
+		--proposal-inverse: #ffd98f;
+		--proposal-inverse-ink: #241407;
+		--colors-mono-surface-disabled: #342619;
+		--colors-mono-ink-muted: #9d7c52;
+		--colors-mono-ink-disabled: #6f5638;
+		--colors-mono-ink-on-colour: #241407;
+		--colors-mono-ink-on-colour-inverse: #ffe8bd;
+		background-color: var(--proposal-canvas);
+	}
+}
+
+[data-proposal="festival-grounds"] [data-proposal-nav] {
+	background-color: color-mix(in srgb, var(--proposal-canvas) 90%, #7a3b12 10%);
+	border-block-end-color: var(--proposal-rule);
+	box-shadow: 0 2px 0 color-mix(in srgb, var(--proposal-accent) 34%, transparent);
+}
+
+[data-proposal="festival-grounds"] [data-proposal-nav] a {
+	font-weight: 700;
+	letter-spacing: 0.01em;
+}
+
+[data-proposal="festival-grounds"] [data-proposal-nav] [aria-current="page"] {
+	text-decoration-color: var(--proposal-accent);
+	text-decoration-thickness: 3px;
+}
+
+[data-proposal="festival-grounds"] section[data-rhythm="hero"],
+[data-proposal="festival-grounds"] section[data-hero] {
+	background-image:
+		radial-gradient(circle at 82% 18%, color-mix(in srgb, var(--proposal-accent) 22%, transparent), transparent 30%),
+		linear-gradient(180deg, color-mix(in srgb, var(--proposal-surface) 78%, transparent), transparent 58%);
+	border-block-end: 2px solid var(--proposal-rule);
+}
+
+[data-proposal="festival-grounds"] section[data-rhythm="hero"]::after,
+[data-proposal="festival-grounds"] section[data-hero]::after {
+	content: "";
+	display: block;
+	height: 6px;
+	margin-block-start: 1rem;
+	background: repeating-linear-gradient(
+		45deg,
+		var(--proposal-accent) 0 8px,
+		var(--proposal-rule) 8px 12px,
+		transparent 12px 20px
+	);
+	opacity: 0.5;
+}
+
+[data-proposal="festival-grounds"] section[data-rhythm="body"],
+[data-proposal="festival-grounds"] section[data-rhythm="feature"],
+[data-proposal="festival-grounds"] section[data-rhythm="closing"] {
+	border-block-start: 1px solid var(--proposal-line);
+}
+
+[data-proposal="festival-grounds"] section[data-tone="sunken"],
+[data-proposal="festival-grounds"] section[data-tone="field.tool"] {
+	background-image: radial-gradient(circle at 12% 20%, color-mix(in srgb, var(--proposal-accent) 12%, transparent), transparent 34%);
+}
+
+[data-proposal="festival-grounds"] section[data-tone="inverse"] {
+	background-image:
+		radial-gradient(circle at 18% 0%, color-mix(in srgb, var(--proposal-accent) 18%, transparent), transparent 28%),
+		linear-gradient(180deg, color-mix(in srgb, #000 12%, transparent), transparent 52%);
+}
+
+[data-proposal="festival-grounds"] h1,
+[data-proposal="festival-grounds"] h2,
+[data-proposal="festival-grounds"] h3 {
+	letter-spacing: -0.02em;
+	text-wrap: balance;
+}
+
+[data-proposal="festival-grounds"] h2 {
+	border-block-start: 3px solid var(--proposal-accent);
+	padding-block-start: 0.7rem;
+}
+
+[data-proposal="festival-grounds"] [data-section="works"] h2,
+[data-proposal="festival-grounds"] [data-section="portfolio"] h2,
+[data-proposal="festival-grounds"] [data-section="explore"] h2 {
+	border-block-start-color: var(--proposal-rule);
+}
+
+[data-proposal="festival-grounds"] footer {
+	border-block-start: 2px solid var(--proposal-rule);
+	background-image: linear-gradient(180deg, transparent, color-mix(in srgb, var(--proposal-subtle) 72%, transparent));
+}
+
+[data-proposal="festival-grounds"] footer > div > div:first-child span[aria-hidden="true"]:last-of-type {
+	color: var(--proposal-accent);
+}
+
+[data-proposal="festival-grounds"] a:focus-visible,
+[data-proposal="festival-grounds"] button:focus-visible,
+[data-proposal="festival-grounds"] [tabindex]:focus-visible {
+	outline-color: #b45309;
+	outline-offset: 3px;
+}
+
+[data-proposal="festival-grounds"] [data-section],
+[data-proposal="festival-grounds"] section {
+	scroll-margin: 5rem 0 0 0;
+}
+
+/* Structure — Festival Grounds reads as a fairground: a gate nav, a
+   poster hero and booth/stall sections that celebrate each exhibit. */
+
+[data-proposal="festival-grounds"] [data-proposal-nav] {
+	border-block-end-width: 3px;
+}
+
+[data-proposal="festival-grounds"] [data-proposal-nav] a {
+	border: 1px solid var(--proposal-rule);
+	border-radius: 999px;
+	padding-inline: 0.75rem;
+}
+
+[data-proposal="festival-grounds"] [data-proposal-nav] [aria-current="page"] {
+	background: var(--proposal-accent);
+	border-color: var(--proposal-ink);
+	color: var(--proposal-ink);
+}
+
+[data-proposal="festival-grounds"] section[data-rhythm="hero"] [data-page-section-content] {
+	min-height: min(64vh, 640px);
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+}
+
+@media (min-width: 1024px) {
+	[data-proposal="festival-grounds"] section[data-rhythm="hero"] [data-grid="12"] > [data-hero-part] {
+		grid-column: 1 / -1;
+	}
+	[data-proposal="festival-grounds"] section[data-rhythm="hero"] [data-grid="12"] > [data-hero-part="copy"],
+	[data-proposal="festival-grounds"] section[data-rhythm="hero"] [data-grid="12"] > [data-hero-part="title"],
+	[data-proposal="festival-grounds"] section[data-rhythm="hero"] [data-grid="12"] > [data-hero-part="lede"] {
+		max-width: 46rem;
+		margin-inline: auto;
+		text-align: center;
+	}
+	[data-proposal="festival-grounds"] section[data-rhythm="hero"] [data-grid="12"] > [data-hero-part="rail"],
+	[data-proposal="festival-grounds"] section[data-rhythm="hero"] [data-grid="12"] > [data-hero-part="aside"],
+	[data-proposal="festival-grounds"] section[data-rhythm="hero"] [data-grid="12"] > [data-hero-part="index"],
+	[data-proposal="festival-grounds"] section[data-rhythm="hero"] [data-grid="12"] > [data-hero-part="focus"],
+	[data-proposal="festival-grounds"] section[data-rhythm="hero"] [data-grid="12"] > [data-hero-part="protagonist"],
+	[data-proposal="festival-grounds"] section[data-rhythm="hero"] [data-grid="12"] > [data-hero-part="media"],
+	[data-proposal="festival-grounds"] section[data-rhythm="hero"] [data-grid="12"] > [data-hero-part="data"] {
+		width: 100%;
+		max-width: 52rem;
+		margin-inline: auto;
+	}
+}
+
+[data-proposal="festival-grounds"] [data-section-heading="spread"] [data-heading-part="cluster"] {
+	background: var(--proposal-accent);
+	color: var(--proposal-ink);
+	padding: clamp(0.75rem, 2vw, 1.25rem);
+	border-radius: 0.75rem;
+	box-shadow: 4px 4px 0 var(--proposal-rule);
+	transform: rotate(-1deg);
+}
+
+[data-proposal="festival-grounds"] [data-panel] {
+	border: 2px solid var(--proposal-rule);
+	border-radius: 1rem;
+	background: var(--proposal-raised);
+	box-shadow: 4px 4px 0 var(--proposal-line);
+}
+
+[data-proposal="festival-grounds"] [data-panel-variant="inverse"] {
+	border-color: var(--proposal-accent);
+}
+
+[data-proposal="festival-grounds"] [data-record-row] {
+	border: 1px solid var(--proposal-line);
+	border-radius: 0.5rem;
+	padding-inline: 0.75rem;
+	background: var(--proposal-surface);
+}
+
+[data-proposal="festival-grounds"] [data-record-label] {
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+[data-proposal="festival-grounds"] [data-index-row] {
+	border: 1px solid var(--proposal-line);
+	border-radius: 0.5rem;
+	padding-inline: 0.75rem;
+	background: var(--proposal-surface);
+}
+
+[data-proposal="festival-grounds"] [data-index-number] {
+	color: var(--proposal-rule);
+	font-weight: 700;
+}
+
+[data-proposal="festival-grounds"] [data-media-frame] {
+	border: 2px solid var(--proposal-rule);
+	border-radius: 0.75rem;
+	background: var(--proposal-raised);
+	padding: 0.5rem;
+	box-shadow: 4px 4px 0 var(--proposal-line);
+}
+
+[data-proposal="festival-grounds"] [data-media-frame-canvas] {
+	border-radius: 0.25rem;
+}
+
+[data-proposal="festival-grounds"] [data-media-frame-caption] {
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--proposal-rule);
+}

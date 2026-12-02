@@ -207,7 +207,7 @@ function RootComponent() {
 				) : null}
 			</head>
 			<body>
-				<RootLayout>
+				<RootLayout proposal={isAdminPath ? undefined : 'festival-grounds'}>
 					<Outlet />
 				</RootLayout>
 				<Scripts />
@@ -226,9 +226,9 @@ function RootComponent() {
 	);
 }
 
-function RootLayout({ children }: { children: ReactNode }) {
+function RootLayout({ children, proposal }: { children: ReactNode; proposal?: string }) {
 	return (
-		<div id="app-root" data-app="my-web-2026">
+		<div id="app-root" data-app="my-web-2026" data-proposal={proposal}>
 			{children}
 		</div>
 	);

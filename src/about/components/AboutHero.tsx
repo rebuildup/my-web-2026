@@ -144,7 +144,7 @@ export function AboutHero({ identity }: { identity: AboutPageData['identity'] })
 		<PageSection rhythm="hero" tone="raised" labelledBy="about-hero-title">
 			<Container>
 				<Grid template="12" gap="6" columnGap={{ base: '4', lg: '6' }}>
-					<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>
+					<GridItem span={{ base: 12, lg: 7 }} data-hero-part="copy" className={css({ minWidth: '0' })}>
 						<p className={eyebrowClassName}>/about · profile</p>
 						{/* The `<h1>` carries the whole name — the JA display
 						    line and the latin line — so a screen reader hears
@@ -173,6 +173,7 @@ export function AboutHero({ identity }: { identity: AboutPageData['identity'] })
 					<GridItem
 						span={{ base: 12, lg: 4 }}
 						start={{ base: 1, lg: 10 }}
+						data-hero-part="index"
 						className={css({ alignSelf: 'end', minWidth: '0' })}
 					>
 						<p className={asideLabelClassName}>Narrative</p>

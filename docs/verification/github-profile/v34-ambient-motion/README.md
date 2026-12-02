@@ -79,3 +79,33 @@
 - **Pass B（§27・§29.20 契約照合）**: 同一本番 D1 比較、状態連動誠実性（Offline `identity = 0px` vs Online live `517px`、`ALL REPOS` のみ光沢、最上位実名 repo + 72h ピークのみ稼働）、XML 妥当性・外側 `<g clip-path>` 厳密クリップ、v33 寸法・Discord 統合・Rank 整合性非退行、`prefers-reduced-motion: reduce` 全 11 class 停止のすべて **PASS**。
 
 ※ 本レビューの `APPROVE` は自律検証の完了条件であり、#1393 の人間視覚受入および #1432 の正式公開の代替ではない。
+
+---
+
+## 6. 着手時 Skill 確認とセッション継続の再検証（2026-12-02）
+
+### 6.1 最新正式公開版の確認と適用判断
+
+- `gh release list --repo rebuildup/aude-skills`: 最新は **v0.15.0**（2026-12-01）。`skills-lock.json` は `debug-execution` を v0.15.0、`resource-efficiency` / `skill-selection` を v0.14.2 で固定済み。v0.15.0 差分の `github-delivery` / `quality-gate` / `sandbox-runtime` は AGENTS.md §10 の意図的 fork であり、blanket sync は禁止のため適用しない。モーション契約に関わる未適用の正式更新は存在しない。
+- `gh release list --repo rebuildup/design-skills`: 最新は **v0.7.1**（2026-11-27）。`motion-audit` / `motion-implement` / `motion-review` / `visual-review` / `reduced-motion-design` / `design-review-routing` / `design-discipline` は v0.7.1 固定。`motion-system` の lock 上の v0.3.0 は、上流 v0.3.0 と v0.7.1 の `SKILL.md` がバイト同一で、ローカル版が `interaction-state` 相互参照のみを削除した AGENTS.md §10 の fork であることを確認し、据置とする。
+
+### 6.2 独立再実行（コマンドと実測結果）
+
+| 検証 | 実行結果 |
+|---|---|
+| `pnpm vitest run src/vendor/github-readme-stats-fast/ src/http/github-profile/ src/http/github-readme-stats/` | **14 files / 180 tests PASS** |
+| `node scripts/capture-github-profile-motion.mjs --check` | **16 variants, 0 failures**（全バリアント `docReduce=0`） |
+| `node scripts/check-reduced-motion.mjs` | **OK**（`ENTRANCE_STYLE` の render-time / self-contained opt-out 両方を確認） |
+| `ffprobe`（比較 3 本＋実 README スクロール 5 本） | 全て H.264 / `r_frame_rate = avg_frame_rate = 30/1`、1280×900（mobile 390×844）の CFR を確認 |
+
+### 6.3 動画フレームの直接目視確認
+
+`ffmpeg` で settled 窓のフレームを抽出し、Profile 帯（800×674px）を画素比較した:
+
+- **案 B**: t=6.4s と t=7.4s の差は **1,765px / 539,200px = 0.327%**。全数値・ラベル・バー長・Rank 到達弧は同一で、`ALL REPOS` バー内部の光沢と Rank 弧上の光沢のみが移動している。
+- **案 C**: t=6.4s と t=8.4s の差は **21,070px = 3.908%**。言語バー・repo バー・Rank 弧が実測値より大幅に短くリセットされており、データ誠実性を損なうことを直接確認した。
+- **案 A**: t=4.5s と t=5.0s の差 25.458% はスクロール継続によるページ位置の移動であり、到達後は画素変化なし（比較レポートの `combinedChangedPx = 0` と整合）。
+
+### 6.4 承認境界
+
+本再検証は自律的な適合確認であり、#1393 の人間による最終視覚受入および PR #1432 の `main` マージ・タグ・正式公開の承認を意味しない。いずれも未承認のまま維持する。

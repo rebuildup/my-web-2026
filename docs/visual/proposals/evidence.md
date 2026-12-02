@@ -62,3 +62,9 @@ pnpm dev:mock   # PORT=<任意> で並行起動可
 - 実行エージェント（SWE-2 Flash Medium）は画像入力非対応のため、`img/proposals/` のスクリーンショットを直接観察する美的批評は**未実施**。成功扱いしない。
 - 実施済みの代替検査: HTTP 200 / overflowX=0（16 route×3案）、DOM hook 出力、機能 parity 計測、contrast「no violations」、LCP/CLS dev 実測、スクロール連動の computed transform 実測、hover/focus/scroll/reduced-motion の静止画証跡。
 - owner または視覚入力可能なレビュアーによる `comparison.md` 記載証跡の実見が AC-08 の残条件。
+
+## DOM geometry 監査（2026-12-02, playwright computed layout）
+
+- 13 route × desktop/mobile × 3案で overflowX / hero part bbox / clipped text を計測（`*-geometry-audit.json`）。
+- 結果: `mobile:/projects/dotfiles` で水平 overflow 66px を3案共通で検出。**原因切り分け済み**: `data-proposal` 属性を除去しても overflow は残るため proposal CSS 由来ではなく baseline（1266v3 系）の既存欠陥。grid track が computed 0px 化し grid item が 440px で viewport をはみ出す。本選定・本番統合時に別途修正が必要（proposal 範囲外のため今回は未修正、3案で同一条件のため比較公平性は維持）。
+- その他 route では overflowX=0、clipped text 高密度なし。hero part の bbox は3案で意図通り異なる配置を確認。

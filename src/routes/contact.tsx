@@ -6,6 +6,7 @@ import { PublicNav } from '../editorial/nav';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
 import { Container } from '../editorial/primitives/Container';
+import { GrainOverlay, ScreeningAttractBand } from '../editorial/screening';
 import { PrivacyNoticeCompact } from '../home/privacy-notice-compact';
 import { getCompactPrivacyNotice } from '../home/privacy/load';
 import { getHomeReactions } from '../home/public';
@@ -82,6 +83,9 @@ function ContactRoute() {
 			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
+			{/* Issue #1266 (proposal J) — Screening Room exit inter-title. */}
+			<ScreeningAttractBand legend="Exit" title="Contact" timecodeSeed={77} />
+			<GrainOverlay />
 			<ContactPage channels={channels} empty={empty} unverifiableCount={unverifiableCount} />
 			<ReactionsWidget data={reactions} />
 			{/* Issue #1298 — the page must close on the contact contract,

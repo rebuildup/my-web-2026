@@ -6,6 +6,9 @@ import { PublicNav } from '../../editorial/nav';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../../editorial/nav/Breadcrumbs.styles';
 import { Container } from '../../editorial/primitives/Container';
+import { PageSection } from '../../editorial/primitives/PageSection';
+import { SectionHeading } from '../../editorial/primitives/SectionHeading';
+import { FilmFrame, ScreeningAttractBand } from '../../editorial/screening';
 import { composeSocialCard } from '../../editorial/social-card';
 import { PrivacyNoticeCompact } from '../../home/privacy-notice-compact';
 import { getCompactPrivacyNotice } from '../../home/privacy/load';
@@ -20,6 +23,7 @@ import {
 	type PortfolioProject,
 } from '../../portfolio/schema';
 import { effectivePortfolioFacets, parsePortfolioView } from '../../portfolio/views';
+import { css } from '../../../styled-system/css';
 
 /** Target key for the portfolio list page reactions. */
 export const PORTFOLIO_REACTIONS_TARGET = 'portfolio-list';
@@ -168,6 +172,11 @@ function PortfolioFacetView() {
 			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
+			{/* Issue #1266 (proposal J) — the Screening Room inter-title:
+			    every public page carries the marquee band under its
+			    navigation. Decorative frame only; the page's own h1
+			    still lives inside `PortfolioList`. */}
+			<ScreeningAttractBand legend="Now showing — Program" title="Portfolio" timecodeSeed={5} />
 			{/* Issue #1136 — the reactions band is a full-bleed row by
 			    itself, so on this route it started at the viewport's left
 			    edge while every other block on the page sits on the
@@ -176,6 +185,12 @@ function PortfolioFacetView() {
 			<Container>
 				<ReactionsWidget data={reactions} />
 			</Container>
+			{/* Issue #1266 (proposal J) — the "予告編集" reel: the first
+			    page's covers as film frames. It is a teaser strip, not a
+			    second catalogue — every frame links into the detail
+			    route and the full index below stays the enumeration
+			    owner. Rows without a resolvable cover are skipped. */}
+			<AttractReel projects={initialPage.projects} />
 			<PortfolioList
 				initialPage={initialPage}
 				activeFacets={activeFacets}
@@ -192,6 +207,77 @@ function PortfolioFacetView() {
 			    instead, where the reader finishes. */}
 			<PrivacyNoticeCompact {...privacyNotice} />
 		</>
+	);
+}
+
+/**
+ * The "予告編集 / Trailers" reel (Issue #1266, proposal J): up to six
+ * first-page covers rendered as `FilmFrame`s in a horizontal
+ * scroll-snap strip. Each frame is a real link to the work's detail
+ * page; a project whose media resolves no public URL is skipped —
+ * the reel never paints a broken frame.
+ */
+function AttractReel({ projects }: { projects: readonly PortfolioProject[] }) {
+	const items = projects
+		.map((project) => {
+			const media = project.media.find((m) => m.isCover) ?? project.media[0];
+			if (!media?.url) return null;
+			return {
+				slug: project.slug,
+				title: project.title,
+				alt: media.alt || project.title,
+				url: media.url,
+				width: media.width,
+				height: media.height,
+			};
+		})
+		.filter((item) => item !== null)
+		.slice(0, 6);
+	if (items.length === 0) return null;
+	return (
+		<PageSection labelledBy="attract-reel-heading" name="attract-reel">
+			<SectionHeading
+				id="attract-reel-heading"
+				eyebrow="Coming attractions"
+				title="予告編集"
+				titleEn="Trailers"
+				description="公開ページの表紙をフィルムコマに焼き付けた予告編リール。各コマから作品の詳細へ。"
+			/>
+			<ul
+				className={css({
+					display: 'flex',
+					gap: '4',
+					overflowX: 'auto',
+					scrollSnapType: 'x mandatory',
+					paddingBlockEnd: '2',
+					listStyle: 'none',
+					margin: '0',
+					paddingInline: '0',
+				})}
+			>
+				{items.map((item, index) => (
+					<li
+						key={item.slug}
+						className={css({
+							flexShrink: '0',
+							width: { base: '120px', sm: '140px' },
+							scrollSnapAlign: 'start',
+							scrollSnapStop: 'always',
+						})}
+					>
+						<FilmFrame
+							src={item.url}
+							alt={item.alt}
+							width={item.width}
+							height={item.height}
+							timecodeSeed={index * 19 + 5}
+							aspectRatio="2 / 3"
+							href={`/portfolio/${item.slug}`}
+						/>
+					</li>
+				))}
+			</ul>
+		</PageSection>
 	);
 }
 

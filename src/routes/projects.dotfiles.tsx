@@ -4,6 +4,7 @@ import { PublicNav } from '../editorial/nav';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
 import { Container } from '../editorial/primitives/Container';
+import { GrainOverlay, ScreeningAttractBand } from '../editorial/screening';
 import { PrivacyNoticeCompact } from '../home/privacy-notice-compact';
 import { getCompactPrivacyNotice } from '../home/privacy/load';
 import { getHomeReactions } from '../home/public';
@@ -65,6 +66,9 @@ function ProjectsDotfilesRoute() {
 			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
+			{/* Issue #1266 (proposal J) — Screening Room archive inter-title. */}
+			<ScreeningAttractBand legend="Archive — Project" title="Dotfiles" timecodeSeed={88} />
+			<GrainOverlay />
 			<DotfilesIntroductionPage view={view} />
 			<ReactionsWidget data={reactions} />
 			{/* Issue #1298 — same closing treatment as /contact and

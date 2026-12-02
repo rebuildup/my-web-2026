@@ -5,6 +5,7 @@ import { personFactsFromAbout } from '../about/structured-data';
 import { PublicNav } from '../editorial/nav';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
+import { GrainOverlay, ScreeningAttractBand } from '../editorial/screening';
 import { composeSocialCard } from '../editorial/social-card';
 import { PersonJsonLd } from '../editorial/structured-data';
 import { PrivacyNoticeCompact } from '../home/privacy-notice-compact';
@@ -121,6 +122,9 @@ function AboutRoute() {
 			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
+			{/* Issue #1266 (proposal J) — Screening Room lobby inter-title. */}
+			<ScreeningAttractBand legend="Lobby" title="About" timecodeSeed={13} />
+			<GrainOverlay />
 			<PersonJsonLd facts={personFactsFromAbout(data)} />
 			<AboutPage
 				data={data}

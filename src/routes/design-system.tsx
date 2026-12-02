@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { PublicNav } from '../editorial/nav';
+import { GrainOverlay, ScreeningAttractBand } from '../editorial/screening';
 import { DesignSystemPage } from './design-system/DesignSystemPage';
 import { getDesignSystemTokenData } from './design-system/tokens';
 
@@ -68,6 +69,9 @@ function DesignSystemRoute() {
 	return (
 		<>
 			<PublicNav />
+			{/* Issue #1266 (proposal J) — Screening Room workshop inter-title. */}
+			<ScreeningAttractBand legend="Workshop — Specs" title="Design system" timecodeSeed={97} />
+			<GrainOverlay />
 			<DesignSystemPage tokenData={tokenData} />
 		</>
 	);

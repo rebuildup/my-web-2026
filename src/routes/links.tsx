@@ -4,6 +4,7 @@ import { ABOUT_LINK_GROUPS } from '../about/links';
 import { PublicNav } from '../editorial/nav';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
+import { GrainOverlay, ScreeningAttractBand } from '../editorial/screening';
 
 /**
  * `/links` — verified external-link inventory (Issue #390).
@@ -55,6 +56,9 @@ function LinksRoute() {
 			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
+			{/* Issue #1266 (proposal J) — Screening Room directory inter-title. */}
+			<ScreeningAttractBand legend="Directory" title="Links" timecodeSeed={61} />
+			<GrainOverlay />
 			<LinksPage groups={ABOUT_LINK_GROUPS} />
 		</>
 	);

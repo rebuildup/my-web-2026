@@ -9,6 +9,7 @@ import { PageSection } from '../editorial/primitives/PageSection';
 import { SectionHeading } from '../editorial/primitives/SectionHeading';
 import { TextLink } from '../editorial/primitives/TextLink';
 import { ARROW_FORWARD_PATH } from '../editorial/primitives/material-symbol-paths';
+import { GrainOverlay, ScreeningAttractBand } from '../editorial/screening';
 import { GITHUB_PROJECT_ID_PREFIX } from '../home/activity/snapshot';
 import { CurrentProjects, currentProjectsSummary } from '../home/current/CurrentProjects';
 import type { CurrentProjectRecord } from '../home/current/types';
@@ -107,6 +108,9 @@ function NowRoute() {
 			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
+			{/* Issue #1266 (proposal J) — Screening Room inter-title. */}
+			<ScreeningAttractBand legend="Now showing — Live" title="Now" timecodeSeed={21} />
+			<GrainOverlay />
 			{/* Issue #1185 — `/now` is an ENTRY surface and it had no `<h1>`:
 			    the page's only heading was the current-projects section's
 			    `<h2>`. Issue #1340 — the entry is now `NowHero`: the page

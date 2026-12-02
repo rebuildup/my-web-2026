@@ -18,11 +18,13 @@ export {
 } from './film';
 export type { FilmFrameProps } from './film';
 export {
+	ScreeningAttractBand,
 	ScreeningLegend,
 	ScreeningMasthead,
 	ScreeningPageHeader,
 } from './chrome';
 export type {
+	ScreeningAttractBandProps,
 	ScreeningMastheadProps,
 	ScreeningPageHeaderProps,
 } from './chrome';

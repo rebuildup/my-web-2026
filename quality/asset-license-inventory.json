@@ -931,6 +931,53 @@
 			"publication": "published",
 			"ownerConfirmation": "unconfirmed",
 			"externalHosts": []
+		},
+		{
+			"id": "screening-room-decor",
+			"kind": "image",
+			"title": "Screening Room 装飾 SVG（film grain / sprocket tile / changeover）",
+			"summary": "Issue #1266（proposal J）の cinema 世界装飾 3 点。public/v2/j/grain.svg は feTurbulence のモノクロノイズタイル、sprocket-tile.svg はフィルム穴タイル、changeover.svg はチェンジオーバーのキューマーク。いずれもこのリポジトリで手書きした SVG で、外部素材・生成モデル・フォントの同梱はない。",
+			"covers": ["public/v2/j/**"],
+			"publicPaths": ["/v2/j/grain.svg", "/v2/j/sprocket-tile.svg", "/v2/j/changeover.svg"],
+			"origin": "repository-authored",
+			"rightsHolder": "rebuildup",
+			"license": {
+				"spdx": "MIT",
+				"redistribution": "bundled",
+				"attributionRequired": false,
+				"attributionText": null,
+				"attributionDeliveredAt": null,
+				"conditions": [
+					"手書き SVG のみ。外部素材・生成物・フォントは含まない。",
+					"リポジトリ LICENSE（MIT）が適用される。"
+				]
+			},
+			"verification": {
+				"method": "repository-evidence",
+				"checkedOn": "2026-12-02",
+				"note": "3 ファイルは public/v2/j/ 配下のこのリポジトリ内ファイルで、外部ホストへの参照はない。"
+			},
+			"evidence": [
+				{
+					"kind": "repository-file",
+					"path": "LICENSE"
+				},
+				{
+					"kind": "repository-file",
+					"path": "public/v2/j/grain.svg"
+				},
+				{
+					"kind": "repository-file",
+					"path": "public/v2/j/sprocket-tile.svg"
+				},
+				{
+					"kind": "repository-file",
+					"path": "public/v2/j/changeover.svg"
+				}
+			],
+			"publication": "published",
+			"ownerConfirmation": "unconfirmed",
+			"externalHosts": []
 		}
 	]
 }

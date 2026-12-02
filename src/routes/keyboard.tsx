@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { PublicNav } from '../editorial/nav';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
+import { GrainOverlay, ScreeningAttractBand } from '../editorial/screening';
 import { composeSocialCard } from '../editorial/social-card';
 import { KEYBOARD_SOURCES, loadKeyboardPage } from '../keyboard';
 import { KeyboardPage } from '../keyboard/components';
@@ -58,6 +59,9 @@ function KeyboardRoute() {
 			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
+			{/* Issue #1266 (proposal J) — Screening Room workshop inter-title. */}
+			<ScreeningAttractBand legend="Workshop" title="Keyboard" timecodeSeed={55} />
+			<GrainOverlay />
 			<KeyboardPage data={data} />
 		</>
 	);

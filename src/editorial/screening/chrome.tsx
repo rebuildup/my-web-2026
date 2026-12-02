@@ -232,6 +232,105 @@ export function ScreeningPageHeader({
 	);
 }
 
+export interface ScreeningAttractBandProps {
+	/** Marquee legend — e.g. 'NOW SHOWING', 'PREVIEW ROOM'. */
+	legend: string;
+	/** Optional secondary line — e.g. the work's title. Real text. */
+	title?: ReactNode;
+	/** Deterministic timecode seed for the right-hand chip. */
+	timecodeSeed?: number;
+	/** Optional slot between legend and timecode (links, badges). */
+	children?: ReactNode;
+	className?: string;
+}
+
+/**
+ * ScreeningAttractBand — the inter-title every Screening Room page
+ * carries under its navigation: an inverse marquee strip edged by
+ * film perforations, a "now showing" legend, an optional title line
+ * and a timecode. It is intentionally NOT a heading — the page's own
+ * `<h1>` lives in its content — so it can sit on any route without
+ * touching the heading contract. The perforations, the changeover
+ * mark and the timecode are decorative (`aria-hidden`); the legend
+ * and title are real text.
+ */
+export function ScreeningAttractBand({
+	legend,
+	title,
+	timecodeSeed = 0,
+	children,
+	className,
+}: ScreeningAttractBandProps) {
+	return (
+		<div
+			className={cx(
+				css({
+					display: 'flex',
+					alignItems: 'center',
+					justifyContent: 'space-between',
+					gap: '4',
+					paddingBlock: '2',
+					paddingInline: { base: '4', lg: '10' },
+					backgroundColor: 'bg.inverse',
+					color: 'text.inverse',
+					flexWrap: 'wrap',
+				}),
+				className,
+			)}
+		>
+			<div
+				className={css({
+					display: 'flex',
+					alignItems: 'baseline',
+					gap: '4',
+					minWidth: '0',
+					flexWrap: 'wrap',
+				})}
+			>
+				<span
+					className={css({
+						fontFamily: 'mono',
+						fontSize: 'xs',
+						letterSpacing: '0.18em',
+						textTransform: 'uppercase',
+						color: { base: 'warning.500', _dark: 'warning.700' },
+						whiteSpace: 'nowrap',
+					})}
+				>
+					{legend}
+				</span>
+				{title ? (
+					<span
+						className={css({
+							fontFamily: 'sans',
+							fontSize: 'sm',
+							fontWeight: '600',
+							color: 'text.inverse',
+							textWrap: 'balance',
+							minWidth: '0',
+						})}
+					>
+						{title}
+					</span>
+				) : null}
+				{children}
+			</div>
+			<div className={css({ display: 'flex', alignItems: 'center', gap: '4' })}>
+				<img
+					src="/v2/j/changeover.svg"
+					alt=""
+					aria-hidden="true"
+					width={18}
+					height={18}
+					loading="lazy"
+					decoding="async"
+				/>
+				<TimecodeChip seed={timecodeSeed} />
+			</div>
+		</div>
+	);
+}
+
 /**
  * A quiet on-light variant of the masthead legend used inside page
  * bodies — the "coming attractions" line. Decorative mono caps.

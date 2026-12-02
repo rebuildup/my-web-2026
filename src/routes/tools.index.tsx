@@ -36,6 +36,7 @@ import {
 	noteSansMdPlain,
 	pageTitleFlush,
 } from '../editorial/primitives/shared-styles';
+import { GrainOverlay, ScreeningAttractBand } from '../editorial/screening';
 import { PrivacyNoticeCompact } from '../home/privacy-notice-compact';
 import { getCompactPrivacyNotice } from '../home/privacy/load';
 import { getHomeReactions } from '../home/public';
@@ -506,6 +507,15 @@ function ToolsIndexRoute() {
 			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
+			{/* Issue #1266 (proposal J) — the Screening Room inter-title:
+			    the tools index is the "preview room" of the cinema
+			    world. The band is decorative chrome; the page's own h1
+			    still lives in the hero section below. `/tools/<slug>`
+			    embed shells deliberately carry NO chrome (owner decision
+			    2026-11-05, Issue #911), so the world stops at this
+			    index. */}
+			<ScreeningAttractBand legend="Preview room" title="Tools" timecodeSeed={8} />
+			<GrainOverlay />
 			{/* Issue #1341 — media-band hero (hero-protagonist vocabulary
 			    §3.2/§3.4): the page's protagonist is the tool catalogue's
 			    own media, so the entry leads with a band of the real

@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { PublicNav } from '../editorial/nav';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
+import { GrainOverlay, ScreeningAttractBand } from '../editorial/screening';
 import { StackPage } from './stack/StackPage';
 import { getStackPageData } from './stack/load';
 
@@ -60,6 +61,9 @@ function StackRoute() {
 			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
+			{/* Issue #1266 (proposal J) — Screening Room archive inter-title. */}
+			<ScreeningAttractBand legend="Archive — Projection booth" title="Stack" timecodeSeed={34} />
+			<GrainOverlay />
 			<StackPage data={data} />
 		</>
 	);

@@ -4,6 +4,7 @@ import { personFactsFromAbout } from '../../about/structured-data';
 import { PublicNav } from '../../editorial/nav';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../../editorial/nav/Breadcrumbs.styles';
+import { ScreeningAttractBand } from '../../editorial/screening';
 import { composeSocialCard } from '../../editorial/social-card';
 import { CreativeWorkJsonLd } from '../../editorial/structured-data';
 import { PortfolioDetail } from '../../portfolio/components';
@@ -98,6 +99,15 @@ function DetailRoute() {
 			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
+			{/* Issue #1266 (proposal J) — the Screening Room inter-title:
+			    the work's own marquee. The seed is a stable hash of the
+			    slug so every screening of the same print carries the
+			    same timecode. */}
+			<ScreeningAttractBand
+				legend="Now showing"
+				title={project.title}
+				timecodeSeed={slugSeed(project.slug)}
+			/>
 			<CreativeWorkJsonLd
 				facts={creativeWorkFactsFromProject(project)}
 				author={personFactsFromAbout(ABOUT_DATA)}
@@ -105,6 +115,17 @@ function DetailRoute() {
 			<PortfolioDetail project={project} adjacent={adjacent} />
 		</>
 	);
+}
+
+/**
+ * Deterministic timecode seed for the attract band (Issue #1266):
+ * a tiny FNV-ish fold over the slug characters — stable across
+ * renders, distinct enough that two works rarely share a chip.
+ */
+function slugSeed(slug: string): number {
+	let hash = 0;
+	for (const ch of slug) hash = (hash * 31 + ch.charCodeAt(0)) % 997;
+	return hash + 3;
 }
 
 /**

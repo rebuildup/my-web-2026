@@ -27,6 +27,19 @@
 - `typecheck` / `css:check` / `biome lint` / `a11y:reduced-motion:check`: 3 worktree pass
 - DOM hook: `data-proposal` / `data-hero-part` / `data-grid` が SSR HTML に出力されることを curl/playwright で確認
 
+## 機能 parity 実測（2026-12-02, playwright）
+
+以下 6 route で 3 案の DOM 計測値が完全一致: nav link 数、iframe 数、button 数。
+
+| route | navLinks | iframes | buttons |
+| --- | --- | --- | --- |
+| / | 7 | 0 | 13 |
+| /portfolio | 14 | 0 | 22 |
+| /tools | 14 | 0 | 14 |
+| /tools/color-palette | 0 | 1 | 2 |
+| /contact | 14 | 0 | 14 |
+| /now | 14 | 0 | 3 |
+
 ## 未検証（残リスク）
 
 - 動的ルートの全データ網羅（portfolio detail は代表2件のみ smoke）

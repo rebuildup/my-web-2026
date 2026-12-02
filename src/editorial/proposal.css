@@ -361,3 +361,12 @@
 [data-proposal="control-surface"] section[data-tone^="field"] [data-index-row] {
 	background: transparent;
 }
+
+/* Material — the hero evidence rail carries the owner's real work
+   covers. Control Surface reads them as instrument feeds: cool,
+   desaturated, high-key so the plates sit inside the console
+   grammar instead of shouting like marketing thumbnails. */
+
+[data-proposal="control-surface"] [data-testid="home-hero-work"] img {
+	filter: saturate(0.55) contrast(1.06) brightness(1.02);
+}

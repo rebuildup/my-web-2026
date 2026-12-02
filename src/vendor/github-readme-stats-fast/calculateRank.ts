@@ -87,8 +87,11 @@ export function calculateRank({
 			FOLLOWERS_WEIGHT * logNormalCdf(followers / FOLLOWERS_MEDIAN)) /
 			TOTAL_WEIGHT;
 
-	const percentile = Math.round(rank * 1000) / 10;
-	const level = LEVELS[THRESHOLDS.findIndex((t) => rank * 100 <= t)] ?? 'C';
+	// Issue #1435: return the exact unrounded upstream percentile (`rank * 100`)
+	// so threshold classification and gauge arc geometry never suffer double
+	// rounding; display surfaces own 1-decimal formatting (`toFixed(1)`).
+	const percentile = rank * 100;
+	const level = LEVELS[THRESHOLDS.findIndex((t) => percentile <= t)] ?? 'C';
 
 	return {
 		level,

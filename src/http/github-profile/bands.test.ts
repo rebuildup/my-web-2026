@@ -259,26 +259,32 @@ describe('renderBand1Svg', () => {
 		expect(mob).not.toContain('streak');
 	});
 
-	it('composes one unified person left with right activity and auxiliary stats (§29.17 C3)', () => {
+	it('composes one unified person left with integrated Discord activity header and aux stats right (§29.19)', () => {
 		const svg = renderBand1Svg(band1());
-		// Single unified person — no peer service heads, no duplicated Discord
-		// profile name, no boxed Discord card panel
+		// Single unified person — no peer GITHUB head, no duplicated samuido
+		// handle, no boxed Discord panel, no duplicate inline pill badge next to handle
 		expect(svg).not.toContain('>GITHUB<');
-		expect(svg).not.toContain('>DISCORD<');
 		expect(svg).not.toContain('samuido');
+		expect(svg).not.toContain('rx="11.0"');
 		expect(svg).toContain('rebuildup');
 		expect(svg).toMatch(/font-size="30"[^>]*>rebuildup<\/text>/);
-		// Compact inline Discord presence badge on the left identity
+		// Right activity header integrates Discord Clyde mark + DISCORD + status + independent sync stamp
 		expect(svg).toContain('fill="#7983f5"'); // dark-theme Discord Clyde mark
-		expect(svg).toContain('>Online</text>');
-		// Right side carries dynamic ACTIVITY + non-duplicating auxiliary stats
-		expect(svg).toContain('>ACTIVITY</text>');
+		expect(svg).toContain('>DISCORD</text>');
+		expect(plain(svg)).toContain('· Online');
+		// Right bottom carries non-duplicating auxiliary stats with full scope & period
 		expect(plain(svg)).toContain('owned repos');
 		expect(plain(svg)).toContain('followers');
 		expect(plain(svg)).toContain('reviews (1y)');
+		// Mobile keeps identical period & scope labels (never drops owned / (1y))
+		const mob = renderBand1Svg(band1({ mobile: true }));
+		expect(mob).not.toContain('rx="10.5"');
+		expect(plain(mob)).toContain('owned repos');
+		expect(plain(mob)).toContain('followers');
+		expect(plain(mob)).toContain('reviews (1y)');
 		// Each source carries its own independent freshness stamp
 		expect(plain(svg)).toContain('GitHub synced Nov 24 · 22:00 JST'); // github observedAt 13:00Z
-		expect(plain(svg)).toContain('Discord synced Nov 24 · 22:30 JST'); // presence 13:30Z
+		expect(plain(svg)).toContain('Synced Nov 24 · 22:30 JST'); // presence 13:30Z
 	});
 
 	it('keeps fixed height across all Discord states, long tokens, and multi-activity (§29.17)', () => {
@@ -371,17 +377,21 @@ describe('renderBand1Svg', () => {
 		expect(plain(multiSvg)).toContain('Shipping profile update');
 		expect(plain(multiSvg)).toContain('+1 more');
 
-		// Offline, Idle, DND, and Unobserved badges stay honestly distinct
+		// Offline, Idle, DND, and Unobserved states stay honestly distinct without repeating status words
 		const idleSvg = renderBand1Svg(band1({ model: { ...BASE_MODEL, discord: states[4] } }));
-		expect(idleSvg).toContain('>Idle</text>');
+		expect(plain(idleSvg)).toContain('· Idle');
 		const dndSvg = renderBand1Svg(band1({ model: { ...BASE_MODEL, discord: states[5] } }));
-		expect(dndSvg).toContain('>DND</text>');
+		expect(plain(dndSvg)).toContain('· DND');
 		const offSvg = renderBand1Svg(band1({ model: { ...BASE_MODEL, discord: states[6] } }));
-		expect(offSvg).toContain('>Offline</text>');
-		expect(plain(offSvg)).toContain('Offline · no live activity');
+		expect(plain(offSvg)).toContain('· Offline');
+		expect(plain(offSvg)).toContain('No live activity');
+		expect(plain(offSvg)).not.toContain('Offline · no live activity');
 		const staleSvg = renderBand1Svg(band1({ model: { ...BASE_MODEL, discord: states[7] } }));
-		expect(staleSvg).toContain('>Unobserved</text>');
+		expect(plain(staleSvg)).toContain('· Unobserved');
 		expect(plain(staleSvg)).toContain('Activity not observed');
+		const unavailSvg = renderBand1Svg(band1({ model: { ...BASE_MODEL, discord: states[8] } }));
+		expect(plain(unavailSvg)).toContain('· Unobserved');
+		expect(plain(unavailSvg)).toContain('Never synced');
 	});
 
 	it('keeps the compat /profile composition intact by default', () => {
@@ -632,14 +642,22 @@ describe('visual anatomy (§29.15 unified sans instruments + icons)', () => {
 		expect(svg).toMatch(/<text[^>]*>days<\/text>/);
 		expect(svg).toMatch(/font-size="50"[^>]*>35,239<\/text>/);
 		expect(svg).toContain('all time');
-		// Dedicated enlarged GITHUB RANK instrument (§29.17 C8/C9) —
-		// ring itself enlarged to r=37 (desktop) / r=28 (mobile) with
-		// dedicated rankGrade inside and concise context beside it.
+		// Dedicated enlarged GITHUB RANK instrument (§29.17–§29.19) —
+		// ring itself enlarged to r=37 (desktop) / r=28 (mobile), honest
+		// mixed-window label ('weighted standing', never false 'all-time').
 		expect(svg).toContain('class="gp-drawarc"');
 		expect(svg).toContain('r="37"');
 		expect(svg).toMatch(/font-size="26"[^>]*>B\+<\/text>/);
 		expect(plain(svg)).toContain('Top 45.2%');
-		expect(plain(svg)).toContain('all-time GitHub');
+		expect(plain(svg)).toContain('weighted standing');
+		expect(plain(svg)).not.toContain('all-time GitHub');
+		// Display layer owns 1-decimal rounding for raw unrounded percentile floats
+		const rawRankSvg = renderVitalsSvg({
+			theme: 'dark',
+			mobile: false,
+			stats: { ...FULL_STATS, rankLevel: 'A+', rankPercentile: 10.03197 },
+		});
+		expect(plain(rawRankSvg)).toContain('Top 10.0%');
 		// share meter binds numerator + denominator + unit (§29.13 R3)
 		expect(plain(svg)).toContain('18,410 last year · 52.2% of all-time');
 		// streak meter denominator is the account's own longest streak
@@ -660,7 +678,8 @@ describe('visual anatomy (§29.15 unified sans instruments + icons)', () => {
 		expect(mob).toMatch(/font-size="22"[^>]*>B\+<\/text>/);
 		expect(plain(mob)).toContain('GITHUB RANK');
 		expect(plain(mob)).toContain('Top 45.2%');
-		expect(plain(mob)).toContain('all-time GitHub');
+		expect(plain(mob)).toContain('weighted standing');
+		expect(plain(mob)).not.toContain('all-time GitHub');
 		expect(mob).toContain('>128</text>');
 		expect(mob).toContain('>stars owned</text>');
 		expect(mob).toContain('>48,120</text>');

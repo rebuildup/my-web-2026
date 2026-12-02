@@ -144,9 +144,10 @@ export function calculateRankLegacy({
 			FOLLOWERS_WEIGHT * logNormalCdf(followers / FOLLOWERS_MEDIAN)) /
 			TOTAL_WEIGHT;
 
-	const level = LEVELS[THRESHOLDS.findIndex((t) => rank * 100 <= t)];
+	const percentile = rank * 100;
+	const level = LEVELS[THRESHOLDS.findIndex((t) => percentile <= t)] ?? 'C';
 
-	return { level, percentile: Math.round(rank * 1000) / 10 };
+	return { level, percentile };
 }
 
 // ---------------------------------------------------------------------------

@@ -1268,6 +1268,20 @@ github-profile-summary-cards）の調査と自前プローブの実測を経て�
   （opacity・transform ともに中間フレームを確認）。
   外部 CSS・JS・外部参照は不要で、Camo は byte をそのまま
   proxy するため `<style>` は剥がれない。
+- **実 GitHub README 閲覧時の視認可能性（2026-12-02 追加実測、#1435 / §29.19）**:
+  `gh api markdown` および実 `https://github.com/rebuildup` への Chromium
+  実測により、(1) GitHub の GFM sanitizer が `<img loading="lazy">` を除去し
+  全 README 画像が eager load されること、(2) 現行 README では `Selected work`
+  の下にある Profile 4 surface が初期ビューポート外（desktop `top=992–1499px` /
+  mobile `top=1573–2093px`）から開始すること、(3) Blink はオフスクリーン画像の
+  デコード完了時（cold 0.8–2.0s / warm 0.1s）に SVG 内 CSS `@keyframes` の
+  タイムラインを開始するため、初期位置に 1–3 秒留まってから通常スクロールした
+  場合、到達時には一度きりの出現演出（≤1.8s）が終了済み（`diffVsFinalPx = 0`）
+  となることを確認した。一方、初期ロード直後の即スクロール・縦長ビューポート・
+  単独 `<img>` 埋め込みでは滑らかに視認される。無条件ループ化・過剰遅延による
+  回避は行わず、**完成状態（settled）を一次の閲覧体験、一度きりの出現演出を
+  progressive enhancement** と位置づけ、単独再生品質と実 README スクロール
+  視認性を区別して §29.19 で連続動画（30fps 以上 MP4）により検証する。
 - **`prefers-reduced-motion: reduce` は SVG 内 `<style>` の
   `@media` で記述する** — top-level document では `animation: none`
   で最終状態へ即収束することを確認。ただし **`<img>` 埋め込みでは
@@ -1347,10 +1361,10 @@ stack の marquee（infinite・SMIL）は本契約の対象外で変更しない
 
 ### 27.8 計測・証跡
 
-- 静止画だけでなく、登場開始〜完了の**時系列コンタクトシート
-  または動画**を `docs/verification/github-profile/` に保存する
-  （Playwright の連続キャプチャで生成）。静止画のみの APPROVE は
-  モーション品質の保証としない。
+- 静止画シートだけでなく、登場開始〜完了を連続撮影した**30fps 以上の等速・無編集 MP4 動画**
+  （各 surface 単体＋実 `github.com/rebuildup` 通常スクロール閲覧の 2 層）を
+  `docs/verification/github-profile/` に保存し、人間がリンクから再生確認できる状態で提示する
+  （§29.19 で強化）。静止画のみの APPROVE はモーション品質の保証としない。
 - before/after で viewBox・ファイルサイズ増分・TTFB を記録し、
   配信・キャッシュ・同期コストを悪化させないことを確認する。
 
@@ -2445,3 +2459,48 @@ Proof:
 - **Proof パッケージ**: `docs/verification/github-profile/v32-profile-rank/`（`stacks-before/`, `stacks-after/`, `states/`, `after/`, `motion/`, `metrics-summary.json`, `README.md`）。
 
 **残ゲート**: #1393 の人間視覚受入および PR #1432 の `release-0-21-0` → `main` 正式公開・タグ作成は未承認のまま維持する。
+
+## 29.19 v33 追加要件 — Discord 状態重複解消・連続動画モーション検証・意味論整合（2026-12-02、#1435 / #1393）
+
+v32（#1433 / PR #1434）の単一プロフィール・拡大 Rank リング・上流 `calculateRank` 復元を維持しつつ、以下 3 領域の追加要件を実装前に本節へ確定する。
+
+### 1. Discord 状態表示の重複解消（右側統合の決定）
+
+- **廃止**: `rebuildup` 名前横のインライン Discord プレゼンスバッジ（ピル枠）を廃止する。
+- **維持**: アバター右下の状態インジケーター（`statusMark`: Online 緑丸 / Idle 琥珀三日月 / DND 赤バー / Offline 灰中抜き丸 / Unobserved 灰破線丸）は維持する。
+- **統合先の比較と決定**:
+  - **案 A（左側補助情報への統合）**: 静的な本人情報列（avatar / handle / tagline / GitHub stamp）に動的な Discord 状態行を再混入させることになり、役割分割（左＝本人・右＝変動情報と補助統計）が濁る。また mobile の 400px 幅では avatar 横の縦積みが過密になる。
+  - **案 B（右側アクティビティ領域ヘッダへの統合 — 採用）**: 右側アクティビティ領域の見出しを `[Clyde] DISCORD · <Status>`（`Online` / `Idle` / `DND` / `Offline` / `Unobserved`）＋右寄せ独立鮮度 `Synced <JST>`（未同期は `Never synced`）へ統合する。左列は完全な単一本人情報として静謐に保ち、右側ヘッダと直下のアクティビティ行が 1 対 1 で対応する。
+  - **不変条件**: 専用カード・囲み枠・重複 handle（`samuido`）は再導入しない。非アクティブ時の状態文言もヘッダと重複させず、`No active activity`（Online/Idle/DND 無活動）・`No live activity`（Offline 確認済）・`Activity not observed`（stale / unavailable）の 3 種を明確に区別する。全 9 状態で desktop `140px` / mobile `168px` の固定高・本人情報配置を不変に保つ。
+
+### 2. 出現アニメーションの実再生・実 README 視認性の再評価
+
+§27.2・§27.8 の実測を踏まえ、**SVG 単体の再生品質**と**実 GitHub README 閲覧時の視認可能性**を明確に分離して契約化する:
+
+| 閲覧経路 | 実測挙動（Chromium / 実 `github.com/rebuildup`） | 契約上の位置づけ |
+| --- | --- | --- |
+| **Layer 1: SVG 単体・`<img>` 埋め込み** | 0ms〜約 1.4s で全 4 surface が階層順に出現（`capture-github-profile-motion.mjs --check` 16/16 PASS、途中フレーム幾何問題 0）。 | 30fps 以上の等速・無編集 MP4 で開始〜完了の連続品質を保証する。 |
+| **Layer 2: 実 `github.com/rebuildup` 通常スクロール（cold / warm cache）** | GitHub GFM sanitizer が `loading="lazy"` を除去し全画像が eager load（warm ~0.1s / cold ~0.8–2.0s）。`Selected work` 配下の Profile 4 surface は初期ビューポート外（desktop `top=992–1499px`, mobile `1573–2093px`）にあり、Blink はオフスクリーン読込完了時点で一度きりの CSS `@keyframes`（≤1.8s）を開始するため、上部に 1–3 秒留まってから通常スクロールすると到達時には完成状態へ収束済み（`diffVsFinalPx = 0`）。一方、初回読込中の即スクロール（`diffVsFinalPx: 8486→5160→325→0`）や縦長ビューポートでは視認される。 | GitHub/Camo/SVG 制約（`<img>` 内 SVG は親スクロールを観測不可、`loading="lazy"` 不可）の下で、**無条件ループ化（`infinite`）や過剰遅延（読込直後の空白化）による回避は禁止**。完成状態（settled）を一次の閲覧体験とし、一度きりの出現演出は読込直後に視界内へ入った場合の progressive enhancement として維持する。実 README の cold/warm スクロール動画（30fps 以上 MP4）で実際の見え方を誠実に証跡化する。 |
+
+### 3. 残存する意味論・正本間不整合の是正
+
+1. **Rank の `all-time` 表記と `reviews` 1 年窓の矛盾解消**: `rank.inputs.reviews` は 1 年窓（`reviewsY1`）であり `stars`/`followers` は現在累計であるため、データ正本 §1 原則 3（「`all-time` は `window=allTime` の指標にのみ使う」）に従い、`vitals` の Rank 補助表記を `all-time GitHub` から **`weighted standing`**（入力欠損時は `inputs unmeasured`）へ改める。
+2. **Mobile 補助統計の期間・集計範囲欠落の解消**: `identity` モバイル下段の補助統計を `repos` / `reviews` から desktop と同一の **`owned repos`** / **`followers`** / **`reviews (1y)`** へ統一し、集計範囲・窓を欠落させない。
+3. **Rank 算出と表示丸めの責務分離**: `src/vendor/github-readme-stats-fast/calculateRank.ts` および `scripts/sync-github-stats.mjs`（`calculateRankLegacy`）は上流 `src/calculateRank.js` と同じく**未丸めの厳密浮動小数 `percentile = rank * 100`** を返し、閾値判定・リング弧角は厳密値で評価する。小数第 1 位への丸め（`toFixed(1)`）は描画層（`bands.ts`）のみの責務とする。
+4. **データ正本（`docs/domain/github-profile-data.md`）の同期**: §3.1 に混合窓・未丸め責務を明記し、§7.1 に残存していた旧 #1349 Discord パネル／`samuido`／アバタードット禁止の記述を現行単一プロフィール＋右側統合構成へ更新する。
+
+### Proof 要件（#1435）
+
+- Discord 配置変更前後（v32 vs v33）および全 9 状態×4 バリアントの実描画画像。
+- 各 surface（`identity` / `vitals` / `top-langs` / `activity-map`、desktop & mobile）の出現開始〜完了を連続撮影した **30fps 以上・等速・無編集 MP4**。
+- 実 `https://github.com/rebuildup` を開き通常スクロールで各 surface を閲覧する **30fps 以上・等速・無編集 MP4**（cold cache / warm cache、desktop & mobile）。
+- 実再生・視認可能性の実測レポートおよび契約テスト・独立視覚レビュー・リリース候補再検証。
+
+**承認境界**: #1393 の人間視覚受入および #1432 の `main` マージ・タグ・正式公開は引き続き未承認のまま維持する。
+
+### 実装・検証サマリ（#1435、2026-12-02）
+
+- **実装**: `src/http/github-profile/bands.ts`（`presenceBadge` 廃止・右側 `discordHeader` 統合・非アクティブ `No live activity` 非冗長化・mobile 補助統計 `owned repos` / `reviews (1y)` 復旧・Rank `weighted standing` 化）、`src/vendor/github-readme-stats-fast/calculateRank.ts`・`scripts/sync-github-stats.mjs`（未丸め厳密 `rank * 100` 返却へ統一）。
+- **テスト・ゲート**: `vitest` 14 files / 180 tests PASS、`sync-github-stats.test.mjs` 11/11 PASS、`capture-github-profile-motion.mjs --check` 16/16 PASS、`audit-github-profile-motion-frames.mjs` 16×7 時点 `TOTAL issues=0`、静的 `getBBox` 全 52 SVG 衝突 `0`、寸法 Desktop **944px** ≤ 952px・Mobile **1,168px** ≤ 1,172px（v32 比 +0px）。
+- **Proof & 30fps MP4 動画**: `docs/verification/github-profile/v33-discord-motion/`（v32 vs v33 比較、Discord 全 9 状態×4 バリアント、30fps 等速無編集 MP4 15 本 — Layer 1 単体 10 本 + Layer 2 実 `github.com/rebuildup` スクロール 5 本、`videos/video-report.json`, `metrics-summary.json`, `README.md`）。
+- **独立 2 パス視覚・映像レビュー**: **`APPROVE`**（P0: 0 / P1: 0 / P2: 5 非ブロッキング、うち証跡数値由来表記を即時反映）。

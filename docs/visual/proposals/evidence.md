@@ -37,10 +37,12 @@ pnpm dev:mock   # PORT=<任意> で並行起動可
 
 - `pnpm run typecheck` / `pnpm run css:check` / `biome lint` / `pnpm run a11y:reduced-motion:check`: 3 worktree pass
 - 16 公開 route × 3 案の smoke: HTTP 200・横 overflow 0（desktop 1440）
+- first-view: 10 route × 2 viewport × 2 scheme × 3 案 = 120 枚（`first-view/`）
+- full-page: 同条件 120 状態分（`full-page/`、縦長の stack mobile は `-partN` 分割）
+- 比較ギャラリー: `docs/visual/proposals/gallery.md`
 
 ## 未実施（AC 残件）
 
-- 全頁静止画・分割長画面、実スクロール/逆スクロール/ホバー/遷移の動画、reduced-motion 版比較
-- contact sheet（first-view 3×4 の一覧）、baseline `1266v3` との同条件並置
+- 実スクロール/逆スクロール/ホバー/遷移の動画、reduced-motion 版比較、contact sheet、baseline `1266v3` との同条件並置
 - route/機能/データ同等性表の全項目、性能（LCP/CLS）実測、a11y 実機監査、第三者/独立レビュー記録
 - AC-03 の素材加工・キャラクター演出・スクロール連動モーションの実装拡張

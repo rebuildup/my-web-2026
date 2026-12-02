@@ -77,7 +77,7 @@ export const CANONICAL_ORIGIN = PRODUCTION_BETTER_AUTH_URL;
  * admin policy (same reasoning as the `Cache-Control` admin rule in
  * `src/server.ts`).
  */
-export const NON_PUBLIC_PREFIXES = Object.freeze(['/admin']);
+export const NON_PUBLIC_PREFIXES = Object.freeze(['/admin', '/proposals']);
 
 /**
  * Title bounds. The maximum is the SERP truncation line (~60
@@ -119,6 +119,18 @@ export const DYNAMIC_ROUTE_SAMPLES = Object.freeze({
 	'/tools/$slug': Object.freeze({
 		segment: 'prototype',
 		source: 'src/tools/manifest.json',
+	}),
+	// Issue #1364 — `/proposals` is a NON_PUBLIC_PREFIX, so these
+	// samples only complete the inventory; the non-public policy (no
+	// canonical, robots noindex) is asserted on /admin/login, the same
+	// anonymously-renderable document every non-public child inherits.
+	'/proposals/$proposal/': Object.freeze({
+		segment: 'exhibition',
+		source: 'src/routes/proposals/-data.ts (PROPOSAL_SLUGS)',
+	}),
+	'/proposals/$proposal/portfolio': Object.freeze({
+		segment: 'exhibition',
+		source: 'src/routes/proposals/-data.ts (PROPOSAL_SLUGS)',
 	}),
 });
 

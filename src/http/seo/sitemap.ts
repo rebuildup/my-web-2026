@@ -204,6 +204,12 @@ export const SITEMAP_EXCLUSIONS: readonly SitemapExclusion[] = [
 			'Authenticated admin surface (keys / images / invitations / emoji catalog). Listing it advertises an operator-only surface and every entry is a guaranteed redirect to /admin/login for anyone else.',
 	},
 	{
+		route: '/proposals',
+		kind: 'prefix',
+		reason:
+			'Issue #1364 art-direction evaluation prototypes. Every route declares robots=noindex in its own head and exists for owner selection only; a sitemap entry would contradict the pages it points at.',
+	},
+	{
 		route: '/tools/$slug',
 		kind: 'route',
 		reason:

@@ -32,6 +32,8 @@ import { Route as ProjectsDotfilesRouteImport } from './routes/projects.dotfiles
 import { Route as ToolsIndexRouteImport } from './routes/tools.index'
 import { Route as ToolsSlugRouteImport } from './routes/tools.$slug'
 import { Route as AdminInvitationsAcceptRouteImport } from './routes/admin.invitations_.accept'
+import { Route as ProposalsProposalIndexRouteImport } from './routes/proposals/$proposal/index'
+import { Route as ProposalsProposalPortfolioRouteImport } from './routes/proposals/$proposal/portfolio'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -148,6 +150,17 @@ const AdminInvitationsAcceptRoute = AdminInvitationsAcceptRouteImport.update({
   path: '/invitations/accept',
   getParentRoute: () => AdminRoute,
 } as any)
+const ProposalsProposalIndexRoute = ProposalsProposalIndexRouteImport.update({
+  id: '/proposals/$proposal/',
+  path: '/proposals/$proposal/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProposalsProposalPortfolioRoute =
+  ProposalsProposalPortfolioRouteImport.update({
+    id: '/proposals/$proposal/portfolio',
+    path: '/proposals/$proposal/portfolio',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -173,6 +186,8 @@ export interface FileRoutesByFullPath {
   '/portfolio/': typeof PortfolioIndexRoute
   '/tools/': typeof ToolsIndexRoute
   '/admin/invitations/accept': typeof AdminInvitationsAcceptRoute
+  '/proposals/$proposal/portfolio': typeof ProposalsProposalPortfolioRoute
+  '/proposals/$proposal/': typeof ProposalsProposalIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -197,6 +212,8 @@ export interface FileRoutesByTo {
   '/portfolio': typeof PortfolioIndexRoute
   '/tools': typeof ToolsIndexRoute
   '/admin/invitations/accept': typeof AdminInvitationsAcceptRoute
+  '/proposals/$proposal/portfolio': typeof ProposalsProposalPortfolioRoute
+  '/proposals/$proposal': typeof ProposalsProposalIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -223,6 +240,8 @@ export interface FileRoutesById {
   '/portfolio/': typeof PortfolioIndexRoute
   '/tools/': typeof ToolsIndexRoute
   '/admin/invitations_/accept': typeof AdminInvitationsAcceptRoute
+  '/proposals/$proposal/portfolio': typeof ProposalsProposalPortfolioRoute
+  '/proposals/$proposal/': typeof ProposalsProposalIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -250,6 +269,8 @@ export interface FileRouteTypes {
     | '/portfolio/'
     | '/tools/'
     | '/admin/invitations/accept'
+    | '/proposals/$proposal/portfolio'
+    | '/proposals/$proposal/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -274,6 +295,8 @@ export interface FileRouteTypes {
     | '/portfolio'
     | '/tools'
     | '/admin/invitations/accept'
+    | '/proposals/$proposal/portfolio'
+    | '/proposals/$proposal'
   id:
     | '__root__'
     | '/'
@@ -299,6 +322,8 @@ export interface FileRouteTypes {
     | '/portfolio/'
     | '/tools/'
     | '/admin/invitations_/accept'
+    | '/proposals/$proposal/portfolio'
+    | '/proposals/$proposal/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -318,6 +343,8 @@ export interface RootRouteChildren {
   ToolsSlugRoute: typeof ToolsSlugRoute
   PortfolioIndexRoute: typeof PortfolioIndexRoute
   ToolsIndexRoute: typeof ToolsIndexRoute
+  ProposalsProposalPortfolioRoute: typeof ProposalsProposalPortfolioRoute
+  ProposalsProposalIndexRoute: typeof ProposalsProposalIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -483,6 +510,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminInvitationsAcceptRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/proposals/$proposal/': {
+      id: '/proposals/$proposal/'
+      path: '/proposals/$proposal'
+      fullPath: '/proposals/$proposal/'
+      preLoaderRoute: typeof ProposalsProposalIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/proposals/$proposal/portfolio': {
+      id: '/proposals/$proposal/portfolio'
+      path: '/proposals/$proposal/portfolio'
+      fullPath: '/proposals/$proposal/portfolio'
+      preLoaderRoute: typeof ProposalsProposalPortfolioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -525,6 +566,8 @@ const rootRouteChildren: RootRouteChildren = {
   ToolsSlugRoute: ToolsSlugRoute,
   PortfolioIndexRoute: PortfolioIndexRoute,
   ToolsIndexRoute: ToolsIndexRoute,
+  ProposalsProposalPortfolioRoute: ProposalsProposalPortfolioRoute,
+  ProposalsProposalIndexRoute: ProposalsProposalIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

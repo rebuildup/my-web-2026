@@ -54,7 +54,7 @@ export function DataLedHero({
 	return (
 		<PageSection rhythm="hero" hero="data-led" labelledBy={labelledBy}>
 			<Grid template="12" gap="10">
-				<GridItem span={{ base: 12, lg: 8 }} className={css({ alignSelf: 'end' })}>
+				<GridItem span={{ base: 12, lg: 8 }} data-hero-part="copy" className={css({ alignSelf: 'end' })}>
 					<HeroCopy
 						labelledBy={labelledBy}
 						eyebrow={eyebrow}
@@ -65,9 +65,9 @@ export function DataLedHero({
 						{children}
 					</HeroCopy>
 				</GridItem>
-				<GridItem span={12} className={css({ minWidth: '0' })}>
+				<GridItem span={12} data-hero-part="data" className={css({ minWidth: '0' })}>
 					{dataLabel ? (
-						<div className={css({ marginBlockEnd: '4' })}>
+						<div data-hero-part="data-label" className={css({ marginBlockEnd: '4' })}>
 							<HeroSlotLabel>{dataLabel}</HeroSlotLabel>
 						</div>
 					) : null}

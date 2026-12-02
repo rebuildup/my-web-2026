@@ -162,6 +162,7 @@ export function SectionHeading({
 	if (variant === 'spread') {
 		return (
 			<div
+				data-section-heading={variant}
 				className={css({
 					display: 'grid',
 					gridTemplateColumns: { base: '1fr', lg: 'minmax(0, 4fr) minmax(0, 8fr)' },
@@ -171,6 +172,7 @@ export function SectionHeading({
 				})}
 			>
 				<header
+					data-heading-part="cluster"
 					className={css({
 						display: 'flex',
 						flexDirection: 'column',
@@ -178,6 +180,7 @@ export function SectionHeading({
 				>
 					{eyebrow ? (
 						<span
+							data-heading-part="eyebrow"
 							className={css({
 								fontFamily: 'sans',
 								fontSize: 'sm',
@@ -192,17 +195,22 @@ export function SectionHeading({
 					) : null}
 					<h2
 						id={id}
+						data-heading-part="title"
 						className={cx(sectionTitleClassName, css({ marginBlockStart: eyebrow ? '2' : '0' }))}
 					>
 						<SectionTitle title={title} titleEn={titleEn} />
 					</h2>
 					{description ? (
-						<p className={cx(sectionDescriptionClassName, css({ marginBlockStart: '4' }))}>
+						<p
+							data-heading-part="description"
+							className={cx(sectionDescriptionClassName, css({ marginBlockStart: '4' }))}
+						>
 							{description}
 						</p>
 					) : null}
 				</header>
 				<div
+					data-heading-part="body"
 					className={css({
 						display: 'flex',
 						flexDirection: 'column',
@@ -217,6 +225,8 @@ export function SectionHeading({
 
 	return (
 		<header
+			data-section-heading={variant}
+			data-heading-part="cluster"
 			className={css({
 				display: 'flex',
 				flexDirection: 'column',
@@ -225,6 +235,7 @@ export function SectionHeading({
 		>
 			{eyebrow ? (
 				<span
+					data-heading-part="eyebrow"
 					className={css({
 						fontFamily: 'sans',
 						fontSize: 'sm',
@@ -239,12 +250,14 @@ export function SectionHeading({
 			) : null}
 			<h2
 				id={id}
+				data-heading-part="title"
 				className={cx(sectionTitleClassName, css({ marginBlockStart: eyebrow ? '2' : '0' }))}
 			>
 				<SectionTitle title={title} titleEn={titleEn} />
 			</h2>
 			{description ? (
 				<p
+					data-heading-part="description"
 					className={cx(
 						sectionDescriptionClassName,
 						css({ marginBlockStart: '3', maxWidth: '640px' }),

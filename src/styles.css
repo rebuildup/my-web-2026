@@ -29,6 +29,8 @@
  * (`p`, `span`, etc.) and any `fontSize` below the `xl` threshold
  * stay on the `sans` family (Noto Sans JP).
  */
+@import "./editorial/proposal.css";
+
 @layer reset, base, tokens, recipes, utilities;
 
 /*

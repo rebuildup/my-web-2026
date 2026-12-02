@@ -31,8 +31,9 @@ export interface MediaFrameProps {
 
 export function MediaFrame({ ratio = '16/9', caption, className, children }: MediaFrameProps) {
 	return (
-		<figure className={cx(css({ margin: '0' }), className)}>
+		<figure data-media-frame="" className={cx(css({ margin: '0' }), className)}>
 			<div
+				data-media-frame-canvas=""
 				className={css({
 					position: 'relative',
 					width: '100%',
@@ -46,6 +47,7 @@ export function MediaFrame({ ratio = '16/9', caption, className, children }: Med
 			</div>
 			{caption ? (
 				<figcaption
+					data-media-frame-caption=""
 					className={css({
 						marginBlockStart: '2',
 						fontSize: 'sm',

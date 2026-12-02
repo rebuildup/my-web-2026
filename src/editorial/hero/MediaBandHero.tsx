@@ -56,7 +56,7 @@ export function MediaBandHero({
 	return (
 		<PageSection rhythm="hero" hero="media-band" labelledBy={labelledBy}>
 			<Grid template="12" gap="6">
-				<GridItem span={{ base: 12, lg: 8 }} className={css({ alignSelf: 'end' })}>
+				<GridItem span={{ base: 12, lg: 8 }} data-hero-part="copy" className={css({ alignSelf: 'end' })}>
 					<HeroCopy
 						labelledBy={labelledBy}
 						eyebrow={eyebrow}
@@ -68,7 +68,7 @@ export function MediaBandHero({
 					</HeroCopy>
 				</GridItem>
 			</Grid>
-			<Breakout variant="viewport" className={css({ marginBlockStart: '10' })}>
+			<Breakout variant="viewport" data-hero-part="media-band" className={css({ marginBlockStart: '10' })}>
 				<div
 					className={css({
 						aspectRatio: { base: '4 / 3', lg: '21 / 9' },
@@ -80,7 +80,7 @@ export function MediaBandHero({
 				</div>
 			</Breakout>
 			{mediaLabel ? (
-				<div className={css({ marginBlockStart: '2' })}>
+				<div data-hero-part="media-label" className={css({ marginBlockStart: '2' })}>
 					<HeroSlotLabel>{mediaLabel}</HeroSlotLabel>
 				</div>
 			) : null}

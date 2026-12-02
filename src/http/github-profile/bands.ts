@@ -1022,7 +1022,7 @@ function identityBody(
 		const divX = gutterMid(spec, 7); // 464
 		const rx = gridX(spec, 7); // 472
 		const rw = right - rx; // 304
-		s += hairline(divX, y0 - 4, divX, y0 + 96, T, { opacity: 0.55, anim: anim('fade', 0.22) });
+		s += hairline(divX, y0 - 4, divX, y0 + 90, T, { opacity: 0.55, anim: anim('fade', 0.22) });
 
 		// Right top: integrated Discord status header + fixed-height activity slot
 		const headY = y0 + 8; // 32
@@ -1031,10 +1031,10 @@ function identityBody(
 		const actAvail = rw - iconIndent;
 		const slot = resolveActivitySlot(model, status, [actAvail, actAvail], TT.label.size);
 		if (slot.active) {
-			const row1Y = y0 + 27; // 51
-			const row2Y = y0 + 44; // 68
+			const row1Y = y0 + 25; // 49
+			const row2Y = y0 + 42; // 66
 			const singleLine = slot.lines[1] === '';
-			const l1Y = singleLine ? y0 + 35 : row1Y;
+			const l1Y = singleLine ? y0 + 34 : row1Y;
 			rPanel += iconGlyph(
 				'activity',
 				rx,
@@ -1057,7 +1057,7 @@ function identityBody(
 		} else {
 			// Single-line honest state optically centred inside the fixed
 			// activity zone — zero awkward void, clearly distinct from active.
-			const emptyY = y0 + 35; // 59
+			const emptyY = y0 + 34; // 58
 			rPanel += bandText(
 				spec,
 				'label',
@@ -1074,13 +1074,13 @@ function identityBody(
 
 		// Right bottom: horizontal hairline + 3 shared auxiliary profile stats
 		// (owned repos / followers / reviews 1y — non-duplicating with vitals/activity-map).
-		const auxRuleY = y0 + 55; // 79
+		const auxRuleY = y0 + 52; // 76
 		rPanel += hairline(rx, auxRuleY, right, auxRuleY, T, {
 			opacity: 0.45,
 			anim: anim('fade', 0.4),
 		});
-		const auxNumY = auxRuleY + 22; // 101
-		const auxUnitY = auxRuleY + 37; // 116
+		const auxNumY = auxRuleY + 18; // 94
+		const auxUnitY = auxRuleY + 32; // 108
 		const auxCells: {
 			v: number | null;
 			unit: string;

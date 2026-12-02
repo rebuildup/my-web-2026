@@ -544,15 +544,19 @@ describe('entrance motion (§27)', () => {
 				}
 			});
 
-			it('uses both fill and never iterates', () => {
-				expect(svg).not.toContain('infinite');
-				// the fill mode rides the `animation-fill-mode` LONGHAND:
-				// Blink's SVG-as-image CSS parser drops a shorthand carrying
-				// two fill-mode keywords, so the shorthand must stay
-				// fill-free. `both` is the single valid keyword covering
-				// backwards (delay) + forwards (end-state) — the earlier
-				// `backwards forwards` pair was an invalid declaration
-				// that browsers dropped entirely (Issue #1370)
+			it('uses both fill on entrance roles and never loops entrance animations', () => {
+				// Entrance roles (`gp-rise`..`gp-drawarc`) must NEVER iterate —
+				// they play once and settle into the final state via longhand
+				// `animation-fill-mode:both` (Issue #1370). Local ambient roles
+				// (`gp-halo`, `gp-breath`, `gp-sheen`, `gp-arcgleam`, §29.20)
+				// are the sole classes allowed to loop calmly after settle.
+				const entranceRules =
+					svg.match(/\.gp-(?:rise|fade|pop|settle|drawx|drawy|drawarc)\{[^}]+\}/g) ?? [];
+				expect(entranceRules.length).toBe(7);
+				for (const r of entranceRules) {
+					expect(r).not.toContain('infinite');
+					expect(r).toContain('animation-fill-mode:both');
+				}
 				const anims = svg.match(/animation:gp-[a-z]+[^;}"']*/g) ?? [];
 				expect(anims.length).toBeGreaterThan(0);
 				for (const a of anims) {
@@ -560,23 +564,65 @@ describe('entrance motion (§27)', () => {
 					expect(a).not.toContain('forwards');
 				}
 				const fills = svg.match(/animation-fill-mode:both/g) ?? [];
-				expect(fills.length).toBe(7); // one per role rule
+				expect(fills.length).toBe(7); // one per entrance role rule
 				expect(svg).toContain('animation-fill-mode:both');
-				expect(svg).not.toContain('animation-fill-mode:backwards');
 			});
 
-			it('carries the reduced-motion kill-switch for every role', () => {
+			it('carries the reduced-motion kill-switch for every entrance and ambient role', () => {
 				expect(svg).toContain('@media (prefers-reduced-motion:reduce)');
 				expect(svg).toContain('animation:none!important');
+				const reduceBlock =
+					svg.match(/@media \(prefers-reduced-motion:reduce\)\{[^}]+\}/)?.[0] ?? '';
+				for (const role of [
+					'rise',
+					'fade',
+					'pop',
+					'settle',
+					'drawx',
+					'drawy',
+					'drawarc',
+					'halo',
+					'breath',
+					'sheen',
+					'arcgleam',
+				]) {
+					expect(reduceBlock).toContain(`.gp-${role}`);
+				}
 			});
 
-			it('keeps base presentation at the final state (§27.4)', () => {
-				// animated elements never carry a hidden base — the
-				// from-state exists only inside @keyframes
-				expect(svg).not.toMatch(/class="gp-[a-z]+"[^>]*\sopacity="0"/);
+			it('keeps base presentation at the final state and emits valid XML without duplicate attributes (§27.4 / §29.20)', () => {
+				// Entrance-animated data elements never carry a hidden base —
+				// the from-state exists only inside @keyframes. Additive ambient
+				// overlays (`gp-halo`, `gp-sheen`, `gp-arcgleam`) intentionally
+				// carry base `opacity="0"` so CSS-less / reduced-motion renders
+				// remain clean and identical to the static design.
+				expect(svg).not.toMatch(
+					/<[a-z]+[^>]*opacity="0"[^>]*class="gp-(?:rise|fade|pop|settle|drawx|drawy|drawarc)"/,
+				);
+				expect(svg).not.toMatch(
+					/class="gp-(?:rise|fade|pop|settle|drawx|drawy|drawarc)"[^>]*\sopacity="0"/,
+				);
 				expect(svg).not.toMatch(/class="gp-[a-z]+"[^>]*\stransform="/);
 				// and no element hides itself via inline opacity
 				expect(svg).not.toContain('style="opacity:0');
+				// Additive ambient overlays (`gp-halo`, `gp-sheen`, `gp-arcgleam`) must start
+				// at `opacity:0` at 0% so `animation-fill-mode:backwards` never leaks an
+				// unlanded mark during the entrance delay window.
+				expect(svg).toContain('@keyframes gp-halo{0%{opacity:0');
+				expect(svg).toContain('@keyframes gp-sheen{0%{opacity:0');
+				expect(svg).toContain('@keyframes gp-arcgleam{0%{opacity:0');
+				// Sheen overlays must be clipped by an UNTRANSFORMED outer `<g clip-path=...>`
+				// so CSS `translateX()` never shifts the clip region outside the filled bar.
+				expect(svg).not.toMatch(/<rect[^>]*clip-path="url\(#[^"]+\)"[^>]*class="gp-sheen"/);
+				const sheenCount = svg.match(/class="gp-sheen"/g)?.length ?? 0;
+				const clippedSheenCount =
+					svg.match(/<g clip-path="url\(#[^"]+\)"><rect[^>]*class="gp-sheen"/g)?.length ?? 0;
+				expect(clippedSheenCount).toBe(sheenCount);
+				// XML well-formedness guard: no element tag may repeat `class=` or `style=`
+				for (const tag of svg.match(/<[a-zA-Z][^>]*>/g) ?? []) {
+					expect(tag.match(/\sclass="/g)?.length ?? 0, tag).toBeLessThanOrEqual(1);
+					expect(tag.match(/\sstyle="/g)?.length ?? 0, tag).toBeLessThanOrEqual(1);
+				}
 			});
 
 			it('staggers with per-element animation-delay', () => {
@@ -588,18 +634,61 @@ describe('entrance motion (§27)', () => {
 		});
 	}
 
-	it('assigns the §27.7 role mapping per surface', () => {
-		expect(renderBand1Svg(band1())).toContain('gp-pop'); // avatar
-		expect(renderBand1Svg(band1())).toContain('gp-settle'); // discord aux
-		expect(renderVitalsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS })).toContain(
-			'gp-pop',
+	it('assigns the §27.7 entrance and §29.20 state-gated ambient role mapping per surface', () => {
+		const idOnline = renderBand1Svg(band1());
+		expect(idOnline).toContain('gp-pop'); // avatar
+		expect(idOnline).toContain('gp-settle'); // discord aux
+		expect(idOnline).toContain('class="gp-halo"'); // live online status ring
+		// Inactive / unobserved Discord states must NOT pulse a live halo
+		const idOffline = renderBand1Svg(
+			band1({
+				model: {
+					...BASE_MODEL,
+					discord: {
+						state: 'ok',
+						status: 'offline',
+						statusLabel: 'Offline',
+						detail: null,
+						activities: [],
+						observedAt: '2026-11-24T10:00:00Z',
+					},
+				},
+			}),
 		);
-		expect(renderTopLangsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS })).toContain(
-			'gp-drawx',
+		expect(idOffline).not.toContain('class="gp-halo"');
+		expect(idOffline).not.toContain('class="gp-breath"');
+		const idStale = renderBand1Svg(
+			band1({
+				model: {
+					...BASE_MODEL,
+					discord: { state: 'stale', observedAt: '2026-11-24T10:00:00Z' },
+				},
+			}),
 		);
+		expect(idStale).not.toContain('class="gp-halo"');
+
+		// Vitals: active flame breath + bar sheen + rank arc gleam; all suppressed on EMPTY_STATS
+		const vitalsFull = renderVitalsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS });
+		expect(vitalsFull).toContain('gp-pop');
+		expect(vitalsFull).toContain('class="gp-breath"');
+		expect(vitalsFull).toContain('class="gp-sheen"');
+		expect(vitalsFull).toContain('class="gp-arcgleam"');
+		const vitalsEmpty = renderVitalsSvg({ theme: 'dark', mobile: false, stats: EMPTY_STATS });
+		expect(vitalsEmpty).not.toContain('class="gp-breath"');
+		expect(vitalsEmpty).not.toContain('class="gp-sheen"');
+		expect(vitalsEmpty).not.toContain('class="gp-arcgleam"');
+
+		// Top languages: sheen on primary ALL REPOS bar ONLY (1 instance)
+		const topLangs = renderTopLangsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS });
+		expect(topLangs).toContain('gp-drawx');
+		expect(topLangs.match(/class="gp-sheen"/g)?.length).toBe(1);
+
+		// Activity map: peak halo + top active named repo sheen ONLY
 		const band2Svg = renderBand2Svg(band2());
 		expect(band2Svg).toContain('gp-drawy'); // pulse bars
 		expect(band2Svg).toContain('gp-rise'); // module heads + rows
+		expect(band2Svg.match(/class="gp-halo"/g)?.length).toBe(1);
+		expect(band2Svg.match(/class="gp-sheen"/g)?.length).toBe(1);
 	});
 
 	it('leaves the composed /profile fragments static (motion is opt-in)', () => {

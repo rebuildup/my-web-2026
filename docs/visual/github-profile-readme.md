@@ -2520,8 +2520,8 @@ v33（#1435）で実測した「GitHub GFM sanitizer が `loading="lazy"` を除
 | 方式 | 実 `github.com/rebuildup` 通常スクロール視認性 | 静止画品質・可読性・データ誠実性 | 採否と理由 |
 | --- | --- | --- | --- |
 | **案 A: 現行（一度きりの出現演出のみ）** | 到達時 `diffPx = 0`（視認不可） | 良好 | **不採用** — 通常閲覧では動きが一切見えず、単体 SVG 再生成立と実 README 閲覧体験の乖離が解消しない。 |
-| **案 B: 完成状態維持＋意味に紐づく局所アンビエント計器モーション** | 到達後も常時視認可能（変化面積 `< 1%` の極小局所） | **最良** — 全テキスト・数値・ラベル・バー長・Rank 弧は 100% 静止・実測値固定。任意フレームの静止画も完成状態と一致。 | **採用** — 静止品質・可読性・データ誠実性を一切損なわず、通常スクロール閲覧時に精密計器としての生きた質感を提供できる。 |
-| **案 C: ゲージのみ周期再描画（バー・弧を 0→実測値へ周期リセット）** | 視認可能（変化面積 `~4.2%`） | **不可** — 周期的にバーや Rank 弧が 0% へ空になり実測値を一時的に偽るうえ、読書中に大面積が明滅し注意を奪う。 | **不採用** — データ誠実性と可読性を損なう。 |
+| **案 B: 完成状態維持＋意味に紐づく局所アンビエント計器モーション** | 到達後も常時視認可能（瞬間最大変化面積 `< 1%`、6.5s 累積 `1.49%`） | **最良** — 全テキスト・数値・ラベル・バー長・Rank 弧は 100% 静止・実測値固定。任意フレームの静止画も完成状態と一致。 | **採用** — 静止品質・可読性・データ誠実性を一切損なわず、通常スクロール閲覧時に精密計器としての生きた質感を提供できる。 |
+| **案 C: ゲージのみ周期再描画（バー・弧を 0→実測値へ周期リセット）** | 視認可能（6.5s 累積 `5.35%`、瞬間最大 `top-langs 12.5%` 消失） | **不可** — 周期的にバーや Rank 弧が 0% へ空になり実測値を一時的に偽るうえ、読書中に大面積が明滅し注意を奪う。 | **不採用** — データ誠実性と可読性を損なう。 |
 | **参考棄却: 全体再出現 / 固定遅延ハック** | 不安定（固定遅延は初期到達時に空白化） | **不可** — 読解阻害・空白画面・装飾過多。 | **不採用**（制約で明示禁止）。 |
 
 ### 2. 採用方式（案 B）の設計契約
@@ -2551,3 +2551,10 @@ v33（#1435）で実測した「GitHub GFM sanitizer が `loading="lazy"` を除
 - **非退行**: v33 の構図・寸法（Desktop 944px / Mobile 1,168px）・Discord 全 9 状態固定高・Rank 整合性・`prefers-reduced-motion: reduce`（document-mode `animated === 0`）・契約テスト全 PASS・独立視覚／映像レビュー `APPROVE`。
 
 **承認境界**: #1393 の最終視覚受入および PR #1432 の `main` マージ・タグ・正式公開は未承認のまま維持する。
+
+### 4. 実装・検証サマリ（#1439、2026-12-02）
+
+- **実装**: `src/http/github-profile/motion.ts`（`AmbientRole` 4 種 `gp-halo` / `gp-breath` / `gp-sheen` / `gp-arcgleam`、`SHEEN_GRADIENT_DEF`、`0%{opacity:0}` 待機契約、`@media (prefers-reduced-motion:reduce)` 全 11 class 停止）、`src/http/github-profile/bands.ts`（未変換外側 `<g clip-path="url(#...)">` による塗潰し領域内厳密クリップ、状態連動ゲーティング、XML 属性非重複）、`src/http/github-profile/bands.test.ts`・`scripts/capture-github-profile-motion.mjs`（§29.20 契約回帰テスト・局所アンビエント上限 `< 2.5%` ゲート）。
+- **検証・ゲート**: `vitest` 14 files / 180 tests PASS、`sync-github-stats.test.mjs` 11/11 PASS、`capture-github-profile-motion.mjs --check` **16/16 PASS**（全 16 バリアント `docReduce=0`）、`audit-github-profile-motion-frames.mjs` 16×7 時点 `TOTAL issues=0`、`check-reduced-motion.mjs` OK、静的 `getBBox` 衝突 `0`、寸法 Desktop **944px** ≤ 952px・Mobile **1,168px** ≤ 1,172px（v33 比 +0px）。
+- **Proof & 30fps MP4 動画**: `docs/verification/github-profile/v34-ambient-motion/`（3 方式比較 3 本 + 実 `github.com/rebuildup` 通常スクロール 5 本 + 単独 surface 4 本の計 12 本の 30fps 等速無編集 MP4、完成スタック静止画 4 枚、`comparison-report.json`, `proof-summary.json`, `README.md`）。
+- **独立 2 パス視覚・映像レビュー**: **`APPROVE`**（P0: 0 / P1: 0 / P2: 4 非ブロッキング、うち正本数値表記・JSDoc 同期・動画補足注記を即時反映）。

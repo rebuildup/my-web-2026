@@ -6,11 +6,11 @@
     "culprits": [
       {
         "selector": "img.pos_absolute.left_0",
-        "overRight": 95,
+        "overRight": 214,
         "overLeft": 0
       }
     ],
-    "clippedCount": 5,
+    "clippedCount": 4,
     "clipped": [
       {
         "selector": "span.sr_true",
@@ -18,13 +18,6 @@
         "clientWidth": 1,
         "scrollHeight": 24,
         "clientHeight": 1
-      },
-      {
-        "selector": "span.pos_relative.d_block",
-        "scrollWidth": 576,
-        "clientWidth": 96,
-        "scrollHeight": 104,
-        "clientHeight": 104
       },
       {
         "selector": "h2.sr_true",
@@ -42,7 +35,7 @@
       },
       {
         "selector": "div.pos_relative.w_100%",
-        "scrollWidth": 288,
+        "scrollWidth": 480,
         "clientWidth": 96,
         "scrollHeight": 104,
         "clientHeight": 104
@@ -54,6 +47,11 @@
     "overflowX": 0,
     "parts": [],
     "culprits": [
+      {
+        "selector": "span.pos_absolute.inset-y_0",
+        "overRight": 0,
+        "overLeft": 166
+      },
       {
         "selector": "img.pos_absolute.left_0",
         "overRight": 274,
@@ -357,16 +355,6 @@
     "parts": [],
     "culprits": [
       {
-        "selector": "span.pos_absolute.inset-bs_18%",
-        "overRight": 26,
-        "overLeft": 0
-      },
-      {
-        "selector": "img.d_block.max-w_none",
-        "overRight": 0,
-        "overLeft": 237
-      },
-      {
         "selector": "a.d_block.flex-sh_0",
         "overRight": 14,
         "overLeft": 0
@@ -462,45 +450,13 @@
         "overLeft": 0
       },
       {
-        "selector": "span.pos_absolute.inset-y_0",
-        "overRight": 20,
-        "overLeft": 0
-      },
-      {
-        "selector": "span.pos_absolute.inset-y_0",
-        "overRight": 20,
-        "overLeft": 0
-      },
-      {
-        "selector": "span.pos_absolute.inset-y_0",
-        "overRight": 20,
-        "overLeft": 0
-      },
-      {
-        "selector": "span.pos_absolute.inset-y_0",
-        "overRight": 20,
-        "overLeft": 0
-      },
-      {
-        "selector": "span.pos_absolute.inset-y_0",
-        "overRight": 20,
-        "overLeft": 0
-      },
-      {
         "selector": "img.pos_absolute.left_0",
-        "overRight": 36,
+        "overRight": 274,
         "overLeft": 0
       }
     ],
-    "clippedCount": 13,
+    "clippedCount": 6,
     "clipped": [
-      {
-        "selector": "section.py_16.lg:py_32",
-        "scrollWidth": 416,
-        "clientWidth": 390,
-        "scrollHeight": 1215,
-        "clientHeight": 1215
-      },
       {
         "selector": "span.sr_true",
         "scrollWidth": 92,
@@ -509,46 +465,11 @@
         "clientHeight": 1
       },
       {
-        "selector": "span.pos_relative.d_block",
-        "scrollWidth": 576,
-        "clientWidth": 96,
-        "scrollHeight": 104,
-        "clientHeight": 104
-      },
-      {
         "selector": "div.d_flex.flex-d_row",
         "scrollWidth": 488,
         "clientWidth": 358,
         "scrollHeight": 142,
         "clientHeight": 142
-      },
-      {
-        "selector": "div.pos_relative.d_flex",
-        "scrollWidth": 410,
-        "clientWidth": 390,
-        "scrollHeight": 45,
-        "clientHeight": 45
-      },
-      {
-        "selector": "div.pos_relative.d_flex",
-        "scrollWidth": 410,
-        "clientWidth": 390,
-        "scrollHeight": 45,
-        "clientHeight": 45
-      },
-      {
-        "selector": "div.pos_relative.d_flex",
-        "scrollWidth": 410,
-        "clientWidth": 390,
-        "scrollHeight": 45,
-        "clientHeight": 45
-      },
-      {
-        "selector": "div.pos_relative.d_flex",
-        "scrollWidth": 410,
-        "clientWidth": 390,
-        "scrollHeight": 45,
-        "clientHeight": 45
       },
       {
         "selector": "h2.sr_true",
@@ -572,15 +493,8 @@
         "clientHeight": 42
       },
       {
-        "selector": "div.pos_relative.d_flex",
-        "scrollWidth": 410,
-        "clientWidth": 390,
-        "scrollHeight": 45,
-        "clientHeight": 45
-      },
-      {
         "selector": "div.pos_relative.w_100%",
-        "scrollWidth": 192,
+        "scrollWidth": 576,
         "clientWidth": 96,
         "scrollHeight": 104,
         "clientHeight": 104
@@ -636,6 +550,11 @@
         "selector": "span",
         "overRight": 214,
         "overLeft": 0
+      },
+      {
+        "selector": "span.pos_absolute.inset-y_0",
+        "overRight": 0,
+        "overLeft": 27
       },
       {
         "selector": "img.pos_absolute.left_0",
@@ -730,6 +649,11 @@
         "overLeft": 0
       },
       {
+        "selector": "span.ff_sans.fs_sm",
+        "overRight": 18,
+        "overLeft": 0
+      },
+      {
         "selector": "li.flex-sh_0.w_120px",
         "overRight": 154,
         "overLeft": 0
@@ -785,6 +709,11 @@
         "overLeft": 0
       },
       {
+        "selector": "span.ff_sans.fs_sm",
+        "overRight": 154,
+        "overLeft": 0
+      },
+      {
         "selector": "li.flex-sh_0.w_120px",
         "overRight": 290,
         "overLeft": 0
@@ -813,16 +742,6 @@
         "selector": "rect",
         "overRight": 285,
         "overLeft": 0
-      },
-      {
-        "selector": "span.pos_relative.d_block",
-        "overRight": 285,
-        "overLeft": 0
-      },
-      {
-        "selector": "img.d_block.w_100%",
-        "overRight": 285,
-        "overLeft": 0
       }
     ],
     "clippedCount": 26,
@@ -831,8 +750,8 @@
         "selector": "ul.d_flex.gap_4",
         "scrollWidth": 800,
         "clientWidth": 358,
-        "scrollHeight": 203,
-        "clientHeight": 203
+        "scrollHeight": 227,
+        "clientHeight": 227
       },
       {
         "selector": "span.sr_true",
@@ -1404,105 +1323,9 @@
   },
   "mobile:projects-dotfiles": {
     "status": 200,
-    "overflowX": 66,
+    "overflowX": 0,
     "parts": [],
-    "culprits": [
-      {
-        "selector": "div.min-w_0.grid-c_var(--gi-col,_span_12)",
-        "overRight": 66,
-        "overLeft": 0
-      },
-      {
-        "selector": "div",
-        "overRight": 66,
-        "overLeft": 0
-      },
-      {
-        "selector": "div.d_flex.flex-d_column",
-        "overRight": 66,
-        "overLeft": 0
-      },
-      {
-        "selector": "div",
-        "overRight": 14,
-        "overLeft": 0
-      },
-      {
-        "selector": "h1.m_0.ff_heading",
-        "overRight": 14,
-        "overLeft": 0
-      },
-      {
-        "selector": "p.m_0.mbs_2",
-        "overRight": 14,
-        "overLeft": 0
-      },
-      {
-        "selector": "p.m_0.mbs_6",
-        "overRight": 66,
-        "overLeft": 0
-      },
-      {
-        "selector": "blockquote.m_0.mbs_6",
-        "overRight": 66,
-        "overLeft": 0
-      },
-      {
-        "selector": "p.m_0.ff_sans",
-        "overRight": 66,
-        "overLeft": 0
-      },
-      {
-        "selector": "cite.d_block.mbs_2",
-        "overRight": 66,
-        "overLeft": 0
-      },
-      {
-        "selector": "dl.d_flex.flex-wrap_wrap",
-        "overRight": 66,
-        "overLeft": 0
-      },
-      {
-        "selector": "div.d_flex.ai_baseline",
-        "overRight": 42,
-        "overLeft": 0
-      },
-      {
-        "selector": "dt.order_2.ff_sans",
-        "overRight": 42,
-        "overLeft": 0
-      },
-      {
-        "selector": "div.d_flex.flex-wrap_wrap",
-        "overRight": 66,
-        "overLeft": 0
-      },
-      {
-        "selector": "div.min-w_0.grid-c_var(--gi-col,_span_12)",
-        "overRight": 66,
-        "overLeft": 0
-      },
-      {
-        "selector": "figure.bg-c_bg.surface.p_6",
-        "overRight": 66,
-        "overLeft": 0
-      },
-      {
-        "selector": "figcaption.ff_mono.fs_xs",
-        "overRight": 42,
-        "overLeft": 0
-      },
-      {
-        "selector": "section.ov-x_auto.ovs-bx_contain",
-        "overRight": 42,
-        "overLeft": 0
-      },
-      {
-        "selector": "pre.m_0.mbs_3",
-        "overRight": 42,
-        "overLeft": 0
-      }
-    ],
+    "culprits": [],
     "clippedCount": 0,
     "clipped": []
   },

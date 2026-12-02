@@ -137,12 +137,11 @@ describe('parseGateDeclaration — the reviewed declaration', () => {
 		// test diff, not a quiet JSON edit. History: the `braces` record
 		// (GHSA-vfj7-8cjw-p6xm) was retired 2026-10-28 when the advisory
 		// was withdrawn upstream (Issue #704); the `picomatch` record
-		// (GHSA-fc5q-39xc-vjpf, Issue #985) is the current approval —
-		// no patched release exists and every install path is dev-only
-		// @pandacss build tooling.
+		// (GHSA-fc5q-39xc-vjpf, Issue #985) was retired 2026-12-02 when the
+		// advisory stopped appearing in `pnpm audit --json` (Issue #1430).
 		assert.deepEqual(
 			repositoryGate.exceptions.map((e) => [e.advisoryId, e.package, e.expiresOn]),
-			[['GHSA-fc5q-39xc-vjpf', 'picomatch', '2026-12-31']],
+			[],
 		);
 		for (const record of repositoryGate.exceptions) {
 			assert.ok(record.reason.length > 0, `${record.advisoryId} needs a reason`);

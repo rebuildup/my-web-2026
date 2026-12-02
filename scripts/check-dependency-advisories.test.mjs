@@ -470,14 +470,14 @@ describe('check-dependency-advisories — the committed declaration stays valid'
 		// follow-up is tracked — a record without an expiry or a tracking
 		// Issue is not reviewable and the declaration parser rejects it.
 		// The ledger is pinned so a new record is a reviewable test diff:
-		// the `braces` advisory (Issue #704) was withdrawn upstream; the
-		// `picomatch` record (GHSA-fc5q-39xc-vjpf, Issue #985) is the
-		// current owner approval — no patched release exists and every
-		// install path is dev-only @pandacss build tooling.
+		// the `braces` advisory (Issue #704) was withdrawn upstream, and the
+		// `picomatch` record (GHSA-fc5q-39xc-vjpf, Issue #985) was retired
+		// on 2026-12-02 (Issue #1430) when the advisory stopped appearing in
+		// `pnpm audit --json`.
 		const raw = JSON.parse(readFileSync(REPOSITORY_GATE, 'utf8'));
 		assert.deepEqual(
 			raw.exceptions.map((e) => [e.advisoryId, e.package, e.expiresOn]),
-			[['GHSA-fc5q-39xc-vjpf', 'picomatch', '2026-12-31']],
+			[],
 		);
 	});
 

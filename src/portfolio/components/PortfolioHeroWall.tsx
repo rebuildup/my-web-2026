@@ -81,6 +81,14 @@ function HeroPlate({
 				className,
 			)}
 		>
+			{/* The plate's accessible name comes from its CONTENTS, not
+			    an `aria-label`: a cover with `alt=""` and no caption
+			    (the mapper's decorative contract) leaves the link
+			    nameless (`link-name`), while an `aria-label` that omits
+			    the figure's visible caption trips
+			    `label-content-name-mismatch`. The sr-only title plus
+			    whatever the figure renders satisfies both. */}
+			<span className={css({ srOnly: true })}>{project.title}</span>
 			{cover ? (
 				<PortfolioMediaFigure media={cover} loading={loading} frameAspectRatio={ratio} />
 			) : (

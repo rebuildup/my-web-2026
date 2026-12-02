@@ -83,7 +83,15 @@ function HeroPlate({
 		>
 			<span className={css({ srOnly: true })}>{project.title}</span>
 			{cover ? (
-				<PortfolioMediaFigure media={cover} loading={loading} frameAspectRatio={ratio} />
+				// `top` keeps the cover's title band inside the crop —
+				// the centred default cut it off at the frame's top
+				// edge (Issue #1266 vision review).
+				<PortfolioMediaFigure
+					media={cover}
+					loading={loading}
+					frameAspectRatio={ratio}
+					frameObjectPosition="top"
+				/>
 			) : (
 				<MediaPlaceholder ratio={ratio} />
 			)}

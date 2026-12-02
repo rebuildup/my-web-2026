@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
 import { useState } from 'react';
 import { z } from 'zod';
+import { css } from '../../../styled-system/css';
 import { PublicNav } from '../../editorial/nav';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../../editorial/nav/Breadcrumbs.styles';
@@ -23,7 +24,6 @@ import {
 	type PortfolioProject,
 } from '../../portfolio/schema';
 import { effectivePortfolioFacets, parsePortfolioView } from '../../portfolio/views';
-import { css } from '../../../styled-system/css';
 
 /** Target key for the portfolio list page reactions. */
 export const PORTFOLIO_REACTIONS_TARGET = 'portfolio-list';
@@ -177,14 +177,6 @@ function PortfolioFacetView() {
 			    navigation. Decorative frame only; the page's own h1
 			    still lives inside `PortfolioList`. */}
 			<ScreeningAttractBand legend="Now showing — Program" title="Portfolio" timecodeSeed={5} />
-			{/* Issue #1136 — the reactions band is a full-bleed row by
-			    itself, so on this route it started at the viewport's left
-			    edge while every other block on the page sits on the
-			    container's left key line. The Container puts it back on
-			    the page's shared axis. */}
-			<Container>
-				<ReactionsWidget data={reactions} />
-			</Container>
 			{/* Issue #1266 (proposal J) — the "予告編集" reel: the first
 			    page's covers as film frames. It is a teaser strip, not a
 			    second catalogue — every frame links into the detail
@@ -202,9 +194,18 @@ function PortfolioFacetView() {
 				extra={extra}
 				onLoadMore={onLoadMore}
 			/>
-			{/* Issue #370 — the widget sits above the list on this
-			    route, so the notice goes at the foot of the page
-			    instead, where the reader finishes. */}
+			{/* Vision-review fix (Issue #1266 J): the reactions band
+			    used to sit directly under the attract strip, before any
+			    work was visible, so its target read as unclear. It now
+			    follows the catalogue it reacts to (`portfolio-list`),
+			    and the Issue #1136 Container keeps it on the page's
+			    shared left key line. */}
+			<Container>
+				<ReactionsWidget data={reactions} />
+			</Container>
+			{/* Issue #370 — the widget now sits below the list on this
+			    route, so the notice stays at the foot of the page,
+			    where the reader finishes. */}
 			<PrivacyNoticeCompact {...privacyNotice} />
 		</>
 	);
@@ -243,40 +244,57 @@ function AttractReel({ projects }: { projects: readonly PortfolioProject[] }) {
 				titleEn="Trailers"
 				description="公開ページの表紙をフィルムコマに焼き付けた予告編リール。各コマから作品の詳細へ。"
 			/>
-			<ul
-				className={css({
-					display: 'flex',
-					gap: '4',
-					overflowX: 'auto',
-					scrollSnapType: 'x mandatory',
-					paddingBlockEnd: '2',
-					listStyle: 'none',
-					margin: '0',
-					paddingInline: '0',
-				})}
-			>
-				{items.map((item, index) => (
-					<li
-						key={item.slug}
-						className={css({
-							flexShrink: '0',
-							width: { base: '120px', sm: '140px' },
-							scrollSnapAlign: 'start',
-							scrollSnapStop: 'always',
-						})}
-					>
-						<FilmFrame
-							src={item.url}
-							alt={item.alt}
-							width={item.width}
-							height={item.height}
-							timecodeSeed={index * 19 + 5}
-							aspectRatio="2 / 3"
-							href={`/portfolio/${item.slug}`}
-						/>
-					</li>
-				))}
-			</ul>
+			<div className={css({ position: 'relative' })}>
+				<ul
+					className={css({
+						display: 'flex',
+						gap: '4',
+						overflowX: 'auto',
+						scrollSnapType: 'x mandatory',
+						paddingBlockEnd: '2',
+						listStyle: 'none',
+						margin: '0',
+						paddingInline: '0',
+					})}
+				>
+					{items.map((item, index) => (
+						<li
+							key={item.slug}
+							className={css({
+								flexShrink: '0',
+								width: { base: '120px', sm: '140px' },
+								scrollSnapAlign: 'start',
+								scrollSnapStop: 'always',
+							})}
+						>
+							<FilmFrame
+								src={item.url}
+								alt={item.alt}
+								width={item.width}
+								height={item.height}
+								timecodeSeed={index * 19 + 5}
+								aspectRatio="2 / 3"
+								href={`/portfolio/${item.slug}`}
+								caption={item.title}
+							/>
+						</li>
+					))}
+				</ul>
+				{/* The right-edge fade is the reel's "there is more" cue:
+				    a partially visible frame alone did not say the strip
+				    scrolls, and its cut timecode read as a defect. */}
+				<span
+					aria-hidden="true"
+					className={css({
+						position: 'absolute',
+						insetBlock: '0',
+						insetInlineEnd: '0',
+						width: '4',
+						backgroundImage: 'linear-gradient(90deg, transparent, {colors.bg.canvas})',
+						pointerEvents: 'none',
+					})}
+				/>
+			</div>
 		</PageSection>
 	);
 }

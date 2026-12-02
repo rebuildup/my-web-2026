@@ -69,9 +69,10 @@ const subjectClassName = css({
 
 const numberClassName = css({
 	fontFamily: 'mono',
-	fontSize: 'xs',
+	fontSize: 'sm',
+	fontWeight: '600',
 	fontVariantNumeric: 'tabular-nums',
-	color: 'text.muted',
+	color: 'text.default',
 });
 
 const labelClassName = css({
@@ -84,7 +85,7 @@ const labelClassName = css({
 
 const metaClassName = css({
 	fontFamily: 'mono',
-	fontSize: 'xs',
+	fontSize: 'sm',
 	fontVariantNumeric: 'tabular-nums',
 	color: 'text.muted',
 });

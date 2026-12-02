@@ -84,6 +84,15 @@ export interface PortfolioMediaProps {
 	 * swap still cannot move the layout.
 	 */
 	frameAspectRatio?: string;
+	/**
+	 * `object-position` for the frame crop (Issue #1266 vision
+	 * review). A `cover` crop centres by default, which cuts the top
+	 * edge of portrait cover art — where the work's title usually
+	 * sits. Callers whose frames are posters pass `'top'` so the
+	 * title band survives the crop. Data-derived like the ratio, so
+	 * it travels in the same inline style.
+	 */
+	frameObjectPosition?: string;
 }
 
 /**
@@ -116,6 +125,7 @@ export function PortfolioMediaFigure({
 	loading = 'lazy',
 	className,
 	frameAspectRatio,
+	frameObjectPosition,
 }: PortfolioMediaProps) {
 	const [errored, setErrored] = useState(false);
 	const handleError: ReactEventHandler<HTMLImageElement> = () => {
@@ -158,7 +168,11 @@ export function PortfolioMediaFigure({
 				decoding="async"
 				onError={handleError}
 				className={cx(imageStyle, frameAspectRatio ? frameCropStyle : undefined)}
-				style={aspectRatio ? { aspectRatio } : undefined}
+				style={
+					aspectRatio || frameObjectPosition
+						? { aspectRatio, objectPosition: frameObjectPosition }
+						: undefined
+				}
 			/>
 			{media.caption ? <figcaption className={captionStyle}>{media.caption}</figcaption> : null}
 		</Stack>

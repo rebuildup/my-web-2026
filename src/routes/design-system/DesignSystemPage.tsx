@@ -4,12 +4,8 @@ import { Cluster, listResetClassName } from '../../editorial/primitives/Flow';
 import { Grid, Split } from '../../editorial/primitives/Grid';
 import { PageSection } from '../../editorial/primitives/PageSection';
 import { SectionHeading } from '../../editorial/primitives/SectionHeading';
-import {
-	eyebrowMonoSm,
-	focusRing,
-	noteMonoSm,
-	pageTitle,
-} from '../../editorial/primitives/shared-styles';
+import { eyebrowMonoSm, focusRing, pageTitle } from '../../editorial/primitives/shared-styles';
+import { ScreeningLegend } from '../../editorial/screening';
 import { CjkLineBreak } from './sections/CjkLineBreak';
 import { ColorSwatches } from './sections/ColorSwatches';
 import { Composition } from './sections/Composition';
@@ -292,7 +288,9 @@ const SECTION_INDEX: readonly { readonly href: string; readonly label: string }[
 function SectionIndex() {
 	return (
 		<nav aria-label="セクション index" className={css({ marginBlockStart: '10' })}>
-			<p className={css(noteMonoSm)}>Sections</p>
+			{/* Issue #1266 (proposal J) — the index reads as the
+			    projectionist's programme: which spec sheet comes next. */}
+			<ScreeningLegend>Program — sections</ScreeningLegend>
 			<Cluster as="ul" gap="2" className={cx(listResetClassName, css({ marginBlockStart: '3' }))}>
 				{SECTION_INDEX.map((item) => (
 					<li key={item.href}>
@@ -305,10 +303,10 @@ function SectionIndex() {
 								minHeight: '8',
 								borderRadius: 'full',
 								fontFamily: 'mono',
-								fontSize: 'xs',
-								fontWeight: '400',
+								fontSize: 'sm',
+								fontWeight: '600',
 								letterSpacing: '0.04em',
-								color: 'text.muted',
+								color: 'text.default',
 								_hover: { borderColor: 'border.strong', color: 'text.default' },
 							})}
 						>

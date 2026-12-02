@@ -75,7 +75,7 @@ export interface PageHeroProps {
 const asideLabelClassName = css({
 	margin: '0',
 	fontFamily: 'mono',
-	fontSize: 'xs',
+	fontSize: 'sm',
 	letterSpacing: '0.08em',
 	textTransform: 'uppercase',
 	color: 'text.muted',

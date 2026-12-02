@@ -1,4 +1,5 @@
 import { css, cx } from '../../../styled-system/css';
+import { PUBLIC_NAV_ITEMS } from '../../editorial/nav';
 import { PetCompanion, petSafeAreaStyle } from '../../editorial/pet';
 import { Button } from '../../editorial/primitives/Button';
 import { Container } from '../../editorial/primitives/Container';
@@ -15,7 +16,6 @@ import {
 	FilmFrame,
 	FilmPerforation,
 	GrainOverlay,
-	Projectorist,
 	SceneBreak,
 	ScreeningLegend,
 	ScreeningMasthead,
@@ -130,26 +130,22 @@ function MastheadNav() {
 				gap={{ base: '4', sm: '6' }}
 				className={cx(
 					listResetClassName,
-					css({ fontFamily: 'mono', fontSize: 'xs', letterSpacing: '0.12em' }),
+					css({ fontFamily: 'mono', fontSize: 'sm', fontWeight: '600', letterSpacing: '0.12em' }),
 				)}
 			>
-				{[
-					{ href: '/tools', label: 'TOOLS' },
-					{ href: '/portfolio', label: 'PORTFOLIO' },
-					{ href: '/about', label: 'ABOUT' },
-				].map((item) => (
-					<li key={item.href}>
+				{PUBLIC_NAV_ITEMS.map((item) => (
+					<li key={item.to}>
 						<a
-							href={item.href}
+							href={item.to}
 							className={css({
 								color: 'text.inverse',
-								opacity: '0.75',
+								opacity: '0.9',
 								textDecoration: 'none',
 								_hover: { opacity: '1', textDecoration: 'underline' },
 								_focusVisible: focusRing,
 							})}
 						>
-							{item.label}
+							{item.labelEn}
 						</a>
 					</li>
 				))}
@@ -174,7 +170,6 @@ function HeroFilmStrip({ works }: { works: readonly ScreeningWork[] }) {
 				minWidth: '0',
 			})}
 		>
-			<Projectorist size={110} beam="right" className={css({ alignSelf: 'center' })} />
 			<div
 				className={css({
 					display: 'flex',
@@ -507,7 +502,7 @@ export function ScreeningHome({ data, works, locale, timeZone }: ScreeningHomePr
 	return (
 		<div className={petSafeAreaStyle}>
 			<SkipLink />
-			<ScreeningMasthead marquee="Now showing" title="rebuildup" titleHref="/" timecodeSeed={2}>
+			<ScreeningMasthead marquee="Now showing" title="samuido" titleHref="/" timecodeSeed={2}>
 				<MastheadNav />
 			</ScreeningMasthead>
 			<Hero works={repertoire} />

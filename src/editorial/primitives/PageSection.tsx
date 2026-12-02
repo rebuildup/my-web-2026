@@ -17,15 +17,16 @@ import { type SectionTone, SectionToneContext, toneRebinds } from './tone-styles
  * page background or a section-separating rule by hand.
  */
 
-export type SectionRhythm = 'hero' | 'body' | 'feature' | 'closing';
+export type SectionRhythm = 'hero' | 'body' | 'feature' | 'closing' | 'compact';
 
 export interface PageSectionProps {
 	/** Surface tone — closed vocabulary, see `tone-styles.ts`. */
 	tone?: SectionTone;
 	/**
 	 * Rhythm role. `hero` is the page entry (one per page); `body` and
-	 * `closing` share the standard beat. The beat comes from the
-	 * section's role, never its density.
+	 * `closing` share the standard beat; `compact` is the half-beat
+	 * for the section that answers the entry. The beat comes from
+	 * the section's role, never its density.
 	 */
 	rhythm?: SectionRhythm;
 	/**
@@ -72,6 +73,12 @@ const RHYTHM_PADDING: Record<SectionRhythm, { base: string; lg: string }> = {
 	// sections are a review finding (layout-system.md §3).
 	feature: { base: '24', lg: '32' },
 	closing: { base: '16', lg: '24' },
+	// `compact` is the half-beat for the section that ANSWERS the entry
+	// rather than opening a new act — the contact page's channel list
+	// must be reachable without crossing two full body beats (the
+	// Issue #1266 vision review measured a full viewport of air
+	// between the hero's promise and the first usable link).
+	compact: { base: '8', lg: '12' },
 };
 
 // The tone → surface map is a `cva` recipe, not a lookup record:

@@ -36,7 +36,12 @@ import {
 	noteSansMdPlain,
 	pageTitleFlush,
 } from '../editorial/primitives/shared-styles';
-import { GrainOverlay, ScreeningAttractBand } from '../editorial/screening';
+import {
+	FilmPerforation,
+	GrainOverlay,
+	ScreeningAttractBand,
+	ScreeningLegend,
+} from '../editorial/screening';
 import { PrivacyNoticeCompact } from '../home/privacy-notice-compact';
 import { getCompactPrivacyNotice } from '../home/privacy/load';
 import { getHomeReactions } from '../home/public';
@@ -358,8 +363,11 @@ function ToolCounts({
 				margin: '0',
 			})}
 		>
-			<CountRow label="Available" count={available.length} />
-			<CountRow label="In preparation" count={planned.length} />
+			{/* Issue #1266 vision review — the counts read as the
+			    screening schedule they are: what is on NOW vs what is
+			    announced for later. */}
+			<CountRow label="Now showing" count={available.length} />
+			<CountRow label="Coming soon" count={planned.length} />
 		</dl>
 	);
 }
@@ -387,10 +395,11 @@ function CountRow({
 			<dt
 				className={css({
 					fontFamily: 'mono',
-					fontSize: 'xs',
+					fontSize: 'sm',
+					fontWeight: '600',
 					letterSpacing: '0.08em',
 					textTransform: 'uppercase',
-					color: 'text.muted',
+					color: 'text.default',
 				})}
 			>
 				{label}
@@ -442,7 +451,22 @@ function ToolPreviewBand({
 	if (items.length === 0) return null;
 	return (
 		<div className={css({ marginBlockStart: '10' })}>
-			<p className={css({ ...noteMonoSm, margin: '0' })}>Previews</p>
+			<p className={css({ margin: '0' })}>
+				<ScreeningLegend>Now showing — previews</ScreeningLegend>
+			</p>
+			{/* The sprocket rails are the screening-room tell: this band
+			    is a strip of "frames" (real captured screens), not a
+			    generic thumbnail grid (Issue #1266 vision review). */}
+			<FilmPerforation
+				className={css({
+					display: 'block',
+					width: '100%',
+					height: '10px',
+					marginBlock: '3',
+					color: 'text.muted',
+					opacity: '0.7',
+				})}
+			/>
 			<Grid
 				as="ul"
 				columns={3}
@@ -481,13 +505,14 @@ function ToolPreviewBand({
 							<span
 								className={css({
 									fontFamily: 'mono',
-									fontSize: 'xs',
+									fontSize: 'sm',
+									fontWeight: '600',
 									letterSpacing: '0.04em',
-									color: 'text.muted',
+									color: 'text.default',
 									textDecoration: 'underline',
 									textDecorationColor: 'transparent',
 									textUnderlineOffset: '0.18em',
-									_hover: { color: 'text.default', textDecorationColor: 'currentColor' },
+									_hover: { color: 'text.accent', textDecorationColor: 'currentColor' },
 								})}
 							>
 								{tool.display_name}
@@ -496,6 +521,16 @@ function ToolPreviewBand({
 					</li>
 				))}
 			</Grid>
+			<FilmPerforation
+				className={css({
+					display: 'block',
+					width: '100%',
+					height: '10px',
+					marginBlock: '3',
+					color: 'text.muted',
+					opacity: '0.7',
+				})}
+			/>
 		</div>
 	);
 }
@@ -551,7 +586,7 @@ function ToolsIndexRoute() {
 					<SectionHeading
 						id="tools-available-heading"
 						description="このページから開けます。カードを選ぶとツールが開きます。"
-						eyebrow="01 — Available"
+						eyebrow="01 — Now showing"
 						title="使えるツール"
 					/>
 					<Grid
@@ -573,7 +608,7 @@ function ToolsIndexRoute() {
 					<SectionHeading
 						id="tools-planned-heading"
 						description="公開に向けて準備しているツールです。開けるようになるまで、分かっている内容だけを載せています。"
-						eyebrow="02 — Planned"
+						eyebrow="02 — Coming soon"
 						title="準備中"
 					/>
 					<Grid

@@ -191,12 +191,16 @@ const flexBetweenClassName = css({
 
 const monoLabelClassName = css({
 	fontFamily: 'mono',
-	fontSize: 'xs',
+	fontSize: 'sm',
+	fontWeight: '600',
 	letterSpacing: '0.08em',
 	textTransform: 'uppercase',
 });
 
-const monoCodeClassName = css(monoXsPlain);
+// Issue #1266 vision review — token names inside the specimens were
+// xs/muted and unreadable at thumbnail scale; they are the section's
+// actual content, so they take the body step and default ink.
+const monoCodeClassName = css({ ...monoXsPlain, fontSize: 'sm' });
 
 const subSectionClassName = css({
 	display: 'flex',
@@ -239,8 +243,8 @@ const monoCaptionClassName = css({
 	display: 'block',
 	marginBlockStart: '2',
 	fontFamily: 'mono',
-	fontSize: 'xs',
-	color: 'text.muted',
+	fontSize: 'sm',
+	color: 'text.default',
 	overflowWrap: 'anywhere',
 });
 
@@ -431,7 +435,7 @@ export function ColorSwatches({ tokenData }: { tokenData: DesignSystemTokenData 
 												display: 'block',
 												marginBlockStart: '1',
 												fontFamily: 'mono',
-												fontSize: 'xs',
+												fontSize: 'sm',
 												color: step.step === '500' ? 'text.default' : 'text.muted',
 												fontWeight: step.step === '500' ? '700' : '400',
 											})}

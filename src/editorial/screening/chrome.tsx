@@ -85,7 +85,8 @@ export function ScreeningMasthead({
 					<span
 						className={css({
 							fontFamily: 'mono',
-							fontSize: 'xs',
+							fontSize: 'sm',
+							fontWeight: '600',
 							letterSpacing: '0.18em',
 							textTransform: 'uppercase',
 							color: { base: 'warning.300', _dark: 'warning.800' },
@@ -290,7 +291,8 @@ export function ScreeningAttractBand({
 				<span
 					className={css({
 						fontFamily: 'mono',
-						fontSize: 'xs',
+						fontSize: 'sm',
+						fontWeight: '600',
 						letterSpacing: '0.18em',
 						textTransform: 'uppercase',
 						color: { base: 'warning.300', _dark: 'warning.800' },
@@ -347,10 +349,11 @@ export function ScreeningLegend({
 			className={cx(
 				css({
 					fontFamily: 'mono',
-					fontSize: 'xs',
+					fontSize: 'sm',
+					fontWeight: '500',
 					letterSpacing: '0.16em',
 					textTransform: 'uppercase',
-					color: 'text.muted',
+					color: 'text.default',
 				}),
 				className,
 			)}

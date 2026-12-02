@@ -25,6 +25,7 @@ import {
 	sizeTitle,
 	spaceSection,
 } from '../../editorial/primitives/shared-styles';
+import { SceneBreak } from '../../editorial/screening';
 import type { PortfolioProject } from '../../portfolio/schema';
 import type { CareerEntry } from '../career';
 import type { SkillEntry } from '../skills';
@@ -131,6 +132,11 @@ export function AboutPage({ data, footerExtras }: AboutPageProps) {
 			    shared text-block hero. */}
 			<AboutHero identity={identity} />
 			<main id="about-main">
+				{/* Issue #1266 (proposal J) — the lobby becomes the
+				    programme: the poster hero hands off to the reel
+				    through a scene break, so the section ordinals
+				    below read as scenes, not as a generic list. */}
+				<SceneBreak scene={1} label="Programme" timecodeSeed={29} />
 				<IdentitySection identity={identity} />
 				<InterestsSection interests={interests} />
 				<SkillsSection skills={skills} />

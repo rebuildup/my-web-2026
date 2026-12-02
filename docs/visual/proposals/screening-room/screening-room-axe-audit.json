@@ -1,74 +1,12 @@
 {
-  "light:index": [
-    {
-      "rule": "color-contrast",
-      "impact": "serious",
-      "nodes": 1,
-      "help": "Elements must meet minimum color contrast ratio thresholds"
-    }
-  ],
-  "light:about": [
-    {
-      "rule": "color-contrast",
-      "impact": "serious",
-      "nodes": 1,
-      "help": "Elements must meet minimum color contrast ratio thresholds"
-    }
-  ],
-  "light:now": [
-    {
-      "rule": "color-contrast",
-      "impact": "serious",
-      "nodes": 1,
-      "help": "Elements must meet minimum color contrast ratio thresholds"
-    }
-  ],
-  "light:portfolio": [
-    {
-      "rule": "color-contrast",
-      "impact": "serious",
-      "nodes": 1,
-      "help": "Elements must meet minimum color contrast ratio thresholds"
-    },
-    {
-      "rule": "label-content-name-mismatch",
-      "impact": "serious",
-      "nodes": 1,
-      "help": "Elements must have their visible text as part of their accessible name"
-    }
-  ],
-  "light:portfolio-my-web-2026": [
-    {
-      "rule": "color-contrast",
-      "impact": "serious",
-      "nodes": 1,
-      "help": "Elements must meet minimum color contrast ratio thresholds"
-    }
-  ],
-  "light:stack": [
-    {
-      "rule": "color-contrast",
-      "impact": "serious",
-      "nodes": 1,
-      "help": "Elements must meet minimum color contrast ratio thresholds"
-    }
-  ],
-  "light:activity": [
-    {
-      "rule": "color-contrast",
-      "impact": "serious",
-      "nodes": 1,
-      "help": "Elements must meet minimum color contrast ratio thresholds"
-    }
-  ],
-  "light:tools": [
-    {
-      "rule": "color-contrast",
-      "impact": "serious",
-      "nodes": 1,
-      "help": "Elements must meet minimum color contrast ratio thresholds"
-    }
-  ],
+  "light:index": [],
+  "light:about": [],
+  "light:now": [],
+  "light:portfolio": [],
+  "light:portfolio-my-web-2026": [],
+  "light:stack": [],
+  "light:activity": [],
+  "light:tools": [],
   "light:tools-color-palette": [
     {
       "rule": "color-contrast",
@@ -77,118 +15,21 @@
       "help": "Elements must meet minimum color contrast ratio thresholds"
     }
   ],
-  "light:keyboard": [
-    {
-      "rule": "color-contrast",
-      "impact": "serious",
-      "nodes": 1,
-      "help": "Elements must meet minimum color contrast ratio thresholds"
-    }
-  ],
-  "light:projects-dotfiles": [
-    {
-      "rule": "color-contrast",
-      "impact": "serious",
-      "nodes": 1,
-      "help": "Elements must meet minimum color contrast ratio thresholds"
-    }
-  ],
-  "light:contact": [
-    {
-      "rule": "color-contrast",
-      "impact": "serious",
-      "nodes": 1,
-      "help": "Elements must meet minimum color contrast ratio thresholds"
-    }
-  ],
-  "light:links": [
-    {
-      "rule": "color-contrast",
-      "impact": "serious",
-      "nodes": 1,
-      "help": "Elements must meet minimum color contrast ratio thresholds"
-    }
-  ],
+  "light:keyboard": [],
+  "light:projects-dotfiles": [],
+  "light:contact": [],
+  "light:links": [],
   "light:commission": [],
-  "light:design-system": [
-    {
-      "rule": "color-contrast",
-      "impact": "serious",
-      "nodes": 1,
-      "help": "Elements must meet minimum color contrast ratio thresholds"
-    }
-  ],
+  "light:design-system": [],
   "light:admin-login": [],
-  "dark:index": [
-    {
-      "rule": "color-contrast",
-      "impact": "serious",
-      "nodes": 1,
-      "help": "Elements must meet minimum color contrast ratio thresholds"
-    }
-  ],
-  "dark:about": [
-    {
-      "rule": "color-contrast",
-      "impact": "serious",
-      "nodes": 1,
-      "help": "Elements must meet minimum color contrast ratio thresholds"
-    }
-  ],
-  "dark:now": [
-    {
-      "rule": "color-contrast",
-      "impact": "serious",
-      "nodes": 1,
-      "help": "Elements must meet minimum color contrast ratio thresholds"
-    }
-  ],
-  "dark:portfolio": [
-    {
-      "rule": "color-contrast",
-      "impact": "serious",
-      "nodes": 1,
-      "help": "Elements must meet minimum color contrast ratio thresholds"
-    },
-    {
-      "rule": "label-content-name-mismatch",
-      "impact": "serious",
-      "nodes": 1,
-      "help": "Elements must have their visible text as part of their accessible name"
-    }
-  ],
-  "dark:portfolio-my-web-2026": [
-    {
-      "rule": "color-contrast",
-      "impact": "serious",
-      "nodes": 1,
-      "help": "Elements must meet minimum color contrast ratio thresholds"
-    }
-  ],
-  "dark:stack": [
-    {
-      "rule": "color-contrast",
-      "impact": "serious",
-      "nodes": 1,
-      "help": "Elements must meet minimum color contrast ratio thresholds"
-    }
-  ],
-  "dark:activity": [
-    {
-      "rule": "color-contrast",
-      "impact": "serious",
-      "nodes": 1,
-      "help": "Elements must meet minimum color contrast ratio thresholds"
-    }
-  ],
-  "dark:tools": [
-    {
-      "rule": "color-contrast",
-      "impact": "serious",
-      "nodes": 1,
-      "help": "Elements must meet minimum color contrast ratio thresholds"
-    }
-  ],
+  "dark:index": [],
+  "dark:about": [],
+  "dark:now": [],
+  "dark:portfolio": [],
+  "dark:portfolio-my-web-2026": [],
+  "dark:stack": [],
+  "dark:activity": [],
+  "dark:tools": [],
   "dark:tools-color-palette": [
     {
       "rule": "color-contrast",
@@ -197,46 +38,11 @@
       "help": "Elements must meet minimum color contrast ratio thresholds"
     }
   ],
-  "dark:keyboard": [
-    {
-      "rule": "color-contrast",
-      "impact": "serious",
-      "nodes": 1,
-      "help": "Elements must meet minimum color contrast ratio thresholds"
-    }
-  ],
-  "dark:projects-dotfiles": [
-    {
-      "rule": "color-contrast",
-      "impact": "serious",
-      "nodes": 1,
-      "help": "Elements must meet minimum color contrast ratio thresholds"
-    }
-  ],
-  "dark:contact": [
-    {
-      "rule": "color-contrast",
-      "impact": "serious",
-      "nodes": 1,
-      "help": "Elements must meet minimum color contrast ratio thresholds"
-    }
-  ],
-  "dark:links": [
-    {
-      "rule": "color-contrast",
-      "impact": "serious",
-      "nodes": 1,
-      "help": "Elements must meet minimum color contrast ratio thresholds"
-    }
-  ],
+  "dark:keyboard": [],
+  "dark:projects-dotfiles": [],
+  "dark:contact": [],
+  "dark:links": [],
   "dark:commission": [],
-  "dark:design-system": [
-    {
-      "rule": "color-contrast",
-      "impact": "serious",
-      "nodes": 1,
-      "help": "Elements must meet minimum color contrast ratio thresholds"
-    }
-  ],
+  "dark:design-system": [],
   "dark:admin-login": []
 }

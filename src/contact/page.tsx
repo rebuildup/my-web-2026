@@ -72,6 +72,8 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 				eyebrow="my-web-2026 · /contact"
 				title="Contact"
 				description={`現在 re-verified な連絡手段は ${channels.length} 件です。各 channel は用途別にラベル付けし、最終確認から時間が経過したものには要再検証の注記を付けています。掲載されていない手段(メール直送・フォームなど)は現在公開していません。`}
+				asideLabel={channels.length > 0 ? 'Now showing — exit' : undefined}
+				aside={channels.length > 0 ? <NowShowingChannel channel={channels[0]} /> : undefined}
 			>
 				<p
 					lang="ja"
@@ -94,7 +96,11 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 				</p>
 			</PageHero>
 			<main id="main">
-				<PageSection labelledBy="channels-heading">
+				{/* `compact` — the channels ARE the answer to the hero's
+				    question, so the section takes the half-beat instead of
+				    a full body beat (Issue #1266 vision review: the first
+				    usable link sat a full viewport below the intro). */}
+				<PageSection labelledBy="channels-heading" rhythm="compact">
 					<SectionHeading
 						id="channels-heading"
 						eyebrow="01 — Channels"
@@ -113,6 +119,56 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 				</PageSection>
 			</main>
 		</>
+	);
+}
+
+/**
+ * The hero's right column (Issue #1266 vision review): the first
+ * verified channel as the "now showing" answer, so a visitor who
+ * only reads the entry still reaches a usable link. It names ONE
+ * channel — the full verified list stays below; this is the
+ * screening-room "what's on now" card, not a second index.
+ */
+function NowShowingChannel({ channel }: { channel: PublicContactChannel }) {
+	return (
+		<div
+			className={css({
+				display: 'flex',
+				flexDirection: 'column',
+				gap: '2',
+				minWidth: '0',
+			})}
+		>
+			<a
+				href={channel.url}
+				rel="noopener noreferrer"
+				target="_blank"
+				data-testid="contact-now-showing-link"
+				className={css({
+					display: 'inline-flex',
+					alignItems: 'baseline',
+					gap: '2',
+					minWidth: '0',
+					fontFamily: 'sans',
+					fontSize: 'lg',
+					fontWeight: '700',
+					color: 'text.default',
+					textDecoration: 'underline',
+					textUnderlineOffset: '0.18em',
+					textDecorationThickness: '2px',
+					_focusVisible: focusRing,
+					_hover: { textDecorationColor: 'text.accent' },
+				})}
+			>
+				<span lang="ja">{channel.label}</span>
+				<span aria-hidden="true" className={css({ color: 'text.muted' })}>
+					→
+				</span>
+			</a>
+			<span className={css(noteMonoSm)}>
+				{PURPOSE_LABEL_JA[channel.purpose]} · {PURPOSE_LABEL_EN[channel.purpose]}
+			</span>
+		</div>
 	);
 }
 

@@ -3,7 +3,7 @@ import { Container } from '../../editorial/primitives/Container';
 import { EditorialIndex } from '../../editorial/primitives/EditorialIndex';
 import { Grid, GridItem } from '../../editorial/primitives/Grid';
 import { PageSection } from '../../editorial/primitives/PageSection';
-import { eyebrowMonoXs, ledeSansLg, noteMonoSm } from '../../editorial/primitives/shared-styles';
+import { eyebrowMonoSm, ledeSansLg, noteMonoSm } from '../../editorial/primitives/shared-styles';
 import type { AboutPageData } from '../types';
 
 /**
@@ -129,7 +129,7 @@ const proseClassName = css({
 });
 
 const asideLabelClassName = css({
-	...eyebrowMonoXs,
+	...eyebrowMonoSm,
 	margin: '0',
 	letterSpacing: '0.08em',
 });
@@ -175,7 +175,7 @@ export function AboutHero({ identity }: { identity: AboutPageData['identity'] })
 						start={{ base: 1, lg: 10 }}
 						className={css({ alignSelf: 'end', minWidth: '0' })}
 					>
-						<p className={asideLabelClassName}>Narrative</p>
+						<p className={asideLabelClassName}>Narrative — programme</p>
 						<div className={css({ marginBlockStart: '3' })}>
 							<NarrativeIndex />
 						</div>

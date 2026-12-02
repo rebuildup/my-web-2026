@@ -80,3 +80,50 @@ Issue #1266 / branch `1266-proposal-j`。コンセプト正本: `concept.md`。
 - `public/v2/j/` の cover 派生 webp・実映像フレームは未作成（cover は `/media/` 実行時 URL のため）。
 - `/tools/<slug>` embed shell は意図的に chrome 無し（Issue #911 owner 決定）。
 - home ヒーローのセクション id が `works` を含む点は progress 記載どおり維持済み。
+
+## 追記 — vision-review fix round（Issue #1266 v2 レビュー対応）
+
+第1ラウンドのビジョンレビューで指摘された視覚欠陥への対応。全変更は Panda CSS のみ、機能契約（h1・loader・data-testid・JSON-LD）は不変。
+
+### 可読性（小さな mono ラベル）
+- `src/editorial/screening/chrome.tsx`: マストヘッドの NOW SHOWING マーキー、AttractBand の legend、`ScreeningLegend` を `xs`/`text.muted` → `sm`(+500/600)/`text.default` に引き上げ。ダークモードでの判読性を確保。
+- `src/editorial/primitives/PageHero.tsx`: `asideLabel` を `xs`→`sm`。
+- `src/editorial/primitives/EditorialIndex.tsx`（共有プリミティブ）: 連番を `sm`/600/`text.default`、メタを `sm` に。
+- `src/routes/tools.index.tsx`: 件数ラベルを `CountRow`（"Now showing"/"Coming soon"、sm/600/`text.default`）化、セクション eyebrow を "01 — Now showing" / "02 — Coming soon" に。
+- `src/routes/design-system/sections/ColorSwatches.tsx`: トークン名・キャプション・スウォッチラベルを `sm` 化（500 ステップは強調）。
+
+### サブページの映画館語彙
+- `src/routes/tools.index.tsx` `ToolPreviewBand`: `ScreeningLegend` ラベル + 上下 `FilmPerforation` レール、ツール名を `sm`/600/`text.default`。
+- `src/about/components/AboutPage.tsx`: IdentitySection 前に `<SceneBreak scene={1} label="Programme" timecodeSeed={29} />`。
+- `src/about/components/AboutHero.tsx`: aside ラベルを eyebrowMonoSm + "Narrative — programme"。
+- `src/routes/design-system/DesignSystemPage.tsx`: `SectionIndex` に `<ScreeningLegend>Program — sections</ScreeningLegend>`、ボタンを minHeight 8・sm/600 に。
+
+### `/portfolio` index
+- `AttractReel` の各 `FilmFrame` に `caption={item.title}` を追加し、右端にスクロール可能を示すフェード（`bg.canvas` へのグラデーション、aria-hidden）。
+- `ReactionsWidget` を AttractBand 直下から作品リストの**下**へ移動（`portfolio-list` ターゲットが何に反応するか明確化。Issue #1136 の Container 配置は維持）。
+
+### `/contact`
+- `PageHero` の aside に先頭 verified channel を「Now showing — exit」として表示（`NowShowingChannel`、`data-testid="contact-now-showing-link"`）。
+- `PageSection` に `rhythm="compact"`（新規 beat: base 8 / lg 12）を追加し、channels セクションへ適用 — ヒーローから最初のリンクまでの空白を半拍に圧縮。
+
+### `/` index
+- マストヘッド title を `rebuildup`→`samuido`（サブページの PublicNav/ブランドと統一）。
+- `MastheadNav` を 3 項目固定から `PUBLIC_NAV_ITEMS`（6 項目、labelEn）に統一、`sm`/600/opacity 0.9 に。
+- ヒーロー右列の `Projectorist` を撤去し Melty の重複を解消（PetCompanion の bottom-right 1 体に集約）。
+
+### `/portfolio/$slug` ヒーロープレート
+- `PortfolioMediaFigure` に `frameObjectPosition` prop を追加し、`PortfolioHeroWall` の cover crop を `object-position: top` に — 中央クロップで切れていた表紙タイトル帯を保持。
+
+### 検証（vision-review fix round）
+- `pnpm exec biome check`（変更範囲）: OK
+- `pnpm exec tsc --noEmit`: OK
+- `pnpm exec vitest run`（home/portfolio/contact/about/editorial/screening）: 37 files / 530 tests 全 pass
+- `node scripts/check-architecture.mjs` / `check-reduced-motion.mjs`: OK
+- `pnpm copy:i18n:check` / `assets:license:check`: OK
+- `pnpm build`: OK
+- axe/geometry 監査 JSON を再生成（color-contrast 等の違反が解消されたことを反映）。
+- Playwright スポットキャプチャ（6 ルート × desktop/mobile × light/dark、first view）を `.tmp/vision-fix/` に取得。目視評価はレビュー側で実施。
+
+### 共有ファイルへの影響（スコープ確認）
+- `src/editorial/primitives/EditorialIndex.tsx`・`PageHero.tsx`・`PageSection.tsx` は他提案/他ページも使う共有プリミティブ。変更はフォントサイズ引き上げと `compact` rhythm の**追加**のみで、既存 rhythm・既定値の見た目は不変（`compact` は opt-in）。
+- 共有 analytics-consent ボタンの重なりは J 固有ではない共有所見として別途記録（本ラウンドでは未対応）。

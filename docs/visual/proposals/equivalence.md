@@ -55,5 +55,5 @@
 - 動的ルートの全データ網羅（portfolio detail は代表2件のみ smoke）
 - 機能操作の実動作比較（reactions 投稿、consent 同意後状態、ツール iframe 操作、外部リンク）
 - 性能指標の本番ビルド計測（現値は dev server 参考値）
-- a11y 実機監査（axe e2e `a11y:axe:check` は preview build 前提のため proposal ブランチでは未実行。実機キーボード/スクリーンリーダー監査も未実施）
+- a11y: axe-core WCAG 2.2 A/AA を dev server + axe 4.14.0 で 15面×light/dark×3案 実測済み（`*-axe-audit2.json`）。color-contrast は全件解消（初回 175/161/258件 → 0件）。残: 正式 e2e harness（preview build 前提）での再確認と実機キーボード/スクリーンリーダー監査
 - reduced-motion 時のレイアウト実測比較（`img/proposals/*/reduced-motion/` に静止画証跡あり。スクロール連動 transform は `prefers-reduced-motion: no-preference` + JS 側変数除去の二重ゲートで無効化されることをコード上確認済み。D で scroll 0→2000px の `--proposal-scroll` 0.0000→0.1921・transform -5.38px を実測済み）

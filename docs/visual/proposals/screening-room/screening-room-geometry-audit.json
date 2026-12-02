@@ -6,28 +6,28 @@
     "culprits": [
       {
         "selector": "span.pos_absolute.inset-y_0",
-        "overRight": 423,
-        "overLeft": 0
+        "overRight": 0,
+        "overLeft": 374
       },
       {
         "selector": "span.pos_absolute.inset-y_0",
-        "overRight": 423,
-        "overLeft": 0
+        "overRight": 0,
+        "overLeft": 374
       },
       {
         "selector": "span.pos_absolute.inset-y_0",
-        "overRight": 423,
-        "overLeft": 0
+        "overRight": 0,
+        "overLeft": 374
       },
       {
         "selector": "span.pos_absolute.inset-y_0",
-        "overRight": 423,
-        "overLeft": 0
+        "overRight": 0,
+        "overLeft": 374
       },
       {
         "selector": "span.pos_absolute.inset-y_0",
-        "overRight": 423,
-        "overLeft": 0
+        "overRight": 0,
+        "overLeft": 374
       },
       {
         "selector": "img.pos_absolute.left_0",
@@ -35,7 +35,7 @@
         "overLeft": 0
       }
     ],
-    "clippedCount": 10,
+    "clippedCount": 5,
     "clipped": [
       {
         "selector": "span.sr_true",
@@ -52,34 +52,6 @@
         "clientHeight": 104
       },
       {
-        "selector": "div.pos_relative.d_flex",
-        "scrollWidth": 1863,
-        "clientWidth": 1440,
-        "scrollHeight": 45,
-        "clientHeight": 45
-      },
-      {
-        "selector": "div.pos_relative.d_flex",
-        "scrollWidth": 1863,
-        "clientWidth": 1440,
-        "scrollHeight": 45,
-        "clientHeight": 45
-      },
-      {
-        "selector": "div.pos_relative.d_flex",
-        "scrollWidth": 1863,
-        "clientWidth": 1440,
-        "scrollHeight": 45,
-        "clientHeight": 45
-      },
-      {
-        "selector": "div.pos_relative.d_flex",
-        "scrollWidth": 1863,
-        "clientWidth": 1440,
-        "scrollHeight": 45,
-        "clientHeight": 45
-      },
-      {
         "selector": "h2.sr_true",
         "scrollWidth": 75,
         "clientWidth": 1,
@@ -92,13 +64,6 @@
         "clientWidth": 226,
         "scrollHeight": 84,
         "clientHeight": 42
-      },
-      {
-        "selector": "div.pos_relative.d_flex",
-        "scrollWidth": 1863,
-        "clientWidth": 1440,
-        "scrollHeight": 45,
-        "clientHeight": 45
       },
       {
         "selector": "div.pos_relative.w_100%",
@@ -395,8 +360,8 @@
       },
       {
         "selector": "img.d_block.max-w_none",
-        "overRight": 141,
-        "overLeft": 45
+        "overRight": 0,
+        "overLeft": 237
       },
       {
         "selector": "a.d_block.flex-sh_0",
@@ -494,8 +459,33 @@
         "overLeft": 0
       },
       {
+        "selector": "span.pos_absolute.inset-y_0",
+        "overRight": 0,
+        "overLeft": 138
+      },
+      {
+        "selector": "span.pos_absolute.inset-y_0",
+        "overRight": 0,
+        "overLeft": 138
+      },
+      {
+        "selector": "span.pos_absolute.inset-y_0",
+        "overRight": 0,
+        "overLeft": 138
+      },
+      {
+        "selector": "span.pos_absolute.inset-y_0",
+        "overRight": 0,
+        "overLeft": 138
+      },
+      {
+        "selector": "span.pos_absolute.inset-y_0",
+        "overRight": 0,
+        "overLeft": 138
+      },
+      {
         "selector": "img.pos_absolute.left_0",
-        "overRight": 155,
+        "overRight": 36,
         "overLeft": 0
       }
     ],
@@ -545,7 +535,7 @@
       },
       {
         "selector": "div.pos_relative.w_100%",
-        "scrollWidth": 384,
+        "scrollWidth": 192,
         "clientWidth": 96,
         "scrollHeight": 104,
         "clientHeight": 104

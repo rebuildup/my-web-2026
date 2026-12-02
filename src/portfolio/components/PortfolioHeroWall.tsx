@@ -68,7 +68,6 @@ function HeroPlate({
 	return (
 		<a
 			href={`/portfolio/${project.slug}`}
-			aria-label={project.title}
 			data-testid="portfolio-hero-plate"
 			data-slug={project.slug}
 			className={cx(
@@ -82,6 +81,7 @@ function HeroPlate({
 				className,
 			)}
 		>
+			<span className={css({ srOnly: true })}>{project.title}</span>
 			{cover ? (
 				<PortfolioMediaFigure media={cover} loading={loading} frameAspectRatio={ratio} />
 			) : (

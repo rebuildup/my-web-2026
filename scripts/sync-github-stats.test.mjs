@@ -182,7 +182,9 @@ describe('buildStatsSnapshot', () => {
 			followers: 20,
 		});
 		assert.equal(liveRank.level, 'A+');
-		assert.equal(Math.round(liveRank.percentile * 10) / 10, 10.0);
+		// Calculation returns exact unrounded upstream percentile; display rounds to 1 decimal.
+		assert.notEqual(liveRank.percentile, 10);
+		assert.equal(liveRank.percentile.toFixed(1), '10.0');
 		// Both formulas must produce a level + percentile in range.
 		for (const r of [snap.rank.current, snap.rank.legacy]) {
 			assert.match(r.level, /^[SABC][+-]?$/);

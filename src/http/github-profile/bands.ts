@@ -7,12 +7,14 @@
  * measuring instrument rather than a text flow:
  *
  *   `identity`    — single unified person on the left (avatar seal
- *                   with bound Discord presence dot, handle, inline
- *                   Discord presence badge, tagline, GitHub sync
- *                   stamp), separated by a quiet grid hairline from
- *                   dynamic Discord activity + auxiliary profile
- *                   stats on the right (§29.17 C3); mobile re-grids
- *                   preserving role order and fixed state height.
+ *                   with bound Discord presence dot, handle, tagline,
+ *                   GitHub sync stamp — no duplicate inline badge next
+ *                   to the handle), separated by a quiet grid hairline
+ *                   from the right Discord status/activity header +
+ *                   fixed activity slot + non-duplicating auxiliary
+ *                   profile stats (§29.17–§29.19); mobile re-grids
+ *                   preserving role order, period/scope labels, and
+ *                   fixed state height.
  *   `vitals`      — three co-primary hero instruments on desktop:
  *                   CURRENT STREAK, CONTRIBUTIONS, and enlarged
  *                   GITHUB RANK ring (§29.17 C8/C9), followed by
@@ -841,53 +843,45 @@ function statusMark(
 	return s;
 }
 
-/** Compact inline Discord presence badge bound to the single left
- * identity (§29.17 C3) — carries the Discord Clyde mark, matching
- * status glyph, and honest status word without creating a second
- * service profile card. */
-function presenceBadge(
+/** Discord activity-zone header (§29.19) — integrates service
+ * identification (Clyde mark + DISCORD) and explicit status word
+ * (`Online` / `Idle` / `DND` / `Offline` / `Unobserved`) directly into
+ * the right activity area alongside the independent Discord sync stamp,
+ * eliminating the duplicate inline badge beside the handle while
+ * preserving the avatar bottom-right status indicator. */
+function discordHeader(
 	spec: CanvasSpec,
 	x: number,
+	right: number,
 	y: number,
 	status: BandPresenceStatus,
+	model: Band1Model,
 	T: Theme,
-	anim?: MotionAnim,
-): { svg: string; width: number } {
+	anim: (role: MotionAnim['role'], delay: number) => MotionAnim | undefined,
+): string {
 	const TT = typeTable(spec);
-	const h = spec.mobile ? 21 : 22;
-	const word = presenceBadgeWord(status);
-	const fontSize = TT.label.size;
 	const clydeS = 12;
-	const dotR = 3.5;
-	const padL = 8;
-	const padR = 9;
-	const gap1 = 6;
-	const gap2 = 5;
-	const textW = flowWidth(word, fontSize);
-	const w = Math.round(padL + clydeS + gap1 + dotR * 2 + gap2 + textW + padR);
-	const midY = y + h / 2;
-	const clydeX = x + padL;
-	const clydeY = midY - clydeS / 2;
-	const dotCx = clydeX + clydeS + gap1 + dotR;
-	const textX = dotCx + dotR + gap2;
-	const textY = Math.round(midY + fontSize * 0.34);
+	const clydeY = iconCenterY(y, TT.label.size) - clydeS / 2;
+	const word = presenceBadgeWord(status);
 	const live = status === 'online' || status === 'idle' || status === 'dnd';
-	let inner = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${(h / 2).toFixed(1)}" fill="${T.panel}" stroke="${T.line}"/>`;
-	inner += `<svg x="${clydeX.toFixed(1)}" y="${clydeY.toFixed(1)}" width="${clydeS}" height="${clydeS}" viewBox="0 0 24 24">${DISCORD_LOGO.replace('/>', ` fill="${T.discord}"/>`)}</svg>`;
-	inner += statusMark(dotCx, midY, dotR, status, T, false);
-	inner += bandText(spec, 'label', textX, textY, live ? T.fg : T.muted, word, {
+	const clydeAnim = anim('fade', 0.26);
+	let s = `<svg x="${x.toFixed(1)}" y="${clydeY.toFixed(1)}" width="${clydeS}" height="${clydeS}" viewBox="0 0 24 24"${clydeAnim ? motionAttrs(clydeAnim) : ''}>${DISCORD_LOGO.replace('/>', ` fill="${T.discord}"/>`)}</svg>`;
+	s += gaugeLabel(spec, x + 17, y, 'DISCORD', T, { ls: 1.1, anim: anim('fade', 0.26) });
+	s += bandText(spec, 'label', x + (spec.mobile ? 92 : 85), y, live ? T.fg : T.muted, `· ${word}`, {
 		weight: live ? 600 : 500,
+		anim: anim('fade', 0.28),
 	});
-	return {
-		svg: anim ? motionGroup(anim, inner) : inner,
-		width: w,
-	};
+	s += bandText(spec, 'caption', right, y, T.faint, discordStamp(model), {
+		anchor: 'end',
+		anim: anim('fade', 0.28),
+	});
+	return s;
 }
 
 function discordStamp(model: Band1Model): string {
 	return model.presenceObservedAt
-		? `Discord synced ${observedJst(model.presenceObservedAt)}`
-		: 'Discord never synced';
+		? `Synced ${observedJst(model.presenceObservedAt)}`
+		: 'Never synced';
 }
 
 function githubStamp(model: Band1Model): string {
@@ -897,11 +891,11 @@ function githubStamp(model: Band1Model): string {
 }
 
 /** Resolve the right-column activity slot lines for EVERY Discord state
- * (§29.17 C3):
+ * (§29.17–§29.19):
  *   - 1 activity      → word-wrapped across up to 2 reserved rows
  *   - 2+ activities   → line 1 = primary, line 2 = secondary (+N more if >2)
  *   - online/idle/dnd with no activity → 'No active activity' (distinct from unobserved)
- *   - confirmed offline                → 'Offline · no live activity'
+ *   - confirmed offline                → 'No live activity' (paired with 'DISCORD · Offline')
  *   - stale / unavailable / unknown    → 'Activity not observed'
  * Always fits inside the fixed 2-row reservation so canvas height is
  * strictly invariant across states. */
@@ -934,7 +928,7 @@ function resolveActivitySlot(
 		return { active: true, lines: [l1, l2] };
 	}
 	if (status === 'offline') {
-		return { active: false, lines: ['Offline · no live activity', ''] };
+		return { active: false, lines: ['No live activity', ''] };
 	}
 	if (status === 'online' || status === 'idle' || status === 'dnd') {
 		return { active: false, lines: ['No active activity', ''] };
@@ -942,7 +936,7 @@ function resolveActivitySlot(
 	return { active: false, lines: ['Activity not observed', ''] };
 }
 
-// ---- identity — §29.17 C3 single profile left + dynamic activity & aux stats right ----
+// ---- identity — §29.17–§29.19 single profile left + Discord activity & aux stats right ----
 
 function identityBody(
 	spec: CanvasSpec,
@@ -964,7 +958,7 @@ function identityBody(
 	let s = '';
 
 	if (!spec.mobile) {
-		// ---- desktop: cols 0–6 single person | hairline x=464 | cols 7–11 activity + aux stats ----
+		// ---- desktop: cols 0–6 single person | hairline x=464 | cols 7–11 Discord activity + aux stats ----
 		const cx = m + 30; // 54
 		const cy = y0 + 44; // 68
 		const tile =
@@ -978,9 +972,6 @@ function identityBody(
 			ls: -0.6,
 			anim: anim('rise', 0.06),
 		});
-		const badgeX = nx + Math.round(flowWidth(OWNER_NAME, TT.hero.size)) + 16; // ~244
-		const badge = presenceBadge(spec, badgeX, nameY - 20, status, T, anim('fade', 0.14));
-		s += badge.svg;
 		s += bandText(spec, 'body', nx, nameY + 24, T.muted, OWNER_TAGLINE, {
 			anim: anim('rise', 0.12),
 		});
@@ -996,13 +987,9 @@ function identityBody(
 		const rw = right - rx; // 304
 		s += hairline(divX, y0 - 4, divX, y0 + 96, T, { opacity: 0.55, anim: anim('fade', 0.22) });
 
-		// Right top: dynamic Discord activity slot (fixed height across all states)
+		// Right top: integrated Discord status header + fixed-height activity slot
 		const headY = y0 + 8; // 32
-		let rPanel = gaugeLabel(spec, rx, headY, 'ACTIVITY', T, { anim: anim('fade', 0.26) });
-		rPanel += bandText(spec, 'caption', right, headY, T.faint, discordStamp(model), {
-			anchor: 'end',
-			anim: anim('fade', 0.28),
-		});
+		let rPanel = discordHeader(spec, rx, right, headY, status, model, T, anim);
 		const iconIndent = 18;
 		const actAvail = rw - iconIndent;
 		const slot = resolveActivitySlot(model, status, [actAvail, actAvail], TT.label.size);
@@ -1087,9 +1074,6 @@ function identityBody(
 	s += bandText(spec, 'hero', nx, nameY, T.fg, OWNER_NAME, {
 		anim: anim('rise', 0.06),
 	});
-	const mBadgeX = nx + Math.round(flowWidth(OWNER_NAME, TT.hero.size)) + 12;
-	const mBadge = presenceBadge(spec, mBadgeX, nameY - 19, status, T, anim('fade', 0.14));
-	s += mBadge.svg;
 	const availTag = right - nx;
 	const tagTxt =
 		flowWidth(OWNER_TAGLINE, TT.label.size) <= availTag ? OWNER_TAGLINE : OWNER_TAGLINE_MOBILE;
@@ -1102,15 +1086,11 @@ function identityBody(
 		anim: anim('fade', 0.18),
 	});
 
-	// Hairline + fixed-height dynamic activity slot
+	// Hairline + integrated Discord status header + fixed-height dynamic activity slot
 	const divY = syncY + 9; // 82
 	s += hairline(m, divY, right, divY, T, { opacity: 0.55, anim: anim('fade', 0.22) });
 	const actHeadY = divY + 15; // 97
-	let d = gaugeLabel(spec, m, actHeadY, 'ACTIVITY', T, { anim: anim('fade', 0.26) });
-	d += bandText(spec, 'caption', right, actHeadY, T.faint, discordStamp(model), {
-		anchor: 'end',
-		anim: anim('fade', 0.28),
-	});
+	let d = discordHeader(spec, m, right, actHeadY, status, model, T, anim);
 	const mIndent = 17;
 	const mAvail = contentWidth(spec) - mIndent;
 	const mSlot = resolveActivitySlot(model, status, [mAvail, mAvail], TT.label.size);
@@ -1160,9 +1140,9 @@ function identityBody(
 		color: string;
 		x: number;
 	}[] = [
-		{ v: ownedRepos, unit: 'repos', icon: 'repo', color: skin.sem('accent'), x: m },
-		{ v: followers, unit: 'followers', icon: 'users', color: skin.sem('purple'), x: m + 120 },
-		{ v: reviewsY1, unit: 'reviews', icon: 'review', color: skin.sem('green'), x: m + 246 },
+		{ v: ownedRepos, unit: 'owned repos', icon: 'repo', color: skin.sem('accent'), x: m },
+		{ v: followers, unit: 'followers', icon: 'users', color: skin.sem('purple'), x: m + 138 },
+		{ v: reviewsY1, unit: 'reviews (1y)', icon: 'review', color: skin.sem('green'), x: m + 250 },
 	];
 	mAux.forEach((c, i) => {
 		const dl = 0.44 + i * 0.04;
@@ -1493,7 +1473,7 @@ function contributionsInstrument(ctx: GaugeCtx, x: number, y0: number, st: BandS
 			tx,
 			rcy + 15,
 			T.muted,
-			st.rankInputs || pct !== null ? 'all-time GitHub' : 'inputs unmeasured',
+			st.rankInputs || pct !== null ? 'weighted standing' : 'inputs unmeasured',
 			{ anim: anim('fade', 0.64) },
 		);
 	}
@@ -1633,8 +1613,7 @@ function vitalsBody(
 		tabular: true,
 		anim: ctx.anim('fade', 0.62),
 	});
-	const subTxt =
-		st.rankInputs || pct !== null ? 'all-time GitHub' : 'all-time GitHub · inputs unmeasured';
+	const subTxt = st.rankInputs || pct !== null ? 'weighted standing' : 'inputs unmeasured';
 	s += bandText(spec, 'caption', rankX, rcy + 21, T.muted, subTxt, {
 		anim: ctx.anim('fade', 0.66),
 	});

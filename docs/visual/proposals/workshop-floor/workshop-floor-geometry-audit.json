@@ -6,7 +6,7 @@
     "culprits": [
       {
         "selector": "img.pos_absolute.left_0",
-        "overRight": 274,
+        "overRight": 214,
         "overLeft": 0
       }
     ],
@@ -16,8 +16,8 @@
         "selector": "div.pos_relative.ov_hidden",
         "scrollWidth": 1066,
         "clientWidth": 960,
-        "scrollHeight": 889,
-        "clientHeight": 831
+        "scrollHeight": 898,
+        "clientHeight": 839
       },
       {
         "selector": "span.sr_true",
@@ -56,7 +56,7 @@
       },
       {
         "selector": "div.pos_relative.w_100%",
-        "scrollWidth": 576,
+        "scrollWidth": 480,
         "clientWidth": 96,
         "scrollHeight": 104,
         "clientHeight": 104
@@ -98,7 +98,7 @@
     "overflowX": 0,
     "parts": [],
     "culprits": [],
-    "clippedCount": 10,
+    "clippedCount": 11,
     "clipped": [
       {
         "selector": "span.sr_true",
@@ -124,6 +124,13 @@
       {
         "selector": "span.sr_true",
         "scrollWidth": 180,
+        "clientWidth": 1,
+        "scrollHeight": 24,
+        "clientHeight": 1
+      },
+      {
+        "selector": "span.sr_true",
+        "scrollWidth": 97,
         "clientWidth": 1,
         "scrollHeight": 24,
         "clientHeight": 1
@@ -394,7 +401,7 @@
       },
       {
         "selector": "img.pos_absolute.left_0",
-        "overRight": 274,
+        "overRight": 214,
         "overLeft": 0
       }
     ],
@@ -404,8 +411,8 @@
         "selector": "div.pos_relative.ov_hidden",
         "scrollWidth": 466,
         "clientWidth": 358,
-        "scrollHeight": 2143,
-        "clientHeight": 1896
+        "scrollHeight": 2153,
+        "clientHeight": 1904
       },
       {
         "selector": "span.sr_true",
@@ -458,7 +465,7 @@
       },
       {
         "selector": "div.pos_relative.w_100%",
-        "scrollWidth": 576,
+        "scrollWidth": 480,
         "clientWidth": 96,
         "scrollHeight": 104,
         "clientHeight": 104
@@ -557,7 +564,7 @@
     "overflowX": 0,
     "parts": [],
     "culprits": [],
-    "clippedCount": 25,
+    "clippedCount": 26,
     "clipped": [
       {
         "selector": "span.sr_true",
@@ -583,6 +590,13 @@
       {
         "selector": "span.sr_true",
         "scrollWidth": 180,
+        "clientWidth": 1,
+        "scrollHeight": 24,
+        "clientHeight": 1
+      },
+      {
+        "selector": "span.sr_true",
+        "scrollWidth": 97,
         "clientWidth": 1,
         "scrollHeight": 24,
         "clientHeight": 1

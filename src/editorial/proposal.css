@@ -278,3 +278,29 @@
 	text-transform: uppercase;
 	color: var(--proposal-rule);
 }
+
+/* Motion — festival-grounds gives stalls a fairground response: booths
+   lift off their shadows, slips and tickets acknowledge the visitor. */
+
+[data-proposal="festival-grounds"] [data-panel],
+[data-proposal="festival-grounds"] [data-index-row],
+[data-proposal="festival-grounds"] [data-record-row],
+[data-proposal="festival-grounds"] [data-media-frame] {
+	transition:
+		transform 0.22s ease,
+		box-shadow 0.22s ease,
+		border-color 0.22s ease,
+		background-color 0.22s ease;
+}
+
+[data-proposal="festival-grounds"] [data-panel]:hover,
+[data-proposal="festival-grounds"] [data-media-frame]:hover {
+	transform: translate(-2px, -2px);
+	box-shadow: 6px 6px 0 var(--proposal-line);
+}
+
+[data-proposal="festival-grounds"] [data-index-row]:hover,
+[data-proposal="festival-grounds"] [data-record-row]:hover {
+	border-color: var(--proposal-accent);
+	transform: translateX(2px);
+}

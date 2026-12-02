@@ -263,6 +263,14 @@ export const rawTokens = {
 			toolRed: { value: '#c44536' },
 			toolBlue: { value: '#3e6ea5' },
 			toolYellow: { value: '#d9a521' },
+			// Workshop ink — the quiet secondary text role ON the
+			// materials. `text.muted` is tuned for the neutral mono
+			// grounds and measures under 4.5:1 on mid-tone wood, mat
+			// and cork; these warm steps keep the muted character
+			// while clearing AA on the worst material (day: 5.33:1 on
+			// `wood`, night: 4.85:1 on the dark `benchPale` step).
+			inkDay: { value: '#2e1f12' },
+			inkNight: { value: '#f6efdf' },
 		},
 	},
 	fonts: {

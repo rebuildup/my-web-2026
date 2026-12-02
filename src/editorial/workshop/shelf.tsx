@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { css, cx } from '../../../styled-system/css';
+import { WORKSHOP_INK_REBINDS } from './ink';
 import { workshopTextures } from './textures';
 
 /**
@@ -25,6 +26,7 @@ export function Shelf({ children, className, decorative }: ShelfProps) {
 	return (
 		<div
 			aria-hidden={decorative || undefined}
+			style={WORKSHOP_INK_REBINDS}
 			className={cx(
 				css({
 					position: 'relative',
@@ -67,6 +69,7 @@ export interface PegboardPanelProps {
 export function PegboardPanel({ children, className }: PegboardPanelProps) {
 	return (
 		<div
+			style={WORKSHOP_INK_REBINDS}
 			className={cx(
 				css({
 					position: 'relative',
@@ -97,6 +100,7 @@ export interface CorkboardProps {
 export function Corkboard({ children, className }: CorkboardProps) {
 	return (
 		<div
+			style={WORKSHOP_INK_REBINDS}
 			className={cx(
 				css({
 					position: 'relative',

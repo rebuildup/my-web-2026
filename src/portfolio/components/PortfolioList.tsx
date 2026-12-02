@@ -7,7 +7,13 @@ import { SectionHeading } from '../../editorial/primitives/SectionHeading';
 import { SkipLink } from '../../editorial/primitives/SkipLink';
 import { ARROW_FORWARD_PATH } from '../../editorial/primitives/material-symbol-paths';
 import { bodySansMd, eyebrowSans, pageTitleFlush } from '../../editorial/primitives/shared-styles';
-import { Corkboard, MeltyFigure, PinnedArtifact, Shelf } from '../../editorial/workshop';
+import {
+	Corkboard,
+	MeltyFigure,
+	PinnedArtifact,
+	Shelf,
+	WorkshopInk,
+} from '../../editorial/workshop';
 import { workshopTextures } from '../../editorial/workshop/textures';
 import type { PortfolioListPage, PortfolioProject } from '../schema';
 import type { PortfolioFacet } from '../schema';
@@ -223,90 +229,92 @@ export function PortfolioList({
 						backgroundSize: '240px 120px',
 					})}
 				>
-					{allProjects.length === 0 ? (
-						queryFacets.length > 0 ? (
-							<output
-								className={css({
-									display: 'flex',
-									flexDirection: 'column',
-									gap: '3',
-									paddingBlock: '16',
-									color: 'text.muted',
-								})}
-							>
-								<h2
+					<WorkshopInk>
+						{allProjects.length === 0 ? (
+							queryFacets.length > 0 ? (
+								<output
 									className={css({
-										margin: '0',
-										fontFamily: 'heading',
-										fontSize: 'xl',
-										color: 'text.default',
+										display: 'flex',
+										flexDirection: 'column',
+										gap: '3',
+										paddingBlock: '16',
+										color: 'text.muted',
 									})}
 								>
-									該当する project はありません
-								</h2>
-								<p className={css(bodySansMd)}>別の facet を試すか、filter を外してください。</p>
-							</output>
+									<h2
+										className={css({
+											margin: '0',
+											fontFamily: 'heading',
+											fontSize: 'xl',
+											color: 'text.default',
+										})}
+									>
+										該当する project はありません
+									</h2>
+									<p className={css(bodySansMd)}>別の facet を試すか、filter を外してください。</p>
+								</output>
+							) : (
+								<PortfolioEmptyState />
+							)
+						) : view === 'develop' ? (
+							<DevelopView projects={allProjects} />
+						) : view === 'video' ? (
+							<VideoView projects={allProjects} />
+						) : view === 'design' ? (
+							<DesignView projects={allProjects} />
 						) : (
-							<PortfolioEmptyState />
-						)
-					) : view === 'develop' ? (
-						<DevelopView projects={allProjects} />
-					) : view === 'video' ? (
-						<VideoView projects={allProjects} />
-					) : view === 'design' ? (
-						<DesignView projects={allProjects} />
-					) : (
-						// Issue #1318 — the `all` catalogue is no longer a
-						// uniform card grid (audit finding #2/#4: ~74 equal
-						// cards was a ~40,000px mobile scroll marathon).
-						// It renders as the archive layer: compact rows
-						// filed under their primary facet, every published
-						// work still server-rendered, band exhibits
-						// marked `Selected`.
-						<>
-							<SectionHeading
-								id="portfolio-archive-heading"
-								eyebrow="Archive"
-								title="作品アーカイブ"
-								titleEn="Archive"
-								description="公開している全作品を facet ごとにまとめた目録です。上の Selected works は厳選した展示、こちらは網羅のための索引です。"
-							/>
-							<PortfolioArchive projects={allProjects} selectedSlugs={selectedSlugs} />
-						</>
-					)}
-					{hasMore ? (
-						<div
-							className={css({
-								display: 'flex',
-								justifyContent: 'center',
-								marginBlockStart: '10',
-							})}
-						>
-							<Button
-								type="button"
-								variant="secondary"
-								onClick={onLoadMore}
-								disabled={busy}
-								aria-busy={busy}
-								className={css({ height: '10', paddingInline: '6', borderRadius: 'full' })}
+							// Issue #1318 — the `all` catalogue is no longer a
+							// uniform card grid (audit finding #2/#4: ~74 equal
+							// cards was a ~40,000px mobile scroll marathon).
+							// It renders as the archive layer: compact rows
+							// filed under their primary facet, every published
+							// work still server-rendered, band exhibits
+							// marked `Selected`.
+							<>
+								<SectionHeading
+									id="portfolio-archive-heading"
+									eyebrow="Archive"
+									title="作品アーカイブ"
+									titleEn="Archive"
+									description="公開している全作品を facet ごとにまとめた目録です。上の Selected works は厳選した展示、こちらは網羅のための索引です。"
+								/>
+								<PortfolioArchive projects={allProjects} selectedSlugs={selectedSlugs} />
+							</>
+						)}
+						{hasMore ? (
+							<div
+								className={css({
+									display: 'flex',
+									justifyContent: 'center',
+									marginBlockStart: '10',
+								})}
 							>
-								{busy ? 'Loading…' : 'Load more'}
-							</Button>
-						</div>
-					) : null}
-					{error ? (
-						<p
-							role="alert"
-							className={css({
-								marginBlockStart: '4',
-								color: 'text.muted',
-								fontFamily: 'sans',
-								fontSize: 'sm',
-							})}
-						>
-							{error}
-						</p>
-					) : null}
+								<Button
+									type="button"
+									variant="secondary"
+									onClick={onLoadMore}
+									disabled={busy}
+									aria-busy={busy}
+									className={css({ height: '10', paddingInline: '6', borderRadius: 'full' })}
+								>
+									{busy ? 'Loading…' : 'Load more'}
+								</Button>
+							</div>
+						) : null}
+						{error ? (
+							<p
+								role="alert"
+								className={css({
+									marginBlockStart: '4',
+									color: 'text.muted',
+									fontFamily: 'sans',
+									fontSize: 'sm',
+								})}
+							>
+								{error}
+							</p>
+						) : null}
+					</WorkshopInk>
 				</PageSection>
 				{/* Issue #1318 — audit finding #7: the page used to dead-end
 				    on the last archive row. Every public page closes on the
@@ -326,18 +334,20 @@ export function PortfolioList({
 						backgroundSize: '96px 96px',
 					})}
 				>
-					<SectionHeading
-						id="portfolio-closing-heading"
-						eyebrow="Commission"
-						title="制作の依頼"
-						titleEn="Commission"
-						description="Web 開発・アプリケーション開発・映像制作の依頼受付状況と、見積もりに必要な情報をまとめています。"
-					>
-						<Button as="a" href="/commission" variant="primary">
-							<span lang="ja">Commission を見る</span>
-							<MaterialSymbol d={ARROW_FORWARD_PATH} size={18} />
-						</Button>
-					</SectionHeading>
+					<WorkshopInk>
+						<SectionHeading
+							id="portfolio-closing-heading"
+							eyebrow="Commission"
+							title="制作の依頼"
+							titleEn="Commission"
+							description="Web 開発・アプリケーション開発・映像制作の依頼受付状況と、見積もりに必要な情報をまとめています。"
+						>
+							<Button as="a" href="/commission" variant="primary">
+								<span lang="ja">Commission を見る</span>
+								<MaterialSymbol d={ARROW_FORWARD_PATH} size={18} />
+							</Button>
+						</SectionHeading>
+					</WorkshopInk>
 				</PageSection>
 			</main>
 		</>

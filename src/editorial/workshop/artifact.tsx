@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { BinderClip, Pin, Tape, type TapeEdge } from './decor';
+import { WORKSHOP_INK_REBINDS } from './ink';
 import { workshopTextures } from './textures';
 
 /**
@@ -92,7 +93,7 @@ export function PinnedArtifact({
 				ARTIFACT_TONE_CLASS[tone],
 				className,
 			)}
-			style={{ ...artifactTiltStyle(tilt), ...style }}
+			style={{ ...WORKSHOP_INK_REBINDS, ...artifactTiltStyle(tilt), ...style }}
 		>
 			{fastener === 'tape' ? <Tape edge={edge} /> : null}
 			{fastener === 'pin' ? <Pin color="red" /> : null}
@@ -207,7 +208,7 @@ export function NoteCard({ children, color = 'paper', className, style }: NoteCa
 				NOTE_GRAPH_CLASS,
 				className,
 			)}
-			style={style}
+			style={{ ...WORKSHOP_INK_REBINDS, ...style }}
 		>
 			<Pin color="red" />
 			{children}

@@ -10,6 +10,7 @@ import {
 	noteMonoSm,
 	pageTitle,
 } from '../../editorial/primitives/shared-styles';
+import { WorkshopInk } from '../../editorial/workshop';
 import { workshopTextures } from '../../editorial/workshop/textures';
 import { CjkLineBreak } from './sections/CjkLineBreak';
 import { ColorSwatches } from './sections/ColorSwatches';
@@ -129,93 +130,95 @@ function Hero({ tokenData }: { tokenData: DesignSystemTokenData }) {
 				backgroundSize: '140px 140px',
 			})}
 		>
-			<Split rowGap="10" className={css({ alignItems: 'start' })}>
-				<aside
-					aria-hidden="true"
-					className={css({
-						display: { base: 'none', lg: 'flex' },
-						flexDirection: 'column',
-						gap: '1',
-						fontFamily: 'mono',
-						fontSize: 'sm',
-						color: 'text.muted',
-						lineHeight: '1.6',
-					})}
-				>
-					<span lang="en">design system</span>
-					<span lang="en">samuido · editorial</span>
-					<span lang="en">color → typography → spacing → surface → states → status</span>
-				</aside>
-				<div
-					className={css({
-						display: 'flex',
-						flexDirection: 'column',
-						minWidth: '0',
-					})}
-				>
-					<span className={css(eyebrowMonoSm)}>/design-system · editorial showcase</span>
-					<h1 id="design-system-hero-title" className={css(pageTitle)}>
-						Design System
-					</h1>
-					<p
+			<WorkshopInk>
+				<Split rowGap="10" className={css({ alignItems: 'start' })}>
+					<aside
+						aria-hidden="true"
 						className={css({
-							margin: '0',
-							marginBlockStart: '4',
-							fontFamily: 'sans',
-							fontSize: 'lg',
-							lineHeight: '1.6',
-							color: 'text.default',
-						})}
-					>
-						src/editorial/ の semantic token / primitive を type 層から読み直せる showcase。
-					</p>
-					<p
-						className={css({
-							margin: '0',
-							marginBlockStart: '4',
-							fontFamily: 'sans',
-							fontSize: 'md',
-							lineHeight: '1.6',
+							display: { base: 'none', lg: 'flex' },
+							flexDirection: 'column',
+							gap: '1',
+							fontFamily: 'mono',
+							fontSize: 'sm',
 							color: 'text.muted',
+							lineHeight: '1.6',
 						})}
 					>
-						すべての color / typography / spacing は editorial visual language の contract
-						を通ってレンダリングされます。
-						<a
-							href="https://github.com/rebuildup/my-web-2026/blob/main/src/editorial/colors.md"
+						<span lang="en">design system</span>
+						<span lang="en">samuido · editorial</span>
+						<span lang="en">color → typography → spacing → surface → states → status</span>
+					</aside>
+					<div
+						className={css({
+							display: 'flex',
+							flexDirection: 'column',
+							minWidth: '0',
+						})}
+					>
+						<span className={css(eyebrowMonoSm)}>/design-system · editorial showcase</span>
+						<h1 id="design-system-hero-title" className={css(pageTitle)}>
+							Design System
+						</h1>
+						<p
 							className={css({
-								// Issue #887: `text.accent` is ink now, so the
-								// permanent underline is what marks this as a
-								// link; hover only fattens it.
-								color: 'text.accent',
-								textDecoration: 'underline',
-								textUnderlineOffset: '0.18em',
-								textDecorationThickness: '1px',
-								marginInlineStart: '1',
-								_hover: { textDecorationThickness: '2px' },
-								_focusVisible: focusRing,
+								margin: '0',
+								marginBlockStart: '4',
+								fontFamily: 'sans',
+								fontSize: 'lg',
+								lineHeight: '1.6',
+								color: 'text.default',
 							})}
 						>
-							colors.md
-						</a>{' '}
-						が正本、 このページは視覚的な検証用 mirror。
-					</p>
-				</div>
-			</Split>
-			{/* Issue #1341 — field-tone hero band: the page's protagonist
+							src/editorial/ の semantic token / primitive を type 層から読み直せる showcase。
+						</p>
+						<p
+							className={css({
+								margin: '0',
+								marginBlockStart: '4',
+								fontFamily: 'sans',
+								fontSize: 'md',
+								lineHeight: '1.6',
+								color: 'text.muted',
+							})}
+						>
+							すべての color / typography / spacing は editorial visual language の contract
+							を通ってレンダリングされます。
+							<a
+								href="https://github.com/rebuildup/my-web-2026/blob/main/src/editorial/colors.md"
+								className={css({
+									// Issue #887: `text.accent` is ink now, so the
+									// permanent underline is what marks this as a
+									// link; hover only fattens it.
+									color: 'text.accent',
+									textDecoration: 'underline',
+									textUnderlineOffset: '0.18em',
+									textDecorationThickness: '1px',
+									marginInlineStart: '1',
+									_hover: { textDecorationThickness: '2px' },
+									_focusVisible: focusRing,
+								})}
+							>
+								colors.md
+							</a>{' '}
+							が正本、 このページは視覚的な検証用 mirror。
+						</p>
+					</div>
+				</Split>
+				{/* Issue #1341 — field-tone hero band: the page's protagonist
 			    is the token layer itself, so the entry carries the three
 			    approved classification fields (the same `accent.field.*`
 			    values + `mono.ink.onColour` ink the Colour section
 			    specimens use) as a compact plate before the section
 			    index. The plate is decorative evidence — the measured
 			    specimens stay in section 01. */}
-			<FieldPlate tokenData={tokenData} />
-			{/* Issue #1298 — wayfinding for a 24k px specimen: the audit
+				<FieldPlate tokenData={tokenData} />
+				{/* Issue #1298 — wayfinding for a 24k px specimen: the audit
 			    flagged the page as too large to scan, so the entry now
 			    carries a compact index of every section. Compression or
 			    removal of sections remains an owner decision (Epic
 			    #1266 §8.3); this is the navigation half only. */}
-			<SectionIndex />
+				<SectionIndex />
+			</WorkshopInk>
 		</PageSection>
 	);
 }

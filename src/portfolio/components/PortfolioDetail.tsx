@@ -17,7 +17,7 @@ import {
 	tagMonoXsCaps,
 	vStackGap6,
 } from '../../editorial/primitives/shared-styles';
-import { MeltyFigure, PinnedArtifact } from '../../editorial/workshop';
+import { MeltyFigure, PinnedArtifact, WorkshopInk } from '../../editorial/workshop';
 import { workshopTextures } from '../../editorial/workshop/textures';
 import { isFacetDerivedRole } from '../kind-labels';
 import type { PortfolioAdjacent, PortfolioProject } from '../schema';
@@ -193,32 +193,33 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 							backgroundSize: '200px 200px',
 						})}
 					>
-						<div className={css(vStackGap6)}>
-							<div className={css(rowWrapGap3)}>
-								<a
-									href="/portfolio"
-									className={css({
-										fontFamily: 'mono',
-										fontSize: 'xs',
-										letterSpacing: '0.04em',
-										textTransform: 'uppercase',
-										color: 'text.muted',
-										textDecoration: 'none',
-										_focusVisible: focusRing,
-										_hover: {
-											color: 'text.default',
-										},
-									})}
-								>
-									← Back to portfolio
-								</a>
-								{project.facets[0] ? (
-									<span aria-hidden="true" className={css(eyebrowMonoXsLoose)}>
-										· {FACET_LABEL[project.facets[0]]}
-									</span>
-								) : null}
-							</div>
-							{/* Issue #1278 — the hero is media-led: the
+						<WorkshopInk>
+							<div className={css(vStackGap6)}>
+								<div className={css(rowWrapGap3)}>
+									<a
+										href="/portfolio"
+										className={css({
+											fontFamily: 'mono',
+											fontSize: 'xs',
+											letterSpacing: '0.04em',
+											textTransform: 'uppercase',
+											color: 'text.muted',
+											textDecoration: 'none',
+											_focusVisible: focusRing,
+											_hover: {
+												color: 'text.default',
+											},
+										})}
+									>
+										← Back to portfolio
+									</a>
+									{project.facets[0] ? (
+										<span aria-hidden="true" className={css(eyebrowMonoXsLoose)}>
+											· {FACET_LABEL[project.facets[0]]}
+										</span>
+									) : null}
+								</div>
+								{/* Issue #1278 — the hero is media-led: the
 							    representative work takes the 8/12 column and
 							    the identity cluster (title, role/period,
 							    facets, primary link) sits in the 4/12
@@ -231,129 +232,132 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 							    project with no media keeps the plain
 							    stack — an empty 8/12 column would be a
 							    dead region, not a composition. */}
-							{cover !== null || video !== null ? (
-								<Split gap="10">
-									{/* agy re-review (#1278): a tall portrait cover left
+								{cover !== null || video !== null ? (
+									<Split gap="10">
+										{/* agy re-review (#1278): a tall portrait cover left
 									    the whole lower third of the split empty beside
 									    the short copy block. `alignSelf: center` shares
 									    that void above and below the identity cluster
 									    instead of parking it under the copy. */}
-									<div className={css({ ...vStackGap6, alignSelf: 'center' })}>
-										{/* The work order — clipped ticket carrying the
+										<div className={css({ ...vStackGap6, alignSelf: 'center' })}>
+											{/* The work order — clipped ticket carrying the
 										    project's identity. */}
-										<PinnedArtifact fastener="clip" tone="paper" tilt={-0.6}>
-											{detailHeading}
-											<p
-												className={css({
-													margin: '0',
-													fontFamily: 'sans',
-													fontSize: 'lg',
-													color: 'text.muted',
-													lineHeight: '1.6',
-												})}
-											>
-												{project.summary}
-											</p>
-											{rolePeriodList}
-											<Cluster aria-label="facets" gap="2">
-												{project.facets.map((facet) => (
-													<Badge
-														key={facet}
-														tone={
-															project.pinned && facet === project.facets[0] ? 'accent' : 'neutral'
-														}
-													>
-														{FACET_LABEL[facet] ?? facet}
-													</Badge>
-												))}
-											</Cluster>
-											{primaryLink ? (
+											<PinnedArtifact fastener="clip" tone="paper" tilt={-0.6}>
+												{detailHeading}
 												<p
 													className={css({
 														margin: '0',
 														fontFamily: 'sans',
-														fontSize: 'md',
+														fontSize: 'lg',
+														color: 'text.muted',
+														lineHeight: '1.6',
 													})}
 												>
-													<TextLink
-														href={primaryLink.url}
-														target="_blank"
-														rel="noopener noreferrer"
-													>
-														{LINK_LABEL[primaryLink.kind]}
-														{primaryLink.label ? ` — ${primaryLink.label}` : ''}
-													</TextLink>
+													{project.summary}
 												</p>
-											) : null}
-										</PinnedArtifact>
-									</div>
-									{/* The print — the cover pinned to the mat,
+												{rolePeriodList}
+												<Cluster aria-label="facets" gap="2">
+													{project.facets.map((facet) => (
+														<Badge
+															key={facet}
+															tone={
+																project.pinned && facet === project.facets[0] ? 'accent' : 'neutral'
+															}
+														>
+															{FACET_LABEL[facet] ?? facet}
+														</Badge>
+													))}
+												</Cluster>
+												{primaryLink ? (
+													<p
+														className={css({
+															margin: '0',
+															fontFamily: 'sans',
+															fontSize: 'md',
+														})}
+													>
+														<TextLink
+															href={primaryLink.url}
+															target="_blank"
+															rel="noopener noreferrer"
+														>
+															{LINK_LABEL[primaryLink.kind]}
+															{primaryLink.label ? ` — ${primaryLink.label}` : ''}
+														</TextLink>
+													</p>
+												) : null}
+											</PinnedArtifact>
+										</div>
+										{/* The print — the cover pinned to the mat,
 									    Melty keeping watch at the corner. */}
-									<PinnedArtifact fastener="pin" tilt={0.9} tone="paper">
-										<div className={css(vStackGap6)}>
-											{cover ? <PortfolioMediaFigure media={cover} loading="eager" /> : null}
-											{video ? <PortfolioVideoFacade video={video} /> : null}
-										</div>
-										<div
-											aria-hidden="true"
-											className={css({
-												position: 'absolute',
-												bottom: '10px',
-												right: '12px',
-												display: { base: 'none', lg: 'block' },
-											})}
-										>
-											<MeltyFigure pose="break" size={64} />
-										</div>
-									</PinnedArtifact>
-								</Split>
-							) : (
-								<>
-									{detailHeading}
-									<p
-										className={css({
-											margin: '0',
-											fontFamily: 'sans',
-											fontSize: 'lg',
-											color: 'text.muted',
-											lineHeight: '1.6',
-											maxWidth: '720px',
-										})}
-									>
-										{project.summary}
-									</p>
-									{rolePeriodList}
-									<Cluster aria-label="facets" gap="2">
-										{project.facets.map((facet) => (
-											<Badge
-												key={facet}
-												tone={project.pinned && facet === project.facets[0] ? 'accent' : 'neutral'}
+										<PinnedArtifact fastener="pin" tilt={0.9} tone="paper">
+											<div className={css(vStackGap6)}>
+												{cover ? <PortfolioMediaFigure media={cover} loading="eager" /> : null}
+												{video ? <PortfolioVideoFacade video={video} /> : null}
+											</div>
+											<div
+												aria-hidden="true"
+												className={css({
+													position: 'absolute',
+													bottom: '10px',
+													right: '12px',
+													display: { base: 'none', lg: 'block' },
+												})}
 											>
-												{FACET_LABEL[facet] ?? facet}
-											</Badge>
-										))}
-									</Cluster>
-									{primaryLink ? (
+												<MeltyFigure pose="break" size={64} />
+											</div>
+										</PinnedArtifact>
+									</Split>
+								) : (
+									<>
+										{detailHeading}
 										<p
 											className={css({
 												margin: '0',
 												fontFamily: 'sans',
-												fontSize: 'md',
+												fontSize: 'lg',
+												color: 'text.muted',
+												lineHeight: '1.6',
+												maxWidth: '720px',
 											})}
 										>
-											<TextLink href={primaryLink.url} target="_blank" rel="noopener noreferrer">
-												{LINK_LABEL[primaryLink.kind]}
-												{primaryLink.label ? ` — ${primaryLink.label}` : ''}
-											</TextLink>
+											{project.summary}
 										</p>
-									) : null}
-								</>
-							)}
-						</div>
-						{/* ADR-0019 §2.5 — an asset published without a
+										{rolePeriodList}
+										<Cluster aria-label="facets" gap="2">
+											{project.facets.map((facet) => (
+												<Badge
+													key={facet}
+													tone={
+														project.pinned && facet === project.facets[0] ? 'accent' : 'neutral'
+													}
+												>
+													{FACET_LABEL[facet] ?? facet}
+												</Badge>
+											))}
+										</Cluster>
+										{primaryLink ? (
+											<p
+												className={css({
+													margin: '0',
+													fontFamily: 'sans',
+													fontSize: 'md',
+												})}
+											>
+												<TextLink href={primaryLink.url} target="_blank" rel="noopener noreferrer">
+													{LINK_LABEL[primaryLink.kind]}
+													{primaryLink.label ? ` — ${primaryLink.label}` : ''}
+												</TextLink>
+											</p>
+										) : null}
+									</>
+								)}
+							</div>
+							{/* ADR-0019 §2.5 — an asset published without a
 							    rights record says so, on the page that shows
 							    the asset. */}
-						<PortfolioEvidenceNotice evidenceStatus={project.evidenceStatus} />
+							<PortfolioEvidenceNotice evidenceStatus={project.evidenceStatus} />
+						</WorkshopInk>
 					</PageSection>
 					{SECTION_DEFINITIONS.map((section) => {
 						const body = project[section.field];
@@ -400,55 +404,57 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 								backgroundSize: '96px 96px',
 							})}
 						>
-							{/* Issue #1166 — the links are SUPPORTING material: a
+							<WorkshopInk>
+								{/* Issue #1166 — the links are SUPPORTING material: a
 							    recessed band says so without a hue. The case-study
 							    body above stays on the ground (it is the page's
 							    reading surface, and the markdown's own headings
 							    already divide it), and the related works below lift
 							    off the page as its last statement. */}
-							<SectionHeading id="portfolio-section-links" eyebrow="07" title="Links" />
-							<Stack as="ul" gap="3" className={listResetClassName}>
-								{project.links.map((link) => (
-									<li key={link.id}>
-										<a
-											href={link.url}
-											target="_blank"
-											rel="noopener noreferrer"
-											className={css({
-												display: 'inline-flex',
-												gap: '3',
-												alignItems: 'baseline',
-												// Issue #871: a URL with no break opportunity
-												// (e.g. `https://github.com/rebuildup/Aulymo_v03`)
-												// is one unbreakable run. Without these three
-												// properties the anchor's max-content width
-												// exceeds the viewport at 390px and the WHOLE
-												// document scrolls sideways (measured
-												// 410 / 390). `flexWrap` lets the label and the
-												// URL sit on separate lines; `minWidth: 0` lets
-												// the flex item shrink below its content size;
-												// `overflowWrap` supplies the break opportunity
-												// inside the URL itself.
-												flexWrap: 'wrap',
-												minWidth: '0',
-												maxWidth: '100%',
-												overflowWrap: 'anywhere',
-												fontFamily: 'sans',
-												fontSize: 'md',
-												color: 'text.accent',
-												textDecoration: 'underline',
-												textUnderlineOffset: '0.18em',
-												textDecorationThickness: '1px',
-												_focusVisible: focusRing,
-												_hover: { textDecorationThickness: '2px' },
-											})}
-										>
-											<span className={css(eyebrowMonoXs)}>{LINK_LABEL[link.kind]}</span>
-											<span>{link.label ?? link.url}</span>
-										</a>
-									</li>
-								))}
-							</Stack>
+								<SectionHeading id="portfolio-section-links" eyebrow="07" title="Links" />
+								<Stack as="ul" gap="3" className={listResetClassName}>
+									{project.links.map((link) => (
+										<li key={link.id}>
+											<a
+												href={link.url}
+												target="_blank"
+												rel="noopener noreferrer"
+												className={css({
+													display: 'inline-flex',
+													gap: '3',
+													alignItems: 'baseline',
+													// Issue #871: a URL with no break opportunity
+													// (e.g. `https://github.com/rebuildup/Aulymo_v03`)
+													// is one unbreakable run. Without these three
+													// properties the anchor's max-content width
+													// exceeds the viewport at 390px and the WHOLE
+													// document scrolls sideways (measured
+													// 410 / 390). `flexWrap` lets the label and the
+													// URL sit on separate lines; `minWidth: 0` lets
+													// the flex item shrink below its content size;
+													// `overflowWrap` supplies the break opportunity
+													// inside the URL itself.
+													flexWrap: 'wrap',
+													minWidth: '0',
+													maxWidth: '100%',
+													overflowWrap: 'anywhere',
+													fontFamily: 'sans',
+													fontSize: 'md',
+													color: 'text.accent',
+													textDecoration: 'underline',
+													textUnderlineOffset: '0.18em',
+													textDecorationThickness: '1px',
+													_focusVisible: focusRing,
+													_hover: { textDecorationThickness: '2px' },
+												})}
+											>
+												<span className={css(eyebrowMonoXs)}>{LINK_LABEL[link.kind]}</span>
+												<span>{link.label ?? link.url}</span>
+											</a>
+										</li>
+									))}
+								</Stack>
+							</WorkshopInk>
 						</PageSection>
 					) : null}
 					{showAdjacent ? (

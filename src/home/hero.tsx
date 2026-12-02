@@ -5,6 +5,7 @@ import { Grid, GridItem } from '../editorial/primitives/Grid';
 import { PageSection } from '../editorial/primitives/PageSection';
 import { focusRing, sizeTitle } from '../editorial/primitives/shared-styles';
 import { MeltyFigure, NoteCard, PinnedArtifact, Polaroid } from '../editorial/workshop';
+import { WORKSHOP_INK_REBINDS } from '../editorial/workshop/ink';
 import { BenchLayer, BenchSurface, WorkshopStage } from '../editorial/workshop/stage';
 import { workshopTextures } from '../editorial/workshop/textures';
 import { SiteMark } from './mark';
@@ -278,7 +279,7 @@ function BenchWorksRail({ works }: { works: readonly HomeHeroWork[] }) {
 export function Hero({ works }: { works?: readonly HomeHeroWork[] }) {
 	return (
 		<PageSection labelledBy="hero-title" rhythm="hero" name="hero" testId="home-hero">
-			<WorkshopStage testId="home-hero-stage">
+			<WorkshopStage testId="home-hero-stage" style={WORKSHOP_INK_REBINDS}>
 				{/* The bench surface — wood floor under everything. */}
 				<BenchSurface />
 				{/* Back layer — the dressing parallaxes least: it is far

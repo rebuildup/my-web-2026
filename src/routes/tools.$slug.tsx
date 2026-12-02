@@ -8,7 +8,7 @@ import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
 import { Container } from '../editorial/primitives/Container';
 import { SectionHeading } from '../editorial/primitives/SectionHeading';
 import { focusRing, linkAccent } from '../editorial/primitives/shared-styles';
-import { MeltyFigure, PinnedArtifact } from '../editorial/workshop';
+import { MeltyFigure, PinnedArtifact, WORKSHOP_INK_REBINDS } from '../editorial/workshop';
 import { workshopTextures } from '../editorial/workshop/textures';
 import type {
 	AcceptedToolMessage,
@@ -268,7 +268,7 @@ const frameArea = css({
 
 function ToolChrome({ children }: { children: ReactNode }) {
 	return (
-		<div className={toolColumn}>
+		<div className={toolColumn} style={WORKSHOP_INK_REBINDS}>
 			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />

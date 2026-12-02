@@ -27,6 +27,8 @@ import { workshopTextures } from './textures';
 export interface WorkshopStageProps {
 	children?: ReactNode;
 	className?: string;
+	/** Inline style — carries the workshop ink rebinding on the bench. */
+	style?: CSSProperties;
 	/** `data-testid` passthrough for e2e hooks. */
 	testId?: string;
 }
@@ -37,13 +39,14 @@ export interface WorkshopStageProps {
  * every layer stays a readable plane (objects are never rotated out
  * of plane; only their positions parallact).
  */
-export function WorkshopStage({ children, className, testId }: WorkshopStageProps) {
+export function WorkshopStage({ children, className, style, testId }: WorkshopStageProps) {
 	const ref = useRef<HTMLDivElement>(null);
 	useWorkshopCamera(ref);
 	return (
 		<div
 			ref={ref}
 			data-testid={testId}
+			style={style}
 			className={cx(
 				css({
 					position: 'relative',

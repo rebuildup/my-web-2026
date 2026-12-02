@@ -9,7 +9,7 @@ import {
 	noteMonoSm,
 	pageTitleFlush,
 } from '../../editorial/primitives/shared-styles';
-import { Corkboard, MeltyFigure } from '../../editorial/workshop';
+import { Corkboard, MeltyFigure, WorkshopInk } from '../../editorial/workshop';
 import { workshopTextures } from '../../editorial/workshop/textures';
 import { NowFocusGrid } from './NowFocus';
 import type { NowFocusItem } from './focus';
@@ -141,49 +141,51 @@ export function NowHero({
 				backgroundSize: '48px 48px',
 			})}
 		>
-			<Container>
-				<Grid template="12" gap="6" columnGap={{ base: '4', lg: '6' }}>
-					<GridItem span={{ base: 12, lg: hasFocus ? 4 : 8 }} className={css({ minWidth: '0' })}>
-						<p className={eyebrowClassName}>/now</p>
-						<h1 id="now-hero-title" className={css(pageTitleFlush, { marginBlockStart: '4' })}>
-							{title} <span className={titleEnClassName}>{titleEn}</span>
-						</h1>
-						<p className={descriptionClassName}>{description}</p>
-						{summary}
-					</GridItem>
-					{hasFocus ? (
-						<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
-							<p className={focusEyebrowClassName}>In focus</p>
-							{/* The wave-2 band's `<h2>` moves into the entry:
+			<WorkshopInk>
+				<Container>
+					<Grid template="12" gap="6" columnGap={{ base: '4', lg: '6' }}>
+						<GridItem span={{ base: 12, lg: hasFocus ? 4 : 8 }} className={css({ minWidth: '0' })}>
+							<p className={eyebrowClassName}>/now</p>
+							<h1 id="now-hero-title" className={css(pageTitleFlush, { marginBlockStart: '4' })}>
+								{title} <span className={titleEnClassName}>{titleEn}</span>
+							</h1>
+							<p className={descriptionClassName}>{description}</p>
+							{summary}
+						</GridItem>
+						{hasFocus ? (
+							<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
+								<p className={focusEyebrowClassName}>In focus</p>
+								{/* The wave-2 band's `<h2>` moves into the entry:
 							    the roster IS the first view now, so its
 							    heading keeps its accessible name
 							    (`いまの焦点 In focus`) one level under the
 							    page `<h1>`. */}
-							<h2 id="now-focus-heading" className={focusTitleClassName}>
-								{focusTitle} <span className={focusTitleEnClassName}>{focusTitleEn}</span>
-							</h2>
-							<p className={focusDescriptionClassName}>{focusDescription}</p>
-							{/* Issue #1266 — "in focus" is what is pinned
+								<h2 id="now-focus-heading" className={focusTitleClassName}>
+									{focusTitle} <span className={focusTitleEnClassName}>{focusTitleEn}</span>
+								</h2>
+								<p className={focusDescriptionClassName}>{focusDescription}</p>
+								{/* Issue #1266 — "in focus" is what is pinned
 							    up right now: the roster hangs on the cork
 							    wall, Melty patrolling the corner. */}
-							<Corkboard className={css({ marginBlockStart: '8', position: 'relative' })}>
-								<NowFocusGrid items={focus} today={today} />
-								<div
-									aria-hidden="true"
-									className={css({
-										position: 'absolute',
-										bottom: '10px',
-										right: '12px',
-										display: { base: 'none', lg: 'block' },
-									})}
-								>
-									<MeltyFigure pose="working" size={64} />
-								</div>
-							</Corkboard>
-						</GridItem>
-					) : null}
-				</Grid>
-			</Container>
+								<Corkboard className={css({ marginBlockStart: '8', position: 'relative' })}>
+									<NowFocusGrid items={focus} today={today} />
+									<div
+										aria-hidden="true"
+										className={css({
+											position: 'absolute',
+											bottom: '10px',
+											right: '12px',
+											display: { base: 'none', lg: 'block' },
+										})}
+									>
+										<MeltyFigure pose="working" size={64} />
+									</div>
+								</Corkboard>
+							</GridItem>
+						) : null}
+					</Grid>
+				</Container>
+			</WorkshopInk>
 		</PageSection>
 	);
 }

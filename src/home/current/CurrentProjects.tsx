@@ -10,6 +10,7 @@ import {
 	CURRENT_LOCATION_CHANGE_MOTION,
 	usePrefersReducedMotion,
 } from '../../editorial/reduced-motion';
+import { WorkshopInk } from '../../editorial/workshop';
 import { workshopTextures } from '../../editorial/workshop/textures';
 import { daysBetween, formatCount, formatDuration, formatRelativeDay } from './derive';
 import {
@@ -606,7 +607,8 @@ export function CurrentProjects({
 				backgroundSize: '200px 200px',
 			})}
 		>
-			{/* v12/v13 review — the HOME's section keeps the heading on
+			<WorkshopInk>
+				{/* v12/v13 review — the HOME's section keeps the heading on
 			    the full measure: the spread variant parks the whole
 			    project list in the 8/12 column beside a heading cluster
 			    that ends after three lines, which read as a dead zone on
@@ -616,28 +618,29 @@ export function CurrentProjects({
 			    heading: the route owns the page's h1 (the PageHero) and
 			    the entry's right column (the summary sentence), so the
 			    page variant returns the enumeration alone above. */}
-			<SectionHeading
-				id="current-projects-heading"
-				eyebrow="01 — Now"
-				title="現在地"
-				titleEn="Where I am now"
-				description="続けているプロジェクトと、始めた日・最後に動いた日・そこに入れている量です。計測した値には出所（手書き / git）を添えています。"
-			/>
-			{summary ? (
-				<p data-testid="home-current-projects-summary" className={summaryClassName}>
-					{summary}
-				</p>
-			) : null}
-			{renderEnumeration('h3')}
-			{seeAllHref && published.length > visible.length ? (
-				<a
-					href={seeAllHref}
-					className={cx(linkClassName, seeAllLinkClassName)}
-					data-testid="home-current-projects-see-all"
-				>
-					すべて見る ({published.length} 件)
-				</a>
-			) : null}
+				<SectionHeading
+					id="current-projects-heading"
+					eyebrow="01 — Now"
+					title="現在地"
+					titleEn="Where I am now"
+					description="続けているプロジェクトと、始めた日・最後に動いた日・そこに入れている量です。計測した値には出所（手書き / git）を添えています。"
+				/>
+				{summary ? (
+					<p data-testid="home-current-projects-summary" className={summaryClassName}>
+						{summary}
+					</p>
+				) : null}
+				{renderEnumeration('h3')}
+				{seeAllHref && published.length > visible.length ? (
+					<a
+						href={seeAllHref}
+						className={cx(linkClassName, seeAllLinkClassName)}
+						data-testid="home-current-projects-see-all"
+					>
+						すべて見る ({published.length} 件)
+					</a>
+				) : null}
+			</WorkshopInk>
 		</PageSection>
 	);
 }

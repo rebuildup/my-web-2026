@@ -8,6 +8,7 @@ export type {
 export { useWorkshopCamera, WORKSHOP_CAMERA_VAR } from './camera';
 export { BinderClip, Pin, Tape } from './decor';
 export type { BinderClipProps, PinProps, TapeEdge, TapeProps } from './decor';
+export { WORKSHOP_INK_REBINDS, WorkshopInk } from './ink';
 export { MeltyFigure } from './melty';
 export type { MeltyFigureProps, MeltyPose } from './melty';
 export { Corkboard, PegboardPanel, Shelf } from './shelf';

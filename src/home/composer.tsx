@@ -13,7 +13,7 @@ import { SkipLink } from '../editorial/primitives/SkipLink';
 import { ARROW_FORWARD_PATH } from '../editorial/primitives/material-symbol-paths';
 import { focusRing } from '../editorial/primitives/shared-styles';
 import { useMediaQuery } from '../editorial/use-media-query';
-import { Corkboard } from '../editorial/workshop';
+import { Corkboard, WorkshopInk } from '../editorial/workshop';
 import { workshopTextures } from '../editorial/workshop/textures';
 import type { HomeCounterData } from './access/load';
 import { CounterTile } from './access/tiles';
@@ -412,7 +412,8 @@ export function HomePage({ data, locale, timeZone, selectedWorksBand }: HomePage
 						backgroundSize: '96px 96px',
 					})}
 				>
-					{/* Issue #1110 — this section aggregates five widgets, so it
+					<WorkshopInk>
+						{/* Issue #1110 — this section aggregates five widgets, so it
 					    takes the `default` heading and the full measure: the
 					    spread variant's 8/12 content column left every widget
 					    ~290px wide and tripled the section's height. Density
@@ -425,92 +426,93 @@ export function HomePage({ data, locale, timeZone, selectedWorksBand }: HomePage
 					    as a broken table. The hierarchy is also right that
 	    way — health is the section's primary claim, the widgets are
 	    secondary. */}
-					<SectionHeading
-						id="site-status-heading"
-						eyebrow="02 — Status"
-						title="サイトの状態"
-						titleEn="Site status"
-						description="このサイトが今動いているか。binding の到達性、ページビュー、訪問者の反応を 1 つの面にまとめています。"
-					/>
-					<div>
-						<h3 id="status-heading" className={subsectionTitleClassName}>
-							プラットフォームの状態 / Platform health
-						</h3>
-						<StatusTiles
-							chrome="body"
-							services={data.services}
-							statuses={data.statuses}
-							observedAt={data.observedAt}
-							incidents={data.incidents}
-							locale={locale}
-							timeZone={timeZone}
+						<SectionHeading
+							id="site-status-heading"
+							eyebrow="02 — Status"
+							title="サイトの状態"
+							titleEn="Site status"
+							description="このサイトが今動いているか。binding の到達性、ページビュー、訪問者の反応を 1 つの面にまとめています。"
 						/>
-					</div>
-					<Grid columns={2} gap="10" className={css({ marginBlockStart: '10' })}>
 						<div>
-							<h3 id="reactions-heading" className={subsectionTitleClassName}>
-								みんなの反応 / Reactions
+							<h3 id="status-heading" className={subsectionTitleClassName}>
+								プラットフォームの状態 / Platform health
 							</h3>
-							<p className={subsectionDescriptionClassName}>
-								リアクションは mw_actor_id Cookie で同じブラウザを区別します (Cookie
-								を消すと別の訪問者として数えられます)。保存される項目と保持期間はページ下部の「データと保持期間」に記載しています。
-							</p>
-							<ReactionsWidget data={data.reactions} />
+							<StatusTiles
+								chrome="body"
+								services={data.services}
+								statuses={data.statuses}
+								observedAt={data.observedAt}
+								incidents={data.incidents}
+								locale={locale}
+								timeZone={timeZone}
+							/>
 						</div>
-						<div>
-							<h3 id="access-counter-heading" className={subsectionTitleClassName}>
-								ページビュー / Page views
-							</h3>
-							<p className={subsectionDescriptionClassName}>
-								各リクエストは短時間ウィンドウ内で重複加算されません。
-							</p>
-							<CounterTile data={data.counter} locale={locale} />
-						</div>
-					</Grid>
-					<Disclosure
-						open={isDesktop}
-						summary="補助的な稼働シグナル / Ambient signals"
-						className={css({ marginBlockStart: '10' })}
-					>
-						<Grid columns={2} gap="10">
+						<Grid columns={2} gap="10" className={css({ marginBlockStart: '10' })}>
 							<div>
-								<h3 id="github-activity-heading" className={subsectionTitleClassName}>
-									GitHub の活動 / GitHub activity
+								<h3 id="reactions-heading" className={subsectionTitleClassName}>
+									みんなの反応 / Reactions
 								</h3>
 								<p className={subsectionDescriptionClassName}>
-									GitHub
-									から観測して保存した公開アクティビティのスナップショット。観測日とソース状態を併記します。
+									リアクションは mw_actor_id Cookie で同じブラウザを区別します (Cookie
+									を消すと別の訪問者として数えられます)。保存される項目と保持期間はページ下部の「データと保持期間」に記載しています。
 								</p>
-								<GitHubActivityCard activity={data.githubActivity ?? null} />
-								<img
-									src={GITHUB_STATS_IMAGE_URL}
-									alt="rebuildup の GitHub 統計カード (コミット・PR・スター数など)"
-									loading="lazy"
-									decoding="async"
-									className={css({
-										display: 'block',
-										maxWidth: '100%',
-										height: 'auto',
-										marginBlockStart: '4',
-									})}
-								/>
+								<ReactionsWidget data={data.reactions} />
 							</div>
 							<div>
-								{/* PresenceCard owns its own h3 + description
-								    (`chrome="body"`); a second heading here
-								    duplicated the block's name. */}
-								{data.discordPresence ? (
-									<PresenceCard
-										card={data.discordPresence}
-										locale={locale}
-										timeZone={timeZone}
-										chrome="body"
-										headingId="discord-presence-card-heading"
-									/>
-								) : null}
+								<h3 id="access-counter-heading" className={subsectionTitleClassName}>
+									ページビュー / Page views
+								</h3>
+								<p className={subsectionDescriptionClassName}>
+									各リクエストは短時間ウィンドウ内で重複加算されません。
+								</p>
+								<CounterTile data={data.counter} locale={locale} />
 							</div>
 						</Grid>
-					</Disclosure>
+						<Disclosure
+							open={isDesktop}
+							summary="補助的な稼働シグナル / Ambient signals"
+							className={css({ marginBlockStart: '10' })}
+						>
+							<Grid columns={2} gap="10">
+								<div>
+									<h3 id="github-activity-heading" className={subsectionTitleClassName}>
+										GitHub の活動 / GitHub activity
+									</h3>
+									<p className={subsectionDescriptionClassName}>
+										GitHub
+										から観測して保存した公開アクティビティのスナップショット。観測日とソース状態を併記します。
+									</p>
+									<GitHubActivityCard activity={data.githubActivity ?? null} />
+									<img
+										src={GITHUB_STATS_IMAGE_URL}
+										alt="rebuildup の GitHub 統計カード (コミット・PR・スター数など)"
+										loading="lazy"
+										decoding="async"
+										className={css({
+											display: 'block',
+											maxWidth: '100%',
+											height: 'auto',
+											marginBlockStart: '4',
+										})}
+									/>
+								</div>
+								<div>
+									{/* PresenceCard owns its own h3 + description
+								    (`chrome="body"`); a second heading here
+								    duplicated the block's name. */}
+									{data.discordPresence ? (
+										<PresenceCard
+											card={data.discordPresence}
+											locale={locale}
+											timeZone={timeZone}
+											chrome="body"
+											headingId="discord-presence-card-heading"
+										/>
+									) : null}
+								</div>
+							</Grid>
+						</Disclosure>
+					</WorkshopInk>
 				</PageSection>
 				{/* ad slot: sponsored pair — native + product units share one
 				    labelled region instead of a sticky rail. v13 review: the

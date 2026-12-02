@@ -303,7 +303,10 @@ export const semanticTokens = {
 				value: { base: '{colors.workshopStep.paper}', _dark: '{colors.workshopStep.paperNight}' },
 			},
 			paperShade: {
-				value: { base: '{colors.workshopStep.paperShade}', _dark: '{colors.workshopStep.paperNight}' },
+				value: {
+					base: '{colors.workshopStep.paperShade}',
+					_dark: '{colors.workshopStep.paperNight}',
+				},
 			},
 			// Cork wall.
 			cork: {
@@ -335,7 +338,20 @@ export const semanticTokens = {
 				value: { base: '{colors.workshopStep.toolBlue}', _dark: '{colors.workshopStep.toolBlue}' },
 			},
 			toolYellow: {
-				value: { base: '{colors.workshopStep.toolYellow}', _dark: '{colors.workshopStep.toolYellow}' },
+				value: {
+					base: '{colors.workshopStep.toolYellow}',
+					_dark: '{colors.workshopStep.toolYellow}',
+				},
+			},
+			// The quiet ink for text sitting ON the materials. The
+			// ordinary `text.muted` is tuned for the neutral mono
+			// grounds and fails AA on mid-tone wood / mat / cork;
+			// workshop surfaces rebind `--colors-text-muted` to this
+			// role (`workshop/ink.ts`) so dates, captions and meta
+			// lines keep their secondary weight without dropping
+			// under 4.5:1.
+			inkMuted: {
+				value: { base: '{colors.workshopStep.inkDay}', _dark: '{colors.workshopStep.inkNight}' },
 			},
 		},
 	},

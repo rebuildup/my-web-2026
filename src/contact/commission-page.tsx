@@ -16,6 +16,7 @@ import {
 	noteSansSmBare,
 	pageTitle,
 } from '../editorial/primitives/shared-styles';
+import { WorkshopInk } from '../editorial/workshop';
 import { workshopTextures } from '../editorial/workshop/textures';
 import {
 	COMMISSION_REQUIREMENTS,
@@ -65,43 +66,45 @@ export function CommissionPage() {
 					backgroundSize: '240px 120px',
 				})}
 			>
-				<span className={css(noteMonoSm)}>my-web-2026 · /commission</span>
-				<h1 id="commission-hero-title" lang="ja" className={css(pageTitle)}>
-					制作依頼 / Commission
-				</h1>
-				<p lang="ja" className={css(ledeSansLg)}>
-					Web 開発・アプリケーション開発・映像制作の依頼についての案内です。
-				</p>
-				{/* Issue #1298 — the entry names the three service
+				<WorkshopInk>
+					<span className={css(noteMonoSm)}>my-web-2026 · /commission</span>
+					<h1 id="commission-hero-title" lang="ja" className={css(pageTitle)}>
+						制作依頼 / Commission
+					</h1>
+					<p lang="ja" className={css(ledeSansLg)}>
+						Web 開発・アプリケーション開発・映像制作の依頼についての案内です。
+					</p>
+					{/* Issue #1298 — the entry names the three service
 				    domains up front so the suspended-intake notice below
 				    reads as "this scope, currently paused" rather than a
 				    dead end for a hiring visitor. */}
-				<Cluster gap="2" className={css({ marginBlockStart: '6' })}>
-					<Badge>Web 開発</Badge>
-					<Badge>アプリケーション開発</Badge>
-					<Badge>映像制作</Badge>
-				</Cluster>
-				{/* Issue #1341 — the intake status IS the protagonist
+					<Cluster gap="2" className={css({ marginBlockStart: '6' })}>
+						<Badge>Web 開発</Badge>
+						<Badge>アプリケーション開発</Badge>
+						<Badge>映像制作</Badge>
+					</Cluster>
+					{/* Issue #1341 — the intake status IS the protagonist
 				    (the parked fact is why the page exists), so the hero
 				    carries the same sentence the Status section below
 				    expands. No new claim: the wording is the StatusSection
 				    line verbatim, and the detail stays below. */}
-				<p
-					className={css({
-						display: 'flex',
-						alignItems: 'center',
-						gap: '3',
-						margin: '0',
-						marginBlockStart: '8',
-						fontFamily: 'sans',
-						fontSize: 'lg',
-						fontWeight: '600',
-						color: 'text.default',
-					})}
-				>
-					<StateMark kind="degraded" size="sm" />
-					現在、制作依頼の受付は休止しています。
-				</p>
+					<p
+						className={css({
+							display: 'flex',
+							alignItems: 'center',
+							gap: '3',
+							margin: '0',
+							marginBlockStart: '8',
+							fontFamily: 'sans',
+							fontSize: 'lg',
+							fontWeight: '600',
+							color: 'text.default',
+						})}
+					>
+						<StateMark kind="degraded" size="sm" />
+						現在、制作依頼の受付は休止しています。
+					</p>
+				</WorkshopInk>
 			</PageSection>
 			<main id="main">
 				<StatusSection />

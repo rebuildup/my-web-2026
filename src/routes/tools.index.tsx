@@ -43,6 +43,7 @@ import {
 	PinnedArtifact,
 	Shelf,
 	Tape,
+	WorkshopInk,
 } from '../editorial/workshop';
 import { workshopTextures } from '../editorial/workshop/textures';
 import { PrivacyNoticeCompact } from '../home/privacy-notice-compact';
@@ -559,23 +560,25 @@ function ToolsIndexRoute() {
 					backgroundSize: '96px 96px',
 				})}
 			>
-				<p className={css(noteMonoSm)}>Tools</p>
-				<h1 id="tools-hero-title" className={css({ ...pageTitleFlush, marginBlockStart: '4' })}>
-					ツール
-				</h1>
-				<p className={css({ ...ledeSansLg, marginBlockStart: '6', maxWidth: '640px' })}>
-					ブラウザだけで動く小さなツールを、開けるものと準備中のものに分けて並べています。各ツールは独立した
-					repository で開発し、同じ origin から配信しています。
-				</p>
-				<div className={css({ marginBlockStart: '8', maxWidth: '20rem' })}>
-					{/* Issue #1266 — the inventory count is the work
+				<WorkshopInk>
+					<p className={css(noteMonoSm)}>Tools</p>
+					<h1 id="tools-hero-title" className={css({ ...pageTitleFlush, marginBlockStart: '4' })}>
+						ツール
+					</h1>
+					<p className={css({ ...ledeSansLg, marginBlockStart: '6', maxWidth: '640px' })}>
+						ブラウザだけで動く小さなツールを、開けるものと準備中のものに分けて並べています。各ツールは独立した
+						repository で開発し、同じ origin から配信しています。
+					</p>
+					<div className={css({ marginBlockStart: '8', maxWidth: '20rem' })}>
+						{/* Issue #1266 — the inventory count is the work
 					    order clipped to the bench: same numbers, now a
 					    job ticket. */}
-					<PinnedArtifact fastener="clip" tone="paper" tilt={-0.8}>
-						<ToolCounts available={available} planned={planned} />
-					</PinnedArtifact>
-				</div>
-				<ToolPreviewBand available={available} />
+						<PinnedArtifact fastener="clip" tone="paper" tilt={-0.8}>
+							<ToolCounts available={available} planned={planned} />
+						</PinnedArtifact>
+					</div>
+					<ToolPreviewBand available={available} />
+				</WorkshopInk>
 			</PageSection>
 			{available.length === 0 && planned.length === 0 ? (
 				<PageSection>

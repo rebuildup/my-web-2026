@@ -9,7 +9,7 @@ import { SectionHeading } from '../../editorial/primitives/SectionHeading';
 import { SkipLink } from '../../editorial/primitives/SkipLink';
 import { ARROW_FORWARD_PATH } from '../../editorial/primitives/material-symbol-paths';
 import { ledeSansLg, noteMonoSm, pageTitleFlush } from '../../editorial/primitives/shared-styles';
-import { Corkboard } from '../../editorial/workshop';
+import { Corkboard, WorkshopInk } from '../../editorial/workshop';
 import { workshopTextures } from '../../editorial/workshop/textures';
 import { ActivityHighlightsView } from './Highlights';
 import { ActivityTimelineView } from './Timeline';
@@ -128,16 +128,18 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 						backgroundSize: '240px 120px',
 					})}
 				>
-					<SectionHeading
-						id="activity-archive-heading"
-						eyebrow="01 — Archive"
-						title="時系列アーカイブ"
-						description="GitHub のリリースイベントと公開・掲載中の Portfolio 作品の全記録を、日付の新しい順に畳んで保管しています。展開すると年 → 月 → 行の三段構成で全件を読めます。日付は各ソースが記録した値だけを使い、作品は期間ラベルをそのまま表示します。"
-						variant="default"
-					/>
-					<div className={css({ marginBlockStart: '10' })}>
-						<ActivityTimelineView timeline={model.timeline} />
-					</div>
+					<WorkshopInk>
+						<SectionHeading
+							id="activity-archive-heading"
+							eyebrow="01 — Archive"
+							title="時系列アーカイブ"
+							description="GitHub のリリースイベントと公開・掲載中の Portfolio 作品の全記録を、日付の新しい順に畳んで保管しています。展開すると年 → 月 → 行の三段構成で全件を読めます。日付は各ソースが記録した値だけを使い、作品は期間ラベルをそのまま表示します。"
+							variant="default"
+						/>
+						<div className={css({ marginBlockStart: '10' })}>
+							<ActivityTimelineView timeline={model.timeline} />
+						</div>
+					</WorkshopInk>
 				</PageSection>
 				{/* Issue #1297 — the closing band: the archive ends with a
 				    next step instead of dead-ending at the last row. */}

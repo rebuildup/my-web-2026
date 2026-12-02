@@ -23,6 +23,7 @@ import {
 	vStackGap1,
 } from '../../editorial/primitives/shared-styles';
 import { CodeBlock, DataTable, type TableRow } from '../../editorial/table-code';
+import { WorkshopInk } from '../../editorial/workshop';
 import { workshopTextures } from '../../editorial/workshop/textures';
 import { BIOME_SETTINGS_COLUMNS } from './biome-settings-table';
 import type { StackItemView, StackPageData, StackSectionView } from './resolve';
@@ -184,51 +185,56 @@ export function StackPage({ data }: { data: StackPageData }) {
 					backgroundSize: '96px 96px',
 				})}
 			>
-				<Container>
-					<Grid template="12" gap="6" columnGap={{ base: '4', lg: '6' }}>
-						<GridItem span={{ base: 12, lg: 4 }} className={css({ minWidth: '0' })}>
-							{/* The rail eyebrow reuses the shared mono base
+				<WorkshopInk>
+					<Container>
+						<Grid template="12" gap="6" columnGap={{ base: '4', lg: '6' }}>
+							<GridItem span={{ base: 12, lg: 4 }} className={css({ minWidth: '0' })}>
+								{/* The rail eyebrow reuses the shared mono base
 							    (`noteMonoSm`) plus the hero rail's margin and
 							    tracking — `PageHero`'s computed style without
 							    re-declaring its literal (C-7). */}
-							<p
-								className={css({
-									...noteMonoSm,
-									margin: '0',
-									letterSpacing: '0.04em',
-								})}
-							>
-								my-web-2026 · /stack
-							</p>
-							<h1 id="stack-hero-title" className={css(pageTitleFlush, { marginBlockStart: '4' })}>
-								開発スタック / Stack
-							</h1>
-							<p className={css(ledeSansLg, { marginBlockStart: '6', textWrap: 'pretty' })}>
-								このサイトの技術選定を、採用理由と根拠ファイルへのリンク付きで記録した一覧です。version
-								は package.json と profile.yaml
-								から読み取り、判断の背景は各項目の「採用理由」が語ります。検討して見送った案は末尾の
-								Exploration 節に分けています。
-							</p>
-							<p
-								className={css({
-									margin: '0',
-									marginBlockStart: '6',
-									fontFamily: 'mono',
-									fontSize: 'sm',
-									fontVariantNumeric: 'tabular-nums',
-									color: 'text.muted',
-								})}
-								data-testid="stack-hero-counts"
-							>
-								{data.sections.length} sections ·{' '}
-								{data.sections.reduce((count, section) => count + section.items.length, 0)} items
-							</p>
-						</GridItem>
-						<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
-							<StackAtlas sections={data.sections} />
-						</GridItem>
-					</Grid>
-				</Container>
+								<p
+									className={css({
+										...noteMonoSm,
+										margin: '0',
+										letterSpacing: '0.04em',
+									})}
+								>
+									my-web-2026 · /stack
+								</p>
+								<h1
+									id="stack-hero-title"
+									className={css(pageTitleFlush, { marginBlockStart: '4' })}
+								>
+									開発スタック / Stack
+								</h1>
+								<p className={css(ledeSansLg, { marginBlockStart: '6', textWrap: 'pretty' })}>
+									このサイトの技術選定を、採用理由と根拠ファイルへのリンク付きで記録した一覧です。version
+									は package.json と profile.yaml
+									から読み取り、判断の背景は各項目の「採用理由」が語ります。検討して見送った案は末尾の
+									Exploration 節に分けています。
+								</p>
+								<p
+									className={css({
+										margin: '0',
+										marginBlockStart: '6',
+										fontFamily: 'mono',
+										fontSize: 'sm',
+										fontVariantNumeric: 'tabular-nums',
+										color: 'text.muted',
+									})}
+									data-testid="stack-hero-counts"
+								>
+									{data.sections.length} sections ·{' '}
+									{data.sections.reduce((count, section) => count + section.items.length, 0)} items
+								</p>
+							</GridItem>
+							<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
+								<StackAtlas sections={data.sections} />
+							</GridItem>
+						</Grid>
+					</Container>
+				</WorkshopInk>
 			</PageSection>
 			<main id="main">
 				{data.sections.map((section, index) => (

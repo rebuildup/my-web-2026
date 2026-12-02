@@ -16,6 +16,7 @@ import {
 	pageTitle,
 	vStackGap1,
 } from '../editorial/primitives/shared-styles';
+import { Shelf } from '../editorial/workshop';
 import { PURPOSE_LABEL_EN, PURPOSE_LABEL_JA } from './labels';
 import type { PublicContactChannel } from './public';
 
@@ -107,7 +108,13 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 					) : (
 						<>
 							{channels.some((ch) => ch.audit === 'due') ? <AuditDueNotice /> : null}
-							<ChannelList channels={channels} />
+							{/* Issue #1266 (Proposal L) — reaching the
+							    workshop means leaning on the counter:
+							    the verified channels lie on the shelf
+							    plank under the heading. */}
+							<Shelf className={css({ marginBlockStart: '6' })}>
+								<ChannelList channels={channels} />
+							</Shelf>
 						</>
 					)}
 				</PageSection>

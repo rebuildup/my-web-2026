@@ -16,6 +16,7 @@ import {
 	noteSansSmBare,
 	pageTitle,
 } from '../editorial/primitives/shared-styles';
+import { workshopTextures } from '../editorial/workshop/textures';
 import {
 	COMMISSION_REQUIREMENTS,
 	COMMISSION_SERVICE_GROUPS,
@@ -51,7 +52,19 @@ export function CommissionPage() {
 	return (
 		<>
 			<SkipLink />
-			<PageSection rhythm="hero" hero="statement" labelledBy="commission-hero-title">
+			{/* Issue #1266 (Proposal L) — the counter: the commission
+			    desk is the workshop's front counter, pale wood under
+			    the intake notice. */}
+			<PageSection
+				rhythm="hero"
+				hero="statement"
+				labelledBy="commission-hero-title"
+				className={css({
+					backgroundColor: 'workshop.benchPale',
+					backgroundImage: workshopTextures.woodPale,
+					backgroundSize: '240px 120px',
+				})}
+			>
 				<span className={css(noteMonoSm)}>my-web-2026 · /commission</span>
 				<h1 id="commission-hero-title" lang="ja" className={css(pageTitle)}>
 					制作依頼 / Commission

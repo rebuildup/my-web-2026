@@ -22,6 +22,7 @@ import {
 	pageTitle,
 	vStackGap1,
 } from '../../editorial/primitives/shared-styles';
+import { Corkboard } from '../../editorial/workshop';
 import { ABOUT_LINK_GROUPS, type AboutLink, type AboutLinkGroup } from '../links';
 
 /**
@@ -178,11 +179,22 @@ function LinkGroupSection({ group, index }: { group: AboutLinkGroup; index: numb
 				title={group.label}
 				variant="default"
 			/>
-			<Stack as="ul" gap="0" data-testid={`links-group-${group.id}`} className={listResetClassName}>
-				{group.links.map((link) => (
-					<LinkRow key={link.id} link={link} />
-				))}
-			</Stack>
+			{/* Issue #1266 (Proposal L) — the directory is the
+			    workshop's bulletin board: each group's rows are
+			    pinned to the cork as one cluster. The `data-testid`
+			    and list semantics stay on the same `<ul>`. */}
+			<Corkboard className={css({ marginBlockStart: '6' })}>
+				<Stack
+					as="ul"
+					gap="0"
+					data-testid={`links-group-${group.id}`}
+					className={listResetClassName}
+				>
+					{group.links.map((link) => (
+						<LinkRow key={link.id} link={link} />
+					))}
+				</Stack>
+			</Corkboard>
 		</PageSection>
 	);
 }

@@ -25,6 +25,7 @@ import {
 	sizeTitle,
 	spaceSection,
 } from '../../editorial/primitives/shared-styles';
+import { Corkboard } from '../../editorial/workshop';
 import type { PortfolioProject } from '../../portfolio/schema';
 import type { CareerEntry } from '../career';
 import type { SkillEntry } from '../skills';
@@ -331,13 +332,18 @@ function ExperienceSection({ projects }: { projects: readonly PortfolioProject[]
 						</p>
 					</output>
 				) : (
-					<Stack as="ol" gap="0" className={listResetClassName}>
-						{projects.map((project) => (
-							<li key={project.id}>
-								<ExperienceCard project={project} />
-							</li>
-						))}
-					</Stack>
+					/* Issue #1266 (Proposal L) — the narrative subset is
+					   the shop's own wall: the selected work is pinned
+					   to cork, same surface the portfolio hero uses. */
+					<Corkboard>
+						<Stack as="ol" gap="0" className={listResetClassName}>
+							{projects.map((project) => (
+								<li key={project.id}>
+									<ExperienceCard project={project} />
+								</li>
+							))}
+						</Stack>
+					</Corkboard>
 				)}
 				<p
 					lang="ja"

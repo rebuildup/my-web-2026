@@ -9,6 +9,8 @@ import {
 	noteMonoSm,
 	pageTitleFlush,
 } from '../../editorial/primitives/shared-styles';
+import { Corkboard, MeltyFigure } from '../../editorial/workshop';
+import { workshopTextures } from '../../editorial/workshop/textures';
 import { NowFocusGrid } from './NowFocus';
 import type { NowFocusItem } from './focus';
 
@@ -114,8 +116,6 @@ const focusDescriptionClassName = css({
 	textWrap: 'pretty',
 });
 
-const rosterClassName = css({ marginBlockStart: '8' });
-
 export function NowHero({
 	title,
 	titleEn,
@@ -128,8 +128,19 @@ export function NowHero({
 	focusDescription,
 }: NowHeroProps) {
 	const hasFocus = focus.length > 0;
+	// Issue #1266 (Proposal L) — the bench is the cutting mat: the
+	// hero sits on the green work surface everything else on the
+	// site is built on.
 	return (
-		<PageSection rhythm="hero" labelledBy="now-hero-title">
+		<PageSection
+			rhythm="hero"
+			labelledBy="now-hero-title"
+			className={css({
+				backgroundColor: 'workshop.mat',
+				backgroundImage: workshopTextures.mat,
+				backgroundSize: '48px 48px',
+			})}
+		>
 			<Container>
 				<Grid template="12" gap="6" columnGap={{ base: '4', lg: '6' }}>
 					<GridItem span={{ base: 12, lg: hasFocus ? 4 : 8 }} className={css({ minWidth: '0' })}>
@@ -152,9 +163,23 @@ export function NowHero({
 								{focusTitle} <span className={focusTitleEnClassName}>{focusTitleEn}</span>
 							</h2>
 							<p className={focusDescriptionClassName}>{focusDescription}</p>
-							<div className={rosterClassName}>
+							{/* Issue #1266 — "in focus" is what is pinned
+							    up right now: the roster hangs on the cork
+							    wall, Melty patrolling the corner. */}
+							<Corkboard className={css({ marginBlockStart: '8', position: 'relative' })}>
 								<NowFocusGrid items={focus} today={today} />
-							</div>
+								<div
+									aria-hidden="true"
+									className={css({
+										position: 'absolute',
+										bottom: '10px',
+										right: '12px',
+										display: { base: 'none', lg: 'block' },
+									})}
+								>
+									<MeltyFigure pose="working" size={64} />
+								</div>
+							</Corkboard>
 						</GridItem>
 					) : null}
 				</Grid>

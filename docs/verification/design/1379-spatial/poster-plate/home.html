@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>1379 — poster-plate — home composition</title>
+<link rel="stylesheet" href="../../1373-keyvisuals/_assets/fonts/fonts.css">
+<style>
+	:root{
+		--paper:#fcfcfd; --ink:#0f172a; --mut:#475569;
+		--sky:#0ea5e9; --sky-d:#0284c7; --sky-l:#7dd3fc; --sky-50:#f0f9ff; --sky-100:#e0f2fe;
+		--line:#e2e8f0; --hair:#cbd5e1;
+		--char:#0a0b0e;
+		--pink:#ec4899; --cyan:#06b6d4; --yellow:#eab308; --indigo:#6366f1;
+		--mono:ui-monospace,"SF Mono",Menlo,monospace;
+	}
+	*{margin:0;padding:0;box-sizing:border-box}
+	body{background:var(--paper);color:var(--ink);font-family:'Zen Kaku Gothic New','Noto Sans JP',sans-serif}
+	.page{position:relative;width:1440px;margin:0 auto}
+	.wrap{padding:0 96px;position:relative;z-index:2}
+	section{position:relative}
+
+	/* plate-edge spine: the printed sheet's margin marks */
+	.edge{position:absolute;left:52px;top:0;bottom:0;width:2px;background:var(--hair);z-index:40;pointer-events:none}
+	.edge::before{content:"";position:absolute;left:-3px;top:0;width:8px;height:8px;border-radius:50%;background:var(--sky)}
+	.station{position:absolute;left:52px;top:140px;z-index:41;pointer-events:none}
+	.station .dot{position:absolute;left:-5px;top:-5px;width:12px;height:12px;border-radius:50%;background:var(--paper);border:2px solid var(--sky-d)}
+	.station .lab{position:absolute;left:18px;top:-9px;font-family:var(--mono);font-size:12px;letter-spacing:.22em;color:var(--sky-d);text-transform:uppercase;white-space:nowrap}
+	.station .no{position:absolute;left:18px;top:14px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--mut)}
+
+	.tag{font-family:var(--mono);font-size:14px;letter-spacing:.28em;color:var(--sky-d);text-transform:uppercase;margin-bottom:14px}
+	.tag::before{content:"";display:inline-block;width:34px;height:2px;background:var(--sky);vertical-align:middle;margin-right:12px}
+	.h{font-weight:700;font-size:52px;line-height:1.2}
+	.p{font-family:'Noto Sans JP';font-size:19px;line-height:1.85;color:var(--mut);max-width:620px;margin-top:22px}
+	.plate{border:1px solid var(--hair);background:#fff;padding:8px;display:inline-block;position:relative;box-shadow:0 1px 0 rgba(15,23,42,.04)}
+	.plate img{display:block}
+	.plate .cap{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--mut);padding:7px 2px 0;display:flex;justify-content:space-between;gap:14px}
+	.plate .cap b{color:var(--ink);font-weight:400}
+	.plate .no{position:absolute;top:-1px;right:-1px;background:var(--paper);border:1px solid var(--hair);font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--sky-d);padding:3px 7px}
+	/* registration cross — print grammar */
+	.regmark{position:absolute;width:26px;height:26px;opacity:.55}
+	.regmark::before,.regmark::after{content:"";position:absolute;background:var(--ink)}
+	.regmark::before{left:50%;top:0;width:2px;height:100%;transform:translateX(-50%)}
+	.regmark::after{top:50%;left:0;height:2px;width:100%;transform:translateY(-50%)}
+	.regmark circle{fill:none;stroke:var(--ink);stroke-width:2}
+	.grain{position:absolute;inset:0;opacity:.04;background:url('../../1373-keyvisuals/_assets/ornaments/grain.png');background-size:256px;pointer-events:none;z-index:0}
+
+	/* ---------- S.00 poster hero ---------- */
+	.s-hero{min-height:100vh;overflow:visible;border-bottom:1px solid var(--line)}
+	.s-hero .sun{position:absolute;right:170px;top:120px;width:500px;height:500px;border-radius:50%;
+		background:radial-gradient(circle at 38% 32%, #7dd3fc, var(--sky) 55%, var(--sky-d));
+		box-shadow:0 30px 80px -20px rgba(2,132,199,.4)}
+	.s-hero .ring{position:absolute;right:140px;top:90px;width:560px;height:560px}
+	.s-hero .ring svg{width:100%;height:100%}
+	.s-hero .sitemark{position:absolute;right:260px;top:320px;width:340px;height:auto}
+	.s-hero .orbit{position:absolute;font-family:var(--mono);font-size:15px;letter-spacing:.22em;color:var(--sky-d);text-transform:uppercase;writing-mode:vertical-rl}
+	.s-hero .orbit.a{right:760px;top:180px}
+	.s-hero .orbit.b{right:80px;top:430px;color:var(--mut)}
+	.s-hero .stamp{position:absolute;left:150px;top:660px;width:140px;height:140px;border:3px solid var(--sky-d);border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--sky-d);transform:rotate(-10deg);text-transform:uppercase;line-height:1.5}
+	.vtitle{position:absolute;left:150px;top:160px;font-weight:700;font-size:92px;line-height:1.12;letter-spacing:.01em;z-index:3}
+	.vtitle .en{display:block;font-size:34px;font-weight:700;color:var(--mut);letter-spacing:.1em;margin-top:14px;writing-mode:horizontal-tb}
+	.lede{position:absolute;left:330px;bottom:190px;max-width:560px;z-index:3}
+	.lede .p{margin-top:0}
+	.lede .meta{margin-top:26px;font-family:var(--mono);font-size:15px;letter-spacing:.12em;color:var(--mut);display:flex;gap:30px;flex-wrap:wrap}
+	.lede .meta b{color:var(--ink);font-weight:700}
+	/* hero bottom strip: the plate that continues into S.01 */
+	.hero-strip{position:absolute;left:0;right:0;bottom:0;height:150px;background:var(--ink);display:flex;align-items:center;overflow:hidden;z-index:4}
+	.hero-strip .in{display:flex;white-space:nowrap;font-family:var(--mono);font-size:18px;letter-spacing:.1em;color:#cbd5e1}
+	.hero-strip span{padding:0 30px}
+	.hero-strip i{color:var(--sky-l);font-style:normal}
+	.hero-strip .lab{position:absolute;left:96px;top:-30px;font-family:var(--mono);font-size:13px;letter-spacing:.24em;color:var(--mut)}
+	/* the bleed plate: overlaps hero bottom edge and S.01 top edge */
+	.bleed-plate{position:absolute;right:150px;bottom:-70px;width:300px;z-index:6;transform:rotate(2deg)}
+	.bleed-plate .plate{box-shadow:0 18px 40px -12px rgba(15,23,42,.35)}
+	.melty-h{position:absolute;left:640px;bottom:56px;width:105px;height:115px;z-index:5}
+	.regmarks{position:absolute;inset:0;pointer-events:none}
+
+	/* ---------- S.01 evidence ---------- */
+	.s-works{padding:170px 0 200px;background:var(--paper);overflow:hidden}
+	.s-works .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:60px}
+	.s-works .row2{margin-top:70px;transform:translateX(48px)}
+	.s-works .plate img{width:100%;height:165px;object-fit:cover}
+	.s-works .wide-a{grid-column:span 2}
+	.s-works .wide-a img{height:200px}
+	.melty-w{position:absolute;left:130px;top:200px;width:115px;height:125px;z-index:3}
+
+	/* ---------- S.02 now: sunken well ---------- */
+	.s-now{padding:170px 0 210px;background:var(--sky-50);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+	.s-now .well{margin-top:60px;background:#fff;border:1px solid var(--line);display:flex}
+	.s-now .cell{flex:1;padding:36px 32px;border-right:1px solid var(--line);position:relative}
+	.s-now .cell:last-child{border-right:0}
+	.s-now .cell .idx{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--sky-d);text-transform:uppercase;display:flex;justify-content:space-between}
+	.s-now .cell .n{font-weight:700;font-size:84px;color:var(--sky-d);line-height:1.05;margin-top:14px}
+	.s-now .cell .l{font-family:var(--mono);font-size:12px;letter-spacing:.18em;color:var(--mut);margin-top:12px;text-transform:uppercase}
+	.s-now .cell .d{font-family:'Noto Sans JP';font-size:14px;color:var(--mut);margin-top:8px;line-height:1.6}
+	.s-now .below{margin-top:80px;display:flex;gap:80px;align-items:flex-end}
+	.melty-n{width:125px;height:135px;flex:none}
+	/* crop transition: rotated cover plate crossing the boundary */
+	.crop-plate{position:absolute;right:110px;top:-64px;width:240px;transform:rotate(-3deg);z-index:5}
+
+	/* ---------- S.03 tools: specimen strip ---------- */
+	.s-tools{padding:180px 0 210px}
+	.s-tools .strip{margin-top:60px;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+	.s-tools .row{display:flex}
+	.s-tools .item{flex:1;border-right:1px solid var(--hair);padding:24px 20px 20px}
+	.s-tools .item:last-child{border-right:0}
+	.s-tools .item img{width:100%;height:105px;object-fit:cover;display:block}
+	.s-tools .item .cap{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--mut);padding-top:10px;display:flex;justify-content:space-between}
+	.s-tools .item .cap b{color:var(--ink);font-weight:400}
+	.s-tools .spec{display:flex;justify-content:space-between;margin-top:18px;font-family:var(--mono);font-size:12px;letter-spacing:.16em;color:var(--mut);text-transform:uppercase}
+	.crop-plate2{position:absolute;left:120px;top:-70px;width:230px;transform:rotate(3deg);z-index:5}
+	.crop-plate2 .plate{box-shadow:0 18px 40px -12px rgba(15,23,42,.3)}
+	.melty-t{position:absolute;right:130px;top:140px;width:120px;height:130px;z-index:3}
+
+	/* ---------- S.04 explore: facet chips + field ---------- */
+	.s-explore{padding:180px 0 260px;background:var(--paper)}
+	.s-explore .chips{display:flex;gap:0;margin-top:60px;border:1px solid var(--hair)}
+	.chip{flex:1;height:200px;display:flex;flex-direction:column;justify-content:flex-end;padding:20px;position:relative}
+	.chip .cn{font-family:var(--mono);font-size:12px;letter-spacing:.18em;color:rgba(255,255,255,.85);text-transform:uppercase}
+	.chip .ct{font-weight:700;font-size:34px;color:#fff;margin-top:6px}
+	.chip.d{background:#ec4899}.chip.c{background:#06b6d4}.chip.w{background:#eab308}.chip.t{background:#6366f1}
+	.s-explore .under{margin-top:80px;display:flex;justify-content:space-between;align-items:flex-end}
+	.melty-e{width:115px;height:125px;flex:none}
+	/* sky field bleeds up into explore bottom */
+	.s-close{background:var(--sky);color:#06202f;padding:210px 0 0;position:relative;overflow:hidden;margin-top:-230px}
+	.s-close .big{font-weight:700;font-size:84px;line-height:1.15;max-width:920px;position:relative;z-index:2}
+	.s-close .big em{font-style:normal;color:#075985}
+	.s-close .cta{display:inline-flex;align-items:center;gap:14px;margin-top:56px;background:var(--char);color:#e0f2fe;padding:20px 52px;font-family:var(--mono);font-size:16px;letter-spacing:.26em;text-transform:uppercase;text-decoration:none;position:relative;z-index:2}
+	.s-close .next{position:absolute;left:96px;bottom:110px;display:flex;gap:18px;z-index:2}
+	.s-close .next .plate{background:rgba(255,255,255,.5);border-color:rgba(6,32,47,.3);box-shadow:0 14px 30px -12px rgba(6,32,47,.3)}
+	.s-close .next .plate img{width:150px;height:84px;object-fit:cover}
+	.s-close .next .plate .cap{color:rgba(6,32,47,.7)}
+	.s-close .next .plate .cap b{color:#06202f}
+	.s-close .next .plate .no{background:rgba(6,32,47,.1);border-color:rgba(6,32,47,.3);color:#06202f}
+	.s-close .next .nl{font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:rgba(6,32,47,.7);text-transform:uppercase;margin-bottom:12px}
+	.s-close .foot{margin-top:150px;border-top:1px solid rgba(6,32,47,.3);padding:34px 96px;display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:rgba(6,32,47,.7);text-transform:uppercase;position:relative;z-index:2}
+	.melty-c{position:absolute;right:210px;top:140px;width:165px;height:180px;z-index:3}
+	.s-close .orbit{position:absolute;font-family:var(--mono);font-size:14px;letter-spacing:.24em;color:rgba(6,32,47,.55);writing-mode:vertical-rl;right:120px;top:560px;text-transform:uppercase}
+	.s-close .regmark{opacity:.35}
+	.reg-c1{right:120px;top:120px}.reg-c2{left:120px;bottom:200px}
+
+	.rv{opacity:0;transform:translateY(34px)}
+	.rv.in{opacity:1;transform:none;transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}
+	.melty-float{animation:floaty 3.2s ease-in-out infinite}
+	@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+</style>
+</head>
+<body>
+<div class="page" id="page">
+	<div class="grain"></div>
+	<div class="edge"></div>
+	<div class="regmarks">
+		<svg class="regmark reg-c1" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11"/></svg>
+		<svg class="regmark reg-c2" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11"/></svg>
+	</div>
+
+	<!-- ================= S.00 POSTER HERO ================= -->
+	<section class="s-hero">
+		<div class="station"><span class="dot"></span><span class="lab">H.00 — COVER</span><span class="no">/ POSTER</span></div>
+		<div class="sun rv"></div>
+		<div class="ring rv"><svg viewBox="0 0 560 560" fill="none">
+			<circle cx="280" cy="280" r="266" stroke="#0284c7" stroke-width="2" stroke-dasharray="2 10"/>
+			<circle cx="280" cy="280" r="242" stroke="#bae6fd" stroke-width="1" opacity=".8"/>
+			<g stroke="#0284c7" stroke-width="3">
+				<line x1="280" y1="6" x2="280" y2="30"/><line x1="280" y1="530" x2="280" y2="554"/>
+				<line x1="6" y1="280" x2="30" y2="280"/><line x1="530" y1="280" x2="554" y2="280"/>
+			</g>
+		</svg></div>
+		<img class="sitemark rv" src="../../1373-keyvisuals/_assets/sitemark.svg" alt="">
+		<div class="orbit a rv">est. 2024 —</div>
+		<div class="orbit b rv">make · publish · operate</div>
+		<div class="vtitle rv">作り続ける、<span class="en">KEEP MAKING.</span></div>
+		<div class="lede rv">
+			<p class="p">ソフトウェアを作りながら、映像やデザインも作る developer / creator。74 の作品と 15 の tool を、一つの platform に束ねた個人 site。</p>
+			<div class="meta"><span>ROLE <b>dev &amp; creator</b></span><span>BASE <b>宇部高専</b></span><span>MARK <b>SAMUIDO</b></span></div>
+		</div>
+		<div class="melty-h melty-float"><img src="../../1373-keyvisuals/_assets/melty/idle-f0.webp" alt="" style="width:105px;height:115px;object-fit:cover;object-position:top"></div>
+		<div class="bleed-plate rv"><div class="plate"><img src="../../1373-keyvisuals/_assets/covers/seishun.webp" alt="" style="width:284px;height:160px;object-fit:cover"><div class="cap"><span><b>seishun</b> — №001</span><span>featured</span></div><span class="no">№001</span></div></div>
+		<div class="hero-strip rv">
+			<div class="lab">INDEX — 74 WORKS / 15 TOOLS</div>
+			<div class="in">
+				<span>my-web-2026 <i>◆</i></span><span>ty-plus <i>◆</i></span><span>nulloto <i>◆</i></span>
+				<span>pomodoroom <i>◆</i></span><span>seishun <i>◆</i></span><span>propose <i>◆</i></span>
+				<span>multislicer <i>◆</i></span><span>kosen-fes-2025 <i>◆</i></span><span>liteglow <i>◆</i></span>
+				<span>homura <i>◆</i></span><span>reel-2024 <i>◆</i></span><span>rgbdelay <i>◆</i></span>
+			</div>
+		</div>
+	</section>
+
+	<!-- ================= S.01 EVIDENCE ================= -->
+	<section class="s-works">
+		<div class="station"><span class="dot"></span><span class="lab">H.01 — EVIDENCE</span><span class="no">/ №003–010</span></div>
+		<div class="wrap">
+			<div class="tag rv">01 / Evidence — selected works</div>
+			<h2 class="h rv">証拠は、額に入って並ぶ。</h2>
+			<p class="p rv">ポスターの余白から零れたプレートが、この節の地にそのまま置かれている。番号は全作品に通しで振られ、/portfolio の目録へ続く。</p>
+		</div>
+		<div class="wrap" style="padding-left:0;padding-right:0">
+			<div class="grid" style="padding:0 96px">
+				<div class="plate wide-a rv"><img src="../../1373-keyvisuals/_assets/covers/kosen-fes-2025.webp" alt=""><div class="cap"><span><b>kosen-fes-2025</b> · video</span><span>№003</span></div><span class="no">№003</span></div>
+				<div class="plate rv"><img src="../../1373-keyvisuals/_assets/covers/pomodoroom.webp" alt="" style="height:165px;width:100%;object-fit:cover"><div class="cap"><span>pomodoroom</span><span>№007</span></div><span class="no">№007</span></div>
+				<div class="plate rv"><img src="../../1373-keyvisuals/_assets/covers/nulloto.webp" alt="" style="height:165px;width:100%;object-fit:cover"><div class="cap"><span>nulloto</span><span>№011</span></div><span class="no">№011</span></div>
+				<div class="plate rv"><img src="../../1373-keyvisuals/_assets/covers/propose-1.webp" alt="" style="height:165px;width:100%;object-fit:cover"><div class="cap"><span>propose</span><span>№019</span></div><span class="no">№019</span></div>
+			</div>
+			<div class="grid row2" style="padding:0 96px">
+				<div class="plate rv"><img src="../../1373-keyvisuals/_assets/covers/multislicer.webp" alt="" style="height:165px;width:100%;object-fit:cover"><div class="cap"><span>multislicer</span><span>№022</span></div><span class="no">№022</span></div>
+				<div class="plate rv"><img src="../../1373-keyvisuals/_assets/covers/reel-2024.webp" alt="" style="height:165px;width:100%;object-fit:cover"><div class="cap"><span>reel-2024</span><span>№031</span></div><span class="no">№031</span></div>
+				<div class="plate rv"><img src="../../1373-keyvisuals/_assets/covers/design-001.webp" alt="" style="height:165px;width:100%;object-fit:cover"><div class="cap"><span>design-001</span><span>№041</span></div><span class="no">№041</span></div>
+				<div class="plate rv"><img src="../../1373-keyvisuals/_assets/covers/ube-kosen-map.webp" alt="" style="height:165px;width:100%;object-fit:cover"><div class="cap"><span>ube-kosen-map</span><span>№052</span></div><span class="no">№052</span></div>
+			</div>
+		</div>
+		<div class="melty-w melty-float"><img src="../../1373-keyvisuals/_assets/melty/look-right-f0.webp" alt="" style="width:115px;height:125px;object-fit:cover;object-position:top"></div>
+	</section>
+
+	<!-- ================= S.02 NOW — sunken well + crop plate ================= -->
+	<section class="s-now">
+		<div class="station"><span class="dot"></span><span class="lab">H.02 — STATE</span><span class="no">/ LIVE</span></div>
+		<div class="crop-plate rv"><div class="plate"><img src="../../1373-keyvisuals/_assets/covers/liteglow.webp" alt="" style="width:224px;height:126px;object-fit:cover"><div class="cap"><span><b>liteglow</b></span><span>№033</span></div><span class="no">№033</span></div></div>
+		<div class="wrap">
+			<div class="tag rv">02 / Now — state, not vibes</div>
+			<h2 class="h rv">稼働中の数字。</h2>
+			<p class="p rv">この面は paper ではなく「落とし込み」の well。数字は信号として機能し、装飾ではない。右上のプレートは前の節からの crop——紙の境界をまたいでいる。</p>
+			<div class="well rv">
+				<div class="cell"><div class="idx"><span>STAT / 01</span><span>■</span></div><div class="n">74</div><div class="l">Works</div><div class="d">公開済みの作品総数。</div></div>
+				<div class="cell"><div class="idx"><span>STAT / 02</span><span>■</span></div><div class="n">15</div><div class="l">Tools</div><div class="d">自分で作って使っている道具。</div></div>
+				<div class="cell"><div class="idx"><span>STAT / 03</span><span>■</span></div><div class="n">3</div><div class="l">Active builds</div><div class="d">いま手を動かしている案件。</div></div>
+				<div class="cell"><div class="idx"><span>STAT / 04</span><span>■</span></div><div class="n">∞</div><div class="l">Next drop</div><div class="d">次の作品は、もう始まっている。</div></div>
+			</div>
+			<div class="below">
+				<div class="melty-n melty-float"><img src="../../1373-keyvisuals/_assets/melty/look-down-f0.webp" alt="" style="width:125px;height:135px;object-fit:cover;object-position:top"></div>
+				<p class="p rv" style="margin-top:0;max-width:640px">計器の下の Melty は「見ている」。数字が語ることを、こちらも一緒に見ている姿勢。</p>
+			</div>
+		</div>
+	</section>
+
+	<!-- ================= S.03 TOOLS ================= -->
+	<section class="s-tools">
+		<div class="station"><span class="dot"></span><span class="lab">H.03 — TOOLS</span><span class="no">/ №T-01–08</span></div>
+		<div class="wrap">
+			<div class="tag rv">03 / Tools — specimen strip</div>
+			<h2 class="h rv">15 の道具が、標本として並ぶ。</h2>
+			<p class="p rv">キャプチャは「標本ラベル」付きで一列に。上罫と下罫で挟んだ帯は、ポスターの版面と同じ規則で切られている。</p>
+		</div>
+		<div class="wrap" style="padding-left:0;padding-right:0">
+			<div class="strip rv" style="margin-left:96px;margin-right:96px">
+				<div class="row">
+					<div class="item"><img src="../../1373-keyvisuals/_assets/tool-previews/pomodoro.webp" alt=""><div class="cap"><b>pomodoro</b><span>T-01</span></div></div>
+					<div class="item"><img src="../../1373-keyvisuals/_assets/tool-previews/svg2tsx.webp" alt=""><div class="cap"><b>svg2tsx</b><span>T-02</span></div></div>
+					<div class="item"><img src="../../1373-keyvisuals/_assets/tool-previews/color-palette.webp" alt=""><div class="cap"><b>palette</b><span>T-03</span></div></div>
+					<div class="item"><img src="../../1373-keyvisuals/_assets/tool-previews/readmark.webp" alt=""><div class="cap"><b>readmark</b><span>T-04</span></div></div>
+					<div class="item"><img src="../../1373-keyvisuals/_assets/tool-previews/qr-generator.webp" alt=""><div class="cap"><b>qr-gen</b><span>T-05</span></div></div>
+					<div class="item"><img src="../../1373-keyvisuals/_assets/tool-previews/mic-level.webp" alt=""><div class="cap"><b>mic-level</b><span>T-06</span></div></div>
+					<div class="item"><img src="../../1373-keyvisuals/_assets/tool-previews/prototype.webp" alt=""><div class="cap"><b>prototype</b><span>T-07</span></div></div>
+					<div class="item"><img src="../../1373-keyvisuals/_assets/tool-previews/text-counter.webp" alt=""><div class="cap"><b>text-counter</b><span>T-08</span></div></div>
+				</div>
+				<div class="spec" style="padding:0 20px 16px"><span>SPECIMEN — 8 / 15 SHOWN</span><span>FULL SET → /tools</span></div>
+			</div>
+		</div>
+		<div class="melty-t melty-float"><img src="../../1373-keyvisuals/_assets/melty/running-right-f1.webp" alt="" style="width:120px;height:130px;object-fit:cover;object-position:top"></div>
+	</section>
+
+	<!-- ================= S.04 EXPLORE ================= -->
+	<section class="s-explore">
+		<div class="station"><span class="dot"></span><span class="lab">H.04 — EXPLORE</span><span class="no">/ FACETS</span></div>
+		<div class="crop-plate2 rv"><div class="plate"><img src="../../1373-keyvisuals/_assets/covers/propose-2.webp" alt="" style="width:214px;height:120px;object-fit:cover"><div class="cap"><span><b>propose</b></span><span>№018</span></div><span class="no">№018</span></div></div>
+		<div class="wrap">
+			<div class="tag rv">04 / Explore — four gates</div>
+			<h2 class="h rv">四色の入口。</h2>
+			<p class="p rv">分類色はチップとしてだけ使う。面を染めるのではなく、版面に置かれた色票——その下では closing の空がすでに始まっている。</p>
+		</div>
+		<div class="wrap" style="padding-left:0;padding-right:0">
+			<div class="chips rv" style="margin-left:0;margin-right:0">
+				<div class="chip d"><div class="cn">Facet / 28</div><div class="ct">DESIGN →</div></div>
+				<div class="chip c"><div class="cn">Facet / 19</div><div class="ct">CODE →</div></div>
+				<div class="chip w"><div class="cn">Facet / 12</div><div class="ct">WRITING →</div></div>
+				<div class="chip t"><div class="cn">Facet / 15</div><div class="ct">TOOL →</div></div>
+			</div>
+		</div>
+		<div class="wrap">
+			<div class="under">
+				<div class="rv"><p class="p" style="margin-top:0;max-width:680px">各 facet の index は /portfolio へ続く。色票は「入口の記号」であり、ページを染めるためのものではない。</p></div>
+				<div class="melty-e melty-float"><img src="../../1373-keyvisuals/_assets/melty/look-up-f0.webp" alt="" style="width:115px;height:125px;object-fit:cover;object-position:top"></div>
+			</div>
+		</div>
+	</section>
+
+	<!-- ================= S.05 CLOSING — sky bleeds up ================= -->
+	<section class="s-close">
+		<div class="station" style="left:52px"><span class="dot" style="border-color:#06202f"></span><span class="lab" style="color:#06202f">H.05 — EXIT</span><span class="no" style="color:rgba(6,32,47,.7)">/ GATE</span></div>
+		<div class="regmark reg-c1" style="position:absolute"></div>
+		<div class="wrap">
+			<div class="rv"><div class="tag" style="color:#075985">05 / Closing — the sky gate</div>
+			<h2 class="big">さあ、<em>潜ろう。</em></h2>
+			<a class="cta" href="#">ENTER PORTFOLIO →</a></div>
+		</div>
+		<div class="next rv">
+			<div class="nl">Coming next — №073+</div>
+			<div style="display:flex;gap:18px">
+				<div class="plate"><img src="../../1373-keyvisuals/_assets/covers/my-web-2025-1.webp" alt=""><div class="cap"><span><b>my-web-2026</b></span><span>v0.2</span></div><span class="no">№073</span></div>
+				<div class="plate"><img src="../../1373-keyvisuals/_assets/covers/pomodoroom-2.webp" alt=""><div class="cap"><span><b>pomodoroom</b></span><span>v2</span></div><span class="no">№074</span></div>
+				<div class="plate"><img src="../../1373-keyvisuals/_assets/covers/seishun-1.webp" alt=""><div class="cap"><span><b>reel-2025</b></span><span>cut</span></div><span class="no">№075</span></div>
+			</div>
+		</div>
+		<div class="melty-c melty-float"><img src="../../1373-keyvisuals/_assets/melty/waving-f1.webp" alt="" style="width:165px;height:180px;object-fit:cover;object-position:top"></div>
+		<div class="orbit rv">scroll up to re-enter the sheet</div>
+		<div class="foot"><span>MY-WEB-2026 / POSTER-PLATE</span><span>SAMUIDO — KIMURA YUSUKE</span><span>© 2026</span></div>
+	</section>
+</div>
+
+<script>
+(function(){
+	var STATIC = new URLSearchParams(location.search).has('static');
+	var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+	if(STATIC || reduced){
+		document.querySelectorAll('.rv').forEach(function(e){e.classList.add('in')});
+		return;
+	}
+	var io = new IntersectionObserver(function(es){
+		es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+	},{threshold:.12, rootMargin:'0px 0px -6% 0px'});
+	document.querySelectorAll('.rv').forEach(function(e){io.observe(e)});
+})();
+</script>
+</body>
+</html>

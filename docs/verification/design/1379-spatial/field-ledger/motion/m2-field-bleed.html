@@ -1,0 +1,60 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>M2 field-bleed — field-ledger</title>
+<link rel="stylesheet" href="../../../1373-keyvisuals/_assets/fonts/fonts.css">
+<style>
+	*{margin:0;padding:0;box-sizing:border-box}
+	body{width:1440px;height:900px;background:#0a0b0e;overflow:hidden;font-family:'Zen Kaku Gothic New',sans-serif;position:relative}
+	.lab{position:absolute;left:48px;top:36px;font-family:ui-monospace,Menlo,monospace;font-size:13px;letter-spacing:.24em;color:#7dd3fc;text-transform:uppercase;z-index:9}
+	.sec{position:absolute;left:0;right:0}
+	.s1{top:0;height:430px}
+	.s1 .tag{position:absolute;left:96px;top:120px;font-family:ui-monospace,Menlo,monospace;font-size:13px;letter-spacing:.24em;color:#7dd3fc}
+	.s1 .h{position:absolute;left:96px;top:150px;font-size:44px;font-weight:700}
+	.s1 .plates{position:absolute;left:96px;right:96px;top:230px;display:flex;gap:22px}
+	.s1 .plate{flex:1;border:1px solid #2a2d33;background:#111317;padding:7px}
+	.s1 .plate img{width:100%;height:110px;object-fit:cover;display:block}
+	.s1 .plate .cap{font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#8b9099;padding-top:6px;display:flex;justify-content:space-between}
+	/* cyan field wipes across the boundary: grows from right, covers bottom of s1 + top of s2 */
+	.field{position:absolute;left:0;right:0;top:330px;height:520px;background:#06b6d4;z-index:2;
+		clip-path:polygon(0 0,100% 0,100% 88%,0 100%);
+		transform-origin:left center;
+		animation:bleed 2.4s .6s cubic-bezier(.22,1,.36,1) both}
+	@keyframes bleed{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+	.field .ghost{position:absolute;right:120px;top:70px;font-weight:700;font-size:120px;color:rgba(10,11,14,.08);writing-mode:vertical-rl}
+	.field .ticks{position:absolute;left:0;right:0;bottom:0;height:2px;background:repeating-linear-gradient(90deg,rgba(10,11,14,.5) 0 2px,transparent 2px 90px)}
+	.s2{top:430px;height:470px}
+	.hud{position:absolute;left:96px;right:96px;top:120px;display:flex;gap:18px;z-index:3}
+	.cell{flex:1;padding:30px 26px;background:#0a0b0e;border:1px solid #2a2d33;opacity:0;animation:cellin .8s cubic-bezier(.22,1,.36,1) forwards}
+	.cell:nth-child(1){animation-delay:1.6s}.cell:nth-child(2){animation-delay:1.75s;transform:translateY(16px)}
+	.cell:nth-child(3){animation-delay:1.9s;transform:translateY(-10px)}.cell:nth-child(4){animation-delay:2.05s}
+	@keyframes cellin{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+	.cell .n{font-size:52px;font-weight:700;color:#7dd3fc;line-height:1}
+	.cell .l{font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.16em;color:#8b9099;margin-top:10px;text-transform:uppercase}
+	.station{position:absolute;left:52px;top:120px;width:12px;height:12px;border-radius:50%;background:#0a0b0e;border:2px solid #7dd3fc;z-index:5;opacity:0;animation:st 1s 2.2s forwards}
+	@keyframes st{to{opacity:1}}
+	.note{position:absolute;right:96px;top:330px;font-family:ui-monospace,Menlo,monospace;font-size:12px;letter-spacing:.2em;color:rgba(10,11,14,.75);text-transform:uppercase;opacity:0;animation:notein .8s 2.3s forwards;z-index:4}
+	@keyframes notein{to{opacity:1}}
+	.melty{position:absolute;right:140px;bottom:60px;width:110px;height:120px;z-index:4;opacity:0;animation:md 1s 2.5s forwards}
+	@keyframes md{to{opacity:1}}
+	.melty .strip{width:110px;height:120px;background:url('../../_assets/idle2-strip.webp') no-repeat;background-size:220px 120px;animation:bob 1s steps(2) infinite}
+	@keyframes bob{0%{background-position:0 0}100%{background-position:-110px 0}}
+</style></head><body>
+<div class="lab">MOTION STUDY m2 — cyan field bleeds across S.01 → S.02 boundary</div>
+<div class="sec s1">
+	<div class="tag">01 / EVIDENCE</div><div class="h">証拠は、散らばっている。</div>
+	<div class="plates">
+		<div class="plate"><img src="../../../1373-keyvisuals/_assets/covers/kosen-fes-2025.webp"><div class="cap"><span>kosen-fes</span><span>№003</span></div></div>
+		<div class="plate"><img src="../../../1373-keyvisuals/_assets/covers/pomodoroom.webp"><div class="cap"><span>pomodoroom</span><span>№007</span></div></div>
+		<div class="plate"><img src="../../../1373-keyvisuals/_assets/covers/nulloto.webp"><div class="cap"><span>nulloto</span><span>№011</span></div></div>
+	</div>
+</div>
+<div class="sec s2"><div class="station"></div><div class="note">FIELD BLEED — CODE / CYAN</div>
+	<div class="hud">
+		<div class="cell"><div class="n">74</div><div class="l">Works</div></div>
+		<div class="cell"><div class="n">15</div><div class="l">Tools</div></div>
+		<div class="cell"><div class="n">3</div><div class="l">Active</div></div>
+		<div class="cell"><div class="n">∞</div><div class="l">Next</div></div>
+	</div>
+	<div class="melty"><div class="strip"></div></div>
+</div>
+<div class="field"><span class="ghost">LIVE STATE</span><span class="ticks"></span></div>
+</body></html>

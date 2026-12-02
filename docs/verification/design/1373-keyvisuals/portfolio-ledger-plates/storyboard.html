@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>1373 KV — portfolio-ledger-plates — storyboard</title>
+<link rel="stylesheet" href="../_assets/fonts/fonts.css">
+<style>
+	:root{
+		--paper:#fcfcfd; --ink:#0f172a; --muted:#475569; --line:#dbe2ea;
+		--sky:#0ea5e9; --sky-d:#0284c7;
+		--pink:#ec4899; --cyan:#06b6d4; --yellow:#eab308; --indigo:#6366f1;
+		--mono:ui-monospace,"SF Mono",Menlo,monospace;
+	}
+	*{margin:0;padding:0;box-sizing:border-box}
+	body{width:1560px;background:#fff;color:var(--ink);padding:56px 60px 80px;font-family:'Zen Kaku Gothic New','Noto Sans JP',sans-serif}
+	h1{font-size:34px;font-weight:700}
+	.sub{font-family:var(--mono);font-size:14px;letter-spacing:.2em;color:var(--muted);margin-top:10px;text-transform:uppercase}
+	.story{display:flex;flex-direction:column;gap:44px;margin-top:48px}
+	.frame{display:flex;gap:36px;align-items:flex-start}
+	.shot{width:660px;flex-shrink:0;border:1px solid var(--line);background:var(--paper);position:relative;overflow:hidden}
+	.shot .inner{height:400px;padding:28px;display:flex;flex-direction:column;justify-content:space-between}
+	.note{flex:1;padding-top:8px}
+	.note .n{font-family:var(--mono);font-size:13px;letter-spacing:.24em;color:var(--sky-d)}
+	.note h3{font-size:26px;font-weight:700;margin-top:8px}
+	.note p{font-family:'Noto Sans JP';font-size:15px;line-height:1.8;color:var(--muted);margin-top:12px;max-width:560px}
+	.note .scroll{font-family:var(--mono);font-size:12px;letter-spacing:.16em;color:var(--muted);margin-top:14px}
+	.arrow{display:flex;align-items:center;gap:14px;margin:0 0 0 300px;color:var(--sky-d);font-family:var(--mono);font-size:12px;letter-spacing:.2em}
+	.arrow::after{content:"";width:180px;height:2px;background:var(--sky);position:relative}
+	.arrow::before{content:"";position:absolute;right:-2px;top:-6px;border:8px solid transparent;border-left-color:var(--sky);border-right:0}
+	.arrow span{margin-left:190px}
+	.big{font-weight:700;font-size:44px}
+	.frow{display:flex;gap:0;border:1px solid var(--line)}
+	.fcell{flex:1;padding:12px;border-right:1px solid var(--line);display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;letter-spacing:.14em}
+	.fcell:last-child{border-right:0}
+	.fcell .dot{width:9px;height:9px;border-radius:50%}
+	.ledger{border-top:2px solid var(--ink);font-size:13px}
+	.lr{display:grid;grid-template-columns:50px 1fr 70px 50px;height:34px;align-items:center;border-bottom:1px solid var(--line)}
+	.lr span{font-family:var(--mono);font-size:11px;color:var(--muted)}
+	.lr .t{font-family:'Noto Sans JP';font-weight:700;font-size:13px}
+	.lr .f{font-size:10px;letter-spacing:.1em}
+	.lr .y{text-align:right}
+	.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+	.cell .ph{border:1px solid var(--line);padding:6px;background:#fff}
+	.cell img{width:100%;height:90px;object-fit:cover;display:block}
+	.cell .cap{font-family:var(--mono);font-size:9px;color:var(--muted);padding-top:4px}
+	.split{display:flex;gap:24px}
+	.split .m{flex:1;border:1px solid var(--ink);padding:8px;background:#fff}
+	.split .m img{width:100%;height:140px;object-fit:cover;display:block}
+	.split .t{flex:1}
+	.split .t h4{font-size:20px;font-weight:700}
+	.split .t .mono{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--sky-d);margin-top:8px}
+	.split .t p{font-size:12px;line-height:1.7;color:var(--muted);margin-top:10px}
+</style>
+</head>
+<body>
+	<h1>PORTFOLIO — LDG-01「目録プレート」スクロール・ストーリーボード</h1>
+	<div class="sub">Direction: portfolio-ledger-plates · light paper · plates + ledger · scroll = turning pages of an archive</div>
+	<div class="story">
+
+		<div class="frame">
+			<div class="shot"><div class="inner">
+				<div>
+					<div style="font-family:var(--mono);font-size:11px;letter-spacing:.24em;color:var(--sky-d)">INDEX — PUBLIC WORKS</div>
+					<h2 class="big">PORTFOLIO<span style="font-size:34px;color:var(--muted);margin-left:14px">作品目録</span></h2>
+				</div>
+				<div class="frow">
+					<div class="fcell"><i class="dot" style="background:var(--pink)"></i>DESIGN</div>
+					<div class="fcell"><i class="dot" style="background:var(--cyan)"></i>CODE</div>
+					<div class="fcell"><i class="dot" style="background:var(--yellow)"></i>WRITING</div>
+					<div class="fcell"><i class="dot" style="background:var(--indigo)"></i>TOOL</div>
+				</div>
+				<div style="font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--muted)">74 ENTRIES · SINCE 2024 · PLATES NOT CARDS</div>
+			</div></div>
+			<div class="note">
+				<div class="n">FRAME 01 — index header / spread</div>
+				<h3>見開きの表紙</h3>
+				<p>巨大な「PORTFOLIO」タイポが目録の表紙。74 件・四 facet を mono のメタ行で宣言。分類色はドットのみ — 面は紙色のまま、情報の密度を上げる。</p>
+				<div class="scroll">scroll ↓ header は短く畳み、すぐ featured plate へ</div>
+			</div>
+		</div>
+		<div class="arrow"><span>SCROLL — turn page</span></div>
+
+		<div class="frame">
+			<div class="shot"><div class="inner">
+				<div>
+					<div style="font-family:var(--mono);font-size:11px;letter-spacing:.24em;color:var(--sky-d)">02 — FEATURED</div>
+					<h2 style="font-size:24px;font-weight:700">一枚だけ、大きく。</h2>
+				</div>
+				<div style="border:1px solid var(--ink);background:#fff;padding:10px">
+					<img src="../_assets/covers/propose-2.webp" alt="" style="width:100%">
+					<div style="display:flex;justify-content:space-between;padding:8px 2px;font-family:var(--mono);font-size:10px;letter-spacing:.12em">
+						<span style="color:var(--sky-d);font-weight:700">№ 041 — FEATURED</span><span style="color:var(--muted)">VIDEO · 2025</span>
+					</div>
+				</div>
+			</div></div>
+			<div class="note">
+				<div class="n">FRAME 02 — featured plate</div>
+				<h3>展示ケースの一枚</h3>
+				<p>index の先頭に「今いちばん見せたい作品」を一枚だけ展示サイズで置く。sky のコーナーマークが「ここだけ特別」を示す。残りはすべて目録に畳む。</p>
+				<div class="scroll">scroll ↓</div>
+			</div>
+		</div>
+		<div class="arrow"><span>SCROLL</span></div>
+
+		<div class="frame">
+			<div class="shot" style="background:#fff"><div class="inner">
+				<div>
+					<div style="font-family:var(--mono);font-size:11px;letter-spacing:.24em;color:var(--sky-d)">03 — LEDGER</div>
+					<h2 style="font-size:24px;font-weight:700">番号で引ける目録。</h2>
+				</div>
+				<div class="ledger">
+					<div class="lr" style="border-bottom:1px solid var(--ink);font-family:var(--mono);font-size:9px;color:var(--muted)"><span>NO.</span><span>TITLE</span><span>FACET</span><span class="y">YEAR</span></div>
+					<div class="lr"><span>001</span><span class="t">my-web-2026</span><span class="f" style="color:var(--cyan)">CODE</span><span class="y">2026</span></div>
+					<div class="lr"><span>002</span><span class="t">ty-plus</span><span class="f" style="color:var(--cyan)">CODE</span><span class="y">2026</span></div>
+					<div class="lr"><span>003</span><span class="t">seishun</span><span class="f" style="color:var(--yellow)">WRITING</span><span class="y">2026</span></div>
+					<div class="lr"><span>004</span><span class="t">nulloto</span><span class="f" style="color:var(--indigo)">TOOL</span><span class="y">2025</span></div>
+					<div class="lr"><span>005</span><span class="t">pomodoroom</span><span class="f" style="color:var(--indigo)">TOOL</span><span class="y">2025</span></div>
+				</div>
+			</div></div>
+			<div class="note">
+				<div class="n">FRAME 03 — ledger rows</div>
+				<h3>目録としての一覧</h3>
+				<p>表紙を持たない項目も一行で収まる。番号・題名・facet・年の四点。thumb がある行は小さな表紙を添える — 「表紙があるものは見せ、ないものは番号で引く」という編集ルール。</p>
+				<div class="scroll">scroll ↓</div>
+			</div>
+		</div>
+		<div class="arrow"><span>SCROLL</span></div>
+
+		<div class="frame">
+			<div class="shot"><div class="inner">
+				<div>
+					<div style="font-family:var(--mono);font-size:11px;letter-spacing:.24em;color:var(--sky-d)">04 — FACET SECTIONS</div>
+					<h2 style="font-size:24px;font-weight:700">facet ごとに見開き。</h2>
+				</div>
+				<div class="grid4">
+					<div class="cell"><div class="ph"><img src="../_assets/covers/design-001.webp" alt=""><div class="cap">№ 012 · DESIGN</div></div></div>
+					<div class="cell"><div class="ph"><img src="../_assets/covers/ty-plus.webp" alt=""><div class="cap">№ 002 · CODE</div></div></div>
+					<div class="cell"><div class="ph"><img src="../_assets/covers/kosen-fes-2025.webp" alt=""><div class="cap">№ 015 · WRITING</div></div></div>
+					<div class="cell"><div class="ph"><img src="../_assets/covers/pomodoroom.webp" alt=""><div class="cap">№ 004 · TOOL</div></div></div>
+				</div>
+				<div style="font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--muted)">EACH SECTION KEEPS THE SAME PLATE GRAMMAR — ONLY THE DOT CHANGES</div>
+			</div></div>
+			<div class="note">
+				<div class="n">FRAME 04 — facet sections</div>
+				<h3>構造は同じ、色だけ変える</h3>
+				<p>DESIGN / CODE / WRITING / TOOL の四セクションは同一グリッド・同一プレート文法。差異は facet ドットの色のみ — 「分類は色で示し、構造は揃える」が一貫性の鍵。</p>
+				<div class="scroll">scroll ↓</div>
+			</div>
+		</div>
+		<div class="arrow"><span>SCROLL</span></div>
+
+		<div class="frame">
+			<div class="shot"><div class="inner">
+				<div>
+					<div style="font-family:var(--mono);font-size:11px;letter-spacing:.24em;color:var(--sky-d)">05 — FULL WALL</div>
+					<h2 style="font-size:24px;font-weight:700">残り全部、壁に。</h2>
+				</div>
+				<div class="grid4">
+					<div class="cell"><div class="ph"><img src="../_assets/covers/homura.webp" alt=""><div class="cap">№ 022</div></div></div>
+					<div class="cell"><div class="ph"><img src="../_assets/covers/multislicer.webp" alt=""><div class="cap">№ 011</div></div></div>
+					<div class="cell"><div class="ph"><img src="../_assets/covers/nulloto-1.webp" alt=""><div class="cap">№ 003</div></div></div>
+					<div class="cell"><div class="ph"><img src="../_assets/covers/reel-2024.webp" alt=""><div class="cap">№ 008</div></div></div>
+				</div>
+				<div style="font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--muted)">74 ENTRIES — DENSITY IS THE POINT</div>
+			</div></div>
+			<div class="note">
+				<div class="n">FRAME 05 — index wall</div>
+				<h3>密度そのものが編集</h3>
+				<p>facet をまたいだ全件グリッド。密度の高さが「74 件ある」という事実を視覚化する。説明文は持たず、表紙と番号だけ — detail への導線は hover/フォーカスで現れる。</p>
+				<div class="scroll">scroll ↓</div>
+			</div>
+		</div>
+		<div class="arrow"><span>SCROLL</span></div>
+
+		<div class="frame">
+			<div class="shot"><div class="inner">
+				<div>
+					<div style="font-family:var(--mono);font-size:11px;letter-spacing:.24em;color:var(--sky-d)">06 — CASE STUDY</div>
+					<h2 style="font-size:24px;font-weight:700">目録から、物語へ。</h2>
+				</div>
+				<div class="split">
+					<div class="m"><img src="../_assets/covers/propose-2.webp" alt=""></div>
+					<div class="t">
+						<h4>№ 041 — PROPOSE</h4>
+						<div class="mono">VIDEO PRODUCTION · 2025 · THREE FRAMES</div>
+						<p>videoframe を三点だけ抜き出し、動きの起承転結を静止画の編集として再構成する。</p>
+					</div>
+				</div>
+			</div></div>
+			<div class="note">
+				<div class="n">FRAME 06 — case study teaser</div>
+				<h3>番号が住所になる</h3>
+				<p>detail ページは「表紙の続き」として開く。index の番号がそのまま case study の住所 — 「№ 041」という呼び方がサイト内の共通言語になる。</p>
+				<div class="scroll">end — footer は現行 mono 装飾を継続</div>
+			</div>
+		</div>
+	</div>
+</body>
+</html>

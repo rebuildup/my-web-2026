@@ -43,7 +43,10 @@ J/K/L の実装済み案を AC-01〜AC-09 と制作原則に照らした比較�
 - **リスク**: K の綴じ目帯は修正必須（コンテンツ横断）。J の下層浸透は工数大。L は parallax の実装複雑度が最も高いが reduced-motion 契約は確認済み。
 - **採択判断の軸候補**: (a) index/portfolio の第一印象の独自性、(b) 全 route への世界観浸透の実現可能性、(c) 実装・保守コスト、(d) owner の美的嗜好。
 
-## ステータス
+## ステータス（2026-12-03 更新）
 
-- 修正ラウンド（vision-review FIX 対応）: 進行中
-- 修正後: axe/geometry 再監査 → 主要 route 再撮影 → codex exec 再批評 → 本書更新
+- 修正ラウンド: 3ラウンド実施済み（実装欠陥 → codex 再批評残件 → 微修正）。J `72eaa335` / K `9b9e7370` / L `245ac5f9`。
+- 機械検査は最終状態でグリーン（axe: iframe 内部のみ baseline、geometry overflowX=0）。
+- 視覚批評: round-3 で J desktop PASS×2。J mobile/K/L の最終確認レビューは Codex クォータリセット後に実施予定。
+- 意図的 deferred（全案共通）: analytics-consent ピル（共有コンポーネント）、PetCompanion safe-area（Issue #1162 契約）。
+- 採択判断は owner による `gallery`/contact sheet の実見を前提とする。

@@ -121,7 +121,9 @@ function Hero({ tokenData }: { tokenData: DesignSystemTokenData }) {
 						gap: '1',
 						fontFamily: 'mono',
 						fontSize: 'sm',
-						color: 'text.muted',
+						// `mono.ink.secondary` in dark (round-2 review):
+						// the rail's quiet lines sank into the ground.
+						color: { base: 'text.muted', _dark: 'mono.ink.secondary' },
 						lineHeight: '1.6',
 					})}
 				>
@@ -159,7 +161,7 @@ function Hero({ tokenData }: { tokenData: DesignSystemTokenData }) {
 							fontFamily: 'sans',
 							fontSize: 'md',
 							lineHeight: '1.6',
-							color: 'text.muted',
+							color: { base: 'text.muted', _dark: 'mono.ink.secondary' },
 						})}
 					>
 						すべての color / typography / spacing は editorial visual language の contract

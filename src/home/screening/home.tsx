@@ -1,10 +1,13 @@
+import { useLocation } from '@tanstack/react-router';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { css, cx } from '../../../styled-system/css';
-import { PUBLIC_NAV_ITEMS } from '../../editorial/nav';
+import { NAV_STRIP_QUERY, PUBLIC_NAV_ITEMS, isActiveRoute } from '../../editorial/nav';
+import type { PublicNavItem } from '../../editorial/nav';
 import { PetCompanion, petSafeAreaStyle } from '../../editorial/pet';
 import { Button } from '../../editorial/primitives/Button';
 import { Container } from '../../editorial/primitives/Container';
 import { Disclosure } from '../../editorial/primitives/Disclosure';
-import { Cluster, listResetClassName } from '../../editorial/primitives/Flow';
+import { listResetClassName } from '../../editorial/primitives/Flow';
 import { Grid, GridItem } from '../../editorial/primitives/Grid';
 import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
 import { PageSection } from '../../editorial/primitives/PageSection';
@@ -114,7 +117,11 @@ const subsectionDescriptionClassName = /*#__PURE__*/ css({
 	fontFamily: 'sans',
 	fontSize: 'md',
 	lineHeight: '1.6',
-	color: 'text.muted',
+	// `mono.ink.secondary` in dark (vision-review round 2): the muted
+	// step sank into the dark ground on the status band's
+	// descriptions; the secondary ink is the next role up and the
+	// tone rebinds keep it correct on sunken / inverse plates.
+	color: { base: 'text.muted', _dark: 'mono.ink.secondary' },
 	textWrap: 'pretty',
 });
 
@@ -122,34 +129,240 @@ const subsectionDescriptionClassName = /*#__PURE__*/ css({
 /* Masthead                                                            */
 /* ------------------------------------------------------------------ */
 
-function MastheadNav() {
+/**
+ * MastheadNav — the home's roster inside the marquee masthead.
+ *
+ * Vision-review round 2: the masthead used to render the EN labels
+ * with no current-location affordance and let the six links wrap
+ * onto three rows on a phone, while every subpage already carries
+ * the `PublicNav` chrome (JA labels, `aria-current` emphasis, a
+ * `Menu` disclosure below the strip threshold). This slot now
+ * mirrors that contract on the inverse plate:
+ *
+ *   - same roster (`PUBLIC_NAV_ITEMS`), same JA label + bilingual
+ *     `aria-label`, same `isActiveRoute` / `aria-current="page"`;
+ *   - same collapse rule — `NAV_STRIP_QUERY` against the masthead
+ *     bar's own inline size (the bar is the `containerType` query
+ *     container), so the strip steps out at the same text-fit
+ *     threshold `PublicNav` uses;
+ *   - same `Menu` / `Close` disclosure: `aria-expanded` /
+ *     `aria-controls`, Escape closes and hands focus back to the
+ *     trigger, a route change closes the panel.
+ *
+ * The ink is `text.inverse` (the masthead's plate), so the inactive
+ * step is carried by opacity instead of the `text.muted` rebind
+ * `PublicNav` uses on the light bar.
+ */
+function MastheadNavLink({
+	item,
+	isActive,
+	onNavigate,
+	variant,
+}: {
+	item: PublicNavItem;
+	isActive: boolean;
+	onNavigate?: () => void;
+	variant: 'strip' | 'panel';
+}) {
+	const isPanel = variant === 'panel';
 	return (
+		<a
+			href={item.to}
+			aria-current={isActive ? 'page' : undefined}
+			aria-label={`${item.labelJa} / ${item.labelEn}`}
+			onClick={onNavigate}
+			className={css({
+				display: 'inline-flex',
+				alignItems: 'center',
+				gap: '2',
+				fontFamily: 'sans',
+				fontSize: isPanel ? 'md' : 'sm',
+				fontWeight: isActive ? '700' : '600',
+				color: 'text.inverse',
+				opacity: isActive ? '1' : '0.8',
+				textDecoration: 'underline',
+				textUnderlineOffset: '0.18em',
+				textDecorationThickness: isActive ? '2px' : '1px',
+				whiteSpace: 'nowrap',
+				paddingBlock: isPanel ? '3' : '1',
+				paddingInline: isPanel ? '2' : '0',
+				borderRadius: isPanel ? 'md' : '0',
+				_hover: { opacity: '1', textDecorationThickness: '2px' },
+				_focusVisible: focusRing,
+			})}
+		>
+			<span lang="ja">{item.labelJa}</span>
+			{isPanel ? (
+				<span
+					aria-hidden="true"
+					lang="en"
+					className={css({
+						fontFamily: 'mono',
+						fontSize: 'xs',
+						letterSpacing: '0.04em',
+						textTransform: 'uppercase',
+						opacity: '0.7',
+					})}
+				>
+					{item.labelEn}
+				</span>
+			) : null}
+		</a>
+	);
+}
+
+function MastheadNav() {
+	const { pathname } = useLocation();
+	const [menuOpen, setMenuOpen] = useState(false);
+	const menuId = useId();
+	const buttonId = useId();
+	const buttonRef = useRef<HTMLButtonElement>(null);
+	// Same focus hand-back contract as `PublicNav` (Issue #394):
+	// `Escape` closes the panel and returns focus to the trigger
+	// after the DOM update, never to the document body.
+	const restoreFocusRef = useRef(false);
+
+	const closeMenu = useCallback(() => setMenuOpen(false), []);
+
+	// A route change closes the panel — the masthead does not
+	// unmount on navigation, so the effect is the only reliable
+	// signal (same rule as `PublicNav`).
+	// biome-ignore lint/correctness/useExhaustiveDependencies: the effect body is intentionally pure but must re-run on every route change.
+	useEffect(() => {
+		setMenuOpen(false);
+	}, [pathname]);
+
+	useEffect(() => {
+		if (!menuOpen) return;
+		const onKeyDown = (event: KeyboardEvent) => {
+			if (event.key === 'Escape') {
+				event.preventDefault();
+				restoreFocusRef.current = true;
+				setMenuOpen(false);
+			}
+		};
+		document.addEventListener('keydown', onKeyDown);
+		return () => {
+			document.removeEventListener('keydown', onKeyDown);
+		};
+	}, [menuOpen]);
+
+	useEffect(() => {
+		if (menuOpen) return;
+		if (!restoreFocusRef.current) return;
+		restoreFocusRef.current = false;
+		buttonRef.current?.focus();
+	}, [menuOpen]);
+
+	return (
+		// `Site`, deliberately NOT `Public`: the e2e chrome contract
+		// (`e2e/nav.spec.ts`, `e2e/compat|viewport/contract.ts`) pins
+		// `/` as the one public route with NO `nav[aria-label="Public"]`
+		// landmark — the masthead roster is proposal chrome, not the
+		// opt-in `PublicNav` surface.
 		<nav aria-label="Site">
-			<Cluster
-				as="ul"
-				gap={{ base: '4', sm: '6' }}
-				className={cx(
-					listResetClassName,
-					css({ fontFamily: 'mono', fontSize: 'sm', fontWeight: '600', letterSpacing: '0.12em' }),
-				)}
+			{/* Strip — one line of JA labels, same roster and same
+			    collapse threshold as `PublicNav`'s desktop strip. */}
+			<ul
+				data-testid="masthead-nav-strip"
+				className={css({
+					display: 'none',
+					margin: '0',
+					padding: '0',
+					listStyle: 'none',
+					gap: '5',
+					flexWrap: 'nowrap',
+					alignItems: 'center',
+					[NAV_STRIP_QUERY]: { display: 'flex' },
+				})}
 			>
 				{PUBLIC_NAV_ITEMS.map((item) => (
-					<li key={item.to}>
-						<a
-							href={item.to}
-							className={css({
-								color: 'text.inverse',
-								opacity: '0.9',
-								textDecoration: 'none',
-								_hover: { opacity: '1', textDecoration: 'underline' },
-								_focusVisible: focusRing,
-							})}
-						>
-							{item.labelEn}
-						</a>
+					<li key={item.to} className={css({ display: 'flex' })}>
+						<MastheadNavLink
+							item={item}
+							isActive={isActiveRoute(pathname, item.to)}
+							variant="strip"
+						/>
 					</li>
 				))}
-			</Cluster>
+			</ul>
+			{/* Compact menu trigger — the masthead's `Menu` face,
+			    inverse-ink twin of `PublicNav`'s button. */}
+			<button
+				id={buttonId}
+				ref={buttonRef}
+				type="button"
+				aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+				aria-expanded={menuOpen}
+				aria-controls={menuId}
+				onClick={() => setMenuOpen((open) => !open)}
+				className={css({
+					display: 'inline-flex',
+					alignItems: 'center',
+					justifyContent: 'center',
+					gap: '2',
+					height: '9',
+					paddingInline: '3',
+					borderRadius: 'md',
+					borderWidth: '1px',
+					borderStyle: 'solid',
+					borderColor: 'border.strong',
+					color: 'text.inverse',
+					fontFamily: 'sans',
+					fontSize: 'sm',
+					fontWeight: '600',
+					cursor: 'pointer',
+					[NAV_STRIP_QUERY]: { display: 'none' },
+					_focusVisible: focusRing,
+				})}
+			>
+				<span aria-hidden="true">{menuOpen ? '✕' : '☰'}</span>
+				<span>{menuOpen ? 'Close' : 'Menu'}</span>
+			</button>
+			{/* Dropdown panel — drops from the masthead's right end,
+			    on the same inverse plate. */}
+			<div
+				id={menuId}
+				hidden={!menuOpen}
+				data-testid="masthead-nav-panel"
+				className={css({
+					position: 'absolute',
+					insetBlockStart: '100%',
+					insetInlineEnd: '0',
+					zIndex: '50',
+					minWidth: '14rem',
+					marginBlockStart: '2',
+					padding: '2',
+					backgroundColor: 'bg.inverse',
+					borderWidth: '1px',
+					borderStyle: 'solid',
+					borderColor: 'border.strong',
+					borderRadius: 'sm',
+					[NAV_STRIP_QUERY]: { display: 'none' },
+				})}
+			>
+				<ul
+					className={css({
+						display: 'flex',
+						flexDirection: 'column',
+						gap: '1',
+						margin: '0',
+						padding: '0',
+						listStyle: 'none',
+					})}
+				>
+					{PUBLIC_NAV_ITEMS.map((item) => (
+						<li key={item.to}>
+							<MastheadNavLink
+								item={item}
+								isActive={isActiveRoute(pathname, item.to)}
+								onNavigate={closeMenu}
+								variant="panel"
+							/>
+						</li>
+					))}
+				</ul>
+			</div>
 		</nav>
 	);
 }
@@ -296,7 +509,7 @@ function Hero({ works }: { works?: readonly ScreeningWork[] }) {
 							fontFamily: 'sans',
 							fontSize: 'md',
 							lineHeight: '1.7',
-							color: 'text.muted',
+							color: { base: 'text.muted', _dark: 'mono.ink.secondary' },
 							textWrap: 'pretty',
 						})}
 					>

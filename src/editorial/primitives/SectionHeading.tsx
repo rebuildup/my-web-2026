@@ -37,7 +37,13 @@ const sectionDescriptionClassName = css({
 	fontFamily: 'sans',
 	fontSize: 'md',
 	lineHeight: '1.6',
-	color: 'text.muted',
+	// `mono.ink.secondary` in dark (vision-review round 2, Issue
+	// #1266 J): the muted step sank into the dark ground on the
+	// section introductions reviewers read as body copy. The
+	// secondary ink is the next role up; tone rebinds (inverse /
+	// field plates) still retarget it correctly. Light appearance
+	// keeps `text.muted`.
+	color: { base: 'text.muted', _dark: 'mono.ink.secondary' },
 	textWrap: 'pretty',
 });
 

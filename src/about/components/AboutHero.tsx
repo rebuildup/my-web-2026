@@ -125,7 +125,10 @@ const proseClassName = css({
 	fontFamily: 'sans',
 	fontSize: 'md',
 	lineHeight: '1.6',
-	color: 'text.muted',
+	// `mono.ink.secondary` in dark (vision-review round 2): the hero
+	// lead/secondary paragraphs are the page's own introduction and
+	// the muted step sank into the dark ground.
+	color: { base: 'text.muted', _dark: 'mono.ink.secondary' },
 });
 
 const asideLabelClassName = css({

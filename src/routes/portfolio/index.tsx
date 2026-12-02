@@ -276,6 +276,13 @@ function AttractReel({ projects }: { projects: readonly PortfolioProject[] }) {
 								aspectRatio="2 / 3"
 								href={`/portfolio/${item.slug}`}
 								caption={item.title}
+								// Title card on the frame's lower edge
+								// (vision-review round 2): several reel
+								// covers are near-black — `herdr-t3`'s
+								// measured luminance is ~3/255 — so the
+								// caption below cannot identify the
+								// shot on its own.
+								overlay={item.title}
 							/>
 						</li>
 					))}

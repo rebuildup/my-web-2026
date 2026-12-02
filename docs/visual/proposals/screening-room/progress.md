@@ -127,3 +127,37 @@ Issue #1266 / branch `1266-proposal-j`。コンセプト正本: `concept.md`。
 ### 共有ファイルへの影響（スコープ確認）
 - `src/editorial/primitives/EditorialIndex.tsx`・`PageHero.tsx`・`PageSection.tsx` は他提案/他ページも使う共有プリミティブ。変更はフォントサイズ引き上げと `compact` rhythm の**追加**のみで、既存 rhythm・既定値の見た目は不変（`compact` は opt-in）。
 - 共有 analytics-consent ボタンの重なりは J 固有ではない共有所見として別途記録（本ラウンドでは未対応）。
+
+## 追記 — vision-review fix round 2（第2ラウンド指摘対応）
+
+第2ラウンドの codex ビジョンレビュー（`.tmp/v2/reviews-r2/j-*.md`、判定 FIX）で残った指摘への対応。すべて外科的な修正で、機能契約は不変。
+
+### About 下端のマスコット × タイムコード重なり
+- `src/editorial/screening/film.tsx` `SceneBreak`: バンドは全幅（`petSafeAreaStyle` の corridor は `md`/`lg` で 68/60px、`xl` で 0）なので、右端のタイムコードが fixed の PetCompanion（アクティブポーズで inline-end から約120px）に潜り込んでいた。`paddingInlineEnd` を `{ base:'6', md:'24', xl:'36' }` に変更し、コーナーを「booth 側の余白」として明示的に確保。`md`/`lg` はページ corridor が効くため控えめ、`xl` は corridor が消えるため広め。`base` は Issue #1162 の trailing-edge 許容コストを維持。
+- Playwright 実測: `/about` の SCENE 01 バンドをペットの高さへスクロールした状態で chip 右端 1296px / ペット左端 1320px（1440px viewport）— 重なりなしを確認。
+
+### タイムコード / レジェンドの判読性（ダーク帯）
+- `TimecodeChip`: `fontSize xs→sm`、`opacity 0.72→0.85`（inverse バンドとフィルムマット上の暗色プレートで沈んでいた）。
+- `SceneBreak` の `SCENE nn — label`: `sm→md`。`ScreeningMasthead` のマーキーと `ScreeningAttractBand` の legend / title も `sm→md` に揃え、帯のレジェンドを統一。
+
+### Home マストヘッドのナビ統一
+- `src/home/screening/home.tsx` `MastheadNav` を全面書き換え: EN ラベル・現在地表示なし・モバイルで3段折り返しだったものを、`PublicNav` と同じ契約に揃えた。
+  - 同一 roster（`PUBLIC_NAV_ITEMS`）・日本語ラベル + バイリンガル `aria-label`・`isActiveRoute`/`aria-current="page"`・weight 700 + 2px underline の current 強調。
+  - 折りたたみは `NAV_STRIP_QUERY`（44em コンテナクエリ）をマストヘッドバー自体に適用（`ScreeningMasthead` のバーに `containerType: 'inline-size'` を追加）— サブページと同じテキストフィット閾値で strip ⇄ Menu が切り替わる。
+  - `Menu`/`Close` ボタン + ドロップダウンパネル（`aria-expanded`/`aria-controls`、Escape でトリガーへフォーカス復帰、ルート遷移で自動クローズ — `PublicNav` と同じ振る舞い）。パネルはバーの inline-end にアンカー（クラスタに `position: relative`）。ランドマーク名は `Site` のまま — e2e の chrome 契約（`/` は `nav[aria-label="Public"]` を持たない、`nav.spec.ts` / `compat|viewport/contract.ts`）を維持するため。
+- 副次修正: バーが折り返した際に右クラスタが行頭に落ちていたのを `marginInlineStart: 'auto'` で inline-end に固定。
+
+### ダークモードの弱コントラスト本文
+- `text.muted` が暗背景に沈む指摘に対し、対象要素のみ `_dark` で `mono.ink.secondary`（dark `#b9b9c0`、light は `text.muted` のまま）へ: `SectionHeading` の description（About / Design System 等のセクション導入文全体）、`AboutHero` の prose、home の hero 副文と `subsectionDescriptionClassName`、design-system hero の rail/副文。inverse/field トーンの rebind はそのまま効く。
+
+### Portfolio 予告リール 3 枚目（herdr-t3）
+- 原因調査: リール3枚目は `herdr-t3` で、cover（`/media/portfolio/notion/b321f77b…png`）の平均輝度は約 3/255 — 実際にほぼ黒。1・3・4・5 枚目も暗め（24〜39）で 2 枚目のみ白（235）。
+- 対応: `FilmFrame` に `overlay?: ReactNode` を追加 — 画像下端にグラデーション scrim + `neutral.0` インクのタイトルカード（`aria-hidden`、caption の装飾的複写）。`AttractReel` が `overlay={item.title}` を渡す。キャプション（フレーム下）は従来どおり残し、タイトルは二重に保証。
+
+### 検証（vision-review fix round 2）
+- `pnpm exec biome check`（変更 8 ファイル）: OK
+- `pnpm exec tsc --noEmit`: OK
+- `pnpm exec vitest run`（editorial/nav, SectionHeading, pet）: 83 tests pass
+- `pnpm exec panda codegen` + `pnpm build`: OK
+- Playwright 実測（`.tmp/j-*.mjs`）: desktop/mobile で strip⇄Menu の切替、パネルのアンカー位置（右端）、aria-current、オーバーレイ描画、About バンド×ペットの非重なりを確認。スクリーンショットは `.tmp/vision-fix/` に再取得済み。
+- 注意: e2e の `nav[aria-label="Public"]` 契約を壊さないようマストヘッドのランドマーク名は `Site` を維持（上記）。

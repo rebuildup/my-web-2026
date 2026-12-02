@@ -53,11 +53,15 @@ export function TimecodeChip({
 			className={cx(
 				css({
 					fontFamily: 'mono',
-					fontSize: 'xs',
+					// `sm`, not `xs` (vision-review round 2): the chip sits
+					// on the darkest plate in the system — the inverse
+					// bands and the `rgba(10,10,12)` film matte — where
+					// the smaller step sank into the ground.
+					fontSize: 'sm',
 					letterSpacing: '0.08em',
 					fontVariantNumeric: 'tabular-nums',
 					color: 'inherit',
-					opacity: '0.72',
+					opacity: '0.85',
 					whiteSpace: 'nowrap',
 				}),
 				className,
@@ -104,6 +108,13 @@ export interface FilmFrameProps {
 	timecodeSeed: number;
 	/** Optional caption under the frame (title / meta). */
 	caption?: ReactNode;
+	/**
+	 * Optional title card burned onto the frame's lower edge — a
+	 * gradient scrim plus ink, for covers too dark for the caption
+	 * below to identify the shot (vision-review round 2: the
+	 * attract reel's third frame was a near-black cover).
+	 */
+	overlay?: ReactNode;
 	/** When set, the whole frame is one link to the work. */
 	href?: string;
 	/** Aspect ratio override; defaults to a portrait "poster" frame. */
@@ -126,6 +137,7 @@ export function FilmFrame({
 	height,
 	timecodeSeed,
 	caption,
+	overlay,
 	href,
 	aspectRatio = '2 / 3',
 	loading = 'lazy',
@@ -201,6 +213,35 @@ export function FilmFrame({
 							borderRadius: 'sm',
 						})}
 					/>
+					{overlay ? (
+						<span
+							// Decorative duplicate of `caption` — the real
+							// text already renders under the frame, so the
+							// title card stays out of the accessibility
+							// tree.
+							aria-hidden="true"
+							className={css({
+								position: 'absolute',
+								insetInline: '0',
+								insetBlockEnd: '0',
+								// Clear of the timecode chip's corner.
+								paddingInlineEnd: '14',
+								paddingBlock: '2',
+								paddingInlineStart: '2',
+								backgroundImage: 'linear-gradient(180deg, transparent, rgba(8, 8, 10, 0.85))',
+								// Fixed plate ink, same contract as the
+								// timecode chip: the scrim is dark in both
+								// appearances.
+								color: 'neutral.0',
+								fontFamily: 'sans',
+								fontSize: 'xs',
+								fontWeight: '600',
+								lineHeight: '1.3',
+							})}
+						>
+							{overlay}
+						</span>
+					) : null}
 				</span>
 				<FilmPerforation className={css({ display: 'block', width: '100%', height: '10px' })} />
 			</span>
@@ -274,7 +315,19 @@ export function SceneBreak({
 					justifyContent: 'space-between',
 					gap: '6',
 					paddingBlock: '3',
-					paddingInline: '6',
+					paddingInlineStart: '6',
+					// The band's right end is full-bleed, so the fixed
+					// PetCompanion (bottom-right corner) covers the
+					// timecode whenever the band rests at the viewport's
+					// lower edge — measured on `/about`'s SCENE 01 band
+					// (vision-review round 2). The page wrapper's own
+					// corridor (`petSafeAreaStyle`) already insets the
+					// band at `md`/`lg`, so the extra inset only has to
+					// clear the sprite's ACTIVE pose (~120 px from the
+					// inline end) where the corridor drops to zero
+					// (`xl`). Below `md` the accepted trailing-edge
+					// cost stands (Issue #1162).
+					paddingInlineEnd: { base: '6', md: '24', xl: '36' },
 					backgroundColor: 'bg.inverse',
 					color: 'text.inverse',
 					overflow: 'hidden',
@@ -285,7 +338,11 @@ export function SceneBreak({
 			<span
 				className={css({
 					fontFamily: 'mono',
-					fontSize: 'sm',
+					// `md`, matching the masthead / attract-band legends:
+					// the scene label is the band's readable text, and
+					// `sm` sank on the inverse plate (vision-review
+					// round 2).
+					fontSize: 'md',
 					letterSpacing: '0.14em',
 					textTransform: 'uppercase',
 					whiteSpace: 'nowrap',

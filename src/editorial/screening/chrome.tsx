@@ -72,6 +72,12 @@ export function ScreeningMasthead({
 					paddingBlock: '3',
 					paddingInline: { base: '4', lg: '10' },
 					flexWrap: 'wrap',
+					// Query container for the nav slot's strip/menu
+					// decision — the same `NAV_STRIP_QUERY` contract
+					// `PublicNav` uses, so the masthead's roster
+					// collapses at the same text-fit threshold the
+					// subpage chrome does (vision-review round 2).
+					containerType: 'inline-size',
 				})}
 			>
 				<div
@@ -85,7 +91,10 @@ export function ScreeningMasthead({
 					<span
 						className={css({
 							fontFamily: 'mono',
-							fontSize: 'sm',
+							// `md`, matching the SceneBreak label: the
+							// legend is the band's readable text and `sm`
+							// sank on the inverse plate (round-2 review).
+							fontSize: 'md',
 							fontWeight: '600',
 							letterSpacing: '0.18em',
 							textTransform: 'uppercase',
@@ -116,6 +125,16 @@ export function ScreeningMasthead({
 						alignItems: 'center',
 						gap: '6',
 						minWidth: '0',
+						// When the bar wraps (narrow viewports) this
+						// cluster is alone on its flex line; the auto
+						// margin keeps it at the bar's inline end
+						// instead of the start (round-2 review: the
+						// masthead's second row read left-aligned).
+						marginInlineStart: 'auto',
+						// Containing block for the nav slot's dropdown
+						// panel — the panel must anchor to the BAR's
+						// inline end, not to the narrow nav box.
+						position: 'relative',
 					})}
 				>
 					{children}
@@ -291,7 +310,9 @@ export function ScreeningAttractBand({
 				<span
 					className={css({
 						fontFamily: 'mono',
-						fontSize: 'sm',
+						// `md`, matching the masthead legend and the
+						// SceneBreak label (round-2 review).
+						fontSize: 'md',
 						fontWeight: '600',
 						letterSpacing: '0.18em',
 						textTransform: 'uppercase',
@@ -305,7 +326,7 @@ export function ScreeningAttractBand({
 					<span
 						className={css({
 							fontFamily: 'sans',
-							fontSize: 'sm',
+							fontSize: 'md',
 							fontWeight: '600',
 							color: 'text.inverse',
 							textWrap: 'balance',

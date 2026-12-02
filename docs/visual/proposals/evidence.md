@@ -50,10 +50,11 @@ MY_WEB_2026_DATA_SOURCE=production-readonly pnpm dev -- --port <3010|3011|3012> 
 - 比較ギャラリー: `docs/visual/proposals/gallery.md`
 - 動的ルート同等性: `/portfolio` 74 slug + `/tools` 15 slug = 89 dynamic route × 3案 = 267 load、全件 HTTP 200・機能カウント一致・overflowX=0（`equivalence.md`）
 - 本番ビルド性能: `pnpm build` + `vite preview`（local skeleton seed D1）で LCP/CLS を3回計測、全 route CLS=0.0000・LCP<230ms、3案間に性能差なし（`equivalence.md`）
+- インタラクション記録: hover 静止画 4 route×3案、mobile nav open（aria-expanded false→true + 静止画）、focus-visible computed style、逆スクロール時の `--proposal-scroll` 実測（0.25→0.6→1.0→逆走0.3 を全案で確認）— `interaction-audit.json` / `img/proposals/*/interaction/`
 
 ## 未実施（AC 残件）
 
-- 逆スクロール・ホバー/フォーカス/タッチ/遷移の個別記録
+- タッチ操作・画面遷移・フォーカス順序の個別記録
 - baseline `1266v3` との厳密同条件並置（baseline captures は DSF2/reduced-motion/consent denied、proposal captures は DSF1/no-preference/rm別撮り。比較シートは条件差を明記して使用）
 - 機能操作の実動作記録、実機 a11y 監査、第三者/独立レビュー記録
 - AC-03 の素材加工深化（抽出・合成・再撮影・新規作画等）とキャラクター演出の拡張

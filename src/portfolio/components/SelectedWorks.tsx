@@ -149,7 +149,16 @@ function isSeriesWork(project: PortfolioProject): boolean {
  * two placements, no drift.
  */
 export function workMeta(project: PortfolioProject): string | null {
-	const year = project.periodLabel ?? (project.periodStart ? String(project.periodStart) : null);
+	const rawPeriod = project.periodLabel ?? project.periodStart;
+	const numericPeriod = rawPeriod == null ? Number.NaN : Number(rawPeriod);
+	const year =
+		rawPeriod == null
+			? null
+			: numericPeriod >= 10_000
+				? String(
+						new Date(numericPeriod > 1e12 ? numericPeriod : numericPeriod * 1000).getUTCFullYear(),
+					)
+				: String(rawPeriod);
 	return [year, project.role].filter(Boolean).join(' — ') || null;
 }
 

@@ -36,7 +36,7 @@ patchedDependencies:
 # only exists in 21.x, vitest declares its optional happy-dom peer as
 # `*`, and the direct devDependency carries the same major bump), `tar`
 # crosses a major (the patched release for GHSA-25mm-r35j-6hgm only
-# exists in 8.x, it is dev-only under `@infisical/cli`, and `tar@8.0.0`
+# exists in 8.x, it is dev-only under `@infisical/cli`, and `tar@8.0.2`
 # preserves the CommonJS `tar.x({ C, filter })` streaming API under
 # Node >=22), and `zod` is a runtime dependency rather than a toolchain
 # package (the override stays inside the 4.x major the tree already
@@ -111,11 +111,11 @@ overrides:
   # via the vite/tsx toolchain. 7.1.2 is the latest 7.x patch and the
   # tree only resolves the 7.x line, so no major is crossed.
   cross-spawn: 7.1.2
-  # GHSA-25mm-r35j-6hgm (high, >=7.5.22 <8.0.0); dev-only transitive
-  # copy under `@infisical/cli` (even the latest upstream CLI still
-  # declares `^7.5.22`). 8.0.0 is the lowest patched release and keeps
-  # CommonJS `tar.x({ C, filter })` under Node >=22 (Issue #1430).
-  tar: 8.0.0
+  # GHSA-25mm-r35j-6hgm (high, >=7.5.22 <8.0.0) and GHSA-7c32-79xj-j3jp
+  # (high, <8.0.2); dev-only transitive copy under `@infisical/cli`.
+  # 8.0.2 is the lowest patched release and keeps CommonJS
+  # `tar.x({ C, filter })` under Node >=22 (Issues #1430, #1437).
+  tar: 8.0.2
   # GHSA-37g9-w4hg-h9qr (high, >=8.0.0 <8.23.0); clears both 8.21.0
   # (miniflare / @cloudflare/vite-plugin) and 8.21.3 (storybook /
   # discord.js / happy-dom). 8.23.0 is the lowest patched release and

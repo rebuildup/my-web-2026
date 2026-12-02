@@ -377,6 +377,7 @@
 		"wrangler": "^4.131.0"
 	},
 	"patchedDependencies": {
+		"@infisical/cli@0.43.137": "patches/@infisical+cli@0.43.137.patch",
 		"cf@1.0.0-beta.12": "patches/cf@1.0.0-beta.12.patch"
 	}
 }

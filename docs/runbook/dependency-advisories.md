@@ -298,13 +298,16 @@ direction), but it is no longer what the repository runs.
 | `GHSA-mrhx-c7xc-m3w5` (high)                        | `zod`           | runtime dependency, `4.6.5` → `4.6.6` floor; the two `@cloudflare/config` copies that pin `zod` exactly are lifted by the `zod` override |
 | `GHSA-834v-8h66-3h79` (high)                        | `happy-dom`     | devDependency (Vitest's DOM implementation), `20.8.9` → `21.0.4` (patched `>=21.0.4`) |
 | `GHSA-2m5v-pch6-74hx`, `GHSA-4w7w-5xrc-9h26`, `GHSA-qrxm-fqhp-jwvm`, `GHSA-xjj6-f33q-929c` (high) | `undici` | dev-dependency path only, `7.29.1` → `7.30.1` (patched `>=7.30.1`) through the `undici` override, because every `miniflare` copy in the tree pins `undici` exactly |
+| `GHSA-25mm-r35j-6hgm` (high) | `tar` | dev-dependency path only (`@infisical/cli`), `7.5.22` → `8.0.0` (patched `>=8.0.0`) through the `tar` override (Issue #1430) |
+| `GHSA-37g9-w4hg-h9qr` (high) | `ws` | `8.21.0` / `8.21.3` → `8.23.0` (patched `>=8.23.0`) through the `ws` override, inside the `8.x` line the tree already runs (Issue #1430) |
 
 ### No exception is on record
 
 The declaration carries **no exception**, so every `critical` / `high`
-finding blocks the build. The one record it used to carry — listed here
-so the decision stays auditable — was retired on 2026-10-28 (Issue
-#704):
+finding blocks the build. The retired records it used to carry — listed
+here so every past decision stays auditable — are:
+
+1. Retired on 2026-10-28 (Issue #704):
 
 | field          | value                                                                                     |
 | -------------- | ----------------------------------------------------------------------------------------- |
@@ -315,12 +318,23 @@ so the decision stays auditable — was retired on 2026-10-28 (Issue
 | `trackingIssue`| `669`                                                                                     |
 | `expiresOn`    | `2027-01-31`                                                                              |
 
-The record was retired because the advisory it accepted **was withdrawn
-upstream**: the GitHub Advisory Database lists `GHSA-vfj7-8cjw-p6xm` as
-a *Withdrawn Advisory* (`withdrawn_at: 2026-10-23`), so the registry
-advisory endpoint no longer returns it and `pnpm audit --json` reports no
-`braces` advisory at all. The gate listed the record under `exception
-records with no matching advisory`, and the repair table in
+2. Retired on 2026-12-02 (Issue #1430):
+
+| field          | value                                                                                     |
+| -------------- | ----------------------------------------------------------------------------------------- |
+| `advisoryId`  | `GHSA-fc5q-39xc-vjpf`                                                                      |
+| `package`      | `picomatch`                                                                               |
+| `severity`     | `high`                                                                                    |
+| `approvedBy`   | `repository owner (Issue #985)`                                                            |
+| `trackingIssue`| `985`                                                                                     |
+| `expiresOn`    | `2026-12-31`                                                                              |
+
+Both records were retired because `pnpm audit --json` no longer returns
+their advisories (for `braces`, `GHSA-vfj7-8cjw-p6xm` was marked a
+*Withdrawn Advisory* on `2026-10-23`; for `picomatch`,
+`GHSA-fc5q-39xc-vjpf` stopped appearing in the advisory document on
+2026-12-02). The gate listed each record under `exception records with
+no matching advisory`, and the repair table in
 [§5](#5-abnormal-observation-and-repair) answers that observation with
 "delete the record; a stale exception is not a free pass".
 

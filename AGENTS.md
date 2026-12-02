@@ -689,10 +689,10 @@ point is an open decision recorded in
 [`quality/profile.yaml`](quality/profile.yaml). The declaration runs
 `enforcement: block` (Issue #645), so that CI step fails the build on
 any `critical` / `high` advisory that no approved exception covers. The
-ledger currently holds one owner-approved exception
-(`GHSA-fc5q-39xc-vjpf` / `picomatch`, Issue #985, expires 2026-12-31 —
-no patched release exists and every affected path is dev-only Panda
-build tooling); an expired or out-of-scope record blocks again.
+ledger is currently empty (the prior `GHSA-fc5q-39xc-vjpf` / `picomatch`
+record from Issue #985 was retired in Issue #1430 when the advisory no
+longer matched `pnpm audit --json`); an expired or out-of-scope record
+blocks again.
 Operator reference:
 [`docs/runbook/dependency-advisories.md`](docs/runbook/dependency-advisories.md).
 

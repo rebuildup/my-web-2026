@@ -52,8 +52,12 @@ describe('render-sbom-report — report model', () => {
 		);
 	});
 
-	it('records the patched dependency declared in pnpm-workspace.yaml', () => {
-		assert.deepEqual(model.patched, ['cf@1.0.0-beta.12']);
+	it('records the patched dependencies declared in pnpm-workspace.yaml', () => {
+		const declared = Object.keys(
+			JSON.parse(inputs.packageJsonText).patchedDependencies ?? {},
+		).sort();
+		assert.ok(declared.length > 0);
+		assert.deepEqual(model.patched, declared);
 	});
 });
 

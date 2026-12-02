@@ -108,7 +108,7 @@ export function PageSection({
 	className,
 	children,
 }: PageSectionProps) {
-	const content = <Container>{children}</Container>;
+	const content = <Container data-page-section-content>{children}</Container>;
 	return (
 		<section
 			id={id}

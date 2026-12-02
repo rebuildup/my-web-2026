@@ -1,0 +1,270 @@
+/* Proposal D — Screening Room / 上映プログラム.
+ * Scoped visual system only: tokens, chrome and section treatments.
+ * Structure, content and behaviour stay owned by the route components. */
+
+[data-proposal="screening-room"] {
+	--proposal-accent: #ffd627;
+	--proposal-ink: #f6ead2;
+	--proposal-muted: #cbb894;
+	--proposal-canvas: #100d0a;
+	--proposal-surface: #1b1712;
+	--proposal-raised: #241e17;
+	--proposal-subtle: #0a0806;
+	--proposal-line: #4a3d2c;
+	--proposal-rule: #8a714f;
+	--proposal-inverse: #f4e7cf;
+	--proposal-inverse-ink: #171310;
+
+	--colors-bg-canvas: var(--proposal-canvas);
+	--colors-bg-surface: var(--proposal-raised);
+	--colors-bg-subtle: var(--proposal-subtle);
+	--colors-bg-accent: var(--proposal-inverse);
+	--colors-bg-inverse: var(--proposal-inverse);
+	--colors-text-default: var(--proposal-ink);
+	--colors-text-muted: var(--proposal-muted);
+	--colors-text-accent: var(--proposal-ink);
+	--colors-text-inverse: var(--proposal-inverse-ink);
+	--colors-border-subtle: var(--proposal-line);
+	--colors-border-strong: var(--proposal-rule);
+	--colors-border-focus: var(--proposal-accent);
+
+	--colors-mono-surface-ground: var(--proposal-canvas);
+	--colors-mono-surface-sunken: var(--proposal-subtle);
+	--colors-mono-surface-raised: var(--proposal-raised);
+	--colors-mono-surface-control: var(--proposal-surface);
+	--colors-mono-surface-inverse: var(--proposal-inverse);
+	--colors-mono-surface-disabled: #2a241d;
+	--colors-mono-line-hairline: var(--proposal-line);
+	--colors-mono-line-rule: var(--proposal-rule);
+	--colors-mono-ink-text: var(--proposal-ink);
+	--colors-mono-ink-secondary: var(--proposal-muted);
+	--colors-mono-ink-muted: #a68d68;
+	--colors-mono-ink-disabled: #6f604a;
+	--colors-mono-ink-inverse: var(--proposal-inverse-ink);
+	--colors-mono-ink-on-colour: var(--proposal-inverse-ink);
+	--colors-mono-ink-on-colour-inverse: var(--proposal-ink);
+
+	--colors-accent-surface: var(--proposal-subtle);
+	--colors-accent-interactive: var(--proposal-rule);
+	background-color: var(--proposal-canvas);
+}
+
+@media (prefers-color-scheme: light) {
+	[data-proposal="screening-room"] {
+		--proposal-ink: #211a12;
+		--proposal-muted: #6f5f49;
+		--proposal-canvas: #efe3cd;
+		--proposal-surface: #e2d2b8;
+		--proposal-raised: #f8f0df;
+		--proposal-subtle: #d8c8ad;
+		--proposal-line: #c2ad8b;
+		--proposal-rule: #7a6547;
+		--proposal-inverse: #171310;
+		--proposal-inverse-ink: #f4e7cf;
+		--colors-mono-surface-disabled: #cbb994;
+		--colors-mono-ink-muted: #7d6c52;
+		--colors-mono-ink-disabled: #9b8a70;
+		--colors-mono-ink-on-colour: #171310;
+		--colors-mono-ink-on-colour-inverse: #f4e7cf;
+		background-color: var(--proposal-canvas);
+	}
+}
+
+[data-proposal="screening-room"] [data-proposal-nav] {
+	background-color: color-mix(in srgb, var(--proposal-canvas) 88%, #000 12%);
+	border-block-end-color: var(--proposal-rule);
+	box-shadow: 0 1px 0 color-mix(in srgb, var(--proposal-accent) 24%, transparent);
+}
+
+[data-proposal="screening-room"] [data-proposal-nav] a {
+	letter-spacing: 0.01em;
+}
+
+[data-proposal="screening-room"] [data-proposal-nav] [aria-current="page"] {
+	text-decoration-thickness: 2px;
+	text-decoration-color: var(--proposal-accent);
+}
+
+[data-proposal="screening-room"] section[data-rhythm="hero"],
+[data-proposal="screening-room"] section[data-hero] {
+	background-image:
+		radial-gradient(circle at 18% 12%, color-mix(in srgb, var(--proposal-accent) 14%, transparent), transparent 34%),
+		linear-gradient(180deg, color-mix(in srgb, var(--proposal-surface) 72%, transparent), transparent 58%);
+	border-block-end: 1px solid var(--proposal-line);
+}
+
+[data-proposal="screening-room"] section[data-rhythm="hero"]::after,
+[data-proposal="screening-room"] section[data-hero]::after {
+	content: "";
+	display: block;
+	height: 3px;
+	margin-block-start: 1rem;
+	background: repeating-linear-gradient(
+		90deg,
+		var(--proposal-accent) 0 10px,
+		transparent 10px 18px
+	);
+	opacity: 0.55;
+}
+
+[data-proposal="screening-room"] section[data-rhythm="body"],
+[data-proposal="screening-room"] section[data-rhythm="feature"],
+[data-proposal="screening-room"] section[data-rhythm="closing"] {
+	border-block-start: 1px solid var(--proposal-line);
+}
+
+[data-proposal="screening-room"] section[data-tone="sunken"],
+[data-proposal="screening-room"] section[data-tone="field.tool"] {
+	background-image: linear-gradient(180deg, color-mix(in srgb, #000 10%, transparent), transparent 42%);
+}
+
+[data-proposal="screening-room"] section[data-tone="inverse"] {
+	background-image: linear-gradient(135deg, color-mix(in srgb, var(--proposal-accent) 10%, transparent), transparent 46%);
+}
+
+[data-proposal="screening-room"] h1,
+[data-proposal="screening-room"] h2,
+[data-proposal="screening-room"] h3 {
+	letter-spacing: -0.025em;
+	text-wrap: balance;
+}
+
+[data-proposal="screening-room"] h2 {
+	border-block-start: 2px solid var(--proposal-rule);
+	padding-block-start: 0.9rem;
+}
+
+[data-proposal="screening-room"] [data-section="works"] h2,
+[data-proposal="screening-room"] [data-section="portfolio"] h2 {
+	border-block-start-color: var(--proposal-accent);
+}
+
+[data-proposal="screening-room"] footer {
+	border-block-start: 1px solid var(--proposal-rule);
+	background-image: linear-gradient(180deg, transparent, color-mix(in srgb, var(--proposal-subtle) 70%, transparent));
+}
+
+[data-proposal="screening-room"] footer > div > div:first-child span[aria-hidden="true"]:last-of-type {
+	color: var(--proposal-accent);
+	text-shadow: 0 0 18px color-mix(in srgb, var(--proposal-accent) 35%, transparent);
+}
+
+[data-proposal="screening-room"] a:focus-visible,
+[data-proposal="screening-room"] button:focus-visible,
+[data-proposal="screening-room"] [tabindex]:focus-visible {
+	outline-color: var(--proposal-accent);
+}
+
+[data-proposal="screening-room"] [data-section],
+[data-proposal="screening-room"] section {
+	scroll-margin: 5rem 0 0 0;
+}
+
+/* Structure — Screening Room reads as a programme: a fixed programme
+   bar, a feature-presentation hero and programme-entry sections. */
+
+[data-proposal="screening-room"] [data-proposal-nav] {
+	position: sticky;
+	top: 0;
+	z-index: 30;
+}
+
+[data-proposal="screening-room"] section[data-rhythm="hero"] [data-page-section-content] {
+	min-height: min(72vh, 720px);
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+}
+
+@media (min-width: 1024px) {
+	[data-proposal="screening-room"] section[data-rhythm="hero"] [data-grid="12"] > [data-hero-part="copy"] {
+		grid-column: 1 / span 7;
+	}
+	[data-proposal="screening-room"] section[data-hero="evidence-split"] [data-hero-part="copy"] {
+		grid-column: 1 / span 5;
+	}
+	[data-proposal="screening-room"] section[data-hero="evidence-split"] [data-hero-part="media"] {
+		grid-column: 6 / span 7;
+	}
+	[data-proposal="screening-room"] section[data-hero="data-led"] [data-hero-part="copy"] {
+		grid-column: 1 / span 6;
+	}
+	[data-proposal="screening-room"] section[data-hero="field-tone"] [data-hero-part="copy"] {
+		grid-column: 1 / span 5;
+	}
+	[data-proposal="screening-room"] section[data-hero="field-tone"] [data-hero-part="protagonist"] {
+		grid-column: 8 / span 5;
+	}
+	[data-proposal="screening-room"] section[data-hero="poster"] [data-hero-part="lede"] {
+		grid-column: 1 / span 8;
+	}
+	[data-proposal="screening-room"] section[data-hero="poster"] [data-hero-part="aside"] {
+		grid-column: 9 / span 4;
+	}
+	[data-proposal="screening-room"] section[data-rhythm="hero"] [data-grid="12"] > [data-hero-part="rail"],
+	[data-proposal="screening-room"] section[data-rhythm="hero"] [data-grid="12"] > [data-hero-part="aside"],
+	[data-proposal="screening-room"] section[data-rhythm="hero"] [data-grid="12"] > [data-hero-part="index"],
+	[data-proposal="screening-room"] section[data-rhythm="hero"] [data-grid="12"] > [data-hero-part="focus"],
+	[data-proposal="screening-room"] section[data-rhythm="hero"] [data-grid="12"] > [data-hero-part="protagonist"],
+	[data-proposal="screening-room"] section[data-hero="evidence-split"] [data-hero-part="media"] {
+		align-self: start;
+		border-inline-start: 1px solid var(--proposal-rule);
+		padding-inline-start: clamp(1rem, 3vw, 2rem);
+	}
+}
+
+[data-proposal="screening-room"] [data-section-heading="spread"] [data-heading-part="cluster"] {
+	position: sticky;
+	top: 6rem;
+	align-self: start;
+	z-index: 2;
+	border-inline-end: 1px solid var(--proposal-rule);
+	padding-inline-end: 1.5rem;
+}
+
+[data-proposal="screening-room"] [data-panel] {
+	border: 1px solid var(--proposal-rule);
+	border-radius: 0;
+	box-shadow: 0 0 0 1px var(--proposal-line);
+}
+
+[data-proposal="screening-room"] [data-panel-variant="inverse"] {
+	border-color: var(--proposal-accent);
+}
+
+[data-proposal="screening-room"] [data-record-row] {
+	border-inline-start: 3px solid var(--proposal-accent);
+	padding-inline-start: 1rem;
+}
+
+[data-proposal="screening-room"] [data-record-label] {
+	font-family: var(--fonts-mono);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+[data-proposal="screening-room"] [data-index-row] {
+	border-inline-start: 2px solid var(--proposal-line);
+	padding-inline-start: 0.75rem;
+}
+
+[data-proposal="screening-room"] [data-index-number] {
+	color: var(--proposal-accent);
+}
+
+[data-proposal="screening-room"] [data-media-frame] {
+	border: 1px solid var(--proposal-rule);
+	background: var(--proposal-surface);
+	padding: 0.5rem;
+}
+
+[data-proposal="screening-room"] [data-media-frame-canvas] {
+	border: 1px solid var(--proposal-line);
+	border-radius: 0;
+}
+
+[data-proposal="screening-room"] [data-media-frame-caption] {
+	font-family: var(--fonts-mono);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}

@@ -67,7 +67,7 @@ export function FieldToneHero({
 	return (
 		<PageSection rhythm="hero" hero="field-tone" tone={tone} labelledBy={labelledBy}>
 			<Grid template="12" gap="6">
-				<GridItem span={{ base: 12, lg: 6 }}>
+				<GridItem span={{ base: 12, lg: 6 }} data-hero-part="copy">
 					<HeroCopy
 						labelledBy={labelledBy}
 						eyebrow={eyebrow}
@@ -82,10 +82,11 @@ export function FieldToneHero({
 					<GridItem
 						span={{ base: 12, lg: 5 }}
 						start={{ lg: 8 }}
+						data-hero-part="protagonist"
 						className={css({ alignSelf: 'end', minWidth: '0' })}
 					>
 						{protagonistLabel ? (
-							<div className={css({ marginBlockEnd: '2' })}>
+							<div data-hero-part="protagonist-label" className={css({ marginBlockEnd: '2' })}>
 								<HeroSlotLabel>{protagonistLabel}</HeroSlotLabel>
 							</div>
 						) : null}

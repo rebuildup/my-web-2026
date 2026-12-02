@@ -172,7 +172,7 @@ function HeroWorksRail({ works }: { works: readonly HomeHeroWork[] }) {
 	const [lead, ...rest] = works;
 	if (!lead) return null;
 	return (
-		<div data-testid="home-hero-works">
+		<div data-testid="home-hero-works" data-hero-part="works">
 			<p
 				className={css({
 					margin: '0',
@@ -259,7 +259,7 @@ export function Hero({ works }: { works?: readonly HomeHeroWork[] }) {
 			testId="home-hero"
 		>
 			<Grid template="12" gap="6">
-				<GridItem span={7}>
+				<GridItem span={7} data-hero-part="copy">
 					<p
 						className={css({
 							margin: '0',
@@ -331,10 +331,11 @@ export function Hero({ works }: { works?: readonly HomeHeroWork[] }) {
 				    the evidence sheet leads the column (the works are
 				    the proof the statement claims) and the section index
 				    closes it under a hairline. */}
-				<GridItem span={4} start={9} className={css({ alignSelf: 'end' })}>
+				<GridItem span={4} start={9} data-hero-part="rail" className={css({ alignSelf: 'end' })}>
 					<Stack gap="6">
 						{works && works.length > 0 ? <HeroWorksRail works={works} /> : null}
 						<div
+							data-hero-part="index"
 							className={css({
 								borderTopWidth: '1px',
 								borderTopStyle: 'solid',

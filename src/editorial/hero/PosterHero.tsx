@@ -55,7 +55,7 @@ export function PosterHero({
 	return (
 		<PageSection rhythm="hero" hero="poster" labelledBy={labelledBy}>
 			<Grid template="12" gap="6">
-				<GridItem span={12}>
+				<GridItem span={12} data-hero-part="title">
 					<HeroTitle
 						labelledBy={labelledBy}
 						eyebrow={eyebrow}
@@ -64,7 +64,11 @@ export function PosterHero({
 						titleEnTier="display"
 					/>
 				</GridItem>
-				<GridItem span={{ base: 12, lg: aside ? 7 : 12 }} className={css({ alignSelf: 'end' })}>
+				<GridItem
+					span={{ base: 12, lg: aside ? 7 : 12 }}
+					data-hero-part="lede"
+					className={css({ alignSelf: 'end' })}
+				>
 					{description ? (
 						<p
 							className={css({
@@ -82,6 +86,7 @@ export function PosterHero({
 					<GridItem
 						span={{ base: 12, lg: 4 }}
 						start={{ lg: 9 }}
+						data-hero-part="aside"
 						className={css({ alignSelf: 'end' })}
 					>
 						{asideLabel ? (

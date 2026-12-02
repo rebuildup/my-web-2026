@@ -132,7 +132,11 @@ export function NowHero({
 		<PageSection rhythm="hero" labelledBy="now-hero-title">
 			<Container>
 				<Grid template="12" gap="6" columnGap={{ base: '4', lg: '6' }}>
-					<GridItem span={{ base: 12, lg: hasFocus ? 4 : 8 }} className={css({ minWidth: '0' })}>
+					<GridItem
+						span={{ base: 12, lg: hasFocus ? 4 : 8 }}
+						data-hero-part="copy"
+						className={css({ minWidth: '0' })}
+					>
 						<p className={eyebrowClassName}>/now</p>
 						<h1 id="now-hero-title" className={css(pageTitleFlush, { marginBlockStart: '4' })}>
 							{title} <span className={titleEnClassName}>{titleEn}</span>
@@ -141,7 +145,7 @@ export function NowHero({
 						{summary}
 					</GridItem>
 					{hasFocus ? (
-						<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
+						<GridItem span={{ base: 12, lg: 8 }} data-hero-part="focus" className={css({ minWidth: '0' })}>
 							<p className={focusEyebrowClassName}>In focus</p>
 							{/* The wave-2 band's `<h2>` moves into the entry:
 							    the roster IS the first view now, so its

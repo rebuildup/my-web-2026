@@ -1,0 +1,136 @@
+# #1266 — J SCREENING ROOM 証跡 index
+
+Proposal J `screening-room` (試写室 / cinema screening room) — Issue
+#1266 v2. Branch `1266-proposal-j`, worktree
+`my-web-2026-1266j`. Dev server used for captures:
+`http://127.0.0.1:3021`.
+
+## Documents
+
+| Document | Role |
+| --- | --- |
+| `concept.md` | Design concept (正本 reference: `docs/visual/proposals-v2-blueprint-2026.md` on the goal branch). |
+| `progress.md` | Implementation log — shared kit `src/editorial/screening/`, home composition `src/home/screening/home.tsx`, per-route chrome rollout, axe/geometry fix rounds, vision-review fix rounds 1–3. |
+| `materials.md` | AC-03 material provenance — authored SVG assets, real covers/tool previews, Melty sprites, generated film vocabulary, tokens. |
+| `evidence.md` | This file — index of all evidence artefacts. |
+
+## Routes implemented
+
+- `/` — new composition `ScreeningHome` (`src/home/screening/home.tsx`):
+  `ScreeningMasthead` + masthead nav (PublicNav-equivalent contract),
+  "Now showing" hero with `HeroFilmStrip` (real covers as `FilmFrame`s),
+  five `SceneBreak` bands, repertoire wall (`FilmFrame` grid),
+  CurrentProjects / ExploreSection / status band / sponsored slots /
+  EXIT contact band / Footer / PetCompanion. Loader and all
+  `data-testid` / section-id / h1 contracts unchanged.
+- `/portfolio` — `ScreeningAttractBand` ("Now showing — Program") +
+  `AttractReel` ("予告編集 / Trailers": up to six first-page covers as
+  scroll-snap `FilmFrame`s with title-scrim overlays).
+- `/portfolio/$slug` — `ScreeningAttractBand` ("Now showing",
+  slug-derived timecode seed); `PortfolioMediaFigure` gained
+  `frameObjectPosition` so the hero plate crops `top`.
+- `/tools` — `ScreeningAttractBand` ("Preview room") + `GrainOverlay` +
+  `ToolPreviewBand` (tool previews between `FilmPerforation` rails).
+  `/tools/<slug>` embed shells intentionally carry no chrome
+  (Issue #911 owner decision).
+- `/about` — `ScreeningAttractBand` ("Lobby") + `GrainOverlay` +
+  `SceneBreak scene={1} label="Programme"`.
+- `/now`, `/stack`, `/activity`, `/keyboard`, `/links`, `/contact`,
+  `/design-system`, `/projects/dotfiles` — `ScreeningAttractBand`
+  (area-named legends) + `GrainOverlay`; page bodies unchanged.
+- Shared kit: `src/editorial/screening/{film,chrome,projectorist,index}.ts(x)`
+  — `FilmPerforation`, `FilmFrame`, `TimecodeChip`/`screeningTimecode`,
+  `SceneBreak`, `GrainOverlay`, `ScreeningMasthead`,
+  `ScreeningPageHeader`, `ScreeningAttractBand`, `ScreeningLegend`,
+  `Projectorist` (exported; no current surface mounts it).
+
+## Audit JSONs (committed, this directory)
+
+- `screening-room-axe-audit.json` — axe-core WCAG 2.2 A/AA over 16
+  routes (15 public + `/admin/login`) × light/dark. All surfaces clean **except**
+  `/tools/color-palette`, which reports one `color-contrast` (serious)
+  node in each theme — a remaining finding on the tool's own embed
+  surface, not introduced by the proposal chrome.
+- `screening-room-geometry-audit.json` — computed-layout audit,
+  15 routes × desktop/mobile (30 surface/viewport pairs): `overflowX = 0` on every surface. The
+  `culprits` lists inner scroll-contained regions (e.g. the keyboard
+  diagram's `min-w_710px` scroller, table scroll areas, and tool-embed
+  iframe-internal measurements treated as the baseline exception);
+  none produce page-level horizontal overflow.
+
+## Interaction evidence
+
+- No interaction-audit JSON exists for J; the interaction captures
+  live under `img/proposals/j-screening-room/interaction/` (10 files):
+  hover stills on index/about/contact/portfolio, mobile nav-open and
+  tap-landed states, consent-accepted state. Recorded in commit
+  `e71516f1 docs(proposals): add interaction audit captures`.
+
+## Vision-review evidence
+
+Independent `codex exec` reviews, one directory per round under
+`vision-review/` (J has rounds 1–4; round-5 was the L proposal's final
+pass — J already PASSed at round 4):
+
+| Round | Location | Verdict |
+| --- | --- | --- |
+| 1 | `vision-review/` (root) + `sheets/` | FIX on all sheets |
+| 2 | `vision-review/round-2/` + `sheets/` | FIX (residuals) |
+| 3 | `vision-review/round-3/` + `sheets/` | desktop PASS, mobile FIX |
+| 4 | `vision-review/round-4/` + `sheets/` | **PASS on all sheets** |
+
+Each round dir holds per-sheet verdict markdown
+(`j-desktop-light-firstviews.md`, `j-desktop-dark-firstviews.md`,
+`j-mobile-light-firstviews.md`), a `README.md` describing inputs and
+verdicts, and `sheets/*.png` contact sheets. Fixes landed between
+rounds are logged in `progress.md` ("vision-review fix round" 1–3).
+
+## Materials evidence (AC-03)
+
+- `materials.md` — provenance/processing table.
+- `img/proposals/j-screening-room/materials/` — full-resolution PNG
+  captures (Playwright Chromium, 1440×900 viewport, `deviceScaleFactor
+  1`, `prefers-color-scheme: light`, consent seeded `denied`, dev
+  server `:3021`, 2026-12-03):
+  - `home-firstview-hero-1440x900-light.png` — hero first view
+    (masthead, "Now showing" board, film reel, Melty companion).
+  - `filmframe-repertoire-card-perforations-timecode.png` — element
+    close-up of a repertoire-wall `FilmFrame` (perforation rails,
+    matte, timecode chip, caption).
+  - `filmframe-portfolio-reel-overlay-titlecard.png` — attract-reel
+    `FilmFrame` with the gradient title scrim and relocated
+    upper-right timecode chip.
+  - `scenebreak-band-scene01-repertoire.png` — `SceneBreak` band
+    element (SCENE 01 — Repertoire, inverse plate, timecode).
+  - `attractband-changeover-cue-about.png` — `ScreeningAttractBand`
+    element on `/about` (legend + `changeover.svg` cue + timecode).
+  - `about-firstview-vocabulary-1440x900-light.png` — `/about` first
+    view showing vocabulary penetration (attract band, grain, scene
+    break lower on the page).
+  - `tools-previewband-sprocket-rails.png` — `/tools` preview band
+    (sprocket rails around real tool captures).
+  - `home-fullpage-tall-1440-light.png` — full-page `/` tall capture
+    (1440×10795).
+- Capture script: `/Users/rebui/work/my-web-2026/.tmp/j-materials-capture.mjs`
+  (local only, not committed).
+
+## Full-route capture archives (local only — not committed)
+
+The per-route first-view and full-page PNG sets used by the vision
+reviews live in the main checkout's `.tmp/` and are intentionally not
+part of this branch:
+
+- `.tmp/captures-v2-all/j/` — 120 PNGs: 15 routes × desktop/mobile ×
+  light/dark × firstview/full (pre-fix baseline captures).
+- `.tmp/captures-v2-fv/j/` — 18 PNGs: post-fix first-view re-captures
+  (desktop light/dark + mobile light).
+- Manifests committed in-repo: `img/v2/j-screening-room/
+  capture-manifest.json` and `reduced-motion-manifest.json`.
+
+## Verification already on record (see `progress.md`)
+
+`biome check`, `tsc --noEmit`, `check-architecture.mjs`,
+`check-reduced-motion.mjs`, `vitest` (home/portfolio/editorial/
+screening suites), `pnpm build`, `assets:license:check`,
+`copy:i18n:check` — all passing at the logged heads; audits above were
+regenerated after the round-2/round-3 fixes.

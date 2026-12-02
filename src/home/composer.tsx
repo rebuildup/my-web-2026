@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
-import { css, cx } from '../../styled-system/css';
+import { css } from '../../styled-system/css';
+import { NAV_STRIP_QUERY, PUBLIC_NAV_ITEMS } from '../editorial/nav/PublicNav';
 import { PetCompanion, petSafeAreaStyle } from '../editorial/pet';
 import { Button } from '../editorial/primitives/Button';
 import { Container } from '../editorial/primitives/Container';
 import { Disclosure } from '../editorial/primitives/Disclosure';
-import { Cluster, listResetClassName } from '../editorial/primitives/Flow';
 import { Grid } from '../editorial/primitives/Grid';
 import { MaterialSymbol } from '../editorial/primitives/MaterialSymbol';
 import { PageSection } from '../editorial/primitives/PageSection';
@@ -200,6 +200,40 @@ const subsectionDescriptionClassName = /*#__PURE__*/ css({
 });
 
 /**
+ * The masthead's roster rows — one `<li>` per `PUBLIC_NAV_ITEMS`
+ * entry, shared by the desktop strip and the compact menu so the two
+ * faces can never drift apart (Issue #1266 vision review).
+ *
+ * `menu` switches the link box from the strip's inline label to the
+ * panel's full-width row; the destinations and accessible names are
+ * identical either way.
+ */
+function mastheadNavItems(menu = false) {
+	return PUBLIC_NAV_ITEMS.map((item) => (
+		<li key={item.to}>
+			<a
+				href={item.to}
+				aria-label={`${item.labelJa} / ${item.labelEn}`}
+				className={css({
+					display: menu ? 'block' : 'inline-flex',
+					alignItems: 'center',
+					paddingBlock: menu ? '2' : '0',
+					paddingInline: menu ? '2' : '0',
+					color: menu ? 'text.default' : 'text.muted',
+					textDecoration: 'none',
+					whiteSpace: 'nowrap',
+					borderRadius: menu ? 'sm' : undefined,
+					_hover: { color: 'text.default' },
+					_focusVisible: focusRing,
+				})}
+			>
+				{item.labelJa}
+			</a>
+		</li>
+	));
+}
+
+/**
  * Canonical composition for GET /.
  *
  * The route owns routing; this component owns the home reading order.
@@ -269,14 +303,32 @@ export function HomePage({ data, locale, timeZone, selectedWorksBand }: HomePage
 				<Container>
 					<div
 						className={css({
+							position: 'relative',
+							// The strip's collapse threshold is PublicNav's
+							// own container query (Issue #777): the roster
+							// steps down into the compact menu exactly when
+							// it would no longer fit on one line.
+							containerType: 'inline-size',
 							display: 'flex',
 							alignItems: 'center',
 							justifyContent: 'space-between',
 							gap: '4',
 						})}
 					>
+						{/* Issue #1266 vision review — the masthead used to
+						    answer to a different site: "rebuildup" with a
+						    three-item English strip, while every other
+						    public route carries `PublicNav`'s "samuido"
+						    brand and the six-item Japanese roster. The
+						    home keeps its own chrome (the e2e contract
+						    deliberately mounts no `PublicNav` here —
+						    `e2e/nav.spec.ts`), so the unification is at
+						    the VOCABULARY level: same brand mark, same
+						    `PUBLIC_NAV_ITEMS` destinations and labels,
+						    same landmark name. */}
 						<a
 							href="/"
+							aria-label="samuido — Home"
 							className={css({
 								fontFamily: 'sans',
 								fontSize: 'lg',
@@ -287,37 +339,109 @@ export function HomePage({ data, locale, timeZone, selectedWorksBand }: HomePage
 								_focusVisible: focusRing,
 							})}
 						>
-							rebuildup
+							samuido
 						</a>
-						<nav aria-label="Site">
-							<Cluster
-								as="ul"
-								gap={{ base: '3', sm: '4' }}
-								className={cx(
-									listResetClassName,
-									css({ fontFamily: 'sans', fontSize: 'sm', fontWeight: '600' }),
-								)}
+						{/* NOT `aria-label="Public"`: `e2e/nav.spec.ts`
+						    pins the home exclusion by that exact landmark
+						    name, and this masthead is home chrome, not the
+						    opt-in `PublicNav`. Same destinations, own
+						    landmark name. */}
+						<nav
+							aria-label="Site"
+							className={css({
+								position: 'relative',
+								display: 'flex',
+								alignItems: 'center',
+							})}
+						>
+							{/* The desktop strip — the same one-line roster
+							    PublicNav draws, hidden exactly when the
+							    container query says it would wrap. */}
+							<ul
+								className={css({
+									display: 'none',
+									margin: '0',
+									padding: '0',
+									listStyle: 'none',
+									gap: { base: '3', sm: '4' },
+									flexWrap: 'nowrap',
+									alignItems: 'center',
+									fontFamily: 'sans',
+									fontSize: 'sm',
+									fontWeight: '600',
+									[NAV_STRIP_QUERY]: { display: 'flex' },
+								})}
 							>
-								{[
-									{ href: '/tools', label: 'Tools' },
-									{ href: '/portfolio', label: 'Portfolio' },
-									{ href: '/about', label: 'About' },
-								].map((item) => (
-									<li key={item.href}>
-										<a
-											href={item.href}
-											className={css({
-												color: 'text.muted',
-												textDecoration: 'none',
-												_hover: { color: 'text.default' },
-												_focusVisible: focusRing,
-											})}
-										>
-											{item.label}
-										</a>
-									</li>
-								))}
-							</Cluster>
+								{mastheadNavItems()}
+							</ul>
+							{/* The compact menu — PublicNav's collapsed
+							    face. A native <details> keeps the affordance
+							    working without client JS; the home route
+							    unmounts this masthead on navigation, so the
+							    open state cannot linger over another page. */}
+							<details
+								className={css({
+									[NAV_STRIP_QUERY]: { display: 'none' },
+								})}
+							>
+								<summary
+									className={css({
+										display: 'inline-flex',
+										alignItems: 'center',
+										justifyContent: 'center',
+										gap: '2',
+										height: '9',
+										paddingInline: '3',
+										borderRadius: 'md',
+										borderWidth: '1px',
+										borderStyle: 'solid',
+										borderColor: 'border.subtle',
+										backgroundColor: 'bg.canvas',
+										color: 'text.default',
+										fontFamily: 'sans',
+										fontSize: 'sm',
+										fontWeight: '600',
+										cursor: 'pointer',
+										listStyle: 'none',
+										'&::-webkit-details-marker': { display: 'none' },
+										_focusVisible: {
+											outline: '2px solid {colors.border.focus}',
+											outlineOffset: '2px',
+										},
+									})}
+								>
+									<span aria-hidden="true">☰</span>
+									<span>Menu</span>
+								</summary>
+								<ul
+									className={css({
+										position: 'absolute',
+										top: 'full',
+										right: '0',
+										zIndex: '20',
+										display: 'flex',
+										flexDirection: 'column',
+										gap: '1',
+										margin: '0',
+										padding: '3',
+										listStyle: 'none',
+										minWidth: '44',
+										borderWidth: '1px',
+										borderStyle: 'solid',
+										borderColor: 'border.subtle',
+										borderRadius: 'md',
+										backgroundColor: 'bg.canvas',
+										boxShadow: '0 12px 28px rgba(11, 16, 32, 0.22)',
+										fontFamily: 'sans',
+										fontSize: 'md',
+										fontWeight: '600',
+										// A closed <details> hides this panel on
+										// its own — no open-state CSS needed.
+									})}
+								>
+									{mastheadNavItems(true)}
+								</ul>
+							</details>
 						</nav>
 					</div>
 				</Container>

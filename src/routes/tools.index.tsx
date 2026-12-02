@@ -396,10 +396,14 @@ function CountRow({
 			<dt
 				className={css({
 					fontFamily: 'mono',
-					fontSize: 'xs',
+					// Issue #1266 vision review — the count labels are
+					// what the numbers MEAN; at `xs`/muted they read as
+					// decoration on the ticket. `sm` + default ink.
+					fontSize: 'sm',
+					fontWeight: '600',
 					letterSpacing: '0.08em',
 					textTransform: 'uppercase',
-					color: 'text.muted',
+					color: 'text.default',
 				})}
 			>
 				{label}
@@ -451,7 +455,22 @@ function ToolPreviewBand({
 	if (items.length === 0) return null;
 	return (
 		<div className={css({ marginBlockStart: '10' })}>
-			<p className={css({ ...noteMonoSm, margin: '0' })}>Previews</p>
+			{/* Issue #1266 vision review — the band label is a section
+			    marker on the cork; `noteMonoSm`'s muted xs-scale read
+			    as dust. Bumped to the readable caption floor. */}
+			<p
+				className={css({
+					margin: '0',
+					fontFamily: 'mono',
+					fontSize: 'md',
+					fontWeight: '600',
+					letterSpacing: '0.08em',
+					textTransform: 'uppercase',
+					color: 'text.default',
+				})}
+			>
+				Previews
+			</p>
 			{/* Issue #1266 — the preview wall is the corkboard: every
 			    captured screen is a print pinned up, each in its own
 			    taped polaroid frame. */}
@@ -496,14 +515,18 @@ function ToolPreviewBand({
 								</span>
 								<span
 									className={css({
+										// Issue #1266 vision review — the caption
+										// names the print; `xs`/muted vanished on
+										// cork. `sm` + default ink, underline still
+										// earns the hover.
 										fontFamily: 'mono',
-										fontSize: 'xs',
+										fontSize: 'sm',
 										letterSpacing: '0.04em',
-										color: 'text.muted',
+										color: 'text.default',
 										textDecoration: 'underline',
 										textDecorationColor: 'transparent',
 										textUnderlineOffset: '0.18em',
-										_hover: { color: 'text.default', textDecorationColor: 'currentColor' },
+										_hover: { textDecorationColor: 'currentColor' },
 									})}
 								>
 									{tool.display_name}
@@ -561,7 +584,22 @@ function ToolsIndexRoute() {
 				})}
 			>
 				<WorkshopInk>
-					<p className={css(noteMonoSm)}>Tools</p>
+					{/* Issue #1266 vision review — same eyebrow legibility
+					    floor as the "Previews" marker below: on the
+					    benchPale pegboard the muted xs-scale vanished. */}
+					<p
+						className={css({
+							margin: '0',
+							fontFamily: 'mono',
+							fontSize: 'md',
+							fontWeight: '600',
+							letterSpacing: '0.08em',
+							textTransform: 'uppercase',
+							color: 'text.default',
+						})}
+					>
+						Tools
+					</p>
 					<h1 id="tools-hero-title" className={css({ ...pageTitleFlush, marginBlockStart: '4' })}>
 						ツール
 					</h1>

@@ -84,6 +84,17 @@ export interface PortfolioMediaProps {
 	 * swap still cannot move the layout.
 	 */
 	frameAspectRatio?: string;
+	/**
+	 * Issue #1266 vision review — `object-position` for the frame
+	 * crop. The default `50% 50%` centres the bitmap; a cover whose
+	 * subject sits at the top of the source (a page screenshot whose
+	 * title band leads) loses it to the crop. `top` anchors the frame
+	 * to the bitmap's top edge. Only meaningful together with
+	 * `frameAspectRatio` (it is the crop's anchor, not a layout
+	 * decision), so it travels as an inline style next to the
+	 * aspect-ratio reservation rather than a Panda class.
+	 */
+	frameObjectPosition?: string;
 }
 
 /**
@@ -116,6 +127,7 @@ export function PortfolioMediaFigure({
 	loading = 'lazy',
 	className,
 	frameAspectRatio,
+	frameObjectPosition,
 }: PortfolioMediaProps) {
 	const [errored, setErrored] = useState(false);
 	const handleError: ReactEventHandler<HTMLImageElement> = () => {
@@ -158,7 +170,14 @@ export function PortfolioMediaFigure({
 				decoding="async"
 				onError={handleError}
 				className={cx(imageStyle, frameAspectRatio ? frameCropStyle : undefined)}
-				style={aspectRatio ? { aspectRatio } : undefined}
+				style={
+					aspectRatio || frameObjectPosition
+						? {
+								...(aspectRatio ? { aspectRatio } : {}),
+								...(frameObjectPosition ? { objectPosition: frameObjectPosition } : {}),
+							}
+						: undefined
+				}
 			/>
 			{media.caption ? <figcaption className={captionStyle}>{media.caption}</figcaption> : null}
 		</Stack>

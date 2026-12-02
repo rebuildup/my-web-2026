@@ -265,8 +265,12 @@ function WorkEyebrow({
 				display: 'flex',
 				alignItems: 'center',
 				gap: '2',
+				// Issue #1266 vision review — the eyebrow/meta lines are
+				// the exhibition's provenance; at `xs` they drowned on
+				// the cork in both appearances. `sm` is the readable
+				// floor for caption voice.
 				fontFamily: 'mono',
-				fontSize: 'xs',
+				fontSize: 'sm',
 				letterSpacing: '0.06em',
 				textTransform: 'uppercase',
 				color: 'text.muted',
@@ -293,7 +297,9 @@ function WorkMeta({ project }: { project: PortfolioProject }) {
 			className={css({
 				margin: '0',
 				fontFamily: 'mono',
-				fontSize: 'xs',
+				// Issue #1266 vision review — same caption legibility
+				// floor as the eyebrow above.
+				fontSize: 'sm',
 				letterSpacing: '0.04em',
 				color: 'text.muted',
 			})}

@@ -73,29 +73,26 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 				eyebrow="my-web-2026 · /contact"
 				title="Contact"
 				description={`現在 re-verified な連絡手段は ${channels.length} 件です。各 channel は用途別にラベル付けし、最終確認から時間が経過したものには要再検証の注記を付けています。掲載されていない手段(メール直送・フォームなど)は現在公開していません。`}
-			>
-				<p
-					lang="ja"
+			/>
+			<main id="main">
+				{/* Issue #1266 vision review — the hero rhythm's deep
+				    bottom beat plus the body rhythm's top beat left a
+				    ~200px dead band, and the only verified channel sat
+				    below the fold. The negative pull tightens the
+				    JUNCTION only (both sections share the `ground`
+				    tone, so nothing is painted over); each section
+				    keeps its own rhythm padding. */}
+				<PageSection
+					labelledBy="channels-heading"
 					className={css({
-						margin: '0',
-						marginBlockStart: '3',
-						fontFamily: 'sans',
-						fontSize: 'md',
-						lineHeight: '1.6',
-						color: 'text.muted',
-						maxWidth: '640px',
+						marginBlockStart: { base: '-12', lg: '-32' },
+						// The `padding-block-start` longhand is emitted
+						// after the rhythm's `padding-block` shorthand,
+						// so it wins the junction side only — the
+						// section keeps its bottom beat.
+						paddingBlockStart: { base: '8', lg: '6' },
 					})}
 				>
-					連絡は掲載 channel のリンク先(GitHub の Issue / Discussion
-					など)から行います。制作依頼の受付状況は
-					<TextLink href="/commission">/commission</TextLink>
-					を、公開アカウントの一覧は
-					<TextLink href="/links">/links</TextLink>
-					を参照してください。
-				</p>
-			</PageHero>
-			<main id="main">
-				<PageSection labelledBy="channels-heading">
 					<SectionHeading
 						id="channels-heading"
 						eyebrow="01 — Channels"
@@ -111,12 +108,41 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 							{/* Issue #1266 (Proposal L) — reaching the
 							    workshop means leaning on the counter:
 							    the verified channels lie on the shelf
-							    plank under the heading. */}
-							<Shelf className={css({ marginBlockStart: '6' })}>
+							    plank under the heading. The pull eats
+							    part of the heading's bottom beat so the
+							    channel itself enters the first view
+							    (vision review). */}
+							<Shelf className={css({ marginBlockStart: '-4' })}>
 								<ChannelList channels={channels} />
 							</Shelf>
 						</>
 					)}
+					{/* Issue #1266 vision review — this wayfinding note
+					    used to sit inside the hero, where its three
+					    lines pushed the only verified channel below the
+					    fold. As a footnote under the list it still
+					    answers "how do I actually reach them" without
+					    taxing the first view; it renders in the empty
+					    state too, where the pointers matter most. */}
+					<p
+						lang="ja"
+						className={css({
+							margin: '0',
+							marginBlockStart: '6',
+							fontFamily: 'sans',
+							fontSize: 'md',
+							lineHeight: '1.6',
+							color: 'text.default',
+							maxWidth: '640px',
+						})}
+					>
+						連絡は掲載 channel のリンク先(GitHub の Issue / Discussion
+						など)から行います。制作依頼の受付状況は
+						<TextLink href="/commission">/commission</TextLink>
+						を、公開アカウントの一覧は
+						<TextLink href="/links">/links</TextLink>
+						を参照してください。
+					</p>
 				</PageSection>
 			</main>
 		</>

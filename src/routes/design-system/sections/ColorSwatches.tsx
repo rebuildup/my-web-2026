@@ -191,12 +191,15 @@ const flexBetweenClassName = css({
 
 const monoLabelClassName = css({
 	fontFamily: 'mono',
-	fontSize: 'xs',
+	// Issue #1266 vision review — these labels NAME the specimens
+	// (family ids, band ordinals); at `xs` they dissolved into the
+	// swatch grid. `sm` is the readable caption floor.
+	fontSize: 'sm',
 	letterSpacing: '0.08em',
 	textTransform: 'uppercase',
 });
 
-const monoCodeClassName = css(monoXsPlain);
+const monoCodeClassName = css({ ...monoXsPlain, fontSize: 'sm' });
 
 const subSectionClassName = css({
 	display: 'flex',
@@ -239,7 +242,9 @@ const monoCaptionClassName = css({
 	display: 'block',
 	marginBlockStart: '2',
 	fontFamily: 'mono',
-	fontSize: 'xs',
+	// Issue #1266 vision review — the hex captions are the specimen's
+	// reading, not decoration; `xs`/muted vanished under the swatch.
+	fontSize: 'sm',
 	color: 'text.muted',
 	overflowWrap: 'anywhere',
 });
@@ -477,7 +482,9 @@ export function ColorSwatches({ tokenData }: { tokenData: DesignSystemTokenData 
 										display: 'block',
 										marginBlockStart: '2',
 										fontFamily: 'mono',
-										fontSize: 'xs',
+										// Issue #1266 vision review — the borrowed
+										// token path is evidence, not a footnote.
+										fontSize: 'sm',
 										color: 'text.muted',
 									})}
 								>
@@ -552,7 +559,10 @@ export function ColorSwatches({ tokenData }: { tokenData: DesignSystemTokenData 
 							<code
 								className={css({
 									fontFamily: 'mono',
-									fontSize: 'xs',
+									// Issue #1266 vision review — the ledger IS
+									// the token reference; its names must be
+									// readable at a glance.
+									fontSize: 'sm',
 									color: 'text.default',
 									overflowWrap: 'anywhere',
 								})}
@@ -562,7 +572,7 @@ export function ColorSwatches({ tokenData }: { tokenData: DesignSystemTokenData 
 							<code
 								className={css({
 									fontFamily: 'mono',
-									fontSize: 'xs',
+									fontSize: 'sm',
 									color: 'text.muted',
 									whiteSpace: 'nowrap',
 								})}
@@ -635,7 +645,9 @@ function FamilyBand({
 					className={css({
 						marginBlockStart: '2',
 						fontFamily: 'mono',
-						fontSize: 'xs',
+						// Issue #1266 vision review — the token path is the
+						// band's evidence; `xs` was unreadable on the field.
+						fontSize: 'sm',
 					})}
 				>
 					{family.fieldToken}
@@ -747,7 +759,7 @@ function MonoRolePair({
 				<span className={css({ fontFamily: 'sans', fontSize: 'sm', color: 'text.default' })}>
 					{role.label}
 				</span>
-				<code className={css(noteMonoXs)}>{role.path}</code>
+				<code className={css({ ...noteMonoXs, fontSize: 'sm' })}>{role.path}</code>
 			</span>
 			<div
 				className={css({

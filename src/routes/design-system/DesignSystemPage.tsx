@@ -139,7 +139,10 @@ function Hero({ tokenData }: { tokenData: DesignSystemTokenData }) {
 							flexDirection: 'column',
 							gap: '1',
 							fontFamily: 'mono',
-							fontSize: 'sm',
+							// Issue #1266 vision review — the rail names the
+							// page's own contents; at `sm` it read as dust
+							// on the cork. `md` is the readable floor.
+							fontSize: 'md',
 							color: 'text.muted',
 							lineHeight: '1.6',
 						})}
@@ -178,7 +181,10 @@ function Hero({ tokenData }: { tokenData: DesignSystemTokenData }) {
 								fontFamily: 'sans',
 								fontSize: 'md',
 								lineHeight: '1.6',
-								color: 'text.muted',
+								// Issue #1266 vision review — this is the
+								// contract sentence, not a caption; muted
+								// sank it into the cork in both appearances.
+								color: 'text.default',
 							})}
 						>
 							すべての color / typography / spacing は editorial visual language の contract
@@ -253,7 +259,10 @@ function FieldPlate({ tokenData }: { tokenData: DesignSystemTokenData }) {
 					<span
 						className={css({
 							fontFamily: 'mono',
-							fontSize: 'xs',
+							// Issue #1266 vision review — the field labels are
+							// the plate's captions; xs vanished on the vivid
+							// grounds in both appearances.
+							fontSize: 'sm',
 							letterSpacing: '0.08em',
 							textTransform: 'uppercase',
 						})}
@@ -274,7 +283,7 @@ function FieldPlate({ tokenData }: { tokenData: DesignSystemTokenData }) {
 					<code
 						className={css({
 							fontFamily: 'mono',
-							fontSize: 'xs',
+							fontSize: 'sm',
 							overflowWrap: 'anywhere',
 						})}
 					>
@@ -321,10 +330,13 @@ function SectionIndex() {
 								minHeight: '8',
 								borderRadius: 'full',
 								fontFamily: 'mono',
-								fontSize: 'xs',
-								fontWeight: '400',
+								// Issue #1266 vision review — the index is the
+								// page's wayfinding; xs/muted labels could not
+								// be told apart on the cork.
+								fontSize: 'sm',
+								fontWeight: '500',
 								letterSpacing: '0.04em',
-								color: 'text.muted',
+								color: 'text.default',
 								_hover: { borderColor: 'border.strong', color: 'text.default' },
 							})}
 						>

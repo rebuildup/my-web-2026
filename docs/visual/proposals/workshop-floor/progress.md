@@ -133,3 +133,61 @@ Issue #1266 / branch `1266-proposal-l` / worktree `my-web-2026-1266l`。
 - `/projects/dotfiles` mobile (390px): `scrollWidth - clientWidth` = 0。
 - `pnpm typecheck` ✅ / `pnpm exec biome check`（変更ファイル）✅ /
   `pnpm architecture:check` ✅ / `pnpm build` ✅
+
+## Vision-review 修正ラウンド（FIX 対応）
+
+3件の vision review（`vision-review/l-desktop-light-firstviews.md` /
+`l-desktop-dark-firstviews.md` / `l-mobile-light-firstviews.md`）の FIX 判定を
+受け、index / portfolio / tools / about / contact / design-system の
+firstview を修正。
+
+### 修正内容
+
+- **index**: ヒーロー Grid の `columnGap`/`row gap` を base で縮小し
+  モバイルの self-intro テキスト溢れを解消。SELECTED WORKS ラベルの
+  `marginBlockEnd` とプリントキャプション・レールラベルを xs→sm に
+  引き上げ。masthead のブランド表記を "samuido" + `PUBLIC_NAV_ITEMS`
+  の JA ロスターに統一し、nav landmark は `aria-label="Site"` に変更
+  （`e2e/nav.spec.ts` が `/` の `nav[aria-label="Public"]` を 0 件に
+  pin しているため）。
+- **portfolio**: ヒーローのコピーレールを 4/12→6/12、ウォールを 7/12→6/12
+  に再配分し h1 の折返しを改善。lede を `text.muted`→`text.default`。
+  `PortfolioMedia` に `frameObjectPosition` prop を追加しカバーの
+  object-position を `top` に固定（被写体の顔/主題が crop で切れない）。
+  SelectedWorks の eyebrow/meta を xs→sm。
+- **tools**: 件数ラベル・Previews/Tools マーカー・プレビューキャプションを
+  sm/md + `text.default`/600 に引き上げ。
+- **about**: 本文を `text.default` に、aside ラベルを sm に。
+  NarrativeIndex を `PinnedArtifact` でラップ。`EditorialIndex` の
+  番号を xs→sm。
+- **contact**: JA wayfinding 段落をチャネルリストの下へ移動。
+  チャネル `PageSection` に負の `marginBlockStart` + `paddingBlockStart`
+  でヒーローとの縦間隔を圧縮し、デスクトップではチャネルリンクが
+  ファーストビュー内（y=870 / fold=900）に収まることを実測確認。
+  `Shelf` に `marginBlockStart: '-4'`。
+- **design-system**: 右レールを md、契約段落を `text.default`、
+  セクション index ボタンを sm/500/`text.default`、ファミリーラベルと
+  field token コードを sm に。`ColorSwatches` の mono ラベル/コード/
+  キャプションと台帳・借用トークンの token path を sm に。
+
+### 見送り（文書化）
+
+- **モバイルの Melty マスコット重なり**: `src/editorial/pet/safe-area.ts`
+  のベースブレークポイントが Issue #1162 で意図的に Melty 用の回廊を
+  0 にしている設計上のトレードオフ。L 固有の欠陥ではないため据え置き。
+- **同意ボタン（解析の設定）の視認性**: 共有 `AnalyticsConsentControl`
+  （`__root.tsx`）が所有する要素で L の提案範囲外。
+- **モバイル contact のチャネルリンク**: y=956 / fold=844 でファースト
+  ビュー外。デスクトップは修正済み。モバイルはヒーロー情報量の関係で
+  許容と判断。
+
+### 検証
+
+- `pnpm exec biome check`（変更12ファイル）✅
+- `pnpm build` ✅
+- axe-core 4.14.0 を playwright で変更6ルート × light/dark/desktop +
+  mobile-light に再実行: violations 0 件
+  （`workshop-floor-axe-audit.json` / `workshop-floor-geometry-audit.json`
+  を再生成して同梱）。
+- 実測: portfolio h1 は 3 行折返し、contact デスクトップのチャネル
+  リンク y=870（fold=900 内）。

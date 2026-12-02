@@ -90,7 +90,17 @@ function HeroPlate({
 			    whatever the figure renders satisfies both. */}
 			<span className={css({ srOnly: true })}>{project.title}</span>
 			{cover ? (
-				<PortfolioMediaFigure media={cover} loading={loading} frameAspectRatio={ratio} />
+				// Issue #1266 vision review — the covers are page
+				// screenshots whose title band leads the bitmap; the
+				// centred crop cut that band at the frame's top edge.
+				// Anchoring the crop to the top keeps the work's own
+				// heading inside the plate.
+				<PortfolioMediaFigure
+					media={cover}
+					loading={loading}
+					frameAspectRatio={ratio}
+					frameObjectPosition="top"
+				/>
 			) : (
 				<MediaPlaceholder ratio={ratio} />
 			)}

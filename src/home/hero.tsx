@@ -213,7 +213,10 @@ function BenchWorkPrint({ work, lead }: { work: HomeHeroWork; lead?: boolean }) 
 							display: 'block',
 							marginBlockStart: '2',
 							fontFamily: 'mono',
-							fontSize: 'xs',
+							// Issue #1266 vision review — the print caption
+							// names the work; at `xs` it read as a smudge
+							// on the dark bench.
+							fontSize: 'sm',
 							letterSpacing: '0.04em',
 							color: 'text.default',
 						})}
@@ -242,9 +245,16 @@ function BenchWorksRail({ works }: { works: readonly HomeHeroWork[] }) {
 			<p
 				className={css({
 					margin: '0',
-					marginBlockEnd: '3',
+					// The rail label sits directly above the lead print;
+					// its taped top-left corner reaches ~20px upward, so
+					// the gap must clear the strip or the tape crosses
+					// the label's left edge (mobile vision review).
+					marginBlockEnd: '6',
 					fontFamily: 'mono',
-					fontSize: 'xs',
+					// Issue #1266 vision review — the rail marker names
+					// the evidence below it; `xs` vanished on the dark
+					// bench. `sm` keeps it a marker, not a headline.
+					fontSize: 'sm',
 					letterSpacing: '0.08em',
 					textTransform: 'uppercase',
 					color: 'text.muted',
@@ -293,7 +303,15 @@ export function Hero({ works }: { works?: readonly HomeHeroWork[] }) {
 				    index. DOM order is the reading order: statement,
 				    evidence, index. */}
 				<BenchLayer depth="mid" className={css({ paddingBlockEnd: '16' })}>
-					<Grid template="12" gap={{ base: '10', lg: '6' }}>
+					{/* The column gap must stay narrow at `base`: 11 gaps ×
+					    40px = 440px exceeds a phone's measure, which collapses
+					    every `minmax(0, 1fr)` track to 0px and lets the
+					    span-12 items overflow the stage — the job ticket's
+					    text was clipped at the right edge (mobile geometry
+					    audit, same defect class as the dotfiles hero fix).
+					    The wide beat is a desktop composition; phones get
+					    the compact gap. */}
+					<Grid template="12" gap={{ base: '10', lg: '6' }} columnGap={{ base: '4', lg: '6' }}>
 						<GridItem span={{ base: 12, lg: 7 }}>
 							{/* The job ticket — the statement clipped to the
 							    bench. `clip` fastener, paper stock, the

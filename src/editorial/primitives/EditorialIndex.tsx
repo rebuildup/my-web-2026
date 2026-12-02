@@ -69,7 +69,10 @@ const subjectClassName = css({
 
 const numberClassName = css({
 	fontFamily: 'mono',
-	fontSize: 'xs',
+	// Issue #1266 vision review — the ordinal is half of the row's
+	// reading ("03 skills"); at `xs` it dissolved into the hairline
+	// rhythm, especially on dark raised plates.
+	fontSize: 'sm',
 	fontVariantNumeric: 'tabular-nums',
 	color: 'text.muted',
 });

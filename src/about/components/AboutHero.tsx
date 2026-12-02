@@ -4,6 +4,7 @@ import { EditorialIndex } from '../../editorial/primitives/EditorialIndex';
 import { Grid, GridItem } from '../../editorial/primitives/Grid';
 import { PageSection } from '../../editorial/primitives/PageSection';
 import { eyebrowMonoXs, ledeSansLg, noteMonoSm } from '../../editorial/primitives/shared-styles';
+import { PinnedArtifact } from '../../editorial/workshop';
 import type { AboutPageData } from '../types';
 
 /**
@@ -125,12 +126,18 @@ const proseClassName = css({
 	fontFamily: 'sans',
 	fontSize: 'md',
 	lineHeight: '1.6',
-	color: 'text.muted',
+	// Issue #1266 vision review — the self-introduction is the page's
+	// own voice, not a caption; muted sank it into the raised plate
+	// in the dark appearance. Body copy reads in default ink.
+	color: 'text.default',
 });
 
 const asideLabelClassName = css({
 	...eyebrowMonoXs,
 	margin: '0',
+	// Issue #1266 vision review — same legibility floor as the index
+	// rows it introduces: `xs` read as dust beside the display name.
+	fontSize: 'sm',
 	letterSpacing: '0.08em',
 });
 
@@ -177,7 +184,15 @@ export function AboutHero({ identity }: { identity: AboutPageData['identity'] })
 					>
 						<p className={asideLabelClassName}>Narrative</p>
 						<div className={css({ marginBlockStart: '3' })}>
-							<NarrativeIndex />
+							{/* Issue #1266 vision review — the index is the
+							    page's table of contents; pinning it as a
+							    paper note carries the workshop vocabulary
+							    into the profile page AND puts the muted ink
+							    on paper, where `WORKSHOP_INK_REBINDS` keeps
+							    it readable in both appearances. */}
+							<PinnedArtifact fastener="tape" tilt={-1.4}>
+								<NarrativeIndex />
+							</PinnedArtifact>
 						</div>
 					</GridItem>
 				</Grid>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56">
+  <!-- Field-notes graph paper, light appearance (Issue #1266 proposal K).
+       Fine ruling every 8px, a heavier line every 40px (5x5 cells),
+       plus the notebook's red margin rule at x=8. Tile = 56px so the
+       margin repeats once per tile. -->
+  <g fill="none" stroke="#41506a" stroke-opacity="0.10">
+    <path d="M0.5 8.5H56M0.5 16.5H56M0.5 24.5H56M0.5 32.5H56M0.5 40.5H56M0.5 48.5H56M0.5 56.5H56"/>
+    <path d="M8.5 0.5V56M16.5 0.5V56M24.5 0.5V56M32.5 0.5V56M40.5 0.5V56M48.5 0.5V56M56.5 0.5V56"/>
+  </g>
+  <g fill="none" stroke="#41506a" stroke-opacity="0.20">
+    <path d="M0.5 40.5H56M40.5 0.5V56"/>
+  </g>
+  <path d="M6 0V56" stroke="#c2452d" stroke-opacity="0.35" stroke-width="1.5"/>
+</svg>

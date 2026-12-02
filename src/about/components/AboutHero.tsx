@@ -141,7 +141,7 @@ export function AboutHero({ identity }: { identity: AboutPageData['identity'] })
 		/* `tone="raised"` — the poster sits on a lifted plate so the
 		   first view reads as an object, not as more page ground. The
 		   monochrome ladder keeps the section tones honest (no hue). */
-		<PageSection rhythm="hero" tone="raised" labelledBy="about-hero-title">
+		<PageSection rhythm="hero" hero="statement" tone="raised" labelledBy="about-hero-title">
 			<Container>
 				<Grid template="12" gap="6" columnGap={{ base: '4', lg: '6' }}>
 					<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>

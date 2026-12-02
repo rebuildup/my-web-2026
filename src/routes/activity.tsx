@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { FieldLog } from '../editorial/field-notes';
 import { PublicNav } from '../editorial/nav';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
@@ -56,11 +57,11 @@ export const Route = createFileRoute('/activity')({
 function ActivityRoute() {
 	const model = Route.useLoaderData();
 	return (
-		<>
+		<FieldLog>
 			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
 			<ActivityPage model={model} />
-		</>
+		</FieldLog>
 	);
 }

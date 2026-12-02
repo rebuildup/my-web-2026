@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { CommissionPage } from '../contact/commission-page';
+import { FieldLog } from '../editorial/field-notes';
 import { PublicNav } from '../editorial/nav';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
@@ -58,11 +59,11 @@ export const Route = createFileRoute('/commission')({
 
 function CommissionRoute() {
 	return (
-		<>
+		<FieldLog>
 			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
 			<CommissionPage />
-		</>
+		</FieldLog>
 	);
 }

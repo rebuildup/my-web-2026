@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { css } from '../../styled-system/css';
 import { getContactChannels } from '../contact/load';
 import { ContactPage } from '../contact/page';
+import { FieldLog } from '../editorial/field-notes';
 import { PublicNav } from '../editorial/nav';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
@@ -78,7 +79,7 @@ export const Route = createFileRoute('/contact')({
 function ContactRoute() {
 	const { channels, empty, unverifiableCount, reactions, privacyNotice } = Route.useLoaderData();
 	return (
-		<>
+		<FieldLog>
 			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
@@ -92,6 +93,6 @@ function ContactRoute() {
 					<PrivacyNoticeCompact {...privacyNotice} bare />
 				</Container>
 			</div>
-		</>
+		</FieldLog>
 	);
 }

@@ -1,6 +1,7 @@
 import { createFileRoute, notFound } from '@tanstack/react-router';
 import { ABOUT_DATA } from '../../about/data';
 import { personFactsFromAbout } from '../../about/structured-data';
+import { FieldLog } from '../../editorial/field-notes';
 import { PublicNav } from '../../editorial/nav';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../../editorial/nav/Breadcrumbs.styles';
@@ -94,7 +95,7 @@ export const Route = createFileRoute('/portfolio/$slug')({
 function DetailRoute() {
 	const { project, adjacent } = Route.useLoaderData();
 	return (
-		<>
+		<FieldLog>
 			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
@@ -103,7 +104,7 @@ function DetailRoute() {
 				author={personFactsFromAbout(ABOUT_DATA)}
 			/>
 			<PortfolioDetail project={project} adjacent={adjacent} />
-		</>
+		</FieldLog>
 	);
 }
 

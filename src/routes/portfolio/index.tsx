@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
 import { useState } from 'react';
 import { z } from 'zod';
+import { FieldLog } from '../../editorial/field-notes';
 import { PublicNav } from '../../editorial/nav';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../../editorial/nav/Breadcrumbs.styles';
@@ -164,7 +165,7 @@ function PortfolioFacetView() {
 	};
 
 	return (
-		<>
+		<FieldLog>
 			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
@@ -191,7 +192,7 @@ function PortfolioFacetView() {
 			    route, so the notice goes at the foot of the page
 			    instead, where the reader finishes. */}
 			<PrivacyNoticeCompact {...privacyNotice} />
-		</>
+		</FieldLog>
 	);
 }
 

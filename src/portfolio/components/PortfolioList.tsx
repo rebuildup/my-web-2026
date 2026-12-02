@@ -1,9 +1,9 @@
 import { css } from '../../../styled-system/css';
+import { FieldHeading, FieldSection } from '../../editorial/field-notes';
 import { Button } from '../../editorial/primitives/Button';
 import { Grid, GridItem } from '../../editorial/primitives/Grid';
 import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
 import { PageSection } from '../../editorial/primitives/PageSection';
-import { SectionHeading } from '../../editorial/primitives/SectionHeading';
 import { SkipLink } from '../../editorial/primitives/SkipLink';
 import { ARROW_FORWARD_PATH } from '../../editorial/primitives/material-symbol-paths';
 import { bodySansMd, eyebrowSans, pageTitleFlush } from '../../editorial/primitives/shared-styles';
@@ -122,6 +122,21 @@ export function PortfolioList({
 							})}
 						>
 							<span className={css(eyebrowSans)}>Portfolio</span>
+							{/* Issue #1266 (proposal K) — the catalogue is the
+							    log's index page: the entry stamp names the
+							    chapter and plate before the h1. */}
+							<p
+								className={css({
+									margin: '0',
+									fontFamily: 'mono',
+									fontSize: 'xs',
+									letterSpacing: '0.1em',
+									textTransform: 'uppercase',
+									color: 'text.muted',
+								})}
+							>
+								Field log — CH.00 · catalogue index
+							</p>
 							<h1 id="portfolio-heading" className={css(pageTitleFlush)}>
 								主要な制作物 / Selected projects
 							</h1>
@@ -160,16 +175,17 @@ export function PortfolioList({
 					</div>
 				</PageSection>
 				{selectedWorks.length > 0 ? (
-					<PageSection id="portfolio-selected" label="selected works">
-						<SectionHeading
-							id="portfolio-selected-heading"
-							eyebrow="Selected"
-							title="選んだ作品"
-							titleEn="Selected works"
-							description="デザインから実装まで一人で通した制作物を厳選して展示しています。"
-						/>
+					<FieldSection
+						id="portfolio-selected"
+						labelledBy="portfolio-selected-heading"
+						eyebrow="CH.01 — Selected"
+						title="選んだ作品"
+						titleEn="Selected works"
+						description="デザインから実装まで一人で通した制作物を厳選して展示しています。"
+						fig="FIG.02"
+					>
 						<SelectedWorks works={selectedWorks} />
-					</PageSection>
+					</FieldSection>
 				) : null}
 				<PageSection id="portfolio-list" label="projects">
 					{allProjects.length === 0 ? (
@@ -213,12 +229,13 @@ export function PortfolioList({
 						// work still server-rendered, band exhibits
 						// marked `Selected`.
 						<>
-							<SectionHeading
+							<FieldHeading
 								id="portfolio-archive-heading"
-								eyebrow="Archive"
+								eyebrow="CH.02 — Archive"
 								title="作品アーカイブ"
 								titleEn="Archive"
 								description="公開している全作品を facet ごとにまとめた目録です。上の Selected works は厳選した展示、こちらは網羅のための索引です。"
+								fig="FIG.03"
 							/>
 							<PortfolioArchive projects={allProjects} selectedSlugs={selectedSlugs} />
 						</>
@@ -262,26 +279,25 @@ export function PortfolioList({
 				    shared rhythm's CTA band (site-concept-2026 §5); for a
 				    visitor who just browsed the works the honest next step
 				    is the commission surface, not another list. */}
-				<PageSection
+				<FieldSection
 					labelledBy="portfolio-closing-heading"
 					rhythm="closing"
 					tone="sunken"
 					separator
 					name="commission"
+					eyebrow="CH.03 — Commission"
+					title="制作の依頼"
+					titleEn="Commission"
+					description="Web 開発・アプリケーション開発・映像制作の依頼受付状況と、見積もりに必要な情報をまとめています。"
+					fig="FIG.04"
 				>
-					<SectionHeading
-						id="portfolio-closing-heading"
-						eyebrow="Commission"
-						title="制作の依頼"
-						titleEn="Commission"
-						description="Web 開発・アプリケーション開発・映像制作の依頼受付状況と、見積もりに必要な情報をまとめています。"
-					>
+					<div className={css({ marginBlockStart: '6' })}>
 						<Button as="a" href="/commission" variant="primary">
 							<span lang="ja">Commission を見る</span>
 							<MaterialSymbol d={ARROW_FORWARD_PATH} size={18} />
 						</Button>
-					</SectionHeading>
-				</PageSection>
+					</div>
+				</FieldSection>
 			</main>
 		</>
 	);

@@ -1,4 +1,5 @@
 import { css } from '../../../styled-system/css';
+import { FigStamp, MarginNote, Tape } from '../../editorial/field-notes';
 import { Badge } from '../../editorial/primitives/Badge';
 import { Container } from '../../editorial/primitives/Container';
 import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
@@ -203,6 +204,10 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 										· {FACET_LABEL[project.facets[0]]}
 									</span>
 								) : null}
+								{/* Issue #1266 (proposal K) — the detail page
+								    IS the specimen sheet: the margin note
+								    names what the sheet records. */}
+								<MarginNote flag="reference">標本シート — specimen sheet</MarginNote>
 							</div>
 							{/* Issue #1278 — the hero is media-led: the
 							    representative work takes the 8/12 column and
@@ -266,7 +271,26 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 										) : null}
 									</div>
 									<div className={css(vStackGap6)}>
-										{cover ? <PortfolioMediaFigure media={cover} loading="eager" /> : null}
+										{cover ? (
+											// Issue #1266 (proposal K) — the cover is the
+											// sheet's mounted print: tape on the corner,
+											// the FIG stamp pinned to the mat's foot.
+											<div className={css({ position: 'relative' })}>
+												<Tape position="top-left" rotate={-6} width="72px" />
+												<PortfolioMediaFigure media={cover} loading="eager" />
+												<span
+													className={css({
+														position: 'absolute',
+														bottom: '-14px',
+														right: '10px',
+														backgroundColor: 'note.paper',
+														paddingInline: '1',
+													})}
+												>
+													<FigStamp fig="FIG.01" />
+												</span>
+											</div>
+										) : null}
 										{video ? <PortfolioVideoFacade video={video} /> : null}
 									</div>
 								</Split>

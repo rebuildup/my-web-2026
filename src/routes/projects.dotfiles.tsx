@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { css } from '../../styled-system/css';
+import { FieldLog } from '../editorial/field-notes';
 import { PublicNav } from '../editorial/nav';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
@@ -61,7 +62,7 @@ export const Route = createFileRoute('/projects/dotfiles')({
 function ProjectsDotfilesRoute() {
 	const { view, reactions, privacyNotice } = Route.useLoaderData();
 	return (
-		<>
+		<FieldLog>
 			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
@@ -75,6 +76,6 @@ function ProjectsDotfilesRoute() {
 					<PrivacyNoticeCompact {...privacyNotice} bare />
 				</Container>
 			</div>
-		</>
+		</FieldLog>
 	);
 }

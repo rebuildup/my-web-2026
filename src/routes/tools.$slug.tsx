@@ -2,6 +2,7 @@ import { Link, createFileRoute, notFound } from '@tanstack/react-router';
 import { useCallback, useRef } from 'react';
 import type { HTMLAttributeReferrerPolicy, ReactNode } from 'react';
 import { css } from '../../styled-system/css';
+import { FieldLog } from '../editorial/field-notes';
 import { PublicNav } from '../editorial/nav';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
@@ -257,12 +258,16 @@ const frameArea = css({
 
 function ToolChrome({ children }: { children: ReactNode }) {
 	return (
-		<div className={toolColumn}>
+		// Issue #1266 (proposal K) — the placeholder states are pages of
+		// the same notebook, so they sit on the field-log ground. The
+		// iframe state never reaches here (owner decision #911: it owns
+		// the whole viewport and renders no chrome at all).
+		<FieldLog viewport={false} className={toolColumn}>
 			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
 			{children}
-		</div>
+		</FieldLog>
 	);
 }
 

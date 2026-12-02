@@ -931,6 +931,77 @@
 			"publication": "published",
 			"ownerConfirmation": "unconfirmed",
 			"externalHosts": []
+		},
+		{
+			"id": "field-notes-textures",
+			"kind": "image",
+			"title": "フィールドノーツ用テクスチャ SVG 一式（Issue #1266 proposal K）",
+			"summary": "観察帖（field notes）ビジュアル言語の生成グラフィック。grid-light/dark.svg（方眼紙）、grain.svg（紙の粒子）、stitch-light/dark.svg（綴じ目のステッチ）、tape-light/dark.svg（マスキングテープ）。全てこのリポジトリ内で手書きした SVG で、外部素材・フォント・画像を含まない。light/dark は prefers-color-scheme で切り替わる。",
+			"covers": ["public/v2/k/**"],
+			"publicPaths": [
+				"/v2/k/grid-light.svg",
+				"/v2/k/grid-dark.svg",
+				"/v2/k/grain.svg",
+				"/v2/k/stitch-light.svg",
+				"/v2/k/stitch-dark.svg",
+				"/v2/k/tape-light.svg",
+				"/v2/k/tape-dark.svg"
+			],
+			"origin": "repository-generated",
+			"rightsHolder": "rebuildup",
+			"license": {
+				"spdx": "MIT",
+				"redistribution": "bundled",
+				"attributionRequired": false,
+				"attributionText": null,
+				"attributionDeliveredAt": null,
+				"conditions": [
+					"生成元はリポジトリ内の SVG ソースのみで、外部素材・テキスト・画像を含まない。",
+					"タイムスタンプや乱数を含まず、内容はソースそのもの。"
+				]
+			},
+			"verification": {
+				"method": "repository-evidence",
+				"checkedOn": "2026-11-24",
+				"note": "ファイルは src/editorial/field-notes/ のコンポーネントから /v2/k/ パスで直接参照され、内容は SVG マークアップとしてレビュー可能。"
+			},
+			"evidence": [
+				{
+					"kind": "repository-file",
+					"path": "LICENSE",
+					"sha256": "5b250fafdf2626580f8669360151dd1ab0f7712398452393751e684da3978e6d"
+				},
+				{
+					"kind": "repository-file",
+					"path": "public/v2/k/grid-light.svg"
+				},
+				{
+					"kind": "repository-file",
+					"path": "public/v2/k/grid-dark.svg"
+				},
+				{
+					"kind": "repository-file",
+					"path": "public/v2/k/grain.svg"
+				},
+				{
+					"kind": "repository-file",
+					"path": "public/v2/k/stitch-light.svg"
+				},
+				{
+					"kind": "repository-file",
+					"path": "public/v2/k/stitch-dark.svg"
+				},
+				{
+					"kind": "repository-file",
+					"path": "public/v2/k/tape-light.svg"
+				},
+				{
+					"kind": "repository-file",
+					"path": "public/v2/k/tape-dark.svg"
+				}
+			],
+			"publication": "published",
+			"externalHosts": []
 		}
 	]
 }

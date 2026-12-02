@@ -129,7 +129,7 @@ export function NowHero({
 }: NowHeroProps) {
 	const hasFocus = focus.length > 0;
 	return (
-		<PageSection rhythm="hero" labelledBy="now-hero-title">
+		<PageSection rhythm="hero" hero="statement" labelledBy="now-hero-title">
 			<Container>
 				<Grid template="12" gap="6" columnGap={{ base: '4', lg: '6' }}>
 					<GridItem span={{ base: 12, lg: hasFocus ? 4 : 8 }} className={css({ minWidth: '0' })}>

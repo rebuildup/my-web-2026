@@ -1,5 +1,6 @@
 import { Link, createFileRoute } from '@tanstack/react-router';
 import { css } from '../../styled-system/css';
+import { FieldLog, FieldSection } from '../editorial/field-notes';
 import { PublicNav } from '../editorial/nav';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
@@ -9,7 +10,6 @@ import { listResetClassName } from '../editorial/primitives/Flow';
 import { Grid } from '../editorial/primitives/Grid';
 import { MaterialSymbol } from '../editorial/primitives/MaterialSymbol';
 import { PageSection } from '../editorial/primitives/PageSection';
-import { SectionHeading } from '../editorial/primitives/SectionHeading';
 import { OPEN_IN_NEW_PATH } from '../editorial/primitives/material-symbol-paths';
 import {
 	CALCULATE_PATH,
@@ -502,7 +502,7 @@ function ToolPreviewBand({
 function ToolsIndexRoute() {
 	const { available, planned, reactions, privacyNotice } = Route.useLoaderData();
 	return (
-		<>
+		<FieldLog>
 			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
@@ -517,7 +517,7 @@ function ToolsIndexRoute() {
 			    Tools that HAVE a committed capture (an image may never
 			    be faked), so a Tool without a preview simply does not
 			    appear here — its card below still does. */}
-			<PageSection rhythm="hero" labelledBy="tools-hero-title">
+			<PageSection rhythm="hero" hero="statement" labelledBy="tools-hero-title">
 				<p className={css(noteMonoSm)}>Tools</p>
 				<h1 id="tools-hero-title" className={css({ ...pageTitleFlush, marginBlockStart: '4' })}>
 					ツール
@@ -537,13 +537,13 @@ function ToolsIndexRoute() {
 				</PageSection>
 			) : null}
 			{available.length > 0 ? (
-				<PageSection labelledBy="tools-available-heading">
-					<SectionHeading
-						id="tools-available-heading"
-						description="このページから開けます。カードを選ぶとツールが開きます。"
-						eyebrow="01 — Available"
-						title="使えるツール"
-					/>
+				<FieldSection
+					labelledBy="tools-available-heading"
+					eyebrow="CH.01 — Available"
+					title="使えるツール"
+					description="このページから開けます。カードを選ぶとツールが開きます。"
+					fig="FIG.02"
+				>
 					<Grid
 						as="ul"
 						columns={2}
@@ -556,16 +556,16 @@ function ToolsIndexRoute() {
 							<ToolCard key={tool.slug} tool={tool} />
 						))}
 					</Grid>
-				</PageSection>
+				</FieldSection>
 			) : null}
 			{planned.length > 0 ? (
-				<PageSection labelledBy="tools-planned-heading">
-					<SectionHeading
-						id="tools-planned-heading"
-						description="公開に向けて準備しているツールです。開けるようになるまで、分かっている内容だけを載せています。"
-						eyebrow="02 — Planned"
-						title="準備中"
-					/>
+				<FieldSection
+					labelledBy="tools-planned-heading"
+					eyebrow="CH.02 — Planned"
+					title="準備中"
+					description="公開に向けて準備しているツールです。開けるようになるまで、分かっている内容だけを載せています。"
+					fig="FIG.03"
+				>
 					<Grid
 						as="ul"
 						columns={2}
@@ -578,7 +578,7 @@ function ToolsIndexRoute() {
 							<PlannedToolItem key={tool.slug} tool={tool} />
 						))}
 					</Grid>
-				</PageSection>
+				</FieldSection>
 			) : null}
 			<ReactionsWidget data={reactions} />
 			{/* Issue #1298 — the legal pointer is page chrome, not a
@@ -590,7 +590,7 @@ function ToolsIndexRoute() {
 					<PrivacyNoticeCompact {...privacyNotice} bare />
 				</Container>
 			</div>
-		</>
+		</FieldLog>
 	);
 }
 

@@ -304,3 +304,13 @@
 	border-color: var(--proposal-accent);
 	transform: translateX(2px);
 }
+
+/* Depth — on desktop the festival glow stays fixed behind the poster,
+   like sky over the grounds while the stalls scroll past. */
+
+@media (min-width: 1024px) {
+	[data-proposal="festival-grounds"] section[data-rhythm="hero"],
+	[data-proposal="festival-grounds"] section[data-hero] {
+		background-attachment: fixed;
+	}
+}

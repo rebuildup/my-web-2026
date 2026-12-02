@@ -119,3 +119,19 @@ Goal を親の #1266 に接続し、実行側が必要に応じ子 Issue / Spec 
 - 適用スキル: aude-skills v0.14.1（goal / delivery / design-refinement）と design-skills v0.7.1 の最新正式版を実行時に確認して適用する。skills-lock.json の記録済み SHA を基準にし、上流更新は互換性を調査してから導入する。
 - **視覚入力可能なエージェントを制作・批評ループに組み込む**。スクリーンショットを直接観察できない実行エージェントは、視覚批評の合格判定を行わない（§7 の禁止事項どおり）。制作側は静的・構造的証拠を揃え、批評側が実画像を観察して欠陥を差し戻す往復を工程に含める。
 - AC-03 の素材加工・新規作画・合成は owner 判断待ちの項目ではなく、§3 の必須要件として各案に実施する。
+
+## 10. v2 制作の開始記録（2026-12-02）
+
+### 10.1 ブランチ・worktree 構成
+
+- 旧 worktree（1266d/e/f/g/h/i）は外部要因で削除済み。全 proposal branch は origin に push 済みで保全。
+- v2 の3案を `1266v3`（Round-45c baseline, `98747619`）から新規 branch として作成: `1266-proposal-j`（SCREENING ROOM）, `1266-proposal-k`（FIELD NOTES）, `1266-proposal-l`（WORKSHOP FLOOR）。worktree: `my-web-2026-1266{j,k,l}`。
+- 各 branch に `docs/visual/proposals/<name>/concept.md` を commit（`2a5f44e8` / `d8cc2e2d` / `e13aa031`）。制作 blueprint は `docs/visual/proposals-v2-blueprint-2026.md`（commit `bed973c2`）。
+- 制作は3つの並列 subagent に委譲（役割分担の見直し: 私=統合・検証・Git記録、subagent=各案の実装）。各案は route composition の新規実装を行い、CSS skin 方式は取らない。
+
+### 10.2 視覚批評ループの確立
+
+- §9.2 の「視覚入力可能なエージェント」は **ローカルの `codex exec -i <image>`** で実現可能と確認。既存の Codex 認証を使用し、追加課金・モデル枠を必要としない（§7 の制約に適合）。
+- `devin --model` の他モデルは全て Pro ゲートで利用不可、`claude` CLI は課金不備、画像入力可能な他のローカル経路なし — codex exec が唯一の視覚批評経路。
+- 動作確認済み: `/Users/rebui/work/my-web-2026/.tmp/v2/vision-review.sh <image> [context]` が構造化された日本語批評（概要/明白な欠陥/意図整合/PASS-FIX-FAIL 判定）を返すことを実画像で検証。
+- 今後の工程: 各案の実装 → キャプチャ → codex exec による視覚批評 → 欠陥差し戻し → 修正、のループを制作工程に組み込む。

@@ -8,6 +8,8 @@ import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
 import { Container } from '../editorial/primitives/Container';
 import { SectionHeading } from '../editorial/primitives/SectionHeading';
 import { focusRing, linkAccent } from '../editorial/primitives/shared-styles';
+import { MeltyFigure, PinnedArtifact } from '../editorial/workshop';
+import { workshopTextures } from '../editorial/workshop/textures';
 import type {
 	AcceptedToolMessage,
 	EmbedViolation,
@@ -234,6 +236,15 @@ const toolColumn = css({
 	display: 'flex',
 	flexDirection: 'column',
 	minHeight: '100dvh',
+	position: 'relative',
+	// Issue #1266 (Proposal L) — every state that reaches this column is
+	// a placeholder (404 / host_disabled / blocked): the embeddable
+	// shell never comes through `ToolChrome` (owner decision #911), so
+	// the pale workbench is only ever the surface a visitor sees when
+	// NO Tool is running. The ticket pinned on it carries the copy.
+	backgroundColor: 'workshop.benchPale',
+	backgroundImage: workshopTextures.woodPale,
+	backgroundSize: '240px 120px',
 });
 
 /**
@@ -262,6 +273,22 @@ function ToolChrome({ children }: { children: ReactNode }) {
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
 			{children}
+			{/* Issue #1266 — Melty keeps watch over the bench corner on
+			    the placeholder surfaces. Decorative (`aria-hidden`
+			    inside the figure), desktop-only so it never crowds the
+			    job ticket on a phone. */}
+			<div
+				aria-hidden="true"
+				className={css({
+					position: 'absolute',
+					bottom: '20px',
+					right: '20px',
+					display: { base: 'none', lg: 'block' },
+					pointerEvents: 'none',
+				})}
+			>
+				<MeltyFigure pose="break" size={72} />
+			</div>
 		</div>
 	);
 }
@@ -291,30 +318,36 @@ function ToolNotFound() {
 						paddingBlock: { base: '16', lg: '32' },
 					})}
 				>
-					<SectionHeading
-						eyebrow="404"
-						title="ツールが見つかりません / Tool not found"
-						description={
-							<>
-								指定されたツールは Tool Registry に見つかりませんでした。
-								<br />
-								The requested Tool is not in the Tool Registry. It may be a typo, or the Tool may be{' '}
-								<code>host_disabled</code> until its upstream repo adds a standalone build path.
-							</>
-						}
-					/>
-					<p
-						className={css({
-							marginBlockStart: '8',
-							fontFamily: 'sans',
-							fontSize: 'md',
-							color: 'text.default',
-						})}
-					>
-						<a href="/tools" className={css(linkAccent)}>
-							ツール一覧に戻る / Back to the Tool list
-						</a>
-					</p>
+					{/* Issue #1266 — the 404 is a job ticket pinned to
+					    the bench: same copy, same link, paper instead
+					    of bare column. */}
+					<PinnedArtifact fastener="pin" tone="paper" tilt={-0.6}>
+						<SectionHeading
+							eyebrow="404"
+							title="ツールが見つかりません / Tool not found"
+							description={
+								<>
+									指定されたツールは Tool Registry に見つかりませんでした。
+									<br />
+									The requested Tool is not in the Tool Registry. It may be a typo, or the Tool may
+									be <code>host_disabled</code> until its upstream repo adds a standalone build
+									path.
+								</>
+							}
+						/>
+						<p
+							className={css({
+								marginBlockStart: '8',
+								fontFamily: 'sans',
+								fontSize: 'md',
+								color: 'text.default',
+							})}
+						>
+							<a href="/tools" className={css(linkAccent)}>
+								ツール一覧に戻る / Back to the Tool list
+							</a>
+						</p>
+					</PinnedArtifact>
 				</div>
 			</Container>
 		</ToolChrome>
@@ -517,49 +550,53 @@ function BlockedPlaceholder({
 						maxWidth: '720px',
 					})}
 				>
-					<SectionHeading
-						eyebrow="Blocked by embed policy"
-						title={tool.display_name}
-						description={
-							<>
-								この Tool はホストの埋め込みポリシー（referrerPolicy / origin 契約）または
-								第三者通信の契約に違反するため、iframe は描画されません。
-								<br />
-								This Tool is not embedded: its registry entry violates the host embed policy or the
-								third-party contact contract, so the host renders no iframe. The violations are
-								listed below.
-							</>
-						}
-					/>
-					<ul
-						data-tool-policy-violations
-						className={css({
-							marginBlockStart: '12',
-							paddingInlineStart: '20',
-							fontFamily: 'mono',
-							fontSize: 'sm',
-							color: 'text.muted',
-							listStyleType: 'disc',
-						})}
-					>
-						{allViolations.map((v) => (
-							<li key={`${v.code}-${v.message}`} data-violation-code={v.code}>
-								<code>{v.code}</code> — {v.message}
-							</li>
-						))}
-					</ul>
-					<p
-						className={css({
-							marginBlockStart: '16',
-							fontFamily: 'sans',
-							fontSize: 'md',
-							color: 'text.default',
-						})}
-					>
-						<Link to="/tools" className={css(linkAccent)}>
-							ツール一覧に戻る / Back to the Tool list
-						</Link>
-					</p>
+					{/* Issue #1266 — the blocked notice is pinned to the
+					    bench like a violation tag on the tool's hook. */}
+					<PinnedArtifact fastener="tape" tone="paperShade" tilt={0.8}>
+						<SectionHeading
+							eyebrow="Blocked by embed policy"
+							title={tool.display_name}
+							description={
+								<>
+									この Tool はホストの埋め込みポリシー（referrerPolicy / origin 契約）または
+									第三者通信の契約に違反するため、iframe は描画されません。
+									<br />
+									This Tool is not embedded: its registry entry violates the host embed policy or
+									the third-party contact contract, so the host renders no iframe. The violations
+									are listed below.
+								</>
+							}
+						/>
+						<ul
+							data-tool-policy-violations
+							className={css({
+								marginBlockStart: '12',
+								paddingInlineStart: '20',
+								fontFamily: 'mono',
+								fontSize: 'sm',
+								color: 'text.muted',
+								listStyleType: 'disc',
+							})}
+						>
+							{allViolations.map((v) => (
+								<li key={`${v.code}-${v.message}`} data-violation-code={v.code}>
+									<code>{v.code}</code> — {v.message}
+								</li>
+							))}
+						</ul>
+						<p
+							className={css({
+								marginBlockStart: '16',
+								fontFamily: 'sans',
+								fontSize: 'md',
+								color: 'text.default',
+							})}
+						>
+							<Link to="/tools" className={css(linkAccent)}>
+								ツール一覧に戻る / Back to the Tool list
+							</Link>
+						</p>
+					</PinnedArtifact>
 				</div>
 			</Container>
 		</ToolChrome>
@@ -596,23 +633,27 @@ function DisabledPlaceholder({ tool }: { tool: DisabledToolView }) {
 						maxWidth: '720px',
 					})}
 				>
-					<SectionHeading
-						eyebrow="Coming soon"
-						title={tool.display_name}
-						description={tool.description_ja}
-					/>
-					<p
-						className={css({
-							marginBlockStart: '8',
-							fontFamily: 'sans',
-							fontSize: 'md',
-							color: 'text.default',
-						})}
-					>
-						<Link to="/tools" className={css(linkAccent)}>
-							ツール一覧に戻る / Back to the Tool list
-						</Link>
-					</p>
+					{/* Issue #1266 — the "coming soon" tag is pinned where
+					    the tool will hang: same heading, same back-link. */}
+					<PinnedArtifact fastener="tape" tone="paper" tilt={-0.8}>
+						<SectionHeading
+							eyebrow="Coming soon"
+							title={tool.display_name}
+							description={tool.description_ja}
+						/>
+						<p
+							className={css({
+								marginBlockStart: '8',
+								fontFamily: 'sans',
+								fontSize: 'md',
+								color: 'text.default',
+							})}
+						>
+							<Link to="/tools" className={css(linkAccent)}>
+								ツール一覧に戻る / Back to the Tool list
+							</Link>
+						</p>
+					</PinnedArtifact>
 				</div>
 			</Container>
 		</ToolChrome>

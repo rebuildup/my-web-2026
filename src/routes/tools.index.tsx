@@ -36,6 +36,15 @@ import {
 	noteSansMdPlain,
 	pageTitleFlush,
 } from '../editorial/primitives/shared-styles';
+import {
+	Corkboard,
+	MeltyFigure,
+	PegboardPanel,
+	PinnedArtifact,
+	Shelf,
+	Tape,
+} from '../editorial/workshop';
+import { workshopTextures } from '../editorial/workshop/textures';
 import { PrivacyNoticeCompact } from '../home/privacy-notice-compact';
 import { getCompactPrivacyNotice } from '../home/privacy/load';
 import { getHomeReactions } from '../home/public';
@@ -442,59 +451,78 @@ function ToolPreviewBand({
 	return (
 		<div className={css({ marginBlockStart: '10' })}>
 			<p className={css({ ...noteMonoSm, margin: '0' })}>Previews</p>
-			<Grid
-				as="ul"
-				columns={3}
-				gap="4"
-				aria-label="ツールのプレビュー"
-				className={listResetClassName}
-			>
-				{items.map(({ tool, preview }) => (
-					<li key={tool.slug} className={css(gridMin)}>
-						<Link
-							to="/tools/$slug"
-							params={{ slug: tool.slug }}
-							className={css({
-								display: 'flex',
-								flexDirection: 'column',
-								gap: '2',
-								minWidth: '0',
-								color: 'inherit',
-								textDecoration: 'none',
-								borderRadius: 'sm',
-								_focusVisible: {
-									outline: '2px solid {colors.border.focus}',
-									outlineOffset: '4px',
-								},
-							})}
-						>
-							<img
-								alt=""
-								className={previewImage}
-								decoding="async"
-								height={preview.height}
-								loading="eager"
-								src={preview.src}
-								width={preview.width}
-							/>
-							<span
+			{/* Issue #1266 — the preview wall is the corkboard: every
+			    captured screen is a print pinned up, each in its own
+			    taped polaroid frame. */}
+			<Corkboard className={css({ marginBlockStart: '4' })}>
+				<Grid
+					as="ul"
+					columns={3}
+					gap="4"
+					aria-label="ツールのプレビュー"
+					className={listResetClassName}
+				>
+					{items.map(({ tool, preview }) => (
+						<li key={tool.slug} className={css(gridMin)}>
+							<Link
+								to="/tools/$slug"
+								params={{ slug: tool.slug }}
 								className={css({
-									fontFamily: 'mono',
-									fontSize: 'xs',
-									letterSpacing: '0.04em',
-									color: 'text.muted',
-									textDecoration: 'underline',
-									textDecorationColor: 'transparent',
-									textUnderlineOffset: '0.18em',
-									_hover: { color: 'text.default', textDecorationColor: 'currentColor' },
+									display: 'flex',
+									flexDirection: 'column',
+									gap: '2',
+									minWidth: '0',
+									color: 'inherit',
+									textDecoration: 'none',
+									borderRadius: 'sm',
+									_focusVisible: {
+										outline: '2px solid {colors.border.focus}',
+										outlineOffset: '4px',
+									},
 								})}
 							>
-								{tool.display_name}
-							</span>
-						</Link>
-					</li>
-				))}
-			</Grid>
+								<span className={previewPrint}>
+									<Tape edge="top-left" />
+									<img
+										alt=""
+										className={previewImage}
+										decoding="async"
+										height={preview.height}
+										loading="eager"
+										src={preview.src}
+										width={preview.width}
+									/>
+								</span>
+								<span
+									className={css({
+										fontFamily: 'mono',
+										fontSize: 'xs',
+										letterSpacing: '0.04em',
+										color: 'text.muted',
+										textDecoration: 'underline',
+										textDecorationColor: 'transparent',
+										textUnderlineOffset: '0.18em',
+										_hover: { color: 'text.default', textDecorationColor: 'currentColor' },
+									})}
+								>
+									{tool.display_name}
+								</span>
+							</Link>
+						</li>
+					))}
+				</Grid>
+				<div
+					aria-hidden="true"
+					className={css({
+						position: 'absolute',
+						bottom: '10px',
+						right: '12px',
+						display: { base: 'none', lg: 'block' },
+					})}
+				>
+					<MeltyFigure pose="patrol" size={64} />
+				</div>
+			</Corkboard>
 		</div>
 	);
 }
@@ -517,7 +545,20 @@ function ToolsIndexRoute() {
 			    Tools that HAVE a committed capture (an image may never
 			    be faked), so a Tool without a preview simply does not
 			    appear here — its card below still does. */}
-			<PageSection rhythm="hero" labelledBy="tools-hero-title">
+			<PageSection
+				rhythm="hero"
+				labelledBy="tools-hero-title"
+				// Issue #1266 (Proposal L) — the toolbox wall: the
+				// catalogue's front page is the pegboard the tools
+				// hang on, so the entry section wears the same
+				// perforated panel the planned-tools section below
+				// uses for its waiting stock.
+				className={css({
+					backgroundColor: 'workshop.benchPale',
+					backgroundImage: workshopTextures.pegboard,
+					backgroundSize: '96px 96px',
+				})}
+			>
 				<p className={css(noteMonoSm)}>Tools</p>
 				<h1 id="tools-hero-title" className={css({ ...pageTitleFlush, marginBlockStart: '4' })}>
 					ツール
@@ -527,7 +568,12 @@ function ToolsIndexRoute() {
 					repository で開発し、同じ origin から配信しています。
 				</p>
 				<div className={css({ marginBlockStart: '8', maxWidth: '20rem' })}>
-					<ToolCounts available={available} planned={planned} />
+					{/* Issue #1266 — the inventory count is the work
+					    order clipped to the bench: same numbers, now a
+					    job ticket. */}
+					<PinnedArtifact fastener="clip" tone="paper" tilt={-0.8}>
+						<ToolCounts available={available} planned={planned} />
+					</PinnedArtifact>
 				</div>
 				<ToolPreviewBand available={available} />
 			</PageSection>
@@ -544,18 +590,22 @@ function ToolsIndexRoute() {
 						eyebrow="01 — Available"
 						title="使えるツール"
 					/>
-					<Grid
-						as="ul"
-						columns={2}
-						columnGap="6"
-						rowGap="10"
-						equalRows
-						className={listResetClassName}
-					>
-						{available.map((tool) => (
-							<ToolCard key={tool.slug} tool={tool} />
-						))}
-					</Grid>
+					{/* Issue #1266 — the usable tools lie on the bench:
+					    the card grid rests on a shelf plank. */}
+					<Shelf className={css({ marginBlockStart: '6' })}>
+						<Grid
+							as="ul"
+							columns={2}
+							columnGap="6"
+							rowGap="10"
+							equalRows
+							className={listResetClassName}
+						>
+							{available.map((tool) => (
+								<ToolCard key={tool.slug} tool={tool} />
+							))}
+						</Grid>
+					</Shelf>
 				</PageSection>
 			) : null}
 			{planned.length > 0 ? (
@@ -566,18 +616,23 @@ function ToolsIndexRoute() {
 						eyebrow="02 — Planned"
 						title="準備中"
 					/>
-					<Grid
-						as="ul"
-						columns={2}
-						columnGap="6"
-						rowGap="6"
-						equalRows
-						className={listResetClassName}
-					>
-						{planned.map((tool) => (
-							<PlannedToolItem key={tool.slug} tool={tool} />
-						))}
-					</Grid>
+					{/* Issue #1266 — the waiting stock hangs on the
+					    same pegboard the hero wears: planned Tools are
+					    the ones still on the hook. */}
+					<PegboardPanel className={css({ marginBlockStart: '6' })}>
+						<Grid
+							as="ul"
+							columns={2}
+							columnGap="6"
+							rowGap="6"
+							equalRows
+							className={listResetClassName}
+						>
+							{planned.map((tool) => (
+								<PlannedToolItem key={tool.slug} tool={tool} />
+							))}
+						</Grid>
+					</PegboardPanel>
 				</PageSection>
 			) : null}
 			<ReactionsWidget data={reactions} />
@@ -667,6 +722,22 @@ const previewImage = css({
 	height: 'auto',
 	borderRadius: '6px',
 	backgroundColor: 'bg.subtle',
+});
+
+/**
+ * Issue #1266 — the polaroid frame a preview print sits in: paper
+ * mat, soft cast shadow, a tape strip on the top corner (the `Tape`
+ * is `aria-hidden`, so the link's accessible name is unchanged —
+ * still exactly the Tool's name). `position: relative` anchors the
+ * tape to the frame, not the corkboard.
+ */
+const previewPrint = css({
+	position: 'relative',
+	display: 'block',
+	backgroundColor: 'workshop.paper',
+	padding: '2',
+	borderRadius: '2px',
+	boxShadow: '0 8px 18px rgba(11, 16, 32, 0.22)',
 });
 
 const titleRow = css({

@@ -1,7 +1,16 @@
 # #1266 — D/E/F 比較ギャラリー
 
 各案の first-view / full-page キャプチャとスクロール動画（Desktop 1440・Mobile 390 × Light/Dark）。
-full-page は縦長ページを分割（`-partN`）。manifest: `evidence.md`。
+full-page は縦長ページを分割（`-partN`）。動画は実ページのスクロール録画。
+baseline `1266v3` (`60f4018d`) の同条件比較は `1266-design-captures` ブランチの `img/proposals/baseline-1266v3/`（DSF2 / reduced-motion / consent denied 条件、manifest.json あり）。本ギャラリーの候補撮影は DSF1 / 通常モーション / 初回訪問状態のため、厳密な同条件比較には条件差の考慮が必要。
+
+## baseline-1266v3
+
+| desktop light | desktop dark | mobile light | mobile dark |
+| --- | --- | --- | --- |
+| [sheet](https://github.com/rebuildup/my-web-2026/raw/1266-design-captures/img/proposals/baseline-1266v3/contact-sheet-desktop-light.webp) | [sheet](https://github.com/rebuildup/my-web-2026/raw/1266-design-captures/img/proposals/baseline-1266v3/contact-sheet-desktop-dark.webp) | [sheet](https://github.com/rebuildup/my-web-2026/raw/1266-design-captures/img/proposals/baseline-1266v3/contact-sheet-mobile-light.webp) | [sheet](https://github.com/rebuildup/my-web-2026/raw/1266-design-captures/img/proposals/baseline-1266v3/contact-sheet-mobile-dark.webp) |
+
+first-view / shots 一式: https://github.com/rebuildup/my-web-2026/raw/1266-design-captures/img/proposals/baseline-1266v3/
 
 ## D — screening-room (`1266-proposal-d`)
 

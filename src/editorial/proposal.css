@@ -4,6 +4,8 @@
 
 [data-proposal="festival-grounds"] {
 	--proposal-accent: #f59e0b;
+	--proposal-on-accent: #33200a;
+	--proposal-index-ink: #6d4a1d;
 	--proposal-ink: #2b1d12;
 	--proposal-muted: #6d5638;
 	--proposal-canvas: #f7ead2;
@@ -45,7 +47,7 @@
 	--colors-mono-ink-on-colour-inverse: #ffe8bd;
 
 	--colors-accent-surface: var(--proposal-subtle);
-	--colors-accent-interactive: var(--proposal-rule);
+	--colors-accent-interactive: var(--proposal-index-ink);
 	background-color: var(--proposal-canvas);
 }
 
@@ -61,6 +63,7 @@
 		--proposal-rule: #a76b32;
 		--proposal-inverse: #ffd98f;
 		--proposal-inverse-ink: #241407;
+		--proposal-index-ink: #d9a05b;
 		--colors-mono-surface-disabled: #342619;
 		--colors-mono-ink-muted: #9d7c52;
 		--colors-mono-ink-disabled: #6f5638;
@@ -150,7 +153,7 @@
 }
 
 [data-proposal="festival-grounds"] footer > div > div:first-child span[aria-hidden="true"]:last-of-type {
-	color: var(--proposal-accent);
+	color: var(--proposal-index-ink);
 }
 
 [data-proposal="festival-grounds"] a:focus-visible,
@@ -180,8 +183,12 @@
 
 [data-proposal="festival-grounds"] [data-proposal-nav] [aria-current="page"] {
 	background: var(--proposal-accent);
-	border-color: var(--proposal-ink);
-	color: var(--proposal-ink);
+	border-color: var(--proposal-on-accent);
+	color: var(--proposal-on-accent);
+}
+
+[data-proposal="festival-grounds"] [data-proposal-nav] [aria-current="page"] :is(span, a) {
+	color: var(--proposal-on-accent);
 }
 
 [data-proposal="festival-grounds"] section[data-rhythm="hero"] [data-page-section-content] {
@@ -217,18 +224,26 @@
 
 [data-proposal="festival-grounds"] [data-section-heading="spread"] [data-heading-part="cluster"] {
 	background: var(--proposal-accent);
-	color: var(--proposal-ink);
+	color: var(--proposal-on-accent);
 	padding: clamp(0.75rem, 2vw, 1.25rem);
 	border-radius: 0.75rem;
 	box-shadow: 4px 4px 0 var(--proposal-rule);
 	transform: rotate(-1deg);
 }
 
+[data-proposal="festival-grounds"] [data-section-heading="spread"] [data-heading-part="cluster"] :is(h1, h2, h3, h4, p, span, a, li, strong, em) {
+	color: var(--proposal-on-accent);
+}
+
 [data-proposal="festival-grounds"] [data-panel] {
 	border: 2px solid var(--proposal-rule);
 	border-radius: 1rem;
-	background: var(--proposal-raised);
 	box-shadow: 4px 4px 0 var(--proposal-line);
+}
+
+[data-proposal="festival-grounds"] [data-panel-variant="surface"],
+[data-proposal="festival-grounds"] [data-panel-variant="subtle"] {
+	background: var(--proposal-raised);
 }
 
 [data-proposal="festival-grounds"] [data-panel-variant="inverse"] {
@@ -256,7 +271,7 @@
 }
 
 [data-proposal="festival-grounds"] [data-index-number] {
-	color: var(--proposal-rule);
+	color: var(--proposal-index-ink);
 	font-weight: 700;
 }
 
@@ -276,7 +291,7 @@
 	font-weight: 700;
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
-	color: var(--proposal-rule);
+	color: var(--proposal-index-ink);
 }
 
 /* Motion — festival-grounds gives stalls a fairground response: booths
@@ -340,4 +355,15 @@
 
 [data-proposal="festival-grounds"] [data-testid="pet-companion"] {
 	filter: saturate(1.18) drop-shadow(0 8px 14px color-mix(in srgb, var(--proposal-accent) 34%, transparent));
+}
+
+/* Field-tone surfaces keep their measured on-colour ink pairing. */
+
+[data-proposal="festival-grounds"] [data-panel-variant^="field"] [data-record-row],
+[data-proposal="festival-grounds"] [data-panel-variant^="field"] [data-index-row],
+[data-proposal="festival-grounds"] [data-panel-variant^="field"] [data-media-frame],
+[data-proposal="festival-grounds"] section[data-tone^="field"] [data-record-row],
+[data-proposal="festival-grounds"] section[data-tone^="field"] [data-index-row],
+[data-proposal="festival-grounds"] section[data-tone^="field"] [data-media-frame] {
+	background: transparent;
 }

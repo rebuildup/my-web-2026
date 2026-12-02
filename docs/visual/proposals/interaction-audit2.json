@@ -1,0 +1,1239 @@
+{
+  "g": {
+    "index:desktop": {
+      "focusOrder": [
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "本文へスキップ",
+          "href": "#main",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": false
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "rebuildup",
+          "href": "/",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "Tools",
+          "href": "/tools",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "Portfolio",
+          "href": "/portfolio",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "About",
+          "href": "/about",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "About me",
+          "href": "/about",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "Portfolio",
+          "href": "/portfolio",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "宇部高専祭ウェブサイト20252025-11-08",
+          "href": "/portfolio/kosen-fes-2025",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "MultiSlicer2025-05-02 — Plugin developer",
+          "href": "/portfolio/multislicer",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "my-web-20261767225600000",
+          "href": "/portfolio/my-web-2026",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "サイト案内",
+          "href": "#explore",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "現在地",
+          "href": "#current",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        }
+      ],
+      "transition": {
+        "from": "/",
+        "to": "/tools",
+        "landed": "/tools",
+        "ms": 887,
+        "proposal": "specimen-archive",
+        "scrollY": 0
+      }
+    },
+    "about:desktop": {
+      "focusOrder": [
+        {
+          "tag": "a",
+          "role": null,
+          "label": "samuido — Home",
+          "text": "samuido",
+          "href": "/",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": "ホーム / Home",
+          "text": "ホーム",
+          "href": "/",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": "ポートフォリオ / Portfolio",
+          "text": "ポートフォリオ",
+          "href": "/portfolio",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": "ツール / Tools",
+          "text": "ツール",
+          "href": "/tools",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": "自己紹介 / About",
+          "text": "自己紹介",
+          "href": "/about",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": "お問い合わせ / Contact",
+          "text": "お問い合わせ",
+          "href": "/contact",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": "デザインシステム / Design system",
+          "text": "デザインシステム",
+          "href": "/design-system",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": "ホーム",
+          "text": "ホーム",
+          "href": "/",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "本文へスキップ",
+          "href": "#about-main",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": false
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "identity",
+          "href": "#about-section-identity",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "interests",
+          "href": "#about-section-interests",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "skills",
+          "href": "#about-section-skills",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        }
+      ],
+      "transition": {
+        "from": "/about",
+        "to": "/",
+        "landed": "/",
+        "ms": 1038,
+        "proposal": "specimen-archive",
+        "scrollY": 0
+      }
+    },
+    "portfolio:desktop": {
+      "focusOrder": [
+        {
+          "tag": "a",
+          "role": null,
+          "label": "samuido — Home",
+          "text": "samuido",
+          "href": "/",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": "ホーム / Home",
+          "text": "ホーム",
+          "href": "/",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": "ポートフォリオ / Portfolio",
+          "text": "ポートフォリオ",
+          "href": "/portfolio",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": "ツール / Tools",
+          "text": "ツール",
+          "href": "/tools",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": "自己紹介 / About",
+          "text": "自己紹介",
+          "href": "/about",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": "お問い合わせ / Contact",
+          "text": "お問い合わせ",
+          "href": "/contact",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": "デザインシステム / Design system",
+          "text": "デザインシステム",
+          "href": "/design-system",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": "ホーム",
+          "text": "ホーム",
+          "href": "/",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "label": null,
+          "text": "🫠1",
+          "href": null,
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "label": null,
+          "text": "+リアクションを追加",
+          "href": null,
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "本文へスキップ",
+          "href": "#portfolio-list",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": false
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "",
+          "href": "/portfolio/kosen-fes-2025",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        }
+      ],
+      "transition": {
+        "from": "/portfolio",
+        "to": "/",
+        "landed": "/",
+        "ms": 1181,
+        "proposal": "specimen-archive",
+        "scrollY": 0
+      }
+    },
+    "consent": {
+      "bannerVisible": true,
+      "afterAccept": {
+        "bannerGone": true,
+        "stored": "granted"
+      }
+    },
+    "mobileTap": {
+      "mobileMenuTap": {
+        "tapped": "/",
+        "landed": "/about",
+        "menuClosed": false
+      }
+    }
+  },
+  "h": {
+    "index:desktop": {
+      "focusOrder": [
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "本文へスキップ",
+          "href": "#main",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": false
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "rebuildup",
+          "href": "/",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "Tools",
+          "href": "/tools",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "Portfolio",
+          "href": "/portfolio",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "About",
+          "href": "/about",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "About me",
+          "href": "/about",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "Portfolio",
+          "href": "/portfolio",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "宇部高専祭ウェブサイト20252025-11-08",
+          "href": "/portfolio/kosen-fes-2025",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "MultiSlicer2025-05-02 — Plugin developer",
+          "href": "/portfolio/multislicer",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "my-web-20261767225600000",
+          "href": "/portfolio/my-web-2026",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "サイト案内",
+          "href": "#explore",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "現在地",
+          "href": "#current",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        }
+      ],
+      "transition": {
+        "from": "/",
+        "to": "/tools",
+        "landed": "/tools",
+        "ms": 2358,
+        "proposal": "signal-deck",
+        "scrollY": 0
+      }
+    },
+    "about:desktop": {
+      "focusOrder": [
+        {
+          "tag": "a",
+          "role": null,
+          "label": "samuido — Home",
+          "text": "samuido",
+          "href": "/",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": "ホーム / Home",
+          "text": "ホーム",
+          "href": "/",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": "ポートフォリオ / Portfolio",
+          "text": "ポートフォリオ",
+          "href": "/portfolio",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": "ツール / Tools",
+          "text": "ツール",
+          "href": "/tools",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": "自己紹介 / About",
+          "text": "自己紹介",
+          "href": "/about",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": "お問い合わせ / Contact",
+          "text": "お問い合わせ",
+          "href": "/contact",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": "デザインシステム / Design system",
+          "text": "デザインシステム",
+          "href": "/design-system",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": "ホーム",
+          "text": "ホーム",
+          "href": "/",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "本文へスキップ",
+          "href": "#about-main",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": false
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "identity",
+          "href": "#about-section-identity",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "interests",
+          "href": "#about-section-interests",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "skills",
+          "href": "#about-section-skills",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        }
+      ],
+      "transition": {
+        "from": "/about",
+        "to": "/",
+        "landed": "/",
+        "ms": 2074,
+        "proposal": "signal-deck",
+        "scrollY": 0
+      }
+    },
+    "portfolio:desktop": {
+      "focusOrder": [
+        {
+          "tag": "a",
+          "role": null,
+          "label": "samuido — Home",
+          "text": "samuido",
+          "href": "/",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": "ホーム / Home",
+          "text": "ホーム",
+          "href": "/",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": "ポートフォリオ / Portfolio",
+          "text": "ポートフォリオ",
+          "href": "/portfolio",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": "ツール / Tools",
+          "text": "ツール",
+          "href": "/tools",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": "自己紹介 / About",
+          "text": "自己紹介",
+          "href": "/about",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": "お問い合わせ / Contact",
+          "text": "お問い合わせ",
+          "href": "/contact",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": "デザインシステム / Design system",
+          "text": "デザインシステム",
+          "href": "/design-system",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": "ホーム",
+          "text": "ホーム",
+          "href": "/",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "label": null,
+          "text": "🫠1",
+          "href": null,
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "label": null,
+          "text": "+リアクションを追加",
+          "href": null,
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "本文へスキップ",
+          "href": "#portfolio-list",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": false
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "",
+          "href": "/portfolio/kosen-fes-2025",
+          "outlineWidth": "2px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        }
+      ],
+      "transition": {
+        "from": "/portfolio",
+        "to": "/",
+        "landed": "/",
+        "ms": 2675,
+        "proposal": "signal-deck",
+        "scrollY": 0
+      }
+    },
+    "consent": {
+      "bannerVisible": true,
+      "afterAccept": {
+        "bannerGone": true,
+        "stored": "granted"
+      }
+    },
+    "mobileTap": {
+      "mobileMenuTap": {
+        "tapped": "/",
+        "landed": "/about",
+        "menuClosed": false,
+        "screenshotError": "Error: page.screenshot: Protocol error (Page.captureScreenshot): Unable to capture screenshot\nCall log:\n\u001b[2m  - taking p"
+      }
+    }
+  },
+  "i": {
+    "index:desktop": {
+      "focusOrder": [
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "本文へスキップ",
+          "href": "#main",
+          "outlineWidth": "3px",
+          "outlineStyle": "solid",
+          "inViewport": false
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "rebuildup",
+          "href": "/",
+          "outlineWidth": "3px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "Tools",
+          "href": "/tools",
+          "outlineWidth": "3px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "Portfolio",
+          "href": "/portfolio",
+          "outlineWidth": "3px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "About",
+          "href": "/about",
+          "outlineWidth": "3px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "About me",
+          "href": "/about",
+          "outlineWidth": "3px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "Portfolio",
+          "href": "/portfolio",
+          "outlineWidth": "3px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "宇部高専祭ウェブサイト20252025-11-08",
+          "href": "/portfolio/kosen-fes-2025",
+          "outlineWidth": "3px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "MultiSlicer2025-05-02 — Plugin developer",
+          "href": "/portfolio/multislicer",
+          "outlineWidth": "3px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "my-web-20261767225600000",
+          "href": "/portfolio/my-web-2026",
+          "outlineWidth": "3px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "サイト案内",
+          "href": "#explore",
+          "outlineWidth": "3px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "現在地",
+          "href": "#current",
+          "outlineWidth": "3px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        }
+      ],
+      "transition": {
+        "from": "/",
+        "to": "/tools",
+        "landed": "/tools",
+        "ms": 1004,
+        "proposal": "companion-garden",
+        "scrollY": 0
+      }
+    },
+    "about:desktop": {
+      "focusOrder": [
+        {
+          "tag": "a",
+          "role": null,
+          "label": "samuido — Home",
+          "text": "samuido",
+          "href": "/",
+          "outlineWidth": "3px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": "ホーム / Home",
+          "text": "ホーム",
+          "href": "/",
+          "outlineWidth": "3px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": "ポートフォリオ / Portfolio",
+          "text": "ポートフォリオ",
+          "href": "/portfolio",
+          "outlineWidth": "3px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": "ツール / Tools",
+          "text": "ツール",
+          "href": "/tools",
+          "outlineWidth": "3px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": "自己紹介 / About",
+          "text": "自己紹介",
+          "href": "/about",
+          "outlineWidth": "3px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": "お問い合わせ / Contact",
+          "text": "お問い合わせ",
+          "href": "/contact",
+          "outlineWidth": "3px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": "デザインシステム / Design system",
+          "text": "デザインシステム",
+          "href": "/design-system",
+          "outlineWidth": "3px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": "ホーム",
+          "text": "ホーム",
+          "href": "/",
+          "outlineWidth": "3px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "本文へスキップ",
+          "href": "#about-main",
+          "outlineWidth": "3px",
+          "outlineStyle": "solid",
+          "inViewport": false
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "identity",
+          "href": "#about-section-identity",
+          "outlineWidth": "3px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "interests",
+          "href": "#about-section-interests",
+          "outlineWidth": "3px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "skills",
+          "href": "#about-section-skills",
+          "outlineWidth": "3px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        }
+      ],
+      "transition": {
+        "from": "/about",
+        "to": "/",
+        "landed": "/",
+        "ms": 1263,
+        "proposal": "companion-garden",
+        "scrollY": 0
+      }
+    },
+    "portfolio:desktop": {
+      "focusOrder": [
+        {
+          "tag": "a",
+          "role": null,
+          "label": "samuido — Home",
+          "text": "samuido",
+          "href": "/",
+          "outlineWidth": "3px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": "ホーム / Home",
+          "text": "ホーム",
+          "href": "/",
+          "outlineWidth": "3px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": "ポートフォリオ / Portfolio",
+          "text": "ポートフォリオ",
+          "href": "/portfolio",
+          "outlineWidth": "3px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": "ツール / Tools",
+          "text": "ツール",
+          "href": "/tools",
+          "outlineWidth": "3px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": "自己紹介 / About",
+          "text": "自己紹介",
+          "href": "/about",
+          "outlineWidth": "3px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": "お問い合わせ / Contact",
+          "text": "お問い合わせ",
+          "href": "/contact",
+          "outlineWidth": "3px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": "デザインシステム / Design system",
+          "text": "デザインシステム",
+          "href": "/design-system",
+          "outlineWidth": "3px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": "ホーム",
+          "text": "ホーム",
+          "href": "/",
+          "outlineWidth": "3px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "label": null,
+          "text": "🫠1",
+          "href": null,
+          "outlineWidth": "3px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "button",
+          "role": null,
+          "label": null,
+          "text": "+リアクションを追加",
+          "href": null,
+          "outlineWidth": "3px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "本文へスキップ",
+          "href": "#portfolio-list",
+          "outlineWidth": "3px",
+          "outlineStyle": "solid",
+          "inViewport": false
+        },
+        {
+          "tag": "a",
+          "role": null,
+          "label": null,
+          "text": "",
+          "href": "/portfolio/kosen-fes-2025",
+          "outlineWidth": "3px",
+          "outlineStyle": "solid",
+          "inViewport": true
+        }
+      ],
+      "transition": {
+        "from": "/portfolio",
+        "to": "/",
+        "landed": "/",
+        "ms": 1154,
+        "proposal": "companion-garden",
+        "scrollY": 0
+      }
+    },
+    "consent": {
+      "bannerVisible": true,
+      "afterAccept": {
+        "bannerGone": true,
+        "stored": "granted"
+      }
+    },
+    "mobileTap": {
+      "mobileMenuTap": {
+        "tapped": "/",
+        "landed": "/about",
+        "menuClosed": false
+      }
+    }
+  }
+}

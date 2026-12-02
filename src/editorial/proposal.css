@@ -314,3 +314,23 @@
 		background-attachment: fixed;
 	}
 }
+
+/* Scroll linkage — the poster hero rises off the grounds as the
+   visitor scrolls, while the programme stack settles into place. */
+
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+	[data-proposal="festival-grounds"] section[data-rhythm="hero"] [data-grid="12"] > [data-hero-part="copy"],
+	[data-proposal="festival-grounds"] section[data-rhythm="hero"] [data-grid="12"] > [data-hero-part="title"],
+	[data-proposal="festival-grounds"] section[data-rhythm="hero"] [data-grid="12"] > [data-hero-part="lede"] {
+		transform: translateY(calc(var(--proposal-scroll, 0) * -36px));
+	}
+	[data-proposal="festival-grounds"] section[data-rhythm="hero"] [data-grid="12"] > [data-hero-part="rail"],
+	[data-proposal="festival-grounds"] section[data-rhythm="hero"] [data-grid="12"] > [data-hero-part="aside"],
+	[data-proposal="festival-grounds"] section[data-rhythm="hero"] [data-grid="12"] > [data-hero-part="index"],
+	[data-proposal="festival-grounds"] section[data-rhythm="hero"] [data-grid="12"] > [data-hero-part="focus"],
+	[data-proposal="festival-grounds"] section[data-rhythm="hero"] [data-grid="12"] > [data-hero-part="protagonist"],
+	[data-proposal="festival-grounds"] section[data-rhythm="hero"] [data-grid="12"] > [data-hero-part="media"],
+	[data-proposal="festival-grounds"] section[data-rhythm="hero"] [data-grid="12"] > [data-hero-part="data"] {
+		transform: translateY(calc(var(--proposal-scroll, 0) * 22px));
+	}
+}

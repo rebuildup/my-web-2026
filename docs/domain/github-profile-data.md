@@ -117,9 +117,19 @@ weights `2 / 3 / 1 / 1 / 4 / 1` = 計 12、`repos` は入力シグネチャの�
   `stats-card-source.ts` でも `snapshot.rank.inputs` から同一の `calculateRank`
   を再評価することで、次回 sync 前の既存 D1 snapshot に対しても即座に正しい
   上流 Rank を配信する。`rank.current` と `rank.legacy` は同一入力で一致する。
+- **混合窓と表記契約（#1435）**: Rank は `commits` / `prs` / `issues`（allTime）・
+  `stars.owned` / `followers`（現在累計）・`reviewsY1`（**1 年窓**）の加重合成値
+  であり、純粋な `window=allTime` 指標ではない。本契約 §1 原則 3 に従い、表示面は
+  Rank に `all-time` 表記を使わず、`weighted standing` のように加重合成であることを
+  誠実に表す。
+- **算出と表示丸めの責務分離（#1435）**: `calculateRank` / `calculateRankLegacy` は
+  上流 `src/calculateRank.js` と同じく未丸めの厳密浮動小数 `percentile = rank * 100`
+  を返し、ランク閾値判定およびゲージ弧角計算は厳密値で行う。`Top 10.0%` 等の小数第 1 位
+  フォーマット（`toFixed(1)`）は表示層（`src/http/github-profile/bands.ts`）のみの責務とする。
 - **検証証跡**: `src/vendor/github-readme-stats-fast/__tests__/calculateRank.test.ts`
-  および `scripts/sync-github-stats.test.mjs` が上流一致・実データ入力
-  （2026-11-27: `A+ 10.2%`、2026-12-02: `A+ 10.0%`）・null 伝播を回帰固定。
+  および `scripts/sync-github-stats.test.mjs` が上流一致・未丸め厳密値・実データ入力
+  （2026-11-27: `A+ 10.17…%` → 表示 `10.2%`、2026-12-02: `A+ 10.03…%` → 表示 `10.0%`）・
+  null 伝播を回帰固定。
 
 ### 3.2 participated スコープの表示意味論（Issue #1262）
 
@@ -230,7 +240,7 @@ sync 時に R2 または stats snapshot 内の data URI として永続化
 
 | surface | endpoint | 読む snapshot |
 |---|---|---|
-| Identity(masthead) | `/identity`（person fragment のみ。Issue #1286 で vitals/language bar を除去、Issue #1314 で GitHub/Discord の 2 カラム分割構成へ — 公開 README が `/vitals` `/top-languages` を独立資産として配信するため責務を分離） | activity + presence + stats snapshot は avatar 取得のみに使用 |
+| Identity(masthead) | `/identity`（単一本人情報＋右側変動情報・補助統計。Issue #1286 で vitals/language bar を分離、Issue #1433・#1435 で左＝単一本人・右＝Discord アクティビティ＋非重複補助統計 3 項目へ統一） | activity（GitHub 鮮度）+ presence（Discord 状態・アクティビティ・鮮度）+ stats（avatar + 補助統計 `repos.owned` / `metrics.followers` / `metrics.reviewsY1`） |
 | Presence | `/presence` | discord_presence_snapshot |
 | Vitals | `/vitals`（新規） | github_stats_snapshot |
 | TopLangs | `/top-languages`（新規） | github_stats_snapshot |
@@ -241,45 +251,41 @@ sync 時に R2 または stats snapshot 内の data URI として永続化
 | サイト GitHub STATUS カード `/api/v1/github-readme-stats/api{,/top-langs/,/streak}` | 既存 | **github_stats_snapshot**（stats: Issue #1262、top-langs/streak: Issue #1268 で request 時 upstream fetch から移行。top-langs は `languages.owned`（旧 fetchTopLanguages と同一の owned 母集団）、streak は `streak` ブロックをそのまま投影。snapshot 不在・未計測は **200 の未観測 SVG**（Issue #1284 — 「first sync pending」を明示する有効な画像で、store 非永続・60s cache。検知は snapshot-health が担い画像 status code と分離）。その他の上流障害は 503 degraded + SWR stale 配信） |
 | サイト pin カード `/api/v1/github-readme-stats/api/pin/?repo=` | 既存 | **request 時 upstream fetch を許容**（Issue #1284 案B — repo 単位の動的データで snapshot 化には対象集合の固定が必要。障害分離: pin の失敗は他カードに波及しない独立 store/refresh。タイムアウト: `fetchRepo` は vendored retry/timeout を継承。キャッシュ: `microCache` 5s + `svgStore` SWR（freshSeconds=10日）で上流障害時も stale 配信） |
 
-`/identity` は person fragment（masthead + Discord presence）に
-再定義済み（Issue #1286）。vitals 数値と言語構成は `/vitals`・
-`/top-languages` が唯一の描画責務を持ち、README 上で統計情報が
+`/identity` は単一プロフィール（本人情報＋右側変動情報・補助統計）の
+描画責務を持つ（Issue #1286・#1433・#1435）。主要 vitals 数値と言語構成は
+`/vitals`・`/top-languages` が唯一の描画責務を持ち、README 上で主要指標が
 重複しない。互換 `/profile` 合成 SVG は `drawIdentitySection` の
 `accountStats` 既定値（true）で従来どおり vitals+langs を内包する。
 
-Issue #1314 で導入した 2 アイデンティティ分割は v0.18.0 の実
-表示レビューで視覚的退行と判定され、Issue #1349 で
-**GitHub 主役 + Discord 補助モジュール**構成へ再設計した
-（`accountStats: false` 経路のみ。互換 `/profile` は不変）:
+> 履歴注記: Issue #1314 の 2 アイデンティティ分割および Issue #1349 の
+> 右側 quiet panel（`samuido` 重複表示・アバタードットなし）は v31 視覚受入
+> 差戻しにより廃止済み。以下は §29.17–§29.19（#1433・#1435）の現行契約である。
 
-- **Desktop**: 共通 12 カラムグリッドで、左（cols 0–5 付近）に
-  GitHub masthead（avatar + hero `rebuildup` + tagline +
-  `last synced`）、右（cols 7–11 の quiet panel）に Discord
-  補助モジュール。service head（`GITHUB`/`DISCORD` の tracked
-  label）は廃止 — 名義を同格の大見出しにしない。
-- **Discord module anatomy**: Clyde glyph + `samuido`（`strong`
-  tier、hero ではない）+ status dot/word + 固定 activity 領域
-  + 右寄せ `last synced`。`samuido` は authored identity であり
-  presence snapshot は display name を持たないため、名義を
-  snapshot データと混同しない。
-- **Mobile**: 同一 anatomy を margin 軸の open rows へ再グリッド
-  （panel は高さ budget を超えるため不採用）。独立プロフィールの
-  単純な縦積みではなく、masthead → GitHub stamp → Discord
-  module の 1 本の流れ。viewBox 高さは状態に依らず固定。
-- **状態インジケーター**: Discord クライアント慣用の dot —
-  presence fresh 時はブランド status 色（Online 緑 / Idle 黄 /
-  DND 赤）、stale・未観測時は色を推測せず hollow gray ring。
-- **アクティビティ領域**: desktop 2 行・mobile 1 行を固定予約し、
-  `presenceDetail`（custom status または activity detail）を
-  word-wrap + 省略記号で収める。未観測は `—` を描き、固定値を
-  捏造しない。detail の有無で構図・キャンバス高は変化しない。
-- **鮮度**: GitHub stamp は avatar 下の左軸、Discord stamp は
-  module 内右端にそれぞれ `last synced {JST}`（未観測は
-  `never synced`）を描く。GitHub 側は `model.github.observedAt`、
-  Discord 側は `presenceObservedAt` — 列ごとの独立性は維持。
-- アバター隅の Discord dot は描かない — presence は Discord
-  module の status row が唯一の描画責務を持ち、GitHub portrait
-  はプレーンな GitHub avatar のまま（名義の混同を構造で防ぐ）。
+- **役割ベースの左右分割（Desktop）**: 共通 12 カラムグリッドで、左（cols 0–6）
+  に単一の本人情報（avatar seal＋右下状態ドット＋hero `rebuildup`＋tagline＋
+  独立した `GitHub synced <JST>`）、12 列ガターの静かな縦ヘアライン（`x=464`）
+  を挟み右（cols 7–11）に変動情報・補助統計を配置する。Discord 専用カード・
+  パネル枠・重複プロフィール名義（`samuido`）・名前横の重複バッジは置かない。
+- **右側 Discord ヘッダとアクティビティ領域**: 右上段は `[Clyde] DISCORD · <Status>`
+  （`Online` / `Idle` / `DND` / `Offline` / `Unobserved`）＋右寄せの独立鮮度
+  `Synced <JST>`（未同期は `Never synced`）とし、直下に固定 2 行予約の動的
+  アクティビティスロットを置く。複数 activity は 1 行目プライマリ＋2 行目セカンダリ
+  （3 件以上は `+N more` 保持）、長文の未分割トークンは文字単位で省略記号化する。
+  非アクティブ時は `No active activity`（Online/Idle/DND 無活動）・`No live activity`
+  （Offline 確認済）・`Activity not observed`（stale / unavailable）の 3 種を
+  明確に区別し、固定値や捏造を行わない。全状態で viewBox 高さを厳密固定する
+  （desktop `140px` / mobile `168px`）。
+- **右側補助統計（非重複）**: 右下段（mobile は最下段）に `github_stats_snapshot`
+  由来の補助統計 3 項目（`owned repos` / `followers` / `reviews (1y)`）を
+  desktop・mobile 共通の集計範囲・期間表記で配置する（`/vitals`・`/activity-map`
+  と重複させない）。
+- **アバター状態インジケーター**: アバター右下にノックアウト縁付きの状態マーク
+  （`Online` 緑丸 / `Idle` 琥珀三日月 / `DND` 赤バー / `Offline` 灰中抜き丸 /
+  `Unobserved` 灰破線丸）を配置し、右側ヘッダの状態表記と一意に対応させる。
+- **Mobile 再グリッド**: 左（本人）→ 右上（Discord ヘッダ＋アクティビティ）→
+  右下（補助統計 3 項目）の情報役割順を維持して 400px 幅へ再グリッドする。
+- **鮮度独立性**: GitHub 鮮度は `model.github.observedAt`、Discord 鮮度は
+  `presenceObservedAt` をそれぞれ独立表示する。
 
 ### 7.2 ingest 時 SVG 事前生成（Issue #1331）
 

@@ -2558,3 +2558,54 @@ v33（#1435）で実測した「GitHub GFM sanitizer が `loading="lazy"` を除
 - **検証・ゲート**: `vitest` 14 files / 180 tests PASS、`sync-github-stats.test.mjs` 11/11 PASS、`capture-github-profile-motion.mjs --check` **16/16 PASS**（全 16 バリアント `docReduce=0`）、`audit-github-profile-motion-frames.mjs` 16×7 時点 `TOTAL issues=0`、`check-reduced-motion.mjs` OK、静的 `getBBox` 衝突 `0`、寸法 Desktop **944px** ≤ 952px・Mobile **1,168px** ≤ 1,172px（v33 比 +0px）。
 - **Proof & 30fps MP4 動画**: `docs/verification/github-profile/v34-ambient-motion/`（3 方式比較 3 本 + 実 `github.com/rebuildup` 通常スクロール 5 本 + 単独 surface 4 本の計 12 本の 30fps 等速無編集 MP4、完成スタック静止画 4 枚、`comparison-report.json`, `proof-summary.json`, `README.md`）。
 - **独立 2 パス視覚・映像レビュー**: **`APPROVE`**（P0: 0 / P1: 0 / P2: 4 非ブロッキング、うち正本数値表記・JSDoc 同期・動画補足注記を即時反映）。
+
+## 29.21 タイポグラフィスケール再設計 — 数値の過剰強調の解消（2026-12-02、#1393 / PR #1441）
+
+v34 の情報構成・データ整合性・アンビエントモーションを維持したまま、Current Streak / Contributions の数値が過剰に巨大化していた視覚的不整合を解消する。トークンを「使っていること」ではなく、**全プロフィールを通した実際の視覚的統一感**を受入基準とする。
+
+### 1. 問題
+
+旧 `heroNum` は Desktop 50px / Mobile 40px で、セクション見出し（`display` 22px）の約 2.3 倍、プロフィール名（`hero` 30px）の約 1.7 倍だった。ラダー上の位置を持たず、レンダラー側に `heroLs`（-1.2 / -0.9）と専用の数値幅テーブル `heroNumWidth` が並存し、サイズ・字間・幅推定がトークンと実装に分断されていた。
+
+### 2. 採用した共通ラダーと役割対応
+
+サイズ・字間・行間は **T0〜T6 の一段のラダー**のみが供給し、役割はそこへ投影する（Desktop / Mobile の 2 投影、役割ごとの `msize` パッチは廃止）。行間は常に 4px ベースライン grid の整数倍。字間は段が上がるほど締まるが、大文字 kicker のみ意味として正の値を許す。
+
+| 段 | Desktop / Mobile | track | lh | 対応する意味的役割 |
+|---|---|---|---|---|
+| T0 | 12 / 13px | 0 | 16 | `caption`（400）, `label`（500）, `kicker`（700 / +1.2 のみ） |
+| T1 | 14 / 15px | 0 | 20 | `body`（400）, `strong`（700）, `data`（600 / tabular）, `title`（700 / +1.2） |
+| T2 | 16 / 16px | -0.1 | 20 | `detail`（700 / tabular）, `surface`（700 / +0.6）, `unit`（500） |
+| T3 | 20 / 19px | -0.2 | 24 | `stat`（700 / tabular） |
+| T4 | 24 / 22px | -0.3 | 28 | `display`（700 / +1.2）, `rankGrade`（700） |
+| T5 | 28 / 26px | -0.5 | 32 | **`heroNum`（700 / tabular）** |
+| T6 | 32 / 29px | -0.6 | 36 | **`hero`（800 / 本人名）** |
+
+階層の判断: 本人名を最上位 T6 に置き、計測数値をその一段下 T5、セクション見出しと Rank 評価を T4、集計指標を T3、単位・詳細を T2、本文を T1、注記を T0 とする。数値のウェイトを 800→700 に下げ、名義のみ 800 を保持することで、「数値が主役を奪う」状態を構造的に解消する。単位（`days` / `all time`）は数値と同じベースラインに T2 で結合し、幅推定は全テキスト共通の `flowWidth` と役割の track から求める。炎アイコンは `ICON.lg` / `ICON.md` のトークン尺寸に揃える。
+
+### 3. 同一データ・同一倍率の比較と採否
+
+証跡: `docs/verification/github-profile/v35-typography/`（全 4 バリアントの静止画、各案の `type-scale.json` / `manifest.json`）。
+
+| 案 | 数値 / 名義 | 視覚評価 | 採否 |
+|---|---|---|---|
+| 現行 | 50 / 30px・800 | 数値が面を支配し、名義・セクション見出しとの階層が破綻。 | 不採用 |
+| A（抑制的最小） | 32 / 32px・800 | 巨大多値は改善するが数値と名義が同格で、依然として数値主導。 | 不採用 |
+| **採用** | **28 / 32px・700 vs 800** | 名義が明確な主役、数値は十分大きく計器として功能し、単位・バー・キャプションとの関係が自然。 | **採用** |
+| C（過小） | 24 / 32px・700 | 数値がセクション見出しと同格になり、Vitals の計器としての存在感が失われる。 | 不採用 |
+
+### 4. トークンと実装の責務分離（棚卸し）
+
+- 廃止: `heroNumWidth`（数値専用の第 2 の幅テーブル）→ `measuredFigureWidth` は `flowWidth` + 役割 track に統一。
+- 廃止: 呼び出し側の `ls: -1.2 / -0.9 / 1.2 / 1.1 / 1.0` 上書き → `hero` / `kicker` 役割へ集約。`bands.ts` に `ls:` は残存しない（`scripts/check-github-profile-typography.test.mjs` が固定）。
+- アイコン: 炎の 30 / 24px の直書きを `ICON.lg` / `ICON.md` へ置換。
+- Mobile: `typeTable()` が同じ段をモバイル・ラダーへ再解決し、役割ごとの `msize` は存在しない。
+
+### 5. 受入条件と非退行
+
+- 同一データ・同一倍率で現行案と 3 案を比較し、採用案の全プロフィール静止画（Desktop / Mobile × Dark / Light）を提示する。
+- 桁数変化（`7` / `999`、`1,234` / `1,234,567`）でも幅・高さ・配置が不変で、単位・キャプションとの衝突がないこと。
+- v34 の構図・Discord 状態・Rank 整合性・データ値・モーション（§29.20）を変更しない。既存寸法は上限として扱い、空白確保のための固定は行わない。
+- `design.test.ts`（ラダー単調性・役割階層・モバイル再解決）、`bands.test.ts`（トークン由来のサイズ）、`scripts/check-github-profile-typography.test.mjs`（実装側上書きゼロ）、全 vitest、motion gate、typecheck / lint / format / architecture / contamination が PASS すること。
+
+**承認境界**: 本節の採用は自律検証の完了であり、#1393 の人間による最終視覚受入および PR #1432 の `main` マージ・タグ・正式公開の承認ではない。いずれも未承認のまま維持する。

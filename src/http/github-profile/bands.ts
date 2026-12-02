@@ -48,6 +48,7 @@ import {
 	ICON,
 	SPACE,
 	type TypeName,
+	type TypeRole,
 	canvasSpec,
 	contentWidth,
 	gridOverlay,
@@ -620,14 +621,13 @@ function gaugeLabel(
 	T: Theme,
 	opts: {
 		readonly anchor?: 'start' | 'end' | 'middle';
-		readonly ls?: number;
 		readonly anim?: MotionAnim;
 	} = {},
 ): string {
-	return bandText(spec, 'label', x, y, T.faint, label.toUpperCase(), {
+	// Uppercase kicker tracking belongs to the `kicker` role, not to
+	// each call site (§29.21: renderer never overrides scale values).
+	return bandText(spec, 'kicker', x, y, T.faint, label.toUpperCase(), {
 		anchor: opts.anchor,
-		ls: opts.ls ?? 1.2,
-		weight: 700,
 		anim: opts.anim,
 	});
 }
@@ -904,7 +904,7 @@ function discordHeader(
 	const live = status === 'online' || status === 'idle' || status === 'dnd';
 	const clydeAnim = anim('fade', 0.26);
 	let s = `<svg x="${x.toFixed(1)}" y="${clydeY.toFixed(1)}" width="${clydeS}" height="${clydeS}" viewBox="0 0 24 24"${clydeAnim ? motionAttrs(clydeAnim) : ''}>${DISCORD_LOGO.replace('/>', ` fill="${T.discord}"/>`)}</svg>`;
-	s += gaugeLabel(spec, x + 17, y, 'DISCORD', T, { ls: 1.1, anim: anim('fade', 0.26) });
+	s += gaugeLabel(spec, x + 17, y, 'DISCORD', T, { anim: anim('fade', 0.26) });
 	s += bandText(spec, 'label', x + (spec.mobile ? 92 : 85), y, live ? T.fg : T.muted, `· ${word}`, {
 		weight: live ? 600 : 500,
 		anim: anim('fade', 0.28),
@@ -1007,7 +1007,6 @@ function identityBody(
 		const nx = cx + 46; // 100
 		const nameY = y0 + 32; // 56
 		s += bandText(spec, 'hero', nx, nameY, T.fg, OWNER_NAME, {
-			ls: -0.6,
 			anim: anim('rise', 0.06),
 		});
 		s += bandText(spec, 'body', nx, nameY + 24, T.muted, OWNER_TAGLINE, {
@@ -1302,21 +1301,12 @@ function streakStartShort(start: string | null): string | null {
 
 // ---- vitals — §29.15 unified sans instruments + icon-led metrics ----
 
-/** Calibrated width estimate for bold sans tabular hero numerals
- * (`heroNum` 50px desktop / 40px mobile) so the bound unit ('days' /
- * 'all time') lands at a tight, harmonious optical gap beside the
- * figure instead of drifting 30px away. */
-function heroNumWidth(text: string, size: number, ls: number): number {
-	let w = 0;
-	for (const ch of text) {
-		if (/[0-9]/.test(ch)) w += size * 0.55;
-		else if (ch === ',' || ch === '.') w += size * 0.25;
-		else if (ch === 'M' || ch === 'k') w += size * 0.7;
-		else if (ch === '—') w += size * 1.02;
-		else w += size * 0.58;
-	}
-	if (text.length > 1) w += ls * (text.length - 1);
-	return Math.max(size * 0.45, w);
+/** Width of a measured figure for bound-unit placement. Uses the SAME
+ * `flowWidth` metrics as every other text run plus the role's own
+ * tracking — the renderer no longer keeps a second calibrated
+ * numeral-width table (§29.21 token/implementation split). */
+function measuredFigureWidth(text: string, role: TypeRole): number {
+	return flowWidth(text, role.size) + Math.max(0, text.length - 1) * role.track;
 }
 
 /** Balanced streak flame silhouette (viewBox 0 0 24 28) optically
@@ -1369,7 +1359,7 @@ function streakInstrument(ctx: GaugeCtx, x: number, y0: number, st: BandStats): 
 		anim: anim('fade', 0.04),
 	});
 	const numY = y0 + (mobile ? 44 : 52);
-	const flameH = mobile ? 24 : 30;
+	const flameH = mobile ? ICON.md : ICON.lg;
 	const flameW = (flameH * 24) / 28;
 	// Use `rise` (translateY only) on nested `<svg>` glyphs — Blink
 	// resolves `transform-box: fill-box` on nested `<svg x y>` against
@@ -1378,12 +1368,10 @@ function streakInstrument(ctx: GaugeCtx, x: number, y0: number, st: BandStats): 
 	s += flameGlyph(x, numY - 2, flameH, skin.sem('orange'), anim('rise', 0.08), flameAmbient);
 	const numX = x + Math.round(flameW) + (mobile ? 8 : 10);
 	const hv = heroValue(st.currentStreak);
-	const heroLs = mobile ? -0.9 : -1.2;
 	s += bandText(spec, 'heroNum', numX, numY, T.fg, hv, {
-		ls: heroLs,
 		anim: anim('pop', 0.12),
 	});
-	const unitX = numX + heroNumWidth(hv, TT.heroNum.size, heroLs) + SPACE.s2;
+	const unitX = numX + measuredFigureWidth(hv, TT.heroNum) + SPACE.s2;
 	s += bandText(spec, 'unit', unitX, numY, T.muted, 'days', {
 		anim: anim('fade', 0.2),
 	});
@@ -1435,12 +1423,10 @@ function contributionsInstrument(ctx: GaugeCtx, x: number, y0: number, st: BandS
 	});
 	const numY = base + (mobile ? 44 : 52);
 	const hv = heroValue(st.totalContributions);
-	const heroLs = mobile ? -0.9 : -1.2;
 	s += bandText(spec, 'heroNum', x, numY, T.fg, hv, {
-		ls: heroLs,
 		anim: anim('pop', 0.16),
 	});
-	const unitX = x + heroNumWidth(hv, TT.heroNum.size, heroLs) + SPACE.s2;
+	const unitX = x + measuredFigureWidth(hv, TT.heroNum) + SPACE.s2;
 	s += bandText(spec, 'unit', unitX, numY, T.muted, 'all time', {
 		anim: anim('fade', 0.24),
 	});
@@ -1933,9 +1919,7 @@ function langsBody(
 			const mb = delay + i * 0.14;
 			const barY = y0 + i * 40;
 			const barH = sc.primary ? 12 : 10;
-			s += bandText(spec, 'label', m, barY + barH - 1, sc.primary ? T.fg : T.faint, sc.label, {
-				ls: 1.1,
-				weight: 700,
+			s += bandText(spec, 'kicker', m, barY + barH - 1, sc.primary ? T.fg : T.faint, sc.label, {
 				anim: motion ? { role: 'rise', delay: Math.max(0, mb - 0.04) } : undefined,
 			});
 			s += langScopeBar(spec, bx, barY, bw, barH, rows, T, motion, mb, sc.primary);
@@ -1961,9 +1945,7 @@ function langsBody(
 		const labelY = y0 + 8 + i * 64;
 		const barY = labelY + 5;
 		const barH = sc.primary ? 11 : 9;
-		s += bandText(spec, 'label', m, labelY, sc.primary ? T.fg : T.faint, sc.label, {
-			ls: 1.0,
-			weight: 700,
+		s += bandText(spec, 'kicker', m, labelY, sc.primary ? T.fg : T.faint, sc.label, {
 			anim: motion ? { role: 'rise', delay: Math.max(0, mb - 0.04) } : undefined,
 		});
 		const bw = contentWidth(spec);
@@ -2494,7 +2476,6 @@ function activityBody(
 		const eventsW = right - eventsX; // 346
 		// Each module header carries its OWN right-edge caption (§29.15)
 		s += gaugeLabel(spec, m, py, 'LAST 72 HOURS', T, {
-			ls: 1.2,
 			anim: motion ? { role: 'rise', delay: 0.56 } : undefined,
 		});
 		s += bandText(spec, 'caption', m + pulseW, py, T.faint, pulseScaleHeader(model), {
@@ -2503,7 +2484,6 @@ function activityBody(
 			anim: motion ? { role: 'fade', delay: 0.58 } : undefined,
 		});
 		s += gaugeLabel(spec, eventsX, py, 'RECENT EVENTS', T, {
-			ls: 1.2,
 			anim: motion ? { role: 'rise', delay: 0.6 } : undefined,
 		});
 		s += bandText(spec, 'caption', right, py, T.faint, eventsHeader(model), {
@@ -2527,7 +2507,6 @@ function activityBody(
 	});
 	const py = snap(spec, pulseRuleY + 16);
 	s += gaugeLabel(spec, m, py, 'LAST 72 HOURS', T, {
-		ls: 1.2,
 		anim: motion ? { role: 'rise', delay: 0.56 } : undefined,
 	});
 	s += bandText(spec, 'caption', right, py, T.faint, pulseScaleHeader(model), {
@@ -2547,7 +2526,6 @@ function activityBody(
 		anim: motion ? { role: 'fade', delay: 0.6 } : undefined,
 	});
 	s += gaugeLabel(spec, m, ey, 'RECENT EVENTS', T, {
-		ls: 1.2,
 		anim: motion ? { role: 'rise', delay: 0.62 } : undefined,
 	});
 	s += bandText(spec, 'caption', right, ey, T.faint, eventsHeader(model), {

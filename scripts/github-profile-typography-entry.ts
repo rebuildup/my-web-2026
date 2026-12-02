@@ -22,7 +22,7 @@ mkdirSync(outDir, { recursive: true });
 
 const overrides = process.env.GP_TYPO_STATS ? JSON.parse(process.env.GP_TYPO_STATS) : {};
 const stats = { ...FULL_STATS, ...overrides };
-writeFileSync(join(outDir, 'type-scale.json'), JSON.stringify(TYPE, null, 2));
+writeFileSync(join(outDir, 'type-scale.json'), `${JSON.stringify(TYPE, null, '\t')}\n`);
 
 for (const surface of ['identity', 'vitals', 'top-langs', 'activity-map']) {
 	for (const theme of ['dark', 'light'] as const) {

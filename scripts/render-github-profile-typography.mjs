@@ -98,7 +98,9 @@ async function compose() {
 		const tiles = [];
 		const sizes = [];
 		for (const surface of SURFACES) {
-			const svg = readFileSync(join(svgDir, `${surface}-${v.theme}-${v.mobile ? 'mobile' : 'desktop'}.svg`));
+			const svg = readFileSync(
+				join(svgDir, `${surface}-${v.theme}-${v.mobile ? 'mobile' : 'desktop'}.svg`),
+			);
 			const png = await sharp(svg).png().toBuffer();
 			const meta = await sharp(png).metadata();
 			tiles.push(png);
@@ -119,7 +121,7 @@ async function compose() {
 			.toFile(join(OUT, 'stacks', `${v.name}.png`));
 		manifest[v.name] = sizes;
 	}
-	writeFileSync(join(OUT, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+	writeFileSync(join(OUT, 'manifest.json'), `${JSON.stringify(manifest, null, '\t')}\n`);
 	console.log(`rendered ${OUT} (${VARIANTS.length} stacks, ${SURFACES.length} surfaces)`);
 }
 

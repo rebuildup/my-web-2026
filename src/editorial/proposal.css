@@ -310,3 +310,13 @@
 	border-inline-start-color: var(--proposal-accent);
 	background: var(--proposal-subtle);
 }
+
+/* Depth — on desktop the console grid stays fixed behind the readout,
+   so scrolling feels like panning across an instrument panel. */
+
+@media (min-width: 1024px) {
+	[data-proposal="control-surface"] section[data-rhythm="hero"],
+	[data-proposal="control-surface"] section[data-hero] {
+		background-attachment: fixed;
+	}
+}

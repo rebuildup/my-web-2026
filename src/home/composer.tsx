@@ -12,6 +12,7 @@ import { SectionHeading } from '../editorial/primitives/SectionHeading';
 import { SkipLink } from '../editorial/primitives/SkipLink';
 import { ARROW_FORWARD_PATH } from '../editorial/primitives/material-symbol-paths';
 import { focusRing } from '../editorial/primitives/shared-styles';
+import { Reveal } from '../editorial/reveal/Reveal';
 import { useMediaQuery } from '../editorial/use-media-query';
 import type { HomeCounterData } from './access/load';
 import { CounterTile } from './access/tiles';
@@ -310,51 +311,68 @@ export function HomePage({ data, locale, timeZone, selectedWorksBand }: HomePage
 				    the status dashboard and the ads. A visitor deciding
 				    "can this person build" meets the evidence first. */}
 				{selectedWorksBand ? (
-					<PageSection labelledBy="selected-works-heading" name="works" id="works">
-						<SectionHeading
-							id="selected-works-heading"
-							eyebrow="Works"
-							title="選んだ作品"
-							titleEn="Selected works"
-							description="デザインから実装まで一人で通した制作物を厳選して展示しています。"
-						/>
-						{selectedWorksBand}
-						<div className={css({ marginBlockStart: '6' })}>
-							<a
-								href="/portfolio#portfolio-selected"
-								className={css({
-									fontFamily: 'mono',
-									fontSize: 'sm',
-									color: 'text.default',
-									display: 'inline-flex',
-									alignItems: 'center',
-									gap: '1',
-									textDecoration: 'none',
-									_hover: { textDecoration: 'underline' },
-									_focusVisible: focusRing,
-								})}
-							>
-								すべての作品へ
-								<MaterialSymbol d={ARROW_FORWARD_PATH} size={16} />
-							</a>
-						</div>
-					</PageSection>
+					// Issue #1355 — the proof band is the page's first
+					// `field.*` colour surface (canon §4.2 field band):
+					// the classification colour declares "this is the
+					// work" as a surface, read through `mono.ink.onColour`.
+					// `Reveal` supplies the scroll entrance; the section
+					// itself is untouched resting markup.
+					<Reveal>
+						<PageSection
+							labelledBy="selected-works-heading"
+							name="works"
+							id="works"
+							tone="field.design"
+						>
+							<SectionHeading
+								id="selected-works-heading"
+								eyebrow="Works"
+								title="選んだ作品"
+								titleEn="Selected works"
+								description="デザインから実装まで一人で通した制作物を厳選して展示しています。"
+							/>
+							{selectedWorksBand}
+							<div className={css({ marginBlockStart: '6' })}>
+								<a
+									href="/portfolio#portfolio-selected"
+									className={css({
+										fontFamily: 'mono',
+										fontSize: 'sm',
+										color: 'text.default',
+										display: 'inline-flex',
+										alignItems: 'center',
+										gap: '1',
+										textDecoration: 'none',
+										_hover: { textDecoration: 'underline' },
+										_focusVisible: focusRing,
+									})}
+								>
+									すべての作品へ
+									<MaterialSymbol d={ARROW_FORWARD_PATH} size={16} />
+								</a>
+							</div>
+						</PageSection>
+					</Reveal>
 				) : null}
 				{/* Now records — curated representative slice; the full ordered
 				    enumeration lives at /now (ADR-0022 C-8). */}
-				<CurrentProjects
-					projects={data.projects}
-					today={data.observedAt.slice(0, 10)}
-					limit={4}
-					seeAllHref="/now"
-				/>
+				<Reveal>
+					<CurrentProjects
+						projects={data.projects}
+						today={data.observedAt.slice(0, 10)}
+						limit={4}
+						seeAllHref="/now"
+					/>
+				</Reveal>
 				{/* Site guide + capabilities — one merged destination grid
 				    (Epic #1104 second pass; the transit-map station list and
 				    the separate capabilities cards answered the same question).
 				    Issue #1294: it now follows the proof band and the Now
 				    records — "what exists here" is a wayfinding aid, not the
 				    page's opening claim. */}
-				<ExploreSection today={data.observedAt.slice(0, 10)} />
+				<Reveal>
+					<ExploreSection today={data.observedAt.slice(0, 10)} />
+				</Reveal>
 				{/* ad slot: in-feed link card */}
 				<Container>
 					<div className={css({ marginBlock: '10' })}>
@@ -377,8 +395,9 @@ export function HomePage({ data, locale, timeZone, selectedWorksBand }: HomePage
 						<AdTopBanner />
 					</div>
 				</Container>
-				<PageSection labelledBy="site-status-heading" tone="sunken" id="status" name="status">
-					{/* Issue #1110 — this section aggregates five widgets, so it
+				<Reveal>
+					<PageSection labelledBy="site-status-heading" tone="sunken" id="status" name="status">
+						{/* Issue #1110 — this section aggregates five widgets, so it
 					    takes the `default` heading and the full measure: the
 					    spread variant's 8/12 content column left every widget
 					    ~290px wide and tripled the section's height. Density
@@ -391,143 +410,148 @@ export function HomePage({ data, locale, timeZone, selectedWorksBand }: HomePage
 					    as a broken table. The hierarchy is also right that
 	    way — health is the section's primary claim, the widgets are
 	    secondary. */}
-					<SectionHeading
-						id="site-status-heading"
-						eyebrow="02 — Status"
-						title="サイトの状態"
-						titleEn="Site status"
-						description="このサイトが今動いているか。binding の到達性、ページビュー、訪問者の反応を 1 つの面にまとめています。"
-					/>
-					<div>
-						<h3 id="status-heading" className={subsectionTitleClassName}>
-							プラットフォームの状態 / Platform health
-						</h3>
-						<StatusTiles
-							chrome="body"
-							services={data.services}
-							statuses={data.statuses}
-							observedAt={data.observedAt}
-							incidents={data.incidents}
-							locale={locale}
-							timeZone={timeZone}
+						<SectionHeading
+							id="site-status-heading"
+							eyebrow="02 — Status"
+							title="サイトの状態"
+							titleEn="Site status"
+							description="このサイトが今動いているか。binding の到達性、ページビュー、訪問者の反応を 1 つの面にまとめています。"
 						/>
-					</div>
-					<Grid columns={2} gap="10" className={css({ marginBlockStart: '10' })}>
 						<div>
-							<h3 id="reactions-heading" className={subsectionTitleClassName}>
-								みんなの反応 / Reactions
+							<h3 id="status-heading" className={subsectionTitleClassName}>
+								プラットフォームの状態 / Platform health
 							</h3>
-							<p className={subsectionDescriptionClassName}>
-								リアクションは mw_actor_id Cookie で同じブラウザを区別します (Cookie
-								を消すと別の訪問者として数えられます)。保存される項目と保持期間はページ下部の「データと保持期間」に記載しています。
-							</p>
-							<ReactionsWidget data={data.reactions} />
+							<StatusTiles
+								chrome="body"
+								services={data.services}
+								statuses={data.statuses}
+								observedAt={data.observedAt}
+								incidents={data.incidents}
+								locale={locale}
+								timeZone={timeZone}
+							/>
 						</div>
-						<div>
-							<h3 id="access-counter-heading" className={subsectionTitleClassName}>
-								ページビュー / Page views
-							</h3>
-							<p className={subsectionDescriptionClassName}>
-								各リクエストは短時間ウィンドウ内で重複加算されません。
-							</p>
-							<CounterTile data={data.counter} locale={locale} />
-						</div>
-					</Grid>
-					<Disclosure
-						open={isDesktop}
-						summary="補助的な稼働シグナル / Ambient signals"
-						className={css({ marginBlockStart: '10' })}
-					>
-						<Grid columns={2} gap="10">
+						<Grid columns={2} gap="10" className={css({ marginBlockStart: '10' })}>
 							<div>
-								<h3 id="github-activity-heading" className={subsectionTitleClassName}>
-									GitHub の活動 / GitHub activity
+								<h3 id="reactions-heading" className={subsectionTitleClassName}>
+									みんなの反応 / Reactions
 								</h3>
 								<p className={subsectionDescriptionClassName}>
-									GitHub
-									から観測して保存した公開アクティビティのスナップショット。観測日とソース状態を併記します。
+									リアクションは mw_actor_id Cookie で同じブラウザを区別します (Cookie
+									を消すと別の訪問者として数えられます)。保存される項目と保持期間はページ下部の「データと保持期間」に記載しています。
 								</p>
-								<GitHubActivityCard activity={data.githubActivity ?? null} />
-								<img
-									src={GITHUB_STATS_IMAGE_URL}
-									alt="rebuildup の GitHub 統計カード (コミット・PR・スター数など)"
-									loading="lazy"
-									decoding="async"
-									className={css({
-										display: 'block',
-										maxWidth: '100%',
-										height: 'auto',
-										marginBlockStart: '4',
-									})}
-								/>
+								<ReactionsWidget data={data.reactions} />
 							</div>
 							<div>
-								{/* PresenceCard owns its own h3 + description
-								    (`chrome="body"`); a second heading here
-								    duplicated the block's name. */}
-								{data.discordPresence ? (
-									<PresenceCard
-										card={data.discordPresence}
-										locale={locale}
-										timeZone={timeZone}
-										chrome="body"
-										headingId="discord-presence-card-heading"
-									/>
-								) : null}
+								<h3 id="access-counter-heading" className={subsectionTitleClassName}>
+									ページビュー / Page views
+								</h3>
+								<p className={subsectionDescriptionClassName}>
+									各リクエストは短時間ウィンドウ内で重複加算されません。
+								</p>
+								<CounterTile data={data.counter} locale={locale} />
 							</div>
 						</Grid>
-					</Disclosure>
-				</PageSection>
+						<Disclosure
+							open={isDesktop}
+							summary="補助的な稼働シグナル / Ambient signals"
+							className={css({ marginBlockStart: '10' })}
+						>
+							<Grid columns={2} gap="10">
+								<div>
+									<h3 id="github-activity-heading" className={subsectionTitleClassName}>
+										GitHub の活動 / GitHub activity
+									</h3>
+									<p className={subsectionDescriptionClassName}>
+										GitHub
+										から観測して保存した公開アクティビティのスナップショット。観測日とソース状態を併記します。
+									</p>
+									<GitHubActivityCard activity={data.githubActivity ?? null} />
+									<img
+										src={GITHUB_STATS_IMAGE_URL}
+										alt="rebuildup の GitHub 統計カード (コミット・PR・スター数など)"
+										loading="lazy"
+										decoding="async"
+										className={css({
+											display: 'block',
+											maxWidth: '100%',
+											height: 'auto',
+											marginBlockStart: '4',
+										})}
+									/>
+								</div>
+								<div>
+									{/* PresenceCard owns its own h3 + description
+								    (`chrome="body"`); a second heading here
+								    duplicated the block's name. */}
+									{data.discordPresence ? (
+										<PresenceCard
+											card={data.discordPresence}
+											locale={locale}
+											timeZone={timeZone}
+											chrome="body"
+											headingId="discord-presence-card-heading"
+										/>
+									) : null}
+								</div>
+							</Grid>
+						</Disclosure>
+					</PageSection>
+				</Reveal>
 				{/* ad slot: sponsored pair — native + product units share one
 				    labelled region instead of a sticky rail. v13 review: the
 				    bare section blurred into the content flow, so the zone
 				    takes the `sunken` tone — an ad break should read as a
 				    different surface, not as more article. */}
-				<PageSection labelledBy="sponsored-heading" tone="sunken" name="sponsored">
-					<h2 id="sponsored-heading" className={css({ srOnly: true })}>
-						Sponsored
-					</h2>
-					<Container>
-						<Grid columns={2} gap="6" className={css({ paddingBlock: '10' })}>
-							<div>
-								{data.adProjects?.[0] ? (
-									<AdPortfolioNative project={data.adProjects[0]} />
-								) : (
-									<AdToolNative />
-								)}
-							</div>
-							<div>
-								{data.adProjects?.[1] ? (
-									<AdPortfolioProduct project={data.adProjects[1]} />
-								) : (
-									<AdToolProduct />
-								)}
-							</div>
-						</Grid>
-					</Container>
-				</PageSection>
-				<PageSection
-					labelledBy="contact-cta-heading"
-					rhythm="closing"
-					tone="inverse"
-					separator
-					id="contact"
-					name="contact"
-				>
-					<SectionHeading
-						id="contact-cta-heading"
-						eyebrow="03 — Contact"
-						title="お問い合わせ"
-						titleEn="Contact"
-						description="現在 re-verified されている contact channel だけを掲載しています。Channel には用途別の説明が添えてあります。"
-						variant="spread"
+				<Reveal>
+					<PageSection labelledBy="sponsored-heading" tone="sunken" name="sponsored">
+						<h2 id="sponsored-heading" className={css({ srOnly: true })}>
+							Sponsored
+						</h2>
+						<Container>
+							<Grid columns={2} gap="6" className={css({ paddingBlock: '10' })}>
+								<div>
+									{data.adProjects?.[0] ? (
+										<AdPortfolioNative project={data.adProjects[0]} />
+									) : (
+										<AdToolNative />
+									)}
+								</div>
+								<div>
+									{data.adProjects?.[1] ? (
+										<AdPortfolioProduct project={data.adProjects[1]} />
+									) : (
+										<AdToolProduct />
+									)}
+								</div>
+							</Grid>
+						</Container>
+					</PageSection>
+				</Reveal>
+				<Reveal>
+					<PageSection
+						labelledBy="contact-cta-heading"
+						rhythm="closing"
+						tone="inverse"
+						separator
+						id="contact"
+						name="contact"
 					>
-						<Button as="a" href="/contact" variant="primary" data-testid="home-contact-link">
-							<span lang="ja">Contact を見る</span>
-							<MaterialSymbol d={ARROW_FORWARD_PATH} size={18} />
-						</Button>
-					</SectionHeading>
-				</PageSection>
+						<SectionHeading
+							id="contact-cta-heading"
+							eyebrow="03 — Contact"
+							title="お問い合わせ"
+							titleEn="Contact"
+							description="現在 re-verified されている contact channel だけを掲載しています。Channel には用途別の説明が添えてあります。"
+							variant="spread"
+						>
+							<Button as="a" href="/contact" variant="primary" data-testid="home-contact-link">
+								<span lang="ja">Contact を見る</span>
+								<MaterialSymbol d={ARROW_FORWARD_PATH} size={18} />
+							</Button>
+						</SectionHeading>
+					</PageSection>
+				</Reveal>
 			</main>
 			<Footer privacyNotice={data.privacyNotice} />
 			<PetCompanion />

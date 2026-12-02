@@ -150,6 +150,21 @@ export const MELTING_FACE_MOTION = 'melting-face';
 export const ENGAGEMENT_STEP_MOTION = 'engagement-step';
 
 /**
+ * The `data-motion` value the scroll / entrance reveal uses
+ * (Issue #1355, `src/editorial/reveal/Reveal.tsx`).
+ *
+ * The reveal is decoration on a resting document that already carries
+ * every fact: the component applies the `revealRise` animation class
+ * only after an IntersectionObserver reports the block entering the
+ * viewport, so the SSR markup and the no-JS render are complete and
+ * static. Under reduced motion the component never applies the class
+ * — the resting frame IS the reduced frame — and this constant names
+ * the stylesheet backstop for markup produced without a client
+ * preference read.
+ */
+export const SCROLL_REVEAL_MOTION = 'scroll-reveal';
+
+/**
  * The `data-motion` value the in-creative attention pulses use
  * (Issue #925): the video spot's play affordance and the playable
  * unit's TRY IT badge breathe once per cycle to pull the eye the way

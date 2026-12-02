@@ -55,7 +55,7 @@ export function EvidenceSplitHero({
 	return (
 		<PageSection rhythm="hero" hero="evidence-split" labelledBy={labelledBy}>
 			<Grid template="12" gap="6">
-				<GridItem span={{ base: 12, lg: 5 }}>
+				<GridItem span={{ base: 12, lg: 5 }} data-hero-part="copy">
 					<HeroCopy
 						labelledBy={labelledBy}
 						eyebrow={eyebrow}
@@ -69,10 +69,11 @@ export function EvidenceSplitHero({
 				<GridItem
 					span={{ base: 12, lg: 7 }}
 					start={{ lg: 6 }}
+					data-hero-part="media"
 					className={css({ alignSelf: 'end', minWidth: '0' })}
 				>
 					{mediaLabel ? (
-						<div className={css({ marginBlockEnd: '2' })}>
+						<div data-hero-part="media-label" className={css({ marginBlockEnd: '2' })}>
 							<HeroSlotLabel>{mediaLabel}</HeroSlotLabel>
 						</div>
 					) : null}

@@ -101,6 +101,7 @@ export function Grid({
 	return (
 		<Tag
 			{...rest}
+			data-grid={template ?? String(columns)}
 			className={cx(
 				css({
 					display: 'grid',
@@ -287,6 +288,7 @@ export function GridItem({ span, start, end, as, className, children, ...rest }:
 	return (
 		<Tag
 			{...rest}
+			data-grid-item="cell"
 			style={hasPlacement ? style : undefined}
 			className={cx(hasPlacement ? gridItemPlacementClass : undefined, className)}
 		>

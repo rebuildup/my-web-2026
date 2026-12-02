@@ -302,3 +302,13 @@
 [data-proposal="screening-room"] [data-media-frame]:hover [data-media-frame-canvas] video {
 	transform: scale(1.02);
 }
+
+/* Depth — on desktop the screening-room backdrop stays fixed while the
+   programme scrolls, giving the screen a sense of a room behind it. */
+
+@media (min-width: 1024px) {
+	[data-proposal="screening-room"] section[data-rhythm="hero"],
+	[data-proposal="screening-room"] section[data-hero] {
+		background-attachment: fixed;
+	}
+}

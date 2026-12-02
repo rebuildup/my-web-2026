@@ -74,4 +74,11 @@ v34 の Discord 状態表示・Rank 値・データ値・局所アンビエン�
 
 ---
 
+## 6. 着手時の Skill 正式公開版確認
+
+- `gh release list --repo rebuildup/aude-skills`: 最新 **v0.15.0**（2026-12-01）。`skills-lock.json` は `debug-execution` を v0.15.0、先行チケットの同期で `resource-efficiency` / `skill-selection` を v0.14.2 固定済み。`github-delivery` / `quality-gate` / `sandbox-runtime` は AGENTS.md §10 の意図的 fork のため blanket sync せず、本件に関わる未適用更新なし。
+- `gh release list --repo rebuildup/design-skills`: 最新 **v0.7.1**（2026-11-27）。`motion-*` / `visual-review` / `reduced-motion-design` 等は v0.7.1 固定済み。`motion-system` の v0.3.0 pin は上流 v0.3.0 と v0.7.1 の `SKILL.md` がバイト同一で、ローカル版が `interaction-state` 相互参照のみを削除した fork であることを確認し据置。
+
+---
+
 ※ 本 Proof は自律検証の記録であり、#1393 の人間視覚受入および PR #1432 の正式公開の代替ではない。

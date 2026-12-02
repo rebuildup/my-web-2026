@@ -37,7 +37,7 @@ pnpm dev:mock  # http://127.0.0.1:3000
 
 ## 未実施 / 残リスク（AC 対応表）
 
-- AC-01/02: 構造差分は実装済みだが、全ページ同条件の静止画・動画・contact sheet は未整備。
-- AC-03〜07: 素材加工・キャラクター演出・スクロール連動モーション・状態別（mobile/light/dark/reduced-motion）比較証跡・機能同等性表・性能観測は未整備。
+- AC-01/02: 構造差分・全公開面の first-view/full-page/contact-sheet（desktop/mobile × light/dark）・主要 route の scroll 動画・interaction 静止画・reduced-motion 証跡は `img/proposals/<案>/` に整備済み。
+- AC-03〜07: スクロール連動 parallax・状態別証跡・機能同等性表・dev 条件性能観測は整備済み。残: 本番ビルド性能再計測、axe/実機 a11y、素材加工・キャラクター性の深化（AC-03 残課題）。
 - AC-08/09: 本索引と concept は整備済み。比較資料・manifest・Issue 記録は随時更新。
 - `composition:lint` は capture 未実行のため現状 FAIL（証跡未生成でありコード不具合ではない）。

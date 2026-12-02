@@ -141,10 +141,14 @@ export function PortfolioList({
 								className={css({
 									margin: '0',
 									fontFamily: 'mono',
-									fontSize: 'xs',
+									// Vision-review fix (Issue #1266 v2 round 2): the
+									// stamp read as a smudge on mobile — `xs` →
+									// `sm`, and the secondary ink step keeps it
+									// quiet but legible on the paper in both schemes.
+									fontSize: 'sm',
 									letterSpacing: '0.1em',
 									textTransform: 'uppercase',
-									color: 'text.muted',
+									color: 'mono.ink.secondary',
 								})}
 							>
 								Field log — CH.00 · catalogue index
@@ -157,7 +161,11 @@ export function PortfolioList({
 									margin: '0',
 									fontFamily: 'sans',
 									fontSize: 'md',
-									color: 'text.muted',
+									// Vision-review fix (Issue #1266 v2 round 2):
+									// `text.muted` measured dark-on-dark under the
+									// h1 in the dark scheme; secondary ink keeps
+									// the lede voice at readable contrast.
+									color: 'mono.ink.secondary',
 									lineHeight: '1.6',
 									maxWidth: '640px',
 								})}

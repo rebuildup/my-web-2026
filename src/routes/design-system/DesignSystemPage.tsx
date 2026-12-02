@@ -145,7 +145,9 @@ function Hero({ tokenData }: { tokenData: DesignSystemTokenData }) {
 					    specimen sheet of the token layer, so the entry
 					    carries the log's chapter stamp instead of a bare
 					    path line. */}
-					<span className={css(eyebrowMonoSm)}>FIELD LOG — CH.00 · /design-system</span>
+					<span className={css(eyebrowMonoSm, { color: 'mono.ink.secondary' })}>
+						FIELD LOG — CH.00 · /design-system
+					</span>
 					<h1 id="design-system-hero-title" className={css(pageTitle)}>
 						Design System
 					</h1>
@@ -318,10 +320,15 @@ function SectionIndex() {
 								minHeight: '8',
 								borderRadius: 'full',
 								fontFamily: 'mono',
-								fontSize: 'xs',
-								fontWeight: '400',
+								// Vision-review fix (Issue #1266 v2 round 2): the
+								// `xs`/400/`text.muted` chip labels read as
+								// smudges on the dark paper; `sm`/600 on the
+								// secondary ink restores the index's wayfinding
+								// contrast in both schemes.
+								fontSize: 'sm',
+								fontWeight: '600',
 								letterSpacing: '0.04em',
-								color: 'text.muted',
+								color: 'mono.ink.secondary',
 								_hover: { borderColor: 'border.strong', color: 'text.default' },
 							})}
 						>

@@ -24,7 +24,10 @@ const eyebrowClassName = css({
 	fontFamily: 'mono',
 	fontSize: 'sm',
 	letterSpacing: '0.04em',
-	color: 'text.muted',
+	// Vision-review fix (Issue #1266 v2 round 2): the entry stamp
+	// ("FIELD LOG — CH.00 · /…") read as a smudge on the dark paper;
+	// secondary ink keeps the quiet stamp legible in both schemes.
+	color: 'mono.ink.secondary',
 });
 
 /**

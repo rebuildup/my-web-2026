@@ -160,7 +160,9 @@ export function PortfolioMediaFigure({
 				className={cx(imageStyle, frameAspectRatio ? frameCropStyle : undefined)}
 				style={aspectRatio ? { aspectRatio } : undefined}
 			/>
-			{media.caption ? <figcaption className={captionStyle}>{media.caption}</figcaption> : null}
+			{media.caption ? (
+				<figcaption className={portfolioMediaCaptionStyle}>{media.caption}</figcaption>
+			) : null}
 		</Stack>
 	);
 }
@@ -209,11 +211,31 @@ const frameCropStyle = css({
 	objectPosition: 'top',
 });
 
-const captionStyle = css({
+/**
+ * The media caption voice — exported so `PortfolioHeroWall` can paint
+ * the SAME caption under a placeholder plate (a work with no cover
+ * still gets its title caption; the three hero plates read as one
+ * set, Issue #1266 v2 round-2 vision review).
+ */
+export const portfolioMediaCaptionStyle = css({
 	fontFamily: 'sans',
 	fontSize: 'sm',
-	color: 'text.muted',
+	// Vision-review fix (Issue #1266 v2 round 2): `text.muted` read as
+	// dark-on-dark on the field-notes paper in the dark scheme; the
+	// secondary ink step keeps the quiet-caption voice at a
+	// readable contrast on both grounds.
+	color: 'mono.ink.secondary',
 	lineHeight: '1.5',
+	// `pretty` keeps a lone glyph (the review caught a stray 「ジ」)
+	// from wrapping onto its own line at the plate's narrow measure.
+	textWrap: 'pretty',
+	// …and `word-break: normal` opts the caption out of the base
+	// layer's `auto-phrase` experiment (src/styles.css, Issue #300):
+	// at the hero strip's ~170 px measure the phrase breaker isolated
+	// the final kana of 「トップページ」 onto its own line. A caption
+	// is a label, not prose — ordinary CJK breaking plus `pretty`
+	// wraps it as a unit.
+	wordBreak: 'normal',
 	// Issue #1277 — the caption sits under a full-bleed bitmap, so
 	// without an inset it printed flush against the card's left and
 	// right edges while the copy below it is padded. `6` is the same

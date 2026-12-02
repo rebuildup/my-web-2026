@@ -80,6 +80,10 @@ const eyebrowClassName = css({
 	...noteMonoSm,
 	margin: '0',
 	letterSpacing: '0.04em',
+	// Vision-review fix (Issue #1266 v2 round 2): `text.muted` read as
+	// a smudge on the dark field-notes paper; the secondary ink step
+	// keeps the stamp quiet but legible in both schemes.
+	color: 'mono.ink.secondary',
 });
 
 /**
@@ -125,7 +129,11 @@ const proseClassName = css({
 	fontFamily: 'sans',
 	fontSize: 'md',
 	lineHeight: '1.6',
-	color: 'text.muted',
+	// Vision-review fix (Issue #1266 v2 round 2): the two lead
+	// paragraphs under the poster name measured dark-on-dark in the
+	// dark scheme at `text.muted`; secondary ink restores the
+	// quiet-prose voice at readable contrast on `note.paper`.
+	color: 'mono.ink.secondary',
 });
 
 const asideLabelClassName = css({

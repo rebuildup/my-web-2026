@@ -113,3 +113,47 @@ Issue #1266 / proposal K。ブランチ `1266-proposal-k`、worktree `my-web-202
   1232px より 121px 外側）、1280px で x=1198–1242（46px クリア）、1024px/390px では
   非描画。contact の channel リンクは y=543（first view 内）、portfolio は
   h1 y=296 → reactions y=771 の順。
+
+### ラウンド 2（codex 再レビュー FIX 指摘への対応）
+
+- **Portfolio hero wall のキャプション**: 3 枚でキャプション構造が不統一
+  （メディア行に `caption` がある作品だけ figcaption が出ていた）だったのを、
+  `PortfolioHeroWall` が `cover.caption ?? project.title` を必ず渡す形に統一。
+  placeholder 枝も同じ `portfolioMediaCaptionStyle` の `<p>` を描く。
+  折り返しの一字孤立（「…トップページ」の末尾「ジ」）は `text-wrap: pretty`
+  だけでは auto-phrase の句読点分割で残ったため、キャプションに限り
+  `word-break: normal` を opt-in（base 層の `auto-phrase` は本文向け実験、
+  キャプションはラベルとして通常の CJK 分割 + pretty で単位折り返し）。
+  strip の各 plate に `min-width: 10rem` を与え、狭幅では行送りに逃がす。
+- **Home masthead の chrome 統一**: `composer.tsx` の masthead を `PublicNav`
+  と同じ契約に揃えた — wordmark に同じ下線 affordance、リンクは同じ
+  ink/weight/underline 文法で現在地（`/`）を weight 700 + 2px rule で強調、
+  バー全体に `bg.canvas`（subpage の PublicNav strip と同じ地色）。
+  モバイルは `<details>`/`<summary>` の Menu disclosure に置き換え、
+  collapse 判定は `PublicNav` と同一の `NAV_STRIP_QUERY`（44em container
+  query、クエリコンテナは全幅バー = PublicNav の `<nav>` と同じ箱）。
+  e2e の「home に PublicNav を mount しない」契約は維持
+  （`aria-label="Site"` のカスタム masthead のまま）。
+- **薄いラベルの可読性**: `text.muted` が dark の `note.paper` 上で
+  暗く読めなかった要素を `mono.ink.secondary`（副次墨）に引き上げ —
+  AboutHero の eyebrow と 2 段落、PortfolioList の CH.00 スタンプ
+  （`xs`→`sm`）とリード文、design-system の CH.00 スタンプと
+  Sections インデックスのチップ（`xs`/400→`sm`/600）、共有
+  `HeroCopy` の eyebrow（contact 等の FIELD LOG スタンプを含む）。
+  キャプション（`portfolioMediaCaptionStyle`）と PortfolioList の
+  説明文も同じく secondary ink へ。
+
+### 検証（round 2）
+
+- `pnpm exec biome check --write`（変更 8 ファイル）— clean
+- `pnpm typecheck` — clean
+- `node scripts/check-architecture.mjs` — OK
+- `vitest run`（PortfolioMedia / views / list-scale）— 16 tests pass
+- `pnpm build` — OK
+- Playwright 実測（127.0.0.1:3022）: home masthead は 1440px で strip
+  表示・`/` が fw700/2px、390px で Menu details（パネルに 6 リンク +
+  EN eyebrow）、800px で strip 表示（PublicNav と同じ閾値）。
+  portfolio hero wall は 4 枚全てにキャプションが付き、390/1440px・
+  light/dark で一字孤立なし（最長「my-web-2026 公開版トップページ
+  （rebuildup.dev）」が 3 行でクリーンに折り返し）。
+  secondary ink の実測色: light rgb(64,64,71) / dark rgb(185,185,192)。

@@ -3,7 +3,7 @@ import { Cluster } from '../../editorial/primitives/Flow';
 import { focusRingMedia } from '../../editorial/primitives/shared-styles';
 import type { PortfolioProject } from '../schema';
 import { MediaPlaceholder } from './MediaPlaceholder';
-import { PortfolioMediaFigure } from './PortfolioMedia';
+import { PortfolioMediaFigure, portfolioMediaCaptionStyle } from './PortfolioMedia';
 
 /**
  * PortfolioHeroWall — the `/portfolio` first-view protagonist
@@ -65,6 +65,14 @@ function HeroPlate({
 	className?: string;
 }) {
 	const cover = coverOf(project);
+	// Vision-review fix (Issue #1266 v2 round 2): the three plates used
+	// to caption themselves only when the media row happened to carry
+	// a `caption`, so two plates showed a figure caption and the third
+	// showed none. Every plate now falls back to the work's own title,
+	// which gives the strip ONE caption structure — and the shared
+	// `portfolioMediaCaptionStyle` (`text-wrap: pretty`) keeps a lone
+	// glyph from orphaning on the last line at this narrow measure.
+	const caption = cover?.caption?.trim() ? cover.caption : project.title;
 	return (
 		<a
 			href={`/portfolio/${project.slug}`}
@@ -83,9 +91,20 @@ function HeroPlate({
 		>
 			<span className={css({ srOnly: true })}>{project.title}</span>
 			{cover ? (
-				<PortfolioMediaFigure media={cover} loading={loading} frameAspectRatio={ratio} />
+				<PortfolioMediaFigure
+					media={{ ...cover, caption }}
+					loading={loading}
+					frameAspectRatio={ratio}
+				/>
 			) : (
-				<MediaPlaceholder ratio={ratio} />
+				<>
+					<MediaPlaceholder ratio={ratio} />
+					<p
+						className={cx(portfolioMediaCaptionStyle, css({ margin: '0', marginBlockStart: '2' }))}
+					>
+						{caption}
+					</p>
+				</>
 			)}
 		</a>
 	);
@@ -106,7 +125,11 @@ export function PortfolioHeroWall({ works }: PortfolioHeroWallProps) {
 							project={project}
 							ratio="4 / 3"
 							loading="lazy"
-							className={css({ flex: '1 1 0' })}
+							// The caption column needs real measure: below
+							// `10rem` a Japanese title wraps into one-word
+							// lines, so the plate wraps to the next row of
+							// the strip instead of crushing its caption.
+							className={css({ flex: '1 1 0', minWidth: '10rem' })}
 						/>
 					))}
 				</Cluster>

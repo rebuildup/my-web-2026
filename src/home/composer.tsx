@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
 import { css, cx } from '../../styled-system/css';
 import { FieldLog, FieldSection, Postcard } from '../editorial/field-notes';
-import { PUBLIC_NAV_ITEMS } from '../editorial/nav';
+import { NAV_STRIP_QUERY, PUBLIC_NAV_ITEMS } from '../editorial/nav';
 import { PetCompanion, petSafeAreaStyle } from '../editorial/pet';
 import { Button } from '../editorial/primitives/Button';
 import { Container } from '../editorial/primitives/Container';
 import { Disclosure } from '../editorial/primitives/Disclosure';
-import { Cluster, listResetClassName } from '../editorial/primitives/Flow';
+import { listResetClassName } from '../editorial/primitives/Flow';
 import { Grid } from '../editorial/primitives/Grid';
 import { MaterialSymbol } from '../editorial/primitives/MaterialSymbol';
 import { PageSection } from '../editorial/primitives/PageSection';
@@ -182,6 +182,110 @@ const subsectionDescriptionClassName = /*#__PURE__*/ css({
 	textWrap: 'pretty',
 });
 
+/* Issue #1266 v2 round-2 vision review — the masthead now shares
+   `PublicNav`'s chrome contract instead of approximating it: the
+   wordmark carries the same underline affordance, the roster links
+   use the same ink/weight/underline grammar with the current page
+   marked by weight AND rule thickness (never colour alone), and the
+   strip collapses into a `Menu` disclosure under the SAME 44em
+   container query (`NAV_STRIP_QUERY`) the subpages' nav uses, so
+   Home no longer wraps its six links into three rows on mobile. */
+
+/** Desktop-strip link — the `NavLink` desktop voice from PublicNav. */
+const mastheadLinkClass = (isActive: boolean) =>
+	css({
+		display: 'inline-flex',
+		alignItems: 'center',
+		fontFamily: 'sans',
+		fontSize: 'sm',
+		fontWeight: isActive ? '700' : '600',
+		color: isActive ? 'text.default' : 'text.muted',
+		textDecoration: 'underline',
+		textUnderlineOffset: '0.18em',
+		textDecorationThickness: isActive ? '2px' : '1px',
+		whiteSpace: 'nowrap',
+		paddingBlock: '1',
+		_hover: { color: 'text.default', textDecorationThickness: '2px' },
+		_focusVisible: focusRing,
+	});
+
+/** Mobile-panel link — the `NavLink` mobile voice from PublicNav. */
+const mastheadMobileLinkClass = (isActive: boolean) =>
+	css({
+		display: 'inline-flex',
+		alignItems: 'center',
+		justifyContent: 'space-between',
+		gap: '2',
+		width: '100%',
+		paddingBlock: '3',
+		paddingInline: '2',
+		borderRadius: 'md',
+		borderWidth: '1px',
+		borderStyle: 'solid',
+		borderColor: isActive ? 'border.strong' : 'border.subtle',
+		fontFamily: 'sans',
+		fontSize: 'md',
+		fontWeight: isActive ? '700' : '600',
+		color: isActive ? 'text.default' : 'text.muted',
+		textDecoration: 'underline',
+		textUnderlineOffset: '0.18em',
+		textDecorationThickness: isActive ? '2px' : '1px',
+		_hover: { backgroundColor: 'bg.surface', textDecorationThickness: '2px' },
+		_focusVisible: focusRing,
+	});
+
+/**
+ * The collapsed-menu disclosure. `<details>`/`<summary>` gives the
+ * toggle for free — no menu state, no effect, and it stays operable
+ * with JavaScript disabled. The `fn-menu-*` marker classes are plain
+ * hooks the `[open]` rules below swap; the nav's own strip query
+ * decides which face is visible.
+ */
+const mastheadMenuClass = /*#__PURE__*/ css({
+	position: 'relative',
+	[NAV_STRIP_QUERY]: { display: 'none' },
+	'& .fn-menu-state-closed': { display: 'inline-flex' },
+	'& .fn-menu-state-open': { display: 'none' },
+	'&[open] .fn-menu-state-closed': { display: 'none' },
+	'&[open] .fn-menu-state-open': { display: 'inline-flex' },
+});
+
+const mastheadMenuSummaryClass = /*#__PURE__*/ css({
+	display: 'inline-flex',
+	alignItems: 'center',
+	gap: '2',
+	height: '9',
+	paddingInline: '3',
+	borderRadius: 'md',
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.subtle',
+	backgroundColor: 'bg.canvas',
+	color: 'text.default',
+	fontFamily: 'sans',
+	fontSize: 'sm',
+	fontWeight: '600',
+	cursor: 'pointer',
+	listStyle: 'none',
+	'&::-webkit-details-marker': { display: 'none' },
+	_focusVisible: focusRing,
+});
+
+const mastheadMenuPanelClass = /*#__PURE__*/ css({
+	position: 'absolute',
+	insetInlineEnd: '0',
+	top: 'calc(100% + 6px)',
+	zIndex: '20',
+	minWidth: '14rem',
+	padding: '2',
+	backgroundColor: 'note.stock',
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.subtle',
+	borderRadius: 'md',
+	boxShadow: 'md',
+});
+
 /**
  * Canonical composition for GET /.
  *
@@ -249,9 +353,21 @@ export function HomePage({ data, locale, timeZone, selectedWorksBand }: HomePage
 				<header
 					className={css({
 						paddingBlock: '4',
+						// Vision-review fix (Issue #1266 v2 round 2): the bar
+						// used to float on the paper ground while every
+						// subpage's `PublicNav` strip paints `bg.canvas`;
+						// the masthead now takes the same ground so Home
+						// and the five other routes share one chrome.
+						backgroundColor: 'bg.canvas',
 						borderBottomWidth: '1px',
 						borderBottomStyle: 'solid',
 						borderBottomColor: 'border.subtle',
+						// The strip/menu swap reads the SAME container query
+						// `PublicNav` uses (Issue #777). The query container
+						// is the full-width bar — the same box `PublicNav`'s
+						// `<nav>` occupies — so the 44em threshold lands on
+						// the same viewport widths on every route.
+						containerType: 'inline-size',
 					})}
 				>
 					<Container>
@@ -265,13 +381,28 @@ export function HomePage({ data, locale, timeZone, selectedWorksBand }: HomePage
 						>
 							<a
 								href="/"
+								aria-label="samuido — Home"
 								className={css({
-									fontFamily: 'sans',
+									display: 'inline-flex',
+									alignItems: 'baseline',
+									gap: '2',
+									fontFamily: 'heading',
 									fontSize: 'lg',
-									fontWeight: '800',
+									fontWeight: '700',
 									letterSpacing: '-0.02em',
 									color: 'text.default',
-									textDecoration: 'none',
+									// The wordmark is a link, and `text.accent` is
+									// ink now (Issue #887): the underline is the
+									// affordance — same treatment PublicNav's
+									// brand mark carries.
+									textDecoration: 'underline',
+									textUnderlineOffset: '0.18em',
+									textDecorationThickness: '1px',
+									textDecorationColor: 'border.strong',
+									_hover: {
+										textDecorationThickness: '2px',
+										textDecorationColor: 'currentColor',
+									},
 									_focusVisible: focusRing,
 								})}
 							>
@@ -281,32 +412,112 @@ export function HomePage({ data, locale, timeZone, selectedWorksBand }: HomePage
 								    and the roster now match `PublicNav` exactly. */}
 								samuido
 							</a>
-							<nav aria-label="Site">
-								<Cluster
-									as="ul"
-									gap={{ base: '3', sm: '4' }}
+							<nav
+								aria-label="Site"
+								className={css({
+									display: 'flex',
+									alignItems: 'center',
+									gap: '5',
+									minWidth: '0',
+								})}
+							>
+								{/* Desktop strip — the `PublicNav` contract: one
+								    line, never wrapped; below 44em of the nav's own
+								    font size it steps out entirely and the Menu
+								    disclosure takes over (previously the six links
+								    wrapped into three rows on phones). */}
+								<ul
 									className={cx(
 										listResetClassName,
-										css({ fontFamily: 'sans', fontSize: 'sm', fontWeight: '600' }),
+										css({
+											display: 'none',
+											flexWrap: 'nowrap',
+											alignItems: 'center',
+											gap: '5',
+											[NAV_STRIP_QUERY]: { display: 'flex' },
+										}),
 									)}
 								>
-									{PUBLIC_NAV_ITEMS.map((item) => (
-										<li key={item.to}>
-											<a
-												href={item.to}
-												aria-current={item.to === '/' ? 'page' : undefined}
-												className={css({
-													color: 'text.muted',
-													textDecoration: 'none',
-													_hover: { color: 'text.default' },
-													_focusVisible: focusRing,
-												})}
-											>
-												<span lang="ja">{item.labelJa}</span>
-											</a>
-										</li>
-									))}
-								</Cluster>
+									{PUBLIC_NAV_ITEMS.map((item) => {
+										const isActive = item.to === '/';
+										return (
+											<li key={item.to}>
+												<a
+													href={item.to}
+													aria-current={isActive ? 'page' : undefined}
+													aria-label={`${item.labelJa} / ${item.labelEn}`}
+													className={mastheadLinkClass(isActive)}
+												>
+													<span lang="ja">{item.labelJa}</span>
+												</a>
+											</li>
+										);
+									})}
+								</ul>
+								{/* Mobile menu — the same collapsed affordance
+								    `PublicNav` ships (Menu / Close, panel of the
+								    same links), implemented as a native
+								    `<details>` so no menu state is needed. */}
+								<details className={mastheadMenuClass}>
+									<summary className={mastheadMenuSummaryClass}>
+										<span
+											className={cx(
+												css({ alignItems: 'center', gap: '2' }),
+												'fn-menu-state-closed',
+											)}
+										>
+											<span aria-hidden="true">☰</span>
+											<span>Menu</span>
+										</span>
+										<span
+											className={cx(css({ alignItems: 'center', gap: '2' }), 'fn-menu-state-open')}
+										>
+											<span aria-hidden="true">✕</span>
+											<span>Close</span>
+										</span>
+									</summary>
+									<div className={mastheadMenuPanelClass}>
+										<ul
+											className={cx(
+												listResetClassName,
+												css({
+													display: 'flex',
+													flexDirection: 'column',
+													gap: '1',
+												}),
+											)}
+										>
+											{PUBLIC_NAV_ITEMS.map((item) => {
+												const isActive = item.to === '/';
+												return (
+													<li key={item.to}>
+														<a
+															href={item.to}
+															aria-current={isActive ? 'page' : undefined}
+															aria-label={`${item.labelJa} / ${item.labelEn}`}
+															className={mastheadMobileLinkClass(isActive)}
+														>
+															<span lang="ja">{item.labelJa}</span>
+															<span
+																aria-hidden="true"
+																lang="en"
+																className={css({
+																	fontFamily: 'mono',
+																	fontSize: 'xs',
+																	letterSpacing: '0.04em',
+																	textTransform: 'uppercase',
+																	color: 'text.muted',
+																})}
+															>
+																{item.labelEn}
+															</span>
+														</a>
+													</li>
+												);
+											})}
+										</ul>
+									</div>
+								</details>
 							</nav>
 						</div>
 					</Container>

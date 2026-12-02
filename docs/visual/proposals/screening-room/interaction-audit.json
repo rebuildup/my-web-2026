@@ -1,0 +1,611 @@
+{
+  "j": {
+    "index": {
+      "hover": {
+        "selector": "main a:first",
+        "before": {
+          "color": "rgb(0, 0, 0)",
+          "textDecorationColor": "rgb(0, 0, 0)",
+          "transform": "none",
+          "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+        },
+        "after": {
+          "color": "rgb(0, 0, 0)",
+          "textDecorationColor": "rgb(0, 0, 0)",
+          "transform": "none",
+          "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+        },
+        "changed": false
+      },
+      "focusVisible": {
+        "tag": "a",
+        "text": "本文へスキップ",
+        "outline": "rgb(16, 16, 18) solid 2px",
+        "outlineColor": "rgb(16, 16, 18)",
+        "outlineWidth": "2px",
+        "boxShadow": "none",
+        "ring": null
+      },
+      "reverseScroll": {
+        "scrollHeight": 9187,
+        "samples": [
+          {
+            "scroll": "",
+            "y": 2296
+          },
+          {
+            "scroll": "",
+            "y": 5512
+          },
+          {
+            "scroll": "",
+            "y": 9187
+          },
+          {
+            "scroll": "",
+            "y": 2784
+          }
+        ]
+      }
+    },
+    "portfolio": {
+      "hover": {
+        "selector": "main a:first",
+        "before": {
+          "color": "rgb(0, 0, 0)",
+          "textDecorationColor": "rgb(0, 0, 0)",
+          "transform": "none",
+          "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+        },
+        "after": {
+          "color": "rgb(0, 0, 0)",
+          "textDecorationColor": "rgb(0, 0, 0)",
+          "transform": "none",
+          "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+        },
+        "changed": false
+      },
+      "focusVisible": {
+        "tag": "a",
+        "text": "samuido",
+        "outline": "rgb(16, 16, 18) solid 2px",
+        "outlineColor": "rgb(16, 16, 18)",
+        "outlineWidth": "2px",
+        "boxShadow": "none",
+        "ring": null
+      },
+      "reverseScroll": {
+        "scrollHeight": 11873,
+        "samples": [
+          {
+            "scroll": "",
+            "y": 2968
+          },
+          {
+            "scroll": "",
+            "y": 7123
+          },
+          {
+            "scroll": "",
+            "y": 11873
+          },
+          {
+            "scroll": "",
+            "y": 3561
+          }
+        ]
+      }
+    },
+    "about": {
+      "hover": {
+        "selector": "main a:first",
+        "before": {
+          "color": "rgb(16, 16, 18)",
+          "textDecorationColor": "rgb(16, 16, 18)",
+          "transform": "none",
+          "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+        },
+        "after": {
+          "color": "rgb(16, 16, 18)",
+          "textDecorationColor": "rgb(16, 16, 18)",
+          "transform": "none",
+          "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+        },
+        "changed": false
+      },
+      "focusVisible": {
+        "tag": "a",
+        "text": "samuido",
+        "outline": "rgb(16, 16, 18) solid 2px",
+        "outlineColor": "rgb(16, 16, 18)",
+        "outlineWidth": "2px",
+        "boxShadow": "none",
+        "ring": null
+      },
+      "reverseScroll": {
+        "scrollHeight": 7173,
+        "samples": [
+          {
+            "scroll": "",
+            "y": 1793
+          },
+          {
+            "scroll": "",
+            "y": 4303
+          },
+          {
+            "scroll": "",
+            "y": 7173
+          },
+          {
+            "scroll": "",
+            "y": 2151
+          }
+        ]
+      }
+    },
+    "contact": {
+      "hover": {
+        "selector": "main a:first",
+        "before": {
+          "color": "rgb(16, 16, 18)",
+          "textDecorationColor": "rgb(16, 16, 18)",
+          "transform": "none",
+          "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+        },
+        "after": {
+          "color": "rgb(16, 16, 18)",
+          "textDecorationColor": "rgb(16, 16, 18)",
+          "transform": "none",
+          "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+        },
+        "changed": false
+      },
+      "focusVisible": {
+        "tag": "a",
+        "text": "samuido",
+        "outline": "rgb(16, 16, 18) solid 2px",
+        "outlineColor": "rgb(16, 16, 18)",
+        "outlineWidth": "2px",
+        "boxShadow": "none",
+        "ring": null
+      },
+      "reverseScroll": {
+        "scrollHeight": 709,
+        "samples": [
+          {
+            "scroll": "",
+            "y": 177
+          },
+          {
+            "scroll": "",
+            "y": 425
+          },
+          {
+            "scroll": "",
+            "y": 709
+          },
+          {
+            "scroll": "",
+            "y": 212
+          }
+        ]
+      }
+    },
+    "mobileNav": {
+      "before": {
+        "expanded": "false",
+        "controls": "_R_2j6_"
+      },
+      "after": {
+        "expanded": "true"
+      }
+    }
+  },
+  "k": {
+    "index": {
+      "hover": {
+        "selector": "main a:first",
+        "before": {
+          "color": "rgb(16, 16, 18)",
+          "textDecorationColor": "rgb(16, 16, 18)",
+          "transform": "none",
+          "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+        },
+        "after": {
+          "color": "rgb(16, 16, 18)",
+          "textDecorationColor": "rgb(16, 16, 18)",
+          "transform": "none",
+          "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+        },
+        "changed": false
+      },
+      "focusVisible": {
+        "tag": "a",
+        "text": "本文へスキップ",
+        "outline": "rgb(16, 16, 18) solid 2px",
+        "outlineColor": "rgb(16, 16, 18)",
+        "outlineWidth": "2px",
+        "boxShadow": "none",
+        "ring": null
+      },
+      "reverseScroll": {
+        "scrollHeight": 10081,
+        "samples": [
+          {
+            "scroll": "",
+            "y": 2520
+          },
+          {
+            "scroll": "",
+            "y": 6048
+          },
+          {
+            "scroll": "",
+            "y": 10081
+          },
+          {
+            "scroll": "",
+            "y": 3052
+          }
+        ]
+      }
+    },
+    "portfolio": {
+      "hover": {
+        "selector": "main a:first",
+        "before": {
+          "color": "rgb(16, 16, 18)",
+          "textDecorationColor": "rgb(16, 16, 18)",
+          "transform": "none",
+          "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+        },
+        "after": {
+          "color": "rgb(16, 16, 18)",
+          "textDecorationColor": "rgb(16, 16, 18)",
+          "transform": "none",
+          "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+        },
+        "changed": false
+      },
+      "focusVisible": {
+        "tag": "a",
+        "text": "samuido",
+        "outline": "rgb(16, 16, 18) solid 2px",
+        "outlineColor": "rgb(16, 16, 18)",
+        "outlineWidth": "2px",
+        "boxShadow": "none",
+        "ring": null
+      },
+      "reverseScroll": {
+        "scrollHeight": 11290,
+        "samples": [
+          {
+            "scroll": "",
+            "y": 2822
+          },
+          {
+            "scroll": "",
+            "y": 6774
+          },
+          {
+            "scroll": "",
+            "y": 11290
+          },
+          {
+            "scroll": "",
+            "y": 3387
+          }
+        ]
+      }
+    },
+    "about": {
+      "hover": {
+        "selector": "main a:first",
+        "before": {
+          "color": "rgb(16, 16, 18)",
+          "textDecorationColor": "rgb(16, 16, 18)",
+          "transform": "none",
+          "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+        },
+        "after": {
+          "color": "rgb(16, 16, 18)",
+          "textDecorationColor": "rgb(16, 16, 18)",
+          "transform": "none",
+          "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+        },
+        "changed": false
+      },
+      "focusVisible": {
+        "tag": "a",
+        "text": "samuido",
+        "outline": "rgb(16, 16, 18) solid 2px",
+        "outlineColor": "rgb(16, 16, 18)",
+        "outlineWidth": "2px",
+        "boxShadow": "none",
+        "ring": null
+      },
+      "reverseScroll": {
+        "scrollHeight": 7136,
+        "samples": [
+          {
+            "scroll": "",
+            "y": 1784
+          },
+          {
+            "scroll": "",
+            "y": 4281
+          },
+          {
+            "scroll": "",
+            "y": 7136
+          },
+          {
+            "scroll": "",
+            "y": 2140
+          }
+        ]
+      }
+    },
+    "contact": {
+      "hover": {
+        "selector": "main a:first",
+        "before": {
+          "color": "rgb(16, 16, 18)",
+          "textDecorationColor": "rgb(16, 16, 18)",
+          "transform": "none",
+          "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+        },
+        "after": {
+          "color": "rgb(16, 16, 18)",
+          "textDecorationColor": "rgb(16, 16, 18)",
+          "transform": "none",
+          "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+        },
+        "changed": false
+      },
+      "focusVisible": {
+        "tag": "a",
+        "text": "samuido",
+        "outline": "rgb(16, 16, 18) solid 2px",
+        "outlineColor": "rgb(16, 16, 18)",
+        "outlineWidth": "2px",
+        "boxShadow": "none",
+        "ring": null
+      },
+      "reverseScroll": {
+        "scrollHeight": 672,
+        "samples": [
+          {
+            "scroll": "",
+            "y": 168
+          },
+          {
+            "scroll": "",
+            "y": 403
+          },
+          {
+            "scroll": "",
+            "y": 672
+          },
+          {
+            "scroll": "",
+            "y": 201
+          }
+        ]
+      }
+    },
+    "mobileNav": {
+      "before": {
+        "expanded": "false",
+        "controls": "_R_ej6_"
+      },
+      "after": {
+        "expanded": "true"
+      }
+    }
+  },
+  "l": {
+    "index": {
+      "hover": {
+        "selector": "main a:first",
+        "before": {
+          "color": "rgb(16, 16, 18)",
+          "textDecorationColor": "rgb(16, 16, 18)",
+          "transform": "none",
+          "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+        },
+        "after": {
+          "color": "rgb(16, 16, 18)",
+          "textDecorationColor": "rgb(16, 16, 18)",
+          "transform": "none",
+          "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+        },
+        "changed": false
+      },
+      "focusVisible": {
+        "tag": "a",
+        "text": "本文へスキップ",
+        "outline": "rgb(16, 16, 18) solid 2px",
+        "outlineColor": "rgb(16, 16, 18)",
+        "outlineWidth": "2px",
+        "boxShadow": "none",
+        "ring": null
+      },
+      "reverseScroll": {
+        "scrollHeight": 9574,
+        "samples": [
+          {
+            "scroll": "",
+            "y": 2393
+          },
+          {
+            "scroll": "",
+            "y": 5744
+          },
+          {
+            "scroll": "",
+            "y": 9574
+          },
+          {
+            "scroll": "",
+            "y": 2900
+          }
+        ]
+      }
+    },
+    "portfolio": {
+      "hover": {
+        "selector": "main a:first",
+        "before": {
+          "color": "rgb(0, 0, 0)",
+          "textDecorationColor": "rgb(0, 0, 0)",
+          "transform": "none",
+          "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+        },
+        "after": {
+          "color": "rgb(0, 0, 0)",
+          "textDecorationColor": "rgb(0, 0, 0)",
+          "transform": "none",
+          "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+        },
+        "changed": false
+      },
+      "focusVisible": {
+        "tag": "a",
+        "text": "samuido",
+        "outline": "rgb(16, 16, 18) solid 2px",
+        "outlineColor": "rgb(16, 16, 18)",
+        "outlineWidth": "2px",
+        "boxShadow": "none",
+        "ring": null
+      },
+      "reverseScroll": {
+        "scrollHeight": 11352,
+        "samples": [
+          {
+            "scroll": "",
+            "y": 2838
+          },
+          {
+            "scroll": "",
+            "y": 6811
+          },
+          {
+            "scroll": "",
+            "y": 11352
+          },
+          {
+            "scroll": "",
+            "y": 3405
+          }
+        ]
+      }
+    },
+    "about": {
+      "hover": {
+        "selector": "main a:first",
+        "before": {
+          "color": "rgb(16, 16, 18)",
+          "textDecorationColor": "rgb(16, 16, 18)",
+          "transform": "none",
+          "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+        },
+        "after": {
+          "color": "rgb(16, 16, 18)",
+          "textDecorationColor": "rgb(16, 16, 18)",
+          "transform": "none",
+          "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+        },
+        "changed": false
+      },
+      "focusVisible": {
+        "tag": "a",
+        "text": "samuido",
+        "outline": "rgb(16, 16, 18) solid 2px",
+        "outlineColor": "rgb(16, 16, 18)",
+        "outlineWidth": "2px",
+        "boxShadow": "none",
+        "ring": null
+      },
+      "reverseScroll": {
+        "scrollHeight": 7184,
+        "samples": [
+          {
+            "scroll": "",
+            "y": 1796
+          },
+          {
+            "scroll": "",
+            "y": 4310
+          },
+          {
+            "scroll": "",
+            "y": 7184
+          },
+          {
+            "scroll": "",
+            "y": 2155
+          }
+        ]
+      }
+    },
+    "contact": {
+      "hover": {
+        "selector": "main a:first",
+        "before": {
+          "color": "rgb(16, 16, 18)",
+          "textDecorationColor": "rgb(16, 16, 18)",
+          "transform": "none",
+          "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+        },
+        "after": {
+          "color": "rgb(16, 16, 18)",
+          "textDecorationColor": "rgb(16, 16, 18)",
+          "transform": "none",
+          "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+        },
+        "changed": false
+      },
+      "focusVisible": {
+        "tag": "a",
+        "text": "samuido",
+        "outline": "rgb(16, 16, 18) solid 2px",
+        "outlineColor": "rgb(16, 16, 18)",
+        "outlineWidth": "2px",
+        "boxShadow": "none",
+        "ring": null
+      },
+      "reverseScroll": {
+        "scrollHeight": 744,
+        "samples": [
+          {
+            "scroll": "",
+            "y": 186
+          },
+          {
+            "scroll": "",
+            "y": 446
+          },
+          {
+            "scroll": "",
+            "y": 744
+          },
+          {
+            "scroll": "",
+            "y": 223
+          }
+        ]
+      }
+    },
+    "mobileNav": {
+      "before": {
+        "expanded": "false",
+        "controls": "_R_2j6_"
+      },
+      "after": {
+        "expanded": "true"
+      }
+    }
+  }
+}

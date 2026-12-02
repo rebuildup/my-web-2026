@@ -41,7 +41,7 @@
 | Commission | `/commission` | first-view/full-page |
 | Design System | `/design-system` | first-view/full-page |
 
-動的ルートは同一 template の代表データで確認（`/portfolio/$slug` → `my-web-2026`, `/tools/$slug` → `color-palette`）。admin / api / oauth / webhook 等の非公開 editorial 面は対象外。
+動的ルートは index から抽出した全 slug で網羅確認（2026-12-02, playwright, desktop 1440 light, production-readonly dev server）: `/portfolio` 配下 74 slug + `/tools` 配下 15 slug = 89 dynamic route × 3案 = 267 page load。全件 HTTP 200・`data-proposal` が各案の値・`nav a`/`iframe`/`button`/`h1` 計測値が3案で完全一致・overflowX=0（生データ: `.tmp/dynamic-equiv-ghi.json`）。admin / api / oauth / webhook 等の非公開 editorial 面は対象外。
 
 ## 検証済みの同等性
 
@@ -80,12 +80,23 @@
 | /portfolio | 224ms / 0.0000 | 404ms / 0.0000 | 256ms / 0.0015 |
 | /about | 844ms / 0.0000 | 740ms / 0.0000 | 672ms / 0.0003 |
 
-注意: dev server + production-readonly 条件の参考値。本番ビルドでの再計測が必要。home の LCP 差は hero 構造・画像 decode・dev server の影響を含む可能性があり、未切り分け。
+注意: dev server + production-readonly 条件の参考値。home の LCP 差は hero 構造・画像 decode・dev server の影響を含む可能性があり、未切り分け。
+
+### 本番ビルド（`vite build` + `vite preview`）での再計測（2026-12-02, Chromium, desktop 1440 light）
+
+`pnpm build` 成功後、`vite preview`（workerd）に対し warm-cache 2回目遷移で LCP/CLS を3回計測した中央値。D1 は `db:migrate:apply:local` + `seed-portfolio` の skeleton seed（本番データ量ではない）のため絶対値は参考値。3案間の相対比較としては同一 DOM を描画するため有効。
+
+| route | G LCP/CLS | H LCP/CLS | I LCP/CLS |
+| --- | --- | --- | --- |
+| / | 116ms / 0.0000 | 144ms / 0.0000 | 72ms / 0.0000 |
+| /portfolio | 220ms / 0.0000 | 212ms / 0.0000 | 172ms / 0.0000 |
+| /about | 40ms / 0.0000 | 152ms / 0.0000 | 52ms / 0.0000 |
+
+全 route・全案で CLS=0.0000、LCP は全て 230ms 未満。proposal CSS による性能差は検出されなかった。
 
 ## 未検証（残リスク）
 
-- 動的ルートの全データ網羅（portfolio/tools detail は代表のみ）
 - 機能操作の実動作比較（reactions 投稿、consent 同意後状態、ツール iframe 操作、外部リンク）
-- 性能指標の本番ビルド計測（現値は dev server 参考値）
+- 本番 D1 データ量での性能（現値は local skeleton seed の preview）
 - a11y: axe-core WCAG 2.2 A/AA を preview build 前提の正式 e2e harness で再確認、実機キーボード/スクリーンリーダー監査
 - baseline `1266v3` との厳密同条件並置（baseline captures は DSF2/reduced-motion/consent denied、proposal captures は DSF1/no-preference/rm別撮り。比較シートは条件差を明記して使用）

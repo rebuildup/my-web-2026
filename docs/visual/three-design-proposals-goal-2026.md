@@ -198,3 +198,19 @@ Goal を親の #1266 に接続し、実行側が必要に応じ子 Issue / Spec 
 - head: J `3bc4f267` / K `4c68fc3b` / L `b5eacb1c`（全て origin push 済み。K は `4c68fc3b` で stale な `arrowSketch` 参照を除去）。
 - 使用スキル版: aude-skills v0.14.1、design-skills v0.7.1（§9.2 記録どおり、実行時に最新版確認済み）。視覚批評は `codex exec -i`（追加課金なし）。
 - 既知の残件（文書化済み deferred/例外）: analytics-consent ピル被り（共有コンポーネント）、PetCompanion safe-area（#1162）、`tools-color-palette` iframe 内部 axe（tool 自身の UI、owner 判断 #911）。
+
+## 12. 差し戻し記録と制作方針の改訂（2026-12-03, owner 指示・第2次）
+
+### 12.1 差し戻し理由
+
+- J/K/L の視覚批評ループ確立と実装成果は維持するが、**最終デザイン受入は未達**。
+- L の物理的な空間構成は前進として評価。一方、**J/K/L とも依然としてテキスト主体**であり、下層ページへの表現展開が不足。J の `evidence.md` にも `/now` `/stack` `/activity` `/keyboard` `/links` `/contact` `/design-system` `/projects/dotfiles` 等で "page bodies unchanged" と明記されている（`ScreeningAttractBand` + `GrainOverlay` の帯止まり）。
+- 既存コンテンツへのテーマ装飾ではなく、**各ページの目的からグラフィック・素材・空間・動きを設計**する。物理的比喩に限定せず抽象的な造形表現も含める。
+- 視覚批評は表示欠陥の有無だけでなく**デザイン作品としての完成度**を評価する。6ページ first-view sheet への PASS を全ページ品質の達成と混同しない。
+
+### 12.2 制作方針の改訂
+
+- 対象面: 全公開 editorial route（`/`, `/portfolio`, `/portfolio/$slug`, `/tools`, `/tools/$slug` embed shell, `/about`, `/now`, `/stack`, `/activity`, `/keyboard`, `/links`, `/contact`, `/design-system`, `/projects/dotfiles`, `/commission`）。各ページの目的（一覧・記録・索引・連絡・系譜等）から固有のグラフィック・素材・空間・動きを設計し、本文を「テキストの羅列」ではなくそのページの表現媒体の中に配置する。
+- 批評方法の改訂: first-view 6枚 sheet の欠陥チェックに加え、**全公開 route の full-page capture** を対象に「デザイン作品としての完成度」（構成の意図・素材の関係・空間/時間の設計・ページ目的との整合）を codex exec で評価する。PASS/FAIL ではなく完成度評定と欠陥差し戻しを行う。
+- スキル版: design-skills v0.7.1 = 最新正式版（適用済み）。aude-skills 最新 v0.15.0 の差分は GUI debug 系で設計工程に影響なし — 記録のみ。
+- 既存検証資産（capture/audit/interaction/video パイプライン）は再利用し、制作に集中する。

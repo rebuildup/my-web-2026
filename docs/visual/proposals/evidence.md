@@ -39,10 +39,12 @@ pnpm dev:mock   # PORT=<任意> で並行起動可
 - 16 公開 route × 3 案の smoke: HTTP 200・横 overflow 0（desktop 1440）
 - first-view: 10 route × 2 viewport × 2 scheme × 3 案 = 120 枚（`first-view/`）
 - full-page: 同条件 120 状態分（`full-page/`、縦長の stack mobile は `-partN` 分割）
+- contact sheet: 4 状態 × 3 案（`contact-sheet-<viewport>-<scheme>.webp`）
+- 動画: index / portfolio / about の実ページ scroll 録画 desktop+mobile × 3 案（`video/*.mp4`、H.264）
 - 比較ギャラリー: `docs/visual/proposals/gallery.md`
 
 ## 未実施（AC 残件）
 
-- 実スクロール/逆スクロール/ホバー/遷移の動画、reduced-motion 版比較、contact sheet、baseline `1266v3` との同条件並置
+- 逆スクロール・ホバー/フォーカス/タッチ/遷移の個別記録、reduced-motion 版比較、baseline `1266v3` との同条件並置
 - route/機能/データ同等性表の全項目、性能（LCP/CLS）実測、a11y 実機監査、第三者/独立レビュー記録
 - AC-03 の素材加工・キャラクター演出・スクロール連動モーションの実装拡張

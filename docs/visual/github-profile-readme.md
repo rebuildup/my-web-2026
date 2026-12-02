@@ -2609,3 +2609,27 @@ v34 の情報構成・データ整合性・アンビエントモーションを�
 - `design.test.ts`（ラダー単調性・役割階層・モバイル再解決）、`bands.test.ts`（トークン由来のサイズ）、`scripts/check-github-profile-typography.test.mjs`（実装側上書きゼロ）、全 vitest、motion gate、typecheck / lint / format / architecture / contamination が PASS すること。
 
 **承認境界**: 本節の採用は自律検証の完了であり、#1393 の人間による最終視覚受入および PR #1432 の `main` マージ・タグ・正式公開の承認ではない。いずれも未承認のまま維持する。
+
+## 29.22 Status 右側ブロックのコンパクト化 — 左右バランス改善（2026-12-02、#1446）
+
+v0.21.0 最終視覚受入に向けた微調整。§29.17–§29.21 の情報構成・データ整合性・タイポグラフィラダー・アンビエントモーションを維持したまま、identity バンド右側（Discord activity + 補助統計）の占有面積を縮め、左側の本人情報に対する視覚的重量を是正する。構造全体の再設計は行わない。
+
+### 変更内容（desktop のみ）
+
+- activity スロットの 2 行 baseline を `y0+27 / y0+44` → `y0+25 / y0+42`、単一行・非アクティブ状態の光学中心を `y0+35` → `y0+34` に集約。
+- 補助統計の区切り hairline を `y0+55` → `y0+52`、数値 baseline を `+22` → `+18`、単位 baseline を `+37` → `+32`（rule 基準）に引き上げ、統計ブロック全体を 5–6px 上方へ集約。
+- 左右を分ける縦 hairline の下端を `y0+96` → `y0+90` に追随。
+- 結果として desktop identity バンド高は **140px → 132px**（全 9 Discord 状態で同一・状態不変は維持）。右カラムのインク占有は約 99px → 約 91px に縮小し、左カラム（約 77px）とのバランスが改善する。モバイルは再グリッド契約どおり変更なし（168px 固定高を維持）。
+
+### 維持した契約
+
+- 文字サイズ・太さ・タイポグラフィラダー（§29.21 T0–T6）・行間は不変。余白・グルーピング・レイアウトのみの調整。
+- 情報・機能・アニメーション（§29.20 局所アンビエント 4 種）・`metricCell` 共有セル文法・全 9 状態の固定高・非アクティブ時の誠実な状態区別（`No active activity` / `No live activity` / `Activity not observed`）を維持。
+- C1 寸法上限（desktop ≤952px / mobile ≤1,172px）は desktop 合計が 944px → 936px に縮小し、より余裕を持つ。
+
+### Proof
+
+- `docs/verification/github-profile/v36-status-compact/` — 同一実データ（本番 D1 snapshot、presence=Offline）による修正前後の実 `github.com/rebuildup` README 静止画 4 バリアント比較と Status 部分クローズアップ、寸法メトリクス。
+- 契約検証: `src/http/github-profile/` + `src/http/github-readme-stats/` vitest、`scripts/capture-github-profile-motion.mjs --check`（16/16）、lint / format / typecheck / architecture / contamination。
+
+**承認境界**: 本節の変更は ticket PR 統合と最終候補の再 freeze・リリースゲート再確立までを範囲とし、#1393 の人間による最終視覚受入および PR #1432 の `main` マージ・タグ・正式公開の承認ではない。いずれも未承認のまま維持する。

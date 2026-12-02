@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>1373 KV — home-publish-poster — keyvisual</title>
+<link rel="stylesheet" href="../_assets/fonts/fonts.css">
+<style>
+	:root{
+		--paper:#fcfcfd; --ink:#0f172a; --muted:#475569;
+		--sky:#0ea5e9; --sky-d:#0284c7; --sky-l:#7dd3fc; --sky-50:#f0f9ff; --sky-100:#e0f2fe;
+		--mono:ui-monospace,"SF Mono",Menlo,monospace;
+	}
+	*{margin:0;padding:0;box-sizing:border-box}
+	html,body{width:1920px;height:1080px;overflow:hidden}
+	body{
+		background:var(--paper); color:var(--ink);
+		font-family:'Zen Kaku Gothic New','Noto Sans JP',sans-serif;
+		position:relative;
+	}
+	/* paper grain + halftone field, produced not stock */
+	.grain{position:absolute;inset:0;opacity:.05;mix-blend-mode:multiply;
+		background:url('../_assets/ornaments/grain.png');background-size:256px;}
+	.ht{position:absolute;right:-120px;top:-120px;width:900px;height:900px;opacity:.5;
+		background:url('../_assets/ornaments/halftone.png');background-size:512px;
+		-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 30%,transparent 72%);
+		mask-image:radial-gradient(circle at 50% 50%,#000 30%,transparent 72%);}
+	/* crop marks — the poster is a printed object */
+	.crop{position:absolute;width:34px;height:34px;border-color:var(--ink);border-style:solid;border-width:0;opacity:.8}
+	.crop.tl{top:36px;left:36px;border-top-width:2px;border-left-width:2px}
+	.crop.tr{top:36px;right:36px;border-top-width:2px;border-right-width:2px}
+	.crop.bl{bottom:36px;left:36px;border-bottom-width:2px;border-left-width:2px}
+	.crop.br{bottom:36px;right:36px;border-bottom-width:2px;border-right-width:2px}
+	.reg{position:absolute;font-family:var(--mono);font-size:15px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase}
+	.reg.tl{top:88px;left:44px}.reg.tr{top:88px;right:44px;text-align:right}
+	.reg.bl{bottom:88px;left:44px}.reg.br{bottom:88px;right:44px;text-align:right}
+
+	/* ---- left: type block ---- */
+	.type{position:absolute;left:96px;top:150px;width:780px}
+	.kicker{font-family:var(--mono);font-size:19px;letter-spacing:.34em;color:var(--sky-d);text-transform:uppercase;margin-bottom:26px}
+	.kicker::before{content:"";display:inline-block;width:56px;height:3px;background:var(--sky);vertical-align:middle;margin-right:18px}
+	.head{font-weight:700;font-size:118px;line-height:1.06;letter-spacing:.01em}
+	.head .en{display:block;font-size:44px;font-weight:700;color:var(--muted);letter-spacing:.06em;margin-top:18px}
+	.lede{margin-top:44px;font-family:'Noto Sans JP';font-size:25px;line-height:1.8;color:var(--ink);max-width:640px}
+	.lede b{font-weight:700}
+	.meta{margin-top:38px;font-family:var(--mono);font-size:17px;letter-spacing:.14em;color:var(--muted);display:flex;gap:34px}
+	.meta span b{color:var(--ink);font-weight:700}
+
+	/* ---- right: produced mark composition ---- */
+	.markzone{position:absolute;right:120px;top:120px;width:760px;height:760px}
+	.sun{position:absolute;right:40px;top:60px;width:560px;height:560px;border-radius:50%;
+		background:radial-gradient(circle at 38% 32%, #38bdf8, var(--sky) 55%, var(--sky-d));
+		box-shadow:0 30px 80px -20px rgba(2,132,199,.55);}
+	.ring{position:absolute;right:10px;top:30px;width:620px;height:620px}
+	.ring svg{width:100%;height:100%}
+	.sitemark{position:absolute;right:150px;top:230px;width:400px;height:auto;
+		filter:drop-shadow(0 18px 30px rgba(15,23,42,.28));}
+	.orbit{position:absolute;font-family:var(--mono);font-size:15px;letter-spacing:.22em;color:var(--sky-d);
+		text-transform:uppercase;writing-mode:vertical-rl}
+	.orbit.a{right:706px;top:120px}
+	.orbit.b{left:6px;top:330px;color:var(--muted)}
+	.stamp{position:absolute;left:60px;bottom:60px;width:150px;height:150px;border:3px solid var(--sky-d);
+		border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;
+		font-family:var(--mono);font-size:13px;letter-spacing:.2em;color:var(--sky-d);transform:rotate(-10deg);
+		text-transform:uppercase;line-height:1.5}
+	.stamp::before,.stamp::after{content:"";position:absolute;background:var(--sky-d)}
+	.stamp::before{left:50%;top:-14px;width:2px;height:14px;transform:translateX(-50%)}
+	.stamp::after{left:50%;bottom:-14px;width:2px;height:14px;transform:translateX(-50%)}
+
+	/* ---- bottom ticker ---- */
+	.ticker{position:absolute;left:0;right:0;bottom:0;height:96px;background:var(--ink);color:#e2e8f0;
+		display:flex;align-items:center;overflow:hidden}
+	.ticker .in{display:flex;gap:0;white-space:nowrap;font-family:var(--mono);font-size:20px;letter-spacing:.12em}
+	.ticker span{padding:0 34px}
+	.ticker i{color:var(--sky-l);font-style:normal}
+	.ticker .lab{position:absolute;left:96px;top:-34px;font-family:var(--mono);font-size:14px;letter-spacing:.24em;color:var(--muted)}
+</style>
+</head>
+<body>
+	<div class="grain"></div>
+	<div class="ht"></div>
+	<div class="crop tl"></div><div class="crop tr"></div><div class="crop bl"></div><div class="crop br"></div>
+	<div class="reg tl">my-web-2026 / KV-1373-A</div>
+	<div class="reg tr">personal web platform<br>2026.11</div>
+	<div class="reg bl">Yusuke Kimura — samuido</div>
+	<div class="reg br">FIELD · PAPER · SIGNAL</div>
+
+	<div class="type">
+		<div class="kicker">Personal site — rebuildup.dev</div>
+		<h1 class="head">作る人の、<br>記録。<span class="en">A RECORD OF MAKING</span></h1>
+		<p class="lede">ソフトウェアを作りながら、映像やデザインも作る <b>developer / creator</b>。74 の作品と 15 の tool を、一つの platform に束ねた個人 site。</p>
+		<div class="meta"><span>ROLE <b>developer &amp; creator</b></span><span>BASE <b>宇部高専 制御情報工学科</b></span><span>MARK <b>SAMUIDO</b></span></div>
+	</div>
+
+	<div class="markzone">
+		<div class="ring">
+			<svg viewBox="0 0 620 620" fill="none">
+				<circle cx="310" cy="310" r="296" stroke="#0ea5e9" stroke-width="2" stroke-dasharray="2 10"/>
+				<circle cx="310" cy="310" r="272" stroke="#0c4a6e" stroke-width="1" opacity=".5"/>
+				<g stroke="#0ea5e9" stroke-width="3">
+					<line x1="310" y1="8" x2="310" y2="34"/>
+					<line x1="310" y1="586" x2="310" y2="612"/>
+					<line x1="8" y1="310" x2="34" y2="310"/>
+					<line x1="586" y1="310" x2="612" y2="310"/>
+				</g>
+			</svg>
+		</div>
+		<div class="sun"></div>
+		<img class="sitemark" src="../_assets/sitemark.svg" alt="">
+		<div class="orbit a">est. 2024 —</div>
+		<div class="orbit b">make · publish · operate</div>
+		<div class="stamp">rebuildup<br>since 2024</div>
+	</div>
+
+	<div class="ticker">
+		<div class="lab">INDEX — 74 WORKS / 15 TOOLS</div>
+		<div class="in">
+			<span>my-web-2026 <i>◆</i></span><span>ty-plus <i>◆</i></span><span>nulloto <i>◆</i></span>
+			<span>pomodoroom <i>◆</i></span><span>seishun <i>◆</i></span><span>propose <i>◆</i></span>
+			<span>multislicer <i>◆</i></span><span>kosen-fes-2025 <i>◆</i></span><span>liteglow <i>◆</i></span>
+			<span>homura <i>◆</i></span><span>reel-2024 <i>◆</i></span><span>rgbdelay <i>◆</i></span>
+			<span>design-001 <i>◆</i></span><span>ube-kosen-map <i>◆</i></span><span>flashbeat-v02 <i>◆</i></span>
+			<span>prototype-brochure <i>◆</i></span><span>my-web-2025 <i>◆</i></span><span>my-sns-icon <i>◆</i></span>
+		</div>
+	</div>
+</body>
+</html>

@@ -68,3 +68,8 @@ pnpm dev:mock   # PORT=<任意> で並行起動可
 - 13 route × desktop/mobile × 3案で overflowX / hero part bbox / clipped text を計測（`*-geometry-audit.json`）。
 - 結果: `mobile:/projects/dotfiles` で水平 overflow 66px を3案共通で検出。**原因切り分け済み**: `data-proposal` 属性を除去しても overflow は残るため proposal CSS 由来ではなく baseline（1266v3 系）の既存欠陥。grid track が computed 0px 化し grid item が 440px で viewport をはみ出す。本選定・本番統合時に別途修正が必要（proposal 範囲外のため今回は未修正、3案で同一条件のため比較公平性は維持）。
 - その他 route では overflowX=0、clipped text 高密度なし。hero part の bbox は3案で意図通り異なる配置を確認。
+
+## reduced-motion 実測（2026-12-02, playwright reducedMotion:'reduce'）
+
+- D `/` で scroll 2000px 後: `--proposal-scroll` 未設定（空文字）、hero copy `transform: none`。JS 変数除去 + CSS `no-preference` ゲートの二重防御が実動作で確認できた。
+- mobile interaction 静止画追加: `mobile-nav-open` / `mobile-portfolio-nav-open`（PublicNav compact menu 展開状態）/ `mobile-after-nav-tap` / `mobile-scroll-pet`。

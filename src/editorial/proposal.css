@@ -268,3 +268,37 @@
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
 }
+
+/* Motion — screening-room gives exhibits a projectionist's handling:
+   frames settle, programme rows acknowledge, panels take focus. */
+
+[data-proposal="screening-room"] [data-panel],
+[data-proposal="screening-room"] [data-index-row],
+[data-proposal="screening-room"] [data-record-row],
+[data-proposal="screening-room"] [data-media-frame] {
+	transition:
+		transform 0.25s ease,
+		box-shadow 0.25s ease,
+		border-color 0.25s ease,
+		background-color 0.25s ease;
+}
+
+[data-proposal="screening-room"] [data-panel]:hover,
+[data-proposal="screening-room"] [data-media-frame]:hover {
+	transform: translateY(-2px);
+}
+
+[data-proposal="screening-room"] [data-index-row]:hover,
+[data-proposal="screening-room"] [data-record-row]:hover {
+	border-inline-start-color: var(--proposal-accent);
+}
+
+[data-proposal="screening-room"] [data-media-frame-canvas] img,
+[data-proposal="screening-room"] [data-media-frame-canvas] video {
+	transition: transform 0.4s ease;
+}
+
+[data-proposal="screening-room"] [data-media-frame]:hover [data-media-frame-canvas] img,
+[data-proposal="screening-room"] [data-media-frame]:hover [data-media-frame-canvas] video {
+	transform: scale(1.02);
+}

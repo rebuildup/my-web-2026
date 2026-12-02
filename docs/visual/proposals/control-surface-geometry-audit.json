@@ -1,0 +1,364 @@
+{
+  "desktop:index": {
+    "overflowX": 0,
+    "parts": [
+      {
+        "part": "copy",
+        "x": 240,
+        "y": 188,
+        "w": 550,
+        "h": 1360
+      },
+      {
+        "part": "rail",
+        "x": 896,
+        "y": 188,
+        "w": 304,
+        "h": 1360
+      },
+      {
+        "part": "works",
+        "x": 929,
+        "y": 188,
+        "w": 271,
+        "h": 1183
+      },
+      {
+        "part": "index",
+        "x": 929,
+        "y": 1395,
+        "w": 271,
+        "h": 153
+      }
+    ],
+    "culprits": [
+      "img.pos_absolute"
+    ],
+    "clipped": 2
+  },
+  "desktop:portfolio": {
+    "overflowX": 0,
+    "parts": [],
+    "culprits": [],
+    "clipped": 0
+  },
+  "desktop:about": {
+    "overflowX": 0,
+    "parts": [
+      {
+        "part": "copy",
+        "x": 272,
+        "y": 354,
+        "w": 499,
+        "h": 391
+      },
+      {
+        "part": "index",
+        "x": 944,
+        "y": 354,
+        "w": 224,
+        "h": 296
+      }
+    ],
+    "culprits": [
+      "img.pos_absolute"
+    ],
+    "clipped": 0
+  },
+  "desktop:now": {
+    "overflowX": 0,
+    "parts": [
+      {
+        "part": "copy",
+        "x": 272,
+        "y": 225,
+        "w": 513,
+        "h": 282
+      },
+      {
+        "part": "focus",
+        "x": 272,
+        "y": 531,
+        "w": 589,
+        "h": 948
+      }
+    ],
+    "culprits": [],
+    "clipped": 0
+  },
+  "desktop:stack": {
+    "overflowX": 0,
+    "parts": [],
+    "culprits": [
+      "li.flex-sh_0",
+      "a.ff_mono",
+      "li.flex-sh_0",
+      "a.ff_mono",
+      "span"
+    ],
+    "clipped": 0
+  },
+  "desktop:activity": {
+    "overflowX": 0,
+    "parts": [],
+    "culprits": [],
+    "clipped": 0
+  },
+  "desktop:tools": {
+    "overflowX": 0,
+    "parts": [],
+    "culprits": [],
+    "clipped": 0
+  },
+  "desktop:contact": {
+    "overflowX": 0,
+    "parts": [
+      {
+        "part": "copy",
+        "x": 240,
+        "y": 387,
+        "w": 550,
+        "h": 324
+      }
+    ],
+    "culprits": [],
+    "clipped": 0
+  },
+  "desktop:keyboard": {
+    "overflowX": 0,
+    "parts": [],
+    "culprits": [],
+    "clipped": 0
+  },
+  "desktop:links": {
+    "overflowX": 0,
+    "parts": [
+      {
+        "part": "copy",
+        "x": 240,
+        "y": 446,
+        "w": 550,
+        "h": 207
+      },
+      {
+        "part": "aside",
+        "x": 896,
+        "y": 446,
+        "w": 304,
+        "h": 170
+      }
+    ],
+    "culprits": [],
+    "clipped": 0
+  },
+  "desktop:commission": {
+    "overflowX": 0,
+    "parts": [],
+    "culprits": [],
+    "clipped": 0
+  },
+  "desktop:projects-dotfiles": {
+    "overflowX": 0,
+    "parts": [],
+    "culprits": [],
+    "clipped": 0
+  },
+  "desktop:design-system": {
+    "overflowX": 0,
+    "parts": [],
+    "culprits": [],
+    "clipped": 0
+  },
+  "mobile:index": {
+    "overflowX": 0,
+    "parts": [
+      {
+        "part": "copy",
+        "x": 16,
+        "y": 124,
+        "w": 358,
+        "h": 501
+      },
+      {
+        "part": "rail",
+        "x": 16,
+        "y": 649,
+        "w": 358,
+        "h": 1414
+      },
+      {
+        "part": "works",
+        "x": 16,
+        "y": 649,
+        "w": 358,
+        "h": 1237
+      },
+      {
+        "part": "index",
+        "x": 16,
+        "y": 1911,
+        "w": 358,
+        "h": 153
+      }
+    ],
+    "culprits": [
+      "img.pos_absolute"
+    ],
+    "clipped": 2
+  },
+  "mobile:portfolio": {
+    "overflowX": 0,
+    "parts": [],
+    "culprits": [],
+    "clipped": 0
+  },
+  "mobile:about": {
+    "overflowX": 0,
+    "parts": [
+      {
+        "part": "copy",
+        "x": 32,
+        "y": 160,
+        "w": 326,
+        "h": 432
+      },
+      {
+        "part": "index",
+        "x": 32,
+        "y": 616,
+        "w": 326,
+        "h": 296
+      }
+    ],
+    "culprits": [
+      "li.flex-sh_0",
+      "a.ff_mono",
+      "span",
+      "li.flex-sh_0",
+      "a.ff_mono"
+    ],
+    "clipped": 0
+  },
+  "mobile:now": {
+    "overflowX": 0,
+    "parts": [
+      {
+        "part": "copy",
+        "x": 32,
+        "y": 160,
+        "w": 326,
+        "h": 335
+      },
+      {
+        "part": "focus",
+        "x": 32,
+        "y": 519,
+        "w": 326,
+        "h": 1029
+      }
+    ],
+    "culprits": [],
+    "clipped": 0
+  },
+  "mobile:stack": {
+    "overflowX": 0,
+    "parts": [],
+    "culprits": [
+      "li.flex-sh_0",
+      "a.ff_mono",
+      "li.flex-sh_0",
+      "a.ff_mono",
+      "span"
+    ],
+    "clipped": 0
+  },
+  "mobile:activity": {
+    "overflowX": 0,
+    "parts": [],
+    "culprits": [],
+    "clipped": 0
+  },
+  "mobile:tools": {
+    "overflowX": 0,
+    "parts": [],
+    "culprits": [],
+    "clipped": 0
+  },
+  "mobile:contact": {
+    "overflowX": 0,
+    "parts": [
+      {
+        "part": "copy",
+        "x": 16,
+        "y": 273,
+        "w": 358,
+        "h": 382
+      }
+    ],
+    "culprits": [],
+    "clipped": 0
+  },
+  "mobile:keyboard": {
+    "overflowX": 0,
+    "parts": [],
+    "culprits": [
+      "div.min-w_710px",
+      "div.d_flex",
+      "span.d_flex",
+      "span.d_flex",
+      "span.fs_xs"
+    ],
+    "clipped": 0
+  },
+  "mobile:links": {
+    "overflowX": 0,
+    "parts": [
+      {
+        "part": "copy",
+        "x": 16,
+        "y": 262,
+        "w": 358,
+        "h": 210
+      },
+      {
+        "part": "aside",
+        "x": 16,
+        "y": 496,
+        "w": 358,
+        "h": 170
+      }
+    ],
+    "culprits": [],
+    "clipped": 0
+  },
+  "mobile:commission": {
+    "overflowX": 0,
+    "parts": [],
+    "culprits": [],
+    "clipped": 0
+  },
+  "mobile:projects-dotfiles": {
+    "overflowX": 66,
+    "parts": [],
+    "culprits": [
+      "div.min-w_0",
+      "div",
+      "div.d_flex",
+      "div",
+      "h1.m_0"
+    ],
+    "clipped": 0
+  },
+  "mobile:design-system": {
+    "overflowX": 0,
+    "parts": [],
+    "culprits": [
+      "table.w_100%",
+      "caption.caption-side_top",
+      "thead",
+      "tr",
+      "th.ta_start"
+    ],
+    "clipped": 0
+  }
+}

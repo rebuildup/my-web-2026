@@ -168,6 +168,76 @@ first-view / shots 一式: https://github.com/rebuildup/my-web-2026/raw/1266-des
 
 </details>
 
+### reduced-motion
+
+<details><summary>desktop / light</summary>
+
+| route | image |
+| --- | --- |
+| index | ![reduced-motion/index--desktop-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-d/img/proposals/d-screening-room/reduced-motion/index--desktop-light-rm-firstview.webp) |
+| about | ![reduced-motion/about--desktop-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-d/img/proposals/d-screening-room/reduced-motion/about--desktop-light-rm-firstview.webp) |
+| now | ![reduced-motion/now--desktop-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-d/img/proposals/d-screening-room/reduced-motion/now--desktop-light-rm-firstview.webp) |
+| portfolio | ![reduced-motion/portfolio--desktop-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-d/img/proposals/d-screening-room/reduced-motion/portfolio--desktop-light-rm-firstview.webp) |
+| portfolio-my-web-2026 | ![reduced-motion/portfolio-my-web-2026--desktop-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-d/img/proposals/d-screening-room/reduced-motion/portfolio-my-web-2026--desktop-light-rm-firstview.webp) |
+| stack | ![reduced-motion/stack--desktop-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-d/img/proposals/d-screening-room/reduced-motion/stack--desktop-light-rm-firstview.webp) |
+| activity | ![reduced-motion/activity--desktop-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-d/img/proposals/d-screening-room/reduced-motion/activity--desktop-light-rm-firstview.webp) |
+| tools | ![reduced-motion/tools--desktop-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-d/img/proposals/d-screening-room/reduced-motion/tools--desktop-light-rm-firstview.webp) |
+| keyboard | ![reduced-motion/keyboard--desktop-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-d/img/proposals/d-screening-room/reduced-motion/keyboard--desktop-light-rm-firstview.webp) |
+| contact | ![reduced-motion/contact--desktop-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-d/img/proposals/d-screening-room/reduced-motion/contact--desktop-light-rm-firstview.webp) |
+
+</details>
+
+<details><summary>desktop / dark</summary>
+
+| route | image |
+| --- | --- |
+| index | ![reduced-motion/index--desktop-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-d/img/proposals/d-screening-room/reduced-motion/index--desktop-dark-rm-firstview.webp) |
+| about | ![reduced-motion/about--desktop-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-d/img/proposals/d-screening-room/reduced-motion/about--desktop-dark-rm-firstview.webp) |
+| now | ![reduced-motion/now--desktop-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-d/img/proposals/d-screening-room/reduced-motion/now--desktop-dark-rm-firstview.webp) |
+| portfolio | ![reduced-motion/portfolio--desktop-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-d/img/proposals/d-screening-room/reduced-motion/portfolio--desktop-dark-rm-firstview.webp) |
+| portfolio-my-web-2026 | ![reduced-motion/portfolio-my-web-2026--desktop-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-d/img/proposals/d-screening-room/reduced-motion/portfolio-my-web-2026--desktop-dark-rm-firstview.webp) |
+| stack | ![reduced-motion/stack--desktop-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-d/img/proposals/d-screening-room/reduced-motion/stack--desktop-dark-rm-firstview.webp) |
+| activity | ![reduced-motion/activity--desktop-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-d/img/proposals/d-screening-room/reduced-motion/activity--desktop-dark-rm-firstview.webp) |
+| tools | ![reduced-motion/tools--desktop-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-d/img/proposals/d-screening-room/reduced-motion/tools--desktop-dark-rm-firstview.webp) |
+| keyboard | ![reduced-motion/keyboard--desktop-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-d/img/proposals/d-screening-room/reduced-motion/keyboard--desktop-dark-rm-firstview.webp) |
+| contact | ![reduced-motion/contact--desktop-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-d/img/proposals/d-screening-room/reduced-motion/contact--desktop-dark-rm-firstview.webp) |
+
+</details>
+
+<details><summary>mobile / light</summary>
+
+| route | image |
+| --- | --- |
+| index | ![reduced-motion/index--mobile-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-d/img/proposals/d-screening-room/reduced-motion/index--mobile-light-rm-firstview.webp) |
+| about | ![reduced-motion/about--mobile-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-d/img/proposals/d-screening-room/reduced-motion/about--mobile-light-rm-firstview.webp) |
+| now | ![reduced-motion/now--mobile-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-d/img/proposals/d-screening-room/reduced-motion/now--mobile-light-rm-firstview.webp) |
+| portfolio | ![reduced-motion/portfolio--mobile-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-d/img/proposals/d-screening-room/reduced-motion/portfolio--mobile-light-rm-firstview.webp) |
+| portfolio-my-web-2026 | ![reduced-motion/portfolio-my-web-2026--mobile-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-d/img/proposals/d-screening-room/reduced-motion/portfolio-my-web-2026--mobile-light-rm-firstview.webp) |
+| stack | ![reduced-motion/stack--mobile-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-d/img/proposals/d-screening-room/reduced-motion/stack--mobile-light-rm-firstview.webp) |
+| activity | ![reduced-motion/activity--mobile-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-d/img/proposals/d-screening-room/reduced-motion/activity--mobile-light-rm-firstview.webp) |
+| tools | ![reduced-motion/tools--mobile-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-d/img/proposals/d-screening-room/reduced-motion/tools--mobile-light-rm-firstview.webp) |
+| keyboard | ![reduced-motion/keyboard--mobile-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-d/img/proposals/d-screening-room/reduced-motion/keyboard--mobile-light-rm-firstview.webp) |
+| contact | ![reduced-motion/contact--mobile-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-d/img/proposals/d-screening-room/reduced-motion/contact--mobile-light-rm-firstview.webp) |
+
+</details>
+
+<details><summary>mobile / dark</summary>
+
+| route | image |
+| --- | --- |
+| index | ![reduced-motion/index--mobile-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-d/img/proposals/d-screening-room/reduced-motion/index--mobile-dark-rm-firstview.webp) |
+| about | ![reduced-motion/about--mobile-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-d/img/proposals/d-screening-room/reduced-motion/about--mobile-dark-rm-firstview.webp) |
+| now | ![reduced-motion/now--mobile-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-d/img/proposals/d-screening-room/reduced-motion/now--mobile-dark-rm-firstview.webp) |
+| portfolio | ![reduced-motion/portfolio--mobile-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-d/img/proposals/d-screening-room/reduced-motion/portfolio--mobile-dark-rm-firstview.webp) |
+| portfolio-my-web-2026 | ![reduced-motion/portfolio-my-web-2026--mobile-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-d/img/proposals/d-screening-room/reduced-motion/portfolio-my-web-2026--mobile-dark-rm-firstview.webp) |
+| stack | ![reduced-motion/stack--mobile-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-d/img/proposals/d-screening-room/reduced-motion/stack--mobile-dark-rm-firstview.webp) |
+| activity | ![reduced-motion/activity--mobile-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-d/img/proposals/d-screening-room/reduced-motion/activity--mobile-dark-rm-firstview.webp) |
+| tools | ![reduced-motion/tools--mobile-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-d/img/proposals/d-screening-room/reduced-motion/tools--mobile-dark-rm-firstview.webp) |
+| keyboard | ![reduced-motion/keyboard--mobile-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-d/img/proposals/d-screening-room/reduced-motion/keyboard--mobile-dark-rm-firstview.webp) |
+| contact | ![reduced-motion/contact--mobile-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-d/img/proposals/d-screening-room/reduced-motion/contact--mobile-dark-rm-firstview.webp) |
+
+</details>
+
 ## E — control-surface (`1266-proposal-e`)
 
 ### contact sheet
@@ -324,6 +394,76 @@ first-view / shots 一式: https://github.com/rebuildup/my-web-2026/raw/1266-des
 
 </details>
 
+### reduced-motion
+
+<details><summary>desktop / light</summary>
+
+| route | image |
+| --- | --- |
+| index | ![reduced-motion/index--desktop-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-e/img/proposals/e-control-surface/reduced-motion/index--desktop-light-rm-firstview.webp) |
+| about | ![reduced-motion/about--desktop-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-e/img/proposals/e-control-surface/reduced-motion/about--desktop-light-rm-firstview.webp) |
+| now | ![reduced-motion/now--desktop-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-e/img/proposals/e-control-surface/reduced-motion/now--desktop-light-rm-firstview.webp) |
+| portfolio | ![reduced-motion/portfolio--desktop-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-e/img/proposals/e-control-surface/reduced-motion/portfolio--desktop-light-rm-firstview.webp) |
+| portfolio-my-web-2026 | ![reduced-motion/portfolio-my-web-2026--desktop-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-e/img/proposals/e-control-surface/reduced-motion/portfolio-my-web-2026--desktop-light-rm-firstview.webp) |
+| stack | ![reduced-motion/stack--desktop-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-e/img/proposals/e-control-surface/reduced-motion/stack--desktop-light-rm-firstview.webp) |
+| activity | ![reduced-motion/activity--desktop-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-e/img/proposals/e-control-surface/reduced-motion/activity--desktop-light-rm-firstview.webp) |
+| tools | ![reduced-motion/tools--desktop-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-e/img/proposals/e-control-surface/reduced-motion/tools--desktop-light-rm-firstview.webp) |
+| keyboard | ![reduced-motion/keyboard--desktop-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-e/img/proposals/e-control-surface/reduced-motion/keyboard--desktop-light-rm-firstview.webp) |
+| contact | ![reduced-motion/contact--desktop-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-e/img/proposals/e-control-surface/reduced-motion/contact--desktop-light-rm-firstview.webp) |
+
+</details>
+
+<details><summary>desktop / dark</summary>
+
+| route | image |
+| --- | --- |
+| index | ![reduced-motion/index--desktop-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-e/img/proposals/e-control-surface/reduced-motion/index--desktop-dark-rm-firstview.webp) |
+| about | ![reduced-motion/about--desktop-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-e/img/proposals/e-control-surface/reduced-motion/about--desktop-dark-rm-firstview.webp) |
+| now | ![reduced-motion/now--desktop-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-e/img/proposals/e-control-surface/reduced-motion/now--desktop-dark-rm-firstview.webp) |
+| portfolio | ![reduced-motion/portfolio--desktop-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-e/img/proposals/e-control-surface/reduced-motion/portfolio--desktop-dark-rm-firstview.webp) |
+| portfolio-my-web-2026 | ![reduced-motion/portfolio-my-web-2026--desktop-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-e/img/proposals/e-control-surface/reduced-motion/portfolio-my-web-2026--desktop-dark-rm-firstview.webp) |
+| stack | ![reduced-motion/stack--desktop-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-e/img/proposals/e-control-surface/reduced-motion/stack--desktop-dark-rm-firstview.webp) |
+| activity | ![reduced-motion/activity--desktop-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-e/img/proposals/e-control-surface/reduced-motion/activity--desktop-dark-rm-firstview.webp) |
+| tools | ![reduced-motion/tools--desktop-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-e/img/proposals/e-control-surface/reduced-motion/tools--desktop-dark-rm-firstview.webp) |
+| keyboard | ![reduced-motion/keyboard--desktop-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-e/img/proposals/e-control-surface/reduced-motion/keyboard--desktop-dark-rm-firstview.webp) |
+| contact | ![reduced-motion/contact--desktop-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-e/img/proposals/e-control-surface/reduced-motion/contact--desktop-dark-rm-firstview.webp) |
+
+</details>
+
+<details><summary>mobile / light</summary>
+
+| route | image |
+| --- | --- |
+| index | ![reduced-motion/index--mobile-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-e/img/proposals/e-control-surface/reduced-motion/index--mobile-light-rm-firstview.webp) |
+| about | ![reduced-motion/about--mobile-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-e/img/proposals/e-control-surface/reduced-motion/about--mobile-light-rm-firstview.webp) |
+| now | ![reduced-motion/now--mobile-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-e/img/proposals/e-control-surface/reduced-motion/now--mobile-light-rm-firstview.webp) |
+| portfolio | ![reduced-motion/portfolio--mobile-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-e/img/proposals/e-control-surface/reduced-motion/portfolio--mobile-light-rm-firstview.webp) |
+| portfolio-my-web-2026 | ![reduced-motion/portfolio-my-web-2026--mobile-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-e/img/proposals/e-control-surface/reduced-motion/portfolio-my-web-2026--mobile-light-rm-firstview.webp) |
+| stack | ![reduced-motion/stack--mobile-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-e/img/proposals/e-control-surface/reduced-motion/stack--mobile-light-rm-firstview.webp) |
+| activity | ![reduced-motion/activity--mobile-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-e/img/proposals/e-control-surface/reduced-motion/activity--mobile-light-rm-firstview.webp) |
+| tools | ![reduced-motion/tools--mobile-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-e/img/proposals/e-control-surface/reduced-motion/tools--mobile-light-rm-firstview.webp) |
+| keyboard | ![reduced-motion/keyboard--mobile-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-e/img/proposals/e-control-surface/reduced-motion/keyboard--mobile-light-rm-firstview.webp) |
+| contact | ![reduced-motion/contact--mobile-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-e/img/proposals/e-control-surface/reduced-motion/contact--mobile-light-rm-firstview.webp) |
+
+</details>
+
+<details><summary>mobile / dark</summary>
+
+| route | image |
+| --- | --- |
+| index | ![reduced-motion/index--mobile-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-e/img/proposals/e-control-surface/reduced-motion/index--mobile-dark-rm-firstview.webp) |
+| about | ![reduced-motion/about--mobile-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-e/img/proposals/e-control-surface/reduced-motion/about--mobile-dark-rm-firstview.webp) |
+| now | ![reduced-motion/now--mobile-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-e/img/proposals/e-control-surface/reduced-motion/now--mobile-dark-rm-firstview.webp) |
+| portfolio | ![reduced-motion/portfolio--mobile-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-e/img/proposals/e-control-surface/reduced-motion/portfolio--mobile-dark-rm-firstview.webp) |
+| portfolio-my-web-2026 | ![reduced-motion/portfolio-my-web-2026--mobile-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-e/img/proposals/e-control-surface/reduced-motion/portfolio-my-web-2026--mobile-dark-rm-firstview.webp) |
+| stack | ![reduced-motion/stack--mobile-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-e/img/proposals/e-control-surface/reduced-motion/stack--mobile-dark-rm-firstview.webp) |
+| activity | ![reduced-motion/activity--mobile-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-e/img/proposals/e-control-surface/reduced-motion/activity--mobile-dark-rm-firstview.webp) |
+| tools | ![reduced-motion/tools--mobile-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-e/img/proposals/e-control-surface/reduced-motion/tools--mobile-dark-rm-firstview.webp) |
+| keyboard | ![reduced-motion/keyboard--mobile-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-e/img/proposals/e-control-surface/reduced-motion/keyboard--mobile-dark-rm-firstview.webp) |
+| contact | ![reduced-motion/contact--mobile-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-e/img/proposals/e-control-surface/reduced-motion/contact--mobile-dark-rm-firstview.webp) |
+
+</details>
+
 ## F — festival-grounds (`1266-proposal-f`)
 
 ### contact sheet
@@ -477,5 +617,75 @@ first-view / shots 一式: https://github.com/rebuildup/my-web-2026/raw/1266-des
 | tools | ![full-page/tools--mobile-dark-full.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-f/img/proposals/f-festival-grounds/full-page/tools--mobile-dark-full.webp) |
 | keyboard | ![full-page/keyboard--mobile-dark-full.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-f/img/proposals/f-festival-grounds/full-page/keyboard--mobile-dark-full.webp) |
 | contact | ![full-page/contact--mobile-dark-full.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-f/img/proposals/f-festival-grounds/full-page/contact--mobile-dark-full.webp) |
+
+</details>
+
+### reduced-motion
+
+<details><summary>desktop / light</summary>
+
+| route | image |
+| --- | --- |
+| index | ![reduced-motion/index--desktop-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-f/img/proposals/f-festival-grounds/reduced-motion/index--desktop-light-rm-firstview.webp) |
+| about | ![reduced-motion/about--desktop-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-f/img/proposals/f-festival-grounds/reduced-motion/about--desktop-light-rm-firstview.webp) |
+| now | ![reduced-motion/now--desktop-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-f/img/proposals/f-festival-grounds/reduced-motion/now--desktop-light-rm-firstview.webp) |
+| portfolio | ![reduced-motion/portfolio--desktop-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-f/img/proposals/f-festival-grounds/reduced-motion/portfolio--desktop-light-rm-firstview.webp) |
+| portfolio-my-web-2026 | ![reduced-motion/portfolio-my-web-2026--desktop-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-f/img/proposals/f-festival-grounds/reduced-motion/portfolio-my-web-2026--desktop-light-rm-firstview.webp) |
+| stack | ![reduced-motion/stack--desktop-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-f/img/proposals/f-festival-grounds/reduced-motion/stack--desktop-light-rm-firstview.webp) |
+| activity | ![reduced-motion/activity--desktop-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-f/img/proposals/f-festival-grounds/reduced-motion/activity--desktop-light-rm-firstview.webp) |
+| tools | ![reduced-motion/tools--desktop-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-f/img/proposals/f-festival-grounds/reduced-motion/tools--desktop-light-rm-firstview.webp) |
+| keyboard | ![reduced-motion/keyboard--desktop-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-f/img/proposals/f-festival-grounds/reduced-motion/keyboard--desktop-light-rm-firstview.webp) |
+| contact | ![reduced-motion/contact--desktop-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-f/img/proposals/f-festival-grounds/reduced-motion/contact--desktop-light-rm-firstview.webp) |
+
+</details>
+
+<details><summary>desktop / dark</summary>
+
+| route | image |
+| --- | --- |
+| index | ![reduced-motion/index--desktop-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-f/img/proposals/f-festival-grounds/reduced-motion/index--desktop-dark-rm-firstview.webp) |
+| about | ![reduced-motion/about--desktop-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-f/img/proposals/f-festival-grounds/reduced-motion/about--desktop-dark-rm-firstview.webp) |
+| now | ![reduced-motion/now--desktop-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-f/img/proposals/f-festival-grounds/reduced-motion/now--desktop-dark-rm-firstview.webp) |
+| portfolio | ![reduced-motion/portfolio--desktop-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-f/img/proposals/f-festival-grounds/reduced-motion/portfolio--desktop-dark-rm-firstview.webp) |
+| portfolio-my-web-2026 | ![reduced-motion/portfolio-my-web-2026--desktop-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-f/img/proposals/f-festival-grounds/reduced-motion/portfolio-my-web-2026--desktop-dark-rm-firstview.webp) |
+| stack | ![reduced-motion/stack--desktop-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-f/img/proposals/f-festival-grounds/reduced-motion/stack--desktop-dark-rm-firstview.webp) |
+| activity | ![reduced-motion/activity--desktop-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-f/img/proposals/f-festival-grounds/reduced-motion/activity--desktop-dark-rm-firstview.webp) |
+| tools | ![reduced-motion/tools--desktop-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-f/img/proposals/f-festival-grounds/reduced-motion/tools--desktop-dark-rm-firstview.webp) |
+| keyboard | ![reduced-motion/keyboard--desktop-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-f/img/proposals/f-festival-grounds/reduced-motion/keyboard--desktop-dark-rm-firstview.webp) |
+| contact | ![reduced-motion/contact--desktop-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-f/img/proposals/f-festival-grounds/reduced-motion/contact--desktop-dark-rm-firstview.webp) |
+
+</details>
+
+<details><summary>mobile / light</summary>
+
+| route | image |
+| --- | --- |
+| index | ![reduced-motion/index--mobile-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-f/img/proposals/f-festival-grounds/reduced-motion/index--mobile-light-rm-firstview.webp) |
+| about | ![reduced-motion/about--mobile-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-f/img/proposals/f-festival-grounds/reduced-motion/about--mobile-light-rm-firstview.webp) |
+| now | ![reduced-motion/now--mobile-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-f/img/proposals/f-festival-grounds/reduced-motion/now--mobile-light-rm-firstview.webp) |
+| portfolio | ![reduced-motion/portfolio--mobile-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-f/img/proposals/f-festival-grounds/reduced-motion/portfolio--mobile-light-rm-firstview.webp) |
+| portfolio-my-web-2026 | ![reduced-motion/portfolio-my-web-2026--mobile-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-f/img/proposals/f-festival-grounds/reduced-motion/portfolio-my-web-2026--mobile-light-rm-firstview.webp) |
+| stack | ![reduced-motion/stack--mobile-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-f/img/proposals/f-festival-grounds/reduced-motion/stack--mobile-light-rm-firstview.webp) |
+| activity | ![reduced-motion/activity--mobile-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-f/img/proposals/f-festival-grounds/reduced-motion/activity--mobile-light-rm-firstview.webp) |
+| tools | ![reduced-motion/tools--mobile-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-f/img/proposals/f-festival-grounds/reduced-motion/tools--mobile-light-rm-firstview.webp) |
+| keyboard | ![reduced-motion/keyboard--mobile-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-f/img/proposals/f-festival-grounds/reduced-motion/keyboard--mobile-light-rm-firstview.webp) |
+| contact | ![reduced-motion/contact--mobile-light-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-f/img/proposals/f-festival-grounds/reduced-motion/contact--mobile-light-rm-firstview.webp) |
+
+</details>
+
+<details><summary>mobile / dark</summary>
+
+| route | image |
+| --- | --- |
+| index | ![reduced-motion/index--mobile-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-f/img/proposals/f-festival-grounds/reduced-motion/index--mobile-dark-rm-firstview.webp) |
+| about | ![reduced-motion/about--mobile-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-f/img/proposals/f-festival-grounds/reduced-motion/about--mobile-dark-rm-firstview.webp) |
+| now | ![reduced-motion/now--mobile-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-f/img/proposals/f-festival-grounds/reduced-motion/now--mobile-dark-rm-firstview.webp) |
+| portfolio | ![reduced-motion/portfolio--mobile-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-f/img/proposals/f-festival-grounds/reduced-motion/portfolio--mobile-dark-rm-firstview.webp) |
+| portfolio-my-web-2026 | ![reduced-motion/portfolio-my-web-2026--mobile-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-f/img/proposals/f-festival-grounds/reduced-motion/portfolio-my-web-2026--mobile-dark-rm-firstview.webp) |
+| stack | ![reduced-motion/stack--mobile-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-f/img/proposals/f-festival-grounds/reduced-motion/stack--mobile-dark-rm-firstview.webp) |
+| activity | ![reduced-motion/activity--mobile-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-f/img/proposals/f-festival-grounds/reduced-motion/activity--mobile-dark-rm-firstview.webp) |
+| tools | ![reduced-motion/tools--mobile-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-f/img/proposals/f-festival-grounds/reduced-motion/tools--mobile-dark-rm-firstview.webp) |
+| keyboard | ![reduced-motion/keyboard--mobile-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-f/img/proposals/f-festival-grounds/reduced-motion/keyboard--mobile-dark-rm-firstview.webp) |
+| contact | ![reduced-motion/contact--mobile-dark-rm-firstview.webp](https://github.com/rebuildup/my-web-2026/raw/1266-proposal-f/img/proposals/f-festival-grounds/reduced-motion/contact--mobile-dark-rm-firstview.webp) |
 
 </details>

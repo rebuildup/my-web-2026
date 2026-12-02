@@ -1,0 +1,46 @@
+# #1266 — D/E/F 証跡 manifest（第一段階）
+
+記録日時: 2026-12-02
+baseline: `1266v3` = `60f4018d`
+
+## 対象 ref と撮影時 head
+
+| 案 | branch | 撮影時 head | captures |
+| --- | --- | --- | --- |
+| D Screening Room | `1266-proposal-d` | `efe7676a` | `img/proposals/d-screening-room/first-view/` |
+| E Control Surface | `1266-proposal-e` | `951c3ec8` | `img/proposals/e-control-surface/first-view/` |
+| F Festival Grounds | `1266-proposal-f` | `6e0b7db6` | `img/proposals/f-festival-grounds/first-view/` |
+
+撮影時 head は証跡コミット直前のコード状態。証跡追加コミット以降も表示コードに差分はない。
+
+## 撮影条件
+
+- 実行: `pnpm dev:mock`（`LOCAL_API_MODE=mock`）+ `pnpm db:migrate:apply:local` 適用済み local D1
+- browser: Playwright Chromium 1.63.0
+- viewport: Desktop 1440×900 / Mobile 390×844
+- color scheme: `prefers-color-scheme` light / dark を emulate
+- 状態: 初回訪問の first view（同意バナー等の初期状態を含む）。フォント・画像 decode 後に `networkidle` + 400ms 待機
+- 対象 route: `/`（index）, `/about`, `/now`, `/portfolio`, `/portfolio/my-web-2026`, `/stack`, `/activity`, `/tools`, `/keyboard`, `/contact`
+- 命名: `<route>--<desktop|mobile>-<light|dark>-firstview.webp`（各案 40 枚、計 120 枚）
+
+## 再現手順
+
+```sh
+# 各 worktree で
+pnpm install
+pnpm db:migrate:apply:local
+pnpm dev:mock   # PORT=<任意> で並行起動可
+# Playwright で上記 viewport/scheme を emulate して first view を撮影
+```
+
+## 実施済み検証（同日）
+
+- `pnpm run typecheck` / `pnpm run css:check` / `biome lint` / `pnpm run a11y:reduced-motion:check`: 3 worktree pass
+- 16 公開 route × 3 案の smoke: HTTP 200・横 overflow 0（desktop 1440）
+
+## 未実施（AC 残件）
+
+- 全頁静止画・分割長画面、実スクロール/逆スクロール/ホバー/遷移の動画、reduced-motion 版比較
+- contact sheet（first-view 3×4 の一覧）、baseline `1266v3` との同条件並置
+- route/機能/データ同等性表の全項目、性能（LCP/CLS）実測、a11y 実機監査、第三者/独立レビュー記録
+- AC-03 の素材加工・キャラクター演出・スクロール連動モーションの実装拡張

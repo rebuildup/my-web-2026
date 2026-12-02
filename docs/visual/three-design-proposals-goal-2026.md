@@ -195,6 +195,6 @@ Goal を親の #1266 に接続し、実行側が必要に応じ子 Issue / Spec 
   - 各案 `img/proposals/<name>/materials/` に素材モーメントの原寸 PNG 8–9 点を追加。
 - **AC-05（実動画）**: `.tmp/capture-video-v2.mjs`（Playwright recordVideo → ffmpeg h264）で home/portfolio スクロール動画 + home reduced-motion 動画を各案3本ずつ撮影し `img/proposals/<name>/video/` に commit（計9本、1280px crf30）。
 - **AC-07/09（機械監査・索引）**: `interaction-audit.json` / `interaction-audit2.json` / `dynamic-equiv-audit.json` / `perf-preview-audit.txt` を各案 `docs/visual/proposals/<name>/` に commit。`evidence.md` で concept→routes→audits→vision-review→materials→captures を索引化。
-- head: J `3bc4f267` / K `b7b89ea8` / L `b5eacb1c`（全て origin push 済み）。
+- head: J `3bc4f267` / K `4c68fc3b` / L `b5eacb1c`（全て origin push 済み。K は `4c68fc3b` で stale な `arrowSketch` 参照を除去）。
 - 使用スキル版: aude-skills v0.14.1、design-skills v0.7.1（§9.2 記録どおり、実行時に最新版確認済み）。視覚批評は `codex exec -i`（追加課金なし）。
 - 既知の残件（文書化済み deferred/例外）: analytics-consent ピル被り（共有コンポーネント）、PetCompanion safe-area（#1162）、`tools-color-palette` iframe 内部 axe（tool 自身の UI、owner 判断 #911）。

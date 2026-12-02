@@ -11,6 +11,7 @@ import {
 	renderTopLangsSvg,
 	renderVitalsSvg,
 } from './bands';
+import { TYPE } from './design';
 import type { ProfileCardModel } from './model';
 
 /**
@@ -267,7 +268,7 @@ describe('renderBand1Svg', () => {
 		expect(svg).not.toContain('samuido');
 		expect(svg).not.toContain('rx="11.0"');
 		expect(svg).toContain('rebuildup');
-		expect(svg).toMatch(/font-size="30"[^>]*>rebuildup<\/text>/);
+		expect(svg).toMatch(new RegExp(`font-size="${TYPE.hero.size}"[^>]*>rebuildup</text>`));
 		// Right activity header integrates Discord Clyde mark + DISCORD + status + independent sync stamp
 		expect(svg).toContain('fill="#7983f5"'); // dark-theme Discord Clyde mark
 		expect(svg).toContain('>DISCORD</text>');
@@ -727,16 +728,16 @@ describe('visual anatomy (§29.15 unified sans instruments + icons)', () => {
 		expect(svg).toContain('CURRENT STREAK');
 		expect(svg).toContain('CONTRIBUTIONS');
 		expect(svg).toContain('GITHUB RANK');
-		expect(svg).toMatch(/font-size="50"[^>]*>204<\/text>/);
+		expect(svg).toMatch(new RegExp(`font-size="${TYPE.heroNum.size}"[^>]*>204</text>`));
 		expect(svg).toMatch(/<text[^>]*>days<\/text>/);
-		expect(svg).toMatch(/font-size="50"[^>]*>35,239<\/text>/);
+		expect(svg).toMatch(new RegExp(`font-size="${TYPE.heroNum.size}"[^>]*>35,239</text>`));
 		expect(svg).toContain('all time');
 		// Dedicated enlarged GITHUB RANK instrument (§29.17–§29.19) —
 		// ring itself enlarged to r=37 (desktop) / r=28 (mobile), honest
 		// mixed-window label ('weighted standing', never false 'all-time').
 		expect(svg).toContain('class="gp-drawarc"');
 		expect(svg).toContain('r="37"');
-		expect(svg).toMatch(/font-size="26"[^>]*>B\+<\/text>/);
+		expect(svg).toMatch(new RegExp(`font-size="${TYPE.rankGrade.size}"[^>]*>B\\+</text>`));
 		expect(plain(svg)).toContain('Top 45.2%');
 		expect(plain(svg)).toContain('weighted standing');
 		expect(plain(svg)).not.toContain('all-time GitHub');
@@ -910,7 +911,9 @@ describe('§29.15 review fixes', () => {
 		}
 		const vitals = renderVitalsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS });
 		expect(vitals).toContain('font-variant-numeric:tabular-nums');
-		expect(vitals).toMatch(/font-family="-apple-system[^"]*" font-size="50"/);
+		expect(vitals).toMatch(
+			new RegExp(`font-family="-apple-system[^"]*" font-size="${TYPE.heroNum.size}"`),
+		);
 	});
 
 	it('R2: the Discord activity slot honestly distinguishes inactive vs unobserved states (§29.17)', () => {

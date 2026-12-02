@@ -252,8 +252,11 @@
 	 * and `--section-spy-offset` from the shown strip in
 	 * `src/editorial/nav/SectionSpy.tsx` (top-anchored, so it
 	 * feeds the TOP slot of `scroll-padding`; shared by `/about`
-	 * and `/stack`, which never render together) — so the compensation
-	 * follows the surfaces instead of guessing a
+	 * and `/stack`, which never render together), and
+	 * `--spatial-rail-offset` from the fixed spine hairline in
+	 * `src/editorial/spatial/station.tsx` (left-anchored, so it
+	 * feeds the LEFT slot; only spatial pages publish it) — so the
+	 * compensation follows the surfaces instead of guessing a
 	 * number. Without a surface on the page its variable is absent and
 	 * the fallback reserves nothing.
 	 *
@@ -284,7 +287,7 @@
 				var(--pet-overlay-offset, 0px),
 				var(--pet-summon-offset, 0px)
 			)
-			0;
+			0 var(--spatial-rail-offset, 0px);
 	}
 
 	body {
@@ -461,5 +464,45 @@
 @media (prefers-reduced-motion: reduce) {
 	:where([data-motion="engagement-step"]) {
 		animation: none !important;
+	}
+}
+
+/*
+ * Layer 2, the spatial compositions' motion hooks (Issue #1384,
+ * `src/editorial/spatial/`). `spatial-melty` is the pose-strip
+ * `steps()` loop on `MeltyActor` / `MeltySprite` — under the
+ * preference the component emits no `animation-name` and the strip's
+ * resting frame is the complete design. `spatial-ticker` is the
+ * marquee loop on `SpatialTicker` — under the preference the track
+ * renders one static copy, so the ledger stays readable without the
+ * loop. Both pair with the contract constants `SPATIAL_MELTY_MOTION`
+ * / `SPATIAL_TICKER_MOTION` in `src/editorial/reduced-motion.ts`.
+ */
+@media (prefers-reduced-motion: reduce) {
+	:where([data-motion="spatial-melty"]),
+	:where([data-motion="spatial-ticker"]) {
+		animation: none !important;
+	}
+}
+
+/*
+ * Spatial reveal (Issue #1386, `src/editorial/spatial/reveal.tsx`).
+ * The poster compositions' `.rv` rise is a TRANSFORM-ONLY entrance —
+ * opacity stays out of animation per the platform motion contract.
+ * The hook only marks elements when motion is allowed, so the resting
+ * document is the complete design; the reduced-motion floor below is
+ * the stylesheet half for markup produced without a client read.
+ */
+[data-motion="spatial-rise"] {
+	transform: translateY(34px);
+}
+[data-motion="spatial-rise"][data-spatial-rv-in] {
+	transform: none;
+	transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+	:where([data-motion="spatial-rise"]) {
+		transform: none;
+		transition: none;
 	}
 }

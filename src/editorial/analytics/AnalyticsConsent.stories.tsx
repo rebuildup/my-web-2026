@@ -18,10 +18,11 @@ import type { AnalyticsConsentPanelProps } from './AnalyticsConsent';
  * screenshots for `docs/verification/privacy/analytics-disabled.webp`,
  * so the committed artefact and the Storybook gallery cannot diverge.
  *
- * Layout note: the production panel is `position: fixed`. Each gallery
- * row wraps it in a transformed container, which makes that container
- * the containing block for the fixed child — otherwise every panel
- * would stack on the viewport bottom and the gallery would show one.
+ * Layout note (Issue #1374): the production panel is an in-flow
+ * document region — it occupies its own space at the top of
+ * `#app-root` rather than floating over the page, so each gallery
+ * row can render it directly and every state shows at its real
+ * height.
  */
 
 const baseArgs = {
@@ -102,18 +103,13 @@ const noteClassName = css({
 });
 
 /**
- * The containing block for one fixed panel, so the gallery can show
- * every state at once instead of stacking them on the viewport bottom.
+ * The frame for one panel state in the gallery.
  *
- * The stage is tall enough for the tallest state as a full-width band
- * (Issue #783): the band spans the stage instead of being a centred
- * 560px card, so its own height follows the stage width and the
- * longest description needs the room.
+ * The panel is in-flow (Issue #1374), so the stage only draws the
+ * review boundary — it must NOT fix a height, or the tallest state
+ * would spill across the next row.
  */
 const stageClassName = css({
-	position: 'relative',
-	height: '280px',
-	transform: 'translateZ(0)',
 	borderWidth: '1px',
 	borderStyle: 'dashed',
 	borderColor: 'border.subtle',

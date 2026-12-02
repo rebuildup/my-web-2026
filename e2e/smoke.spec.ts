@@ -124,19 +124,24 @@ test.describe('home page composition', () => {
 		// ahead of the site guide, so the page carries seven
 		// top-level sections in a new order.
 		//
+		// Issue #1386 (the poster-plate rebuild) added `tools-heading`
+		// — the specimen strip between Now and the site guide — so the
+		// page carries eight top-level sections.
+		//
 		// The selector is scoped to the page subtree (Issue #664): the
 		// root layout's chrome — including the GA4 consent panel, which
 		// is itself a named `<section>` — is rendered outside it and is
 		// not a section of this page.
 		const sections = page.locator(PAGE_CONTENT_SECTIONS);
-		await expect(sections).toHaveCount(7);
+		await expect(sections).toHaveCount(8);
 		await expect(sections.nth(0)).toHaveAttribute('aria-labelledby', 'hero-title');
 		await expect(sections.nth(1)).toHaveAttribute('aria-labelledby', 'selected-works-heading');
 		await expect(sections.nth(2)).toHaveAttribute('aria-labelledby', 'current-projects-heading');
-		await expect(sections.nth(3)).toHaveAttribute('aria-labelledby', 'site-guide-heading');
-		await expect(sections.nth(4)).toHaveAttribute('aria-labelledby', 'site-status-heading');
-		await expect(sections.nth(5)).toHaveAttribute('aria-labelledby', 'sponsored-heading');
-		await expect(sections.nth(6)).toHaveAttribute('aria-labelledby', 'contact-cta-heading');
+		await expect(sections.nth(3)).toHaveAttribute('aria-labelledby', 'tools-heading');
+		await expect(sections.nth(4)).toHaveAttribute('aria-labelledby', 'site-guide-heading');
+		await expect(sections.nth(5)).toHaveAttribute('aria-labelledby', 'site-status-heading');
+		await expect(sections.nth(6)).toHaveAttribute('aria-labelledby', 'sponsored-heading');
+		await expect(sections.nth(7)).toHaveAttribute('aria-labelledby', 'contact-cta-heading');
 
 		// Issue #925 second pass — the hero is editorial flow content
 		// again with a single /about link; the ad units are a separate

@@ -1,0 +1,66 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>M2 crop-plate — poster-plate</title>
+<link rel="stylesheet" href="../../../1373-keyvisuals/_assets/fonts/fonts.css">
+<style>
+	*{margin:0;padding:0;box-sizing:border-box}
+	body{width:1440px;height:900px;background:#fcfcfd;overflow:hidden;font-family:'Zen Kaku Gothic New',sans-serif;position:relative;color:#0f172a}
+	.lab{position:absolute;left:48px;top:36px;font-family:ui-monospace,Menlo,monospace;font-size:13px;letter-spacing:.24em;color:#0284c7;text-transform:uppercase;z-index:9}
+	.edge{position:absolute;left:52px;top:0;bottom:0;width:2px;background:#cbd5e1;z-index:8}
+	.s1{position:absolute;left:0;right:0;top:0;height:430px;border-bottom:1px solid #e2e8f0}
+	.s1 .tag{position:absolute;left:96px;top:120px;font-family:ui-monospace,Menlo,monospace;font-size:13px;letter-spacing:.24em;color:#0284c7}
+	.s1 .h{position:absolute;left:96px;top:150px;font-size:44px;font-weight:700}
+	.s1 .p{position:absolute;left:96px;top:220px;font-family:'Noto Sans JP';font-size:16px;color:#475569;max-width:560px;line-height:1.8}
+	.s1 .plates{position:absolute;left:96px;right:96px;top:300px;display:flex;gap:20px}
+	.s1 .plate{flex:1;border:1px solid #cbd5e1;background:#fff;padding:7px}
+	.s1 .plate img{width:100%;height:86px;object-fit:cover;display:block}
+	.s1 .plate .cap{font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#475569;padding-top:6px;display:flex;justify-content:space-between}
+	.s2{position:absolute;left:0;right:0;top:430px;bottom:0;background:#f0f9ff}
+	.s2 .tag{position:absolute;left:96px;top:510px;font-family:ui-monospace,Menlo,monospace;font-size:13px;letter-spacing:.24em;color:#0284c7}
+	.s2 .h{position:absolute;left:96px;top:540px;font-size:40px;font-weight:700}
+	.s2 .well{position:absolute;left:96px;right:96px;top:640px;display:flex;gap:0;background:#fff;border:1px solid #e2e8f0;height:130px}
+	.s2 .cell{flex:1;padding:24px 26px;border-right:1px solid #e2e8f0}
+	.s2 .cell:last-child{border-right:0}
+	.s2 .cell .n{font-size:46px;font-weight:700;color:#0284c7;line-height:1}
+	.s2 .cell .l{font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.16em;color:#475569;margin-top:10px;text-transform:uppercase}
+	/* the crop plate: slides up from works, rotates, straddles the boundary */
+	.crop{position:absolute;right:150px;top:330px;width:230px;z-index:5;
+		animation:cropin 2s .8s cubic-bezier(.22,1,.36,1) both}
+	@keyframes cropin{from{transform:translateY(160px) rotate(-9deg);opacity:0}to{transform:translateY(0) rotate(-3deg);opacity:1}}
+	.crop .plate{border:1px solid #cbd5e1;background:#fff;padding:8px;box-shadow:0 20px 44px -14px rgba(15,23,42,.4)}
+	.crop img{width:214px;height:120px;object-fit:cover;display:block}
+	.crop .cap{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#475569;padding-top:7px;display:flex;justify-content:space-between}
+	.crop .no{position:absolute;top:-1px;right:-1px;background:#fcfcfd;border:1px solid #cbd5e1;font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#0284c7;padding:3px 7px}
+	/* corner crop marks on the plate */
+	.crop .cm{position:absolute;width:18px;height:18px;border:2px solid #0f172a}
+	.crop .cm.tl{top:-9px;left:-9px;border-width:2px 0 0 2px}
+	.crop .cm.br{bottom:-9px;right:-9px;border-width:0 2px 2px 0}
+	.note{position:absolute;left:96px;top:800px;font-family:ui-monospace,Menlo,monospace;font-size:12px;letter-spacing:.2em;color:#0284c7;text-transform:uppercase;opacity:0;animation:notein .8s 2.6s forwards}
+	@keyframes notein{to{opacity:1}}
+	.melty{position:absolute;right:120px;bottom:60px;width:110px;height:120px;opacity:0;animation:md .8s 2.8s forwards}
+	@keyframes md{to{opacity:1}}
+	.melty .strip{width:110px;height:120px;background:url('../../_assets/idle2-strip.webp') no-repeat;background-size:220px 120px;animation:bob 1s steps(2) infinite}
+	@keyframes bob{0%{background-position:0 0}100%{background-position:-110px 0}}
+</style></head><body>
+<div class="lab">MOTION STUDY m2 — crop plate slides across the section boundary</div>
+<div class="s1">
+	<div class="tag">01 / EVIDENCE</div><div class="h">証拠は、額に入って並ぶ。</div>
+	<p class="p">ポスターの余白から零れたプレートが、この節の地にそのまま置かれている。番号は全作品に通しで振られ、/portfolio の目録へ続く。</p>
+	<div class="plates">
+		<div class="plate"><img src="../../../1373-keyvisuals/_assets/covers/kosen-fes-2025.webp"><div class="cap"><span>kosen-fes</span><span>№003</span></div></div>
+		<div class="plate"><img src="../../../1373-keyvisuals/_assets/covers/pomodoroom.webp"><div class="cap"><span>pomodoroom</span><span>№007</span></div></div>
+		<div class="plate"><img src="../../../1373-keyvisuals/_assets/covers/nulloto.webp"><div class="cap"><span>nulloto</span><span>№011</span></div></div>
+	</div>
+</div>
+<div class="s2">
+	<div class="tag">02 / NOW</div><div class="h">稼働中の数字。</div>
+	<div class="well">
+		<div class="cell"><div class="n">74</div><div class="l">Works</div></div>
+		<div class="cell"><div class="n">15</div><div class="l">Tools</div></div>
+		<div class="cell"><div class="n">3</div><div class="l">Active</div></div>
+		<div class="cell"><div class="n">∞</div><div class="l">Next</div></div>
+	</div>
+</div>
+<div class="crop"><div class="cm tl"></div><div class="cm br"></div><div class="plate"><img src="../../../1373-keyvisuals/_assets/covers/liteglow.webp"><div class="cap"><span><b>liteglow</b></span><span>№033</span></div><span class="no">№033</span></div></div>
+<div class="note">CROP — the plate is cut by the section edge, not contained by it</div>
+<div class="melty"><div class="strip"></div></div>
+</body></html>

@@ -25,6 +25,14 @@ import {
 	sizeTitle,
 	spaceSection,
 } from '../../editorial/primitives/shared-styles';
+import {
+	GrainOverlay,
+	SpatialRail,
+	SpatialReveal,
+	SpatialSection,
+	SpatialStage,
+	SpatialTicker,
+} from '../../editorial/spatial';
 import type { PortfolioProject } from '../../portfolio/schema';
 import type { CareerEntry } from '../career';
 import type { SkillEntry } from '../skills';
@@ -123,23 +131,80 @@ export function AboutPage({ data, footerExtras }: AboutPageProps) {
 		// Issue #767 — the fixed companion occupies the bottom-right
 		// corner; the page reserves that corridor so its text never
 		// scrolls underneath. See `src/editorial/pet/safe-area.ts`.
+		//
+		// Issue #1392 — the wave-4 spatial frame. `/about` takes the
+		// spine / stations / reveal half of the grammar but NOT the
+		// hue half: this page's own contract (`InterestsSection`,
+		// Issue #1166) rules colour fields out as decoration, so no
+		// `FieldRibbon` and no field-tone chips are used here — the
+		// monochrome ladder stays the only banding. Melty is also
+		// absent on purpose: `PetCompanion` is this page's recorded
+		// floating actor (`docs/domain/pet-companion.md`), and a
+		// second Melty placement would break the one-actor rule the
+		// home rebuild established.
 		<div className={petSafeAreaStyle}>
-			<SkipLink href="#about-main" />
-			<AboutSectionSpy />
-			{/* Issue #1340 — the entry is the page's own poster
-			    (`AboutHero`): the person IS the first view, not a
-			    shared text-block hero. */}
-			<AboutHero identity={identity} />
-			<main id="about-main">
-				<IdentitySection identity={identity} />
-				<InterestsSection interests={interests} />
-				<SkillsSection skills={skills} />
-				<ExperienceSection projects={experience} />
-				<CareerSection entries={careerHistory} />
-				<CurrentSection items={current} />
-				<FutureSection active={future.active} parked={future.parked} plans={careerPlans} />
-			</main>
-			<ExternalHandlesFooter handles={externalHandles} extras={footerExtras} />
+			<SpatialStage>
+				<SpatialRail />
+				<GrainOverlay />
+				<SkipLink href="#about-main" />
+				<AboutSectionSpy />
+				{/* Issue #1340 — the entry is the page's own poster
+				    (`AboutHero`): the person IS the first view, not a
+				    shared text-block hero. Issue #1392 keeps that
+				    protagonist and gives it the A.00 station. */}
+				<SpatialSection station={{ code: 'A.00', label: 'PROFILE', no: '/ PERSON' }}>
+					<SpatialReveal>
+						<AboutHero identity={identity} />
+					</SpatialReveal>
+				</SpatialSection>
+				<main id="about-main">
+					<SpatialSection station={{ code: 'A.01', label: 'IDENTITY' }}>
+						<SpatialReveal>
+							<IdentitySection identity={identity} />
+						</SpatialReveal>
+					</SpatialSection>
+					<SpatialSection station={{ code: 'A.02', label: 'THROUGHLINES' }}>
+						<SpatialReveal>
+							<InterestsSection interests={interests} />
+						</SpatialReveal>
+					</SpatialSection>
+					<SpatialSection station={{ code: 'A.03', label: 'SKILLS' }}>
+						<SpatialReveal>
+							<SkillsSection skills={skills} />
+						</SpatialReveal>
+					</SpatialSection>
+					<SpatialSection station={{ code: 'A.04', label: 'EXPERIENCE' }}>
+						<SpatialReveal>
+							<ExperienceSection projects={experience} />
+						</SpatialReveal>
+					</SpatialSection>
+					<SpatialSection station={{ code: 'A.05', label: 'CAREER' }}>
+						<SpatialReveal>
+							<CareerSection entries={careerHistory} />
+						</SpatialReveal>
+					</SpatialSection>
+					<SpatialSection station={{ code: 'A.06', label: 'CURRENT' }}>
+						<SpatialReveal>
+							<CurrentSection items={current} />
+						</SpatialReveal>
+					</SpatialSection>
+					<SpatialSection station={{ code: 'A.07', label: 'FUTURE' }}>
+						<SpatialReveal>
+							<FutureSection active={future.active} parked={future.parked} plans={careerPlans} />
+						</SpatialReveal>
+					</SpatialSection>
+				</main>
+				{/* Issue #1392 — the "finds me elsewhere" ledger as an ink
+				    ticker: the page's closing move is a directory, and the
+				    ticker is the poster grammar's way of printing one. */}
+				<SpatialSection station={{ code: 'A.08', label: 'ELSEWHERE', no: '/ EXIT' }}>
+					<SpatialTicker
+						items={externalHandles.map((handle) => handle.label)}
+						label="FINDS ME ELSEWHERE"
+					/>
+					<ExternalHandlesFooter handles={externalHandles} extras={footerExtras} />
+				</SpatialSection>
+			</SpatialStage>
 			<PetCompanion />
 		</div>
 	);

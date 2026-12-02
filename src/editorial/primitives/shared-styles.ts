@@ -363,3 +363,115 @@ export const inlineIconRow = {
 	alignItems: 'center',
 	gap: '2',
 } as const;
+
+/* ------------------------------------------------------------------ *
+ * Wave-4 spatial chrome placements (Issue #1392).
+ *
+ * The spatial composition places its chrome — the OrbitLabel note,
+ * the Melty traverse actors and the exit-gate sprite — with the same
+ * small set of position literals on every page. C-7 counts a literal
+ * once per FILE, so each distinct placement is defined ONCE here and
+ * referenced by name (`css(spatialOrbitNote)`), exactly like the
+ * type/spacing objects above. Page code composes, never re-declares.
+ * ------------------------------------------------------------------ */
+
+/** Orbit note pinned to the hero's top-right corner (lg). */
+export const spatialOrbitNote = {
+	right: { base: 'auto', lg: '2rem' },
+	top: { base: 'auto', lg: '7rem' },
+	left: { base: '1rem', lg: 'auto' },
+	color: 'text.muted',
+} as const;
+
+/** Same corner, raised clear of a taller hero band. */
+export const spatialOrbitNoteRaised = {
+	right: { base: 'auto', lg: '2rem' },
+	top: { base: 'auto', lg: '8rem' },
+	left: { base: '1rem', lg: 'auto' },
+	color: 'text.muted',
+} as const;
+
+/** The wave sprite that rides the inverse exit gate. */
+export const spatialExitSprite = {
+	right: { base: '1rem', lg: '9rem' },
+	top: '7rem',
+} as const;
+
+/** Actor parked at the section's lower-right edge. */
+export const spatialActorTrail = {
+	right: { base: '0.5rem', lg: '6rem' },
+	bottom: '4rem',
+} as const;
+
+/** Actor parked higher on the lower-right edge (tall hero bands). */
+export const spatialActorTrailHigh = {
+	right: { base: '0.5rem', lg: '6rem' },
+	bottom: '3rem',
+} as const;
+
+/** Actor crossing the lower-left edge, mid-page. */
+export const spatialActorCross = {
+	left: { base: '0.5rem', lg: '7rem' },
+	bottom: '6rem',
+} as const;
+
+/** Actor crossing the lower-left edge, low on the section. */
+export const spatialActorCrossLow = {
+	left: { base: '0.5rem', lg: '7rem' },
+	bottom: '4rem',
+} as const;
+
+/** Actor crossing the lower-left edge, near the section floor. */
+export const spatialActorCrossFloor = {
+	left: { base: '0.5rem', lg: '7rem' },
+	bottom: '8rem',
+} as const;
+
+/** Actor crossing the lower-right edge, mid-page. */
+export const spatialActorCrossRight = {
+	right: { base: '0.5rem', lg: '7rem' },
+	bottom: '6rem',
+} as const;
+
+/** Actor at the hero's lower-right, tight to the fold. */
+export const spatialActorLead = {
+	right: { base: '0.5rem', lg: '7rem' },
+	bottom: '2rem',
+} as const;
+
+/** Actor tucked into the hero's upper-right, clear of the title rail. */
+export const spatialActorPeek = {
+	right: { base: '0.5rem', lg: '8rem' },
+	top: '8rem',
+} as const;
+
+/** Actor on the shelf hero's lower-right. */
+export const spatialActorShelf = {
+	right: { base: '0.5rem', lg: '5rem' },
+	bottom: '2rem',
+} as const;
+
+/** Actor on the lower-left edge of a reference page. */
+export const spatialActorReference = {
+	left: { base: '0.5rem', lg: '6rem' },
+	bottom: '5rem',
+} as const;
+
+/** Actor on the lower-left edge, low (parked-intake pages). */
+export const spatialActorReferenceLow = {
+	left: { base: '0.5rem', lg: '6rem' },
+	bottom: '4rem',
+} as const;
+
+/** Ledger-section actor, left edge (stack parity even). */
+export const spatialSectionActorLeft = {
+	left: { base: '0.5rem', lg: '6rem' },
+	bottom: '6rem',
+} as const;
+
+/** Ledger-section actor, right edge mirrored (stack parity odd). */
+export const spatialSectionActorRight = {
+	right: { base: '0.5rem', lg: '6rem' },
+	bottom: '6rem',
+	transform: 'scaleX(-1)',
+} as const;

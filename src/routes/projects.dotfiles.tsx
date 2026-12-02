@@ -4,6 +4,16 @@ import { PublicNav } from '../editorial/nav';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
 import { Container } from '../editorial/primitives/Container';
+import { spatialActorReference } from '../editorial/primitives/shared-styles';
+import {
+	GrainOverlay,
+	MeltyActor,
+	SpatialRail,
+	SpatialReveal,
+	SpatialSection,
+	SpatialStage,
+	SpatialTicker,
+} from '../editorial/spatial';
 import { PrivacyNoticeCompact } from '../home/privacy-notice-compact';
 import { getCompactPrivacyNotice } from '../home/privacy/load';
 import { getHomeReactions } from '../home/public';
@@ -60,12 +70,44 @@ export const Route = createFileRoute('/projects/dotfiles')({
 
 function ProjectsDotfilesRoute() {
 	const { view, reactions, privacyNotice } = Route.useLoaderData();
+	// Issue #1392 — the wave-4 spatial frame wraps the introduction:
+	// the snapshot stays the protagonist and the grammar adds the
+	// F.xx spine station, the section ticker, the Melty traverse
+	// and the reveal entrance. Headings come from the same
+	// validated snapshot the page renders.
+	const tickerItems =
+		view.snapshot?.availability === 'public'
+			? view.snapshot.introduction.sections.map((section) => section.heading).slice(0, 24)
+			: [];
 	return (
 		<>
 			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
-			<DotfilesIntroductionPage view={view} />
+			<SpatialStage>
+				<SpatialRail />
+				<GrainOverlay />
+				<SpatialSection
+					station={{ code: 'F.00', label: 'DOTFILES', no: '/ INTRODUCTION' }}
+					className={css({ position: 'relative' })}
+				>
+					<SpatialReveal>
+						<DotfilesIntroductionPage view={view} />
+					</SpatialReveal>
+					<MeltyActor
+						schedule={[
+							{ until: 0.5, strip: 'run-right' },
+							{ until: 1, strip: 'idle' },
+						]}
+						width={100}
+						height={109}
+						className={css(spatialActorReference)}
+					/>
+				</SpatialSection>
+				{tickerItems.length > 0 ? (
+					<SpatialTicker items={tickerItems} label="SECTIONS — VERIFIED SNAPSHOT" />
+				) : null}
+			</SpatialStage>
 			<ReactionsWidget data={reactions} />
 			{/* Issue #1298 — same closing treatment as /contact and
 			    /tools: the privacy pointer is one muted line, not a

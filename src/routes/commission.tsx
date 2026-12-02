@@ -1,8 +1,20 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { css } from '../../styled-system/css';
+import { COMMISSION_SERVICE_GROUPS } from '../contact/commission';
 import { CommissionPage } from '../contact/commission-page';
 import { PublicNav } from '../editorial/nav';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
+import { spatialActorReferenceLow } from '../editorial/primitives/shared-styles';
+import {
+	GrainOverlay,
+	MeltyActor,
+	SpatialRail,
+	SpatialReveal,
+	SpatialSection,
+	SpatialStage,
+	SpatialTicker,
+} from '../editorial/spatial';
 
 /**
  * `/commission` — 制作依頼の受付状況と依頼内容 (Issue #390;
@@ -57,12 +69,43 @@ export const Route = createFileRoute('/commission')({
 });
 
 function CommissionRoute() {
+	// Issue #1392 — the wave-4 spatial frame wraps the parked
+	// commission surface: the status notice stays first and the
+	// grammar adds the M.xx spine station, the service ticker, the
+	// Melty traverse and the reveal entrance. Service titles come
+	// from the same `COMMISSION_SERVICE_GROUPS` the page renders.
+	const tickerItems = COMMISSION_SERVICE_GROUPS.flatMap((group) =>
+		group.services.map((service) => service.title),
+	).slice(0, 24);
 	return (
 		<>
 			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
-			<CommissionPage />
+			<SpatialStage>
+				<SpatialRail />
+				<GrainOverlay />
+				<SpatialSection
+					station={{ code: 'M.00', label: 'COMMISSION', no: '/ PARKED' }}
+					className={css({ position: 'relative' })}
+				>
+					<SpatialReveal>
+						<CommissionPage />
+					</SpatialReveal>
+					<MeltyActor
+						schedule={[
+							{ until: 0.5, strip: 'hover' },
+							{ until: 1, strip: 'idle' },
+						]}
+						width={96}
+						height={104}
+						className={css(spatialActorReferenceLow)}
+					/>
+				</SpatialSection>
+				{tickerItems.length > 0 ? (
+					<SpatialTicker items={tickerItems} label="SERVICES — INTAKE PARKED" />
+				) : null}
+			</SpatialStage>
 		</>
 	);
 }

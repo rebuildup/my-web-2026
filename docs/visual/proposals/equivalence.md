@@ -1,0 +1,36 @@
+# #1266 — D/E/F 機能・ルート同等性表
+
+3案は同一の route / データ / 機能実装を共有し、差分は `data-proposal` 属性と `src/editorial/proposal.css`（+ semantic hook 追加）に限定される。以下は実装レベルの同等性確認であり、視覚品質の同等性を意味しない。
+
+## 共有されるもの（3案で同一コード）
+
+- 全 route component・loader・server function・データソース（local mock / local D1 / production-readonly）
+- ナビゲーション項目・フッター・現在地表示・Breadcrumb
+- consent / analytics / reactions / ads / GitHub profile 埋め込み等の既存機能
+- hero variant 割当（`composition-contract.json` の CL-14 契約を維持。`data-hero` 属性は不変）
+- i18n / glyph / SEO / structured data / sitemap 系の出力
+
+## 案ごとの差分（意図的）
+
+| 層 | D screening-room | E control-surface | F festival-grounds |
+| --- | --- | --- | --- |
+| `data-proposal` | `screening-room` | `control-surface` | `festival-grounds` |
+| token 系 | 暖色上映室・accent 黄 | cool console・accent cyan | 暖色祭り・accent 橙 |
+| nav | sticky＋下罫線 | sticky＋console grid 背景 | 非 sticky＋pill リンク＋太い下枠 |
+| hero 構造 | 左 copy 7列＋右 rail 罫線分離、縦中央 | 左 readout 6列＋右 instrument panel | 全パーツ中央揃え 1列積層 |
+| 見出し(spread) | sticky cluster＋右罫線 | panel 化 cluster＋accent 左バー | 回転看板 cluster（accent 面） |
+| panel/record/index/media | 角張り・番組罫線 | console カード・mono ラベル | booth/チケット状・角丸・offset 影 |
+
+## 検証済みの同等性
+
+- 16 公開 route × 3 案: HTTP 200・横 overflow 0（desktop 1440、`dev:mock` + local D1）
+- `typecheck` / `css:check` / `biome lint` / `a11y:reduced-motion:check`: 3 worktree pass
+- DOM hook: `data-proposal` / `data-hero-part` / `data-grid` が SSR HTML に出力されることを curl/playwright で確認
+
+## 未検証（残リスク）
+
+- 動的ルートの全データ網羅（portfolio detail は代表2件のみ smoke）
+- 機能操作の実動作比較（reactions 投稿、consent 同意後状態、ツール iframe 操作、外部リンク）
+- 性能指標（LCP/CLS/バンドル）の案間実測
+- a11y 実機監査（axe / キーボード / スクリーンリーダー）
+- reduced-motion 時のレイアウト同等性（CSS 側は motion 非依存だが実測未実施）

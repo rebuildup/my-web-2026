@@ -1,0 +1,539 @@
+{
+	"generatedAt": "2026-12-02T10:35:01.669Z",
+	"heights": {
+		"dark-desktop": {
+			"identity": 140,
+			"vitals": 192,
+			"top-languages": 156,
+			"activity-map": 456
+		},
+		"dark-mobile": {
+			"identity": 168,
+			"vitals": 328,
+			"top-languages": 232,
+			"activity-map": 440
+		},
+		"light-desktop": {
+			"identity": 140,
+			"vitals": 192,
+			"top-languages": 156,
+			"activity-map": 456
+		},
+		"light-mobile": {
+			"identity": 168,
+			"vitals": 328,
+			"top-languages": 232,
+			"activity-map": 440
+		}
+	},
+	"bboxIssues": [],
+	"readme": [
+		{
+			"label": "readme-desktop-dark-cold",
+			"variantDir": "option-b",
+			"colorScheme": "dark",
+			"mobile": false,
+			"videoMeta": {
+				"width": 1280,
+				"height": 900,
+				"fps": "30/1",
+				"frames": 388,
+				"durationSec": 12.93,
+				"capturedRawFrames": 560
+			},
+			"imgAudit": [
+				{
+					"canonical": "https://rebuildup.dev/api/v1/github-profile/identity?theme=light",
+					"naturalWidth": 800,
+					"naturalHeight": 140,
+					"top": 992
+				},
+				{
+					"canonical": "https://rebuildup.dev/api/v1/github-profile/vitals?theme=light",
+					"naturalWidth": 800,
+					"naturalHeight": 192,
+					"top": 1137
+				},
+				{
+					"canonical": "https://rebuildup.dev/api/v1/github-profile/top-languages?theme=light",
+					"naturalWidth": 800,
+					"naturalHeight": 156,
+					"top": 1334
+				},
+				{
+					"canonical": "https://rebuildup.dev/api/v1/github-profile/activity-map?theme=light",
+					"naturalWidth": 800,
+					"naturalHeight": 456,
+					"top": 1495
+				}
+			],
+			"motionMetrics": {
+				"frameCount": 347,
+				"sampledCount": 40,
+				"surfaces": {
+					"identity": {
+						"box": {
+							"left": 377,
+							"top": 42,
+							"width": 800,
+							"height": 140
+						},
+						"totalPx": 112000,
+						"peakFrameDiffPx": 0,
+						"unionChangedPx": 0,
+						"unionChangedPct": 0
+					},
+					"vitals": {
+						"box": {
+							"left": 377,
+							"top": 187,
+							"width": 800,
+							"height": 192
+						},
+						"totalPx": 153600,
+						"peakFrameDiffPx": 1165,
+						"unionChangedPx": 2833,
+						"unionChangedPct": 1.844
+					},
+					"top-languages": {
+						"box": {
+							"left": 377,
+							"top": 384,
+							"width": 800,
+							"height": 156
+						},
+						"totalPx": 124800,
+						"peakFrameDiffPx": 1716,
+						"unionChangedPx": 5013,
+						"unionChangedPct": 4.017
+					},
+					"activity-map": {
+						"box": {
+							"left": 377,
+							"top": 545,
+							"width": 800,
+							"height": 355
+						},
+						"totalPx": 284000,
+						"peakFrameDiffPx": 608,
+						"unionChangedPx": 2419,
+						"unionChangedPct": 0.852
+					}
+				},
+				"combinedChangedPx": 10265,
+				"combinedTotalPx": 674400,
+				"combinedPct": 1.522
+			}
+		},
+		{
+			"label": "readme-desktop-dark-warm",
+			"variantDir": "option-b",
+			"colorScheme": "dark",
+			"mobile": false,
+			"videoMeta": {
+				"width": 1280,
+				"height": 900,
+				"fps": "30/1",
+				"frames": 388,
+				"durationSec": 12.93,
+				"capturedRawFrames": 604
+			},
+			"imgAudit": [
+				{
+					"canonical": "https://rebuildup.dev/api/v1/github-profile/identity?theme=light",
+					"naturalWidth": 800,
+					"naturalHeight": 140,
+					"top": 992
+				},
+				{
+					"canonical": "https://rebuildup.dev/api/v1/github-profile/vitals?theme=light",
+					"naturalWidth": 800,
+					"naturalHeight": 192,
+					"top": 1137
+				},
+				{
+					"canonical": "https://rebuildup.dev/api/v1/github-profile/top-languages?theme=light",
+					"naturalWidth": 800,
+					"naturalHeight": 156,
+					"top": 1334
+				},
+				{
+					"canonical": "https://rebuildup.dev/api/v1/github-profile/activity-map?theme=light",
+					"naturalWidth": 800,
+					"naturalHeight": 456,
+					"top": 1495
+				}
+			],
+			"motionMetrics": {
+				"frameCount": 346,
+				"sampledCount": 40,
+				"surfaces": {
+					"identity": {
+						"box": {
+							"left": 377,
+							"top": 42,
+							"width": 800,
+							"height": 140
+						},
+						"totalPx": 112000,
+						"peakFrameDiffPx": 0,
+						"unionChangedPx": 0,
+						"unionChangedPct": 0
+					},
+					"vitals": {
+						"box": {
+							"left": 377,
+							"top": 187,
+							"width": 800,
+							"height": 192
+						},
+						"totalPx": 153600,
+						"peakFrameDiffPx": 756,
+						"unionChangedPx": 2974,
+						"unionChangedPct": 1.936
+					},
+					"top-languages": {
+						"box": {
+							"left": 377,
+							"top": 384,
+							"width": 800,
+							"height": 156
+						},
+						"totalPx": 124800,
+						"peakFrameDiffPx": 875,
+						"unionChangedPx": 5654,
+						"unionChangedPct": 4.53
+					},
+					"activity-map": {
+						"box": {
+							"left": 377,
+							"top": 545,
+							"width": 800,
+							"height": 355
+						},
+						"totalPx": 284000,
+						"peakFrameDiffPx": 609,
+						"unionChangedPx": 2583,
+						"unionChangedPct": 0.91
+					}
+				},
+				"combinedChangedPx": 11211,
+				"combinedTotalPx": 674400,
+				"combinedPct": 1.662
+			}
+		},
+		{
+			"label": "readme-desktop-dark-online-live",
+			"variantDir": "option-b-online",
+			"colorScheme": "dark",
+			"mobile": false,
+			"videoMeta": {
+				"width": 1280,
+				"height": 900,
+				"fps": "30/1",
+				"frames": 388,
+				"durationSec": 12.93,
+				"capturedRawFrames": 569
+			},
+			"imgAudit": [
+				{
+					"canonical": "https://rebuildup.dev/api/v1/github-profile/identity?theme=light",
+					"naturalWidth": 800,
+					"naturalHeight": 140,
+					"top": 992
+				},
+				{
+					"canonical": "https://rebuildup.dev/api/v1/github-profile/vitals?theme=light",
+					"naturalWidth": 800,
+					"naturalHeight": 192,
+					"top": 1137
+				},
+				{
+					"canonical": "https://rebuildup.dev/api/v1/github-profile/top-languages?theme=light",
+					"naturalWidth": 800,
+					"naturalHeight": 156,
+					"top": 1334
+				},
+				{
+					"canonical": "https://rebuildup.dev/api/v1/github-profile/activity-map?theme=light",
+					"naturalWidth": 800,
+					"naturalHeight": 456,
+					"top": 1495
+				}
+			],
+			"motionMetrics": {
+				"frameCount": 336,
+				"sampledCount": 39,
+				"surfaces": {
+					"identity": {
+						"box": {
+							"left": 377,
+							"top": 42,
+							"width": 800,
+							"height": 140
+						},
+						"totalPx": 112000,
+						"peakFrameDiffPx": 329,
+						"unionChangedPx": 517,
+						"unionChangedPct": 0.462
+					},
+					"vitals": {
+						"box": {
+							"left": 377,
+							"top": 187,
+							"width": 800,
+							"height": 192
+						},
+						"totalPx": 153600,
+						"peakFrameDiffPx": 742,
+						"unionChangedPx": 2830,
+						"unionChangedPct": 1.842
+					},
+					"top-languages": {
+						"box": {
+							"left": 377,
+							"top": 384,
+							"width": 800,
+							"height": 156
+						},
+						"totalPx": 124800,
+						"peakFrameDiffPx": 875,
+						"unionChangedPx": 4954,
+						"unionChangedPct": 3.97
+					},
+					"activity-map": {
+						"box": {
+							"left": 377,
+							"top": 545,
+							"width": 800,
+							"height": 355
+						},
+						"totalPx": 284000,
+						"peakFrameDiffPx": 606,
+						"unionChangedPx": 2283,
+						"unionChangedPct": 0.804
+					}
+				},
+				"combinedChangedPx": 10584,
+				"combinedTotalPx": 674400,
+				"combinedPct": 1.569
+			}
+		},
+		{
+			"label": "readme-desktop-light-cold",
+			"variantDir": "option-b",
+			"colorScheme": "light",
+			"mobile": false,
+			"videoMeta": {
+				"width": 1280,
+				"height": 900,
+				"fps": "30/1",
+				"frames": 389,
+				"durationSec": 12.97,
+				"capturedRawFrames": 574
+			},
+			"imgAudit": [
+				{
+					"canonical": "https://rebuildup.dev/api/v1/github-profile/identity?theme=light",
+					"naturalWidth": 800,
+					"naturalHeight": 140,
+					"top": 992
+				},
+				{
+					"canonical": "https://rebuildup.dev/api/v1/github-profile/vitals?theme=light",
+					"naturalWidth": 800,
+					"naturalHeight": 192,
+					"top": 1137
+				},
+				{
+					"canonical": "https://rebuildup.dev/api/v1/github-profile/top-languages?theme=light",
+					"naturalWidth": 800,
+					"naturalHeight": 156,
+					"top": 1334
+				},
+				{
+					"canonical": "https://rebuildup.dev/api/v1/github-profile/activity-map?theme=light",
+					"naturalWidth": 800,
+					"naturalHeight": 456,
+					"top": 1495
+				}
+			],
+			"motionMetrics": {
+				"frameCount": 330,
+				"sampledCount": 38,
+				"surfaces": {
+					"identity": {
+						"box": {
+							"left": 377,
+							"top": 42,
+							"width": 800,
+							"height": 140
+						},
+						"totalPx": 112000,
+						"peakFrameDiffPx": 0,
+						"unionChangedPx": 0,
+						"unionChangedPct": 0
+					},
+					"vitals": {
+						"box": {
+							"left": 377,
+							"top": 187,
+							"width": 800,
+							"height": 192
+						},
+						"totalPx": 153600,
+						"peakFrameDiffPx": 754,
+						"unionChangedPx": 2920,
+						"unionChangedPct": 1.901
+					},
+					"top-languages": {
+						"box": {
+							"left": 377,
+							"top": 384,
+							"width": 800,
+							"height": 156
+						},
+						"totalPx": 124800,
+						"peakFrameDiffPx": 921,
+						"unionChangedPx": 5383,
+						"unionChangedPct": 4.313
+					},
+					"activity-map": {
+						"box": {
+							"left": 377,
+							"top": 545,
+							"width": 800,
+							"height": 355
+						},
+						"totalPx": 284000,
+						"peakFrameDiffPx": 652,
+						"unionChangedPx": 2410,
+						"unionChangedPct": 0.849
+					}
+				},
+				"combinedChangedPx": 10713,
+				"combinedTotalPx": 674400,
+				"combinedPct": 1.589
+			}
+		},
+		{
+			"label": "readme-mobile-dark-cold",
+			"variantDir": "option-b",
+			"colorScheme": "dark",
+			"mobile": true,
+			"videoMeta": {
+				"width": 390,
+				"height": 844,
+				"fps": "30/1",
+				"frames": 504,
+				"durationSec": 16.8,
+				"capturedRawFrames": 744
+			},
+			"imgAudit": [
+				{
+					"canonical": "https://rebuildup.dev/api/v1/github-profile/identity?theme=light",
+					"naturalWidth": 400,
+					"naturalHeight": 168,
+					"top": 1573
+				},
+				{
+					"canonical": "https://rebuildup.dev/api/v1/github-profile/vitals?theme=light",
+					"naturalWidth": 400,
+					"naturalHeight": 328,
+					"top": 1707
+				},
+				{
+					"canonical": "https://rebuildup.dev/api/v1/github-profile/top-languages?theme=light",
+					"naturalWidth": 400,
+					"naturalHeight": 232,
+					"top": 1965
+				},
+				{
+					"canonical": "https://rebuildup.dev/api/v1/github-profile/activity-map?theme=light",
+					"naturalWidth": 400,
+					"naturalHeight": 440,
+					"top": 2148
+				}
+			],
+			"motionMetrics": {
+				"frameCount": 180,
+				"sampledCount": 37,
+				"surfaces": {
+					"top-languages": {
+						"box": {
+							"left": 41,
+							"top": 6,
+							"width": 308,
+							"height": 179
+						},
+						"totalPx": 55132,
+						"peakFrameDiffPx": 5,
+						"unionChangedPx": 5,
+						"unionChangedPct": 0.009
+					},
+					"activity-map": {
+						"box": {
+							"left": 41,
+							"top": 189,
+							"width": 308,
+							"height": 339
+						},
+						"totalPx": 104412,
+						"peakFrameDiffPx": 1081,
+						"unionChangedPx": 1669,
+						"unionChangedPct": 1.598
+					}
+				},
+				"combinedChangedPx": 1674,
+				"combinedTotalPx": 159544,
+				"combinedPct": 1.049
+			}
+		}
+	],
+	"surfaces": [
+		{
+			"surface": "identity",
+			"videoMeta": {
+				"width": 800,
+				"height": 140,
+				"fps": "30/1",
+				"frames": 210,
+				"durationSec": 7,
+				"capturedRawFrames": 359
+			}
+		},
+		{
+			"surface": "vitals",
+			"videoMeta": {
+				"width": 800,
+				"height": 192,
+				"fps": "30/1",
+				"frames": 211,
+				"durationSec": 7.03,
+				"capturedRawFrames": 374
+			}
+		},
+		{
+			"surface": "top-languages",
+			"videoMeta": {
+				"width": 800,
+				"height": 156,
+				"fps": "30/1",
+				"frames": 262,
+				"durationSec": 8.73,
+				"capturedRawFrames": 262
+			}
+		},
+		{
+			"surface": "activity-map",
+			"videoMeta": {
+				"width": 800,
+				"height": 456,
+				"fps": "30/1",
+				"frames": 211,
+				"durationSec": 7.03,
+				"capturedRawFrames": 277
+			}
+		}
+	]
+}

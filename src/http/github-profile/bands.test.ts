@@ -11,6 +11,7 @@ import {
 	renderTopLangsSvg,
 	renderVitalsSvg,
 } from './bands';
+import { TYPE } from './design';
 import type { ProfileCardModel } from './model';
 
 /**
@@ -23,6 +24,11 @@ import type { ProfileCardModel } from './model';
  */
 
 const NOW = Date.parse('2026-11-24T14:00:00Z');
+
+/** Visible character stream with tags stripped — §29.13 R1 splits
+ * measured runs into mono `<tspan>`s inside prose, so text pins
+ * assert on the flattened stream, not the raw markup. */
+const plain = (svg: string) => svg.replace(/<[^>]+>/g, '');
 
 const BASE_MODEL: ProfileCardModel = {
 	works: [],
@@ -46,10 +52,21 @@ const BASE_MODEL: ProfileCardModel = {
 const FULL_STATS: BandStats = {
 	currentStreak: 204,
 	longestStreak: 206,
+	currentStreakStart: 'Apr 4, 2026',
+	contributionsY1: 18410,
 	totalContributions: 35239,
 	contributedTo: 27,
 	rankLevel: 'B+',
 	rankPercentile: 45.2,
+	rankInputs: {
+		commits: 4211,
+		prs: 1302,
+		issues: 87,
+		reviews: 12,
+		repos: 26,
+		stars: 128,
+		followers: 20,
+	},
 	topLangs: [
 		{ name: 'TypeScript', pct: 45.8, color: '#3178c6' },
 		{ name: 'C#', pct: 40.9, color: '#178600' },
@@ -77,10 +94,13 @@ const FULL_STATS: BandStats = {
 const EMPTY_STATS: BandStats = {
 	currentStreak: null,
 	longestStreak: null,
+	currentStreakStart: null,
+	contributionsY1: null,
 	totalContributions: null,
 	contributedTo: null,
 	rankLevel: null,
 	rankPercentile: null,
+	rankInputs: null,
 	topLangs: null,
 	totalStars: null,
 	totalCommits: null,
@@ -240,71 +260,147 @@ describe('renderBand1Svg', () => {
 		expect(mob).not.toContain('streak');
 	});
 
-	it('composes one GitHub masthead with a subordinate Discord module', () => {
+	it('composes one unified person left with integrated Discord activity header and aux stats right (§29.19)', () => {
 		const svg = renderBand1Svg(band1());
-		// Issue #1349: no peer service heads — GitHub keeps the only
-		// hero name; Discord reads as an auxiliary module
+		// Single unified person — no peer GITHUB head, no duplicated samuido
+		// handle, no boxed Discord panel, no duplicate inline pill badge next to handle
 		expect(svg).not.toContain('>GITHUB<');
-		expect(svg).not.toContain('>DISCORD<');
-		expect(svg).toContain('samuido');
+		expect(svg).not.toContain('samuido');
+		expect(svg).not.toContain('rx="11.0"');
 		expect(svg).toContain('rebuildup');
-		// the Discord name sits at strong tier, never hero
-		expect(svg).toMatch(/font-size="30"[^>]*>rebuildup<\/text>/);
-		expect(svg).toMatch(/font-size="14"[^>]*>samuido<\/text>/);
-		// each identity carries its own freshness stamp
-		expect(svg).toContain('last synced Nov 24 · 22:00 JST'); // github observedAt 13:00Z
-		expect(svg).toContain('last synced Nov 24 · 22:30 JST'); // presence 13:30Z
+		expect(svg).toMatch(new RegExp(`font-size="${TYPE.hero.size}"[^>]*>rebuildup</text>`));
+		// Right activity header integrates Discord Clyde mark + DISCORD + status + independent sync stamp
+		expect(svg).toContain('fill="#7983f5"'); // dark-theme Discord Clyde mark
+		expect(svg).toContain('>DISCORD</text>');
+		expect(plain(svg)).toContain('· Online');
+		// Right bottom carries non-duplicating auxiliary stats with full scope & period
+		expect(plain(svg)).toContain('owned repos');
+		expect(plain(svg)).toContain('followers');
+		expect(plain(svg)).toContain('reviews (1y)');
+		// Mobile keeps identical period & scope labels (never drops owned / (1y))
+		const mob = renderBand1Svg(band1({ mobile: true }));
+		expect(mob).not.toContain('rx="10.5"');
+		expect(plain(mob)).toContain('owned repos');
+		expect(plain(mob)).toContain('followers');
+		expect(plain(mob)).toContain('reviews (1y)');
+		// Each source carries its own independent freshness stamp
+		expect(plain(svg)).toContain('GitHub synced Nov 24 · 22:00 JST'); // github observedAt 13:00Z
+		expect(plain(svg)).toContain('Synced Nov 24 · 22:30 JST'); // presence 13:30Z
 	});
 
-	it('reserves a fixed activity zone — detail presence never reflows', () => {
-		const withDetail = renderBand1Svg(
-			band1({
-				model: {
-					...BASE_MODEL,
-					discord: {
-						state: 'ok',
-						statusLabel: 'Online',
-						detail: 'Playing: Visual Studio Code — bands.ts',
-						observedAt: '2026-11-24T13:30:00Z',
-					},
-				},
-			}),
-		);
-		const withoutDetail = renderBand1Svg(band1());
-		// same canvas height whether or not an activity was observed
-		expect(withDetail).toContain('Playing: Visual Studio Code');
-		expect(withDetail.match(/viewBox="0 0 800 \d+"/)?.[0]).toBe(
-			withoutDetail.match(/viewBox="0 0 800 \d+"/)?.[0],
-		);
-		// unmeasured activity renders the honest dash, never a guess
-		expect(withoutDetail).toContain('>—<');
-		// mobile re-grid holds the same contract on its own canvas
-		const mobWith = renderBand1Svg(
-			band1({
-				mobile: true,
-				model: {
-					...BASE_MODEL,
-					discord: {
-						state: 'ok',
-						statusLabel: 'Online',
-						detail: 'Playing: Visual Studio Code — bands.ts',
-						observedAt: '2026-11-24T13:30:00Z',
-					},
-				},
-			}),
-		);
-		const mobWithout = renderBand1Svg(band1({ mobile: true }));
-		expect(mobWith.match(/viewBox="0 0 400 \d+"/)?.[0]).toBe(
-			mobWithout.match(/viewBox="0 0 400 \d+"/)?.[0],
-		);
+	it('keeps fixed height across all Discord states, long tokens, and multi-activity (§29.17)', () => {
+		const states: readonly ProfileCardModel['discord'][] = [
+			{
+				state: 'ok',
+				status: 'online',
+				statusLabel: 'Online',
+				detail: 'Playing: Visual Studio Code — bands.ts',
+				activities: ['Playing: Visual Studio Code — bands.ts'],
+				observedAt: '2026-11-24T13:30:00Z',
+			},
+			{
+				state: 'ok',
+				status: 'online',
+				statusLabel: 'Online',
+				detail:
+					'Playing: Adobe After Effects 2026 — Rendering main composition_v32_final_approved_4k_prores4444.aep — Frame 1420/2400',
+				activities: [
+					'Playing: Adobe After Effects 2026 — Rendering main composition_v32_final_approved_4k_prores4444.aep — Frame 1420/2400',
+				],
+				observedAt: '2026-11-24T13:30:00Z',
+			},
+			{
+				state: 'ok',
+				status: 'online',
+				statusLabel: 'Online',
+				detail: 'Shipping profile update',
+				activities: [
+					'Shipping profile update',
+					'Playing: Visual Studio Code — my-web-2026',
+					'Listening: Synthwave Radio',
+				],
+				observedAt: '2026-11-24T13:30:00Z',
+			},
+			{
+				state: 'ok',
+				status: 'online',
+				statusLabel: 'Online',
+				detail: null,
+				activities: [],
+				observedAt: '2026-11-24T13:30:00Z',
+			},
+			{
+				state: 'ok',
+				status: 'idle',
+				statusLabel: 'Idle',
+				detail: null,
+				activities: [],
+				observedAt: '2026-11-24T13:30:00Z',
+			},
+			{
+				state: 'ok',
+				status: 'dnd',
+				statusLabel: 'Do Not Disturb',
+				detail: 'Watching: Design Review',
+				activities: ['Watching: Design Review'],
+				observedAt: '2026-11-24T13:30:00Z',
+			},
+			{
+				state: 'ok',
+				status: 'offline',
+				statusLabel: 'Offline',
+				detail: null,
+				activities: [],
+				observedAt: '2026-11-24T13:30:00Z',
+			},
+			{ state: 'stale', observedAt: '2026-11-24T10:00:00Z' },
+			{ state: 'unavailable', observedAt: null },
+		];
+
+		for (const mobile of [false, true]) {
+			const w = mobile ? BAND_MOBILE_WIDTH : BAND_WIDTH;
+			const boxes = new Set<string>();
+			for (const discord of states) {
+				const svg = renderBand1Svg(band1({ mobile, model: { ...BASE_MODEL, discord } }));
+				const vb = svg.match(new RegExp(`viewBox="0 0 ${w} \\d+"`))?.[0];
+				expect(vb).toBeTruthy();
+				if (vb) boxes.add(vb);
+			}
+			expect(boxes.size).toBe(1);
+		}
+
+		// Long unbroken filename token is preserved with character truncation instead of dropped
+		const longSvg = renderBand1Svg(band1({ model: { ...BASE_MODEL, discord: states[1] } }));
+		expect(plain(longSvg)).toContain('composition_v32');
+
+		// Multi-activity keeps the '+1 more' suffix intact without clipping
+		const multiSvg = renderBand1Svg(band1({ model: { ...BASE_MODEL, discord: states[2] } }));
+		expect(plain(multiSvg)).toContain('Shipping profile update');
+		expect(plain(multiSvg)).toContain('+1 more');
+
+		// Offline, Idle, DND, and Unobserved states stay honestly distinct without repeating status words
+		const idleSvg = renderBand1Svg(band1({ model: { ...BASE_MODEL, discord: states[4] } }));
+		expect(plain(idleSvg)).toContain('· Idle');
+		const dndSvg = renderBand1Svg(band1({ model: { ...BASE_MODEL, discord: states[5] } }));
+		expect(plain(dndSvg)).toContain('· DND');
+		const offSvg = renderBand1Svg(band1({ model: { ...BASE_MODEL, discord: states[6] } }));
+		expect(plain(offSvg)).toContain('· Offline');
+		expect(plain(offSvg)).toContain('No live activity');
+		expect(plain(offSvg)).not.toContain('Offline · no live activity');
+		const staleSvg = renderBand1Svg(band1({ model: { ...BASE_MODEL, discord: states[7] } }));
+		expect(plain(staleSvg)).toContain('· Unobserved');
+		expect(plain(staleSvg)).toContain('Activity not observed');
+		const unavailSvg = renderBand1Svg(band1({ model: { ...BASE_MODEL, discord: states[8] } }));
+		expect(plain(unavailSvg)).toContain('· Unobserved');
+		expect(plain(unavailSvg)).toContain('Never synced');
 	});
 
 	it('keeps the compat /profile composition intact by default', () => {
 		const compat = drawIdentitySection(band1(), 0);
-		expect(compat.svg).toContain('streak');
+		expect(compat.svg).toContain('CURRENT STREAK');
 		expect(compat.svg).toContain('TypeScript');
 		const scoped = drawIdentitySection(band1(), 0, { accountStats: false });
-		expect(scoped.svg).not.toContain('streak');
+		expect(scoped.svg).not.toContain('CURRENT STREAK');
 		expect(scoped.bottom).toBeLessThan(compat.bottom);
 	});
 
@@ -356,8 +452,9 @@ describe('composeBand2Model', () => {
 			],
 		};
 		const svg = renderBand2Svg(band2({ activityPayload: payload }));
-		expect(svg).toContain('· issue');
-		expect(svg).toContain('· activity');
+		// L rows lead with the bare verb — the '· ' separator is gone
+		expect(svg).toContain('>issue</text>');
+		expect(svg).toContain('>activity</text>');
 		expect(svg).not.toContain('IssuesEvent');
 		expect(svg).not.toContain('SomeFutureEvent');
 	});
@@ -374,30 +471,30 @@ describe('renderBand2Svg', () => {
 	it('renders repo rows, the event strip and the observation stamp', () => {
 		const svg = renderBand2Svg(band2());
 		expect(svg).toContain(`width="${BAND_WIDTH}"`);
-		expect(svg).toContain('REPO OUTPUT');
-		expect(svg).toContain('LAST 72 HOURS');
+		expect(svg).toContain('GITHUB ACTIVITY');
+		expect(plain(svg)).toContain('LAST 72 HOURS');
 		expect(svg).toContain('RECENT EVENTS');
-		// same-day events collapse to HH:MM in their own right-aligned
-		// stamp column — the footer already declares the observed day
-		expect(svg).toContain('· pushed');
-		expect(svg).toContain('19:00');
-		// units live once in the Total legend line, not per-row headers
-		expect(svg).toContain('commits');
-		expect(svg).toContain('PRs');
+		// L rows lead with the bare verb; the absolute stamp carries the
+		// full JST date ('Nov 24 19:00'), never a bare HH:MM
+		expect(svg).toContain('>pushed</text>');
+		expect(plain(svg)).toContain('Nov 24 19:00');
+		// units bind to the numbers — '{n} commits' / '{n} PRs' per row
+		expect(plain(svg)).toContain('1.8k commits');
+		expect(plain(svg)).toContain('352 PRs');
 		expect(svg).toContain('my-web-2026');
 	});
 
 	it('says the snapshot is unavailable instead of drawing zeros', () => {
 		const svg = renderBand2Svg(band2({ activityPayload: null }));
 		expect(svg).toContain('no activity snapshot');
-		expect(svg).not.toContain('REPO OUTPUT');
+		expect(svg).not.toContain('GITHUB ACTIVITY');
 	});
 
 	it('supports light theme and mobile variant', () => {
 		expect(renderBand2Svg(band2({ theme: 'light' }))).toContain('fill="#ffffff"');
 		const mob = renderBand2Svg(band2({ mobile: true }));
 		expect(mob).toContain(`width="${BAND_MOBILE_WIDTH}"`);
-		expect(mob).toContain('REPO OUTPUT');
+		expect(mob).toContain('GITHUB ACTIVITY');
 	});
 
 	it('keeps mobile aggregate repo labels fully readable (#1393)', () => {
@@ -413,7 +510,7 @@ describe('renderBand2Svg', () => {
 			feed: [],
 		};
 		const svg = renderBand2Svg(band2({ mobile: true, activityPayload: payload }));
-		expect(svg).toContain('Other public (10)');
+		expect(plain(svg)).toContain('Other public (10)');
 		expect(svg).not.toContain('Other public (1…');
 	});
 });
@@ -448,15 +545,19 @@ describe('entrance motion (§27)', () => {
 				}
 			});
 
-			it('uses both fill and never iterates', () => {
-				expect(svg).not.toContain('infinite');
-				// the fill mode rides the `animation-fill-mode` LONGHAND:
-				// Blink's SVG-as-image CSS parser drops a shorthand carrying
-				// two fill-mode keywords, so the shorthand must stay
-				// fill-free. `both` is the single valid keyword covering
-				// backwards (delay) + forwards (end-state) — the earlier
-				// `backwards forwards` pair was an invalid declaration
-				// that browsers dropped entirely (Issue #1370)
+			it('uses both fill on entrance roles and never loops entrance animations', () => {
+				// Entrance roles (`gp-rise`..`gp-drawarc`) must NEVER iterate —
+				// they play once and settle into the final state via longhand
+				// `animation-fill-mode:both` (Issue #1370). Local ambient roles
+				// (`gp-halo`, `gp-breath`, `gp-sheen`, `gp-arcgleam`, §29.20)
+				// are the sole classes allowed to loop calmly after settle.
+				const entranceRules =
+					svg.match(/\.gp-(?:rise|fade|pop|settle|drawx|drawy|drawarc)\{[^}]+\}/g) ?? [];
+				expect(entranceRules.length).toBe(7);
+				for (const r of entranceRules) {
+					expect(r).not.toContain('infinite');
+					expect(r).toContain('animation-fill-mode:both');
+				}
 				const anims = svg.match(/animation:gp-[a-z]+[^;}"']*/g) ?? [];
 				expect(anims.length).toBeGreaterThan(0);
 				for (const a of anims) {
@@ -464,23 +565,65 @@ describe('entrance motion (§27)', () => {
 					expect(a).not.toContain('forwards');
 				}
 				const fills = svg.match(/animation-fill-mode:both/g) ?? [];
-				expect(fills.length).toBe(7); // one per role rule
+				expect(fills.length).toBe(7); // one per entrance role rule
 				expect(svg).toContain('animation-fill-mode:both');
-				expect(svg).not.toContain('animation-fill-mode:backwards');
 			});
 
-			it('carries the reduced-motion kill-switch for every role', () => {
+			it('carries the reduced-motion kill-switch for every entrance and ambient role', () => {
 				expect(svg).toContain('@media (prefers-reduced-motion:reduce)');
 				expect(svg).toContain('animation:none!important');
+				const reduceBlock =
+					svg.match(/@media \(prefers-reduced-motion:reduce\)\{[^}]+\}/)?.[0] ?? '';
+				for (const role of [
+					'rise',
+					'fade',
+					'pop',
+					'settle',
+					'drawx',
+					'drawy',
+					'drawarc',
+					'halo',
+					'breath',
+					'sheen',
+					'arcgleam',
+				]) {
+					expect(reduceBlock).toContain(`.gp-${role}`);
+				}
 			});
 
-			it('keeps base presentation at the final state (§27.4)', () => {
-				// animated elements never carry a hidden base — the
-				// from-state exists only inside @keyframes
-				expect(svg).not.toMatch(/class="gp-[a-z]+"[^>]*\sopacity="0"/);
+			it('keeps base presentation at the final state and emits valid XML without duplicate attributes (§27.4 / §29.20)', () => {
+				// Entrance-animated data elements never carry a hidden base —
+				// the from-state exists only inside @keyframes. Additive ambient
+				// overlays (`gp-halo`, `gp-sheen`, `gp-arcgleam`) intentionally
+				// carry base `opacity="0"` so CSS-less / reduced-motion renders
+				// remain clean and identical to the static design.
+				expect(svg).not.toMatch(
+					/<[a-z]+[^>]*opacity="0"[^>]*class="gp-(?:rise|fade|pop|settle|drawx|drawy|drawarc)"/,
+				);
+				expect(svg).not.toMatch(
+					/class="gp-(?:rise|fade|pop|settle|drawx|drawy|drawarc)"[^>]*\sopacity="0"/,
+				);
 				expect(svg).not.toMatch(/class="gp-[a-z]+"[^>]*\stransform="/);
 				// and no element hides itself via inline opacity
 				expect(svg).not.toContain('style="opacity:0');
+				// Additive ambient overlays (`gp-halo`, `gp-sheen`, `gp-arcgleam`) must start
+				// at `opacity:0` at 0% so `animation-fill-mode:backwards` never leaks an
+				// unlanded mark during the entrance delay window.
+				expect(svg).toContain('@keyframes gp-halo{0%{opacity:0');
+				expect(svg).toContain('@keyframes gp-sheen{0%{opacity:0');
+				expect(svg).toContain('@keyframes gp-arcgleam{0%{opacity:0');
+				// Sheen overlays must be clipped by an UNTRANSFORMED outer `<g clip-path=...>`
+				// so CSS `translateX()` never shifts the clip region outside the filled bar.
+				expect(svg).not.toMatch(/<rect[^>]*clip-path="url\(#[^"]+\)"[^>]*class="gp-sheen"/);
+				const sheenCount = svg.match(/class="gp-sheen"/g)?.length ?? 0;
+				const clippedSheenCount =
+					svg.match(/<g clip-path="url\(#[^"]+\)"><rect[^>]*class="gp-sheen"/g)?.length ?? 0;
+				expect(clippedSheenCount).toBe(sheenCount);
+				// XML well-formedness guard: no element tag may repeat `class=` or `style=`
+				for (const tag of svg.match(/<[a-zA-Z][^>]*>/g) ?? []) {
+					expect(tag.match(/\sclass="/g)?.length ?? 0, tag).toBeLessThanOrEqual(1);
+					expect(tag.match(/\sstyle="/g)?.length ?? 0, tag).toBeLessThanOrEqual(1);
+				}
 			});
 
 			it('staggers with per-element animation-delay', () => {
@@ -492,18 +635,61 @@ describe('entrance motion (§27)', () => {
 		});
 	}
 
-	it('assigns the §27.7 role mapping per surface', () => {
-		expect(renderBand1Svg(band1())).toContain('gp-pop'); // avatar
-		expect(renderBand1Svg(band1())).toContain('gp-settle'); // discord aux
-		expect(renderVitalsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS })).toContain(
-			'gp-pop',
+	it('assigns the §27.7 entrance and §29.20 state-gated ambient role mapping per surface', () => {
+		const idOnline = renderBand1Svg(band1());
+		expect(idOnline).toContain('gp-pop'); // avatar
+		expect(idOnline).toContain('gp-settle'); // discord aux
+		expect(idOnline).toContain('class="gp-halo"'); // live online status ring
+		// Inactive / unobserved Discord states must NOT pulse a live halo
+		const idOffline = renderBand1Svg(
+			band1({
+				model: {
+					...BASE_MODEL,
+					discord: {
+						state: 'ok',
+						status: 'offline',
+						statusLabel: 'Offline',
+						detail: null,
+						activities: [],
+						observedAt: '2026-11-24T10:00:00Z',
+					},
+				},
+			}),
 		);
-		expect(renderTopLangsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS })).toContain(
-			'gp-drawx',
+		expect(idOffline).not.toContain('class="gp-halo"');
+		expect(idOffline).not.toContain('class="gp-breath"');
+		const idStale = renderBand1Svg(
+			band1({
+				model: {
+					...BASE_MODEL,
+					discord: { state: 'stale', observedAt: '2026-11-24T10:00:00Z' },
+				},
+			}),
 		);
+		expect(idStale).not.toContain('class="gp-halo"');
+
+		// Vitals: active flame breath + bar sheen + rank arc gleam; all suppressed on EMPTY_STATS
+		const vitalsFull = renderVitalsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS });
+		expect(vitalsFull).toContain('gp-pop');
+		expect(vitalsFull).toContain('class="gp-breath"');
+		expect(vitalsFull).toContain('class="gp-sheen"');
+		expect(vitalsFull).toContain('class="gp-arcgleam"');
+		const vitalsEmpty = renderVitalsSvg({ theme: 'dark', mobile: false, stats: EMPTY_STATS });
+		expect(vitalsEmpty).not.toContain('class="gp-breath"');
+		expect(vitalsEmpty).not.toContain('class="gp-sheen"');
+		expect(vitalsEmpty).not.toContain('class="gp-arcgleam"');
+
+		// Top languages: sheen on primary ALL REPOS bar ONLY (1 instance)
+		const topLangs = renderTopLangsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS });
+		expect(topLangs).toContain('gp-drawx');
+		expect(topLangs.match(/class="gp-sheen"/g)?.length).toBe(1);
+
+		// Activity map: peak halo + top active named repo sheen ONLY
 		const band2Svg = renderBand2Svg(band2());
 		expect(band2Svg).toContain('gp-drawy'); // pulse bars
 		expect(band2Svg).toContain('gp-rise'); // module heads + rows
+		expect(band2Svg.match(/class="gp-halo"/g)?.length).toBe(1);
+		expect(band2Svg.match(/class="gp-sheen"/g)?.length).toBe(1);
 	});
 
 	it('leaves the composed /profile fragments static (motion is opt-in)', () => {
@@ -528,82 +714,234 @@ describe('entrance motion (§27)', () => {
 });
 
 /**
- * §28 visual anatomy (Issue #1314 remaining scope): per-surface
- * motif icons, semantic metric colors, number/label grouping,
- * meter tracks, table ruling and the pulse calendar grid. These
- * pins keep the improvements from silently regressing.
+ * §29.9 visual anatomy — proposal L "GAUGE": instrument-panel
+ * composition. Vitals = two measuring instruments (streak flame +
+ * 365-day meter, contributions hero + last-year share meter) with a
+ * radial rank ring and a hairline detail strip; top-langs = three
+ * scope bands of segmented hue bars; activity-map = repo meter
+ * records, a 24×3h pulse strip and an event ledger. These pins
+ * keep the L composition from silently regressing.
  */
-describe('visual anatomy (§28)', () => {
-	it('vitals: every metric icon carries its semantic swatch', () => {
+describe('visual anatomy (§29.15 unified sans instruments + icons)', () => {
+	it('vitals: two instruments, dedicated rank column and icon-led detail strip', () => {
 		const svg = renderVitalsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS });
-		// dark palette: streak orange, contributions+commits accent,
-		// PRs purple, issues green, stars pink (WatchEvent hue)
-		for (const c of ['#d29922', '#58a6ff', '#bc8cff', '#3fb950', '#f778ba']) {
-			expect(svg).toContain(`stroke="${c}"`);
+		expect(svg).toContain('CURRENT STREAK');
+		expect(svg).toContain('CONTRIBUTIONS');
+		expect(svg).toContain('GITHUB RANK');
+		expect(svg).toMatch(new RegExp(`font-size="${TYPE.heroNum.size}"[^>]*>204</text>`));
+		expect(svg).toMatch(/<text[^>]*>days<\/text>/);
+		expect(svg).toMatch(new RegExp(`font-size="${TYPE.heroNum.size}"[^>]*>35,239</text>`));
+		expect(svg).toContain('all time');
+		// Dedicated enlarged GITHUB RANK instrument (§29.17–§29.19) —
+		// ring itself enlarged to r=37 (desktop) / r=28 (mobile), honest
+		// mixed-window label ('weighted standing', never false 'all-time').
+		expect(svg).toContain('class="gp-drawarc"');
+		expect(svg).toContain('r="37"');
+		expect(svg).toMatch(new RegExp(`font-size="${TYPE.rankGrade.size}"[^>]*>B\\+</text>`));
+		expect(plain(svg)).toContain('Top 45.2%');
+		expect(plain(svg)).toContain('weighted standing');
+		expect(plain(svg)).not.toContain('all-time GitHub');
+		// Display layer owns 1-decimal rounding for raw unrounded percentile floats
+		const rawRankSvg = renderVitalsSvg({
+			theme: 'dark',
+			mobile: false,
+			stats: { ...FULL_STATS, rankLevel: 'A+', rankPercentile: 10.03197 },
+		});
+		expect(plain(rawRankSvg)).toContain('Top 10.0%');
+		// share meter binds numerator + denominator + unit (§29.13 R3)
+		expect(plain(svg)).toContain('18,410 last year · 52.2% of all-time');
+		// streak meter denominator is the account's own longest streak
+		expect(plain(svg)).toContain('of 206d longest');
+		expect(svg).not.toContain('365-day');
+		// icon-led primary metric cells (commits / PRs / issues / stars owned)
+		// + axis-aligned participated scope
+		expect(svg).toContain('>4,211</text>');
+		expect(svg).toContain('>1,302</text>');
+		expect(svg).toContain('>87</text>');
+		expect(svg).toContain('>128</text>');
+		expect(svg).toContain('>stars owned</text>');
+		expect(svg).toContain('>48,120</text>');
+		expect(plain(svg)).toContain('across 26 contributed repos');
+		// mobile re-grid enlarges rank ring itself (r=28) with crisp hierarchy
+		const mob = renderVitalsSvg({ theme: 'dark', mobile: true, stats: FULL_STATS });
+		expect(mob).toContain('r="28"');
+		expect(mob).toMatch(/font-size="22"[^>]*>B\+<\/text>/);
+		expect(plain(mob)).toContain('GITHUB RANK');
+		expect(plain(mob)).toContain('Top 45.2%');
+		expect(plain(mob)).toContain('weighted standing');
+		expect(plain(mob)).not.toContain('all-time GitHub');
+		expect(mob).toContain('>128</text>');
+		expect(mob).toContain('>stars owned</text>');
+		expect(mob).toContain('>48,120</text>');
+		expect(mob).toContain('>stars across 26 contributed repos</text>');
+	});
+
+	it('vitals: unmeasured figures render labelled honest states', () => {
+		const svg = renderVitalsSvg({ theme: 'dark', mobile: false, stats: EMPTY_STATS });
+		expect(plain(svg)).toContain('—');
+		expect(svg).not.toContain('contributed repos');
+		expect(plain(svg)).toContain('inputs unmeasured');
+		expect(plain(svg)).toContain('streak unmeasured');
+		expect(plain(svg)).toContain('— in last year');
+		const mob = renderVitalsSvg({ theme: 'dark', mobile: true, stats: EMPTY_STATS });
+		expect(plain(mob)).toContain('rank —');
+		expect(plain(mob)).toContain('inputs unmeasured');
+	});
+
+	it('vitals: hues are semantic — every fill is a measured mark', () => {
+		const svg = renderVitalsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS });
+		// L instruments colour by meaning: orange streak flame,
+		// accent contribution meter, purple rank arc, green issues
+		// dot — the palette is the skin's semantic set, nothing
+		// decorative
+		for (const c of ['#d29922', '#58a6ff', '#bc8cff', '#3fb950']) {
+			expect(svg).toContain(c);
 		}
 	});
 
-	it('vitals: hero figures carry caption + numeral + unit (§29 H)', () => {
-		const svg = renderVitalsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS });
-		// proposal H: 'CURRENT STREAK' caption, 54px hero numeral '204',
-		// 'days' unit trailing on the same baseline — not icon+label
-		expect(svg).toContain('CURRENT STREAK');
-		expect(svg).toMatch(/font-size="54"[^>]*>204<\/text>/);
-		expect(svg).toMatch(/<text[^>]*>days<\/text>/);
-		// the rank percentile closes the header as a draw-on arc
-		expect(svg).toContain('gp-drawarc');
-	});
-
-	it('top-langs: bars sit in a panel-colored meter track', () => {
+	it('top-langs: each scope is one labelled band with a legend row', () => {
 		const svg = renderTopLangsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS });
-		// hero + owned + participated tracks (dark panel2 #232b38)
-		expect(svg.match(/fill="#232b38"/g)?.length).toBeGreaterThanOrEqual(3);
+		expect(svg).toContain('ALL REPOS');
+		expect(svg).toContain('OWNED');
+		expect(svg).toContain('PARTICIPATED');
+		expect(svg).toContain('share of repository language bytes');
+		// legend binds share to the name — same mix the bar draws
+		expect(plain(svg)).toContain('TypeScript 40.1%');
 	});
 
-	it('top-langs: scope captions carry a motif glyph and the bytes unit', () => {
+	it('top-langs: bars sit in a visible meter track', () => {
 		const svg = renderTopLangsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS });
-		expect(svg).toContain('ALL REPOS · BYTES');
-		expect(svg).toContain('OWNED REPOS · BYTES');
-		expect(svg).toContain('PARTICIPATED REPOS · BYTES');
-		// layers = combined scope, folder = owned, git-fork = participated
-		expect(svg).toContain('m12.83 2.18a2 2'); // lucide layers
-		expect(svg).toContain('M20 20a2 2 0 0 0 2-2V8'); // lucide folder
+		// hero + owned + participated tracks — the dedicated track
+		// tone (#2d333f), NOT panel2: on the dark canvas panel2 sat
+		// ~1.3:1 on bg and the empty lane was nearly invisible
+		expect(svg.match(/fill="#2d333f"/g)?.length).toBeGreaterThanOrEqual(3);
 	});
 
-	it('activity-map: module heads carry motif glyphs', () => {
-		const svg = renderBand2Svg(band2());
-		expect(svg).toContain('REPO OUTPUT');
-		expect(svg).toContain('LAST 72 HOURS');
-		expect(svg).toContain('RECENT EVENTS');
-		expect(svg).toContain('M10.3 21a1.94'); // lucide bell — RECENT EVENTS
-		expect(svg).toContain('points="22 12 18 12 15 21 9 3 6 12 2 12"'); // lucide activity — LAST 72 HOURS
+	it('top-langs: the scope label column clears the widest label', () => {
+		const svg = renderTopLangsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS });
+		// 'PARTICIPATED' + tracking needs ~130px from the margin;
+		// bar column starts at x196. Every scope track (12px primary,
+		// 10px comparison) must start right of that column.
+		const xs = [...svg.matchAll(/<rect x="(\d+)"[^>]*height="(?:10|12)"/g)].map((m) =>
+			Number(m[1]),
+		);
+		expect(xs.length).toBeGreaterThanOrEqual(3);
+		expect(Math.min(...xs)).toBeGreaterThanOrEqual(190);
 	});
 
-	it('activity-map: the pulse draws JST-midnight grid verticals', () => {
+	it('activity-map: module heads name their instruments', () => {
 		const svg = renderBand2Svg(band2());
-		// fixture feed spans Nov 22–24 JST → at least one day boundary
-		// inside the 72h window carries a whisper vertical (opacity .18)
-		expect(svg.match(/opacity="0\.18"/g)?.length).toBeGreaterThanOrEqual(1);
+		expect(svg).toContain('GITHUB ACTIVITY');
+		expect(plain(svg)).toContain('LAST 72 HOURS');
+		expect(plain(svg)).toContain('RECENT EVENTS');
+		// L removed the §28 head icons — the modules separate by
+		// whitespace and weight, not decoration
+		expect(svg).not.toContain('lucide');
 	});
 
-	it('activity-map: named repo rows are ruled by hairlines', () => {
+	it('activity-map: the pulse is a 24×3h bucket strip with honest captions', () => {
 		const svg = renderBand2Svg(band2());
-		// fixture names 3 public repos → 2 separators, full content width
+		// fixture feed = 2 public events in 72h → '2 events · per
+		// 3h bucket' caption + absolute axis stamps
+		expect(plain(svg)).toContain('2 events');
+		expect(plain(svg)).toContain('per 3h bucket');
+		expect(plain(svg)).toContain('72h ago');
+		expect(svg).toContain('>now</text>');
+		// 24 bucket cells on one baseline — the strip is a meter,
+		// not a calendar grid
 		expect(
-			svg.match(/<line x1="24" y1="\d+" x2="776" y2="\d+" stroke="#2d333f" opacity="0.7"/g),
-		).toHaveLength(2);
-		// mobile re-grid: same 3 named rows → 2 separators on 400px
-		const mob = renderBand2Svg(band2({ mobile: true }));
-		expect(
-			mob.match(/<line x1="16" y1="\d+" x2="384" y2="\d+" stroke="#2d333f" opacity="0.7"/g),
-		).toHaveLength(2);
+			svg.match(/<rect x="[\d.]+" y="[\d.]+" width="[\d.]+" height="[\d.]+" rx="1\.5"/g)?.length,
+		).toBe(2);
 	});
 
-	it('activity-map: event verbs take the feed type color', () => {
+	it('activity-map: repo records bind units to numbers on meter tracks', () => {
 		const svg = renderBand2Svg(band2());
-		// PullRequestEvent → purple verb, matching the pulse bar hue
-		expect(svg).toContain('fill="#bc8cff"> · PR</tspan>');
-		// PushEvent → accent verb
-		expect(svg).toContain('fill="#58a6ff"> · pushed</tspan>');
+		// L rows: '{n} commits' right-aligned, '{n} PRs' beside it,
+		// proportional accent meter on a panel track between name
+		// and figures
+		expect(plain(svg)).toContain('1.8k commits');
+		expect(plain(svg)).toContain('240 commits');
+		expect(plain(svg)).toContain('352 PRs');
+		expect(plain(svg)).toContain('bar = commits · max 1.8k');
+		// the Total row closes the module with window + scale
+		expect(svg).toContain('Total —');
+		expect(svg).toContain('active repos');
+	});
+
+	it('activity-map: event verbs are neutral ink — no feed-type hue', () => {
+		const svg = renderBand2Svg(band2());
+		expect(svg).toContain('>pushed</text>');
+		expect(svg).toContain('>PR</text>');
+		// the verb column renders in foreground ink — feed-type hue
+		// never leaks into the ledger (the accent fill belongs to
+		// the repo meter bars, a different module)
+		const verb = svg.match(/<text[^>]*>pushed<\/text>/)?.[0] ?? '';
+		expect(verb).toContain('fill="#e6edf3"');
+	});
+
+	it('labels unmeasured repo counts instead of bare dashes (§29.13 R6)', () => {
+		const svg = renderBand2Svg(band2());
+		// 'rebuildup/unmeasured' carries null commits/PRs — each dash
+		// keeps its unit bound so the reader knows WHICH field is
+		// unmeasured
+		expect(plain(svg)).toContain('commits —');
+		expect(plain(svg)).toContain('PRs —');
+	});
+});
+
+/**
+ * §29.15 evaluation fixes — R1 unified sans typography (no monospace
+ * expansion; tabular-nums where numeric alignment matters), icon-led
+ * metric/event identification, and labelled Discord states.
+ */
+describe('§29.15 review fixes', () => {
+	it('R1: unifies all profile surfaces on the single sans family with tabular-nums (no monospace)', () => {
+		const all = [
+			renderBand1Svg(band1()),
+			renderBand1Svg(band1({ mobile: true })),
+			renderVitalsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS }),
+			renderVitalsSvg({ theme: 'light', mobile: true, stats: FULL_STATS }),
+			renderTopLangsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS }),
+			renderBand2Svg(band2()),
+			renderBand2Svg(band2({ mobile: true })),
+		];
+		for (const svg of all) {
+			expect(svg).not.toContain('ui-monospace');
+			expect(svg).not.toContain('<tspan');
+		}
+		const vitals = renderVitalsSvg({ theme: 'dark', mobile: false, stats: FULL_STATS });
+		expect(vitals).toContain('font-variant-numeric:tabular-nums');
+		expect(vitals).toMatch(
+			new RegExp(`font-family="-apple-system[^"]*" font-size="${TYPE.heroNum.size}"`),
+		);
+	});
+
+	it('R2: the Discord activity slot honestly distinguishes inactive vs unobserved states (§29.17)', () => {
+		// observed online presence, no detail → 'No active activity'
+		const observed = renderBand1Svg(band1());
+		expect(plain(observed)).toContain('No active activity');
+		// absent/stale presence → 'Activity not observed' — never conflated
+		// with active/online or confirmed offline (§29.13 R6 / §29.17 C3)
+		const stale = renderBand1Svg(
+			band1({
+				model: {
+					...BASE_MODEL,
+					discord: { state: 'stale', observedAt: '2026-11-24T10:00:00Z' },
+				},
+			}),
+		);
+		expect(plain(stale)).toContain('Activity not observed');
+		expect(plain(stale)).not.toContain('No active activity');
+		const mobStale = renderBand1Svg(
+			band1({
+				mobile: true,
+				model: {
+					...BASE_MODEL,
+					discord: { state: 'stale', observedAt: '2026-11-24T10:00:00Z' },
+				},
+			}),
+		);
+		expect(plain(mobStale)).toContain('Activity not observed');
+		expect(plain(mobStale)).not.toContain('No active activity');
 	});
 });

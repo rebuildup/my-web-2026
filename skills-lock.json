@@ -446,6 +446,13 @@
 			"sourceType": "github",
 			"skillPath": "skills/resource-efficiency/SKILL.md",
 			"computedHash": "63f00f8b22a0e90fda86208c753770dc4664071242c993051c309beb2573d708"
+		},
+		"debug-execution": {
+			"source": "rebuildup/aude-skills",
+			"ref": "v0.15.0",
+			"sourceType": "github",
+			"skillPath": "skills/debug-execution/SKILL.md",
+			"computedHash": "72ed3df5c12f22a4aae7c521feef268f7db442accd2682e6a92835e06ba6cef8"
 		}
 	}
 }

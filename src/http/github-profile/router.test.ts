@@ -273,17 +273,19 @@ describe('GET /vitals', () => {
 		expect(res.status).toBe(405);
 	});
 
-	it('renders the participated scope as one muted line when measured (Issue #1264)', async () => {
+	it('renders the participated scope as a subordinate block when measured (Issue #1264)', async () => {
 		const res = await githubProfileRouter.request('/vitals', { method: 'GET' }, {
 			...ENV_BASE,
 			DB: fakeDb({ github_stats_snapshot: STATS }),
 		} as never);
 		expect(res.status).toBe(200);
-		const body = await res.text();
-		expect(body).toContain('12 contributed repos');
-		expect(body).toContain('60 stars');
+		const raw = await res.text();
+		expect(raw).toContain('>55</text>');
+		expect(raw).toContain('>stars owned</text>');
+		expect(raw).toContain('>60</text>');
+		expect(raw).toContain('across 12 contributed repos');
 		// The scope note must not read as a second metric lane.
-		expect(body).not.toContain('PARTICIPATED');
+		expect(raw).not.toContain('PARTICIPATED');
 	});
 
 	it('hides the participated line when the scope was not measured', async () => {
@@ -351,8 +353,8 @@ describe('GET /top-languages', () => {
 		} as never);
 		expect(res.status).toBe(200);
 		const body = await res.text();
-		expect(body).toContain('OWNED REPOS');
-		expect(body).toContain('PARTICIPATED REPOS');
+		expect(body).toContain('OWNED');
+		expect(body).toContain('PARTICIPATED');
 		expect(body).toContain('Rust');
 		expect(body).toContain('80.0%');
 	});

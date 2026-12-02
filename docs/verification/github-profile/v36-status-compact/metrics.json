@@ -1,0 +1,52 @@
+{
+	"issue": 1446,
+	"capturedAt": "2026-12-02",
+	"data": "production D1 snapshot (.tmp/realdata: stats/activity/presence), presence state = Offline, 'No live activity' single-line slot",
+	"identitySvg": {
+		"desktop": {
+			"before": { "width": 800, "height": 140, "viewBox": "0 0 800 140" },
+			"after": { "width": 800, "height": 132, "viewBox": "0 0 800 132" },
+			"deltaPx": -8
+		},
+		"mobile": {
+			"before": { "width": 400, "height": 168, "viewBox": "0 0 400 168" },
+			"after": { "width": 400, "height": 168, "viewBox": "0 0 400 168" },
+			"deltaPx": 0,
+			"note": "mobile re-grid unchanged by contract"
+		}
+	},
+	"desktopRightColumnBaselines": {
+		"before": {
+			"discordHeader": 32,
+			"activitySingleLine": 59,
+			"auxRule": 79,
+			"auxNum": 101,
+			"auxUnit": 116,
+			"inkBottomApprox": 119
+		},
+		"after": {
+			"discordHeader": 32,
+			"activitySingleLine": 58,
+			"auxRule": 76,
+			"auxNum": 94,
+			"auxUnit": 108,
+			"inkBottomApprox": 111
+		},
+		"twoLineActivityRows": { "before": [51, 68], "after": [49, 66] }
+	},
+	"leftColumnReference": {
+		"nameBaseline": 56,
+		"taglineBaseline": 80,
+		"githubStampBaseline": 102,
+		"inkBottomApprox": 105,
+		"note": "unchanged; right column ink bottom moved 119 -> 111, closing the gap to the left column's ~105"
+	},
+	"renderedImgBox": {
+		"note": "github.com/rebuildup substituted capture, deviceScaleFactor=2, identity <img> bounding box",
+		"desktop": { "before": "800x140", "after": "800x132" },
+		"mobile": { "before": "318x133.5 (scaled 400x168)", "after": "318x133.5 (identical)" }
+	},
+	"otherSurfaces": "vitals / top-languages / activity-map SVGs byte-identical before vs after (only identity desktop height changed)",
+	"motionContract": "scripts/capture-github-profile-motion.mjs --check: 16/16 PASS after change",
+	"unitTests": "pnpm vitest run src/http/github-profile/ src/http/github-readme-stats/: 15 files / 184 tests PASS"
+}

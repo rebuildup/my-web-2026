@@ -159,13 +159,32 @@ describe('buildStatsSnapshot', () => {
 		assert.equal(snap.metrics.issuesAuthoredAllTime, 95);
 	});
 
-	it('computes rank on declared inputs with BOTH formulas', () => {
+	it('computes rank on declared inputs with upstream parity (current === legacy, #1433)', () => {
 		const snap = build();
 		assert.ok(snap.rank);
 		assert.equal(snap.rank.inputs.all_commits, true);
 		assert.equal(snap.rank.inputs.commits, 1500);
 		assert.equal(snap.rank.current.level, calculateRank(snap.rank.inputs).level);
 		assert.equal(snap.rank.legacy.level, calculateRankLegacy(snap.rank.inputs).level);
+		// Issue #1433: upstream Pranesh-2005/github-readme-stats-fast@8e2c76e5 uses the
+		// exact same CDF formula as anuraghazra/github-readme-stats, so current & legacy agree.
+		assert.equal(snap.rank.current.level, snap.rank.legacy.level);
+		assert.equal(snap.rank.current.percentile, snap.rank.legacy.percentile);
+		// Pin live 2026-12-02 production inputs (regression: fabricated formula yielded B+ 39.8%).
+		const liveRank = calculateRank({
+			all_commits: true,
+			commits: 27918,
+			prs: 7567,
+			issues: 6295,
+			reviews: 148,
+			repos: 134,
+			stars: 180,
+			followers: 20,
+		});
+		assert.equal(liveRank.level, 'A+');
+		// Calculation returns exact unrounded upstream percentile; display rounds to 1 decimal.
+		assert.notEqual(liveRank.percentile, 10);
+		assert.equal(liveRank.percentile.toFixed(1), '10.0');
 		// Both formulas must produce a level + percentile in range.
 		for (const r of [snap.rank.current, snap.rank.legacy]) {
 			assert.match(r.level, /^[SABC][+-]?$/);

@@ -1,0 +1,104 @@
+{
+	"display": {
+		"size": 22,
+		"msize": 20,
+		"weight": 800,
+		"track": 1.2,
+		"lh": 28
+	},
+	"hero": {
+		"size": 30,
+		"msize": 28,
+		"weight": 800,
+		"track": -0.5,
+		"lh": 36
+	},
+	"heroNum": {
+		"size": 50,
+		"msize": 40,
+		"weight": 800,
+		"track": -1.2,
+		"lh": 54,
+		"tabular": true
+	},
+	"stat": {
+		"size": 22,
+		"msize": 20,
+		"weight": 800,
+		"track": -0.3,
+		"lh": 26,
+		"tabular": true
+	},
+	"rankGrade": {
+		"size": 26,
+		"msize": 22,
+		"weight": 800,
+		"track": -0.5,
+		"lh": 28
+	},
+	"unit": {
+		"size": 17,
+		"msize": 15,
+		"weight": 500,
+		"track": 0,
+		"lh": 22
+	},
+	"detail": {
+		"size": 16,
+		"msize": 15,
+		"weight": 700,
+		"track": -0.2,
+		"lh": 20,
+		"tabular": true
+	},
+	"surface": {
+		"size": 16,
+		"msize": 15,
+		"weight": 800,
+		"track": 0.6,
+		"lh": 22
+	},
+	"title": {
+		"size": 14,
+		"msize": 15,
+		"weight": 700,
+		"track": 1.2,
+		"lh": 20
+	},
+	"body": {
+		"size": 14,
+		"msize": 15,
+		"weight": 400,
+		"track": 0,
+		"lh": 20
+	},
+	"strong": {
+		"size": 14,
+		"msize": 15,
+		"weight": 700,
+		"track": 0,
+		"lh": 20
+	},
+	"data": {
+		"size": 14,
+		"msize": 15,
+		"weight": 600,
+		"track": 0,
+		"lh": 20,
+		"tabular": true
+	},
+	"label": {
+		"size": 12,
+		"msize": 13,
+		"weight": 500,
+		"track": 0,
+		"lh": 18
+	},
+	"caption": {
+		"size": 12,
+		"msize": 13,
+		"weight": 400,
+		"track": 0,
+		"lh": 18
+	}
+}

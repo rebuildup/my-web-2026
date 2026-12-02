@@ -22,6 +22,7 @@ onlyBuiltDependencies:
   - '@biomejs/biome'
   - '@infisical/cli'
 patchedDependencies:
+  '@infisical/cli@0.43.137': patches/@infisical+cli@0.43.137.patch
   cf@1.0.0-beta.12: patches/cf@1.0.0-beta.12.patch
 # Issue #645: transitive dependency advisory remediation. Every entry
 # below is pinned to a version that clears the advisory and stays
@@ -30,13 +31,16 @@ patchedDependencies:
 # lowest such version unless the tree already resolved a newer one in
 # the same major (browserslist), in which case that version is kept
 # rather than downgraded.
-# Two entries need the reason spelled out, because they do not fit that
-# one-line rule: `happy-dom` crosses a major (the patched release only
-# exists in 21.x, vitest declares its optional happy-dom peer as `*`,
-# and the direct devDependency carries the same major bump), and `zod`
-# is a runtime dependency rather than a toolchain package (the override
-# stays inside the 4.x major the tree already resolves, and the direct
-# dependency declares the same floor).
+# Three entries need the reason spelled out, because they do not fit
+# that one-line rule: `happy-dom` crosses a major (the patched release
+# only exists in 21.x, vitest declares its optional happy-dom peer as
+# `*`, and the direct devDependency carries the same major bump), `tar`
+# crosses a major (the patched release for GHSA-25mm-r35j-6hgm only
+# exists in 8.x, it is dev-only under `@infisical/cli`, and `tar@8.0.2`
+# preserves the CommonJS `tar.x({ C, filter })` streaming API under
+# Node >=22), and `zod` is a runtime dependency rather than a toolchain
+# package (the override stays inside the 4.x major the tree already
+# resolves, and the direct dependency declares the same floor).
 # Reachability: `zod` (runtime dependency) and `seroval` (reached
 # through `@tanstack/router-core`, and shipped to the client because the
 # router serialises its own payload) are runtime paths. Every other
@@ -103,3 +107,17 @@ overrides:
   # override has to be scoped per major instead of replacing the name.
   brace-expansion@>=2.0.0 <3.0.0: 2.1.7
   brace-expansion@>=4.0.0 <6.0.0: 5.0.12
+  # GHSA-ghv9-86vm-4v8m (critical, <7.1.0); dev-only transitive copies
+  # via the vite/tsx toolchain. 7.1.2 is the latest 7.x patch and the
+  # tree only resolves the 7.x line, so no major is crossed.
+  cross-spawn: 7.1.2
+  # GHSA-25mm-r35j-6hgm (high, >=7.5.22 <8.0.0) and GHSA-7c32-79xj-j3jp
+  # (high, <8.0.2); dev-only transitive copy under `@infisical/cli`.
+  # 8.0.2 is the lowest patched release and keeps CommonJS
+  # `tar.x({ C, filter })` under Node >=22 (Issues #1430, #1437).
+  tar: 8.0.2
+  # GHSA-37g9-w4hg-h9qr (high, >=8.0.0 <8.23.0); clears both 8.21.0
+  # (miniflare / @cloudflare/vite-plugin) and 8.21.3 (storybook /
+  # discord.js / happy-dom). 8.23.0 is the lowest patched release and
+  # stays inside the 8.x major the tree already resolves (Issue #1430).
+  ws: 8.23.0

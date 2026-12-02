@@ -1,9 +1,9 @@
 {
 	"name": "my-web-2026",
-	"version": "0.20.1",
+	"version": "0.21.0",
 	"private": true,
 	"type": "module",
-	"description": "my-web-2026 — Personal Web Platform on Cloudflare Workers with TanStack Start, Hono and Panda CSS.",
+	"description": "my-web-2026 \u2014 Personal Web Platform on Cloudflare Workers with TanStack Start, Hono and Panda CSS.",
 	"license": "MIT",
 	"engines": {
 		"node": ">=22.18.0"
@@ -377,6 +377,7 @@
 		"wrangler": "^4.131.0"
 	},
 	"patchedDependencies": {
+		"@infisical/cli@0.43.137": "patches/@infisical+cli@0.43.137.patch",
 		"cf@1.0.0-beta.12": "patches/cf@1.0.0-beta.12.patch"
 	}
 }

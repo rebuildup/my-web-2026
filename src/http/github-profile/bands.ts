@@ -1,62 +1,89 @@
 /**
- * GitHub profile "bands" — the visual-led redesign (Issue #1216,
- * ADR-0026 direction, visual doc §18).
+ * GitHub profile "bands" — proposal L 「GAUGE」 instrument-panel
+ * composition (Issue #1393 round 2, visual doc §29.11 C1–C12;
+ * approved mock `docs/verification/github-profile/v29-proposals/l/`).
  *
- * The README's dynamic sections are three unboxed SVG bands:
+ * The README's dynamic sections are standalone SVG surfaces, each a
+ * measuring instrument rather than a text flow:
  *
- *   Band 1 `identity`  — profile head: real avatar, name, Discord-
- *     style presence card, then the GitHub-native stat strip
- *     (streak flame + readme-stats card metrics: stars / commits /
- *     PRs / issues / contributed-to) and the top-languages bar.
- *     Rank and all-time totals stay as a quiet footnote — context,
- *     not the headline.
- *   Band 2 `activity-map` — "output": per-repository 30-day commit
- *     bars with exact PR counts (unmeasured ≠ zero) beside a
- *     GitHub-pulse-style strip of recent public events on an
- *     observation-anchored time axis.
- *   Band 3 `stack`     — technology lanes grouped by activity area
- *     (`stack.ts`, generated `stack-icons.ts`).
+ *   `identity`    — single unified person on the left (avatar seal
+ *                   with bound Discord presence dot, handle, tagline,
+ *                   GitHub sync stamp — no duplicate inline badge next
+ *                   to the handle), separated by a quiet grid hairline
+ *                   from the right Discord status/activity header +
+ *                   fixed activity slot + non-duplicating auxiliary
+ *                   profile stats (§29.17–§29.19); mobile re-grids
+ *                   preserving role order, period/scope labels, and
+ *                   fixed state height.
+ *   `vitals`      — three co-primary hero instruments on desktop:
+ *                   CURRENT STREAK, CONTRIBUTIONS, and enlarged
+ *                   GITHUB RANK ring (§29.17 C8/C9), followed by
+ *                   shared icon-led metric cells and participated
+ *                   scope aligned to the same 12-column grid spine.
+ *   `top-langs`   — three scope bands (ALL REPOS / OWNED /
+ *                   PARTICIPATED), each a scope label + thick
+ *                   segmented hue bar on a track + dot+name+share
+ *                   legend row.
+ *   `activity-map`— GITHUB ACTIVITY head, last-30-days repo rows
+ *                   (name, commits meter = commits/max, PRs and
+ *                   commits labels), Total row, then LAST 72 HOURS
+ *                   (24×3h pulse buckets, peak tagged) beside
+ *                   RECENT EVENTS ledger.
  *
- * Honesty contract (same as `now.ts` / ADR-0025): ratios are linear,
- * counts are exact numerals beside every scaled mark, an absent
- * upstream renders `—` / an explicit empty state, and a missing
- * activity snapshot is labelled unavailable — never confused with
- * measured zero activity. Observation instants are printed inside
- * the image so cached copies stay honest.
+ * Honesty contract (unchanged): ratios are linear, counts are exact
+ * numerals beside every scaled mark, an absent upstream renders `—`
+ * / an explicit empty state, and a missing activity snapshot is
+ * labelled unavailable — never confused with measured zero
+ * activity. Observation instants are printed inside the image so
+ * cached copies stay honest.
  *
  * Rendering is deterministic for a given input: `now` arrives as
  * an argument, no clock, no randomness, no fetch at render time.
  */
 
 import { GitHubActivitySnapshotBody } from '../activity/schema';
-import { escapeXml, textWidth, truncate } from './card';
+import { escapeXml, truncate } from './card';
 import {
 	type CanvasSpec,
 	ICON,
 	SPACE,
 	type TypeName,
+	type TypeRole,
 	canvasSpec,
 	contentWidth,
 	gridOverlay,
 	gridRight,
 	gridX,
+	gutterMid,
 	iconCenterY,
 	snap,
 	typeTable,
 } from './design';
-import type { ProfileCardModel } from './model';
-import { ENTRANCE_STYLE, type MotionAnim, motionAttrs, motionGroup } from './motion';
+import type { PresenceStatusKind, ProfileCardModel } from './model';
+import {
+	ENTRANCE_STYLE,
+	type MotionAnim,
+	SHEEN_GRADIENT_DEF,
+	ambientAttrs,
+	motionAttrs,
+	motionGroup,
+} from './motion';
 
 export const BAND_WIDTH = 800;
 export const BAND_MOBILE_WIDTH = 400;
 
 const FONT = "-apple-system,'Segoe UI',Helvetica,Arial,sans-serif";
-const MONO = "ui-monospace,'SF Mono',Menlo,monospace";
 
 export interface Theme {
 	readonly bg: string;
 	readonly panel: string;
 	readonly panel2: string;
+	/** Recessed gauge/bar track tone — a meter's empty lane must
+	 * stay visible against `bg` behind its fill. Deliberately NOT
+	 * `panel2`: on the dark canvas panel2 sits ~1.3:1 on bg, which
+	 * made every track nearly invisible (dark-theme audit P2).
+	 * Panels/cards keep `panel`/`panel2`; only track lanes use this. */
+	readonly track: string;
 	readonly line: string;
 	readonly fg: string;
 	readonly muted: string;
@@ -69,6 +96,7 @@ const THEMES: Record<'dark' | 'light', Theme> = {
 		bg: '#0d1117',
 		panel: '#161b22',
 		panel2: '#232b38',
+		track: '#2d333f',
 		line: '#2d333f',
 		fg: '#e6edf3',
 		muted: '#bcc6d4',
@@ -79,6 +107,7 @@ const THEMES: Record<'dark' | 'light', Theme> = {
 		bg: '#ffffff',
 		panel: '#f6f8fa',
 		panel2: '#eaeef2',
+		track: '#eaeef2',
 		line: '#d1d9e0',
 		fg: '#1f2328',
 		muted: '#525c68',
@@ -96,7 +125,7 @@ const SEM: Record<string, { dark: string; light: string }> = {
 	pink: { dark: '#f778ba', light: '#bf3989' },
 };
 
-// ---- feed event encoding (Band 2 pulse) ----
+// ---- feed event encoding (kept for skin parity with prior surfaces) ----
 const TYPE_COLOR: Record<string, keyof typeof SEM> = {
 	PushEvent: 'accent',
 	PullRequestEvent: 'purple',
@@ -146,51 +175,6 @@ export function skinFor(theme: 'dark' | 'light'): Skin {
 
 const esc = escapeXml;
 
-/**
- * Licensed icon glyphs — Lucide (ISC) stroke paths on a 24×24
- * viewBox and the Simple Icons Discord mark (CC0). No hand-drawn
- * stand-ins: every icon is the upstream path data, normalized to
- * the same viewBox and rendered through one helper.
- */
-const LUCIDE_INNER: Record<string, string> = {
-	flame:
-		'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
-	commit:
-		'<circle cx="12" cy="12" r="3"/><line x1="3" x2="9" y1="12" y2="12"/><line x1="15" x2="21" y1="12" y2="12"/>',
-	pr: '<circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><line x1="6" x2="6" y1="9" y2="21"/>',
-	star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
-	issues: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="1"/>',
-	create:
-		'<path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M3 15h6"/><path d="M6 12v6"/>',
-	del: '<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
-	folder:
-		'<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
-	'trending-up':
-		'<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
-	user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
-	'git-fork':
-		'<circle cx="12" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9"/><path d="M12 12v3"/>',
-	activity: '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
-	bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
-	layers:
-		'<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
-};
-
-/** Lucide glyph centered on (cx, cy), `size` px square. `anim`
- * attaches an entrance role (Issue #1359, §27) — geometry untouched. */
-function lucide(
-	name: string,
-	cx: number,
-	cy: number,
-	size: number,
-	color: string,
-	anim?: MotionAnim,
-): string {
-	const inner = LUCIDE_INNER[name];
-	if (!inner) return '';
-	return `<svg x="${cx - size / 2}" y="${cy - size / 2}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"${anim ? motionAttrs(anim) : ''}>${inner}</svg>`;
-}
-
 /** Simple Icons Discord mark (viewBox 0 0 24 24, fill). */
 const DISCORD_LOGO =
 	'<path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/>';
@@ -201,21 +185,6 @@ const DISCORD_STATUS_COLOR: Record<string, string> = {
 	Idle: '#f0b232',
 	'Do Not Disturb': '#f23f43',
 };
-
-const EVENT_GLYPH: Record<string, string> = {
-	PushEvent: 'commit',
-	PullRequestEvent: 'pr',
-	CreateEvent: 'create',
-	DeleteEvent: 'del',
-};
-
-/** Chart/event mark for a feed type: a licensed Lucide glyph, or a
- * plain filled dot for unmapped types (a data mark, not an icon). */
-function eventGlyph(type: string, cx: number, cy: number, size: number, color: string): string {
-	const name = EVENT_GLYPH[type];
-	if (name) return lucide(name, cx, cy, size, color);
-	return `<circle cx="${cx}" cy="${cy}" r="${size * 0.3}" fill="${color}"/>`;
-}
 
 // ---- models ----
 
@@ -230,9 +199,37 @@ export interface BandStats {
 	readonly longestStreak: number | null;
 	readonly totalContributions: number | null;
 	readonly contributedTo: number | null;
+	/** GitHub contributionsCollection 1-year window total — the
+	 * "last year" numerator of the contributions share meter
+	 * (proposal L vitals). `null` when unmeasured. */
+	readonly contributionsY1: number | null;
+	/** Streak window start as the upstream reports it ('May 5,
+	 * 2026') — rendered short ('May 5') in the streak context line. */
+	readonly currentStreakStart: string | null;
 	/** "top X%" — lower is better (vendor calculateRank contract). */
 	readonly rankLevel: string | null;
 	readonly rankPercentile: number | null;
+	/** The rank model's measured inputs (snapshot `rank.inputs`,
+	 * contract §3.1): the weighted-score fields the percentile is
+	 * computed from. `null` when the snapshot carried no rank —
+	 * the surface then says the inputs are unmeasured instead of
+	 * printing a bare dash (§29.13 R4/R6). */
+	readonly rankInputs: {
+		readonly commits: number;
+		readonly prs: number;
+		readonly issues: number;
+		readonly reviews: number;
+		readonly repos: number;
+		readonly stars: number;
+		readonly followers: number;
+	} | null;
+	/** Auxiliary profile totals (Issue #1433 / §29.17 C3 right-side
+	 * auxiliary stats in `/identity` — non-duplicating with `/vitals`
+	 * and `/activity-map`). Optional on callers so legacy test fixtures
+	 * stay valid; renderer falls back to `rankInputs` when omitted. */
+	readonly ownedRepos?: number | null;
+	readonly followers?: number | null;
+	readonly reviewsY1?: number | null;
 	readonly topLangs: readonly BandLang[] | null;
 	/** All-time GitHub stats-card metrics (readme-stats fetchStats). */
 	readonly totalStars: number | null;
@@ -258,6 +255,8 @@ export interface BandStats {
 	readonly combinedLangs: readonly BandLang[] | null;
 }
 
+export type BandPresenceStatus = PresenceStatusKind | 'stale' | 'unavailable';
+
 export interface Band1Model {
 	readonly theme: 'dark' | 'light';
 	readonly mobile: boolean;
@@ -266,6 +265,11 @@ export interface Band1Model {
 	readonly presenceLabel: string;
 	readonly presenceDetail: string | null;
 	readonly presenceOk: boolean;
+	/** Normalized Discord presence state so badges and avatar indicators
+	 * honestly distinguish online / idle / dnd / offline / stale / unavailable. */
+	readonly presenceStatus?: BandPresenceStatus;
+	/** Ordered formatted Discord activities (supports multi-activity snapshots). */
+	readonly presenceActivities?: readonly string[];
 	readonly presenceObservedAt: string | null;
 	/** Newest GitHub-side observation (`model.github.observedAt`) —
 	 * the activity snapshot's own stamp, shown on the GitHub column
@@ -313,293 +317,32 @@ export interface Band2Model {
 
 // ---- shared helpers ----
 
-interface LangSegment {
-	readonly pct: number;
-	readonly swatch: string;
-	readonly other: boolean;
-}
-
-/** Top-N named languages plus a single neutral "Other" remainder —
- * every colored slice stays labelled, and the bar always sums to
- * ~100% without silently dropping languages. The legend must name
- * exactly the same top-N the bar draws or an unnamed slice appears. */
-function langSegments(langs: readonly BandLang[], named = 3): readonly LangSegment[] {
-	const shown = langs.slice(0, named);
-	const shownPct = shown.reduce((a, l) => a + l.pct, 0);
-	const otherPct = Math.max(0, 100 - shownPct);
-	const segs: LangSegment[] = shown.map((l) => ({ pct: l.pct, swatch: l.color, other: false }));
-	if (otherPct > 0.3) segs.push({ pct: otherPct, swatch: '#8b949e', other: true });
-	return segs;
-}
-
 function countLabel(c: number): string {
 	return c >= 1000 ? `${(c / 1000).toFixed(1)}k` : String(c);
 }
 
-// ---- Band 1 ----
-
-/** Presence status → Discord client dot color (brand palette). */
-function discordDotColor(model: Band1Model): string {
-	if (!model.presenceOk) return '#80848e';
-	return DISCORD_STATUS_COLOR[model.presenceLabel] ?? '#80848e';
+/** One language-mix row for the legend — name + share, the same
+ * top-N + Other remainder the bar draws so legend and bar can never
+ * disagree about the mix. */
+interface LangMixRow {
+	readonly name: string;
+	readonly pct: number;
+	readonly swatch: string;
 }
 
-/** Discord-idiom status badge: the avatar carries a background-ringed
- * status dot at its bottom-right corner — the same composition the
- * Discord client uses, so the state reads at a glance. The ring is
- * canvas-colored, which keeps the cutout crisp in both themes. */
-
-/**
- * The only way this module draws type: a TYPE role from the shared
- * contract (`design.ts`) plus position/fill/anchor. Renderers never
- * pass a raw font-size — the 11px legibility floor is enforced here.
- */
-export function bandText(
-	spec: CanvasSpec,
-	role: TypeName,
-	x: number,
-	y: number,
-	fill: string,
-	content: string,
-	opts: {
-		readonly anchor?: 'start' | 'end' | 'middle';
-		readonly mono?: boolean;
-		readonly ls?: number;
-		readonly weight?: number;
-		/** Entrance role (Issue #1359, §27) — opacity/transform only,
-		 * the base presentation stays the final state. */
-		readonly anim?: MotionAnim;
-	} = {},
-): string {
-	const r = typeTable(spec)[role];
-	const fam = opts.mono || ('mono' in r && r.mono) ? MONO : FONT;
-	return `<text x="${x}" y="${y}" text-anchor="${opts.anchor ?? 'start'}" font-family="${fam}" font-size="${r.size}" font-weight="${opts.weight ?? r.weight}" fill="${fill}" letter-spacing="${opts.ls ?? r.track}"${opts.anim ? motionAttrs(opts.anim) : ''}>${esc(content)}</text>`;
+function langMixRows(langs: readonly BandLang[]): readonly LangMixRow[] {
+	const rows: LangMixRow[] = langs.slice(0, 3).map((l) => ({
+		name: l.name,
+		pct: l.pct,
+		swatch: l.color,
+	}));
+	const namedPct = rows.reduce((a, l) => a + l.pct, 0);
+	const otherPct = Math.max(0, 100 - namedPct);
+	if (otherPct > 0.3) rows.push({ name: 'Other', pct: otherPct, swatch: '#8b949e' });
+	return rows;
 }
 
-/**
- * Module head — the shared anatomy every band section uses: a
- * title-role label on the content axis, observation/meta on the
- * right edge. Sections separate by SPACE, never by stacked rules.
- */
-function moduleHead(
-	spec: CanvasSpec,
-	x: number,
-	y: number,
-	label: string,
-	right: string | null,
-	T: Theme,
-	/** right edge for the meta caption — defaults to the canvas margin;
-	 * peer modules on a shared row pass their own right edge so the
-	 * caption never claims the neighbour's column */
-	rightEdge?: number,
-	/** Entrance role for the whole head (Issue #1359, §27). */
-	anim?: MotionAnim,
-	/** Licensed Lucide glyph leading the title (visual doc §28) —
-	 * the module's motif marker. The title shifts right by the icon
-	 * box + s2; an unknown name degrades to no icon AND no shift. */
-	icon?: string,
-): string {
-	const TT = typeTable(spec);
-	const ly = snap(spec, y + TT.title.lh - 4);
-	const hasIcon = icon !== undefined && LUCIDE_INNER[icon] !== undefined;
-	let s = '';
-	let tx = x;
-	if (hasIcon && icon) {
-		s += lucide(icon, x + ICON.sm / 2, iconCenterY(ly, TT.title.size), ICON.sm, T.muted);
-		tx = x + ICON.sm + SPACE.s2;
-	}
-	s += bandText(spec, 'title', tx, ly, T.muted, label.toUpperCase());
-	if (right) {
-		s += bandText(spec, 'caption', rightEdge ?? spec.width - spec.margin, ly, T.faint, right, {
-			anchor: 'end',
-		});
-	}
-	return anim ? motionGroup(anim, s) : s;
-}
-
-const OWNER_NAME = 'rebuildup';
-/** The owner's primary public handle (docs/personal/owner.md) — the
- * Discord-side profile name. Authored identity, NOT snapshot data:
- * the presence snapshot carries no display name, so the card never
- * claims this is the account's Discord username. */
-const DISCORD_NAME = 'samuido';
-/** One-line role descriptor under the handle — the masthead's only
- * prose. Desktop carries the full claim set; the 400px canvas only
- * has ~300px beside the avatar, so mobile keeps the same three
- * domains in a shorter form ('tools'/'design' are implied by the
- * stack lanes directly below). */
-const OWNER_TAGLINE = 'After Effects tools · Web apps · Motion design';
-const OWNER_TAGLINE_MOBILE = 'After Effects · Web apps · Motion';
-
-interface Metric {
-	readonly icon: string;
-	readonly swatch?: keyof typeof SEM | null;
-	readonly label: string;
-	readonly value: (st: BandStats) => number | null;
-	readonly unit: string | null;
-}
-
-/**
- * One uniform strip of account figures — streak first (the figure a
- * profile is remembered by), then the GitHub all-time totals. Every
- * cell shares the same anatomy (icon + `stat` numeral + `label`
- * noun) so no metric shouts over its neighbours; all-time context
- * lives once in the strip's head caption, not repeated per cell.
- */
-const METRICS: readonly Metric[] = [
-	{
-		icon: 'flame',
-		swatch: 'orange',
-		label: 'streak',
-		value: (st) => st.currentStreak,
-		unit: 'days',
-	},
-	{
-		icon: 'trending-up',
-		swatch: 'accent',
-		label: 'contributions',
-		value: (st) => st.totalContributions,
-		unit: null,
-	},
-	{
-		icon: 'commit',
-		swatch: 'accent',
-		label: 'commits',
-		value: (st) => st.totalCommits,
-		unit: null,
-	},
-	{ icon: 'pr', swatch: 'purple', label: 'PRs', value: (st) => st.totalPRs, unit: null },
-	{ icon: 'issues', swatch: 'green', label: 'issues', value: (st) => st.totalIssues, unit: null },
-	// a star IS a WatchEvent in the public feed — the pink swatch
-	// reuses the feed's own type color instead of inventing a hue
-	{ icon: 'star', swatch: 'pink', label: 'stars', value: (st) => st.totalStars, unit: null },
-];
-
-/** Vitals grouping (Issue #1264 r3): the strip splits by meaning —
- * CONSISTENCY (streak + contributions, the figures a profile is
- * remembered by) gets the wide cells, OUTPUT (authored work + owned
- * reach) fills the second row. Two rows of four keeps every metric
- * on one baseline pair instead of the old 3+3+lane stack. */
-const HEADLINE_METRICS: readonly Metric[] = METRICS.slice(0, 2);
-const OUTPUT_METRICS: readonly Metric[] = METRICS.slice(2);
-
-/**
- * The metrics strip: equal cells on the column grid — icon +
- * `stat`-role numeral (+ unit tspan) on the first baseline, `label`
- * noun on the second. Unmeasured metrics render `—` and keep their
- * slot; the head's right caption carries the all-time context
- * (`longest streak`) exactly once.
- */
-function metricStrip(
-	spec: CanvasSpec,
-	y: number,
-	colStart: number,
-	colCount: number,
-	stats: BandStats,
-	T: Theme,
-	sem: (k: string) => string,
-	opts: {
-		metrics?: readonly Metric[];
-		perRow?: number;
-		caption?: string;
-		muted?: boolean;
-		captionDy?: number;
-		/** Entrance base delay in seconds (Issue #1359, §27): when
-		 * set, every cell animates — icon `fade`, numeral `pop`,
-		 * label `rise` — with a 0.06s index-proportional stagger
-		 * (§27.6 row step). Undefined keeps the fragment static
-		 * (the composed `/profile` surface). */
-		motionBase?: number;
-	} = {},
-): { svg: string; bottom: number } {
-	const TT = typeTable(spec);
-	const list = opts.metrics ?? METRICS;
-	// Row plans snap to the column grid: cells per row inside the
-	// caller's column span (full width → 4-col spans, right rail →
-	// 2-col spans). Every cell edge lands on a column boundary.
-	const perRow = Math.min(opts.perRow ?? 3, list.length);
-	const rowCount = Math.ceil(list.length / perRow);
-	const rowPlan: readonly (readonly number[])[] = Array.from(
-		{ length: rowCount },
-		(_, r) => Array.from({ length: perRow }, (_, i) => r * perRow + i) as readonly number[],
-	);
-	// cell anatomy: stat baseline → label ~6px below the numeral's
-	// foot, then a full s4 air gap before the next row's stat — the
-	// pair must read as one unit, not label-to-next-value
-	const rowH = TT.stat.lh + TT.label.lh + (spec.mobile ? SPACE.s2 : SPACE.s4);
-	const span = colCount / perRow;
-	let s = '';
-	const motion = opts.motionBase !== undefined;
-	if (opts.caption) {
-		s += bandText(
-			spec,
-			'caption',
-			gridX(spec, colStart),
-			snap(spec, y - (opts.captionDy ?? 8)),
-			T.faint,
-			opts.caption,
-			{ anim: motion ? { role: 'fade', delay: opts.motionBase ?? 0 } : undefined },
-		);
-	}
-	let cy = y;
-	let cellOrder = 0;
-	for (const row of rowPlan) {
-		let col = colStart;
-		for (const mi of row) {
-			const mt = list[mi];
-			if (!mt) continue;
-			const cx = gridX(spec, col);
-			col += span;
-			const v = mt.value(stats);
-			const missing = v === null;
-			// §27.7 vitals: numeral `pop`, label `rise`, index-
-			// proportional 0.06s stagger; the icon only fades in
-			const delay = motion ? (opts.motionBase ?? 0) + cellOrder * 0.06 : 0;
-			cellOrder += 1;
-			const iconColor = missing ? T.faint : mt.swatch ? sem(mt.swatch) : T.muted;
-			s += lucide(
-				mt.icon,
-				cx + ICON.sm / 2,
-				iconCenterY(cy + TT.stat.size * 0.7, TT.stat.size),
-				ICON.sm,
-				iconColor,
-				motion ? { role: 'fade', delay } : undefined,
-			);
-			const numX = cx + ICON.sm + SPACE.s2;
-			const num = missing ? '—' : v.toLocaleString('en-US');
-			const unitTxt = !missing && mt.unit ? ` ${mt.unit}` : '';
-			const numFill = missing ? T.faint : opts.muted ? T.muted : T.fg;
-			s += `<text x="${numX}" y="${cy + TT.stat.size * 0.7}" xml:space="preserve"${motion ? motionAttrs({ role: 'pop', delay }) : ''}><tspan font-size="${TT.stat.size}" font-weight="${TT.stat.weight}" fill="${numFill}">${esc(num)}</tspan><tspan font-size="${TT.label.size}" font-weight="${TT.label.weight}" fill="${T.muted}">${esc(unitTxt)}</tspan></text>`;
-			// the label stacks under the NUMERAL, not under the icon —
-			// number and noun read as one bound unit (visual doc §28),
-			// with the glyph acting as the cell's leading marker
-			s += bandText(
-				spec,
-				'label',
-				numX,
-				snap(spec, cy + TT.stat.size * 0.7 + 16),
-				T.muted,
-				mt.label,
-				{
-					anim: motion ? { role: 'rise', delay: delay + 0.05 } : undefined,
-				},
-			);
-		}
-		cy += rowH;
-	}
-	const rows = rowCount;
-	// bottom hugs the last row's content — the s4 inter-row air gap
-	// belongs BETWEEN rows only, never as trailing space before the
-	// next module head
-	return {
-		svg: s,
-		bottom: snap(spec, y + (rows - 1) * rowH + TT.stat.lh + TT.label.lh + SPACE.s2),
-	};
-}
-
-/** Per-char advance estimate for flowing legend text — narrower than
- * textWidth's flat 0.56em for the glyphs that dominate these strings
- * (spaces, punctuation, digits), so gaps between leaders stay even. */
+/** Per-char advance estimate for flowing legend text. */
 function flowWidth(text: string, fontSize: number): number {
 	let width = 0;
 	for (const ch of text) {
@@ -621,13 +364,12 @@ function flowWidth(text: string, fontSize: number): number {
 			width += fontSize * 0.85;
 		} else if (/[iljtf.,;:'|()[\]{}]/.test(ch)) {
 			width += fontSize * 0.34;
-		} else if (/[%+#&]/.test(ch)) {
-			// wide punctuation — '%' especially is ~0.85em in the UI
-			// sans; leaving it in the narrow class made legend items
-			// drift together ('C++ 7.7%' → 'Other' gap collapsed)
-			width += fontSize * 0.68;
+		} else if (ch === '—' || ch === '–') {
+			// em/en dash spans ~1em in the unified sans family
+			width += fontSize * (ch === '—' ? 1.0 : 0.65);
 		} else if (/[0-9]/.test(ch)) {
-			width += fontSize * 0.56;
+			// unified sans-serif tabular figures (§29.15 R1)
+			width += fontSize * 0.55;
 		} else {
 			width += fontSize * 0.52;
 		}
@@ -635,382 +377,842 @@ function flowWidth(text: string, fontSize: number): number {
 	return width;
 }
 
-/** Content-addressed id for a bar gradient — bars on one canvas can
- * share an x (stacked mobile scopes, hero + owned pair) and inlined
- * compositions can share a document, so `url(#…)` references need an
- * id that is unique per DISTINCT gradient. Hashing the stop list keeps
- * renders deterministic (unlike a counter) while identical bars may
- * safely share one gradient. */
-function langBarGid(stops: string): string {
-	let h = 0x811c9dc5;
-	for (let i = 0; i < stops.length; i++) {
-		h ^= stops.charCodeAt(i);
-		h = Math.imul(h, 0x01000193) >>> 0;
-	}
-	return `langbar${h.toString(36)}`;
+function trimBeforeEllipsis(text: string): string {
+	return text.replace(/[\s—–·:,-]+$/, '');
 }
 
-/** Language share bar: one pill track with hard-stop gradient
- * segments (crisp edges, rounded ends) + a legend that WRAPS inside
- * the bar's own width — every item keeps bar order, and a wrapped
- * second line still sits under the bar it explains. Returns the
- * fragment plus its bottom edge so callers space the next module. */
-function langBar(
+/** Character-level ellipsis truncation calibrated to `flowWidth`,
+ * used when an unbroken token (long filename, path, URL) exceeds
+ * the remaining width on a line. */
+function fitChars(text: string, maxW: number, fontSize: number): string {
+	let out = '';
+	for (const ch of text) {
+		const cand = out + ch;
+		if (flowWidth(`${cand}…`, fontSize) > maxW) break;
+		out = cand;
+	}
+	const clean = trimBeforeEllipsis(out);
+	return clean ? `${clean}…` : '…';
+}
+
+/** Flow-aware fit for single-line captions — prefers a word boundary
+ * so normal phrases degrade cleanly to '…', and falls back to
+ * character-level truncation when an unbroken token would otherwise
+ * disappear or leave the line empty. */
+function fitFlow(text: string, maxW: number, fontSize: number): string {
+	if (flowWidth(text, fontSize) <= maxW) return text;
+	const words = text.split(' ');
+	let out = '';
+	let nextIdx = 0;
+	for (let i = 0; i < words.length; i++) {
+		const w = words[i];
+		const cand = out ? `${out} ${w}` : w;
+		if (flowWidth(`${cand}…`, fontSize) > maxW) {
+			nextIdx = i;
+			break;
+		}
+		out = cand;
+		nextIdx = i + 1;
+	}
+	if (!out) return fitChars(text, maxW, fontSize);
+	const nextWord = words[nextIdx];
+	if (nextWord && flowWidth(`${nextWord}…`, fontSize) > maxW * 0.65) {
+		return fitChars(text, maxW, fontSize);
+	}
+	const clean = trimBeforeEllipsis(out);
+	return clean ? `${clean}…` : '…';
+}
+
+/** Greedy word wrap into at most `widths.length` rows; each row is
+ * capped by the matching width. Unbroken tokens that exceed a row's
+ * width slice cleanly instead of vanishing, and the last row degrades
+ * to an ellipsis via `fitFlow`. */
+function wrapFlow(text: string, widths: readonly number[], fontSize: number): readonly string[] {
+	const out: string[] = [];
+	let rest = text.trim();
+	for (let i = 0; i < widths.length && rest !== ''; i++) {
+		const w = widths[i];
+		const last = i === widths.length - 1;
+		if (flowWidth(rest, fontSize) <= w) {
+			out.push(rest);
+			return out;
+		}
+		if (last) {
+			out.push(fitFlow(rest, w, fontSize));
+			return out;
+		}
+		const words = rest.split(' ');
+		let line = '';
+		let used = 0;
+		for (const word of words) {
+			const cand = line ? `${line} ${word}` : word;
+			if (flowWidth(cand, fontSize) <= w) {
+				line = cand;
+				used += 1;
+			} else {
+				break;
+			}
+		}
+		if (used === 0) {
+			// Single unbroken token wider than line `i`: slice across rows.
+			let slice = '';
+			let idx = 0;
+			const chars = Array.from(rest);
+			for (; idx < chars.length; idx++) {
+				const cand = slice + chars[idx];
+				if (flowWidth(cand, fontSize) > w) break;
+				slice = cand;
+			}
+			if (idx === 0) {
+				out.push(fitChars(rest, w, fontSize));
+				return out;
+			}
+			out.push(slice);
+			rest = chars.slice(idx).join('').trimStart();
+			continue;
+		}
+		out.push(words.slice(0, used).join(' '));
+		rest = words.slice(used).join(' ');
+	}
+	return out;
+}
+
+// ---- shared render helpers ----
+
+/**
+ * The only way this module draws type: a TYPE role from the shared
+ * contract (`design.ts`) plus position/fill/anchor. Renderers never
+ * pass a raw font-size — the legibility floor is enforced here.
+ *
+ * Unified typeface contract (§29.9 P1 / §29.11 C5 / §29.15 R1):
+ * every surface renders in the single sans-serif family (`FONT`).
+ * Comparable and KPI figures opt into `font-variant-numeric:
+ * tabular-nums` via `r.tabular` or `opts.tabular`, NEVER via a
+ * monospace font swap.
+ */
+export function bandText(
+	spec: CanvasSpec,
+	role: TypeName,
+	x: number,
+	y: number,
+	fill: string,
+	content: string,
+	opts: {
+		readonly anchor?: 'start' | 'end' | 'middle';
+		readonly tabular?: boolean;
+		readonly ls?: number;
+		readonly weight?: number;
+		/** Entrance role (Issue #1359, §27) — opacity/transform only,
+		 * the base presentation stays the final state. */
+		readonly anim?: MotionAnim;
+	} = {},
+): string {
+	const r = typeTable(spec)[role];
+	const useTabular = opts.tabular ?? r.tabular === true;
+	const styleParts: string[] = [];
+	if (useTabular) styleParts.push('font-variant-numeric:tabular-nums');
+	let clsAttr = '';
+	if (opts.anim) {
+		const d = Math.round(opts.anim.delay * 100) / 100;
+		clsAttr = ` class="gp-${opts.anim.role}"`;
+		styleParts.push(`animation-delay:${d}s`);
+	}
+	const styleAttr = styleParts.length > 0 ? ` style="${styleParts.join(';')}"` : '';
+	const attrs = `x="${x}" y="${y}" text-anchor="${opts.anchor ?? 'start'}" font-family="${FONT}" font-size="${r.size}" font-weight="${opts.weight ?? r.weight}" fill="${fill}" letter-spacing="${opts.ls ?? r.track}"${clsAttr}${styleAttr}`;
+	return `<text ${attrs}>${esc(content)}</text>`;
+}
+
+// ---- cohesive 16×16 geometric icon family (skills/iconography-system) ----
+// Single 1.6px rounded-stroke grammar across all metric and event marks.
+// Color stays on the geometric mark; accompanying text remains neutral ink (P2/C6).
+
+type IconName =
+	| 'commit'
+	| 'pr'
+	| 'issue'
+	| 'star'
+	| 'repo'
+	| 'users'
+	| 'review'
+	| 'activity'
+	| 'lock'
+	| 'comment'
+	| 'branch'
+	| 'delete'
+	| 'fork';
+
+const ICON_PATHS: Record<IconName, string> = {
+	commit: '<circle cx="8" cy="8" r="2.8"/><path d="M1.5 8h3.7M10.8 8h3.7"/>',
+	pr: '<circle cx="4.5" cy="4" r="1.8"/><circle cx="4.5" cy="12" r="1.8"/><circle cx="11.5" cy="12" r="1.8"/><path d="M4.5 5.8v4.4M8.5 4h1.5a1.5 1.5 0 0 1 1.5 1.5v4.7M9.6 2.6L8.2 4l1.4 1.4"/>',
+	issue:
+		'<circle cx="8" cy="8" r="5.6"/><circle cx="8" cy="8" r="1.5" fill="currentColor" stroke="none"/>',
+	star: '<path d="M8 2.1l1.75 3.55 3.92.57-2.83 2.76.67 3.9L8 11.04l-3.51 1.84.67-3.9L2.33 6.22l3.92-.57z"/>',
+	repo: '<path d="M3.2 2.8h9.6a1 1 0 0 1 1 1v9.4a1 1 0 0 1-1 1H3.2a1 1 0 0 1-1-1V3.8a1 1 0 0 1 1-1z"/><path d="M5.4 2.8v11.4M7.8 6.4h3.6M7.8 9.2h2.4"/>',
+	users:
+		'<circle cx="6.2" cy="5.4" r="2.3"/><path d="M2 13.2a4.2 4.2 0 0 1 8.4 0"/><circle cx="11.6" cy="6.2" r="1.7"/><path d="M11.6 9.6a3 3 0 0 1 2.7 3.2"/>',
+	review:
+		'<rect x="2.2" y="2.8" width="11.6" height="10.4" rx="1.6"/><path d="M5.2 8.2l1.9 1.9 3.7-3.9"/>',
+	activity: '<path d="M1.8 8.5h2.7l1.8-4.5 3.2 8 1.9-3.5h2.8"/>',
+	lock: '<rect x="3.5" y="7.2" width="9" height="6.2" rx="1.4"/><path d="M5.5 7.2V5.4a2.5 2.5 0 0 1 5 0v1.8"/>',
+	comment:
+		'<path d="M2.6 3.5h10.8a1 1 0 0 1 1 1v6.2a1 1 0 0 1-1 1H6.6L3.6 14v-2.3H2.6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1z"/>',
+	branch:
+		'<circle cx="4.5" cy="4" r="1.7"/><circle cx="4.5" cy="12" r="1.7"/><circle cx="11.5" cy="5.5" r="1.7"/><path d="M4.5 5.7v4.6M11.5 7.2c0 2.1-1.6 3.1-4.8 3.1H4.5"/>',
+	delete: '<circle cx="8" cy="8" r="5.6"/><path d="M5.4 8h5.2"/>',
+	fork: '<circle cx="4.5" cy="4" r="1.6"/><circle cx="11.5" cy="4" r="1.6"/><circle cx="8" cy="12" r="1.6"/><path d="M4.5 5.6v1a2 2 0 0 0 2 2h3a2 2 0 0 0 2-2v-1M8 8.6v1.8"/>',
+};
+
+function iconGlyph(
+	name: IconName,
+	x: number,
+	cy: number,
+	size: number,
+	color: string,
+	anim?: MotionAnim,
+	extraAttrs = '',
+): string {
+	const top = cy - size / 2;
+	const inner = ICON_PATHS[name].replaceAll('currentColor', color);
+	const svg = `<svg x="${x.toFixed(1)}" y="${top.toFixed(1)}" width="${size}" height="${size}" viewBox="0 0 16 16" fill="none" stroke="${color}" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"${extraAttrs}>${inner}</svg>`;
+	return anim ? motionGroup(anim, svg) : svg;
+}
+
+function eventIconName(type: string): IconName {
+	switch (type) {
+		case 'PushEvent':
+			return 'commit';
+		case 'PullRequestEvent':
+		case 'PullRequestReviewEvent':
+		case 'PullRequestReviewCommentEvent':
+			return 'pr';
+		case 'IssuesEvent':
+			return 'issue';
+		case 'IssueCommentEvent':
+		case 'CommitCommentEvent':
+			return 'comment';
+		case 'CreateEvent':
+		case 'ReleaseEvent':
+			return 'branch';
+		case 'DeleteEvent':
+			return 'delete';
+		case 'WatchEvent':
+			return 'star';
+		case 'ForkEvent':
+			return 'fork';
+		default:
+			return 'commit';
+	}
+}
+
+/** Attribute fragment for raw SVG elements (rect/circle/line) —
+ * empty string when motion is off. */
+function mAttr(motion: boolean, role: MotionAnim['role'], delay: number): string {
+	return motion ? motionAttrs({ role, delay }) : '';
+}
+
+/** GAUGE module label — the tracked uppercase caption every
+ * instrument head uses ('CURRENT STREAK', 'LAST 72 HOURS'). One
+ * style across surfaces so modules read as peers (C11). */
+function gaugeLabel(
+	spec: CanvasSpec,
+	x: number,
+	y: number,
+	label: string,
+	T: Theme,
+	opts: {
+		readonly anchor?: 'start' | 'end' | 'middle';
+		readonly anim?: MotionAnim;
+	} = {},
+): string {
+	// Uppercase kicker tracking belongs to the `kicker` role, not to
+	// each call site (§29.21: renderer never overrides scale values).
+	return bandText(spec, 'kicker', x, y, T.faint, label.toUpperCase(), {
+		anchor: opts.anchor,
+		anim: opts.anim,
+	});
+}
+
+/** Proportional meter on a track — the GAUGE fill form. The track
+ * is always drawn (an unmeasured value simply has no fill, never a
+ * fake zero-length claim); the fill grows `drawx` on entrance, and
+ * optionally carries a restrained specular sheen clipped strictly to
+ * the filled bar width (§29.20). */
+function gaugeMeter(
 	spec: CanvasSpec,
 	x: number,
 	y: number,
 	w: number,
-	langs: readonly BandLang[],
+	h: number,
+	frac: number | null,
+	fill: string,
 	T: Theme,
-	opts: {
-		sub?: boolean;
-		/** Entrance base delay in seconds (Issue #1359, §27): the bar
-		 * draws `scaleX` left→right (`drawx`, §27.7) and the legend
-		 * items `rise` on a 0.06s stagger starting 0.3s after the bar
-		 * begins. Undefined keeps the fragment static. */
-		motionBase?: number;
-	} = {},
-): { svg: string; bottom: number } {
-	const TT = typeTable(spec);
-	// Subordinate bars (the owned/participated split under the hero)
-	// run thinner with tighter air so the hero keeps the hierarchy;
-	// their legend names fewer languages so it stays on one line.
-	const sub = opts.sub === true;
-	const named = sub ? 2 : 3;
-	const segs = langSegments(langs, named);
-	const barY = y + (sub ? 6 : 10);
-	const barH = sub ? 6 : 10;
-	const fs = TT.label.size;
-	let stops = '';
-	let acc = 0;
-	for (const seg of segs) {
-		const c1 = Math.min(1, acc / 100);
-		const c2 = Math.min(1, (acc + seg.pct) / 100);
-		stops += `<stop offset="${c1}" stop-color="${seg.swatch}"/><stop offset="${c2}" stop-color="${seg.swatch}"/>`;
-		acc += seg.pct;
-	}
-	const gid = langBarGid(stops);
-	const mb = opts.motionBase;
-	let s = `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="0">${stops}</linearGradient></defs>`;
-	// meter tube (visual doc §28): a panel-colored track 2px proud of
-	// the gradient on every side gives the segmented bar a defined
-	// "gauge" body — the share reads as a fill level, not a floating
-	// ribbon. Static furniture: only the gradient draws on entrance.
-	const trackH = barH + 4;
-	s += `<rect x="${x}" y="${barY - 2}" width="${w}" height="${trackH}" rx="${trackH / 2}" fill="${T.panel2}"/>`;
-	s += `<rect x="${x}" y="${barY}" width="${w}" height="${barH}" rx="${barH / 2}" fill="url(#${gid})"${mb !== undefined ? motionAttrs({ role: 'drawx', delay: mb }) : ''}/>`;
-	// leaders: every named language + the Other remainder, in bar order
-	const leaders: { name: string; pct: number; swatch: string }[] = langs
-		.slice(0, named)
-		.map((l) => ({ name: l.name, pct: l.pct, swatch: l.color }));
-	const namedPct = leaders.reduce((a, l) => a + l.pct, 0);
-	const otherPct = 100 - namedPct;
-	if (segs.some((g) => g.other) && otherPct > 0.3) {
-		leaders.push({ name: 'Other', pct: otherPct, swatch: '#8b949e' });
-	}
-	let lx = x;
-	// the legend clears the meter TRACK (bar + 2px halo), not the
-	// gradient alone — the air budget grew by the halo on each side
-	let ly2 = barY + barH + (sub ? 13 : 17);
-	let li = 0;
-	for (const l of leaders) {
-		const txt = `${l.name} ${l.pct.toFixed(1)}%`;
-		const itemW = 10 + flowWidth(txt, fs) + 14;
-		if (lx > x && lx + itemW > x + w) {
-			lx = x;
-			// wrapped legend rows need more air than the first row's
-			// bar gap — 16px baseline step on 13px type left only ~3px
-			// between the row above's descenders and this row's caps
-			ly2 += TT.label.lh + 1;
-		}
-		const legendAnim =
-			mb !== undefined ? { role: 'rise' as const, delay: mb + 0.3 + li * 0.05 } : undefined;
-		li += 1;
-		s += `<rect x="${lx}" y="${ly2 - fs * 0.72}" width="7" height="7" fill="${l.swatch}"${legendAnim ? motionAttrs(legendAnim) : ''}/>`;
-		s += bandText(spec, 'label', lx + 11, ly2, T.muted, txt, { anim: legendAnim });
-		lx += itemW;
-	}
-	return { svg: s, bottom: snap(spec, ly2 + 8) };
-}
-
-/**
- * Discord presence as a two-line cluster — the Clyde mark + status
- * word in the client status color + muted detail on the first
- * baseline, one honest sync stamp on the second. There is exactly
- * ONE avatar in the whole composition: it sits in the masthead and
- * carries the Discord-idiom status dot, so badge and cluster read
- * as a single presence signal (the previous separate card repeated
- * the same portrait and split the hierarchy).
- */
-function presenceCluster(
-	spec: CanvasSpec,
-	x: number,
-	y1: number,
-	y2: number,
-	availW: number,
-	model: Band1Model,
-	T: Theme,
-	/** right edge the whole cluster must end on — desktop passes the
-	 * margin edge so the block sits flush with the spine instead of
-	 * floating at its rail start. */
-	endX?: number,
+	motion: boolean,
+	delay: number,
+	sheenDelay?: number,
 ): string {
-	const TT = typeTable(spec);
-	const statusColor = model.presenceOk ? discordDotColor(model) : T.faint;
-	const detail = model.presenceDetail;
-	const detailTxt = detail
-		? ` · ${truncate(detail, Math.max(40, availW - 140), TT.label.size)}`
-		: '';
-	const stamp = model.presenceObservedAt
-		? `last synced ${observedJst(model.presenceObservedAt)}`
-		: 'never synced';
-	let s: string;
-	if (endX !== undefined) {
-		// right-anchored cluster: both text lines end flush on the
-		// spine, the Clyde mark sits just left of the status run —
-		// no ragged left edge, no measured-width drift on the right
-		const w1 =
-			(flowWidth(model.presenceLabel, TT.strong.size) + flowWidth(detailTxt, TT.label.size)) * 1.05;
-		const glyphX = endX - w1 - 4 - 14;
-		s = `<svg x="${glyphX}" y="${y1 - 13}" width="14" height="14" viewBox="0 0 24 24">${DISCORD_LOGO.replace('/>', ` fill="${T.discord}"/>`)}</svg>`;
-		s += `<text x="${endX}" y="${y1}" text-anchor="end" xml:space="preserve"><tspan font-size="${TT.strong.size}" font-weight="${TT.strong.weight}" fill="${statusColor}">${esc(model.presenceLabel)}</tspan><tspan font-size="${TT.label.size}" fill="${T.muted}">${esc(detailTxt)}</tspan></text>`;
-		s += bandText(spec, 'caption', endX, y2, T.faint, stamp, { anchor: 'end' });
-		return s;
+	const clipId = `gm${Math.round(x)}-${Math.round(y)}-${Math.round(w)}`;
+	let s = `<clipPath id="${clipId}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}"/></clipPath>`;
+	s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" fill="${T.track}"${mAttr(motion, 'fade', delay)}/>`;
+	if (frac !== null && frac > 0) {
+		const fw = Math.max(2, w * Math.min(1, frac));
+		s += `<rect x="${x}" y="${y}" width="${fw.toFixed(1)}" height="${h}" rx="${h / 2}" fill="${fill}" clip-path="url(#${clipId})"${mAttr(motion, 'drawx', delay + 0.08)}/>`;
+		if (motion && sheenDelay !== undefined && fw >= 18) {
+			const fillClip = `${clipId}-f`;
+			const sheenOp = T.bg === '#ffffff' ? '0.42' : '0.3';
+			const sheenW = Math.min(54, Math.max(24, Math.round(fw * 0.42)));
+			s += `<clipPath id="${fillClip}"><rect x="${x}" y="${y}" width="${fw.toFixed(1)}" height="${h}" rx="${h / 2}"/></clipPath>`;
+			s += `<g clip-path="url(#${fillClip})"><rect x="${x}" y="${y}" width="${sheenW}" height="${h}" fill="url(#gp-sheen-grad)" opacity="0"${ambientAttrs('sheen', sheenDelay, `--gp-sheen-to:${Math.round(fw + 24)}px;--gp-sheen-op:${sheenOp}`)}/></g>`;
+		}
 	}
-	s = `<svg x="${x}" y="${y1 - 13}" width="14" height="14" viewBox="0 0 24 24">${DISCORD_LOGO.replace('/>', ` fill="${T.discord}"/>`)}</svg>`;
-	const tx = x + 19;
-	s += `<text x="${tx}" y="${y1}" xml:space="preserve"><tspan font-size="${TT.strong.size}" font-weight="${TT.strong.weight}" fill="${statusColor}">${esc(model.presenceLabel)}</tspan><tspan font-size="${TT.label.size}" fill="${T.muted}">${esc(detailTxt)}</tspan></text>`;
-	s += bandText(spec, 'caption', tx, y2, T.faint, stamp);
 	return s;
 }
 
-/**
- * Identity section as a reusable fragment — the masthead (one
- * avatar carrying the Discord status dot, handle, tagline, presence
- * cluster on the left rail; the unlabeled vitals grid on the right
- * rail, desktop) and the TOP LANGUAGES bar. `y0` is the section's
- * top edge; `bottom` is the last content baseline region — callers
- * own inter-section spacing.
- */
-function drawIdentityDesktop(
-	model: Band1Model,
-	y0: number,
-	accountStats: boolean,
-): { svg: string; bottom: number } {
-	const spec = canvasSpec(false);
-	const skin = skinFor(model.theme);
-	const { T } = skin;
-	const TT = typeTable(spec);
-	const m = spec.margin;
-	let s = '';
-
-	// Two-column masthead (contract §22): LEFT rail cols 0–5
-	// carries the person — avatar, name, tagline, Discord presence as
-	// one vertical identity stack. RIGHT rail cols 6–11 carries the
-	// account state — the vitals grid, unlabeled (icons + numerals
-	// are self-evident; the VITALS head was text the data didn't
-	// need). TOP LANGUAGES closes the zone full-width, also
-	// unlabeled — the bar and its legend explain themselves.
-	// `accountStats: false` (the standalone `/identity` surface,
-	// Issue #1286) drops both stats blocks — the public README serves
-	// them as independent `/vitals` + `/top-languages` assets, so the
-	// identity fragment keeps only the person.
-	const as = 72;
-	const ax = m;
-	const ay = y0;
-	if (model.avatarDataUri) {
-		s += `<clipPath id="b1av"><rect x="${ax}" y="${ay}" width="${as}" height="${as}" rx="18"/></clipPath>`;
-		s += `<image href="${model.avatarDataUri}" x="${ax}" y="${ay}" width="${as}" height="${as}" preserveAspectRatio="xMidYMid slice" clip-path="url(#b1av)"/>`;
-		s += `<rect x="${ax}" y="${ay}" width="${as}" height="${as}" rx="18" fill="none" stroke="${T.line}"/>`;
-	} else {
-		// No portrait fetched: a neutral rounded tile, never a letter
-		// stand-in and never a second glyph pretending to be a face.
-		s += `<rect x="${ax}" y="${ay}" width="${as}" height="${as}" rx="18" fill="${T.panel2}" stroke="${T.line}"/>`;
-	}
-	// Discord client idiom: canvas-coloured cutout ring, then the
-	// status fill (hollow grey ring when offline / unknown)
-	const dotX = ax + as - 2;
-	const dotY = ay + as - 2;
-	s += `<circle cx="${dotX}" cy="${dotY}" r="13" fill="${T.bg}"/>`;
-	if (model.presenceOk) {
-		s += `<circle cx="${dotX}" cy="${dotY}" r="8.5" fill="${discordDotColor(model)}"/>`;
-	} else {
-		s += `<circle cx="${dotX}" cy="${dotY}" r="8.5" fill="none" stroke="#80848e" stroke-width="2"/>`;
-	}
-	// name lockup — fixed gap from the avatar reads as one block
-	const nx = ax + as + SPACE.s4;
-	const nameY = snap(spec, ay + as / 2 + TT.hero.size * 0.34);
-	s += bandText(spec, 'hero', nx, nameY, T.fg, OWNER_NAME);
-	// role descriptor — the masthead's one prose line, on the body
-	// role so a first-time viewer learns what the handle makes
-	s += bandText(spec, 'body', nx, snap(spec, nameY + 18), T.muted, OWNER_TAGLINE);
-	// Discord presence directly under the tagline — avatar dot and
-	// status text now share ONE left rail, so the service identity
-	// (Clyde mark + status word + sync stamp) reads as a single
-	// cluster instead of a cluster exiled to the far edge
-	const pY1 = snap(spec, nameY + 18 + TT.body.lh + SPACE.s2);
-	const railRight = accountStats ? gridX(spec, 6) - spec.gutter : m + contentWidth(spec);
-	s += presenceCluster(spec, nx, pY1, snap(spec, pY1 + 16), railRight - nx, model, T);
-
-	if (!accountStats) {
-		// person-only fragment: the presence cluster is the last
-		// content — no stats rail, no language bar
-		return { svg: s, bottom: snap(spec, pY1 + 16 + SPACE.s4) };
-	}
-
-	// VITALS — unlabeled state grid on the right rail (cols 6–11),
-	// top-aligned with the avatar so the two rails share one top edge
-	const vit = metricStrip(spec, y0 + SPACE.s2, 6, 6, model.stats, T, skin.sem);
-	s += vit.svg;
-
-	// TOP LANGUAGES — share bar + wrapped legend, full width below
-	// both rails; unlabeled per the contract's state-zone rule
-	const ly = snap(spec, Math.max(vit.bottom, snap(spec, pY1 + 16) + SPACE.s2) + SPACE.s6);
-	const langs = model.stats.topLangs;
-	let bottom: number;
-	if (!langs || langs.length === 0) {
-		s += bandText(spec, 'body', m, snap(spec, ly + 20), T.faint, 'language data unavailable');
-		bottom = snap(spec, ly + 36);
-	} else {
-		const barTop = ly + 10;
-		const bar = langBar(spec, m, barTop, contentWidth(spec), langs, T);
-		s += bar.svg;
-		bottom = bar.bottom;
-	}
-	return { svg: s, bottom: snap(spec, bottom + SPACE.s4) };
-}
-
-function drawIdentityMobile(
-	model: Band1Model,
-	y0: number,
-	accountStats: boolean,
-): { svg: string; bottom: number } {
-	const spec = canvasSpec(true);
-	const skin = skinFor(model.theme);
-	const { T } = skin;
-	const TT = typeTable(spec);
-	const m = spec.margin;
-	let s = '';
-
-	// masthead — compact avatar + name; the tagline lives in the
-	// README intro line
-	const as = 56;
-	const ax = m;
-	const ay = y0;
-	if (model.avatarDataUri) {
-		s += `<clipPath id="b1mav"><rect x="${ax}" y="${ay}" width="${as}" height="${as}" rx="14"/></clipPath>`;
-		s += `<image href="${model.avatarDataUri}" x="${ax}" y="${ay}" width="${as}" height="${as}" preserveAspectRatio="xMidYMid slice" clip-path="url(#b1mav)"/>`;
-		s += `<rect x="${ax}" y="${ay}" width="${as}" height="${as}" rx="14" fill="none" stroke="${T.line}"/>`;
-	} else {
-		s += `<rect x="${ax}" y="${ay}" width="${as}" height="${as}" rx="14" fill="${T.panel2}" stroke="${T.line}"/>`;
-	}
-	const dotX = ax + as - 2;
-	const dotY = ay + as - 2;
-	s += `<circle cx="${dotX}" cy="${dotY}" r="11" fill="${T.bg}"/>`;
-	if (model.presenceOk) {
-		s += `<circle cx="${dotX}" cy="${dotY}" r="7" fill="${discordDotColor(model)}"/>`;
-	} else {
-		s += `<circle cx="${dotX}" cy="${dotY}" r="7" fill="none" stroke="#80848e" stroke-width="1.8"/>`;
-	}
-	// s4 gap: the status ring's outer edge reaches ~9px past the
-	// avatar's right side — s2 left the bio's first glyph ~3px clear
-	const nx = ax + as + SPACE.s4;
-	const nameY = snap(spec, ay + as / 2 + TT.hero.size * 0.34);
-	s += bandText(spec, 'hero', nx, nameY, T.fg, OWNER_NAME);
-	// role descriptor beside the avatar — label role keeps it inside
-	// the ~300px that remains on the row
-	s += bandText(spec, 'label', nx, snap(spec, nameY + 16), T.muted, OWNER_TAGLINE_MOBILE);
-	// presence cluster — full content width under the masthead row,
-	// cleared below the avatar's status dot (dot bottom ≈ ay+as+9)
-	const clusterY = snap(spec, ay + as + SPACE.s6 + SPACE.s1);
-	s += presenceCluster(spec, m, clusterY, clusterY + 16, contentWidth(spec), model, T);
-
-	if (!accountStats) {
-		// person-only fragment (Issue #1286): presence cluster closes
-		// the card — no vitals strip, no language bar
-		return { svg: s, bottom: snap(spec, clusterY + 16 + SPACE.s4) };
-	}
-
-	// state zone — unlabeled per contract §22: the 3+3 vitals grid and
-	// the language bar explain themselves through icons and shape
-	const y = snap(spec, clusterY + 16 + SPACE.s4);
-	const strip = metricStrip(spec, y, 0, spec.columns, model.stats, T, skin.sem);
-	s += strip.svg;
-
-	// the vitals→bar air is tighter than desktop's s4+s10: the removed
-	// module heads left a ghost gap here, and the bar+legend pair
-	// still needs its own breathing room before the section break
-	const ly = snap(spec, strip.bottom + SPACE.s1);
-	const langs = model.stats.topLangs;
-	let bottom: number;
-	if (!langs || langs.length === 0) {
-		s += bandText(spec, 'body', m, snap(spec, ly + 20), T.faint, 'language data unavailable');
-		bottom = snap(spec, ly + 36);
-	} else {
-		const barTop = ly + 6;
-		const bar = langBar(spec, m, barTop, contentWidth(spec), langs, T);
-		s += bar.svg;
-		bottom = bar.bottom;
-	}
-	return { svg: s, bottom: snap(spec, bottom + SPACE.s4) };
-}
-
-// ---- Identity auxiliary module helpers (Issue #1349) ----
-//
-// The standalone `/identity` surface composes ONE GitHub masthead
-// plus a subordinate Discord module — see the section comment
-// above `drawIdentityAuxDesktop` for the chosen anatomy and the
-// rejected alternatives. The helpers below are shared by both
-// canvases; each keeps its own freshness stamp so a stale Discord
-// snapshot cannot masquerade as fresh GitHub data (or vice versa).
-
-/** Greedy word-wrap bounded to `maxLines` inside `maxW` px. Overflow
- * folds into a truncated final line with an ellipsis — callers get
- * a FIXED line count so the reserved activity zone never reflows. */
-function wrapActivity(text: string, maxW: number, fs: number, maxLines: number): string[] {
-	const words = text.split(/\s+/).filter(Boolean);
-	const lines: string[] = [];
-	let cur = '';
-	for (const w of words) {
-		const cand = cur === '' ? w : `${cur} ${w}`;
-		if (cur !== '' && flowWidth(cand, fs) > maxW) {
-			lines.push(cur);
-			cur = w;
-		} else {
-			cur = cand;
+/** Radial rank gauge — track ring + arc whose sweep is the
+ * percentile fraction itself (mock: `arc = percentile/100`). A
+ * null frac draws the bare track so an unmeasured rank never fakes
+ * a sweep. When motion is enabled on a measured rank, a restrained
+ * luminous gleam glides along ONLY the achieved arc (§29.20). */
+function rankRing(
+	cx: number,
+	cy: number,
+	r: number,
+	sw: number,
+	frac: number | null,
+	arcColor: string,
+	T: Theme,
+	motion: boolean,
+	delay: number,
+): string {
+	const CIRC = 2 * Math.PI * r;
+	let s = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${T.track}" stroke-width="${sw}"${mAttr(motion, 'fade', delay)}/>`;
+	if (frac !== null) {
+		const arcLen = CIRC * Math.min(1, Math.max(0, frac));
+		const arcOff = CIRC - arcLen;
+		s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${arcColor}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${CIRC.toFixed(1)}" stroke-dashoffset="${arcOff.toFixed(1)}" transform="rotate(-90 ${cx} ${cy})"${motion ? motionAttrs({ role: 'drawarc', delay: delay + 0.1 }, `--gp-arc-from:${CIRC.toFixed(1)};--gp-arc-to:${arcOff.toFixed(1)}`) : ''}/>`;
+		if (motion && arcLen >= 24) {
+			const gleamLen = Math.min(r * 0.62, arcLen * 0.35);
+			const gleamColor = T.bg === '#ffffff' ? '#ffffff' : '#f3e8ff';
+			const gleamSw = Math.max(3, sw - 1.8);
+			const fromOff = gleamLen.toFixed(1);
+			const toOff = (-(arcLen - gleamLen)).toFixed(1);
+			s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${gleamColor}" stroke-width="${gleamSw.toFixed(1)}" stroke-linecap="round" stroke-dasharray="${gleamLen.toFixed(1)} ${CIRC.toFixed(1)}" stroke-dashoffset="${fromOff}" opacity="0" transform="rotate(-90 ${cx} ${cy})"${ambientAttrs('arcgleam', 1.9, `--gp-gleam-from:${fromOff};--gp-gleam-to:${toOff}`)}/>`;
 		}
 	}
-	if (cur !== '') lines.push(cur);
-	const clamp = (line: string): string => {
-		if (flowWidth(line, fs) <= maxW) return line;
-		let t = line;
-		while (t.length > 1 && flowWidth(`${t}…`, fs) > maxW) t = t.slice(0, -1);
-		return `${t.trimEnd()}…`;
-	};
-	if (lines.length <= maxLines) return lines.map(clamp);
-	const kept = lines.slice(0, maxLines - 1);
-	const rest = lines.slice(maxLines - 1).join(' ');
-	kept.push(clamp(rest));
-	return kept;
+	return s;
 }
 
-/** Discord status indicator — the client-idiom dot: brand status
- * fill when fresh, a hollow grey ring when the presence is stale or
- * unobserved (never a guessed color). */
-function statusDot(cx: number, cy: number, r: number, model: Band1Model): string {
-	if (model.presenceOk) {
-		return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${DISCORD_STATUS_COLOR[model.presenceLabel] ?? '#80848e'}"/>`;
+/** Shared hairline divider — one stroke vocabulary across every band
+ * (§29.17 whole-system consistency, P3 meaningful dividers only). */
+function hairline(
+	x1: number,
+	y1: number,
+	x2: number,
+	y2: number,
+	T: Theme,
+	opts: { readonly opacity?: number; readonly anim?: MotionAnim } = {},
+): string {
+	const op = opts.opacity ?? 0.55;
+	return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${T.line}" opacity="${op}"${opts.anim ? motionAttrs(opts.anim) : ''}/>`;
+}
+
+/** Shared 2-line icon-led metric cell (icon + tabular numeral over
+ * muted unit caption) — used by both `/identity` right auxiliary stats
+ * and `/vitals` bottom strip so the two bands share one cell grammar. */
+function metricCell(
+	spec: CanvasSpec,
+	T: Theme,
+	x: number,
+	numY: number,
+	unitY: number,
+	cell: {
+		readonly v: number | null;
+		readonly unit: string;
+		readonly icon: IconName;
+		readonly color: string;
+	},
+	anim: (role: MotionAnim['role'], delay: number) => MotionAnim | undefined,
+	delay: number,
+): string {
+	const TT = typeTable(spec);
+	let s = '';
+	s += iconGlyph(
+		cell.icon,
+		x,
+		iconCenterY(numY, TT.detail.size),
+		ICON.sm + 1,
+		cell.color,
+		anim('rise', delay),
+	);
+	s += bandText(
+		spec,
+		'detail',
+		x + 21,
+		numY,
+		cell.v === null || cell.v === undefined ? T.faint : T.fg,
+		heroValue(cell.v),
+		{ anim: anim('rise', delay) },
+	);
+	s += bandText(spec, 'caption', x + 21, unitY, T.faint, cell.unit, {
+		weight: 500,
+		anim: anim('fade', delay + 0.04),
+	});
+	return s;
+}
+
+const OWNER_NAME = 'rebuildup';
+/** One-line role descriptor under the handle — the masthead's only
+ * prose. Desktop carries the full claim set; the 400px canvas only
+ * has ~300px beside the avatar, so mobile falls back to a shorter
+ * form when the full line would clip. */
+const OWNER_TAGLINE = 'After Effects tools · Web apps · Motion design';
+const OWNER_TAGLINE_MOBILE = 'After Effects · Web apps · Motion';
+
+/** Avatar seal — the profile's protagonist mark: a thin ringed
+ * CIRCLE with a panel disc under the portrait. */
+function avatarSeal(
+	cx: number,
+	cy: number,
+	ringR: number,
+	discR: number,
+	avatarDataUri: string | null,
+	T: Theme,
+	clipId: string,
+): string {
+	if (avatarDataUri) {
+		const size = discR * 2;
+		return (
+			`<clipPath id="${clipId}"><circle cx="${cx}" cy="${cy}" r="${discR}"/></clipPath>` +
+			`<circle cx="${cx}" cy="${cy}" r="${ringR}" fill="none" stroke="${T.line}"/>` +
+			`<circle cx="${cx}" cy="${cy}" r="${discR}" fill="${T.panel}"/>` +
+			`<image href="${avatarDataUri}" x="${(cx - discR).toFixed(1)}" y="${(cy - discR).toFixed(1)}" width="${size}" height="${size}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${clipId})"/>`
+		);
 	}
-	return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#80848e" stroke-width="1.8"/>`;
+	// No portrait fetched: a neutral ringed circle, never a letter
+	// stand-in and never a second glyph pretending to be a face.
+	return (
+		`<circle cx="${cx}" cy="${cy}" r="${ringR}" fill="none" stroke="${T.line}"/>` +
+		`<circle cx="${cx}" cy="${cy}" r="${discR}" fill="${T.panel2}"/>`
+	);
+}
+
+/** Resolve the normalized presence status from `Band1Model`, falling
+ * back cleanly for legacy fixtures that only supply `presenceOk` +
+ * `presenceLabel`. */
+function resolvedPresenceStatus(model: Band1Model): BandPresenceStatus {
+	if (model.presenceStatus) return model.presenceStatus;
+	if (!model.presenceOk) {
+		return model.presenceObservedAt ? 'stale' : 'unavailable';
+	}
+	switch (model.presenceLabel) {
+		case 'Online':
+			return 'online';
+		case 'Idle':
+			return 'idle';
+		case 'Do Not Disturb':
+			return 'dnd';
+		case 'Offline':
+			return 'offline';
+		default:
+			return 'unknown';
+	}
+}
+
+/** Concise status word shown inside the inline Discord presence badge
+ * (§29.17 C3: honestly distinguishes Online / Idle / DND / Offline vs
+ * Unobserved — stale/missing snapshots never claim Offline or Online). */
+function presenceBadgeWord(status: BandPresenceStatus): string {
+	switch (status) {
+		case 'online':
+			return 'Online';
+		case 'idle':
+			return 'Idle';
+		case 'dnd':
+			return 'DND';
+		case 'offline':
+			return 'Offline';
+		default:
+			return 'Unobserved';
+	}
+}
+
+/** Status glyph — shared between the avatar-bound presence dot and
+ * the inline Discord presence badge so Online (filled green), Idle
+ * (amber crescent), DND (red bar), Offline (hollow neutral ring), and
+ * Unobserved (dashed faint ring) are unmistakably distinct even
+ * without relying on color alone. */
+function statusMark(
+	cx: number,
+	cy: number,
+	r: number,
+	status: BandPresenceStatus,
+	T: Theme,
+	cutout: boolean,
+	motion = false,
+): string {
+	let s = '';
+	if (motion && (status === 'online' || status === 'idle' || status === 'dnd')) {
+		const liveColor =
+			status === 'online'
+				? DISCORD_STATUS_COLOR.Online
+				: status === 'idle'
+					? DISCORD_STATUS_COLOR.Idle
+					: DISCORD_STATUS_COLOR['Do Not Disturb'];
+		s += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r}" fill="none" stroke="${liveColor}" stroke-width="1.8" opacity="0"${ambientAttrs('halo', 1.6)}/>`;
+	}
+	if (cutout) {
+		s += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(r + 2.2).toFixed(1)}" fill="${T.bg}"/>`;
+	}
+	if (status === 'online') {
+		s += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r}" fill="${DISCORD_STATUS_COLOR.Online}"/>`;
+	} else if (status === 'idle') {
+		s += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r}" fill="${DISCORD_STATUS_COLOR.Idle}"/>`;
+		s += `<circle cx="${(cx - r * 0.34).toFixed(1)}" cy="${(cy - r * 0.34).toFixed(1)}" r="${(r * 0.56).toFixed(1)}" fill="${T.bg}"/>`;
+	} else if (status === 'dnd') {
+		s += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r}" fill="${DISCORD_STATUS_COLOR['Do Not Disturb']}"/>`;
+		const bw = r * 1.15;
+		const bh = Math.max(1.5, r * 0.34);
+		s += `<rect x="${(cx - bw / 2).toFixed(1)}" y="${(cy - bh / 2).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="${(bh / 2).toFixed(1)}" fill="${T.bg}"/>`;
+	} else if (status === 'offline') {
+		s += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(r - 0.8).toFixed(1)}" fill="${T.bg}" stroke="${T.muted}" stroke-width="1.8"/>`;
+	} else {
+		// stale / unavailable / unknown — visually distinct from confirmed offline
+		s += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(r - 0.8).toFixed(1)}" fill="${T.bg}" stroke="${T.faint}" stroke-width="1.4" stroke-dasharray="2.2 1.8"/>`;
+	}
+	return s;
+}
+
+/** Discord activity-zone header (§29.19) — integrates service
+ * identification (Clyde mark + DISCORD) and explicit status word
+ * (`Online` / `Idle` / `DND` / `Offline` / `Unobserved`) directly into
+ * the right activity area alongside the independent Discord sync stamp,
+ * eliminating the duplicate inline badge beside the handle while
+ * preserving the avatar bottom-right status indicator. */
+function discordHeader(
+	spec: CanvasSpec,
+	x: number,
+	right: number,
+	y: number,
+	status: BandPresenceStatus,
+	model: Band1Model,
+	T: Theme,
+	anim: (role: MotionAnim['role'], delay: number) => MotionAnim | undefined,
+): string {
+	const TT = typeTable(spec);
+	const clydeS = 12;
+	const clydeY = iconCenterY(y, TT.label.size) - clydeS / 2;
+	const word = presenceBadgeWord(status);
+	const live = status === 'online' || status === 'idle' || status === 'dnd';
+	const clydeAnim = anim('fade', 0.26);
+	let s = `<svg x="${x.toFixed(1)}" y="${clydeY.toFixed(1)}" width="${clydeS}" height="${clydeS}" viewBox="0 0 24 24"${clydeAnim ? motionAttrs(clydeAnim) : ''}>${DISCORD_LOGO.replace('/>', ` fill="${T.discord}"/>`)}</svg>`;
+	s += gaugeLabel(spec, x + 17, y, 'DISCORD', T, { anim: anim('fade', 0.26) });
+	s += bandText(spec, 'label', x + (spec.mobile ? 92 : 85), y, live ? T.fg : T.muted, `· ${word}`, {
+		weight: live ? 600 : 500,
+		anim: anim('fade', 0.28),
+	});
+	s += bandText(spec, 'caption', right, y, T.faint, discordStamp(model), {
+		anchor: 'end',
+		anim: anim('fade', 0.28),
+	});
+	return s;
+}
+
+function discordStamp(model: Band1Model): string {
+	return model.presenceObservedAt
+		? `Synced ${observedJst(model.presenceObservedAt)}`
+		: 'Never synced';
+}
+
+function githubStamp(model: Band1Model): string {
+	return model.githubObservedAt
+		? `GitHub synced ${observedJst(model.githubObservedAt)}`
+		: 'GitHub never synced';
+}
+
+/** Resolve the right-column activity slot lines for EVERY Discord state
+ * (§29.17–§29.19):
+ *   - 1 activity      → word-wrapped across up to 2 reserved rows
+ *   - 2+ activities   → line 1 = primary, line 2 = secondary (+N more if >2)
+ *   - online/idle/dnd with no activity → 'No active activity' (distinct from unobserved)
+ *   - confirmed offline                → 'No live activity' (paired with 'DISCORD · Offline')
+ *   - stale / unavailable / unknown    → 'Activity not observed'
+ * Always fits inside the fixed 2-row reservation so canvas height is
+ * strictly invariant across states. */
+function resolveActivitySlot(
+	model: Band1Model,
+	status: BandPresenceStatus,
+	widths: readonly [number, number],
+	fontSize: number,
+): { readonly active: boolean; readonly lines: readonly [string, string] } {
+	const rawList =
+		model.presenceActivities && model.presenceActivities.length > 0
+			? model.presenceActivities
+			: model.presenceDetail
+				? [model.presenceDetail]
+				: [];
+	if (model.presenceOk && rawList.length > 0) {
+		if (rawList.length === 1) {
+			const wrapped = wrapFlow(rawList[0], widths, fontSize);
+			return { active: true, lines: [wrapped[0] ?? '', wrapped[1] ?? ''] };
+		}
+		const l1 = fitFlow(rawList[0], widths[0], fontSize);
+		const extra = rawList.length - 2;
+		if (extra > 0) {
+			const suffix = ` · +${extra} more`;
+			const avail = Math.max(40, widths[1] - flowWidth(suffix, fontSize) - 2);
+			const l2 = `${fitFlow(rawList[1], avail, fontSize)}${suffix}`;
+			return { active: true, lines: [l1, l2] };
+		}
+		const l2 = fitFlow(rawList[1], widths[1], fontSize);
+		return { active: true, lines: [l1, l2] };
+	}
+	if (status === 'offline') {
+		return { active: false, lines: ['No live activity', ''] };
+	}
+	if (status === 'online' || status === 'idle' || status === 'dnd') {
+		return { active: false, lines: ['No active activity', ''] };
+	}
+	return { active: false, lines: ['Activity not observed', ''] };
+}
+
+// ---- identity — §29.17–§29.19 single profile left + Discord activity & aux stats right ----
+
+function identityBody(
+	spec: CanvasSpec,
+	y0: number,
+	model: Band1Model,
+	T: Theme,
+	skin: Skin,
+	motion: boolean,
+): { svg: string; bottom: number } {
+	const TT = typeTable(spec);
+	const m = spec.margin;
+	const right = spec.width - spec.margin;
+	const anim = (role: MotionAnim['role'], delay: number): MotionAnim | undefined =>
+		motion ? { role, delay } : undefined;
+	const status = resolvedPresenceStatus(model);
+	const ownedRepos = model.stats.ownedRepos ?? model.stats.rankInputs?.repos ?? null;
+	const followers = model.stats.followers ?? model.stats.rankInputs?.followers ?? null;
+	const reviewsY1 = model.stats.reviewsY1 ?? model.stats.rankInputs?.reviews ?? null;
+	let s = '';
+
+	if (!spec.mobile) {
+		// ---- desktop: cols 0–6 single person | hairline x=464 | cols 7–11 Discord activity + aux stats ----
+		const cx = m + 30; // 54
+		const cy = y0 + 44; // 68
+		const tile =
+			avatarSeal(cx, cy, 30, 29, model.avatarDataUri, T, 'b1iav') +
+			statusMark(cx + 21, cy + 21, 6.2, status, T, true, motion);
+		s += motion ? motionGroup({ role: 'pop', delay: 0 }, tile) : tile;
+
+		const nx = cx + 46; // 100
+		const nameY = y0 + 32; // 56
+		s += bandText(spec, 'hero', nx, nameY, T.fg, OWNER_NAME, {
+			anim: anim('rise', 0.06),
+		});
+		s += bandText(spec, 'body', nx, nameY + 24, T.muted, OWNER_TAGLINE, {
+			anim: anim('rise', 0.12),
+		});
+		s += bandText(spec, 'caption', nx, nameY + 46, T.faint, githubStamp(model), {
+			anim: anim('fade', 0.18),
+		});
+
+		// Quiet vertical hairline on the 12-column grid gutter (col 7) —
+		// separates role (identity left vs dynamic activity & aux stats
+		// right) without boxing Discord into a separate profile card.
+		const divX = gutterMid(spec, 7); // 464
+		const rx = gridX(spec, 7); // 472
+		const rw = right - rx; // 304
+		s += hairline(divX, y0 - 4, divX, y0 + 90, T, { opacity: 0.55, anim: anim('fade', 0.22) });
+
+		// Right top: integrated Discord status header + fixed-height activity slot
+		const headY = y0 + 8; // 32
+		let rPanel = discordHeader(spec, rx, right, headY, status, model, T, anim);
+		const iconIndent = 18;
+		const actAvail = rw - iconIndent;
+		const slot = resolveActivitySlot(model, status, [actAvail, actAvail], TT.label.size);
+		if (slot.active) {
+			const row1Y = y0 + 25; // 49
+			const row2Y = y0 + 42; // 66
+			const singleLine = slot.lines[1] === '';
+			const l1Y = singleLine ? y0 + 34 : row1Y;
+			rPanel += iconGlyph(
+				'activity',
+				rx,
+				iconCenterY(l1Y, TT.label.size),
+				ICON.xs + 1,
+				T.discord,
+				anim('rise', 0.32),
+				motion ? ambientAttrs('breath', 1.7) : '',
+			);
+			rPanel += bandText(spec, 'label', rx + iconIndent, l1Y, T.fg, slot.lines[0], {
+				weight: 500,
+				anim: anim('rise', 0.34),
+			});
+			if (!singleLine) {
+				rPanel += bandText(spec, 'label', rx + iconIndent, row2Y, T.muted, slot.lines[1], {
+					weight: 400,
+					anim: anim('rise', 0.38),
+				});
+			}
+		} else {
+			// Single-line honest state optically centred inside the fixed
+			// activity zone — zero awkward void, clearly distinct from active.
+			const emptyY = y0 + 34; // 58
+			rPanel += bandText(
+				spec,
+				'label',
+				rx,
+				emptyY,
+				status === 'offline' ? T.muted : T.faint,
+				slot.lines[0],
+				{
+					weight: 400,
+					anim: anim('fade', 0.34),
+				},
+			);
+		}
+
+		// Right bottom: horizontal hairline + 3 shared auxiliary profile stats
+		// (owned repos / followers / reviews 1y — non-duplicating with vitals/activity-map).
+		const auxRuleY = y0 + 52; // 76
+		rPanel += hairline(rx, auxRuleY, right, auxRuleY, T, {
+			opacity: 0.45,
+			anim: anim('fade', 0.4),
+		});
+		const auxNumY = auxRuleY + 18; // 94
+		const auxUnitY = auxRuleY + 32; // 108
+		const auxCells: {
+			v: number | null;
+			unit: string;
+			icon: IconName;
+			color: string;
+			x: number;
+		}[] = [
+			{ v: ownedRepos, unit: 'owned repos', icon: 'repo', color: skin.sem('accent'), x: rx },
+			{ v: followers, unit: 'followers', icon: 'users', color: skin.sem('purple'), x: rx + 104 },
+			{ v: reviewsY1, unit: 'reviews (1y)', icon: 'review', color: skin.sem('green'), x: rx + 206 },
+		];
+		auxCells.forEach((c, i) => {
+			rPanel += metricCell(spec, T, c.x, auxNumY, auxUnitY, c, anim, 0.44 + i * 0.05);
+		});
+		s += motion ? motionGroup({ role: 'settle', delay: 0.24 }, rPanel) : rPanel;
+		return { svg: s, bottom: auxUnitY + 8 };
+	}
+
+	// ---- mobile: single identity top + fixed activity middle + aux stats bottom ----
+	const cx = m + 24; // 40
+	const cy = y0 + 26; // 42
+	const tile =
+		avatarSeal(cx, cy, 24, 23, model.avatarDataUri, T, 'b1iav') +
+		statusMark(cx + 17, cy + 17, 5.2, status, T, true, motion);
+	s += motion ? motionGroup({ role: 'pop', delay: 0 }, tile) : tile;
+
+	const nx = m + 60; // 76
+	const nameY = y0 + 22; // 38
+	s += bandText(spec, 'hero', nx, nameY, T.fg, OWNER_NAME, {
+		anim: anim('rise', 0.06),
+	});
+	const availTag = right - nx;
+	const tagTxt =
+		flowWidth(OWNER_TAGLINE, TT.label.size) <= availTag ? OWNER_TAGLINE : OWNER_TAGLINE_MOBILE;
+	s += bandText(spec, 'label', nx, nameY + 18, T.muted, tagTxt, {
+		weight: 400,
+		anim: anim('rise', 0.12),
+	});
+	const syncY = nameY + 35; // 73
+	s += bandText(spec, 'caption', nx, syncY, T.faint, githubStamp(model), {
+		anim: anim('fade', 0.18),
+	});
+
+	// Hairline + integrated Discord status header + fixed-height dynamic activity slot
+	const divY = syncY + 9; // 82
+	s += hairline(m, divY, right, divY, T, { opacity: 0.55, anim: anim('fade', 0.22) });
+	const actHeadY = divY + 15; // 97
+	let d = discordHeader(spec, m, right, actHeadY, status, model, T, anim);
+	const mIndent = 17;
+	const mAvail = contentWidth(spec) - mIndent;
+	const mSlot = resolveActivitySlot(model, status, [mAvail, mAvail], TT.label.size);
+	if (mSlot.active) {
+		const r1Y = actHeadY + 16; // 113
+		const r2Y = actHeadY + 32; // 129
+		const single = mSlot.lines[1] === '';
+		const l1Y = single ? actHeadY + 23 : r1Y;
+		d += iconGlyph(
+			'activity',
+			m,
+			iconCenterY(l1Y, TT.label.size),
+			ICON.xs + 1,
+			T.discord,
+			anim('rise', 0.32),
+			motion ? ambientAttrs('breath', 1.7) : '',
+		);
+		d += bandText(spec, 'label', m + mIndent, l1Y, T.fg, mSlot.lines[0], {
+			weight: 500,
+			anim: anim('rise', 0.34),
+		});
+		if (!single) {
+			d += bandText(spec, 'label', m + mIndent, r2Y, T.muted, mSlot.lines[1], {
+				weight: 400,
+				anim: anim('rise', 0.38),
+			});
+		}
+	} else {
+		d += bandText(
+			spec,
+			'label',
+			m,
+			actHeadY + 23,
+			status === 'offline' ? T.muted : T.faint,
+			mSlot.lines[0],
+			{ weight: 400, anim: anim('fade', 0.34) },
+		);
+	}
+
+	// Hairline + compact 3-item auxiliary stats strip
+	const auxRuleY = actHeadY + 41; // 138
+	d += hairline(m, auxRuleY, right, auxRuleY, T, { opacity: 0.45, anim: anim('fade', 0.4) });
+	const auxY = auxRuleY + 17; // 155
+	const mAux: {
+		v: number | null;
+		unit: string;
+		icon: IconName;
+		color: string;
+		x: number;
+	}[] = [
+		{ v: ownedRepos, unit: 'owned repos', icon: 'repo', color: skin.sem('accent'), x: m },
+		{ v: followers, unit: 'followers', icon: 'users', color: skin.sem('purple'), x: m + 138 },
+		{ v: reviewsY1, unit: 'reviews (1y)', icon: 'review', color: skin.sem('green'), x: m + 250 },
+	];
+	mAux.forEach((c, i) => {
+		const dl = 0.44 + i * 0.04;
+		d += iconGlyph(
+			c.icon,
+			c.x,
+			iconCenterY(auxY, TT.caption.size),
+			ICON.xs + 1,
+			c.color,
+			anim('rise', dl),
+		);
+		const val = heroValue(c.v);
+		d += bandText(spec, 'caption', c.x + 17, auxY, c.v === null ? T.faint : T.fg, val, {
+			weight: 700,
+			tabular: true,
+			anim: anim('rise', dl),
+		});
+		const ux = c.x + 17 + flowWidth(val, TT.caption.size) + 4;
+		d += bandText(spec, 'caption', ux, auxY, T.faint, c.unit, {
+			anim: anim('fade', dl + 0.03),
+		});
+	});
+	s += motion ? motionGroup({ role: 'settle', delay: 0.24 }, d) : d;
+	return { svg: s, bottom: auxY + 5 };
 }
 
 /** Identity section — dispatches on the model's canvas.
- * `accountStats` (default true) keeps the vitals grid + language bar
+ * `accountStats` (default true) keeps the vitals + language blocks
  * for the compat `/profile` composition; the standalone `/identity`
- * surface passes false and gets the GitHub masthead + Discord
- * auxiliary module (Issue #1349, superseding the #1314 peer-split)
- * — stats stay owned by `/vitals` + `/top-languages` alone
- * (Issue #1286). */
+ * surface passes false and gets the masthead alone (Issue #1286 —
+ * stats stay owned by `/vitals` + `/top-languages`). */
 export function drawIdentitySection(
 	model: Band1Model,
 	y0: number,
@@ -1018,21 +1220,28 @@ export function drawIdentitySection(
 ): { svg: string; bottom: number } {
 	const accountStats = opts.accountStats ?? true;
 	const motion = opts.motion === true;
-	if (!accountStats) {
-		return model.mobile
-			? drawIdentityAuxMobile(model, y0, motion)
-			: drawIdentityAuxDesktop(model, y0, motion);
-	}
-	return model.mobile
-		? drawIdentityMobile(model, y0, accountStats)
-		: drawIdentityDesktop(model, y0, accountStats);
+	const spec = canvasSpec(model.mobile);
+	const skin = skinFor(model.theme);
+	const T = skin.T;
+	const mast = identityBody(spec, y0, model, T, skin, motion);
+	if (!accountStats) return mast;
+	let s = mast.svg;
+	let y = mast.bottom + SPACE.s10;
+	const vit = vitalsBody(spec, y, model.stats, T, skin, motion);
+	s += vit.svg;
+	y = vit.bottom + SPACE.s10;
+	const langs = langsBody(spec, y, model.stats, T, motion, motion ? 0.9 : 0);
+	s += langs.svg;
+	return { svg: s, bottom: langs.bottom };
 }
 
 export function renderBand1Svg(model: Band1Model, opts: { grid?: boolean } = {}): string {
 	const spec = canvasSpec(model.mobile);
 	const { T } = skinFor(model.theme);
-	const sec = drawIdentitySection(model, SPACE.s6, { accountStats: false, motion: true });
-	const H = snap(spec, sec.bottom + SPACE.s4) + (opts.grid && model.mobile ? 28 : 0);
+	const y0 = model.mobile ? SPACE.s4 : SPACE.s6;
+	const sec = drawIdentitySection(model, y0, { accountStats: false, motion: true });
+	const tailPad = model.mobile ? SPACE.s2 : SPACE.s4;
+	const H = snap(spec, sec.bottom + tailPad) + (opts.grid && model.mobile ? 28 : 0);
 	let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${spec.width}" height="${H}" viewBox="0 0 ${spec.width} ${H}" font-family="${FONT}">`;
 	// §27 entrance contract: the `<style>` block lives inside the
 	// standalone SVG document so `<img>`/Camo delivery carries it
@@ -1044,241 +1253,7 @@ export function renderBand1Svg(model: Band1Model, opts: { grid?: boolean } = {})
 	return svg;
 }
 
-// ---- Identity with Discord auxiliary module (Issue #1349) ----
-//
-// The standalone `/identity` surface is ONE protagonist identity —
-// the GitHub masthead (avatar, `rebuildup`, tagline) — plus a
-// subordinate Discord module carrying `samuido`, the status
-// indicator, the observed activity and its own freshness stamp.
-// There are no peer service heads and no second hero name: the
-// Discord side reads as a module through the Clyde glyph, the
-// `strong`-role name and its bounded geometry, never through
-// title-tier type. Each side keeps its own sync stamp so a stale
-// Discord snapshot cannot masquerade as fresh GitHub data.
-//
-// Layout candidates were rendered and compared before this shape
-// was chosen (evidence: docs/verification/github-profile/v21-identity-aux):
-// a full-width footer strip was rejected — it stacks a third band
-// under the masthead and breaks the height budget; the shipped
-// form keeps Discord beside the masthead on desktop (quiet panel
-// on cols 7–11) and as open rows under it on mobile.
-
-function freshnessText(observedAt: string | null): string {
-	return observedAt ? `last synced ${observedJst(observedAt)}` : 'never synced';
-}
-
-/**
- * Discord auxiliary module — subordinate anatomy shared by both
- * canvases: one identity row (Clyde glyph + `samuido` in `strong`,
- * never `hero` — + status dot/word in the client status color), a
- * FIXED activity zone (`activityLines` label rows; unmeasured
- * renders `—`, overflow folds into a truncated final line), and the
- * freshness stamp on its own caption row. The fixed zone keeps the
- * composition stable when presence detail appears or disappears.
- * Returns the fragment and the content bottom (no outer padding —
- * callers own it).
- */
-function discordAuxModule(
-	spec: CanvasSpec,
-	x: number,
-	y1: number,
-	innerW: number,
-	model: Band1Model,
-	T: Theme,
-	activityLines: number,
-): { svg: string; bottom: number } {
-	const TT = typeTable(spec);
-	// proposal H: the module's marker is a flat Discord-brand accent
-	// bar spanning its full height — the panel box is gone, so the
-	// auxiliary reads as an open column of presence rows, not a card
-	const tx = x + 14;
-	const iw = innerW - 14;
-	let s = '';
-	s += bandText(spec, 'strong', tx, y1, T.fg, DISCORD_NAME);
-	const statusColor = model.presenceOk
-		? (DISCORD_STATUS_COLOR[model.presenceLabel] ?? T.faint)
-		: T.faint;
-	const dotX = tx + flowWidth(DISCORD_NAME, TT.strong.size) + 12;
-	s += statusDot(dotX, y1 - 4, 5, model);
-	s += bandText(spec, 'strong', dotX + 12, y1, statusColor, model.presenceLabel);
-	const aY = snap(spec, y1 + TT.strong.lh);
-	const detail = model.presenceDetail;
-	const lines = detail ? wrapActivity(detail, iw, TT.label.size, activityLines) : null;
-	for (let i = 0; i < activityLines; i++) {
-		const line = lines?.[i];
-		if (line) s += bandText(spec, 'label', tx, aY + i * TT.label.lh, T.muted, line);
-		else if (i === 0) s += bandText(spec, 'label', tx, aY, T.faint, '—');
-	}
-	const actBottom = aY + (activityLines - 1) * TT.label.lh;
-	const stY = snap(spec, actBottom + TT.label.lh + 2);
-	s += bandText(spec, 'caption', tx + iw, stY, T.faint, freshnessText(model.presenceObservedAt), {
-		anchor: 'end',
-	});
-	// accent bar spans the module's full content height (name top →
-	// stamp baseline), proposal H's flat module marker
-	const barTop = snap(spec, y1 - TT.strong.size * 0.78 - 3);
-	const barBottom = snap(spec, stY + 4);
-	const bar = `<rect x="${x}" y="${barTop}" width="3" height="${barBottom - barTop}" rx="1.5" fill="${T.discord}"/>`;
-	return { svg: bar + s, bottom: barBottom };
-}
-
-/** GitHub masthead — avatar + hero name + tagline. The Discord
- * status dot stays OFF the avatar: presence belongs to the Discord
- * module, so the portrait remains a plain GitHub avatar. */
-/** Avatar seal — the profile's protagonist mark (proposal H, visual
- * doc §29): a thin ringed CIRCLE rather than a rounded tile, so the
- * portrait reads as an identity seal, not a card thumbnail. */
-function avatarSeal(
-	x: number,
-	y: number,
-	size: number,
-	avatarDataUri: string | null,
-	T: Theme,
-	clipId: string,
-): string {
-	const cx = x + size / 2;
-	const cy = y + size / 2;
-	const r = size / 2;
-	if (avatarDataUri) {
-		return (
-			`<clipPath id="${clipId}"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath>` +
-			`<image href="${avatarDataUri}" x="${x}" y="${y}" width="${size}" height="${size}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${clipId})"/>` +
-			`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${T.line}"/>`
-		);
-	}
-	// No portrait fetched: a neutral ringed circle, never a letter
-	// stand-in and never a second glyph pretending to be a face.
-	return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${T.panel2}" stroke="${T.line}"/>`;
-}
-
-function identityMasthead(
-	spec: CanvasSpec,
-	y0: number,
-	model: Band1Model,
-	T: Theme,
-	motion = false,
-): { svg: string; bottom: number } {
-	const TT = typeTable(spec);
-	const m = spec.margin;
-	const as = spec.mobile ? 48 : 64;
-	const ax = m;
-	const ay = y0;
-	const tile = avatarSeal(ax, ay, as, model.avatarDataUri, T, 'b1iav');
-	// §27.7 identity: avatar `pop` lands first, hero name and tagline
-	// `rise` on a staggered cascade behind it
-	let s = motion ? motionGroup({ role: 'pop', delay: 0 }, tile) : tile;
-	const nx = ax + as + SPACE.s4;
-	const nameY = snap(spec, ay + as / 2 + TT.hero.size * 0.34);
-	s += bandText(spec, 'hero', nx, nameY, T.fg, OWNER_NAME, {
-		anim: motion ? { role: 'rise', delay: 0.08 } : undefined,
-	});
-	s += bandText(
-		spec,
-		spec.mobile ? 'label' : 'body',
-		nx,
-		snap(spec, nameY + (spec.mobile ? 20 : 20)),
-		T.muted,
-		spec.mobile ? OWNER_TAGLINE_MOBILE : OWNER_TAGLINE,
-		{ anim: motion ? { role: 'rise', delay: 0.16 } : undefined },
-	);
-	return { svg: s, bottom: snap(spec, ay + as) };
-}
-
-/**
- * Desktop `/identity` — masthead on the left, Discord auxiliary
- * module as a quiet panel vertically centred against the masthead
- * band on cols 7–11. Two reserved activity lines fit the rail's
- * 276px inner width; the GitHub stamp sits under the avatar on the
- * left axis.
- */
-function drawIdentityAuxDesktop(
-	model: Band1Model,
-	y0: number,
-	motion = false,
-): { svg: string; bottom: number } {
-	const spec = canvasSpec(false);
-	const { T } = skinFor(model.theme);
-	const TT = typeTable(spec);
-	const m = spec.margin;
-	let s = '';
-
-	const head = identityMasthead(spec, y0, model, T, motion);
-	s += head.svg;
-	// stamp clears the tagline on the wider s4 gap (proposal H)
-	const ghStampY = snap(spec, head.bottom + SPACE.s4);
-	s += bandText(spec, 'caption', m, ghStampY, T.faint, freshnessText(model.githubObservedAt), {
-		anim: motion ? { role: 'rise', delay: 0.24 } : undefined,
-	});
-	const leftBottom = ghStampY + TT.caption.lh;
-
-	// Discord rail — open module on cols 7–11 marked by its accent
-	// bar, vertically centred inside the masthead band (proposal H:
-	// no panel box). Two-pass: probe to measure the module, then
-	// re-render shifted to centre.
-	const railX = gridX(spec, 7);
-	const railW = gridRight(spec, 7, 5) - railX;
-	const modX = railX + SPACE.s2;
-	const modW = railW - SPACE.s4;
-	const actLines = 2;
-	const probeY1 = snap(spec, y0 + TT.strong.size * 0.78 + 3 + SPACE.s2);
-	const probe = discordAuxModule(spec, modX, probeY1, modW, model, T, actLines);
-	const probeTop = probeY1 - TT.strong.size * 0.78 - 3;
-	const moduleH = probe.bottom + SPACE.s2 - probeTop;
-	const modTop = snap(spec, y0 + Math.max(0, (leftBottom - y0 - moduleH) / 2));
-	const modY1 = snap(spec, modTop + TT.strong.size * 0.78 + 3);
-	const d = discordAuxModule(spec, modX, modY1, modW, model, T, actLines);
-	const modBottom = snap(spec, d.bottom + SPACE.s2);
-	// §27.7 identity: the Discord auxiliary module `settle`s in as
-	// one unit once the masthead cascade has landed
-	s += motion ? motionGroup({ role: 'settle', delay: 0.5 }, d.svg) : d.svg;
-
-	// Content bottom only — renderBand1Svg owns the single trailing
-	// SPACE.s4, so returning it here doubled the bottom padding.
-	return { svg: s, bottom: snap(spec, Math.max(leftBottom, modBottom)) };
-}
-
-/**
- * Mobile `/identity` — the same anatomy re-gridded, never a uniform
- * scale-down and never two stacked peer profiles: compact masthead,
- * GitHub stamp under the avatar, then the Discord module as OPEN
- * rows on the margin axis (a panel would push the canvas past its
- * height budget). One reserved activity line + right-aligned stamp
- * keeps presence states from reflowing the composition.
- */
-function drawIdentityAuxMobile(
-	model: Band1Model,
-	y0: number,
-	motion = false,
-): { svg: string; bottom: number } {
-	const spec = canvasSpec(true);
-	const { T } = skinFor(model.theme);
-	const TT = typeTable(spec);
-	const m = spec.margin;
-	let s = '';
-
-	const head = identityMasthead(spec, y0, model, T, motion);
-	s += head.svg;
-	// stamp clears the tagline on the wider s6 gap (proposal H)
-	const ghStampY = snap(spec, head.bottom + SPACE.s6);
-	s += bandText(spec, 'caption', m, ghStampY, T.faint, freshnessText(model.githubObservedAt), {
-		anim: motion ? { role: 'rise', delay: 0.24 } : undefined,
-	});
-
-	const top = snap(spec, ghStampY + TT.caption.lh + SPACE.s2);
-	const y1 = snap(spec, top + TT.strong.size * 0.72);
-	const d = discordAuxModule(spec, m, y1, contentWidth(spec), model, T, 1);
-	s += motion ? motionGroup({ role: 'settle', delay: 0.5 }, d.svg) : d.svg;
-	return { svg: s, bottom: d.bottom };
-}
-
 // ---- Standalone data-source surfaces (Issue #1244) ----
-//
-// The contract's per-domain surfaces: each renders ONE snapshot's
-// worth of data on its own canvas so cache freshness, failure
-// isolation and payload size follow the data boundary — a stale
-// streak never stalls the language bar, and the README (or any
-// consumer) can compose them independently. `/profile` stays the
-// compat composition of the same models.
 
 export interface StatsSurfaceModel {
 	readonly theme: 'dark' | 'light';
@@ -1294,11 +1269,12 @@ function statsSurfaceShell(
 ): string {
 	const spec = canvasSpec(model.mobile);
 	const { T } = skinFor(model.theme);
-	const H = snap(spec, bottom + SPACE.s4) + (opts.grid && model.mobile ? 28 : 0);
+	// proposal L packs surfaces to the C1 budget — the tail pad is
+	// s2 (the bodies already carry their own descender air)
+	const H = snap(spec, bottom + SPACE.s2) + (opts.grid && model.mobile ? 28 : 0);
 	let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${spec.width}" height="${H}" viewBox="0 0 ${spec.width} ${H}" font-family="${FONT}">`;
-	// §27 entrance contract — shared by the VITALS and TOP LANGUAGES
-	// standalone surfaces (the only callers of this shell)
 	svg += ENTRANCE_STYLE;
+	svg += SHEEN_GRADIENT_DEF;
 	svg += `<rect width="${spec.width}" height="${H}" fill="${T.bg}"/>`;
 	svg += body;
 	if (opts.grid) svg += gridOverlay(spec, H);
@@ -1306,562 +1282,699 @@ function statsSurfaceShell(
 	return svg;
 }
 
-/** VITALS — the account-figures surface (github_stats_snapshot),
- * proposal H composition (visual doc §29): two HERO figures —
- * current streak and all-time contributions — carry the surface as
- * `heroNum` protagonists, the rank percentile closes the header as
- * a draw-on arc, and the remaining account totals drop to one
- * uniform `stat`-role strip. The participated scope stays a single
- * muted footnote line — context, never a second metric row
- * (Issue #1264 r3). Unmeasured figures render `—` at hero scale;
- * an absent rank hides the arc rather than printing a fake sweep. */
-export function renderVitalsSvg(model: StatsSurfaceModel, opts: { grid?: boolean } = {}): string {
-	const spec = canvasSpec(model.mobile);
-	const { T, sem } = skinFor(model.theme);
-	const TT = typeTable(spec);
-	const m = spec.margin;
-	const w = contentWidth(spec);
-	const st = model.stats;
-	let s = '';
-
-	const y0 = SPACE.s6;
-	const labelY = snap(spec, y0 + TT.label.lh - 8);
-	// hero numeral baseline — desktop clears the label by the role's
-	// line height; the mobile re-grid uses the smaller msize step so
-	// the 30px figure doesn't inherit the desktop air
-	const numY = snap(spec, y0 + TT.label.lh + (spec.mobile ? TT.heroNum.size : TT.heroNum.lh - 8));
-
-	const heroValue = (v: number | null): { text: string; missing: boolean } =>
-		v === null ? { text: '—', missing: true } : { text: v.toLocaleString('en-US'), missing: false };
-
-	// a unit that cannot fit beside its numeral inside a mobile
-	// column drops to its own line — schema-bounded values (up to
-	// 10M contributions) must never push past the 400px canvas edge
-	let unitWrap = false;
-	if (spec.mobile) {
-		// 400px re-grid: the two hero figures share one row — each
-		// owns half the content width, units tuck beside the numeral
-		const colW = (w - SPACE.s4) / 2;
-		const groups: readonly {
-			label: string;
-			value: number | null;
-			unit: string;
-			icon?: string;
-			mono?: boolean;
-			fill?: string;
-		}[] = [
-			{ label: 'CURRENT STREAK', value: st.currentStreak, unit: 'days', icon: 'flame' },
-			{
-				label: 'CONTRIBUTIONS',
-				value: st.totalContributions,
-				unit: 'all time',
-				mono: true,
-				fill: sem('accent'),
-			},
-		];
-		groups.forEach((g, gi) => {
-			const gx = m + gi * (colW + SPACE.s4);
-			const anim = (role: MotionAnim['role'], delay: number) => ({ role, delay });
-			s += bandText(spec, 'label', gx, labelY, T.faint, g.label.toUpperCase(), {
-				ls: 1.1,
-				anim: anim('fade', 0.02 + gi * 0.08),
-			});
-			const hv = heroValue(g.value);
-			const numFill = hv.missing ? T.faint : (g.fill ?? T.fg);
-			let nx = gx;
-			if (g.icon) {
-				s += lucide(
-					g.icon,
-					gx + ICON.sm / 2,
-					iconCenterY(numY - TT.heroNum.size * 0.18, TT.heroNum.size),
-					ICON.md,
-					sem('orange'),
-					anim('pop', 0.1 + gi * 0.08),
-				);
-				nx = gx + ICON.md + SPACE.s2;
-			}
-			s += bandText(spec, 'heroNum', nx, numY, numFill, hv.text, {
-				mono: g.mono,
-				anim: anim('rise', 0.14 + gi * 0.08),
-			});
-			const unitW = flowWidth(g.unit, TT.label.size);
-			const unitX = nx + flowWidth(hv.text, TT.heroNum.size) * 1.12 + SPACE.s4;
-			if (unitX + unitW <= m + w - SPACE.s2) {
-				s += bandText(spec, 'label', unitX, numY, T.muted, g.unit, {
-					anim: anim('fade', 0.3 + gi * 0.08),
-				});
-			} else {
-				unitWrap = true;
-				s += bandText(spec, 'label', nx, snap(spec, numY + TT.label.lh), T.muted, g.unit, {
-					anim: anim('fade', 0.3 + gi * 0.08),
-				});
-			}
-		});
-	} else {
-		// desktop: streak owns the left half, contributions the right —
-		// the rank arc sits on the header's top-right corner
-		const mid = m + w / 2;
-		const groups: readonly {
-			label: string;
-			x: number;
-			value: number | null;
-			unit: string;
-			icon?: string;
-			mono?: boolean;
-			fill?: string;
-		}[] = [
-			{ label: 'CURRENT STREAK', x: m, value: st.currentStreak, unit: 'days', icon: 'flame' },
-			{
-				label: 'CONTRIBUTIONS',
-				x: mid,
-				value: st.totalContributions,
-				unit: 'all time',
-				mono: true,
-				fill: sem('accent'),
-			},
-		];
-		groups.forEach((g, gi) => {
-			const anim = (role: MotionAnim['role'], delay: number) => ({ role, delay });
-			s += bandText(spec, 'label', g.x, labelY, T.faint, g.label.toUpperCase(), {
-				ls: 1.3,
-				anim: anim('fade', 0.02 + gi * 0.1),
-			});
-			const hv = heroValue(g.value);
-			const numFill = hv.missing ? T.faint : (g.fill ?? T.fg);
-			let nx = g.x;
-			if (g.icon) {
-				s += lucide(
-					g.icon,
-					g.x + ICON.md / 2,
-					iconCenterY(numY - TT.heroNum.size * 0.2, TT.heroNum.size),
-					ICON.md,
-					sem('orange'),
-					anim('pop', 0.1 + gi * 0.1),
-				);
-				nx = g.x + ICON.md + SPACE.s2;
-			}
-			s += bandText(spec, 'heroNum', nx, numY, numFill, hv.text, {
-				mono: g.mono,
-				anim: anim('rise', 0.16 + gi * 0.1),
-			});
-			const unitX = nx + flowWidth(hv.text, TT.heroNum.size) * 1.12 + SPACE.s4;
-			s += bandText(spec, 'label', unitX, numY, T.muted, g.unit, {
-				anim: anim('fade', 0.34 + gi * 0.1),
-			});
-		});
-		// rank arc — top-right of the header zone. The sweep encodes
-		// the percentile honestly: 'top N%' fills (100−N)% of the ring,
-		// so a better rank draws a longer arc. Absent data hides it.
-		const pct = st.rankPercentile;
-		if (pct !== null) {
-			const rcx = spec.width - m - 26;
-			const rcy = labelY - 14;
-			const r = 17;
-			const CIRC = 2 * Math.PI * r;
-			const frac = Math.min(1, Math.max(0, (100 - pct) / 100));
-			const arcLen = CIRC * frac;
-			const arcOff = CIRC - arcLen;
-			s += `<circle cx="${rcx}" cy="${rcy}" r="${r}" fill="none" stroke="${T.panel2}" stroke-width="5"${motionAttrs({ role: 'fade', delay: 0.4 })}/>`;
-			s += `<circle cx="${rcx}" cy="${rcy}" r="${r}" fill="none" stroke="${sem('purple')}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${CIRC.toFixed(1)}" stroke-dashoffset="${arcOff.toFixed(1)}" transform="rotate(-90 ${rcx} ${rcy})"${motionAttrs({ role: 'drawarc', delay: 0.5 }, `--gp-arc-from:${CIRC.toFixed(1)};--gp-arc-to:${arcOff.toFixed(1)}`)}/>`;
-			if (st.rankLevel) {
-				s += bandText(spec, 'label', rcx, rcy + 4, T.fg, st.rankLevel, {
-					anchor: 'middle',
-					weight: 800,
-					anim: { role: 'pop', delay: 1.0 },
-				});
-			}
-			s += bandText(spec, 'caption', rcx, rcy + r + 14, T.faint, `top ${pct.toFixed(0)}%`, {
-				anchor: 'middle',
-				anim: { role: 'fade', delay: 1.05 },
-			});
-		} else if (st.rankLevel) {
-			s += bandText(spec, 'label', spec.width - m, labelY, T.faint, st.rankLevel, {
-				anchor: 'end',
-				anim: { role: 'fade', delay: 0.4 },
-			});
-		}
-	}
-
-	// hairline just under the hero figures' units — the totals strip
-	// reads as a separate information unit, not a continuation
-	const divY = snap(spec, numY + (unitWrap ? TT.label.lh + 6 : 12));
-	s += `<line x1="${m}" y1="${divY}" x2="${m + w}" y2="${divY}" stroke="${T.line}" opacity="0.7"${motionAttrs({ role: 'fade', delay: 0.55 })}/>`;
-
-	// output totals — one uniform strip (commits / PRs / issues / stars)
-	const strip = metricStrip(spec, divY + SPACE.s2, 0, spec.columns, st, T, sem, {
-		metrics: OUTPUT_METRICS,
-		perRow: spec.mobile ? 2 : 4,
-		motionBase: spec.mobile ? 0.7 : 0.62,
-	});
-	s += strip.svg;
-	let bottom = strip.bottom;
-
-	// Participated scope (Issue #1262): a single muted line — shown
-	// only when the snapshot measured it, so an absent aggregation
-	// never prints a fake zero.
-	const proj = st.participatedRepos;
-	const pst = st.participatedStars;
-	// Mobile re-grid: the rank arc owns the desktop header's top-right
-	// corner, which the 400px hero row already fills — the rank reads
-	// as a right-aligned caption on the footnote row instead, so no
-	// figure is lost to the narrower canvas.
-	const rankParts: string[] = [];
-	if (spec.mobile) {
-		if (st.rankLevel) rankParts.push(st.rankLevel);
-		if (st.rankPercentile !== null) rankParts.push(`top ${st.rankPercentile.toFixed(0)}%`);
-	}
-	const rankTxt = rankParts.length > 0 ? `rank ${rankParts.join(' · ')}` : null;
-	if (proj !== null || pst !== null) {
-		const parts: string[] = [];
-		if (proj !== null) parts.push(`${proj.toLocaleString('en-US')} contributed repos`);
-		if (pst !== null) parts.push(`${pst.toLocaleString('en-US')} stars`);
-		const footTxt = parts.join(' · ');
-		const ly = snap(spec, bottom + SPACE.s2);
-		s += lucide('git-fork', m + ICON.sm / 2, iconCenterY(ly, TT.label.size), ICON.sm, T.faint, {
-			role: 'fade',
-			delay: 1.1,
-		});
-		s += bandText(spec, 'label', m + ICON.sm + SPACE.s2, ly, T.muted, footTxt, {
-			anim: { role: 'fade', delay: 1.12 },
-		});
-		// unbounded participated counts can push the footnote into the
-		// right-aligned rank caption — drop the rank to its own line
-		// rather than let the estimates overlap on the 400px canvas
-		let rankY = ly;
-		if (rankTxt) {
-			const footX = m + ICON.sm + SPACE.s2;
-			const sameLine =
-				footX +
-					flowWidth(footTxt, TT.label.size) +
-					SPACE.s4 +
-					flowWidth(rankTxt, TT.caption.size) <=
-				m + w;
-			if (!sameLine) rankY = snap(spec, ly + TT.caption.lh + SPACE.s1);
-			s += bandText(spec, 'caption', m + w, rankY, T.faint, rankTxt, {
-				anchor: 'end',
-				anim: { role: 'fade', delay: 1.14 },
-			});
-		}
-		bottom = snap(spec, Math.max(ly, rankY) + SPACE.s2);
-	} else if (rankTxt) {
-		const ly = snap(spec, bottom + SPACE.s2);
-		s += bandText(spec, 'caption', m + w, ly, T.faint, rankTxt, {
-			anchor: 'end',
-			anim: { role: 'fade', delay: 1.1 },
-		});
-		bottom = snap(spec, ly + SPACE.s2);
-	}
-	return statsSurfaceShell(model, s, bottom, opts);
+/** Compact account figure for hero slots — exact numerals up to a
+ * million, one-decimal `M` beyond so schema-bounded values can never
+ * overflow the canvas. `—` marks unmeasured, never a fake zero. */
+function heroValue(v: number | null | undefined): string {
+	if (v === null || v === undefined) return '—';
+	if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(1)}M`;
+	return v.toLocaleString('en-US');
 }
 
-/** Scope caption above one language bar — the two scopes measure
- * different populations (owned repos vs repos contributed to), so
- * each bar names its scope instead of implying one blended mix.
- * `anim` carries the §27 entrance role when the surface animates.
- * §28: a small licensed glyph marks the scope's motif (folder =
- * owned, git-fork = participated, layers = the combined read) and
- * the `· BYTES` tail states the share's unit — the contract's pct
- * is a byte share, not a repo or commit count. */
-function scopeCaption(
-	spec: CanvasSpec,
+/** Streak window start shortened for the context line —
+ * 'May 5, 2026' → 'May 5'. */
+function streakStartShort(start: string | null): string | null {
+	if (!start) return null;
+	const head = start.split(',')[0]?.trim();
+	return head && head !== '' ? head : null;
+}
+
+// ---- vitals — §29.15 unified sans instruments + icon-led metrics ----
+
+/** Width of a measured figure for bound-unit placement. Uses the SAME
+ * `flowWidth` metrics as every other text run plus the role's own
+ * tracking — the renderer no longer keeps a second calibrated
+ * numeral-width table (§29.21 token/implementation split). */
+function measuredFigureWidth(text: string, role: TypeRole): number {
+	return flowWidth(text, role.size) + Math.max(0, text.length - 1) * role.track;
+}
+
+/** Balanced streak flame silhouette (viewBox 0 0 24 28) optically
+ * scaled and seated beside the hero streak numeral. */
+const FLAME_MARK =
+	'<path d="M12.8 1.8c.5 4.2-2.2 6.5-3.4 8.5-.7 1.2-1 2.4-.7 3.7-1.5-.9-2.2-2.4-2.1-4.3-2.6 2.1-4.1 5.1-4.1 8.4 0 5.1 4.2 8.7 9.5 8.7s9.5-3.8 9.5-9.1c0-5.4-3.2-10.9-8.7-15.9zm-.8 21.8c-2.6 0-4.5-1.8-4.5-4.3 0-1.9 1-3.3 2.5-4.5.3 1.4 1.1 2.4 2.3 2.9-.4-1.5.1-3.2 1.4-4.6 1.8 1.9 2.8 4 2.8 6.2 0 2.6-1.9 4.3-4.5 4.3z"/>';
+
+function flameGlyph(
 	x: number,
-	y: number,
-	T: Theme,
-	label: string,
+	baseline: number,
+	height: number,
+	fill: string,
 	anim?: MotionAnim,
-	icon?: string,
+	extraAttrs = '',
 ): string {
+	const w = (height * 24) / 28;
+	const y = baseline - height + 1;
+	const svg = `<svg x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${height}" viewBox="0 0 24 28" fill="${fill}" opacity="0.95"${extraAttrs}>${FLAME_MARK}</svg>`;
+	return anim ? motionGroup(anim, svg) : svg;
+}
+
+interface GaugeCtx {
+	readonly spec: CanvasSpec;
+	readonly T: Theme;
+	readonly skin: Skin;
+	readonly motion: boolean;
+	readonly anim: (role: MotionAnim['role'], delay: number) => MotionAnim | undefined;
+}
+
+function gaugeCtx(spec: CanvasSpec, T: Theme, skin: Skin, motion: boolean): GaugeCtx {
+	return {
+		spec,
+		T,
+		skin,
+		motion,
+		anim: (role, delay) => (motion ? { role, delay } : undefined),
+	};
+}
+
+/** Streak instrument — label + balanced flame + unified sans hero
+ * numeral + bound 'days' + honest longest-streak meter + context
+ * caption (matches Contributions' exact bar-then-caption vertical
+ * anatomy on both desktop and mobile). */
+function streakInstrument(ctx: GaugeCtx, x: number, y0: number, st: BandStats): string {
+	const { spec, T, skin, anim } = ctx;
 	const TT = typeTable(spec);
-	const by = snap(spec, y);
-	const hasIcon = icon !== undefined && LUCIDE_INNER[icon] !== undefined;
+	const mobile = spec.mobile;
 	let s = '';
-	let tx = x;
-	if (hasIcon && icon) {
-		s += lucide(icon, x + ICON.xs / 2, iconCenterY(by, TT.caption.size), ICON.xs, T.faint, anim);
-		tx = x + ICON.xs + SPACE.s2;
-	}
-	s += bandText(spec, 'caption', tx, by, T.faint, `${label} · BYTES`, { anim });
+	s += gaugeLabel(spec, x, y0 + (mobile ? 4 : 2), 'CURRENT STREAK', T, {
+		anim: anim('fade', 0.04),
+	});
+	const numY = y0 + (mobile ? 44 : 52);
+	const flameH = mobile ? ICON.md : ICON.lg;
+	const flameW = (flameH * 24) / 28;
+	// Use `rise` (translateY only) on nested `<svg>` glyphs — Blink
+	// resolves `transform-box: fill-box` on nested `<svg x y>` against
+	// the outer origin, which caused `scale()` to drift mid-motion.
+	const flameAmbient = ctx.motion && (st.currentStreak ?? 0) > 0 ? ambientAttrs('breath', 1.6) : '';
+	s += flameGlyph(x, numY - 2, flameH, skin.sem('orange'), anim('rise', 0.08), flameAmbient);
+	const numX = x + Math.round(flameW) + (mobile ? 8 : 10);
+	const hv = heroValue(st.currentStreak);
+	s += bandText(spec, 'heroNum', numX, numY, T.fg, hv, {
+		anim: anim('pop', 0.12),
+	});
+	const unitX = numX + measuredFigureWidth(hv, TT.heroNum) + SPACE.s2;
+	s += bandText(spec, 'unit', unitX, numY, T.muted, 'days', {
+		anim: anim('fade', 0.2),
+	});
+	// Shared bar band aligned with CONTRIBUTIONS (desktop y0+70,
+	// mobile y0+56), followed by the explanatory caption beneath it.
+	const meterY = y0 + (mobile ? 56 : 70);
+	const streak = st.currentStreak ?? null;
+	const longest = st.longestStreak ?? null;
+	// §29.13 R3: honest denominator — streak against the account's
+	// own longest streak, never an arbitrary 365-day year.
+	const frac =
+		streak !== null && longest !== null && longest > 0 ? Math.min(1, streak / longest) : null;
+	const meterW = mobile ? 196 : 138;
+	s += gaugeMeter(spec, x, meterY, meterW, 6, frac, skin.sem('orange'), T, ctx.motion, 0.3, 1.6);
+	const meterCap =
+		streak === null
+			? 'streak unmeasured'
+			: longest !== null && longest > 0
+				? `of ${longest.toLocaleString('en-US')}d longest`
+				: 'of longest —';
+	s += bandText(spec, 'caption', x + meterW + SPACE.s2, meterY + 5, T.faint, meterCap, {
+		tabular: true,
+		anim: anim('fade', 0.36),
+	});
+	const ctxParts = [mobile ? 'consecutive days' : 'consecutive days with commits'];
+	const started = streakStartShort(st.currentStreakStart);
+	if (started) ctxParts.push(`since ${started}`);
+	s += bandText(spec, 'caption', x, meterY + (mobile ? 18 : 20), T.muted, ctxParts.join(' · '), {
+		anim: anim('fade', 0.4),
+	});
 	return s;
 }
 
-/** One language-mix row for the ranked list — name + share, the
- * same top-N + Other remainder `langSegments` draws on the bar so
- * legend and bar can never disagree about the mix. */
-interface LangMixRow {
-	readonly name: string;
-	readonly pct: number;
-	readonly swatch: string;
+/** Contributions instrument — unified sans hero + bound 'all time' +
+ * last-year share meter + caption on the exact same vertical band as
+ * Streak. Desktop pairs with the dedicated GITHUB RANK column. */
+function contributionsInstrument(ctx: GaugeCtx, x: number, y0: number, st: BandStats): string {
+	const { spec, T, skin, anim } = ctx;
+	const TT = typeTable(spec);
+	const mobile = spec.mobile;
+	let s = '';
+	// Mobile inter-section separation: Streak ends at y0+74 (+4
+	// descender = y0+78); Contributions kicker sits at y0+100
+	// (cap-top ~y0+90 -> 16px+ clear inter-section air vs 10px
+	// intra-section gap, restoring Gestalt proximity).
+	const base = mobile ? y0 + 92 : y0;
+	s += gaugeLabel(spec, x, base + (mobile ? 4 : 2), 'CONTRIBUTIONS', T, {
+		anim: anim('fade', 0.08),
+	});
+	const numY = base + (mobile ? 44 : 52);
+	const hv = heroValue(st.totalContributions);
+	s += bandText(spec, 'heroNum', x, numY, T.fg, hv, {
+		anim: anim('pop', 0.16),
+	});
+	const unitX = x + measuredFigureWidth(hv, TT.heroNum) + SPACE.s2;
+	s += bandText(spec, 'unit', unitX, numY, T.muted, 'all time', {
+		anim: anim('fade', 0.24),
+	});
+	const meterY = base + (mobile ? 56 : 70);
+	const y1 = st.contributionsY1 ?? null;
+	const shareFrac =
+		y1 !== null && st.totalContributions !== null && st.totalContributions > 0
+			? y1 / st.totalContributions
+			: null;
+	const sharePct = shareFrac !== null ? (shareFrac * 100).toFixed(1) : null;
+	const shareCap =
+		y1 === null
+			? mobile
+				? '— last year'
+				: '— in last year'
+			: sharePct !== null
+				? `${y1.toLocaleString('en-US')} last year · ${sharePct}% of all-time`
+				: `${y1.toLocaleString('en-US')} last year · share —`;
+	s += gaugeMeter(
+		spec,
+		x,
+		meterY,
+		mobile ? 236 : 228,
+		6,
+		shareFrac,
+		skin.sem('accent'),
+		T,
+		ctx.motion,
+		0.34,
+		2.2,
+	);
+	s += bandText(spec, 'caption', x, meterY + (mobile ? 18 : 20), T.muted, shareCap, {
+		tabular: true,
+		anim: anim('fade', 0.42),
+	});
+
+	if (!mobile) {
+		// Enlarged GITHUB RANK hero instrument (cols 8–11, x = 536..776,
+		// §29.17 C8/C9): separated by a 12-column grid gutter hairline at
+		// `gutterMid(spec, 8)` (x = 528) that aligns with the bottom
+		// participated-scope divider. The ring itself is expanded from
+		// r=23px to r=37px (+61% radius, 81px outer visual diameter) so
+		// Rank reads immediately as a co-primary instrument beside Streak
+		// and Contributions.
+		const divX = gutterMid(spec, 8); // 528
+		s += hairline(divX, y0 - 2, divX, y0 + 98, T, {
+			opacity: 0.55,
+			anim: anim('fade', 0.26),
+		});
+		const rx = gridX(spec, 8); // 536
+		s += gaugeLabel(spec, rx, y0 + 2, 'GITHUB RANK', T, {
+			anim: anim('fade', 0.14),
+		});
+		const ringR = 37;
+		const ringSw = 7;
+		const rcx = rx + 42; // 578
+		const rcy = y0 + 56; // 76
+		const pct = st.rankPercentile ?? null;
+		const frac = pct !== null ? Math.min(1, Math.max(0, 1 - pct / 100)) : null;
+		s += rankRing(rcx, rcy, ringR, ringSw, frac, skin.sem('purple'), T, ctx.motion, 0.32);
+		s += bandText(spec, 'rankGrade', rcx, rcy + 9, T.fg, st.rankLevel ?? '—', {
+			anchor: 'middle',
+			anim: anim('pop', 0.56),
+		});
+		const tx = rcx + ringR + 17; // 632
+		const standTxt =
+			pct !== null ? `Top ${pct.toFixed(1)}%` : st.rankLevel ? `Rank ${st.rankLevel}` : 'rank —';
+		s += bandText(spec, 'detail', tx, rcy - 4, T.fg, standTxt, {
+			tabular: true,
+			anim: anim('fade', 0.6),
+		});
+		s += bandText(
+			spec,
+			'caption',
+			tx,
+			rcy + 15,
+			T.muted,
+			st.rankInputs || pct !== null ? 'weighted standing' : 'inputs unmeasured',
+			{ anim: anim('fade', 0.64) },
+		);
+	}
+	return s;
 }
 
-function langMixRows(langs: readonly BandLang[]): readonly LangMixRow[] {
-	const rows: LangMixRow[] = langs.slice(0, 3).map((l) => ({
-		name: l.name,
-		pct: l.pct,
-		swatch: l.color,
-	}));
-	const namedPct = rows.reduce((a, l) => a + l.pct, 0);
-	const otherPct = 100 - namedPct;
-	if (otherPct > 0.3) rows.push({ name: 'Other', pct: otherPct, swatch: '#8b949e' });
-	return rows;
+/** VITALS body — §29.15/§29.17: unified sans-serif + tabular numerals,
+ * balanced 3×4-col streak/contributions/enlarged-rank instruments, and
+ * shared icon-led metric cells + grid-aligned participated scope. */
+function vitalsBody(
+	spec: CanvasSpec,
+	y0: number,
+	st: BandStats,
+	T: Theme,
+	skin: Skin,
+	motion: boolean,
+): { svg: string; bottom: number } {
+	const ctx = gaugeCtx(spec, T, skin, motion);
+	const TT = typeTable(spec);
+	const m = spec.margin;
+	const right = spec.width - spec.margin;
+	let s = '';
+
+	if (!spec.mobile) {
+		s += streakInstrument(ctx, m, y0, st);
+		s += contributionsInstrument(ctx, gridX(spec, 4), y0, st);
+
+		// Hairline + 4 shared metricCell() units across cols 0–7 +
+		// axis-aligned participated scope on cols 8–11 (shared x=528 spine).
+		const ruleY = y0 + 110; // 130
+		const numY = ruleY + 24; // 154
+		const unitY = ruleY + 42; // 172
+		const cells: { v: number | null; unit: string; icon: IconName; color: string; x: number }[] = [
+			{ v: st.totalCommits, unit: 'commits', icon: 'commit', color: skin.sem('accent'), x: m },
+			{
+				v: st.totalPRs,
+				unit: 'PRs',
+				icon: 'pr',
+				color: skin.sem('purple'),
+				x: gridX(spec, 2),
+			},
+			{
+				v: st.totalIssues,
+				unit: 'issues',
+				icon: 'issue',
+				color: skin.sem('green'),
+				x: gridX(spec, 4),
+			},
+			{
+				v: st.totalStars,
+				unit: 'stars owned',
+				icon: 'star',
+				color: skin.sem('orange'),
+				x: gridX(spec, 6) - 4,
+			},
+		];
+		s += hairline(m, ruleY, right, ruleY, T, { opacity: 0.7, anim: ctx.anim('fade', 0.46) });
+		cells.forEach((c, i) => {
+			s += metricCell(spec, T, c.x, numY, unitY, c, ctx.anim, 0.5 + i * 0.05);
+		});
+
+		const partRepos = st.participatedRepos ?? null;
+		const partStars = st.participatedStars ?? null;
+		if (partStars !== null || partRepos !== null) {
+			const divX = gutterMid(spec, 8); // 528
+			const px = gridX(spec, 8); // 536
+			s += hairline(divX, ruleY + 10, divX, unitY + 2, T, {
+				opacity: 0.45,
+				anim: ctx.anim('fade', 0.66),
+			});
+			s += iconGlyph(
+				'repo',
+				px,
+				iconCenterY(numY, TT.detail.size),
+				ICON.sm,
+				T.muted,
+				ctx.anim('rise', 0.68),
+			);
+			if (partStars !== null) {
+				const starNum = partStars.toLocaleString('en-US');
+				s += bandText(spec, 'detail', px + 20, numY, T.muted, starNum, {
+					anim: ctx.anim('rise', 0.68),
+				});
+				const starUnitX = px + 20 + flowWidth(starNum, TT.detail.size) + 6;
+				s += bandText(spec, 'caption', starUnitX, numY, T.faint, 'stars', {
+					weight: 500,
+					anim: ctx.anim('fade', 0.7),
+				});
+				const scopeCap =
+					partRepos !== null
+						? `across ${partRepos.toLocaleString('en-US')} contributed repos`
+						: 'across contributed repos';
+				s += bandText(spec, 'caption', px + 20, unitY, T.faint, scopeCap, {
+					weight: 500,
+					anim: ctx.anim('fade', 0.72),
+				});
+			} else if (partRepos !== null) {
+				s += bandText(spec, 'detail', px + 20, numY, T.muted, partRepos.toLocaleString('en-US'), {
+					anim: ctx.anim('rise', 0.68),
+				});
+				s += bandText(spec, 'caption', px + 20, unitY, T.faint, 'contributed repos', {
+					weight: 500,
+					anim: ctx.anim('fade', 0.72),
+				});
+			}
+		}
+		return { svg: s, bottom: unitY + 10 };
+	}
+
+	// ---- mobile: stacked instruments + enlarged hero rank ring + 2×2 icon grid ----
+	s += streakInstrument(ctx, m, y0, st);
+	s += contributionsInstrument(ctx, m, y0, st);
+
+	// Enlarged Rank row (§29.17 C8/C9) — r=28px (+56% over v31 r=18px),
+	// 62px outer visual diameter with clear ring → grade → percentile → context hierarchy.
+	const ruleY = y0 + 174; // 186
+	const ringR = 28;
+	const ringSw = 6;
+	const rcx = m + 32; // 48
+	const rcy = ruleY + 37; // 223
+	const pct = st.rankPercentile ?? null;
+	const frac = pct !== null ? Math.min(1, Math.max(0, 1 - pct / 100)) : null;
+	s += hairline(m, ruleY, right, ruleY, T, { opacity: 0.7, anim: ctx.anim('fade', 0.42) });
+	s += rankRing(rcx, rcy, ringR, ringSw, frac, skin.sem('purple'), T, motion, 0.44);
+	s += bandText(spec, 'rankGrade', rcx, rcy + 8, T.fg, st.rankLevel ?? '—', {
+		anchor: 'middle',
+		anim: ctx.anim('pop', 0.62),
+	});
+	const rankX = rcx + ringR + 16; // 92
+	const lvl = st.rankLevel ?? null;
+	s += gaugeLabel(spec, rankX, rcy - 16, 'GITHUB RANK', T, {
+		anim: ctx.anim('fade', 0.56),
+	});
+	const standTxt =
+		pct !== null ? `Top ${pct.toFixed(1)}%` : lvl !== null ? `Rank ${lvl}` : 'rank —';
+	s += bandText(spec, 'detail', rankX, rcy + 4, T.fg, standTxt, {
+		tabular: true,
+		anim: ctx.anim('fade', 0.62),
+	});
+	const subTxt = st.rankInputs || pct !== null ? 'weighted standing' : 'inputs unmeasured';
+	s += bandText(spec, 'caption', rankX, rcy + 21, T.muted, subTxt, {
+		anim: ctx.anim('fade', 0.66),
+	});
+
+	// 2×2 icon-led primary metrics grid + participated scope row
+	const gridRuleY = rcy + 37; // 260
+	s += hairline(m, gridRuleY, right, gridRuleY, T, { opacity: 0.45, anim: ctx.anim('fade', 0.68) });
+	const col2X = m + 188; // 204
+	const mCells: {
+		v: number | null;
+		unit: string;
+		icon: IconName;
+		color: string;
+		x: number;
+		y: number;
+	}[] = [
+		{
+			v: st.totalCommits,
+			unit: 'commits',
+			icon: 'commit',
+			color: skin.sem('accent'),
+			x: m,
+			y: gridRuleY + 18,
+		},
+		{
+			v: st.totalPRs,
+			unit: 'PRs',
+			icon: 'pr',
+			color: skin.sem('purple'),
+			x: col2X,
+			y: gridRuleY + 18,
+		},
+		{
+			v: st.totalIssues,
+			unit: 'issues',
+			icon: 'issue',
+			color: skin.sem('green'),
+			x: m,
+			y: gridRuleY + 37,
+		},
+		{
+			v: st.totalStars,
+			unit: 'stars owned',
+			icon: 'star',
+			color: skin.sem('orange'),
+			x: col2X,
+			y: gridRuleY + 37,
+		},
+	];
+	mCells.forEach((c, i) => {
+		const d = 0.7 + i * 0.04;
+		s += iconGlyph(
+			c.icon,
+			c.x,
+			iconCenterY(c.y, TT.label.size),
+			ICON.sm,
+			c.color,
+			ctx.anim('rise', d),
+		);
+		const val = heroValue(c.v);
+		s += bandText(spec, 'label', c.x + 19, c.y, c.v === null ? T.faint : T.fg, val, {
+			weight: 700,
+			tabular: true,
+			anim: ctx.anim('rise', d),
+		});
+		const ux = c.x + 19 + flowWidth(val, TT.label.size) + 4;
+		s += bandText(spec, 'caption', ux, c.y, T.faint, c.unit, {
+			anim: ctx.anim('fade', d + 0.03),
+		});
+	});
+
+	const partStars = st.participatedStars ?? null;
+	const partRepos = st.participatedRepos ?? null;
+	let bottom = gridRuleY + 44;
+	if (partStars !== null || partRepos !== null) {
+		const footY = gridRuleY + 55; // 315
+		s += iconGlyph(
+			'repo',
+			m,
+			iconCenterY(footY, TT.caption.size),
+			ICON.xs + 1,
+			T.muted,
+			ctx.anim('rise', 0.86),
+		);
+		if (partStars !== null) {
+			// Match desktop's exact typographic weight: bold secondary
+			// numeral followed by muted scope label.
+			const starNum = partStars.toLocaleString('en-US');
+			s += bandText(spec, 'caption', m + 19, footY, T.muted, starNum, {
+				weight: 700,
+				tabular: true,
+				anim: ctx.anim('fade', 0.86),
+			});
+			const restX = m + 19 + flowWidth(starNum, TT.caption.size) + 5;
+			const restTxt =
+				partRepos !== null
+					? `stars across ${partRepos.toLocaleString('en-US')} contributed repos`
+					: 'stars across contributed repos';
+			s += bandText(spec, 'caption', restX, footY, T.faint, restTxt, {
+				tabular: true,
+				anim: ctx.anim('fade', 0.88),
+			});
+		} else if (partRepos !== null) {
+			const repoNum = partRepos.toLocaleString('en-US');
+			s += bandText(spec, 'caption', m + 19, footY, T.muted, repoNum, {
+				weight: 700,
+				tabular: true,
+				anim: ctx.anim('fade', 0.86),
+			});
+			const restX = m + 19 + flowWidth(repoNum, TT.caption.size) + 5;
+			s += bandText(spec, 'caption', restX, footY, T.faint, 'contributed repos', {
+				anim: ctx.anim('fade', 0.88),
+			});
+		}
+		bottom = footY + 4;
+	}
+	return { svg: s, bottom: snap(spec, bottom) };
 }
 
-/** One scope column of the TOP LANGUAGES small-multiples layout
- * (proposal H, visual doc §29): scope caption, a discrete segmented
- * composition bar (each segment `drawx`-grows in bar order — the mix
- * assembles left→right), then the ranked list. `flow` switches the
- * ranked list to a single horizontal row for wide single-scope
- * columns; narrow columns stack dot + name + pct vertically. */
-function langScopeBlock(
+export function renderVitalsSvg(model: StatsSurfaceModel, opts: { grid?: boolean } = {}): string {
+	const spec = canvasSpec(model.mobile);
+	const skin = skinFor(model.theme);
+	const y0 = spec.mobile ? 12 : 20;
+	const body = vitalsBody(spec, y0, model.stats, skin.T, skin, true);
+	return statsSurfaceShell(model, body.svg, body.bottom, opts);
+}
+
+// ---- top-langs — proposal L 「GAUGE」 scope bands ----
+
+/** One scope's segmented language bar — rounded track + per-segment
+ * rects clipped to it, each segment `drawx`-growing in bar order. */
+function langScopeBar(
 	spec: CanvasSpec,
 	x: number,
 	y: number,
 	w: number,
-	label: string,
-	icon: string,
-	langs: readonly BandLang[],
+	h: number,
+	rows: readonly LangMixRow[],
 	T: Theme,
-	motionBase: number,
-	flow: 'col' | 'row' | 'pairs',
+	motion: boolean,
+	delay: number,
+	sheen = false,
+): string {
+	const clipId = `tl${Math.round(x)}-${Math.round(y)}-${Math.round(w)}`;
+	let s = `<clipPath id="${clipId}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}"/></clipPath>`;
+	s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" fill="${T.track}"${mAttr(motion, 'fade', delay)}/>`;
+	let cx = x;
+	rows.forEach((r, i) => {
+		const sw = (w * r.pct) / 100;
+		if (sw <= 0) return;
+		const isLast = i === rows.length - 1;
+		const segW = Math.max(isLast ? sw : sw - 2, 2);
+		s += `<rect x="${cx.toFixed(1)}" y="${y}" width="${segW.toFixed(1)}" height="${h}" fill="${r.swatch}"${r.name === 'Other' ? ' opacity="0.55"' : ''} clip-path="url(#${clipId})"${mAttr(motion, 'drawx', delay + 0.08 + i * 0.06)}/>`;
+		cx += sw;
+	});
+	if (motion && sheen && rows.length > 0) {
+		const sheenOp = T.bg === '#ffffff' ? '0.36' : '0.24';
+		const sheenW = Math.min(84, Math.max(40, Math.round(w * 0.16)));
+		s += `<g clip-path="url(#${clipId})"><rect x="${x}" y="${y}" width="${sheenW}" height="${h}" fill="url(#gp-sheen-grad)" opacity="0"${ambientAttrs('sheen', 1.8, `--gp-sheen-to:${Math.round(w + 24)}px;--gp-sheen-op:${sheenOp}`)}/></g>`;
+	}
+	return s;
+}
+
+/** Flowing legend — dot + 'Name pct%' items in bar order, wrapping
+ * to the next baseline inside the caller's width (desktop). */
+function langLegend(
+	spec: CanvasSpec,
+	x: number,
+	y: number,
+	maxW: number,
+	rows: readonly LangMixRow[],
+	T: Theme,
+	motion: boolean,
+	delay: number,
 ): { svg: string; bottom: number } {
 	const TT = typeTable(spec);
-	const rows = langMixRows(langs);
-	// narrow columns (mobile scope pair) shorten the scope noun so the
-	// '· BYTES' caption never clips the canvas edge — the icon + bar
-	// carry the same scope identity
-	const SHORT: Record<string, string> = {
-		'OWNED REPOS': 'OWNED',
-		'PARTICIPATED REPOS': 'PARTICIPATED',
-		'ALL REPOS': 'ALL',
-	};
-	const cap = flowWidth(`${label} · BYTES`, TT.caption.size) > w ? (SHORT[label] ?? label) : label;
-	let s = scopeCaption(spec, x, y, T, cap, { role: 'rise', delay: motionBase - 0.1 }, icon);
-	// segmented composition bar — track + per-segment rects inside a
-	// rounded clip so the pill ends stay clean without per-segment
-	// corner math
-	const barY = snap(spec, y + (spec.mobile ? 18 : 22));
-	const barH = spec.mobile ? 7 : 8;
-	const clipId = `tlc${Math.round(x)}-${Math.round(w)}`;
-	s += `<clipPath id="${clipId}"><rect x="${x}" y="${barY}" width="${w}" height="${barH}" rx="${barH / 2}"/></clipPath>`;
-	s += `<rect x="${x}" y="${barY}" width="${w}" height="${barH}" rx="${barH / 2}" fill="${T.panel2}"${motionAttrs({ role: 'fade', delay: motionBase })}/>`;
-	const segs = langSegments(langs, 3);
-	let cx = x;
-	let si = 0;
-	for (const seg of segs) {
-		const sw = (w * seg.pct) / 100;
-		if (sw <= 0) continue;
-		s += `<rect x="${cx.toFixed(1)}" y="${barY}" width="${sw.toFixed(1)}" height="${barH}" fill="${seg.swatch}" clip-path="url(#${clipId})"${motionAttrs({ role: 'drawx', delay: motionBase + 0.08 + si * 0.06 })}/>`;
-		cx += sw;
-		si += 1;
-	}
-	const listY = snap(spec, barY + barH + (spec.mobile ? 12 : 16));
-	let bottom = listY;
-	if (flow === 'row' || flow === 'pairs') {
-		// horizontal ranked items — 'row' gives every item an even cell
-		// on one baseline; 'pairs' packs two items per line for the
-		// mobile hero block where four stacked rows cost too much air
-		const perLine = flow === 'row' ? rows.length : 2;
-		const lines = Math.ceil(rows.length / perLine);
-		const cellW = w / perLine;
-		const pitch = spec.mobile ? 15 : 17;
-		rows.forEach((r, i) => {
-			const line = Math.floor(i / perLine);
-			const col = i % perLine;
-			const ix = x + col * cellW;
-			const ry = listY + line * pitch;
-			const d = motionBase + 0.3 + i * 0.05;
-			s += `<circle cx="${ix + 4}" cy="${ry - 4}" r="3.5" fill="${r.swatch}"${motionAttrs({ role: 'pop', delay: d })}/>`;
-			s += bandText(
-				spec,
-				'label',
-				ix + 12,
-				ry,
-				T.muted,
-				truncate(r.name, cellW - 60, TT.label.size),
-				{
-					anim: { role: 'rise', delay: d + 0.02 },
-				},
-			);
-			s += bandText(spec, 'label', ix + cellW - 4, ry, T.fg, `${r.pct.toFixed(1)}%`, {
-				anchor: 'end',
-				mono: true,
-				anim: { role: 'fade', delay: d + 0.04 },
-			});
-		});
-		bottom = snap(spec, listY + (lines - 1) * pitch + TT.label.lh);
-	} else {
-		const pitch = spec.mobile ? 15 : 17;
-		rows.forEach((r, i) => {
-			const ry = listY + i * pitch;
-			const d = motionBase + 0.3 + i * 0.05;
-			s += `<circle cx="${x + 4}" cy="${ry - 4}" r="3.5" fill="${r.swatch}"${motionAttrs({ role: 'pop', delay: d })}/>`;
-			s += bandText(spec, 'label', x + 13, ry, T.muted, truncate(r.name, w - 60, TT.label.size), {
-				anim: { role: 'rise', delay: d + 0.02 },
-			});
-			s += bandText(spec, 'label', x + w - 2, ry, T.fg, `${r.pct.toFixed(1)}%`, {
-				anchor: 'end',
-				mono: true,
-				anim: { role: 'fade', delay: d + 0.04 },
-			});
-		});
-		bottom = snap(spec, listY + (rows.length - 1) * pitch + TT.label.lh);
-	}
-	return { svg: s, bottom };
+	let s = '';
+	let lx = x;
+	let ly = y;
+	rows.forEach((r, i) => {
+		const txt = `${r.name} ${r.pct.toFixed(1)}%`;
+		const itemW = 12 + flowWidth(txt, TT.label.size) + 16;
+		if (lx > x && lx + itemW > x + maxW) {
+			lx = x;
+			ly = snap(spec, ly + TT.label.lh + 2);
+		}
+		const a = motion ? { role: 'rise' as const, delay: delay + 0.24 + i * 0.04 } : undefined;
+		s += `<circle cx="${(lx + 3).toFixed(1)}" cy="${iconCenterY(ly, TT.label.size).toFixed(1)}" r="3.5" fill="${r.swatch}"${r.name === 'Other' ? ' opacity="0.55"' : ''}${a ? motionAttrs(a) : ''}/>`;
+		s += bandText(spec, 'label', lx + 12, ly, T.muted, txt, { tabular: true, anim: a });
+		lx += itemW;
+	});
+	return { svg: s, bottom: snap(spec, ly + 6) };
 }
 
-/** TOP LANGUAGES — repo language composition (bytes) per scope
- * (github_stats_snapshot), proposal H composition (visual doc §29):
- * each measured scope is a small-multiples column — caption, discrete
- * segmented bar, ranked list — so the three populations compare at a
- * glance instead of stacking three full-width bars. Desktop divides
- * the content width evenly across the measured scopes; the 400px
- * re-grid promotes the combined mix to a full-width hero block and
- * pairs the two scopes as mini columns beneath it. Never the owner's
- * personal change volume — the captions keep that meaning explicit
- * (contract §3.2), and an unmeasured scope renders nothing rather
- * than a fake zero. */
+/** Mobile legend — crisp 2-column grid (col 0 at `x`, col 1 at
+ * `x + 188`) so swatches align vertically across all three scopes. */
+function langLegendMobile(
+	spec: CanvasSpec,
+	x: number,
+	y: number,
+	maxW: number,
+	rows: readonly LangMixRow[],
+	T: Theme,
+	motion: boolean,
+	delay: number,
+): { svg: string; bottom: number } {
+	const TT = typeTable(spec);
+	const colW = Math.floor(maxW / 2);
+	let s = '';
+	let ly = y;
+	for (let start = 0; start < rows.length; start += 2) {
+		const chunk = rows.slice(start, start + 2);
+		chunk.forEach((r, j) => {
+			const i = start + j;
+			const lx = x + j * colW;
+			const txt = `${r.name} ${r.pct.toFixed(1)}%`;
+			const a = motion ? { role: 'rise' as const, delay: delay + 0.24 + i * 0.04 } : undefined;
+			s += `<circle cx="${(lx + 3).toFixed(1)}" cy="${iconCenterY(ly, TT.label.size).toFixed(1)}" r="3" fill="${r.swatch}"${r.name === 'Other' ? ' opacity="0.55"' : ''}${a ? motionAttrs(a) : ''}/>`;
+			s += bandText(spec, 'label', lx + 11, ly, T.muted, txt, { tabular: true, anim: a });
+		});
+		ly = snap(spec, ly + 16);
+	}
+	return { svg: s, bottom: ly };
+}
+
+/** TOP LANGUAGES body — three scope bands (ALL REPOS primary,
+ * OWNED / PARTICIPATED comparison), each a scope label, thick
+ * segmented hue bar on a visible track, and tabular legend row.
+ * Desktop footer sits cleanly below the last legend baseline with
+ * zero overlap (§29.15). */
+function langsBody(
+	spec: CanvasSpec,
+	y0: number,
+	stats: BandStats,
+	T: Theme,
+	motion: boolean,
+	delay: number,
+): { svg: string; bottom: number } {
+	const m = spec.margin;
+	const scopes: { label: string; langs: readonly BandLang[]; primary: boolean }[] = [];
+	const comb = stats.combinedLangs;
+	const owned = stats.topLangs;
+	const part = stats.participatedLangs;
+	if (comb && comb.length > 0 && owned && owned.length > 0 && part && part.length > 0) {
+		scopes.push({ label: 'ALL REPOS', langs: comb, primary: true });
+	}
+	if (owned && owned.length > 0)
+		scopes.push({ label: 'OWNED', langs: owned, primary: scopes.length === 0 });
+	if (part && part.length > 0)
+		scopes.push({ label: 'PARTICIPATED', langs: part, primary: scopes.length === 0 });
+
+	if (scopes.length === 0) {
+		return {
+			svg: bandText(spec, 'body', m, snap(spec, y0 + 20), T.faint, 'language data unavailable', {
+				anim: motion ? { role: 'fade', delay } : undefined,
+			}),
+			bottom: snap(spec, y0 + 36),
+		};
+	}
+
+	const FOOTER = 'share of repository language bytes';
+	let s = '';
+
+	if (!spec.mobile) {
+		// Shared x=200 bar left axis with activity-map for a continuous
+		// vertical spine across surfaces.
+		const bx = m + 176; // 200
+		const bw = spec.width - spec.margin - bx; // 576
+		let lastLegendBottom = y0;
+		scopes.forEach((sc, i) => {
+			const rows = langMixRows(sc.langs);
+			const mb = delay + i * 0.14;
+			const barY = y0 + i * 40;
+			const barH = sc.primary ? 12 : 10;
+			s += bandText(spec, 'kicker', m, barY + barH - 1, sc.primary ? T.fg : T.faint, sc.label, {
+				anim: motion ? { role: 'rise', delay: Math.max(0, mb - 0.04) } : undefined,
+			});
+			s += langScopeBar(spec, bx, barY, bw, barH, rows, T, motion, mb, sc.primary);
+			const leg = langLegend(spec, bx, barY + barH + 15, bw, rows, T, motion, mb);
+			s += leg.svg;
+			lastLegendBottom = Math.max(lastLegendBottom, leg.bottom);
+		});
+		// Clear vertical separation below last legend row (never
+		// overlapping PARTICIPATED's TypeScript swatch/label, §29.15)
+		const footY = snap(spec, lastLegendBottom + 16);
+		s += bandText(spec, 'caption', m, footY, T.faint, FOOTER, {
+			anim: motion ? { role: 'fade', delay: delay + 0.65 } : undefined,
+		});
+		return { svg: s, bottom: snap(spec, footY + 4) };
+	}
+
+	// mobile re-grid — primary ALL REPOS slightly emphasized, 2-col
+	// aligned legend beneath each full-width bar
+	let lastLegendBottom = y0;
+	scopes.forEach((sc, i) => {
+		const rows = langMixRows(sc.langs);
+		const mb = delay + i * 0.14;
+		const labelY = y0 + 8 + i * 64;
+		const barY = labelY + 5;
+		const barH = sc.primary ? 11 : 9;
+		s += bandText(spec, 'kicker', m, labelY, sc.primary ? T.fg : T.faint, sc.label, {
+			anim: motion ? { role: 'rise', delay: Math.max(0, mb - 0.04) } : undefined,
+		});
+		const bw = contentWidth(spec);
+		s += langScopeBar(spec, m, barY, bw, barH, rows, T, motion, mb, sc.primary);
+		const leg = langLegendMobile(spec, m, barY + barH + 14, bw, rows, T, motion, mb);
+		s += leg.svg;
+		lastLegendBottom = Math.max(lastLegendBottom, leg.bottom);
+	});
+	const footY = snap(spec, lastLegendBottom + 6);
+	s += bandText(spec, 'caption', m, footY, T.faint, FOOTER, {
+		anim: motion ? { role: 'fade', delay: delay + 0.65 } : undefined,
+	});
+	return { svg: s, bottom: snap(spec, footY + 4) };
+}
+
+/** TOP LANGUAGES — repo language composition (bytes) per scope.
+ * Never the owner's personal change volume — the scope labels and
+ * the footer caption keep that meaning explicit (contract §3.2). */
 export function renderTopLangsSvg(model: StatsSurfaceModel, opts: { grid?: boolean } = {}): string {
 	const spec = canvasSpec(model.mobile);
-	const { T } = skinFor(model.theme);
-	const m = spec.margin;
-	const w = contentWidth(spec);
-	const y = SPACE.s6;
-	const langs = model.stats.topLangs;
-	const participated = model.stats.participatedLangs;
-	const combined = model.stats.combinedLangs;
-	const ownedOk = langs !== null && langs.length > 0;
-	const partOk = participated !== null && participated.length > 0;
-	const combOk = combined !== null && combined.length > 0;
-	interface Scope {
-		readonly label: string;
-		readonly icon: string;
-		readonly langs: readonly BandLang[];
-		readonly hero: boolean;
-	}
-	const scopes: Scope[] = [];
-	if (combOk && ownedOk && partOk) {
-		scopes.push({ label: 'ALL REPOS', icon: 'layers', langs: combined ?? [], hero: true });
-	}
-	if (ownedOk)
-		scopes.push({ label: 'OWNED REPOS', icon: 'folder', langs: langs ?? [], hero: false });
-	if (partOk)
-		scopes.push({
-			label: 'PARTICIPATED REPOS',
-			icon: 'git-fork',
-			langs: participated ?? [],
-			hero: false,
-		});
-
-	let s = '';
-	let bottom: number;
-	if (scopes.length === 0) {
-		s += bandText(spec, 'body', m, snap(spec, y + 20), T.faint, 'language data unavailable', {
-			anim: { role: 'fade', delay: 0.1 },
-		});
-		bottom = snap(spec, y + 36);
-	} else if (spec.mobile && scopes.length > 1) {
-		// 400px re-grid: the combined mix (when measured) takes the
-		// full width as the hero block; the scope pair splits the row
-		// beneath it. A lone scope falls through to the column layout.
-		const hero = scopes.find((sc) => sc.hero);
-		const rest = scopes.filter((sc) => !sc.hero);
-		let cy = y;
-		if (hero) {
-			const block = langScopeBlock(
-				spec,
-				m,
-				cy,
-				w,
-				hero.label,
-				hero.icon,
-				hero.langs,
-				T,
-				0.05,
-				'pairs',
-			);
-			s += block.svg;
-			cy = block.bottom + SPACE.s4;
-		}
-		if (rest.length === 1) {
-			const block = langScopeBlock(
-				spec,
-				m,
-				cy,
-				w,
-				rest[0].label,
-				rest[0].icon,
-				rest[0].langs,
-				T,
-				0.55,
-				'row',
-			);
-			s += block.svg;
-			bottom = block.bottom;
-		} else {
-			const gap = spec.gutter;
-			const colW = (w - gap) / 2;
-			let pairBottom = cy;
-			rest.forEach((sc, i) => {
-				const block = langScopeBlock(
-					spec,
-					m + i * (colW + gap),
-					cy,
-					colW,
-					sc.label,
-					sc.icon,
-					sc.langs,
-					T,
-					0.55 + i * 0.15,
-					'col',
-				);
-				s += block.svg;
-				pairBottom = Math.max(pairBottom, block.bottom);
-			});
-			bottom = pairBottom;
-		}
-	} else {
-		// desktop (and single-scope mobile): even columns; hairline
-		// dividers keep the scopes visually separate
-		const n = scopes.length;
-		const gap = spec.gutter;
-		const colW = (w - gap * (n - 1)) / n;
-		// a lone full-width column gets the horizontal ranked row —
-		// vertical rows would strand half the canvas empty
-		const flow = n === 1;
-		const blocks = scopes.map((sc, i) => ({
-			cx: m + i * (colW + gap),
-			...langScopeBlock(
-				spec,
-				m + i * (colW + gap),
-				y,
-				colW,
-				sc.label,
-				sc.icon,
-				sc.langs,
-				T,
-				0.05 + i * 0.12,
-				flow ? 'row' : 'col',
-			),
-		}));
-		const pairBottom = Math.max(...blocks.map((b) => b.bottom));
-		scopes.forEach((sc, i) => {
-			if (i > 0) {
-				const dx = blocks[i].cx - gap / 2;
-				s += `<line x1="${dx.toFixed(1)}" y1="${y}" x2="${dx.toFixed(1)}" y2="${pairBottom}" stroke="${T.line}" opacity="0.6"${motionAttrs({ role: 'fade', delay: 0.2 + i * 0.1 })}/>`;
-			}
-			s += blocks[i].svg;
-		});
-		bottom = pairBottom;
-	}
-	return statsSurfaceShell(model, s, bottom, opts);
+	const skin = skinFor(model.theme);
+	const body = langsBody(spec, SPACE.s4, model.stats, skin.T, true, 0.04);
+	return statsSurfaceShell(model, body.svg, body.bottom, opts);
 }
 
-// ---- Band 2 ----
+// ---- activity-map — proposal L 「GAUGE」 output records + pulse ----
 
-/** Feed verb → past-tense display word. Every GitHub event type the
- * public-events feed can carry maps to a human word — the raw
- * `*Event` name is an API internal and must never reach the SVG
- * (Issue #1286 review: `IssuesEvent` was the most common real type
- * and printed verbatim). */
+/** Feed verb → past-tense display word (Issue #1286: the raw
+ * `*Event` API name must never reach the SVG). */
 const EVENT_VERB: Record<string, string> = {
 	PushEvent: 'pushed',
 	PullRequestEvent: 'PR',
@@ -1893,67 +2006,19 @@ const EVENT_NOUN: Record<string, string> = {
 	ForkEvent: 'forks',
 };
 
-/** Unknown event types degrade to a generic word, never the raw
- * API type name. */
 const EVENT_FALLBACK_VERB = 'activity';
 const EVENT_FALLBACK_NOUN = 'activities';
 
 /** Absolute JST stamp for one event — a static SVG must never print
  * relative ages that silently rot after the observation instant. */
-function jstDayKey(iso: string): string {
-	const d = new Date(iso);
-	if (Number.isNaN(d.getTime())) return '';
-	const parts = new Intl.DateTimeFormat('en-US', {
-		timeZone: 'Asia/Tokyo',
-		year: 'numeric',
-		month: '2-digit',
-		day: '2-digit',
-	}).formatToParts(d);
-	const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
-	return `${get('year')}-${get('month')}-${get('day')}`;
-}
-
 function eventStamp(at: string): string {
-	// absolute stamp with date — 'Nov 24 02:46'. A bare '02:46' reads
-	// as a duration; the date makes every event unambiguously placed.
-	// Still absolute — a static SVG never prints relative ages.
 	if (!at) return 'unknown time';
 	return observedJst(at).replace(' JST', '').replace(' · ', ' ');
 }
 
-/** Recent public activity as a compact notification-style list —
- * repo · verb glyph · verb · absolute JST stamp, all inline so the
- * eye never crosses a blank chasm. Consecutive same-repo/same-type
- * events collapse into one row ('2 pushes'). Honest about the
- * window and never invents a timeline the data doesn't support. */
-function renderRecentActivity(
-	spec: CanvasSpec,
-	x: number,
-	y: number,
-	w: number,
-	model: Band2Model,
-	T: Theme,
-	compact: boolean,
-	motion = false,
-): { svg: string; bottom: number } {
-	const TT = typeTable(spec);
-	const { typeColor } = skinFor(model.theme);
-	let s = '';
-	if (model.feed72.length === 0) {
-		s += bandText(
-			spec,
-			'body',
-			x,
-			snap(spec, y + 20),
-			T.faint,
-			'no public events in the last 72h',
-			{
-				anim: motion ? { role: 'fade', delay: 0.1 } : undefined,
-			},
-		);
-		return { svg: s, bottom: snap(spec, y + 32) };
-	}
-	// collapse consecutive runs of the same repo + event type
+/** Collapse the feed's consecutive same-repo/same-type runs into
+ * ledger rows ('2 pushes'). */
+function eventRuns(model: Band2Model): { repo: string; type: string; at: string; count: number }[] {
 	const runs: { repo: string; type: string; at: string; count: number }[] = [];
 	for (const e of model.feed72) {
 		const repo = e.repoId.replace(/^rebuildup\//, '');
@@ -1964,417 +2029,364 @@ function renderRecentActivity(
 			runs.push({ repo, type: e.type, at: e.at, count: 1 });
 		}
 	}
-	// mobile shows one fewer ledger row — the pulse above already
-	// carries the window's shape, and '+N more' keeps the count honest
-	const maxRows = compact ? (spec.mobile ? 3 : 4) : 6;
-	const rowH = 22;
+	return runs;
+}
+
+/** The 72h pulse buckets — 24 × 3h cells ending at the snapshot's
+ * own observation instant (never render-now). Index 0 is the oldest
+ * ('72h ago'), index 23 the newest ('now'). */
+function pulseBuckets(model: Band2Model): readonly number[] {
+	const counts = new Array<number>(24).fill(0);
+	for (const e of model.feed72) {
+		const ageH = (model.axisNowMs - Date.parse(e.at)) / 3600e3;
+		if (!Number.isFinite(ageH)) continue;
+		const clamped = Math.min(72, Math.max(0, ageH));
+		const idx = Math.min(23, Math.max(0, Math.floor((72 - clamped) / 3)));
+		counts[idx] += 1;
+	}
+	return counts;
+}
+
+/** LAST 72 HOURS pulse — 24 bucket bars on a baseline; zero buckets
+ * draw a faint stub so silence reads as silence, the peak bucket
+ * carries an orange dot (the module's own header names the peak). */
+function pulseStrip(
+	ctx: GaugeCtx,
+	x: number,
+	plotY: number,
+	w: number,
+	model: Band2Model,
+): { svg: string; bottom: number } {
+	const { spec, T, skin, motion } = ctx;
+	const mobile = spec.mobile;
+	const buckets = pulseBuckets(model);
+	const peak = Math.max(0, ...buckets);
+	const maxH = mobile ? 30 : 44;
+	const baseY = snap(spec, plotY + (mobile ? 30 : 48));
+	const pitch = w / 24;
+	let s = '';
+	buckets.forEach((c, i) => {
+		const bx = x + i * pitch + (mobile ? 0.5 : 1);
+		const bw = pitch - (mobile ? 1 : 2);
+		if (c === 0) {
+			s += `<rect x="${bx.toFixed(1)}" y="${(baseY - 2).toFixed(1)}" width="${bw.toFixed(1)}" height="2" rx="1" fill="${T.faint}" opacity="0.45"${mAttr(motion, 'fade', 0.6 + i * 0.004)}/>`;
+			return;
+		}
+		const h = Math.max(4, maxH * (c / peak));
+		const op = (0.34 + 0.6 * (c / peak)).toFixed(3);
+		s += `<rect x="${bx.toFixed(1)}" y="${(baseY - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="${skin.sem('accent')}" opacity="${op}"${mAttr(motion, 'drawy', 0.6 + Math.min(0.22, i * 0.009))}/>`;
+	});
+	s += `<line x1="${x}" y1="${baseY}" x2="${x + w}" y2="${baseY}" stroke="${T.faint}" opacity="0.7"${mAttr(motion, 'fade', 0.58)}/>`;
+	if (peak > 0) {
+		const pi = buckets.indexOf(peak);
+		const px = x + pi * pitch + pitch / 2;
+		const py = baseY - maxH - 5;
+		const pr = mobile ? 2.5 : 3;
+		if (motion) {
+			s += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${pr}" fill="none" stroke="${skin.sem('orange')}" stroke-width="1.6" opacity="0"${ambientAttrs('halo', 1.8)}/>`;
+		}
+		s += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${pr}" fill="${skin.sem('orange')}"${mAttr(motion, 'pop', 0.86)}/>`;
+	}
+	const axisY = baseY + (mobile ? 14 : 15);
+	s += bandText(spec, 'caption', x, axisY, T.faint, '72h ago', {
+		anim: motion ? { role: 'fade', delay: 0.72 } : undefined,
+	});
+	s += bandText(spec, 'caption', x + w, axisY, T.faint, 'now', {
+		anchor: 'end',
+		anim: motion ? { role: 'fade', delay: 0.72 } : undefined,
+	});
+	// True bottom clears the '72h ago' / 'now' descenders on both
+	// canvases so the mobile hairline can never slice RECENT EVENTS.
+	return { svg: s, bottom: snap(spec, axisY + (mobile ? 4 : 6)) };
+}
+
+/** RECENT EVENTS ledger — collapsed runs with semantic 12px
+ * event-type icons (colored mark, neutral ink verb per P2/C6),
+ * repo name, and tabular absolute JST stamp. */
+function eventsLedger(
+	ctx: GaugeCtx,
+	x: number,
+	headY: number,
+	w: number,
+	model: Band2Model,
+): { svg: string; bottom: number } {
+	const { spec, T, skin, motion } = ctx;
+	const TT = typeTable(spec);
+	const mobile = spec.mobile;
+	if (model.feed72.length === 0) {
+		return {
+			svg: bandText(
+				spec,
+				'body',
+				x,
+				snap(spec, headY + 20),
+				T.faint,
+				'no public events in the last 72h',
+				{
+					anim: motion ? { role: 'fade', delay: 0.1 } : undefined,
+				},
+			),
+			bottom: snap(spec, headY + 32),
+		};
+	}
+	const runs = eventRuns(model);
+	const maxRows = mobile ? 4 : 5;
 	const shown = runs.slice(0, maxRows);
-	const firstBaseline = snap(spec, y + 24);
-	// one column on every canvas — a second packed column was the
-	// source of the desktop collisions; the stamp gets its own
-	// right-aligned column so repo names truncate instead of pushing
-	// the timestamp off the canvas edge
-	const stampW = 104;
+	const pitch = mobile ? 16 : 20;
+	const firstBaseline = snap(spec, headY + (mobile ? 16 : 20));
+	let s = '';
 	shown.forEach((r, i) => {
-		const ry = firstBaseline + i * rowH;
-		// §27.7 activity-map: each event row `rise`s on the 0.06s row
-		// stagger, starting after the module head + pulse draw beats
-		const rowAnim = motion ? { role: 'rise' as const, delay: 0.8 + i * 0.06 } : undefined;
-		let row = '';
-		row += eventGlyph(r.type, x + 6, iconCenterY(ry, TT.data.size), ICON.sm - 2, typeColor(r.type));
+		const ry = firstBaseline + i * pitch;
+		const a = motion ? { role: 'rise' as const, delay: 0.64 + i * 0.05 } : undefined;
 		const verb =
 			r.count > 1
 				? `${r.count} ${EVENT_NOUN[r.type] ?? EVENT_FALLBACK_NOUN}`
 				: (EVENT_VERB[r.type] ?? EVENT_FALLBACK_VERB);
-		// repo owns the strong role — events are the band's readable
-		// payload, so nothing here sits below the legibility floor
-		const verbTxt = ` · ${verb}`;
-		const verbW = flowWidth(verbTxt, TT.label.size);
-		const repo = truncate(r.repo, w - stampW - 24 - verbW - 8, TT.strong.size);
-		// §28: the verb takes the event type's own hue — the same
-		// color language the 72h pulse bars and glyphs use, so a
-		// '· PR' reads purple in the ledger exactly as it did in
-		// the histogram. Repo stays foreground-strong: who/what is
-		// the payload, the verb is its type tag.
-		row += `<text x="${x + 20}" y="${ry}" xml:space="preserve"><tspan font-family="${FONT}" font-size="${TT.strong.size}" font-weight="${TT.strong.weight}" fill="${T.fg}">${esc(repo)}</tspan><tspan font-family="${FONT}" font-size="${TT.label.size}" fill="${typeColor(r.type)}">${esc(verbTxt)}</tspan></text>`;
+		const stampW = mobile ? 104 : 96;
+		const verbX = x + 17;
+		const repoX = x + (mobile ? 104 : 102);
+		let row = iconGlyph(
+			eventIconName(r.type),
+			x,
+			iconCenterY(ry, TT.label.size),
+			ICON.xs,
+			skin.typeColor(r.type),
+		);
+		row += bandText(spec, 'label', verbX, ry, T.fg, verb, { weight: 600, tabular: true });
+		row += bandText(
+			spec,
+			'label',
+			repoX,
+			ry,
+			T.muted,
+			truncate(r.repo, x + w - stampW - SPACE.s2 - repoX, TT.label.size),
+			{ weight: 400 },
+		);
 		row += bandText(spec, 'caption', x + w, ry, T.faint, eventStamp(r.at), {
 			anchor: 'end',
-			mono: true,
+			tabular: true,
 		});
-		s += rowAnim ? motionGroup(rowAnim, row) : row;
+		s += a ? motionGroup(a, row) : row;
 	});
 	const shownEvents = shown.reduce((a, r) => a + r.count, 0);
 	const remaining = model.feed72.length - shownEvents;
-	const lastBaseline = firstBaseline + (shown.length - 1) * rowH;
+	const lastBaseline = firstBaseline + (shown.length - 1) * pitch;
+	let bottom = lastBaseline + 6;
 	if (remaining > 0) {
-		s += bandText(spec, 'caption', x, lastBaseline + rowH, T.faint, `+${remaining} more`, {
-			anim: motion ? { role: 'fade', delay: 0.8 + shown.length * 0.06 } : undefined,
+		const moreY = lastBaseline + pitch;
+		s += bandText(spec, 'caption', x + 17, moreY, T.muted, `+${remaining} more in window`, {
+			tabular: true,
+			anim: motion ? { role: 'fade', delay: 0.64 + shown.length * 0.05 } : undefined,
 		});
+		bottom = moreY + 6;
 	}
-	return {
-		svg: s,
-		bottom: snap(spec, lastBaseline + (remaining > 0 ? rowH : 0) + SPACE.s4),
-	};
+	return { svg: s, bottom: snap(spec, bottom) };
 }
 
-/** Aggregate rows (`dim`) — rollup buckets rendered as quiet caption
- * lines on the same columns as the named rows, never sharing the
- * named-repo bar scale. */
-function dimRows(rows: readonly BandRepoRow[]): readonly BandRepoRow[] {
-	return rows.filter((r) => r.dim);
-}
-
-/** Tallest single-hour bucket in the 72h window — the pulse caption
- * quotes it so spike height is never a guessing game. */
-function pulsePeak(model: Band2Model): number {
-	const counts = new Array<number>(72).fill(0);
-	for (const e of model.feed72) {
-		const h = Math.floor((model.axisNowMs - Date.parse(e.at)) / 3600e3);
-		const hh = Math.min(71, Math.max(0, h));
-		counts[71 - hh] += 1;
-	}
-	return Math.max(0, ...counts);
-}
-
-/**
- * 72-hour activity pulse — a GitHub-pulse-style histogram bucketed
- * per hour against the snapshot's own observation instant (never
- * render-now). Buckets carrying a PR event tint purple; everything
- * else accent. Zero hours draw nothing — the baseline alone shows
- * the window, so silence reads as silence.
- */
-function renderPulse72(
-	spec: CanvasSpec,
-	x: number,
-	y: number,
-	w: number,
+/** Repo output records — name + proportional commit meter on a
+ * track + bound tabular '{n} commits' / '{n} PRs' phrases; private
+ * aggregate carries a subtle lock glyph for immediate visual
+ * recognition. Unmeasured counts render 'commits —' / 'PRs —'. */
+function repoRowsBody(
+	ctx: GaugeCtx,
+	firstRy: number,
 	model: Band2Model,
-	T: Theme,
-	sem: (k: string) => string,
-	motion = false,
-): { svg: string; bottom: number; peak: number } {
-	// mobile re-grid runs the strip 8px shorter — the 72h window is
-	// already narrow on 400px and the saved row feeds the events list
-	const stripH = spec.mobile ? 48 : 56;
-	const stripTop = snap(spec, y + 22);
-	const baselineY = stripTop + stripH;
-	const counts = new Array<number>(72).fill(0);
-	const hasPR = new Array<boolean>(72).fill(false);
-	for (const e of model.feed72) {
-		const h = Math.floor((model.axisNowMs - Date.parse(e.at)) / 3600e3);
-		// left edge = 72h ago, right edge = observed now: bucket index
-		// counts BACK from the right edge so recent activity lands on
-		// the "observed" side
-		const hh = Math.min(71, Math.max(0, h));
-		const idx = 71 - hh;
-		counts[idx] += 1;
-		if (e.type.includes('PullRequest')) hasPR[idx] = true;
-	}
-	const peak = Math.max(0, ...counts);
-	const pitch = w / 72;
-	const barW = Math.min(10, pitch * 0.8);
-	let s = `<line x1="${x}" y1="${baselineY}" x2="${x + w}" y2="${baselineY}" stroke="${T.line}"${motion ? motionAttrs({ role: 'fade', delay: 0.66 }) : ''}/>`;
-	// whisper guide at the peak bar top — the caption quotes the value,
-	// the line gives the height a referent
-	if (peak > 0) {
-		const peakY = baselineY - Math.min(stripH - 6, 6 + peak * 6);
-		s += `<line x1="${x}" y1="${peakY.toFixed(1)}" x2="${x + w}" y2="${peakY.toFixed(1)}" stroke="${T.faint}" stroke-dasharray="2 5" opacity="0.5"${motion ? motionAttrs({ role: 'fade', delay: 0.7 }) : ''}/>`;
-	}
-	// JST day boundaries inside the window — faint ticks so quiet
-	// stretches read as dated silence, not a broken chart
-	const winStart = model.axisNowMs - 72 * 3600e3;
-	const seen = new Set<number>();
-	for (let k = 0; k <= 3; k++) {
-		const probe = winStart + k * 24 * 3600e3;
-		const key = jstDayKey(new Date(probe).toISOString());
-		const [yy, mm, dd] = key.split('-').map(Number);
-		const midnightJst = Date.UTC(yy, mm - 1, dd) - 9 * 3600e3;
-		if (midnightJst <= winStart || midnightJst >= model.axisNowMs || seen.has(midnightJst)) {
-			continue;
-		}
-		seen.add(midnightJst);
-		const frac = (model.axisNowMs - midnightJst) / (72 * 3600e3);
-		const tx = x + w * (1 - frac);
-		// suppress tick AND label inside an endpoint label's
-		// footprint — an unlabelled midnight tick sitting on top of
-		// '09:00 JST' reads as marking the wrong hour
-		if (tx - x < 96 || x + w - tx < 92) continue;
-		// §28: the same JST-midnight x also carries a whisper vertical
-		// through the plot — the histogram gains a calendar grid, so a
-		// quiet stretch reads as a dated day boundary, not missing data.
-		// Drawn before the bars so real counts always sit on top.
-		s += `<line x1="${tx.toFixed(1)}" y1="${stripTop}" x2="${tx.toFixed(1)}" y2="${baselineY}" stroke="${T.faint}" opacity="0.18"/>`;
-		// ticks hang BELOW the axis rule — inside the plot they read
-		// as 1-event bars competing with real data
-		s += `<line x1="${tx.toFixed(1)}" y1="${baselineY}" x2="${tx.toFixed(1)}" y2="${baselineY + 5}" stroke="${T.faint}" opacity="0.55"/>`;
-		const label = new Intl.DateTimeFormat('en-US', {
-			timeZone: 'Asia/Tokyo',
-			month: 'short',
-			day: 'numeric',
-		}).format(new Date(midnightJst));
-		s += bandText(spec, 'caption', tx, snap(spec, baselineY + 17), T.faint, label, {
-			anchor: 'middle',
-		});
-	}
-	counts.forEach((c, i) => {
-		if (c === 0) return;
-		const bh = Math.min(stripH - 8, 8 + c * 7);
-		const bx = x + i * pitch + (pitch - barW) / 2;
-		const col = hasPR[i] ? sem('purple') : sem('accent');
-		// one solid bar per hour — the earlier two-tone stem/cap read
-		// as a stacked or range encoding, not a single count.
-		// §27.7: bars `drawy` (scaleY from the baseline) left→right on
-		// a capped micro-stagger so the 72h window plots in order
-		// without exceeding the 1.8s budget
-		const barAnim = motion
-			? motionAttrs({ role: 'drawy', delay: 0.68 + Math.min(0.24, i * 0.004) })
-			: '';
-		s += `<rect x="${bx.toFixed(1)}" y="${(baselineY - bh).toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="${col}" opacity="0.9"${barAnim}/>`;
-	});
-	s += bandText(spec, 'caption', x, snap(spec, baselineY + 17), T.faint, '72h ago', {
-		anim: motion ? { role: 'fade', delay: 0.78 } : undefined,
-	});
-	// the header already carries the full observed stamp — the axis
-	// endpoint only needs the clock time
-	const rightStamp = model.observedAt
-		? (observedJst(model.observedAt).split(' · ')[1] ?? 'observed')
-		: 'observed';
-	s += bandText(spec, 'caption', x + w, snap(spec, baselineY + 17), T.faint, rightStamp, {
-		anchor: 'end',
-		anim: motion ? { role: 'fade', delay: 0.78 } : undefined,
-	});
-	return { svg: s, bottom: snap(spec, baselineY + 22), peak };
-}
-
-/**
- * Repo output as a real table: named repos own fixed grid columns —
- * name, proportional 30-day commit bar, exact commit count, PR
- * glyph + count — with the units carried once by the column headers
- * instead of repeated inside every cell. Unmeasured counts render
- * `—`, never a fake zero.
- */
-/**
- * PR count cell — the licensed `pr` glyph carries the unit so the
- * number never needs a 'PRs' label repeated per row. Right-aligned
- * at the column edge; unmeasured renders `—` with no glyph (an
- * absent upstream is not a zero).
- */
-function prCount(
-	spec: CanvasSpec,
-	right: number,
-	ry: number,
-	prs: number | null,
-	TT: ReturnType<typeof typeTable>,
-	T: Theme,
-	/** aggregate rows dim the WHOLE cell — a muted label beside a
-	 * full-contrast count made rollups shout louder than named repos */
-	dim = false,
-): string {
-	const numFill = dim ? T.faint : T.fg;
-	if (prs === null) {
-		return bandText(spec, 'data', right, ry, T.faint, '—', { anchor: 'end', mono: true });
-	}
-	const num = countLabel(prs);
-	// conservative advance for the glyph offset — mono digits run
-	// ~0.6em; overshooting left only widens the gap, never overlaps
-	const numW = num.length * TT.data.size * 0.62;
-	const glyphX = right - numW - 4 - 11;
-	let s = lucide('pr', glyphX + 5.5, iconCenterY(ry, TT.data.size), 11, T.faint);
-	s += bandText(spec, 'data', right, ry, numFill, num, { anchor: 'end', mono: true });
-	return s;
-}
-
-/** Commit count cell — the `commit` glyph carries the unit exactly
- * like the PR glyph does, so neither count needs a repeated label. */
-function commitCount(
-	spec: CanvasSpec,
-	right: number,
-	ry: number,
-	commits: number | null,
-	TT: ReturnType<typeof typeTable>,
-	T: Theme,
-	dim = false,
-): string {
-	const numFill = dim ? T.faint : T.fg;
-	if (commits === null) {
-		return bandText(spec, 'data', right, ry, T.faint, '—', { anchor: 'end', mono: true });
-	}
-	const num = countLabel(commits);
-	const numW = num.length * TT.data.size * 0.62;
-	const glyphX = right - numW - 4 - 11;
-	let s = lucide('commit', glyphX + 5.5, iconCenterY(ry, TT.data.size), 11, T.faint);
-	s += bandText(spec, 'data', right, ry, numFill, num, { anchor: 'end', mono: true });
-	return s;
-}
-
-function renderRepoTable(
-	spec: CanvasSpec,
-	x: number,
-	y: number,
-	w: number,
-	model: Band2Model,
-	T: Theme,
-	sem: (k: string) => string,
-	compact: boolean,
-	motion = false,
 ): { svg: string; bottom: number } {
+	const { spec, T, skin, motion } = ctx;
 	const TT = typeTable(spec);
-	const named = model.rows.filter((r) => !r.dim);
-	// one shared scale across named AND aggregate rows — a private
-	// rollup that exceeds the biggest named repo still fits the bar
+	const m = spec.margin;
+	const mobile = spec.mobile;
 	const maxC = Math.max(
 		1,
 		...model.rows.filter((r) => r.commits !== null).map((r) => r.commits ?? 0),
 	);
-	// column right edges: desktop snaps to the grid — commits end at
-	// the column-10 edge so the two count columns sit one gutter
-	// apart instead of leaving an empty column between them; mobile
-	// snaps commits to the column-4 edge for the same reason
-	const commitsRight = compact ? gridRight(spec, 4, 1) : gridRight(spec, 10, 1);
-	const prsRight = spec.width - spec.margin;
-	const barX = gridX(spec, 3);
-	// the longest bar lands exactly on the column-9 right edge —
-	// bars are grid furniture, not free-floating marks
-	const barZoneW = gridRight(spec, 9, 1) - barX;
-	// mobile re-grid (proposal H): named rows are ONE line — name,
-	// meter, counts share a single baseline instead of a stacked
-	// two-line cell, which is what pushed RECENT EVENTS a screen down
-	const rowH = compact ? 26 : 24;
 	let s = '';
-	// no column-header row — the units live once in the Total/legend
-	// line below, so bare counts never repeat 'commits'/'PRs' per row
-	let ry = snap(spec, y + (compact ? 18 : 20));
-
-	// mobile meter sits on column 2 — the commits cell right-aligns
-	// at the column-4 edge and its glyph+number reaches ~60px left,
-	// so the track ends a gutter before that reach, never under it
-	const mobBarX = compact ? gridX(spec, 2) : barX;
-	const mobZoneW = compact ? commitsRight - 72 - mobBarX : 0;
-	const nameW = compact ? mobBarX - x - 8 : 160;
-	// mobile aggregate rows draw no meter, so their caption may use the
-	// freed bar zone — but must still clear the commit glyph+number cell
-	// (worst-case countLabel + glyph ≈ 96px left of commitsRight)
-	const dimNameW = compact ? commitsRight - x - 96 : nameW;
-	// §27.6/.7: repo rows `rise` on the 0.06s row stagger behind the
-	// module head; named and aggregate rows share one counter so the
-	// cascade never repeats a beat
-	let mOrder = 0;
-	const rowAnim = (): MotionAnim | undefined =>
-		motion ? { role: 'rise', delay: 0.15 + mOrder++ * 0.06 } : undefined;
-	let namedIndex = 0;
-	for (const r of named) {
-		const anim = rowAnim();
+	let ry = firstRy;
+	let ri = 0;
+	for (const r of model.rows) {
+		const a = motion ? { role: 'rise' as const, delay: 0.12 + ri * 0.05 } : undefined;
+		ri += 1;
 		let row = '';
-		// §28: hairline between named rows — the table reads as a ruled
-		// ledger instead of floating text+bar pairs. Placed in the air
-		// gap between the previous row's lowest mark and this row's
-		// bar/name top (desktop baseline pitch 24 → sep at ry-15;
-		// mobile two-line pitch 36 → sep at ry-17). Aggregate rollups
-		// stay unruled — they are a footnote block, not table rows.
-		if (namedIndex > 0) {
-			const sepY = ry - (compact ? 13 : 15);
-			s += `<line x1="${x}" y1="${sepY}" x2="${x + w}" y2="${sepY}" stroke="${T.line}" opacity="0.7"/>`;
-		}
-		namedIndex += 1;
-		if (compact) {
-			// single-line mobile row (proposal H): name, meter and both
-			// count cells share the baseline — the meter zone runs
-			// name-edge -> commits column edge like the desktop bar
-			row += `<text x="${x}" y="${ry}" font-family="${FONT}" font-size="${TT.data.size}" font-weight="600" fill="${T.fg}">${esc(truncate(r.name, nameW, TT.data.size))}</text>`;
+		const isPrivate = r.dim && r.name === 'Private repos';
+		if (!mobile) {
+			// Shared x=200 bar left axis with top-langs (m=24, +176=200)
+			const nameX = isPrivate ? m + 16 : m;
+			const nameW = 176 - SPACE.s4 - (isPrivate ? 16 : 0);
+			const barX = m + 176;
+			const barW = 350;
+			const prsEnd = m + 640;
+			const commitsEnd = spec.width - spec.margin;
+			const nameBaseline = ry + 5;
+			if (isPrivate) {
+				row += iconGlyph('lock', m, iconCenterY(nameBaseline, TT.body.size), ICON.xs, T.muted);
+			}
+			row += bandText(
+				spec,
+				'body',
+				nameX,
+				nameBaseline,
+				r.dim ? T.muted : T.fg,
+				truncate(r.name, nameW, TT.body.size),
+				{ weight: r.dim ? 500 : 600 },
+			);
 			if (r.commits !== null) {
-				row += `<rect x="${mobBarX}" y="${ry - 8}" width="${mobZoneW}" height="6" rx="3" fill="${T.line}" opacity="0.4"/>`;
-				if ((r.commits ?? 0) > 0) {
-					const bw = mobZoneW * ((r.commits ?? 0) / maxC);
-					row += `<rect x="${mobBarX}" y="${ry - 8}" width="${Math.max(3, bw)}" height="6" rx="3" fill="${sem('accent')}" opacity="0.9"/>`;
+				const by = ry - 10;
+				const bh = 12;
+				row += `<rect x="${barX}" y="${by}" width="${barW}" height="${bh}" rx="6" fill="${T.track}"/>`;
+				if (r.commits > 0) {
+					const bw = barW * (r.commits / maxC);
+					// Named repos wear accent blue; aggregate rollup rows
+					// (`Other public`, `Private repos`) keep exact honest
+					// scale in neutral slate so the catch-all bucket never
+					// visually upstages named projects.
+					const fill = r.dim ? T.muted : skin.sem('accent');
+					const op = r.dim ? '0.45' : (0.34 + 0.6 * (bw / barW)).toFixed(3);
+					const fw = Math.max(2, bw);
+					row += `<rect x="${barX}" y="${by}" width="${fw.toFixed(1)}" height="${bh}" rx="6" fill="${fill}" opacity="${op}"${mAttr(motion, 'drawx', 0.12 + ri * 0.05 + 0.04)}/>`;
+					if (motion && ri === 1 && !r.dim && fw >= 24) {
+						const sheenOp = T.bg === '#ffffff' ? '0.38' : '0.26';
+						const sheenW = Math.min(72, Math.max(32, Math.round(fw * 0.2)));
+						row += `<clipPath id="act-top-f"><rect x="${barX}" y="${by}" width="${fw.toFixed(1)}" height="${bh}" rx="6"/></clipPath>`;
+						row += `<g clip-path="url(#act-top-f)"><rect x="${barX}" y="${by}" width="${sheenW}" height="${bh}" fill="url(#gp-sheen-grad)" opacity="0"${ambientAttrs('sheen', 2.0, `--gp-sheen-to:${Math.round(fw + 24)}px;--gp-sheen-op:${sheenOp}`)}/></g>`;
+					}
 				}
 			}
-			row += commitCount(spec, commitsRight, ry, r.commits, TT, T);
-			row += prCount(spec, prsRight, ry, r.prs, TT, T);
-			ry += rowH;
+			const commitsTxt = r.commits === null ? 'commits —' : `${countLabel(r.commits)} commits`;
+			row += bandText(
+				spec,
+				'strong',
+				commitsEnd,
+				nameBaseline,
+				r.commits === null ? T.faint : T.fg,
+				commitsTxt,
+				{
+					anchor: 'end',
+					tabular: true,
+				},
+			);
+			row += bandText(
+				spec,
+				'label',
+				prsEnd,
+				nameBaseline,
+				T.faint,
+				r.prs === null ? 'PRs —' : `${countLabel(r.prs)} PRs`,
+				{ anchor: 'end', weight: 500, tabular: true },
+			);
+			ry += 30;
 		} else {
-			row += `<text x="${x}" y="${ry}" font-family="${FONT}" font-size="${TT.data.size}" font-weight="600" fill="${T.fg}">${esc(truncate(r.name, nameW, TT.data.size))}</text>`;
+			// Mobile 2-line repo record: tight 4px intra-row gap (title ->
+			// bar) vs 10px inter-row gap (bar -> next title) for clear
+			// Gestalt grouping; PRs shares the exact right margin axis
+			// with commits (`anchor="end"`).
+			const rightEdge = spec.width - spec.margin;
+			const commitsTxt = r.commits === null ? 'commits —' : `${countLabel(r.commits)} commits`;
+			const nameX = isPrivate ? m + 16 : m;
+			const nameW = rightEdge - nameX - flowWidth(commitsTxt, TT.label.size) - SPACE.s4;
+			if (isPrivate) {
+				row += iconGlyph('lock', m, iconCenterY(ry, TT.body.size), ICON.xs, T.muted);
+			}
+			row += bandText(
+				spec,
+				'body',
+				nameX,
+				ry,
+				r.dim ? T.muted : T.fg,
+				truncate(r.name, nameW, TT.body.size),
+				{ weight: r.dim ? 500 : 600 },
+			);
+			row += bandText(
+				spec,
+				'label',
+				rightEdge,
+				ry,
+				r.commits === null ? T.faint : T.fg,
+				commitsTxt,
+				{
+					anchor: 'end',
+					weight: 700,
+					tabular: true,
+				},
+			);
+			const barY = ry + 6;
 			if (r.commits !== null) {
-				row += `<rect x="${barX}" y="${ry - 11}" width="${barZoneW}" height="8" rx="4" fill="${T.line}" opacity="0.35"/>`;
-				if ((r.commits ?? 0) > 0) {
-					const bw = barZoneW * ((r.commits ?? 0) / maxC);
-					row += `<rect x="${barX}" y="${ry - 11}" width="${Math.max(3, bw)}" height="8" rx="4" fill="${sem('accent')}"/>`;
+				const mw = 276;
+				row += `<rect x="${m}" y="${barY}" width="${mw}" height="7" rx="3.5" fill="${T.track}"/>`;
+				if (r.commits > 0) {
+					const bw = mw * (r.commits / maxC);
+					const fill = r.dim ? T.muted : skin.sem('accent');
+					const op = r.dim ? '0.45' : (0.34 + 0.6 * (bw / mw)).toFixed(3);
+					const fw = Math.max(2, bw);
+					row += `<rect x="${m}" y="${barY}" width="${fw.toFixed(1)}" height="7" rx="3.5" fill="${fill}" opacity="${op}"${mAttr(motion, 'drawx', 0.12 + ri * 0.05 + 0.04)}/>`;
+					if (motion && ri === 1 && !r.dim && fw >= 24) {
+						const sheenOp = T.bg === '#ffffff' ? '0.38' : '0.26';
+						const sheenW = Math.min(60, Math.max(28, Math.round(fw * 0.22)));
+						row += `<clipPath id="act-top-f"><rect x="${m}" y="${barY}" width="${fw.toFixed(1)}" height="7" rx="3.5"/></clipPath>`;
+						row += `<g clip-path="url(#act-top-f)"><rect x="${m}" y="${barY}" width="${sheenW}" height="7" fill="url(#gp-sheen-grad)" opacity="0"${ambientAttrs('sheen', 2.0, `--gp-sheen-to:${Math.round(fw + 24)}px;--gp-sheen-op:${sheenOp}`)}/></g>`;
+					}
 				}
 			}
-			row += commitCount(spec, commitsRight, ry, r.commits, TT, T);
-			row += prCount(spec, prsRight, ry, r.prs, TT, T);
-			ry += rowH;
+			row += bandText(
+				spec,
+				'caption',
+				rightEdge,
+				ry + 16,
+				T.faint,
+				r.prs === null ? 'PRs —' : `${countLabel(r.prs)} PRs`,
+				{ anchor: 'end', weight: 500, tabular: true },
+			);
+			ry += 32;
 		}
-		s += anim ? motionGroup(anim, row) : row;
+		s += a ? motionGroup(a, row) : row;
 	}
 
-	// aggregate buckets on the same columns and the SAME bar scale —
-	// muted, so a rollup never competes with a named repo. On the
-	// mobile re-grid each bucket collapses to ONE caption line (no
-	// bar): the named rows already carry the meter metaphor, and two
-	// stacked rollup rows pushed RECENT EVENTS a full screen down.
-	let ay = ry + (compact ? 8 : 8);
-	for (const d of dimRows(model.rows)) {
-		const anim = rowAnim();
-		let row = '';
-		if (!compact && d.commits !== null) {
-			const zoneW = barZoneW;
-			const bx = barX;
-			const by = ay - 8;
-			const bh = 6;
-			row += `<rect x="${bx}" y="${by}" width="${zoneW}" height="${bh}" rx="${bh / 2}" fill="${T.line}" opacity="0.25"/>`;
-			if ((d.commits ?? 0) > 0) {
-				row += `<rect x="${bx}" y="${by}" width="${Math.max(3, zoneW * ((d.commits ?? 0) / maxC))}" height="${bh}" rx="${bh / 2}" fill="${sem('accent')}" opacity="0.45"/>`;
-			}
-		}
-		row += bandText(spec, 'caption', x, ay, T.faint, truncate(d.name, dimNameW, TT.caption.size));
-		row += commitCount(spec, commitsRight, ay, d.commits, TT, T, true);
-		row += prCount(spec, prsRight, ay, d.prs, TT, T, true);
-		s += anim ? motionGroup(anim, row) : row;
-		ay += compact ? 18 : 20;
-	}
-
-	let bottom = ay;
+	let bottom = ry;
 	if (model.repoCount > 0) {
-		// clear the last aggregate row before the total line's baseline —
-		// mobile keeps a tighter step than desktop's module air
-		bottom = snap(spec, ay + (compact ? 16 : 14));
-		s += bandText(
-			spec,
-			'strong',
-			x,
-			bottom,
-			T.muted,
-			`Total — ${countLabel(model.totalCommits)} commits · ${countLabel(model.totalPrs)} PRs · ${model.repoCount} active repos`,
-			{ anim: motion ? { role: 'fade', delay: 0.55 } : undefined },
-		);
-		const hasCommits = model.rows.some((r) => (r.commits ?? 0) > 0);
-		const legendTxt = `bar = commits · max ${countLabel(maxC)}`;
-		if (hasCommits && !compact) {
-			s += bandText(spec, 'caption', x + w, bottom, T.faint, legendTxt, {
-				anchor: 'end',
-				anim: motion ? { role: 'fade', delay: 0.58 } : undefined,
-			});
-		}
-		bottom += TT.strong.lh;
-		if (hasCommits && compact) {
-			// mobile has no room beside the long Total string — the bar
-			// key drops to its own caption line, funded by the tighter
-			// vitals→bar and aggregate→total air reclaimed in r2
-			const lg = snap(spec, bottom + SPACE.s1);
-			s += bandText(spec, 'caption', x, lg, T.faint, legendTxt, {
-				anim: motion ? { role: 'fade', delay: 0.58 } : undefined,
-			});
-			bottom = lg + TT.caption.lh;
+		const totalY = ry + (mobile ? 8 : 14);
+		const totalTxt = `Total — ${countLabel(model.totalCommits)} commits · ${countLabel(model.totalPrs)} PRs · ${model.repoCount} active repos`;
+		s += bandText(spec, mobile ? 'label' : 'strong', m, totalY, T.fg, totalTxt, {
+			weight: mobile ? 700 : undefined,
+			tabular: true,
+			anim: motion ? { role: 'fade', delay: 0.48 } : undefined,
+		});
+		if (!mobile) {
+			s += bandText(
+				spec,
+				'caption',
+				spec.width - spec.margin,
+				totalY,
+				T.faint,
+				`bar = commits · max ${countLabel(maxC)}`,
+				{
+					anchor: 'end',
+					tabular: true,
+					anim: motion ? { role: 'fade', delay: 0.5 } : undefined,
+				},
+			);
+			bottom = totalY + 8;
+		} else {
+			// Left-aligned directly under Total so the repo-chart scale
+			// note never stacks on top of LAST 72 HOURS's right-aligned
+			// bucket caption.
+			const scaleY = totalY + 15;
+			s += bandText(
+				spec,
+				'caption',
+				m,
+				scaleY,
+				T.faint,
+				`bar = commits · max ${countLabel(maxC)}`,
+				{
+					tabular: true,
+					anim: motion ? { role: 'fade', delay: 0.5 } : undefined,
+				},
+			);
+			bottom = scaleY + 4;
 		}
 	}
-	return { svg: s, bottom: snap(spec, bottom + SPACE.s2) };
+	return { svg: s, bottom: snap(spec, bottom) };
 }
 
-/**
- * Band 2 — "output": a titled repo table (30-day commits + PRs),
- * the 72-hour pulse histogram, then the recent-events list. All
- * modules share the band header anatomy and the grid.
- */
 function sourceWarn(model: Band2Model): string {
 	const bad = model.sourceStatus
 		? [model.sourceStatus.public, model.sourceStatus.private].filter((v) => v !== 'ok')
@@ -2382,227 +2394,148 @@ function sourceWarn(model: Band2Model): string {
 	return bad.length > 0 ? ` · source ${bad.join(' + ')} not ok` : '';
 }
 
-/** Head meta for the activity section — window + observation. On
+/** Head meta for the activity surface — window + observation. On
  * mobile the degraded-source warning is NOT appended (it would
- * overflow into the title); callers print it as its own caption. */
+ * overflow into the title). */
 export function activityHeadMeta(model: Band2Model, mobile: boolean): string {
 	return mobile
 		? `30d · ${observedJst(model.observedAt).replace(' · ', ' ')}`
 		: `last ${model.windowDays} days · observed ${observedJst(model.observedAt)}${sourceWarn(model)}`;
 }
 
-/**
- * Activity section as a reusable fragment — repo output table, then
- * the 72-hour pulse beside the recent-events list (side-by-side on
- * desktop, stacked on the mobile re-grid). `sectioned` tells the
- * drawer whether a section-level head ('GITHUB ACTIVITY') was
- * already drawn by the composer: standalone bands keep the
- * 'REPO OUTPUT' module head with the window meta; the composed
- * profile moves that meta onto the section head instead.
- */
-function drawActivityDesktop(
-	model: Band2Model,
-	y0: number,
-	sectioned: boolean,
-	motion = false,
-): { svg: string; bottom: number } {
-	const spec = canvasSpec(false);
-	const { T, sem } = skinFor(model.theme);
-	const m = spec.margin;
-	let s = '';
-	const y = y0;
-
-	if (!model.snapshotAvailable) {
-		s += bandText(
-			spec,
-			'body',
-			spec.width / 2,
-			snap(spec, y + 40),
-			T.faint,
-			'no activity snapshot — the sync pipeline has not published data',
-			{ anchor: 'middle', anim: motion ? { role: 'fade', delay: 0.1 } : undefined },
-		);
-		return { svg: s, bottom: snap(spec, y + 80) };
-	}
-
-	// REPO OUTPUT — named repos on fixed columns; aggregates footnoted.
-	// Standalone bands carry the window meta on this module's head;
-	// the composed profile already stated it on the section head.
-	let tableTop = y;
-	if (!sectioned) {
-		s += moduleHead(
-			spec,
-			m,
-			y,
-			'REPO OUTPUT',
-			activityHeadMeta(model, false),
-			T,
-			undefined,
-			motion ? { role: 'rise', delay: 0.05 } : undefined,
-			'commit',
-		);
-		tableTop = snap(spec, y + 18);
-	}
-	const table = renderRepoTable(
-		spec,
-		m,
-		tableTop,
-		contentWidth(spec),
-		model,
-		T,
-		sem,
-		false,
-		motion,
-	);
-	s += table.svg;
-
-	// LAST 72 HOURS + RECENT EVENTS — peer modules sharing one row
-	// on the 12-column grid (cols 0–5 / 6–11), halving the vertical
-	// cost of the activity read-out
-	const by = snap(spec, table.bottom + SPACE.s6);
-	const halfW = (contentWidth(spec) - spec.gutter) / 2;
-	const rightX = gridX(spec, 6);
-	const peak = pulsePeak(model);
-	const pulseCaption = `${model.feed72.length} events${peak > 0 ? ` · peak ${peak}/hr` : ''}`;
-	// the pulse caption belongs to the LEFT module — right-align it to
-	// that module's own edge, not the canvas margin over RECENT EVENTS
-	const leftRight = m + halfW;
-	s += moduleHead(
-		spec,
-		m,
-		by,
-		'LAST 72 HOURS',
-		pulseCaption,
-		T,
-		leftRight,
-		motion ? { role: 'rise', delay: 0.6 } : undefined,
-		'activity',
-	);
-	s += moduleHead(
-		spec,
-		rightX,
-		by,
-		'RECENT EVENTS',
-		null,
-		T,
-		undefined,
-		motion ? { role: 'rise', delay: 0.66 } : undefined,
-		'bell',
-	);
-	const pulse = renderPulse72(spec, m, snap(spec, by + 14), halfW, model, T, sem, motion);
-	// single-column list — the packed two-column variant collided on
-	// desktop; the module is wide enough for one honest column
-	const events = renderRecentActivity(
-		spec,
-		rightX,
-		snap(spec, by + 14),
-		spec.width - spec.margin - rightX,
-		model,
-		T,
-		true,
-		motion,
-	);
-	s += pulse.svg + events.svg;
-
-	return { svg: s, bottom: Math.max(pulse.bottom, events.bottom) };
+/** Pulse header caption — bucket scale + peak bucket size, anchored
+ * directly above the LAST 72 HOURS histogram it describes (§29.15). */
+function pulseScaleHeader(model: Band2Model): string {
+	const buckets = pulseBuckets(model);
+	const peak = Math.max(0, ...buckets);
+	return `per 3h bucket${peak > 0 ? ` · peak ${peak}` : ''}`;
 }
 
-function drawActivityMobile(
+/** RECENT EVENTS header caption — total event count in the 72h
+ * window, anchored directly above the event ledger it summarizes. */
+function eventsHeader(model: Band2Model): string {
+	return `${model.feed72.length} events in 72h`;
+}
+
+/**
+ * Activity section body — GITHUB ACTIVITY surface head, repo output
+ * records, Total row, then LAST 72 HOURS beside RECENT EVENTS as
+ * peer modules (desktop) or stacked full-width modules (mobile),
+ * each carrying its own correctly attributed right caption.
+ */
+function activityBody(
+	spec: CanvasSpec,
 	model: Band2Model,
+	T: Theme,
+	skin: Skin,
 	y0: number,
-	sectioned: boolean,
-	motion = false,
+	opts: { sectioned?: boolean; motion?: boolean },
 ): { svg: string; bottom: number } {
-	const spec = canvasSpec(true);
-	const { T, sem } = skinFor(model.theme);
+	const ctx = gaugeCtx(spec, T, skin, opts.motion === true);
+	const { motion } = ctx;
 	const m = spec.margin;
+	const right = spec.width - spec.margin;
+	const mobile = spec.mobile;
+	const sectioned = opts.sectioned === true;
 	let s = '';
-	const y = y0;
 
 	if (!model.snapshotAvailable) {
-		s += bandText(
-			spec,
-			'body',
-			spec.width / 2,
-			snap(spec, y + 40),
-			T.faint,
-			'no activity snapshot published',
-			{ anchor: 'middle', anim: motion ? { role: 'fade', delay: 0.1 } : undefined },
-		);
-		return { svg: s, bottom: snap(spec, y + 80) };
-	}
-
-	// compact canvas: the window meta is short enough to share the
-	// module head; a degraded source gets its own caption line —
-	// appended to the meta it would overflow back into the title
-	const warn = sourceWarn(model);
-	let tableTop = y;
-	if (!sectioned) {
-		s += moduleHead(
-			spec,
-			m,
-			y,
-			'REPO OUTPUT',
-			activityHeadMeta(model, true),
-			T,
-			undefined,
-			motion ? { role: 'rise', delay: 0.05 } : undefined,
-			'commit',
-		);
-		tableTop = snap(spec, y + 16 + (warn ? 20 : 0));
-		if (warn) {
-			s += bandText(spec, 'caption', m, snap(spec, y + 32), T.faint, warn.trim(), {
-				anim: motion ? { role: 'fade', delay: 0.12 } : undefined,
-			});
-		}
-	} else if (warn) {
-		// the section head carries no room for the warning on 400px —
-		// it gets its own caption line above the table
-		s += bandText(spec, 'caption', m, snap(spec, y + 14), T.faint, warn.trim(), {
+		const emptyMsg = mobile
+			? 'no activity snapshot published yet'
+			: 'no activity snapshot — the sync pipeline has not published data';
+		s += bandText(spec, 'body', spec.width / 2, snap(spec, y0 + 40), T.faint, emptyMsg, {
+			anchor: 'middle',
 			anim: motion ? { role: 'fade', delay: 0.1 } : undefined,
 		});
-		tableTop = snap(spec, y + 30);
+		return { svg: s, bottom: snap(spec, y0 + 80) };
 	}
-	const table = renderRepoTable(spec, m, tableTop, contentWidth(spec), model, T, sem, true, motion);
+
+	let headY = y0;
+	if (!sectioned) {
+		headY = snap(spec, y0 + (mobile ? 8 : 14));
+		s += bandText(spec, 'surface', m, headY, T.fg, 'GITHUB ACTIVITY', {
+			anim: motion ? { role: 'rise', delay: 0.04 } : undefined,
+		});
+		s += bandText(spec, 'caption', right, headY, T.faint, activityHeadMeta(model, mobile), {
+			anchor: 'end',
+			tabular: true,
+			anim: motion ? { role: 'fade', delay: 0.08 } : undefined,
+		});
+	}
+
+	const firstRy = sectioned
+		? snap(spec, y0 + (mobile ? 12 : 16))
+		: snap(spec, headY + (mobile ? 18 : 26));
+	const table = repoRowsBody(ctx, firstRy, model);
 	s += table.svg;
 
-	const py = snap(spec, table.bottom + SPACE.s4);
-	const peak = pulsePeak(model);
-	const pulseCaption = `${model.feed72.length} events${peak > 0 ? ` · peak ${peak}/hr` : ''}`;
-	// ONE module head for the whole 72h read-out: the pulse is the
-	// shape, the event rows beneath it are the same window's ledger —
-	// a second 'RECENT EVENTS' head spent a full module row restating
-	// what the glyphs and verbs already say.
-	s += moduleHead(
-		spec,
-		m,
-		py,
-		'LAST 72 HOURS',
-		pulseCaption,
-		T,
-		undefined,
-		motion ? { role: 'rise', delay: 0.6 } : undefined,
-		'activity',
-	);
-	const pulse = renderPulse72(
-		spec,
-		m,
-		snap(spec, py + 12),
-		contentWidth(spec),
-		model,
-		T,
-		sem,
-		motion,
-	);
+	if (!mobile) {
+		const py = snap(spec, table.bottom + SPACE.s6);
+		const pulseW = 360;
+		const eventsX = m + 406; // 430
+		const eventsW = right - eventsX; // 346
+		// Each module header carries its OWN right-edge caption (§29.15)
+		s += gaugeLabel(spec, m, py, 'LAST 72 HOURS', T, {
+			anim: motion ? { role: 'rise', delay: 0.56 } : undefined,
+		});
+		s += bandText(spec, 'caption', m + pulseW, py, T.faint, pulseScaleHeader(model), {
+			anchor: 'end',
+			tabular: true,
+			anim: motion ? { role: 'fade', delay: 0.58 } : undefined,
+		});
+		s += gaugeLabel(spec, eventsX, py, 'RECENT EVENTS', T, {
+			anim: motion ? { role: 'rise', delay: 0.6 } : undefined,
+		});
+		s += bandText(spec, 'caption', right, py, T.faint, eventsHeader(model), {
+			anchor: 'end',
+			tabular: true,
+			anim: motion ? { role: 'fade', delay: 0.62 } : undefined,
+		});
+		const plotY = snap(spec, py + 16);
+		const pulse = pulseStrip(ctx, m, plotY, pulseW, model);
+		const events = eventsLedger(ctx, eventsX, py, eventsW, model);
+		s += pulse.svg + events.svg;
+		return { svg: s, bottom: snap(spec, Math.max(pulse.bottom, events.bottom) + SPACE.s1) };
+	}
+
+	// mobile re-grid — hairline cleanly separates repo table from
+	// LAST 72 HOURS, matching the hairline before RECENT EVENTS.
+	const pulseRuleY = snap(spec, table.bottom + 6);
+	s += hairline(m, pulseRuleY, right, pulseRuleY, T, {
+		opacity: 0.7,
+		anim: motion ? { role: 'fade', delay: 0.54 } : undefined,
+	});
+	const py = snap(spec, pulseRuleY + 16);
+	s += gaugeLabel(spec, m, py, 'LAST 72 HOURS', T, {
+		anim: motion ? { role: 'rise', delay: 0.56 } : undefined,
+	});
+	s += bandText(spec, 'caption', right, py, T.faint, pulseScaleHeader(model), {
+		anchor: 'end',
+		tabular: true,
+		anim: motion ? { role: 'fade', delay: 0.58 } : undefined,
+	});
+	const pulse = pulseStrip(ctx, m, snap(spec, py + 10), contentWidth(spec), model);
 	s += pulse.svg;
-
-	// the event ledger gets a wider break than the head→chart gap so
-	// the two sub-blocks under the shared head don't read as equals
-	const ey = snap(spec, pulse.bottom + SPACE.s4);
-	const events = renderRecentActivity(spec, m, ey, contentWidth(spec), model, T, true, motion);
+	// Clear separation: rule sits 6px below pulse.bottom ('72h ago'
+	// descender), RECENT EVENTS baseline sits 16px below rule (~7px
+	// above cap-height) — zero hairline interference (§29.15).
+	const ruleY = snap(spec, pulse.bottom + 6);
+	const ey = snap(spec, ruleY + 16);
+	s += hairline(m, ruleY, right, ruleY, T, {
+		opacity: 0.7,
+		anim: motion ? { role: 'fade', delay: 0.6 } : undefined,
+	});
+	s += gaugeLabel(spec, m, ey, 'RECENT EVENTS', T, {
+		anim: motion ? { role: 'rise', delay: 0.62 } : undefined,
+	});
+	s += bandText(spec, 'caption', right, ey, T.faint, eventsHeader(model), {
+		anchor: 'end',
+		tabular: true,
+		anim: motion ? { role: 'fade', delay: 0.64 } : undefined,
+	});
+	const events = eventsLedger(ctx, m, ey, contentWidth(spec), model);
 	s += events.svg;
-
-	return { svg: s, bottom: events.bottom };
+	return { svg: s, bottom: snap(spec, events.bottom + SPACE.s1) };
 }
 
 /** Activity section — dispatches on the model's canvas. */
@@ -2611,20 +2544,21 @@ export function drawActivitySection(
 	y0: number,
 	opts: { sectioned?: boolean; motion?: boolean } = {},
 ): { svg: string; bottom: number } {
-	const sectioned = opts.sectioned === true;
-	const motion = opts.motion === true;
-	return model.mobile
-		? drawActivityMobile(model, y0, sectioned, motion)
-		: drawActivityDesktop(model, y0, sectioned, motion);
+	const spec = canvasSpec(model.mobile);
+	const skin = skinFor(model.theme);
+	return activityBody(spec, model, skin.T, skin, y0, opts);
 }
 
 export function renderBand2Svg(model: Band2Model, opts: { grid?: boolean } = {}): string {
 	const spec = canvasSpec(model.mobile);
-	const { T } = skinFor(model.theme);
-	const sec = drawActivitySection(model, SPACE.s4, { motion: true });
-	const H = snap(spec, sec.bottom + SPACE.s6) + (opts.grid && model.mobile ? 28 : 0);
+	const skin = skinFor(model.theme);
+	const { T } = skin;
+	const y0 = model.mobile ? 12 : SPACE.s4;
+	const sec = activityBody(spec, model, T, skin, y0, { motion: true });
+	const H = snap(spec, sec.bottom + SPACE.s2) + (opts.grid && model.mobile ? 28 : 0);
 	let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${spec.width}" height="${H}" viewBox="0 0 ${spec.width} ${H}" font-family="${FONT}">`;
 	svg += ENTRANCE_STYLE;
+	svg += SHEEN_GRADIENT_DEF;
 	svg += `<rect width="${spec.width}" height="${H}" fill="${T.bg}"/>`;
 	svg += sec.svg;
 	if (opts.grid) svg += gridOverlay(spec, H);
@@ -2671,6 +2605,19 @@ export function composeBand1Model(input: {
 }): Band1Model {
 	const dp = input.model.discord;
 	const presenceOk = dp.state === 'ok';
+	const presenceStatus: BandPresenceStatus = presenceOk
+		? (dp.status ??
+			(dp.statusLabel === 'Online'
+				? 'online'
+				: dp.statusLabel === 'Idle'
+					? 'idle'
+					: dp.statusLabel === 'Do Not Disturb'
+						? 'dnd'
+						: dp.statusLabel === 'Offline'
+							? 'offline'
+							: 'unknown'))
+		: dp.state;
+	const presenceActivities = presenceOk ? (dp.activities ?? (dp.detail ? [dp.detail] : [])) : [];
 	return {
 		theme: input.theme,
 		mobile: input.mobile,
@@ -2684,6 +2631,8 @@ export function composeBand1Model(input: {
 				: 'Status unknown',
 		presenceDetail: presenceOk ? dp.detail : null,
 		presenceOk,
+		presenceStatus,
+		presenceActivities,
 		presenceObservedAt: dp.observedAt,
 		githubObservedAt: input.model.github.observedAt ?? null,
 		stats: input.stats,

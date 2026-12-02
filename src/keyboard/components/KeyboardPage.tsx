@@ -470,7 +470,7 @@ function KeyboardHero({
 	}
 	const { platform, layer } = target;
 	return (
-		<PageSection rhythm="hero" labelledBy={`${baseId}-title`}>
+		<PageSection rhythm="hero" hero="statement" labelledBy={`${baseId}-title`}>
 			<div className={heroInnerStyle}>
 				<p className={eyebrowStyle}>/keyboard · input</p>
 				<h1 id={`${baseId}-title`} className={titleStyle}>

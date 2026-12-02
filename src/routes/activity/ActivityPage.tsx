@@ -55,7 +55,7 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 			    (`data-led` + media, hero-protagonist-vocabulary §3.4):
 			    the title rail on the left, the highlight band on the
 			    right. NOT PageHero — the protagonist is the data. */}
-			<PageSection rhythm="hero" labelledBy="activity-hero-title">
+			<PageSection rhythm="hero" hero="statement" labelledBy="activity-hero-title">
 				<Container>
 					<Grid template="12" gap="6" columnGap={{ base: '4', lg: '6' }}>
 						<GridItem span={{ base: 12, lg: 4 }} className={css({ minWidth: '0' })}>

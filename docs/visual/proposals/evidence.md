@@ -80,3 +80,14 @@ pnpm dev:mock   # PORT=<任意> で並行起動可
 - **初回計測で color-contrast 多数検出 → 修正済み**: (1) `data-panel` の background 一括上書きが `plain`/`inverse`/`field.*` variant の測定済み ink pairing を破壊 → surface/subtle variant のみに限定。(2) field-tone 内の row/frame 背景を transparent に。(3) accent 色の文字用途を per-theme `accent-text`/`index-ink`/`on-accent` token に分離。(4) E light muted を nav bg 上で 4.5:1 確保する値に調整。(5) `accent.interactive` を ink pairing の取れる per-theme 値に変更。
 - **最終結果: color-contrast 0件（全15面×2theme×3案）**。残存は `link-name` ×3（/portfolio、data-proposal 除去の baseline でも同一再現 → baseline 既存事象で proposal 由来ではない）。
 - axe-baseline.json の ledger は空（baseline は全 route pass 宣言）。proposal も同水準の contrast を達成。
+## Geometry audit residual (baseline-inherited)
+
+`*-geometry-audit.json` records one horizontal-overflow finding identical
+across all three proposals: `mobile:/projects/dotfiles` overflowX=66px.
+The page (`src/projects/DotfilesIntroductionPage.tsx`) and its primitives
+are untouched by the proposal branches (diff vs `1266v3` is limited to
+`data-*` hooks), so this is a baseline `1266v3` defect, not a proposal
+regression. Other flagged culprits (`img.pos_absolute` heroes,
+`li.flex-sh_0`/`a.ff_mono` stack rows, `table` on design-system,
+`div.min-w_710px` keyboard diagram) all report overflowX=0 — they are
+scroll-contained regions, listed for completeness only.

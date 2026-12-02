@@ -50,12 +50,13 @@ MY_WEB_2026_DATA_SOURCE=production-readonly pnpm dev -- --port <3010|3011|3012> 
 - 比較ギャラリー: `docs/visual/proposals/gallery.md`
 - 動的ルート同等性: `/portfolio` 74 slug + `/tools` 15 slug = 89 dynamic route × 3案 = 267 load、全件 HTTP 200・機能カウント一致・overflowX=0（`equivalence.md`）
 - 本番ビルド性能: `pnpm build` + `vite preview`（local skeleton seed D1）で LCP/CLS を3回計測、全 route CLS=0.0000・LCP<230ms、3案間に性能差なし（`equivalence.md`）
+- インタラクション記録: hover 静止画 4 route×3案、mobile nav open（aria-expanded false→true + 静止画）、focus-visible computed style、逆スクロール時の `--proposal-scroll` 実測（0.25→0.6→1.0→逆走0.3 を全案で確認）— `interaction-audit.json` / `img/proposals/*/interaction/`
+- 操作記録2: focus order 先頭12 stop（skip link→logo→nav 順、outline 2px solid を全案確認）、client-side 遷移（nav click→着地 route・`data-proposal` 維持・scrollY=0・所要 ~0.9s）、consent accept（banner 消去 + `analytics-consent=granted` 永続化）、mobile tap（menu open→link tap→着地）— `interaction-audit2.json` / `interaction/`
 
 ## 未実施（AC 残件）
 
-- 逆スクロール・ホバー/フォーカス/タッチ/遷移の個別記録
 - baseline `1266v3` との厳密同条件並置（baseline captures は DSF2/reduced-motion/consent denied、proposal captures は DSF1/no-preference/rm別撮り。比較シートは条件差を明記して使用）
-- 機能操作の実動作記録、実機 a11y 監査、第三者/独立レビュー記録
+- reactions 投稿等の書き込み系機能の実動作記録（production-readonly では書き込み拒否のため対象外）、実機 a11y 監査、第三者/独立レビュー記録
 - AC-03 の素材加工深化（抽出・合成・再撮影・新規作画等）とキャラクター演出の拡張
 
 ## reduced-motion 実測（2026-12-02, playwright）

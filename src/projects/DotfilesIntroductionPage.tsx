@@ -136,6 +136,12 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 					<Grid
 						template="12"
 						gap="10"
+						// 11 column gaps × 40px = 440px — wider than a phone's
+						// measure, which collapses every `minmax(0, 1fr)`
+						// track to 0 and lets a span-12 item overflow the
+						// page (mobile geometry audit). The wide beat is a
+						// desktop composition; phones get the compact gap.
+						columnGap={{ base: '4', lg: '10' }}
 						className={css({ marginBlockStart: '2', alignItems: 'start' })}
 					>
 						<GridItem span={{ base: 12, lg: 7 }}>

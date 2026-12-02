@@ -5,6 +5,31 @@
     "parts": [],
     "culprits": [
       {
+        "selector": "span.pos_absolute.inset-y_0",
+        "overRight": 0,
+        "overLeft": 36
+      },
+      {
+        "selector": "span.pos_absolute.inset-y_0",
+        "overRight": 0,
+        "overLeft": 36
+      },
+      {
+        "selector": "span.pos_absolute.inset-y_0",
+        "overRight": 0,
+        "overLeft": 36
+      },
+      {
+        "selector": "span.pos_absolute.inset-y_0",
+        "overRight": 0,
+        "overLeft": 36
+      },
+      {
+        "selector": "span.pos_absolute.inset-y_0",
+        "overRight": 0,
+        "overLeft": 36
+      },
+      {
         "selector": "img.pos_absolute.left_0",
         "overRight": 274,
         "overLeft": 0
@@ -50,7 +75,7 @@
       {
         "selector": "span.pos_absolute.inset-y_0",
         "overRight": 0,
-        "overLeft": 143
+        "overLeft": 158
       },
       {
         "selector": "img.pos_absolute.left_0",
@@ -559,7 +584,7 @@
       {
         "selector": "span.pos_absolute.inset-y_0",
         "overRight": 0,
-        "overLeft": 19
+        "overLeft": 23
       },
       {
         "selector": "img.pos_absolute.left_0",

@@ -43,8 +43,8 @@
 	--colors-mono-ink-muted: var(--proposal-muted);
 	--colors-mono-ink-disabled: #9b8d70;
 	--colors-mono-ink-inverse: var(--proposal-paper-raised);
-	--colors-mono-ink-on-colour: var(--proposal-paper-raised);
-	--colors-mono-ink-on-colour-inverse: var(--proposal-ink);
+	--colors-mono-ink-on-colour: #17120c;
+	--colors-mono-ink-on-colour-inverse: var(--proposal-paper-raised);
 	--colors-accent-surface: var(--proposal-paper-sunken);
 	--colors-accent-interactive: var(--proposal-vermilion);
 
@@ -71,7 +71,7 @@
 		--colors-bg-surface: var(--proposal-paper-raised);
 		--colors-bg-subtle: var(--proposal-paper-sunken);
 		--colors-bg-accent: var(--proposal-indigo);
-		--colors-bg-inverse: var(--proposal-paper-raised);
+		--colors-bg-inverse: var(--proposal-ink);
 		--colors-text-default: var(--proposal-ink);
 		--colors-text-muted: var(--proposal-ink-soft);
 		--colors-text-accent: var(--proposal-vermilion);
@@ -192,6 +192,13 @@
 	letter-spacing: 0.18em;
 	text-transform: uppercase;
 	color: var(--proposal-vermilion);
+}
+
+[data-proposal='specimen-archive'] section[data-tone='inverse'] [data-section-heading] [data-heading-part='eyebrow'],
+[data-proposal='specimen-archive'] section[data-tone='inverse'] [data-hero-eyebrow],
+[data-proposal='specimen-archive'] section[data-tone^='field'] [data-section-heading] [data-heading-part='eyebrow'],
+[data-proposal='specimen-archive'] section[data-tone^='field'] [data-hero-eyebrow] {
+	color: var(--colors-text-muted);
 }
 
 [data-proposal='specimen-archive'] [data-hero-title-en],
@@ -318,25 +325,20 @@
 }
 
 [data-proposal='specimen-archive'] [data-testid='portfolio-archive'] li[data-slug] {
-	display: grid;
-	grid-template-columns: 3rem minmax(0, 1fr);
-	gap: 0.75rem;
+	display: block;
 	padding-block: 0.8rem;
 }
 
-[data-proposal='specimen-archive'] [data-testid='portfolio-archive'] li[data-slug] > div {
-	grid-column: 2;
-}
-
-[data-proposal='specimen-archive'] [data-testid='portfolio-archive'] li[data-slug] > p {
-	grid-column: 2;
+[data-proposal='specimen-archive'] [data-testid='portfolio-archive'] li[data-slug] a {
+	min-width: 0;
+	overflow-wrap: anywhere;
 }
 
 [data-proposal='specimen-archive'] [data-testid='portfolio-archive'] li[data-slug]:hover {
 	background: color-mix(in srgb, var(--proposal-ochre) 10%, transparent);
 }
 
-[data-proposal='specimen-archive'] [data-panel='surface'] {
+[data-proposal='specimen-archive'] [data-panel-variant='surface'] {
 	background: var(--proposal-paper-raised);
 	border: 1px solid var(--proposal-rule);
 	border-radius: 2px;
@@ -353,7 +355,7 @@
 	font-size: 0.72rem;
 	letter-spacing: 0.12em;
 	text-transform: uppercase;
-	color: var(--proposal-muted);
+	color: var(--proposal-ink-soft);
 }
 
 [data-proposal='specimen-archive'] button,

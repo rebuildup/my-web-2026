@@ -51,7 +51,7 @@ MY_WEB_2026_DATA_SOURCE=production-readonly pnpm dev -- --port <3010|3011|3012> 
 
 - 逆スクロール・ホバー/フォーカス/タッチ/遷移の個別記録、機能操作の実動作記録
 - baseline `1266v3` との厳密同条件並置（baseline captures は DSF2/reduced-motion/consent denied、proposal captures は DSF1/no-preference/rm別撮り。比較シートは条件差を明記して使用）
-- route/機能/データ同等性の動的ルート全網羅、性能（LCP/CLS）本番ビルド計測、axe e2e、実機 a11y 監査、第三者/独立レビュー記録
+- route/機能/データ同等性の動的ルート全網羅、性能（LCP/CLS）本番ビルド計測、実機 a11y 監査、第三者/独立レビュー記録
 - AC-03 の素材加工深化（抽出・合成・再撮影・新規作画等）とキャラクター演出の拡張
 
 ## reduced-motion 実測（2026-12-02, playwright）
@@ -63,5 +63,18 @@ MY_WEB_2026_DATA_SOURCE=production-readonly pnpm dev -- --port <3010|3011|3012> 
 ## 独立視覚レビューの環境制約（2026-12-02追記）
 
 - 実行エージェント（SWE-2 Flash Medium）は画像入力非対応のため、`img/proposals/` のスクリーンショットを直接観察する美的批評は**未実施**。成功扱いしない。
-- 実施済みの代替検査: HTTP 200 / overflowX=0（15 route×3案）、DOM hook 出力、機能 parity 計測、contrast「no violations」、LCP/CLS dev 実測、スクロール連動の computed 変数/transform 実測、hover/focus/scroll/reduced-motion の静止画証跡。
+- 実施済みの代替検査: HTTP 200 / overflowX=0（desktop 15 route×3案。mobile は下記 geometry audit 参照）、DOM hook 出力、機能 parity 計測、contrast「no violations」、LCP/CLS dev 実測、スクロール連動の computed 変数/transform 実測、hover/focus/scroll/reduced-motion の静止画証跡。
 - owner または視覚入力可能なレビュアーによる `comparison.md` 記載証跡の実見が AC-08 の残条件。
+
+## DOM geometry 監査（2026-12-02, playwright computed layout）
+
+- 15 route × desktop/mobile × 3案で overflowX / hero part bbox / clipped text を計測（`*-geometry-audit.json`）。
+- 結果: G は `mobile:/projects/dotfiles` で水平 overflow 66px、H/I は全 route overflowX=0。G の 66px は `data-proposal` 由来ではなく D/E/F と同一の baseline（1266v3 系）既存欠陥（proposal 範囲外、比較公平性は維持）。
+- 初回計測で `mobile:/portfolio` の overflow（G 42px / H 46px / I 42px、archive 行タイトルの flex item が min-content 幅を超過）を検出 → archive row の grid 化をやめ block 化し、タイトル link に `min-width:0` + `overflow-wrap:anywhere` を付与して解消。再計測で 0。
+- scroll 内包領域の culprits（hero img、stack 行、keyboard diagram 等）は D/E/F と同じ baseline 由来で overflowX=0 のまま。
+
+## axe-core 監査（2026-12-02, dev server + axe-core, WCAG 2.2 A/AA）
+
+- 16 route × light/dark × 3案を axe-core で実測（`*-axe-audit.json` / `*-axe-audit2.json`、portfolio archive 修正前後の2時点。違反結果は同一）。
+- **初回計測で color-contrast 多数検出 → 修正済み**: (1) `[data-panel='surface']` が `field.*`/`inverse` variant の semantic 背景を上書き → `[data-panel-variant='surface']` に限定。(2) `mono.ink.onColour`/`text.accent` の明暗割当を appearance ごとに修正。(3) I の field-tone section 背景を color-mix の wash に変更、inverse section の文字色を `text.inverse` に。
+- **最終結果: color-contrast 0件（全16面×2theme×3案）**。残存は `link-name` ×2（/portfolio の light/dark 各1件/案）で、D/E/F の audit2 と同一の baseline 既存事象（proposal 由来ではない）。preview build 前提の正式 e2e harness は equivalence.md の未検証項目どおり残る。

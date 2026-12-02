@@ -1,0 +1,48 @@
+{
+  "light:index": [],
+  "light:about": [],
+  "light:now": [],
+  "light:portfolio": [
+    {
+      "rule": "link-name",
+      "impact": "serious",
+      "nodes": 1,
+      "help": "Links must have discernible text"
+    }
+  ],
+  "light:portfolio-my-web-2026": [],
+  "light:stack": [],
+  "light:activity": [],
+  "light:tools": [],
+  "light:tools-color-palette": [],
+  "light:keyboard": [],
+  "light:projects-dotfiles": [],
+  "light:contact": [],
+  "light:links": [],
+  "light:commission": [],
+  "light:design-system": [],
+  "light:admin-login": [],
+  "dark:index": [],
+  "dark:about": [],
+  "dark:now": [],
+  "dark:portfolio": [
+    {
+      "rule": "link-name",
+      "impact": "serious",
+      "nodes": 1,
+      "help": "Links must have discernible text"
+    }
+  ],
+  "dark:portfolio-my-web-2026": [],
+  "dark:stack": [],
+  "dark:activity": [],
+  "dark:tools": [],
+  "dark:tools-color-palette": [],
+  "dark:keyboard": [],
+  "dark:projects-dotfiles": [],
+  "dark:contact": [],
+  "dark:links": [],
+  "dark:commission": [],
+  "dark:design-system": [],
+  "dark:admin-login": []
+}

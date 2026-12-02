@@ -192,6 +192,8 @@ export const rawTokens = {
 			500: { value: '#f59e0b' },
 			600: { value: '#d97706' },
 			700: { value: '#b45309' },
+			800: { value: '#92400e' },
+			900: { value: '#78350f' },
 		},
 		// Category identifiers (Issue #172).
 		// Used as left-border / pill-color cues on portfolio facets and

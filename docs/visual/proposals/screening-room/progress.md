@@ -65,6 +65,16 @@ Issue #1266 / branch `1266-proposal-j`。コンセプト正本: `concept.md`。
 - `pnpm assets:license:check`: OK
 - `pnpm copy:i18n:check`: OK。`copy:approval:check` は base ref 必須の PR ゲートのためローカルでは未実施。
 
+## 追記 — axe 監査指摘の修正（第3段階）
+
+- **color-contrast（両テーマ）**: マーキー/eyebrow の warning 系テキストが 4.5:1 未満だった。
+  - `src/editorial/tokens.ts` の `warning` スケールに `800: #92400e` / `900: #78350f` を追加。
+  - `src/editorial/screening/chrome.tsx`（marquee・legend の2箇所）: `warning.500/_dark:warning.700` → `warning.800/_dark:warning.500`。
+  - `src/home/screening/home.tsx`（「Now showing — 現在上映中」）: `warning.700/_dark:warning.300` → `warning.800/_dark:warning.300`。
+  - `home.tsx` の `warning.600` は FilmPerforation（装飾 SVG・非テキスト）のため対象外。マーキーの琥珀色ルックは維持。
+- **link-name（/portfolio、両テーマ）**: `src/portfolio/components/PortfolioHeroWall.tsx` の `portfolio-hero-plate` リンク（画像のみでアクセシブル名なし）に `aria-label={project.title}` を追加（K ブランチと同一の修正）。
+- 検証: `tsc --noEmit` OK / `biome check` OK / `check-architecture.mjs` OK / `check-reduced-motion.mjs` OK / `vitest run src/portfolio src/editorial` 50 files・904 tests 全 pass。
+
 ## 未完了 / 既知のギャップ
 - e2e（smoke.spec.ts 等）・Storybook・実機目視キャプチャは未実施。
 - `public/v2/j/` の cover 派生 webp・実映像フレームは未作成（cover は `/media/` 実行時 URL のため）。

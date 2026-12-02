@@ -264,7 +264,7 @@ function Hero({ works }: { works?: readonly ScreeningWork[] }) {
 								fontSize: 'sm',
 								letterSpacing: '0.14em',
 								textTransform: 'uppercase',
-								color: { base: 'warning.700', _dark: 'warning.300' },
+								color: { base: 'warning.800', _dark: 'warning.300' },
 							})}
 						>
 							Now showing — 現在上映中

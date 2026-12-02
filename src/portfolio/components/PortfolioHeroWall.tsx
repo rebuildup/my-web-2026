@@ -68,6 +68,7 @@ function HeroPlate({
 	return (
 		<a
 			href={`/portfolio/${project.slug}`}
+			aria-label={project.title}
 			data-testid="portfolio-hero-plate"
 			data-slug={project.slug}
 			className={cx(

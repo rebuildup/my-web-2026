@@ -183,3 +183,18 @@ Goal を親の #1266 に接続し、実行側が必要に応じ子 Issue / Spec 
 - **最終状態**: 3案 × 全レビュー sheet で PASS。残存指摘は意図的 deferred のみ（analytics-consent ピル=共有コンポーネント、PetCompanion safe-area=Issue #1162 契約）。
 - 証跡: J `1f4974ca` / K `008ee7e6` / L `c96f6e82` + L round-5 `32a8ca8b`（`docs/visual/proposals/<name>/vision-review/round-{4,5}/`）。
 - 機械検査は最終 head でグリーン維持（axe: iframe 内部 baseline のみ、geometry overflowX=0、perf CLS=0.0000）。
+
+### 11.5 AC-03/05/09 証跡の完備（2026-12-03）
+
+視覚批評 PASS 後、残っていた受入証跡を各案 branch に commit・push した。
+
+- **AC-03（素材の出自と加工）**: 各案に `docs/visual/proposals/<name>/materials.md` を追加（G 案と同形式の Asset | Source/provenance | Processing 表）。実コードを棚卸しした結果を記録:
+  - J: `public/v2/j/*.svg` 3点（license inventory 登録済み）+ inline SVG の FilmPerforation/TimecodeChip/SceneBreak/GrainOverlay。実作品 cover は FilmFrame に収めるが CSS グレードなし（コード上 filter/sepia/saturate なしを確認）。
+  - K: `public/v2/j` ではなく `public/v2/k/` 7点（grid/stitch/tape light+dark, grain、`quality/asset-license-inventory.json` の field-notes-textures で licensed）。pixel processing なし、stock mat + tape + FIG.n stamp + ±0.8° tilt + Reveal settle の mount grammar。`assets.ts` の `arrowSketch` 参照は stale（実描画は inline SVG）— materials.md に正直に記録。
+  - L: binary asset ゼロ。6面（wood/woodPale/mat/pegboard/cork/graph）は `textures.ts` の inline SVG data URI、fasteners は CSS+inline SVG（decor.tsx）。cover/tool-preview は無加工で PinnedArtifact/PortfolioMediaFigure に収める。parallax は stage.tsx rotateX(8deg)+BenchLayer --ws-cam（fine-pointer/reduced-motion gated）。
+  - 各案 `img/proposals/<name>/materials/` に素材モーメントの原寸 PNG 8–9 点を追加。
+- **AC-05（実動画）**: `.tmp/capture-video-v2.mjs`（Playwright recordVideo → ffmpeg h264）で home/portfolio スクロール動画 + home reduced-motion 動画を各案3本ずつ撮影し `img/proposals/<name>/video/` に commit（計9本、1280px crf30）。
+- **AC-07/09（機械監査・索引）**: `interaction-audit.json` / `interaction-audit2.json` / `dynamic-equiv-audit.json` / `perf-preview-audit.txt` を各案 `docs/visual/proposals/<name>/` に commit。`evidence.md` で concept→routes→audits→vision-review→materials→captures を索引化。
+- head: J `3bc4f267` / K `b7b89ea8` / L `b5eacb1c`（全て origin push 済み）。
+- 使用スキル版: aude-skills v0.14.1、design-skills v0.7.1（§9.2 記録どおり、実行時に最新版確認済み）。視覚批評は `codex exec -i`（追加課金なし）。
+- 既知の残件（文書化済み deferred/例外）: analytics-consent ピル被り（共有コンポーネント）、PetCompanion safe-area（#1162）、`tools-color-palette` iframe 内部 axe（tool 自身の UI、owner 判断 #911）。

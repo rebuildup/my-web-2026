@@ -12,6 +12,7 @@ import {
 	parsePortfolioView,
 	projectAspectRatio,
 	projectCover,
+	projectPeriodYear,
 	projectVideo,
 } from './views';
 
@@ -236,5 +237,21 @@ describe('role / period guards', () => {
 		expect(hasPeriodLabel(makeProject({ periodLabel: '2026' }))).toBe(true);
 		expect(hasPeriodLabel(makeProject({ periodLabel: null }))).toBe(false);
 		expect(hasPeriodLabel(makeProject({ periodLabel: '  ' }))).toBe(false);
+	});
+});
+
+describe('projectPeriodYear (Issue #1374)', () => {
+	it('reads the year out of the UNIX-ms periodStart, not the raw value', () => {
+		// `Date.UTC(2025, 0, 1)` — the convention `notion/publish.ts`
+		// writes and the D1 column stores (migrations/0007).
+		expect(projectPeriodYear(makeProject({ periodStart: Date.UTC(2025, 0, 1) }))).toBe(2025);
+		// A mid-year instant lands in its own year.
+		expect(projectPeriodYear(makeProject({ periodStart: Date.UTC(2024, 5, 15) }))).toBe(2024);
+	});
+
+	it('returns null for a missing or unusable instant', () => {
+		expect(projectPeriodYear(makeProject({ periodStart: 0 }))).toBeNull();
+		expect(projectPeriodYear(makeProject({ periodStart: -1 }))).toBeNull();
+		expect(projectPeriodYear(makeProject({ periodStart: Number.NaN }))).toBeNull();
 	});
 });

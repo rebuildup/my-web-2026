@@ -228,3 +228,31 @@ export function hasRecordedRole(project: PortfolioProject): boolean {
 export function hasPeriodLabel(project: PortfolioProject): boolean {
 	return project.periodLabel !== null && project.periodLabel.trim() !== '';
 }
+
+/**
+ * The calendar year a project's recorded period starts in, or `null`
+ * when `periodStart` carries no usable instant (Issue #1374).
+ *
+ * `periodStart` is the D1 column's UNIX-ms convention
+ * (`migrations/0007_portfolio.sql` — "UNIX ms"), NOT a year number:
+ * the CMS records a year and `notion/publish.ts` converts it through
+ * `Date.UTC(year, 0, 1)`. Any surface that prints or groups by the
+ * raw value shows a 13-digit epoch instead of a year — the Atlas
+ * proposal's strata keyed every work under its millisecond stamp
+ * (#1374 defect 3). This is the ONE place a surface asks "which year
+ * does this period start in", so the unit conversion cannot drift
+ * per page.
+ *
+ * UTC, not local time: the stored instant is a year boundary
+ * (`Date.UTC(y, 0, 1)`), and a local-timezone read could shift a
+ * boundary instant into the previous year for readers west of UTC.
+ * `null` — not a guess — when the value is absent, non-finite or
+ * non-positive, the same fail-closed posture `activity/sources.ts`
+ * applies before it dates a work.
+ */
+export function projectPeriodYear(project: PortfolioProject): number | null {
+	const ms = project.periodStart;
+	if (!Number.isFinite(ms) || ms <= 0) return null;
+	const year = new Date(ms).getUTCFullYear();
+	return Number.isFinite(year) ? year : null;
+}

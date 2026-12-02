@@ -17,6 +17,8 @@ import {
 	tagMonoXsCaps,
 	vStackGap6,
 } from '../../editorial/primitives/shared-styles';
+import { MeltyFigure, PinnedArtifact } from '../../editorial/workshop';
+import { workshopTextures } from '../../editorial/workshop/textures';
 import { isFacetDerivedRole } from '../kind-labels';
 import type { PortfolioAdjacent, PortfolioProject } from '../schema';
 import { selectPortfolioVideo } from '../video-facade';
@@ -178,7 +180,19 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 			<SkipLink href="#portfolio-detail" />
 			<main id="main">
 				<article id="portfolio-detail" aria-labelledby="portfolio-detail-heading">
-					<PageSection rhythm="hero" hero="evidence-split" labelledBy="portfolio-detail-heading">
+					{/* Issue #1266 — "pick up the work": the hero is the
+					    bench's cutting mat, the cover is the print pinned
+					    at its centre, and the identity cluster is the work
+					    order clipped beside it. */}
+					<PageSection
+						rhythm="hero"
+						hero="evidence-split"
+						labelledBy="portfolio-detail-heading"
+						className={css({
+							backgroundImage: workshopTextures.mat,
+							backgroundSize: '200px 200px',
+						})}
+					>
 						<div className={css(vStackGap6)}>
 							<div className={css(rowWrapGap3)}>
 								<a
@@ -225,50 +239,73 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 									    that void above and below the identity cluster
 									    instead of parking it under the copy. */}
 									<div className={css({ ...vStackGap6, alignSelf: 'center' })}>
-										{detailHeading}
-										<p
-											className={css({
-												margin: '0',
-												fontFamily: 'sans',
-												fontSize: 'lg',
-												color: 'text.muted',
-												lineHeight: '1.6',
-											})}
-										>
-											{project.summary}
-										</p>
-										{rolePeriodList}
-										<Cluster aria-label="facets" gap="2">
-											{project.facets.map((facet) => (
-												<Badge
-													key={facet}
-													tone={
-														project.pinned && facet === project.facets[0] ? 'accent' : 'neutral'
-													}
-												>
-													{FACET_LABEL[facet] ?? facet}
-												</Badge>
-											))}
-										</Cluster>
-										{primaryLink ? (
+										{/* The work order — clipped ticket carrying the
+										    project's identity. */}
+										<PinnedArtifact fastener="clip" tone="paper" tilt={-0.6}>
+											{detailHeading}
 											<p
 												className={css({
 													margin: '0',
 													fontFamily: 'sans',
-													fontSize: 'md',
+													fontSize: 'lg',
+													color: 'text.muted',
+													lineHeight: '1.6',
 												})}
 											>
-												<TextLink href={primaryLink.url} target="_blank" rel="noopener noreferrer">
-													{LINK_LABEL[primaryLink.kind]}
-													{primaryLink.label ? ` — ${primaryLink.label}` : ''}
-												</TextLink>
+												{project.summary}
 											</p>
-										) : null}
+											{rolePeriodList}
+											<Cluster aria-label="facets" gap="2">
+												{project.facets.map((facet) => (
+													<Badge
+														key={facet}
+														tone={
+															project.pinned && facet === project.facets[0] ? 'accent' : 'neutral'
+														}
+													>
+														{FACET_LABEL[facet] ?? facet}
+													</Badge>
+												))}
+											</Cluster>
+											{primaryLink ? (
+												<p
+													className={css({
+														margin: '0',
+														fontFamily: 'sans',
+														fontSize: 'md',
+													})}
+												>
+													<TextLink
+														href={primaryLink.url}
+														target="_blank"
+														rel="noopener noreferrer"
+													>
+														{LINK_LABEL[primaryLink.kind]}
+														{primaryLink.label ? ` — ${primaryLink.label}` : ''}
+													</TextLink>
+												</p>
+											) : null}
+										</PinnedArtifact>
 									</div>
-									<div className={css(vStackGap6)}>
-										{cover ? <PortfolioMediaFigure media={cover} loading="eager" /> : null}
-										{video ? <PortfolioVideoFacade video={video} /> : null}
-									</div>
+									{/* The print — the cover pinned to the mat,
+									    Melty keeping watch at the corner. */}
+									<PinnedArtifact fastener="pin" tilt={0.9} tone="paper">
+										<div className={css(vStackGap6)}>
+											{cover ? <PortfolioMediaFigure media={cover} loading="eager" /> : null}
+											{video ? <PortfolioVideoFacade video={video} /> : null}
+										</div>
+										<div
+											aria-hidden="true"
+											className={css({
+												position: 'absolute',
+												bottom: '10px',
+												right: '12px',
+												display: { base: 'none', lg: 'block' },
+											})}
+										>
+											<MeltyFigure pose="break" size={64} />
+										</div>
+									</PinnedArtifact>
 								</Split>
 							) : (
 								<>
@@ -327,6 +364,14 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 								labelledBy={`portfolio-section-${section.id}`}
 								separator
 								name="prose"
+								// Issue #1266 — the case-study prose is the
+								// workshop's notebook: graph paper under the
+								// markdown body.
+								className={css({
+									backgroundColor: 'workshop.paper',
+									backgroundImage: workshopTextures.graph,
+									backgroundSize: '120px 120px',
+								})}
 							>
 								{/* Issue #1149 — the markdown body sections are the
 								    PROSE sections the composition contract's
@@ -344,7 +389,17 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 						);
 					})}
 					{project.links.length > 0 ? (
-						<PageSection labelledBy="portfolio-section-links" separator tone="sunken">
+						<PageSection
+							labelledBy="portfolio-section-links"
+							separator
+							tone="sunken"
+							// Issue #1266 — the links are the project's tag
+							// rail pinned to the pegboard.
+							className={css({
+								backgroundImage: workshopTextures.pegboard,
+								backgroundSize: '96px 96px',
+							})}
+						>
 							{/* Issue #1166 — the links are SUPPORTING material: a
 							    recessed band says so without a hue. The case-study
 							    body above stays on the ground (it is the page's

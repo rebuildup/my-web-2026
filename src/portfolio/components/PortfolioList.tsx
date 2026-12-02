@@ -7,6 +7,8 @@ import { SectionHeading } from '../../editorial/primitives/SectionHeading';
 import { SkipLink } from '../../editorial/primitives/SkipLink';
 import { ARROW_FORWARD_PATH } from '../../editorial/primitives/material-symbol-paths';
 import { bodySansMd, eyebrowSans, pageTitleFlush } from '../../editorial/primitives/shared-styles';
+import { Corkboard, MeltyFigure, PinnedArtifact, Shelf } from '../../editorial/workshop';
+import { workshopTextures } from '../../editorial/workshop/textures';
 import type { PortfolioListPage, PortfolioProject } from '../schema';
 import type { PortfolioFacet } from '../schema';
 import { resolveSelectedWorks } from '../selected';
@@ -121,43 +123,66 @@ export function PortfolioList({
 								alignSelf: 'center',
 							})}
 						>
-							<span className={css(eyebrowSans)}>Portfolio</span>
-							<h1 id="portfolio-heading" className={css(pageTitleFlush)}>
-								主要な制作物 / Selected projects
-							</h1>
-							<p
-								className={css({
-									margin: '0',
-									fontFamily: 'sans',
-									fontSize: 'md',
-									color: 'text.muted',
-									lineHeight: '1.6',
-									maxWidth: '640px',
-								})}
-							>
-								デザインから実装・公開まで一人で通した制作物を厳選し、
-								技術選定・設計・成果・振り返りを第三者が URL
-								を渡されただけで辿れるように整理しています。 facet で絞り込み、各 project
-								の詳細ページから repository / release / 解説へ移動できます。
-							</p>
+							{/* Issue #1266 — the catalogue's entry is the work
+							    order clipped to the bench: the same copy,
+							    pinned as a job ticket. */}
+							<PinnedArtifact fastener="clip" tone="paper" tilt={-0.7}>
+								<span className={css(eyebrowSans)}>Portfolio</span>
+								<h1 id="portfolio-heading" className={css(pageTitleFlush)}>
+									主要な制作物 / Selected projects
+								</h1>
+								<p
+									className={css({
+										margin: '0',
+										fontFamily: 'sans',
+										fontSize: 'md',
+										color: 'text.muted',
+										lineHeight: '1.6',
+										maxWidth: '640px',
+									})}
+								>
+									デザインから実装・公開まで一人で通した制作物を厳選し、
+									技術選定・設計・成果・振り返りを第三者が URL
+									を渡されただけで辿れるように整理しています。 facet で絞り込み、各 project
+									の詳細ページから repository / release / 解説へ移動できます。
+								</p>
+							</PinnedArtifact>
 						</GridItem>
 						{selectedWorks.length > 0 ? (
 							<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
-								<PortfolioHeroWall works={selectedWorks} />
+								{/* Issue #1266 — the hero wall is the cork wall:
+								    the SAME resolved selection, pinned. */}
+								<Corkboard>
+									<PortfolioHeroWall works={selectedWorks} />
+									<div
+										aria-hidden="true"
+										className={css({
+											position: 'absolute',
+											bottom: '8px',
+											right: '10px',
+											display: { base: 'none', lg: 'block' },
+										})}
+									>
+										<MeltyFigure pose="patrol" size={72} />
+									</div>
+								</Corkboard>
 							</GridItem>
 						) : null}
 					</Grid>
-					<div
-						className={css({
-							display: 'flex',
-							flexDirection: 'column',
-							gap: '6',
-							marginBlockStart: '10',
-						})}
-					>
-						<FacetFilter value={activeFacets} />
-						<ViewSwitcher value={view} />
-					</div>
+					{/* Issue #1266 — the facet filter and view switcher are
+					    the catalogue's tag rail: they lie on a shelf plank. */}
+					<Shelf className={css({ marginBlockStart: '10' })}>
+						<div
+							className={css({
+								display: 'flex',
+								flexDirection: 'column',
+								gap: '6',
+							})}
+						>
+							<FacetFilter value={activeFacets} />
+							<ViewSwitcher value={view} />
+						</div>
+					</Shelf>
 				</PageSection>
 				{selectedWorks.length > 0 ? (
 					<PageSection id="portfolio-selected" label="selected works">
@@ -168,10 +193,36 @@ export function PortfolioList({
 							titleEn="Selected works"
 							description="デザインから実装まで一人で通した制作物を厳選して展示しています。"
 						/>
-						<SelectedWorks works={selectedWorks} />
+						{/* Issue #1266 — the exhibition band hangs on the
+						    same cork wall as the hero; Melty patrols the
+						    shelf edge. */}
+						<Corkboard>
+							<SelectedWorks works={selectedWorks} />
+							<div
+								aria-hidden="true"
+								className={css({
+									position: 'absolute',
+									bottom: '8px',
+									right: '10px',
+									display: { base: 'none', lg: 'block' },
+								})}
+							>
+								<MeltyFigure pose="patrol" size={72} />
+							</div>
+						</Corkboard>
 					</PageSection>
 				) : null}
-				<PageSection id="portfolio-list" label="projects">
+				<PageSection
+					id="portfolio-list"
+					label="projects"
+					// Issue #1266 — the archive is the workshop's record
+					// shelves: pale wood under the index rows.
+					className={css({
+						backgroundColor: 'workshop.benchPale',
+						backgroundImage: workshopTextures.woodPale,
+						backgroundSize: '240px 120px',
+					})}
+				>
 					{allProjects.length === 0 ? (
 						queryFacets.length > 0 ? (
 							<output
@@ -268,6 +319,12 @@ export function PortfolioList({
 					tone="sunken"
 					separator
 					name="commission"
+					// Issue #1266 — the commission band is the workshop
+					// counter: the pegboard wall behind the inquiry CTA.
+					className={css({
+						backgroundImage: workshopTextures.pegboard,
+						backgroundSize: '96px 96px',
+					})}
 				>
 					<SectionHeading
 						id="portfolio-closing-heading"

@@ -165,7 +165,11 @@ Goal を親の #1266 に接続し、実行側が必要に応じ子 Issue / Spec 
 - **K**: 中央の綴じ目帯が全画面で本文・画像・色見本を横断（最重要）。FIELD NOTES 語彙が tools/contact/design-system に未浸透。観察カードの日付に意味ラベルなし。
 - **L**: portfolio 見出しカードが細すぎて4行折返し+説明文接触。about/contact/design-system で作業場の温度が消失。index mobile で自己紹介カード本文が右端で切断。
 
-### 11.3 修正ラウンド（進行中）
+### 11.3 修正ラウンド（3ラウンド実施済み）
 
-- 各案に修正 subagent を割当（レビュー全文を入力）。優先度: K=綴じ目帯の隔離、J=下層への語彙浸透+可読性、L=portfolio 組版+index mobile 切断+可読性。
-- 修正後に axe/geometry 再監査・主要 route 再撮影・必要に応じて codex exec 再批評を行い、結果を本書と各 `progress.md` に記録する。
+- **Round 1**（実装欠陥）: K=綴じ目帯を xl 限定の外側ガターへ隔離、J=下層への映画館語彙浸透+可読性向上+Melty 重複解消、L=portfolio 組版・index mobile 本文切断・可読性。J `8b13c401` / K `baccbbcb` / L `445c8cb1`。
+- **Round 2**（codex 再批評の残件）: J=タイムコード視認性+About マスコット分離+nav 統一、K=サムネイル caption 統一+nav 統一+淡色ラベル、L=portfolio caption 2×2 化+hero ラベル+nav underline/aria-current。J `aba768a0` / K `de1109c6` / L `fb3b9b98`。
+- **Round 3**（微修正）: J=FilmFrame タイトル×タイムコード分離（overlay 時は chip を右上へ）、K=CJK caption の語中分割を WORD JOINER で解消+dark ラベル+mobile header 高さ統一。J `1d3fdc01` / K `e5cc8ad4`。
+- **視覚批評ラウンド3 結果**: J desktop light/dark = **PASS**、J mobile = FIX（残件は deferred 項目+検証済み修正の確認待ち）、K = 小項目 FIX → round-3 で対応済み。L の round-3 レビューは Codex クォータ枯渇のためリセット後に実施予定。
+- **意図的 deferred（全案共通・文書化済み）**: analytics-consent フローティングピルの mobile 被り（共有 `editorial/analytics` コンポーネント、baseline と同一挙動）、PetCompanion safe-area（Issue #1162 の意図的契約）。
+- 各 `progress.md` に "Vision-review fix round" 節を記録。証跡は `docs/visual/proposals/<name>/vision-review/{,round-2,round-3}/` に commit。

@@ -18,6 +18,7 @@ import {
 	sizeDisplay,
 } from '../editorial/primitives/shared-styles';
 import { ScrollRegion } from '../editorial/table-code';
+import { workshopTextures } from '../editorial/workshop/textures';
 import { RichText } from './RichText';
 import type {
 	FreshnessState,
@@ -123,7 +124,19 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 		<>
 			<SkipLink />
 			<main id="main">
-				<PageSection rhythm="hero" hero="statement" labelledBy="dotfiles-hero-title">
+				{/* Issue #1266 (Proposal L) — the dotfiles repository is
+				    the workshop's own config notebook: graph paper
+				    under the introduction. */}
+				<PageSection
+					rhythm="hero"
+					hero="statement"
+					labelledBy="dotfiles-hero-title"
+					className={css({
+						backgroundColor: 'workshop.paper',
+						backgroundImage: workshopTextures.graph,
+						backgroundSize: '24px 24px',
+					})}
+				>
 					<span className={css(noteMonoSm)}>projects · dotfiles</span>
 					{/* Issue #1341 — evidence-split hero: the page's
 					    protagonist is the repository itself, so the committed

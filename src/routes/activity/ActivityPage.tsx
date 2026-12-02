@@ -9,6 +9,8 @@ import { SectionHeading } from '../../editorial/primitives/SectionHeading';
 import { SkipLink } from '../../editorial/primitives/SkipLink';
 import { ARROW_FORWARD_PATH } from '../../editorial/primitives/material-symbol-paths';
 import { ledeSansLg, noteMonoSm, pageTitleFlush } from '../../editorial/primitives/shared-styles';
+import { Corkboard } from '../../editorial/workshop';
+import { workshopTextures } from '../../editorial/workshop/textures';
 import { ActivityHighlightsView } from './Highlights';
 import { ActivityTimelineView } from './Timeline';
 
@@ -55,7 +57,17 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 			    (`data-led` + media, hero-protagonist-vocabulary §3.4):
 			    the title rail on the left, the highlight band on the
 			    right. NOT PageHero — the protagonist is the data. */}
-			<PageSection rhythm="hero" labelledBy="activity-hero-title">
+			{/* Issue #1266 (Proposal L) — the record is kept on the
+			    workshop's logbook paper: graph grid under the entry. */}
+			<PageSection
+				rhythm="hero"
+				labelledBy="activity-hero-title"
+				className={css({
+					backgroundColor: 'workshop.paper',
+					backgroundImage: workshopTextures.graph,
+					backgroundSize: '24px 24px',
+				})}
+			>
 				<Container>
 					<Grid template="12" gap="6" columnGap={{ base: '4', lg: '6' }}>
 						<GridItem span={{ base: 12, lg: 4 }} className={css({ minWidth: '0' })}>
@@ -92,15 +104,30 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 								description="生の時系列を読む前に、この記録が実際に観測・計測したことだけを編集して置きます。数値は GitHub の観測スナップショット、作品は Portfolio の editorial selection、リリースは記録済みのイベントです。"
 								variant="default"
 							/>
-							<div className={css({ marginBlockStart: '10' })}>
+							{/* Issue #1266 — the highlights are the evidence
+							    pinned up: what the record proves hangs on
+							    the cork wall beside the title rail. */}
+							<Corkboard className={css({ marginBlockStart: '10' })}>
 								<ActivityHighlightsView highlights={model.highlights} />
-							</div>
+							</Corkboard>
 						</GridItem>
 					</Grid>
 				</Container>
 			</PageSection>
 			<main id="main">
-				<PageSection labelledBy="activity-archive-heading" name="archive" testId="activity-page">
+				{/* Issue #1266 — the archive is the workshop's record
+				    shelf: pale wood under the folded chronology, same
+				    backing the portfolio archive uses. */}
+				<PageSection
+					labelledBy="activity-archive-heading"
+					name="archive"
+					testId="activity-page"
+					className={css({
+						backgroundColor: 'workshop.benchPale',
+						backgroundImage: workshopTextures.woodPale,
+						backgroundSize: '240px 120px',
+					})}
+				>
 					<SectionHeading
 						id="activity-archive-heading"
 						eyebrow="01 — Archive"

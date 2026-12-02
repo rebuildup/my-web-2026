@@ -10,6 +10,7 @@ import {
 	noteMonoSm,
 	pageTitle,
 } from '../../editorial/primitives/shared-styles';
+import { workshopTextures } from '../../editorial/workshop/textures';
 import { CjkLineBreak } from './sections/CjkLineBreak';
 import { ColorSwatches } from './sections/ColorSwatches';
 import { Composition } from './sections/Composition';
@@ -114,8 +115,20 @@ export function DesignSystemPage({ tokenData }: { tokenData: DesignSystemTokenDa
 }
 
 function Hero({ tokenData }: { tokenData: DesignSystemTokenData }) {
+	// Issue #1266 (Proposal L) — the token sheet is pinned to the
+	// cork: the material samples board the workshop keeps its
+	// palette on.
 	return (
-		<PageSection rhythm="hero" hero="statement" labelledBy="design-system-hero-title">
+		<PageSection
+			rhythm="hero"
+			hero="statement"
+			labelledBy="design-system-hero-title"
+			className={css({
+				backgroundColor: 'workshop.cork',
+				backgroundImage: workshopTextures.cork,
+				backgroundSize: '140px 140px',
+			})}
+		>
 			<Split rowGap="10" className={css({ alignItems: 'start' })}>
 				<aside
 					aria-hidden="true"

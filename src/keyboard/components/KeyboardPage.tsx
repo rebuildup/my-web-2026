@@ -12,6 +12,7 @@ import { StateMark } from '../../editorial/primitives/StateMark';
 import { TextLink } from '../../editorial/primitives/TextLink';
 import { focusRing, vStackGap2 } from '../../editorial/primitives/shared-styles';
 import { ScrollRegion } from '../../editorial/table-code';
+import { workshopTextures } from '../../editorial/workshop/textures';
 import { formatDate, layerLabel, shortRef } from '../format';
 import { KEYBOARD_DEFAULT_LAYER } from '../types';
 import type {
@@ -470,7 +471,17 @@ function KeyboardHero({
 	}
 	const { platform, layer } = target;
 	return (
-		<PageSection rhythm="hero" labelledBy={`${baseId}-title`}>
+		// Issue #1266 (Proposal L) — the layout is a drafting sheet:
+		// graph paper under the diagram hero.
+		<PageSection
+			rhythm="hero"
+			labelledBy={`${baseId}-title`}
+			className={css({
+				backgroundColor: 'workshop.paper',
+				backgroundImage: workshopTextures.graph,
+				backgroundSize: '24px 24px',
+			})}
+		>
 			<div className={heroInnerStyle}>
 				<p className={eyebrowStyle}>/keyboard · input</p>
 				<h1 id={`${baseId}-title`} className={titleStyle}>

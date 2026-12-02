@@ -23,6 +23,7 @@ import {
 	vStackGap1,
 } from '../../editorial/primitives/shared-styles';
 import { CodeBlock, DataTable, type TableRow } from '../../editorial/table-code';
+import { workshopTextures } from '../../editorial/workshop/textures';
 import { BIOME_SETTINGS_COLUMNS } from './biome-settings-table';
 import type { StackItemView, StackPageData, StackSectionView } from './resolve';
 import type { StackCheckStatus, StackFactRow } from './stack';
@@ -171,7 +172,18 @@ export function StackPage({ data }: { data: StackPageData }) {
 			    `StackAtlas`, the whole section/item inventory rendered
 			    data-led. The wave-2 right-column `StackIndex` is gone —
 			    the atlas IS the index, promoted to the protagonist. */}
-			<PageSection rhythm="hero" labelledBy="stack-hero-title">
+			{/* Issue #1266 (Proposal L) — the atlas is the pegboard:
+			    every part of the stack hangs labelled on the wall the
+			    tools use. */}
+			<PageSection
+				rhythm="hero"
+				labelledBy="stack-hero-title"
+				className={css({
+					backgroundColor: 'workshop.benchPale',
+					backgroundImage: workshopTextures.pegboard,
+					backgroundSize: '96px 96px',
+				})}
+			>
 				<Container>
 					<Grid template="12" gap="6" columnGap={{ base: '4', lg: '6' }}>
 						<GridItem span={{ base: 12, lg: 4 }} className={css({ minWidth: '0' })}>

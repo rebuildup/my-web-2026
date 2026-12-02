@@ -48,6 +48,7 @@ J/K/L の実装済み案を AC-01〜AC-09 と制作原則に照らした比較�
 - 修正ラウンド: 3ラウンド実施済み（実装欠陥 → codex 再批評残件 → 微修正）。J `72eaa335` / K `9b9e7370` / L `245ac5f9`。
 - 機械検査は最終状態でグリーン（axe: iframe 内部のみ baseline、geometry overflowX=0）。
 - 視覚批評: **全案 PASS 達成**（2026-12-03 最終）。J/K は round-4 全 sheet PASS、L は round-4 mobile PASS + desktop FIX → `29f677e2` 修正 → round-5 desktop light/dark PASS。証跡は各 branch の `docs/visual/proposals/<name>/vision-review/round-{4,5}/`。
-- head: J `1f4974ca` / K `008ee7e6` / L `32a8ca8b`。
+- head: J `3bc4f267` / K `b7b89ea8` / L `b5eacb1c`。
 - 意図的 deferred（全案共通）: analytics-consent ピル（共有コンポーネント）、PetCompanion safe-area（Issue #1162 契約）。
-- 採択判断は owner による `gallery`/contact sheet の実見を前提とする。
+- AC-03/05/09 証跡も完備: 各案 `materials.md`（素材の出自と加工）+ `evidence.md`（索引）+ `img/proposals/<name>/{materials,video}/`（原寸素材画像・スクロール/reduced-motion 動画）+ 機械監査 JSON 群。
+- 採択判断は owner による gallery/contact sheet/動画の実見を前提とする。

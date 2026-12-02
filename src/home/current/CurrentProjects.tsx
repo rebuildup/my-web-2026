@@ -10,6 +10,7 @@ import {
 	CURRENT_LOCATION_CHANGE_MOTION,
 	usePrefersReducedMotion,
 } from '../../editorial/reduced-motion';
+import { workshopTextures } from '../../editorial/workshop/textures';
 import { daysBetween, formatCount, formatDuration, formatRelativeDay } from './derive';
 import {
 	RECENT_UPDATE_WINDOW_DAYS,
@@ -598,6 +599,12 @@ export function CurrentProjects({
 			testId="home-current-projects"
 			id="current"
 			name="now"
+			// Issue #1266 — the "now" records are the work-in-progress
+			// laid out on the bench's cutting mat.
+			className={css({
+				backgroundImage: workshopTextures.mat,
+				backgroundSize: '200px 200px',
+			})}
 		>
 			{/* v12/v13 review — the HOME's section keeps the heading on
 			    the full measure: the spread variant parks the whole

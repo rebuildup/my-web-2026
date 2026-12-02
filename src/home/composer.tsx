@@ -13,6 +13,8 @@ import { SkipLink } from '../editorial/primitives/SkipLink';
 import { ARROW_FORWARD_PATH } from '../editorial/primitives/material-symbol-paths';
 import { focusRing } from '../editorial/primitives/shared-styles';
 import { useMediaQuery } from '../editorial/use-media-query';
+import { Corkboard } from '../editorial/workshop';
+import { workshopTextures } from '../editorial/workshop/textures';
 import type { HomeCounterData } from './access/load';
 import { CounterTile } from './access/tiles';
 import { GitHubActivityCard } from './activity/GitHubActivityCard';
@@ -149,13 +151,30 @@ export interface HomePageProps {
 const subsectionTitleClassName = /*#__PURE__*/ css({
 	margin: '0',
 	marginBlockEnd: '4',
-	fontFamily: 'sans',
-	fontSize: 'xl',
+	fontFamily: 'mono',
+	fontSize: 'sm',
 	fontWeight: '700',
 	lineHeight: '1.25',
-	letterSpacing: '-0.015em',
+	letterSpacing: '0.08em',
+	textTransform: 'uppercase',
 	color: 'text.default',
 	textWrap: 'balance',
+	// Issue #1266 — the status blocks read as equipment labels screwed
+	// to the pegboard: two metal screw heads mark the label's ends.
+	position: 'relative',
+	paddingInlineStart: '5',
+	'&::before': {
+		content: '""',
+		position: 'absolute',
+		left: '0',
+		top: '50%',
+		width: '8px',
+		height: '8px',
+		borderRadius: 'full',
+		backgroundColor: 'workshop.metal',
+		boxShadow: 'inset 0 1px 2px rgba(11, 16, 32, 0.4)',
+		transform: 'translateY(-50%)',
+	},
 });
 
 /**
@@ -318,7 +337,10 @@ export function HomePage({ data, locale, timeZone, selectedWorksBand }: HomePage
 							titleEn="Selected works"
 							description="デザインから実装まで一人で通した制作物を厳選して展示しています。"
 						/>
-						{selectedWorksBand}
+						{/* Issue #1266 — the works hang on the cork wall:
+						    the SAME band the portfolio index renders,
+						    pinned to cork instead of gridded on canvas. */}
+						<Corkboard className={css({ marginBlock: '6' })}>{selectedWorksBand}</Corkboard>
 						<div className={css({ marginBlockStart: '6' })}>
 							<a
 								href="/portfolio#portfolio-selected"
@@ -377,7 +399,19 @@ export function HomePage({ data, locale, timeZone, selectedWorksBand }: HomePage
 						<AdTopBanner />
 					</div>
 				</Container>
-				<PageSection labelledBy="site-status-heading" tone="sunken" id="status" name="status">
+				<PageSection
+					labelledBy="site-status-heading"
+					tone="sunken"
+					id="status"
+					name="status"
+					// Issue #1266 — the status section is the workshop's
+					// pegboard wall: the instruments (health tiles,
+					// reactions, counter, ambient signals) hang on it.
+					className={css({
+						backgroundImage: workshopTextures.pegboard,
+						backgroundSize: '96px 96px',
+					})}
+				>
 					{/* Issue #1110 — this section aggregates five widgets, so it
 					    takes the `default` heading and the full measure: the
 					    spread variant's 8/12 content column left every widget
@@ -514,19 +548,48 @@ export function HomePage({ data, locale, timeZone, selectedWorksBand }: HomePage
 					id="contact"
 					name="contact"
 				>
-					<SectionHeading
-						id="contact-cta-heading"
-						eyebrow="03 — Contact"
-						title="お問い合わせ"
-						titleEn="Contact"
-						description="現在 re-verified されている contact channel だけを掲載しています。Channel には用途別の説明が添えてあります。"
-						variant="spread"
-					>
-						<Button as="a" href="/contact" variant="primary" data-testid="home-contact-link">
-							<span lang="ja">Contact を見る</span>
-							<MaterialSymbol d={ARROW_FORWARD_PATH} size={18} />
-						</Button>
-					</SectionHeading>
+					{/* Issue #1266 — the contact band is the workshop's
+					    来客カウンター: the CTA stands on the inverse plate
+					    and a wood counter edge runs beneath it. */}
+					<div className={css({ position: 'relative', paddingBlockEnd: '14' })}>
+						<SectionHeading
+							id="contact-cta-heading"
+							eyebrow="03 — Contact"
+							title="お問い合わせ"
+							titleEn="Contact"
+							description="現在 re-verified されている contact channel だけを掲載しています。Channel には用途別の説明が添えてあります。"
+							variant="spread"
+						>
+							<Button as="a" href="/contact" variant="primary" data-testid="home-contact-link">
+								<span lang="ja">Contact を見る</span>
+								<MaterialSymbol d={ARROW_FORWARD_PATH} size={18} />
+							</Button>
+						</SectionHeading>
+						<div
+							aria-hidden="true"
+							className={css({
+								position: 'absolute',
+								insetInline: '-16px',
+								bottom: '0',
+								height: '12',
+								backgroundColor: 'workshop.benchPale',
+								backgroundImage: workshopTextures.woodPale,
+								backgroundSize: '240px 120px',
+								borderRadius: '4px 4px 0 0',
+								boxShadow: '0 -6px 18px rgba(11, 16, 32, 0.2)',
+								// The counter's front lip — the plank's thickness.
+								'&::after': {
+									content: '""',
+									position: 'absolute',
+									insetInline: '0',
+									bottom: '-8px',
+									height: '8px',
+									backgroundColor: 'workshop.benchDeep',
+									borderRadius: '0 0 4px 4px',
+								},
+							})}
+						/>
+					</div>
 				</PageSection>
 			</main>
 			<Footer privacyNotice={data.privacyNotice} />

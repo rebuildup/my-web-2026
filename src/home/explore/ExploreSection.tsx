@@ -9,6 +9,7 @@ import { SectionHeading } from '../../editorial/primitives/SectionHeading';
 import { TextLink } from '../../editorial/primitives/TextLink';
 import { cardTitleClassName, cardTitleLinkClassName } from '../../editorial/primitives/card-title';
 import { ARROW_FORWARD_PATH } from '../../editorial/primitives/material-symbol-paths';
+import { workshopTextures } from '../../editorial/workshop/textures';
 import { CAPABILITIES } from '../capabilities/registry';
 import { VisitTrail } from '../guide/VisitTrail';
 import type { GuideCategory, GuideEntry } from '../guide/ledger';
@@ -260,7 +261,16 @@ export function ExploreSection({ today }: ExploreSectionProps) {
 		.slice(0, EXPLORE_DESTINATION_LIMIT);
 	const planned = plannedCapabilities();
 	return (
-		<PageSection labelledBy="site-guide-heading" id="explore" name="explore">
+		<PageSection
+			labelledBy="site-guide-heading"
+			id="explore"
+			name="explore"
+			className={css({
+				backgroundColor: 'workshop.paper',
+				backgroundImage: workshopTextures.graph,
+				backgroundSize: '120px 120px',
+			})}
+		>
 			<SectionHeading
 				id="site-guide-heading"
 				eyebrow="00 — Explore"

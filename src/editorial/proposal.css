@@ -76,15 +76,15 @@
 		--colors-bg-inverse: var(--proposal-ink);
 		--colors-text-default: var(--proposal-ink);
 		--colors-text-muted: var(--proposal-ink-soft);
-		--colors-text-accent: var(--proposal-signal);
+		--colors-text-accent: #055c33;
 		--colors-text-inverse: var(--proposal-console);
 		--colors-border-subtle: var(--proposal-line);
 		--colors-border-strong: var(--proposal-rule);
 		--colors-border-focus: var(--proposal-signal);
 		--colors-mono-surface-disabled: #cbdacb;
 		--colors-mono-ink-disabled: #7d917f;
-		--colors-mono-ink-on-colour: #f4fbf2;
-		--colors-mono-ink-on-colour-inverse: #122018;
+		--colors-mono-ink-on-colour: #0a0f0c;
+		--colors-mono-ink-on-colour-inverse: var(--proposal-console);
 		color-scheme: light;
 	}
 }
@@ -251,6 +251,13 @@
 	color: var(--proposal-amber);
 }
 
+[data-proposal='signal-deck'] section[data-tone='inverse'] [data-section-heading] [data-heading-part='eyebrow'],
+[data-proposal='signal-deck'] section[data-tone='inverse'] [data-hero-eyebrow],
+[data-proposal='signal-deck'] section[data-tone^='field'] [data-section-heading] [data-heading-part='eyebrow'],
+[data-proposal='signal-deck'] section[data-tone^='field'] [data-hero-eyebrow] {
+	color: var(--colors-text-muted);
+}
+
 [data-proposal='signal-deck'] [data-hero-title-en],
 [data-proposal='signal-deck'] [data-hero-aside-label],
 [data-proposal='signal-deck'] [data-hero-slot-label] {
@@ -357,23 +364,21 @@
 }
 
 [data-proposal='signal-deck'] [data-testid='portfolio-archive'] li[data-slug] {
-	display: grid;
-	grid-template-columns: 3.25rem minmax(0, 1fr);
-	gap: 0.75rem;
+	display: block;
 	padding-block: 0.75rem;
 	border-block-end: 1px solid var(--proposal-line);
 }
 
 [data-proposal='signal-deck'] [data-testid='portfolio-archive'] li[data-slug] > div {
-	grid-column: 2;
 	display: flex;
 	align-items: baseline;
 	gap: 0.6rem;
 	min-width: 0;
 }
 
-[data-proposal='signal-deck'] [data-testid='portfolio-archive'] li[data-slug] > p {
-	grid-column: 2;
+[data-proposal='signal-deck'] [data-testid='portfolio-archive'] li[data-slug] a {
+	min-width: 0;
+	overflow-wrap: anywhere;
 }
 
 [data-proposal='signal-deck'] [data-testid='portfolio-archive'] li[data-slug] > div::before {
@@ -388,7 +393,7 @@
 	background: color-mix(in srgb, var(--proposal-signal) 8%, transparent);
 }
 
-[data-proposal='signal-deck'] [data-panel='surface'] {
+[data-proposal='signal-deck'] [data-panel-variant='surface'] {
 	background: var(--proposal-bezel);
 	border: 1px solid var(--proposal-rule);
 	box-shadow: inset 0 1px 0 color-mix(in srgb, var(--proposal-ink) 8%, transparent);

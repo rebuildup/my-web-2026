@@ -54,6 +54,6 @@
 
 - 動的ルートの全データ網羅（portfolio detail は代表2件のみ smoke）
 - 機能操作の実動作比較（reactions 投稿、consent 同意後状態、ツール iframe 操作、外部リンク）
-- 性能指標（LCP/CLS/バンドル）の案間実測
-- a11y 実機監査（axe / キーボード / スクリーンリーダー）
-- reduced-motion 時のレイアウト同等性（CSS 側は motion 非依存だが実測未実施）
+- 性能指標の本番ビルド計測（現値は dev server 参考値）
+- a11y 実機監査（axe e2e `a11y:axe:check` は preview build 前提のため proposal ブランチでは未実行。実機キーボード/スクリーンリーダー監査も未実施）
+- reduced-motion 時のレイアウト実測比較（`img/proposals/*/reduced-motion/` に静止画証跡あり。スクロール連動 transform は `prefers-reduced-motion: no-preference` + JS 側変数除去の二重ゲートで無効化されることをコード上確認済み。D で scroll 0→2000px の `--proposal-scroll` 0.0000→0.1921・transform -5.38px を実測済み）

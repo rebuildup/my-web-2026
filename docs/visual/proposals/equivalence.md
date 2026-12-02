@@ -40,6 +40,16 @@
 | /contact | 14 | 0 | 14 |
 | /now | 14 | 0 | 3 |
 
+## 性能実測（2026-12-02, dev:mock + local D1, Chromium, dev server 条件）
+
+| route | D LCP/CLS | E LCP/CLS | F LCP/CLS |
+| --- | --- | --- | --- |
+| / | 300ms / 0.277 | 260ms / 0.278 | 300ms / 0.001 |
+| /portfolio | 92ms / 0.0003 | 88ms / 0.0003 | 96ms / 0.0004 |
+| /about | 252ms / 0.0007 | 240ms / 0.0003 | 252ms / 0.005 |
+
+注意: dev server 条件の参考値。本番ビルドでの再計測が必要。home の CLS は D/E で同意/初期描画由来の可能性があり、F で小さいのは hero 構造差の影響を含む可能性がある（未切り分け）。
+
 ## 未検証（残リスク）
 
 - 動的ルートの全データ網羅（portfolio detail は代表2件のみ smoke）

@@ -61,5 +61,5 @@
 ## 未了（正直な記録）
 
 - **独立視覚レビュー**: 実行エージェント（SWE-2 Flash Medium）は画像入力をサポートしないため、スクリーンショットの直接観察による美的批評は未実施。DOM geometry / computed style / HTTP / console レベルの機械検査は実施済み。owner または視覚入力可能なレビュアーによる実見が必要（環境制約であり未検証の成功扱いはしない）。
-- 本番ビルドでの性能再計測、axe e2e（preview build 前提）、実機 a11y 監査。
+- axe e2e（preview build 前提の正式 harness）、実機 a11y 監査。本番ビルド性能は local skeleton seed の preview で再計測済み（`equivalence.md`、3案間に性能差なし）。
 - AC-03 の残課題: SiteMark/Melty のキャラクター性のページ横断展開、実制作物の抽出・合成・再撮影・新規作画等の素材加工。

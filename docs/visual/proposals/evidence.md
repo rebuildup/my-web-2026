@@ -7,11 +7,13 @@ baseline: `1266v3` = `60f4018d`
 
 | 案 | branch | worktree | captures | capturedAt |
 | --- | --- | --- | --- | --- |
-| G Specimen Archive | `1266-proposal-g` | `my-web-2026-1266g` | `img/proposals/g-specimen-archive/` | 2026-12-02T06:31:44.965Z |
-| H Signal Deck | `1266-proposal-h` | `my-web-2026-1266h` | `img/proposals/h-signal-deck/` | 2026-12-02T06:32:45.474Z |
-| I Companion Garden | `1266-proposal-i` | `my-web-2026-1266i` | `img/proposals/i-companion-garden/` | 2026-12-02T06:31:55.101Z |
+| G Specimen Archive | `1266-proposal-g` | `my-web-2026-1266g` | `img/proposals/g-specimen-archive/` | 2026-12-02T08:31:28.666Z |
+| H Signal Deck | `1266-proposal-h` | `my-web-2026-1266h` | `img/proposals/h-signal-deck/` | 2026-12-02T08:04:54.117Z |
+| I Companion Garden | `1266-proposal-i` | `my-web-2026-1266i` | `img/proposals/i-companion-garden/` | 2026-12-02T08:04:54.117Z |
 
 撮影時 head は baseline `60f4018d` + 本ブランチの proposal 差分（`data-proposal` / semantic hooks / `proposal.css`）。この証跡を含むコミットが candidate ref であり、branch 名は `1266-proposal-{g,h,i}`。
+
+2026-12-02 後半に axe color-contrast 修正・portfolio mobile overflow 修正を含む最終 head で first-view / full-page / reduced-motion / contact sheet / compare sheet を再撮影した（動画も同 head で再録画）。
 
 ## 撮影条件
 
@@ -46,12 +48,14 @@ MY_WEB_2026_DATA_SOURCE=production-readonly pnpm dev -- --port <3010|3011|3012> 
 - baseline 比較: `img/proposals/compare-1266v3/`（baseline / G / H / I の first-view・contact sheet 並置）と各案 `compare-1266v3/`
 - 動画: index / portfolio / portfolio-my-web-2026 / about / contact の実ページ scroll 録画 desktop+mobile × 3 案（Playwright webm を H.264 mp4 に transcode、`video/*.mp4`、各案 10 本）
 - 比較ギャラリー: `docs/visual/proposals/gallery.md`
+- 動的ルート同等性: `/portfolio` 74 slug + `/tools` 15 slug = 89 dynamic route × 3案 = 267 load、全件 HTTP 200・機能カウント一致・overflowX=0（`equivalence.md`）
+- 本番ビルド性能: `pnpm build` + `vite preview`（local skeleton seed D1）で LCP/CLS を3回計測、全 route CLS=0.0000・LCP<230ms、3案間に性能差なし（`equivalence.md`）
 
 ## 未実施（AC 残件）
 
-- 逆スクロール・ホバー/フォーカス/タッチ/遷移の個別記録、機能操作の実動作記録
+- 逆スクロール・ホバー/フォーカス/タッチ/遷移の個別記録
 - baseline `1266v3` との厳密同条件並置（baseline captures は DSF2/reduced-motion/consent denied、proposal captures は DSF1/no-preference/rm別撮り。比較シートは条件差を明記して使用）
-- route/機能/データ同等性の動的ルート全網羅、性能（LCP/CLS）本番ビルド計測、実機 a11y 監査、第三者/独立レビュー記録
+- 機能操作の実動作記録、実機 a11y 監査、第三者/独立レビュー記録
 - AC-03 の素材加工深化（抽出・合成・再撮影・新規作画等）とキャラクター演出の拡張
 
 ## reduced-motion 実測（2026-12-02, playwright）

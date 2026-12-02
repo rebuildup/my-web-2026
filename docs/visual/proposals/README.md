@@ -36,5 +36,5 @@ MY_WEB_2026_DATA_SOURCE=production-readonly pnpm dev -- --port <3010|3011|3012> 
 ## 未実施 / 残リスク（AC 対応表）
 
 - AC-01/02: 3 refs・起動手順・比較索引・同条件画像/動画は整備済み。最終的な「構造的に異なる」判定は owner の実見を要する。
-- AC-03〜07: 素材 provenance・加工方針・機能同等性・reduced-motion・dev 条件性能観測は整備済み。残: 本番ビルド性能再計測、axe e2e（preview build 前提）、実機 a11y、素材の新規作画/合成など更なる加工。
+- AC-03〜07: 素材 provenance・加工方針・機能同等性（動的ルート全網羅含む）・reduced-motion・性能観測（dev + 本番ビルド preview とも実測済み、`equivalence.md`）は整備済み。残: axe e2e（preview build 前提の正式 harness）、実機 a11y、素材の新規作画/合成など更なる加工。
 - AC-08/09: 本索引と concept/evidence は整備済み。独立視覚レビューは環境制約により未実施（画像入力非対応の実行エージェント）。owner または視覚入力可能なレビュアーによる実見が残条件。

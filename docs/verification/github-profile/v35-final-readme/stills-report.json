@@ -1,0 +1,27 @@
+{
+  "url": "https://github.com/rebuildup",
+  "capturedAt": "2026-12-02T12:37:07.925Z",
+  "mode": "stills-substituted",
+  "variants": {
+    "desktop-dark": {
+      "file": "readme-desktop-dark.png",
+      "scrollHeight": 2755,
+      "tiles": 4
+    },
+    "desktop-light": {
+      "file": "readme-desktop-light.png",
+      "scrollHeight": 4247,
+      "tiles": 5
+    },
+    "mobile-dark": {
+      "file": "readme-mobile-dark.png",
+      "scrollHeight": 5578,
+      "tiles": 7
+    },
+    "mobile-light": {
+      "file": "readme-mobile-light.png",
+      "scrollHeight": 5578,
+      "tiles": 7
+    }
+  }
+}

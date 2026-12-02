@@ -84,6 +84,21 @@ const BENCH_LAYER_CLASS: Record<WorkshopDepth, string> = {
 			'translate3d(0, calc(var(--ws-cam, 0) * -46px), 0) scale(calc(1 - var(--ws-cam, 0) * 0.015))',
 		transformOrigin: '50% 100%',
 		willChange: 'transform',
+		// Issue #1266 round-3 vision review — the stage's `overflow:
+		// hidden` crops whatever the dolly carries above its top edge,
+		// and the mid layer's first row sits exactly on that edge:
+		// at the resting camera position (~0.4 on load) the rail
+		// label lost its top ~14px and only a bottom sliver painted.
+		// The headroom is CONSTANT, not cam-driven: the layer's net
+		// upward travel is `46px - 0.015 * height` ≈ 33px at
+		// `--ws-cam: 1`, so 40px keeps the day's work inside the
+		// frame at every camera position without adding scroll-linked
+		// layout shift (a `calc(var(--ws-cam) * …)` padding would grow
+		// the stage as the visitor scrolls). Scoped to `md`+ because
+		// the camera only runs on fine pointers — coarse-pointer
+		// phones never translate, so the band would be dead space
+		// there. Keep the value in sync with the translate above.
+		paddingBlockStart: { base: '0', md: '10' },
 	}),
 	front: css({
 		position: 'relative',

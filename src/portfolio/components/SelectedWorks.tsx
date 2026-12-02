@@ -143,23 +143,38 @@ function isSeriesWork(project: PortfolioProject): boolean {
 }
 
 /**
- * `2025` / `2025 — Video production` — absent parts drop out.
- * Exported (Issue #1339) so the home hero's evidence rail prints the
- * SAME provenance line the exhibition band does — one formatter,
- * two placements, no drift.
+ * An ISO calendar date authored as the whole `periodLabel`
+ * (`2025-05-02`) — the legacy corpus records some works this way.
+ * Rendered as a Japanese date (`2025年5月2日`) so the provenance
+ * line matches the JA copy around it instead of leaking the raw
+ * storage format (Issue #1266 round-3 vision review). Parts are
+ * read straight off the string — no `Date` parse, so no timezone
+ * can shift the printed day.
+ */
+const ISO_DATE_LABEL = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+function periodLabelText(rawPeriod: string | number): string {
+	const isoDate = typeof rawPeriod === 'string' ? ISO_DATE_LABEL.exec(rawPeriod) : null;
+	if (isoDate) {
+		const [, y, m, d] = isoDate;
+		return `${Number(y)}年${Number(m)}月${Number(d)}日`;
+	}
+	const numericPeriod = Number(rawPeriod);
+	return numericPeriod >= 10_000
+		? String(new Date(numericPeriod > 1e12 ? numericPeriod : numericPeriod * 1000).getUTCFullYear())
+		: String(rawPeriod);
+}
+
+/**
+ * `2025` / `2025 — Video production` / `2025年5月2日 — Plugin
+ * developer` — absent parts drop out. Exported (Issue #1339) so the
+ * home hero's evidence rail prints the SAME provenance line the
+ * exhibition band does — one formatter, two placements, no drift.
  */
 export function workMeta(project: PortfolioProject): string | null {
 	const rawPeriod = project.periodLabel ?? project.periodStart;
-	const numericPeriod = rawPeriod == null ? Number.NaN : Number(rawPeriod);
-	const year =
-		rawPeriod == null
-			? null
-			: numericPeriod >= 10_000
-				? String(
-						new Date(numericPeriod > 1e12 ? numericPeriod : numericPeriod * 1000).getUTCFullYear(),
-					)
-				: String(rawPeriod);
-	return [year, project.role].filter(Boolean).join(' — ') || null;
+	const period = rawPeriod == null ? null : periodLabelText(rawPeriod);
+	return [period, project.role].filter(Boolean).join(' — ') || null;
 }
 
 function facetLine(project: PortfolioProject): string {

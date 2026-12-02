@@ -239,3 +239,66 @@ mobile light、いずれも FIX）を受け、残存 3 欠陥を外科的に修�
   mobile 147px・caption 3 行。masthead は underline +
   `aria-current="page"`（ホーム、weight 700）を desktop light/dark・
   mobile menu の双方で確認。
+
+## Vision-review 修正ラウンド 3/4（round-3 L desktop FIX 対応・最終マイクロ修正）
+
+`.tmp/v2/reviews-r4/l-desktop-{light,dark}-firstviews.md` の残存 4 件
+（J/K は全シート PASS、L mobile も PASS）を外科的に修正。
+共有の解析同意ピルと PetCompanion safe-area（Issue #1162 契約）、
+`--ws-cam` パララックス / reduced-motion 契約には触れていない。
+
+### 修正内容
+
+- **home ヒーロー「Selected works」ラベルの上端クリップ**:
+  `WorkshopStage` の `overflow: hidden` が mid レイヤーの上端を切り、
+  カメラ初期位置（`--ws-cam ≈ 0.4`）でレールラベルの上 ~14px が
+  欠けて下端の切れ端だけが見えていた（`elementFromPoint` で実測:
+  stage top y=190、ラベル box y=176–197、上部 ~19px が clip）。
+  `BENCH_LAYER_CLASS.mid` に `paddingBlockStart: { base: '0',
+  md: '10' }`（40px）を追加。レイヤーの正味上昇量は
+  `46px − 0.015×height ≈ 33px`（`--ws-cam: 1`）なので全カメラ
+  位置で収まる。`calc(var(--ws-cam)×…)` による可変パディングは
+  スクロール連動のレイアウトシフトを生むため不採用、定数で
+  実装。`md` 以上に限定したのはカメラが fine pointer でのみ動く
+  ため — coarse pointer の phone では帯は死にスペースになる。
+  mobile（PASS 済み）の描画は不変。
+- **home MultiSlicer カードの日付**: `workMeta`
+  （`src/portfolio/components/SelectedWorks.tsx`）が
+  `periodLabel: "2025-05-02"` をそのまま provenance 行に出して
+  いた。ISO 暦日そのものの `periodLabel` を `2025年5月2日` と
+  描画する `periodLabelText` を追加（文字列から直接分解、
+  `Date` パースなしで TZ による日付ずれを排除）。hero レールと
+  Selected Works バンドは同一 formatter を共有するため両面で
+  一貫。`/activity` の「期間ラベルをそのまま表示」契約や
+  `PortfolioDetail` / `PortfolioArchive` の生ラベル表示には
+  影響しない。
+- **about 目次カードのテープ**: `PinnedArtifact` の既定
+  `top-left` テープは回転後 ~31px 上方に達し、直上の
+  「Narrative」ラベルの先頭文字に重なっていた。
+  `edge="top-right"` に変更（home hero の index カードと同じ
+  収まり）。テープ bbox 実測でラベル文字領域との水平距離を確認。
+- **contact の薄い注記（dark）**: 「現在利用可能な
+  channel」直下の SectionHeading description と
+  `AuditDueNotice`（要再検証の注意書き）を `text.muted` から
+  `mono.ink.secondary`（dark `#b9b9c0` / light `#404047`）へ。
+  Shelf 上の channel 行は `WORKSHOP_INK_REBINDS` で既に
+  `workshop.inkMuted` に再バインド済みのため対象外。
+
+### 検証
+
+- `pnpm exec panda codegen`（styled-system 再生成）✅
+- `pnpm exec biome check --write`（変更4ファイル）✅
+- `pnpm run typecheck`（tsc --noEmit）✅
+- `pnpm exec vitest run src/contact/page.test.tsx`（13 tests）✅
+- playwright 実測（:3023、desktop 1440 light/dark）:
+  - home: 「Selected works」ラベル box y=216 > stage top 190、
+    `elementFromPoint` が P 自身を返す（clip 解消）。cam=0.79
+    までスクロールしても stage top より下を維持。
+  - home: 「2025年5月2日 — Plugin developer」が SSR HTML に出力
+    （loader data の生 `periodLabel` はデータ層なのでそのまま）。
+  - about: テープはカード右上（x≥1201）に移動、「Narrative」
+    テキスト上の elementFromPoint は P 自身を返す。
+  - contact: description / notice の computed color が
+    light `rgb(64,64,71)` / dark `rgb(185,185,192)`
+    （= `mono.ink.secondary`）に変化。
+  - mobile 390px: mid レイヤーの paddingBlockStart = 0px（不変）。

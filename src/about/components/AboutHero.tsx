@@ -189,8 +189,13 @@ export function AboutHero({ identity }: { identity: AboutPageData['identity'] })
 							    paper note carries the workshop vocabulary
 							    into the profile page AND puts the muted ink
 							    on paper, where `WORKSHOP_INK_REBINDS` keeps
-							    it readable in both appearances. */}
-							<PinnedArtifact fastener="tape" tilt={-1.4}>
+							    it readable in both appearances.
+							    Round-3 review: the default top-left tape
+							    reaches ~31px above the card and covered
+							    the "Narrative" label's first characters;
+							    `top-right` keeps the strip on clear bench
+							    (the label sits at the column's left). */}
+							<PinnedArtifact fastener="tape" edge="top-right" tilt={-1.4}>
 								<NarrativeIndex />
 							</PinnedArtifact>
 						</div>

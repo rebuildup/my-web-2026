@@ -93,11 +93,21 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 						paddingBlockStart: { base: '8', lg: '6' },
 					})}
 				>
+					{/* Issue #1266 round-3 vision review — `text.muted`
+					    read as dust on the dark ground; the secondary
+					    ink step (`mono.ink.secondary`) is the quietest
+					    role that still clears comfortable contrast. */}
 					<SectionHeading
 						id="channels-heading"
 						eyebrow="01 — Channels"
 						title="現在利用可能な channel"
-						description="各 channel には用途を明示しています。掲載中の channel は実在が確認されたものです。最終確認から時間が経過した channel には要再検証の注記を付けています。"
+						description={
+							<span className={css({ color: 'mono.ink.secondary' })}>
+								各 channel には用途を明示しています。掲載中の channel
+								は実在が確認されたものです。最終確認から時間が経過した channel
+								には要再検証の注記を付けています。
+							</span>
+						}
 						variant="default"
 					/>
 					{empty ? (
@@ -284,7 +294,10 @@ function AuditDueNotice() {
 				fontFamily: 'sans',
 				fontSize: 'md',
 				lineHeight: '1.6',
-				color: 'text.muted',
+				// Issue #1266 round-3 vision review — same legibility
+				// floor as the section description above: muted ink
+				// was too faint on the dark ground.
+				color: 'mono.ink.secondary',
 			})}
 		>
 			最終確認から時間が経過した channel があります。

@@ -412,7 +412,7 @@
 			"id": "pet-melty-sprites",
 			"kind": "artwork",
 			"title": "相棒キャラクター Melty のスプライト（Web 配信用ストリップ）",
-			"summary": "owner のオリジナルキャラクター Melty。元アトラスは owner の依頼文から画像生成モデルが描画した 1536x2288 の 1 点物で、scripts/build-pet-sprites.mjs がそのバイトから idle の 6 フレームストリップ、waving の 4 フレームストリップ、ドラッグ用 running の 8 フレームストリップ、look 方向の静止セル 4 種を導出する。",
+			"summary": "owner のオリジナルキャラクター Melty。元アトラスは owner の依頼文から画像生成モデルが描画した 1536x2288 の 1 点物で、scripts/build-pet-sprites.mjs がそのバイトから idle の 6 フレームストリップ、waving の 4 フレームストリップ、ドラッグ用 running の 8 フレームストリップ、look 方向の静止セル 4 種を導出する。Issue #1384 は spatial-direction-2026 の strip（spatial-*.webp 10 種）を docs/verification/design/1379-spatial/poses.md の squash & stretch レシピで同アトラスから再パックして追加する。",
 			"covers": ["public/pets/melty/**"],
 			"publicPaths": [
 				"/pets/melty/idle.webp",
@@ -422,7 +422,17 @@
 				"/pets/melty/look-up.webp",
 				"/pets/melty/look-right.webp",
 				"/pets/melty/look-down.webp",
-				"/pets/melty/look-left.webp"
+				"/pets/melty/look-left.webp",
+				"/pets/melty/spatial-idle2.webp",
+				"/pets/melty/spatial-look.webp",
+				"/pets/melty/spatial-peek.webp",
+				"/pets/melty/spatial-run-left.webp",
+				"/pets/melty/spatial-run-right.webp",
+				"/pets/melty/spatial-dash-turn.webp",
+				"/pets/melty/spatial-wave.webp",
+				"/pets/melty/spatial-celebrate.webp",
+				"/pets/melty/spatial-hop.webp",
+				"/pets/melty/spatial-hover.webp"
 			],
 			"origin": "repository-authored",
 			"rightsHolder": "rebuildup",

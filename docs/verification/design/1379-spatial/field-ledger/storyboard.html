@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>1379 — field-ledger — integrated storyboard</title>
+<link rel="stylesheet" href="../../1373-keyvisuals/_assets/fonts/fonts.css">
+<style>
+	:root{--bg:#0a0b0e;--panel:#111317;--line:#202122;--hair:#2a2d33;--ink:#e8eaf0;--mut:#8b9099;--sky:#0ea5e9;--sky-l:#7dd3fc;--mono:ui-monospace,"SF Mono",Menlo,monospace}
+	*{margin:0;padding:0;box-sizing:border-box}
+	body{background:var(--bg);color:var(--ink);font-family:'Zen Kaku Gothic New','Noto Sans JP',sans-serif;padding:60px 48px 90px}
+	h1{font-size:40px;font-weight:700}
+	.sub{font-family:var(--mono);font-size:14px;letter-spacing:.2em;color:var(--sky-l);text-transform:uppercase;margin:12px 0 8px}
+	.intro{font-family:'Noto Sans JP';font-size:17px;line-height:1.9;color:var(--mut);max-width:1100px;margin-bottom:40px}
+	.legend{display:flex;gap:26px;flex-wrap:wrap;font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--mut);margin-bottom:50px;text-transform:uppercase}
+	.legend b{color:var(--sky-l);font-weight:400}
+	.rowtitle{font-family:var(--mono);font-size:15px;letter-spacing:.26em;color:var(--sky-l);text-transform:uppercase;margin:54px 0 18px}
+	.rowtitle::before{content:"";display:inline-block;width:30px;height:2px;background:var(--sky);vertical-align:middle;margin-right:12px}
+	.board{display:flex;flex-wrap:wrap;gap:22px}
+	.cell{width:400px}
+	.cell .shot{border:1px solid var(--hair);background:var(--panel);position:relative}
+	.cell .shot img{display:block;width:400px;height:250px;object-fit:cover;object-position:top}
+	.cell .cap{padding:12px 4px 0}
+	.cell .cap .sc{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--sky-l);text-transform:uppercase}
+	.cell .cap .tt{font-weight:700;font-size:16px;margin:4px 0 6px}
+	.cell .cap .an{font-family:'Noto Sans JP';font-size:13px;line-height:1.7;color:var(--mut)}
+	.cell .cap .an b{color:var(--ink);font-weight:700}
+	.cell .cap .mv{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:#67e8f9;margin-top:6px}
+	.schematic{border:1px solid var(--hair);background:var(--panel);padding:26px 30px;margin-bottom:20px;overflow-x:auto}
+	.schematic svg{display:block}
+</style>
+</head>
+<body>
+<h1>FIELD-LEDGER — 統合ストーリーボード</h1>
+<div class="sub">Issue #1379 / scroll-sequence mid-states — Home + Portfolio</div>
+<p class="intro">各コマは実ページをスクロールした途中状態の撮影（live capture、reveal アニメーション途中を含む）。「動くもの」「留まるもの」「引き継ぎ」を注記する。通しの仕掛けは 3 本: <b style="color:var(--ink)">① spine（左端の № ライン）</b>、<b style="color:var(--ink)">② facet field の境界またぎ</b>、<b style="color:var(--ink)">③ Melty のポーズ引き継ぎ</b>。</p>
+<div class="legend">
+	<span><b>◆ MOVES</b> scroll/reveal で変化</span>
+	<span><b>■ STAYS</b> 地色・罫線・spine は連続</span>
+	<span><b>→ HANDOFF</b> 要素/キャラが次の場へ受け渡し</span>
+</div>
+
+<div class="schematic">
+<svg width="1200" height="180" viewBox="0 0 1200 180" fill="none" font-family="ui-monospace,Menlo">
+	<line x1="60" y1="20" x2="60" y2="160" stroke="#2a2d33" stroke-width="2"/>
+	<circle cx="60" cy="40" r="6" fill="#0a0b0e" stroke="#7dd3fc" stroke-width="2"/>
+	<circle cx="60" cy="80" r="6" fill="#0a0b0e" stroke="#7dd3fc" stroke-width="2"/>
+	<circle cx="60" cy="120" r="6" fill="#0a0b0e" stroke="#7dd3fc" stroke-width="2"/>
+	<circle cx="60" cy="152" r="6" fill="#0a0b0e" stroke="#7dd3fc" stroke-width="2"/>
+	<text x="76" y="45" fill="#7dd3fc" font-size="12">S.00 FIELD</text>
+	<text x="76" y="85" fill="#7dd3fc" font-size="12">S.01 EVIDENCE</text>
+	<text x="76" y="125" fill="#7dd3fc" font-size="12">S.02 STATE</text>
+	<text x="76" y="157" fill="#7dd3fc" font-size="12">S.05 EXIT</text>
+	<rect x="300" y="60" width="180" height="60" fill="#06b6d4" opacity=".9"/>
+	<text x="312" y="95" fill="#0a0b0e" font-size="12">CYAN FIELD</text>
+	<line x1="290" y1="90" x2="490" y2="90" stroke="#7dd3fc" stroke-width="1" stroke-dasharray="4 4"/>
+	<text x="500" y="95" fill="#8b9099" font-size="11">bleeds S.01→S.02</text>
+	<rect x="700" y="125" width="180" height="45" fill="#0ea5e9" opacity=".9"/>
+	<text x="712" y="152" fill="#0a0b0e" font-size="12">SKY GATE</text>
+	<text x="890" y="152" fill="#8b9099" font-size="11">bleeds S.04→S.05</text>
+	<circle cx="1050" cy="60" r="16" fill="#eab308"/>
+	<text x="1030" y="100" fill="#8b9099" font-size="11">MELTY path: idle→look→run→wave</text>
+</svg>
+</div>
+
+<div class="rowtitle">HOME — / (5914px)</div>
+<div class="board" id="home"></div>
+
+<div class="rowtitle">PORTFOLIO — /portfolio (9202px)</div>
+<div class="board" id="port"></div>
+
+<script>
+const HOME = [
+ ['f00',0,'S.00 HERO — poster grammar on field','sun/ring/sitemark が charcoal の field に置かれる。◆ ring の破線と sitemark が float。■ spine 起点 S.00。→ Melty idle が plate の脇に登場。'],
+ ['f11',11,'hero→works 境界','◆ ticker（INDEX spine）が hero 下端を横断。■ 左 spine は途切れない。→ 作品 plate №003–011 が wall として reveal 開始（translateY 途中）。'],
+ ['f22',22,'works wall 中盤','◆ plate 群が stagger reveal の途中状態。■ № と facet mono キャプションは静止。→ Melty look-right が wall を指差す（注視の hand-off）。'],
+ ['f33',33,'works→now 境界 — FIELD BLEED','◆ シアン field が S.01 の下端 190px を食い、S.02 の上端へ伸びる（clip-path 斜め端）。HUD 計器 plate が field の上に stagger 出現。■ spine S.02 station。→ fieldnote が bleed を言語化。'],
+ ['f44',44,'now HUD','◆ 4 つの計器 cell がばらばらに着地（nth-child stagger）。■ cyan field は全面のまま。→ Melty look-down が数字を見下ろす。'],
+ ['f56',56,'tools strip','◆ perf エッジ付きの帯が横断。■ 実キャプチャ preview は静止。→ Melty run-right が帯を走り抜ける（locomotion hand-off）。'],
+ ['f67',67,'explore gates','◆ 4 facet field が高さ違いで並び、各 gate の尻尾が下へ 52px bleed。◆ xplate（homura）が tools から境界をまたいで侵入。→ Melty look-up が扉を見上げる。'],
+ ['f78',78,'closing — sky bleed','◆ sky field が explore の padding を 180px 食って上から被さる。■ 大見出しと CTA は sky 上で静止。→ Melty wave が出口で手を振る（protagonist の退出）。'],
+ ['f89',89,'closing 下部','◆ NEXT plates（№073–075）が出現。■ foot の mono meta。→ spine は S.05 で終端。'],
+ ['f97',97,'page end','全 reveal 完了状態。以降は footer のみ。'],
+];
+const PORT = [
+ ['f00',0,'P.00 HERO — spotlight №001','spotlight + 破線リングの中に featured plate。◆ dashed ring と spot が静止 glow。■ ticker は CATALOG spine。→ Melty look-right が №001 を指す。'],
+ ['f10',10,'hero→band','◆ selected 3 枚（№002–005）が高さ違いで着地。→ Melty wave。■ spine P.01。'],
+ ['f20',20,'DESIGN field bleed','◆ pink field が P.01 下端を食い、斜め端で ledger rows へ落ちる。◆ xt plate（design-001）が field 上端をまたいで前節から侵入。■ № ledger 行は hairline で連続。→ 次は cyan field へ。'],
+ ['f30',30,'CODE field bleed','◆ cyan field が pink の ledger 下端を食う。◆ xt plate（multislicer）。■ 行構造は facet を跨いで同一。'],
+ ['f40',40,'WRITING — film strip','◆ 黄 field + perf フィルム帯が横断（動きの記録の比喩）。◆ xt plate（seishun）。■ ledger 行は続く。'],
+ ['f50',50,'TOOL field bleed','◆ indigo field。◆ xt plate（pomodoro preview）。■ 最後の facet。'],
+ ['f60',60,'index wall','◆ 12 枚の plate wall が stagger reveal、微小回転で散らばり感。■ 全てに №。→ Melty look-left が壁を見渡す。'],
+ ['f70',70,'wall→closing 境界','◆ charcoal の gallery room（spot）が wall 下端を食う。■ case study plate №066。→ Melty wave。'],
+ ['f80',80,'closing gallery','◆ 「気になる № から」の大タイポ + CTA。■ foot。'],
+ ['f90',90,'page end','全 reveal 完了。'],
+ ['f97',97,'page end','footer のみ。'],
+];
+function cell(dir,f,sc,tt,an){
+	return `<div class="cell"><div class="shot"><img src="${dir}/${f}.png" alt=""></div><div class="cap"><div class="sc">scroll ~${sc}%</div><div class="tt">${tt}</div><div class="an">${an}</div></div></div>`;
+}
+document.getElementById('home').innerHTML = HOME.map(x=>cell('frames',x[0],x[1],x[2],x[3])).join('');
+document.getElementById('port').innerHTML = PORT.map(x=>cell('frames-port',x[0],x[1],x[2],x[3])).join('');
+</script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>M1 poster-register — poster-plate</title>
+<link rel="stylesheet" href="../../../1373-keyvisuals/_assets/fonts/fonts.css">
+<style>
+	*{margin:0;padding:0;box-sizing:border-box}
+	body{width:1440px;height:900px;background:#fcfcfd;overflow:hidden;font-family:'Zen Kaku Gothic New',sans-serif;position:relative;color:#0f172a}
+	.lab{position:absolute;left:48px;top:36px;font-family:ui-monospace,Menlo,monospace;font-size:13px;letter-spacing:.24em;color:#0284c7;text-transform:uppercase}
+	.edge{position:absolute;left:52px;top:0;bottom:0;width:2px;background:#cbd5e1}
+	.edge::before{content:"";position:absolute;left:-4px;top:0;width:10px;height:10px;border-radius:50%;background:#fcfcfd;border:2px solid #0284c7;animation:dotp 1s .2s both}
+	@keyframes dotp{from{transform:scale(0)}to{transform:scale(1)}}
+	.reg{position:absolute;width:26px;height:26px;opacity:0;animation:regin .5s cubic-bezier(.22,1,.36,1) forwards}
+	.reg::before,.reg::after{content:"";position:absolute;background:#0f172a}
+	.reg::before{left:50%;top:0;width:2px;height:100%;transform:translateX(-50%)}
+	.reg::after{top:50%;left:0;height:2px;width:100%;transform:translateY(-50%)}
+	.reg.r1{right:120px;top:120px;animation-delay:.4s}.reg.r2{left:120px;bottom:180px;animation-delay:.55s}
+	@keyframes regin{from{opacity:0;transform:scale(1.6)}to{opacity:.55;transform:scale(1)}}
+	.sun{position:absolute;right:300px;top:110px;width:360px;height:360px;border-radius:50%;
+		background:radial-gradient(circle at 38% 32%,#7dd3fc,#0ea5e9 55%,#0284c7);
+		box-shadow:0 26px 70px -20px rgba(2,132,199,.4);
+		animation:sunspin 14s linear infinite, fadein 1s .3s both}
+	@keyframes fadein{from{opacity:0}to{opacity:1}}
+	@keyframes sunspin{to{transform:rotate(360deg)}}
+	.sitemark{position:absolute;right:390px;top:250px;width:230px;animation:drop 1s .8s cubic-bezier(.22,1,.36,1) both}
+	@keyframes drop{from{transform:translateY(-50px);opacity:0}to{transform:translateY(0);opacity:1}}
+	.title{position:absolute;left:150px;top:180px;font-weight:700;font-size:88px;line-height:1.12;writing-mode:vertical-rl;opacity:0;animation:tin 1s .5s cubic-bezier(.22,1,.36,1) forwards}
+	.title .en{writing-mode:horizontal-tb;font-size:32px;color:#475569;margin-top:14px;letter-spacing:.08em}
+	@keyframes tin{from{clip-path:inset(0 0 100% 0);opacity:1}to{clip-path:inset(0 0 0 0);opacity:1}}
+	.lede{position:absolute;left:330px;bottom:190px;max-width:520px;font-family:'Noto Sans JP';font-size:18px;line-height:1.85;color:#475569;opacity:0;animation:tin2 .9s 1.1s forwards}
+	@keyframes tin2{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+	.strip{position:absolute;left:0;right:0;bottom:0;height:80px;background:#0f172a;display:flex;align-items:center;overflow:hidden}
+	.strip .in{display:flex;white-space:nowrap;font-family:ui-monospace,Menlo,monospace;font-size:17px;color:#cbd5e1;animation:tick 8s linear both}
+	@keyframes tick{from{transform:translateX(100%)}to{transform:translateX(-30%)}}
+	.strip span{padding:0 26px}.strip i{color:#7dd3fc;font-style:normal}
+	.strip .lab{position:absolute;left:96px;top:-28px;font-family:ui-monospace,Menlo,monospace;font-size:12px;letter-spacing:.22em;color:#475569}
+	.melty{position:absolute;left:880px;bottom:80px;width:105px;height:115px;opacity:0;animation:md .8s 1.4s cubic-bezier(.22,1,.36,1) forwards}
+	@keyframes md{from{transform:translateY(60px);opacity:0}to{transform:translateY(0);opacity:1}}
+	.melty .strip{width:105px;height:115px;background:url('../../_assets/idle2-strip.webp') no-repeat;background-size:210px 115px;animation:bob 1s steps(2) infinite}
+	@keyframes bob{0%{background-position:0 0}100%{background-position:-105px 0}}
+	.bleed{position:absolute;right:150px;bottom:-40px;width:290px;transform:rotate(2deg);opacity:0;animation:bpin 1s 1.2s cubic-bezier(.22,1,.36,1) forwards;z-index:5}
+	@keyframes bpin{from{transform:rotate(6deg) translateY(40px);opacity:0}to{transform:rotate(2deg) translateY(0);opacity:1}}
+	.bleed .plate{border:1px solid #cbd5e1;background:#fff;padding:8px;box-shadow:0 18px 40px -12px rgba(15,23,42,.35)}
+	.bleed img{width:274px;height:154px;object-fit:cover;display:block}
+	.bleed .cap{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#475569;padding-top:7px;display:flex;justify-content:space-between}
+	.bleed .no{position:absolute;top:-1px;right:-1px;background:#fcfcfd;border:1px solid #cbd5e1;font-family:ui-monospace,Menlo,monospace;font-size:10px;color:#0284c7;padding:3px 7px}
+</style></head><body>
+<div class="lab">MOTION STUDY m1 — poster registers: marks snap, sun turns, ticker types</div>
+<div class="edge"></div>
+<svg class="reg r1" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" fill="none" stroke="#0f172a" stroke-width="2"/></svg>
+<svg class="reg r2" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" fill="none" stroke="#0f172a" stroke-width="2"/></svg>
+<div class="sun"></div>
+<img class="sitemark" src="../../../1373-keyvisuals/_assets/sitemark.svg" alt="">
+<div class="title">作り続ける、<span class="en">KEEP MAKING.</span></div>
+<div class="lede">ソフトウェアを作りながら、映像やデザインも作る developer / creator。74 の作品と 15 の tool を、一つの platform に束ねた個人 site。</div>
+<div class="bleed"><div class="plate"><img src="../../../1373-keyvisuals/_assets/covers/seishun.webp"><div class="cap"><span><b>seishun</b> — №001</span><span>featured</span></div><span class="no">№001</span></div></div>
+<div class="melty"><div class="strip"></div></div>
+<div class="strip"><div class="lab">INDEX — 74 WORKS / 15 TOOLS</div><div class="in"><span>my-web-2026 ◆</span><span>ty-plus ◆</span><span>nulloto ◆</span><span>pomodoroom ◆</span><span>seishun ◆</span><span>propose ◆</span><span>multislicer ◆</span><span>kosen-fes-2025 ◆</span><span>liteglow ◆</span><span>homura ◆</span><span>reel-2024 ◆</span><span>rgbdelay ◆</span><span>design-001 ◆</span></div></div>
+</body></html>

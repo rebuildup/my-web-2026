@@ -6,6 +6,7 @@ import { Grid, GridItem } from '../editorial/primitives/Grid';
 import { PageSection } from '../editorial/primitives/PageSection';
 import { TextLink } from '../editorial/primitives/TextLink';
 import { focusRing, sizeTitle } from '../editorial/primitives/shared-styles';
+import { SpatialPlate } from '../editorial/spatial';
 import { SiteMark } from './mark';
 
 /**
@@ -116,25 +117,22 @@ const plateMetaStyle = {
 } as const;
 
 /**
- * The lead plate — the selection's first work at rail width. The
+ * The lead plate — the selection's first work at rail width (Issue
+ * #1384: the wave-4 poster-plate grammar, `SpatialPlate`). The
  * whole artifact is the link: cover, title and provenance line move
- * together, so the evidence reads as one exhibit, not a list of
+ * together, so the evidence reads as one printed exhibit — hairline
+ * mount, mono caption row, `№` ledger badge — not a list of
  * thumbnails.
  */
-function HeroLeadPlate({ work }: { work: HomeHeroWork }) {
+function HeroLeadPlate({ work, index }: { work: HomeHeroWork; index: string }) {
 	return (
-		<a
+		<SpatialPlate
+			index={index}
+			title={work.title}
+			meta={work.meta ?? undefined}
 			href={`/portfolio/${work.slug}`}
 			data-testid="home-hero-work"
 			data-slug={work.slug}
-			className={css({
-				display: 'flex',
-				flexDirection: 'column',
-				gap: '2',
-				color: 'inherit',
-				textDecoration: 'none',
-				_focusVisible: focusRing,
-			})}
 		>
 			<img
 				src={work.coverUrl}
@@ -143,12 +141,15 @@ function HeroLeadPlate({ work }: { work: HomeHeroWork }) {
 				height={work.coverHeight ?? undefined}
 				loading="eager"
 				decoding="async"
-				className={css(plateFrameStyle)}
-				style={{ aspectRatio: '16 / 10' }}
+				className={css({
+					display: 'block',
+					width: '100%',
+					aspectRatio: '16 / 10',
+					objectFit: 'cover',
+					backgroundColor: 'bg.subtle',
+				})}
 			/>
-			<span className={css(plateTitleStyle)}>{work.title}</span>
-			{work.meta ? <span className={css(plateMetaStyle)}>{work.meta}</span> : null}
-		</a>
+		</SpatialPlate>
 	);
 }
 
@@ -188,7 +189,7 @@ function HeroWorksRail({ works }: { works: readonly HomeHeroWork[] }) {
 			</p>
 			<Stack as="ul" gap="0" className={listResetClassName}>
 				<li className={css({ paddingBlockEnd: '3' })}>
-					<HeroLeadPlate work={lead} />
+					<HeroLeadPlate work={lead} index="001" />
 				</li>
 				{/* C-8: the enumeration is bounded twice over — the route
 				    caps `heroWorks` at three and every row links into

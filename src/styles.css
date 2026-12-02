@@ -463,3 +463,21 @@
 		animation: none !important;
 	}
 }
+
+/*
+ * Layer 2, the spatial compositions' motion hooks (Issue #1384,
+ * `src/editorial/spatial/`). `spatial-melty` is the pose-strip
+ * `steps()` loop on `MeltyActor` / `MeltySprite` — under the
+ * preference the component emits no `animation-name` and the strip's
+ * resting frame is the complete design. `spatial-ticker` is the
+ * marquee loop on `SpatialTicker` — under the preference the track
+ * renders one static copy, so the ledger stays readable without the
+ * loop. Both pair with the contract constants `SPATIAL_MELTY_MOTION`
+ * / `SPATIAL_TICKER_MOTION` in `src/editorial/reduced-motion.ts`.
+ */
+@media (prefers-reduced-motion: reduce) {
+	:where([data-motion="spatial-melty"]),
+	:where([data-motion="spatial-ticker"]) {
+		animation: none !important;
+	}
+}

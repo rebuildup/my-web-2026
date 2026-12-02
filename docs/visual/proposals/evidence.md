@@ -49,3 +49,10 @@ pnpm dev:mock   # PORT=<任意> で並行起動可
 - 逆スクロール・ホバー/フォーカス/タッチ/遷移の個別記録、baseline `1266v3` との厳密同条件並置（DSF/モーション/consent 条件差あり）
 - route/機能/データ同等性表の実動作項目、性能（LCP/CLS）実測、a11y 実機監査、第三者/独立レビュー記録
 - AC-03 の素材加工・キャラクター演出・スクロール連動モーションの実装拡張
+
+## スクロール連動モーション（2026-12-02追記）
+
+- `RootLayout` が公開ルートで `--proposal-scroll`（0–1）を rAF スロットルで `#app-root` に書き込む。`prefers-reduced-motion: reduce` では変数自体を除去し、transform は `prefers-reduced-motion: no-preference` 配下のみに限定。
+- 各案の hero 部品へ CSS のみの parallax を適用：D は copy 上昇/rail 下降、E は readout 上昇/panel 下降、F は poster 要素の大きな上昇。
+- 実測（D、1440×900、mock）：scroll 0→2000px で `--proposal-scroll` 0.0000→0.1921、hero copy transform = translateY(-5.38px)（-28px × 0.1921 と一致）。tsc / css:check / biome lint すべて通過。
+- コミット: D `d7315863` / E `b6f00638` / F `3a59ea89`。

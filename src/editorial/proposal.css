@@ -312,3 +312,19 @@
 		background-attachment: fixed;
 	}
 }
+
+/* Scroll linkage — the programme scrolls over a fixed screening room:
+   the feature copy lifts while the programme rail settles downward. */
+
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+	[data-proposal="screening-room"] section[data-rhythm="hero"] [data-hero-part="copy"] {
+		transform: translateY(calc(var(--proposal-scroll, 0) * -28px));
+	}
+	[data-proposal="screening-room"] section[data-rhythm="hero"] [data-grid="12"] > [data-hero-part="rail"],
+	[data-proposal="screening-room"] section[data-rhythm="hero"] [data-grid="12"] > [data-hero-part="aside"],
+	[data-proposal="screening-room"] section[data-rhythm="hero"] [data-grid="12"] > [data-hero-part="index"],
+	[data-proposal="screening-room"] section[data-rhythm="hero"] [data-grid="12"] > [data-hero-part="focus"],
+	[data-proposal="screening-room"] section[data-rhythm="hero"] [data-grid="12"] > [data-hero-part="protagonist"] {
+		transform: translateY(calc(var(--proposal-scroll, 0) * 18px));
+	}
+}

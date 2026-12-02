@@ -346,3 +346,12 @@
 [data-proposal="screening-room"] section[data-tone^="field"] [data-media-frame] {
 	background: transparent;
 }
+
+/* Material — the hero evidence rail carries the owner's real work
+   covers. Screening Room grades them like film leaders: warm,
+   slightly desaturated, so the programme's imagery reads as
+   screened material rather than UI thumbnails. */
+
+[data-proposal="screening-room"] [data-testid="home-hero-work"] img {
+	filter: sepia(0.16) saturate(0.9) contrast(1.02);
+}

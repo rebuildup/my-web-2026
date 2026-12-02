@@ -13,5 +13,4 @@ export const FIELD_NOTE_ASSETS = {
 	stitchDark: '/v2/k/stitch-dark.svg',
 	tapeLight: '/v2/k/tape-light.svg',
 	tapeDark: '/v2/k/tape-dark.svg',
-	arrowSketch: '/v2/k/arrow-sketch.svg',
 } as const;

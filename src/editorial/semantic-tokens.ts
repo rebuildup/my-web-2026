@@ -271,6 +271,73 @@ export const semanticTokens = {
 				},
 			},
 		},
+		// Workshop-floor materials (Issue #1266, Proposal L — WORKSHOP
+		// FLOOR). The proposal's visual language is physical: a workbench
+		// seen from above, work pinned to walls, tools on a bench. Each
+		// role names a MATERIAL, and the appearance picks the step that
+		// material reads at — a day bench (pale wood, green mat, kraft
+		// paper) against a night bench (near-black wood, deep green mat,
+		// charcoal paper) under the desk lamp.
+		//
+		// Text placed ON these surfaces still uses `text.*`: paper is
+		// light in the light appearance and dark in the dark one, so the
+		// ordinary ink roles already read correctly on it. `lamp` is the
+		// warm accent — decoration and emphasis only, never body text.
+		workshop: {
+			// The bench / floor wood.
+			bench: {
+				value: { base: '{colors.workshop.wood}', _dark: '{colors.workshop.woodNight}' },
+			},
+			benchPale: {
+				value: { base: '{colors.workshop.woodPale}', _dark: '{colors.workshop.woodDeep}' },
+			},
+			benchDeep: {
+				value: { base: '{colors.workshop.woodDeep}', _dark: '{colors.workshop.woodNight}' },
+			},
+			// The cutting mat the work is laid out on.
+			mat: {
+				value: { base: '{colors.workshop.mat}', _dark: '{colors.workshop.matNight}' },
+			},
+			// Paper — notes, prints, job tickets.
+			paper: {
+				value: { base: '{colors.workshop.paper}', _dark: '{colors.workshop.paperNight}' },
+			},
+			paperShade: {
+				value: { base: '{colors.workshop.paperShade}', _dark: '{colors.workshop.paperNight}' },
+			},
+			// Cork wall.
+			cork: {
+				value: { base: '{colors.workshop.cork}', _dark: '{colors.workshop.corkNight}' },
+			},
+			// Masking tape / label stock.
+			tape: {
+				value: { base: '{colors.workshop.tape}', _dark: '{colors.workshop.tapeNight}' },
+			},
+			// Metal — tool silhouettes, clamps.
+			metal: {
+				value: { base: '{colors.workshop.metal}', _dark: '{colors.workshop.metalDark}' },
+			},
+			// The desk lamp — warm accent for glows, pins, active states.
+			lamp: {
+				value: { base: '{colors.workshop.lamp}', _dark: '{colors.workshop.lamp}' },
+			},
+			lampDeep: {
+				value: { base: '{colors.workshop.lampDeep}', _dark: '{colors.workshop.lampDeep}' },
+			},
+			// Tool identifier colours — decorative only (pin heads,
+			// tool silhouettes, shelf labels). Never text: a tool's
+			// colour identifies the OBJECT, the label beside it carries
+			// the words.
+			toolRed: {
+				value: { base: '{colors.workshop.toolRed}', _dark: '{colors.workshop.toolRed}' },
+			},
+			toolBlue: {
+				value: { base: '{colors.workshop.toolBlue}', _dark: '{colors.workshop.toolBlue}' },
+			},
+			toolYellow: {
+				value: { base: '{colors.workshop.toolYellow}', _dark: '{colors.workshop.toolYellow}' },
+			},
+		},
 	},
 } as const;
 

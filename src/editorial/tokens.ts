@@ -225,6 +225,45 @@ export const rawTokens = {
 			600: { value: '#4f46e5' },
 			700: { value: '#4338ca' },
 		},
+		// Workshop-floor material ramp (Issue #1266, Proposal L).
+		//
+		// The workshop world is built from physical materials — wood,
+		// paper, cutting mat, cork, metal, masking tape — plus the warm
+		// desk-lamp accent and the tool identifier colours. These are
+		// RAW steps; the appearance split (day bench vs night bench)
+		// lives in the semantic layer (`semantic-tokens.ts#workshop`),
+		// which picks the step each role reads at per appearance.
+		workshop: {
+			// Wood — bench top, shelf plank, counter front.
+			woodPale: { value: '#d9b98c' },
+			wood: { value: '#b98d5f' },
+			woodDeep: { value: '#8a5f3c' },
+			woodNight: { value: '#3a2c22' },
+			// Paper — notes, prints, job tickets.
+			paper: { value: '#f5eedb' },
+			paperShade: { value: '#e4d9bd' },
+			paperNight: { value: '#2a251d' },
+			// Cutting mat — the green gridded surface work happens on.
+			mat: { value: '#9fb8a4' },
+			matLine: { value: '#7d9c86' },
+			matNight: { value: '#22302a' },
+			// Cork — the wall the work is pinned to.
+			cork: { value: '#cfa878' },
+			corkNight: { value: '#4a3a28' },
+			// Masking tape / label stock.
+			tape: { value: '#efe3c0' },
+			tapeNight: { value: '#5a4f3a' },
+			// Metal — tool silhouettes, clamps, the vice.
+			metal: { value: '#9aa1a8' },
+			metalDark: { value: '#6d747c' },
+			// Desk-lamp warm accent — the only hue that is "light".
+			lamp: { value: '#f2a950' },
+			lampDeep: { value: '#d97f2e' },
+			// Tool identifier colours (decorative — never text).
+			toolRed: { value: '#c44536' },
+			toolBlue: { value: '#3e6ea5' },
+			toolYellow: { value: '#d9a521' },
+		},
 	},
 	fonts: {
 		// Body / UI default. Noto Sans JP is self-hosted: the

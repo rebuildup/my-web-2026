@@ -365,7 +365,7 @@
     "culprits": [
       {
         "selector": "img.pos_absolute.left_0",
-        "overRight": 274,
+        "overRight": 214,
         "overLeft": 0
       }
     ],
@@ -422,7 +422,7 @@
       },
       {
         "selector": "div.pos_relative.w_100%",
-        "scrollWidth": 576,
+        "scrollWidth": 480,
         "clientWidth": 96,
         "scrollHeight": 104,
         "clientHeight": 104

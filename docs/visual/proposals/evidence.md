@@ -56,3 +56,9 @@ pnpm dev:mock   # PORT=<任意> で並行起動可
 - 各案の hero 部品へ CSS のみの parallax を適用：D は copy 上昇/rail 下降、E は readout 上昇/panel 下降、F は poster 要素の大きな上昇。
 - 実測（D、1440×900、mock）：scroll 0→2000px で `--proposal-scroll` 0.0000→0.1921、hero copy transform = translateY(-5.38px)（-28px × 0.1921 と一致）。tsc / css:check / biome lint すべて通過。
 - コミット: D `d7315863` / E `b6f00638` / F `3a59ea89`。
+
+## 独立視覚レビューの環境制約（2026-12-02追記）
+
+- 実行エージェント（SWE-2 Flash Medium）は画像入力非対応のため、`img/proposals/` のスクリーンショットを直接観察する美的批評は**未実施**。成功扱いしない。
+- 実施済みの代替検査: HTTP 200 / overflowX=0（16 route×3案）、DOM hook 出力、機能 parity 計測、contrast「no violations」、LCP/CLS dev 実測、スクロール連動の computed transform 実測、hover/focus/scroll/reduced-motion の静止画証跡。
+- owner または視覚入力可能なレビュアーによる `comparison.md` 記載証跡の実見が AC-08 の残条件。

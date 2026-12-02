@@ -1,3 +1,4 @@
+import { calculateRank } from '../../vendor/github-readme-stats-fast/calculateRank.ts';
 import type { renderStatsCard } from '../../vendor/github-readme-stats-fast/cards/stats.ts';
 import type { renderStreakCard } from '../../vendor/github-readme-stats-fast/cards/streak-card.ts';
 import type { renderTopLanguages } from '../../vendor/github-readme-stats-fast/cards/top-languages.ts';
@@ -50,7 +51,9 @@ export function statsCardFromSnapshot(
 	if (m.prsOpenedAllTime == null) hide.push('prs');
 	if (m.issuesOpenedAllTime == null) hide.push('issues');
 	if (m.contributedTo == null) hide.push('contribs');
-	const rank = snapshot.rank?.current ?? null;
+	const rank = snapshot.rank?.inputs
+		? calculateRank(snapshot.rank.inputs)
+		: (snapshot.rank?.current ?? null);
 	return {
 		stats: {
 			name: snapshot.owner,

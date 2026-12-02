@@ -6,7 +6,7 @@
     "culprits": [
       {
         "selector": "img.pos_absolute.left_0",
-        "overRight": 214,
+        "overRight": 274,
         "overLeft": 0
       }
     ],
@@ -35,7 +35,7 @@
       },
       {
         "selector": "div.pos_relative.w_100%",
-        "scrollWidth": 480,
+        "scrollWidth": 576,
         "clientWidth": 96,
         "scrollHeight": 104,
         "clientHeight": 104
@@ -50,7 +50,7 @@
       {
         "selector": "span.pos_absolute.inset-y_0",
         "overRight": 0,
-        "overLeft": 166
+        "overLeft": 143
       },
       {
         "selector": "img.pos_absolute.left_0",
@@ -355,6 +355,11 @@
     "parts": [],
     "culprits": [
       {
+        "selector": "span.ff_mono.fs_sm",
+        "overRight": 0,
+        "overLeft": 6
+      },
+      {
         "selector": "a.d_block.flex-sh_0",
         "overRight": 14,
         "overLeft": 0
@@ -435,7 +440,7 @@
         "overLeft": 0
       },
       {
-        "selector": "span.ff_mono.fs_xs",
+        "selector": "span.ff_mono.fs_sm",
         "overRight": 101,
         "overLeft": 0
       },
@@ -554,7 +559,7 @@
       {
         "selector": "span.pos_absolute.inset-y_0",
         "overRight": 0,
-        "overLeft": 27
+        "overLeft": 19
       },
       {
         "selector": "img.pos_absolute.left_0",
@@ -634,8 +639,13 @@
         "overLeft": 0
       },
       {
-        "selector": "span.ff_mono.fs_xs",
+        "selector": "span.ff_mono.fs_sm",
         "overRight": 5,
+        "overLeft": 0
+      },
+      {
+        "selector": "span.pos_absolute.inset-x_0",
+        "overRight": 13,
         "overLeft": 0
       },
       {
@@ -694,8 +704,13 @@
         "overLeft": 0
       },
       {
-        "selector": "span.ff_mono.fs_xs",
+        "selector": "span.ff_mono.fs_sm",
         "overRight": 141,
+        "overLeft": 0
+      },
+      {
+        "selector": "span.pos_absolute.inset-x_0",
+        "overRight": 149,
         "overLeft": 0
       },
       {
@@ -731,16 +746,6 @@
       {
         "selector": "span.d_flex.flex-d_column",
         "overRight": 290,
-        "overLeft": 0
-      },
-      {
-        "selector": "svg",
-        "overRight": 285,
-        "overLeft": 0
-      },
-      {
-        "selector": "rect",
-        "overRight": 285,
         "overLeft": 0
       }
     ],

@@ -306,9 +306,9 @@ describe('renderBand1Svg', () => {
 				state: 'ok',
 				status: 'online',
 				statusLabel: 'Online',
-				detail: 'Shipping v0.21.0 profile',
+				detail: 'Shipping profile update',
 				activities: [
-					'Shipping v0.21.0 profile',
+					'Shipping profile update',
 					'Playing: Visual Studio Code — my-web-2026',
 					'Listening: Synthwave Radio',
 				],
@@ -368,7 +368,7 @@ describe('renderBand1Svg', () => {
 
 		// Multi-activity keeps the '+1 more' suffix intact without clipping
 		const multiSvg = renderBand1Svg(band1({ model: { ...BASE_MODEL, discord: states[2] } }));
-		expect(plain(multiSvg)).toContain('Shipping v0.21.0 profile');
+		expect(plain(multiSvg)).toContain('Shipping profile update');
 		expect(plain(multiSvg)).toContain('+1 more');
 
 		// Offline, Idle, DND, and Unobserved badges stay honestly distinct

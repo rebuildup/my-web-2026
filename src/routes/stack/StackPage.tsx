@@ -171,7 +171,7 @@ export function StackPage({ data }: { data: StackPageData }) {
 			    `StackAtlas`, the whole section/item inventory rendered
 			    data-led. The wave-2 right-column `StackIndex` is gone —
 			    the atlas IS the index, promoted to the protagonist. */}
-			<PageSection rhythm="hero" labelledBy="stack-hero-title">
+			<PageSection rhythm="hero" hero="statement" labelledBy="stack-hero-title">
 				<Container>
 					<Grid template="12" gap="6" columnGap={{ base: '4', lg: '6' }}>
 						<GridItem span={{ base: 12, lg: 4 }} className={css({ minWidth: '0' })}>

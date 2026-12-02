@@ -337,3 +337,10 @@
 		transform: translateY(calc(var(--proposal-scroll, 0) * 14px));
 	}
 }
+
+/* Companion character — Melty reads as a system sprite on the console:
+   desaturated, high-contrast, telemetry-grade presence. */
+
+[data-proposal="control-surface"] [data-testid="pet-companion"] {
+	filter: saturate(0.55) contrast(1.08);
+}

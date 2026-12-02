@@ -88,7 +88,7 @@ export function ScreeningMasthead({
 							fontSize: 'xs',
 							letterSpacing: '0.18em',
 							textTransform: 'uppercase',
-							color: { base: 'warning.800', _dark: 'warning.500' },
+							color: { base: 'warning.300', _dark: 'warning.800' },
 							whiteSpace: 'nowrap',
 						})}
 					>
@@ -293,7 +293,7 @@ export function ScreeningAttractBand({
 						fontSize: 'xs',
 						letterSpacing: '0.18em',
 						textTransform: 'uppercase',
-						color: { base: 'warning.800', _dark: 'warning.500' },
+						color: { base: 'warning.300', _dark: 'warning.800' },
 						whiteSpace: 'nowrap',
 					})}
 				>

@@ -6,6 +6,7 @@ import react from '@vitejs/plugin-react';
 import { type Plugin, defineConfig } from 'vite';
 import { buildClientBundleGraph } from './scripts/_client-bundle-graph.mjs';
 import { LOCAL_STATE_DIR } from './scripts/_cloudflare-identity.mjs';
+import { devSsrWarmupPlugin } from './scripts/_dev-ssr-warmup.mjs';
 import { devToolsArtefactsPlugin } from './scripts/_dev-tools-artefacts.mjs';
 import { inspectLocalD1Table } from './scripts/_local-d1-state.mjs';
 import { isRemoteBindingsEnabled } from './src/cloudflare/data-source';
@@ -258,6 +259,12 @@ export default defineConfig({
 		devToolsArtefactsPlugin({ root: __dirname }),
 		toolCorsPreviewPlugin(),
 		devLocalD1StatePlugin(),
+		// Issue #1364 — pay the one-time cold SSR cost (module-graph
+		// transform inside workerd + first remote-binding queries)
+		// in a background warm-up right after the listener is up,
+		// instead of inside the operator's first page view. Dev-only,
+		// best-effort, and read-only on the public surface.
+		devSsrWarmupPlugin(),
 		clientBundleGraphPlugin(),
 		// LOCAL_API_MODE=mock dev-server passthrough (Issue #186).
 		//

@@ -53,6 +53,28 @@ The operator-side options are `wrangler login` on the workstation, or
 a token that carries the permission the edge-preview API requires.
 **This is an operator action — no repository change can grant it.**
 
+#### Performance expectations (Issue #1364)
+
+Remote bindings are not free. Measured on a 10-core workstation under
+load average 30–45 (`pnpm dev:production-data`):
+
+- dev server start → `GET /api/v1/health` 200: ~70–97 s (remote
+  session + Vite/TanStack Start startup; machine load dominates);
+- a warm D1 query through the remote binding: ~70–100 ms;
+- warm SSR per route: `/` ~1.5 s, `/portfolio` `/about` ~0.8–1.1 s —
+  the home loader fans out to the most bindings, so it stays the
+  heaviest page;
+- the FIRST SSR request after `vite ready` still pays the one-time
+  workerd module-graph transform (observed >120 s under load). The
+  dev server warms `/`, `/portfolio` and `/about` in the background
+  right after the listener is up (`[dev-ssr-warmup]` log lines), so
+  the operator's first page view does not pay it. See
+  `docs/runbook/dev-server-troubleshooting.md` §3.4.
+
+If sub-second iteration matters more than seeing production data,
+`pnpm dev` + `pnpm db:migrate:apply:local` is the fast path; the
+production-readonly mode trades latency for fidelity.
+
 ### `pnpm dev:read-only-guard` — the refusal, without production
 
 The same write policy as the production mode, with the bindings left

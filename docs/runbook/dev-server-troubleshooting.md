@@ -147,6 +147,54 @@ lsof -nP -iTCP:3000 -sTCP:LISTEN
 - 単発の撮影でも、開始前に `pnpm dev:doctor -- --wait=600` を
   挟むと「まだ起動中」と「wedged」を区別できる。
 
+### 3.4 ready 直後の初回 SSR が数十秒〜数分かかる — cold transform
+
+**症状**: `ready in …` と `Local:` が出て `/api/v1/health` も 200
+を返すのに、最初の `GET /`（や `/portfolio`）が 1〜2 分以上
+かかる。2 回目以降は 1 秒前後に落ちる。
+
+**原因**: `vite ready` は HTTP リスナーが立ったことしか意味せず、
+SSR パイプライン（workerd 内でのモジュールグラフ transform）と
+`production-readonly` の remote binding セッションはまだ cold。
+この one-time コストが「最初のページビュー」の中で支払われる。
+高負荷時（多数の worktree / dev サーバーが同居するマシン）では
+transform がさらに遅れ、#1266 wave-3/4 では初回 `/` が 120 秒の
+プローブ・タイムアウトを超え、別エージェントは 195 秒/route を
+観測した。
+
+**対処**（本 Issue #1364 で実装済み）: `vite.config.ts` の
+`devSsrWarmupPlugin`（`scripts/_dev-ssr-warmup.mjs`）が、リスナー
+起動直後に `/` → `/portfolio` → `/about` を**バックグラウンドで
+逐次**リクエストし、cold コストをオペレータの最初のページビュー
+から切り離す。ログに `[dev-ssr-warmup] GET / -> 200 … in <ms>` と
+`complete` 行が出る。実測（load average 30〜45 の 10 コアマシン、
+production-readonly）:
+
+| フェーズ | 実測 |
+| --- | --- |
+| `pnpm dev` 起動 → health 200 | 約 70〜97 秒 |
+| warm-up 中の初回 `GET /`（バックグラウンド） | 約 95 秒 |
+| warm-up 後の `/` `/portfolio` `/about` | 約 0.9〜1.5 秒 |
+
+**運用上の注意**:
+
+- warm-up 完了までは `/` が遅いままなので、`pnpm dev:doctor` の
+  `/` プローブが既定タイムアウト 10 秒を超えて失敗扱いになる
+  ことがある。その場合は dev サーバーのログに
+  `[dev-ssr-warmup] complete` が出るまで待つか、
+  `pnpm dev:doctor -- --timeout=120000` でプローブ時間を伸ばす。
+- warm-up はローカルモードで `/` の page-view hit を 1 件記録する
+  （ブラウザ訪問と同じ 1 write）。`production-readonly` では
+  write policy により拒否されるため本番データには触れない。
+- CLIENT bundle の transform はブラウザの初回アクセス時に残る
+  （warm-up は SSR のみ）。体感上の残差は小さい。
+- remote binding の warm 状態では D1 クエリ 1 本あたり概ね
+  70〜100 ms。ルートの loader が複数 binding を並列に読むため、
+  warm 後でも `/` は他ルートより 0.5 秒ほど重い。これは remote
+  binding の構造的コストであり、`docs/runbook/
+  development-data-source.md` の「本番データをローカルで見る」
+  モードの対価として許容する。
+
 ---
 
 ## 4. キャプチャ系スクリプトの readiness 契約

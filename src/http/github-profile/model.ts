@@ -88,12 +88,20 @@ export interface ProfileCardGitHub {
 	readonly observedAt?: string;
 }
 
+export type PresenceStatusKind = 'online' | 'idle' | 'dnd' | 'offline' | 'unknown';
+
 export type ProfileCardPresence =
 	| {
 			readonly state: 'ok';
+			/** Normalized presence state for icons/badges (Issue #1433). */
+			readonly status?: PresenceStatusKind;
 			readonly statusLabel: string;
 			/** Short status line: custom status or primary activity. */
 			readonly detail: string | null;
+			/** Ordered list of supported formatted activities (custom status
+			 * plus non-custom activities, primary first) so multi-activity
+			 * snapshots render within a fixed-height slot without silent loss. */
+			readonly activities?: readonly string[];
 			readonly observedAt: string;
 	  }
 	| {
@@ -223,6 +231,55 @@ const ACTIVITY_TYPE_LABELS: Record<number, string> = {
 	5: 'Competing in',
 };
 
+function formatPresenceActivity(activity: {
+	type: number;
+	name: string;
+	details?: string;
+	state?: string;
+}): string {
+	const label = ACTIVITY_TYPE_LABELS[activity.type] ?? 'Activity';
+	const detail = activity.details?.trim() || activity.state?.trim() || undefined;
+	const name = activity.name.trim();
+	if (!name) return label;
+	return detail ? `${label}: ${name} — ${detail}` : `${label}: ${name}`;
+}
+
+/**
+ * Format all supported activities in display order: custom status (when
+ * present), then `isPrimary` activity, then remaining non-custom activities.
+ */
+function presenceActivityList(
+	activities: readonly {
+		type: number;
+		name: string;
+		details?: string;
+		state?: string;
+		isPrimary?: boolean;
+	}[],
+	customStatusText: string | undefined,
+): readonly string[] {
+	const out: string[] = [];
+	const pushUnique = (line: string) => {
+		const trimmed = line.trim();
+		if (trimmed !== '' && !out.includes(trimmed)) out.push(trimmed);
+	};
+	if (customStatusText && customStatusText.trim() !== '') {
+		pushUnique(customStatusText.trim());
+	}
+	const nonCustom = activities.filter((a) => a.type !== 4);
+	const ordered = [
+		...nonCustom.filter((a) => a.isPrimary === true),
+		...nonCustom.filter((a) => a.isPrimary !== true),
+	];
+	for (const act of ordered) {
+		pushUnique(formatPresenceActivity(act));
+	}
+	if (out.length === 0 && activities[0]) {
+		pushUnique(formatPresenceActivity(activities[0]));
+	}
+	return out;
+}
+
 /**
  * Mirror of the home reader's primary-activity pick
  * (`src/home/presence/reader.ts#projectToCard`): `isPrimary`, then the
@@ -240,19 +297,7 @@ function presenceDetail(
 	}[],
 	customStatusText: string | undefined,
 ): string | null {
-	if (customStatusText && customStatusText.trim() !== '') {
-		return customStatusText.trim();
-	}
-	const primary =
-		activities.find((a) => a.isPrimary === true) ??
-		activities.find((a) => a.type !== 4) ??
-		activities[0];
-	if (!primary) return null;
-	const label = ACTIVITY_TYPE_LABELS[primary.type] ?? 'Activity';
-	const detail = primary.details ?? primary.state;
-	const name = primary.name.trim();
-	if (!name) return label;
-	return detail ? `${label}: ${name} — ${detail}` : `${label}: ${name}`;
+	return presenceActivityList(activities, customStatusText)[0] ?? null;
 }
 
 /**
@@ -281,10 +326,13 @@ export function discordSummary(
 	if (now - generatedAtMs > PRESENCE_FRESHNESS_MS) {
 		return { state: 'stale', observedAt: snapshot.generatedAt };
 	}
+	const activities = presenceActivityList(snapshot.activities, snapshot.customStatusText);
 	return {
 		state: 'ok',
+		status: snapshot.status,
 		statusLabel: PRESENCE_STATUS_LABELS[snapshot.status] ?? 'Unknown',
-		detail: presenceDetail(snapshot.activities, snapshot.customStatusText),
+		detail: activities[0] ?? null,
+		activities,
 		observedAt: snapshot.generatedAt,
 	};
 }

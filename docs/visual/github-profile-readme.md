@@ -2415,3 +2415,33 @@ Proof:
 - 変更範囲の契約テスト・モーション・データ配信の非退行。独立視覚レビューは上記の意味的・造形的条件を評価する。文字列の存在、衝突ゼロ、CI PASS、独立レビュー APPROVE は単独で視覚受入の代替にならない。
 
 通常 ticket PR の検証は変更範囲に応じた最小十分なものとし、全体検証・freeze・attestation は修正候補の収束後に集約する。#1393 の視覚受入と #1432 の main マージ・タグ・公開は引き続き人間の明示承認を要する。
+
+## 29.18 §29.17 の実装・Rank 回帰解消・独立視覚レビュー・Proof（2026-12-02、#1433 / #1393）
+
+§29.17 の差戻し要件を branch `1433`（PR #1434 → `release-0-21-0`）で実装・検証した。
+
+### Rank 算出回帰（A → B）の独立原因解明と是正
+
+- **原因**: Issue #933（`c5a7bef5`）で `src/vendor/github-readme-stats-fast/calculateRank.ts` を移植した際、上流 `Pranesh-2005/github-readme-stats-fast@8e2c76e5` の `src/calculateRank.js`（`anuraghazra/github-readme-stats` と byte-for-byte 同一）とは異なる独自係数・重み（`mu=5.5, sigma=1.5, lambda=0.05`, 重み合計 40）が誤記され、#1245/#1262 がその誤記版を現行として採用していた。
+- **是正**: `src/vendor/github-readme-stats-fast/calculateRank.ts` を上流 `8e2c76e5` と厳密一致する式へ復元し、`src/http/github-profile/stats-source.ts` / `src/http/github-readme-stats/stats-card-source.ts` で保存済み `rank.inputs` から正規評価するよう統一。`docs/domain/github-profile-data.md` §3.1 も同期更新した。
+- **同一入力比較（2026-12-02 本番実データ）**: 誤記版 `B+ (39.8%)` → 上流一致復元後 **`A+ (10.0%)`**（`src/vendor/github-readme-stats-fast/__tests__/calculateRank.test.ts` 6 tests + `scripts/sync-github-stats.test.mjs` 11 tests で固定）。
+
+### §29.17 C3・C8/C9・共通プリミティブの実装
+
+- **C3（左：単一本人情報 / 右：変動情報＋補助統計）**:
+  - Discord 独立パネル・枠線・重複 handle（`samuido`）を廃止。
+  - 左（desktop cols 0–6）に単一の avatar seal＋角のノックアウト付き状態ドット（`statusMark`）＋`rebuildup`＋コンパクトなインライン Discord プレゼンスバッジ（`presenceBadge`）＋タグライン＋独立した `GitHub synced` を配置。
+  - 12 列ガターの静かな縦ヘアライン（`gutterMid(spec, 7)` = `x=464`）を挟み、右（cols 7–11）に固定高の動的 `ACTIVITY` スロット（`Discord synced` 独立維持、長文未分割トークンの文字単位省略、複数 activity の `+N more` 非欠損、非アクティブ／オフライン／未観測の誠実な区別）と、他サーフェスと重複しない補助統計 3 項目（`owned repos` / `followers` / `reviews (1y)`）を共通 `metricCell`・16×16 幾何アイコンで配置。
+  - mobile は役割順（本人 → `ACTIVITY` → 補助統計）を保ち再グリッドし、全 9 状態で desktop `140px` / mobile `168px` の厳密固定高を維持。
+- **C8/C9（Rank リング自体の拡大と視覚階層）**:
+  - `design.ts` に `gutterMid` と `TYPE.rankGrade`（26px desktop / 22px mobile, weight 800）を追加。
+  - Rank リング自体を desktop `r=23px` → **`r=37px`（`sw=7px`, 外径 81px, +61%）**、mobile `r=18px` → **`r=28px`（`sw=6px`, 外径 62px, +56%）** へ明確拡大し、`ring → A+ → Top 10.0% → all-time GitHub` の明快な階層で主計器化。desktop の区切りヘアラインは `gutterMid(spec, 8)`（`x=528`）で下段 participated scope と縦軸一致。
+
+### 検証・Proof・独立視覚レビュー
+
+- **テスト・ゲート**: `pnpm vitest run src/vendor/github-readme-stats-fast/ src/http/github-profile/ src/http/github-readme-stats/`（14 files / 180 tests PASS）、`node --test scripts/sync-github-stats.test.mjs`（11/11 PASS）、`node scripts/capture-github-profile-motion.mjs --check`（16/16 PASS）、`node scripts/audit-github-profile-motion-frames.mjs`（16×7 時点 `TOTAL issues=0`）、`typecheck` / `architecture:check` / `docs:contamination:check` / `lint:check` / `format:check` 全 PASS。
+- **寸法・配信非退行（2026-12-02 実データ）**: desktop **944px** ≤ 952px（v31 比 +0px）、mobile **1,168px** ≤ 1,172px（v31 比 +0px）。全 52 SVG 静的 `getBBox` 衝突 0 件。実 `github.com/rebuildup` README 全体静止画 4 バリアントすべて `broken=0`・`inkMin ≥ 0.09`。
+- **独立 2 パス視覚レビュー**: **`APPROVE`**（P0: 0 / P1: 0 / P2: 3 非ブロッキング）。
+- **Proof パッケージ**: `docs/verification/github-profile/v32-profile-rank/`（`stacks-before/`, `stacks-after/`, `states/`, `after/`, `motion/`, `metrics-summary.json`, `README.md`）。
+
+**残ゲート**: #1393 の人間視覚受入および PR #1432 の `release-0-21-0` → `main` 正式公開・タグ作成は未承認のまま維持する。

@@ -1,9 +1,14 @@
 /**
  * Calculate rank for github-readme-stats-fast (Cloudflare Workers adaptation).
  *
- * Adapted from upstream:
+ * Ported directly from upstream:
  * https://github.com/Pranesh-2005/github-readme-stats-fast/blob/main/src/calculateRank.js
  * Commit: 8e2c76e59a9e2407f2c80f4e23704a04e8db21ad
+ *
+ * Issue #1433: the initial #933 vendoring shipped a divergent formula
+ * (mu=5.5 / sigma=1.5 / lambda=0.05, total weight 40) that did not match
+ * upstream `src/calculateRank.js` (which is identical to
+ * `anuraghazra/github-readme-stats`). Restored to exact upstream parity.
  */
 
 export interface RankInput {
@@ -22,129 +27,71 @@ export interface RankResult {
 	percentile: number;
 }
 
+/** Calculates the exponential CDF (upstream `exponential_cdf`). */
+function exponentialCdf(x: number): number {
+	return 1 - 2 ** -Math.max(0, x);
+}
+
+/** Calculates the log-normal CDF approximation (upstream `log_normal_cdf`). */
+function logNormalCdf(x: number): number {
+	const v = Math.max(0, x);
+	return v / (1 + v);
+}
+
 /**
- * Calculate rank based on weighted statistics.
- * Uses exponential and log-normal distributions for percentile calculation.
+ * Calculate user rank based on upstream `github-readme-stats` /
+ * `github-readme-stats-fast` weighted exponential and log-normal CDFs.
  */
 export function calculateRank({
 	all_commits = false,
 	commits,
 	prs,
-	reviews,
 	issues,
-	repos,
+	reviews,
+	// Accepted in input signature for upstream parity; unused in upstream formula.
+	repos: _repos,
 	stars,
 	followers,
 }: RankInput): RankResult {
-	// Weights for each metric (from upstream)
-	const weights = {
-		commits: all_commits ? 10 : 5,
-		prs: 5,
-		reviews: 1,
-		issues: 2,
-		repos: 2,
-		stars: 12,
-		followers: 8,
-	};
+	const COMMITS_MEDIAN = all_commits ? 1000 : 250;
+	const COMMITS_WEIGHT = 2;
+	const PRS_MEDIAN = 50;
+	const PRS_WEIGHT = 3;
+	const ISSUES_MEDIAN = 25;
+	const ISSUES_WEIGHT = 1;
+	const REVIEWS_MEDIAN = 2;
+	const REVIEWS_WEIGHT = 1;
+	const STARS_MEDIAN = 50;
+	const STARS_WEIGHT = 4;
+	const FOLLOWERS_MEDIAN = 10;
+	const FOLLOWERS_WEIGHT = 1;
 
-	// Calculate weighted score
-	let score =
-		commits * weights.commits +
-		prs * weights.prs +
-		reviews * weights.reviews +
-		issues * weights.issues +
-		repos * weights.repos +
-		stars * weights.stars +
-		followers * weights.followers;
+	const TOTAL_WEIGHT =
+		COMMITS_WEIGHT +
+		PRS_WEIGHT +
+		ISSUES_WEIGHT +
+		REVIEWS_WEIGHT +
+		STARS_WEIGHT +
+		FOLLOWERS_WEIGHT;
 
-	// Use log-normal and exponential CDF to calculate percentile
-	// This matches the upstream implementation
-	const mu = 5.5;
-	const sigma = 1.5;
-	const lambda = 0.05;
+	const THRESHOLDS = [1, 12.5, 25, 37.5, 50, 62.5, 75, 87.5, 100];
+	const LEVELS = ['S', 'A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C'];
 
-	// Log-normal CDF for repos, stars, followers
-	const logNormalCDF = (x: number) => {
-		if (x <= 0) return 0;
-		const z = (Math.log(x) - mu) / sigma;
-		return 0.5 * (1 + erf(z / Math.sqrt(2)));
-	};
+	const rank =
+		1 -
+		(COMMITS_WEIGHT * exponentialCdf(commits / COMMITS_MEDIAN) +
+			PRS_WEIGHT * exponentialCdf(prs / PRS_MEDIAN) +
+			ISSUES_WEIGHT * exponentialCdf(issues / ISSUES_MEDIAN) +
+			REVIEWS_WEIGHT * exponentialCdf(reviews / REVIEWS_MEDIAN) +
+			STARS_WEIGHT * logNormalCdf(stars / STARS_MEDIAN) +
+			FOLLOWERS_WEIGHT * logNormalCdf(followers / FOLLOWERS_MEDIAN)) /
+			TOTAL_WEIGHT;
 
-	// Exponential CDF for commits, prs, reviews, issues
-	const expCDF = (x: number) => {
-		if (x <= 0) return 0;
-		return 1 - Math.exp(-lambda * x);
-	};
-
-	// Weighted percentile calculation
-	const repoPercentile = logNormalCDF(repos);
-	const starPercentile = logNormalCDF(stars);
-	const followerPercentile = logNormalCDF(followers);
-	const commitPercentile = expCDF(commits);
-	const prPercentile = expCDF(prs);
-	const reviewPercentile = expCDF(reviews);
-	const issuePercentile = expCDF(issues);
-
-	// Combined weighted percentile
-	const totalWeight =
-		weights.commits +
-		weights.prs +
-		weights.reviews +
-		weights.issues +
-		weights.repos +
-		weights.stars +
-		weights.followers;
-
-	const percentile =
-		(commitPercentile * weights.commits +
-			prPercentile * weights.prs +
-			reviewPercentile * weights.reviews +
-			issuePercentile * weights.issues +
-			repoPercentile * weights.repos +
-			starPercentile * weights.stars +
-			followerPercentile * weights.followers) /
-		totalWeight;
-
-	// Convert to 0-100 scale (lower is better)
-	const finalPercentile = Math.round((1 - percentile) * 1000) / 10;
-
-	// Determine rank level based on percentile
-	let level = 'C';
-	if (finalPercentile <= 1) level = 'S';
-	else if (finalPercentile <= 12.5) level = 'A+';
-	else if (finalPercentile <= 25) level = 'A';
-	else if (finalPercentile <= 37.5) level = 'A-';
-	else if (finalPercentile <= 50) level = 'B+';
-	else if (finalPercentile <= 62.5) level = 'B';
-	else if (finalPercentile <= 75) level = 'B-';
-	else if (finalPercentile <= 87.5) level = 'C+';
-	else level = 'C';
+	const percentile = Math.round(rank * 1000) / 10;
+	const level = LEVELS[THRESHOLDS.findIndex((t) => rank * 100 <= t)] ?? 'C';
 
 	return {
 		level,
-		percentile: finalPercentile,
+		percentile,
 	};
-}
-
-// Error function approximation
-function erf(x: number): number {
-	// Abramowitz and Stegun approximation
-	const a1 = 0.254829592;
-	const a2 = -0.284496736;
-	const a3 = 1.421413741;
-	const a4 = -1.453152027;
-	const a5 = 1.061405429;
-	const p = 0.3275911;
-
-	const sign = x >= 0 ? 1 : -1;
-	x = Math.abs(x);
-
-	const t = 1 / (1 + p * x);
-	const y =
-		1 -
-		((((a5 * t + a4) * t + a3) * t + a2) * t + a1) *
-			t *
-			Math.exp(-x * x);
-
-	return sign * y;
 }

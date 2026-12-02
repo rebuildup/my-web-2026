@@ -149,12 +149,17 @@ describe('githubSummary', () => {
 });
 
 describe('discordSummary', () => {
-	it('returns ok for a fresh matching snapshot', () => {
+	it('returns ok for a fresh matching snapshot with status enum and multi-activity list', () => {
 		const summary = discordSummary(PRESENCE_OK, '123456789012345678', NOW);
 		expect(summary.state).toBe('ok');
 		if (summary.state === 'ok') {
+			expect(summary.status).toBe('online');
 			expect(summary.statusLabel).toBe('Online');
 			expect(summary.detail).toBe('shipping the profile card');
+			expect(summary.activities).toEqual([
+				'shipping the profile card',
+				'Playing: After Effects — scene-b.aep',
+			]);
 			expect(summary.observedAt).toBe('2026-11-22T06:10:00Z');
 		}
 	});

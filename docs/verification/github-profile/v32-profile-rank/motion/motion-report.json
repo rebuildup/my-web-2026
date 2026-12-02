@@ -1,0 +1,253 @@
+{
+	"capturedAt": "2026-12-02T02:04:09.240Z",
+	"surfaces": {
+		"identity-desktop-light": {
+			"width": 800,
+			"height": 140,
+			"samplesMs": [0, 120, 260, 420, 620, 860, 1600],
+			"diffsVsFinal": [
+				{
+					"ms": 0,
+					"diffPixels": 11502
+				},
+				{
+					"ms": 120,
+					"diffPixels": 11966
+				},
+				{
+					"ms": 260,
+					"diffPixels": 11163
+				},
+				{
+					"ms": 420,
+					"diffPixels": 4912
+				},
+				{
+					"ms": 620,
+					"diffPixels": 2131
+				},
+				{
+					"ms": 860,
+					"diffPixels": 21
+				}
+			]
+		},
+		"vitals-desktop-light": {
+			"width": 800,
+			"height": 192,
+			"samplesMs": [0, 120, 260, 420, 620, 860, 1600],
+			"diffsVsFinal": [
+				{
+					"ms": 0,
+					"diffPixels": 18031
+				},
+				{
+					"ms": 120,
+					"diffPixels": 18104
+				},
+				{
+					"ms": 260,
+					"diffPixels": 18536
+				},
+				{
+					"ms": 420,
+					"diffPixels": 14948
+				},
+				{
+					"ms": 620,
+					"diffPixels": 8517
+				},
+				{
+					"ms": 860,
+					"diffPixels": 3450
+				}
+			]
+		},
+		"top-langs-desktop-light": {
+			"width": 800,
+			"height": 156,
+			"samplesMs": [0, 120, 260, 420, 620, 860, 1600],
+			"diffsVsFinal": [
+				{
+					"ms": 0,
+					"diffPixels": 21043
+				},
+				{
+					"ms": 120,
+					"diffPixels": 21160
+				},
+				{
+					"ms": 260,
+					"diffPixels": 20563
+				},
+				{
+					"ms": 420,
+					"diffPixels": 19376
+				},
+				{
+					"ms": 620,
+					"diffPixels": 13714
+				},
+				{
+					"ms": 860,
+					"diffPixels": 4736
+				}
+			]
+		},
+		"activity-map-desktop-light": {
+			"width": 800,
+			"height": 456,
+			"samplesMs": [0, 120, 260, 420, 620, 860, 1600],
+			"diffsVsFinal": [
+				{
+					"ms": 0,
+					"diffPixels": 42876
+				},
+				{
+					"ms": 120,
+					"diffPixels": 43192
+				},
+				{
+					"ms": 260,
+					"diffPixels": 46294
+				},
+				{
+					"ms": 420,
+					"diffPixels": 39039
+				},
+				{
+					"ms": 620,
+					"diffPixels": 21851
+				},
+				{
+					"ms": 860,
+					"diffPixels": 10403
+				}
+			]
+		},
+		"identity-mobile-light": {
+			"width": 400,
+			"height": 168,
+			"samplesMs": [0, 120, 260, 420, 620, 860, 1600],
+			"diffsVsFinal": [
+				{
+					"ms": 0,
+					"diffPixels": 10449
+				},
+				{
+					"ms": 120,
+					"diffPixels": 10765
+				},
+				{
+					"ms": 260,
+					"diffPixels": 10077
+				},
+				{
+					"ms": 420,
+					"diffPixels": 4404
+				},
+				{
+					"ms": 620,
+					"diffPixels": 1846
+				},
+				{
+					"ms": 860,
+					"diffPixels": 14
+				}
+			]
+		},
+		"vitals-mobile-light": {
+			"width": 400,
+			"height": 328,
+			"samplesMs": [0, 120, 260, 420, 620, 860, 1600],
+			"diffsVsFinal": [
+				{
+					"ms": 0,
+					"diffPixels": 15496
+				},
+				{
+					"ms": 120,
+					"diffPixels": 15572
+				},
+				{
+					"ms": 260,
+					"diffPixels": 15744
+				},
+				{
+					"ms": 420,
+					"diffPixels": 13997
+				},
+				{
+					"ms": 620,
+					"diffPixels": 8877
+				},
+				{
+					"ms": 860,
+					"diffPixels": 4936
+				}
+			]
+		},
+		"top-langs-mobile-light": {
+			"width": 400,
+			"height": 232,
+			"samplesMs": [0, 120, 260, 420, 620, 860, 1600],
+			"diffsVsFinal": [
+				{
+					"ms": 0,
+					"diffPixels": 15586
+				},
+				{
+					"ms": 120,
+					"diffPixels": 15706
+				},
+				{
+					"ms": 260,
+					"diffPixels": 15388
+				},
+				{
+					"ms": 420,
+					"diffPixels": 14752
+				},
+				{
+					"ms": 620,
+					"diffPixels": 10888
+				},
+				{
+					"ms": 860,
+					"diffPixels": 3819
+				}
+			]
+		},
+		"activity-map-mobile-light": {
+			"width": 400,
+			"height": 440,
+			"samplesMs": [0, 120, 260, 420, 620, 860, 1600],
+			"diffsVsFinal": [
+				{
+					"ms": 0,
+					"diffPixels": 25555
+				},
+				{
+					"ms": 120,
+					"diffPixels": 25864
+				},
+				{
+					"ms": 260,
+					"diffPixels": 28440
+				},
+				{
+					"ms": 420,
+					"diffPixels": 22825
+				},
+				{
+					"ms": 620,
+					"diffPixels": 13691
+				},
+				{
+					"ms": 860,
+					"diffPixels": 8273
+				}
+			]
+		}
+	}
+}

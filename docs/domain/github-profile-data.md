@@ -95,26 +95,31 @@ windowDays=30）。
   （owned repo）との整合を保ち、恣意的な上方修正を避ける。
 - `followers` = GraphQL allTime
 
-snapshot は同一入力で `rank.current`（vendored calculateRank）と
-`rank.legacy`（旧 anuraghazra/github-readme-stats 式 —
-`repos` 未使用・median/weight が異なる）の両方を保持し、旧新比較を
-データとして残す。いずれかの入力が未計測（null）の場合 rank 全体を
-`null` とし、欠損を 0 として計算しない。
+snapshot は同一入力で `rank.current`（vendored `calculateRank`）と
+`rank.legacy`（`anuraghazra/github-readme-stats` 式 — schema 後方互換の
+ためフィールド維持）を保持する。いずれかの入力が未計測（null）の場合
+rank 全体を `null` とし、欠損を 0 として計算しない。
 
-**表示採用（2026-11-27 決定、Issue #1262、2026-11-27 精査で再確認）**:
-surface が表示するのは `rank.current` のみ。採用基準は新旧ではなく
-**評価指標としての妥当性と実態への適合性**: (1) 入力が all-time
-authored commits（`all_commits=true` の weight-10 経路）で、legacy 式は
-repos 入力を使わず median 中心の旧重み付けのため、同じ実態を測っても
-系統的に上位（実測: current B+ 40.1% vs legacy A+ 10.2%）を返す —
-percentile の意味が実態から乖離する。(2) vendored `calculateRank` は
-upstream が維持する現行式で、owned スコープ入力・all-time 窓との
-整合が契約で固定済み。`rank.legacy` は snapshot に残し、乖離の
-監視用データとして扱う（表示面には出さない）。
+**算出整合性の是正（2026-12-02、Issue #1433）**:
+上流 `Pranesh-2005/github-readme-stats-fast@8e2c76e59a9e2407f2c80f4e23704a04e8db21ad`
+（および現行 `main`）の `src/calculateRank.js` を実照合した結果、上流式は
+`anuraghazra/github-readme-stats` と完全同一（`exponential_cdf(x) = 1 - 2^-x`,
+`log_normal_cdf(x) = x / (1 + x)`, medians `1000|250 / 50 / 25 / 2 / 50 / 10`,
+weights `2 / 3 / 1 / 1 / 4 / 1` = 計 12、`repos` は入力シグネチャのみ受け取り
+未使用）であることを確認した。Issue #933（`c5a7bef5`）での初回 vendor 化時に
+`src/vendor/github-readme-stats-fast/calculateRank.ts` へ上流に存在しない別式
+（`mu=5.5 / sigma=1.5 / lambda=0.05`・重み計 40・未使用変数 `score` あり）が
+混入しており、同一実データに対して上流 `A+ (10.0%)` のところ `B+ (39.8%)` を
+返していた。
 
-- 検証証跡: `scripts/sync-github-stats.test.mjs` が同一入力での
-  両式出力と null 伝播を固定。実データでの新旧差分は初回 sync 後の
-  snapshot 値で確認する（`docs/verification/` に記録予定）。
+- **是正**: `src/vendor/github-readme-stats-fast/calculateRank.ts` を上流
+  `src/calculateRank.js` と完全一致する実装へ復元し、`stats-source.ts` および
+  `stats-card-source.ts` でも `snapshot.rank.inputs` から同一の `calculateRank`
+  を再評価することで、次回 sync 前の既存 D1 snapshot に対しても即座に正しい
+  上流 Rank を配信する。`rank.current` と `rank.legacy` は同一入力で一致する。
+- **検証証跡**: `src/vendor/github-readme-stats-fast/__tests__/calculateRank.test.ts`
+  および `scripts/sync-github-stats.test.mjs` が上流一致・実データ入力
+  （2026-11-27: `A+ 10.2%`、2026-12-02: `A+ 10.0%`）・null 伝播を回帰固定。
 
 ### 3.2 participated スコープの表示意味論（Issue #1262）
 

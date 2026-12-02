@@ -1062,6 +1062,8 @@ v0.17.0 公開版への実表示レビューを受け、`/identity`（person
 fragment）の構図を更新する。§23 の分割単位・データ源契約・
 公開境界は不変で、変更は person fragment 内部の構成のみ。
 
+※ §24 のサービス単位のアイデンティティ分割は歴史的決定。現行の配置契約は §29.17 を優先する。
+
 ### 24.1 問題
 
 - 統計値分離（#1286）後も要素が左側へ集中し、右側が未使用。
@@ -1166,6 +1168,8 @@ v0.18.0 公開版の `/identity` がユーザーの実表示レビューで
 要求されていた「Discord を右の未使用領域へ移し全体を
 コンパクトに」という意図から外れた。本節はその修正の設計
 判断を記録する。§23 の分割単位・データ源契約・公開境界は不変。
+
+※ §26 の Discord 専用 panel・独立した handle/status row・avatar 上の status dot 禁止は §29.17 により撤回。固定寸法とデータ源ごとの鮮度の原則は維持する。
 
 ### 26.1 問題
 
@@ -2009,9 +2013,7 @@ J の不合格を受け、以後の全構図案は以下の**累積要件**を�
 - **C2 造形品質（§29.5 継承）**: 情報単位は形を持つ — 大数字・
   比例バー・ring/arc・dot・sparkline 等の計器要素とタイポ階層の
   両方が機能する。文字行の羅列のみの構成は不適合
-- **C3 Discord 配置（§26.2 継承）**: desktop は masthead band
-  内右側（cols 7–11）の補助モジュール、mobile は open rows の
-  流れ。GitHub 主役・Discord 補助の階層を維持
+- **C3 単一プロフィールと補助情報の空間分離（§29.17 改訂）**: desktop は左に単一の本人情報・Discord presence badge、右にアクティビティ・補助統計を配置する。サービス別プロフィールや Discord 専用カードに分割しない。mobile は同じ情報役割を再配置し、状態に依存しない安定した高さを維持する。
 - **C4 グラフィカル表現・モチーフ・色面**: 帯域に意味を持つ
   図形・モチーフ・色面を復活させる。装飾のためだけの色・
   形は禁止（P2/P3 と両立する「意味的」な図形のみ）
@@ -2274,8 +2276,7 @@ SVG 本文・ピクセル計測・158 テストで確認されている。
   participated stars/repos を欠落なく表現（視認性・識別性は下記で是正）
 - **R6 の未観測状態**: 裸の `—` を廃し、何が未観測かを明示する
   ラベル付き表記（`activity not observed` / `commits —` 等）
-- **C3 Discord 配置**: desktop は masthead 右側補助モジュール、
-  mobile は open-row（内部構成のバランス・余白は下記で是正）
+- **C3 配置（当時の要件）**: §26.2 の Discord 補助モジュール。現行要件としては §29.17 により撤回・置換された。
 - **C12 データ契約・配信基盤・モーション契約**:
   `docs/domain/github-profile-data.md`、事前生成・静的配信・LKG・
   同期・監視、Stack マーキー・Selected Work アニメーション、§27
@@ -2373,3 +2374,74 @@ SVG 本文・ピクセル計測・158 テストで確認されている。
 - **Proof パッケージ**: `docs/verification/github-profile/v31-unified-gauge/`（`stacks-before/`, `stacks-after/`, `after/readme-*.png`, `after/motion-*-sheet.png`, `after/capture-report.json`, `motion/*-sheet.png`, `motion/motion-report.json`, `README.md`）。
 
 **残ゲート**: #1393 の視覚受入および v0.21.0 の正式公開は人間の明示承認待ち。
+
+## 29.17 v31 視覚受入差戻し — 単一プロフィールと補助情報の空間分離・Rank 是正（2026-12-02、#1393 / #1433）
+
+### 判定・適用範囲
+
+v31（PR #1429、release candidate PR #1432）は視覚受入不合格。既存の C1–C12 および正常な改善を維持し、本節と矛盾する §24・§26.2・§29.11–§29.16 の配置・Rank 表現の規定を本節で置き換える。過去の実装・検証記録は履歴であり、新しい受入の証拠ではない。
+
+### C3 — 情報の統合と空間の分離
+
+一人のプロフィールを表示する。GitHub と Discord のサービス単位で本人情報を二つに分けない。一方、desktop の左右のレイアウト分割は維持する。分割の基準はサービスではなく、情報の役割である。
+
+| 左：本人情報 | 右：変動情報・補助統計 |
+| --- | --- |
+| 単一の avatar、名前、自己紹介、本人と対応付けた Discord presence badge | Discord の現在のアクティビティ、および同じプロフィールに属する補助統計 |
+
+- 左の本人情報は一つの視覚的なまとまりとし、右側で avatar・名前・自己紹介を重複させない。Discord の識別とオンライン状態は明瞭なバッジとして表現する（avatar との対応を示す）。idle / DND / offline / 未観測も誠実に区別する。
+- 右側はアクティビティやその他の補助統計を表示するためのレイアウト領域であり、Discord 独立プロフィールでも Discord 専用カードでもない。サービス固有の囲み・独立 panel を廃止し、共通のグリッド・余白・タイポグラフィ・意味のある区切りで全体を構成する。
+- アクティビティを左の名前・自己紹介の下に一列で追加する構成は desktop の解としない。右側に独立した空間を割り当てることで、内容量が変動しても本人情報と全体構図が縦に伸びたり崩れたりしないようにする。
+- 右側に置く補助統計の具体的な選択・配置、列幅、座標は構図設計の裁量とする。既存の vitals・activity-map 等の主要情報を無目的に重複・移動させない。mobile は情報役割を維持して幅に応じて再グリッドする。
+- activity 有無・長文・未観測・取得失敗・対応済みの複数 activity に対し、決められた高さの中で構図を成立させる。非アクティブ時は不自然な空白や孤立したラベルを残さず、未観測と区別する。実データのない統計・状態を捏造しない。GitHub/Discord の観測時刻・鮮度の独立性は維持する。
+- C1 の全体寸法上限（desktop 952px / mobile 1,172px、同一実データ）を維持し、既存機能とデータ契約・事前生成・静的配信・LKG・同期・監視・Stack/Selected Work の契約を維持する。
+
+### C8/C9 — Rank の視覚階層
+
+大きくする対象は Rank の専用カラムや文字説明ではなくリング自体である。現行の desktop 半径 23px / mobile 半径 18px を基準にリング自体を明確に拡大し、Rank を一見で識別できる主計器として構成する。リング・評価文字・percentile・補助説明の主従を明確にし、他計器との空間配分を見直す。説明の追加、囲み、領域の拡大だけでは受入不可。比較の意味を失わず、全体の寸法・階層と整合させる。
+
+### Rank 算出の整合性
+
+過去の A 表示と現行の B 表示の差異を、表示変更とは独立して解明する。過去の実装・契約・保存済み入力を特定し、集計期間・対象・private contributions・7 入力・欠損値・重み・閾値・vendor 実装との整合を照合する。同一入力で旧・現行の算出結果を比較し、実データの変化と計算回帰を分離する。取得可能な証拠を用いて不整合を是正し、正しい結果を回帰テストで固定する。A をハードコードしたり評価を恣意的に上げたりしない。B が正しい場合は再現可能な根拠を示す。過去の入力が取得できない場合はその限界を記録し、比較可能な入力で検証する。データの意味論変更が必要な場合のみ `docs/domain/github-profile-data.md` と同期する。
+
+### 全体整合・受入条件
+
+構図全体で余白・グリッド・書体・数値・アイコン・罫線・色面・状態表現・モーションを共通の視覚ルールに揃える。局所的な例外の積み重ねによる修正を避け、必要な共通プリミティブを是正する。既存の正常な改善は維持する。
+
+Proof:
+- 同一実データによる v31 との desktop/mobile × light/dark 完成画像比較（README 全体・surface stack）。リングの実寸増加と視覚階層、単一プロフィール、左本人情報と右変動情報の構図、共通スタイルを確認する。
+- Discord のオンラインバッジ、activity あり・なし・長文、offline/idle/DND、未観測等の状態比較。状態間で高さ・本人情報の位置が安定し、右側の構図が成立することを実描画で確認する。
+- Rank の旧・現行比較、算出根拠、回帰テスト。既知の不整合を未解明のまま完了扱いしない。
+- 変更範囲の契約テスト・モーション・データ配信の非退行。独立視覚レビューは上記の意味的・造形的条件を評価する。文字列の存在、衝突ゼロ、CI PASS、独立レビュー APPROVE は単独で視覚受入の代替にならない。
+
+通常 ticket PR の検証は変更範囲に応じた最小十分なものとし、全体検証・freeze・attestation は修正候補の収束後に集約する。#1393 の視覚受入と #1432 の main マージ・タグ・公開は引き続き人間の明示承認を要する。
+
+## 29.18 §29.17 の実装・Rank 回帰解消・独立視覚レビュー・Proof（2026-12-02、#1433 / #1393）
+
+§29.17 の差戻し要件を branch `1433`（PR #1434 → `release-0-21-0`）で実装・検証した。
+
+### Rank 算出回帰（A → B）の独立原因解明と是正
+
+- **原因**: Issue #933（`c5a7bef5`）で `src/vendor/github-readme-stats-fast/calculateRank.ts` を移植した際、上流 `Pranesh-2005/github-readme-stats-fast@8e2c76e5` の `src/calculateRank.js`（`anuraghazra/github-readme-stats` と byte-for-byte 同一）とは異なる独自係数・重み（`mu=5.5, sigma=1.5, lambda=0.05`, 重み合計 40）が誤記され、#1245/#1262 がその誤記版を現行として採用していた。
+- **是正**: `src/vendor/github-readme-stats-fast/calculateRank.ts` を上流 `8e2c76e5` と厳密一致する式へ復元し、`src/http/github-profile/stats-source.ts` / `src/http/github-readme-stats/stats-card-source.ts` で保存済み `rank.inputs` から正規評価するよう統一。`docs/domain/github-profile-data.md` §3.1 も同期更新した。
+- **同一入力比較（2026-12-02 本番実データ）**: 誤記版 `B+ (39.8%)` → 上流一致復元後 **`A+ (10.0%)`**（`src/vendor/github-readme-stats-fast/__tests__/calculateRank.test.ts` 6 tests + `scripts/sync-github-stats.test.mjs` 11 tests で固定）。
+
+### §29.17 C3・C8/C9・共通プリミティブの実装
+
+- **C3（左：単一本人情報 / 右：変動情報＋補助統計）**:
+  - Discord 独立パネル・枠線・重複 handle（`samuido`）を廃止。
+  - 左（desktop cols 0–6）に単一の avatar seal＋角のノックアウト付き状態ドット（`statusMark`）＋`rebuildup`＋コンパクトなインライン Discord プレゼンスバッジ（`presenceBadge`）＋タグライン＋独立した `GitHub synced` を配置。
+  - 12 列ガターの静かな縦ヘアライン（`gutterMid(spec, 7)` = `x=464`）を挟み、右（cols 7–11）に固定高の動的 `ACTIVITY` スロット（`Discord synced` 独立維持、長文未分割トークンの文字単位省略、複数 activity の `+N more` 非欠損、非アクティブ／オフライン／未観測の誠実な区別）と、他サーフェスと重複しない補助統計 3 項目（`owned repos` / `followers` / `reviews (1y)`）を共通 `metricCell`・16×16 幾何アイコンで配置。
+  - mobile は役割順（本人 → `ACTIVITY` → 補助統計）を保ち再グリッドし、全 9 状態で desktop `140px` / mobile `168px` の厳密固定高を維持。
+- **C8/C9（Rank リング自体の拡大と視覚階層）**:
+  - `design.ts` に `gutterMid` と `TYPE.rankGrade`（26px desktop / 22px mobile, weight 800）を追加。
+  - Rank リング自体を desktop `r=23px` → **`r=37px`（`sw=7px`, 外径 81px, +61%）**、mobile `r=18px` → **`r=28px`（`sw=6px`, 外径 62px, +56%）** へ明確拡大し、`ring → A+ → Top 10.0% → all-time GitHub` の明快な階層で主計器化。desktop の区切りヘアラインは `gutterMid(spec, 8)`（`x=528`）で下段 participated scope と縦軸一致。
+
+### 検証・Proof・独立視覚レビュー
+
+- **テスト・ゲート**: `pnpm vitest run src/vendor/github-readme-stats-fast/ src/http/github-profile/ src/http/github-readme-stats/`（14 files / 180 tests PASS）、`node --test scripts/sync-github-stats.test.mjs`（11/11 PASS）、`node scripts/capture-github-profile-motion.mjs --check`（16/16 PASS）、`node scripts/audit-github-profile-motion-frames.mjs`（16×7 時点 `TOTAL issues=0`）、`typecheck` / `architecture:check` / `docs:contamination:check` / `lint:check` / `format:check` 全 PASS。
+- **寸法・配信非退行（2026-12-02 実データ）**: desktop **944px** ≤ 952px（v31 比 +0px）、mobile **1,168px** ≤ 1,172px（v31 比 +0px）。全 52 SVG 静的 `getBBox` 衝突 0 件。実 `github.com/rebuildup` README 全体静止画 4 バリアントすべて `broken=0`・`inkMin ≥ 0.09`。
+- **独立 2 パス視覚レビュー**: **`APPROVE`**（P0: 0 / P1: 0 / P2: 3 非ブロッキング）。
+- **Proof パッケージ**: `docs/verification/github-profile/v32-profile-rank/`（`stacks-before/`, `stacks-after/`, `states/`, `after/`, `motion/`, `metrics-summary.json`, `README.md`）。
+
+**残ゲート**: #1393 の人間視覚受入および PR #1432 の `release-0-21-0` → `main` 正式公開・タグ作成は未承認のまま維持する。

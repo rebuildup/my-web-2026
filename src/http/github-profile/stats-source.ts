@@ -1,3 +1,4 @@
+import { calculateRank } from '../../vendor/github-readme-stats-fast/calculateRank';
 import { GitHubStatsSnapshotBody, type GitHubStatsSnapshotValue } from '../stats/schema';
 import type { BandLang, BandStats } from './bands';
 import type { NowStats } from './now';
@@ -95,6 +96,14 @@ function combinedBandLangs(snapshot: GitHubStatsSnapshotValue | null): BandStats
 
 /** `null` snapshot → every field `null` (the `—` honest variant). */
 export function bandStatsFromSnapshot(snapshot: GitHubStatsSnapshotValue | null): BandStats {
+	// Recompute from the snapshot's recorded inputs with the authoritative
+	// vendored upstream formula (Issue #1433) so pre-sync snapshots in D1
+	// immediately reflect the corrected rank without waiting for the next
+	// scheduled sync. Falls back to `snapshot.rank.current` only when inputs
+	// are absent.
+	const resolvedRank = snapshot?.rank?.inputs
+		? calculateRank(snapshot.rank.inputs)
+		: (snapshot?.rank?.current ?? null);
 	return {
 		currentStreak: snapshot?.streak?.currentStreak ?? null,
 		longestStreak: snapshot?.streak?.longestStreak ?? null,
@@ -102,8 +111,8 @@ export function bandStatsFromSnapshot(snapshot: GitHubStatsSnapshotValue | null)
 		contributedTo: snapshot?.metrics.contributedTo ?? null,
 		contributionsY1: snapshot?.metrics.contributionsY1 ?? null,
 		currentStreakStart: snapshot?.streak?.currentStreakStart ?? null,
-		rankLevel: snapshot?.rank?.current.level ?? null,
-		rankPercentile: snapshot?.rank?.current.percentile ?? null,
+		rankLevel: resolvedRank?.level ?? null,
+		rankPercentile: resolvedRank?.percentile ?? null,
 		rankInputs: snapshot?.rank?.inputs
 			? {
 					commits: snapshot.rank.inputs.commits,
@@ -115,6 +124,9 @@ export function bandStatsFromSnapshot(snapshot: GitHubStatsSnapshotValue | null)
 					followers: snapshot.rank.inputs.followers,
 				}
 			: null,
+		ownedRepos: snapshot?.repos?.owned ?? null,
+		followers: snapshot?.metrics.followers ?? null,
+		reviewsY1: snapshot?.metrics.reviewsY1 ?? null,
 		topLangs: bandLangs(snapshot, 'owned'),
 		participatedRepos: snapshot?.repos?.participated ?? null,
 		participatedStars: snapshot?.stars?.participated ?? null,

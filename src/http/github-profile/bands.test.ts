@@ -259,69 +259,129 @@ describe('renderBand1Svg', () => {
 		expect(mob).not.toContain('streak');
 	});
 
-	it('composes one GitHub masthead with a subordinate Discord module', () => {
+	it('composes one unified person left with right activity and auxiliary stats (§29.17 C3)', () => {
 		const svg = renderBand1Svg(band1());
-		// Issue #1349: no peer service heads — GitHub keeps the only
-		// hero name; Discord reads as an auxiliary module
+		// Single unified person — no peer service heads, no duplicated Discord
+		// profile name, no boxed Discord card panel
 		expect(svg).not.toContain('>GITHUB<');
 		expect(svg).not.toContain('>DISCORD<');
-		expect(svg).toContain('samuido');
+		expect(svg).not.toContain('samuido');
 		expect(svg).toContain('rebuildup');
-		// proposal L: handle in `hero`, Discord name at panel-head
-		// weight — never a second hero, never a fused 'Discord ·'
-		// string
 		expect(svg).toMatch(/font-size="30"[^>]*>rebuildup<\/text>/);
-		expect(svg).toMatch(/font-size="14" font-weight="700"[^>]*>samuido<\/text>/);
-		// the module is identified by the Discord brand chip, not a
-		// text label — blurple rounded square + Simple Icons mark
-		expect(svg).toContain('fill="#5865f2"');
-		// each identity carries its own freshness stamp
-		expect(plain(svg)).toContain('GitHub data synced Nov 24 · 22:00 JST'); // github observedAt 13:00Z
+		// Compact inline Discord presence badge on the left identity
+		expect(svg).toContain('fill="#7983f5"'); // dark-theme Discord Clyde mark
+		expect(svg).toContain('>Online</text>');
+		// Right side carries dynamic ACTIVITY + non-duplicating auxiliary stats
+		expect(svg).toContain('>ACTIVITY</text>');
+		expect(plain(svg)).toContain('owned repos');
+		expect(plain(svg)).toContain('followers');
+		expect(plain(svg)).toContain('reviews (1y)');
+		// Each source carries its own independent freshness stamp
+		expect(plain(svg)).toContain('GitHub synced Nov 24 · 22:00 JST'); // github observedAt 13:00Z
 		expect(plain(svg)).toContain('Discord synced Nov 24 · 22:30 JST'); // presence 13:30Z
 	});
 
-	it('reserves a fixed activity zone — detail presence never reflows', () => {
-		const withDetail = renderBand1Svg(
-			band1({
-				model: {
-					...BASE_MODEL,
-					discord: {
-						state: 'ok',
-						statusLabel: 'Online',
-						detail: 'Playing: Visual Studio Code — bands.ts',
-						observedAt: '2026-11-24T13:30:00Z',
-					},
-				},
-			}),
-		);
-		const withoutDetail = renderBand1Svg(band1());
-		// same canvas height whether or not an activity was observed —
-		// the J Discord row is a single line either way
-		expect(withDetail).toContain('Playing: Visual Studio Code');
-		expect(withDetail.match(/viewBox="0 0 800 \d+"/)?.[0]).toBe(
-			withoutDetail.match(/viewBox="0 0 800 \d+"/)?.[0],
-		);
-		// unmeasured activity simply does not print a detail phrase
-		expect(withoutDetail).not.toContain('Playing');
-		// mobile re-grid holds the same contract on its own canvas
-		const mobWith = renderBand1Svg(
-			band1({
-				mobile: true,
-				model: {
-					...BASE_MODEL,
-					discord: {
-						state: 'ok',
-						statusLabel: 'Online',
-						detail: 'Playing: Visual Studio Code — bands.ts',
-						observedAt: '2026-11-24T13:30:00Z',
-					},
-				},
-			}),
-		);
-		const mobWithout = renderBand1Svg(band1({ mobile: true }));
-		expect(mobWith.match(/viewBox="0 0 400 \d+"/)?.[0]).toBe(
-			mobWithout.match(/viewBox="0 0 400 \d+"/)?.[0],
-		);
+	it('keeps fixed height across all Discord states, long tokens, and multi-activity (§29.17)', () => {
+		const states: readonly ProfileCardModel['discord'][] = [
+			{
+				state: 'ok',
+				status: 'online',
+				statusLabel: 'Online',
+				detail: 'Playing: Visual Studio Code — bands.ts',
+				activities: ['Playing: Visual Studio Code — bands.ts'],
+				observedAt: '2026-11-24T13:30:00Z',
+			},
+			{
+				state: 'ok',
+				status: 'online',
+				statusLabel: 'Online',
+				detail:
+					'Playing: Adobe After Effects 2026 — Rendering main composition_v32_final_approved_4k_prores4444.aep — Frame 1420/2400',
+				activities: [
+					'Playing: Adobe After Effects 2026 — Rendering main composition_v32_final_approved_4k_prores4444.aep — Frame 1420/2400',
+				],
+				observedAt: '2026-11-24T13:30:00Z',
+			},
+			{
+				state: 'ok',
+				status: 'online',
+				statusLabel: 'Online',
+				detail: 'Shipping profile update',
+				activities: [
+					'Shipping profile update',
+					'Playing: Visual Studio Code — my-web-2026',
+					'Listening: Synthwave Radio',
+				],
+				observedAt: '2026-11-24T13:30:00Z',
+			},
+			{
+				state: 'ok',
+				status: 'online',
+				statusLabel: 'Online',
+				detail: null,
+				activities: [],
+				observedAt: '2026-11-24T13:30:00Z',
+			},
+			{
+				state: 'ok',
+				status: 'idle',
+				statusLabel: 'Idle',
+				detail: null,
+				activities: [],
+				observedAt: '2026-11-24T13:30:00Z',
+			},
+			{
+				state: 'ok',
+				status: 'dnd',
+				statusLabel: 'Do Not Disturb',
+				detail: 'Watching: Design Review',
+				activities: ['Watching: Design Review'],
+				observedAt: '2026-11-24T13:30:00Z',
+			},
+			{
+				state: 'ok',
+				status: 'offline',
+				statusLabel: 'Offline',
+				detail: null,
+				activities: [],
+				observedAt: '2026-11-24T13:30:00Z',
+			},
+			{ state: 'stale', observedAt: '2026-11-24T10:00:00Z' },
+			{ state: 'unavailable', observedAt: null },
+		];
+
+		for (const mobile of [false, true]) {
+			const w = mobile ? BAND_MOBILE_WIDTH : BAND_WIDTH;
+			const boxes = new Set<string>();
+			for (const discord of states) {
+				const svg = renderBand1Svg(band1({ mobile, model: { ...BASE_MODEL, discord } }));
+				const vb = svg.match(new RegExp(`viewBox="0 0 ${w} \\d+"`))?.[0];
+				expect(vb).toBeTruthy();
+				if (vb) boxes.add(vb);
+			}
+			expect(boxes.size).toBe(1);
+		}
+
+		// Long unbroken filename token is preserved with character truncation instead of dropped
+		const longSvg = renderBand1Svg(band1({ model: { ...BASE_MODEL, discord: states[1] } }));
+		expect(plain(longSvg)).toContain('composition_v32');
+
+		// Multi-activity keeps the '+1 more' suffix intact without clipping
+		const multiSvg = renderBand1Svg(band1({ model: { ...BASE_MODEL, discord: states[2] } }));
+		expect(plain(multiSvg)).toContain('Shipping profile update');
+		expect(plain(multiSvg)).toContain('+1 more');
+
+		// Offline, Idle, DND, and Unobserved badges stay honestly distinct
+		const idleSvg = renderBand1Svg(band1({ model: { ...BASE_MODEL, discord: states[4] } }));
+		expect(idleSvg).toContain('>Idle</text>');
+		const dndSvg = renderBand1Svg(band1({ model: { ...BASE_MODEL, discord: states[5] } }));
+		expect(dndSvg).toContain('>DND</text>');
+		const offSvg = renderBand1Svg(band1({ model: { ...BASE_MODEL, discord: states[6] } }));
+		expect(offSvg).toContain('>Offline</text>');
+		expect(plain(offSvg)).toContain('Offline · no live activity');
+		const staleSvg = renderBand1Svg(band1({ model: { ...BASE_MODEL, discord: states[7] } }));
+		expect(staleSvg).toContain('>Unobserved</text>');
+		expect(plain(staleSvg)).toContain('Activity not observed');
 	});
 
 	it('keeps the compat /profile composition intact by default', () => {
@@ -572,13 +632,14 @@ describe('visual anatomy (§29.15 unified sans instruments + icons)', () => {
 		expect(svg).toMatch(/<text[^>]*>days<\/text>/);
 		expect(svg).toMatch(/font-size="50"[^>]*>35,239<\/text>/);
 		expect(svg).toContain('all time');
-		// Dedicated GITHUB RANK instrument — achieved standing arc +
-		// concise context beside ring (no cramped schema-field dump)
+		// Dedicated enlarged GITHUB RANK instrument (§29.17 C8/C9) —
+		// ring itself enlarged to r=37 (desktop) / r=28 (mobile) with
+		// dedicated rankGrade inside and concise context beside it.
 		expect(svg).toContain('class="gp-drawarc"');
-		expect(svg).toContain('>B+</text>');
+		expect(svg).toContain('r="37"');
+		expect(svg).toMatch(/font-size="26"[^>]*>B\+<\/text>/);
 		expect(plain(svg)).toContain('Top 45.2%');
-		expect(plain(svg)).toContain('all-time model');
-		expect(plain(svg)).toContain('7 activity metrics');
+		expect(plain(svg)).toContain('all-time GitHub');
 		// share meter binds numerator + denominator + unit (§29.13 R3)
 		expect(plain(svg)).toContain('18,410 last year · 52.2% of all-time');
 		// streak meter denominator is the account's own longest streak
@@ -593,11 +654,13 @@ describe('visual anatomy (§29.15 unified sans instruments + icons)', () => {
 		expect(svg).toContain('>stars owned</text>');
 		expect(svg).toContain('>48,120</text>');
 		expect(plain(svg)).toContain('across 26 contributed repos');
-		// mobile re-grid keeps rank concise beside ring + 2x2 icon grid
+		// mobile re-grid enlarges rank ring itself (r=28) with crisp hierarchy
 		const mob = renderVitalsSvg({ theme: 'dark', mobile: true, stats: FULL_STATS });
-		expect(plain(mob)).toContain('Top 45.2% · GitHub Rank');
-		expect(mob).not.toContain('rank B+');
-		expect(plain(mob)).toContain('all-time model · 7 activity metrics');
+		expect(mob).toContain('r="28"');
+		expect(mob).toMatch(/font-size="22"[^>]*>B\+<\/text>/);
+		expect(plain(mob)).toContain('GITHUB RANK');
+		expect(plain(mob)).toContain('Top 45.2%');
+		expect(plain(mob)).toContain('all-time GitHub');
 		expect(mob).toContain('>128</text>');
 		expect(mob).toContain('>stars owned</text>');
 		expect(mob).toContain('>48,120</text>');
@@ -742,12 +805,12 @@ describe('§29.15 review fixes', () => {
 		expect(vitals).toMatch(/font-family="-apple-system[^"]*" font-size="50"/);
 	});
 
-	it('R2: the Discord module names its unmeasured activity states', () => {
-		// observed presence, no detail → 'no current activity'
+	it('R2: the Discord activity slot honestly distinguishes inactive vs unobserved states (§29.17)', () => {
+		// observed online presence, no detail → 'No active activity'
 		const observed = renderBand1Svg(band1());
-		expect(plain(observed)).toContain('no current activity');
-		// absent/stale presence → 'activity not observed' — never a
-		// bare dash in the activity slot (§29.13 R6)
+		expect(plain(observed)).toContain('No active activity');
+		// absent/stale presence → 'Activity not observed' — never conflated
+		// with active/online or confirmed offline (§29.13 R6 / §29.17 C3)
 		const stale = renderBand1Svg(
 			band1({
 				model: {
@@ -756,11 +819,8 @@ describe('§29.15 review fixes', () => {
 				},
 			}),
 		);
-		expect(plain(stale)).toContain('activity not observed');
-		expect(plain(stale)).not.toContain('no current activity');
-		// mobile carries the same contract on its open row — the
-		// 400px canvas may ellipsize the tail but the labelled
-		// state prefix always survives
+		expect(plain(stale)).toContain('Activity not observed');
+		expect(plain(stale)).not.toContain('No active activity');
 		const mobStale = renderBand1Svg(
 			band1({
 				mobile: true,
@@ -770,7 +830,7 @@ describe('§29.15 review fixes', () => {
 				},
 			}),
 		);
-		expect(plain(mobStale)).toContain('activity not');
-		expect(plain(mobStale)).not.toContain('no current activity');
+		expect(plain(mobStale)).toContain('Activity not observed');
+		expect(plain(mobStale)).not.toContain('No active activity');
 	});
 });

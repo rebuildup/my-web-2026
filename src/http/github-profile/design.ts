@@ -94,6 +94,12 @@ export function gridRight(spec: CanvasSpec, col: number, span: number): number {
 	return gridX(spec, col) + span * colWidth(spec) + (span - 1) * spec.gutter;
 }
 
+/** Midpoint of the gutter immediately preceding `col` (1..columns-1) —
+ * canonical x-position for vertical hairlines separating grid regions. */
+export function gutterMid(spec: CanvasSpec, col: number): number {
+	return gridX(spec, col) - spec.gutter / 2;
+}
+
 /** Snap a y coordinate onto the baseline grid. */
 export function snap(spec: CanvasSpec, y: number): number {
 	return Math.round(y / spec.baseline) * spec.baseline;
@@ -170,6 +176,9 @@ export const TYPE = {
 	/** Metric numerals in a totals strip — between hero and strong so
 	 * a row of account figures reads as data, not headlines. */
 	stat: { size: 22, msize: 20, weight: 800, track: -0.3, lh: 26, tabular: true },
+	/** Protagonist grade inside the enlarged radial Rank ring (§29.17 C8/C9) —
+	 * one step above `stat` so the grade reads cleanly at arm's length. */
+	rankGrade: { size: 26, msize: 22, weight: 800, track: -0.5, lh: 28 },
 	/** Bound unit beside a hero numeral ('days', 'all time') — the
 	 * instruments' scale word, one step under strong so the figure
 	 * stays protagonist. */

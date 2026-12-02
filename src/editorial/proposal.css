@@ -367,3 +367,12 @@
 [data-proposal="festival-grounds"] section[data-tone^="field"] [data-media-frame] {
 	background: transparent;
 }
+
+/* Material — the hero evidence rail carries the owner's real work
+   covers. Festival Grounds keeps them loud and warm: the posters
+   are the fairground attractions, so saturation and a warm cast
+   stay close to the source artwork. */
+
+[data-proposal="festival-grounds"] [data-testid="home-hero-work"] img {
+	filter: saturate(1.14) sepia(0.08) contrast(1.03);
+}

@@ -376,7 +376,7 @@
 			],
 			"https://www.w3.org/TR/css-generated-content-3/": ["content"],
 			"https://www.w3.org/TR/css-font-palette-values-1/": ["basepalette", "override-colors"],
-			"https://www.w3.org/TR/css-writing-modes-3/": ["direction", "unicode-bidi"],
+			"https://www.w3.org/TR/css-writing-modes-3/": ["direction", "unicode-bidi", "writing-mode"],
 			"https://www.w3.org/TR/filter-effects-2/": ["backdrop-filter"],
 			"https://www.w3.org/TR/filter-effects/": ["filter"]
 		},

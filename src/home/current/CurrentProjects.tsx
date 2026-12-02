@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { Stack, listResetClassName } from '../../editorial/primitives/Flow';
 import { Grid, GridItem } from '../../editorial/primitives/Grid';
@@ -114,6 +115,14 @@ export interface CurrentProjectsProps {
 	 * `home-current-projects-list`.
 	 */
 	listTestId?: string;
+	/**
+	 * Issue #1386 — an optional band rendered between the summary
+	 * sentence and the enumeration (the poster-plate "now" well:
+	 * the stat instruments that sit inside the same section). The
+	 * slot carries presentation only; the enumeration contract —
+	 * testids, heading levels, ordering — is unchanged.
+	 */
+	banner?: ReactNode;
 }
 
 // Every style in this module is built at module scope, and every `css()` call
@@ -512,6 +521,7 @@ export function CurrentProjects({
 	variant = 'section',
 	groupHeadingLevel = 'h2',
 	listTestId = 'home-current-projects-list',
+	banner,
 }: CurrentProjectsProps) {
 	const published = selectPublishedProjects(projects, today);
 	const visible = limit === undefined ? published : published.slice(0, limit);
@@ -621,6 +631,7 @@ export function CurrentProjects({
 					{summary}
 				</p>
 			) : null}
+			{banner}
 			{renderEnumeration('h3')}
 			{seeAllHref && published.length > visible.length ? (
 				<a

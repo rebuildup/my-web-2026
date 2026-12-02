@@ -590,7 +590,18 @@
 			"signatures": {
 				"gridTemplateColumns": 1
 			}
+		},
+		{
+			"path": "src/home/composer.tsx",
+			"clauses": [
+				"C-4"
+			],
+			"reason": "justified: the poster evidence sheet's first plate spans two of four tracks — the Grid primitive's columns presets have no per-item span (spans exist only on template=12)",
+			"signatures": {
+				"gridTemplateColumns": 1
+			}
 		}
+
 	],
 	"sectionAllowlist": [
 		{
@@ -967,7 +978,28 @@
 			"signatures": {
 				"surface + block padding/min-height outside PageSection": 1
 			}
+		},
+		{
+			"path": "src/home/composer.tsx",
+			"clauses": [
+				"C-1"
+			],
+			"reason": "justified: the poster-plate rebuild (Issue #1386) composes the sheet's stations as raw <section> landmarks — hero cover, evidence grid and tools strip carry their own aria-labelledby + spatial chrome that PageSection's tone/rhythm model does not express; the labelled-section contract is unchanged",
+			"signatures": {
+				"raw <section> element": 3
+			}
+		},
+		{
+			"path": "src/portfolio/components/PortfolioList.tsx",
+			"clauses": [
+				"C-1"
+			],
+			"reason": "justified: the poster-plate rebuild (Issue #1386) renders the catalogue cover as a raw <section> landmark (aria-labelledby=portfolio-heading) carrying the spatial hero chrome — station spine, sun, ticker — that PageSection does not own",
+			"signatures": {
+				"raw <section> element": 1
+			}
 		}
+
 	],
 	"controlAllowlist": [
 		{
@@ -1168,7 +1200,18 @@
 				"<button> height": 1,
 				"<button> paddingInline": 1
 			}
+		},
+		{
+			"path": "src/home/composer.tsx",
+			"clauses": [
+				"C-6"
+			],
+			"reason": "justified: the tools specimen strip's cells are semantic catalogue rows — the whole bordered cell is the link to the tool page (the poster grammar's film-strip frame), not a button affordance; same class as RecordRow",
+			"signatures": {
+				"<a> padding": 1
+			}
 		}
+
 	],
 	"listAllowlist": [
 		{

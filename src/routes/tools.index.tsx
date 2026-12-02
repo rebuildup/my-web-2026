@@ -470,6 +470,7 @@ function ToolPreviewBand({
 						>
 							<img
 								alt=""
+								aria-hidden="true"
 								className={previewImage}
 								decoding="async"
 								height={preview.height}

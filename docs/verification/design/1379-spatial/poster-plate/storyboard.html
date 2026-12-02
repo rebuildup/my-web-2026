@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>1379 — poster-plate — integrated storyboard</title>
+<link rel="stylesheet" href="../../1373-keyvisuals/_assets/fonts/fonts.css">
+<style>
+	:root{--paper:#fcfcfd;--ink:#0f172a;--mut:#475569;--sky:#0ea5e9;--sky-d:#0284c7;--line:#e2e8f0;--hair:#cbd5e1;--mono:ui-monospace,"SF Mono",Menlo,monospace}
+	*{margin:0;padding:0;box-sizing:border-box}
+	body{background:var(--paper);color:var(--ink);font-family:'Zen Kaku Gothic New','Noto Sans JP',sans-serif;padding:60px 48px 90px}
+	h1{font-size:40px;font-weight:700}
+	.sub{font-family:var(--mono);font-size:14px;letter-spacing:.2em;color:var(--sky-d);text-transform:uppercase;margin:12px 0 8px}
+	.intro{font-family:'Noto Sans JP';font-size:17px;line-height:1.9;color:var(--mut);max-width:1100px;margin-bottom:40px}
+	.legend{display:flex;gap:26px;flex-wrap:wrap;font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--mut);margin-bottom:50px;text-transform:uppercase}
+	.legend b{color:var(--sky-d);font-weight:400}
+	.rowtitle{font-family:var(--mono);font-size:15px;letter-spacing:.26em;color:var(--sky-d);text-transform:uppercase;margin:54px 0 18px}
+	.rowtitle::before{content:"";display:inline-block;width:30px;height:2px;background:var(--sky);vertical-align:middle;margin-right:12px}
+	.board{display:flex;flex-wrap:wrap;gap:22px}
+	.cell{width:400px}
+	.cell .shot{border:1px solid var(--hair);background:#fff;position:relative}
+	.cell .shot img{display:block;width:400px;height:250px;object-fit:cover;object-position:top}
+	.cell .cap{padding:12px 4px 0}
+	.cell .cap .sc{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--sky-d);text-transform:uppercase}
+	.cell .cap .tt{font-weight:700;font-size:16px;margin:4px 0 6px}
+	.cell .cap .an{font-family:'Noto Sans JP';font-size:13px;line-height:1.7;color:var(--mut)}
+	.cell .cap .an b{color:var(--ink);font-weight:700}
+	.schematic{border:1px solid var(--hair);background:#fff;padding:26px 30px;margin-bottom:20px;overflow-x:auto}
+	.schematic svg{display:block}
+</style>
+</head>
+<body>
+<h1>POSTER-PLATE — 統合ストーリーボード</h1>
+<div class="sub">Issue #1379 / scroll-sequence mid-states — Home + Portfolio</div>
+<p class="intro">各コマは実ページのスクロール途中状態。通しの仕掛けは 3 本: <b style="color:var(--ink)">① plate-edge（左端の版ズレライン）</b>、<b style="color:var(--ink)">② crop plate / facet ribbon の境界またぎ</b>、<b style="color:var(--ink)">③ 印刷のレジストレーションマーク</b>。紙の上に「版」が重なり、境界は切り取りで越える。</p>
+<div class="legend">
+	<span><b>◆ MOVES</b> scroll/reveal で変化</span>
+	<span><b>■ STAYS</b> paper ground・罫線・edge は連続</span>
+	<span><b>→ HANDOFF</b> crop plate が次節の地を先取り</span>
+</div>
+
+<div class="schematic">
+<svg width="1200" height="180" viewBox="0 0 1200 180" fill="none" font-family="ui-monospace,Menlo">
+	<line x1="60" y1="20" x2="60" y2="160" stroke="#cbd5e1" stroke-width="2"/>
+	<circle cx="60" cy="40" r="6" fill="#fcfcfd" stroke="#0284c7" stroke-width="2"/>
+	<circle cx="60" cy="80" r="6" fill="#fcfcfd" stroke="#0284c7" stroke-width="2"/>
+	<circle cx="60" cy="120" r="6" fill="#fcfcfd" stroke="#0284c7" stroke-width="2"/>
+	<circle cx="60" cy="152" r="6" fill="#fcfcfd" stroke="#0284c7" stroke-width="2"/>
+	<text x="76" y="45" fill="#0284c7" font-size="12">H.00 COVER</text>
+	<text x="76" y="85" fill="#0284c7" font-size="12">H.01 EVIDENCE</text>
+	<text x="76" y="125" fill="#0284c7" font-size="12">H.02 STATE</text>
+	<text x="76" y="157" fill="#0284c7" font-size="12">H.05 EXIT</text>
+	<rect x="320" y="60" width="150" height="46" fill="#fff" stroke="#0f172a"/>
+	<rect x="330" y="70" width="130" height="26" fill="#e0f2fe"/>
+	<text x="340" y="88" fill="#0f172a" font-size="11">CROP PLATE</text>
+	<line x1="300" y1="90" x2="480" y2="90" stroke="#0284c7" stroke-width="1" stroke-dasharray="4 4"/>
+	<text x="490" y="95" fill="#475569" font-size="11">straddles H.01→H.02</text>
+	<rect x="720" y="120" width="170" height="40" fill="#ec4899"/>
+	<text x="732" y="146" fill="#fff" font-size="12">DESIGN ribbon</text>
+	<text x="910" y="146" fill="#475569" font-size="11">ribbon crosses facet boundary</text>
+	<circle cx="1060" cy="60" r="16" fill="#eab308" stroke="#0f172a" stroke-width="2"/>
+	<text x="1030" y="100" fill="#475569" font-size="11">MELTY: idle→look→run→wave</text>
+</svg>
+</div>
+
+<div class="rowtitle">HOME — / (5738px)</div>
+<div class="board" id="home"></div>
+
+<div class="rowtitle">PORTFOLIO — /portfolio (7862px)</div>
+<div class="board" id="port"></div>
+
+<script>
+const HOME = [
+ ['f00',0,'H.00 COVER — poster','sun/ring/sitemark/reg marks が paper の版に。◆ orbit 文字と bleed-plate（seishun）が hero 下端を越えて S.01 の地を先取り。■ plate-edge spine 起点。→ Melty idle。'],
+ ['f11',11,'hero→works 境界','◆ bleed-plate が hero-strip（INDEX）の下に潜り込み、works の paper に重なる。→ Melty look-right。■ spine H.01。'],
+ ['f22',22,'works wall','◆ №003–052 の plate 群が stagger reveal。■ ledger キャプションは静止。'],
+ ['f33',33,'works→now — CROP','◆ liteglow の crop-plate が回転しながら境界をまたぐ（意図的な孤立ではなく crop 文法）。◆ well（落とし込み面）が sky-50 の地に。→ Melty look-down。'],
+ ['f44',44,'now HUD','◆ 4 計器が well 内で着地。■ sky-50 の field は連続。'],
+ ['f56',56,'tools specimen','◆ 標本ストリップ + SPECIMEN ラベル。→ Melty run-right。'],
+ ['f67',67,'explore + crop-plate2','◆ propose の crop-plate が tools 下端から explore 上端へ侵入。◆ 4 facet chips が全幅で並ぶ。→ Melty look-up。'],
+ ['f78',78,'closing — sky bleed','◆ sky field が explore padding を 230px 食って上から被さる。■ reg marks が closing にも出る（印刷の反復）。→ Melty wave。'],
+ ['f89',89,'closing 下部','◆ NEXT plates（№073–075）。■ foot。'],
+ ['f97',97,'page end','全 reveal 完了。'],
+];
+const PORT = [
+ ['f00',0,'P.00 COVER — featured plate','sun/ring + featured №001 + crop マーク。◆ hero-strip は CATALOG。→ Melty look-right。'],
+ ['f10',10,'hero→band','◆ selected 3 枚が高さ違いで着地（tall/mid/standard の版ズレ）。→ Melty wave。■ spine P.01。'],
+ ['f20',20,'DESIGN ribbon bleed','◆ pink ribbon が P.01 下端を食い、斜め clip-path で ledger へ。◆ xt plate（design-001）が ribbon 上端をまたぐ。■ № 行は hairline 連続。'],
+ ['f30',30,'CODE ribbon bleed','◆ cyan ribbon。◆ xt plate（multislicer）。'],
+ ['f40',40,'WRITING — film','◆ 黄 ribbon + perf フィルム帯。◆ xt plate（seishun）。'],
+ ['f50',50,'TOOL ribbon bleed','◆ indigo ribbon。◆ xt plate（pomodoro）。'],
+ ['f60',60,'index wall','◆ 12 枚 wall が微小回転で stagger reveal。■ spine P.06。→ Melty look-left。'],
+ ['f70',70,'wall→gallery bleed','◆ charcoal gallery room が wall 下端を食う（dark room in the sheet）。■ case study №066。→ Melty wave。'],
+ ['f80',80,'closing gallery','◆ 大タイポ + CTA + spot。'],
+ ['f90',90,'page end','全 reveal 完了。'],
+ ['f97',97,'page end','footer のみ。'],
+];
+function cell(dir,f,sc,tt,an){
+	return `<div class="cell"><div class="shot"><img src="${dir}/${f}.png" alt=""></div><div class="cap"><div class="sc">scroll ~${sc}%</div><div class="tt">${tt}</div><div class="an">${an}</div></div></div>`;
+}
+document.getElementById('home').innerHTML = HOME.map(x=>cell('frames',x[0],x[1],x[2],x[3])).join('');
+document.getElementById('port').innerHTML = PORT.map(x=>cell('frames-port',x[0],x[1],x[2],x[3])).join('');
+</script>
+</body>
+</html>

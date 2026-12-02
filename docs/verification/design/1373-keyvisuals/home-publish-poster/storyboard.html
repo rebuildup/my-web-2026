@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>1373 KV — home-publish-poster — storyboard</title>
+<link rel="stylesheet" href="../_assets/fonts/fonts.css">
+<style>
+	:root{
+		--paper:#fcfcfd; --ink:#0f172a; --muted:#475569; --line:#e2e8f0;
+		--sky:#0ea5e9; --sky-d:#0284c7; --sky-50:#f0f9ff; --sky-100:#e0f2fe;
+		--mono:ui-monospace,"SF Mono",Menlo,monospace;
+		--pink:#ec4899; --cyan:#06b6d4; --yellow:#eab308; --indigo:#6366f1;
+	}
+	*{margin:0;padding:0;box-sizing:border-box}
+	body{width:1560px;background:#fff;color:var(--ink);
+		font-family:'Zen Kaku Gothic New','Noto Sans JP',sans-serif;padding:56px 60px 80px}
+	h1{font-size:34px;font-weight:700}
+	.sub{font-family:var(--mono);font-size:14px;letter-spacing:.2em;color:var(--muted);margin-top:10px;text-transform:uppercase}
+	.story{display:flex;flex-direction:column;gap:44px;margin-top:48px}
+	.frame{display:flex;gap:36px;align-items:flex-start}
+	.shot{width:660px;flex-shrink:0;border:1px solid var(--line);background:var(--paper);position:relative;overflow:hidden}
+	.shot .inner{height:420px;padding:30px;display:flex;flex-direction:column;justify-content:space-between}
+	.note{flex:1;padding-top:8px}
+	.note .n{font-family:var(--mono);font-size:13px;letter-spacing:.24em;color:var(--sky-d)}
+	.note h3{font-size:26px;font-weight:700;margin-top:8px}
+	.note p{font-family:'Noto Sans JP';font-size:15px;line-height:1.8;color:var(--muted);margin-top:12px;max-width:560px}
+	.note .scroll{font-family:var(--mono);font-size:12px;letter-spacing:.16em;color:var(--muted);margin-top:14px}
+	.arrow{display:flex;align-items:center;gap:14px;margin:0 0 0 300px;color:var(--sky-d);font-family:var(--mono);font-size:12px;letter-spacing:.2em}
+	.arrow::after{content:"";width:180px;height:2px;background:var(--sky);position:relative}
+	.arrow::before{content:"";position:absolute;right:-2px;top:-6px;border:8px solid transparent;border-left-color:var(--sky);border-right:0}
+	.arrow span{margin-left:190px}
+	.mini-head{font-weight:700}
+	.mini-mark{width:120px}
+	.bars{display:flex;gap:6px;align-items:flex-end;height:60px}
+	.bars i{width:14px;background:var(--sky)}
+	.plates{display:flex;gap:10px}
+	.plates img{width:150px;height:96px;object-fit:cover;border:1px solid var(--line)}
+	.dark{background:var(--ink);color:#e2e8f0}
+	.dark .mini-head{color:#fff}
+	.dark .mono-c{color:#94a3b8}
+	.field{background:var(--sky);color:#fff}
+	.field .mini-head{color:#fff}
+	.facetrow{display:flex;gap:14px}
+	.facet{flex:1;height:120px;display:flex;align-items:flex-end;padding:12px;font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:#fff}
+</style>
+</head>
+<body>
+	<h1>HOME — PUB-01「ポスター一枚絵」スクロール・ストーリーボード</h1>
+	<div class="sub">Direction: home-publish-poster · time axis = scroll · each frame is a produced panel</div>
+	<div class="story">
+
+		<div class="frame">
+			<div class="shot"><div class="inner">
+				<div><div class="mono-c" style="font-family:var(--mono);font-size:12px;letter-spacing:.24em;color:var(--sky-d)">MY-WEB-2026 / KV</div>
+				<h2 class="mini-head" style="font-size:34px;line-height:1.2;margin-top:8px">作る人の、<br>記録。</h2></div>
+				<img class="mini-mark" src="../_assets/sitemark.svg" alt="">
+				<div class="mono-c" style="font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--muted)">YUSUKE KIMURA — SAMUIDO</div>
+			</div></div>
+			<div class="note">
+				<div class="n">FRAME 01 — t=0s / first view</div>
+				<h3>ポスターとしての入口</h3>
+				<p>スクロール前の一画面は「印刷物として成立したポスター」。巨大 SiteMark・日輪・レジストレーションマーク・トリミング線が一つの図像を作る。コピーは最小限。</p>
+				<div class="scroll">scroll ↓ hero は sticky せず、スクロールでそのまま抜ける（ポスターは一度だけ見せる）</div>
+			</div>
+		</div>
+		<div class="arrow"><span>SCROLL</span></div>
+
+		<div class="frame">
+			<div class="shot"><div class="inner" style="background:var(--sky-50)">
+				<div class="mono-c" style="font-family:var(--mono);font-size:12px;letter-spacing:.24em;color:var(--sky-d)">02 — SELECTED WORKS</div>
+				<h2 class="mini-head" style="font-size:28px">作ったものが、証拠。</h2>
+				<div class="plates">
+					<img src="../_assets/covers/seishun.webp" alt=""><img src="../_assets/covers/ty-plus.webp" alt=""><img src="../_assets/covers/propose-1.webp" alt="">
+				</div>
+			</div></div>
+			<div class="note">
+				<div class="n">FRAME 02 — evidence band</div>
+				<h3>作品が主役の帯</h3>
+				<p>ポスターの余白に収まらなかった「証拠」は、sky-50 の紙色面にプレートとして並ぶ。各 plate は作品名 + facet の mono キャプションを持つ。</p>
+				<div class="scroll">scroll ↓ 帯は横スクロールではなく、3–4 列の固定グリッド（web 実装は既存の selected works に対応）</div>
+			</div>
+		</div>
+		<div class="arrow"><span>SCROLL</span></div>
+
+		<div class="frame">
+			<div class="shot dark"><div class="inner">
+				<div class="mono-c" style="font-family:var(--mono);font-size:12px;letter-spacing:.24em;color:#7dd3fc">03 — NOW</div>
+				<h2 class="mini-head" style="font-size:28px;color:#fff">今、動いているもの。</h2>
+				<div class="bars"><i style="height:40%"></i><i style="height:70%"></i><i style="height:55%"></i><i style="height:90%"></i><i style="height:65%"></i><i style="height:100%"></i><i style="height:48%"></i><i style="height:78%"></i></div>
+				<div class="mono-c" style="font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:#64748b">74 WORKS · 15 TOOLS · IN PROGRESS ROSTER</div>
+			</div></div>
+			<div class="note">
+				<div class="n">FRAME 03 — data panel</div>
+				<h3>状態は数字で語る</h3>
+				<p>「今」を装飾ではなく計器として見せる。ダーク面 + sky アクセントの bar は「稼働中」の信号。テキスト密度を上げず、数値タイポを主役にする。</p>
+				<div class="scroll">scroll ↓ light → dark の面反転がリズムの山を作る</div>
+			</div>
+		</div>
+		<div class="arrow"><span>SCROLL</span></div>
+
+		<div class="frame">
+			<div class="shot"><div class="inner">
+				<div class="mono-c" style="font-family:var(--mono);font-size:12px;letter-spacing:.24em;color:var(--sky-d)">04 — TOOLS</div>
+				<h2 class="mini-head" style="font-size:28px">ブラウザで動く道具。</h2>
+				<div class="plates">
+					<img src="../_assets/tool-previews/pomodoro.webp" alt=""><img src="../_assets/tool-previews/svg2tsx.webp" alt=""><img src="../_assets/tool-previews/qr-generator.webp" alt=""><img src="../_assets/tool-previews/color-palette.webp" alt="">
+				</div>
+			</div></div>
+			<div class="note">
+				<div class="n">FRAME 04 — tool wall</div>
+				<h3>15 の tool が壁になる</h3>
+				<p>tool-previews の実キャプチャを等寸プレートで反復。量そのものが「作れる人」の証拠になる。facet 色（indigo）は小さな dot のみで、面は中立に保つ。</p>
+				<div class="scroll">scroll ↓</div>
+			</div>
+		</div>
+		<div class="arrow"><span>SCROLL</span></div>
+
+		<div class="frame">
+			<div class="shot field"><div class="inner">
+				<div class="mono-c" style="font-family:var(--mono);font-size:12px;letter-spacing:.24em;color:#0369a1">05 — EXPLORE</div>
+				<h2 class="mini-head" style="font-size:28px">四つの facet。</h2>
+				<div class="facetrow">
+					<div class="facet" style="background:#ec4899">DESIGN</div>
+					<div class="facet" style="background:#06b6d4">CODE</div>
+					<div class="facet" style="background:#eab308;color:#422006">WRITING</div>
+					<div class="facet" style="background:#6366f1">TOOL</div>
+				</div>
+			</div></div>
+			<div class="note">
+				<div class="n">FRAME 05 — facet field</div>
+				<h3>分類色は面で語る</h3>
+				<p>サイトの accent.field 文法をそのままビジュアル化。四色の field が並ぶ瞬間が「目録サイトの広告塔」。スクロールの終盤に置き、CTA の直前に視覚的な山を作る。</p>
+				<div class="scroll">scroll ↓</div>
+			</div>
+		</div>
+		<div class="arrow"><span>SCROLL</span></div>
+
+		<div class="frame">
+			<div class="shot" style="background:var(--sky)"><div class="inner" style="align-items:center;text-align:center;justify-content:center">
+				<h2 class="mini-head" style="font-size:36px;color:#fff">続きを、ここで。</h2>
+				<div style="border:2px solid #fff;padding:14px 40px;font-family:var(--mono);font-size:14px;letter-spacing:.24em;color:#fff;margin-top:24px">ENTER THE ARCHIVE →</div>
+				<div class="mono-c" style="font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:#0369a1;margin-top:24px">ABOUT / PORTFOLIO / CONTACT</div>
+			</div></div>
+			<div class="note">
+				<div class="n">FRAME 06 — closing CTA</div>
+				<h3>青い面で締める</h3>
+				<p>ブランド色 brand.500 の全面を最後に置く。ポスターの「表紙色」が最後に再登場し、サイトの記憶に残るのはこの青。footer の `04` 装飾へ自然に接続する。</p>
+				<div class="scroll">end — footer は現行の mono 数字装飾を継続</div>
+			</div>
+		</div>
+	</div>
+</body>
+</html>

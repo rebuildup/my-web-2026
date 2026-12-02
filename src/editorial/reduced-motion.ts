@@ -150,6 +150,39 @@ export const MELTING_FACE_MOTION = 'melting-face';
 export const ENGAGEMENT_STEP_MOTION = 'engagement-step';
 
 /**
+ * The `data-motion` value the spatial compositions' Melty sprite
+ * strips use (Issue #1384, `src/editorial/spatial/melty.tsx`).
+ *
+ * `MeltyActor` / `MeltySprite` step through the produced pose strips
+ * with a CSS `steps()` animation; under the preference the component
+ * emits no `animation-name` at all and the resting frame — the
+ * strip's first cell — is the complete design. Same contract as
+ * `PET_REACTION_MOTION`, including the stylesheet backstop for
+ * markup produced without a client preference read.
+ */
+export const SPATIAL_MELTY_MOTION = 'spatial-melty';
+
+/**
+ * The `data-motion` value the spatial ticker's marquee loop uses
+ * (Issue #1384, `src/editorial/spatial/ticker.tsx`). The ledger it
+ * repeats is published by the sections it separates, so under the
+ * preference the track renders ONE static copy — the resting
+ * document carries the information, never the loop.
+ */
+export const SPATIAL_TICKER_MOTION = 'spatial-ticker';
+
+/**
+ * The `data-motion` value the spatial compositions' reveal rise uses
+ * (Issue #1386, `src/editorial/spatial/reveal.tsx`). The `.rv`
+ * entrance is a transform-only transition armed by IntersectionObserver;
+ * under the preference the hook never marks the element, so the
+ * resting document IS the complete design — same contract as the
+ * other spatial hooks, including the stylesheet backstop for markup
+ * produced without a client preference read.
+ */
+export const SPATIAL_RISE_MOTION = 'spatial-rise';
+
+/**
  * The `data-motion` value the in-creative attention pulses use
  * (Issue #925): the video spot's play affordance and the playable
  * unit's TRY IT badge breathe once per cycle to pull the eye the way

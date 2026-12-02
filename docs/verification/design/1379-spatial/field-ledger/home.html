@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>1379 — field-ledger — home composition</title>
+<link rel="stylesheet" href="../../1373-keyvisuals/_assets/fonts/fonts.css">
+<style>
+	:root{
+		--bg:#0a0b0e; --panel:#111317; --line:#202122; --hair:#2a2d33;
+		--ink:#e8eaf0; --mut:#8b9099;
+		--sky:#0ea5e9; --sky-d:#0284c7; --sky-l:#7dd3fc;
+		--cyan:#06b6d4; --pink:#f9a8d4; --yellow:#fde047; --indigo:#a5b4fc;
+		--mono:ui-monospace,"SF Mono",Menlo,monospace;
+	}
+	*{margin:0;padding:0;box-sizing:border-box}
+	html{scroll-behavior:auto}
+	body{background:var(--bg);color:var(--ink);font-family:'Zen Kaku Gothic New','Noto Sans JP',sans-serif}
+	.page{position:relative;width:1440px;margin:0 auto}
+	.wrap{padding:0 96px;position:relative;z-index:2}
+	section{position:relative}
+
+	/* ---------- spine: the № line that never resets ---------- */
+	.spine{position:absolute;left:52px;top:0;bottom:0;width:2px;background:var(--hair);z-index:40;pointer-events:none}
+	.spine::before{content:"";position:absolute;left:-3px;top:0;width:8px;height:8px;border-radius:50%;background:var(--sky)}
+	.station{position:absolute;left:52px;top:150px;z-index:41;pointer-events:none}
+	.station .dot{position:absolute;left:-5px;top:-5px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--sky)}
+	.station .lab{position:absolute;left:18px;top:-9px;font-family:var(--mono);font-size:12px;letter-spacing:.22em;color:var(--sky-l);text-transform:uppercase;white-space:nowrap}
+	.station .no{position:absolute;left:18px;top:14px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--mut)}
+
+	/* ---------- shared bits ---------- */
+	.tag{font-family:var(--mono);font-size:14px;letter-spacing:.28em;color:var(--sky-l);text-transform:uppercase;margin-bottom:14px}
+	.tag::before{content:"";display:inline-block;width:34px;height:2px;background:var(--sky);vertical-align:middle;margin-right:12px}
+	.h{font-weight:700;font-size:52px;line-height:1.2}
+	.p{font-family:'Noto Sans JP';font-size:19px;line-height:1.85;color:var(--mut);max-width:620px;margin-top:22px}
+	.plate{border:1px solid var(--hair);background:var(--panel);padding:8px;display:inline-block;position:relative}
+	.plate img{display:block}
+	.plate .cap{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--mut);padding:7px 2px 0;display:flex;justify-content:space-between;gap:14px}
+	.plate .cap b{color:var(--ink);font-weight:400}
+	.plate .no{position:absolute;top:-1px;right:-1px;background:var(--bg);border:1px solid var(--hair);font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--sky-l);padding:3px 7px}
+	.field{position:absolute;left:0;right:0;z-index:1;pointer-events:none}
+	.grain{position:absolute;inset:0;opacity:.05;background:url('../../1373-keyvisuals/_assets/ornaments/grain.png');background-size:256px;pointer-events:none;z-index:0}
+
+	/* ---------- S.00 hero: poster grammar on the field ---------- */
+	.s-hero{min-height:100vh;overflow:hidden}
+	.s-hero .sun{position:absolute;right:150px;top:110px;width:520px;height:520px;border-radius:50%;
+		background:radial-gradient(circle at 38% 32%, #38bdf8, var(--sky) 55%, var(--sky-d));
+		box-shadow:0 30px 80px -20px rgba(2,132,199,.5);opacity:.9}
+	.s-hero .ring{position:absolute;right:120px;top:80px;width:580px;height:580px}
+	.s-hero .ring svg{width:100%;height:100%}
+	.s-hero .sitemark{position:absolute;right:230px;top:300px;width:360px;height:auto;opacity:.95}
+	.s-hero .orbit{position:absolute;font-family:var(--mono);font-size:15px;letter-spacing:.22em;color:var(--sky-d);text-transform:uppercase;writing-mode:vertical-rl}
+	.s-hero .orbit.a{right:730px;top:170px}
+	.s-hero .orbit.b{right:60px;top:420px;color:var(--mut)}
+	.vtitle{position:absolute;left:160px;top:190px;font-weight:700;font-size:104px;line-height:1.12;writing-mode:vertical-rl;letter-spacing:.03em;z-index:3}
+	.vtitle em{font-style:normal;color:var(--sky-l)}
+	.vtitle .en{font-size:34px;color:var(--mut);letter-spacing:.3em;font-weight:400;margin-top:26px}
+	.lede{position:absolute;left:160px;bottom:190px;max-width:520px;z-index:3}
+	.lede .p{margin-top:0}
+	.hero-plates{position:absolute;inset:0;z-index:2}
+	.hero-plates .plate{position:absolute}
+	.hp-a{left:700px;top:600px;width:190px;transform:rotate(-5deg)}
+	.hp-b{left:1070px;top:540px;width:170px;transform:rotate(4deg)}
+	.hp-c{left:890px;top:640px;width:140px;transform:rotate(-3deg)}
+	.melty-h{position:absolute;left:590px;top:768px;width:110px;height:120px;z-index:4}
+	.ticker{position:absolute;left:0;right:0;bottom:0;height:88px;background:rgba(5,6,10,.92);border-top:2px dashed rgba(125,211,252,.55);border-bottom:1px solid var(--line);display:flex;align-items:center;overflow:hidden;z-index:5}
+	.ticker .in{display:flex;white-space:nowrap;font-family:var(--mono);font-size:19px;letter-spacing:.1em;color:#cbd5e1}
+	.ticker span{padding:0 30px}
+	.ticker i{color:var(--sky-l);font-style:normal}
+	.ticker .lab{position:absolute;left:96px;top:-30px;font-family:var(--mono);font-size:13px;letter-spacing:.24em;color:var(--mut)}
+
+	/* ---------- S.01 works wall ---------- */
+	.s-works{padding:150px 0 210px;overflow:hidden}
+	.s-works .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:30px;margin-top:56px}
+	.s-works .row2{margin-top:64px;transform:translateX(56px)}
+	.s-works .plate img{width:100%;height:170px;object-fit:cover}
+	.s-works .plate .cap{justify-content:space-between}
+	.wide-a{grid-column:span 2}
+	.wide-a img{height:210px}
+	.melty-w{position:absolute;right:96px;top:230px;width:120px;height:130px;z-index:3}
+
+	/* ---------- S.02 now: cyan field crosses the boundary ---------- */
+	.s-now{padding:90px 0 170px}
+	.s-now .field{top:-190px;height:620px;background:var(--cyan)}
+	.s-now .field::after{content:"";position:absolute;inset:0;background:url('../../1373-keyvisuals/_assets/ornaments/hatch.png');opacity:.14;mix-blend-mode:multiply}
+	.s-now .field .ghost{position:absolute;right:120px;top:60px;font-weight:700;font-size:150px;line-height:1;color:rgba(10,11,14,.07);letter-spacing:.02em;writing-mode:vertical-rl}
+	.s-now .field .ticks{position:absolute;left:0;right:0;bottom:0;height:2px;background:repeating-linear-gradient(90deg,rgba(10,11,14,.5) 0 2px,transparent 2px 90px)}
+	.s-now .hud{display:flex;gap:18px;margin-top:120px;position:relative;z-index:2}
+	.s-now .cell{flex:1;padding:34px 30px;background:var(--bg);border:1px solid var(--hair)}
+	.s-now .cell:nth-child(2n){transform:translateY(16px)}
+	.s-now .cell:nth-child(3n){transform:translateY(-10px)}
+	.s-now .cell .n{font-weight:700;font-size:60px;color:var(--sky-l);line-height:1;font-family:'Zen Kaku Gothic New'}
+	.s-now .cell .l{font-family:var(--mono);font-size:12px;letter-spacing:.18em;color:var(--mut);margin-top:12px;text-transform:uppercase}
+	.s-now .cell .d{font-family:'Noto Sans JP';font-size:14px;color:#cbd5e1;margin-top:8px;line-height:1.6}
+	.s-now .below{margin-top:90px;display:flex;gap:80px;align-items:flex-end;position:relative;z-index:2}
+	.s-now .below .p{max-width:560px}
+	.melty-n{width:130px;height:140px;flex:none}
+	.s-now .fieldnote{position:absolute;right:96px;top:330px;font-family:var(--mono);font-size:13px;letter-spacing:.2em;color:rgba(10,11,14,.75);text-transform:uppercase;z-index:2}
+
+	/* ---------- S.03 tools strip: perforation edges ---------- */
+	.s-tools{padding:150px 0 190px;background-image:radial-gradient(rgba(232,234,240,.055) 1px,transparent 1.6px);background-size:30px 30px}
+	.s-tools .tghost{position:absolute;right:88px;top:64px;font-weight:700;font-size:128px;line-height:1;color:rgba(232,234,240,.05);writing-mode:vertical-rl;letter-spacing:.04em;pointer-events:none;z-index:1}
+	.perf{height:16px;background:url('../../1373-keyvisuals/_assets/ornaments/perf.png') repeat-x;background-size:24px 16px;opacity:.8}
+	.s-tools .strip{margin-top:56px;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+	.s-tools .row{display:flex;gap:0}
+	.s-tools .item{flex:1;border-right:1px solid var(--hair);padding:26px 22px 22px}
+	.s-tools .item:last-child{border-right:0}
+	.s-tools .item img{width:100%;height:110px;object-fit:cover;display:block}
+	.s-tools .item .cap{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--mut);padding-top:10px;display:flex;justify-content:space-between}
+	.s-tools .item .cap b{color:var(--ink);font-weight:400}
+	.melty-t{position:absolute;right:120px;top:120px;width:130px;height:140px;z-index:3}
+
+	/* ---------- S.04 explore: four facet gates ---------- */
+	.s-explore{padding:150px 0 280px}
+	.s-explore .gates{display:flex;gap:0;margin-top:60px;border:1px solid var(--hair)}
+	.gate{flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding:22px;position:relative}
+	.gate.d{height:300px;z-index:1}.gate.c{height:370px;z-index:2}.gate.w{height:330px;z-index:3}.gate.t{height:410px;z-index:4}
+	.gate+.gate{margin-left:-30px}
+	.gate::after{content:"";position:absolute;left:0;right:0;bottom:-52px;height:52px}
+	.gate.d::after{background:#ec4899}.gate.c::after{background:#06b6d4}.gate.w::after{background:#eab308}.gate.t::after{background:#6366f1}
+	.gates{margin-bottom:52px}
+	.gate .gn{font-family:var(--mono);font-size:13px;letter-spacing:.2em;color:rgba(10,11,14,.8);text-transform:uppercase}
+	.gate .gt{font-weight:700;font-size:40px;color:#0a0b0e;margin-top:8px}
+	.gate .garrow{position:absolute;top:22px;left:22px;font-family:var(--mono);font-size:22px;color:rgba(10,11,14,.7)}
+	.gate.d{background:#ec4899}.gate.c{background:#06b6d4}.gate.w{background:#eab308}.gate.t{background:#6366f1}
+	.s-explore .under{margin-top:70px;display:flex;justify-content:space-between;align-items:flex-end}
+	.xplate{position:absolute;left:120px;top:-60px;width:220px;transform:rotate(-2.5deg);z-index:5}
+	.xplate .plate{box-shadow:0 18px 40px -12px rgba(0,0,0,.6)}
+	.melty-e{width:120px;height:130px;flex:none}
+
+	/* ---------- S.05 closing: sky field bleeds up ---------- */
+	.s-close{background:var(--sky);color:#0a0b0e;padding:210px 0 0;position:relative;overflow:hidden;margin-top:-180px}
+	.s-close .big{font-weight:700;font-size:88px;line-height:1.15;max-width:900px}
+	.s-close .big em{font-style:normal;color:#075985}
+	.s-close .cta{display:inline-flex;align-items:center;gap:14px;margin-top:56px;background:#0a0b0e;color:#e0f2fe;padding:20px 52px;font-family:var(--mono);font-size:16px;letter-spacing:.26em;text-transform:uppercase;text-decoration:none}
+	.s-close .next{position:absolute;left:96px;bottom:120px;display:flex;gap:18px;align-items:flex-end;z-index:2}
+	.s-close .next .plate{background:rgba(10,11,14,.08);border-color:rgba(10,11,14,.35)}
+	.s-close .next .plate img{width:150px;height:84px;object-fit:cover}
+	.s-close .next .plate .cap{color:rgba(10,11,14,.7)}
+	.s-close .next .plate .cap b{color:#0a0b0e}
+	.s-close .next .plate .no{background:rgba(10,11,14,.12);border-color:rgba(10,11,14,.3);color:#0a0b0e}
+	.s-close .next .nl{font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:rgba(10,11,14,.7);text-transform:uppercase;margin-bottom:12px}
+	.s-close .foot{margin-top:150px;border-top:1px solid rgba(10,11,14,.3);padding:34px 96px;display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:rgba(10,11,14,.7);text-transform:uppercase}
+	.melty-c{position:absolute;right:220px;top:150px;width:170px;height:185px}
+	.s-close .orbit{position:absolute;font-family:var(--mono);font-size:14px;letter-spacing:.24em;color:rgba(10,11,14,.55);writing-mode:vertical-rl;right:120px;top:560px;text-transform:uppercase}
+	.s-close .bignum{position:absolute;left:96px;top:120px;font-weight:700;font-size:340px;line-height:1;color:rgba(10,11,14,.06);z-index:1;pointer-events:none}
+	.s-close .wrap{z-index:2}
+
+	/* ---------- motion hooks (off in ?static=1) ---------- */
+	.rv{opacity:0;transform:translateY(34px)}
+	.rv.in{opacity:1;transform:none;transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}
+	[data-depth]{will-change:transform}
+	.melty-float{animation:floaty 3.2s ease-in-out infinite}
+	@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+	.melty-run{animation:runbob .5s steps(2) infinite}
+	@keyframes runbob{0%{transform:translateY(0)}100%{transform:translateY(-6px)}}
+</style>
+</head>
+<body>
+<div class="page" id="page">
+	<div class="grain"></div>
+	<div class="spine"></div>
+
+	<!-- ================= S.00 HERO ================= -->
+	<section class="s-hero">
+		<div class="station"><span class="dot"></span><span class="lab">S.00 — FIELD</span><span class="no">/ ENTRY</span></div>
+		<div class="sun rv"></div>
+		<div class="ring rv"><svg viewBox="0 0 580 580" fill="none">
+			<circle cx="290" cy="290" r="276" stroke="#7dd3fc" stroke-width="2" stroke-dasharray="2 10" opacity=".8"/>
+			<circle cx="290" cy="290" r="252" stroke="#075985" stroke-width="1" opacity=".6"/>
+			<g stroke="#7dd3fc" stroke-width="3">
+				<line x1="290" y1="8" x2="290" y2="32"/><line x1="290" y1="548" x2="290" y2="572"/>
+				<line x1="8" y1="290" x2="32" y2="290"/><line x1="548" y1="290" x2="572" y2="290"/>
+			</g>
+		</svg></div>
+		<img class="sitemark rv" src="../../1373-keyvisuals/_assets/sitemark.svg" alt="">
+		<div class="orbit a rv">est. 2024 —</div>
+		<div class="orbit b rv">make · publish · operate</div>
+		<div class="vtitle rv">作り続ける、<em>ということ。</em><span class="en">KEEP MAKING.</span></div>
+		<div class="lede rv">
+			<p class="p">ソフトウェアを作りながら、映像やデザインも作る <b style="color:var(--ink)">developer / creator</b>。74 の作品と 15 の tool を、一つの platform に束ねた個人 site。証拠はこのページのあちこちに散っている——探してほしい。</p>
+		</div>
+		<div class="hero-plates">
+			<div class="plate hp-a rv"><img src="../../1373-keyvisuals/_assets/covers/seishun.webp" alt="" style="width:174px"><div class="cap"><span>seishun</span><span>№014</span></div><span class="no">№014</span></div>
+			<div class="plate hp-b rv"><img src="../../1373-keyvisuals/_assets/covers/ty-plus.webp" alt="" style="width:154px"><div class="cap"><span>ty-plus</span><span>№027</span></div><span class="no">№027</span></div>
+			<div class="plate hp-c rv"><img src="../../1373-keyvisuals/_assets/covers/liteglow.webp" alt="" style="width:134px;height:104px;object-fit:cover"><div class="cap"><span>liteglow</span><span>№033</span></div><span class="no">№033</span></div>
+		</div>
+		<div class="melty-h melty-float"><img src="../../1373-keyvisuals/_assets/melty/idle-f0.webp" alt="" style="width:110px;height:120px;object-fit:cover;object-position:top"></div>
+		<div class="ticker rv">
+			<div class="lab">FIELD SPINE — 74 WORKS / 15 TOOLS</div>
+			<div class="in">
+				<span>my-web-2026 <i>◆</i></span><span>ty-plus <i>◆</i></span><span>nulloto <i>◆</i></span>
+				<span>pomodoroom <i>◆</i></span><span>seishun <i>◆</i></span><span>propose <i>◆</i></span>
+				<span>multislicer <i>◆</i></span><span>kosen-fes-2025 <i>◆</i></span><span>liteglow <i>◆</i></span>
+				<span>homura <i>◆</i></span><span>reel-2024 <i>◆</i></span><span>rgbdelay <i>◆</i></span>
+				<span>design-001 <i>◆</i></span><span>ube-kosen-map <i>◆</i></span><span>flashbeat-v02 <i>◆</i></span>
+			</div>
+		</div>
+	</section>
+
+	<!-- ================= S.01 WORKS WALL ================= -->
+	<section class="s-works">
+		<div class="station"><span class="dot"></span><span class="lab">S.01 — EVIDENCE</span><span class="no">/ SELECTED</span></div>
+		<div class="wrap">
+			<div class="tag rv">01 / Evidence — selected works</div>
+			<h2 class="h rv">証拠は、散らばっている。</h2>
+			<p class="p rv">hero の field に置ききれなかった作品は、壁として展開される。バラバラに見えて、№ と facet で秩序がある。番号はこのページを下る spine に繋がっている。</p>
+			<div class="grid">
+				<div class="plate wide-a rv"><img src="../../1373-keyvisuals/_assets/covers/kosen-fes-2025.webp" alt=""><div class="cap"><span>kosen-fes-2025</span><span>video · 2025</span></div><span class="no">№003</span></div>
+				<div class="plate rv"><img src="../../1373-keyvisuals/_assets/covers/pomodoroom.webp" alt="" style="height:170px;width:100%;object-fit:cover"><div class="cap"><span>pomodoroom</span><span>dev · 2025</span></div><span class="no">№007</span></div>
+				<div class="plate rv"><img src="../../1373-keyvisuals/_assets/covers/nulloto.webp" alt="" style="height:170px;width:100%;object-fit:cover"><div class="cap"><span>nulloto</span><span>video · 2024</span></div><span class="no">№011</span></div>
+				<div class="plate rv"><img src="../../1373-keyvisuals/_assets/covers/propose-1.webp" alt="" style="height:170px;width:100%;object-fit:cover"><div class="cap"><span>propose</span><span>design · 2024</span></div><span class="no">№019</span></div>
+			</div>
+			<div class="grid row2">
+				<div class="plate rv"><img src="../../1373-keyvisuals/_assets/covers/multislicer.webp" alt="" style="height:170px;width:100%;object-fit:cover"><div class="cap"><span>multislicer</span><span>dev · 2024</span></div><span class="no">№022</span></div>
+				<div class="plate rv"><img src="../../1373-keyvisuals/_assets/covers/reel-2024.webp" alt="" style="height:170px;width:100%;object-fit:cover"><div class="cap"><span>reel-2024</span><span>video · 2024</span></div><span class="no">№031</span></div>
+				<div class="plate rv"><img src="../../1373-keyvisuals/_assets/covers/design-001.webp" alt="" style="height:170px;width:100%;object-fit:cover"><div class="cap"><span>design-001</span><span>design · 2023</span></div><span class="no">№041</span></div>
+				<div class="plate rv"><img src="../../1373-keyvisuals/_assets/covers/ube-kosen-map.webp" alt="" style="height:170px;width:100%;object-fit:cover"><div class="cap"><span>ube-kosen-map</span><span>map · 2023</span></div><span class="no">№052</span></div>
+			</div>
+		</div>
+		<div class="melty-w melty-float"><img src="../../1373-keyvisuals/_assets/melty/look-right-f0.webp" alt="" style="width:120px;height:130px;object-fit:cover;object-position:top"></div>
+	</section>
+
+	<!-- ================= S.02 NOW — cyan field crosses ================= -->
+	<section class="s-now">
+		<div class="station"><span class="dot"></span><span class="lab">S.02 — STATE</span><span class="no">/ LIVE</span></div>
+		<div class="field"><span class="ghost">LIVE STATE</span><span class="ticks"></span></div>
+		<div class="wrap">
+			<div class="hud rv">
+				<div class="cell"><div class="n">74</div><div class="l">Works</div><div class="d">公開済みの作品総数。増え続けている。</div></div>
+				<div class="cell"><div class="n">15</div><div class="l">Tools</div><div class="d">自分で作って使っている道具。</div></div>
+				<div class="cell"><div class="n">3</div><div class="l">Active builds</div><div class="d">いま手を動かしている案件。</div></div>
+				<div class="cell"><div class="n">∞</div><div class="l">Next drop</div><div class="d">次の作品は、もう始まっている。</div></div>
+			</div>
+			<div class="fieldnote rv">FIELD BLEED — CODE / CYAN · crosses S.01 → S.02</div>
+		</div>
+		<div class="wrap">
+			<div class="below">
+				<div class="rv"><div class="tag">02 / Now — state, not vibes</div>
+				<h2 class="h" style="font-size:40px">稼働中の数字。</h2>
+				<p class="p">状態を隠さず計器で見せる。この cyan の面は前の節の地を食い、ここで計器を載せている——地が変わっても spine は続く。</p></div>
+				<div class="melty-n melty-float"><img src="../../1373-keyvisuals/_assets/melty/look-down-f0.webp" alt="" style="width:130px;height:140px;object-fit:cover;object-position:top"></div>
+			</div>
+		</div>
+	</section>
+
+	<!-- ================= S.03 TOOLS STRIP ================= -->
+	<section class="s-tools">
+		<span class="tghost">STRIP — ×15</span>
+		<div class="station"><span class="dot"></span><span class="lab">S.03 — TOOLS</span><span class="no">/ STRIP</span></div>
+		<div class="perf"></div>
+		<div class="wrap">
+			<div class="tag rv" style="margin-top:70px">03 / Tools — the strip</div>
+			<h2 class="h rv">15 の道具が、並んでいる。</h2>
+			<p class="p rv">tool-previews は実キャプチャ。フィルムのパーフォレーションで挟んだ帯として、作品の「動きの記録」と同じ文法で流す。</p>
+		</div>
+		<div class="strip rv">
+			<div class="row">
+				<div class="item"><img src="../../1373-keyvisuals/_assets/tool-previews/pomodoro.webp" alt=""><div class="cap"><b>pomodoro</b><span>t-01</span></div></div>
+				<div class="item"><img src="../../1373-keyvisuals/_assets/tool-previews/svg2tsx.webp" alt=""><div class="cap"><b>svg2tsx</b><span>t-02</span></div></div>
+				<div class="item"><img src="../../1373-keyvisuals/_assets/tool-previews/color-palette.webp" alt=""><div class="cap"><b>palette</b><span>t-03</span></div></div>
+				<div class="item"><img src="../../1373-keyvisuals/_assets/tool-previews/readmark.webp" alt=""><div class="cap"><b>readmark</b><span>t-04</span></div></div>
+				<div class="item"><img src="../../1373-keyvisuals/_assets/tool-previews/qr-generator.webp" alt=""><div class="cap"><b>qr-gen</b><span>t-05</span></div></div>
+				<div class="item"><img src="../../1373-keyvisuals/_assets/tool-previews/mic-level.webp" alt=""><div class="cap"><b>mic-level</b><span>t-06</span></div></div>
+				<div class="item"><img src="../../1373-keyvisuals/_assets/tool-previews/prototype.webp" alt=""><div class="cap"><b>prototype</b><span>t-07</span></div></div>
+				<div class="item"><img src="../../1373-keyvisuals/_assets/tool-previews/text-counter.webp" alt=""><div class="cap"><b>text-counter</b><span>t-08</span></div></div>
+			</div>
+		</div>
+		<div class="perf"></div>
+		<div class="wrap">
+			<div class="melty-t melty-float"><img src="../../1373-keyvisuals/_assets/melty/running-right-f1.webp" alt="" style="width:130px;height:140px;object-fit:cover;object-position:top"></div>
+			<p class="p rv" style="margin-top:44px;max-width:700px">残り 7 本は /tools で。ここでは「帯」としての見え方だけを見せる——この帯は次の節へそのまま流れ込む。</p>
+		</div>
+	</section>
+
+	<!-- ================= S.04 EXPLORE GATES ================= -->
+	<section class="s-explore">
+		<div class="station"><span class="dot"></span><span class="lab">S.04 — EXPLORE</span><span class="no">/ FACETS</span></div>
+		<div class="xplate rv"><div class="plate"><img src="../../1373-keyvisuals/_assets/covers/homura.webp" alt="" style="width:204px;height:115px;object-fit:cover"><div class="cap"><span><b>homura</b></span><span>№048</span></div><span class="no">№048</span></div></div>
+		<div class="wrap">
+			<div class="tag rv">04 / Explore — four gates</div>
+			<h2 class="h rv">四色の入口。</h2>
+			<p class="p rv">分類色はここでだけ大胆に使う。四つの field は扉であり、踏み込むとそれぞれの facet の世界が始まる。最後の扉の下では、closing の空がすでに始まっている。</p>
+		</div>
+		<div class="wrap" style="padding-left:0;padding-right:0">
+			<div class="gates rv">
+				<div class="gate d"><span class="garrow">→</span><div class="gn">Facet / 28 works</div><div class="gt">DESIGN</div></div>
+				<div class="gate c"><span class="garrow">→</span><div class="gn">Facet / 19 works</div><div class="gt">CODE</div></div>
+				<div class="gate w"><span class="garrow">→</span><div class="gn">Facet / 12 works</div><div class="gt">WRITING</div></div>
+				<div class="gate t"><span class="garrow">→</span><div class="gn">Facet / 15 tools</div><div class="gt">TOOL</div></div>
+			</div>
+		</div>
+		<div class="wrap">
+			<div class="under">
+				<div class="rv"><p class="p" style="margin-top:0">各 facet の index は /portfolio へ続く。ここでの field は「入口の色」であって、ページ全体を染めるものではない。</p></div>
+				<div class="melty-e melty-float"><img src="../../1373-keyvisuals/_assets/melty/look-up-f0.webp" alt="" style="width:120px;height:130px;object-fit:cover;object-position:top"></div>
+			</div>
+		</div>
+	</section>
+
+	<!-- ================= S.05 CLOSING — sky bleeds up ================= -->
+	<section class="s-close">
+		<div class="bignum">74</div>
+		<div class="station" style="left:52px"><span class="dot" style="border-color:#0a0b0e"></span><span class="lab" style="color:#0a0b0e">S.05 — EXIT</span><span class="no" style="color:rgba(10,11,14,.7)">/ GATE</span></div>
+		<div class="wrap">
+			<div class="rv"><div class="tag" style="color:#075985">05 / Closing — the sky gate</div>
+			<h2 class="big">さあ、<em>潜ろう。</em></h2>
+			<a class="cta" href="#">ENTER PORTFOLIO →</a></div>
+		</div>
+		<div class="next rv">
+			<div>
+				<div class="nl">Coming next — №073+</div>
+				<div style="display:flex;gap:18px">
+					<div class="plate"><img src="../../1373-keyvisuals/_assets/covers/my-web-2025-1.webp" alt=""><div class="cap"><span><b>my-web-2026</b></span><span>v0.2</span></div><span class="no">№073</span></div>
+					<div class="plate"><img src="../../1373-keyvisuals/_assets/covers/pomodoroom-2.webp" alt=""><div class="cap"><span><b>pomodoroom</b></span><span>v2</span></div><span class="no">№074</span></div>
+					<div class="plate"><img src="../../1373-keyvisuals/_assets/covers/seishun-1.webp" alt=""><div class="cap"><span><b>reel-2025</b></span><span>cut</span></div><span class="no">№075</span></div>
+				</div>
+			</div>
+		</div>
+		<div class="melty-c melty-float"><img src="../../1373-keyvisuals/_assets/melty/waving-f1.webp" alt="" style="width:170px;height:185px;object-fit:cover;object-position:top"></div>
+		<div class="orbit rv">scroll up to re-enter the field</div>
+		<div class="foot"><span>MY-WEB-2026 / FIELD-LEDGER</span><span>SAMUIDO — KIMURA YUSUKE</span><span>© 2026</span></div>
+	</section>
+</div>
+
+<script>
+(function(){
+	var STATIC = new URLSearchParams(location.search).has('static');
+	var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+	if(STATIC || reduced){
+		document.querySelectorAll('.rv').forEach(function(e){e.classList.add('in')});
+		return;
+	}
+	// reveal on intersection
+	var io = new IntersectionObserver(function(es){
+		es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
+	},{threshold:.12, rootMargin:'0px 0px -6% 0px'});
+	document.querySelectorAll('.rv').forEach(function(e){io.observe(e)});
+	// depth parallax: elements tagged data-depth translate on scroll
+	var items = Array.prototype.slice.call(document.querySelectorAll('[data-depth]'));
+	function tick(){
+		var vh = innerHeight;
+		items.forEach(function(el){
+			var r = el.getBoundingClientRect();
+			var c = r.top + r.height/2 - vh/2;
+			el.style.transform = 'translateY(' + (c * parseFloat(el.dataset.depth)) + 'px)';
+		});
+		requestAnimationFrame(tick);
+	}
+	requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

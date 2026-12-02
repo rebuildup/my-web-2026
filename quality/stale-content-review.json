@@ -851,6 +851,34 @@
 			"note": "The time-sensitive claim is the current student status in the hero secondary paragraph (src/home/hero.tsx, the JSX text node that biome wraps across two lines, so the recorded expression is the first wrapped fragment). Checked against docs/personal/domain.md §1 (宇部工業高等専門学校 制御情報工学科 本科4年, 卒業予定 2028-03) and the predecessor site history (my-web-2025 /tmp source, 宇部高専 在学中). The status decays at graduation, which is exactly what this registry exists to catch; owner confirmation is still pending."
 		},
 		{
+			"id": "home-composer-secondary-current-status",
+			"path": "src/home/composer.tsx",
+			"expression": "などの映像制作も受けてきた。今は宇部高専 制御情報工学科の4年生として、Web",
+			"locale": "ja",
+			"dimension": "prose",
+			"reviewedAt": "2026-11-28",
+			"reviewedBy": "agent",
+			"provenance": {
+				"kind": "agent-recorded",
+				"reference": null,
+				"recordedBy": "agent",
+				"ownerConfirmation": "unconfirmed",
+				"evidence": [
+					{
+						"type": "issue",
+						"reference": "https://github.com/rebuildup/my-web-2026/issues/1386",
+						"note": "Issue #1386 rebuilt the home hero in the composer; this sentence moved verbatim from src/home/hero.tsx, whose record (home-hero-secondary-current-status) covers the retired component's copy"
+					},
+					{
+						"type": "issue",
+						"reference": "https://github.com/rebuildup/my-web-2026/issues/388",
+						"note": "the Issue tracking the About self-introduction migration this hero copy belongs to"
+					}
+				]
+			},
+			"note": "The same time-sensitive claim as home-hero-secondary-current-status — the current student status in the hero secondary paragraph — now rendered by the composer's PosterLead (src/home/composer.tsx; the JSX text node that biome wraps across two lines, so the recorded expression is the first wrapped fragment). Checked against docs/personal/domain.md §1 (宇部工業高等専門学校 制御情報工学科 本科4年, 卒業予定 2028-03) and the predecessor site history (my-web-2025 /tmp source, 宇部高専 在学中). The status decays at graduation, which is exactly what this registry exists to catch; owner confirmation is still pending."
+		},
+		{
 			"id": "home-status-latest-reachability",
 			"path": "src/home/status/tiles.tsx",
 			"expression": "各 binding と外部境界の最新到達性。createServerFn で観測したスナップショット。観測できなかった状態は「未観測」として、到達障害と区別して表示します。",

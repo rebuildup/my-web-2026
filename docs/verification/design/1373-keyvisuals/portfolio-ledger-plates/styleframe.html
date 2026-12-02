@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>1373 KV — portfolio-ledger-plates — styleframe</title>
+<link rel="stylesheet" href="../_assets/fonts/fonts.css">
+<style>
+	:root{
+		--paper:#fcfcfd; --ink:#0f172a; --muted:#475569; --line:#dbe2ea;
+		--sky:#0ea5e9; --sky-d:#0284c7;
+		--pink:#ec4899; --cyan:#06b6d4; --yellow:#eab308; --indigo:#6366f1;
+		--mono:ui-monospace,"SF Mono",Menlo,monospace;
+	}
+	*{margin:0;padding:0;box-sizing:border-box}
+	body{width:1440px;background:var(--paper);color:var(--ink);font-family:'Zen Kaku Gothic New','Noto Sans JP',sans-serif}
+	.page{padding:80px 96px;border-bottom:1px solid var(--line);position:relative}
+	.page::after{content:"";position:absolute;right:-80px;top:0;width:400px;height:400px;opacity:.25;
+		background:url('../_assets/ornaments/halftone.png');background-size:400px;pointer-events:none}
+	.tag{font-family:var(--mono);font-size:14px;letter-spacing:.28em;color:var(--sky-d);text-transform:uppercase;margin-bottom:14px}
+	.tag::before{content:"";display:inline-block;width:34px;height:2px;background:var(--sky);vertical-align:middle;margin-right:12px}
+	.h{font-weight:700;font-size:52px;line-height:1.2}
+	.p{font-family:'Noto Sans JP';font-size:19px;line-height:1.85;color:var(--muted);max-width:620px;margin-top:22px}
+
+	/* header spread */
+	.p1 .title{font-weight:700;font-size:130px;line-height:1}
+	.p1 .jp{font-size:48px;color:var(--muted);margin-left:16px}
+	.p1 .meta{display:flex;gap:36px;margin-top:30px;font-family:var(--mono);font-size:16px;letter-spacing:.14em;color:var(--muted)}
+	.p1 .meta b{color:var(--ink)}
+	.p1 .facets{display:flex;gap:0;margin-top:44px;border:1px solid var(--line)}
+	.p1 .f{flex:1;padding:18px 22px;border-right:1px solid var(--line);display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:13px;letter-spacing:.16em}
+	.p1 .f:last-child{border-right:0}
+	.p1 .f .dot{width:10px;height:10px;border-radius:50%}
+
+	/* featured plate section */
+	.p2 .bigplate{margin-top:44px;border:1px solid var(--ink);background:#fff;padding:12px;position:relative;max-width:1100px}
+	.p2 .bigplate .frame{border:1px solid var(--line)}
+	.p2 .bigplate img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+	.p2 .bigplate .cap{display:flex;justify-content:space-between;padding:12px 4px 4px;font-family:var(--mono);font-size:13px;letter-spacing:.14em}
+	.p2 .bigplate .cap .no{color:var(--sky-d);font-weight:700}
+	.p2 .bigplate .cap .meta{color:var(--muted)}
+	.p2 .corner{position:absolute;width:16px;height:16px;border-color:var(--sky-d);border-style:solid;border-width:0}
+	.p2 .corner.tl{top:-8px;left:-8px;border-top-width:3px;border-left-width:3px}
+	.p2 .corner.br{bottom:-8px;right:-8px;border-bottom-width:3px;border-right-width:3px}
+
+	/* ledger rows */
+	.p3 .ledger{margin-top:40px;border-top:2px solid var(--ink)}
+	.lr{display:grid;grid-template-columns:70px 1fr 130px 90px;height:52px;align-items:center;border-bottom:1px solid var(--line);font-size:18px}
+	.lr .no{font-family:var(--mono);font-size:14px;color:var(--muted)}
+	.lr .t{font-weight:700}
+	.lr .f{font-family:var(--mono);font-size:12px;letter-spacing:.12em}
+	.lr .y{font-family:var(--mono);font-size:13px;color:var(--muted);text-align:right}
+	.lr.head{height:34px;font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;border-bottom:1px solid var(--ink)}
+	.p3 .thumb{width:64px;height:44px;object-fit:cover;border:1px solid var(--line);vertical-align:middle;margin-right:16px}
+
+	/* facet sections */
+	.p4 .sect{margin-top:44px}
+	.p4 .sect .shead{display:flex;align-items:baseline;gap:18px;border-bottom:2px solid var(--ink);padding-bottom:10px}
+	.p4 .sect .shead .name{font-weight:700;font-size:30px}
+	.p4 .sect .shead .count{font-family:var(--mono);font-size:13px;letter-spacing:.16em;color:var(--muted)}
+	.p4 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:26px}
+	.p4 .cell .ph{border:1px solid var(--line);background:#fff;padding:8px}
+	.p4 .cell img{width:100%;height:110px;object-fit:cover;display:block}
+	.p4 .cell .cap{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:var(--muted);padding-top:7px;display:flex;justify-content:space-between}
+
+	/* index wall */
+	.p5 .wall{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:40px}
+	.p5 .cell .ph{border:1px solid var(--line);padding:6px;background:#fff}
+	.p5 .cell img{width:100%;height:86px;object-fit:cover;display:block}
+	.p5 .cell .cap{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--muted);padding-top:5px}
+
+	/* case study teaser */
+	.p6 .split{display:flex;gap:48px;margin-top:44px;align-items:flex-start}
+	.p6 .media{flex:1.2;border:1px solid var(--ink);padding:10px;background:#fff}
+	.p6 .media img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
+	.p6 .txt{flex:1}
+	.p6 .txt h3{font-size:34px;font-weight:700}
+	.p6 .txt .mono{font-family:var(--mono);font-size:13px;letter-spacing:.14em;color:var(--sky-d);margin-top:14px}
+	.p6 .txt p{font-family:'Noto Sans JP';font-size:17px;line-height:1.9;color:var(--muted);margin-top:20px}
+</style>
+</head>
+<body>
+
+	<!-- 01 HEADER -->
+	<section class="page p1">
+		<div class="tag">01 / Index header — spread</div>
+		<h2 class="title">PORTFOLIO<span class="jp">作品目録</span></h2>
+		<div class="meta"><span><b>74</b> ENTRIES</span><span>SINCE 2024</span><span>SORTED BY FACET</span><span>PLATES, NOT CARDS</span></div>
+		<div class="facets">
+			<div class="f"><i class="dot" style="background:var(--pink)"></i>DESIGN</div>
+			<div class="f"><i class="dot" style="background:var(--cyan)"></i>CODE</div>
+			<div class="f"><i class="dot" style="background:var(--yellow)"></i>WRITING</div>
+			<div class="f"><i class="dot" style="background:var(--indigo)"></i>TOOL</div>
+		</div>
+		<p class="p">74 の作品を「カードの羅列」ではなく「番号付きの目録」として扱う。各項目は表紙プレート + mono キャプションを持ち、探す人はまず表紙で選び、次に番号で引く。</p>
+	</section>
+
+	<!-- 02 FEATURED PLATE -->
+	<section class="page p2">
+		<div class="tag">02 / Featured plate</div>
+		<h2 class="h">一枚だけ、大きく。</h2>
+		<p class="p">先頭に「今いちばん見せたい作品」を一枚だけ展示サイズで置く。残りは目録行に畳む — hero の evidence と同じ発想を index 全体に拡張する。</p>
+		<div class="bigplate">
+			<span class="corner tl"></span><span class="corner br"></span>
+			<div class="frame"><img src="../_assets/covers/propose-2.webp" alt=""></div>
+			<div class="cap"><span class="no">№ 041 — FEATURED / PROPOSE</span><span class="meta">VIDEO PRODUCTION · 2025 · COVER PLATE</span></div>
+		</div>
+	</section>
+
+	<!-- 03 LEDGER -->
+	<section class="page p3" style="background:#fff">
+		<div class="tag">03 / Ledger rows — the index itself</div>
+		<h2 class="h">番号で引ける目録。</h2>
+		<p class="p">表紙がない作品も、番号・題名・facet・年で一行に収まる。視覚的な主役はプレート側にあり、目録は「索引」として機能する。</p>
+		<div class="ledger">
+			<div class="lr head"><span>NO.</span><span>TITLE</span><span>FACET</span><span>YEAR</span></div>
+			<div class="lr"><span class="no">001</span><span class="t"><img class="thumb" src="../_assets/covers/my-web-2025.webp" alt="">my-web-2026</span><span class="f" style="color:var(--cyan)">CODE</span><span class="y">2026</span></div>
+			<div class="lr"><span class="no">002</span><span class="t"><img class="thumb" src="../_assets/covers/ty-plus.webp" alt="">ty-plus</span><span class="f" style="color:var(--cyan)">CODE</span><span class="y">2026</span></div>
+			<div class="lr"><span class="no">003</span><span class="t">seishun — 青春コンプレックス</span><span class="f" style="color:var(--yellow)">WRITING</span><span class="y">2026</span></div>
+			<div class="lr"><span class="no">004</span><span class="t"><img class="thumb" src="../_assets/covers/nulloto.webp" alt="">nulloto</span><span class="f" style="color:var(--indigo)">TOOL</span><span class="y">2025</span></div>
+			<div class="lr"><span class="no">005</span><span class="t"><img class="thumb" src="../_assets/covers/pomodoroom.webp" alt="">pomodoroom</span><span class="f" style="color:var(--indigo)">TOOL</span><span class="y">2025</span></div>
+			<div class="lr"><span class="no">006</span><span class="t"><img class="thumb" src="../_assets/covers/liteglow.webp" alt="">liteglow</span><span class="f" style="color:var(--cyan)">CODE</span><span class="y">2025</span></div>
+			<div class="lr"><span class="no">007</span><span class="t">reel-2024</span><span class="f" style="color:var(--yellow)">WRITING</span><span class="y">2024</span></div>
+			<div class="lr"><span class="no">008</span><span class="t"><img class="thumb" src="../_assets/covers/design-001.webp" alt="">design-001</span><span class="f" style="color:var(--pink)">DESIGN</span><span class="y">2025</span></div>
+		</div>
+	</section>
+
+	<!-- 04 FACET SECTIONS -->
+	<section class="page p4">
+		<div class="tag">04 / Facet sections — four spreads</div>
+		<h2 class="h">facet ごとに、見開きを分ける。</h2>
+		<p class="p">DESIGN / CODE / WRITING / TOOL の四セクション。それぞれ見出しに分類色の field を薄く敷き、内部は同じプレート文法で揃える — 分類は「色」で示し、構造は「同じ」に保つ。</p>
+		<div class="sect">
+			<div class="shead"><span class="name" style="color:#be185d">DESIGN</span><span class="count">IDENTITY · PRINT · ICON — 12 ENTRIES</span></div>
+			<div class="grid">
+				<div class="cell"><div class="ph"><img src="../_assets/covers/design-001.webp" alt=""><div class="cap"><span>№ 012</span><span>2025</span></div></div></div>
+				<div class="cell"><div class="ph"><img src="../_assets/covers/my-sns-icon.webp" alt=""><div class="cap"><span>№ 031</span><span>2026</span></div></div></div>
+				<div class="cell"><div class="ph"><img src="../_assets/covers/prototype-brochure.webp" alt=""><div class="cap"><span>№ 019</span><span>2025</span></div></div></div>
+				<div class="cell"><div class="ph"><img src="../_assets/covers/rgbdelay.webp" alt=""><div class="cap"><span>№ 027</span><span>2025</span></div></div></div>
+			</div>
+		</div>
+	</section>
+
+	<!-- 05 INDEX WALL -->
+	<section class="page p5" style="background:#fff">
+		<div class="tag">05 / Full index — the wall</div>
+		<h2 class="h">残り全部、壁に並べる。</h2>
+		<p class="p">facet をまたいだ全件グリッド。密度は高いが、各セルは表紙 + 番号 + 年の三点のみ。説明文は detail ページに譲る。</p>
+		<div class="wall">
+			<div class="cell"><div class="ph"><img src="../_assets/covers/homura.webp" alt=""><div class="cap">№ 022 · 2025</div></div></div>
+			<div class="cell"><div class="ph"><img src="../_assets/covers/reel-2024.webp" alt=""><div class="cap">№ 008 · 2024</div></div></div>
+			<div class="cell"><div class="ph"><img src="../_assets/covers/kosen-fes-2025.webp" alt=""><div class="cap">№ 015 · 2025</div></div></div>
+			<div class="cell"><div class="ph"><img src="../_assets/covers/multislicer.webp" alt=""><div class="cap">№ 011 · 2025</div></div></div>
+			<div class="cell"><div class="ph"><img src="../_assets/covers/ube-kosen-map.webp" alt=""><div class="cap">№ 009 · 2026</div></div></div>
+			<div class="cell"><div class="ph"><img src="../_assets/covers/flashbeat-v02.webp" alt=""><div class="cap">№ 013 · 2026</div></div></div>
+			<div class="cell"><div class="ph"><img src="../_assets/covers/propose-1.webp" alt=""><div class="cap">№ 040 · 2025</div></div></div>
+			<div class="cell"><div class="ph"><img src="../_assets/covers/pomodoroom-1.webp" alt=""><div class="cap">№ 004 · 2025</div></div></div>
+			<div class="cell"><div class="ph"><img src="../_assets/covers/nulloto-1.webp" alt=""><div class="cap">№ 003 · 2025</div></div></div>
+			<div class="cell"><div class="ph"><img src="../_assets/covers/seishun-1.webp" alt=""><div class="cap">№ 002 · 2026</div></div></div>
+		</div>
+	</section>
+
+	<!-- 06 CASE STUDY TEASER -->
+	<section class="page p6">
+		<div class="tag">06 / Case study — next step</div>
+		<h2 class="h">目録から、物語へ。</h2>
+		<p class="p">各項目の detail は「表紙の続き」として開く。目録の番号がそのまま case study の住所になる — index と detail が同じ言語を話す。</p>
+		<div class="split">
+			<div class="media"><img src="../_assets/covers/propose-2.webp" alt=""></div>
+			<div class="txt">
+				<h3>№ 041 — PROPOSE</h3>
+				<div class="mono">VIDEO PRODUCTION · 2025 · THREE FRAMES</div>
+				<p>三途くお 様「プロポーズ/可不」の文字PV。videoframe を三点だけ抜き出し、動きの起承転結を「静止画の編集」として再構成する。detail では cover ではなく「時間の断片」が主役になる。</p>
+			</div>
+		</div>
+	</section>
+</body>
+</html>

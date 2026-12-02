@@ -93,3 +93,43 @@ Issue #1266 / branch `1266-proposal-l` / worktree `my-web-2026-1266l`。
 5. `feat(tools): furnish the toolbox index and placeholder bench`
 6. `feat(surfaces): extend the workshop world to now, links, contact, about`
 7. `feat(surfaces): dress the reference entries in workshop materials`
+
+## axe 監査フォローアップ（修正ラウンド）
+
+公開ルート全16面 × light/dark の axe 監査（`workshop-floor-axe-audit.json`）で
+検出された3件を修正。
+
+- **color-contrast（全ルート）**: `text.muted`（mono 調整値 #54555e / #8d8d96）は
+  コルク・マット・木目などの中間色マテリアル上で WCAG AA 未満。対策は
+  `tone-styles.ts` と同じ CSS 変数リバインド機構:
+  - `workshopStep.inkDay #2e1f12` / `inkNight #f6efdf` を raw トークンに追加、
+    semantic `workshop.inkMuted` を新設（最悪面 `wood` で day 5.33:1、
+    dark `benchPale` で night 4.85:1）。
+  - `workshop/ink.tsx` に `WORKSHOP_INK_REBINDS`（`--colors-text-muted` を
+    `var(--colors-workshop-ink-muted)` に再バインド）と、レイアウトを変えない
+    `display: contents` ラッパー `WorkshopInk` を追加。
+  - プリミティブ（`Shelf`/`PegboardPanel`/`Corkboard`/`PinnedArtifact`/`NoteCard`）
+    は `style` で直接リバインド。`PageSection` のテクスチャ適用セクションは
+    子要素を `<WorkshopInk>` でラップ（composer status、CurrentProjects、
+    commission hero、PortfolioDetail×2、PortfolioList×2、tools.index hero、
+    ActivityPage archive、NowHero、StackPage、DesignSystemPage）。
+    `tools.$slug` の `toolColumn` と home hero の `WorkshopStage` は `style` 直付け。
+    graph paper（透明地・`workshop.paper` 下地）は muted が元々合格のため対象外。
+- **link-name（/portfolio）**: `PortfolioHeroWall` のプレートリンクは
+  `alt=""` かつキャプション無しのカバーで accessible name が空になっていた。
+  `aria-label` 追加は figcaption の可視テキストを含まず
+  `label-content-name-mismatch` を誘発するため、sr-only のプロジェクト
+  タイトル span をリンク内容に含める方式に変更（両ルールを同時に満たす）。
+- **mobile overflow（/projects/dotfiles, overflowX=66px）**: ブランチ由来の
+  不具合と特定 — evidence-split ヒーローの `Grid template="12" gap="10"` は
+  モバイルで 11×40px=440px のカラムギャップが `minmax(0,1fr)` トラックを
+  全て 0px に潰し、span-12 アイテムがページを 66px 押し出していた。
+  `columnGap={{ base: '4', lg: '10' }}` に変更して 0px に修正（実測確認）。
+
+### 検証（修正後・dev server 実測）
+
+- axe-core 4.14.0 を playwright で全16ルート × light/dark に再実行:
+  color-contrast / link-name / label-content-name-mismatch すべて 0 件。
+- `/projects/dotfiles` mobile (390px): `scrollWidth - clientWidth` = 0。
+- `pnpm typecheck` ✅ / `pnpm exec biome check`（変更ファイル）✅ /
+  `pnpm architecture:check` ✅ / `pnpm build` ✅

@@ -35,7 +35,7 @@ pnpm dev:mock   # PORT=<任意> で並行起動可
 
 ## 実施済み検証（同日）
 
-- `pnpm run typecheck` / `pnpm run css:check` / `biome lint` / `pnpm run a11y:reduced-motion:check`: 3 worktree pass
+- `pnpm run typecheck` / `pnpm run css:check` / `biome lint` / `pnpm run a11y:reduced-motion:check` / `pnpm run a11y:contrast:check`: 3 worktree pass
 - 16 公開 route × 3 案の smoke: HTTP 200・横 overflow 0（desktop 1440）
 - first-view: 10 route × 2 viewport × 2 scheme × 3 案 = 120 枚（`first-view/`）
 - full-page: 同条件 120 状態分（`full-page/`、縦長の stack mobile は `-partN` 分割）

@@ -328,3 +328,10 @@
 		transform: translateY(calc(var(--proposal-scroll, 0) * 18px));
 	}
 }
+
+/* Companion character — Melty sits in the audience: warm film grade,
+   slightly reduced presence so the programme stays protagonist. */
+
+[data-proposal="screening-room"] [data-testid="pet-companion"] {
+	filter: sepia(0.22) saturate(0.88) brightness(0.96);
+}

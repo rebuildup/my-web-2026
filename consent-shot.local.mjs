@@ -10,7 +10,7 @@ for (const vp of [
 ]) {
   const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, colorScheme: vp.scheme });
   const page = await ctx.newPage();
-  await page.goto(base + '/', { waitUntil: 'networkidle', timeout: 240000 });
+  await page.goto(`${base}/`, { waitUntil: 'networkidle', timeout: 240000 });
   await page.waitForTimeout(1500);
   await page.screenshot({ path: `${outdir}/consent-first-visit--${vp.name}.png` });
   await ctx.close();

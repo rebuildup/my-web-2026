@@ -4,6 +4,7 @@
 
 [data-proposal="screening-room"] {
 	--proposal-accent: #ffd627;
+	--proposal-accent-text: #ffd627;
 	--proposal-ink: #f6ead2;
 	--proposal-muted: #cbb894;
 	--proposal-canvas: #100d0a;
@@ -45,14 +46,15 @@
 	--colors-mono-ink-on-colour-inverse: var(--proposal-ink);
 
 	--colors-accent-surface: var(--proposal-subtle);
-	--colors-accent-interactive: var(--proposal-rule);
+	--colors-accent-interactive: var(--proposal-accent-text);
 	background-color: var(--proposal-canvas);
 }
 
 @media (prefers-color-scheme: light) {
 	[data-proposal="screening-room"] {
 		--proposal-ink: #211a12;
-		--proposal-muted: #6f5f49;
+		--proposal-muted: #5a4b36;
+		--proposal-accent-text: #5f4c1e;
 		--proposal-canvas: #efe3cd;
 		--proposal-surface: #e2d2b8;
 		--proposal-raised: #f8f0df;
@@ -62,7 +64,7 @@
 		--proposal-inverse: #171310;
 		--proposal-inverse-ink: #f4e7cf;
 		--colors-mono-surface-disabled: #cbb994;
-		--colors-mono-ink-muted: #7d6c52;
+		--colors-mono-ink-muted: #5f5138;
 		--colors-mono-ink-disabled: #9b8a70;
 		--colors-mono-ink-on-colour: #171310;
 		--colors-mono-ink-on-colour-inverse: #f4e7cf;
@@ -145,7 +147,7 @@
 }
 
 [data-proposal="screening-room"] footer > div > div:first-child span[aria-hidden="true"]:last-of-type {
-	color: var(--proposal-accent);
+	color: var(--proposal-accent-text);
 	text-shadow: 0 0 18px color-mix(in srgb, var(--proposal-accent) 35%, transparent);
 }
 
@@ -249,7 +251,7 @@
 }
 
 [data-proposal="screening-room"] [data-index-number] {
-	color: var(--proposal-accent);
+	color: var(--proposal-accent-text);
 }
 
 [data-proposal="screening-room"] [data-media-frame] {
@@ -334,4 +336,13 @@
 
 [data-proposal="screening-room"] [data-testid="pet-companion"] {
 	filter: sepia(0.22) saturate(0.88) brightness(0.96);
+}
+
+/* Field-tone surfaces keep their measured on-colour ink pairing:
+   proposal backgrounds must not repaint panels/rows/frames that
+   carry `mono.ink.on-colour` text (design-system contract). */
+
+[data-proposal="screening-room"] [data-panel-variant^="field"] [data-media-frame],
+[data-proposal="screening-room"] section[data-tone^="field"] [data-media-frame] {
+	background: transparent;
 }

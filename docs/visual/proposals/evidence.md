@@ -73,3 +73,10 @@ pnpm dev:mock   # PORT=<任意> で並行起動可
 
 - D `/` で scroll 2000px 後: `--proposal-scroll` 未設定（空文字）、hero copy `transform: none`。JS 変数除去 + CSS `no-preference` ゲートの二重防御が実動作で確認できた。
 - mobile interaction 静止画追加: `mobile-nav-open` / `mobile-portfolio-nav-open`（PublicNav compact menu 展開状態）/ `mobile-after-nav-tap` / `mobile-scroll-pet`。
+
+## axe-core 監査（2026-12-02, dev server + axe-core 4.14.0, WCAG 2.2 A/AA）
+
+- `e2e/a11y/axe-manifest.ts` の AUDITED_ROUTES 15面 × light/dark × 3案を axe-core で実測（`*-axe-audit2.json`）。
+- **初回計測で color-contrast 多数検出 → 修正済み**: (1) `data-panel` の background 一括上書きが `plain`/`inverse`/`field.*` variant の測定済み ink pairing を破壊 → surface/subtle variant のみに限定。(2) field-tone 内の row/frame 背景を transparent に。(3) accent 色の文字用途を per-theme `accent-text`/`index-ink`/`on-accent` token に分離。(4) E light muted を nav bg 上で 4.5:1 確保する値に調整。(5) `accent.interactive` を ink pairing の取れる per-theme 値に変更。
+- **最終結果: color-contrast 0件（全15面×2theme×3案）**。残存は `link-name` ×3（/portfolio、data-proposal 除去の baseline でも同一再現 → baseline 既存事象で proposal 由来ではない）。
+- axe-baseline.json の ledger は空（baseline は全 route pass 宣言）。proposal も同水準の contrast を達成。

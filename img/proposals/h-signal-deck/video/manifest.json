@@ -1,56 +1,56 @@
 {
   "proposal": "h-signal-deck",
-  "capturedAt": "2026-12-02T06:40:29.185Z",
+  "capturedAt": "2026-12-02T08:44:50.782Z",
   "files": [
     {
       "route": "index",
       "viewport": "desktop",
-      "file": "index--desktop.mp4"
+      "file": "index--desktop.webm"
     },
     {
       "route": "portfolio",
       "viewport": "desktop",
-      "file": "portfolio--desktop.mp4"
+      "file": "portfolio--desktop.webm"
     },
     {
       "route": "portfolio-my-web-2026",
       "viewport": "desktop",
-      "file": "portfolio-my-web-2026--desktop.mp4"
+      "file": "portfolio-my-web-2026--desktop.webm"
     },
     {
       "route": "about",
       "viewport": "desktop",
-      "file": "about--desktop.mp4"
+      "file": "about--desktop.webm"
     },
     {
       "route": "contact",
       "viewport": "desktop",
-      "file": "contact--desktop.mp4"
+      "file": "contact--desktop.webm"
     },
     {
       "route": "index",
       "viewport": "mobile",
-      "file": "index--mobile.mp4"
+      "file": "index--mobile.webm"
     },
     {
       "route": "portfolio",
       "viewport": "mobile",
-      "file": "portfolio--mobile.mp4"
+      "file": "portfolio--mobile.webm"
     },
     {
       "route": "portfolio-my-web-2026",
       "viewport": "mobile",
-      "file": "portfolio-my-web-2026--mobile.mp4"
+      "file": "portfolio-my-web-2026--mobile.webm"
     },
     {
       "route": "about",
       "viewport": "mobile",
-      "file": "about--mobile.mp4"
+      "file": "about--mobile.webm"
     },
     {
       "route": "contact",
       "viewport": "mobile",
-      "file": "contact--mobile.mp4"
+      "file": "contact--mobile.webm"
     }
   ]
 }

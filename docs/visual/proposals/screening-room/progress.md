@@ -161,3 +161,23 @@ Issue #1266 / branch `1266-proposal-j`。コンセプト正本: `concept.md`。
 - `pnpm exec panda codegen` + `pnpm build`: OK
 - Playwright 実測（`.tmp/j-*.mjs`）: desktop/mobile で strip⇄Menu の切替、パネルのアンカー位置（右端）、aria-current、オーバーレイ描画、About バンド×ペットの非重なりを確認。スクリーンショットは `.tmp/vision-fix/` に再取得済み。
 - 注意: e2e の `nav[aria-label="Public"]` 契約を壊さないようマストヘッドのランドマーク名は `Site` を維持（上記）。
+
+## 追記 — vision-review fix round 3（第3ラウンド指摘対応）
+
+第3ラウンドの codex ビジョンレビュー（`.tmp/v2/reviews-r3/j-*.md`、デスクトップ PASS / モバイル FIX）で残った指摘への対応。
+
+### Portfolio 予告リール: 作品名オーバーレイ × タイムコードの重なり（モバイル）
+- 原因: `FilmFrame` のタイムコードチップは常に右下、`overlay` タイトル scrim は下端全幅。リールのフレームはモバイルで約120px幅しかなく、チップ（`HH:MM:SS:FF` + 余白）はほぼフレーム幅いっぱいに広がるため、`paddingInlineEnd: '14'` では右側をクリアできず、`my-web-2026` / `herdr-t3` のコマで両者が重なっていた。
+- 対応: `src/editorial/screening/film.tsx` — `overlay` が指定されたフレームではタイムコードチップを**右上**（`insetBlockStart: '2'`）へ移し、タイトル scrim が下端バンドを専有する形にした。`overlay` のないフレーム（home のヒーローリール / レパートリー壁など）は従来どおり右下で、他サーフェスの見た目は不変。
+- 実装メモ: Panda の静的抽出に合わせ、条件分岐は `css()` オブジェクト内のスプレッドではなく `cx(css(...), overlay ? css({insetBlockStart}) : css({insetBlockEnd}))` の2リテラルで記述。
+
+### 引き続き deferred（本ラウンドでは未対応・契約上の理由あり）
+- Home 本文への Melty マスコット重なり: `PetCompanion` の safe-area は Issue #1162 の契約であり、trailing-edge の許容コストとして deferred 済み。本ラウンドでも変更しない。
+- 「解析の設定」（analytics-consent）ピルの重なり: 共有コンポーネントのため J 固有ではなく、別途対応事項として deferred。
+
+### 検証（vision-review fix round 3）
+- `pnpm exec biome check src/editorial/screening/film.tsx`: OK
+- `pnpm exec panda codegen`: OK（`insetBlockStart` ユーティリティ生成確認）
+- `pnpm exec tsc --noEmit`: OK
+- Playwright 実測（`.tmp/j-r3-chip-check.mjs`、dev server :3021）: `/portfolio` のリール全6コマについてチップと scrim の bounding rect を取得 — モバイル 390px / デスクトップ 1440px ともに全件 `overlap: false`（チップ上端帯 505–535px / scrim 下端帯 600–663px で約65px分離）。スクリーンショットは `.tmp/j-r3-fix/` に保存。
+- `pnpm build`: 実施（結果はコミット前に確認）。

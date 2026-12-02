@@ -112,7 +112,11 @@ export interface FilmFrameProps {
 	 * Optional title card burned onto the frame's lower edge — a
 	 * gradient scrim plus ink, for covers too dark for the caption
 	 * below to identify the shot (vision-review round 2: the
-	 * attract reel's third frame was a near-black cover).
+	 * attract reel's third frame was a near-black cover). When set,
+	 * the timecode chip relocates to the upper-right corner so the
+	 * two never share the lower band — on a 120px reel frame the
+	 * chip is nearly as wide as the image, so no amount of scrim
+	 * padding could clear it (vision-review round 3, mobile FIX).
 	 */
 	overlay?: ReactNode;
 	/** When set, the whole frame is one link to the work. */
@@ -127,7 +131,8 @@ export interface FilmFrameProps {
 /**
  * FilmFrame — one "shot" of the Screening Room world: a portrait
  * image window edged by sprocket perforations, with a timecode chip
- * in the lower-right corner. The perforation colour is inherited so
+ * in the lower-right corner (upper-right when an `overlay` title
+ * card owns the lower band). The perforation colour is inherited so
  * the same frame reads on sunken and inverse surfaces.
  */
 export function FilmFrame({
@@ -204,14 +209,23 @@ export function FilmFrame({
 					/>
 					<TimecodeChip
 						seed={timecodeSeed}
-						className={css({
-							position: 'absolute',
-							insetBlockEnd: '2',
-							insetInlineEnd: '2',
-							padding: '1',
-							backgroundColor: 'rgba(10, 10, 12, 0.72)',
-							borderRadius: 'sm',
-						})}
+						className={cx(
+							css({
+								position: 'absolute',
+								insetInlineEnd: '2',
+								padding: '1',
+								backgroundColor: 'rgba(10, 10, 12, 0.72)',
+								borderRadius: 'sm',
+							}),
+							// With a title scrim the chip moves to the
+							// upper-right corner: the scrim owns the
+							// lower band, and on narrow reel frames
+							// the chip is nearly frame-wide, so the two
+							// corners would still collide. Without an
+							// overlay the chip keeps its lower-right
+							// seat (unchanged on every other surface).
+							overlay ? css({ insetBlockStart: '2' }) : css({ insetBlockEnd: '2' }),
+						)}
 					/>
 					{overlay ? (
 						<span

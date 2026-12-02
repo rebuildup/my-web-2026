@@ -246,6 +246,7 @@ function Hero({ works }: { works?: readonly ScreeningWork[] }) {
 			hero="statement"
 			name="hero"
 			testId="home-hero"
+			className={css({ overflowX: 'clip' })}
 		>
 			<Grid template="12" gap="6">
 				<GridItem span={7}>

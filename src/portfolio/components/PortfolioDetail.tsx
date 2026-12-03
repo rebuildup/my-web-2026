@@ -27,6 +27,8 @@ import { PortfolioMarkdown } from './Markdown';
 import { PortfolioEvidenceNotice } from './PortfolioEvidenceNotice';
 import { PortfolioMediaFigure } from './PortfolioMedia';
 import { PortfolioVideoFacade } from './PortfolioVideoFacade';
+import { caseAnnotationFor } from './case-annotations';
+import { TitleRuns } from './title-runs';
 
 /**
  * PortfolioDetail — `/portfolio/[slug]` route surface.
@@ -152,6 +154,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 	// standalone end-note band then stands down so the same href
 	// never prints twice. A project with links but no evidence body
 	// keeps the band — the links still need a home.
+	const annotation = caseAnnotationFor(project.slug);
 	const hasEvidenceSection = (project.evidenceMd ?? '').trim() !== '';
 	const showLinksSection = project.links.length > 0 && !hasEvidenceSection;
 	// Issue #870: a `kind: 'video'` link whose URL this repository can
@@ -219,7 +222,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 	// to the no-media fallback too, matching the media branch.
 	const detailHeading = (
 		<h1 id="portfolio-detail-heading" className={css({ ...pageTitleFlush, textWrap: 'balance' })}>
-			{project.title}
+			<TitleRuns text={project.title} />
 		</h1>
 	);
 	return (
@@ -416,7 +419,13 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 												{evidenceScreen !== null ? (
 													<GridItem span={{ base: 12, lg: project.links.length > 0 ? 8 : 12 }}>
 														<PortfolioMediaFigure
-															media={evidenceScreen}
+															media={{
+																...evidenceScreen,
+																caption:
+																	annotation?.evidenceCaption ??
+																	evidenceScreen.caption ??
+																	evidenceScreen.alt,
+															}}
 															frameAspectRatio="16 / 9"
 															frameObjectPosition="top"
 														/>
@@ -432,10 +441,15 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 										<PortfolioMarkdown source={body} />
 									</>
 								) : isMotivation || isImplementation ? (
-									<ProseWithScreenRail
-										body={body}
-										media={isMotivation ? motivationMedia : implementationMedia}
-									/>
+									<>
+										{isImplementation && annotation?.implementationDiagram
+											? annotation.implementationDiagram
+											: null}
+										<ProseWithScreenRail
+											body={body}
+											media={isMotivation ? motivationMedia : implementationMedia}
+										/>
+									</>
 								) : (
 									<PortfolioMarkdown source={body} />
 								)}

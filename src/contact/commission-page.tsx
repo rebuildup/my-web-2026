@@ -1,7 +1,7 @@
 import { css, cx } from '../../styled-system/css';
 import { Badge } from '../editorial/primitives/Badge';
 import { Cluster, Stack, listResetClassName } from '../editorial/primitives/Flow';
-import { Grid } from '../editorial/primitives/Grid';
+import { Grid, GridItem } from '../editorial/primitives/Grid';
 import { PageSection } from '../editorial/primitives/PageSection';
 import { Panel } from '../editorial/primitives/Panel';
 import { SectionHeading } from '../editorial/primitives/SectionHeading';
@@ -18,7 +18,7 @@ import {
 	pageTitle,
 } from '../editorial/primitives/shared-styles';
 import { toneRebinds } from '../editorial/primitives/tone-styles';
-import { CueTag, FilmFramePlate, PerforationRails, TimecodeChip } from '../editorial/screening';
+import { CueTag, FilmFramePlate, TimecodeChip } from '../editorial/screening';
 import {
 	COMMISSION_REQUIREMENTS,
 	COMMISSION_SERVICE_GROUPS,
@@ -180,6 +180,16 @@ export function CommissionPage() {
  * scene breaks carry — so development and video read as two
  * reels of ONE screening room.
  */
+/**
+ * Issue #1266 round-4 (g01) — the repertoire answers 「どんな仕事を
+ * 頼めるか」 with the DELIVERED WORK first, not the service list:
+ * each domain band leads with its representative work at
+ * exhibition scale and the request scope (what can actually be
+ * asked for) in the adjacent rail, so the reader sees the artifact
+ * and the ask in one glance. The remaining exemplars drop to a
+ * supplement strip underneath — still on the page, no longer
+ * competing with the lead.
+ */
 function ServicesSection() {
 	// Issue #1298 — the services grid is the page's substance, so it
 	// takes the deliberate `feature` beat; the uniform body/body/body
@@ -198,189 +208,234 @@ function ServicesSection() {
 				title="依頼できる内容"
 				titleEn="What can be requested"
 			/>
-			{/* The repertoire runs as one strip: the service groups are
-			    the frames, sprocket rails on both edges (Issue #1266
-			    design expansion). Issue #1266 round-3 (g01) — both
-			    families share ONE neutral plate with a hairline;
-			    the cinema accent lives in the exemplar band below,
-			    not in competing field tones. */}
-			<PerforationRails className={css({ marginBlockStart: '10' })}>
-				<Grid columns={2} gap="10" equalRows className={css({ paddingBlock: '8' })}>
-					{COMMISSION_SERVICE_GROUPS.map((group) => (
-						<Panel
-							key={group.id}
-							variant="surface"
-							padding="10"
-							radius="lg"
-							className={cx(hairlineBox, css({ height: '100%' }))}
+			<Stack gap="10" className={css({ marginBlockStart: '10' })}>
+				{COMMISSION_SERVICE_GROUPS.map((group) => (
+					<ServiceBand key={group.id} group={group} />
+				))}
+			</Stack>
+		</PageSection>
+	);
+}
+
+/**
+ * One domain as a screening band: representative work LARGE beside
+ * the request scope, remaining delivered works demoted to a quiet
+ * supplement strip below. Bands are separated by whitespace alone —
+ * no card chrome — so 開発 and 映像 read as two reels of one
+ * programme.
+ */
+function ServiceBand({ group }: { group: (typeof COMMISSION_SERVICE_GROUPS)[number] }) {
+	const lead = group.exemplars[0] ?? null;
+	const rest = group.exemplars.slice(1);
+	return (
+		<section aria-labelledby={`commission-group-${group.id}`} className={css({ minWidth: '0' })}>
+			<h3
+				id={`commission-group-${group.id}`}
+				className={css({
+					margin: '0',
+					fontFamily: 'heading',
+					fontSize: 'xl',
+					fontWeight: '700',
+					color: 'text.default',
+				})}
+			>
+				{group.title}
+				<span lang="en" className={css({ color: 'text.muted', fontSize: 'md' })}>
+					{' '}
+					/ {group.titleEn}
+				</span>
+			</h3>
+			<Grid template="12" gap="6" className={css({ marginBlockStart: '6' })}>
+				{lead ? (
+					<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>
+						<a
+							href={lead.href}
+							className={css({
+								display: 'flex',
+								flexDirection: 'column',
+								gap: '3',
+								color: 'inherit',
+								textDecoration: 'none',
+								_focusVisible: focusRing,
+							})}
 						>
-							<h3
+							<span
 								className={css({
-									margin: '0',
-									fontFamily: 'heading',
-									fontSize: 'xl',
-									fontWeight: '700',
-									color: 'text.default',
+									display: 'block',
+									aspectRatio: '16 / 9',
+									overflow: 'hidden',
+									backgroundColor: 'bg.canvas',
+									borderWidth: '1px',
+									borderStyle: 'solid',
+									borderColor: 'border.subtle',
+									borderRadius: 'sm',
 								})}
 							>
-								{group.title}
-								<span lang="en" className={css({ color: 'text.muted', fontSize: 'md' })}>
-									{' '}
-									/ {group.titleEn}
-								</span>
-							</h3>
-							<Stack
-								as="ul"
-								gap="4"
-								className={cx(listResetClassName, css({ marginBlockStart: '4' }))}
+								<img
+									src={lead.src}
+									alt={lead.alt}
+									loading="lazy"
+									decoding="async"
+									className={css({
+										display: 'block',
+										width: '100%',
+										height: '100%',
+										objectFit: 'cover',
+									})}
+								/>
+							</span>
+							<span
+								className={css({
+									fontFamily: 'sans',
+									fontSize: 'md',
+									fontWeight: '600',
+									color: 'text.default',
+									_hover: { textDecoration: 'underline' },
+								})}
 							>
-								{group.services.map((service) => (
-									<li key={service.title}>
-										<div
-											className={css({
-												fontFamily: 'sans',
-												fontSize: 'md',
-												fontWeight: '600',
-												color: 'text.default',
-											})}
-										>
-											{service.title}
-										</div>
-										{service.description ? (
-											<p
-												className={css({
-													margin: '0',
-													marginBlockStart: '1',
-													fontFamily: 'sans',
-													fontSize: 'sm',
-													color: 'text.muted',
-												})}
-											>
-												{service.description}
-											</p>
-										) : null}
-										{service.items ? (
-											<Stack
-												as="ul"
-												gap="1"
-												className={cx(listResetClassName, css({ marginBlockStart: '2' }))}
-											>
-												{service.items.map((item) => (
-													<li key={item} className={css(noteSansSmBare)}>
-														{item}
-													</li>
-												))}
-											</Stack>
-										) : null}
-									</li>
-								))}
-							</Stack>
-							{/* Issue #1266 design-expansion round 2 (g01) —
-							    the scope names WHAT can be requested; the
-							    exemplar strip shows what this scope has
-							    actually delivered, so the reader sees the
-							    deliverable before reading its description.
-							    Each frame links to the work's own case
-							    study — the evidence, not a brochure shot.
-							    Issue #1266 round-3 (g01) — the strip now
-							    runs inside the shared inverse band: the
-							    same black plate the marquee, the scene
-							    breaks and the attract band carry, with
-							    `border.strong` hairlines on the frames —
-							    both service families read as reels of the
-							    one screening room. */}
-							{group.exemplars.length > 0 ? (
+								{lead.title}
+								<span className={css(noteMonoSm)}> — 代表作 / lead work</span>
+							</span>
+						</a>
+					</GridItem>
+				) : null}
+				<GridItem span={{ base: 12, lg: lead ? 5 : 12 }} className={css({ minWidth: '0' })}>
+					{/* The request scope sits ADJACENT to the work it
+					    produced: every askable service in one compact
+					    list, items inlined, so 「何を頼めるか」 is
+					    answered without unfolding anything. */}
+					<p className={css(noteMonoSm)}>依頼範囲 / Request scope</p>
+					<Stack as="ul" gap="3" className={cx(listResetClassName, css({ marginBlockStart: '3' }))}>
+						{group.services.map((service) => (
+							<li key={service.title}>
 								<div
 									className={css({
-										marginBlockStart: '6',
-										paddingBlockStart: '4',
-										borderBlockStart: '1px dashed {colors.border.subtle}',
+										fontFamily: 'sans',
+										fontSize: 'md',
+										fontWeight: '600',
+										color: 'text.default',
 									})}
 								>
-									<p className={css(noteMonoSm)}>代表作 / Selected work</p>
-									<div
-										style={toneRebinds('inverse')}
+									{service.title}
+								</div>
+								{service.items ? (
+									<p
 										className={css({
-											marginBlockStart: '3',
-											backgroundColor: 'bg.inverse',
-											padding: '4',
-											borderRadius: 'sm',
+											margin: '0',
+											marginBlockStart: '1',
+											fontFamily: 'sans',
+											fontSize: 'sm',
+											color: 'text.muted',
 										})}
 									>
-										<ul
-											className={cx(
-												listResetClassName,
-												css({
-													display: 'grid',
-													gridTemplateColumns: {
-														base: '1fr',
-														sm: `repeat(${Math.min(group.exemplars.length, 3)}, 1fr)`,
-													},
-													gap: '4',
-												}),
-											)}
+										{service.items.join(' / ')}
+									</p>
+								) : service.description ? (
+									<p
+										className={css({
+											margin: '0',
+											marginBlockStart: '1',
+											fontFamily: 'sans',
+											fontSize: 'sm',
+											color: 'text.muted',
+										})}
+									>
+										{service.description}
+									</p>
+								) : null}
+							</li>
+						))}
+					</Stack>
+				</GridItem>
+			</Grid>
+			{rest.length > 0 ? (
+				<div
+					className={css({
+						marginBlockStart: '6',
+						paddingBlockStart: '4',
+						borderBlockStart: '1px dashed {colors.border.subtle}',
+					})}
+				>
+					<p className={css(noteMonoSm)}>関連する実績 / More delivered work</p>
+					<div
+						style={toneRebinds('inverse')}
+						className={css({
+							marginBlockStart: '3',
+							backgroundColor: 'bg.inverse',
+							padding: '4',
+							borderRadius: 'sm',
+						})}
+					>
+						<ul
+							className={cx(
+								listResetClassName,
+								css({
+									display: 'grid',
+									gridTemplateColumns: {
+										base: '1fr',
+										sm: `repeat(${Math.min(rest.length, 3)}, 1fr)`,
+									},
+									gap: '4',
+								}),
+							)}
+						>
+							{rest.map((exemplar) => (
+								<li key={exemplar.href} className={css({ minWidth: '0' })}>
+									<a
+										href={exemplar.href}
+										className={css({
+											display: 'flex',
+											flexDirection: 'column',
+											gap: '2',
+											color: 'inherit',
+											textDecoration: 'none',
+											_focusVisible: focusRing,
+										})}
+									>
+										<span
+											className={css({
+												display: 'block',
+												aspectRatio: '4 / 3',
+												overflow: 'hidden',
+												backgroundColor: 'bg.canvas',
+												borderWidth: '1px',
+												borderStyle: 'solid',
+												borderColor: 'border.strong',
+												borderRadius: 'sm',
+											})}
 										>
-											{group.exemplars.map((exemplar) => (
-												<li key={exemplar.href} className={css({ minWidth: '0' })}>
-													<a
-														href={exemplar.href}
-														className={css({
-															display: 'flex',
-															flexDirection: 'column',
-															gap: '2',
-															color: 'inherit',
-															textDecoration: 'none',
-															_focusVisible: focusRing,
-														})}
-													>
-														<span
-															className={css({
-																display: 'block',
-																aspectRatio: '4 / 3',
-																overflow: 'hidden',
-																backgroundColor: 'bg.canvas',
-																borderWidth: '1px',
-																borderStyle: 'solid',
-																borderColor: 'border.strong',
-																borderRadius: 'sm',
-															})}
-														>
-															<img
-																src={exemplar.src}
-																alt={exemplar.alt}
-																loading="lazy"
-																decoding="async"
-																className={css({
-																	display: 'block',
-																	width: '100%',
-																	height: '100%',
-																	objectFit: 'cover',
-																})}
-															/>
-														</span>
-														<span
-															className={css({
-																fontFamily: 'sans',
-																fontSize: 'sm',
-																fontWeight: '600',
-																color: 'text.default',
-																_hover: { textDecoration: 'underline' },
-															})}
-														>
-															{exemplar.title}
-														</span>
-													</a>
-												</li>
-											))}
-										</ul>
-									</div>
-								</div>
-							) : null}
-						</Panel>
-					))}
-				</Grid>
-			</PerforationRails>
-		</PageSection>
+											<img
+												src={exemplar.src}
+												alt={exemplar.alt}
+												loading="lazy"
+												decoding="async"
+												className={css({
+													display: 'block',
+													width: '100%',
+													height: '100%',
+													objectFit: 'cover',
+												})}
+											/>
+										</span>
+										<span
+											className={css({
+												fontFamily: 'sans',
+												fontSize: 'sm',
+												fontWeight: '600',
+												color: 'text.default',
+												_hover: { textDecoration: 'underline' },
+											})}
+										>
+											{exemplar.title}
+										</span>
+									</a>
+								</li>
+							))}
+						</ul>
+					</div>
+				</div>
+			) : null}
+		</section>
 	);
 }
 

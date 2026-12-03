@@ -6,7 +6,7 @@ import type { PortfolioFacet, PortfolioProject } from '../schema';
 import { PORTFOLIO_FACETS } from '../schema';
 import { hasPeriodLabel, hasRecordedRole } from '../views';
 import { FACET_LABEL, FACET_LABEL_JA } from '../vocabulary';
-
+import { TitleRuns } from './title-runs';
 /**
  * PortfolioArchive — the catalogue layer of `/portfolio` (Issue #1318).
  *
@@ -172,7 +172,7 @@ function ArchiveRow({
 					{String(number).padStart(2, '0')}
 				</span>
 				<a href={`/portfolio/${project.slug}`} className={titleLinkClassName}>
-					{project.title}
+					<TitleRuns text={project.title} />
 				</a>
 				{selected ? <Badge tone="neutral">Selected</Badge> : null}
 			</div>

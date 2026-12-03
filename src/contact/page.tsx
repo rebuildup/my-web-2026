@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import { css } from '../../styled-system/css';
 import { HeroCopy } from '../editorial/hero/copy';
+import { Badge } from '../editorial/primitives/Badge';
 import { Stack, listResetClassName } from '../editorial/primitives/Flow';
 import { Grid, GridItem, Split } from '../editorial/primitives/Grid';
 import { PageSection } from '../editorial/primitives/PageSection';
@@ -212,7 +213,6 @@ const ticketEyebrowClassName = css({
  * this panel is the "what's on now" answer, not a second index.
  */
 function ContactRoutePanel({ channels }: { channels: readonly PublicContactChannel[] }) {
-	const primary = channels[0];
 	return (
 		/* Issue #1266 round-3 (g02) — the route panel IS the EXIT
 		   band's continuation: an inverse plate (the same ink the
@@ -283,32 +283,47 @@ function ContactRoutePanel({ channels }: { channels: readonly PublicContactChann
 									<span lang="ja">{PURPOSE_LABEL_JA[channel.purpose]}</span>
 									<span lang="en"> · {PURPOSE_LABEL_EN[channel.purpose]}</span>
 								</span>
+								{/* Issue #1266 round-4 (g02 defect) — the URL
+								    must stay on ONE line: `my-web-2026` used
+								    to break at its hyphen mid-word. `nowrap`
+								    forbids every soft break; `overflowX:
+								    auto` is the last-resort guard so an
+								    over-long destination scrolls inside
+								    its own box instead of tearing or
+								    pushing the panel. */}
 								<span
 									data-route-destination
 									className={css({
+										display: 'block',
+										maxWidth: '100%',
+										overflowX: 'auto',
+										whiteSpace: 'nowrap',
 										fontFamily: 'sans',
-										fontSize: { base: 'lg', lg: 'xl' },
+										fontSize: { base: 'md', lg: 'xl' },
 										fontWeight: '700',
 										lineHeight: '1.35',
 										color: 'text.default',
-										overflowWrap: 'break-word',
 									})}
 								>
 									{displayUrl}
 								</span>
+								<span className={css(noteMonoSm)}>{verifiedLabel(channel)}</span>
 							</a>
 						);
 					})}
-					{/* The neighbouring route, demoted to a quiet ledger
-					    row: commission inquiries go to `/commission`,
-					    not to a channel. Whitespace separates it — no
-					    hairline (Issue #1266 round-3, g02). */}
+					{/* The neighbouring route, marked SUSPENDED so it
+					    reads as auxiliary next to the usable channel:
+					    commission inquiries go to `/commission`, whose
+					    intake is parked — the badge says so before the
+					    click, not after it. Whitespace separates it —
+					    no hairline (Issue #1266 round-3, g02). */}
 					<div className={css({ paddingBlockStart: '4' })}>
 						<CreditLine
 							title={
 								<>
 									<span lang="ja">制作依頼の相談</span>
-									<span lang="en"> · Commission inquiries</span>
+									<span lang="en"> · Commission inquiries</span>{' '}
+									<Badge tone="neutral">受付休止中 / suspended</Badge>
 								</>
 							}
 							meta="/commission"
@@ -316,7 +331,6 @@ function ContactRoutePanel({ channels }: { channels: readonly PublicContactChann
 						/>
 					</div>
 				</div>
-				{primary ? <p className={css(noteMonoSm)}>{verifiedLabel(primary)}</p> : null}
 			</Stack>
 		</Panel>
 	);

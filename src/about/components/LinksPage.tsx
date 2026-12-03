@@ -143,8 +143,8 @@ export function LinksPage({ groups }: LinksPageProps) {
 						display: 'flex',
 						flexDirection: 'column',
 						alignItems: 'center',
-						gap: '4',
-						paddingBlock: '10',
+						gap: '3',
+						paddingBlock: '6',
 					})}
 				>
 					<MarqueeWord subdued>Fin</MarqueeWord>
@@ -256,7 +256,12 @@ function EntranceGroup({ group }: { group: AboutLinkGroup }) {
 				})}
 			>
 				<MaterialSymbol d={icon} size={14} />
-				{group.labelEn}
+				{/* Issue #1266 round-4 (g03) — the entrance band names
+				    the group in the SAME bilingual form the hero's
+				    group index and the external bands use, so the
+				    top index and the body can never drift apart. */}
+				<span lang="ja">{group.label}</span>
+				<span lang="en"> / {group.labelEn}</span>
 			</p>
 			<ul
 				data-testid={`links-group-${group.id}`}
@@ -362,7 +367,7 @@ function IndexGroupSection({ group }: { group: AboutLinkGroup }) {
 				columnGap: '10',
 				rowGap: '4',
 				alignItems: 'start',
-				paddingBlock: '7',
+				paddingBlock: '8',
 				minWidth: '0',
 			})}
 		>

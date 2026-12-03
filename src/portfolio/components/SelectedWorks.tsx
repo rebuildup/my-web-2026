@@ -10,6 +10,7 @@ import type { PortfolioProject } from '../schema';
 import { FACET_LABEL } from '../vocabulary';
 import { MediaPlaceholder } from './MediaPlaceholder';
 import { PortfolioMediaFigure } from './PortfolioMedia';
+import { TitleRuns } from './title-runs';
 
 /**
  * SelectedWorks — the exhibition band that proves what the site is
@@ -397,7 +398,7 @@ export function SelectedWorks({ works, headingLevel = 'h3' }: SelectedWorksProps
 							})}
 						>
 							<a href={`/portfolio/${feature.slug}`} className={workTitleLinkClassName}>
-								{feature.title}
+								<TitleRuns text={feature.title} />
 							</a>
 						</Heading>
 						<WorkMeta project={feature} />
@@ -454,7 +455,7 @@ export function SelectedWorks({ works, headingLevel = 'h3' }: SelectedWorksProps
 										<WorkEyebrow index={i + 1} project={project} />
 										<Heading className={cx(cardTitleClassName, css({ textWrap: 'balance' }))}>
 											<a href={`/portfolio/${project.slug}`} className={workTitleLinkClassName}>
-												{project.title}
+												<TitleRuns text={project.title} />
 											</a>
 										</Heading>
 										<WorkMeta project={project} />

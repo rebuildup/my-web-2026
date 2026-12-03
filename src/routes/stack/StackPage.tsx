@@ -307,6 +307,10 @@ function StackSectionBlock({
 	section: StackSectionView;
 	index: number;
 }) {
+	// Issue #1266 round-4 (g05) — the chapter diagram annotates its
+	// positions with the item rows' 採用理由 and 根拠 links, so the
+	// diagram components resolve item ids against this map.
+	const itemIndex = new Map(section.items.map((item) => [item.id, item]));
 	return (
 		<PageSection
 			labelledBy={`stack-section-${section.id}`}
@@ -340,20 +344,26 @@ function StackSectionBlock({
 			    Worker → the four surfaces it dispatches to, with the
 			    D1 / R2 bindings named where they attach. Every label
 			    restates a fact the section's own items carry. */}
-			{section.id === 'runtime' ? <RequestFlowDiagram /> : null}
+			{section.id === 'runtime' ? <RequestFlowDiagram byId={itemIndex} /> : null}
 			{/* Issue #1266 design-expansion round 2 (g05 review) — the
 			    delivery and component-integration chapters each carry
 			    ONE ordered relation, so each opens with its pipeline
 			    drawn as a stage chain instead of repeating the item
 			    rows' left-name / right-description rhythm. */}
 			{section.id === 'delivery' ? (
-				<ChapterFlowDiagram stages={DELIVERY_STAGES} notes={DELIVERY_NOTES} timecodeSeed={61} />
+				<ChapterFlowDiagram
+					stages={DELIVERY_STAGES}
+					notes={DELIVERY_NOTES}
+					timecodeSeed={61}
+					byId={itemIndex}
+				/>
 			) : null}
 			{section.id === 'component-integration' ? (
 				<ChapterFlowDiagram
 					stages={INTEGRATION_STAGES}
 					notes={INTEGRATION_NOTES}
 					timecodeSeed={62}
+					byId={itemIndex}
 				/>
 			) : null}
 			{/* Issue #1266 round-3 (g05) — EVERY chapter now leads with
@@ -364,22 +374,56 @@ function StackSectionBlock({
 			    check pipeline. The item rows stay the reference
 			    ledger below each diagram. */}
 			{section.id === 'data' ? (
-				<ChapterFlowDiagram stages={DATA_STAGES} notes={DATA_NOTES} timecodeSeed={63} />
+				<ChapterFlowDiagram
+					stages={DATA_STAGES}
+					notes={DATA_NOTES}
+					timecodeSeed={63}
+					byId={itemIndex}
+				/>
 			) : null}
 			{section.id === 'styling' ? (
-				<ChapterFlowDiagram stages={STYLE_STAGES} notes={STYLE_NOTES} timecodeSeed={64} />
+				<ChapterFlowDiagram
+					stages={STYLE_STAGES}
+					notes={STYLE_NOTES}
+					timecodeSeed={64}
+					byId={itemIndex}
+				/>
 			) : null}
 			{section.id === 'quality' ? (
-				<ChapterNodeField nodes={QUALITY_NODES} timecodeSeed={65} />
+				<ChapterNodeField nodes={QUALITY_NODES} timecodeSeed={65} byId={itemIndex} />
 			) : null}
 			{section.id === 'biome' ? (
-				<ChapterFlowDiagram stages={BIOME_STAGES} notes={BIOME_NOTES} timecodeSeed={66} />
+				<ChapterFlowDiagram
+					stages={BIOME_STAGES}
+					notes={BIOME_NOTES}
+					timecodeSeed={66}
+					byId={itemIndex}
+				/>
 			) : null}
+			{section.id === 'exploration' ? (
+				<ChapterNodeField nodes={EXPLORATION_NODES} timecodeSeed={67} byId={itemIndex} />
+			) : null}
+			{/* Issue #1266 round-4 (g05) — the item ledger is the
+			    SECONDARY reading now: the chapter diagram above
+			    carries each position's 採用理由 and 根拠 links, so
+			    this list is demoted to a quiet spec sheet — smaller
+			    name, tighter rhythm — the reference record, not the
+			    composition. */}
+			<p
+				className={css({
+					...noteMonoSm,
+					margin: '0',
+					marginBlockStart: '8',
+					marginBlockEnd: '4',
+				})}
+			>
+				Spec ledger — 項目一覧 / reference
+			</p>
 			<Stack
 				as="ul"
 				gap="0"
 				data-testid={`stack-items-${section.id}`}
-				className={cx(listResetClassName, css({ marginBlockStart: '10' }))}
+				className={cx(listResetClassName, css({ marginBlockStart: '4' }))}
 			>
 				{section.items.map((item, itemIndex) => (
 					<StackItemRow key={item.id} item={item} spec={itemIndex + 1} />
@@ -418,7 +462,7 @@ function StackItemRow({ item, spec }: { item: StackItemView; spec: number }) {
 					className={css({
 						margin: '0',
 						fontFamily: 'sans',
-						fontSize: 'lg',
+						fontSize: 'md',
 						fontWeight: '700',
 						color: 'text.default',
 					})}
@@ -432,9 +476,9 @@ function StackItemRow({ item, spec }: { item: StackItemView; spec: number }) {
 					className={css({
 						margin: '0',
 						fontFamily: 'sans',
-						fontSize: 'md',
+						fontSize: 'sm',
 						lineHeight: '1.7',
-						color: 'text.default',
+						color: 'text.muted',
 					})}
 				>
 					{item.responsibility}
@@ -561,7 +605,11 @@ function StackItemRow({ item, spec }: { item: StackItemView; spec: number }) {
  * data (`server.ts` dispatch, the Hono boundary prefixes, the
  * Static Assets / R2 / D1 bindings); nothing here invents a route.
  */
-function RequestFlowDiagram() {
+function RequestFlowDiagram({
+	byId,
+}: {
+	byId: ReadonlyMap<string, StackItemView>;
+}) {
 	return (
 		<FilmFramePlate timecodeSeed={41} className={css({ marginBlock: '8', padding: '6' })}>
 			<div>
@@ -580,7 +628,7 @@ function RequestFlowDiagram() {
 						</span>
 						<FlowNode title="Cloudflare Worker" sub="src/server.ts — path dispatch" emphasis />
 					</div>
-					<FlowNoteList branches={FLOW_BRANCHES} />
+					<AnnotatedBranchList branches={FLOW_BRANCHES} byId={byId} />
 				</Stack>
 			</div>
 		</FilmFramePlate>
@@ -651,6 +699,166 @@ function FlowNoteList({
 }
 
 /**
+ * Position annotations (Issue #1266 round-4, g05): the items a
+ * diagram position stands for, each carrying its 採用理由 and 根拠
+ * links — the diagram is the primary reading, the spec ledger below
+ * the secondary record. Resolved by id against the section's own
+ * item rows; an id that resolves to nothing renders nothing.
+ */
+function PositionItems({
+	itemIds,
+	byId,
+}: {
+	itemIds: readonly string[] | undefined;
+	byId: ReadonlyMap<string, StackItemView>;
+}) {
+	if (!itemIds || itemIds.length === 0) return null;
+	const items = itemIds
+		.map((id) => byId.get(id))
+		.filter((item): item is StackItemView => item !== undefined);
+	if (items.length === 0) return null;
+	return (
+		<ul
+			className={cx(
+				listResetClassName,
+				css({
+					display: 'flex',
+					flexDirection: 'column',
+					gap: '3',
+					margin: '0',
+					padding: '0',
+					minWidth: '0',
+				}),
+			)}
+		>
+			{items.map((item) => (
+				<li key={item.id} className={css({ minWidth: '0' })}>
+					<div
+						className={css({
+							fontFamily: 'sans',
+							fontSize: 'sm',
+							fontWeight: '600',
+							color: 'text.default',
+						})}
+					>
+						{item.name}
+					</div>
+					<p
+						className={css({
+							margin: '0',
+							marginBlockStart: '1',
+							fontFamily: 'sans',
+							fontSize: 'xs',
+							lineHeight: '1.6',
+							color: 'text.muted',
+						})}
+					>
+						{item.reason}
+					</p>
+					{item.evidence.length > 0 ? (
+						<Cluster as="ul" aria-label="根拠 source" className={listResetClassName}>
+							{item.evidence.map((link) => (
+								<li key={link.href}>
+									<TextLink
+										href={link.href}
+										target="_blank"
+										rel="noopener noreferrer"
+										className={css({
+											fontFamily: 'mono',
+											fontSize: 'xs',
+											fontWeight: '600',
+											display: 'inline-flex',
+											alignItems: 'center',
+											minHeight: '5',
+										})}
+									>
+										<span>{link.label}</span>
+										<span aria-hidden="true">↗</span>
+									</TextLink>
+								</li>
+							))}
+						</Cluster>
+					) : null}
+				</li>
+			))}
+		</ul>
+	);
+}
+
+/**
+ * The runtime chapter's dispatch branches as annotated positions:
+ * each branch row keeps its `title — qualifier` line and gains the
+ * item rows it stands for beneath it (Issue #1266 round-4, g05).
+ */
+function AnnotatedBranchList({
+	branches,
+	byId,
+}: {
+	branches: readonly { title: string; sub: string; refs?: readonly string[] }[];
+	byId: ReadonlyMap<string, StackItemView>;
+}) {
+	return (
+		<ul
+			className={cx(
+				listResetClassName,
+				css({
+					display: 'flex',
+					flexDirection: 'column',
+					gap: '4',
+					paddingInlineStart: '4',
+				}),
+			)}
+		>
+			{branches.map((branch) => (
+				<li
+					key={branch.title}
+					className={css({
+						display: 'flex',
+						flexDirection: 'column',
+						gap: '2',
+					})}
+				>
+					<span
+						className={css({
+							display: 'flex',
+							alignItems: 'baseline',
+							flexWrap: 'wrap',
+							gap: '3',
+						})}
+					>
+						<span aria-hidden="true" className={css({ color: 'text.muted' })}>
+							→
+						</span>
+						<span
+							className={css({
+								fontFamily: 'sans',
+								fontSize: 'md',
+								fontWeight: '600',
+								color: 'text.default',
+								minWidth: '40',
+							})}
+						>
+							{branch.title}
+						</span>
+						<span
+							className={css({
+								fontFamily: 'sans',
+								fontSize: 'sm',
+								lineHeight: '1.6',
+								color: 'text.muted',
+							})}
+						>
+							{branch.sub}
+						</span>
+					</span>
+					<PositionItems itemIds={branch.refs} byId={byId} />
+				</li>
+			))}
+		</ul>
+	);
+}
+
+/**
  * A linear chapter pipeline (Issue #1266 design-expansion round 2,
  * g05 review): the delivery and component-integration chapters each
  * describe ONE ordered relation — 検証 → ビルド → 配信 and
@@ -664,19 +872,32 @@ function ChapterFlowDiagram({
 	stages,
 	notes,
 	timecodeSeed,
+	byId,
 }: {
-	stages: readonly { title: string; sub: string; emphasis?: boolean }[];
+	stages: readonly {
+		title: string;
+		sub: string;
+		emphasis?: boolean;
+		refs?: readonly string[];
+	}[];
 	notes: readonly { title: string; sub: string }[];
 	timecodeSeed: number;
+	byId: ReadonlyMap<string, StackItemView>;
 }) {
 	return (
 		<FilmFramePlate timecodeSeed={timecodeSeed} className={css({ marginBlock: '8', padding: '6' })}>
 			<div>
 				<Stack gap="6">
+					{/* Issue #1266 round-4 (g05) — each stage is now a
+					    POSITION, not just a node: the FlowNode stays on
+					    top and the item rows it stands for (採用理由 +
+					    根拠 links) hang beneath it, so the reason and
+					    the evidence are read AT the diagram position
+					    they justify. */}
 					<div
 						className={css({
 							display: 'flex',
-							alignItems: 'center',
+							alignItems: 'flex-start',
 							flexWrap: 'wrap',
 							gap: '3',
 						})}
@@ -686,7 +907,7 @@ function ChapterFlowDiagram({
 								key={stage.title}
 								className={css({
 									display: 'inline-flex',
-									alignItems: 'center',
+									alignItems: 'flex-start',
 									gap: '3',
 								})}
 							>
@@ -695,7 +916,22 @@ function ChapterFlowDiagram({
 										→
 									</span>
 								) : null}
-								<FlowNode title={stage.title} sub={stage.sub} emphasis={stage.emphasis === true} />
+								<span
+									className={css({
+										display: 'inline-flex',
+										flexDirection: 'column',
+										gap: '2',
+										minWidth: '14rem',
+										maxWidth: '22rem',
+									})}
+								>
+									<FlowNode
+										title={stage.title}
+										sub={stage.sub}
+										emphasis={stage.emphasis === true}
+									/>
+									<PositionItems itemIds={stage.refs} byId={byId} />
+								</span>
 							</span>
 						))}
 					</div>
@@ -718,9 +954,11 @@ function ChapterFlowDiagram({
 function ChapterNodeField({
 	nodes,
 	timecodeSeed,
+	byId,
 }: {
-	nodes: readonly { title: string; sub: string; emphasis?: boolean }[];
+	nodes: readonly { title: string; sub: string; emphasis?: boolean; refs?: readonly string[] }[];
 	timecodeSeed: number;
+	byId: ReadonlyMap<string, StackItemView>;
 }) {
 	return (
 		<FilmFramePlate timecodeSeed={timecodeSeed} className={css({ marginBlock: '8', padding: '6' })}>
@@ -733,12 +971,19 @@ function ChapterNodeField({
 				})}
 			>
 				{nodes.map((node) => (
-					<FlowNode
+					<span
 						key={node.title}
-						title={node.title}
-						sub={node.sub}
-						emphasis={node.emphasis === true}
-					/>
+						className={css({
+							display: 'inline-flex',
+							flexDirection: 'column',
+							gap: '2',
+							minWidth: '13rem',
+							maxWidth: '20rem',
+						})}
+					>
+						<FlowNode title={node.title} sub={node.sub} emphasis={node.emphasis === true} />
+						<PositionItems itemIds={node.refs} byId={byId} />
+					</span>
 				))}
 			</div>
 		</FilmFramePlate>
@@ -811,14 +1056,16 @@ const flowArrowClass = {
  * concrete prefixes or bindings — all facts the item rows below
  * own, restated so the diagram stands alone.
  */
-const FLOW_BRANCHES: readonly { title: string; sub: string }[] = [
+const FLOW_BRANCHES: readonly { title: string; sub: string; refs?: readonly string[] }[] = [
 	{
 		title: 'Pages — TanStack Start',
 		sub: 'file-based routes · SSR · server functions',
+		refs: ['tanstack-start', 'react', 'typescript'],
 	},
 	{
 		title: 'API boundary — Hono',
 		sub: '/api/v1/* · /webhooks/* · /oauth/* · /integrations/*',
+		refs: ['hono'],
 	},
 	{
 		title: 'Media — /media/*',
@@ -827,10 +1074,12 @@ const FLOW_BRANCHES: readonly { title: string; sub: string }[] = [
 	{
 		title: 'Static assets',
 		sub: 'Workers Static Assets — Vite output · public/**',
+		refs: ['vite'],
 	},
 	{
 		title: 'Data bindings',
 		sub: 'D1 — portfolio · reactions',
+		refs: ['cloudflare-workers'],
 	},
 ];
 
@@ -841,10 +1090,16 @@ const FLOW_BRANCHES: readonly { title: string; sub: string }[] = [
  * diagram draws exactly those three stages. Sub-lines name the
  * commands and the deploy authority the item rows own.
  */
-const DELIVERY_STAGES: readonly { title: string; sub: string; emphasis?: boolean }[] = [
+const DELIVERY_STAGES: readonly {
+	title: string;
+	sub: string;
+	emphasis?: boolean;
+	refs?: readonly string[];
+}[] = [
 	{
 		title: '検証 Verify',
 		sub: 'validate:fast → :integration → :release',
+		refs: ['gate-fast', 'gate-integration', 'gate-release', 'github-actions-delivery'],
 	},
 	{
 		title: 'ビルド Build',
@@ -854,6 +1109,7 @@ const DELIVERY_STAGES: readonly { title: string; sub: string; emphasis?: boolean
 		title: '配信 Ship',
 		sub: 'Workers Builds · deploy:production:prepared',
 		emphasis: true,
+		refs: ['workers-builds', 'infisical'],
 	},
 ];
 
@@ -881,23 +1137,32 @@ const DELIVERY_NOTES: readonly { title: string; sub: string }[] = [
  * preview と route が同じ契約・同じ実装を読むこと、合成が server
  * 側に閉じていること.
  */
-const INTEGRATION_STAGES: readonly { title: string; sub: string; emphasis?: boolean }[] = [
+const INTEGRATION_STAGES: readonly {
+	title: string;
+	sub: string;
+	emphasis?: boolean;
+	refs?: readonly string[];
+}[] = [
 	{
 		title: 'データ契約',
 		sub: 'home/current/types.ts — CurrentProjectRecord / ProjectFact',
+		refs: ['current-projects-contract'],
 	},
 	{
 		title: '表示 component',
 		sub: 'CurrentProjects.tsx — 描画判断はここに閉じる',
+		refs: ['current-projects-component'],
 	},
 	{
 		title: 'Storybook preview',
 		sub: 'CurrentProjects.stories.tsx — Shipped story',
+		refs: ['current-projects-preview'],
 	},
 	{
 		title: '薄い route',
 		sub: 'routes/index.tsx — getCurrentProjects を呼ぶだけ',
 		emphasis: true,
+		refs: ['current-projects-route'],
 	},
 ];
 
@@ -922,7 +1187,12 @@ const INTEGRATION_NOTES: readonly { title: string; sub: string }[] = [
  * history in `migrations/`, the published-asset gate, HTML staying
  * with TanStack Start).
  */
-const DATA_STAGES: readonly { title: string; sub: string; emphasis?: boolean }[] = [
+const DATA_STAGES: readonly {
+	title: string;
+	sub: string;
+	emphasis?: boolean;
+	refs?: readonly string[];
+}[] = [
 	{
 		title: 'Application code',
 		sub: 'routes · server functions · Hono boundary',
@@ -935,6 +1205,7 @@ const DATA_STAGES: readonly { title: string; sub: string; emphasis?: boolean }[]
 	{
 		title: 'Stores',
 		sub: 'D1 · R2 · Workers Static Assets',
+		refs: ['cloudflare-d1', 'cloudflare-r2', 'static-assets'],
 	},
 ];
 
@@ -963,10 +1234,16 @@ const DATA_NOTES: readonly { title: string; sub: string }[] = [
  * primitives. The notes restate the two facts the rows argue at
  * length (zero-runtime build, Tailwind CSS は採用していません).
  */
-const STYLE_STAGES: readonly { title: string; sub: string; emphasis?: boolean }[] = [
+const STYLE_STAGES: readonly {
+	title: string;
+	sub: string;
+	emphasis?: boolean;
+	refs?: readonly string[];
+}[] = [
 	{
 		title: 'Palette tokens',
 		sub: 'editorial/tokens.ts — the raw colour steps',
+		refs: ['editorial'],
 	},
 	{
 		title: 'Semantic roles',
@@ -980,6 +1257,7 @@ const STYLE_STAGES: readonly { title: string; sub: string; emphasis?: boolean }[
 	{
 		title: 'Page surfaces',
 		sub: 'routes compose primitives — never raw colours',
+		refs: ['panda-css'],
 	},
 ];
 
@@ -1003,20 +1281,46 @@ const STYLE_NOTES: readonly { title: string; sub: string }[] = [
  * the delivery chapter's pipeline. Each sub restates the item's
  * own responsibility in one clause.
  */
-const QUALITY_NODES: readonly { title: string; sub: string; emphasis?: boolean }[] = [
-	{ title: 'Biome', sub: 'format + lint — validate:fast の先頭工程' },
-	{ title: 'Vitest', sub: 'unit / integration runner' },
+const QUALITY_NODES: readonly {
+	title: string;
+	sub: string;
+	emphasis?: boolean;
+	refs?: readonly string[];
+}[] = [
+	{ title: 'Biome', sub: 'format + lint — validate:fast の先頭工程', refs: ['biome'] },
+	{ title: 'Vitest', sub: 'unit / integration runner', refs: ['vitest'] },
 	{
 		title: '@cloudflare/vitest-plugin',
 		sub: 'workerd pool — D1 / R2 binding を含む contract',
+		refs: ['cloudflare-vitest-plugin'],
 	},
-	{ title: 'Playwright', sub: 'browser e2e · axe scan · screenshot' },
-	{ title: 'pnpm', sub: 'packageManager field で version 固定' },
-	{ title: 'knip', sub: 'unused code / 依存の静的解析' },
+	{ title: 'Playwright', sub: 'browser e2e · axe scan · screenshot', refs: ['playwright'] },
+	{ title: 'pnpm', sub: 'packageManager field で version 固定', refs: ['pnpm'] },
+	{ title: 'knip', sub: 'unused code / 依存の静的解析', refs: ['knip'] },
 	{
 		title: 'GitHub Actions',
 		sub: 'CI 実行環境 — gate 構成は profile.yaml が宣言元',
 		emphasis: true,
+		refs: ['github-actions'],
+	},
+];
+
+/**
+ * The exploration chapter's single deferred judgement (Issue #1266
+ * round-4, g05): even the「採用しなかった案」section leads with its
+ * own node so EVERY chapter on the page opens with a diagram, not
+ * only the adopted-stack chapters.
+ */
+const EXPLORATION_NODES: readonly {
+	title: string;
+	sub: string;
+	emphasis?: boolean;
+	refs?: readonly string[];
+}[] = [
+	{
+		title: '1行圧縮案',
+		sub: '未採用 — lineWidth: 100 が再展開するため保留',
+		refs: ['biome-compression-decision'],
 	},
 ];
 
@@ -1029,14 +1333,21 @@ const QUALITY_NODES: readonly { title: string; sub: string; emphasis?: boolean }
  * argues and the Prettier / ESLint consolidation the Biome item
  * owns.
  */
-const BIOME_STAGES: readonly { title: string; sub: string; emphasis?: boolean }[] = [
+const BIOME_STAGES: readonly {
+	title: string;
+	sub: string;
+	emphasis?: boolean;
+	refs?: readonly string[];
+}[] = [
 	{
 		title: 'biome.json',
 		sub: 'repo 管理の単一設定ソース — request 時に読み取り',
+		refs: ['biome-config'],
 	},
 	{
 		title: 'format · lint · organizeImports',
 		sub: '1 binary が formatter / linter / import 整理を担う',
+		refs: ['biome-format-sample'],
 	},
 	{
 		title: 'validate:fast',

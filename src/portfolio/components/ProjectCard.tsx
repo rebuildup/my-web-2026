@@ -13,6 +13,7 @@ import type { PortfolioProject } from '../schema';
 import { FACET_LABEL } from '../vocabulary';
 import { MediaPlaceholder } from './MediaPlaceholder';
 import { PortfolioMediaFigure } from './PortfolioMedia';
+import { TitleRuns } from './title-runs';
 
 /**
  * ProjectCard — list item for `/portfolio`.
@@ -213,7 +214,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
 					</div>
 					<h3 className={cardTitleClassName}>
 						<a href={`/portfolio/${project.slug}`} className={cardTitleLinkClassName}>
-							{project.title}
+							<TitleRuns text={project.title} />
 						</a>
 					</h3>
 				</header>

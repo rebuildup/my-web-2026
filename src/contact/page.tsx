@@ -1,4 +1,4 @@
-import { css } from '../../styled-system/css';
+import { css, cx } from '../../styled-system/css';
 import { HeroCopy } from '../editorial/hero/copy';
 import { Badge } from '../editorial/primitives/Badge';
 import { Stack, listResetClassName } from '../editorial/primitives/Flow';
@@ -257,31 +257,43 @@ function ContactRoutePanel({ channels }: { channels: readonly PublicContactChann
 									<span lang="ja">{PURPOSE_LABEL_JA[channel.purpose]}</span>
 									<span lang="en"> · {PURPOSE_LABEL_EN[channel.purpose]}</span>
 								</span>
-								{/* Issue #1266 round-4 (g02 defect) — the URL
-								    must stay on ONE line: `my-web-2026` used
-								    to break at its hyphen mid-word. `nowrap`
-								    forbids every soft break; `overflowX:
-								    auto` is the last-resort guard so an
-								    over-long destination scrolls inside
-								    its own box instead of tearing or
-								    pushing the panel. */}
+								{/* Issue #1266 round-6 (g02 defect) — the URL
+								    must be READABLE in full: `nowrap` +
+								    `overflow-x: auto` clipped `my-web-2026`
+								    inside its own scroll box, so the shot
+								    ended at `github.com/rebuildup/my`.
+								    The destination now renders as path
+								    SEGMENTS — each segment is `nowrap`
+								    (a hyphen can never break mid-word)
+								    and the flex row wraps BETWEEN
+								    segments, so the whole destination is
+								    always visible, at display weight. */}
 								<span
 									data-route-destination
-									// biome-ignore lint/a11y/noNoninteractiveTabindex: the overflow-x scroll region needs keyboard access (axe scrollable-region-focusable)
-									tabIndex={0}
 									className={css({
-										display: 'block',
+										display: 'flex',
+										flexWrap: 'wrap',
+										columnGap: '0',
 										maxWidth: '100%',
-										overflowX: 'auto',
-										whiteSpace: 'nowrap',
 										fontFamily: 'sans',
-										fontSize: { base: 'md', lg: 'xl' },
+										fontSize: { base: 'lg', lg: '2xl' },
 										fontWeight: '700',
 										lineHeight: '1.35',
 										color: 'text.default',
 									})}
 								>
-									{displayUrl}
+									{displayUrl.split('/').map((segment, segmentIndex, segments) => (
+										<span
+											// biome-ignore lint/suspicious/noArrayIndexKey: path segments have no stable identity beyond position
+											key={segmentIndex}
+											className={css({ whiteSpace: 'nowrap' })}
+										>
+											{segment}
+											{segmentIndex < segments.length - 1 ? (
+												<span aria-hidden="true">/</span>
+											) : null}
+										</span>
+									))}
 								</span>
 								<span className={css(noteMonoSm)}>{verifiedLabel(channel)}</span>
 							</a>
@@ -328,6 +340,15 @@ function ConditionsNote() {
 				borderBlockStart: '1px solid {colors.border.subtle}',
 			})}
 		>
+			{/* Issue #1266 round-6 (g02) — the lower band is now
+			    explicitly the REFERENCE shelf: it answers "when was
+			    this last confirmed / what are the listing terms",
+			    never "where do I write". The mono eyebrow names that
+			    job so the usable route above keeps sole ownership of
+			    the action. */}
+			<p className={cx(ticketEyebrowClassName, css({ marginBlockEnd: '3' }))}>
+				Reference — 最終確認日・掲載条件
+			</p>
 			<p
 				lang="ja"
 				className={css({

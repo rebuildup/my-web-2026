@@ -430,7 +430,12 @@ function HeroFilmStrip({ works }: { works: readonly ScreeningWork[] }) {
 							width={work.coverWidth}
 							height={work.coverHeight}
 							timecodeSeed={index * 17 + 3}
-							aspectRatio="3 / 4"
+							// Issue #1266 round-6 (g03) — the reel's height
+							// is capped: a squarer frame (4/5, not the
+							// poster 3/4) hands the gaze to 選んだ作品
+							// sooner instead of trailing empty air under
+							// the intro copy.
+							aspectRatio="4 / 5"
 							loading={index === 0 ? 'eager' : 'lazy'}
 						/>
 					</a>
@@ -454,7 +459,13 @@ function Hero({ works }: { works?: readonly ScreeningWork[] }) {
 			hero="statement"
 			name="hero"
 			testId="home-hero"
-			className={css({ overflowX: 'clip' })}
+			className={css({
+				overflowX: 'clip',
+				// Issue #1266 round-6 (g03) — the hero beat hands off
+				// to 選んだ作品 earlier: less air below the fold line
+				// so the reel's tail and the works wall arrive sooner.
+				paddingBlockEnd: { base: '10', lg: '16' },
+			})}
 		>
 			<Grid template="12" gap="6">
 				<GridItem span={7}>
@@ -561,7 +572,10 @@ function Hero({ works }: { works?: readonly ScreeningWork[] }) {
 					</div>
 				</GridItem>
 				<GridItem span={4} start={9} className={css({ alignSelf: 'end' })}>
-					<HeroFilmStrip works={reel.slice(0, 5)} />
+					{/* Issue #1266 round-6 (g03) — three frames, not
+					    five: the reel is a teaser that points at the
+					    repertoire below, not a second programme. */}
+					<HeroFilmStrip works={reel.slice(0, 3)} />
 				</GridItem>
 			</Grid>
 		</PageSection>
@@ -766,20 +780,21 @@ export function ScreeningHome({ data, works, locale, timeZone }: ScreeningHomePr
 				/>
 				<SceneBreak scene={3} label="Explore" timecodeSeed={37} />
 				<ExploreSection today={data.observedAt.slice(0, 10)} />
-				{/* ad slot: in-feed link card */}
+				{/* ad slot: in-feed link card — Issue #1266 round-6
+				    (g03): the guide / ad / status interlude tightens
+				    its beats so each scene still has a clear
+				    protagonist instead of three equally-weighted pauses. */}
 				<Container>
-					<div className={css({ marginBlock: '10' })}>
+					<div className={css({ marginBlock: '6' })}>
 						<AdToolLinkCard />
 					</div>
 				</Container>
-				{data.dataSource ? (
-					<Container>
-						<DataSourceBadge source={data.dataSource} />
-					</Container>
-				) : null}
 				<Container>
-					<div className={css({ paddingBlock: '4' })}>
-						<AdTopBanner />
+					<div className={css({ display: 'flex', flexDirection: 'column', gap: '4' })}>
+						{data.dataSource ? <DataSourceBadge source={data.dataSource} /> : null}
+						<div className={css({ paddingBlock: '2' })}>
+							<AdTopBanner />
+						</div>
 					</div>
 				</Container>
 				<SceneBreak scene={4} label="Status" timecodeSeed={53} />
@@ -873,7 +888,7 @@ export function ScreeningHome({ data, works, locale, timeZone }: ScreeningHomePr
 						Sponsored
 					</h2>
 					<Container>
-						<Grid columns={2} gap="6" className={css({ paddingBlock: '10' })}>
+						<Grid columns={2} gap="6" className={css({ paddingBlock: '8' })}>
 							<div>
 								{data.adProjects?.[0] ? (
 									<AdPortfolioNative project={data.adProjects[0]} />

@@ -29,6 +29,15 @@ export interface CaseAnnotation {
 	 * appears. `null` keeps the media row's own caption.
 	 */
 	readonly evidenceCaption?: string;
+	/**
+	 * Region map for the evidence screen (Issue #1266 round-6,
+	 * g04): the implementation diagram names lanes; this list says
+	 * WHERE each lane appears — or deliberately does not appear —
+	 * on the published screenshot, so the reader can trace the
+	 * design judgment to the result with their eyes, not only
+	 * with the prose.
+	 */
+	readonly evidenceRegions?: readonly { readonly region: string; readonly note: string }[];
 }
 
 const annotationNodeClass = css({
@@ -146,6 +155,24 @@ const CASE_ANNOTATIONS: Readonly<Record<string, CaseAnnotation>> = {
 		// lives at /api/v1/* on the same deployment.
 		evidenceCaption:
 			'公開版ポートフォリオ一覧 — 画面全体が TanStack Start の公開ページ側。Hono の外部 HTTP 境界（/api/v1/*）はページの画面には現れず、同一 Worker 内の別経路として動く。',
+		// Round-6 (g04): the diagram's two lanes mapped onto the
+		// actual screen — the public-pages lane IS the whole
+		// screenshot, the HTTP-boundary lane is the part of the
+		// system a page capture can never show.
+		evidenceRegions: [
+			{
+				region: '公開ページ lane — TanStack Start',
+				note: '画面全体（ナビ + 作品グリッド）がこの lane の出力。file-based routes が SSR した公開ページ。',
+			},
+			{
+				region: '外部 HTTP 境界 lane — Hono',
+				note: 'この画面には現れない。/api/v1/* ・ /webhooks/* は同一 Worker 内の別経路で、実装図の右レーンに相当。',
+			},
+			{
+				region: '合流点 — Cloudflare Worker',
+				note: '両レーンが 1 つのデプロイ（src/server.ts の path dispatch）に合流する。ページも API も同じ Worker が配信。',
+			},
+		],
 	},
 };
 

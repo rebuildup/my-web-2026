@@ -4,7 +4,7 @@ import { PetCompanion, petSafeAreaStyle } from '../../editorial/pet';
 import { Badge } from '../../editorial/primitives/Badge';
 import { Container } from '../../editorial/primitives/Container';
 import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
-import { Grid } from '../../editorial/primitives/Grid';
+import { Grid, GridItem } from '../../editorial/primitives/Grid';
 import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
 import { PageSection } from '../../editorial/primitives/PageSection';
 import { SectionHeading } from '../../editorial/primitives/SectionHeading';
@@ -23,7 +23,7 @@ import {
 	sizeTitle,
 	spaceSection,
 } from '../../editorial/primitives/shared-styles';
-import { CueTag, SceneBreak } from '../../editorial/screening';
+import { CueTag, FilmFrame, SceneBreak } from '../../editorial/screening';
 import { PortfolioMediaFigure } from '../../portfolio/components/PortfolioMedia';
 import type { PortfolioProject } from '../../portfolio/schema';
 import type { CareerEntry } from '../career';
@@ -119,6 +119,21 @@ export function AboutPage({ data, footerExtras }: AboutPageProps) {
 	// lane, next to the active/parked intentions they belong with.
 	const careerHistory = career.filter((entry) => entry.kind !== 'planned');
 	const careerPlans = career.filter((entry) => entry.kind === 'planned');
+	/* Issue #1266 round-6 (g01) — the mid-page acts stop being
+	   heading-left / text-right repeats: Interests and Skills now
+	   carry the experience subset's cover frames as their visual
+	   anchors. `skillEvidenceWorks` narrows the rail to the works
+	   the skills list itself cites as evidence (the `/portfolio/*`
+	   hrefs in `skills.ts`), so a frame beside 技術 is never a
+	   work that section does not claim. */
+	const skillEvidenceSlugs = new Set(
+		skills.flatMap((skill) =>
+			skill.evidence
+				.map((evidence) => /\/portfolio\/([^/?#]+)/.exec(evidence.href)?.[1])
+				.filter((slug): slug is string => slug !== undefined),
+		),
+	);
+	const skillEvidenceWorks = experience.filter((project) => skillEvidenceSlugs.has(project.slug));
 	return (
 		// Issue #767 — the fixed companion occupies the bottom-right
 		// corner; the page reserves that corridor so its text never
@@ -137,8 +152,8 @@ export function AboutPage({ data, footerExtras }: AboutPageProps) {
 				    below read as scenes, not as a generic list. */}
 				<SceneBreak scene={1} label="Programme" timecodeSeed={29} />
 				<IdentitySection identity={identity} />
-				<InterestsSection interests={interests} />
-				<SkillsSection skills={skills} />
+				<InterestsSection interests={interests} works={experience} />
+				<SkillsSection skills={skills} works={skillEvidenceWorks} />
 				<ExperienceSection projects={experience} />
 				<CareerSection entries={careerHistory} />
 				<CurrentSection items={current} />
@@ -216,7 +231,86 @@ function IdentitySection({ identity }: { identity: AboutPageData['identity'] }) 
 /* Interests section                                                          */
 /* -------------------------------------------------------------------------- */
 
-function InterestsSection({ interests }: { interests: AboutPageData['interests'] }) {
+/**
+ * The cover a project publishes, or `null` — the same selection
+ * rule `ExperienceCard` applies (`isCover` first, then the first
+ * media row). Shared so the evidence rails can never disagree
+ * with the stills grid about which frame is "the" cover.
+ */
+function projectCover(project: PortfolioProject) {
+	return project.media.find((media) => media.isCover) ?? project.media[0] ?? null;
+}
+
+/**
+ * EvidenceReel — the visual anchor the round-6 review asked the
+ * mid-page acts for (Issue #1266, g01): a vertical strip of the
+ * experience subset's cover frames, each captioned with the work's
+ * title and linked to its case study. It answers "何を作る人なの
+ * か" with pictures beside the prose that explains the thinking —
+ * the throughlines in Interests, the cited works in Skills. Frames
+ * without a resolvable cover URL are skipped, never rendered as
+ * broken windows.
+ */
+function EvidenceReel({
+	works,
+	label,
+	timecodeSeed,
+}: {
+	works: readonly PortfolioProject[];
+	label: string;
+	timecodeSeed: number;
+}) {
+	const framed = works
+		.map((project) => ({ project, cover: projectCover(project) }))
+		.filter(
+			(
+				entry,
+			): entry is {
+				project: PortfolioProject;
+				cover: NonNullable<ReturnType<typeof projectCover>>;
+			} => entry.cover !== null && entry.cover.url !== null,
+		)
+		.slice(0, 3);
+	if (framed.length === 0) return null;
+	return (
+		<Stack as="figure" gap="3" aria-label={label} className={css({ margin: '0', minWidth: '0' })}>
+			<figcaption
+				className={css({
+					fontFamily: 'mono',
+					fontSize: 'xs',
+					letterSpacing: '0.14em',
+					textTransform: 'uppercase',
+					color: 'text.muted',
+				})}
+			>
+				{label}
+			</figcaption>
+			<Stack gap="4">
+				{framed.map(({ project, cover }, index) => (
+					<FilmFrame
+						key={project.id}
+						src={cover.url as string}
+						alt={cover.alt || project.title}
+						width={cover.width}
+						height={cover.height}
+						timecodeSeed={timecodeSeed + index * 11}
+						aspectRatio="4 / 5"
+						href={`/portfolio/${project.slug}`}
+						caption={project.title}
+					/>
+				))}
+			</Stack>
+		</Stack>
+	);
+}
+
+function InterestsSection({
+	interests,
+	works,
+}: {
+	interests: AboutPageData['interests'];
+	works: readonly PortfolioProject[];
+}) {
 	return (
 		/* Issue #1166 — the page's sections get a surface rhythm.
 		   The L-C review (F-13) recorded nine body sections on one
@@ -241,58 +335,78 @@ function InterestsSection({ interests }: { interests: AboutPageData['interests']
 				description="バラバラに見える活動が同じ人物から出てくる理由。プロジェクトを貫く throughline。"
 				variant="spread"
 			>
-				<Stack as="ol" gap="10" className={listResetClassName}>
-					{interests.map((interest, index) => (
-						<li
-							key={interest.title}
-							className={css({
-								display: 'flex',
-								flexDirection: 'column',
-								gap: '2',
-								borderBlockStartWidth: '1px',
-								borderBlockStartStyle: 'solid',
-								borderBlockStartColor: 'border.subtle',
-								paddingBlockStart: '4',
-							})}
-						>
-							<header
-								className={css({
-									display: 'flex',
-									alignItems: 'baseline',
-									gap: '3',
-								})}
-							>
-								<span aria-hidden="true" className={css(eyebrowMonoXsLoose)}>
-									{String(index + 1).padStart(2, '0')}
-								</span>
-								<h3
+				{/* Issue #1266 round-6 (g01) — the throughlines stop
+				    floating as prose: the acts' claims sit beside the
+				    cover frames of the works they produced, so "何を
+				    考え、どう作る人なのか" is shown, not only told.
+				    The reel degrades to nothing when no cover
+				    resolves — the list alone still stands. */}
+				<Grid template="12" gap="6" columnGap="10">
+					<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>
+						<Stack as="ol" gap="10" className={listResetClassName}>
+							{interests.map((interest, index) => (
+								<li
+									key={interest.title}
 									className={css({
-										margin: '0',
-										fontFamily: 'heading',
-										fontSize: 'lg',
-										fontWeight: '700',
-										color: 'text.default',
-										letterSpacing: '-0.01em',
+										display: 'flex',
+										flexDirection: 'column',
+										gap: '2',
+										borderBlockStartWidth: '1px',
+										borderBlockStartStyle: 'solid',
+										borderBlockStartColor: 'border.subtle',
+										paddingBlockStart: '4',
 									})}
 								>
-									{interest.title}
-								</h3>
-							</header>
-							<p
-								lang="ja"
-								className={css({
-									margin: '0',
-									fontFamily: 'sans',
-									fontSize: 'md',
-									lineHeight: '1.6',
-									color: 'text.default',
-								})}
-							>
-								{interest.description}
-							</p>
-						</li>
-					))}
-				</Stack>
+									<header
+										className={css({
+											display: 'flex',
+											alignItems: 'baseline',
+											gap: '3',
+										})}
+									>
+										<span aria-hidden="true" className={css(eyebrowMonoXsLoose)}>
+											{String(index + 1).padStart(2, '0')}
+										</span>
+										<h3
+											className={css({
+												margin: '0',
+												fontFamily: 'heading',
+												fontSize: 'lg',
+												fontWeight: '700',
+												color: 'text.default',
+												letterSpacing: '-0.01em',
+											})}
+										>
+											{interest.title}
+										</h3>
+									</header>
+									<p
+										lang="ja"
+										className={css({
+											margin: '0',
+											fontFamily: 'sans',
+											fontSize: 'md',
+											lineHeight: '1.6',
+											color: 'text.default',
+										})}
+									>
+										{interest.description}
+									</p>
+								</li>
+							))}
+						</Stack>
+					</GridItem>
+					<GridItem
+						span={{ base: 12, lg: 5 }}
+						className={css({ alignSelf: 'start', minWidth: '0' })}
+					>
+						<EvidenceReel
+							works={works}
+							label="証拠 / Works these throughlines produced"
+							timecodeSeed={33}
+						/>
+					</GridItem>
+				</Grid>
 			</SectionHeading>
 		</PageSection>
 	);
@@ -302,7 +416,13 @@ function InterestsSection({ interests }: { interests: AboutPageData['interests']
 /* Skills section                                                             */
 /* -------------------------------------------------------------------------- */
 
-function SkillsSection({ skills }: { skills: readonly SkillEntry[] }) {
+function SkillsSection({
+	skills,
+	works,
+}: {
+	skills: readonly SkillEntry[];
+	works: readonly PortfolioProject[];
+}) {
 	return (
 		/* Issue #1266 design-expansion round 2 (g01 review) — the
 		   section lifts off the page ground (`raised`) so the
@@ -324,7 +444,21 @@ function SkillsSection({ skills }: { skills: readonly SkillEntry[] }) {
 				description="制作記録で裏付けられた技術だけを掲載。習熟度の数値化はしません。"
 				variant="spread"
 			>
-				<SkillsList skills={skills} />
+				{/* Issue #1266 round-6 (g01) — 技術 gets the same
+				    anchor Interests got: the cover frames of the works
+				    the skills list cites as evidence, so a tool name
+				    is never just a string in a ledger. */}
+				<Grid template="12" gap="6" columnGap="10">
+					<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
+						<SkillsList skills={skills} />
+					</GridItem>
+					<GridItem
+						span={{ base: 12, lg: 4 }}
+						className={css({ alignSelf: 'start', minWidth: '0' })}
+					>
+						<EvidenceReel works={works} label="根拠の作品 / Cited works" timecodeSeed={36} />
+					</GridItem>
+				</Grid>
 			</SectionHeading>
 		</PageSection>
 	);
@@ -471,7 +605,7 @@ function ExperienceCard({
 	// The cover frame is the work's own still — `isCover` first,
 	// then the first asset, then nothing (the card degrades to its
 	// text block rather than printing an empty frame).
-	const cover = project.media.find((media) => media.isCover) ?? project.media[0] ?? null;
+	const cover = projectCover(project);
 	/* The split layout only applies when a cover exists — a
 	   text-only premiere would leave an empty 5fr track. */
 	const wide = featured && cover !== null;
@@ -599,32 +733,44 @@ function CurrentSection({ items }: { items: readonly string[] }) {
 				description="今、時間を割いていること。半年程度の freshness を想定。"
 				variant="spread"
 			>
-				<Stack as="ul" gap="4" className={cx(listResetClassName, bodyText)}>
-					{items.map((item) => (
+				{/* Issue #1266 round-6 (g01) — 現在 reads as the
+				    "now showing" programme grid, not another ruled
+				    list: each activity is its own plate with a
+				    programme index, so the focus of the person's
+				    time is scannable at a glance. */}
+				<Grid as="ul" columns={2} gap="4" className={cx(listResetClassName, css({ margin: '0' }))}>
+					{items.map((item, index) => (
 						<li
 							key={item}
 							className={css({
 								display: 'flex',
-								gap: '3',
-								alignItems: 'baseline',
-								borderBlockStartWidth: '1px',
-								borderBlockStartStyle: 'solid',
-								borderBlockStartColor: 'border.subtle',
-								paddingBlockStart: '3',
+								flexDirection: 'column',
+								gap: '2',
+								minWidth: '0',
+								padding: '4',
+								backgroundColor: 'bg.surface',
+								borderWidth: '1px',
+								borderStyle: 'solid',
+								borderColor: 'border.subtle',
+								borderRadius: 'sm',
 							})}
 						>
-							<MaterialSymbol
+							<span
+								aria-hidden="true"
 								className={css({
-									flexShrink: '0',
+									fontFamily: 'mono',
+									fontSize: 'xs',
+									letterSpacing: '0.14em',
+									textTransform: 'uppercase',
 									color: 'text.muted',
 								})}
-								d={ARROW_FORWARD_PATH}
-								size={12}
-							/>
-							<span>{item}</span>
+							>
+								Now {String(index + 1).padStart(2, '0')}
+							</span>
+							<span className={bodyText}>{item}</span>
 						</li>
 					))}
-				</Stack>
+				</Grid>
 			</SectionHeading>
 		</PageSection>
 	);

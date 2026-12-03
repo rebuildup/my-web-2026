@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { css } from '../../../styled-system/css';
 import { Badge } from '../../editorial/primitives/Badge';
 import { Container } from '../../editorial/primitives/Container';
@@ -123,6 +124,24 @@ const SECTION_TONES: Readonly<Record<string, SectionTone>> = {
 	implementation: 'sunken',
 	evidence: 'raised',
 	retrospective: 'ground',
+};
+
+/**
+ * Per-section beat (Issue #1266 round-6, g04): the chapter's AREA
+ * now matches its evidence weight — the acts that carry a diagram
+ * or a published screen (implementation, evidence) keep the full
+ * body beat, while the pure-prose framing acts tighten to the
+ * half-beat so the heavy chapters read as the page's set pieces.
+ * `compact` is the PageSection rhythm already used for "the
+ * section that answers", never a density hack.
+ */
+const SECTION_RHYTHMS: Readonly<Record<string, 'body' | 'compact' | 'feature'>> = {
+	motivation: 'body',
+	architecture: 'compact',
+	constraints: 'compact',
+	implementation: 'body',
+	evidence: 'feature',
+	retrospective: 'compact',
 };
 
 export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
@@ -382,6 +401,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 								labelledBy={`portfolio-section-${section.id}`}
 								separator
 								name="prose"
+								rhythm={SECTION_RHYTHMS[section.id] ?? 'body'}
 								tone={SECTION_TONES[section.id] ?? 'ground'}
 							>
 								{/* Issue #1149 — the markdown body sections are the
@@ -418,17 +438,66 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 											<Grid template="12" gap="6" className={css({ marginBlock: '8' })}>
 												{evidenceScreen !== null ? (
 													<GridItem span={{ base: 12, lg: project.links.length > 0 ? 8 : 12 }}>
-														<PortfolioMediaFigure
-															media={{
-																...evidenceScreen,
-																caption:
-																	annotation?.evidenceCaption ??
-																	evidenceScreen.caption ??
-																	evidenceScreen.alt,
-															}}
-															frameAspectRatio="16 / 9"
-															frameObjectPosition="top"
-														/>
+														<Stack gap="4">
+															<PortfolioMediaFigure
+																media={{
+																	...evidenceScreen,
+																	caption:
+																		annotation?.evidenceCaption ??
+																		evidenceScreen.caption ??
+																		evidenceScreen.alt,
+																}}
+																frameAspectRatio="16 / 9"
+																frameObjectPosition="top"
+															/>
+															{/* Issue #1266 round-6 (g04) — the
+														    implementation diagram's lanes
+														    mapped onto THIS screen: each
+														    region names where (or that) the
+														    lane appears in the published
+														    shot, so 設計判断 → 成果画面
+														    is traced visually. */}
+															{annotation?.evidenceRegions ? (
+																<dl
+																	className={css({
+																		margin: '0',
+																		display: 'grid',
+																		gridTemplateColumns: {
+																			base: '1fr',
+																			sm: 'minmax(0, 14rem) minmax(0, 1fr)',
+																		},
+																		columnGap: '4',
+																		rowGap: '2',
+																	})}
+																>
+																	{annotation.evidenceRegions.map((region) => (
+																		<Fragment key={region.region}>
+																			<dt
+																				className={css({
+																					fontFamily: 'mono',
+																					fontSize: 'xs',
+																					letterSpacing: '0.04em',
+																					color: 'text.muted',
+																				})}
+																			>
+																				{region.region}
+																			</dt>
+																			<dd
+																				className={css({
+																					margin: '0',
+																					fontFamily: 'sans',
+																					fontSize: 'sm',
+																					lineHeight: '1.6',
+																					color: 'text.muted',
+																				})}
+																			>
+																				{region.note}
+																			</dd>
+																		</Fragment>
+																	))}
+																</dl>
+															) : null}
+														</Stack>
 													</GridItem>
 												) : null}
 												{project.links.length > 0 ? (

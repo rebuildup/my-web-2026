@@ -321,10 +321,6 @@ function StackSectionBlock({
 	section: StackSectionView;
 	index: number;
 }) {
-	// Issue #1266 round-4 (g05) — the chapter diagram annotates its
-	// positions with the item rows' 採用理由 and 根拠 links, so the
-	// diagram components resolve item ids against this map.
-	const itemIndex = new Map(section.items.map((item) => [item.id, item]));
 	return (
 		<PageSection
 			labelledBy={`stack-section-${section.id}`}
@@ -358,79 +354,50 @@ function StackSectionBlock({
 			    Worker → the four surfaces it dispatches to, with the
 			    D1 / R2 bindings named where they attach. Every label
 			    restates a fact the section's own items carry. */}
-			{section.id === 'runtime' ? <RequestFlowDiagram byId={itemIndex} /> : null}
+			{section.id === 'runtime' ? <RequestFlowDiagram /> : null}
 			{/* Issue #1266 design-expansion round 2 (g05 review) — the
 			    delivery and component-integration chapters each carry
 			    ONE ordered relation, so each opens with its pipeline
 			    drawn as a stage chain instead of repeating the item
 			    rows' left-name / right-description rhythm. */}
 			{section.id === 'delivery' ? (
-				<ChapterFlowDiagram
-					stages={DELIVERY_STAGES}
-					notes={DELIVERY_NOTES}
-					timecodeSeed={61}
-					byId={itemIndex}
-				/>
+				<ChapterFlowDiagram stages={DELIVERY_STAGES} notes={DELIVERY_NOTES} timecodeSeed={61} />
 			) : null}
 			{section.id === 'component-integration' ? (
 				<ChapterFlowDiagram
 					stages={INTEGRATION_STAGES}
 					notes={INTEGRATION_NOTES}
 					timecodeSeed={62}
-					byId={itemIndex}
 				/>
 			) : null}
-			{/* Issue #1266 round-3 (g05) — EVERY chapter now leads with
-			    its own diagram, not only the three that already had
-			    one: the data chapter draws the binding→store
-			    connections, the styling chapter the token ladder,
-			    the quality chapter the tool bench, and the biome
-			    chapter the config → check pipeline. Round-5 (g05)
-			    tunes each protagonist to its subject — runtime
-			    branches, storage connects, quality gates run in
-			    time. The item rows stay the reference ledger below
-			    each diagram. */}
-			{/* Issue #1266 round-5 (g05) — the data chapter's
-			    protagonist is the CONNECTION map, not a pipeline:
-			    every stored byte reaches its store through a named
-			    binding, so the chapter draws binding → store pairs
-			    instead of an ordered chain. */}
+			{/* Issue #1266 round-6 (g05) — EVERY chapter still leads
+			    with its own diagram, and each protagonist matches its
+			    subject's direction: runtime branches a request, the
+			    data chapter draws 保存 → 読み出し → 配信 (the
+			    store-to-wire flow the review asked for), delivery
+			    runs verify → ship as a timeline. The item rows stay
+			    the reference ledger — the ONLY place versions,
+			    採用理由 and 根拠 links print. */}
 			{section.id === 'data' ? (
-				<ChapterConnectionDiagram
-					connections={DATA_CONNECTIONS}
-					notes={DATA_NOTES}
-					timecodeSeed={63}
-					byId={itemIndex}
-				/>
+				<ChapterFlowDiagram stages={DATA_STAGES} notes={DATA_NOTES} timecodeSeed={63} />
 			) : null}
 			{section.id === 'styling' ? (
-				<ChapterFlowDiagram
-					stages={STYLE_STAGES}
-					notes={STYLE_NOTES}
-					timecodeSeed={64}
-					byId={itemIndex}
-				/>
+				<ChapterFlowDiagram stages={STYLE_STAGES} notes={STYLE_NOTES} timecodeSeed={64} />
 			) : null}
 			{section.id === 'quality' ? (
-				<ChapterNodeField nodes={QUALITY_NODES} timecodeSeed={65} byId={itemIndex} />
+				<ChapterNodeField nodes={QUALITY_NODES} timecodeSeed={65} />
 			) : null}
 			{section.id === 'biome' ? (
-				<ChapterFlowDiagram
-					stages={BIOME_STAGES}
-					notes={BIOME_NOTES}
-					timecodeSeed={66}
-					byId={itemIndex}
-				/>
+				<ChapterFlowDiagram stages={BIOME_STAGES} notes={BIOME_NOTES} timecodeSeed={66} />
 			) : null}
 			{section.id === 'exploration' ? (
-				<ChapterNodeField nodes={EXPLORATION_NODES} timecodeSeed={67} byId={itemIndex} />
+				<ChapterNodeField nodes={EXPLORATION_NODES} timecodeSeed={67} />
 			) : null}
-			{/* Issue #1266 round-4 (g05) — the item ledger is the
-			    SECONDARY reading now: the chapter diagram above
-			    carries each position's 採用理由 and 根拠 links, so
-			    this list is demoted to a quiet spec sheet — smaller
-			    name, tighter rhythm — the reference record, not the
-			    composition. */}
+			{/* Issue #1266 round-6 (g05) — the item ledger is now the
+			    ONLY place a version, a 採用理由 or a 根拠 link appears:
+			    the diagrams above stay pure structure (the review's
+			    dedupe ask), so this spec sheet is the reference
+			    record the whole page resolves to. */}
 			<p
 				className={css({
 					...noteMonoSm,
@@ -685,11 +652,7 @@ function MasterFlowDiagram() {
  * data (`server.ts` dispatch, the Hono boundary prefixes, the
  * Static Assets / R2 / D1 bindings); nothing here invents a route.
  */
-function RequestFlowDiagram({
-	byId,
-}: {
-	byId: ReadonlyMap<string, StackItemView>;
-}) {
+function RequestFlowDiagram() {
 	return (
 		<FilmFramePlate timecodeSeed={41} className={css({ marginBlock: '8', padding: '6' })}>
 			<div>
@@ -708,7 +671,11 @@ function RequestFlowDiagram({
 						</span>
 						<FlowNode title="Cloudflare Worker" sub="src/server.ts — path dispatch" emphasis />
 					</div>
-					<AnnotatedBranchList branches={FLOW_BRANCHES} byId={byId} />
+					{/* Issue #1266 round-6 (g05) — the dispatch branches
+					    render as the shared note list: pure structure,
+					    no per-position item echoes (the spec ledger
+					    below owns versions, reasons and evidence). */}
+					<FlowNoteList branches={FLOW_BRANCHES} />
 				</Stack>
 			</div>
 		</FilmFramePlate>
@@ -779,201 +746,27 @@ function FlowNoteList({
 }
 
 /**
- * Position annotations (Issue #1266 round-4, g05): the items a
- * diagram position stands for, each carrying its 採用理由 and 根拠
- * links — the diagram is the primary reading, the spec ledger below
- * the secondary record. Resolved by id against the section's own
- * item rows; an id that resolves to nothing renders nothing.
- */
-function PositionItems({
-	itemIds,
-	byId,
-}: {
-	itemIds: readonly string[] | undefined;
-	byId: ReadonlyMap<string, StackItemView>;
-}) {
-	if (!itemIds || itemIds.length === 0) return null;
-	const items = itemIds
-		.map((id) => byId.get(id))
-		.filter((item): item is StackItemView => item !== undefined);
-	if (items.length === 0) return null;
-	return (
-		<ul
-			className={cx(
-				listResetClassName,
-				css({
-					display: 'flex',
-					flexDirection: 'column',
-					gap: '3',
-					margin: '0',
-					padding: '0',
-					minWidth: '0',
-				}),
-			)}
-		>
-			{items.map((item) => (
-				<li key={item.id} className={css({ minWidth: '0' })}>
-					<div
-						className={css({
-							fontFamily: 'sans',
-							fontSize: 'sm',
-							fontWeight: '600',
-							color: 'text.default',
-						})}
-					>
-						{item.name}
-					</div>
-					<p
-						className={css({
-							margin: '0',
-							marginBlockStart: '1',
-							fontFamily: 'sans',
-							fontSize: 'xs',
-							lineHeight: '1.6',
-							color: 'text.muted',
-						})}
-					>
-						{item.reason}
-					</p>
-					{item.evidence.length > 0 ? (
-						<Cluster as="ul" aria-label="根拠 source" className={listResetClassName}>
-							{item.evidence.map((link) => (
-								<li key={link.href}>
-									<TextLink
-										href={link.href}
-										target="_blank"
-										rel="noopener noreferrer"
-										className={css({
-											fontFamily: 'mono',
-											fontSize: 'xs',
-											fontWeight: '600',
-											display: 'inline-flex',
-											alignItems: 'center',
-											minHeight: '5',
-										})}
-									>
-										<span>{link.label}</span>
-										<span aria-hidden="true">↗</span>
-									</TextLink>
-								</li>
-							))}
-						</Cluster>
-					) : null}
-				</li>
-			))}
-		</ul>
-	);
-}
-
-/**
- * The runtime chapter's dispatch branches as annotated positions:
- * each branch row keeps its `title — qualifier` line and gains the
- * item rows it stands for beneath it (Issue #1266 round-4, g05).
- */
-function AnnotatedBranchList({
-	branches,
-	byId,
-}: {
-	branches: readonly { title: string; sub: string; refs?: readonly string[] }[];
-	byId: ReadonlyMap<string, StackItemView>;
-}) {
-	return (
-		<ul
-			className={cx(
-				listResetClassName,
-				css({
-					display: 'flex',
-					flexDirection: 'column',
-					gap: '4',
-					paddingInlineStart: '4',
-				}),
-			)}
-		>
-			{branches.map((branch) => (
-				<li
-					key={branch.title}
-					className={css({
-						display: 'flex',
-						flexDirection: 'column',
-						gap: '2',
-					})}
-				>
-					<span
-						className={css({
-							display: 'flex',
-							alignItems: 'baseline',
-							flexWrap: 'wrap',
-							gap: '3',
-						})}
-					>
-						<span aria-hidden="true" className={css({ color: 'text.muted' })}>
-							→
-						</span>
-						<span
-							className={css({
-								fontFamily: 'sans',
-								fontSize: 'md',
-								fontWeight: '600',
-								color: 'text.default',
-								minWidth: '40',
-							})}
-						>
-							{branch.title}
-						</span>
-						<span
-							className={css({
-								fontFamily: 'sans',
-								fontSize: 'sm',
-								lineHeight: '1.6',
-								color: 'text.muted',
-							})}
-						>
-							{branch.sub}
-						</span>
-					</span>
-					<PositionItems itemIds={branch.refs} byId={byId} />
-				</li>
-			))}
-		</ul>
-	);
-}
-
-/**
- * A linear chapter pipeline (Issue #1266 design-expansion round 2,
- * g05 review): the delivery and component-integration chapters each
- * describe ONE ordered relation — 検証 → ビルド → 配信 and
- * データ契約 → 表示 → プレビュー → ルート — so each opens with its
- * stages as a `FlowNode` chain inside the same film-frame plate the
- * runtime chapter uses, followed by the supporting facts as
- * `FlowNoteList` rows. Every label restates a fact the section's
- * own items carry; nothing here invents a step.
+ * A linear chapter pipeline: the chapter's ordered relation drawn
+ * as a `FlowNode` stage chain inside the film-frame plate, followed
+ * by the supporting facts as `FlowNoteList` rows. Issue #1266
+ * round-6 (g05) — the stages carry NO item echoes: the diagram is
+ * the protagonist (structure first), and the spec ledger below is
+ * the single place versions, 採用理由 and 根拠 links live, so the
+ * same fact is never printed twice.
  */
 function ChapterFlowDiagram({
 	stages,
 	notes,
 	timecodeSeed,
-	byId,
 }: {
-	stages: readonly {
-		title: string;
-		sub: string;
-		emphasis?: boolean;
-		refs?: readonly string[];
-	}[];
+	stages: readonly { title: string; sub: string; emphasis?: boolean }[];
 	notes: readonly { title: string; sub: string }[];
 	timecodeSeed: number;
-	byId: ReadonlyMap<string, StackItemView>;
 }) {
 	return (
 		<FilmFramePlate timecodeSeed={timecodeSeed} className={css({ marginBlock: '8', padding: '6' })}>
 			<div>
 				<Stack gap="6">
-					{/* Issue #1266 round-4 (g05) — each stage is now a
-					    POSITION, not just a node: the FlowNode stays on
-					    top and the item rows it stands for (採用理由 +
-					    根拠 links) hang beneath it, so the reason and
-					    the evidence are read AT the diagram position
-					    they justify. */}
 					<div
 						className={css({
 							display: 'flex',
@@ -996,22 +789,7 @@ function ChapterFlowDiagram({
 										→
 									</span>
 								) : null}
-								<span
-									className={css({
-										display: 'inline-flex',
-										flexDirection: 'column',
-										gap: '2',
-										minWidth: '14rem',
-										maxWidth: '22rem',
-									})}
-								>
-									<FlowNode
-										title={stage.title}
-										sub={stage.sub}
-										emphasis={stage.emphasis === true}
-									/>
-									<PositionItems itemIds={stage.refs} byId={byId} />
-								</span>
+								<FlowNode title={stage.title} sub={stage.sub} emphasis={stage.emphasis === true} />
 							</span>
 						))}
 					</div>
@@ -1023,103 +801,18 @@ function ChapterFlowDiagram({
 }
 
 /**
- * The data chapter's connection map (Issue #1266 round-5, g05):
- * storage is a RELATION, not a sequence — each row pairs the
- * binding (or build output) on the left with the store it reaches
- * on the right, and the item rows that justify the pair hang
- * beneath it via `PositionItems`. The notes keep the ownership
- * facts the item rows argue at length.
- */
-function ChapterConnectionDiagram({
-	connections,
-	notes,
-	timecodeSeed,
-	byId,
-}: {
-	connections: readonly {
-		source: string;
-		sourceSub: string;
-		target: string;
-		targetSub: string;
-		emphasis?: boolean;
-		refs?: readonly string[];
-	}[];
-	notes: readonly { title: string; sub: string }[];
-	timecodeSeed: number;
-	byId: ReadonlyMap<string, StackItemView>;
-}) {
-	return (
-		<FilmFramePlate timecodeSeed={timecodeSeed} className={css({ marginBlock: '8', padding: '6' })}>
-			<div>
-				<Stack gap="6">
-					<ul
-						className={cx(
-							listResetClassName,
-							css({
-								display: 'flex',
-								flexDirection: 'column',
-								gap: '4',
-								margin: '0',
-								padding: '0',
-							}),
-						)}
-					>
-						{connections.map((connection) => (
-							<li
-								key={`${connection.source}-${connection.target}`}
-								className={css({
-									display: 'flex',
-									flexDirection: 'column',
-									gap: '2',
-									minWidth: '0',
-								})}
-							>
-								<span
-									className={css({
-										display: 'flex',
-										alignItems: 'center',
-										flexWrap: 'wrap',
-										gap: '3',
-									})}
-								>
-									<FlowNode title={connection.source} sub={connection.sourceSub} />
-									<span aria-hidden="true" className={css(flowArrowClass)}>
-										→
-									</span>
-									<FlowNode
-										title={connection.target}
-										sub={connection.targetSub}
-										emphasis={connection.emphasis === true}
-									/>
-								</span>
-								<PositionItems itemIds={connection.refs} byId={byId} />
-							</li>
-						))}
-					</ul>
-					<FlowNoteList branches={notes} />
-				</Stack>
-			</div>
-		</FilmFramePlate>
-	);
-}
-
-/**
- * The chapter's tool bench (Issue #1266 round-3, g05): a chapter
- * whose subject is a SET — not an ordered relation — leads with
- * its members as an unconnected field of `FlowNode`s inside the
- * same film-frame plate, so the roster reads as one composition
- * instead of the item rows' repeated rhythm. No arrows: the tools
- * do not form a pipeline, and drawing one would invent an order
- * the data does not state.
+ * The chapter's tool bench: a chapter whose subject is a SET — not
+ * an ordered relation — leads with its members as an unconnected
+ * field of `FlowNode`s inside the same film-frame plate. No arrows:
+ * the tools do not form a pipeline, and drawing one would invent an
+ * order the data does not state.
  */
 function ChapterNodeField({
 	nodes,
 	timecodeSeed,
-	byId,
 }: {
-	nodes: readonly { title: string; sub: string; emphasis?: boolean; refs?: readonly string[] }[];
+	nodes: readonly { title: string; sub: string; emphasis?: boolean }[];
 	timecodeSeed: number;
-	byId: ReadonlyMap<string, StackItemView>;
 }) {
 	return (
 		<FilmFramePlate timecodeSeed={timecodeSeed} className={css({ marginBlock: '8', padding: '6' })}>
@@ -1132,19 +825,12 @@ function ChapterNodeField({
 				})}
 			>
 				{nodes.map((node) => (
-					<span
+					<FlowNode
 						key={node.title}
-						className={css({
-							display: 'inline-flex',
-							flexDirection: 'column',
-							gap: '2',
-							minWidth: '13rem',
-							maxWidth: '20rem',
-						})}
-					>
-						<FlowNode title={node.title} sub={node.sub} emphasis={node.emphasis === true} />
-						<PositionItems itemIds={node.refs} byId={byId} />
-					</span>
+						title={node.title}
+						sub={node.sub}
+						emphasis={node.emphasis === true}
+					/>
 				))}
 			</div>
 		</FilmFramePlate>
@@ -1217,16 +903,14 @@ const flowArrowClass = {
  * concrete prefixes or bindings — all facts the item rows below
  * own, restated so the diagram stands alone.
  */
-const FLOW_BRANCHES: readonly { title: string; sub: string; refs?: readonly string[] }[] = [
+const FLOW_BRANCHES: readonly { title: string; sub: string }[] = [
 	{
 		title: 'Pages — TanStack Start',
 		sub: 'file-based routes · SSR · server functions',
-		refs: ['tanstack-start', 'react', 'typescript'],
 	},
 	{
 		title: 'API boundary — Hono',
 		sub: '/api/v1/* · /webhooks/* · /oauth/* · /integrations/*',
-		refs: ['hono'],
 	},
 	{
 		title: 'Media — /media/*',
@@ -1235,12 +919,10 @@ const FLOW_BRANCHES: readonly { title: string; sub: string; refs?: readonly stri
 	{
 		title: 'Static assets',
 		sub: 'Workers Static Assets — Vite output · public/**',
-		refs: ['vite'],
 	},
 	{
 		title: 'Data bindings',
 		sub: 'D1 — portfolio · reactions',
-		refs: ['cloudflare-workers'],
 	},
 ];
 
@@ -1259,12 +941,10 @@ const DELIVERY_STAGES: readonly {
 	title: string;
 	sub: string;
 	emphasis?: boolean;
-	refs?: readonly string[];
 }[] = [
 	{
 		title: '01 — 検証 Verify',
 		sub: 'validate:fast → :integration → :release',
-		refs: ['gate-fast', 'gate-integration', 'gate-release', 'github-actions-delivery'],
 	},
 	{
 		title: '02 — ビルド Build',
@@ -1274,7 +954,6 @@ const DELIVERY_STAGES: readonly {
 		title: '03 — 配信 Ship',
 		sub: 'Workers Builds · deploy:production:prepared',
 		emphasis: true,
-		refs: ['workers-builds', 'infisical'],
 	},
 ];
 
@@ -1306,28 +985,23 @@ const INTEGRATION_STAGES: readonly {
 	title: string;
 	sub: string;
 	emphasis?: boolean;
-	refs?: readonly string[];
 }[] = [
 	{
 		title: 'データ契約',
 		sub: 'home/current/types.ts — CurrentProjectRecord / ProjectFact',
-		refs: ['current-projects-contract'],
 	},
 	{
 		title: '表示 component',
 		sub: 'CurrentProjects.tsx — 描画判断はここに閉じる',
-		refs: ['current-projects-component'],
 	},
 	{
 		title: 'Storybook preview',
 		sub: 'CurrentProjects.stories.tsx — Shipped story',
-		refs: ['current-projects-preview'],
 	},
 	{
 		title: '薄い route',
 		sub: 'routes/index.tsx — getCurrentProjects を呼ぶだけ',
 		emphasis: true,
-		refs: ['current-projects-route'],
 	},
 ];
 
@@ -1343,41 +1017,32 @@ const INTEGRATION_NOTES: readonly { title: string; sub: string }[] = [
 ];
 
 /**
- * The data chapter's connections (Issue #1266 round-5, g05):
- * what reaches what. `source` is the binding or build output the
- * application side holds; `target` is the store that owns the
- * bytes. Every qualifier restates a fact the section's own items
- * carry — nothing here invents a binding.
+ * The data chapter's delivery flow (Issue #1266 round-6, g05):
+ * the review asked the chapter to show the STORE-TO-WIRE direction
+ * — 保存から配信への流れ — not a binding list. Three stages:
+ * what owns the bytes at rest (D1 migrations, R2 objects), how
+ * they are read back (the env bindings through server functions /
+ * SSR and the /media/<key> publish gate), and what leaves the
+ * Worker (HTML via TanStack Start, media bytes, Static Assets).
+ * Every qualifier restates a fact the section's own items carry.
  */
-const DATA_CONNECTIONS: readonly {
-	source: string;
-	sourceSub: string;
-	target: string;
-	targetSub: string;
+const DATA_STAGES: readonly {
+	title: string;
+	sub: string;
 	emphasis?: boolean;
-	refs?: readonly string[];
 }[] = [
 	{
-		source: 'env.DB',
-		sourceSub: 'D1 binding — declared in wrangler.jsonc',
-		target: 'D1',
-		targetSub: 'portfolio · reactions — migrations/ が schema を所有',
-		refs: ['cloudflare-d1'],
+		title: '01 — 保存 Save',
+		sub: 'D1 — migrations/ が schema を所有 · R2 — 公開メディア objects',
 	},
 	{
-		source: 'env.MEDIA',
-		sourceSub: 'R2 binding — declared in wrangler.jsonc',
-		target: 'R2',
-		targetSub: '公開メディア blob — /media/<key> が公開判定を経て配信',
-		refs: ['cloudflare-r2'],
+		title: '02 — 読み出し Read',
+		sub: 'env.DB / env.MEDIA bindings → server functions · SSR · /media/<key> 公開判定',
 	},
 	{
-		source: 'Vite output · public/**',
-		sourceSub: 'build artifact + committed assets',
-		target: 'Workers Static Assets',
-		targetSub: 'Worker の前段で配信 — HTML は TanStack Start が担う',
+		title: '03 — 配信 Deliver',
+		sub: 'HTML — TanStack Start · media bytes · Workers Static Assets',
 		emphasis: true,
-		refs: ['static-assets'],
 	},
 ];
 
@@ -1410,12 +1075,10 @@ const STYLE_STAGES: readonly {
 	title: string;
 	sub: string;
 	emphasis?: boolean;
-	refs?: readonly string[];
 }[] = [
 	{
 		title: 'Palette tokens',
 		sub: 'editorial/tokens.ts — the raw colour steps',
-		refs: ['editorial'],
 	},
 	{
 		title: 'Semantic roles',
@@ -1429,7 +1092,6 @@ const STYLE_STAGES: readonly {
 	{
 		title: 'Page surfaces',
 		sub: 'routes compose primitives — never raw colours',
-		refs: ['panda-css'],
 	},
 ];
 
@@ -1457,23 +1119,20 @@ const QUALITY_NODES: readonly {
 	title: string;
 	sub: string;
 	emphasis?: boolean;
-	refs?: readonly string[];
 }[] = [
-	{ title: 'Biome', sub: 'format + lint — validate:fast の先頭工程', refs: ['biome'] },
-	{ title: 'Vitest', sub: 'unit / integration runner', refs: ['vitest'] },
+	{ title: 'Biome', sub: 'format + lint — validate:fast の先頭工程' },
+	{ title: 'Vitest', sub: 'unit / integration runner' },
 	{
 		title: '@cloudflare/vitest-plugin',
 		sub: 'workerd pool — D1 / R2 binding を含む contract',
-		refs: ['cloudflare-vitest-plugin'],
 	},
-	{ title: 'Playwright', sub: 'browser e2e · axe scan · screenshot', refs: ['playwright'] },
-	{ title: 'pnpm', sub: 'packageManager field で version 固定', refs: ['pnpm'] },
-	{ title: 'knip', sub: 'unused code / 依存の静的解析', refs: ['knip'] },
+	{ title: 'Playwright', sub: 'browser e2e · axe scan · screenshot' },
+	{ title: 'pnpm', sub: 'packageManager field で version 固定' },
+	{ title: 'knip', sub: 'unused code / 依存の静的解析' },
 	{
 		title: 'GitHub Actions',
 		sub: 'CI 実行環境 — gate 構成は profile.yaml が宣言元',
 		emphasis: true,
-		refs: ['github-actions'],
 	},
 ];
 
@@ -1487,12 +1146,10 @@ const EXPLORATION_NODES: readonly {
 	title: string;
 	sub: string;
 	emphasis?: boolean;
-	refs?: readonly string[];
 }[] = [
 	{
 		title: '1行圧縮案',
 		sub: '未採用 — lineWidth: 100 が再展開するため保留',
-		refs: ['biome-compression-decision'],
 	},
 ];
 
@@ -1509,17 +1166,14 @@ const BIOME_STAGES: readonly {
 	title: string;
 	sub: string;
 	emphasis?: boolean;
-	refs?: readonly string[];
 }[] = [
 	{
 		title: 'biome.json',
 		sub: 'repo 管理の単一設定ソース — request 時に読み取り',
-		refs: ['biome-config'],
 	},
 	{
 		title: 'format · lint · organizeImports',
 		sub: '1 binary が formatter / linter / import 整理を担う',
-		refs: ['biome-format-sample'],
 	},
 	{
 		title: 'validate:fast',

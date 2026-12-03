@@ -73,6 +73,12 @@ export function LinksPage({ groups }: LinksPageProps) {
 		group.links.every((link) => !link.external),
 	);
 	const indexGroups = visibleGroups.filter((group) => group.links.some((link) => link.external));
+	/* Issue #1266 round-6 (g03) — the hero's group index numbers
+	   EVERY visible group in page order; the body must print the
+	   SAME ordinal on the matching band or a skimming reader
+	   cannot land on the group the index named. One map, shared
+	   by both compositions. */
+	const groupNumbers = new Map(visibleGroups.map((group, index) => [group.id, index + 1]));
 	return (
 		<>
 			<SkipLink />
@@ -97,7 +103,11 @@ export function LinksPage({ groups }: LinksPageProps) {
 								<Container className={css({ paddingBlock: '10' })}>
 									<Stack gap="0">
 										{entranceGroups.map((group) => (
-											<EntranceGroup key={group.id} group={group} />
+											<EntranceGroup
+												key={group.id}
+												group={group}
+												number={groupNumbers.get(group.id) ?? 0}
+											/>
 										))}
 									</Stack>
 								</Container>
@@ -144,7 +154,11 @@ export function LinksPage({ groups }: LinksPageProps) {
 													timecodeSeed={70 + groupIndex}
 												/>
 											) : null}
-											<IndexGroupSection group={group} index={groupIndex} />
+											<IndexGroupSection
+												group={group}
+												index={groupIndex}
+												number={groupNumbers.get(group.id) ?? 0}
+											/>
 										</Fragment>
 									))}
 								</Stack>
@@ -254,7 +268,7 @@ function linkHost(url: string): string | null {
  * air. The `links-group-<id>` anchor stays on the wrapper so the
  * hero's group index still lands here.
  */
-function EntranceGroup({ group }: { group: AboutLinkGroup }) {
+function EntranceGroup({ group, number }: { group: AboutLinkGroup; number: number }) {
 	const icon = GROUP_ICONS[group.id] ?? FALLBACK_GROUP_ICON;
 	return (
 		<div id={`links-group-${group.id}`} className={css({ minWidth: '0' })}>
@@ -276,6 +290,13 @@ function EntranceGroup({ group }: { group: AboutLinkGroup }) {
 				})}
 			>
 				<MaterialSymbol d={icon} size={14} />
+				{/* Issue #1266 round-6 (g03) — the entrance band prints
+				    the SAME ordinal the hero's group index assigned,
+				    so "02 — accounts" in the index lands on a band
+				    that says 02. */}
+				<span aria-hidden="true" className={css({ color: 'text.muted' })}>
+					{String(number).padStart(2, '0')} —{' '}
+				</span>
 				{/* Issue #1266 round-4 (g03) — the entrance band names
 				    the group in the SAME bilingual form the hero's
 				    group index and the external bands use, so the
@@ -374,26 +395,24 @@ function EntranceGroup({ group }: { group: AboutLinkGroup }) {
  * `links-group-<id>` anchor the hero's group index links to; the
  * section-level h2 above owns the page outline.
  *
- * Issue #1266 design-fix round 5 (g03) — the three destination
- * shelves must not read as one ruled list. Each group gets its own
- * scale on three axes the review named: heading SIZE (the first —
- * accounts, the largest shelf — opens at display scale and the
- * shelves step down), START position (a per-group inline offset on
- * wide viewports staggers where each band's rail begins) and the
- * air above it (padding rhythm differs per band, on top of the
- * scene band that marks the changeover). Indexes past the table
- * reuse the last entry, so a fourth group degrades to the quietest
- * shelf rather than inventing a new size.
+ * Issue #1266 round-6 (g03) — the round-5 stagger (per-group
+ * inline offsets and stepped heading sizes) is REMOVED: it broke
+ * the very pairing the review asks for. Every band now shares ONE
+ * rail width, ONE heading step and ONE beat of air, so the left
+ * category heading and the right link rows read as a single
+ * addressable unit — and the ordinal printed beside the icon is
+ * the same number the hero's group index assigned.
  */
-const GROUP_BAND_STYLES = [
-	{ paddingBlock: '10', headingSize: 'xl', offset: '0' },
-	{ paddingBlock: '14', headingSize: 'lg', offset: '6' },
-	{ paddingBlock: '8', headingSize: 'md', offset: '12' },
-] as const;
-
-function IndexGroupSection({ group, index }: { group: AboutLinkGroup; index: number }) {
+function IndexGroupSection({
+	group,
+	index,
+	number,
+}: {
+	group: AboutLinkGroup;
+	index: number;
+	number: number;
+}) {
 	const icon = GROUP_ICONS[group.id] ?? FALLBACK_GROUP_ICON;
-	const band = GROUP_BAND_STYLES[Math.min(index, GROUP_BAND_STYLES.length - 1)];
 	return (
 		<div
 			id={`links-group-${group.id}`}
@@ -403,10 +422,7 @@ function IndexGroupSection({ group, index }: { group: AboutLinkGroup; index: num
 				columnGap: '10',
 				rowGap: '4',
 				alignItems: 'start',
-				paddingBlock: band.paddingBlock,
-				// The staggered inline start — zero on narrow viewports,
-				// where every band already begins at the same edge.
-				paddingInlineStart: { base: '0', lg: band.offset },
+				paddingBlock: '8',
 				minWidth: '0',
 			})}
 		>
@@ -418,13 +434,16 @@ function IndexGroupSection({ group, index }: { group: AboutLinkGroup; index: num
 						gap: '2',
 						margin: '0',
 						fontFamily: 'mono',
-						fontSize: { base: 'md', lg: band.headingSize },
+						fontSize: { base: 'md', lg: 'lg' },
 						fontWeight: '500',
 						letterSpacing: '0.14em',
 						textTransform: 'uppercase',
 						color: index === 0 ? 'text.default' : 'text.muted',
 					})}
 				>
+					<span aria-hidden="true" className={css({ color: 'text.muted' })}>
+						{String(number).padStart(2, '0')}
+					</span>
 					<MaterialSymbol d={icon} size={index === 0 ? 18 : 14} />
 					{group.label}
 					<span lang="en" className={css({ color: 'text.muted' })}>

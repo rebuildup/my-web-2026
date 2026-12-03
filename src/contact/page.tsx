@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode } from 'react';
 import { css, cx } from '../../styled-system/css';
-import { MarginNote, SpecimenSheet, StampMark } from '../editorial/field-notes';
+import { MarginNote, StampMark } from '../editorial/field-notes';
 import { HeroCopy } from '../editorial/hero/copy';
 import { listResetClassName } from '../editorial/primitives/Flow';
 import { Grid, GridItem } from '../editorial/primitives/Grid';
@@ -81,13 +81,26 @@ export interface ContactPageProps {
  * OBJECT next to the route field, while the listing record stays
  * open marginalia one step lighter.
  *
+ * Round-17 review (Issue #1266, g02 — eighth round): the mounted
+ * prep slip had grown LARGER than the route field it serves, so
+ * the page's biggest paper surface answered 「何を添えるか」
+ * before 「どこへ連絡するか」 — the contact route and the
+ * preparation read as two separate documents. The page is now ONE
+ * reception slip (受付票): the addressee — the channel rows with
+ * the GitHub link at route scale — stays the hero's protagonist,
+ * and the attach fields hang directly beneath it as the slip's
+ * subordinate foot (a hairline + a mono label, no sheet frame).
+ * The pre-send checks keep their own light section as the "done"
+ * beat, and the listing record stays marginalia at the foot.
+ *
  * Layout (round-14 review, Issue #1266 — gaze order contact →
  * checks → attach → record; round-15 — contact → attach → send
- * → record):
+ * → record; round-17 — ONE slip: 宛先 → 書き添え → 確認 → record):
  *   - Hero: <h1> + the unframed route field (the link IS the first
- *     operation); no ruled strip — the field ends on whitespace
- *   - Guidance: WHAT to attach per scenario, then the pre-send
- *     checks — an open SectionHeading section, no card frame
+ *     operation) + the attach fields as the slip's subordinate
+ *     foot — 宛先 large → what to write directly beneath
+ *   - Send check: the pre-send confirmations as an open
+ *     SectionHeading section — the "done" beat
  *   - Record: `spread` SectionHeading — heading cluster left, the
  *     listing record as a quiet annotation column beside it,
  *     set off by whitespace, the section hairline and smaller
@@ -167,37 +180,34 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 						</ul>
 					)}
 				</div>
-			</PageSection>
-			<main id="main">
-				{/* Round-15 review (Issue #1266): this section is the
-				    flow's second beat — WHAT to attach, then the
-				    pre-send checks as the "send" step — so contact →
-				    attach → send reads in order under one heading,
-				    separated by whitespace, not by ruled strips. */}
-				<PageSection labelledBy="contact-postcard-heading" paired="prev">
-					<SectionHeading
-						id="contact-postcard-heading"
-						eyebrow="01 — WHAT TO ATTACH"
-						title="送る前に添えるもの"
-						titleEn="What to attach"
-						description="窓口は冒頭の route 欄が正本です。連絡の場面に合わせて、次の内容を添えてください。"
-						variant="default"
-					/>
-					{/* Round-16 review (Issue #1266): the preparation is a
-					    mounted OBJECT, not a second prose block — a
-					    SpecimenSheet whose scenes are fill-in fields on
-					    dashed rules and whose foot carries the pre-send
-					    checks. The record section below stays open
-					    marginalia, so 入口 (route field) → 準備 (this
-					    slip) → 参照 (the record) reads from placement
-					    and whitespace before any sentence is read. */}
-					<SpecimenSheet
-						eyebrow="PREP SLIP — 書き添え"
-						meta="FIELDS 03 · CHECKS 03"
-						fig="SLIP.01"
-						tape="top-right"
-						rotate={0.5}
+				{/* Round-17 review (Issue #1266, g02): the attach
+				    guidance is the reception slip's FOOT, not a
+				    mounted sheet of its own — it hangs directly
+				    beneath the addressee on a hairline, at foot
+				    scale, so 「どこへ」 stays the page's biggest
+				    element and 「何を添えるか」 reads as its
+				    subordinate note. */}
+				{empty ? null : (
+					<div
+						className={css({
+							marginBlockStart: '8',
+							paddingBlockStart: '5',
+							borderBlockStartWidth: '1px',
+							borderBlockStartStyle: 'solid',
+							borderBlockStartColor: 'border.subtle',
+						})}
 					>
+						<p
+							className={css({
+								...noteMonoSm,
+								margin: '0',
+								marginBlockEnd: '4',
+								letterSpacing: '0.08em',
+								textTransform: 'uppercase',
+							})}
+						>
+							書き添えるもの — WHAT TO WRITE
+						</p>
 						<ul
 							className={css({
 								margin: '0',
@@ -225,71 +235,63 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 							/>
 							<AttachField index="03" title="質問・不具合を報告したい" note="再現条件を添える" />
 						</ul>
-						{/* The pre-send checks are the slip's FOOT — the
-						    "send" beat, visually inside the same object
-						    but set off by a hairline from the fields. */}
-						<div
-							className={css({
-								marginBlockStart: '6',
-								paddingBlockStart: '4',
-								borderBlockStartWidth: '1px',
-								borderBlockStartStyle: 'solid',
-								borderBlockStartColor: 'border.subtle',
-								display: 'grid',
-								gap: '3',
-							})}
-						>
-							<p
-								className={css({
-									...noteMonoSm,
-									margin: '0',
-									letterSpacing: '0.08em',
-									textTransform: 'uppercase',
-								})}
-							>
-								送る前に確認 — BEFORE YOU SEND
-							</p>
-							<ul
-								className={css({
-									margin: '0',
-									padding: '0',
-									listStyle: 'none',
-									display: 'grid',
-									gap: '2',
-								})}
-							>
-								<ContactScene
-									index="01"
-									text="書き込み先は route 欄の先頭行 — primary route の channel のみ"
-								/>
-								<ContactScene
-									index="02"
-									text={
-										<>
-											制作・修正の依頼は <TextLink href="/commission">/commission</TextLink>{' '}
-											の受付状況を確認してから
-										</>
-									}
-								/>
-								<ContactScene index="03" text="公開アカウントの一覧は /links にまとめています" />
-							</ul>
-						</div>
-						<p
-							className={css({
-								margin: '0',
-								marginBlockStart: '6',
-								fontFamily: 'sans',
-								fontSize: 'sm',
-								lineHeight: '1.6',
-								color: 'text.muted',
-								maxWidth: '44rem',
-								textWrap: 'pretty',
-							})}
-						>
-							掲載 channel 以外の連絡手段は現在公開していません — route
-							欄にない経路は案内していません。
-						</p>
-					</SpecimenSheet>
+					</div>
+				)}
+			</PageSection>
+			<main id="main">
+				{/* Round-17 review (Issue #1266): the slip's last beat —
+				    the pre-send confirmations — keeps its own light
+				    section as the "done" step, one step lighter than
+				    the slip above and well above the record below. */}
+				<PageSection labelledBy="contact-postcard-heading" paired="prev">
+					<SectionHeading
+						id="contact-postcard-heading"
+						eyebrow="01 — BEFORE YOU SEND"
+						title="送る前に確認"
+						titleEn="Before you send"
+						description="宛先と書き添える内容は冒頭の受付票にまとめています。送信前に次を確認してください。"
+						variant="default"
+					/>
+					<ul
+						className={css({
+							margin: '0',
+							padding: '0',
+							listStyle: 'none',
+							display: 'grid',
+							gap: '3',
+							maxWidth: '44rem',
+						})}
+					>
+						<ContactScene
+							index="01"
+							text="書き込み先は route 欄の先頭行 — primary route の channel のみ"
+						/>
+						<ContactScene
+							index="02"
+							text={
+								<>
+									制作・修正の依頼は <TextLink href="/commission">/commission</TextLink>{' '}
+									の受付状況を確認してから
+								</>
+							}
+						/>
+						<ContactScene index="03" text="公開アカウントの一覧は /links にまとめています" />
+					</ul>
+					<p
+						className={css({
+							margin: '0',
+							marginBlockStart: '6',
+							fontFamily: 'sans',
+							fontSize: 'sm',
+							lineHeight: '1.6',
+							color: 'text.muted',
+							maxWidth: '44rem',
+							textWrap: 'pretty',
+						})}
+					>
+						掲載 channel 以外の連絡手段は現在公開していません — route
+						欄にない経路は案内していません。
+					</p>
 				</PageSection>
 				{/* Round-14 review (Issue #1266): the listing record is
 				    the page's REFERENCE field, not a third beat of the
@@ -351,7 +353,8 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 }
 
 /**
- * One fill-in field of the PREP SLIP (round-16 review, Issue #1266):
+ * One fill-in field of the reception slip's attach foot (round-16
+ * review; moved into the hero in round-17, Issue #1266):
  * the situation at field weight, what to attach beneath it on a
  * dashed rule — the row reads as a line on a form to complete,
  * not as another prose sentence. Same words the round-15 scene
@@ -429,8 +432,8 @@ function AttachField({
 
 /**
  * One ordinal row — the mono number plus the situation or check it
- * carries. Shared by the hero's pre-send checks and the guidance
- * section's attach scenarios, so both read as the same
+ * carries. Shared by the attach foot's fields and the send-check
+ * section's confirmations, so both read as the same
  * field-notes grammar without restating routes.
  */
 function ContactScene({ index, text }: { index: string; text: ReactNode }) {

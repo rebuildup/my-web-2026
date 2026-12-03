@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { css, cx } from '../../styled-system/css';
 import {
 	FieldPaper,
@@ -21,7 +22,6 @@ import {
 	bodySansMdReset,
 	ledeSansLg,
 	noteMonoSm,
-	noteSansSmBare,
 	pageTitle,
 } from '../editorial/primitives/shared-styles';
 import {
@@ -304,7 +304,12 @@ function ServicesSection() {
 									margin: '0',
 									marginBlockStart: '2',
 									fontFamily: 'heading',
-									fontSize: 'xl',
+									// Round-17 review (Issue #1266, g01): the
+									// two tracks used to read as one undifferentiated
+									// list of small items — the domain heading now
+									// takes display-adjacent weight so 「何を頼めるか」
+									// is answered by the heading before any row is read.
+									fontSize: '2xl',
 									fontWeight: '700',
 									color: 'text.default',
 								})}
@@ -349,11 +354,18 @@ function ServicesSection() {
 							>
 								{group.services.map((service) => (
 									<li key={service.title}>
+										{/* Round-17 review (Issue #1266, g01): each
+										    service is a REQUEST TYPE, not a bullet —
+										    the title takes heading weight and the
+										    covered scope prints as one spec line,
+										    so 代表的な依頼内容と対応範囲 scan before
+										    the description is read. */}
 										<div
 											className={css({
-												fontFamily: 'sans',
-												fontSize: 'md',
-												fontWeight: '600',
+												fontFamily: 'heading',
+												fontSize: 'lg',
+												fontWeight: '700',
+												lineHeight: '1.3',
 												color: 'text.default',
 											})}
 										>
@@ -366,24 +378,25 @@ function ServicesSection() {
 													marginBlockStart: '1',
 													fontFamily: 'sans',
 													fontSize: 'sm',
-													color: 'text.muted',
+													color: 'text.default',
 												})}
 											>
 												{service.description}
 											</p>
 										) : null}
 										{service.items ? (
-											<Stack
-												as="ul"
-												gap="1"
-												className={cx(listResetClassName, css({ marginBlockStart: '2' }))}
+											<p
+												className={css({
+													margin: '0',
+													marginBlockStart: '2',
+													fontFamily: 'mono',
+													fontSize: 'xs',
+													letterSpacing: '0.04em',
+													color: 'text.muted',
+												})}
 											>
-												{service.items.map((item) => (
-													<li key={item} className={css(noteSansSmBare)}>
-														{item}
-													</li>
-												))}
-											</Stack>
+												{service.items.join(' · ')}
+											</p>
 										) : null}
 									</li>
 								))}
@@ -430,8 +443,11 @@ function ProcessSection() {
 	// identical boxes — no direction, and the estimate inputs sat
 	// three sections away from the 見積もり step that consumes them.
 	// The flow is now a directional route (numbered rail + a mono
-	// route strip that reads left-to-right) and the estimate-input
-	// sheet rides BESIDE the steps, aligned with the 見積もり beat.
+	// route strip that reads left-to-right), and the estimate-input
+	// sheet sits INSIDE the rail directly beneath the 見積もり
+	// beat (round-17 review, Issue #1266) — 「何を・いつ用意するか」
+	// reads as one continuous procedure, not two columns to
+	// reconcile.
 	return (
 		// Round-3 follow-up (Issue #1266): the flow is the second
 		// half of the SAME scope→process chapter — it opens with
@@ -477,41 +493,19 @@ function ProcessSection() {
 					</span>
 				))}
 			</p>
-			{/* Round-4 follow-up (Issue #1266): the estimate sheet used
-			    to float at the TOP of a separate right column, so it
-			    read as step-zero prep instead of the 見積もり beat's
-			    own appendix. The steps list and the sheet now share
-			    ONE row grid: each step is a row of the left track and
-			    the sheet spans the rows from 見積もり (step 3) to the
-			    end, so its top edge sits at the same height as the
-			    見積もり row — 「工程の見積もりの横に揃える」 literally.
-			    Below `lg` the grid collapses to one column and the
-			    sheet keeps its DOM position after the list. */}
-			<div
-				className={css({
-					display: 'grid',
-					gridTemplateColumns: {
-						base: 'minmax(0, 1fr)',
-						lg: 'minmax(0, 7fr) minmax(0, 5fr)',
-					},
-					columnGap: '6',
-					alignItems: 'start',
-					marginBlockStart: '8',
-				})}
-			>
-				{/* Round-9 review (Issue #1266): the two lanes are now
-				    labelled at the grid's head — FLOW names the step
-				    rail, and the estimate sheet's own eyebrow carries
-				    PREP — so 「依頼者が用意するもの」 and 「その後の
-				    制作工程」 read as two sides of one procedure the
-				    eye can trace downward. At `lg` this caption is a
-				    grid item on the left track's first row, which
-				    pushes the steps down one row — the sheet's
-				    `gridRow` below is kept in sync with that. */}
+			{/* Round-17 review (Issue #1266, g01): the estimate
+			    inputs used to ride a separate right-hand column
+			    beside the 見積もり beat — positionally aligned at
+			    `lg`, but the relationship between 「工程の
+			    見積もり」 and 「用意するもの」 only became clear
+			    after reading both columns. The sheet now sits
+			    INSIDE the step list, directly beneath step 03 as
+			    its indented appendix, so 何を・いつ用意するか
+			    reads as one continuous procedure: steps 1–2 →
+			    見積もり + its inputs → steps 4–6. */}
+			<div className={css({ marginBlockStart: '8' })}>
 				<p
 					className={css({
-						gridColumn: '1',
-						minWidth: '0',
 						margin: '0',
 						fontFamily: 'mono',
 						fontSize: 'xs',
@@ -524,119 +518,107 @@ function ProcessSection() {
 				<ol
 					className={cx(
 						listResetClassName,
-						css({
-							display: { base: 'block', lg: 'contents' },
-							gridColumn: '1',
-							minWidth: '0',
-						}),
+						css({ display: 'block', minWidth: '0', marginBlockStart: '4' }),
 					)}
 				>
 					{COMMISSION_STEPS.map((step, index) => (
-						<ProcessStepRow
-							key={step.step}
-							step={step}
-							last={index === COMMISSION_STEPS.length - 1}
-						/>
+						<Fragment key={step.step}>
+							<ProcessStepRow step={step} last={index === COMMISSION_STEPS.length - 1} />
+							{step.step === 3 ? <EstimateInputsSheet /> : null}
+						</Fragment>
 					))}
 				</ol>
-				<div
-					id="commission-estimate-inputs"
-					className={css({
-						gridColumn: '1',
-						minWidth: '0',
-						marginBlockStart: { base: '6', lg: '0' },
-						// `4 / span 4` mirrors COMMISSION_STEPS plus the
-						// FLOW caption row added in the round-9 review:
-						// 見積もり is step 3 of 6 on track rows 2–7, so
-						// the sheet owns right-track rows 4–7 — its top
-						// edge still level with the 見積もり row. The
-						// literal is static because Panda extracts
-						// css() at build time; keep it in sync with
-						// the step list if the flow ever changes.
-						lg: { gridColumn: '2', gridRow: '4 / span 4' },
-					})}
-				>
-					{/* The estimate inputs ride beside the flow — the
-					    reader meets them at the 見積もり beat, not three
-					    sections later. */}
-					<FieldPaper
-						className={css({
-							display: 'flex',
-							flexDirection: 'column',
-							justifyContent: 'center',
-							gap: '3',
-							padding: { base: '5', md: '6' },
-							height: '100%',
-						})}
-					>
-						<Tape position="top-left" rotate={-6} width="56px" />
-						<p
-							className={css({
-								margin: '0',
-								fontFamily: 'mono',
-								fontSize: 'xs',
-								letterSpacing: '0.1em',
-								color: 'text.muted',
-							})}
-						>
-							PREP — STEP 03 · 見積もりに必要な情報
-						</p>
-						<h3
-							className={css({
-								margin: '0',
-								fontFamily: 'heading',
-								fontSize: 'lg',
-								fontWeight: '700',
-								color: 'text.default',
-							})}
-						>
-							見積もりに必要な情報
-						</h3>
-						<p lang="ja" className={css(bodySansMdReset)}>
-							受付再開後、依頼時に以下を伺います。開発・映像どちらの依頼にも共通の準備項目です:
-						</p>
-						<Stack as="ul" gap="2" className={listResetClassName}>
-							{COMMISSION_REQUIREMENTS.map((item) => (
-								<li key={item} className={css(bodySansMdPlain)}>
-									{item}
-								</li>
-							))}
-						</Stack>
-						<p
-							lang="ja"
-							className={css({
-								margin: '0',
-								fontFamily: 'sans',
-								fontSize: 'sm',
-								color: 'text.muted',
-							})}
-						>
-							場合によっては、追加で音源やイラスト、曲名などを伺うことがあります。
-						</p>
-						{/* Round-9 review (Issue #1266): the sheet
-						    closes the trace — what the requester
-						    prepares (PREP, this sheet) hands off to
-						    the production beats that follow 見積もり
-						    on the FLOW rail beside it. */}
-						<p
-							className={css({
-								margin: '0',
-								paddingBlockStart: '3',
-								borderBlockStartWidth: '1px',
-								borderBlockStartStyle: 'dashed',
-								borderBlockStartColor: 'border.subtle',
-								fontFamily: 'mono',
-								fontSize: 'xs',
-								letterSpacing: '0.04em',
-								color: 'text.muted',
-							})}
-						>
-							このあとの工程 → 制作開始 · レビュー・修正 · 納品
-						</p>
-					</FieldPaper>
-				</div>
 			</div>
 		</>
+	);
+}
+
+/**
+ * The estimate-inputs appendix (round-17 review, Issue #1266):
+ * mounted as an `<li>` directly after the 見積もり step row, its
+ * left edge indented to the step's TEXT column (medallion `9` +
+ * column gap `4` = `13`), so it reads as step 03's own attachment
+ * rather than a floating panel. The `id` anchor is unchanged —
+ * the step row's 「estimate inputs below」 link and any
+ * external `#commission-estimate-inputs` reference still land.
+ */
+function EstimateInputsSheet() {
+	return (
+		<li id="commission-estimate-inputs" className={css({ paddingBlock: '3' })}>
+			<div className={css({ marginInlineStart: { base: '0', sm: '13' } })}>
+				<FieldPaper
+					className={css({
+						display: 'flex',
+						flexDirection: 'column',
+						gap: '3',
+						padding: { base: '5', md: '6' },
+					})}
+				>
+					<Tape position="top-left" rotate={-6} width="56px" />
+					<p
+						className={css({
+							margin: '0',
+							fontFamily: 'mono',
+							fontSize: 'xs',
+							letterSpacing: '0.1em',
+							color: 'text.muted',
+						})}
+					>
+						PREP — STEP 03 · 見積もりに必要な情報
+					</p>
+					<h3
+						className={css({
+							margin: '0',
+							fontFamily: 'heading',
+							fontSize: 'lg',
+							fontWeight: '700',
+							color: 'text.default',
+						})}
+					>
+						見積もりに必要な情報
+					</h3>
+					<p lang="ja" className={css(bodySansMdReset)}>
+						受付再開後、依頼時に以下を伺います。開発・映像どちらの依頼にも共通の準備項目です:
+					</p>
+					<Stack as="ul" gap="2" className={listResetClassName}>
+						{COMMISSION_REQUIREMENTS.map((item) => (
+							<li key={item} className={css(bodySansMdPlain)}>
+								{item}
+							</li>
+						))}
+					</Stack>
+					<p
+						lang="ja"
+						className={css({
+							margin: '0',
+							fontFamily: 'sans',
+							fontSize: 'sm',
+							color: 'text.muted',
+						})}
+					>
+						場合によっては、追加で音源やイラスト、曲名などを伺うことがあります。
+					</p>
+					{/* The sheet closes the trace — what the requester
+					    prepares at 見積もり hands off to the production
+					    beats that follow it on the rail. */}
+					<p
+						className={css({
+							margin: '0',
+							paddingBlockStart: '3',
+							borderBlockStartWidth: '1px',
+							borderBlockStartStyle: 'dashed',
+							borderBlockStartColor: 'border.subtle',
+							fontFamily: 'mono',
+							fontSize: 'xs',
+							letterSpacing: '0.04em',
+							color: 'text.muted',
+						})}
+					>
+						このあとの工程 → STEP 04 制作開始 · STEP 05 レビュー・修正 · STEP 06 納品
+					</p>
+				</FieldPaper>
+			</div>
+		</li>
 	);
 }
 
@@ -655,12 +637,6 @@ function ProcessStepRow({
 	return (
 		<li
 			className={css({
-				// Round-4 follow-up (Issue #1266): inside the shared
-				// row grid (the `ol` goes `display: contents` at `lg`)
-				// every step claims the LEFT track only, so the
-				// estimate sheet can own the right track beside
-				// 見積もり without the steps auto-flowing around it.
-				gridColumn: '1',
 				display: 'grid',
 				gridTemplateColumns: 'auto minmax(0, 1fr)',
 				columnGap: '4',
@@ -726,12 +702,13 @@ function ProcessStepRow({
 						{step.title}
 					</span>
 					{step.step === 3 ? (
-						// Round-5 review (Issue #1266): the tie between the
-						// 見積もり beat and the inputs sheet is now a real
-						// anchor, not just a positional hint — the step
-						// names the sheet and jumps to it.
+						// Round-5 review (Issue #1266); round-17 — the
+						// sheet now sits directly beneath this step, so
+						// the tie is a real anchor AND a downward
+						// pointer: the step names the sheet and jumps
+						// to it.
 						<TextLink href="#commission-estimate-inputs" className={css(noteMonoSm)}>
-							estimate inputs listed beside →
+							estimate inputs below ↓
 						</TextLink>
 					) : null}
 				</div>

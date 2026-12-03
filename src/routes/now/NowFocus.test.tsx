@@ -66,10 +66,28 @@ describe('NowFocusGrid', () => {
 		expect(html).not.toContain('now-focus-plate');
 	});
 
-	it('renders the typographic plate when the record has no cover', () => {
+	it('renders the stage figure when a coverless record carries facts', () => {
+		// Round-17 review (Issue #1266): the no-cover slot is a drawn
+		// figure — the record's own level gauge and observed rail —
+		// not a grey text plate.
 		const html = renderToStaticMarkup(<NowFocusGrid items={[item(null)]} today={TODAY} />);
+		expect(html).toContain('now-focus-figure');
+		expect(html).toContain('STAGE GAUGE');
+		expect(html).toContain(`OBSERVED ${TODAY} → TODAY ${TODAY}`);
+		expect(html).not.toContain('<img');
+	});
+
+	it('renders the typographic plate when the record has no cover and no facts', () => {
+		const factless: CurrentProjectRecord = {
+			id: 'factless',
+			name: 'factless',
+			statusJa: '観測値のない記録。',
+		};
+		const html = renderToStaticMarkup(
+			<NowFocusGrid items={[{ record: factless, cover: null }]} today={TODAY} />,
+		);
 		expect(html).toContain('now-focus-plate');
-		expect(html).toContain('No cover published');
+		expect(html).not.toContain('now-focus-figure');
 		expect(html).not.toContain('<img');
 	});
 

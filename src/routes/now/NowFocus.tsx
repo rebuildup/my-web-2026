@@ -5,7 +5,7 @@ import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
 import { TextLink } from '../../editorial/primitives/TextLink';
 import { ARROW_FORWARD_PATH } from '../../editorial/primitives/material-symbol-paths';
 import { metaRows } from '../../home/current/CurrentProjects';
-import { SOURCE_LABELS } from '../../home/current/source';
+import { SOURCE_LABELS, WEIGHT_LEVEL_LABELS, WEIGHT_LEVEL_ORDER } from '../../home/current/source';
 import type { CurrentProjectRecord } from '../../home/current/types';
 import { PortfolioMediaFigure } from '../../portfolio/components/PortfolioMedia';
 import { NOW_FOCUS_LIMIT, type NowFocusItem, nowFocusLevelLabel } from './focus';
@@ -177,17 +177,21 @@ export function FocusMedia({
 	item,
 	eager,
 	rich = false,
+	today,
 }: {
 	item: NowFocusItem;
 	eager: boolean;
 	/**
-	 * `rich` renders the no-cover plate as a typographic exhibit —
-	 * stage label + name + the work's essence — for the slots large
-	 * enough to carry it (the lead focus record). Compact cards keep
-	 * the quiet name-only plate; their stage and essence already
-	 * print in the card body beneath it.
+	 * `rich` renders the no-cover slot as an exhibit for the slots
+	 * large enough to carry it (the lead focus record): the stage
+	 * figure when the record has facts to draw, else the
+	 * typographic plate. Compact cards keep the quiet name-only
+	 * plate; their stage and essence already print in the card body
+	 * beneath it.
 	 */
 	rich?: boolean;
+	/** The loader's base date — needed to draw the stage figure's rail. */
+	today?: string;
 }) {
 	const { record, cover } = item;
 	if (cover?.media) {
@@ -204,6 +208,13 @@ export function FocusMedia({
 				/>
 			</a>
 		);
+	}
+	// Round-17 review (Issue #1266, g04): the rich no-cover slot is a
+	// FIGURE, not a grey text plate — the stage gauge + observed rail
+	// draw what the record actually carries. Only a record with no
+	// level and no observed date falls back to the typographic plate.
+	if (rich && today && hasStageFacts(record)) {
+		return <FocusStageFigure record={record} today={today} />;
 	}
 	const levelLabel = nowFocusLevelLabel(record);
 	return (
@@ -273,89 +284,139 @@ const cardStatusClassName = /* @__PURE__ */ css({
 });
 
 /* -------------------------------------------------------------------------- */
-/* FocusVitals — the featured record's measured facts as an instrument       */
-/* ledger (round-3 review, Issue #1266): the same `metaRows` the compact     */
-/* strip folds to one line, here laid out as labelled readouts so 「何が     */
-/* どれだけ最近動いたか」 reads at a glance beside the main activity.        */
+/* FocusStageFigure — the no-cover record's structured diagram                */
+/* (round-17 review, Issue #1266, g04): a record without a published cover   */
+/* used to stop at a grey text plate — the second focus read as an empty     */
+/* box with a sentence in it. The figure slot now carries a STAGE GAUGE      */
+/* (the owner's four weight levels as a four-position instrument, the       */
+/* record's own level marked) plus an OBSERVED rail (latest fact          */
+/* observation → today), so 「いま何を作っているか」 is drawn, not typed.      */
+/* Every mark is a real record fact — the gauge positions are the fixed      */
+/* WEIGHT_LEVEL_ORDER and the rail dates are the facts' own observedOn —     */
+/* so the diagram can never claim a stage or a measurement the record        */
+/* does not carry. A record with neither a level nor an observed date        */
+/* keeps the typographic plate.                                              */
 /* -------------------------------------------------------------------------- */
 
-const vitalsClassName = /* @__PURE__ */ css({
-	margin: '0',
-	marginBlockStart: '5',
-	padding: '4',
+const figureClassName = /* @__PURE__ */ css({
+	aspectRatio: FOCUS_MEDIA_RATIO,
+	width: '100%',
+	display: 'flex',
+	flexDirection: 'column',
+	justifyContent: 'space-between',
+	gap: '4',
 	backgroundColor: 'note.stock',
+	border: '1px solid {colors.border.subtle}',
+	borderRadius: '6px',
+	padding: '6',
+	minWidth: '0',
+});
+
+/* `plateStageClassName` / `plateStatusClassName` already carry
+   `margin: '0'` — reused as-is so the figure's type matches the
+   plate it replaces. */
+const figureEyebrowClassName = plateStageClassName;
+
+const gaugeClassName = /* @__PURE__ */ css({
+	display: 'grid',
+	gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+	gap: '2',
+});
+
+const gaugeCellClassName = /* @__PURE__ */ css({
+	paddingBlock: '2',
+	paddingInline: '1',
 	borderWidth: '1px',
 	borderStyle: 'solid',
 	borderColor: 'border.subtle',
 	borderRadius: 'sm',
-	display: 'flex',
-	flexDirection: 'column',
-	gap: '2',
-	minWidth: '0',
+	textAlign: 'center',
 });
 
-const vitalsEyebrowClassName = /* @__PURE__ */ css({
+const gaugeLabelClassName = /* @__PURE__ */ css({
 	margin: '0',
-	fontFamily: 'mono',
-	fontSize: 'xs',
-	letterSpacing: '0.1em',
-	textTransform: 'uppercase',
+	fontFamily: 'sans',
+	fontSize: 'sm',
+	fontWeight: '400',
+	lineHeight: '1.4',
 	color: 'text.muted',
 });
 
-const vitalsRowClassName = /* @__PURE__ */ css({
-	display: 'flex',
-	alignItems: 'baseline',
-	gap: '3',
-	flexWrap: 'wrap',
-	paddingBlock: '1',
+const gaugeCellActiveClassName = /* @__PURE__ */ css({
+	borderColor: 'border.strong',
+	backgroundColor: 'bg.surface',
 });
 
-const vitalsLabelClassName = /* @__PURE__ */ css({
-	flexShrink: '0',
-	minWidth: '5.5rem',
+const gaugeLabelActiveClassName = /* @__PURE__ */ css({
+	fontWeight: '700',
+	color: 'text.default',
+});
+
+const railClassName = /* @__PURE__ */ css({
+	margin: '0',
 	fontFamily: 'mono',
 	fontSize: 'xs',
 	letterSpacing: '0.06em',
 	color: 'text.muted',
 });
 
-const vitalsValueClassName = /* @__PURE__ */ css({
-	fontFamily: 'sans',
-	fontSize: 'md',
-	fontWeight: '600',
-	lineHeight: '1.5',
-	color: 'text.default',
-	fontVariantNumeric: 'tabular-nums',
-	textWrap: 'pretty',
-});
+const figureCaptionClassName = plateStatusClassName;
 
-export function FocusVitals({ record, today }: { record: CurrentProjectRecord; today: string }) {
-	const rows = metaRows(record, today);
-	if (rows.length === 0) return null;
+/** The newest `observedOn` any of the record's facts carries, or null. */
+function latestObservedOn(record: CurrentProjectRecord): string | null {
+	const stamps = [
+		record.startedOn?.observedOn,
+		record.updatedOn?.observedOn,
+		record.weight?.level?.observedOn,
+		record.weight?.activity?.observedOn,
+	].filter((value): value is string => typeof value === 'string');
+	if (stamps.length === 0) return null;
+	return stamps.reduce((latest, value) => (value > latest ? value : latest));
+}
+
+/** Whether the record carries anything the stage figure can draw. */
+function hasStageFacts(record: CurrentProjectRecord): boolean {
+	return record.weight?.level !== undefined || latestObservedOn(record) !== null;
+}
+
+function FocusStageFigure({ record, today }: { record: CurrentProjectRecord; today: string }) {
+	const level = record.weight?.level?.value;
+	const observedOn = latestObservedOn(record);
 	return (
-		<div data-testid="now-focus-facts" className={vitalsClassName}>
-			<p className={vitalsEyebrowClassName}>観測値 — measured</p>
-			<dl className={css({ margin: '0', display: 'flex', flexDirection: 'column' })}>
-				{rows.map((row) => (
-					<div key={row.label} className={vitalsRowClassName}>
-						<dt className={vitalsLabelClassName}>{row.label}</dt>
-						<dd
-							className={css({
-								margin: '0',
-								display: 'flex',
-								alignItems: 'baseline',
-								gap: '2',
-								flexWrap: 'wrap',
-							})}
-						>
-							<span className={vitalsValueClassName}>{row.value}</span>
-							<span className={sourceTagClassName}>{SOURCE_LABELS[row.source]}</span>
-						</dd>
+		<figure data-testid="now-focus-figure" className={figureClassName}>
+			<div className={css({ display: 'flex', flexDirection: 'column', gap: '4' })}>
+				<p className={figureEyebrowClassName}>STAGE GAUGE — 進行段階 / weight</p>
+				{level ? (
+					<div className={gaugeClassName}>
+						{WEIGHT_LEVEL_ORDER.map((candidate) => {
+							const active = candidate === level;
+							return (
+								<div
+									key={candidate}
+									className={cx(gaugeCellClassName, active ? gaugeCellActiveClassName : undefined)}
+								>
+									<p
+										className={cx(
+											gaugeLabelClassName,
+											active ? gaugeLabelActiveClassName : undefined,
+										)}
+									>
+										{active ? '● ' : ''}
+										{WEIGHT_LEVEL_LABELS[candidate]}
+									</p>
+								</div>
+							);
+						})}
 					</div>
-				))}
-			</dl>
-		</div>
+				) : null}
+				{observedOn ? (
+					<p className={railClassName}>
+						OBSERVED {observedOn} → TODAY {today}
+					</p>
+				) : null}
+			</div>
+			<figcaption className={figureCaptionClassName}>{record.statusJa}</figcaption>
+		</figure>
 	);
 }
 
@@ -397,8 +458,11 @@ function FocusFeature({ item, today }: { item: NowFocusItem; today: string }) {
 				<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>
 					{/* Round-9 review (Issue #1266): `rich` — a record
 					    without a public image gets the typographic
-					    plate (stage + essence), not an empty frame. */}
-					<FocusMedia item={item} eager rich />
+					    plate (stage + essence), not an empty frame.
+					    Round-17: the plate is now the stage figure —
+					    the record's own level gauge and observed rail
+					    drawn as a diagram. */}
+					<FocusMedia item={item} eager rich today={today} />
 				</GridItem>
 				<GridItem span={{ base: 12, lg: 5 }} className={css({ minWidth: '0' })}>
 					<Stack gap="3" className={css({ minWidth: '0' })}>
@@ -410,15 +474,21 @@ function FocusFeature({ item, today }: { item: NowFocusItem; today: string }) {
 							) : null}
 							<h3 className={featureNameClassName}>{record.name}</h3>
 						</div>
-						{/* The essence prints ONCE: inside the rich
-						    plate when there is no cover, here when a
-						    cover figure carries the media slot. */}
+						{/* The essence prints ONCE: inside the figure's
+						    caption or the fallback plate when there is no
+						    cover, here when a cover figure carries the
+						    media slot. */}
 						{cover?.media ? (
 							<p lang="ja" className={cardStatusClassName}>
 								{record.statusJa}
 							</p>
 						) : null}
-						<FocusVitals record={record} today={today} />
+						{/* Round-17 review (Issue #1266, g04): the dates and
+						    counts are ANNOTATIONS for reading the figure,
+						    not a second protagonist — the compact facts
+						    strip replaces the instrument ledger so they
+						    sit one step below the name and the diagram. */}
+						<FocusFacts record={record} today={today} />
 						<div className={linkRowClassName}>
 							{record.link ? (
 								<TextLink href={record.link.href} variant="standalone">

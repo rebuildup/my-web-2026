@@ -1,5 +1,5 @@
 import { css } from '../../styled-system/css';
-import { ContourField, FigStamp, SpecimenSheet, StampMark, Tape } from '../editorial/field-notes';
+import { FigStamp, MarginSketch, SpecimenSheet, StampMark, Tape } from '../editorial/field-notes';
 import { Badge } from '../editorial/primitives/Badge';
 import { Button } from '../editorial/primitives/Button';
 import { Container } from '../editorial/primitives/Container';
@@ -193,11 +193,17 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 			<main id="main">
 				<PageSection rhythm="hero" hero="statement" labelledBy="dotfiles-hero-title">
 					{/* Issue #1266 wave 4 — the archived specimen's entry:
-					    contour lines survey the sheet, tape pins the
-					    corner, and the ARCHIVED stamp marks the catalogued
-					    artifact the page documents. */}
+					    tape pins the corner, and the ARCHIVED stamp marks
+					    the catalogued artifact the page documents.
+					    Round-17 review (Issue #1266): `ContourField`
+					    drew its rings across the WHOLE sheet, crossing
+					    the English body column and the directory card's
+					    numeric column — `MarginSketch` reroutes the same
+					    surveyor's traverse through the outer gutters
+					    only (xl and up, where the margins can hold it),
+					    the same fix `/activity` already carries. */}
 					<div className={css({ position: 'relative' })}>
-						<ContourField />
+						<MarginSketch />
 						<Tape position="top-right" rotate={5} width="72px" />
 						<span className={css(noteMonoSm)}>
 							FIELD LOG — CH.00 · /projects/dotfiles · archived specimen{' '}

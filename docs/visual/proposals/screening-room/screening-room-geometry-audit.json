@@ -5,33 +5,8 @@
     "parts": [],
     "culprits": [
       {
-        "selector": "span.pos_absolute.inset-y_0",
-        "overRight": 0,
-        "overLeft": 13
-      },
-      {
-        "selector": "span.pos_absolute.inset-y_0",
-        "overRight": 0,
-        "overLeft": 13
-      },
-      {
-        "selector": "span.pos_absolute.inset-y_0",
-        "overRight": 0,
-        "overLeft": 13
-      },
-      {
-        "selector": "span.pos_absolute.inset-y_0",
-        "overRight": 0,
-        "overLeft": 13
-      },
-      {
-        "selector": "span.pos_absolute.inset-y_0",
-        "overRight": 0,
-        "overLeft": 13
-      },
-      {
         "selector": "img.pos_absolute.left_0",
-        "overRight": 274,
+        "overRight": 214,
         "overLeft": 0
       }
     ],
@@ -60,7 +35,7 @@
       },
       {
         "selector": "div.pos_relative.w_100%",
-        "scrollWidth": 576,
+        "scrollWidth": 480,
         "clientWidth": 96,
         "scrollHeight": 104,
         "clientHeight": 104
@@ -75,7 +50,7 @@
       {
         "selector": "span.pos_absolute.inset-y_0",
         "overRight": 0,
-        "overLeft": 74
+        "overLeft": 158
       },
       {
         "selector": "img.pos_absolute.left_0",
@@ -102,17 +77,17 @@
       {
         "selector": "span.pos_absolute.inset-y_0",
         "overRight": 0,
-        "overLeft": 189
+        "overLeft": 197
       },
       {
         "selector": "span.pos_absolute.inset-y_0",
         "overRight": 0,
-        "overLeft": 189
+        "overLeft": 197
       },
       {
         "selector": "span.pos_absolute.inset-y_0",
         "overRight": 0,
-        "overLeft": 189
+        "overLeft": 197
       }
     ],
     "clippedCount": 0,
@@ -237,26 +212,26 @@
       },
       {
         "selector": "pre.m_0.ff_mono",
-        "overRight": 898,
+        "overRight": 551,
         "overLeft": 0
       },
       {
         "selector": "code",
-        "overRight": 898,
+        "overRight": 551,
         "overLeft": 0
       },
       {
         "selector": "pre.m_0.ff_mono",
-        "overRight": 898,
+        "overRight": 551,
         "overLeft": 0
       },
       {
         "selector": "code",
-        "overRight": 898,
+        "overRight": 551,
         "overLeft": 0
       }
     ],
-    "clippedCount": 5,
+    "clippedCount": 3,
     "clipped": [
       {
         "selector": "section.ov-x_auto.ovs-bx_contain",
@@ -268,30 +243,16 @@
       {
         "selector": "section.ov-x_auto.ovs-bx_contain",
         "scrollWidth": 1767,
-        "clientWidth": 613,
+        "clientWidth": 960,
         "scrollHeight": 116,
         "clientHeight": 116
       },
       {
         "selector": "section.ov-x_auto.ovs-bx_contain",
-        "scrollWidth": 700,
-        "clientWidth": 613,
-        "scrollHeight": 326,
-        "clientHeight": 326
-      },
-      {
-        "selector": "section.ov-x_auto.ovs-bx_contain",
         "scrollWidth": 1767,
-        "clientWidth": 613,
+        "clientWidth": 960,
         "scrollHeight": 74,
         "clientHeight": 74
-      },
-      {
-        "selector": "section.ov-x_auto.ovs-bx_contain",
-        "scrollWidth": 700,
-        "clientWidth": 613,
-        "scrollHeight": 326,
-        "clientHeight": 326
       }
     ]
   },
@@ -497,7 +458,7 @@
       },
       {
         "selector": "img.pos_absolute.left_0",
-        "overRight": 274,
+        "overRight": 214,
         "overLeft": 0
       }
     ],
@@ -540,7 +501,7 @@
       },
       {
         "selector": "div.pos_relative.w_100%",
-        "scrollWidth": 576,
+        "scrollWidth": 480,
         "clientWidth": 96,
         "scrollHeight": 104,
         "clientHeight": 104
@@ -600,7 +561,7 @@
       {
         "selector": "span.pos_absolute.inset-y_0",
         "overRight": 0,
-        "overLeft": 23
+        "overLeft": 25
       },
       {
         "selector": "img.pos_absolute.left_0",
@@ -634,17 +595,17 @@
       {
         "selector": "span.pos_absolute.inset-y_0",
         "overRight": 0,
-        "overLeft": 36
+        "overLeft": 38
       },
       {
         "selector": "span.pos_absolute.inset-y_0",
         "overRight": 0,
-        "overLeft": 36
+        "overLeft": 38
       },
       {
         "selector": "span.pos_absolute.inset-y_0",
         "overRight": 0,
-        "overLeft": 36
+        "overLeft": 38
       }
     ],
     "clippedCount": 0,

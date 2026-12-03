@@ -161,7 +161,7 @@ const leadPlateClassName = css({
 const leadPlateNameClassName = css({
 	margin: '0',
 	fontFamily: 'heading',
-	fontSize: '2xl',
+	fontSize: '3xl',
 	fontWeight: '700',
 	lineHeight: '1.2',
 	letterSpacing: '-0.01em',
@@ -171,9 +171,9 @@ const leadPlateNameClassName = css({
 const leadTitleClassName = css({
 	margin: '0',
 	fontFamily: 'heading',
-	fontSize: { base: 'xl', lg: '2xl' },
+	fontSize: { base: 'xl', lg: '3xl' },
 	fontWeight: '700',
-	lineHeight: '1.25',
+	lineHeight: '1.2',
 	letterSpacing: '-0.01em',
 	color: 'text.default',
 });
@@ -391,11 +391,15 @@ function LeadWork({ work }: { readonly work: ActivityHighlightWork }) {
 				</div>
 			)}
 			{work.periodLabel ? <p className={workEyebrowClassName}>{work.periodLabel}</p> : null}
-			<h4 className={leadTitleClassName}>
+			{/* Issue #1266 round-16 (g01) — the lead work is a direct
+			    child of the highlights `h2`, so it is an `h3`, not the
+			    `h4` the nested selection cards use: the heading order
+			    must not skip a level. */}
+			<h3 className={leadTitleClassName}>
 				<a href={work.href} className={linkClassName}>
 					{work.title}
 				</a>
-			</h4>
+			</h3>
 			{work.summary ? <p className={workSummaryClassName}>{work.summary}</p> : null}
 			<a href={work.href} className={quietLinkClassName}>
 				case study
@@ -479,12 +483,17 @@ export function ActivityHighlightsView({
 			data-testid="activity-highlights"
 		>
 			{lead ? (
+				/* Issue #1266 round-16 (g01) — the lead work now takes
+				   TWO THIRDS of the band and the summary panel one
+				   third: the representative image is unambiguously the
+				   protagonist and the observation counts / repo totals
+				   read as the aside they are (補助情報). */
 				<Grid template="12" gap="6" columnGap={{ base: '4', lg: '10' }}>
-					<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>
+					<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
 						<LeadWork work={lead} />
 					</GridItem>
 					<GridItem
-						span={{ base: 12, lg: 5 }}
+						span={{ base: 12, lg: 4 }}
 						className={css({ minWidth: '0', alignSelf: 'start' })}
 					>
 						<SummaryPanel highlights={highlights} />
@@ -492,23 +501,28 @@ export function ActivityHighlightsView({
 				</Grid>
 			) : (
 				<Grid template="12" gap="6" columnGap={{ base: '4', lg: '10' }}>
-					<GridItem span={{ base: 12, lg: 5 }} className={css({ minWidth: '0' })}>
+					<GridItem span={{ base: 12, lg: 4 }} className={css({ minWidth: '0' })}>
 						<SummaryPanel highlights={highlights} />
 					</GridItem>
-					<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>
+					<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
 						<MeasuresBlock highlights={highlights} />
 					</GridItem>
 				</Grid>
 			)}
 			{lead ? (
+				/* Issue #1266 round-16 (g01) — the per-repo measure
+				   list (リポジトリ一覧) drops to the narrow track and
+				   the remaining selection takes the wide one: the
+				   works stay the subject, the counts stay the
+				   footnote. */
 				<Grid template="12" gap="6" columnGap={{ base: '4', lg: '10' }}>
 					<GridItem
-						span={{ base: 12, lg: 5 }}
+						span={{ base: 12, lg: 4 }}
 						className={css({ minWidth: '0', alignSelf: 'start' })}
 					>
 						<MeasuresBlock highlights={highlights} />
 					</GridItem>
-					<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>
+					<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
 						<WorksBlock works={rest} />
 					</GridItem>
 				</Grid>

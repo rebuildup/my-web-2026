@@ -93,6 +93,15 @@ const titleClassName = css({
 	color: 'text.default',
 });
 
+/* Issue #1266 round-16 (g01) — an entry that carries a recorded
+   cover is one of the archive's REPRESENTATIVE items (the source
+   published media for it), so its title takes the heavier weight:
+   the eye can find the milestones — the covered works — without
+   reading every row. Rows without media keep the quiet weight. */
+const coveredTitleClassName = css({
+	fontWeight: '700',
+});
+
 /**
  * Issue #1319 — a release item's subject IS a repository id
  * (`owner/name`), so it prints in the mono face the platform uses
@@ -164,6 +173,31 @@ const monthLabelClassName = css({
 	fontSize: 'xs',
 	letterSpacing: '0.08em',
 	color: 'text.muted',
+});
+
+/* Issue #1266 round-16 (g01) — the month break now carries a
+   density mark: a hairline track the month's share of the
+   archive's busiest month fills. The shape of the accumulation —
+   which months were busy, which were quiet — reads off the marks
+   BEFORE any row is read. `aria-hidden`: the count text beside it
+   already states the same number. */
+const monthDensityTrackClassName = css({
+	flex: '1 1 auto',
+	minWidth: '6',
+	height: '2',
+	borderRadius: 'full',
+	backgroundColor: 'bg.subtle',
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.subtle',
+	overflow: 'hidden',
+	alignSelf: 'center',
+});
+
+const monthDensityFillClassName = css({
+	display: 'block',
+	height: '100%',
+	backgroundColor: 'border.strong',
 });
 
 /** The kind wayfinding strip above the groups (Issue #1297). */
@@ -364,7 +398,11 @@ function TimelineItemRow({ item }: { readonly item: ActivityTimelineItem }) {
 					{item.href ? (
 						<a
 							href={item.href}
-							className={cx(linkClassName, item.kind === 'release' ? repoIdClassName : undefined)}
+							className={cx(
+								linkClassName,
+								item.kind === 'release' ? repoIdClassName : undefined,
+								item.cover ? coveredTitleClassName : undefined,
+							)}
 							{...(isInternalHref(item.href)
 								? {}
 								: { rel: 'noopener noreferrer', target: '_blank' })}
@@ -373,7 +411,11 @@ function TimelineItemRow({ item }: { readonly item: ActivityTimelineItem }) {
 						</a>
 					) : (
 						<span
-							className={cx(titleClassName, item.kind === 'release' ? repoIdClassName : undefined)}
+							className={cx(
+								titleClassName,
+								item.kind === 'release' ? repoIdClassName : undefined,
+								item.cover ? coveredTitleClassName : undefined,
+							)}
 						>
 							{item.title}
 						</span>
@@ -541,6 +583,17 @@ export function ActivityTimelineView({ timeline }: ActivityTimelineProps) {
 	}
 	const noSourceOk =
 		timeline.sources.length > 0 && timeline.sources.every((s) => s.status !== 'ok');
+	const yearGroups = groupByYearMonth(timeline.items);
+	/* Issue #1266 round-16 (g01) — the density marks compare across
+	   the WHOLE archive: the busiest month anywhere sets the scale,
+	   so a heavy month in 2025 and a heavy month in 2026 fill the
+	   same share of the track. */
+	let monthPeak = 0;
+	for (const year of yearGroups) {
+		for (const month of year.months) {
+			if (month.items.length > monthPeak) monthPeak = month.items.length;
+		}
+	}
 	return (
 		<div
 			className={css({ display: 'flex', flexDirection: 'column', gap: '6' })}
@@ -585,7 +638,7 @@ export function ActivityTimelineView({ timeline }: ActivityTimelineProps) {
 							</span>
 						}
 					>
-						{groupByYearMonth(timeline.items).map((year) => (
+						{yearGroups.map((year) => (
 							<div key={year.year}>
 								<h3 className={yearHeadingClassName}>
 									<span>{year.year}</span>
@@ -605,6 +658,22 @@ export function ActivityTimelineView({ timeline }: ActivityTimelineProps) {
 										<h4 className={monthLabelClassName}>
 											<span>{monthLabel(month.month)}</span>
 											<span className={yearCountClassName}>{`${month.items.length} 件`}</span>
+											{/* The month's density mark — how
+											    busy this stretch of the archive
+											    was, at a glance. Decorative:
+											    the 件 count states the number. */}
+											<span aria-hidden="true" className={monthDensityTrackClassName}>
+												<span
+													className={monthDensityFillClassName}
+													style={{
+														width: `${
+															monthPeak > 0
+																? Math.max(6, Math.round((month.items.length / monthPeak) * 100))
+																: 0
+														}%`,
+													}}
+												/>
+											</span>
 										</h4>
 										<ul className={css({ margin: '0', padding: '0', listStyle: 'none' })}>
 											{month.items.map((item) => (

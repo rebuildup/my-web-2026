@@ -22,7 +22,7 @@ import {
 	pageTitleFlush,
 	vStackGap1,
 } from '../../editorial/primitives/shared-styles';
-import { CueTag, FilmFramePlate } from '../../editorial/screening';
+import { CueTag, FilmFramePlate, TimecodeChip } from '../../editorial/screening';
 import { CodeBlock, DataTable, type TableRow } from '../../editorial/table-code';
 import { BIOME_SETTINGS_COLUMNS } from './biome-settings-table';
 import type { StackItemView, StackPageData, StackSectionView } from './resolve';
@@ -152,6 +152,25 @@ function StackAtlas({ sections }: { readonly sections: readonly StackSectionView
 }
 
 export function StackPage({ data }: { data: StackPageData }) {
+	/* Issue #1266 round-16 (g05) — the hero's two routes order the
+	   whole page: serve-path chapters, then ship-path chapters,
+	   then the off-route record. The atlas, the section index and
+	   the chapter numbers all read THIS order, so the map, the
+	   spy strip and the page can never disagree. */
+	const sections = orderStackSections(data.sections);
+	/* Each act's chapter-number span, for the divider bands. */
+	const actRanges = new Map<'serve' | 'ship' | 'record', string>();
+	for (const act of ['serve', 'ship', 'record'] as const) {
+		const indexes = sections
+			.map((section, index) => (sectionLane(section.id) === act ? index : -1))
+			.filter((index) => index >= 0);
+		if (indexes.length > 0) {
+			actRanges.set(
+				act,
+				`${String(indexes[0] + 1).padStart(2, '0')}–${String(indexes[indexes.length - 1] + 1).padStart(2, '0')}`,
+			);
+		}
+	}
 	return (
 		<>
 			<SkipLink />
@@ -161,7 +180,7 @@ export function StackPage({ data }: { data: StackPageData }) {
 			    as `/about` (Issue #1296), shared through
 			    `editorial/nav/SectionSpy`. */}
 			<SectionSpy
-				items={data.sections}
+				items={sections}
 				idKey="id"
 				labelKey="titleEn"
 				idPrefix="stack-section-"
@@ -258,14 +277,31 @@ export function StackPage({ data }: { data: StackPageData }) {
 					    through the gate: a film-frame plate with its
 					    own timecode (Issue #1266 design expansion). */}
 					<FilmFramePlate timecodeSeed={35} className={css({ padding: '6' })}>
-						<StackAtlas sections={data.sections} />
+						<StackAtlas sections={sections} />
 					</FilmFramePlate>
 				</Container>
 			</PageSection>
 			<main id="main">
-				{data.sections.map((section, index) => (
-					<StackSectionBlock key={section.id} section={section} index={index + 1} />
-				))}
+				{sections.map((section, index) => {
+					/* Issue #1266 round-16 (g05) — an inverse act band
+					   opens each route: the page literally performs the
+					   two-path structure the hero drew. */
+					const lane = sectionLane(section.id);
+					const prevLane = index > 0 ? sectionLane(sections[index - 1].id) : null;
+					const startsAct = lane !== prevLane;
+					return (
+						<Fragment key={section.id}>
+							{startsAct ? (
+								<RouteActBand
+									act={lane}
+									chapterRange={actRanges.get(lane) ?? ''}
+									timecodeSeed={70 + ['serve', 'ship', 'record'].indexOf(lane)}
+								/>
+							) : null}
+							<StackSectionBlock section={section} index={index + 1} />
+						</Fragment>
+					);
+				})}
 				{/* Issue #1297 — the closing band: the reference list ends
 				    with a next step (contact / the repository itself)
 				    instead of dead-ending at the last item. */}
@@ -810,7 +846,10 @@ function MasterFlowDiagram() {
 							{ href: '#stack-section-runtime', label: '01 Runtime' },
 							{ href: '#stack-section-data', label: '02 Data' },
 							{ href: '#stack-section-styling', label: '03 Styling' },
-							{ href: '#stack-section-component-integration', label: '07 Component integration' },
+							// Issue #1266 round-16 (g05) — the contract→screen
+							// example is a SERVE chapter, so it joins Act 01
+							// as 04 instead of trailing the ship chapters.
+							{ href: '#stack-section-component-integration', label: '04 Component integration' },
 						]}
 					>
 						<div
@@ -852,9 +891,9 @@ function MasterFlowDiagram() {
 						tag="Ship"
 						label="変更が検証され本番に届く経路"
 						chapterRefs={[
-							{ href: '#stack-section-quality', label: '04 Quality' },
-							{ href: '#stack-section-biome', label: '05 Biome' },
-							{ href: '#stack-section-delivery', label: '06 Delivery' },
+							{ href: '#stack-section-quality', label: '05 Quality' },
+							{ href: '#stack-section-biome', label: '06 Biome' },
+							{ href: '#stack-section-delivery', label: '07 Delivery' },
 						]}
 					>
 						<div
@@ -1864,6 +1903,125 @@ const SECTION_ROUTE: Readonly<
 		note: '採用しなかった判断 — どちらの経路にも乗らない記録',
 	},
 };
+
+/**
+ * The page's chapter order (Issue #1266 round-16, g05).
+ *
+ * The round-16 review asked the hero's TWO routes to structure the
+ * WHOLE page, not only the opening plate: the serve-path chapters
+ * (request branching → storage handoff → the contract-to-screen
+ * example) now run as Act 01, the ship-path chapters (the quality
+ * gates → delivery) as Act 02, and the off-route record last.
+ * `stack.ts` keeps its committed data order untouched — this is a
+ * presentation projection, and any section id not listed here is
+ * appended in data order so a later addition can never vanish.
+ */
+const SECTION_DISPLAY_ORDER: readonly string[] = [
+	'runtime',
+	'data',
+	'styling',
+	'component-integration',
+	'quality',
+	'biome',
+	'delivery',
+	'exploration',
+];
+
+function orderStackSections(sections: readonly StackSectionView[]): readonly StackSectionView[] {
+	const byId = new Map(sections.map((section) => [section.id, section]));
+	const ordered: StackSectionView[] = [];
+	const seen = new Set<string>();
+	for (const id of SECTION_DISPLAY_ORDER) {
+		const section = byId.get(id);
+		if (section !== undefined) {
+			ordered.push(section);
+			seen.add(id);
+		}
+	}
+	for (const section of sections) {
+		if (!seen.has(section.id)) ordered.push(section);
+	}
+	return ordered;
+}
+
+/** The lane a chapter belongs to — `record` when it has no route entry. */
+function sectionLane(sectionId: string): 'serve' | 'ship' | 'record' {
+	return SECTION_ROUTE[sectionId]?.lane ?? 'record';
+}
+
+/**
+ * The act-divider bands between the page's two routes (Issue #1266
+ * round-16, g05). Each band is an inverse strip naming which of the
+ * hero's two paths the following chapters detail — the page now
+ * reads as the route map it opened with: Act 01 serve, Act 02 ship,
+ * Act 03 the off-route record.
+ */
+const ROUTE_ACT_COPY: Readonly<
+	Record<'serve' | 'ship' | 'record', { eyebrow: string; title: string; note: string }>
+> = {
+	serve: {
+		eyebrow: 'ACT 01 — SERVE PATH',
+		title: 'リクエストの配信経路',
+		note: 'Request → Worker → Pages · API · Data — この経路上の判断を各章が詳しく見る',
+	},
+	ship: {
+		eyebrow: 'ACT 02 — SHIP PATH',
+		title: '変更の検証と本番配信',
+		note: 'Change → Verify → Build → Ship — 工程の進行を各章が詳しく見る',
+	},
+	record: {
+		eyebrow: 'ACT 03 — OFF-ROUTE RECORD',
+		title: '採用しなかった判断',
+		note: 'どちらの経路にも乗らない記録 — 探索して見送った案',
+	},
+};
+
+function RouteActBand({
+	act,
+	chapterRange,
+	timecodeSeed,
+}: {
+	act: 'serve' | 'ship' | 'record';
+	/** `"01–04"` — the display-number span the act covers. */
+	chapterRange: string;
+	timecodeSeed: number;
+}) {
+	const copy = ROUTE_ACT_COPY[act];
+	return (
+		<PageSection tone="inverse" rhythm="compact" label={`${copy.eyebrow} — ${copy.title}`}>
+			<Stack gap="3">
+				<p
+					className={css({
+						...noteMonoSm,
+						margin: '0',
+						display: 'flex',
+						alignItems: 'baseline',
+						flexWrap: 'wrap',
+						gap: '3',
+					})}
+				>
+					<span>{copy.eyebrow}</span>
+					<span aria-hidden="true">·</span>
+					<span>chapters {chapterRange}</span>
+					<TimecodeChip seed={timecodeSeed} />
+				</p>
+				<p
+					className={css({
+						margin: '0',
+						fontFamily: 'heading',
+						fontSize: { base: 'xl', lg: '2xl' },
+						fontWeight: '700',
+						letterSpacing: '-0.01em',
+						color: 'text.default',
+					})}
+				>
+					{copy.title}
+				</p>
+				<p className={css({ ...noteMonoSm, margin: '0' })}>{copy.note}</p>
+			</Stack>
+		</PageSection>
+	);
+}
 
 /**
  * Chapter spec groups (Issue #1266 round-13, g05).

@@ -34,15 +34,44 @@ Proposal J `screening-room` (試写室 / cinema screening room) — Issue
   `/tools/<slug>` embed shells intentionally carry no chrome
   (Issue #911 owner decision).
 - `/about` — `ScreeningAttractBand` ("Lobby") + `GrainOverlay` +
-  `SceneBreak scene={1} label="Programme"`.
-- `/now`, `/stack`, `/activity`, `/keyboard`, `/links`, `/contact`,
-  `/design-system`, `/projects/dotfiles` — `ScreeningAttractBand`
-  (area-named legends) + `GrainOverlay`; page bodies unchanged.
-- Shared kit: `src/editorial/screening/{film,chrome,projectorist,index}.ts(x)`
+  `SceneBreak scene={1} label="Programme"`; body chapters carry act
+  cues and a 2-column experience showcase (`AboutPage`/`SkillsList`).
+- `/now` — `LeaderCountdown` hero mark, `CueTag` focus labels,
+  `PerforationRails` on focus grid + `FocusMedia`, `SceneBreak`s
+  between named/observed/closing sections.
+- `/stack` — "Projection booth" cue hero, `StackAtlas` inside
+  `FilmFramePlate`, per-section cue tags, `SPEC nn` mono lines,
+  `RequestFlowDiagram` opening the runtime chapter, wide `CodeBlock`
+  for sample comparisons.
+- `/activity` — "Screening log"/"Showtimes ledger" cues, highlights
+  between rails, per-year `TimecodeChip` in the timeline.
+- `/keyboard` — poster diagram and live booth console inside
+  `FilmFramePlate`s, "Booth poster"/"Booth" cues.
+- `/links` — site group as `SiteEntranceList` (numbered display rows),
+  external groups as `ExternalAccountIndex` dense rows between rails,
+  `MarqueeWord` "Fin" + `LeaderCountdown` close.
+- `/contact` — "Box office" cue, `BoxOfficeTicket` panel making the
+  single GitHub channel the first-view protagonist, channel list
+  between rails.
+- `/commission` — "Private screening" attract band + status Panel in
+  hero (protagonist), services/process/requirements/contact/software
+  sections with cue tags and `PerforationRails`, 3×2 software grid.
+- `/design-system` — ten cue tags (one per spec section — the cue
+  sheet) + `GrainOverlay`.
+- `/projects/dotfiles` — "Print"/"Excerpt"/"Related"/"Boundary"/
+  "Provenance" cues, README `Disclosure` inside `FilmFramePlate`.
+- `/tools` — preview-room cues, available/planned shelves between
+  rails; reactions band aligned to content width.
+- `/portfolio/$slug` — `ScreeningAttractBand` + per-body-section cues,
+  `SECTION_TONES`, evidence screen (first non-cover media) + 2-col
+  16/9 crops, "End notes"/"Next screening".
+- Shared kit: `src/editorial/screening/{film,chrome,projectorist,programme,index}.ts(x)`
   — `FilmPerforation`, `FilmFrame`, `TimecodeChip`/`screeningTimecode`,
   `SceneBreak`, `GrainOverlay`, `ScreeningMasthead`,
   `ScreeningPageHeader`, `ScreeningAttractBand`, `ScreeningLegend`,
-  `Projectorist` (exported; no current surface mounts it).
+  `CueTag`, `LeaderCountdown`, `PerforationRails`, `FilmFramePlate`,
+  `MarqueeWord`, `CreditLine`, `Projectorist` (exported; no current
+  surface mounts it).
 
 ## Audit JSONs (committed, this directory)
 
@@ -78,6 +107,7 @@ pass — J already PASSed at round 4):
 | 2 | `vision-review/round-2/` + `sheets/` | FIX (residuals) |
 | 3 | `vision-review/round-3/` + `sheets/` | desktop PASS, mobile FIX |
 | 4 | `vision-review/round-4/` + `sheets/` | **PASS on all sheets** |
+| design-r1 | `vision-review/design-round-1/` + `sheets/` | Full-page design-quality review (goal §12): **FIX on all 5 sheets** — THIN `/commission` `/contact` `/links` `/portfolio/$slug` `/stack`; fixed in `42486f43`, round-2 re-review pending quota. |
 
 Each round dir holds per-sheet verdict markdown
 (`j-desktop-light-firstviews.md`, `j-desktop-dark-firstviews.md`,

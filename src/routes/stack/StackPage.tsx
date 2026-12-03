@@ -479,6 +479,13 @@ function StackSectionBlock({
 		section.id === 'biome'
 			? section.items.find((item) => item.samples !== undefined && item.samples.length > 0)
 			: undefined;
+	// Round-13 review (Issue #1266): the biome.json settings table
+	// leaves its own ledger row and mounts inside the chapter's
+	// protagonist plate as the diff's annotation — the config values
+	// read AS the explanation of the before/after, not as a separate
+	// exhibit three rows down.
+	const biomeConfigItem =
+		section.id === 'biome' ? section.items.find((item) => item.id === 'biome-config') : undefined;
 	const relation = CHAPTER_RELATIONS[section.id];
 	// Round-12 review (Issue #1266): the runtime and data chapters
 	// mount their own chapter-zoomed plates again (`DispatchPlate`
@@ -512,8 +519,10 @@ function StackSectionBlock({
 			{section.id === 'runtime' ? <DispatchPlate /> : null}
 			{section.id === 'data' ? <BindingMapPlate /> : null}
 			{section.id === 'quality' ? <GateTimeline /> : null}
-			{biomeSampleItem ? <BiomeComparisonPlate item={biomeSampleItem} /> : null}
-			{section.id === 'delivery' ? <DeliveryFlow /> : null}
+			{biomeSampleItem ? (
+				<BiomeComparisonPlate item={biomeSampleItem} configItem={biomeConfigItem} />
+			) : null}
+			{section.id === 'delivery' ? <DeliveryFlow items={section.items} /> : null}
 			{showRelation ? <ChapterRelation eyebrow={relation.eyebrow} steps={relation.steps} /> : null}
 			{/* Issue #1266 wave 4 — each category is a kit envelope:
 			    the items mount on a `SpecimenSheet` with the category's
@@ -539,6 +548,7 @@ function StackSectionBlock({
 							pipeline={pipeline}
 							ledger={!pipeline && MIRROR_SECTIONS.has(section.id) && itemIndex % 2 === 1}
 							chapterPlate={biomeSampleItem?.id === item.id}
+							suppressSettings={biomeConfigItem?.id === item.id}
 							last={itemIndex === section.items.length - 1}
 						/>
 					))}
@@ -1069,33 +1079,42 @@ function GateTimeline() {
  * 採用理由 and evidence links directly beneath — the reason and
  * the reference sit next to the comparison they explain.
  */
-function BiomeComparisonPlate({ item }: { item: StackItemView }) {
+function BiomeComparisonPlate({
+	item,
+	configItem,
+}: {
+	item: StackItemView;
+	configItem: StackItemView | undefined;
+}) {
 	return (
-		<div
-			className={css({
-				marginBlockStart: '8',
-				padding: { base: '5', md: '6' },
-				backgroundColor: 'note.stock',
-				borderWidth: '1px',
-				borderStyle: 'solid',
-				borderColor: 'border.subtle',
-				borderRadius: 'sm',
-			})}
-		>
-			<p
-				className={css({
-					margin: '0',
-					marginBlockEnd: '4',
-					fontFamily: 'mono',
-					fontSize: 'xs',
-					letterSpacing: '0.1em',
-					textTransform: 'uppercase',
-					color: 'text.muted',
-				})}
-			>
-				EXHIBIT — SAME INPUT, BEFORE / AFTER
-			</p>
+		<div className={chapterPlateClassName}>
+			<p className={chapterPlateEyebrowClassName}>EXHIBIT — SAME INPUT, BEFORE / AFTER</p>
 			<ItemSamples item={item} />
+			{/* Round-13 review (Issue #1266): the biome.json settings
+			    are the diff's ANNOTATION, not a separate exhibit — the
+			    config values that produced this output mount directly
+			    under the comparison they explain, one hairline down.
+			    The ledger row suppresses its own copy (`suppressSettings`)
+			    so the table renders exactly once. */}
+			{configItem !== undefined && configItem.settings !== undefined ? (
+				<div
+					className={css({
+						marginBlockStart: '6',
+						paddingBlockStart: '4',
+						borderBlockStartWidth: '1px',
+						borderBlockStartStyle: 'solid',
+						borderBlockStartColor: 'border.subtle',
+						display: 'grid',
+						gap: '3',
+						minWidth: '0',
+					})}
+				>
+					<p className={chapterPlateEyebrowClassName}>
+						ANNOTATION — 差分を規定する設定値 / biome.json
+					</p>
+					<ItemSettings item={configItem} />
+				</div>
+			) : null}
 		</div>
 	);
 }
@@ -1227,35 +1246,80 @@ function BindingMapPlate() {
 
 /**
  * DeliveryFlow — the delivery chapter's protagonist (round-12
- * review, Issue #1266): the 工程図 the chapter name promises —
- * the quality gates a change must pass, then the delivery path to
- * production, drawn as TWO labelled lanes joined by a gate→deploy
- * connector. Distinct from `GateTimeline` (which is the quality
- * chapter's time axis) and from the retired boxed-node chain:
- * every node carries its stage number, so the ORDER is the figure.
+ * review, Issue #1266; annotated round-13). The 工程図 the chapter
+ * name promises, now the chapter's MAIN surface: two labelled lanes
+ * (gates → delivery) drawn as a numbered survey rail, and every
+ * step that a committed item explains carries that item's 採用理由
+ * and 根拠リンク directly beneath its node — the technical decision
+ * is readable at the step it belongs to, not three ledger rows
+ * later. `itemIds` names the section items each step annotates;
+ * the ledger below remains the full record (responsibility text,
+ * versions, every evidence link).
  */
-const DELIVERY_LANES = [
+interface DeliveryStep {
+	readonly label: string;
+	readonly note: string;
+	/** Section item ids whose 採用理由 / 根拠リンク annotate this step. */
+	readonly itemIds: readonly string[];
+}
+
+interface DeliveryLane {
+	readonly label: string;
+	readonly steps: readonly DeliveryStep[];
+}
+
+const DELIVERY_LANES: readonly DeliveryLane[] = [
 	{
 		label: 'GATES — QUALITY/PROFILE.YAML',
 		steps: [
-			{ label: 'quality/profile.yaml', note: 'gate 構成の宣言元' },
-			{ label: 'validate:fast', note: 'すべての変更 — offline / read-only' },
-			{ label: 'validate:integration', note: 'release candidate で 1 回' },
-			{ label: 'validate:release', note: 'main merge 前の最終検証' },
+			{
+				label: 'quality/profile.yaml',
+				note: 'gate 構成の唯一の宣言元',
+				itemIds: [],
+			},
+			{
+				label: 'validate:fast',
+				note: 'すべての変更 — offline / read-only',
+				itemIds: ['gate-fast'],
+			},
+			{
+				label: 'validate:integration',
+				note: 'release candidate で 1 回',
+				itemIds: ['gate-integration'],
+			},
+			{
+				label: 'validate:release',
+				note: 'main merge 前の最終検証',
+				itemIds: ['gate-release'],
+			},
 		],
 	},
 	{
 		label: 'DELIVERY — PR TO PRODUCTION',
 		steps: [
-			{ label: 'ticket PR', note: '変更単位の検証' },
-			{ label: 'release PR', note: '統合検証' },
-			{ label: 'owner 承認 → merge', note: 'main へ' },
-			{ label: 'Cloudflare Workers Builds', note: '唯一の deploy 主体 → production' },
+			{
+				label: 'ticket PR',
+				note: '変更単位の検証 — ci.yml の validate job',
+				itemIds: ['github-actions-delivery'],
+			},
+			{ label: 'release PR', note: '統合検証', itemIds: [] },
+			{ label: 'owner 承認 → merge', note: 'main へ', itemIds: [] },
+			{
+				label: 'Cloudflare Workers Builds',
+				note: '唯一の deploy 主体 → production',
+				// The deploy step consumes the secret SoT on the way
+				// out, so Infisical annotates the same stage.
+				itemIds: ['workers-builds', 'infisical'],
+			},
 		],
 	},
-] as const;
+];
 
-function DeliveryFlow() {
+function DeliveryFlow({ items }: { items: readonly StackItemView[] }) {
+	const itemsById = new Map(items.map((item) => [item.id, item]));
+	const laneOffsets = DELIVERY_LANES.map((_, laneIndex) =>
+		DELIVERY_LANES.slice(0, laneIndex).reduce((count, lane) => count + lane.steps.length, 0),
+	);
 	return (
 		<div className={chapterPlateClassName}>
 			<p className={chapterPlateEyebrowClassName}>PROCESS — GATE TO PRODUCTION</p>
@@ -1281,67 +1345,83 @@ function DeliveryFlow() {
 								padding: '0',
 								listStyle: 'none',
 								display: 'flex',
-								flexWrap: 'wrap',
-								alignItems: 'center',
-								columnGap: '3',
-								rowGap: '3',
+								flexDirection: 'column',
 							})}
 						>
 							{lane.steps.map((step, stepIndex) => {
-								const stage = laneIndex * lane.steps.length + stepIndex + 1;
+								const stage = laneOffsets[laneIndex] + stepIndex + 1;
+								const last = stepIndex === lane.steps.length - 1;
+								const stepItems = step.itemIds
+									.map((id) => itemsById.get(id))
+									.filter((item): item is StackItemView => item !== undefined);
 								return (
 									<li
 										key={step.label}
 										className={css({
-											display: 'flex',
-											alignItems: 'center',
-											gap: '3',
-											minWidth: '0',
+											display: 'grid',
+											gridTemplateColumns: 'auto minmax(0, 1fr)',
+											columnGap: '4',
+											alignItems: 'start',
 										})}
 									>
-										{stepIndex > 0 ? (
-											<span
-												aria-hidden="true"
-												className={css({
-													fontFamily: 'mono',
-													fontSize: 'sm',
-													color: 'text.muted',
-												})}
-											>
-												→
-											</span>
-										) : null}
 										<div
 											className={css({
 												display: 'flex',
-												alignItems: 'baseline',
-												gap: '2',
-												minWidth: '0',
-												padding: '3',
-												borderWidth: '1px',
-												borderStyle: 'solid',
-												borderColor: 'border.subtle',
-												borderRadius: 'sm',
-												backgroundColor: 'bg.surface',
+												flexDirection: 'column',
+												alignItems: 'center',
 											})}
 										>
 											<span
 												aria-hidden="true"
 												className={css({
+													flexShrink: '0',
+													width: '9',
+													height: '9',
+													display: 'inline-flex',
+													alignItems: 'center',
+													justifyContent: 'center',
 													fontFamily: 'mono',
 													fontSize: 'xs',
-													fontVariantNumeric: 'tabular-nums',
-													color: 'note.flag.reference',
+													fontWeight: '700',
+													color: 'text.default',
+													backgroundColor: 'note.stock',
+													borderWidth: '1px',
+													borderStyle: 'solid',
+													borderColor: 'border.subtle',
+													borderRadius: 'full',
 												})}
 											>
 												{String(stage).padStart(2, '0')}
 											</span>
-											<span
+											{last ? null : (
+												<span
+													aria-hidden="true"
+													className={css({
+														flex: '1',
+														width: '0',
+														borderInlineStartWidth: '1px',
+														borderInlineStartStyle: 'dashed',
+														borderInlineStartColor: 'border.subtle',
+														marginBlock: '1',
+													})}
+												/>
+											)}
+										</div>
+										<div
+											className={css({
+												minWidth: '0',
+												display: 'flex',
+												flexDirection: 'column',
+												gap: '2',
+												paddingBlock: '2',
+											})}
+										>
+											<div
 												className={css({
 													display: 'flex',
-													flexDirection: 'column',
-													gap: '1',
-													minWidth: '0',
+													alignItems: 'baseline',
+													gap: '2',
+													flexWrap: 'wrap',
 												})}
 											>
 												<span
@@ -1355,7 +1435,62 @@ function DeliveryFlow() {
 													{step.label}
 												</span>
 												<span className={css(noteMonoSm)}>{step.note}</span>
-											</span>
+											</div>
+											{stepItems.map((item) => (
+												<div
+													key={item.id}
+													data-testid={`stack-flow-note-${item.id}`}
+													className={css({
+														display: 'flex',
+														flexDirection: 'column',
+														gap: '2',
+														paddingBlockStart: '2',
+														borderBlockStartWidth: '1px',
+														borderBlockStartStyle: 'dashed',
+														borderBlockStartColor: 'border.subtle',
+														minWidth: '0',
+													})}
+												>
+													<p
+														className={css({
+															margin: '0',
+															fontFamily: 'sans',
+															fontSize: 'sm',
+															lineHeight: '1.7',
+															color: 'text.default',
+															textWrap: 'pretty',
+														})}
+													>
+														{item.reason}
+													</p>
+													<Cluster
+														as="ul"
+														aria-label={`根拠 source — ${item.name}`}
+														className={listResetClassName}
+													>
+														{item.evidence.map((link) => (
+															<li key={link.href}>
+																<TextLink
+																	href={link.href}
+																	target="_blank"
+																	rel="noopener noreferrer"
+																	className={css({
+																		fontFamily: 'mono',
+																		fontSize: 'xs',
+																		fontWeight: '600',
+																		display: 'inline-flex',
+																		alignItems: 'center',
+																		minHeight: '6',
+																	})}
+																>
+																	<span>{link.label}</span>
+																	<span aria-hidden="true">↗</span>
+																</TextLink>
+															</li>
+														))}
+													</Cluster>
+												</div>
+											))}
 										</div>
 									</li>
 								);
@@ -1383,12 +1518,37 @@ function DeliveryFlow() {
 	);
 }
 
+/**
+ * ItemSettings — the biome.json settings table (Issue #1297).
+ * Extracted so the biome chapter's protagonist plate can mount the
+ * SAME block as the diff's annotation (round-13 review, Issue
+ * #1266) while the ledger row suppresses its own copy — the table
+ * still renders exactly once, under the same `stack-settings-*`
+ * testid contract.
+ */
+function ItemSettings({ item }: { item: StackItemView }) {
+	if (item.settings === undefined || item.settings.length === 0) return null;
+	return (
+		<div data-testid={`stack-settings-${item.id}`}>
+			<Disclosure summary="biome.json の設定値（リクエスト時にファイルから読み取り）">
+				<DataTable
+					caption="biome.json の設定値"
+					columns={BIOME_SETTINGS_COLUMNS}
+					rows={biomeSettingsRows(item.settings)}
+					compact
+				/>
+			</Disclosure>
+		</div>
+	);
+}
+
 function StackItemRow({
 	item,
 	kitIndex,
 	pipeline = false,
 	ledger = false,
 	chapterPlate = false,
+	suppressSettings = false,
 	last = false,
 }: {
 	item: StackItemView;
@@ -1397,6 +1557,8 @@ function StackItemRow({
 	ledger?: boolean;
 	/** The chapter mounts this item's samples as its protagonist plate. */
 	chapterPlate?: boolean;
+	/** The chapter plate mounts this item's settings as its annotation. */
+	suppressSettings?: boolean;
 	last?: boolean;
 }) {
 	const labelColumn = (
@@ -1462,21 +1624,7 @@ function StackItemRow({
 				<span className={css(eyebrowMonoXs)}>採用理由</span>
 				<p className={css(bodySansSmLoose)}>{item.reason}</p>
 			</div>
-			{item.settings !== undefined && item.settings.length > 0 ? (
-				// Issue #1297 — the biome.json dump is reference data,
-				// not narrative: it collapses behind a Disclosure so
-				// the decision (採用理由 / before-after) reads first.
-				<div data-testid={`stack-settings-${item.id}`}>
-					<Disclosure summary="biome.json の設定値（リクエスト時にファイルから読み取り）">
-						<DataTable
-							caption="biome.json の設定値"
-							columns={BIOME_SETTINGS_COLUMNS}
-							rows={biomeSettingsRows(item.settings)}
-							compact
-						/>
-					</Disclosure>
-				</div>
-			) : null}
+			{suppressSettings ? null : <ItemSettings item={item} />}
 			{item.checks !== undefined && item.checks.length > 0 ? (
 				<StackChecks checks={item.checks} itemId={item.id} />
 			) : null}

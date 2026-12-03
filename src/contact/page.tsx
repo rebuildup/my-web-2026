@@ -293,6 +293,8 @@ function ContactRoutePanel({ channels }: { channels: readonly PublicContactChann
 								    pushing the panel. */}
 								<span
 									data-route-destination
+									// biome-ignore lint/a11y/noNoninteractiveTabindex: the overflow-x scroll region needs keyboard access (axe scrollable-region-focusable)
+									tabIndex={0}
 									className={css({
 										display: 'block',
 										maxWidth: '100%',
@@ -323,7 +325,7 @@ function ContactRoutePanel({ channels }: { channels: readonly PublicContactChann
 								<>
 									<span lang="ja">制作依頼の相談</span>
 									<span lang="en"> · Commission inquiries</span>{' '}
-									<Badge tone="neutral">受付休止中 / suspended</Badge>
+									<Badge tone="accent">受付休止中 / suspended</Badge>
 								</>
 							}
 							meta="/commission"

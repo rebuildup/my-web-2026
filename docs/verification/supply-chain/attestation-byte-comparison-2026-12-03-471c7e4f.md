@@ -42,6 +42,18 @@ v0.21.1 候補（635 file(s), 49,150,109 byte(s), aggregate
 `v1-22fc9f0a82f0a66e` への marker 更新）を含み shipped bytes に
 影響する。lockfile digest は不変（依存追加なし）。
 
+## Re-freeze on evidence head 88670e63
+
+Phase A / step 9 記録 commit（`88670e63`、docs のみ）を含む
+release head で再度 freeze run を実行し、byte 同一性を確認した。
+
+- Freeze run: [47071923242](https://github.com/rebuildup/my-web-2026/actions/runs/47071923242)
+  （`workflow_dispatch` on `release-0-21-2`、conclusion **success**）
+- `artifact:attestation:check` / `artifact:bytes:check`: **PASS**
+- aggregate `sha256:6598ad5e1ca319951ef67c24a6db49bce9116380b9f6051e557b1e882783dad9`
+  —— `471c7e4f` と **byte 同一**（635 files / 49,155,217 bytes）。
+  証跡 docs の追加は shipped bytes に影響しないことが実測で確認できた。
+
 ## Scope note
 
 - attested scope は `github-actions-production-build-output` のみ。

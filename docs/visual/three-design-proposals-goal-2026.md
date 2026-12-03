@@ -356,3 +356,12 @@ round-8 批評（00:33–00:43 JST、post-fix 15 シート）。**L が全 5 シ
 - 証跡: design-round-8 を reviews-design-r8 の実 verdict で archive・push（J `8e42c29b` / K `2aea91f5` / L `ff37889f`）。
 - 機械検査 r8: axe は baseline の tools-color-palette iframe 内部のみ、geometry overflowX=0 全 route（J about mobile の前回 regression も解消維持）。
 - round-9 修正 subagent は J/K のみ起動（L は完了）。J=`8c3b095f`→archive 後、K=`f54f8bc8` の修正に続く round-9。
+
+### 13.12 design-quality round 9 結果・round-10 修正（2026-12-04 01:45 JST）
+
+round-9 批評（01:29–01:36 JST、J/K の 10 シート）。**J g04 PASS、K g01/g05 PASS**。収束が進行。
+
+- **J**: 残 THIN 4 — about（ShowcaseWork を興味→技術→経験の軸に据える再構成・技術は判断支持順・経験章は別作品で幅を）、dotfiles（冒頭の境界図を本文構成へ — 中央=本 repo 構成・隣=マシン側・下=README/出典）、links（外部群の開始を見出し/余白/列で明確化・スクロール中の群識別）、stack（冒頭経路図を主役化・配信経路と検証→本番経路の両方を図解・章=経路上の判断 + 欠陥: 章ナビ「06 Quality ga…」切断）。contact は ADEQUATE に浮上。
+- **K**: 残 THIN 3 — contact（連絡カードの幅不足・GitHub URL が4行折返し欠陥・注記/依頼案内をカード近傍へ）、links（索引↔本文の番号/見出し/余白対応・スクロール中の分類識別）、portfolio（アーカイブの分野見出し+代表図版の集約・途中代表作の重複整理 + 欠陥: ty-plus カバーが上端帯のみで灰色空欄）。
+- 証跡: design-round-9 を archive・push（J `a4e6a5de` / K `a0bab9f8`）。audit-r9 JSON も各 worktree に commit・push 済み（axe baseline のみ・geometry 全 0）。
+- round-10 修正 subagent 2件（J/K）起動。L は round-8 で全 PASS 確定済み。

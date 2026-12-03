@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { css } from '../../../styled-system/css';
 import { Container } from '../../editorial/primitives/Container';
-import { Grid, GridItem } from '../../editorial/primitives/Grid';
 import { PageSection } from '../../editorial/primitives/PageSection';
 import {
 	eyebrowMonoXs,
@@ -132,49 +131,54 @@ export function NowHero({
 	return (
 		<PageSection rhythm="hero" labelledBy="now-hero-title">
 			<Container>
-				<Grid template="12" gap="6" columnGap={{ base: '4', lg: '6' }}>
-					<GridItem span={{ base: 12, lg: hasFocus ? 4 : 8 }} className={css({ minWidth: '0' })}>
-						<p className={eyebrowClassName}>/now</p>
-						<h1 id="now-hero-title" className={css(pageTitleFlush, { marginBlockStart: '4' })}>
-							{title} <span className={titleEnClassName}>{titleEn}</span>
-						</h1>
-						<p className={descriptionClassName}>{description}</p>
-						{summary}
-						{/* Issue #1266 design expansion — the programme's
-						    leader mark: the reel "starts" here, before the
-						    roster. Decorative (`aria-hidden` inside). */}
-						<LeaderCountdown seed={22} className={css({ marginBlockStart: '8' })} />
-					</GridItem>
-					{hasFocus ? (
-						<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
-							{/* The roster's cue marker — the projectionist's
-							    "this is what's on" tag above the programme
-							    heading (Issue #1266 design expansion). */}
-							<CueTag
-								index={1}
-								label="Now showing"
-								timecodeSeed={21}
-								className={css({ marginBlockEnd: '4' })}
-							/>
-							<p className={focusEyebrowClassName}>In focus</p>
-							{/* The wave-2 band's `<h2>` moves into the entry:
-							    the roster IS the first view now, so its
-							    heading keeps its accessible name
-							    (`いまの焦点 In focus`) one level under the
-							    page `<h1>`. */}
-							<h2 id="now-focus-heading" className={focusTitleClassName}>
-								{focusTitle} <span className={focusTitleEnClassName}>{focusTitleEn}</span>
-							</h2>
-							<p className={focusDescriptionClassName}>{focusDescription}</p>
-							{/* The roster IS a strip of film: sprocket
-							    rails above and below the frames (Issue #1266
-							    design expansion). */}
-							<PerforationRails className={rosterClassName}>
-								<NowFocusGrid items={focus} today={today} />
-							</PerforationRails>
-						</GridItem>
-					) : null}
-				</Grid>
+				{/* Issue #1266 design-expansion round 2 (g04 review) — the
+				    "いまの焦点" roster is the page's protagonist, so it
+				    takes the FULL container width as the hero's second
+				    act instead of sitting in a narrow right column: the
+				    title rail reads first, then the roster opens at
+				    viewport scale. The rail keeps its own measure so the
+				    lede never stretches. */}
+				<div className={css({ maxWidth: '720px' })}>
+					<p className={eyebrowClassName}>/now</p>
+					<h1 id="now-hero-title" className={css(pageTitleFlush, { marginBlockStart: '4' })}>
+						{title} <span className={titleEnClassName}>{titleEn}</span>
+					</h1>
+					<p className={descriptionClassName}>{description}</p>
+					{summary}
+					{/* Issue #1266 design expansion — the programme's
+					    leader mark: the reel "starts" here, before the
+					    roster. Decorative (`aria-hidden` inside). */}
+					<LeaderCountdown seed={22} className={css({ marginBlockStart: '8' })} />
+				</div>
+				{hasFocus ? (
+					<div className={css({ marginBlockStart: '12' })}>
+						{/* The roster's cue marker — the projectionist's
+						    "this is what's on" tag above the programme
+						    heading (Issue #1266 design expansion). */}
+						<CueTag
+							index={1}
+							label="Now showing"
+							timecodeSeed={21}
+							className={css({ marginBlockEnd: '4' })}
+						/>
+						<p className={focusEyebrowClassName}>In focus</p>
+						{/* The wave-2 band's `<h2>` moves into the entry:
+						    the roster IS the first view now, so its
+						    heading keeps its accessible name
+						    (`いまの焦点 In focus`) one level under the
+						    page `<h1>`. */}
+						<h2 id="now-focus-heading" className={focusTitleClassName}>
+							{focusTitle} <span className={focusTitleEnClassName}>{focusTitleEn}</span>
+						</h2>
+						<p className={focusDescriptionClassName}>{focusDescription}</p>
+						{/* The roster IS a strip of film: sprocket
+						    rails above and below the frames (Issue #1266
+						    design expansion). */}
+						<PerforationRails className={rosterClassName}>
+							<NowFocusGrid items={focus} today={today} />
+						</PerforationRails>
+					</div>
+				) : null}
 			</Container>
 		</PageSection>
 	);

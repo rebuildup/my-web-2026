@@ -43,12 +43,28 @@ export interface CommissionService {
 	readonly items?: readonly string[];
 }
 
+/**
+ * One published work shown as a deliverable exemplar (Issue #1266
+ * design-expansion round 2, g01 review): the service group names the
+ * scope, the exemplar shows what that scope has actually shipped.
+ * Every exemplar links to the work's own `/portfolio/<slug>` case
+ * study — the image is the `/github-profile/works/` card asset the
+ * profile surfaces already publish, so no new media is introduced.
+ */
+export interface CommissionExemplar {
+	readonly title: string;
+	readonly href: string;
+	readonly src: string;
+	readonly alt: string;
+}
+
 /** A labelled group of services (開発 / 映像). */
 export interface CommissionServiceGroup {
 	readonly id: string;
 	readonly title: string;
 	readonly titleEn: string;
 	readonly services: readonly CommissionService[];
+	readonly exemplars: readonly CommissionExemplar[];
 }
 
 /** One step of the request flow. */
@@ -85,6 +101,26 @@ export const COMMISSION_SERVICE_GROUPS: readonly CommissionServiceGroup[] = [
 				items: ['既存システムの改善', 'バグ修正'],
 			},
 		],
+		exemplars: [
+			{
+				title: 'my-web-2025',
+				href: '/portfolio/my-web-2025',
+				src: '/github-profile/works/my-web-2025.webp',
+				alt: 'my-web-2025 — 前身の個人サイトのトップ画面',
+			},
+			{
+				title: '宇部高専祭ウェブサイト2025',
+				href: '/portfolio/kosen-fes-2025',
+				src: '/github-profile/works/kosen-fes-2025.webp',
+				alt: '宇部高専祭ウェブサイト2025 — イベントサイトの画面',
+			},
+			{
+				title: 'pomodoroom',
+				href: '/portfolio/pomodoroom',
+				src: '/github-profile/works/pomodoroom.webp',
+				alt: 'pomodoroom — ポモドーロタイマーの画面',
+			},
+		],
 	},
 	{
 		id: 'video',
@@ -106,6 +142,20 @@ export const COMMISSION_SERVICE_GROUPS: readonly CommissionServiceGroup[] = [
 			{
 				title: 'プロモーション映像',
 				description: '商品・サービスのプロモーション映像',
+			},
+		],
+		exemplars: [
+			{
+				title: '青春コンプレックス / darupoi様',
+				href: '/portfolio/seishun',
+				src: '/github-profile/works/seishun.webp',
+				alt: '青春コンプレックス — 制作を担当した MV の画面',
+			},
+			{
+				title: 'MultiSlicer',
+				href: '/portfolio/multislicer',
+				src: '/github-profile/works/multislicer.webp',
+				alt: 'MultiSlicer — After Effects の画像スライスプラグイン',
 			},
 		],
 	},

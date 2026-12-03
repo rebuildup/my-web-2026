@@ -65,7 +65,7 @@ describe('CommissionPage', () => {
 		expect(html).toContain('依頼の流れ');
 		expect(html).toContain('見積もりに必要な情報');
 		expect(html).toContain('使用ソフトウェア');
-		expect(html).toContain('連絡方法');
+		expect(html).toContain('受付再開後の連絡先');
 	});
 
 	it('routes contact to /contact and publishes no address', () => {

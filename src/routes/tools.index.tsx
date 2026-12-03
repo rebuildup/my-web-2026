@@ -444,7 +444,7 @@ function CountRow({
  * arrive (the same CLS rule the cards document).
  */
 /**
- * The coming-attractions reel (Issue #1266 design-expansion round 2,
+ * The featured-reel band (Issue #1266 design-expansion round 2,
  * g05 review): the preview band used to replay ALL available Tools
  * in manifest order, so the card grid below read as the same fifteen
  * screens twice. The band now curates a FEATURED subset — the titles
@@ -482,7 +482,12 @@ function ToolPreviewBand({
 	return (
 		<div className={css({ marginBlockStart: '10' })}>
 			<p className={css({ margin: '0' })}>
-				<ScreeningLegend>Coming attractions</ScreeningLegend>
+				{/* Issue #1266 design-expansion round 2 (g05 review) —
+				    "Coming attractions" sat next to `COMING SOON 0` and
+				    read as a slate of UNRELEASED tools; every frame in
+				    this band is a published Tool, so the legend names
+				    what is on the programme now. */}
+				<ScreeningLegend>On the programme</ScreeningLegend>
 			</p>
 			{/* The sprocket rails are the screening-room tell: this band
 			    is a strip of "frames" (real captured screens), not a

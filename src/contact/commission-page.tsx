@@ -11,6 +11,7 @@ import { TextLink } from '../editorial/primitives/TextLink';
 import {
 	bodySansMdPlain,
 	bodySansMdReset,
+	focusRing,
 	ledeSansLg,
 	noteMonoSm,
 	noteSansSmBare,
@@ -64,11 +65,11 @@ export function CommissionPage() {
 				    domains up front so the suspended-intake notice below
 				    reads as "this scope, currently paused" rather than a
 				    dead end for a hiring visitor. */}
-				<Cluster gap="2" className={css({ marginBlockStart: '6' })}>
-					<Badge>Web 開発</Badge>
-					<Badge>アプリケーション開発</Badge>
-					<Badge>映像制作</Badge>
-				</Cluster>
+				{/* Issue #1266 design-fix round 2 (g01) — the scope badges
+				    moved INSIDE the status panel: the notice and the
+				    scope it suspends are one fact ("this scope, currently
+				    paused"), and two stacked blocks used to read as a
+				    teaser plus a repeated panel. */}
 				{/* Issue #1266 design-fix — the suspended-intake notice is
 				    the page's protagonist, so the FULL status panel lives
 				    in the hero itself: the parked fact is why the page
@@ -103,6 +104,14 @@ export function CommissionPage() {
 					>
 						Notice — 受付状況 / Intake status
 					</h2>
+					{/* The suspended scope, declared inside the notice it
+					    belongs to — the three domains the badges used to
+					    float above the panel as a separate block. */}
+					<Cluster gap="2" className={css({ marginBlockStart: '4' })}>
+						<Badge>Web 開発</Badge>
+						<Badge>アプリケーション開発</Badge>
+						<Badge>映像制作</Badge>
+					</Cluster>
 					<p
 						lang="ja"
 						className={css({
@@ -143,16 +152,17 @@ export function CommissionPage() {
 				</Panel>
 			</PageSection>
 			<main id="main">
-				{/* Issue #1266 design-fix — the eye flow is scope →
-				    estimate → contact: the service repertoire leads, the
-				    estimate inputs and the request flow follow, contact
-				    closes the argument, and the software credits roll
-				    LAST as the page's end-credit (the "Credits" cue
-				    already named it that). */}
+				{/* Issue #1266 design-fix round 2 (g01) — the eye flow is
+				    scope → process → prepare-and-reach → credits: the
+				    service repertoire leads with its deliverable
+				    exemplars, the request flow reads as a connected
+				    spine, the estimate inputs and the post-reopening
+				    route share one section (they are one decision),
+				    and the software credits roll LAST as the page's
+				    end-credit. */}
 				<ServicesSection />
 				<ProcessSection />
-				<RequirementsSection />
-				<ContactSection />
+				<AskSection />
 				<SoftwareSection />
 			</main>
 		</>
@@ -269,6 +279,91 @@ function ServicesSection() {
 									</li>
 								))}
 							</Stack>
+							{/* Issue #1266 design-expansion round 2 (g01) —
+							    the scope names WHAT can be requested; the
+							    exemplar strip shows what this scope has
+							    actually delivered, so the reader sees the
+							    deliverable before reading its description.
+							    Each frame links to the work's own case
+							    study — the evidence, not a brochure shot. */}
+							{group.exemplars.length > 0 ? (
+								<div
+									className={css({
+										marginBlockStart: '6',
+										paddingBlockStart: '4',
+										borderBlockStart: '1px dashed {colors.border.subtle}',
+									})}
+								>
+									<p className={css(noteMonoSm)}>代表作 / Selected work</p>
+									<ul
+										className={cx(
+											listResetClassName,
+											css({
+												display: 'grid',
+												gridTemplateColumns: {
+													base: '1fr',
+													sm: `repeat(${Math.min(group.exemplars.length, 3)}, 1fr)`,
+												},
+												gap: '4',
+												marginBlockStart: '3',
+											}),
+										)}
+									>
+										{group.exemplars.map((exemplar) => (
+											<li key={exemplar.href} className={css({ minWidth: '0' })}>
+												<a
+													href={exemplar.href}
+													className={css({
+														display: 'flex',
+														flexDirection: 'column',
+														gap: '2',
+														color: 'inherit',
+														textDecoration: 'none',
+														_focusVisible: focusRing,
+													})}
+												>
+													<span
+														className={css({
+															display: 'block',
+															aspectRatio: '4 / 3',
+															overflow: 'hidden',
+															backgroundColor: 'bg.canvas',
+															borderWidth: '1px',
+															borderStyle: 'solid',
+															borderColor: 'border.subtle',
+															borderRadius: 'sm',
+														})}
+													>
+														<img
+															src={exemplar.src}
+															alt={exemplar.alt}
+															loading="lazy"
+															decoding="async"
+															className={css({
+																display: 'block',
+																width: '100%',
+																height: '100%',
+																objectFit: 'cover',
+															})}
+														/>
+													</span>
+													<span
+														className={css({
+															fontFamily: 'sans',
+															fontSize: 'sm',
+															fontWeight: '600',
+															color: 'text.default',
+															_hover: { textDecoration: 'underline' },
+														})}
+													>
+														{exemplar.title}
+													</span>
+												</a>
+											</li>
+										))}
+									</ul>
+								</div>
+							) : null}
 						</Panel>
 					))}
 				</Grid>
@@ -292,74 +387,119 @@ function ProcessSection() {
 				title="依頼の流れ"
 				titleEn="How a request flows"
 			/>
-			<Stack
-				as="ol"
-				gap="4"
-				className={cx(listResetClassName, css({ marginBlockStart: '8', maxWidth: '720px' }))}
+			{/* Issue #1266 design-expansion round 2 (g01) — the request
+			    flow is a SEQUENCE, so it is drawn as one: numbered
+			    nodes on a continuous spine, each step's connector
+			    visibly feeding the next. The rail is decorative
+			    (`aria-hidden`); the `<ol>` keeps the real order. */}
+			<ol
+				className={cx(
+					listResetClassName,
+					css({
+						marginBlockStart: '8',
+						maxWidth: '720px',
+						display: 'flex',
+						flexDirection: 'column',
+					}),
+				)}
 			>
-				{COMMISSION_STEPS.map((step) => (
-					<Panel
-						as="li"
-						key={step.step}
-						variant="plain"
-						padding="4"
-						radius="md"
-						className={cx(hairlineBox, css({ display: 'flex', gap: '4' }))}
-					>
-						<span
-							aria-hidden="true"
-							className={css({
-								flexShrink: '0',
-								width: '8',
-								height: '8',
-								display: 'inline-flex',
-								alignItems: 'center',
-								justifyContent: 'center',
-								fontFamily: 'mono',
-								fontSize: 'sm',
-								fontWeight: '700',
-								color: 'text.default',
-								borderWidth: '1px',
-								borderStyle: 'solid',
-								borderColor: 'border.subtle',
-								borderRadius: 'full',
-							})}
-						>
-							{step.step}
-						</span>
-						<div>
+				{COMMISSION_STEPS.map((step, stepIndex) => {
+					const isLast = stepIndex === COMMISSION_STEPS.length - 1;
+					return (
+						<li key={step.step} className={css({ display: 'flex', gap: '4' })}>
 							<div
+								aria-hidden="true"
 								className={css({
-									fontFamily: 'sans',
-									fontSize: 'md',
-									fontWeight: '600',
-									color: 'text.default',
+									display: 'flex',
+									flexDirection: 'column',
+									alignItems: 'center',
+									flexShrink: '0',
 								})}
 							>
-								{step.title}
+								<span
+									className={css({
+										width: '10',
+										height: '10',
+										display: 'inline-flex',
+										alignItems: 'center',
+										justifyContent: 'center',
+										fontFamily: 'mono',
+										fontSize: 'sm',
+										fontWeight: '700',
+										color: 'text.default',
+										borderWidth: '1px',
+										borderStyle: 'solid',
+										borderColor: 'border.strong',
+										borderRadius: 'full',
+										backgroundColor: 'bg.surface',
+									})}
+								>
+									{step.step}
+								</span>
+								{isLast ? null : (
+									<span
+										className={css({
+											flex: '1',
+											width: '1px',
+											minHeight: '8',
+											marginBlock: '1',
+											backgroundImage:
+												'repeating-linear-gradient(180deg, {colors.border.strong} 0 4px, transparent 4px 8px)',
+										})}
+									/>
+								)}
 							</div>
-							<p
-								className={css({
-									margin: '0',
-									marginBlockStart: '1',
-									fontFamily: 'sans',
-									fontSize: 'sm',
-									color: 'text.muted',
-								})}
+							<Panel
+								variant="plain"
+								padding="4"
+								radius="md"
+								className={cx(
+									hairlineBox,
+									css({ flex: '1', minWidth: '0', marginBlockEnd: isLast ? '0' : '4' }),
+								)}
 							>
-								{step.description}
-							</p>
-						</div>
-					</Panel>
-				))}
-			</Stack>
+								<div
+									className={css({
+										fontFamily: 'sans',
+										fontSize: 'md',
+										fontWeight: '600',
+										color: 'text.default',
+									})}
+								>
+									{step.title}
+								</div>
+								<p
+									className={css({
+										margin: '0',
+										marginBlockStart: '1',
+										fontFamily: 'sans',
+										fontSize: 'sm',
+										color: 'text.muted',
+									})}
+								>
+									{step.description}
+								</p>
+							</Panel>
+						</li>
+					);
+				})}
+			</ol>
 		</PageSection>
 	);
 }
 
-function RequirementsSection() {
+/**
+ * 「相談前に用意する情報」 and 「受付再開後の連絡先」 as ONE section
+ * (Issue #1266 design-expansion round 2, g01 review): the two used to
+ * be separate full-width bands of the same box rhythm, so the reader
+ * met them as two more rows. They are one decision — "what do I
+ * prepare, and where do I take it" — so they now sit side by side:
+ * the estimate inputs on the left, the post-reopening route on the
+ * right, each in its own hairline panel under one heading.
+ */
+function AskSection() {
 	return (
-		<PageSection labelledBy="commission-requirements-heading" separator>
+		<PageSection labelledBy="commission-ask-heading" separator>
 			<CueTag
 				index={3}
 				label="House rules"
@@ -367,40 +507,111 @@ function RequirementsSection() {
 				className={css({ marginBlockEnd: '4' })}
 			/>
 			<SectionHeading
-				id="commission-requirements-heading"
-				eyebrow="03 — Requirements"
-				title="見積もりに必要な情報"
-				titleEn="What an estimate needs"
+				id="commission-ask-heading"
+				eyebrow="03 — Before you ask"
+				title="相談の前に"
+				titleEn="Prepare, then reach"
 			/>
-			<Panel
-				variant="plain"
-				padding="6"
-				radius="md"
-				className={cx(hairlineBox, css({ marginBlockStart: '6', maxWidth: '720px' }))}
-			>
-				<p lang="ja" className={css(bodySansMdReset)}>
-					受付再開後、依頼時に以下を伺います:
-				</p>
-				<Stack as="ul" gap="2" className={cx(listResetClassName, css({ marginBlockStart: '4' }))}>
-					{COMMISSION_REQUIREMENTS.map((item) => (
-						<li key={item} className={css(bodySansMdPlain)}>
-							{item}
-						</li>
-					))}
-				</Stack>
-				<p
-					lang="ja"
-					className={css({
-						margin: '0',
-						marginBlockStart: '4',
-						fontFamily: 'sans',
-						fontSize: 'sm',
-						color: 'text.muted',
-					})}
+			<Grid columns={2} gap="6" className={css({ marginBlockStart: '8' })}>
+				<section
+					aria-labelledby="commission-requirements-heading"
+					className={cx(
+						hairlineBox,
+						css({
+							padding: '6',
+							borderRadius: 'md',
+							height: '100%',
+							backgroundColor: 'transparent',
+						}),
+					)}
 				>
-					場合によっては、追加で音源やイラスト、曲名などを伺うことがあります。
-				</p>
-			</Panel>
+					<h3
+						id="commission-requirements-heading"
+						className={css({
+							margin: '0',
+							fontFamily: 'heading',
+							fontSize: 'lg',
+							fontWeight: '700',
+							color: 'text.default',
+						})}
+					>
+						見積もりに必要な情報
+						<span lang="en" className={css({ color: 'text.muted', fontSize: 'md' })}>
+							{' '}
+							/ What an estimate needs
+						</span>
+					</h3>
+					<p lang="ja" className={css({ ...bodySansMdReset, marginBlockStart: '4' })}>
+						受付再開後、依頼時に以下を伺います:
+					</p>
+					<Stack as="ul" gap="2" className={cx(listResetClassName, css({ marginBlockStart: '4' }))}>
+						{COMMISSION_REQUIREMENTS.map((item) => (
+							<li key={item} className={css(bodySansMdPlain)}>
+								{item}
+							</li>
+						))}
+					</Stack>
+					<p
+						lang="ja"
+						className={css({
+							margin: '0',
+							marginBlockStart: '4',
+							fontFamily: 'sans',
+							fontSize: 'sm',
+							color: 'text.muted',
+						})}
+					>
+						場合によっては、追加で音源やイラスト、曲名などを伺うことがあります。
+					</p>
+				</section>
+				<section
+					aria-labelledby="commission-contact-heading"
+					className={cx(
+						hairlineBox,
+						css({
+							padding: '6',
+							borderRadius: 'md',
+							height: '100%',
+							backgroundColor: 'transparent',
+						}),
+					)}
+				>
+					<h3
+						id="commission-contact-heading"
+						className={css({
+							margin: '0',
+							fontFamily: 'heading',
+							fontSize: 'lg',
+							fontWeight: '700',
+							color: 'text.default',
+						})}
+					>
+						受付再開後の連絡先
+						<span lang="en" className={css({ color: 'text.muted', fontSize: 'md' })}>
+							{' '}
+							/ Where to reach after reopening
+						</span>
+					</h3>
+					<p lang="ja" className={css({ ...bodySansMdReset, marginBlockStart: '4' })}>
+						連絡は
+						<TextLink href="/contact">/contact</TextLink>
+						に掲載している verified channel
+						経由で行います。このページにはメールアドレスを直接掲載していません。
+					</p>
+					<p
+						lang="ja"
+						className={css({
+							margin: '0',
+							marginBlockStart: '3',
+							fontFamily: 'sans',
+							fontSize: 'sm',
+							color: 'text.muted',
+						})}
+					>
+						通話などでのミーティングの対応は行っていません。料金は公開していません。受付再開後、依頼内容に応じて個別にお見積もりします。
+					</p>
+				</section>
+			</Grid>
 		</PageSection>
 	);
 }
@@ -409,14 +620,14 @@ function SoftwareSection() {
 	return (
 		<PageSection labelledBy="commission-software-heading" separator tone="sunken">
 			<CueTag
-				index={5}
+				index={4}
 				label="Credits"
 				timecodeSeed={96}
 				className={css({ marginBlockEnd: '4' })}
 			/>
 			<SectionHeading
 				id="commission-software-heading"
-				eyebrow="05 — Software"
+				eyebrow="04 — Software"
 				title="使用ソフトウェア"
 				titleEn="Software used"
 			/>
@@ -475,50 +686,6 @@ function SoftwareSection() {
 					<TimecodeChip seed={98} />
 				</div>
 			</FilmFramePlate>
-		</PageSection>
-	);
-}
-
-function ContactSection() {
-	return (
-		<PageSection labelledBy="commission-contact-heading" separator>
-			<CueTag
-				index={4}
-				label="Box office"
-				timecodeSeed={97}
-				className={css({ marginBlockEnd: '4' })}
-			/>
-			<SectionHeading
-				id="commission-contact-heading"
-				eyebrow="04 — Contact"
-				title="連絡方法"
-				titleEn="How to reach"
-			/>
-			<Panel
-				variant="plain"
-				padding="6"
-				radius="md"
-				className={cx(hairlineBox, css({ marginBlockStart: '6', maxWidth: '720px' }))}
-			>
-				<p lang="ja" className={css(bodySansMdReset)}>
-					連絡は
-					<TextLink href="/contact">/contact</TextLink>
-					に掲載している verified channel
-					経由で行います。このページにはメールアドレスを直接掲載していません。
-				</p>
-				<p
-					lang="ja"
-					className={css({
-						margin: '0',
-						marginBlockStart: '3',
-						fontFamily: 'sans',
-						fontSize: 'sm',
-						color: 'text.muted',
-					})}
-				>
-					通話などでのミーティングの対応は行っていません。料金は公開していません。受付再開後、依頼内容に応じて個別にお見積もりします。
-				</p>
-			</Panel>
 		</PageSection>
 	);
 }

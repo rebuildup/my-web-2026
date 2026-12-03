@@ -1,4 +1,5 @@
 import { css, cx } from '../../../styled-system/css';
+import { Container } from '../../editorial/primitives/Container';
 import { EditorialIndex } from '../../editorial/primitives/EditorialIndex';
 import { Stack, listResetClassName } from '../../editorial/primitives/Flow';
 import { Grid } from '../../editorial/primitives/Grid';
@@ -14,8 +15,8 @@ import {
 	PUBLIC_PATH,
 	SPORTS_ESPORTS_PATH,
 } from '../../editorial/primitives/material-symbol-paths';
-import { focusRing, inlineIconRow } from '../../editorial/primitives/shared-styles';
-import { LeaderCountdown, MarqueeWord } from '../../editorial/screening';
+import { focusRing } from '../../editorial/primitives/shared-styles';
+import { CueTag, LeaderCountdown, MarqueeWord } from '../../editorial/screening';
 import { ABOUT_LINK_GROUPS, type AboutLinkGroup } from '../links';
 
 /**
@@ -61,6 +62,28 @@ function LinksIndex({ groups }: { readonly groups: readonly AboutLinkGroup[] }) 
 
 export function LinksPage({ groups }: LinksPageProps) {
 	const visibleGroups = groups.filter((group) => group.links.length > 0);
+	// Issue #1266 design-expansion round 2 (g03 review) — the page is
+	// TWO compositions, not four identical sections: groups whose rows
+	// never leave the site are the site's own entrances and render as
+	// a display-type doorway band straight under the hero; every other
+	// group is reference inventory and renders as a dense multi-column
+	// index under one section heading. The entrance-vs-index difference
+	// reads from scale and whitespace before any heading is read.
+	const entranceGroups = visibleGroups.filter((group) =>
+		group.links.every((link) => !link.external),
+	);
+	const indexGroups = visibleGroups.filter((group) => group.links.some((link) => link.external));
+	// Balance the external groups across two index columns by link
+	// count, preserving editorial order inside each column — the
+	// accounts shelf is long, so it gets the wider left column while
+	// development + games stack on the right.
+	const indexColumns: AboutLinkGroup[][] = [[], []];
+	const columnLoad = [0, 0];
+	for (const group of indexGroups) {
+		const target = columnLoad[0] <= columnLoad[1] ? 0 : 1;
+		indexColumns[target].push(group);
+		columnLoad[target] += group.links.length;
+	}
 	return (
 		<>
 			<SkipLink />
@@ -79,9 +102,50 @@ export function LinksPage({ groups }: LinksPageProps) {
 				{visibleGroups.length === 0 ? (
 					<LinksEmptyState />
 				) : (
-					visibleGroups.map((group, index) => (
-						<LinkGroupSection key={group.id} group={group} index={index + 1} />
-					))
+					<>
+						{entranceGroups.length > 0 ? (
+							<nav aria-label="On this site">
+								<Container className={css({ paddingBlock: '10' })}>
+									<Stack gap="0">
+										{entranceGroups.map((group) => (
+											<EntranceGroup key={group.id} group={group} />
+										))}
+									</Stack>
+								</Container>
+							</nav>
+						) : null}
+						{indexGroups.length > 0 ? (
+							<PageSection labelledBy="links-index-heading" separator>
+								<CueTag
+									index={1}
+									label="Elsewhere"
+									timecodeSeed={62}
+									className={css({ marginBlockEnd: '4' })}
+								/>
+								<SectionHeading
+									id="links-index-heading"
+									eyebrow="External index"
+									title="外部リンク / Elsewhere"
+									titleEn="Accounts, development & more"
+									description="公開している外部アカウントと開発・ゲームの足跡。行は参照用の索引で、サイト内の主要な行き先は上の入口にあります。"
+								/>
+								<Grid columns={2} gap="10" className={css({ marginBlockStart: '8' })}>
+									{indexColumns.map((column) => (
+										<div
+											key={column.map((group) => group.id).join('-')}
+											className={css({ minWidth: '0' })}
+										>
+											<Stack gap="10">
+												{column.map((group) => (
+													<IndexGroupSection key={group.id} group={group} />
+												))}
+											</Stack>
+										</div>
+									))}
+								</Grid>
+							</PageSection>
+						) : null}
+					</>
 				)}
 				{/* Issue #1266 design expansion — the directory ends the
 				    way a programme ends: a "fin" title card and the
@@ -172,123 +236,158 @@ function linkHost(url: string): string | null {
 	}
 }
 
-function LinkGroupSection({ group, index }: { group: AboutLinkGroup; index: number }) {
+/**
+ * An all-internal group as ENTRANCE doors (Issue #1266
+ * design-expansion round 2, g03 review): each destination is a
+ * numbered row set at display scale with a full beat of whitespace
+ * above and below — the way a programme lists its auditoriums before
+ * the show. No section heading, no hairline ledger: this band IS the
+ * page's first answer, so it carries the biggest type and the most
+ * air. The `links-group-<id>` anchor stays on the wrapper so the
+ * hero's group index still lands here.
+ */
+function EntranceGroup({ group }: { group: AboutLinkGroup }) {
 	const icon = GROUP_ICONS[group.id] ?? FALLBACK_GROUP_ICON;
-	// Issue #1266 design-fix — the four groups no longer share one
-	// composition. A group whose rows never leave the site is the
-	// directory's own doorway index and renders at entrance scale
-	// (numbered, display-size titles); every other group is an
-	// external account ledger and renders as a dense name+account
-	// index with the destination de-emphasized to a mono host.
-	const internal = group.links.every((link) => !link.external);
 	return (
-		<PageSection labelledBy={`links-group-${group.id}`} separator>
-			<SectionHeading
-				id={`links-group-${group.id}`}
-				eyebrow={
-					<span className={css(inlineIconRow)}>
-						<MaterialSymbol d={icon} size={14} />
-						{`${String(index).padStart(2, '0')} — ${group.labelEn}`}
-					</span>
-				}
-				title={group.label}
-				variant="default"
-			/>
-			{internal ? <SiteEntranceList group={group} /> : <ExternalAccountIndex group={group} />}
-		</PageSection>
+		<div id={`links-group-${group.id}`} className={css({ minWidth: '0' })}>
+			{/* When more than one entrance group ever exists, its label
+			    rides the same quiet eyebrow grammar the index groups
+			    use — never a second hero. */}
+			<p
+				className={css({
+					display: 'flex',
+					alignItems: 'center',
+					gap: '2',
+					margin: '0',
+					marginBlockEnd: '2',
+					fontFamily: 'mono',
+					fontSize: 'xs',
+					letterSpacing: '0.14em',
+					textTransform: 'uppercase',
+					color: 'text.muted',
+				})}
+			>
+				<MaterialSymbol d={icon} size={14} />
+				{group.labelEn}
+			</p>
+			<ul
+				data-testid={`links-group-${group.id}`}
+				className={cx(
+					listResetClassName,
+					css({ borderBlockEnd: '1px solid {colors.border.subtle}' }),
+				)}
+			>
+				{group.links.map((link, linkIndex) => (
+					<li key={link.id}>
+						<a
+							href={link.url}
+							className={css({
+								display: 'flex',
+								alignItems: 'baseline',
+								flexWrap: 'wrap',
+								gap: '4',
+								paddingBlock: '8',
+								borderBlockStart: '1px solid {colors.border.subtle}',
+								color: 'inherit',
+								textDecoration: 'none',
+								_hover: {
+									'& [data-entrance-title]': {
+										textDecoration: 'underline',
+										textUnderlineOffset: '0.12em',
+										textDecorationThickness: '2px',
+									},
+								},
+								_focusVisible: focusRing,
+							})}
+						>
+							<span
+								aria-hidden="true"
+								className={css({
+									fontFamily: 'mono',
+									fontSize: 'md',
+									letterSpacing: '0.08em',
+									color: 'text.muted',
+									flexShrink: '0',
+								})}
+							>
+								{String(linkIndex + 1).padStart(2, '0')}
+							</span>
+							<span
+								data-entrance-title
+								className={css({
+									fontFamily: 'heading',
+									fontSize: { base: '3xl', lg: '5xl' },
+									fontWeight: '700',
+									lineHeight: '1.1',
+									letterSpacing: '-0.02em',
+									color: 'text.default',
+								})}
+							>
+								{link.title}
+							</span>
+							<span
+								className={css({
+									fontFamily: 'sans',
+									fontSize: 'md',
+									color: 'text.muted',
+								})}
+							>
+								— {link.description}
+							</span>
+							<span
+								aria-hidden="true"
+								className={css({
+									marginInlineStart: 'auto',
+									fontFamily: 'sans',
+									fontSize: 'xl',
+									color: 'text.muted',
+								})}
+							>
+								→
+							</span>
+						</a>
+					</li>
+				))}
+			</ul>
+		</div>
 	);
 }
 
 /**
- * The on-site group as entrance doors (Issue #1266 design-fix):
- * each internal destination is a numbered, display-size row — the
- * way a programme lists its auditoriums before the show. No
- * sprocket rails and no credit-line hairlines: this group is the
- * page's own wayfinding, so it gets the biggest type on the page.
+ * One external group inside the reference index (Issue #1266
+ * design-expansion round 2, g03 review): a compact h3 head (icon +
+ * bilingual label) over the dense two-column account ledger. The h3
+ * keeps the `links-group-<id>` anchor the hero's group index links
+ * to; the section-level h2 above owns the page outline.
  */
-function SiteEntranceList({ group }: { group: AboutLinkGroup }) {
+function IndexGroupSection({ group }: { group: AboutLinkGroup }) {
+	const icon = GROUP_ICONS[group.id] ?? FALLBACK_GROUP_ICON;
 	return (
-		<Stack
-			as="ul"
-			gap="0"
-			data-testid={`links-group-${group.id}`}
-			className={cx(
-				listResetClassName,
-				css({ borderBlockEnd: '1px solid {colors.border.subtle}' }),
-			)}
-		>
-			{group.links.map((link, linkIndex) => (
-				<li key={link.id}>
-					<a
-						href={link.url}
-						className={css({
-							display: 'flex',
-							alignItems: 'baseline',
-							flexWrap: 'wrap',
-							gap: '3',
-							paddingBlock: '5',
-							borderBlockStart: '1px solid {colors.border.subtle}',
-							color: 'inherit',
-							textDecoration: 'none',
-							_hover: {
-								'& [data-entrance-title]': {
-									textDecoration: 'underline',
-									textUnderlineOffset: '0.12em',
-									textDecorationThickness: '2px',
-								},
-							},
-							_focusVisible: focusRing,
-						})}
-					>
-						<span
-							aria-hidden="true"
-							className={css({
-								fontFamily: 'mono',
-								fontSize: 'sm',
-								letterSpacing: '0.08em',
-								color: 'text.muted',
-								flexShrink: '0',
-							})}
-						>
-							{String(linkIndex + 1).padStart(2, '0')}
-						</span>
-						<span
-							data-entrance-title
-							className={css({
-								fontFamily: 'heading',
-								fontSize: { base: 'xl', md: '2xl' },
-								fontWeight: '700',
-								lineHeight: '1.2',
-								letterSpacing: '-0.01em',
-								color: 'text.default',
-							})}
-						>
-							{link.title}
-						</span>
-						<span
-							className={css({
-								fontFamily: 'sans',
-								fontSize: 'sm',
-								color: 'text.muted',
-							})}
-						>
-							— {link.description}
-						</span>
-						<span
-							aria-hidden="true"
-							className={css({
-								marginInlineStart: 'auto',
-								fontFamily: 'sans',
-								fontSize: 'lg',
-								color: 'text.muted',
-							})}
-						>
-							→
-						</span>
-					</a>
-				</li>
-			))}
-		</Stack>
+		<div id={`links-group-${group.id}`} className={css({ minWidth: '0' })}>
+			<h3
+				className={css({
+					display: 'flex',
+					alignItems: 'center',
+					gap: '2',
+					margin: '0',
+					marginBlockEnd: '4',
+					fontFamily: 'mono',
+					fontSize: 'sm',
+					fontWeight: '500',
+					letterSpacing: '0.14em',
+					textTransform: 'uppercase',
+					color: 'text.muted',
+				})}
+			>
+				<MaterialSymbol d={icon} size={14} />
+				{group.label}
+				<span lang="en" className={css({ color: 'text.muted' })}>
+					{' '}
+					/ {group.labelEn}
+				</span>
+			</h3>
+			<ExternalAccountIndex group={group} />
+		</div>
 	);
 }
 

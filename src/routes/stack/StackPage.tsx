@@ -189,8 +189,14 @@ export function StackPage({ data }: { data: StackPageData }) {
 							>
 								my-web-2026 · /stack
 							</p>
+							{/* Issue #1266 design-expansion round 2 (g05
+							    review) — the bilingual string used to break
+							    「スタック」 mid-word inside the 4-track
+							    rail. The Japanese half is now unbreakable
+							    and the EN half may drop to its own line;
+							    the h1's text content is unchanged. */}
 							<h1 id="stack-hero-title" className={css(pageTitleFlush, { marginBlockStart: '4' })}>
-								開発スタック / Stack
+								<span className={css({ whiteSpace: 'nowrap' })}>開発スタック</span> / Stack
 							</h1>
 							<p className={css(ledeSansLg, { marginBlockStart: '6', textWrap: 'pretty' })}>
 								このサイトの技術選定を、採用理由と根拠ファイルへのリンク付きで記録した一覧です。version
@@ -326,6 +332,21 @@ function StackSectionBlock({
 			    D1 / R2 bindings named where they attach. Every label
 			    restates a fact the section's own items carry. */}
 			{section.id === 'runtime' ? <RequestFlowDiagram /> : null}
+			{/* Issue #1266 design-expansion round 2 (g05 review) — the
+			    delivery and component-integration chapters each carry
+			    ONE ordered relation, so each opens with its pipeline
+			    drawn as a stage chain instead of repeating the item
+			    rows' left-name / right-description rhythm. */}
+			{section.id === 'delivery' ? (
+				<ChapterFlowDiagram stages={DELIVERY_STAGES} notes={DELIVERY_NOTES} timecodeSeed={61} />
+			) : null}
+			{section.id === 'component-integration' ? (
+				<ChapterFlowDiagram
+					stages={INTEGRATION_STAGES}
+					notes={INTEGRATION_NOTES}
+					timecodeSeed={62}
+				/>
+			) : null}
 			<Stack
 				as="ul"
 				gap="0"
@@ -475,7 +496,23 @@ function StackItemRow({ item, spec }: { item: StackItemView; spec: number }) {
 				>
 					{item.samples.map((sample) => (
 						<Stack key={sample.label} gap="2" className={css({ minWidth: '0' })}>
-							<CodeBlock label={sample.label} code={sample.code} language={sample.language} wide />
+							{/* Issue #1266 design-expansion round 2 (g05
+							    review) — these comparison blocks are the
+							    chapter's protagonist, so they render at
+							    `compact` density (more of each long line
+							    fits the frame) and carry a visible scroll
+							    cue: the `data-code-scroll` region already
+							    scrolls by keyboard, but a static capture
+							    could not tell. The hint names the gesture,
+							    never invents content. */}
+							<CodeBlock
+								label={sample.label}
+								code={sample.code}
+								language={sample.language}
+								wide
+								compact
+							/>
+							<p className={css(noteMonoSm)}>⟶ scroll inside the frame for the full line</p>
 							{sample.note !== undefined ? (
 								<p className={css(noteSansXsBody)}>{sample.note}</p>
 							) : null}
@@ -515,54 +552,126 @@ function RequestFlowDiagram() {
 						</span>
 						<FlowNode title="Cloudflare Worker" sub="src/server.ts — path dispatch" emphasis />
 					</div>
-					<ul
-						className={cx(
-							listResetClassName,
-							css({
-								display: 'flex',
-								flexDirection: 'column',
-								gap: '2',
-								paddingInlineStart: '4',
-							}),
-						)}
+					<FlowNoteList branches={FLOW_BRANCHES} />
+				</Stack>
+			</div>
+		</FilmFramePlate>
+	);
+}
+
+/**
+ * The annotation list every chapter flow diagram shares: each row
+ * names a supporting fact (a verification-only surface, a secret
+ * store, an ownership boundary) as `title — qualifier`, the same
+ * restated-facts posture `RequestFlowDiagram` documents.
+ */
+function FlowNoteList({
+	branches,
+}: {
+	branches: readonly { title: string; sub: string }[];
+}) {
+	return (
+		<ul
+			className={cx(
+				listResetClassName,
+				css({
+					display: 'flex',
+					flexDirection: 'column',
+					gap: '2',
+					paddingInlineStart: '4',
+				}),
+			)}
+		>
+			{branches.map((branch) => (
+				<li
+					key={branch.title}
+					className={css({
+						display: 'flex',
+						alignItems: 'baseline',
+						flexWrap: 'wrap',
+						gap: '3',
+					})}
+				>
+					<span aria-hidden="true" className={css({ color: 'text.muted' })}>
+						→
+					</span>
+					<span
+						className={css({
+							fontFamily: 'sans',
+							fontSize: 'md',
+							fontWeight: '600',
+							color: 'text.default',
+							minWidth: '40',
+						})}
 					>
-						{FLOW_BRANCHES.map((branch) => (
-							<li
-								key={branch.title}
+						{branch.title}
+					</span>
+					<span
+						className={css({
+							fontFamily: 'sans',
+							fontSize: 'sm',
+							lineHeight: '1.6',
+							color: 'text.muted',
+						})}
+					>
+						{branch.sub}
+					</span>
+				</li>
+			))}
+		</ul>
+	);
+}
+
+/**
+ * A linear chapter pipeline (Issue #1266 design-expansion round 2,
+ * g05 review): the delivery and component-integration chapters each
+ * describe ONE ordered relation — 検証 → ビルド → 配信 and
+ * データ契約 → 表示 → プレビュー → ルート — so each opens with its
+ * stages as a `FlowNode` chain inside the same film-frame plate the
+ * runtime chapter uses, followed by the supporting facts as
+ * `FlowNoteList` rows. Every label restates a fact the section's
+ * own items carry; nothing here invents a step.
+ */
+function ChapterFlowDiagram({
+	stages,
+	notes,
+	timecodeSeed,
+}: {
+	stages: readonly { title: string; sub: string; emphasis?: boolean }[];
+	notes: readonly { title: string; sub: string }[];
+	timecodeSeed: number;
+}) {
+	return (
+		<FilmFramePlate timecodeSeed={timecodeSeed} className={css({ marginBlock: '8', padding: '6' })}>
+			<div>
+				<Stack gap="6">
+					<div
+						className={css({
+							display: 'flex',
+							alignItems: 'center',
+							flexWrap: 'wrap',
+							gap: '3',
+						})}
+					>
+						{stages.map((stage, stageIndex) => (
+							<span
+								key={stage.title}
 								className={css({
-									display: 'flex',
-									alignItems: 'baseline',
-									flexWrap: 'wrap',
+									display: 'inline-flex',
+									alignItems: 'center',
 									gap: '3',
 								})}
 							>
-								<span aria-hidden="true" className={css({ color: 'text.muted' })}>
-									→
-								</span>
-								<span
-									className={css({
-										fontFamily: 'sans',
-										fontSize: 'md',
-										fontWeight: '600',
-										color: 'text.default',
-										minWidth: '40',
-									})}
-								>
-									{branch.title}
-								</span>
-								<span
-									className={css({
-										fontFamily: 'sans',
-										fontSize: 'sm',
-										lineHeight: '1.6',
-										color: 'text.muted',
-									})}
-								>
-									{branch.sub}
-								</span>
-							</li>
+								{stageIndex > 0 ? (
+									<span aria-hidden="true" className={css(flowArrowClass)}>
+										→
+									</span>
+								) : null}
+								<FlowNode title={stage.title} sub={stage.sub} emphasis={stage.emphasis === true} />
+							</span>
 						))}
-					</ul>
+					</div>
+					<FlowNoteList branches={notes} />
 				</Stack>
 			</div>
 		</FilmFramePlate>
@@ -655,6 +764,84 @@ const FLOW_BRANCHES: readonly { title: string; sub: string }[] = [
 	{
 		title: 'Data bindings',
 		sub: 'D1 — portfolio · reactions',
+	},
+];
+
+/**
+ * The delivery chapter's pipeline (Issue #1266 round 2, g05): the
+ * section's own description states the order — 変更が検証を通り、
+ * build artifact になり、Workers Builds が ship する — so the
+ * diagram draws exactly those three stages. Sub-lines name the
+ * commands and the deploy authority the item rows own.
+ */
+const DELIVERY_STAGES: readonly { title: string; sub: string; emphasis?: boolean }[] = [
+	{
+		title: '検証 Verify',
+		sub: 'validate:fast → :integration → :release',
+	},
+	{
+		title: 'ビルド Build',
+		sub: 'pnpm run build → .cloudflare/output Build Output',
+	},
+	{
+		title: '配信 Ship',
+		sub: 'Workers Builds · deploy:production:prepared',
+		emphasis: true,
+	},
+];
+
+const DELIVERY_NOTES: readonly { title: string; sub: string }[] = [
+	{
+		title: 'GitHub Actions',
+		sub: '検証専用 — deploy workflow は意図的に存在しない',
+	},
+	{
+		title: 'owner approval',
+		sub: 'release PR の merge・tag・Release 公開に必須',
+	},
+	{
+		title: 'Infisical',
+		sub: 'runtime secret の SoT — 値は log・argv・commit に出ない',
+	},
+];
+
+/**
+ * The component-integration chapter's pipeline (Issue #1266 round
+ * 2, g05): the section description itself names the order —
+ * データ契約 → 表示 component → Storybook preview → 薄い route
+ * adapter — over the one real example (`CurrentProjects`). The
+ * notes carry the two facts the rows spend the most prose on:
+ * preview と route が同じ契約・同じ実装を読むこと、合成が server
+ * 側に閉じていること.
+ */
+const INTEGRATION_STAGES: readonly { title: string; sub: string; emphasis?: boolean }[] = [
+	{
+		title: 'データ契約',
+		sub: 'home/current/types.ts — CurrentProjectRecord / ProjectFact',
+	},
+	{
+		title: '表示 component',
+		sub: 'CurrentProjects.tsx — 描画判断はここに閉じる',
+	},
+	{
+		title: 'Storybook preview',
+		sub: 'CurrentProjects.stories.tsx — Shipped story',
+	},
+	{
+		title: '薄い route',
+		sub: 'routes/index.tsx — getCurrentProjects を呼ぶだけ',
+		emphasis: true,
+	},
+];
+
+const INTEGRATION_NOTES: readonly { title: string; sub: string }[] = [
+	{
+		title: '同一の契約と実装',
+		sub: 'preview と route は同じ component に同じ record 型を渡す — 写しは存在しない',
+	},
+	{
+		title: '合成は server 側',
+		sub: 'currentProjectsLoader が committed artefact を解決 — client bundle に載らない',
 	},
 ];
 

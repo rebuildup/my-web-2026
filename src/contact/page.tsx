@@ -14,7 +14,7 @@ import {
 	noteMonoSm,
 	vStackGap1,
 } from '../editorial/primitives/shared-styles';
-import { CueTag, PerforationRails } from '../editorial/screening';
+import { CreditLine, CueTag, PerforationRails } from '../editorial/screening';
 import { PURPOSE_LABEL_EN, PURPOSE_LABEL_JA } from './labels';
 import type { PublicContactChannel } from './public';
 
@@ -60,15 +60,20 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 	return (
 		<>
 			<SkipLink />
-			{/* Issue #1266 design-fix — the hero copy grammar is shared
-			    (`HeroCopy`), but the composition is this page's own: the
-			    single verified channel now leads the first view as a
-			    box-office ticket in a 5-track panel, and the conditions
-			    (purpose / verified / listing rules) sit BELOW it in the
-			    channels ledger instead of being previewed twice. The
-			    section count stays at two (`contact-hero-title` +
-			    `channels-heading`), the e2e contract. */}
-			<PageSection rhythm="hero" hero="statement" labelledBy="contact-hero-title">
+			{/* Issue #1266 design-fix round 2 (g02) — the hero copy
+			    grammar is shared (`HeroCopy`), but the composition is
+			    this page's own: the usable contact ROUTE now leads the
+			    first view as a composed panel ("何を・どこに送るか"),
+			    and the conditions (purpose / verified / listing rules)
+			    sit BELOW it in the channels ledger. The section count
+			    stays at two (`contact-hero-title` + `channels-heading`),
+			    the e2e contract. */}
+			<PageSection
+				rhythm="hero"
+				hero="statement"
+				labelledBy="contact-hero-title"
+				className={css({ paddingBlockEnd: { base: '10', lg: '16' } })}
+			>
 				<Grid template="12" gap="6">
 					<GridItem span={{ base: 12, md: 12, lg: 7 }}>
 						<HeroCopy
@@ -84,7 +89,7 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 							start={{ base: 1, lg: 8 }}
 							className={css({ alignSelf: 'end' })}
 						>
-							<BoxOfficeTicket channel={channels[0]} />
+							<ContactRoutePanel channels={channels} />
 						</GridItem>
 					) : null}
 				</Grid>
@@ -94,7 +99,11 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 				    question, so the section takes the half-beat instead of
 				    a full body beat (Issue #1266 vision review: the first
 				    usable link sat a full viewport below the intro). */}
-				<PageSection labelledBy="channels-heading" rhythm="compact">
+				<PageSection
+					labelledBy="channels-heading"
+					rhythm="compact"
+					className={css({ paddingBlockStart: { base: '4', lg: '6' } })}
+				>
 					{/* Issue #1266 design expansion — the exit page's one
 					    programme: the box-office window cue over the
 					    channel list. */}
@@ -184,24 +193,25 @@ const ticketEyebrowClassName = css({
 });
 
 /**
- * The box-office ticket (Issue #1266 design-fix): the page's single
- * verified channel presented as the first-view protagonist — a
- * perforated-admission stub naming the channel, and an admission
- * edge carrying the actual URL at display size. The channel ledger
- * below keeps the full conditions (purpose / verified / audit
- * state); the ticket is the "what's on now" answer, not a second
- * index.
+ * The contact ROUTE panel (Issue #1266 design-expansion round 2,
+ * g02 review): the page's job is "what do I send, and where does it
+ * go" — so the first view answers with a routing table, not a
+ * repository intro card. Each row is a CreditLine: the purpose on
+ * the left, a dotted leader, the destination on the right, the whole
+ * row one link. The verified channel rows come first (they are the
+ * usable routes); the commission row is the site's own next step,
+ * demoted to the same quiet ledger grammar rather than a second
+ * protagonist. The channel ledger below keeps the full conditions;
+ * this panel is the "what's on now" answer, not a second index.
  */
-function BoxOfficeTicket({ channel }: { channel: PublicContactChannel }) {
-	// Display the URL without the scheme — the scheme is transport
-	// detail, not part of the destination's name. The href stays the
-	// full `https://` URL.
-	const displayUrl = channel.url.replace(/^https?:\/\//, '');
+function ContactRoutePanel({ channels }: { channels: readonly PublicContactChannel[] }) {
+	const primary = channels[0];
 	return (
 		<Panel
 			variant="surface"
 			padding="6"
 			radius="md"
+			data-testid="contact-route-panel"
 			className={css({
 				borderWidth: '1px',
 				borderColor: 'border.subtle',
@@ -209,79 +219,64 @@ function BoxOfficeTicket({ channel }: { channel: PublicContactChannel }) {
 			})}
 		>
 			<Stack gap="4">
-				<p className={ticketEyebrowClassName}>Box office — now showing</p>
 				<div>
+					<p className={ticketEyebrowClassName}>Route — 何を・どこへ</p>
 					<p
 						lang="ja"
 						className={css({
 							margin: '0',
+							marginBlockStart: '2',
 							fontFamily: 'sans',
-							fontSize: 'xl',
+							fontSize: 'lg',
 							fontWeight: '700',
-							lineHeight: '1.3',
+							lineHeight: '1.35',
 							color: 'text.default',
 						})}
 					>
-						{channel.label}
+						何を・どこに送るか
 					</p>
 					<p lang="en" className={css({ ...noteMonoSm, margin: '0', marginBlockStart: '1' })}>
-						{channel.labelEn}
-					</p>
-					<p
-						className={css({
-							margin: '0',
-							marginBlockStart: '2',
-							fontFamily: 'sans',
-							fontSize: 'sm',
-							lineHeight: '1.6',
-							color: 'text.muted',
-						})}
-					>
-						<span lang="ja">用途: {PURPOSE_LABEL_JA[channel.purpose]}</span>
-						<span lang="en"> · {PURPOSE_LABEL_EN[channel.purpose]}</span>
+						What to send, where it goes
 					</p>
 				</div>
-				<div
-					className={css({
-						borderBlockStart: '1px dashed {colors.border.subtle}',
-						paddingBlockStart: '4',
-						display: 'flex',
-						flexDirection: 'column',
-						gap: '2',
-						minWidth: '0',
+				<div className={css({ borderBlockStart: '1px solid {colors.border.subtle}' })}>
+					{channels.map((channel) => {
+						// Display the destination without the scheme —
+						// the scheme is transport detail, not part of
+						// the destination's name. The href stays full.
+						const displayUrl = channel.url.replace(/^https?:\/\//, '');
+						return (
+							<CreditLine
+								key={channel.id}
+								title={
+									<>
+										<span lang="ja">{PURPOSE_LABEL_JA[channel.purpose]}</span>
+										<span lang="en"> · {PURPOSE_LABEL_EN[channel.purpose]}</span>
+									</>
+								}
+								meta={displayUrl}
+								href={channel.url}
+								external
+								className={css({ paddingBlock: '3' })}
+							/>
+						);
 					})}
-				>
-					<p className={ticketEyebrowClassName}>Admission — channel URL</p>
-					<a
-						href={channel.url}
-						rel="noopener noreferrer"
-						target="_blank"
-						data-testid="contact-now-showing-link"
-						className={css({
-							display: 'inline-flex',
-							alignItems: 'baseline',
-							gap: '2',
-							minWidth: '0',
-							fontFamily: 'mono',
-							fontSize: 'lg',
-							fontWeight: '600',
-							lineHeight: '1.4',
-							color: 'text.accent',
-							textDecoration: 'underline',
-							textUnderlineOffset: '0.18em',
-							textDecorationThickness: '1px',
-							overflowWrap: 'break-word',
-							_hover: { textDecorationThickness: '2px' },
-							_focusVisible: focusRing,
-						})}
-					>
-						<span className={css({ minWidth: '0' })}>
-							<UrlSegments url={displayUrl} />
-						</span>
-						<span aria-hidden="true">→</span>
-					</a>
-					<p className={css(noteMonoSm)}>{verifiedLabel(channel)}</p>
+					{/* The neighbouring route, demoted to the same
+					    ledger row: commission inquiries go to
+					    `/commission`, not to a channel. */}
+					<CreditLine
+						title={
+							<>
+								<span lang="ja">制作依頼の相談</span>
+								<span lang="en"> · Commission inquiries</span>
+							</>
+						}
+						meta="/commission"
+						href="/commission"
+						className={css({ paddingBlock: '3' })}
+					/>
 				</div>
+				{primary ? <p className={css(noteMonoSm)}>{verifiedLabel(primary)}</p> : null}
 			</Stack>
 		</Panel>
 	);

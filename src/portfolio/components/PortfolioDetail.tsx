@@ -390,15 +390,19 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 								/>
 								{isEvidence ? (
 									<>
-										{/* Issue #1266 design-fix — the results act
-										    leads with the published screen itself,
-										    the reference links beside it, and the
-										    prose underneath: the reader verifies
-										    the claim before reading it. */}
+										{/* Issue #1266 design-expansion round 2
+										    (g04 review) — the results act leads
+										    with the published screen at PROTAGONIST
+										    scale (8/12, the widest frame below the
+										    hero) and the reference links attached
+										    to it in the remaining 4 tracks — the
+										    evidence is the picture, the links are
+										    its footnotes, never a trailing column
+										    that competes with it. */}
 										{evidenceScreen !== null || project.links.length > 0 ? (
 											<Grid template="12" gap="6" className={css({ marginBlock: '8' })}>
 												{evidenceScreen !== null ? (
-													<GridItem span={{ base: 12, lg: project.links.length > 0 ? 5 : 12 }}>
+													<GridItem span={{ base: 12, lg: project.links.length > 0 ? 8 : 12 }}>
 														<PortfolioMediaFigure
 															media={evidenceScreen}
 															frameAspectRatio="16 / 9"
@@ -407,7 +411,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 													</GridItem>
 												) : null}
 												{project.links.length > 0 ? (
-													<GridItem span={{ base: 12, lg: 7 }}>
+													<GridItem span={{ base: 12, lg: 4 }}>
 														<EvidenceLinks links={project.links} />
 													</GridItem>
 												) : null}
@@ -416,26 +420,47 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 										<PortfolioMarkdown source={body} />
 									</>
 								) : (
-									<PortfolioMarkdown source={body} />
+									<>
+										{/* Issue #1266 design-expansion round 2
+										    (g04 review) — the implementation act
+										    opens on the evidence it produced: the
+										    FIRST detail crop takes the section's
+										    full measure as the "specific change"
+										    plate, the prose explains it, and the
+										    remaining crops close the act as a
+										    two-up strip. `caption` falls back to
+										    `alt` so every crop carries its
+										    annotation next to what appears on
+										    screen. */}
+										{isImplementation && detailMedia.length > 0 ? (
+											<>
+												<div className={css({ marginBlock: '8' })}>
+													<PortfolioMediaFigure
+														media={{
+															...detailMedia[0],
+															caption: detailMedia[0].caption ?? detailMedia[0].alt,
+														}}
+														frameAspectRatio="16 / 9"
+														frameObjectPosition="top"
+													/>
+												</div>
+												{detailMedia.length > 1 ? (
+													<Grid columns={2} gap="6" className={css({ marginBlock: '8' })}>
+														{detailMedia.slice(1).map((media) => (
+															<PortfolioMediaFigure
+																key={media.id}
+																media={{ ...media, caption: media.caption ?? media.alt }}
+																frameAspectRatio="16 / 9"
+																frameObjectPosition="top"
+															/>
+														))}
+													</Grid>
+												) : null}
+											</>
+										) : null}
+										<PortfolioMarkdown source={body} />
+									</>
 								)}
-								{isImplementation && detailMedia.length > 0 ? (
-									/* Issue #1266 design-fix — the implementation
-									   act ends on the evidence it produced: the
-									   remaining published screens as fixed-frame
-									   detail crops. `caption` falls back to `alt`
-									   so every crop carries its annotation even
-									   when the row declares none. */
-									<Grid columns={2} gap="6" className={css({ marginBlock: '8' })}>
-										{detailMedia.map((media) => (
-											<PortfolioMediaFigure
-												key={media.id}
-												media={{ ...media, caption: media.caption ?? media.alt }}
-												frameAspectRatio="16 / 9"
-												frameObjectPosition="top"
-											/>
-										))}
-									</Grid>
-								) : null}
 							</PageSection>
 						);
 					})}

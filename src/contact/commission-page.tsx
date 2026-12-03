@@ -320,32 +320,86 @@ function ServicesSection() {
 									/ {group.titleEn}
 								</span>
 							</h3>
-							{/* Round-9 review (Issue #1266): each track
-							    opens with its REPRESENTATIVE WORKS —
-							    the portfolio exhibition scoped to that
-							    domain — so 「何を頼めるか」 is answered
-							    by seeing the work first, then reading
-							    the scope list beneath it. */}
+							{/* Round-19 review (Issue #1266, g01): the
+							    track's scope answers 「何を頼めるか」 in
+							    one line before any service row is read. */}
+							<p
+								lang="ja"
+								className={css({
+									margin: '0',
+									marginBlockStart: '2',
+									fontFamily: 'sans',
+									fontSize: 'sm',
+									lineHeight: '1.6',
+									color: 'text.muted',
+								})}
+							>
+								{group.scope}
+							</p>
+							{/* Round-19 review (Issue #1266, g01): each track
+							    shows ONE representative DELIVERABLE — a
+							    specimen card naming the artifact a
+							    commission of this track produces — so the
+							    scope difference between 開発 (an
+							    application/platform) and 映像 (a music
+							    video / lyric motion piece) reads as a
+							    visual comparison before the service
+							    lists are read. */}
 							{REP_VIEW[group.id] ? (
-								<p
+								<div
 									className={css({
-										margin: '0',
 										marginBlockStart: '4',
-										display: 'flex',
-										alignItems: 'baseline',
-										gap: '2',
-										flexWrap: 'wrap',
-										padding: '3',
+										padding: '4',
 										borderWidth: '1px',
 										borderStyle: 'dashed',
 										borderColor: 'border.subtle',
+										display: 'flex',
+										flexDirection: 'column',
+										gap: '2',
 									})}
 								>
-									<span className={css({ ...noteMonoSm, flexShrink: '0' })}>REP — 代表例</span>
-									<TextLink href={`/portfolio?view=${REP_VIEW[group.id]}`}>
-										この分野の制作例を見る
-									</TextLink>
-								</p>
+									<p className={css({ ...noteMonoSm, margin: '0' })}>
+										DELIVERABLE — 代表的な成果物
+									</p>
+									<p
+										className={css({
+											margin: '0',
+											fontFamily: 'heading',
+											fontSize: 'md',
+											fontWeight: '700',
+											color: 'text.default',
+										})}
+									>
+										{group.deliverable.kind}
+									</p>
+									<p
+										lang="ja"
+										className={css({
+											margin: '0',
+											fontFamily: 'sans',
+											fontSize: 'sm',
+											fontWeight: '600',
+											color: 'text.default',
+										})}
+									>
+										{group.deliverable.example}
+									</p>
+									<p
+										className={css({
+											margin: '0',
+											fontFamily: 'sans',
+											fontSize: 'xs',
+											color: 'text.muted',
+										})}
+									>
+										{group.deliverable.note}
+									</p>
+									<p className={css({ margin: '0', marginBlockStart: '1' })}>
+										<TextLink href={`/portfolio?view=${REP_VIEW[group.id]}`}>
+											この分野の制作例を見る
+										</TextLink>
+									</p>
+								</div>
 							) : null}
 							<Stack
 								as="ul"
@@ -489,7 +543,13 @@ function ProcessSection() {
 						className={css({ display: 'inline-flex', alignItems: 'baseline', gap: '1' })}
 					>
 						{index > 0 ? <span aria-hidden="true">→</span> : null}
-						<span className={css({ color: 'text.default' })}>{step.title}</span>
+						{/* Round-19 review (Issue #1266, g01): 見積もり is
+						    the flow's HINGE — the step where preparation
+						    hands off to production — so the strip brackets
+						    it instead of printing six equal titles. */}
+						<span className={css({ color: 'text.default' })}>
+							{step.step === 3 ? `【${step.title}】` : step.title}
+						</span>
 					</span>
 				))}
 			</p>
@@ -581,9 +641,33 @@ function EstimateInputsSheet() {
 						受付再開後、依頼時に以下を伺います。開発・映像どちらの依頼にも共通の準備項目です:
 					</p>
 					<Stack as="ul" gap="2" className={listResetClassName}>
-						{COMMISSION_REQUIREMENTS.map((item) => (
-							<li key={item} className={css(bodySansMdPlain)}>
-								{item}
+						{/* Round-19 review (Issue #1266, g01): the prep
+						    items are a checklist a requester scans
+						    before writing — mono ordinals make the
+						    five topics countable at a glance. */}
+						{COMMISSION_REQUIREMENTS.map((item, itemIndex) => (
+							<li
+								key={item}
+								className={css({
+									...bodySansMdPlain,
+									display: 'flex',
+									alignItems: 'baseline',
+									gap: '3',
+								})}
+							>
+								<span
+									aria-hidden="true"
+									className={css({
+										fontFamily: 'mono',
+										fontSize: 'xs',
+										fontVariantNumeric: 'tabular-nums',
+										color: 'text.muted',
+										flexShrink: '0',
+									})}
+								>
+									{String(itemIndex + 1).padStart(2, '0')}
+								</span>
+								<span>{item}</span>
 							</li>
 						))}
 					</Stack>
@@ -658,7 +742,11 @@ function ProcessStepRow({
 						fontFamily: 'mono',
 						fontSize: 'sm',
 						fontWeight: '700',
-						color: 'text.default',
+						// Round-19 review (Issue #1266, g01): the hinge
+						// medallion carries the accent ink so 見積もり
+						// reads as the route's turning point, not
+						// step 3 of 6.
+						color: step.step === 3 ? 'text.accent' : 'text.default',
 						backgroundColor: 'note.stock',
 						borderWidth: '1px',
 						borderStyle: 'solid',
@@ -701,6 +789,12 @@ function ProcessStepRow({
 					>
 						{step.title}
 					</span>
+					{step.step === 3 ? (
+						// Round-19 review (Issue #1266, g01): the hinge
+						// tag names WHY this beat differs — the prep
+						// sheet below is bound to it.
+						<span className={css({ ...noteMonoSm, color: 'text.default' })}>Hinge — 節目</span>
+					) : null}
 					{step.step === 3 ? (
 						// Round-5 review (Issue #1266); round-17 — the
 						// sheet now sits directly beneath this step, so

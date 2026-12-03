@@ -134,19 +134,27 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 						/>
 					</GridItem>
 				</Grid>
-				<div className={css({ marginBlockStart: '8' })}>
-					<p
-						className={css({
-							...noteMonoSm,
-							margin: '0',
-							marginBlockEnd: '4',
-							letterSpacing: '0.08em',
-							textTransform: 'uppercase',
-						})}
-					>
-						連絡先 — CONTACT ROUTE / どこへ連絡するか
-					</p>
-					{empty ? (
+				{/* Round-19 review (Issue #1266, g02 — tenth round): the
+				    opening is ONE contact slip — the GitHub link as the
+				    first action on the left, and IMMEDIATELY beside it
+				    (same sightline, not a foot below) the channel's
+				    purpose and what to attach on the right. The r18
+				    checklist rail sat under the list, so 「どこから
+				    連絡し、何を添えるか」 still had to be assembled
+				    from separate blocks. */}
+				{empty ? (
+					<div className={css({ marginBlockStart: '8' })}>
+						<p
+							className={css({
+								...noteMonoSm,
+								margin: '0',
+								marginBlockEnd: '4',
+								letterSpacing: '0.08em',
+								textTransform: 'uppercase',
+							})}
+						>
+							連絡先 — CONTACT ROUTE / どこへ連絡するか
+						</p>
 						<p
 							className={css({
 								margin: '0',
@@ -159,91 +167,130 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 						>
 							現在、掲載している連絡先はありません。掲載の基準と記録は下の参照欄を確認してください。
 						</p>
-					) : (
-						<ul
-							data-testid="contact-channels"
-							className={cx(
-								listResetClassName,
-								css({
-									margin: '0',
-									display: 'flex',
-									flexDirection: 'column',
-									borderBlockStartWidth: '1px',
-									borderBlockStartStyle: 'solid',
-									borderBlockStartColor: 'border.subtle',
-								}),
-							)}
-						>
-							{channels.map((ch, index) => (
-								<SlipRow key={ch.id} channel={ch} primary={index === 0} />
-							))}
-						</ul>
-					)}
-				</div>
-				{/* Round-17 review (Issue #1266, g02): the attach
-				    guidance is the reception slip's FOOT, not a
-				    mounted sheet of its own — it hangs directly
-				    beneath the addressee on a hairline, at foot
-				    scale, so 「どこへ」 stays the page's biggest
-				    element and 「何を添えるか」 reads as its
-				    subordinate note. */}
-				{empty ? null : (
-					<div
-						className={css({
-							marginBlockStart: '6',
-							paddingBlockStart: '4',
-							borderBlockStartWidth: '1px',
-							borderBlockStartStyle: 'solid',
-							borderBlockStartColor: 'border.subtle',
-						})}
-					>
+					</div>
+				) : (
+					<>
+						{/* The slip's shared eyebrow rides ABOVE the two
+					    columns so the link and the attach checklist
+					    start on the same baseline band. */}
 						<p
 							className={css({
 								...noteMonoSm,
 								margin: '0',
-								marginBlockEnd: '3',
+								marginBlockStart: '8',
+								marginBlockEnd: '4',
 								letterSpacing: '0.08em',
 								textTransform: 'uppercase',
 							})}
 						>
-							書き添えるもの — WHAT TO WRITE / 送る前のチェック
+							連絡先 — CONTACT ROUTE / どこへ連絡するか
 						</p>
-						{/* Round-18 review (Issue #1266, g02 — ninth
-						    round): the attach guidance is a compact
-						    CHECKLIST RAIL in the link's own sightline —
-						    three short items on one row at `lg`, each
-						    a single `0n — title · note` line — not a
-						    column of dashed prose fields the reader
-						    must reassemble. */}
-						<ul
+						<div
 							className={css({
-								margin: '0',
-								padding: '0',
-								listStyle: 'none',
 								display: 'grid',
-								gridTemplateColumns: { base: '1fr', lg: 'repeat(3, minmax(0, 1fr))' },
-								gap: '3',
-								maxWidth: '64rem',
+								gridTemplateColumns: { base: '1fr', lg: 'minmax(0, 7fr) minmax(0, 5fr)' },
+								columnGap: { base: '0', lg: '8' },
+								rowGap: '6',
 							})}
 						>
-							<AttachField
-								index="01"
-								title="制作・修正を依頼したい"
-								note={
-									<>
-										依頼内容と希望を添える（受付状況は{' '}
-										<TextLink href="/commission">/commission</TextLink>）
-									</>
-								}
-							/>
-							<AttachField
-								index="02"
-								title="掲載内容を訂正したい"
-								note="対象の URL と正しい内容を添える"
-							/>
-							<AttachField index="03" title="質問・不具合を報告したい" note="再現条件を添える" />
-						</ul>
-					</div>
+							<div className={css({ minWidth: '0' })}>
+								<ul
+									data-testid="contact-channels"
+									className={cx(
+										listResetClassName,
+										css({
+											margin: '0',
+											display: 'flex',
+											flexDirection: 'column',
+											borderBlockStartWidth: '1px',
+											borderBlockStartStyle: 'solid',
+											borderBlockStartColor: 'border.subtle',
+										}),
+									)}
+								>
+									{channels.map((ch, index) => (
+										<SlipRow key={ch.id} channel={ch} primary={index === 0} />
+									))}
+								</ul>
+							</div>
+							{/* The slip's right half — the channel's purpose and
+						    the attach checklist at readable size, on the
+						    link's own sightline. */}
+							<div
+								className={css({
+									minWidth: '0',
+									borderBlockStartWidth: { base: '1px', lg: '0' },
+									borderBlockStartStyle: { base: 'solid' },
+									borderBlockStartColor: 'border.subtle',
+									paddingBlockStart: { base: '4', lg: '0' },
+									borderInlineStartWidth: { base: '0', lg: '1px' },
+									borderInlineStartStyle: { base: 'none', lg: 'solid' },
+									borderInlineStartColor: 'border.subtle',
+									paddingInlineStart: { base: '0', lg: '6' },
+								})}
+							>
+								<p
+									className={css({
+										...noteMonoSm,
+										margin: '0',
+										letterSpacing: '0.08em',
+										textTransform: 'uppercase',
+									})}
+								>
+									書き添えるもの — WHAT TO WRITE
+								</p>
+								<p
+									className={css({
+										...noteMonoSm,
+										margin: '0',
+										marginBlockStart: '3',
+										color: 'text.muted',
+									})}
+								>
+									窓口の用途 —{' '}
+									{[
+										...new Set(
+											channels.map(
+												(ch) => `${PURPOSE_LABEL_JA[ch.purpose]} / ${PURPOSE_LABEL_EN[ch.purpose]}`,
+											),
+										),
+									].join(' · ')}
+								</p>
+								<ul
+									className={css({
+										margin: '0',
+										marginBlockStart: '4',
+										padding: '0',
+										listStyle: 'none',
+										display: 'flex',
+										flexDirection: 'column',
+										gap: '4',
+									})}
+								>
+									<AttachField
+										index="01"
+										title="制作・修正を依頼したい"
+										note={
+											<>
+												依頼内容と希望を添える（受付状況は{' '}
+												<TextLink href="/commission">/commission</TextLink>）
+											</>
+										}
+									/>
+									<AttachField
+										index="02"
+										title="掲載内容を訂正したい"
+										note="対象の URL と正しい内容を添える"
+									/>
+									<AttachField
+										index="03"
+										title="質問・不具合を報告したい"
+										note="再現条件を添える"
+									/>
+								</ul>
+							</div>
+						</div>
+					</>
 				)}
 			</PageSection>
 			<main id="main">
@@ -403,7 +450,11 @@ function AttachField({
 				<span
 					className={css({
 						fontFamily: 'sans',
-						fontSize: 'sm',
+						// Round-19 review (Issue #1266, g02): beside the
+						// link the checklist reads at body-adjacent
+						// size — the r18 rail's `xs` notes were the
+						// "細かな注記" the reviewer could not skim.
+						fontSize: 'md',
 						fontWeight: '600',
 						lineHeight: '1.6',
 						color: 'text.default',
@@ -418,7 +469,7 @@ function AttachField({
 					marginBlockStart: '1',
 					marginInlineStart: '5',
 					fontFamily: 'sans',
-					fontSize: 'xs',
+					fontSize: 'sm',
 					lineHeight: '1.6',
 					color: 'text.muted',
 					textWrap: 'pretty',

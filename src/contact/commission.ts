@@ -43,11 +43,30 @@ export interface CommissionService {
 	readonly items?: readonly string[];
 }
 
+/**
+ * One representative deliverable a group produces (round-19 review,
+ * Issue #1266): the scope difference between 開発 and 映像 is easier
+ * to hold as two concrete specimens than as two lists of service
+ * names, so each group names ONE deliverable — its kind, a real
+ * example and the scope it covers.
+ */
+export interface CommissionDeliverable {
+	/** 成果物の種類 — what one commission of this track produces. */
+	readonly kind: string;
+	/** 代表例 — a published work that shows the scope at work. */
+	readonly example: string;
+	/** 依頼範囲 — the span one deliverable covers, in one line. */
+	readonly note: string;
+}
+
 /** A labelled group of services (開発 / 映像). */
 export interface CommissionServiceGroup {
 	readonly id: string;
 	readonly title: string;
 	readonly titleEn: string;
+	/** One-line 「何を頼めるか」 summary printed under the group title. */
+	readonly scope: string;
+	readonly deliverable: CommissionDeliverable;
 	readonly services: readonly CommissionService[];
 }
 
@@ -67,6 +86,12 @@ export const COMMISSION_SERVICE_GROUPS: readonly CommissionServiceGroup[] = [
 		id: 'development',
 		title: '開発',
 		titleEn: 'Development',
+		scope: 'Web・アプリ・ツール・プラグインの設計と実装',
+		deliverable: {
+			kind: 'Web アプリケーション / プラットフォーム',
+			example: 'my-web-2026 — このサイト自体',
+			note: '要件定義から公開・運用まで一式',
+		},
 		services: [
 			{
 				title: 'Web 開発',
@@ -90,6 +115,12 @@ export const COMMISSION_SERVICE_GROUPS: readonly CommissionServiceGroup[] = [
 		id: 'video',
 		title: '映像',
 		titleEn: 'Video',
+		scope: 'MV・文字PV・リリックモーションなど映像表現の制作',
+		deliverable: {
+			kind: 'ミュージックビデオ / 文字PV',
+			example: '歌ってみたのMV・リリックモーション作品',
+			note: '楽曲やイメージに合わせた映像表現',
+		},
 		services: [
 			{
 				title: 'MV 制作',

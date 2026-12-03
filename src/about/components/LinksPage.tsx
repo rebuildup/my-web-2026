@@ -2,10 +2,10 @@ import { css, cx } from '../../../styled-system/css';
 import { FieldPaper, FigStamp, Tape } from '../../editorial/field-notes';
 import { EditorialIndex } from '../../editorial/primitives/EditorialIndex';
 import { listResetClassName } from '../../editorial/primitives/Flow';
+import { Grid, GridItem } from '../../editorial/primitives/Grid';
 import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
 import { PageHero } from '../../editorial/primitives/PageHero';
 import { PageSection } from '../../editorial/primitives/PageSection';
-import { SectionHeading } from '../../editorial/primitives/SectionHeading';
 import { SkipLink } from '../../editorial/primitives/SkipLink';
 import {
 	CODE_BRACKETS_PATH,
@@ -157,34 +157,55 @@ export function LinksPage({ groups }: LinksPageProps) {
 				eyebrow="FIELD LOG — CH.00 · /links · reference shelf"
 				title="リンク集 / Links"
 				description="公開している外部アカウントとサイト内ページの一覧です。連絡先は /contact に掲載している verified channel を参照してください。"
-				asideLabel="Groups"
-				aside={<LinksIndex groups={visibleGroups} />}
-			>
-				{entranceGroup ? <SiteEntrances group={entranceGroup} index={entranceIndex} /> : null}
-			</PageHero>
+			/>
 			<main id="main">
-				{directoryGroups.length === 0 && entranceGroup === null ? (
+				{visibleGroups.length === 0 ? (
 					<LinksEmptyState />
-				) : directoryGroups.length === 0 ? null : (
-					<PageSection labelledBy="links-index-heading" separator>
-						<SectionHeading
-							id="links-index-heading"
-							eyebrow={
-								<span className={css({ display: 'inline-flex', alignItems: 'center', gap: '2' })}>
-									<FigStamp fig="FIG.00" />
-									INDEX — Directory
-								</span>
-							}
-							title="リンク一覧"
-							titleEn="Link index"
-							description="外部アカウントを、分類ごとの索引として一つの参照面に並べています。群の見出しはその群の行の直上に置き、番号は冒頭の分類目次と対応します。サービス名と ID は同じ行で照合でき、ドメインは右端の補助情報です。"
-							variant="default"
-						/>
-						<div className={css({ marginBlockStart: '8' })}>
-							{directoryGroups.map(({ group, index }) => (
-								<DirectoryGroup key={group.id} group={group} index={index} />
-							))}
-						</div>
+				) : (
+					/* Round-19 review (Issue #1266, g03): the hero's group
+					   index and the lower list are ONE continuous index —
+					   the 「このサイト」 entrance sheet opens the same
+					   ledger the external groups continue, and the group
+					   index is a marginal nav rail beside the WHOLE list
+					   (sticky, spanning entrance + directory), so the eye
+					   travels index → group → target without a break. The
+					   standalone 「リンク一覧」 intro section is gone —
+					   the page is no longer read twice. */
+					<PageSection label="Links index" separator>
+						<Grid template="12" gap={{ base: '6', lg: '10' }}>
+							<GridItem span={{ base: 12, lg: 8 }}>
+								{entranceGroup ? (
+									<SiteEntrances group={entranceGroup} index={entranceIndex} />
+								) : null}
+								{directoryGroups.map(({ group, index }) => (
+									<DirectoryGroup key={group.id} group={group} index={index} />
+								))}
+							</GridItem>
+							<GridItem span={{ base: 12, lg: 4 }}>
+								<div
+									className={css({
+										position: 'sticky',
+										top: '0',
+										zIndex: '10',
+										paddingBlock: '2',
+										backgroundColor: 'note.paper',
+									})}
+								>
+									<p
+										className={css({
+											...noteMonoSm,
+											margin: '0',
+											marginBlockEnd: '2',
+											letterSpacing: '0.08em',
+											textTransform: 'uppercase',
+										})}
+									>
+										INDEX — GROUPS / 群の索引
+									</p>
+									<LinksIndex groups={visibleGroups} />
+								</div>
+							</GridItem>
+						</Grid>
 					</PageSection>
 				)}
 			</main>

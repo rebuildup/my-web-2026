@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { GITHUB_PROFILE_RENDER_CONTRACT } from './render-contract';
 import { githubProfileRouter } from './router';
 
 /**
@@ -409,6 +410,10 @@ describe('GET /profile stats wiring', () => {
 });
 
 describe('stored rendered surfaces (Issue #1331)', () => {
+	/** Stored bytes must carry the current render-contract marker (Issue #1451). */
+	const storedSvg = (label: string) =>
+		`<svg data-render-contract="${GITHUB_PROFILE_RENDER_CONTRACT}">${label}</svg>`;
+
 	/** Minimal R2 fake: `get` answers from a fixed key→svg map. */
 	function storedBucket(map: Record<string, string>) {
 		return {
@@ -424,13 +429,13 @@ describe('stored rendered surfaces (Issue #1331)', () => {
 			...ENV_BASE,
 			// No DB at all: a hit must not read snapshots.
 			MEDIA: storedBucket({
-				'github-profile-rendered/vitals/dark-desktop.svg': '<svg>stored-vitals</svg>',
+				'github-profile-rendered/vitals/dark-desktop.svg': storedSvg('stored-vitals'),
 			}),
 		} as never);
 		expect(res.status).toBe(200);
 		expect(res.headers.get('content-type')).toContain('image/svg+xml');
 		expect(res.headers.get('cache-control')).toBe('public, max-age=300, s-maxage=300');
-		expect(await res.text()).toBe('<svg>stored-vitals</svg>');
+		expect(await res.text()).toBe(storedSvg('stored-vitals'));
 	});
 
 	it('falls back to live render on a stored-bytes miss', async () => {
@@ -442,7 +447,24 @@ describe('stored rendered surfaces (Issue #1331)', () => {
 		expect(res.status).toBe(200);
 		const body = await res.text();
 		expect(body).toContain('4,211');
-		expect(body).not.toBe('<svg>stored-vitals</svg>');
+		expect(body).not.toBe(storedSvg('stored-vitals'));
+	});
+
+	// Issue #1451: an old-generation object is a miss, not a hit — the
+	// live path must serve the current renderer's bytes instead.
+	it('treats stored bytes from an older render generation as a miss', async () => {
+		const res = await githubProfileRouter.request('/vitals', { method: 'GET' }, {
+			...ENV_BASE,
+			DB: fakeDb({ github_stats_snapshot: STATS }),
+			MEDIA: storedBucket({
+				'github-profile-rendered/vitals/dark-desktop.svg':
+					'<svg data-render-contract="v0-0000000000000000">old-generation</svg>',
+			}),
+		} as never);
+		expect(res.status).toBe(200);
+		const body = await res.text();
+		expect(body).toContain(`data-render-contract="${GITHUB_PROFILE_RENDER_CONTRACT}"`);
+		expect(body).toContain('4,211');
 	});
 
 	it('always renders live for ?grid=1 even when bytes are stored', async () => {
@@ -450,12 +472,12 @@ describe('stored rendered surfaces (Issue #1331)', () => {
 			...ENV_BASE,
 			DB: fakeDb({ github_stats_snapshot: STATS }),
 			MEDIA: storedBucket({
-				'github-profile-rendered/vitals/dark-desktop.svg': '<svg>stored-vitals</svg>',
+				'github-profile-rendered/vitals/dark-desktop.svg': storedSvg('stored-vitals'),
 			}),
 		} as never);
 		expect(res.status).toBe(200);
 		const body = await res.text();
-		expect(body).not.toBe('<svg>stored-vitals</svg>');
+		expect(body).not.toBe(storedSvg('stored-vitals'));
 		expect(body).toContain('4,211');
 	});
 
@@ -463,12 +485,12 @@ describe('stored rendered surfaces (Issue #1331)', () => {
 		const res = await githubProfileRouter.request('/presence', { method: 'GET' }, {
 			...ENV_BASE,
 			MEDIA: storedBucket({
-				'github-profile-rendered/presence/default.svg': '<svg>stored-presence</svg>',
+				'github-profile-rendered/presence/default.svg': storedSvg('stored-presence'),
 			}),
 		} as never);
 		expect(res.status).toBe(200);
 		expect(res.headers.get('cache-control')).toBe('public, max-age=300, s-maxage=300');
-		expect(await res.text()).toBe('<svg>stored-presence</svg>');
+		expect(await res.text()).toBe(storedSvg('stored-presence'));
 
 		const identity = await githubProfileRouter.request(
 			'/identity?theme=light&layout=mobile',
@@ -476,11 +498,11 @@ describe('stored rendered surfaces (Issue #1331)', () => {
 			{
 				...ENV_BASE,
 				MEDIA: storedBucket({
-					'github-profile-rendered/identity/light-mobile.svg': '<svg>stored-identity</svg>',
+					'github-profile-rendered/identity/light-mobile.svg': storedSvg('stored-identity'),
 				}),
 			} as never,
 		);
-		expect(await identity.text()).toBe('<svg>stored-identity</svg>');
+		expect(await identity.text()).toBe(storedSvg('stored-identity'));
 	});
 });
 

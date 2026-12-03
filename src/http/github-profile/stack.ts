@@ -33,6 +33,7 @@
 import { escapeXml } from './card';
 import { SPACE, canvasSpec, gridOverlay, gridX, marqueePeriod, snap, typeTable } from './design';
 import { STACK_GROUPS, STACK_ICONS, type StackIcon } from './stack-icons';
+import { renderContractAttr } from './render-contract';
 
 const FONT = "-apple-system,'Segoe UI',Helvetica,Arial,sans-serif";
 const esc = escapeXml;
@@ -339,7 +340,7 @@ export function renderStackSvg(input: {
 	// grid=1's bottom legend keeps its own reserve on mobile
 	const H = snap(spec, sec.bottom + SPACE.s4) + (input.grid && input.mobile ? 28 : 0);
 
-	let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="${FONT}">`;
+	let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="${FONT}"${renderContractAttr()}>`;
 	svg += `<title>Technology stack — ${totalIcons} tools in ${groups.length} activity areas</title>`;
 	svg += `<rect width="${W}" height="${H}" fill="${T.bg}"/>`;
 	svg += sec.svg;

@@ -445,6 +445,10 @@ updated directly.
   [`docs/security/supply-chain-artifact-attestation.md`](security/supply-chain-artifact-attestation.md) §7.
 - Update any downstream consumers (Tools submodules, RSS feeds,
   integration endpoints) according to their own release cadence.
+  `rebuildup/rebuildup`'s README is one: when the release changed the
+  github-profile render-contract generation, `pnpm run
+  profile:readme:sync` bumps its image URLs to `v=<generation>` —
+  post-deploy only, per the ordering rule in ADR-0028 §2.3.
 - Archive the release branch once the next sprint starts (the
   branch is no longer the integration line).
 
@@ -471,3 +475,36 @@ production deploy, verify and record in `docs/verification/`:
    must leave the previous payload in place.
 5. **Partial failure**: a single-source failure shows `stale`/`absent`
    per source in `/snapshot-health` while other sources stay `fresh`.
+6. **Render contract** (Issue #1451 / ADR-0028): every README surface
+   in the profile-surfaces block carries `data-render-contract`
+   equal to the generation committed in
+   `src/http/github-profile/render-contract.json`. HTTP 200 alone
+   cannot distinguish an old renderer's stored SVG — the marker
+   match is the release's proof that no stale generation is being
+   served. The camo block applies the same generation check to the
+   real README camo URLs: a decoded target on a contract surface
+   (API band or static stack SVG) must return the current marker
+   through Camo, so origin-new/camo-old fails. Camo honours the
+   origin `Cache-Control`, so a just-deployed generation can lag
+   ~10 min on API surfaces and up to ~24 h on the static stack
+   SVGs (`max-age=86400`).
+
+   **README URL versioning (ADR-0028 §2.3)**: every render-contract
+   image URL in `rebuildup/rebuildup`'s README pins `v=<generation>`.
+   When this release changed the render-contract generation versus
+   the previous release, run `pnpm run profile:readme:sync` **after
+   the production deploy is live** — it commits the `v` bump to the
+   public README via `gh api`. Never run it before deploy: Camo would
+   cache the old worker's unmarked bytes under the new URL for the
+   full TTL. When the generation did not change, the sync is a no-op
+   and the README stays untouched — that is the contract that keeps
+   ordinary releases cache-efficient. A smoke test then fails until
+   the README carries the current generation across all 20 required
+   surface/theme/layout images; `pnpm run profile:readme:check`
+   audits the same contract read-only at any time. On a marker
+   mismatch inside the TTL window before the sync lands, wait for
+   the TTL and re-run the smoke — see ADR-0028 §2.3 for the full
+   recovery path.
+   After a renderer change, stored R2 objects without the current
+   marker must read as misses and be overwritten by the next
+   ingest; verify one stored object per surface family post-ingest.

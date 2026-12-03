@@ -40,6 +40,8 @@ export interface SpecimenSheetProps {
 	eyebrow?: string;
 	/** Optional sheet title (rendered as an `h3`-level heading). */
 	title?: string;
+	/** Heading level for the sheet title; `h3` suits sheets under a section h2. */
+	titleLevel?: 'h2' | 'h3' | 'h4';
 	/** `id` for the sheet title when it must be addressable. */
 	titleId?: string;
 	/** Right-aligned mono meta line (counts, dates, units). */
@@ -60,6 +62,7 @@ export interface SpecimenSheetProps {
 export function SpecimenSheet({
 	eyebrow,
 	title,
+	titleLevel = 'h3',
 	titleId,
 	meta,
 	fig,
@@ -70,6 +73,7 @@ export function SpecimenSheet({
 	className,
 	as = 'div',
 }: SpecimenSheetProps) {
+	const TitleTag = titleLevel;
 	return (
 		<FieldPaper
 			as={as}
@@ -122,7 +126,7 @@ export function SpecimenSheet({
 								</p>
 							) : null}
 							{title ? (
-								<h3
+								<TitleTag
 									id={titleId}
 									className={css({
 										margin: '0',
@@ -135,7 +139,7 @@ export function SpecimenSheet({
 									})}
 								>
 									{title}
-								</h3>
+								</TitleTag>
 							) : null}
 						</div>
 						<div

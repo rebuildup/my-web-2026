@@ -74,6 +74,59 @@ const FRESHNESS_MARK: Readonly<Record<FreshnessState, 'ok' | 'degraded' | 'unrea
 	unknown: 'degraded',
 };
 
+/**
+ * File-level annotations for the boundary specimen sheet (Issue
+ * #1266 design review). The two boundary panels say WHICH layer owns
+ * what; this table says which top-level entries carry that ownership.
+ * Every note restates something the committed snapshot already says —
+ * the principles points (`home/` mirrors `$HOME`, secrets stay out of
+ * Git), the launcher / agent-configuration summaries (`config`,
+ * `agents`, `script`) and the ADR list (`docs`) — so the annotation
+ * can never drift ahead of the source it cites. An entry the map does
+ * not know still renders, with the neutral fallback note.
+ */
+const LAYOUT_ENTRY_NOTES: Readonly<
+	Record<
+		string,
+		{
+			readonly note: string;
+			readonly stamp?: string;
+			readonly flag?: 'important' | 'reference' | 'done';
+		}
+	>
+> = {
+	'.infisical.json': {
+		note: 'Infisical への接続設定。secret 値は Git に置かず、プロセス単位で注入する。',
+		stamp: 'secrets',
+		flag: 'important',
+	},
+	config: {
+		note: 'エージェントランチャーの宣言的設定 (config/agents.toml)。',
+		stamp: 'launcher',
+	},
+	agents: {
+		note: 'Claude Code / Codex / OpenCode の共通設定を sibling submodule として固定する。',
+		stamp: 'pinned',
+		flag: 'reference',
+	},
+	home: {
+		note: '$HOME のミラー。管理対象ファイルを個別にリンクする。',
+		stamp: 'mirror',
+	},
+	script: {
+		note: 'link / bootstrap / with-secrets などの実行スクリプト群。',
+		stamp: 'tooling',
+	},
+	docs: {
+		note: '設計判断を記録した ADR。',
+		stamp: 'records',
+	},
+	'AGENTS.md': {
+		note: 'このリポジトリで働くエージェント向けの指示。',
+		stamp: 'agent',
+	},
+};
+
 const bodyTextClassName = css({
 	margin: '0',
 	fontFamily: 'sans',
@@ -412,7 +465,31 @@ function BoundarySection({
 				    is the system's decorative separator; the two
 				    boundary panels are raised planes instead. */}
 				<Panel as="article" variant="surface" padding="6" radius="lg">
-					<Badge tone="accent">dotfiles</Badge>
+					<div
+						className={css({
+							display: 'flex',
+							alignItems: 'center',
+							gap: '3',
+							flexWrap: 'wrap',
+						})}
+					>
+						<Badge tone="accent">dotfiles</Badge>
+						{/* Issue #1266 design review — the two boundary
+						    specimens carry plate labels so the file-level
+						    ledger below can cite WHICH specimen each
+						    entry belongs to. */}
+						<span
+							className={css({
+								fontFamily: 'mono',
+								fontSize: 'xs',
+								letterSpacing: '0.1em',
+								textTransform: 'uppercase',
+								color: 'text.muted',
+							})}
+						>
+							Specimen A
+						</span>
+					</div>
 					<h3
 						className={css({
 							margin: '0',
@@ -434,7 +511,27 @@ function BoundarySection({
 					</p>
 				</Panel>
 				<Panel as="article" variant="surface" padding="6" radius="lg">
-					<Badge>pc-setup</Badge>
+					<div
+						className={css({
+							display: 'flex',
+							alignItems: 'center',
+							gap: '3',
+							flexWrap: 'wrap',
+						})}
+					>
+						<Badge>pc-setup</Badge>
+						<span
+							className={css({
+								fontFamily: 'mono',
+								fontSize: 'xs',
+								letterSpacing: '0.1em',
+								textTransform: 'uppercase',
+								color: 'text.muted',
+							})}
+						>
+							Specimen B
+						</span>
+					</div>
 					<h3
 						className={css({
 							margin: '0',
@@ -463,6 +560,7 @@ function BoundarySection({
 					</TextLink>
 				</Panel>
 			</Grid>
+			<BoundaryLedger snapshot={snapshot} />
 			<p className={sourceNoteClassName} style={{ marginBlockStart: '16px' }}>
 				このページの抜粋元:{' '}
 				<TextLink href={snapshot.source.readmeUrl} target="_blank" rel="noopener noreferrer">
@@ -470,6 +568,100 @@ function BoundarySection({
 				</TextLink>
 			</p>
 		</PageSection>
+	);
+}
+
+/**
+ * BoundaryLedger — the file-level half of the boundary comparison
+ * (Issue #1266 design review). The two panels above say WHICH layer
+ * owns what; this specimen sheet says which top-level entries carry
+ * that ownership, so the reader can walk from the diagram (Specimen
+ * A / B) down to the actual files. Entries come from the same
+ * allowlisted `layout` structure the hero panel lists — nothing here
+ * invents a path the snapshot did not publish.
+ */
+function BoundaryLedger({
+	snapshot,
+}: {
+	readonly snapshot: NonNullable<ProjectIntroductionView['snapshot']>;
+}) {
+	const layout = snapshot.introduction.sections.find((section) => section.id === 'layout');
+	const entries = layout?.structure ?? [];
+	if (entries.length === 0) return null;
+	return (
+		<SpecimenSheet
+			as="figure"
+			eyebrow="FIELD SHEET — dotfiles /"
+			title="標本 A のトップレベル項目"
+			titleLevel="h3"
+			meta={`${entries.length} entries`}
+			fig="FIG.01b"
+			scale
+			className={css({ marginBlockStart: '6' })}
+		>
+			<ul
+				className={css({
+					listStyle: 'none',
+					margin: '0',
+					padding: '0',
+					display: 'flex',
+					flexDirection: 'column',
+				})}
+			>
+				{entries.map((entry) => {
+					const note = LAYOUT_ENTRY_NOTES[entry];
+					return (
+						<li
+							key={entry}
+							className={css({
+								display: 'flex',
+								flexWrap: 'wrap',
+								alignItems: 'baseline',
+								gap: '2',
+								paddingBlock: '3',
+								borderBlockStartWidth: '1px',
+								borderBlockStartStyle: 'solid',
+								borderBlockStartColor: 'border.subtle',
+								'&:first-of-type': { borderBlockStartWidth: '0' },
+							})}
+						>
+							<code
+								className={css({
+									fontFamily: 'mono',
+									fontSize: 'sm',
+									fontWeight: '600',
+									color: 'text.default',
+									flexShrink: '0',
+								})}
+							>
+								{entry}
+							</code>
+							<span
+								className={css({
+									flex: '1 1 16rem',
+									minWidth: '0',
+									fontFamily: 'sans',
+									fontSize: 'sm',
+									lineHeight: '1.6',
+									color: 'text.default',
+								})}
+							>
+								{note?.note ?? '上流 README の Layout が挙げるトップレベル項目。'}
+							</span>
+							{note?.stamp ? (
+								<StampMark flag={note.flag} rotate={-2}>
+									{note.stamp}
+								</StampMark>
+							) : null}
+						</li>
+					);
+				})}
+			</ul>
+			<p className={sourceNoteClassName} style={{ marginBlockStart: '4' }}>
+				標本 A（dotfiles）が実際に持つトップレベル項目です。標本 B（pc-setup）は OS
+				とパッケージの層を持ち、この snapshot には対応するファイル一覧を含みません。
+			</p>
+		</SpecimenSheet>
 	);
 }
 

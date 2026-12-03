@@ -1,6 +1,6 @@
 import { Link, createFileRoute } from '@tanstack/react-router';
 import { css } from '../../styled-system/css';
-import { FieldLog, FieldSection, MeltyResearcher, Tape } from '../editorial/field-notes';
+import { FieldLog, FieldSection, FigStamp, MeltyResearcher, Tape } from '../editorial/field-notes';
 import { PublicNav } from '../editorial/nav';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
@@ -414,6 +414,15 @@ function CountRow({
 }
 
 /**
+ * The catalogue number a Tool carries everywhere it appears —
+ * `T.01`…`T.nn` in the field tray above AND on the card below, so the
+ * two surfaces read as one register (Issue #1266 design review).
+ */
+function toolNumber(index: number): string {
+	return `T.${String(index).padStart(2, '0')}`;
+}
+
+/**
  * The hero's media band (Issue #1341): every available Tool that has a
  * committed capture, as a grid of real screens. This is the catalogue's
  * protagonist — the first view shows WHAT the tools look like before
@@ -437,9 +446,9 @@ function ToolPreviewBand({
 }: {
 	readonly available: readonly ToolIndexEntry[];
 }) {
-	const items = available.flatMap((tool) => {
+	const items = available.flatMap((tool, index) => {
 		const preview = TOOL_PREVIEWS[tool.slug];
-		return preview ? [{ tool, preview }] : [];
+		return preview ? [{ tool, preview, no: index + 1 }] : [];
 	});
 	if (items.length === 0) return null;
 	return (
@@ -456,7 +465,7 @@ function ToolPreviewBand({
 				aria-label="ツールのプレビュー"
 				className={listResetClassName}
 			>
-				{items.map(({ tool, preview }) => (
+				{items.map(({ tool, preview, no }) => (
 					<li key={tool.slug} className={css(gridMin)}>
 						<Link
 							to="/tools/$slug"
@@ -486,25 +495,44 @@ function ToolPreviewBand({
 							/>
 							<span
 								className={css({
-									fontFamily: 'mono',
-									// Vision-review fix (Issue #1266 v2): the
-									// caption is the thumbnail's only label —
-									// `sm` + default ink, not a faint aside.
-									fontSize: 'sm',
-									letterSpacing: '0.04em',
-									color: 'text.default',
-									textDecoration: 'underline',
-									textDecorationColor: 'transparent',
-									textUnderlineOffset: '0.18em',
-									_hover: { color: 'text.accent', textDecorationColor: 'currentColor' },
+									display: 'flex',
+									alignItems: 'baseline',
+									gap: '2',
+									minWidth: '0',
 								})}
 							>
-								{tool.display_name}
+								<FigStamp fig={toolNumber(no)} />
+								<span
+									className={css({
+										fontFamily: 'mono',
+										// Vision-review fix (Issue #1266 v2): the
+										// caption is the thumbnail's only label —
+										// `sm` + default ink, not a faint aside.
+										fontSize: 'sm',
+										letterSpacing: '0.04em',
+										color: 'text.default',
+										textDecoration: 'underline',
+										textDecorationColor: 'transparent',
+										textUnderlineOffset: '0.18em',
+										_hover: {
+											color: 'text.accent',
+											textDecorationColor: 'currentColor',
+										},
+									})}
+								>
+									{tool.display_name}
+								</span>
 							</span>
 						</Link>
 					</li>
 				))}
 			</Grid>
+			{/* Issue #1266 design review — the tray numbers are the
+			    cards' catalogue numbers, so the band reads as the
+			    specimens the index below mounts. */}
+			<p className={css({ ...noteMonoSm, margin: '3px 0 0', color: 'mono.ink.secondary' })}>
+				T.n — 下のカードと対応する採番
+			</p>
 		</div>
 	);
 }
@@ -578,8 +606,8 @@ function ToolsIndexRoute() {
 						equalRows
 						className={listResetClassName}
 					>
-						{available.map((tool) => (
-							<ToolCard key={tool.slug} tool={tool} />
+						{available.map((tool, index) => (
+							<ToolCard key={tool.slug} tool={tool} index={index + 1} />
 						))}
 					</Grid>
 				</FieldSection>
@@ -651,10 +679,7 @@ const cardItem = css(gridMin);
  * the focus ring — `layout-system.md` §5 forbids communicating state
  * by tinting something that then looks like a card.
  */
-const cardLinkStyles = {
-	display: 'flex',
-	flexDirection: 'column',
-	gap: '3',
+const cardLinkBase = {
 	height: '100%',
 	minWidth: '0',
 	color: 'inherit',
@@ -682,18 +707,38 @@ const cardLinkStyles = {
 	},
 } as const;
 
+/**
+ * Issue #1266 design review — the index is a CATALOGUE, not a second
+ * wall of screens: each card is a dense horizontal slip (small
+ * specimen thumb + text), so the same captures read as catalogue
+ * numbers tied to the field tray above rather than re-presented at
+ * plate scale. The tray keeps the large screens; the index keeps the
+ * choice.
+ */
+const cardLinkStyles = {
+	...cardLinkBase,
+	display: 'flex',
+	flexDirection: 'row',
+	alignItems: 'flex-start',
+	gap: '4',
+} as const;
+
 const cardLink = css(cardLinkStyles);
 
 /** A card without a screenshot centres its text block in the same box. */
-const cardLinkTextOnly = css({ ...cardLinkStyles, justifyContent: 'center' });
+const cardLinkTextOnly = css({
+	...cardLinkBase,
+	display: 'flex',
+	flexDirection: 'column',
+	justifyContent: 'center',
+	gap: '3',
+});
 
 /**
- * Screenshot box. `width` / `height` attributes reserve the aspect ratio
- * before the bytes arrive (the same CLS rule `PortfolioMedia` documents
- * for Issue #486), the fill is `bg.subtle` rather than a border, and
- * `borderRadius` matches the media primitive. No `srcset`: this
- * repository has no image-variant pipeline, so inventing one here would
- * promise renditions the delivery surface cannot produce.
+ * Tray-scale capture — the band keeps the full-width plate the card
+ * grid used to repeat. `width` / `height` attributes reserve the
+ * aspect ratio before the bytes arrive; no `srcset` because this
+ * repository has no image-variant pipeline.
  */
 const previewImage = css({
 	display: 'block',
@@ -703,10 +748,46 @@ const previewImage = css({
 	backgroundColor: 'bg.subtle',
 });
 
+/**
+ * The card's specimen thumb — the capture at INDEX scale (~8rem),
+ * not plate scale. `width` / `height` attributes still reserve the
+ * aspect ratio before the bytes arrive; the fixed width plus
+ * `height: auto` keeps each slip's box stable (the same CLS rule
+ * `PortfolioMedia` documents for Issue #486). No `srcset`: this
+ * repository has no image-variant pipeline.
+ */
+const cardThumb = css({
+	flexShrink: '0',
+	width: { base: '6.5rem', md: '8rem' },
+	alignSelf: 'flex-start',
+});
+
+const thumbImage = css({
+	display: 'block',
+	width: '100%',
+	height: 'auto',
+	borderRadius: 'sm',
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.subtle',
+	backgroundColor: 'bg.subtle',
+});
+
+/** The slip's text column — takes whatever the thumb leaves. */
+const cardBody = css({
+	flex: '1 1 0%',
+	minWidth: '0',
+	display: 'flex',
+	flexDirection: 'column',
+	gap: '3',
+});
+
 const titleRow = css({
 	display: 'flex',
 	alignItems: 'center',
+	flexWrap: 'wrap',
 	gap: '2',
+	rowGap: '1',
 	minWidth: '0',
 });
 
@@ -778,7 +859,7 @@ const plannedDescription = css({
 	lineHeight: '1.6',
 });
 
-function ToolCard({ tool }: { tool: ToolIndexEntry }) {
+function ToolCard({ tool, index }: { tool: ToolIndexEntry; index: number }) {
 	const icon = TOOL_ICONS[tool.slug] ?? FALLBACK_TOOL_ICON;
 	const preview = TOOL_PREVIEWS[tool.slug];
 	// No `data-tool-state` on an OPEN card: the attribute is the disabled
@@ -803,35 +884,42 @@ function ToolCard({ tool }: { tool: ToolIndexEntry }) {
 				className={preview ? cardLink : cardLinkTextOnly}
 			>
 				{preview ? (
-					<img
-						alt={preview.alt}
-						className={previewImage}
-						decoding="async"
-						height={preview.height}
-						loading="lazy"
-						src={preview.src}
-						width={preview.width}
-					/>
-				) : null}
-				<span className={titleRow}>
-					<MaterialSymbol className={toolIcon} d={icon} size={18} />
-					<span data-tool-title className={toolTitle}>
-						{tool.display_name}
+					<span className={cardThumb}>
+						<img
+							alt={preview.alt}
+							className={thumbImage}
+							decoding="async"
+							height={preview.height}
+							loading="lazy"
+							src={preview.src}
+							width={preview.width}
+						/>
 					</span>
-					{TOOL_TAGS[tool.slug] ? (
-						<Badge className={css({ flexShrink: '0', fontFamily: 'mono' })}>
-							{TOOL_TAGS[tool.slug]}
-						</Badge>
-					) : null}
-				</span>
-				<span className={toolDescription}>{tool.description_ja}</span>
-				<span data-tool-cta className={cta}>
-					開く
-					{/* Issue #1298 — `open_in_new` marks that activating the
-					    card leaves this index for the Tool's own
-					    full-viewport surface, the same affordance an
-					    external link carries. */}
-					<MaterialSymbol d={OPEN_IN_NEW_PATH} size={16} />
+				) : null}
+				<span className={cardBody}>
+					<span className={titleRow}>
+						{/* The catalogue number ties this slip to its
+						    specimen in the field tray above. */}
+						<FigStamp fig={toolNumber(index)} />
+						<MaterialSymbol className={toolIcon} d={icon} size={18} />
+						<span data-tool-title className={toolTitle}>
+							{tool.display_name}
+						</span>
+						{TOOL_TAGS[tool.slug] ? (
+							<Badge className={css({ flexShrink: '0', fontFamily: 'mono' })}>
+								{TOOL_TAGS[tool.slug]}
+							</Badge>
+						) : null}
+					</span>
+					<span className={toolDescription}>{tool.description_ja}</span>
+					<span data-tool-cta className={cta}>
+						開く
+						{/* Issue #1298 — `open_in_new` marks that activating the
+						    card leaves this index for the Tool's own
+						    full-viewport surface, the same affordance an
+						    external link carries. */}
+						<MaterialSymbol d={OPEN_IN_NEW_PATH} size={16} />
+					</span>
 				</span>
 			</Link>
 		</li>

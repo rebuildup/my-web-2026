@@ -374,3 +374,12 @@ round-10 批評（02:21–02:27 JST、J/K の 10 シート）。**K が 3/5 シ�
 - **J**: 残 THIN 5 — about（代表作を一度だけ大きく+隣に短い注釈・技術一覧は後段参照 + 欠陥: Skills のタイムコードが TanStack Start 見出しに重なり）、contact（黒パネル内で GitHub 最強要素+相談内容直下・下段は確認結果と根拠の一行対応記録）、links（カテゴリ名+件数を行に近接・「ゲーム・その他」の見出しと3件リストの一体化）、portfolio-detail（実装=図+注釈・成果=公開ページの該当箇所拡大+注釈・全景反復の解消）、stack（実行基盤=Worker 分岐図・配信=検証→ビルド→配信の一枚シーケンス・経路帯反復の整理）。
 - 証跡: design-round-10 archive・push（J `9294d3a0` / K `fb4239d0`）。audit-r10 全緑（baseline iframe のみ）。
 - round-11 修正 subagent 2件（J/K）起動。L は round-8 全 PASS 確定済み。
+
+### 13.14 design-quality round 11 結果・round-12 修正（2026-12-04 03:20 JST）
+
+round-11 批評（03:06–03:11 JST、J/K の 10 シート）。**J g01/g02 PASS、K g01/g04 PASS**。両案とも過半シートが PASS に到達。
+
+- **J**: 残 THIN 3 — links（外部群を一覧途中からも識別可能に・索引と同じ見出し型）、portfolio-detail（成果章を最強場面に — 公開画面1枚大判+見出し↔作品グリッドの関係が分かる画角 + 欠陥: 右キャプチャの見出しが途中切断）、stack（冒頭2経路を章の手がかりに・実行基盤=分岐/データ=保存→配信/品質=前後比較を各章の主役に）。
+- **K**: 残 THIN 3 — contact（GitHub 窓口+書く前確認を同一まとまり・掲載記録は下段の短い記録欄 — 3回目の指摘）、links（索引↔本文の同一番号+目印・群開始の明確化 — r10 PASS からの再指摘）、stack（章別主役図版: データ=Worker↔binding 関係/品質=前後比較/工程=フロー図 — r10 PASS からの再指摘）。
+- 証跡: design-round-11 archive・push（J `92cab333` / K `5bc07261`）。audit-r11 全緑。
+- round-12 修正 subagent 2件（J/K）起動。

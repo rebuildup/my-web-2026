@@ -102,7 +102,12 @@ shells stay chrome-less (Issue #911).
 - `design-round-1/` — full-page design-quality review (goal §12):
   **FIX on all 5 sheets** — THIN `/about` `/contact` `/links`
   `/portfolio/$slug` `/stack` + portfolio empty-frame defect; fixed
-  in `114d493b`, round-2 re-review pending quota.
+  in `114d493b`.
+- design-r1 polish — ADEQUATE mid-sections materialised
+  (`fb35053c`: commission work-order JobTickets + pinned software
+  packets, dotfiles boundary material split) + mobile tape-overhang
+  clip fix `d9d0bf24`; audits refreshed as `*-audit-r2.json`
+  (`bca37c46`). Round-2 re-review runs on the post-polish sheets.
 - Committed archive note: the on-disk review directories are the
   round-1 files at the top level plus `round-2/`, `round-4/` and
   `round-5/`; the round-3 pass ran in the main checkout

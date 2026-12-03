@@ -65,7 +65,21 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 					    traverse through the page margins only. The
 					    highlight band still mounts on a taped specimen
 					    sheet, and the entry stamp names the chapter. */}
-					<div className={css({ position: 'relative' })}>
+					<div
+						className={css({
+							position: 'relative',
+							// Round-3 follow-up (Issue #1266): the traverse's
+							// foot run sits at ~96–99 % of this box, so when
+							// the tallest column (the highlight band) ended
+							// flush with the box bottom the line crossed the
+							// works caption / 「case study」 row. The extra
+							// bottom pad — rendered only where the sketch
+							// itself renders (`xl`+) — moves the frame
+							// boundary into a real margin below the last
+							// row instead of through it.
+							paddingBlockEnd: { base: '0', xl: '24' },
+						})}
+					>
 						<MarginSketch />
 						<Grid template="12" gap="6" columnGap={{ base: '4', lg: '6' }}>
 							<GridItem span={{ base: 12, lg: 4 }} className={css({ minWidth: '0' })}>

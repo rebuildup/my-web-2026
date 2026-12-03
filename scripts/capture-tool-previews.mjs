@@ -142,7 +142,7 @@ export const PREVIEW_TARGETS = [
 		slug: 'pomodoro',
 		/** What the committed artefact must show, for a human re-check. */
 		expect:
-			'Pomodoro の実行中の画面。左上に「Warm up」のフェーズ表示、その下にカウントダウン表示（15:00.00 から減っている）、下に作業／休憩のスケジュール一覧',
+			'Pomodoro の実行中の画面。上部に「WARM UP」のフェーズ表示、中央に円形のリングとカウントダウン表示（15:00.00 から減っている）、下部にスケジュールの進行表示とドック',
 		/**
 		 * The Tool shows its countdown only after the timer is started,
 		 * and the first frame of the timer is an empty ring with a

@@ -32,18 +32,6 @@ import {
 } from './commission';
 
 /**
- * The hairline box the outlined callouts share (requirements note,
- * contact note, process steps): `Panel variant="plain"` owns the
- * surface decision, this owns only the border the plain variant does
- * not draw.
- */
-const hairlineBox = css({
-	borderWidth: '1px',
-	borderStyle: 'solid',
-	borderColor: 'border.subtle',
-});
-
-/**
  * `/commission` page composition (Issue #390; status contract per
  * the parked spikes #368 / #369).
  *
@@ -94,10 +82,19 @@ export function CommissionPage() {
 				</div>
 			</PageSection>
 			<main id="main">
-				<ServicesSection />
-				<ProcessSection />
+				{/* Round-3 follow-up (Issue #1266): the suspended
+				    reader's question is ONE priority — 「今頼めるか」
+				    (the intake ticket + contact route in the hero) then
+				    「何を頼めるか → どう進むか」 (scope → process →
+				    estimate inputs). The scope sheet and the request
+				    flow are therefore ONE section, not two chapters
+				    with a section break between them; the standalone
+				    contact section folded into the intake ticket. */}
+				<PageSection labelledBy="commission-services-heading" separator rhythm="feature">
+					<ServicesSection />
+					<ProcessSection />
+				</PageSection>
 				<SoftwareSection />
-				<ContactSection />
 			</main>
 		</>
 	);
@@ -164,17 +161,43 @@ function IntakeTicket() {
 					<TextLink href="/portfolio">/portfolio</TextLink>
 					で確認できます。
 				</p>
+				{/* Round-3 follow-up (Issue #1266): the contact route
+				    folds INTO the intake ticket — 「今頼めるか」 and
+				    「どこから連絡するか」 are one decision, so the
+				    verified-channel pointer, the no-meeting rule and
+				    the unpublished-pricing fact ride the same panel
+				    instead of a fourth chapter at the foot. */}
+				<p
+					lang="ja"
+					className={css({
+						margin: '0',
+						marginBlockStart: '3',
+						fontFamily: 'sans',
+						fontSize: 'sm',
+						lineHeight: '1.6',
+						color: 'text.muted',
+						maxWidth: '640px',
+					})}
+				>
+					連絡方法: 連絡は
+					<TextLink href="/contact">/contact</TextLink>
+					に掲載している verified channel
+					経由で行います。このページにはメールアドレスを直接掲載していません。
+					通話などでのミーティングの対応は行っていません。料金は公開していません。受付再開後、依頼内容に応じて個別にお見積もりします。
+				</p>
 			</Panel>
 		</div>
 	);
 }
 
 function ServicesSection() {
-	// Issue #1298 — the services grid is the page's substance, so it
-	// takes the deliberate `feature` beat; the uniform body/body/body
-	// rhythm was the audit's 「text-only, no 緩急」 finding.
+	// Issue #1298 — the services grid is the page's substance, so the
+	// merged scope→process chapter takes the deliberate `feature`
+	// beat on the wrapping PageSection (round-3 follow-up); the
+	// uniform body/body/body rhythm was the audit's 「text-only,
+	// no 緩急」 finding.
 	return (
-		<PageSection labelledBy="commission-services-heading" separator rhythm="feature">
+		<>
 			<SectionHeading
 				id="commission-services-heading"
 				eyebrow={
@@ -283,7 +306,7 @@ function ServicesSection() {
 					</MarginNote>
 				</div>
 			</SpecimenSheet>
-		</PageSection>
+		</>
 	);
 }
 
@@ -295,22 +318,24 @@ function ProcessSection() {
 	// route strip that reads left-to-right) and the estimate-input
 	// sheet rides BESIDE the steps, aligned with the 見積もり beat.
 	return (
-		// Round-3 review (Issue #1266): the procedure carries the
-		// page's second weight — the estimate inputs already ride
-		// beside the 見積もり beat, so the flow itself takes the
-		// deliberate `feature` rhythm like the scope sheet.
-		<PageSection labelledBy="commission-process-heading" separator rhythm="feature">
-			<SectionHeading
-				id="commission-process-heading"
-				eyebrow={
-					<span className={css({ display: 'inline-flex', alignItems: 'center', gap: '2' })}>
-						<FigStamp fig="FIG.02" />
-						02 — Process
-					</span>
-				}
-				title="依頼の流れ"
-				titleEn="How a request flows"
-			/>
+		// Round-3 follow-up (Issue #1266): the flow is the second
+		// half of the SAME scope→process chapter — it opens with
+		// its own FIG.02 heading but no section break, so the
+		// estimate inputs read as the procedure's own appendix.
+		<>
+			<div className={css({ marginBlockStart: '16' })}>
+				<SectionHeading
+					id="commission-process-heading"
+					eyebrow={
+						<span className={css({ display: 'inline-flex', alignItems: 'center', gap: '2' })}>
+							<FigStamp fig="FIG.02" />
+							02 — Process
+						</span>
+					}
+					title="依頼の流れ"
+					titleEn="How a request flows"
+				/>
+			</div>
 			{/* The route strip — the whole flow at a glance, read
 			    left to right like a survey plan. */}
 			<p
@@ -408,7 +433,7 @@ function ProcessSection() {
 					</FieldPaper>
 				</GridItem>
 			</Grid>
-		</PageSection>
+		</>
 	);
 }
 
@@ -586,47 +611,6 @@ function SoftwareSection() {
 					</div>
 				))}
 			</dl>
-		</PageSection>
-	);
-}
-
-function ContactSection() {
-	return (
-		<PageSection labelledBy="commission-contact-heading" separator>
-			<SectionHeading
-				id="commission-contact-heading"
-				eyebrow={
-					<span className={css({ display: 'inline-flex', alignItems: 'center', gap: '2' })}>
-						<FigStamp fig="FIG.04" />
-						04 — Contact
-					</span>
-				}
-				title="連絡方法"
-				titleEn="How to reach"
-			/>
-			<div className={css({ position: 'relative', marginBlockStart: '6', maxWidth: '720px' })}>
-				<Tape position="top-right" rotate={5} width="56px" />
-				<Panel variant="plain" padding="6" radius="md" className={cx(hairlineBox)}>
-					<p lang="ja" className={css(bodySansMdReset)}>
-						連絡は
-						<TextLink href="/contact">/contact</TextLink>
-						に掲載している verified channel
-						経由で行います。このページにはメールアドレスを直接掲載していません。
-					</p>
-					<p
-						lang="ja"
-						className={css({
-							margin: '0',
-							marginBlockStart: '3',
-							fontFamily: 'sans',
-							fontSize: 'sm',
-							color: 'text.muted',
-						})}
-					>
-						通話などでのミーティングの対応は行っていません。料金は公開していません。受付再開後、依頼内容に応じて個別にお見積もりします。
-					</p>
-				</Panel>
-			</div>
 		</PageSection>
 	);
 }

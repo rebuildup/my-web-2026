@@ -1,7 +1,7 @@
-import { css } from '../../../styled-system/css';
+import { css, cx } from '../../../styled-system/css';
 import { FieldPaper, FigStamp } from '../../editorial/field-notes';
 import { EditorialIndex } from '../../editorial/primitives/EditorialIndex';
-import { Stack, listResetClassName } from '../../editorial/primitives/Flow';
+import { listResetClassName } from '../../editorial/primitives/Flow';
 import { Grid } from '../../editorial/primitives/Grid';
 import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
 import { PageHero } from '../../editorial/primitives/PageHero';
@@ -16,7 +16,6 @@ import {
 	SPORTS_ESPORTS_PATH,
 } from '../../editorial/primitives/material-symbol-paths';
 import { focusRing, inlineIconRow, noteMonoSm } from '../../editorial/primitives/shared-styles';
-import type { SectionTone } from '../../editorial/primitives/tone-styles';
 import { ABOUT_LINK_GROUPS, type AboutLink, type AboutLinkGroup } from '../links';
 
 /**
@@ -28,14 +27,14 @@ import { ABOUT_LINK_GROUPS, type AboutLink, type AboutLinkGroup } from '../links
  *
  * Layout: skip link → hero → the `site` group as the ENTRANCE band
  * (the three internal pages are the page's protagonist, so they open
- * the directory as large doors instead of hiding mid-list) → one
- * dense ruled index per external group. External rows scan
- * vertically — name, account and destination host share ONE row —
- * and the groups are separated by alternating section stock
- * (`sunken` / `ground`) rather than by cards. A closing note still
- * points contact-shaped requests at `/contact` (the page
- * deliberately carries no e-mail address — Issue #390 keeps private
- * channels out of this surface).
+ * the directory as large doors instead of hiding mid-list) → ONE
+ * external index: every non-site group is a ledger row whose heading
+ * sits at left and whose links sit at right in aligned
+ * name / handle / domain columns (round-3 follow-up — the three
+ * look-alike group sections read as unrelated lists, not a
+ * directory). A closing note still points contact-shaped requests
+ * at `/contact` (the page deliberately carries no e-mail address —
+ * Issue #390 keeps private channels out of this surface).
  *
  * The component renders whatever `groups` it is given — the route
  * adapter passes the committed `ABOUT_LINK_GROUPS`. A group with no
@@ -69,6 +68,18 @@ function LinksIndex({ groups }: { readonly groups: readonly AboutLinkGroup[] }) 
 
 export function LinksPage({ groups }: LinksPageProps) {
 	const visibleGroups = groups.filter((group) => group.links.length > 0);
+	// Round-3 follow-up (Issue #1266): the external groups are ONE
+	// index, not three look-alike sections — the `site` doors keep
+	// their entrance band, and every other group becomes a row of
+	// the same ledger: heading at left, aligned link rows at right.
+	const siteGroupIndex = visibleGroups.findIndex((group) => group.id === SITE_GROUP_ID);
+	const siteGroup = siteGroupIndex >= 0 ? visibleGroups[siteGroupIndex] : undefined;
+	// Each external group keeps its position in `visibleGroups` so the
+	// ledger numbers agree with the hero's Groups index even when the
+	// `site` group is not first.
+	const externalGroups = visibleGroups
+		.map((group, index) => ({ group, index: index + 1 }))
+		.filter((entry) => entry.group.id !== SITE_GROUP_ID);
 	return (
 		<>
 			<SkipLink />
@@ -87,18 +98,12 @@ export function LinksPage({ groups }: LinksPageProps) {
 				{visibleGroups.length === 0 ? (
 					<LinksEmptyState />
 				) : (
-					visibleGroups.map((group, index) =>
-						group.id === SITE_GROUP_ID ? (
-							<EntranceSection key={group.id} group={group} index={index + 1} />
-						) : (
-							<ExternalGroupSection
-								key={group.id}
-								group={group}
-								index={index + 1}
-								tone={index % 2 === 0 ? 'sunken' : 'ground'}
-							/>
-						),
-					)
+					<>
+						{siteGroup ? <EntranceSection group={siteGroup} index={siteGroupIndex + 1} /> : null}
+						{externalGroups.length > 0 ? (
+							<ExternalIndexSection groups={externalGroups} fig={siteGroup ? 'FIG.02' : 'FIG.01'} />
+						) : null}
+					</>
 				)}
 			</main>
 		</>
@@ -282,45 +287,133 @@ function EntranceDoor({ link }: { link: AboutLink }) {
 }
 
 /**
- * One external group as a dense ruled index. Each row is ONE flow —
- * index number, title link, account qualifier, destination host —
- * so the eye scans down a single column instead of zig-zagging
- * between a left text block and a centred URL (the IndexCard layout
- * the design review rejected). Hairlines separate rows; the section
- * tone alternates between groups for stock separation.
+ * The external index — ONE section holding every non-site group as
+ * a ledger row (round-3 follow-up, Issue #1266). Each group is a
+ * two-cell row: the group's own heading at left (icon, JA label,
+ * EN label, entry count — the same numbering the hero's Groups
+ * index uses, so the two surfaces agree), and its links at right
+ * as aligned columns: name · handle · domain. Groups are separated
+ * by a single hairline inside the sheet — tighter than the
+ * alternating-tone sections they replace, which read as three
+ * unrelated lists instead of one directory.
  */
-function ExternalGroupSection({
-	group,
-	index,
-	tone,
+function ExternalIndexSection({
+	groups,
+	fig,
 }: {
-	group: AboutLinkGroup;
-	index: number;
-	tone: SectionTone;
+	groups: readonly { group: AboutLinkGroup; index: number }[];
+	/** Plate number — `FIG.02` behind the entrance band, `FIG.01` without it. */
+	fig: string;
 }) {
 	return (
-		<PageSection labelledBy={`links-group-${group.id}`} separator tone={tone}>
+		<PageSection labelledBy="links-index-heading" separator>
 			<SectionHeading
-				id={`links-group-${group.id}`}
-				eyebrow={groupEyebrow(group, index)}
-				title={group.label}
+				id="links-index-heading"
+				eyebrow={
+					<span className={css({ display: 'inline-flex', alignItems: 'center', gap: '2' })}>
+						<FigStamp fig={fig} />
+						INDEX — External
+					</span>
+				}
+				title="外部リンク"
+				titleEn="External index"
 				variant="default"
 			/>
-			<Stack as="ul" gap="0" data-testid={`links-group-${group.id}`} className={listResetClassName}>
-				{group.links.map((link, linkIndex) => (
-					<ExternalLinkRow key={link.id} link={link} index={linkIndex + 1} />
+			<div className={css({ marginBlockStart: '8' })}>
+				{groups.map(({ group, index }) => (
+					<ExternalIndexGroup key={group.id} group={group} index={index} />
 				))}
-			</Stack>
+			</div>
 		</PageSection>
 	);
 }
 
-const externalRowStyle = css({
-	display: 'flex',
-	flexWrap: 'wrap',
+/**
+ * One ledger line of the index: group heading cell + link rows.
+ * Below `lg` the two cells stack (heading first, rows under it);
+ * the `13rem` label column keeps every group's row grid starting
+ * at the same x, so name / handle / domain edges align across the
+ * whole index, not just inside one group.
+ */
+function ExternalIndexGroup({ group, index }: { group: AboutLinkGroup; index: number }) {
+	const icon = GROUP_ICONS[group.id] ?? FALLBACK_GROUP_ICON;
+	return (
+		<div
+			id={`links-group-${group.id}`}
+			className={css({
+				display: 'grid',
+				gridTemplateColumns: { base: 'minmax(0, 1fr)', lg: '13rem minmax(0, 1fr)' },
+				columnGap: '6',
+				rowGap: '4',
+				paddingBlock: '6',
+				borderBlockStartWidth: '1px',
+				borderBlockStartStyle: 'solid',
+				borderBlockStartColor: 'border.subtle',
+			})}
+		>
+			<div className={css({ minWidth: '0' })}>
+				<p
+					className={css({
+						margin: '0',
+						display: 'inline-flex',
+						alignItems: 'center',
+						gap: '2',
+						fontFamily: 'mono',
+						fontSize: 'xs',
+						letterSpacing: '0.08em',
+						color: 'text.muted',
+					})}
+				>
+					<MaterialSymbol d={icon} size={14} />
+					{`${String(index).padStart(2, '0')} — INDEX`}
+				</p>
+				<h3
+					className={css({
+						margin: '0',
+						marginBlockStart: '2',
+						fontFamily: 'heading',
+						fontSize: 'xl',
+						fontWeight: '700',
+						lineHeight: '1.3',
+						color: 'text.default',
+					})}
+				>
+					{group.label}
+					<span lang="en" className={css({ color: 'text.muted', fontSize: 'md' })}>
+						{' '}
+						/ {group.labelEn}
+					</span>
+				</h3>
+				<p className={css({ ...noteMonoSm, marginBlockStart: '2' })}>{group.links.length} 件</p>
+			</div>
+			<ul
+				data-testid={`links-group-${group.id}`}
+				className={cx(
+					listResetClassName,
+					css({
+						display: 'flex',
+						flexDirection: 'column',
+						minWidth: '0',
+					}),
+				)}
+			>
+				{group.links.map((link, linkIndex) => (
+					<ExternalIndexRow key={link.id} link={link} index={linkIndex + 1} />
+				))}
+			</ul>
+		</div>
+	);
+}
+
+const externalIndexRowStyle = css({
+	display: 'grid',
+	// NAME · HANDLE · DOMAIN — three aligned columns on `md`+; on
+	// phones the cells stack in reading order (name, handle, domain).
+	gridTemplateColumns: { base: 'minmax(0, 1fr)', md: 'minmax(0, 1.3fr) minmax(0, 1fr) auto' },
+	columnGap: '4',
+	rowGap: '1',
 	alignItems: 'baseline',
-	gap: '3',
-	paddingBlock: '2.5',
+	paddingBlock: '2',
 	borderBlockEndWidth: '1px',
 	borderBlockEndStyle: 'solid',
 	borderBlockEndColor: 'border.subtle',
@@ -329,54 +422,62 @@ const externalRowStyle = css({
 	},
 });
 
-function ExternalLinkRow({ link, index }: { link: AboutLink; index: number }) {
+function ExternalIndexRow({ link, index }: { link: AboutLink; index: number }) {
 	const host = link.external ? linkHost(link.url) : null;
 	return (
-		<li className={externalRowStyle}>
+		<li className={externalIndexRowStyle}>
+			<span
+				className={css({
+					display: 'inline-flex',
+					alignItems: 'baseline',
+					gap: '2',
+					minWidth: '0',
+				})}
+			>
+				<span
+					className={css({
+						fontFamily: 'mono',
+						fontSize: 'xs',
+						color: 'text.muted',
+						flexShrink: '0',
+					})}
+				>
+					{String(index).padStart(2, '0')}
+				</span>
+				<a
+					href={link.url}
+					{...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+					className={css({
+						fontFamily: 'sans',
+						fontSize: 'md',
+						fontWeight: '600',
+						color: 'text.accent',
+						textDecoration: 'underline',
+						textUnderlineOffset: '0.18em',
+						textDecorationThickness: '1px',
+						_hover: { textDecorationThickness: '2px' },
+						_focusVisible: focusRing,
+					})}
+				>
+					{link.title}
+				</a>
+			</span>
+			<span className={css(noteMonoSm)}>{link.description}</span>
 			<span
 				className={css({
 					fontFamily: 'mono',
 					fontSize: 'xs',
 					color: 'text.muted',
-					minWidth: '2.5ch',
+					justifySelf: { base: 'start', md: 'end' },
+					display: 'inline-flex',
+					alignItems: 'baseline',
+					gap: '1',
+					whiteSpace: 'nowrap',
 				})}
 			>
-				{String(index).padStart(2, '0')}
+				{host ?? '—'}
+				{host ? <span aria-hidden="true">↗</span> : null}
 			</span>
-			<a
-				href={link.url}
-				{...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-				className={css({
-					fontFamily: 'sans',
-					fontSize: 'md',
-					fontWeight: '600',
-					color: 'text.accent',
-					textDecoration: 'underline',
-					textUnderlineOffset: '0.18em',
-					textDecorationThickness: '1px',
-					_hover: { textDecorationThickness: '2px' },
-					_focusVisible: focusRing,
-				})}
-			>
-				{link.title}
-			</a>
-			<span className={css(noteMonoSm)}>{link.description}</span>
-			{host ? (
-				<span
-					className={css({
-						marginInlineStart: 'auto',
-						fontFamily: 'mono',
-						fontSize: 'xs',
-						color: 'text.muted',
-						display: 'inline-flex',
-						alignItems: 'baseline',
-						gap: '1',
-					})}
-				>
-					{host}
-					<span aria-hidden="true">↗</span>
-				</span>
-			) : null}
 		</li>
 	);
 }

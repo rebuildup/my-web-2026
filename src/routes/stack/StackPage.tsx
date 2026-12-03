@@ -198,16 +198,23 @@ export function StackPage({ data }: { data: StackPageData }) {
 									id="stack-hero-title"
 									className={css(pageTitleFlush, {
 										marginBlockStart: '4',
-										// Round-3 review (Issue #1266): the rail is
-										// narrow enough that the browser was
-										// breaking 「開発スタ／ック」 mid-word.
-										// `keep-all` refuses breaks inside the
-										// CJK run, so the title wraps at the
-										// space before "/ Stack" instead.
+										// Round-3 follow-up (Issue #1266): `keep-all`
+										// alone did NOT stop 「開発スタ／ック」 — it
+										// makes the CJK run unbreakable, and at
+										// `4xl` (64px) that run measures ~374px,
+										// wider than the 4-track rail (~304px), so
+										// the inherited `overflow-wrap:
+										// break-word` force-split it anyway. The
+										// real fix is the measure: `3xl` (40px)
+										// puts the run at ~240px inside the rail,
+										// and the nowrap span (same pattern as
+										// proposal J) keeps the JA half atomic so
+										// the EN half drops to its own line.
+										fontSize: '3xl',
 										wordBreak: 'keep-all',
 									})}
 								>
-									開発スタック / Stack
+									<span className={css({ whiteSpace: 'nowrap' })}>開発スタック</span> / Stack
 								</h1>
 								<p className={css(ledeSansLg, { marginBlockStart: '6', textWrap: 'pretty' })}>
 									このサイトの技術選定を、採用理由と根拠ファイルへのリンク付きで記録した一覧です。version

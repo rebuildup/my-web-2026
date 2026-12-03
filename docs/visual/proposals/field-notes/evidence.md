@@ -43,7 +43,8 @@ for the final pass):
 | 2 | `vision-review/round-2/` | Re-review after fix round 1 → residual FIX items; fixes in progress.md "ラウンド 2". |
 | 3 | `vision-review/round-3/` | Re-review after round-2 fixes → K items addressed (CJK caption joining, faint labels, masthead rhythm). |
 | 4 (final pass) | `vision-review/round-4/` | Post-all-fix-rounds re-review: **K PASS on all sheets** (desktop light / dark / mobile light). Round 5 in the goal log was L-only; K's final pass is round 4. |
-| design-r1 | `vision-review/design-round-1/` | Full-page design-quality review (goal §12): **FIX on all 5 sheets** — THIN pages `/contact` `/links` `/commission` `/portfolio/$slug` `/stack` + activity-curve and keyboard-clip defects; fixed in `fb5e2711`, round-2 re-review pending quota. |
+| design-r1 | `vision-review/design-round-1/` | Full-page design-quality review (goal §12): **FIX on all 5 sheets** — THIN pages `/contact` `/links` `/commission` `/portfolio/$slug` `/stack` + activity-curve and keyboard-clip defects; fixed in `fb5e2711`. |
+| design-r1-polish | — | ADEQUATE pages deepened (`da41ab17`: about 3-density skill registers SK.01–17, dotfiles BoundaryLedger FIG.01b, tools field-tray + catalogue slips) + StampMark dark-contrast fix `ffc59a64`; audits refreshed as `*-audit-r2.json` (`7a155f30`). Round-2 re-review runs on the post-polish sheets. |
 
 ## Material evidence (`materials/`)
 

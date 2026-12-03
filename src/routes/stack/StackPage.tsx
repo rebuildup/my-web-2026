@@ -6,7 +6,6 @@ import { Container } from '../../editorial/primitives/Container';
 import { Disclosure } from '../../editorial/primitives/Disclosure';
 import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
 import { Split } from '../../editorial/primitives/Grid';
-import { Grid, GridItem } from '../../editorial/primitives/Grid';
 import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
 import { PageSection } from '../../editorial/primitives/PageSection';
 import { SectionHeading } from '../../editorial/primitives/SectionHeading';
@@ -168,74 +167,84 @@ export function StackPage({ data }: { data: StackPageData }) {
 				ariaLabel="Section index"
 			/>
 			{/* Issue #1340 — the entry is the stack's own MAP, not the
-			    shared PageHero text block: a narrow title rail beside
-			    `StackAtlas`, the whole section/item inventory rendered
-			    data-led. The wave-2 right-column `StackIndex` is gone —
-			    the atlas IS the index, promoted to the protagonist. */}
+			    shared PageHero text block: `StackAtlas`, the whole
+			    section/item inventory rendered data-led, is the
+			    protagonist. Issue #1266 round-3 (g05) — the title
+			    cluster now owns a full-width programme header above
+			    the atlas: the round-3 review caught the h1 clipped
+			    by the atlas plate in the old side-by-side rail, and
+			    a map reads better at full measure anyway. The wave-2
+			    right-column `StackIndex` stays gone — the atlas IS
+			    the index, promoted to the protagonist. */}
 			<PageSection rhythm="hero" labelledBy="stack-hero-title">
 				<Container>
-					<Grid template="12" gap="6" columnGap={{ base: '4', lg: '6' }}>
-						<GridItem span={{ base: 12, lg: 4 }} className={css({ minWidth: '0' })}>
-							{/* The rail eyebrow reuses the shared mono base
-							    (`noteMonoSm`) plus the hero rail's margin and
-							    tracking — `PageHero`'s computed style without
-							    re-declaring its literal (C-7). */}
-							<p
-								className={css({
-									...noteMonoSm,
-									margin: '0',
-									letterSpacing: '0.04em',
-								})}
-							>
-								my-web-2026 · /stack
-							</p>
-							{/* Issue #1266 design-expansion round 2 (g05
-							    review) — the bilingual string used to break
-							    「スタック」 mid-word inside the 4-track
-							    rail. The Japanese half is now unbreakable
-							    and the EN half may drop to its own line;
-							    the h1's text content is unchanged. */}
-							<h1 id="stack-hero-title" className={css(pageTitleFlush, { marginBlockStart: '4' })}>
-								<span className={css({ whiteSpace: 'nowrap' })}>開発スタック</span> / Stack
-							</h1>
-							<p className={css(ledeSansLg, { marginBlockStart: '6', textWrap: 'pretty' })}>
-								このサイトの技術選定を、採用理由と根拠ファイルへのリンク付きで記録した一覧です。version
-								は package.json と profile.yaml
-								から読み取り、判断の背景は各項目の「採用理由」が語ります。検討して見送った案は末尾の
-								Exploration 節に分けています。
-							</p>
-							<p
-								className={css({
-									margin: '0',
-									marginBlockStart: '6',
-									fontFamily: 'mono',
-									fontSize: 'sm',
-									fontVariantNumeric: 'tabular-nums',
-									color: 'text.muted',
-								})}
-								data-testid="stack-hero-counts"
-							>
-								{data.sections.length} sections ·{' '}
-								{data.sections.reduce((count, section) => count + section.items.length, 0)} items
-							</p>
-							{/* Issue #1266 design expansion — the spec sheet's
-							    cue marker: the booth calls this reel CUE 00. */}
-							<CueTag
-								index={0}
-								label="Projection booth"
-								timecodeSeed={34}
-								className={css({ marginBlockStart: '8' })}
-							/>
-						</GridItem>
-						<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
-							{/* The atlas is the equipment schedule projected
-							    through the gate: a film-frame plate with its
-							    own timecode (Issue #1266 design expansion). */}
-							<FilmFramePlate timecodeSeed={35} className={css({ padding: '6' })}>
-								<StackAtlas sections={data.sections} />
-							</FilmFramePlate>
-						</GridItem>
-					</Grid>
+					{/* Issue #1266 round-3 (g05) — the hero is now a
+					    programme header over a full-width screen: the
+					    title cluster owns the whole measure (the h1 can
+					    never be clipped by a neighbouring plate — the
+					    round-3 defect), and the atlas, the page's
+					    protagonist, gets the full width a map needs. */}
+					<div className={css({ maxWidth: '720px' })}>
+						{/* The rail eyebrow reuses the shared mono base
+						    (`noteMonoSm`) plus the hero rail's margin and
+						    tracking — `PageHero`'s computed style without
+						    re-declaring its literal (C-7). */}
+						<p
+							className={css({
+								...noteMonoSm,
+								margin: '0',
+								letterSpacing: '0.04em',
+							})}
+						>
+							my-web-2026 · /stack
+						</p>
+						{/* Issue #1266 design-expansion round 2 (g05
+						    review) — the bilingual string used to break
+						    「スタック」 mid-word inside the 4-track
+						    rail. The Japanese half is now unbreakable
+						    and the EN half may drop to its own line;
+						    the h1's text content is unchanged. */}
+						<h1 id="stack-hero-title" className={css(pageTitleFlush, { marginBlockStart: '4' })}>
+							<span className={css({ whiteSpace: 'nowrap' })}>開発スタック</span> / Stack
+						</h1>
+						<p className={css(ledeSansLg, { marginBlockStart: '6', textWrap: 'pretty' })}>
+							このサイトの技術選定を、採用理由と根拠ファイルへのリンク付きで記録した一覧です。version
+							は package.json と profile.yaml
+							から読み取り、判断の背景は各項目の「採用理由」が語ります。検討して見送った案は末尾の
+							Exploration 節に分けています。
+						</p>
+						<p
+							className={css({
+								margin: '0',
+								marginBlockStart: '6',
+								fontFamily: 'mono',
+								fontSize: 'sm',
+								fontVariantNumeric: 'tabular-nums',
+								color: 'text.muted',
+							})}
+							data-testid="stack-hero-counts"
+						>
+							{data.sections.length} sections ·{' '}
+							{data.sections.reduce((count, section) => count + section.items.length, 0)} items
+						</p>
+						{/* Issue #1266 design expansion — the spec sheet's
+						    cue marker: the booth calls this reel CUE 00. */}
+						<CueTag
+							index={0}
+							label="Projection booth"
+							timecodeSeed={34}
+							className={css({ marginBlockStart: '8' })}
+						/>
+					</div>
+					{/* The atlas is the equipment schedule projected
+					    through the gate: a film-frame plate with its
+					    own timecode (Issue #1266 design expansion). */}
+					<FilmFramePlate
+						timecodeSeed={35}
+						className={css({ marginBlockStart: '8', padding: '6' })}
+					>
+						<StackAtlas sections={data.sections} />
+					</FilmFramePlate>
 				</Container>
 			</PageSection>
 			<main id="main">
@@ -346,6 +355,25 @@ function StackSectionBlock({
 					notes={INTEGRATION_NOTES}
 					timecodeSeed={62}
 				/>
+			) : null}
+			{/* Issue #1266 round-3 (g05) — EVERY chapter now leads with
+			    its own diagram, not only the three that already had
+			    one: the data chapter draws the binding path, the
+			    styling chapter the token ladder, the quality chapter
+			    the tool bench, and the biome chapter the config →
+			    check pipeline. The item rows stay the reference
+			    ledger below each diagram. */}
+			{section.id === 'data' ? (
+				<ChapterFlowDiagram stages={DATA_STAGES} notes={DATA_NOTES} timecodeSeed={63} />
+			) : null}
+			{section.id === 'styling' ? (
+				<ChapterFlowDiagram stages={STYLE_STAGES} notes={STYLE_NOTES} timecodeSeed={64} />
+			) : null}
+			{section.id === 'quality' ? (
+				<ChapterNodeField nodes={QUALITY_NODES} timecodeSeed={65} />
+			) : null}
+			{section.id === 'biome' ? (
+				<ChapterFlowDiagram stages={BIOME_STAGES} notes={BIOME_NOTES} timecodeSeed={66} />
 			) : null}
 			<Stack
 				as="ul"
@@ -679,6 +707,45 @@ function ChapterFlowDiagram({
 }
 
 /**
+ * The chapter's tool bench (Issue #1266 round-3, g05): a chapter
+ * whose subject is a SET — not an ordered relation — leads with
+ * its members as an unconnected field of `FlowNode`s inside the
+ * same film-frame plate, so the roster reads as one composition
+ * instead of the item rows' repeated rhythm. No arrows: the tools
+ * do not form a pipeline, and drawing one would invent an order
+ * the data does not state.
+ */
+function ChapterNodeField({
+	nodes,
+	timecodeSeed,
+}: {
+	nodes: readonly { title: string; sub: string; emphasis?: boolean }[];
+	timecodeSeed: number;
+}) {
+	return (
+		<FilmFramePlate timecodeSeed={timecodeSeed} className={css({ marginBlock: '8', padding: '6' })}>
+			<div
+				className={css({
+					display: 'flex',
+					alignItems: 'flex-start',
+					flexWrap: 'wrap',
+					gap: '3',
+				})}
+			>
+				{nodes.map((node) => (
+					<FlowNode
+						key={node.title}
+						title={node.title}
+						sub={node.sub}
+						emphasis={node.emphasis === true}
+					/>
+				))}
+			</div>
+		</FilmFramePlate>
+	);
+}
+
+/**
  * The diagram's node vocabulary — a bordered chip carrying a title
  * and its qualifier. `emphasis` marks the Worker itself (the one
  * node every request must pass through).
@@ -842,6 +909,150 @@ const INTEGRATION_NOTES: readonly { title: string; sub: string }[] = [
 	{
 		title: '合成は server 側',
 		sub: 'currentProjectsLoader が committed artefact を解決 — client bundle に載らない',
+	},
+];
+
+/**
+ * The data chapter's pipeline (Issue #1266 round-3, g05): the
+ * section description itself states the shape — 「すべて Worker の
+ * binding 宣言で構成されます」— so the diagram draws the one path
+ * every stored byte takes: application code asks a binding, the
+ * binding reaches the store that owns the data. The notes carry
+ * the ownership facts the item rows spend prose on (schema
+ * history in `migrations/`, the published-asset gate, HTML staying
+ * with TanStack Start).
+ */
+const DATA_STAGES: readonly { title: string; sub: string; emphasis?: boolean }[] = [
+	{
+		title: 'Application code',
+		sub: 'routes · server functions · Hono boundary',
+	},
+	{
+		title: 'env binding',
+		sub: 'env.DB · env.MEDIA — declared in wrangler.jsonc',
+		emphasis: true,
+	},
+	{
+		title: 'Stores',
+		sub: 'D1 · R2 · Workers Static Assets',
+	},
+];
+
+const DATA_NOTES: readonly { title: string; sub: string }[] = [
+	{
+		title: 'D1 schema',
+		sub: 'migrations/ の逐次履歴が所有 — portfolio · reactions の構造化データ',
+	},
+	{
+		title: 'R2 objects',
+		sub: '公開画像・メディア blob — /media/<key> が公開判定を経て配信',
+	},
+	{
+		title: 'Static Assets',
+		sub: 'Vite 出力と public/** を Worker の前段で配信 — HTML は TanStack Start が担う',
+	},
+];
+
+/**
+ * The styling chapter's ladder (Issue #1266 round-3, g05): the
+ * section description names the two layers — styling 基盤
+ * (Panda CSS) と そこに載る editorial token / primitive — so the
+ * diagram draws the dependency order the code actually has:
+ * palette tokens compile into semantic roles, the editorial
+ * obligation turns roles into primitives, and pages consume the
+ * primitives. The notes restate the two facts the rows argue at
+ * length (zero-runtime build, Tailwind CSS は採用していません).
+ */
+const STYLE_STAGES: readonly { title: string; sub: string; emphasis?: boolean }[] = [
+	{
+		title: 'Palette tokens',
+		sub: 'editorial/tokens.ts — the raw colour steps',
+	},
+	{
+		title: 'Semantic roles',
+		sub: 'editorial/semantic-tokens.ts — bg · text · border per tone',
+	},
+	{
+		title: 'Primitives',
+		sub: 'editorial/primitives — Container · SectionHeading · Badge',
+		emphasis: true,
+	},
+	{
+		title: 'Page surfaces',
+		sub: 'routes compose primitives — never raw colours',
+	},
+];
+
+const STYLE_NOTES: readonly { title: string; sub: string }[] = [
+	{
+		title: 'Panda CSS',
+		sub: 'zero-runtime の CSS-in-TS — token と style を型付きに build 時生成',
+	},
+	{
+		title: 'Tailwind CSS',
+		sub: '採用していません (AGENTS.md §2) — visual language は editorial obligation が所有',
+	},
+];
+
+/**
+ * The quality chapter's tool bench (Issue #1266 round-3, g05):
+ * the section is a roster of independent tools — Biome, Vitest,
+ * the workerd pool, Playwright, pnpm, knip and the CI runner — so
+ * the diagram is a field of nodes, deliberately WITHOUT arrows:
+ * none of these tools feeds the next, and the gate ORDER lives in
+ * the delivery chapter's pipeline. Each sub restates the item's
+ * own responsibility in one clause.
+ */
+const QUALITY_NODES: readonly { title: string; sub: string; emphasis?: boolean }[] = [
+	{ title: 'Biome', sub: 'format + lint — validate:fast の先頭工程' },
+	{ title: 'Vitest', sub: 'unit / integration runner' },
+	{
+		title: '@cloudflare/vitest-plugin',
+		sub: 'workerd pool — D1 / R2 binding を含む contract',
+	},
+	{ title: 'Playwright', sub: 'browser e2e · axe scan · screenshot' },
+	{ title: 'pnpm', sub: 'packageManager field で version 固定' },
+	{ title: 'knip', sub: 'unused code / 依存の静的解析' },
+	{
+		title: 'GitHub Actions',
+		sub: 'CI 実行環境 — gate 構成は profile.yaml が宣言元',
+		emphasis: true,
+	},
+];
+
+/**
+ * The biome chapter's pipeline (Issue #1266 round-3, g05): the
+ * chapter's own items describe one path — `biome.json` is the
+ * single config source, the formatter/linter/assist actions read
+ * it, and `validate:fast` runs the check first in CI. The notes
+ * carry the read-at-request-time provenance the config table
+ * argues and the Prettier / ESLint consolidation the Biome item
+ * owns.
+ */
+const BIOME_STAGES: readonly { title: string; sub: string; emphasis?: boolean }[] = [
+	{
+		title: 'biome.json',
+		sub: 'repo 管理の単一設定ソース — request 時に読み取り',
+	},
+	{
+		title: 'format · lint · organizeImports',
+		sub: '1 binary が formatter / linter / import 整理を担う',
+	},
+	{
+		title: 'validate:fast',
+		sub: 'CI の先頭工程 — 差分のある変更を即座に検査',
+		emphasis: true,
+	},
+];
+
+const BIOME_NOTES: readonly { title: string; sub: string }[] = [
+	{
+		title: '設定値の出所',
+		sub: '表の値はリクエスト時に biome.json から読み取り — 記載が実設定からずれない',
+	},
+	{
+		title: 'Prettier / ESLint',
+		sub: '2 系統を 1 設定・1 実行に統合するため Biome を採用',
 	},
 ];
 

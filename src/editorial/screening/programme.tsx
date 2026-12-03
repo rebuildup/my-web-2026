@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { css, cx } from '../../../styled-system/css';
+import { css, cva, cx } from '../../../styled-system/css';
 import { focusRing } from '../primitives/shared-styles';
 import { FilmPerforation, TimecodeChip } from './film';
 
@@ -185,28 +185,48 @@ export function CueTag({ index, label, timecodeSeed, className }: CueTagProps) {
  * text). Typography is unchanged: the pseudo-element inherits the
  * span's font, size, tracking and transform.
  */
-export function MarqueeWord({ children, className }: { children: string; className?: string }) {
+const marqueeWordRecipe = cva({
+	base: {
+		display: 'block',
+		fontFamily: 'heading',
+		fontWeight: '800',
+		lineHeight: '0.95',
+		letterSpacing: '-0.03em',
+		textTransform: 'uppercase',
+		color: 'text.default',
+		userSelect: 'none',
+		pointerEvents: 'none',
+		'&::before': { content: 'attr(data-word)' },
+	},
+	variants: {
+		subdued: {
+			true: { fontSize: 'clamp(2rem, 7vw, 6rem)', opacity: '0.05' },
+			false: { fontSize: 'clamp(3rem, 12vw, 11rem)', opacity: '0.07' },
+		},
+	},
+	defaultVariants: { subdued: false },
+});
+
+export function MarqueeWord({
+	children,
+	subdued = false,
+	className,
+}: {
+	children: string;
+	/**
+	 * `subdued` steps the ghost word down (Issue #1266 round-3,
+	 * g03): the `/links` FIN card used to compete with the link
+	 * rows it closes, so the quiet variant halves the display size
+	 * and drops the ink further — same vocabulary, less weight.
+	 */
+	subdued?: boolean;
+	className?: string;
+}) {
 	return (
 		<span
 			aria-hidden="true"
 			data-word={children}
-			className={cx(
-				css({
-					display: 'block',
-					fontFamily: 'heading',
-					fontWeight: '800',
-					fontSize: 'clamp(3rem, 12vw, 11rem)',
-					lineHeight: '0.95',
-					letterSpacing: '-0.03em',
-					textTransform: 'uppercase',
-					color: 'text.default',
-					opacity: '0.07',
-					userSelect: 'none',
-					pointerEvents: 'none',
-					'&::before': { content: 'attr(data-word)' },
-				}),
-				className,
-			)}
+			className={cx(marqueeWordRecipe({ subdued }), className)}
 		/>
 	);
 }

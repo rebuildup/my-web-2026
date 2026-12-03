@@ -2,7 +2,6 @@ import { css, cx } from '../../../styled-system/css';
 import { Container } from '../../editorial/primitives/Container';
 import { EditorialIndex } from '../../editorial/primitives/EditorialIndex';
 import { Stack, listResetClassName } from '../../editorial/primitives/Flow';
-import { Grid } from '../../editorial/primitives/Grid';
 import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
 import { PageHero } from '../../editorial/primitives/PageHero';
 import { PageSection } from '../../editorial/primitives/PageSection';
@@ -73,17 +72,6 @@ export function LinksPage({ groups }: LinksPageProps) {
 		group.links.every((link) => !link.external),
 	);
 	const indexGroups = visibleGroups.filter((group) => group.links.some((link) => link.external));
-	// Balance the external groups across two index columns by link
-	// count, preserving editorial order inside each column — the
-	// accounts shelf is long, so it gets the wider left column while
-	// development + games stack on the right.
-	const indexColumns: AboutLinkGroup[][] = [[], []];
-	const columnLoad = [0, 0];
-	for (const group of indexGroups) {
-		const target = columnLoad[0] <= columnLoad[1] ? 0 : 1;
-		indexColumns[target].push(group);
-		columnLoad[target] += group.links.length;
-	}
 	return (
 		<>
 			<SkipLink />
@@ -129,20 +117,17 @@ export function LinksPage({ groups }: LinksPageProps) {
 									titleEn="Accounts, development & more"
 									description="公開している外部アカウントと開発・ゲームの足跡。行は参照用の索引で、サイト内の主要な行き先は上の入口にあります。"
 								/>
-								<Grid columns={2} gap="10" className={css({ marginBlockStart: '8' })}>
-									{indexColumns.map((column) => (
-										<div
-											key={column.map((group) => group.id).join('-')}
-											className={css({ minWidth: '0' })}
-										>
-											<Stack gap="10">
-												{column.map((group) => (
-													<IndexGroupSection key={group.id} group={group} />
-												))}
-											</Stack>
-										</div>
+								{/* Issue #1266 round-3 (g03) — the external
+								    groups ARE the page's structure now: each
+								    group is one band — its heading holds the
+								    left rail, its link rows the right — and
+								    whitespace alone separates the bands, so
+								    destination-scanning dominates. */}
+								<Stack gap="0" className={css({ marginBlockStart: '8' })}>
+									{indexGroups.map((group) => (
+										<IndexGroupSection key={group.id} group={group} />
 									))}
-								</Grid>
+								</Stack>
 							</PageSection>
 						) : null}
 					</>
@@ -150,16 +135,19 @@ export function LinksPage({ groups }: LinksPageProps) {
 				{/* Issue #1266 design expansion — the directory ends the
 				    way a programme ends: a "fin" title card and the
 				    leader's countdown, both decorative. */}
+				{/* Issue #1266 round-3 (g03) — the FIN card steps back:
+				    smaller ghost type and tighter air, so the directory
+				    ends quietly instead of upstaging the link rows. */}
 				<div
 					className={css({
 						display: 'flex',
 						flexDirection: 'column',
 						alignItems: 'center',
-						gap: '6',
-						paddingBlock: '16',
+						gap: '4',
+						paddingBlock: '10',
 					})}
 				>
-					<MarqueeWord>Fin</MarqueeWord>
+					<MarqueeWord subdued>Fin</MarqueeWord>
 					<LeaderCountdown seed={61} />
 				</div>
 			</main>
@@ -354,57 +342,82 @@ function EntranceGroup({ group }: { group: AboutLinkGroup }) {
 }
 
 /**
- * One external group inside the reference index (Issue #1266
- * design-expansion round 2, g03 review): a compact h3 head (icon +
- * bilingual label) over the dense two-column account ledger. The h3
- * keeps the `links-group-<id>` anchor the hero's group index links
- * to; the section-level h2 above owns the page outline.
+ * One external group as a directory BAND (Issue #1266 round-3,
+ * g03 review): the group's heading holds the left rail — icon,
+ * bilingual label, link count — while the link rows take the right
+ * and align into name / handle / domain columns. Whitespace above
+ * and below each band is the only separator; no rules, no nested
+ * cards. The h3 keeps the `links-group-<id>` anchor the hero's
+ * group index links to; the section-level h2 above owns the page
+ * outline.
  */
 function IndexGroupSection({ group }: { group: AboutLinkGroup }) {
 	const icon = GROUP_ICONS[group.id] ?? FALLBACK_GROUP_ICON;
 	return (
-		<div id={`links-group-${group.id}`} className={css({ minWidth: '0' })}>
-			<h3
-				className={css({
-					display: 'flex',
-					alignItems: 'center',
-					gap: '2',
-					margin: '0',
-					marginBlockEnd: '4',
-					fontFamily: 'mono',
-					fontSize: 'sm',
-					fontWeight: '500',
-					letterSpacing: '0.14em',
-					textTransform: 'uppercase',
-					color: 'text.muted',
-				})}
-			>
-				<MaterialSymbol d={icon} size={14} />
-				{group.label}
-				<span lang="en" className={css({ color: 'text.muted' })}>
-					{' '}
-					/ {group.labelEn}
-				</span>
-			</h3>
+		<div
+			id={`links-group-${group.id}`}
+			className={css({
+				display: 'grid',
+				gridTemplateColumns: { base: '1fr', lg: 'minmax(0, 15rem) minmax(0, 1fr)' },
+				columnGap: '10',
+				rowGap: '4',
+				alignItems: 'start',
+				paddingBlock: '7',
+				minWidth: '0',
+			})}
+		>
+			<div className={css({ minWidth: '0' })}>
+				<h3
+					className={css({
+						display: 'flex',
+						alignItems: 'center',
+						gap: '2',
+						margin: '0',
+						fontFamily: 'mono',
+						fontSize: 'sm',
+						fontWeight: '500',
+						letterSpacing: '0.14em',
+						textTransform: 'uppercase',
+						color: 'text.muted',
+					})}
+				>
+					<MaterialSymbol d={icon} size={14} />
+					{group.label}
+					<span lang="en" className={css({ color: 'text.muted' })}>
+						{' '}
+						/ {group.labelEn}
+					</span>
+				</h3>
+				<p
+					className={css({
+						margin: '0',
+						marginBlockStart: '2',
+						fontFamily: 'mono',
+						fontSize: 'xs',
+						letterSpacing: '0.04em',
+						color: 'text.muted',
+					})}
+				>
+					{group.links.length} links
+				</p>
+			</div>
 			<ExternalAccountIndex group={group} />
 		</div>
 	);
 }
 
 /**
- * The external groups as a dense account index (Issue #1266
- * design-fix): two columns of compact ledger rows — service name,
- * the account handle it resolves to, and only the bare host of the
- * destination in quiet mono at the row's end. The full URL stays in
- * the href; what the eye reads is "who / where", not "how".
+ * The external group's link rows as an aligned directory (Issue
+ * #1266 round-3, g03): every row is the same three-column grid —
+ * name · handle · domain — so the eye scans one column for the
+ * service, one for the account and one for the destination host
+ * instead of re-parsing a proportional line per row. The full URL
+ * stays in the href; what the eye reads is "who / where", not
+ * "how".
  */
 function ExternalAccountIndex({ group }: { group: AboutLinkGroup }) {
 	return (
-		<Grid
-			as="ul"
-			columns={2}
-			gap="0"
-			columnGap="10"
+		<ul
 			data-testid={`links-group-${group.id}`}
 			className={cx(
 				listResetClassName,
@@ -417,19 +430,23 @@ function ExternalAccountIndex({ group }: { group: AboutLinkGroup }) {
 					<li
 						key={link.id}
 						className={css({
-							paddingBlock: '2',
-							borderBlockStart: '1px solid {colors.border.subtle}',
 							minWidth: '0',
+							borderBlockStart: '1px solid {colors.border.subtle}',
 						})}
 					>
 						<a
 							href={link.url}
 							{...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
 							className={css({
-								display: 'flex',
+								display: 'grid',
+								gridTemplateColumns: {
+									base: '1fr',
+									sm: 'minmax(0, 11rem) minmax(0, 1fr) auto',
+								},
+								columnGap: '4',
+								rowGap: '1',
 								alignItems: 'baseline',
-								flexWrap: 'wrap',
-								gap: '2',
+								paddingBlock: '3',
 								minWidth: '0',
 								color: 'inherit',
 								textDecoration: 'none',
@@ -450,7 +467,7 @@ function ExternalAccountIndex({ group }: { group: AboutLinkGroup }) {
 									fontWeight: '600',
 									lineHeight: '1.5',
 									color: 'text.default',
-									flexShrink: '0',
+									minWidth: '0',
 								})}
 							>
 								{link.title}
@@ -459,21 +476,22 @@ function ExternalAccountIndex({ group }: { group: AboutLinkGroup }) {
 								className={css({
 									fontFamily: 'sans',
 									fontSize: 'sm',
+									lineHeight: '1.5',
 									color: 'text.muted',
 									minWidth: '0',
 								})}
 							>
-								— {link.description}
+								{link.description}
 							</span>
 							{host ? (
 								<span
 									className={css({
-										marginInlineStart: 'auto',
 										fontFamily: 'mono',
 										fontSize: 'xs',
 										letterSpacing: '0.02em',
 										color: 'text.muted',
-										flexShrink: '0',
+										justifySelf: 'end',
+										whiteSpace: 'nowrap',
 									})}
 								>
 									{host}
@@ -483,7 +501,7 @@ function ExternalAccountIndex({ group }: { group: AboutLinkGroup }) {
 					</li>
 				);
 			})}
-		</Grid>
+		</ul>
 	);
 }
 

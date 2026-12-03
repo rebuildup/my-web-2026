@@ -56,7 +56,15 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 			    (`data-led` + media, hero-protagonist-vocabulary §3.4):
 			    the title rail on the left, the highlight band on the
 			    right. NOT PageHero — the protagonist is the data. */}
-			<PageSection rhythm="hero" labelledBy="activity-hero-title">
+			<PageSection
+				rhythm="hero"
+				labelledBy="activity-hero-title"
+				// Issue #1266 round-3 (g01) — the hero's bottom beat
+				// shrinks so the eye travels from the edited record
+				// straight into the archive's recent strip instead of
+				// crossing a full body beat of empty paper.
+				className={css({ paddingBlockEnd: { base: '10', lg: '16' } })}
+			>
 				<Container>
 					<Grid template="12" gap="6" columnGap={{ base: '4', lg: '6' }}>
 						<GridItem span={{ base: 12, lg: 4 }} className={css({ minWidth: '0' })}>
@@ -113,23 +121,32 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 				</Container>
 			</PageSection>
 			<main id="main">
-				<PageSection labelledBy="activity-archive-heading" name="archive" testId="activity-page">
+				<PageSection
+					labelledBy="activity-archive-heading"
+					name="archive"
+					testId="activity-page"
+					// Issue #1266 round-3 (g01) — the archive opens on
+					// the recent strip, so its top beat tightens: the
+					// accumulation must be visible early, not one
+					// closed line after a void.
+					className={css({ paddingBlockStart: { base: '8', lg: '12' } })}
+				>
 					{/* The archive is the showtimes ledger — the booth's
 					    second cue (Issue #1266 design expansion). */}
 					<CueTag
 						index={2}
 						label="Showtimes ledger"
 						timecodeSeed={43}
-						className={css({ marginBlockEnd: '6' })}
+						className={css({ marginBlockEnd: '4' })}
 					/>
 					<SectionHeading
 						id="activity-archive-heading"
 						eyebrow="01 — Archive"
 						title="時系列アーカイブ"
-						description="GitHub のリリースイベントと公開・掲載中の Portfolio 作品の全記録を、日付の新しい順に畳んで保管しています。展開すると年 → 月 → 行の三段構成で全件を読めます。日付は各ソースが記録した値だけを使い、作品は期間ラベルをそのまま表示します。"
+						description="GitHub のリリースイベントと公開・掲載中の Portfolio 作品の全記録を、日付の新しい順に保管しています。冒頭の直近の記録に続き、展開すると年 → 月 → 行の三段構成で全件を読めます。日付は各ソースが記録した値だけを使い、作品は期間ラベルをそのまま表示します。"
 						variant="default"
 					/>
-					<div className={css({ marginBlockStart: '10' })}>
+					<div className={css({ marginBlockStart: '8' })}>
 						<ActivityTimelineView timeline={model.timeline} />
 					</div>
 				</PageSection>

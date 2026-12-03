@@ -17,6 +17,7 @@ import {
 	noteSansSmBare,
 	pageTitle,
 } from '../editorial/primitives/shared-styles';
+import { toneRebinds } from '../editorial/primitives/tone-styles';
 import { CueTag, FilmFramePlate, PerforationRails, TimecodeChip } from '../editorial/screening';
 import {
 	COMMISSION_REQUIREMENTS,
@@ -170,17 +171,15 @@ export function CommissionPage() {
 }
 
 /**
- * The offering families sit on classification fields (Issue #1266
- * design-fix): `development` on the code field, `video` on the
- * design field. The map is keyed by the data's own `id`, and an
- * unmapped group falls back to the design field rather than
- * rendering untoned.
+ * Issue #1266 round-3 (g01) — the two offering families no longer
+ * sit on competing classification fields (the cyan / magenta split
+ * read as two different sites). Both panels take the same neutral
+ * `surface` plate with a hairline, and the cinema language moves
+ * to the exemplar strip: each group's delivered works run inside
+ * the shared inverse band — the same black the marquee and the
+ * scene breaks carry — so development and video read as two
+ * reels of ONE screening room.
  */
-const SERVICE_FIELD_TONE: Record<string, 'field.code' | 'field.design'> = {
-	development: 'field.code',
-	video: 'field.design',
-};
-
 function ServicesSection() {
 	// Issue #1298 — the services grid is the page's substance, so it
 	// takes the deliberate `feature` beat; the uniform body/body/body
@@ -201,22 +200,19 @@ function ServicesSection() {
 			/>
 			{/* The repertoire runs as one strip: the service groups are
 			    the frames, sprocket rails on both edges (Issue #1266
-			    design expansion). Issue #1266 design-fix — the two
-			    offering families (development / video) are the page's
-			    centerpiece, so each sits on its own classification
-			    field: `field.code` for the engineering side,
-			    `field.design` for the moving-image side. The field
-			    tones rebind ink to the measured on-colour role, so the
-			    panels carry their own contrast contract. */}
+			    design expansion). Issue #1266 round-3 (g01) — both
+			    families share ONE neutral plate with a hairline;
+			    the cinema accent lives in the exemplar band below,
+			    not in competing field tones. */}
 			<PerforationRails className={css({ marginBlockStart: '10' })}>
 				<Grid columns={2} gap="10" equalRows className={css({ paddingBlock: '8' })}>
 					{COMMISSION_SERVICE_GROUPS.map((group) => (
 						<Panel
 							key={group.id}
-							variant={SERVICE_FIELD_TONE[group.id] ?? 'field.design'}
+							variant="surface"
 							padding="10"
 							radius="lg"
-							className={css({ height: '100%' })}
+							className={cx(hairlineBox, css({ height: '100%' }))}
 						>
 							<h3
 								className={css({
@@ -285,7 +281,14 @@ function ServicesSection() {
 							    actually delivered, so the reader sees the
 							    deliverable before reading its description.
 							    Each frame links to the work's own case
-							    study — the evidence, not a brochure shot. */}
+							    study — the evidence, not a brochure shot.
+							    Issue #1266 round-3 (g01) — the strip now
+							    runs inside the shared inverse band: the
+							    same black plate the marquee, the scene
+							    breaks and the attract band carry, with
+							    `border.strong` hairlines on the frames —
+							    both service families read as reels of the
+							    one screening room. */}
 							{group.exemplars.length > 0 ? (
 								<div
 									className={css({
@@ -295,73 +298,82 @@ function ServicesSection() {
 									})}
 								>
 									<p className={css(noteMonoSm)}>代表作 / Selected work</p>
-									<ul
-										className={cx(
-											listResetClassName,
-											css({
-												display: 'grid',
-												gridTemplateColumns: {
-													base: '1fr',
-													sm: `repeat(${Math.min(group.exemplars.length, 3)}, 1fr)`,
-												},
-												gap: '4',
-												marginBlockStart: '3',
-											}),
-										)}
+									<div
+										style={toneRebinds('inverse')}
+										className={css({
+											marginBlockStart: '3',
+											backgroundColor: 'bg.inverse',
+											padding: '4',
+											borderRadius: 'sm',
+										})}
 									>
-										{group.exemplars.map((exemplar) => (
-											<li key={exemplar.href} className={css({ minWidth: '0' })}>
-												<a
-													href={exemplar.href}
-													className={css({
-														display: 'flex',
-														flexDirection: 'column',
-														gap: '2',
-														color: 'inherit',
-														textDecoration: 'none',
-														_focusVisible: focusRing,
-													})}
-												>
-													<span
+										<ul
+											className={cx(
+												listResetClassName,
+												css({
+													display: 'grid',
+													gridTemplateColumns: {
+														base: '1fr',
+														sm: `repeat(${Math.min(group.exemplars.length, 3)}, 1fr)`,
+													},
+													gap: '4',
+												}),
+											)}
+										>
+											{group.exemplars.map((exemplar) => (
+												<li key={exemplar.href} className={css({ minWidth: '0' })}>
+													<a
+														href={exemplar.href}
 														className={css({
-															display: 'block',
-															aspectRatio: '4 / 3',
-															overflow: 'hidden',
-															backgroundColor: 'bg.canvas',
-															borderWidth: '1px',
-															borderStyle: 'solid',
-															borderColor: 'border.subtle',
-															borderRadius: 'sm',
+															display: 'flex',
+															flexDirection: 'column',
+															gap: '2',
+															color: 'inherit',
+															textDecoration: 'none',
+															_focusVisible: focusRing,
 														})}
 													>
-														<img
-															src={exemplar.src}
-															alt={exemplar.alt}
-															loading="lazy"
-															decoding="async"
+														<span
 															className={css({
 																display: 'block',
-																width: '100%',
-																height: '100%',
-																objectFit: 'cover',
+																aspectRatio: '4 / 3',
+																overflow: 'hidden',
+																backgroundColor: 'bg.canvas',
+																borderWidth: '1px',
+																borderStyle: 'solid',
+																borderColor: 'border.strong',
+																borderRadius: 'sm',
 															})}
-														/>
-													</span>
-													<span
-														className={css({
-															fontFamily: 'sans',
-															fontSize: 'sm',
-															fontWeight: '600',
-															color: 'text.default',
-															_hover: { textDecoration: 'underline' },
-														})}
-													>
-														{exemplar.title}
-													</span>
-												</a>
-											</li>
-										))}
-									</ul>
+														>
+															<img
+																src={exemplar.src}
+																alt={exemplar.alt}
+																loading="lazy"
+																decoding="async"
+																className={css({
+																	display: 'block',
+																	width: '100%',
+																	height: '100%',
+																	objectFit: 'cover',
+																})}
+															/>
+														</span>
+														<span
+															className={css({
+																fontFamily: 'sans',
+																fontSize: 'sm',
+																fontWeight: '600',
+																color: 'text.default',
+																_hover: { textDecoration: 'underline' },
+															})}
+														>
+															{exemplar.title}
+														</span>
+													</a>
+												</li>
+											))}
+										</ul>
+									</div>
 								</div>
 							) : null}
 						</Panel>

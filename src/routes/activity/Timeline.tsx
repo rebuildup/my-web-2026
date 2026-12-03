@@ -10,7 +10,7 @@ import {
 import { Disclosure } from '../../editorial/primitives/Disclosure';
 import { Grid, GridItem } from '../../editorial/primitives/Grid';
 import { noteSansMdPlain, tabularDateSm } from '../../editorial/primitives/shared-styles';
-import { TimecodeChip } from '../../editorial/screening';
+import { PerforationRails, TimecodeChip } from '../../editorial/screening';
 
 /**
  * ActivityTimeline — the unified read-only chronology of published
@@ -450,6 +450,75 @@ function groupByYearMonth(items: readonly ActivityTimelineItem[]): YearGroup[] {
 	return years;
 }
 
+/**
+ * Issue #1266 round-3 (g01) — the archive's subject is the
+ * ACCUMULATION of activity, so the newest entries must be readable
+ * before the fold: the first `RECENT_ENTRY_COUNT` rows render as a
+ * dated, sourced strip ABOVE the disclosure (each row still carries
+ * its kind badge, 出典 label, recorded date and permalink through the
+ * shared `TimelineItemRow`). The strip is a preview, not a second
+ * record — the disclosure below still holds EVERY item, so nothing
+ * is filtered out or duplicated out of the archive itself.
+ */
+const RECENT_ENTRY_COUNT = 5;
+
+const recentEyebrowClassName = css({
+	display: 'flex',
+	alignItems: 'baseline',
+	flexWrap: 'wrap',
+	gap: '3',
+	margin: '0',
+	fontFamily: 'mono',
+	fontSize: 'xs',
+	letterSpacing: '0.14em',
+	textTransform: 'uppercase',
+	color: 'text.muted',
+});
+
+/**
+ * The aggregate stats demoted to auxiliary (Issue #1266 round-3,
+ * g01): the kind counts and the per-source health strip are context
+ * for the LIST, so they sit as one quiet cluster BETWEEN the recent
+ * strip and the folded archive — readable, never the protagonist.
+ */
+function AuxiliaryStats({
+	timeline,
+	items,
+}: {
+	readonly timeline: ActivityTimeline;
+	readonly items: readonly ActivityTimelineItem[];
+}) {
+	return (
+		<div className={css({ display: 'flex', flexDirection: 'column', gap: '4' })}>
+			<KindCounts items={items} />
+			<ActivitySourceStatus timeline={timeline} />
+		</div>
+	);
+}
+
+function RecentEntries({ items }: { readonly items: readonly ActivityTimelineItem[] }) {
+	if (items.length === 0) return null;
+	return (
+		<div data-testid="activity-recent">
+			<p className={recentEyebrowClassName}>
+				<span>直近の記録 / Recent entries</span>
+				<span aria-hidden="true">—</span>
+				<span>日付と出典つきで先に読める冒頭の記録</span>
+			</p>
+			{/* The recent strip runs through sprocket rails like the
+			    highlight reel above it — the archive's first frames
+			    are film, the folded record stays the ledger. */}
+			<PerforationRails className={css({ marginBlockStart: '3' })}>
+				<ul className={css({ margin: '0', padding: '0', listStyle: 'none' })}>
+					{items.map((item) => (
+						<TimelineItemRow key={item.id} item={item} />
+					))}
+				</ul>
+			</PerforationRails>
+		</div>
+	);
+}
+
 export interface ActivityTimelineProps {
 	readonly timeline: ActivityTimeline | null;
 }
@@ -469,18 +538,28 @@ export function ActivityTimelineView({ timeline }: ActivityTimelineProps) {
 			className={css({ display: 'flex', flexDirection: 'column', gap: '6' })}
 			data-testid="activity-timeline"
 		>
-			{/* Issue #1297 — the source-health strip renders for EVERY
-			    assembled state (populated and empty alike): a failed
-			    source must stay visible next to the list it feeds,
-			    not only when the list happens to be empty. */}
-			<ActivitySourceStatus timeline={timeline} />
 			{timeline.items.length === 0 ? (
-				<p className={mutedClassName}>
-					{noSourceOk ? '活動ソースを取得できませんでした。' : '掲載できる活動はまだありません。'}
-				</p>
+				<>
+					{/* Issue #1297 — the source-health strip renders for
+					    EVERY assembled state (populated and empty alike):
+					    a failed source must stay visible next to the
+					    list it feeds, not only when the list happens to
+					    be empty. On a populated timeline it moves into
+					    the auxiliary cluster below the recent strip
+					    (Issue #1266 round-3, g01). */}
+					<ActivitySourceStatus timeline={timeline} />
+					<p className={mutedClassName}>
+						{noSourceOk ? '活動ソースを取得できませんでした。' : '掲載できる活動はまだありません。'}
+					</p>
+				</>
 			) : (
 				<>
-					<KindCounts items={timeline.items} />
+					{/* Issue #1266 round-3 (g01) — the accumulation is the
+					    protagonist: dated, sourced entries lead the section,
+					    the aggregate stats drop to one auxiliary cluster,
+					    and the full record stays folded below. */}
+					<RecentEntries items={timeline.items.slice(0, RECENT_ENTRY_COUNT)} />
+					<AuxiliaryStats timeline={timeline} items={timeline.items} />
 					{/* Issue #1319 — the chronology is the ARCHIVE now, not
 					    the page's protagonist: the edited highlight band
 					    leads and the full record stays one disclosure

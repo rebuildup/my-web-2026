@@ -72,7 +72,14 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 				rhythm="hero"
 				hero="statement"
 				labelledBy="contact-hero-title"
-				className={css({ paddingBlockEnd: { base: '10', lg: '16' } })}
+				// Issue #1266 round-3 (g02) — tighten the beats around
+				// the first action: the EXIT band hands off to the
+				// inverse route plate with less air above and below,
+				// so the usable link is what the first view is about.
+				className={css({
+					paddingBlockStart: { base: '8', lg: '12' },
+					paddingBlockEnd: { base: '8', lg: '14' },
+				})}
 			>
 				<Grid template="12" gap="6">
 					<GridItem span={{ base: 12, md: 12, lg: 7 }}>
@@ -102,7 +109,7 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 				<PageSection
 					labelledBy="channels-heading"
 					rhythm="compact"
-					className={css({ paddingBlockStart: { base: '4', lg: '6' } })}
+					className={css({ paddingBlockStart: { base: '2', lg: '4' } })}
 				>
 					{/* Issue #1266 design expansion — the exit page's one
 					    programme: the box-office window cue over the
@@ -207,17 +214,14 @@ const ticketEyebrowClassName = css({
 function ContactRoutePanel({ channels }: { channels: readonly PublicContactChannel[] }) {
 	const primary = channels[0];
 	return (
-		<Panel
-			variant="surface"
-			padding="6"
-			radius="md"
-			data-testid="contact-route-panel"
-			className={css({
-				borderWidth: '1px',
-				borderColor: 'border.subtle',
-				borderStyle: 'solid',
-			})}
-		>
+		/* Issue #1266 round-3 (g02) — the route panel IS the EXIT
+		   band's continuation: an inverse plate (the same ink the
+		   attract band carries) so the eye travels from the marquee
+		   straight into the first action, and each channel row puts
+		   the DESTINATION at display size with its purpose as the
+		   quiet line above — what to send and where it goes, in one
+		   place. */
+		<Panel variant="inverse" padding="10" radius="md" data-testid="contact-route-panel">
 			<Stack gap="4">
 				<div>
 					<p className={ticketEyebrowClassName}>Route — 何を・どこへ</p>
@@ -239,42 +243,78 @@ function ContactRoutePanel({ channels }: { channels: readonly PublicContactChann
 						What to send, where it goes
 					</p>
 				</div>
-				<div className={css({ borderBlockStart: '1px solid {colors.border.subtle}' })}>
+				<div>
 					{channels.map((channel) => {
 						// Display the destination without the scheme —
 						// the scheme is transport detail, not part of
 						// the destination's name. The href stays full.
 						const displayUrl = channel.url.replace(/^https?:\/\//, '');
 						return (
-							<CreditLine
+							<a
 								key={channel.id}
-								title={
-									<>
-										<span lang="ja">{PURPOSE_LABEL_JA[channel.purpose]}</span>
-										<span lang="en"> · {PURPOSE_LABEL_EN[channel.purpose]}</span>
-									</>
-								}
-								meta={displayUrl}
 								href={channel.url}
-								external
-								className={css({ paddingBlock: '3' })}
-							/>
+								target="_blank"
+								rel="noopener noreferrer"
+								className={css({
+									display: 'flex',
+									flexDirection: 'column',
+									gap: '1',
+									paddingBlock: '4',
+									color: 'inherit',
+									textDecoration: 'none',
+									_focusVisible: focusRing,
+									_hover: {
+										'& [data-route-destination]': {
+											textDecoration: 'underline',
+											textUnderlineOffset: '0.12em',
+											textDecorationThickness: '2px',
+										},
+									},
+								})}
+							>
+								<span
+									className={css({
+										fontFamily: 'sans',
+										fontSize: 'sm',
+										lineHeight: '1.5',
+										color: 'text.muted',
+									})}
+								>
+									<span lang="ja">{PURPOSE_LABEL_JA[channel.purpose]}</span>
+									<span lang="en"> · {PURPOSE_LABEL_EN[channel.purpose]}</span>
+								</span>
+								<span
+									data-route-destination
+									className={css({
+										fontFamily: 'sans',
+										fontSize: { base: 'lg', lg: 'xl' },
+										fontWeight: '700',
+										lineHeight: '1.35',
+										color: 'text.default',
+										overflowWrap: 'break-word',
+									})}
+								>
+									{displayUrl}
+								</span>
+							</a>
 						);
 					})}
-					{/* The neighbouring route, demoted to the same
-					    ledger row: commission inquiries go to
-					    `/commission`, not to a channel. */}
-					<CreditLine
-						title={
-							<>
-								<span lang="ja">制作依頼の相談</span>
-								<span lang="en"> · Commission inquiries</span>
-							</>
-						}
-						meta="/commission"
-						href="/commission"
-						className={css({ paddingBlock: '3' })}
-					/>
+					{/* The neighbouring route, demoted to a quiet ledger
+					    row: commission inquiries go to `/commission`,
+					    not to a channel. Whitespace separates it — no
+					    hairline (Issue #1266 round-3, g02). */}
+					<div className={css({ paddingBlockStart: '4' })}>
+						<CreditLine
+							title={
+								<>
+									<span lang="ja">制作依頼の相談</span>
+									<span lang="en"> · Commission inquiries</span>
+								</>
+							}
+							meta="/commission"
+							href="/commission"
+						/>
+					</div>
 				</div>
 				{primary ? <p className={css(noteMonoSm)}>{verifiedLabel(primary)}</p> : null}
 			</Stack>

@@ -136,6 +136,17 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 	const nonCoverMedia = project.media.filter((m) => m !== cover);
 	const evidenceScreen = nonCoverMedia[0] ?? cover;
 	const detailMedia = nonCoverMedia.slice(evidenceScreen !== cover ? 1 : 0);
+	/* Issue #1266 round-3 (g04) — the case study's argument is
+	   "judgment ↔ what appeared on screen", so the detail crops are
+	   partitioned across the two acts that make claims: motivation
+	   gets the FIRST detail crop (the screen that shows the problem
+	   being answered) only when enough crops remain for the
+	   implementation act to keep its own evidence; implementation
+	   keeps the rest. Each act renders its prose beside its crops,
+	   so a statement and the screen it produced are read together. */
+	const motivationMedia =
+		detailMedia.length >= 3 ? detailMedia.slice(0, 1) : ([] as typeof detailMedia);
+	const implementationMedia = motivationMedia.length > 0 ? detailMedia.slice(1) : detailMedia;
 	// The evidence section absorbs the reference links when it
 	// renders (screen beside links is its composition); the
 	// standalone end-note band then stands down so the same href
@@ -361,6 +372,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 						if (!body || body.trim() === '') return null;
 						const isEvidence = section.id === 'evidence';
 						const isImplementation = section.id === 'implementation';
+						const isMotivation = section.id === 'motivation';
 						return (
 							<PageSection
 								key={section.id}
@@ -419,47 +431,13 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 										) : null}
 										<PortfolioMarkdown source={body} />
 									</>
+								) : isMotivation || isImplementation ? (
+									<ProseWithScreenRail
+										body={body}
+										media={isMotivation ? motivationMedia : implementationMedia}
+									/>
 								) : (
-									<>
-										{/* Issue #1266 design-expansion round 2
-										    (g04 review) — the implementation act
-										    opens on the evidence it produced: the
-										    FIRST detail crop takes the section's
-										    full measure as the "specific change"
-										    plate, the prose explains it, and the
-										    remaining crops close the act as a
-										    two-up strip. `caption` falls back to
-										    `alt` so every crop carries its
-										    annotation next to what appears on
-										    screen. */}
-										{isImplementation && detailMedia.length > 0 ? (
-											<>
-												<div className={css({ marginBlock: '8' })}>
-													<PortfolioMediaFigure
-														media={{
-															...detailMedia[0],
-															caption: detailMedia[0].caption ?? detailMedia[0].alt,
-														}}
-														frameAspectRatio="16 / 9"
-														frameObjectPosition="top"
-													/>
-												</div>
-												{detailMedia.length > 1 ? (
-													<Grid columns={2} gap="6" className={css({ marginBlock: '8' })}>
-														{detailMedia.slice(1).map((media) => (
-															<PortfolioMediaFigure
-																key={media.id}
-																media={{ ...media, caption: media.caption ?? media.alt }}
-																frameAspectRatio="16 / 9"
-																frameObjectPosition="top"
-															/>
-														))}
-													</Grid>
-												) : null}
-											</>
-										) : null}
-										<PortfolioMarkdown source={body} />
-									</>
+									<PortfolioMarkdown source={body} />
 								)}
 							</PageSection>
 						);
@@ -717,5 +695,46 @@ function EvidenceLinks({ links }: { links: readonly PortfolioLink[] }) {
 				))}
 			</Stack>
 		</Stack>
+	);
+}
+
+/**
+ * Prose-with-screen-rail (Issue #1266 round-3, g04 review): the
+ * motivation and implementation acts argue a judgment, and the
+ * published crops are the screens where that judgment appears — so
+ * the markdown prose takes the wide track and the section's own
+ * crops stack in the rail beside it, each captioned (`caption`
+ * falls back to `alt`, the same annotation contract the old
+ * full-width strip used). A section with no assigned crops renders
+ * the plain markdown column — the rail never pads itself.
+ */
+function ProseWithScreenRail({
+	body,
+	media,
+}: {
+	body: string;
+	media: PortfolioProject['media'];
+}) {
+	if (media.length === 0) {
+		return <PortfolioMarkdown source={body} />;
+	}
+	return (
+		<Grid template="12" gap="6" columnGap="10" className={css({ marginBlock: '8' })}>
+			<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>
+				<PortfolioMarkdown source={body} />
+			</GridItem>
+			<GridItem span={{ base: 12, lg: 5 }} className={css({ minWidth: '0' })}>
+				<Stack gap="6">
+					{media.map((item) => (
+						<PortfolioMediaFigure
+							key={item.id}
+							media={{ ...item, caption: item.caption ?? item.alt }}
+							frameAspectRatio="16 / 9"
+							frameObjectPosition="top"
+						/>
+					))}
+				</Stack>
+			</GridItem>
+		</Grid>
 	);
 }

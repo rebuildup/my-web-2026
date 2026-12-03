@@ -289,3 +289,14 @@ round-4 残件への修正 commit:
 
 - 機械検査: axe/geometry 再監査 `*-audit-r5.json`（axe は baseline iframe のみ、overflowX=0）、capture 全 route 200・15 シート再構築（19:22/19:38 JST）。
 - round-5 批評 `design-batch-r5.sh` を 19:39 JST に起動 → `reviews-design-r5/`。
+
+### 13.6 design-quality round 5 結果・round-6 修正（2026-12-03 深夜）
+
+round-5 批評（19:39–19:52 JST、15 verdicts）。PASS 増加: K-g04、L-g03。残 THIN はなお utility 系に集中するが指摘はさらに局所化:
+
+- **J**: 全5シート FIX。THIN: commission（代表作の主従が不明瞭・MultiSlicer 画像下端欠け）、contact（GitHub 窓口が黒カードと下段一覧で重複）、links（外部群の見出し差・開始位置・群間余白）、now（主軸/並行/副次の面積差・GitHub 観測リポジトリの一覧化）、stack（冒頭一枚の主図版 + 章別主役図）。STRONG: index/keyboard/design-system/portfolio/activity。
+- **K**: g04 PASS。THIN: commission（受付→相談内容→準備の一連の紙面）、contact（連絡先を冒頭余白の主役ブロックへ）、links（このサイト+外部3群を索引からたどれる一続きの参照面）、stack（図+台帳反復の打破・コード右端クリップ）。index ADEQUATE（広告/環境表示の余白・見出し強弱）。DEFECT: /activity の手描き囲み罫が本文・数値列・サムネイルを横断。
+- **L**: g03 PASS。THIN: activity（ISO 日付 `2026-07-18` が日本語面に残存 + 時系列の横幅・年/月見出し・節目の面積差）、portfolio-detail（判断↔画面箇所の対・成果資料の隣接配置・リンク重複整理）、stack（要約表と詳説の反復リズム）。ADEQUATE: design-system（CLS 長領域・反復パターン）、dotfiles（資料欄統合）、portfolio（アーカイブの分野切れ目）。DEFECT: /tools Pomodoro サムネイルのタイマー円が上端で切断。
+
+- **証跡修正**: design-round-3/4/5 archive が誤って round-2 verdicts（`.tmp/v2/reviews-design/`）を複写していたことを検出し、`reviews-design-r3/r4/r5/` の実 verdict で上書き修正・push（J `1698f124` / K `694dbf1d` / L `2d1a5296`）。archive script の SRC が全ラウンドで `reviews-design` 固定だったのが原因 — 今後は `reviews-design-rN` を指定する。
+- round-6 修正 subagent 3件を起動（各 worktree、上記 verbatim 要件）。

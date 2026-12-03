@@ -12,6 +12,7 @@ import { ARROW_FORWARD_PATH } from '../editorial/primitives/material-symbol-path
 import { GrainOverlay, SceneBreak, ScreeningAttractBand } from '../editorial/screening';
 import { GITHUB_PROJECT_ID_PREFIX } from '../home/activity/snapshot';
 import { CurrentProjects, currentProjectsSummary } from '../home/current/CurrentProjects';
+import { formatRelativeDay } from '../home/current/derive';
 import type { CurrentProjectRecord } from '../home/current/types';
 import { NowHero } from './now/NowHero';
 import { getNowRouteData } from './now/load';
@@ -93,9 +94,96 @@ const sectionBodyClassName = css({ marginBlockStart: '10' });
 
 const observedFooterClassName = css({ marginBlockStart: '8' });
 
+/* Issue #1266 design-fix round 17 (g04) — the GitHub chapter's head
+   strip: the observation period and the freshest activity day are
+   chapter-level facts, so they are read ONCE at the chapter head
+   instead of being re-scanned on every ledger row. Mono, tabular,
+   muted — a caption for the register below, never a second ledger. */
+const observedHeadClassName = css({
+	display: 'flex',
+	flexWrap: 'wrap',
+	alignItems: 'baseline',
+	columnGap: '6',
+	rowGap: '2',
+	margin: '0',
+	marginBlockEnd: '8',
+	fontFamily: 'mono',
+	fontSize: 'sm',
+	fontVariantNumeric: 'tabular-nums',
+	color: 'text.muted',
+});
+
+const observedHeadLabelClassName = css({ letterSpacing: '0.04em' });
+
+const observedHeadValueClassName = css({ color: 'text.default' });
+
 /** The GitHub-observed half of the published list (`gh-*` ids). */
 function isGithubObserved(record: CurrentProjectRecord): boolean {
 	return record.id.startsWith(GITHUB_PROJECT_ID_PREFIX);
+}
+
+interface ObservedHeadFact {
+	readonly label: string;
+	readonly value: string;
+}
+
+/**
+ * The GitHub chapter's head facts (Issue #1266 round-17, g04).
+ *
+ * The ledger rows below are the DETAIL lookup — one repository's own
+ * record. What the chapter head owes the reader first is the frame
+ * the rows sit inside: when the snapshot was measured (観測), over
+ * which window the activity counts run (計測窓), and how fresh the
+ * freshest observed day is (最新の活動). Every value is derived from
+ * facts the records already carry — a fact nobody measured produces
+ * no head entry, exactly like `metaRows` omits an absent row.
+ */
+function observedChapterHead(
+	projects: readonly CurrentProjectRecord[],
+	today: string,
+): readonly ObservedHeadFact[] {
+	if (projects.length === 0) return [];
+	let observedOn: string | undefined;
+	const windowDays = new Set<number>();
+	let latestDay: string | undefined;
+	for (const project of projects) {
+		const activity = project.weight?.activity;
+		if (activity !== undefined) {
+			windowDays.add(activity.value.windowDays);
+			if (observedOn === undefined || activity.observedOn > observedOn) {
+				observedOn = activity.observedOn;
+			}
+		}
+		const updated = project.updatedOn;
+		if (updated !== undefined) {
+			if (observedOn === undefined || updated.observedOn > observedOn) {
+				observedOn = updated.observedOn;
+			}
+			if (latestDay === undefined || updated.value > latestDay) latestDay = updated.value;
+		}
+	}
+	const facts: ObservedHeadFact[] = [];
+	if (observedOn !== undefined) {
+		facts.push({ label: '観測', value: `${observedOn} 時点` });
+	}
+	if (windowDays.size === 1) {
+		facts.push({ label: '計測窓', value: `直近 ${[...windowDays][0]} 日` });
+	} else if (windowDays.size > 1) {
+		const sorted = [...windowDays].sort((a, b) => a - b);
+		facts.push({
+			label: '計測窓',
+			value: `直近 ${sorted[0]}–${sorted[sorted.length - 1]} 日`,
+		});
+	}
+	if (latestDay !== undefined) {
+		const relative = formatRelativeDay(latestDay, today);
+		facts.push({
+			label: '最新の活動',
+			value: relative === null ? latestDay : `${latestDay}（${relative}）`,
+		});
+	}
+	facts.push({ label: '件数', value: `${projects.length} 件` });
+	return facts;
 }
 
 function NowRoute() {
@@ -103,6 +191,7 @@ function NowRoute() {
 	const summary = currentProjectsSummary(projects, today);
 	const named = projects.filter((record) => !isGithubObserved(record));
 	const observed = projects.filter(isGithubObserved);
+	const observedHead = observedChapterHead(observed, today);
 	return (
 		<>
 			<PublicNav />
@@ -158,23 +247,37 @@ function NowRoute() {
 						    records below only prove the enumeration —
 						    name, level, one-line 現況 and an inline fact
 						    line, grouped by weight with air between the
-						    groups instead of a second full ledger. */}
+						    groups instead of a second full ledger.
+						    Round-17 (g04) restores the AREA ladder on
+						    top of the brief rows (`weightBands`): the
+						    enumeration continues the hero's roster
+						    visually — 主軸 still owns the panel and the
+						    display heading while 並行 / 副次 compress —
+						    so the page reads as one programme from the
+						    first view into the full record. */}
 						<CurrentProjects
 							projects={named}
 							today={today}
 							variant="page"
 							groupHeadingLevel="h3"
 							brief
+							weightBands
 							listTestId="now-named-projects-list"
 						/>
 					</div>
 				</PageSection>
 				<SceneBreak scene={3} label="Observed" timecodeSeed={37} />
+				{/* Issue #1266 design-fix round 17 (g04) — the scene
+				    break above is echoed in the body: the observed
+				    chapter drops to the sunken register (a dimmer
+				    room for the measured ledger), while the named
+				    enumeration above stays on the open ground. */}
 				<PageSection
 					labelledBy="now-observed-heading"
 					separator
 					name="now"
 					testId="now-observed-section"
+					tone="sunken"
 				>
 					<SectionHeading
 						id="now-observed-heading"
@@ -184,6 +287,21 @@ function NowRoute() {
 						variant="default"
 					/>
 					<div className={sectionBodyClassName}>
+						{/* Issue #1266 design-fix round 17 (g04) — the
+						    chapter head: 観測期間と活動の新しさ are read
+						    here, once, before the ledger rows (which are
+						    the per-repository detail lookup). */}
+						{observedHead.length > 0 ? (
+							<p data-testid="now-observed-head" className={observedHeadClassName}>
+								{observedHead.map((fact, factIndex) => (
+									<span key={fact.label}>
+										{factIndex > 0 ? <span aria-hidden="true"> · </span> : null}
+										<span className={observedHeadLabelClassName}>{fact.label}</span>{' '}
+										<span className={observedHeadValueClassName}>{fact.value}</span>
+									</span>
+								))}
+							</p>
+						) : null}
 						{/* Issue #1266 design-fix round 15 (g04) — the
 						    GitHub-observed half is a scannable LEDGER
 						    (`ledger`): one register row per repository

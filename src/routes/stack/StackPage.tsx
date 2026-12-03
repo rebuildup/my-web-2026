@@ -380,12 +380,15 @@ function StackSectionBlock({
 			labelledBy={`stack-section-${section.id}`}
 			separator
 			testId={`stack-section-${section.id}`}
-			// Issue #1320 — the page's sections get the same monochrome
-			// ladder `/about` uses (Issue #1166): alternating `sunken`
-			// bands break the uniform two-column wall into positional
-			// groups without adding hue. The closing band stays
-			// `inverse`, outside this rhythm.
-			tone={index % 2 === 0 ? 'sunken' : 'ground'}
+			// Issue #1266 round-17 (g05) — the ACT is the room: every
+			// chapter on one of the hero's two routes shares that
+			// route's surface, so crossing an act band also changes
+			// the room the chapter's plate and ledger sit in (serve
+			// reads recessed, ship reads lifted, the off-route record
+			// returns to the open ground) instead of the round-16
+			// index-parity alternation that ignored the route map.
+			// The closing band stays `inverse`, outside this rhythm.
+			tone={STACK_ACT_TONE[sectionLane(section.id)]}
 		>
 			{/* Issue #1266 design expansion — each spec section is a
 			    cue on the changeover: the projectionist calls it by
@@ -494,73 +497,80 @@ function StackSectionBlock({
 			    the diagrams above stay pure structure (the review's
 			    dedupe ask), so this spec sheet is the reference
 			    record the whole page resolves to. */}
-			<p
-				className={css({
-					...noteMonoSm,
-					margin: '0',
-					marginBlockStart: '8',
-					marginBlockEnd: '4',
-				})}
-			>
-				Spec ledger — 項目一覧 / reference
-			</p>
-			{/* Issue #1266 round-13 (g05) — the ledger now reads FROM
-			    the figure: each spec row sits under the diagram node
-			    it details (Worker の分岐, 保存→読出し→配信, 検証→
-			    ビルド→配信 …), so the chapter's composition is figure
-			    first and the rows are the reference record grouped
-			    beside their counterpart, not an undifferentiated wall.
-			    Chapters without a node mapping keep the flat ledger. */}
-			<Stack
-				as="ul"
-				gap="0"
-				data-testid={`stack-items-${section.id}`}
-				className={cx(listResetClassName, css({ marginBlockStart: '4' }))}
-			>
-				{specGroups === null
-					? section.items.map((item, itemIndex) => (
-							<StackItemRow
-								key={item.id}
-								item={item}
-								spec={itemIndex + 1}
-								// Round-12 (g05) — the biome chapter's samples
-								// already lead the chapter as its protagonist;
-								// the ledger keeps the reference record only,
-								// so the same code never prints twice.
-								showSamples={section.id !== 'biome'}
-							/>
-						))
-					: specGroups.map((group) => (
-							<Fragment key={group.key}>
-								<li
-									className={css({
-										display: 'flex',
-										alignItems: 'baseline',
-										gap: '3',
-										paddingBlock: '3',
-										paddingInlineStart: '3',
-										borderInlineStartWidth: '3px',
-										borderInlineStartStyle: 'solid',
-										borderInlineStartColor: 'border.subtle',
-										fontFamily: 'mono',
-										fontSize: 'xs',
-										letterSpacing: '0.08em',
-										color: 'text.muted',
-									})}
-								>
-									{group.label}
-								</li>
-								{group.items.map((item) => (
-									<StackItemRow
-										key={item.id}
-										item={item}
-										spec={specNumbers.get(item.id) ?? 0}
-										showSamples={section.id !== 'biome'}
-									/>
-								))}
-							</Fragment>
-						))}
-			</Stack>
+			{/* Issue #1266 round-17 (g05) — the spec ledger steps into
+			    the figure's margin: indented on wide measures so the
+			    chapter reads diagram-first, register-second. The rows
+			    keep every testid and every fact — only the measure
+			    and the type step down. */}
+			<div className={css({ marginInlineStart: { base: '0', lg: '8' } })}>
+				<p
+					className={css({
+						...noteMonoSm,
+						margin: '0',
+						marginBlockStart: '8',
+						marginBlockEnd: '4',
+					})}
+				>
+					Spec ledger — 項目一覧 / reference
+				</p>
+				{/* Issue #1266 round-13 (g05) — the ledger now reads FROM
+				    the figure: each spec row sits under the diagram node
+				    it details (Worker の分岐, 保存→読出し→配信, 検証→
+				    ビルド→配信 …), so the chapter's composition is figure
+				    first and the rows are the reference record grouped
+				    beside their counterpart, not an undifferentiated wall.
+				    Chapters without a node mapping keep the flat ledger. */}
+				<Stack
+					as="ul"
+					gap="0"
+					data-testid={`stack-items-${section.id}`}
+					className={cx(listResetClassName, css({ marginBlockStart: '4' }))}
+				>
+					{specGroups === null
+						? section.items.map((item, itemIndex) => (
+								<StackItemRow
+									key={item.id}
+									item={item}
+									spec={itemIndex + 1}
+									// Round-12 (g05) — the biome chapter's samples
+									// already lead the chapter as its protagonist;
+									// the ledger keeps the reference record only,
+									// so the same code never prints twice.
+									showSamples={section.id !== 'biome'}
+								/>
+							))
+						: specGroups.map((group) => (
+								<Fragment key={group.key}>
+									<li
+										className={css({
+											display: 'flex',
+											alignItems: 'baseline',
+											gap: '3',
+											paddingBlock: '3',
+											paddingInlineStart: '3',
+											borderInlineStartWidth: '3px',
+											borderInlineStartStyle: 'solid',
+											borderInlineStartColor: 'border.subtle',
+											fontFamily: 'mono',
+											fontSize: 'xs',
+											letterSpacing: '0.08em',
+											color: 'text.muted',
+										})}
+									>
+										{group.label}
+									</li>
+									{group.items.map((item) => (
+										<StackItemRow
+											key={item.id}
+											item={item}
+											spec={specNumbers.get(item.id) ?? 0}
+											showSamples={section.id !== 'biome'}
+										/>
+									))}
+								</Fragment>
+							))}
+				</Stack>
+			</div>
 		</PageSection>
 	);
 }
@@ -604,8 +614,12 @@ function StackItemRow({
 					className={css({
 						margin: '0',
 						fontFamily: 'sans',
-						fontSize: 'md',
-						fontWeight: '700',
+						// Issue #1266 round-17 (g05) — the ledger is the
+						// chapter's REFERENCE record, not its protagonist:
+						// the item name drops one step so the figure
+						// above keeps the eye.
+						fontSize: 'sm',
+						fontWeight: '600',
 						color: 'text.default',
 					})}
 				>
@@ -1023,8 +1037,8 @@ function RouteLane({
  */
 function RuntimeBranchDiagram() {
 	return (
-		<FilmFramePlate timecodeSeed={41} className={css({ marginBlock: '8', padding: '8' })}>
-			<div>
+		<FilmFramePlate timecodeSeed={41} className={css({ marginBlock: '8', padding: '10' })}>
+			<div className={chapterFigureClassName}>
 				<p className={css({ ...noteMonoSm, margin: '0', marginBlockEnd: '6' })}>
 					Request flow — 1 本のリクエストが Worker で分岐する
 				</p>
@@ -1084,6 +1098,7 @@ function RuntimeBranchDiagram() {
 										{last ? '└─' : '├─'}
 									</span>
 									<span
+										data-fig-title
 										className={css({
 											fontFamily: 'sans',
 											fontSize: 'md',
@@ -1095,6 +1110,7 @@ function RuntimeBranchDiagram() {
 										{branch.title}
 									</span>
 									<span
+										data-fig-sub
 										className={css({
 											fontFamily: 'sans',
 											fontSize: 'sm',
@@ -1151,6 +1167,7 @@ function FlowNoteList({
 						→
 					</span>
 					<span
+						data-fig-title
 						className={css({
 							fontFamily: 'sans',
 							fontSize: 'md',
@@ -1162,6 +1179,7 @@ function FlowNoteList({
 						{branch.title}
 					</span>
 					<span
+						data-fig-sub
 						className={css({
 							fontFamily: 'sans',
 							fontSize: 'sm',
@@ -1200,8 +1218,11 @@ function ChapterFlowDiagram({
 	caption?: string;
 }) {
 	return (
-		<FilmFramePlate timecodeSeed={timecodeSeed} className={css({ marginBlock: '8', padding: '8' })}>
-			<div>
+		<FilmFramePlate
+			timecodeSeed={timecodeSeed}
+			className={css({ marginBlock: '8', padding: '10' })}
+		>
+			<div className={chapterFigureClassName}>
 				{caption !== undefined ? (
 					<p className={css({ ...noteMonoSm, margin: '0', marginBlockEnd: '6' })}>{caption}</p>
 				) : null}
@@ -1256,8 +1277,11 @@ function ChapterNodeField({
 	caption?: string;
 }) {
 	return (
-		<FilmFramePlate timecodeSeed={timecodeSeed} className={css({ marginBlock: '8', padding: '8' })}>
-			<div>
+		<FilmFramePlate
+			timecodeSeed={timecodeSeed}
+			className={css({ marginBlock: '8', padding: '10' })}
+		>
+			<div className={chapterFigureClassName}>
 				{caption !== undefined ? (
 					<p className={css({ ...noteMonoSm, margin: '0', marginBlockEnd: '6' })}>{caption}</p>
 				) : null}
@@ -1302,8 +1326,11 @@ function TimelineDiagram({
 	caption?: string;
 }) {
 	return (
-		<FilmFramePlate timecodeSeed={timecodeSeed} className={css({ marginBlock: '8', padding: '8' })}>
-			<div>
+		<FilmFramePlate
+			timecodeSeed={timecodeSeed}
+			className={css({ marginBlock: '8', padding: '10' })}
+		>
+			<div className={chapterFigureClassName}>
 				{caption !== undefined ? (
 					<p className={css({ ...noteMonoSm, margin: '0', marginBlockEnd: '6' })}>{caption}</p>
 				) : null}
@@ -1356,6 +1383,7 @@ function TimelineDiagram({
 										{ordinal}
 									</span>
 									<span
+										data-fig-title
 										className={css({
 											display: 'block',
 											marginBlockStart: '1',
@@ -1368,6 +1396,7 @@ function TimelineDiagram({
 										{label}
 									</span>
 									<span
+										data-fig-sub
 										className={css({
 											display: 'block',
 											marginBlockStart: '1',
@@ -1409,8 +1438,11 @@ function FlowRiverDiagram({
 	caption?: string;
 }) {
 	return (
-		<FilmFramePlate timecodeSeed={timecodeSeed} className={css({ marginBlock: '8', padding: '8' })}>
-			<div>
+		<FilmFramePlate
+			timecodeSeed={timecodeSeed}
+			className={css({ marginBlock: '8', padding: '10' })}
+		>
+			<div className={chapterFigureClassName}>
 				{caption !== undefined ? (
 					<p className={css({ ...noteMonoSm, margin: '0', marginBlockEnd: '6' })}>{caption}</p>
 				) : null}
@@ -1473,8 +1505,11 @@ function ContractStackDiagram({
 	caption?: string;
 }) {
 	return (
-		<FilmFramePlate timecodeSeed={timecodeSeed} className={css({ marginBlock: '8', padding: '8' })}>
-			<div>
+		<FilmFramePlate
+			timecodeSeed={timecodeSeed}
+			className={css({ marginBlock: '8', padding: '10' })}
+		>
+			<div className={chapterFigureClassName}>
 				{caption !== undefined ? (
 					<p className={css({ ...noteMonoSm, margin: '0', marginBlockEnd: '6' })}>{caption}</p>
 				) : null}
@@ -1522,6 +1557,7 @@ function ContractStackDiagram({
 									{String(stageIndex + 1).padStart(2, '0')}
 								</span>
 								<span
+									data-fig-title
 									className={css({
 										fontFamily: 'sans',
 										fontSize: 'md',
@@ -1532,6 +1568,7 @@ function ContractStackDiagram({
 									{stage.title}
 								</span>
 								<span
+									data-fig-sub
 									className={css({
 										fontFamily: 'mono',
 										fontSize: 'xs',
@@ -1569,8 +1606,11 @@ function TokenLadderDiagram({
 	caption?: string;
 }) {
 	return (
-		<FilmFramePlate timecodeSeed={timecodeSeed} className={css({ marginBlock: '8', padding: '8' })}>
-			<div>
+		<FilmFramePlate
+			timecodeSeed={timecodeSeed}
+			className={css({ marginBlock: '8', padding: '10' })}
+		>
+			<div className={chapterFigureClassName}>
 				{caption !== undefined ? (
 					<p className={css({ ...noteMonoSm, margin: '0', marginBlockEnd: '6' })}>{caption}</p>
 				) : null}
@@ -1605,6 +1645,7 @@ function TokenLadderDiagram({
 								})}
 							>
 								<span
+									data-fig-title
 									className={css({
 										fontFamily: 'sans',
 										fontSize: 'md',
@@ -1615,6 +1656,7 @@ function TokenLadderDiagram({
 									{stage.title}
 								</span>
 								<span
+									data-fig-sub
 									className={css({
 										fontFamily: 'mono',
 										fontSize: 'xs',
@@ -1651,8 +1693,8 @@ function ChapterSamplesShowcase({ section }: { section: StackSectionView }) {
 	);
 	if (groups.length === 0) return null;
 	return (
-		<FilmFramePlate timecodeSeed={66} className={css({ marginBlock: '8', padding: '8' })}>
-			<div>
+		<FilmFramePlate timecodeSeed={66} className={css({ marginBlock: '8', padding: '10' })}>
+			<div className={chapterFigureClassName}>
 				<p className={css({ ...noteMonoSm, margin: '0', marginBlockEnd: '6' })}>
 					Before / after — 整形前後の実出力（biome format の実際の出力）
 				</p>
@@ -1716,6 +1758,7 @@ function FlowNode({
 }) {
 	return (
 		<span
+			data-flow-node
 			className={css({
 				display: 'inline-flex',
 				flexDirection: 'column',
@@ -1731,6 +1774,7 @@ function FlowNode({
 			})}
 		>
 			<span
+				data-fig-title
 				className={css({
 					fontFamily: 'sans',
 					fontSize: 'md',
@@ -1742,6 +1786,7 @@ function FlowNode({
 				{title}
 			</span>
 			<span
+				data-fig-sub
 				className={css({
 					fontFamily: 'mono',
 					fontSize: 'xs',
@@ -1759,6 +1804,25 @@ const flowArrowClass = {
 	fontSize: 'md',
 	color: 'text.muted',
 } as const;
+
+/**
+ * Chapter-figure scale (Issue #1266 round-17, g05).
+ *
+ * The round-17 review read every chapter as "the same white plate
+ * plus the same two-column spec list" — the diagram existed but at
+ * the same visual weight as the ledger. The figure is the chapter's
+ * PROTAGONIST, so inside the chapter plates every figure-internal
+ * title/sub pair carries a `data-fig-*` hook and this class lifts
+ * them one step (titles md → lg, subs xs → sm, nodes gain padding).
+ * It is applied to the chapter diagrams' inner wrapper only — the
+ * hero's master plate and the atlas keep their own scale, and the
+ * spec ledger below stays at register density.
+ */
+const chapterFigureClassName = css({
+	'& [data-fig-title]': { fontSize: 'lg' },
+	'& [data-fig-sub]': { fontSize: 'sm' },
+	'& [data-flow-node]': { paddingBlock: '3', paddingInline: '4' },
+});
 
 /**
  * The dispatch branches, in the order `server.ts` / the boundary
@@ -1948,6 +2012,21 @@ function orderStackSections(sections: readonly StackSectionView[]): readonly Sta
 function sectionLane(sectionId: string): 'serve' | 'ship' | 'record' {
 	return SECTION_ROUTE[sectionId]?.lane ?? 'record';
 }
+
+/**
+ * Act → section surface (Issue #1266 round-17, g05). See the
+ * `tone` comment in `StackSectionBlock`: the two routes the hero
+ * drew are now literally different rooms — the serve path sits
+ * recessed, the ship path sits lifted, and the off-route record
+ * returns to the page ground.
+ */
+const STACK_ACT_TONE: Readonly<
+	Record<'serve' | 'ship' | 'record', 'sunken' | 'raised' | 'ground'>
+> = {
+	serve: 'sunken',
+	ship: 'raised',
+	record: 'ground',
+};
 
 /**
  * The act-divider bands between the page's two routes (Issue #1266

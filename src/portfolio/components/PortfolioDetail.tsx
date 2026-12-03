@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { css } from '../../../styled-system/css';
 import { Badge } from '../../editorial/primitives/Badge';
 import { Container } from '../../editorial/primitives/Container';
@@ -28,7 +28,7 @@ import { PortfolioMarkdown } from './Markdown';
 import { PortfolioEvidenceNotice } from './PortfolioEvidenceNotice';
 import { PortfolioMediaFigure } from './PortfolioMedia';
 import { PortfolioVideoFacade } from './PortfolioVideoFacade';
-import { caseAnnotationFor } from './case-annotations';
+import { type CaseAnnotation, caseAnnotationFor } from './case-annotations';
 import { TitleRuns } from './title-runs';
 
 /**
@@ -457,46 +457,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 														    lane appears in the published
 														    shot, so 設計判断 → 成果画面
 														    is traced visually. */}
-															{annotation?.evidenceRegions ? (
-																<dl
-																	className={css({
-																		margin: '0',
-																		display: 'grid',
-																		gridTemplateColumns: {
-																			base: '1fr',
-																			sm: 'minmax(0, 14rem) minmax(0, 1fr)',
-																		},
-																		columnGap: '4',
-																		rowGap: '2',
-																	})}
-																>
-																	{annotation.evidenceRegions.map((region) => (
-																		<Fragment key={region.region}>
-																			<dt
-																				className={css({
-																					fontFamily: 'mono',
-																					fontSize: 'xs',
-																					letterSpacing: '0.04em',
-																					color: 'text.muted',
-																				})}
-																			>
-																				{region.region}
-																			</dt>
-																			<dd
-																				className={css({
-																					margin: '0',
-																					fontFamily: 'sans',
-																					fontSize: 'sm',
-																					lineHeight: '1.6',
-																					color: 'text.muted',
-																				})}
-																			>
-																				{region.note}
-																			</dd>
-																		</Fragment>
-																	))}
-																</dl>
-															) : null}
+															<EvidenceRegionMap regions={annotation?.evidenceRegions} />
 														</Stack>
 													</GridItem>
 												) : null}
@@ -511,9 +472,28 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 									</>
 								) : isMotivation || isImplementation ? (
 									<>
-										{isImplementation && annotation?.implementationDiagram
-											? annotation.implementationDiagram
-											: null}
+										{/* Issue #1266 round-9 (g04) — the
+										    implementation act now OPENS with the
+										    decision↔result pair: the diagram and
+										    a crop of the outcome screen share one
+										    view, with the region map naming where
+										    each lane appears — the deep-reading
+										    composition the sequential chapters
+										    never gave this page. */}
+										{isImplementation && annotation?.implementationDiagram ? (
+											evidenceScreen !== null ? (
+												<ImplementationPair
+													diagram={annotation.implementationDiagram}
+													screen={evidenceScreen}
+													caption={annotation.evidenceCaption}
+													regions={annotation.evidenceRegions}
+												/>
+											) : (
+												<div className={css({ marginBlock: '8' })}>
+													{annotation.implementationDiagram}
+												</div>
+											)
+										) : null}
 										<ProseWithScreenRail
 											body={body}
 											media={isMotivation ? motivationMedia : implementationMedia}
@@ -821,6 +801,131 @@ function ProseWithScreenRail({
 							frameObjectPosition="top"
 						/>
 					))}
+				</Stack>
+			</GridItem>
+		</Grid>
+	);
+}
+
+/**
+ * The region map shared by the evidence payoff and the
+ * implementation pair (Issue #1266 round-9, g04): each row names a
+ * region of the diagram and where — or whether — it appears on the
+ * published screen, so 設計判断 → 成果画面 is traced with the eyes,
+ * not only with prose. Renders nothing when the annotation carries
+ * no regions.
+ */
+function EvidenceRegionMap({
+	regions,
+}: {
+	regions: CaseAnnotation['evidenceRegions'];
+}) {
+	if (!regions || regions.length === 0) return null;
+	return (
+		<dl
+			className={css({
+				margin: '0',
+				display: 'grid',
+				gridTemplateColumns: {
+					base: '1fr',
+					sm: 'minmax(0, 14rem) minmax(0, 1fr)',
+				},
+				columnGap: '4',
+				rowGap: '2',
+			})}
+		>
+			{regions.map((region) => (
+				<Fragment key={region.region}>
+					<dt
+						className={css({
+							fontFamily: 'mono',
+							fontSize: 'xs',
+							letterSpacing: '0.04em',
+							color: 'text.muted',
+						})}
+					>
+						{region.region}
+					</dt>
+					<dd
+						className={css({
+							margin: '0',
+							fontFamily: 'sans',
+							fontSize: 'sm',
+							lineHeight: '1.6',
+							color: 'text.muted',
+						})}
+					>
+						{region.note}
+					</dd>
+				</Fragment>
+			))}
+		</dl>
+	);
+}
+
+/**
+ * ImplementationPair — the detail page's own deep-reading
+ * composition (Issue #1266 round-9, g04): ONE implementation
+ * decision drawn as a diagram on the left, and on the right a
+ * wide CROP of the published outcome screen with the short
+ * annotation that says what was built and where the result
+ * appears. Diagram and screen share one view — the reader does
+ * not have to hold the implementation chapter in memory to read
+ * the evidence chapter. The screen keeps its own `url` / alt /
+ * caption contract; only the frame ratio changes (a letterbox
+ * crop, `object-position: top`, so the crop reads as a cut of the
+ * same shot, not a different image).
+ */
+function ImplementationPair({
+	diagram,
+	screen,
+	caption,
+	regions,
+}: {
+	diagram: ReactNode;
+	screen: PortfolioProject['media'][number];
+	caption?: string;
+	regions?: CaseAnnotation['evidenceRegions'];
+}) {
+	return (
+		<Grid template="12" gap="6" className={css({ marginBlock: '8' })}>
+			<GridItem span={{ base: 12, lg: 5 }} className={css({ minWidth: '0' })}>
+				<Stack gap="3">
+					<p
+						className={css({
+							margin: '0',
+							fontFamily: 'mono',
+							fontSize: 'xs',
+							letterSpacing: '0.14em',
+							textTransform: 'uppercase',
+							color: 'text.muted',
+						})}
+					>
+						実装判断 / The decision
+					</p>
+					{diagram}
+				</Stack>
+			</GridItem>
+			<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>
+				<Stack gap="4">
+					<p
+						className={css({
+							margin: '0',
+							fontFamily: 'mono',
+							fontSize: 'xs',
+							letterSpacing: '0.14em',
+							textTransform: 'uppercase',
+							color: 'text.muted',
+						})}
+					>
+						成果画面 / Where the result appears
+					</p>
+					<PortfolioMediaFigure
+						media={{ ...screen, caption: caption ?? screen.caption ?? screen.alt }}
+						frameAspectRatio="21 / 9"
+						frameObjectPosition="top"
+					/>
+					<EvidenceRegionMap regions={regions} />
 				</Stack>
 			</GridItem>
 		</Grid>

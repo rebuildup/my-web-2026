@@ -82,7 +82,12 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 				})}
 			>
 				<Grid template="12" gap="6">
-					<GridItem span={{ base: 12, md: 12, lg: 7 }}>
+					{/* Issue #1266 round-9 (g02) — the black board is the
+					    page's PROTAGONIST, not a sidebar ticket: the copy
+					    narrows to a 5-track caption and the route board
+					    takes the remaining 7, so purpose + destination +
+					    suspended lanes all land inside the first view. */}
+					<GridItem span={{ base: 12, md: 12, lg: 5 }}>
 						<HeroCopy
 							labelledBy="contact-hero-title"
 							eyebrow="my-web-2026 · /contact"
@@ -92,8 +97,8 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 					</GridItem>
 					{channels.length > 0 ? (
 						<GridItem
-							span={{ base: 12, md: 12, lg: 5 }}
-							start={{ base: 1, lg: 8 }}
+							span={{ base: 12, md: 12, lg: 7 }}
+							start={{ base: 1, lg: 6 }}
 							className={css({ alignSelf: 'end' })}
 						>
 							<ContactRoutePanel channels={channels} />
@@ -123,8 +128,8 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 					<SectionHeading
 						id="channels-heading"
 						eyebrow="01 — Channels"
-						title="channel の記録"
-						description="各 channel の記録 — 用途・最終確認・再検証の状態です。実際に送る先は冒頭のルート表に集約してあり、この一覧は掲載条件の裏付けとして残しています。"
+						title="確認履歴 / Verification record"
+						description="確認履歴 — 各 channel がいつ・どう確認されたかの記録です。送る先と用途は冒頭の案内板に一度だけ載せてあり、この一覧は掲載条件の裏付けとして残しています。"
 						variant="default"
 					/>
 					{empty ? (
@@ -198,7 +203,9 @@ function ContactRoutePanel({ channels }: { channels: readonly PublicContactChann
 		<Panel variant="inverse" padding="10" radius="md" data-testid="contact-route-panel">
 			<Stack gap="4">
 				<div>
-					<p className={ticketEyebrowClassName}>Route — 何を・どこへ</p>
+					<p className={ticketEyebrowClassName}>
+						Route — 何を・どこへ <Badge tone="accent">受付中 / open</Badge>
+					</p>
 					<p
 						lang="ja"
 						className={css({
@@ -304,8 +311,14 @@ function ContactRoutePanel({ channels }: { channels: readonly PublicContactChann
 					    commission inquiries go to `/commission`, whose
 					    intake is parked — the badge says so before the
 					    click, not after it. Whitespace separates it —
-					    no hairline (Issue #1266 round-3, g02). */}
+					    no hairline (Issue #1266 round-3, g02). Round-9
+					    (g02): the suspended lane gets its own mono
+					    eyebrow so the board reads OPEN routes vs
+					    SUSPENDED routes as two labelled shelves. */}
 					<div className={css({ paddingBlockStart: '4' })}>
+						<p className={cx(ticketEyebrowClassName, css({ marginBlockEnd: '2' }))}>
+							Suspended — 受付停止
+						</p>
 						<CreditLine
 							title={
 								<>
@@ -450,7 +463,14 @@ function ChannelRow({ channel }: { channel: PublicContactChannel }) {
 						_hover: { textDecorationThickness: '2px' },
 					})}
 				>
-					<span>{channel.label}</span>
+					{/* Issue #1266 round-9 (g02) — the ledger row no
+					    longer repeats the channel NAME as its link text
+					    (the name column directly above already says
+					    it): the anchor is now an explicit action
+					    label, so the record reads name → purpose →
+					    verified → action without printing the same
+					    string twice. */}
+					<span>開く / open</span>
 					<span aria-hidden="true">↗</span>
 				</a>
 				<span className={css(noteMonoSm)}>{label}</span>

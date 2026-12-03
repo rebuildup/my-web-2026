@@ -95,7 +95,10 @@ const itemStyle = css({
 	display: 'flex',
 	flexDirection: 'column',
 	gap: '1',
-	paddingBlock: '2',
+	// Issue #1266 round-9 (g01) — the list is REFERENCE material now
+	// that the 興味 act carries the showcase: rows tighten so the
+	// whole repertoire reads as one dense spec sheet.
+	paddingBlock: '1',
 	borderBlockStartWidth: '1px',
 	borderBlockStartColor: 'border.subtle',
 	borderBlockStartStyle: 'solid',
@@ -274,14 +277,18 @@ function chapterVariant(contextId: string): ChapterVariant {
 function LedgerChapter({ bucket, reel }: { bucket: ChapterBucket; reel: string }) {
 	return (
 		<ChapterFrame reel={reel} bucket={bucket}>
-			<FilmFramePlate timecodeSeed={35} className={css({ padding: '5' })}>
+			<FilmFramePlate timecodeSeed={35} className={css({ padding: '4' })}>
 				<ul
 					className={cx(
 						listResetClassName,
 						css({
 							display: 'grid',
-							gridTemplateColumns: { base: '1fr', lg: 'repeat(2, minmax(0, 1fr))' },
-							columnGap: '8',
+							gridTemplateColumns: {
+								base: '1fr',
+								lg: 'repeat(2, minmax(0, 1fr))',
+								xl: 'repeat(3, minmax(0, 1fr))',
+							},
+							columnGap: '6',
 						}),
 					)}
 				>
@@ -303,7 +310,7 @@ const cardStyle = css({
 	gap: '2',
 	minWidth: '0',
 	height: '100%',
-	padding: '4',
+	padding: '3',
 	backgroundColor: 'bg.surface',
 	borderWidth: '1px',
 	borderStyle: 'solid',
@@ -375,9 +382,9 @@ function CardsChapter({ bucket, reel }: { bucket: ChapterBucket; reel: string })
 				<Grid
 					as="ul"
 					columns={3}
-					gap="4"
+					gap="3"
 					equalRows
-					className={cx(listResetClassName, css({ paddingBlock: '4' }))}
+					className={cx(listResetClassName, css({ paddingBlock: '3' }))}
 				>
 					{bucket.skills.map((skill) => (
 						<SkillCard key={skill.id} skill={skill} />
@@ -399,7 +406,7 @@ function ArchiveChapter({ bucket, reel }: { bucket: ChapterBucket; reel: string 
 		<ChapterFrame reel={reel} bucket={bucket} stamp="Past work">
 			<div
 				className={css({
-					padding: '5',
+					padding: '4',
 					backgroundColor: 'bg.subtle',
 					borderWidth: '1px',
 					borderStyle: 'solid',
@@ -437,7 +444,7 @@ export function SkillsList({ skills }: SkillsListProps) {
 		);
 	}
 	return (
-		<Stack gap="10">
+		<Stack gap="6">
 			{groups.map((bucket, index) => {
 				const reel = `REEL ${String(index + 1).padStart(2, '0')}`;
 				const variant = chapterVariant(bucket.context.id);

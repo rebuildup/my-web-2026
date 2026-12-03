@@ -134,6 +134,12 @@ export function AboutPage({ data, footerExtras }: AboutPageProps) {
 		),
 	);
 	const skillEvidenceWorks = experience.filter((project) => skillEvidenceSlugs.has(project.slug));
+	/* Issue #1266 round-9 (g01) — the 興味 → 技術 → 経験 flow gets ONE
+	   showcase work at poster scale: the experience project the skills
+	   list cites most often, so the 「どの技術を使い」 annotation can
+	   never name a tool the evidence record does not carry. Ties and
+	   the all-zero case fall back to narrative order. */
+	const showcase = showcaseWorkFor(experience, skills);
 	return (
 		// Issue #767 — the fixed companion occupies the bottom-right
 		// corner; the page reserves that corridor so its text never
@@ -152,7 +158,7 @@ export function AboutPage({ data, footerExtras }: AboutPageProps) {
 				    below read as scenes, not as a generic list. */}
 				<SceneBreak scene={1} label="Programme" timecodeSeed={29} />
 				<IdentitySection identity={identity} />
-				<InterestsSection interests={interests} works={experience} />
+				<InterestsSection interests={interests} showcase={showcase} />
 				<SkillsSection skills={skills} works={skillEvidenceWorks} />
 				<ExperienceSection projects={experience} />
 				<CareerSection entries={careerHistory} />
@@ -333,12 +339,150 @@ function EvidenceReel({
 	);
 }
 
+/**
+ * The round-9 showcase pick (Issue #1266, g01): ONE representative
+ * work for the 興味 → 技術 → 経験 flow, chosen by evidence rather
+ * than by position — the experience project whose slug the skills
+ * list cites most often. `null` when no project resolves a cover,
+ * so the section degrades to the throughlines alone exactly as the
+ * old reel did.
+ */
+interface ShowcasePick {
+	readonly project: PortfolioProject;
+	readonly cover: NonNullable<ReturnType<typeof projectCover>>;
+	readonly skills: readonly SkillEntry[];
+}
+
+function showcaseWorkFor(
+	projects: readonly PortfolioProject[],
+	skills: readonly SkillEntry[],
+): ShowcasePick | null {
+	let best: ShowcasePick | null = null;
+	for (const project of projects) {
+		const cover = projectCover(project);
+		if (cover === null || cover.url === null) continue;
+		const cited = skills.filter((skill) =>
+			skill.evidence.some((evidence) => evidence.href.includes(`/portfolio/${project.slug}`)),
+		);
+		if (best === null || cited.length > best.skills.length) {
+			best = { project, cover, skills: cited };
+		}
+	}
+	return best;
+}
+
+/**
+ * ShowcaseWork — the body highlight the round-9 review asked the
+ * 興味 → 技術 → 経験 flow for (Issue #1266, g01): ONE work at poster
+ * scale, and beside it the three answers the flow is about — what
+ * the person cares about (the throughlines), which technology the
+ * work is evidenced with (the skills that cite THIS slug, never the
+ * whole list), and what was actually made (title / role / period /
+ * summary). The whole frame links to the case study, so the scene
+ * ends in the same place the experience cards do.
+ */
+function ShowcaseWork({
+	showcase,
+	interests,
+	timecodeSeed,
+}: {
+	showcase: ShowcasePick;
+	interests: AboutPageData['interests'];
+	timecodeSeed: number;
+}) {
+	const { project, cover, skills: citedSkills } = showcase;
+	const type = project.facets[0]
+		? (FACET_LABEL[project.facets[0]] ?? project.facets[0])
+		: 'Project';
+	const annotationRows: ReadonlyArray<{ label: string; value: ReactNode }> = [
+		{
+			label: '興味 / Interest',
+			value: interests.map((interest) => interest.title).join(' · '),
+		},
+		{
+			label: '技術 / Tools',
+			value:
+				citedSkills.length > 0
+					? citedSkills.map((skill) => skill.name).join(' · ')
+					: '根拠リンクは技術章を参照 / see the skills chapter',
+		},
+		{
+			label: '作品 / The work',
+			value: (
+				<>
+					{type}
+					{project.periodLabel ? ` · ${project.periodLabel}` : ''}
+					{project.role ? ` — ${project.role}` : ''}
+					<br />
+					{project.summary}
+				</>
+			),
+		},
+	];
+	return (
+		<Stack
+			as="figure"
+			gap="4"
+			aria-label="代表作 / Signature work"
+			className={css({ margin: '0', minWidth: '0' })}
+		>
+			<figcaption
+				className={css({
+					fontFamily: 'mono',
+					fontSize: 'xs',
+					letterSpacing: '0.14em',
+					textTransform: 'uppercase',
+					color: 'text.muted',
+				})}
+			>
+				代表作 / Signature work
+			</figcaption>
+			<FilmFrame
+				src={cover.url as string}
+				alt={cover.alt || project.title}
+				width={cover.width}
+				height={cover.height}
+				timecodeSeed={timecodeSeed}
+				aspectRatio="4 / 5"
+				href={`/portfolio/${project.slug}`}
+				caption={project.title}
+			/>
+			{/* The three answers sit UNDER the frame inside the same
+			    figure, so the work and its 興味 → 技術 → 経験 reading
+			    are one object — not a caption orphaned from its claim. */}
+			<dl
+				className={css({
+					margin: '0',
+					display: 'grid',
+					gridTemplateColumns: 'auto 1fr',
+					columnGap: '4',
+					rowGap: '2',
+					fontFamily: 'sans',
+					fontSize: 'sm',
+					lineHeight: '1.6',
+					color: 'text.default',
+				})}
+			>
+				{annotationRows.map((row) => (
+					<Fragment key={row.label}>
+						<dt className={css(eyebrowMonoXs)}>{row.label}</dt>
+						<dd className={css({ margin: '0' })}>{row.value}</dd>
+					</Fragment>
+				))}
+			</dl>
+			<TextLink href={`/portfolio/${project.slug}`} className={css({ alignSelf: 'flex-start' })}>
+				case study — {project.title}
+			</TextLink>
+		</Stack>
+	);
+}
+
 function InterestsSection({
 	interests,
-	works,
+	showcase,
 }: {
 	interests: AboutPageData['interests'];
-	works: readonly PortfolioProject[];
+	showcase: ShowcasePick | null;
 }) {
 	return (
 		/* Issue #1166 — the page's sections get a surface rhythm.
@@ -364,14 +508,17 @@ function InterestsSection({
 				description="バラバラに見える活動が同じ人物から出てくる理由。プロジェクトを貫く throughline。"
 				variant="spread"
 			>
-				{/* Issue #1266 round-6 (g01) — the throughlines stop
-				    floating as prose: the acts' claims sit beside the
-				    cover frames of the works they produced, so "何を
-				    考え、どう作る人なのか" is shown, not only told.
-				    The reel degrades to nothing when no cover
-				    resolves — the list alone still stands. */}
+				{/* Issue #1266 round-9 (g01) — the throughlines stop
+				    floating as prose AND stop being a reel of
+				    thumbnails: the act's claims now sit beside ONE
+				    showcase work at poster scale, annotated with the
+				    three answers the 興味 → 技術 → 経験 flow asks —
+				    what the person cares about, which technology the
+				    work is evidenced with, and what was made. When no
+				    cover resolves the rail is simply absent and the
+				    list alone still stands. */}
 				<Grid template="12" gap="6" columnGap={{ base: '4', lg: '10' }}>
-					<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>
+					<GridItem span={{ base: 12, lg: showcase ? 7 : 12 }} className={css({ minWidth: '0' })}>
 						<Stack as="ol" gap="10" className={listResetClassName}>
 							{interests.map((interest, index) => (
 								<li
@@ -425,16 +572,14 @@ function InterestsSection({
 							))}
 						</Stack>
 					</GridItem>
-					<GridItem
-						span={{ base: 12, lg: 5 }}
-						className={css({ alignSelf: 'start', minWidth: '0' })}
-					>
-						<EvidenceReel
-							works={works}
-							label="証拠 / Works these throughlines produced"
-							timecodeSeed={33}
-						/>
-					</GridItem>
+					{showcase ? (
+						<GridItem
+							span={{ base: 12, lg: 5 }}
+							className={css({ alignSelf: 'start', minWidth: '0' })}
+						>
+							<ShowcaseWork showcase={showcase} interests={interests} timecodeSeed={33} />
+						</GridItem>
+					) : null}
 				</Grid>
 			</SectionHeading>
 		</PageSection>

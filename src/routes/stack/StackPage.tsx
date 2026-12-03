@@ -361,9 +361,13 @@ function StackSectionBlock({
 			    (検証 → 配信の順序), component-integration is a
 			    contract stack you read top-down, data is a flow river
 			    (保存 → 読み出し → 配信の流れ), styling is a narrowing
-			    token ladder, quality is a ruled bench sheet. Biome
-			    keeps the compact chain and exploration the node field
-			    — both are already distinct from every grammar above. */}
+			    token ladder. Round-9 (g05) completes the set the
+			    review asked for: quality is a gate FLOW (工程の流れ,
+			    same grammar family as delivery's timeline) and biome
+			    is a BEFORE/AFTER comparison — the two chapters whose
+			    subjects are a sequence and a contrast, not a roster
+			    or a chain. Exploration keeps the node field — a
+			    deferred judgement is a point, not a relation. */}
 			{section.id === 'delivery' ? (
 				<TimelineDiagram stages={DELIVERY_STAGES} notes={DELIVERY_NOTES} timecodeSeed={61} />
 			) : null}
@@ -380,10 +384,20 @@ function StackSectionBlock({
 			{section.id === 'styling' ? (
 				<TokenLadderDiagram stages={STYLE_STAGES} notes={STYLE_NOTES} timecodeSeed={64} />
 			) : null}
-			{section.id === 'quality' ? <BenchDiagram nodes={QUALITY_NODES} timecodeSeed={65} /> : null}
-			{section.id === 'biome' ? (
-				<ChapterFlowDiagram stages={BIOME_STAGES} notes={BIOME_NOTES} timecodeSeed={66} />
+			{/* Issue #1266 round-9 (g05) — the quality chapter's
+			    protagonist is the GATE FLOW now, not a tool roster:
+			    a change enters as format/lint, is proven by unit and
+			    browser tests, and only then reaches the static
+			    analysis sweep — the same 工程の流れ grammar the
+			    delivery chapter's timeline draws. */}
+			{section.id === 'quality' ? (
+				<ChapterFlowDiagram stages={QUALITY_STAGES} notes={QUALITY_NOTES} timecodeSeed={65} />
 			) : null}
+			{/* Issue #1266 round-9 (g05) — the biome chapter's
+			    protagonist is the BEFORE/AFTER comparison the
+			    section exists to argue: two toolchains on the left,
+			    one config + one binary on the right. */}
+			{section.id === 'biome' ? <BiomeComparisonDiagram timecodeSeed={66} /> : null}
 			{section.id === 'exploration' ? (
 				<ChapterNodeField nodes={EXPLORATION_NODES} timecodeSeed={67} />
 			) : null}
@@ -1225,74 +1239,125 @@ function TokenLadderDiagram({
 }
 
 /**
- * The quality chapter's BENCH grammar (Issue #1266 round-7, g05):
- * the section is a roster of independent tools, so the diagram is
- * a workbench sheet — name in the left column, responsibility in
- * the right, one ruled row per tool. No arrows, no chips: a bench
- * is read like a spec sheet, which is what this chapter is.
+ * One lane of the before/after comparison: a headed list of
+ * `title — qualifier` rows inside a ruled plate. `emphasis` rows
+ * get the strong border — the adopted side's key node.
  */
-function BenchDiagram({
-	nodes,
-	timecodeSeed,
+function ComparisonLane({
+	heading,
+	rows,
 }: {
-	nodes: readonly { title: string; sub: string; emphasis?: boolean }[];
-	timecodeSeed: number;
+	heading: string;
+	rows: readonly { title: string; sub: string; emphasis?: boolean }[];
 }) {
 	return (
-		<FilmFramePlate timecodeSeed={timecodeSeed} className={css({ marginBlock: '8', padding: '6' })}>
+		<div
+			className={css({
+				display: 'flex',
+				flexDirection: 'column',
+				gap: '3',
+				minWidth: '0',
+				padding: '4',
+				borderWidth: '1px',
+				borderStyle: 'solid',
+				borderColor: 'border.subtle',
+				borderRadius: 'sm',
+				backgroundColor: 'bg.canvas',
+			})}
+		>
+			<p className={css({ ...noteMonoSm, margin: '0' })}>{heading}</p>
 			<ul
 				className={cx(
 					listResetClassName,
-					css({
-						display: 'grid',
-						gridTemplateColumns: { base: '1fr', lg: 'minmax(0, 14rem) minmax(0, 1fr)' },
-						columnGap: '6',
-						rowGap: '0',
-						padding: '0',
-						borderBlockStartWidth: '1px',
-						borderBlockStartStyle: 'solid',
-						borderBlockStartColor: 'border.subtle',
-					}),
+					css({ display: 'flex', flexDirection: 'column', gap: '2' }),
 				)}
 			>
-				{nodes.map((node) => (
+				{rows.map((row) => (
 					<li
-						key={node.title}
+						key={row.title}
 						className={css({
-							display: 'contents',
+							display: 'flex',
+							alignItems: 'baseline',
+							flexWrap: 'wrap',
+							gap: '3',
+							padding: '2',
+							paddingInlineStart: '3',
+							borderInlineStartWidth: '3px',
+							borderInlineStartStyle: 'solid',
+							borderInlineStartColor: row.emphasis === true ? 'border.strong' : 'border.subtle',
 						})}
 					>
 						<span
 							className={css({
-								paddingBlock: '2',
-								borderBlockEndWidth: '1px',
-								borderBlockEndStyle: 'solid',
-								borderBlockEndColor: 'border.subtle',
 								fontFamily: 'sans',
 								fontSize: 'md',
-								fontWeight: node.emphasis === true ? '700' : '600',
+								fontWeight: row.emphasis === true ? '700' : '600',
 								color: 'text.default',
+								minWidth: '9rem',
 							})}
 						>
-							{node.title}
+							{row.title}
 						</span>
 						<span
 							className={css({
-								paddingBlock: '2',
-								borderBlockEndWidth: '1px',
-								borderBlockEndStyle: 'solid',
-								borderBlockEndColor: 'border.subtle',
 								fontFamily: 'sans',
 								fontSize: 'sm',
 								lineHeight: '1.6',
 								color: 'text.muted',
 							})}
 						>
-							{node.sub}
+							{row.sub}
 						</span>
 					</li>
 				))}
 			</ul>
+		</div>
+	);
+}
+
+/**
+ * BiomeComparisonDiagram — the biome chapter's BEFORE/AFTER hero
+ * (Issue #1266 round-9, g05): two ruled lanes facing each other
+ * across one arrow — the two-toolchain status quo on the left,
+ * the adopted single-source setup on the right — so the chapter's
+ * whole argument is visible before any spec row is read. The
+ * notes below carry the provenance facts the lanes cannot.
+ */
+function BiomeComparisonDiagram({ timecodeSeed }: { timecodeSeed: number }) {
+	return (
+		<FilmFramePlate timecodeSeed={timecodeSeed} className={css({ marginBlock: '8', padding: '6' })}>
+			<div>
+				<p className={css({ ...noteMonoSm, margin: '0', marginBlockEnd: '6' })}>
+					Before / after — 2 系統の toolchain が 1 設定・1 実行に
+				</p>
+				<div
+					className={css({
+						display: 'grid',
+						gridTemplateColumns: { base: '1fr', lg: 'minmax(0, 1fr) auto minmax(0, 1fr)' },
+						alignItems: 'stretch',
+						gap: '4',
+					})}
+				>
+					<ComparisonLane heading="Before — Prettier + ESLint" rows={BIOME_BEFORE} />
+					<div
+						aria-hidden="true"
+						className={css({
+							display: 'flex',
+							alignItems: 'center',
+							justifyContent: 'center',
+							fontFamily: 'mono',
+							fontSize: 'xl',
+							color: 'text.muted',
+						})}
+					>
+						→
+					</div>
+					<ComparisonLane heading="After — Biome" rows={BIOME_AFTER} />
+				</div>
+				<div className={css({ marginBlockStart: '6' })}>
+					<FlowNoteList branches={BIOME_COMPARE_NOTES} />
+				</div>
+			</div>
 		</FilmFramePlate>
 	);
 }
@@ -1567,32 +1632,47 @@ const STYLE_NOTES: readonly { title: string; sub: string }[] = [
 ];
 
 /**
- * The quality chapter's tool bench (Issue #1266 round-3, g05):
- * the section is a roster of independent tools — Biome, Vitest,
- * the workerd pool, Playwright, pnpm, knip and the CI runner — so
- * the diagram is a field of nodes, deliberately WITHOUT arrows:
- * none of these tools feeds the next, and the gate ORDER lives in
- * the delivery chapter's pipeline. Each sub restates the item's
- * own responsibility in one clause.
+ * The quality chapter's GATE FLOW (Issue #1266 round-9, g05): the
+ * review asked this chapter to read as 工程の流れ — the order a
+ * change passes through the toolchain — so the roster bench sheet
+ * is replaced by a stage chain: format/lint first (the fast gate),
+ * then unit tests in the workerd pool, then the browser suite,
+ * then the static sweep. Each qualifier restates a fact the
+ * section's own item rows own; the remaining tools ride below as
+ * notes, exactly like every other chapter flow.
  */
-const QUALITY_NODES: readonly {
+const QUALITY_STAGES: readonly {
 	title: string;
 	sub: string;
 	emphasis?: boolean;
 }[] = [
-	{ title: 'Biome', sub: 'format + lint — validate:fast の先頭工程' },
-	{ title: 'Vitest', sub: 'unit / integration runner' },
 	{
-		title: '@cloudflare/vitest-plugin',
-		sub: 'workerd pool — D1 / R2 binding を含む contract',
+		title: '01 — Biome',
+		sub: 'format + lint — validate:fast の先頭工程',
 	},
-	{ title: 'Playwright', sub: 'browser e2e · axe scan · screenshot' },
-	{ title: 'pnpm', sub: 'packageManager field で version 固定' },
-	{ title: 'knip', sub: 'unused code / 依存の静的解析' },
+	{
+		title: '02 — Vitest',
+		sub: 'unit / integration — @cloudflare/vitest-plugin の workerd pool',
+		emphasis: true,
+	},
+	{
+		title: '03 — Playwright',
+		sub: 'browser e2e · axe scan · screenshot capture',
+	},
+	{
+		title: '04 — knip',
+		sub: 'unused code / 依存の静的解析',
+	},
+];
+
+const QUALITY_NOTES: readonly { title: string; sub: string }[] = [
+	{
+		title: 'pnpm',
+		sub: 'packageManager field で version 固定 — 全員と CI が同一の解決結果',
+	},
 	{
 		title: 'GitHub Actions',
 		sub: 'CI 実行環境 — gate 構成は profile.yaml が宣言元',
-		emphasis: true,
 	},
 ];
 
@@ -1614,42 +1694,40 @@ const EXPLORATION_NODES: readonly {
 ];
 
 /**
- * The biome chapter's pipeline (Issue #1266 round-3, g05): the
- * chapter's own items describe one path — `biome.json` is the
- * single config source, the formatter/linter/assist actions read
- * it, and `validate:fast` runs the check first in CI. The notes
- * carry the read-at-request-time provenance the config table
- * argues and the Prettier / ESLint consolidation the Biome item
- * owns.
+ * The biome chapter's BEFORE/AFTER comparison (Issue #1266
+ * round-9, g05): the section's own contract is 「整形前後の比較」
+ * — the chapter hero is now that contrast drawn as two lanes: the
+ * two-toolchain status quo on the left (separate configs, separate
+ * runs), the adopted single-source setup on the right (one
+ * `biome.json`, one binary carrying format · lint · organizeImports,
+ * wired as `validate:fast`'s first step). Every label restates a
+ * fact the item rows own; the actual formatted-code comparison
+ * stays in the spec ledger below as `samples`.
  */
-const BIOME_STAGES: readonly {
-	title: string;
-	sub: string;
-	emphasis?: boolean;
-}[] = [
-	{
-		title: 'biome.json',
-		sub: 'repo 管理の単一設定ソース — request 時に読み取り',
-	},
-	{
-		title: 'format · lint · organizeImports',
-		sub: '1 binary が formatter / linter / import 整理を担う',
-	},
-	{
-		title: 'validate:fast',
-		sub: 'CI の先頭工程 — 差分のある変更を即座に検査',
-		emphasis: true,
-	},
+const BIOME_BEFORE: readonly { title: string; sub: string }[] = [
+	{ title: 'Prettier', sub: 'formatter — 独自の設定ファイル' },
+	{ title: 'ESLint', sub: 'linter — 別の設定・別の実行' },
+	{ title: '2 系統', sub: '設定も実行も別 — 2 つの toolchain を維持' },
 ];
 
-const BIOME_NOTES: readonly { title: string; sub: string }[] = [
+const BIOME_AFTER: readonly { title: string; sub: string; emphasis?: boolean }[] = [
 	{
-		title: '設定値の出所',
-		sub: '表の値はリクエスト時に biome.json から読み取り — 記載が実設定からずれない',
+		title: 'biome.json',
+		sub: '単一設定ソース — リクエスト時に読み取り',
+		emphasis: true,
+	},
+	{ title: 'Biome', sub: 'format · lint · organizeImports — 1 binary' },
+	{ title: 'validate:fast', sub: 'CI の先頭工程 — 差分を即座に検査' },
+];
+
+const BIOME_COMPARE_NOTES: readonly { title: string; sub: string }[] = [
+	{
+		title: '採用の理由',
+		sub: 'Prettier と ESLint の 2 系統を 1 設定・1 実行に統合するため',
 	},
 	{
-		title: 'Prettier / ESLint',
-		sub: '2 系統を 1 設定・1 実行に統合するため Biome を採用',
+		title: '整形の実出力',
+		sub: 'before / after の code 比較は下の spec ledger の samples に掲載',
 	},
 ];
 

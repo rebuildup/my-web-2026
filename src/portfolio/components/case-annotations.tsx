@@ -88,7 +88,11 @@ const MY_WEB_2026_IMPLEMENTATION_DIAGRAM = (
 			alignItems: 'flex-start',
 			flexWrap: 'wrap',
 			gap: '3',
-			marginBlock: '8',
+			// Issue #1266 round-9 (g04) — the page owns the diagram's
+			// beat now: the implementation act pairs it with the
+			// outcome screen inside one grid, so the node carries no
+			// margin of its own.
+			marginBlock: '0',
 			padding: '6',
 			borderWidth: '1px',
 			borderStyle: 'solid',

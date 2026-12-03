@@ -383,3 +383,12 @@ round-11 批評（03:06–03:11 JST、J/K の 10 シート）。**J g01/g02 PASS
 - **K**: 残 THIN 3 — contact（GitHub 窓口+書く前確認を同一まとまり・掲載記録は下段の短い記録欄 — 3回目の指摘）、links（索引↔本文の同一番号+目印・群開始の明確化 — r10 PASS からの再指摘）、stack（章別主役図版: データ=Worker↔binding 関係/品質=前後比較/工程=フロー図 — r10 PASS からの再指摘）。
 - 証跡: design-round-11 archive・push（J `92cab333` / K `5bc07261`）。audit-r11 全緑。
 - round-12 修正 subagent 2件（J/K）起動。
+
+### 13.15 design-quality round 12 結果・round-13 修正（2026-12-04 04:00 JST）
+
+round-12 批評（03:42–03:48 JST、J/K の 10 シート）。**両案とも 3/5 シート PASS**。残りは各 2 ページ。
+
+- **J**: PASS = g01/g02/g03（about+activity+commission / contact+design-system+dotfiles / index+keyboard+links）。残 THIN 2 — portfolio-detail（実装↔成果を一続きの構成に・成果画面を最大の見せ場に・表紙=紹介/後半=判断の結果）、stack（章別主役図版: 実行基盤=Worker 分岐/ストレージ=保存→読出→配信/品質=検証→本番進行・仕様行は図の近くの参照情報に）。
+- **K**: PASS = g01/g03/g04（about+activity+commission / index+keyboard+links / now+portfolio-detail+portfolio）。残 THIN 2 — contact（GitHub 導線をタイトル直下の主役に・用途判断と書く前確認を近接・掲載記録は下段注記 — 4回目の指摘、パネル内の用途/補足/記録の混雑が残課題）、stack（章別主役: 品質ゲート=工程図主面+各ゲートに説明/根拠リンク・Biome=前後差分主面+設定値を注釈に・流し見で章ごとの判断が見える構成）。
+- 証跡: design-round-12 archive・push（J `e47030c9` / K `53d29c27`）。audit-r12 全緑。
+- round-13 修正 subagent 2件（J/K、各2ページ）起動。

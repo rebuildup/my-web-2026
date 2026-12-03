@@ -1,7 +1,6 @@
 import { css } from '../../../styled-system/css';
 import { EditorialIndex } from '../../editorial/primitives/EditorialIndex';
 import { Stack, listResetClassName } from '../../editorial/primitives/Flow';
-import { Split } from '../../editorial/primitives/Grid';
 import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
 import { PageHero } from '../../editorial/primitives/PageHero';
 import { PageSection } from '../../editorial/primitives/PageSection';
@@ -14,15 +13,14 @@ import {
 	PUBLIC_PATH,
 	SPORTS_ESPORTS_PATH,
 } from '../../editorial/primitives/material-symbol-paths';
+import { inlineIconRow } from '../../editorial/primitives/shared-styles';
 import {
-	focusRing,
-	inlineIconRow,
-	ledeSansLg,
-	noteMonoSm,
-	pageTitle,
-	vStackGap1,
-} from '../../editorial/primitives/shared-styles';
-import { ABOUT_LINK_GROUPS, type AboutLink, type AboutLinkGroup } from '../links';
+	CreditLine,
+	LeaderCountdown,
+	MarqueeWord,
+	PerforationRails,
+} from '../../editorial/screening';
+import { ABOUT_LINK_GROUPS, type AboutLinkGroup } from '../links';
 
 /**
  * `/links` page composition (Issue #390).
@@ -89,6 +87,21 @@ export function LinksPage({ groups }: LinksPageProps) {
 						<LinkGroupSection key={group.id} group={group} index={index + 1} />
 					))
 				)}
+				{/* Issue #1266 design expansion — the directory ends the
+				    way a programme ends: a "fin" title card and the
+				    leader's countdown, both decorative. */}
+				<div
+					className={css({
+						display: 'flex',
+						flexDirection: 'column',
+						alignItems: 'center',
+						gap: '6',
+						paddingBlock: '16',
+					})}
+				>
+					<MarqueeWord>Fin</MarqueeWord>
+					<LeaderCountdown seed={61} />
+				</div>
 			</main>
 		</>
 	);
@@ -178,60 +191,51 @@ function LinkGroupSection({ group, index }: { group: AboutLinkGroup; index: numb
 				title={group.label}
 				variant="default"
 			/>
-			<Stack as="ul" gap="0" data-testid={`links-group-${group.id}`} className={listResetClassName}>
-				{group.links.map((link) => (
-					<LinkRow key={link.id} link={link} />
-				))}
-			</Stack>
-		</PageSection>
-	);
-}
-
-function LinkRow({ link }: { link: AboutLink }) {
-	const host = link.external ? linkHost(link.url) : null;
-	return (
-		<Split as="li" rowGap="2" separated>
-			<div className={css(vStackGap1)}>
-				<span
-					lang="ja"
-					className={css({
-						fontFamily: 'sans',
-						fontSize: 'lg',
-						fontWeight: '600',
-						color: 'text.default',
-					})}
+			{/* The credits crawl: each group's entries run as film
+			    between sprocket rails (Issue #1266 design expansion). */}
+			<PerforationRails>
+				<Stack
+					as="ul"
+					gap="0"
+					data-testid={`links-group-${group.id}`}
+					className={listResetClassName}
 				>
-					{link.title}
-				</span>
-				<span lang="en" className={css(noteMonoSm)}>
-					{link.description}
-					{host ? ` · ${host}` : ''}
-				</span>
-			</div>
-			<a
-				href={link.url}
-				{...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-				className={css({
-					display: 'inline-flex',
-					alignItems: 'center',
-					gap: '2',
-					alignSelf: { base: 'start', lg: 'center' },
-					fontFamily: 'sans',
-					fontSize: 'md',
-					fontWeight: '600',
-					color: 'text.accent',
-					textDecoration: 'underline',
-					textUnderlineOffset: '0.18em',
-					textDecorationThickness: '1px',
-					wordBreak: 'break-all',
-					_hover: { textDecorationThickness: '2px' },
-					_focusVisible: focusRing,
-				})}
-			>
-				<span>{link.url}</span>
-				{link.external ? <span aria-hidden="true">↗</span> : null}
-			</a>
-		</Split>
+					{group.links.map((link) => (
+						<li
+							key={link.id}
+							className={css({
+								paddingBlock: '3',
+								borderBottomWidth: '1px',
+								borderBottomStyle: 'solid',
+								borderBottomColor: 'border.subtle',
+								'&:last-child': { borderBottomWidth: '0' },
+							})}
+						>
+							<CreditLine
+								title={
+									<>
+										{link.title}
+										<span
+											className={css({
+												fontWeight: '400',
+												fontSize: 'sm',
+												color: 'text.muted',
+											})}
+										>
+											{' '}
+											— {link.description}
+										</span>
+									</>
+								}
+								meta={linkHost(link.url) ?? link.url}
+								href={link.url}
+								external={link.external}
+							/>
+						</li>
+					))}
+				</Stack>
+			</PerforationRails>
+		</PageSection>
 	);
 }
 

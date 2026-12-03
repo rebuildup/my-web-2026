@@ -9,7 +9,7 @@ import { PageSection } from '../editorial/primitives/PageSection';
 import { SectionHeading } from '../editorial/primitives/SectionHeading';
 import { TextLink } from '../editorial/primitives/TextLink';
 import { ARROW_FORWARD_PATH } from '../editorial/primitives/material-symbol-paths';
-import { GrainOverlay, ScreeningAttractBand } from '../editorial/screening';
+import { GrainOverlay, SceneBreak, ScreeningAttractBand } from '../editorial/screening';
 import { GITHUB_PROJECT_ID_PREFIX } from '../home/activity/snapshot';
 import { CurrentProjects, currentProjectsSummary } from '../home/current/CurrentProjects';
 import type { CurrentProjectRecord } from '../home/current/types';
@@ -138,6 +138,10 @@ function NowRoute() {
 				focusDescription="オーナーが重点度「主軸」「並行」と記録したプロジェクトです。case study が公開されているものは表紙を証拠として添え、ないものは文字だけで置きます。"
 			/>
 			<main id="main">
+				{/* Issue #1266 design expansion — the page reads as a
+				    programme: each enumeration is an act, broken by a
+				    scene band the way a screening changes reels. */}
+				<SceneBreak scene={2} label="Repertory" timecodeSeed={31} />
 				<PageSection labelledBy="now-named-heading" name="now" testId="now-named-section">
 					<SectionHeading
 						id="now-named-heading"
@@ -156,6 +160,7 @@ function NowRoute() {
 						/>
 					</div>
 				</PageSection>
+				<SceneBreak scene={3} label="Observed" timecodeSeed={37} />
 				<PageSection
 					labelledBy="now-observed-heading"
 					separator
@@ -187,6 +192,7 @@ function NowRoute() {
 				</PageSection>
 				{/* Issue #1297 — the closing band: the enumeration ends with
 				    a next step instead of a dead end (contact / portfolio). */}
+				<SceneBreak scene={4} label="Credits" timecodeSeed={43} />
 				<PageSection
 					labelledBy="now-closing-heading"
 					rhythm="closing"

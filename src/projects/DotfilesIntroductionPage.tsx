@@ -17,6 +17,7 @@ import {
 	noteSansSm,
 	sizeDisplay,
 } from '../editorial/primitives/shared-styles';
+import { CueTag, FilmFramePlate } from '../editorial/screening';
 import { ScrollRegion } from '../editorial/table-code';
 import { RichText } from './RichText';
 import type {
@@ -125,6 +126,12 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 			<main id="main">
 				<PageSection rhythm="hero" hero="statement" labelledBy="dotfiles-hero-title">
 					<span className={css(noteMonoSm)}>projects · dotfiles</span>
+					<CueTag
+						index={0}
+						label="Print"
+						timecodeSeed={89}
+						className={css({ marginBlockStart: '4' })}
+					/>
 					{/* Issue #1341 — evidence-split hero: the page's
 					    protagonist is the repository itself, so the committed
 					    top-level listing (the same allowlisted `layout`
@@ -302,25 +309,41 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 				    text. The full text stays one click away. */}
 				{snapshot ? (
 					<PageSection separator labelledBy="dotfiles-readme-heading" name="prose">
+						<CueTag
+							index={1}
+							label="Excerpt"
+							timecodeSeed={90}
+							className={css({ marginBlockEnd: '4' })}
+						/>
 						<SectionHeading
 							id="dotfiles-readme-heading"
 							eyebrow="02 — README"
 							title="上流 README の抜粋"
 							description="公開 README から allowlist 抽出した全文です。通常は閉じたままにし、必要なときだけ開きます。"
 						/>
-						<Disclosure
-							summary={`README の全 ${snapshot.introduction.sections.length} セクションを表示`}
-							className={css({ marginBlockStart: '6' })}
+						<FilmFramePlate
+							timecodeSeed={91}
+							className={css({ marginBlockStart: '6', padding: '6' })}
 						>
-							{snapshot.introduction.sections.map((section, index) => (
-								<ReadmeExcerpt key={section.id} section={section} index={index} />
-							))}
-						</Disclosure>
+							<Disclosure
+								summary={`README の全 ${snapshot.introduction.sections.length} セクションを表示`}
+							>
+								{snapshot.introduction.sections.map((section, index) => (
+									<ReadmeExcerpt key={section.id} section={section} index={index} />
+								))}
+							</Disclosure>
+						</FilmFramePlate>
 					</PageSection>
 				) : null}
 
 				{snapshot && snapshot.introduction.relatedRepositories.length > 0 ? (
 					<PageSection labelledBy="dotfiles-related-heading">
+						<CueTag
+							index={2}
+							label="Related"
+							timecodeSeed={92}
+							className={css({ marginBlockEnd: '4' })}
+						/>
 						<SectionHeading
 							id="dotfiles-related-heading"
 							eyebrow="03 — Related"
@@ -374,6 +397,12 @@ function BoundarySection({
 }) {
 	return (
 		<PageSection labelledBy="dotfiles-boundary-heading">
+			<CueTag
+				index={3}
+				label="Boundary"
+				timecodeSeed={93}
+				className={css({ marginBlockEnd: '4' })}
+			/>
 			<SectionHeading
 				id="dotfiles-boundary-heading"
 				eyebrow="01 — Boundary"
@@ -671,6 +700,12 @@ function FreshnessNotice({ view }: { readonly view: ProjectIntroductionView }) {
 function MissingSnapshotSection() {
 	return (
 		<PageSection labelledBy="dotfiles-missing-heading">
+			<CueTag
+				index={3}
+				label="Boundary"
+				timecodeSeed={93}
+				className={css({ marginBlockEnd: '4' })}
+			/>
 			<h2
 				id="dotfiles-missing-heading"
 				className={css({
@@ -704,6 +739,12 @@ function ProvenanceSection({ view }: { readonly view: ProjectIntroductionView })
 	const { snapshot } = view;
 	return (
 		<PageSection separator labelledBy="dotfiles-provenance-heading" tone="raised">
+			<CueTag
+				index={4}
+				label="Provenance"
+				timecodeSeed={94}
+				className={css({ marginBlockEnd: '4' })}
+			/>
 			<SectionHeading
 				id="dotfiles-provenance-heading"
 				eyebrow="04 — Provenance"

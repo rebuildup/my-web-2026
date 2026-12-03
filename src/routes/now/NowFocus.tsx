@@ -4,6 +4,7 @@ import { Grid } from '../../editorial/primitives/Grid';
 import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
 import { TextLink } from '../../editorial/primitives/TextLink';
 import { ARROW_FORWARD_PATH } from '../../editorial/primitives/material-symbol-paths';
+import { PerforationRails } from '../../editorial/screening';
 import { metaRows } from '../../home/current/CurrentProjects';
 import { SOURCE_LABELS } from '../../home/current/source';
 import type { CurrentProjectRecord } from '../../home/current/types';
@@ -229,7 +230,12 @@ function FocusCard({
 	const levelLabel = nowFocusLevelLabel(record);
 	return (
 		<li data-testid="now-focus-item" data-project-id={record.id} className={cardClassName}>
-			<FocusMedia item={item} eager={index === 0} />
+			{/* Each programme entry is a strip of film: the cover (or
+			    the honest plate) runs through sprocket rails (Issue
+			    #1266 design expansion). */}
+			<PerforationRails>
+				<FocusMedia item={item} eager={index === 0} />
+			</PerforationRails>
 			<Stack gap="3" className={css({ minWidth: '0' })}>
 				<div>
 					{levelLabel ? (

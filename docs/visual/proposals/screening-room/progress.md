@@ -181,3 +181,36 @@ Issue #1266 / branch `1266-proposal-j`。コンセプト正本: `concept.md`。
 - `pnpm exec tsc --noEmit`: OK
 - Playwright 実測（`.tmp/j-r3-chip-check.mjs`、dev server :3021）: `/portfolio` のリール全6コマについてチップと scrim の bounding rect を取得 — モバイル 390px / デスクトップ 1440px ともに全件 `overlap: false`（チップ上端帯 505–535px / scrim 下端帯 600–663px で約65px分離）。スクリーンショットは `.tmp/j-r3-fix/` に保存。
 - `pnpm build`: 実施（結果はコミット前に確認）。
+
+## 追記 — Design expansion round（Issue #1266 proposal J、第2ラウンド）
+
+オーナー指摘（浅いルートに attract band + grain を足しただけで本文が無変更）を受け、約12ルートをシネマ/上映の文法で**ページ全体の組版**に作り替えた。ローダー・データ・`data-testid`/セクション id/h1・`PublicNav`/`Breadcrumbs`・幾何 overflowX=0 の契約は不変。`/tools/$slug` 埋め込み殻は chrome なしのまま。
+
+### キット拡張（`src/editorial/screening/programme.tsx` 新設）
+- `CueTag` — 映写技師のキュー標（`CUE nn — label` + 任意タイムコードチップ）。実テキストなので `aria-hidden` ではない。
+- `LeaderCountdown` — フィルムリーダーの "picture start" カウントダウン印（静的・装飾）。
+- `PerforationRails` — 任意ブロックの上下にスプロケット帯を付ける汎用ラッパ（`FilmFrame` の画像契約を持ち込まない）。
+- `FilmFramePlate` — 「ゲート」プレート（surface 塗り + hairline + 右上タイムコードチップ）。名簿・表・図版を上映面として囲む。
+- `MarqueeWord` / `CreditLine` — 巨大ディスプレイ語（aria-hidden）とエンドロール行（名前—点線リーダー—mono メタ）。
+
+### ルート別の組版
+- `/now`: ヒーローに `LeaderCountdown`（seed 22）、focus 見出しに `CueTag`、focus グリッドと各 `FocusMedia` を `PerforationRails` で挟み、named/observed/closing の各セクション前に `SceneBreak`（scene 2–4）。
+- `/stack`: ヒーローに「Projection booth」キュー、`StackAtlas` を `FilmFramePlate` 内に収め、各セクションに `CueTag`（`section.titleEn`）、`StackItemRow` に `SPEC nn` 行を追加。
+- `/activity`: 「Screening log」「Showtimes ledger」のキュー、ハイライト帯を `PerforationRails` 内に、年見出しに `TimecodeChip`（年をシード）。
+- `/keyboard`: ポスター図と booth コンソール（図+キー詳細）を `FilmFramePlate` で額装、「Booth poster」「Booth」キュー。
+- `/links`: 各グループを `CreditLine` のエンドロール行に作り替え `PerforationRails` で挟み、末尾に `MarqueeWord` "Fin" + `LeaderCountdown`。
+- `/contact`: 「Box office」キュー + channel 一覧を `PerforationRails` で挟む。
+- `/commission`: attract band（"Private screening"）+ `GrainOverlay` を新規追加（従来 chrome なし）、6セクションにキュー、サービス群を rails 内、ソフトウェアを `FilmFramePlate` 内に。
+- `/design-system`: 10セクション全てにキュー（キューシート化）。
+- `/projects/dotfiles`: 「Print」キュー、README 抜粋 Disclosure を `FilmFramePlate` 内に、各セクションにキュー。
+- `/about`: 7セクション（Programme/Notes/Repertoire/Showtimes/Ledger/Now showing/Coming soon）にキュー。
+- `/tools`: ヒーローに「Preview room」キュー、棚（available/planned）を `PerforationRails` で挟む。
+- `/portfolio/$slug`: 本文各セクション・Links・Adjacent にキュー。
+
+### 検証
+- `pnpm exec biome check`（変更18ファイル）: OK
+- `pnpm run typecheck`（tsc --noEmit）: OK
+- `pnpm build`: OK（tools 15件ビルド含む）
+- `node scripts/check-reduced-motion.mjs`: OK（新規デバイスは全て静的・モーションなし）
+- `node scripts/check-architecture.mjs`: OK
+- Playwright 実測（dev server :3021、desktop 1280 / mobile 390）: 12ルート全て `overflow=false`、キュー/タイムコード描画を確認。スクリーンショットは `/tmp/1266*.png`。

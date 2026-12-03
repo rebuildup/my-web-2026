@@ -5,7 +5,7 @@ import { Grid, Split } from '../../editorial/primitives/Grid';
 import { PageSection } from '../../editorial/primitives/PageSection';
 import { SectionHeading } from '../../editorial/primitives/SectionHeading';
 import { eyebrowMonoSm, focusRing, pageTitle } from '../../editorial/primitives/shared-styles';
-import { ScreeningLegend } from '../../editorial/screening';
+import { CueTag, ScreeningLegend } from '../../editorial/screening';
 import { CjkLineBreak } from './sections/CjkLineBreak';
 import { ColorSwatches } from './sections/ColorSwatches';
 import { Composition } from './sections/Composition';
@@ -324,6 +324,14 @@ function SectionIndex() {
 function ColorSection({ tokenData }: { tokenData: DesignSystemTokenData }) {
 	return (
 		<PageSection labelledBy="design-system-color" separator>
+			{/* Issue #1266 design expansion — the cue sheet marks
+			    each spec block like a projectionist's changeover. */}
+			<CueTag
+				index={0}
+				label="Colour"
+				timecodeSeed={100}
+				className={css({ marginBlockEnd: '4' })}
+			/>
 			<SectionHeading
 				id="design-system-color"
 				eyebrow="01 — Color"
@@ -340,6 +348,9 @@ function ColorSection({ tokenData }: { tokenData: DesignSystemTokenData }) {
 function TypographySection() {
 	return (
 		<PageSection labelledBy="design-system-typography" separator>
+			{/* Issue #1266 design expansion — the cue sheet marks
+			    each spec block like a projectionist's changeover. */}
+			<CueTag index={1} label="Type" timecodeSeed={107} className={css({ marginBlockEnd: '4' })} />
 			<SectionHeading
 				id="design-system-typography"
 				eyebrow="02 — Typography"
@@ -356,6 +367,14 @@ function TypographySection() {
 function SpacingSection() {
 	return (
 		<PageSection labelledBy="design-system-spacing" separator>
+			{/* Issue #1266 design expansion — the cue sheet marks
+			    each spec block like a projectionist's changeover. */}
+			<CueTag
+				index={2}
+				label="Measure"
+				timecodeSeed={114}
+				className={css({ marginBlockEnd: '4' })}
+			/>
 			<SectionHeading
 				id="design-system-spacing"
 				eyebrow="03 — Spacing"
@@ -372,6 +391,14 @@ function SpacingSection() {
 function SurfaceSection() {
 	return (
 		<PageSection labelledBy="design-system-surface" separator>
+			{/* Issue #1266 design expansion — the cue sheet marks
+			    each spec block like a projectionist's changeover. */}
+			<CueTag
+				index={3}
+				label="Surface"
+				timecodeSeed={121}
+				className={css({ marginBlockEnd: '4' })}
+			/>
 			<SectionHeading
 				id="design-system-surface"
 				eyebrow="04 — Surface"
@@ -388,6 +415,14 @@ function SurfaceSection() {
 function InteractiveSection() {
 	return (
 		<PageSection labelledBy="design-system-states" separator>
+			{/* Issue #1266 design expansion — the cue sheet marks
+			    each spec block like a projectionist's changeover. */}
+			<CueTag
+				index={4}
+				label="States"
+				timecodeSeed={128}
+				className={css({ marginBlockEnd: '4' })}
+			/>
 			<SectionHeading
 				id="design-system-states"
 				eyebrow="05 — Interactive"
@@ -405,6 +440,9 @@ function InteractiveSection() {
 function StatusSection() {
 	return (
 		<PageSection labelledBy="design-system-status" separator>
+			{/* Issue #1266 design expansion — the cue sheet marks
+			    each spec block like a projectionist's changeover. */}
+			<CueTag index={5} label="Marks" timecodeSeed={135} className={css({ marginBlockEnd: '4' })} />
 			<SectionHeading
 				id="design-system-status"
 				eyebrow="06 — Status"
@@ -421,6 +459,14 @@ function StatusSection() {
 function ImageSection() {
 	return (
 		<PageSection labelledBy="design-system-image" separator>
+			{/* Issue #1266 design expansion — the cue sheet marks
+			    each spec block like a projectionist's changeover. */}
+			<CueTag
+				index={6}
+				label="Fixture"
+				timecodeSeed={142}
+				className={css({ marginBlockEnd: '4' })}
+			/>
 			<SectionHeading
 				id="design-system-image"
 				eyebrow="07 — Image"
@@ -446,6 +492,14 @@ function ImageSection() {
 function CjkSection() {
 	return (
 		<PageSection labelledBy="design-system-cjk" separator>
+			{/* Issue #1266 design expansion — the cue sheet marks
+			    each spec block like a projectionist's changeover. */}
+			<CueTag
+				index={7}
+				label="Line break"
+				timecodeSeed={149}
+				className={css({ marginBlockEnd: '4' })}
+			/>
 			<SectionHeading
 				id="design-system-cjk"
 				eyebrow="08 — CJK line-break"
@@ -462,6 +516,9 @@ function CjkSection() {
 function TableCodeSection() {
 	return (
 		<PageSection labelledBy="design-system-table-code" separator>
+			{/* Issue #1266 design expansion — the cue sheet marks
+			    each spec block like a projectionist's changeover. */}
+			<CueTag index={8} label="Table" timecodeSeed={156} className={css({ marginBlockEnd: '4' })} />
 			<SectionHeading
 				id="design-system-table-code"
 				eyebrow="09 — table & code"
@@ -486,6 +543,9 @@ function TableCodeSection() {
 function CompositionSection() {
 	return (
 		<PageSection labelledBy="design-system-composition" separator rhythm="feature">
+			{/* Issue #1266 design expansion — the cue sheet marks
+			    each spec block like a projectionist's changeover. */}
+			<CueTag index={9} label="Grid" timecodeSeed={163} className={css({ marginBlockEnd: '4' })} />
 			<SectionHeading
 				id="design-system-composition"
 				eyebrow="10 — Composition"

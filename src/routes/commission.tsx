@@ -3,6 +3,7 @@ import { CommissionPage } from '../contact/commission-page';
 import { PublicNav } from '../editorial/nav';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
+import { GrainOverlay, ScreeningAttractBand } from '../editorial/screening';
 
 /**
  * `/commission` — 制作依頼の受付状況と依頼内容 (Issue #390;
@@ -62,6 +63,12 @@ function CommissionRoute() {
 			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
+			{/* Issue #1266 design expansion — a private screening never
+			    gets a marquee: the band names the booking desk and the
+			    grain carries the same archive texture as the other
+			    programme routes. */}
+			<ScreeningAttractBand legend="Private screening" title="Commission" timecodeSeed={91} />
+			<GrainOverlay />
 			<CommissionPage />
 		</>
 	);

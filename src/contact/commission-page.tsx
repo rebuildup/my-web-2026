@@ -16,6 +16,7 @@ import {
 	noteSansSmBare,
 	pageTitle,
 } from '../editorial/primitives/shared-styles';
+import { CueTag, FilmFramePlate, PerforationRails } from '../editorial/screening';
 import {
 	COMMISSION_REQUIREMENTS,
 	COMMISSION_SERVICE_GROUPS,
@@ -110,6 +111,7 @@ export function CommissionPage() {
 function StatusSection() {
 	return (
 		<PageSection labelledBy="commission-status-heading" separator>
+			<CueTag index={0} label="Notice" timecodeSeed={92} className={css({ marginBlockEnd: '4' })} />
 			<SectionHeading
 				id="commission-status-heading"
 				eyebrow="Status"
@@ -174,79 +176,90 @@ function ServicesSection() {
 	// rhythm was the audit's 「text-only, no 緩急」 finding.
 	return (
 		<PageSection labelledBy="commission-services-heading" separator rhythm="feature">
+			<CueTag
+				index={1}
+				label="Repertoire"
+				timecodeSeed={93}
+				className={css({ marginBlockEnd: '4' })}
+			/>
 			<SectionHeading
 				id="commission-services-heading"
 				eyebrow="01 — Services"
 				title="依頼できる内容"
 				titleEn="What can be requested"
 			/>
-			<Grid columns={2} gap="10" className={css({ marginBlockStart: '10' })}>
-				{COMMISSION_SERVICE_GROUPS.map((group) => (
-					<div key={group.id}>
-						<h3
-							className={css({
-								margin: '0',
-								fontFamily: 'heading',
-								fontSize: 'xl',
-								fontWeight: '700',
-								color: 'text.default',
-							})}
-						>
-							{group.title}
-							<span lang="en" className={css({ color: 'text.muted', fontSize: 'md' })}>
-								{' '}
-								/ {group.titleEn}
-							</span>
-						</h3>
-						<Stack
-							as="ul"
-							gap="4"
-							className={cx(listResetClassName, css({ marginBlockStart: '4' }))}
-						>
-							{group.services.map((service) => (
-								<li key={service.title}>
-									<div
-										className={css({
-											fontFamily: 'sans',
-											fontSize: 'md',
-											fontWeight: '600',
-											color: 'text.default',
-										})}
-									>
-										{service.title}
-									</div>
-									{service.description ? (
-										<p
+			{/* The repertoire runs as one strip: the service groups are
+			    the frames, sprocket rails on both edges (Issue #1266
+			    design expansion). */}
+			<PerforationRails className={css({ marginBlockStart: '10' })}>
+				<Grid columns={2} gap="10" className={css({ paddingBlock: '8' })}>
+					{COMMISSION_SERVICE_GROUPS.map((group) => (
+						<div key={group.id}>
+							<h3
+								className={css({
+									margin: '0',
+									fontFamily: 'heading',
+									fontSize: 'xl',
+									fontWeight: '700',
+									color: 'text.default',
+								})}
+							>
+								{group.title}
+								<span lang="en" className={css({ color: 'text.muted', fontSize: 'md' })}>
+									{' '}
+									/ {group.titleEn}
+								</span>
+							</h3>
+							<Stack
+								as="ul"
+								gap="4"
+								className={cx(listResetClassName, css({ marginBlockStart: '4' }))}
+							>
+								{group.services.map((service) => (
+									<li key={service.title}>
+										<div
 											className={css({
-												margin: '0',
-												marginBlockStart: '1',
 												fontFamily: 'sans',
-												fontSize: 'sm',
-												color: 'text.muted',
+												fontSize: 'md',
+												fontWeight: '600',
+												color: 'text.default',
 											})}
 										>
-											{service.description}
-										</p>
-									) : null}
-									{service.items ? (
-										<Stack
-											as="ul"
-											gap="1"
-											className={cx(listResetClassName, css({ marginBlockStart: '2' }))}
-										>
-											{service.items.map((item) => (
-												<li key={item} className={css(noteSansSmBare)}>
-													{item}
-												</li>
-											))}
-										</Stack>
-									) : null}
-								</li>
-							))}
-						</Stack>
-					</div>
-				))}
-			</Grid>
+											{service.title}
+										</div>
+										{service.description ? (
+											<p
+												className={css({
+													margin: '0',
+													marginBlockStart: '1',
+													fontFamily: 'sans',
+													fontSize: 'sm',
+													color: 'text.muted',
+												})}
+											>
+												{service.description}
+											</p>
+										) : null}
+										{service.items ? (
+											<Stack
+												as="ul"
+												gap="1"
+												className={cx(listResetClassName, css({ marginBlockStart: '2' }))}
+											>
+												{service.items.map((item) => (
+													<li key={item} className={css(noteSansSmBare)}>
+														{item}
+													</li>
+												))}
+											</Stack>
+										) : null}
+									</li>
+								))}
+							</Stack>
+						</div>
+					))}
+				</Grid>
+			</PerforationRails>
 		</PageSection>
 	);
 }
@@ -254,6 +267,12 @@ function ServicesSection() {
 function ProcessSection() {
 	return (
 		<PageSection labelledBy="commission-process-heading" separator>
+			<CueTag
+				index={2}
+				label="Programme notes"
+				timecodeSeed={94}
+				className={css({ marginBlockEnd: '4' })}
+			/>
 			<SectionHeading
 				id="commission-process-heading"
 				eyebrow="02 — Process"
@@ -328,6 +347,12 @@ function ProcessSection() {
 function RequirementsSection() {
 	return (
 		<PageSection labelledBy="commission-requirements-heading" separator>
+			<CueTag
+				index={3}
+				label="House rules"
+				timecodeSeed={95}
+				className={css({ marginBlockEnd: '4' })}
+			/>
 			<SectionHeading
 				id="commission-requirements-heading"
 				eyebrow="03 — Requirements"
@@ -370,44 +395,55 @@ function RequirementsSection() {
 function SoftwareSection() {
 	return (
 		<PageSection labelledBy="commission-software-heading" separator tone="sunken">
+			<CueTag
+				index={4}
+				label="Credits"
+				timecodeSeed={96}
+				className={css({ marginBlockEnd: '4' })}
+			/>
 			<SectionHeading
 				id="commission-software-heading"
 				eyebrow="04 — Software"
 				title="使用ソフトウェア"
 				titleEn="Software used"
 			/>
-			<Grid columns={4} gap="6" className={css({ marginBlockStart: '8' })}>
-				{COMMISSION_SOFTWARE.map((group) => (
-					<div key={group.title}>
-						<h3
-							className={css({
-								margin: '0',
-								fontFamily: 'heading',
-								fontSize: 'md',
-								fontWeight: '700',
-								color: 'text.default',
-							})}
-						>
-							{group.title}
-							<span lang="en" className={css({ color: 'text.muted', fontSize: 'sm' })}>
-								{' '}
-								/ {group.titleEn}
-							</span>
-						</h3>
-						<Stack
-							as="ul"
-							gap="1"
-							className={cx(listResetClassName, css({ marginBlockStart: '2' }))}
-						>
-							{group.tools.map((tool) => (
-								<li key={tool} className={css(noteSansSmBare)}>
-									{tool}
-								</li>
-							))}
-						</Stack>
-					</div>
-				))}
-			</Grid>
+			{/* The tool credits roll inside a gate plate — the one
+			    place a timecode chip marks the section's end (Issue
+			    #1266 design expansion). */}
+			<FilmFramePlate timecodeSeed={98} className={css({ marginBlockStart: '8', padding: '6' })}>
+				<Grid columns={4} gap="6">
+					{COMMISSION_SOFTWARE.map((group) => (
+						<div key={group.title}>
+							<h3
+								className={css({
+									margin: '0',
+									fontFamily: 'heading',
+									fontSize: 'md',
+									fontWeight: '700',
+									color: 'text.default',
+								})}
+							>
+								{group.title}
+								<span lang="en" className={css({ color: 'text.muted', fontSize: 'sm' })}>
+									{' '}
+									/ {group.titleEn}
+								</span>
+							</h3>
+							<Stack
+								as="ul"
+								gap="1"
+								className={cx(listResetClassName, css({ marginBlockStart: '2' }))}
+							>
+								{group.tools.map((tool) => (
+									<li key={tool} className={css(noteSansSmBare)}>
+										{tool}
+									</li>
+								))}
+							</Stack>
+						</div>
+					))}
+				</Grid>
+			</FilmFramePlate>
 		</PageSection>
 	);
 }
@@ -415,6 +451,12 @@ function SoftwareSection() {
 function ContactSection() {
 	return (
 		<PageSection labelledBy="commission-contact-heading" separator>
+			<CueTag
+				index={5}
+				label="Box office"
+				timecodeSeed={97}
+				className={css({ marginBlockEnd: '4' })}
+			/>
 			<SectionHeading
 				id="commission-contact-heading"
 				eyebrow="05 — Contact"

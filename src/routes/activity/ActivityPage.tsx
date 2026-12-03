@@ -9,6 +9,7 @@ import { SectionHeading } from '../../editorial/primitives/SectionHeading';
 import { SkipLink } from '../../editorial/primitives/SkipLink';
 import { ARROW_FORWARD_PATH } from '../../editorial/primitives/material-symbol-paths';
 import { ledeSansLg, noteMonoSm, pageTitleFlush } from '../../editorial/primitives/shared-styles';
+import { CueTag, PerforationRails } from '../../editorial/screening';
 import { ActivityHighlightsView } from './Highlights';
 import { ActivityTimelineView } from './Timeline';
 
@@ -82,6 +83,14 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 								GitHub のリリースと Portfolio
 								の公開作品を一つの記録に編集したページです。冒頭のハイライトが観測窓の計測値・選定作品・直近のリリースを示し、その下のアーカイブが全記録を日付順に保管します。各項目はソースが記録した日付だけを表示し、日付が分からない項目に日付を補いません。
 							</p>
+							{/* Issue #1266 design expansion — the log's cue
+							    marker: tonight's programme, reel one. */}
+							<CueTag
+								index={1}
+								label="Screening log"
+								timecodeSeed={42}
+								className={css({ marginBlockStart: '8' })}
+							/>
 						</GridItem>
 						<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
 							<SectionHeading
@@ -92,15 +101,27 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 								description="生の時系列を読む前に、この記録が実際に観測・計測したことだけを編集して置きます。数値は GitHub の観測スナップショット、作品は Portfolio の editorial selection、リリースは記録済みのイベントです。"
 								variant="default"
 							/>
-							<div className={css({ marginBlockStart: '10' })}>
+							{/* The edited record is the reel itself: the
+							    highlight band runs through sprocket rails
+							    like a strip of film (Issue #1266 design
+							    expansion). */}
+							<PerforationRails className={css({ marginBlockStart: '10' })}>
 								<ActivityHighlightsView highlights={model.highlights} />
-							</div>
+							</PerforationRails>
 						</GridItem>
 					</Grid>
 				</Container>
 			</PageSection>
 			<main id="main">
 				<PageSection labelledBy="activity-archive-heading" name="archive" testId="activity-page">
+					{/* The archive is the showtimes ledger — the booth's
+					    second cue (Issue #1266 design expansion). */}
+					<CueTag
+						index={2}
+						label="Showtimes ledger"
+						timecodeSeed={43}
+						className={css({ marginBlockEnd: '6' })}
+					/>
 					<SectionHeading
 						id="activity-archive-heading"
 						eyebrow="01 — Archive"

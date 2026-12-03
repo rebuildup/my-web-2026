@@ -17,6 +17,7 @@ import {
 	tagMonoXsCaps,
 	vStackGap6,
 } from '../../editorial/primitives/shared-styles';
+import { CueTag } from '../../editorial/screening';
 import { isFacetDerivedRole } from '../kind-labels';
 import type { PortfolioAdjacent, PortfolioProject } from '../schema';
 import { selectPortfolioVideo } from '../video-facade';
@@ -318,7 +319,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 							    the asset. */}
 						<PortfolioEvidenceNotice evidenceStatus={project.evidenceStatus} />
 					</PageSection>
-					{SECTION_DEFINITIONS.map((section) => {
+					{SECTION_DEFINITIONS.map((section, sectionIndex) => {
 						const body = project[section.field];
 						if (!body || body.trim() === '') return null;
 						return (
@@ -334,6 +335,14 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 								    makes the exemption exact: the hero, the
 								    links section and the adjacent-works section
 								    are still judged. */}
+								{/* Issue #1266 design expansion — each case-study
+								    act opens with the booth's cue marker. */}
+								<CueTag
+									index={sectionIndex}
+									label={section.id}
+									timecodeSeed={30 + sectionIndex * 7}
+									className={css({ marginBlockEnd: '4' })}
+								/>
 								<SectionHeading
 									id={`portfolio-section-${section.id}`}
 									eyebrow={section.eyebrow}
@@ -345,6 +354,14 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 					})}
 					{project.links.length > 0 ? (
 						<PageSection labelledBy="portfolio-section-links" separator tone="sunken">
+							{/* Issue #1266 design expansion — the links band is
+							    the programme's end-note cue. */}
+							<CueTag
+								index={7}
+								label="End notes"
+								timecodeSeed={77}
+								className={css({ marginBlockEnd: '4' })}
+							/>
 							{/* Issue #1166 — the links are SUPPORTING material: a
 							    recessed band says so without a hue. The case-study
 							    body above stays on the ground (it is the page's
@@ -398,6 +415,14 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 					) : null}
 					{showAdjacent ? (
 						<PageSection labelledBy="portfolio-section-adjacent" separator tone="raised">
+							{/* Issue #1266 design expansion — adjacent works are
+							    the next screening's title card. */}
+							<CueTag
+								index={8}
+								label="Next screening"
+								timecodeSeed={78}
+								className={css({ marginBlockEnd: '4' })}
+							/>
 							<nav aria-labelledby="portfolio-section-adjacent">
 								{/*
 								 * Issue #767 — no eyebrow here. The numbered

@@ -11,6 +11,7 @@ import { SectionHeading } from '../../editorial/primitives/SectionHeading';
 import { StateMark } from '../../editorial/primitives/StateMark';
 import { TextLink } from '../../editorial/primitives/TextLink';
 import { focusRing, vStackGap2 } from '../../editorial/primitives/shared-styles';
+import { CueTag, FilmFramePlate } from '../../editorial/screening';
 import { ScrollRegion } from '../../editorial/table-code';
 import { formatDate, layerLabel, shortRef } from '../format';
 import { KEYBOARD_DEFAULT_LAYER } from '../types';
@@ -492,11 +493,23 @@ function KeyboardHero({
 			    measure. `poster` keys are spans — the hero teaches what the
 			    page IS; the section below stays the instrument. */}
 			<div className={css({ marginBlockStart: '8' })}>
+				{/* Issue #1266 design expansion — the booth's cue marker
+				    over the poster: this is the control panel's title
+				    card, not a generic diagram. */}
+				<CueTag
+					index={0}
+					label="Booth poster"
+					timecodeSeed={55}
+					className={css({ marginBlockEnd: '3' })}
+				/>
 				<p className={captionStyle}>
 					{layerCaption(platform, layer)}
 					レイヤーの切り替えとキーごとの詳細は「配列とレイヤー」セクションで確認できます。
 				</p>
-				<div className={css({ marginBlockStart: '3' })}>
+				{/* The poster is the booth monitor: the key map sits
+				    inside a film-frame plate with its own timecode
+				    (Issue #1266 design expansion). */}
+				<FilmFramePlate timecodeSeed={56} className={css({ marginBlockStart: '3', padding: '4' })}>
 					<KeyboardDiagram
 						platform={platform}
 						layer={layer}
@@ -504,7 +517,7 @@ function KeyboardHero({
 						onSelect={() => {}}
 						poster
 					/>
-				</div>
+				</FilmFramePlate>
 			</div>
 		</PageSection>
 	);
@@ -603,6 +616,14 @@ function KeyboardPageReady({
 			</PageSection>
 
 			<PageSection separator labelledBy={`${baseId}-layers`} id="keyboard-layers">
+				{/* Issue #1266 design expansion — the instrument section
+				    is the booth's main cue. */}
+				<CueTag
+					index={1}
+					label="Booth"
+					timecodeSeed={57}
+					className={css({ marginBlockEnd: '4' })}
+				/>
 				<SectionHeading
 					id={`${baseId}-layers`}
 					eyebrow="01 — layers"
@@ -702,24 +723,29 @@ function KeyboardPageReady({
 										aria-labelledby={`${baseId}-layer-${platform.id}-${activeLayer.id}`}
 										className={css({ marginBlockStart: '5' })}
 									>
-										<div className={diagramGridStyle}>
-											<div>
-												<p className={captionStyle}>{layerCaption(platform, activeLayer)}</p>
-												<div className={css({ marginBlockStart: '3' })}>
-													<KeyboardDiagram
-														platform={platform}
-														layer={activeLayer}
-														selectedIndex={selectedIndex}
-														onSelect={setSelectedIndex}
-													/>
+										{/* The live diagram + key detail are the
+										    booth console: framed like the poster
+										    above (Issue #1266 design expansion). */}
+										<FilmFramePlate timecodeSeed={58} className={css({ padding: '4' })}>
+											<div className={diagramGridStyle}>
+												<div>
+													<p className={captionStyle}>{layerCaption(platform, activeLayer)}</p>
+													<div className={css({ marginBlockStart: '3' })}>
+														<KeyboardDiagram
+															platform={platform}
+															layer={activeLayer}
+															selectedIndex={selectedIndex}
+															onSelect={setSelectedIndex}
+														/>
+													</div>
 												</div>
+												<KeyDetail
+													platform={platform}
+													layer={activeLayer}
+													selectedIndex={selectedIndex}
+												/>
 											</div>
-											<KeyDetail
-												platform={platform}
-												layer={activeLayer}
-												selectedIndex={selectedIndex}
-											/>
-										</div>
+										</FilmFramePlate>
 									</div>
 								</div>
 							)}

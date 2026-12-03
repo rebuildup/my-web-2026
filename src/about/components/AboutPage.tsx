@@ -25,7 +25,7 @@ import {
 	sizeTitle,
 	spaceSection,
 } from '../../editorial/primitives/shared-styles';
-import { SceneBreak } from '../../editorial/screening';
+import { CueTag, SceneBreak } from '../../editorial/screening';
 import type { PortfolioProject } from '../../portfolio/schema';
 import type { CareerEntry } from '../career';
 import type { SkillEntry } from '../skills';
@@ -172,6 +172,14 @@ function IdentitySection({ identity }: { identity: AboutPageData['identity'] }) 
 	];
 	return (
 		<PageSection labelledBy="about-section-identity" separator>
+			{/* Issue #1266 design expansion — the lobby reads as a
+			    programme: each act opens with the booth's cue. */}
+			<CueTag
+				index={0}
+				label="Programme"
+				timecodeSeed={20}
+				className={css({ marginBlockEnd: '4' })}
+			/>
 			<SectionHeading
 				id="about-section-identity"
 				eyebrow="01 — Identity"
@@ -224,6 +232,9 @@ function InterestsSection({ interests }: { interests: AboutPageData['interests']
 		   the inverse plate — light label on a light pill — so the
 		   page turns with the monochrome ladder instead. */
 		<PageSection labelledBy="about-section-interests" separator tone="sunken">
+			{/* Issue #1266 design expansion — the lobby reads as a
+			    programme: each act opens with the booth's cue. */}
+			<CueTag index={1} label="Notes" timecodeSeed={27} className={css({ marginBlockEnd: '4' })} />
 			<SectionHeading
 				id="about-section-interests"
 				eyebrow="02 — Interests"
@@ -295,6 +306,14 @@ function InterestsSection({ interests }: { interests: AboutPageData['interests']
 function SkillsSection({ skills }: { skills: readonly SkillEntry[] }) {
 	return (
 		<PageSection labelledBy="about-section-skills" separator>
+			{/* Issue #1266 design expansion — the lobby reads as a
+			    programme: each act opens with the booth's cue. */}
+			<CueTag
+				index={2}
+				label="Repertoire"
+				timecodeSeed={34}
+				className={css({ marginBlockEnd: '4' })}
+			/>
 			<SectionHeading
 				id="about-section-skills"
 				eyebrow="03 — Skills"
@@ -315,6 +334,14 @@ function SkillsSection({ skills }: { skills: readonly SkillEntry[] }) {
 function ExperienceSection({ projects }: { projects: readonly PortfolioProject[] }) {
 	return (
 		<PageSection labelledBy="about-section-experience" separator tone="sunken">
+			{/* Issue #1266 design expansion — the lobby reads as a
+			    programme: each act opens with the booth's cue. */}
+			<CueTag
+				index={3}
+				label="Showtimes"
+				timecodeSeed={41}
+				className={css({ marginBlockEnd: '4' })}
+			/>
 			<SectionHeading
 				id="about-section-experience"
 				eyebrow="04 — Experience"
@@ -419,6 +446,9 @@ function ExperienceCard({ project }: { project: PortfolioProject }) {
 function CareerSection({ entries }: { entries: readonly CareerEntry[] }) {
 	return (
 		<PageSection labelledBy="about-section-career" separator>
+			{/* Issue #1266 design expansion — the lobby reads as a
+			    programme: each act opens with the booth's cue. */}
+			<CueTag index={4} label="Ledger" timecodeSeed={48} className={css({ marginBlockEnd: '4' })} />
 			<SectionHeading
 				id="about-section-career"
 				eyebrow="05 — Career"
@@ -439,6 +469,14 @@ function CareerSection({ entries }: { entries: readonly CareerEntry[] }) {
 function CurrentSection({ items }: { items: readonly string[] }) {
 	return (
 		<PageSection labelledBy="about-section-current" separator tone="sunken">
+			{/* Issue #1266 design expansion — the lobby reads as a
+			    programme: each act opens with the booth's cue. */}
+			<CueTag
+				index={5}
+				label="Now showing"
+				timecodeSeed={55}
+				className={css({ marginBlockEnd: '4' })}
+			/>
 			<SectionHeading
 				id="about-section-current"
 				eyebrow="06 — Current"
@@ -492,6 +530,14 @@ function FutureSection({
 }) {
 	return (
 		<PageSection labelledBy="about-section-future" separator tone="raised">
+			{/* Issue #1266 design expansion — the lobby reads as a
+			    programme: each act opens with the booth's cue. */}
+			<CueTag
+				index={6}
+				label="Coming soon"
+				timecodeSeed={62}
+				className={css({ marginBlockEnd: '4' })}
+			/>
 			<SectionHeading
 				id="about-section-future"
 				eyebrow="07 — Future"

@@ -1,5 +1,5 @@
 import { Link, createFileRoute } from '@tanstack/react-router';
-import { css } from '../../styled-system/css';
+import { css, cx } from '../../styled-system/css';
 import { PublicNav } from '../editorial/nav';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
@@ -37,8 +37,10 @@ import {
 	pageTitleFlush,
 } from '../editorial/primitives/shared-styles';
 import {
+	CueTag,
 	FilmPerforation,
 	GrainOverlay,
+	PerforationRails,
 	ScreeningAttractBand,
 	ScreeningLegend,
 } from '../editorial/screening';
@@ -564,6 +566,14 @@ function ToolsIndexRoute() {
 			    appear here — its card below still does. */}
 			<PageSection rhythm="hero" labelledBy="tools-hero-title">
 				<p className={css(noteMonoSm)}>Tools</p>
+				{/* Issue #1266 design expansion — the preview room's cue
+				    marker over the catalogue hero. */}
+				<CueTag
+					index={0}
+					label="Preview room"
+					timecodeSeed={9}
+					className={css({ marginBlockStart: '4' })}
+				/>
 				<h1 id="tools-hero-title" className={css({ ...pageTitleFlush, marginBlockStart: '4' })}>
 					ツール
 				</h1>
@@ -583,46 +593,64 @@ function ToolsIndexRoute() {
 			) : null}
 			{available.length > 0 ? (
 				<PageSection labelledBy="tools-available-heading">
+					<CueTag
+						index={1}
+						label="Now showing"
+						timecodeSeed={10}
+						className={css({ marginBlockEnd: '4' })}
+					/>
 					<SectionHeading
 						id="tools-available-heading"
 						description="このページから開けます。カードを選ぶとツールが開きます。"
 						eyebrow="01 — Now showing"
 						title="使えるツール"
 					/>
-					<Grid
-						as="ul"
-						columns={2}
-						columnGap="6"
-						rowGap="10"
-						equalRows
-						className={listResetClassName}
-					>
-						{available.map((tool) => (
-							<ToolCard key={tool.slug} tool={tool} />
-						))}
-					</Grid>
+					{/* The shelf is the reel: cards run between sprocket
+					    rails (Issue #1266 design expansion). */}
+					<PerforationRails>
+						<Grid
+							as="ul"
+							columns={2}
+							columnGap="6"
+							rowGap="10"
+							equalRows
+							className={cx(listResetClassName, css({ paddingBlock: '6' }))}
+						>
+							{available.map((tool) => (
+								<ToolCard key={tool.slug} tool={tool} />
+							))}
+						</Grid>
+					</PerforationRails>
 				</PageSection>
 			) : null}
 			{planned.length > 0 ? (
 				<PageSection labelledBy="tools-planned-heading">
+					<CueTag
+						index={2}
+						label="Coming soon"
+						timecodeSeed={11}
+						className={css({ marginBlockEnd: '4' })}
+					/>
 					<SectionHeading
 						id="tools-planned-heading"
 						description="公開に向けて準備しているツールです。開けるようになるまで、分かっている内容だけを載せています。"
 						eyebrow="02 — Coming soon"
 						title="準備中"
 					/>
-					<Grid
-						as="ul"
-						columns={2}
-						columnGap="6"
-						rowGap="6"
-						equalRows
-						className={listResetClassName}
-					>
-						{planned.map((tool) => (
-							<PlannedToolItem key={tool.slug} tool={tool} />
-						))}
-					</Grid>
+					<PerforationRails>
+						<Grid
+							as="ul"
+							columns={2}
+							columnGap="6"
+							rowGap="6"
+							equalRows
+							className={cx(listResetClassName, css({ paddingBlock: '6' }))}
+						>
+							{planned.map((tool) => (
+								<PlannedToolItem key={tool.slug} tool={tool} />
+							))}
+						</Grid>
+					</PerforationRails>
 				</PageSection>
 			) : null}
 			<ReactionsWidget data={reactions} />

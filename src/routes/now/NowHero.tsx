@@ -9,6 +9,7 @@ import {
 	noteMonoSm,
 	pageTitleFlush,
 } from '../../editorial/primitives/shared-styles';
+import { CueTag, LeaderCountdown, PerforationRails } from '../../editorial/screening';
 import { NowFocusGrid } from './NowFocus';
 import type { NowFocusItem } from './focus';
 
@@ -139,9 +140,22 @@ export function NowHero({
 						</h1>
 						<p className={descriptionClassName}>{description}</p>
 						{summary}
+						{/* Issue #1266 design expansion — the programme's
+						    leader mark: the reel "starts" here, before the
+						    roster. Decorative (`aria-hidden` inside). */}
+						<LeaderCountdown seed={22} className={css({ marginBlockStart: '8' })} />
 					</GridItem>
 					{hasFocus ? (
 						<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
+							{/* The roster's cue marker — the projectionist's
+							    "this is what's on" tag above the programme
+							    heading (Issue #1266 design expansion). */}
+							<CueTag
+								index={1}
+								label="Now showing"
+								timecodeSeed={21}
+								className={css({ marginBlockEnd: '4' })}
+							/>
 							<p className={focusEyebrowClassName}>In focus</p>
 							{/* The wave-2 band's `<h2>` moves into the entry:
 							    the roster IS the first view now, so its
@@ -152,9 +166,12 @@ export function NowHero({
 								{focusTitle} <span className={focusTitleEnClassName}>{focusTitleEn}</span>
 							</h2>
 							<p className={focusDescriptionClassName}>{focusDescription}</p>
-							<div className={rosterClassName}>
+							{/* The roster IS a strip of film: sprocket
+							    rails above and below the frames (Issue #1266
+							    design expansion). */}
+							<PerforationRails className={rosterClassName}>
 								<NowFocusGrid items={focus} today={today} />
-							</div>
+							</PerforationRails>
 						</GridItem>
 					) : null}
 				</Grid>

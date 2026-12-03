@@ -10,6 +10,7 @@ import {
 import { Disclosure } from '../../editorial/primitives/Disclosure';
 import { Grid, GridItem } from '../../editorial/primitives/Grid';
 import { noteSansMdPlain, tabularDateSm } from '../../editorial/primitives/shared-styles';
+import { TimecodeChip } from '../../editorial/screening';
 
 /**
  * ActivityTimeline — the unified read-only chronology of published
@@ -501,8 +502,15 @@ export function ActivityTimelineView({ timeline }: ActivityTimelineProps) {
 							<div key={year.year}>
 								<h3 className={yearHeadingClassName}>
 									<span>{year.year}</span>
-									<span className={yearCountClassName}>
-										{`${year.months.reduce((total, m) => total + m.items.length, 0)} 件`}
+									{/* Issue #1266 design expansion — each year
+									    on the ledger carries the reel's
+									    timecode, like a changeover mark on a
+									    showtimes board. */}
+									<span className={css({ display: 'inline-flex', alignItems: 'center', gap: '3' })}>
+										<TimecodeChip seed={Number.parseInt(year.year, 10)} />
+										<span className={yearCountClassName}>
+											{`${year.months.reduce((total, m) => total + m.items.length, 0)} 件`}
+										</span>
 									</span>
 								</h3>
 								{year.months.map((month) => (

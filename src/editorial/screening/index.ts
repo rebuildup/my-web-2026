@@ -29,3 +29,14 @@ export type {
 	ScreeningPageHeaderProps,
 } from './chrome';
 export { Projectorist } from './projectorist';
+export {
+	ArchivalStamp,
+	CreditLine,
+	CueTag,
+	FilmFramePlate,
+	LeaderCountdown,
+	MarqueeWord,
+	PerforationRails,
+	SignalBars,
+} from './programme';
+export type { CreditLineProps, CueTagProps, FilmFramePlateProps } from './programme';

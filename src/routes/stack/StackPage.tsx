@@ -22,6 +22,7 @@ import {
 	pageTitleFlush,
 	vStackGap1,
 } from '../../editorial/primitives/shared-styles';
+import { CueTag, FilmFramePlate } from '../../editorial/screening';
 import { CodeBlock, DataTable, type TableRow } from '../../editorial/table-code';
 import { BIOME_SETTINGS_COLUMNS } from './biome-settings-table';
 import type { StackItemView, StackPageData, StackSectionView } from './resolve';
@@ -211,9 +212,22 @@ export function StackPage({ data }: { data: StackPageData }) {
 								{data.sections.length} sections ·{' '}
 								{data.sections.reduce((count, section) => count + section.items.length, 0)} items
 							</p>
+							{/* Issue #1266 design expansion — the spec sheet's
+							    cue marker: the booth calls this reel CUE 00. */}
+							<CueTag
+								index={0}
+								label="Projection booth"
+								timecodeSeed={34}
+								className={css({ marginBlockStart: '8' })}
+							/>
 						</GridItem>
 						<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
-							<StackAtlas sections={data.sections} />
+							{/* The atlas is the equipment schedule projected
+							    through the gate: a film-frame plate with its
+							    own timecode (Issue #1266 design expansion). */}
+							<FilmFramePlate timecodeSeed={35} className={css({ padding: '6' })}>
+								<StackAtlas sections={data.sections} />
+							</FilmFramePlate>
 						</GridItem>
 					</Grid>
 				</Container>
@@ -290,6 +304,15 @@ function StackSectionBlock({
 			// `inverse`, outside this rhythm.
 			tone={index % 2 === 0 ? 'sunken' : 'ground'}
 		>
+			{/* Issue #1266 design expansion — each spec section is a
+			    cue on the changeover: the projectionist calls it by
+			    number before the next reel loads. */}
+			<CueTag
+				index={index}
+				label={section.titleEn}
+				timecodeSeed={50 + index}
+				className={css({ marginBlockEnd: '4' })}
+			/>
 			<SectionHeading
 				id={`stack-section-${section.id}`}
 				eyebrow={`${String(index).padStart(2, '0')} — ${section.titleEn}`}
@@ -303,15 +326,15 @@ function StackSectionBlock({
 				data-testid={`stack-items-${section.id}`}
 				className={cx(listResetClassName, css({ marginBlockStart: '10' }))}
 			>
-				{section.items.map((item) => (
-					<StackItemRow key={item.id} item={item} />
+				{section.items.map((item, itemIndex) => (
+					<StackItemRow key={item.id} item={item} spec={itemIndex + 1} />
 				))}
 			</Stack>
 		</PageSection>
 	);
 }
 
-function StackItemRow({ item }: { item: StackItemView }) {
+function StackItemRow({ item, spec }: { item: StackItemView; spec: number }) {
 	return (
 		<Split as="li" rowGap="4" separated data-testid={`stack-item-${item.id}`}>
 			<div
@@ -323,6 +346,19 @@ function StackItemRow({ item }: { item: StackItemView }) {
 					minWidth: '0',
 				})}
 			>
+				{/* Issue #1266 design expansion — the spec sheet's line
+				    number: every adopted technology is a numbered entry
+				    on the booth's equipment list. */}
+				<span
+					className={css({
+						fontFamily: 'mono',
+						fontSize: 'xs',
+						letterSpacing: '0.12em',
+						color: 'text.muted',
+					})}
+				>
+					SPEC {String(spec).padStart(2, '0')}
+				</span>
 				<h3
 					className={css({
 						margin: '0',

@@ -16,6 +16,7 @@ import {
 	pageTitle,
 	vStackGap1,
 } from '../editorial/primitives/shared-styles';
+import { CueTag, PerforationRails } from '../editorial/screening';
 import { PURPOSE_LABEL_EN, PURPOSE_LABEL_JA } from './labels';
 import type { PublicContactChannel } from './public';
 
@@ -101,6 +102,15 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 				    a full body beat (Issue #1266 vision review: the first
 				    usable link sat a full viewport below the intro). */}
 				<PageSection labelledBy="channels-heading" rhythm="compact">
+					{/* Issue #1266 design expansion — the exit page's one
+					    programme: the box-office window cue over the
+					    channel list. */}
+					<CueTag
+						index={1}
+						label="Box office"
+						timecodeSeed={78}
+						className={css({ marginBlockEnd: '4' })}
+					/>
 					<SectionHeading
 						id="channels-heading"
 						eyebrow="01 — Channels"
@@ -174,11 +184,16 @@ function NowShowingChannel({ channel }: { channel: PublicContactChannel }) {
 
 function ChannelList({ channels }: { channels: readonly PublicContactChannel[] }) {
 	return (
-		<Stack as="ul" gap="0" data-testid="contact-channels" className={listResetClassName}>
-			{channels.map((ch) => (
-				<ChannelRow key={ch.id} channel={ch} />
-			))}
-		</Stack>
+		// The window list is the programme's admissions strip: the
+		// channels run between sprocket rails like film through the
+		// gate (Issue #1266 design expansion).
+		<PerforationRails>
+			<Stack as="ul" gap="0" data-testid="contact-channels" className={listResetClassName}>
+				{channels.map((ch) => (
+					<ChannelRow key={ch.id} channel={ch} />
+				))}
+			</Stack>
+		</PerforationRails>
 	);
 }
 

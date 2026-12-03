@@ -1,7 +1,7 @@
-import { css } from '../../../styled-system/css';
+import { css, cx } from '../../../styled-system/css';
 import { EditorialIndex } from '../../editorial/primitives/EditorialIndex';
 import { Stack, listResetClassName } from '../../editorial/primitives/Flow';
-import { Split } from '../../editorial/primitives/Grid';
+import { Grid, Split } from '../../editorial/primitives/Grid';
 import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
 import { PageHero } from '../../editorial/primitives/PageHero';
 import { PageSection } from '../../editorial/primitives/PageSection';
@@ -22,7 +22,14 @@ import {
 	pageTitle,
 	vStackGap1,
 } from '../../editorial/primitives/shared-styles';
-import { Corkboard, Pin, WorkshopInk } from '../../editorial/workshop';
+import {
+	Corkboard,
+	PegboardPanel,
+	Pin,
+	PinnedArtifact,
+	Shelf,
+	WorkshopInk,
+} from '../../editorial/workshop';
 import { workshopTextures } from '../../editorial/workshop/textures';
 import { ABOUT_LINK_GROUPS, type AboutLink, type AboutLinkGroup } from '../links';
 
@@ -69,6 +76,16 @@ function LinksIndex({ groups }: { readonly groups: readonly AboutLinkGroup[] }) 
 
 export function LinksPage({ groups }: LinksPageProps) {
 	const visibleGroups = groups.filter((group) => group.links.length > 0);
+	// Issue #1266 design-fix — the directory splits by DESTINATION,
+	// not by source order: groups whose links never leave the site
+	// are entrances and get the threshold treatment right under the
+	// hero index; external groups become dense scannable boards
+	// below. The partition is data-derived (every link internal), so
+	// a future mixed group still lands in the external boards.
+	const entranceGroups = visibleGroups.filter((group) =>
+		group.links.every((link) => !link.external),
+	);
+	const boardGroups = visibleGroups.filter((group) => !group.links.every((link) => !link.external));
 	return (
 		<>
 			<SkipLink />
@@ -97,9 +114,22 @@ export function LinksPage({ groups }: LinksPageProps) {
 				{visibleGroups.length === 0 ? (
 					<LinksEmptyState />
 				) : (
-					visibleGroups.map((group, index) => (
-						<LinkGroupSection key={group.id} group={group} index={index + 1} />
-					))
+					<>
+						{entranceGroups.map((group) => (
+							<EntranceSection
+								key={group.id}
+								group={group}
+								index={visibleGroups.indexOf(group) + 1}
+							/>
+						))}
+						{boardGroups.map((group) => (
+							<LinkGroupSection
+								key={group.id}
+								group={group}
+								index={visibleGroups.indexOf(group) + 1}
+							/>
+						))}
+					</>
 				)}
 			</main>
 		</>
@@ -175,8 +205,128 @@ function linkHost(url: string): string | null {
 	}
 }
 
+/**
+ * EntranceSection — the on-site group's threshold treatment
+ * (Issue #1266 design-fix). Internal destinations are not reference
+ * sheets pinned to the wall: they are DOORS, so each link gets an
+ * entrance-scale card — large title, one-line qualifier, an explicit
+ * "enter" affordance — laid on the counter wood right under the hero
+ * index the reader just scanned. The `links-group-<id>` anchor and
+ * `data-testid` stay on the same elements the board groups use, so
+ * the hero index and the e2e contract are unchanged.
+ */
+function EntranceSection({ group, index }: { group: AboutLinkGroup; index: number }) {
+	const icon = GROUP_ICONS[group.id] ?? FALLBACK_GROUP_ICON;
+	return (
+		<PageSection
+			labelledBy={`links-group-${group.id}`}
+			separator
+			className={css({
+				backgroundColor: 'workshop.benchPale',
+				backgroundImage: workshopTextures.woodPale,
+				backgroundSize: '240px 120px',
+			})}
+		>
+			<WorkshopInk>
+				<SectionHeading
+					id={`links-group-${group.id}`}
+					eyebrow={
+						<span className={css(inlineIconRow)}>
+							<MaterialSymbol d={icon} size={14} />
+							{`${String(index).padStart(2, '0')} — ${group.labelEn}`}
+						</span>
+					}
+					title={group.label}
+					description="このサイトの中の入口。外部アカウントは下の掲示板にまとめています。"
+					variant="default"
+				/>
+				<Grid
+					as="ul"
+					columns={3}
+					gap="4"
+					data-testid={`links-group-${group.id}`}
+					className={cx(listResetClassName, css({ margin: '0', marginBlockStart: '8' }))}
+				>
+					{group.links.map((link, linkIndex) => (
+						<li key={link.id} className={css({ minWidth: '0' })}>
+							<PinnedArtifact
+								fastener={linkIndex % 2 === 0 ? 'tape' : 'pin'}
+								tone="paper"
+								tilt={linkIndex % 2 === 0 ? -0.8 : 0.7}
+							>
+								<a
+									href={link.url}
+									className={css({
+										display: 'flex',
+										flexDirection: 'column',
+										gap: '2',
+										minWidth: '0',
+										color: 'text.default',
+										textDecoration: 'none',
+										_focusVisible: focusRing,
+									})}
+								>
+									<span
+										lang="ja"
+										className={css({
+											fontFamily: 'heading',
+											fontSize: { base: 'xl', lg: '2xl' },
+											fontWeight: '700',
+											lineHeight: '1.25',
+											letterSpacing: '-0.01em',
+										})}
+									>
+										{link.title}
+									</span>
+									<span className={css(noteMonoSm)}>{link.description}</span>
+									<span
+										aria-hidden="true"
+										className={css({
+											fontFamily: 'mono',
+											fontSize: 'sm',
+											color: 'text.accent',
+											textDecoration: 'underline',
+											textUnderlineOffset: '0.18em',
+										})}
+									>
+										{link.url} →
+									</span>
+								</a>
+							</PinnedArtifact>
+						</li>
+					))}
+				</Grid>
+			</WorkshopInk>
+		</PageSection>
+	);
+}
+
+/**
+ * The board surface each external group hangs on — the workshop
+ * material IS the grouping cue (Issue #1266 design-fix): the
+ * accounts are pinned reference sheets on cork, the development
+ * links rack on the pegboard, everything else keeps the counter
+ * shelf. `pin` picks the fastener colour per group so the boards
+ * stay distinguishable at a glance.
+ */
+const GROUP_BOARD: Readonly<
+	Record<string, { surface: 'cork' | 'pegboard' | 'shelf'; pin: 'red' | 'lamp' | 'metal' }>
+> = {
+	accounts: { surface: 'cork', pin: 'red' },
+	development: { surface: 'pegboard', pin: 'metal' },
+	games: { surface: 'cork', pin: 'lamp' },
+};
+
 function LinkGroupSection({ group, index }: { group: AboutLinkGroup; index: number }) {
 	const icon = GROUP_ICONS[group.id] ?? FALLBACK_GROUP_ICON;
+	const board = GROUP_BOARD[group.id] ?? { surface: 'cork' as const, pin: 'red' as const };
+	const rows = (
+		<Stack as="ul" gap="0" data-testid={`links-group-${group.id}`} className={listResetClassName}>
+			{group.links.map((link) => (
+				<LinkRow key={link.id} link={link} pinColor={board.pin} />
+			))}
+		</Stack>
+	);
 	return (
 		<PageSection labelledBy={`links-group-${group.id}`} separator>
 			<SectionHeading
@@ -194,35 +344,42 @@ function LinkGroupSection({ group, index }: { group: AboutLinkGroup; index: numb
 			    workshop's bulletin board: each group's rows are
 			    pinned to the cork as one cluster. The `data-testid`
 			    and list semantics stay on the same `<ul>`. */}
-			<Corkboard className={css({ marginBlockStart: '6' })}>
-				<Stack
-					as="ul"
-					gap="0"
-					data-testid={`links-group-${group.id}`}
-					className={listResetClassName}
-				>
-					{group.links.map((link) => (
-						<LinkRow key={link.id} link={link} />
-					))}
-				</Stack>
-			</Corkboard>
+			{/* Issue #1266 design-fix — the board material changes
+			    per group (cork / pegboard / shelf) and the pin colour
+			    follows it, so the grouping is visible before a
+			    single row is read. */}
+			{board.surface === 'cork' ? (
+				<Corkboard className={css({ marginBlockStart: '6' })}>{rows}</Corkboard>
+			) : board.surface === 'pegboard' ? (
+				<PegboardPanel className={css({ marginBlockStart: '6' })}>{rows}</PegboardPanel>
+			) : (
+				<Shelf className={css({ marginBlockStart: '6' })}>{rows}</Shelf>
+			)}
 		</PageSection>
 	);
 }
 
-function LinkRow({ link }: { link: AboutLink }) {
+function LinkRow({
+	link,
+	pinColor = 'red',
+}: {
+	link: AboutLink;
+	pinColor?: 'red' | 'lamp' | 'metal';
+}) {
 	const host = link.external ? linkHost(link.url) : null;
 	return (
 		// Issue #1266 (Proposal L) — each reference sheet is pegged:
 		// the row carries its own push pin and the gutter keeps the
-		// pin clear of the title column.
+		// pin clear of the title column. The pin colour is the
+		// group's board colour (design-fix), so the fastener itself
+		// carries the grouping.
 		<Split
 			as="li"
 			rowGap="2"
 			separated
 			className={css({ position: 'relative', paddingInlineStart: '7' })}
 		>
-			<Pin color="red" />
+			<Pin color={pinColor} />
 			<div className={css(vStackGap1)}>
 				<span
 					lang="ja"
@@ -240,6 +397,10 @@ function LinkRow({ link }: { link: AboutLink }) {
 					{host ? ` · ${host}` : ''}
 				</span>
 			</div>
+			{/* Issue #1266 design-fix — the scan axis is SERVICE +
+			    ACCOUNT (title and qualifier); the URL is the payload,
+			    not the headline, so it drops to mono small print
+			    instead of competing with the service name at `md`. */}
 			<a
 				href={link.url}
 				{...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
@@ -248,15 +409,16 @@ function LinkRow({ link }: { link: AboutLink }) {
 					alignItems: 'center',
 					gap: '2',
 					alignSelf: { base: 'start', lg: 'center' },
-					fontFamily: 'sans',
-					fontSize: 'md',
-					fontWeight: '600',
-					color: 'text.accent',
+					fontFamily: 'mono',
+					fontSize: 'sm',
+					fontWeight: '500',
+					color: 'text.muted',
 					textDecoration: 'underline',
 					textUnderlineOffset: '0.18em',
 					textDecorationThickness: '1px',
+					textDecorationColor: 'border.strong',
 					wordBreak: 'break-all',
-					_hover: { textDecorationThickness: '2px' },
+					_hover: { textDecorationColor: 'currentColor', color: 'text.default' },
 					_focusVisible: focusRing,
 				})}
 			>

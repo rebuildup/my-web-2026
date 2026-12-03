@@ -296,6 +296,97 @@ export function StackPage({ data }: { data: StackPageData }) {
 	);
 }
 
+/**
+ * RuntimeRelationMap — the runtime section's one-glance system map
+ * (Issue #1266 design-fix). The hero atlas lists every item; this
+ * diagram shows how the runtime section's pieces RELATE: one Worker
+ * hosts the framework chain and the Hono boundary, TypeScript types
+ * it, Vite builds it. Rendered as SVG on `lg` and up — below that
+ * the item rows below carry the same facts without a shrunken map.
+ * Node names mirror `STACK_SECTIONS[runtime]` item names; edges are
+ * the section's own `responsibility` claims drawn as wiring.
+ */
+function RuntimeRelationMap() {
+	const ink = 'var(--colors-text-default, #2b2620)';
+	const muted = 'var(--colors-text-muted, #6f675c)';
+	const paper = 'var(--colors-workshop-paper, #f4edda)';
+	const edge = 'var(--colors-border-subtle, #d9cfb8)';
+	const node = (x: number, y: number, w: number, title: string, sub: string) => (
+		<g key={title}>
+			<rect x={x} y={y} width={w} height={56} rx={4} fill={paper} stroke={edge} strokeWidth={1.5} />
+			<text x={x + 12} y={y + 24} fontSize={13} fontWeight={700} fill={ink}>
+				{title}
+			</text>
+			<text x={x + 12} y={y + 42} fontSize={10.5} fill={muted}>
+				{sub}
+			</text>
+		</g>
+	);
+	const wire = (d: string, label: string, lx: number, ly: number) => (
+		<g key={label}>
+			<path d={d} fill="none" stroke={muted} strokeWidth={1.25} markerEnd="url(#stack-map-arrow)" />
+			<text x={lx} y={ly} fontSize={10} fill={muted} textAnchor="middle">
+				{label}
+			</text>
+		</g>
+	);
+	return (
+		<div
+			data-testid="stack-runtime-map"
+			className={css({
+				display: { base: 'none', lg: 'block' },
+				marginBlock: '8',
+				padding: '6',
+				borderWidth: '1px',
+				borderStyle: 'solid',
+				borderColor: 'border.subtle',
+				borderRadius: 'sm',
+				backgroundColor: 'workshop.paper',
+				backgroundImage: workshopTextures.graph,
+				backgroundSize: '120px 120px',
+			})}
+		>
+			<svg
+				viewBox="0 0 760 330"
+				role="img"
+				aria-label="Runtime system map: one Cloudflare Worker hosts TanStack Start and the Hono boundary; React renders the UI; TypeScript types the source; Vite builds the bundles. D1, R2 and Static Assets are Worker bindings."
+				className={css({ display: 'block', width: '100%', height: 'auto' })}
+			>
+				<defs>
+					<marker
+						id="stack-map-arrow"
+						markerWidth="8"
+						markerHeight="8"
+						refX="7"
+						refY="4"
+						orient="auto"
+					>
+						<path d="M0,0 L8,4 L0,8 z" fill={muted} />
+					</marker>
+				</defs>
+				{/* top row — the serving chain */}
+				{node(30, 30, 190, 'Cloudflare Workers', 'single Worker runtime')}
+				{node(310, 30, 200, 'TanStack Start', 'routing · SSR · server fns')}
+				{node(610, 30, 140, 'React', 'UI runtime')}
+				{/* bottom row — boundary, language, build */}
+				{node(30, 200, 190, 'Hono', '/api · webhooks boundary')}
+				{node(310, 200, 200, 'TypeScript', 'src/** · scripts/**')}
+				{node(610, 200, 140, 'Vite', 'client · SSR · Worker bundles')}
+				{/* edges */}
+				{wire('M220,58 L310,58', 'hosts', 265, 50)}
+				{wire('M510,58 L610,58', 'renders', 560, 50)}
+				{wire('M125,86 L125,200', 'path dispatch', 135, 150)}
+				{wire('M410,200 L410,86', 'types', 420, 150)}
+				{wire('M680,256 L680,300 L100,300 L100,86', 'builds', 390, 316)}
+				{/* bindings caption under the Worker */}
+				<text x={30} y={292} fontSize={10} fill={muted}>
+					bindings: D1 · R2 · Static Assets
+				</text>
+			</svg>
+		</div>
+	);
+}
+
 function StackSectionBlock({
 	section,
 	index,
@@ -322,6 +413,10 @@ function StackSectionBlock({
 				description={section.description}
 				variant="default"
 			/>
+			{/* Issue #1266 design-fix — the runtime section opens with
+			    its system map: the hero atlas lists the parts, this
+			    diagram shows how they relate before the item rows. */}
+			{section.id === 'runtime' ? <RuntimeRelationMap /> : null}
 			{/* Issue #1266 (Proposal L) — each section's items rack on
 			    the pegboard: the tool wall the atlas points at, one
 			    panel per section so the alternating page tones keep
@@ -365,7 +460,26 @@ function StackItemRow({ item }: { item: StackItemView }) {
 				>
 					{item.name}
 				</h3>
-				<VersionBadge version={item.version} />
+				<Cluster gap="2" align="center">
+					<VersionBadge version={item.version} />
+					{item.versionNote !== undefined ? (
+						// Issue #1266 design-fix — a resolved label that is a
+						// bare date (the Workers compatibility date) gets its
+						// meaning printed beside the badge instead of
+						// reading as an unexplained version.
+						<span
+							className={css({
+								fontFamily: 'mono',
+								fontSize: 'xs',
+								letterSpacing: '0.04em',
+								color: 'text.muted',
+							})}
+							data-testid={`stack-version-note-${item.id}`}
+						>
+							{item.versionNote}
+						</span>
+					) : null}
+				</Cluster>
 			</div>
 			<Stack gap="3" className={css({ minWidth: '0' })}>
 				<p
@@ -404,20 +518,69 @@ function StackItemRow({ item }: { item: StackItemView }) {
 					</div>
 				) : null}
 				{item.samples !== undefined && item.samples.length > 0 ? (
-					<Stack
-						data-testid={`stack-samples-${item.id}`}
-						gap="4"
-						className={css({ minWidth: '0' })}
-					>
-						{item.samples.map((sample) => (
-							<Stack key={sample.label} gap="2" className={css({ minWidth: '0' })}>
-								<CodeBlock label={sample.label} code={sample.code} language={sample.language} />
-								{sample.note !== undefined ? (
-									<p className={css(noteSansXsBody)}>{sample.note}</p>
-								) : null}
-							</Stack>
-						))}
-					</Stack>
+					item.samples.length === 2 ? (
+						// Issue #1266 design-fix — a two-sample item is a
+						// before/after pair (the Biome format sample, the
+						// deferred compression proposal): render it as a
+						// comparison surface — same width, side by side —
+						// so the diff is traceable at a glance instead of
+						// two stacked dumps the reader must scroll between.
+						<>
+							<p
+								className={css({
+									margin: '0',
+									fontFamily: 'mono',
+									fontSize: 'xs',
+									letterSpacing: '0.06em',
+									textTransform: 'uppercase',
+									color: 'text.muted',
+								})}
+							>
+								before ⇄ after — 同じ入力を並べて比較
+							</p>
+							<Grid
+								template="12"
+								gap="4"
+								columnGap={{ base: '4', lg: '6' }}
+								data-testid={`stack-samples-${item.id}`}
+								className={css({ minWidth: '0' })}
+							>
+								{item.samples.map((sample) => (
+									<GridItem
+										key={sample.label}
+										span={{ base: 12, lg: 6 }}
+										className={css({ minWidth: '0' })}
+									>
+										<Stack gap="2" className={css({ minWidth: '0' })}>
+											<CodeBlock
+												label={sample.label}
+												code={sample.code}
+												language={sample.language}
+											/>
+											{sample.note !== undefined ? (
+												<p className={css(noteSansXsBody)}>{sample.note}</p>
+											) : null}
+										</Stack>
+									</GridItem>
+								))}
+							</Grid>
+						</>
+					) : (
+						<Stack
+							data-testid={`stack-samples-${item.id}`}
+							gap="4"
+							className={css({ minWidth: '0' })}
+						>
+							{item.samples.map((sample) => (
+								<Stack key={sample.label} gap="2" className={css({ minWidth: '0' })}>
+									<CodeBlock label={sample.label} code={sample.code} language={sample.language} />
+									{sample.note !== undefined ? (
+										<p className={css(noteSansXsBody)}>{sample.note}</p>
+									) : null}
+								</Stack>
+							))}
+						</Stack>
+					)
 				) : null}
 				{item.checks !== undefined && item.checks.length > 0 ? (
 					<StackChecks checks={item.checks} itemId={item.id} />

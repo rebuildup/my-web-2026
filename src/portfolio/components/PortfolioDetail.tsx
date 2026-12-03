@@ -2,7 +2,7 @@ import { css } from '../../../styled-system/css';
 import { Badge } from '../../editorial/primitives/Badge';
 import { Container } from '../../editorial/primitives/Container';
 import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
-import { Grid, Split } from '../../editorial/primitives/Grid';
+import { Grid, GridItem, Split } from '../../editorial/primitives/Grid';
 import { PageSection } from '../../editorial/primitives/PageSection';
 import { SectionHeading } from '../../editorial/primitives/SectionHeading';
 import { SkipLink } from '../../editorial/primitives/SkipLink';
@@ -105,8 +105,36 @@ const SECTION_DEFINITIONS: ReadonlyArray<{
 	},
 ];
 
+/**
+ * Issue #1266 design-fix — the Links rail (§07) is the canonical
+ * home for a project's outbound URLs. When a case-study body links
+ * the SAME url inline, the reader meets the destination twice: once
+ * mid-prose, once in the rail. `stripProjectLinks` unwraps those
+ * inline links to their text — the sentence keeps its words, the
+ * rail keeps the link. URLs that are NOT in `project.links` are
+ * untouched, so a body may still cite outside material.
+ */
+function stripProjectLinks(source: string, urls: ReadonlySet<string>): string {
+	if (urls.size === 0) return source;
+	return source.replace(/\[([^\]]*)\]\(([^)\s]+)\)/g, (match, text: string, url: string) => {
+		// A markdown href may carry sentence punctuation the stored
+		// link row does not (`…/repo.` vs `…/repo`); compare both.
+		const bare = url.replace(/[.,;:!?)\]]+$/, '');
+		return urls.has(url) || urls.has(bare) ? text : match;
+	});
+}
+
 export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 	const cover = project.media.find((m) => m.isCover) ?? project.media[0] ?? null;
+	const coverIndex = cover === null ? -1 : project.media.indexOf(cover);
+	// The screens rail — the work's own non-cover media, publishable
+	// rows only. These are the frames the Implementation section pins
+	// beside its prose so a decision and its result read together
+	// (Issue #1266 design-fix: implementation/evidence used to be
+	// full-width text bands with no artifact).
+	const screens = project.media.filter((m, i) => i !== coverIndex && m.url !== null).slice(0, 2);
+	const linkUrls = new Set(project.links.map((link) => link.url));
+	const dedupeBody = (md: string) => stripProjectLinks(md, linkUrls);
 	// Issue #870: a `kind: 'video'` link whose URL this repository can
 	// validate gets a play affordance instead of being only a line in
 	// §07. The primary link is then the first NON-video link, so the
@@ -362,12 +390,20 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 					{SECTION_DEFINITIONS.map((section) => {
 						const body = project[section.field];
 						if (!body || body.trim() === '') return null;
+						// Issue #1266 design-fix — Implementation earns the
+						// feature beat and a screens rail when the work has
+						// publishable non-cover media: the prose explains the
+						// build, the pinned frames beside it ARE the result,
+						// so decision → artifact reads in one glance instead
+						// of across two full-width text bands.
+						const withScreens = section.id === 'implementation' && screens.length > 0;
 						return (
 							<PageSection
 								key={section.id}
 								labelledBy={`portfolio-section-${section.id}`}
 								separator
 								name="prose"
+								rhythm={withScreens ? 'feature' : 'body'}
 								// Issue #1266 — the case-study prose is the
 								// workshop's notebook: graph paper under the
 								// markdown body.
@@ -388,7 +424,46 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 									eyebrow={section.eyebrow}
 									title={section.title}
 								/>
-								<PortfolioMarkdown source={body} />
+								{withScreens ? (
+									<Grid template="12" gap="6" columnGap={{ base: '4', lg: '10' }}>
+										<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>
+											<PortfolioMarkdown source={dedupeBody(body)} />
+										</GridItem>
+										<GridItem span={{ base: 12, lg: 5 }} className={css({ minWidth: '0' })}>
+											<Stack gap="4">
+												{screens.map((media, i) => (
+													<PinnedArtifact
+														key={media.r2Key}
+														fastener="pin"
+														tone="paper"
+														tilt={i === 0 ? 0.7 : -0.7}
+													>
+														<PortfolioMediaFigure
+															media={media}
+															loading="lazy"
+															frameAspectRatio="16 / 10"
+														/>
+														{media.caption ? (
+															<p
+																className={css({
+																	margin: '0',
+																	fontFamily: 'mono',
+																	fontSize: 'xs',
+																	letterSpacing: '0.04em',
+																	color: 'text.muted',
+																})}
+															>
+																{media.caption}
+															</p>
+														) : null}
+													</PinnedArtifact>
+												))}
+											</Stack>
+										</GridItem>
+									</Grid>
+								) : (
+									<PortfolioMarkdown source={dedupeBody(body)} />
+								)}
 							</PageSection>
 						);
 					})}

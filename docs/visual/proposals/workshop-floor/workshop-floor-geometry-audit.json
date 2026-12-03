@@ -229,12 +229,32 @@
       },
       {
         "selector": "pre.m_0.ff_mono",
+        "overRight": 142,
+        "overLeft": 0
+      },
+      {
+        "selector": "code",
+        "overRight": 142,
+        "overLeft": 0
+      },
+      {
+        "selector": "pre.m_0.ff_mono",
         "overRight": 906,
         "overLeft": 0
       },
       {
         "selector": "code",
         "overRight": 906,
+        "overLeft": 0
+      },
+      {
+        "selector": "pre.m_0.ff_mono",
+        "overRight": 142,
+        "overLeft": 0
+      },
+      {
+        "selector": "code",
+        "overRight": 142,
         "overLeft": 0
       }
     ],
@@ -250,28 +270,28 @@
       {
         "selector": "section.ov-x_auto.ovs-bx_contain",
         "scrollWidth": 1767,
-        "clientWidth": 581,
+        "clientWidth": 279,
         "scrollHeight": 116,
         "clientHeight": 116
       },
       {
         "selector": "section.ov-x_auto.ovs-bx_contain",
         "scrollWidth": 700,
-        "clientWidth": 581,
+        "clientWidth": 279,
         "scrollHeight": 326,
         "clientHeight": 326
       },
       {
         "selector": "section.ov-x_auto.ovs-bx_contain",
         "scrollWidth": 1767,
-        "clientWidth": 581,
+        "clientWidth": 279,
         "scrollHeight": 74,
         "clientHeight": 74
       },
       {
         "selector": "section.ov-x_auto.ovs-bx_contain",
         "scrollWidth": 700,
-        "clientWidth": 581,
+        "clientWidth": 279,
         "scrollHeight": 326,
         "clientHeight": 326
       }
@@ -401,7 +421,7 @@
       },
       {
         "selector": "img.pos_absolute.left_0",
-        "overRight": 214,
+        "overRight": 274,
         "overLeft": 0
       }
     ],
@@ -465,7 +485,7 @@
       },
       {
         "selector": "div.pos_relative.w_100%",
-        "scrollWidth": 480,
+        "scrollWidth": 576,
         "clientWidth": 96,
         "scrollHeight": 104,
         "clientHeight": 104
@@ -546,8 +566,8 @@
         "selector": "section.py_16.lg:py_32",
         "scrollWidth": 469,
         "clientWidth": 390,
-        "scrollHeight": 930,
-        "clientHeight": 930
+        "scrollHeight": 1105,
+        "clientHeight": 1105
       },
       {
         "selector": "div.pos_relative.w_100%",
@@ -1326,7 +1346,18 @@
     "status": 200,
     "overflowX": 0,
     "parts": [],
-    "culprits": [],
+    "culprits": [
+      {
+        "selector": "span.pos_absolute.w_72px",
+        "overRight": 0,
+        "overLeft": 20
+      },
+      {
+        "selector": "span.pos_absolute.w_72px",
+        "overRight": 0,
+        "overLeft": 20
+      }
+    ],
     "clippedCount": 0,
     "clipped": []
   },

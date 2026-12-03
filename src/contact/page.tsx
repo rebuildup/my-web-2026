@@ -16,7 +16,7 @@ import {
 	pageTitle,
 	vStackGap1,
 } from '../editorial/primitives/shared-styles';
-import { Pin, RuleStrip, Shelf, WorkshopInk } from '../editorial/workshop';
+import { Pin, PinnedArtifact, RuleStrip, Shelf, WorkshopInk } from '../editorial/workshop';
 import { workshopTextures } from '../editorial/workshop/textures';
 import { PURPOSE_LABEL_EN, PURPOSE_LABEL_JA } from './labels';
 import type { PublicContactChannel } from './public';
@@ -102,6 +102,15 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 						// so it wins the junction side only — the
 						// section keeps its bottom beat.
 						paddingBlockStart: { base: '8', lg: '6' },
+						// Issue #1266 design-fix — the hero's counter
+						// wood continues through this section, so the
+						// heading + description + guidance board read
+						// as ONE counter surface: no background switch
+						// may split the heading from its description
+						// (the L review's contact finding).
+						backgroundColor: 'workshop.benchPale',
+						backgroundImage: workshopTextures.woodPale,
+						backgroundSize: '240px 120px',
 					})}
 				>
 					{/* Issue #1266 round-3 vision review — `text.muted`
@@ -183,14 +192,19 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 function ChannelList({ channels }: { channels: readonly PublicContactChannel[] }) {
 	return (
 		<Stack as="ul" gap="0" data-testid="contact-channels" className={listResetClassName}>
-			{channels.map((ch) => (
-				<ChannelRow key={ch.id} channel={ch} />
+			{channels.map((ch, index) => (
+				<ChannelRow key={ch.id} channel={ch} featured={index === 0} />
 			))}
 		</Stack>
 	);
 }
 
-function ChannelRow({ channel }: { channel: PublicContactChannel }) {
+/**
+ * The shared verified-label computation — extracted so the featured
+ * board and the plain rows can never disagree about what a channel's
+ * freshness claim says.
+ */
+function channelVerifiedLabel(channel: PublicContactChannel): string {
 	const days = channel.verifiedDaysAgo;
 	// Issue #300: `word-break: break-all` tore long links mid-segment
 	// (「my-web-2/**026**」 on a 375px line — a three-character orphan).
@@ -200,21 +214,155 @@ function ChannelRow({ channel }: { channel: PublicContactChannel }) {
 	// (rather than an embedded U+200B) keeps the copyable text EXACTLY
 	// the URL — selecting the rendered link yields no invisible
 	// characters.
-	const urlSegments = channel.url.split('/');
-	const verifiedLabel =
-		channel.audit === 'due'
-			? // Issue #833: a `due` channel was verified to exist but its
-				// audit window has elapsed. It stays listed — date age alone
-				// must not remove a real route — with an explicit
-				// re-verification note instead of a freshness claim.
-				`${days} 日前に最終確認・要再検証 / last verified ${days} day${days === 1 ? '' : 's'} ago — re-verification due`
-			: Number.isNaN(days)
-				? '検証日を確認できません / verification date unavailable'
-				: days < 0
-					? // Defensive only: `auditChannelState` reports a future
-						// date as `unknown`, which never reaches the page.
-						'検証日が未来です / verification date is in the future'
-					: `${days} 日前に検証 / verified ${days} day${days === 1 ? '' : 's'} ago`;
+	// Issue #833: a `due` channel was verified to exist but its
+	// audit window has elapsed. It stays listed — date age alone
+	// must not remove a real route — with an explicit
+	// re-verification note instead of a freshness claim.
+	return channel.audit === 'due'
+		? `${days} 日前に最終確認・要再検証 / last verified ${days} day${days === 1 ? '' : 's'} ago — re-verification due`
+		: Number.isNaN(days)
+			? '検証日を確認できません / verification date unavailable'
+			: days < 0
+				? // Defensive only: `auditChannelState` reports a future
+					// date as `unknown`, which never reaches the page.
+					'検証日が未来です / verification date is in the future'
+				: `${days} 日前に検証 / verified ${days} day${days === 1 ? '' : 's'} ago`;
+}
+
+function channelUrlSegments(channel: PublicContactChannel): string[] {
+	return channel.url.split('/');
+}
+
+/**
+ * The external-link body shared by the board and the rows: the URL
+ * with `<wbr>` path-segment boundaries (Issue #300) and the
+ * leave-site affordance. `prominent` scales the type for the board.
+ */
+function ChannelLink({
+	channel,
+	prominent = false,
+}: {
+	channel: PublicContactChannel;
+	prominent?: boolean;
+}) {
+	const urlSegments = channelUrlSegments(channel);
+	return (
+		<a
+			href={channel.url}
+			rel="noopener noreferrer"
+			target="_blank"
+			data-testid="contact-channel-link"
+			className={css({
+				display: 'inline-flex',
+				alignItems: 'center',
+				gap: '2',
+				fontFamily: 'sans',
+				fontSize: prominent ? 'xl' : 'md',
+				fontWeight: '600',
+				color: 'text.accent',
+				// Issue #887: `text.accent` is ink, so the underline carries
+				// the affordance at rest; the `→` still marks it as leaving
+				// this site.
+				textDecoration: 'underline',
+				textUnderlineOffset: '0.18em',
+				textDecorationThickness: '1px',
+				overflowWrap: 'break-word',
+				_hover: { textDecorationThickness: '2px' },
+				_focusVisible: focusRing,
+			})}
+		>
+			<span
+				// Flex item inside the inline-flex anchor: a single
+				// over-long URL segment must be allowed to shrink
+				// below its min-content width, or the row overflows
+				// at 375px instead of wrapping at a `<wbr>`.
+				className={css({ minWidth: '0' })}
+			>
+				{urlSegments.map((segment, index) => (
+					<Fragment key={`${index}:${segment}`}>
+						{index > 0 ? (
+							<>
+								/
+								<wbr />
+							</>
+						) : null}
+						{segment}
+					</Fragment>
+				))}
+			</span>
+			<span aria-hidden="true">→</span>
+		</a>
+	);
+}
+
+function ChannelRow({
+	channel,
+	featured = false,
+}: { channel: PublicContactChannel; featured?: boolean }) {
+	const verifiedLabel = channelVerifiedLabel(channel);
+	if (featured) {
+		// Issue #1266 design-fix — the contact destination is the
+		// protagonist: the first channel is the guidance board, a
+		// clipped work order whose NAME and LINK lead and whose
+		// conditions (purpose / verification) sit underneath, instead
+		// of a list row the explanatory copy could bury (the L
+		// review's contact finding).
+		return (
+			<li data-channel-id={channel.id} className={css({ position: 'relative', paddingBlock: '4' })}>
+				{/* the index row's anchor target — same contract as the
+				    plain rows below */}
+				<span id={`contact-channel-${channel.id}`} className="sr-only" />
+				<PinnedArtifact fastener="clip" tone="paperShade" tilt={-0.8}>
+					<div
+						className={css({
+							display: 'flex',
+							flexDirection: 'column',
+							gap: '4',
+							minWidth: '0',
+						})}
+					>
+						<span className={css(noteMonoSm)}>連絡先 / Contact channel</span>
+						<div className={css(vStackGap1)}>
+							<span
+								lang="ja"
+								className={css({
+									fontFamily: 'sans',
+									fontSize: { base: 'xl', lg: '2xl' },
+									fontWeight: '700',
+									lineHeight: '1.3',
+									color: 'text.default',
+								})}
+							>
+								{channel.label}
+							</span>
+							<span lang="en" className={css(noteMonoSm)}>
+								{channel.labelEn}
+							</span>
+						</div>
+						<ChannelLink channel={channel} prominent />
+						<div
+							className={css({
+								display: 'flex',
+								flexWrap: 'wrap',
+								alignItems: 'baseline',
+								gap: '3',
+								borderBlockStartWidth: '1px',
+								borderBlockStartStyle: 'solid',
+								borderBlockStartColor: 'border.subtle',
+								paddingBlockStart: '3',
+							})}
+						>
+							<span className={css(bodySansMdReset)}>
+								<span lang="ja">用途: {PURPOSE_LABEL_JA[channel.purpose]}</span>
+								<span lang="en"> · {PURPOSE_LABEL_EN[channel.purpose]}</span>
+							</span>
+							<span className={css(noteMonoSm)}>{verifiedLabel}</span>
+						</div>
+					</div>
+				</PinnedArtifact>
+			</li>
+		);
+	}
 	return (
 		// Issue #1266 (Proposal L) — each channel is an order slip on
 		// the counter: pinned at the corner, not just listed. A pin,
@@ -259,51 +407,7 @@ function ChannelRow({ channel }: { channel: PublicContactChannel }) {
 					<span lang="ja">用途: {PURPOSE_LABEL_JA[channel.purpose]}</span>
 					<span lang="en"> · {PURPOSE_LABEL_EN[channel.purpose]}</span>
 				</p>
-				<a
-					href={channel.url}
-					rel="noopener noreferrer"
-					target="_blank"
-					data-testid="contact-channel-link"
-					className={css({
-						display: 'inline-flex',
-						alignItems: 'center',
-						gap: '2',
-						fontFamily: 'sans',
-						fontSize: 'md',
-						fontWeight: '600',
-						color: 'text.accent',
-						// Issue #887: `text.accent` is ink, so the underline carries
-						// the affordance at rest; the `→` still marks it as leaving
-						// this site.
-						textDecoration: 'underline',
-						textUnderlineOffset: '0.18em',
-						textDecorationThickness: '1px',
-						overflowWrap: 'break-word',
-						_hover: { textDecorationThickness: '2px' },
-						_focusVisible: focusRing,
-					})}
-				>
-					<span
-						// Flex item inside the inline-flex anchor: a single
-						// over-long URL segment must be allowed to shrink
-						// below its min-content width, or the row overflows
-						// at 375px instead of wrapping at a `<wbr>`.
-						className={css({ minWidth: '0' })}
-					>
-						{urlSegments.map((segment, index) => (
-							<Fragment key={`${index}:${segment}`}>
-								{index > 0 ? (
-									<>
-										/
-										<wbr />
-									</>
-								) : null}
-								{segment}
-							</Fragment>
-						))}
-					</span>
-					<span aria-hidden="true">→</span>
-				</a>
+				<ChannelLink channel={channel} />
 				<span className={css(noteMonoSm)}>{verifiedLabel}</span>
 			</div>
 		</Split>

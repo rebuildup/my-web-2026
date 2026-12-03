@@ -1,6 +1,7 @@
 import { css } from '../../../styled-system/css';
 import { Badge } from '../../editorial/primitives/Badge';
 import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
+import { Grid } from '../../editorial/primitives/Grid';
 import { TextLink } from '../../editorial/primitives/TextLink';
 import { bodySansMd, noteSansSmBody } from '../../editorial/primitives/shared-styles';
 import {
@@ -66,7 +67,11 @@ const itemStyle = css({
 	display: 'flex',
 	flexDirection: 'column',
 	gap: '2',
-	paddingBlock: '4',
+	// Issue #1266 design-fix — the ledger continues BELOW the
+	// representative works at reduced density: tighter padding and
+	// a two-track ledger (see ContextGroup) so eighteen uniform
+	// rows stop reading as one unbroken wall.
+	paddingBlock: '3',
 	borderBlockStartWidth: '1px',
 	borderBlockStartColor: 'border.subtle',
 	borderBlockStartStyle: 'solid',
@@ -149,11 +154,15 @@ function ContextGroup({ bucket }: { bucket: ReturnType<typeof groupSkillsByConte
 					<p className={groupDescriptionStyle}>{context.description}</p>
 				) : null}
 			</Stack>
-			<Stack as="ul" gap="0" className={listResetClassName}>
+			{/* Issue #1266 design-fix — the detailed inventory is a
+			    two-track ledger on wide measures: same evidence rows,
+			    half the scroll. The hairline separators stay per
+			    item, so the ledger reads as ruled stock, not cards. */}
+			<Grid as="ul" columns={2} gap="0" columnGap="10" className={listResetClassName}>
 				{skills.map((skill) => (
 					<SkillItem key={skill.id} skill={skill} />
 				))}
-			</Stack>
+			</Grid>
 		</Stack>
 	);
 }

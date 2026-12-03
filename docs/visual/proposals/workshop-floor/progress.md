@@ -392,3 +392,73 @@ paper → artifact の文法で一段深くした。新デバイスは
   tools-color-palette iframe ベースライン（既知・許容）のみ、
   geometry mobile:about / mobile:stack とも overflowX=0。
   `biome check` / `typecheck` / `build` すべて ✅。
+
+## デザインレビュー FIX ラウンド（l-light-g01..g05 の指摘対応）
+
+5枚の light レビュー（THIN: about / contact / links /
+portfolio-detail / stack、DEFECT: portfolio Selected works 08–10
+の空枠、FIX: tools リアクション欄の左端、stack の日付バッジ）を
+受けて構図を再編。loader・data・testid・h1・nav は不変。
+
+- **/about**: 経験（Experience）を技術（Skills）の前に再配置し、
+  `ExperienceCard` が cover 画像 + role + summary + 関連技術リンク
+  （`skill.evidence.href === /portfolio/<slug>` で照合）を表示。
+  `AboutHero` に `WorkRail`（cover サムネイル最大4枚、
+  `url === null` の media は除外）。`SkillsList` を二段組
+  ledger Grid に圧縮。`NARRATIVE_ORDER` / `AboutSectionSpy` /
+  `e2e/about.spec.ts` の順序 assertion を同期。
+- **/contact**: 唯一の active channel（GitHub Discussions）を
+  主役ボード化。チャンネル行を PinnedArtifact 系の掲示面に昇格。
+- **/links**: `site` グループを `EntranceSection`（entrance-scale
+  の PinnedArtifact カード3列）に。外部グループは素材の異なる板へ
+  （accounts=cork/赤ピン、development=pegboard/金属ピン、
+  games=cork/ランプピン）— `GROUP_BOARD` map。`LinkRow` に
+  `pinColor` 追加、URL は mono sm muted に降格。
+  `links-group-<id>` アンカーは全維持。
+- **/portfolio**: `SelectedWorks` の media 解決を
+  `usableMedia()`（`url !== null` のみ）に統一。cover/extras/
+  series 判定が null-url 行を「不在」として扱うため、空の灰色
+  placeholder 枠が出ない。画像を持たない作品は新設の
+  `SpecimenPlate`（PinnedArtifact paper に eyebrow・題・
+  provenance・summary・case-study リンクを集約、
+  `data-variant="specimen"` / `"feature-specimen"`）が枠を引き継ぐ。
+- **/portfolio/$slug**: Implementation 節に「画面レール」を追加
+  — 非 cover・公開可能な media を最大2枚、PinnedArtifact pin で
+  prose の右カラム（7/5 split、`rhythm="feature"`）に掲示し、
+  判断→成果が一続きで読める構成に。`stripProjectLinks()` で
+  本文中の `[text](url)` が `project.links` と同一 URL を指す
+  場合はリンクを解除しテキスト化 — 「成果」と「Links」の
+  GitHub/Website 重複を解消（Links レールが唯一の canonical）。
+- **/stack**: `RuntimeRelationMap`（lg+ の inline SVG 配線図）を
+  runtime 節に追加 — Workers が TanStack Start→React の chain と
+  Hono boundary を host、TypeScript が型付け、Vite が build、
+  bindings (D1/R2/Static Assets) を併記。`StackItem.versionNote`
+  を新設し `cloudflare-workers` に「Workers compatibility date」
+  を付記（`2026-09-07` が裸の日付バッジだった問題を解消）。
+  samples が2件の item（biome before/after、compression 比較）は
+  「before ⇄ after」キャプション付きの2カラム比較面に。
+- **/tools**: 一覧直下のリアクション案内ブロックの左端を一覧・
+  注記と揃える margin 修正。
+- **/now**: `NowFocus` の焦点ボードを二件の見比べ可能な
+  side-by-side 構成に調整。
+
+### 検証（本ラウンド）
+
+- `pnpm exec tsc --noEmit` ✅ / `pnpm exec biome check`（変更ファイル）✅
+- `pnpm run build` ✅（vite + build-tools 15 + check-client-bundle）
+- `pnpm exec vitest run src/routes/stack src/contact src/about
+  src/portfolio` → 37 files / 616 tests ✅
+- `pnpm exec playwright test`（about / links / contact / now /
+  stack / tools-index / portfolio）→ 48 passed, 1 skipped ✅
+- `collect-composition.mjs --base-url=http://localhost:3023` +
+  `composition:lint` → **13 routes PASS, 0 failing**
+  （tools CL-12 warning 1件・既知の非ブロッキング）
+- `audit-v2-l.mjs all` → axe: tools-color-palette iframe
+  ベースライン（既知・許容）のみ、geometry desktop+mobile
+  overflowX=0 全ルート ✅
+- DOM 実測（:3023）: `stack-runtime-map` 表示、
+  `stack-version-note-cloudflare-workers` = "Workers compatibility
+  date"、detail implementation 節に screen figure、
+  `/portfolio` の `data-variant` は feature/plate/series
+  （dev では全 media が url を持つため specimen 経路は未発火 —
+  url=null 環境での防御として実装）

@@ -1,10 +1,13 @@
-import { css } from '../../../styled-system/css';
+import { css, cx } from '../../../styled-system/css';
 import { Container } from '../../editorial/primitives/Container';
 import { EditorialIndex } from '../../editorial/primitives/EditorialIndex';
+import { listResetClassName } from '../../editorial/primitives/Flow';
 import { Grid, GridItem } from '../../editorial/primitives/Grid';
 import { PageSection } from '../../editorial/primitives/PageSection';
 import { eyebrowMonoXs, ledeSansLg, noteMonoSm } from '../../editorial/primitives/shared-styles';
 import { PinnedArtifact } from '../../editorial/workshop';
+import { PortfolioMediaFigure } from '../../portfolio/components/PortfolioMedia';
+import type { PortfolioMedia, PortfolioProject } from '../../portfolio/schema';
 import type { AboutPageData } from '../types';
 
 /**
@@ -44,8 +47,8 @@ import type { AboutPageData } from '../types';
 const NARRATIVE_ORDER = [
 	'identity',
 	'interests',
-	'skills',
 	'experience',
+	'skills',
 	'career',
 	'current',
 	'future',
@@ -141,7 +144,85 @@ const asideLabelClassName = css({
 	letterSpacing: '0.08em',
 });
 
-export function AboutHero({ identity }: { identity: AboutPageData['identity'] }) {
+/**
+ * The poster's proof rail (Issue #1266 design-fix) — the person is
+ * introduced, then the CONCRETE work is one glance away: the same
+ * experience covers the body section exhibits, pinned as small
+ * prints under the lead so the hero's person-image connects to
+ * what they actually build instead of ending at prose. Covers
+ * without a composed URL are skipped; a project with no usable
+ * cover contributes no slot rather than an empty frame.
+ */
+function WorkRail({ works }: { works: readonly PortfolioProject[] }) {
+	const rail: { project: PortfolioProject; cover: PortfolioMedia }[] = [];
+	for (const project of works) {
+		const cover = project.media.find((m) => m.isCover) ?? project.media[0] ?? null;
+		if (cover !== null && cover.url !== null) rail.push({ project, cover });
+		if (rail.length >= 4) break;
+	}
+	if (rail.length === 0) return null;
+	return (
+		<div className={css({ marginBlockStart: '8' })}>
+			<p className={eyebrowClassName}>Selected work</p>
+			<ul
+				className={cx(
+					listResetClassName,
+					css({
+						display: 'flex',
+						flexWrap: 'wrap',
+						gap: '4',
+						marginBlockStart: '3',
+					}),
+				)}
+			>
+				{rail.map(({ project, cover }, index) => (
+					<li key={project.id} className={css({ minWidth: '0' })}>
+						<a
+							href={`/portfolio/${project.slug}`}
+							aria-label={`${project.title} — /portfolio/${project.slug}`}
+							className={css({
+								display: 'flex',
+								flexDirection: 'column',
+								gap: '2',
+								width: { base: '7rem', sm: '8rem' },
+								textDecoration: 'none',
+								_focusVisible: {
+									outline: '2px solid {colors.border.focus}',
+									outlineOffset: '4px',
+									borderRadius: '6px',
+								},
+							})}
+						>
+							<PortfolioMediaFigure
+								media={cover}
+								loading={index === 0 ? 'eager' : 'lazy'}
+								frameAspectRatio="4 / 3"
+							/>
+							<span
+								className={css({
+									fontFamily: 'mono',
+									fontSize: 'xs',
+									letterSpacing: '0.04em',
+									color: 'text.muted',
+								})}
+							>
+								{project.title}
+							</span>
+						</a>
+					</li>
+				))}
+			</ul>
+		</div>
+	);
+}
+
+export function AboutHero({
+	identity,
+	works = [],
+}: {
+	identity: AboutPageData['identity'];
+	works?: readonly PortfolioProject[];
+}) {
 	const { firstName, lastName, nameJa } = identity;
 	const enName = firstName && lastName ? `${firstName} ${lastName}` : null;
 	return (
@@ -192,6 +273,11 @@ export function AboutHero({ identity }: { identity: AboutPageData['identity'] })
 								{identity.secondary}
 							</p>
 						) : null}
+						{/* Issue #1266 design-fix — the poster's proof
+						    rail: the person's concrete work, one glance
+						    under the lead, so the hero connects to the
+						    03 — Experience section below. */}
+						<WorkRail works={works} />
 					</GridItem>
 					<GridItem
 						span={{ base: 12, lg: 4 }}

@@ -19,7 +19,6 @@ import {
 	eyebrowMonoXsLoose,
 	noteMonoSm,
 	noteSansMd,
-	noteSansSm,
 	rowGap3,
 	rowWrapGap3,
 	sizeTitle,
@@ -27,7 +26,9 @@ import {
 } from '../../editorial/primitives/shared-styles';
 import { Corkboard, PinnedArtifact, WorkshopInk } from '../../editorial/workshop';
 import { workshopTextures } from '../../editorial/workshop/textures';
+import { PortfolioMediaFigure } from '../../portfolio/components/PortfolioMedia';
 import type { PortfolioProject } from '../../portfolio/schema';
+import { hasPeriodLabel, hasRecordedRole } from '../../portfolio/views';
 import type { CareerEntry } from '../career';
 import type { SkillEntry } from '../skills';
 import type { AboutPageData } from '../types';
@@ -131,12 +132,17 @@ export function AboutPage({ data, footerExtras }: AboutPageProps) {
 			{/* Issue #1340 — the entry is the page's own poster
 			    (`AboutHero`): the person IS the first view, not a
 			    shared text-block hero. */}
-			<AboutHero identity={identity} />
+			<AboutHero identity={identity} works={experience} />
 			<main id="about-main">
 				<IdentitySection identity={identity} />
 				<InterestsSection interests={interests} />
+				{/* Issue #1266 design-fix — the representative works now
+				    precede the toolchain inventory: the reader meets
+				    WHAT the person builds (with covers and roles)
+				    before the detailed skill ledger continues below at
+				    reduced density (the L review's /about finding). */}
+				<ExperienceSection projects={experience} skills={skills} />
 				<SkillsSection skills={skills} />
-				<ExperienceSection projects={experience} />
 				<CareerSection entries={careerHistory} />
 				<CurrentSection items={current} />
 				<FutureSection active={future.active} parked={future.parked} plans={careerPlans} />
@@ -329,7 +335,7 @@ function SkillsSection({ skills }: { skills: readonly SkillEntry[] }) {
 			<WorkshopInk>
 				<SectionHeading
 					id="about-section-skills"
-					eyebrow="03 — Skills"
+					eyebrow="04 — Skills"
 					title="技術 / Skills"
 					description="制作記録で裏付けられた技術だけを掲載。習熟度の数値化はしません。"
 					variant="spread"
@@ -345,12 +351,18 @@ function SkillsSection({ skills }: { skills: readonly SkillEntry[] }) {
 /* Experience section                                                         */
 /* -------------------------------------------------------------------------- */
 
-function ExperienceSection({ projects }: { projects: readonly PortfolioProject[] }) {
+function ExperienceSection({
+	projects,
+	skills,
+}: {
+	projects: readonly PortfolioProject[];
+	skills: readonly SkillEntry[];
+}) {
 	return (
 		<PageSection labelledBy="about-section-experience" separator tone="sunken">
 			<SectionHeading
 				id="about-section-experience"
-				eyebrow="04 — Experience"
+				eyebrow="03 — Experience"
 				title="経験 / Selected work"
 				description="公開作品の中から語り順で選んだ subset。canonical list は /portfolio 側。"
 				variant="spread"
@@ -377,7 +389,10 @@ function ExperienceSection({ projects }: { projects: readonly PortfolioProject[]
 						<Stack as="ol" gap="0" className={listResetClassName}>
 							{projects.map((project) => (
 								<li key={project.id}>
-									<ExperienceCard project={project} />
+									<ExperienceCard
+										project={project}
+										relatedSkills={relatedSkillsFor(project, skills)}
+									/>
 								</li>
 							))}
 						</Stack>
@@ -400,52 +415,165 @@ function ExperienceSection({ projects }: { projects: readonly PortfolioProject[]
 	);
 }
 
-function ExperienceCard({ project }: { project: PortfolioProject }) {
+/**
+ * The skills whose evidence names THIS project — the "related tech
+ * readable nearby" half of the design-fix contract. Matching is on
+ * the evidence href (`/portfolio/<slug>`), the same internal route
+ * the skills ledger links to; a skill demonstrated elsewhere does
+ * not appear here even when it shares a context group.
+ */
+function relatedSkillsFor(
+	project: PortfolioProject,
+	skills: readonly SkillEntry[],
+): readonly SkillEntry[] {
+	const href = `/portfolio/${project.slug}`;
+	return skills.filter((skill) => skill.evidence.some((evidence) => evidence.href === href));
+}
+
+function ExperienceCard({
+	project,
+	relatedSkills,
+}: {
+	project: PortfolioProject;
+	relatedSkills: readonly SkillEntry[];
+}) {
 	const type = project.facets[0]
 		? (FACET_LABEL[project.facets[0]] ?? project.facets[0])
 		: 'Project';
+	// The representative work's own cover — the artifact the reader
+	// should recognise BEFORE reading the copy (design-fix). A media
+	// row without a composed URL (unbound media domain) is treated
+	// as absent: the card then falls back to a title+description
+	// composition rather than an empty frame (same rule the
+	// portfolio exhibition band now applies).
+	const cover = project.media.find((m) => m.isCover) ?? project.media[0] ?? null;
+	const hasCover = cover !== null && cover.url !== null;
+	const showRole = hasRecordedRole(project);
+	const showPeriod = hasPeriodLabel(project);
 	return (
 		<article
 			className={css({
-				display: 'flex',
-				flexDirection: 'column',
-				gap: '3',
-				paddingBlock: '6',
+				display: 'grid',
+				gridTemplateColumns: {
+					base: '1fr',
+					lg: hasCover ? 'minmax(0, 5fr) minmax(0, 7fr)' : '1fr',
+				},
+				gap: '6',
+				paddingBlock: '8',
 				borderBlockStartWidth: '1px',
 				borderBlockStartColor: 'border.subtle',
 				borderBlockStartStyle: 'solid',
 			})}
 		>
-			<header className={css(rowWrapGap3)}>
-				<span aria-hidden="true" className={css(eyebrowMonoXsLoose)}>
-					{type}
-				</span>
-				{project.periodLabel ? (
-					<span
+			{hasCover && cover ? (
+				<a
+					href={`/portfolio/${project.slug}`}
+					aria-label={`${project.title} の case study`}
+					className={css({
+						display: 'block',
+						minWidth: '0',
+						alignSelf: 'start',
+						textDecoration: 'none',
+						_focusVisible: {
+							outline: '2px solid {colors.border.focus}',
+							outlineOffset: '4px',
+							borderRadius: '6px',
+						},
+					})}
+				>
+					<PortfolioMediaFigure media={cover} loading="lazy" frameAspectRatio="16 / 9" />
+				</a>
+			) : null}
+			<div
+				className={css({
+					display: 'flex',
+					flexDirection: 'column',
+					gap: '3',
+					minWidth: '0',
+				})}
+			>
+				<header className={css(rowWrapGap3)}>
+					<span aria-hidden="true" className={css(eyebrowMonoXsLoose)}>
+						{type}
+					</span>
+					{showPeriod && project.periodLabel ? (
+						<span
+							className={css({
+								fontFamily: 'mono',
+								fontSize: 'xs',
+								letterSpacing: '0.04em',
+								color: 'text.muted',
+							})}
+						>
+							{project.periodLabel}
+						</span>
+					) : null}
+				</header>
+				<h3 className={cardTitleClassName}>
+					<a href={`/portfolio/${project.slug}`} className={cardTitleLinkClassName}>
+						{project.title}
+					</a>
+				</h3>
+				{/* The role leads the copy: "what the person DID on this
+				    work" is the fact the section exists to prove, so it
+				    sits above the summary at body weight, not buried
+				    in a note line. */}
+				{showRole && project.role ? (
+					<p
+						lang="ja"
 						className={css({
+							margin: '0',
+							fontFamily: 'sans',
+							fontSize: 'md',
+							fontWeight: '600',
+							lineHeight: '1.5',
+							color: 'text.default',
+						})}
+					>
+						役割 — {project.role}
+					</p>
+				) : null}
+				<p lang="ja" className={css(noteSansMd)}>
+					{project.summary}
+				</p>
+				{relatedSkills.length > 0 ? (
+					<p
+						className={css({
+							margin: '0',
+							display: 'flex',
+							flexWrap: 'wrap',
+							alignItems: 'baseline',
+							gap: '2',
 							fontFamily: 'mono',
 							fontSize: 'xs',
 							letterSpacing: '0.04em',
 							color: 'text.muted',
 						})}
 					>
-						{project.periodLabel}
-					</span>
+						<span aria-hidden="true">tech →</span>
+						{relatedSkills.slice(0, 8).map((skill, index) => (
+							<span key={skill.id}>
+								{index > 0 ? <span aria-hidden="true"> · </span> : null}
+								<a
+									href="#about-section-skills"
+									className={css({
+										color: 'text.accent',
+										textDecoration: 'underline',
+										textUnderlineOffset: '0.18em',
+										textDecorationThickness: '1px',
+										_focusVisible: {
+											outline: '2px solid {colors.border.focus}',
+											outlineOffset: '2px',
+										},
+									})}
+								>
+									{skill.name}
+								</a>
+							</span>
+						))}
+					</p>
 				) : null}
-			</header>
-			<h3 className={cardTitleClassName}>
-				<a href={`/portfolio/${project.slug}`} className={cardTitleLinkClassName}>
-					{project.title}
-				</a>
-			</h3>
-			<p lang="ja" className={css(noteSansMd)}>
-				{project.summary}
-			</p>
-			{project.role ? (
-				<p lang="ja" className={css(noteSansSm)}>
-					役割: {project.role}
-				</p>
-			) : null}
+			</div>
 		</article>
 	);
 }

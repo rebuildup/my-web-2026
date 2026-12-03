@@ -98,6 +98,14 @@ export interface StackItem {
 	/** Why it was adopted / the design intent behind the choice. */
 	readonly reason: string;
 	readonly version: StackVersionRef;
+	/**
+	 * Optional qualifier printed beside the resolved version badge
+	 * (Issue #1266 design-fix). Needed when the resolved label is not
+	 * self-describing — `cloudflare-workers@2026-09-07` resolves to a
+	 * bare ISO date that reads as a version until the note names it
+	 * the Workers compatibility date.
+	 */
+	readonly versionNote?: string;
 	/** Optional runtime-resolved settings table (see {@link StackFactRef}). */
 	readonly facts?: StackFactRef;
 	/** Optional committed code samples (before/after, proposals). */
@@ -253,6 +261,10 @@ export const STACK_SECTIONS: readonly StackSection[] = [
 				reason:
 					'個人プラットフォームを 1 つの deployment 単位で運用するため。サーバー管理を持たず、バインディング宣言だけでデータ層を構成できる点が採用理由です。',
 				version: { kind: 'profile', key: 'runtime' },
+				// `quality/profile.yaml` pins `cloudflare-workers@<date>` —
+				// the resolved badge is a compatibility DATE, not a
+				// semver, so the row names what the date means.
+				versionNote: 'Workers compatibility date',
 				// Issue #1320 — the my-web-2026 case study names this
 				// technology in its 技術構成, so the stack entry links
 				// into the narrative that documents the choice.

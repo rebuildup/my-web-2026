@@ -77,7 +77,10 @@ const linkRowClassName = /* @__PURE__ */ css({
 	flexWrap: 'wrap',
 	alignItems: 'center',
 	gap: '6',
-	marginBlockStart: '5',
+	// `auto` (not a fixed step) pushes the row to the card's foot
+	// once the stack above it claims `flex: 1` — see FocusCard.
+	marginBlockStart: 'auto',
+	paddingBlockStart: '5',
 });
 
 const mediaLinkClassName = /* @__PURE__ */ css({
@@ -230,7 +233,10 @@ function FocusCard({
 	return (
 		<li data-testid="now-focus-item" data-project-id={record.id} className={cardClassName}>
 			<FocusMedia item={item} eager={index === 0} />
-			<Stack gap="3" className={css({ minWidth: '0' })}>
+			{/* `flex: 1` lets the copy stack claim the card's remaining
+			    height so the pinned link row below lands on the same
+			    baseline across sibling cards. */}
+			<Stack gap="3" className={css({ minWidth: '0', flex: '1' })}>
 				<div>
 					{levelLabel ? (
 						<span data-testid="now-focus-level" className={levelTagClassName}>
@@ -243,6 +249,11 @@ function FocusCard({
 					{record.statusJa}
 				</p>
 				<FocusFacts record={record} today={today} />
+				{/* Issue #1266 design-fix — the link row pins to the
+				    card's foot (`margin-block-start: auto` inside the
+				    flex-1 stack) so two focus items line up row for
+				    row: media, name, explanation, update facts, links —
+				    the comparison the cork wall is for. */}
 				<div className={linkRowClassName}>
 					{record.link ? (
 						<TextLink href={record.link.href} variant="standalone">
@@ -264,15 +275,22 @@ function FocusCard({
 
 export function NowFocusGrid({ items, today }: NowFocusProps) {
 	if (items.length === 0) return null;
+	const shown = items.slice(0, NOW_FOCUS_LIMIT);
+	// Issue #1266 design-fix — the roster's column count follows the
+	// selection's size: two focus items sit side-by-side at equal
+	// measure (the comparability the review asked for) instead of
+	// leaving a dead third track; three keep the 3-up shelf.
+	const columns = (shown.length <= 1 ? 1 : shown.length === 2 ? 2 : 3) as 1 | 2 | 3;
 	return (
 		<Grid
 			as="ul"
-			columns={3}
+			columns={columns}
 			gap="6"
+			equalRows
 			data-testid="now-focus-grid"
 			className={cx(listResetClassName, css({ margin: '0', padding: '0' }))}
 		>
-			{items.slice(0, NOW_FOCUS_LIMIT).map((item, index) => (
+			{shown.map((item, index) => (
 				<FocusCard key={item.record.id} item={item} today={today} index={index} />
 			))}
 			{/* C-8 — the rendered set is bounded by the focus limit. */}

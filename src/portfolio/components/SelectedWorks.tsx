@@ -6,9 +6,9 @@ import { StateMark } from '../../editorial/primitives/StateMark';
 import { cardTitleClassName } from '../../editorial/primitives/card-title';
 import { ARROW_FORWARD_PATH } from '../../editorial/primitives/material-symbol-paths';
 import { focusRing, vStackGap3Plain } from '../../editorial/primitives/shared-styles';
+import { PinnedArtifact } from '../../editorial/workshop';
 import type { PortfolioProject } from '../schema';
 import { FACET_LABEL } from '../vocabulary';
-import { MediaPlaceholder } from './MediaPlaceholder';
 import { PortfolioMediaFigure } from './PortfolioMedia';
 
 /**
@@ -124,8 +124,20 @@ function wallSpans(items: readonly { series: boolean }[]): readonly number[] {
 	return spans;
 }
 
+/**
+ * Media rows that can actually paint — `url === null` means the
+ * loader could not compose a public URL (unbound media domain),
+ * and the exhibition treats that row as ABSENT rather than as a
+ * grey frame (Issue #1266 design-fix: the Selected works 08–10
+ * empty-frame defect).
+ */
+function usableMedia(project: PortfolioProject) {
+	return project.media.filter((m) => m.url !== null);
+}
+
 function coverOf(project: PortfolioProject) {
-	return project.media.find((m) => m.isCover) ?? project.media[0] ?? null;
+	const usable = usableMedia(project);
+	return usable.find((m) => m.isCover) ?? usable[0] ?? null;
 }
 
 /**
@@ -133,13 +145,17 @@ function coverOf(project: PortfolioProject) {
  * exhibition hangs BESIDE the cover. `isSeries` reads this count:
  * a work with a real gallery gets the diptych cell, a work with
  * only a cover stays a single plate (Epic #1266 exhibition pass).
+ * Rows without a composed URL are excluded for the same reason as
+ * `coverOf` — an unrenderable frame is not material.
  */
 function extrasOf(project: PortfolioProject, limit = 3) {
-	return project.media.filter((m) => !m.isCover).slice(0, limit);
+	return usableMedia(project)
+		.filter((m) => !m.isCover)
+		.slice(0, limit);
 }
 
 function isSeriesWork(project: PortfolioProject): boolean {
-	return project.media.length >= 3;
+	return usableMedia(project).length >= 3;
 }
 
 /**
@@ -195,7 +211,9 @@ function WorkMedia({
 	eager: boolean;
 }) {
 	const cover = coverOf(project);
-	if (!cover) return <MediaPlaceholder ratio={ratio} label="media 未整備" />;
+	// `null`, not a placeholder frame: the caller renders the
+	// title+description specimen plate instead (design-fix).
+	if (!cover) return null;
 	return (
 		<PortfolioMediaFigure
 			media={cover}
@@ -215,7 +233,7 @@ function WorkMedia({
 function FeatureMedia({ project }: { project: PortfolioProject }) {
 	const cover = coverOf(project);
 	const extras = extrasOf(project, 3);
-	if (!cover) return <MediaPlaceholder ratio={FEATURE_RATIO} label="media 未整備" />;
+	if (!cover) return null;
 	return (
 		<Stack gap="3">
 			<PortfolioMediaFigure media={cover} loading="eager" frameAspectRatio={FEATURE_RATIO} />
@@ -246,7 +264,7 @@ function FeatureMedia({ project }: { project: PortfolioProject }) {
 function SeriesMedia({ project }: { project: PortfolioProject }) {
 	const cover = coverOf(project);
 	const extra = extrasOf(project, 1)[0];
-	if (!cover) return <MediaPlaceholder ratio="4 / 3" label="media 未整備" />;
+	if (!cover) return null;
 	if (!extra) return <WorkMedia project={project} ratio="4 / 3" eager={false} />;
 	return (
 		<Cluster gap="3">
@@ -324,6 +342,54 @@ function WorkMeta({ project }: { project: PortfolioProject }) {
 	);
 }
 
+/**
+ * Specimen plate — the imageless work's composition (Issue #1266
+ * design-fix). A work with no publishable cover keeps its exhibition
+ * slot as a pinned paper label carrying the SAME copy the media
+ * cells hang under their frame: eyebrow, title, provenance, summary,
+ * case-study link. The selection is editorial, so the slot stays —
+ * but it is typography on the bench, never an empty grey frame.
+ */
+function SpecimenPlate({
+	project,
+	index,
+	headingLevel = 'h3',
+	clamp,
+}: {
+	project: PortfolioProject;
+	index: number;
+	headingLevel?: 'h2' | 'h3';
+	clamp?: '2' | '3';
+}) {
+	const Heading = headingLevel;
+	return (
+		<PinnedArtifact fastener="pin" tone="paper" tilt={-0.9}>
+			<Stack gap="3" className={css({ minWidth: '0' })}>
+				<WorkEyebrow index={index} project={project} />
+				<Heading
+					className={css({
+						margin: '0',
+						fontFamily: 'heading',
+						fontSize: { base: 'xl', lg: '2xl' },
+						fontWeight: '700',
+						lineHeight: '1.25',
+						letterSpacing: '-0.01em',
+						color: 'text.default',
+						textWrap: 'balance',
+					})}
+				>
+					<a href={`/portfolio/${project.slug}`} className={workTitleLinkClassName}>
+						{project.title}
+					</a>
+				</Heading>
+				<WorkMeta project={project} />
+				<Summary text={project.summary} clamp={clamp} />
+				<CaseStudyLink slug={project.slug} />
+			</Stack>
+		</PinnedArtifact>
+	);
+}
+
 function CaseStudyLink({ slug }: { slug: string }) {
 	return (
 		<a
@@ -373,6 +439,11 @@ export function SelectedWorks({ works, headingLevel = 'h3' }: SelectedWorksProps
 	if (works.length === 0) return null;
 	const Heading = headingLevel;
 	const [feature, ...rest] = works;
+	// Issue #1266 design-fix — a feature work with no publishable
+	// cover keeps its slot as the specimen plate (title +
+	// description on pinned paper) instead of an empty media
+	// column beside dead space.
+	const featureHasMedia = coverOf(feature) !== null;
 	return (
 		<Stack as="ol" gap="0" data-testid="selected-works" className={listResetClassName}>
 			{/* Feature — the work the selection leads with. Media takes
@@ -381,51 +452,55 @@ export function SelectedWorks({ works, headingLevel = 'h3' }: SelectedWorksProps
 			<li
 				data-testid="selected-work"
 				data-slug={feature.slug}
-				data-variant="feature"
+				data-variant={featureHasMedia ? 'feature' : 'feature-specimen'}
 				className={css({ paddingBlock: '10' })}
 			>
-				<Grid template="12" gap="6" columnGap={{ base: '4', lg: '10' }}>
-					<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
-						<FeatureMedia project={feature} />
-					</GridItem>
-					<GridItem
-						span={{ base: 12, lg: 4 }}
-						start={{ base: 1, lg: 9 }}
-						className={css({
-							minWidth: '0',
-							display: 'flex',
-							flexDirection: 'column',
-							gap: '3',
-							// Anchored to the bottom rail: the copy block sits
-							// low against the media's baseline instead of
-							// floating mid-height — the offset is the
-							// editorial gesture that keeps the feature from
-							// reading as a two-column form.
-							alignSelf: 'end',
-						})}
-					>
-						<WorkEyebrow index={0} project={feature} />
-						<Heading
+				{featureHasMedia ? (
+					<Grid template="12" gap="6" columnGap={{ base: '4', lg: '10' }}>
+						<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
+							<FeatureMedia project={feature} />
+						</GridItem>
+						<GridItem
+							span={{ base: 12, lg: 4 }}
+							start={{ base: 1, lg: 9 }}
 							className={css({
-								margin: '0',
-								fontFamily: 'heading',
-								fontSize: { base: '2xl', lg: '3xl' },
-								fontWeight: '700',
-								lineHeight: '1.2',
-								letterSpacing: '-0.015em',
-								color: 'text.default',
-								textWrap: 'balance',
+								minWidth: '0',
+								display: 'flex',
+								flexDirection: 'column',
+								gap: '3',
+								// Anchored to the bottom rail: the copy block sits
+								// low against the media's baseline instead of
+								// floating mid-height — the offset is the
+								// editorial gesture that keeps the feature from
+								// reading as a two-column form.
+								alignSelf: 'end',
 							})}
 						>
-							<a href={`/portfolio/${feature.slug}`} className={workTitleLinkClassName}>
-								{feature.title}
-							</a>
-						</Heading>
-						<WorkMeta project={feature} />
-						<Summary text={feature.summary} />
-						<CaseStudyLink slug={feature.slug} />
-					</GridItem>
-				</Grid>
+							<WorkEyebrow index={0} project={feature} />
+							<Heading
+								className={css({
+									margin: '0',
+									fontFamily: 'heading',
+									fontSize: { base: '2xl', lg: '3xl' },
+									fontWeight: '700',
+									lineHeight: '1.2',
+									letterSpacing: '-0.015em',
+									color: 'text.default',
+									textWrap: 'balance',
+								})}
+							>
+								<a href={`/portfolio/${feature.slug}`} className={workTitleLinkClassName}>
+									{feature.title}
+								</a>
+							</Heading>
+							<WorkMeta project={feature} />
+							<Summary text={feature.summary} />
+							<CaseStudyLink slug={feature.slug} />
+						</GridItem>
+					</Grid>
+				) : (
+					<SpecimenPlate project={feature} index={0} headingLevel={headingLevel} />
+				)}
 			</li>
 			{rest.length > 0 ? (
 				<li data-testid="selected-works-wall" className={css({ paddingBlock: '10' })}>
@@ -460,27 +535,38 @@ export function SelectedWorks({ works, headingLevel = 'h3' }: SelectedWorksProps
 										start={{ base: 1, lg: start }}
 										data-testid="selected-work"
 										data-slug={project.slug}
-										data-variant={series ? 'series' : 'plate'}
+										data-variant={
+											coverOf(project) === null ? 'specimen' : series ? 'series' : 'plate'
+										}
 										className={cx(css({ minWidth: '0' }), css(vStackGap3Plain))}
 									>
-										{series ? (
-											<SeriesMedia project={project} />
+										{coverOf(project) === null ? (
+											// Imageless work — the specimen plate carries the
+											// whole entry; no grey frame, no orphaned copy
+											// under an empty region (Issue #1266 design-fix).
+											<SpecimenPlate project={project} index={i + 1} clamp="2" />
 										) : (
-											<WorkMedia
-												project={project}
-												ratio={WALL_RATIOS[i % WALL_RATIOS.length]}
-												eager={false}
-											/>
+											<>
+												{series ? (
+													<SeriesMedia project={project} />
+												) : (
+													<WorkMedia
+														project={project}
+														ratio={WALL_RATIOS[i % WALL_RATIOS.length]}
+														eager={false}
+													/>
+												)}
+												<WorkEyebrow index={i + 1} project={project} />
+												<Heading className={cx(cardTitleClassName, css({ textWrap: 'balance' }))}>
+													<a href={`/portfolio/${project.slug}`} className={workTitleLinkClassName}>
+														{project.title}
+													</a>
+												</Heading>
+												<WorkMeta project={project} />
+												<Summary text={project.summary} clamp="2" />
+												<CaseStudyLink slug={project.slug} />
+											</>
 										)}
-										<WorkEyebrow index={i + 1} project={project} />
-										<Heading className={cx(cardTitleClassName, css({ textWrap: 'balance' }))}>
-											<a href={`/portfolio/${project.slug}`} className={workTitleLinkClassName}>
-												{project.title}
-											</a>
-										</Heading>
-										<WorkMeta project={project} />
-										<Summary text={project.summary} clamp="2" />
-										<CaseStudyLink slug={project.slug} />
 									</GridItem>
 								);
 							});

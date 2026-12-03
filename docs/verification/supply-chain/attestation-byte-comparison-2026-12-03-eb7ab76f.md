@@ -39,6 +39,18 @@ v0.21.0 候補 `30528d3a`（635 file(s), 49,144,442 byte(s), aggregate
 smoke 分類子拡張）による shipped bytes の差分として期待どおり。
 lockfile digest は不変（依存関係の変更なし）。secrets scan は clean。
 
+## Re-freeze on evidence head 7be4cbcb
+
+Phase A 記録 commit（`7be4cbcb`、docs のみ）を含む release head で
+再度 freeze run を実行し、byte 同一性を確認した。
+
+- Freeze run: [47015267262](https://github.com/rebuildup/my-web-2026/actions/runs/47015267262)
+  （`workflow_dispatch` on `release-0-21-1`、conclusion **success**）
+- `artifact:attestation:check` / `artifact:bytes:check`: **PASS**
+- aggregate `sha256:22059894900822eef5e7ac16cb71805d5565e17134948d6c90010f5e538cdeb0`
+  —— `eb7ab76f` と **byte 同一**（635 files / 49,150,109 bytes）。
+  証跡 docs の追加は shipped bytes に影響しないことが実測で確認できた。
+
 ## Scope note
 
 The attested scope is the GitHub Actions production Build Output;

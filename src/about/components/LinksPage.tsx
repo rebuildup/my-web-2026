@@ -1,4 +1,3 @@
-import { Fragment } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { Container } from '../../editorial/primitives/Container';
 import { EditorialIndex } from '../../editorial/primitives/EditorialIndex';
@@ -16,7 +15,14 @@ import {
 	SPORTS_ESPORTS_PATH,
 } from '../../editorial/primitives/material-symbol-paths';
 import { focusRing } from '../../editorial/primitives/shared-styles';
-import { CueTag, LeaderCountdown, MarqueeWord, SceneBreak } from '../../editorial/screening';
+import {
+	ArchivalStamp,
+	CueTag,
+	LeaderCountdown,
+	MarqueeWord,
+	PerforationRails,
+	TimecodeChip,
+} from '../../editorial/screening';
 import { ABOUT_LINK_GROUPS, type AboutLinkGroup } from '../links';
 
 /**
@@ -84,6 +90,19 @@ export function LinksPage({ groups }: LinksPageProps) {
 	   cannot land on the group the index named. One map, shared
 	   by both compositions. */
 	const groupNumbers = new Map(visibleGroups.map((group, index) => [group.id, index + 1]));
+	/* Issue #1266 round-14 (g03) — the external list is ONE
+	   programme cut into reels: each reel numbers its rows
+	   continuously across the section so a reader landing
+	   mid-list can see both the reel they are in and how far
+	   the programme has run. `entryStart` is the running count
+	   of external entries before this group. */
+	const externalEntryTotal = indexGroups.reduce((sum, group) => sum + group.links.length, 0);
+	const reelEntryStarts = new Map<string, number>();
+	let runningEntries = 0;
+	for (const group of indexGroups) {
+		reelEntryStarts.set(group.id, runningEntries);
+		runningEntries += group.links.length;
+	}
 	return (
 		<>
 			<SkipLink />
@@ -133,45 +152,33 @@ export function LinksPage({ groups }: LinksPageProps) {
 									titleEn="Accounts, development & more"
 									description="公開している外部アカウントと開発・ゲームの足跡。行は参照用の索引で、サイト内の主要な行き先は上の入口にあります。"
 								/>
-								{/* Issue #1266 round-3 (g03) — the external
+								{/* Issue #1266 round-3/14 (g03) — the external
 								    groups ARE the page's structure now: each
-								    group is one band — its heading holds the
-								    left rail, its link rows the right. Round-5
-								    (g03) differentiates the bands themselves:
-								    heading size, inline start and the air
-								    above each group all differ, so the three
-								    entrances are findable before any label
+								    group is one programme reel — a film-strip
+								    segment whose header (ordinal · bilingual
+								    label · count · entry range) announces the
+								    section at programme-guide scale, so the
+								    three reels are findable before any row
 								    is read. */}
 								<Stack gap="0" className={css({ marginBlockStart: '8' })}>
 									{indexGroups.map((group, groupIndex) => (
-										<Fragment key={group.id}>
-											{/* Issue #1266 design-fix round 5 (g03) —
-											    each group changeover is a scene
-											    turn: a band marks where one
-											    destination shelf ends and the
-											    next begins, so アカウント /
-											    開発 / ゲーム read as three
-											    programmes, not one ruled list. */}
-											{groupIndex > 0 ? (
-												<SceneBreak
-													scene={groupIndex + 2}
-													label={group.labelEn}
-													timecodeSeed={70 + groupIndex}
-												/>
-											) : null}
-											{/* Issue #1266 round-11/12 (g03) — every
-											    external group is ONE index band
-											    whose heading is the hero index's
-											    own row type (ordinal · label ·
-											    count) at h3 strength, so the
-											    heading can never drift away from
-											    the list it names (the round-10
-											    `end` variant stranded
-											    「ゲーム・その他」 on the right
-											    edge while its three rows began
-											    on the left). */}
-											<IndexGroupSection group={group} number={groupNumbers.get(group.id) ?? 0} />
-										</Fragment>
+										/* Issue #1266 round-14 (g03) — NO black
+										   intermission bands between reels: the
+										   boundary is whitespace plus the reel
+										   header's own scale (large ordinal,
+										   bilingual label, count, entry range),
+										   and each reel is wrapped in
+										   perforation rails so the strip itself
+										   marks the changeover. */
+										<IndexGroupSection
+											key={group.id}
+											group={group}
+											number={groupNumbers.get(group.id) ?? 0}
+											reelIndex={groupIndex}
+											reelCount={indexGroups.length}
+											entryStart={reelEntryStarts.get(group.id) ?? 0}
+											entryTotal={externalEntryTotal}
+										/>
 									))}
 								</Stack>
 							</PageSection>
@@ -400,93 +407,179 @@ function EntranceGroup({ group, number }: { group: AboutLinkGroup; number: numbe
 }
 
 /**
- * One external group as a directory BAND (Issue #1266, g03 —
+ * The programme-board wording each external reel carries — the
+ * section-specific ornament the round-14 review asked for. A real
+ * programme lists a FEATURE, a SUPPORTING reel and a SHORTS block;
+ * the stamp names which one this group is, so the three sections
+ * differ before any label is read. Unknown groups get no stamp —
+ * the reel header still works without it.
+ */
+const GROUP_REEL_STAMP: Readonly<Record<string, string>> = {
+	accounts: 'Feature',
+	development: 'Supporting',
+	games: 'Shorts',
+};
+
+const pad2 = (value: number) => String(value).padStart(2, '0');
+
+/**
+ * One external group as a programme REEL (Issue #1266, g03 —
  * grammar history below).
  *
- * Round-12 (g03) settles the grammar the earlier rounds circled:
- * the external list is an INDEX you pull like a programme, so the
- * hero's group index and every body band now speak ONE heading
- * type — the `EditorialIndex` row anatomy (ordinal · label ·
- * count) set at h3 strength. A reader who lands mid-list on
- * `#links-group-accounts` sees the same `02 — アカウント / Accounts
- * · N 件` shape the hero index printed, so the section announces
- * itself before any row is read. Each band also carries a top
- * hairline and a full beat of air, so heading strength, whitespace
- * and the divider all mark the changeover — while the rows
- * themselves stay the dense three-column directory
- * `ExternalAccountIndex` renders.
+ * Round-14 (g03) makes the directory itself the programme board:
+ * each group is a film-strip segment (`PerforationRails` top and
+ * bottom) whose header is set at programme-guide scale — a large
+ * display ordinal, the bilingual label as the reel's title, the
+ * group's own icon, a mono meta line naming the reel's place in
+ * the programme (`REEL 02 OF 03 — ENTRIES 10–18 / 18`) with its
+ * section stamp and timecode, and the `N 件` count held at the
+ * header's right edge in the same position the hero's group index
+ * puts it. Whitespace (`paddingBlock`) plus that header strength —
+ * NOT the retired black intermission bands — mark each act break.
+ * The rows stay the dense directory `ExternalAccountIndex`
+ * renders, now numbered continuously so "how many remain" is
+ * readable at a glance.
  */
 function IndexGroupSection({
 	group,
 	number,
+	reelIndex,
+	reelCount,
+	entryStart,
+	entryTotal,
 }: {
 	group: AboutLinkGroup;
 	number: number;
+	reelIndex: number;
+	reelCount: number;
+	entryStart: number;
+	entryTotal: number;
 }) {
 	const icon = GROUP_ICONS[group.id] ?? FALLBACK_GROUP_ICON;
+	const stamp = GROUP_REEL_STAMP[group.id];
+	const entryEnd = entryStart + group.links.length;
 	return (
 		<div
 			id={`links-group-${group.id}`}
 			className={css({
-				paddingBlock: '10',
-				borderBlockStartWidth: '1px',
-				borderBlockStartStyle: 'solid',
-				borderBlockStartColor: 'border.subtle',
+				paddingBlock: '12',
 				minWidth: '0',
 			})}
 		>
-			{/* The category line IS the hero index's row type —
-			    ordinal · label · count — scaled up to heading
-			    strength. The count uses the index's own `N 件`
-			    phrasing so the two surfaces can never drift. */}
-			<h3
-				className={css({
-					display: 'flex',
-					alignItems: 'baseline',
-					flexWrap: 'wrap',
-					gap: '3',
-					margin: '0',
-					marginBlockEnd: '5',
-					fontFamily: 'sans',
-					fontSize: { base: 'xl', lg: '2xl' },
-					fontWeight: '700',
-					lineHeight: '1.15',
-					letterSpacing: '-0.01em',
-					color: 'text.default',
-				})}
-			>
-				<span
-					aria-hidden="true"
+			<PerforationRails>
+				<header
 					className={css({
-						fontFamily: 'mono',
-						fontSize: { base: 'sm', lg: 'md' },
-						fontWeight: '600',
-						fontVariantNumeric: 'tabular-nums',
-						color: 'text.muted',
+						display: 'flex',
+						alignItems: 'flex-end',
+						justifyContent: 'space-between',
+						flexWrap: 'wrap',
+						gap: '6',
+						marginBlockEnd: '6',
 					})}
 				>
-					{String(number).padStart(2, '0')}
-				</span>
-				<MaterialSymbol d={icon} size={22} />
-				<span lang="ja">{group.label}</span>
-				<span lang="en" className={css({ fontWeight: '500', color: 'text.muted' })}>
-					{' '}
-					/ {group.labelEn}
-				</span>
-				<span
-					className={css({
-						marginInlineStart: 'auto',
-						fontFamily: 'mono',
-						fontSize: 'xs',
-						fontVariantNumeric: 'tabular-nums',
-						letterSpacing: '0.08em',
-						color: 'text.muted',
-					})}
-				>
-					{group.links.length} 件
-				</span>
-			</h3>
-			<ExternalAccountIndex group={group} />
+					<div
+						className={css({
+							display: 'flex',
+							alignItems: 'baseline',
+							gap: '4',
+							minWidth: '0',
+						})}
+					>
+						{/* The ordinal is the hero index's own number at
+						    display scale — `02`, `03`, `04` — so a reader
+						    landing on `#links-group-accounts` sees the
+						    same ordinal the index printed. */}
+						<span
+							aria-hidden="true"
+							className={css({
+								fontFamily: 'heading',
+								fontSize: { base: '5xl', lg: '7xl' },
+								fontWeight: '800',
+								lineHeight: '0.85',
+								letterSpacing: '-0.03em',
+								fontVariantNumeric: 'tabular-nums',
+								color: 'text.muted',
+								flexShrink: '0',
+							})}
+						>
+							{pad2(number)}
+						</span>
+						<div className={css({ minWidth: '0' })}>
+							<h3
+								className={css({
+									margin: '0',
+									fontFamily: 'heading',
+									fontSize: { base: '2xl', lg: '4xl' },
+									fontWeight: '800',
+									lineHeight: '1.08',
+									letterSpacing: '-0.02em',
+									color: 'text.default',
+								})}
+							>
+								<span lang="ja">{group.label}</span>
+								<span
+									lang="en"
+									className={css({
+										fontSize: '0.55em',
+										fontWeight: '500',
+										color: 'text.muted',
+									})}
+								>
+									{' '}
+									/ {group.labelEn}
+								</span>
+							</h3>
+							{/* The programme meta line: which reel this is,
+							    which entries it runs, the section stamp and
+							    the reel's timecode — all mono fine print. */}
+							<p
+								className={css({
+									display: 'flex',
+									alignItems: 'center',
+									flexWrap: 'wrap',
+									gap: '3',
+									margin: '0',
+									marginBlockStart: '2',
+									fontFamily: 'mono',
+									fontSize: 'xs',
+									fontWeight: '500',
+									letterSpacing: '0.14em',
+									textTransform: 'uppercase',
+									color: 'text.muted',
+								})}
+							>
+								<MaterialSymbol d={icon} size={14} />
+								<span>
+									REEL {pad2(reelIndex + 1)} OF {pad2(reelCount)} — ENTRIES {pad2(entryStart + 1)}–
+									{pad2(entryEnd)} / {pad2(entryTotal)}
+								</span>
+								{stamp ? <ArchivalStamp>{stamp}</ArchivalStamp> : null}
+								<TimecodeChip seed={70 + reelIndex} />
+							</p>
+						</div>
+					</div>
+					{/* The count sits at the header's right edge — the
+					    same ordinal · label · count position the hero's
+					    group index prints, in the index's own `N 件`
+					    phrasing so the two surfaces cannot drift. */}
+					<p
+						className={css({
+							margin: '0',
+							paddingBlockEnd: '1',
+							fontFamily: 'mono',
+							fontSize: { base: 'sm', lg: 'md' },
+							fontWeight: '600',
+							letterSpacing: '0.08em',
+							fontVariantNumeric: 'tabular-nums',
+							color: 'text.default',
+							whiteSpace: 'nowrap',
+						})}
+					>
+						{group.links.length} 件
+					</p>
+				</header>
+				<ExternalAccountIndex group={group} entryStart={entryStart} shorts={group.id === 'games'} />
+			</PerforationRails>
 		</div>
 	);
 }
@@ -498,19 +591,41 @@ function IndexGroupSection({
  * service, one for the account and one for the destination host
  * instead of re-parsing a proportional line per row. The full URL
  * stays in the href; what the eye reads is "who / where", not
- * "how". One density for every group (round-9): the directory is
- * a reference index, not a poster.
+ * "how". Round-14 (g03) adds the programme-board details: every
+ * row leads with its continuous entry number (`entryStart` +
+ * position), so the three reels read as one schedule (`01`–`18`),
+ * and the SHORTS reel (`games`) sets its few entries side by side
+ * in three columns — the way a programme gives a shorts block its
+ * own spread instead of another page of fine print.
  */
-function ExternalAccountIndex({ group }: { group: AboutLinkGroup }) {
+function ExternalAccountIndex({
+	group,
+	entryStart,
+	shorts = false,
+}: {
+	group: AboutLinkGroup;
+	entryStart: number;
+	shorts?: boolean;
+}) {
 	return (
 		<ul
 			data-testid={`links-group-${group.id}`}
 			className={cx(
 				listResetClassName,
 				css({ borderBlockEnd: '1px solid {colors.border.subtle}' }),
+				// The SHORTS reel spreads its entries across three
+				// columns at `lg`; every other reel keeps the single
+				// full-width column.
+				shorts
+					? css({
+							display: 'grid',
+							gridTemplateColumns: { base: '1fr', lg: 'repeat(3, minmax(0, 1fr))' },
+							columnGap: '6',
+						})
+					: undefined,
 			)}
 		>
-			{group.links.map((link) => {
+			{group.links.map((link, linkIndex) => {
 				const host = linkHost(link.url);
 				return (
 					<li
@@ -525,10 +640,15 @@ function ExternalAccountIndex({ group }: { group: AboutLinkGroup }) {
 							{...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
 							className={css({
 								display: 'grid',
-								gridTemplateColumns: {
-									base: '1fr',
-									sm: 'minmax(0, 11rem) minmax(0, 1fr) auto',
-								},
+								// SHORTS cells stack their fields
+								// vertically — a third-width column cannot
+								// hold the full row grid.
+								gridTemplateColumns: shorts
+									? '1fr'
+									: {
+											base: '1fr',
+											sm: '2rem minmax(0, 10rem) minmax(0, 1fr) auto',
+										},
 								columnGap: '4',
 								rowGap: '1',
 								alignItems: 'baseline',
@@ -545,6 +665,21 @@ function ExternalAccountIndex({ group }: { group: AboutLinkGroup }) {
 								_focusVisible: focusRing,
 							})}
 						>
+							{/* The continuous programme number — `01`–`18`
+							    across the three reels — is the schedule
+							    board's own wayfinding. */}
+							<span
+								aria-hidden="true"
+								className={css({
+									fontFamily: 'mono',
+									fontSize: 'xs',
+									fontVariantNumeric: 'tabular-nums',
+									letterSpacing: '0.06em',
+									color: 'text.muted',
+								})}
+							>
+								{pad2(entryStart + linkIndex + 1)}
+							</span>
 							<span
 								data-index-title
 								className={css({
@@ -576,7 +711,7 @@ function ExternalAccountIndex({ group }: { group: AboutLinkGroup }) {
 										fontSize: 'xs',
 										letterSpacing: '0.02em',
 										color: 'text.muted',
-										justifySelf: 'end',
+										...(shorts ? {} : { justifySelf: 'end' }),
 										whiteSpace: 'nowrap',
 									})}
 								>

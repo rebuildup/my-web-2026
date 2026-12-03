@@ -1,5 +1,5 @@
 import { css, cx } from '../../../styled-system/css';
-import { MarginNote } from '../../editorial/field-notes';
+import { FigStamp, MarginNote, SpecimenSheet, StampMark } from '../../editorial/field-notes';
 import { Button } from '../../editorial/primitives/Button';
 import { Cluster, listResetClassName } from '../../editorial/primitives/Flow';
 import { Grid, Split } from '../../editorial/primitives/Grid';
@@ -93,6 +93,20 @@ import type { DesignSystemTokenData } from './tokens';
  * accent hex values — every color is sourced through the semantic
  * layer so the showcase stays accurate when the palette evolves.
  */
+/**
+ * Issue #1266 wave 4 — every specimen section carries its plate
+ * number in the margin hand, same grammar as the field log's
+ * `FIG.n` stamps.
+ */
+function figEyebrow(fig: string, label: string) {
+	return (
+		<span className={css({ display: 'inline-flex', alignItems: 'center', gap: '2' })}>
+			<FigStamp fig={fig} />
+			{label}
+		</span>
+	);
+}
+
 export function DesignSystemPage({ tokenData }: { tokenData: DesignSystemTokenData }) {
 	return (
 		<>
@@ -146,7 +160,7 @@ function Hero({ tokenData }: { tokenData: DesignSystemTokenData }) {
 					    carries the log's chapter stamp instead of a bare
 					    path line. */}
 					<span className={css(eyebrowMonoSm, { color: 'mono.ink.secondary' })}>
-						FIELD LOG — CH.00 · /design-system
+						FIELD LOG — CH.00 · /design-system <StampMark rotate={-3}>Spec sheet</StampMark>
 					</span>
 					<h1 id="design-system-hero-title" className={css(pageTitle)}>
 						Design System
@@ -210,8 +224,18 @@ function Hero({ tokenData }: { tokenData: DesignSystemTokenData }) {
 			    values + `mono.ink.onColour` ink the Colour section
 			    specimens use) as a compact plate before the section
 			    index. The plate is decorative evidence — the measured
-			    specimens stay in section 01. */}
-			<FieldPlate tokenData={tokenData} />
+			    specimens stay in section 01. Issue #1266 wave 4 — the
+			    plate mounts on the notebook's own spec sheet: tape,
+			    a SPEC SHEET stamp and the measurement ruler. */}
+			<SpecimenSheet
+				eyebrow="NOTEBOOK SPEC — TOKEN LAYER"
+				meta="3 families"
+				fig="FIG.00"
+				scale
+				className={css({ marginBlockStart: '10' })}
+			>
+				<FieldPlate tokenData={tokenData} />
+			</SpecimenSheet>
 			{/* Issue #1298 — wayfinding for a 24k px specimen: the audit
 			    flagged the page as too large to scan, so the entry now
 			    carries a compact index of every section. Compression or
@@ -349,7 +373,7 @@ function ColorSection({ tokenData }: { tokenData: DesignSystemTokenData }) {
 		<PageSection labelledBy="design-system-color" separator>
 			<SectionHeading
 				id="design-system-color"
-				eyebrow="01 — Color"
+				eyebrow={figEyebrow('FIG.01', '01 — Color')}
 				title="色 / Colour as surface"
 				description="色はモノクロの地の上にだけ載ります。分類は語・形・位置が担い、色面の文字は色ではなく地の墨（mono.ink）です。状態は分類色を借り、操作は墨です。"
 				variant="spread"
@@ -365,7 +389,7 @@ function TypographySection() {
 		<PageSection labelledBy="design-system-typography" separator>
 			<SectionHeading
 				id="design-system-typography"
-				eyebrow="02 — Typography"
+				eyebrow={figEyebrow('FIG.02', '02 — Typography')}
 				title="組版 / Type scale"
 				description="heading (Zen Kaku Gothic New) / body (Noto Sans JP) / mono (JetBrains Mono) を text.xs〜text.2xl の scale で並べます。"
 				variant="spread"
@@ -381,7 +405,7 @@ function SpacingSection() {
 		<PageSection labelledBy="design-system-spacing" separator>
 			<SectionHeading
 				id="design-system-spacing"
-				eyebrow="03 — Spacing"
+				eyebrow={figEyebrow('FIG.03', '03 — Spacing')}
 				title="余白 / Whitespace scale"
 				description="editorial の余白は ≈1.618x で段階を刻みます。 左端は固定のラベル列で揃え、バーは塗りの幅だけで示します。"
 				variant="spread"
@@ -397,7 +421,7 @@ function SurfaceSection() {
 		<PageSection labelledBy="design-system-surface" separator>
 			<SectionHeading
 				id="design-system-surface"
-				eyebrow="04 — Surface"
+				eyebrow={figEyebrow('FIG.04', '04 — Surface')}
 				title="面 / Surface treatments"
 				description="bg.canvas / bg.surface / accent.surface の三段を、border ではなく塗りの差だけで区別して示します。"
 				variant="spread"
@@ -413,7 +437,7 @@ function InteractiveSection() {
 		<PageSection labelledBy="design-system-states" separator>
 			<SectionHeading
 				id="design-system-states"
-				eyebrow="05 — Interactive"
+				eyebrow={figEyebrow('FIG.05', '05 — Interactive')}
 				title="状態 / Default · Hover · Focus · Pressed"
 				description="primary / secondary / link / button の四系統で、 default / hover / pressed / focus の状態差を semantic token だけで読みます。secondary は border を持たず、塗りと反転で示します。"
 				variant="spread"
@@ -430,7 +454,7 @@ function StatusSection() {
 		<PageSection labelledBy="design-system-status" separator>
 			<SectionHeading
 				id="design-system-status"
-				eyebrow="06 — Status"
+				eyebrow={figEyebrow('FIG.06', '06 — Status')}
 				title="識別子 / Status & category marks"
 				description="状態は形（StateMark）と語で示し、色では示しません。状態を示す色トークンはなく、印は見出しの墨（text.default）を継承します（Issue #887）。分類は design / code / writing / tool の 4 形と語で示し、色は 8px の印だけに載せます。"
 				variant="spread"
@@ -446,7 +470,7 @@ function ImageSection() {
 		<PageSection labelledBy="design-system-image" separator>
 			<SectionHeading
 				id="design-system-image"
-				eyebrow="07 — Image"
+				eyebrow={figEyebrow('FIG.07', '07 — Image')}
 				title="画像 / CLS fixture"
 				description="Issue #486 の計測面。実運用の PortfolioMediaFigure を固定データで描画し、width/height・loading=lazy・placeholder の枠予約を E2E で実測する（e2e/image-cls.spec.ts、証跡は docs/verification/perf/images-cls-fixture.webp）。"
 				variant="spread"
@@ -471,7 +495,7 @@ function CjkSection() {
 		<PageSection labelledBy="design-system-cjk" separator>
 			<SectionHeading
 				id="design-system-cjk"
-				eyebrow="08 — CJK line-break"
+				eyebrow={figEyebrow('FIG.08', '08 — CJK line-break')}
 				title="禁則処理 / Line breaking"
 				description="ja / zh-Hans / zh-Hant / ko の見出しと本文を 3 段階の opt-in（出荷状態 → lang のみ → lang + CJK タイポグラフィ）で並べます。表示用の検証文言であり、公開コピーの推敲ではありません。幅を狭くして禁則と折り返しの実挙動を確認してください。"
 				variant="spread"
@@ -487,7 +511,7 @@ function TableCodeSection() {
 		<PageSection labelledBy="design-system-table-code" separator>
 			<SectionHeading
 				id="design-system-table-code"
-				eyebrow="09 — table & code"
+				eyebrow={figEyebrow('FIG.09', '09 — table & code')}
 				title="表とコードブロックの読みやすさ"
 				description="Issue #407 の fixture です。caption と scope 付きヘッダーセルで表構造を伝え、横スクロールはコンポーネント内部に閉じ込め、スクロール領域はキーボードから到達できます。正常 / 空 / 失敗 / 縮小表示の 4 状態をそのまま再現します。"
 				variant="spread"
@@ -511,7 +535,7 @@ function CompositionSection() {
 		<PageSection labelledBy="design-system-composition" separator rhythm="feature">
 			<SectionHeading
 				id="design-system-composition"
-				eyebrow="10 — Composition"
+				eyebrow={figEyebrow('FIG.10', '10 — Composition')}
 				title="構図 / Composition primitives"
 				description="ADR-0023 の構成原語です。Grid template=&quot;12&quot; + GridItem の非対称配置、Breakout による measure 逸脱、Overlap による figure/ground の重なりを、契約内で宣言的に組みます。"
 			>

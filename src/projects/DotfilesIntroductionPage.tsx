@@ -1,4 +1,5 @@
 import { css } from '../../styled-system/css';
+import { ContourField, FigStamp, SpecimenSheet, StampMark, Tape } from '../editorial/field-notes';
 import { Badge } from '../editorial/primitives/Badge';
 import { Button } from '../editorial/primitives/Button';
 import { Container } from '../editorial/primitives/Container';
@@ -117,6 +118,20 @@ function commitUrl(source: ProjectSourceProvenance): string {
  * the sync runs offline. A missing or stale snapshot is an explicit
  * state, never a silent claim that the text is current.
  */
+/**
+ * Issue #1266 wave 4 — the archived specimen's section grammar:
+ * every chapter heading carries its plate number in the margin
+ * hand, same `FIG.n` stamp the field log uses.
+ */
+function figEyebrow(fig: string, label: string) {
+	return (
+		<span className={css({ display: 'inline-flex', alignItems: 'center', gap: '2' })}>
+			<FigStamp fig={fig} />
+			{label}
+		</span>
+	);
+}
+
 export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps) {
 	const { snapshot, freshness } = view;
 	return (
@@ -124,8 +139,18 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 			<SkipLink />
 			<main id="main">
 				<PageSection rhythm="hero" hero="statement" labelledBy="dotfiles-hero-title">
-					<span className={css(noteMonoSm)}>projects · dotfiles</span>
-					{/* Issue #1341 — evidence-split hero: the page's
+					{/* Issue #1266 wave 4 — the archived specimen's entry:
+					    contour lines survey the sheet, tape pins the
+					    corner, and the ARCHIVED stamp marks the catalogued
+					    artifact the page documents. */}
+					<div className={css({ position: 'relative' })}>
+						<ContourField />
+						<Tape position="top-right" rotate={5} width="72px" />
+						<span className={css(noteMonoSm)}>
+							FIELD LOG — CH.00 · /projects/dotfiles · archived specimen{' '}
+							<StampMark rotate={-3}>Archived</StampMark>
+						</span>
+						{/* Issue #1341 — evidence-split hero: the page's
 					    protagonist is the repository itself, so the committed
 					    top-level listing (the same allowlisted `layout`
 					    structure the README excerpt carries) sits in the
@@ -133,162 +158,163 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 					    section. When the snapshot has no layout entries the
 					    column is simply absent and the copy column keeps the
 					    full measure. */}
-					<Grid
-						template="12"
-						gap="10"
-						// 11 column gaps × 40px = 440px — wider than a phone's
-						// measure, which collapses every `minmax(0, 1fr)`
-						// track to 0 and lets a span-12 item overflow the
-						// page (mobile geometry audit). The wide beat is a
-						// desktop composition; phones get the compact gap.
-						columnGap={{ base: '4', lg: '10' }}
-						className={css({ marginBlockStart: '2', alignItems: 'start' })}
-					>
-						<GridItem span={{ base: 12, lg: 7 }}>
-							<div>
-								<div
-									className={css({
-										display: 'flex',
-										flexDirection: { base: 'column', lg: 'row' },
-										alignItems: { base: 'flex-start', lg: 'flex-end' },
-										justifyContent: 'space-between',
-										gap: '6',
-										marginBlockStart: '2',
-									})}
-								>
-									<div>
-										<h1
-											id="dotfiles-hero-title"
-											className={css({
-												margin: '0',
-												fontFamily: 'heading',
-												fontSize: sizeDisplay,
-												fontWeight: '700',
-												lineHeight: leadingDisplay,
-												letterSpacing: '-0.03em',
-												color: 'text.default',
-											})}
-										>
-											dotfiles
-										</h1>
-										<p
-											lang="ja"
-											className={css({
-												margin: '0',
-												marginBlockStart: '2',
-												fontFamily: 'sans',
-												fontSize: 'md',
-												color: 'text.muted',
-											})}
-										>
-											ユーザー設定・エージェント配線・実行時 secret 注入
-										</p>
+						<Grid
+							template="12"
+							gap="10"
+							// 11 column gaps × 40px = 440px — wider than a phone's
+							// measure, which collapses every `minmax(0, 1fr)`
+							// track to 0 and lets a span-12 item overflow the
+							// page (mobile geometry audit). The wide beat is a
+							// desktop composition; phones get the compact gap.
+							columnGap={{ base: '4', lg: '10' }}
+							className={css({ marginBlockStart: '2', alignItems: 'start' })}
+						>
+							<GridItem span={{ base: 12, lg: 7 }}>
+								<div>
+									<div
+										className={css({
+											display: 'flex',
+											flexDirection: { base: 'column', lg: 'row' },
+											alignItems: { base: 'flex-start', lg: 'flex-end' },
+											justifyContent: 'space-between',
+											gap: '6',
+											marginBlockStart: '2',
+										})}
+									>
+										<div>
+											<h1
+												id="dotfiles-hero-title"
+												className={css({
+													margin: '0',
+													fontFamily: 'heading',
+													fontSize: sizeDisplay,
+													fontWeight: '700',
+													lineHeight: leadingDisplay,
+													letterSpacing: '-0.03em',
+													color: 'text.default',
+												})}
+											>
+												dotfiles
+											</h1>
+											<p
+												lang="ja"
+												className={css({
+													margin: '0',
+													marginBlockStart: '2',
+													fontFamily: 'sans',
+													fontSize: 'md',
+													color: 'text.muted',
+												})}
+											>
+												ユーザー設定・エージェント配線・実行時 secret 注入
+											</p>
+										</div>
+										<Cluster gap="2">
+											<Badge>user-level config</Badge>
+											<Badge>agent wiring</Badge>
+											<Badge>runtime secrets</Badge>
+										</Cluster>
 									</div>
-									<Cluster gap="2">
-										<Badge>user-level config</Badge>
-										<Badge>agent wiring</Badge>
-										<Badge>runtime secrets</Badge>
-									</Cluster>
-								</div>
-								<p
-									lang="ja"
-									className={css({
-										margin: '0',
-										marginBlockStart: '6',
-										fontFamily: 'sans',
-										fontSize: 'lg',
-										lineHeight: '1.8',
-										color: 'text.default',
-										maxWidth: '720px',
-									})}
-								>
-									dotfiles は、開発マシンのユーザーレベル設定をまとめた公開リポジトリです。OS
-									とパッケージの導入は pc-setup が担い、dotfiles はその上に、home
-									設定のリンク、エージェント共通設定の固定、Infisical を介した実行時 secret
-									注入を重ねます。
-								</p>
-								{snapshot ? (
-									<blockquote
-										lang="en"
+									<p
+										lang="ja"
 										className={css({
 											margin: '0',
 											marginBlockStart: '6',
-											paddingInlineStart: '4',
-											borderInlineStartWidth: '2px',
-											borderInlineStartStyle: 'solid',
-											borderInlineStartColor: 'border.subtle',
+											fontFamily: 'sans',
+											fontSize: 'lg',
+											lineHeight: '1.8',
+											color: 'text.default',
 											maxWidth: '720px',
 										})}
 									>
-										<p
+										dotfiles は、開発マシンのユーザーレベル設定をまとめた公開リポジトリです。OS
+										とパッケージの導入は pc-setup が担い、dotfiles はその上に、home
+										設定のリンク、エージェント共通設定の固定、Infisical を介した実行時 secret
+										注入を重ねます。
+									</p>
+									{snapshot ? (
+										<blockquote
+											lang="en"
 											className={css({
 												margin: '0',
-												fontFamily: 'sans',
-												fontSize: 'md',
-												lineHeight: '1.7',
-												color: 'text.muted',
+												marginBlockStart: '6',
+												paddingInlineStart: '4',
+												borderInlineStartWidth: '2px',
+												borderInlineStartStyle: 'solid',
+												borderInlineStartColor: 'border.subtle',
+												maxWidth: '720px',
 											})}
 										>
-											<RichText nodes={snapshot.introduction.lead} />
-										</p>
-										<cite
-											className={css({
-												display: 'block',
-												marginBlockStart: '2',
-												fontFamily: 'mono',
-												fontSize: 'xs',
-												fontStyle: 'normal',
-												color: 'text.muted',
-											})}
+											<p
+												className={css({
+													margin: '0',
+													fontFamily: 'sans',
+													fontSize: 'md',
+													lineHeight: '1.7',
+													color: 'text.muted',
+												})}
+											>
+												<RichText nodes={snapshot.introduction.lead} />
+											</p>
+											<cite
+												className={css({
+													display: 'block',
+													marginBlockStart: '2',
+													fontFamily: 'mono',
+													fontSize: 'xs',
+													fontStyle: 'normal',
+													color: 'text.muted',
+												})}
+											>
+												— README,{' '}
+												<TextLink
+													href={snapshot.source.readmeUrl}
+													target="_blank"
+													rel="noopener noreferrer"
+												>
+													{snapshot.source.owner}/{snapshot.source.repo}
+												</TextLink>
+											</cite>
+										</blockquote>
+									) : null}
+									{/* Issue #1298 — the impact summary the README mirror
+					    lacked: what the excerpt actually contains, as
+					    counts a scanner can read before deciding to
+					    open the full text below. */}
+									{snapshot ? <ImpactStats snapshot={snapshot} /> : null}
+									<Cluster gap="4" className={css({ marginBlockStart: '6' })}>
+										<Button
+											as="a"
+											variant="primary"
+											size="sm"
+											href="https://github.com/rebuildup/dotfiles"
+											target="_blank"
+											rel="noopener noreferrer"
 										>
-											— README,{' '}
-											<TextLink
+											GitHub で見る
+										</Button>
+										{snapshot ? (
+											<Button
+												as="a"
+												variant="secondary"
+												size="sm"
 												href={snapshot.source.readmeUrl}
 												target="_blank"
 												rel="noopener noreferrer"
 											>
-												{snapshot.source.owner}/{snapshot.source.repo}
-											</TextLink>
-										</cite>
-									</blockquote>
-								) : null}
-								{/* Issue #1298 — the impact summary the README mirror
-					    lacked: what the excerpt actually contains, as
-					    counts a scanner can read before deciding to
-					    open the full text below. */}
-								{snapshot ? <ImpactStats snapshot={snapshot} /> : null}
-								<Cluster gap="4" className={css({ marginBlockStart: '6' })}>
-									<Button
-										as="a"
-										variant="primary"
-										size="sm"
-										href="https://github.com/rebuildup/dotfiles"
-										target="_blank"
-										rel="noopener noreferrer"
-									>
-										GitHub で見る
-									</Button>
-									{snapshot ? (
-										<Button
-											as="a"
-											variant="secondary"
-											size="sm"
-											href={snapshot.source.readmeUrl}
-											target="_blank"
-											rel="noopener noreferrer"
-										>
-											この snapshot の README
-										</Button>
-									) : null}
-								</Cluster>
-							</div>
-						</GridItem>
-						{snapshot ? (
-							<GridItem span={{ base: 12, lg: 4 }} start={{ base: 1, lg: 9 }}>
-								<RepoRootPanel snapshot={snapshot} />
+												この snapshot の README
+											</Button>
+										) : null}
+									</Cluster>
+								</div>
 							</GridItem>
-						) : null}
-					</Grid>
+							{snapshot ? (
+								<GridItem span={{ base: 12, lg: 4 }} start={{ base: 1, lg: 9 }}>
+									<RepoRootPanel snapshot={snapshot} />
+								</GridItem>
+							) : null}
+						</Grid>
+					</div>
 				</PageSection>
 
 				<FreshnessNotice view={view} />
@@ -304,7 +330,7 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 					<PageSection separator labelledBy="dotfiles-readme-heading" name="prose">
 						<SectionHeading
 							id="dotfiles-readme-heading"
-							eyebrow="02 — README"
+							eyebrow={figEyebrow('FIG.02', '02 — README')}
 							title="上流 README の抜粋"
 							description="公開 README から allowlist 抽出した全文です。通常は閉じたままにし、必要なときだけ開きます。"
 						/>
@@ -323,7 +349,7 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 					<PageSection labelledBy="dotfiles-related-heading">
 						<SectionHeading
 							id="dotfiles-related-heading"
-							eyebrow="03 — Related"
+							eyebrow={figEyebrow('FIG.03', '03 — Related')}
 							title="関連リポジトリ"
 							description="上流 README が名指ししている、役割の異なるリポジトリです。"
 						/>
@@ -376,7 +402,7 @@ function BoundarySection({
 		<PageSection labelledBy="dotfiles-boundary-heading">
 			<SectionHeading
 				id="dotfiles-boundary-heading"
-				eyebrow="01 — Boundary"
+				eyebrow={figEyebrow('FIG.01', '01 — Boundary')}
 				title="dotfiles と pc-setup の境界"
 				description="マシンを用意する層と、マシンが用意された後のユーザー設定を分けています。"
 			/>
@@ -706,60 +732,66 @@ function ProvenanceSection({ view }: { readonly view: ProjectIntroductionView })
 		<PageSection separator labelledBy="dotfiles-provenance-heading" tone="raised">
 			<SectionHeading
 				id="dotfiles-provenance-heading"
-				eyebrow="04 — Provenance"
+				eyebrow={figEyebrow('FIG.04', '04 — Provenance')}
 				title="このページについて"
 				description="内容は公開 README から生成した snapshot です。表示のたびに上流へ問い合わせることはありません。"
 			/>
 			{snapshot ? (
-				<dl
-					className={css({
-						display: 'grid',
-						gridTemplateColumns: { base: '1fr', lg: 'minmax(0, 3fr) minmax(0, 9fr)' },
-						rowGap: '4',
-						columnGap: '6',
-						margin: '0',
-						fontFamily: 'sans',
-						fontSize: 'sm',
-					})}
-				>
-					<dt className={css({ color: 'text.muted' })}>README commit</dt>
-					<dd className={css({ margin: '0', color: 'text.default' })}>
-						<TextLink
-							href={commitUrl(snapshot.source)}
-							target="_blank"
-							rel="noopener noreferrer"
-							className={css({ fontFamily: 'mono' })}
-						>
-							{snapshot.source.commitSha}
-						</TextLink>
-					</dd>
-					<dt className={css({ color: 'text.muted' })}>README</dt>
-					<dd className={css({ margin: '0' })}>
-						<TextLink href={snapshot.source.readmeUrl} target="_blank" rel="noopener noreferrer">
-							{snapshot.source.readmePath} @ {snapshot.source.commitSha.slice(0, 7)}
-						</TextLink>
-					</dd>
-					<dt className={css({ color: 'text.muted' })}>README blob</dt>
-					<dd
+				/* Issue #1266 wave 4 — the catalogue record: the
+				   provenance fields mount on a specimen sheet so the
+				   artifact's custodial data reads as a catalogued
+				   entry, not a loose definition list. */
+				<SpecimenSheet eyebrow="CATALOGUE RECORD" meta="provenance" fig="PLATE.04">
+					<dl
 						className={css({
+							display: 'grid',
+							gridTemplateColumns: { base: '1fr', lg: 'minmax(0, 3fr) minmax(0, 9fr)' },
+							rowGap: '4',
+							columnGap: '6',
 							margin: '0',
-							fontFamily: 'mono',
-							overflowWrap: 'anywhere',
+							fontFamily: 'sans',
+							fontSize: 'sm',
 						})}
 					>
-						{snapshot.source.readmeBlobSha}
-					</dd>
-					<dt className={css({ color: 'text.muted' })}>commit date</dt>
-					<dd className={css({ margin: '0' })}>{formatDate(snapshot.source.committedAt)}</dd>
-					<dt className={css({ color: 'text.muted' })}>last verified</dt>
-					<dd className={css({ margin: '0' })}>{formatDate(snapshot.verifiedAt)}</dd>
-					<dt className={css({ color: 'text.muted' })}>snapshot applied</dt>
-					<dd className={css({ margin: '0' })}>{formatDate(snapshot.appliedAt)}</dd>
-					<dt className={css({ color: 'text.muted' })}>availability</dt>
-					<dd className={css({ margin: '0' })}>
-						{snapshot.availability === 'public' ? 'public' : availabilityLabel(view.reason)}
-					</dd>
-				</dl>
+						<dt className={css({ color: 'text.muted' })}>README commit</dt>
+						<dd className={css({ margin: '0', color: 'text.default' })}>
+							<TextLink
+								href={commitUrl(snapshot.source)}
+								target="_blank"
+								rel="noopener noreferrer"
+								className={css({ fontFamily: 'mono' })}
+							>
+								{snapshot.source.commitSha}
+							</TextLink>
+						</dd>
+						<dt className={css({ color: 'text.muted' })}>README</dt>
+						<dd className={css({ margin: '0' })}>
+							<TextLink href={snapshot.source.readmeUrl} target="_blank" rel="noopener noreferrer">
+								{snapshot.source.readmePath} @ {snapshot.source.commitSha.slice(0, 7)}
+							</TextLink>
+						</dd>
+						<dt className={css({ color: 'text.muted' })}>README blob</dt>
+						<dd
+							className={css({
+								margin: '0',
+								fontFamily: 'mono',
+								overflowWrap: 'anywhere',
+							})}
+						>
+							{snapshot.source.readmeBlobSha}
+						</dd>
+						<dt className={css({ color: 'text.muted' })}>commit date</dt>
+						<dd className={css({ margin: '0' })}>{formatDate(snapshot.source.committedAt)}</dd>
+						<dt className={css({ color: 'text.muted' })}>last verified</dt>
+						<dd className={css({ margin: '0' })}>{formatDate(snapshot.verifiedAt)}</dd>
+						<dt className={css({ color: 'text.muted' })}>snapshot applied</dt>
+						<dd className={css({ margin: '0' })}>{formatDate(snapshot.appliedAt)}</dd>
+						<dt className={css({ color: 'text.muted' })}>availability</dt>
+						<dd className={css({ margin: '0' })}>
+							{snapshot.availability === 'public' ? 'public' : availabilityLabel(view.reason)}
+						</dd>
+					</dl>
+				</SpecimenSheet>
 			) : (
 				<p className={bodyTextClassName}>
 					snapshot の来歴を表示できません。上流リポジトリの README を直接確認してください。
@@ -853,40 +885,46 @@ function RepoRootPanel({
 	const entries = layout?.structure ?? [];
 	if (entries.length === 0) return null;
 	return (
-		<Panel
-			as="figure"
-			variant="surface"
-			padding="6"
-			radius="lg"
-			className={css({ margin: '0', width: '100%' })}
-		>
-			<figcaption
-				className={css({
-					fontFamily: 'mono',
-					fontSize: 'xs',
-					letterSpacing: '0.08em',
-					textTransform: 'uppercase',
-					color: 'text.muted',
-				})}
+		/* Issue #1266 wave 4 — the repo-root listing is the archived
+		   specimen's sample: tape pins the panel's corner so the
+		   `dotfiles /` figure reads as a filed exhibit. */
+		<div className={css({ position: 'relative' })}>
+			<Tape position="top-left" rotate={-6} width="56px" />
+			<Panel
+				as="figure"
+				variant="surface"
+				padding="6"
+				radius="lg"
+				className={css({ margin: '0', width: '100%' })}
 			>
-				dotfiles /
-			</figcaption>
-			<ScrollRegion label="dotfiles repository root listing">
-				<pre
+				<figcaption
 					className={css({
-						margin: '0',
-						marginBlockStart: '3',
-						padding: '0',
-						border: '0',
 						fontFamily: 'mono',
-						fontSize: 'sm',
-						lineHeight: '1.9',
-						color: 'text.default',
+						fontSize: 'xs',
+						letterSpacing: '0.08em',
+						textTransform: 'uppercase',
+						color: 'text.muted',
 					})}
 				>
-					{entries.join('\n')}
-				</pre>
-			</ScrollRegion>
-		</Panel>
+					dotfiles /
+				</figcaption>
+				<ScrollRegion label="dotfiles repository root listing">
+					<pre
+						className={css({
+							margin: '0',
+							marginBlockStart: '3',
+							padding: '0',
+							border: '0',
+							fontFamily: 'mono',
+							fontSize: 'sm',
+							lineHeight: '1.9',
+							color: 'text.default',
+						})}
+					>
+						{entries.join('\n')}
+					</pre>
+				</ScrollRegion>
+			</Panel>
+		</div>
 	);
 }

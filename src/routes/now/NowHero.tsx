@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { css } from '../../../styled-system/css';
+import { MarginNote, StampMark, Tape } from '../../editorial/field-notes';
 import { Container } from '../../editorial/primitives/Container';
 import { Grid, GridItem } from '../../editorial/primitives/Grid';
 import { PageSection } from '../../editorial/primitives/PageSection';
@@ -131,33 +132,47 @@ export function NowHero({
 	return (
 		<PageSection rhythm="hero" hero="statement" labelledBy="now-hero-title">
 			<Container>
-				<Grid template="12" gap="6" columnGap={{ base: '4', lg: '6' }}>
-					<GridItem span={{ base: 12, lg: hasFocus ? 4 : 8 }} className={css({ minWidth: '0' })}>
-						<p className={eyebrowClassName}>/now</p>
-						<h1 id="now-hero-title" className={css(pageTitleFlush, { marginBlockStart: '4' })}>
-							{title} <span className={titleEnClassName}>{titleEn}</span>
-						</h1>
-						<p className={descriptionClassName}>{description}</p>
-						{summary}
-					</GridItem>
-					{hasFocus ? (
-						<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
-							<p className={focusEyebrowClassName}>In focus</p>
-							{/* The wave-2 band's `<h2>` moves into the entry:
+				{/* Issue #1266 wave 4 — the hero is the day's pinned
+				    observation: tape on the sheet corner, the LIVE
+				    stamp beside the chapter eyebrow, a margin note
+				    under the scale sentence. */}
+				<div className={css({ position: 'relative' })}>
+					<Tape position="top-right" rotate={5} width="72px" />
+					<Grid template="12" gap="6" columnGap={{ base: '4', lg: '6' }}>
+						<GridItem span={{ base: 12, lg: hasFocus ? 4 : 8 }} className={css({ minWidth: '0' })}>
+							<p className={eyebrowClassName}>
+								FIELD LOG — CH.00 · /now · live observation <StampMark rotate={-3}>Live</StampMark>
+							</p>
+							<h1 id="now-hero-title" className={css(pageTitleFlush, { marginBlockStart: '4' })}>
+								{title} <span className={titleEnClassName}>{titleEn}</span>
+							</h1>
+							<p className={descriptionClassName}>{description}</p>
+							{summary}
+							<p className={css({ margin: '0', marginBlockStart: '4' })}>
+								<MarginNote flag="reference">
+									観察は随時更新 — the roster below is the committed record, dated {today}
+								</MarginNote>
+							</p>
+						</GridItem>
+						{hasFocus ? (
+							<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
+								<p className={focusEyebrowClassName}>In focus</p>
+								{/* The wave-2 band's `<h2>` moves into the entry:
 							    the roster IS the first view now, so its
 							    heading keeps its accessible name
 							    (`いまの焦点 In focus`) one level under the
 							    page `<h1>`. */}
-							<h2 id="now-focus-heading" className={focusTitleClassName}>
-								{focusTitle} <span className={focusTitleEnClassName}>{focusTitleEn}</span>
-							</h2>
-							<p className={focusDescriptionClassName}>{focusDescription}</p>
-							<div className={rosterClassName}>
-								<NowFocusGrid items={focus} today={today} />
-							</div>
-						</GridItem>
-					) : null}
-				</Grid>
+								<h2 id="now-focus-heading" className={focusTitleClassName}>
+									{focusTitle} <span className={focusTitleEnClassName}>{focusTitleEn}</span>
+								</h2>
+								<p className={focusDescriptionClassName}>{focusDescription}</p>
+								<div className={rosterClassName}>
+									<NowFocusGrid items={focus} today={today} />
+								</div>
+							</GridItem>
+						) : null}
+					</Grid>
+				</div>
 			</Container>
 		</PageSection>
 	);

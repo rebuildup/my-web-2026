@@ -209,3 +209,72 @@ Issue #1266 / proposal K。ブランチ `1266-proposal-k`、worktree `my-web-202
     （= mono.ink.secondary、Sections チップと同値）。
   - 390px ヘッダー: `/`・`/tools`・`/about`・`/portfolio`・`/contact`
     全て h=61、logoTop=16.5、menuTop=12、menuH=36 で一致。
+
+## Wave 4 — 下層ルートの field-notes 深掘り（本文の平板解消）
+
+v2 初版で全公開ルートは `FieldLog` の下地に載ったが、下層ページの本文は
+`PageHero` / `SectionHeading` / `Panel` の平板な積み上げのままだった。
+本ラウンドで「採集・標本・目録」の文法を本文へ展開した。
+
+### 新規キット
+
+- `src/editorial/field-notes/sheet.tsx`
+  - `SpecimenSheet` — 罫線 `FieldPaper` カード。eyebrow / meta / `FIG.n`
+    スタンプのヘッダ帯、角の `Tape`（`top-left` / `top-right` / `both`）、
+    任意の `MeasurementScale`（下端の目盛り定規）を備える標本シート。
+  - `ContourField` — ヒーロー全面に引く等高線スケッチ（装飾、`aria-hidden`）。
+  - `MeasurementScale` / `StampMark` / `SpecimenSheetTape`。
+- `src/editorial/field-notes/catalogue.tsx`
+  - `IndexCard` — `/links` の参照棚を目録カード（索引番号 + 罫線 + tape）で
+    レンダリングするためのカード primitive。
+- 両者とも `index.ts` から export。ローダ・データ・`data-testid` /
+  section id / h1 / nav は不変更。
+
+### ルート別の変更
+
+- `/now` — 両 enumeration を `FieldSection`（CH.01/CH.02 + FIG.01/02）で包み、
+  各リストを `SpecimenSheet`（PLATE.01/02 + 目盛り）にマウント。
+  `NowHero` に Tape + 「Live」`StampMark` + 日付入り `MarginNote`。
+- `/stack` — ヒーローの atlas を `SpecimenSheet`（FIELD KIT — MANIFEST,
+  FIG.00, scale）に格納し Tape を追加。各カテゴリを `FieldSection`
+  （CH.n）+ `SpecimenSheet`（EQUIPMENT — …, KIT.nn.A）化。
+- `/activity` — ハイライト帯に `ContourField` + 「Log」`StampMark`、
+  全記録ジャーナルを `SpecimenSheet`（JOURNAL — FULL RECORD,
+  PLATE.02, tape both）にマウント。
+- `/keyboard` — ヒーローに「Specimen」`StampMark`、レイアウト図を
+  `SpecimenSheet`（SPECIMEN UNDER STUDY, FIG.03）化、ライブ選択パネルも
+  `SpecimenSheet`（SPECIMEN — LIVE SELECTION）に。
+- `/links` — 各リンクを `IndexCard`（FIG.nn スタンプ付き）でレンダリング。
+- `/contact` — verified channels を `SpecimenSheet`（CORRESPONDENCE —
+  VERIFIED CHANNELS）+ channel ごとの `StampMark`（done/important flag）、
+  outbound を `Postcard` で締める構成。
+- `/commission` — ヒーローに「Intake closed」`StampMark`、Status 節に
+  「Suspended」`StampMark`、全 5 節に FIG.00–05 スタンプ、services を
+  `FieldPaper` カード（SVC.nn）化、Requirements/Contact を Tape 付き
+  パネルに。
+- `/design-system` — `FieldPlate` を `SpecimenSheet`（NOTEBOOK SPEC —
+  TOKEN LAYER, FIG.00, scale）に、節 eyebrow を FIG スタンプ化、ヒーローに
+  「Spec sheet」`StampMark`。
+- `/projects/dotfiles` — ヒーローに `ContourField` + Tape + 「Archived」
+  `StampMark`、repo-root 一覧パネルに Tape、provenance の `dl` を
+  `SpecimenSheet`（CATALOGUE RECORD, PLATE.04）に、節 eyebrow を
+  FIG.01–04 化。
+- `/about` — ヒーローに Tape + 「Dossier」`StampMark`、7 章すべての
+  eyebrow を FIG.01–07 スタンプ化。
+- `/tools` index — ヒーローに Tape（FieldSection/Melty/preview band は
+  既存のまま）。
+- `/portfolio/$slug` — 詳細の各セクション eyebrow（01–07）を FIG スタンプ化。
+
+### 検証（wave 4）
+
+- `pnpm biome check --write src/` — clean
+- `pnpm typecheck` — clean
+- `pnpm build` — OK（tools artifact 15 件を含む）
+- `vitest run src/editorial/field-notes src/about src/portfolio/components
+  src/keyboard` — 151 tests pass
+- Playwright（127.0.0.1:3022、`axe-public-routes.spec.ts`）— 21 pass。
+  併せて manifest のタイトル宣言 2 件のドリフト（`/activity`、
+  `/portfolio/my-web-2026`、#1319 以降の route 側改題に未追随）を
+  `e2e/a11y/axe-manifest.ts` で修正。
+- 全対象ルート curl 200（now / stack / about / contact / activity /
+  keyboard / links / tools / design-system / commission / projects/dotfiles）。

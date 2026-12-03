@@ -1,7 +1,7 @@
 import { css } from '../../../styled-system/css';
+import { FigStamp, IndexCard } from '../../editorial/field-notes';
 import { EditorialIndex } from '../../editorial/primitives/EditorialIndex';
 import { Stack, listResetClassName } from '../../editorial/primitives/Flow';
-import { Split } from '../../editorial/primitives/Grid';
 import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
 import { PageHero } from '../../editorial/primitives/PageHero';
 import { PageSection } from '../../editorial/primitives/PageSection';
@@ -75,7 +75,7 @@ export function LinksPage({ groups }: LinksPageProps) {
 			    is divided before scrolling it. */}
 			<PageHero
 				labelledBy="links-hero-title"
-				eyebrow="my-web-2026 · /links"
+				eyebrow="FIELD LOG — CH.00 · /links · reference shelf"
 				title="リンク集 / Links"
 				description="公開している外部アカウントとサイト内ページの一覧です。連絡先は /contact に掲載している verified channel を参照してください。"
 				asideLabel="Groups"
@@ -172,25 +172,34 @@ function LinkGroupSection({ group, index }: { group: AboutLinkGroup; index: numb
 				eyebrow={
 					<span className={css(inlineIconRow)}>
 						<MaterialSymbol d={icon} size={14} />
+						<FigStamp fig={`FIG.${String(index).padStart(2, '0')}`} />
 						{`${String(index).padStart(2, '0')} — ${group.labelEn}`}
 					</span>
 				}
 				title={group.label}
 				variant="default"
 			/>
-			<Stack as="ul" gap="0" data-testid={`links-group-${group.id}`} className={listResetClassName}>
-				{group.links.map((link) => (
-					<LinkRow key={link.id} link={link} />
+			{/* Issue #1266 wave 4 — the shelf is a card catalogue:
+			    every link mounts as an `IndexCard` slip with its own
+			    `REF.n` number and the destination host stamped on the
+			    card head. */}
+			<Stack as="ul" gap="4" data-testid={`links-group-${group.id}`} className={listResetClassName}>
+				{group.links.map((link, linkIndex) => (
+					<LinkRow key={link.id} link={link} index={linkIndex + 1} />
 				))}
 			</Stack>
 		</PageSection>
 	);
 }
 
-function LinkRow({ link }: { link: AboutLink }) {
+function LinkRow({ link, index }: { link: AboutLink; index: number }) {
 	const host = link.external ? linkHost(link.url) : null;
 	return (
-		<Split as="li" rowGap="2" separated>
+		<IndexCard
+			index={`REF.${String(index).padStart(2, '0')}`}
+			stamp={host ?? undefined}
+			stampFlag="reference"
+		>
 			<div className={css(vStackGap1)}>
 				<span
 					lang="ja"
@@ -205,7 +214,6 @@ function LinkRow({ link }: { link: AboutLink }) {
 				</span>
 				<span lang="en" className={css(noteMonoSm)}>
 					{link.description}
-					{host ? ` · ${host}` : ''}
 				</span>
 			</div>
 			<a
@@ -231,7 +239,7 @@ function LinkRow({ link }: { link: AboutLink }) {
 				<span>{link.url}</span>
 				{link.external ? <span aria-hidden="true">↗</span> : null}
 			</a>
-		</Split>
+		</IndexCard>
 	);
 }
 

@@ -1,4 +1,5 @@
 import { css, cx } from '../../../styled-system/css';
+import { FieldSection, SpecimenSheet, Tape } from '../../editorial/field-notes';
 import { SectionSpy } from '../../editorial/nav';
 import { Badge } from '../../editorial/primitives/Badge';
 import { Button } from '../../editorial/primitives/Button';
@@ -173,49 +174,66 @@ export function StackPage({ data }: { data: StackPageData }) {
 			    the atlas IS the index, promoted to the protagonist. */}
 			<PageSection rhythm="hero" hero="statement" labelledBy="stack-hero-title">
 				<Container>
-					<Grid template="12" gap="6" columnGap={{ base: '4', lg: '6' }}>
-						<GridItem span={{ base: 12, lg: 4 }} className={css({ minWidth: '0' })}>
-							{/* The rail eyebrow reuses the shared mono base
-							    (`noteMonoSm`) plus the hero rail's margin and
-							    tracking — `PageHero`'s computed style without
-							    re-declaring its literal (C-7). */}
-							<p
-								className={css({
-									...noteMonoSm,
-									margin: '0',
-									letterSpacing: '0.04em',
-								})}
-							>
-								my-web-2026 · /stack
-							</p>
-							<h1 id="stack-hero-title" className={css(pageTitleFlush, { marginBlockStart: '4' })}>
-								開発スタック / Stack
-							</h1>
-							<p className={css(ledeSansLg, { marginBlockStart: '6', textWrap: 'pretty' })}>
-								このサイトの技術選定を、採用理由と根拠ファイルへのリンク付きで記録した一覧です。version
-								は package.json と profile.yaml
-								から読み取り、判断の背景は各項目の「採用理由」が語ります。検討して見送った案は末尾の
-								Exploration 節に分けています。
-							</p>
-							<p
-								className={css({
-									margin: '0',
-									marginBlockStart: '6',
-									fontFamily: 'mono',
-									fontSize: 'sm',
-									fontVariantNumeric: 'tabular-nums',
-									color: 'text.muted',
-								})}
-								data-testid="stack-hero-counts"
-							>
-								{data.sections.length} sections ·{' '}
-								{data.sections.reduce((count, section) => count + section.items.length, 0)} items
-							</p>
-						</GridItem>
-						<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
-							<StackAtlas sections={data.sections} />
-						</GridItem>
-					</Grid>
+					{/* Issue #1266 wave 4 — the kit manifest is a mounted
+					    sheet on the notebook: tape on the corner, the atlas
+					    itself inside a `SpecimenSheet` with its own
+					    FIG.00 plate stamp and measurement ruler. */}
+					<div className={css({ position: 'relative' })}>
+						<Tape position="top-right" rotate={5} width="72px" />
+						<Grid template="12" gap="6" columnGap={{ base: '4', lg: '6' }}>
+							<GridItem span={{ base: 12, lg: 4 }} className={css({ minWidth: '0' })}>
+								{/* The rail eyebrow reuses the shared mono base
+								    (`noteMonoSm`) plus the hero rail's margin and
+								    tracking — `PageHero`'s computed style without
+								    re-declaring its literal (C-7). */}
+								<p
+									className={css({
+										...noteMonoSm,
+										margin: '0',
+										letterSpacing: '0.04em',
+									})}
+								>
+									FIELD LOG — CH.00 · /stack · kit list
+								</p>
+								<h1
+									id="stack-hero-title"
+									className={css(pageTitleFlush, { marginBlockStart: '4' })}
+								>
+									開発スタック / Stack
+								</h1>
+								<p className={css(ledeSansLg, { marginBlockStart: '6', textWrap: 'pretty' })}>
+									このサイトの技術選定を、採用理由と根拠ファイルへのリンク付きで記録した一覧です。version
+									は package.json と profile.yaml
+									から読み取り、判断の背景は各項目の「採用理由」が語ります。検討して見送った案は末尾の
+									Exploration 節に分けています。
+								</p>
+								<p
+									className={css({
+										margin: '0',
+										marginBlockStart: '6',
+										fontFamily: 'mono',
+										fontSize: 'sm',
+										fontVariantNumeric: 'tabular-nums',
+										color: 'text.muted',
+									})}
+									data-testid="stack-hero-counts"
+								>
+									{data.sections.length} sections ·{' '}
+									{data.sections.reduce((count, section) => count + section.items.length, 0)} items
+								</p>
+							</GridItem>
+							<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
+								<SpecimenSheet
+									eyebrow="FIELD KIT — MANIFEST"
+									meta={`${data.sections.length} sections · ${data.sections.reduce((count, section) => count + section.items.length, 0)} items`}
+									fig="FIG.00"
+									scale
+								>
+									<StackAtlas sections={data.sections} />
+								</SpecimenSheet>
+							</GridItem>
+						</Grid>
+					</div>
 				</Container>
 			</PageSection>
 			<main id="main">
@@ -278,8 +296,9 @@ function StackSectionBlock({
 	section: StackSectionView;
 	index: number;
 }) {
+	const kit = `KIT.${String(index).padStart(2, '0')}`;
 	return (
-		<PageSection
+		<FieldSection
 			labelledBy={`stack-section-${section.id}`}
 			separator
 			testId={`stack-section-${section.id}`}
@@ -289,29 +308,41 @@ function StackSectionBlock({
 			// groups without adding hue. The closing band stays
 			// `inverse`, outside this rhythm.
 			tone={index % 2 === 0 ? 'sunken' : 'ground'}
+			eyebrow={`CH.${String(index).padStart(2, '0')} — ${section.titleEn}`}
+			title={section.title}
+			description={section.description}
+			fig={kit}
 		>
-			<SectionHeading
-				id={`stack-section-${section.id}`}
-				eyebrow={`${String(index).padStart(2, '0')} — ${section.titleEn}`}
-				title={section.title}
-				description={section.description}
-				variant="default"
-			/>
-			<Stack
-				as="ul"
-				gap="0"
-				data-testid={`stack-items-${section.id}`}
-				className={cx(listResetClassName, css({ marginBlockStart: '10' }))}
+			{/* Issue #1266 wave 4 — each category is a kit envelope:
+			    the items mount on a `SpecimenSheet` with the category's
+			    own plate stamp, so the manifest reads as equipment
+			    inventory rather than a plain list. */}
+			<SpecimenSheet
+				eyebrow={`EQUIPMENT — ${section.titleEn.toUpperCase()}`}
+				meta={`${section.items.length} 点`}
+				fig={`${kit}.A`}
+				className={css({ marginBlockStart: '10' })}
 			>
-				{section.items.map((item) => (
-					<StackItemRow key={item.id} item={item} />
-				))}
-			</Stack>
-		</PageSection>
+				<Stack
+					as="ul"
+					gap="0"
+					data-testid={`stack-items-${section.id}`}
+					className={cx(listResetClassName)}
+				>
+					{section.items.map((item, itemIndex) => (
+						<StackItemRow
+							key={item.id}
+							item={item}
+							kitIndex={`${kit}.${String(itemIndex + 1).padStart(2, '0')}`}
+						/>
+					))}
+				</Stack>
+			</SpecimenSheet>
+		</FieldSection>
 	);
 }
 
-function StackItemRow({ item }: { item: StackItemView }) {
+function StackItemRow({ item, kitIndex }: { item: StackItemView; kitIndex: string }) {
 	return (
 		<Split as="li" rowGap="4" separated data-testid={`stack-item-${item.id}`}>
 			<div
@@ -323,6 +354,19 @@ function StackItemRow({ item }: { item: StackItemView }) {
 					minWidth: '0',
 				})}
 			>
+				{/* Issue #1266 wave 4 — the kit number: every component
+				    is a numbered piece of the manifest, stamped in the
+				    margin hand beside its name. */}
+				<span
+					className={css({
+						fontFamily: 'mono',
+						fontSize: 'xs',
+						letterSpacing: '0.1em',
+						color: 'text.muted',
+					})}
+				>
+					{kitIndex}
+				</span>
 				<h3
 					className={css({
 						margin: '0',

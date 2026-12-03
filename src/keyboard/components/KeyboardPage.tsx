@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { css } from '../../../styled-system/css';
+import { FigStamp, SpecimenSheet, StampMark } from '../../editorial/field-notes';
 import { Badge } from '../../editorial/primitives/Badge';
 import { Disclosure } from '../../editorial/primitives/Disclosure';
 import { Stack, listResetClassName } from '../../editorial/primitives/Flow';
@@ -442,7 +443,7 @@ function StatementHero({ baseId }: { baseId: string }) {
 	return (
 		<PageHero
 			labelledBy={`${baseId}-title`}
-			eyebrow="/keyboard · input"
+			eyebrow="FIELD LOG — CH.00 · /keyboard · specimen under study"
 			title={PAGE_TITLE}
 			description="大西配列を土台にした macOS / Windows のキーボード設定を、実際のキー位置に沿って表示します。macOS の hidutil によるベース差し替えと、Kanata のレイヤーを分けて扱い、Space 長押しや Shift 長押しで変わる操作も確認できます。"
 			asideLabel="Scope"
@@ -472,7 +473,10 @@ function KeyboardHero({
 	return (
 		<PageSection rhythm="hero" hero="statement" labelledBy={`${baseId}-title`}>
 			<div className={heroInnerStyle}>
-				<p className={eyebrowStyle}>/keyboard · input</p>
+				<p className={eyebrowStyle}>
+					FIELD LOG — CH.00 · /keyboard · dissection sheet{' '}
+					<StampMark rotate={-3}>Specimen</StampMark>
+				</p>
 				<h1 id={`${baseId}-title`} className={titleStyle}>
 					{PAGE_TITLE}
 				</h1>
@@ -489,22 +493,30 @@ function KeyboardHero({
 				</div>
 			</div>
 			{/* The poster: the default platform + base layer drawn at full
-			    measure. `poster` keys are spans — the hero teaches what the
+			    measure, mounted as the notebook's dissection sheet —
+			    tape, plate stamp and a measurement ruler along the foot.
+			    `poster` keys are spans — the hero teaches what the
 			    page IS; the section below stays the instrument. */}
 			<div className={css({ marginBlockStart: '8' })}>
-				<p className={captionStyle}>
-					{layerCaption(platform, layer)}
-					レイヤーの切り替えとキーごとの詳細は「配列とレイヤー」セクションで確認できます。
-				</p>
-				<div className={css({ marginBlockStart: '3' })}>
-					<KeyboardDiagram
-						platform={platform}
-						layer={layer}
-						selectedIndex={null}
-						onSelect={() => {}}
-						poster
-					/>
-				</div>
+				<SpecimenSheet
+					eyebrow="SPECIMEN UNDER STUDY — KEYBOARD LAYOUT"
+					meta={layerCaption(platform, layer)}
+					fig="FIG.01"
+					scale
+				>
+					<p className={captionStyle}>
+						レイヤーの切り替えとキーごとの詳細は「配列とレイヤー」セクションで確認できます。
+					</p>
+					<div className={css({ marginBlockStart: '3' })}>
+						<KeyboardDiagram
+							platform={platform}
+							layer={layer}
+							selectedIndex={null}
+							onSelect={() => {}}
+							poster
+						/>
+					</div>
+				</SpecimenSheet>
 			</div>
 		</PageSection>
 	);
@@ -605,7 +617,12 @@ function KeyboardPageReady({
 			<PageSection separator labelledBy={`${baseId}-layers`} id="keyboard-layers">
 				<SectionHeading
 					id={`${baseId}-layers`}
-					eyebrow="01 — layers"
+					eyebrow={
+						<span className={css({ display: 'inline-flex', alignItems: 'center', gap: '2' })}>
+							<FigStamp fig="FIG.03" />
+							01 — layers
+						</span>
+					}
 					title="配列とレイヤー"
 					description="プラットフォームを選び、次にレイヤーを選びます。キーを選ぶと、tap / hold の分岐と元の構文を表示します。"
 				/>
@@ -702,23 +719,37 @@ function KeyboardPageReady({
 										aria-labelledby={`${baseId}-layer-${platform.id}-${activeLayer.id}`}
 										className={css({ marginBlockStart: '5' })}
 									>
-										<div className={diagramGridStyle}>
-											<div>
-												<p className={captionStyle}>{layerCaption(platform, activeLayer)}</p>
-												<div className={css({ marginBlockStart: '3' })}>
-													<KeyboardDiagram
+										<div className={css({ marginBlockStart: '5' })}>
+											{/* Issue #1266 wave 4 — the working
+											    specimen: the interactive diagram is
+											    pinned to its own dissection sheet
+											    with the active layer as the plate
+											    meta and a FIG.02 stamp. */}
+											<SpecimenSheet
+												eyebrow="SPECIMEN — LIVE SELECTION"
+												meta={layerCaption(platform, activeLayer)}
+												fig="FIG.02"
+												tape="both"
+											>
+												<div className={diagramGridStyle}>
+													<div>
+														<p className={captionStyle}>{layerCaption(platform, activeLayer)}</p>
+														<div className={css({ marginBlockStart: '3' })}>
+															<KeyboardDiagram
+																platform={platform}
+																layer={activeLayer}
+																selectedIndex={selectedIndex}
+																onSelect={setSelectedIndex}
+															/>
+														</div>
+													</div>
+													<KeyDetail
 														platform={platform}
 														layer={activeLayer}
 														selectedIndex={selectedIndex}
-														onSelect={setSelectedIndex}
 													/>
 												</div>
-											</div>
-											<KeyDetail
-												platform={platform}
-												layer={activeLayer}
-												selectedIndex={selectedIndex}
-											/>
+											</SpecimenSheet>
 										</div>
 									</div>
 								</div>
@@ -742,7 +773,12 @@ function KeyboardPageReady({
 			<PageSection separator labelledBy={`${baseId}-how`}>
 				<SectionHeading
 					id={`${baseId}-how`}
-					eyebrow="02 — mechanism"
+					eyebrow={
+						<span className={css({ display: 'inline-flex', alignItems: 'center', gap: '2' })}>
+							<FigStamp fig="FIG.04" />
+							02 — mechanism
+						</span>
+					}
 					title="二段階で決まる"
 					description="macOS は OS 側のキー差し替えと Kanata のレイヤーが直列に重なります。Windows は Kanata の入力順そのものを表示します。"
 				/>
@@ -759,7 +795,12 @@ function KeyboardPageReady({
 				<PageSection separator labelledBy={`${baseId}-hidutil`}>
 					<SectionHeading
 						id={`${baseId}-hidutil`}
-						eyebrow="03 — hidutil"
+						eyebrow={
+							<span className={css({ display: 'inline-flex', alignItems: 'center', gap: '2' })}>
+								<FigStamp fig="FIG.05" />
+								03 — hidutil
+							</span>
+						}
 						title="macOS のベース差し替え"
 						description="hidutil は物理キーの出力を先に変えます。Kanata はその後の入力をレイヤーで解釈します。"
 					/>
@@ -812,7 +853,12 @@ function KeyboardPageReady({
 			<PageSection separator labelledBy={`${baseId}-sources`} tone="raised">
 				<SectionHeading
 					id={`${baseId}-sources`}
-					eyebrow="04 — provenance"
+					eyebrow={
+						<span className={css({ display: 'inline-flex', alignItems: 'center', gap: '2' })}>
+							<FigStamp fig="FIG.06" />
+							04 — provenance
+						</span>
+					}
 					title="出典と同期"
 					description="表示しているのは公開リポジトリの特定 commit から取得したバイト列です。採用元と最新 head を分けて記録します。"
 				/>

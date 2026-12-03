@@ -52,6 +52,20 @@ export interface PortfolioDetailProps {
 	adjacent: PortfolioAdjacent;
 }
 
+/**
+ * Issue #1266 v2 — the case study reads as a filed exhibit: every
+ * numbered section eyebrow carries its `FIG.n` stamp in the margin
+ * hand, the same grammar the field log uses for chapters.
+ */
+function figEyebrow(fig: string, label: string) {
+	return (
+		<span className={css({ display: 'inline-flex', alignItems: 'center', gap: '2' })}>
+			<FigStamp fig={fig} />
+			{label}
+		</span>
+	);
+}
+
 const SECTION_DEFINITIONS: ReadonlyArray<{
 	id: string;
 	eyebrow: string;
@@ -360,7 +374,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 								    are still judged. */}
 								<SectionHeading
 									id={`portfolio-section-${section.id}`}
-									eyebrow={section.eyebrow}
+									eyebrow={figEyebrow(`FIG.${section.eyebrow}`, section.eyebrow)}
 									title={section.title}
 								/>
 								<PortfolioMarkdown source={body} />
@@ -375,7 +389,11 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 							    reading surface, and the markdown's own headings
 							    already divide it), and the related works below lift
 							    off the page as its last statement. */}
-							<SectionHeading id="portfolio-section-links" eyebrow="07" title="Links" />
+							<SectionHeading
+								id="portfolio-section-links"
+								eyebrow={figEyebrow('FIG.07', '07')}
+								title="Links"
+							/>
 							<Stack as="ul" gap="3" className={listResetClassName}>
 								{project.links.map((link) => (
 									<li key={link.id}>

@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from 'react';
 import { css, cx } from '../../../styled-system/css';
+import { FigStamp } from '../../editorial/field-notes';
 import { PetCompanion, petSafeAreaStyle } from '../../editorial/pet';
 import { Badge } from '../../editorial/primitives/Badge';
 import { Container } from '../../editorial/primitives/Container';
@@ -33,6 +34,19 @@ import { AboutHero } from './AboutHero';
 import { AboutSectionSpy } from './AboutSectionSpy';
 import { CareerTimeline } from './CareerTimeline';
 import { SkillsList } from './SkillsList';
+
+/**
+ * Issue #1266 v2 — the dossier reads as a filed log: every chapter
+ * eyebrow carries its `FIG.n` stamp in the margin hand.
+ */
+function figEyebrow(fig: string, label: string) {
+	return (
+		<span className={css({ display: 'inline-flex', alignItems: 'center', gap: '2' })}>
+			<FigStamp fig={fig} />
+			{label}
+		</span>
+	);
+}
 
 /**
  * AboutPage — `/about` route surface (presentation only).
@@ -168,7 +182,7 @@ function IdentitySection({ identity }: { identity: AboutPageData['identity'] }) 
 		<PageSection labelledBy="about-section-identity" separator>
 			<SectionHeading
 				id="about-section-identity"
-				eyebrow="01 — Identity"
+				eyebrow={figEyebrow('FIG.01', '01 — Identity')}
 				title="人物像 / Identity"
 				description="学校・制作・開発の surface が分かれても、一人の人物から自然に生えているように。"
 				variant="spread"
@@ -220,7 +234,7 @@ function InterestsSection({ interests }: { interests: AboutPageData['interests']
 		<PageSection labelledBy="about-section-interests" separator tone="sunken">
 			<SectionHeading
 				id="about-section-interests"
-				eyebrow="02 — Interests"
+				eyebrow={figEyebrow('FIG.02', '02 — Interests')}
 				title="興味 / Throughlines"
 				description="バラバラに見える活動が同じ人物から出てくる理由。プロジェクトを貫く throughline。"
 				variant="spread"
@@ -291,7 +305,7 @@ function SkillsSection({ skills }: { skills: readonly SkillEntry[] }) {
 		<PageSection labelledBy="about-section-skills" separator>
 			<SectionHeading
 				id="about-section-skills"
-				eyebrow="03 — Skills"
+				eyebrow={figEyebrow('FIG.03', '03 — Skills')}
 				title="技術 / Skills"
 				description="制作記録で裏付けられた技術だけを掲載。習熟度の数値化はしません。"
 				variant="spread"
@@ -311,7 +325,7 @@ function ExperienceSection({ projects }: { projects: readonly PortfolioProject[]
 		<PageSection labelledBy="about-section-experience" separator tone="sunken">
 			<SectionHeading
 				id="about-section-experience"
-				eyebrow="04 — Experience"
+				eyebrow={figEyebrow('FIG.04', '04 — Experience')}
 				title="経験 / Selected work"
 				description="公開作品の中から語り順で選んだ subset。canonical list は /portfolio 側。"
 				variant="spread"
@@ -415,7 +429,7 @@ function CareerSection({ entries }: { entries: readonly CareerEntry[] }) {
 		<PageSection labelledBy="about-section-career" separator>
 			<SectionHeading
 				id="about-section-career"
-				eyebrow="05 — Career"
+				eyebrow={figEyebrow('FIG.05', '05 — Career')}
 				title="経歴 / History"
 				description="旧サイトの年表を出典つきで再構成し、確認済みの項目だけを掲載しています。"
 				variant="spread"
@@ -435,7 +449,7 @@ function CurrentSection({ items }: { items: readonly string[] }) {
 		<PageSection labelledBy="about-section-current" separator tone="sunken">
 			<SectionHeading
 				id="about-section-current"
-				eyebrow="06 — Current"
+				eyebrow={figEyebrow('FIG.06', '06 — Current')}
 				title="現在 / Today"
 				description="今、時間を割いていること。半年程度の freshness を想定。"
 				variant="spread"
@@ -488,7 +502,7 @@ function FutureSection({
 		<PageSection labelledBy="about-section-future" separator tone="raised">
 			<SectionHeading
 				id="about-section-future"
-				eyebrow="07 — Future"
+				eyebrow={figEyebrow('FIG.07', '07 — Future')}
 				title="今後 / Active & parked"
 				description="active = 今、方向として進めていること。parked = 意図的に保留しているもの。"
 				variant="spread"

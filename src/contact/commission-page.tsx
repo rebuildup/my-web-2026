@@ -1,4 +1,5 @@
 import { css, cx } from '../../styled-system/css';
+import { FieldPaper, FigStamp, StampMark, Tape } from '../editorial/field-notes';
 import { Badge } from '../editorial/primitives/Badge';
 import { Cluster, Stack, listResetClassName } from '../editorial/primitives/Flow';
 import { Grid } from '../editorial/primitives/Grid';
@@ -52,43 +53,54 @@ export function CommissionPage() {
 		<>
 			<SkipLink />
 			<PageSection rhythm="hero" hero="statement" labelledBy="commission-hero-title">
-				<span className={css(noteMonoSm)}>my-web-2026 · /commission</span>
-				<h1 id="commission-hero-title" lang="ja" className={css(pageTitle)}>
-					制作依頼 / Commission
-				</h1>
-				<p lang="ja" className={css(ledeSansLg)}>
-					Web 開発・アプリケーション開発・映像制作の依頼についての案内です。
-				</p>
-				{/* Issue #1298 — the entry names the three service
+				{/* Issue #1266 wave 4 — the request form as a document:
+				    tape on the sheet corner and the INTAKE CLOSED stamp
+				    thumped beside the suspended-state line, so the
+				    parked fact reads as an official mark, not a note. */}
+				<div className={css({ position: 'relative' })}>
+					<Tape position="top-right" rotate={5} width="72px" />
+					<span className={css(noteMonoSm)}>FIELD LOG — CH.00 · /commission · request form</span>
+					<h1 id="commission-hero-title" lang="ja" className={css(pageTitle)}>
+						制作依頼 / Commission
+					</h1>
+					<p lang="ja" className={css(ledeSansLg)}>
+						Web 開発・アプリケーション開発・映像制作の依頼についての案内です。
+					</p>
+					{/* Issue #1298 — the entry names the three service
 				    domains up front so the suspended-intake notice below
 				    reads as "this scope, currently paused" rather than a
 				    dead end for a hiring visitor. */}
-				<Cluster gap="2" className={css({ marginBlockStart: '6' })}>
-					<Badge>Web 開発</Badge>
-					<Badge>アプリケーション開発</Badge>
-					<Badge>映像制作</Badge>
-				</Cluster>
-				{/* Issue #1341 — the intake status IS the protagonist
+					<Cluster gap="2" className={css({ marginBlockStart: '6' })}>
+						<Badge>Web 開発</Badge>
+						<Badge>アプリケーション開発</Badge>
+						<Badge>映像制作</Badge>
+					</Cluster>
+					{/* Issue #1341 — the intake status IS the protagonist
 				    (the parked fact is why the page exists), so the hero
 				    carries the same sentence the Status section below
 				    expands. No new claim: the wording is the StatusSection
 				    line verbatim, and the detail stays below. */}
-				<p
-					className={css({
-						display: 'flex',
-						alignItems: 'center',
-						gap: '3',
-						margin: '0',
-						marginBlockStart: '8',
-						fontFamily: 'sans',
-						fontSize: 'lg',
-						fontWeight: '600',
-						color: 'text.default',
-					})}
-				>
-					<StateMark kind="degraded" size="sm" />
-					現在、制作依頼の受付は休止しています。
-				</p>
+					<p
+						className={css({
+							display: 'flex',
+							alignItems: 'center',
+							gap: '3',
+							margin: '0',
+							marginBlockStart: '8',
+							fontFamily: 'sans',
+							fontSize: 'lg',
+							fontWeight: '600',
+							color: 'text.default',
+							flexWrap: 'wrap',
+						})}
+					>
+						<StateMark kind="degraded" size="sm" />
+						現在、制作依頼の受付は休止しています。
+						<StampMark flag="important" rotate={-3}>
+							Intake closed
+						</StampMark>
+					</p>
+				</div>
 			</PageSection>
 			<main id="main">
 				<StatusSection />
@@ -112,58 +124,71 @@ function StatusSection() {
 		<PageSection labelledBy="commission-status-heading" separator>
 			<SectionHeading
 				id="commission-status-heading"
-				eyebrow="Status"
+				eyebrow={
+					<span className={css({ display: 'inline-flex', alignItems: 'center', gap: '2' })}>
+						<FigStamp fig="FIG.00" />
+						Status
+					</span>
+				}
 				title="受付状況"
 				titleEn="Intake status"
 			/>
-			<Panel
-				variant="surface"
-				padding="6"
-				radius="md"
-				data-testid="commission-status"
-				className={css({ marginBlockStart: '6' })}
-			>
-				{/* Issue #1298 — the paused state is a status, not a
+			{/* Issue #1266 wave 4 — the status notice is the filed
+			    document: tape on the corner and the SUSPENDED stamp
+			    over the panel's head, so the parked state is an
+			    official mark on the request form. */}
+			<div className={css({ position: 'relative', marginBlockStart: '6' })}>
+				<Tape position="top-left" rotate={-6} width="64px" />
+				<StampMark
+					flag="important"
+					rotate={-5}
+					className={css({ position: 'absolute', top: '-12px', right: '12px' })}
+				>
+					Suspended
+				</StampMark>
+				<Panel variant="surface" padding="6" radius="md" data-testid="commission-status">
+					{/* Issue #1298 — the paused state is a status, not a
 				    wall: the StateMark + the portfolio pointer keep the
 				    job-hunting funnel open (a visitor evaluating this
 				    person can still see shipped work) while the intake
 				    itself stays honestly suspended. */}
-				<p
-					lang="ja"
-					className={css({
-						display: 'flex',
-						alignItems: 'center',
-						gap: '3',
-						margin: '0',
-						fontFamily: 'sans',
-						fontSize: 'lg',
-						fontWeight: '600',
-						color: 'text.default',
-					})}
-				>
-					<StateMark kind="degraded" size="sm" />
-					現在、制作依頼の受付は休止しています。
-				</p>
-				<p
-					lang="ja"
-					className={css({
-						margin: '0',
-						marginBlockStart: '3',
-						fontFamily: 'sans',
-						fontSize: 'md',
-						lineHeight: '1.6',
-						color: 'text.muted',
-						maxWidth: '640px',
-					})}
-				>
-					以下は依頼内容の案内です。受付を再開した場合は、このページと
-					<TextLink href="/contact">/contact</TextLink>
-					の掲載 channel でお知らせします。休止中のため、依頼フォームや料金表は公開していません。
-					依頼を検討する際の実績は
-					<TextLink href="/portfolio">/portfolio</TextLink>
-					で確認できます。
-				</p>
-			</Panel>
+					<p
+						lang="ja"
+						className={css({
+							display: 'flex',
+							alignItems: 'center',
+							gap: '3',
+							margin: '0',
+							fontFamily: 'sans',
+							fontSize: 'lg',
+							fontWeight: '600',
+							color: 'text.default',
+						})}
+					>
+						<StateMark kind="degraded" size="sm" />
+						現在、制作依頼の受付は休止しています。
+					</p>
+					<p
+						lang="ja"
+						className={css({
+							margin: '0',
+							marginBlockStart: '3',
+							fontFamily: 'sans',
+							fontSize: 'md',
+							lineHeight: '1.6',
+							color: 'text.muted',
+							maxWidth: '640px',
+						})}
+					>
+						以下は依頼内容の案内です。受付を再開した場合は、このページと
+						<TextLink href="/contact">/contact</TextLink>
+						の掲載 channel でお知らせします。休止中のため、依頼フォームや料金表は公開していません。
+						依頼を検討する際の実績は
+						<TextLink href="/portfolio">/portfolio</TextLink>
+						で確認できます。
+					</p>
+				</Panel>
+			</div>
 		</PageSection>
 	);
 }
@@ -176,13 +201,37 @@ function ServicesSection() {
 		<PageSection labelledBy="commission-services-heading" separator rhythm="feature">
 			<SectionHeading
 				id="commission-services-heading"
-				eyebrow="01 — Services"
+				eyebrow={
+					<span className={css({ display: 'inline-flex', alignItems: 'center', gap: '2' })}>
+						<FigStamp fig="FIG.01" />
+						01 — Services
+					</span>
+				}
 				title="依頼できる内容"
 				titleEn="What can be requested"
 			/>
 			<Grid columns={2} gap="10" className={css({ marginBlockStart: '10' })}>
-				{COMMISSION_SERVICE_GROUPS.map((group) => (
-					<div key={group.id}>
+				{COMMISSION_SERVICE_GROUPS.map((group, groupIndex) => (
+					<FieldPaper
+						key={group.id}
+						className={css({
+							display: 'flex',
+							flexDirection: 'column',
+							gap: '4',
+							padding: { base: '5', md: '6' },
+						})}
+					>
+						<p
+							className={css({
+								margin: '0',
+								fontFamily: 'mono',
+								fontSize: 'xs',
+								letterSpacing: '0.1em',
+								color: 'text.muted',
+							})}
+						>
+							SVC.{String(groupIndex + 1).padStart(2, '0')}
+						</p>
 						<h3
 							className={css({
 								margin: '0',
@@ -244,7 +293,7 @@ function ServicesSection() {
 								</li>
 							))}
 						</Stack>
-					</div>
+					</FieldPaper>
 				))}
 			</Grid>
 		</PageSection>
@@ -256,7 +305,12 @@ function ProcessSection() {
 		<PageSection labelledBy="commission-process-heading" separator>
 			<SectionHeading
 				id="commission-process-heading"
-				eyebrow="02 — Process"
+				eyebrow={
+					<span className={css({ display: 'inline-flex', alignItems: 'center', gap: '2' })}>
+						<FigStamp fig="FIG.02" />
+						02 — Process
+					</span>
+				}
 				title="依頼の流れ"
 				titleEn="How a request flows"
 			/>
@@ -330,39 +384,42 @@ function RequirementsSection() {
 		<PageSection labelledBy="commission-requirements-heading" separator>
 			<SectionHeading
 				id="commission-requirements-heading"
-				eyebrow="03 — Requirements"
+				eyebrow={
+					<span className={css({ display: 'inline-flex', alignItems: 'center', gap: '2' })}>
+						<FigStamp fig="FIG.03" />
+						03 — Requirements
+					</span>
+				}
 				title="見積もりに必要な情報"
 				titleEn="What an estimate needs"
 			/>
-			<Panel
-				variant="plain"
-				padding="6"
-				radius="md"
-				className={cx(hairlineBox, css({ marginBlockStart: '6', maxWidth: '720px' }))}
-			>
-				<p lang="ja" className={css(bodySansMdReset)}>
-					受付再開後、依頼時に以下を伺います:
-				</p>
-				<Stack as="ul" gap="2" className={cx(listResetClassName, css({ marginBlockStart: '4' }))}>
-					{COMMISSION_REQUIREMENTS.map((item) => (
-						<li key={item} className={css(bodySansMdPlain)}>
-							{item}
-						</li>
-					))}
-				</Stack>
-				<p
-					lang="ja"
-					className={css({
-						margin: '0',
-						marginBlockStart: '4',
-						fontFamily: 'sans',
-						fontSize: 'sm',
-						color: 'text.muted',
-					})}
-				>
-					場合によっては、追加で音源やイラスト、曲名などを伺うことがあります。
-				</p>
-			</Panel>
+			<div className={css({ position: 'relative', marginBlockStart: '6', maxWidth: '720px' })}>
+				<Tape position="top-left" rotate={-6} width="56px" />
+				<Panel variant="plain" padding="6" radius="md" className={cx(hairlineBox)}>
+					<p lang="ja" className={css(bodySansMdReset)}>
+						受付再開後、依頼時に以下を伺います:
+					</p>
+					<Stack as="ul" gap="2" className={cx(listResetClassName, css({ marginBlockStart: '4' }))}>
+						{COMMISSION_REQUIREMENTS.map((item) => (
+							<li key={item} className={css(bodySansMdPlain)}>
+								{item}
+							</li>
+						))}
+					</Stack>
+					<p
+						lang="ja"
+						className={css({
+							margin: '0',
+							marginBlockStart: '4',
+							fontFamily: 'sans',
+							fontSize: 'sm',
+							color: 'text.muted',
+						})}
+					>
+						場合によっては、追加で音源やイラスト、曲名などを伺うことがあります。
+					</p>
+				</Panel>
+			</div>
 		</PageSection>
 	);
 }
@@ -372,7 +429,12 @@ function SoftwareSection() {
 		<PageSection labelledBy="commission-software-heading" separator tone="sunken">
 			<SectionHeading
 				id="commission-software-heading"
-				eyebrow="04 — Software"
+				eyebrow={
+					<span className={css({ display: 'inline-flex', alignItems: 'center', gap: '2' })}>
+						<FigStamp fig="FIG.04" />
+						04 — Software
+					</span>
+				}
 				title="使用ソフトウェア"
 				titleEn="Software used"
 			/>
@@ -417,35 +479,38 @@ function ContactSection() {
 		<PageSection labelledBy="commission-contact-heading" separator>
 			<SectionHeading
 				id="commission-contact-heading"
-				eyebrow="05 — Contact"
+				eyebrow={
+					<span className={css({ display: 'inline-flex', alignItems: 'center', gap: '2' })}>
+						<FigStamp fig="FIG.05" />
+						05 — Contact
+					</span>
+				}
 				title="連絡方法"
 				titleEn="How to reach"
 			/>
-			<Panel
-				variant="plain"
-				padding="6"
-				radius="md"
-				className={cx(hairlineBox, css({ marginBlockStart: '6', maxWidth: '720px' }))}
-			>
-				<p lang="ja" className={css(bodySansMdReset)}>
-					連絡は
-					<TextLink href="/contact">/contact</TextLink>
-					に掲載している verified channel
-					経由で行います。このページにはメールアドレスを直接掲載していません。
-				</p>
-				<p
-					lang="ja"
-					className={css({
-						margin: '0',
-						marginBlockStart: '3',
-						fontFamily: 'sans',
-						fontSize: 'sm',
-						color: 'text.muted',
-					})}
-				>
-					通話などでのミーティングの対応は行っていません。料金は公開していません。受付再開後、依頼内容に応じて個別にお見積もりします。
-				</p>
-			</Panel>
+			<div className={css({ position: 'relative', marginBlockStart: '6', maxWidth: '720px' })}>
+				<Tape position="top-right" rotate={5} width="56px" />
+				<Panel variant="plain" padding="6" radius="md" className={cx(hairlineBox)}>
+					<p lang="ja" className={css(bodySansMdReset)}>
+						連絡は
+						<TextLink href="/contact">/contact</TextLink>
+						に掲載している verified channel
+						経由で行います。このページにはメールアドレスを直接掲載していません。
+					</p>
+					<p
+						lang="ja"
+						className={css({
+							margin: '0',
+							marginBlockStart: '3',
+							fontFamily: 'sans',
+							fontSize: 'sm',
+							color: 'text.muted',
+						})}
+					>
+						通話などでのミーティングの対応は行っていません。料金は公開していません。受付再開後、依頼内容に応じて個別にお見積もりします。
+					</p>
+				</Panel>
+			</div>
 		</PageSection>
 	);
 }

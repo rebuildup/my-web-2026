@@ -10,6 +10,7 @@
  * obligation.
  */
 export { FIELD_NOTE_ASSETS } from './assets';
+export { IndexCard, type IndexCardProps } from './catalogue';
 export {
 	ObservationEntry,
 	type ObservationEntryProps,
@@ -27,6 +28,14 @@ export {
 	type MeltyResearcherProps,
 	type ResearcherPose,
 } from './researcher';
+export {
+	ContourField,
+	MeasurementScale,
+	SpecimenSheet,
+	type SpecimenSheetProps,
+	type SpecimenSheetTape,
+	StampMark,
+} from './sheet';
 export {
 	FieldHeading,
 	FieldLog,

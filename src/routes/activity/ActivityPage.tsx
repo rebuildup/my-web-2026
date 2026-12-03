@@ -1,5 +1,6 @@
 import { css } from '../../../styled-system/css';
 import type { ActivityPageModel } from '../../activity/contract';
+import { ContourField, FieldSection, SpecimenSheet, StampMark } from '../../editorial/field-notes';
 import { Button } from '../../editorial/primitives/Button';
 import { Container } from '../../editorial/primitives/Container';
 import { Grid, GridItem } from '../../editorial/primitives/Grid';
@@ -57,61 +58,77 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 			    right. NOT PageHero — the protagonist is the data. */}
 			<PageSection rhythm="hero" hero="statement" labelledBy="activity-hero-title">
 				<Container>
-					<Grid template="12" gap="6" columnGap={{ base: '4', lg: '6' }}>
-						<GridItem span={{ base: 12, lg: 4 }} className={css({ minWidth: '0' })}>
-							{/* The rail eyebrow reuses the shared mono base
+					{/* Issue #1266 wave 4 — the expedition journal's first
+					    view: contour lines survey the hero ground, the
+					    highlight band mounts on a taped specimen sheet,
+					    and the entry stamp names the page's chapter. */}
+					<div className={css({ position: 'relative' })}>
+						<ContourField />
+						<Grid template="12" gap="6" columnGap={{ base: '4', lg: '6' }}>
+							<GridItem span={{ base: 12, lg: 4 }} className={css({ minWidth: '0' })}>
+								{/* The rail eyebrow reuses the shared mono base
 							    (`noteMonoSm`) plus the hero rail's margin and
 							    tracking — `PageHero`'s computed style without
 							    re-declaring its literal (C-7). */}
-							<p
-								className={css({
-									...noteMonoSm,
-									margin: '0',
-									letterSpacing: '0.04em',
-								})}
-							>
-								my-web-2026 · /activity
-							</p>
-							<h1
-								id="activity-hero-title"
-								className={css(pageTitleFlush, { marginBlockStart: '4' })}
-							>
-								活動の記録 / Activity
-							</h1>
-							<p className={css(ledeSansLg, { marginBlockStart: '6', textWrap: 'pretty' })}>
-								GitHub のリリースと Portfolio
-								の公開作品を一つの記録に編集したページです。冒頭のハイライトが観測窓の計測値・選定作品・直近のリリースを示し、その下のアーカイブが全記録を日付順に保管します。各項目はソースが記録した日付だけを表示し、日付が分からない項目に日付を補いません。
-							</p>
-						</GridItem>
-						<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
-							<SectionHeading
-								id="activity-highlights-heading"
-								eyebrow="Highlights"
-								title="この活動が示すこと"
-								titleEn="The edited record"
-								description="生の時系列を読む前に、この記録が実際に観測・計測したことだけを編集して置きます。数値は GitHub の観測スナップショット、作品は Portfolio の editorial selection、リリースは記録済みのイベントです。"
-								variant="default"
-							/>
-							<div className={css({ marginBlockStart: '10' })}>
-								<ActivityHighlightsView highlights={model.highlights} />
-							</div>
-						</GridItem>
-					</Grid>
+								<p
+									className={css({
+										...noteMonoSm,
+										margin: '0',
+										letterSpacing: '0.04em',
+									})}
+								>
+									FIELD LOG — CH.00 · /activity · expedition journal{' '}
+									<StampMark rotate={-3}>Log</StampMark>
+								</p>
+								<h1
+									id="activity-hero-title"
+									className={css(pageTitleFlush, { marginBlockStart: '4' })}
+								>
+									活動の記録 / Activity
+								</h1>
+								<p className={css(ledeSansLg, { marginBlockStart: '6', textWrap: 'pretty' })}>
+									GitHub のリリースと Portfolio
+									の公開作品を一つの記録に編集したページです。冒頭のハイライトが観測窓の計測値・選定作品・直近のリリースを示し、その下のアーカイブが全記録を日付順に保管します。各項目はソースが記録した日付だけを表示し、日付が分からない項目に日付を補いません。
+								</p>
+							</GridItem>
+							<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
+								<SectionHeading
+									id="activity-highlights-heading"
+									eyebrow="Highlights"
+									title="この活動が示すこと"
+									titleEn="The edited record"
+									description="生の時系列を読む前に、この記録が実際に観測・計測したことだけを編集して置きます。数値は GitHub の観測スナップショット、作品は Portfolio の editorial selection、リリースは記録済みのイベントです。"
+									variant="default"
+								/>
+								<div className={css({ marginBlockStart: '10' })}>
+									<ActivityHighlightsView highlights={model.highlights} />
+								</div>
+							</GridItem>
+						</Grid>
+					</div>
 				</Container>
 			</PageSection>
 			<main id="main">
-				<PageSection labelledBy="activity-archive-heading" name="archive" testId="activity-page">
-					<SectionHeading
-						id="activity-archive-heading"
-						eyebrow="01 — Archive"
-						title="時系列アーカイブ"
-						description="GitHub のリリースイベントと公開・掲載中の Portfolio 作品の全記録を、日付の新しい順に畳んで保管しています。展開すると年 → 月 → 行の三段構成で全件を読めます。日付は各ソースが記録した値だけを使い、作品は期間ラベルをそのまま表示します。"
-						variant="default"
-					/>
+				{/* Issue #1266 wave 4 — the archive is the journal's
+				    bound volume: a `FieldSection` chapter heading over a
+				    taped `SpecimenSheet` that mounts the folded
+				    chronology, with the sheet's own plate stamp. */}
+				<FieldSection
+					labelledBy="activity-archive-heading"
+					name="archive"
+					testId="activity-page"
+					eyebrow="CH.01 — Field log"
+					title="時系列アーカイブ"
+					titleEn="Timeline archive"
+					description="GitHub のリリースイベントと公開・掲載中の Portfolio 作品の全記録を、日付の新しい順に畳んで保管しています。展開すると年 → 月 → 行の三段構成で全件を読めます。日付は各ソースが記録した値だけを使い、作品は期間ラベルをそのまま表示します。"
+					fig="FIG.02"
+				>
 					<div className={css({ marginBlockStart: '10' })}>
-						<ActivityTimelineView timeline={model.timeline} />
+						<SpecimenSheet eyebrow="JOURNAL — FULL RECORD" meta="日付順" fig="PLATE.02" tape="both">
+							<ActivityTimelineView timeline={model.timeline} />
+						</SpecimenSheet>
 					</div>
-				</PageSection>
+				</FieldSection>
 				{/* Issue #1297 — the closing band: the archive ends with a
 				    next step instead of dead-ending at the last row. */}
 				<PageSection

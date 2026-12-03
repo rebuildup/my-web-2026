@@ -1,4 +1,5 @@
 import { css } from '../../../styled-system/css';
+import { StampMark, Tape } from '../../editorial/field-notes';
 import { Container } from '../../editorial/primitives/Container';
 import { EditorialIndex } from '../../editorial/primitives/EditorialIndex';
 import { Grid, GridItem } from '../../editorial/primitives/Grid';
@@ -156,44 +157,52 @@ export function AboutHero({ identity }: { identity: AboutPageData['identity'] })
 		   monochrome ladder keeps the section tones honest (no hue). */
 		<PageSection rhythm="hero" hero="statement" tone="raised" labelledBy="about-hero-title">
 			<Container>
-				<Grid template="12" gap="6" columnGap={{ base: '4', lg: '6' }}>
-					<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>
-						<p className={eyebrowClassName}>FIELD LOG — CH.00 · /about · profile</p>
-						{/* The `<h1>` carries the whole name — the JA display
+				{/* Issue #1266 wave 4 — the dossier entry: tape on the
+				    personnel file's corner and the DOSSIER stamp beside
+				    the chapter eyebrow. */}
+				<div className={css({ position: 'relative' })}>
+					<Tape position="top-right" rotate={5} width="72px" />
+					<Grid template="12" gap="6" columnGap={{ base: '4', lg: '6' }}>
+						<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>
+							<p className={eyebrowClassName}>
+								FIELD LOG — CH.00 · /about · profile <StampMark rotate={-3}>Dossier</StampMark>
+							</p>
+							{/* The `<h1>` carries the whole name — the JA display
 						    line and the latin line — so a screen reader hears
 						    the full identity at the page's title, same
 						    contract the shared PageHero keeps. */}
-						<h1 id="about-hero-title" className={css({ marginBlockStart: '4' })}>
-							<span className={nameJaClassName} lang={nameJa ? 'ja' : undefined}>
-								{nameJa ?? identity.name}
-							</span>
-							{enName ? (
-								<span className={nameEnClassName} lang="en">
-									{enName}
+							<h1 id="about-hero-title" className={css({ marginBlockStart: '4' })}>
+								<span className={nameJaClassName} lang={nameJa ? 'ja' : undefined}>
+									{nameJa ?? identity.name}
 								</span>
-							) : null}
-						</h1>
-						<p className={roleClassName}>{identity.role}</p>
-						<p lang="ja" className={proseClassName}>
-							{identity.lead}
-						</p>
-						{identity.secondary ? (
+								{enName ? (
+									<span className={nameEnClassName} lang="en">
+										{enName}
+									</span>
+								) : null}
+							</h1>
+							<p className={roleClassName}>{identity.role}</p>
 							<p lang="ja" className={proseClassName}>
-								{identity.secondary}
+								{identity.lead}
 							</p>
-						) : null}
-					</GridItem>
-					<GridItem
-						span={{ base: 12, lg: 4 }}
-						start={{ base: 1, lg: 10 }}
-						className={css({ alignSelf: 'end', minWidth: '0' })}
-					>
-						<p className={asideLabelClassName}>Narrative — section index</p>
-						<div className={css({ marginBlockStart: '3' })}>
-							<NarrativeIndex />
-						</div>
-					</GridItem>
-				</Grid>
+							{identity.secondary ? (
+								<p lang="ja" className={proseClassName}>
+									{identity.secondary}
+								</p>
+							) : null}
+						</GridItem>
+						<GridItem
+							span={{ base: 12, lg: 4 }}
+							start={{ base: 1, lg: 10 }}
+							className={css({ alignSelf: 'end', minWidth: '0' })}
+						>
+							<p className={asideLabelClassName}>Narrative — section index</p>
+							<div className={css({ marginBlockStart: '3' })}>
+								<NarrativeIndex />
+							</div>
+						</GridItem>
+					</Grid>
+				</div>
 			</Container>
 		</PageSection>
 	);

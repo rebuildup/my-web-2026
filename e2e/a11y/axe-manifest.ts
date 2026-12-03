@@ -133,7 +133,7 @@ export const AUDITED_ROUTES: readonly AuditedRoute[] = [
 	},
 	{
 		path: '/activity',
-		title: '活動タイムライン / Activity — rebuildup.dev',
+		title: '活動の記録 / Activity — rebuildup.dev',
 		expect: 'pass',
 		note: 'Activity — the unified activity timeline (Issue #352).',
 	},
@@ -151,7 +151,7 @@ export const AUDITED_ROUTES: readonly AuditedRoute[] = [
 	},
 	{
 		path: '/portfolio/my-web-2026',
-		title: 'my-web-2026 — Personal Web Platform on Cloudflare Workers — Portfolio',
+		title: 'my-web-2026 — Portfolio',
 		expect: 'pass',
 		note: 'Portfolio detail — the seeded sample slug of /portfolio/$slug.',
 	},

@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import { css } from '../../styled-system/css';
-import { MarginNote } from '../editorial/field-notes';
+import { MarginNote, Postcard, SpecimenSheet, StampMark } from '../editorial/field-notes';
 import { Stack, listResetClassName } from '../editorial/primitives/Flow';
 import { Split } from '../editorial/primitives/Grid';
 import { PageHero } from '../editorial/primitives/PageHero';
@@ -115,9 +115,38 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 					) : (
 						<>
 							{channels.some((ch) => ch.audit === 'due') ? <AuditDueNotice /> : null}
-							<ChannelList channels={channels} />
+							{/* Issue #1266 wave 4 — the correspondence tray:
+							    the verified channels mount on a taped
+							    specimen sheet, each row carrying its own
+							    VERIFIED / 要再検証 stamp beside the label. */}
+							<SpecimenSheet
+								eyebrow="CORRESPONDENCE — VERIFIED CHANNELS"
+								meta={`${channels.length} routes`}
+								fig="FIG.01"
+								tape="both"
+							>
+								<ChannelList channels={channels} />
+							</SpecimenSheet>
 						</>
 					)}
+				</PageSection>
+				{/* Issue #1266 wave 4 — the outbound beat: a postcard
+				    pointing request-shaped mail at the surfaces that
+				    own it, so the page ends with an addressed card
+				    instead of a dead list. */}
+				<PageSection labelledBy="contact-postcard-heading" separator>
+					<Postcard
+						eyebrow="POST CARD — OUTBOUND"
+						title="依頼・訂正の手紙"
+						headingId="contact-postcard-heading"
+						stamp="POST"
+					>
+						<p lang="ja">
+							制作依頼の受付状況は <TextLink href="/commission">/commission</TextLink>
+							、公開アカウントの一覧は <TextLink href="/links">/links</TextLink>
+							にまとめています。掲載 channel 以外の連絡手段は現在公開していません。
+						</p>
+					</Postcard>
 				</PageSection>
 			</main>
 		</>
@@ -227,9 +256,22 @@ function ChannelRow({ channel }: { channel: PublicContactChannel }) {
 						fontSize: 'lg',
 						fontWeight: '600',
 						color: 'text.default',
+						display: 'inline-flex',
+						alignItems: 'baseline',
+						gap: '2',
+						flexWrap: 'wrap',
 					})}
 				>
 					{channel.label}
+					{/* Issue #1266 wave 4 — the channel's verification
+					    state as a rubber stamp. Decorative reinforcement:
+					    the verified label below already carries the same
+					    fact as text, so the stamp is aria-hidden. */}
+					<span aria-hidden="true">
+						<StampMark flag={channel.audit === 'due' ? 'important' : 'done'} rotate={-3}>
+							{channel.audit === 'due' ? '要再検証' : 'VERIFIED'}
+						</StampMark>
+					</span>
 				</span>
 				<span lang="en" className={css(noteMonoSm)}>
 					{channel.labelEn}

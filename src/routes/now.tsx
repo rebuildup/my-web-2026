@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { css } from '../../styled-system/css';
-import { FieldLog } from '../editorial/field-notes';
+import { FieldLog, FieldSection, SpecimenSheet } from '../editorial/field-notes';
 import { PublicNav } from '../editorial/nav';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
@@ -135,45 +135,64 @@ function NowRoute() {
 				focusDescription="オーナーが重点度「主軸」「並行」と記録したプロジェクトです。case study が公開されているものは表紙を証拠として添え、ないものは文字だけで置きます。"
 			/>
 			<main id="main">
-				<PageSection labelledBy="now-named-heading" name="now" testId="now-named-section">
-					<SectionHeading
-						id="now-named-heading"
-						eyebrow="01 — Named projects"
-						title="名付けたプロジェクト"
-						description="オーナーが名付けて記録している継続中のプロジェクトの全件です。開始日・最終更新・注力度は手書きまたは git の記録から読み、値ごとに出所を添えます。"
-						variant="default"
-					/>
+				{/* Issue #1266 wave 4 — the enumerations are mounted as
+				    ledger sheets on the page's grid: each list sits in a
+				    `SpecimenSheet` (tape + FIG stamp + measurement
+				    ruler) under a `FieldSection` chapter heading, so the
+				    page reads as the dated observation it claims to be. */}
+				<FieldSection
+					labelledBy="now-named-heading"
+					name="now"
+					testId="now-named-section"
+					eyebrow="CH.01 — Named projects"
+					title="名付けたプロジェクト"
+					titleEn="Named projects"
+					description="オーナーが名付けて記録している継続中のプロジェクトの全件です。開始日・最終更新・注力度は手書きまたは git の記録から読み、値ごとに出所を添えます。"
+					fig="FIG.01"
+				>
 					<div className={sectionBodyClassName}>
-						<CurrentProjects
-							projects={named}
-							today={today}
-							variant="page"
-							groupHeadingLevel="h3"
-							listTestId="now-named-projects-list"
-						/>
+						<SpecimenSheet
+							eyebrow="FIELD LEDGER — NAMED"
+							meta={`${named.length} 件`}
+							fig="PLATE.01"
+							scale
+						>
+							<CurrentProjects
+								projects={named}
+								today={today}
+								variant="page"
+								groupHeadingLevel="h3"
+								listTestId="now-named-projects-list"
+							/>
+						</SpecimenSheet>
 					</div>
-				</PageSection>
-				<PageSection
+				</FieldSection>
+				<FieldSection
 					labelledBy="now-observed-heading"
 					separator
 					name="now"
 					testId="now-observed-section"
+					eyebrow="CH.02 — Observed on GitHub"
+					title="GitHub で観測されたリポジトリ"
+					titleEn="Observed on GitHub"
+					description="GitHub の公開イベントとコミット計測から自動選定したリポジトリです。順位は直近の計測窓における貢献量（commits + PR）順で、非公開リポジトリは匿名の集計 1 行にまとめています。イベント単位の全記録は活動タイムラインにあります。"
+					fig="FIG.02"
 				>
-					<SectionHeading
-						id="now-observed-heading"
-						eyebrow="02 — Observed on GitHub"
-						title="GitHub で観測されたリポジトリ"
-						description="GitHub の公開イベントとコミット計測から自動選定したリポジトリです。順位は直近の計測窓における貢献量（commits + PR）順で、非公開リポジトリは匿名の集計 1 行にまとめています。イベント単位の全記録は活動タイムラインにあります。"
-						variant="default"
-					/>
 					<div className={sectionBodyClassName}>
-						<CurrentProjects
-							projects={observed}
-							today={today}
-							variant="page"
-							groupHeadingLevel="h3"
-							listTestId="now-observed-projects-list"
-						/>
+						<SpecimenSheet
+							eyebrow="FIELD LEDGER — OBSERVED"
+							meta={`${observed.length} 件`}
+							fig="PLATE.02"
+							scale
+						>
+							<CurrentProjects
+								projects={observed}
+								today={today}
+								variant="page"
+								groupHeadingLevel="h3"
+								listTestId="now-observed-projects-list"
+							/>
+						</SpecimenSheet>
 						<div className={observedFooterClassName}>
 							<TextLink href="/activity" data-testid="now-activity-link">
 								<span>活動タイムラインですべての記録を読む</span>
@@ -181,7 +200,7 @@ function NowRoute() {
 							</TextLink>
 						</div>
 					</div>
-				</PageSection>
+				</FieldSection>
 				{/* Issue #1297 — the closing band: the enumeration ends with
 				    a next step instead of a dead end (contact / portfolio). */}
 				<PageSection

@@ -1,6 +1,6 @@
 import { Link, createFileRoute } from '@tanstack/react-router';
 import { css } from '../../styled-system/css';
-import { FieldLog, FieldSection, MeltyResearcher } from '../editorial/field-notes';
+import { FieldLog, FieldSection, MeltyResearcher, Tape } from '../editorial/field-notes';
 import { PublicNav } from '../editorial/nav';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
@@ -528,27 +528,33 @@ function ToolsIndexRoute() {
 			    be faked), so a Tool without a preview simply does not
 			    appear here — its card below still does. */}
 			<PageSection rhythm="hero" hero="statement" labelledBy="tools-hero-title">
-				{/* Same round-3 fix as the Previews band label: the page
+				{/* Issue #1266 v2 — the catalogue entry carries the same
+				    specimen grammar as every other field log: tape on the
+				    corner of the shelf label. */}
+				<div className={css({ position: 'relative' })}>
+					<Tape position="top-right" rotate={5} width="72px" />
+					{/* Same round-3 fix as the Previews band label: the page
 				    stamp reads on the secondary ink, not muted. */}
-				<p className={css({ ...noteMonoSm, color: 'mono.ink.secondary' })}>Tools</p>
-				<h1 id="tools-hero-title" className={css({ ...pageTitleFlush, marginBlockStart: '4' })}>
-					ツール
-				</h1>
-				<p className={css({ ...ledeSansLg, marginBlockStart: '6', maxWidth: '640px' })}>
-					ブラウザだけで動く小さなツールを、開けるものと準備中のものに分けて並べています。各ツールは独立した
-					repository で開発し、同じ origin から配信しています。
-				</p>
-				<div className={css({ marginBlockStart: '8', maxWidth: '20rem' })}>
-					<ToolCounts available={available} planned={planned} />
-				</div>
-				<ToolPreviewBand available={available} />
-				{/* Issue #1266 v2 vision review — the field-notes grammar
+					<p className={css({ ...noteMonoSm, color: 'mono.ink.secondary' })}>Tools</p>
+					<h1 id="tools-hero-title" className={css({ ...pageTitleFlush, marginBlockStart: '4' })}>
+						ツール
+					</h1>
+					<p className={css({ ...ledeSansLg, marginBlockStart: '6', maxWidth: '640px' })}>
+						ブラウザだけで動く小さなツールを、開けるものと準備中のものに分けて並べています。各ツールは独立した
+						repository で開発し、同じ origin から配信しています。
+					</p>
+					<div className={css({ marginBlockStart: '8', maxWidth: '20rem' })}>
+						<ToolCounts available={available} planned={planned} />
+					</div>
+					<ToolPreviewBand available={available} />
+					{/* Issue #1266 v2 vision review — the field-notes grammar
 				    reaches this page as the researcher's observation
 				    kit: Melty stationed at the shelf of specimens the
 				    catalogue just showed. Decorative (`aria-hidden`
 				    inside the component). */}
-				<div className={css({ marginBlockStart: '8', maxWidth: '24rem' })}>
-					<MeltyResearcher pose="record" fig="KIT.01" caption="調査員 MELTY — FIELD KIT" />
+					<div className={css({ marginBlockStart: '8', maxWidth: '24rem' })}>
+						<MeltyResearcher pose="record" fig="KIT.01" caption="調査員 MELTY — FIELD KIT" />
+					</div>
 				</div>
 			</PageSection>
 			{available.length === 0 && planned.length === 0 ? (

@@ -488,6 +488,11 @@ function ArchiveRow({
 				{thumb ? (
 					<a
 						href={`/portfolio/${project.slug}`}
+						aria-label={
+							thumb.caption
+								? `${thumb.caption} — ${project.title}`
+								: `${project.title} — case study`
+						}
 						className={css({
 							flexShrink: '0',
 							width: { base: '4.5rem', sm: '6rem' },
@@ -589,6 +594,9 @@ function ArchiveSplit({
 				// kind of work that follows.
 				<a
 					href={`/portfolio/${project.slug}`}
+					aria-label={
+						cover.caption ? `${cover.caption} — ${project.title}` : `${project.title} — case study`
+					}
 					className={css({
 						display: 'block',
 						maxWidth: exhibit.splitWidth,

@@ -60,10 +60,16 @@ export function CommissionPage() {
 		<>
 			<SkipLink />
 			<PageSection rhythm="hero" hero="statement" labelledBy="commission-hero-title">
-				{/* Issue #1266 wave 4 — the request form as a document:
-				    tape on the sheet corner and the INTAKE CLOSED stamp
-				    thumped beside the suspended-state line, so the
-				    parked fact reads as an official mark, not a note. */}
+				{/* Round-3 design review (Issue #1266): the intake
+				    decision is ONE document — the suspended-state
+				    ticket the hero used to preview in a single line
+				    and the body status section repeated is merged
+				    here, tape on the corner and the SUSPENDED stamp
+				    over the panel's head. The requestable scope
+				    (開発 / 映像) sits directly beneath it, so the
+				    first view answers 「今頼めるか」「何を頼めるか」
+				    in one glance instead of splitting them across
+				    the fold. */}
 				<div className={css({ position: 'relative' })}>
 					<Tape position="top-right" rotate={5} width="72px" />
 					<span className={css(noteMonoSm)}>FIELD LOG — CH.00 · /commission · request form</span>
@@ -73,44 +79,21 @@ export function CommissionPage() {
 					<p lang="ja" className={css(ledeSansLg)}>
 						Web 開発・アプリケーション開発・映像制作の依頼についての案内です。
 					</p>
+					<IntakeTicket />
 					{/* Issue #1298 — the entry names the three service
-				    domains up front so the suspended-intake notice below
+				    domains up front so the suspended-intake notice above
 				    reads as "this scope, currently paused" rather than a
-				    dead end for a hiring visitor. */}
+				    dead end for a hiring visitor. Round-3 review: the
+				    scope badges ride DIRECTLY beneath the intake ticket —
+				    「何を頼めるか」 answers 「今頼めるか」 without a scroll. */}
 					<Cluster gap="2" className={css({ marginBlockStart: '6' })}>
 						<Badge>Web 開発</Badge>
 						<Badge>アプリケーション開発</Badge>
 						<Badge>映像制作</Badge>
 					</Cluster>
-					{/* Issue #1341 — the intake status IS the protagonist
-				    (the parked fact is why the page exists), so the hero
-				    carries the same sentence the Status section below
-				    expands. No new claim: the wording is the StatusSection
-				    line verbatim, and the detail stays below. */}
-					<p
-						className={css({
-							display: 'flex',
-							alignItems: 'center',
-							gap: '3',
-							margin: '0',
-							marginBlockStart: '8',
-							fontFamily: 'sans',
-							fontSize: 'lg',
-							fontWeight: '600',
-							color: 'text.default',
-							flexWrap: 'wrap',
-						})}
-					>
-						<StateMark kind="degraded" size="sm" />
-						現在、制作依頼の受付は休止しています。
-						<StampMark flag="important" rotate={-3}>
-							Intake closed
-						</StampMark>
-					</p>
 				</div>
 			</PageSection>
 			<main id="main">
-				<StatusSection />
 				<ServicesSection />
 				<ProcessSection />
 				<SoftwareSection />
@@ -121,81 +104,68 @@ export function CommissionPage() {
 }
 
 /**
- * The intake status — rendered first and unmissable. The wording is
- * bound to the parked fact in `src/about/data.ts`; if that fact
- * changes, this notice changes with it (same PR, same review).
+ * The ONE intake-status document (round-3 merge): the parked fact,
+ * its honest explanation and the verified-channel pointer, mounted
+ * as the filed request form — tape on the corner, the SUSPENDED
+ * stamp over the panel's head. The wording is bound to the parked
+ * fact in `src/about/data.ts`; if that fact changes, this notice
+ * changes with it (same PR, same review). It renders inside the
+ * hero so the page's first view IS the intake decision.
  */
-function StatusSection() {
+function IntakeTicket() {
 	return (
-		<PageSection labelledBy="commission-status-heading" separator>
-			<SectionHeading
-				id="commission-status-heading"
-				eyebrow={
-					<span className={css({ display: 'inline-flex', alignItems: 'center', gap: '2' })}>
-						<FigStamp fig="FIG.00" />
-						Status
-					</span>
-				}
-				title="受付状況"
-				titleEn="Intake status"
-			/>
-			{/* Issue #1266 wave 4 — the status notice is the filed
-			    document: tape on the corner and the SUSPENDED stamp
-			    over the panel's head, so the parked state is an
-			    official mark on the request form. */}
-			<div className={css({ position: 'relative', marginBlockStart: '6' })}>
-				<Tape position="top-left" rotate={-6} width="64px" />
-				<StampMark
-					flag="important"
-					rotate={-5}
-					className={css({ position: 'absolute', top: '-12px', right: '12px' })}
-				>
-					Suspended
-				</StampMark>
-				<Panel variant="surface" padding="6" radius="md" data-testid="commission-status">
-					{/* Issue #1298 — the paused state is a status, not a
+		<div className={css({ position: 'relative', marginBlockStart: '8' })}>
+			<Tape position="top-left" rotate={-6} width="64px" />
+			<StampMark
+				flag="important"
+				rotate={-5}
+				className={css({ position: 'absolute', top: '-12px', right: '12px' })}
+			>
+				Suspended
+			</StampMark>
+			<Panel variant="surface" padding="6" radius="md" data-testid="commission-status">
+				{/* Issue #1298 — the paused state is a status, not a
 				    wall: the StateMark + the portfolio pointer keep the
 				    job-hunting funnel open (a visitor evaluating this
 				    person can still see shipped work) while the intake
 				    itself stays honestly suspended. */}
-					<p
-						lang="ja"
-						className={css({
-							display: 'flex',
-							alignItems: 'center',
-							gap: '3',
-							margin: '0',
-							fontFamily: 'sans',
-							fontSize: 'lg',
-							fontWeight: '600',
-							color: 'text.default',
-						})}
-					>
-						<StateMark kind="degraded" size="sm" />
-						現在、制作依頼の受付は休止しています。
-					</p>
-					<p
-						lang="ja"
-						className={css({
-							margin: '0',
-							marginBlockStart: '3',
-							fontFamily: 'sans',
-							fontSize: 'md',
-							lineHeight: '1.6',
-							color: 'text.muted',
-							maxWidth: '640px',
-						})}
-					>
-						以下は依頼内容の案内です。受付を再開した場合は、このページと
-						<TextLink href="/contact">/contact</TextLink>
-						の掲載 channel でお知らせします。休止中のため、依頼フォームや料金表は公開していません。
-						依頼を検討する際の実績は
-						<TextLink href="/portfolio">/portfolio</TextLink>
-						で確認できます。
-					</p>
-				</Panel>
-			</div>
-		</PageSection>
+				<p
+					lang="ja"
+					className={css({
+						display: 'flex',
+						alignItems: 'center',
+						gap: '3',
+						margin: '0',
+						fontFamily: 'sans',
+						fontSize: 'lg',
+						fontWeight: '600',
+						color: 'text.default',
+					})}
+				>
+					<StateMark kind="degraded" size="sm" />
+					現在、制作依頼の受付は休止しています。
+				</p>
+				<p
+					lang="ja"
+					className={css({
+						margin: '0',
+						marginBlockStart: '3',
+						fontFamily: 'sans',
+						fontSize: 'md',
+						lineHeight: '1.6',
+						color: 'text.muted',
+						maxWidth: '640px',
+					})}
+				>
+					以下は依頼内容の案内です。受付を再開した場合は、このページと
+					<TextLink href="/contact">/contact</TextLink>
+					の掲載 channel でお知らせします。休止中のため、依頼フォームや料金表は公開していません。
+					依頼を検討する際の実績は
+					<TextLink href="/portfolio">/portfolio</TextLink>
+					で確認できます。
+				</p>
+			</Panel>
+		</div>
 	);
 }
 
@@ -325,7 +295,11 @@ function ProcessSection() {
 	// route strip that reads left-to-right) and the estimate-input
 	// sheet rides BESIDE the steps, aligned with the 見積もり beat.
 	return (
-		<PageSection labelledBy="commission-process-heading" separator>
+		// Round-3 review (Issue #1266): the procedure carries the
+		// page's second weight — the estimate inputs already ride
+		// beside the 見積もり beat, so the flow itself takes the
+		// deliberate `feature` rhythm like the scope sheet.
+		<PageSection labelledBy="commission-process-heading" separator rhythm="feature">
 			<SectionHeading
 				id="commission-process-heading"
 				eyebrow={
@@ -538,6 +512,12 @@ function ProcessStepRow({
 }
 
 function SoftwareSection() {
+	// Round-3 review (Issue #1266): the software inventory is
+	// SUPPLEMENT — it answers "what would this be made with", not
+	// "can I ask now". It drops from a six-card grid to a compact
+	// ledger strip: one line per group, small ink, no plate. The
+	// heading stays so the record remains findable; the page's
+	// weight stays on the intake decision and the procedure.
 	return (
 		<PageSection labelledBy="commission-software-heading" separator tone="sunken">
 			<SectionHeading
@@ -545,44 +525,67 @@ function SoftwareSection() {
 				eyebrow={
 					<span className={css({ display: 'inline-flex', alignItems: 'center', gap: '2' })}>
 						<FigStamp fig="FIG.03" />
-						03 — Software
+						03 — Supplement
 					</span>
 				}
 				title="使用ソフトウェア"
 				titleEn="Software used"
 			/>
-			<Grid columns={4} gap="6" className={css({ marginBlockStart: '8' })}>
+			<dl
+				className={cx(
+					listResetClassName,
+					css({
+						margin: '0',
+						marginBlockStart: '6',
+						display: 'flex',
+						flexDirection: 'column',
+					}),
+				)}
+			>
 				{COMMISSION_SOFTWARE.map((group) => (
-					<div key={group.title}>
-						<h3
+					<div
+						key={group.title}
+						className={css({
+							display: 'flex',
+							alignItems: 'baseline',
+							gap: '3',
+							flexWrap: 'wrap',
+							paddingBlock: '2',
+							borderBlockEndWidth: '1px',
+							borderBlockEndStyle: 'solid',
+							borderBlockEndColor: 'border.subtle',
+						})}
+					>
+						<dt
 							className={css({
-								margin: '0',
-								fontFamily: 'heading',
-								fontSize: 'md',
-								fontWeight: '700',
+								flexShrink: '0',
+								minWidth: '9rem',
+								fontFamily: 'sans',
+								fontSize: 'sm',
+								fontWeight: '600',
 								color: 'text.default',
 							})}
 						>
 							{group.title}
-							<span lang="en" className={css({ color: 'text.muted', fontSize: 'sm' })}>
+							<span lang="en" className={css({ color: 'text.muted', fontWeight: '400' })}>
 								{' '}
 								/ {group.titleEn}
 							</span>
-						</h3>
-						<Stack
-							as="ul"
-							gap="1"
-							className={cx(listResetClassName, css({ marginBlockStart: '2' }))}
+						</dt>
+						<dd
+							className={css({
+								margin: '0',
+								fontFamily: 'mono',
+								fontSize: 'xs',
+								letterSpacing: '0.02em',
+								color: 'text.muted',
+							})}
 						>
-							{group.tools.map((tool) => (
-								<li key={tool} className={css(noteSansSmBare)}>
-									{tool}
-								</li>
-							))}
-						</Stack>
+							{group.tools.join(' · ')}
+						</dd>
 					</div>
 				))}
-			</Grid>
+			</dl>
 		</PageSection>
 	);
 }

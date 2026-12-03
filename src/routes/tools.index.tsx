@@ -1,6 +1,13 @@
 import { Link, createFileRoute } from '@tanstack/react-router';
 import { css } from '../../styled-system/css';
-import { FieldLog, FieldSection, FigStamp, MeltyResearcher, Tape } from '../editorial/field-notes';
+import {
+	FieldLog,
+	FieldSection,
+	FigStamp,
+	MeltyResearcher,
+	SpecimenSheet,
+	Tape,
+} from '../editorial/field-notes';
 import { PublicNav } from '../editorial/nav';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
@@ -61,10 +68,13 @@ import type { ToolIndexEntry } from '../tools/public';
  *   - The page sits on the documented section grid — `Container`, then
  *     `SectionHeading` (`src/editorial/layout-system.md` §3). No second
  *     grid is invented here.
- *   - The two kinds of Tool are two sections, because they answer two
- *     different questions. 「使えるツール」 is the decision surface: two
- *     cards on the 2-up body grid, each a whole-card link. 「準備中」 is
- *     the roadmap: a denser 2-column list with no links and no images.
+ *   - The two kinds of Tool are two surfaces, because they answer two
+ *     different questions. 「使えるツール」 is the decision surface:
+ *     the hero's contact sheet (`SpecimenSheet`, round-3 review) —
+ *     one tile per Tool carrying a cropped preview, the catalogue
+ *     number, the name, the tag and a short purpose, the whole tile
+ *     a link. 「準備中」 is the roadmap: a denser 2-column list with
+ *     no links and no images.
  *   - A screenshot appears only where it is true of the WHOLE group.
  *     `readmark` had none while Issue #786 left its frame on
  *     「読み込み中…」 (the then-sandboxed frame was denied every storage
@@ -423,117 +433,118 @@ function toolNumber(index: number): string {
 }
 
 /**
- * The hero's media band (Issue #1341): every available Tool that has a
- * committed capture, as a grid of real screens. This is the catalogue's
- * protagonist — the first view shows WHAT the tools look like before
- * the decision surface below asks the reader to choose one.
+ * The contact sheet (round-3 review, Issue #1266): EVERY available
+ * Tool is one tile on the mounted sheet — a cropped preview of the
+ * real capture (or the typographic plate when no capture exists —
+ * an image may never be faked), the catalogue number `T.n`, the
+ * icon, the name, the category tag and a two-line purpose, all
+ * inside the same `<a>` to the Tool's own `/tools/<slug>` page.
  *
- * The thumbnails are deliberately bare: image + name, no description
- * and no badge, so the band reads as a wall of screens rather than a
- * second, thinner copy of the card grid. Each thumbnail's href is the
- * Tool's own `/tools/<slug>` page — the same destination the cards
- * below link to.
+ * This is the merge the review asked for: the old hero preview band
+ * (screens only, no names-as-choices) and the lower card grid
+ * (names-as-choices, no screen comparison) listed the same tools
+ * twice. On the sheet they are ONE surface — 見比べる場所と選ぶ場所を
+ * 一つに — so the sheet is both the page's protagonist and its
+ * entry point. Tiles keep `data-tool-slug` on the `<li>` and
+ * `data-tool-state` off (the same prod-smoke classification rule
+ * `ToolCard` documented: a state attribute on an open row would read
+ * as a misclassified row).
  *
- * The `<img>` is decorative (`alt=""`): the capture's descriptive alt
- * already ships on the card below, and the band caption carries the
- * Tool's name, so the link's accessible name stays short and exact.
- * `loading="eager"` because the band IS the first view; the `width` /
- * `height` attributes reserve each frame's box before the bytes
- * arrive (the same CLS rule the cards document).
+ * The `<img>` is decorative (`alt=""`): the tile's own text carries
+ * the Tool's name and purpose, and the capture's descriptive alt
+ * still ships inside the Tool's own page. `loading="lazy"` — the
+ * sheet sits below the lede, so the captures stream in as the reader
+ * reaches them; `width` / `height` attributes still reserve each
+ * frame's box before the bytes arrive (the same CLS rule the cards
+ * documented).
  */
-function ToolPreviewBand({
+function ToolContactSheet({
 	available,
 }: {
 	readonly available: readonly ToolIndexEntry[];
 }) {
-	const items = available.flatMap((tool, index) => {
-		const preview = TOOL_PREVIEWS[tool.slug];
-		return preview ? [{ tool, preview, no: index + 1 }] : [];
-	});
-	if (items.length === 0) return null;
+	if (available.length === 0) return null;
 	return (
-		<div className={css({ marginBlockStart: '10' })}>
-			{/* Vision-review fix (Issue #1266 v2 round 3): `text.muted`
-			    read as grey-on-dark on the field-notes paper; the band
-			    label takes the secondary ink step like the round-2
-			    stamps. */}
-			<p className={css({ ...noteMonoSm, margin: '0', color: 'mono.ink.secondary' })}>Previews</p>
-			<Grid
-				as="ul"
-				columns={3}
-				gap="4"
-				aria-label="ツールのプレビュー"
-				className={listResetClassName}
-			>
-				{items.map(({ tool, preview, no }) => (
-					<li key={tool.slug} className={css(gridMin)}>
-						<Link
-							to="/tools/$slug"
-							params={{ slug: tool.slug }}
-							className={css({
-								display: 'flex',
-								flexDirection: 'column',
-								gap: '2',
-								minWidth: '0',
-								color: 'inherit',
-								textDecoration: 'none',
-								borderRadius: 'sm',
-								_focusVisible: {
-									outline: '2px solid {colors.border.focus}',
-									outlineOffset: '4px',
-								},
-							})}
-						>
-							<img
-								alt=""
-								className={previewImage}
-								decoding="async"
-								height={preview.height}
-								loading="eager"
-								src={preview.src}
-								width={preview.width}
-							/>
-							<span
-								className={css({
-									display: 'flex',
-									alignItems: 'baseline',
-									gap: '2',
-									minWidth: '0',
-								})}
-							>
-								<FigStamp fig={toolNumber(no)} />
-								<span
-									className={css({
-										fontFamily: 'mono',
-										// Vision-review fix (Issue #1266 v2): the
-										// caption is the thumbnail's only label —
-										// `sm` + default ink, not a faint aside.
-										fontSize: 'sm',
-										letterSpacing: '0.04em',
-										color: 'text.default',
-										textDecoration: 'underline',
-										textDecorationColor: 'transparent',
-										textUnderlineOffset: '0.18em',
-										_hover: {
-											color: 'text.accent',
-											textDecorationColor: 'currentColor',
-										},
-									})}
-								>
-									{tool.display_name}
-								</span>
-							</span>
-						</Link>
-					</li>
+		<SpecimenSheet
+			eyebrow="CONTACT SHEET — TOOL TRAY"
+			title="使えるツール / Available"
+			titleLevel="h2"
+			titleId="tools-available-heading"
+			meta={`${available.length} specimens`}
+			fig="FIG.01"
+			scale
+		>
+			<Grid as="ul" columns={3} gap="4" className={listResetClassName}>
+				{available.map((tool, index) => (
+					<ToolTile key={tool.slug} tool={tool} index={index + 1} />
 				))}
 			</Grid>
-			{/* Issue #1266 design review — the tray numbers are the
-			    cards' catalogue numbers, so the band reads as the
-			    specimens the index below mounts. */}
-			<p className={css({ ...noteMonoSm, margin: '3px 0 0', color: 'mono.ink.secondary' })}>
-				T.n — 下のカードと対応する採番
-			</p>
-		</div>
+		</SpecimenSheet>
+	);
+}
+
+/**
+ * One tile of the contact sheet. The preview frame is a fixed `4 / 3`
+ * window with `object-fit: cover` anchored at the top, so each tile
+ * shows the capture's operation surface (controls, first result)
+ * rather than the whole screen shrunk to a stamp — the crop IS the
+ * comparison the review asked the sheet to make. A Tool without a
+ * committed capture mounts the typographic plate instead (icon on
+ * the stock ground), never a placeholder image.
+ */
+function ToolTile({ tool, index }: { tool: ToolIndexEntry; index: number }) {
+	const icon = TOOL_ICONS[tool.slug] ?? FALLBACK_TOOL_ICON;
+	const preview = TOOL_PREVIEWS[tool.slug];
+	const tag = TOOL_TAGS[tool.slug];
+	return (
+		<li data-tool-slug={tool.slug} className={css(gridMin)}>
+			{/* The accessible name comes from the tile's own content,
+			    NOT from `aria-labelledby`/`aria-label` — the same
+			    WCAG 2.2 SC 2.5.3 (Label in Name) rule `ToolCard`
+			    documented: visible text is name + purpose + 「開く」. */}
+			<Link to="/tools/$slug" params={{ slug: tool.slug }} className={tileLink}>
+				<span className={tileFrame}>
+					{preview ? (
+						<img
+							alt=""
+							className={tileImage}
+							decoding="async"
+							height={preview.height}
+							loading="lazy"
+							src={preview.src}
+							width={preview.width}
+						/>
+					) : (
+						<span className={tilePlate} aria-hidden="true">
+							<MaterialSymbol d={icon} size={30} />
+						</span>
+					)}
+				</span>
+				<span className={tileBody}>
+					<span className={titleRow}>
+						{/* The catalogue number ties this tile to its
+						    specimen number in the sheet header. */}
+						<FigStamp fig={toolNumber(index)} />
+						<MaterialSymbol className={toolIcon} d={icon} size={16} />
+						<span data-tool-title className={toolTitle}>
+							{tool.display_name}
+						</span>
+						{tag ? (
+							<Badge className={css({ flexShrink: '0', fontFamily: 'mono' })}>{tag}</Badge>
+						) : null}
+					</span>
+					<span className={toolDescription}>{tool.description_ja}</span>
+					<span data-tool-cta className={cta}>
+						開く
+						{/* Issue #1298 — `open_in_new` marks that activating
+						    the tile leaves this index for the Tool's own
+						    full-viewport surface, the same affordance an
+						    external link carries. */}
+						<MaterialSymbol d={OPEN_IN_NEW_PATH} size={16} />
+					</span>
+				</span>
+			</Link>
+		</li>
 	);
 }
 
@@ -545,16 +556,17 @@ function ToolsIndexRoute() {
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
 			{/* Issue #1341 — media-band hero (hero-protagonist vocabulary
-			    §3.2/§3.4): the page's protagonist is the tool catalogue's
-			    own media, so the entry leads with a band of the real
-			    captured screens instead of the text-only PageHero
-			    template. The counts stay — they answer "how big is the
-			    shelf" without repeating names — but the band, not an
-			    inventory list, carries the first view. Each thumbnail
-			    links to its Tool's own page; the band renders only
-			    Tools that HAVE a committed capture (an image may never
-			    be faked), so a Tool without a preview simply does not
-			    appear here — its card below still does. */}
+			    §3.2/§3.4), re-vocabularied by the round-3 review
+			    (Issue #1266): the page's protagonist is the tool
+			    catalogue's own media, so the entry leads with the
+			    CONTACT SHEET — every available Tool as one tile that
+			    is both the screen comparison and the link into the
+			    Tool's own page (the old band + lower card grid are
+			    merged into it). The counts stay — they answer "how big
+			    is the shelf" without repeating names. Tiles render for
+			    every available Tool: a committed capture mounts the
+			    cropped preview, and a Tool without one mounts the
+			    typographic plate (an image may never be faked). */}
 			<PageSection rhythm="hero" hero="statement" labelledBy="tools-hero-title">
 				{/* Issue #1266 v2 — the catalogue entry carries the same
 				    specimen grammar as every other field log: tape on the
@@ -574,7 +586,14 @@ function ToolsIndexRoute() {
 					<div className={css({ marginBlockStart: '8', maxWidth: '20rem' })}>
 						<ToolCounts available={available} planned={planned} />
 					</div>
-					<ToolPreviewBand available={available} />
+					{/* Round-3 review (Issue #1266): the contact sheet is
+					    the protagonist AND the entry point — every tile
+					    carries a cropped preview, the catalogue number,
+					    the name and a short purpose, and links out to
+					    the Tool's own page. The lower card grid that used
+					    to re-list the same tools is merged INTO this
+					    sheet: 見比べる場所と選ぶ場所を一つに. */}
+					<ToolContactSheet available={available} />
 					{/* Issue #1266 v2 vision review — the field-notes grammar
 				    reaches this page as the researcher's observation
 				    kit: Melty stationed at the shelf of specimens the
@@ -590,35 +609,13 @@ function ToolsIndexRoute() {
 					<p className={css(noteSansMdPlain)}>登録されているツールはまだありません。</p>
 				</PageSection>
 			) : null}
-			{available.length > 0 ? (
-				<FieldSection
-					labelledBy="tools-available-heading"
-					eyebrow="CH.01 — Available"
-					title="使えるツール"
-					description="このページから開けます。カードを選ぶとツールが開きます。"
-					fig="FIG.02"
-				>
-					<Grid
-						as="ul"
-						columns={2}
-						columnGap="6"
-						rowGap="10"
-						equalRows
-						className={listResetClassName}
-					>
-						{available.map((tool, index) => (
-							<ToolCard key={tool.slug} tool={tool} index={index + 1} />
-						))}
-					</Grid>
-				</FieldSection>
-			) : null}
 			{planned.length > 0 ? (
 				<FieldSection
 					labelledBy="tools-planned-heading"
-					eyebrow="CH.02 — Planned"
+					eyebrow="CH.01 — Planned"
 					title="準備中"
 					description="公開に向けて準備しているツールです。開けるようになるまで、分かっている内容だけを載せています。"
-					fig="FIG.03"
+					fig="FIG.02"
 				>
 					<Grid
 						as="ul"
@@ -657,38 +654,27 @@ function ToolsIndexRoute() {
 }
 
 /**
- * The two tool sections share the `Grid` 2-column preset (the 6/6
- * placement of the documented 12-column contract) with `equalRows`,
- * so two cards never have two different heights — the measured fix
- * for uneven card heights (design #764: 22.4 px → 0 px). The roadmap
- * section uses the same columns with a tighter row beat. List
- * semantics stay on the `<ul>` via `as="ul"`; the reset comes from
- * the shared `listResetClassName` because `display` belongs to the
- * primitive (C-5).
- */
-const cardItem = css(gridMin);
-
-/**
- * The whole card is the link. `height: 100%` lets it fill the `1fr` row
- * track, so the two cards in a row share one height even when only one
- * of them carries a screenshot.
+ * The whole tile is the link. `height: 100%` lets it fill the `1fr`
+ * row track, so tiles in a row share one height even when one has a
+ * preview and its neighbour mounts the typographic plate.
  *
- * No background, border or shadow: the affordance is the 「開く」 label
- * underlined at rest (Issue #887 — `text.accent` is ink, so colour can
- * no longer say "this is a link"), the title underline on hover, and
- * the focus ring — `layout-system.md` §5 forbids communicating state
- * by tinting something that then looks like a card.
+ * No background, border or shadow on the LINK itself: the affordance
+ * is the 「開く」 label underlined at rest (Issue #887 — `text.accent`
+ * is ink, so colour can no longer say "this is a link"), the title
+ * underline on hover, and the focus ring — `layout-system.md` §5
+ * forbids communicating state by tinting something that then looks
+ * like a card. The FIELD NOTE paper the tile sits on (`FieldPaper`
+ * inside `SpecimenSheet`) carries the sheet grammar; the tile does
+ * not re-draw a second box.
  */
-const cardLinkBase = {
+const tileLink = css({
 	height: '100%',
 	minWidth: '0',
+	display: 'flex',
+	flexDirection: 'column',
+	gap: '3',
 	color: 'inherit',
 	textDecoration: 'none',
-	// `sm` is the 4 px radii token. The literal `4px` this used to carry
-	// emitted a second utility for the same value (`.bdr_4px` next to the
-	// existing `.bdr_sm`), which is 28 B of shared CSS every route pays
-	// for; the token maps onto the class the rest of the platform already
-	// ships.
 	borderRadius: 'sm',
 	_focusVisible: {
 		outline: '2px solid {colors.border.focus}',
@@ -705,81 +691,47 @@ const cardLinkBase = {
 			textDecorationThickness: '2px',
 		},
 	},
-} as const;
-
-/**
- * Issue #1266 design review — the index is a CATALOGUE, not a second
- * wall of screens: each card is a dense horizontal slip (small
- * specimen thumb + text), so the same captures read as catalogue
- * numbers tied to the field tray above rather than re-presented at
- * plate scale. The tray keeps the large screens; the index keeps the
- * choice.
- */
-const cardLinkStyles = {
-	...cardLinkBase,
-	display: 'flex',
-	flexDirection: 'row',
-	alignItems: 'flex-start',
-	gap: '4',
-} as const;
-
-const cardLink = css(cardLinkStyles);
-
-/** A card without a screenshot centres its text block in the same box. */
-const cardLinkTextOnly = css({
-	...cardLinkBase,
-	display: 'flex',
-	flexDirection: 'column',
-	justifyContent: 'center',
-	gap: '3',
 });
 
 /**
- * Tray-scale capture — the band keeps the full-width plate the card
- * grid used to repeat. `width` / `height` attributes reserve the
- * aspect ratio before the bytes arrive; no `srcset` because this
- * repository has no image-variant pipeline.
+ * The tile's preview window — a fixed `4 / 3` plate. The captures are
+ * ~16/9, so `object-fit: cover` anchored at the top crops the frame's
+ * bottom band and shows the operation surface at tile scale; the
+ * `width` / `height` attributes on the `<img>` still reserve the
+ * source aspect ratio while the frame itself is sized by CSS (no
+ * CLS either way — the frame's box is what layout depends on).
  */
-const previewImage = css({
+const tileFrame = css({
 	display: 'block',
-	width: '100%',
-	height: 'auto',
-	borderRadius: '6px',
-	backgroundColor: 'bg.subtle',
-});
-
-/**
- * The card's specimen thumb — the capture at INDEX scale (~8rem),
- * not plate scale. `width` / `height` attributes still reserve the
- * aspect ratio before the bytes arrive; the fixed width plus
- * `height: auto` keeps each slip's box stable (the same CLS rule
- * `PortfolioMedia` documents for Issue #486). No `srcset`: this
- * repository has no image-variant pipeline.
- */
-const cardThumb = css({
-	flexShrink: '0',
-	width: { base: '6.5rem', md: '8rem' },
-	alignSelf: 'flex-start',
-});
-
-const thumbImage = css({
-	display: 'block',
-	width: '100%',
-	height: 'auto',
+	aspectRatio: '4 / 3',
+	overflow: 'hidden',
 	borderRadius: 'sm',
 	borderWidth: '1px',
 	borderStyle: 'solid',
 	borderColor: 'border.subtle',
-	backgroundColor: 'bg.subtle',
+	backgroundColor: 'note.stock',
 });
 
-/** The slip's text column — takes whatever the thumb leaves. */
-const cardBody = css({
-	flex: '1 1 0%',
-	minWidth: '0',
+const tileImage = css({
+	display: 'block',
+	width: '100%',
+	height: '100%',
+	objectFit: 'cover',
+	objectPosition: 'top',
+});
+
+/**
+ * The typographic plate a preview-less Tool mounts: the glyph at
+ * plate scale on the stock ground, so the tile keeps the sheet's
+ * rectangle without faking a screenshot.
+ */
+const tilePlate = css({
 	display: 'flex',
-	flexDirection: 'column',
-	gap: '3',
+	alignItems: 'center',
+	justifyContent: 'center',
+	width: '100%',
+	height: '100%',
+	color: 'text.muted',
 });
 
 const titleRow = css({
@@ -813,10 +765,13 @@ const toolTitle = css({
 
 const toolDescription = css({
 	fontFamily: 'sans',
-	fontSize: 'md',
+	fontSize: 'sm',
 	color: 'text.muted',
 	lineHeight: '1.6',
-	maxWidth: '640px',
+	// The tile's purpose is a SHORT purpose (round-3 review): two
+	// lines of the manifest description, clamped so every tile in the
+	// sheet keeps one height regardless of copy length.
+	lineClamp: '2',
 });
 
 const cta = css({
@@ -833,6 +788,15 @@ const cta = css({
 	textDecoration: 'underline',
 	textUnderlineOffset: '0.18em',
 	textDecorationThickness: '1px',
+});
+
+/** The tile's text column under the preview frame. */
+const tileBody = css({
+	flex: '1 1 0%',
+	minWidth: '0',
+	display: 'flex',
+	flexDirection: 'column',
+	gap: '2',
 });
 
 const plannedItem = css({
@@ -858,73 +822,6 @@ const plannedDescription = css({
 	color: 'text.muted',
 	lineHeight: '1.6',
 });
-
-function ToolCard({ tool, index }: { tool: ToolIndexEntry; index: number }) {
-	const icon = TOOL_ICONS[tool.slug] ?? FALLBACK_TOOL_ICON;
-	const preview = TOOL_PREVIEWS[tool.slug];
-	// No `data-tool-state` on an OPEN card: the attribute is the disabled
-	// marker the prod-smoke row-classification probe reads
-	// (`e2e/prod-smoke.spec.ts`), and it treats "linked kind" as "carries
-	// a /tools/<slug> anchor and NO state attribute". A state value on
-	// this row would read there as a misclassified row even though
-	// nothing is disabled.
-	return (
-		<li data-tool-slug={tool.slug} className={cardItem}>
-			{/* The accessible name comes from the card's own content, NOT
-			    from `aria-labelledby`/`aria-label`. The whole card is the
-			    link, so its visible text is the name plus the description
-			    plus 「開く」; pinning the name to the name alone is what
-			    WCAG 2.2 SC 2.5.3 (Label in Name) forbids — the same
-			    `label-content-name-mismatch` defect Issue #718 fixed on
-			    the home capability links. The axe scan on `/tools`
-			    caught it (Issue #785). */}
-			<Link
-				to="/tools/$slug"
-				params={{ slug: tool.slug }}
-				className={preview ? cardLink : cardLinkTextOnly}
-			>
-				{preview ? (
-					<span className={cardThumb}>
-						<img
-							alt={preview.alt}
-							className={thumbImage}
-							decoding="async"
-							height={preview.height}
-							loading="lazy"
-							src={preview.src}
-							width={preview.width}
-						/>
-					</span>
-				) : null}
-				<span className={cardBody}>
-					<span className={titleRow}>
-						{/* The catalogue number ties this slip to its
-						    specimen in the field tray above. */}
-						<FigStamp fig={toolNumber(index)} />
-						<MaterialSymbol className={toolIcon} d={icon} size={18} />
-						<span data-tool-title className={toolTitle}>
-							{tool.display_name}
-						</span>
-						{TOOL_TAGS[tool.slug] ? (
-							<Badge className={css({ flexShrink: '0', fontFamily: 'mono' })}>
-								{TOOL_TAGS[tool.slug]}
-							</Badge>
-						) : null}
-					</span>
-					<span className={toolDescription}>{tool.description_ja}</span>
-					<span data-tool-cta className={cta}>
-						開く
-						{/* Issue #1298 — `open_in_new` marks that activating the
-						    card leaves this index for the Tool's own
-						    full-viewport surface, the same affordance an
-						    external link carries. */}
-						<MaterialSymbol d={OPEN_IN_NEW_PATH} size={16} />
-					</span>
-				</span>
-			</Link>
-		</li>
-	);
-}
 
 function PlannedToolItem({ tool }: { tool: ToolIndexEntry }) {
 	const icon = TOOL_ICONS[tool.slug] ?? FALLBACK_TOOL_ICON;

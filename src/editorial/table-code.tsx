@@ -426,6 +426,16 @@ export interface CodeBlockProps {
 	 */
 	language?: string;
 	compact?: boolean;
+	/**
+	 * Break out of the default `640px` measure cap (round-3 review,
+	 * Issue #1266). The stack page's before/after samples claim the
+	 * section's full width — the comparison needs every column Biome
+	 * emitted, and inside the cap the longest lines ended at the
+	 * frame's right edge looking truncated. `wide` lifts the cap to
+	 * the parent's width; the inner scroll box still confines any
+	 * line that exceeds even that.
+	 */
+	wide?: boolean;
 }
 
 /**
@@ -443,11 +453,21 @@ export interface CodeBlockProps {
  * A focusable, named box is what lets a reader reach the overflow:
  * without it the block can only be scrolled with a pointer.
  */
-export function CodeBlock({ label, code, language, compact = false }: CodeBlockProps) {
+export function CodeBlock({
+	label,
+	code,
+	language,
+	compact = false,
+	wide = false,
+}: CodeBlockProps) {
 	const labelId = useId();
 
 	return (
-		<div data-code-block="" className={css(CODE_BLOCK_STYLE)}>
+		<div
+			data-code-block=""
+			data-wide={wide ? 'true' : 'false'}
+			className={css(wide ? { ...CODE_BLOCK_STYLE, maxWidth: '100%' } : CODE_BLOCK_STYLE)}
+		>
 			{label ? (
 				<p id={labelId} data-code-label="" className={css(CODE_LABEL_STYLE)}>
 					{label}

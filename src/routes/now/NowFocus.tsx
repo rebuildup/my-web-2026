@@ -1,6 +1,6 @@
 import { css, cx } from '../../../styled-system/css';
 import { Stack, listResetClassName } from '../../editorial/primitives/Flow';
-import { Grid } from '../../editorial/primitives/Grid';
+import { Grid, GridItem } from '../../editorial/primitives/Grid';
 import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
 import { TextLink } from '../../editorial/primitives/TextLink';
 import { ARROW_FORWARD_PATH } from '../../editorial/primitives/material-symbol-paths';
@@ -216,6 +216,166 @@ const cardStatusClassName = /* @__PURE__ */ css({
 	textWrap: 'pretty',
 });
 
+/* -------------------------------------------------------------------------- */
+/* FocusVitals — the featured record's measured facts as an instrument       */
+/* ledger (round-3 review, Issue #1266): the same `metaRows` the compact     */
+/* strip folds to one line, here laid out as labelled readouts so 「何が     */
+/* どれだけ最近動いたか」 reads at a glance beside the main activity.        */
+/* -------------------------------------------------------------------------- */
+
+const vitalsClassName = /* @__PURE__ */ css({
+	margin: '0',
+	marginBlockStart: '5',
+	padding: '4',
+	backgroundColor: 'note.stock',
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.subtle',
+	borderRadius: 'sm',
+	display: 'flex',
+	flexDirection: 'column',
+	gap: '2',
+	minWidth: '0',
+});
+
+const vitalsEyebrowClassName = /* @__PURE__ */ css({
+	margin: '0',
+	fontFamily: 'mono',
+	fontSize: 'xs',
+	letterSpacing: '0.1em',
+	textTransform: 'uppercase',
+	color: 'text.muted',
+});
+
+const vitalsRowClassName = /* @__PURE__ */ css({
+	display: 'flex',
+	alignItems: 'baseline',
+	gap: '3',
+	flexWrap: 'wrap',
+	paddingBlock: '1',
+});
+
+const vitalsLabelClassName = /* @__PURE__ */ css({
+	flexShrink: '0',
+	minWidth: '5.5rem',
+	fontFamily: 'mono',
+	fontSize: 'xs',
+	letterSpacing: '0.06em',
+	color: 'text.muted',
+});
+
+const vitalsValueClassName = /* @__PURE__ */ css({
+	fontFamily: 'sans',
+	fontSize: 'md',
+	fontWeight: '600',
+	lineHeight: '1.5',
+	color: 'text.default',
+	fontVariantNumeric: 'tabular-nums',
+	textWrap: 'pretty',
+});
+
+export function FocusVitals({ record, today }: { record: CurrentProjectRecord; today: string }) {
+	const rows = metaRows(record, today);
+	if (rows.length === 0) return null;
+	return (
+		<div data-testid="now-focus-facts" className={vitalsClassName}>
+			<p className={vitalsEyebrowClassName}>観測値 — measured</p>
+			<dl className={css({ margin: '0', display: 'flex', flexDirection: 'column' })}>
+				{rows.map((row) => (
+					<div key={row.label} className={vitalsRowClassName}>
+						<dt className={vitalsLabelClassName}>{row.label}</dt>
+						<dd
+							className={css({
+								margin: '0',
+								display: 'flex',
+								alignItems: 'baseline',
+								gap: '2',
+								flexWrap: 'wrap',
+							})}
+						>
+							<span className={vitalsValueClassName}>{row.value}</span>
+							<span className={sourceTagClassName}>{SOURCE_LABELS[row.source]}</span>
+						</dd>
+					</div>
+				))}
+			</dl>
+		</div>
+	);
+}
+
+/* -------------------------------------------------------------------------- */
+/* FocusFeature — the ONE main activity (round-3 review): the first focus    */
+/* record at plate scale beside its vitals ledger, so 「いま何が動いているか」 */
+/* is answered inside the first view. The remaining focus records keep the   */
+/* compact card below as the comparison set.                                */
+/* -------------------------------------------------------------------------- */
+
+const featureNameClassName = /* @__PURE__ */ css({
+	margin: '0',
+	fontFamily: 'heading',
+	fontSize: '2xl',
+	fontWeight: '700',
+	color: 'text.default',
+	lineHeight: '1.2',
+	letterSpacing: '-0.01em',
+	textWrap: 'balance',
+});
+
+function FocusFeature({ item, today }: { item: NowFocusItem; today: string }) {
+	const { record, cover } = item;
+	const levelLabel = nowFocusLevelLabel(record);
+	return (
+		<li
+			data-testid="now-focus-item"
+			data-project-id={record.id}
+			className={cx(
+				cardClassName,
+				css({
+					// The featured record spans the roster's full measure;
+					// the compact cards share the tracks below it.
+					gridColumn: '1 / -1',
+				}),
+			)}
+		>
+			<Grid template="12" gap="6" columnGap={{ base: '4', lg: '6' }}>
+				<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>
+					<FocusMedia item={item} eager />
+				</GridItem>
+				<GridItem span={{ base: 12, lg: 5 }} className={css({ minWidth: '0' })}>
+					<Stack gap="3" className={css({ minWidth: '0' })}>
+						<div>
+							{levelLabel ? (
+								<span data-testid="now-focus-level" className={levelTagClassName}>
+									{levelLabel}
+								</span>
+							) : null}
+							<h3 className={featureNameClassName}>{record.name}</h3>
+						</div>
+						<p lang="ja" className={cardStatusClassName}>
+							{record.statusJa}
+						</p>
+						<FocusVitals record={record} today={today} />
+						<div className={linkRowClassName}>
+							{record.link ? (
+								<TextLink href={record.link.href} variant="standalone">
+									<span>{record.link.label}</span>
+									<MaterialSymbol d={ARROW_FORWARD_PATH} size={16} />
+								</TextLink>
+							) : null}
+							{cover ? (
+								<TextLink href={`/portfolio/${cover.slug}`} variant="standalone">
+									<span>case study を読む</span>
+									<MaterialSymbol d={ARROW_FORWARD_PATH} size={16} />
+								</TextLink>
+							) : null}
+						</div>
+					</Stack>
+				</GridItem>
+			</Grid>
+		</li>
+	);
+}
+
 function FocusCard({
 	item,
 	today,
@@ -264,6 +424,7 @@ function FocusCard({
 
 export function NowFocusGrid({ items, today }: NowFocusProps) {
 	if (items.length === 0) return null;
+	const [main, ...rest] = items.slice(0, NOW_FOCUS_LIMIT);
 	return (
 		<Grid
 			as="ul"
@@ -272,8 +433,14 @@ export function NowFocusGrid({ items, today }: NowFocusProps) {
 			data-testid="now-focus-grid"
 			className={cx(listResetClassName, css({ margin: '0', padding: '0' }))}
 		>
-			{items.slice(0, NOW_FOCUS_LIMIT).map((item, index) => (
-				<FocusCard key={item.record.id} item={item} today={today} index={index} />
+			{/* Round-3 review (Issue #1266): the FIRST focus record is
+			    the page's main activity — one large plate beside its
+			    vitals ledger (更新日 / 直近活動量 at a glance). The
+			    remaining records keep the compact card as the
+			    comparison set underneath. */}
+			{main ? <FocusFeature key={main.record.id} item={main} today={today} /> : null}
+			{rest.map((item, index) => (
+				<FocusCard key={item.record.id} item={item} today={today} index={index + 1} />
 			))}
 			{/* C-8 — the rendered set is bounded by the focus limit. */}
 		</Grid>

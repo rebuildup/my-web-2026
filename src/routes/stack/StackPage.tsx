@@ -196,7 +196,16 @@ export function StackPage({ data }: { data: StackPageData }) {
 								</p>
 								<h1
 									id="stack-hero-title"
-									className={css(pageTitleFlush, { marginBlockStart: '4' })}
+									className={css(pageTitleFlush, {
+										marginBlockStart: '4',
+										// Round-3 review (Issue #1266): the rail is
+										// narrow enough that the browser was
+										// breaking 「開発スタ／ック」 mid-word.
+										// `keep-all` refuses breaks inside the
+										// CJK run, so the title wraps at the
+										// space before "/ Stack" instead.
+										wordBreak: 'keep-all',
+									})}
 								>
 									開発スタック / Stack
 								</h1>
@@ -322,6 +331,92 @@ const MIRROR_SECTIONS: ReadonlySet<string> = new Set([
 	'exploration',
 ]);
 
+/**
+ * ChapterRelation — the ONE key relation each chapter leads with
+ * (round-3 review, Issue #1266). The `data` chapter already mounts
+ * the Worker binding map; every other chapter gets the same
+ * instrument at lower resolution: a chain of the nodes whose
+ * relationship the chapter's items only make sense inside of —
+ * request dispatch, the token cascade, the gate declaration, the
+ * delivery path, the integration order, the rejected proposal.
+ *
+ * The steps are committed editorial copy keyed by section id: they
+ * name the same sources the item evidence links point at, so the
+ * diagram cannot drift into a claim the data does not carry.
+ */
+interface RelationStep {
+	/** The node's name — a file, a command or a boundary. */
+	readonly label: string;
+	/** Optional mono note under the label. */
+	readonly note?: string;
+}
+
+const CHAPTER_RELATIONS: Readonly<
+	Record<string, { readonly eyebrow: string; readonly steps: readonly RelationStep[] }>
+> = {
+	runtime: {
+		eyebrow: 'REQUEST PATH — SERVER.TS DISPATCH',
+		steps: [
+			{ label: 'src/server.ts', note: 'Worker の唯一の entry' },
+			{ label: 'path prefix', note: '/api/v1/* 等は Hono へ' },
+			{ label: 'Hono', note: '外部 HTTP boundary' },
+			{ label: 'TanStack Start', note: 'page と server function' },
+		],
+	},
+	styling: {
+		eyebrow: 'TOKEN CASCADE — PANDA BUILD',
+		steps: [
+			{ label: 'tokens.ts', note: 'editorial が所有する値' },
+			{ label: 'semantic-tokens.ts', note: '意味づけの層' },
+			{ label: 'editorial primitives', note: 'Container / Badge 等' },
+			{ label: 'routes/**', note: '公開 surface が消費' },
+		],
+	},
+	quality: {
+		eyebrow: 'GATE SOURCE — PROFILE.YAML',
+		steps: [
+			{ label: 'quality/profile.yaml', note: '構成の唯一の宣言元' },
+			{ label: 'run-quality-gates.mjs', note: '宣言順に 1 つずつ' },
+			{ label: 'validate:fast', note: 'すべての変更で先に' },
+			{ label: 'validate:integration', note: 'release candidate で' },
+		],
+	},
+	biome: {
+		eyebrow: 'FORMAT CONTRACT — BIOME.JSON',
+		steps: [
+			{ label: 'biome.json', note: 'format / lint の契約' },
+			{ label: 'biome format · lint', note: '1 binary が担う' },
+			{ label: 'validate:fast 先頭工程', note: 'format:check / lint:check' },
+		],
+	},
+	delivery: {
+		eyebrow: 'DELIVERY PATH — PR TO PRODUCTION',
+		steps: [
+			{ label: 'ticket PR', note: 'validate:fast' },
+			{ label: 'release PR', note: 'validate:integration' },
+			{ label: 'owner 承認 → merge', note: 'main へ' },
+			{ label: 'Cloudflare Workers Builds', note: '唯一の deploy 主体' },
+		],
+	},
+	'component-integration': {
+		eyebrow: 'INTEGRATION ORDER — CURRENT PROJECTS',
+		steps: [
+			{ label: 'types.ts', note: 'データ契約' },
+			{ label: 'CurrentProjects.tsx', note: '表示 component' },
+			{ label: 'stories', note: 'Storybook preview' },
+			{ label: 'routes/index.tsx', note: 'thin adapter' },
+		],
+	},
+	exploration: {
+		eyebrow: 'DECISION RECORD — REJECTED PROPOSAL',
+		steps: [
+			{ label: '1行圧縮案', note: '未採用の proposal' },
+			{ label: 'biome format --write', note: '幅超過で再展開' },
+			{ label: '保留 — 別 Issue', note: 'format policy は不変' },
+		],
+	},
+};
+
 function StackSectionBlock({
 	section,
 	index,
@@ -348,6 +443,12 @@ function StackSectionBlock({
 			fig={kit}
 		>
 			{section.id === 'data' ? <WorkerBindingMap /> : null}
+			{section.id !== 'data' && CHAPTER_RELATIONS[section.id] !== undefined ? (
+				<ChapterRelation
+					eyebrow={CHAPTER_RELATIONS[section.id].eyebrow}
+					steps={CHAPTER_RELATIONS[section.id].steps}
+				/>
+			) : null}
 			{/* Issue #1266 wave 4 — each category is a kit envelope:
 			    the items mount on a `SpecimenSheet` with the category's
 			    own plate stamp, so the manifest reads as equipment
@@ -522,6 +623,115 @@ function WorkerBindingMap() {
 	);
 }
 
+/**
+ * ChapterRelation — renders the `CHAPTER_RELATIONS` chain as the
+ * same kind of instrument panel `WorkerBindingMap` mounts for the
+ * data chapter: a `note.stock` plate with a mono eyebrow and a row
+ * of boxed nodes joined by survey arrows. Nodes wrap on narrow
+ * measures; each keeps its own box so the chain reads as a path,
+ * not a paragraph.
+ */
+function ChapterRelation({
+	eyebrow,
+	steps,
+}: {
+	eyebrow: string;
+	steps: readonly RelationStep[];
+}) {
+	return (
+		<div
+			className={css({
+				marginBlockStart: '8',
+				padding: { base: '5', md: '6' },
+				backgroundColor: 'note.stock',
+				borderWidth: '1px',
+				borderStyle: 'solid',
+				borderColor: 'border.subtle',
+				borderRadius: 'sm',
+			})}
+		>
+			<p
+				className={css({
+					margin: '0',
+					marginBlockEnd: '4',
+					fontFamily: 'mono',
+					fontSize: 'xs',
+					letterSpacing: '0.1em',
+					textTransform: 'uppercase',
+					color: 'text.muted',
+				})}
+			>
+				{eyebrow}
+			</p>
+			<ol
+				className={css({
+					margin: '0',
+					padding: '0',
+					listStyle: 'none',
+					display: 'flex',
+					flexWrap: 'wrap',
+					alignItems: 'center',
+					columnGap: '3',
+					rowGap: '3',
+				})}
+			>
+				{steps.map((step, stepIndex) => (
+					<li
+						key={step.label}
+						className={css({
+							display: 'flex',
+							alignItems: 'center',
+							gap: '3',
+							minWidth: '0',
+						})}
+					>
+						{stepIndex > 0 ? (
+							<span
+								aria-hidden="true"
+								className={css({
+									fontFamily: 'mono',
+									fontSize: 'sm',
+									color: 'text.muted',
+								})}
+							>
+								→
+							</span>
+						) : null}
+						<div
+							className={css({
+								display: 'flex',
+								flexDirection: 'column',
+								gap: '1',
+								minWidth: '0',
+								padding: '3',
+								borderWidth: '1px',
+								borderStyle: 'solid',
+								borderColor: 'border.subtle',
+								borderRadius: 'sm',
+								backgroundColor: 'bg.surface',
+							})}
+						>
+							<span
+								className={css({
+									fontFamily: 'mono',
+									fontSize: 'sm',
+									fontWeight: '600',
+									color: 'text.default',
+								})}
+							>
+								{step.label}
+							</span>
+							{step.note !== undefined ? (
+								<span className={css(noteMonoSm)}>{step.note}</span>
+							) : null}
+						</div>
+					</li>
+				))}
+			</ol>
+		</div>
+	);
+}
+
 function StackItemRow({
 	item,
 	kitIndex,
@@ -689,7 +899,12 @@ function StackItemRow({
 							</p>
 						) : null}
 						<Stack gap="2" className={css({ minWidth: '0' })}>
-							<CodeBlock label={sample.label} code={sample.code} language={sample.language} />
+							{/* `wide` — the sample claims the section's full
+							    measure (round-3 review): the Biome
+							    before/after lines run past the default
+							    640px cap and ended at the frame's right
+							    edge looking truncated. */}
+							<CodeBlock label={sample.label} code={sample.code} language={sample.language} wide />
 							{sample.note !== undefined ? (
 								<p className={css(noteSansXsBody)}>{sample.note}</p>
 							) : null}

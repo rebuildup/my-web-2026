@@ -635,24 +635,35 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 
 /**
  * PlateAnnotation — the margin note a case study pins beside the
- * implementation prose (design-fix round, Issue #1266). It re-mounts
- * the hero plate as a small reference print — thumbnail, caption,
- * the FIG stamp — so the reader can check WHICH on-screen decisions
- * the section's sentences describe without scrolling back to the
- * hero, and the anchor link jumps straight to `#portfolio-fig-01`.
+ * implementation prose (design-fix round, Issue #1266; crop
+ * re-vocabularied by the round-3 review).
+ *
+ * Round-3 fix: the hero plate is a wide 16/9-ish mount, so the old
+ * annotation re-mounted the SAME crop and added no information.
+ * The reference print is now a PORTRAIT detail crop (`4 / 5`) of the
+ * same bitmap — `object-fit: cover` keeps the full height of the
+ * capture and narrows the window, so the reader sees the plate
+ * top-to-bottom (the regions the hero's wide crop cut away) instead
+ * of the identical picture twice. The FIG.01 anchor still jumps to
+ * the hero mount.
  */
 function PlateAnnotation({ media, note }: { media: PortfolioMedia; note: string }) {
 	return (
 		<SpecimenSheet
-			eyebrow="PLATE REF — FIG.01"
-			meta="hero plate"
+			eyebrow="PLATE REF — FIG.01 · DETAIL CROP"
+			meta="縦 crop — full height"
 			fig="REF.01"
 			tape="top-left"
 			rotate={0.5}
 		>
-			<PortfolioMediaFigure media={media} frameAspectRatio="16 / 9" />
+			<PortfolioMediaFigure media={media} frameAspectRatio="4 / 5" />
 			<p className={css({ margin: '0' })}>
 				<MarginNote flag="reference">{note}</MarginNote>
+			</p>
+			<p className={css({ margin: '0' })}>
+				<MarginNote flag="reference">
+					hero の横 crop とは別の領域 — the portrait window reads the plate's full height
+				</MarginNote>
 			</p>
 			<p className={css({ margin: '0' })}>
 				<a

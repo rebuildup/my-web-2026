@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { css } from '../../../styled-system/css';
+import { css, cx } from '../../../styled-system/css';
 import { SectionSpy } from '../../editorial/nav';
 import { Badge } from '../../editorial/primitives/Badge';
 import { Button } from '../../editorial/primitives/Button';
@@ -902,22 +902,44 @@ function ComponentRelationMap({ items }: { items: readonly StackItemView[] }) {
  * be re-derived by comparing the TOC atlas, the per-chapter summary
  * and the detail rows on every scroll; the tag states the lead
  * element up front (request flow / data flow / before-after /
- * process ledger / relation map / summary card), and the reason +
- * evidence for each item already sits beside that lead — the
- * delivery ledger carries it inline, the relation maps carry it in
- * their `MapEvidenceRail` footer, and the set-chapters carry it in
- * the pinned summary card.
+ * process map / relation map / specimen rail), and the reason +
+ * evidence for each item sits beside that lead — the delivery
+ * ledger carries it inline under the process map, the relation
+ * maps carry it in their `MapEvidenceRail` footer, the comparison
+ * chapters carry it beside the hoisted pair, and the set chapters
+ * read it once in the detail rows instead of a repeated summary
+ * card (round-7 review).
  */
 const STACK_CHAPTER_LEAD: Readonly<Record<string, string>> = {
 	runtime: 'lead — request flow',
 	data: 'lead — data flow',
-	styling: 'lead — summary card',
-	quality: 'lead — summary card',
+	styling: 'lead — specimen rail',
+	quality: 'lead — specimen rail',
 	biome: 'lead — before / after',
-	delivery: 'lead — process ledger',
+	delivery: 'lead — process map',
 	'component-integration': 'lead — relation map',
-	exploration: 'lead — summary card',
+	exploration: 'lead — before / after',
 };
+
+/**
+ * Issue #1266 round-7 review — the chapters whose items are a SET
+ * (not a flow, not a comparison) no longer open on a summary card
+ * that re-reads every item's name → reason → evidence before the
+ * detail rows say it again. They open on `ChapterSpecimenRail`: one
+ * stamped tag per item, an INDEX of what hangs on the wall. The
+ * 採用理由 and 根拠 links are read ONCE, in the rows below.
+ */
+const SPECIMEN_RAIL_SECTIONS: ReadonlySet<string> = new Set(['styling', 'quality']);
+
+/**
+ * Issue #1266 round-7 review — the chapters whose protagonist is a
+ * before/after COMPARISON hoist that pair out of the item row and
+ * onto its own paper sheet (`SamplePairLead`), so the comparison is
+ * the chapter's first read instead of the first row of a ledger.
+ * The row keeps the item's name / responsibility / 採用理由 as the
+ * record beside it; its evidence links move up next to the pair.
+ */
+const COMPARISON_LEAD_SECTIONS: ReadonlySet<string> = new Set(['biome', 'exploration']);
 
 function StackSectionBlock({
 	section,
@@ -936,6 +958,10 @@ function StackSectionBlock({
 					(a, b) => Number(b.samples?.length === 2) - Number(a.samples?.length === 2),
 				)
 			: section.items;
+	const hoistComparison = COMPARISON_LEAD_SECTIONS.has(section.id);
+	const comparisonItem = hoistComparison
+		? orderedItems.find((item) => item.samples?.length === 2)
+		: undefined;
 	return (
 		<PageSection
 			labelledBy={`stack-section-${section.id}`}
@@ -960,26 +986,29 @@ function StackSectionBlock({
 					<StencilTag>{STACK_CHAPTER_LEAD[section.id]}</StencilTag>
 				</div>
 			) : null}
-			{/* Issue #1266 round-4 review — each chapter now OPENS on
-			    the thing its reader must understand first, not on the
-			    uniform item list:
+			{/* Issue #1266 round-7 review — each chapter now OPENS on
+			    the ONE thing its reader must understand first, not on
+			    the uniform item list:
 			    - runtime leads with the REQUEST FLOW (what travels the
 			      machine) and keeps the system map as the second read;
 			    - data leads with the DATA FLOW (store → binding →
 			      surface);
-			    - delivery keeps the process-order ledger first (now
-			      carrying each gate's evidence links beside its
-			      reason) and the pipeline diagram second;
-			    - biome promotes its before/after comparison to the
-			      chapter's first row (see `orderedItems` below);
-			    - component-integration keeps its wiring map, now with
+			    - delivery leads with the PROCESS MAP (the 工程図 the
+			      change travels) and keeps the order/reason/owner
+			      ledger directly beneath it as the diagram's reading
+			      rail;
+			    - biome and exploration hoist their before/after pair
+			      onto `SamplePairLead` — the comparison IS the
+			      chapter's first read, with its 根拠 links beside it;
+			    - component-integration keeps its wiring map, with
 			      the reason/evidence rail in its footer;
 			    - the chapters whose items are a SET rather than a
-			      flow (styling, quality tooling, exploration) open on
-			      the MapEvidenceRail key — name → 採用理由 lead →
-			      根拠 links — so "which technology, why, where recorded"
-			      is read once at the chapter head instead of being
-			      re-derived from every row. */}
+			      flow (styling, quality tooling) open on
+			      `ChapterSpecimenRail` — stamped name tags indexing
+			      what hangs on the wall — so name → 採用理由 → 根拠
+			      is read ONCE in the detail rows below instead of
+			      being re-derived from a summary card and then every
+			      row (the round-7 repetition finding). */}
 			{section.id === 'runtime' ? (
 				<>
 					<RequestFlowMap items={section.items} />
@@ -987,22 +1016,14 @@ function StackSectionBlock({
 				</>
 			) : null}
 			{section.id === 'data' ? <DataFlowMap items={section.items} /> : null}
-			{section.id === 'delivery' ? <DeliveryLedger items={section.items} /> : null}
+			{SPECIMEN_RAIL_SECTIONS.has(section.id) ? (
+				<ChapterSpecimenRail items={section.items} />
+			) : null}
+			{comparisonItem !== undefined ? <SamplePairLead item={comparisonItem} /> : null}
 			{section.id === 'delivery' ? <DeliveryFlowMap /> : null}
+			{section.id === 'delivery' ? <DeliveryLedger items={section.items} /> : null}
 			{section.id === 'component-integration' ? (
 				<ComponentRelationMap items={section.items} />
-			) : null}
-			{section.id === 'styling' || section.id === 'quality' || section.id === 'exploration' ? (
-				// Round-5 — the standalone key is the SUMMARY layer, so
-				// it reads as a clipped spec card (name → reason lead →
-				// evidence, stamped) while the item rows below stay the
-				// DETAIL layer hung on the pegboard. Two rhythms, two
-				// containers — never one undifferentiated list.
-				<div className={css({ marginBlock: '8' })}>
-					<PinnedArtifact fastener="clip" tone="paperShade" tilt={index % 2 === 0 ? 0.6 : -0.6}>
-						<MapEvidenceRail items={section.items} eyebrow="summary — name → reason → evidence" />
-					</PinnedArtifact>
-				</div>
 			) : null}
 			{/* Issue #1266 (Proposal L) — each section's items rack on
 			    the pegboard: the tool wall the atlas points at, one
@@ -1015,17 +1036,175 @@ function StackSectionBlock({
 					data-testid={`stack-items-${section.id}`}
 					className={listResetClassName}
 				>
-					{orderedItems.map((item, itemIndex) => (
-						<StackItemRow
-							key={item.id}
-							item={item}
-							number={itemIndex + 1}
-							pairFirst={item.samples !== undefined && item.samples.length === 2}
-						/>
-					))}
+					{orderedItems.map((item, itemIndex) => {
+						const isComparison = item.samples?.length === 2;
+						const hoisted = isComparison === true && hoistComparison;
+						return (
+							<StackItemRow
+								key={item.id}
+								item={item}
+								number={itemIndex + 1}
+								pairFirst={isComparison === true && !hoistComparison}
+								suppressPair={hoisted}
+								hideEvidence={hoisted}
+							/>
+						);
+					})}
 				</Stack>
 			</PegboardPanel>
 		</PageSection>
+	);
+}
+
+/**
+ * ChapterSpecimenRail — the set-chapters' first read (Issue #1266
+ * round-7 review). Where a flow chapter leads on a diagram and a
+ * comparison chapter leads on its pair, a chapter whose items are a
+ * SET leads on the specimen tags: one stamped tag per item name
+ * (plus the resolved version when there is one), an index of what
+ * hangs on the wall. It deliberately carries NO 採用理由 and NO
+ * 根拠 links — those are read once, in the detail rows below, so
+ * the summary layer can never become a second copy of the list.
+ */
+function ChapterSpecimenRail({ items }: { items: readonly StackItemView[] }) {
+	return (
+		<Cluster
+			as="ul"
+			gap="2"
+			className={css({
+				margin: '0',
+				marginBlock: '6',
+				padding: '0',
+				listStyle: 'none',
+			})}
+		>
+			{items.map((item) => (
+				<li key={item.id}>
+					<StencilTag>
+						{item.name}
+						{item.version.state === 'resolved' && item.version.label !== null
+							? ` · ${item.version.label}`
+							: ''}
+					</StencilTag>
+				</li>
+			))}
+		</Cluster>
+	);
+}
+
+/**
+ * SamplePairBlocks — the before/after comparison itself: the
+ * 「before ⇄ after」 caption plus the two labelled code blocks.
+ * Shared by `StackItemRow` (inline position) and `SamplePairLead`
+ * (chapter-lead position) so the hoisted pair is byte-identical to
+ * the row pair it replaces — same `stack-samples-<id>` testid.
+ */
+function SamplePairBlocks({ item, className }: { item: StackItemView; className?: string }) {
+	const samples = item.samples;
+	if (samples === undefined || samples.length !== 2) return null;
+	return (
+		<Stack
+			gap="2"
+			data-testid={`stack-samples-${item.id}`}
+			className={cx(css({ minWidth: '0' }), className)}
+		>
+			<p
+				className={css({
+					margin: '0',
+					fontFamily: 'mono',
+					fontSize: 'xs',
+					letterSpacing: '0.06em',
+					textTransform: 'uppercase',
+					color: 'text.muted',
+				})}
+			>
+				before ⇄ after — 同じ入力を並べて比較
+			</p>
+			<Grid
+				template="12"
+				gap="4"
+				columnGap={{ base: '4', lg: '6' }}
+				className={css({ minWidth: '0' })}
+			>
+				{samples.map((sample) => (
+					<GridItem
+						key={sample.label}
+						span={{ base: 12, lg: 6 }}
+						className={css({ minWidth: '0' })}
+					>
+						<Stack gap="2" className={css({ minWidth: '0' })}>
+							<CodeBlock label={sample.label} code={sample.code} language={sample.language} wrap />
+							{sample.note !== undefined ? (
+								<p className={css(noteSansXsBody)}>{sample.note}</p>
+							) : null}
+						</Stack>
+					</GridItem>
+				))}
+			</Grid>
+		</Stack>
+	);
+}
+
+/**
+ * SamplePairLead — the comparison chapter's protagonist (Issue #1266
+ * round-7 review): the before/after pair clipped to its own paper
+ * sheet ABOVE the item wall, named by the item's own title, with the
+ * item's 根拠 links beside the comparison they evidence. The detail
+ * row below keeps the record (name / responsibility / 採用理由)
+ * without re-drawing the pair.
+ */
+function SamplePairLead({ item }: { item: StackItemView }) {
+	return (
+		<div className={css({ marginBlock: '8' })}>
+			<PinnedArtifact fastener="clip" tone="paper" tilt={-0.8}>
+				<Stack gap="4" className={css({ minWidth: '0' })}>
+					<span
+						className={css({
+							fontFamily: 'sans',
+							fontSize: 'lg',
+							fontWeight: '700',
+							color: 'text.default',
+						})}
+					>
+						{item.name}
+					</span>
+					<SamplePairBlocks item={item} />
+					{item.evidence.length > 0 ? <ItemEvidenceLinks item={item} /> : null}
+				</Stack>
+			</PinnedArtifact>
+		</div>
+	);
+}
+
+/**
+ * ItemEvidenceLinks — the item's 根拠 source links, shared by the
+ * detail row and the hoisted comparison lead so both placements
+ * render the identical affordance.
+ */
+function ItemEvidenceLinks({ item }: { item: StackItemView }) {
+	return (
+		<Cluster as="ul" aria-label="根拠 source" className={listResetClassName}>
+			{item.evidence.map((link) => (
+				<li key={link.href}>
+					<TextLink
+						href={link.href}
+						target="_blank"
+						rel="noopener noreferrer"
+						className={css({
+							fontFamily: 'mono',
+							fontSize: 'xs',
+							fontWeight: '600',
+							display: 'inline-flex',
+							alignItems: 'center',
+							minHeight: '6',
+						})}
+					>
+						<span>{link.label}</span>
+						<span aria-hidden="true">↗</span>
+					</TextLink>
+				</li>
+			))}
+		</Cluster>
 	);
 }
 
@@ -1033,72 +1212,50 @@ function StackItemRow({
 	item,
 	number,
 	pairFirst = false,
+	suppressPair = false,
+	hideEvidence = false,
 }: {
 	item: StackItemView;
 	/**
 	 * Issue #1266 round-5 — the DETAIL layer's ledger number. The
-	 * summary rail above is an unnumbered legend; the item rows are
-	 * the record, so each one carries its position in the chapter.
+	 * specimen rail / summary layer above is an unnumbered index;
+	 * the item rows are the record, so each one carries its
+	 * position in the chapter.
 	 */
 	number: number;
+	/**
+	 * Issue #1266 round-4 review — a two-sample item is a
+	 * before/after comparison, and the comparison is the chapter's
+	 * protagonist, so `pairFirst` promotes the pair to the row's
+	 * FIRST grid child: it spans both columns on top and the name /
+	 * reason / evidence columns read underneath it.
+	 */
 	pairFirst?: boolean;
+	/**
+	 * Issue #1266 round-7 — when the chapter hoists the pair onto
+	 * `SamplePairLead`, the row must not draw it a second time
+	 * (`suppressPair`) and its 根拠 links already sit beside the
+	 * comparison (`hideEvidence`).
+	 */
+	suppressPair?: boolean;
+	hideEvidence?: boolean;
 }) {
 	// Issue #1266 round-4 review — a two-sample item is a before/after
 	// comparison, and the comparison is the chapter's protagonist, so
 	// `pairFirst` promotes the pair to the row's FIRST grid child: it
 	// spans both columns on top and the name / reason / evidence
 	// columns read underneath it. The same `stack-samples-<id>`
-	// testid and markup are used in either position.
+	// testid and markup are used in either position. Round-7: a
+	// hoisted pair renders on `SamplePairLead` instead.
 	const samplePair =
-		item.samples !== undefined && item.samples.length === 2 ? (
-			<Stack
-				gap="2"
-				data-testid={`stack-samples-${item.id}`}
+		!suppressPair && item.samples !== undefined && item.samples.length === 2 ? (
+			<SamplePairBlocks
+				item={item}
 				className={css({
 					gridColumn: '1 / -1',
-					minWidth: '0',
 					marginBlockStart: pairFirst ? '0' : '6',
 				})}
-			>
-				<p
-					className={css({
-						margin: '0',
-						fontFamily: 'mono',
-						fontSize: 'xs',
-						letterSpacing: '0.06em',
-						textTransform: 'uppercase',
-						color: 'text.muted',
-					})}
-				>
-					before ⇄ after — 同じ入力を並べて比較
-				</p>
-				<Grid
-					template="12"
-					gap="4"
-					columnGap={{ base: '4', lg: '6' }}
-					className={css({ minWidth: '0' })}
-				>
-					{item.samples.map((sample) => (
-						<GridItem
-							key={sample.label}
-							span={{ base: 12, lg: 6 }}
-							className={css({ minWidth: '0' })}
-						>
-							<Stack gap="2" className={css({ minWidth: '0' })}>
-								<CodeBlock
-									label={sample.label}
-									code={sample.code}
-									language={sample.language}
-									wrap
-								/>
-								{sample.note !== undefined ? (
-									<p className={css(noteSansXsBody)}>{sample.note}</p>
-								) : null}
-							</Stack>
-						</GridItem>
-					))}
-				</Grid>
-			</Stack>
+			/>
 		) : null;
 	return (
 		<Split as="li" rowGap="4" separated data-testid={`stack-item-${item.id}`}>
@@ -1227,30 +1384,7 @@ function StackItemRow({
 						</TextLink>
 					</p>
 				) : null}
-				{item.evidence.length > 0 ? (
-					<Cluster as="ul" aria-label="根拠 source" className={listResetClassName}>
-						{item.evidence.map((link) => (
-							<li key={link.href}>
-								<TextLink
-									href={link.href}
-									target="_blank"
-									rel="noopener noreferrer"
-									className={css({
-										fontFamily: 'mono',
-										fontSize: 'xs',
-										fontWeight: '600',
-										display: 'inline-flex',
-										alignItems: 'center',
-										minHeight: '6',
-									})}
-								>
-									<span>{link.label}</span>
-									<span aria-hidden="true">↗</span>
-								</TextLink>
-							</li>
-						))}
-					</Cluster>
-				) : null}
+				{!hideEvidence && item.evidence.length > 0 ? <ItemEvidenceLinks item={item} /> : null}
 			</Stack>
 			{/* Issue #1266 round-3 review — a two-sample item is a
 			    before/after pair (the Biome format sample, the deferred

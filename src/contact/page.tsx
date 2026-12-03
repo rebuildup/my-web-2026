@@ -328,48 +328,32 @@ function ChannelRow({
 							minWidth: '0',
 						})}
 					>
+						{/* Issue #1266 round-7 design review — the board's
+						    PROTAGONIST is the link itself: the heading's
+						    gaze runs straight to the one way off the
+						    site, the purpose sits beside it, and the
+						    name / freshness collapse into a small ruled
+						    note underneath. */}
 						<span className={css(noteMonoSm)}>連絡先 / Contact channel</span>
-						<div className={css(vStackGap1)}>
-							<span
-								lang="ja"
-								className={css({
-									fontFamily: 'sans',
-									fontSize: { base: 'xl', lg: '2xl' },
-									fontWeight: '700',
-									lineHeight: '1.3',
-									color: 'text.default',
-								})}
-							>
-								{channel.label}
-							</span>
-							<span lang="en" className={css(noteMonoSm)}>
-								{channel.labelEn}
-							</span>
-							{/* Issue #1266 round-3 review — the protagonist
-							    group is name + purpose + link: what the
-							    channel IS, what it is FOR, and the one
-							    action. Verification freshness is a
-							    CONDITION on that group, so it drops to
-							    the ruled note underneath — one step down,
-							    not a peer of the destination. */}
-							<p className={css(bodySansMdReset)}>
-								<span lang="ja">用途: {PURPOSE_LABEL_JA[channel.purpose]}</span>
-								<span lang="en"> · {PURPOSE_LABEL_EN[channel.purpose]}</span>
-							</p>
-						</div>
 						<ChannelLink channel={channel} prominent />
+						<p className={css(bodySansMdReset)}>
+							<span lang="ja">用途: {PURPOSE_LABEL_JA[channel.purpose]}</span>
+							<span lang="en"> · {PURPOSE_LABEL_EN[channel.purpose]}</span>
+						</p>
 						<div
 							className={css({
 								display: 'flex',
-								flexWrap: 'wrap',
-								alignItems: 'baseline',
-								gap: '3',
+								flexDirection: 'column',
+								gap: '1',
 								borderBlockStartWidth: '1px',
 								borderBlockStartStyle: 'solid',
 								borderBlockStartColor: 'border.subtle',
 								paddingBlockStart: '3',
 							})}
 						>
+							<span className={css(noteMonoSm)}>
+								{channel.label} — {channel.labelEn}
+							</span>
 							<span className={css(noteMonoSm)}>{verifiedLabel}</span>
 						</div>
 					</div>

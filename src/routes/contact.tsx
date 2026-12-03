@@ -83,7 +83,16 @@ function ContactRoute() {
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
 			<ContactPage channels={channels} empty={empty} unverifiableCount={unverifiableCount} />
-			<ReactionsWidget data={reactions} />
+			{/* Issue #1266 design-fix — the reaction band is page
+			    chrome, not a full-bleed row: it sits on the same
+			    container axis as the board above (the flush-left
+			    defect the L review recorded on /contact and
+			    /projects/dotfiles). */}
+			<div className={css({ paddingBlock: '8' })}>
+				<Container>
+					<ReactionsWidget data={reactions} />
+				</Container>
+			</div>
 			{/* Issue #1298 — the page must close on the contact contract,
 			    not on a padded legal band: the notice renders as one
 			    muted line (`bare`) inside the canonical container. */}

@@ -66,7 +66,15 @@ function ProjectsDotfilesRoute() {
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
 			<DotfilesIntroductionPage view={view} />
-			<ReactionsWidget data={reactions} />
+			{/* Issue #1266 design-fix — the reaction band is page
+			    chrome, not a full-bleed row: it sits on the same
+			    container axis as the provenance slip above (the
+			    flush-left defect the L review recorded). */}
+			<div className={css({ paddingBlock: '8' })}>
+				<Container>
+					<ReactionsWidget data={reactions} />
+				</Container>
+			</div>
 			{/* Issue #1298 — same closing treatment as /contact and
 			    /tools: the privacy pointer is one muted line, not a
 			    padded legal band after the provenance section. */}

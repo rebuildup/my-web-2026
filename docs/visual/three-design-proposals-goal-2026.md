@@ -401,3 +401,13 @@ round-13 批評（04:29–04:35 JST、J/K の 10 シート）。**J 4/5 PASS、K
 - **K**: 残 THIN 3 — contact（GitHub をページ最初の操作に・送信前注意はリンク近接の要点のみ・掲載記録は独立参照欄 — 5回目）、portfolio（アーカイブ再構成: 開発=操作画面/映像=特徴フレーム/デザイン=造形画像を分野別の見せ場に・区切り位置と図版サイズを作品に合わせる）、stack（章代表を本文先頭に・品質ゲート=工程主役+ゲート説明は補足・Biome=前後を同視野比較 + 欠陥: コード行が枠右端で途切れ）。
 - 証跡: design-round-13 archive・push（J `9d29ae97` / K `9163a1d7`）。audit-r13 全緑。
 - round-14 修正 subagent 2件起動（J=links のみ、K=3ページ）。
+
+### 13.17 design-quality round 14 結果・round-15 修正（2026-12-04 05:50 JST）
+
+round-14 批評（05:33–05:38 JST、J/K の 10 シート）。**J 4/5 PASS、K 3/5 PASS**。J は links の番組表化（REEL 構造）が受理され g03 PASS 到達。
+
+- **J**: 残 THIN 1 — now（主軸/並行/観測の面積・余白差 — 見出しだけでなく構図で階層化）+ portfolio-detail ADEQUATE だが欠陥: 成果キャプチャに Cookie 同意バナーが写り込み（差替/再 crop + 成果箇所を大きく切出し+キャプション）。
+- **K**: 残 THIN 3 — contact（6回目: URL=紙面主役・添付案内はその次・掲載記録は一段軽い注記 — 今回は「空白や配置でも流れを伝える」空間要求）、portfolio（開発アーカイブ行レイアウト欠陥: サムネイル列が行高を決め補足文が数文字折返し + detail の成果主図を絞り込み+補足画像にキャプション）、stack（章第一画面=その章の関係/判断を主役に・明細は図版に紐づく参照に — 3回目）。
+- 途中の機械検査で K /portfolio に axe link-name×3 + label-content-name-mismatch×14 を検出 → `d13e8a33` で修正（メディアリンクに caption 含有の aria-label）、audit-r14 再実行で全緑。
+- 証跡: design-round-14 archive・push（J `7ed86011` / K `b5df3eed`）。
+- round-15 修正 subagent 2件起動（J=now+detail 欠陥、K=3ページ）。

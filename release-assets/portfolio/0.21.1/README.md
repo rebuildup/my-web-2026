@@ -50,12 +50,17 @@ Adding a new candidate requires:
 
 1. **Add the candidate ID to the code allowlist first**: append it to
    `ALLOWED_CANDIDATE_IDS` in `scripts/publish-portfolio-production.mjs`
-   (module-level `Set`, near the top of the file). `validateManifest`
+   (module-level `Set`, near the top of the file) **and update the
+   pinned size in `scripts/publish-portfolio-production.test.mjs`**
+   (it asserts `ALLOWED_CANDIDATE_IDS.size`). `validateManifest`
    rejects any `manifest.assets[i].candidate_id` outside this set, so
    **no validation step below can pass until the ID is in
    `ALLOWED_CANDIDATE_IDS`**.
 2. Drop the asset file under `<candidate>/<​filename>`.
-3. Append an entry to `manifest.json#assets`.
+3. Append an entry to `manifest.json#assets` **and add the matching
+   `ENTRIES` record in `scripts/publish-portfolio-production.mjs`** —
+   `prepare` builds project/link/media rows and R2 puts from `ENTRIES`,
+   so a manifest-only candidate is never written.
 4. Re-run `--operation=prepare --execute --environment=local` to write
    the candidate's rows + objects into local D1 / local R2 (verify
    reads from those stores, so this must run first).

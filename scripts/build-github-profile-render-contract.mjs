@@ -105,7 +105,11 @@ export const RENDER_CONTRACT_INPUTS = Object.freeze([
 const IMPORT_FROM = /(?:import|export)\s[\s\S]*?from\s+["']([^"']+)["']/g;
 const IMPORT_SIDE_EFFECT = /import\s*["']([^"']+)["']/g;
 const IMPORT_DYNAMIC = /import\s*\(\s*["']([^"']+)["']\s*\)/g;
-const IMPORT_TYPE_ONLY = /(?:import|export)\s+type\s[\s\S]*?from\s+["'][^"']+["']/g;
+// `[^;]*?` (not `[\s\S]*?`) is load-bearing: a type alias like
+// `export type T = string;` has no `from`, so a lazy any-char match
+// would run past the semicolon and erase the NEXT statement — a
+// runtime `import { x } from './y'` — hiding it from the closure.
+const IMPORT_TYPE_ONLY = /(?:import|export)\s+type\s[^;]*?from\s+["'][^"']+["']/g;
 const RESOLVE_CANDIDATES = ['.ts', '.tsx', '.json', '/index.ts'];
 
 /** Strip erased type-only import/export statements before scanning. */

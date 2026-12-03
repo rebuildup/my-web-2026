@@ -107,7 +107,8 @@ pass — J already PASSed at round 4):
 | 2 | `vision-review/round-2/` + `sheets/` | FIX (residuals) |
 | 3 | `vision-review/round-3/` + `sheets/` | desktop PASS, mobile FIX |
 | 4 | `vision-review/round-4/` + `sheets/` | **PASS on all sheets** |
-| design-r1 | `vision-review/design-round-1/` + `sheets/` | Full-page design-quality review (goal §12): **FIX on all 5 sheets** — THIN `/commission` `/contact` `/links` `/portfolio/$slug` `/stack`; fixed in `42486f43`, round-2 re-review pending quota. |
+| design-r1 | `vision-review/design-round-1/` + `sheets/` | Full-page design-quality review (goal §12): **FIX on all 5 sheets** — THIN `/commission` `/contact` `/links` `/portfolio/$slug` `/stack`; fixed in `42486f43`. |
+| design-r1-polish | — | ADEQUATE pages deepened (`53b06dd1`: about premiere card + REEL chapters, keyboard close-up/reels, now focus alignment, tools Now-showing curation, dotfiles stamp) + axe regression fix `2402b5fb`; audits refreshed as `*-audit-r2.json` (`43d15f3c`). Round-2 re-review runs on the post-polish sheets. |
 
 Each round dir holds per-sheet verdict markdown
 (`j-desktop-light-firstviews.md`, `j-desktop-dark-firstviews.md`,

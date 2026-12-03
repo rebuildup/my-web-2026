@@ -46,6 +46,20 @@ export interface CaseAnnotation {
 	 * without borrowing the outcome screen for it.
 	 */
 	readonly implementationNotes?: readonly { readonly region: string; readonly note: string }[];
+	/**
+	 * Forward trace for the implementation chapter (Issue #1266
+	 * round-13, g04): the round-12 review asked 実装 and 成果 to
+	 * read as ONE continuous composition — the diagram's lanes must
+	 * be bound to the matching spot on the published screen with
+	 * SHORT captions, not only argued in prose two chapters apart.
+	 * Each row names one diagram lane (`region`, the same label the
+	 * diagram and `implementationNotes` use) and the short caption
+	 * of where — or whether — it appears on the outcome screen
+	 * (`note`). Rendered as a bridge band at the end of the
+	 * implementation chapter with a jump link into the evidence
+	 * chapter, whose `evidenceRegions` stays the detailed map.
+	 */
+	readonly outcomeTrace?: readonly { readonly region: string; readonly note: string }[];
 }
 
 const annotationNodeClass = css({
@@ -206,6 +220,26 @@ const CASE_ANNOTATIONS: Readonly<Record<string, CaseAnnotation>> = {
 			{
 				region: '合流点 — Cloudflare Worker',
 				note: '両レーンが 1 つのデプロイ（src/server.ts の path dispatch）に合流する。ページも API も同じ Worker が配信。',
+			},
+		],
+		// Round-13 (g04): the forward half of the trace — the same
+		// three lanes the diagram draws, each bound to the matching
+		// spot on the published screen in one short caption. The
+		// evidence chapter's `evidenceRegions` remains the detailed
+		// map; this strip is the signpost that makes 実装 → 成果 one
+		// composition instead of two adjacent chapters.
+		outcomeTrace: [
+			{
+				region: '公開ページ lane — TanStack Start',
+				note: '画面全体（ナビ + 作品グリッド）— この lane が SSR した公開ページ。',
+			},
+			{
+				region: '外部 HTTP 境界 lane — Hono',
+				note: 'この画面には現れない — /api/v1/* は同一 Worker 内の別経路。',
+			},
+			{
+				region: '合流点 — Cloudflare Worker',
+				note: 'ページと API を 1 つの deployment が配信 — src/server.ts の path dispatch。',
 			},
 		],
 	},

@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { Badge } from '../../editorial/primitives/Badge';
+import { Breakout } from '../../editorial/primitives/Breakout';
 import { Container } from '../../editorial/primitives/Container';
 import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
 import { Grid, GridItem, Split } from '../../editorial/primitives/Grid';
@@ -337,7 +338,21 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 										) : null}
 									</div>
 									<div className={css(vStackGap6)}>
-										{cover ? <PortfolioMediaFigure media={cover} loading="eager" /> : null}
+										{/* Issue #1266 round-13 (g04) — the two
+										    screens on this page have DIFFERENT
+										    roles, and the roles are now named:
+										    the hero image is the cover (作品紹介),
+										    the later full-measure screen is the
+										    published result (判断の結果). The
+										    mono eyebrow states which job each
+										    frame does so neither reads as a
+										    duplicate of the other. */}
+										{cover ? (
+											<>
+												<p className={css({ ...eyebrowMonoXs, margin: '0' })}>Cover — 作品紹介</p>
+												<PortfolioMediaFigure media={cover} loading="eager" />
+											</>
+										) : null}
 										{video ? <PortfolioVideoFacade video={video} /> : null}
 									</div>
 								</Split>
@@ -442,10 +457,26 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 										    the image owns the beat, the
 										    annotations support it. */}
 										{evidenceScreen !== null || project.links.length > 0 ? (
-											<Grid template="12" gap="6" className={css({ marginBlock: '8' })}>
+											<div className={css({ marginBlock: '8' })}>
 												{evidenceScreen !== null ? (
-													<GridItem span={{ base: 12 }} className={css({ minWidth: '0' })}>
-														<Stack gap="4">
+													<Stack gap="4">
+														{/* Issue #1266 round-13 (g04) —
+														    the outcome screen is the page's
+														    LARGEST exhibit: it breaks out
+														    of the canonical 1024 px measure
+														    to the declared 1440 px wide
+														    measure (Breakout's owned escape,
+														    never a margin hack), so the
+														    published result is physically
+														    bigger than the hero cover it
+														    is the proof of. The role eyebrow
+														    names the frame's job — this is
+														    where the decisions appear, not
+														    another cover. */}
+														<p className={css({ ...eyebrowMonoXs, margin: '0' })}>
+															Published screen — 公開画面 · 判断の結果
+														</p>
+														<Breakout variant="wide">
 															<PortfolioMediaFigure
 																media={{
 																	...evidenceScreen,
@@ -457,16 +488,20 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 																frameAspectRatio="16 / 9"
 																frameObjectPosition="top"
 															/>
-															<EvidenceRegionMap regions={annotation?.evidenceRegions} />
-														</Stack>
-													</GridItem>
+														</Breakout>
+														<EvidenceRegionMap regions={annotation?.evidenceRegions} />
+													</Stack>
 												) : null}
 												{project.links.length > 0 ? (
-													<GridItem span={{ base: 12 }} className={css({ minWidth: '0' })}>
+													<div
+														className={css({
+															marginBlockStart: evidenceScreen !== null ? '8' : '0',
+														})}
+													>
 														<EvidenceLinks links={project.links} />
-													</GridItem>
+													</div>
 												) : null}
-											</Grid>
+											</div>
 										) : null}
 										<PortfolioMarkdown source={body} />
 									</>
@@ -495,6 +530,21 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 											body={body}
 											media={isMotivation ? motivationMedia : implementationMedia}
 										/>
+										{/* Issue #1266 round-13 (g04) — the
+										    implementation chapter closes by
+										    pointing INTO the outcome chapter:
+										    each diagram lane is bound to the
+										    matching spot on the published
+										    screen in one short caption, and the
+										    link jumps to the evidence section's
+										    detailed region map — so 判断 →
+										    公開画面 reads as one composition,
+										    not two adjacent chapters. Rendered
+										    only when the project actually has an
+										    evidence chapter to land on. */}
+										{isImplementation && hasEvidenceSection && annotation?.outcomeTrace ? (
+											<DecisionOutcomeBridge trace={annotation.outcomeTrace} />
+										) : null}
 									</>
 								) : (
 									<PortfolioMarkdown source={body} />
@@ -817,6 +867,45 @@ function ProseWithScreenRail({
 				</Stack>
 			</GridItem>
 		</Grid>
+	);
+}
+
+/**
+ * DecisionOutcomeBridge — the signpost that makes 実装 and 成果 one
+ * composition (Issue #1266 round-13, g04). It restates the
+ * implementation diagram's lanes as a short lane → screen-spot
+ * table (`outcomeTrace`) and links into the evidence chapter's
+ * detailed region map, so the reader can trace a design decision
+ * from the diagram to the published screen without holding two
+ * chapters in memory at once.
+ */
+function DecisionOutcomeBridge({
+	trace,
+}: {
+	trace: NonNullable<CaseAnnotation['outcomeTrace']>;
+}) {
+	return (
+		<div
+			className={css({
+				marginBlock: '8',
+				padding: '6',
+				borderWidth: '1px',
+				borderStyle: 'solid',
+				borderColor: 'border.subtle',
+				borderRadius: 'md',
+			})}
+		>
+			<p className={css({ ...eyebrowMonoXs, margin: '0', marginBlockEnd: '4' })}>
+				Decision → outcome — 設計判断から公開画面へ
+			</p>
+			<EvidenceRegionMap regions={trace} />
+			<p className={css({ margin: '0', marginBlockStart: '4' })}>
+				<TextLink href="#portfolio-section-evidence">
+					<span>成果章 — 公開画面の対応箇所（領域マップ）</span>
+					<span aria-hidden="true"> →</span>
+				</TextLink>
+			</p>
+		</div>
 	);
 }
 

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { SectionSpy } from '../../editorial/nav';
 import { Badge } from '../../editorial/primitives/Badge';
@@ -322,6 +322,23 @@ function StackSectionBlock({
 	section: StackSectionView;
 	index: number;
 }) {
+	// Round-13 (g05) — spec rows grouped under the diagram node they
+	// detail; `null` keeps the flat ledger for chapters with no
+	// node mapping (biome's showcase, or a section added later).
+	const specGroups = chapterSpecGroups(section);
+	// SPEC numbers follow the DISPLAY order — grouping reorders rows
+	// to sit under their figure node, so the ledger's line numbers
+	// are assigned after grouping, never from the data order.
+	const specNumbers = new Map<string, number>();
+	if (specGroups !== null) {
+		let spec = 0;
+		for (const group of specGroups) {
+			for (const item of group.items) {
+				spec += 1;
+				specNumbers.set(item.id, spec);
+			}
+		}
+	}
 	return (
 		<PageSection
 			labelledBy={`stack-section-${section.id}`}
@@ -376,20 +393,36 @@ function StackSectionBlock({
 			    keeps the node field — a deferred judgement is a
 			    point, not a relation. */}
 			{section.id === 'delivery' ? (
-				<TimelineDiagram stages={DELIVERY_STAGES} notes={DELIVERY_NOTES} timecodeSeed={61} />
+				<TimelineDiagram
+					stages={DELIVERY_STAGES}
+					notes={DELIVERY_NOTES}
+					timecodeSeed={61}
+					caption="Ship sequence — 検証 → ビルド → 本番配信までの進行"
+				/>
 			) : null}
 			{section.id === 'component-integration' ? (
 				<ContractStackDiagram
 					stages={INTEGRATION_STAGES}
 					notes={INTEGRATION_NOTES}
 					timecodeSeed={62}
+					caption="Contract stack — データ契約 → 表示 → preview → route"
 				/>
 			) : null}
 			{section.id === 'data' ? (
-				<FlowRiverDiagram stages={DATA_STAGES} notes={DATA_NOTES} timecodeSeed={63} />
+				<FlowRiverDiagram
+					stages={DATA_STAGES}
+					notes={DATA_NOTES}
+					timecodeSeed={63}
+					caption="Store → wire — 保存・読出し・配信の流れ"
+				/>
 			) : null}
 			{section.id === 'styling' ? (
-				<TokenLadderDiagram stages={STYLE_STAGES} notes={STYLE_NOTES} timecodeSeed={64} />
+				<TokenLadderDiagram
+					stages={STYLE_STAGES}
+					notes={STYLE_NOTES}
+					timecodeSeed={64}
+					caption="Token compile — palette → semantic roles → primitives → pages"
+				/>
 			) : null}
 			{/* Issue #1266 round-9 (g05) — the quality chapter's
 			    protagonist is the GATE FLOW now, not a tool roster:
@@ -398,7 +431,12 @@ function StackSectionBlock({
 			    analysis sweep — the same 工程の流れ grammar the
 			    delivery chapter's timeline draws. */}
 			{section.id === 'quality' ? (
-				<ChapterFlowDiagram stages={QUALITY_STAGES} notes={QUALITY_NOTES} timecodeSeed={65} />
+				<ChapterFlowDiagram
+					stages={QUALITY_STAGES}
+					notes={QUALITY_NOTES}
+					timecodeSeed={65}
+					caption="Gate flow — format/lint → test → static sweep の工程順"
+				/>
 			) : null}
 			{/* Issue #1266 round-9/12 (g05) — the code-quality
 			    chapter's protagonist is the FORMAT BEFORE/AFTER the
@@ -409,7 +447,11 @@ function StackSectionBlock({
 			    reference record (config values, 採用理由, 根拠). */}
 			{section.id === 'biome' ? <ChapterSamplesShowcase section={section} /> : null}
 			{section.id === 'exploration' ? (
-				<ChapterNodeField nodes={EXPLORATION_NODES} timecodeSeed={67} />
+				<ChapterNodeField
+					nodes={EXPLORATION_NODES}
+					timecodeSeed={67}
+					caption="Deferred judgement — 採用しなかった案の記録"
+				/>
 			) : null}
 			{/* Issue #1266 round-6 (g05) — the item ledger is now the
 			    ONLY place a version, a 採用理由 or a 根拠 link appears:
@@ -426,24 +468,62 @@ function StackSectionBlock({
 			>
 				Spec ledger — 項目一覧 / reference
 			</p>
+			{/* Issue #1266 round-13 (g05) — the ledger now reads FROM
+			    the figure: each spec row sits under the diagram node
+			    it details (Worker の分岐, 保存→読出し→配信, 検証→
+			    ビルド→配信 …), so the chapter's composition is figure
+			    first and the rows are the reference record grouped
+			    beside their counterpart, not an undifferentiated wall.
+			    Chapters without a node mapping keep the flat ledger. */}
 			<Stack
 				as="ul"
 				gap="0"
 				data-testid={`stack-items-${section.id}`}
 				className={cx(listResetClassName, css({ marginBlockStart: '4' }))}
 			>
-				{section.items.map((item, itemIndex) => (
-					<StackItemRow
-						key={item.id}
-						item={item}
-						spec={itemIndex + 1}
-						// Round-12 (g05) — the biome chapter's samples
-						// already lead the chapter as its protagonist;
-						// the ledger keeps the reference record only,
-						// so the same code never prints twice.
-						showSamples={section.id !== 'biome'}
-					/>
-				))}
+				{specGroups === null
+					? section.items.map((item, itemIndex) => (
+							<StackItemRow
+								key={item.id}
+								item={item}
+								spec={itemIndex + 1}
+								// Round-12 (g05) — the biome chapter's samples
+								// already lead the chapter as its protagonist;
+								// the ledger keeps the reference record only,
+								// so the same code never prints twice.
+								showSamples={section.id !== 'biome'}
+							/>
+						))
+					: specGroups.map((group) => (
+							<Fragment key={group.key}>
+								<li
+									className={css({
+										display: 'flex',
+										alignItems: 'baseline',
+										gap: '3',
+										paddingBlock: '3',
+										paddingInlineStart: '3',
+										borderInlineStartWidth: '3px',
+										borderInlineStartStyle: 'solid',
+										borderInlineStartColor: 'border.subtle',
+										fontFamily: 'mono',
+										fontSize: 'xs',
+										letterSpacing: '0.08em',
+										color: 'text.muted',
+									})}
+								>
+									{group.label}
+								</li>
+								{group.items.map((item) => (
+									<StackItemRow
+										key={item.id}
+										item={item}
+										spec={specNumbers.get(item.id) ?? 0}
+										showSamples={section.id !== 'biome'}
+									/>
+								))}
+							</Fragment>
+						))}
 			</Stack>
 		</PageSection>
 	);
@@ -904,7 +984,7 @@ function RouteLane({
  */
 function RuntimeBranchDiagram() {
 	return (
-		<FilmFramePlate timecodeSeed={41} className={css({ marginBlock: '8', padding: '6' })}>
+		<FilmFramePlate timecodeSeed={41} className={css({ marginBlock: '8', padding: '8' })}>
 			<div>
 				<p className={css({ ...noteMonoSm, margin: '0', marginBlockEnd: '6' })}>
 					Request flow — 1 本のリクエストが Worker で分岐する
@@ -1071,14 +1151,21 @@ function ChapterFlowDiagram({
 	stages,
 	notes,
 	timecodeSeed,
+	caption,
 }: {
 	stages: readonly { title: string; sub: string; emphasis?: boolean }[];
 	notes: readonly { title: string; sub: string }[];
 	timecodeSeed: number;
+	/** Round-13 (g05) — the figure names its own subject so the
+	 *  chapter can be read FROM the diagram, not up to it. */
+	caption?: string;
 }) {
 	return (
-		<FilmFramePlate timecodeSeed={timecodeSeed} className={css({ marginBlock: '8', padding: '6' })}>
+		<FilmFramePlate timecodeSeed={timecodeSeed} className={css({ marginBlock: '8', padding: '8' })}>
 			<div>
+				{caption !== undefined ? (
+					<p className={css({ ...noteMonoSm, margin: '0', marginBlockEnd: '6' })}>{caption}</p>
+				) : null}
 				<Stack gap="6">
 					<div
 						className={css({
@@ -1123,28 +1210,35 @@ function ChapterFlowDiagram({
 function ChapterNodeField({
 	nodes,
 	timecodeSeed,
+	caption,
 }: {
 	nodes: readonly { title: string; sub: string; emphasis?: boolean }[];
 	timecodeSeed: number;
+	caption?: string;
 }) {
 	return (
-		<FilmFramePlate timecodeSeed={timecodeSeed} className={css({ marginBlock: '8', padding: '6' })}>
-			<div
-				className={css({
-					display: 'flex',
-					alignItems: 'flex-start',
-					flexWrap: 'wrap',
-					gap: '3',
-				})}
-			>
-				{nodes.map((node) => (
-					<FlowNode
-						key={node.title}
-						title={node.title}
-						sub={node.sub}
-						emphasis={node.emphasis === true}
-					/>
-				))}
+		<FilmFramePlate timecodeSeed={timecodeSeed} className={css({ marginBlock: '8', padding: '8' })}>
+			<div>
+				{caption !== undefined ? (
+					<p className={css({ ...noteMonoSm, margin: '0', marginBlockEnd: '6' })}>{caption}</p>
+				) : null}
+				<div
+					className={css({
+						display: 'flex',
+						alignItems: 'flex-start',
+						flexWrap: 'wrap',
+						gap: '3',
+					})}
+				>
+					{nodes.map((node) => (
+						<FlowNode
+							key={node.title}
+							title={node.title}
+							sub={node.sub}
+							emphasis={node.emphasis === true}
+						/>
+					))}
+				</div>
 			</div>
 		</FilmFramePlate>
 	);
@@ -1161,14 +1255,19 @@ function TimelineDiagram({
 	stages,
 	notes,
 	timecodeSeed,
+	caption,
 }: {
 	stages: readonly { title: string; sub: string; emphasis?: boolean }[];
 	notes: readonly { title: string; sub: string }[];
 	timecodeSeed: number;
+	caption?: string;
 }) {
 	return (
-		<FilmFramePlate timecodeSeed={timecodeSeed} className={css({ marginBlock: '8', padding: '6' })}>
+		<FilmFramePlate timecodeSeed={timecodeSeed} className={css({ marginBlock: '8', padding: '8' })}>
 			<div>
+				{caption !== undefined ? (
+					<p className={css({ ...noteMonoSm, margin: '0', marginBlockEnd: '6' })}>{caption}</p>
+				) : null}
 				<Stack gap="6">
 					<ol
 						className={cx(
@@ -1263,14 +1362,19 @@ function FlowRiverDiagram({
 	stages,
 	notes,
 	timecodeSeed,
+	caption,
 }: {
 	stages: readonly { title: string; sub: string; emphasis?: boolean }[];
 	notes: readonly { title: string; sub: string }[];
 	timecodeSeed: number;
+	caption?: string;
 }) {
 	return (
-		<FilmFramePlate timecodeSeed={timecodeSeed} className={css({ marginBlock: '8', padding: '6' })}>
+		<FilmFramePlate timecodeSeed={timecodeSeed} className={css({ marginBlock: '8', padding: '8' })}>
 			<div>
+				{caption !== undefined ? (
+					<p className={css({ ...noteMonoSm, margin: '0', marginBlockEnd: '6' })}>{caption}</p>
+				) : null}
 				<Stack gap="6">
 					<div
 						className={css({
@@ -1322,14 +1426,19 @@ function ContractStackDiagram({
 	stages,
 	notes,
 	timecodeSeed,
+	caption,
 }: {
 	stages: readonly { title: string; sub: string; emphasis?: boolean }[];
 	notes: readonly { title: string; sub: string }[];
 	timecodeSeed: number;
+	caption?: string;
 }) {
 	return (
-		<FilmFramePlate timecodeSeed={timecodeSeed} className={css({ marginBlock: '8', padding: '6' })}>
+		<FilmFramePlate timecodeSeed={timecodeSeed} className={css({ marginBlock: '8', padding: '8' })}>
 			<div>
+				{caption !== undefined ? (
+					<p className={css({ ...noteMonoSm, margin: '0', marginBlockEnd: '6' })}>{caption}</p>
+				) : null}
 				<Stack gap="4">
 					{stages.map((stage, stageIndex) => (
 						<div key={stage.title}>
@@ -1413,14 +1522,19 @@ function TokenLadderDiagram({
 	stages,
 	notes,
 	timecodeSeed,
+	caption,
 }: {
 	stages: readonly { title: string; sub: string; emphasis?: boolean }[];
 	notes: readonly { title: string; sub: string }[];
 	timecodeSeed: number;
+	caption?: string;
 }) {
 	return (
-		<FilmFramePlate timecodeSeed={timecodeSeed} className={css({ marginBlock: '8', padding: '6' })}>
+		<FilmFramePlate timecodeSeed={timecodeSeed} className={css({ marginBlock: '8', padding: '8' })}>
 			<div>
+				{caption !== undefined ? (
+					<p className={css({ ...noteMonoSm, margin: '0', marginBlockEnd: '6' })}>{caption}</p>
+				) : null}
 				<Stack gap="4">
 					{stages.map((stage, stageIndex) => (
 						<div key={stage.title}>
@@ -1498,7 +1612,7 @@ function ChapterSamplesShowcase({ section }: { section: StackSectionView }) {
 	);
 	if (groups.length === 0) return null;
 	return (
-		<FilmFramePlate timecodeSeed={66} className={css({ marginBlock: '8', padding: '6' })}>
+		<FilmFramePlate timecodeSeed={66} className={css({ marginBlock: '8', padding: '8' })}>
 			<div>
 				<p className={css({ ...noteMonoSm, margin: '0', marginBlockEnd: '6' })}>
 					Before / after — 整形前後の実出力（biome format の実際の出力）
@@ -1750,6 +1864,144 @@ const SECTION_ROUTE: Readonly<
 		note: '採用しなかった判断 — どちらの経路にも乗らない記録',
 	},
 };
+
+/**
+ * Chapter spec groups (Issue #1266 round-13, g05).
+ *
+ * The round-13 review asked each chapter to be readable FROM its
+ * figure: the spec rows are the reference record, and a reference
+ * record is easiest to check when each row sits under the diagram
+ * node it details. `CHAPTER_SPEC_GROUPS` maps a section id to the
+ * figure's own node labels (the same wording the diagram draws —
+ * FLOW_BRANCHES titles, DELIVERY_STAGES ordinals, the contract
+ * stack's stage names) and the item ids that belong under each.
+ * Presentation-only: `stack.ts` item data is untouched, and any
+ * item id not listed falls into a trailing group so a later data
+ * addition can never silently drop a row.
+ */
+interface ChapterSpecGroupDef {
+	readonly key: string;
+	readonly label: string;
+	readonly itemIds: readonly string[];
+}
+
+const CHAPTER_SPEC_GROUPS: Readonly<Record<string, readonly ChapterSpecGroupDef[]>> = {
+	runtime: [
+		{
+			key: 'worker',
+			label: 'Cloudflare Worker — src/server.ts · path dispatch',
+			itemIds: ['cloudflare-workers'],
+		},
+		{
+			key: 'pages',
+			label: 'Pages — TanStack Start',
+			itemIds: ['tanstack-start', 'react', 'typescript'],
+		},
+		{
+			key: 'api',
+			label: 'API boundary — Hono',
+			itemIds: ['hono'],
+		},
+		{
+			key: 'assets',
+			label: 'Static assets — Workers Static Assets',
+			itemIds: ['vite'],
+		},
+	],
+	data: [
+		{
+			key: 'save',
+			label: '01 — 保存 Save',
+			itemIds: ['cloudflare-d1', 'cloudflare-r2'],
+		},
+		{
+			key: 'deliver',
+			label: '03 — 配信 Deliver',
+			itemIds: ['static-assets'],
+		},
+	],
+	styling: [
+		{
+			key: 'tokens',
+			label: 'Palette tokens — Panda CSS',
+			itemIds: ['panda-css'],
+		},
+		{
+			key: 'primitives',
+			label: 'Primitives — editorial',
+			itemIds: ['editorial'],
+		},
+	],
+	quality: [
+		{ key: 'biome', label: '01 — Biome', itemIds: ['biome'] },
+		{
+			key: 'vitest',
+			label: '02 — Vitest',
+			itemIds: ['vitest', 'cloudflare-vitest-plugin'],
+		},
+		{ key: 'playwright', label: '03 — Playwright', itemIds: ['playwright'] },
+		{ key: 'knip', label: '04 — knip', itemIds: ['knip'] },
+		{
+			key: 'notes',
+			label: 'Notes — 図版の補助行（前提の仕組み）',
+			itemIds: ['pnpm', 'github-actions'],
+		},
+	],
+	delivery: [
+		{
+			key: 'verify',
+			label: '01 — 検証 Verify',
+			itemIds: ['gate-fast', 'gate-integration', 'gate-release', 'github-actions-delivery'],
+		},
+		{
+			key: 'ship',
+			label: '03 — 配信 Ship',
+			itemIds: ['workers-builds', 'infisical'],
+		},
+	],
+	'component-integration': [
+		{ key: 'contract', label: 'データ契約', itemIds: ['current-projects-contract'] },
+		{ key: 'component', label: '表示 component', itemIds: ['current-projects-component'] },
+		{ key: 'preview', label: 'Storybook preview', itemIds: ['current-projects-preview'] },
+		{ key: 'route', label: '薄い route', itemIds: ['current-projects-route'] },
+	],
+	exploration: [
+		{
+			key: 'deferred',
+			label: '1行圧縮案 — 未採用の判断',
+			itemIds: ['biome-compression-decision'],
+		},
+	],
+};
+
+/**
+ * Resolve a section's spec groups against its live items. Returns
+ * `null` when the section has no node mapping (the ledger then
+ * renders flat, exactly as before). Groups with no surviving items
+ * are dropped; unmapped items collect into a trailing group so the
+ * ledger can never lose a row.
+ */
+function chapterSpecGroups(
+	section: StackSectionView,
+): readonly { key: string; label: string; items: readonly StackItemView[] }[] | null {
+	const defs = CHAPTER_SPEC_GROUPS[section.id];
+	if (defs === undefined) return null;
+	const byId = new Map(section.items.map((item) => [item.id, item]));
+	const used = new Set<string>();
+	const groups: { key: string; label: string; items: StackItemView[] }[] = [];
+	for (const def of defs) {
+		const items = def.itemIds
+			.map((id) => byId.get(id))
+			.filter((item): item is StackItemView => item !== undefined);
+		for (const item of items) used.add(item.id);
+		if (items.length > 0) groups.push({ key: def.key, label: def.label, items });
+	}
+	const remaining = section.items.filter((item) => !used.has(item.id));
+	if (remaining.length > 0) {
+		groups.push({ key: 'unmapped', label: 'Spec — その他の項目', items: remaining });
+	}
+	return groups.length > 0 ? groups : null;
+}
 
 /**
  * The component-integration chapter's pipeline (Issue #1266 round

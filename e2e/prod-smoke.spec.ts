@@ -3,6 +3,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 import type { APIRequestContext, Page } from '@playwright/test';
+import { auditReadmeMarkdown } from '../scripts/github-profile-readme.mjs';
 import {
 	GITHUB_PROFILE_RENDER_CONTRACT,
 	GITHUB_PROFILE_SURFACES,
@@ -870,6 +871,30 @@ test.describe('production github-profile surfaces (Issue #1254)', () => {
 		const response = await request.get(`${origin}/api/v1/github-profile/snapshot-health`);
 		expect(response.status(), 'snapshot-health must answer 200').toBe(200);
 		const problems = auditSnapshotHealth({ json: await response.json() });
+		expect(problems, problems.join('\n')).toEqual([]);
+	});
+
+	/**
+	 * README URL versioning contract (Issue #1451 / ADR-0028 §2.3).
+	 * Every render-contract image the public README embeds must pin
+	 * `v=<current generation>` — that query param is the only thing
+	 * that gives Camo a new cache key when the render generation
+	 * changes. The required surface/theme/layout set is closed: a
+	 * dropped embed or a stale `v` fails here, not silently.
+	 *
+	 * Versioned phase only: Smoke #1 (transition) runs pre-merge when
+	 * the README cannot yet know the candidate generation.
+	 */
+	test('public README pins every contract image to the current generation', async ({ request }) => {
+		test.skip(
+			PROD_SMOKE_PHASE === 'transition',
+			'Smoke #1 runs PRE merge/deploy; the README can only be pinned to the generation after the release carrying it ships.',
+		);
+		const response = await request.get(
+			'https://raw.githubusercontent.com/rebuildup/rebuildup/HEAD/README.md',
+		);
+		expect(response.status(), 'public README must answer 200').toBe(200);
+		const problems = auditReadmeMarkdown(await response.text(), GITHUB_PROFILE_RENDER_CONTRACT);
 		expect(problems, problems.join('\n')).toEqual([]);
 	});
 });

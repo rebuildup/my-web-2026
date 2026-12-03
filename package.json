@@ -170,6 +170,8 @@
 		"profile:stack-svg:check": "node scripts/build-github-profile-stack-svg.mjs --check",
 		"profile:render-contract:build": "node scripts/build-github-profile-render-contract.mjs",
 		"profile:render-contract:check": "node scripts/build-github-profile-render-contract.mjs --check",
+		"profile:readme:check": "node scripts/sync-github-profile-readme.mjs --check",
+		"profile:readme:sync": "node scripts/sync-github-profile-readme.mjs --write",
 		"sitemap:ledger:check": "node --experimental-strip-types scripts/check-sitemap-ledger-agreement.mjs",
 		"content:links:check": "node --experimental-strip-types scripts/check-content-links.mjs",
 		"content:links:report": "node --experimental-strip-types scripts/content-link-report.mjs",

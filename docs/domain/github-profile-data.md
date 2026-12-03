@@ -351,14 +351,25 @@ renderer 系ソースが変わると世代が進む。
   は `auditProfileImageSurface`、公開 README が実際に参照する
   camo URL は decode した target が contract surface なら同じ
   generation を Camo 応答にも要求する（`camoContractExpectation`
-  が API band と static stack SVG を識別）。README URL は不変
-  —— 世代更新は URL versioning ではなく miss → live render →
-  ingest 上書きで行い、閲覧ごとの cache busting は行わない。
+  が API band と static stack SVG を識別）。さらに versioned
+  phase の smoke が公開 README markdown を監査し、必須 20
+  画像（4 API surface × theme{light,dark} ×
+  layout{default,mobile} + static stack 4）が全て現行
+  generation の `v` pin を持つことを要求する
+  （`auditReadmeMarkdown`、欠落は PASS にしない）。
+- **README URL versioning**: render-contract 画像 URL は
+  `?v=<generation>` を必須とする（ADR-0028 §2.3）。Camo の
+  cache key は URL 全体なので、世代が進んだ時だけ `v` を
+  bump すれば旧世代の滞留を構造的に断てる。同一世代では
+  `syncReadmeImageVersions` が byte 同一を返し URL は不変
+  —— 通常の閲覧・データ同期で cache 効率は維持される。
+  cross-repo 更新は `pnpm run profile:readme:sync`（deploy 後
+  のみ実行）/ 監査は `pnpm run profile:readme:check`。
 - **Camo の滞留窓**: Camo は origin の `Cache-Control` を透過
   するため、API surface は ~10 分、static stack SVG
   （`max-age=86400`）は最大 ~24 時間旧世代を配信し得る。
-  camo marker 不一致で smoke が落ちた場合の復旧経路と
-  generation-scoped URL versioning の選択肢は ADR-0028 §2.3。
+  `v` bump により世代変更時はこの窓を「deploy → README sync」
+  の移行期間に限定できる。復旧経路は ADR-0028 §2.3。
 
 ## 8. 変更管理
 

@@ -214,6 +214,67 @@ describe('PUT /api/v1/stats/github', () => {
 		expect(stored.rank).toBeNull();
 	});
 
+	it('retains per-metric LKG values when an upstream leg fails (Issue #1457)', async () => {
+		await clearRows();
+		// Seed a complete generation.
+		const seed = await put(VALID_SNAPSHOT, writeKey);
+		expect(seed.status).toBe(200);
+
+		// Next run: graphql leg failed — its fields arrive null while
+		// search/streak still report fresh values.
+		const degraded = {
+			...VALID_SNAPSHOT,
+			observedAt: new Date(Date.now() + 1000).toISOString(),
+			sources: {
+				...VALID_SNAPSHOT.sources,
+				graphql: { status: 'failed', observedAt: OBSERVED_AT },
+			},
+			metrics: {
+				...VALID_SNAPSHOT.metrics,
+				contributionsY1: null,
+				reviewsY1: null,
+				prsOpenedAllTime: null,
+				issuesOpenedAllTime: null,
+				contributedTo: null,
+				followers: null,
+				// search leg measured NEW values this run
+				commitsAuthoredAllTime: 9999,
+			},
+			repos: null,
+			stars: { owned: null, participated: VALID_SNAPSHOT.stars.participated },
+			languages: { owned: [], participated: VALID_SNAPSHOT.languages.participated },
+			rank: null,
+		};
+		const res = await put(degraded, writeKey);
+		expect(res.status).toBe(200);
+
+		const row = await env.DB.prepare(
+			'SELECT payload FROM github_stats_snapshot WHERE id = 1',
+		).first<{ payload: string }>();
+		const stored = JSON.parse(row?.payload ?? '{}') as typeof VALID_SNAPSHOT;
+
+		// graphql-scope metrics retained from the previous generation
+		expect(stored.metrics.contributionsY1).toBe(VALID_SNAPSHOT.metrics.contributionsY1);
+		expect(stored.metrics.reviewsY1).toBe(VALID_SNAPSHOT.metrics.reviewsY1);
+		expect(stored.metrics.prsOpenedAllTime).toBe(VALID_SNAPSHOT.metrics.prsOpenedAllTime);
+		expect(stored.metrics.followers).toBe(VALID_SNAPSHOT.metrics.followers);
+		expect(stored.repos).toEqual(VALID_SNAPSHOT.repos);
+		expect(stored.stars?.owned).toBe(VALID_SNAPSHOT.stars.owned);
+		expect(stored.languages?.owned).toEqual(VALID_SNAPSHOT.languages.owned);
+
+		// search-scope metric is this run's fresh value
+		expect(stored.metrics.commitsAuthoredAllTime).toBe(9999);
+
+		// the failure is still reported honestly
+		expect(stored.sources.graphql.status).toBe('failed');
+
+		// rank inputs reflect the merged generation: fresh commits +
+		// retained graphql inputs — internally consistent.
+		expect(stored.rank).not.toBeNull();
+		expect(stored.rank?.inputs.commits).toBe(9999);
+		expect(stored.rank?.inputs.followers).toBe(VALID_SNAPSHOT.metrics.followers);
+	}, 30_000);
+
 	it('rejects a body with non-contract fields before D1 (400)', async () => {
 		await clearRows();
 		const res = await put(

@@ -4,8 +4,9 @@ import { requireApiKey, requireResourceAction } from '../api-keys/middleware';
 import { scheduleRenderedRefresh } from '../github-profile/rendered';
 import { rateLimitWrite } from '../middleware/rate-limit';
 import { jsonBody, methodNotAllowed } from '../validation';
+import { mergeStatsSnapshotLkg } from './lkg';
 import { GitHubStatsSnapshotBody, type GitHubStatsSnapshotValue } from './schema';
-import { upsertGitHubStatsSnapshot } from './store';
+import { readGitHubStatsSnapshotPayload, upsertGitHubStatsSnapshot } from './store';
 
 /**
  * GitHub stats ingest router — `/api/v1/stats/*` (Issues #1244 / #1245).
@@ -51,7 +52,20 @@ statsRouter.put(
 		requireResourceAction(c, 'github_stats', 'write');
 		const snapshot = c.get('boundaryBody') as GitHubStatsSnapshotValue;
 		const receivedAt = new Date().toISOString();
-		await upsertGitHubStatsSnapshot(c.env.DB, snapshot, receivedAt);
+		// Issue #1457: a failed upstream leg arrives as `null` fields —
+		// retain the previous payload's values for THAT leg's metrics
+		// (per-metric LKG) instead of letting one transient outage erase
+		// every graphql-derived display value. `sources.*.status` still
+		// records this run's fetch outcome honestly.
+		const previousPayload = await readGitHubStatsSnapshotPayload(c.env.DB);
+		const previous = GitHubStatsSnapshotBody.safeParse(previousPayload);
+		const stored = mergeStatsSnapshotLkg(snapshot, previous.success ? previous.data : null);
+		const mergedCheck = GitHubStatsSnapshotBody.safeParse(stored);
+		await upsertGitHubStatsSnapshot(
+			c.env.DB,
+			(mergedCheck.success ? mergedCheck.data : snapshot) as GitHubStatsSnapshotValue,
+			receivedAt,
+		);
 		// Issue #1331: the stats snapshot feeds `/vitals`,
 		// `/top-languages` and the identity band's metric strip +
 		// avatar — re-render those surfaces in the background so GETs

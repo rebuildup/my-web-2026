@@ -239,6 +239,42 @@ describe('auditSnapshotHealth', () => {
 		assert.ok(problems[0].includes('never landed'));
 	});
 
+	it('fails a fresh-but-degraded critical source (Issue #1457)', () => {
+		const problems = auditSnapshotHealth({
+			json: {
+				sources: [
+					{
+						...fresh,
+						fetchStatus: 'failed',
+						completeness: 'partial',
+					},
+					{ ...statsFresh, fetchStatus: 'ok', completeness: 'complete' },
+					presenceAny,
+				],
+			},
+		});
+		assert.equal(problems.length, 1);
+		assert.ok(problems[0].includes('github-activity'));
+		assert.ok(problems[0].includes('degraded'));
+	});
+
+	it('tolerates explicit complete signals and absent signal fields', () => {
+		// Old deployments report no fetchStatus/completeness — the
+		// classifier must not fail them on missing fields.
+		assert.deepEqual(
+			auditSnapshotHealth({
+				json: {
+					sources: [
+						{ ...fresh, fetchStatus: 'ok', completeness: 'complete' },
+						statsFresh,
+						presenceAny,
+					],
+				},
+			}),
+			[],
+		);
+	});
+
 	it('fails on missing sources and undocumented states', () => {
 		const problems = auditSnapshotHealth({
 			json: { sources: [{ source: 'github-activity', state: 'weird', smokeCritical: true }] },

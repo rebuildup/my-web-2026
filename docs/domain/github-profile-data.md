@@ -213,6 +213,29 @@ sync 時に R2 または stats snapshot 内の data URI として永続化
 - **LKG**: sync 失敗時は前回 payload を保持。配信側は payload
   内の `sources.*.status`/`observedAt` で stale を honest 表示
   （既存の sourceWarn パターン）。
+- **指標別 LKG（Issue #1457）**: stats ingest は upsert 前に前回
+  payload を読み、`sources.*.status === 'failed'` の leg が所有する
+  フィールドのみ前回値を維持する（graphql 由来:
+  `metrics.{contributionsY1,reviewsY1,prsOpenedAllTime,
+  issuesOpenedAllTime,contributedTo,followers}`・`repos`・
+  `stars.owned`・`languages.owned`、search 由来:
+  `metrics.{commitsAuthoredAllTime,prsAuthoredAllTime,
+  issuesAuthoredAllTime}`、streak はブロック全体、avatar は
+  §5.1）。成功 leg の値は verbatim 採用 — 「計測済みの absent」
+  （ok で null）を stale 値で復活させない。`sources.*.status` と
+  `observedAt` は常に当該 run の結果を報告し、鮮度・取得成否・
+  完全性を混同しない。`rank.inputs` はマージ後の指標フィールド
+  から再構成し、表示値と rank 入力の世代不整合を防ぐ
+  （`rank.legacy` は比較専用・reader なしのため前回値を継承、
+  schema 上 nullable）。
+- **鮮度/完全性/取得成否の分離（Issue #1457）**:
+  `/api/v1/github-profile/snapshot-health` は freshness `state`
+  に加えて `fetchStatus`（payload `sources.*.status` の worst-of、
+  なしは `unknown`）と `completeness`（failed leg ありで `partial`、
+  全 ok で `complete`、判定不能で `unknown`）を返す。prod-smoke は
+  smokeCritical source の `fetchStatus=failed` / `completeness=partial`
+  を fresh でも失敗とする — 「fresh だが中身が欠損」の状態を
+  検知できる。
 - **増分**: repo directory の `lastSeenAt` と windowed 実績は
   差分更新。allTime 指標は search total_count（ページング不要）
   のため毎回全量再計算でよい — ただし rate limit を考慮し

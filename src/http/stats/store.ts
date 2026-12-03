@@ -27,3 +27,22 @@ export async function upsertGitHubStatsSnapshot(
 		.bind(JSON.stringify(snapshot), receivedAt)
 		.run();
 }
+
+/**
+ * Read the currently stored snapshot payload for the ingest-time LKG
+ * merge (Issue #1457). Returns the raw parsed JSON or `null` when no
+ * row exists / the payload is unusable — callers treat `null` as
+ * "no Last Known Good", never as an error: a failed read must not
+ * block the write (the upsert would fail on the same binding anyway).
+ */
+export async function readGitHubStatsSnapshotPayload(db: D1Database | undefined): Promise<unknown> {
+	if (!db) return null;
+	try {
+		const row = await db
+			.prepare('SELECT payload FROM github_stats_snapshot WHERE id = 1')
+			.first<{ payload: string }>();
+		return typeof row?.payload === 'string' ? JSON.parse(row.payload) : null;
+	} catch {
+		return null;
+	}
+}

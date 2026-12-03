@@ -653,7 +653,14 @@ function ToolsIndexRoute() {
 					</PerforationRails>
 				</PageSection>
 			) : null}
-			<ReactionsWidget data={reactions} />
+			{/* Issue #1266 design-fix — same left-key alignment as
+			    /portfolio: the widget needs the shared page margin or
+			    it renders flush against the viewport edge. */}
+			<div className={css({ paddingBlock: '8' })}>
+				<Container>
+					<ReactionsWidget data={reactions} />
+				</Container>
+			</div>
 			{/* Issue #1298 — the legal pointer is page chrome, not a
 			    closing band: `bare` renders the one notice line inside
 			    the canonical container instead of a second full-width

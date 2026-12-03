@@ -16,7 +16,7 @@ import {
 	noteSansSmBare,
 	pageTitle,
 } from '../editorial/primitives/shared-styles';
-import { CueTag, FilmFramePlate, PerforationRails } from '../editorial/screening';
+import { CueTag, FilmFramePlate, PerforationRails, TimecodeChip } from '../editorial/screening';
 import {
 	COMMISSION_REQUIREMENTS,
 	COMMISSION_SERVICE_GROUPS,
@@ -69,106 +69,107 @@ export function CommissionPage() {
 					<Badge>アプリケーション開発</Badge>
 					<Badge>映像制作</Badge>
 				</Cluster>
-				{/* Issue #1341 — the intake status IS the protagonist
-				    (the parked fact is why the page exists), so the hero
-				    carries the same sentence the Status section below
-				    expands. No new claim: the wording is the StatusSection
-				    line verbatim, and the detail stays below. */}
-				<p
+				{/* Issue #1266 design-fix — the suspended-intake notice is
+				    the page's protagonist, so the FULL status panel lives
+				    in the hero itself: the parked fact is why the page
+				    exists, and a one-line teaser above a repeated panel
+				    one section down was the audit's dedupe finding. The
+				    `commission-status-heading` id stays on the panel's
+				    heading so the section anchor contract holds. */}
+				<Panel
+					variant="surface"
+					padding="10"
+					radius="md"
+					data-testid="commission-status"
 					className={css({
-						display: 'flex',
-						alignItems: 'center',
-						gap: '3',
 						margin: '0',
 						marginBlockStart: '8',
-						fontFamily: 'sans',
-						fontSize: 'lg',
-						fontWeight: '600',
-						color: 'text.default',
+						borderWidth: '1px',
+						borderColor: 'border.subtle',
+						borderStyle: 'solid',
+						maxWidth: '720px',
 					})}
 				>
-					<StateMark kind="degraded" size="sm" />
-					現在、制作依頼の受付は休止しています。
-				</p>
+					<h2
+						id="commission-status-heading"
+						className={css({
+							margin: '0',
+							fontFamily: 'mono',
+							fontSize: 'xs',
+							letterSpacing: '0.14em',
+							textTransform: 'uppercase',
+							color: 'text.muted',
+						})}
+					>
+						Notice — 受付状況 / Intake status
+					</h2>
+					<p
+						lang="ja"
+						className={css({
+							display: 'flex',
+							alignItems: 'center',
+							gap: '3',
+							margin: '0',
+							marginBlockStart: '4',
+							fontFamily: 'sans',
+							fontSize: { base: 'lg', md: 'xl' },
+							fontWeight: '700',
+							lineHeight: '1.35',
+							color: 'text.default',
+						})}
+					>
+						<StateMark kind="degraded" size="sm" />
+						現在、制作依頼の受付は休止しています。
+					</p>
+					<p
+						lang="ja"
+						className={css({
+							margin: '0',
+							marginBlockStart: '4',
+							fontFamily: 'sans',
+							fontSize: 'md',
+							lineHeight: '1.7',
+							color: 'text.muted',
+							maxWidth: '640px',
+						})}
+					>
+						以下は依頼内容の案内です。受付を再開した場合は、このページと
+						<TextLink href="/contact">/contact</TextLink>
+						の掲載 channel でお知らせします。休止中のため、依頼フォームや料金表は公開していません。
+						依頼を検討する際の実績は
+						<TextLink href="/portfolio">/portfolio</TextLink>
+						で確認できます。
+					</p>
+				</Panel>
 			</PageSection>
 			<main id="main">
-				<StatusSection />
+				{/* Issue #1266 design-fix — the eye flow is scope →
+				    estimate → contact: the service repertoire leads, the
+				    estimate inputs and the request flow follow, contact
+				    closes the argument, and the software credits roll
+				    LAST as the page's end-credit (the "Credits" cue
+				    already named it that). */}
 				<ServicesSection />
 				<ProcessSection />
 				<RequirementsSection />
-				<SoftwareSection />
 				<ContactSection />
+				<SoftwareSection />
 			</main>
 		</>
 	);
 }
 
 /**
- * The intake status — rendered first and unmissable. The wording is
- * bound to the parked fact in `src/about/data.ts`; if that fact
- * changes, this notice changes with it (same PR, same review).
+ * The offering families sit on classification fields (Issue #1266
+ * design-fix): `development` on the code field, `video` on the
+ * design field. The map is keyed by the data's own `id`, and an
+ * unmapped group falls back to the design field rather than
+ * rendering untoned.
  */
-function StatusSection() {
-	return (
-		<PageSection labelledBy="commission-status-heading" separator>
-			<CueTag index={0} label="Notice" timecodeSeed={92} className={css({ marginBlockEnd: '4' })} />
-			<SectionHeading
-				id="commission-status-heading"
-				eyebrow="Status"
-				title="受付状況"
-				titleEn="Intake status"
-			/>
-			<Panel
-				variant="surface"
-				padding="6"
-				radius="md"
-				data-testid="commission-status"
-				className={css({ marginBlockStart: '6' })}
-			>
-				{/* Issue #1298 — the paused state is a status, not a
-				    wall: the StateMark + the portfolio pointer keep the
-				    job-hunting funnel open (a visitor evaluating this
-				    person can still see shipped work) while the intake
-				    itself stays honestly suspended. */}
-				<p
-					lang="ja"
-					className={css({
-						display: 'flex',
-						alignItems: 'center',
-						gap: '3',
-						margin: '0',
-						fontFamily: 'sans',
-						fontSize: 'lg',
-						fontWeight: '600',
-						color: 'text.default',
-					})}
-				>
-					<StateMark kind="degraded" size="sm" />
-					現在、制作依頼の受付は休止しています。
-				</p>
-				<p
-					lang="ja"
-					className={css({
-						margin: '0',
-						marginBlockStart: '3',
-						fontFamily: 'sans',
-						fontSize: 'md',
-						lineHeight: '1.6',
-						color: 'text.muted',
-						maxWidth: '640px',
-					})}
-				>
-					以下は依頼内容の案内です。受付を再開した場合は、このページと
-					<TextLink href="/contact">/contact</TextLink>
-					の掲載 channel でお知らせします。休止中のため、依頼フォームや料金表は公開していません。
-					依頼を検討する際の実績は
-					<TextLink href="/portfolio">/portfolio</TextLink>
-					で確認できます。
-				</p>
-			</Panel>
-		</PageSection>
-	);
-}
+const SERVICE_FIELD_TONE: Record<string, 'field.code' | 'field.design'> = {
+	development: 'field.code',
+	video: 'field.design',
+};
 
 function ServicesSection() {
 	// Issue #1298 — the services grid is the page's substance, so it
@@ -190,11 +191,23 @@ function ServicesSection() {
 			/>
 			{/* The repertoire runs as one strip: the service groups are
 			    the frames, sprocket rails on both edges (Issue #1266
-			    design expansion). */}
+			    design expansion). Issue #1266 design-fix — the two
+			    offering families (development / video) are the page's
+			    centerpiece, so each sits on its own classification
+			    field: `field.code` for the engineering side,
+			    `field.design` for the moving-image side. The field
+			    tones rebind ink to the measured on-colour role, so the
+			    panels carry their own contrast contract. */}
 			<PerforationRails className={css({ marginBlockStart: '10' })}>
-				<Grid columns={2} gap="10" className={css({ paddingBlock: '8' })}>
+				<Grid columns={2} gap="10" equalRows className={css({ paddingBlock: '8' })}>
 					{COMMISSION_SERVICE_GROUPS.map((group) => (
-						<div key={group.id}>
+						<Panel
+							key={group.id}
+							variant={SERVICE_FIELD_TONE[group.id] ?? 'field.design'}
+							padding="10"
+							radius="lg"
+							className={css({ height: '100%' })}
+						>
 							<h3
 								className={css({
 									margin: '0',
@@ -256,7 +269,7 @@ function ServicesSection() {
 									</li>
 								))}
 							</Stack>
-						</div>
+						</Panel>
 					))}
 				</Grid>
 			</PerforationRails>
@@ -396,22 +409,28 @@ function SoftwareSection() {
 	return (
 		<PageSection labelledBy="commission-software-heading" separator tone="sunken">
 			<CueTag
-				index={4}
+				index={5}
 				label="Credits"
 				timecodeSeed={96}
 				className={css({ marginBlockEnd: '4' })}
 			/>
 			<SectionHeading
 				id="commission-software-heading"
-				eyebrow="04 — Software"
+				eyebrow="05 — Software"
 				title="使用ソフトウェア"
 				titleEn="Software used"
 			/>
 			{/* The tool credits roll inside a gate plate — the one
 			    place a timecode chip marks the section's end (Issue
-			    #1266 design expansion). */}
-			<FilmFramePlate timecodeSeed={98} className={css({ marginBlockStart: '8', padding: '6' })}>
-				<Grid columns={4} gap="6">
+			    #1266 design expansion). Issue #1266 design-fix — the
+			    chip used to pin to the plate's top-right corner, where
+			    it landed on the グラフィック / Graphics heading (the
+			    fourth of six groups in a four-column grid). The mark
+			    now closes the plate as a bottom strip — still "the
+			    section's end", never over content — and the six
+			    groups sit in a balanced three-by-two grid. */}
+			<FilmFramePlate className={css({ marginBlockStart: '8', padding: '6' })}>
+				<Grid columns={3} gap="6">
 					{COMMISSION_SOFTWARE.map((group) => (
 						<div key={group.title}>
 							<h3
@@ -443,6 +462,18 @@ function SoftwareSection() {
 						</div>
 					))}
 				</Grid>
+				<div
+					className={css({
+						display: 'flex',
+						justifyContent: 'flex-end',
+						borderBlockStart: '1px solid {colors.border.subtle}',
+						paddingBlock: '2',
+						paddingInline: '2',
+						marginBlockStart: '6',
+					})}
+				>
+					<TimecodeChip seed={98} />
+				</div>
 			</FilmFramePlate>
 		</PageSection>
 	);
@@ -452,14 +483,14 @@ function ContactSection() {
 	return (
 		<PageSection labelledBy="commission-contact-heading" separator>
 			<CueTag
-				index={5}
+				index={4}
 				label="Box office"
 				timecodeSeed={97}
 				className={css({ marginBlockEnd: '4' })}
 			/>
 			<SectionHeading
 				id="commission-contact-heading"
-				eyebrow="05 — Contact"
+				eyebrow="04 — Contact"
 				title="連絡方法"
 				titleEn="How to reach"
 			/>

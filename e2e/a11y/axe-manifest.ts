@@ -133,7 +133,7 @@ export const AUDITED_ROUTES: readonly AuditedRoute[] = [
 	},
 	{
 		path: '/activity',
-		title: '活動タイムライン / Activity — rebuildup.dev',
+		title: '活動の記録 / Activity — rebuildup.dev',
 		expect: 'pass',
 		note: 'Activity — the unified activity timeline (Issue #352).',
 	},

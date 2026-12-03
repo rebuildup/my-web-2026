@@ -426,6 +426,15 @@ export interface CodeBlockProps {
 	 */
 	language?: string;
 	compact?: boolean;
+	/**
+	 * Issue #1266 design-fix — drop the 640px measure cap so a
+	 * caller that owns a wider track (the `/stack` code-comparison
+	 * protagonist) can let the scroll box use it. The overflow
+	 * contract is unchanged: the block still scrolls inside its own
+	 * box and the page never grows wider than the viewport (SC
+	 * 1.4.10); only the readable measure before the scroll grows.
+	 */
+	wide?: boolean;
 }
 
 /**
@@ -443,11 +452,20 @@ export interface CodeBlockProps {
  * A focusable, named box is what lets a reader reach the overflow:
  * without it the block can only be scrolled with a pointer.
  */
-export function CodeBlock({ label, code, language, compact = false }: CodeBlockProps) {
+export function CodeBlock({
+	label,
+	code,
+	language,
+	compact = false,
+	wide = false,
+}: CodeBlockProps) {
 	const labelId = useId();
 
 	return (
-		<div data-code-block="" className={css(CODE_BLOCK_STYLE)}>
+		<div
+			data-code-block=""
+			className={css(wide ? { ...CODE_BLOCK_STYLE, maxWidth: 'none' } : CODE_BLOCK_STYLE)}
+		>
 			{label ? (
 				<p id={labelId} data-code-label="" className={css(CODE_LABEL_STYLE)}>
 					{label}

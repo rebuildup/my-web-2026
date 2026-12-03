@@ -1,8 +1,8 @@
 import { Fragment } from 'react';
 import { css } from '../../styled-system/css';
+import { HeroCopy } from '../editorial/hero/copy';
 import { Stack, listResetClassName } from '../editorial/primitives/Flow';
-import { Split } from '../editorial/primitives/Grid';
-import { PageHero } from '../editorial/primitives/PageHero';
+import { Grid, GridItem, Split } from '../editorial/primitives/Grid';
 import { PageSection } from '../editorial/primitives/PageSection';
 import { Panel } from '../editorial/primitives/Panel';
 import { SectionHeading } from '../editorial/primitives/SectionHeading';
@@ -11,9 +11,7 @@ import { TextLink } from '../editorial/primitives/TextLink';
 import {
 	bodySansMdReset,
 	focusRing,
-	ledeSansLg,
 	noteMonoSm,
-	pageTitle,
 	vStackGap1,
 } from '../editorial/primitives/shared-styles';
 import { CueTag, PerforationRails } from '../editorial/screening';
@@ -62,40 +60,35 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 	return (
 		<>
 			<SkipLink />
-			{/* Issue #1298 — the hero no longer repeats the channel list
-			    in its right column: the audit flagged the CHANNELS
-			    preview as a duplication of the section one screen
-			    below. The entry states the CONTRACT (verified-only,
-			    purpose-labelled) and the count; the rows below are the
-			    content itself. */}
-			<PageHero
-				labelledBy="contact-hero-title"
-				eyebrow="my-web-2026 · /contact"
-				title="Contact"
-				description={`現在 re-verified な連絡手段は ${channels.length} 件です。各 channel は用途別にラベル付けし、最終確認から時間が経過したものには要再検証の注記を付けています。掲載されていない手段(メール直送・フォームなど)は現在公開していません。`}
-				asideLabel={channels.length > 0 ? 'Now showing — exit' : undefined}
-				aside={channels.length > 0 ? <NowShowingChannel channel={channels[0]} /> : undefined}
-			>
-				<p
-					lang="ja"
-					className={css({
-						margin: '0',
-						marginBlockStart: '3',
-						fontFamily: 'sans',
-						fontSize: 'md',
-						lineHeight: '1.6',
-						color: 'text.muted',
-						maxWidth: '640px',
-					})}
-				>
-					連絡は掲載 channel のリンク先(GitHub の Issue / Discussion
-					など)から行います。制作依頼の受付状況は
-					<TextLink href="/commission">/commission</TextLink>
-					を、公開アカウントの一覧は
-					<TextLink href="/links">/links</TextLink>
-					を参照してください。
-				</p>
-			</PageHero>
+			{/* Issue #1266 design-fix — the hero copy grammar is shared
+			    (`HeroCopy`), but the composition is this page's own: the
+			    single verified channel now leads the first view as a
+			    box-office ticket in a 5-track panel, and the conditions
+			    (purpose / verified / listing rules) sit BELOW it in the
+			    channels ledger instead of being previewed twice. The
+			    section count stays at two (`contact-hero-title` +
+			    `channels-heading`), the e2e contract. */}
+			<PageSection rhythm="hero" hero="statement" labelledBy="contact-hero-title">
+				<Grid template="12" gap="6">
+					<GridItem span={{ base: 12, md: 12, lg: 7 }}>
+						<HeroCopy
+							labelledBy="contact-hero-title"
+							eyebrow="my-web-2026 · /contact"
+							title="Contact"
+							description={`現在 re-verified な連絡手段は ${channels.length} 件です。各 channel は用途別にラベル付けし、最終確認から時間が経過したものには要再検証の注記を付けています。掲載されていない手段(メール直送・フォームなど)は現在公開していません。`}
+						/>
+					</GridItem>
+					{channels.length > 0 ? (
+						<GridItem
+							span={{ base: 12, md: 12, lg: 5 }}
+							start={{ base: 1, lg: 8 }}
+							className={css({ alignSelf: 'end' })}
+						>
+							<BoxOfficeTicket channel={channels[0]} />
+						</GridItem>
+					) : null}
+				</Grid>
+			</PageSection>
 			<main id="main">
 				{/* `compact` — the channels ARE the answer to the hero's
 				    question, so the section takes the half-beat instead of
@@ -115,7 +108,7 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 						id="channels-heading"
 						eyebrow="01 — Channels"
 						title="現在利用可能な channel"
-						description="各 channel には用途を明示しています。掲載中の channel は実在が確認されたものです。最終確認から時間が経過した channel には要再検証の注記を付けています。"
+						description="各 channel には用途を明示しています。掲載中の channel は実在が確認されたものです。"
 						variant="default"
 					/>
 					{empty ? (
@@ -124,6 +117,7 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 						<>
 							{channels.some((ch) => ch.audit === 'due') ? <AuditDueNotice /> : null}
 							<ChannelList channels={channels} />
+							<ConditionsNote />
 						</>
 					)}
 				</PageSection>
@@ -133,51 +127,200 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 }
 
 /**
- * The hero's right column (Issue #1266 vision review): the first
- * verified channel as the "now showing" answer, so a visitor who
- * only reads the entry still reaches a usable link. It names ONE
- * channel — the full verified list stays below; this is the
- * screening-room "what's on now" card, not a second index.
+ * The freshness sentence a channel row and the box-office ticket
+ * share (Issue #833): a `due` channel was verified to exist but its
+ * audit window has elapsed — it stays listed with an explicit
+ * re-verification note instead of a freshness claim. Extracted so
+ * the ticket and the ledger row can never drift apart.
  */
-function NowShowingChannel({ channel }: { channel: PublicContactChannel }) {
+function verifiedLabel(channel: PublicContactChannel): string {
+	const days = channel.verifiedDaysAgo;
+	if (channel.audit === 'due') {
+		return `${days} 日前に最終確認・要再検証 / last verified ${days} day${days === 1 ? '' : 's'} ago — re-verification due`;
+	}
+	if (Number.isNaN(days)) {
+		return '検証日を確認できません / verification date unavailable';
+	}
+	if (days < 0) {
+		// Defensive only: `auditChannelState` reports a future date as
+		// `unknown`, which never reaches the page.
+		return '検証日が未来です / verification date is in the future';
+	}
+	return `${days} 日前に検証 / verified ${days} day${days === 1 ? '' : 's'} ago`;
+}
+
+/**
+ * The URL text with `<wbr>` after each "/" — the Issue #300 fix that
+ * keeps `overflow-wrap: break-word` from tearing a long link
+ * mid-segment. `<wbr>` (rather than an embedded U+200B) keeps the
+ * copyable text EXACTLY the URL.
+ */
+function UrlSegments({ url }: { url: string }) {
+	const segments = url.split('/');
+	return (
+		<>
+			{segments.map((segment, index) => (
+				<Fragment key={`${index}:${segment}`}>
+					{index > 0 ? (
+						<>
+							/
+							<wbr />
+						</>
+					) : null}
+					{segment}
+				</Fragment>
+			))}
+		</>
+	);
+}
+
+const ticketEyebrowClassName = css({
+	margin: '0',
+	fontFamily: 'mono',
+	fontSize: 'xs',
+	letterSpacing: '0.14em',
+	textTransform: 'uppercase',
+	color: 'text.muted',
+});
+
+/**
+ * The box-office ticket (Issue #1266 design-fix): the page's single
+ * verified channel presented as the first-view protagonist — a
+ * perforated-admission stub naming the channel, and an admission
+ * edge carrying the actual URL at display size. The channel ledger
+ * below keeps the full conditions (purpose / verified / audit
+ * state); the ticket is the "what's on now" answer, not a second
+ * index.
+ */
+function BoxOfficeTicket({ channel }: { channel: PublicContactChannel }) {
+	// Display the URL without the scheme — the scheme is transport
+	// detail, not part of the destination's name. The href stays the
+	// full `https://` URL.
+	const displayUrl = channel.url.replace(/^https?:\/\//, '');
+	return (
+		<Panel
+			variant="surface"
+			padding="6"
+			radius="md"
+			className={css({
+				borderWidth: '1px',
+				borderColor: 'border.subtle',
+				borderStyle: 'solid',
+			})}
+		>
+			<Stack gap="4">
+				<p className={ticketEyebrowClassName}>Box office — now showing</p>
+				<div>
+					<p
+						lang="ja"
+						className={css({
+							margin: '0',
+							fontFamily: 'sans',
+							fontSize: 'xl',
+							fontWeight: '700',
+							lineHeight: '1.3',
+							color: 'text.default',
+						})}
+					>
+						{channel.label}
+					</p>
+					<p lang="en" className={css({ ...noteMonoSm, margin: '0', marginBlockStart: '1' })}>
+						{channel.labelEn}
+					</p>
+					<p
+						className={css({
+							margin: '0',
+							marginBlockStart: '2',
+							fontFamily: 'sans',
+							fontSize: 'sm',
+							lineHeight: '1.6',
+							color: 'text.muted',
+						})}
+					>
+						<span lang="ja">用途: {PURPOSE_LABEL_JA[channel.purpose]}</span>
+						<span lang="en"> · {PURPOSE_LABEL_EN[channel.purpose]}</span>
+					</p>
+				</div>
+				<div
+					className={css({
+						borderBlockStart: '1px dashed {colors.border.subtle}',
+						paddingBlockStart: '4',
+						display: 'flex',
+						flexDirection: 'column',
+						gap: '2',
+						minWidth: '0',
+					})}
+				>
+					<p className={ticketEyebrowClassName}>Admission — channel URL</p>
+					<a
+						href={channel.url}
+						rel="noopener noreferrer"
+						target="_blank"
+						data-testid="contact-now-showing-link"
+						className={css({
+							display: 'inline-flex',
+							alignItems: 'baseline',
+							gap: '2',
+							minWidth: '0',
+							fontFamily: 'mono',
+							fontSize: 'lg',
+							fontWeight: '600',
+							lineHeight: '1.4',
+							color: 'text.accent',
+							textDecoration: 'underline',
+							textUnderlineOffset: '0.18em',
+							textDecorationThickness: '1px',
+							overflowWrap: 'break-word',
+							_hover: { textDecorationThickness: '2px' },
+							_focusVisible: focusRing,
+						})}
+					>
+						<span className={css({ minWidth: '0' })}>
+							<UrlSegments url={displayUrl} />
+						</span>
+						<span aria-hidden="true">→</span>
+					</a>
+					<p className={css(noteMonoSm)}>{verifiedLabel(channel)}</p>
+				</div>
+			</Stack>
+		</Panel>
+	);
+}
+
+/**
+ * The listing conditions, consolidated under the channel ledger
+ * (Issue #1266 design-fix): what qualifies a channel for the page,
+ * and where the neighbouring surfaces live. This replaces the
+ * guidance paragraph that used to hang under the hero — the same
+ * sentences now sit below the content they condition.
+ */
+function ConditionsNote() {
 	return (
 		<div
 			className={css({
-				display: 'flex',
-				flexDirection: 'column',
-				gap: '2',
-				minWidth: '0',
+				marginBlockStart: '8',
+				paddingBlockStart: '6',
+				borderBlockStart: '1px solid {colors.border.subtle}',
 			})}
 		>
-			<a
-				href={channel.url}
-				rel="noopener noreferrer"
-				target="_blank"
-				data-testid="contact-now-showing-link"
+			<p
+				lang="ja"
 				className={css({
-					display: 'inline-flex',
-					alignItems: 'baseline',
-					gap: '2',
-					minWidth: '0',
+					margin: '0',
 					fontFamily: 'sans',
-					fontSize: 'lg',
-					fontWeight: '700',
-					color: 'text.default',
-					textDecoration: 'underline',
-					textUnderlineOffset: '0.18em',
-					textDecorationThickness: '2px',
-					_focusVisible: focusRing,
-					_hover: { textDecorationColor: 'text.accent' },
+					fontSize: 'sm',
+					lineHeight: '1.7',
+					color: 'text.muted',
+					maxWidth: '640px',
 				})}
 			>
-				<span lang="ja">{channel.label}</span>
-				<span aria-hidden="true" className={css({ color: 'text.muted' })}>
-					→
-				</span>
-			</a>
-			<span className={css(noteMonoSm)}>
-				{PURPOSE_LABEL_JA[channel.purpose]} · {PURPOSE_LABEL_EN[channel.purpose]}
-			</span>
+				掲載条件 — active で検証済みの channel のみを載せています。最終確認から時間が経過した
+				channel には再検証を促す注記を付け、経路が確認できない channel
+				は掲載しません。フォームやメール直送の受付は公開していません。連絡は掲載 channel
+				のリンク先から行います。制作依頼の受付状況は
+				<TextLink href="/commission">/commission</TextLink> を、公開アカウントの一覧は
+				<TextLink href="/links">/links</TextLink> を参照してください。
+			</p>
 		</div>
 	);
 }
@@ -198,30 +341,7 @@ function ChannelList({ channels }: { channels: readonly PublicContactChannel[] }
 }
 
 function ChannelRow({ channel }: { channel: PublicContactChannel }) {
-	const days = channel.verifiedDaysAgo;
-	// Issue #300: `word-break: break-all` tore long links mid-segment
-	// (「my-web-2/**026**」 on a 375px line — a three-character orphan).
-	// A `<wbr>` after each "/" gives the line breaker a path-segment
-	// boundary to prefer; `overflow-wrap: break-word` stays as the
-	// fallback for a single segment wider than the column. `<wbr>`
-	// (rather than an embedded U+200B) keeps the copyable text EXACTLY
-	// the URL — selecting the rendered link yields no invisible
-	// characters.
-	const urlSegments = channel.url.split('/');
-	const verifiedLabel =
-		channel.audit === 'due'
-			? // Issue #833: a `due` channel was verified to exist but its
-				// audit window has elapsed. It stays listed — date age alone
-				// must not remove a real route — with an explicit
-				// re-verification note instead of a freshness claim.
-				`${days} 日前に最終確認・要再検証 / last verified ${days} day${days === 1 ? '' : 's'} ago — re-verification due`
-			: Number.isNaN(days)
-				? '検証日を確認できません / verification date unavailable'
-				: days < 0
-					? // Defensive only: `auditChannelState` reports a future
-						// date as `unknown`, which never reaches the page.
-						'検証日が未来です / verification date is in the future'
-					: `${days} 日前に検証 / verified ${days} day${days === 1 ? '' : 's'} ago`;
+	const label = verifiedLabel(channel);
 	return (
 		<Split as="li" rowGap="2" separated data-channel-id={channel.id}>
 			{/* the index row's anchor target — the link lives in the entry
@@ -286,21 +406,11 @@ function ChannelRow({ channel }: { channel: PublicContactChannel }) {
 						// at 375px instead of wrapping at a `<wbr>`.
 						className={css({ minWidth: '0' })}
 					>
-						{urlSegments.map((segment, index) => (
-							<Fragment key={`${index}:${segment}`}>
-								{index > 0 ? (
-									<>
-										/
-										<wbr />
-									</>
-								) : null}
-								{segment}
-							</Fragment>
-						))}
+						<UrlSegments url={channel.url} />
 					</span>
 					<span aria-hidden="true">→</span>
 				</a>
-				<span className={css(noteMonoSm)}>{verifiedLabel}</span>
+				<span className={css(noteMonoSm)}>{label}</span>
 			</div>
 		</Split>
 	);

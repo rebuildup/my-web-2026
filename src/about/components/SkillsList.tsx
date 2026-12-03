@@ -1,14 +1,8 @@
-import { css } from '../../../styled-system/css';
-import { Badge } from '../../editorial/primitives/Badge';
+import { css, cx } from '../../../styled-system/css';
 import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
 import { TextLink } from '../../editorial/primitives/TextLink';
 import { bodySansMd, noteSansSmBody } from '../../editorial/primitives/shared-styles';
-import {
-	SKILL_CATEGORY_LABELS,
-	type SkillCategory,
-	type SkillEntry,
-	groupSkillsByContext,
-} from '../skills';
+import { SKILL_CATEGORY_LABELS, type SkillEntry, groupSkillsByContext } from '../skills';
 
 /**
  * SkillsList — the evidence-linked skills view, grouped by the body
@@ -40,15 +34,6 @@ export interface SkillsListProps {
 	readonly skills: readonly SkillEntry[];
 }
 
-const CATEGORY_TONES: Readonly<Record<SkillCategory, 'accent' | 'neutral'>> = {
-	language: 'accent',
-	framework: 'neutral',
-	platform: 'neutral',
-	sdk: 'neutral',
-	tool: 'neutral',
-	'design-tool': 'neutral',
-};
-
 const groupLabelStyle = css({
 	margin: '0',
 	display: 'flex',
@@ -62,11 +47,19 @@ const groupLabelStyle = css({
 
 const groupDescriptionStyle = css(noteSansSmBody);
 
+/* Issue #1266 design-fix (g01 review) — the skills list is the
+   page's REFERENCE material, not a second protagonist: the
+   Experience showcase above already carries the visual weight,
+   so each entry drops to a dense ledger row — tight padding, a
+   quiet sans name, the category as bare mono text instead of a
+   Badge pill, and the evidence links trailing at the row's end.
+   Eighteen identical display-size rows were what flattened the
+   section's rhythm. */
 const itemStyle = css({
 	display: 'flex',
 	flexDirection: 'column',
-	gap: '2',
-	paddingBlock: '4',
+	gap: '1',
+	paddingBlock: '2',
 	borderBlockStartWidth: '1px',
 	borderBlockStartColor: 'border.subtle',
 	borderBlockStartStyle: 'solid',
@@ -74,11 +67,18 @@ const itemStyle = css({
 
 const nameStyle = css({
 	margin: '0',
-	fontFamily: 'heading',
+	fontFamily: 'sans',
 	fontSize: 'md',
-	fontWeight: '700',
+	fontWeight: '600',
 	lineHeight: '1.4',
 	color: 'text.default',
+});
+
+const categoryStyle = css({
+	fontFamily: 'mono',
+	fontSize: 'xs',
+	letterSpacing: '0.04em',
+	color: 'text.muted',
 });
 
 const summaryStyle = css(noteSansSmBody);
@@ -101,29 +101,29 @@ function SkillItem({ skill }: { skill: SkillEntry }) {
 		<li className={itemStyle}>
 			<Cluster as="header" align="baseline" gap="3">
 				<h4 className={nameStyle}>{skill.name}</h4>
-				<Badge tone={CATEGORY_TONES[skill.category]}>{SKILL_CATEGORY_LABELS[skill.category]}</Badge>
+				<span className={categoryStyle}>{SKILL_CATEGORY_LABELS[skill.category]}</span>
+				{skill.evidence.length > 0 ? (
+					<Cluster
+						as="ul"
+						gap="3"
+						align="baseline"
+						aria-label={`${skill.name} の根拠`}
+						className={cx(evidenceListStyle, css({ marginInlineStart: 'auto' }))}
+					>
+						{skill.evidence.map((evidence) => (
+							<li key={evidence.href}>
+								<TextLink
+									href={evidence.href}
+									rel={evidence.href.startsWith('http') ? 'noreferrer' : undefined}
+								>
+									{evidence.label}
+								</TextLink>
+							</li>
+						))}
+					</Cluster>
+				) : null}
 			</Cluster>
 			{skill.summary ? <p className={summaryStyle}>{skill.summary}</p> : null}
-			{skill.evidence.length > 0 ? (
-				<Cluster
-					as="ul"
-					gap="4"
-					align="start"
-					aria-label={`${skill.name} の根拠`}
-					className={evidenceListStyle}
-				>
-					{skill.evidence.map((evidence) => (
-						<li key={evidence.href}>
-							<TextLink
-								href={evidence.href}
-								rel={evidence.href.startsWith('http') ? 'noreferrer' : undefined}
-							>
-								{evidence.label}
-							</TextLink>
-						</li>
-					))}
-				</Cluster>
-			) : null}
 		</li>
 	);
 }

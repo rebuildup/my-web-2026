@@ -34,3 +34,14 @@ subpages share one inter-title (`ScreeningAttractBand`) so every route
 reads as another hall of the same cinema, while the repertoire wall,
 attract reel and tool-preview band reuse the same `FilmFrame` /
 `FilmPerforation` grammar.
+
+Design-fix round additions (THIN pages): all generated markup, no new
+asset files. `/stack` gained `RequestFlowDiagram` (request → Worker →
+dispatch branches, text nodes inside `FilmFramePlate`) and full-width
+`CodeBlock wide` samples; `/contact` gained the `BoxOfficeTicket`
+channel panel; `/links` split into `SiteEntranceList` /
+`ExternalAccountIndex`; `/about` Experience became cover-frame cards
+(`PortfolioMediaFigure`, real portfolio covers via the existing media
+pipeline) and SkillsList dropped to ledger density; `/commission` and
+`/portfolio/$slug` re-toned existing sections. Every bitmap shown is
+still the owner's own published material — no stock, no grade.

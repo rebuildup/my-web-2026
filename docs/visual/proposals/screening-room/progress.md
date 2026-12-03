@@ -229,3 +229,50 @@ Design expansion round のコミット後に再生成した axe 監査で、ラ�
 - `pnpm run typecheck`（tsc --noEmit）: OK
 - `node .tmp/axe-detail-v2.mjs`（j のみ、全16ルート×light/dark）: `tools-color-palette` iframe 内の既知ベースライン違反（2.84:1、ツール側HTML）のみ残存。他の全違反は解消。
 - `node .tmp/audit-v2-j.mjs all`（j のみで axe + geometry 再生成）: axe JSON はクリーンに戻りコミット済み版と一致、geometry は全ルート `overflowX=0`（`/now` の `pos_absolute.inset-y_0` culprits は意図的な bleed 装飾で overflow なし）。
+
+## 追記 — Design-fix round（Issue #1266 proposal J、THIN ページ再構成）
+
+5系統のデザインレビュー（`j-light-g01`〜`g05`）で THIN 判定されたページを、ロード・データ・`data-testid`/セクション id/h1/nav の契約を変えずに再構成した。判定対象は `/commission`（THIN）、`/contact`（THIN）、`/links`（THIN）、`/portfolio/$slug`（THIN）、`/stack`（THIN）。`/about` は ADEQUATE だがレビュー指摘（代表作の見せ場・技術一覧の密度）に沿って併せて調整。STRONG 判定の `/index` `/activity` `/portfolio` `/design-system` `/keyboard` 系は無変更。
+
+### `/commission` — 受付休止を主役に
+- ステータス Panel 全体（`commission-status` testid・`commission-status-heading` id は維持）をヒーロー内へ移し、ページ最初のビューで「なぜこのページがあるか」を示す。従来はヒーローの一文と別セクションのパネルで同じ休止文を二度読ませていた。
+- `<main>` の区画順を Services → Process → Requirements → Contact → Software に再配置（scope → estimate → contact の視線誘導、ソフトウェアクレジットは末尾）。
+- Services を `SERVICE_FIELD_TONE`（development=field.code / video=field.design）付き `Panel` + `PerforationRails` + 2列 `Grid` に。
+- Software のタイムコード重なりを解消: 6グループを `Grid columns={3}` の均等 3×2 にし、`TimecodeChip` は `FilmFramePlate` 下端の右寄せストリップへ移動（見出しに重ならない）。CueTag/eyebrow は表示順 01–05 に整合。
+
+### `/contact` — Box office の主役化
+- `PageHero` をやめ、`PageSection rhythm="hero" hero="statement"` + 12トラック `Grid` のカスタムヒーローに。右カラム（span 7/5）に新設 `BoxOfficeTicket` Panel — 唯一の連絡先 GitHub を初見で最も目に入る案内面として集約（`contact-now-showing-link` testid）。
+- channel 台帳の直下に `ConditionsNote`（verified 表示の条件説明）を追加。`verifiedLabel()` / `UrlSegments()` を `ChannelRow` と共有化。
+- `section[aria-labelledby]` は `contact-hero-title` と `channels-heading` の2つ、`contact-channels`・`li[data-channel-id]`・`contact-channel-link`・`contact-empty`・`contact-audit-due` の空状態分岐は不変。
+
+### `/links` — サイト内導線と外部索引の分離
+- 4グループ共通の `CreditLine`+`PerforationRails` 反復をやめ、`group.links.every(l => !l.external)` で構図を分岐。
+- `site` グループ（全行がサイト内）は `SiteEntranceList`: 番号つき・ディスプレイ級タイトルの「入口」行（ページ最大の文字サイズ）。
+- 外部グループは `ExternalAccountIndex`: 2列の密な name+account 索引。行は サービス名 — アカウント説明 — 右端に mono のホスト名のみ（URL は href に保持）。`links-group-*` testid と h1 は不変。
+
+### `/portfolio/$slug` — ケーススタディ化
+- 各 prose `PageSection` に `SECTION_TONES`（motivation=ground / architecture=sunken / constraints=ground / implementation=sunken / evidence=raised / retrospective=ground）を付与し、章ごとの面の強弱を変更。
+- メディアを役割分担: `cover`=ヒーロー、`evidenceScreen`=最初の非 cover（なければ cover にフォールバック）、残りは implementation 本文の後に 2列 `PortfolioMediaFigure`（`frameAspectRatio="16 / 9"`・`frameObjectPosition="top"`・caption は alt フォールバック）。
+- evidence 章は 12トラック grid で screen（span 5）+ リンク（span 7）を先に見せてから markdown。`EvidenceLinks` と共有 `PortfolioLinkAnchor`（Issue #871 の wrap props 維持）を新設。standalone links 章は `project.links` があり evidence 章がない場合のみ描画（`showLinksSection`）。
+
+### `/stack` — 配信関係図とコード主役化
+- runtime 章の冒頭に `RequestFlowDiagram`（`FilmFramePlate` 内）: Request → Cloudflare Worker（`src/server.ts` path dispatch）の分岐として Pages(TanStack Start SSR) / API boundary(Hono: `/api/v1` `/webhooks` `/oauth` `/integrations`) / Media(`/media/*` → R2) / Static assets(Workers Static Assets) / Data bindings(D1) をテキストノードで図示。`stack-items-*` の項目が所有する事実のみを再述。
+- `samples` を持つ項目（biome-format-sample・biome-compression-decision）はサンプル Stack を Split の `gridColumn: '1 / -1'` で行全幅に逃がし、`CodeBlock` に新設の `wide` prop（640px measure cap 解除、overflow 契約は不変）を渡す。`stack-samples-*` の `data-code-block` 数=2、`stack-settings-biome-config` の collapsed Disclosure は不変。
+
+### `/about` — 代表作ショーケースと技術一覧の密度
+- Experience をテキスト台帳から `Grid columns={2} equalRows` のショーケースへ: 各作品カードは cover（`isCover` 優先、`PortfolioMediaFigure` `16/9` + `objectPosition: top`）+ facet/period + タイトル + `役割:` + summary をひとつのリンク面に。`/portfolio` への canonical 注記は維持。
+- SkillsList を参照情報の密度へ: 項目を `paddingBlock 4→2`・gap `2→1` に締め、見出し書体を heading/bold から sans/600 へ、Badge ピルを mono のカテゴリ文字へ置換、evidence リンクを行末（`marginInlineStart: auto`）へ。グループ分け（context）と evidence の実リンクは不変。
+
+### 付随修正
+- `src/routes/{contact,projects.dotfiles,tools.index}.tsx`: 素の `ReactionsWidget` を `Container`+padding で包み、直下フッター注記と同じ左キー線に揃えた（g02 指摘）。
+- `e2e/a11y/axe-manifest.ts`: `/activity` の期待タイトルを #1319 で変更済みの実タイトル「活動の記録 / Activity — rebuildup.dev」に追従（本ラウンド以前からの manifest ドリフト、axe スイートを赤くしていた）。
+- `src/editorial/table-code.tsx`: `CodeBlock` に `wide?: boolean` を追加（既定は従来の 640px cap、`/portfolio` Markdown 経路は無変更）。
+
+### 検証
+- `pnpm exec biome check`（変更12ファイル）: OK
+- `pnpm exec tsc --noEmit`: OK
+- `pnpm exec vitest run src/about src/routes/stack src/contact src/portfolio/components/PortfolioDetail.test.tsx src/editorial/table-code.test.tsx`: 180 tests OK
+- `pnpm run build`: OK
+- Playwright（preview build）: `contact` `commission` `links` `stack` `about` `portfolio` `tools-index` `projects-dotfiles` 計52件 OK。`axe-public-routes` 21件 OK（変更ルート含む全公開ルート axe clean、tools-color-palette iframe の既知ベースラインのみ）。
+- 実測（dev server :3021、desktop 1440 / mobile 390）: 全対象ルート `overflowX=0`。`/stack` の `data-code-scroll` は 960px 計測で長行のみ箱内スクロール（sw 1767 > cw 960、キーボード到達可能な focusable named region を維持）。
+- 既知の pre-existing 赤（本差分と無関係・未着手）: `validate:fast` step1 `format:check` がコミット済みの `*.local.mjs` / 監査 JSON 群で落ちる、`check-table-code-a11y` が `src/routes/portfolio/index.tsx:252` のスクロールスナップリールを検出（#1266 既存コミット由来、STRONG ページのため今回は触らない）。

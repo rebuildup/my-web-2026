@@ -4,28 +4,27 @@ import { PetCompanion, petSafeAreaStyle } from '../../editorial/pet';
 import { Badge } from '../../editorial/primitives/Badge';
 import { Container } from '../../editorial/primitives/Container';
 import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
-import { Grid, Split } from '../../editorial/primitives/Grid';
+import { Grid } from '../../editorial/primitives/Grid';
 import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
 import { PageSection } from '../../editorial/primitives/PageSection';
 import { SectionHeading } from '../../editorial/primitives/SectionHeading';
 import { SkipLink } from '../../editorial/primitives/SkipLink';
 import { TextLink } from '../../editorial/primitives/TextLink';
-import { cardTitleClassName, cardTitleLinkClassName } from '../../editorial/primitives/card-title';
 import { ARROW_FORWARD_PATH } from '../../editorial/primitives/material-symbol-paths';
 import {
 	bodySansMd,
 	eyebrowMonoSm,
 	eyebrowMonoXs,
 	eyebrowMonoXsLoose,
-	noteMonoSm,
+	focusRing,
 	noteSansMd,
 	noteSansSm,
 	rowGap3,
-	rowWrapGap3,
 	sizeTitle,
 	spaceSection,
 } from '../../editorial/primitives/shared-styles';
 import { CueTag, SceneBreak } from '../../editorial/screening';
+import { PortfolioMediaFigure } from '../../portfolio/components/PortfolioMedia';
 import type { PortfolioProject } from '../../portfolio/schema';
 import type { CareerEntry } from '../career';
 import type { SkillEntry } from '../skills';
@@ -364,13 +363,21 @@ function ExperienceSection({ projects }: { projects: readonly PortfolioProject[]
 						</p>
 					</output>
 				) : (
-					<Stack as="ol" gap="0" className={listResetClassName}>
+					/* Issue #1266 design-fix (g01 review) — the subset
+					   stops being a text ledger and becomes the
+					   programme's stills: each work shows its cover
+					   frame with the recorded role attached, so the
+					   reader sees WHAT was made and WHO made it
+					   before the title. The canonical list stays at
+					   /portfolio; this is the screening, not the
+					   archive. */
+					<Grid as="ol" columns={2} gap="6" equalRows className={listResetClassName}>
 						{projects.map((project) => (
-							<li key={project.id}>
+							<li key={project.id} className={css({ minWidth: '0' })}>
 								<ExperienceCard project={project} />
 							</li>
 						))}
-					</Stack>
+					</Grid>
 				)}
 				<p
 					lang="ja"
@@ -393,19 +400,43 @@ function ExperienceCard({ project }: { project: PortfolioProject }) {
 	const type = project.facets[0]
 		? (FACET_LABEL[project.facets[0]] ?? project.facets[0])
 		: 'Project';
+	// The cover frame is the work's own still — `isCover` first,
+	// then the first asset, then nothing (the card degrades to its
+	// text block rather than printing an empty frame).
+	const cover = project.media.find((media) => media.isCover) ?? project.media[0] ?? null;
 	return (
-		<article
+		<a
+			href={`/portfolio/${project.slug}`}
 			className={css({
+				height: '100%',
 				display: 'flex',
 				flexDirection: 'column',
 				gap: '3',
-				paddingBlock: '6',
-				borderBlockStartWidth: '1px',
-				borderBlockStartColor: 'border.subtle',
-				borderBlockStartStyle: 'solid',
+				padding: '4',
+				backgroundColor: 'bg.surface',
+				borderWidth: '1px',
+				borderStyle: 'solid',
+				borderColor: 'border.subtle',
+				borderRadius: 'sm',
+				color: 'inherit',
+				textDecoration: 'none',
+				transitionProperty: 'border-color',
+				transitionDuration: '150ms',
+				_hover: { borderColor: 'border.strong' },
+				_focusVisible: focusRing,
 			})}
 		>
-			<header className={css(rowWrapGap3)}>
+			{cover ? (
+				<PortfolioMediaFigure media={cover} frameAspectRatio="16 / 9" frameObjectPosition="top" />
+			) : null}
+			<header
+				className={css({
+					display: 'flex',
+					alignItems: 'baseline',
+					flexWrap: 'wrap',
+					gap: '3',
+				})}
+			>
 				<span aria-hidden="true" className={css(eyebrowMonoXsLoose)}>
 					{type}
 				</span>
@@ -422,20 +453,28 @@ function ExperienceCard({ project }: { project: PortfolioProject }) {
 					</span>
 				) : null}
 			</header>
-			<h3 className={cardTitleClassName}>
-				<a href={`/portfolio/${project.slug}`} className={cardTitleLinkClassName}>
-					{project.title}
-				</a>
+			<h3
+				className={css({
+					margin: '0',
+					fontFamily: 'heading',
+					fontSize: 'lg',
+					fontWeight: '700',
+					lineHeight: '1.3',
+					letterSpacing: '-0.01em',
+					color: 'text.default',
+				})}
+			>
+				{project.title}
 			</h3>
-			<p lang="ja" className={css(noteSansMd)}>
-				{project.summary}
-			</p>
 			{project.role ? (
 				<p lang="ja" className={css(noteSansSm)}>
 					役割: {project.role}
 				</p>
 			) : null}
-		</article>
+			<p lang="ja" className={css(noteSansMd)}>
+				{project.summary}
+			</p>
+		</a>
 	);
 }
 

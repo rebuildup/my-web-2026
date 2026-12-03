@@ -320,6 +320,12 @@ function StackSectionBlock({
 				description={section.description}
 				variant="default"
 			/>
+			{/* Issue #1266 design-fix — the runtime chapter opens with
+			    the delivery map the item rows then itemize: request →
+			    Worker → the four surfaces it dispatches to, with the
+			    D1 / R2 bindings named where they attach. Every label
+			    restates a fact the section's own items carry. */}
+			{section.id === 'runtime' ? <RequestFlowDiagram /> : null}
 			<Stack
 				as="ul"
 				gap="0"
@@ -408,22 +414,6 @@ function StackItemRow({ item, spec }: { item: StackItemView; spec: number }) {
 						</Disclosure>
 					</div>
 				) : null}
-				{item.samples !== undefined && item.samples.length > 0 ? (
-					<Stack
-						data-testid={`stack-samples-${item.id}`}
-						gap="4"
-						className={css({ minWidth: '0' })}
-					>
-						{item.samples.map((sample) => (
-							<Stack key={sample.label} gap="2" className={css({ minWidth: '0' })}>
-								<CodeBlock label={sample.label} code={sample.code} language={sample.language} />
-								{sample.note !== undefined ? (
-									<p className={css(noteSansXsBody)}>{sample.note}</p>
-								) : null}
-							</Stack>
-						))}
-					</Stack>
-				) : null}
 				{item.checks !== undefined && item.checks.length > 0 ? (
 					<StackChecks checks={item.checks} itemId={item.id} />
 				) : null}
@@ -463,9 +453,210 @@ function StackItemRow({ item, spec }: { item: StackItemView; spec: number }) {
 					</Cluster>
 				) : null}
 			</Stack>
+			{item.samples !== undefined && item.samples.length > 0 ? (
+				/* Issue #1266 design-fix — code comparisons are the
+				   chapter's protagonist, so the samples break out of
+				   the 8-track reason column and take the row's full
+				   measure (`gridColumn: 1 / -1` spans both Split
+				   tracks; on the single-column mobile grid it is
+				   simply the next row), and each block passes
+				   `wide` so the 640px measure cap lifts with it.
+				   The before/after pair and the compression
+				   comparison were clipped at the column's right
+	   				   edge inside the narrow scroll box; at the
+				   section's full width each `data-code-scroll`
+				   region gains ~290 px of readable line before it
+				   must scroll — and it still scrolls inside its
+				   own box, never the page. */
+				<Stack
+					data-testid={`stack-samples-${item.id}`}
+					gap="4"
+					className={css({ gridColumn: '1 / -1', minWidth: '0' })}
+				>
+					{item.samples.map((sample) => (
+						<Stack key={sample.label} gap="2" className={css({ minWidth: '0' })}>
+							<CodeBlock label={sample.label} code={sample.code} language={sample.language} wide />
+							{sample.note !== undefined ? (
+								<p className={css(noteSansXsBody)}>{sample.note}</p>
+							) : null}
+						</Stack>
+					))}
+				</Stack>
+			) : null}
 		</Split>
 	);
 }
+
+/**
+ * The request-flow schematic (Issue #1266 design-fix): the runtime
+ * chapter's first block shows HOW a request travels before the
+ * item rows enumerate WHAT carries it. Pure HTML — every node is
+ * real text, so the diagram reads to a screen reader as the same
+ * facts the rows below state. The labels restate the section's own
+ * data (`server.ts` dispatch, the Hono boundary prefixes, the
+ * Static Assets / R2 / D1 bindings); nothing here invents a route.
+ */
+function RequestFlowDiagram() {
+	return (
+		<FilmFramePlate timecodeSeed={41} className={css({ marginBlock: '8', padding: '6' })}>
+			<div>
+				<Stack gap="6">
+					<div
+						className={css({
+							display: 'flex',
+							alignItems: 'center',
+							flexWrap: 'wrap',
+							gap: '3',
+						})}
+					>
+						<FlowNode title="Request" sub="browser · webhook · api client" />
+						<span aria-hidden="true" className={css(flowArrowClass)}>
+							→
+						</span>
+						<FlowNode title="Cloudflare Worker" sub="src/server.ts — path dispatch" emphasis />
+					</div>
+					<ul
+						className={cx(
+							listResetClassName,
+							css({
+								display: 'flex',
+								flexDirection: 'column',
+								gap: '2',
+								paddingInlineStart: '4',
+							}),
+						)}
+					>
+						{FLOW_BRANCHES.map((branch) => (
+							<li
+								key={branch.title}
+								className={css({
+									display: 'flex',
+									alignItems: 'baseline',
+									flexWrap: 'wrap',
+									gap: '3',
+								})}
+							>
+								<span aria-hidden="true" className={css({ color: 'text.muted' })}>
+									→
+								</span>
+								<span
+									className={css({
+										fontFamily: 'sans',
+										fontSize: 'md',
+										fontWeight: '600',
+										color: 'text.default',
+										minWidth: '40',
+									})}
+								>
+									{branch.title}
+								</span>
+								<span
+									className={css({
+										fontFamily: 'sans',
+										fontSize: 'sm',
+										lineHeight: '1.6',
+										color: 'text.muted',
+									})}
+								>
+									{branch.sub}
+								</span>
+							</li>
+						))}
+					</ul>
+				</Stack>
+			</div>
+		</FilmFramePlate>
+	);
+}
+
+/**
+ * The diagram's node vocabulary — a bordered chip carrying a title
+ * and its qualifier. `emphasis` marks the Worker itself (the one
+ * node every request must pass through).
+ */
+function FlowNode({
+	title,
+	sub,
+	emphasis = false,
+}: {
+	title: string;
+	sub: string;
+	emphasis?: boolean;
+}) {
+	return (
+		<span
+			className={css({
+				display: 'inline-flex',
+				flexDirection: 'column',
+				gap: '1',
+				paddingBlock: '2',
+				paddingInline: '3',
+				borderWidth: '1px',
+				borderStyle: 'solid',
+				borderColor: emphasis ? 'border.strong' : 'border.subtle',
+				borderRadius: 'sm',
+				backgroundColor: 'bg.canvas',
+				minWidth: '0',
+			})}
+		>
+			<span
+				className={css({
+					fontFamily: 'sans',
+					fontSize: 'md',
+					fontWeight: '700',
+					color: 'text.default',
+					whiteSpace: 'nowrap',
+				})}
+			>
+				{title}
+			</span>
+			<span
+				className={css({
+					fontFamily: 'mono',
+					fontSize: 'xs',
+					color: 'text.muted',
+				})}
+			>
+				{sub}
+			</span>
+		</span>
+	);
+}
+
+const flowArrowClass = {
+	fontFamily: 'mono',
+	fontSize: 'md',
+	color: 'text.muted',
+} as const;
+
+/**
+ * The dispatch branches, in the order `server.ts` / the boundary
+ * docs describe them. Titles name the surface; `sub` carries the
+ * concrete prefixes or bindings — all facts the item rows below
+ * own, restated so the diagram stands alone.
+ */
+const FLOW_BRANCHES: readonly { title: string; sub: string }[] = [
+	{
+		title: 'Pages — TanStack Start',
+		sub: 'file-based routes · SSR · server functions',
+	},
+	{
+		title: 'API boundary — Hono',
+		sub: '/api/v1/* · /webhooks/* · /oauth/* · /integrations/*',
+	},
+	{
+		title: 'Media — /media/*',
+		sub: 'published-asset gate → R2 objects',
+	},
+	{
+		title: 'Static assets',
+		sub: 'Workers Static Assets — Vite output · public/**',
+	},
+	{
+		title: 'Data bindings',
+		sub: 'D1 — portfolio · reactions',
+	},
+];
 
 /**
  * Verification verdicts for the component-integration example

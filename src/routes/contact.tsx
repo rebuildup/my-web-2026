@@ -87,7 +87,15 @@ function ContactRoute() {
 			<ScreeningAttractBand legend="Exit" title="Contact" timecodeSeed={77} />
 			<GrainOverlay />
 			<ContactPage channels={channels} empty={empty} unverifiableCount={unverifiableCount} />
-			<ReactionsWidget data={reactions} />
+			{/* Issue #1266 design-fix — the widget renders full-bleed
+			    unless it is given the shared page margin, so it used to
+			    sit flush against the viewport edge while every section
+			    above it stayed on the body left key line. */}
+			<div className={css({ paddingBlock: '8' })}>
+				<Container>
+					<ReactionsWidget data={reactions} />
+				</Container>
+			</div>
 			{/* Issue #1298 — the page must close on the contact contract,
 			    not on a padded legal band: the notice renders as one
 			    muted line (`bare`) inside the canonical container. */}

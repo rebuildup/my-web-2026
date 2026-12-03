@@ -70,7 +70,14 @@ function ProjectsDotfilesRoute() {
 			<ScreeningAttractBand legend="Archive — Project" title="Dotfiles" timecodeSeed={88} />
 			<GrainOverlay />
 			<DotfilesIntroductionPage view={view} />
-			<ReactionsWidget data={reactions} />
+			{/* Issue #1266 design-fix — same left-key alignment as
+			    /contact and /tools: the widget needs the shared page
+			    margin or it renders flush against the viewport edge. */}
+			<div className={css({ paddingBlock: '8' })}>
+				<Container>
+					<ReactionsWidget data={reactions} />
+				</Container>
+			</div>
 			{/* Issue #1298 — same closing treatment as /contact and
 			    /tools: the privacy pointer is one muted line, not a
 			    padded legal band after the provenance section. */}

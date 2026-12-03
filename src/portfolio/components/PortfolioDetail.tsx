@@ -2,7 +2,7 @@ import { css } from '../../../styled-system/css';
 import { Badge } from '../../editorial/primitives/Badge';
 import { Container } from '../../editorial/primitives/Container';
 import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
-import { Grid, Split } from '../../editorial/primitives/Grid';
+import { Grid, GridItem, Split } from '../../editorial/primitives/Grid';
 import { PageSection } from '../../editorial/primitives/PageSection';
 import { SectionHeading } from '../../editorial/primitives/SectionHeading';
 import { SkipLink } from '../../editorial/primitives/SkipLink';
@@ -17,9 +17,10 @@ import {
 	tagMonoXsCaps,
 	vStackGap6,
 } from '../../editorial/primitives/shared-styles';
+import type { SectionTone } from '../../editorial/primitives/tone-styles';
 import { CueTag } from '../../editorial/screening';
 import { isFacetDerivedRole } from '../kind-labels';
-import type { PortfolioAdjacent, PortfolioProject } from '../schema';
+import type { PortfolioAdjacent, PortfolioLink, PortfolioProject } from '../schema';
 import { selectPortfolioVideo } from '../video-facade';
 import { FACET_LABEL, LINK_LABEL } from '../vocabulary';
 import { PortfolioMarkdown } from './Markdown';
@@ -104,8 +105,44 @@ const SECTION_DEFINITIONS: ReadonlyArray<{
 	},
 ];
 
+/**
+ * Per-section surface rhythm (Issue #1266 design-fix): the case
+ * study used to run six identical ground bands, which is why the
+ * page read as one long text column. The bands now alternate —
+ * prose sections recess, the implementation detail and the
+ * evidence payoff lift — so the composition changes as the
+ * argument does. `sunken` / `raised` keep normal ink (only the
+ * page ladder rebinds), so the markdown body needs no retuning.
+ */
+const SECTION_TONES: Readonly<Record<string, SectionTone>> = {
+	motivation: 'ground',
+	architecture: 'sunken',
+	constraints: 'ground',
+	implementation: 'sunken',
+	evidence: 'raised',
+	retrospective: 'ground',
+};
+
 export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 	const cover = project.media.find((m) => m.isCover) ?? project.media[0] ?? null;
+	// Issue #1266 design-fix — the case study's media is partitioned
+	// so no shot is asked to do two jobs. The hero keeps the cover;
+	// the evidence payoff takes the first remaining screen (the
+	// "published result" the reader came to verify); the
+	// implementation section gets the rest as detail crops. When a
+	// project publishes only the cover, evidence falls back to it —
+	// the hero is then a teaser and the section is the payoff, not
+	// a duplicated accident.
+	const nonCoverMedia = project.media.filter((m) => m !== cover);
+	const evidenceScreen = nonCoverMedia[0] ?? cover;
+	const detailMedia = nonCoverMedia.slice(evidenceScreen !== cover ? 1 : 0);
+	// The evidence section absorbs the reference links when it
+	// renders (screen beside links is its composition); the
+	// standalone end-note band then stands down so the same href
+	// never prints twice. A project with links but no evidence body
+	// keeps the band — the links still need a home.
+	const hasEvidenceSection = (project.evidenceMd ?? '').trim() !== '';
+	const showLinksSection = project.links.length > 0 && !hasEvidenceSection;
 	// Issue #870: a `kind: 'video'` link whose URL this repository can
 	// validate gets a play affordance instead of being only a line in
 	// §07. The primary link is then the first NON-video link, so the
@@ -322,12 +359,15 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 					{SECTION_DEFINITIONS.map((section, sectionIndex) => {
 						const body = project[section.field];
 						if (!body || body.trim() === '') return null;
+						const isEvidence = section.id === 'evidence';
+						const isImplementation = section.id === 'implementation';
 						return (
 							<PageSection
 								key={section.id}
 								labelledBy={`portfolio-section-${section.id}`}
 								separator
 								name="prose"
+								tone={SECTION_TONES[section.id] ?? 'ground'}
 							>
 								{/* Issue #1149 — the markdown body sections are the
 								    PROSE sections the composition contract's
@@ -348,11 +388,58 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 									eyebrow={section.eyebrow}
 									title={section.title}
 								/>
-								<PortfolioMarkdown source={body} />
+								{isEvidence ? (
+									<>
+										{/* Issue #1266 design-fix — the results act
+										    leads with the published screen itself,
+										    the reference links beside it, and the
+										    prose underneath: the reader verifies
+										    the claim before reading it. */}
+										{evidenceScreen !== null || project.links.length > 0 ? (
+											<Grid template="12" gap="6" className={css({ marginBlock: '8' })}>
+												{evidenceScreen !== null ? (
+													<GridItem span={{ base: 12, lg: project.links.length > 0 ? 5 : 12 }}>
+														<PortfolioMediaFigure
+															media={evidenceScreen}
+															frameAspectRatio="16 / 9"
+															frameObjectPosition="top"
+														/>
+													</GridItem>
+												) : null}
+												{project.links.length > 0 ? (
+													<GridItem span={{ base: 12, lg: 7 }}>
+														<EvidenceLinks links={project.links} />
+													</GridItem>
+												) : null}
+											</Grid>
+										) : null}
+										<PortfolioMarkdown source={body} />
+									</>
+								) : (
+									<PortfolioMarkdown source={body} />
+								)}
+								{isImplementation && detailMedia.length > 0 ? (
+									/* Issue #1266 design-fix — the implementation
+									   act ends on the evidence it produced: the
+									   remaining published screens as fixed-frame
+									   detail crops. `caption` falls back to `alt`
+									   so every crop carries its annotation even
+									   when the row declares none. */
+									<Grid columns={2} gap="6" className={css({ marginBlock: '8' })}>
+										{detailMedia.map((media) => (
+											<PortfolioMediaFigure
+												key={media.id}
+												media={{ ...media, caption: media.caption ?? media.alt }}
+												frameAspectRatio="16 / 9"
+												frameObjectPosition="top"
+											/>
+										))}
+									</Grid>
+								) : null}
 							</PageSection>
 						);
 					})}
-					{project.links.length > 0 ? (
+					{showLinksSection ? (
 						<PageSection labelledBy="portfolio-section-links" separator tone="sunken">
 							{/* Issue #1266 design expansion — the links band is
 							    the programme's end-note cue. */}
@@ -372,42 +459,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 							<Stack as="ul" gap="3" className={listResetClassName}>
 								{project.links.map((link) => (
 									<li key={link.id}>
-										<a
-											href={link.url}
-											target="_blank"
-											rel="noopener noreferrer"
-											className={css({
-												display: 'inline-flex',
-												gap: '3',
-												alignItems: 'baseline',
-												// Issue #871: a URL with no break opportunity
-												// (e.g. `https://github.com/rebuildup/Aulymo_v03`)
-												// is one unbreakable run. Without these three
-												// properties the anchor's max-content width
-												// exceeds the viewport at 390px and the WHOLE
-												// document scrolls sideways (measured
-												// 410 / 390). `flexWrap` lets the label and the
-												// URL sit on separate lines; `minWidth: 0` lets
-												// the flex item shrink below its content size;
-												// `overflowWrap` supplies the break opportunity
-												// inside the URL itself.
-												flexWrap: 'wrap',
-												minWidth: '0',
-												maxWidth: '100%',
-												overflowWrap: 'anywhere',
-												fontFamily: 'sans',
-												fontSize: 'md',
-												color: 'text.accent',
-												textDecoration: 'underline',
-												textUnderlineOffset: '0.18em',
-												textDecorationThickness: '1px',
-												_focusVisible: focusRing,
-												_hover: { textDecorationThickness: '2px' },
-											})}
-										>
-											<span className={css(eyebrowMonoXs)}>{LINK_LABEL[link.kind]}</span>
-											<span>{link.label ?? link.url}</span>
-										</a>
+										<PortfolioLinkAnchor link={link} />
 									</li>
 								))}
 							</Stack>
@@ -559,5 +611,86 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 				</article>
 			</main>
 		</>
+	);
+}
+
+/**
+ * One reference link, shared by the evidence column and the
+ * standalone end-note band so the two presentations can never
+ * drift (Issue #1266 design-fix). The Issue #871 comment moved
+ * with the markup: the wrap/min-width/overflow properties are what
+ * keep an unbreakable URL from scrolling the whole document at
+ * 390px.
+ */
+function PortfolioLinkAnchor({ link }: { link: PortfolioLink }) {
+	return (
+		<a
+			href={link.url}
+			target="_blank"
+			rel="noopener noreferrer"
+			className={css({
+				display: 'inline-flex',
+				gap: '3',
+				alignItems: 'baseline',
+				// Issue #871: a URL with no break opportunity
+				// (e.g. `https://github.com/rebuildup/Aulymo_v03`)
+				// is one unbreakable run. Without these three
+				// properties the anchor's max-content width
+				// exceeds the viewport at 390px and the WHOLE
+				// document scrolls sideways (measured
+				// 410 / 390). `flexWrap` lets the label and the
+				// URL sit on separate lines; `minWidth: 0` lets
+				// the flex item shrink below its content size;
+				// `overflowWrap` supplies the break opportunity
+				// inside the URL itself.
+				flexWrap: 'wrap',
+				minWidth: '0',
+				maxWidth: '100%',
+				overflowWrap: 'anywhere',
+				fontFamily: 'sans',
+				fontSize: 'md',
+				color: 'text.accent',
+				textDecoration: 'underline',
+				textUnderlineOffset: '0.18em',
+				textDecorationThickness: '1px',
+				_focusVisible: focusRing,
+				_hover: { textDecorationThickness: '2px' },
+			})}
+		>
+			<span className={css(eyebrowMonoXs)}>{LINK_LABEL[link.kind]}</span>
+			<span>{link.label ?? link.url}</span>
+		</a>
+	);
+}
+
+/**
+ * The reference links as the evidence column's right-hand rail
+ * (Issue #1266 design-fix): the same anchors the end-note band
+ * renders, headed by a small "references" mark so the column
+ * reads as evidence, not navigation.
+ */
+function EvidenceLinks({ links }: { links: readonly PortfolioLink[] }) {
+	return (
+		<Stack gap="4">
+			<p
+				className={css({
+					margin: '0',
+					fontFamily: 'mono',
+					fontSize: 'xs',
+					letterSpacing: '0.14em',
+					textTransform: 'uppercase',
+					color: 'text.muted',
+				})}
+			>
+				References — 参照リンク
+			</p>
+			<Stack as="ul" gap="3" className={listResetClassName}>
+				{links.map((link) => (
+					<li key={link.id}>
+						<PortfolioLinkAnchor link={link} />
+					</li>
+				))}
+			</Stack>
+		</Stack>
 	);
 }

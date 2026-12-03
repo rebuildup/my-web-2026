@@ -1,6 +1,7 @@
-import { css } from '../../../styled-system/css';
+import { css, cx } from '../../../styled-system/css';
 import { EditorialIndex } from '../../editorial/primitives/EditorialIndex';
 import { Stack, listResetClassName } from '../../editorial/primitives/Flow';
+import { Grid } from '../../editorial/primitives/Grid';
 import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
 import { PageHero } from '../../editorial/primitives/PageHero';
 import { PageSection } from '../../editorial/primitives/PageSection';
@@ -13,13 +14,8 @@ import {
 	PUBLIC_PATH,
 	SPORTS_ESPORTS_PATH,
 } from '../../editorial/primitives/material-symbol-paths';
-import { inlineIconRow } from '../../editorial/primitives/shared-styles';
-import {
-	CreditLine,
-	LeaderCountdown,
-	MarqueeWord,
-	PerforationRails,
-} from '../../editorial/screening';
+import { focusRing, inlineIconRow } from '../../editorial/primitives/shared-styles';
+import { LeaderCountdown, MarqueeWord } from '../../editorial/screening';
 import { ABOUT_LINK_GROUPS, type AboutLinkGroup } from '../links';
 
 /**
@@ -178,6 +174,13 @@ function linkHost(url: string): string | null {
 
 function LinkGroupSection({ group, index }: { group: AboutLinkGroup; index: number }) {
 	const icon = GROUP_ICONS[group.id] ?? FALLBACK_GROUP_ICON;
+	// Issue #1266 design-fix — the four groups no longer share one
+	// composition. A group whose rows never leave the site is the
+	// directory's own doorway index and renders at entrance scale
+	// (numbered, display-size titles); every other group is an
+	// external account ledger and renders as a dense name+account
+	// index with the destination de-emphasized to a mono host.
+	const internal = group.links.every((link) => !link.external);
 	return (
 		<PageSection labelledBy={`links-group-${group.id}`} separator>
 			<SectionHeading
@@ -191,51 +194,197 @@ function LinkGroupSection({ group, index }: { group: AboutLinkGroup; index: numb
 				title={group.label}
 				variant="default"
 			/>
-			{/* The credits crawl: each group's entries run as film
-			    between sprocket rails (Issue #1266 design expansion). */}
-			<PerforationRails>
-				<Stack
-					as="ul"
-					gap="0"
-					data-testid={`links-group-${group.id}`}
-					className={listResetClassName}
-				>
-					{group.links.map((link) => (
-						<li
-							key={link.id}
+			{internal ? <SiteEntranceList group={group} /> : <ExternalAccountIndex group={group} />}
+		</PageSection>
+	);
+}
+
+/**
+ * The on-site group as entrance doors (Issue #1266 design-fix):
+ * each internal destination is a numbered, display-size row — the
+ * way a programme lists its auditoriums before the show. No
+ * sprocket rails and no credit-line hairlines: this group is the
+ * page's own wayfinding, so it gets the biggest type on the page.
+ */
+function SiteEntranceList({ group }: { group: AboutLinkGroup }) {
+	return (
+		<Stack
+			as="ul"
+			gap="0"
+			data-testid={`links-group-${group.id}`}
+			className={cx(
+				listResetClassName,
+				css({ borderBlockEnd: '1px solid {colors.border.subtle}' }),
+			)}
+		>
+			{group.links.map((link, linkIndex) => (
+				<li key={link.id}>
+					<a
+						href={link.url}
+						className={css({
+							display: 'flex',
+							alignItems: 'baseline',
+							flexWrap: 'wrap',
+							gap: '3',
+							paddingBlock: '5',
+							borderBlockStart: '1px solid {colors.border.subtle}',
+							color: 'inherit',
+							textDecoration: 'none',
+							_hover: {
+								'& [data-entrance-title]': {
+									textDecoration: 'underline',
+									textUnderlineOffset: '0.12em',
+									textDecorationThickness: '2px',
+								},
+							},
+							_focusVisible: focusRing,
+						})}
+					>
+						<span
+							aria-hidden="true"
 							className={css({
-								paddingBlock: '3',
-								borderBottomWidth: '1px',
-								borderBottomStyle: 'solid',
-								borderBottomColor: 'border.subtle',
-								'&:last-child': { borderBottomWidth: '0' },
+								fontFamily: 'mono',
+								fontSize: 'sm',
+								letterSpacing: '0.08em',
+								color: 'text.muted',
+								flexShrink: '0',
 							})}
 						>
-							<CreditLine
-								title={
-									<>
-										{link.title}
-										<span
-											className={css({
-												fontWeight: '400',
-												fontSize: 'sm',
-												color: 'text.muted',
-											})}
-										>
-											{' '}
-											— {link.description}
-										</span>
-									</>
-								}
-								meta={linkHost(link.url) ?? link.url}
-								href={link.url}
-								external={link.external}
-							/>
-						</li>
-					))}
-				</Stack>
-			</PerforationRails>
-		</PageSection>
+							{String(linkIndex + 1).padStart(2, '0')}
+						</span>
+						<span
+							data-entrance-title
+							className={css({
+								fontFamily: 'heading',
+								fontSize: { base: 'xl', md: '2xl' },
+								fontWeight: '700',
+								lineHeight: '1.2',
+								letterSpacing: '-0.01em',
+								color: 'text.default',
+							})}
+						>
+							{link.title}
+						</span>
+						<span
+							className={css({
+								fontFamily: 'sans',
+								fontSize: 'sm',
+								color: 'text.muted',
+							})}
+						>
+							— {link.description}
+						</span>
+						<span
+							aria-hidden="true"
+							className={css({
+								marginInlineStart: 'auto',
+								fontFamily: 'sans',
+								fontSize: 'lg',
+								color: 'text.muted',
+							})}
+						>
+							→
+						</span>
+					</a>
+				</li>
+			))}
+		</Stack>
+	);
+}
+
+/**
+ * The external groups as a dense account index (Issue #1266
+ * design-fix): two columns of compact ledger rows — service name,
+ * the account handle it resolves to, and only the bare host of the
+ * destination in quiet mono at the row's end. The full URL stays in
+ * the href; what the eye reads is "who / where", not "how".
+ */
+function ExternalAccountIndex({ group }: { group: AboutLinkGroup }) {
+	return (
+		<Grid
+			as="ul"
+			columns={2}
+			gap="0"
+			columnGap="10"
+			data-testid={`links-group-${group.id}`}
+			className={cx(
+				listResetClassName,
+				css({ borderBlockEnd: '1px solid {colors.border.subtle}' }),
+			)}
+		>
+			{group.links.map((link) => {
+				const host = linkHost(link.url);
+				return (
+					<li
+						key={link.id}
+						className={css({
+							paddingBlock: '2',
+							borderBlockStart: '1px solid {colors.border.subtle}',
+							minWidth: '0',
+						})}
+					>
+						<a
+							href={link.url}
+							{...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+							className={css({
+								display: 'flex',
+								alignItems: 'baseline',
+								flexWrap: 'wrap',
+								gap: '2',
+								minWidth: '0',
+								color: 'inherit',
+								textDecoration: 'none',
+								_hover: {
+									'& [data-index-title]': {
+										textDecoration: 'underline',
+										textUnderlineOffset: '0.14em',
+									},
+								},
+								_focusVisible: focusRing,
+							})}
+						>
+							<span
+								data-index-title
+								className={css({
+									fontFamily: 'sans',
+									fontSize: 'md',
+									fontWeight: '600',
+									lineHeight: '1.5',
+									color: 'text.default',
+									flexShrink: '0',
+								})}
+							>
+								{link.title}
+							</span>
+							<span
+								className={css({
+									fontFamily: 'sans',
+									fontSize: 'sm',
+									color: 'text.muted',
+									minWidth: '0',
+								})}
+							>
+								— {link.description}
+							</span>
+							{host ? (
+								<span
+									className={css({
+										marginInlineStart: 'auto',
+										fontFamily: 'mono',
+										fontSize: 'xs',
+										letterSpacing: '0.02em',
+										color: 'text.muted',
+										flexShrink: '0',
+									})}
+								>
+									{host}
+								</span>
+							) : null}
+						</a>
+					</li>
+				);
+			})}
+		</Grid>
 	);
 }
 

@@ -321,6 +321,35 @@ honest-state は live 経路がそのまま担う。
 - `/profile`（互換合成）・`/card` `/status` `/now` `/activity`
   `/current` は本施策の対象外で live render を継続する。
 
+### 7.3 render-contract 世代（Issue #1451 / ADR-0028）
+
+保存 bytes が「どの renderer 世代の出力か」を識別する契約。
+データ鮮度（`fresh-until`・snapshot row）とは別信号で、
+renderer 系ソースが変わると世代が進む。
+
+- **marker**: README 埋め込み surface（identity / vitals /
+  top-languages / activity-map / stack / presence）の root `<svg>`
+  は `data-render-contract="<generation>"` を持つ。
+  `<generation>` は `render-contract.json` にコミットされ、
+  `scripts/build-github-profile-render-contract.mjs` が SVG bytes
+  を変え得る入力ファイル群の sha256 fingerprint から導出する
+  （`pnpm run profile:render-contract:build` / `:check`）。
+- **miss 判定**: `readRenderedSurface` は marker が現行世代と
+  一致しない object（旧世代・marker 無し）を miss として扱う。
+  GET は live render で現行世代を即返し、次回 ingest が同じ
+  決定的 key を上書きする。`refreshRenderedSurfaces` は marker を
+  欠く render 結果を保存しない。
+- **static stack**: `/api/v1/github-profile/stack` の 301 先
+  `public/github-profile/stack/*.svg` は `renderStackSvg` の
+  build 時生成物で、同じ commit で再生成する
+  （`pnpm run profile:stack-svg:build` / `:check`）。
+- **検証**: `gates.fast` の `profile:render-contract:check` /
+  `profile:stack-svg:check` が再生成忘れを止め、post-deploy
+  smoke（`auditProfileImageSurface`）が本番 SVG の marker 一致を
+  要求する。README URL は不変 — 世代更新は URL versioning では
+  なく miss → live render → ingest 上書きで行い、閲覧ごとの
+  cache busting は行わない。
+
 ## 8. 変更管理
 
 - 本契約の変更は ADR-0027 と visual doc §23 へ波及させる。

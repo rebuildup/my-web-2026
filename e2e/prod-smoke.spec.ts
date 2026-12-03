@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 import type { APIRequestContext, Page } from '@playwright/test';
 import {
+	GITHUB_PROFILE_RENDER_CONTRACT,
 	GITHUB_PROFILE_SURFACES,
 	auditProfileImageSurface,
 	auditSnapshotHealth,
@@ -850,6 +851,10 @@ test.describe('production github-profile surfaces (Issue #1254)', () => {
 					surface.label,
 					`${surface.path}${suffix}`,
 					observation,
+					// Issue #1451: README surfaces must carry the CURRENT
+					// render-contract generation — HTTP 200 alone cannot
+					// distinguish an old renderer's stored SVG.
+					surface.renderContract ? GITHUB_PROFILE_RENDER_CONTRACT : undefined,
 				);
 				expect(problems, problems.join('\n')).toEqual([]);
 			});

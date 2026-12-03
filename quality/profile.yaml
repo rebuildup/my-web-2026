@@ -138,6 +138,13 @@ gates:
       # legacy debt is carried in quality/ui-contract.json allowlists
       # and shrinks as #1108/#1109 migrate pages. Read-only, offline.
       - 'pnpm run ui:contract:check'
+      # Issue #1451: the GitHub-profile render contract. The committed
+      # fingerprint must match the renderer inputs, and the committed
+      # static stack SVGs must match the current renderer — otherwise a
+      # release could keep serving old-generation bytes that every HTTP
+      # 200 check passes. Both are offline and read-only.
+      - 'pnpm run profile:render-contract:check'
+      - 'pnpm run profile:stack-svg:check'
       # Issue #474: the dependency install-lifecycle audit. The reviewed
       # policy is `quality/install-scripts.json`; the runbook is
       # docs/runbook/install-script-audit.md.

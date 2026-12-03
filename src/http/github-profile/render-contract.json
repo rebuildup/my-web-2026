@@ -1,0 +1,22 @@
+{
+	"contractVersion": 1,
+	"algorithm": "sha256",
+	"generation": "v1-b5c03193de2988e5",
+	"inputs": [
+		"src/http/activity/schema.ts",
+		"src/http/github-profile/bands.ts",
+		"src/http/github-profile/card.ts",
+		"src/http/github-profile/design.ts",
+		"src/http/github-profile/jst.ts",
+		"src/http/github-profile/model.ts",
+		"src/http/github-profile/motion.ts",
+		"src/http/github-profile/presence.ts",
+		"src/http/github-profile/render-contract.ts",
+		"src/http/github-profile/stack-icons.ts",
+		"src/http/github-profile/stack.ts",
+		"src/http/github-profile/stats-source.ts",
+		"src/http/presence/schema.ts",
+		"src/http/stats/schema.ts",
+		"src/vendor/github-readme-stats-fast/calculateRank.ts"
+	]
+}

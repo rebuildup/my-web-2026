@@ -1,13 +1,16 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
+	GITHUB_PROFILE_RENDER_CONTRACT,
 	GITHUB_PROFILE_SURFACES,
 	MIN_SVG_BYTES,
 	auditProfileImageSurface,
 	auditSnapshotHealth,
+	svgRenderContractGeneration,
 } from './prod-smoke-github-profile.mjs';
 
 const SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="200">${'x'.repeat(MIN_SVG_BYTES)}</svg>`;
+const MARKED_SVG = `<svg xmlns="http://www.w3.org/2000/svg" data-render-contract="${GITHUB_PROFILE_RENDER_CONTRACT}" width="800" height="200">${'x'.repeat(MIN_SVG_BYTES)}</svg>`;
 
 describe('auditProfileImageSurface', () => {
 	it('passes a healthy SVG observation', () => {
@@ -37,6 +40,65 @@ describe('auditProfileImageSurface', () => {
 			bodyText: '<svg></svg>',
 		});
 		assert.ok(problems.some((p) => p.includes('bytes')));
+	});
+
+	// Issue #1451: an old-generation SVG is a perfectly healthy HTTP
+	// 200 document — only the render-contract marker distinguishes it.
+	it('passes a marked SVG at the current generation', () => {
+		assert.deepEqual(
+			auditProfileImageSurface(
+				'Test',
+				'/api/v1/github-profile/identity',
+				{
+					status: 200,
+					contentType: 'image/svg+xml; charset=utf-8',
+					bodyText: MARKED_SVG,
+				},
+				GITHUB_PROFILE_RENDER_CONTRACT,
+			),
+			[],
+		);
+	});
+
+	it('fails an unmarked SVG when a contract is expected', () => {
+		const problems = auditProfileImageSurface(
+			'Test',
+			'/api/v1/github-profile/identity',
+			{ status: 200, contentType: 'image/svg+xml', bodyText: SVG },
+			GITHUB_PROFILE_RENDER_CONTRACT,
+		);
+		assert.equal(problems.length, 1);
+		assert.ok(problems[0].includes('no data-render-contract marker'));
+	});
+
+	it('fails a stale-generation marker when a contract is expected', () => {
+		const stale = SVG.replace('<svg ', `<svg data-render-contract="v0-deadbeefdeadbeef" `);
+		const problems = auditProfileImageSurface(
+			'Test',
+			'/api/v1/github-profile/identity',
+			{ status: 200, contentType: 'image/svg+xml', bodyText: stale },
+			GITHUB_PROFILE_RENDER_CONTRACT,
+		);
+		assert.equal(problems.length, 1);
+		assert.ok(problems[0].includes('does not match current'));
+	});
+
+	it('does not require a marker when no contract is expected', () => {
+		assert.deepEqual(
+			auditProfileImageSurface('Test', '/x', {
+				status: 200,
+				contentType: 'image/svg+xml',
+				bodyText: SVG,
+			}),
+			[],
+		);
+	});
+});
+
+describe('svgRenderContractGeneration', () => {
+	it('extracts the marker and returns null without one', () => {
+		assert.equal(svgRenderContractGeneration(MARKED_SVG), GITHUB_PROFILE_RENDER_CONTRACT);
+		assert.equal(svgRenderContractGeneration(SVG), null);
 	});
 });
 

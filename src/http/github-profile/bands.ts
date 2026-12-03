@@ -68,6 +68,7 @@ import {
 	motionAttrs,
 	motionGroup,
 } from './motion';
+import { renderContractAttr } from './render-contract';
 
 export const BAND_WIDTH = 800;
 export const BAND_MOBILE_WIDTH = 400;
@@ -1242,7 +1243,7 @@ export function renderBand1Svg(model: Band1Model, opts: { grid?: boolean } = {})
 	const sec = drawIdentitySection(model, y0, { accountStats: false, motion: true });
 	const tailPad = model.mobile ? SPACE.s2 : SPACE.s4;
 	const H = snap(spec, sec.bottom + tailPad) + (opts.grid && model.mobile ? 28 : 0);
-	let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${spec.width}" height="${H}" viewBox="0 0 ${spec.width} ${H}" font-family="${FONT}">`;
+	let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${spec.width}" height="${H}" viewBox="0 0 ${spec.width} ${H}" font-family="${FONT}"${renderContractAttr()}>`;
 	// §27 entrance contract: the `<style>` block lives inside the
 	// standalone SVG document so `<img>`/Camo delivery carries it
 	svg += ENTRANCE_STYLE;
@@ -1272,7 +1273,7 @@ function statsSurfaceShell(
 	// proposal L packs surfaces to the C1 budget — the tail pad is
 	// s2 (the bodies already carry their own descender air)
 	const H = snap(spec, bottom + SPACE.s2) + (opts.grid && model.mobile ? 28 : 0);
-	let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${spec.width}" height="${H}" viewBox="0 0 ${spec.width} ${H}" font-family="${FONT}">`;
+	let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${spec.width}" height="${H}" viewBox="0 0 ${spec.width} ${H}" font-family="${FONT}"${renderContractAttr()}>`;
 	svg += ENTRANCE_STYLE;
 	svg += SHEEN_GRADIENT_DEF;
 	svg += `<rect width="${spec.width}" height="${H}" fill="${T.bg}"/>`;
@@ -2556,7 +2557,7 @@ export function renderBand2Svg(model: Band2Model, opts: { grid?: boolean } = {})
 	const y0 = model.mobile ? 12 : SPACE.s4;
 	const sec = activityBody(spec, model, T, skin, y0, { motion: true });
 	const H = snap(spec, sec.bottom + SPACE.s2) + (opts.grid && model.mobile ? 28 : 0);
-	let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${spec.width}" height="${H}" viewBox="0 0 ${spec.width} ${H}" font-family="${FONT}">`;
+	let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${spec.width}" height="${H}" viewBox="0 0 ${spec.width} ${H}" font-family="${FONT}"${renderContractAttr()}>`;
 	svg += ENTRANCE_STYLE;
 	svg += SHEEN_GRADIENT_DEF;
 	svg += `<rect width="${spec.width}" height="${H}" fill="${T.bg}"/>`;

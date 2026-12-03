@@ -471,3 +471,12 @@ production deploy, verify and record in `docs/verification/`:
    must leave the previous payload in place.
 5. **Partial failure**: a single-source failure shows `stale`/`absent`
    per source in `/snapshot-health` while other sources stay `fresh`.
+6. **Render contract** (Issue #1451 / ADR-0028): every README surface
+   in the profile-surfaces block carries `data-render-contract`
+   equal to the generation committed in
+   `src/http/github-profile/render-contract.json`. HTTP 200 alone
+   cannot distinguish an old renderer's stored SVG — the marker
+   match is the release's proof that no stale generation is being
+   served. After a renderer change, stored R2 objects without the
+   current marker must read as misses and be overwritten by the next
+   ingest; verify one stored object per surface family post-ingest.

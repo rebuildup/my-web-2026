@@ -49,11 +49,15 @@ export interface ContactPageProps {
  * and the scope of published channels — a supplement, never a
  * second statement of the same guidance.
  *
- * Layout:
+ * Layout (round-12 review, Issue #1266 — gaze order contact →
+ * checks → record):
  *   - Hero: <h1> + the contact slip (the only route surface, with
  *     the attach guidance inside it)
- *   - SectionHeading (eyebrow / title / description) + listing record
- *   - Postcard: 書く前の確認 — pre-write checks + channel scope
+ *   - Postcard: 書く前の確認 — pre-write checks + channel scope,
+ *     directly under the hero so 「どこへ → 何を確かめる」 is one
+ *     unbroken sightline
+ *   - SectionHeading (eyebrow / title / description) + listing record,
+ *     set off by a hairline as the page's short record field
  *
  * Each slip row carries: label / label-en / purpose label (用途) /
  * external link with safe rel-target attrs / verification state.
@@ -107,31 +111,16 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 				</Grid>
 			</PageSection>
 			<main id="main">
-				<PageSection labelledBy="channels-heading">
-					<SectionHeading
-						id="channels-heading"
-						eyebrow="01 — Record"
-						title="掲載の記録"
-						titleEn="Listing record"
-						description="連絡票の各行がどう選ばれ、どう確認されているかの記録です。掲載は実在が確認できる channel に限り、最終確認から監査期間を過ぎた channel は再確認の注記付きで残ります。確認できない channel はこのページに出ません。"
-						variant="default"
-					/>
-					{empty ? (
-						<EmptyState unverifiable={unverifiableCount > 0} />
-					) : (
-						<>
-							{channels.some((ch) => ch.audit === 'due') ? <AuditDueNotice /> : null}
-							<ListingRecord channels={channels} />
-						</>
-					)}
-				</PageSection>
-				{/* Round-11 review (Issue #1266): the attach guidance
-				    moved INTO the contact slip, so the postcard keeps
-				    only what the slip cannot say — the pre-write
-				    checks and the scope of published channels. It is
-				    the supplement below the listing record, never a
-				    second statement of the same guidance. */}
-				<PageSection labelledBy="contact-postcard-heading" separator>
+				{/* Round-12 review (Issue #1266): the gaze order is now
+				    contact → checks → record. Round-11 left the listing
+				    record BETWEEN the slip and the pre-write checks, so
+				    「窓口を見つける → 送信条件を確かめる」 was split by an
+				    unrelated document block. The checks now sit directly
+				    under the hero — same paper, no separator — so the
+				    contact flow reads as ONE continuous object, and the
+				    掲載記録 drops below as a short record field marked off
+				    by whitespace and a hairline (主従 by余白と罫線). */}
+				<PageSection labelledBy="contact-postcard-heading">
 					<Postcard
 						eyebrow="POST CARD — SUPPLEMENT"
 						title="書く前の確認 / Before you write"
@@ -171,6 +160,24 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 							連絡票にない経路は案内していません。
 						</p>
 					</Postcard>
+				</PageSection>
+				<PageSection labelledBy="channels-heading" separator>
+					<SectionHeading
+						id="channels-heading"
+						eyebrow="02 — Record"
+						title="掲載の記録"
+						titleEn="Listing record"
+						description="連絡票の各行がどう選ばれ、どう確認されているかの記録です。掲載は実在が確認できる channel に限り、最終確認から監査期間を過ぎた channel は再確認の注記付きで残ります。確認できない channel はこのページに出ません。"
+						variant="default"
+					/>
+					{empty ? (
+						<EmptyState unverifiable={unverifiableCount > 0} />
+					) : (
+						<>
+							{channels.some((ch) => ch.audit === 'due') ? <AuditDueNotice /> : null}
+							<ListingRecord channels={channels} />
+						</>
+					)}
 				</PageSection>
 			</main>
 		</>

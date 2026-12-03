@@ -418,8 +418,11 @@ interface RelationStep {
 // bindings are drawn once as the page protagonist (`SystemMap`),
 // while quality keeps its gate timeline and biome its before/after
 // plate, because a chain of boxed nodes was the wrong instrument
-// for a dispatch, a sequence and a comparison respectively. What
-// remains is the set whose relation genuinely IS a linear chain.
+// for a dispatch, a sequence and a comparison respectively.
+// Round-12 review (Issue #1266) added delivery to that set: the
+// chapter's 工程図 is a two-lane gate→deploy process
+// (`DeliveryFlow`), not another boxed-node chain. What remains is
+// the set whose relation genuinely IS a linear chain.
 const CHAPTER_RELATIONS: Readonly<
 	Record<string, { readonly eyebrow: string; readonly steps: readonly RelationStep[] }>
 > = {
@@ -432,15 +435,8 @@ const CHAPTER_RELATIONS: Readonly<
 			{ label: 'routes/**', note: '公開 surface が消費' },
 		],
 	},
-	delivery: {
-		eyebrow: 'DELIVERY PATH — PR TO PRODUCTION',
-		steps: [
-			{ label: 'ticket PR', note: 'validate:fast' },
-			{ label: 'release PR', note: 'validate:integration' },
-			{ label: 'owner 承認 → merge', note: 'main へ' },
-			{ label: 'Cloudflare Workers Builds', note: '唯一の deploy 主体' },
-		],
-	},
+	// delivery moved out round-12 — its process diagram is
+	// `DeliveryFlow`, mounted in `StackSectionBlock`.
 	'component-integration': {
 		eyebrow: 'INTEGRATION ORDER — CURRENT PROJECTS',
 		steps: [
@@ -469,25 +465,26 @@ function StackSectionBlock({
 }) {
 	const kit = `KIT.${String(index).padStart(2, '0')}`;
 	const pipeline = PIPELINE_SECTIONS.has(section.id);
-	// Round-6 review (Issue #1266): each chapter keeps the instrument
-	// its content actually IS — quality gets the gate time axis,
-	// biome gets the same-input before/after plate — while the
-	// request dispatch and the storage bindings moved OUT of the
-	// runtime / data chapters into the page-level `SystemMap` plate.
-	// The chapters that keep `ChapterRelation` are the ones whose
-	// relation genuinely is a linear chain (token cascade /
-	// delivery / integration / decision record).
+	// Round-6 review (Issue #1266) moved the dispatch and the
+	// bindings OUT of the runtime / data chapters into the
+	// page-level `SystemMap` plate; round-12 review (Issue #1266)
+	// brought chapter-zoomed versions BACK — the map shows the
+	// whole once, and each chapter now opens with the slice of the
+	// relation its own items explain (dispatch split / Worker↔
+	// bindings / gate timeline / before-after / gate→deploy
+	// process). The chapters that keep `ChapterRelation` are the
+	// ones whose relation genuinely is a linear chain (token
+	// cascade / integration / decision record).
 	const biomeSampleItem =
 		section.id === 'biome'
 			? section.items.find((item) => item.samples !== undefined && item.samples.length > 0)
 			: undefined;
 	const relation = CHAPTER_RELATIONS[section.id];
-	// Round-6 review (Issue #1266): the runtime and data chapters no
-	// longer mount their own dispatch / binding diagrams — the whole
-	// system is drawn ONCE as the page's protagonist plate right
-	// after the index (`SystemMap`), so a chapter opens with the
-	// instrument its content actually is (or straight into the
-	// ledger when its relation already lives on the map).
+	// Round-12 review (Issue #1266): the runtime and data chapters
+	// mount their own chapter-zoomed plates again (`DispatchPlate`
+	// / `BindingMapPlate`) — the page-level `SystemMap` owns the
+	// WHOLE once, and each chapter's plate owns the slice its items
+	// explain, so the relation is graspable before the ledger.
 	const showRelation = relation !== undefined;
 	return (
 		<FieldSection
@@ -505,8 +502,18 @@ function StackSectionBlock({
 			description={section.description}
 			fig={kit}
 		>
+			{/* Round-12 review (Issue #1266): every chapter now opens
+			    with the instrument its own relation IS — runtime gets
+			    the dispatch split, data gets the Worker↔bindings map,
+			    quality the gate timeline, biome the before/after
+			    plate, delivery the gate→deploy process — so arriving
+			    from the hero map, each chapter's distinct relation is
+			    graspable BEFORE the body text. */}
+			{section.id === 'runtime' ? <DispatchPlate /> : null}
+			{section.id === 'data' ? <BindingMapPlate /> : null}
 			{section.id === 'quality' ? <GateTimeline /> : null}
 			{biomeSampleItem ? <BiomeComparisonPlate item={biomeSampleItem} /> : null}
+			{section.id === 'delivery' ? <DeliveryFlow /> : null}
 			{showRelation ? <ChapterRelation eyebrow={relation.eyebrow} steps={relation.steps} /> : null}
 			{/* Issue #1266 wave 4 — each category is a kit envelope:
 			    the items mount on a `SpecimenSheet` with the category's
@@ -629,74 +636,92 @@ function SystemMap() {
 				>
 					BINDINGS — WRANGLER.JSONC
 				</p>
-				{[
-					{
-						binding: 'DB',
-						name: 'Cloudflare D1',
-						role: '構造化データ — portfolio / reactions の SQLite',
-					},
-					{
-						binding: 'MEDIA',
-						name: 'Cloudflare R2',
-						role: 'メディア blob — 公開画像の object storage',
-					},
-					{
-						binding: 'ASSETS',
-						name: 'Static Assets',
-						role: '静的配信 — Vite output と public/** を前段で配信',
-					},
-				].map((spoke) => (
-					<div
-						key={spoke.binding}
-						className={css({
-							display: 'flex',
-							alignItems: 'baseline',
-							gap: '3',
-							flexWrap: 'wrap',
-							paddingBlock: '2',
-						})}
-					>
-						<span
-							aria-hidden="true"
-							className={css({
-								fontFamily: 'mono',
-								fontSize: 'sm',
-								color: 'text.muted',
-							})}
-						>
-							→
-						</span>
-						<span
-							className={css({
-								fontFamily: 'mono',
-								fontSize: 'xs',
-								letterSpacing: '0.08em',
-								color: 'text.muted',
-								borderWidth: '1px',
-								borderStyle: 'solid',
-								borderColor: 'border.subtle',
-								borderRadius: '2px',
-								paddingInline: '1',
-							})}
-						>
-							{spoke.binding}
-						</span>
-						<span
-							className={css({
-								fontFamily: 'sans',
-								fontSize: 'md',
-								fontWeight: '600',
-								color: 'text.default',
-							})}
-						>
-							{spoke.name}
-						</span>
-						<span className={css({ ...noteMonoSm, flex: '1', minWidth: '12rem' })}>
-							{spoke.role}
-						</span>
-					</div>
+				{BINDING_SPOKES.map((spoke) => (
+					<BindingSpokeRow key={spoke.binding} spoke={spoke} />
 				))}
 			</div>
+		</div>
+	);
+}
+
+/**
+ * The three bindings `wrangler.jsonc` declares — the committed
+ * facts both the whole-system map and the data chapter's binding
+ * plate draw, so the two surfaces can never drift apart
+ * (round-12 review, Issue #1266).
+ */
+const BINDING_SPOKES = [
+	{
+		binding: 'DB',
+		name: 'Cloudflare D1',
+		role: '構造化データ — portfolio / reactions の SQLite',
+	},
+	{
+		binding: 'MEDIA',
+		name: 'Cloudflare R2',
+		role: 'メディア blob — 公開画像の object storage',
+	},
+	{
+		binding: 'ASSETS',
+		name: 'Static Assets',
+		role: '静的配信 — Vite output と public/** を前段で配信',
+	},
+] as const;
+
+type BindingSpoke = (typeof BINDING_SPOKES)[number];
+
+/**
+ * One binding spoke — `→ [BINDING] name — role` — shared by the
+ * system map's bindings block and the data chapter's protagonist
+ * plate.
+ */
+function BindingSpokeRow({ spoke }: { spoke: BindingSpoke }) {
+	return (
+		<div
+			className={css({
+				display: 'flex',
+				alignItems: 'baseline',
+				gap: '3',
+				flexWrap: 'wrap',
+				paddingBlock: '2',
+			})}
+		>
+			<span
+				aria-hidden="true"
+				className={css({
+					fontFamily: 'mono',
+					fontSize: 'sm',
+					color: 'text.muted',
+				})}
+			>
+				→
+			</span>
+			<span
+				className={css({
+					fontFamily: 'mono',
+					fontSize: 'xs',
+					letterSpacing: '0.08em',
+					color: 'text.muted',
+					borderWidth: '1px',
+					borderStyle: 'solid',
+					borderColor: 'border.subtle',
+					borderRadius: '2px',
+					paddingInline: '1',
+				})}
+			>
+				{spoke.binding}
+			</span>
+			<span
+				className={css({
+					fontFamily: 'sans',
+					fontSize: 'md',
+					fontWeight: '600',
+					color: 'text.default',
+				})}
+			>
+				{spoke.name}
+			</span>
+			<span className={css({ ...noteMonoSm, flex: '1', minWidth: '12rem' })}>{spoke.role}</span>
 		</div>
 	);
 }
@@ -1071,6 +1096,289 @@ function BiomeComparisonPlate({ item }: { item: StackItemView }) {
 				EXHIBIT — SAME INPUT, BEFORE / AFTER
 			</p>
 			<ItemSamples item={item} />
+		</div>
+	);
+}
+
+/**
+ * The `note.stock` instrument-panel idiom every chapter plate
+ * shares (round-12 review, Issue #1266): mono eyebrow, bordered
+ * stock ground, room for the diagram to be the chapter's first
+ * read. Extracted so the three new protagonists cannot drift in
+ * padding or border from their siblings.
+ */
+const chapterPlateClassName = css({
+	marginBlockStart: '8',
+	padding: { base: '5', md: '6' },
+	backgroundColor: 'note.stock',
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.subtle',
+	borderRadius: 'sm',
+});
+
+const chapterPlateEyebrowClassName = css({
+	margin: '0',
+	marginBlockEnd: '4',
+	fontFamily: 'mono',
+	fontSize: 'xs',
+	letterSpacing: '0.1em',
+	textTransform: 'uppercase',
+	color: 'text.muted',
+});
+
+/**
+ * DispatchPlate — the runtime chapter's protagonist (round-12
+ * review, Issue #1266). The chapter-zoomed slice of the hero
+ * `SystemMap`: the request enters the single Worker entry and
+ * splits between the Hono boundary and the TanStack Start handler.
+ * The map owns the whole once; this plate owns the dispatch the
+ * runtime items (Workers / Start / React / Hono / Vite) explain.
+ */
+function DispatchPlate() {
+	return (
+		<div className={chapterPlateClassName}>
+			<p className={chapterPlateEyebrowClassName}>EXHIBIT — REQUEST DISPATCH</p>
+			<div
+				className={css({
+					display: 'grid',
+					gridTemplateColumns: { base: 'minmax(0, 1fr)', lg: 'minmax(0, 1fr) auto minmax(0, 1fr)' },
+					alignItems: 'stretch',
+					columnGap: '3',
+					rowGap: '3',
+				})}
+			>
+				<PathNode label="request" note="あらゆる traffic の入口" />
+				<div
+					aria-hidden="true"
+					className={css({
+						display: 'flex',
+						alignItems: 'center',
+						justifyContent: 'center',
+						fontFamily: 'mono',
+						fontSize: 'lg',
+						color: 'text.muted',
+					})}
+				>
+					→
+				</div>
+				<PathNode
+					label="src/server.ts"
+					note="Worker の唯一の entry — path prefix で振り分け"
+					strong
+				/>
+			</div>
+			<div
+				className={css({
+					display: 'grid',
+					gridTemplateColumns: { base: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(0, 1fr)' },
+					gap: '3',
+					marginBlockStart: '3',
+					marginInlineStart: { base: '0', lg: '9ch' },
+				})}
+			>
+				<PathNode label="Hono" note="/api/v1/* · /webhooks/* · /oauth/* · /integrations/*" />
+				<PathNode label="TanStack Start" note="page と server function — 残りの全 route" />
+			</div>
+		</div>
+	);
+}
+
+/**
+ * BindingMapPlate — the data chapter's protagonist (round-12
+ * review, Issue #1266): the Worker↔bindings relation drawn as the
+ * chapter's own figure — `src/server.ts` on the left, the three
+ * `wrangler.jsonc` bindings as spokes on the right. The hero map
+ * shows this relation once inside the whole; here it is the
+ * chapter's main exhibit, with the explanation line and the item
+ * ledger (whose evidence links are the sources) directly beneath.
+ */
+function BindingMapPlate() {
+	return (
+		<div className={chapterPlateClassName}>
+			<p className={chapterPlateEyebrowClassName}>EXHIBIT — WORKER ↔ BINDINGS</p>
+			<p className={css({ ...noteMonoSm, margin: '0', marginBlockEnd: '4' })}>
+				Worker が env 経由で触れる binding はこの3系統だけ —
+				各項目の行がそれぞれの中身と採用理由を記録しています
+			</p>
+			<div
+				className={css({
+					display: 'grid',
+					gridTemplateColumns: { base: 'minmax(0, 1fr)', md: 'minmax(0, 4fr) minmax(0, 8fr)' },
+					alignItems: 'start',
+					columnGap: '6',
+					rowGap: '4',
+				})}
+			>
+				<PathNode
+					label="src/server.ts"
+					note="env.DB / env.MEDIA / env.ASSETS を参照する唯一の entry"
+					strong
+				/>
+				<div className={css({ minWidth: '0' })}>
+					{BINDING_SPOKES.map((spoke) => (
+						<BindingSpokeRow key={spoke.binding} spoke={spoke} />
+					))}
+				</div>
+			</div>
+		</div>
+	);
+}
+
+/**
+ * DeliveryFlow — the delivery chapter's protagonist (round-12
+ * review, Issue #1266): the 工程図 the chapter name promises —
+ * the quality gates a change must pass, then the delivery path to
+ * production, drawn as TWO labelled lanes joined by a gate→deploy
+ * connector. Distinct from `GateTimeline` (which is the quality
+ * chapter's time axis) and from the retired boxed-node chain:
+ * every node carries its stage number, so the ORDER is the figure.
+ */
+const DELIVERY_LANES = [
+	{
+		label: 'GATES — QUALITY/PROFILE.YAML',
+		steps: [
+			{ label: 'quality/profile.yaml', note: 'gate 構成の宣言元' },
+			{ label: 'validate:fast', note: 'すべての変更 — offline / read-only' },
+			{ label: 'validate:integration', note: 'release candidate で 1 回' },
+			{ label: 'validate:release', note: 'main merge 前の最終検証' },
+		],
+	},
+	{
+		label: 'DELIVERY — PR TO PRODUCTION',
+		steps: [
+			{ label: 'ticket PR', note: '変更単位の検証' },
+			{ label: 'release PR', note: '統合検証' },
+			{ label: 'owner 承認 → merge', note: 'main へ' },
+			{ label: 'Cloudflare Workers Builds', note: '唯一の deploy 主体 → production' },
+		],
+	},
+] as const;
+
+function DeliveryFlow() {
+	return (
+		<div className={chapterPlateClassName}>
+			<p className={chapterPlateEyebrowClassName}>PROCESS — GATE TO PRODUCTION</p>
+			<div className={css({ display: 'flex', flexDirection: 'column', gap: '6' })}>
+				{DELIVERY_LANES.map((lane, laneIndex) => (
+					<div key={lane.label} className={css({ minWidth: '0' })}>
+						<p
+							className={css({
+								margin: '0',
+								marginBlockEnd: '3',
+								fontFamily: 'mono',
+								fontSize: 'xs',
+								letterSpacing: '0.1em',
+								textTransform: 'uppercase',
+								color: 'text.muted',
+							})}
+						>
+							{lane.label}
+						</p>
+						<ol
+							className={css({
+								margin: '0',
+								padding: '0',
+								listStyle: 'none',
+								display: 'flex',
+								flexWrap: 'wrap',
+								alignItems: 'center',
+								columnGap: '3',
+								rowGap: '3',
+							})}
+						>
+							{lane.steps.map((step, stepIndex) => {
+								const stage = laneIndex * lane.steps.length + stepIndex + 1;
+								return (
+									<li
+										key={step.label}
+										className={css({
+											display: 'flex',
+											alignItems: 'center',
+											gap: '3',
+											minWidth: '0',
+										})}
+									>
+										{stepIndex > 0 ? (
+											<span
+												aria-hidden="true"
+												className={css({
+													fontFamily: 'mono',
+													fontSize: 'sm',
+													color: 'text.muted',
+												})}
+											>
+												→
+											</span>
+										) : null}
+										<div
+											className={css({
+												display: 'flex',
+												alignItems: 'baseline',
+												gap: '2',
+												minWidth: '0',
+												padding: '3',
+												borderWidth: '1px',
+												borderStyle: 'solid',
+												borderColor: 'border.subtle',
+												borderRadius: 'sm',
+												backgroundColor: 'bg.surface',
+											})}
+										>
+											<span
+												aria-hidden="true"
+												className={css({
+													fontFamily: 'mono',
+													fontSize: 'xs',
+													fontVariantNumeric: 'tabular-nums',
+													color: 'note.flag.reference',
+												})}
+											>
+												{String(stage).padStart(2, '0')}
+											</span>
+											<span
+												className={css({
+													display: 'flex',
+													flexDirection: 'column',
+													gap: '1',
+													minWidth: '0',
+												})}
+											>
+												<span
+													className={css({
+														fontFamily: 'mono',
+														fontSize: 'sm',
+														fontWeight: '600',
+														color: 'text.default',
+													})}
+												>
+													{step.label}
+												</span>
+												<span className={css(noteMonoSm)}>{step.note}</span>
+											</span>
+										</div>
+									</li>
+								);
+							})}
+						</ol>
+						{laneIndex === 0 ? (
+							<p
+								aria-hidden="true"
+								className={css({
+									margin: '0',
+									marginBlockStart: '3',
+									fontFamily: 'mono',
+									fontSize: 'xs',
+									letterSpacing: '0.08em',
+									color: 'text.muted',
+								})}
+							>
+								↓ gate 通過 → deploy
+							</p>
+						) : null}
+					</div>
+				))}
+			</div>
 		</div>
 	);
 }

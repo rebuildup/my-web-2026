@@ -50,12 +50,14 @@ test.describe('/contact page composition', () => {
 		// Design-fix round (Issue #1266): the correspondence guidance
 		// consolidated into the channels sheet and the 「依頼・訂正の
 		// 手紙」 postcard became the page's secondary guidance — a
-		// third, deliberate section.
+		// third, deliberate section. Round 12 put the pre-write checks
+		// BEFORE the listing record so the contact → checks gaze is
+		// continuous and the record reads as the subordinate field.
 		const sections = page.locator(PAGE_CONTENT_SECTIONS);
 		await expect(sections).toHaveCount(3);
 		await expect(sections.nth(0)).toHaveAttribute('aria-labelledby', 'contact-hero-title');
-		await expect(sections.nth(1)).toHaveAttribute('aria-labelledby', 'channels-heading');
-		await expect(sections.nth(2)).toHaveAttribute('aria-labelledby', 'contact-postcard-heading');
+		await expect(sections.nth(1)).toHaveAttribute('aria-labelledby', 'contact-postcard-heading');
+		await expect(sections.nth(2)).toHaveAttribute('aria-labelledby', 'channels-heading');
 
 		// Skip-to-content + main landmark.
 		await expect(page.locator('a[href="#main"]')).toHaveCount(1);

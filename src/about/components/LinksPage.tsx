@@ -87,6 +87,31 @@ function GroupSeal({ icon }: { icon: string }) {
 	);
 }
 
+/**
+ * The group's shared mark (round-12 review, Issue #1266): the SAME
+ * seal + `FIG.0n` stamp pair the hero's classification index, the
+ * entrance sheet and every ledger heading all carry, so an index
+ * row and its target group correspond by NUMBER and by MARK — not
+ * by words alone. Both marks are decorative (`aria-hidden` inside
+ * `GroupSeal` / `FigStamp` is text but paired with the ordinal
+ * line), the words carry the meaning.
+ */
+function GroupMarker({ group, index }: { group: AboutLinkGroup; index: number }) {
+	return (
+		<span
+			className={css({
+				display: 'inline-flex',
+				alignItems: 'baseline',
+				gap: '2',
+				flexShrink: '0',
+			})}
+		>
+			<GroupSeal icon={GROUP_ICONS[group.id] ?? FALLBACK_GROUP_ICON} />
+			<FigStamp fig={`FIG.${String(index).padStart(2, '0')}`} />
+		</span>
+	);
+}
+
 function LinksIndex({ groups }: { readonly groups: readonly AboutLinkGroup[] }) {
 	return (
 		<EditorialIndex
@@ -95,9 +120,9 @@ function LinksIndex({ groups }: { readonly groups: readonly AboutLinkGroup[] }) 
 				href: `#links-group-${group.id}`,
 				// The ordinal the group headings print — `0n — labelEn`
 				// — so an index row and its target heading correspond
-				// by number, by the seal and by count.
+				// by number, by the shared seal+FIG mark and by count.
 				number: String(index + 1).padStart(2, '0'),
-				marker: <GroupSeal icon={GROUP_ICONS[group.id] ?? FALLBACK_GROUP_ICON} />,
+				marker: <GroupMarker group={group} index={index + 1} />,
 				// Bilingual label — the same `label / labelEn` pairing
 				// the group headings print, so an index row and its
 				// target heading correspond by words as well as number.
@@ -220,7 +245,6 @@ function LinksEmptyState() {
  * directory voice.
  */
 function SiteEntrances({ group, index }: { group: AboutLinkGroup; index: number }) {
-	const icon = GROUP_ICONS[group.id] ?? FALLBACK_GROUP_ICON;
 	const ordinal = String(index).padStart(2, '0');
 	return (
 		<div id={`links-group-${group.id}`} className={css({ marginBlockStart: '8' })}>
@@ -247,22 +271,24 @@ function SiteEntrances({ group, index }: { group: AboutLinkGroup; index: number 
 							color: 'text.muted',
 						})}
 					>
-						<GroupSeal icon={icon} />
-						<FigStamp fig={`FIG.${ordinal}`} />
+						<GroupMarker group={group} index={index} />
 						{`${ordinal} — ${group.labelEn}`}
 					</p>
 					<h2
 						className={css({
 							margin: '0',
 							fontFamily: 'heading',
-							fontSize: 'xl',
+							// Round-12 review (Issue #1266): the entrance sheet
+							// is group 01 of the same directory — its heading
+							// takes the same `2xl` step the ledger groups do.
+							fontSize: '2xl',
 							fontWeight: '700',
 							lineHeight: '1.3',
 							color: 'text.default',
 						})}
 					>
 						{group.label}
-						<span lang="en" className={css({ color: 'text.muted', fontSize: 'md' })}>
+						<span lang="en" className={css({ color: 'text.muted', fontSize: 'lg' })}>
 							{' '}
 							/ {group.labelEn}
 						</span>
@@ -421,16 +447,14 @@ function linkHost(url: string): string | null {
  * (`paddingBlock: '10'`) plus a hairline — never by a new surface.
  */
 function DirectoryGroup({ group, index }: { group: AboutLinkGroup; index: number }) {
-	const icon = GROUP_ICONS[group.id] ?? FALLBACK_GROUP_ICON;
 	return (
 		<div
 			id={`links-group-${group.id}`}
 			className={css({
-				// Round-9 review (Issue #1266): a group's start is a
-				// THRESHOLD, not a slightly larger gap — deep
-				// whitespace (`16`) plus the hairline makes each
-				// section findable while scanning the page.
-				paddingBlock: '16',
+				// Round-12 review (Issue #1266): a group's start is a
+				// THRESHOLD — deep whitespace (`20`) plus the hairline
+				// makes each section findable while scanning the page.
+				paddingBlock: '20',
 				borderBlockStartWidth: '1px',
 				borderBlockStartStyle: 'solid',
 				borderBlockStartColor: 'border.subtle',
@@ -477,22 +501,25 @@ function DirectoryGroup({ group, index }: { group: AboutLinkGroup; index: number
 						color: 'text.muted',
 					})}
 				>
-					<GroupSeal icon={icon} />
-					<FigStamp fig={`FIG.${String(index).padStart(2, '0')}`} />
+					<GroupMarker group={group} index={index} />
 					{`${String(index).padStart(2, '0')} — ${group.labelEn}`}
 				</p>
 				<h3
 					className={css({
 						margin: '0',
 						fontFamily: 'heading',
-						fontSize: 'xl',
+						// Round-12 review (Issue #1266): the group heading
+						// is the scan target — it takes the `2xl` step so
+						// a group's start is unmistakable against the
+						// ledger rows beneath it.
+						fontSize: '2xl',
 						fontWeight: '700',
 						lineHeight: '1.3',
 						color: 'text.default',
 					})}
 				>
 					{group.label}
-					<span lang="en" className={css({ color: 'text.muted', fontSize: 'md' })}>
+					<span lang="en" className={css({ color: 'text.muted', fontSize: 'lg' })}>
 						{' '}
 						/ {group.labelEn}
 					</span>

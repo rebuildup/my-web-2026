@@ -39,6 +39,18 @@ byte(s), aggregate `sha256:22059894…`）と **byte 同一**。#1454 の
 `e2e/`・`docs/`・`package.json` の scripts 節のみで、shipped
 bytes に影響しないことが実測で確認できた。lockfile digest も不変。
 
+## Re-freeze on evidence head f755381e
+
+Phase A / step 9 記録 commit（`f755381e`、docs のみ）を含む
+release head で再度 freeze run を実行し、byte 同一性を確認した。
+
+- Freeze run: [47028761845](https://github.com/rebuildup/my-web-2026/actions/runs/47028761845)
+  （`workflow_dispatch` on `release-0-21-1`、conclusion **success**）
+- `artifact:attestation:check` / `artifact:bytes:check`: **PASS**
+- aggregate `sha256:22059894900822eef5e7ac16cb71805d5565e17134948d6c90010f5e538cdeb0`
+  —— `1b180e07` と **byte 同一**（635 files / 49,150,109 bytes）。
+  証跡 docs の追加は shipped bytes に影響しないことが実測で確認できた。
+
 ## Scope note
 
 The attested scope is the GitHub Actions production Build Output;

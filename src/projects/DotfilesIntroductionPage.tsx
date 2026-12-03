@@ -1,4 +1,4 @@
-import { css } from '../../styled-system/css';
+import { css, cx } from '../../styled-system/css';
 import { Badge } from '../editorial/primitives/Badge';
 import { Button } from '../editorial/primitives/Button';
 import { Container } from '../editorial/primitives/Container';
@@ -30,6 +30,139 @@ import { availabilityLabel, unavailableNotice } from './unavailable-copy';
 
 export interface DotfilesIntroductionPageProps {
 	readonly view: ProjectIntroductionView;
+}
+
+/**
+ * BoundaryMap — the page's lead figure (Issue #1266 round-7, g02).
+ *
+ * The review read the dotfiles/pc-setup split as "two same-shaped
+ * explanation cards the reader must parse as prose". The boundary is
+ * a RELATION, so the hero now draws it as one diagram: the machine
+ * layer on top, the user-config layer below it, and the order arrow
+ * between them — どちらが何を担うかが配置で読める. Every label
+ * restates a fact the boundary section's prose and the upstream
+ * README already own; nothing here invents a responsibility.
+ */
+function BoundaryMap() {
+	return (
+		<figure
+			aria-label="dotfiles と pc-setup の境界図"
+			className={css({ margin: '0', minWidth: '0' })}
+		>
+			<figcaption
+				className={css({
+					fontFamily: 'mono',
+					fontSize: 'xs',
+					letterSpacing: '0.08em',
+					textTransform: 'uppercase',
+					color: 'text.muted',
+				})}
+			>
+				Boundary map — 先にマシン、次にユーザー設定
+			</figcaption>
+			<Stack gap="3" className={css({ marginBlockStart: '4' })}>
+				<BoundaryLayer
+					name="pc-setup"
+					caption="マシンとパッケージ"
+					items={['OS の初期化', 'パッケージの導入', 'dotfiles clone 前の bootstrap']}
+				/>
+				<div
+					aria-hidden="true"
+					className={css({
+						display: 'flex',
+						alignItems: 'center',
+						gap: '3',
+						paddingInlineStart: '4',
+						color: 'text.muted',
+					})}
+				>
+					<span className={css({ fontFamily: 'mono', fontSize: 'lg' })}>↓</span>
+					<span className={css({ fontFamily: 'mono', fontSize: 'xs', letterSpacing: '0.06em' })}>
+						dotfiles はその上に乗る
+					</span>
+				</div>
+				<BoundaryLayer
+					name="dotfiles"
+					caption="ユーザー設定"
+					emphasis
+					items={[
+						'home/ を $HOME にリンク',
+						'agent 共通設定を submodule commit で固定',
+						'Infisical 経由の実行時 secret 注入',
+					]}
+				/>
+			</Stack>
+		</figure>
+	);
+}
+
+function BoundaryLayer({
+	name,
+	caption,
+	items,
+	emphasis = false,
+}: {
+	readonly name: string;
+	readonly caption: string;
+	readonly items: readonly string[];
+	readonly emphasis?: boolean;
+}) {
+	return (
+		<div
+			className={css({
+				padding: '5',
+				backgroundColor: emphasis ? 'bg.surface' : 'bg.subtle',
+				borderWidth: '1px',
+				borderStyle: 'solid',
+				borderColor: emphasis ? 'border.strong' : 'border.subtle',
+				borderRadius: 'md',
+				minWidth: '0',
+			})}
+		>
+			<Cluster gap="3" align="baseline">
+				<span
+					className={css({
+						fontFamily: 'mono',
+						fontSize: 'md',
+						fontWeight: '700',
+						color: 'text.default',
+					})}
+				>
+					{name}
+				</span>
+				<span className={css({ fontFamily: 'sans', fontSize: 'sm', color: 'text.muted' })}>
+					{caption}
+				</span>
+				{emphasis ? <ArchivalStamp>This repository</ArchivalStamp> : null}
+			</Cluster>
+			<ul
+				className={cx(
+					listResetClassName,
+					css({
+						margin: '0',
+						marginBlockStart: '3',
+						display: 'flex',
+						flexDirection: 'column',
+						gap: '2',
+					}),
+				)}
+			>
+				{items.map((item) => (
+					<li
+						key={item}
+						className={css({
+							fontFamily: 'mono',
+							fontSize: 'xs',
+							lineHeight: '1.7',
+							color: 'text.muted',
+						})}
+					>
+						{item}
+					</li>
+				))}
+			</ul>
+		</div>
+	);
 }
 
 const SECTION_META: Readonly<
@@ -133,13 +266,14 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 						className={css({ marginBlockStart: '4' })}
 					/>
 					{/* Issue #1341 — evidence-split hero: the page's
-					    protagonist is the repository itself, so the committed
-					    top-level listing (the same allowlisted `layout`
-					    structure the README excerpt carries) sits in the
-					    entry's right column instead of inside the Boundary
-					    section. When the snapshot has no layout entries the
-					    column is simply absent and the copy column keeps the
-					    full measure. */}
+					    protagonist sits in the entry's right column.
+					    Issue #1266 round-7 (g02) replaced the repo
+					    listing with the BoundaryMap — the
+					    dotfiles/pc-setup split is the page's subject,
+					    so the boundary diagram is the figure the
+					    first view leads with. When the snapshot has
+					    no layout entries nothing is lost: the map is
+					    authored copy, not snapshot data. */}
 					<Grid
 						template="12"
 						gap="10"
@@ -290,11 +424,16 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 								</Cluster>
 							</div>
 						</GridItem>
-						{snapshot ? (
-							<GridItem span={{ base: 12, lg: 4 }} start={{ base: 1, lg: 9 }}>
-								<RepoRootPanel snapshot={snapshot} />
-							</GridItem>
-						) : null}
+						{/* Issue #1266 round-7 (g02) — the boundary IS the
+						    lead figure now: one diagram places pc-setup
+						    above dotfiles with each layer's duties as
+						    positioned items, so the split reads before
+						    any prose. The committed repo listing moved
+						    into the Boundary section as reference
+						    material under the diagram. */}
+						<GridItem span={{ base: 12, lg: 5 }} start={{ base: 1, lg: 8 }}>
+							<BoundaryMap />
+						</GridItem>
 					</Grid>
 				</PageSection>
 
@@ -395,6 +534,8 @@ function BoundarySection({
 }: {
 	readonly snapshot: NonNullable<ProjectIntroductionView['snapshot']>;
 }) {
+	const layout = snapshot.introduction.sections.find((section) => section.id === 'layout');
+	const hasRootListing = (layout?.structure.length ?? 0) > 0;
 	return (
 		<PageSection labelledBy="dotfiles-boundary-heading">
 			<CueTag
@@ -409,70 +550,83 @@ function BoundarySection({
 				title="dotfiles と pc-setup の境界"
 				description="マシンを用意する層と、マシンが用意された後のユーザー設定を分けています。"
 			/>
-			<Grid columns={2} gap="4">
-				{/* Issue #887: the panel separates itself from the page
-				    by FILL, not by a hairline enclosure. `border.subtle`
-				    is the system's decorative separator; the two
-				    boundary panels are raised planes instead. */}
-				<Panel as="article" variant="surface" padding="6" radius="lg">
-					{/* Issue #1266 design-expansion round 2 (g02 review) —
-					    the two boundary panels carry equal weight, so the
-					    archive stamp marks WHICH one is this repository
-					    before the reader parses either card. */}
-					<Cluster gap="3" align="center">
-						<Badge tone="accent">dotfiles</Badge>
-						<ArchivalStamp>This repository</ArchivalStamp>
-					</Cluster>
-					<h3
-						className={css({
-							margin: '0',
-							marginBlockStart: '2',
-							fontFamily: 'heading',
-							fontSize: 'lg',
-							fontWeight: '700',
-							color: 'text.default',
-						})}
-					>
-						ユーザー設定
-					</h3>
-					<p className={bodyTextClassName} style={{ marginBlockStart: '8px' }}>
-						home/ を $HOME にリンクし、Claude Code / Codex / OpenCode の共通設定を submodule の
-						commit で固定します。secret はリポジトリに置かず、プロセス単位で注入します。
-					</p>
-					<p className={sourceNoteClassName} style={{ marginBlockStart: '8px' }}>
-						上流 README の Principles と Layout が、この層の契約です。
-					</p>
-				</Panel>
-				<Panel as="article" variant="surface" padding="6" radius="lg">
-					<Badge>pc-setup</Badge>
-					<h3
-						className={css({
-							margin: '0',
-							marginBlockStart: '2',
-							fontFamily: 'heading',
-							fontSize: 'lg',
-							fontWeight: '700',
-							color: 'text.default',
-						})}
-					>
-						マシンとパッケージ
-					</h3>
-					<p className={bodyTextClassName} style={{ marginBlockStart: '8px' }}>
-						OS の初期化、パッケージの導入、dotfiles を clone する前の bootstrap
-						を担います。ユーザー設定そのものは持ちません。
-					</p>
-					<p className={sourceNoteClassName} style={{ marginBlockStart: '8px' }}>
-						境界は上流 README の Principles と ADR-0002 に記録されています。
-					</p>
-					<TextLink
-						href="https://github.com/rebuildup/pc-setup"
-						target="_blank"
-						rel="noopener noreferrer"
-					>
-						rebuildup/pc-setup
-					</TextLink>
-				</Panel>
-			</Grid>
+			{/* Issue #1266 round-7 (g02) — the boundary diagram now
+			    leads the page (hero), so this section is the REFERENCE
+			    under it: each layer's contract as a plain two-column
+			    reading, and the committed repo listing as the material
+			    a reader checks the relationship against. The twin
+			    explanation cards are gone — the relation is drawn
+			    above, the prose only has to confirm it. */}
+			<div
+				className={css({
+					display: 'grid',
+					gridTemplateColumns: {
+						base: '1fr',
+						lg: hasRootListing ? 'minmax(0, 7fr) minmax(0, 5fr)' : '1fr',
+					},
+					gap: '8',
+					marginBlockStart: '8',
+					alignItems: 'start',
+				})}
+			>
+				<Stack gap="10">
+					<div>
+						<Cluster gap="3" align="baseline">
+							<Badge tone="accent">dotfiles</Badge>
+							<ArchivalStamp>This repository</ArchivalStamp>
+						</Cluster>
+						<h3
+							className={css({
+								margin: '0',
+								marginBlockStart: '2',
+								fontFamily: 'heading',
+								fontSize: 'lg',
+								fontWeight: '700',
+								color: 'text.default',
+							})}
+						>
+							ユーザー設定
+						</h3>
+						<p className={bodyTextClassName} style={{ marginBlockStart: '8px' }}>
+							home/ を $HOME にリンクし、Claude Code / Codex / OpenCode の共通設定を submodule の
+							commit で固定します。secret はリポジトリに置かず、プロセス単位で注入します。
+						</p>
+						<p className={sourceNoteClassName} style={{ marginBlockStart: '8px' }}>
+							上流 README の Principles と Layout が、この層の契約です。
+						</p>
+					</div>
+					<div>
+						<Badge>pc-setup</Badge>
+						<h3
+							className={css({
+								margin: '0',
+								marginBlockStart: '2',
+								fontFamily: 'heading',
+								fontSize: 'lg',
+								fontWeight: '700',
+								color: 'text.default',
+							})}
+						>
+							マシンとパッケージ
+						</h3>
+						<p className={bodyTextClassName} style={{ marginBlockStart: '8px' }}>
+							OS の初期化、パッケージの導入、dotfiles を clone する前の bootstrap
+							を担います。ユーザー設定そのものは持ちません。
+						</p>
+						<p className={sourceNoteClassName} style={{ marginBlockStart: '8px' }}>
+							境界は上流 README の Principles と ADR-0002 に記録されています。
+						</p>
+						<TextLink
+							href="https://github.com/rebuildup/pc-setup"
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							rebuildup/pc-setup
+						</TextLink>
+					</div>
+				</Stack>
+				{hasRootListing ? <RepoRootPanel snapshot={snapshot} /> : null}
+			</div>
 			<p className={sourceNoteClassName} style={{ marginBlockStart: '16px' }}>
 				このページの抜粋元:{' '}
 				<TextLink href={snapshot.source.readmeUrl} target="_blank" rel="noopener noreferrer">

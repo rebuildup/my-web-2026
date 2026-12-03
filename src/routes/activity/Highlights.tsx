@@ -122,6 +122,62 @@ const releaseRowClassName = css({
 
 const workCardClassName = cx(css(vStackGap2), css({ minWidth: '0' }));
 
+/* Issue #1266 round-7 (g01) — the lead work is the hero's
+   PROTAGONIST: the cover runs at frame scale (16:9, the portfolio
+   card ratio) and the title takes the heading face at display-adjacent
+   size, so the page opens with one work you can name and date
+   (`periodLabel`) before any aggregate number appears. */
+const leadCoverClassName = css({
+	display: 'block',
+	width: '100%',
+	aspectRatio: '16 / 9',
+	objectFit: 'cover',
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.subtle',
+	borderRadius: 'sm',
+	backgroundColor: 'bg.subtle',
+});
+
+const leadCoverLinkClassName = css({
+	display: 'block',
+	_focusVisible: focusRing,
+});
+
+const leadPlateClassName = css({
+	display: 'grid',
+	placeItems: 'center',
+	width: '100%',
+	aspectRatio: '16 / 9',
+	padding: '6',
+	textAlign: 'center',
+	backgroundColor: 'bg.subtle',
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.subtle',
+	borderRadius: 'sm',
+});
+
+const leadPlateNameClassName = css({
+	margin: '0',
+	fontFamily: 'heading',
+	fontSize: '2xl',
+	fontWeight: '700',
+	lineHeight: '1.2',
+	letterSpacing: '-0.01em',
+	color: 'text.muted',
+});
+
+const leadTitleClassName = css({
+	margin: '0',
+	fontFamily: 'heading',
+	fontSize: { base: 'xl', lg: '2xl' },
+	fontWeight: '700',
+	lineHeight: '1.25',
+	letterSpacing: '-0.01em',
+	color: 'text.default',
+});
+
 const workCoverClassName = css({
 	display: 'block',
 	width: '100%',
@@ -276,26 +332,76 @@ function HighlightWorkCard({ work }: { readonly work: ActivityHighlightWork }) {
 	);
 }
 
-/** 「選定作品」 — the editorial selection, as summary cards. */
-function WorksBlock({ highlights }: { readonly highlights: ActivityHighlights }) {
-	if (highlights.works.length === 0) return null;
+/**
+ * 「選定作品」 — the editorial selection, as summary cards.
+ *
+ * Issue #1266 round-7 (g01): the FIRST selected work no longer
+ * renders here — it is the hero's lead (`LeadWork`), so this block
+ * now carries only the REMAINDER of the selection, under its own
+ * heading. An empty remainder omits the block entirely (the lead
+ * already proved the selection is non-empty).
+ */
+function WorksBlock({ works }: { readonly works: readonly ActivityHighlightWork[] }) {
+	if (works.length === 0) return null;
 	return (
 		<div>
-			<h3 className={blockTitleClassName}>選定作品</h3>
+			<h3 className={blockTitleClassName}>あわせて選んだ作品</h3>
 			<p className={blockDescriptionClassName}>
-				この記録を代表する作品を、Portfolio の editorial selection から選んでいます。
+				冒頭の作品に続く、Portfolio の editorial selection からの選定です。
 			</p>
 			<Grid
 				as="ul"
-				columns={3}
+				columns={works.length >= 3 ? 3 : 2}
 				gap="6"
 				className={css({ margin: '0', marginBlockStart: '6', padding: '0', listStyle: 'none' })}
 			>
-				{highlights.works.slice(0, ACTIVITY_HIGHLIGHT_WORK_COUNT).map((work) => (
+				{works.slice(0, ACTIVITY_HIGHLIGHT_WORK_COUNT).map((work) => (
 					<HighlightWorkCard key={work.slug} work={work} />
 				))}
 			</Grid>
 		</div>
+	);
+}
+
+/**
+ * `LeadWork` — Issue #1266 round-7 (g01): the review's protagonist
+ * ask. ONE selected work at frame scale: the cover (or an honest
+ * typographic plate when the work published none) with the work's
+ * name and its authored period label read together underneath —
+ * 作品名と日付を画像と一緒に読める, before any aggregate figure.
+ */
+function LeadWork({ work }: { readonly work: ActivityHighlightWork }) {
+	return (
+		<article className={workCardClassName} data-highlight-work={work.slug}>
+			<p className={workEyebrowClassName}>選定作品 / Featured work</p>
+			{work.cover ? (
+				<a href={work.href} className={leadCoverLinkClassName} aria-label={work.cover.alt}>
+					<img
+						src={work.cover.url}
+						alt={work.cover.alt}
+						width={work.cover.width ?? undefined}
+						height={work.cover.height ?? undefined}
+						loading="eager"
+						className={leadCoverClassName}
+					/>
+				</a>
+			) : (
+				<div className={leadPlateClassName}>
+					<p className={leadPlateNameClassName}>{work.title}</p>
+				</div>
+			)}
+			{work.periodLabel ? <p className={workEyebrowClassName}>{work.periodLabel}</p> : null}
+			<h4 className={leadTitleClassName}>
+				<a href={work.href} className={linkClassName}>
+					{work.title}
+				</a>
+			</h4>
+			{work.summary ? <p className={workSummaryClassName}>{work.summary}</p> : null}
+			<a href={work.href} className={quietLinkClassName}>
+				case study
+				<MaterialSymbol d={ARROW_FORWARD_PATH} size={14} />
+			</a>
+		</article>
 	);
 }
 
@@ -360,20 +466,53 @@ export function ActivityHighlightsView({
 			</p>
 		);
 	}
+	/* Issue #1266 round-7 (g01) — the band is now protagonist-first:
+	   ONE selected work at frame scale leads, the aggregate summary
+	   drops to the aside beside it (集計はその脇の補足), the measured
+	   contributions and the remaining selection follow as reference,
+	   and the newest releases close the record. */
+	const lead = highlights.works[0];
+	const rest = highlights.works.slice(1);
 	return (
 		<div
 			className={css({ display: 'flex', flexDirection: 'column', gap: '10' })}
 			data-testid="activity-highlights"
 		>
-			<Grid template="12" gap="6" columnGap={{ base: '4', lg: '10' }}>
-				<GridItem span={{ base: 12, lg: 5 }} className={css({ minWidth: '0' })}>
-					<SummaryPanel highlights={highlights} />
-				</GridItem>
-				<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>
-					<MeasuresBlock highlights={highlights} />
-				</GridItem>
-			</Grid>
-			<WorksBlock highlights={highlights} />
+			{lead ? (
+				<Grid template="12" gap="6" columnGap={{ base: '4', lg: '10' }}>
+					<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>
+						<LeadWork work={lead} />
+					</GridItem>
+					<GridItem
+						span={{ base: 12, lg: 5 }}
+						className={css({ minWidth: '0', alignSelf: 'start' })}
+					>
+						<SummaryPanel highlights={highlights} />
+					</GridItem>
+				</Grid>
+			) : (
+				<Grid template="12" gap="6" columnGap={{ base: '4', lg: '10' }}>
+					<GridItem span={{ base: 12, lg: 5 }} className={css({ minWidth: '0' })}>
+						<SummaryPanel highlights={highlights} />
+					</GridItem>
+					<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>
+						<MeasuresBlock highlights={highlights} />
+					</GridItem>
+				</Grid>
+			)}
+			{lead ? (
+				<Grid template="12" gap="6" columnGap={{ base: '4', lg: '10' }}>
+					<GridItem
+						span={{ base: 12, lg: 5 }}
+						className={css({ minWidth: '0', alignSelf: 'start' })}
+					>
+						<MeasuresBlock highlights={highlights} />
+					</GridItem>
+					<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>
+						<WorksBlock works={rest} />
+					</GridItem>
+				</Grid>
+			) : null}
 			<ReleasesBlock highlights={highlights} />
 		</div>
 	);

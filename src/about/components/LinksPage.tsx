@@ -154,10 +154,22 @@ export function LinksPage({ groups }: LinksPageProps) {
 													timecodeSeed={70 + groupIndex}
 												/>
 											) : null}
+											{/* Issue #1266 round-7 (g03) — the three
+											    external groups no longer share one
+											    band grammar: the first keeps the
+											    rail-and-ledger directory, the
+											    second lifts its heading to a
+											    full-width masthead over denser
+											    rows, and the last opens on air —
+											    heading position, row density and
+											    the beat above each group all
+											    differ, while the name · handle ·
+											    domain alignment stays. */}
 											<IndexGroupSection
 												group={group}
 												index={groupIndex}
 												number={groupNumbers.get(group.id) ?? 0}
+												variant={groupIndex === 0 ? 'rail' : groupIndex === 1 ? 'masthead' : 'airy'}
 											/>
 										</Fragment>
 									))}
@@ -403,7 +415,53 @@ function EntranceGroup({ group, number }: { group: AboutLinkGroup; number: numbe
  * addressable unit — and the ordinal printed beside the icon is
  * the same number the hero's group index assigned.
  */
+/**
+ * The three external-group compositions (Issue #1266 round-7, g03).
+ *
+ * The round-6 bands were uniform — same rail, same heading step,
+ * same row padding — so アカウント / 開発 / ゲーム read as one
+ * ruled list the review could only navigate by label. Each group
+ * now owns a different grammar while the row's three-column
+ * alignment (name · handle · domain) stays identical:
+ *
+ *   - `rail`    — the directory band: heading in the left rail,
+ *                 rows at standard density (accounts).
+ *   - `masthead`— the heading lifts to a full-width display line
+ *                 ABOVE the rows, which tighten to a denser ledger
+ *                 (development).
+ *   - `airy`    — a quiet eyebrow heading and rows given room to
+ *                 breathe, the sparsest group read as a short
+ *                 programme note rather than a ledger (games).
+ */
+type IndexGroupVariant = 'rail' | 'masthead' | 'airy';
+
 function IndexGroupSection({
+	group,
+	index,
+	number,
+	variant,
+}: {
+	group: AboutLinkGroup;
+	index: number;
+	number: number;
+	variant: IndexGroupVariant;
+}) {
+	if (variant === 'masthead') {
+		return <MastheadGroupSection group={group} number={number} />;
+	}
+	if (variant === 'airy') {
+		return <AiryGroupSection group={group} number={number} />;
+	}
+	return <RailGroupSection group={group} index={index} number={number} />;
+}
+
+/** The shared heading facts every variant prints identically. */
+function groupHeadingParts(group: AboutLinkGroup, number: number) {
+	return { ordinal: String(number).padStart(2, '0'), count: `${group.links.length} links` };
+}
+
+/** `rail` — heading in the left rail, rows at standard density. */
+function RailGroupSection({
 	group,
 	index,
 	number,
@@ -413,6 +471,7 @@ function IndexGroupSection({
 	number: number;
 }) {
 	const icon = GROUP_ICONS[group.id] ?? FALLBACK_GROUP_ICON;
+	const { ordinal, count } = groupHeadingParts(group, number);
 	return (
 		<div
 			id={`links-group-${group.id}`}
@@ -442,7 +501,7 @@ function IndexGroupSection({
 					})}
 				>
 					<span aria-hidden="true" className={css({ color: 'text.muted' })}>
-						{String(number).padStart(2, '0')}
+						{ordinal}
 					</span>
 					<MaterialSymbol d={icon} size={index === 0 ? 18 : 14} />
 					{group.label}
@@ -461,10 +520,144 @@ function IndexGroupSection({
 						color: 'text.muted',
 					})}
 				>
-					{group.links.length} links
+					{count}
 				</p>
 			</div>
-			<ExternalAccountIndex group={group} />
+			<ExternalAccountIndex group={group} density="standard" />
+		</div>
+	);
+}
+
+/**
+ * `masthead` — the heading leaves the rail and becomes a full-width
+ * display line over the rows; the ledger underneath runs denser
+ * (tighter row padding) so the group reads as a different document
+ * from the directory band above it.
+ */
+function MastheadGroupSection({
+	group,
+	number,
+}: {
+	group: AboutLinkGroup;
+	number: number;
+}) {
+	const icon = GROUP_ICONS[group.id] ?? FALLBACK_GROUP_ICON;
+	const { ordinal, count } = groupHeadingParts(group, number);
+	return (
+		<div id={`links-group-${group.id}`} className={css({ minWidth: '0' })}>
+			<h3
+				className={css({
+					display: 'flex',
+					alignItems: 'baseline',
+					flexWrap: 'wrap',
+					gap: '3',
+					margin: '0',
+					paddingBlock: '4',
+					borderBlockStartWidth: '1px',
+					borderBlockStartStyle: 'solid',
+					borderBlockStartColor: 'border.strong',
+					fontFamily: 'heading',
+					fontSize: { base: 'xl', lg: '2xl' },
+					fontWeight: '700',
+					letterSpacing: '-0.01em',
+					lineHeight: '1.2',
+					color: 'text.default',
+				})}
+			>
+				<span aria-hidden="true" className={css({ color: 'text.muted' })}>
+					{ordinal}
+				</span>
+				<MaterialSymbol d={icon} size={22} />
+				<span lang="ja">{group.label}</span>
+				<span
+					lang="en"
+					className={css({
+						fontFamily: 'mono',
+						fontSize: { base: 'sm', lg: 'md' },
+						fontWeight: '500',
+						letterSpacing: '0.08em',
+						color: 'text.muted',
+					})}
+				>
+					/ {group.labelEn}
+				</span>
+				<span
+					className={css({
+						marginInlineStart: 'auto',
+						fontFamily: 'mono',
+						fontSize: 'xs',
+						letterSpacing: '0.04em',
+						color: 'text.muted',
+					})}
+				>
+					{count}
+				</span>
+			</h3>
+			<ExternalAccountIndex group={group} density="dense" />
+		</div>
+	);
+}
+
+/**
+ * `airy` — the sparsest group: a quiet eyebrow heading and rows set
+ * with the most air on the page, so three links read as a short
+ * programme note, not a ledger squeezed to match the others.
+ */
+function AiryGroupSection({
+	group,
+	number,
+}: {
+	group: AboutLinkGroup;
+	number: number;
+}) {
+	const icon = GROUP_ICONS[group.id] ?? FALLBACK_GROUP_ICON;
+	const { ordinal, count } = groupHeadingParts(group, number);
+	return (
+		<div
+			id={`links-group-${group.id}`}
+			className={css({
+				display: 'grid',
+				gridTemplateColumns: { base: '1fr', lg: 'minmax(0, 15rem) minmax(0, 1fr)' },
+				columnGap: '10',
+				rowGap: '6',
+				alignItems: 'start',
+				paddingBlock: '14',
+				minWidth: '0',
+			})}
+		>
+			<div className={css({ minWidth: '0' })}>
+				<p
+					className={css({
+						display: 'flex',
+						alignItems: 'center',
+						gap: '2',
+						margin: '0',
+						fontFamily: 'mono',
+						fontSize: 'xs',
+						letterSpacing: '0.14em',
+						textTransform: 'uppercase',
+						color: 'text.muted',
+					})}
+				>
+					<span aria-hidden="true">{ordinal}</span>
+					<MaterialSymbol d={icon} size={14} />
+					<span lang="ja">{group.label}</span>
+					<span lang="en">/ {group.labelEn}</span>
+				</p>
+				<p
+					className={css({
+						margin: '0',
+						marginBlockStart: '3',
+						fontFamily: 'mono',
+						fontSize: 'xs',
+						letterSpacing: '0.04em',
+						color: 'text.muted',
+					})}
+				>
+					{count}
+				</p>
+			</div>
+			<ExternalAccountIndex group={group} density="airy" />
 		</div>
 	);
 }
@@ -478,7 +671,20 @@ function IndexGroupSection({
  * stays in the href; what the eye reads is "who / where", not
  * "how".
  */
-function ExternalAccountIndex({ group }: { group: AboutLinkGroup }) {
+function ExternalAccountIndex({
+	group,
+	density = 'standard',
+}: {
+	group: AboutLinkGroup;
+	/**
+	 * Issue #1266 round-7 (g03) — the row's three-column alignment is
+	 * identical across densities; only the air inside each row
+	 * changes, so a group's composition can differ without the
+	 * name · handle · domain comparison breaking.
+	 */
+	density?: 'standard' | 'dense' | 'airy';
+}) {
+	const rowPadding = density === 'dense' ? '2' : density === 'airy' ? '5' : '3';
 	return (
 		<ul
 			data-testid={`links-group-${group.id}`}
@@ -509,7 +715,7 @@ function ExternalAccountIndex({ group }: { group: AboutLinkGroup }) {
 								columnGap: '4',
 								rowGap: '1',
 								alignItems: 'baseline',
-								paddingBlock: '3',
+								paddingBlock: rowPadding,
 								minWidth: '0',
 								color: 'inherit',
 								textDecoration: 'none',

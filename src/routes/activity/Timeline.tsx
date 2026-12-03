@@ -340,19 +340,27 @@ function CoverMedia({ item }: { readonly item: ActivityTimelineItem }) {
 
 function TimelineItemRow({ item }: { readonly item: ActivityTimelineItem }) {
 	const dateText = item.dateLabel ?? item.at.slice(0, 10);
-	const hasCover = item.cover !== undefined;
+	/* Issue #1266 round-7 (g01) — the archive's columns are FIXED:
+	   date · media · title · meta always occupy the same four tracks,
+	   so a row without a cover keeps its title and badge exactly
+	   where a covered row's sit (日付・画像・作品名の位置を揃える).
+	   The empty media cell is hidden on `base` so the mobile stack
+	   gains no phantom row. */
 	return (
 		<li className={itemClassName} data-timeline-item={item.id}>
 			<Grid template="12" columnGap="4" rowGap="2">
 				<GridItem span={{ base: 12, md: 2 }} className={dateClassName}>
 					{dateText}
 				</GridItem>
-				{hasCover ? (
-					<GridItem span={{ base: 12, md: 2 }}>
-						<CoverMedia item={item} />
-					</GridItem>
-				) : null}
-				<GridItem span={{ base: 12, md: hasCover ? 6 : 8 }}>
+				<GridItem
+					span={{ base: 12, md: 2 }}
+					className={
+						item.cover ? undefined : css({ display: { base: 'none', md: 'block' }, minWidth: '0' })
+					}
+				>
+					{item.cover ? <CoverMedia item={item} /> : null}
+				</GridItem>
+				<GridItem span={{ base: 12, md: 6 }} className={css({ minWidth: '0' })}>
 					{item.href ? (
 						<a
 							href={item.href}

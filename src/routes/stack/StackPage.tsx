@@ -354,39 +354,33 @@ function StackSectionBlock({
 			    Worker → the four surfaces it dispatches to, with the
 			    D1 / R2 bindings named where they attach. Every label
 			    restates a fact the section's own items carry. */}
-			{section.id === 'runtime' ? <RequestFlowDiagram /> : null}
-			{/* Issue #1266 design-expansion round 2 (g05 review) — the
-			    delivery and component-integration chapters each carry
-			    ONE ordered relation, so each opens with its pipeline
-			    drawn as a stage chain instead of repeating the item
-			    rows' left-name / right-description rhythm. */}
+			{section.id === 'runtime' ? <RuntimeBranchDiagram /> : null}
+			{/* Issue #1266 round-7 (g05) — each chapter's diagram is
+			    drawn in the grammar its relation actually has, not in
+			    one shared chip chain: delivery is a station timeline
+			    (検証 → 配信の順序), component-integration is a
+			    contract stack you read top-down, data is a flow river
+			    (保存 → 読み出し → 配信の流れ), styling is a narrowing
+			    token ladder, quality is a ruled bench sheet. Biome
+			    keeps the compact chain and exploration the node field
+			    — both are already distinct from every grammar above. */}
 			{section.id === 'delivery' ? (
-				<ChapterFlowDiagram stages={DELIVERY_STAGES} notes={DELIVERY_NOTES} timecodeSeed={61} />
+				<TimelineDiagram stages={DELIVERY_STAGES} notes={DELIVERY_NOTES} timecodeSeed={61} />
 			) : null}
 			{section.id === 'component-integration' ? (
-				<ChapterFlowDiagram
+				<ContractStackDiagram
 					stages={INTEGRATION_STAGES}
 					notes={INTEGRATION_NOTES}
 					timecodeSeed={62}
 				/>
 			) : null}
-			{/* Issue #1266 round-6 (g05) — EVERY chapter still leads
-			    with its own diagram, and each protagonist matches its
-			    subject's direction: runtime branches a request, the
-			    data chapter draws 保存 → 読み出し → 配信 (the
-			    store-to-wire flow the review asked for), delivery
-			    runs verify → ship as a timeline. The item rows stay
-			    the reference ledger — the ONLY place versions,
-			    採用理由 and 根拠 links print. */}
 			{section.id === 'data' ? (
-				<ChapterFlowDiagram stages={DATA_STAGES} notes={DATA_NOTES} timecodeSeed={63} />
+				<FlowRiverDiagram stages={DATA_STAGES} notes={DATA_NOTES} timecodeSeed={63} />
 			) : null}
 			{section.id === 'styling' ? (
-				<ChapterFlowDiagram stages={STYLE_STAGES} notes={STYLE_NOTES} timecodeSeed={64} />
+				<TokenLadderDiagram stages={STYLE_STAGES} notes={STYLE_NOTES} timecodeSeed={64} />
 			) : null}
-			{section.id === 'quality' ? (
-				<ChapterNodeField nodes={QUALITY_NODES} timecodeSeed={65} />
-			) : null}
+			{section.id === 'quality' ? <BenchDiagram nodes={QUALITY_NODES} timecodeSeed={65} /> : null}
 			{section.id === 'biome' ? (
 				<ChapterFlowDiagram stages={BIOME_STAGES} notes={BIOME_NOTES} timecodeSeed={66} />
 			) : null}
@@ -644,18 +638,21 @@ function MasterFlowDiagram() {
 }
 
 /**
- * The request-flow schematic (Issue #1266 design-fix): the runtime
- * chapter's first block shows HOW a request travels before the
- * item rows enumerate WHAT carries it. Pure HTML — every node is
- * real text, so the diagram reads to a screen reader as the same
- * facts the rows below state. The labels restate the section's own
- * data (`server.ts` dispatch, the Hono boundary prefixes, the
- * Static Assets / R2 / D1 bindings); nothing here invents a route.
+ * The runtime chapter's BRANCH diagram (Issue #1266 round-7, g05):
+ * the relation this chapter exists to teach is a fork — one request
+ * enters the Worker and splits into surfaces — so the diagram is
+ * drawn as a tree: the trunk Request → Worker, then each dispatch
+ * target as an arm hanging off it (`├─` / `└─` markers), not as a
+ * row of interchangeable chips. Pure HTML — every label restates a
+ * fact the section's own item rows own.
  */
-function RequestFlowDiagram() {
+function RuntimeBranchDiagram() {
 	return (
 		<FilmFramePlate timecodeSeed={41} className={css({ marginBlock: '8', padding: '6' })}>
 			<div>
+				<p className={css({ ...noteMonoSm, margin: '0', marginBlockEnd: '6' })}>
+					Request flow — 1 本のリクエストが Worker で分岐する
+				</p>
 				<Stack gap="6">
 					<div
 						className={css({
@@ -671,11 +668,71 @@ function RequestFlowDiagram() {
 						</span>
 						<FlowNode title="Cloudflare Worker" sub="src/server.ts — path dispatch" emphasis />
 					</div>
-					{/* Issue #1266 round-6 (g05) — the dispatch branches
-					    render as the shared note list: pure structure,
-					    no per-position item echoes (the spec ledger
-					    below owns versions, reasons and evidence). */}
-					<FlowNoteList branches={FLOW_BRANCHES} />
+					<ul
+						className={cx(
+							listResetClassName,
+							css({
+								display: 'flex',
+								flexDirection: 'column',
+								gap: '2',
+								padding: '0',
+								paddingInlineStart: '5',
+								borderInlineStartWidth: '1px',
+								borderInlineStartStyle: 'solid',
+								borderInlineStartColor: 'border.subtle',
+							}),
+						)}
+					>
+						{FLOW_BRANCHES.map((branch, branchIndex) => {
+							const last = branchIndex === FLOW_BRANCHES.length - 1;
+							return (
+								<li
+									key={branch.title}
+									className={css({
+										display: 'flex',
+										alignItems: 'baseline',
+										flexWrap: 'wrap',
+										gap: '3',
+										position: 'relative',
+									})}
+								>
+									<span
+										aria-hidden="true"
+										className={css({
+											position: 'absolute',
+											insetInlineStart: '-5',
+											fontFamily: 'mono',
+											fontSize: 'sm',
+											color: 'text.muted',
+										})}
+									>
+										{last ? '└─' : '├─'}
+									</span>
+									<span
+										className={css({
+											fontFamily: 'sans',
+											fontSize: 'md',
+											fontWeight: '600',
+											color: 'text.default',
+											minWidth: '40',
+										})}
+									>
+										{branch.title}
+									</span>
+									<span
+										className={css({
+											fontFamily: 'sans',
+											fontSize: 'sm',
+											lineHeight: '1.6',
+											color: 'text.muted',
+										})}
+									>
+										{branch.sub}
+									</span>
+								</li>
+							);
+						})}
+					</ul>
 				</Stack>
 			</div>
 		</FilmFramePlate>
@@ -833,6 +890,409 @@ function ChapterNodeField({
 					/>
 				))}
 			</div>
+		</FilmFramePlate>
+	);
+}
+
+/**
+ * The delivery chapter's TIMELINE grammar (Issue #1266 round-7,
+ * g05): 検証から配信までの順序 is a sequence, so the stages sit as
+ * numbered stations on a horizontal rule — a track timeline, not a
+ * chain of chips. Each station carries its ordinal as a tick above
+ * the rule; the notes stay below as the shared annotation list.
+ */
+function TimelineDiagram({
+	stages,
+	notes,
+	timecodeSeed,
+}: {
+	stages: readonly { title: string; sub: string; emphasis?: boolean }[];
+	notes: readonly { title: string; sub: string }[];
+	timecodeSeed: number;
+}) {
+	return (
+		<FilmFramePlate timecodeSeed={timecodeSeed} className={css({ marginBlock: '8', padding: '6' })}>
+			<div>
+				<Stack gap="6">
+					<ol
+						className={cx(
+							listResetClassName,
+							css({
+								display: 'grid',
+								gridTemplateColumns: {
+									base: '1fr',
+									lg: `repeat(${stages.length}, minmax(0, 1fr))`,
+								},
+								gap: '4',
+								padding: '0',
+								borderBlockStartWidth: '1px',
+								borderBlockStartStyle: 'solid',
+								borderBlockStartColor: 'border.subtle',
+							}),
+						)}
+					>
+						{stages.map((stage, stageIndex) => {
+							const emphasis = stage.emphasis === true;
+							// `NN — label` titles keep their ordinal on the
+							// tick; the station text prints the label only.
+							const numbered = /^(\d+)\s*—\s*(.+)$/.exec(stage.title);
+							const ordinal = numbered?.[1] ?? String(stageIndex + 1).padStart(2, '0');
+							const label = numbered?.[2] ?? stage.title;
+							return (
+								<li
+									key={stage.title}
+									className={css({
+										paddingBlockStart: '3',
+										borderBlockStartWidth: '2px',
+										borderBlockStartStyle: 'solid',
+										borderBlockStartColor: emphasis ? 'border.strong' : 'border.subtle',
+										marginBlockStart: '-1px',
+										minWidth: '0',
+									})}
+								>
+									<span
+										className={css({
+											display: 'block',
+											fontFamily: 'mono',
+											fontSize: 'xs',
+											letterSpacing: '0.1em',
+											color: emphasis ? 'text.default' : 'text.muted',
+										})}
+									>
+										{ordinal}
+									</span>
+									<span
+										className={css({
+											display: 'block',
+											marginBlockStart: '1',
+											fontFamily: 'sans',
+											fontSize: 'md',
+											fontWeight: '700',
+											color: 'text.default',
+										})}
+									>
+										{label}
+									</span>
+									<span
+										className={css({
+											display: 'block',
+											marginBlockStart: '1',
+											fontFamily: 'mono',
+											fontSize: 'xs',
+											lineHeight: '1.7',
+											color: 'text.muted',
+										})}
+									>
+										{stage.sub}
+									</span>
+								</li>
+							);
+						})}
+					</ol>
+					<FlowNoteList branches={notes} />
+				</Stack>
+			</div>
+		</FilmFramePlate>
+	);
+}
+
+/**
+ * The data chapter's FLOW-RIVER grammar (Issue #1266 round-7, g05):
+ * 保存から配信までの流れ is a current, so the stages ride inside a
+ * channel — a sunken band the nodes flow through left to right,
+ * joined by wide arrows, the delivery end emphasized. Reads as a
+ * river, deliberately unlike the delivery chapter's station ticks.
+ */
+function FlowRiverDiagram({
+	stages,
+	notes,
+	timecodeSeed,
+}: {
+	stages: readonly { title: string; sub: string; emphasis?: boolean }[];
+	notes: readonly { title: string; sub: string }[];
+	timecodeSeed: number;
+}) {
+	return (
+		<FilmFramePlate timecodeSeed={timecodeSeed} className={css({ marginBlock: '8', padding: '6' })}>
+			<div>
+				<Stack gap="6">
+					<div
+						className={css({
+							display: 'flex',
+							alignItems: 'center',
+							flexWrap: 'wrap',
+							gap: '3',
+							padding: '4',
+							backgroundColor: 'bg.subtle',
+							borderWidth: '1px',
+							borderStyle: 'solid',
+							borderColor: 'border.subtle',
+							borderRadius: 'md',
+						})}
+					>
+						{stages.map((stage, stageIndex) => (
+							<span
+								key={stage.title}
+								className={css({
+									display: 'inline-flex',
+									alignItems: 'center',
+									gap: '3',
+								})}
+							>
+								{stageIndex > 0 ? (
+									<span aria-hidden="true" className={css({ ...flowArrowClass, fontSize: 'lg' })}>
+										⟶
+									</span>
+								) : null}
+								<FlowNode title={stage.title} sub={stage.sub} emphasis={stage.emphasis === true} />
+							</span>
+						))}
+					</div>
+					<FlowNoteList branches={notes} />
+				</Stack>
+			</div>
+		</FilmFramePlate>
+	);
+}
+
+/**
+ * The component-integration chapter's CONTRACT-STACK grammar
+ * (Issue #1266 round-7, g05): データ契約 → 表示 → preview → route
+ * is a dependency chain, so each stage is a full-width band the
+ * next one plugs into, joined by down arrows — a stack you read
+ * top to bottom, not a horizontal chain.
+ */
+function ContractStackDiagram({
+	stages,
+	notes,
+	timecodeSeed,
+}: {
+	stages: readonly { title: string; sub: string; emphasis?: boolean }[];
+	notes: readonly { title: string; sub: string }[];
+	timecodeSeed: number;
+}) {
+	return (
+		<FilmFramePlate timecodeSeed={timecodeSeed} className={css({ marginBlock: '8', padding: '6' })}>
+			<div>
+				<Stack gap="4">
+					{stages.map((stage, stageIndex) => (
+						<div key={stage.title}>
+							{stageIndex > 0 ? (
+								<div
+									aria-hidden="true"
+									className={css({
+										display: 'flex',
+										justifyContent: 'center',
+										paddingBlock: '1',
+										color: 'text.muted',
+										fontFamily: 'mono',
+									})}
+								>
+									↓
+								</div>
+							) : null}
+							<div
+								className={css({
+									display: 'flex',
+									alignItems: 'baseline',
+									flexWrap: 'wrap',
+									gap: '3',
+									padding: '3',
+									paddingInlineStart: '4',
+									borderWidth: '1px',
+									borderStyle: 'solid',
+									borderColor: stage.emphasis === true ? 'border.strong' : 'border.subtle',
+									borderRadius: 'sm',
+									backgroundColor: 'bg.canvas',
+								})}
+							>
+								<span
+									className={css({
+										fontFamily: 'mono',
+										fontSize: 'xs',
+										letterSpacing: '0.08em',
+										color: 'text.muted',
+										minWidth: '4ch',
+									})}
+								>
+									{String(stageIndex + 1).padStart(2, '0')}
+								</span>
+								<span
+									className={css({
+										fontFamily: 'sans',
+										fontSize: 'md',
+										fontWeight: '700',
+										color: 'text.default',
+									})}
+								>
+									{stage.title}
+								</span>
+								<span
+									className={css({
+										fontFamily: 'mono',
+										fontSize: 'xs',
+										color: 'text.muted',
+									})}
+								>
+									{stage.sub}
+								</span>
+							</div>
+						</div>
+					))}
+					<FlowNoteList branches={notes} />
+				</Stack>
+			</div>
+		</FilmFramePlate>
+	);
+}
+
+/**
+ * The styling chapter's LADDER grammar (Issue #1266 round-7, g05):
+ * palette tokens compile INTO semantic roles INTO primitives INTO
+ * pages — a narrowing dependency, so each layer is an open bar
+ * indented one step deeper than the one above, no boxes, no chips.
+ * The eye reads the narrowing as the compilation direction.
+ */
+function TokenLadderDiagram({
+	stages,
+	notes,
+	timecodeSeed,
+}: {
+	stages: readonly { title: string; sub: string; emphasis?: boolean }[];
+	notes: readonly { title: string; sub: string }[];
+	timecodeSeed: number;
+}) {
+	return (
+		<FilmFramePlate timecodeSeed={timecodeSeed} className={css({ marginBlock: '8', padding: '6' })}>
+			<div>
+				<Stack gap="4">
+					{stages.map((stage, stageIndex) => (
+						<div key={stage.title}>
+							{stageIndex > 0 ? (
+								<div
+									aria-hidden="true"
+									className={css({
+										display: 'flex',
+										color: 'text.muted',
+										fontFamily: 'mono',
+										paddingInlineStart: `${(stageIndex - 1) * 4}`,
+									})}
+								>
+									↓
+								</div>
+							) : null}
+							<div
+								className={css({
+									display: 'flex',
+									alignItems: 'baseline',
+									flexWrap: 'wrap',
+									gap: '3',
+									paddingBlock: '2',
+									paddingInlineStart: `${stageIndex * 4}`,
+									borderInlineStartWidth: '3px',
+									borderInlineStartStyle: 'solid',
+									borderInlineStartColor:
+										stage.emphasis === true ? 'border.strong' : 'border.subtle',
+								})}
+							>
+								<span
+									className={css({
+										fontFamily: 'sans',
+										fontSize: 'md',
+										fontWeight: '700',
+										color: 'text.default',
+									})}
+								>
+									{stage.title}
+								</span>
+								<span
+									className={css({
+										fontFamily: 'mono',
+										fontSize: 'xs',
+										color: 'text.muted',
+									})}
+								>
+									{stage.sub}
+								</span>
+							</div>
+						</div>
+					))}
+					<FlowNoteList branches={notes} />
+				</Stack>
+			</div>
+		</FilmFramePlate>
+	);
+}
+
+/**
+ * The quality chapter's BENCH grammar (Issue #1266 round-7, g05):
+ * the section is a roster of independent tools, so the diagram is
+ * a workbench sheet — name in the left column, responsibility in
+ * the right, one ruled row per tool. No arrows, no chips: a bench
+ * is read like a spec sheet, which is what this chapter is.
+ */
+function BenchDiagram({
+	nodes,
+	timecodeSeed,
+}: {
+	nodes: readonly { title: string; sub: string; emphasis?: boolean }[];
+	timecodeSeed: number;
+}) {
+	return (
+		<FilmFramePlate timecodeSeed={timecodeSeed} className={css({ marginBlock: '8', padding: '6' })}>
+			<ul
+				className={cx(
+					listResetClassName,
+					css({
+						display: 'grid',
+						gridTemplateColumns: { base: '1fr', lg: 'minmax(0, 14rem) minmax(0, 1fr)' },
+						columnGap: '6',
+						rowGap: '0',
+						padding: '0',
+						borderBlockStartWidth: '1px',
+						borderBlockStartStyle: 'solid',
+						borderBlockStartColor: 'border.subtle',
+					}),
+				)}
+			>
+				{nodes.map((node) => (
+					<li
+						key={node.title}
+						className={css({
+							display: 'contents',
+						})}
+					>
+						<span
+							className={css({
+								paddingBlock: '2',
+								borderBlockEndWidth: '1px',
+								borderBlockEndStyle: 'solid',
+								borderBlockEndColor: 'border.subtle',
+								fontFamily: 'sans',
+								fontSize: 'md',
+								fontWeight: node.emphasis === true ? '700' : '600',
+								color: 'text.default',
+							})}
+						>
+							{node.title}
+						</span>
+						<span
+							className={css({
+								paddingBlock: '2',
+								borderBlockEndWidth: '1px',
+								borderBlockEndStyle: 'solid',
+								borderBlockEndColor: 'border.subtle',
+								fontFamily: 'sans',
+								fontSize: 'sm',
+								lineHeight: '1.6',
+								color: 'text.muted',
+							})}
+						>
+							{node.sub}
+						</span>
+					</li>
+				))}
+			</ul>
 		</FilmFramePlate>
 	);
 }

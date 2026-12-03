@@ -1,10 +1,8 @@
 import { css, cx } from '../../../styled-system/css';
 import { Stack, listResetClassName } from '../../editorial/primitives/Flow';
-import { Grid } from '../../editorial/primitives/Grid';
 import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
 import { TextLink } from '../../editorial/primitives/TextLink';
 import { ARROW_FORWARD_PATH } from '../../editorial/primitives/material-symbol-paths';
-import { PerforationRails } from '../../editorial/screening';
 import { metaRows } from '../../home/current/CurrentProjects';
 import { SOURCE_LABELS } from '../../home/current/source';
 import type { CurrentProjectRecord } from '../../home/current/types';
@@ -208,44 +206,118 @@ export function FocusMedia({ item, eager }: { item: NowFocusItem; eager: boolean
 }
 
 /* -------------------------------------------------------------------------- */
-/* NowFocusGrid — the hero roster (Issue #1340)                               */
+/* NowFocusGrid — the hero roster (Issue #1340; weight-led Issue #1266 r7)    */
 /* -------------------------------------------------------------------------- */
 
-/**
- * The `/now` first-view protagonist: the focus selection as a media
- * roster — cover (or honest plate) on top, name at card scale, the
- * compressed fact strip and the record's own links below. Same
- * records, same evidence rules and the same `now-focus-*` hooks as
- * the feature band; only the arrangement changes, from reading rows
- * to a shelf the first view can be recognised by.
- */
-const cardClassName = /* @__PURE__ */ css({
-	display: 'flex',
-	flexDirection: 'column',
-	gap: '4',
+/* Issue #1266 round-7 (g04) — the roster is protagonist-first:
+   主軸 records render as full-width feature rows (media beside the
+   name, current work and facts in one sightline), while 並行
+   records drop to a compact support ledger below. The area
+   difference IS the weight declaration — the same rule the
+   enumeration's `weightBands` applies, now carried by scale. */
+const leadCardClassName = /* @__PURE__ */ css({
+	display: 'grid',
+	gridTemplateColumns: { base: '1fr', lg: 'minmax(0, 7fr) minmax(0, 5fr)' },
+	gap: '6',
+	alignItems: 'stretch',
 	minWidth: '0',
 });
 
-const cardNameClassName = /* @__PURE__ */ css({
+const leadNameClassName = /* @__PURE__ */ css({
 	margin: '0',
 	fontFamily: 'heading',
-	fontSize: 'xl',
+	fontSize: { base: '2xl', lg: '3xl' },
 	fontWeight: '700',
 	color: 'text.default',
-	lineHeight: '1.25',
+	lineHeight: '1.2',
 	letterSpacing: '-0.01em',
 });
 
-const cardStatusClassName = /* @__PURE__ */ css({
+const leadStatusClassName = /* @__PURE__ */ css({
 	margin: '0',
 	fontFamily: 'sans',
-	fontSize: 'sm',
-	lineHeight: '1.6',
+	fontSize: 'md',
+	lineHeight: '1.7',
 	color: 'text.default',
 	textWrap: 'pretty',
 });
 
-function FocusCard({
+const supportListClassName = /* @__PURE__ */ css({
+	margin: '0',
+	padding: '0',
+	listStyle: 'none',
+	display: 'flex',
+	flexDirection: 'column',
+});
+
+const supportRowClassName = /* @__PURE__ */ css({
+	display: 'flex',
+	alignItems: 'flex-start',
+	gap: '4',
+	minWidth: '0',
+	paddingBlock: '4',
+	borderBlockStartWidth: '1px',
+	borderBlockStartStyle: 'solid',
+	borderBlockStartColor: 'border.subtle',
+});
+
+const supportThumbClassName = /* @__PURE__ */ css({
+	flexShrink: '0',
+	width: { base: '6rem', sm: '8rem' },
+	minWidth: '0',
+});
+
+const supportNameClassName = /* @__PURE__ */ css({
+	margin: '0',
+	fontFamily: 'heading',
+	fontSize: 'lg',
+	fontWeight: '700',
+	color: 'text.default',
+	lineHeight: '1.3',
+});
+
+const supportStatusClassName = /* @__PURE__ */ css({
+	margin: '0',
+	fontFamily: 'sans',
+	fontSize: 'sm',
+	lineHeight: '1.6',
+	color: 'text.muted',
+	textWrap: 'pretty',
+});
+
+const compactPlateClassName = /* @__PURE__ */ css({
+	aspectRatio: '4 / 3',
+	width: '100%',
+	display: 'grid',
+	placeItems: 'center',
+	backgroundColor: 'bg.subtle',
+	border: '1px solid {colors.border.subtle}',
+	borderRadius: '6px',
+	padding: '2',
+	textAlign: 'center',
+});
+
+const compactPlateNameClassName = /* @__PURE__ */ css({
+	margin: '0',
+	fontFamily: 'sans',
+	fontSize: 'xs',
+	fontWeight: '600',
+	lineHeight: '1.5',
+	color: 'text.muted',
+});
+
+function isPrimaryFocus(item: NowFocusItem): boolean {
+	return item.record.weight?.level?.value === 'primary';
+}
+
+/**
+ * The 主軸 feature row: cover (or honest plate) at frame scale on
+ * the left, and on the right the level tag, the work's name at
+ * display-adjacent size, the current-work sentence and the fact
+ * sheet — name and 取り組み in the same sightline, as the review
+ * asked.
+ */
+function FocusLeadCard({
 	item,
 	today,
 	index,
@@ -254,30 +326,26 @@ function FocusCard({
 	today: string;
 	index: number;
 }) {
-	const { record, cover } = item;
+	const { record } = item;
 	const levelLabel = nowFocusLevelLabel(record);
 	return (
-		<li data-testid="now-focus-item" data-project-id={record.id} className={cardClassName}>
-			{/* Each programme entry is a strip of film: the cover (or
-			    the honest plate) runs through sprocket rails (Issue
-			    #1266 design expansion). */}
-			<PerforationRails>
-				<FocusMedia item={item} eager={index === 0} />
-			</PerforationRails>
-			{/* `flex: 1` lets the column absorb the stretched card
-			    height so the link row's auto margin has free space
-			    to distribute — the CTA baseline then matches across
-			    cards (Issue #1266 round 2). */}
-			<Stack gap="3" className={css({ minWidth: '0', flex: '1 1 auto' })}>
+		<li
+			data-testid="now-focus-item"
+			data-project-id={record.id}
+			data-focus-weight="lead"
+			className={leadCardClassName}
+		>
+			<FocusMedia item={item} eager={index === 0} />
+			<Stack gap="3" className={css({ minWidth: '0', alignSelf: 'center' })}>
 				<div>
 					{levelLabel ? (
 						<span data-testid="now-focus-level" className={levelTagClassName}>
 							{levelLabel}
 						</span>
 					) : null}
-					<h3 className={cardNameClassName}>{record.name}</h3>
+					<h3 className={leadNameClassName}>{record.name}</h3>
 				</div>
-				<p lang="ja" className={cardStatusClassName}>
+				<p lang="ja" className={leadStatusClassName}>
 					{record.statusJa}
 				</p>
 				<FocusFacts record={record} today={today} />
@@ -288,8 +356,8 @@ function FocusCard({
 							<MaterialSymbol d={ARROW_FORWARD_PATH} size={16} />
 						</TextLink>
 					) : null}
-					{cover ? (
-						<TextLink href={`/portfolio/${cover.slug}`} variant="standalone">
+					{item.cover ? (
+						<TextLink href={`/portfolio/${item.cover.slug}`} variant="standalone">
 							<span>case study を読む</span>
 							<MaterialSymbol d={ARROW_FORWARD_PATH} size={16} />
 						</TextLink>
@@ -300,20 +368,103 @@ function FocusCard({
 	);
 }
 
-export function NowFocusGrid({ items, today }: NowFocusProps) {
-	if (items.length === 0) return null;
+/**
+ * The 並行 support row: a small cover thumb (or compact plate)
+ * beside the name, the current-work sentence and the record's own
+ * links — dense enough that several supporting projects still read
+ * as one list under the lead rows.
+ */
+function FocusSupportRow({ item, index }: { item: NowFocusItem; index: number }) {
+	const { record, cover } = item;
+	const levelLabel = nowFocusLevelLabel(record);
 	return (
-		<Grid
-			as="ul"
-			columns={3}
-			gap="6"
-			data-testid="now-focus-grid"
-			className={cx(listResetClassName, css({ margin: '0', padding: '0' }))}
+		<li
+			data-testid="now-focus-item"
+			data-project-id={record.id}
+			data-focus-weight="support"
+			className={supportRowClassName}
 		>
-			{items.slice(0, NOW_FOCUS_LIMIT).map((item, index) => (
-				<FocusCard key={item.record.id} item={item} today={today} index={index} />
-			))}
+			<div className={supportThumbClassName}>
+				{cover?.media ? (
+					<a
+						href={`/portfolio/${cover.slug}`}
+						className={mediaLinkClassName}
+						data-testid="now-focus-cover-link"
+					>
+						<PortfolioMediaFigure
+							media={cover.media}
+							loading={index === 0 ? 'eager' : 'lazy'}
+							frameAspectRatio="4 / 3"
+						/>
+					</a>
+				) : (
+					<div className={compactPlateClassName} data-testid="now-focus-plate">
+						<p className={compactPlateNameClassName}>{record.name}</p>
+					</div>
+				)}
+			</div>
+			<Stack gap="2" className={css({ minWidth: '0', flex: '1 1 auto' })}>
+				<div>
+					{levelLabel ? (
+						<span data-testid="now-focus-level" className={levelTagClassName}>
+							{levelLabel}
+						</span>
+					) : null}
+					<h3 className={supportNameClassName}>{record.name}</h3>
+				</div>
+				<p lang="ja" className={supportStatusClassName}>
+					{record.statusJa}
+				</p>
+				{record.link || cover ? (
+					<div className={linkRowClassName}>
+						{record.link ? (
+							<TextLink href={record.link.href} variant="standalone">
+								<span>{record.link.label}</span>
+								<MaterialSymbol d={ARROW_FORWARD_PATH} size={16} />
+							</TextLink>
+						) : null}
+						{cover ? (
+							<TextLink href={`/portfolio/${cover.slug}`} variant="standalone">
+								<span>case study を読む</span>
+								<MaterialSymbol d={ARROW_FORWARD_PATH} size={16} />
+							</TextLink>
+						) : null}
+					</div>
+				) : null}
+			</Stack>
+		</li>
+	);
+}
+
+export function NowFocusGrid({ items, today }: NowFocusProps) {
+	const shown = items.slice(0, NOW_FOCUS_LIMIT);
+	if (shown.length === 0) return null;
+	/* 主軸 leads; when no record declares 主軸 the first in-focus
+	   record still takes the lead row so the roster always has a
+	   protagonist (並行-only selections degrade to one lead + the
+	   rest as support). */
+	const declaredLeads = shown.filter(isPrimaryFocus);
+	const leadItems = declaredLeads.length > 0 ? declaredLeads : shown.slice(0, 1);
+	const leadIds = new Set(leadItems.map((item) => item.record.id));
+	const supportItems = shown.filter((item) => !leadIds.has(item.record.id));
+	return (
+		<div
+			data-testid="now-focus-grid"
+			className={css({ display: 'flex', flexDirection: 'column', gap: '10', minWidth: '0' })}
+		>
+			<Stack as="ul" gap="6" className={cx(listResetClassName, css({ margin: '0', padding: '0' }))}>
+				{leadItems.map((item, index) => (
+					<FocusLeadCard key={item.record.id} item={item} today={today} index={index} />
+				))}
+			</Stack>
+			{supportItems.length > 0 ? (
+				<ul className={supportListClassName}>
+					{supportItems.map((item, index) => (
+						<FocusSupportRow key={item.record.id} item={item} index={index} />
+					))}
+				</ul>
+			) : null}
 			{/* C-8 — the rendered set is bounded by the focus limit. */}
-		</Grid>
+		</div>
 	);
 }

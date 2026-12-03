@@ -255,10 +255,20 @@ function EvidenceReel({
 	works,
 	label,
 	timecodeSeed,
+	layout = 'column',
 }: {
 	works: readonly PortfolioProject[];
 	label: string;
 	timecodeSeed: number;
+	/**
+	 * Issue #1266 round-7 (g01) — `column` is the interests rail
+	 * (frames stacked beside the prose); `row` is the skills strip:
+	 * the same frames set side by side at a wider aspect so the
+	 * cited works read as a contact strip the full measure can
+	 * carry, instead of a thumbnail rail squeezed into a narrow
+	 * column.
+	 */
+	layout?: 'column' | 'row';
 }) {
 	const framed = works
 		.map((project) => ({ project, cover: projectCover(project) }))
@@ -285,21 +295,40 @@ function EvidenceReel({
 			>
 				{label}
 			</figcaption>
-			<Stack gap="4">
-				{framed.map(({ project, cover }, index) => (
-					<FilmFrame
-						key={project.id}
-						src={cover.url as string}
-						alt={cover.alt || project.title}
-						width={cover.width}
-						height={cover.height}
-						timecodeSeed={timecodeSeed + index * 11}
-						aspectRatio="4 / 5"
-						href={`/portfolio/${project.slug}`}
-						caption={project.title}
-					/>
-				))}
-			</Stack>
+			{layout === 'row' ? (
+				<Grid as="ul" columns={3} gap="4" equalRows className={listResetClassName}>
+					{framed.map(({ project, cover }, index) => (
+						<li key={project.id} className={css({ minWidth: '0' })}>
+							<FilmFrame
+								src={cover.url as string}
+								alt={cover.alt || project.title}
+								width={cover.width}
+								height={cover.height}
+								timecodeSeed={timecodeSeed + index * 11}
+								aspectRatio="4 / 3"
+								href={`/portfolio/${project.slug}`}
+								caption={project.title}
+							/>
+						</li>
+					))}
+				</Grid>
+			) : (
+				<Stack gap="4">
+					{framed.map(({ project, cover }, index) => (
+						<FilmFrame
+							key={project.id}
+							src={cover.url as string}
+							alt={cover.alt || project.title}
+							width={cover.width}
+							height={cover.height}
+							timecodeSeed={timecodeSeed + index * 11}
+							aspectRatio="4 / 5"
+							href={`/portfolio/${project.slug}`}
+							caption={project.title}
+						/>
+					))}
+				</Stack>
+			)}
 		</Stack>
 	);
 }
@@ -444,21 +473,22 @@ function SkillsSection({
 				description="制作記録で裏付けられた技術だけを掲載。習熟度の数値化はしません。"
 				variant="spread"
 			>
-				{/* Issue #1266 round-6 (g01) — 技術 gets the same
-				    anchor Interests got: the cover frames of the works
-				    the skills list cites as evidence, so a tool name
-				    is never just a string in a ledger. */}
-				<Grid template="12" gap="6" columnGap={{ base: '4', lg: '10' }}>
-					<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
-						<SkillsList skills={skills} />
-					</GridItem>
-					<GridItem
-						span={{ base: 12, lg: 4 }}
-						className={css({ alignSelf: 'start', minWidth: '0' })}
-					>
-						<EvidenceReel works={works} label="根拠の作品 / Cited works" timecodeSeed={36} />
-					</GridItem>
-				</Grid>
+				{/* Issue #1266 round-7 (g01) — the skills chapter stops
+				    being a thin column of explanation cards: the cited
+				    works now open the act as a full-measure contact
+				    strip (row layout), and the chapter list itself
+				    takes the whole right column, so each tool name
+				    sits beside the work it evidences at readable
+				    scale. */}
+				<Stack gap="10">
+					<EvidenceReel
+						works={works}
+						label="根拠の作品 / Cited works"
+						timecodeSeed={36}
+						layout="row"
+					/>
+					<SkillsList skills={skills} />
+				</Stack>
 			</SectionHeading>
 		</PageSection>
 	);

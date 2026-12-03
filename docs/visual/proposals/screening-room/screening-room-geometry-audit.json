@@ -5,33 +5,8 @@
     "parts": [],
     "culprits": [
       {
-        "selector": "span.pos_absolute.inset-y_0",
-        "overRight": 0,
-        "overLeft": 36
-      },
-      {
-        "selector": "span.pos_absolute.inset-y_0",
-        "overRight": 0,
-        "overLeft": 36
-      },
-      {
-        "selector": "span.pos_absolute.inset-y_0",
-        "overRight": 0,
-        "overLeft": 36
-      },
-      {
-        "selector": "span.pos_absolute.inset-y_0",
-        "overRight": 0,
-        "overLeft": 36
-      },
-      {
-        "selector": "span.pos_absolute.inset-y_0",
-        "overRight": 0,
-        "overLeft": 36
-      },
-      {
         "selector": "img.pos_absolute.left_0",
-        "overRight": 274,
+        "overRight": 214,
         "overLeft": 0
       }
     ],
@@ -60,7 +35,7 @@
       },
       {
         "selector": "div.pos_relative.w_100%",
-        "scrollWidth": 576,
+        "scrollWidth": 480,
         "clientWidth": 96,
         "scrollHeight": 104,
         "clientHeight": 104
@@ -75,7 +50,7 @@
       {
         "selector": "span.pos_absolute.inset-y_0",
         "overRight": 0,
-        "overLeft": 158
+        "overLeft": 151
       },
       {
         "selector": "img.pos_absolute.left_0",
@@ -98,7 +73,23 @@
     "status": 200,
     "overflowX": 0,
     "parts": [],
-    "culprits": [],
+    "culprits": [
+      {
+        "selector": "span.pos_absolute.inset-y_0",
+        "overRight": 0,
+        "overLeft": 197
+      },
+      {
+        "selector": "span.pos_absolute.inset-y_0",
+        "overRight": 0,
+        "overLeft": 197
+      },
+      {
+        "selector": "span.pos_absolute.inset-y_0",
+        "overRight": 0,
+        "overLeft": 197
+      }
+    ],
     "clippedCount": 0,
     "clipped": []
   },
@@ -328,7 +319,7 @@
       {
         "selector": "section.ov-x_auto.ovs-bx_contain",
         "scrollWidth": 710,
-        "clientWidth": 604,
+        "clientWidth": 570,
         "scrollHeight": 351,
         "clientHeight": 351
       }
@@ -584,7 +575,7 @@
       {
         "selector": "span.pos_absolute.inset-y_0",
         "overRight": 0,
-        "overLeft": 23
+        "overLeft": 17
       },
       {
         "selector": "img.pos_absolute.left_0",
@@ -614,7 +605,23 @@
     "status": 200,
     "overflowX": 0,
     "parts": [],
-    "culprits": [],
+    "culprits": [
+      {
+        "selector": "span.pos_absolute.inset-y_0",
+        "overRight": 0,
+        "overLeft": 36
+      },
+      {
+        "selector": "span.pos_absolute.inset-y_0",
+        "overRight": 0,
+        "overLeft": 36
+      },
+      {
+        "selector": "span.pos_absolute.inset-y_0",
+        "overRight": 0,
+        "overLeft": 36
+      }
+    ],
     "clippedCount": 0,
     "clipped": []
   },
@@ -1191,152 +1198,152 @@
     "culprits": [
       {
         "selector": "div.min-w_710px.d_flex",
-        "overRight": 336,
+        "overRight": 353,
         "overLeft": 0
       },
       {
         "selector": "div.d_flex.jc_center",
-        "overRight": 336,
+        "overRight": 353,
         "overLeft": 0
       },
       {
         "selector": "span.d_flex.flex-d_column",
-        "overRight": 2,
+        "overRight": 19,
         "overLeft": 0
       },
       {
         "selector": "span.d_flex.flex-d_column",
-        "overRight": 48,
+        "overRight": 65,
         "overLeft": 0
       },
       {
         "selector": "span.fs_xs.fw_600",
-        "overRight": 27,
+        "overRight": 44,
         "overLeft": 0
       },
       {
         "selector": "span.fs_xs.lh_1.25",
-        "overRight": 26,
+        "overRight": 43,
         "overLeft": 0
       },
       {
         "selector": "span.d_flex.flex-d_column",
-        "overRight": 94,
+        "overRight": 111,
         "overLeft": 0
       },
       {
         "selector": "span.fs_xs.fw_600",
-        "overRight": 73,
+        "overRight": 90,
         "overLeft": 0
       },
       {
         "selector": "span.fs_xs.lh_1.25",
-        "overRight": 72,
+        "overRight": 89,
         "overLeft": 0
       },
       {
         "selector": "span.d_flex.flex-d_column",
-        "overRight": 140,
+        "overRight": 157,
         "overLeft": 0
       },
       {
         "selector": "span.fs_xs.fw_600",
-        "overRight": 119,
+        "overRight": 136,
         "overLeft": 0
       },
       {
         "selector": "span.fs_xs.lh_1.25",
-        "overRight": 118,
+        "overRight": 135,
         "overLeft": 0
       },
       {
         "selector": "span.d_flex.flex-d_column",
-        "overRight": 186,
+        "overRight": 203,
         "overLeft": 0
       },
       {
         "selector": "span.fs_xs.fw_600",
-        "overRight": 172,
+        "overRight": 189,
         "overLeft": 0
       },
       {
         "selector": "span.fs_xs.lh_1.25",
-        "overRight": 171,
+        "overRight": 188,
         "overLeft": 0
       },
       {
         "selector": "span.d_flex.flex-d_column",
-        "overRight": 232,
+        "overRight": 249,
         "overLeft": 0
       },
       {
         "selector": "span.fs_xs.fw_600",
-        "overRight": 218,
+        "overRight": 235,
         "overLeft": 0
       },
       {
         "selector": "span.fs_xs.lh_1.25",
-        "overRight": 217,
+        "overRight": 234,
         "overLeft": 0
       },
       {
         "selector": "span.d_flex.flex-d_column",
-        "overRight": 278,
+        "overRight": 295,
         "overLeft": 0
       },
       {
         "selector": "span.fs_xs.fw_600",
-        "overRight": 264,
+        "overRight": 281,
         "overLeft": 0
       },
       {
         "selector": "span.fs_xs.lh_1.25",
-        "overRight": 263,
+        "overRight": 280,
         "overLeft": 0
       },
       {
         "selector": "div.d_flex.jc_center",
-        "overRight": 336,
+        "overRight": 353,
         "overLeft": 0
       },
       {
         "selector": "span.d_flex.flex-d_column",
-        "overRight": 4,
+        "overRight": 21,
         "overLeft": 0
       },
       {
         "selector": "span.d_flex.flex-d_column",
-        "overRight": 50,
+        "overRight": 67,
         "overLeft": 0
       },
       {
         "selector": "span.fs_xs.fw_600",
-        "overRight": 22,
+        "overRight": 39,
         "overLeft": 0
       },
       {
         "selector": "span.fs_xs.lh_1.25",
-        "overRight": 22,
+        "overRight": 39,
         "overLeft": 0
       },
       {
         "selector": "span.d_flex.flex-d_column",
-        "overRight": 96,
+        "overRight": 113,
         "overLeft": 0
       },
       {
         "selector": "span.fs_xs.fw_600",
-        "overRight": 68,
+        "overRight": 85,
         "overLeft": 0
       },
       {
         "selector": "span.fs_xs.lh_1.25",
-        "overRight": 68,
+        "overRight": 85,
         "overLeft": 0
       },
       {
         "selector": "span.d_flex.flex-d_column",
-        "overRight": 142,
+        "overRight": 159,
         "overLeft": 0
       }
     ],
@@ -1345,7 +1352,7 @@
       {
         "selector": "section.ov-x_auto.ovs-bx_contain",
         "scrollWidth": 710,
-        "clientWidth": 358,
+        "clientWidth": 324,
         "scrollHeight": 351,
         "clientHeight": 351
       }

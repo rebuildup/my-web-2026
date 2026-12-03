@@ -61,7 +61,13 @@ export function TimecodeChip({
 					letterSpacing: '0.08em',
 					fontVariantNumeric: 'tabular-nums',
 					color: 'inherit',
-					opacity: '0.85',
+					// No `opacity` here: the chip already inherits the
+					// plate's ink, and a second alpha step compounded
+					// under muted parents (`c_inherit op_0.85` on
+					// `text.muted` eyebrows) sank below the 4.5:1
+					// contrast floor (axe color-contrast, Issue #1266).
+					// Full-strength inherit matches the sibling label
+					// text, which already passes.
 					whiteSpace: 'nowrap',
 				}),
 				className,

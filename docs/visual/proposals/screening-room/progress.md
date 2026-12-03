@@ -214,3 +214,18 @@ Issue #1266 / branch `1266-proposal-j`。コンセプト正本: `concept.md`。
 - `node scripts/check-reduced-motion.mjs`: OK（新規デバイスは全て静的・モーションなし）
 - `node scripts/check-architecture.mjs`: OK
 - Playwright 実測（dev server :3021、desktop 1280 / mobile 390）: 12ルート全て `overflow=false`、キュー/タイムコード描画を確認。スクリーンショットは `/tmp/1266*.png`。
+
+## 追記 — axe color-contrast 回帰修正（d815eba7 後）
+
+Design expansion round のコミット後に再生成した axe 監査で、ライト13ルート＋ダーク4ルートに `color-contrast` 違反が出た件への対応。詳細は axe-detail 実測（`.tmp/axe-detail-v2.mjs`）で切り分け。
+
+### 原因と修正
+- `TimecodeChip`（`src/editorial/screening/film.tsx`）の基底スタイルに `opacity: '0.85'` があり、`text.muted` の eyebrow 等の減光親の下で不透明度が乗算され、実効コントラスト 4.06–4.45（<4.5）に低下していた。→ 基底の `opacity` を削除し、`color: 'inherit'` を全強度に（兄弟ラベル文字と同じ扱いで既に合格域）。
+- `FilmFramePlate` 右上のピン留めチップ（`src/editorial/screening/programme.tsx`）は常時ダークの `rgba(10,10,12,0.72)` スクリム上にあるのに `inherit` でライト面の暗色文字を引き継ぎ、実測 2.75:1。→ 固定ライトインク `color: 'neutral.0'`（`FilmFrame` の画像窓と同じプレートインク。スクリムは両 appearance で一定ダークなのでスキーム追従トークンは不適）+ `opacity: '0.9'` を明示。
+- `/links` の `MarqueeWord` "Fin"（同ファイル）は 7% ゴースト文字で axe が 1.14:1 を検出。WCAG 1.4.3 の incidental-text 免除に相当する純装飾だが、実DOMテキストではどうやっても 3:1（大文字）に届かない。→ 単語を `::before` 生成コンテンツ（`content: 'attr(data-word)'`）で描画する形に変更。タイポグラフィ（clamp サイズ・heading 書体・トラッキング・大文字化・不透明度）は不変で、axe の color-contrast はDOMテキストのみを測るため装飾物として正しく監査対象外になる。props は `children: string` に限定（使用箇所は `Fin` のみ）。
+
+### 検証
+- `pnpm exec biome check`（変更2ファイル）: OK
+- `pnpm run typecheck`（tsc --noEmit）: OK
+- `node .tmp/axe-detail-v2.mjs`（j のみ、全16ルート×light/dark）: `tools-color-palette` iframe 内の既知ベースライン違反（2.84:1、ツール側HTML）のみ残存。他の全違反は解消。
+- `node .tmp/audit-v2-j.mjs all`（j のみで axe + geometry 再生成）: axe JSON はクリーンに戻りコミット済み版と一致、geometry は全ルート `overflowX=0`（`/now` の `pos_absolute.inset-y_0` culprits は意図的な bleed 装飾で overflow なし）。

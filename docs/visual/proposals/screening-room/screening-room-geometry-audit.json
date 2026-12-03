@@ -5,8 +5,33 @@
     "parts": [],
     "culprits": [
       {
+        "selector": "span.pos_absolute.inset-y_0",
+        "overRight": 0,
+        "overLeft": 13
+      },
+      {
+        "selector": "span.pos_absolute.inset-y_0",
+        "overRight": 0,
+        "overLeft": 13
+      },
+      {
+        "selector": "span.pos_absolute.inset-y_0",
+        "overRight": 0,
+        "overLeft": 13
+      },
+      {
+        "selector": "span.pos_absolute.inset-y_0",
+        "overRight": 0,
+        "overLeft": 13
+      },
+      {
+        "selector": "span.pos_absolute.inset-y_0",
+        "overRight": 0,
+        "overLeft": 13
+      },
+      {
         "selector": "img.pos_absolute.left_0",
-        "overRight": 214,
+        "overRight": 274,
         "overLeft": 0
       }
     ],
@@ -35,7 +60,7 @@
       },
       {
         "selector": "div.pos_relative.w_100%",
-        "scrollWidth": 480,
+        "scrollWidth": 576,
         "clientWidth": 96,
         "scrollHeight": 104,
         "clientHeight": 104
@@ -50,7 +75,7 @@
       {
         "selector": "span.pos_absolute.inset-y_0",
         "overRight": 0,
-        "overLeft": 151
+        "overLeft": 74
       },
       {
         "selector": "img.pos_absolute.left_0",
@@ -77,17 +102,17 @@
       {
         "selector": "span.pos_absolute.inset-y_0",
         "overRight": 0,
-        "overLeft": 197
+        "overLeft": 189
       },
       {
         "selector": "span.pos_absolute.inset-y_0",
         "overRight": 0,
-        "overLeft": 197
+        "overLeft": 189
       },
       {
         "selector": "span.pos_absolute.inset-y_0",
         "overRight": 0,
-        "overLeft": 197
+        "overLeft": 189
       }
     ],
     "clippedCount": 0,
@@ -575,7 +600,7 @@
       {
         "selector": "span.pos_absolute.inset-y_0",
         "overRight": 0,
-        "overLeft": 17
+        "overLeft": 23
       },
       {
         "selector": "img.pos_absolute.left_0",

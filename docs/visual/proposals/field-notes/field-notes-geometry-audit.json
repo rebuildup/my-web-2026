@@ -205,22 +205,22 @@
       },
       {
         "selector": "pre.m_0.ff_mono",
-        "overRight": 907,
+        "overRight": 577,
         "overLeft": 0
       },
       {
         "selector": "code",
-        "overRight": 907,
+        "overRight": 577,
         "overLeft": 0
       },
       {
         "selector": "pre.m_0.ff_mono",
-        "overRight": 905,
+        "overRight": 576,
         "overLeft": 0
       },
       {
         "selector": "code",
-        "overRight": 905,
+        "overRight": 576,
         "overLeft": 0
       }
     ],
@@ -236,28 +236,28 @@
       {
         "selector": "section.ov-x_auto.ovs-bx_contain",
         "scrollWidth": 1767,
-        "clientWidth": 580,
+        "clientWidth": 640,
         "scrollHeight": 116,
         "clientHeight": 116
       },
       {
         "selector": "section.ov-x_auto.ovs-bx_contain",
         "scrollWidth": 700,
-        "clientWidth": 580,
+        "clientWidth": 640,
         "scrollHeight": 326,
         "clientHeight": 326
       },
       {
         "selector": "section.ov-x_auto.ovs-bx_contain",
         "scrollWidth": 1767,
-        "clientWidth": 580,
+        "clientWidth": 640,
         "scrollHeight": 74,
         "clientHeight": 74
       },
       {
         "selector": "section.ov-x_auto.ovs-bx_contain",
         "scrollWidth": 700,
-        "clientWidth": 580,
+        "clientWidth": 640,
         "scrollHeight": 326,
         "clientHeight": 326
       }
@@ -267,23 +267,7 @@
     "status": 200,
     "overflowX": 0,
     "parts": [],
-    "culprits": [
-      {
-        "selector": "g",
-        "overRight": 0,
-        "overLeft": 38
-      },
-      {
-        "selector": "path",
-        "overRight": 0,
-        "overLeft": 38
-      },
-      {
-        "selector": "path",
-        "overRight": 0,
-        "overLeft": 14
-      }
-    ],
+    "culprits": [],
     "clippedCount": 2,
     "clipped": [
       {
@@ -323,16 +307,8 @@
     "overflowX": 0,
     "parts": [],
     "culprits": [],
-    "clippedCount": 1,
-    "clipped": [
-      {
-        "selector": "section.ov-x_auto.ovs-bx_contain",
-        "scrollWidth": 710,
-        "clientWidth": 554,
-        "scrollHeight": 351,
-        "clientHeight": 351
-      }
-    ]
+    "clippedCount": 0,
+    "clipped": []
   },
   "desktop:projects-dotfiles": {
     "status": 200,
@@ -821,15 +797,15 @@
       },
       {
         "selector": "pre.m_0.ff_mono",
+        "overRight": 337,
+        "overLeft": 0
+      },
+      {
+        "selector": "code",
         "overRight": 336,
         "overLeft": 0
       },
       {
-        "selector": "code",
-        "overRight": 335,
-        "overLeft": 0
-      },
-      {
         "selector": "pre.m_0.ff_mono",
         "overRight": 1398,
         "overLeft": 0
@@ -846,7 +822,7 @@
       },
       {
         "selector": "code",
-        "overRight": 333,
+        "overRight": 334,
         "overLeft": 0
       }
     ],
@@ -901,46 +877,6 @@
     "overflowX": 0,
     "parts": [],
     "culprits": [
-      {
-        "selector": "g",
-        "overRight": 1072,
-        "overLeft": 1254
-      },
-      {
-        "selector": "path",
-        "overRight": 536,
-        "overLeft": 1254
-      },
-      {
-        "selector": "path",
-        "overRight": 199,
-        "overLeft": 990
-      },
-      {
-        "selector": "path",
-        "overRight": 86,
-        "overLeft": 682
-      },
-      {
-        "selector": "path",
-        "overRight": 25,
-        "overLeft": 343
-      },
-      {
-        "selector": "path",
-        "overRight": 1037,
-        "overLeft": 0
-      },
-      {
-        "selector": "path",
-        "overRight": 1072,
-        "overLeft": 0
-      },
-      {
-        "selector": "path",
-        "overRight": 0,
-        "overLeft": 1209
-      },
       {
         "selector": "div.pbe_4",
         "overRight": 115,
@@ -1048,6 +984,46 @@
       },
       {
         "selector": "div.d_grid.grid-tc_repeat(12,_minmax(0,_1fr))",
+        "overRight": 9,
+        "overLeft": 0
+      },
+      {
+        "selector": "div.min-w_0.grid-c_var(--gi-col,_span_12)",
+        "overRight": 7,
+        "overLeft": 0
+      },
+      {
+        "selector": "div.min-w_0.grid-c_var(--gi-col,_span_12)",
+        "overRight": 8,
+        "overLeft": 0
+      },
+      {
+        "selector": "a.d_block.focusVisible:ring_2px_solid_{colors.border.focus}",
+        "overRight": 8,
+        "overLeft": 0
+      },
+      {
+        "selector": "img.d_block.w_100%",
+        "overRight": 8,
+        "overLeft": 0
+      },
+      {
+        "selector": "div.min-w_0.grid-c_var(--gi-col,_span_12)",
+        "overRight": 9,
+        "overLeft": 0
+      },
+      {
+        "selector": "div.min-w_0.grid-c_var(--gi-col,_span_12)",
+        "overRight": 9,
+        "overLeft": 0
+      },
+      {
+        "selector": "div",
+        "overRight": 78,
+        "overLeft": 0
+      },
+      {
+        "selector": "h3.d_flex.ai_baseline",
         "overRight": 9,
         "overLeft": 0
       }

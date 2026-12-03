@@ -392,3 +392,12 @@ round-12 批評（03:42–03:48 JST、J/K の 10 シート）。**両案とも 3
 - **K**: PASS = g01/g03/g04（about+activity+commission / index+keyboard+links / now+portfolio-detail+portfolio）。残 THIN 2 — contact（GitHub 導線をタイトル直下の主役に・用途判断と書く前確認を近接・掲載記録は下段注記 — 4回目の指摘、パネル内の用途/補足/記録の混雑が残課題）、stack（章別主役: 品質ゲート=工程図主面+各ゲートに説明/根拠リンク・Biome=前後差分主面+設定値を注釈に・流し見で章ごとの判断が見える構成）。
 - 証跡: design-round-12 archive・push（J `e47030c9` / K `53d29c27`）。audit-r12 全緑。
 - round-13 修正 subagent 2件（J/K、各2ページ）起動。
+
+### 13.16 design-quality round 13 結果・round-14 修正（2026-12-04 04:45 JST）
+
+round-13 批評（04:29–04:35 JST、J/K の 10 シート）。**J 4/5 PASS、K 3/5 PASS**。
+
+- **J**: 残 THIN 1 — links のみ（外部一覧を「ひと目で三区分を見渡せるプログラム表」に・GROUPS 索引と本文の番号/見出し/件数の位置関係を揃える・区切りは余白+見出し強度・黒幕間頼みを脱する — 4回目の指摘だが要求は具体化）。portfolio-detail/stack は PASS 到達。
+- **K**: 残 THIN 3 — contact（GitHub をページ最初の操作に・送信前注意はリンク近接の要点のみ・掲載記録は独立参照欄 — 5回目）、portfolio（アーカイブ再構成: 開発=操作画面/映像=特徴フレーム/デザイン=造形画像を分野別の見せ場に・区切り位置と図版サイズを作品に合わせる）、stack（章代表を本文先頭に・品質ゲート=工程主役+ゲート説明は補足・Biome=前後を同視野比較 + 欠陥: コード行が枠右端で途切れ）。
+- 証跡: design-round-13 archive・push（J `9d29ae97` / K `9163a1d7`）。audit-r13 全緑。
+- round-14 修正 subagent 2件起動（J=links のみ、K=3ページ）。

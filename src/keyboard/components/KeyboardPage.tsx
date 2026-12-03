@@ -274,7 +274,16 @@ const diagramGridStyle = css({
 	// widen the DOCUMENT at phone width instead of scrolling inside the
 	// diagram's own region. `e2e/keyboard.spec.ts` asserts that the
 	// document does not scroll horizontally at 390px.
-	gridTemplateColumns: { base: 'minmax(0, 1fr)', lg: 'minmax(0, 1fr) 21rem' },
+	//
+	// Issue #1266 round-4 review — the detail panel used to take a
+	// fixed `21rem` rail at `lg`, which left the diagram column ~556px
+	// against the canvas's 710px minimum: the array's right edge —
+	// the last keys and their labels — was clipped inside the
+	// faceplate at EVERY desktop width (the page container caps at
+	// 1024px, so the two-column split never had room for both). The
+	// detail now stacks under the diagram, which gets the faceplate's
+	// full measure and shows every key without scrolling.
+	gridTemplateColumns: 'minmax(0, 1fr)',
 	gap: '5',
 	alignItems: 'start',
 });

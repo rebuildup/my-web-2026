@@ -450,16 +450,18 @@ function stackReasonLead(reason: string): string | null {
 }
 
 /**
- * RuntimeReasonKey — the runtime diagram's reason rail (Issue #1266
- * round-3 review). The relation map shows HOW the pieces connect;
- * this ledger maps each tech name to its 採用理由 lead so the chapter
- * opens on "which technology, and why it was chosen" instead of a
- * wire diagram the reader must decode before the item rows repeat
- * the same facts in prose.
+ * MapEvidenceRail — the reason + evidence ledger a chapter's diagram
+ * carries in its footer (Issue #1266 round-4 review). The relation
+ * maps show HOW the pieces connect; this ledger maps each tech name
+ * to its 採用理由 lead AND its 根拠 links, so "which technology, why
+ * it was chosen, and where that is recorded" sits directly under the
+ * drawing it annotates instead of repeating inside every item row.
+ * Item rows below still carry the full reason and the same links —
+ * the rail is the diagram's caption, not a second copy of the list.
  */
-function RuntimeReasonKey({ items }: { items: readonly StackItemView[] }) {
+function MapEvidenceRail({ items }: { items: readonly StackItemView[] }) {
 	return (
-		<Stack as="ol" gap="2" className={cx(listResetClassName, css({ marginBlockStart: '6' }))}>
+		<Stack as="ol" gap="3" className={cx(listResetClassName, css({ marginBlockStart: '6' }))}>
 			{items.map((item) => {
 				const lead = stackReasonLead(item.reason);
 				return (
@@ -467,7 +469,10 @@ function RuntimeReasonKey({ items }: { items: readonly StackItemView[] }) {
 						key={item.id}
 						className={css({
 							display: 'grid',
-							gridTemplateColumns: { base: '1fr', sm: 'minmax(0, 10rem) minmax(0, 1fr)' },
+							gridTemplateColumns: {
+								base: '1fr',
+								sm: 'minmax(0, 10rem) minmax(0, 1fr) auto',
+							},
 							columnGap: '4',
 							alignItems: 'baseline',
 						})}
@@ -493,6 +498,27 @@ function RuntimeReasonKey({ items }: { items: readonly StackItemView[] }) {
 						>
 							{lead ?? item.reason}
 						</span>
+						{item.evidence.length > 0 ? (
+							<Cluster gap="2" className={css({ justifySelf: { sm: 'end' } })}>
+								{item.evidence.map((link) => (
+									<TextLink
+										key={link.href}
+										href={link.href}
+										target="_blank"
+										rel="noopener noreferrer"
+										className={css({
+											fontFamily: 'mono',
+											fontSize: 'xs',
+											fontWeight: '600',
+											whiteSpace: 'nowrap',
+										})}
+									>
+										<span>{link.label}</span>
+										<span aria-hidden="true"> ↗</span>
+									</TextLink>
+								))}
+							</Cluster>
+						) : null}
 					</li>
 				);
 			})}
@@ -508,18 +534,18 @@ function RuntimeReasonKey({ items }: { items: readonly StackItemView[] }) {
  * it, Vite builds it. Rendered as SVG on `lg` and up — below that
  * the item rows below carry the same facts without a shrunken map.
  * Node names mirror `STACK_SECTIONS[runtime]` item names; edges are
- * the section's own `responsibility` claims drawn as wiring. The
- * reason rail beneath the diagram maps each node name to its
- * 採用理由 lead (round-3 review).
+ * the section's own `responsibility` claims drawn as wiring. Round-4
+ * review: this is the runtime chapter's SECOND read — the request
+ * flow (`RequestFlowMap`) leads, and its footer carries the
+ * reason/evidence rail.
  */
-function RuntimeRelationMap({ items }: { items: readonly StackItemView[] }) {
+function RuntimeRelationMap() {
 	return (
 		<StackRelationMapFrame
 			testId="stack-runtime-map"
 			ariaLabel="Runtime system map: one Cloudflare Worker hosts TanStack Start and the Hono boundary; React renders the UI; TypeScript types the source; Vite builds the bundles. D1, R2 and Static Assets are Worker bindings."
 			viewBox="0 0 760 330"
 			markerId="stack-map-arrow"
-			footer={<RuntimeReasonKey items={items} />}
 		>
 			{/* top row — the serving chain */}
 			{stackMapNode(30, 30, 190, 'Cloudflare Workers', 'single Worker runtime')}
@@ -539,6 +565,81 @@ function RuntimeRelationMap({ items }: { items: readonly StackItemView[] }) {
 			<text x={30} y={292} fontSize={10} fill={STACK_MAP_MUTED}>
 				bindings: D1 · R2 · Static Assets
 			</text>
+		</StackRelationMapFrame>
+	);
+}
+
+/**
+ * RequestFlowMap — the runtime chapter's request journey (Issue
+ * #1266 round-4 review). Where the relation map draws the machine,
+ * this draws what TRAVELS it: a client request enters the single
+ * Worker, which dispatches to the SSR / Hono / static lanes, and the
+ * lanes read the same bindings. Rendered as SVG on `lg` and up —
+ * below that the item rows carry the same facts.
+ */
+function RequestFlowMap({ items }: { items: readonly StackItemView[] }) {
+	return (
+		<StackRelationMapFrame
+			testId="stack-request-flow-map"
+			ariaLabel="Request flow: a client request enters the single Cloudflare Worker, which dispatches to TanStack Start SSR, the Hono API boundary, or Static Assets; the lanes read the D1 and R2 bindings. The response travels the same path back."
+			viewBox="0 0 940 340"
+			markerId="stack-request-arrow"
+			footer={<MapEvidenceRail items={items} />}
+		>
+			{stackMapNode(30, 40, 140, 'Client', 'browser request')}
+			{stackMapNode(260, 40, 220, 'Cloudflare Worker', 'one deploy · all traffic')}
+			{stackMapNode(560, 15, 190, 'TanStack Start', 'SSR · server fns · React')}
+			{stackMapNode(560, 120, 190, 'Hono', '/api · /webhooks · /oauth')}
+			{stackMapNode(560, 225, 190, 'Static Assets', 'bundles · public files')}
+			{stackMapNode(60, 220, 170, 'D1', 'projects · reactions · keys')}
+			{stackMapNode(60, 284, 170, 'R2', 'media bytes · covers')}
+			{stackMapWire('M170,68 L260,68', 'HTTPS', 215, 60, 'stack-request-arrow')}
+			{stackMapWire('M480,55 C520,48 520,45 560,45', 'SSR + fns', 520, 38, 'stack-request-arrow')}
+			{stackMapWire('M480,62 C525,95 525,135 560,140', 'dispatch', 528, 105, 'stack-request-arrow')}
+			{stackMapWire('M480,72 C540,150 545,215 560,250', 'serve', 545, 180, 'stack-request-arrow')}
+			{stackMapWire('M340,96 C340,150 145,150 145,220', 'env.DB', 210, 145, 'stack-request-arrow')}
+			{stackMapWire(
+				'M370,96 C370,200 145,200 145,284',
+				'env.MEDIA',
+				235,
+				205,
+				'stack-request-arrow',
+			)}
+			<text x={470} y={322} fontSize={10.5} fill={STACK_MAP_MUTED} textAnchor="middle">
+				レスポンスは同じ経路を逆流する — HTML / JSON / asset bytes
+			</text>
+		</StackRelationMapFrame>
+	);
+}
+
+/**
+ * DataFlowMap — the storage chapter's data journey (Issue #1266
+ * round-4 review): the three stores on top, the Worker's bindings in
+ * the middle, and the surfaces they feed below. Rendered as SVG on
+ * `lg` and up; the item rows carry the same facts below that.
+ */
+function DataFlowMap({ items }: { items: readonly StackItemView[] }) {
+	return (
+		<StackRelationMapFrame
+			testId="stack-data-flow-map"
+			ariaLabel="Data flow: D1 structured data, R2 media bytes and Static Assets bundles enter the Worker through env bindings and leave as SSR HTML, API JSON and media bytes."
+			viewBox="0 0 940 340"
+			markerId="stack-data-arrow"
+			footer={<MapEvidenceRail items={items} />}
+		>
+			{stackMapNode(60, 30, 190, 'D1', 'structured data')}
+			{stackMapNode(375, 30, 190, 'R2', 'media bytes')}
+			{stackMapNode(690, 30, 190, 'Static Assets', 'bundles · public files')}
+			{stackMapNode(310, 160, 320, 'Worker bindings', 'env.DB · env.MEDIA · ASSETS')}
+			{stackMapNode(60, 270, 190, 'SSR HTML', 'pages · portfolio')}
+			{stackMapNode(375, 270, 190, 'API JSON', '/api/v1 responses')}
+			{stackMapNode(690, 270, 190, 'Media bytes', '/media/<key>')}
+			{stackMapWire('M155,86 L155,140 L400,140 L400,160', 'read', 250, 132, 'stack-data-arrow')}
+			{stackMapWire('M470,86 L470,140 L470,160', 'read', 478, 132, 'stack-data-arrow')}
+			{stackMapWire('M785,86 L785,140 L540,140 L540,160', 'read', 660, 132, 'stack-data-arrow')}
+			{stackMapWire('M380,216 L155,216 L155,270', 'serve', 250, 244, 'stack-data-arrow')}
+			{stackMapWire('M470,216 L470,270', 'serve', 478, 244, 'stack-data-arrow')}
+			{stackMapWire('M560,216 L785,216 L785,270', 'serve', 660, 244, 'stack-data-arrow')}
 		</StackRelationMapFrame>
 	);
 }
@@ -668,17 +769,54 @@ function DeliveryLedger({ items }: { items: readonly StackItemView[] }) {
 						>
 							{lead ?? item.reason}
 						</span>
-						<span
+						<div
 							className={css({
-								fontFamily: 'mono',
-								fontSize: 'xs',
-								letterSpacing: '0.04em',
-								color: 'text.muted',
-								justifySelf: { lg: 'end' },
+								display: 'flex',
+								flexDirection: 'column',
+								gap: '1',
+								alignItems: { lg: 'flex-end' },
+								minWidth: '0',
 							})}
 						>
-							{DELIVERY_LEDGER_OWNERS[item.id] ?? '—'}
-						</span>
+							<span
+								className={css({
+									fontFamily: 'mono',
+									fontSize: 'xs',
+									letterSpacing: '0.04em',
+									color: 'text.muted',
+								})}
+							>
+								{DELIVERY_LEDGER_OWNERS[item.id] ?? '—'}
+							</span>
+							{/* Issue #1266 round-4 review — the 根拠 links sit
+							    in the same ledger row as the gate's 判断 and
+							    担当, so "why" and "where recorded" are read
+							    together next to the process diagram. */}
+							{item.evidence.length > 0 ? (
+								<Cluster
+									gap="2"
+									className={css({ flexWrap: 'wrap', justifyContent: { lg: 'flex-end' } })}
+								>
+									{item.evidence.map((link) => (
+										<TextLink
+											key={link.href}
+											href={link.href}
+											target="_blank"
+											rel="noopener noreferrer"
+											className={css({
+												fontFamily: 'mono',
+												fontSize: 'xs',
+												fontWeight: '600',
+												whiteSpace: 'nowrap',
+											})}
+										>
+											<span>{link.label}</span>
+											<span aria-hidden="true"> ↗</span>
+										</TextLink>
+									))}
+								</Cluster>
+							) : null}
+						</div>
 					</li>
 				);
 			})}
@@ -692,15 +830,18 @@ function DeliveryLedger({ items }: { items: readonly StackItemView[] }) {
  * stages of the CurrentProjects example — データ契約 → 表示 →
  * プレビュー / ルート — drawn as one wiring diagram instead of
  * four more rows. The two bottom nodes BOTH mount the same
- * component, which is the section's actual claim.
+ * component, which is the section's actual claim. Round-4 review:
+ * the footer rail maps each stage name to its 採用理由 lead and
+ * 根拠 links, so the judgment sits next to the wiring it explains.
  */
-function ComponentRelationMap() {
+function ComponentRelationMap({ items }: { items: readonly StackItemView[] }) {
 	return (
 		<StackRelationMapFrame
 			testId="stack-component-map"
 			ariaLabel="Component integration map: the data contract in home/current/types.ts feeds the CurrentProjects display component, which the Storybook preview and the thin route adapter both mount — one implementation, no duplicated preview."
 			viewBox="0 0 760 300"
 			markerId="stack-component-arrow"
+			footer={<MapEvidenceRail items={items} />}
 		>
 			{stackMapNode(60, 40, 200, 'types.ts', 'CurrentProjectRecord')}
 			{stackMapNode(360, 40, 220, 'CurrentProjects.tsx', '表示 component')}
@@ -723,6 +864,16 @@ function StackSectionBlock({
 	section: StackSectionView;
 	index: number;
 }) {
+	// Issue #1266 round-4 review — the Biome chapter's protagonist is
+	// the before/after comparison, so the item that CARRIES the pair
+	// renders first; the committed settings table follows it. This is
+	// a presentation order only — `stack.ts` data order is untouched.
+	const orderedItems =
+		section.id === 'biome'
+			? [...section.items].sort(
+					(a, b) => Number(b.samples?.length === 2) - Number(a.samples?.length === 2),
+				)
+			: section.items;
 	return (
 		<PageSection
 			labelledBy={`stack-section-${section.id}`}
@@ -742,22 +893,43 @@ function StackSectionBlock({
 				description={section.description}
 				variant="default"
 			/>
-			{/* Issue #1266 design-fix + round-2 review — the sections
-			    whose reading IS a relation open with their diagram:
-			    the runtime system map (with its reason rail), the
-			    delivery process flow and the component-integration
-			    wiring, before the item rows that carry the detail and
-			    the evidence links. Round-3 review: each chapter's
-			    FIRST-READ element differs — runtime leads with the
-			    relation map plus the reason key, delivery leads with
-			    the process-order ledger (the flow map follows as the
-			    second read), and the code-comparison chapters give
-			    their before/after pairs the full measure (see
-			    StackItemRow). */}
-			{section.id === 'runtime' ? <RuntimeRelationMap items={section.items} /> : null}
+			{/* Issue #1266 round-4 review — each chapter now OPENS on
+			    the thing its reader must understand first, not on the
+			    uniform item list:
+			    - runtime leads with the REQUEST FLOW (what travels the
+			      machine) and keeps the system map as the second read;
+			    - data leads with the DATA FLOW (store → binding →
+			      surface);
+			    - delivery keeps the process-order ledger first (now
+			      carrying each gate's evidence links beside its
+			      reason) and the pipeline diagram second;
+			    - biome promotes its before/after comparison to the
+			      chapter's first row (see `orderedItems` below);
+			    - component-integration keeps its wiring map, now with
+			      the reason/evidence rail in its footer;
+			    - the chapters whose items are a SET rather than a
+			      flow (styling, quality tooling, exploration) open on
+			      the MapEvidenceRail key — name → 採用理由 lead →
+			      根拠 links — so "which technology, why, where recorded"
+			      is read once at the chapter head instead of being
+			      re-derived from every row. */}
+			{section.id === 'runtime' ? (
+				<>
+					<RequestFlowMap items={section.items} />
+					<RuntimeRelationMap />
+				</>
+			) : null}
+			{section.id === 'data' ? <DataFlowMap items={section.items} /> : null}
 			{section.id === 'delivery' ? <DeliveryLedger items={section.items} /> : null}
 			{section.id === 'delivery' ? <DeliveryFlowMap /> : null}
-			{section.id === 'component-integration' ? <ComponentRelationMap /> : null}
+			{section.id === 'component-integration' ? (
+				<ComponentRelationMap items={section.items} />
+			) : null}
+			{section.id === 'styling' || section.id === 'quality' || section.id === 'exploration' ? (
+				<div className={css({ marginBlock: '8' })}>
+					<MapEvidenceRail items={section.items} />
+				</div>
+			) : null}
 			{/* Issue #1266 (Proposal L) — each section's items rack on
 			    the pegboard: the tool wall the atlas points at, one
 			    panel per section so the alternating page tones keep
@@ -769,8 +941,12 @@ function StackSectionBlock({
 					data-testid={`stack-items-${section.id}`}
 					className={listResetClassName}
 				>
-					{section.items.map((item) => (
-						<StackItemRow key={item.id} item={item} />
+					{orderedItems.map((item) => (
+						<StackItemRow
+							key={item.id}
+							item={item}
+							pairFirst={item.samples !== undefined && item.samples.length === 2}
+						/>
 					))}
 				</Stack>
 			</PegboardPanel>
@@ -778,9 +954,67 @@ function StackSectionBlock({
 	);
 }
 
-function StackItemRow({ item }: { item: StackItemView }) {
+function StackItemRow({ item, pairFirst = false }: { item: StackItemView; pairFirst?: boolean }) {
+	// Issue #1266 round-4 review — a two-sample item is a before/after
+	// comparison, and the comparison is the chapter's protagonist, so
+	// `pairFirst` promotes the pair to the row's FIRST grid child: it
+	// spans both columns on top and the name / reason / evidence
+	// columns read underneath it. The same `stack-samples-<id>`
+	// testid and markup are used in either position.
+	const samplePair =
+		item.samples !== undefined && item.samples.length === 2 ? (
+			<Stack
+				gap="2"
+				data-testid={`stack-samples-${item.id}`}
+				className={css({
+					gridColumn: '1 / -1',
+					minWidth: '0',
+					marginBlockStart: pairFirst ? '0' : '6',
+				})}
+			>
+				<p
+					className={css({
+						margin: '0',
+						fontFamily: 'mono',
+						fontSize: 'xs',
+						letterSpacing: '0.06em',
+						textTransform: 'uppercase',
+						color: 'text.muted',
+					})}
+				>
+					before ⇄ after — 同じ入力を並べて比較
+				</p>
+				<Grid
+					template="12"
+					gap="4"
+					columnGap={{ base: '4', lg: '6' }}
+					className={css({ minWidth: '0' })}
+				>
+					{item.samples.map((sample) => (
+						<GridItem
+							key={sample.label}
+							span={{ base: 12, lg: 6 }}
+							className={css({ minWidth: '0' })}
+						>
+							<Stack gap="2" className={css({ minWidth: '0' })}>
+								<CodeBlock
+									label={sample.label}
+									code={sample.code}
+									language={sample.language}
+									wrap
+								/>
+								{sample.note !== undefined ? (
+									<p className={css(noteSansXsBody)}>{sample.note}</p>
+								) : null}
+							</Stack>
+						</GridItem>
+					))}
+				</Grid>
+			</Stack>
+		) : null;
 	return (
 		<Split as="li" rowGap="4" separated data-testid={`stack-item-${item.id}`}>
+			{pairFirst ? samplePair : null}
 			<div
 				className={css({
 					display: 'flex',
@@ -918,64 +1152,16 @@ function StackItemRow({ item }: { item: StackItemView }) {
 					</Cluster>
 				) : null}
 			</Stack>
-			{item.samples !== undefined && item.samples.length === 2 ? (
-				// Issue #1266 round-3 review — a two-sample item is a
-				// before/after pair (the Biome format sample, the
-				// deferred compression proposal). It used to live inside
-				// the detail column, where each half got ~a third of the
-				// page — too narrow to compare code. As a THIRD child of
-				// the row's own grid it spans BOTH columns (`1 / -1`),
-				// so the pair gets the full measure while the name /
-				// reason / evidence columns keep their split above.
-				<Stack
-					gap="2"
-					data-testid={`stack-samples-${item.id}`}
-					className={css({
-						gridColumn: '1 / -1',
-						minWidth: '0',
-						marginBlockStart: '6',
-					})}
-				>
-					<p
-						className={css({
-							margin: '0',
-							fontFamily: 'mono',
-							fontSize: 'xs',
-							letterSpacing: '0.06em',
-							textTransform: 'uppercase',
-							color: 'text.muted',
-						})}
-					>
-						before ⇄ after — 同じ入力を並べて比較
-					</p>
-					<Grid
-						template="12"
-						gap="4"
-						columnGap={{ base: '4', lg: '6' }}
-						className={css({ minWidth: '0' })}
-					>
-						{item.samples.map((sample) => (
-							<GridItem
-								key={sample.label}
-								span={{ base: 12, lg: 6 }}
-								className={css({ minWidth: '0' })}
-							>
-								<Stack gap="2" className={css({ minWidth: '0' })}>
-									<CodeBlock
-										label={sample.label}
-										code={sample.code}
-										language={sample.language}
-										wrap
-									/>
-									{sample.note !== undefined ? (
-										<p className={css(noteSansXsBody)}>{sample.note}</p>
-									) : null}
-								</Stack>
-							</GridItem>
-						))}
-					</Grid>
-				</Stack>
-			) : null}
+			{/* Issue #1266 round-3 review — a two-sample item is a
+			    before/after pair (the Biome format sample, the deferred
+			    compression proposal). It used to live inside the detail
+			    column, where each half got ~a third of the page — too
+			    narrow to compare code. As a grid child spanning BOTH
+			    columns (`1 / -1`) it gets the full measure while the
+			    name / reason / evidence columns keep their split.
+			    Round-4 review: `pairFirst` rows render the same pair
+			    ABOVE those columns instead, so the comparison leads. */}
+			{pairFirst ? null : samplePair}
 		</Split>
 	);
 }

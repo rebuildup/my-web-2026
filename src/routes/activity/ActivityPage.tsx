@@ -12,7 +12,7 @@ import { ledeSansLg, noteMonoSm, pageTitleFlush } from '../../editorial/primitiv
 import { Corkboard, PinnedArtifact, WorkshopInk } from '../../editorial/workshop';
 import { workshopTextures } from '../../editorial/workshop/textures';
 import { ActivityHighlightsView } from './Highlights';
-import { ActivityTimelineView } from './Timeline';
+import { ActivityLatestEntries, ActivityTimelineView } from './Timeline';
 
 /**
  * `/activity` page composition (Issue #352; redesigned Issue #1297;
@@ -93,16 +93,23 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 							</h1>
 							<p className={css(ledeSansLg, { marginBlockStart: '6', textWrap: 'pretty' })}>
 								GitHub のリリースと Portfolio
-								の公開作品を一つの記録に編集したページです。冒頭のハイライトが観測窓の計測値・選定作品・直近のリリースを示し、その下のアーカイブが全記録を日付順に保管します。各項目はソースが記録した日付だけを表示し、日付が分からない項目に日付を補いません。
+								の公開作品を一つの記録に編集したページです。冒頭の最新記録が日付の新しい順に流れ、その下のハイライトが観測窓の計測値・選定作品・直近のリリースを補足し、アーカイブが全記録を日付順に保管します。各項目はソースが記録した日付だけを表示し、日付が分からない項目に日付を補いません。
 							</p>
 						</GridItem>
 						<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
+							{/* Issue #1266 round-4 — the record flow leads: the
+							    archive's newest entries are readable in the first
+							    view (dates as the axis, top-down), and the
+							    aggregate stats + selected works that used to
+							    carry the whole hero now sit UNDER the record as
+							    its supplements. */}
+							<ActivityLatestEntries timeline={model.timeline} />
 							<SectionHeading
 								id="activity-highlights-heading"
 								eyebrow="Highlights"
 								title="この活動が示すこと"
 								titleEn="The edited record"
-								description="生の時系列を読む前に、この記録が実際に観測・計測したことだけを編集して置きます。数値は GitHub の観測スナップショット、作品は Portfolio の editorial selection、リリースは記録済みのイベントです。"
+								description="最新の記録を補足する編集レイヤーです。観測窓の計測値・選定作品・直近のリリース — この記録が実際に観測・計測したことだけを置きます。数値は GitHub の観測スナップショット、作品は Portfolio の editorial selection、リリースは記録済みのイベントです。"
 								variant="default"
 							/>
 							{/* Issue #1266 — the highlights are the evidence

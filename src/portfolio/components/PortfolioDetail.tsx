@@ -244,6 +244,11 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 	// `Period` label claims a recorded period while showing nothing, so
 	// the pair is dropped exactly as `Role` is.
 	const hasPeriod = project.periodLabel !== null && project.periodLabel.trim() !== '';
+	// Issue #1266 round-4 — the 動機 brief card hands off to 実装:
+	// the motivation section is a short pinned statement, so it
+	// carries an explicit forward anchor into the section where the
+	// decision becomes screens (only when that section renders).
+	const hasImplementation = (project.implementationMd ?? '').trim() !== '';
 	// Issue #1278 — the hero split and the no-media fallback render the
 	// same role/period `<dl>`; one element keeps the two branches from
 	// drifting (and from doubling the C-4 grid signature).
@@ -539,7 +544,13 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 																color: 'text.muted',
 															})}
 														>
-															frame {String(i + 1).padStart(2, '0')}
+															{/* Issue #1266 round-4 — each frame
+															    names WHERE the decision shipped,
+															    not just that it shipped: the
+															    caption below is the recorded
+															    surface (e.g. 公開版ポートフォリオ
+															    一覧（rebuildup.dev）). */}
+															frame {String(i + 1).padStart(2, '0')} · shipped surface
 														</p>
 														<PortfolioMediaFigure
 															media={media}
@@ -622,16 +633,24 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 																	<span className={css(eyebrowMonoXs)}>
 																		{projectLink ? LINK_LABEL[projectLink.kind] : 'Source'}
 																	</span>
-																	<span
-																		className={css({
-																			fontFamily: 'sans',
-																			fontSize: 'md',
-																			fontWeight: '600',
-																			overflowWrap: 'anywhere',
-																		})}
-																	>
-																		{citation.label === '' ? citation.url : citation.label}
-																	</span>
+																	{/* Round-4 — the label states what
+																	    checking this link confirms; when the
+																	    author cited the bare URL as its own
+																	    text, the URL line below already says
+																	    it — printing the label too would show
+																	    the same destination twice in one entry. */}
+																	{citation.label !== '' && citation.label !== citation.url ? (
+																		<span
+																			className={css({
+																				fontFamily: 'sans',
+																				fontSize: 'md',
+																				fontWeight: '600',
+																				overflowWrap: 'anywhere',
+																			})}
+																		>
+																			{citation.label}
+																		</span>
+																	) : null}
 																	<span
 																		className={css({
 																			fontFamily: 'mono',
@@ -690,6 +709,28 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 										<Stack gap="4">
 											<StencilTag>brief — 動機</StencilTag>
 											<PortfolioMarkdown source={dedupeBody(body)} />
+											{hasImplementation ? (
+												// Round-4 — the brief does not dead-end:
+												// it points into the 実装 section where
+												// the same decision meets its screens.
+												<a
+													href="#portfolio-section-implementation"
+													className={css({
+														display: 'inline-flex',
+														alignItems: 'center',
+														alignSelf: 'flex-start',
+														gap: '1',
+														fontFamily: 'mono',
+														fontSize: 'sm',
+														color: 'text.default',
+														textDecoration: 'none',
+														_hover: { textDecoration: 'underline' },
+														_focusVisible: focusRing,
+													})}
+												>
+													この判断の実装 →
+												</a>
+											) : null}
 										</Stack>
 									</PinnedArtifact>
 								) : (

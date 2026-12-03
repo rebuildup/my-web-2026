@@ -259,6 +259,11 @@ const detailShellStyle = css({
 	borderColor: 'border.subtle',
 	backgroundColor: 'bg.surface',
 	minHeight: '40',
+	// Issue #1266 round-4 — the detail panel now spans the faceplate's
+	// full measure (the diagram took the whole row back); cap the
+	// reading measure so the tap/hold prose does not stretch into
+	// unreadable line lengths.
+	maxWidth: '52rem',
 });
 
 const detailLabelStyle = css(eyebrowMonoXsReset);

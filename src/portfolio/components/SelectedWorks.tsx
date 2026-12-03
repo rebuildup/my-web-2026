@@ -3,7 +3,6 @@ import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/F
 import { Grid, GridItem } from '../../editorial/primitives/Grid';
 import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
 import { StateMark } from '../../editorial/primitives/StateMark';
-import { cardTitleClassName } from '../../editorial/primitives/card-title';
 import { ARROW_FORWARD_PATH } from '../../editorial/primitives/material-symbol-paths';
 import { focusRing, vStackGap3Plain } from '../../editorial/primitives/shared-styles';
 import { PinnedArtifact } from '../../editorial/workshop';
@@ -586,13 +585,29 @@ export function SelectedWorks({ works, headingLevel = 'h3' }: SelectedWorksProps
 													/>
 												)}
 												<WorkEyebrow index={i + 1} project={project} />
-												{/* Issue #1266 round-3 review — `balance`
-												    orphaned a single glyph onto the last
-												    line in the narrow wall cells (the
-												    手書きアニメーション defect). `pretty`
-												    keeps the same evenness goal without
-												    the one-character line. */}
-												<Heading className={cx(cardTitleClassName, css({ textWrap: 'pretty' }))}>
+												{/* Issue #1266 round-4 review — `pretty`
+												    alone could not save 手書きアニメーション:
+												    the span-3 cell is ~200px and the `xl`
+												    title needs ~240px for its ten glyphs,
+												    so the last character still orphaned.
+												    Narrow cells (span ≤ 4) now drop to
+												    `lg` — the title gets a measure that
+												    fits its glyphs instead of borrowing
+												    width it does not have. Wide cells
+												    keep `xl`; `pretty` still guards
+												    longer titles. */}
+												<Heading
+													className={css({
+														margin: '0',
+														fontFamily: 'heading',
+														fontSize: { base: 'xl', lg: span <= 4 ? 'lg' : 'xl' },
+														fontWeight: '700',
+														lineHeight: '1.25',
+														letterSpacing: '-0.01em',
+														color: 'text.default',
+														textWrap: 'pretty',
+													})}
+												>
 													<a href={`/portfolio/${project.slug}`} className={workTitleLinkClassName}>
 														{project.title}
 													</a>

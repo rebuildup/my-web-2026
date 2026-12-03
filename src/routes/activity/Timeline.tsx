@@ -528,6 +528,68 @@ export function ActivityTimelineView({ timeline }: ActivityTimelineProps) {
 }
 
 /**
+ * ActivityLatestEntries — the record flow's leading edge (Issue
+ * #1266 round-4 review). The archive below folds the FULL chronology
+ * behind a disclosure, so the page's core — what happened, newest
+ * first — has to be readable without opening anything. This strip
+ * prints the newest few items in the same row grammar the archive
+ * uses (date column as the axis, kind badge, source, title), capped
+ * so the hero stays an entry, not a second archive. The folded
+ * archive still carries every item; nothing is filtered out, the
+ * strip is a window onto the same record.
+ */
+export function ActivityLatestEntries({
+	timeline,
+	limit = 6,
+}: {
+	readonly timeline: ActivityTimeline | null;
+	readonly limit?: number;
+}) {
+	if (!timeline || timeline.items.length === 0) return null;
+	const latest = timeline.items.slice(0, limit);
+	return (
+		<div data-testid="activity-latest" className={css({ marginBlockEnd: '10' })}>
+			<p
+				className={css({
+					margin: '0',
+					fontFamily: 'mono',
+					fontSize: 'xs',
+					letterSpacing: '0.08em',
+					textTransform: 'uppercase',
+					color: 'text.muted',
+				})}
+			>
+				最新の記録 — newest first
+			</p>
+			<ul
+				className={css({
+					margin: '0',
+					marginBlockStart: '4',
+					padding: '0',
+					listStyle: 'none',
+					borderBlockStartWidth: '1px',
+					borderBlockStartStyle: 'solid',
+					borderBlockStartColor: 'border.subtle',
+				})}
+			>
+				{latest.map((item) => (
+					<TimelineItemRow key={item.id} item={item} />
+				))}
+			</ul>
+			<p
+				className={css({
+					...noteSansMdPlain,
+					margin: '0',
+					marginBlockStart: '4',
+				})}
+			>
+				全 {timeline.items.length} 件の記録は下のアーカイブに畳んで保管しています。
+			</p>
+		</div>
+	);
+}
+
+/**
  * The kind wayfinding strip (Issue #1297): the chronology is
  * text-uniform, so a quiet count line — リリース 2 · 作品 4 · 記事 1 —
  * tells the reader the archive's composition before they start

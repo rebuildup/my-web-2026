@@ -237,3 +237,21 @@ round-1 評価で ADEQUATE に留まったページを、THIN 修正の完了を
 
 **監査（-r2 再実施・全グリーン）**: axe/geometry JSON を各案に commit（J `43d15f3c` / K `7a155f30` / L `bca37c46`）。残存は `tools-color-palette` iframe 内部 baseline のみ。full-page 再撮影・シート再構築は 13:20 JST に完了し、round-2 codex 批評（15:41 予定）はこの最終状態を評価する。
 - head: J `43d15f3c` / K `7a155f30` / L `bca37c46`（全て origin push 済み）。
+
+## 13. デザイン完成度レビュー round 2 と round-3 修正ラウンド（2026-12-03）
+
+### 13.1 round-2 結果（polish 後の全ページシート、15:46–15:57 JST 実施）
+
+codex exec クォータリセット（15:38）直後に `design-batch.sh` が15シート全件を完了。**改善は確認されたが全案 FIX が継続**:
+
+- **J**: 5シート全て FIX。THIN = `/commission` `/contact` `/links` `/portfolio/$slug` `/stack`（round-1 と同一ページが残存）。about=STRONG, activity/dotfiles/now=ADEQUATE, index/keyboard/design-system/portfolio/tools=STRONG。
+- **K**: g03（index/keyboard/links）**PASS**。FIX = g01 `/commission` THIN、g02 `/contact` THIN、g04 `/now` THIN（portfolio-detail は ADEQUATE に改善）、g05 `/tools` THIN（stack は ADEQUATE に改善）。
+- **L**: g01（about/activity/commission）**PASS**。FIX = g02 `/contact` THIN、g03 `/links` THIN、g04 `/portfolio/$slug` THIN（+portfolio の caption 欠陥）、g05 `/stack` THIN。
+
+共通する失敗パターン: protagonist 要素を冒頭に追加しても**ページ本文の情報構造が均一な行/箱の反復のまま** — 情報の関係性（順序・対比・根拠）を空間構造として設計する必要がある、という批評が3案共通で出た。
+
+### 13.2 round-3 修正ラウンド（進行中）
+
+各案1 subagent が round-2 批評の逐語要件に沿って THIN ページの**情報構造自体**を再構成（flow diagram / relation map / evidence adjacency / entrance-vs-index の空間的差異）。併せて新規欠陥修正: J/K stack の見出し語中分断とコード枠クリップ、L portfolio caption 折り返し、K tools の二重一覧統合。
+
+- 証跡: round-2 批評は各案 `vision-review/design-round-2/` に archive・push 済み（J `a36afa12` / K `32d3948d` / L `e675a9be`）。

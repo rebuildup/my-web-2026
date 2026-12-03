@@ -119,26 +119,17 @@ export function AboutPage({ data, footerExtras }: AboutPageProps) {
 	// lane, next to the active/parked intentions they belong with.
 	const careerHistory = career.filter((entry) => entry.kind !== 'planned');
 	const careerPlans = career.filter((entry) => entry.kind === 'planned');
-	/* Issue #1266 round-6 (g01) — the mid-page acts stop being
-	   heading-left / text-right repeats: Interests and Skills now
-	   carry the experience subset's cover frames as their visual
-	   anchors. `skillEvidenceWorks` narrows the rail to the works
-	   the skills list itself cites as evidence (the `/portfolio/*`
-	   hrefs in `skills.ts`), so a frame beside 技術 is never a
-	   work that section does not claim. */
-	const skillEvidenceSlugs = new Set(
-		skills.flatMap((skill) =>
-			skill.evidence
-				.map((evidence) => /\/portfolio\/([^/?#]+)/.exec(evidence.href)?.[1])
-				.filter((slug): slug is string => slug !== undefined),
-		),
-	);
-	const skillEvidenceWorks = experience.filter((project) => skillEvidenceSlugs.has(project.slug));
-	/* Issue #1266 round-9 (g01) — the 興味 → 技術 → 経験 flow gets ONE
-	   showcase work at poster scale: the experience project the skills
-	   list cites most often, so the 「どの技術を使い」 annotation can
-	   never name a tool the evidence record does not carry. Ties and
-	   the all-zero case fall back to narrative order. */
+	/* Issue #1266 round-11 (g01) — the 興味 → 技術 → 経験 flow now
+	   reads as ONE argument: the representative work appears ONCE,
+	   large, inside the 興味 act with a short interest / made /
+	   built-with annotation beside it; the 技術 chapter is the
+	   reference appendix that proves the 「built with」 claim, so
+	   its cover-strip rail is gone — a second showing of the same
+	   frames would spend the work twice. `showcaseWorkFor` still
+	   picks the axis work by evidence (the experience project the
+	   skills list cites most often), so the annotation can never
+	   name a tool the record does not carry. Ties and the all-zero
+	   case fall back to narrative order. */
 	const showcase = showcaseWorkFor(experience, skills);
 	/* Issue #1266 round-10 (g01) — the skills chapter reads the
 	   showcase's decision FIRST: the context group that owns the
@@ -167,9 +158,15 @@ export function AboutPage({ data, footerExtras }: AboutPageProps) {
 				<SceneBreak scene={1} label="Programme" timecodeSeed={29} />
 				<IdentitySection identity={identity} />
 				<InterestsSection interests={interests} showcase={showcase} />
+				{/* Issue #1266 round-11 (g01) — 技術 is the REFERENCE
+				    appendix now: the act carries the skills ledger
+				    alone (the cited-works cover strip is retired —
+				    the 興味 act already shows the representative
+				    work once, large), and the chapter order the
+				    evidence supports still leads with the axis
+				    work's own context group. */}
 				<SkillsSection
 					skills={skills}
-					works={skillEvidenceWorks}
 					priorityContextId={priorityContextId}
 					prioritySkillIds={prioritySkillIds}
 				/>
@@ -267,98 +264,6 @@ function projectCover(project: PortfolioProject) {
 }
 
 /**
- * EvidenceReel — the visual anchor the round-6 review asked the
- * mid-page acts for (Issue #1266, g01): a vertical strip of the
- * experience subset's cover frames, each captioned with the work's
- * title and linked to its case study. It answers "何を作る人なの
- * か" with pictures beside the prose that explains the thinking —
- * the throughlines in Interests, the cited works in Skills. Frames
- * without a resolvable cover URL are skipped, never rendered as
- * broken windows.
- */
-function EvidenceReel({
-	works,
-	label,
-	timecodeSeed,
-	layout = 'column',
-}: {
-	works: readonly PortfolioProject[];
-	label: string;
-	timecodeSeed: number;
-	/**
-	 * Issue #1266 round-7 (g01) — `column` is the interests rail
-	 * (frames stacked beside the prose); `row` is the skills strip:
-	 * the same frames set side by side at a wider aspect so the
-	 * cited works read as a contact strip the full measure can
-	 * carry, instead of a thumbnail rail squeezed into a narrow
-	 * column.
-	 */
-	layout?: 'column' | 'row';
-}) {
-	const framed = works
-		.map((project) => ({ project, cover: projectCover(project) }))
-		.filter(
-			(
-				entry,
-			): entry is {
-				project: PortfolioProject;
-				cover: NonNullable<ReturnType<typeof projectCover>>;
-			} => entry.cover !== null && entry.cover.url !== null,
-		)
-		.slice(0, 3);
-	if (framed.length === 0) return null;
-	return (
-		<Stack as="figure" gap="3" aria-label={label} className={css({ margin: '0', minWidth: '0' })}>
-			<figcaption
-				className={css({
-					fontFamily: 'mono',
-					fontSize: 'xs',
-					letterSpacing: '0.14em',
-					textTransform: 'uppercase',
-					color: 'text.muted',
-				})}
-			>
-				{label}
-			</figcaption>
-			{layout === 'row' ? (
-				<Grid as="ul" columns={3} gap="4" equalRows className={listResetClassName}>
-					{framed.map(({ project, cover }, index) => (
-						<li key={project.id} className={css({ minWidth: '0' })}>
-							<FilmFrame
-								src={cover.url as string}
-								alt={cover.alt || project.title}
-								width={cover.width}
-								height={cover.height}
-								timecodeSeed={timecodeSeed + index * 11}
-								aspectRatio="4 / 3"
-								href={`/portfolio/${project.slug}`}
-								caption={project.title}
-							/>
-						</li>
-					))}
-				</Grid>
-			) : (
-				<Stack gap="4">
-					{framed.map(({ project, cover }, index) => (
-						<FilmFrame
-							key={project.id}
-							src={cover.url as string}
-							alt={cover.alt || project.title}
-							width={cover.width}
-							height={cover.height}
-							timecodeSeed={timecodeSeed + index * 11}
-							aspectRatio="4 / 5"
-							href={`/portfolio/${project.slug}`}
-							caption={project.title}
-						/>
-					))}
-				</Stack>
-			)}
-		</Stack>
-	);
-}
-
-/**
  * The round-9 showcase pick (Issue #1266, g01): ONE representative
  * work for the 興味 → 技術 → 経験 flow, chosen by evidence rather
  * than by position — the experience project whose slug the skills
@@ -405,9 +310,18 @@ function showcaseWorkFor(
  */
 function ShowcaseWork({
 	showcase,
+	interestTitles,
 	timecodeSeed,
 }: {
 	showcase: ShowcasePick;
+	/**
+	 * Issue #1266 round-11 (g01) — the throughline titles, restated
+	 * as the annotation's 「関心」 row so the work's own placard
+	 * answers 何に関心を持ち / 何を作り / どの技術を使ったか in one
+	 * glance. Titles only — the full descriptions stay in the
+	 * throughlines list beside the frame.
+	 */
+	interestTitles: readonly string[];
 	timecodeSeed: number;
 }) {
 	const { project, cover, skills: citedSkills } = showcase;
@@ -481,8 +395,13 @@ function ShowcaseWork({
 					{project.summary}
 				</p>
 			</div>
-			{/* The single annotation the act is built around: the
-			    production call this work is evidence for. */}
+			{/* Issue #1266 round-11 (g01) — the placard's annotation
+			    answers the review's three questions in one glance:
+			    何に関心を持ち (the throughline titles), 何を作り
+			    (the credits + summary above), どの技術を使ったか
+			    (the cited-skills decision). Every value is derived
+			    from committed data — titles from `interests`, the
+			    stack from the skills that cite THIS slug. */}
 			<dl
 				className={css({
 					margin: '0',
@@ -496,7 +415,9 @@ function ShowcaseWork({
 					color: 'text.default',
 				})}
 			>
-				<dt className={css(eyebrowMonoXs)}>制作上の判断 / The production call</dt>
+				<dt className={css(eyebrowMonoXs)}>関心 / Interest</dt>
+				<dd className={css({ margin: '0' })}>{interestTitles.join(' · ')}</dd>
+				<dt className={css(eyebrowMonoXs)}>使った技術 / Built with</dt>
 				<dd className={css({ margin: '0' })}>{decision}</dd>
 			</dl>
 			<TextLink href={`/portfolio/${project.slug}`} className={css({ alignSelf: 'flex-start' })}>
@@ -537,15 +458,27 @@ function InterestsSection({
 				description="バラバラに見える活動が同じ人物から出てくる理由。プロジェクトを貫く throughline。"
 				variant="spread"
 			>
-				{/* Issue #1266 round-10 (g01) — the showcase is the
-				    AXIS of the act, not a side figure: it takes half
-				    the measure at landscape scale beside the
-				    throughlines, and carries ONE production-decision
-				    annotation — the call the cited skills evidence.
-				    When no cover resolves the list alone still
+				{/* Issue #1266 round-11 (g01) — the showcase is THE
+				    act's protagonist now: it takes the wide 7-track
+				    column at poster scale and leads the grid, while
+				    the throughlines — the 「何に関心を持ち」 half of
+				    the annotation — step to the 5-track rail beside
+				    it. When no cover resolves the list alone still
 				    stands. */}
 				<Grid template="12" gap="6" columnGap={{ base: '4', lg: '10' }}>
-					<GridItem span={{ base: 12, lg: showcase ? 6 : 12 }} className={css({ minWidth: '0' })}>
+					{showcase ? (
+						<GridItem
+							span={{ base: 12, lg: 7 }}
+							className={css({ alignSelf: 'start', minWidth: '0' })}
+						>
+							<ShowcaseWork
+								showcase={showcase}
+								interestTitles={interests.map((interest) => interest.title)}
+								timecodeSeed={33}
+							/>
+						</GridItem>
+					) : null}
+					<GridItem span={{ base: 12, lg: showcase ? 5 : 12 }} className={css({ minWidth: '0' })}>
 						<Stack as="ol" gap="10" className={listResetClassName}>
 							{interests.map((interest, index) => (
 								<li
@@ -599,14 +532,6 @@ function InterestsSection({
 							))}
 						</Stack>
 					</GridItem>
-					{showcase ? (
-						<GridItem
-							span={{ base: 12, lg: 6 }}
-							className={css({ alignSelf: 'start', minWidth: '0' })}
-						>
-							<ShowcaseWork showcase={showcase} timecodeSeed={33} />
-						</GridItem>
-					) : null}
 				</Grid>
 			</SectionHeading>
 		</PageSection>
@@ -619,12 +544,10 @@ function InterestsSection({
 
 function SkillsSection({
 	skills,
-	works,
 	priorityContextId,
 	prioritySkillIds,
 }: {
 	skills: readonly SkillEntry[];
-	works: readonly PortfolioProject[];
 	priorityContextId?: string;
 	prioritySkillIds?: ReadonlySet<string>;
 }) {
@@ -649,26 +572,17 @@ function SkillsSection({
 				description="制作記録で裏付けられた技術だけを掲載。習熟度の数値化はしません。"
 				variant="spread"
 			>
-				{/* Issue #1266 round-7 (g01) — the skills chapter stops
-				    being a thin column of explanation cards: the cited
-				    works now open the act as a full-measure contact
-				    strip (row layout), and the chapter list itself
-				    takes the whole right column, so each tool name
-				    sits beside the work it evidences at readable
-				    scale. */}
-				<Stack gap="10">
-					<EvidenceReel
-						works={works}
-						label="根拠の作品 / Cited works"
-						timecodeSeed={36}
-						layout="row"
-					/>
-					<SkillsList
-						skills={skills}
-						priorityContextId={priorityContextId}
-						prioritySkillIds={prioritySkillIds}
-					/>
-				</Stack>
+				{/* Issue #1266 round-11 (g01) — 技術 is the reference
+				    appendix: the cited-works cover strip is retired
+				    (the 興味 act already shows the representative
+				    work once, large), so the chapter list takes the
+				    whole right column as the dense spec sheet it
+				    now is. */}
+				<SkillsList
+					skills={skills}
+					priorityContextId={priorityContextId}
+					prioritySkillIds={prioritySkillIds}
+				/>
 			</SectionHeading>
 		</PageSection>
 	);

@@ -602,15 +602,15 @@ function StackItemRow({ item, spec }: { item: StackItemView; spec: number }) {
 
 /**
  * ChapterRouteTag — the per-chapter "you are here" on the master
- * route map (Issue #1266 round-10, g05). Each section declares
- * which lane of the hero's two-path diagram its decision details,
- * and the strip re-draws that lane at tag scale with THIS chapter's
- * node emphasized — so the reader can always answer 「この章は
- * どの経路上のどの判断を見る場面か」 without scrolling back to the
- * hero. `record` marks the exploration chapter, whose subject is a
- * deferred judgement that never rode the path. Versions and
- * references stay in the spec ledger below; the tag carries
- * structure only.
+ * route map (Issue #1266 round-10, g05; consolidated round-11, g05).
+ *
+ * Round-11 (g05): the review asked the repeated route bands to be
+ * TIDIED — the hero's two routes are now the page-wide guide (the
+ * lane legends link into every chapter), so each chapter no longer
+ * needs to re-draw the lane as a second boxed diagram. What stays
+ * is the one fact the band existed for: which path this chapter
+ * details, and where on it — a single quiet line naming the lane
+ * and the emphasized node, not a repeated plate.
  */
 function ChapterRouteTag({ sectionId }: { sectionId: string }) {
 	const route = SECTION_ROUTE[sectionId];
@@ -624,92 +624,49 @@ function ChapterRouteTag({ sectionId }: { sectionId: string }) {
 				? 'Ship path'
 				: 'Off-route record';
 	return (
-		<div
+		<p
 			className={css({
 				display: 'flex',
-				alignItems: 'center',
+				alignItems: 'baseline',
 				flexWrap: 'wrap',
-				gap: '3',
-				padding: '3',
-				paddingInline: '4',
-				marginBlock: '6',
-				backgroundColor: 'bg.subtle',
-				borderWidth: '1px',
-				borderStyle: 'solid',
-				borderColor: 'border.subtle',
-				borderRadius: 'sm',
-				minWidth: '0',
+				gap: '2',
+				margin: '0',
+				marginBlock: '4',
+				fontFamily: 'mono',
+				fontSize: 'xs',
+				letterSpacing: '0.08em',
+				color: 'text.muted',
 			})}
 		>
-			<span
-				className={css({
-					fontFamily: 'mono',
-					fontSize: 'xs',
-					fontWeight: '700',
-					letterSpacing: '0.14em',
-					color: 'text.default',
-				})}
-			>
-				ROUTE
-			</span>
-			<span
-				className={css({
-					fontFamily: 'mono',
-					fontSize: 'xs',
-					letterSpacing: '0.08em',
-					textTransform: 'uppercase',
-					color: 'text.muted',
-				})}
-			>
-				{laneLabel}
-			</span>
+			<span className={css({ fontWeight: '700', color: 'text.default' })}>ROUTE</span>
+			<span>{laneLabel}</span>
+			<span aria-hidden="true">·</span>
 			{nodes !== null ? (
-				<span
-					className={css({
-						display: 'inline-flex',
-						alignItems: 'center',
-						flexWrap: 'wrap',
-						gap: '3',
-					})}
-				>
+				<span>
 					{nodes.map((node, nodeIndex) => (
-						<span
-							key={node.title}
-							className={css({ display: 'inline-flex', alignItems: 'center', gap: '3' })}
-						>
-							{nodeIndex > 0 ? (
-								<span aria-hidden="true" className={css(flowArrowClass)}>
-									→
-								</span>
-							) : null}
-							<FlowNode title={node.title} sub={node.sub} emphasis={nodeIndex === route.node} />
+						<span key={node.title}>
+							{nodeIndex > 0 ? ' → ' : ''}
+							<span
+								className={css({
+									fontWeight: nodeIndex === route.node ? '700' : '400',
+									color: nodeIndex === route.node ? 'text.default' : 'text.muted',
+								})}
+							>
+								{node.title}
+							</span>
 						</span>
 					))}
 				</span>
 			) : (
-				<span
-					className={css({
-						fontFamily: 'mono',
-						fontSize: 'xs',
-						color: 'text.muted',
-					})}
-				>
-					{route.note}
-				</span>
+				<span>{route.note}</span>
 			)}
 			{nodes !== null ? (
-				<span
-					className={css({
-						marginInlineStart: 'auto',
-						fontFamily: 'mono',
-						fontSize: 'xs',
-						color: 'text.muted',
-					})}
-				>
-					— {route.note}
-				</span>
+				<>
+					<span aria-hidden="true">—</span>
+					<span>{route.note}</span>
+				</>
 			) : null}
-		</div>
+		</p>
 	);
 }
 
@@ -747,7 +704,12 @@ function MasterFlowDiagram() {
 					<RouteLane
 						tag="Serve"
 						label="リクエストが配信される経路"
-						chapters="01 Runtime · 02 Data · 03 Styling · 07 Component integration"
+						chapterRefs={[
+							{ href: '#stack-section-runtime', label: '01 Runtime' },
+							{ href: '#stack-section-data', label: '02 Data' },
+							{ href: '#stack-section-styling', label: '03 Styling' },
+							{ href: '#stack-section-component-integration', label: '07 Component integration' },
+						]}
 					>
 						<div
 							className={css({
@@ -787,7 +749,11 @@ function MasterFlowDiagram() {
 					<RouteLane
 						tag="Ship"
 						label="変更が検証され本番に届く経路"
-						chapters="04 Quality · 05 Biome · 06 Delivery"
+						chapterRefs={[
+							{ href: '#stack-section-quality', label: '04 Quality' },
+							{ href: '#stack-section-biome', label: '05 Biome' },
+							{ href: '#stack-section-delivery', label: '06 Delivery' },
+						]}
 					>
 						<div
 							className={css({
@@ -834,16 +800,21 @@ function MasterFlowDiagram() {
  * One lane of the master route map: a mono path tag, the lane's
  * name in sans, the node chain the caller draws, and the closing
  * legend naming which chapters take this path closer look.
+ *
+ * Issue #1266 round-11 (g05) — the legend is the page-wide GUIDE
+ * now: each chapter name is a real anchor into its section, so
+ * the two routes at the top navigate the whole page instead of
+ * only describing it.
  */
 function RouteLane({
 	tag,
 	label,
-	chapters,
+	chapterRefs,
 	children,
 }: {
 	tag: string;
 	label: string;
-	chapters: string;
+	chapterRefs: readonly { href: string; label: string }[];
 	children: ReactNode;
 }) {
 	return (
@@ -879,8 +850,22 @@ function RouteLane({
 				</span>
 			</Cluster>
 			<div className={css({ marginBlockStart: '4' })}>{children}</div>
-			<p className={css({ ...noteMonoSm, margin: '0', marginBlockStart: '3' })}>
-				この経路を詳しく見る章 — {chapters}
+			<p
+				className={css({
+					...noteMonoSm,
+					margin: '0',
+					marginBlockStart: '3',
+					display: 'flex',
+					flexWrap: 'wrap',
+					gap: '3',
+				})}
+			>
+				<span>この経路を詳しく見る章 —</span>
+				{chapterRefs.map((ref) => (
+					<TextLink key={ref.href} href={ref.href} className={css({ fontFamily: 'mono' })}>
+						{ref.label}
+					</TextLink>
+				))}
 			</p>
 		</div>
 	);
@@ -2030,8 +2015,8 @@ const BIOME_COMPARE_NOTES: readonly { title: string; sub: string }[] = [
 		sub: 'Prettier と ESLint の 2 系統を 1 設定・1 実行に統合するため',
 	},
 	{
-		title: '整形の実出力',
-		sub: 'before / after の code 比較は下の spec ledger の samples に掲載',
+		title: 'コードそのもの',
+		sub: 'before / after の code 比較は spec ledger の samples — この章の見せ場は図ではなくコード',
 	},
 ];
 

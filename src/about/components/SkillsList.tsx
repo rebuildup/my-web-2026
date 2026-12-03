@@ -289,7 +289,18 @@ function chapterVariant(contextId: string): ChapterVariant {
 function LedgerChapter({ bucket, reel }: { bucket: ChapterBucket; reel: string }) {
 	return (
 		<ChapterFrame reel={reel} bucket={bucket}>
-			<FilmFramePlate timecodeSeed={35} className={css({ padding: '4' })}>
+			{/* Issue #1266 round-11 (g01) — the plate's timecode chip
+			    is pinned to the upper-right corner, and at `padding:
+			    '4'` it sat ON the first ledger row's heading (the
+			    TanStack Start card's tail was hidden under it). The
+			    chip now owns its own top margin: `paddingBlockStart:
+			    '12'` clears the ~37px the chip occupies, so the
+			    timecode decorates the plate's edge instead of a
+			    heading. */}
+			<FilmFramePlate
+				timecodeSeed={35}
+				className={css({ paddingBlockStart: '12', paddingBlockEnd: '4', paddingInline: '4' })}
+			>
 				<ul
 					className={cx(
 						listResetClassName,

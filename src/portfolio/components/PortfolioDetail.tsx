@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from 'react';
+import { Fragment } from 'react';
 import { css } from '../../../styled-system/css';
 import { Badge } from '../../editorial/primitives/Badge';
 import { Container } from '../../editorial/primitives/Container';
@@ -425,39 +425,39 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 								/>
 								{isEvidence ? (
 									<>
-										{/* Issue #1266 design-expansion round 2
-										    (g04 review) — the results act leads
-										    with the published screen at PROTAGONIST
-										    scale (8/12, the widest frame below the
-										    hero) and the reference links attached
-										    to it in the remaining 4 tracks — the
-										    evidence is the picture, the links are
-										    its footnotes, never a trailing column
-										    that competes with it. */}
+										{/* Issue #1266 round-11 (g04) — the
+										    outcome chapter shows WHERE each
+										    decision appears: zoomed crops of
+										    the published screen, one per
+										    annotated region, instead of the
+										    same full screenshot the 実装
+										    chapter already carried. Lanes a
+										    page capture cannot show stay as
+										    short annotation rows. */}
 										{evidenceScreen !== null || project.links.length > 0 ? (
 											<Grid template="12" gap="6" className={css({ marginBlock: '8' })}>
 												{evidenceScreen !== null ? (
 													<GridItem span={{ base: 12, lg: project.links.length > 0 ? 8 : 12 }}>
 														<Stack gap="4">
-															<PortfolioMediaFigure
-																media={{
-																	...evidenceScreen,
-																	caption:
-																		annotation?.evidenceCaption ??
-																		evidenceScreen.caption ??
-																		evidenceScreen.alt,
-																}}
-																frameAspectRatio="16 / 9"
-																frameObjectPosition="top"
-															/>
-															{/* Issue #1266 round-6 (g04) — the
-														    implementation diagram's lanes
-														    mapped onto THIS screen: each
-														    region names where (or that) the
-														    lane appears in the published
-														    shot, so 設計判断 → 成果画面
-														    is traced visually. */}
-															<EvidenceRegionMap regions={annotation?.evidenceRegions} />
+															{annotation?.evidenceCrops && annotation.evidenceCrops.length > 0 ? (
+																<EvidenceCrops
+																	screen={evidenceScreen}
+																	crops={annotation.evidenceCrops}
+																/>
+															) : (
+																<PortfolioMediaFigure
+																	media={{
+																		...evidenceScreen,
+																		caption:
+																			annotation?.evidenceCaption ??
+																			evidenceScreen.caption ??
+																			evidenceScreen.alt,
+																	}}
+																	frameAspectRatio="16 / 9"
+																	frameObjectPosition="top"
+																/>
+															)}
+															<EvidenceRegionMap regions={remainingEvidenceRegions(annotation)} />
 														</Stack>
 													</GridItem>
 												) : null}
@@ -472,27 +472,23 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 									</>
 								) : isMotivation || isImplementation ? (
 									<>
-										{/* Issue #1266 round-9 (g04) — the
-										    implementation act now OPENS with the
-										    decision↔result pair: the diagram and
-										    a crop of the outcome screen share one
-										    view, with the region map naming where
-										    each lane appears — the deep-reading
-										    composition the sequential chapters
-										    never gave this page. */}
+										{/* Issue #1266 round-11 (g04) — the
+										    implementation act is the DESIGN
+										    chapter: the structure diagram
+										    plus one annotation row per lane
+										    (構成図 + 注釈). The outcome screen
+										    no longer appears here — it lives
+										    once, in the 成果 chapter's crops,
+										    so no judgment is argued twice. */}
 										{isImplementation && annotation?.implementationDiagram ? (
-											evidenceScreen !== null ? (
-												<ImplementationPair
-													diagram={annotation.implementationDiagram}
-													screen={evidenceScreen}
-													caption={annotation.evidenceCaption}
-													regions={annotation.evidenceRegions}
-												/>
-											) : (
-												<div className={css({ marginBlock: '8' })}>
-													{annotation.implementationDiagram}
-												</div>
-											)
+											<div className={css({ marginBlock: '8' })}>
+												{annotation.implementationDiagram}
+												{annotation.implementationNotes ? (
+													<div className={css({ marginBlockStart: '6' })}>
+														<EvidenceRegionMap regions={annotation.implementationNotes} />
+													</div>
+												) : null}
+											</div>
 										) : null}
 										<ProseWithScreenRail
 											body={body}
@@ -864,33 +860,42 @@ function EvidenceRegionMap({
 }
 
 /**
- * ImplementationPair — the detail page's own deep-reading
- * composition (Issue #1266 round-9, g04): ONE implementation
- * decision drawn as a diagram on the left, and on the right a
- * wide CROP of the published outcome screen with the short
- * annotation that says what was built and where the result
- * appears. Diagram and screen share one view — the reader does
- * not have to hold the implementation chapter in memory to read
- * the evidence chapter. The screen keeps its own `url` / alt /
- * caption contract; only the frame ratio changes (a letterbox
- * crop, `object-position: top`, so the crop reads as a cut of the
- * same shot, not a different image).
+ * The evidence regions NOT already shown as a zoomed crop
+ * (Issue #1266 round-11, g04): a lane the crops cover is not
+ * repeated as a text row — the crop's own caption carries that
+ * annotation. With no crops the full region map renders as
+ * before.
  */
-function ImplementationPair({
-	diagram,
+function remainingEvidenceRegions(annotation: CaseAnnotation | undefined) {
+	const crops = annotation?.evidenceCrops;
+	if (!crops || crops.length === 0) return annotation?.evidenceRegions;
+	const covered = new Set(crops.map((crop) => crop.region));
+	return annotation?.evidenceRegions?.filter((region) => !covered.has(region.region));
+}
+
+/**
+ * EvidenceCrops — the outcome chapter's zoomed views of the
+ * published screen (Issue #1266 round-11, g04): each crop is the
+ * SAME shot re-framed on the region its note names, so 「どこに
+ * 判断が現れたか」 is shown by the eye, not re-described. The
+ * frame keeps the media row's own alt/caption contract; only the
+ * crop ratio and object position differ per entry.
+ */
+function EvidenceCrops({
 	screen,
-	caption,
-	regions,
+	crops,
 }: {
-	diagram: ReactNode;
 	screen: PortfolioProject['media'][number];
-	caption?: string;
-	regions?: CaseAnnotation['evidenceRegions'];
+	crops: NonNullable<CaseAnnotation['evidenceCrops']>;
 }) {
 	return (
-		<Grid template="12" gap="6" className={css({ marginBlock: '8' })}>
-			<GridItem span={{ base: 12, lg: 5 }} className={css({ minWidth: '0' })}>
-				<Stack gap="3">
+		<Grid columns={2} gap="4" equalRows className={css({ minWidth: '0' })}>
+			{crops.map((crop) => (
+				<Stack
+					key={`${crop.region}-${crop.objectPosition}`}
+					gap="2"
+					className={css({ minWidth: '0' })}
+				>
 					<p
 						className={css({
 							margin: '0',
@@ -901,33 +906,15 @@ function ImplementationPair({
 							color: 'text.muted',
 						})}
 					>
-						実装判断 / The decision
-					</p>
-					{diagram}
-				</Stack>
-			</GridItem>
-			<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>
-				<Stack gap="4">
-					<p
-						className={css({
-							margin: '0',
-							fontFamily: 'mono',
-							fontSize: 'xs',
-							letterSpacing: '0.14em',
-							textTransform: 'uppercase',
-							color: 'text.muted',
-						})}
-					>
-						成果画面 / Where the result appears
+						{crop.region}
 					</p>
 					<PortfolioMediaFigure
-						media={{ ...screen, caption: caption ?? screen.caption ?? screen.alt }}
-						frameAspectRatio="21 / 9"
-						frameObjectPosition="top"
+						media={{ ...screen, caption: crop.note }}
+						frameAspectRatio={crop.aspectRatio}
+						frameObjectPosition={crop.objectPosition}
 					/>
-					<EvidenceRegionMap regions={regions} />
 				</Stack>
-			</GridItem>
+			))}
 		</Grid>
 	);
 }

@@ -2,18 +2,13 @@ import { css, cx } from '../../styled-system/css';
 import { HeroCopy } from '../editorial/hero/copy';
 import { Badge } from '../editorial/primitives/Badge';
 import { Stack, listResetClassName } from '../editorial/primitives/Flow';
-import { Grid, GridItem, Split } from '../editorial/primitives/Grid';
+import { Grid, GridItem } from '../editorial/primitives/Grid';
 import { PageSection } from '../editorial/primitives/PageSection';
 import { Panel } from '../editorial/primitives/Panel';
 import { SectionHeading } from '../editorial/primitives/SectionHeading';
 import { SkipLink } from '../editorial/primitives/SkipLink';
 import { TextLink } from '../editorial/primitives/TextLink';
-import {
-	bodySansMdReset,
-	focusRing,
-	noteMonoSm,
-	vStackGap1,
-} from '../editorial/primitives/shared-styles';
+import { eyebrowMonoXs, focusRing, noteMonoSm } from '../editorial/primitives/shared-styles';
 import { CreditLine, CueTag, PerforationRails } from '../editorial/screening';
 import { PURPOSE_LABEL_EN, PURPOSE_LABEL_JA } from './labels';
 import type { PublicContactChannel } from './public';
@@ -129,7 +124,7 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 						id="channels-heading"
 						eyebrow="01 — Channels"
 						title="確認履歴 / Verification record"
-						description="確認履歴 — 各 channel がいつ・どう確認されたかの記録です。送る先と用途は冒頭の案内板に一度だけ載せてあり、この一覧は掲載条件の裏付けとして残しています。"
+						description="確認記録 — 各 channel の確認結果と根拠を一行ずつ対応させた一覧です。連絡先そのものは冒頭の黒い案内板で選び、ここでその裏付けを確かめられます。"
 						variant="default"
 					/>
 					{empty ? (
@@ -192,19 +187,22 @@ const ticketEyebrowClassName = css({
  * this panel is the "what's on now" answer, not a second index.
  */
 function ContactRoutePanel({ channels }: { channels: readonly PublicContactChannel[] }) {
+	/* Issue #1266 round-11 (g02) — the black panel's job is now
+	   singular: ONE strongest element, the usable channel itself.
+	   Each channel renders as a display-scale link — the channel
+	   NAME is the headline (「GitHub (my-web-2026)」, not a bare
+	   URL), the destination sits beneath it in mono, and the
+	   consult-able topics for that channel follow directly under
+	   the link. A quiet `record` anchor then hands the reader to
+	   the verification ledger below — top picks the channel,
+	   bottom confirms it. */
+	const topics = [...new Set(channels.map((channel) => channel.purpose))];
 	return (
-		/* Issue #1266 round-3 (g02) — the route panel IS the EXIT
-		   band's continuation: an inverse plate (the same ink the
-		   attract band carries) so the eye travels from the marquee
-		   straight into the first action, and each channel row puts
-		   the DESTINATION at display size with its purpose as the
-		   quiet line above — what to send and where it goes, in one
-		   place. */
 		<Panel variant="inverse" padding="10" radius="md" data-testid="contact-route-panel">
-			<Stack gap="4">
+			<Stack gap="6">
 				<div>
 					<p className={ticketEyebrowClassName}>
-						Route — 何を・どこへ <Badge tone="accent">受付中 / open</Badge>
+						Route — 連絡先 / open channels <Badge tone="accent">受付中 / open</Badge>
 					</p>
 					<p
 						lang="ja"
@@ -218,10 +216,10 @@ function ContactRoutePanel({ channels }: { channels: readonly PublicContactChann
 							color: 'text.default',
 						})}
 					>
-						何を・どこに送るか
+						ここから連絡できます
 					</p>
 					<p lang="en" className={css({ ...noteMonoSm, margin: '0', marginBlockStart: '1' })}>
-						What to send, where it goes
+						Pick a channel — the record below verifies it
 					</p>
 				</div>
 				<div>
@@ -231,81 +229,131 @@ function ContactRoutePanel({ channels }: { channels: readonly PublicContactChann
 						// the destination's name. The href stays full.
 						const displayUrl = channel.url.replace(/^https?:\/\//, '');
 						return (
-							<a
+							<div
 								key={channel.id}
-								href={channel.url}
-								target="_blank"
-								rel="noopener noreferrer"
 								className={css({
 									display: 'flex',
 									flexDirection: 'column',
-									gap: '1',
+									gap: '2',
 									paddingBlock: '4',
-									color: 'inherit',
-									textDecoration: 'none',
-									_focusVisible: focusRing,
-									_hover: {
-										'& [data-route-destination]': {
-											textDecoration: 'underline',
-											textUnderlineOffset: '0.12em',
-											textDecorationThickness: '2px',
-										},
-									},
 								})}
 							>
-								<span
+								{/* The channel itself is the panel's strongest
+								    element: the NAME at display scale is the
+								    link, the destination rides beneath it in
+								    mono, and the consult-able topics for THIS
+								    channel sit directly under the link — the
+								    「何を相談できるか」 answer in one block. */}
+								<a
+									href={channel.url}
+									target="_blank"
+									rel="noopener noreferrer"
 									className={css({
+										display: 'flex',
+										flexDirection: 'column',
+										gap: '1',
+										color: 'inherit',
+										textDecoration: 'none',
+										_focusVisible: focusRing,
+										_hover: {
+											'& [data-route-destination]': {
+												textDecoration: 'underline',
+												textUnderlineOffset: '0.12em',
+												textDecorationThickness: '2px',
+											},
+										},
+									})}
+								>
+									<span
+										className={css({
+											fontFamily: 'sans',
+											fontSize: { base: '2xl', lg: '4xl' },
+											fontWeight: '800',
+											lineHeight: '1.2',
+											letterSpacing: '-0.01em',
+											color: 'text.default',
+										})}
+									>
+										{channel.label}
+									</span>
+									<span
+										data-route-destination
+										className={css({
+											display: 'flex',
+											flexWrap: 'wrap',
+											columnGap: '0',
+											maxWidth: '100%',
+											fontFamily: 'mono',
+											fontSize: { base: 'sm', lg: 'md' },
+											letterSpacing: '0.02em',
+											color: 'text.muted',
+										})}
+									>
+										{displayUrl.split('/').map((segment, segmentIndex, segments) => (
+											<span
+												// biome-ignore lint/suspicious/noArrayIndexKey: path segments have no stable identity beyond position
+												key={segmentIndex}
+												className={css({ whiteSpace: 'nowrap' })}
+											>
+												{segment}
+												{segmentIndex < segments.length - 1 ? (
+													<span aria-hidden="true">/</span>
+												) : null}
+											</span>
+										))}
+									</span>
+								</a>
+								{/* 相談できる内容 — the purposes this channel
+								    actually serves, directly beneath the link. */}
+								<p
+									className={css({
+										margin: '0',
+										display: 'flex',
+										flexWrap: 'wrap',
+										alignItems: 'baseline',
+										gap: '2',
 										fontFamily: 'sans',
 										fontSize: 'sm',
-										lineHeight: '1.5',
+										lineHeight: '1.6',
 										color: 'text.muted',
 									})}
 								>
-									<span lang="ja">{PURPOSE_LABEL_JA[channel.purpose]}</span>
-									<span lang="en"> · {PURPOSE_LABEL_EN[channel.purpose]}</span>
-								</span>
-								{/* Issue #1266 round-6 (g02 defect) — the URL
-								    must be READABLE in full: `nowrap` +
-								    `overflow-x: auto` clipped `my-web-2026`
-								    inside its own scroll box, so the shot
-								    ended at `github.com/rebuildup/my`.
-								    The destination now renders as path
-								    SEGMENTS — each segment is `nowrap`
-								    (a hyphen can never break mid-word)
-								    and the flex row wraps BETWEEN
-								    segments, so the whole destination is
-								    always visible, at display weight. */}
-								<span
-									data-route-destination
+									<span className={css(eyebrowMonoXs)}>相談できる内容 / You can ask about</span>
+									<span>
+										<span lang="ja">{PURPOSE_LABEL_JA[channel.purpose]}</span>
+										<span lang="en"> · {PURPOSE_LABEL_EN[channel.purpose]}</span>
+									</span>
+								</p>
+								{/* The hand-off to the verification record:
+								    the top picks the channel, the ledger
+								    below confirms it. */}
+								<a
+									href={`#contact-channel-${channel.id}`}
 									className={css({
-										display: 'flex',
-										flexWrap: 'wrap',
-										columnGap: '0',
-										maxWidth: '100%',
-										fontFamily: 'sans',
-										fontSize: { base: 'lg', lg: '2xl' },
-										fontWeight: '700',
-										lineHeight: '1.35',
-										color: 'text.default',
+										alignSelf: 'flex-start',
+										fontFamily: 'mono',
+										fontSize: 'xs',
+										letterSpacing: '0.08em',
+										color: 'text.muted',
+										textDecoration: 'underline',
+										textUnderlineOffset: '0.18em',
+										_focusVisible: focusRing,
+										_hover: { color: 'text.default' },
 									})}
 								>
-									{displayUrl.split('/').map((segment, segmentIndex, segments) => (
-										<span
-											// biome-ignore lint/suspicious/noArrayIndexKey: path segments have no stable identity beyond position
-											key={segmentIndex}
-											className={css({ whiteSpace: 'nowrap' })}
-										>
-											{segment}
-											{segmentIndex < segments.length - 1 ? (
-												<span aria-hidden="true">/</span>
-											) : null}
-										</span>
-									))}
-								</span>
-								<span className={css(noteMonoSm)}>{verifiedLabel(channel)}</span>
-							</a>
+									確認記録を見る / verification record ↓
+								</a>
+							</div>
 						);
 					})}
+					{topics.length > 1 ? (
+						<p className={css({ ...noteMonoSm, margin: '0' })}>
+							Topics covered —{' '}
+							{topics
+								.map((purpose) => `${PURPOSE_LABEL_JA[purpose]} / ${PURPOSE_LABEL_EN[purpose]}`)
+								.join(' · ')}
+						</p>
+					) : null}
 					{/* The neighbouring route, marked SUSPENDED so it
 					    reads as auxiliary next to the usable channel:
 					    commission inquiries go to `/commission`, whose
@@ -385,11 +433,33 @@ function ConditionsNote() {
 }
 
 function ChannelList({ channels }: { channels: readonly PublicContactChannel[] }) {
+	/* Issue #1266 round-11 (g02) — the lower band is a VERIFICATION
+	   RECORD, not a second route board: one grid, three aligned
+	   columns (窓口 / 確認結果 / 根拠), so every channel's result
+	   and its basis line up row-for-row the way a ledger does.
+	   The top panel picks the channel; this list is where the
+	   reader confirms it — the `#contact-channel-<id>` anchors the
+	   panel links to live on each row. */
 	return (
-		// The window list is the programme's admissions strip: the
-		// channels run between sprocket rails like film through the
-		// gate (Issue #1266 design expansion).
 		<PerforationRails>
+			<div
+				className={css({
+					display: 'grid',
+					gridTemplateColumns: {
+						base: '1fr',
+						sm: 'minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.2fr)',
+					},
+					columnGap: '6',
+					paddingBlock: '2',
+					borderBlockEndWidth: '1px',
+					borderBlockEndStyle: 'solid',
+					borderBlockEndColor: 'border.subtle',
+				})}
+			>
+				<span className={css(eyebrowMonoXs)}>窓口 / Channel</span>
+				<span className={css(eyebrowMonoXs)}>確認結果 / Result</span>
+				<span className={css(eyebrowMonoXs)}>根拠 / Basis</span>
+			</div>
 			<Stack as="ul" gap="0" data-testid="contact-channels" className={listResetClassName}>
 				{channels.map((ch) => (
 					<ChannelRow key={ch.id} channel={ch} />
@@ -401,24 +471,43 @@ function ChannelList({ channels }: { channels: readonly PublicContactChannel[] }
 
 function ChannelRow({ channel }: { channel: PublicContactChannel }) {
 	const label = verifiedLabel(channel);
+	// Display the destination without the scheme — same contract the
+	// route panel uses; the href stays full.
+	const displayUrl = channel.url.replace(/^https?:\/\//, '');
 	return (
-		/* Issue #1266 design-fix round 5 (g02) — the ruled list is the
-		   channel LEDGER now, not a second route board: the usable
-		   GitHub destination lives once, in the hero's inverse route
-		   panel, so each row keeps only what the panel does not say —
-		   the record's name, its purpose, its verification state and
-		   a quiet way through. The anchor's TEXT is the channel name,
-		   not the URL: the destination string appears exactly once on
-		   the page. Every contract the row carried (label / purpose /
-		   verified note / safe external link) is unchanged. */
-		<Split as="li" rowGap="2" separated data-channel-id={channel.id}>
-			{/* the index row's anchor target — the link lives in the entry
-			    column, the destination lives here */}
+		/* Issue #1266 round-11 (g02) — one record line per channel:
+		   the window (name + purpose), the verification RESULT, and
+		   the BASIS it was verified against (the destination URL,
+		   which is also the way through). Three aligned columns so
+		   result and basis correspond line-by-line. Every contract
+		   the row carried (label / purpose / verified note / safe
+		   external link) is unchanged. */
+		<li
+			data-channel-id={channel.id}
+			className={css({
+				display: 'grid',
+				gridTemplateColumns: {
+					base: '1fr',
+					sm: 'minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.2fr)',
+				},
+				columnGap: '6',
+				rowGap: '2',
+				alignItems: 'baseline',
+				paddingBlock: '4',
+				borderBlockStartWidth: '1px',
+				borderBlockStartStyle: 'solid',
+				borderBlockStartColor: 'border.subtle',
+				minWidth: '0',
+			})}
+		>
+			{/* the index row's anchor target — the route panel's
+			    `record ↓` links land here */}
 			<span id={`contact-channel-${channel.id}`} className="sr-only" />
-			<div className={css(vStackGap1)}>
+			<div className={css({ minWidth: '0' })}>
 				<span
 					lang="ja"
 					className={css({
+						display: 'block',
 						fontFamily: 'sans',
 						fontSize: 'md',
 						fontWeight: '600',
@@ -427,22 +516,18 @@ function ChannelRow({ channel }: { channel: PublicContactChannel }) {
 				>
 					{channel.label}
 				</span>
-				<span lang="en" className={css(noteMonoSm)}>
+				<span lang="en" className={css({ ...noteMonoSm, display: 'block' })}>
 					{channel.labelEn}
 				</span>
-			</div>
-			<div
-				className={css({
-					display: 'flex',
-					flexDirection: 'column',
-					gap: '1',
-					minWidth: '0',
-				})}
-			>
-				<p className={css({ ...bodySansMdReset, fontSize: 'sm' })}>
+				<span className={css({ ...noteMonoSm, display: 'block', marginBlockStart: '1' })}>
 					<span lang="ja">用途: {PURPOSE_LABEL_JA[channel.purpose]}</span>
 					<span lang="en"> · {PURPOSE_LABEL_EN[channel.purpose]}</span>
-				</p>
+				</span>
+			</div>
+			<div className={css({ minWidth: '0' })}>
+				<span className={css(noteMonoSm)}>{label}</span>
+			</div>
+			<div className={css({ minWidth: '0' })}>
 				<a
 					href={channel.url}
 					rel="noopener noreferrer"
@@ -450,32 +535,25 @@ function ChannelRow({ channel }: { channel: PublicContactChannel }) {
 					data-testid="contact-channel-link"
 					className={css({
 						display: 'inline-flex',
-						alignItems: 'center',
+						alignItems: 'baseline',
 						gap: '2',
-						fontFamily: 'sans',
+						fontFamily: 'mono',
 						fontSize: 'sm',
 						fontWeight: '600',
 						color: 'text.default',
 						textDecoration: 'underline',
 						textUnderlineOffset: '0.18em',
 						textDecorationThickness: '1px',
+						overflowWrap: 'anywhere',
 						_focusVisible: focusRing,
 						_hover: { textDecorationThickness: '2px' },
 					})}
 				>
-					{/* Issue #1266 round-9 (g02) — the ledger row no
-					    longer repeats the channel NAME as its link text
-					    (the name column directly above already says
-					    it): the anchor is now an explicit action
-					    label, so the record reads name → purpose →
-					    verified → action without printing the same
-					    string twice. */}
-					<span>開く / open</span>
+					<span>{displayUrl}</span>
 					<span aria-hidden="true">↗</span>
 				</a>
-				<span className={css(noteMonoSm)}>{label}</span>
 			</div>
-		</Split>
+		</li>
 	);
 }
 

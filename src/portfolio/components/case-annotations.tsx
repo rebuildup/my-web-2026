@@ -38,6 +38,31 @@ export interface CaseAnnotation {
 	 * with the prose.
 	 */
 	readonly evidenceRegions?: readonly { readonly region: string; readonly note: string }[];
+	/**
+	 * Zoomed crops of the evidence screen (Issue #1266 round-11,
+	 * g04): the outcome chapter must show WHERE on the published
+	 * page each decision appears, so instead of re-printing the
+	 * same full screenshot the implementation chapter already
+	 * showed, each entry renders the screen cropped to the region
+	 * the note names (`objectPosition` picks the band,
+	 * `aspectRatio` sets the zoom). `region` matches an
+	 * `evidenceRegions` entry so a lane covered by a crop is not
+	 * repeated as a text row.
+	 */
+	readonly evidenceCrops?: readonly {
+		readonly region: string;
+		readonly note: string;
+		readonly objectPosition: string;
+		readonly aspectRatio: string;
+	}[];
+	/**
+	 * Short annotations beside the implementation diagram
+	 * (Issue #1266 round-11, g04): each row names one lane of the
+	 * drawn decision and the fact that lane rests on, so the
+	 * 実装 chapter shows 構成図 + 注釈 — the design judgment —
+	 * without borrowing the outcome screen for it.
+	 */
+	readonly implementationNotes?: readonly { readonly region: string; readonly note: string }[];
 }
 
 const annotationNodeClass = css({
@@ -163,6 +188,47 @@ const CASE_ANNOTATIONS: Readonly<Record<string, CaseAnnotation>> = {
 		// actual screen — the public-pages lane IS the whole
 		// screenshot, the HTTP-boundary lane is the part of the
 		// system a page capture can never show.
+		// Round-11 (g04): the outcome chapter no longer re-prints the
+		// full screen — it shows the judgment's footprint as zoomed
+		// crops. Both crops read the SAME published index shot at
+		// square-ish frames (`object-position` picks the band), so
+		// 「該当箇所の拡大」 is literal: the nav/headline band and
+		// the work grid, magnified. The two lanes a page capture can
+		// never show (the Hono boundary, the Worker merge point)
+		// stay as `evidenceRegions` text rows — an honest "not on
+		// this screen" is itself the annotation.
+		evidenceCrops: [
+			{
+				region: '公開ページ lane — TanStack Start',
+				note: '画面上部 — ナビと見出し。file-based routes が SSR した公開ページ側の出力。',
+				objectPosition: 'left top',
+				aspectRatio: '1 / 1',
+			},
+			{
+				region: '公開ページ lane — TanStack Start',
+				note: '画面右側 — 作品グリッドの列。公開 portfolio index が同じ lane で配信される部分。',
+				objectPosition: 'right top',
+				aspectRatio: '1 / 1',
+			},
+		],
+		// Round-11 (g04): the implementation chapter's annotations —
+		// one row per diagram lane, restating the fact that lane
+		// owns (AGENTS.md §2/§3 owns the contract; this page only
+		// points at it).
+		implementationNotes: [
+			{
+				region: '公開ページ lane — TanStack Start',
+				note: 'file-based routes が公開ページを所有し、内部操作は createServerFn に閉じる。',
+			},
+			{
+				region: '外部 HTTP 境界 lane — Hono',
+				note: '/api/v1/* ・ /webhooks/* ・ /oauth/* ・ /integrations/* だけを外部境界として公開。',
+			},
+			{
+				region: '合流点 — Cloudflare Worker',
+				note: 'src/server.ts が path prefix で dispatch — ページも API も 1 つの deployment。',
+			},
+		],
 		evidenceRegions: [
 			{
 				region: '公開ページ lane — TanStack Start',

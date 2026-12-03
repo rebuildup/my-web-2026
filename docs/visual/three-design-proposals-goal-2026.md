@@ -300,3 +300,14 @@ round-5 批評（19:39–19:52 JST、15 verdicts）。PASS 増加: K-g04、L-g03
 
 - **証跡修正**: design-round-3/4/5 archive が誤って round-2 verdicts（`.tmp/v2/reviews-design/`）を複写していたことを検出し、`reviews-design-r3/r4/r5/` の実 verdict で上書き修正・push（J `1698f124` / K `694dbf1d` / L `2d1a5296`）。archive script の SRC が全ラウンドで `reviews-design` 固定だったのが原因 — 今後は `reviews-design-rN` を指定する。
 - round-6 修正 subagent 3件を起動（各 worktree、上記 verbatim 要件）。
+
+### 13.7 design-quality round 6 修正と再批評待ち（2026-12-03 21:36 JST）
+
+round-6 修正 commit（round-5 verdicts の verbatim 要件に対応）:
+
+- **J** `6ac1e141`+`91c26caf`: /commission を代表作主画面+連続カット小帯+SceneBreak 場面転換に再構成（MultiSlicer 画像 contain 化で下端欠け解消）、/contact の GitHub 窓口を黒カード一元化（下段は記録 ledger に降格・e2e 契約維持）、/links 外部群を見出しサイズ/開始位置/余白リズムで差別化、/now に weightBands（主軸=面積・余白差）+ GitHub 観測リポジトリの compact index、/stack に MasterFlowDiagram + 章別主役図（接続図・01/02/03 タイムライン）。
+- **K** `94c29aee`+`7c6e8875`: /activity 囲み罫をコンテンツ外へ、/commission に track footer→estimate-inputs アンカー結合、/contact を FieldPaper 通信票の主役ブロック化、/index の広告/環境表示クラスタ統合、/links を4群一続き索引面に再構成、/stack に RequestPathDiagram/GateTimeline/BiomeComparisonPlate/WorkerBindingMap の章別主役図。
+- **L** `f77d4cf3`+`5d56fbb4`: /activity ISO 日付を ja-JP 整形 + 年/月グループ + 節目面積差 + markedIds 選定バッジ、/design-system 全章入口 Specimen strip 確認・CLS 検証を disclosure 化、/dotfiles 資料欄統合 + 管轄→資料への順路、/portfolio-detail に decision↔frame 対位・証拠ブロック別クリップ・URL 重複排除・動機→実装→成果チェーン、/portfolio アーカイブに domain jump-index+RuleStrip、/stack に summary eyebrow + PinnedArtifact spec card、/tools pomodoro.webp 再撮影（タイマー全体収録）。
+
+- 機械検査: `*-audit-r6.json` — axe baseline iframe のみ、overflowX=0、全 route 200、15 シート再構築。
+- **codex クォータ枯渇**: 21:35 の round-6 batch は全件 exit=1（usage limit、21:48 JST リセット）。21:49 に自動再実行をスケジュール済み（design-batch-r6.sh は出力済みファイルを skip するため空ファイルは全件再試行される）。

@@ -1,4 +1,4 @@
-import { type ReactEventHandler, useState } from 'react';
+import { type ReactEventHandler, type ReactNode, useState } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { Stack } from '../../editorial/primitives/Flow';
 import { eyebrowMonoXsLoose } from '../../editorial/primitives/shared-styles';
@@ -96,6 +96,16 @@ export interface PortfolioMediaProps {
 	 */
 	captionFlush?: boolean;
 	/**
+	 * Issue #1266 round-2 design review — suppress the in-figure
+	 * `<figcaption>` so the CALLER can place the caption where the
+	 * composition needs it. Used by the exhibition diptych
+	 * (`SelectedWorks` `SeriesMedia`): two half-width frames each
+	 * carrying a caption shredded the text into a few characters
+	 * per line, so the captions are hoisted to span the pair at
+	 * full cell width via {@link PortfolioMediaCaption}.
+	 */
+	hideCaption?: boolean;
+	/**
 	 * Issue #1266 vision review — `object-position` for the frame
 	 * crop. The default `50% 50%` centres the bitmap; a cover whose
 	 * subject sits at the top of the source (a page screenshot whose
@@ -140,6 +150,7 @@ export function PortfolioMediaFigure({
 	frameAspectRatio,
 	frameObjectPosition,
 	captionFlush = false,
+	hideCaption = false,
 }: PortfolioMediaProps) {
 	const [errored, setErrored] = useState(false);
 	const handleError: ReactEventHandler<HTMLImageElement> = () => {
@@ -191,7 +202,7 @@ export function PortfolioMediaFigure({
 						: undefined
 				}
 			/>
-			{media.caption ? (
+			{media.caption && !hideCaption ? (
 				<figcaption className={captionFlush ? captionFlushStyle : captionStyle}>
 					{media.caption}
 				</figcaption>
@@ -264,3 +275,21 @@ const captionFlushStyle = css({
 	lineHeight: '1.5',
 	paddingInline: '2',
 });
+
+/**
+ * A media caption rendered OUTSIDE its figure — the hoisted form
+ * `PortfolioMediaFigure hideCaption` asks the caller to provide
+ * (Issue #1266 round-2 review: the exhibition diptych's captions
+ * span the pair at full cell width instead of each half-frame).
+ * Same type contract as the in-figure `figcaption`; it is a `<p>`
+ * because it no longer sits inside a `<figure>`.
+ */
+export function PortfolioMediaCaption({
+	children,
+	flush = false,
+}: {
+	children: ReactNode;
+	flush?: boolean;
+}) {
+	return <p className={flush ? captionFlushStyle : captionStyle}>{children}</p>;
+}

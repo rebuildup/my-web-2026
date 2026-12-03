@@ -17,7 +17,7 @@ import {
 	tagMonoXsCaps,
 	vStackGap6,
 } from '../../editorial/primitives/shared-styles';
-import { MeltyFigure, PinnedArtifact, WorkshopInk } from '../../editorial/workshop';
+import { MeltyFigure, PinnedArtifact, StencilTag, WorkshopInk } from '../../editorial/workshop';
 import { workshopTextures } from '../../editorial/workshop/textures';
 import { isFacetDerivedRole } from '../kind-labels';
 import type { PortfolioAdjacent, PortfolioProject } from '../schema';
@@ -57,6 +57,12 @@ const SECTION_DEFINITIONS: ReadonlyArray<{
 	id: string;
 	eyebrow: string;
 	title: string;
+	/**
+	 * Optional muted line under the heading — used where the section
+	 * pairs prose with an artifact (Issue #1266 round-2 review), so
+	 * the reader knows the frames beside the text are its result.
+	 */
+	description?: string;
 	field: keyof Pick<
 		PortfolioProject,
 		| 'motivationMd'
@@ -89,12 +95,16 @@ const SECTION_DEFINITIONS: ReadonlyArray<{
 		id: 'implementation',
 		eyebrow: '04',
 		title: '実装 / Implementation',
+		description:
+			'採用した判断を説明し、右の pinned frame がその結果として公開されている画面です。判断と結果を同じ区画で対にして読めます。',
 		field: 'implementationMd',
 	},
 	{
 		id: 'evidence',
 		eyebrow: '05',
 		title: '成果 / Evidence',
+		description:
+			'判断が実現したことを確認できる資料です。証拠となるリンクは右の pinned packet にひも付けてあります。',
 		field: 'evidenceMd',
 	},
 	{
@@ -135,6 +145,16 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 	const screens = project.media.filter((m, i) => i !== coverIndex && m.url !== null).slice(0, 2);
 	const linkUrls = new Set(project.links.map((link) => link.url));
 	const dedupeBody = (md: string) => stripProjectLinks(md, linkUrls);
+	// Issue #1266 round-2 design review — the evidence section's
+	// CONFIRMING destinations: project links the evidence markdown
+	// actually cites move forward into the pinned packet beside the
+	// prose (成果 / Evidence reads as "here is the artifact, here is
+	// where to check it"), and leave the §07 rail so no destination
+	// is presented twice — the same no-duplication contract
+	// `stripProjectLinks` keeps inside the prose.
+	const evidenceSource = project.evidenceMd ?? '';
+	const evidenceLinks = project.links.filter((link) => evidenceSource.includes(link.url));
+	const railLinks = project.links.filter((link) => !evidenceLinks.includes(link));
 	// Issue #870: a `kind: 'video'` link whose URL this repository can
 	// validate gets a play affordance instead of being only a line in
 	// §07. The primary link is then the first NON-video link, so the
@@ -396,7 +416,14 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 						// build, the pinned frames beside it ARE the result,
 						// so decision → artifact reads in one glance instead
 						// of across two full-width text bands.
+						// Round-2 review — the same pairing now names itself:
+						// a stencil tag marks the rail as the decision's
+						// shipped result and each frame carries its index.
 						const withScreens = section.id === 'implementation' && screens.length > 0;
+						// Round-2 review — Evidence gets the confirming
+						// packet: cited destinations pinned beside the
+						// prose instead of flattened into the far rail.
+						const withEvidencePacket = section.id === 'evidence' && evidenceLinks.length > 0;
 						return (
 							<PageSection
 								key={section.id}
@@ -423,6 +450,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 									id={`portfolio-section-${section.id}`}
 									eyebrow={section.eyebrow}
 									title={section.title}
+									description={section.description}
 								/>
 								{withScreens ? (
 									<Grid template="12" gap="6" columnGap={{ base: '4', lg: '10' }}>
@@ -431,6 +459,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 										</GridItem>
 										<GridItem span={{ base: 12, lg: 5 }} className={css({ minWidth: '0' })}>
 											<Stack gap="4">
+												<StencilTag>result — the shipped surface</StencilTag>
 												{screens.map((media, i) => (
 													<PinnedArtifact
 														key={media.r2Key}
@@ -438,6 +467,18 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 														tone="paper"
 														tilt={i === 0 ? 0.7 : -0.7}
 													>
+														<p
+															className={css({
+																margin: '0',
+																fontFamily: 'mono',
+																fontSize: 'xs',
+																letterSpacing: '0.06em',
+																textTransform: 'uppercase',
+																color: 'text.muted',
+															})}
+														>
+															frame {String(i + 1).padStart(2, '0')}
+														</p>
 														<PortfolioMediaFigure
 															media={media}
 															loading="lazy"
@@ -461,13 +502,78 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 											</Stack>
 										</GridItem>
 									</Grid>
+								) : withEvidencePacket ? (
+									<Grid template="12" gap="6" columnGap={{ base: '4', lg: '10' }}>
+										<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>
+											<PortfolioMarkdown source={dedupeBody(body)} />
+										</GridItem>
+										<GridItem span={{ base: 12, lg: 5 }} className={css({ minWidth: '0' })}>
+											{/* The confirming packet — the destinations
+											    the evidence prose cites, pinned as one
+											    work order so "what was verified" and
+											    "where to check it" read together. */}
+											<PinnedArtifact fastener="clip" tone="paperShade" tilt={0.8}>
+												<Stack gap="3">
+													<StencilTag>evidence — 確認先</StencilTag>
+													<p
+														className={css({
+															margin: '0',
+															fontFamily: 'sans',
+															fontSize: 'sm',
+															lineHeight: '1.6',
+															color: 'text.muted',
+														})}
+													>
+														この判断が実現したものを確認できる先です。
+													</p>
+													<Stack as="ul" gap="3" className={listResetClassName}>
+														{evidenceLinks.map((link) => (
+															<li key={link.id}>
+																<a
+																	href={link.url}
+																	target="_blank"
+																	rel="noopener noreferrer"
+																	className={css({
+																		display: 'flex',
+																		flexDirection: 'column',
+																		gap: '1',
+																		minWidth: '0',
+																		color: 'text.accent',
+																		textDecoration: 'underline',
+																		textUnderlineOffset: '0.18em',
+																		textDecorationThickness: '1px',
+																		_hover: { textDecorationThickness: '2px' },
+																		_focusVisible: focusRing,
+																	})}
+																>
+																	<span className={css(eyebrowMonoXs)}>
+																		{LINK_LABEL[link.kind]}
+																	</span>
+																	<span
+																		className={css({
+																			fontFamily: 'sans',
+																			fontSize: 'md',
+																			fontWeight: '600',
+																			overflowWrap: 'anywhere',
+																		})}
+																	>
+																		{link.label ?? link.url}
+																	</span>
+																</a>
+															</li>
+														))}
+													</Stack>
+												</Stack>
+											</PinnedArtifact>
+										</GridItem>
+									</Grid>
 								) : (
 									<PortfolioMarkdown source={dedupeBody(body)} />
 								)}
 							</PageSection>
 						);
 					})}
-					{project.links.length > 0 ? (
+					{railLinks.length > 0 ? (
 						<PageSection
 							labelledBy="portfolio-section-links"
 							separator
@@ -488,7 +594,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 							    off the page as its last statement. */}
 								<SectionHeading id="portfolio-section-links" eyebrow="07" title="Links" />
 								<Stack as="ul" gap="3" className={listResetClassName}>
-									{project.links.map((link) => (
+									{railLinks.map((link) => (
 										<li key={link.id}>
 											<a
 												href={link.url}

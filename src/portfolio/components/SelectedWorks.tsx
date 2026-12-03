@@ -9,7 +9,7 @@ import { focusRing, vStackGap3Plain } from '../../editorial/primitives/shared-st
 import { PinnedArtifact } from '../../editorial/workshop';
 import type { PortfolioProject } from '../schema';
 import { FACET_LABEL } from '../vocabulary';
-import { PortfolioMediaFigure } from './PortfolioMedia';
+import { PortfolioMediaCaption, PortfolioMediaFigure } from './PortfolioMedia';
 
 /**
  * SelectedWorks — the exhibition band that proves what the site is
@@ -266,21 +266,36 @@ function SeriesMedia({ project }: { project: PortfolioProject }) {
 	const extra = extrasOf(project, 1)[0];
 	if (!cover) return null;
 	if (!extra) return <WorkMedia project={project} ratio="4 / 3" eager={false} />;
+	// Issue #1266 round-2 design review — the diptych's per-frame
+	// captions each got half the cell width and shredded into a few
+	// characters per line (the 宇部高専キャンパスマップ defect). The
+	// frames now carry NO inline caption; both captions are hoisted
+	// under the pair at the cell's full width, in image order, so the
+	// exhibition keeps its two-up reading without the measure loss.
 	return (
-		<Cluster gap="3">
-			<PortfolioMediaFigure
-				media={cover}
-				loading="lazy"
-				frameAspectRatio="4 / 3"
-				className={css({ flex: '1 1 0', minWidth: '0' })}
-			/>
-			<PortfolioMediaFigure
-				media={extra}
-				loading="lazy"
-				frameAspectRatio="4 / 3"
-				className={css({ flex: '1 1 0', minWidth: '0' })}
-			/>
-		</Cluster>
+		<Stack gap="2" className={css({ minWidth: '0' })}>
+			<Cluster gap="3">
+				<PortfolioMediaFigure
+					media={cover}
+					loading="lazy"
+					frameAspectRatio="4 / 3"
+					hideCaption
+					className={css({ flex: '1 1 0', minWidth: '0' })}
+				/>
+				<PortfolioMediaFigure
+					media={extra}
+					loading="lazy"
+					frameAspectRatio="4 / 3"
+					hideCaption
+					className={css({ flex: '1 1 0', minWidth: '0' })}
+				/>
+			</Cluster>
+			{[cover, extra].map((media) =>
+				media.caption ? (
+					<PortfolioMediaCaption key={media.id}>{media.caption}</PortfolioMediaCaption>
+				) : null,
+			)}
+		</Stack>
 	);
 }
 

@@ -42,8 +42,14 @@ const API_VARIANTS = Object.freeze([
 	Object.freeze({ theme: 'dark', layout: 'mobile' }),
 ]);
 
-/** Static stack SVG basename pattern (`<theme>-<layout>.svg`). */
-const STATIC_STACK_PATH = /^\/github-profile\/stack\/(light|dark)-(desktop|mobile)\.svg$/;
+/**
+ * Static stack SVG basename pattern. ANY `.svg` under
+ * `/github-profile/stack/` is a build-generated render-contract asset,
+ * so unknown variants (e.g. `light-tablet.svg`) are still classified
+ * and then rejected by the required-set check — they must never be
+ * silently ignored.
+ */
+const STATIC_STACK_PATH = /^\/github-profile\/stack\/[^/]+\.svg$/;
 
 /**
  * Every image the public README is required to embed, as
@@ -98,7 +104,9 @@ function identityKey(pathname, params) {
 export function readmeContractImage(rawUrl) {
 	let url;
 	try {
-		url = new URL(rawUrl);
+		// Attribute values may carry `&amp;` entities; decode before
+		// parsing or `URLSearchParams` reads `amp;theme`-style keys.
+		url = new URL(rawUrl.replaceAll('&amp;', '&'));
 	} catch {
 		return null;
 	}
@@ -131,7 +139,10 @@ const REQUIRED_KEYS = new Set(
 function extractImageUrls(markdown) {
 	/** @type {string[]} */
 	const urls = [];
-	for (const match of markdown.matchAll(/\b(?:src|srcset)="([^"]+)"/g)) {
+	// HTML comments are not rendered — an `<img>` inside `<!-- -->`
+	// must not satisfy (or trip) the required-image contract.
+	const visible = markdown.replace(/<!--[\s\S]*?-->/g, '');
+	for (const match of visible.matchAll(/\b(?:src|srcset)="([^"]+)"/g)) {
 		for (const urlMatch of match[1].matchAll(/https:\/\/rebuildup\.dev\/[^\s,]+/g)) {
 			urls.push(urlMatch[0]);
 		}
@@ -193,14 +204,34 @@ export function auditReadmeMarkdown(markdown, generation) {
  * @returns {string} Updated markdown.
  */
 export function syncReadmeImageVersions(markdown, generation) {
-	return markdown.replace(/\b(src|srcset)="([^"]+)"/g, (_attribute, attribute, value) => {
-		const synced = value.replace(/https:\/\/rebuildup\.dev\/[^\s,]+/g, (rawUrl) => {
+	// Rewrite only outside HTML comments; comment segments pass through
+	// untouched so a commented-out embed is never "fixed" into place.
+	return markdown
+		.split(/(<!--[\s\S]*?-->)/g)
+		.map((segment, index) => (index % 2 === 1 ? segment : syncSegment(segment, generation)))
+		.join('');
+}
+
+/** @param {string} segment Markdown outside HTML comments. */
+function syncSegment(segment, generation) {
+	return segment.replace(/\b(src|srcset)="([^"]+)"/g, (_attribute, attribute, value) => {
+		const decoded = value.replaceAll('&amp;', '&');
+		const synced = decoded.replace(/https:\/\/rebuildup\.dev\/[^\s,]+/g, (rawUrl) => {
 			const image = readmeContractImage(rawUrl);
 			if (image === null) return rawUrl;
+			// Already pinned to this generation → return the URL verbatim.
+			// Re-serializing would reorder params (`?v=G&theme=…` →
+			// `?theme=…&v=G`) and break the same-generation byte-identity
+			// contract even though the pin is correct.
+			const versions = image.url.searchParams.getAll(README_VERSION_PARAM);
+			if (versions.length === 1 && versions[0] === generation) return rawUrl;
 			image.url.searchParams.delete(README_VERSION_PARAM);
 			image.url.searchParams.append(README_VERSION_PARAM, generation);
 			return image.url.toString();
 		});
+		// Nothing changed → keep the original attribute bytes (including
+		// any `&amp;` entities) so same-generation sync stays identical.
+		if (synced === decoded) return `${attribute}="${value}"`;
 		return `${attribute}="${synced}"`;
 	});
 }

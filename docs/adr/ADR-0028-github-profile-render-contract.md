@@ -135,9 +135,13 @@ sync 完了」までの移行期間に限定される。
   再実行する。自然治癒し、操作は不要。
 - static stack SVG: camo cache の `max-age=86400` 満了（最長
   ~24 時間）を待つか、README sync で新 `v` URL へ切り替える。
-- 我々側から Camo entry を purge する手段はない
-  （Camo の `PURGE` は GitHub 内部向けで、Cloudflare の
-  cache purge は Camo の cache に届かない）。
+- GitHub は camo URL への `curl -X PURGE` を公式の cache 削除
+  手順として公開している（他の対処で解決しない場合の最終手段
+  として sparing に使うよう明記）。我々の場合は最大 20 URL を
+  個別 purge する必要があり、README sync + TTL 満了待ちの方が
+  安全なため通常経路にはしないが、緊急時の復旧選択肢としては
+  利用可能。Cloudflare の cache purge は Camo の cache に届か
+  ない点は変わらない。
 
 ### 2.4 検証の 4 層
 

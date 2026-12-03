@@ -56,9 +56,12 @@ Adding a new candidate requires:
    `ALLOWED_CANDIDATE_IDS`**.
 2. Drop the asset file under `<candidate>/<​filename>`.
 3. Append an entry to `manifest.json#assets`.
-4. Re-run the driver's `--operation=verify --execute --environment=local`
+4. Re-run `--operation=prepare --execute --environment=local` to write
+   the candidate's rows + objects into local D1 / local R2 (verify
+   reads from those stores, so this must run first).
+5. Re-run the driver's `--operation=verify --execute --environment=local`
    against the candidate's local D1 + local R2.
-5. Re-run `--operation=prepare --dry-run --environment=local` to confirm
+6. Re-run `--operation=prepare --dry-run --environment=local` to confirm
    dry-run path.
 
 The driver enforces two allowlists: `ALLOWED_CANDIDATE_IDS` (code,

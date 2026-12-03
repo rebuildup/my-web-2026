@@ -33,7 +33,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -251,6 +251,9 @@ function main() {
 	console.log(`wrote ${RENDER_CONTRACT_PATH} (${contract.generation})`);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// Compare as file URLs — `import.meta.url` percent-encodes (e.g. a
+// checkout path containing spaces becomes %20) while a raw
+// `file://${argv[1]}` template would not, silently disabling main().
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
 	main();
 }

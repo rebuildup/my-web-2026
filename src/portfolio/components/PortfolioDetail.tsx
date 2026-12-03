@@ -423,13 +423,15 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 									eyebrow={figEyebrow(`FIG.${section.eyebrow}`, section.eyebrow)}
 									title={section.title}
 								/>
-								{isEvidence && extraMedia.length > 0 ? (
-									// Round-6 review (Issue #1266): the figure and
-									// the outcome it backs now open the section
-									// TOGETHER — plates first, then the evidence
-									// prose that reads them, inside the same
-									// section cluster, instead of the links
-									// trailing ahead of any visual receipt.
+								{isEvidence && (extraMedia.length > 0 || (roleSplit !== null && cover !== null)) ? (
+									// Round-15 review (Issue #1266): the 成果
+									// chapter's MAIN figure is the plate that
+									// shows the outcome best — the BoundaryReceipt
+									// zoom of the public screen's operating face —
+									// mounted FIRST at reading size. The remaining
+									// media demote to supplementary plates, each
+									// with a caption that says what it shows
+									// (stored caption, else the row's alt).
 									<Stack gap="6" className={css({ marginBlockEnd: '8' })}>
 										<p className={css({ margin: '0' })}>
 											<MarginNote flag="done">
@@ -437,26 +439,29 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 												links that follow name what they evidence
 											</MarginNote>
 										</p>
-										<Grid columns={2} gap="4">
-											{extraMedia.map((media) => (
-												<PortfolioMediaFigure
-													key={media.id}
-													media={media}
-													frameAspectRatio="16 / 9"
-												/>
-											))}
-										</Grid>
+										{roleSplit !== null && cover !== null ? (
+											// Round-7 review (Issue #1266): the 成果
+											// section shows WHERE the implementation
+											// judgment surfaced — a zoomed crop of
+											// the public screen's operating face plus
+											// a short note, not only the full plates.
+											// Round-15: it leads the section — it IS
+											// the outcome's main figure.
+											<BoundaryReceipt media={cover} />
+										) : null}
+										{extraMedia.length > 0 ? (
+											<Grid columns={2} gap="4">
+												{extraMedia.map((media) => (
+													<PortfolioMediaFigure
+														key={media.id}
+														media={media}
+														frameAspectRatio="16 / 9"
+														captionFallback={media.alt.trim() !== '' ? media.alt : undefined}
+													/>
+												))}
+											</Grid>
+										) : null}
 									</Stack>
-								) : null}
-								{/* Round-7 review (Issue #1266): the 成果
-								    section shows WHERE the implementation
-								    judgment surfaced — a zoomed crop of
-								    the public screen's operating face plus
-								    a short note, not only the full plates. */}
-								{isEvidence && roleSplit !== null && cover !== null ? (
-									<div className={css({ marginBlockEnd: '8' })}>
-										<BoundaryReceipt media={cover} />
-									</div>
 								) : null}
 								{isMotivation ? (
 									<p className={css({ margin: '0', marginBlockEnd: '6' })}>

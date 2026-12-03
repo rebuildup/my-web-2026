@@ -60,17 +60,28 @@ export interface ContactPageProps {
  * same list. The framed 「連絡票」 sheet is gone; the list keeps
  * its `contact-channels` contract.
  *
+ * Round-15 review (Issue #1266): the route field and the attach
+ * guidance are ONE find → attach → send flow, carried by
+ * whitespace and placement rather than by ruled strips and
+ * headings. The hero now ends at the channel rows — the URL stays
+ * the paper's protagonist with air around it — and the
+ * 「送る前に添えるもの」 section opens with the attach scenarios,
+ * then closes with the pre-send checks as the "send" step, so the
+ * three beats read in order without a rule line between them.
+ * The listing record drops its card frame and prints as the
+ * page's lower annotation — one step lighter than the flow above.
+ *
  * Layout (round-14 review, Issue #1266 — gaze order contact →
- * checks → attach → record):
+ * checks → attach → record; round-15 — contact → attach → send
+ * → record):
  *   - Hero: <h1> + the unframed route field (the link IS the first
- *     operation) + the pre-send checks as a ruled strip adjacent
- *     to it
- *   - Guidance: WHAT to attach per scenario — an open
- *     SectionHeading section, no card frame
+ *     operation); no ruled strip — the field ends on whitespace
+ *   - Guidance: WHAT to attach per scenario, then the pre-send
+ *     checks — an open SectionHeading section, no card frame
  *   - Record: `spread` SectionHeading — heading cluster left, the
- *     listing record as the right column — an independent
- *     reference field set off by whitespace, the section hairline
- *     and its own annotation (主従 by column, not just by gap)
+ *     listing record as a quiet annotation column beside it,
+ *     set off by whitespace, the section hairline and smaller
+ *     type (主従 by column AND by weight, not just by gap)
  *
  * Each row carries: label / label-en / the link (route scale on
  * the primary row) / purpose + verification state on one meta
@@ -83,15 +94,12 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 	return (
 		<>
 			<SkipLink />
-			{/* Round-14 review (Issue #1266): the framed 「連絡票」
-			    sheet is gone — its eyebrow / title / meta / tape /
-			    stamp and the three boxed field labels were the
-			    auxiliary chrome that scattered the gaze away from
-			    the one operation that matters. The route field is
-			    now unframed: eyebrow → channel name → the link at
-			    route scale → one meta line, and the pre-send checks
-			    close the hero as a ruled strip so 「どこへ連絡する
-			    か」「送る前に何を確認するか」 reads in order. */}
+			{/* Round-15 review (Issue #1266): the hero is the route
+			    field ALONE — eyebrow → channel name → the link at
+			    route scale → one meta line, ending on whitespace so
+			    the URL stays the page's protagonist. The ruled
+			    pre-send strip that used to close the hero moved
+			    into the guidance section as the flow's last beat. */}
 			<PageSection rhythm="hero" hero="statement" labelledBy="contact-hero-title" paired="next">
 				<Grid template="12" gap="6">
 					<GridItem span={{ base: 12, md: 12, lg: 8 }}>
@@ -148,25 +156,54 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 							))}
 						</ul>
 					)}
-					{/* Round-14 review (Issue #1266): the pre-send checks
-					    are the decision-critical half of 「送る前に何を
-					    確認するか」 — they sit directly under the route
-					    field as one ruled strip, not in a card two
-					    sections down. Only the three checks a sender
-					    must act on; the per-scenario attach guidance
-					    stays in the section below. */}
-					<div
+				</div>
+			</PageSection>
+			<main id="main">
+				{/* Round-15 review (Issue #1266): this section is the
+				    flow's second beat — WHAT to attach, then the
+				    pre-send checks as the "send" step — so contact →
+				    attach → send reads in order under one heading,
+				    separated by whitespace, not by ruled strips. */}
+				<PageSection labelledBy="contact-postcard-heading" paired="prev">
+					<SectionHeading
+						id="contact-postcard-heading"
+						eyebrow="01 — WHAT TO ATTACH"
+						title="送る前に添えるもの"
+						titleEn="What to attach"
+						description="窓口は冒頭の route 欄が正本です。連絡の場面に合わせて、次の内容を添えてください。"
+						variant="default"
+					/>
+					<ul
 						className={css({
-							marginBlockStart: '8',
-							paddingBlockStart: '5',
-							borderBlockStartWidth: '1px',
-							borderBlockStartStyle: 'solid',
-							borderBlockStartColor: 'border.subtle',
+							margin: '0',
+							padding: '0',
+							listStyle: 'none',
 							display: 'grid',
 							gap: '3',
 							maxWidth: '44rem',
 						})}
 					>
+						<ContactScene
+							index="1"
+							text={
+								<>
+									制作・修正を依頼したい — 依頼内容と希望を添える（受付状況は{' '}
+									<TextLink href="/commission">/commission</TextLink>）
+								</>
+							}
+						/>
+						<ContactScene index="2" text="掲載内容を訂正したい — 対象の URL と正しい内容を添える" />
+						<ContactScene index="3" text="質問・不具合を報告したい — 再現条件を添える" />
+					</ul>
+					{/* Round-15 review (Issue #1266): the pre-send
+					    checks are the flow's LAST beat — they used to
+					    sit in the hero as a ruled strip between the
+					    URL and this guidance, which is exactly the
+					    "罫線で区切られた文章" the review flagged. They
+					    now close this section after the attach list:
+					    whitespace (not a rule) separates the two
+					    groups, and the mono eyebrow names the beat. */}
+					<div className={css({ marginBlockStart: '8', display: 'grid', gap: '3' })}>
 						<p
 							className={css({
 								...noteMonoSm,
@@ -202,46 +239,6 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 							<ContactScene index="03" text="公開アカウントの一覧は /links にまとめています" />
 						</ul>
 					</div>
-				</div>
-			</PageSection>
-			<main id="main">
-				{/* Round-14 review (Issue #1266): the postcard card is
-				    gone too — the attach guidance renders as an open
-				    SectionHeading section so the page reads contact →
-				    checks → attach → record without a stack of framed
-				    panels. `paired="prev"` keeps the hero's ruled strip
-				    and this section's heading on one rhythm. */}
-				<PageSection labelledBy="contact-postcard-heading" paired="prev">
-					<SectionHeading
-						id="contact-postcard-heading"
-						eyebrow="01 — WHAT TO ATTACH"
-						title="送る前に添えるもの"
-						titleEn="What to attach"
-						description="窓口は冒頭の route 欄が正本です。連絡の場面に合わせて、次の内容を添えてください。"
-						variant="default"
-					/>
-					<ul
-						className={css({
-							margin: '0',
-							padding: '0',
-							listStyle: 'none',
-							display: 'grid',
-							gap: '3',
-							maxWidth: '44rem',
-						})}
-					>
-						<ContactScene
-							index="1"
-							text={
-								<>
-									制作・修正を依頼したい — 依頼内容と希望を添える（受付状況は{' '}
-									<TextLink href="/commission">/commission</TextLink>）
-								</>
-							}
-						/>
-						<ContactScene index="2" text="掲載内容を訂正したい — 対象の URL と正しい内容を添える" />
-						<ContactScene index="3" text="質問・不具合を報告したい — 再現条件を添える" />
-					</ul>
 					<p
 						className={css({
 							margin: '0',
@@ -479,15 +476,18 @@ function SlipRow({ channel, primary }: { channel: PublicContactChannel; primary:
  */
 function ListingRecord({ channels }: { channels: readonly PublicContactChannel[] }) {
 	const dueCount = channels.filter((ch) => ch.audit === 'due').length;
+	// Round-15 review (Issue #1266): the record is the page's lower
+	// ANNOTATION, not a third beat of the contact flow — the Panel
+	// card is gone and the whole block prints one step lighter
+	// (smaller type, muted ink, no frame), so weight alone tells
+	// the reader this is reference material beneath the flow.
 	return (
-		<Panel
-			as="div"
-			variant="surface"
-			padding="4"
+		<div
 			className={css({
-				borderWidth: '1px',
-				borderColor: 'border.subtle',
-				borderStyle: 'solid',
+				display: 'flex',
+				flexDirection: 'column',
+				gap: '4',
+				maxWidth: '44rem',
 			})}
 		>
 			<dl
@@ -497,14 +497,16 @@ function ListingRecord({ channels }: { channels: readonly PublicContactChannel[]
 					gridTemplateColumns: { base: '1fr', sm: 'auto 1fr' },
 					columnGap: '6',
 					rowGap: '2',
+					fontFamily: 'sans',
+					fontSize: 'sm',
+					lineHeight: '1.6',
+					color: 'text.muted',
 				})}
 			>
 				<dt className={css({ ...noteMonoSm, color: 'text.muted' })}>掲載 channel</dt>
-				<dd className={css({ margin: '0', fontSize: 'md' })}>
-					{channels.length} 件 — 連絡票の行数と一致
-				</dd>
+				<dd className={css({ margin: '0' })}>{channels.length} 件 — 連絡票の行数と一致</dd>
 				<dt className={css({ ...noteMonoSm, color: 'text.muted' })}>確認状態</dt>
-				<dd className={css({ margin: '0', fontSize: 'md' })}>
+				<dd className={css({ margin: '0' })}>
 					{dueCount === 0
 						? 'すべて確認済み — VERIFIED'
 						: `うち ${dueCount} 件に再確認の注記 — 最終確認から監査期間を経過`}
@@ -513,7 +515,6 @@ function ListingRecord({ channels }: { channels: readonly PublicContactChannel[]
 			<p
 				className={css({
 					margin: '0',
-					marginBlockStart: '4',
 					fontFamily: 'sans',
 					fontSize: 'sm',
 					lineHeight: '1.6',
@@ -531,7 +532,6 @@ function ListingRecord({ channels }: { channels: readonly PublicContactChannel[]
 			<p
 				className={css({
 					margin: '0',
-					marginBlockStart: '3',
 					fontFamily: 'mono',
 					fontSize: 'xs',
 					letterSpacing: '0.04em',
@@ -541,7 +541,7 @@ function ListingRecord({ channels }: { channels: readonly PublicContactChannel[]
 				連絡票の各行は「用途・窓口・確認状態」の3項目で構成 —
 				窓口のリンクが実際の連絡経路です。先頭行が primary route です。
 			</p>
-		</Panel>
+		</div>
 	);
 }
 

@@ -85,6 +85,28 @@ export interface PortfolioMediaProps {
 	 */
 	frameAspectRatio?: string;
 	/**
+	 * Issue #1266 round-15 — suppress the figure's own `<figcaption>`.
+	 *
+	 * The archive ledger row mounts a thumbnail whose caption must
+	 * read at BODY column width, not inside the thumbnail's narrow
+	 * column (round-15 g04 defect: the caption wrapped a few
+	 * characters per line under the plate). Callers that move the
+	 * caption into the text column pass this and print
+	 * `media.caption` themselves; every other mount keeps the
+	 * default caption behaviour.
+	 */
+	hideCaption?: boolean;
+	/**
+	 * Issue #1266 round-15 — the caption to print when the media row
+	 * carries none (`media.caption === null`). The detail page's
+	 * evidence plates must each say WHAT they show even when the
+	 * stored row has no caption, so the surface may supply the
+	 * fallback text (the row's `alt`, which already describes the
+	 * bitmap). Ignored when `hideCaption` is set or a real caption
+	 * exists.
+	 */
+	captionFallback?: string;
+	/**
 	 * Issue #1266 round-6 — where inside the bitmap a fixed frame
 	 * anchors its crop. `object-fit: cover` crops symmetrically
 	 * around `object-position`; the default `top` centres the crop
@@ -129,6 +151,8 @@ export function PortfolioMediaFigure({
 	className,
 	frameAspectRatio,
 	frameObjectPosition,
+	hideCaption = false,
+	captionFallback,
 }: PortfolioMediaProps) {
 	const [errored, setErrored] = useState(false);
 	const handleError: ReactEventHandler<HTMLImageElement> = () => {
@@ -140,6 +164,10 @@ export function PortfolioMediaFigure({
 	// wins over the row's intrinsic ratio for BOTH branches below, so
 	// the loaded image and the placeholder paint the same box.
 	const aspectRatio = frameAspectRatio ?? boxAspectRatio(media);
+	// Round-15: a stored caption wins byte-exact; an empty/absent
+	// caption falls back to the caller-supplied text (the row's alt).
+	const captionText =
+		media.caption !== null && media.caption.trim() !== '' ? media.caption : captionFallback;
 
 	if (media.url === null || errored) {
 		// An empty alt is a DECORATIVE image (the mapper's contract: no
@@ -180,8 +208,8 @@ export function PortfolioMediaFigure({
 						: undefined
 				}
 			/>
-			{media.caption ? (
-				<figcaption className={portfolioMediaCaptionStyle}>{media.caption}</figcaption>
+			{!hideCaption && captionText ? (
+				<figcaption className={portfolioMediaCaptionStyle}>{captionText}</figcaption>
 			) : null}
 		</Stack>
 	);

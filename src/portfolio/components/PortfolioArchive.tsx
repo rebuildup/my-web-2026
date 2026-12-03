@@ -443,26 +443,57 @@ const metaClassName = /*#__PURE__*/ css({
 	color: 'text.muted',
 });
 
+/**
+ * Round-15 review (Issue #1266): the ledger row's thumbnail frame.
+ * One squat `4 / 3` catalog mark for EVERY facet — deliberately NOT
+ * the facet's plate frame, so a portrait design thumb can never
+ * set the row's height. ~4.5rem tall at the `sm` thumb width,
+ * shorter than any two-line row, so the text column owns the row's
+ * rhythm and the large DomainEntrance / ArchiveSplit plates keep
+ * the 緩急 between exhibits and index lines.
+ */
+const ROW_THUMB_FRAME = '4 / 3';
+
+/**
+ * The row's supplementary note — the media caption relocated from
+ * the thumbnail column into the body-width text column (round-15
+ * g04 defect fix). Quieter than the summary, same measure.
+ */
+const thumbCaptionClassName = /*#__PURE__*/ css(noteSansSmBody, {
+	margin: '0',
+	marginBlockStart: '1',
+	color: 'text.muted',
+	textWrap: 'pretty',
+});
+
 function ArchiveRow({
 	project,
-	facet,
 	number,
 	selected,
 }: {
 	project: PortfolioProject;
-	facet: PortfolioFacet;
 	number: number;
 	selected: boolean;
 }) {
 	const meta = archiveMeta(project);
-	// Round-14 review (Issue #1266): every row now carries its own
-	// small plate in the facet's frame — the index is scannable by
-	// IMAGE, not only by title, so mid-index the reader can tell
-	// 開発 screens from 映像 frames from デザイン forms without
-	// opening a single case study. Rows without media keep the
-	// typographic shape (no fabricated frame).
+	// Round-15 review (Issue #1266, g04 defect): the row thumbnail
+	// mounts in ONE squat catalog frame (`ROW_THUMB_FRAME`), not the
+	// facet's plate frame — a portrait `4 / 5` plate used to make
+	// the thumbnail column the tallest thing in a short row, so the
+	// row stretched vertically and left a dead column beside the
+	// text. The thumb is now a fixed ~4.5rem-tall index mark that
+	// never sets the row's height; the facet's frame still owns
+	// the DomainEntrance and ArchiveSplit plates where the work is
+	// shown at reading size.
+	//
+	// The media's own caption moves OUT of the thumbnail column
+	// into the text column (`hideCaption` on the figure): under a
+	// 6rem plate it wrapped a few characters per line — the
+	// review's 「数文字ずつ折り返し」 defect. As a body-width line
+	// it reads as the row's supplementary note, same column as
+	// the summary and meta.
 	const thumb = rowMedia(project);
-	const exhibit = FACET_EXHIBIT[facet];
+	const thumbCaption = thumb?.caption?.trim() ? thumb.caption : null;
 	return (
 		<li className={rowClassName} data-slug={project.slug} data-selected={selected || undefined}>
 			<div
@@ -484,6 +515,7 @@ function ArchiveRow({
 					</div>
 					<p className={summaryClassName}>{project.summary}</p>
 					{meta ? <p className={metaClassName}>{meta}</p> : null}
+					{thumbCaption ? <p className={thumbCaptionClassName}>{thumbCaption}</p> : null}
 				</div>
 				{thumb ? (
 					<a
@@ -503,8 +535,9 @@ function ArchiveRow({
 						<PortfolioMediaFigure
 							media={thumb}
 							loading="lazy"
-							frameAspectRatio={exhibit.frameAspectRatio}
-							frameObjectPosition={exhibit.frameObjectPosition}
+							frameAspectRatio={ROW_THUMB_FRAME}
+							frameObjectPosition="left top"
+							hideCaption
 						/>
 					</a>
 				) : null}
@@ -764,7 +797,6 @@ export function PortfolioArchive({ projects, selectedSlugs }: PortfolioArchivePr
 									<ArchiveRow
 										key={project.id}
 										project={project}
-										facet={facet}
 										number={chunk.from + rowIndex}
 										selected={selectedSlugs.has(project.slug)}
 									/>

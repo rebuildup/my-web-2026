@@ -1648,54 +1648,81 @@ function StackItemRow({
 			>
 				{item.responsibility}
 			</p>
-			{/* Issue #1320 — the 採用理由 is the page's decision
-			    content, not a footnote: it gets a mono eyebrow label
-			    and default-ink body copy instead of the muted note
-			    style, so the reason reads before the evidence
-			    links rather than after them. */}
-			<div className={css(vStackGap1)} data-testid={`stack-reason-${item.id}`}>
-				<span className={css(eyebrowMonoXs)}>採用理由</span>
-				<p className={css(bodySansSmLoose)}>{item.reason}</p>
-			</div>
-			{suppressSettings ? null : <ItemSettings item={item} />}
-			{item.checks !== undefined && item.checks.length > 0 ? (
-				<StackChecks checks={item.checks} itemId={item.id} />
-			) : null}
-			{item.caseStudy !== undefined ? (
-				// Issue #1297 — a stack item that a published project
-				// documents links INTO that case study, so the
-				// reference list connects to the narrative surface.
-				<p className={css({ margin: '0' })}>
-					<TextLink href={item.caseStudy.href}>
-						<span>{item.caseStudy.label}</span>
-						<span aria-hidden="true"> →</span>
-					</TextLink>
-				</p>
-			) : null}
-			{item.evidence.length > 0 ? (
-				<Cluster as="ul" aria-label="根拠 source" className={listResetClassName}>
-					{item.evidence.map((link) => (
-						<li key={link.href}>
-							<TextLink
-								href={link.href}
-								target="_blank"
-								rel="noopener noreferrer"
-								className={css({
-									fontFamily: 'mono',
-									fontSize: 'xs',
-									fontWeight: '600',
-									display: 'inline-flex',
-									alignItems: 'center',
-									minHeight: '6',
-								})}
-							>
-								<span>{link.label}</span>
-								<span aria-hidden="true">↗</span>
+			{/* Round-15 review (Issue #1266, g05): the ledger row's
+			    visible half is now the SPEC line — kit number, name,
+			    version, responsibility — and nothing else. The 採用理由,
+			    settings, checks, case-study link and 根拠 sources fold
+			    into the item's own 明細 (detail) entry, a native
+			    Disclosure bound to the row: the chapter's diagram stays
+			    the protagonist and the "reasons + sources" the review
+			    flagged as the scroll's monotone bulk become expandable
+			    reference, not repeated prose. Every `stack-*` testid
+			    contract is unchanged — the detail content stays in the
+			    server-rendered DOM. */}
+			<Disclosure
+				summary={
+					<span
+						className={css({
+							...noteMonoSm,
+							letterSpacing: '0.08em',
+							textTransform: 'uppercase',
+						})}
+					>
+						明細 — DETAIL / 採用理由・根拠・検証
+					</span>
+				}
+			>
+				<Stack gap="3" className={css({ paddingBlockStart: '3' })}>
+					{/* Issue #1320 — the 採用理由 is the page's decision
+					    content, not a footnote: it gets a mono eyebrow label
+					    and default-ink body copy instead of the muted note
+					    style, so the reason reads before the evidence
+					    links rather than after them. */}
+					<div className={css(vStackGap1)} data-testid={`stack-reason-${item.id}`}>
+						<span className={css(eyebrowMonoXs)}>採用理由</span>
+						<p className={css(bodySansSmLoose)}>{item.reason}</p>
+					</div>
+					{suppressSettings ? null : <ItemSettings item={item} />}
+					{item.checks !== undefined && item.checks.length > 0 ? (
+						<StackChecks checks={item.checks} itemId={item.id} />
+					) : null}
+					{item.caseStudy !== undefined ? (
+						// Issue #1297 — a stack item that a published project
+						// documents links INTO that case study, so the
+						// reference list connects to the narrative surface.
+						<p className={css({ margin: '0' })}>
+							<TextLink href={item.caseStudy.href}>
+								<span>{item.caseStudy.label}</span>
+								<span aria-hidden="true"> →</span>
 							</TextLink>
-						</li>
-					))}
-				</Cluster>
-			) : null}
+						</p>
+					) : null}
+					{item.evidence.length > 0 ? (
+						<Cluster as="ul" aria-label="根拠 source" className={listResetClassName}>
+							{item.evidence.map((link) => (
+								<li key={link.href}>
+									<TextLink
+										href={link.href}
+										target="_blank"
+										rel="noopener noreferrer"
+										className={css({
+											fontFamily: 'mono',
+											fontSize: 'xs',
+											fontWeight: '600',
+											display: 'inline-flex',
+											alignItems: 'center',
+											minHeight: '6',
+										})}
+									>
+										<span>{link.label}</span>
+										<span aria-hidden="true">↗</span>
+									</TextLink>
+								</li>
+							))}
+						</Cluster>
+					) : null}
+				</Stack>
+			</Disclosure>
 		</Stack>
 	);
 

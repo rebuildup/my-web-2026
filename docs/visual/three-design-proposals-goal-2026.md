@@ -420,3 +420,12 @@ round-15 批評（06:10–06:15 JST、J/K の 10 シート）。**J 3/5 PASS、K
 - **K**: PASS = g01/g05（stack/tools が PASS 回復）。残 THIN 4 — contact（7回目: 添付案内と掲載記録が「同じ調子の文章ブロック」— 入口/準備/参照を配置と余白で区別）、links（外部3群の差別化構成・列揃え維持・スクロール中の群識別）、now（冒頭見開きで「いま何に取り組んでいるか」・GitHub記録は密度を上げ従属化）、portfolio+detail（灰色 placeholder 枠の欠陥: url=null 作品に exhibit figure を mount している + 大型図版は代表作に絞る + detail の図版役割分化）。
 - 証跡: design-round-15 archive・push（J `5b395c27` / K `ea678978`）。audit-r15 全緑。
 - round-16 修正 subagent 2件起動（J=2ページ、K=4ページ）。
+
+### 13.19 design-quality round 16 結果・round-17 修正（2026-12-04 07:10 JST）
+
+round-16 批評（06:52–06:58 JST）。**J 3/5 PASS（g01/g02/g03）、K 2/5 PASS（g03/g05）**。
+
+- **J**: 残 THIN 2 — now（焦点→名付けプロジェクトの連続構成・GitHub 章は期間/新しさを冒頭一目・シーン帯を本文密度にも反映 — 3回目）、stack（章幕内でも図が背骨になる構成・仕様台帳は図の参照情報に — 4回目、act band 導入後も「図版と台帳の反復」が残る）。
+- **K**: 残 THIN 4 — contact（8回目: 添付記入票が hero を支配し窓口運用資料に見える — 受付票として宛先主役+添付を従属に）、commission（r15 PASS→THIN: 依頼範囲の強弱・見積準備欄を工程「見積もり」直下/罫線接続に）、now（2つ目の焦点 AI agent が灰色文字面のまま — 成果物/断片/進捗図を主役に）、portfolio+dotfiles（灰色大判枠が r16 修正後も残存 — exhibit 経路の url=null フォールバック未完了の疑い + dotfiles 円弧が本文/数値列を横断）。
+- 証跡: design-round-16 archive・push（J `63715596` / K `0a7aae63`）。audit-r16 全緑。
+- round-17 修正 subagent 2件起動。

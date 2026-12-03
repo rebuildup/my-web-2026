@@ -407,7 +407,7 @@ function ArchiveChapter({ bucket, reel }: { bucket: ChapterBucket; reel: string 
 					borderRadius: 'sm',
 				})}
 			>
-				<ul className={cx(listResetClassName, css({ opacity: '0.85' }))}>
+				<ul className={listResetClassName}>
 					{bucket.skills.map((skill) => (
 						<SkillItem key={skill.id} skill={skill} />
 					))}

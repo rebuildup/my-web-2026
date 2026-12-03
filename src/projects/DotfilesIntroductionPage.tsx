@@ -18,7 +18,7 @@ import {
 	sizeDisplay,
 } from '../editorial/primitives/shared-styles';
 import { ScrollRegion } from '../editorial/table-code';
-import { Pin, PinnedArtifact, StencilTag } from '../editorial/workshop';
+import { Pin, PinnedArtifact, StencilTag, WorkshopInk } from '../editorial/workshop';
 import { workshopTextures } from '../editorial/workshop/textures';
 import { RichText } from './RichText';
 import type {
@@ -399,63 +399,100 @@ function BoundarySection({
 				title="dotfiles と pc-setup の境界"
 				description="マシンを用意する層と、マシンが用意された後のユーザー設定を分けています。"
 			/>
-			<Grid columns={2} gap="4">
-				{/* Issue #887: the panel separates itself from the page
-				    by FILL, not by a hairline enclosure. `border.subtle`
-				    is the system's decorative separator; the two
-				    boundary panels are raised planes instead. */}
-				<Panel as="article" variant="surface" padding="6" radius="lg">
-					<Badge tone="accent">dotfiles</Badge>
-					<h3
+			{/* Issue #1266 design-fix — the two layers are different
+			    STOCK, not two identical grey cards: dotfiles is the
+			    notebook (graph paper, the same stock as the hero),
+			    pc-setup is the machine (brushed metal, the faceplate
+			    vocabulary). The material names which layer does what
+			    before the prose does. */}
+			<WorkshopInk>
+				<Grid columns={2} gap="4">
+					{/* Issue #887: the panel separates itself from the page
+					    by FILL, not by a hairline enclosure. `border.subtle`
+					    is the system's decorative separator; the two
+					    boundary panels are raised planes instead. */}
+					<Panel
+						as="article"
+						variant="surface"
+						padding="6"
+						radius="lg"
 						className={css({
-							margin: '0',
-							marginBlockStart: '2',
-							fontFamily: 'heading',
-							fontSize: 'lg',
-							fontWeight: '700',
-							color: 'text.default',
+							position: 'relative',
+							backgroundColor: 'workshop.paper',
+							backgroundImage: workshopTextures.graph,
+							backgroundSize: '24px 24px',
 						})}
 					>
-						ユーザー設定
-					</h3>
-					<p className={bodyTextClassName} style={{ marginBlockStart: '8px' }}>
-						home/ を $HOME にリンクし、Claude Code / Codex / OpenCode の共通設定を submodule の
-						commit で固定します。secret はリポジトリに置かず、プロセス単位で注入します。
-					</p>
-					<p className={sourceNoteClassName} style={{ marginBlockStart: '8px' }}>
-						上流 README の Principles と Layout が、この層の契約です。
-					</p>
-				</Panel>
-				<Panel as="article" variant="surface" padding="6" radius="lg">
-					<Badge>pc-setup</Badge>
-					<h3
+						<Pin color="red" />
+						<Badge tone="accent">dotfiles</Badge>
+						<h3
+							className={css({
+								margin: '0',
+								marginBlockStart: '2',
+								fontFamily: 'heading',
+								fontSize: 'lg',
+								fontWeight: '700',
+								color: 'text.default',
+							})}
+						>
+							ユーザー設定
+						</h3>
+						<p className={bodyTextClassName} style={{ marginBlockStart: '8px' }}>
+							home/ を $HOME にリンクし、Claude Code / Codex / OpenCode の共通設定を submodule の
+							commit で固定します。secret はリポジトリに置かず、プロセス単位で注入します。
+						</p>
+						<p className={sourceNoteClassName} style={{ marginBlockStart: '8px' }}>
+							上流 README の Principles と Layout が、この層の契約です。
+						</p>
+					</Panel>
+					<Panel
+						as="article"
+						variant="surface"
+						padding="6"
+						radius="lg"
 						className={css({
-							margin: '0',
-							marginBlockStart: '2',
-							fontFamily: 'heading',
-							fontSize: 'lg',
-							fontWeight: '700',
-							color: 'text.default',
+							position: 'relative',
+							backgroundColor: 'workshop.metal',
+							backgroundImage: workshopTextures.metalBrush,
+							backgroundSize: '120px 120px',
+							// The machined edge — lit bevel, seated shadow —
+							// the same cues `Faceplate` uses, so the panel
+							// reads as equipment, not a second sheet.
+							boxShadow:
+								'inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -2px 6px rgba(11, 16, 32, 0.3), 0 12px 26px rgba(11, 16, 32, 0.28)',
 						})}
 					>
-						マシンとパッケージ
-					</h3>
-					<p className={bodyTextClassName} style={{ marginBlockStart: '8px' }}>
-						OS の初期化、パッケージの導入、dotfiles を clone する前の bootstrap
-						を担います。ユーザー設定そのものは持ちません。
-					</p>
-					<p className={sourceNoteClassName} style={{ marginBlockStart: '8px' }}>
-						境界は上流 README の Principles と ADR-0002 に記録されています。
-					</p>
-					<TextLink
-						href="https://github.com/rebuildup/pc-setup"
-						target="_blank"
-						rel="noopener noreferrer"
-					>
-						rebuildup/pc-setup
-					</TextLink>
-				</Panel>
-			</Grid>
+						<Pin color="red" />
+						<Badge>pc-setup</Badge>
+						<h3
+							className={css({
+								margin: '0',
+								marginBlockStart: '2',
+								fontFamily: 'heading',
+								fontSize: 'lg',
+								fontWeight: '700',
+								color: 'text.default',
+							})}
+						>
+							マシンとパッケージ
+						</h3>
+						<p className={bodyTextClassName} style={{ marginBlockStart: '8px' }}>
+							OS の初期化、パッケージの導入、dotfiles を clone する前の bootstrap
+							を担います。ユーザー設定そのものは持ちません。
+						</p>
+						<p className={sourceNoteClassName} style={{ marginBlockStart: '8px' }}>
+							境界は上流 README の Principles と ADR-0002 に記録されています。
+						</p>
+						<TextLink
+							href="https://github.com/rebuildup/pc-setup"
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							rebuildup/pc-setup
+						</TextLink>
+					</Panel>
+				</Grid>
+			</WorkshopInk>
 			<p className={sourceNoteClassName} style={{ marginBlockStart: '16px' }}>
 				このページの抜粋元:{' '}
 				<TextLink href={snapshot.source.readmeUrl} target="_blank" rel="noopener noreferrer">

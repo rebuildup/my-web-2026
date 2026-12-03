@@ -38,6 +38,26 @@ const hairlineBox = css({
 });
 
 /**
+ * One tool name on a pinned packet — a stamped tag, not a list
+ * row: mono face, hairline seat, the same border vocabulary the
+ * job ticket's perforation uses.
+ */
+const toolTagClassName = css({
+	display: 'inline-flex',
+	alignItems: 'center',
+	paddingBlock: '1',
+	paddingInline: '2',
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.subtle',
+	borderRadius: 'sm',
+	fontFamily: 'mono',
+	fontSize: 'xs',
+	letterSpacing: '0.04em',
+	color: 'text.default',
+});
+
+/**
  * `/commission` page composition (Issue #390; status contract per
  * the parked spikes #368 / #369).
  *
@@ -285,75 +305,74 @@ function ServicesSection() {
 }
 
 function ProcessSection() {
+	// Issue #1266 design-fix — the request flow is the bench's
+	// production line: six work-order slips clipped to the cutting
+	// mat, each station tilted the way it was actually set down.
+	// The `ol` keeps the sequence semantics; the tickets are the
+	// physical treatment the hairline rows never had.
 	return (
-		<PageSection labelledBy="commission-process-heading" separator>
-			<SectionHeading
-				id="commission-process-heading"
-				eyebrow="02 — Process"
-				title="依頼の流れ"
-				titleEn="How a request flows"
-			/>
-			<Stack
-				as="ol"
-				gap="4"
-				className={cx(listResetClassName, css({ marginBlockStart: '8', maxWidth: '720px' }))}
-			>
-				{COMMISSION_STEPS.map((step) => (
-					<Panel
-						as="li"
-						key={step.step}
-						variant="plain"
-						padding="4"
-						radius="md"
-						className={cx(hairlineBox, css({ display: 'flex', gap: '4' }))}
-					>
-						<span
-							aria-hidden="true"
-							className={css({
-								flexShrink: '0',
-								width: '8',
-								height: '8',
-								display: 'inline-flex',
-								alignItems: 'center',
-								justifyContent: 'center',
-								fontFamily: 'mono',
-								fontSize: 'sm',
-								fontWeight: '700',
-								color: 'text.default',
-								borderWidth: '1px',
-								borderStyle: 'solid',
-								borderColor: 'border.subtle',
-								borderRadius: 'full',
-							})}
-						>
-							{step.step}
-						</span>
-						<div>
-							<div
-								className={css({
-									fontFamily: 'sans',
-									fontSize: 'md',
-									fontWeight: '600',
-									color: 'text.default',
-								})}
+		<PageSection
+			labelledBy="commission-process-heading"
+			separator
+			className={css({
+				backgroundColor: 'workshop.mat',
+				backgroundImage: workshopTextures.mat,
+				backgroundSize: '48px 48px',
+			})}
+		>
+			<WorkshopInk>
+				<SectionHeading
+					id="commission-process-heading"
+					eyebrow="02 — Process"
+					title="依頼の流れ"
+					titleEn="How a request flows"
+				/>
+				<Grid
+					as="ol"
+					columns={3}
+					gap="6"
+					className={cx(
+						listResetClassName,
+						css({ margin: '0', marginBlockStart: '8', padding: '0' }),
+					)}
+				>
+					{COMMISSION_STEPS.map((step, index) => (
+						<li key={step.step}>
+							<JobTicket
+								tilt={index % 2 === 0 ? -0.9 : 0.9}
+								tone={index % 2 === 0 ? 'paperShade' : 'paper'}
+								className={css({ height: '100%' })}
 							>
-								{step.title}
-							</div>
-							<p
-								className={css({
-									margin: '0',
-									marginBlockStart: '1',
-									fontFamily: 'sans',
-									fontSize: 'sm',
-									color: 'text.muted',
-								})}
-							>
-								{step.description}
-							</p>
-						</div>
-					</Panel>
-				))}
-			</Stack>
+								<StencilTag>{`step ${String(step.step).padStart(2, '0')}`}</StencilTag>
+								<h3
+									className={css({
+										margin: '0',
+										marginBlockStart: '3',
+										fontFamily: 'heading',
+										fontSize: 'lg',
+										fontWeight: '700',
+										color: 'text.default',
+									})}
+								>
+									{step.title}
+								</h3>
+								<p
+									className={css({
+										margin: '0',
+										marginBlockStart: '2',
+										fontFamily: 'sans',
+										fontSize: 'sm',
+										lineHeight: '1.6',
+										color: 'text.muted',
+									})}
+								>
+									{step.description}
+								</p>
+							</JobTicket>
+						</li>
+					))}
+				</Grid>
+			</WorkshopInk>
 		</PageSection>
 	);
 }
@@ -423,36 +442,70 @@ function SoftwareSection() {
 					title="使用ソフトウェア"
 					titleEn="Software used"
 				/>
-				<Grid columns={4} gap="6" className={css({ marginBlockStart: '8' })}>
-					{COMMISSION_SOFTWARE.map((group) => (
-						<div key={group.title}>
-							<h3
-								className={css({
-									margin: '0',
-									fontFamily: 'heading',
-									fontSize: 'md',
-									fontWeight: '700',
-									color: 'text.default',
-								})}
+				{/* Issue #1266 design-fix — the software wall is the
+				    pegboard's hanging rail: each tool family is a
+				    pinned packet (alternating stock and fastener so
+				    the wall never reads level), and every tool name
+				    is a stamped tag on the packet rather than another
+				    line of muted prose. */}
+				<Grid
+					as="ul"
+					columns={3}
+					gap="6"
+					className={cx(
+						listResetClassName,
+						css({ margin: '0', marginBlockStart: '8', padding: '0' }),
+					)}
+				>
+					{COMMISSION_SOFTWARE.map((group, index) => (
+						<li key={group.title}>
+							<PinnedArtifact
+								fastener={index % 2 === 0 ? 'pin' : 'tape'}
+								edge={index % 2 === 0 ? 'top-left' : 'top-right'}
+								tilt={index % 2 === 0 ? -1.1 : 1.2}
+								tone={index % 2 === 0 ? 'paper' : 'paperShade'}
+								className={css({ height: '100%' })}
 							>
-								{group.title}
-								<span lang="en" className={css({ color: 'text.muted', fontSize: 'sm' })}>
-									{' '}
-									/ {group.titleEn}
-								</span>
-							</h3>
-							<Stack
-								as="ul"
-								gap="1"
-								className={cx(listResetClassName, css({ marginBlockStart: '2' }))}
-							>
-								{group.tools.map((tool) => (
-									<li key={tool} className={css(noteSansSmBare)}>
-										{tool}
-									</li>
-								))}
-							</Stack>
-						</div>
+								<div>
+									<StencilTag>{`kit ${String(index + 1).padStart(2, '0')}`}</StencilTag>
+									<h3
+										className={css({
+											margin: '0',
+											marginBlockStart: '3',
+											fontFamily: 'heading',
+											fontSize: 'lg',
+											fontWeight: '700',
+											color: 'text.default',
+										})}
+									>
+										{group.title}
+										<span lang="en" className={css({ color: 'text.muted', fontSize: 'md' })}>
+											{' '}
+											/ {group.titleEn}
+										</span>
+									</h3>
+									<ul
+										className={cx(
+											listResetClassName,
+											css({
+												display: 'flex',
+												flexWrap: 'wrap',
+												gap: '2',
+												margin: '0',
+												marginBlockStart: '4',
+												padding: '0',
+											}),
+										)}
+									>
+										{group.tools.map((tool) => (
+											<li key={tool}>
+												<span className={toolTagClassName}>{tool}</span>
+											</li>
+										))}
+									</ul>
+								</div>
+							</PinnedArtifact>
+						</li>
 					))}
 				</Grid>
 			</WorkshopInk>

@@ -333,3 +333,14 @@ round-7 修正 commit:
 
 - 機械検査: `*-audit-r7.json` — axe baseline iframe のみ、geometry 全 route overflowX=0（J mobile about 回帰を検出・修正済み）、全 route 200。
 - round-7 批評 `design-batch-r7.sh` を 23:31 JST に起動 → `reviews-design-r7/`。
+
+### 13.10 design-quality round 7 結果・round-8 修正（2026-12-04 00:00 JST）
+
+round-7 批評（23:31–23:41 JST）。**L が 3/5 シート PASS**（g01/g03/g04）、K は g01/g05 PASS、J は全 FIX だが ADEQUATE/STRONG が大半に増加。
+
+- **J**: THIN = activity（r6 STRONG→r7 THIN 逆戻り — 選定作品1件の大型 hero 要求）、dotfiles（責務境界を冒頭主図に）、links（外部群の切替を見出し位置/密度/余白で）、now（「いまの焦点」を最強画面に + 面積差）、stack（章別に異なる図版文法）。contact/design-system/index/keyboard/portfolio/commission は STRONG/ADEQUATE。欠陥: tools Pomodoro サムネイルのタイマー円上端切断（L と同じ asset 問題）。
+- **K**: contact THIN（3度目 — GitHub が hero+中段+葉書で3重複、単一連絡票への統合要求）、links THIN（このサイト3リンクを hero 入口に + 索引↔群の番号対応）、portfolio-detail THIN（実装図に設計判断1つを可視化・成果に拡大注記）。STRONG: index/keyboard/design-system/dotfiles/tools/now/portfolio/activity。
+- **L**: contact THIN（掲示の主役を GitHub リンクに + リアクション案内/ボタンの左端張り付き欠陥 — /contact と /projects/dotfiles）、stack THIN（章ごとに最初に見る資料を一つ決め本文をその周囲に）。PASS: g01/g03/g04。STRONG: design-system/dotfiles/tools/now/keyboard/links/commission。
+
+- 証跡: design-round-7 を reviews-design-r7 の実 verdict で archive・push（J `0000b0d7` / K `15db2192` / L `055e9deb`）。SRC 明示の運用で再発なし。
+- round-8 修正 subagent 3件を起動。

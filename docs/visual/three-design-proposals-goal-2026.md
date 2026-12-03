@@ -278,3 +278,14 @@ round-4 修正後の全ページ再批評（18:14–18:26 JST）。批評はさ�
 
 - 証跡: round-4 批評 `vision-review/design-round-4/` archive・push 済み（J `8a8266a2` / K `14f2ab1e` / L `9b9c3671`）。round-4 修正 commit: J `0c402af1`+`73582289` / K `1ef8e3a7`+`f9d3821f` / L `e2e60452`+`699ccdc1`。
 - 傾向: PASS 判定はシート単位で増加（r3: K-g04,L-g01 → r4: K-g05,L-g02）。残る THIN は contact/links/portfolio-detail/stack の4ページ型に収束しつつあるが、utility 系ページへの一意構成要求は各ラウンドで観点がずれ続ける — 収束判定には owner の最終目視も必要になる可能性を記録。
+
+### 13.5 design-quality round 5 修正と再批評（2026-12-03 夜）
+
+round-4 残件への修正 commit:
+
+- **J** `4a4c91c2` + `2956e90e`: /commission を領域別 ServiceBand（代表作 large + 依頼範囲レール）、/contact の利用可能 GitHub 経路を first-view 主導線化・suspended をバッジ補助化・URL 単一行化、/links 索引と本文の対応・FIN 余白整理、portfolio-detail に public-page vs HTTP-boundary 図版 + 成果キャプション、タイトルを atomic script runs 化（ウェブサイト分断解消）、/stack 全章を position-map 化（理由・根拠を図中ノードに対応）。axe 回帰2件（inverse 内 Badge コントラスト・scroll 領域フォーカス）を `2956e90e` で修正。
+- **K** `64a3af28`: /commission の「新規受付停止中」を protagonist 化・連絡先直下配置・見積もり入力と手順の位置揃え、/contact を単一連絡票に統合（重複窓口削除）、/links を分類見出し左・行右の ledger 化、/portfolio アーカイブを分野別 index（区切り+代表図版）化、タイトル折り返しを `TitleRuns`+`keep-all`+`<wbr>` で確定的に修正。
+- **L** `4a6d16ea`: /activity に最新6件を初期表示（`activity-latest`）、/keyboard 配列図クリップ解消（grid 単列化+detail maxWidth）、/portfolio の「ン」孤立解消（narrow cell で lg+pretty）、portfolio-detail の shipped surface 表記・証拠リンク重複解消・動機→実装アンカー、/stack に RequestFlowMap/DataFlowMap 新設・章別リード構成・DeliveryLedger 証拠リンク・before/after pair 先頭化。
+
+- 機械検査: axe/geometry 再監査 `*-audit-r5.json`（axe は baseline iframe のみ、overflowX=0）、capture 全 route 200・15 シート再構築（19:22/19:38 JST）。
+- round-5 批評 `design-batch-r5.sh` を 19:39 JST に起動 → `reviews-design-r5/`。

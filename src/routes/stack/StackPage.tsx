@@ -23,7 +23,7 @@ import {
 	vStackGap1,
 } from '../../editorial/primitives/shared-styles';
 import { CodeBlock, DataTable, type TableRow } from '../../editorial/table-code';
-import { WorkshopInk } from '../../editorial/workshop';
+import { PegboardPanel, StencilTag, WorkshopInk } from '../../editorial/workshop';
 import { workshopTextures } from '../../editorial/workshop/textures';
 import { BIOME_SETTINGS_COLUMNS } from './biome-settings-table';
 import type { StackItemView, StackPageData, StackSectionView } from './resolve';
@@ -178,6 +178,7 @@ export function StackPage({ data }: { data: StackPageData }) {
 			    tools use. */}
 			<PageSection
 				rhythm="hero"
+				hero="statement"
 				labelledBy="stack-hero-title"
 				className={css({
 					backgroundColor: 'workshop.benchPale',
@@ -230,6 +231,12 @@ export function StackPage({ data }: { data: StackPageData }) {
 								</p>
 							</GridItem>
 							<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
+								{/* Issue #1266 — the atlas hangs on the tool
+								    wall: a stamped tag names the board before
+								    the labelled inventory begins. */}
+								<StencilTag className={css({ marginBlockEnd: '3', display: 'inline-flex' })}>
+									tool wall — every part hangs labelled
+								</StencilTag>
 								<StackAtlas sections={data.sections} />
 							</GridItem>
 						</Grid>
@@ -315,16 +322,22 @@ function StackSectionBlock({
 				description={section.description}
 				variant="default"
 			/>
-			<Stack
-				as="ul"
-				gap="0"
-				data-testid={`stack-items-${section.id}`}
-				className={cx(listResetClassName, css({ marginBlockStart: '10' }))}
-			>
-				{section.items.map((item) => (
-					<StackItemRow key={item.id} item={item} />
-				))}
-			</Stack>
+			{/* Issue #1266 (Proposal L) — each section's items rack on
+			    the pegboard: the tool wall the atlas points at, one
+			    panel per section so the alternating page tones keep
+			    their rhythm while the wall stays continuous. */}
+			<PegboardPanel className={css({ marginBlockStart: '10' })}>
+				<Stack
+					as="ul"
+					gap="0"
+					data-testid={`stack-items-${section.id}`}
+					className={listResetClassName}
+				>
+					{section.items.map((item) => (
+						<StackItemRow key={item.id} item={item} />
+					))}
+				</Stack>
+			</PegboardPanel>
 		</PageSection>
 	);
 }

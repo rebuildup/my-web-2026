@@ -10,7 +10,7 @@ import {
 	noteMonoSm,
 	pageTitle,
 } from '../../editorial/primitives/shared-styles';
-import { WorkshopInk } from '../../editorial/workshop';
+import { MaterialSwatchRow, WorkshopInk } from '../../editorial/workshop';
 import { workshopTextures } from '../../editorial/workshop/textures';
 import { CjkLineBreak } from './sections/CjkLineBreak';
 import { ColorSwatches } from './sections/ColorSwatches';
@@ -218,6 +218,14 @@ function Hero({ tokenData }: { tokenData: DesignSystemTokenData }) {
 			    index. The plate is decorative evidence — the measured
 			    specimens stay in section 01. */}
 				<FieldPlate tokenData={tokenData} />
+				{/* Issue #1266 (Proposal L) — the shop's spec binder:
+				    the workshop's own material stock, swatched beside the
+				    token plate so "what is this page made of" is on the
+				    entry, not implied. */}
+				<div className={css({ marginBlockStart: '10' })}>
+					<p className={css(noteMonoSm)}>material stock — the workshop floor</p>
+					<MaterialSwatchRow />
+				</div>
 				{/* Issue #1298 — wayfinding for a 24k px specimen: the audit
 			    flagged the page as too large to scan, so the entry now
 			    carries a compact index of every section. Compression or
@@ -367,16 +375,28 @@ function ColorSection({ tokenData }: { tokenData: DesignSystemTokenData }) {
 
 function TypographySection() {
 	return (
-		<PageSection labelledBy="design-system-typography" separator>
-			<SectionHeading
-				id="design-system-typography"
-				eyebrow="02 — Typography"
-				title="組版 / Type scale"
-				description="heading (Zen Kaku Gothic New) / body (Noto Sans JP) / mono (JetBrains Mono) を text.xs〜text.2xl の scale で並べます。"
-				variant="spread"
-			>
-				<Typography />
-			</SectionHeading>
+		// Issue #1266 (Proposal L) — the type specimens are set on
+		// the shop's notebook paper: graph stock under the scale.
+		<PageSection
+			labelledBy="design-system-typography"
+			separator
+			className={css({
+				backgroundColor: 'workshop.paper',
+				backgroundImage: workshopTextures.graph,
+				backgroundSize: '24px 24px',
+			})}
+		>
+			<WorkshopInk>
+				<SectionHeading
+					id="design-system-typography"
+					eyebrow="02 — Typography"
+					title="組版 / Type scale"
+					description="heading (Zen Kaku Gothic New) / body (Noto Sans JP) / mono (JetBrains Mono) を text.xs〜text.2xl の scale で並べます。"
+					variant="spread"
+				>
+					<Typography />
+				</SectionHeading>
+			</WorkshopInk>
 		</PageSection>
 	);
 }
@@ -415,33 +435,58 @@ function SurfaceSection() {
 
 function InteractiveSection() {
 	return (
-		<PageSection labelledBy="design-system-states" separator>
-			<SectionHeading
-				id="design-system-states"
-				eyebrow="05 — Interactive"
-				title="状態 / Default · Hover · Focus · Pressed"
-				description="primary / secondary / link / button の四系統で、 default / hover / pressed / focus の状態差を semantic token だけで読みます。secondary は border を持たず、塗りと反転で示します。"
-				variant="spread"
-			>
-				<InteractiveStates />
-				<ReactionPicker />
-			</SectionHeading>
+		// Issue #1266 (Proposal L) — the state specimens hang on the
+		// tool wall: controls pegged to pegboard, states read against
+		// the holes they are mounted on.
+		<PageSection
+			labelledBy="design-system-states"
+			separator
+			className={css({
+				backgroundColor: 'workshop.benchPale',
+				backgroundImage: workshopTextures.pegboard,
+				backgroundSize: '96px 96px',
+			})}
+		>
+			<WorkshopInk>
+				<SectionHeading
+					id="design-system-states"
+					eyebrow="05 — Interactive"
+					title="状態 / Default · Hover · Focus · Pressed"
+					description="primary / secondary / link / button の四系統で、 default / hover / pressed / focus の状態差を semantic token だけで読みます。secondary は border を持たず、塗りと反転で示します。"
+					variant="spread"
+				>
+					<InteractiveStates />
+					<ReactionPicker />
+				</SectionHeading>
+			</WorkshopInk>
 		</PageSection>
 	);
 }
 
 function StatusSection() {
 	return (
-		<PageSection labelledBy="design-system-status" separator>
-			<SectionHeading
-				id="design-system-status"
-				eyebrow="06 — Status"
-				title="識別子 / Status & category marks"
-				description="状態は形（StateMark）と語で示し、色では示しません。状態を示す色トークンはなく、印は見出しの墨（text.default）を継承します（Issue #887）。分類は design / code / writing / tool の 4 形と語で示し、色は 8px の印だけに載せます。"
-				variant="spread"
-			>
-				<StatusAccents />
-			</SectionHeading>
+		// Issue #1266 (Proposal L) — the status marks pin to the cork:
+		// identifiers are the things the shop tacks up, not floats.
+		<PageSection
+			labelledBy="design-system-status"
+			separator
+			className={css({
+				backgroundColor: 'workshop.cork',
+				backgroundImage: workshopTextures.cork,
+				backgroundSize: '140px 140px',
+			})}
+		>
+			<WorkshopInk>
+				<SectionHeading
+					id="design-system-status"
+					eyebrow="06 — Status"
+					title="識別子 / Status & category marks"
+					description="状態は形（StateMark）と語で示し、色では示しません。状態を示す色トークンはなく、印は見出しの墨（text.default）を継承します（Issue #887）。分類は design / code / writing / tool の 4 形と語で示し、色は 8px の印だけに載せます。"
+					variant="spread"
+				>
+					<StatusAccents />
+				</SectionHeading>
+			</WorkshopInk>
 		</PageSection>
 	);
 }

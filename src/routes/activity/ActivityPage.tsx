@@ -9,7 +9,7 @@ import { SectionHeading } from '../../editorial/primitives/SectionHeading';
 import { SkipLink } from '../../editorial/primitives/SkipLink';
 import { ARROW_FORWARD_PATH } from '../../editorial/primitives/material-symbol-paths';
 import { ledeSansLg, noteMonoSm, pageTitleFlush } from '../../editorial/primitives/shared-styles';
-import { Corkboard, WorkshopInk } from '../../editorial/workshop';
+import { Corkboard, PinnedArtifact, WorkshopInk } from '../../editorial/workshop';
 import { workshopTextures } from '../../editorial/workshop/textures';
 import { ActivityHighlightsView } from './Highlights';
 import { ActivityTimelineView } from './Timeline';
@@ -61,6 +61,7 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 			    workshop's logbook paper: graph grid under the entry. */}
 			<PageSection
 				rhythm="hero"
+				hero="statement"
 				labelledBy="activity-hero-title"
 				className={css({
 					backgroundColor: 'workshop.paper',
@@ -137,7 +138,13 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 							variant="default"
 						/>
 						<div className={css({ marginBlockStart: '10' })}>
-							<ActivityTimelineView timeline={model.timeline} />
+							{/* Issue #1266 (Proposal L) — the archive is the
+							    bench journal: the folded chronology is one
+							    bound record book clipped to the shelf,
+							    work orders inside. */}
+							<PinnedArtifact fastener="clip" tilt={-0.5} tone="paperShade">
+								<ActivityTimelineView timeline={model.timeline} />
+							</PinnedArtifact>
 						</div>
 					</WorkshopInk>
 				</PageSection>

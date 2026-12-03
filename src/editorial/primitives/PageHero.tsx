@@ -70,6 +70,12 @@ export interface PageHeroProps {
 	readonly aside?: ReactNode;
 	/** Extra content under the title block (chips, a status line). */
 	readonly children?: ReactNode;
+	/**
+	 * Extra classes on the hero `PageSection` — e.g. a workshop
+	 * material texture. The tone/ink contract is unchanged; the
+	 * class only paints the surface.
+	 */
+	readonly className?: string;
 }
 
 const asideLabelClassName = css({
@@ -90,9 +96,10 @@ export function PageHero({
 	asideLabel,
 	aside,
 	children,
+	className,
 }: PageHeroProps) {
 	return (
-		<PageSection rhythm="hero" hero="statement" labelledBy={labelledBy}>
+		<PageSection rhythm="hero" hero="statement" labelledBy={labelledBy} className={className}>
 			<Grid template="12" gap="6">
 				<GridItem span={{ base: 12, md: 12, lg: 7 }}>
 					<HeroCopy

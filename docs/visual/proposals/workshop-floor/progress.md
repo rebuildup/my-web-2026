@@ -302,3 +302,60 @@ mobile light、いずれも FIX）を受け、残存 3 欠陥を外科的に修�
     light `rgb(64,64,71)` / dark `rgb(185,185,192)`
     （= `mono.ink.secondary`）に変化。
   - mobile 390px: mid レイヤーの paddingBlockStart = 0px（不変）。
+
+## 本文深化ラウンド（テキスト主体面の workshop 化 + CL-14 宣言）
+
+ヒーロー以外がプレーンなテキスト面だった公開ルートを、bench → mat →
+paper → artifact の文法で一段深くした。新デバイスは
+`src/editorial/workshop/devices.tsx` に集約。
+
+- **新デバイス**: `PegField`（ペグボード穴面）/ `JobTicket`
+  （ミシン目付き作業指示書）/ `KeyCap`・`Faceplate`（キーボードの
+  機械面プレート）/ `StencilTag`（刻印タグ）/ `RuleStrip`
+  （メジャー目盛り）/ `MaterialSwatchRow`（材料見本列）。
+- **新マテリアル**: `workshopTextures.metalBrush`（ヘアライン入り
+  ブラシ金属、base/_dark）。
+- **/now**: named projects を mat 地の `JobTicket` に、observed
+  repos を `PegboardPanel` に載せ替え。
+- **/stack**: アトラス節に `StencilTag`「tool wall」ラベル。
+- **/design-system**: ヒーローに `MaterialSwatchRow`、Typography を
+  graph paper、Interactive を pegboard、Status を cork に。
+- **/about**: Identity を `PinnedArtifact`（clip）の maker's card、
+  Interests を graph paper、Skills を pegboard に。Interests は
+  `tone="sunken"` を外した — tone の `bg.subtle` と className の
+  `workshop.paper` が同一要素に `background-color` を二重宣言し、
+  勝者が stylesheet 順依存になるため。paper 面が同じ recessed
+  の読みを担い、`WorkshopInk` が muted ink の AA を担保。
+- **/keyboard**: ヒーローに `KeyCap` 散らし、レイアウト図を
+  `Faceplate`（ブラシ金属・角ネジ・銘板ラベル）に収めた。
+- **/contact**: ヒーローを benchPale の木目カウンター、
+  channels 節の境に `RuleStrip`、各 channel 行を `Pin` 付きの
+  オーダー伝票として再構成。
+- **/commission**: hero を woodPale カウンター、各節を
+  `WorkshopInk` + マテリアル面で深化。
+- **/projects/dotfiles**: hero に `StencilTag`「specimen —
+  crate 01」、provenance 節を `PinnedArtifact`（clip）、
+  RepoRootPanel に `Pin`。
+- **CL-14 hero protagonist 宣言**: contract が `statement` を
+  宣言する7ルート（home / about / tools / stack / activity /
+  now / keyboard）のカスタムヒーロー `PageSection` に
+  `hero="statement"` を付与 — `data-hero` 未出力で CL-14 が
+  fail していたのを解消。
+- **axe 修正**: /contact の channels 節はヒーローの木目へ
+  negative margin で潜り込むため、SectionHeading の muted eyebrow
+  が woodPale 上で 3.97:1（AA 未満）に。`SectionHeading` を
+  `WorkshopInk` でラップして `workshop.inkMuted` に再バインド。
+
+### 検証（本ラウンド）
+
+- `pnpm exec biome check src` ✅（712 files）
+- `pnpm run typecheck` ✅
+- `pnpm run build` ✅（vite + build-tools 15 + check-client-bundle）
+- `pnpm exec vitest run`（contact / activity / now / keyboard /
+  LinksPage 関連 15 files・130 tests）✅
+- `node scripts/collect-composition.mjs --base-url=:3023` +
+  `composition:lint` → **13 routes PASS, 0 failing**（tools に
+  CL-12 warning 1件・非ブロッキング）
+- axe spec（playwright, :3023）: /contact・/about PASS。
+  /activity・/portfolio/my-web-2026 の2件は manifest 宣言タイトルと
+  dev server のタイトル差（環境差・本変更と無関係）。

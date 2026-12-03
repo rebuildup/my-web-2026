@@ -16,7 +16,8 @@ import {
 	pageTitle,
 	vStackGap1,
 } from '../editorial/primitives/shared-styles';
-import { Shelf } from '../editorial/workshop';
+import { Pin, RuleStrip, Shelf, WorkshopInk } from '../editorial/workshop';
+import { workshopTextures } from '../editorial/workshop/textures';
 import { PURPOSE_LABEL_EN, PURPOSE_LABEL_JA } from './labels';
 import type { PublicContactChannel } from './public';
 
@@ -68,12 +69,22 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 			    below. The entry states the CONTRACT (verified-only,
 			    purpose-labelled) and the count; the rows below are the
 			    content itself. */}
-			<PageHero
-				labelledBy="contact-hero-title"
-				eyebrow="my-web-2026 · /contact"
-				title="Contact"
-				description={`現在 re-verified な連絡手段は ${channels.length} 件です。各 channel は用途別にラベル付けし、最終確認から時間が経過したものには要再検証の注記を付けています。掲載されていない手段(メール直送・フォームなど)は現在公開していません。`}
-			/>
+			{/* Issue #1266 (Proposal L) — the counter: reaching the
+			    workshop means leaning on the front counter, pale
+			    counter wood under the contract statement. */}
+			<WorkshopInk>
+				<PageHero
+					labelledBy="contact-hero-title"
+					eyebrow="my-web-2026 · /contact"
+					title="Contact"
+					description={`現在 re-verified な連絡手段は ${channels.length} 件です。各 channel は用途別にラベル付けし、最終確認から時間が経過したものには要再検証の注記を付けています。掲載されていない手段(メール直送・フォームなど)は現在公開していません。`}
+					className={css({
+						backgroundColor: 'workshop.benchPale',
+						backgroundImage: workshopTextures.woodPale,
+						backgroundSize: '240px 120px',
+					})}
+				/>
+			</WorkshopInk>
 			<main id="main">
 				{/* Issue #1266 vision review — the hero rhythm's deep
 				    bottom beat plus the body rhythm's top beat left a
@@ -97,19 +108,29 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 					    read as dust on the dark ground; the secondary
 					    ink step (`mono.ink.secondary`) is the quietest
 					    role that still clears comfortable contrast. */}
-					<SectionHeading
-						id="channels-heading"
-						eyebrow="01 — Channels"
-						title="現在利用可能な channel"
-						description={
-							<span className={css({ color: 'mono.ink.secondary' })}>
-								各 channel には用途を明示しています。掲載中の channel
-								は実在が確認されたものです。最終確認から時間が経過した channel
-								には要再検証の注記を付けています。
-							</span>
-						}
-						variant="default"
-					/>
+					{/* Issue #1266 (Proposal L) — the section pulls up
+					    under the hero's counter wood, so the heading's
+					    muted ink needs the workshop rebind to keep AA
+					    on the pale timber it now overlaps. */}
+					<WorkshopInk>
+						<SectionHeading
+							id="channels-heading"
+							eyebrow="01 — Channels"
+							title="現在利用可能な channel"
+							description={
+								<span className={css({ color: 'mono.ink.secondary' })}>
+									各 channel には用途を明示しています。掲載中の channel
+									は実在が確認されたものです。最終確認から時間が経過した channel
+									には要再検証の注記を付けています。
+								</span>
+							}
+							variant="default"
+						/>
+					</WorkshopInk>
+					{/* Issue #1266 — the counter edge: a measuring-tape
+					    rule marks where the hero's wood ends and the
+					    service shelf begins. */}
+					<RuleStrip className={css({ marginBlockStart: '6' })} />
 					{empty ? (
 						<EmptyState unverifiable={unverifiableCount > 0} />
 					) : (
@@ -195,7 +216,18 @@ function ChannelRow({ channel }: { channel: PublicContactChannel }) {
 						'検証日が未来です / verification date is in the future'
 					: `${days} 日前に検証 / verified ${days} day${days === 1 ? '' : 's'} ago`;
 	return (
-		<Split as="li" rowGap="2" separated data-channel-id={channel.id}>
+		// Issue #1266 (Proposal L) — each channel is an order slip on
+		// the counter: pinned at the corner, not just listed. A pin,
+		// not tape — a corner strip would overhang the full-width row
+		// and break the no-horizontal-scroll contract.
+		<Split
+			as="li"
+			rowGap="2"
+			separated
+			data-channel-id={channel.id}
+			className={css({ position: 'relative', paddingInlineStart: '7' })}
+		>
+			<Pin color="red" />
 			{/* the index row's anchor target — the link lives in the entry
 			    column, the destination lives here */}
 			<span id={`contact-channel-${channel.id}`} className="sr-only" />

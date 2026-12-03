@@ -12,6 +12,7 @@ import { StateMark } from '../../editorial/primitives/StateMark';
 import { TextLink } from '../../editorial/primitives/TextLink';
 import { focusRing, vStackGap2 } from '../../editorial/primitives/shared-styles';
 import { ScrollRegion } from '../../editorial/table-code';
+import { Faceplate, KeyCap } from '../../editorial/workshop';
 import { workshopTextures } from '../../editorial/workshop/textures';
 import { formatDate, layerLabel, shortRef } from '../format';
 import { KEYBOARD_DEFAULT_LAYER } from '../types';
@@ -475,6 +476,7 @@ function KeyboardHero({
 		// graph paper under the diagram hero.
 		<PageSection
 			rhythm="hero"
+			hero="statement"
 			labelledBy={`${baseId}-title`}
 			className={css({
 				backgroundColor: 'workshop.paper',
@@ -497,6 +499,25 @@ function KeyboardHero({
 					<Badge tone="neutral">大西配列 + QWERTY</Badge>
 					<Badge tone="neutral">macOS: hidutil + Kanata</Badge>
 					<Badge tone="neutral">Windows: Kanata</Badge>
+				</div>
+				{/* Issue #1266 (Proposal L) — the hero is the machine
+				    face: a scatter of real key caps dressing the drafting
+				    sheet, the same caps the faceplate below is built
+				    from. Decorative only — the diagram stays the
+				    protagonist. */}
+				<div
+					aria-hidden="true"
+					className={css({
+						display: 'flex',
+						flexWrap: 'wrap',
+						gap: '2',
+						marginBlockStart: '4',
+					})}
+				>
+					<KeyCap decorative>esc</KeyCap>
+					<KeyCap decorative>tab</KeyCap>
+					<KeyCap decorative>space</KeyCap>
+					<KeyCap decorative>shift</KeyCap>
 				</div>
 			</div>
 			{/* The poster: the default platform + base layer drawn at full
@@ -713,24 +734,35 @@ function KeyboardPageReady({
 										aria-labelledby={`${baseId}-layer-${platform.id}-${activeLayer.id}`}
 										className={css({ marginBlockStart: '5' })}
 									>
-										<div className={diagramGridStyle}>
-											<div>
-												<p className={captionStyle}>{layerCaption(platform, activeLayer)}</p>
-												<div className={css({ marginBlockStart: '3' })}>
-													<KeyboardDiagram
-														platform={platform}
-														layer={activeLayer}
-														selectedIndex={selectedIndex}
-														onSelect={setSelectedIndex}
-													/>
+										{/* Issue #1266 (Proposal L) — the layout is
+										    the machine face: the diagram and its key
+										    detail sit machined into a brushed-metal
+										    faceplate, screwed at the corners, the
+										    active platform/layer engraved on the
+										    label strip. */}
+										<Faceplate
+											label={`${platform.label} — ${layerLabel(activeLayer.id)}`}
+											className={css({ marginBlockStart: '3' })}
+										>
+											<div className={diagramGridStyle}>
+												<div>
+													<p className={captionStyle}>{layerCaption(platform, activeLayer)}</p>
+													<div className={css({ marginBlockStart: '3' })}>
+														<KeyboardDiagram
+															platform={platform}
+															layer={activeLayer}
+															selectedIndex={selectedIndex}
+															onSelect={setSelectedIndex}
+														/>
+													</div>
 												</div>
+												<KeyDetail
+													platform={platform}
+													layer={activeLayer}
+													selectedIndex={selectedIndex}
+												/>
 											</div>
-											<KeyDetail
-												platform={platform}
-												layer={activeLayer}
-												selectedIndex={selectedIndex}
-											/>
-										</div>
+										</Faceplate>
 									</div>
 								</div>
 							)}

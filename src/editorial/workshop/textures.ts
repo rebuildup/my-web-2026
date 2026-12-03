@@ -84,6 +84,20 @@ const corkSvg = (base: string, fleck: string, dark: string) => `
 </svg>`;
 
 /**
+ * Brushed metal — the machined surface of tags, clips and faceplates.
+ * Fine horizontal streaks over the stock colour, the way a brushed
+ * aluminium offcut looks under the bench lamp.
+ */
+const metalBrushSvg = (base: string, streak: string, shine: string) => `
+<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'>
+  <rect width='120' height='120' fill='${base}'/>
+  ${Array.from({ length: 14 }, (_, i) => {
+		const y = i * 9 + 3;
+		return `<path d='M0 ${y} H120' stroke='${streak}' stroke-width='0.7' opacity='0.4'/><path d='M0 ${y + 3} H120' stroke='${shine}' stroke-width='0.5' opacity='0.3'/>`;
+	}).join('')}
+</svg>`;
+
+/**
  * Graph paper — the notebook grid for notes and memos.
  */
 const graphSvg = (line: string, major: string) => `
@@ -128,5 +142,10 @@ export const workshopTextures = {
 	graph: {
 		base: svgUri(graphSvg('#d8cdb2', '#b7a988')),
 		_dark: svgUri(graphSvg('#3d362a', '#554a38')),
+	},
+	/** Brushed metal — engraved tags, binder stock, faceplates. */
+	metalBrush: {
+		base: svgUri(metalBrushSvg('#a9b0b7', '#8b929a', '#c3c9cf')),
+		_dark: svgUri(metalBrushSvg('#565c63', '#454b52', '#6e747c')),
 	},
 } as const satisfies Record<string, WorkshopTexture>;

@@ -294,7 +294,13 @@ function BenchWorksRail({ works }: { works: readonly HomeHeroWork[] }) {
 
 export function Hero({ works }: { works?: readonly HomeHeroWork[] }) {
 	return (
-		<PageSection labelledBy="hero-title" rhythm="hero" name="hero" testId="home-hero">
+		<PageSection
+			labelledBy="hero-title"
+			rhythm="hero"
+			hero="statement"
+			name="hero"
+			testId="home-hero"
+		>
 			<WorkshopStage testId="home-hero-stage" style={WORKSHOP_INK_REBINDS}>
 				{/* The bench surface — wood floor under everything. */}
 				<BenchSurface />

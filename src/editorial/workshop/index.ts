@@ -1,4 +1,21 @@
 export { PinnedArtifact, Polaroid, NoteCard } from './artifact';
+export {
+	Faceplate,
+	JobTicket,
+	KeyCap,
+	MaterialSwatchRow,
+	PegField,
+	RuleStrip,
+	StencilTag,
+} from './devices';
+export type {
+	FaceplateProps,
+	JobTicketProps,
+	KeyCapProps,
+	PegFieldProps,
+	RuleStripProps,
+	StencilTagProps,
+} from './devices';
 export type {
 	ArtifactFastener,
 	NoteCardProps,

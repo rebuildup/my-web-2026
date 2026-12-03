@@ -9,6 +9,8 @@ import { PageSection } from '../editorial/primitives/PageSection';
 import { SectionHeading } from '../editorial/primitives/SectionHeading';
 import { TextLink } from '../editorial/primitives/TextLink';
 import { ARROW_FORWARD_PATH } from '../editorial/primitives/material-symbol-paths';
+import { JobTicket, PegboardPanel, WorkshopInk } from '../editorial/workshop';
+import { workshopTextures } from '../editorial/workshop/textures';
 import { GITHUB_PROJECT_ID_PREFIX } from '../home/activity/snapshot';
 import { CurrentProjects, currentProjectsSummary } from '../home/current/CurrentProjects';
 import type { CurrentProjectRecord } from '../home/current/types';
@@ -134,23 +136,40 @@ function NowRoute() {
 				focusDescription="オーナーが重点度「主軸」「並行」と記録したプロジェクトです。case study が公開されているものは表紙を証拠として添え、ないものは文字だけで置きます。"
 			/>
 			<main id="main">
-				<PageSection labelledBy="now-named-heading" name="now" testId="now-named-section">
-					<SectionHeading
-						id="now-named-heading"
-						eyebrow="01 — Named projects"
-						title="名付けたプロジェクト"
-						description="オーナーが名付けて記録している継続中のプロジェクトの全件です。開始日・最終更新・注力度は手書きまたは git の記録から読み、値ごとに出所を添えます。"
-						variant="default"
-					/>
-					<div className={sectionBodyClassName}>
-						<CurrentProjects
-							projects={named}
-							today={today}
-							variant="page"
-							groupHeadingLevel="h3"
-							listTestId="now-named-projects-list"
+				<PageSection
+					labelledBy="now-named-heading"
+					name="now"
+					testId="now-named-section"
+					className={css({
+						backgroundColor: 'workshop.mat',
+						backgroundImage: workshopTextures.mat,
+						backgroundSize: '48px 48px',
+					})}
+				>
+					<WorkshopInk>
+						<SectionHeading
+							id="now-named-heading"
+							eyebrow="01 — Named projects"
+							title="名付けたプロジェクト"
+							description="オーナーが名付けて記録している継続中のプロジェクトの全件です。開始日・最終更新・注力度は手書きまたは git の記録から読み、値ごとに出所を添えます。"
+							variant="default"
 						/>
-					</div>
+						<div className={sectionBodyClassName}>
+							{/* Issue #1266 (Proposal L) — the named projects are
+							    the shop's open job tickets: one perforated
+							    work-order slip clipped to the mat, grouped by
+							    weight level inside. */}
+							<JobTicket tilt={-0.6} tone="paper">
+								<CurrentProjects
+									projects={named}
+									today={today}
+									variant="page"
+									groupHeadingLevel="h3"
+									listTestId="now-named-projects-list"
+								/>
+							</JobTicket>
+						</div>
+					</WorkshopInk>
 				</PageSection>
 				<PageSection
 					labelledBy="now-observed-heading"
@@ -166,19 +185,26 @@ function NowRoute() {
 						variant="default"
 					/>
 					<div className={sectionBodyClassName}>
-						<CurrentProjects
-							projects={observed}
-							today={today}
-							variant="page"
-							groupHeadingLevel="h3"
-							listTestId="now-observed-projects-list"
-						/>
-						<div className={observedFooterClassName}>
-							<TextLink href="/activity" data-testid="now-activity-link">
-								<span>活動タイムラインですべての記録を読む</span>
-								<MaterialSymbol d={ARROW_FORWARD_PATH} size={16} />
-							</TextLink>
-						</div>
+						{/* Issue #1266 (Proposal L) — the GitHub-observed
+						    half hangs on the pegboard: the measured
+						    repositories are the instruments racked on the
+						    tool wall, each row labelled by the loader's
+						    own projection. */}
+						<PegboardPanel>
+							<CurrentProjects
+								projects={observed}
+								today={today}
+								variant="page"
+								groupHeadingLevel="h3"
+								listTestId="now-observed-projects-list"
+							/>
+							<div className={observedFooterClassName}>
+								<TextLink href="/activity" data-testid="now-activity-link">
+									<span>活動タイムラインですべての記録を読む</span>
+									<MaterialSymbol d={ARROW_FORWARD_PATH} size={16} />
+								</TextLink>
+							</div>
+						</PegboardPanel>
 					</div>
 				</PageSection>
 				{/* Issue #1297 — the closing band: the enumeration ends with

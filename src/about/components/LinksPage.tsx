@@ -22,7 +22,8 @@ import {
 	pageTitle,
 	vStackGap1,
 } from '../../editorial/primitives/shared-styles';
-import { Corkboard } from '../../editorial/workshop';
+import { Corkboard, Pin, WorkshopInk } from '../../editorial/workshop';
+import { workshopTextures } from '../../editorial/workshop/textures';
 import { ABOUT_LINK_GROUPS, type AboutLink, type AboutLinkGroup } from '../links';
 
 /**
@@ -74,14 +75,24 @@ export function LinksPage({ groups }: LinksPageProps) {
 			{/* Issue #1163 — the right column carries the directory's own
 			    groups with their counts, so the reader knows how the list
 			    is divided before scrolling it. */}
-			<PageHero
-				labelledBy="links-hero-title"
-				eyebrow="my-web-2026 · /links"
-				title="リンク集 / Links"
-				description="公開している外部アカウントとサイト内ページの一覧です。連絡先は /contact に掲載している verified channel を参照してください。"
-				asideLabel="Groups"
-				aside={<LinksIndex groups={visibleGroups} />}
-			/>
+			{/* Issue #1266 (Proposal L) — the supplier catalogue hangs
+			    on the pegboard: the entry is the wall the reference
+			    sheets are pegged to, the group index its own label rail. */}
+			<WorkshopInk>
+				<PageHero
+					labelledBy="links-hero-title"
+					eyebrow="my-web-2026 · /links"
+					title="リンク集 / Links"
+					description="公開している外部アカウントとサイト内ページの一覧です。連絡先は /contact に掲載している verified channel を参照してください。"
+					asideLabel="Groups"
+					aside={<LinksIndex groups={visibleGroups} />}
+					className={css({
+						backgroundColor: 'workshop.benchPale',
+						backgroundImage: workshopTextures.pegboard,
+						backgroundSize: '96px 96px',
+					})}
+				/>
+			</WorkshopInk>
 			<main id="main">
 				{visibleGroups.length === 0 ? (
 					<LinksEmptyState />
@@ -202,7 +213,16 @@ function LinkGroupSection({ group, index }: { group: AboutLinkGroup; index: numb
 function LinkRow({ link }: { link: AboutLink }) {
 	const host = link.external ? linkHost(link.url) : null;
 	return (
-		<Split as="li" rowGap="2" separated>
+		// Issue #1266 (Proposal L) — each reference sheet is pegged:
+		// the row carries its own push pin and the gutter keeps the
+		// pin clear of the title column.
+		<Split
+			as="li"
+			rowGap="2"
+			separated
+			className={css({ position: 'relative', paddingInlineStart: '7' })}
+		>
+			<Pin color="red" />
 			<div className={css(vStackGap1)}>
 				<span
 					lang="ja"

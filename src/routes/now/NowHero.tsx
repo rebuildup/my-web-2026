@@ -134,6 +134,7 @@ export function NowHero({
 	return (
 		<PageSection
 			rhythm="hero"
+			hero="statement"
 			labelledBy="now-hero-title"
 			className={css({
 				backgroundColor: 'workshop.mat',

@@ -571,6 +571,7 @@ function ToolsIndexRoute() {
 			    appear here — its card below still does. */}
 			<PageSection
 				rhythm="hero"
+				hero="statement"
 				labelledBy="tools-hero-title"
 				// Issue #1266 (Proposal L) — the toolbox wall: the
 				// catalogue's front page is the pegboard the tools

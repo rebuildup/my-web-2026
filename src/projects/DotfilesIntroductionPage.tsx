@@ -18,6 +18,7 @@ import {
 	sizeDisplay,
 } from '../editorial/primitives/shared-styles';
 import { ScrollRegion } from '../editorial/table-code';
+import { Pin, PinnedArtifact, StencilTag } from '../editorial/workshop';
 import { workshopTextures } from '../editorial/workshop/textures';
 import { RichText } from './RichText';
 import type {
@@ -198,6 +199,11 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 										</p>
 									</div>
 									<Cluster gap="2">
+										{/* Issue #1266 (Proposal L) — the crate's
+										    stamped label: this introduction is an
+										    archived specimen, not a live case
+										    study. */}
+										<StencilTag>specimen — crate 01</StencilTag>
 										<Badge>user-level config</Badge>
 										<Badge>agent wiring</Badge>
 										<Badge>runtime secrets</Badge>
@@ -723,66 +729,76 @@ function ProvenanceSection({ view }: { readonly view: ProjectIntroductionView })
 				title="このページについて"
 				description="内容は公開 README から生成した snapshot です。表示のたびに上流へ問い合わせることはありません。"
 			/>
-			{snapshot ? (
-				<dl
-					className={css({
-						display: 'grid',
-						gridTemplateColumns: { base: '1fr', lg: 'minmax(0, 3fr) minmax(0, 9fr)' },
-						rowGap: '4',
-						columnGap: '6',
-						margin: '0',
-						fontFamily: 'sans',
-						fontSize: 'sm',
-					})}
-				>
-					<dt className={css({ color: 'text.muted' })}>README commit</dt>
-					<dd className={css({ margin: '0', color: 'text.default' })}>
-						<TextLink
-							href={commitUrl(snapshot.source)}
-							target="_blank"
-							rel="noopener noreferrer"
-							className={css({ fontFamily: 'mono' })}
-						>
-							{snapshot.source.commitSha}
-						</TextLink>
-					</dd>
-					<dt className={css({ color: 'text.muted' })}>README</dt>
-					<dd className={css({ margin: '0' })}>
-						<TextLink href={snapshot.source.readmeUrl} target="_blank" rel="noopener noreferrer">
-							{snapshot.source.readmePath} @ {snapshot.source.commitSha.slice(0, 7)}
-						</TextLink>
-					</dd>
-					<dt className={css({ color: 'text.muted' })}>README blob</dt>
-					<dd
+			{/* Issue #1266 (Proposal L) — the provenance record is the
+			    crate's packing list: one clipped manifest sheet, the
+			    commit hashes and dates as the crate's contents label. */}
+			<PinnedArtifact
+				fastener="clip"
+				tilt={-0.6}
+				tone="paper"
+				className={css({ marginBlockStart: '8' })}
+			>
+				{snapshot ? (
+					<dl
 						className={css({
+							display: 'grid',
+							gridTemplateColumns: { base: '1fr', lg: 'minmax(0, 3fr) minmax(0, 9fr)' },
+							rowGap: '4',
+							columnGap: '6',
 							margin: '0',
-							fontFamily: 'mono',
-							overflowWrap: 'anywhere',
+							fontFamily: 'sans',
+							fontSize: 'sm',
 						})}
 					>
-						{snapshot.source.readmeBlobSha}
-					</dd>
-					<dt className={css({ color: 'text.muted' })}>commit date</dt>
-					<dd className={css({ margin: '0' })}>{formatDate(snapshot.source.committedAt)}</dd>
-					<dt className={css({ color: 'text.muted' })}>last verified</dt>
-					<dd className={css({ margin: '0' })}>{formatDate(snapshot.verifiedAt)}</dd>
-					<dt className={css({ color: 'text.muted' })}>snapshot applied</dt>
-					<dd className={css({ margin: '0' })}>{formatDate(snapshot.appliedAt)}</dd>
-					<dt className={css({ color: 'text.muted' })}>availability</dt>
-					<dd className={css({ margin: '0' })}>
-						{snapshot.availability === 'public' ? 'public' : availabilityLabel(view.reason)}
-					</dd>
-				</dl>
-			) : (
-				<p className={bodyTextClassName}>
-					snapshot の来歴を表示できません。上流リポジトリの README を直接確認してください。
+						<dt className={css({ color: 'text.muted' })}>README commit</dt>
+						<dd className={css({ margin: '0', color: 'text.default' })}>
+							<TextLink
+								href={commitUrl(snapshot.source)}
+								target="_blank"
+								rel="noopener noreferrer"
+								className={css({ fontFamily: 'mono' })}
+							>
+								{snapshot.source.commitSha}
+							</TextLink>
+						</dd>
+						<dt className={css({ color: 'text.muted' })}>README</dt>
+						<dd className={css({ margin: '0' })}>
+							<TextLink href={snapshot.source.readmeUrl} target="_blank" rel="noopener noreferrer">
+								{snapshot.source.readmePath} @ {snapshot.source.commitSha.slice(0, 7)}
+							</TextLink>
+						</dd>
+						<dt className={css({ color: 'text.muted' })}>README blob</dt>
+						<dd
+							className={css({
+								margin: '0',
+								fontFamily: 'mono',
+								overflowWrap: 'anywhere',
+							})}
+						>
+							{snapshot.source.readmeBlobSha}
+						</dd>
+						<dt className={css({ color: 'text.muted' })}>commit date</dt>
+						<dd className={css({ margin: '0' })}>{formatDate(snapshot.source.committedAt)}</dd>
+						<dt className={css({ color: 'text.muted' })}>last verified</dt>
+						<dd className={css({ margin: '0' })}>{formatDate(snapshot.verifiedAt)}</dd>
+						<dt className={css({ color: 'text.muted' })}>snapshot applied</dt>
+						<dd className={css({ margin: '0' })}>{formatDate(snapshot.appliedAt)}</dd>
+						<dt className={css({ color: 'text.muted' })}>availability</dt>
+						<dd className={css({ margin: '0' })}>
+							{snapshot.availability === 'public' ? 'public' : availabilityLabel(view.reason)}
+						</dd>
+					</dl>
+				) : (
+					<p className={bodyTextClassName}>
+						snapshot の来歴を表示できません。上流リポジトリの README を直接確認してください。
+					</p>
+				)}
+				<p className={sourceNoteClassName} style={{ marginBlockStart: '24px' }}>
+					同期は公開 README・リポジトリ metadata・既定ブランチの commit の 3
+					読み取りだけを行い、内容が変わったとき、または週次の再確認が必要なときだけ snapshot
+					を更新します。
 				</p>
-			)}
-			<p className={sourceNoteClassName} style={{ marginBlockStart: '24px' }}>
-				同期は公開 README・リポジトリ metadata・既定ブランチの commit の 3
-				読み取りだけを行い、内容が変わったとき、または週次の再確認が必要なときだけ snapshot
-				を更新します。
-			</p>
+			</PinnedArtifact>
 		</PageSection>
 	);
 }
@@ -871,8 +887,14 @@ function RepoRootPanel({
 			variant="surface"
 			padding="6"
 			radius="lg"
-			className={css({ margin: '0', width: '100%' })}
+			className={css({ margin: '0', width: '100%', position: 'relative' })}
 		>
+			{/* Issue #1266 (Proposal L) — the crate's contents label is
+			    pinned to the lid: the root listing is the specimen's
+			    packing manifest. A pin, not tape — a corner strip would
+			    overhang the panel and break the no-horizontal-scroll
+			    contract at phone width. */}
+			<Pin color="red" />
 			<figcaption
 				className={css({
 					fontFamily: 'mono',

@@ -25,7 +25,8 @@ import {
 	sizeTitle,
 	spaceSection,
 } from '../../editorial/primitives/shared-styles';
-import { Corkboard } from '../../editorial/workshop';
+import { Corkboard, PinnedArtifact, WorkshopInk } from '../../editorial/workshop';
+import { workshopTextures } from '../../editorial/workshop/textures';
 import type { PortfolioProject } from '../../portfolio/schema';
 import type { CareerEntry } from '../career';
 import type { SkillEntry } from '../skills';
@@ -174,27 +175,33 @@ function IdentitySection({ identity }: { identity: AboutPageData['identity'] }) 
 				description="学校・制作・開発の surface が分かれても、一人の人物から自然に生えているように。"
 				variant="spread"
 			>
-				<dl
-					className={css({
-						margin: '0',
-						display: 'grid',
-						gridTemplateColumns: 'auto 1fr',
-						columnGap: '6',
-						rowGap: '3',
-						fontFamily: 'sans',
-						fontSize: 'md',
-						color: 'text.default',
-					})}
-				>
-					{rows.map((row) => (
-						<Fragment key={row.label}>
-							<dt className={css(eyebrowMonoXs)}>{row.label}</dt>
-							<dd lang="ja" className={css({ margin: '0' })}>
-								{row.value}
-							</dd>
-						</Fragment>
-					))}
-				</dl>
+				{/* Issue #1266 (Proposal L) — the maker's card: the
+				    identity record is the bench portrait's ID plate,
+				    clipped to the section like a tool's registration
+				    card. */}
+				<PinnedArtifact fastener="clip" tilt={-0.7} tone="paper">
+					<dl
+						className={css({
+							margin: '0',
+							display: 'grid',
+							gridTemplateColumns: 'auto 1fr',
+							columnGap: '6',
+							rowGap: '3',
+							fontFamily: 'sans',
+							fontSize: 'md',
+							color: 'text.default',
+						})}
+					>
+						{rows.map((row) => (
+							<Fragment key={row.label}>
+								<dt className={css(eyebrowMonoXs)}>{row.label}</dt>
+								<dd lang="ja" className={css({ margin: '0' })}>
+									{row.value}
+								</dd>
+							</Fragment>
+						))}
+					</dl>
+				</PinnedArtifact>
 			</SectionHeading>
 		</PageSection>
 	);
@@ -217,68 +224,87 @@ function InterestsSection({ interests }: { interests: AboutPageData['interests']
 		   `raised`, not `inverse`: the neutral Badge inside it (the
 		   「Active」/「Parked」 labels) has no ink pair that survives
 		   the inverse plate — light label on a light pill — so the
-		   page turns with the monochrome ladder instead. */
-		<PageSection labelledBy="about-section-interests" separator tone="sunken">
-			<SectionHeading
-				id="about-section-interests"
-				eyebrow="02 — Interests"
-				title="興味 / Throughlines"
-				description="バラバラに見える活動が同じ人物から出てくる理由。プロジェクトを貫く throughline。"
-				variant="spread"
-			>
-				<Stack as="ol" gap="10" className={listResetClassName}>
-					{interests.map((interest, index) => (
-						<li
-							key={interest.title}
-							className={css({
-								display: 'flex',
-								flexDirection: 'column',
-								gap: '2',
-								borderBlockStartWidth: '1px',
-								borderBlockStartStyle: 'solid',
-								borderBlockStartColor: 'border.subtle',
-								paddingBlockStart: '4',
-							})}
-						>
-							<header
+		   page turns with the monochrome ladder instead.
+		   Issue #1266 (Proposal L) — the thinking band is now the
+		   maker's notebook: graph stock (`workshop.paper`) instead of
+		   the flat `sunken` step. The tone prop is dropped rather
+		   than overridden — two `background-color` declarations on
+		   one element would make the winner a stylesheet-order
+		   accident; the paper surface carries the same recessed
+		   read and `WorkshopInk` below keeps muted ink at AA. */
+		<PageSection
+			labelledBy="about-section-interests"
+			separator
+			className={css({
+				backgroundColor: 'workshop.paper',
+				backgroundImage: workshopTextures.graph,
+				backgroundSize: '24px 24px',
+			})}
+		>
+			{/* Issue #1266 (Proposal L) — the throughlines are the
+			    maker's notebook: graph stock under the thinking. */}
+			<WorkshopInk>
+				<SectionHeading
+					id="about-section-interests"
+					eyebrow="02 — Interests"
+					title="興味 / Throughlines"
+					description="バラバラに見える活動が同じ人物から出てくる理由。プロジェクトを貫く throughline。"
+					variant="spread"
+				>
+					<Stack as="ol" gap="10" className={listResetClassName}>
+						{interests.map((interest, index) => (
+							<li
+								key={interest.title}
 								className={css({
 									display: 'flex',
-									alignItems: 'baseline',
-									gap: '3',
+									flexDirection: 'column',
+									gap: '2',
+									borderBlockStartWidth: '1px',
+									borderBlockStartStyle: 'solid',
+									borderBlockStartColor: 'border.subtle',
+									paddingBlockStart: '4',
 								})}
 							>
-								<span aria-hidden="true" className={css(eyebrowMonoXsLoose)}>
-									{String(index + 1).padStart(2, '0')}
-								</span>
-								<h3
+								<header
 									className={css({
-										margin: '0',
-										fontFamily: 'heading',
-										fontSize: 'lg',
-										fontWeight: '700',
-										color: 'text.default',
-										letterSpacing: '-0.01em',
+										display: 'flex',
+										alignItems: 'baseline',
+										gap: '3',
 									})}
 								>
-									{interest.title}
-								</h3>
-							</header>
-							<p
-								lang="ja"
-								className={css({
-									margin: '0',
-									fontFamily: 'sans',
-									fontSize: 'md',
-									lineHeight: '1.6',
-									color: 'text.default',
-								})}
-							>
-								{interest.description}
-							</p>
-						</li>
-					))}
-				</Stack>
-			</SectionHeading>
+									<span aria-hidden="true" className={css(eyebrowMonoXsLoose)}>
+										{String(index + 1).padStart(2, '0')}
+									</span>
+									<h3
+										className={css({
+											margin: '0',
+											fontFamily: 'heading',
+											fontSize: 'lg',
+											fontWeight: '700',
+											color: 'text.default',
+											letterSpacing: '-0.01em',
+										})}
+									>
+										{interest.title}
+									</h3>
+								</header>
+								<p
+									lang="ja"
+									className={css({
+										margin: '0',
+										fontFamily: 'sans',
+										fontSize: 'md',
+										lineHeight: '1.6',
+										color: 'text.default',
+									})}
+								>
+									{interest.description}
+								</p>
+							</li>
+						))}
+					</Stack>
+				</SectionHeading>
+			</WorkshopInk>
 		</PageSection>
 	);
 }
@@ -289,16 +315,28 @@ function InterestsSection({ interests }: { interests: AboutPageData['interests']
 
 function SkillsSection({ skills }: { skills: readonly SkillEntry[] }) {
 	return (
-		<PageSection labelledBy="about-section-skills" separator>
-			<SectionHeading
-				id="about-section-skills"
-				eyebrow="03 — Skills"
-				title="技術 / Skills"
-				description="制作記録で裏付けられた技術だけを掲載。習熟度の数値化はしません。"
-				variant="spread"
-			>
-				<SkillsList skills={skills} />
-			</SectionHeading>
+		// Issue #1266 (Proposal L) — the toolchain hangs on the shop's
+		// own pegboard: skills are the instruments racked by the bench.
+		<PageSection
+			labelledBy="about-section-skills"
+			separator
+			className={css({
+				backgroundColor: 'workshop.benchPale',
+				backgroundImage: workshopTextures.pegboard,
+				backgroundSize: '96px 96px',
+			})}
+		>
+			<WorkshopInk>
+				<SectionHeading
+					id="about-section-skills"
+					eyebrow="03 — Skills"
+					title="技術 / Skills"
+					description="制作記録で裏付けられた技術だけを掲載。習熟度の数値化はしません。"
+					variant="spread"
+				>
+					<SkillsList skills={skills} />
+				</SectionHeading>
+			</WorkshopInk>
 		</PageSection>
 	);
 }

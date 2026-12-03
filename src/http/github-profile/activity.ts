@@ -1,5 +1,6 @@
 import { GitHubActivitySnapshotBody } from '../activity/schema';
 import { COLORS, FONT, escapeXml, panelChrome, panelFooter, truncate, wrapText } from './card';
+import { formatJst, formatJstCompact, jstRangeLabel } from './jst';
 
 /**
  * GitHub activity card — `GET /api/v1/github-profile/activity`
@@ -26,65 +27,7 @@ import { COLORS, FONT, escapeXml, panelChrome, panelFooter, truncate, wrapText }
 export const ACTIVITY_WIDTH = 840;
 export const ACTIVITY_HEIGHT = 480;
 
-const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
-
-/** Render an instant's calendar fields in JST (UTC+9 fixed offset). */
-function jstParts(iso: string | number): {
-	year: number;
-	month: number;
-	day: number;
-	hour: number;
-	minute: number;
-} | null {
-	const ms = typeof iso === 'number' ? iso : Date.parse(iso);
-	if (Number.isNaN(ms)) return null;
-	const shifted = new Date(ms + JST_OFFSET_MS);
-	return {
-		year: shifted.getUTCFullYear(),
-		month: shifted.getUTCMonth() + 1,
-		day: shifted.getUTCDate(),
-		hour: shifted.getUTCHours(),
-		minute: shifted.getUTCMinutes(),
-	};
-}
-
-function pad2(n: number): string {
-	return n < 10 ? `0${n}` : String(n);
-}
-
-/** `Nov 22, 2026 · 15:11 JST` style stamp for a feed item. */
-export function formatJst(iso: string): string {
-	const parts = jstParts(iso);
-	if (!parts) return iso;
-	const month = new Date(Date.UTC(parts.year, parts.month - 1, parts.day)).toLocaleString('en-US', {
-		month: 'short',
-		timeZone: 'UTC',
-	});
-	return `${month} ${parts.day}, ${parts.year} · ${pad2(parts.hour)}:${pad2(parts.minute)} JST`;
-}
-
-/** `Nov 24 · 16:37 JST` — row-level stamp; the panel header carries the year. */
-function formatJstCompact(iso: string): string {
-	const parts = jstParts(iso);
-	if (!parts) return iso;
-	const month = new Date(Date.UTC(parts.year, parts.month - 1, parts.day)).toLocaleString('en-US', {
-		month: 'short',
-		timeZone: 'UTC',
-	});
-	return `${month} ${parts.day} · ${pad2(parts.hour)}:${pad2(parts.minute)} JST`;
-}
-
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-function jstRangeLabel(fromIso: string, toIso: string): string {
-	const from = jstParts(fromIso);
-	const to = jstParts(toIso);
-	if (!from || !to) return '';
-	const fromLabel = `${MONTHS[from.month - 1]} ${from.day}`;
-	const toLabel = `${MONTHS[to.month - 1]} ${to.day}, ${to.year}`;
-	return fromLabel === toLabel ? toLabel : `${fromLabel} – ${toLabel} · JST`;
-}
 
 interface RepoRow {
 	name: string;

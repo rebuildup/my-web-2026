@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { GITHUB_PROFILE_RENDER_CONTRACT } from './render-contract';
 import {
 	RENDERED_PREFIX,
 	readRenderedSurface,
@@ -12,8 +13,13 @@ import {
  * Ingest-time rendered store contract (Issue #1331): deterministic
  * keys, stored-bytes hit path, `fresh-until` honesty expiry, miss →
  * live-render fallback, and failure isolation (a render/put failure
- * never fails the ingest and never throws).
+ * never fails the ingest and never throws). Issue #1451 adds the
+ * render-contract half: stored bytes must carry the CURRENT
+ * `data-render-contract` generation or they read as a miss.
  */
+
+const CONTRACT_SVG = (body: string) =>
+	`<svg data-render-contract="${GITHUB_PROFILE_RENDER_CONTRACT}">${body}</svg>`;
 
 const USER_ID = '123456789012345678';
 
@@ -207,6 +213,9 @@ describe('refreshRenderedSurfaces', () => {
 		const vitals = objects.get(`${RENDERED_PREFIX}vitals/dark-desktop.svg`);
 		expect(vitals?.svg).toContain('4,211');
 		expect(vitals?.httpMetadata?.contentType).toBe('image/svg+xml; charset=utf-8');
+		// Issue #1451: every stored object carries the current
+		// render-contract generation.
+		expect(vitals?.svg).toContain(`data-render-contract="${GITHUB_PROFILE_RENDER_CONTRACT}"`);
 	});
 
 	it('renders identity + presence with a fresh-until honesty boundary', async () => {
@@ -299,10 +308,10 @@ describe('readRenderedSurface', () => {
 	it('returns stored bytes on a hit', async () => {
 		const { bucket, objects } = fakeBucket();
 		objects.set(`${RENDERED_PREFIX}vitals/dark-desktop.svg`, {
-			svg: '<svg>stored</svg>',
+			svg: CONTRACT_SVG('stored'),
 		});
 		const svg = await readRenderedSurface(bucket, 'vitals', { theme: 'dark', mobile: false });
-		expect(svg).toBe('<svg>stored</svg>');
+		expect(svg).toBe(CONTRACT_SVG('stored'));
 	});
 
 	it('misses on absent object, absent binding, and expired fresh-until', async () => {
@@ -318,19 +327,40 @@ describe('readRenderedSurface', () => {
 		).toBeNull();
 
 		objects.set(`${RENDERED_PREFIX}presence/default.svg`, {
-			svg: '<svg>fresh</svg>',
+			svg: CONTRACT_SVG('fresh'),
 			customMetadata: { 'fresh-until': new Date(Date.now() + 60_000).toISOString() },
 		});
 		expect(await readRenderedSurface(bucket, 'presence', { theme: 'dark', mobile: false })).toBe(
-			'<svg>fresh</svg>',
+			CONTRACT_SVG('fresh'),
 		);
 
 		objects.set(`${RENDERED_PREFIX}presence/default.svg`, {
-			svg: '<svg>stale</svg>',
+			svg: CONTRACT_SVG('stale'),
 			customMetadata: { 'fresh-until': new Date(Date.now() - 1_000).toISOString() },
 		});
 		expect(
 			await readRenderedSurface(bucket, 'presence', { theme: 'dark', mobile: false }),
+		).toBeNull();
+	});
+
+	// Issue #1451 regression: bytes rendered before the render-contract
+	// generation existed (or by an older renderer) must NOT pass as the
+	// current surface — they read as a miss so the live path serves the
+	// current generation and the next ingest overwrites the object.
+	it('misses stored bytes without the current render-contract marker', async () => {
+		const { bucket, objects } = fakeBucket();
+		const key = `${RENDERED_PREFIX}identity/dark-desktop.svg`;
+
+		objects.set(key, { svg: '<svg>pre-contract bytes</svg>' });
+		expect(
+			await readRenderedSurface(bucket, 'identity', { theme: 'dark', mobile: false }),
+		).toBeNull();
+
+		objects.set(key, {
+			svg: '<svg data-render-contract="v0-0000000000000000">older generation</svg>',
+		});
+		expect(
+			await readRenderedSurface(bucket, 'identity', { theme: 'dark', mobile: false }),
 		).toBeNull();
 	});
 });

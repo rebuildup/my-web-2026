@@ -56,6 +56,11 @@ export const PARALLEL_SAFE_SCRIPTS = new Set([
 	'index:boundary:check',
 	'tools:check',
 	'ui:contract:check',
+	// Issue #1451: both run their script's `--check` mode — pure reads
+	// of tracked files; `writeFileSync`/`mkdirSync` sit behind the
+	// non-check branch the gate never takes.
+	'profile:render-contract:check',
+	'profile:stack-svg:check',
 	'install:scripts:check',
 	'wrangler:independence:check',
 	'cloudflare:contract:check',

@@ -23,6 +23,73 @@
  * is the snapshot pipeline fresh", which is what camo readers
  * experience when a surface silently rots.
  *
+ * Issue #1451 adds the render-contract half: the surfaces the public
+ * README embeds declare `renderContract: true` and the audit asserts
+ * the SVG's `data-render-contract` marker equals the committed
+ * generation. HTTP 200 + a plausible SVG is exactly what an
+ * old-renderer R2 object returns — without the marker check a stale
+ * generation passes every prior assertion.
+ */
+
+import { readFileSync } from 'node:fs';
+
+/**
+ * Current render-contract generation for the README surfaces, read
+ * from the committed fingerprint the Worker embeds in every emitted
+ * SVG (`src/http/github-profile/render-contract.json`).
+ */
+export const GITHUB_PROFILE_RENDER_CONTRACT = JSON.parse(
+	readFileSync(new URL('../src/http/github-profile/render-contract.json', import.meta.url), 'utf8'),
+).generation;
+
+/** `data-render-contract="…"` on the root `<svg>` element. */
+const RENDER_CONTRACT_PATTERN = /<svg\b[^>]*\bdata-render-contract="([^"]+)"/;
+
+/** Extract the render-contract generation from an SVG body, or null. */
+export function svgRenderContractGeneration(bodyText) {
+	return bodyText.match(RENDER_CONTRACT_PATTERN)?.[1] ?? null;
+}
+
+/**
+ * Static stack SVGs the public README embeds directly (Issue #1333 /
+ * ADR-0028). They are build-generated Static Assets, not API routes,
+ * but they carry the same `data-render-contract` marker — regenerated
+ * by `profile:stack-svg:build` in the same commit as any renderer
+ * change.
+ */
+const STATIC_STACK_SVG_PATH = /^\/github-profile\/stack\/[a-z]+-(?:desktop|mobile)\.svg$/;
+
+/**
+ * Classify a decoded camo target URL (Issue #1451). The public README's
+ * camo URLs proxy either an API surface (`/api/v1/github-profile/*`)
+ * or one of the four committed static stack SVGs — both are
+ * render-contract surfaces, so the same generation assertion applies
+ * through Camo's cache. Returns the surface label when the target is
+ * contract-bearing, `null` for non-contract images (showcase `.webp`,
+ * foreign hosts, unparseable input) which only get the liveness checks.
+ *
+ * @param {string} targetUrl The hex-decoded camo target.
+ * @returns {string | null}
+ */
+export function camoContractExpectation(targetUrl) {
+	let url;
+	try {
+		url = new URL(targetUrl);
+	} catch {
+		return null;
+	}
+	if (url.protocol !== 'https:' || url.hostname !== 'rebuildup.dev') return null;
+	const surface = GITHUB_PROFILE_SURFACES.find(
+		(candidate) => candidate.renderContract === true && candidate.path === url.pathname,
+	);
+	if (surface) return surface.label;
+	if (STATIC_STACK_SVG_PATH.test(url.pathname)) {
+		return 'Profile stack band (static asset)';
+	}
+	return null;
+}
+
+/**
  * Snapshot freshness is asserted through
  * `GET /api/v1/github-profile/snapshot-health` (added by this issue):
  * per-source `fresh|stale|absent` states derived from D1
@@ -37,7 +104,7 @@
  * actually requests. `variants` lists the `?theme=&layout=` pairs the
  * smoke fetches; the default (no query) is always fetched too.
  *
- * @type {ReadonlyArray<{path: string, label: string, variants: ReadonlyArray<string>}>}
+ * @type {ReadonlyArray<{path: string, label: string, variants: ReadonlyArray<string>, renderContract?: boolean}>}
  */
 export const GITHUB_PROFILE_SURFACES = Object.freeze([
 	// The five split surfaces the public README embeds (ADR-0027).
@@ -45,26 +112,31 @@ export const GITHUB_PROFILE_SURFACES = Object.freeze([
 		path: '/api/v1/github-profile/identity',
 		label: 'Profile identity band',
 		variants: Object.freeze(['?theme=light&layout=mobile', '?theme=dark&layout=mobile']),
+		renderContract: true,
 	}),
 	Object.freeze({
 		path: '/api/v1/github-profile/vitals',
 		label: 'Profile vitals surface',
 		variants: Object.freeze(['?theme=light&layout=mobile', '?theme=dark&layout=mobile']),
+		renderContract: true,
 	}),
 	Object.freeze({
 		path: '/api/v1/github-profile/top-languages',
 		label: 'Profile top-languages surface',
 		variants: Object.freeze(['?theme=light&layout=mobile', '?theme=dark&layout=mobile']),
+		renderContract: true,
 	}),
 	Object.freeze({
 		path: '/api/v1/github-profile/activity-map',
 		label: 'Profile activity-map surface',
 		variants: Object.freeze(['?theme=light&layout=mobile', '?theme=dark&layout=mobile']),
+		renderContract: true,
 	}),
 	Object.freeze({
 		path: '/api/v1/github-profile/stack',
 		label: 'Profile stack band',
 		variants: Object.freeze(['?theme=light&layout=mobile', '?theme=dark&layout=mobile']),
+		renderContract: true,
 	}),
 	// Compatibility + adjacent surfaces still referenced by the site
 	// and older README sections.
@@ -92,6 +164,7 @@ export const GITHUB_PROFILE_SURFACES = Object.freeze([
 		path: '/api/v1/github-profile/presence',
 		label: 'Profile presence chip',
 		variants: Object.freeze([]),
+		renderContract: true,
 	}),
 	Object.freeze({
 		path: '/api/v1/github-profile/current',
@@ -121,9 +194,12 @@ export const MIN_SVG_BYTES = 400;
  * @param {string} label Human label for the failure report.
  * @param {string} url The exact URL fetched (path + variant).
  * @param {SurfaceObservation} observation
+ * @param {string} [expectedRenderContract] When set, the SVG must carry
+ *   `data-render-contract` equal to this generation — the Issue #1451
+ *   stale-renderer guard. Omit for surfaces outside the contract.
  * @returns {ReadonlyArray<string>}
  */
-export function auditProfileImageSurface(label, url, observation) {
+export function auditProfileImageSurface(label, url, observation, expectedRenderContract) {
 	/** @type {string[]} */
 	const problems = [];
 	if (observation.status !== 200) {
@@ -141,6 +217,18 @@ export function auditProfileImageSurface(label, url, observation) {
 		problems.push(
 			`${label} ${url}: body is under ${MIN_SVG_BYTES} bytes — truncated or empty, not an honest variant`,
 		);
+	}
+	if (expectedRenderContract !== undefined) {
+		const actual = svgRenderContractGeneration(observation.bodyText);
+		if (actual === null) {
+			problems.push(
+				`${label} ${url}: SVG carries no data-render-contract marker — rendered before the render-contract generation existed (Issue #1451)`,
+			);
+		} else if (actual !== expectedRenderContract) {
+			problems.push(
+				`${label} ${url}: render-contract generation "${actual}" does not match current "${expectedRenderContract}" — a stale renderer's bytes are being served`,
+			);
+		}
 	}
 	return problems;
 }

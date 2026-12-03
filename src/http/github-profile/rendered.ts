@@ -57,6 +57,7 @@ import {
 } from './bands';
 import { PRESENCE_FRESHNESS_MS, composeProfileCardModel } from './model';
 import { renderPresenceSvg } from './presence';
+import { GITHUB_PROFILE_RENDER_CONTRACT, svgRenderContract } from './render-contract';
 import {
 	type ProfileSnapshotEnv,
 	readActivityPayloadStrict,
@@ -258,6 +259,12 @@ export async function refreshRenderedSurfaces(
 		try {
 			for (const variant of variantsFor(surface)) {
 				const { svg, freshUntil } = await renderSurfaceVariant(surface, variant, now, inputs);
+				// Issue #1451: never persist bytes that cannot pass the
+				// render-contract check — an unmarked object would be a
+				// permanent miss on the GET fast path anyway.
+				if (svgRenderContract(svg) !== GITHUB_PROFILE_RENDER_CONTRACT) {
+					throw new Error(`render-contract marker missing on ${surface}`);
+				}
 				await bucket.put(renderedKey(surface, variant), svg, {
 					httpMetadata: { contentType: 'image/svg+xml; charset=utf-8' },
 					...(freshUntil ? { customMetadata: { 'fresh-until': freshUntil } } : {}),
@@ -339,7 +346,12 @@ export async function readRenderedSurface(
 			const freshUntilMs = Date.parse(freshUntil);
 			if (!Number.isNaN(freshUntilMs) && freshUntilMs <= now) return null;
 		}
-		return await object.text();
+		const svg = await object.text();
+		// Issue #1451: the stored bytes must carry the CURRENT render
+		// contract. An object rendered before a renderer change has no
+		// marker (or an older one) and is a miss — the live path renders
+		// the current generation and the next ingest overwrites it.
+		return svgRenderContract(svg) === GITHUB_PROFILE_RENDER_CONTRACT ? svg : null;
 	} catch {
 		return null;
 	}

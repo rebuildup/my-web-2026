@@ -4,9 +4,11 @@ import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 import type { APIRequestContext, Page } from '@playwright/test';
 import {
+	GITHUB_PROFILE_RENDER_CONTRACT,
 	GITHUB_PROFILE_SURFACES,
 	auditProfileImageSurface,
 	auditSnapshotHealth,
+	camoContractExpectation,
 } from '../scripts/prod-smoke-github-profile.mjs';
 import {
 	CANONICAL_PRODUCTION_ORIGIN,
@@ -850,6 +852,10 @@ test.describe('production github-profile surfaces (Issue #1254)', () => {
 					surface.label,
 					`${surface.path}${suffix}`,
 					observation,
+					// Issue #1451: README surfaces must carry the CURRENT
+					// render-contract generation — HTTP 200 alone cannot
+					// distinguish an old renderer's stored SVG.
+					surface.renderContract ? GITHUB_PROFILE_RENDER_CONTRACT : undefined,
 				);
 				expect(problems, problems.join('\n')).toEqual([]);
 			});
@@ -873,10 +879,13 @@ test.describe('production github-profile surfaces (Issue #1254)', () => {
  *
  * GitHub README viewers never fetch our origin directly — Camo does.
  * A surface can be perfectly healthy at `rebuildup.dev` while Camo
- * still serves a cached failure or times out upstream. This block
- * reads the rendered profile page, extracts the camo URLs that proxy
- * OUR surfaces, and requests each one: a 200 here is the end-to-end
- * proof a README viewer gets.
+ * still serves a cached failure, times out upstream, or holds an
+ * old render-contract generation. This block reads the rendered
+ * profile page, extracts the camo URLs that proxy OUR surfaces, and
+ * requests each one: for targets on a render-contract surface the
+ * response must carry the committed `data-render-contract` generation
+ * (Issue #1451), not merely answer 200 — that is the end-to-end proof
+ * a README viewer gets the current renderer's bytes.
  *
  * Deliberate boundary exception: unlike the representative-route
  * contract, this check MUST leave the pointed origin — `github.com`
@@ -890,7 +899,9 @@ test.describe('production camo delivery (Issue #1254)', () => {
 		!IS_CANONICAL_RUN,
 		'Camo is only observable through the canonical github.com profile page; local rehearsals have no camo path.',
 	);
-	test('every camo-proxied profile surface answers 200', async ({ request }) => {
+	test('every camo-proxied profile surface answers the current render generation', async ({
+		request,
+	}) => {
 		const profilePage = await request.get('https://github.com/rebuildup', {
 			headers: { 'user-agent': 'my-web-2026-prod-smoke' },
 		});
@@ -922,11 +933,37 @@ test.describe('production camo delivery (Issue #1254)', () => {
 
 		const failures: string[] = [];
 		for (const camoUrl of camoUrls) {
+			const target = camoTarget(camoUrl) ?? '';
+			// Issue #1451: a camo URL whose target is a render-contract
+			// surface must serve the CURRENT generation — Camo caches
+			// independently of the origin, so HTTP 200 + image/* here
+			// can still be an old renderer's bytes (up to the origin
+			// Cache-Control TTL: ~5 min for API surfaces, ~24 h for the
+			// static stack SVGs — see ADR-0028 §2.3 for the recovery
+			// path when this check fails inside that window).
+			const expectation = camoContractExpectation(target);
 			const response = await request.get(camoUrl);
-			const contentType = response.headers()['content-type'] ?? '';
-			if (response.status() !== 200 || !contentType.startsWith('image/')) {
-				failures.push(`${camoUrl}: status ${response.status()}, content-type "${contentType}"`);
+			const observation = {
+				status: response.status(),
+				contentType: response.headers()['content-type'] ?? '',
+				bodyText: expectation === null ? '' : await response.text(),
+			};
+			if (expectation === null) {
+				if (response.status() !== 200 || !observation.contentType.startsWith('image/')) {
+					failures.push(
+						`${camoUrl} -> ${target}: status ${response.status()}, content-type "${observation.contentType}"`,
+					);
+				}
+				continue;
 			}
+			failures.push(
+				...auditProfileImageSurface(
+					expectation,
+					`${camoUrl} -> ${target}`,
+					observation,
+					GITHUB_PROFILE_RENDER_CONTRACT,
+				),
+			);
 		}
 		expect(failures, failures.join('\n')).toEqual([]);
 	});

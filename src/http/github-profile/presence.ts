@@ -1,6 +1,7 @@
-import { formatJst } from './activity';
 import { COLORS, FONT, escapeXml, truncate } from './card';
+import { formatJst } from './jst';
 import type { ProfileCardModel } from './model';
+import { renderContractAttr } from './render-contract';
 
 /**
  * Discord presence chip — `GET /api/v1/github-profile/presence`
@@ -51,7 +52,7 @@ export function renderPresenceSvg(model: ProfileCardModel): string {
 	}
 	const clipped = truncate(text, 240, 13);
 	return [
-		`<svg xmlns="http://www.w3.org/2000/svg" width="${PRESENCE_WIDTH}" height="${PRESENCE_HEIGHT}" viewBox="0 0 ${PRESENCE_WIDTH} ${PRESENCE_HEIGHT}" role="img" aria-label="Discord presence">`,
+		`<svg xmlns="http://www.w3.org/2000/svg" width="${PRESENCE_WIDTH}" height="${PRESENCE_HEIGHT}" viewBox="0 0 ${PRESENCE_WIDTH} ${PRESENCE_HEIGHT}" role="img" aria-label="Discord presence"${renderContractAttr()}>`,
 		`<rect width="${PRESENCE_WIDTH}" height="${PRESENCE_HEIGHT}" rx="17" fill="${COLORS.panel}" stroke="${COLORS.panelStroke}" stroke-width="1"/>`,
 		`<g transform="translate(10,9) scale(0.667)"><path d="${DISCORD_LOGO}" fill="${DISCORD_BLURPLE}"/></g>`,
 		`<circle cx="33" cy="17" r="4.5" fill="${dot}"/>`,

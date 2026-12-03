@@ -77,7 +77,12 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 					labelledBy="contact-hero-title"
 					eyebrow="my-web-2026 · /contact"
 					title="Contact"
-					description={`現在 re-verified な連絡手段は ${channels.length} 件です。各 channel は用途別にラベル付けし、最終確認から時間が経過したものには要再検証の注記を付けています。掲載されていない手段(メール直送・フォームなど)は現在公開していません。`}
+					// Round-2 design review (Issue #1266): this page exists
+					// to hand over ONE verified channel, so the hero keeps
+					// only what starting contact needs — the count and the
+					// fail-closed rule. Purpose labels and re-verification
+					// status live ON the tag below, not in the intro.
+					description={`現在 re-verified な連絡手段は ${channels.length} 件です。掲載されていない手段(メール直送・フォームなど)は現在公開していません。`}
 					className={css({
 						backgroundColor: 'workshop.benchPale',
 						backgroundImage: workshopTextures.woodPale,
@@ -122,41 +127,43 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 					    muted ink needs the workshop rebind to keep AA
 					    on the pale timber it now overlaps. */}
 					<WorkshopInk>
+						{/* Issue #1266 round-2 design review — the heading
+						    hands straight to the tag: the channel board is
+						    the page's protagonist, so nothing sits between
+						    the heading and the one thing the page exists
+						    to show. Purpose and re-verification status are
+						    carried INSIDE the tag (see ChannelRow), so the
+						    section description that used to repeat them is
+						    gone. */}
 						<SectionHeading
 							id="channels-heading"
 							eyebrow="01 — Channels"
 							title="現在利用可能な channel"
-							description={
-								<span className={css({ color: 'mono.ink.secondary' })}>
-									各 channel には用途を明示しています。掲載中の channel
-									は実在が確認されたものです。最終確認から時間が経過した channel
-									には要再検証の注記を付けています。
-								</span>
-							}
 							variant="default"
 						/>
 					</WorkshopInk>
-					{/* Issue #1266 — the counter edge: a measuring-tape
-					    rule marks where the hero's wood ends and the
-					    service shelf begins. */}
-					<RuleStrip className={css({ marginBlockStart: '6' })} />
 					{empty ? (
-						<EmptyState unverifiable={unverifiableCount > 0} />
+						<div className={css({ marginBlockStart: '6' })}>
+							<EmptyState unverifiable={unverifiableCount > 0} />
+						</div>
 					) : (
 						<>
-							{channels.some((ch) => ch.audit === 'due') ? <AuditDueNotice /> : null}
-							{/* Issue #1266 (Proposal L) — reaching the
-							    workshop means leaning on the counter:
-							    the verified channels lie on the shelf
-							    plank under the heading. The pull eats
-							    part of the heading's bottom beat so the
-							    channel itself enters the first view
-							    (vision review). */}
-							<Shelf className={css({ marginBlockStart: '-4' })}>
+							{/* Issue #1266 round-2 design review — the contact
+							    tag lands DIRECTLY under the heading: name and
+							    link first, purpose + verification inside the
+							    tag, the wood and the fastener focusing the
+							    single destination. */}
+							<Shelf className={css({ marginBlockStart: '6' })}>
 								<ChannelList channels={channels} />
 							</Shelf>
+							{/* The aggregate re-verification notice sits
+							    directly below the tag it qualifies. */}
+							{channels.some((ch) => ch.audit === 'due') ? <AuditDueNotice /> : null}
 						</>
 					)}
+					{/* The measuring-tape rule marks where the tag ends
+					    and the wayfinding note begins. */}
+					<RuleStrip className={css({ marginBlockStart: '8' })} />
 					{/* Issue #1266 vision review — this wayfinding note
 					    used to sit inside the hero, where its three
 					    lines pushed the only verified channel below the
@@ -423,7 +430,8 @@ function AuditDueNotice() {
 			data-testid="contact-audit-due"
 			className={css({
 				margin: '0',
-				marginBlockEnd: '6',
+				marginBlockStart: '4',
+				marginBlockEnd: '0',
 				borderWidth: '1px',
 				borderColor: 'border.subtle',
 				borderStyle: 'solid',

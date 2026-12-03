@@ -24,10 +24,12 @@ import {
 } from '../../editorial/primitives/shared-styles';
 import {
 	Corkboard,
+	JobTicket,
 	PegboardPanel,
 	Pin,
 	PinnedArtifact,
 	Shelf,
+	StencilTag,
 	WorkshopInk,
 } from '../../editorial/workshop';
 import { workshopTextures } from '../../editorial/workshop/textures';
@@ -317,16 +319,272 @@ const GROUP_BOARD: Readonly<
 	games: { surface: 'cork', pin: 'lamp' },
 };
 
-function LinkGroupSection({ group, index }: { group: AboutLinkGroup; index: number }) {
+/**
+ * The section heading every link group shares — id, eyebrow and
+ * title are the anchor/index contract, so they stay identical
+ * across the per-group compositions below.
+ */
+function LinkGroupHeading({
+	group,
+	index,
+}: {
+	group: AboutLinkGroup;
+	index: number;
+}) {
 	const icon = GROUP_ICONS[group.id] ?? FALLBACK_GROUP_ICON;
-	const board = GROUP_BOARD[group.id] ?? { surface: 'cork' as const, pin: 'red' as const };
-	const rows = (
-		<Stack as="ul" gap="0" data-testid={`links-group-${group.id}`} className={listResetClassName}>
-			{group.links.map((link) => (
-				<LinkRow key={link.id} link={link} pinColor={board.pin} />
-			))}
-		</Stack>
+	return (
+		<SectionHeading
+			id={`links-group-${group.id}`}
+			eyebrow={
+				<span className={css(inlineIconRow)}>
+					<MaterialSymbol d={icon} size={14} />
+					{`${String(index).padStart(2, '0')} — ${group.labelEn}`}
+				</span>
+			}
+			title={group.label}
+			variant="default"
+		/>
 	);
+}
+
+/**
+ * LinkGroupSection — dispatch by group. Round-2 design review
+ * (Issue #1266): the external groups must differ BEFORE a single
+ * URL is read, so each known group gets its own composition —
+ * purpose clusters on cork for accounts, job tickets on the
+ * pegboard for development, cartridges on the shelf for games.
+ * An unclassified group keeps the generic pinned-rows board.
+ */
+function LinkGroupSection({ group, index }: { group: AboutLinkGroup; index: number }) {
+	if (group.id === 'accounts') {
+		return <AccountsPurposeBoard group={group} index={index} />;
+	}
+	if (group.id === 'development') {
+		return <DevelopmentTicketWall group={group} index={index} />;
+	}
+	if (group.id === 'games') {
+		return <GamesCartridgeShelf group={group} index={index} />;
+	}
+	return <GenericLinkGroupSection group={group} index={index} />;
+}
+
+/**
+ * AccountsPurposeBoard — the accounts corkboard split by PURPOSE,
+ * not by service (round-2 review): a visitor choosing where to
+ * follow the owner reads 発信 / 作品公開 / 交流 first, then scans
+ * only the cluster they want. The cluster headings are real `h3`s
+ * so the subdivision survives without the pin colours.
+ */
+const ACCOUNT_CLUSTERS: readonly {
+	readonly id: string;
+	readonly label: string;
+	readonly labelEn: string;
+	readonly blurb: string;
+	readonly linkIds: readonly string[];
+}[] = [
+	{
+		id: 'broadcast',
+		label: '発信',
+		labelEn: 'Broadcasting',
+		blurb: '技術・デザイン・日々の話題を分けた投稿アカウント。',
+		linkIds: ['x-samuido', 'x-tech', 'x-design', 'bluesky'],
+	},
+	{
+		id: 'works',
+		label: '作品公開',
+		labelEn: 'Published works',
+		blurb: '動画と配布物の公開先。',
+		linkIds: ['youtube', 'booth'],
+	},
+	{
+		id: 'community',
+		label: '交流・経歴',
+		labelEn: 'Community & profile',
+		blurb: 'コミュニティ参加と経歴プロフィール。',
+		linkIds: ['discord', 'github', 'linkedin'],
+	},
+];
+
+function AccountsPurposeBoard({ group, index }: { group: AboutLinkGroup; index: number }) {
+	return (
+		<PageSection labelledBy={`links-group-${group.id}`} separator>
+			<LinkGroupHeading group={group} index={index} />
+			<Corkboard className={css({ marginBlockStart: '6' })}>
+				<div
+					data-testid={`links-group-${group.id}`}
+					className={css({ display: 'flex', flexDirection: 'column', gap: '8' })}
+				>
+					{ACCOUNT_CLUSTERS.map((cluster) => {
+						const links = cluster.linkIds
+							.map((id) => group.links.find((link) => link.id === id))
+							.filter((link): link is AboutLink => link !== undefined);
+						if (links.length === 0) return null;
+						return (
+							<div key={cluster.id} className={css({ minWidth: '0' })}>
+								<h3 className={css({ margin: '0' })}>
+									<StencilTag>
+										{cluster.label} / {cluster.labelEn}
+									</StencilTag>
+								</h3>
+								<p
+									className={css({
+										margin: '0',
+										marginBlockStart: '2',
+										fontFamily: 'sans',
+										fontSize: 'sm',
+										lineHeight: '1.6',
+										color: 'text.muted',
+									})}
+								>
+									{cluster.blurb}
+								</p>
+								<Stack
+									as="ul"
+									gap="0"
+									className={cx(listResetClassName, css({ margin: '0', marginBlockStart: '3' }))}
+								>
+									{links.map((link) => (
+										<LinkRow key={link.id} link={link} pinColor="red" />
+									))}
+								</Stack>
+							</div>
+						);
+					})}
+				</div>
+			</Corkboard>
+		</PageSection>
+	);
+}
+
+/**
+ * DevelopmentTicketWall — development profiles are work orders,
+ * not reference rows: each link is a perforated JobTicket clipped
+ * to the pegboard, grouped by what the profile IS for (writing vs
+ * recorded results). The ticket's stub edge and binder clip carry
+ * the "specimen on file" reading the row stack could not.
+ */
+const DEVELOPMENT_CLUSTERS: readonly {
+	readonly id: string;
+	readonly label: string;
+	readonly labelEn: string;
+	readonly blurb: string;
+	readonly linkIds: readonly string[];
+}[] = [
+	{
+		id: 'writing',
+		label: '記事・技術発信',
+		labelEn: 'Writing',
+		blurb: '技術記事と開発メモの公開先。',
+		linkIds: ['zenn', 'qiita', 'note'],
+	},
+	{
+		id: 'profiles',
+		label: '実績・プロフィール',
+		labelEn: 'Profiles',
+		blurb: '競技実績と職歴・制作プロフィール。',
+		linkIds: ['atcoder', 'wantedly', 'gitty'],
+	},
+];
+
+function DevelopmentTicketWall({ group, index }: { group: AboutLinkGroup; index: number }) {
+	return (
+		<PageSection labelledBy={`links-group-${group.id}`} separator>
+			<LinkGroupHeading group={group} index={index} />
+			<PegboardPanel className={css({ marginBlockStart: '6' })}>
+				<div
+					data-testid={`links-group-${group.id}`}
+					className={css({ display: 'flex', flexDirection: 'column', gap: '8' })}
+				>
+					{DEVELOPMENT_CLUSTERS.map((cluster) => {
+						const links = cluster.linkIds
+							.map((id) => group.links.find((link) => link.id === id))
+							.filter((link): link is AboutLink => link !== undefined);
+						if (links.length === 0) return null;
+						return (
+							<div key={cluster.id} className={css({ minWidth: '0' })}>
+								<h3 className={css({ margin: '0' })}>
+									<StencilTag>
+										{cluster.label} / {cluster.labelEn}
+									</StencilTag>
+								</h3>
+								<p
+									className={css({
+										margin: '0',
+										marginBlockStart: '2',
+										fontFamily: 'sans',
+										fontSize: 'sm',
+										lineHeight: '1.6',
+										color: 'text.muted',
+									})}
+								>
+									{cluster.blurb}
+								</p>
+								<Grid
+									as="ul"
+									columns={3}
+									gap="4"
+									className={cx(listResetClassName, css({ margin: '0', marginBlockStart: '4' }))}
+								>
+									{links.map((link, linkIndex) => (
+										<li key={link.id} className={css({ minWidth: '0' })}>
+											<JobTicket tone="paper" tilt={linkIndex % 2 === 0 ? -0.7 : 0.6}>
+												<a
+													href={link.url}
+													target="_blank"
+													rel="noopener noreferrer"
+													className={css({
+														display: 'flex',
+														flexDirection: 'column',
+														gap: '2',
+														minWidth: '0',
+														color: 'text.default',
+														textDecoration: 'none',
+														_focusVisible: focusRing,
+													})}
+												>
+													<span
+														className={css({
+															fontFamily: 'heading',
+															fontSize: 'lg',
+															fontWeight: '700',
+															lineHeight: '1.25',
+														})}
+													>
+														{link.title}
+													</span>
+													<span className={css(noteMonoSm)}>{link.description}</span>
+													<span
+														className={css({
+															fontFamily: 'mono',
+															fontSize: 'xs',
+															color: 'text.muted',
+															overflowWrap: 'anywhere',
+														})}
+													>
+														{link.url} ↗
+													</span>
+												</a>
+											</JobTicket>
+										</li>
+									))}
+								</Grid>
+							</div>
+						);
+					})}
+				</div>
+			</PegboardPanel>
+		</PageSection>
+	);
+}
+
+/**
+ * GamesCartridgeShelf — three game profiles read as cartridges
+ * lined up on the counter shelf: one row, each a pinned print
+ * with the service name at display size. Small inventory, so the
+ * composition is a shelf, not a board.
+ */
+function GamesCartridgeShelf({ group, index }: { group: AboutLinkGroup; index: number }) {
+	const icon = GROUP_ICONS[group.id] ?? FALLBACK_GROUP_ICON;
 	return (
 		<PageSection labelledBy={`links-group-${group.id}`} separator>
 			<SectionHeading
@@ -340,14 +598,83 @@ function LinkGroupSection({ group, index }: { group: AboutLinkGroup; index: numb
 				title={group.label}
 				variant="default"
 			/>
-			{/* Issue #1266 (Proposal L) — the directory is the
-			    workshop's bulletin board: each group's rows are
-			    pinned to the cork as one cluster. The `data-testid`
-			    and list semantics stay on the same `<ul>`. */}
-			{/* Issue #1266 design-fix — the board material changes
-			    per group (cork / pegboard / shelf) and the pin colour
-			    follows it, so the grouping is visible before a
-			    single row is read. */}
+			<Shelf className={css({ marginBlockStart: '6' })}>
+				<Grid
+					as="ul"
+					columns={3}
+					gap="4"
+					data-testid={`links-group-${group.id}`}
+					className={cx(listResetClassName, css({ margin: '0' }))}
+				>
+					{group.links.map((link, linkIndex) => (
+						<li key={link.id} className={css({ minWidth: '0' })}>
+							<PinnedArtifact
+								fastener={linkIndex % 2 === 0 ? 'tape' : 'pin'}
+								tone="paper"
+								tilt={linkIndex % 2 === 0 ? -0.9 : 0.8}
+							>
+								<a
+									href={link.url}
+									target="_blank"
+									rel="noopener noreferrer"
+									className={css({
+										display: 'flex',
+										flexDirection: 'column',
+										gap: '2',
+										minWidth: '0',
+										color: 'text.default',
+										textDecoration: 'none',
+										_focusVisible: focusRing,
+									})}
+								>
+									<span
+										className={css({
+											fontFamily: 'heading',
+											fontSize: { base: 'xl', lg: '2xl' },
+											fontWeight: '700',
+											lineHeight: '1.25',
+										})}
+									>
+										{link.title}
+									</span>
+									<span className={css(noteMonoSm)}>{link.description}</span>
+									<span
+										className={css({
+											fontFamily: 'mono',
+											fontSize: 'xs',
+											color: 'text.muted',
+											overflowWrap: 'anywhere',
+										})}
+									>
+										{linkHost(link.url) ?? link.url} ↗
+									</span>
+								</a>
+							</PinnedArtifact>
+						</li>
+					))}
+				</Grid>
+			</Shelf>
+		</PageSection>
+	);
+}
+
+/**
+ * GenericLinkGroupSection — the fallback board for a group nobody
+ * has classified yet: pinned reference rows on the material
+ * `GROUP_BOARD` assigns (cork / pegboard / shelf).
+ */
+function GenericLinkGroupSection({ group, index }: { group: AboutLinkGroup; index: number }) {
+	const board = GROUP_BOARD[group.id] ?? { surface: 'cork' as const, pin: 'red' as const };
+	const rows = (
+		<Stack as="ul" gap="0" data-testid={`links-group-${group.id}`} className={listResetClassName}>
+			{group.links.map((link) => (
+				<LinkRow key={link.id} link={link} pinColor={board.pin} />
+			))}
+		</Stack>
+	);
+	return (
+		<PageSection labelledBy={`links-group-${group.id}`} separator>
+			<LinkGroupHeading group={group} index={index} />
 			{board.surface === 'cork' ? (
 				<Corkboard className={css({ marginBlockStart: '6' })}>{rows}</Corkboard>
 			) : board.surface === 'pegboard' ? (

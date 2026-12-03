@@ -30,6 +30,16 @@ export interface CaseAnnotation {
 	 */
 	readonly evidenceCaption?: string;
 	/**
+	 * Frame ratio override for the evidence screen (Issue #1266
+	 * round-15, g04): the published capture is a fixed bitmap, so
+	 * when part of it must not be shown — the my-web-2026 capture
+	 * has the site's cookie-consent banner baked into its bottom
+	 * edge — the frame crops it with `object-fit: cover` anchored
+	 * top instead of asking for a re-upload. `undefined` keeps the
+	 * default `16 / 9` frame.
+	 */
+	readonly evidenceFrameAspectRatio?: string;
+	/**
 	 * Region map for the evidence screen (Issue #1266 round-6,
 	 * g04): the implementation diagram names lanes; this list says
 	 * WHERE each lane appears — or deliberately does not appear —
@@ -189,7 +199,13 @@ const CASE_ANNOTATIONS: Readonly<Record<string, CaseAnnotation>> = {
 		// lane-by-lane trace, including the honest "not on this
 		// screen" rows a page capture can never show.
 		evidenceCaption:
-			'公開版ポートフォリオ一覧 — 画面全体が TanStack Start の公開ページ側。Hono の外部 HTTP 境界（/api/v1/*）はページの画面には現れず、同一 Worker 内の別経路として動く。',
+			'公開版ポートフォリオ一覧の上部 — ナビゲーションと作品グリッドが見える範囲が TanStack Start の公開ページ側。画面下部の同意バナーは掲載範囲から外している。Hono の外部 HTTP 境界（/api/v1/*）はページの画面には現れず、同一 Worker 内の別経路として動く。',
+		// Round-15 (g04): the committed capture has the site's cookie
+		// consent banner baked into its bottom ~18%. The R2 object is
+		// immutable publication data, so the frame re-crops it: a
+		// 9/4 frame on the 16/9 bitmap keeps the top ~79% — every
+		// pixel of page content — and drops the banner band.
+		evidenceFrameAspectRatio: '9 / 4',
 		// Round-11 (g04): the implementation chapter's annotations —
 		// one row per diagram lane, restating the fact that lane
 		// owns (AGENTS.md §2/§3 owns the contract; this page only

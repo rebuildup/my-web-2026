@@ -130,6 +130,30 @@ export interface CurrentProjectsProps {
 	 */
 	compact?: boolean;
 	/**
+	 * Issue #1266 design-fix round 15 (g04) — the `/now` NAMED
+	 * enumeration drops to SHORT STATUS entries: name, level tag,
+	 * the one-line 現況 and an inline fact line, without the
+	 * two-column measured-facts grid. The hero's いまの焦点 roster
+	 * already owns the protagonist set-piece, so the enumeration
+	 * below only needs to prove the record exists — area and
+	 * whitespace, not another full ledger, carry that. Weight
+	 * grouping still applies (the level headings stay), but every
+	 * row renders at the same brief density.
+	 */
+	brief?: boolean;
+	/**
+	 * Issue #1266 design-fix round 15 (g04) — the `/now` OBSERVED
+	 * enumeration becomes a scannable LEDGER: one record row per
+	 * repository whose right side is a fixed pair of measured
+	 * columns — 最終更新 (the date it last moved) and the 直近
+	 * window's commit / PR volume — aligned column-for-column so
+	 * the date-and-volume scan the section description promises
+	 * is a column read, not a per-row hunt. Flat like `compact`
+	 * (the set is already ranked by contribution); grouping is a
+	 * named-roster concern and does not apply.
+	 */
+	ledger?: boolean;
+	/**
 	 * Issue #1297 — the enumeration's `data-testid`, overridable so a
 	 * page that renders TWO enumerations (the `/now` named/observed
 	 * split) gives each list a distinct hook instead of colliding on
@@ -282,6 +306,112 @@ const rowClassNameCompact = /* @__PURE__ */ css({
 	'&:last-child': {
 		borderBlockEnd: 'none',
 	},
+});
+
+/**
+ * Issue #1266 round-15 (g04) — the `brief` row: a short status
+ * entry. Same ruled rhythm as the standard row but tighter than
+ * it, because the entry is a 現況 line, not a measured record —
+ * the facts collapse to one inline line inside the name column
+ * (no facts column, no hairline).
+ */
+const rowClassNameBrief = /* @__PURE__ */ css({
+	paddingBlock: '4',
+	borderBlockEnd: '1px solid {colors.border.subtle}',
+	'&:last-child': {
+		borderBlockEnd: 'none',
+	},
+});
+
+/** `brief` density: the record name at ledger-adjacent scale. */
+const nameClassNameBrief = /* @__PURE__ */ css({
+	margin: '0',
+	fontFamily: 'heading',
+	fontSize: 'xl',
+	fontWeight: '700',
+	color: 'text.default',
+	lineHeight: '1.25',
+	letterSpacing: '-0.01em',
+});
+
+/**
+ * `brief` facts: the measured lines flow inline after the status
+ * sentence instead of claiming the row's right column — label,
+ * value and source tag per fact, wrapped as one line of meta.
+ */
+const metaListInlineClassName = /* @__PURE__ */ css({
+	display: 'flex',
+	flexWrap: 'wrap',
+	alignItems: 'baseline',
+	columnGap: '6',
+	rowGap: '2',
+	margin: '0',
+	marginBlockStart: '2',
+	fontFamily: 'sans',
+	fontSize: 'sm',
+	lineHeight: '1.6',
+	fontVariantNumeric: 'tabular-nums',
+});
+
+/** One inline fact inside the `brief` meta line (label + value + source). */
+const metaFactInlineClassName = /* @__PURE__ */ css({
+	display: 'flex',
+	flexWrap: 'wrap',
+	alignItems: 'baseline',
+	gap: '2',
+	margin: '0',
+});
+
+/**
+ * Issue #1266 round-15 (g04) — the `ledger` row: a register line,
+ * not a record card. Four fixed tracks — index, identity, last
+ * update, window volume — so the two measured columns line up on
+ * every row and the date-and-volume scan is a column read. Below
+ * `md` the tracks collapse to one column and the facts stack
+ * under the identity, the same fallback every other row uses.
+ */
+const ledgerRowClassName = /* @__PURE__ */ css({
+	display: 'grid',
+	gridTemplateColumns: { base: '1fr', md: '3rem minmax(0, 1fr) 10rem 13rem' },
+	alignItems: 'start',
+	columnGap: { base: '0', md: '6' },
+	rowGap: { base: '3', md: '0' },
+	paddingBlock: '4',
+	borderBlockEnd: '1px solid {colors.border.subtle}',
+	'&:last-child': {
+		borderBlockEnd: 'none',
+	},
+});
+
+/** One measured cell of the ledger — label over value, right-aligned on desktop. */
+const ledgerFactCellClassName = /* @__PURE__ */ css({
+	display: 'flex',
+	flexDirection: 'column',
+	gap: '1',
+	minWidth: '0',
+	textAlign: { base: 'left', md: 'right' },
+});
+
+const ledgerFactLabelClassName = /* @__PURE__ */ css({
+	fontFamily: 'mono',
+	fontSize: 'xs',
+	letterSpacing: '0.04em',
+	color: 'text.muted',
+});
+
+const ledgerFactValueClassName = /* @__PURE__ */ css({
+	display: 'flex',
+	flexWrap: 'wrap',
+	alignItems: 'baseline',
+	justifyContent: { base: 'flex-start', md: 'flex-end' },
+	gap: '2',
+	margin: '0',
+	fontFamily: 'sans',
+	fontSize: 'sm',
+	lineHeight: '1.5',
+	color: 'text.default',
+	fontVariantNumeric: 'tabular-nums',
+	overflowWrap: 'anywhere',
 });
 
 /**
@@ -534,8 +664,91 @@ interface ProjectRowProps {
 	 * Issue #1266 round-5 (g04) — row density. `lead` is the 主軸
 	 * record inside its panel band; `compact` is the index line the
 	 * observed enumeration and the tail weight groups use.
+	 * Round-15 (g04) adds `brief` (the named enumeration's short
+	 * status entry) and `ledger` (the observed enumeration's
+	 * date-and-volume register row).
 	 */
-	readonly density?: 'standard' | 'lead' | 'compact';
+	readonly density?: 'standard' | 'lead' | 'compact' | 'brief' | 'ledger';
+}
+
+/**
+ * Issue #1266 round-15 (g04) — one measured cell of the ledger:
+ * the fact's own label over its value and source tag. A record
+ * that does not carry the fact renders an empty cell — the column
+ * stays aligned and nothing is invented.
+ */
+function LedgerFactCell({ row }: { readonly row: MetaRow | undefined }) {
+	return (
+		<div className={ledgerFactCellClassName} data-testid="home-current-project-meta">
+			{row ? <span className={ledgerFactLabelClassName}>{row.label}</span> : null}
+			{row ? (
+				<p className={ledgerFactValueClassName}>
+					<span>{row.value}</span>
+					<span data-testid="home-current-project-source" className={sourceTagClassName}>
+						{SOURCE_LABELS[row.source]}
+					</span>
+				</p>
+			) : null}
+		</div>
+	);
+}
+
+/**
+ * The `ledger` row (Issue #1266 round-15, g04): the GitHub-observed
+ * record as a register line — index, name + 現況, then the two
+ * measured columns (最終更新 / 直近 window volume) aligned on every
+ * row so the date-and-volume scan is a column read.
+ */
+function LedgerRow({
+	project,
+	today,
+	changed,
+	reducedMotion,
+	index,
+}: {
+	readonly project: CurrentProjectRecord;
+	readonly today: string;
+	readonly changed: boolean;
+	readonly reducedMotion: boolean;
+	readonly index: number;
+}) {
+	const rows = metaRows(project, today);
+	const updated = rows.find((row) => row.label === '最終更新');
+	const activity = rows.find((row) => row.label.startsWith('直近 '));
+	const level = project.weight?.level;
+	return (
+		<li
+			data-testid="home-current-project"
+			data-project-id={project.id}
+			className={ledgerRowClassName}
+		>
+			<span className={rowIndexClassName} aria-hidden="true">
+				{String(index).padStart(2, '0')}
+			</span>
+			<div className={css({ minWidth: '0' })}>
+				<div className={rowHeaderClassName}>
+					<h3 className={nameClassNameCompact}>{project.name}</h3>
+					{level ? (
+						<span data-testid="home-current-project-level" className={levelTagClassName}>
+							{WEIGHT_LEVEL_LABELS[level.value]}
+						</span>
+					) : null}
+					{changed ? <ChangeMarker reducedMotion={reducedMotion} /> : null}
+				</div>
+				<p lang="ja" className={statusClassNameCompact}>
+					{project.statusJa}
+				</p>
+				{project.link ? (
+					<a href={project.link.href} className={linkClassName}>
+						<span>{project.link.label}</span>
+						<MaterialSymbol d={ARROW_FORWARD_PATH} size={16} />
+					</a>
+				) : null}
+			</div>
+			<LedgerFactCell row={updated} />
+			<LedgerFactCell row={activity} />
+		</li>
+	);
 }
 
 function ProjectRow({
@@ -547,6 +760,17 @@ function ProjectRow({
 	index,
 	density = 'standard',
 }: ProjectRowProps) {
+	if (density === 'ledger') {
+		return (
+			<LedgerRow
+				project={project}
+				today={today}
+				changed={changed}
+				reducedMotion={reducedMotion}
+				index={index}
+			/>
+		);
+	}
 	const Heading = grouped ? 'h4' : 'h3';
 	const rows = metaRows(project, today);
 	const level = project.weight?.level;
@@ -555,21 +779,32 @@ function ProjectRow({
 			? rowClassNameLead
 			: density === 'compact'
 				? rowClassNameCompact
-				: rowClassName;
+				: density === 'brief'
+					? rowClassNameBrief
+					: rowClassName;
 	const rowNameClass =
 		density === 'lead'
 			? nameClassNameLead
 			: density === 'compact'
 				? nameClassNameCompact
-				: nameClassName;
-	const rowStatusClass = density === 'compact' ? statusClassNameCompact : statusClassName;
+				: density === 'brief'
+					? nameClassNameBrief
+					: nameClassName;
+	const rowStatusClass =
+		density === 'compact' || density === 'brief' ? statusClassNameCompact : statusClassName;
 	return (
 		<li data-testid="home-current-project" data-project-id={project.id} className={rowClass}>
 			{/* Issue #1135 — the row became a two-column record: the name
 			    and its sentence on the left, the measured facts on the
 			    right, separated by a hairline. Before, every fact sat
 			    under its own name in a narrow label/value grid, and the
-			    section read as a stack of identical blocks. */}
+			    section read as a stack of identical blocks.
+
+			    Issue #1266 round-15 (g04) — the `brief` row keeps the
+			    same shell but drops the facts column entirely: the
+			    measured lines flow inline under the 現況 sentence, so
+			    the named enumeration reads as short status entries
+			    instead of a second full ledger. */}
 			<Grid template="12" gap="4" columnGap={{ base: '4', md: '6' }}>
 				<GridItem span={1} className={rowIndexClassName} aria-hidden="true">
 					{String(index).padStart(2, '0')}
@@ -577,8 +812,17 @@ function ProjectRow({
 				{/* Issue #1279 — a record with no measured facts must not
 				    keep the hairline column: the border belongs to the
 				    facts, so the column is rendered only when a fact
-				    exists, and the name column takes the freed measure. */}
-				<GridItem span={{ base: 12, md: rows.length > 0 ? 5 : 11 }} start={{ base: 1, md: 2 }}>
+				    exists, and the name column takes the freed measure.
+				    `brief` never renders the column — its facts live
+				    inline — so the name column always takes the full
+				    measure beside the index. */}
+				<GridItem
+					span={{
+						base: 12,
+						md: density === 'brief' ? 11 : rows.length > 0 ? 5 : 11,
+					}}
+					start={{ base: 1, md: 2 }}
+				>
 					<div className={rowHeaderClassName}>
 						<Heading className={rowNameClass}>{project.name}</Heading>
 						{!grouped && level ? (
@@ -591,6 +835,7 @@ function ProjectRow({
 					<p lang="ja" className={rowStatusClass}>
 						{project.statusJa}
 					</p>
+					{density === 'brief' ? <ProjectFacts rows={rows} inline /> : null}
 					{project.link ? (
 						<a href={project.link.href} className={linkClassName}>
 							<span>{project.link.label}</span>
@@ -598,7 +843,7 @@ function ProjectRow({
 						</a>
 					) : null}
 				</GridItem>
-				{rows.length > 0 ? (
+				{density !== 'brief' && rows.length > 0 ? (
 					<GridItem
 						span={{ base: 12, md: 6 }}
 						start={{ base: 1, md: 7 }}
@@ -635,18 +880,30 @@ function recentlyUpdatedCount(projects: readonly CurrentProjectRecord[], today: 
 function ProjectFacts({
 	rows,
 	compact = false,
+	inline = false,
 }: {
 	readonly rows: readonly MetaRow[];
 	readonly compact?: boolean;
+	/**
+	 * Issue #1266 round-15 (g04) — the `brief` row's facts flow as
+	 * one inline meta line inside the name column instead of the
+	 * label/value grid.
+	 */
+	readonly inline?: boolean;
 }) {
 	if (rows.length === 0) return null;
 	return (
 		<dl
 			data-testid="home-current-project-meta"
-			className={compact ? metaListClassNameCompact : metaListClassName}
+			className={
+				inline ? metaListInlineClassName : compact ? metaListClassNameCompact : metaListClassName
+			}
 		>
 			{rows.map((row) => (
-				<div key={row.label} className={css({ display: 'contents' })}>
+				<div
+					key={row.label}
+					className={inline ? metaFactInlineClassName : css({ display: 'contents' })}
+				>
 					<dt className={metaLabelClassName}>{row.label}</dt>
 					<dd className={metaValueClassName}>
 						<span>{row.value}</span>
@@ -689,6 +946,8 @@ export function CurrentProjects({
 	groupHeadingLevel = 'h2',
 	weightBands = false,
 	compact = false,
+	brief = false,
+	ledger = false,
 	listTestId = 'home-current-projects-list',
 }: CurrentProjectsProps) {
 	const published = selectPublishedProjects(projects, today);
@@ -723,7 +982,9 @@ export function CurrentProjects({
 		// Round-5 (g04): the compact index never groups — the
 		// GitHub-observed set is already ranked by contribution, and
 		// a flat scannable index is the point of the layout.
-		const grouped = groups !== null && !compact;
+		// Round-15 (g04): the ledger is the same flat register —
+		// grouping is a named-roster concern and does not apply.
+		const grouped = groups !== null && !compact && !ledger;
 		return grouped && groups ? (
 			<Stack
 				as="ul"
@@ -752,7 +1013,18 @@ export function CurrentProjects({
 							: tier === 1
 								? groupHeadingMidClassName
 								: groupHeadingClassName;
-					const density = tier === 0 ? 'lead' : tier === 2 ? 'compact' : 'standard';
+					// Round-15 (g04): `brief` flattens the weightBands
+					// ladder — every named record is a short status
+					// entry at the same density; the hero roster owns
+					// the protagonist set-piece, so no group inside
+					// the enumeration re-claims it.
+					const density = brief
+						? 'brief'
+						: tier === 0
+							? 'lead'
+							: tier === 2
+								? 'compact'
+								: 'standard';
 					return (
 						<li
 							key={group.level}
@@ -793,7 +1065,7 @@ export function CurrentProjects({
 						reducedMotion={reducedMotion}
 						grouped={false}
 						index={orderIndex.get(project.id) ?? 1}
-						density={compact ? 'compact' : 'standard'}
+						density={compact ? 'compact' : ledger ? 'ledger' : brief ? 'brief' : 'standard'}
 					/>
 				))}
 			</Stack>

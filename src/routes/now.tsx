@@ -151,16 +151,20 @@ function NowRoute() {
 						variant="default"
 					/>
 					<div className={sectionBodyClassName}>
-						{/* Issue #1266 design-fix round 5 (g04) — the named
-						    enumeration differentiates 主軸 / 並行 / 副次 by
-						    AREA and whitespace (`weightBands`), not by
-						    heading labels alone. */}
+						{/* Issue #1266 design-fix round 15 (g04) — the named
+						    enumeration drops to SHORT STATUS entries
+						    (`brief`): the hero's いまの焦点 roster already
+						    owns the protagonist set-piece, so the named
+						    records below only prove the enumeration —
+						    name, level, one-line 現況 and an inline fact
+						    line, grouped by weight with air between the
+						    groups instead of a second full ledger. */}
 						<CurrentProjects
 							projects={named}
 							today={today}
 							variant="page"
 							groupHeadingLevel="h3"
-							weightBands
+							brief
 							listTestId="now-named-projects-list"
 						/>
 					</div>
@@ -180,19 +184,21 @@ function NowRoute() {
 						variant="default"
 					/>
 					<div className={sectionBodyClassName}>
-						{/* Issue #1266 design-fix round 5 (g04) — the
-						    GitHub-observed half is a compact index
-						    (`compact`): tight rows whose 最終更新 /
-						    activity facts align column-for-column, so
-						    the measured motion scans as a ledger
-						    instead of repeating the named roster's
-						    full record composition. */}
+						{/* Issue #1266 design-fix round 15 (g04) — the
+						    GitHub-observed half is a scannable LEDGER
+						    (`ledger`): one register row per repository
+						    whose right side is a fixed pair of measured
+						    columns — 最終更新 and the 直近 window's
+						    commit / PR volume — so the date-and-volume
+						    scan the section description promises is a
+						    column read, visually distinct from the
+						    named enumeration's short status entries. */}
 						<CurrentProjects
 							projects={observed}
 							today={today}
 							variant="page"
 							groupHeadingLevel="h3"
-							compact
+							ledger
 							listTestId="now-observed-projects-list"
 						/>
 						<div className={observedFooterClassName}>

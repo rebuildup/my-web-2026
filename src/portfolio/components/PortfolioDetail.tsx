@@ -485,7 +485,15 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 																		evidenceScreen.caption ??
 																		evidenceScreen.alt,
 																}}
-																frameAspectRatio="16 / 9"
+																// Issue #1266 round-15 (g04) —
+																// a per-slug frame override lets
+																// a capture whose edge must not
+																// be shown (the consent banner
+																// baked into my-web-2026's shot)
+																// be re-cropped at render time;
+																// `top` keeps the page content
+																// and drops the banner band.
+																frameAspectRatio={annotation?.evidenceFrameAspectRatio ?? '16 / 9'}
 																frameObjectPosition="top"
 															/>
 														</Breakout>

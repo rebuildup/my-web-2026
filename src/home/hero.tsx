@@ -205,6 +205,10 @@ function BenchWorkPrint({ work, lead }: { work: HomeHeroWork; lead?: boolean }) 
 							height: 'auto',
 							aspectRatio: '4 / 3',
 							objectFit: 'cover',
+							// Issue #1266 round-3 review — covers are page
+							// screenshots whose title band leads; the centre
+							// crop cut it at the frame's top edge.
+							objectPosition: 'top',
 							backgroundColor: 'bg.subtle',
 						})}
 					/>

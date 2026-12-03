@@ -199,6 +199,26 @@ const subsectionDescriptionClassName = /*#__PURE__*/ css({
 	textWrap: 'pretty',
 });
 
+// Load-bearing annotation: a module-level css() in an entry-reachable module
+// gives it top-level side effects — same contract as the class names above.
+/**
+ * Issue #1266 round-3 review — the in-content ad breaks get ONE
+ * frame: a hairline tray the units sit inside, so each ad reads as
+ * a contained interruption of the reading flow with the same inset
+ * and the same `10`-unit beat above and below, instead of two ad
+ * formats dropped into the page with ad-hoc margins. The tray is
+ * deliberately quieter than the sponsored zone's `sunken` section —
+ * it marks "an ad unit inside the article", not a destination.
+ */
+const adBreakTrayClassName = /*#__PURE__*/ css({
+	padding: '4',
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.subtle',
+	borderRadius: 'md',
+	backgroundColor: 'bg.subtle',
+});
+
 /**
  * The masthead's roster rows — one `<li>` per `PUBLIC_NAV_ITEMS`
  * entry, shared by the desktop strip and the compact menu so the two
@@ -557,10 +577,14 @@ export function HomePage({ data, locale, timeZone, selectedWorksBand }: HomePage
 				    records — "what exists here" is a wayfinding aid, not the
 				    page's opening claim. */}
 				<ExploreSection today={data.observedAt.slice(0, 10)} />
-				{/* ad slot: in-feed link card */}
+				{/* ad slot: in-feed link card — round-3 review: the
+				    break sits in the shared tray frame so its inset and
+				    beat match the leaderboard break below. */}
 				<Container>
 					<div className={css({ marginBlock: '10' })}>
-						<AdToolLinkCard />
+						<div className={adBreakTrayClassName}>
+							<AdToolLinkCard />
+						</div>
 					</div>
 				</Container>
 				{data.dataSource ? (
@@ -575,18 +599,25 @@ export function HomePage({ data, locale, timeZone, selectedWorksBand }: HomePage
 				    index keep the opening of the page, and the ad reads as
 				    an in-content break before the status section. */}
 				<Container>
-					<div className={css({ paddingBlock: '4' })}>
-						<AdTopBanner />
+					<div className={css({ marginBlock: '10' })}>
+						<div className={adBreakTrayClassName}>
+							<AdTopBanner />
+						</div>
 					</div>
 				</Container>
 				<PageSection
 					labelledBy="site-status-heading"
-					tone="sunken"
 					id="status"
 					name="status"
 					// Issue #1266 — the status section is the workshop's
 					// pegboard wall: the instruments (health tiles,
 					// reactions, counter, ambient signals) hang on it.
+					// Round-3 review — it shares the guide section's
+					// pegboard AND ground (no `sunken` step), so guide →
+					// status reads as ONE wall continuing from the cork
+					// works band instead of three unrelated formats;
+					// the heading / rule / whitespace rhythm then
+					// matches the first half's sections.
 					className={css({
 						backgroundImage: workshopTextures.pegboard,
 						backgroundSize: '96px 96px',

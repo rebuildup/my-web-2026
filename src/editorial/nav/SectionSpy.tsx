@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { css, cx } from '../../../styled-system/css';
+import { css } from '../../../styled-system/css';
 import { Container } from '../primitives/Container';
 import { Cluster, listResetClassName } from '../primitives/Flow';
 import { focusRing, noteMonoSm } from '../primitives/shared-styles';
@@ -171,8 +171,15 @@ export function SectionSpy<T>({
 			})}
 		>
 			<Container>
-				<ScrollRegion label="Sections" className={css({ scrollbarWidth: 'none' })}>
-					<Cluster as="ul" gap="6" className={cx(listResetClassName, css({ flexWrap: 'nowrap' }))}>
+				<ScrollRegion label="Sections">
+					{/* Issue #1266 round-3 review — `/stack`'s eight chapter
+					    labels overflowed the strip's measure, so the
+					    rightmost entry was clipped at the viewport edge.
+					    The roster wraps onto a second line instead: every
+					    chapter stays visible without a scroll gesture,
+					    and the strip's published focus offset already
+					    measures the taller band. */}
+					<Cluster as="ul" gap="6" className={listResetClassName}>
 						{items.map((item, index) => {
 							const id = String(item[idKey]);
 							const active = id === activeId;

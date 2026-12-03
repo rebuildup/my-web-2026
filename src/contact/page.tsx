@@ -345,6 +345,17 @@ function ChannelRow({
 							<span lang="en" className={css(noteMonoSm)}>
 								{channel.labelEn}
 							</span>
+							{/* Issue #1266 round-3 review — the protagonist
+							    group is name + purpose + link: what the
+							    channel IS, what it is FOR, and the one
+							    action. Verification freshness is a
+							    CONDITION on that group, so it drops to
+							    the ruled note underneath — one step down,
+							    not a peer of the destination. */}
+							<p className={css(bodySansMdReset)}>
+								<span lang="ja">用途: {PURPOSE_LABEL_JA[channel.purpose]}</span>
+								<span lang="en"> · {PURPOSE_LABEL_EN[channel.purpose]}</span>
+							</p>
 						</div>
 						<ChannelLink channel={channel} prominent />
 						<div
@@ -359,10 +370,6 @@ function ChannelRow({
 								paddingBlockStart: '3',
 							})}
 						>
-							<span className={css(bodySansMdReset)}>
-								<span lang="ja">用途: {PURPOSE_LABEL_JA[channel.purpose]}</span>
-								<span lang="en"> · {PURPOSE_LABEL_EN[channel.purpose]}</span>
-							</span>
 							<span className={css(noteMonoSm)}>{verifiedLabel}</span>
 						</div>
 					</div>

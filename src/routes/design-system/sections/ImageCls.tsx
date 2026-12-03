@@ -112,6 +112,26 @@ export function ImageCls() {
 						})}
 					/>
 				</Cell>
+				{/* Issue #1266 round-3 review — the comparison samples now
+				    sit ADJACENT at the top: eager, placeholder and the
+				    unknown-size degradation path can be compared without
+				    scrolling across the viewport-height measurement
+				    track below. The tall region is the VERIFICATION area
+				    (the lazy cover that must stay below the fold), not a
+				    separator between samples. */}
+				<Cell
+					id="unknown-size"
+					label="unknown size / width: null"
+					note="寸法未計測の row。予約枠を作れないので distortion せずに unchecked へ退避する。"
+				>
+					<PortfolioMediaFigure
+						media={fixtureMedia({
+							id: 'cls-unknown-size',
+							url: `${FIXTURE_BASE}/cls-inline-1280x720.png`,
+							alt: 'CLS fixture — unknown intrinsic size',
+						})}
+					/>
+				</Cell>
 			</div>
 
 			{/*
@@ -178,20 +198,6 @@ export function ImageCls() {
 					sentinel — この行の y 座標が読み込み前後で動かないこと
 				</p>
 			</div>
-
-			<Cell
-				id="unknown-size"
-				label="unknown size / width: null"
-				note="寸法未計測の row。予約枠を作れないので distortion せずに unchecked へ退避する。"
-			>
-				<PortfolioMediaFigure
-					media={fixtureMedia({
-						id: 'cls-unknown-size',
-						url: `${FIXTURE_BASE}/cls-inline-1280x720.png`,
-						alt: 'CLS fixture — unknown intrinsic size',
-					})}
-				/>
-			</Cell>
 		</div>
 	);
 }

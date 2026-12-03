@@ -20,10 +20,11 @@ import {
 import { MeltyFigure, PinnedArtifact, StencilTag, WorkshopInk } from '../../editorial/workshop';
 import { workshopTextures } from '../../editorial/workshop/textures';
 import { isFacetDerivedRole } from '../kind-labels';
+import { classifyHref } from '../markdown.lexer';
 import type { PortfolioAdjacent, PortfolioProject } from '../schema';
 import { selectPortfolioVideo } from '../video-facade';
 import { FACET_LABEL, LINK_LABEL } from '../vocabulary';
-import { PortfolioMarkdown } from './Markdown';
+import { DEFAULT_SITE_ORIGIN, PortfolioMarkdown } from './Markdown';
 import { PortfolioEvidenceNotice } from './PortfolioEvidenceNotice';
 import { PortfolioMediaFigure } from './PortfolioMedia';
 import { PortfolioVideoFacade } from './PortfolioVideoFacade';
@@ -134,6 +135,57 @@ function stripProjectLinks(source: string, urls: ReadonlySet<string>): string {
 	});
 }
 
+/**
+ * Issue #1266 round-3 review — the evidence packet's unit is the
+ * DESTINATION THE PROSE CITES, not the project's link rows. The
+ * evidence markdown names what each URL confirms ("アーキテクチャ",
+ * "README：機能・利用方法") at the link itself, so the packet is
+ * built by reading those citations back out of the body: deduped by
+ * URL, each entry carrying the author's own label — what checking
+ * that link verifies — instead of repeating the bare `project.links`
+ * rows the prose already unwraps to text.
+ */
+interface EvidenceCitation {
+	/** Canonical comparison key (trailing punctuation / slashes removed). */
+	readonly key: string;
+	/** The href as the author wrote it, minus sentence punctuation. */
+	readonly url: string;
+	/** The markdown link text — what following this link confirms. */
+	readonly label: string;
+}
+
+const MD_LINK_PATTERN = /\[([^\]]+)\]\(([^)\s]+)\)/g;
+
+/** Strip sentence punctuation and trailing slashes for URL comparison only. */
+function canonicalUrlKey(url: string): string {
+	return url.replace(/[.,;:!?)\]]+$/, '').replace(/\/+$/, '');
+}
+
+/** Every match key a stored URL or markdown href may be compared under. */
+function urlMatchKeys(url: string): string[] {
+	const bare = url.replace(/[.,;:!?)\]]+$/, '');
+	return [...new Set([url, bare, canonicalUrlKey(url), canonicalUrlKey(bare)])];
+}
+
+function citationLabel(raw: string): string {
+	return raw.replace(/[*_`~]/g, '').trim();
+}
+
+function extractEvidenceCitations(source: string): EvidenceCitation[] {
+	const citations: EvidenceCitation[] = [];
+	const seen = new Set<string>();
+	for (const match of source.matchAll(MD_LINK_PATTERN)) {
+		const raw = (match[2] ?? '').trim();
+		if (raw === '') continue;
+		const bare = raw.replace(/[.,;:!?)\]]+$/, '');
+		const key = canonicalUrlKey(raw);
+		if (key === '' || seen.has(key)) continue;
+		seen.add(key);
+		citations.push({ key, url: bare === '' ? raw : bare, label: citationLabel(match[1] ?? '') });
+	}
+	return citations;
+}
+
 export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 	const cover = project.media.find((m) => m.isCover) ?? project.media[0] ?? null;
 	const coverIndex = cover === null ? -1 : project.media.indexOf(cover);
@@ -143,18 +195,27 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 	// (Issue #1266 design-fix: implementation/evidence used to be
 	// full-width text bands with no artifact).
 	const screens = project.media.filter((m, i) => i !== coverIndex && m.url !== null).slice(0, 2);
-	const linkUrls = new Set(project.links.map((link) => link.url));
+	// Every comparison variant of every stored link URL, so the prose
+	// stripper matches a markdown href whether or not it carries
+	// sentence punctuation or a trailing slash the row does not.
+	const linkUrls = new Set(project.links.flatMap((link) => urlMatchKeys(link.url)));
 	const dedupeBody = (md: string) => stripProjectLinks(md, linkUrls);
-	// Issue #1266 round-2 design review — the evidence section's
-	// CONFIRMING destinations: project links the evidence markdown
-	// actually cites move forward into the pinned packet beside the
-	// prose (成果 / Evidence reads as "here is the artifact, here is
-	// where to check it"), and leave the §07 rail so no destination
-	// is presented twice — the same no-duplication contract
-	// `stripProjectLinks` keeps inside the prose.
+	// Issue #1266 round-3 design review — the evidence section's
+	// CONFIRMING destinations are the citations inside its own
+	// markdown, deduped by URL and labelled by what the author says
+	// each one verifies. They move forward into the pinned packet
+	// beside the prose (成果 / Evidence reads as "here is the claim,
+	// here is where to check it"), and every cited URL leaves the §07
+	// rail so no destination is presented twice — the same
+	// no-duplication contract `stripProjectLinks` keeps inside the
+	// prose. A `project.links` row the evidence body does NOT cite
+	// stays in the rail.
 	const evidenceSource = project.evidenceMd ?? '';
-	const evidenceLinks = project.links.filter((link) => evidenceSource.includes(link.url));
-	const railLinks = project.links.filter((link) => !evidenceLinks.includes(link));
+	const evidenceCitations = extractEvidenceCitations(evidenceSource);
+	const citationKeys = new Set(evidenceCitations.map((citation) => citation.key));
+	const evidenceUrls = new Set(evidenceCitations.flatMap((citation) => urlMatchKeys(citation.url)));
+	const evidenceBody = (md: string) => stripProjectLinks(md, evidenceUrls);
+	const railLinks = project.links.filter((link) => !citationKeys.has(canonicalUrlKey(link.url)));
 	// Issue #870: a `kind: 'video'` link whose URL this repository can
 	// validate gets a play affordance instead of being only a line in
 	// §07. The primary link is then the first NON-video link, so the
@@ -420,10 +481,11 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 						// a stencil tag marks the rail as the decision's
 						// shipped result and each frame carries its index.
 						const withScreens = section.id === 'implementation' && screens.length > 0;
-						// Round-2 review — Evidence gets the confirming
-						// packet: cited destinations pinned beside the
-						// prose instead of flattened into the far rail.
-						const withEvidencePacket = section.id === 'evidence' && evidenceLinks.length > 0;
+						// Round-3 review — Evidence gets the confirming
+						// packet: every destination the prose cites, deduped
+						// and labelled by what it verifies, pinned beside
+						// the prose instead of flattened into the far rail.
+						const withEvidencePacket = section.id === 'evidence' && evidenceCitations.length > 0;
 						return (
 							<PageSection
 								key={section.id}
@@ -484,19 +546,25 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 															loading="lazy"
 															frameAspectRatio="16 / 10"
 														/>
-														{media.caption ? (
-															<p
-																className={css({
-																	margin: '0',
-																	fontFamily: 'mono',
-																	fontSize: 'xs',
-																	letterSpacing: '0.04em',
-																	color: 'text.muted',
-																})}
-															>
-																{media.caption}
-															</p>
-														) : null}
+														{/* Round-3 review — the caption
+														    marks WHERE the decision
+														    shipped: the recorded
+														    surface name reads at body
+														    size (caption, falling back
+														    to alt) so the judgment →
+														    screen pair is traceable,
+														    not a footnote. */}
+														<p
+															className={css({
+																margin: '0',
+																fontFamily: 'sans',
+																fontSize: 'sm',
+																lineHeight: '1.6',
+																color: 'text.default',
+															})}
+														>
+															{media.caption ?? media.alt}
+														</p>
 													</PinnedArtifact>
 												))}
 											</Stack>
@@ -505,13 +573,18 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 								) : withEvidencePacket ? (
 									<Grid template="12" gap="6" columnGap={{ base: '4', lg: '10' }}>
 										<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>
-											<PortfolioMarkdown source={dedupeBody(body)} />
+											{/* Round-3 — the prose keeps its words; every
+											    cited destination lives ONCE, in the
+											    packet, labelled by what it verifies. */}
+											<PortfolioMarkdown source={evidenceBody(body)} />
 										</GridItem>
 										<GridItem span={{ base: 12, lg: 5 }} className={css({ minWidth: '0' })}>
-											{/* The confirming packet — the destinations
-											    the evidence prose cites, pinned as one
-											    work order so "what was verified" and
-											    "where to check it" read together. */}
+											{/* The confirming packet — every destination
+											    the evidence prose cites, deduped by URL and
+											    pinned as one work order. Each entry's label
+											    is the author's own words for what checking
+											    it verifies; a URL that is also a project
+											    link row keeps its kind eyebrow. */}
 											<PinnedArtifact fastener="clip" tone="paperShade" tilt={0.8}>
 												<Stack gap="3">
 													<StencilTag>evidence — 確認先</StencilTag>
@@ -527,27 +600,27 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 														この判断が実現したものを確認できる先です。
 													</p>
 													<Stack as="ul" gap="3" className={listResetClassName}>
-														{evidenceLinks.map((link) => (
-															<li key={link.id}>
-																<a
-																	href={link.url}
-																	target="_blank"
-																	rel="noopener noreferrer"
-																	className={css({
-																		display: 'flex',
-																		flexDirection: 'column',
-																		gap: '1',
-																		minWidth: '0',
-																		color: 'text.accent',
-																		textDecoration: 'underline',
-																		textUnderlineOffset: '0.18em',
-																		textDecorationThickness: '1px',
-																		_hover: { textDecorationThickness: '2px' },
-																		_focusVisible: focusRing,
-																	})}
-																>
+														{evidenceCitations.map((citation) => {
+															const projectLink = project.links.find(
+																(link) => canonicalUrlKey(link.url) === citation.key,
+															);
+															const verdict = classifyHref(citation.url, DEFAULT_SITE_ORIGIN);
+															const entryClass = css({
+																display: 'flex',
+																flexDirection: 'column',
+																gap: '1',
+																minWidth: '0',
+																color: 'text.accent',
+																textDecoration: 'underline',
+																textUnderlineOffset: '0.18em',
+																textDecorationThickness: '1px',
+																_hover: { textDecorationThickness: '2px' },
+																_focusVisible: focusRing,
+															});
+															const entryBody = (
+																<>
 																	<span className={css(eyebrowMonoXs)}>
-																		{LINK_LABEL[link.kind]}
+																		{projectLink ? LINK_LABEL[projectLink.kind] : 'Source'}
 																	</span>
 																	<span
 																		className={css({
@@ -557,16 +630,68 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 																			overflowWrap: 'anywhere',
 																		})}
 																	>
-																		{link.label ?? link.url}
+																		{citation.label === '' ? citation.url : citation.label}
 																	</span>
-																</a>
-															</li>
-														))}
+																	<span
+																		className={css({
+																			fontFamily: 'mono',
+																			fontSize: 'xs',
+																			letterSpacing: '0.02em',
+																			color: 'text.muted',
+																			overflowWrap: 'anywhere',
+																		})}
+																	>
+																		{citation.url}
+																	</span>
+																</>
+															);
+															return (
+																<li key={citation.key}>
+																	{verdict.outcome === 'allowed' ? (
+																		<a
+																			href={verdict.href}
+																			target={verdict.target === '_blank' ? '_blank' : undefined}
+																			rel={verdict.rel === '' ? undefined : verdict.rel}
+																			className={entryClass}
+																		>
+																			{entryBody}
+																		</a>
+																	) : (
+																		<span
+																			className={css({
+																				display: 'flex',
+																				flexDirection: 'column',
+																				gap: '1',
+																			})}
+																		>
+																			{entryBody}
+																		</span>
+																	)}
+																</li>
+															);
+														})}
 													</Stack>
 												</Stack>
 											</PinnedArtifact>
 										</GridItem>
 									</Grid>
+								) : section.id === 'motivation' ? (
+									// Round-3 review — 動機 is usually a short
+									// statement; pinned as the project's brief
+									// card it stops reading as a lone paragraph
+									// in a full-bleed band, and the flow into
+									// 実装 stays tight.
+									<PinnedArtifact
+										fastener="clip"
+										tone="paper"
+										tilt={-0.8}
+										className={css({ maxWidth: '46rem' })}
+									>
+										<Stack gap="4">
+											<StencilTag>brief — 動機</StencilTag>
+											<PortfolioMarkdown source={dedupeBody(body)} />
+										</Stack>
+									</PinnedArtifact>
 								) : (
 									<PortfolioMarkdown source={dedupeBody(body)} />
 								)}

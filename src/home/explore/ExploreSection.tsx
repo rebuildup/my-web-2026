@@ -9,6 +9,7 @@ import { SectionHeading } from '../../editorial/primitives/SectionHeading';
 import { TextLink } from '../../editorial/primitives/TextLink';
 import { cardTitleClassName, cardTitleLinkClassName } from '../../editorial/primitives/card-title';
 import { ARROW_FORWARD_PATH } from '../../editorial/primitives/material-symbol-paths';
+import { WorkshopInk } from '../../editorial/workshop';
 import { workshopTextures } from '../../editorial/workshop/textures';
 import { CAPABILITIES } from '../capabilities/registry';
 import { VisitTrail } from '../guide/VisitTrail';
@@ -265,53 +266,64 @@ export function ExploreSection({ today }: ExploreSectionProps) {
 			labelledBy="site-guide-heading"
 			id="explore"
 			name="explore"
+			// Issue #1266 round-3 review — the guide used to open on a
+			// third surface (graph paper) between the cork works wall
+			// and the pegboard status wall, so the page's second half
+			// read as three unrelated formats. The destinations now
+			// hang on the SAME pegboard the status instruments use:
+			// guide → status is one wall, and the works band's cork →
+			// pegboard hand-off is the workshop's own sequence (work
+			// pinned up, tools hung beside it). Heading and card
+			// baselines already share the section's Container measure
+			// with the works band — the surface was the only drift.
 			className={css({
-				backgroundColor: 'workshop.paper',
-				backgroundImage: workshopTextures.graph,
-				backgroundSize: '120px 120px',
+				backgroundImage: workshopTextures.pegboard,
+				backgroundSize: '96px 96px',
 			})}
 		>
-			<SectionHeading
-				id="site-guide-heading"
-				eyebrow="00 — Explore"
-				title="サイト案内"
-				titleEn="Site guide"
-				description="このサイトの行き先を、内容の分類ごとの面で並べています。各カードの色面はその行き先の内容分類を示し、点線の別線はサイトの外へ出る拠点です。"
-			/>
-			{/* Issue #1135 — the cards sit on the row's TOP edge. A grid
+			<WorkshopInk>
+				<SectionHeading
+					id="site-guide-heading"
+					eyebrow="00 — Explore"
+					title="サイト案内"
+					titleEn="Site guide"
+					description="このサイトの行き先を、内容の分類ごとの面で並べています。各カードの色面はその行き先の内容分類を示し、点線の別線はサイトの外へ出る拠点です。"
+				/>
+				{/* Issue #1135 — the cards sit on the row's TOP edge. A grid
 			    item is stretched to its row's height by default, so the
 			    shortest card of a row ran its colour field far below its
 			    own copy: the L-C review measured an empty tail of 0.57 on
 			    the explore grid. The cards keep their own height now. */}
-			<Grid
-				columns={3}
-				gap="6"
-				as="ul"
-				className={cx(listResetClassName, cardsTopAlignedClassName)}
-			>
-				{destinations.map((destination) => (
-					<ExploreCard key={destination.id} destination={destination} />
-				))}
-			</Grid>
-			{planned.length > 0 ? (
-				<p className={plannedClassName} data-testid="explore-planned">
-					<Badge tone="neutral">planned</Badge>{' '}
-					{planned
-						.map(
-							(capability) =>
-								`${capability.label} — ${capability.labelJa}: ${capability.summaryJa}`,
-						)
-						.join(' / ')}
-				</p>
-			) : null}
-			{/* Issue #936 — the visitor's own recently-visited
+				<Grid
+					columns={3}
+					gap="6"
+					as="ul"
+					className={cx(listResetClassName, cardsTopAlignedClassName)}
+				>
+					{destinations.map((destination) => (
+						<ExploreCard key={destination.id} destination={destination} />
+					))}
+				</Grid>
+				{planned.length > 0 ? (
+					<p className={plannedClassName} data-testid="explore-planned">
+						<Badge tone="neutral">planned</Badge>{' '}
+						{planned
+							.map(
+								(capability) =>
+									`${capability.label} — ${capability.labelJa}: ${capability.summaryJa}`,
+							)
+							.join(' / ')}
+					</p>
+				) : null}
+				{/* Issue #936 — the visitor's own recently-visited
 			    destinations. Renders nothing on SSR, first visit
 			    or blocked storage; the grid above is complete
 			    without it. Every card `href` resolves to the
 			    destination's own index route. */}
-			<div className={css({ marginBlockStart: '8' })}>
-				<VisitTrail />
-			</div>
+				<div className={css({ marginBlockStart: '8' })}>
+					<VisitTrail />
+				</div>
+			</WorkshopInk>
 		</PageSection>
 	);
 }

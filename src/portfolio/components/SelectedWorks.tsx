@@ -219,6 +219,7 @@ function WorkMedia({
 			media={cover}
 			loading={eager ? 'eager' : 'lazy'}
 			frameAspectRatio={ratio}
+			frameObjectPosition="top"
 		/>
 	);
 }
@@ -236,7 +237,17 @@ function FeatureMedia({ project }: { project: PortfolioProject }) {
 	if (!cover) return null;
 	return (
 		<Stack gap="3">
-			<PortfolioMediaFigure media={cover} loading="eager" frameAspectRatio={FEATURE_RATIO} />
+			{/* Issue #1266 round-3 review — the cover is a page
+			    screenshot whose title band leads; the default centre
+			    crop cut 「宇部高専祭ウェブサイト2025」 at the frame's
+			    top edge. `top` anchors the crop to the bitmap's top
+			    edge (same contract as the hero wall). */}
+			<PortfolioMediaFigure
+				media={cover}
+				loading="eager"
+				frameAspectRatio={FEATURE_RATIO}
+				frameObjectPosition="top"
+			/>
 			{extras.length > 0 ? (
 				<Cluster gap="3">
 					{extras.map((media) => (
@@ -245,6 +256,7 @@ function FeatureMedia({ project }: { project: PortfolioProject }) {
 							media={media}
 							loading="lazy"
 							frameAspectRatio="1 / 1"
+							frameObjectPosition="top"
 							className={css({ flex: '1 1 0', minWidth: '0' })}
 						/>
 					))}
@@ -279,6 +291,7 @@ function SeriesMedia({ project }: { project: PortfolioProject }) {
 					media={cover}
 					loading="lazy"
 					frameAspectRatio="4 / 3"
+					frameObjectPosition="top"
 					hideCaption
 					className={css({ flex: '1 1 0', minWidth: '0' })}
 				/>
@@ -286,6 +299,7 @@ function SeriesMedia({ project }: { project: PortfolioProject }) {
 					media={extra}
 					loading="lazy"
 					frameAspectRatio="4 / 3"
+					frameObjectPosition="top"
 					hideCaption
 					className={css({ flex: '1 1 0', minWidth: '0' })}
 				/>
@@ -572,7 +586,13 @@ export function SelectedWorks({ works, headingLevel = 'h3' }: SelectedWorksProps
 													/>
 												)}
 												<WorkEyebrow index={i + 1} project={project} />
-												<Heading className={cx(cardTitleClassName, css({ textWrap: 'balance' }))}>
+												{/* Issue #1266 round-3 review — `balance`
+												    orphaned a single glyph onto the last
+												    line in the narrow wall cells (the
+												    手書きアニメーション defect). `pretty`
+												    keeps the same evenness goal without
+												    the one-character line. */}
+												<Heading className={cx(cardTitleClassName, css({ textWrap: 'pretty' }))}>
 													<a href={`/portfolio/${project.slug}`} className={workTitleLinkClassName}>
 														{project.title}
 													</a>

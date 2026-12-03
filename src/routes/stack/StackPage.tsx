@@ -328,12 +328,15 @@ function StackRelationMapFrame({
 	ariaLabel,
 	viewBox,
 	markerId,
+	footer,
 	children,
 }: {
 	testId: string;
 	ariaLabel: string;
 	viewBox: string;
 	markerId: string;
+	/** Optional reading rail drawn inside the same board frame. */
+	footer?: ReactNode;
 	children: ReactNode;
 }) {
 	return (
@@ -351,6 +354,7 @@ function StackRelationMapFrame({
 				</defs>
 				{children}
 			</svg>
+			{footer}
 		</div>
 	);
 }
@@ -435,6 +439,68 @@ function stackMapWire(d: string, label: string, lx: number, ly: number, markerId
 }
 
 /**
+ * The first sentence of an item's 採用理由 — the clause that states
+ * the decision before its supporting detail. `null` when the reason
+ * is empty (never happens for committed data; the fallback keeps the
+ * map honest if it does).
+ */
+function stackReasonLead(reason: string): string | null {
+	const lead = reason.split('。')[0]?.trim();
+	return lead === undefined || lead === '' ? null : lead;
+}
+
+/**
+ * RuntimeReasonKey — the runtime diagram's reason rail (Issue #1266
+ * round-3 review). The relation map shows HOW the pieces connect;
+ * this ledger maps each tech name to its 採用理由 lead so the chapter
+ * opens on "which technology, and why it was chosen" instead of a
+ * wire diagram the reader must decode before the item rows repeat
+ * the same facts in prose.
+ */
+function RuntimeReasonKey({ items }: { items: readonly StackItemView[] }) {
+	return (
+		<Stack as="ol" gap="2" className={cx(listResetClassName, css({ marginBlockStart: '6' }))}>
+			{items.map((item) => {
+				const lead = stackReasonLead(item.reason);
+				return (
+					<li
+						key={item.id}
+						className={css({
+							display: 'grid',
+							gridTemplateColumns: { base: '1fr', sm: 'minmax(0, 10rem) minmax(0, 1fr)' },
+							columnGap: '4',
+							alignItems: 'baseline',
+						})}
+					>
+						<span
+							className={css({
+								fontFamily: 'mono',
+								fontSize: 'sm',
+								fontWeight: '700',
+								color: 'text.default',
+							})}
+						>
+							{item.name}
+						</span>
+						<span
+							className={css({
+								fontFamily: 'sans',
+								fontSize: 'sm',
+								lineHeight: '1.6',
+								color: 'text.muted',
+								minWidth: '0',
+							})}
+						>
+							{lead ?? item.reason}
+						</span>
+					</li>
+				);
+			})}
+		</Stack>
+	);
+}
+
+/**
  * RuntimeRelationMap — the runtime section's one-glance system map
  * (Issue #1266 design-fix). The hero atlas lists every item; this
  * diagram shows how the runtime section's pieces RELATE: one Worker
@@ -442,15 +508,18 @@ function stackMapWire(d: string, label: string, lx: number, ly: number, markerId
  * it, Vite builds it. Rendered as SVG on `lg` and up — below that
  * the item rows below carry the same facts without a shrunken map.
  * Node names mirror `STACK_SECTIONS[runtime]` item names; edges are
- * the section's own `responsibility` claims drawn as wiring.
+ * the section's own `responsibility` claims drawn as wiring. The
+ * reason rail beneath the diagram maps each node name to its
+ * 採用理由 lead (round-3 review).
  */
-function RuntimeRelationMap() {
+function RuntimeRelationMap({ items }: { items: readonly StackItemView[] }) {
 	return (
 		<StackRelationMapFrame
 			testId="stack-runtime-map"
 			ariaLabel="Runtime system map: one Cloudflare Worker hosts TanStack Start and the Hono boundary; React renders the UI; TypeScript types the source; Vite builds the bundles. D1, R2 and Static Assets are Worker bindings."
 			viewBox="0 0 760 330"
 			markerId="stack-map-arrow"
+			footer={<RuntimeReasonKey items={items} />}
 		>
 			{/* top row — the serving chain */}
 			{stackMapNode(30, 30, 190, 'Cloudflare Workers', 'single Worker runtime')}
@@ -507,6 +576,113 @@ function DeliveryFlowMap() {
 				本番 deploy は Workers Builds のみ — GitHub Actions は検証専用 / secrets の SoT は Infisical
 			</text>
 		</StackRelationMapFrame>
+	);
+}
+
+/**
+ * DeliveryLedger — the delivery chapter's first-read element (Issue
+ * #1266 round-3 review). Where the runtime chapter opens on a
+ * relation diagram, delivery opens on the PROCESS ORDER itself: a
+ * numbered reading of each gate in the order a change meets it,
+ * carrying the step's 判断 (採用理由 lead, from the committed item
+ * data) and its 担当 (the owner the section description already
+ * names — CI for the gates, the owner for approval, Workers Builds
+ * for the deploy, Infisical for secrets). The flow diagram below
+ * stays as the second read; this ledger is the one that answers
+ * "what happens, in what order, and who decides" without decoding
+ * wires.
+ */
+const DELIVERY_LEDGER_OWNERS: Readonly<Record<string, string>> = {
+	'gate-fast': 'CI — 全変更',
+	'gate-integration': 'CI — release candidate',
+	'gate-release': 'CI — merge 前',
+	'workers-builds': 'Cloudflare — main push',
+	'github-actions-delivery': 'CI — 検証専用',
+	infisical: 'Infisical — secret SoT',
+};
+
+function DeliveryLedger({ items }: { items: readonly StackItemView[] }) {
+	return (
+		<ol
+			data-testid="stack-delivery-ledger"
+			className={css({
+				margin: '0',
+				marginBlockStart: '8',
+				padding: '0',
+				listStyle: 'none',
+				borderBlockStartWidth: '1px',
+				borderBlockStartStyle: 'solid',
+				borderBlockStartColor: 'border.subtle',
+			})}
+		>
+			{items.map((item, index) => {
+				const lead = stackReasonLead(item.reason);
+				return (
+					<li
+						key={item.id}
+						className={css({
+							display: 'grid',
+							gridTemplateColumns: {
+								base: '1fr',
+								lg: '3rem minmax(0, 10rem) minmax(0, 1fr) minmax(0, 11rem)',
+							},
+							columnGap: { base: '2', lg: '6' },
+							rowGap: '1',
+							alignItems: 'baseline',
+							paddingBlock: '3',
+							borderBlockEndWidth: '1px',
+							borderBlockEndStyle: 'solid',
+							borderBlockEndColor: 'border.subtle',
+							minWidth: '0',
+						})}
+					>
+						<span
+							className={css({
+								fontFamily: 'mono',
+								fontSize: 'xs',
+								fontVariantNumeric: 'tabular-nums',
+								color: 'text.muted',
+							})}
+						>
+							{String(index + 1).padStart(2, '0')}
+						</span>
+						<span
+							className={css({
+								fontFamily: 'mono',
+								fontSize: 'sm',
+								fontWeight: '700',
+								color: 'text.default',
+								minWidth: '0',
+							})}
+						>
+							{item.name}
+						</span>
+						<span
+							className={css({
+								fontFamily: 'sans',
+								fontSize: 'sm',
+								lineHeight: '1.6',
+								color: 'text.muted',
+								minWidth: '0',
+							})}
+						>
+							{lead ?? item.reason}
+						</span>
+						<span
+							className={css({
+								fontFamily: 'mono',
+								fontSize: 'xs',
+								letterSpacing: '0.04em',
+								color: 'text.muted',
+								justifySelf: { lg: 'end' },
+							})}
+						>
+							{DELIVERY_LEDGER_OWNERS[item.id] ?? '—'}
+						</span>
+					</li>
+				);
+			})}
+		</ol>
 	);
 }
 
@@ -568,10 +744,18 @@ function StackSectionBlock({
 			/>
 			{/* Issue #1266 design-fix + round-2 review — the sections
 			    whose reading IS a relation open with their diagram:
-			    the runtime system map, the delivery process flow and
-			    the component-integration wiring, before the item rows
-			    that carry the detail and the evidence links. */}
-			{section.id === 'runtime' ? <RuntimeRelationMap /> : null}
+			    the runtime system map (with its reason rail), the
+			    delivery process flow and the component-integration
+			    wiring, before the item rows that carry the detail and
+			    the evidence links. Round-3 review: each chapter's
+			    FIRST-READ element differs — runtime leads with the
+			    relation map plus the reason key, delivery leads with
+			    the process-order ledger (the flow map follows as the
+			    second read), and the code-comparison chapters give
+			    their before/after pairs the full measure (see
+			    StackItemRow). */}
+			{section.id === 'runtime' ? <RuntimeRelationMap items={section.items} /> : null}
+			{section.id === 'delivery' ? <DeliveryLedger items={section.items} /> : null}
 			{section.id === 'delivery' ? <DeliveryFlowMap /> : null}
 			{section.id === 'component-integration' ? <ComponentRelationMap /> : null}
 			{/* Issue #1266 (Proposal L) — each section's items rack on
@@ -674,76 +858,26 @@ function StackItemRow({ item }: { item: StackItemView }) {
 						</Disclosure>
 					</div>
 				) : null}
-				{item.samples !== undefined && item.samples.length > 0 ? (
-					item.samples.length === 2 ? (
-						// Issue #1266 design-fix — a two-sample item is a
-						// before/after pair (the Biome format sample, the
-						// deferred compression proposal): render it as a
-						// comparison surface — same width, side by side —
-						// so the diff is traceable at a glance instead of
-						// two stacked dumps the reader must scroll between.
-						<>
-							<p
-								className={css({
-									margin: '0',
-									fontFamily: 'mono',
-									fontSize: 'xs',
-									letterSpacing: '0.06em',
-									textTransform: 'uppercase',
-									color: 'text.muted',
-								})}
-							>
-								before ⇄ after — 同じ入力を並べて比較
-							</p>
-							<Grid
-								template="12"
-								gap="4"
-								columnGap={{ base: '4', lg: '6' }}
-								data-testid={`stack-samples-${item.id}`}
-								className={css({ minWidth: '0' })}
-							>
-								{item.samples.map((sample) => (
-									<GridItem
-										key={sample.label}
-										span={{ base: 12, lg: 6 }}
-										className={css({ minWidth: '0' })}
-									>
-										<Stack gap="2" className={css({ minWidth: '0' })}>
-											<CodeBlock
-												label={sample.label}
-												code={sample.code}
-												language={sample.language}
-												wrap
-											/>
-											{sample.note !== undefined ? (
-												<p className={css(noteSansXsBody)}>{sample.note}</p>
-											) : null}
-										</Stack>
-									</GridItem>
-								))}
-							</Grid>
-						</>
-					) : (
-						<Stack
-							data-testid={`stack-samples-${item.id}`}
-							gap="4"
-							className={css({ minWidth: '0' })}
-						>
-							{item.samples.map((sample) => (
-								<Stack key={sample.label} gap="2" className={css({ minWidth: '0' })}>
-									<CodeBlock
-										label={sample.label}
-										code={sample.code}
-										language={sample.language}
-										wrap
-									/>
-									{sample.note !== undefined ? (
-										<p className={css(noteSansXsBody)}>{sample.note}</p>
-									) : null}
-								</Stack>
-							))}
-						</Stack>
-					)
+				{item.samples !== undefined && item.samples.length > 0 && item.samples.length !== 2 ? (
+					<Stack
+						data-testid={`stack-samples-${item.id}`}
+						gap="4"
+						className={css({ minWidth: '0' })}
+					>
+						{item.samples.map((sample) => (
+							<Stack key={sample.label} gap="2" className={css({ minWidth: '0' })}>
+								<CodeBlock
+									label={sample.label}
+									code={sample.code}
+									language={sample.language}
+									wrap
+								/>
+								{sample.note !== undefined ? (
+									<p className={css(noteSansXsBody)}>{sample.note}</p>
+								) : null}
+							</Stack>
+						))}
+					</Stack>
 				) : null}
 				{item.checks !== undefined && item.checks.length > 0 ? (
 					<StackChecks checks={item.checks} itemId={item.id} />
@@ -784,6 +918,64 @@ function StackItemRow({ item }: { item: StackItemView }) {
 					</Cluster>
 				) : null}
 			</Stack>
+			{item.samples !== undefined && item.samples.length === 2 ? (
+				// Issue #1266 round-3 review — a two-sample item is a
+				// before/after pair (the Biome format sample, the
+				// deferred compression proposal). It used to live inside
+				// the detail column, where each half got ~a third of the
+				// page — too narrow to compare code. As a THIRD child of
+				// the row's own grid it spans BOTH columns (`1 / -1`),
+				// so the pair gets the full measure while the name /
+				// reason / evidence columns keep their split above.
+				<Stack
+					gap="2"
+					data-testid={`stack-samples-${item.id}`}
+					className={css({
+						gridColumn: '1 / -1',
+						minWidth: '0',
+						marginBlockStart: '6',
+					})}
+				>
+					<p
+						className={css({
+							margin: '0',
+							fontFamily: 'mono',
+							fontSize: 'xs',
+							letterSpacing: '0.06em',
+							textTransform: 'uppercase',
+							color: 'text.muted',
+						})}
+					>
+						before ⇄ after — 同じ入力を並べて比較
+					</p>
+					<Grid
+						template="12"
+						gap="4"
+						columnGap={{ base: '4', lg: '6' }}
+						className={css({ minWidth: '0' })}
+					>
+						{item.samples.map((sample) => (
+							<GridItem
+								key={sample.label}
+								span={{ base: 12, lg: 6 }}
+								className={css({ minWidth: '0' })}
+							>
+								<Stack gap="2" className={css({ minWidth: '0' })}>
+									<CodeBlock
+										label={sample.label}
+										code={sample.code}
+										language={sample.language}
+										wrap
+									/>
+									{sample.note !== undefined ? (
+										<p className={css(noteSansXsBody)}>{sample.note}</p>
+									) : null}
+								</Stack>
+							</GridItem>
+						))}
+					</Grid>
+				</Stack>
+			) : null}
 		</Split>
 	);
 }

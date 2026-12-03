@@ -214,3 +214,13 @@ Goal を親の #1266 に接続し、実行側が必要に応じ子 Issue / Spec 
 - 批評方法の改訂: first-view 6枚 sheet の欠陥チェックに加え、**全公開 route の full-page capture** を対象に「デザイン作品としての完成度」（構成の意図・素材の関係・空間/時間の設計・ページ目的との整合）を codex exec で評価する。PASS/FAIL ではなく完成度評定と欠陥差し戻しを行う。
 - スキル版: design-skills v0.7.1 = 最新正式版（適用済み）。aude-skills 最新 v0.15.0 の差分は GUI debug 系で設計工程に影響なし — 記録のみ。
 - 既存検証資産（capture/audit/interaction/video パイプライン）は再利用し、制作に集中する。
+
+### 12.3 デザイン完成度レビュー round 1 と修正ラウンド（2026-12-03）
+
+- §12.2 の改訂批評法で初回実施: 全公開14 route の full-page capture（desktop light）を3枚/シートで15シート化し、`codex exec -i` に「ページごとの STRONG/ADEQUATE/THIN 評価 + 案全体のアートディレクション一貫性 + 明白な欠陥のみ」の design-director 批評を実施（`.tmp/v2/vision-review-design.sh`、結果 `.tmp/v2/reviews-design-r1/`）。
+- **結果: 全15シート FIX**。STRONG は各案とも index/activity/design-system/portfolio 系。一方 **THIN が3案共通で `/contact` `/links` `/commission` `/portfolio/$slug` `/stack`（+L `/about`）** — まさに §12.1 が指摘した「テキスト主体の下層」の残存を定量的に確認。
+- **制作ラウンド（修正 subagent ×3）**: 各 THIN ページをページ目的から再構成 — J `42486f43`（BoxOfficeTicket/外部 index/site entrance/RequestFlowDiagram/evidence screen/case-study sections）、K `fb5e2711`（MarginSketch/WorkerBindingMap/WorksShowcase/PlateAnnotation/連絡 protagonist）、L `114d493b`（ExperienceCard/RuntimeRelationMap/SpecimenPlate/links の material 別 board/grouping）。併せて欠陥修正: K activity 曲線の文字横断、K keyboard 右端クリップ、J/K stack コード右端クリップ、J commission timecode 重なり、L portfolio 空画像枠、tools/contact の余白揃え、裸 ISO 日付ラベル。
+- **機械検査（修正後 head で再実施・全グリーン）**: axe = `tools-color-palette` iframe 内部 baseline のみ、geometry overflowX=0 全 route、parity 15×3=200/機能一致、dynamic-equiv 267×3 mismatch 0。監査 JSON は各案に commit（J `bfd52817` / K `2c64e55e` / L `0d2d9f57`）。
+- **レビュー証跡**: `docs/visual/proposals/<name>/vision-review/design-round-1/` に批評 markdown + README を commit（J `3172c919` / K `88e2ee6d` / L `e390fd2f`）。
+- **round-2 再批評**: 修正後の full-page 再撮影・シート再構築済み（`.tmp/captures-v2-full/`、`.tmp/v2/sheets-full/`）。codex exec クォータ枯渇のため 15:38 JST リセット後に `design-batch.sh` を実行予定。
+- head: J `3172c919` / K `88e2ee6d` / L `e390fd2f`。

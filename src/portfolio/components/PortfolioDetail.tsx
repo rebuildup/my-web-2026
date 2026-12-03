@@ -802,7 +802,12 @@ function ProseWithScreenRail({
 		return <PortfolioMarkdown source={body} />;
 	}
 	return (
-		<Grid template="12" gap="6" columnGap="10" className={css({ marginBlock: '8' })}>
+		<Grid
+			template="12"
+			gap="6"
+			columnGap={{ base: '4', lg: '10' }}
+			className={css({ marginBlock: '8' })}
+		>
 			<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>
 				<PortfolioMarkdown source={body} />
 			</GridItem>

@@ -341,7 +341,7 @@ function InterestsSection({
 				    考え、どう作る人なのか" is shown, not only told.
 				    The reel degrades to nothing when no cover
 				    resolves — the list alone still stands. */}
-				<Grid template="12" gap="6" columnGap="10">
+				<Grid template="12" gap="6" columnGap={{ base: '4', lg: '10' }}>
 					<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>
 						<Stack as="ol" gap="10" className={listResetClassName}>
 							{interests.map((interest, index) => (
@@ -448,7 +448,7 @@ function SkillsSection({
 				    anchor Interests got: the cover frames of the works
 				    the skills list cites as evidence, so a tool name
 				    is never just a string in a ledger. */}
-				<Grid template="12" gap="6" columnGap="10">
+				<Grid template="12" gap="6" columnGap={{ base: '4', lg: '10' }}>
 					<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
 						<SkillsList skills={skills} />
 					</GridItem>

@@ -43,12 +43,13 @@ J/K/L の実装済み案を AC-01〜AC-09 と制作原則に照らした比較�
 - **リスク**: K の綴じ目帯は修正必須（コンテンツ横断）。J の下層浸透は工数大。L は parallax の実装複雑度が最も高いが reduced-motion 契約は確認済み。
 - **採択判断の軸候補**: (a) index/portfolio の第一印象の独自性、(b) 全 route への世界観浸透の実現可能性、(c) 実装・保守コスト、(d) owner の美的嗜好。
 
-## ステータス（2026-12-03 更新）
+## ステータス（2026-12-03 更新・第2次）
 
-- 修正ラウンド: 3ラウンド実施済み（実装欠陥 → codex 再批評残件 → 微修正）。J `72eaa335` / K `9b9e7370` / L `245ac5f9`。
-- 機械検査は最終状態でグリーン（axe: iframe 内部のみ baseline、geometry overflowX=0）。
-- 視覚批評: **全案 PASS 達成**（2026-12-03 最終）。J/K は round-4 全 sheet PASS、L は round-4 mobile PASS + desktop FIX → `29f677e2` 修正 → round-5 desktop light/dark PASS。証跡は各 branch の `docs/visual/proposals/<name>/vision-review/round-{4,5}/`。
-- head: J `3bc4f267` / K `4c68fc3b` / L `b5eacb1c`。
-- 意図的 deferred（全案共通）: analytics-consent ピル（共有コンポーネント）、PetCompanion safe-area（Issue #1162 契約）。
-- AC-03/05/09 証跡も完備: 各案 `materials.md`（素材の出自と加工）+ `evidence.md`（索引）+ `img/proposals/<name>/{materials,video}/`（原寸素材画像・スクロール/reduced-motion 動画）+ 機械監査 JSON 群。
+- **owner 第2次差し戻し（goal §12）を受けて全面再制作**: first-view 6ページの欠陥チェック PASS は全ページ品質と混同しない、という指摘に基づき、全14公開 route の full-page capture に対するデザイン完成度レビュー方式へ移行。既存コンポーネントからの構図導出ではなく、ページ目的からのグラフィック・素材・空間・動きの設計に作り直した（J `d815eba7` / K `ff18181a` / L `6fc7b554` 系の route 再構成）。
+- **design-quality round 1**: 全15シート FIX。共通 THIN は `/contact` `/links` `/commission` `/portfolio/$slug` `/stack`（+L `/about`）。THIN 修正ラウンド（J `42486f43` / K `fb5e2711` / L `114d493b`）に続き、ADEQUATE 頁の深化ラウンドも実施（J `53b06dd1` / K `da41ab17` / L `fb35053c` + 回帰修正 `2402b5fb`/`ffc59a64`/`d9d0bf24`）。
+- **機械検査は最終状態でグリーン**: axe = `tools-color-palette` iframe 内部 baseline のみ、geometry overflowX=0、parity/dynamic-equiv クリーン。監査 JSON は `*-audit-r2.json` として各案に commit。
+- **design-quality round 2**: polish 後の全ページシートに対し codex exec 再批評を実施中（クォータリセット後）。結果は各案 `vision-review/design-round-2/` に archive 予定。
+- head: J `5718ba83` / K `f0bca148` / L `6487fb34`。
+- 初代 batch（first-view sheet、欠陥チェック系）の記録: J/K round-4・L round-5 で全 sheet PASS — これは欠陥非存在の証明であり、デザイン完成度の証明ではない（goal §12.1）。
+- AC-03/05/09 証跡も完備: 各案 `materials.md` + `evidence.md`（索引）+ `img/proposals/<name>/{materials,video}/` + 機械監査 JSON 群。
 - 採択判断は owner による gallery/contact sheet/動画の実見を前提とする。

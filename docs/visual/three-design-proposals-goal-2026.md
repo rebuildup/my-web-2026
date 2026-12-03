@@ -267,3 +267,14 @@ round-3 修正（情報構造の空間化）後の全ページ再批評（16:48�
 批評の質は向上: 欠陥指摘が具体的（クリップ位置・折り返し・サムネイル内容）になり、THIN 判定も「情報構造が均一」の汎用批評から「この章の主役は何か」の具体要求へ移行。round-4 で残件を処理中。
 
 - 証跡: round-3 批評 `vision-review/design-round-3/` archive・push 済み（J `5c04e675` / K `a616feba` / L `a2304691`）。round-3 修正 commit: J `8ce4ed6c`+`fe0b17aa` / K `d236831d`+`bd5c7326` / L `6e4754b9`+`52e2b35f`+`0f643db1`+`fdb2831a`。
+
+### 13.4 design-quality round 4 結果と round-5 修正（2026-12-03 夜）
+
+round-4 修正後の全ページ再批評（18:14–18:26 JST）。批評はさらに具体化（残件は固有名詞・位置・折り返し単位の指摘中心）だが FIX は継続:
+
+- **J**: 5シート全て FIX。`/tools` STRONG、`/commission` は r3 STRONG→r4 THIN（代表作の見せ方が不明瞭に逆戻り）。残 THIN: commission/contact/links/portfolio-detail/stack。新規欠陥: portfolio 見出し「ウェブサ／イト」語中分断、contact URL 語中折り返し。
+- **K**: g05（stack/tools）**PASS**。残 FIX: `/commission` `/contact` `/links` `/portfolio`（アーカイブ均質）。g03 で index PASS→links THIN（索引構造の要求が変化）。
+- **L**: g02（contact/design-system/dotfiles）**PASS**。残 FIX: `/activity` THIN（アーカイブ最新数件を初期表示へ）、`/portfolio-detail` THIN、`/stack` THIN、keyboard 配列図右端クリップ欠陥、portfolio 「ン」孤立行。
+
+- 証跡: round-4 批評 `vision-review/design-round-4/` archive・push 済み（J `8a8266a2` / K `14f2ab1e` / L `9b9c3671`）。round-4 修正 commit: J `0c402af1`+`73582289` / K `1ef8e3a7`+`f9d3821f` / L `e2e60452`+`699ccdc1`。
+- 傾向: PASS 判定はシート単位で増加（r3: K-g04,L-g01 → r4: K-g05,L-g02）。残る THIN は contact/links/portfolio-detail/stack の4ページ型に収束しつつあるが、utility 系ページへの一意構成要求は各ラウンドで観点がずれ続ける — 収束判定には owner の最終目視も必要になる可能性を記録。

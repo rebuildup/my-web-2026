@@ -1,8 +1,7 @@
 import { css, cx } from '../../../styled-system/css';
-import { FieldPaper, FigStamp } from '../../editorial/field-notes';
+import { FigStamp } from '../../editorial/field-notes';
 import { EditorialIndex } from '../../editorial/primitives/EditorialIndex';
 import { listResetClassName } from '../../editorial/primitives/Flow';
-import { Grid } from '../../editorial/primitives/Grid';
 import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
 import { PageHero } from '../../editorial/primitives/PageHero';
 import { PageSection } from '../../editorial/primitives/PageSection';
@@ -15,7 +14,7 @@ import {
 	PUBLIC_PATH,
 	SPORTS_ESPORTS_PATH,
 } from '../../editorial/primitives/material-symbol-paths';
-import { focusRing, inlineIconRow, noteMonoSm } from '../../editorial/primitives/shared-styles';
+import { focusRing, noteMonoSm } from '../../editorial/primitives/shared-styles';
 import { ABOUT_LINK_GROUPS, type AboutLink, type AboutLinkGroup } from '../links';
 
 /**
@@ -25,16 +24,16 @@ import { ABOUT_LINK_GROUPS, type AboutLink, type AboutLinkGroup } from '../links
  * Presentation only — the inventory lives in `src/about/links.ts`
  * and reaches the page through the route, never through a fetch.
  *
- * Layout: skip link → hero → the `site` group as the ENTRANCE band
- * (the three internal pages are the page's protagonist, so they open
- * the directory as large doors instead of hiding mid-list) → ONE
- * external index: every non-site group is a ledger row whose heading
- * sits at left and whose links sit at right in aligned
- * name / handle / domain columns (round-3 follow-up — the three
- * look-alike group sections read as unrelated lists, not a
- * directory). A closing note still points contact-shaped requests
- * at `/contact` (the page deliberately carries no e-mail address —
- * Issue #390 keeps private channels out of this surface).
+ * Layout: skip link → hero → ONE directory section holding every
+ * group — 「このサイト」 and the three external groups share the
+ * same index grammar (round-5 review: the round-3 entrance band +
+ * external ledger split read as two unrelated lists). Each group
+ * block carries its heading directly above its rows; rows pair the
+ * service name with its ID in one cell and push the domain/path to
+ * the right edge as auxiliary information. A closing note still
+ * points contact-shaped requests at `/contact` (the page
+ * deliberately carries no e-mail address — Issue #390 keeps
+ * private channels out of this surface).
  *
  * The component renders whatever `groups` it is given — the route
  * adapter passes the committed `ABOUT_LINK_GROUPS`. A group with no
@@ -68,18 +67,17 @@ function LinksIndex({ groups }: { readonly groups: readonly AboutLinkGroup[] }) 
 
 export function LinksPage({ groups }: LinksPageProps) {
 	const visibleGroups = groups.filter((group) => group.links.length > 0);
-	// Round-3 follow-up (Issue #1266): the external groups are ONE
-	// index, not three look-alike sections — the `site` doors keep
-	// their entrance band, and every other group becomes a row of
-	// the same ledger: heading at left, aligned link rows at right.
-	const siteGroupIndex = visibleGroups.findIndex((group) => group.id === SITE_GROUP_ID);
-	const siteGroup = siteGroupIndex >= 0 ? visibleGroups[siteGroupIndex] : undefined;
-	// Each external group keeps its position in `visibleGroups` so the
-	// ledger numbers agree with the hero's Groups index even when the
-	// `site` group is not first.
-	const externalGroups = visibleGroups
-		.map((group, index) => ({ group, index: index + 1 }))
-		.filter((entry) => entry.group.id !== SITE_GROUP_ID);
+	// Round-5 review (Issue #1266): 「このサイト」 and the three
+	// external groups are ONE continuous reference surface — every
+	// group is a block of the same directory index, reachable from
+	// the hero's classification index by its `FIG.n` number and
+	// `#links-group-*` anchor. The round-3 split (site doors + a
+	// separate external ledger) made the page read as two different
+	// lists; the unified index keeps one row grammar throughout.
+	const numberedGroups = visibleGroups.map((group, index) => ({
+		group,
+		index: index + 1,
+	}));
 	return (
 		<>
 			<SkipLink />
@@ -95,23 +93,34 @@ export function LinksPage({ groups }: LinksPageProps) {
 				aside={<LinksIndex groups={visibleGroups} />}
 			/>
 			<main id="main">
-				{visibleGroups.length === 0 ? (
+				{numberedGroups.length === 0 ? (
 					<LinksEmptyState />
 				) : (
-					<>
-						{siteGroup ? <EntranceSection group={siteGroup} index={siteGroupIndex + 1} /> : null}
-						{externalGroups.length > 0 ? (
-							<ExternalIndexSection groups={externalGroups} fig={siteGroup ? 'FIG.02' : 'FIG.01'} />
-						) : null}
-					</>
+					<PageSection labelledBy="links-index-heading" separator>
+						<SectionHeading
+							id="links-index-heading"
+							eyebrow={
+								<span className={css({ display: 'inline-flex', alignItems: 'center', gap: '2' })}>
+									<FigStamp fig="FIG.00" />
+									INDEX — Directory
+								</span>
+							}
+							title="リンク一覧"
+							titleEn="Link index"
+							description="サイト内ページと外部アカウントを、分類ごとの索引として一つの参照面に並べています。群の見出しはその群の行の直上に置き、サービス名と ID は同じ行で照合でき、ドメインは右端の補助情報です。"
+							variant="default"
+						/>
+						<div className={css({ marginBlockStart: '8' })}>
+							{numberedGroups.map(({ group, index }) => (
+								<DirectoryGroup key={group.id} group={group} index={index} />
+							))}
+						</div>
+					</PageSection>
 				)}
 			</main>
 		</>
 	);
 }
-
-/** The group that IS this site — rendered as the entrance band. */
-const SITE_GROUP_ID = 'site';
 
 function LinksEmptyState() {
 	return (
@@ -182,182 +191,26 @@ function linkHost(url: string): string | null {
 	}
 }
 
-function groupEyebrow(group: AboutLinkGroup, index: number) {
-	const icon = GROUP_ICONS[group.id] ?? FALLBACK_GROUP_ICON;
-	return (
-		<span className={css(inlineIconRow)}>
-			<MaterialSymbol d={icon} size={14} />
-			<FigStamp fig={`FIG.${String(index).padStart(2, '0')}`} />
-			{`${String(index).padStart(2, '0')} — ${group.labelEn}`}
-		</span>
-	);
-}
-
 /**
- * The entrance band — the site's own pages as three large doors.
- * The whole card is the link: a visitor who came for `/portfolio`
- * or `/contact` meets it at display size, not as row three of an
- * index. `Grid` keeps the 3-up sheet on desktop and pairs the doors
- * on tablet; on phones they stack full-width.
+ * One group of the directory — heading directly above its rows
+ * (round-5 review, Issue #1266: 「群見出しと対応する行を近づけ」).
+ * The block keeps the `links-group-*` anchor the hero's Groups
+ * index jumps to, and the group break is carried by whitespace
+ * (`paddingBlock: '10'`) plus a hairline — never by a new surface.
  */
-function EntranceSection({ group, index }: { group: AboutLinkGroup; index: number }) {
-	return (
-		<PageSection labelledBy={`links-group-${group.id}`} separator>
-			<SectionHeading
-				id={`links-group-${group.id}`}
-				eyebrow={groupEyebrow(group, index)}
-				title={group.label}
-				variant="default"
-			/>
-			<Grid
-				as="ul"
-				columns={3}
-				gap="4"
-				data-testid={`links-group-${group.id}`}
-				className={listResetClassName}
-			>
-				{group.links.map((link) => (
-					<EntranceDoor key={link.id} link={link} />
-				))}
-			</Grid>
-		</PageSection>
-	);
-}
-
-function EntranceDoor({ link }: { link: AboutLink }) {
-	return (
-		<FieldPaper as="li" className={css({ padding: '0' })}>
-			<a
-				href={link.url}
-				className={css({
-					display: 'flex',
-					flexDirection: 'column',
-					gap: '2',
-					height: '100%',
-					padding: { base: '5', md: '6' },
-					color: 'text.default',
-					textDecoration: 'none',
-					_hover: { backgroundColor: 'bg.subtle' },
-					_focusVisible: focusRing,
-				})}
-			>
-				<span
-					className={css({
-						fontFamily: 'mono',
-						fontSize: 'xs',
-						letterSpacing: '0.06em',
-						color: 'text.muted',
-					})}
-				>
-					{link.url}
-				</span>
-				<span
-					className={css({
-						fontFamily: 'heading',
-						fontSize: 'xl',
-						fontWeight: '700',
-						lineHeight: '1.3',
-						color: 'text.default',
-					})}
-				>
-					{link.title}
-				</span>
-				<span
-					className={css({
-						marginBlockStart: 'auto',
-						display: 'flex',
-						alignItems: 'baseline',
-						justifyContent: 'space-between',
-						gap: '3',
-					})}
-				>
-					<span
-						lang="ja"
-						className={css({ fontFamily: 'sans', fontSize: 'sm', color: 'text.muted' })}
-					>
-						{link.description}
-					</span>
-					<span aria-hidden="true" className={css({ color: 'text.accent', fontSize: 'lg' })}>
-						→
-					</span>
-				</span>
-			</a>
-		</FieldPaper>
-	);
-}
-
-/**
- * The external index — ONE section holding every non-site group as
- * a ledger row (round-3 follow-up, Issue #1266). Each group is a
- * two-cell row: the group's own heading at left (icon, JA label,
- * EN label, entry count — the same numbering the hero's Groups
- * index uses, so the two surfaces agree), and its links at right
- * as aligned columns: name · handle · domain. Groups are separated
- * by a single hairline inside the sheet — tighter than the
- * alternating-tone sections they replace, which read as three
- * unrelated lists instead of one directory.
- */
-function ExternalIndexSection({
-	groups,
-	fig,
-}: {
-	groups: readonly { group: AboutLinkGroup; index: number }[];
-	/** Plate number — `FIG.02` behind the entrance band, `FIG.01` without it. */
-	fig: string;
-}) {
-	return (
-		<PageSection labelledBy="links-index-heading" separator>
-			<SectionHeading
-				id="links-index-heading"
-				eyebrow={
-					<span className={css({ display: 'inline-flex', alignItems: 'center', gap: '2' })}>
-						<FigStamp fig={fig} />
-						INDEX — External
-					</span>
-				}
-				title="外部リンク"
-				titleEn="External index"
-				variant="default"
-			/>
-			<div className={css({ marginBlockStart: '8' })}>
-				{groups.map(({ group, index }) => (
-					<ExternalIndexGroup key={group.id} group={group} index={index} />
-				))}
-			</div>
-		</PageSection>
-	);
-}
-
-/**
- * One ledger line of the index: group heading cell + link rows.
- * Below `lg` the two cells stack (heading first, rows under it);
- * the `14rem` label column keeps every group's row grid starting
- * at the same x, so name / handle / domain edges align across the
- * whole index, not just inside one group.
- */
-function ExternalIndexGroup({ group, index }: { group: AboutLinkGroup; index: number }) {
+function DirectoryGroup({ group, index }: { group: AboutLinkGroup; index: number }) {
 	const icon = GROUP_ICONS[group.id] ?? FALLBACK_GROUP_ICON;
 	return (
 		<div
 			id={`links-group-${group.id}`}
 			className={css({
-				display: 'grid',
-				gridTemplateColumns: { base: 'minmax(0, 1fr)', lg: '14rem minmax(0, 1fr)' },
-				columnGap: '6',
-				rowGap: '4',
-				// Round-4 design review (Issue #1266): the three domain
-				// groups read as ONE index only if the whitespace says
-				// where one domain ends and the next begins — the
-				// gutter between groups doubles (`6` → `10`), while
-				// the rows INSIDE a group tighten (`2` → `1`), so
-				// "which field is this" lands before any entry.
 				paddingBlock: '10',
 				borderBlockStartWidth: '1px',
 				borderBlockStartStyle: 'solid',
 				borderBlockStartColor: 'border.subtle',
 			})}
 		>
-			<div className={css({ minWidth: '0' })}>
+			<div className={css({ display: 'flex', alignItems: 'baseline', gap: '3', flexWrap: 'wrap' })}>
 				<p
 					className={css({
 						margin: '0',
@@ -371,30 +224,28 @@ function ExternalIndexGroup({ group, index }: { group: AboutLinkGroup; index: nu
 					})}
 				>
 					<MaterialSymbol d={icon} size={14} />
+					<FigStamp fig={`FIG.${String(index).padStart(2, '0')}`} />
 					{`${String(index).padStart(2, '0')} — ${group.labelEn}`}
 				</p>
 				<h3
 					className={css({
 						margin: '0',
-						marginBlockStart: '2',
 						fontFamily: 'heading',
-						// The domain word is the index's signpost — it
-						// prints one step above the row titles so the
-						// reader knows WHICH field they are entering
-						// before the first entry (round-4 review).
-						fontSize: '2xl',
+						fontSize: 'xl',
 						fontWeight: '700',
 						lineHeight: '1.3',
 						color: 'text.default',
 					})}
 				>
 					{group.label}
-					<span lang="en" className={css({ color: 'text.muted', fontSize: 'lg' })}>
+					<span lang="en" className={css({ color: 'text.muted', fontSize: 'md' })}>
 						{' '}
 						/ {group.labelEn}
 					</span>
 				</h3>
-				<p className={css({ ...noteMonoSm, marginBlockStart: '2' })}>{group.links.length} 件</p>
+				<span className={css({ ...noteMonoSm, marginInlineStart: 'auto' })}>
+					{group.links.length} 件
+				</span>
 			</div>
 			<ul
 				data-testid={`links-group-${group.id}`}
@@ -404,47 +255,52 @@ function ExternalIndexGroup({ group, index }: { group: AboutLinkGroup; index: nu
 						display: 'flex',
 						flexDirection: 'column',
 						minWidth: '0',
+						marginBlockStart: '4',
 					}),
 				)}
 			>
 				{group.links.map((link, linkIndex) => (
-					<ExternalIndexRow key={link.id} link={link} index={linkIndex + 1} />
+					<DirectoryRow key={link.id} link={link} index={linkIndex + 1} />
 				))}
 			</ul>
 		</div>
 	);
 }
 
-const externalIndexRowStyle = css({
-	display: 'grid',
-	// NAME · HANDLE · DOMAIN — three aligned columns on `md`+; on
-	// phones the cells stack in reading order (name, handle, domain).
-	gridTemplateColumns: { base: 'minmax(0, 1fr)', md: 'minmax(0, 1.3fr) minmax(0, 1fr) auto' },
-	columnGap: '4',
-	rowGap: '1',
-	alignItems: 'baseline',
-	// Round-4 design review (Issue #1266): rows inside one domain
-	// pack tighter (`2` → `1`) so the group reads as a single
-	// ruled list, while the domain gutter above breathes.
-	paddingBlock: '1',
-	borderBlockEndWidth: '1px',
-	borderBlockEndStyle: 'solid',
-	borderBlockEndColor: 'border.subtle',
-	'&:last-child': {
-		borderBlockEndWidth: '0',
-	},
-});
-
-function ExternalIndexRow({ link, index }: { link: AboutLink; index: number }) {
-	const host = link.external ? linkHost(link.url) : null;
+/**
+ * One index row: the row number, the service name and its ID
+ * (handle / qualifier) share the leading cell so they can be
+ * checked against each other at a glance; the destination —
+ * hostname for external rows, the internal path for site rows —
+ * sits at the right edge as auxiliary information (round-5 review,
+ * Issue #1266).
+ */
+function DirectoryRow({ link, index }: { link: AboutLink; index: number }) {
+	const host = link.external ? linkHost(link.url) : link.url;
 	return (
-		<li className={externalIndexRowStyle}>
+		<li
+			className={css({
+				display: 'grid',
+				gridTemplateColumns: { base: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) auto' },
+				columnGap: '6',
+				rowGap: '1',
+				alignItems: 'baseline',
+				paddingBlock: '2',
+				borderBlockEndWidth: '1px',
+				borderBlockEndStyle: 'solid',
+				borderBlockEndColor: 'border.subtle',
+				'&:last-child': {
+					borderBlockEndWidth: '0',
+				},
+			})}
+		>
 			<span
 				className={css({
 					display: 'inline-flex',
 					alignItems: 'baseline',
 					gap: '2',
 					minWidth: '0',
+					flexWrap: 'wrap',
 				})}
 			>
 				<span
@@ -474,8 +330,8 @@ function ExternalIndexRow({ link, index }: { link: AboutLink; index: number }) {
 				>
 					{link.title}
 				</a>
+				<span className={css(noteMonoSm)}>{link.description}</span>
 			</span>
-			<span className={css(noteMonoSm)}>{link.description}</span>
 			<span
 				className={css({
 					fontFamily: 'mono',
@@ -488,7 +344,7 @@ function ExternalIndexRow({ link, index }: { link: AboutLink; index: number }) {
 					whiteSpace: 'nowrap',
 				})}
 			>
-				{host ?? '—'}
+				{host}
 				{host ? <span aria-hidden="true">↗</span> : null}
 			</span>
 		</li>

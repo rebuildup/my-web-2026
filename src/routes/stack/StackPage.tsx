@@ -339,13 +339,14 @@ const MIRROR_SECTIONS: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * ChapterRelation — the ONE key relation each chapter leads with
- * (round-3 review, Issue #1266). The `data` chapter already mounts
- * the Worker binding map; every other chapter gets the same
- * instrument at lower resolution: a chain of the nodes whose
- * relationship the chapter's items only make sense inside of —
- * request dispatch, the token cascade, the gate declaration, the
- * delivery path, the integration order, the rejected proposal.
+ * ChapterRelation — the ONE key relation each LINEAR chapter leads
+ * with (round-3 review, Issue #1266; narrowed round-5). The `data`
+ * chapter mounts the Worker binding map; runtime / quality / biome
+ * mount their own protagonists (dispatch diagram / gate timeline /
+ * before-after plate); the chapters left here get a chain of the
+ * nodes whose relationship the items only make sense inside of —
+ * the token cascade, the delivery path, the integration order, the
+ * rejected proposal.
  *
  * The steps are committed editorial copy keyed by section id: they
  * name the same sources the item evidence links point at, so the
@@ -358,18 +359,15 @@ interface RelationStep {
 	readonly note?: string;
 }
 
+// Round-5 review (Issue #1266): runtime / quality / biome no longer
+// appear here — those chapters mount their own protagonists
+// (`RequestPathDiagram` / `GateTimeline` / `BiomeComparisonPlate`),
+// because a chain of boxed nodes was the wrong instrument for a
+// dispatch, a sequence and a comparison respectively. What remains
+// is the set whose relation genuinely IS a linear chain.
 const CHAPTER_RELATIONS: Readonly<
 	Record<string, { readonly eyebrow: string; readonly steps: readonly RelationStep[] }>
 > = {
-	runtime: {
-		eyebrow: 'REQUEST PATH — SERVER.TS DISPATCH',
-		steps: [
-			{ label: 'src/server.ts', note: 'Worker の唯一の entry' },
-			{ label: 'path prefix', note: '/api/v1/* 等は Hono へ' },
-			{ label: 'Hono', note: '外部 HTTP boundary' },
-			{ label: 'TanStack Start', note: 'page と server function' },
-		],
-	},
 	styling: {
 		eyebrow: 'TOKEN CASCADE — PANDA BUILD',
 		steps: [
@@ -377,23 +375,6 @@ const CHAPTER_RELATIONS: Readonly<
 			{ label: 'semantic-tokens.ts', note: '意味づけの層' },
 			{ label: 'editorial primitives', note: 'Container / Badge 等' },
 			{ label: 'routes/**', note: '公開 surface が消費' },
-		],
-	},
-	quality: {
-		eyebrow: 'GATE SOURCE — PROFILE.YAML',
-		steps: [
-			{ label: 'quality/profile.yaml', note: '構成の唯一の宣言元' },
-			{ label: 'run-quality-gates.mjs', note: '宣言順に 1 つずつ' },
-			{ label: 'validate:fast', note: 'すべての変更で先に' },
-			{ label: 'validate:integration', note: 'release candidate で' },
-		],
-	},
-	biome: {
-		eyebrow: 'FORMAT CONTRACT — BIOME.JSON',
-		steps: [
-			{ label: 'biome.json', note: 'format / lint の契約' },
-			{ label: 'biome format · lint', note: '1 binary が担う' },
-			{ label: 'validate:fast 先頭工程', note: 'format:check / lint:check' },
 		],
 	},
 	delivery: {
@@ -433,6 +414,26 @@ function StackSectionBlock({
 }) {
 	const kit = `KIT.${String(index).padStart(2, '0')}`;
 	const pipeline = PIPELINE_SECTIONS.has(section.id);
+	// Round-5 review (Issue #1266): each chapter leads with the
+	// instrument its content actually IS — the runtime chapter gets
+	// the request's dispatch diagram, quality gets the gate time
+	// axis, biome gets the same-input before/after plate — instead
+	// of every chapter opening with the same boxed-node chain and
+	// then falling into the identical ledger. The chapters that keep
+	// `ChapterRelation` are the ones whose relation genuinely is a
+	// linear chain (token cascade / delivery / integration /
+	// decision record).
+	const biomeSampleItem =
+		section.id === 'biome'
+			? section.items.find((item) => item.samples !== undefined && item.samples.length > 0)
+			: undefined;
+	const relation = CHAPTER_RELATIONS[section.id];
+	const showRelation =
+		relation !== undefined &&
+		section.id !== 'data' &&
+		section.id !== 'runtime' &&
+		section.id !== 'quality' &&
+		section.id !== 'biome';
 	return (
 		<FieldSection
 			labelledBy={`stack-section-${section.id}`}
@@ -450,12 +451,10 @@ function StackSectionBlock({
 			fig={kit}
 		>
 			{section.id === 'data' ? <WorkerBindingMap /> : null}
-			{section.id !== 'data' && CHAPTER_RELATIONS[section.id] !== undefined ? (
-				<ChapterRelation
-					eyebrow={CHAPTER_RELATIONS[section.id].eyebrow}
-					steps={CHAPTER_RELATIONS[section.id].steps}
-				/>
-			) : null}
+			{section.id === 'runtime' ? <RequestPathDiagram /> : null}
+			{section.id === 'quality' ? <GateTimeline /> : null}
+			{biomeSampleItem ? <BiomeComparisonPlate item={biomeSampleItem} /> : null}
+			{showRelation ? <ChapterRelation eyebrow={relation.eyebrow} steps={relation.steps} /> : null}
 			{/* Issue #1266 wave 4 — each category is a kit envelope:
 			    the items mount on a `SpecimenSheet` with the category's
 			    own plate stamp, so the manifest reads as equipment
@@ -479,6 +478,7 @@ function StackSectionBlock({
 							kitIndex={`${kit}.${String(itemIndex + 1).padStart(2, '0')}`}
 							pipeline={pipeline}
 							ledger={!pipeline && MIRROR_SECTIONS.has(section.id) && itemIndex % 2 === 1}
+							chapterPlate={biomeSampleItem?.id === item.id}
 							last={itemIndex === section.items.length - 1}
 						/>
 					))}
@@ -739,17 +739,355 @@ function ChapterRelation({
 	);
 }
 
+/**
+ * ItemSamples — an item's committed code samples rendered at the
+ * section's full measure (the Biome lines run past 200 columns).
+ * Each pair gets a transform arrow between the stages so the
+ * comparison reads as an operation. Shared by the in-row mount and
+ * the biome chapter's protagonist plate so both surfaces render the
+ * identical instrument.
+ */
+function ItemSamples({ item }: { item: StackItemView }) {
+	if (item.samples === undefined || item.samples.length === 0) return null;
+	return (
+		<div
+			data-testid={`stack-samples-${item.id}`}
+			className={css({
+				marginBlockStart: '4',
+				display: 'flex',
+				flexDirection: 'column',
+				gap: '3',
+				minWidth: '0',
+			})}
+		>
+			{item.samples.map((sample, sampleIndex) => (
+				<div key={sample.label} className={css({ minWidth: '0' })}>
+					{sampleIndex > 0 ? (
+						<p
+							aria-hidden="true"
+							className={css({
+								margin: '0',
+								fontFamily: 'mono',
+								fontSize: 'xs',
+								letterSpacing: '0.08em',
+								color: 'text.muted',
+							})}
+						>
+							↓ transform
+						</p>
+					) : null}
+					<Stack gap="2" className={css({ minWidth: '0' })}>
+						{/* `wide` — the sample claims the section's full
+						    measure (round-3 review): the Biome
+						    before/after lines run past the default
+						    640px cap and ended at the frame's right
+						    edge looking truncated. The inner scroll box
+						    still owns any line that exceeds even that
+						    (SC 1.4.10 — the page never scrolls
+						    horizontally). */}
+						<CodeBlock label={sample.label} code={sample.code} language={sample.language} wide />
+						{sample.note !== undefined ? (
+							<p className={css(noteSansXsBody)}>{sample.note}</p>
+						) : null}
+					</Stack>
+				</div>
+			))}
+		</div>
+	);
+}
+
+/**
+ * RequestPathDiagram — the runtime chapter's protagonist
+ * (round-5 review, Issue #1266): the request's actual route through
+ * `src/server.ts` drawn as a branching dispatch, not another
+ * boxed-node chain. The request enters the single Worker entry,
+ * then the path prefix splits traffic between the Hono boundary
+ * and the TanStack Start handler — the relation the chapter's
+ * items (Workers / Start / Hono) only make sense inside of.
+ */
+function RequestPathDiagram() {
+	return (
+		<div
+			className={css({
+				marginBlockStart: '8',
+				padding: { base: '5', md: '6' },
+				backgroundColor: 'note.stock',
+				borderWidth: '1px',
+				borderStyle: 'solid',
+				borderColor: 'border.subtle',
+				borderRadius: 'sm',
+			})}
+		>
+			<p
+				className={css({
+					margin: '0',
+					marginBlockEnd: '4',
+					fontFamily: 'mono',
+					fontSize: 'xs',
+					letterSpacing: '0.1em',
+					textTransform: 'uppercase',
+					color: 'text.muted',
+				})}
+			>
+				REQUEST PATH — SERVER.TS DISPATCH
+			</p>
+			<div
+				className={css({
+					display: 'grid',
+					gridTemplateColumns: { base: 'minmax(0, 1fr)', lg: 'minmax(0, 1fr) auto minmax(0, 2fr)' },
+					alignItems: 'stretch',
+					columnGap: '3',
+					rowGap: '3',
+				})}
+			>
+				<PathNode label="request" note="あらゆる traffic の入口" />
+				<div
+					aria-hidden="true"
+					className={css({
+						display: 'flex',
+						alignItems: 'center',
+						justifyContent: 'center',
+						fontFamily: 'mono',
+						fontSize: 'lg',
+						color: 'text.muted',
+					})}
+				>
+					→
+				</div>
+				<PathNode
+					label="src/server.ts"
+					note="Worker の唯一の entry — path prefix で振り分け"
+					strong
+				/>
+			</div>
+			<div
+				className={css({
+					display: 'grid',
+					gridTemplateColumns: { base: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(0, 1fr)' },
+					gap: '3',
+					marginBlockStart: '3',
+					marginInlineStart: { base: '0', lg: '9ch' },
+				})}
+			>
+				<PathNode label="Hono" note="/api/v1/* · /webhooks/* · /oauth/* · /integrations/*" />
+				<PathNode label="TanStack Start" note="page と server function — 残りの全 route" />
+			</div>
+		</div>
+	);
+}
+
+function PathNode({
+	label,
+	note,
+	strong = false,
+}: {
+	label: string;
+	note: string;
+	strong?: boolean;
+}) {
+	return (
+		<div
+			className={css({
+				display: 'flex',
+				flexDirection: 'column',
+				gap: '1',
+				minWidth: '0',
+				padding: '3',
+				borderWidth: '1px',
+				borderStyle: 'solid',
+				borderColor: strong ? 'border.strong' : 'border.subtle',
+				borderRadius: 'sm',
+				backgroundColor: 'bg.surface',
+			})}
+		>
+			<span
+				className={css({
+					fontFamily: 'mono',
+					fontSize: 'sm',
+					fontWeight: '700',
+					color: 'text.default',
+				})}
+			>
+				{label}
+			</span>
+			<span className={css(noteMonoSm)}>{note}</span>
+		</div>
+	);
+}
+
+/**
+ * GateTimeline — the quality chapter's protagonist (round-5
+ * review, Issue #1266): the gate sequence as a TIME AXIS — the
+ * declaration source first, then each gate in the order a change
+ * actually meets it. Dots on a survey baseline instead of another
+ * boxed-node chain; the same committed facts `profile.yaml`
+ * declares, drawn as a sequence.
+ */
+function GateTimeline() {
+	const stages = [
+		{
+			label: 'quality/profile.yaml',
+			note: 'gate 構成の唯一の宣言元',
+		},
+		{
+			label: 'validate:fast',
+			note: 'すべての変更で先に — offline / read-only',
+		},
+		{
+			label: 'validate:integration',
+			note: 'release candidate で 1 回',
+		},
+		{
+			label: 'validate:release',
+			note: 'main merge 前の最終検証',
+		},
+	];
+	return (
+		<div
+			className={css({
+				marginBlockStart: '8',
+				padding: { base: '5', md: '6' },
+				backgroundColor: 'note.stock',
+				borderWidth: '1px',
+				borderStyle: 'solid',
+				borderColor: 'border.subtle',
+				borderRadius: 'sm',
+			})}
+		>
+			<p
+				className={css({
+					margin: '0',
+					marginBlockEnd: '5',
+					fontFamily: 'mono',
+					fontSize: 'xs',
+					letterSpacing: '0.1em',
+					textTransform: 'uppercase',
+					color: 'text.muted',
+				})}
+			>
+				GATE TIMELINE — PROFILE.YAML ORDER
+			</p>
+			<ol
+				className={css({
+					margin: '0',
+					padding: '0',
+					listStyle: 'none',
+					display: 'flex',
+					flexWrap: 'wrap',
+					columnGap: '6',
+					rowGap: '4',
+				})}
+			>
+				{stages.map((stage, stageIndex) => (
+					<li
+						key={stage.label}
+						className={css({
+							display: 'flex',
+							flexDirection: 'column',
+							gap: '2',
+							minWidth: '10rem',
+							flex: '1 1 10rem',
+						})}
+					>
+						<span
+							aria-hidden="true"
+							className={css({
+								display: 'flex',
+								alignItems: 'center',
+								gap: '2',
+							})}
+						>
+							<span
+								className={css({
+									flexShrink: '0',
+									width: '2',
+									height: '2',
+									borderRadius: 'full',
+									backgroundColor: 'text.default',
+								})}
+							/>
+							<span
+								className={css({
+									flex: '1',
+									borderBlockStartWidth: '1px',
+									borderBlockStartStyle: 'solid',
+									borderBlockStartColor: 'border.subtle',
+								})}
+							/>
+						</span>
+						<span
+							className={css({
+								fontFamily: 'mono',
+								fontSize: 'xs',
+								fontWeight: '600',
+								letterSpacing: '0.04em',
+								color: 'text.muted',
+							})}
+						>
+							{String(stageIndex + 1).padStart(2, '0')} — {stage.label}
+						</span>
+						<span className={css(noteMonoSm)}>{stage.note}</span>
+					</li>
+				))}
+			</ol>
+		</div>
+	);
+}
+
+/**
+ * BiomeComparisonPlate — the biome chapter's protagonist
+ * (round-5 review, Issue #1266): the same-input before/after
+ * comparison mounted at chapter level, so the chapter opens with
+ * the instrument its name promises instead of a ledger that only
+ * reaches the samples three rows down. The item row keeps its
+ * 採用理由 and evidence links directly beneath — the reason and
+ * the reference sit next to the comparison they explain.
+ */
+function BiomeComparisonPlate({ item }: { item: StackItemView }) {
+	return (
+		<div
+			className={css({
+				marginBlockStart: '8',
+				padding: { base: '5', md: '6' },
+				backgroundColor: 'note.stock',
+				borderWidth: '1px',
+				borderStyle: 'solid',
+				borderColor: 'border.subtle',
+				borderRadius: 'sm',
+			})}
+		>
+			<p
+				className={css({
+					margin: '0',
+					marginBlockEnd: '4',
+					fontFamily: 'mono',
+					fontSize: 'xs',
+					letterSpacing: '0.1em',
+					textTransform: 'uppercase',
+					color: 'text.muted',
+				})}
+			>
+				EXHIBIT — SAME INPUT, BEFORE / AFTER
+			</p>
+			<ItemSamples item={item} />
+		</div>
+	);
+}
+
 function StackItemRow({
 	item,
 	kitIndex,
 	pipeline = false,
 	ledger = false,
+	chapterPlate = false,
 	last = false,
 }: {
 	item: StackItemView;
 	kitIndex: string;
 	pipeline?: boolean;
 	ledger?: boolean;
+	/** The chapter mounts this item's samples as its protagonist plate. */
+	chapterPlate?: boolean;
 	last?: boolean;
 }) {
 	const labelColumn = (
@@ -877,49 +1215,13 @@ function StackItemRow({
 	// and were unreadable inside the 8/12 content column. Each pair
 	// gets a transform arrow between the stages so the comparison
 	// reads as an operation, not two unrelated blocks.
+	// Round-5 review: the biome chapter mounts the SAME samples as
+	// its chapter-level protagonist plate, so the row suppresses
+	// its own copy (`chapterPlate`) — one comparison, one owner.
 	const samplesBlock =
-		item.samples !== undefined && item.samples.length > 0 ? (
-			<div
-				data-testid={`stack-samples-${item.id}`}
-				className={css({
-					marginBlockStart: '4',
-					display: 'flex',
-					flexDirection: 'column',
-					gap: '3',
-					minWidth: '0',
-				})}
-			>
-				{item.samples.map((sample, sampleIndex) => (
-					<div key={sample.label} className={css({ minWidth: '0' })}>
-						{sampleIndex > 0 ? (
-							<p
-								aria-hidden="true"
-								className={css({
-									margin: '0',
-									fontFamily: 'mono',
-									fontSize: 'xs',
-									letterSpacing: '0.08em',
-									color: 'text.muted',
-								})}
-							>
-								↓ transform
-							</p>
-						) : null}
-						<Stack gap="2" className={css({ minWidth: '0' })}>
-							{/* `wide` — the sample claims the section's full
-							    measure (round-3 review): the Biome
-							    before/after lines run past the default
-							    640px cap and ended at the frame's right
-							    edge looking truncated. */}
-							<CodeBlock label={sample.label} code={sample.code} language={sample.language} wide />
-							{sample.note !== undefined ? (
-								<p className={css(noteSansXsBody)}>{sample.note}</p>
-							) : null}
-						</Stack>
-					</div>
-				))}
-			</div>
-		) : null;
+		chapterPlate || item.samples === undefined || item.samples.length === 0 ? null : (
+			<ItemSamples item={item} />
+		);
 
 	if (pipeline) {
 		// The sequential chapters read as a route: a numbered

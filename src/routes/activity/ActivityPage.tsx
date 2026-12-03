@@ -68,16 +68,21 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 					<div
 						className={css({
 							position: 'relative',
-							// Round-3 follow-up (Issue #1266): the traverse's
-							// foot run sits at ~96–99 % of this box, so when
-							// the tallest column (the highlight band) ended
-							// flush with the box bottom the line crossed the
-							// works caption / 「case study」 row. The extra
-							// bottom pad — rendered only where the sketch
-							// itself renders (`xl`+) — moves the frame
-							// boundary into a real margin below the last
-							// row instead of through it.
+							// Round-5 review (Issue #1266): the traverse's
+							// side runs sit at ~2–4 % and ~95–98 % of this
+							// box, which at `xl` still landed ON the
+							// content — the left gutter crossed the
+							// heading/lede rail and the right run crossed
+							// the repository figures and work thumbnails.
+							// The sketch is `inset: 0` on the PADDING box,
+							// so `paddingInline` shrinks only the grid:
+							// the frame keeps its full measure while the
+							// content steps in `16` (64 px) on each side —
+							// the hand-drawn border now rides the plate's
+							// margin, never the ink. Rendered only where
+							// the sketch itself renders (`xl`+).
 							paddingBlockEnd: { base: '0', xl: '24' },
+							paddingInline: { base: '0', xl: '16' },
 						})}
 					>
 						<MarginSketch />

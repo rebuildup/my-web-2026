@@ -583,31 +583,54 @@ export function HomePage({ data, locale, timeZone, selectedWorksBand }: HomePage
 				    records — "what exists here" is a wayfinding aid, not the
 				    page's opening claim. */}
 					<ExploreSection today={data.observedAt.slice(0, 10)} />
-					{/* ad slot: in-feed link card */}
+					{/* Round-5 review (Issue #1266): the ad slot, the
+					    development data-source badge and the leaderboard
+					    used to arrive as three unrelated Containers at
+					    chapter rhythm, so the run from the site guide to
+					    「サイトの状態」 read as one undifferentiated wall.
+					    They are now ONE marked interleaf — a ruled strip
+					    with its own mono eyebrow and hairlines on both
+					    edges — so the reader sees the advertising /
+					    environment break as a break and the status
+					    chapter as the next thing to read. */}
 					<Container>
-						<div className={css({ marginBlock: '10' })}>
-							<AdToolLinkCard />
-						</div>
-					</Container>
-					{data.dataSource ? (
-						<Container>
-							<DataSourceBadge source={data.dataSource} />
-						</Container>
-					) : null}
-					{/* Issue #1110 v10 review — the leaderboard's high-contrast
-				    creative still out-weighed the hero + site guide when it
-				    sat between them, so the masthead slot now follows the
-				    explore grid: the identity statement and the destination
-				    index keep the opening of the page, and the ad reads as
-				    an in-content break before the status section. */}
-					<Container>
-						<div className={css({ paddingBlock: '4' })}>
-							<AdTopBanner />
+						<div
+							className={css({
+								paddingBlock: '8',
+								borderBlockStartWidth: '1px',
+								borderBlockStartStyle: 'solid',
+								borderBlockStartColor: 'border.subtle',
+								borderBlockEndWidth: '1px',
+								borderBlockEndStyle: 'solid',
+								borderBlockEndColor: 'border.subtle',
+							})}
+						>
+							<p
+								className={css({
+									margin: '0',
+									marginBlockEnd: '6',
+									fontFamily: 'mono',
+									fontSize: 'xs',
+									letterSpacing: '0.1em',
+									textTransform: 'uppercase',
+									color: 'text.muted',
+								})}
+							>
+								Interleaf — Advertising & environment
+							</p>
+							<div className={css({ marginBlock: '6' })}>
+								<AdToolLinkCard />
+							</div>
+							{data.dataSource ? <DataSourceBadge source={data.dataSource} /> : null}
+							<div className={css({ marginBlockStart: '6' })}>
+								<AdTopBanner />
+							</div>
 						</div>
 					</Container>
 					<FieldSection
 						labelledBy="site-status-heading"
 						tone="sunken"
+						separator
 						id="status"
 						name="status"
 						eyebrow="CH.03 — Status"

@@ -1,5 +1,5 @@
-import { Fragment, type ReactNode } from 'react';
-import { css } from '../../styled-system/css';
+import { Fragment } from 'react';
+import { css, cx } from '../../styled-system/css';
 import { FieldPaper, Postcard, StampMark, Tape } from '../editorial/field-notes';
 import { Stack, listResetClassName } from '../editorial/primitives/Flow';
 import { Split } from '../editorial/primitives/Grid';
@@ -57,11 +57,11 @@ export interface ContactPageProps {
  * No JS interactivity. The page is fully static SSR.
  */
 export function ContactPage({ channels, empty, unverifiableCount }: ContactPageProps) {
-	// Round-4 design review (Issue #1266): the first screen is ONE
-	// group — the 通信票 aside IS the protagonist (宛先 + 確認状態 +
-	// リンク), and the topic chips that used to ride under the lede
-	// are gone: they restated the slip's own 用途 field, so the
-	// reader met the same fact twice before reaching the record.
+	// Round-5 design review (Issue #1266): the first screen's
+	// protagonist is the usable-channel DIRECTORY itself (purpose +
+	// link at a glance); the aside keeps only the verification
+	// record, and the topic chips stay gone — they restated the
+	// directory's own 用途 field.
 	return (
 		<>
 			<SkipLink />
@@ -71,29 +71,35 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 			    below. The entry states the CONTRACT (verified-only,
 			    purpose-labelled) and the count; the rows below are the
 			    content itself. */}
-			{/* Design-fix round (Issue #1266): the usable channel is the
-			    protagonist — the aside lists each channel's NAME and
-			    LINK in the first view, and the hero lede shrinks to the
-			    one-line contract. The explanatory prose, the margin
-			    note and the outbound pointers all consolidate into the
-			    correspondence sheet below; the postcard stays as the
-			    secondary guidance underneath it. */}
-			{/* Round-3 design review (Issue #1266): the first view is
-			    ONE 通信票 — a field-post letter sheet carrying the
-			    channel's name, purpose, verification state and link
-			    together, so 「どこから、何について連絡できるか」 is
-			    answered inside the entry instead of being split
-			    between a small aside link and the ledger below. The
-			    「依頼・訂正の手紙」 postcard stays as the supplement
-			    underneath. */}
+			{/* Design history: the usable channel is the protagonist —
+			    round 4 put it in the aside, round 5 moved it into the
+			    hero's own whitespace as the directory below. The hero
+			    lede stays the one-line contract; the ledger below is
+			    the canonical record the directory points into. */}
+			{/* Round-5 review (Issue #1266): the first view answers
+			    「どこから連絡できるか」 directly — the hero's own
+			    whitespace carries the usable-channel directory (purpose
+			    + link at a glance), the right column shrinks to a
+			    verification record slip, and the 「依頼・訂正の手紙」
+			    postcard stays below as the outbound supplement a
+			    reader reaches AFTER the main route. */}
 			<PageHero
 				labelledBy="contact-hero-title"
 				eyebrow="FIELD LOG — CH.00 · /contact"
 				title="Contact"
 				description="現在 re-verified な連絡手段だけを、用途別のラベル付きで掲載しています。"
-				asideLabel="CH.01 — Field post"
-				aside={<ChannelPost channels={channels} empty={empty} />}
-			/>
+				asideLabel="CH.01 — Record"
+				aside={<RecordSlip channels={channels} empty={empty} />}
+			>
+				{/* Round-5 review (Issue #1266): the first view's
+				    whitespace now carries the page's actual answer —
+				    the usable channels with their purpose and link —
+				    instead of leaving the contact list buried one
+				    screen down. The ledger below stays the canonical
+				    record; this directory is the "which route, for
+				    what" glance. */}
+				<ChannelDirectory channels={channels} empty={empty} />
+			</PageHero>
 			<main id="main">
 				<PageSection labelledBy="channels-heading">
 					<SectionHeading
@@ -108,17 +114,13 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 					) : (
 						<>
 							{channels.some((ch) => ch.audit === 'due') ? <AuditDueNotice /> : null}
-							{/* Round-4 design review (Issue #1266): the
-							    correspondence tray is REMOVED — the hero's
-							    通信票 already carries the same route at
-							    protagonist weight, and the taped sheet
-							    below showed the identical GitHub link a
-							    second time at near-equal weight. What
-							    remains is the bare ledger: the canonical
-							    record the contract requires
-							    (`contact-channels`), demoted to quiet
-							    ruled rows so the next visual stop is
-							    the 「依頼・訂正の手紙」 postcard. */}
+							{/* Round-5 design review (Issue #1266): the
+							    ledger stays the canonical record
+							    (`contact-channels`) — the hero directory
+							    is the glance, this list is the log with
+							    audit detail. It keeps quiet ruled rows
+							    so the 「依頼・訂正の手紙」 postcard reads
+							    as the step AFTER the main route is found. */}
 							<ChannelList channels={channels} />
 						</>
 					)}
@@ -147,15 +149,15 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 }
 
 /**
- * The hero's right column (round-3 review, Issue #1266): ONE 通信票
- * — a field-post letter sheet per channel carrying the destination
- * name, the purpose it may be used for, the verification state and
- * the link itself, so the first view answers 「どこから、何につい
- * て連絡できるか」 without sending the reader to the ledger below.
- * The full channel rows (audit note, per-row stamps) stay in the
- * section below — this sheet is the letter, the ledger is the log.
+ * The hero's protagonist block (round-5 review, Issue #1266): the
+ * usable channels as a DIRECTORY — each row answers 「何について
+ * 連絡できるか」(the purpose) and 「どこへ」(the link) at a glance,
+ * so the first view's whitespace finally carries the page's actual
+ * answer instead of pushing it one screen down. The full ledger
+ * with audit detail stays in the section below; this directory is
+ * the glance, the ledger is the record.
  */
-function ChannelPost({
+function ChannelDirectory({
 	channels,
 	empty,
 }: {
@@ -164,181 +166,203 @@ function ChannelPost({
 }) {
 	if (empty) {
 		return (
-			<p className={css({ margin: '0', fontFamily: 'sans', fontSize: 'sm', color: 'text.muted' })}>
+			<p
+				className={css({
+					margin: '0',
+					marginBlockStart: '8',
+					fontFamily: 'sans',
+					fontSize: 'sm',
+					color: 'text.muted',
+				})}
+			>
 				現在利用可能な channel はありません。
 			</p>
 		);
 	}
 	return (
-		<Stack as="ul" gap="4" className={listResetClassName}>
-			{channels.map((ch) => (
-				<ChannelLetter key={ch.id} channel={ch} />
-			))}
-		</Stack>
+		<div className={css({ marginBlockStart: '8' })}>
+			<p className={css({ ...noteMonoSm, margin: '0' })}>連絡先 / Usable channels</p>
+			<ul
+				className={cx(
+					listResetClassName,
+					css({
+						margin: '0',
+						marginBlockStart: '3',
+						borderBlockStartWidth: '1px',
+						borderBlockStartStyle: 'solid',
+						borderBlockStartColor: 'border.subtle',
+					}),
+				)}
+			>
+				{channels.map((ch) => (
+					<li
+						key={ch.id}
+						className={css({
+							paddingBlock: '4',
+							borderBlockEndWidth: '1px',
+							borderBlockEndStyle: 'solid',
+							borderBlockEndColor: 'border.subtle',
+						})}
+					>
+						<div
+							className={css({
+								display: 'flex',
+								alignItems: 'baseline',
+								justifyContent: 'space-between',
+								gap: '3',
+								flexWrap: 'wrap',
+							})}
+						>
+							<p
+								className={css({
+									margin: '0',
+									fontFamily: 'sans',
+									fontSize: 'md',
+									fontWeight: '600',
+									color: 'text.default',
+								})}
+							>
+								<span lang="ja">{PURPOSE_LABEL_JA[ch.purpose]}</span>
+								<span lang="en" className={css({ ...noteMonoSm, marginInlineStart: '2' })}>
+									{PURPOSE_LABEL_EN[ch.purpose]}
+								</span>
+							</p>
+							<span aria-hidden="true">
+								<StampMark flag={ch.audit === 'due' ? 'important' : 'done'} rotate={-3}>
+									{ch.audit === 'due' ? '要再検証' : 'VERIFIED'}
+								</StampMark>
+							</span>
+						</div>
+						<a
+							href={ch.url}
+							rel="noopener noreferrer"
+							target="_blank"
+							className={css({
+								display: 'inline-flex',
+								alignItems: 'baseline',
+								gap: '2',
+								flexWrap: 'wrap',
+								marginBlockStart: '2',
+								fontFamily: 'sans',
+								fontSize: 'md',
+								fontWeight: '600',
+								color: 'text.accent',
+								textDecoration: 'underline',
+								textUnderlineOffset: '0.18em',
+								textDecorationThickness: '1px',
+								_hover: { textDecorationThickness: '2px' },
+								_focusVisible: focusRing,
+							})}
+						>
+							<span lang="ja" className={css({ minWidth: '0' })}>
+								{ch.label}
+							</span>
+							<span lang="en" className={css(noteMonoSm)}>
+								<BrokenUrl url={ch.url} />
+							</span>
+							<span aria-hidden="true">↗</span>
+						</a>
+					</li>
+				))}
+			</ul>
+		</div>
 	);
 }
 
 /**
- * One 通信票 — the addressed letter sheet. The verification stamp
- * is decorative reinforcement (aria-hidden): the 確認 row below
- * carries the same fact as text, the same contract the ledger row
- * keeps.
+ * The hero's right column, demoted to SUPPLEMENT (round-5 review,
+ * Issue #1266): the 通信票 letters used to restate every channel at
+ * near-protagonist weight while the actual contact routes sat one
+ * screen down. The record slip now carries only what the directory
+ * does not — the per-channel verification record — so the aside
+ * reads as the ledger's margin note, not a second directory.
  */
-function ChannelLetter({ channel }: { channel: PublicContactChannel }) {
+function RecordSlip({
+	channels,
+	empty,
+}: {
+	channels: readonly PublicContactChannel[];
+	empty: boolean;
+}) {
 	return (
 		<FieldPaper
-			as="li"
 			className={css({
 				padding: { base: '4', md: '5' },
 				transform: 'rotate(-0.6deg)',
 			})}
 		>
 			<Tape position="top-right" rotate={6} width="56px" />
-			<div
-				className={css({
-					display: 'flex',
-					alignItems: 'baseline',
-					justifyContent: 'space-between',
-					gap: '3',
-					flexWrap: 'wrap',
-				})}
-			>
-				<p
-					className={css({
-						margin: '0',
-						fontFamily: 'mono',
-						fontSize: 'xs',
-						letterSpacing: '0.1em',
-						textTransform: 'uppercase',
-						color: 'text.muted',
-					})}
-				>
-					Field post — 通信票
-				</p>
-				<span aria-hidden="true">
-					<StampMark flag={channel.audit === 'due' ? 'important' : 'done'} rotate={-3}>
-						{channel.audit === 'due' ? '要再検証' : 'VERIFIED'}
-					</StampMark>
-				</span>
-			</div>
-			<dl
+			<p
 				className={css({
 					margin: '0',
-					marginBlockStart: '3',
-					display: 'flex',
-					flexDirection: 'column',
-				})}
-			>
-				<LetterField label="宛先 / To">
-					<span
-						lang="ja"
-						className={css({
-							fontFamily: 'sans',
-							fontSize: 'md',
-							fontWeight: '600',
-							color: 'text.default',
-						})}
-					>
-						{channel.label}
-					</span>
-					<span lang="en" className={css(noteMonoSm)}>
-						{channel.labelEn}
-					</span>
-				</LetterField>
-				<LetterField label="用途 / Purpose">
-					<span lang="ja" className={css({ fontFamily: 'sans', fontSize: 'sm' })}>
-						{PURPOSE_LABEL_JA[channel.purpose]}
-					</span>
-					<span lang="en" className={css({ ...noteMonoSm, marginInlineStart: '2' })}>
-						{PURPOSE_LABEL_EN[channel.purpose]}
-					</span>
-				</LetterField>
-				<LetterField label="確認 / Verified">
-					<span className={css(noteMonoSm)}>{channelVerifiedLabel(channel)}</span>
-				</LetterField>
-				<LetterField label="便先 / Destination" last>
-					<a
-						href={channel.url}
-						rel="noopener noreferrer"
-						target="_blank"
-						className={css({
-							display: 'inline-flex',
-							alignItems: 'baseline',
-							gap: '1',
-							fontFamily: 'mono',
-							fontSize: 'sm',
-							fontWeight: '600',
-							color: 'text.accent',
-							textDecoration: 'underline',
-							textUnderlineOffset: '0.18em',
-							textDecorationThickness: '1px',
-							overflowWrap: 'break-word',
-							_hover: { textDecorationThickness: '2px' },
-							_focusVisible: focusRing,
-						})}
-					>
-						<span className={css({ minWidth: '0' })}>
-							<BrokenUrl url={channel.url} />
-						</span>
-						<span aria-hidden="true">→</span>
-					</a>
-				</LetterField>
-			</dl>
-		</FieldPaper>
-	);
-}
-
-/**
- * One addressed row of the 通信票 — a mono field label beside its
- * value, ruled off from the next row like a letter's address block.
- */
-function LetterField({
-	label,
-	last = false,
-	children,
-}: {
-	label: string;
-	last?: boolean;
-	children: ReactNode;
-}) {
-	return (
-		<div
-			className={css({
-				display: 'flex',
-				alignItems: 'baseline',
-				gap: '3',
-				flexWrap: 'wrap',
-				paddingBlock: '2',
-				borderBlockEndWidth: last ? '0' : '1px',
-				borderBlockEndStyle: 'solid',
-				borderBlockEndColor: 'border.subtle',
-			})}
-		>
-			<dt
-				className={css({
-					flexShrink: '0',
-					minWidth: '6.5rem',
 					fontFamily: 'mono',
 					fontSize: 'xs',
-					letterSpacing: '0.08em',
+					letterSpacing: '0.1em',
 					textTransform: 'uppercase',
 					color: 'text.muted',
 				})}
 			>
-				{label}
-			</dt>
-			<dd
-				className={css({
-					margin: '0',
-					display: 'flex',
-					alignItems: 'baseline',
-					gap: '1',
-					flexWrap: 'wrap',
-				})}
-			>
-				{children}
-			</dd>
-		</div>
+				Field post — Record
+			</p>
+			{empty ? (
+				<p
+					className={css({
+						margin: '0',
+						marginBlockStart: '3',
+						fontFamily: 'sans',
+						fontSize: 'sm',
+						color: 'text.muted',
+					})}
+				>
+					現在利用可能な channel はありません。
+				</p>
+			) : (
+				<>
+					<p
+						className={css({
+							margin: '0',
+							marginBlockStart: '3',
+							fontFamily: 'sans',
+							fontSize: 'sm',
+							color: 'text.muted',
+						})}
+					>
+						{channels.length} channel — 検証記録は下の一覧が正本です。
+					</p>
+					<ul
+						className={cx(
+							listResetClassName,
+							css({
+								margin: '0',
+								marginBlockStart: '3',
+								display: 'flex',
+								flexDirection: 'column',
+								gap: '1',
+							}),
+						)}
+					>
+						{channels.map((ch) => (
+							<li
+								key={ch.id}
+								className={css({
+									display: 'flex',
+									alignItems: 'baseline',
+									justifyContent: 'space-between',
+									gap: '3',
+									flexWrap: 'wrap',
+									fontFamily: 'sans',
+									fontSize: 'xs',
+									color: 'text.muted',
+								})}
+							>
+								<span>{ch.label}</span>
+								<span className={css(noteMonoSm)}>{channelVerifiedLabel(ch)}</span>
+							</li>
+						))}
+					</ul>
+				</>
+			)}
+		</FieldPaper>
 	);
 }
 

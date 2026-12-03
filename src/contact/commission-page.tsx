@@ -331,6 +331,30 @@ function ServicesSection() {
 									</li>
 								))}
 							</Stack>
+							{/* Round-5 review (Issue #1266): each track is the
+							    ENTRY POINT into the request procedure, not a
+							    dead-end list — the column closes with the
+							    two waypoints a requester needs next: the
+							    flow (FIG.02) and the estimate inputs that
+							    ride beside its 見積もり beat. */}
+							<p
+								className={css({
+									margin: '0',
+									marginBlockStart: '5',
+									paddingBlockStart: '3',
+									borderBlockStartWidth: '1px',
+									borderBlockStartStyle: 'dashed',
+									borderBlockStartColor: 'border.subtle',
+									fontFamily: 'mono',
+									fontSize: 'xs',
+									letterSpacing: '0.04em',
+									color: 'text.muted',
+								})}
+							>
+								頼むとき → <TextLink href="#commission-process-heading">依頼の流れ</TextLink>
+								{' · '}
+								<TextLink href="#commission-estimate-inputs">見積もりに必要な情報</TextLink>
+							</p>
 						</div>
 					))}
 				</Grid>
@@ -437,6 +461,7 @@ function ProcessSection() {
 					))}
 				</ol>
 				<div
+					id="commission-estimate-inputs"
 					className={css({
 						gridColumn: '1',
 						minWidth: '0',
@@ -487,7 +512,7 @@ function ProcessSection() {
 							見積もりに必要な情報
 						</h3>
 						<p lang="ja" className={css(bodySansMdReset)}>
-							受付再開後、依頼時に以下を伺います:
+							受付再開後、依頼時に以下を伺います。開発・映像どちらの依頼にも共通の準備項目です:
 						</p>
 						<Stack as="ul" gap="2" className={listResetClassName}>
 							{COMMISSION_REQUIREMENTS.map((item) => (
@@ -600,7 +625,13 @@ function ProcessStepRow({
 						{step.title}
 					</span>
 					{step.step === 3 ? (
-						<span className={css(noteMonoSm)}>— estimate inputs listed beside →</span>
+						// Round-5 review (Issue #1266): the tie between the
+						// 見積もり beat and the inputs sheet is now a real
+						// anchor, not just a positional hint — the step
+						// names the sheet and jumps to it.
+						<TextLink href="#commission-estimate-inputs" className={css(noteMonoSm)}>
+							estimate inputs listed beside →
+						</TextLink>
 					) : null}
 				</div>
 				<p

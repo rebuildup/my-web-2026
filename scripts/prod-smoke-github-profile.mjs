@@ -51,6 +51,45 @@ export function svgRenderContractGeneration(bodyText) {
 }
 
 /**
+ * Static stack SVGs the public README embeds directly (Issue #1333 /
+ * ADR-0028). They are build-generated Static Assets, not API routes,
+ * but they carry the same `data-render-contract` marker — regenerated
+ * by `profile:stack-svg:build` in the same commit as any renderer
+ * change.
+ */
+const STATIC_STACK_SVG_PATH = /^\/github-profile\/stack\/[a-z]+-(?:desktop|mobile)\.svg$/;
+
+/**
+ * Classify a decoded camo target URL (Issue #1451). The public README's
+ * camo URLs proxy either an API surface (`/api/v1/github-profile/*`)
+ * or one of the four committed static stack SVGs — both are
+ * render-contract surfaces, so the same generation assertion applies
+ * through Camo's cache. Returns the surface label when the target is
+ * contract-bearing, `null` for non-contract images (showcase `.webp`,
+ * foreign hosts, unparseable input) which only get the liveness checks.
+ *
+ * @param {string} targetUrl The hex-decoded camo target.
+ * @returns {string | null}
+ */
+export function camoContractExpectation(targetUrl) {
+	let url;
+	try {
+		url = new URL(targetUrl);
+	} catch {
+		return null;
+	}
+	if (url.protocol !== 'https:' || url.hostname !== 'rebuildup.dev') return null;
+	const surface = GITHUB_PROFILE_SURFACES.find(
+		(candidate) => candidate.renderContract === true && candidate.path === url.pathname,
+	);
+	if (surface) return surface.label;
+	if (STATIC_STACK_SVG_PATH.test(url.pathname)) {
+		return 'Profile stack band (static asset)';
+	}
+	return null;
+}
+
+/**
  * Snapshot freshness is asserted through
  * `GET /api/v1/github-profile/snapshot-health` (added by this issue):
  * per-source `fresh|stale|absent` states derived from D1

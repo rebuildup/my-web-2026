@@ -6,6 +6,7 @@ import {
 	MIN_SVG_BYTES,
 	auditProfileImageSurface,
 	auditSnapshotHealth,
+	camoContractExpectation,
 	svgRenderContractGeneration,
 } from './prod-smoke-github-profile.mjs';
 
@@ -99,6 +100,100 @@ describe('svgRenderContractGeneration', () => {
 	it('extracts the marker and returns null without one', () => {
 		assert.equal(svgRenderContractGeneration(MARKED_SVG), GITHUB_PROFILE_RENDER_CONTRACT);
 		assert.equal(svgRenderContractGeneration(SVG), null);
+	});
+});
+
+describe('camoContractExpectation', () => {
+	it('maps API surface targets to their contract label', () => {
+		assert.equal(
+			camoContractExpectation('https://rebuildup.dev/api/v1/github-profile/identity?theme=dark'),
+			'Profile identity band',
+		);
+		assert.equal(
+			camoContractExpectation(
+				'https://rebuildup.dev/api/v1/github-profile/vitals?layout=mobile&theme=light',
+			),
+			'Profile vitals surface',
+		);
+	});
+
+	it('maps the four committed static stack SVGs', () => {
+		for (const name of ['dark-desktop', 'dark-mobile', 'light-desktop', 'light-mobile']) {
+			assert.equal(
+				camoContractExpectation(`https://rebuildup.dev/github-profile/stack/${name}.svg`),
+				'Profile stack band (static asset)',
+				name,
+			);
+		}
+	});
+
+	it('returns null for non-contract images, foreign hosts, and bad input', () => {
+		assert.equal(
+			camoContractExpectation('https://rebuildup.dev/github-profile/showcase.webp'),
+			null,
+		);
+		assert.equal(
+			camoContractExpectation('https://rebuildup.dev/api/v1/github-profile/profile'),
+			null,
+		);
+		assert.equal(
+			camoContractExpectation('https://example.com/api/v1/github-profile/identity'),
+			null,
+		);
+		assert.equal(camoContractExpectation('not a url'), null);
+	});
+});
+
+describe('camo render-contract assertion (Issue #1451)', () => {
+	// The regression the camo block exists for: origin serves the new
+	// generation while Camo still holds the previous one. The camo URL
+	// decodes to a contract surface, so the observation is audited
+	// against the committed generation — a stale camo entry cannot
+	// pass as current.
+	it('fails when camo serves a previous-generation SVG while origin is current', () => {
+		const target = 'https://rebuildup.dev/api/v1/github-profile/identity?theme=dark';
+		const expectation = camoContractExpectation(target);
+		assert.equal(expectation, 'Profile identity band');
+		const camoOld = MARKED_SVG.replace(GITHUB_PROFILE_RENDER_CONTRACT, 'v0-0000000000000000');
+		const problems = auditProfileImageSurface(
+			expectation,
+			`https://camo.githubusercontent.com/aa/bb -> ${target}`,
+			{ status: 200, contentType: 'image/svg+xml', bodyText: camoOld },
+			GITHUB_PROFILE_RENDER_CONTRACT,
+		);
+		assert.equal(problems.length, 1);
+		assert.ok(problems[0].includes('does not match current'));
+	});
+
+	it('fails when camo still serves a pre-contract (unmarked) SVG', () => {
+		// Exactly what Camo holds today: prod predates the marker, so
+		// the post-deploy smoke only goes green after Camo's TTL
+		// expires — the bounded window ADR-0028 §2.3 documents.
+		const target = 'https://rebuildup.dev/github-profile/stack/dark-desktop.svg';
+		const expectation = camoContractExpectation(target);
+		assert.equal(expectation, 'Profile stack band (static asset)');
+		const problems = auditProfileImageSurface(
+			expectation,
+			`https://camo.githubusercontent.com/cc/dd -> ${target}`,
+			{ status: 200, contentType: 'image/svg+xml', bodyText: SVG },
+			GITHUB_PROFILE_RENDER_CONTRACT,
+		);
+		assert.equal(problems.length, 1);
+		assert.ok(problems[0].includes('no data-render-contract marker'));
+	});
+
+	it('passes when camo serves the current generation', () => {
+		const target = 'https://rebuildup.dev/api/v1/github-profile/top-languages?theme=light';
+		const expectation = camoContractExpectation(target);
+		assert.deepEqual(
+			auditProfileImageSurface(
+				expectation,
+				`https://camo.githubusercontent.com/ee/ff -> ${target}`,
+				{ status: 200, contentType: 'image/svg+xml', bodyText: MARKED_SVG },
+				GITHUB_PROFILE_RENDER_CONTRACT,
+			),
+			[],
+		);
 	});
 });
 

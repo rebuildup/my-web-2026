@@ -477,6 +477,15 @@ production deploy, verify and record in `docs/verification/`:
    `src/http/github-profile/render-contract.json`. HTTP 200 alone
    cannot distinguish an old renderer's stored SVG — the marker
    match is the release's proof that no stale generation is being
-   served. After a renderer change, stored R2 objects without the
-   current marker must read as misses and be overwritten by the next
+   served. The camo block applies the same generation check to the
+   real README camo URLs: a decoded target on a contract surface
+   (API band or static stack SVG) must return the current marker
+   through Camo, so origin-new/camo-old fails. Camo honours the
+   origin `Cache-Control`, so a just-deployed generation can lag
+   ~10 min on API surfaces and up to ~24 h on the static stack
+   SVGs (`max-age=86400`); on a marker mismatch inside that window,
+   wait for the TTL and re-run the smoke — the recovery path and
+   the generation-scoped URL versioning option are in ADR-0028 §2.3.
+   After a renderer change, stored R2 objects without the current
+   marker must read as misses and be overwritten by the next
    ingest; verify one stored object per surface family post-ingest.

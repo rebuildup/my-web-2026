@@ -1,7 +1,7 @@
 {
 	"contractVersion": 1,
 	"algorithm": "sha256",
-	"generation": "v1-b5c03193de2988e5",
+	"generation": "v1-509951166da58623",
 	"inputs": [
 		"src/http/activity/schema.ts",
 		"src/http/github-profile/bands.ts",
@@ -12,6 +12,7 @@
 		"src/http/github-profile/motion.ts",
 		"src/http/github-profile/presence.ts",
 		"src/http/github-profile/render-contract.ts",
+		"src/http/github-profile/snapshot-reads.ts",
 		"src/http/github-profile/stack-icons.ts",
 		"src/http/github-profile/stack.ts",
 		"src/http/github-profile/stats-source.ts",

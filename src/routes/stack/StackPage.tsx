@@ -855,6 +855,14 @@ function ChapterRelation({
  */
 function ItemSamples({ item }: { item: StackItemView }) {
 	if (item.samples === undefined || item.samples.length === 0) return null;
+	// Round-14 review (Issue #1266): a two-sample item IS a comparison
+	// — mount the pair side by side so before and after share one
+	// viewport, and let `CodeBlock wrap` break long lines at the
+	// frame edge. The round-13 scroll box clipped the compressed
+	// proposal's ~270-column lines at the right edge, so the line
+	// ends the reviewer needed were unreachable without a horizontal
+	// scroll the capture could not perform.
+	const pair = item.samples.length === 2 ? item.samples : null;
 	return (
 		<div
 			data-testid={`stack-samples-${item.id}`}
@@ -866,47 +874,63 @@ function ItemSamples({ item }: { item: StackItemView }) {
 				minWidth: '0',
 			})}
 		>
-			{item.samples.map((sample, sampleIndex) => (
-				<div key={sample.label} className={css({ minWidth: '0' })}>
-					{sampleIndex > 0 ? (
-						<p
-							aria-hidden="true"
-							className={css({
-								margin: '0',
-								fontFamily: 'mono',
-								fontSize: 'xs',
-								letterSpacing: '0.08em',
-								color: 'text.muted',
-							})}
-						>
-							↓ transform
-						</p>
-					) : null}
-					<Stack gap="2" className={css({ minWidth: '0' })}>
-						{/* `wide` — the sample claims the section's full
-						    measure (round-3 review): the Biome
-						    before/after lines run past the default
-						    640px cap and ended at the frame's right
-						    edge looking truncated. The inner scroll box
-						    still owns any line that exceeds even that
-						    (SC 1.4.10 — the page never scrolls
-						    horizontally). */}
-						<CodeBlock label={sample.label} code={sample.code} language={sample.language} wide />
-						{sample.note !== undefined ? (
-							<p className={css(noteSansXsBody)}>{sample.note}</p>
-						) : null}
-					</Stack>
+			{pair ? (
+				<div
+					className={css({
+						display: 'grid',
+						gridTemplateColumns: { base: 'minmax(0, 1fr)', lg: 'minmax(0, 1fr) minmax(0, 1fr)' },
+						alignItems: 'start',
+						gap: '4',
+					})}
+				>
+					{pair.map((sample) => (
+						<Stack key={sample.label} gap="2" className={css({ minWidth: '0' })}>
+							<CodeBlock
+								label={sample.label}
+								code={sample.code}
+								language={sample.language}
+								compact
+								wide
+								wrap
+							/>
+							{sample.note !== undefined ? (
+								<p className={css(noteSansXsBody)}>{sample.note}</p>
+							) : null}
+						</Stack>
+					))}
 				</div>
-			))}
-			{/* Round-6 review (Issue #1266): the confined scroll box
-			    clipped the Biome before/after and the Exploration
-			    compressed lines at the frame's right edge with no
-			    visible cue that more line exists. The scroll itself
-			    is the a11y contract (named, focusable, arrow-key
-			    operable); this note makes the affordance readable
-			    in the document too. */}
+			) : (
+				item.samples.map((sample, sampleIndex) => (
+					<div key={sample.label} className={css({ minWidth: '0' })}>
+						{sampleIndex > 0 ? (
+							<p
+								aria-hidden="true"
+								className={css({
+									margin: '0',
+									fontFamily: 'mono',
+									fontSize: 'xs',
+									letterSpacing: '0.08em',
+									color: 'text.muted',
+								})}
+							>
+								↓ transform
+							</p>
+						) : null}
+						<Stack gap="2" className={css({ minWidth: '0' })}>
+							<CodeBlock label={sample.label} code={sample.code} language={sample.language} wide />
+							{sample.note !== undefined ? (
+								<p className={css(noteSansXsBody)}>{sample.note}</p>
+							) : null}
+						</Stack>
+					</div>
+				))
+			)}
+			{/* Round-14 review (Issue #1266): the pair wraps instead of
+			    scrolling, so the affordance note now states the wrap
+			    rule — every line end, on BOTH sides, is readable in
+			    place. */}
 			<p className={css({ ...noteMonoSm, margin: '0' })}>
-				行が枠を超える場合は枠の中を横スクロール — focus the frame, then arrow keys
+				長い行は枠の右端で折り返して表示 — 左右どちらの行末もその場で読めます
 			</p>
 		</div>
 	);
@@ -1323,6 +1347,15 @@ function DeliveryFlow({ items }: { items: readonly StackItemView[] }) {
 	return (
 		<div className={chapterPlateClassName}>
 			<p className={chapterPlateEyebrowClassName}>PROCESS — GATE TO PRODUCTION</p>
+			{/* Round-14 review (Issue #1266): the chapter's claim in one
+			    sentence before the diagram — a change enters as a ticket
+			    PR, must pass the declared gates, and only then reaches
+			    production through the single deploy authority. The step
+			    annotations below are the evidence for this sentence. */}
+			<p className={css({ ...noteMonoSm, margin: '0', marginBlockEnd: '5' })}>
+				ticket PR → validate:fast → release PR → validate:integration / validate:release → owner
+				承認 → Cloudflare Workers Builds が唯一の deploy 主体として本番へ
+			</p>
 			<div className={css({ display: 'flex', flexDirection: 'column', gap: '6' })}>
 				{DELIVERY_LANES.map((lane, laneIndex) => (
 					<div key={lane.label} className={css({ minWidth: '0' })}>

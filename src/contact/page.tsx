@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode } from 'react';
 import { css, cx } from '../../styled-system/css';
-import { MarginNote, Postcard, SpecimenSheet, StampMark } from '../editorial/field-notes';
+import { MarginNote, StampMark } from '../editorial/field-notes';
 import { HeroCopy } from '../editorial/hero/copy';
 import { listResetClassName } from '../editorial/primitives/Flow';
 import { Grid, GridItem } from '../editorial/primitives/Grid';
@@ -49,20 +49,33 @@ export interface ContactPageProps {
  * pre-write card as its first step, so the card reads
  * 「用途を判断する → 書く前に確認する」 as one sequential object.
  *
- * Layout (round-13 review, Issue #1266 — gaze order contact →
- * purpose → checks → record):
- *   - Hero: <h1> + the contact slip (the only route surface,
- *     stripped to rows — the primary GitHub route stays the
- *     protagonist directly under the title)
- *   - Postcard: 受け付ける内容 + 書く前の確認 — purpose judgment
- *     and pre-write checks adjacent in one card, `paired` to the
- *     hero so the shared beat collapses to a grid gap
- *   - SectionHeading (eyebrow / title / description) + the
- *     listing-rule annotation + listing record, set off by a
- *     hairline as the page's short record field
+ * Round-14 review (Issue #1266): the hero still answered 「どこへ
+ * 連絡するか」 inside a framed slip whose eyebrow / title / meta /
+ * tape / stamp and three field labels scattered the gaze, so the
+ * first operation was not the first thing seen. The hero now opens
+ * on an UNFRAMED route field: the primary channel's link is the
+ * largest element on the page, the pre-send checks sit directly
+ * beneath it as one ruled strip (contact → checks in one
+ * sightline), and any further channels are quiet ruled rows in the
+ * same list. The framed 「連絡票」 sheet is gone; the list keeps
+ * its `contact-channels` contract.
  *
- * Each slip row carries: label / label-en / purpose label (用途) /
- * external link with safe rel-target attrs / verification state.
+ * Layout (round-14 review, Issue #1266 — gaze order contact →
+ * checks → attach → record):
+ *   - Hero: <h1> + the unframed route field (the link IS the first
+ *     operation) + the pre-send checks as a ruled strip adjacent
+ *     to it
+ *   - Guidance: WHAT to attach per scenario — an open
+ *     SectionHeading section, no card frame
+ *   - Record: `spread` SectionHeading — heading cluster left, the
+ *     listing record as the right column — an independent
+ *     reference field set off by whitespace, the section hairline
+ *     and its own annotation (主従 by column, not just by gap)
+ *
+ * Each row carries: label / label-en / the link (route scale on
+ * the primary row) / purpose + verification state on one meta
+ * line — the facts in the order a visitor needs them, with no
+ * boxed field labels between the eye and the link.
  *
  * No JS interactivity. The page is fully static SSR.
  */
@@ -70,16 +83,15 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 	return (
 		<>
 			<SkipLink />
-			{/* Round-13 review (Issue #1266): round-12 still crowded
-			    the slip — 用途 / 補足 / 記録 note all inside one panel —
-			    and left a full rhythm beat of air before the pre-write
-			    card. The slip now carries ONLY the route rows (find the
-			    contact), the card directly below carries the attach
-			    guidance and the checks as one sequential object
-			    (judge the purpose → check before writing), and the
-			    listing rule annotates the record field at the foot.
-			    `paired` collapses the shared beat so the three gaze
-			    steps read as one unbroken sightline. */}
+			{/* Round-14 review (Issue #1266): the framed 「連絡票」
+			    sheet is gone — its eyebrow / title / meta / tape /
+			    stamp and the three boxed field labels were the
+			    auxiliary chrome that scattered the gaze away from
+			    the one operation that matters. The route field is
+			    now unframed: eyebrow → channel name → the link at
+			    route scale → one meta line, and the pre-send checks
+			    close the hero as a ruled strip so 「どこへ連絡する
+			    か」「送る前に何を確認するか」 reads in order. */}
 			<PageSection rhythm="hero" hero="statement" labelledBy="contact-hero-title" paired="next">
 				<Grid template="12" gap="6">
 					<GridItem span={{ base: 12, md: 12, lg: 8 }}>
@@ -87,170 +99,218 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 							labelledBy="contact-hero-title"
 							eyebrow="FIELD LOG — CH.00 · /contact"
 							title="Contact"
-							description="連絡は冒頭の連絡票から。掲載しているのは実在が確認できた channel のみで、各行に用途・窓口・確認状態を添えています。"
+							description="連絡先はこの route 欄が正本です。掲載しているのは実在が確認できた channel のみで、先頭行を primary route として示します。"
 						/>
 					</GridItem>
-					<GridItem span={12} className={css({ marginBlockStart: '2' })}>
-						{/* Round-13 review (Issue #1266): the slip is stripped
-						    to its essentials — route rows only. The attach
-						    guidance and the listing-rule note moved OUT of
-						    the panel: the guidance now sits inside the
-						    pre-write card directly below (用途を判断する),
-						    and the listing rule annotates the 掲載の記録
-						    field at the foot of the page. */}
-						<ContactSlip channels={channels} empty={empty} />
-					</GridItem>
 				</Grid>
+				<div className={css({ marginBlockStart: '8' })}>
+					<p
+						className={css({
+							...noteMonoSm,
+							margin: '0',
+							marginBlockEnd: '4',
+							letterSpacing: '0.08em',
+							textTransform: 'uppercase',
+						})}
+					>
+						連絡先 — CONTACT ROUTE / どこへ連絡するか
+					</p>
+					{empty ? (
+						<p
+							className={css({
+								margin: '0',
+								fontFamily: 'sans',
+								fontSize: 'md',
+								lineHeight: '1.6',
+								color: 'text.muted',
+								maxWidth: '40rem',
+							})}
+						>
+							現在、掲載している連絡先はありません。掲載の基準と記録は下の参照欄を確認してください。
+						</p>
+					) : (
+						<ul
+							data-testid="contact-channels"
+							className={cx(
+								listResetClassName,
+								css({
+									margin: '0',
+									display: 'flex',
+									flexDirection: 'column',
+									borderBlockStartWidth: '1px',
+									borderBlockStartStyle: 'solid',
+									borderBlockStartColor: 'border.subtle',
+								}),
+							)}
+						>
+							{channels.map((ch, index) => (
+								<SlipRow key={ch.id} channel={ch} primary={index === 0} />
+							))}
+						</ul>
+					)}
+					{/* Round-14 review (Issue #1266): the pre-send checks
+					    are the decision-critical half of 「送る前に何を
+					    確認するか」 — they sit directly under the route
+					    field as one ruled strip, not in a card two
+					    sections down. Only the three checks a sender
+					    must act on; the per-scenario attach guidance
+					    stays in the section below. */}
+					<div
+						className={css({
+							marginBlockStart: '8',
+							paddingBlockStart: '5',
+							borderBlockStartWidth: '1px',
+							borderBlockStartStyle: 'solid',
+							borderBlockStartColor: 'border.subtle',
+							display: 'grid',
+							gap: '3',
+							maxWidth: '44rem',
+						})}
+					>
+						<p
+							className={css({
+								...noteMonoSm,
+								margin: '0',
+								letterSpacing: '0.08em',
+								textTransform: 'uppercase',
+							})}
+						>
+							送る前に確認 — BEFORE YOU SEND
+						</p>
+						<ul
+							className={css({
+								margin: '0',
+								padding: '0',
+								listStyle: 'none',
+								display: 'grid',
+								gap: '2',
+							})}
+						>
+							<ContactScene
+								index="01"
+								text="書き込み先は route 欄の先頭行 — primary route の channel のみ"
+							/>
+							<ContactScene
+								index="02"
+								text={
+									<>
+										制作・修正の依頼は <TextLink href="/commission">/commission</TextLink>{' '}
+										の受付状況を確認してから
+									</>
+								}
+							/>
+							<ContactScene index="03" text="公開アカウントの一覧は /links にまとめています" />
+						</ul>
+					</div>
+				</div>
 			</PageSection>
 			<main id="main">
-				{/* Round-13 review (Issue #1266): gaze order contact →
-				    purpose → checks → record, each step spatially
-				    sequential. The card holds BOTH 「何を添えて連絡するか」
-				    (judge the purpose) and 「書く前の確認」 (check before
-				    writing) as one object directly under the slip —
-				    `paired="prev"` closes the air the round-12 rhythm
-				    left between them. The 掲載の記録 drops below as the
-				    page's short record field, marked off by whitespace,
-				    a hairline and its own listing-rule annotation
-				    (主従 by余白と罫線). */}
+				{/* Round-14 review (Issue #1266): the postcard card is
+				    gone too — the attach guidance renders as an open
+				    SectionHeading section so the page reads contact →
+				    checks → attach → record without a stack of framed
+				    panels. `paired="prev"` keeps the hero's ruled strip
+				    and this section's heading on one rhythm. */}
 				<PageSection labelledBy="contact-postcard-heading" paired="prev">
-					<Postcard
-						eyebrow="POST CARD — SUPPLEMENT"
-						title="書く前の確認 / Before you write"
-						headingId="contact-postcard-heading"
-						stamp="POST"
+					<SectionHeading
+						id="contact-postcard-heading"
+						eyebrow="01 — WHAT TO ATTACH"
+						title="送る前に添えるもの"
+						titleEn="What to attach"
+						description="窓口は冒頭の route 欄が正本です。連絡の場面に合わせて、次の内容を添えてください。"
+						variant="default"
+					/>
+					<ul
+						className={css({
+							margin: '0',
+							padding: '0',
+							listStyle: 'none',
+							display: 'grid',
+							gap: '3',
+							maxWidth: '44rem',
+						})}
 					>
-						<p lang="ja">
-							窓口は冒頭の連絡票が正本です。書き始める前に、受け付ける内容を選び、次の三点を確認してください。
-						</p>
-						{/* Step 2 — 用途を判断する: what each write-scenario
-						    carries. Moved here from the slip's foot so the
-						    card reads purpose → checks in order. */}
-						<div
-							className={css({
-								marginBlockStart: '5',
-								paddingBlockStart: '4',
-								borderBlockStartWidth: '1px',
-								borderBlockStartStyle: 'solid',
-								borderBlockStartColor: 'border.subtle',
-								display: 'grid',
-								gap: '3',
-							})}
-						>
-							<p className={css({ ...noteMonoSm, margin: '0' })}>
-								01 — 受け付ける内容 / WHAT TO ATTACH — 窓口へ、場面に合った内容を添えて
-							</p>
-							<ul
-								className={css({
-									margin: '0',
-									padding: '0',
-									listStyle: 'none',
-									display: 'grid',
-									gap: '2',
-								})}
-							>
-								<ContactScene
-									index="1"
-									text={
-										<>
-											制作・修正を依頼したい — 依頼内容と希望を添える（受付状況は{' '}
-											<TextLink href="/commission">/commission</TextLink>）
-										</>
-									}
-								/>
-								<ContactScene
-									index="2"
-									text="掲載内容を訂正したい — 対象の URL と正しい内容を添える"
-								/>
-								<ContactScene index="3" text="質問・不具合を報告したい — 再現条件を添える" />
-							</ul>
-						</div>
-						{/* Step 3 — 書く前に確認する: the three checks, one
-						    hairline under the attach guidance so the card
-						    reads as a single sequence. */}
-						<div
-							className={css({
-								marginBlockStart: '5',
-								paddingBlockStart: '4',
-								borderBlockStartWidth: '1px',
-								borderBlockStartStyle: 'solid',
-								borderBlockStartColor: 'border.subtle',
-								display: 'grid',
-								gap: '3',
-							})}
-						>
-							<p className={css({ ...noteMonoSm, margin: '0' })}>
-								02 — 書く前の確認 / BEFORE YOU WRITE
-							</p>
-							<ul
-								className={css({
-									margin: '0',
-									padding: '0',
-									listStyle: 'none',
-									display: 'grid',
-									gap: '3',
-								})}
-							>
-								<ContactScene
-									index="01"
-									text="連絡票の先頭行が primary route — VERIFIED の channel へ書く"
-								/>
-								<ContactScene
-									index="02"
-									text={
-										<>
-											制作・修正の依頼は <TextLink href="/commission">/commission</TextLink>{' '}
-											の受付状況を確認してから
-										</>
-									}
-								/>
-								<ContactScene index="03" text="公開アカウントの一覧は /links にまとめています" />
-							</ul>
-						</div>
-						<p lang="ja">
-							掲載 channel 以外の連絡手段は現在公開していません —
-							連絡票にない経路は案内していません。
-						</p>
-					</Postcard>
+						<ContactScene
+							index="1"
+							text={
+								<>
+									制作・修正を依頼したい — 依頼内容と希望を添える（受付状況は{' '}
+									<TextLink href="/commission">/commission</TextLink>）
+								</>
+							}
+						/>
+						<ContactScene index="2" text="掲載内容を訂正したい — 対象の URL と正しい内容を添える" />
+						<ContactScene index="3" text="質問・不具合を報告したい — 再現条件を添える" />
+					</ul>
+					<p
+						className={css({
+							margin: '0',
+							marginBlockStart: '6',
+							fontFamily: 'sans',
+							fontSize: 'sm',
+							lineHeight: '1.6',
+							color: 'text.muted',
+							maxWidth: '44rem',
+							textWrap: 'pretty',
+						})}
+					>
+						掲載 channel 以外の連絡手段は現在公開していません — route
+						欄にない経路は案内していません。
+					</p>
 				</PageSection>
+				{/* Round-14 review (Issue #1266): the listing record is
+				    the page's REFERENCE field, not a third beat of the
+				    contact flow — `spread` puts the heading cluster on
+				    the left 4 columns and the record itself on the
+				    right 8, so the record reads as an independent
+				    column set off by whitespace and the section
+				    hairline. Its priority is visibly lower than the
+				    route field above. */}
 				<PageSection labelledBy="channels-heading" separator>
 					<SectionHeading
 						id="channels-heading"
 						eyebrow="02 — Record"
 						title="掲載の記録"
 						titleEn="Listing record"
-						description="連絡票の各行がどう選ばれ、どう確認されているかの記録です。掲載は実在が確認できる channel に限り、最終確認から監査期間を過ぎた channel は再確認の注記付きで残ります。確認できない channel はこのページに出ません。"
-						variant="default"
-					/>
-					{/* Round-13 review (Issue #1266): the listing rule is
-					    the record field's own annotation — it moved off
-					    the slip's foot so the hero panel stays stripped
-					    to the routes it lists. */}
-					<div
-						className={css({
-							display: 'flex',
-							alignItems: 'baseline',
-							gap: '4',
-							flexWrap: 'wrap',
-							marginBlockEnd: '6',
-						})}
+						description="連絡 route 欄の各行がどう選ばれ、どう確認されているかの記録です。掲載は実在が確認できる channel に限り、最終確認から監査期間を過ぎた channel は再確認の注記付きで残ります。確認できない channel はこのページに出ません。"
+						variant="spread"
 					>
-						<MarginNote flag="reference">
-							VERIFIED ONLY — 実在が確認できた channel
-							のみ掲載。確認できない経路はこのページに出ません。
-						</MarginNote>
-						<span className={css(noteMonoSm)}>
-							監査期間を過ぎた channel は再確認の注記付きで残ります
-						</span>
-					</div>
-					{empty ? (
-						<EmptyState unverifiable={unverifiableCount > 0} />
-					) : (
-						<>
-							{channels.some((ch) => ch.audit === 'due') ? <AuditDueNotice /> : null}
-							<ListingRecord channels={channels} />
-						</>
-					)}
+						<div
+							className={css({
+								display: 'flex',
+								flexDirection: 'column',
+								gap: '6',
+							})}
+						>
+							{/* The listing rule is the record field's own
+							    annotation — it annotates the record column,
+							    not the route field. */}
+							<div
+								className={css({
+									display: 'flex',
+									alignItems: 'baseline',
+									gap: '4',
+									flexWrap: 'wrap',
+								})}
+							>
+								<MarginNote flag="reference">
+									VERIFIED ONLY — 実在が確認できた channel
+									のみ掲載。確認できない経路はこのページに出ません。
+								</MarginNote>
+								<span className={css(noteMonoSm)}>
+									監査期間を過ぎた channel は再確認の注記付きで残ります
+								</span>
+							</div>
+							{empty ? (
+								<EmptyState unverifiable={unverifiableCount > 0} />
+							) : (
+								<>
+									{channels.some((ch) => ch.audit === 'due') ? <AuditDueNotice /> : null}
+									<ListingRecord channels={channels} />
+								</>
+							)}
+						</div>
+					</SectionHeading>
 				</PageSection>
 			</main>
 		</>
@@ -259,8 +319,8 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 
 /**
  * One ordinal row — the mono number plus the situation or check it
- * carries. Shared by the postcard's attach guidance (WHAT to attach
- * per scene) and its pre-write checks, so both read as the same
+ * carries. Shared by the hero's pre-send checks and the guidance
+ * section's attach scenarios, so both read as the same
  * field-notes grammar without restating routes.
  */
 function ContactScene({ index, text }: { index: string; text: ReactNode }) {
@@ -285,101 +345,28 @@ function ContactScene({ index, text }: { index: string; text: ReactNode }) {
 }
 
 /**
- * The contact slip (round-7 review, Issue #1266): ONE sheet that IS
- * the channel list. Each row answers 「何について連絡できるか」
- * (用途)、「どこへ」(窓口) and 「どのくらい確かか」(確認状態) in a
- * single sightline — the three facts a visitor needs before
- * writing, in the order they need them.
+ * One route row (round-14 review, Issue #1266): the framed
+ * 「連絡票」 sheet is gone — the list is now an open ruled column
+ * on the paper. Each row answers 「どこへ」(the link, at route
+ * scale on the primary row) then 「何について・どのくらい確か
+ * か」(purpose + verification state) on ONE meta line, so no
+ * boxed field label sits between the eye and the link.
  *
  * `data-testid="contact-channels"` and the per-row
- * `data-channel-id` / `contact-channel-link` hooks live here now:
- * the slip is the canonical record, so the e2e contract reads the
- * hero, not a second ledger below.
+ * `data-channel-id` / `contact-channel-link` hooks live on this
+ * list — the e2e contract reads the hero route field, not a
+ * second ledger below.
  */
-function ContactSlip({
-	channels,
-	empty,
-}: {
-	channels: readonly PublicContactChannel[];
-	empty: boolean;
-}) {
-	return (
-		// Round-10: the slip now spans the hero's full measure, so the
-		// top margin only needs to clear the grid's own gap.
-		<div className={css({ marginBlockStart: '2' })}>
-			<SpecimenSheet
-				eyebrow="連絡票 — CONTACT SLIP"
-				title="連絡票"
-				titleLevel="h2"
-				meta={empty ? '0 channel' : `${channels.length} channel 掲載`}
-				tape="top-right"
-				rotate={0.5}
-			>
-				{empty ? (
-					<p
-						className={css({
-							margin: '0',
-							fontFamily: 'sans',
-							fontSize: 'sm',
-							lineHeight: '1.6',
-							color: 'text.muted',
-						})}
-					>
-						連絡票は空です — 掲載 channel の有無は下の記録を確認してください。
-					</p>
-				) : (
-					<>
-						<ul
-							data-testid="contact-channels"
-							className={cx(
-								listResetClassName,
-								css({ margin: '0', display: 'flex', flexDirection: 'column' }),
-							)}
-						>
-							{channels.map((ch, index) => (
-								<SlipRow key={ch.id} channel={ch} first={index === 0} primary={index === 0} />
-							))}
-						</ul>
-					</>
-				)}
-			</SpecimenSheet>
-		</div>
-	);
-}
-
-/**
- * One slip row: the channel's name and verification stamp on the
- * header line, then the three fields — 用途 / 窓口 / 確認状態 — as a
- * labelled record. The link carries the destination URL (broken at
- * path segments via `<wbr>`, Issue #300) so the route is readable
- * before the click.
- */
-function SlipRow({
-	channel,
-	first,
-	primary,
-}: {
-	channel: PublicContactChannel;
-	first: boolean;
-	/**
-	 * Round-9 review (Issue #1266): the FIRST published channel is
-	 * the page's primary route — the hero must answer 「どこへ連絡
-	 * するか」 at a glance, so that row renders at route scale
-	 * (larger name, larger link, a PRIMARY tag) while the rest stay
-	 * quiet ledger rows. Channel order in `channels.json` is the
-	 * editorial order; the first visible entry IS the primary.
-	 */
-	primary: boolean;
-}) {
+function SlipRow({ channel, primary }: { channel: PublicContactChannel; primary: boolean }) {
 	const due = channel.audit === 'due';
 	return (
 		<li
 			data-channel-id={channel.id}
 			className={css({
-				paddingBlock: primary ? '6' : '5',
-				borderBlockStartWidth: first ? '0' : '1px',
-				borderBlockStartStyle: 'solid',
-				borderBlockStartColor: 'border.subtle',
+				paddingBlock: primary ? '6' : '4',
+				borderBlockEndWidth: '1px',
+				borderBlockEndStyle: 'solid',
+				borderBlockEndColor: 'border.subtle',
 			})}
 		>
 			{/* the index row's anchor target — kept from the round-5
@@ -424,93 +411,63 @@ function SlipRow({
 					</StampMark>
 				</span>
 			</div>
-			<dl
+			{/* The link IS the row's operation — it prints at route
+			    scale on the primary row so 「どこへ連絡するか」 is
+			    answered by the largest element in the field, before
+			    any meta text is read. */}
+			<p className={css({ margin: '0', marginBlockStart: '3' })}>
+				<a
+					href={channel.url}
+					rel="noopener noreferrer"
+					target="_blank"
+					data-testid="contact-channel-link"
+					className={css({
+						display: 'inline-flex',
+						alignItems: 'baseline',
+						gap: '2',
+						// `nowrap` keeps the ↗ on the URL's line while the
+						// <wbr>-broken URL text inside still wraps when
+						// it must (Issue #300).
+						flexWrap: primary ? 'nowrap' : 'wrap',
+						fontFamily: 'sans',
+						fontSize: primary ? { base: 'xl', md: '2xl' } : 'md',
+						fontWeight: primary ? '700' : '600',
+						lineHeight: '1.35',
+						color: 'text.accent',
+						textDecoration: 'underline',
+						textUnderlineOffset: '0.18em',
+						textDecorationThickness: '1px',
+						_hover: { textDecorationThickness: '2px' },
+						_focusVisible: focusRing,
+					})}
+				>
+					<span className={css({ minWidth: '0' })}>
+						<BrokenUrl url={channel.url} />
+					</span>
+					<span aria-hidden="true">↗</span>
+				</a>
+			</p>
+			{/* One meta line carries the remaining facts — 用途 and
+			    確認状態 — so the boxed 用途 / 窓口 / 確認状態 labels
+			    that used to compete with the link are gone. */}
+			<p
 				className={css({
+					...noteMonoSm,
 					margin: '0',
 					marginBlockStart: '3',
-					display: 'grid',
-					gridTemplateColumns: {
-						base: '1fr',
-						// Round-10 review (Issue #1266): the primary row's
-						// 窓口 field takes a wider share — the GitHub URL
-						// must read in one breath, not wrap to four lines.
-						md: primary
-							? 'minmax(0, 7rem) minmax(0, 3fr) minmax(0, 1fr)'
-							: 'minmax(0, 9rem) minmax(0, 1.6fr) minmax(0, 1fr)',
-					},
-					columnGap: '6',
-					rowGap: '3',
+					color: 'text.muted',
 				})}
 			>
-				<SlipField term="用途 / Purpose">
-					<span lang="ja">{PURPOSE_LABEL_JA[channel.purpose]}</span>
-					<span lang="en" className={css({ ...noteMonoSm, marginInlineStart: '2' })}>
-						{PURPOSE_LABEL_EN[channel.purpose]}
-					</span>
-				</SlipField>
-				<SlipField term="窓口 / Route">
-					<a
-						href={channel.url}
-						rel="noopener noreferrer"
-						target="_blank"
-						data-testid="contact-channel-link"
-						className={css({
-							display: 'inline-flex',
-							alignItems: 'baseline',
-							gap: '2',
-							// Round-10: the primary route's arrow stays on the
-							// URL's line — `nowrap` keeps the ↗ from dropping
-							// to a second row while the <wbr>-broken URL text
-							// inside still wraps when it must.
-							flexWrap: primary ? 'nowrap' : 'wrap',
-							fontFamily: 'sans',
-							// Round-9 review (Issue #1266): the primary
-							// route's link is the page's most prominent
-							// element — it prints at title-adjacent
-							// scale so 「どこへ連絡するか」 is answered
-							// before any field label is read.
-							fontSize: primary ? { base: 'lg', md: 'xl' } : 'md',
-							fontWeight: primary ? '700' : '600',
-							color: 'text.accent',
-							textDecoration: 'underline',
-							textUnderlineOffset: '0.18em',
-							textDecorationThickness: '1px',
-							_hover: { textDecorationThickness: '2px' },
-							_focusVisible: focusRing,
-						})}
-					>
-						<span className={css({ minWidth: '0' })}>
-							<BrokenUrl url={channel.url} />
-						</span>
-						<span aria-hidden="true">↗</span>
-					</a>
-				</SlipField>
-				<SlipField term="確認状態 / Status">
-					<span className={css(noteMonoSm)}>{channelVerifiedLabel(channel)}</span>
-				</SlipField>
-			</dl>
+				<span lang="ja">用途 — {PURPOSE_LABEL_JA[channel.purpose]}</span>
+				<span lang="en" className={css({ marginInlineStart: '2' })}>
+					{PURPOSE_LABEL_EN[channel.purpose]}
+				</span>
+				<span aria-hidden="true" className={css({ marginInline: '2' })}>
+					·
+				</span>
+				{channelVerifiedLabel(channel)}
+			</p>
 		</li>
-	);
-}
-
-/** One labelled field of the slip's 3-column record. */
-function SlipField({ term, children }: { term: string; children: ReactNode }) {
-	return (
-		<div className={css({ minWidth: '0' })}>
-			<dt className={css({ ...noteMonoSm, color: 'text.muted', margin: '0' })}>{term}</dt>
-			<dd
-				className={css({
-					margin: '0',
-					marginBlockStart: '1',
-					fontFamily: 'sans',
-					fontSize: 'md',
-					lineHeight: '1.6',
-					color: 'text.default',
-				})}
-			>
-				{children}
-			</dd>
-		</div>
 	);
 }
 

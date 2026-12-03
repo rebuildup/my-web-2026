@@ -436,6 +436,18 @@ export interface CodeBlockProps {
 	 * line that exceeds even that.
 	 */
 	wide?: boolean;
+	/**
+	 * Render long lines WRAPPED at the frame edge instead of letting
+	 * them scroll out of view (round-14 review, Issue #1266). The
+	 * stack page's before/after comparisons are read side by side,
+	 * and a comparison whose right-hand line ends sit outside the
+	 * frame cannot be compared — the reviewer measured clipped
+	 * lines as unreadable. `wrap` keeps every line end inside the
+	 * box: the pre sizes to the container and `overflow-wrap:
+	 * anywhere` breaks the rare token that exceeds even that. It is
+	 * a display choice only — the code text is untouched.
+	 */
+	wrap?: boolean;
 }
 
 /**
@@ -459,6 +471,7 @@ export function CodeBlock({
 	language,
 	compact = false,
 	wide = false,
+	wrap = false,
 }: CodeBlockProps) {
 	const labelId = useId();
 
@@ -485,13 +498,28 @@ export function CodeBlock({
 				className={css(CODE_SCROLL_STYLE)}
 			>
 				<pre
-					className={css({
-						margin: '0',
-						fontFamily: 'mono',
-						fontSize: compact ? 'xs' : 'sm',
-						width: 'max-content',
-						minWidth: '100%',
-					})}
+					className={css(
+						wrap
+							? {
+									margin: '0',
+									fontFamily: 'mono',
+									fontSize: compact ? 'xs' : 'sm',
+									// Wrapped mode sizes to the scroll box so
+									// `pre-wrap` has a measure to wrap at —
+									// `max-content` would still stretch to the
+									// longest source line and defeat the wrap.
+									minWidth: '100%',
+									whiteSpace: 'pre-wrap',
+									overflowWrap: 'anywhere',
+								}
+							: {
+									margin: '0',
+									fontFamily: 'mono',
+									fontSize: compact ? 'xs' : 'sm',
+									width: 'max-content',
+									minWidth: '100%',
+								},
+					)}
 				>
 					<code>{code}</code>
 				</pre>

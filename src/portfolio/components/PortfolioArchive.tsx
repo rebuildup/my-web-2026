@@ -5,8 +5,9 @@ import { Badge } from '../../editorial/primitives/Badge';
 import { listResetClassName } from '../../editorial/primitives/Flow';
 import { Grid, GridItem } from '../../editorial/primitives/Grid';
 import { focusRing, noteSansSmBody } from '../../editorial/primitives/shared-styles';
-import type { PortfolioFacet, PortfolioProject } from '../schema';
+import type { PortfolioFacet, PortfolioMedia, PortfolioProject } from '../schema';
 import { PORTFOLIO_FACETS } from '../schema';
+import { selectPortfolioVideo } from '../video-facade';
 import { hasPeriodLabel, hasRecordedRole } from '../views';
 import { FACET_LABEL, FACET_LABEL_JA } from '../vocabulary';
 import { PortfolioMediaFigure } from './PortfolioMedia';
@@ -93,6 +94,123 @@ const groupCountClassName = /*#__PURE__*/ css({
 });
 
 /**
+ * Facet exhibit spec (round-14 review, Issue #1266).
+ *
+ * The round-13 archive still showed every domain's showpiece in
+ * the same `3 / 2` frame, so 開発 / 映像 / デザイン read as one
+ * undifferentiated index. Each domain now declares the frame its
+ * work actually is:
+ *
+ *   - `develop` — 操作画面: wide `16 / 10`, cropped from the
+ *     reading edge (`left top`) so a screen's own header survives;
+ *   - `video`   — 特徴が伝わるフレーム: `16 / 9`, centred — a
+ *     motion still reads as a frame, not a screenshot;
+ *   - `design`  — 造形が読める画像: portrait `4 / 5`, top-anchored
+ *     — the form is the content, so the figure gets a taller,
+ *     narrower plate and a narrower entrance column;
+ *   - `other`   — the neutral `3 / 2` fallback.
+ *
+ * `splitWidth` is the SPLIT strip's figure measure — sized to the
+ * same work type, so a mid-index break announces what kind of
+ * work follows before the titles are read.
+ */
+interface FacetExhibit {
+	readonly frameAspectRatio: string;
+	readonly frameObjectPosition: string;
+	readonly splitWidth: string;
+	/** Entrance column split: heading / figure spans at `lg`. */
+	readonly headingSpan: number;
+	readonly figureSpan: number;
+}
+
+const FACET_EXHIBIT: Record<PortfolioFacet, FacetExhibit> = {
+	develop: {
+		frameAspectRatio: '16 / 10',
+		frameObjectPosition: 'left top',
+		splitWidth: '30rem',
+		headingSpan: 5,
+		figureSpan: 7,
+	},
+	video: {
+		frameAspectRatio: '16 / 9',
+		frameObjectPosition: 'center',
+		splitWidth: '26rem',
+		headingSpan: 5,
+		figureSpan: 7,
+	},
+	design: {
+		frameAspectRatio: '4 / 5',
+		frameObjectPosition: 'center top',
+		splitWidth: '16rem',
+		headingSpan: 6,
+		figureSpan: 6,
+	},
+	other: {
+		frameAspectRatio: '3 / 2',
+		frameObjectPosition: 'left top',
+		splitWidth: '24rem',
+		headingSpan: 5,
+		figureSpan: 7,
+	},
+};
+
+/** The media a row's thumbnail shows — cover first, else the first row. */
+function rowMedia(project: PortfolioProject): PortfolioMedia | null {
+	return project.media.find((m) => m.isCover) ?? project.media[0] ?? null;
+}
+
+function isLandscape(media: PortfolioMedia): boolean {
+	return media.width !== null && media.height !== null && media.width > media.height;
+}
+
+function isPortrait(media: PortfolioMedia): boolean {
+	return media.width !== null && media.height !== null && media.height > media.width;
+}
+
+/**
+ * The work a domain's showpiece should be (round-14 review,
+ * Issue #1266): not "the first row with a cover" but the row whose
+ * imagery matches what the domain IS —
+ *
+ *   - `video` prefers a project that actually publishes a playable
+ *     video (`selectPortfolioVideo`), because its cover IS the
+ *     characteristic frame the domain promises;
+ *   - `develop` prefers a landscape cover — an operation screen is
+ *     wide;
+ *   - `design` prefers a portrait cover — the form is readable
+ *     only when the plate is tall;
+ *   - `other` / no match falls back to the first cover, then any
+ *     media — the entrance stays honest rather than fabricating
+ *     a frame.
+ */
+function pickExhibitProject(
+	projects: readonly PortfolioProject[],
+	facet: PortfolioFacet,
+): PortfolioProject | null {
+	const withMedia = projects.filter((p) => p.media.length > 0);
+	if (withMedia.length === 0) return null;
+	if (facet === 'video') {
+		const withVideo = withMedia.find((p) => selectPortfolioVideo(p.links) !== null);
+		if (withVideo) return withVideo;
+	}
+	if (facet === 'develop') {
+		const landscape = withMedia.find((p) => {
+			const media = rowMedia(p);
+			return media !== null && isLandscape(media);
+		});
+		if (landscape) return landscape;
+	}
+	if (facet === 'design') {
+		const portrait = withMedia.find((p) => {
+			const media = rowMedia(p);
+			return media !== null && isPortrait(media);
+		});
+		if (portrait) return portrait;
+	}
+	return withMedia.find((p) => p.media.some((m) => m.isCover)) ?? withMedia[0];
+}
+
+/**
  * DomainEntrance — the per-facet threshold the archive crosses
  * (round-6 design review, Issue #1266).
  *
@@ -105,9 +223,9 @@ const groupCountClassName = /*#__PURE__*/ css({
  * face are read together as ONE threshold before the dense index
  * resumes underneath.
  *
- * The representative is the group's first work that actually
- * publishes a cover (falling back to any media row) — the same
- * choice the thumbnail made, now mounted at reading size. The
+ * The representative is chosen by `pickExhibitProject` — the work
+ * whose imagery matches the domain (round-14 review, Issue #1266) —
+ * mounted at reading size in the facet's own frame. The
  * whole entrance is a link into that work's case study: it is an
  * entrance, not decoration. A domain whose works carry no media
  * keeps the heading alone — the entrance stays honest rather than
@@ -126,18 +244,19 @@ function DomainEntrance({
 	domainIndex: number;
 	projects: readonly PortfolioProject[];
 }) {
-	const plateProject =
-		groupProjects.find((p) => p.media.some((m) => m.isCover)) ??
-		groupProjects.find((p) => p.media.length > 0) ??
-		null;
-	const cover = plateProject
-		? (plateProject.media.find((m) => m.isCover) ?? plateProject.media[0])
-		: null;
+	// Round-14 review (Issue #1266): the representative is no longer
+	// "the first row with a cover" — `pickExhibitProject` chooses the
+	// work whose imagery IS the domain's showpiece (a playable-video
+	// cover for 映像, a landscape screen for 開発, a portrait form
+	// for デザイン), and the figure mounts in the facet's own frame.
+	const exhibit = FACET_EXHIBIT[facet];
+	const plateProject = pickExhibitProject(groupProjects, facet);
+	const cover = plateProject ? rowMedia(plateProject) : null;
 	const plateMeta = plateProject ? archiveMeta(plateProject) : null;
 	return (
 		<Reveal>
 			<Grid template="12" gap="6" columnGap={{ base: '4', lg: '10' }}>
-				<GridItem span={{ base: 12, lg: 5 }} className={css({ minWidth: '0' })}>
+				<GridItem span={{ base: 12, lg: exhibit.headingSpan }} className={css({ minWidth: '0' })}>
 					<p
 						className={css({
 							margin: '0',
@@ -195,7 +314,7 @@ function DomainEntrance({
 					</p>
 				</GridItem>
 				{plateProject && cover ? (
-					<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>
+					<GridItem span={{ base: 12, lg: exhibit.figureSpan }} className={css({ minWidth: '0' })}>
 						<a
 							href={`/portfolio/${plateProject.slug}`}
 							className={css({
@@ -207,12 +326,16 @@ function DomainEntrance({
 							<Tape position="top-left" rotate={-6} width="56px" />
 							{/* Round-10 review (Issue #1266): `left top` anchors
 							    the crop on the capture's reading edge — the same
-							    rule the detail page's tall plate already keeps. */}
+							    rule the detail page's tall plate already keeps.
+							    Round-14: the frame itself is now the facet's —
+							    a screen for 開発, a frame for 映像, a form for
+							    デザイン — so the domain's showpiece reads as
+							    what the work IS before the title is read. */}
 							<PortfolioMediaFigure
 								media={cover}
 								loading="lazy"
-								frameAspectRatio="3 / 2"
-								frameObjectPosition="left top"
+								frameAspectRatio={exhibit.frameAspectRatio}
+								frameObjectPosition={exhibit.frameObjectPosition}
 							/>
 						</a>
 						<div
@@ -322,27 +445,65 @@ const metaClassName = /*#__PURE__*/ css({
 
 function ArchiveRow({
 	project,
+	facet,
 	number,
 	selected,
 }: {
 	project: PortfolioProject;
+	facet: PortfolioFacet;
 	number: number;
 	selected: boolean;
 }) {
 	const meta = archiveMeta(project);
+	// Round-14 review (Issue #1266): every row now carries its own
+	// small plate in the facet's frame — the index is scannable by
+	// IMAGE, not only by title, so mid-index the reader can tell
+	// 開発 screens from 映像 frames from デザイン forms without
+	// opening a single case study. Rows without media keep the
+	// typographic shape (no fabricated frame).
+	const thumb = rowMedia(project);
+	const exhibit = FACET_EXHIBIT[facet];
 	return (
 		<li className={rowClassName} data-slug={project.slug} data-selected={selected || undefined}>
-			<div className={rowHeadClassName}>
-				<span aria-hidden="true" className={indexNumberClassName}>
-					{String(number).padStart(2, '0')}
-				</span>
-				<a href={`/portfolio/${project.slug}`} className={titleLinkClassName}>
-					<TitleRuns text={project.title} />
-				</a>
-				{selected ? <Badge tone="neutral">Selected</Badge> : null}
+			<div
+				className={css({
+					display: 'flex',
+					alignItems: 'flex-start',
+					gap: '4',
+				})}
+			>
+				<div className={css({ flex: '1', minWidth: '0' })}>
+					<div className={rowHeadClassName}>
+						<span aria-hidden="true" className={indexNumberClassName}>
+							{String(number).padStart(2, '0')}
+						</span>
+						<a href={`/portfolio/${project.slug}`} className={titleLinkClassName}>
+							<TitleRuns text={project.title} />
+						</a>
+						{selected ? <Badge tone="neutral">Selected</Badge> : null}
+					</div>
+					<p className={summaryClassName}>{project.summary}</p>
+					{meta ? <p className={metaClassName}>{meta}</p> : null}
+				</div>
+				{thumb ? (
+					<a
+						href={`/portfolio/${project.slug}`}
+						className={css({
+							flexShrink: '0',
+							width: { base: '4.5rem', sm: '6rem' },
+							display: 'block',
+							_focusVisible: focusRing,
+						})}
+					>
+						<PortfolioMediaFigure
+							media={thumb}
+							loading="lazy"
+							frameAspectRatio={exhibit.frameAspectRatio}
+							frameObjectPosition={exhibit.frameObjectPosition}
+						/>
+					</a>
+				) : null}
 			</div>
-			<p className={summaryClassName}>{project.summary}</p>
-			{meta ? <p className={metaClassName}>{meta}</p> : null}
 		</li>
 	);
 }
@@ -367,16 +528,19 @@ function ArchiveRow({
  */
 function ArchiveSplit({
 	fig,
+	facet,
 	from,
 	to,
 	project,
 }: {
 	fig: string;
+	facet: PortfolioFacet;
 	from: number;
 	to: number;
 	project: PortfolioProject;
 }) {
-	const cover = project.media.find((m) => m.isCover) ?? project.media[0] ?? null;
+	const exhibit = FACET_EXHIBIT[facet];
+	const cover = rowMedia(project);
 	const meta = archiveMeta(project);
 	return (
 		<div
@@ -418,19 +582,24 @@ function ArchiveSplit({
 				// number, row range, and the chunk's figure (its own
 				// media caption, never the row's summary) as the visual
 				// marker for the works that follow.
+				// Round-14: the figure mounts in the FACET's frame at
+				// the facet's split measure, so a break inside 開発
+				// shows a screen, inside 映像 a frame, inside
+				// デザイン a form — the break itself announces the
+				// kind of work that follows.
 				<a
 					href={`/portfolio/${project.slug}`}
 					className={css({
 						display: 'block',
-						maxWidth: { md: '24rem' },
+						maxWidth: exhibit.splitWidth,
 						_focusVisible: focusRing,
 					})}
 				>
 					<PortfolioMediaFigure
 						media={cover}
 						loading="lazy"
-						frameAspectRatio="3 / 2"
-						frameObjectPosition="left top"
+						frameAspectRatio={exhibit.frameAspectRatio}
+						frameObjectPosition={exhibit.frameObjectPosition}
 					/>
 				</a>
 			) : (
@@ -470,16 +639,17 @@ function ArchiveSplit({
 const ARCHIVE_SPLIT_EVERY = 8;
 
 /**
- * The chunk's representative work: the first row that publishes a
- * cover, else any media, else the chunk's first row — the same
- * preference order `DomainEntrance` applies at facet scale.
+ * The chunk's representative work (round-14 review, Issue #1266):
+ * the same facet-aware choice the DomainEntrance makes — the work
+ * whose imagery IS the domain's showpiece — so a SPLIT strip and
+ * the domain entrance can never pick different faces for the same
+ * kind of work.
  */
-function splitRepresentative(chunk: readonly PortfolioProject[]): PortfolioProject {
-	return (
-		chunk.find((p) => p.media.some((m) => m.isCover)) ??
-		chunk.find((p) => p.media.length > 0) ??
-		chunk[0]
-	);
+function splitRepresentative(
+	chunk: readonly PortfolioProject[],
+	facet: PortfolioFacet,
+): PortfolioProject {
+	return pickExhibitProject(chunk, facet) ?? chunk[0];
 }
 
 export function PortfolioArchive({ projects, selectedSlugs }: PortfolioArchiveProps) {
@@ -575,9 +745,10 @@ export function PortfolioArchive({ projects, selectedSlugs }: PortfolioArchivePr
 							{chunkIndex > 0 ? (
 								<ArchiveSplit
 									fig={`SPLIT.${String(chunkIndex).padStart(2, '0')}`}
+									facet={facet}
 									from={chunk.from}
 									to={chunk.to}
-									project={splitRepresentative(chunk.rows)}
+									project={splitRepresentative(chunk.rows, facet)}
 								/>
 							) : null}
 							<ol className={listResetClassName}>
@@ -585,6 +756,7 @@ export function PortfolioArchive({ projects, selectedSlugs }: PortfolioArchivePr
 									<ArchiveRow
 										key={project.id}
 										project={project}
+										facet={facet}
 										number={chunk.from + rowIndex}
 										selected={selectedSlugs.has(project.slug)}
 									/>

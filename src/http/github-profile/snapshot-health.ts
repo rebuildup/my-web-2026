@@ -24,11 +24,27 @@
  * routine and already rendered honestly inside the presence chip —
  * failing the smoke on it would train everyone to ignore reds.
  *
- * No payload content is exposed: `received_at` and a best-effort
- * payload observation stamp are timestamps only.
+ * Issue #1457 separates three signals that used to collapse into
+ * `state` alone:
+ *
+ *   - `state` — freshness of `received_at` (unchanged contract).
+ *   - `fetchStatus` — worst upstream leg status the PAYLOAD itself
+ *     reports (`sources.*.status` → ok / unconfigured / failed), or
+ *     `unknown` when the payload carries no per-source statuses.
+ *     `fresh` + `failed` is the degraded-but-serving-LKG state the
+ *     2026-12-03 GraphQL outage produced: the row is new, the fetch
+ *     failed, retained values are being served.
+ *   - `completeness` — `partial` when any reported leg failed,
+ *     `complete` when all reported legs are ok/unconfigured, `unknown`
+ *     when the payload exposes no leg statuses at all.
+ *
+ * No payload content is exposed: `received_at`, a best-effort payload
+ * observation stamp, and status ENUMS only — never metric values.
  */
 
 export type SnapshotHealthState = 'fresh' | 'stale' | 'absent';
+export type SnapshotFetchStatus = 'ok' | 'unconfigured' | 'failed' | 'unknown';
+export type SnapshotCompleteness = 'complete' | 'partial' | 'unknown';
 
 export interface SnapshotSourceSpec {
 	/** Stable id reported in the response and asserted by the smoke. */
@@ -103,12 +119,59 @@ export interface SnapshotSourceHealth {
 	readonly receivedAt: string | null;
 	readonly ageSeconds: number | null;
 	readonly payloadObservedAt: string | null;
+	readonly fetchStatus: SnapshotFetchStatus;
+	readonly completeness: SnapshotCompleteness;
 	readonly smokeCritical: boolean;
 }
 
 export interface SnapshotHealthReport {
 	readonly observedAt: string;
 	readonly sources: readonly SnapshotSourceHealth[];
+}
+
+const FETCH_STATUS_RANK: Readonly<Record<string, number>> = Object.freeze({
+	ok: 1,
+	unconfigured: 2,
+	failed: 3,
+});
+
+/**
+ * Collect the per-leg statuses a payload reports under `sources.*`.
+ * Both stats (`graphql`/`streak`/`search`/`avatar`) and activity
+ * (`public`/`private`) payloads use that shape; presence has no
+ * `sources` map and yields `null` — its fetch outcome is not
+ * decomposable, so it reports `unknown` rather than a guessed state.
+ */
+function payloadFetchStatuses(payload: unknown): readonly string[] | null {
+	if (payload === null || typeof payload !== 'object') return null;
+	const sources = (payload as Record<string, unknown>).sources;
+	if (sources === null || typeof sources !== 'object') return null;
+	const statuses = Object.values(sources as Record<string, unknown>)
+		.map((leg) =>
+			leg !== null && typeof leg === 'object' ? (leg as Record<string, unknown>).status : null,
+		)
+		.filter((status): status is string => typeof status === 'string');
+	return statuses.length > 0 ? statuses : null;
+}
+
+function classifyFetch(statuses: readonly string[] | null): {
+	fetchStatus: SnapshotFetchStatus;
+	completeness: SnapshotCompleteness;
+} {
+	if (statuses === null) return { fetchStatus: 'unknown', completeness: 'unknown' };
+	let worst: SnapshotFetchStatus = 'ok';
+	let failed = false;
+	for (const status of statuses) {
+		if (status === 'failed') failed = true;
+		const rank = FETCH_STATUS_RANK[status] ?? 0;
+		if (rank > (FETCH_STATUS_RANK[worst] ?? 0)) {
+			worst = status as SnapshotFetchStatus;
+		}
+	}
+	return {
+		fetchStatus: worst,
+		completeness: failed ? 'partial' : 'complete',
+	};
 }
 
 function classify(
@@ -144,12 +207,15 @@ export function buildSnapshotHealth(
 	const sources = SNAPSHOT_SOURCE_SPECS.map((spec) => {
 		const row = bySource.get(spec.id);
 		const { state, ageSeconds } = classify(row?.receivedAt ?? null, spec.staleAfterMs, nowMs);
+		const { fetchStatus, completeness } = classifyFetch(payloadFetchStatuses(row?.payload ?? null));
 		return Object.freeze({
 			source: spec.id,
 			state,
 			receivedAt: row?.receivedAt ?? null,
 			ageSeconds,
 			payloadObservedAt: spec.payloadObservedAt(row?.payload ?? null),
+			fetchStatus,
+			completeness,
 			smokeCritical: spec.smokeCritical,
 		});
 	});

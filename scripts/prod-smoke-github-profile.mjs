@@ -289,6 +289,20 @@ export function auditSnapshotHealth(observation) {
 						: ' (no snapshot row exists — the sync has never landed)'
 				}`,
 			);
+			continue;
+		}
+		// Issue #1457: freshness alone cannot see a degraded payload —
+		// a fresh row whose upstream legs failed is the exact state the
+		// 2026-12-03 GraphQL outage produced while every metric read
+		// "—". Critical sources must also report a complete fetch.
+		if (critical) {
+			const fetchStatus = /** @type {any} */ (entry).fetchStatus;
+			const completeness = /** @type {any} */ (entry).completeness;
+			if (fetchStatus === 'failed' || completeness === 'partial') {
+				problems.push(
+					`snapshot-health: critical source "${id}" is fresh but degraded (fetchStatus=${String(fetchStatus)}, completeness=${String(completeness)}) — upstream legs failed; LKG values may be served`,
+				);
+			}
 		}
 	}
 	return problems;

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { SectionSpy } from '../../editorial/nav';
 import { Badge } from '../../editorial/primitives/Badge';
@@ -349,6 +350,12 @@ function StackSectionBlock({
 				description={section.description}
 				variant="default"
 			/>
+			{/* Issue #1266 round-10 (g05) — every chapter declares WHERE
+			    on the master route map its decision sits: the same two
+			    lanes the hero draws, with this chapter's node marked,
+			    so 「どの経路上の判断を詳しく見る場面か」 is visible
+			    before the chapter's own diagram loads. */}
+			<ChapterRouteTag sectionId={section.id} />
 			{/* Issue #1266 design-fix — the runtime chapter opens with
 			    the delivery map the item rows then itemize: request →
 			    Worker → the four surfaces it dispatches to, with the
@@ -594,60 +601,288 @@ function StackItemRow({ item, spec }: { item: StackItemView; spec: number }) {
 }
 
 /**
+ * ChapterRouteTag — the per-chapter "you are here" on the master
+ * route map (Issue #1266 round-10, g05). Each section declares
+ * which lane of the hero's two-path diagram its decision details,
+ * and the strip re-draws that lane at tag scale with THIS chapter's
+ * node emphasized — so the reader can always answer 「この章は
+ * どの経路上のどの判断を見る場面か」 without scrolling back to the
+ * hero. `record` marks the exploration chapter, whose subject is a
+ * deferred judgement that never rode the path. Versions and
+ * references stay in the spec ledger below; the tag carries
+ * structure only.
+ */
+function ChapterRouteTag({ sectionId }: { sectionId: string }) {
+	const route = SECTION_ROUTE[sectionId];
+	if (route === undefined) return null;
+	const nodes =
+		route.lane === 'serve' ? SERVE_ROUTE_NODES : route.lane === 'ship' ? SHIP_ROUTE_NODES : null;
+	const laneLabel =
+		route.lane === 'serve'
+			? 'Serve path'
+			: route.lane === 'ship'
+				? 'Ship path'
+				: 'Off-route record';
+	return (
+		<div
+			className={css({
+				display: 'flex',
+				alignItems: 'center',
+				flexWrap: 'wrap',
+				gap: '3',
+				padding: '3',
+				paddingInline: '4',
+				marginBlock: '6',
+				backgroundColor: 'bg.subtle',
+				borderWidth: '1px',
+				borderStyle: 'solid',
+				borderColor: 'border.subtle',
+				borderRadius: 'sm',
+				minWidth: '0',
+			})}
+		>
+			<span
+				className={css({
+					fontFamily: 'mono',
+					fontSize: 'xs',
+					fontWeight: '700',
+					letterSpacing: '0.14em',
+					color: 'text.default',
+				})}
+			>
+				ROUTE
+			</span>
+			<span
+				className={css({
+					fontFamily: 'mono',
+					fontSize: 'xs',
+					letterSpacing: '0.08em',
+					textTransform: 'uppercase',
+					color: 'text.muted',
+				})}
+			>
+				{laneLabel}
+			</span>
+			{nodes !== null ? (
+				<span
+					className={css({
+						display: 'inline-flex',
+						alignItems: 'center',
+						flexWrap: 'wrap',
+						gap: '3',
+					})}
+				>
+					{nodes.map((node, nodeIndex) => (
+						<span
+							key={node.title}
+							className={css({ display: 'inline-flex', alignItems: 'center', gap: '3' })}
+						>
+							{nodeIndex > 0 ? (
+								<span aria-hidden="true" className={css(flowArrowClass)}>
+									→
+								</span>
+							) : null}
+							<FlowNode title={node.title} sub={node.sub} emphasis={nodeIndex === route.node} />
+						</span>
+					))}
+				</span>
+			) : (
+				<span
+					className={css({
+						fontFamily: 'mono',
+						fontSize: 'xs',
+						color: 'text.muted',
+					})}
+				>
+					{route.note}
+				</span>
+			)}
+			{nodes !== null ? (
+				<span
+					className={css({
+						marginInlineStart: 'auto',
+						fontFamily: 'mono',
+						fontSize: 'xs',
+						color: 'text.muted',
+					})}
+				>
+					— {route.note}
+				</span>
+			) : null}
+		</div>
+	);
+}
+
+/**
  * MasterFlowDiagram — the `/stack` master plate (Issue #1266
- * design-fix round 5, g05): the page opens with ONE overview —
- * a request enters the Worker and splits into the three
- * destinations the whole stack exists to serve: pages, the API
- * boundary and data. Every label restates a fact the runtime and
- * data chapters' item rows own (`src/server.ts` path dispatch,
- * the Hono prefixes, the D1 / R2 / Static Assets bindings);
- * nothing here invents a route. Pure HTML — real text a screen
- * reader reads as the same facts.
+ * design-fix round 5, g05; TWO paths since round-10, g05).
+ *
+ * The round-10 review asked the opening diagram to become the
+ * page's protagonist: not just "a request enters the Worker" but
+ * BOTH journeys the stack exists for, drawn so the eye can trace
+ * each one —
+ *
+ *   - SERVE: a request enters the Worker and splits into the
+ *     destinations it serves (pages, the API boundary, data);
+ *   - SHIP: a change is verified, built and reaches production —
+ *     the delivery chapter's own 検証 → ビルド → 配信 order.
+ *
+ * Each lane names the chapters that take that path closer look, so
+ * the map and the section list below are one structure: the reader
+ * always knows which decision on which journey a chapter details.
+ * Every label restates a fact the item rows own (`src/server.ts`
+ * path dispatch, the Hono prefixes, the D1 / R2 / Static Assets
+ * bindings, the validate/build/deploy commands); nothing here
+ * invents a route. Pure HTML — real text a screen reader reads as
+ * the same facts.
  */
 function MasterFlowDiagram() {
 	return (
 		<FilmFramePlate timecodeSeed={36} className={css({ padding: '6' })}>
 			<div>
-				<p className={css({ ...noteMonoSm, margin: '0', marginBlockEnd: '6' })}>
-					System map — リクエストが Worker に入り、3 つの行き先へ分かれる
+				<p className={css({ ...noteMonoSm, margin: '0' })}>
+					Route map — 2 本の経路: リクエストの配信と、変更の検証・本番配信
 				</p>
-				<Stack gap="6">
-					<div
-						className={css({
-							display: 'flex',
-							alignItems: 'center',
-							flexWrap: 'wrap',
-							gap: '3',
-						})}
+				<Stack gap="10" className={css({ marginBlockStart: '6' })}>
+					<RouteLane
+						tag="Serve"
+						label="リクエストが配信される経路"
+						chapters="01 Runtime · 02 Data · 03 Styling · 07 Component integration"
 					>
-						<FlowNode title="Request" sub="browser · webhook · api client" />
-						<span aria-hidden="true" className={css(flowArrowClass)}>
-							→
-						</span>
-						<FlowNode title="Cloudflare Worker" sub="src/server.ts — path dispatch" emphasis />
-					</div>
-					<div
-						className={css({
-							display: 'flex',
-							alignItems: 'flex-start',
-							flexWrap: 'wrap',
-							gap: '3',
-							paddingInlineStart: '4',
-						})}
+						<div
+							className={css({
+								display: 'flex',
+								alignItems: 'center',
+								flexWrap: 'wrap',
+								gap: '3',
+							})}
+						>
+							<FlowNode title="Request" sub="browser · webhook · api client" />
+							<span aria-hidden="true" className={css(flowArrowClass)}>
+								→
+							</span>
+							<FlowNode title="Cloudflare Worker" sub="src/server.ts — path dispatch" emphasis />
+						</div>
+						<div
+							className={css({
+								display: 'flex',
+								alignItems: 'flex-start',
+								flexWrap: 'wrap',
+								gap: '3',
+								paddingInlineStart: '4',
+								marginBlockStart: '4',
+							})}
+						>
+							<FlowNode
+								title="Pages — TanStack Start"
+								sub="file-based routes · SSR · server functions"
+							/>
+							<FlowNode
+								title="API boundary — Hono"
+								sub="/api/v1/* · /webhooks/* · /oauth/* · /integrations/*"
+							/>
+							<FlowNode title="Data — bindings" sub="D1 · R2 · Workers Static Assets" />
+						</div>
+					</RouteLane>
+					<RouteLane
+						tag="Ship"
+						label="変更が検証され本番に届く経路"
+						chapters="04 Quality · 05 Biome · 06 Delivery"
 					>
-						<FlowNode
-							title="Pages — TanStack Start"
-							sub="file-based routes · SSR · server functions"
-						/>
-						<FlowNode
-							title="API boundary — Hono"
-							sub="/api/v1/* · /webhooks/* · /oauth/* · /integrations/*"
-						/>
-						<FlowNode title="Data — bindings" sub="D1 · R2 · Workers Static Assets" />
-					</div>
+						<div
+							className={css({
+								display: 'flex',
+								alignItems: 'flex-start',
+								flexWrap: 'wrap',
+								gap: '3',
+							})}
+						>
+							<FlowNode title="Change" sub="commit · pull request" />
+							<span aria-hidden="true" className={css(flowArrowClass)}>
+								→
+							</span>
+							{DELIVERY_STAGES.map((stage, stageIndex) => (
+								<span
+									key={stage.title}
+									className={css({
+										display: 'inline-flex',
+										alignItems: 'flex-start',
+										gap: '3',
+									})}
+								>
+									{stageIndex > 0 ? (
+										<span aria-hidden="true" className={css(flowArrowClass)}>
+											→
+										</span>
+									) : null}
+									<FlowNode
+										title={stage.title}
+										sub={stage.sub}
+										emphasis={stage.emphasis === true}
+									/>
+								</span>
+							))}
+						</div>
+					</RouteLane>
 				</Stack>
 			</div>
 		</FilmFramePlate>
+	);
+}
+
+/**
+ * One lane of the master route map: a mono path tag, the lane's
+ * name in sans, the node chain the caller draws, and the closing
+ * legend naming which chapters take this path closer look.
+ */
+function RouteLane({
+	tag,
+	label,
+	chapters,
+	children,
+}: {
+	tag: string;
+	label: string;
+	chapters: string;
+	children: ReactNode;
+}) {
+	return (
+		<div className={css({ minWidth: '0' })}>
+			<Cluster gap="3" align="baseline">
+				<span
+					className={css({
+						fontFamily: 'mono',
+						fontSize: 'xs',
+						fontWeight: '700',
+						letterSpacing: '0.14em',
+						textTransform: 'uppercase',
+						color: 'text.default',
+						borderWidth: '1px',
+						borderStyle: 'solid',
+						borderColor: 'border.strong',
+						borderRadius: 'sm',
+						paddingBlock: '1',
+						paddingInline: '2',
+					})}
+				>
+					{tag}
+				</span>
+				<span
+					className={css({
+						fontFamily: 'sans',
+						fontSize: 'md',
+						fontWeight: '700',
+						color: 'text.default',
+					})}
+				>
+					{label}
+				</span>
+			</Cluster>
+			<div className={css({ marginBlockStart: '4' })}>{children}</div>
+			<p className={css({ ...noteMonoSm, margin: '0', marginBlockStart: '3' })}>
+				この経路を詳しく見る章 — {chapters}
+			</p>
+		</div>
 	);
 }
 
@@ -1496,6 +1731,75 @@ const DELIVERY_NOTES: readonly { title: string; sub: string }[] = [
 		sub: 'runtime secret の SoT — 値は log・argv・commit に出ない',
 	},
 ];
+
+/**
+ * The two lanes every `ChapterRouteTag` can draw (Issue #1266
+ * round-10, g05) — the same node names the hero's route map uses,
+ * so a chapter's strip and the master plate can never disagree
+ * about what sits on a path.
+ */
+const SERVE_ROUTE_NODES: readonly { title: string; sub: string }[] = [
+	{ title: 'Request', sub: 'browser · webhook · api client' },
+	{ title: 'Worker', sub: 'src/server.ts — path dispatch' },
+	{ title: 'Pages · API · Data', sub: 'TanStack Start · Hono · D1/R2/Assets' },
+];
+
+const SHIP_ROUTE_NODES: readonly { title: string; sub: string }[] = [
+	{ title: 'Change', sub: 'commit · pull request' },
+	...DELIVERY_STAGES.map((stage) => ({ title: stage.title, sub: stage.sub })),
+];
+
+/**
+ * Which node of which lane each section details. `node` is the
+ * index into the lane's chain above; `record` lanes carry no chain
+ * — the exploration chapter documents a judgement that never rode
+ * either path. Chapter NUMBERS in the hero legend match the
+ * section order (`index + 1` in `StackSectionBlock`).
+ */
+const SECTION_ROUTE: Readonly<
+	Record<string, { lane: 'serve' | 'ship' | 'record'; node: number; note: string }>
+> = {
+	runtime: {
+		lane: 'serve',
+		node: 1,
+		note: 'Worker の path dispatch — リクエストをどの surface に振るか',
+	},
+	data: {
+		lane: 'serve',
+		node: 2,
+		note: 'Data bindings — D1 / R2 / Static Assets の保存と配信',
+	},
+	styling: {
+		lane: 'serve',
+		node: 2,
+		note: 'Pages — token が semantic role を経て primitive に届く側',
+	},
+	quality: {
+		lane: 'ship',
+		node: 1,
+		note: 'Verify — 変更が本番へ届く前の gate 群',
+	},
+	biome: {
+		lane: 'ship',
+		node: 1,
+		note: 'Verify — validate:fast 先頭の format / lint 判断',
+	},
+	delivery: {
+		lane: 'ship',
+		node: 3,
+		note: 'Ship — 検証を通った変更が本番に届く経路',
+	},
+	'component-integration': {
+		lane: 'serve',
+		node: 2,
+		note: 'Pages — データ契約から route adapter までの一本の流れ',
+	},
+	exploration: {
+		lane: 'record',
+		node: 0,
+		note: '採用しなかった判断 — どちらの経路にも乗らない記録',
+	},
+};
 
 /**
  * The component-integration chapter's pipeline (Issue #1266 round

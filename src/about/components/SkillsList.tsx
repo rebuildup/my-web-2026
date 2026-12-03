@@ -56,6 +56,18 @@ import { SKILL_CATEGORY_LABELS, type SkillEntry, groupSkillsByContext } from '..
 
 export interface SkillsListProps {
 	readonly skills: readonly SkillEntry[];
+	/**
+	 * Issue #1266 round-10 (g01) — the `/about` act structure puts ONE
+	 * showcase work at the axis of 興味 → 技術 → 経験, and the review
+	 * asked the 技術 list to read the technologies that supported THAT
+	 * work's production decision first. `priorityContextId` names the
+	 * context group owning those skills (its chapter leads the list);
+	 * `prioritySkillIds` are the exact entries that sort ahead inside
+	 * every group. Both are optional — the standalone story and any
+	 * other caller render the committed order unchanged.
+	 */
+	readonly priorityContextId?: string;
+	readonly prioritySkillIds?: ReadonlySet<string>;
 }
 
 const groupLabelStyle = css({
@@ -434,8 +446,25 @@ type ChapterBucket = {
 	readonly skills: readonly SkillEntry[];
 };
 
-export function SkillsList({ skills }: SkillsListProps) {
+export function SkillsList({ skills, priorityContextId, prioritySkillIds }: SkillsListProps) {
 	const groups = groupSkillsByContext(skills);
+	/* Round-10 (g01): the axis work's evidence reads FIRST — its
+	   context chapter leads, and the cited skills sort ahead inside
+	   every group. Stable sorts keep committed order everywhere
+	   else; an undeclared priority id simply matches nothing. */
+	const orderedGroups =
+		priorityContextId === undefined
+			? groups
+			: [
+					...groups.filter((bucket) => bucket.context.id === priorityContextId),
+					...groups.filter((bucket) => bucket.context.id !== priorityContextId),
+				];
+	const orderSkills = (list: readonly SkillEntry[]): readonly SkillEntry[] =>
+		prioritySkillIds === undefined || prioritySkillIds.size === 0
+			? list
+			: [...list].sort(
+					(a, b) => Number(prioritySkillIds.has(b.id)) - Number(prioritySkillIds.has(a.id)),
+				);
 	if (groups.length === 0) {
 		return (
 			<Stack as="output" gap="2" className={emptyStyle}>
@@ -445,16 +474,17 @@ export function SkillsList({ skills }: SkillsListProps) {
 	}
 	return (
 		<Stack gap="6">
-			{groups.map((bucket, index) => {
+			{orderedGroups.map((bucket, index) => {
 				const reel = `REEL ${String(index + 1).padStart(2, '0')}`;
 				const variant = chapterVariant(bucket.context.id);
+				const chapter = { ...bucket, skills: orderSkills(bucket.skills) };
 				if (variant === 'ledger') {
-					return <LedgerChapter key={bucket.context.id} bucket={bucket} reel={reel} />;
+					return <LedgerChapter key={bucket.context.id} bucket={chapter} reel={reel} />;
 				}
 				if (variant === 'archive') {
-					return <ArchiveChapter key={bucket.context.id} bucket={bucket} reel={reel} />;
+					return <ArchiveChapter key={bucket.context.id} bucket={chapter} reel={reel} />;
 				}
-				return <CardsChapter key={bucket.context.id} bucket={bucket} reel={reel} />;
+				return <CardsChapter key={bucket.context.id} bucket={chapter} reel={reel} />;
 			})}
 		</Stack>
 	);

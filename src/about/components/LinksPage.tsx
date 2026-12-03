@@ -2,7 +2,7 @@ import { Fragment } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { Container } from '../../editorial/primitives/Container';
 import { EditorialIndex } from '../../editorial/primitives/EditorialIndex';
-import { Stack, listResetClassName } from '../../editorial/primitives/Flow';
+import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
 import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
 import { PageHero } from '../../editorial/primitives/PageHero';
 import { PageSection } from '../../editorial/primitives/PageSection';
@@ -154,19 +154,24 @@ export function LinksPage({ groups }: LinksPageProps) {
 													timecodeSeed={70 + groupIndex}
 												/>
 											) : null}
-											{/* Issue #1266 round-9 (g03) — the round-7
-											    three-grammar split is REMOVED: the
-											    review asked for ONE directory
-											    grammar — the same heading rail,
-											    the same row start, the same row
-											    air in every block — so the eye
-											    pairs each category heading with
-											    its rows by POSITION, and only the
-											    scene band + the wider beat above
-											    each group mark the changeover.
-											    Group gaps now clearly exceed
-											    row gaps. */}
-											<IndexGroupSection group={group} number={groupNumbers.get(group.id) ?? 0} />
+											{/* Issue #1266 round-10 (g03) — the
+											    unified band is differentiated
+											    again, but by the review's own
+											    grammar: heading SIZE,
+											    WHITESPACE and COLUMN
+											    PLACEMENT differ per group,
+											    while the link rows keep one
+											    comparable format. Each
+											    group's heading is STICKY, so
+											    the category the hero index
+											    named stays visible for the
+											    whole scroll through its
+											    rows. */}
+											<IndexGroupSection
+												group={group}
+												number={groupNumbers.get(group.id) ?? 0}
+												variant={INDEX_GROUP_VARIANTS[groupIndex % INDEX_GROUP_VARIANTS.length]}
+											/>
 										</Fragment>
 									))}
 								</Stack>
@@ -396,85 +401,194 @@ function EntranceGroup({ group, number }: { group: AboutLinkGroup; number: numbe
 }
 
 /**
- * One external group as a directory BAND — the SINGLE grammar every
- * index group shares (Issue #1266 round-9, g03).
+ * One external group as a directory BAND (Issue #1266, g03 —
+ * grammar history below).
  *
- * The group's heading holds the left rail — ordinal · icon ·
- * bilingual label · link count — while the link rows take the
- * right and align into name / handle / domain columns. The h3
- * keeps the `links-group-<id>` anchor the hero's group index
- * links to, and the ordinal printed beside the icon is the same
- * number the index assigned.
+ * Every variant keeps the same contract: the h3 carries the
+ * `links-group-<id>` anchor the hero's group index links to, the
+ * ordinal printed beside the icon is the number the index assigned,
+ * and `ExternalAccountIndex` renders the same name / handle /
+ * domain row format so links stay comparable across groups.
  *
  * Round-7 gave each group its own composition (rail / masthead /
- * airy); round-8's review read that as the defect it was meant to
- * fix: with three grammars the eye could not pair a category
- * heading with its rows by position. Every group now renders the
- * same band at the same density, so heading placement, row start
- * and row air are identical across アカウント / 開発 / ゲーム.
- * Group separation is carried by the SceneBreak band between
- * groups plus a generous `paddingBlock` — deliberately wider than
- * the row padding inside, so the directory's groups read as
- * addressable units on a long list.
+ * airy); round-9 collapsed them into one band grammar and its
+ * review still read THIN — uniform rows with only a scene band
+ * between them. Round-10 restores differentiation on the review's
+ * own terms: heading size, whitespace and column placement differ
+ * per group (see `INDEX_GROUP_VARIANTS`), the row format stays
+ * shared, and every group's heading pins while its rows scroll so
+ * the hero index's category is always identifiable.
  */
-function IndexGroupSection({ group, number }: { group: AboutLinkGroup; number: number }) {
+/**
+ * The three group compositions (Issue #1266 round-10, g03), cycled
+ * in page order: `rail` keeps the heading in a left column beside
+ * the rows, `masthead` lifts the heading to a full-width band above
+ * them, `end` moves the rail to the right edge. Heading size,
+ * whitespace and column placement all differ — that is the review's
+ * differentiation grammar — while `ExternalAccountIndex` keeps ONE
+ * row format so links stay comparable across groups.
+ */
+const INDEX_GROUP_VARIANTS = ['rail', 'masthead', 'end'] as const;
+type IndexGroupVariant = (typeof INDEX_GROUP_VARIANTS)[number];
+
+/**
+ * The persistent group marker: the heading pins to the top of the
+ * viewport while its own rows scroll past, on the section's ground
+ * colour so nothing shows through. `top: 0` is safe — `/links` has
+ * no fixed site chrome above it.
+ */
+const stickyMarkerStyle = css({
+	position: 'sticky',
+	top: '0',
+	zIndex: '1',
+	backgroundColor: 'bg.canvas',
+	paddingBlock: '3',
+});
+
+function IndexGroupSection({
+	group,
+	number,
+	variant,
+}: {
+	group: AboutLinkGroup;
+	number: number;
+	variant: IndexGroupVariant;
+}) {
 	const icon = GROUP_ICONS[group.id] ?? FALLBACK_GROUP_ICON;
+	const headingBody = (
+		<>
+			<span aria-hidden="true" className={css({ color: 'text.muted' })}>
+				{String(number).padStart(2, '0')}
+			</span>
+			<MaterialSymbol d={icon} size={16} />
+			<span lang="ja">{group.label}</span>
+			<span lang="en" className={css({ color: 'text.muted' })}>
+				{' '}
+				/ {group.labelEn}
+			</span>
+		</>
+	);
+	const countLine = (
+		<p
+			className={css({
+				margin: '0',
+				marginBlockStart: '2',
+				fontFamily: 'mono',
+				fontSize: 'xs',
+				letterSpacing: '0.04em',
+				color: 'text.muted',
+			})}
+		>
+			{group.links.length} links
+		</p>
+	);
+	const heading = (size: 'md' | 'lg' | 'xl') => (
+		<h3
+			className={css({
+				display: 'flex',
+				alignItems: 'center',
+				flexWrap: 'wrap',
+				gap: '2',
+				margin: '0',
+				fontFamily: 'mono',
+				fontSize: { base: 'md', lg: size },
+				fontWeight: size === 'xl' ? '700' : '500',
+				letterSpacing: size === 'xl' ? '0.1em' : '0.14em',
+				textTransform: 'uppercase',
+				color: 'text.default',
+			})}
+		>
+			{headingBody}
+		</h3>
+	);
+	/* `rail` — the left-rail band: compact mono heading beside the
+	       rows, the roomiest beat of the three. */
+	if (variant === 'rail') {
+		return (
+			<div
+				id={`links-group-${group.id}`}
+				className={css({
+					display: 'grid',
+					gridTemplateColumns: { base: '1fr', lg: 'minmax(0, 15rem) minmax(0, 1fr)' },
+					columnGap: '10',
+					rowGap: '4',
+					alignItems: 'start',
+					paddingBlock: '10',
+					minWidth: '0',
+				})}
+			>
+				{/* The grid item stretches the full row height so the
+				    sticky child inside has somewhere to travel. */}
+				<div className={css({ alignSelf: 'stretch', minWidth: '0' })}>
+					<div className={stickyMarkerStyle}>
+						{heading('lg')}
+						{countLine}
+					</div>
+				</div>
+				<ExternalAccountIndex group={group} />
+			</div>
+		);
+	}
+	/* `masthead` — the full-width band: the biggest heading on the
+	       page, its own air above and below, rows underneath. While
+	       its rows scroll the band itself stays pinned — the
+	       strongest persistent marker of the three. */
+	if (variant === 'masthead') {
+		return (
+			<div
+				id={`links-group-${group.id}`}
+				className={css({
+					paddingBlock: '14',
+					minWidth: '0',
+				})}
+			>
+				<div
+					className={cx(
+						stickyMarkerStyle,
+						css({
+							paddingBlock: '4',
+							borderBlockEndWidth: '1px',
+							borderBlockEndStyle: 'solid',
+							borderBlockEndColor: 'border.subtle',
+							marginBlockEnd: '6',
+						}),
+					)}
+				>
+					<Cluster gap="3" align="baseline">
+						{heading('xl')}
+						<span className={css({ marginInlineStart: 'auto' })}>{countLine}</span>
+					</Cluster>
+				</div>
+				<ExternalAccountIndex group={group} />
+			</div>
+		);
+	}
+	/* `end` — the trailing rail: rows take the wide column FIRST,
+	       the compact heading pins on the right edge. */
 	return (
 		<div
 			id={`links-group-${group.id}`}
 			className={css({
 				display: 'grid',
-				gridTemplateColumns: { base: '1fr', lg: 'minmax(0, 15rem) minmax(0, 1fr)' },
+				gridTemplateColumns: { base: '1fr', lg: 'minmax(0, 1fr) minmax(0, 15rem)' },
 				columnGap: '10',
 				rowGap: '4',
 				alignItems: 'start',
-				// Round-9 (g03): the beat above/below each group is
-				// deliberately larger than any row's internal air —
-				// group gaps must clearly exceed row gaps.
-				paddingBlock: '10',
+				paddingBlock: '8',
 				minWidth: '0',
 			})}
 		>
-			<div className={css({ minWidth: '0' })}>
-				<h3
-					className={css({
-						display: 'flex',
-						alignItems: 'center',
-						flexWrap: 'wrap',
-						gap: '2',
-						margin: '0',
-						fontFamily: 'mono',
-						fontSize: { base: 'md', lg: 'lg' },
-						fontWeight: '500',
-						letterSpacing: '0.14em',
-						textTransform: 'uppercase',
-						color: 'text.default',
-					})}
-				>
-					<span aria-hidden="true" className={css({ color: 'text.muted' })}>
-						{String(number).padStart(2, '0')}
-					</span>
-					<MaterialSymbol d={icon} size={16} />
-					<span lang="ja">{group.label}</span>
-					<span lang="en" className={css({ color: 'text.muted' })}>
-						{' '}
-						/ {group.labelEn}
-					</span>
-				</h3>
-				<p
-					className={css({
-						margin: '0',
-						marginBlockStart: '2',
-						fontFamily: 'mono',
-						fontSize: 'xs',
-						letterSpacing: '0.04em',
-						color: 'text.muted',
-					})}
-				>
-					{group.links.length} links
-				</p>
+			<div
+				className={css({ alignSelf: 'stretch', minWidth: '0', gridColumn: { base: '1', lg: '2' } })}
+			>
+				<div className={stickyMarkerStyle}>
+					{heading('md')}
+					{countLine}
+				</div>
 			</div>
-			<ExternalAccountIndex group={group} />
+			<div className={css({ gridColumn: { base: '1', lg: '1' }, minWidth: '0' })}>
+				<ExternalAccountIndex group={group} />
+			</div>
 		</div>
 	);
 }

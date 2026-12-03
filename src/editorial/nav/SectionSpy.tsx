@@ -1,9 +1,8 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { css, cx } from '../../../styled-system/css';
+import { css } from '../../../styled-system/css';
 import { Container } from '../primitives/Container';
 import { Cluster, listResetClassName } from '../primitives/Flow';
 import { focusRing, noteMonoSm } from '../primitives/shared-styles';
-import { ScrollRegion } from '../table-code';
 
 /**
  * SectionSpy — the sticky section index for a long single-page
@@ -171,36 +170,41 @@ export function SectionSpy<T>({
 			})}
 		>
 			<Container>
-				<ScrollRegion label="Sections" className={css({ scrollbarWidth: 'none' })}>
-					<Cluster as="ul" gap="6" className={cx(listResetClassName, css({ flexWrap: 'nowrap' }))}>
-						{items.map((item, index) => {
-							const id = String(item[idKey]);
-							const active = id === activeId;
-							const label = item[labelKey];
-							return (
-								<li key={id} className={css({ flexShrink: '0' })}>
-									<a
-										href={`#${idPrefix}${id}`}
-										aria-current={active ? 'location' : undefined}
-										className={css({
-											...noteMonoSm,
-											display: 'inline-flex',
-											alignItems: 'baseline',
-											gap: '1',
-											color: active ? 'text.default' : 'text.muted',
-											textDecoration: 'none',
-											_hover: { color: 'text.default' },
-											_focusVisible: focusRing,
-										})}
-									>
-										<span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-										{label as ReactNode}
-									</a>
-								</li>
-							);
-						})}
-					</Cluster>
-				</ScrollRegion>
+				{/* Issue #1266 round-10 (g05 defect) — the strip WRAPS
+				    instead of scrolling sideways: the round-9 capture
+				    caught "06 Quality ga…" clipped mid-label inside the
+				    nowrap ScrollRegion, so item names must never be cut
+				    off. `Cluster` already wraps; the second row simply
+				    makes the strip taller and the published focus
+				    offset follows via the ResizeObserver above. */}
+				<Cluster as="ul" gap="4" className={listResetClassName}>
+					{items.map((item, index) => {
+						const id = String(item[idKey]);
+						const active = id === activeId;
+						const label = item[labelKey];
+						return (
+							<li key={id} className={css({ flexShrink: '0' })}>
+								<a
+									href={`#${idPrefix}${id}`}
+									aria-current={active ? 'location' : undefined}
+									className={css({
+										...noteMonoSm,
+										display: 'inline-flex',
+										alignItems: 'baseline',
+										gap: '1',
+										color: active ? 'text.default' : 'text.muted',
+										textDecoration: 'none',
+										_hover: { color: 'text.default' },
+										_focusVisible: focusRing,
+									})}
+								>
+									<span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+									{label as ReactNode}
+								</a>
+							</li>
+						);
+					})}
+				</Cluster>
 			</Container>
 		</nav>
 	);

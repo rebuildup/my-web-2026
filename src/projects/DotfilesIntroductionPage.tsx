@@ -225,6 +225,17 @@ const sourceNoteClassName = css({
 	maxWidth: '720px',
 });
 
+/* The apply-order chips on the body boundary map (Issue #1266
+   round-10, g02): mono labels that name which repository runs
+   first, so the sequence reads before the layers below it. */
+const boundaryOrderStyle = css({
+	fontFamily: 'mono',
+	fontSize: 'xs',
+	letterSpacing: '0.08em',
+	textTransform: 'uppercase',
+	color: 'text.default',
+});
+
 function formatDate(iso: string): string {
 	const parsed = Date.parse(iso);
 	if (!Number.isFinite(parsed)) return '不明';
@@ -550,71 +561,48 @@ function BoundarySection({
 				title="dotfiles と pc-setup の境界"
 				description="マシンを用意する層と、マシンが用意された後のユーザー設定を分けています。"
 			/>
-			{/* Issue #1266 round-7 (g02) — the boundary diagram now
-			    leads the page (hero), so this section is the REFERENCE
-			    under it: each layer's contract as a plain two-column
-			    reading, and the committed repo listing as the material
-			    a reader checks the relationship against. The twin
-			    explanation cards are gone — the relation is drawn
-			    above, the prose only has to confirm it. */}
-			<div
-				className={css({
-					display: 'grid',
-					gridTemplateColumns: {
-						base: '1fr',
-						lg: hasRootListing ? 'minmax(0, 7fr) minmax(0, 5fr)' : '1fr',
-					},
-					gap: '8',
-					marginBlockStart: '8',
-					alignItems: 'start',
-				})}
-			>
-				<Stack gap="10">
-					<div>
-						<Cluster gap="3" align="baseline">
-							<Badge tone="accent">dotfiles</Badge>
-							<ArchivalStamp>This repository</ArchivalStamp>
-						</Cluster>
-						<h3
-							className={css({
-								margin: '0',
-								marginBlockStart: '2',
-								fontFamily: 'heading',
-								fontSize: 'lg',
-								fontWeight: '700',
-								color: 'text.default',
-							})}
-						>
-							ユーザー設定
-						</h3>
-						<p className={bodyTextClassName} style={{ marginBlockStart: '8px' }}>
-							home/ を $HOME にリンクし、Claude Code / Codex / OpenCode の共通設定を submodule の
-							commit で固定します。secret はリポジトリに置かず、プロセス単位で注入します。
-						</p>
-						<p className={sourceNoteClassName} style={{ marginBlockStart: '8px' }}>
-							上流 README の Principles と Layout が、この層の契約です。
-						</p>
-					</div>
-					<div>
-						<Badge>pc-setup</Badge>
-						<h3
-							className={css({
-								margin: '0',
-								marginBlockStart: '2',
-								fontFamily: 'heading',
-								fontSize: 'lg',
-								fontWeight: '700',
-								color: 'text.default',
-							})}
-						>
-							マシンとパッケージ
-						</h3>
-						<p className={bodyTextClassName} style={{ marginBlockStart: '8px' }}>
-							OS の初期化、パッケージの導入、dotfiles を clone する前の bootstrap
-							を担います。ユーザー設定そのものは持ちません。
-						</p>
-						<p className={sourceNoteClassName} style={{ marginBlockStart: '8px' }}>
-							境界は上流 README の Principles と ADR-0002 に記録されています。
+			{/* Issue #1266 round-10 (g02) — the hero's boundary diagram
+			    now STRUCTURES the body, not just introduces it: the
+			    plate places the machine-side setup beside this
+			    repository's own structure example, so which repo owns
+			    what reads from position alone. Below the plate a
+			    "where to verify" row names the exact README section
+			    or repository that records each claim — and the README
+			    excerpt section continues directly underneath. The
+			    twin prose cards are gone: the layers carry the same
+			    duties the hero map does, in the same grammar. */}
+			<FilmFramePlate timecodeSeed={93} className={css({ marginBlockStart: '8', padding: '6' })}>
+				<p className={css({ ...noteMonoSm, margin: '0' })}>
+					Boundary map — 配置がそのまま説明: 先にマシン、次にユーザー設定
+				</p>
+				<Cluster gap="3" className={css({ marginBlockStart: '4' })}>
+					<span className={boundaryOrderStyle}>01 — pc-setup</span>
+					<span aria-hidden="true" className={css({ color: 'text.muted', fontFamily: 'mono' })}>
+						→
+					</span>
+					<span className={boundaryOrderStyle}>02 — dotfiles · this repository</span>
+				</Cluster>
+				<div
+					className={css({
+						display: 'grid',
+						gridTemplateColumns: {
+							base: '1fr',
+							lg: hasRootListing ? 'minmax(0, 5fr) minmax(0, 7fr)' : '1fr',
+						},
+						gap: '8',
+						marginBlockStart: '6',
+						alignItems: 'start',
+					})}
+				>
+					<Stack gap="4" className={css({ minWidth: '0' })}>
+						<BoundaryLayer
+							name="pc-setup"
+							caption="マシンとパッケージ — dotfiles が前提とする状態"
+							items={['OS の初期化', 'パッケージの導入', 'dotfiles clone 前の bootstrap']}
+						/>
+						<p className={sourceNoteClassName}>
+							ユーザー設定そのものは持ちません。境界は上流 README の Principles と ADR-0002
+							に記録されています。
 						</p>
 						<TextLink
 							href="https://github.com/rebuildup/pc-setup"
@@ -623,10 +611,54 @@ function BoundarySection({
 						>
 							rebuildup/pc-setup
 						</TextLink>
-					</div>
-				</Stack>
-				{hasRootListing ? <RepoRootPanel snapshot={snapshot} /> : null}
-			</div>
+					</Stack>
+					<Stack gap="4" className={css({ minWidth: '0' })}>
+						<BoundaryLayer
+							name="dotfiles"
+							caption="ユーザー設定 — このリポジトリ"
+							emphasis
+							items={[
+								'home/ を $HOME にリンク',
+								'agent 共通設定を submodule commit で固定',
+								'Infisical 経由の実行時 secret 注入',
+							]}
+						/>
+						{/* The CENTER of the map: this repository's own
+						    structure example, committed from the README
+						    layout section — the thing pc-setup prepares
+						    the machine FOR. */}
+						{hasRootListing ? <RepoRootPanel snapshot={snapshot} /> : null}
+					</Stack>
+				</div>
+				<div className={css({ marginBlockStart: '8' })}>
+					<p className={css({ ...noteMonoSm, margin: '0', marginBlockEnd: '3' })}>
+						Where to verify — 説明の確かめ先
+					</p>
+					<Cluster as="ul" gap="4" className={listResetClassName}>
+						{snapshot.introduction.sections
+							.filter((section) => section.id === 'principles' || section.id === 'layout')
+							.map((section) => (
+								<li key={section.id}>
+									<TextLink href={section.sourceUrl} target="_blank" rel="noopener noreferrer">
+										README — {section.heading}
+									</TextLink>
+								</li>
+							))}
+						<li>
+							<TextLink href="#dotfiles-readme-heading">このページの README 抜粋</TextLink>
+						</li>
+						<li>
+							<TextLink
+								href="https://github.com/rebuildup/pc-setup"
+								target="_blank"
+								rel="noopener noreferrer"
+							>
+								pc-setup repository
+							</TextLink>
+						</li>
+					</Cluster>
+				</div>
+			</FilmFramePlate>
 			<p className={sourceNoteClassName} style={{ marginBlockStart: '16px' }}>
 				このページの抜粋元:{' '}
 				<TextLink href={snapshot.source.readmeUrl} target="_blank" rel="noopener noreferrer">

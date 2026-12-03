@@ -140,6 +140,14 @@ export function AboutPage({ data, footerExtras }: AboutPageProps) {
 	   never name a tool the evidence record does not carry. Ties and
 	   the all-zero case fall back to narrative order. */
 	const showcase = showcaseWorkFor(experience, skills);
+	/* Issue #1266 round-10 (g01) — the skills chapter reads the
+	   showcase's decision FIRST: the context group that owns the
+	   skills citing the axis work leads the list, and those skills
+	   sort ahead inside their group. `prioritySkillIds` is the same
+	   evidence set the decision annotation names, so the order can
+	   never point at a tool the record does not carry. */
+	const prioritySkillIds = new Set(showcase?.skills.map((skill) => skill.id) ?? []);
+	const priorityContextId = showcase?.skills[0]?.context;
 	return (
 		// Issue #767 — the fixed companion occupies the bottom-right
 		// corner; the page reserves that corridor so its text never
@@ -159,8 +167,19 @@ export function AboutPage({ data, footerExtras }: AboutPageProps) {
 				<SceneBreak scene={1} label="Programme" timecodeSeed={29} />
 				<IdentitySection identity={identity} />
 				<InterestsSection interests={interests} showcase={showcase} />
-				<SkillsSection skills={skills} works={skillEvidenceWorks} />
-				<ExperienceSection projects={experience} />
+				<SkillsSection
+					skills={skills}
+					works={skillEvidenceWorks}
+					priorityContextId={priorityContextId}
+					prioritySkillIds={prioritySkillIds}
+				/>
+				{/* Issue #1266 round-10 (g01) — the 経験 act shows the
+				    person's RANGE: the axis work already owns the
+				    興味/技術 acts at poster scale, so the stills grid
+				    here leads with a DIFFERENT work (narrative order
+				    puts my-web-2025 first) and never repeats the
+				    showcase frame. */}
+				<ExperienceSection projects={experience} omitSlug={showcase?.project.slug} />
 				<CareerSection entries={careerHistory} />
 				<CurrentSection items={current} />
 				<FutureSection active={future.active} parked={future.parked} plans={careerPlans} />
@@ -372,53 +391,46 @@ function showcaseWorkFor(
 }
 
 /**
- * ShowcaseWork — the body highlight the round-9 review asked the
- * 興味 → 技術 → 経験 flow for (Issue #1266, g01): ONE work at poster
- * scale, and beside it the three answers the flow is about — what
- * the person cares about (the throughlines), which technology the
- * work is evidenced with (the skills that cite THIS slug, never the
- * whole list), and what was actually made (title / role / period /
- * summary). The whole frame links to the case study, so the scene
- * ends in the same place the experience cards do.
+ * ShowcaseWork — the AXIS of the 興味 → 技術 → 経験 act structure
+ * (Issue #1266, g01 round-10): ONE work at poster scale, and beside
+ * it exactly ONE production decision — the approach the cited
+ * evidence records (`C++ × After Effects SDK — native plugin` for
+ * MultiSlicer), never a guessed claim and never the whole
+ * 興味/技術/作品 annotation table the round-9 figure carried. The
+ * work's own credits (type · period · role · summary) stay as plain
+ * text under the frame; the decision row is the only `dl` claim, so
+ * the scene reads "this is what I care about → this is the call I
+ * made → here is the proof". The frame links to the case study, so
+ * the act ends where the experience cards do.
  */
 function ShowcaseWork({
 	showcase,
-	interests,
 	timecodeSeed,
 }: {
 	showcase: ShowcasePick;
-	interests: AboutPageData['interests'];
 	timecodeSeed: number;
 }) {
 	const { project, cover, skills: citedSkills } = showcase;
 	const type = project.facets[0]
 		? (FACET_LABEL[project.facets[0]] ?? project.facets[0])
 		: 'Project';
-	const annotationRows: ReadonlyArray<{ label: string; value: ReactNode }> = [
-		{
-			label: '興味 / Interest',
-			value: interests.map((interest) => interest.title).join(' · '),
-		},
-		{
-			label: '技術 / Tools',
-			value:
-				citedSkills.length > 0
-					? citedSkills.map((skill) => skill.name).join(' · ')
-					: '根拠リンクは技術章を参照 / see the skills chapter',
-		},
-		{
-			label: '作品 / The work',
-			value: (
-				<>
-					{type}
-					{project.periodLabel ? ` · ${project.periodLabel}` : ''}
-					{project.role ? ` — ${project.role}` : ''}
-					<br />
-					{project.summary}
-				</>
-			),
-		},
-	];
+	/* The one decision, derived not authored: the skills that cite
+	   THIS slug are the recorded evidence for how the work was
+	   built. Names carry the stack; the first skill's committed
+	   summary carries the approach in the data owner's own words.
+	   With no cited skill the row degrades to a pointer at the
+	   skills chapter instead of inventing a claim. */
+	const decision =
+		citedSkills.length > 0 ? (
+			<>
+				<span className={css({ fontFamily: 'mono' })}>
+					{citedSkills.map((skill) => skill.name).join(' × ')}
+				</span>
+				{citedSkills[0].summary ? ` — ${citedSkills[0].summary}` : ''}
+			</>
+		) : (
+			'根拠リンクは技術章を参照 / see the skills chapter'
+		);
 	return (
 		<Stack
 			as="figure"
@@ -443,13 +455,34 @@ function ShowcaseWork({
 				width={cover.width}
 				height={cover.height}
 				timecodeSeed={timecodeSeed}
-				aspectRatio="4 / 5"
+				aspectRatio="4 / 3"
 				href={`/portfolio/${project.slug}`}
 				caption={project.title}
 			/>
-			{/* The three answers sit UNDER the frame inside the same
-			    figure, so the work and its 興味 → 技術 → 経験 reading
-			    are one object — not a caption orphaned from its claim. */}
+			<div className={css({ display: 'flex', flexDirection: 'column', gap: '2' })}>
+				<p
+					className={css({
+						margin: '0',
+						display: 'flex',
+						alignItems: 'baseline',
+						flexWrap: 'wrap',
+						gap: '3',
+						fontFamily: 'mono',
+						fontSize: 'xs',
+						letterSpacing: '0.06em',
+						color: 'text.muted',
+					})}
+				>
+					<span>{type}</span>
+					{project.periodLabel ? <span>{project.periodLabel}</span> : null}
+					{project.role ? <span>— {project.role}</span> : null}
+				</p>
+				<p lang="ja" className={css(noteSansMd)}>
+					{project.summary}
+				</p>
+			</div>
+			{/* The single annotation the act is built around: the
+			    production call this work is evidence for. */}
 			<dl
 				className={css({
 					margin: '0',
@@ -463,12 +496,8 @@ function ShowcaseWork({
 					color: 'text.default',
 				})}
 			>
-				{annotationRows.map((row) => (
-					<Fragment key={row.label}>
-						<dt className={css(eyebrowMonoXs)}>{row.label}</dt>
-						<dd className={css({ margin: '0' })}>{row.value}</dd>
-					</Fragment>
-				))}
+				<dt className={css(eyebrowMonoXs)}>制作上の判断 / The production call</dt>
+				<dd className={css({ margin: '0' })}>{decision}</dd>
 			</dl>
 			<TextLink href={`/portfolio/${project.slug}`} className={css({ alignSelf: 'flex-start' })}>
 				case study — {project.title}
@@ -508,17 +537,15 @@ function InterestsSection({
 				description="バラバラに見える活動が同じ人物から出てくる理由。プロジェクトを貫く throughline。"
 				variant="spread"
 			>
-				{/* Issue #1266 round-9 (g01) — the throughlines stop
-				    floating as prose AND stop being a reel of
-				    thumbnails: the act's claims now sit beside ONE
-				    showcase work at poster scale, annotated with the
-				    three answers the 興味 → 技術 → 経験 flow asks —
-				    what the person cares about, which technology the
-				    work is evidenced with, and what was made. When no
-				    cover resolves the rail is simply absent and the
-				    list alone still stands. */}
+				{/* Issue #1266 round-10 (g01) — the showcase is the
+				    AXIS of the act, not a side figure: it takes half
+				    the measure at landscape scale beside the
+				    throughlines, and carries ONE production-decision
+				    annotation — the call the cited skills evidence.
+				    When no cover resolves the list alone still
+				    stands. */}
 				<Grid template="12" gap="6" columnGap={{ base: '4', lg: '10' }}>
-					<GridItem span={{ base: 12, lg: showcase ? 7 : 12 }} className={css({ minWidth: '0' })}>
+					<GridItem span={{ base: 12, lg: showcase ? 6 : 12 }} className={css({ minWidth: '0' })}>
 						<Stack as="ol" gap="10" className={listResetClassName}>
 							{interests.map((interest, index) => (
 								<li
@@ -574,10 +601,10 @@ function InterestsSection({
 					</GridItem>
 					{showcase ? (
 						<GridItem
-							span={{ base: 12, lg: 5 }}
+							span={{ base: 12, lg: 6 }}
 							className={css({ alignSelf: 'start', minWidth: '0' })}
 						>
-							<ShowcaseWork showcase={showcase} interests={interests} timecodeSeed={33} />
+							<ShowcaseWork showcase={showcase} timecodeSeed={33} />
 						</GridItem>
 					) : null}
 				</Grid>
@@ -593,9 +620,13 @@ function InterestsSection({
 function SkillsSection({
 	skills,
 	works,
+	priorityContextId,
+	prioritySkillIds,
 }: {
 	skills: readonly SkillEntry[];
 	works: readonly PortfolioProject[];
+	priorityContextId?: string;
+	prioritySkillIds?: ReadonlySet<string>;
 }) {
 	return (
 		/* Issue #1266 design-expansion round 2 (g01 review) — the
@@ -632,7 +663,11 @@ function SkillsSection({
 						timecodeSeed={36}
 						layout="row"
 					/>
-					<SkillsList skills={skills} />
+					<SkillsList
+						skills={skills}
+						priorityContextId={priorityContextId}
+						prioritySkillIds={prioritySkillIds}
+					/>
 				</Stack>
 			</SectionHeading>
 		</PageSection>
@@ -643,7 +678,21 @@ function SkillsSection({
 /* Experience section                                                         */
 /* -------------------------------------------------------------------------- */
 
-function ExperienceSection({ projects }: { projects: readonly PortfolioProject[] }) {
+function ExperienceSection({
+	projects,
+	omitSlug,
+}: {
+	projects: readonly PortfolioProject[];
+	/**
+	 * Issue #1266 round-10 (g01) — the slug the 興味/技術 acts already
+	 * carry at poster scale. The 経験 grid exists to show the
+	 * person's RANGE, so the axis work is filtered out here and the
+	 * canonical `/portfolio` list remains the place that shows every
+	 * work including it.
+	 */
+	omitSlug?: string;
+}) {
+	const visible = omitSlug === undefined ? projects : projects.filter((p) => p.slug !== omitSlug);
 	/* Issue #1266 design-expansion round 2 (g01 review) — the first-listed
 	   work is the programme's PREMIERE when the subset is large enough
 	   to carry it: it takes the full measure as a horizontal feature
@@ -651,7 +700,11 @@ function ExperienceSection({ projects }: { projects: readonly PortfolioProject[]
 	   the standard stills grid. Below four resolved works the subset
 	   keeps the even sheet — a wide card over a lone orphan still
 	   reads unfinished. */
-	const premiere = projects.length >= 4;
+	const premiere = visible.length >= 4;
+	/* Round-10 (g01): with the axis work filtered out the subset is
+	   three works — a 2-up sheet would orphan the last card, so an
+	   odd three takes the 3-up row instead. */
+	const columns = premiere || visible.length === 3 ? 3 : 2;
 	return (
 		<PageSection labelledBy="about-section-experience" separator tone="sunken">
 			{/* Issue #1266 design expansion — the lobby reads as a
@@ -669,7 +722,7 @@ function ExperienceSection({ projects }: { projects: readonly PortfolioProject[]
 				description="公開作品の中から語り順で選んだ subset。canonical list は /portfolio 側。"
 				variant="spread"
 			>
-				{projects.length === 0 ? (
+				{visible.length === 0 ? (
 					<output
 						className={css({
 							display: 'flex',
@@ -692,8 +745,8 @@ function ExperienceSection({ projects }: { projects: readonly PortfolioProject[]
 					   before the title. The canonical list stays at
 					   /portfolio; this is the screening, not the
 					   archive. */
-					<Grid as="ol" columns={premiere ? 3 : 2} gap="4" equalRows className={listResetClassName}>
-						{projects.map((project, index) => (
+					<Grid as="ol" columns={columns} gap="4" equalRows className={listResetClassName}>
+						{visible.map((project, index) => (
 							<li
 								key={project.id}
 								className={css(

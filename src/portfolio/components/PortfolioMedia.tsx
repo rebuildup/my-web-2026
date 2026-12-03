@@ -84,6 +84,18 @@ export interface PortfolioMediaProps {
 	 * swap still cannot move the layout.
 	 */
 	frameAspectRatio?: string;
+	/**
+	 * Issue #1266 round-6 — where inside the bitmap a fixed frame
+	 * anchors its crop. `object-fit: cover` crops symmetrically
+	 * around `object-position`; the default `top` centres the crop
+	 * horizontally, which cut the LEFT edge of every text line in a
+	 * screenshot — the detail annotation's headings became
+	 * unreadable. `'left top'` keeps the reading edge (line starts)
+	 * inside the frame. Applied as an inline style for the same
+	 * reason `aspectRatio` is: it is a per-mount layout decision,
+	 * not a token.
+	 */
+	frameObjectPosition?: string;
 }
 
 /**
@@ -116,6 +128,7 @@ export function PortfolioMediaFigure({
 	loading = 'lazy',
 	className,
 	frameAspectRatio,
+	frameObjectPosition,
 }: PortfolioMediaProps) {
 	const [errored, setErrored] = useState(false);
 	const handleError: ReactEventHandler<HTMLImageElement> = () => {
@@ -158,7 +171,14 @@ export function PortfolioMediaFigure({
 				decoding="async"
 				onError={handleError}
 				className={cx(imageStyle, frameAspectRatio ? frameCropStyle : undefined)}
-				style={aspectRatio ? { aspectRatio } : undefined}
+				style={
+					aspectRatio || frameObjectPosition
+						? {
+								...(aspectRatio ? { aspectRatio } : {}),
+								...(frameObjectPosition ? { objectPosition: frameObjectPosition } : {}),
+							}
+						: undefined
+				}
 			/>
 			{media.caption ? (
 				<figcaption className={portfolioMediaCaptionStyle}>{media.caption}</figcaption>

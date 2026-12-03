@@ -1,7 +1,8 @@
-import { css } from '../../../styled-system/css';
-import { Tape } from '../../editorial/field-notes';
+import { css, cx } from '../../../styled-system/css';
+import { Reveal, Tape } from '../../editorial/field-notes';
 import { Badge } from '../../editorial/primitives/Badge';
 import { listResetClassName } from '../../editorial/primitives/Flow';
+import { Grid, GridItem } from '../../editorial/primitives/Grid';
 import { focusRing, noteSansSmBody } from '../../editorial/primitives/shared-styles';
 import type { PortfolioFacet, PortfolioProject } from '../schema';
 import { PORTFOLIO_FACETS } from '../schema';
@@ -20,8 +21,12 @@ import { TitleRuns } from './title-runs';
  *      "what does this site stand behind" and carries the media.
  *   2. This archive — the COMPLETE public index, rendered as compact
  *      rows grouped by facet instead of the former uniform card
- *      grid. It answers "where is the work I am looking for" and
- *      carries no media: a catalog row is typography, not a poster.
+ *      grid. It answers "where is the work I am looking for". Each
+ *      facet opens with a `DomainEntrance` threshold — the domain
+ *      heading beside its representative work's figure and caption
+ *      at reading size (round-6 review) — and the rows themselves
+ *      stay typography, not posters: a catalog row is a line, not a
+ *      card.
  *
  * Why facet groups and not another card grid
  * -----------------------------------------
@@ -87,33 +92,158 @@ const groupCountClassName = /*#__PURE__*/ css({
 });
 
 /**
- * The domain entrance's representative plate (round-4 design
- * review, Issue #1266): one small cover — the group's first work
- * that actually publishes media — pinned beside the domain
- * heading with a tape corner, so scrolling the long index hits a
- * visual "you are entering 開発 / 映像 / …" marker instead of an
- * undifferentiated row stream. It links to that work's case study:
- * the plate is an entrance, not decoration. A domain whose works
- * carry no media keeps the heading alone — the entrance stays
- * honest rather than fabricating a frame.
+ * DomainEntrance — the per-facet threshold the archive crosses
+ * (round-6 design review, Issue #1266).
+ *
+ * The round-4 entrance pinned a THUMBNAIL beside the domain
+ * heading; the review read the long index as one undifferentiated
+ * row stream because the category switch never got a plate of its
+ * own. The entrance is now a two-column spread: the domain heading
+ * and count on one side, the group's representative work — figure
+ * AND caption at full column width — on the other, so heading and
+ * face are read together as ONE threshold before the dense index
+ * resumes underneath.
+ *
+ * The representative is the group's first work that actually
+ * publishes a cover (falling back to any media row) — the same
+ * choice the thumbnail made, now mounted at reading size. The
+ * whole entrance is a link into that work's case study: it is an
+ * entrance, not decoration. A domain whose works carry no media
+ * keeps the heading alone — the entrance stays honest rather than
+ * fabricating a frame.
+ *
+ * Markup contract: NO `<li>` and no `data-slug` — the archive's
+ * completeness contract counts rows, and the entrance is chrome,
+ * not a row.
  */
-function DomainPlate({ project }: { project: PortfolioProject }) {
-	const cover = project.media.find((m) => m.isCover) ?? project.media[0];
-	if (!cover) return null;
+function DomainEntrance({
+	facet,
+	domainIndex,
+	projects: groupProjects,
+}: {
+	facet: PortfolioFacet;
+	domainIndex: number;
+	projects: readonly PortfolioProject[];
+}) {
+	const plateProject =
+		groupProjects.find((p) => p.media.some((m) => m.isCover)) ??
+		groupProjects.find((p) => p.media.length > 0) ??
+		null;
+	const cover = plateProject
+		? (plateProject.media.find((m) => m.isCover) ?? plateProject.media[0])
+		: null;
+	const plateMeta = plateProject ? archiveMeta(plateProject) : null;
 	return (
-		<a
-			href={`/portfolio/${project.slug}`}
-			className={css({
-				display: 'block',
-				position: 'relative',
-				flexShrink: '0',
-				width: { base: '6rem', md: '8rem' },
-				_focusVisible: focusRing,
-			})}
-		>
-			<Tape position="top-left" rotate={-6} width="40px" />
-			<PortfolioMediaFigure media={cover} loading="lazy" frameAspectRatio="4 / 3" />
-		</a>
+		<Reveal>
+			<Grid template="12" gap="6" columnGap={{ base: '4', lg: '10' }}>
+				<GridItem span={{ base: 12, lg: 5 }} className={css({ minWidth: '0' })}>
+					<p
+						className={css({
+							margin: '0',
+							fontFamily: 'mono',
+							fontSize: 'xs',
+							letterSpacing: '0.08em',
+							textTransform: 'uppercase',
+							color: 'text.muted',
+						})}
+					>
+						{`DOMAIN ${String(domainIndex + 1).padStart(2, '0')} — ${FACET_LABEL[facet]}`}
+					</p>
+					<h3
+						className={css({
+							display: 'flex',
+							alignItems: 'baseline',
+							gap: '3',
+							flexWrap: 'wrap',
+							margin: '0',
+							marginBlockStart: '2',
+							fontFamily: 'heading',
+							fontSize: '3xl',
+							fontWeight: '700',
+							lineHeight: '1.15',
+							letterSpacing: '-0.02em',
+							color: 'text.default',
+						})}
+					>
+						<span lang="ja">{FACET_LABEL_JA[facet]}</span>{' '}
+						<span
+							lang="en"
+							className={css({
+								fontWeight: '500',
+								fontSize: 'lg',
+								color: 'text.muted',
+							})}
+						>
+							{FACET_LABEL[facet]}
+						</span>
+						<span className={groupCountClassName}>{groupProjects.length}</span>
+					</h3>
+					<p
+						className={css({
+							margin: '0',
+							marginBlockStart: '4',
+							fontFamily: 'sans',
+							fontSize: 'md',
+							lineHeight: '1.6',
+							color: 'text.muted',
+							textWrap: 'pretty',
+							maxWidth: '30rem',
+						})}
+					>
+						{groupProjects.length} 件 — 作品名は下の索引で走査できます。
+					</p>
+				</GridItem>
+				{plateProject && cover ? (
+					<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>
+						<a
+							href={`/portfolio/${plateProject.slug}`}
+							className={css({
+								display: 'block',
+								position: 'relative',
+								_focusVisible: focusRing,
+							})}
+						>
+							<Tape position="top-left" rotate={-6} width="56px" />
+							<PortfolioMediaFigure media={cover} loading="lazy" frameAspectRatio="3 / 2" />
+						</a>
+						<div
+							className={css({
+								display: 'flex',
+								alignItems: 'baseline',
+								justifyContent: 'space-between',
+								gap: '3',
+								flexWrap: 'wrap',
+								marginBlockStart: '3',
+							})}
+						>
+							<a
+								href={`/portfolio/${plateProject.slug}`}
+								className={css({
+									fontFamily: 'heading',
+									fontSize: 'lg',
+									fontWeight: '600',
+									lineHeight: '1.3',
+									color: 'text.default',
+									textDecoration: 'underline',
+									textUnderlineOffset: '0.18em',
+									textDecorationThickness: '1px',
+									textDecorationColor: 'border.strong',
+									wordBreak: 'keep-all',
+									_focusVisible: focusRing,
+									_hover: { textDecorationColor: 'currentColor' },
+								})}
+							>
+								<TitleRuns text={plateProject.title} />
+							</a>
+							{plateMeta ? <span className={metaClassName}>{plateMeta}</span> : null}
+						</div>
+						<p className={cx(summaryClassName, css({ marginBlockStart: '1' }))}>
+							{plateProject.summary}
+						</p>
+					</GridItem>
+				) : null}
+			</Grid>
+		</Reveal>
 	);
 }
 
@@ -221,115 +351,44 @@ export function PortfolioArchive({ projects, selectedSlugs }: PortfolioArchivePr
 
 	return (
 		<div id="portfolio-archive" data-testid="portfolio-archive">
-			{groups.map(({ facet, projects: groupProjects }, domainIndex) => {
-				// The domain's face — its first work that publishes a
-				// cover (falling back to any media row). Named under
-				// the heading so the entrance says WHAT the domain
-				// holds, not only what it is called.
-				const plateProject =
-					groupProjects.find((p) => p.media.some((m) => m.isCover)) ??
-					groupProjects.find((p) => p.media.length > 0) ??
-					null;
-				return (
-					<div
-						key={facet}
-						data-facet={facet}
-						className={css({
-							// Round-4 design review (Issue #1266): the long
-							// archive reads as a per-domain INDEX — each
-							// facet opens with a whitespace break +
-							// hairline, a display-size domain heading and
-							// a representative plate, so the domain
-							// differences register mid-scroll while the
-							// rows below stay a dense, complete ledger.
-							paddingBlockStart: domainIndex === 0 ? '6' : '16',
-							paddingBlockEnd: '10',
-							borderBlockStartWidth: domainIndex === 0 ? '0' : '1px',
-							borderBlockStartStyle: 'solid',
-							borderBlockStartColor: 'border.subtle',
-						})}
-					>
-						<div
-							className={css({
-								display: 'flex',
-								alignItems: 'flex-end',
-								justifyContent: 'space-between',
-								gap: '6',
-								flexWrap: 'wrap',
-								marginBlockEnd: '4',
-							})}
-						>
-							<div className={css({ minWidth: '0' })}>
-								<p
-									className={css({
-										margin: '0',
-										fontFamily: 'mono',
-										fontSize: 'xs',
-										letterSpacing: '0.08em',
-										textTransform: 'uppercase',
-										color: 'text.muted',
-									})}
-								>
-									{`DOMAIN ${String(domainIndex + 1).padStart(2, '0')} — ${FACET_LABEL[facet]}`}
-								</p>
-								<h3
-									className={css({
-										display: 'flex',
-										alignItems: 'baseline',
-										gap: '3',
-										flexWrap: 'wrap',
-										margin: '0',
-										marginBlockStart: '2',
-										fontFamily: 'heading',
-										fontSize: '2xl',
-										fontWeight: '700',
-										lineHeight: '1.3',
-										color: 'text.default',
-									})}
-								>
-									<span lang="ja">{FACET_LABEL_JA[facet]}</span>{' '}
-									<span
-										lang="en"
-										className={css({ fontWeight: '500', fontSize: 'lg', color: 'text.muted' })}
-									>
-										{FACET_LABEL[facet]}
-									</span>
-									<span className={groupCountClassName}>{groupProjects.length}</span>
-								</h3>
-								{plateProject ? (
-									<p
-										className={css({
-											margin: '0',
-											marginBlockStart: '2',
-											fontFamily: 'mono',
-											fontSize: 'xs',
-											letterSpacing: '0.04em',
-											color: 'text.muted',
-										})}
-									>
-										{`face — ${plateProject.title}`}
-									</p>
-								) : null}
-							</div>
-							{plateProject ? <DomainPlate project={plateProject} /> : null}
-						</div>
-						<ol className={listResetClassName}>
-							{groupProjects.map((project) => {
-								const number = next;
-								next += 1;
-								return (
-									<ArchiveRow
-										key={project.id}
-										project={project}
-										number={number}
-										selected={selectedSlugs.has(project.slug)}
-									/>
-								);
-							})}
-						</ol>
+			{groups.map(({ facet, projects: groupProjects }, domainIndex) => (
+				<div
+					key={facet}
+					data-facet={facet}
+					className={css({
+						// Round-6 design review (Issue #1266): the domain
+						// threshold is now a two-column ENTRANCE — heading
+						// on one side, the representative work's figure
+						// and caption at reading size on the other —
+						// above a whitespace break + hairline, so the
+						// category switch registers mid-scroll while the
+						// rows below stay a dense, complete ledger.
+						paddingBlockStart: domainIndex === 0 ? '6' : '16',
+						paddingBlockEnd: '10',
+						borderBlockStartWidth: domainIndex === 0 ? '0' : '1px',
+						borderBlockStartStyle: 'solid',
+						borderBlockStartColor: 'border.subtle',
+					})}
+				>
+					<div className={css({ marginBlockEnd: '8' })}>
+						<DomainEntrance facet={facet} domainIndex={domainIndex} projects={groupProjects} />
 					</div>
-				);
-			})}
+					<ol className={listResetClassName}>
+						{groupProjects.map((project) => {
+							const number = next;
+							next += 1;
+							return (
+								<ArchiveRow
+									key={project.id}
+									project={project}
+									number={number}
+									selected={selectedSlugs.has(project.slug)}
+								/>
+							);
+						})}
+					</ol>
+				</div>
+			))}
 		</div>
 	);
 }

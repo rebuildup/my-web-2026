@@ -57,11 +57,12 @@ export interface ContactPageProps {
  * No JS interactivity. The page is fully static SSR.
  */
 export function ContactPage({ channels, empty, unverifiableCount }: ContactPageProps) {
-	// Round-5 design review (Issue #1266): the first screen's
-	// protagonist is the usable-channel DIRECTORY itself (purpose +
-	// link at a glance); the aside keeps only the verification
-	// record, and the topic chips stay gone — they restated the
-	// directory's own 用途 field.
+	// Round-6 review (Issue #1266): the postcard names the SAME route
+	// the hero's primary card does — read from the data, never a
+	// hardcoded "GitHub", so a different technical channel cannot
+	// leave the supplement pointing at a route that is not there.
+	const primaryChannel = channels.find((ch) => ch.purpose === 'technical');
+	const hasPrimaryRoute = !empty && primaryChannel !== undefined;
 	return (
 		<>
 			<SkipLink />
@@ -76,13 +77,14 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 			    hero's own whitespace as the directory below. The hero
 			    lede stays the one-line contract; the ledger below is
 			    the canonical record the directory points into. */}
-			{/* Round-5 review (Issue #1266): the first view answers
-			    「どこから連絡できるか」 directly — the hero's own
-			    whitespace carries the usable-channel directory (purpose
-			    + link at a glance), the right column shrinks to a
-			    verification record slip, and the 「依頼・訂正の手紙」
-			    postcard stays below as the outbound supplement a
-			    reader reaches AFTER the main route. */}
+			{/* Round-6 review (Issue #1266): the page now leads with ONE
+			    primary route — 「技術的な議論は GitHub へ」 — mounted as a
+			    route card in the hero's own whitespace, so the first
+			    view answers "where do I actually write" before any
+			    record-keeping. The hero directory that used to restate
+			    every channel is gone: the ledger below is the single
+			    canonical record, and the postcard at the foot is the
+			    purpose-different supplement, not a rival route. */}
 			<PageHero
 				labelledBy="contact-hero-title"
 				eyebrow="FIELD LOG — CH.00 · /contact"
@@ -91,14 +93,7 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 				asideLabel="CH.01 — Record"
 				aside={<RecordSlip channels={channels} empty={empty} />}
 			>
-				{/* Round-5 review (Issue #1266): the first view's
-				    whitespace now carries the page's actual answer —
-				    the usable channels with their purpose and link —
-				    instead of leaving the contact list buried one
-				    screen down. The ledger below stays the canonical
-				    record; this directory is the "which route, for
-				    what" glance. */}
-				<ChannelDirectory channels={channels} empty={empty} />
+				<PrimaryRoute channels={channels} empty={empty} />
 			</PageHero>
 			<main id="main">
 				<PageSection labelledBy="channels-heading">
@@ -106,7 +101,7 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 						id="channels-heading"
 						eyebrow="01 — Channels"
 						title="現在利用可能な channel"
-						description="各 channel には用途を明示しています。掲載中の channel は実在が確認されたものです。最終確認から時間が経過した channel には要再検証の注記を付けています。"
+						description="全 channel の記録です。各 channel には用途を明示しており、冒頭の主導線はこの中の「技術的な議論」にあたります。掲載中の channel は実在が確認されたものです。最終確認から時間が経過した channel には要再検証の注記を付けています。"
 						variant="default"
 					/>
 					{empty ? (
@@ -114,13 +109,14 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 					) : (
 						<>
 							{channels.some((ch) => ch.audit === 'due') ? <AuditDueNotice /> : null}
-							{/* Round-5 design review (Issue #1266): the
-							    ledger stays the canonical record
-							    (`contact-channels`) — the hero directory
-							    is the glance, this list is the log with
-							    audit detail. It keeps quiet ruled rows
-							    so the 「依頼・訂正の手紙」 postcard reads
-							    as the step AFTER the main route is found. */}
+							{/* Round-6 review (Issue #1266): the ledger is
+							    now the ONLY channel list on the page — the
+							    hero carries the primary route instead of a
+							    second directory, so the mid-page guidance
+							    is no longer a duplicate of the top. It
+							    keeps quiet ruled rows so the 「依頼・訂正の
+							    手紙」 postcard reads as the supplement
+							    AFTER the main route is found. */}
 							<ChannelList channels={channels} />
 						</>
 					)}
@@ -128,7 +124,9 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 				{/* Issue #1266 wave 4 — the outbound beat: a postcard
 				    pointing request-shaped mail at the surfaces that
 				    own it, so the page ends with an addressed card
-				    instead of a dead list. */}
+				    instead of a dead list. Round-6 review: it stays a
+				    supplement of the GitHub route — its copy now names
+				    the purpose split so the two never read as rivals. */}
 				<PageSection labelledBy="contact-postcard-heading" separator>
 					<Postcard
 						eyebrow="POST CARD — OUTBOUND"
@@ -137,10 +135,35 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 						stamp="POST"
 					>
 						<p lang="ja">
-							制作依頼の受付状況は <TextLink href="/commission">/commission</TextLink>
+							{hasPrimaryRoute && primaryChannel
+								? `技術的な議論は冒頭の ${primaryChannel.label} が受け付けています。`
+								: '技術的な議論を含む全 channel は下の記録に掲載しています。'}
+							この葉書は用途の違う補足です — 制作依頼の受付状況は{' '}
+							<TextLink href="/commission">/commission</TextLink>
 							、公開アカウントの一覧は <TextLink href="/links">/links</TextLink>
 							にまとめています。掲載 channel 以外の連絡手段は現在公開していません。
 						</p>
+						<dl
+							className={css({
+								margin: '0',
+								marginBlockStart: '4',
+								display: 'grid',
+								gridTemplateColumns: { base: '1fr', sm: 'auto 1fr' },
+								columnGap: '4',
+								rowGap: '2',
+							})}
+						>
+							<dt className={css({ ...noteMonoSm, color: 'text.muted' })}>技術的な議論</dt>
+							<dd className={css({ margin: '0', fontSize: 'sm' })}>
+								{hasPrimaryRoute && primaryChannel
+									? `${primaryChannel.label} — 冒頭の主導線`
+									: '下の記録の channel'}
+							</dd>
+							<dt className={css({ ...noteMonoSm, color: 'text.muted' })}>依頼・訂正</dt>
+							<dd className={css({ margin: '0', fontSize: 'sm' })}>
+								この葉書 → /commission ・ /links
+							</dd>
+						</dl>
 					</Postcard>
 				</PageSection>
 			</main>
@@ -149,13 +172,124 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 }
 
 /**
- * The hero's protagonist block (round-5 review, Issue #1266): the
- * usable channels as a DIRECTORY — each row answers 「何について
- * 連絡できるか」(the purpose) and 「どこへ」(the link) at a glance,
- * so the first view's whitespace finally carries the page's actual
- * answer instead of pushing it one screen down. The full ledger
- * with audit detail stays in the section below; this directory is
- * the glance, the ledger is the record.
+ * The hero's protagonist block (round-6 review, Issue #1266): ONE
+ * primary route, not a directory. 「技術的な議論は GitHub へ」 is
+ * the page's actual answer — technical-purpose channels mount as a
+ * route card at poster weight, and a single quiet line points every
+ * OTHER purpose at the ledger below and the postcard at the foot.
+ * When no technical channel is published the card would lie, so the
+ * block falls back to the round-5 directory glance instead.
+ */
+function PrimaryRoute({
+	channels,
+	empty,
+}: {
+	channels: readonly PublicContactChannel[];
+	empty: boolean;
+}) {
+	const technical = channels.filter((ch) => ch.purpose === 'technical');
+	if (empty || technical.length === 0) {
+		return <ChannelDirectory channels={channels} empty={empty} />;
+	}
+	return (
+		<div className={css({ marginBlockStart: '8' })}>
+			<FieldPaper
+				className={css({
+					padding: { base: '5', md: '6' },
+					transform: 'rotate(-0.4deg)',
+				})}
+			>
+				<Tape position="top-right" rotate={6} width="56px" />
+				<p className={css({ ...noteMonoSm, margin: '0' })}>
+					主導線 / Primary route — {PURPOSE_LABEL_JA.technical} · {PURPOSE_LABEL_EN.technical}
+				</p>
+				<ul
+					className={cx(
+						listResetClassName,
+						css({
+							margin: '0',
+							marginBlockStart: '3',
+							display: 'flex',
+							flexDirection: 'column',
+							gap: '3',
+						}),
+					)}
+				>
+					{technical.map((ch) => (
+						<li key={ch.id}>
+							<a
+								href={ch.url}
+								rel="noopener noreferrer"
+								target="_blank"
+								className={css({
+									display: 'inline-flex',
+									alignItems: 'baseline',
+									gap: '3',
+									flexWrap: 'wrap',
+									fontFamily: 'sans',
+									fontSize: 'xl',
+									fontWeight: '700',
+									lineHeight: '1.3',
+									color: 'text.accent',
+									textDecoration: 'underline',
+									textUnderlineOffset: '0.18em',
+									textDecorationThickness: '1px',
+									_hover: { textDecorationThickness: '2px' },
+									_focusVisible: focusRing,
+								})}
+							>
+								<span lang="ja" className={css({ minWidth: '0' })}>
+									{ch.label}
+								</span>
+								<span lang="en" className={css(noteMonoSm)}>
+									<BrokenUrl url={ch.url} />
+								</span>
+								<span aria-hidden="true">↗</span>
+							</a>
+							<div
+								className={css({
+									display: 'flex',
+									alignItems: 'baseline',
+									justifyContent: 'space-between',
+									gap: '3',
+									flexWrap: 'wrap',
+									marginBlockStart: '1',
+								})}
+							>
+								<span className={css(noteMonoSm)}>{channelVerifiedLabel(ch)}</span>
+								<span aria-hidden="true">
+									<StampMark flag={ch.audit === 'due' ? 'important' : 'done'} rotate={-3}>
+										{ch.audit === 'due' ? '要再検証' : 'VERIFIED'}
+									</StampMark>
+								</span>
+							</div>
+						</li>
+					))}
+				</ul>
+				<p
+					className={css({
+						margin: '0',
+						marginBlockStart: '4',
+						fontFamily: 'sans',
+						fontSize: 'sm',
+						lineHeight: '1.6',
+						color: 'text.muted',
+						textWrap: 'pretty',
+					})}
+				>
+					ほかの用途（配布・公開、制作依頼など）は下の記録に分かれています。依頼・訂正の手紙は末尾の葉書が受け付けます。
+				</p>
+			</FieldPaper>
+		</div>
+	);
+}
+
+/**
+ * The round-5 directory glance — kept ONLY as the fallback for a
+ * page state where no `technical` channel is published (the primary
+ * route card would name a route that does not exist). Every row
+ * answers 「何について連絡できるか」(the purpose) and 「どこへ」(the
+ * link) at a glance.
  */
 function ChannelDirectory({
 	channels,

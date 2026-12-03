@@ -159,10 +159,19 @@ export function StackPage({ data }: { data: StackPageData }) {
 			    the current section and links every one. Same mechanism
 			    as `/about` (Issue #1296), shared through
 			    `editorial/nav/SectionSpy`. */}
+			{/* Issue #1266 round-6 — the chapter nav labels are the
+			    SHORT forms: the full `titleEn` strings ("Quality gates &
+			    delivery", "Component integration example") overflowed
+			    the strip's measure and the last entry clipped mid-word
+			    at the right edge. The anchors and section ids are
+			    unchanged — only the printed row label shortens. */}
 			<SectionSpy
-				items={data.sections}
+				items={data.sections.map((section) => ({
+					...section,
+					spyLabel: SPY_LABELS[section.id] ?? section.titleEn,
+				}))}
 				idKey="id"
-				labelKey="titleEn"
+				labelKey="spyLabel"
 				idPrefix="stack-section-"
 				ariaLabel="Section index"
 			/>
@@ -252,6 +261,32 @@ export function StackPage({ data }: { data: StackPageData }) {
 				</Container>
 			</PageSection>
 			<main id="main">
+				{/* Round-6 review (Issue #1266): the index is followed by
+				    the page's actual protagonist — the WHOLE system drawn
+				    once: the request enters the Worker, splits between
+				    Hono and TanStack Start, and lands on the bindings.
+				    The per-chapter dispatch/binding diagrams it replaces
+				    used to make every chapter open with the same small
+				    figure; the map now owns that relation once, at the
+				    top, and the chapters keep only the instruments their
+				    own content is (timeline / before-after / chain). */}
+				<PageSection labelledBy="stack-map-heading" separator name="map">
+					<SectionHeading
+						id="stack-map-heading"
+						eyebrow="SYS.00 — Whole system"
+						title="全体図"
+						titleEn="System map"
+						description="リクエストが Worker に入り、Hono と TanStack Start に分岐し、各ストレージにつながるまでの全体です。章ごとの項目はこの図の各部を詳しく記録しています。"
+					/>
+					<SpecimenSheet
+						eyebrow="FIELD PLATE — SYSTEM MAP"
+						meta="request → worker → storage"
+						fig="FIG.01"
+						scale
+					>
+						<SystemMap />
+					</SpecimenSheet>
+				</PageSection>
 				{data.sections.map((section, index) => (
 					<StackSectionBlock key={section.id} section={section} index={index + 1} />
 				))}
@@ -330,6 +365,25 @@ export function StackPage({ data }: { data: StackPageData }) {
  *                     contract→component→preview→route), rendered as
  *                     a numbered rail with a connecting survey line.
  */
+/**
+ * The sticky nav's row labels (round-6 review, Issue #1266). The
+ * strip prints ONE short word per chapter — the full `titleEn`
+ * ("Quality gates & delivery") is what pushed `06 Quality ga…`
+ * past the strip's right edge in the round-6 capture. Keys are the
+ * committed section ids; an unmapped section falls back to its
+ * `titleEn`.
+ */
+const SPY_LABELS: Readonly<Record<string, string>> = {
+	runtime: 'Runtime',
+	data: 'Data',
+	styling: 'Styling',
+	quality: 'Quality',
+	biome: 'Biome',
+	delivery: 'Delivery',
+	'component-integration': 'Integration',
+	exploration: 'Exploration',
+};
+
 const PIPELINE_SECTIONS: ReadonlySet<string> = new Set(['delivery', 'component-integration']);
 const MIRROR_SECTIONS: ReadonlySet<string> = new Set([
 	'runtime',
@@ -359,12 +413,13 @@ interface RelationStep {
 	readonly note?: string;
 }
 
-// Round-5 review (Issue #1266): runtime / quality / biome no longer
-// appear here — those chapters mount their own protagonists
-// (`RequestPathDiagram` / `GateTimeline` / `BiomeComparisonPlate`),
-// because a chain of boxed nodes was the wrong instrument for a
-// dispatch, a sequence and a comparison respectively. What remains
-// is the set whose relation genuinely IS a linear chain.
+// Round-6 review (Issue #1266): runtime / data / quality / biome
+// no longer appear here — the whole-system dispatch and the
+// bindings are drawn once as the page protagonist (`SystemMap`),
+// while quality keeps its gate timeline and biome its before/after
+// plate, because a chain of boxed nodes was the wrong instrument
+// for a dispatch, a sequence and a comparison respectively. What
+// remains is the set whose relation genuinely IS a linear chain.
 const CHAPTER_RELATIONS: Readonly<
 	Record<string, { readonly eyebrow: string; readonly steps: readonly RelationStep[] }>
 > = {
@@ -414,26 +469,26 @@ function StackSectionBlock({
 }) {
 	const kit = `KIT.${String(index).padStart(2, '0')}`;
 	const pipeline = PIPELINE_SECTIONS.has(section.id);
-	// Round-5 review (Issue #1266): each chapter leads with the
-	// instrument its content actually IS — the runtime chapter gets
-	// the request's dispatch diagram, quality gets the gate time
-	// axis, biome gets the same-input before/after plate — instead
-	// of every chapter opening with the same boxed-node chain and
-	// then falling into the identical ledger. The chapters that keep
-	// `ChapterRelation` are the ones whose relation genuinely is a
-	// linear chain (token cascade / delivery / integration /
-	// decision record).
+	// Round-6 review (Issue #1266): each chapter keeps the instrument
+	// its content actually IS — quality gets the gate time axis,
+	// biome gets the same-input before/after plate — while the
+	// request dispatch and the storage bindings moved OUT of the
+	// runtime / data chapters into the page-level `SystemMap` plate.
+	// The chapters that keep `ChapterRelation` are the ones whose
+	// relation genuinely is a linear chain (token cascade /
+	// delivery / integration / decision record).
 	const biomeSampleItem =
 		section.id === 'biome'
 			? section.items.find((item) => item.samples !== undefined && item.samples.length > 0)
 			: undefined;
 	const relation = CHAPTER_RELATIONS[section.id];
-	const showRelation =
-		relation !== undefined &&
-		section.id !== 'data' &&
-		section.id !== 'runtime' &&
-		section.id !== 'quality' &&
-		section.id !== 'biome';
+	// Round-6 review (Issue #1266): the runtime and data chapters no
+	// longer mount their own dispatch / binding diagrams — the whole
+	// system is drawn ONCE as the page's protagonist plate right
+	// after the index (`SystemMap`), so a chapter opens with the
+	// instrument its content actually is (or straight into the
+	// ledger when its relation already lives on the map).
+	const showRelation = relation !== undefined;
 	return (
 		<FieldSection
 			labelledBy={`stack-section-${section.id}`}
@@ -450,8 +505,6 @@ function StackSectionBlock({
 			description={section.description}
 			fig={kit}
 		>
-			{section.id === 'data' ? <WorkerBindingMap /> : null}
-			{section.id === 'runtime' ? <RequestPathDiagram /> : null}
 			{section.id === 'quality' ? <GateTimeline /> : null}
 			{biomeSampleItem ? <BiomeComparisonPlate item={biomeSampleItem} /> : null}
 			{showRelation ? <ChapterRelation eyebrow={relation.eyebrow} steps={relation.steps} /> : null}
@@ -489,151 +542,169 @@ function StackSectionBlock({
 }
 
 /**
- * WorkerBindingMap — the data chapter's relation diagram
- * (design-fix round, Issue #1266). The chapter's three stores only
- * make sense as BINDINGS OF the single Worker, so the diagram shows
- * the hub and its spokes instead of leaving the reader to infer the
- * relation from three neighbouring rows. Every spoke names the
- * `wrangler.jsonc` binding it comes from; the item rows below keep
- * the per-store detail.
+ * SystemMap — the page's protagonist plate (round-6 review,
+ * Issue #1266). The round-5 layout drew the dispatch in the
+ * runtime chapter and the bindings in the data chapter, so the
+ * reader met the same "small figure → long ledger" rhythm twice
+ * and never saw the WHOLE once. The map now draws the entire path
+ * top to bottom: the request enters the single Worker entry,
+ * splits between the Hono boundary and the TanStack Start
+ * handler, and every branch lands on the bindings `wrangler.jsonc`
+ * declares. The per-chapter item rows keep the per-node detail;
+ * this plate owns only the relation.
  */
-function WorkerBindingMap() {
+function SystemMap() {
 	return (
 		<div
-			data-testid="stack-binding-map"
+			data-testid="stack-system-map"
 			className={css({
-				marginBlockStart: '8',
-				padding: { base: '5', md: '6' },
-				backgroundColor: 'note.stock',
-				borderWidth: '1px',
-				borderStyle: 'solid',
-				borderColor: 'border.subtle',
-				borderRadius: 'sm',
+				display: 'flex',
+				flexDirection: 'column',
+				gap: '6',
+				minWidth: '0',
 			})}
 		>
-			<p
+			<div
 				className={css({
-					margin: '0',
-					marginBlockEnd: '4',
-					fontFamily: 'mono',
-					fontSize: 'xs',
-					letterSpacing: '0.1em',
-					textTransform: 'uppercase',
-					color: 'text.muted',
+					display: 'grid',
+					gridTemplateColumns: { base: 'minmax(0, 1fr)', lg: 'minmax(0, 1fr) auto minmax(0, 2fr)' },
+					alignItems: 'stretch',
+					columnGap: '3',
+					rowGap: '3',
 				})}
 			>
-				BINDING MAP — WRANGLER.JSONC
-			</p>
-			<Grid template="12" gap="4">
-				<GridItem span={{ base: 12, lg: 4 }} className={css({ minWidth: '0' })}>
+				<PathNode label="request" note="あらゆる traffic の入口" />
+				<div
+					aria-hidden="true"
+					className={css({
+						display: 'flex',
+						alignItems: 'center',
+						justifyContent: 'center',
+						fontFamily: 'mono',
+						fontSize: 'lg',
+						color: 'text.muted',
+					})}
+				>
+					→
+				</div>
+				<PathNode
+					label="src/server.ts"
+					note="Worker の唯一の entry — path prefix で振り分け"
+					strong
+				/>
+			</div>
+			<div
+				className={css({
+					display: 'grid',
+					gridTemplateColumns: { base: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(0, 1fr)' },
+					gap: '3',
+					marginInlineStart: { base: '0', lg: '9ch' },
+				})}
+			>
+				<PathNode label="Hono" note="/api/v1/* · /webhooks/* · /oauth/* · /integrations/*" />
+				<PathNode label="TanStack Start" note="page と server function — 残りの全 route" />
+			</div>
+			<div
+				data-testid="stack-binding-map"
+				className={css({
+					display: 'flex',
+					flexDirection: 'column',
+					gap: '2',
+					paddingBlockStart: '4',
+					borderBlockStartWidth: '1px',
+					borderBlockStartStyle: 'solid',
+					borderBlockStartColor: 'border.subtle',
+				})}
+			>
+				<p
+					className={css({
+						margin: '0',
+						marginBlockEnd: '2',
+						fontFamily: 'mono',
+						fontSize: 'xs',
+						letterSpacing: '0.1em',
+						textTransform: 'uppercase',
+						color: 'text.muted',
+					})}
+				>
+					BINDINGS — WRANGLER.JSONC
+				</p>
+				{[
+					{
+						binding: 'DB',
+						name: 'Cloudflare D1',
+						role: '構造化データ — portfolio / reactions の SQLite',
+					},
+					{
+						binding: 'MEDIA',
+						name: 'Cloudflare R2',
+						role: 'メディア blob — 公開画像の object storage',
+					},
+					{
+						binding: 'ASSETS',
+						name: 'Static Assets',
+						role: '静的配信 — Vite output と public/** を前段で配信',
+					},
+				].map((spoke) => (
 					<div
+						key={spoke.binding}
 						className={css({
-							height: '100%',
 							display: 'flex',
-							flexDirection: 'column',
-							justifyContent: 'center',
-							gap: '1',
-							padding: '4',
-							borderWidth: '1px',
-							borderStyle: 'solid',
-							borderColor: 'border.strong',
-							borderRadius: 'sm',
-							backgroundColor: 'bg.surface',
+							alignItems: 'baseline',
+							gap: '3',
+							flexWrap: 'wrap',
+							paddingBlock: '2',
 						})}
 					>
 						<span
+							aria-hidden="true"
+							className={css({
+								fontFamily: 'mono',
+								fontSize: 'sm',
+								color: 'text.muted',
+							})}
+						>
+							→
+						</span>
+						<span
+							className={css({
+								fontFamily: 'mono',
+								fontSize: 'xs',
+								letterSpacing: '0.08em',
+								color: 'text.muted',
+								borderWidth: '1px',
+								borderStyle: 'solid',
+								borderColor: 'border.subtle',
+								borderRadius: '2px',
+								paddingInline: '1',
+							})}
+						>
+							{spoke.binding}
+						</span>
+						<span
 							className={css({
 								fontFamily: 'sans',
-								fontSize: 'lg',
-								fontWeight: '700',
+								fontSize: 'md',
+								fontWeight: '600',
 								color: 'text.default',
 							})}
 						>
-							Cloudflare Workers
+							{spoke.name}
 						</span>
-						<span className={css(noteMonoSm)}>単一 deployment — すべての binding の hub</span>
+						<span className={css({ ...noteMonoSm, flex: '1', minWidth: '12rem' })}>
+							{spoke.role}
+						</span>
 					</div>
-				</GridItem>
-				<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
-					<Stack gap="3">
-						{[
-							{
-								binding: 'DB',
-								name: 'Cloudflare D1',
-								role: '構造化データ — portfolio / reactions の SQLite',
-							},
-							{
-								binding: 'MEDIA',
-								name: 'Cloudflare R2',
-								role: 'メディア blob — 公開画像の object storage',
-							},
-							{
-								binding: 'ASSETS',
-								name: 'Static Assets',
-								role: '静的配信 — Vite output と public/** を前段で配信',
-							},
-						].map((spoke) => (
-							<div
-								key={spoke.binding}
-								className={css({
-									display: 'flex',
-									alignItems: 'baseline',
-									gap: '3',
-									flexWrap: 'wrap',
-									paddingBlock: '2',
-								})}
-							>
-								<span
-									aria-hidden="true"
-									className={css({
-										fontFamily: 'mono',
-										fontSize: 'sm',
-										color: 'text.muted',
-									})}
-								>
-									→
-								</span>
-								<span
-									className={css({
-										fontFamily: 'mono',
-										fontSize: 'xs',
-										letterSpacing: '0.08em',
-										color: 'text.muted',
-										borderWidth: '1px',
-										borderStyle: 'solid',
-										borderColor: 'border.subtle',
-										borderRadius: '2px',
-										paddingInline: '1',
-									})}
-								>
-									{spoke.binding}
-								</span>
-								<span
-									className={css({
-										fontFamily: 'sans',
-										fontSize: 'md',
-										fontWeight: '600',
-										color: 'text.default',
-									})}
-								>
-									{spoke.name}
-								</span>
-								<span className={css({ ...noteMonoSm, flex: '1', minWidth: '12rem' })}>
-									{spoke.role}
-								</span>
-							</div>
-						))}
-					</Stack>
-				</GridItem>
-			</Grid>
+				))}
+			</div>
 		</div>
 	);
 }
 
 /**
- * ChapterRelation — renders the `CHAPTER_RELATIONS` chain as the
- * same kind of instrument panel `WorkerBindingMap` mounts for the
- * data chapter: a `note.stock` plate with a mono eyebrow and a row
+ * ChapterRelation — renders the `CHAPTER_RELATIONS` chain as an
+ * instrument panel in the same `note.stock` idiom the page's other
+ * plates use: a mono eyebrow and a row
  * of boxed nodes joined by survey arrows. Nodes wrap on narrow
  * measures; each keeps its own box so the chain reads as a path,
  * not a paragraph.
@@ -792,86 +863,16 @@ function ItemSamples({ item }: { item: StackItemView }) {
 					</Stack>
 				</div>
 			))}
-		</div>
-	);
-}
-
-/**
- * RequestPathDiagram — the runtime chapter's protagonist
- * (round-5 review, Issue #1266): the request's actual route through
- * `src/server.ts` drawn as a branching dispatch, not another
- * boxed-node chain. The request enters the single Worker entry,
- * then the path prefix splits traffic between the Hono boundary
- * and the TanStack Start handler — the relation the chapter's
- * items (Workers / Start / Hono) only make sense inside of.
- */
-function RequestPathDiagram() {
-	return (
-		<div
-			className={css({
-				marginBlockStart: '8',
-				padding: { base: '5', md: '6' },
-				backgroundColor: 'note.stock',
-				borderWidth: '1px',
-				borderStyle: 'solid',
-				borderColor: 'border.subtle',
-				borderRadius: 'sm',
-			})}
-		>
-			<p
-				className={css({
-					margin: '0',
-					marginBlockEnd: '4',
-					fontFamily: 'mono',
-					fontSize: 'xs',
-					letterSpacing: '0.1em',
-					textTransform: 'uppercase',
-					color: 'text.muted',
-				})}
-			>
-				REQUEST PATH — SERVER.TS DISPATCH
+			{/* Round-6 review (Issue #1266): the confined scroll box
+			    clipped the Biome before/after and the Exploration
+			    compressed lines at the frame's right edge with no
+			    visible cue that more line exists. The scroll itself
+			    is the a11y contract (named, focusable, arrow-key
+			    operable); this note makes the affordance readable
+			    in the document too. */}
+			<p className={css({ ...noteMonoSm, margin: '0' })}>
+				行が枠を超える場合は枠の中を横スクロール — focus the frame, then arrow keys
 			</p>
-			<div
-				className={css({
-					display: 'grid',
-					gridTemplateColumns: { base: 'minmax(0, 1fr)', lg: 'minmax(0, 1fr) auto minmax(0, 2fr)' },
-					alignItems: 'stretch',
-					columnGap: '3',
-					rowGap: '3',
-				})}
-			>
-				<PathNode label="request" note="あらゆる traffic の入口" />
-				<div
-					aria-hidden="true"
-					className={css({
-						display: 'flex',
-						alignItems: 'center',
-						justifyContent: 'center',
-						fontFamily: 'mono',
-						fontSize: 'lg',
-						color: 'text.muted',
-					})}
-				>
-					→
-				</div>
-				<PathNode
-					label="src/server.ts"
-					note="Worker の唯一の entry — path prefix で振り分け"
-					strong
-				/>
-			</div>
-			<div
-				className={css({
-					display: 'grid',
-					gridTemplateColumns: { base: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(0, 1fr)' },
-					gap: '3',
-					marginBlockStart: '3',
-					marginInlineStart: { base: '0', lg: '9ch' },
-				})}
-			>
-				<PathNode label="Hono" note="/api/v1/* · /webhooks/* · /oauth/* · /integrations/*" />
-				<PathNode label="TanStack Start" note="page と server function — 残りの全 route" />
-			</div>
 		</div>
 	);
 }

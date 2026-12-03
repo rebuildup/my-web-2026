@@ -393,6 +393,31 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 									eyebrow={figEyebrow(`FIG.${section.eyebrow}`, section.eyebrow)}
 									title={section.title}
 								/>
+								{isEvidence && extraMedia.length > 0 ? (
+									// Round-6 review (Issue #1266): the figure and
+									// the outcome it backs now open the section
+									// TOGETHER — plates first, then the evidence
+									// prose that reads them, inside the same
+									// section cluster, instead of the links
+									// trailing ahead of any visual receipt.
+									<Stack gap="6" className={css({ marginBlockEnd: '8' })}>
+										<p className={css({ margin: '0' })}>
+											<MarginNote flag="done">
+												成果の記録 — the plates below are the receipts; the prose and the project
+												links that follow name what they evidence
+											</MarginNote>
+										</p>
+										<Grid columns={2} gap="4">
+											{extraMedia.map((media) => (
+												<PortfolioMediaFigure
+													key={media.id}
+													media={media}
+													frameAspectRatio="16 / 9"
+												/>
+											))}
+										</Grid>
+									</Stack>
+								) : null}
 								{isMotivation ? (
 									<p className={css({ margin: '0', marginBlockEnd: '6' })}>
 										<MarginNote flag="reference">
@@ -413,25 +438,6 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 								) : (
 									<PortfolioMarkdown source={body} />
 								)}
-								{isEvidence && extraMedia.length > 0 ? (
-									<Stack gap="6" className={css({ marginBlockStart: '8' })}>
-										<p className={css({ margin: '0' })}>
-											<MarginNote flag="done">
-												成果の記録 — the evidence plates below and the project links that follow are
-												the receipts for this section
-											</MarginNote>
-										</p>
-										<Grid columns={2} gap="4">
-											{extraMedia.map((media) => (
-												<PortfolioMediaFigure
-													key={media.id}
-													media={media}
-													frameAspectRatio="16 / 9"
-												/>
-											))}
-										</Grid>
-									</Stack>
-								) : null}
 							</PageSection>
 						);
 					})}
@@ -642,27 +648,33 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
  * annotation re-mounted the SAME crop and added no information.
  * The reference print is now a PORTRAIT detail crop (`4 / 5`) of the
  * same bitmap — `object-fit: cover` keeps the full height of the
- * capture and narrows the window, so the reader sees the plate
- * top-to-bottom (the regions the hero's wide crop cut away) instead
- * of the identical picture twice. The FIG.01 anchor still jumps to
- * the hero mount.
+ * capture and narrows the window.
+ *
+ * Round-6 fix (defect): the centred crop cut the LEFT edge of every
+ * text line — the screenshot's headings lost their line-starts and
+ * the visible text could not be read through. The frame now anchors
+ * `left top`: the portrait window still reads a different region
+ * than the hero's wide crop, but the reading edge (where every
+ * line begins) stays inside the frame, so the referenced content
+ * is legible end to start. The FIG.01 anchor still jumps to the
+ * hero mount.
  */
 function PlateAnnotation({ media, note }: { media: PortfolioMedia; note: string }) {
 	return (
 		<SpecimenSheet
 			eyebrow="PLATE REF — FIG.01 · DETAIL CROP"
-			meta="縦 crop — full height"
+			meta="縦 crop — 行頭側を残す"
 			fig="REF.01"
 			tape="top-left"
 			rotate={0.5}
 		>
-			<PortfolioMediaFigure media={media} frameAspectRatio="4 / 5" />
+			<PortfolioMediaFigure media={media} frameAspectRatio="4 / 5" frameObjectPosition="left top" />
 			<p className={css({ margin: '0' })}>
 				<MarginNote flag="reference">{note}</MarginNote>
 			</p>
 			<p className={css({ margin: '0' })}>
 				<MarginNote flag="reference">
-					hero の横 crop とは別の領域 — the portrait window reads the plate's full height
+					hero の横 crop とは別の領域 — 行頭を残す縦 crop で、文は行頭から読み切れます
 				</MarginNote>
 			</p>
 			<p className={css({ margin: '0' })}>

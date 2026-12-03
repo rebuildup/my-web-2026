@@ -429,3 +429,12 @@ round-16 批評（06:52–06:58 JST）。**J 3/5 PASS（g01/g02/g03）、K 2/5 P
 - **K**: 残 THIN 4 — contact（8回目: 添付記入票が hero を支配し窓口運用資料に見える — 受付票として宛先主役+添付を従属に）、commission（r15 PASS→THIN: 依頼範囲の強弱・見積準備欄を工程「見積もり」直下/罫線接続に）、now（2つ目の焦点 AI agent が灰色文字面のまま — 成果物/断片/進捗図を主役に）、portfolio+dotfiles（灰色大判枠が r16 修正後も残存 — exhibit 経路の url=null フォールバック未完了の疑い + dotfiles 円弧が本文/数値列を横断）。
 - 証跡: design-round-16 archive・push（J `63715596` / K `0a7aae63`）。audit-r16 全緑。
 - round-17 修正 subagent 2件起動。
+
+### 13.20 design-quality round 17 結果・round-18 修正（2026-12-04 07:55 JST）
+
+round-17 批評（07:31–07:36 JST）。**J 2/5 PASS（g02/g05）、K 2/5 PASS（g01/g05）**。両案とも PASS 数は頭打ちだが、残 THIN は各ページの具体的構図要求に収束し続けている。
+
+- **J**: 残 THIN 3 — activity（2回目: 冒頭でページ名/代表作/集計パネルが細い列に分かれ代表作画面が小さい — 代表作を主役に）、index 中盤（サイト案内→お問い合わせの縦の流れを再構成: 広告は挿入枠として視覚的に隔離、サイト状態は概要先読み）、portfolio-detail（実装図と成果画面を各章の第一視認に — 成果キャプチャにナビ/余白が写り込み作品の焦点が弱い、3回目）。
+- **K**: 残 THIN 4 — contact（9回目: GitHub URL は主役だが前後の文章列が紙面を支配 — 冒頭で連絡先+送信前確認を一まとまりに）、links（索引↔本文の同一記号・番号配置 + DEFECT: グループ索引の件数「3 件」が数字と「件」に分かれて縦折返し）、now（焦点+進行段階を近接させ冒頭一まとまりに・下段は更新の新しさで行の強弱）、portfolio+dotfiles（r16/17 の url=null フィルタ後も灰色大判枠が残存 — exhibit 経路の別コンポーネント疑い、DOM 実調査を指示）。
+- 証跡: design-round-17 archive・push（J `39a816ff` / K `3e2ed78c`）。audit-r17 全緑。
+- round-18 修正 subagent 2件起動（J=3ページ、K=4ページ + placeholder DOM 追跡指示）。

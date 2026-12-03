@@ -18,7 +18,13 @@ import {
 	pageTitle,
 } from '../editorial/primitives/shared-styles';
 import { toneRebinds } from '../editorial/primitives/tone-styles';
-import { CueTag, FilmFramePlate, TimecodeChip } from '../editorial/screening';
+import {
+	CueTag,
+	FilmFramePlate,
+	FilmPerforation,
+	SceneBreak,
+	TimecodeChip,
+} from '../editorial/screening';
 import {
 	COMMISSION_REQUIREMENTS,
 	COMMISSION_SERVICE_GROUPS,
@@ -162,6 +168,12 @@ export function CommissionPage() {
 				    and the software credits roll LAST as the page's
 				    end-credit. */}
 				<ServicesSection />
+				{/* Issue #1266 design-fix round 5 (g01) — the request
+				    procedure is a new ACT, not another section of the
+				    repertoire: a scene band marks the changeover from
+				    "the works on show" to "how to ask for one", the
+				    same 場面転換 grammar /about and /now already use. */}
+				<SceneBreak scene={2} label="Request flow" timecodeSeed={97} />
 				<ProcessSection />
 				<AskSection />
 				<SoftwareSection />
@@ -357,15 +369,31 @@ function ServiceBand({ group }: { group: (typeof COMMISSION_SERVICE_GROUPS)[numb
 					})}
 				>
 					<p className={css(noteMonoSm)}>関連する実績 / More delivered work</p>
+					{/* Issue #1266 design-fix round 5 (g01) — the related
+					    works are a small CONTINUOUS CUT, not a second
+					    gallery: the strip runs through sprocket rails
+					    like film through the gate, and each frame uses
+					    `contain` so the whole image — including any
+					    text inside it (the MultiSlicer defect) — is
+					    always visible instead of cropped mid-glyph. */}
 					<div
 						style={toneRebinds('inverse')}
 						className={css({
 							marginBlockStart: '3',
 							backgroundColor: 'bg.inverse',
-							padding: '4',
+							padding: '3',
 							borderRadius: 'sm',
 						})}
 					>
+						<FilmPerforation
+							className={css({
+								display: 'block',
+								width: '100%',
+								height: '8px',
+								color: 'text.muted',
+								opacity: '0.5',
+							})}
+						/>
 						<ul
 							className={cx(
 								listResetClassName,
@@ -375,7 +403,8 @@ function ServiceBand({ group }: { group: (typeof COMMISSION_SERVICE_GROUPS)[numb
 										base: '1fr',
 										sm: `repeat(${Math.min(rest.length, 3)}, 1fr)`,
 									},
-									gap: '4',
+									gap: '3',
+									marginBlock: '2',
 								}),
 							)}
 						>
@@ -413,7 +442,13 @@ function ServiceBand({ group }: { group: (typeof COMMISSION_SERVICE_GROUPS)[numb
 													display: 'block',
 													width: '100%',
 													height: '100%',
-													objectFit: 'cover',
+													// `contain`, never `cover`: a related
+													// work is a reference still, so the
+													// WHOLE frame — text included — must
+													// stay legible (round-5 g01 defect:
+													// MultiSlicer's cover crop cut its
+													// bottom row mid-word).
+													objectFit: 'contain',
 												})}
 											/>
 										</span>
@@ -432,6 +467,15 @@ function ServiceBand({ group }: { group: (typeof COMMISSION_SERVICE_GROUPS)[numb
 								</li>
 							))}
 						</ul>
+						<FilmPerforation
+							className={css({
+								display: 'block',
+								width: '100%',
+								height: '8px',
+								color: 'text.muted',
+								opacity: '0.5',
+							})}
+						/>
 					</div>
 				</div>
 			) : null}

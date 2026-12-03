@@ -108,6 +108,28 @@ export interface CurrentProjectsProps {
 	 */
 	groupHeadingLevel?: 'h2' | 'h3';
 	/**
+	 * Issue #1266 design-fix round 5 (g04) — the `/now` NAMED
+	 * enumeration stops treating every weight group as the same
+	 * ruled list: each level gets its own AREA and whitespace
+	 * (the lead level sits on a panel at display scale, the middle
+	 * level keeps the open ledger, the tail levels compress), so
+	 * 主軸 / 並行 / 副次 read as different weights from the paper
+	 * before any heading label is read. Applies only to the
+	 * grouped rendering; ignored when the list is flat.
+	 */
+	weightBands?: boolean;
+	/**
+	 * Issue #1266 design-fix round 5 (g04) — the `/now` OBSERVED
+	 * enumeration renders as a compact scannable index: one tight
+	 * record row per repository, its measured facts (最終更新 /
+	 * activity window) aligned in the same columns on every row,
+	 * instead of the full record composition. The GitHub-observed
+	 * set is already ranked by contribution, so the index stays
+	 * flat — grouping is a named-roster concern and does not
+	 * apply here.
+	 */
+	compact?: boolean;
+	/**
 	 * Issue #1297 — the enumeration's `data-testid`, overridable so a
 	 * page that renders TWO enumerations (the `/now` named/observed
 	 * split) gives each list a distinct hook instead of colliding on
@@ -179,8 +201,83 @@ const groupHeadingClassName = /* @__PURE__ */ css({
 	color: 'text.muted',
 });
 
+/**
+ * Issue #1266 round-5 (g04) — the weightBands area/whitespace
+ * ladder. The lead group (主軸) gets a real panel — background,
+ * radius and display-scale heading — the middle group (並行)
+ * keeps the open ledger but at a louder heading, and the tail
+ * groups (副次 / 休止) compress to the tightest band. Area and
+ * air carry the weight difference; the label only names it.
+ */
+const groupBandLeadClassName = /* @__PURE__ */ css({
+	backgroundColor: 'bg.subtle',
+	borderRadius: 'md',
+	padding: '6',
+	paddingBlock: '8',
+});
+
+const groupBandMidClassName = /* @__PURE__ */ css({
+	paddingBlock: '4',
+});
+
+const groupBandTailClassName = /* @__PURE__ */ css({
+	paddingBlock: '2',
+});
+
+const groupHeadingLeadClassName = /* @__PURE__ */ css({
+	display: 'flex',
+	alignItems: 'baseline',
+	gap: '3',
+	margin: '0',
+	marginBlockEnd: '4',
+	paddingBlockEnd: '3',
+	borderBlockEnd: '1px solid {colors.border.subtle}',
+	fontFamily: 'heading',
+	fontSize: 'xl',
+	fontWeight: '700',
+	letterSpacing: '-0.01em',
+	color: 'text.default',
+});
+
+const groupHeadingMidClassName = /* @__PURE__ */ css({
+	display: 'flex',
+	alignItems: 'baseline',
+	gap: '3',
+	margin: '0',
+	marginBlockEnd: '3',
+	paddingBlockEnd: '2',
+	borderBlockEnd: '1px solid {colors.border.subtle}',
+	fontFamily: 'sans',
+	fontSize: 'md',
+	fontWeight: '600',
+	letterSpacing: '0.04em',
+	color: 'text.default',
+});
+
 const rowClassName = /* @__PURE__ */ css({
 	paddingBlock: '5',
+	borderBlockEnd: '1px solid {colors.border.subtle}',
+	'&:last-child': {
+		borderBlockEnd: 'none',
+	},
+});
+
+/**
+ * Issue #1266 round-5 (g04) — row density variants. `lead` gives
+ * the 主軸 record room to breathe inside its panel band; `compact`
+ * tightens the row to an index line for the GitHub-observed
+ * enumeration and the tail weight groups.
+ */
+const rowClassNameLead = /* @__PURE__ */ css({
+	paddingBlock: '7',
+	borderBlockEnd: '1px solid {colors.border.subtle}',
+	'&:last-child': {
+		borderBlockEnd: 'none',
+	},
+});
+
+const rowClassNameCompact = /* @__PURE__ */ css({
+	paddingBlock: '3',
 	borderBlockEnd: '1px solid {colors.border.subtle}',
 	'&:last-child': {
 		borderBlockEnd: 'none',
@@ -235,6 +332,27 @@ const nameClassName = /* @__PURE__ */ css({
 	letterSpacing: '-0.01em',
 });
 
+/** Density variants of the record's identity type (round-5 g04). */
+const nameClassNameLead = /* @__PURE__ */ css({
+	margin: '0',
+	fontFamily: 'heading',
+	fontSize: '4xl',
+	fontWeight: '700',
+	color: 'text.default',
+	lineHeight: '1.15',
+	letterSpacing: '-0.02em',
+});
+
+const nameClassNameCompact = /* @__PURE__ */ css({
+	margin: '0',
+	fontFamily: 'heading',
+	fontSize: 'lg',
+	fontWeight: '700',
+	color: 'text.default',
+	lineHeight: '1.25',
+	letterSpacing: '-0.01em',
+});
+
 const statusClassName = /* @__PURE__ */ css({
 	margin: '0',
 	marginBlockStart: '2',
@@ -242,6 +360,15 @@ const statusClassName = /* @__PURE__ */ css({
 	fontSize: 'md',
 	color: 'text.muted',
 	lineHeight: '1.6',
+});
+
+const statusClassNameCompact = /* @__PURE__ */ css({
+	margin: '0',
+	marginBlockStart: '1',
+	fontFamily: 'sans',
+	fontSize: 'sm',
+	color: 'text.muted',
+	lineHeight: '1.5',
 });
 
 const metaListClassName = /* @__PURE__ */ css({
@@ -254,6 +381,19 @@ const metaListClassName = /* @__PURE__ */ css({
 	fontFamily: 'sans',
 	fontSize: 'sm',
 	lineHeight: '1.6',
+});
+
+/** Compact density: tighter rhythm and a smaller measure for the index. */
+const metaListClassNameCompact = /* @__PURE__ */ css({
+	display: 'grid',
+	gridTemplateColumns: { base: '1fr', md: '7rem 1fr' },
+	columnGap: '4',
+	rowGap: '1',
+	margin: '0',
+	marginBlockStart: '2',
+	fontFamily: 'sans',
+	fontSize: 'xs',
+	lineHeight: '1.5',
 });
 
 const metaLabelClassName = /* @__PURE__ */ css({
@@ -390,14 +530,41 @@ interface ProjectRowProps {
 	readonly grouped: boolean;
 	/** Position in the ordered published list (1-based) — the row's index number. */
 	readonly index: number;
+	/**
+	 * Issue #1266 round-5 (g04) — row density. `lead` is the 主軸
+	 * record inside its panel band; `compact` is the index line the
+	 * observed enumeration and the tail weight groups use.
+	 */
+	readonly density?: 'standard' | 'lead' | 'compact';
 }
 
-function ProjectRow({ project, today, changed, reducedMotion, grouped, index }: ProjectRowProps) {
+function ProjectRow({
+	project,
+	today,
+	changed,
+	reducedMotion,
+	grouped,
+	index,
+	density = 'standard',
+}: ProjectRowProps) {
 	const Heading = grouped ? 'h4' : 'h3';
 	const rows = metaRows(project, today);
 	const level = project.weight?.level;
+	const rowClass =
+		density === 'lead'
+			? rowClassNameLead
+			: density === 'compact'
+				? rowClassNameCompact
+				: rowClassName;
+	const rowNameClass =
+		density === 'lead'
+			? nameClassNameLead
+			: density === 'compact'
+				? nameClassNameCompact
+				: nameClassName;
+	const rowStatusClass = density === 'compact' ? statusClassNameCompact : statusClassName;
 	return (
-		<li data-testid="home-current-project" data-project-id={project.id} className={rowClassName}>
+		<li data-testid="home-current-project" data-project-id={project.id} className={rowClass}>
 			{/* Issue #1135 — the row became a two-column record: the name
 			    and its sentence on the left, the measured facts on the
 			    right, separated by a hairline. Before, every fact sat
@@ -413,7 +580,7 @@ function ProjectRow({ project, today, changed, reducedMotion, grouped, index }: 
 				    exists, and the name column takes the freed measure. */}
 				<GridItem span={{ base: 12, md: rows.length > 0 ? 5 : 11 }} start={{ base: 1, md: 2 }}>
 					<div className={rowHeaderClassName}>
-						<Heading className={nameClassName}>{project.name}</Heading>
+						<Heading className={rowNameClass}>{project.name}</Heading>
 						{!grouped && level ? (
 							<span data-testid="home-current-project-level" className={levelTagClassName}>
 								{WEIGHT_LEVEL_LABELS[level.value]}
@@ -421,7 +588,7 @@ function ProjectRow({ project, today, changed, reducedMotion, grouped, index }: 
 						) : null}
 						{changed ? <ChangeMarker reducedMotion={reducedMotion} /> : null}
 					</div>
-					<p lang="ja" className={statusClassName}>
+					<p lang="ja" className={rowStatusClass}>
 						{project.statusJa}
 					</p>
 					{project.link ? (
@@ -437,7 +604,7 @@ function ProjectRow({ project, today, changed, reducedMotion, grouped, index }: 
 						start={{ base: 1, md: 7 }}
 						className={factsColumnClassName}
 					>
-						<ProjectFacts rows={rows} />
+						<ProjectFacts rows={rows} compact={density === 'compact'} />
 					</GridItem>
 				) : null}
 			</Grid>
@@ -465,10 +632,19 @@ function recentlyUpdatedCount(projects: readonly CurrentProjectRecord[], today: 
  * three rows (start / last update / measured window), and a row the
  * record does not carry is omitted rather than filled in.
  */
-function ProjectFacts({ rows }: { readonly rows: readonly MetaRow[] }) {
+function ProjectFacts({
+	rows,
+	compact = false,
+}: {
+	readonly rows: readonly MetaRow[];
+	readonly compact?: boolean;
+}) {
 	if (rows.length === 0) return null;
 	return (
-		<dl data-testid="home-current-project-meta" className={metaListClassName}>
+		<dl
+			data-testid="home-current-project-meta"
+			className={compact ? metaListClassNameCompact : metaListClassName}
+		>
 			{rows.map((row) => (
 				<div key={row.label} className={css({ display: 'contents' })}>
 					<dt className={metaLabelClassName}>{row.label}</dt>
@@ -511,6 +687,8 @@ export function CurrentProjects({
 	seeAllHref,
 	variant = 'section',
 	groupHeadingLevel = 'h2',
+	weightBands = false,
+	compact = false,
 	listTestId = 'home-current-projects-list',
 }: CurrentProjectsProps) {
 	const published = selectPublishedProjects(projects, today);
@@ -542,29 +720,67 @@ export function CurrentProjects({
 			);
 		}
 		const GroupHeading = headingLevel;
-		return groups ? (
-			<Stack as="ul" gap="10" data-testid={listTestId} className={listResetClassName}>
-				{groups.map((group) => (
-					<li key={group.level} data-testid="home-current-project-group" data-level={group.level}>
-						<GroupHeading className={groupHeadingClassName}>
-							<span>{group.label}</span>
-							<span className={levelTagClassName}>{`${group.records.length} 件`}</span>
-						</GroupHeading>
-						<Stack as="ul" gap="0" className={listResetClassName}>
-							{group.records.map((project) => (
-								<ProjectRow
-									key={project.id}
-									project={project}
-									today={today}
-									changed={changedIds.has(project.id)}
-									reducedMotion={reducedMotion}
-									grouped
-									index={orderIndex.get(project.id) ?? 1}
-								/>
-							))}
-						</Stack>
-					</li>
-				))}
+		// Round-5 (g04): the compact index never groups — the
+		// GitHub-observed set is already ranked by contribution, and
+		// a flat scannable index is the point of the layout.
+		const grouped = groups !== null && !compact;
+		return grouped && groups ? (
+			<Stack
+				as="ul"
+				gap={weightBands ? '6' : '10'}
+				data-testid={listTestId}
+				className={listResetClassName}
+			>
+				{groups.map((group, groupIndex) => {
+					// The weightBands ladder: tier 0 (lead) sits on a
+					// panel at display scale, tier 1 keeps the open
+					// ledger at a louder heading, tiers 2+ compress.
+					// Without the flag every group renders exactly as
+					// before — the HOME section is unchanged.
+					const tier = weightBands ? Math.min(groupIndex, 2) : -1;
+					const bandClass =
+						tier === 0
+							? groupBandLeadClassName
+							: tier === 1
+								? groupBandMidClassName
+								: tier === 2
+									? groupBandTailClassName
+									: undefined;
+					const bandHeadingClass =
+						tier === 0
+							? groupHeadingLeadClassName
+							: tier === 1
+								? groupHeadingMidClassName
+								: groupHeadingClassName;
+					const density = tier === 0 ? 'lead' : tier === 2 ? 'compact' : 'standard';
+					return (
+						<li
+							key={group.level}
+							data-testid="home-current-project-group"
+							data-level={group.level}
+							className={bandClass}
+						>
+							<GroupHeading className={bandHeadingClass}>
+								<span>{group.label}</span>
+								<span className={levelTagClassName}>{`${group.records.length} 件`}</span>
+							</GroupHeading>
+							<Stack as="ul" gap="0" className={listResetClassName}>
+								{group.records.map((project) => (
+									<ProjectRow
+										key={project.id}
+										project={project}
+										today={today}
+										changed={changedIds.has(project.id)}
+										reducedMotion={reducedMotion}
+										grouped
+										index={orderIndex.get(project.id) ?? 1}
+										density={density}
+									/>
+								))}
+							</Stack>
+						</li>
+					);
+				})}
 			</Stack>
 		) : (
 			<Stack as="ul" gap="0" data-testid={listTestId} className={listResetClassName}>
@@ -577,6 +793,7 @@ export function CurrentProjects({
 						reducedMotion={reducedMotion}
 						grouped={false}
 						index={orderIndex.get(project.id) ?? 1}
+						density={compact ? 'compact' : 'standard'}
 					/>
 				))}
 			</Stack>

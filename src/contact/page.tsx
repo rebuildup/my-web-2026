@@ -1,4 +1,3 @@
-import { Fragment } from 'react';
 import { css } from '../../styled-system/css';
 import { HeroCopy } from '../editorial/hero/copy';
 import { Badge } from '../editorial/primitives/Badge';
@@ -124,8 +123,8 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 					<SectionHeading
 						id="channels-heading"
 						eyebrow="01 — Channels"
-						title="現在利用可能な channel"
-						description="各 channel には用途を明示しています。掲載中の channel は実在が確認されたものです。"
+						title="channel の記録"
+						description="各 channel の記録 — 用途・最終確認・再検証の状態です。実際に送る先は冒頭のルート表に集約してあり、この一覧は掲載条件の裏付けとして残しています。"
 						variant="default"
 					/>
 					{empty ? (
@@ -164,31 +163,6 @@ function verifiedLabel(channel: PublicContactChannel): string {
 		return '検証日が未来です / verification date is in the future';
 	}
 	return `${days} 日前に検証 / verified ${days} day${days === 1 ? '' : 's'} ago`;
-}
-
-/**
- * The URL text with `<wbr>` after each "/" — the Issue #300 fix that
- * keeps `overflow-wrap: break-word` from tearing a long link
- * mid-segment. `<wbr>` (rather than an embedded U+200B) keeps the
- * copyable text EXACTLY the URL.
- */
-function UrlSegments({ url }: { url: string }) {
-	const segments = url.split('/');
-	return (
-		<>
-			{segments.map((segment, index) => (
-				<Fragment key={`${index}:${segment}`}>
-					{index > 0 ? (
-						<>
-							/
-							<wbr />
-						</>
-					) : null}
-					{segment}
-				</Fragment>
-			))}
-		</>
-	);
 }
 
 const ticketEyebrowClassName = css({
@@ -394,6 +368,15 @@ function ChannelList({ channels }: { channels: readonly PublicContactChannel[] }
 function ChannelRow({ channel }: { channel: PublicContactChannel }) {
 	const label = verifiedLabel(channel);
 	return (
+		/* Issue #1266 design-fix round 5 (g02) — the ruled list is the
+		   channel LEDGER now, not a second route board: the usable
+		   GitHub destination lives once, in the hero's inverse route
+		   panel, so each row keeps only what the panel does not say —
+		   the record's name, its purpose, its verification state and
+		   a quiet way through. The anchor's TEXT is the channel name,
+		   not the URL: the destination string appears exactly once on
+		   the page. Every contract the row carried (label / purpose /
+		   verified note / safe external link) is unchanged. */
 		<Split as="li" rowGap="2" separated data-channel-id={channel.id}>
 			{/* the index row's anchor target — the link lives in the entry
 			    column, the destination lives here */}
@@ -403,7 +386,7 @@ function ChannelRow({ channel }: { channel: PublicContactChannel }) {
 					lang="ja"
 					className={css({
 						fontFamily: 'sans',
-						fontSize: 'lg',
+						fontSize: 'md',
 						fontWeight: '600',
 						color: 'text.default',
 					})}
@@ -418,11 +401,11 @@ function ChannelRow({ channel }: { channel: PublicContactChannel }) {
 				className={css({
 					display: 'flex',
 					flexDirection: 'column',
-					gap: '2',
+					gap: '1',
 					minWidth: '0',
 				})}
 			>
-				<p className={css(bodySansMdReset)}>
+				<p className={css({ ...bodySansMdReset, fontSize: 'sm' })}>
 					<span lang="ja">用途: {PURPOSE_LABEL_JA[channel.purpose]}</span>
 					<span lang="en"> · {PURPOSE_LABEL_EN[channel.purpose]}</span>
 				</p>
@@ -436,30 +419,18 @@ function ChannelRow({ channel }: { channel: PublicContactChannel }) {
 						alignItems: 'center',
 						gap: '2',
 						fontFamily: 'sans',
-						fontSize: 'md',
+						fontSize: 'sm',
 						fontWeight: '600',
-						color: 'text.accent',
-						// Issue #887: `text.accent` is ink, so the underline carries
-						// the affordance at rest; the `→` still marks it as leaving
-						// this site.
+						color: 'text.default',
 						textDecoration: 'underline',
 						textUnderlineOffset: '0.18em',
 						textDecorationThickness: '1px',
-						overflowWrap: 'break-word',
-						_hover: { textDecorationThickness: '2px' },
 						_focusVisible: focusRing,
+						_hover: { textDecorationThickness: '2px' },
 					})}
 				>
-					<span
-						// Flex item inside the inline-flex anchor: a single
-						// over-long URL segment must be allowed to shrink
-						// below its min-content width, or the row overflows
-						// at 375px instead of wrapping at a `<wbr>`.
-						className={css({ minWidth: '0' })}
-					>
-						<UrlSegments url={channel.url} />
-					</span>
-					<span aria-hidden="true">→</span>
+					<span>{channel.label}</span>
+					<span aria-hidden="true">↗</span>
 				</a>
 				<span className={css(noteMonoSm)}>{label}</span>
 			</div>

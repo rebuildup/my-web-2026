@@ -151,11 +151,16 @@ function NowRoute() {
 						variant="default"
 					/>
 					<div className={sectionBodyClassName}>
+						{/* Issue #1266 design-fix round 5 (g04) — the named
+						    enumeration differentiates 主軸 / 並行 / 副次 by
+						    AREA and whitespace (`weightBands`), not by
+						    heading labels alone. */}
 						<CurrentProjects
 							projects={named}
 							today={today}
 							variant="page"
 							groupHeadingLevel="h3"
+							weightBands
 							listTestId="now-named-projects-list"
 						/>
 					</div>
@@ -175,11 +180,19 @@ function NowRoute() {
 						variant="default"
 					/>
 					<div className={sectionBodyClassName}>
+						{/* Issue #1266 design-fix round 5 (g04) — the
+						    GitHub-observed half is a compact index
+						    (`compact`): tight rows whose 最終更新 /
+						    activity facts align column-for-column, so
+						    the measured motion scans as a ledger
+						    instead of repeating the named roster's
+						    full record composition. */}
 						<CurrentProjects
 							projects={observed}
 							today={today}
 							variant="page"
 							groupHeadingLevel="h3"
+							compact
 							listTestId="now-observed-projects-list"
 						/>
 						<div className={observedFooterClassName}>

@@ -236,13 +236,27 @@ export function StackPage({ data }: { data: StackPageData }) {
 							className={css({ marginBlockStart: '8' })}
 						/>
 					</div>
+					{/* Issue #1266 design-fix round 5 (g05) — the page's
+					    MASTER plate comes first: one request enters the
+					    Worker and splits into pages / API / data. The
+					    atlas below is demoted to the section index it
+					    always was — the flow is what the first view is
+					    about. */}
+					<MasterFlowDiagram />
+					<p
+						className={css({
+							...noteMonoSm,
+							margin: '0',
+							marginBlockStart: '8',
+							marginBlockEnd: '4',
+						})}
+					>
+						Section index — 章一覧 / reference
+					</p>
 					{/* The atlas is the equipment schedule projected
 					    through the gate: a film-frame plate with its
 					    own timecode (Issue #1266 design expansion). */}
-					<FilmFramePlate
-						timecodeSeed={35}
-						className={css({ marginBlockStart: '8', padding: '6' })}
-					>
+					<FilmFramePlate timecodeSeed={35} className={css({ padding: '6' })}>
 						<StackAtlas sections={data.sections} />
 					</FilmFramePlate>
 				</Container>
@@ -368,14 +382,22 @@ function StackSectionBlock({
 			) : null}
 			{/* Issue #1266 round-3 (g05) — EVERY chapter now leads with
 			    its own diagram, not only the three that already had
-			    one: the data chapter draws the binding path, the
-			    styling chapter the token ladder, the quality chapter
-			    the tool bench, and the biome chapter the config →
-			    check pipeline. The item rows stay the reference
-			    ledger below each diagram. */}
+			    one: the data chapter draws the binding→store
+			    connections, the styling chapter the token ladder,
+			    the quality chapter the tool bench, and the biome
+			    chapter the config → check pipeline. Round-5 (g05)
+			    tunes each protagonist to its subject — runtime
+			    branches, storage connects, quality gates run in
+			    time. The item rows stay the reference ledger below
+			    each diagram. */}
+			{/* Issue #1266 round-5 (g05) — the data chapter's
+			    protagonist is the CONNECTION map, not a pipeline:
+			    every stored byte reaches its store through a named
+			    binding, so the chapter draws binding → store pairs
+			    instead of an ordered chain. */}
 			{section.id === 'data' ? (
-				<ChapterFlowDiagram
-					stages={DATA_STAGES}
+				<ChapterConnectionDiagram
+					connections={DATA_CONNECTIONS}
 					notes={DATA_NOTES}
 					timecodeSeed={63}
 					byId={itemIndex}
@@ -593,6 +615,64 @@ function StackItemRow({ item, spec }: { item: StackItemView; spec: number }) {
 				</Stack>
 			) : null}
 		</Split>
+	);
+}
+
+/**
+ * MasterFlowDiagram — the `/stack` master plate (Issue #1266
+ * design-fix round 5, g05): the page opens with ONE overview —
+ * a request enters the Worker and splits into the three
+ * destinations the whole stack exists to serve: pages, the API
+ * boundary and data. Every label restates a fact the runtime and
+ * data chapters' item rows own (`src/server.ts` path dispatch,
+ * the Hono prefixes, the D1 / R2 / Static Assets bindings);
+ * nothing here invents a route. Pure HTML — real text a screen
+ * reader reads as the same facts.
+ */
+function MasterFlowDiagram() {
+	return (
+		<FilmFramePlate timecodeSeed={36} className={css({ padding: '6' })}>
+			<div>
+				<p className={css({ ...noteMonoSm, margin: '0', marginBlockEnd: '6' })}>
+					System map — リクエストが Worker に入り、3 つの行き先へ分かれる
+				</p>
+				<Stack gap="6">
+					<div
+						className={css({
+							display: 'flex',
+							alignItems: 'center',
+							flexWrap: 'wrap',
+							gap: '3',
+						})}
+					>
+						<FlowNode title="Request" sub="browser · webhook · api client" />
+						<span aria-hidden="true" className={css(flowArrowClass)}>
+							→
+						</span>
+						<FlowNode title="Cloudflare Worker" sub="src/server.ts — path dispatch" emphasis />
+					</div>
+					<div
+						className={css({
+							display: 'flex',
+							alignItems: 'flex-start',
+							flexWrap: 'wrap',
+							gap: '3',
+							paddingInlineStart: '4',
+						})}
+					>
+						<FlowNode
+							title="Pages — TanStack Start"
+							sub="file-based routes · SSR · server functions"
+						/>
+						<FlowNode
+							title="API boundary — Hono"
+							sub="/api/v1/* · /webhooks/* · /oauth/* · /integrations/*"
+						/>
+						<FlowNode title="Data — bindings" sub="D1 · R2 · Workers Static Assets" />
+					</div>
+				</Stack>
+			</div>
+		</FilmFramePlate>
 	);
 }
 
@@ -943,6 +1023,87 @@ function ChapterFlowDiagram({
 }
 
 /**
+ * The data chapter's connection map (Issue #1266 round-5, g05):
+ * storage is a RELATION, not a sequence — each row pairs the
+ * binding (or build output) on the left with the store it reaches
+ * on the right, and the item rows that justify the pair hang
+ * beneath it via `PositionItems`. The notes keep the ownership
+ * facts the item rows argue at length.
+ */
+function ChapterConnectionDiagram({
+	connections,
+	notes,
+	timecodeSeed,
+	byId,
+}: {
+	connections: readonly {
+		source: string;
+		sourceSub: string;
+		target: string;
+		targetSub: string;
+		emphasis?: boolean;
+		refs?: readonly string[];
+	}[];
+	notes: readonly { title: string; sub: string }[];
+	timecodeSeed: number;
+	byId: ReadonlyMap<string, StackItemView>;
+}) {
+	return (
+		<FilmFramePlate timecodeSeed={timecodeSeed} className={css({ marginBlock: '8', padding: '6' })}>
+			<div>
+				<Stack gap="6">
+					<ul
+						className={cx(
+							listResetClassName,
+							css({
+								display: 'flex',
+								flexDirection: 'column',
+								gap: '4',
+								margin: '0',
+								padding: '0',
+							}),
+						)}
+					>
+						{connections.map((connection) => (
+							<li
+								key={`${connection.source}-${connection.target}`}
+								className={css({
+									display: 'flex',
+									flexDirection: 'column',
+									gap: '2',
+									minWidth: '0',
+								})}
+							>
+								<span
+									className={css({
+										display: 'flex',
+										alignItems: 'center',
+										flexWrap: 'wrap',
+										gap: '3',
+									})}
+								>
+									<FlowNode title={connection.source} sub={connection.sourceSub} />
+									<span aria-hidden="true" className={css(flowArrowClass)}>
+										→
+									</span>
+									<FlowNode
+										title={connection.target}
+										sub={connection.targetSub}
+										emphasis={connection.emphasis === true}
+									/>
+								</span>
+								<PositionItems itemIds={connection.refs} byId={byId} />
+							</li>
+						))}
+					</ul>
+					<FlowNoteList branches={notes} />
+				</Stack>
+			</div>
+		</FilmFramePlate>
+	);
+}
+
+/**
  * The chapter's tool bench (Issue #1266 round-3, g05): a chapter
  * whose subject is a SET — not an ordered relation — leads with
  * its members as an unconnected field of `FlowNode`s inside the
@@ -1084,11 +1245,15 @@ const FLOW_BRANCHES: readonly { title: string; sub: string; refs?: readonly stri
 ];
 
 /**
- * The delivery chapter's pipeline (Issue #1266 round 2, g05): the
- * section's own description states the order — 変更が検証を通り、
- * build artifact になり、Workers Builds が ship する — so the
- * diagram draws exactly those three stages. Sub-lines name the
- * commands and the deploy authority the item rows own.
+ * The delivery chapter's pipeline (Issue #1266 round 2, g05;
+ * numerals added round 5): the section's own description states
+ * the order — 変更が検証を通り、build artifact になり、Workers
+ * Builds が ship する — so the diagram draws exactly those three
+ * stages AS A TIMELINE: the `01 / 02 / 03` ordinals make the
+ * sequence explicit at a glance, which is the protagonist the
+ * round-5 review asked the quality-gates chapter to lead with.
+ * Sub-lines name the commands and the deploy authority the item
+ * rows own.
  */
 const DELIVERY_STAGES: readonly {
 	title: string;
@@ -1097,16 +1262,16 @@ const DELIVERY_STAGES: readonly {
 	refs?: readonly string[];
 }[] = [
 	{
-		title: '検証 Verify',
+		title: '01 — 検証 Verify',
 		sub: 'validate:fast → :integration → :release',
 		refs: ['gate-fast', 'gate-integration', 'gate-release', 'github-actions-delivery'],
 	},
 	{
-		title: 'ビルド Build',
+		title: '02 — ビルド Build',
 		sub: 'pnpm run build → .cloudflare/output Build Output',
 	},
 	{
-		title: '配信 Ship',
+		title: '03 — 配信 Ship',
 		sub: 'Workers Builds · deploy:production:prepared',
 		emphasis: true,
 		refs: ['workers-builds', 'infisical'],
@@ -1178,34 +1343,41 @@ const INTEGRATION_NOTES: readonly { title: string; sub: string }[] = [
 ];
 
 /**
- * The data chapter's pipeline (Issue #1266 round-3, g05): the
- * section description itself states the shape — 「すべて Worker の
- * binding 宣言で構成されます」— so the diagram draws the one path
- * every stored byte takes: application code asks a binding, the
- * binding reaches the store that owns the data. The notes carry
- * the ownership facts the item rows spend prose on (schema
- * history in `migrations/`, the published-asset gate, HTML staying
- * with TanStack Start).
+ * The data chapter's connections (Issue #1266 round-5, g05):
+ * what reaches what. `source` is the binding or build output the
+ * application side holds; `target` is the store that owns the
+ * bytes. Every qualifier restates a fact the section's own items
+ * carry — nothing here invents a binding.
  */
-const DATA_STAGES: readonly {
-	title: string;
-	sub: string;
+const DATA_CONNECTIONS: readonly {
+	source: string;
+	sourceSub: string;
+	target: string;
+	targetSub: string;
 	emphasis?: boolean;
 	refs?: readonly string[];
 }[] = [
 	{
-		title: 'Application code',
-		sub: 'routes · server functions · Hono boundary',
+		source: 'env.DB',
+		sourceSub: 'D1 binding — declared in wrangler.jsonc',
+		target: 'D1',
+		targetSub: 'portfolio · reactions — migrations/ が schema を所有',
+		refs: ['cloudflare-d1'],
 	},
 	{
-		title: 'env binding',
-		sub: 'env.DB · env.MEDIA — declared in wrangler.jsonc',
+		source: 'env.MEDIA',
+		sourceSub: 'R2 binding — declared in wrangler.jsonc',
+		target: 'R2',
+		targetSub: '公開メディア blob — /media/<key> が公開判定を経て配信',
+		refs: ['cloudflare-r2'],
+	},
+	{
+		source: 'Vite output · public/**',
+		sourceSub: 'build artifact + committed assets',
+		target: 'Workers Static Assets',
+		targetSub: 'Worker の前段で配信 — HTML は TanStack Start が担う',
 		emphasis: true,
-	},
-	{
-		title: 'Stores',
-		sub: 'D1 · R2 · Workers Static Assets',
-		refs: ['cloudflare-d1', 'cloudflare-r2', 'static-assets'],
+		refs: ['static-assets'],
 	},
 ];
 

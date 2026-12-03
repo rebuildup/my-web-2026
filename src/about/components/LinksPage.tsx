@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { Container } from '../../editorial/primitives/Container';
 import { EditorialIndex } from '../../editorial/primitives/EditorialIndex';
@@ -15,7 +16,7 @@ import {
 	SPORTS_ESPORTS_PATH,
 } from '../../editorial/primitives/material-symbol-paths';
 import { focusRing } from '../../editorial/primitives/shared-styles';
-import { CueTag, LeaderCountdown, MarqueeWord } from '../../editorial/screening';
+import { CueTag, LeaderCountdown, MarqueeWord, SceneBreak } from '../../editorial/screening';
 import { ABOUT_LINK_GROUPS, type AboutLinkGroup } from '../links';
 
 /**
@@ -120,12 +121,31 @@ export function LinksPage({ groups }: LinksPageProps) {
 								{/* Issue #1266 round-3 (g03) — the external
 								    groups ARE the page's structure now: each
 								    group is one band — its heading holds the
-								    left rail, its link rows the right — and
-								    whitespace alone separates the bands, so
-								    destination-scanning dominates. */}
+								    left rail, its link rows the right. Round-5
+								    (g03) differentiates the bands themselves:
+								    heading size, inline start and the air
+								    above each group all differ, so the three
+								    entrances are findable before any label
+								    is read. */}
 								<Stack gap="0" className={css({ marginBlockStart: '8' })}>
-									{indexGroups.map((group) => (
-										<IndexGroupSection key={group.id} group={group} />
+									{indexGroups.map((group, groupIndex) => (
+										<Fragment key={group.id}>
+											{/* Issue #1266 design-fix round 5 (g03) —
+											    each group changeover is a scene
+											    turn: a band marks where one
+											    destination shelf ends and the
+											    next begins, so アカウント /
+											    開発 / ゲーム read as three
+											    programmes, not one ruled list. */}
+											{groupIndex > 0 ? (
+												<SceneBreak
+													scene={groupIndex + 2}
+													label={group.labelEn}
+													timecodeSeed={70 + groupIndex}
+												/>
+											) : null}
+											<IndexGroupSection group={group} index={groupIndex} />
+										</Fragment>
 									))}
 								</Stack>
 							</PageSection>
@@ -350,14 +370,30 @@ function EntranceGroup({ group }: { group: AboutLinkGroup }) {
  * One external group as a directory BAND (Issue #1266 round-3,
  * g03 review): the group's heading holds the left rail — icon,
  * bilingual label, link count — while the link rows take the right
- * and align into name / handle / domain columns. Whitespace above
- * and below each band is the only separator; no rules, no nested
- * cards. The h3 keeps the `links-group-<id>` anchor the hero's
- * group index links to; the section-level h2 above owns the page
- * outline.
+ * and align into name / handle / domain columns. The h3 keeps the
+ * `links-group-<id>` anchor the hero's group index links to; the
+ * section-level h2 above owns the page outline.
+ *
+ * Issue #1266 design-fix round 5 (g03) — the three destination
+ * shelves must not read as one ruled list. Each group gets its own
+ * scale on three axes the review named: heading SIZE (the first —
+ * accounts, the largest shelf — opens at display scale and the
+ * shelves step down), START position (a per-group inline offset on
+ * wide viewports staggers where each band's rail begins) and the
+ * air above it (padding rhythm differs per band, on top of the
+ * scene band that marks the changeover). Indexes past the table
+ * reuse the last entry, so a fourth group degrades to the quietest
+ * shelf rather than inventing a new size.
  */
-function IndexGroupSection({ group }: { group: AboutLinkGroup }) {
+const GROUP_BAND_STYLES = [
+	{ paddingBlock: '10', headingSize: 'xl', offset: '0' },
+	{ paddingBlock: '14', headingSize: 'lg', offset: '6' },
+	{ paddingBlock: '8', headingSize: 'md', offset: '12' },
+] as const;
+
+function IndexGroupSection({ group, index }: { group: AboutLinkGroup; index: number }) {
 	const icon = GROUP_ICONS[group.id] ?? FALLBACK_GROUP_ICON;
+	const band = GROUP_BAND_STYLES[Math.min(index, GROUP_BAND_STYLES.length - 1)];
 	return (
 		<div
 			id={`links-group-${group.id}`}
@@ -367,7 +403,10 @@ function IndexGroupSection({ group }: { group: AboutLinkGroup }) {
 				columnGap: '10',
 				rowGap: '4',
 				alignItems: 'start',
-				paddingBlock: '8',
+				paddingBlock: band.paddingBlock,
+				// The staggered inline start — zero on narrow viewports,
+				// where every band already begins at the same edge.
+				paddingInlineStart: { base: '0', lg: band.offset },
 				minWidth: '0',
 			})}
 		>
@@ -379,14 +418,14 @@ function IndexGroupSection({ group }: { group: AboutLinkGroup }) {
 						gap: '2',
 						margin: '0',
 						fontFamily: 'mono',
-						fontSize: 'sm',
+						fontSize: { base: 'md', lg: band.headingSize },
 						fontWeight: '500',
 						letterSpacing: '0.14em',
 						textTransform: 'uppercase',
-						color: 'text.muted',
+						color: index === 0 ? 'text.default' : 'text.muted',
 					})}
 				>
-					<MaterialSymbol d={icon} size={14} />
+					<MaterialSymbol d={icon} size={index === 0 ? 18 : 14} />
 					{group.label}
 					<span lang="en" className={css({ color: 'text.muted' })}>
 						{' '}

@@ -41,15 +41,21 @@ test.describe('/contact page composition', () => {
 		await expect(h1).toHaveCount(1);
 		await expect(h1).toHaveText('Contact');
 
-		// Two sections anchored by aria-labelledby.
+		// Three sections anchored by aria-labelledby.
 		//
 		// Scoped to the page subtree (Issue #664): root-layout chrome
 		// such as the GA4 consent panel is a named `<section>` too, and
 		// is not a section of this page.
+		//
+		// Design-fix round (Issue #1266): the correspondence guidance
+		// consolidated into the channels sheet and the 「依頼・訂正の
+		// 手紙」 postcard became the page's secondary guidance — a
+		// third, deliberate section.
 		const sections = page.locator(PAGE_CONTENT_SECTIONS);
-		await expect(sections).toHaveCount(2);
+		await expect(sections).toHaveCount(3);
 		await expect(sections.nth(0)).toHaveAttribute('aria-labelledby', 'contact-hero-title');
 		await expect(sections.nth(1)).toHaveAttribute('aria-labelledby', 'channels-heading');
+		await expect(sections.nth(2)).toHaveAttribute('aria-labelledby', 'contact-postcard-heading');
 
 		// Skip-to-content + main landmark.
 		await expect(page.locator('a[href="#main"]')).toHaveCount(1);

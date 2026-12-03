@@ -1,8 +1,15 @@
 import { css, cx } from '../../styled-system/css';
-import { FieldPaper, FigStamp, StampMark, Tape } from '../editorial/field-notes';
+import {
+	FieldPaper,
+	FigStamp,
+	MarginNote,
+	SpecimenSheet,
+	StampMark,
+	Tape,
+} from '../editorial/field-notes';
 import { Badge } from '../editorial/primitives/Badge';
 import { Cluster, Stack, listResetClassName } from '../editorial/primitives/Flow';
-import { Grid } from '../editorial/primitives/Grid';
+import { Grid, GridItem } from '../editorial/primitives/Grid';
 import { PageSection } from '../editorial/primitives/PageSection';
 import { Panel } from '../editorial/primitives/Panel';
 import { SectionHeading } from '../editorial/primitives/SectionHeading';
@@ -106,7 +113,6 @@ export function CommissionPage() {
 				<StatusSection />
 				<ServicesSection />
 				<ProcessSection />
-				<RequirementsSection />
 				<SoftwareSection />
 				<ContactSection />
 			</main>
@@ -210,97 +216,114 @@ function ServicesSection() {
 				title="依頼できる内容"
 				titleEn="What can be requested"
 			/>
-			<Grid columns={2} gap="10" className={css({ marginBlockStart: '10' })}>
-				{COMMISSION_SERVICE_GROUPS.map((group, groupIndex) => (
-					<FieldPaper
-						key={group.id}
-						className={css({
-							display: 'flex',
-							flexDirection: 'column',
-							gap: '4',
-							padding: { base: '5', md: '6' },
-						})}
-					>
-						<p
-							className={css({
-								margin: '0',
-								fontFamily: 'mono',
-								fontSize: 'xs',
-								letterSpacing: '0.1em',
-								color: 'text.muted',
-							})}
-						>
-							SVC.{String(groupIndex + 1).padStart(2, '0')}
-						</p>
-						<h3
-							className={css({
-								margin: '0',
-								fontFamily: 'heading',
-								fontSize: 'xl',
-								fontWeight: '700',
-								color: 'text.default',
-							})}
-						>
-							{group.title}
-							<span lang="en" className={css({ color: 'text.muted', fontSize: 'md' })}>
-								{' '}
-								/ {group.titleEn}
-							</span>
-						</h3>
-						<Stack
-							as="ul"
-							gap="4"
-							className={cx(listResetClassName, css({ marginBlockStart: '4' }))}
-						>
-							{group.services.map((service) => (
-								<li key={service.title}>
-									<div
-										className={css({
-											fontFamily: 'sans',
-											fontSize: 'md',
-											fontWeight: '600',
-											color: 'text.default',
-										})}
-									>
-										{service.title}
-									</div>
-									{service.description ? (
-										<p
+			{/* Design-fix round (Issue #1266): the two scope groups used
+			    to be two unrelated cards; they are now ONE comparison
+			    sheet — 開発 vs 映像 side by side on a single specimen
+			    so a requester reads the scope as a choice between two
+			    columns, not two separate lists. */}
+			<SpecimenSheet
+				eyebrow="SCOPE — WHAT CAN BE REQUESTED"
+				meta="2 tracks"
+				fig="PLATE.01"
+				tape="both"
+				className={css({ marginBlockStart: '8' })}
+			>
+				<Grid columns={2} gap={{ base: '6', md: '10' }}>
+					{COMMISSION_SERVICE_GROUPS.map((group, groupIndex) => (
+						<div key={group.id} className={css({ minWidth: '0' })}>
+							<p
+								className={css({
+									margin: '0',
+									fontFamily: 'mono',
+									fontSize: 'xs',
+									letterSpacing: '0.1em',
+									color: 'text.muted',
+								})}
+							>
+								SVC.{String(groupIndex + 1).padStart(2, '0')}
+							</p>
+							<h3
+								className={css({
+									margin: '0',
+									marginBlockStart: '2',
+									fontFamily: 'heading',
+									fontSize: 'xl',
+									fontWeight: '700',
+									color: 'text.default',
+								})}
+							>
+								{group.title}
+								<span lang="en" className={css({ color: 'text.muted', fontSize: 'md' })}>
+									{' '}
+									/ {group.titleEn}
+								</span>
+							</h3>
+							<Stack
+								as="ul"
+								gap="4"
+								className={cx(listResetClassName, css({ marginBlockStart: '4' }))}
+							>
+								{group.services.map((service) => (
+									<li key={service.title}>
+										<div
 											className={css({
-												margin: '0',
-												marginBlockStart: '1',
 												fontFamily: 'sans',
-												fontSize: 'sm',
-												color: 'text.muted',
+												fontSize: 'md',
+												fontWeight: '600',
+												color: 'text.default',
 											})}
 										>
-											{service.description}
-										</p>
-									) : null}
-									{service.items ? (
-										<Stack
-											as="ul"
-											gap="1"
-											className={cx(listResetClassName, css({ marginBlockStart: '2' }))}
-										>
-											{service.items.map((item) => (
-												<li key={item} className={css(noteSansSmBare)}>
-													{item}
-												</li>
-											))}
-										</Stack>
-									) : null}
-								</li>
-							))}
-						</Stack>
-					</FieldPaper>
-				))}
-			</Grid>
+											{service.title}
+										</div>
+										{service.description ? (
+											<p
+												className={css({
+													margin: '0',
+													marginBlockStart: '1',
+													fontFamily: 'sans',
+													fontSize: 'sm',
+													color: 'text.muted',
+												})}
+											>
+												{service.description}
+											</p>
+										) : null}
+										{service.items ? (
+											<Stack
+												as="ul"
+												gap="1"
+												className={cx(listResetClassName, css({ marginBlockStart: '2' }))}
+											>
+												{service.items.map((item) => (
+													<li key={item} className={css(noteSansSmBare)}>
+														{item}
+													</li>
+												))}
+											</Stack>
+										) : null}
+									</li>
+								))}
+							</Stack>
+						</div>
+					))}
+				</Grid>
+				<div className={css({ marginBlockStart: '6' })}>
+					<MarginNote flag="reference">
+						受付は休止中 — the scope above is the reference for when intake reopens
+					</MarginNote>
+				</div>
+			</SpecimenSheet>
 		</PageSection>
 	);
 }
 
 function ProcessSection() {
+	// Design-fix round (Issue #1266): the six steps used to be six
+	// identical boxes — no direction, and the estimate inputs sat
+	// three sections away from the 見積もり step that consumes them.
+	// The flow is now a directional route (numbered rail + a mono
+	// route strip that reads left-to-right) and the estimate-input
+	// sheet rides BESIDE the steps, aligned with the 見積もり beat.
 	return (
 		<PageSection labelledBy="commission-process-heading" separator>
 			<SectionHeading
@@ -314,113 +337,203 @@ function ProcessSection() {
 				title="依頼の流れ"
 				titleEn="How a request flows"
 			/>
-			<Stack
-				as="ol"
-				gap="4"
-				className={cx(listResetClassName, css({ marginBlockStart: '8', maxWidth: '720px' }))}
+			{/* The route strip — the whole flow at a glance, read
+			    left to right like a survey plan. */}
+			<p
+				className={css({
+					margin: '0',
+					marginBlockStart: '6',
+					fontFamily: 'mono',
+					fontSize: 'xs',
+					letterSpacing: '0.04em',
+					color: 'text.muted',
+					display: 'flex',
+					flexWrap: 'wrap',
+					alignItems: 'baseline',
+					gap: '1',
+				})}
 			>
-				{COMMISSION_STEPS.map((step) => (
-					<Panel
-						as="li"
+				{COMMISSION_STEPS.map((step, index) => (
+					<span
 						key={step.step}
-						variant="plain"
-						padding="4"
-						radius="md"
-						className={cx(hairlineBox, css({ display: 'flex', gap: '4' }))}
+						className={css({ display: 'inline-flex', alignItems: 'baseline', gap: '1' })}
 					>
-						<span
-							aria-hidden="true"
+						{index > 0 ? <span aria-hidden="true">→</span> : null}
+						<span className={css({ color: 'text.default' })}>{step.title}</span>
+					</span>
+				))}
+			</p>
+			<Grid template="12" gap="6" className={css({ marginBlockStart: '8' })}>
+				<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>
+					<ol className={cx(listResetClassName)}>
+						{COMMISSION_STEPS.map((step, index) => (
+							<ProcessStepRow
+								key={step.step}
+								step={step}
+								last={index === COMMISSION_STEPS.length - 1}
+							/>
+						))}
+					</ol>
+				</GridItem>
+				<GridItem span={{ base: 12, lg: 5 }} className={css({ minWidth: '0' })}>
+					{/* The estimate inputs ride beside the flow — the
+					    reader meets them at the 見積もり beat, not three
+					    sections later. */}
+					<FieldPaper
+						className={css({
+							display: 'flex',
+							flexDirection: 'column',
+							gap: '3',
+							padding: { base: '5', md: '6' },
+						})}
+					>
+						<Tape position="top-left" rotate={-6} width="56px" />
+						<p
 							className={css({
-								flexShrink: '0',
-								width: '8',
-								height: '8',
-								display: 'inline-flex',
-								alignItems: 'center',
-								justifyContent: 'center',
+								margin: '0',
 								fontFamily: 'mono',
-								fontSize: 'sm',
-								fontWeight: '700',
-								color: 'text.default',
-								borderWidth: '1px',
-								borderStyle: 'solid',
-								borderColor: 'border.subtle',
-								borderRadius: 'full',
+								fontSize: 'xs',
+								letterSpacing: '0.1em',
+								color: 'text.muted',
 							})}
 						>
-							{step.step}
-						</span>
-						<div>
-							<div
-								className={css({
-									fontFamily: 'sans',
-									fontSize: 'md',
-									fontWeight: '600',
-									color: 'text.default',
-								})}
-							>
-								{step.title}
-							</div>
-							<p
-								className={css({
-									margin: '0',
-									marginBlockStart: '1',
-									fontFamily: 'sans',
-									fontSize: 'sm',
-									color: 'text.muted',
-								})}
-							>
-								{step.description}
-							</p>
-						</div>
-					</Panel>
-				))}
-			</Stack>
+							ESTIMATE INPUTS — STEP 03
+						</p>
+						<h3
+							className={css({
+								margin: '0',
+								fontFamily: 'heading',
+								fontSize: 'lg',
+								fontWeight: '700',
+								color: 'text.default',
+							})}
+						>
+							見積もりに必要な情報
+						</h3>
+						<p lang="ja" className={css(bodySansMdReset)}>
+							受付再開後、依頼時に以下を伺います:
+						</p>
+						<Stack as="ul" gap="2" className={listResetClassName}>
+							{COMMISSION_REQUIREMENTS.map((item) => (
+								<li key={item} className={css(bodySansMdPlain)}>
+									{item}
+								</li>
+							))}
+						</Stack>
+						<p
+							lang="ja"
+							className={css({
+								margin: '0',
+								fontFamily: 'sans',
+								fontSize: 'sm',
+								color: 'text.muted',
+							})}
+						>
+							場合によっては、追加で音源やイラスト、曲名などを伺うことがあります。
+						</p>
+					</FieldPaper>
+				</GridItem>
+			</Grid>
 		</PageSection>
 	);
 }
 
-function RequirementsSection() {
+/**
+ * One beat of the request route — a numbered medallion on a
+ * connecting rail, so the six steps read as a path with a
+ * direction instead of six equal boxes.
+ */
+function ProcessStepRow({
+	step,
+	last,
+}: {
+	step: (typeof COMMISSION_STEPS)[number];
+	last: boolean;
+}) {
 	return (
-		<PageSection labelledBy="commission-requirements-heading" separator>
-			<SectionHeading
-				id="commission-requirements-heading"
-				eyebrow={
-					<span className={css({ display: 'inline-flex', alignItems: 'center', gap: '2' })}>
-						<FigStamp fig="FIG.03" />
-						03 — Requirements
-					</span>
-				}
-				title="見積もりに必要な情報"
-				titleEn="What an estimate needs"
-			/>
-			<div className={css({ position: 'relative', marginBlockStart: '6', maxWidth: '720px' })}>
-				<Tape position="top-left" rotate={-6} width="56px" />
-				<Panel variant="plain" padding="6" radius="md" className={cx(hairlineBox)}>
-					<p lang="ja" className={css(bodySansMdReset)}>
-						受付再開後、依頼時に以下を伺います:
-					</p>
-					<Stack as="ul" gap="2" className={cx(listResetClassName, css({ marginBlockStart: '4' }))}>
-						{COMMISSION_REQUIREMENTS.map((item) => (
-							<li key={item} className={css(bodySansMdPlain)}>
-								{item}
-							</li>
-						))}
-					</Stack>
-					<p
-						lang="ja"
+		<li
+			className={css({
+				display: 'grid',
+				gridTemplateColumns: 'auto minmax(0, 1fr)',
+				columnGap: '4',
+				paddingBlock: '3',
+			})}
+		>
+			{/* The rail: the numbered medallion with the survey line
+			    continuing to the next beat. */}
+			<div className={css({ display: 'flex', flexDirection: 'column', alignItems: 'center' })}>
+				<span
+					aria-hidden="true"
+					className={css({
+						flexShrink: '0',
+						width: '9',
+						height: '9',
+						display: 'inline-flex',
+						alignItems: 'center',
+						justifyContent: 'center',
+						fontFamily: 'mono',
+						fontSize: 'sm',
+						fontWeight: '700',
+						color: 'text.default',
+						backgroundColor: 'note.stock',
+						borderWidth: '1px',
+						borderStyle: 'solid',
+						borderColor: 'border.subtle',
+						borderRadius: 'full',
+					})}
+				>
+					{step.step}
+				</span>
+				{last ? null : (
+					<span
+						aria-hidden="true"
 						className={css({
-							margin: '0',
-							marginBlockStart: '4',
+							flex: '1',
+							width: '0',
+							borderInlineStartWidth: '1px',
+							borderInlineStartStyle: 'dashed',
+							borderInlineStartColor: 'border.subtle',
+							marginBlock: '1',
+						})}
+					/>
+				)}
+			</div>
+			<div className={css({ minWidth: '0', paddingBlockStart: '1' })}>
+				<div
+					className={css({
+						display: 'flex',
+						alignItems: 'baseline',
+						gap: '2',
+						flexWrap: 'wrap',
+					})}
+				>
+					<span
+						className={css({
 							fontFamily: 'sans',
-							fontSize: 'sm',
-							color: 'text.muted',
+							fontSize: 'md',
+							fontWeight: '600',
+							color: 'text.default',
 						})}
 					>
-						場合によっては、追加で音源やイラスト、曲名などを伺うことがあります。
-					</p>
-				</Panel>
+						{step.title}
+					</span>
+					{step.step === 3 ? (
+						<span className={css(noteMonoSm)}>— estimate inputs listed beside →</span>
+					) : null}
+				</div>
+				<p
+					className={css({
+						margin: '0',
+						marginBlockStart: '1',
+						fontFamily: 'sans',
+						fontSize: 'sm',
+						color: 'text.muted',
+					})}
+				>
+					{step.description}
+				</p>
 			</div>
-		</PageSection>
+		</li>
 	);
 }
 
@@ -431,8 +544,8 @@ function SoftwareSection() {
 				id="commission-software-heading"
 				eyebrow={
 					<span className={css({ display: 'inline-flex', alignItems: 'center', gap: '2' })}>
-						<FigStamp fig="FIG.04" />
-						04 — Software
+						<FigStamp fig="FIG.03" />
+						03 — Software
 					</span>
 				}
 				title="使用ソフトウェア"
@@ -481,8 +594,8 @@ function ContactSection() {
 				id="commission-contact-heading"
 				eyebrow={
 					<span className={css({ display: 'inline-flex', alignItems: 'center', gap: '2' })}>
-						<FigStamp fig="FIG.05" />
-						05 — Contact
+						<FigStamp fig="FIG.04" />
+						04 — Contact
 					</span>
 				}
 				title="連絡方法"

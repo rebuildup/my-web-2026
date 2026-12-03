@@ -68,39 +68,21 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 			    below. The entry states the CONTRACT (verified-only,
 			    purpose-labelled) and the count; the rows below are the
 			    content itself. */}
+			{/* Design-fix round (Issue #1266): the usable channel is the
+			    protagonist — the aside lists each channel's NAME and
+			    LINK in the first view, and the hero lede shrinks to the
+			    one-line contract. The explanatory prose, the margin
+			    note and the outbound pointers all consolidate into the
+			    correspondence sheet below; the postcard stays as the
+			    secondary guidance underneath it. */}
 			<PageHero
 				labelledBy="contact-hero-title"
 				eyebrow="FIELD LOG — CH.00 · /contact"
 				title="Contact"
-				description={`現在 re-verified な連絡手段は ${channels.length} 件です。各 channel は用途別にラベル付けし、最終確認から時間が経過したものには要再検証の注記を付けています。掲載されていない手段(メール直送・フォームなど)は現在公開していません。`}
+				description="現在 re-verified な連絡手段だけを、用途別のラベル付きで掲載しています。"
 				asideLabel="CH.01 — Channels"
 				aside={<ChannelAside channels={channels} empty={empty} />}
-			>
-				<p
-					lang="ja"
-					className={css({
-						margin: '0',
-						marginBlockStart: '3',
-						fontFamily: 'sans',
-						fontSize: 'md',
-						lineHeight: '1.6',
-						color: 'text.muted',
-						maxWidth: '640px',
-					})}
-				>
-					連絡は掲載 channel のリンク先(GitHub の Issue / Discussion
-					など)から行います。制作依頼の受付状況は
-					<TextLink href="/commission">/commission</TextLink>
-					を、公開アカウントの一覧は
-					<TextLink href="/links">/links</TextLink>
-					を参照してください。
-				</p>
-				{/* Issue #1266 v2 — the field-notes margin note: the
-				    page's own pencil annotation, not a second lede. */}
-				<p className={css({ margin: '0', marginBlockStart: '4' })}>
-					<MarginNote flag="reference">検証済みの channel のみ — verified only</MarginNote>
-				</p>
-			</PageHero>
+			/>
 			<main id="main">
 				<PageSection labelledBy="channels-heading">
 					<SectionHeading
@@ -126,6 +108,44 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 								tape="both"
 							>
 								<ChannelList channels={channels} />
+								{/* Design-fix round (Issue #1266): the
+								    correspondence sheet now carries its own
+								    guidance — the hero's intro paragraph,
+								    margin note and outbound pointers live
+								    here as one composition instead of
+								    scattering across hero / aside / card. */}
+								<div
+									className={css({
+										marginBlockStart: '6',
+										paddingBlockStart: '4',
+										borderBlockStartWidth: '1px',
+										borderBlockStartStyle: 'dashed',
+										borderBlockStartColor: 'border.subtle',
+										display: 'flex',
+										flexDirection: 'column',
+										gap: '3',
+									})}
+								>
+									<MarginNote flag="reference">
+										検証済みの channel のみ — verified only。連絡は掲載 channel のリンク先(GitHub の
+										Issue / Discussion など)から行います。
+									</MarginNote>
+									<p
+										lang="ja"
+										className={css({
+											margin: '0',
+											fontFamily: 'sans',
+											fontSize: 'sm',
+											lineHeight: '1.7',
+											color: 'text.muted',
+											textWrap: 'pretty',
+										})}
+									>
+										制作依頼の受付状況は <TextLink href="/commission">/commission</TextLink>
+										、公開アカウントの一覧は <TextLink href="/links">/links</TextLink>
+										にまとめています。掲載 channel 以外の連絡手段は現在公開していません。
+									</p>
+								</div>
 							</SpecimenSheet>
 						</>
 					)}

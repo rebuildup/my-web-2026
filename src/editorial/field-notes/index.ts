@@ -30,6 +30,7 @@ export {
 } from './researcher';
 export {
 	ContourField,
+	MarginSketch,
 	MeasurementScale,
 	SpecimenSheet,
 	type SpecimenSheetProps,

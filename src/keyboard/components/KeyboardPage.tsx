@@ -268,12 +268,13 @@ const layerTabStyle = css({
 
 const diagramGridStyle = css({
 	display: 'grid',
-	// `minmax(0, 1fr)`, not `1fr`: a bare `1fr` track is sized by its
-	// items' min-content width, so the diagram's intrinsic width would
-	// widen the DOCUMENT at phone width instead of scrolling inside the
-	// diagram's own region. `e2e/keyboard.spec.ts` asserts that the
-	// document does not scroll horizontally at 390px.
-	gridTemplateColumns: { base: 'minmax(0, 1fr)', lg: 'minmax(0, 1fr) 21rem' },
+	// Design-fix round (Issue #1266): the two-column `lg` split
+	// (diagram + 21rem KeyDetail) left the diagram column narrower
+	// than the array's 710px floor, so the rightmost key column
+	// clipped inside the scroll region. The diagram now takes the
+	// full measure — every key visible at once — and KeyDetail
+	// stacks beneath it.
+	gridTemplateColumns: 'minmax(0, 1fr)',
 	gap: '5',
 	alignItems: 'start',
 });

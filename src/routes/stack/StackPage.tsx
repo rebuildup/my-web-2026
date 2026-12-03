@@ -6,8 +6,7 @@ import { Button } from '../../editorial/primitives/Button';
 import { Container } from '../../editorial/primitives/Container';
 import { Disclosure } from '../../editorial/primitives/Disclosure';
 import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
-import { Split } from '../../editorial/primitives/Grid';
-import { Grid, GridItem } from '../../editorial/primitives/Grid';
+import { Grid, GridItem, Split } from '../../editorial/primitives/Grid';
 import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
 import { PageSection } from '../../editorial/primitives/PageSection';
 import { SectionHeading } from '../../editorial/primitives/SectionHeading';
@@ -289,6 +288,40 @@ export function StackPage({ data }: { data: StackPageData }) {
 	);
 }
 
+/**
+ * Chapter-specific row compositions (design-fix round, Issue #1266).
+ * The uniform label-left/description-right `Split` repeated identically
+ * across all eight chapters; each chapter now gets the composition its
+ * content actually is:
+ *
+ *   - `data`        — the Worker→D1/R2/Static-Assets binding map leads
+ *                     the chapter (the relation IS the content), then
+ *                     the item rows keep the split layout;
+ *   - `runtime`,
+ *     `styling`,
+ *     `quality`,
+ *     `exploration` — ledger rows on alternating items: the name,
+ *                     kit number and version badge share one line and
+ *                     the prose runs full-width below, so the eye
+ *                     does not meet the same two-column wall eight
+ *                     times (DOM order stays name-first — the
+ *                     variation is layout, not reading order);
+ *   - `biome`       — split rows whose code samples break out to the
+ *                     full measure (the before/after comparison needs
+ *                     the width, not the half column);
+ *   - `delivery`,
+ *     `component-integration` — sequential pipelines (gate order /
+ *                     contract→component→preview→route), rendered as
+ *                     a numbered rail with a connecting survey line.
+ */
+const PIPELINE_SECTIONS: ReadonlySet<string> = new Set(['delivery', 'component-integration']);
+const MIRROR_SECTIONS: ReadonlySet<string> = new Set([
+	'runtime',
+	'styling',
+	'quality',
+	'exploration',
+]);
+
 function StackSectionBlock({
 	section,
 	index,
@@ -297,6 +330,7 @@ function StackSectionBlock({
 	index: number;
 }) {
 	const kit = `KIT.${String(index).padStart(2, '0')}`;
+	const pipeline = PIPELINE_SECTIONS.has(section.id);
 	return (
 		<FieldSection
 			labelledBy={`stack-section-${section.id}`}
@@ -313,6 +347,7 @@ function StackSectionBlock({
 			description={section.description}
 			fig={kit}
 		>
+			{section.id === 'data' ? <WorkerBindingMap /> : null}
 			{/* Issue #1266 wave 4 — each category is a kit envelope:
 			    the items mount on a `SpecimenSheet` with the category's
 			    own plate stamp, so the manifest reads as equipment
@@ -334,6 +369,9 @@ function StackSectionBlock({
 							key={item.id}
 							item={item}
 							kitIndex={`${kit}.${String(itemIndex + 1).padStart(2, '0')}`}
+							pipeline={pipeline}
+							ledger={!pipeline && MIRROR_SECTIONS.has(section.id) && itemIndex % 2 === 1}
+							last={itemIndex === section.items.length - 1}
 						/>
 					))}
 				</Stack>
@@ -342,136 +380,462 @@ function StackSectionBlock({
 	);
 }
 
-function StackItemRow({ item, kitIndex }: { item: StackItemView; kitIndex: string }) {
+/**
+ * WorkerBindingMap — the data chapter's relation diagram
+ * (design-fix round, Issue #1266). The chapter's three stores only
+ * make sense as BINDINGS OF the single Worker, so the diagram shows
+ * the hub and its spokes instead of leaving the reader to infer the
+ * relation from three neighbouring rows. Every spoke names the
+ * `wrangler.jsonc` binding it comes from; the item rows below keep
+ * the per-store detail.
+ */
+function WorkerBindingMap() {
 	return (
-		<Split as="li" rowGap="4" separated data-testid={`stack-item-${item.id}`}>
-			<div
+		<div
+			data-testid="stack-binding-map"
+			className={css({
+				marginBlockStart: '8',
+				padding: { base: '5', md: '6' },
+				backgroundColor: 'note.stock',
+				borderWidth: '1px',
+				borderStyle: 'solid',
+				borderColor: 'border.subtle',
+				borderRadius: 'sm',
+			})}
+		>
+			<p
 				className={css({
-					display: 'flex',
-					flexDirection: 'column',
-					gap: '2',
-					alignItems: 'flex-start',
-					minWidth: '0',
+					margin: '0',
+					marginBlockEnd: '4',
+					fontFamily: 'mono',
+					fontSize: 'xs',
+					letterSpacing: '0.1em',
+					textTransform: 'uppercase',
+					color: 'text.muted',
 				})}
 			>
-				{/* Issue #1266 wave 4 — the kit number: every component
-				    is a numbered piece of the manifest, stamped in the
-				    margin hand beside its name. */}
-				<span
-					className={css({
-						fontFamily: 'mono',
-						fontSize: 'xs',
-						letterSpacing: '0.1em',
-						color: 'text.muted',
-					})}
-				>
-					{kitIndex}
-				</span>
-				<h3
-					className={css({
-						margin: '0',
-						fontFamily: 'sans',
-						fontSize: 'lg',
-						fontWeight: '700',
-						color: 'text.default',
-					})}
-				>
-					{item.name}
-				</h3>
-				<VersionBadge version={item.version} />
-			</div>
-			<Stack gap="3" className={css({ minWidth: '0' })}>
-				<p
-					className={css({
-						margin: '0',
-						fontFamily: 'sans',
-						fontSize: 'md',
-						lineHeight: '1.7',
-						color: 'text.default',
-					})}
-				>
-					{item.responsibility}
-				</p>
-				{/* Issue #1320 — the 採用理由 is the page's decision
-				    content, not a footnote: it gets a mono eyebrow label
-				    and default-ink body copy instead of the muted note
-				    style, so the reason reads before the evidence
-				    links rather than after them. */}
-				<div className={css(vStackGap1)} data-testid={`stack-reason-${item.id}`}>
-					<span className={css(eyebrowMonoXs)}>採用理由</span>
-					<p className={css(bodySansSmLoose)}>{item.reason}</p>
-				</div>
-				{item.settings !== undefined && item.settings.length > 0 ? (
-					// Issue #1297 — the biome.json dump is reference data,
-					// not narrative: it collapses behind a Disclosure so
-					// the decision (採用理由 / before-after) reads first.
-					<div data-testid={`stack-settings-${item.id}`}>
-						<Disclosure summary="biome.json の設定値（リクエスト時にファイルから読み取り）">
-							<DataTable
-								caption="biome.json の設定値"
-								columns={BIOME_SETTINGS_COLUMNS}
-								rows={biomeSettingsRows(item.settings)}
-								compact
-							/>
-						</Disclosure>
-					</div>
-				) : null}
-				{item.samples !== undefined && item.samples.length > 0 ? (
-					<Stack
-						data-testid={`stack-samples-${item.id}`}
-						gap="4"
-						className={css({ minWidth: '0' })}
+				BINDING MAP — WRANGLER.JSONC
+			</p>
+			<Grid template="12" gap="4">
+				<GridItem span={{ base: 12, lg: 4 }} className={css({ minWidth: '0' })}>
+					<div
+						className={css({
+							height: '100%',
+							display: 'flex',
+							flexDirection: 'column',
+							justifyContent: 'center',
+							gap: '1',
+							padding: '4',
+							borderWidth: '1px',
+							borderStyle: 'solid',
+							borderColor: 'border.strong',
+							borderRadius: 'sm',
+							backgroundColor: 'bg.surface',
+						})}
 					>
-						{item.samples.map((sample) => (
-							<Stack key={sample.label} gap="2" className={css({ minWidth: '0' })}>
-								<CodeBlock label={sample.label} code={sample.code} language={sample.language} />
-								{sample.note !== undefined ? (
-									<p className={css(noteSansXsBody)}>{sample.note}</p>
-								) : null}
-							</Stack>
-						))}
-					</Stack>
-				) : null}
-				{item.checks !== undefined && item.checks.length > 0 ? (
-					<StackChecks checks={item.checks} itemId={item.id} />
-				) : null}
-				{item.caseStudy !== undefined ? (
-					// Issue #1297 — a stack item that a published project
-					// documents links INTO that case study, so the
-					// reference list connects to the narrative surface.
-					<p className={css({ margin: '0' })}>
-						<TextLink href={item.caseStudy.href}>
-							<span>{item.caseStudy.label}</span>
-							<span aria-hidden="true"> →</span>
-						</TextLink>
-					</p>
-				) : null}
-				{item.evidence.length > 0 ? (
-					<Cluster as="ul" aria-label="根拠 source" className={listResetClassName}>
-						{item.evidence.map((link) => (
-							<li key={link.href}>
-								<TextLink
-									href={link.href}
-									target="_blank"
-									rel="noopener noreferrer"
+						<span
+							className={css({
+								fontFamily: 'sans',
+								fontSize: 'lg',
+								fontWeight: '700',
+								color: 'text.default',
+							})}
+						>
+							Cloudflare Workers
+						</span>
+						<span className={css(noteMonoSm)}>単一 deployment — すべての binding の hub</span>
+					</div>
+				</GridItem>
+				<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
+					<Stack gap="3">
+						{[
+							{
+								binding: 'DB',
+								name: 'Cloudflare D1',
+								role: '構造化データ — portfolio / reactions の SQLite',
+							},
+							{
+								binding: 'MEDIA',
+								name: 'Cloudflare R2',
+								role: 'メディア blob — 公開画像の object storage',
+							},
+							{
+								binding: 'ASSETS',
+								name: 'Static Assets',
+								role: '静的配信 — Vite output と public/** を前段で配信',
+							},
+						].map((spoke) => (
+							<div
+								key={spoke.binding}
+								className={css({
+									display: 'flex',
+									alignItems: 'baseline',
+									gap: '3',
+									flexWrap: 'wrap',
+									paddingBlock: '2',
+								})}
+							>
+								<span
+									aria-hidden="true"
+									className={css({
+										fontFamily: 'mono',
+										fontSize: 'sm',
+										color: 'text.muted',
+									})}
+								>
+									→
+								</span>
+								<span
 									className={css({
 										fontFamily: 'mono',
 										fontSize: 'xs',
-										fontWeight: '600',
-										display: 'inline-flex',
-										alignItems: 'center',
-										minHeight: '6',
+										letterSpacing: '0.08em',
+										color: 'text.muted',
+										borderWidth: '1px',
+										borderStyle: 'solid',
+										borderColor: 'border.subtle',
+										borderRadius: '2px',
+										paddingInline: '1',
 									})}
 								>
-									<span>{link.label}</span>
-									<span aria-hidden="true">↗</span>
-								</TextLink>
-							</li>
+									{spoke.binding}
+								</span>
+								<span
+									className={css({
+										fontFamily: 'sans',
+										fontSize: 'md',
+										fontWeight: '600',
+										color: 'text.default',
+									})}
+								>
+									{spoke.name}
+								</span>
+								<span className={css({ ...noteMonoSm, flex: '1', minWidth: '12rem' })}>
+									{spoke.role}
+								</span>
+							</div>
 						))}
-					</Cluster>
-				) : null}
-			</Stack>
-		</Split>
+					</Stack>
+				</GridItem>
+			</Grid>
+		</div>
+	);
+}
+
+function StackItemRow({
+	item,
+	kitIndex,
+	pipeline = false,
+	ledger = false,
+	last = false,
+}: {
+	item: StackItemView;
+	kitIndex: string;
+	pipeline?: boolean;
+	ledger?: boolean;
+	last?: boolean;
+}) {
+	const labelColumn = (
+		<div
+			className={css({
+				display: 'flex',
+				flexDirection: 'column',
+				gap: '2',
+				alignItems: 'flex-start',
+				minWidth: '0',
+			})}
+		>
+			{/* Issue #1266 wave 4 — the kit number: every component
+			    is a numbered piece of the manifest, stamped in the
+			    margin hand beside its name. */}
+			<span
+				className={css({
+					fontFamily: 'mono',
+					fontSize: 'xs',
+					letterSpacing: '0.1em',
+					color: 'text.muted',
+				})}
+			>
+				{kitIndex}
+			</span>
+			<h3
+				className={css({
+					margin: '0',
+					fontFamily: 'sans',
+					fontSize: 'lg',
+					fontWeight: '700',
+					color: 'text.default',
+				})}
+			>
+				{item.name}
+			</h3>
+			<VersionBadge version={item.version} />
+			{item.versionNote !== undefined ? (
+				<span className={css({ ...noteMonoSm, maxWidth: '20rem' })}>{item.versionNote}</span>
+			) : null}
+		</div>
+	);
+
+	const bodyColumn = (
+		<Stack gap="3" className={css({ minWidth: '0' })}>
+			<p
+				className={css({
+					margin: '0',
+					fontFamily: 'sans',
+					fontSize: 'md',
+					lineHeight: '1.7',
+					color: 'text.default',
+				})}
+			>
+				{item.responsibility}
+			</p>
+			{/* Issue #1320 — the 採用理由 is the page's decision
+			    content, not a footnote: it gets a mono eyebrow label
+			    and default-ink body copy instead of the muted note
+			    style, so the reason reads before the evidence
+			    links rather than after them. */}
+			<div className={css(vStackGap1)} data-testid={`stack-reason-${item.id}`}>
+				<span className={css(eyebrowMonoXs)}>採用理由</span>
+				<p className={css(bodySansSmLoose)}>{item.reason}</p>
+			</div>
+			{item.settings !== undefined && item.settings.length > 0 ? (
+				// Issue #1297 — the biome.json dump is reference data,
+				// not narrative: it collapses behind a Disclosure so
+				// the decision (採用理由 / before-after) reads first.
+				<div data-testid={`stack-settings-${item.id}`}>
+					<Disclosure summary="biome.json の設定値（リクエスト時にファイルから読み取り）">
+						<DataTable
+							caption="biome.json の設定値"
+							columns={BIOME_SETTINGS_COLUMNS}
+							rows={biomeSettingsRows(item.settings)}
+							compact
+						/>
+					</Disclosure>
+				</div>
+			) : null}
+			{item.checks !== undefined && item.checks.length > 0 ? (
+				<StackChecks checks={item.checks} itemId={item.id} />
+			) : null}
+			{item.caseStudy !== undefined ? (
+				// Issue #1297 — a stack item that a published project
+				// documents links INTO that case study, so the
+				// reference list connects to the narrative surface.
+				<p className={css({ margin: '0' })}>
+					<TextLink href={item.caseStudy.href}>
+						<span>{item.caseStudy.label}</span>
+						<span aria-hidden="true"> →</span>
+					</TextLink>
+				</p>
+			) : null}
+			{item.evidence.length > 0 ? (
+				<Cluster as="ul" aria-label="根拠 source" className={listResetClassName}>
+					{item.evidence.map((link) => (
+						<li key={link.href}>
+							<TextLink
+								href={link.href}
+								target="_blank"
+								rel="noopener noreferrer"
+								className={css({
+									fontFamily: 'mono',
+									fontSize: 'xs',
+									fontWeight: '600',
+									display: 'inline-flex',
+									alignItems: 'center',
+									minHeight: '6',
+								})}
+							>
+								<span>{link.label}</span>
+								<span aria-hidden="true">↗</span>
+							</TextLink>
+						</li>
+					))}
+				</Cluster>
+			) : null}
+		</Stack>
+	);
+
+	// Design-fix round (Issue #1266): code samples leave the half
+	// column. They render BELOW the split at the section's full
+	// measure — the Biome before/after lines run past 200 columns
+	// and were unreadable inside the 8/12 content column. Each pair
+	// gets a transform arrow between the stages so the comparison
+	// reads as an operation, not two unrelated blocks.
+	const samplesBlock =
+		item.samples !== undefined && item.samples.length > 0 ? (
+			<div
+				data-testid={`stack-samples-${item.id}`}
+				className={css({
+					marginBlockStart: '4',
+					display: 'flex',
+					flexDirection: 'column',
+					gap: '3',
+					minWidth: '0',
+				})}
+			>
+				{item.samples.map((sample, sampleIndex) => (
+					<div key={sample.label} className={css({ minWidth: '0' })}>
+						{sampleIndex > 0 ? (
+							<p
+								aria-hidden="true"
+								className={css({
+									margin: '0',
+									fontFamily: 'mono',
+									fontSize: 'xs',
+									letterSpacing: '0.08em',
+									color: 'text.muted',
+								})}
+							>
+								↓ transform
+							</p>
+						) : null}
+						<Stack gap="2" className={css({ minWidth: '0' })}>
+							<CodeBlock label={sample.label} code={sample.code} language={sample.language} />
+							{sample.note !== undefined ? (
+								<p className={css(noteSansXsBody)}>{sample.note}</p>
+							) : null}
+						</Stack>
+					</div>
+				))}
+			</div>
+		) : null;
+
+	if (pipeline) {
+		// The sequential chapters read as a route: a numbered
+		// medallion on a dashed survey line, the same grammar the
+		// /commission flow uses.
+		return (
+			<li
+				data-testid={`stack-item-${item.id}`}
+				className={css({
+					display: 'grid',
+					gridTemplateColumns: 'auto minmax(0, 1fr)',
+					columnGap: '4',
+					paddingBlock: last ? '3' : '4',
+					borderBlockEndWidth: last ? '0' : '1px',
+					borderBlockEndStyle: 'solid',
+					borderBlockEndColor: 'border.subtle',
+				})}
+			>
+				<div className={css({ display: 'flex', flexDirection: 'column', alignItems: 'center' })}>
+					<span
+						aria-hidden="true"
+						className={css({
+							flexShrink: '0',
+							width: '9',
+							height: '9',
+							display: 'inline-flex',
+							alignItems: 'center',
+							justifyContent: 'center',
+							fontFamily: 'mono',
+							fontSize: 'xs',
+							fontWeight: '700',
+							color: 'text.default',
+							backgroundColor: 'note.stock',
+							borderWidth: '1px',
+							borderStyle: 'solid',
+							borderColor: 'border.subtle',
+							borderRadius: 'full',
+						})}
+					>
+						{kitIndex.split('.').pop()}
+					</span>
+					{last ? null : (
+						<span
+							aria-hidden="true"
+							className={css({
+								flex: '1',
+								width: '0',
+								borderInlineStartWidth: '1px',
+								borderInlineStartStyle: 'dashed',
+								borderInlineStartColor: 'border.subtle',
+								marginBlock: '1',
+							})}
+						/>
+					)}
+				</div>
+				<div className={css({ minWidth: '0', display: 'flex', flexDirection: 'column', gap: '3' })}>
+					{labelColumn}
+					{bodyColumn}
+					{samplesBlock}
+				</div>
+			</li>
+		);
+	}
+
+	if (ledger) {
+		// The ledger row: kit number · name · version badge on one
+		// baseline, then the prose columns full-width beneath. A
+		// different silhouette from the Split rows without changing
+		// the reading order.
+		return (
+			<li
+				data-testid={`stack-item-${item.id}`}
+				className={css({
+					paddingBlock: '5',
+					borderBlockStartWidth: '1px',
+					borderBlockStartStyle: 'solid',
+					borderBlockStartColor: 'border.subtle',
+					display: 'flex',
+					flexDirection: 'column',
+					gap: '3',
+				})}
+			>
+				<div
+					className={css({
+						display: 'flex',
+						alignItems: 'baseline',
+						gap: '3',
+						flexWrap: 'wrap',
+					})}
+				>
+					<span
+						className={css({
+							fontFamily: 'mono',
+							fontSize: 'xs',
+							letterSpacing: '0.1em',
+							color: 'text.muted',
+						})}
+					>
+						{kitIndex}
+					</span>
+					<h3
+						className={css({
+							margin: '0',
+							fontFamily: 'sans',
+							fontSize: 'lg',
+							fontWeight: '700',
+							color: 'text.default',
+						})}
+					>
+						{item.name}
+					</h3>
+					<VersionBadge version={item.version} />
+					{item.versionNote !== undefined ? (
+						<span className={css({ ...noteMonoSm, maxWidth: '24rem' })}>{item.versionNote}</span>
+					) : null}
+				</div>
+				{bodyColumn}
+				{samplesBlock}
+			</li>
+		);
+	}
+
+	return (
+		<li
+			data-testid={`stack-item-${item.id}`}
+			className={css({
+				paddingBlock: '6',
+				borderBlockStartWidth: '1px',
+				borderBlockStartStyle: 'solid',
+				borderBlockStartColor: 'border.subtle',
+			})}
+		>
+			<Split rowGap="4">
+				{labelColumn}
+				{bodyColumn}
+			</Split>
+			{samplesBlock}
+		</li>
 	);
 }
 

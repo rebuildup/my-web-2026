@@ -67,7 +67,14 @@ function ProjectsDotfilesRoute() {
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
 			<DotfilesIntroductionPage view={view} />
-			<ReactionsWidget data={reactions} />
+			{/* Design-fix round (Issue #1266): same margin fix as
+			    /tools — the widget aligns to the canonical measure
+			    instead of sitting flush on the viewport edge. */}
+			<div className={css({ paddingBlock: '8' })}>
+				<Container>
+					<ReactionsWidget data={reactions} />
+				</Container>
+			</div>
 			{/* Issue #1298 — same closing treatment as /contact and
 			    /tools: the privacy pointer is one muted line, not a
 			    padded legal band after the provenance section. */}

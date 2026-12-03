@@ -26,6 +26,7 @@ import {
 	sizeTitle,
 	spaceSection,
 } from '../../editorial/primitives/shared-styles';
+import { PortfolioMediaFigure } from '../../portfolio/components/PortfolioMedia';
 import type { PortfolioProject } from '../../portfolio/schema';
 import type { CareerEntry } from '../career';
 import type { SkillEntry } from '../skills';
@@ -147,7 +148,7 @@ export function AboutPage({ data, footerExtras }: AboutPageProps) {
 			<main id="about-main">
 				<IdentitySection identity={identity} />
 				<InterestsSection interests={interests} />
-				<SkillsSection skills={skills} />
+				<SkillsSection skills={skills} projects={experience} />
 				<ExperienceSection projects={experience} />
 				<CareerSection entries={careerHistory} />
 				<CurrentSection items={current} />
@@ -300,7 +301,13 @@ function InterestsSection({ interests }: { interests: AboutPageData['interests']
 /* Skills section                                                             */
 /* -------------------------------------------------------------------------- */
 
-function SkillsSection({ skills }: { skills: readonly SkillEntry[] }) {
+function SkillsSection({
+	skills,
+	projects,
+}: {
+	skills: readonly SkillEntry[];
+	projects: readonly PortfolioProject[];
+}) {
 	return (
 		<PageSection labelledBy="about-section-skills" separator>
 			<SectionHeading
@@ -310,9 +317,115 @@ function SkillsSection({ skills }: { skills: readonly SkillEntry[] }) {
 				description="制作記録で裏付けられた技術だけを掲載。習熟度の数値化はしません。"
 				variant="spread"
 			>
-				<SkillsList skills={skills} />
+				{/* Design-fix round (Issue #1266) — the chapter's
+				    protagonist is the WORK, not the inventory: the
+				    showcase plates each representative project as
+				    screen + role + the technologies it shipped
+				    with, and the context-grouped skill list below
+				    becomes the supporting density that proves the
+				    claims. */}
+				<Stack gap="6">
+					<WorksShowcase projects={projects} />
+					<SkillsList skills={skills} />
+				</Stack>
 			</SectionHeading>
 		</PageSection>
+	);
+}
+
+/**
+ * WorksShowcase — the skills chapter's visual lead (design-fix
+ * round, Issue #1266). Each card is one published work plate:
+ * the cover frame (the "screen"), the recorded role, and the
+ * `technologies` the project itself declares — so a reader sees
+ * WHICH work a technology belongs to before meeting the list.
+ * Projects without a published cover still render their text
+ * plate; the figure is simply absent rather than fabricated.
+ */
+function WorksShowcase({ projects }: { projects: readonly PortfolioProject[] }) {
+	if (projects.length === 0) return null;
+	return (
+		<Stack as="section" gap="4" aria-label="代表作 / Works behind the toolchain">
+			<span className={css(eyebrowMonoXs)}>代表作 / Works behind the toolchain</span>
+			<Grid columns={2} gap="6" equalRows>
+				{projects.map((project) => {
+					const cover = project.media.find((m) => m.isCover) ?? project.media[0] ?? null;
+					const type = project.facets[0]
+						? (FACET_LABEL[project.facets[0]] ?? project.facets[0])
+						: 'Project';
+					return (
+						<article
+							key={project.id}
+							className={css({
+								display: 'flex',
+								flexDirection: 'column',
+								gap: '3',
+								minWidth: '0',
+							})}
+						>
+							{cover !== null ? (
+								<PortfolioMediaFigure media={cover} loading="lazy" frameAspectRatio="16 / 9" />
+							) : null}
+							<header className={css(rowWrapGap3)}>
+								<span aria-hidden="true" className={css(eyebrowMonoXsLoose)}>
+									{type}
+								</span>
+								{project.periodLabel ? (
+									<span
+										className={css({
+											fontFamily: 'mono',
+											fontSize: 'xs',
+											letterSpacing: '0.04em',
+											color: 'text.muted',
+										})}
+									>
+										{project.periodLabel}
+									</span>
+								) : null}
+							</header>
+							<h3 className={cardTitleClassName}>
+								<a href={`/portfolio/${project.slug}`} className={cardTitleLinkClassName}>
+									{project.title}
+								</a>
+							</h3>
+							{project.role ? (
+								<p lang="ja" className={css(noteSansSm)}>
+									役割: {project.role}
+								</p>
+							) : null}
+							{project.technologies.length > 0 ? (
+								<Cluster
+									as="ul"
+									gap="2"
+									aria-label={`${project.title} の技術`}
+									className={cx(listResetClassName)}
+								>
+									{project.technologies.map((tech) => (
+										<li
+											key={tech}
+											className={css({
+												fontFamily: 'mono',
+												fontSize: 'xs',
+												letterSpacing: '0.04em',
+												color: 'text.muted',
+												borderWidth: '1px',
+												borderStyle: 'solid',
+												borderColor: 'border.subtle',
+												borderRadius: '2px',
+												paddingInline: '2',
+												paddingBlock: '1',
+											})}
+										>
+											{tech}
+										</li>
+									))}
+								</Cluster>
+							) : null}
+						</article>
+					);
+				})}
+			</Grid>
+		</Stack>
 	);
 }
 

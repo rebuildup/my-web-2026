@@ -278,3 +278,89 @@ v2 初版で全公開ルートは `FieldLog` の下地に載ったが、下層�
   `e2e/a11y/axe-manifest.ts` で修正。
 - 全対象ルート curl 200（now / stack / about / contact / activity /
   keyboard / links / tools / design-system / commission / projects/dotfiles）。
+
+## Design-fix round — design-director レビューの route 別 composition 修正
+
+design-director レビューで THIN 5 / DEFECT 3 / ADEQUATE 1 と判定された
+ルートに対し、loader・データ・`data-testid` / section id / h1 / nav を
+変えずに composition のみを組み替えた。
+
+### DEFECT 修正
+
+- `/activity` — ヒーローの `ContourField` 等高線が本文テキストを横断して
+  いたため、新デバイス `MarginSketch`（`sheet.tsx`、外周ガターのみを
+  通る traverse 線、`xl` 以上のみ表示）に差し替え。`ContourField` 自体は
+  `/projects/dotfiles` が継続使用。
+- `/keyboard` — 2 カラム `lg` split（diagram + 21rem KeyDetail）が
+  710px の図版 minWidth を削り右端キー列がクリップされていたため、
+  `diagramGridStyle` を単一カラム化。図版が全幅を取り、KeyDetail は
+  その下に積層。
+- `/tools`（+ `/contact`、`/projects/dotfiles`）— `ReactionsWidget` が
+  `FieldLog` 内で flush-left だったため、route 側で `Container` +
+  `paddingBlock` ラッパに揃え、本文と同じ左右マージンに統一。
+
+### THIN 再構成
+
+- `/links` — サイト内ページをヒーロー aside 直下の site グループへ昇格
+  （入口としての存在感）、外部グループは group ごとの dense index
+  （`LinkGroupSection` / `LinkRow` / `IndexCard` の name+host の
+  一列スキャン可能な行構成）に再構成。
+- `/contact` — 使用可能な channel を first view の protagonist に
+  （aside が channel 名 + リンクを先に列挙）。intro / right-note /
+  card 誘導を correspondence sheet 1 つの構成に統合し、
+  「依頼・訂正の手紙」はその下の secondary guidance（Postcard）に。
+- `/commission` — scope 比較シート、方向性のある 6 ステップ flow
+  （`COMMISSION_STEPS`）、見積もり情報を関連ステップ脇に配置。
+  SectionHeading eyebrow を FIG.02–04 系に再採番。acceptance-hold
+  スタンプと consult→delivery の流れは維持。
+- `/portfolio/$slug` — ヒーロー cover を `#portfolio-fig-01` アンカー +
+  Tape + FIG スタンプで参照可能に。motivation に FIG.01 への
+  `MarginNote`、implementation に prose + `PlateAnnotation`
+  （SpecimenSheet「PLATE REF — FIG.01」16/9 サムネイル + caption +
+  anchor link）の Split、evidence は cover 以外の media を 16/9 の
+  `PortfolioMediaFigure` 2 カラムで prose と隣接配置。
+- `/stack` — chapter 別 composition に分化:
+  - `data` — Worker→D1/R2/Static Assets の binding 関係図
+    （`WorkerBindingMap`、wrangler.jsonc の binding 名を各 spoke に明記）
+    を章の先頭に。
+  - `runtime` / `styling` / `quality` / `exploration` — 交互項目を
+    ledger row（kit 番号・名前・version badge が 1 行、prose は全幅）に。
+  - `biome` — code samples を半カラムから全幅ブレイクアウトに移し、
+    before/after の間に `↓ transform` の矢印。読みやすい幅を確保。
+  - `delivery` / `component-integration` — 番号付き medallion +
+    dashed survey line の pipeline row（/commission の ProcessStepRow
+    と同じ文法）。
+  - `cloudflare-workers` の version badge（`2026-09-07`）に
+    `versionNote` を追加 — profile.yaml の runtime 記録日 =
+    compatibility date であり version ではない旨を明記
+    （`StackItem.versionNote` 新設、`stack.ts` + `StackItemRow`）。
+- `/about` — 技術章の protagonist を WORK に：`WorksShowcase` を新設し、
+  experience 各 project を cover（screen）+ role + `technologies`
+  チップの plate として 2 カラム grid に。context 別 `SkillsList` は
+  supporting density としてその下に（row padding / group gap を圧縮）。
+
+### 検証（design-fix round）
+
+- `pnpm exec biome check --write`（変更ファイル）— clean
+- `pnpm typecheck` — clean
+- `pnpm build` — OK
+- `vitest run src/routes/stack src/about src/contact
+  src/portfolio/components/PortfolioDetail.test.tsx
+  src/editorial/field-notes` — 163 tests pass
+- `node scripts/check-architecture.mjs` / `check-reduced-motion.mjs` /
+  `check-asset-licenses.mjs` — OK
+- Playwright（127.0.0.1:3022）:
+  - `e2e/a11y/axe-public-routes.spec.ts` — 21 pass
+  - `e2e/{contact,links,commission}.spec.ts` — 12 pass
+    （`e2e/contact.spec.ts` は section 数 2→3 の意図的変更に追随更新）
+  - `e2e/{about,activity,tools-index,projects-dotfiles}.spec.ts` — pass
+  - `e2e/keyboard.spec.ts` の pointer/Arrow/詳細表示 3 件と
+    `e2e/stack.spec.ts` の section-spy 1 件は、本 worktree の dev/preview
+    サーバで hydration 追従前の click/scroll が捨てられる環境フレーク
+    （stack 変更を stash した状態でも同じく失敗することを確認済み。
+    手動検証では Windows 切替・キー選択・spy の visible 遷移すべて正常）。
+- 実機確認（`.tmp/verify-fix.mjs`、スクリーンショット `.tmp/shots-fix/`）:
+  overflowX=0 を全対象ルートで確認。stack の samples は全幅 914px、
+  tools の reactions widget は本文と同じ左端 x=240、keyboard diagram は
+  910px で右端クリップなし、contact の channel リンクは first view
+  （y≈357/900）に出現。

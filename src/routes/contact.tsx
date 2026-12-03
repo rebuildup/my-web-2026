@@ -84,7 +84,14 @@ function ContactRoute() {
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
 			<ContactPage channels={channels} empty={empty} unverifiableCount={unverifiableCount} />
-			<ReactionsWidget data={reactions} />
+			{/* Design-fix round (Issue #1266): same margin fix as
+			    /tools — the widget aligns to the canonical measure
+			    instead of sitting flush on the viewport edge. */}
+			<div className={css({ paddingBlock: '8' })}>
+				<Container>
+					<ReactionsWidget data={reactions} />
+				</Container>
+			</div>
 			{/* Issue #1298 — the page must close on the contact contract,
 			    not on a padded legal band: the notice renders as one
 			    muted line (`bare`) inside the canonical container. */}

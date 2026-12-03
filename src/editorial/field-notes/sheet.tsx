@@ -284,6 +284,75 @@ export function ContourField({ className }: { className?: string }) {
 }
 
 /**
+ * MarginSketch — the surveyor's traverse line, routed through the
+ * page MARGINS only (design-fix round, Issue #1266).
+ *
+ * `ContourField` draws its rings across the whole sheet, which on
+ * `/activity` put a thin curve through the lede and the
+ * 「記録の要約」 panel. This device keeps the same hand-drawn
+ * pencil character but confines every mark to the outer gutters:
+ * the line enters at the top-left margin, drops the left gutter,
+ * crosses the foot margin and climbs the right gutter — the same
+ * path a traverse survey takes around a plot, never across it.
+ *
+ * `preserveAspectRatio="none"` keeps the bands proportional to the
+ * viewport: the drawn gutters stay inside ~4 % of each edge, which
+ * at `xl` and up is always outside the centred measure (the same
+ * clearance contract `Spine` keeps). Below `xl` the page margins are
+ * too narrow to hold the line without touching content, so the
+ * sketch is not rendered — the page reads as a clean sheet.
+ *
+ * Decorative only: `aria-hidden`, `pointer-events: none`, muted ink
+ * at partial strength. `vector-effect: non-scaling-stroke` keeps
+ * the stroke a constant 1.5 px under the non-uniform scale.
+ */
+export function MarginSketch({ className }: { className?: string }) {
+	return (
+		<svg
+			aria-hidden="true"
+			viewBox="0 0 1440 900"
+			preserveAspectRatio="none"
+			className={cx(
+				css({
+					position: 'absolute',
+					inset: '0',
+					width: '100%',
+					height: '100%',
+					pointerEvents: 'none',
+					color: 'text.muted',
+					opacity: '0.55',
+					display: { base: 'none', xl: 'block' },
+				}),
+				className,
+			)}
+		>
+			<g
+				fill="none"
+				stroke="currentColor"
+				strokeWidth="1.5"
+				strokeLinecap="round"
+				strokeLinejoin="round"
+				vectorEffect="non-scaling-stroke"
+			>
+				{/* The traverse: down the left gutter, across the foot,
+				    up the right gutter. */}
+				<path d="M40 -10 C 30 160, 60 320, 44 480 C 32 620, 58 760, 46 910" />
+				<path d="M46 880 C 300 868, 700 892, 1080 872 C 1240 862, 1360 880, 1400 868" />
+				<path d="M1400 868 C 1412 700, 1388 540, 1404 380 C 1416 240, 1390 100, 1402 -10" />
+				{/* Survey ticks — the little crosses a chainman drops
+				    along the line. */}
+				<path d="M30 200 l 20 0 M40 200 l 0 20" />
+				<path d="M52 560 l 20 0 M62 560 l 0 20" />
+				<path d="M1370 300 l 20 0 M1380 300 l 0 20" />
+				<path d="M1392 640 l 20 0 M1402 640 l 0 20" />
+				{/* Closing witness mark at the foot centre. */}
+				<path d="M716 886 l 8 8 M724 886 l -8 8" />
+			</g>
+		</svg>
+	);
+}
+
+/**
  * MeasurementScale — the ruler a surveyor lays along a plate:
  * minor ticks every station, major ticks with numbers. Decorative
  * (`aria-hidden`); `preserveAspectRatio="none"` lets it stretch to

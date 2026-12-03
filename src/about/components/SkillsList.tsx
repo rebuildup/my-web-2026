@@ -66,7 +66,11 @@ const itemStyle = css({
 	display: 'flex',
 	flexDirection: 'column',
 	gap: '2',
-	paddingBlock: '4',
+	// Design-fix round (Issue #1266) — the list is now the chapter's
+	// supporting density under the works showcase, so the rows run
+	// tighter: the evidence claim stays, the air between entries
+	// does not.
+	paddingBlock: '3',
 	borderBlockStartWidth: '1px',
 	borderBlockStartColor: 'border.subtle',
 	borderBlockStartStyle: 'solid',
@@ -131,7 +135,7 @@ function SkillItem({ skill }: { skill: SkillEntry }) {
 function ContextGroup({ bucket }: { bucket: ReturnType<typeof groupSkillsByContext>[number] }) {
 	const { context, skills } = bucket;
 	return (
-		<Stack as="section" gap="3" aria-label={context.label}>
+		<Stack as="section" gap="2" aria-label={context.label}>
 			<Stack gap="1">
 				<h3 className={groupLabelStyle}>
 					{context.href ? (
@@ -168,7 +172,7 @@ export function SkillsList({ skills }: SkillsListProps) {
 		);
 	}
 	return (
-		<Stack gap="10">
+		<Stack gap="6">
 			{groups.map((bucket) => (
 				<ContextGroup key={bucket.context.id} bucket={bucket} />
 			))}

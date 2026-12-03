@@ -1,6 +1,6 @@
 import { css } from '../../../styled-system/css';
 import type { ActivityPageModel } from '../../activity/contract';
-import { ContourField, FieldSection, SpecimenSheet, StampMark } from '../../editorial/field-notes';
+import { FieldSection, MarginSketch, SpecimenSheet, StampMark } from '../../editorial/field-notes';
 import { Button } from '../../editorial/primitives/Button';
 import { Container } from '../../editorial/primitives/Container';
 import { Grid, GridItem } from '../../editorial/primitives/Grid';
@@ -59,11 +59,14 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 			<PageSection rhythm="hero" hero="statement" labelledBy="activity-hero-title">
 				<Container>
 					{/* Issue #1266 wave 4 — the expedition journal's first
-					    view: contour lines survey the hero ground, the
-					    highlight band mounts on a taped specimen sheet,
-					    and the entry stamp names the page's chapter. */}
+					    view. Design-fix round (Issue #1266): the contour
+					    rings used to cross the lede and the highlights
+					    panel; `MarginSketch` reroutes the same surveyor's
+					    traverse through the page margins only. The
+					    highlight band still mounts on a taped specimen
+					    sheet, and the entry stamp names the chapter. */}
 					<div className={css({ position: 'relative' })}>
-						<ContourField />
+						<MarginSketch />
 						<Grid template="12" gap="6" columnGap={{ base: '4', lg: '6' }}>
 							<GridItem span={{ base: 12, lg: 4 }} className={css({ minWidth: '0' })}>
 								{/* The rail eyebrow reuses the shared mono base

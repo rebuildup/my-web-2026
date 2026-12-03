@@ -1,5 +1,5 @@
 import { css } from '../../../styled-system/css';
-import { FigStamp, MarginNote, Tape } from '../../editorial/field-notes';
+import { FigStamp, MarginNote, SpecimenSheet, Tape } from '../../editorial/field-notes';
 import { Badge } from '../../editorial/primitives/Badge';
 import { Container } from '../../editorial/primitives/Container';
 import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
@@ -19,7 +19,7 @@ import {
 	vStackGap6,
 } from '../../editorial/primitives/shared-styles';
 import { isFacetDerivedRole } from '../kind-labels';
-import type { PortfolioAdjacent, PortfolioProject } from '../schema';
+import type { PortfolioAdjacent, PortfolioMedia, PortfolioProject } from '../schema';
 import { selectPortfolioVideo } from '../video-facade';
 import { FACET_LABEL, LINK_LABEL } from '../vocabulary';
 import { PortfolioMarkdown } from './Markdown';
@@ -289,7 +289,10 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 											// Issue #1266 (proposal K) — the cover is the
 											// sheet's mounted print: tape on the corner,
 											// the FIG stamp pinned to the mat's foot.
-											<div className={css({ position: 'relative' })}>
+											// Design-fix round: the plate carries an
+											// anchor so the body sections can point
+											// back at the exact screen they describe.
+											<div id="portfolio-fig-01" className={css({ position: 'relative' })}>
 												<Tape position="top-left" rotate={-6} width="72px" />
 												<PortfolioMediaFigure media={cover} loading="eager" />
 												<span
@@ -359,6 +362,19 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 					{SECTION_DEFINITIONS.map((section) => {
 						const body = project[section.field];
 						if (!body || body.trim() === '') return null;
+						// Design-fix round (Issue #1266): the 動機→実装→成果
+						// flow stops being six identical text bands. The
+						// motivation section names the plate it argues
+						// toward; implementation pairs its prose with a
+						// plate-reference annotation (thumbnail + caption
+						// + anchor back to FIG.01); evidence mounts the
+						// remaining media beside its prose so figure,
+						// annotation and the links section that follows
+						// sit adjacently.
+						const isMotivation = section.id === 'motivation';
+						const isImplementation = section.id === 'implementation';
+						const isEvidence = section.id === 'evidence';
+						const extraMedia = isEvidence ? project.media.filter((media) => !media.isCover) : [];
 						return (
 							<PageSection
 								key={section.id}
@@ -377,7 +393,45 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 									eyebrow={figEyebrow(`FIG.${section.eyebrow}`, section.eyebrow)}
 									title={section.title}
 								/>
-								<PortfolioMarkdown source={body} />
+								{isMotivation ? (
+									<p className={css({ margin: '0', marginBlockEnd: '6' })}>
+										<MarginNote flag="reference">
+											この動機が形になった画面は FIG.01 — the plate pinned to the hero
+										</MarginNote>
+									</p>
+								) : null}
+								{isImplementation && cover !== null ? (
+									<Split gap="6">
+										<div className={css({ minWidth: '0' })}>
+											<PortfolioMarkdown source={body} />
+										</div>
+										<PlateAnnotation
+											media={cover}
+											note="実装の記述が対応する画面 — the decisions this section records are visible on the plate"
+										/>
+									</Split>
+								) : (
+									<PortfolioMarkdown source={body} />
+								)}
+								{isEvidence && extraMedia.length > 0 ? (
+									<Stack gap="6" className={css({ marginBlockStart: '8' })}>
+										<p className={css({ margin: '0' })}>
+											<MarginNote flag="done">
+												成果の記録 — the evidence plates below and the project links that follow are
+												the receipts for this section
+											</MarginNote>
+										</p>
+										<Grid columns={2} gap="4">
+											{extraMedia.map((media) => (
+												<PortfolioMediaFigure
+													key={media.id}
+													media={media}
+													frameAspectRatio="16 / 9"
+												/>
+											))}
+										</Grid>
+									</Stack>
+								) : null}
 							</PageSection>
 						);
 					})}
@@ -576,5 +630,46 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 				</article>
 			</main>
 		</>
+	);
+}
+
+/**
+ * PlateAnnotation — the margin note a case study pins beside the
+ * implementation prose (design-fix round, Issue #1266). It re-mounts
+ * the hero plate as a small reference print — thumbnail, caption,
+ * the FIG stamp — so the reader can check WHICH on-screen decisions
+ * the section's sentences describe without scrolling back to the
+ * hero, and the anchor link jumps straight to `#portfolio-fig-01`.
+ */
+function PlateAnnotation({ media, note }: { media: PortfolioMedia; note: string }) {
+	return (
+		<SpecimenSheet
+			eyebrow="PLATE REF — FIG.01"
+			meta="hero plate"
+			fig="REF.01"
+			tape="top-left"
+			rotate={0.5}
+		>
+			<PortfolioMediaFigure media={media} frameAspectRatio="16 / 9" />
+			<p className={css({ margin: '0' })}>
+				<MarginNote flag="reference">{note}</MarginNote>
+			</p>
+			<p className={css({ margin: '0' })}>
+				<a
+					href="#portfolio-fig-01"
+					className={css({
+						fontFamily: 'mono',
+						fontSize: 'sm',
+						color: 'text.accent',
+						textDecoration: 'underline',
+						textUnderlineOffset: '0.18em',
+						textDecorationThickness: '1px',
+						_focusVisible: focusRing,
+					})}
+				>
+					FIG.01 を見る ↑
+				</a>
+			</p>
+		</SpecimenSheet>
 	);
 }

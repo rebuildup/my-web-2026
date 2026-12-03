@@ -1,4 +1,4 @@
-import { css } from '../../styled-system/css';
+import { css, cx } from '../../styled-system/css';
 import { Badge } from '../editorial/primitives/Badge';
 import { Button } from '../editorial/primitives/Button';
 import { Container } from '../editorial/primitives/Container';
@@ -318,65 +318,96 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 				    boundary section above carries the "so what", and the
 				    upstream README excerpt is now ONE collapsed
 				    disclosure instead of five full sections of mirror
-				    text. The full text stays one click away. */}
+				    text. The full text stays one click away.
+				    Issue #1266 round-5 — the excerpt and the related
+				    repositories are ONE source-materials column now:
+				    both are "上流が記録した資料", so they share a single
+				    資料欄 (README excerpt wide, related repos as the
+				    narrow ledger beside it) instead of two page sections
+				    that repeated the same upstream facts. */}
 				{snapshot ? (
 					<PageSection separator labelledBy="dotfiles-readme-heading" name="prose">
 						<SectionHeading
 							id="dotfiles-readme-heading"
-							eyebrow="02 — README"
-							title="上流 README の抜粋"
-							description="公開 README から allowlist 抽出した全文です。通常は閉じたままにし、必要なときだけ開きます。"
+							eyebrow="02 — Source materials"
+							title="上流資料"
+							description="公開 README から allowlist 抽出した抜粋と、上流が名指しする関連リポジトリを、一つの資料欄にまとめています。README の全文は通常閉じたままにし、必要なときだけ開きます。"
 						/>
-						<Disclosure
-							summary={`README の全 ${snapshot.introduction.sections.length} セクションを表示`}
-							className={css({ marginBlockStart: '6' })}
-						>
-							{snapshot.introduction.sections.map((section, index) => (
-								<ReadmeExcerpt key={section.id} section={section} index={index} />
-							))}
-						</Disclosure>
-					</PageSection>
-				) : null}
-
-				{snapshot && snapshot.introduction.relatedRepositories.length > 0 ? (
-					<PageSection labelledBy="dotfiles-related-heading">
-						<SectionHeading
-							id="dotfiles-related-heading"
-							eyebrow="03 — Related"
-							title="関連リポジトリ"
-							description="上流 README が名指ししている、役割の異なるリポジトリです。"
-						/>
-						<Stack as="ul" gap="4" className={listResetClassName}>
-							{snapshot.introduction.relatedRepositories.map((repo) => (
-								<li
-									key={repo.url}
-									className={css({
-										paddingBlock: '4',
-										borderBlockStartWidth: '1px',
-										borderBlockStartStyle: 'solid',
-										borderBlockStartColor: 'border.subtle',
-									})}
+						<Grid template="12" gap="6" columnGap={{ base: '4', lg: '10' }}>
+							<GridItem
+								span={{
+									base: 12,
+									lg: snapshot.introduction.relatedRepositories.length > 0 ? 7 : 12,
+								}}
+								className={css({ minWidth: '0' })}
+							>
+								<Disclosure
+									summary={`README の全 ${snapshot.introduction.sections.length} セクションを表示`}
+									className={css({ marginBlockStart: '6' })}
 								>
-									<TextLink
-										href={repo.url}
-										target="_blank"
-										rel="noopener noreferrer"
+									{snapshot.introduction.sections.map((section, index) => (
+										<ReadmeExcerpt key={section.id} section={section} index={index} />
+									))}
+								</Disclosure>
+							</GridItem>
+							{snapshot.introduction.relatedRepositories.length > 0 ? (
+								<GridItem span={{ base: 12, lg: 5 }} className={css({ minWidth: '0' })}>
+									{/* The related-repo ledger keeps its anchor id —
+									    it is now an h3 inside the merged 資料欄,
+									    not a second page section. */}
+									<h3
+										id="dotfiles-related-heading"
 										className={css({
-											fontFamily: 'mono',
-											fontSize: 'md',
-											fontWeight: '600',
+											margin: '0',
+											fontFamily: 'heading',
+											fontSize: 'xl',
+											fontWeight: '700',
+											color: 'text.default',
 										})}
 									>
-										{repo.label}
-									</TextLink>
+										関連リポジトリ
+									</h3>
 									<p className={sourceNoteClassName} style={{ marginBlockStart: '4px' }}>
-										{repo.repo === 'pc-setup'
-											? 'OS とパッケージの provisioning。dotfiles が前提とするマシン状態を作ります。'
-											: '上流 README が参照する関連リポジトリです。'}
+										上流 README が名指ししている、役割の異なるリポジトリです。
 									</p>
-								</li>
-							))}
-						</Stack>
+									<Stack
+										as="ul"
+										gap="4"
+										className={cx(listResetClassName, css({ marginBlockStart: '6' }))}
+									>
+										{snapshot.introduction.relatedRepositories.map((repo) => (
+											<li
+												key={repo.url}
+												className={css({
+													paddingBlock: '4',
+													borderBlockStartWidth: '1px',
+													borderBlockStartStyle: 'solid',
+													borderBlockStartColor: 'border.subtle',
+												})}
+											>
+												<TextLink
+													href={repo.url}
+													target="_blank"
+													rel="noopener noreferrer"
+													className={css({
+														fontFamily: 'mono',
+														fontSize: 'md',
+														fontWeight: '600',
+													})}
+												>
+													{repo.label}
+												</TextLink>
+												<p className={sourceNoteClassName} style={{ marginBlockStart: '4px' }}>
+													{repo.repo === 'pc-setup'
+														? 'OS とパッケージの provisioning。dotfiles が前提とするマシン状態を作ります。'
+														: '上流 README が参照する関連リポジトリです。'}
+												</p>
+											</li>
+										))}
+									</Stack>
+								</GridItem>
+							) : null}
+						</Grid>
 					</PageSection>
 				) : null}
 
@@ -498,6 +529,19 @@ function BoundarySection({
 				<TextLink href={snapshot.source.readmeUrl} target="_blank" rel="noopener noreferrer">
 					README.md @ {snapshot.source.commitSha.slice(0, 7)}
 				</TextLink>
+			</p>
+			{/* Issue #1266 round-5 — the comparison cards above state a
+			    jurisdiction split; this line is the VERIFIABLE path the
+			    review asked for: the boundary claims are checkable
+			    against the upstream README excerpt and the related
+			    repositories in the 資料欄 below, and every displayed
+			    value traces to the commit-pinned provenance record at
+			    the page's end. In-page anchors only — no new facts. */}
+			<p className={sourceNoteClassName} style={{ marginBlockStart: '8px' }}>
+				管轄の違いの一次情報は上流資料で確かめられます —{' '}
+				<TextLink href="#dotfiles-readme-heading">上流資料（README 抜粋と関連リポジトリ）</TextLink>{' '}
+				および末尾の <TextLink href="#dotfiles-provenance-heading">provenance</TextLink> の commit
+				固定値です。
 			</p>
 		</PageSection>
 	);
@@ -762,7 +806,7 @@ function ProvenanceSection({ view }: { readonly view: ProjectIntroductionView })
 		<PageSection separator labelledBy="dotfiles-provenance-heading" tone="raised">
 			<SectionHeading
 				id="dotfiles-provenance-heading"
-				eyebrow="04 — Provenance"
+				eyebrow="03 — Provenance"
 				title="このページについて"
 				description="内容は公開 README から生成した snapshot です。表示のたびに上流へ問い合わせることはありません。"
 			/>

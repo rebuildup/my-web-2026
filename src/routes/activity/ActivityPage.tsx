@@ -2,7 +2,6 @@ import { css } from '../../../styled-system/css';
 import type { ActivityPageModel } from '../../activity/contract';
 import { Button } from '../../editorial/primitives/Button';
 import { Container } from '../../editorial/primitives/Container';
-import { Grid, GridItem } from '../../editorial/primitives/Grid';
 import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
 import { PageSection } from '../../editorial/primitives/PageSection';
 import { SectionHeading } from '../../editorial/primitives/SectionHeading';
@@ -50,6 +49,14 @@ import { ActivityLatestEntries, ActivityTimelineView } from './Timeline';
  * frames them.
  */
 export function ActivityPage({ model }: { model: ActivityPageModel }) {
+	// Issue #1266 round-5 — the record flow marks the same entries the
+	// highlight band selected: release items by id, works by their
+	// `portfolio:<slug>` timeline id (the id grammar `sources.ts`
+	// owns). The strip only READS the set; it derives nothing.
+	const markedIds = new Set<string>([
+		...model.highlights.releases.map((item) => item.id),
+		...model.highlights.works.map((work) => `portfolio:${work.slug}`),
+	]);
 	return (
 		<>
 			<SkipLink />
@@ -70,56 +77,63 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 				})}
 			>
 				<Container>
-					<Grid template="12" gap="6" columnGap={{ base: '4', lg: '6' }}>
-						<GridItem span={{ base: 12, lg: 4 }} className={css({ minWidth: '0' })}>
-							{/* The rail eyebrow reuses the shared mono base
-							    (`noteMonoSm`) plus the hero rail's margin and
-							    tracking — `PageHero`'s computed style without
-							    re-declaring its literal (C-7). */}
-							<p
-								className={css({
-									...noteMonoSm,
-									margin: '0',
-									letterSpacing: '0.04em',
-								})}
-							>
-								my-web-2026 · /activity
-							</p>
-							<h1
-								id="activity-hero-title"
-								className={css(pageTitleFlush, { marginBlockStart: '4' })}
-							>
-								活動の記録 / Activity
-							</h1>
-							<p className={css(ledeSansLg, { marginBlockStart: '6', textWrap: 'pretty' })}>
-								GitHub のリリースと Portfolio
-								の公開作品を一つの記録に編集したページです。冒頭の最新記録が日付の新しい順に流れ、その下のハイライトが観測窓の計測値・選定作品・直近のリリースを補足し、アーカイブが全記録を日付順に保管します。各項目はソースが記録した日付だけを表示し、日付が分からない項目に日付を補いません。
-							</p>
-						</GridItem>
-						<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
-							{/* Issue #1266 round-4 — the record flow leads: the
-							    archive's newest entries are readable in the first
-							    view (dates as the axis, top-down), and the
-							    aggregate stats + selected works that used to
-							    carry the whole hero now sit UNDER the record as
-							    its supplements. */}
-							<ActivityLatestEntries timeline={model.timeline} />
-							<SectionHeading
-								id="activity-highlights-heading"
-								eyebrow="Highlights"
-								title="この活動が示すこと"
-								titleEn="The edited record"
-								description="最新の記録を補足する編集レイヤーです。観測窓の計測値・選定作品・直近のリリース — この記録が実際に観測・計測したことだけを置きます。数値は GitHub の観測スナップショット、作品は Portfolio の editorial selection、リリースは記録済みのイベントです。"
-								variant="default"
-							/>
-							{/* Issue #1266 — the highlights are the evidence
-							    pinned up: what the record proves hangs on
-							    the cork wall beside the title rail. */}
-							<Corkboard className={css({ marginBlockStart: '10' })}>
-								<ActivityHighlightsView highlights={model.highlights} />
-							</Corkboard>
-						</GridItem>
-					</Grid>
+					{/* Issue #1266 round-5 review — the record flow used to
+					    share the hero's right column with the title rail, so
+					    the chronology read as a thin strip beside the h1.
+					    The intro keeps its measure; the timeline now runs
+					    the section's full width UNDER it — year → month →
+					    row, milestone works large, plain rows short — and
+					    the highlight band follows as the record's
+					    supplement, still inside the same entry. */}
+					<div className={css({ maxWidth: '44rem' })}>
+						{/* The rail eyebrow reuses the shared mono base
+						    (`noteMonoSm`) plus the hero rail's margin and
+						    tracking — `PageHero`'s computed style without
+						    re-declaring its literal (C-7). */}
+						<p
+							className={css({
+								...noteMonoSm,
+								margin: '0',
+								letterSpacing: '0.04em',
+							})}
+						>
+							my-web-2026 · /activity
+						</p>
+						<h1 id="activity-hero-title" className={css(pageTitleFlush, { marginBlockStart: '4' })}>
+							活動の記録 / Activity
+						</h1>
+						<p className={css(ledeSansLg, { marginBlockStart: '6', textWrap: 'pretty' })}>
+							GitHub のリリースと Portfolio
+							の公開作品を一つの記録に編集したページです。冒頭の最新記録が日付の新しい順に流れ、その下のハイライトが観測窓の計測値・選定作品・直近のリリースを補足し、アーカイブが全記録を日付順に保管します。各項目はソースが記録した日付だけを表示し、日付が分からない項目に日付を補いません。
+						</p>
+					</div>
+					<div className={css({ marginBlockStart: '10' })}>
+						{/* Issue #1266 round-4 — the record flow leads: the
+						    archive's newest entries are readable in the first
+						    view (dates as the axis, top-down), and the
+						    aggregate stats + selected works that used to
+						    carry the whole hero now sit UNDER the record as
+						    its supplements. Round-5 widened the strip to the
+						    section's full measure and marks the highlight
+						    band's picks inside it. */}
+						<ActivityLatestEntries timeline={model.timeline} markedIds={markedIds} />
+					</div>
+					<div className={css({ marginBlockStart: '10' })}>
+						<SectionHeading
+							id="activity-highlights-heading"
+							eyebrow="Highlights"
+							title="この活動が示すこと"
+							titleEn="The edited record"
+							description="最新の記録を補足する編集レイヤーです。観測窓の計測値・選定作品・直近のリリース — この記録が実際に観測・計測したことだけを置きます。数値は GitHub の観測スナップショット、作品は Portfolio の editorial selection、リリースは記録済みのイベントです。"
+							variant="default"
+						/>
+						{/* Issue #1266 — the highlights are the evidence
+						    pinned up: what the record proves hangs on
+						    the cork wall beside the title rail. */}
+						<Corkboard>
+							<ActivityHighlightsView highlights={model.highlights} />
+						</Corkboard>
+					</div>
 				</Container>
 			</PageSection>
 			<main id="main">

@@ -1,15 +1,18 @@
+import type { ReactNode } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { Button } from '../../editorial/primitives/Button';
 import { Cluster, listResetClassName } from '../../editorial/primitives/Flow';
-import { Grid, Split } from '../../editorial/primitives/Grid';
+import { Grid, GridItem, Split } from '../../editorial/primitives/Grid';
 import { PageSection } from '../../editorial/primitives/PageSection';
 import { SectionHeading } from '../../editorial/primitives/SectionHeading';
+import { StateMark } from '../../editorial/primitives/StateMark';
 import {
 	eyebrowMonoSm,
 	focusRing,
 	noteMonoSm,
 	pageTitle,
 } from '../../editorial/primitives/shared-styles';
+import { spacingTokens } from '../../editorial/tokens';
 import { MaterialSwatchRow, WorkshopInk } from '../../editorial/workshop';
 import { workshopTextures } from '../../editorial/workshop/textures';
 import { CjkLineBreak } from './sections/CjkLineBreak';
@@ -357,6 +360,43 @@ function SectionIndex() {
 	);
 }
 
+/**
+ * ChapterSpecimen — Issue #1266 round-5 design review: every chapter
+ * now OPENS on a representative sample of what it compares, so the
+ * reader sees the thing being measured before the full specimen
+ * wall below. One strip per chapter, drawn from the same semantic
+ * tokens the chapter documents — a preview, never a second source
+ * of truth. The tone matrix needs none: it IS the specimen wall.
+ */
+function Specimen({ label, children }: { label: string; children: ReactNode }) {
+	return (
+		<div
+			className={css({
+				marginBlockEnd: '6',
+				paddingBlockEnd: '5',
+				borderBottomWidth: '1px',
+				borderBottomStyle: 'solid',
+				borderBottomColor: 'border.subtle',
+			})}
+		>
+			<p
+				className={css({
+					margin: '0',
+					marginBlockEnd: '3',
+					fontFamily: 'mono',
+					fontSize: 'xs',
+					letterSpacing: '0.08em',
+					textTransform: 'uppercase',
+					color: 'text.muted',
+				})}
+			>
+				specimen — {label}
+			</p>
+			{children}
+		</div>
+	);
+}
+
 function ColorSection({ tokenData }: { tokenData: DesignSystemTokenData }) {
 	return (
 		<PageSection labelledBy="design-system-color" separator>
@@ -367,6 +407,30 @@ function ColorSection({ tokenData }: { tokenData: DesignSystemTokenData }) {
 				description="色はモノクロの地の上にだけ載ります。分類は語・形・位置が担い、色面の文字は色ではなく地の墨（mono.ink）です。状態は分類色を借り、操作は墨です。"
 				variant="spread"
 			>
+				<Specimen label="the three classification fields">
+					<Cluster gap="2">
+						{tokenData.families.map((family) => (
+							<span
+								key={family.id}
+								className={css({
+									paddingBlock: '2',
+									paddingInline: '3',
+									borderRadius: 'sm',
+									fontFamily: 'mono',
+									fontSize: 'sm',
+									fontWeight: '600',
+									letterSpacing: '0.04em',
+								})}
+								style={{
+									backgroundColor: family.fieldHex,
+									color: tokenData.onColourHex,
+								}}
+							>
+								{family.id}
+							</span>
+						))}
+					</Cluster>
+				</Specimen>
 				<ColorSwatches tokenData={tokenData} />
 			</SectionHeading>
 		</PageSection>
@@ -394,6 +458,42 @@ function TypographySection() {
 					description="heading (Zen Kaku Gothic New) / body (Noto Sans JP) / mono (JetBrains Mono) を text.xs〜text.2xl の scale で並べます。"
 					variant="spread"
 				>
+					<Specimen label="the three voices">
+						<div className={css({ display: 'flex', flexDirection: 'column', gap: '2' })}>
+							<p
+								className={css({
+									margin: '0',
+									fontFamily: 'heading',
+									fontSize: '2xl',
+									fontWeight: '700',
+									lineHeight: '1.2',
+									color: 'text.default',
+								})}
+							>
+								組版 Aa 0123
+							</p>
+							<p
+								className={css({
+									margin: '0',
+									fontFamily: 'sans',
+									fontSize: 'md',
+									lineHeight: '1.6',
+									color: 'text.default',
+								})}
+							>
+								本文のサンプル — the quick brown fox jumps over the lazy dog.
+							</p>
+							<code
+								className={css({
+									fontFamily: 'mono',
+									fontSize: 'sm',
+									color: 'text.muted',
+								})}
+							>
+								0x1F600 · 0123456789 · tabular-nums
+							</code>
+						</div>
+					</Specimen>
 					<Typography />
 				</SectionHeading>
 			</WorkshopInk>
@@ -411,6 +511,43 @@ function SpacingSection() {
 				description="editorial の余白は ≈1.618x で段階を刻みます。 左端は固定のラベル列で揃え、バーは塗りの幅だけで示します。"
 				variant="spread"
 			>
+				<Specimen label="the beat scale">
+					<div className={css({ display: 'flex', flexDirection: 'column', gap: '2' })}>
+						{([4, 16, 32] as const).map((token) => {
+							const px = spacingTokens[token]?.value ?? '0px';
+							return (
+								<div
+									key={token}
+									className={css({
+										display: 'flex',
+										alignItems: 'center',
+										gap: '3',
+									})}
+								>
+									<code
+										className={css({
+											fontFamily: 'mono',
+											fontSize: 'xs',
+											color: 'text.muted',
+											minWidth: '4.5rem',
+										})}
+									>
+										{`space.${token}`}
+									</code>
+									<div
+										aria-hidden="true"
+										className={css({
+											height: '6px',
+											borderRadius: 'full',
+											backgroundColor: 'border.strong',
+										})}
+										style={{ width: px }}
+									/>
+								</div>
+							);
+						})}
+					</div>
+				</Specimen>
 				<SpacingRuler />
 			</SectionHeading>
 		</PageSection>
@@ -427,6 +564,48 @@ function SurfaceSection() {
 				description="bg.canvas / bg.surface / accent.surface の三段を、border ではなく塗りの差だけで区別して示します。"
 				variant="spread"
 			>
+				<Specimen label="the three surface fills">
+					{/* The fill IS the specimen — each band paints the token
+					    it names on the same `bg.subtle` substrate the
+					    section's own bands use, so the preview can never
+					    drift from the contract it previews. */}
+					<div
+						className={css({
+							display: 'flex',
+							flexDirection: 'column',
+							gap: '2',
+							padding: '3',
+							borderRadius: 'sm',
+							backgroundColor: 'bg.subtle',
+						})}
+					>
+						{(['bg.canvas', 'bg.surface', 'accent.surface'] as const).map((token) => (
+							<div
+								key={token}
+								className={css({
+									display: 'flex',
+									alignItems: 'center',
+									gap: '3',
+									paddingBlock: '3',
+									paddingInline: '4',
+									borderRadius: 'sm',
+									backgroundColor: token,
+								})}
+							>
+								<code
+									className={css({
+										fontFamily: 'mono',
+										fontSize: 'xs',
+										letterSpacing: '0.04em',
+										color: 'text.muted',
+									})}
+								>
+									{token}
+								</code>
+							</div>
+						))}
+					</div>
+				</Specimen>
 				<SurfaceTreatments />
 			</SectionHeading>
 		</PageSection>
@@ -455,6 +634,19 @@ function InteractiveSection() {
 					description="primary / secondary / link / button の四系統で、 default / hover / pressed / focus の状態差を semantic token だけで読みます。secondary は border を持たず、塗りと反転で示します。"
 					variant="spread"
 				>
+					<Specimen label="the operation row">
+						<Cluster gap="3">
+							<Button type="button" variant="primary" size="sm">
+								primary
+							</Button>
+							<Button type="button" variant="secondary" size="sm">
+								secondary
+							</Button>
+							<Button type="button" variant="link" size="sm">
+								link
+							</Button>
+						</Cluster>
+					</Specimen>
 					<InteractiveStates />
 					<ReactionPicker />
 				</SectionHeading>
@@ -484,6 +676,26 @@ function StatusSection() {
 					description="状態は形（StateMark）と語で示し、色では示しません。状態を示す色トークンはなく、印は見出しの墨（text.default）を継承します（Issue #887）。分類は design / code / writing / tool の 4 形と語で示し、色は 8px の印だけに載せます。"
 					variant="spread"
 				>
+					<Specimen label="shape + word, never hue">
+						<Cluster gap="4">
+							{(['ok', 'degraded', 'unreachable', 'unobserved'] as const).map((kind) => (
+								<span
+									key={kind}
+									className={css({
+										display: 'inline-flex',
+										alignItems: 'center',
+										gap: '2',
+										fontFamily: 'mono',
+										fontSize: 'sm',
+										color: 'text.default',
+									})}
+								>
+									<StateMark kind={kind} size="sm" />
+									{kind}
+								</span>
+							))}
+						</Cluster>
+					</Specimen>
 					<StatusAccents />
 				</SectionHeading>
 			</WorkshopInk>
@@ -501,6 +713,35 @@ function ImageSection() {
 				description="Issue #486 の計測面。実運用の PortfolioMediaFigure を固定データで描画し、width/height・loading=lazy・placeholder の枠予約を E2E で実測する（e2e/image-cls.spec.ts、証跡は docs/verification/perf/images-cls-fixture.webp）。"
 				variant="spread"
 			>
+				<Specimen label="the reserved box">
+					<div
+						aria-hidden="true"
+						className={css({
+							position: 'relative',
+							aspectRatio: '16 / 9',
+							maxWidth: '24rem',
+							borderWidth: '1px',
+							borderStyle: 'dashed',
+							borderColor: 'border.subtle',
+							borderRadius: 'sm',
+							backgroundColor: 'bg.subtle',
+							display: 'flex',
+							alignItems: 'center',
+							justifyContent: 'center',
+						})}
+					>
+						<span
+							className={css({
+								fontFamily: 'mono',
+								fontSize: 'xs',
+								letterSpacing: '0.08em',
+								color: 'text.muted',
+							})}
+						>
+							width × height — reserved before the bytes arrive
+						</span>
+					</div>
+				</Specimen>
 				<ImageCls />
 			</SectionHeading>
 		</PageSection>
@@ -526,6 +767,21 @@ function CjkSection() {
 				description="ja / zh-Hans / zh-Hant / ko の見出しと本文を 3 段階の opt-in（出荷状態 → lang のみ → lang + CJK タイポグラフィ）で並べます。表示用の検証文言であり、公開コピーの推敲ではありません。幅を狭くして禁則と折り返しの実挙動を確認してください。"
 				variant="spread"
 			>
+				<Specimen label="禁則 — the shipped default">
+					<p
+						className={css({
+							margin: '0',
+							fontFamily: 'heading',
+							fontSize: 'xl',
+							fontWeight: '700',
+							lineHeight: '1.4',
+							color: 'text.default',
+							maxWidth: '20rem',
+						})}
+					>
+						「」、。」— 禁則処理の標本
+					</p>
+				</Specimen>
 				<CjkLineBreak />
 			</SectionHeading>
 		</PageSection>
@@ -542,6 +798,22 @@ function TableCodeSection() {
 				description="Issue #407 の fixture です。caption と scope 付きヘッダーセルで表構造を伝え、横スクロールはコンポーネント内部に閉じ込め、スクロール領域はキーボードから到達できます。正常 / 空 / 失敗 / 縮小表示の 4 状態をそのまま再現します。"
 				variant="spread"
 			>
+				<Specimen label="caption + scoped header + bounded scroll">
+					<code
+						className={css({
+							display: 'inline-block',
+							paddingBlock: '2',
+							paddingInline: '3',
+							borderRadius: 'sm',
+							backgroundColor: 'bg.subtle',
+							fontFamily: 'mono',
+							fontSize: 'sm',
+							color: 'text.default',
+						})}
+					>
+						const specimen = 'table & code';
+					</code>
+				</Specimen>
 				<TableCode />
 			</SectionHeading>
 		</PageSection>
@@ -572,6 +844,56 @@ function CompositionSection() {
 				    on the column and reach past the viewport at `lg`. On
 				    the canonical Container it breaks out of the measure
 				    and stays centred on the page. */}
+				<Specimen label="the 12-track asymmetry">
+					<Grid template="12" gap="2">
+						<GridItem span={{ base: 12, md: 7 }}>
+							<div
+								aria-hidden="true"
+								className={css({
+									height: '4rem',
+									borderRadius: 'sm',
+									backgroundColor: 'bg.surface',
+									display: 'flex',
+									alignItems: 'center',
+									paddingInline: '4',
+								})}
+							>
+								<span
+									className={css({
+										fontFamily: 'mono',
+										fontSize: 'xs',
+										color: 'text.muted',
+									})}
+								>
+									span 7 — the figure
+								</span>
+							</div>
+						</GridItem>
+						<GridItem span={{ base: 12, md: 5 }}>
+							<div
+								aria-hidden="true"
+								className={css({
+									height: '4rem',
+									borderRadius: 'sm',
+									backgroundColor: 'bg.subtle',
+									display: 'flex',
+									alignItems: 'center',
+									paddingInline: '4',
+								})}
+							>
+								<span
+									className={css({
+										fontFamily: 'mono',
+										fontSize: 'xs',
+										color: 'text.muted',
+									})}
+								>
+									span 5 — the ground
+								</span>
+							</div>
+						</GridItem>
+					</Grid>
+				</Specimen>
 			</SectionHeading>
 			<Composition />
 		</PageSection>

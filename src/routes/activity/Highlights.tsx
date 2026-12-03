@@ -18,6 +18,7 @@ import {
 	vStackGap2,
 } from '../../editorial/primitives/shared-styles';
 import { ACTIVITY_HIGHLIGHT_WORK_COUNT } from './assemble';
+import { formatActivityDate } from './dates';
 
 /**
  * ActivityHighlights — the edited layer of `/activity` (Issue #1319).
@@ -300,7 +301,9 @@ function WorksBlock({ highlights }: { readonly highlights: ActivityHighlights })
 }
 
 function ReleaseHighlightRow({ item }: { readonly item: ActivityTimelineItem }) {
-	const dateText = item.dateLabel ?? item.at.slice(0, 10);
+	// Issue #1266 round-5 — same JA day format the archive rows use;
+	// `dateLabel` (authored period) still wins when present.
+	const dateText = item.dateLabel ?? formatActivityDate(item.at);
 	return (
 		<li className={releaseRowClassName}>
 			<span className={dateClassName}>{dateText}</span>

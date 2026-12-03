@@ -135,6 +135,26 @@ export function ImageCls() {
 			</div>
 
 			{/*
+			 * Issue #1266 round-5 — the verification track is LABELED now:
+			 * the 220vh striped run below is measurement apparatus (it
+			 * holds the lazy cover below the fold), not dead space, and
+			 * the reader should be able to tell the difference at a
+			 * glance. The spacer itself stays `aria-hidden` — it is
+			 * geometry, not content.
+			 */}
+			<p
+				className={css({
+					margin: '0',
+					fontFamily: 'mono',
+					fontSize: 'xs',
+					letterSpacing: '0.08em',
+					textTransform: 'uppercase',
+					color: 'text.muted',
+				})}
+			>
+				verification track — lazy cover を fold の下に保つ計測用スペーサ
+			</p>
+			{/*
 			 * Viewport-height spacer. Without it the lazy cover is close
 			 * enough to the fold that Chromium's lazy-loading distance
 			 * threshold (current Chromium: 1250px on fast connections)

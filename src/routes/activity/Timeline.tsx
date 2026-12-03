@@ -10,6 +10,7 @@ import {
 import { Disclosure } from '../../editorial/primitives/Disclosure';
 import { Grid, GridItem } from '../../editorial/primitives/Grid';
 import { noteSansMdPlain, tabularDateSm } from '../../editorial/primitives/shared-styles';
+import { formatActivityDate } from './dates';
 
 /**
  * ActivityTimeline — the unified read-only chronology of published
@@ -267,7 +268,9 @@ function observedDay(timeline: ActivityTimeline): string {
 			latest = source.observedAt;
 		}
 	}
-	return (latest ?? timeline.generatedAt).slice(0, 10);
+	// Issue #1266 round-5 — the observation day prints in the same
+	// JA day format the rows use, not a raw ISO slice.
+	return formatActivityDate(latest ?? timeline.generatedAt);
 }
 
 /**
@@ -294,7 +297,7 @@ export function ActivitySourceStatus({ timeline }: { readonly timeline: Activity
 					<span>{ACTIVITY_SOURCE_LABELS_JA[source.id] ?? source.id}</span>
 					<span className={statusValueClassName}>
 						{ACTIVITY_SOURCE_STATUS_LABELS_JA[source.status] ?? '不明'}
-						{source.observedAt ? ` · ${source.observedAt.slice(0, 10)}` : ''}
+						{source.observedAt ? ` · ${formatActivityDate(source.observedAt)}` : ''}
 					</span>
 				</span>
 			))}
@@ -337,25 +340,46 @@ function CoverMedia({ item }: { readonly item: ActivityTimelineItem }) {
 	);
 }
 
-function TimelineItemRow({ item }: { readonly item: ActivityTimelineItem }) {
-	const dateText = item.dateLabel ?? item.at.slice(0, 10);
+/**
+ * Issue #1266 round-5 — a milestone row. A work that published a
+ * cover IS the record's landmark (the only media the sources
+ * carry), so its row earns a wider frame, a larger title and more
+ * air than the short text lines around it. `marked` adds the
+ * highlight band's 「選定」 badge — the edited layer's pick,
+ * visible in the record flow without leaving it.
+ */
+function TimelineItemRow({
+	item,
+	marked = false,
+}: {
+	readonly item: ActivityTimelineItem;
+	readonly marked?: boolean;
+}) {
+	const dateText = item.dateLabel ?? formatActivityDate(item.at);
 	const hasCover = item.cover !== undefined;
 	return (
-		<li className={itemClassName} data-timeline-item={item.id}>
+		<li
+			className={cx(itemClassName, hasCover ? css({ paddingBlock: '5' }) : undefined)}
+			data-timeline-item={item.id}
+		>
 			<Grid template="12" columnGap="4" rowGap="2">
 				<GridItem span={{ base: 12, md: 2 }} className={dateClassName}>
 					{dateText}
 				</GridItem>
 				{hasCover ? (
-					<GridItem span={{ base: 12, md: 2 }}>
+					<GridItem span={{ base: 12, md: 3 }}>
 						<CoverMedia item={item} />
 					</GridItem>
 				) : null}
-				<GridItem span={{ base: 12, md: hasCover ? 6 : 8 }}>
+				<GridItem span={{ base: 12, md: hasCover ? 5 : 8 }}>
 					{item.href ? (
 						<a
 							href={item.href}
-							className={cx(linkClassName, item.kind === 'release' ? repoIdClassName : undefined)}
+							className={cx(
+								linkClassName,
+								hasCover ? css({ fontSize: 'lg', fontWeight: '700' }) : undefined,
+								item.kind === 'release' ? repoIdClassName : undefined,
+							)}
 							{...(isInternalHref(item.href)
 								? {}
 								: { rel: 'noopener noreferrer', target: '_blank' })}
@@ -364,7 +388,11 @@ function TimelineItemRow({ item }: { readonly item: ActivityTimelineItem }) {
 						</a>
 					) : (
 						<span
-							className={cx(titleClassName, item.kind === 'release' ? repoIdClassName : undefined)}
+							className={cx(
+								titleClassName,
+								hasCover ? css({ fontSize: 'lg', fontWeight: '700' }) : undefined,
+								item.kind === 'release' ? repoIdClassName : undefined,
+							)}
 						>
 							{item.title}
 						</span>
@@ -372,6 +400,7 @@ function TimelineItemRow({ item }: { readonly item: ActivityTimelineItem }) {
 				</GridItem>
 				<GridItem span={{ base: 12, md: 2 }} className={metaCellClassName}>
 					<span className={badgeClassName}>{ACTIVITY_KIND_LABELS_JA[item.kind]}</span>
+					{marked ? <span className={badgeClassName}>選定</span> : null}
 					<span className={sourceRowClassName}>
 						<span>{ACTIVITY_SOURCE_LABELS_JA[item.source] ?? item.source}</span>
 					</span>
@@ -540,9 +569,16 @@ export function ActivityTimelineView({ timeline }: ActivityTimelineProps) {
  */
 export function ActivityLatestEntries({
 	timeline,
-	limit = 6,
+	markedIds,
+	limit = 8,
 }: {
 	readonly timeline: ActivityTimeline | null;
+	/**
+	 * Issue #1266 round-5 — the highlight band's picks, so the record
+	 * flow marks the same entries the edited layer selected (the
+	 * 「選定」 badge). Ids only; the strip never re-derives a fact.
+	 */
+	readonly markedIds?: ReadonlySet<string>;
 	readonly limit?: number;
 }) {
 	if (!timeline || timeline.items.length === 0) return null;
@@ -561,26 +597,62 @@ export function ActivityLatestEntries({
 			>
 				最新の記録 — newest first
 			</p>
-			<ul
+			{/* Issue #1266 round-5 review — the strip used to be one
+			    thin run of identical rows. It now speaks the archive's
+			    own grammar — year → month → row — so the record flow
+			    shows WHERE in the chronology the newest entries sit,
+			    and milestone works (cover rows) get the large area the
+			    shared row grammar already gives them. */}
+			<div
 				className={css({
-					margin: '0',
-					marginBlockStart: '4',
-					padding: '0',
-					listStyle: 'none',
-					borderBlockStartWidth: '1px',
-					borderBlockStartStyle: 'solid',
-					borderBlockStartColor: 'border.subtle',
+					display: 'flex',
+					flexDirection: 'column',
+					gap: '6',
+					marginBlockStart: '6',
 				})}
 			>
-				{latest.map((item) => (
-					<TimelineItemRow key={item.id} item={item} />
+				{groupByYearMonth(latest).map((year) => (
+					<div key={year.year}>
+						<h3 className={yearHeadingClassName}>
+							<span>{year.year}</span>
+							<span className={yearCountClassName}>
+								{`${year.months.reduce((total, m) => total + m.items.length, 0)} 件`}
+							</span>
+						</h3>
+						{year.months.map((month) => (
+							<div key={month.month}>
+								<h4 className={monthLabelClassName}>
+									<span>{monthLabel(month.month)}</span>
+									<span className={yearCountClassName}>{`${month.items.length} 件`}</span>
+								</h4>
+								<ul
+									className={css({
+										margin: '0',
+										padding: '0',
+										listStyle: 'none',
+										borderBlockStartWidth: '1px',
+										borderBlockStartStyle: 'solid',
+										borderBlockStartColor: 'border.subtle',
+									})}
+								>
+									{month.items.map((item) => (
+										<TimelineItemRow
+											key={item.id}
+											item={item}
+											marked={markedIds?.has(item.id) ?? false}
+										/>
+									))}
+								</ul>
+							</div>
+						))}
+					</div>
 				))}
-			</ul>
+			</div>
 			<p
 				className={css({
 					...noteSansMdPlain,
 					margin: '0',
-					marginBlockStart: '4',
+					marginBlockStart: '6',
 				})}
 			>
 				全 {timeline.items.length} 件の記録は下のアーカイブに畳んで保管しています。

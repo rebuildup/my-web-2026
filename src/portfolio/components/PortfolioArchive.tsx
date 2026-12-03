@@ -1,7 +1,8 @@
-import { css } from '../../../styled-system/css';
+import { css, cx } from '../../../styled-system/css';
 import { Badge } from '../../editorial/primitives/Badge';
 import { listResetClassName } from '../../editorial/primitives/Flow';
 import { focusRing, noteSansSmBody } from '../../editorial/primitives/shared-styles';
+import { RuleStrip, StencilTag } from '../../editorial/workshop';
 import type { PortfolioFacet, PortfolioProject } from '../schema';
 import { PORTFOLIO_FACETS } from '../schema';
 import { hasPeriodLabel, hasRecordedRole } from '../views';
@@ -79,9 +80,10 @@ const groupHeadingClassName = /*#__PURE__*/ css({
 	display: 'flex',
 	alignItems: 'baseline',
 	gap: '3',
+	// Margins live on the domain header row (the wrapper that also
+	// carries the StencilTag), so the rule strip and the heading
+	// share one spacing decision (Issue #1266 round-5).
 	margin: '0',
-	marginBlockStart: '8',
-	marginBlockEnd: '2',
 	fontFamily: 'sans',
 	fontSize: 'md',
 	fontWeight: '700',
@@ -155,6 +157,41 @@ const metaClassName = /*#__PURE__*/ css({
 	color: 'text.muted',
 });
 
+/* Issue #1266 round-5 — visible DOMAIN TRANSITIONS. The facet
+   groups used to run together under look-alike h3s, so crossing
+   from one domain into the next was invisible while scrolling.
+   Each boundary now gets the workshop's own marks: a measuring-tape
+   RuleStrip between groups, a `domain NN` StencilTag on the group
+   header, and a mono jump-index above the list that names every
+   domain and anchors to it. */
+const domainHeaderClassName = /*#__PURE__*/ css({
+	display: 'flex',
+	alignItems: 'baseline',
+	flexWrap: 'wrap',
+	gap: '3',
+	margin: '0',
+});
+
+const domainIndexClassName = /*#__PURE__*/ css({
+	display: 'flex',
+	flexWrap: 'wrap',
+	alignItems: 'baseline',
+	gap: '3',
+	margin: '0',
+	marginBlockEnd: '2',
+	fontFamily: 'mono',
+	fontSize: 'xs',
+	letterSpacing: '0.04em',
+	color: 'text.muted',
+});
+
+const domainIndexLinkClassName = /*#__PURE__*/ css({
+	color: 'text.muted',
+	textDecoration: 'none',
+	_focusVisible: focusRing,
+	_hover: { color: 'text.default', textDecoration: 'underline' },
+});
+
 function ArchiveRow({
 	project,
 	number,
@@ -195,15 +232,50 @@ export function PortfolioArchive({ projects, selectedSlugs }: PortfolioArchivePr
 
 	return (
 		<div id="portfolio-archive" data-testid="portfolio-archive">
-			{groups.map(({ facet, projects: groupProjects }) => (
-				<div key={facet} data-facet={facet}>
-					<h3 className={groupHeadingClassName}>
-						<span lang="ja">{FACET_LABEL_JA[facet]}</span>{' '}
-						<span lang="en" className={css({ fontWeight: '500', color: 'text.muted' })}>
-							{FACET_LABEL[facet]}
-						</span>
-						<span className={groupCountClassName}>{groupProjects.length}</span>
-					</h3>
+			{groups.length > 1 ? (
+				// The jump-index — every domain named once, in render
+				// order, anchoring to its group header. Plain anchors,
+				// no client state: the archive stays fully
+				// server-rendered.
+				<p className={domainIndexClassName}>
+					<span>domains —</span>
+					{groups.map(({ facet }, index) => (
+						<a
+							key={facet}
+							href={`#portfolio-archive-${facet}`}
+							className={domainIndexLinkClassName}
+						>
+							{`${String(index + 1).padStart(2, '0')} ${FACET_LABEL_JA[facet]}`}
+						</a>
+					))}
+				</p>
+			) : null}
+			{groups.map(({ facet, projects: groupProjects }, groupIndex) => (
+				<div
+					key={facet}
+					id={`portfolio-archive-${facet}`}
+					data-facet={facet}
+					className={css({ marginBlockStart: groupIndex === 0 ? '8' : '0' })}
+				>
+					{groupIndex > 0 ? <RuleStrip className={css({ marginBlock: '6' })} /> : null}
+					<div
+						className={cx(
+							domainHeaderClassName,
+							css({
+								marginBlockStart: groupIndex === 0 ? '0' : '4',
+								marginBlockEnd: '2',
+							}),
+						)}
+					>
+						<StencilTag>{`domain ${String(groupIndex + 1).padStart(2, '0')}`}</StencilTag>
+						<h3 className={groupHeadingClassName}>
+							<span lang="ja">{FACET_LABEL_JA[facet]}</span>{' '}
+							<span lang="en" className={css({ fontWeight: '500', color: 'text.muted' })}>
+								{FACET_LABEL[facet]}
+							</span>
+							<span className={groupCountClassName}>{groupProjects.length}</span>
+						</h3>
+					</div>
 					<ol className={listResetClassName}>
 						{groupProjects.map((project) => {
 							const number = next;

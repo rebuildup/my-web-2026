@@ -186,6 +186,127 @@ function extractEvidenceCitations(source: string): EvidenceCitation[] {
 	return citations;
 }
 
+/**
+ * Issue #1266 round-5 — split a case-study body into its paragraph
+ * blocks (blank-line separated). Markdown constructs that could not
+ * survive a mid-paragraph split stay intact: lists are not
+ * blank-line separated, and a heading travels with the paragraph
+ * that follows it inside the same block only when the author left
+ * no blank line — either way every returned chunk is still a valid
+ * markdown fragment `PortfolioMarkdown` can render on its own.
+ */
+function splitMarkdownBlocks(source: string): string[] {
+	return source
+		.split(/\n[ \t]*\n+/)
+		.map((block) => block.trim())
+		.filter((block) => block !== '');
+}
+
+/**
+ * Partition blocks into `parts` contiguous, near-equal groups —
+ * the pairing unit for 「実装」: decision prose chunk `i` sits beside
+ * shipped frame `i`, in page order. Count-balanced (not
+ * length-balanced) so a short decisive sentence is not swallowed
+ * by a long neighbouring paragraph; callers only invoke this when
+ * `blocks.length >= parts`, so every group is non-empty.
+ */
+function partitionMarkdownBlocks(blocks: readonly string[], parts: number): string[] {
+	const groups: string[][] = Array.from({ length: parts }, () => []);
+	blocks.forEach((block, index) => {
+		const group = Math.min(parts - 1, Math.floor((index * parts) / blocks.length));
+		groups[group]?.push(block);
+	});
+	return groups.map((group) => group.join('\n\n'));
+}
+
+/**
+ * One confirming destination inside the evidence citation cluster —
+ * the `<li>` the pinned packet used to inline. Round-5 co-locates the
+ * cluster with the prose block that cites it, so the entry renderer
+ * is shared by every cluster instead of living inside one packet.
+ */
+function EvidenceCitationEntry({
+	citation,
+	project,
+}: {
+	citation: EvidenceCitation;
+	project: PortfolioProject;
+}) {
+	const projectLink = project.links.find((link) => canonicalUrlKey(link.url) === citation.key);
+	const verdict = classifyHref(citation.url, DEFAULT_SITE_ORIGIN);
+	const entryClass = css({
+		display: 'flex',
+		flexDirection: 'column',
+		gap: '1',
+		minWidth: '0',
+		color: 'text.accent',
+		textDecoration: 'underline',
+		textUnderlineOffset: '0.18em',
+		textDecorationThickness: '1px',
+		_hover: { textDecorationThickness: '2px' },
+		_focusVisible: focusRing,
+	});
+	const entryBody = (
+		<>
+			<span className={css(eyebrowMonoXs)}>
+				{projectLink ? LINK_LABEL[projectLink.kind] : 'Source'}
+			</span>
+			{/* Round-4 — the label states what checking this link
+			    confirms; when the author cited the bare URL as its own
+			    text, the URL line below already says it — printing the
+			    label too would show the same destination twice in one
+			    entry. */}
+			{citation.label !== '' && citation.label !== citation.url ? (
+				<span
+					className={css({
+						fontFamily: 'sans',
+						fontSize: 'md',
+						fontWeight: '600',
+						overflowWrap: 'anywhere',
+					})}
+				>
+					{citation.label}
+				</span>
+			) : null}
+			<span
+				className={css({
+					fontFamily: 'mono',
+					fontSize: 'xs',
+					letterSpacing: '0.02em',
+					color: 'text.muted',
+					overflowWrap: 'anywhere',
+				})}
+			>
+				{citation.url}
+			</span>
+		</>
+	);
+	return (
+		<li key={citation.key}>
+			{verdict.outcome === 'allowed' ? (
+				<a
+					href={verdict.href}
+					target={verdict.target === '_blank' ? '_blank' : undefined}
+					rel={verdict.rel === '' ? undefined : verdict.rel}
+					className={entryClass}
+				>
+					{entryBody}
+				</a>
+			) : (
+				<span
+					className={css({
+						display: 'flex',
+						flexDirection: 'column',
+						gap: '1',
+					})}
+				>
+					{entryBody}
+				</span>
+			)}
+		</li>
+	);
+}
+
 export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 	const cover = project.media.find((m) => m.isCover) ?? project.media[0] ?? null;
 	const coverIndex = cover === null ? -1 : project.media.indexOf(cover);
@@ -199,7 +320,6 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 	// stripper matches a markdown href whether or not it carries
 	// sentence punctuation or a trailing slash the row does not.
 	const linkUrls = new Set(project.links.flatMap((link) => urlMatchKeys(link.url)));
-	const dedupeBody = (md: string) => stripProjectLinks(md, linkUrls);
 	// Issue #1266 round-3 design review — the evidence section's
 	// CONFIRMING destinations are the citations inside its own
 	// markdown, deduped by URL and labelled by what the author says
@@ -214,7 +334,14 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 	const evidenceCitations = extractEvidenceCitations(evidenceSource);
 	const citationKeys = new Set(evidenceCitations.map((citation) => citation.key));
 	const evidenceUrls = new Set(evidenceCitations.flatMap((citation) => urlMatchKeys(citation.url)));
-	const evidenceBody = (md: string) => stripProjectLinks(md, evidenceUrls);
+	// Issue #1266 round-5 — a destination the evidence section cites
+	// must appear ONCE on the page: strip those URLs from EVERY prose
+	// body, not only the evidence section's own. A URL repeated in
+	// 動機 / 実装 / 振り返り prose would otherwise print a second
+	// time beside the confirming citation, which is exactly the
+	// duplicated-destination defect the review flagged.
+	const proseStripUrls = new Set([...linkUrls, ...evidenceUrls]);
+	const dedupeAll = (md: string) => stripProjectLinks(md, proseStripUrls);
 	const railLinks = project.links.filter((link) => !citationKeys.has(canonicalUrlKey(link.url)));
 	// Issue #870: a `kind: 'video'` link whose URL this repository can
 	// validate gets a play affordance instead of being only a line in
@@ -249,6 +376,10 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 	// carries an explicit forward anchor into the section where the
 	// decision becomes screens (only when that section renders).
 	const hasImplementation = (project.implementationMd ?? '').trim() !== '';
+	// Round-5 — the 実装 → 成果 hand-off: the implementation section
+	// ends by pointing into the section where its decisions are
+	// checked (only when that section actually renders).
+	const hasEvidence = (project.evidenceMd ?? '').trim() !== '';
 	// Issue #1278 — the hero split and the no-media fallback render the
 	// same role/period `<dl>`; one element keeps the two branches from
 	// drifting (and from doubling the C-4 grid signature).
@@ -491,6 +622,50 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 						// and labelled by what it verifies, pinned beside
 						// the prose instead of flattened into the far rail.
 						const withEvidencePacket = section.id === 'evidence' && evidenceCitations.length > 0;
+						// Round-5 review — 実装 pairs each decision chunk
+						// with ITS shipped frame instead of stacking all
+						// prose left and all frames right: the markdown
+						// body splits on blank lines into paragraph
+						// blocks, those blocks partition into one
+						// contiguous group per screen (page order kept),
+						// and row `i` reads decision `i` beside frame `i`.
+						// Falls back to the round-2 rail layout whenever
+						// there are fewer prose blocks than frames.
+						const implBlocks =
+							section.id === 'implementation' ? splitMarkdownBlocks(dedupeAll(body)) : [];
+						const pairedImpl =
+							section.id === 'implementation' &&
+							screens.length >= 2 &&
+							implBlocks.length >= screens.length
+								? partitionMarkdownBlocks(implBlocks, screens.length)
+								: null;
+						// Round-5 — the evidence prose flows as blocks and
+						// each block carries the citations ITS OWN text
+						// makes, so a claim and its confirming destination
+						// sit together instead of across a two-column
+						// spread. A URL cited by two blocks prints once,
+						// beside the first.
+						const evidenceBlocks =
+							section.id === 'evidence' && withEvidencePacket
+								? (() => {
+										const seen = new Set<string>();
+										return splitMarkdownBlocks(body)
+											.map((block) => {
+												const citations = extractEvidenceCitations(block).filter((citation) => {
+													if (seen.has(citation.key)) return false;
+													seen.add(citation.key);
+													return true;
+												});
+												return {
+													markdown: stripProjectLinks(block, proseStripUrls),
+													citations,
+												};
+											})
+											.filter(
+												(entry) => entry.markdown.trim() !== '' || entry.citations.length > 0,
+											);
+									})()
+								: null;
 						return (
 							<PageSection
 								key={section.id}
@@ -519,10 +694,70 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 									title={section.title}
 									description={section.description}
 								/>
-								{withScreens ? (
+								{pairedImpl ? (
+									// Round-5 — decision `i` beside frame `i`,
+									// top to bottom in page order: the pairing
+									// is traceable instead of implied by a
+									// shared column.
+									<Stack gap="10">
+										{pairedImpl.map((unit, i) => {
+											const media = screens[i];
+											if (!media) return null;
+											return (
+												<Grid
+													key={media.r2Key}
+													template="12"
+													gap="6"
+													columnGap={{ base: '4', lg: '10' }}
+												>
+													<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>
+														<Stack gap="3" className={css({ minWidth: '0' })}>
+															<p className={css(eyebrowMonoXs)}>
+																decision {String(i + 1).padStart(2, '0')}
+															</p>
+															<PortfolioMarkdown source={unit} />
+														</Stack>
+													</GridItem>
+													<GridItem span={{ base: 12, lg: 5 }} className={css({ minWidth: '0' })}>
+														<PinnedArtifact fastener="pin" tone="paper" tilt={i === 0 ? 0.7 : -0.7}>
+															<p
+																className={css({
+																	margin: '0',
+																	fontFamily: 'mono',
+																	fontSize: 'xs',
+																	letterSpacing: '0.06em',
+																	textTransform: 'uppercase',
+																	color: 'text.muted',
+																})}
+															>
+																frame {String(i + 1).padStart(2, '0')} · shipped surface
+															</p>
+															<PortfolioMediaFigure
+																media={media}
+																loading="lazy"
+																frameAspectRatio="16 / 10"
+															/>
+															<p
+																className={css({
+																	margin: '0',
+																	fontFamily: 'sans',
+																	fontSize: 'sm',
+																	lineHeight: '1.6',
+																	color: 'text.default',
+																})}
+															>
+																{media.caption ?? media.alt}
+															</p>
+														</PinnedArtifact>
+													</GridItem>
+												</Grid>
+											);
+										})}
+									</Stack>
+								) : withScreens ? (
 									<Grid template="12" gap="6" columnGap={{ base: '4', lg: '10' }}>
 										<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>
-											<PortfolioMarkdown source={dedupeBody(body)} />
+											<PortfolioMarkdown source={dedupeAll(body)} />
 										</GridItem>
 										<GridItem span={{ base: 12, lg: 5 }} className={css({ minWidth: '0' })}>
 											<Stack gap="4">
@@ -581,119 +816,51 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 											</Stack>
 										</GridItem>
 									</Grid>
-								) : withEvidencePacket ? (
-									<Grid template="12" gap="6" columnGap={{ base: '4', lg: '10' }}>
-										<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>
-											{/* Round-3 — the prose keeps its words; every
-											    cited destination lives ONCE, in the
-											    packet, labelled by what it verifies. */}
-											<PortfolioMarkdown source={evidenceBody(body)} />
-										</GridItem>
-										<GridItem span={{ base: 12, lg: 5 }} className={css({ minWidth: '0' })}>
-											{/* The confirming packet — every destination
-											    the evidence prose cites, deduped by URL and
-											    pinned as one work order. Each entry's label
-											    is the author's own words for what checking
-											    it verifies; a URL that is also a project
-											    link row keeps its kind eyebrow. */}
-											<PinnedArtifact fastener="clip" tone="paperShade" tilt={0.8}>
-												<Stack gap="3">
-													<StencilTag>evidence — 確認先</StencilTag>
-													<p
-														className={css({
-															margin: '0',
-															fontFamily: 'sans',
-															fontSize: 'sm',
-															lineHeight: '1.6',
-															color: 'text.muted',
-														})}
-													>
-														この判断が実現したものを確認できる先です。
-													</p>
-													<Stack as="ul" gap="3" className={listResetClassName}>
-														{evidenceCitations.map((citation) => {
-															const projectLink = project.links.find(
-																(link) => canonicalUrlKey(link.url) === citation.key,
-															);
-															const verdict = classifyHref(citation.url, DEFAULT_SITE_ORIGIN);
-															const entryClass = css({
-																display: 'flex',
-																flexDirection: 'column',
-																gap: '1',
-																minWidth: '0',
-																color: 'text.accent',
-																textDecoration: 'underline',
-																textUnderlineOffset: '0.18em',
-																textDecorationThickness: '1px',
-																_hover: { textDecorationThickness: '2px' },
-																_focusVisible: focusRing,
-															});
-															const entryBody = (
-																<>
-																	<span className={css(eyebrowMonoXs)}>
-																		{projectLink ? LINK_LABEL[projectLink.kind] : 'Source'}
-																	</span>
-																	{/* Round-4 — the label states what
-																	    checking this link confirms; when the
-																	    author cited the bare URL as its own
-																	    text, the URL line below already says
-																	    it — printing the label too would show
-																	    the same destination twice in one entry. */}
-																	{citation.label !== '' && citation.label !== citation.url ? (
-																		<span
-																			className={css({
-																				fontFamily: 'sans',
-																				fontSize: 'md',
-																				fontWeight: '600',
-																				overflowWrap: 'anywhere',
-																			})}
-																		>
-																			{citation.label}
-																		</span>
-																	) : null}
-																	<span
-																		className={css({
-																			fontFamily: 'mono',
-																			fontSize: 'xs',
-																			letterSpacing: '0.02em',
-																			color: 'text.muted',
-																			overflowWrap: 'anywhere',
-																		})}
-																	>
-																		{citation.url}
-																	</span>
-																</>
-															);
-															return (
-																<li key={citation.key}>
-																	{verdict.outcome === 'allowed' ? (
-																		<a
-																			href={verdict.href}
-																			target={verdict.target === '_blank' ? '_blank' : undefined}
-																			rel={verdict.rel === '' ? undefined : verdict.rel}
-																			className={entryClass}
-																		>
-																			{entryBody}
-																		</a>
-																	) : (
-																		<span
-																			className={css({
-																				display: 'flex',
-																				flexDirection: 'column',
-																				gap: '1',
-																			})}
-																		>
-																			{entryBody}
-																		</span>
-																	)}
-																</li>
-															);
-														})}
-													</Stack>
-												</Stack>
-											</PinnedArtifact>
-										</GridItem>
-									</Grid>
+								) : evidenceBlocks ? (
+									// Round-5 — the evidence prose flows as blocks
+									// and each block's OWN citations pin directly
+									// beneath it: a claim and its confirming
+									// destination read together (claim →
+									// where-to-check) instead of sitting at
+									// opposite ends of a two-column spread.
+									<Stack gap="10">
+										{evidenceBlocks.map((entry) => (
+											<div key={entry.markdown} className={css({ minWidth: '0' })}>
+												{entry.markdown.trim() !== '' ? (
+													<PortfolioMarkdown source={entry.markdown} />
+												) : null}
+												{entry.citations.length > 0 ? (
+													<div className={css({ marginBlockStart: '4' })}>
+														<PinnedArtifact fastener="clip" tone="paperShade" tilt={0.8}>
+															<Stack gap="3">
+																<StencilTag>evidence — 確認先</StencilTag>
+																<p
+																	className={css({
+																		margin: '0',
+																		fontFamily: 'sans',
+																		fontSize: 'sm',
+																		lineHeight: '1.6',
+																		color: 'text.muted',
+																	})}
+																>
+																	この判断が実現したものを確認できる先です。
+																</p>
+																<Stack as="ul" gap="3" className={listResetClassName}>
+																	{entry.citations.map((citation) => (
+																		<EvidenceCitationEntry
+																			key={citation.key}
+																			citation={citation}
+																			project={project}
+																		/>
+																	))}
+																</Stack>
+															</Stack>
+														</PinnedArtifact>
+													</div>
+												) : null}
+											</div>
+										))}
+									</Stack>
 								) : section.id === 'motivation' ? (
 									// Round-3 review — 動機 is usually a short
 									// statement; pinned as the project's brief
@@ -708,7 +875,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 									>
 										<Stack gap="4">
 											<StencilTag>brief — 動機</StencilTag>
-											<PortfolioMarkdown source={dedupeBody(body)} />
+											<PortfolioMarkdown source={dedupeAll(body)} />
 											{hasImplementation ? (
 												// Round-4 — the brief does not dead-end:
 												// it points into the 実装 section where
@@ -734,8 +901,32 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 										</Stack>
 									</PinnedArtifact>
 								) : (
-									<PortfolioMarkdown source={dedupeBody(body)} />
+									<PortfolioMarkdown source={dedupeAll(body)} />
 								)}
+								{section.id === 'implementation' && hasEvidence ? (
+									// Round-5 — the traceable order closes:
+									// 動機 → 実装 → 成果. The implementation
+									// section hands off into the section
+									// where its decisions are checked.
+									<p className={css({ marginBlockStart: '8' })}>
+										<a
+											href="#portfolio-section-evidence"
+											className={css({
+												display: 'inline-flex',
+												alignItems: 'center',
+												gap: '1',
+												fontFamily: 'mono',
+												fontSize: 'sm',
+												color: 'text.default',
+												textDecoration: 'none',
+												_hover: { textDecoration: 'underline' },
+												_focusVisible: focusRing,
+											})}
+										>
+											この判断の確認先 →
+										</a>
+									</p>
+								) : null}
 							</PageSection>
 						);
 					})}

@@ -20,7 +20,10 @@ describe('ActivityTimelineView', () => {
 		for (const label of ['リリース', '記事', '作品', 'GitHub', 'Portfolio', 'Content']) {
 			expect(html).toContain(label);
 		}
-		expect(html).toContain('2026-11-10');
+		// Issue #1266 round-5 — recorded instants print as JA days
+		// (`2026/11/10`), never the raw ISO slice; the authored period
+		// label still prints verbatim.
+		expect(html).toContain('2026/11/10');
 		expect(html).toContain('2025-09 - present');
 		expect(html).toContain('href="/portfolio/my-web-2026"');
 		expect(html).toContain('href="https://github.com/rebuildup/my-web-2026"');

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { css, cx } from '../../../styled-system/css';
+import { css } from '../../../styled-system/css';
 import { SectionSpy } from '../../editorial/nav';
 import { Badge } from '../../editorial/primitives/Badge';
 import { Button } from '../../editorial/primitives/Button';
@@ -24,7 +24,7 @@ import {
 	vStackGap1,
 } from '../../editorial/primitives/shared-styles';
 import { CodeBlock, DataTable, type TableRow } from '../../editorial/table-code';
-import { PegboardPanel, StencilTag, WorkshopInk } from '../../editorial/workshop';
+import { PegboardPanel, PinnedArtifact, StencilTag, WorkshopInk } from '../../editorial/workshop';
 import { workshopTextures } from '../../editorial/workshop/textures';
 import { BIOME_SETTINGS_COLUMNS } from './biome-settings-table';
 import type { StackItemView, StackPageData, StackSectionView } from './resolve';
@@ -459,69 +459,84 @@ function stackReasonLead(reason: string): string | null {
  * Item rows below still carry the full reason and the same links —
  * the rail is the diagram's caption, not a second copy of the list.
  */
-function MapEvidenceRail({ items }: { items: readonly StackItemView[] }) {
+function MapEvidenceRail({
+	items,
+	eyebrow,
+}: {
+	items: readonly StackItemView[];
+	/**
+	 * Issue #1266 round-5 — the rail is the chapter's SUMMARY layer
+	 * (name → 採用理由 lead → 根拠), and the item rows below are the
+	 * DETAIL layer. The stamped eyebrow names which layer the reader
+	 * is looking at so the two rhythms never blur into one list.
+	 */
+	eyebrow?: string;
+}) {
 	return (
-		<Stack as="ol" gap="3" className={cx(listResetClassName, css({ marginBlockStart: '6' }))}>
-			{items.map((item) => {
-				const lead = stackReasonLead(item.reason);
-				return (
-					<li
-						key={item.id}
-						className={css({
-							display: 'grid',
-							gridTemplateColumns: {
-								base: '1fr',
-								sm: 'minmax(0, 10rem) minmax(0, 1fr) auto',
-							},
-							columnGap: '4',
-							alignItems: 'baseline',
-						})}
-					>
-						<span
+		<Stack gap="3" className={css({ marginBlockStart: '6' })}>
+			{eyebrow !== undefined ? <StencilTag>{eyebrow}</StencilTag> : null}
+			<Stack as="ol" gap="3" className={listResetClassName}>
+				{items.map((item) => {
+					const lead = stackReasonLead(item.reason);
+					return (
+						<li
+							key={item.id}
 							className={css({
-								fontFamily: 'mono',
-								fontSize: 'sm',
-								fontWeight: '700',
-								color: 'text.default',
+								display: 'grid',
+								gridTemplateColumns: {
+									base: '1fr',
+									sm: 'minmax(0, 10rem) minmax(0, 1fr) auto',
+								},
+								columnGap: '4',
+								alignItems: 'baseline',
 							})}
 						>
-							{item.name}
-						</span>
-						<span
-							className={css({
-								fontFamily: 'sans',
-								fontSize: 'sm',
-								lineHeight: '1.6',
-								color: 'text.muted',
-								minWidth: '0',
-							})}
-						>
-							{lead ?? item.reason}
-						</span>
-						{item.evidence.length > 0 ? (
-							<Cluster gap="2" className={css({ justifySelf: { sm: 'end' } })}>
-								{item.evidence.map((link) => (
-									<TextLink
-										key={link.href}
-										href={link.href}
-										target="_blank"
-										rel="noopener noreferrer"
-										className={css({
-											fontFamily: 'mono',
-											fontSize: 'xs',
-											fontWeight: '600',
-											whiteSpace: 'nowrap',
-										})}
-									>
-										<span>{link.label}</span>
-										<span aria-hidden="true"> ↗</span>
-									</TextLink>
-								))}
-							</Cluster>
-						) : null}
-					</li>
-				);
-			})}
+							<span
+								className={css({
+									fontFamily: 'mono',
+									fontSize: 'sm',
+									fontWeight: '700',
+									color: 'text.default',
+								})}
+							>
+								{item.name}
+							</span>
+							<span
+								className={css({
+									fontFamily: 'sans',
+									fontSize: 'sm',
+									lineHeight: '1.6',
+									color: 'text.muted',
+									minWidth: '0',
+								})}
+							>
+								{lead ?? item.reason}
+							</span>
+							{item.evidence.length > 0 ? (
+								<Cluster gap="2" className={css({ justifySelf: { sm: 'end' } })}>
+									{item.evidence.map((link) => (
+										<TextLink
+											key={link.href}
+											href={link.href}
+											target="_blank"
+											rel="noopener noreferrer"
+											className={css({
+												fontFamily: 'mono',
+												fontSize: 'xs',
+												fontWeight: '600',
+												whiteSpace: 'nowrap',
+											})}
+										>
+											<span>{link.label}</span>
+											<span aria-hidden="true"> ↗</span>
+										</TextLink>
+									))}
+								</Cluster>
+							) : null}
+						</li>
+					);
+				})}
+			</Stack>
 		</Stack>
 	);
 }
@@ -584,7 +599,7 @@ function RequestFlowMap({ items }: { items: readonly StackItemView[] }) {
 			ariaLabel="Request flow: a client request enters the single Cloudflare Worker, which dispatches to TanStack Start SSR, the Hono API boundary, or Static Assets; the lanes read the D1 and R2 bindings. The response travels the same path back."
 			viewBox="0 0 940 340"
 			markerId="stack-request-arrow"
-			footer={<MapEvidenceRail items={items} />}
+			footer={<MapEvidenceRail items={items} eyebrow="summary — name → reason → evidence" />}
 		>
 			{stackMapNode(30, 40, 140, 'Client', 'browser request')}
 			{stackMapNode(260, 40, 220, 'Cloudflare Worker', 'one deploy · all traffic')}
@@ -625,7 +640,7 @@ function DataFlowMap({ items }: { items: readonly StackItemView[] }) {
 			ariaLabel="Data flow: D1 structured data, R2 media bytes and Static Assets bundles enter the Worker through env bindings and leave as SSR HTML, API JSON and media bytes."
 			viewBox="0 0 940 340"
 			markerId="stack-data-arrow"
-			footer={<MapEvidenceRail items={items} />}
+			footer={<MapEvidenceRail items={items} eyebrow="summary — name → reason → evidence" />}
 		>
 			{stackMapNode(60, 30, 190, 'D1', 'structured data')}
 			{stackMapNode(375, 30, 190, 'R2', 'media bytes')}
@@ -841,7 +856,7 @@ function ComponentRelationMap({ items }: { items: readonly StackItemView[] }) {
 			ariaLabel="Component integration map: the data contract in home/current/types.ts feeds the CurrentProjects display component, which the Storybook preview and the thin route adapter both mount — one implementation, no duplicated preview."
 			viewBox="0 0 760 300"
 			markerId="stack-component-arrow"
-			footer={<MapEvidenceRail items={items} />}
+			footer={<MapEvidenceRail items={items} eyebrow="summary — name → reason → evidence" />}
 		>
 			{stackMapNode(60, 40, 200, 'types.ts', 'CurrentProjectRecord')}
 			{stackMapNode(360, 40, 220, 'CurrentProjects.tsx', '表示 component')}
@@ -926,8 +941,15 @@ function StackSectionBlock({
 				<ComponentRelationMap items={section.items} />
 			) : null}
 			{section.id === 'styling' || section.id === 'quality' || section.id === 'exploration' ? (
+				// Round-5 — the standalone key is the SUMMARY layer, so
+				// it reads as a clipped spec card (name → reason lead →
+				// evidence, stamped) while the item rows below stay the
+				// DETAIL layer hung on the pegboard. Two rhythms, two
+				// containers — never one undifferentiated list.
 				<div className={css({ marginBlock: '8' })}>
-					<MapEvidenceRail items={section.items} />
+					<PinnedArtifact fastener="clip" tone="paperShade" tilt={index % 2 === 0 ? 0.6 : -0.6}>
+						<MapEvidenceRail items={section.items} eyebrow="summary — name → reason → evidence" />
+					</PinnedArtifact>
 				</div>
 			) : null}
 			{/* Issue #1266 (Proposal L) — each section's items rack on
@@ -941,10 +963,11 @@ function StackSectionBlock({
 					data-testid={`stack-items-${section.id}`}
 					className={listResetClassName}
 				>
-					{orderedItems.map((item) => (
+					{orderedItems.map((item, itemIndex) => (
 						<StackItemRow
 							key={item.id}
 							item={item}
+							number={itemIndex + 1}
 							pairFirst={item.samples !== undefined && item.samples.length === 2}
 						/>
 					))}
@@ -954,7 +977,20 @@ function StackSectionBlock({
 	);
 }
 
-function StackItemRow({ item, pairFirst = false }: { item: StackItemView; pairFirst?: boolean }) {
+function StackItemRow({
+	item,
+	number,
+	pairFirst = false,
+}: {
+	item: StackItemView;
+	/**
+	 * Issue #1266 round-5 — the DETAIL layer's ledger number. The
+	 * summary rail above is an unnumbered legend; the item rows are
+	 * the record, so each one carries its position in the chapter.
+	 */
+	number: number;
+	pairFirst?: boolean;
+}) {
 	// Issue #1266 round-4 review — a two-sample item is a before/after
 	// comparison, and the comparison is the chapter's protagonist, so
 	// `pairFirst` promotes the pair to the row's FIRST grid child: it
@@ -1024,6 +1060,18 @@ function StackItemRow({ item, pairFirst = false }: { item: StackItemView; pairFi
 					minWidth: '0',
 				})}
 			>
+				<span
+					aria-hidden="true"
+					className={css({
+						fontFamily: 'mono',
+						fontSize: 'xs',
+						fontVariantNumeric: 'tabular-nums',
+						letterSpacing: '0.04em',
+						color: 'text.muted',
+					})}
+				>
+					{String(number).padStart(2, '0')}
+				</span>
 				<h3
 					className={css({
 						margin: '0',

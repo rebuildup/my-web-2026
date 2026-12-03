@@ -483,6 +483,18 @@ async function measureAtWidth(context, baseUrl, width) {
 	if (!response || !response.ok()) {
 		throw new Error(`GET ${ROUTE} returned ${response?.status() ?? 'no response'} at ${baseUrl}`);
 	}
+	// Issue #1266 round-5 — the two opt-in CJK levels now sit behind
+	// the page's own Disclosure on `/design-system`. The measurement
+	// reads the same DOM the reader can expand, so the harness opens
+	// every details element BEFORE it waits for samples: a closed
+	// details renders its content `display: none`, which would both
+	// hide the waitForSelector target's opt-in wrappers and collapse
+	// every measured line box to zero.
+	await page.evaluate(() => {
+		for (const details of document.querySelectorAll('details')) {
+			details.open = true;
+		}
+	});
 	try {
 		await page.waitForSelector('[data-cjk-sample]', { timeout: 30_000 });
 	} catch (error) {

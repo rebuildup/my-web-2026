@@ -225,7 +225,7 @@ export function StampMark({
 					letterSpacing: '0.14em',
 					textTransform: 'uppercase',
 					whiteSpace: 'nowrap',
-					color: flagColor ?? 'text.muted',
+					color: flagColor ?? 'text.default',
 					borderWidth: '1px',
 					borderStyle: 'solid',
 					borderColor: flagColor ?? 'border.strong',

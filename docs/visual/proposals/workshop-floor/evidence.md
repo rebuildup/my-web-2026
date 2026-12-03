@@ -15,6 +15,7 @@ WORKSHOP FLOOR site skin.
   workshop materials, real covers / tool previews / Melty sprites and
   their treatment, workshop tokens, tilted-stage parallax as graphic
   material).
+
 - `materials/` — full-resolution PNG evidence of signature material
   moments, desktop 1440×900 light against the dev server (:3023):
   - `home-bench-firstview--desktop-light.png` — the tilted bench
@@ -35,6 +36,23 @@ WORKSHOP FLOOR site skin.
     corkboard preview polaroids.
   - `about-firstview--desktop-light.png` — corkboard experience pins.
 
+
+## Routes and compositions
+
+Every public editorial route composes inside the workshop grammar
+(`src/editorial/workshop/*` + `textures.ts` inline SVG surfaces):
+`/` (tilted bench diorama + camera parallax), `/portfolio` (corkboard
+Selected Works + archive), `/portfolio/$slug` (pinned case-study
+plates, 7/5 implementation split), `/tools` (pegboard wall + preview
+polaroids), `/about` (corkboard pins + ExperienceCard showcase),
+`/now` (job-ticket focus board + observation ledger), `/stack`
+(pegboard tool wall + `RuntimeRelationMap` diagram + before/after
+code compare), `/activity` (bench journal), `/keyboard` (machined
+faceplate key caps), `/links` (material-differentiated board groups),
+`/contact` (shop-counter protagonist channel), `/commission`
+(job-ticket scope/process), `/design-system` (material swatch wall),
+`/projects/dotfiles` (archived specimen crate). `/tools/$slug` embed
+shells stay chrome-less (Issue #911).
 ## Automated audits (this directory)
 
 - `workshop-floor-axe-audit.json` — axe-core 4.14.0 sweep, all 16
@@ -81,6 +99,10 @@ WORKSHOP FLOOR site skin.
   date format, about tape overlap, contact muted notes).
 - `round-5/` — `l-desktop-{light,dark}-r5.md` + sheets; final
   desktop re-check, **PASS** on both schemes (round-5 README).
+- `design-round-1/` — full-page design-quality review (goal §12):
+  **FIX on all 5 sheets** — THIN `/about` `/contact` `/links`
+  `/portfolio/$slug` `/stack` + portfolio empty-frame defect; fixed
+  in `114d493b`, round-2 re-review pending quota.
 - Committed archive note: the on-disk review directories are the
   round-1 files at the top level plus `round-2/`, `round-4/` and
   `round-5/`; the round-3 pass ran in the main checkout

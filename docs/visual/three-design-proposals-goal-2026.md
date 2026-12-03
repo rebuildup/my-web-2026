@@ -311,3 +311,14 @@ round-6 修正 commit（round-5 verdicts の verbatim 要件に対応）:
 
 - 機械検査: `*-audit-r6.json` — axe baseline iframe のみ、overflowX=0、全 route 200、15 シート再構築。
 - **codex クォータ枯渇**: 21:35 の round-6 batch は全件 exit=1（usage limit、21:48 JST リセット）。21:49 に自動再実行をスケジュール済み（design-batch-r6.sh は出力済みファイルを skip するため空ファイルは全件再試行される）。
+
+### 13.8 design-quality round 6 結果・round-7 修正（2026-12-03 22:05 JST）
+
+round-6 批評（21:49–22:02 JST、クォータリセット後に自動再実行）。PASS が大きく増加: **K g01・g03、L g02・g03 が PASS**。残 FIX: J 全5シート、K g02/g04/g05、L g01/g04/g05。
+
+- **J**: THIN = about（中盤の二列反復・興味/技術を作品画像へ結び付ける要求）、contact（黒カード URL が `my` で途切れる新欠陥 + 窓口の一元化）、links（左見出し+右行の対構造）、portfolio-detail（実装図↔実画面の対応・章面積を証拠の重みに）、stack（図版主役化・台帳重複整理）。STRONG: activity/design-system/keyboard/portfolio。ADEQUATE: commission/now/index/dotfiles/tools。
+- **K**: contact THIN（GitHub 主導線の一元化・手紙カードが連絡先より強い問題）、portfolio THIN（アーカイブ各カテゴリに見出し+代表作の入口）、portfolio-detail ADEQUATE（実装図の切り出し範囲・成果の図版対）、stack THIN+欠陥（章ナビ右端クリップ・コード行見切れ・全体図を主役に）。STRONG: design-system/dotfiles/now/tools/keyboard/activity。
+- **L**: activity THIN（代表記録1件の大型扱い・月区切り余白・ハイライトの編集強弱を年表へ）、portfolio-detail THIN（3度目 — 1つの判断を選び画面部分拡大+注釈・リンク一元化）、stack THIN+欠陥（h1「開発スタ｜ック」語中分断 + 構成図を入口に）。ADEQUATE: about/portfolio/design-system/dotfiles。STRONG: contact/now/keyboard/links/tools/commission。
+
+- 証跡: design-round-6 を正しい verdict（reviews-design-r6）で修正 archive・push（J `b8fc06ec` / K `a8be4752` / L `2446c618`）。archive script の SRC 固定ミスが再発したため、以後 SRC を `reviews-design-r<N>` に明示する運用に変更。
+- round-7 修正 subagent 3件を起動（各 worktree、上記 verbatim 要件）。

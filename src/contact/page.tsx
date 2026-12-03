@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode } from 'react';
 import { css, cx } from '../../styled-system/css';
-import { MarginNote, StampMark } from '../editorial/field-notes';
+import { MarginNote, SpecimenSheet, StampMark } from '../editorial/field-notes';
 import { HeroCopy } from '../editorial/hero/copy';
 import { listResetClassName } from '../editorial/primitives/Flow';
 import { Grid, GridItem } from '../editorial/primitives/Grid';
@@ -70,6 +70,16 @@ export interface ContactPageProps {
  * three beats read in order without a rule line between them.
  * The listing record drops its card frame and prints as the
  * page's lower annotation — one step lighter than the flow above.
+ *
+ * Round-16 review (Issue #1266): 入口・準備・参照 must read from
+ * PLACEMENT AND WHITESPACE before any body text is read, and the
+ * attach guidance used to sit as a second prose block at the same
+ * weight as the record below it. The guidance is now a mounted
+ * PREP SLIP — a `SpecimenSheet` whose three scenes are fill-in
+ * fields (situation + what to attach, on dashed rules) and whose
+ * foot carries the pre-send checks — so preparation is a distinct
+ * OBJECT next to the route field, while the listing record stays
+ * open marginalia one step lighter.
  *
  * Layout (round-14 review, Issue #1266 — gaze order contact →
  * checks → attach → record; round-15 — contact → attach → send
@@ -173,87 +183,113 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 						description="窓口は冒頭の route 欄が正本です。連絡の場面に合わせて、次の内容を添えてください。"
 						variant="default"
 					/>
-					<ul
-						className={css({
-							margin: '0',
-							padding: '0',
-							listStyle: 'none',
-							display: 'grid',
-							gap: '3',
-							maxWidth: '44rem',
-						})}
+					{/* Round-16 review (Issue #1266): the preparation is a
+					    mounted OBJECT, not a second prose block — a
+					    SpecimenSheet whose scenes are fill-in fields on
+					    dashed rules and whose foot carries the pre-send
+					    checks. The record section below stays open
+					    marginalia, so 入口 (route field) → 準備 (this
+					    slip) → 参照 (the record) reads from placement
+					    and whitespace before any sentence is read. */}
+					<SpecimenSheet
+						eyebrow="PREP SLIP — 書き添え"
+						meta="FIELDS 03 · CHECKS 03"
+						fig="SLIP.01"
+						tape="top-right"
+						rotate={0.5}
 					>
-						<ContactScene
-							index="1"
-							text={
-								<>
-									制作・修正を依頼したい — 依頼内容と希望を添える（受付状況は{' '}
-									<TextLink href="/commission">/commission</TextLink>）
-								</>
-							}
-						/>
-						<ContactScene index="2" text="掲載内容を訂正したい — 対象の URL と正しい内容を添える" />
-						<ContactScene index="3" text="質問・不具合を報告したい — 再現条件を添える" />
-					</ul>
-					{/* Round-15 review (Issue #1266): the pre-send
-					    checks are the flow's LAST beat — they used to
-					    sit in the hero as a ruled strip between the
-					    URL and this guidance, which is exactly the
-					    "罫線で区切られた文章" the review flagged. They
-					    now close this section after the attach list:
-					    whitespace (not a rule) separates the two
-					    groups, and the mono eyebrow names the beat. */}
-					<div className={css({ marginBlockStart: '8', display: 'grid', gap: '3' })}>
-						<p
-							className={css({
-								...noteMonoSm,
-								margin: '0',
-								letterSpacing: '0.08em',
-								textTransform: 'uppercase',
-							})}
-						>
-							送る前に確認 — BEFORE YOU SEND
-						</p>
 						<ul
 							className={css({
 								margin: '0',
 								padding: '0',
 								listStyle: 'none',
 								display: 'grid',
-								gap: '2',
+								gap: '3',
+								maxWidth: '44rem',
 							})}
 						>
-							<ContactScene
+							<AttachField
 								index="01"
-								text="書き込み先は route 欄の先頭行 — primary route の channel のみ"
-							/>
-							<ContactScene
-								index="02"
-								text={
+								title="制作・修正を依頼したい"
+								note={
 									<>
-										制作・修正の依頼は <TextLink href="/commission">/commission</TextLink>{' '}
-										の受付状況を確認してから
+										依頼内容と希望を添える（受付状況は{' '}
+										<TextLink href="/commission">/commission</TextLink>）
 									</>
 								}
 							/>
-							<ContactScene index="03" text="公開アカウントの一覧は /links にまとめています" />
+							<AttachField
+								index="02"
+								title="掲載内容を訂正したい"
+								note="対象の URL と正しい内容を添える"
+							/>
+							<AttachField index="03" title="質問・不具合を報告したい" note="再現条件を添える" />
 						</ul>
-					</div>
-					<p
-						className={css({
-							margin: '0',
-							marginBlockStart: '6',
-							fontFamily: 'sans',
-							fontSize: 'sm',
-							lineHeight: '1.6',
-							color: 'text.muted',
-							maxWidth: '44rem',
-							textWrap: 'pretty',
-						})}
-					>
-						掲載 channel 以外の連絡手段は現在公開していません — route
-						欄にない経路は案内していません。
-					</p>
+						{/* The pre-send checks are the slip's FOOT — the
+						    "send" beat, visually inside the same object
+						    but set off by a hairline from the fields. */}
+						<div
+							className={css({
+								marginBlockStart: '6',
+								paddingBlockStart: '4',
+								borderBlockStartWidth: '1px',
+								borderBlockStartStyle: 'solid',
+								borderBlockStartColor: 'border.subtle',
+								display: 'grid',
+								gap: '3',
+							})}
+						>
+							<p
+								className={css({
+									...noteMonoSm,
+									margin: '0',
+									letterSpacing: '0.08em',
+									textTransform: 'uppercase',
+								})}
+							>
+								送る前に確認 — BEFORE YOU SEND
+							</p>
+							<ul
+								className={css({
+									margin: '0',
+									padding: '0',
+									listStyle: 'none',
+									display: 'grid',
+									gap: '2',
+								})}
+							>
+								<ContactScene
+									index="01"
+									text="書き込み先は route 欄の先頭行 — primary route の channel のみ"
+								/>
+								<ContactScene
+									index="02"
+									text={
+										<>
+											制作・修正の依頼は <TextLink href="/commission">/commission</TextLink>{' '}
+											の受付状況を確認してから
+										</>
+									}
+								/>
+								<ContactScene index="03" text="公開アカウントの一覧は /links にまとめています" />
+							</ul>
+						</div>
+						<p
+							className={css({
+								margin: '0',
+								marginBlockStart: '6',
+								fontFamily: 'sans',
+								fontSize: 'sm',
+								lineHeight: '1.6',
+								color: 'text.muted',
+								maxWidth: '44rem',
+								textWrap: 'pretty',
+							})}
+						>
+							掲載 channel 以外の連絡手段は現在公開していません — route
+							欄にない経路は案内していません。
+						</p>
+					</SpecimenSheet>
 				</PageSection>
 				{/* Round-14 review (Issue #1266): the listing record is
 				    the page's REFERENCE field, not a third beat of the
@@ -311,6 +347,83 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 				</PageSection>
 			</main>
 		</>
+	);
+}
+
+/**
+ * One fill-in field of the PREP SLIP (round-16 review, Issue #1266):
+ * the situation at field weight, what to attach beneath it on a
+ * dashed rule — the row reads as a line on a form to complete,
+ * not as another prose sentence. Same words the round-15 scene
+ * rows carried; only the object changed.
+ */
+function AttachField({
+	index,
+	title,
+	note,
+}: {
+	index: string;
+	title: string;
+	note: ReactNode;
+}) {
+	return (
+		<li
+			className={css({
+				paddingBlock: '3',
+				borderBlockEndWidth: '1px',
+				borderBlockEndStyle: 'dashed',
+				borderBlockEndColor: 'border.subtle',
+				'&:last-child': { borderBlockEndWidth: '0' },
+			})}
+		>
+			<div
+				className={css({
+					display: 'flex',
+					alignItems: 'baseline',
+					gap: '3',
+					flexWrap: 'wrap',
+				})}
+			>
+				<span aria-hidden="true" className={css({ ...noteMonoSm, flexShrink: '0' })}>
+					{index}
+				</span>
+				<span
+					className={css({
+						fontFamily: 'sans',
+						fontSize: 'sm',
+						fontWeight: '600',
+						lineHeight: '1.6',
+						color: 'text.default',
+					})}
+				>
+					{title}
+				</span>
+				<span
+					className={css({
+						...noteMonoSm,
+						marginInlineStart: 'auto',
+						letterSpacing: '0.08em',
+						textTransform: 'uppercase',
+					})}
+				>
+					ATTACH
+				</span>
+			</div>
+			<p
+				className={css({
+					margin: '0',
+					marginBlockStart: '1',
+					marginInlineStart: { base: '0', sm: '6' },
+					fontFamily: 'sans',
+					fontSize: 'sm',
+					lineHeight: '1.6',
+					color: 'text.muted',
+					textWrap: 'pretty',
+				})}
+			>
+				{note}
+			</p>
+		</li>
 	);
 }
 

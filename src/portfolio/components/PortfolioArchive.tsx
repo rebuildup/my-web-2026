@@ -10,7 +10,7 @@ import { PORTFOLIO_FACETS } from '../schema';
 import { selectPortfolioVideo } from '../video-facade';
 import { hasPeriodLabel, hasRecordedRole } from '../views';
 import { FACET_LABEL, FACET_LABEL_JA } from '../vocabulary';
-import { PortfolioMediaFigure } from './PortfolioMedia';
+import { PortfolioMediaFigure, isDeliverableMedia } from './PortfolioMedia';
 import { TitleRuns } from './title-runs';
 
 /**
@@ -154,9 +154,18 @@ const FACET_EXHIBIT: Record<PortfolioFacet, FacetExhibit> = {
 	},
 };
 
-/** The media a row's thumbnail shows — cover first, else the first row. */
+/**
+ * The media a row's thumbnail shows — cover first, else the first
+ * row. Round-16 review (Issue #1266, g04 defect): a row whose
+ * `url` is `null` has no deliverable bytes (the media host is not
+ * configured for this runtime), so it counts as NO media here —
+ * the row, the domain entrance and the split strip all fall back
+ * to their typographic compositions instead of mounting a large
+ * empty placeholder figure.
+ */
 function rowMedia(project: PortfolioProject): PortfolioMedia | null {
-	return project.media.find((m) => m.isCover) ?? project.media[0] ?? null;
+	const usable = project.media.filter(isDeliverableMedia);
+	return usable.find((m) => m.isCover) ?? usable[0] ?? null;
 }
 
 function isLandscape(media: PortfolioMedia): boolean {
@@ -187,7 +196,11 @@ function pickExhibitProject(
 	projects: readonly PortfolioProject[],
 	facet: PortfolioFacet,
 ): PortfolioProject | null {
-	const withMedia = projects.filter((p) => p.media.length > 0);
+	// Round-16 review (Issue #1266): "has media" now means DELIVERABLE
+	// media — a `url: null` row cannot paint a frame, so a domain
+	// whose works only carry undeliverable rows gets the
+	// typographic entrance, not a grey exhibit.
+	const withMedia = projects.filter((p) => p.media.some(isDeliverableMedia));
 	if (withMedia.length === 0) return null;
 	if (facet === 'video') {
 		const withVideo = withMedia.find((p) => selectPortfolioVideo(p.links) !== null);
@@ -207,7 +220,9 @@ function pickExhibitProject(
 		});
 		if (portrait) return portrait;
 	}
-	return withMedia.find((p) => p.media.some((m) => m.isCover)) ?? withMedia[0];
+	return (
+		withMedia.find((p) => p.media.some((m) => m.isCover && isDeliverableMedia(m))) ?? withMedia[0]
+	);
 }
 
 /**

@@ -3,7 +3,11 @@ import { Cluster } from '../../editorial/primitives/Flow';
 import { focusRingMedia } from '../../editorial/primitives/shared-styles';
 import type { PortfolioProject } from '../schema';
 import { MediaPlaceholder } from './MediaPlaceholder';
-import { PortfolioMediaFigure, portfolioMediaCaptionVoice } from './PortfolioMedia';
+import {
+	PortfolioMediaFigure,
+	isDeliverableMedia,
+	portfolioMediaCaptionVoice,
+} from './PortfolioMedia';
 
 /**
  * PortfolioHeroWall — the `/portfolio` first-view protagonist
@@ -25,11 +29,12 @@ import { PortfolioMediaFigure, portfolioMediaCaptionVoice } from './PortfolioMed
  *   - plate strip — up to three `4 / 3` covers in one wrapping row.
  *
  * Data discipline is inherited, not re-decided: the cover is the
- * row's `isCover` media (first media row as fallback), a work with
- * no usable cover keeps its slot as a labelled `MediaPlaceholder`
- * (the same honest-frame posture `SelectedWorks` takes), and a work
- * whose `media.url` is null renders the placeholder branch of
- * `PortfolioMediaFigure`. No cover is ever fabricated.
+ * row's `isCover` media (first DELIVERABLE media row as fallback —
+ * round-16 review, Issue #1266: a `url: null` row has no bytes, so
+ * it cannot win the cover slot and turn the plate into an empty
+ * grey frame), a work with no usable cover keeps its slot as a
+ * labelled `MediaPlaceholder` (the same honest-frame posture
+ * `SelectedWorks` takes). No cover is ever fabricated.
  *
  * The wall reads the SAME resolved selection the `SelectedWorks`
  * band below it renders (`resolveSelectedWorks` in the list
@@ -44,7 +49,8 @@ export interface PortfolioHeroWallProps {
 const STRIP_COUNT = 3;
 
 function coverOf(project: PortfolioProject) {
-	return project.media.find((m) => m.isCover) ?? project.media[0] ?? null;
+	const usable = project.media.filter(isDeliverableMedia);
+	return usable.find((m) => m.isCover) ?? usable[0] ?? null;
 }
 
 /**

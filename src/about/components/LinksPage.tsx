@@ -440,21 +440,82 @@ function linkHost(url: string): string | null {
 }
 
 /**
+ * Round-16 review (Issue #1266): the three external groups used to
+ * render as one repeated heading + rows pattern, so アカウント /
+ * 開発 / ゲーム read as a single undifferentiated index. Each group
+ * now declares its own COMPOSITION — a shelf note that says what
+ * kind of index the block is, the whitespace its start is owed, the
+ * row density and the service-name size — while every row keeps the
+ * SAME four-column ledger (number / name / qualifier / domain), so
+ * the name and domain columns still line up across the whole
+ * directory and the sticky `0n — labelEn` markers keep their
+ * scroll-position identity.
+ */
+interface DirectoryTreatment {
+	/** One-line shelf note printed under the group's marker. */
+	readonly note: string;
+	/** Row padding — the long accounts shelf stays dense; the small games shelf breathes. */
+	readonly rowPadding: '2' | '3' | '4';
+	/** Service-name size — a three-row shelf reads larger per row. */
+	readonly nameSize: 'md' | 'lg';
+	/** The whitespace a group start is owed (`paddingBlockStart`). */
+	readonly gap: '16' | '20' | '24';
+}
+
+const DIRECTORY_TREATMENT: Readonly<Record<string, DirectoryTreatment>> = {
+	accounts: {
+		note: 'アカウント — SNS とコミュニティの公開入口',
+		rowPadding: '2',
+		nameSize: 'md',
+		gap: '16',
+	},
+	development: {
+		note: '開発 — 技術記事・プロフィール・競技の公開記録',
+		rowPadding: '3',
+		nameSize: 'md',
+		gap: '20',
+	},
+	games: {
+		note: 'ゲーム・その他 — ゲーム内の公開プロフィール',
+		rowPadding: '4',
+		nameSize: 'lg',
+		gap: '24',
+	},
+};
+
+const DEFAULT_TREATMENT: DirectoryTreatment = {
+	note: '',
+	rowPadding: '2',
+	nameSize: 'md',
+	gap: '20',
+};
+
+function directoryTreatment(group: AboutLinkGroup): DirectoryTreatment {
+	return DIRECTORY_TREATMENT[group.id] ?? DEFAULT_TREATMENT;
+}
+
+/**
  * One group of the directory — heading directly above its rows
  * (round-5 review, Issue #1266: 「群見出しと対応する行を近づけ」).
  * The block keeps the `links-group-*` anchor the hero's Groups
  * index jumps to, and the group break is carried by whitespace
- * (`paddingBlock: '10'`) plus a hairline — never by a new surface.
+ * plus a hairline — never by a new surface. Round-16: the break's
+ * depth, the shelf note, the row density and the name size come
+ * from the group's own treatment, so the three external shelves
+ * are composed differently while their columns still align.
  */
 function DirectoryGroup({ group, index }: { group: AboutLinkGroup; index: number }) {
+	const treatment = directoryTreatment(group);
 	return (
 		<div
 			id={`links-group-${group.id}`}
 			className={css({
 				// Round-12 review (Issue #1266): a group's start is a
-				// THRESHOLD — deep whitespace (`20`) plus the hairline
-				// makes each section findable while scanning the page.
-				paddingBlock: '20',
+				// THRESHOLD — deep whitespace plus the hairline makes
+				// each section findable while scanning the page.
+				// Round-16: the depth is per-group (`treatment.gap`)
+				// so the shelves do not all open at the same rhythm.
+				paddingBlock: treatment.gap,
 				borderBlockStartWidth: '1px',
 				borderBlockStartStyle: 'solid',
 				borderBlockStartColor: 'border.subtle',
@@ -528,6 +589,26 @@ function DirectoryGroup({ group, index }: { group: AboutLinkGroup; index: number
 					{group.links.length} 件
 				</span>
 			</div>
+			{/* Round-16 review (Issue #1266): the shelf note — one line
+			    that says what kind of index this block is, so the three
+			    external groups no longer open with identical
+			    heading + rows. */}
+			{treatment.note ? (
+				<p
+					className={css({
+						margin: '0',
+						marginBlockStart: '3',
+						fontFamily: 'sans',
+						fontSize: 'sm',
+						lineHeight: '1.6',
+						color: 'text.muted',
+						textWrap: 'pretty',
+						maxWidth: '40rem',
+					})}
+				>
+					{treatment.note}
+				</p>
+			) : null}
 			<ul
 				data-testid={`links-group-${group.id}`}
 				className={cx(
@@ -541,7 +622,13 @@ function DirectoryGroup({ group, index }: { group: AboutLinkGroup; index: number
 				)}
 			>
 				{group.links.map((link, linkIndex) => (
-					<DirectoryRow key={link.id} link={link} index={linkIndex + 1} />
+					<DirectoryRow
+						key={link.id}
+						link={link}
+						index={linkIndex + 1}
+						rowPadding={treatment.rowPadding}
+						nameSize={treatment.nameSize}
+					/>
 				))}
 			</ul>
 		</div>
@@ -556,7 +643,19 @@ function DirectoryGroup({ group, index }: { group: AboutLinkGroup; index: number
  * sits at the right edge as auxiliary information (round-5 review,
  * Issue #1266).
  */
-function DirectoryRow({ link, index }: { link: AboutLink; index: number }) {
+function DirectoryRow({
+	link,
+	index,
+	rowPadding = '2',
+	nameSize = 'md',
+}: {
+	link: AboutLink;
+	index: number;
+	/** Round-16: the group's own row density (`DirectoryTreatment`). */
+	rowPadding?: '2' | '3' | '4';
+	/** Round-16: the group's own service-name size. */
+	nameSize?: 'md' | 'lg';
+}) {
 	const host = link.external ? linkHost(link.url) : link.url;
 	return (
 		<li
@@ -566,7 +665,10 @@ function DirectoryRow({ link, index }: { link: AboutLink; index: number }) {
 				// domain — so handles and domains line up vertically
 				// across rows instead of floating inside one wrapped
 				// cell. `minmax(0, …)` keeps long unbroken values from
-				// pushing the row past the measure.
+				// pushing the row past the measure. Round-16: the SAME
+				// grid serves every group — only the row's density and
+				// name size vary, so the columns still align across
+				// the whole directory.
 				display: 'grid',
 				gridTemplateColumns: {
 					base: 'minmax(0, 1fr)',
@@ -575,7 +677,7 @@ function DirectoryRow({ link, index }: { link: AboutLink; index: number }) {
 				columnGap: '6',
 				rowGap: '1',
 				alignItems: 'baseline',
-				paddingBlock: '2',
+				paddingBlock: rowPadding,
 				borderBlockEndWidth: '1px',
 				borderBlockEndStyle: 'solid',
 				borderBlockEndColor: 'border.subtle',
@@ -600,7 +702,7 @@ function DirectoryRow({ link, index }: { link: AboutLink; index: number }) {
 				{...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
 				className={css({
 					fontFamily: 'sans',
-					fontSize: 'md',
+					fontSize: nameSize,
 					fontWeight: '600',
 					color: 'text.accent',
 					textDecoration: 'underline',

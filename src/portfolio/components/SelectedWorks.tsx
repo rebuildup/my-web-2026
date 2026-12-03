@@ -9,7 +9,7 @@ import { focusRing, vStackGap3Plain } from '../../editorial/primitives/shared-st
 import type { PortfolioProject } from '../schema';
 import { FACET_LABEL } from '../vocabulary';
 import { MediaPlaceholder } from './MediaPlaceholder';
-import { PortfolioMediaFigure } from './PortfolioMedia';
+import { PortfolioMediaFigure, isDeliverableMedia } from './PortfolioMedia';
 import { TitleRuns } from './title-runs';
 
 /**
@@ -125,8 +125,21 @@ function wallSpans(items: readonly { series: boolean }[]): readonly number[] {
 	return spans;
 }
 
+/**
+ * Round-16 review (Issue #1266): the exhibition counts only
+ * DELIVERABLE media — a `url: null` row has no bytes to paint, so
+ * it must not win the cover slot and turn the work's frame into an
+ * empty placeholder. Works with nothing deliverable fall back to
+ * the labelled `MediaPlaceholder`, the exhibition's honest empty
+ * state.
+ */
+function deliverableMedia(project: PortfolioProject) {
+	return project.media.filter(isDeliverableMedia);
+}
+
 function coverOf(project: PortfolioProject) {
-	return project.media.find((m) => m.isCover) ?? project.media[0] ?? null;
+	const usable = deliverableMedia(project);
+	return usable.find((m) => m.isCover) ?? usable[0] ?? null;
 }
 
 /**
@@ -136,11 +149,13 @@ function coverOf(project: PortfolioProject) {
  * only a cover stays a single plate (Epic #1266 exhibition pass).
  */
 function extrasOf(project: PortfolioProject, limit = 3) {
-	return project.media.filter((m) => !m.isCover).slice(0, limit);
+	return deliverableMedia(project)
+		.filter((m) => !m.isCover)
+		.slice(0, limit);
 }
 
 function isSeriesWork(project: PortfolioProject): boolean {
-	return project.media.length >= 3;
+	return deliverableMedia(project).length >= 3;
 }
 
 /**

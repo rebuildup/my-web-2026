@@ -26,7 +26,7 @@ import { selectPortfolioVideo } from '../video-facade';
 import { FACET_LABEL, LINK_LABEL } from '../vocabulary';
 import { PortfolioMarkdown } from './Markdown';
 import { PortfolioEvidenceNotice } from './PortfolioEvidenceNotice';
-import { PortfolioMediaFigure } from './PortfolioMedia';
+import { PortfolioMediaFigure, isDeliverableMedia } from './PortfolioMedia';
 import { PortfolioVideoFacade } from './PortfolioVideoFacade';
 
 /**
@@ -145,7 +145,18 @@ const SECTION_DEFINITIONS: ReadonlyArray<{
 ];
 
 export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
-	const cover = project.media.find((m) => m.isCover) ?? project.media[0] ?? null;
+	// Round-16 review (Issue #1266): every figure this page mounts
+	// must be DELIVERABLE — a `url: null` row has no bytes (the media
+	// host is not configured for this runtime), so it counts as no
+	// media and the page falls back to its typographic compositions
+	// instead of painting placeholder frames at figure scale.
+	const deliverable = project.media.filter(isDeliverableMedia);
+	const cover = deliverable.find((m) => m.isCover) ?? deliverable[0] ?? null;
+	// The work's OTHER published frames — the material the 実装
+	// annotation and the 成果 plates draw on so each section's figure
+	// carries a different read than the hero's 全景 (round-16 review:
+	// 冒頭・実装・成果 used to repeat the same top screen).
+	const galleryMedia = deliverable.filter((m) => !m.isCover);
 	// Issue #870: a `kind: 'video'` link whose URL this repository can
 	// validate gets a play affordance instead of being only a line in
 	// §07. The primary link is then the first NON-video link, so the
@@ -160,6 +171,15 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 	// boundary receipt share ONE detected judgment — computed once
 	// so the two figures can never argue about different splits.
 	const roleSplit = detectRoleSplit(project);
+	// Round-16 review (Issue #1266): the 実装 annotation's figure is
+	// the work's FIRST gallery frame when one exists — a different
+	// screen than the hero's 全景 — and otherwise a LOWER crop of the
+	// cover (`left bottom` keeps the reading edge while showing the
+	// region the top-band 成果 receipt does not). Each of the three
+	// figures now has its own read: 全景 / 判断箇所の拡大 / 公開面の
+	// 操作面.
+	const implFigure = galleryMedia[0] ?? cover;
+	const implFigureIsCover = implFigure !== null && implFigure === cover;
 	// The `Role` row exists only when a role is actually recorded
 	// (Issue #813). A kind of work does not belong in this column — the
 	// eyebrow word and the facet pills already carry it. The stored
@@ -404,7 +424,18 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 						const isMotivation = section.id === 'motivation';
 						const isImplementation = section.id === 'implementation';
 						const isEvidence = section.id === 'evidence';
-						const extraMedia = isEvidence ? project.media.filter((media) => !media.isCover) : [];
+						// Round-16: the 成果 plates are the deliverable
+						// gallery frames — the same set the 実装
+						// annotation draws its first frame from, so the
+						// two sections never argue about different
+						// pictures and no undeliverable row mounts a
+						// grey frame.
+						const extraMedia = isEvidence
+							? // The frame the 実装 annotation already mounts
+								// does not repeat here — each figure keeps ONE
+								// role (round-16: no screen twice).
+								galleryMedia.filter((media) => media !== implFigure)
+							: [];
 						return (
 							<PageSection
 								key={section.id}
@@ -470,13 +501,16 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 										</MarginNote>
 									</p>
 								) : null}
-								{isImplementation && cover !== null ? (
+								{isImplementation && implFigure !== null ? (
 									<Split gap="6">
 										<div className={css({ minWidth: '0' })}>
 											<PortfolioMarkdown source={body} />
 										</div>
 										<PlateAnnotation
-											media={cover}
+											media={implFigure}
+											objectPosition={implFigureIsCover ? 'left bottom' : 'left top'}
+											plateRef={implFigureIsCover ? 'FIG.01' : 'GALLERY'}
+											anchorHref={implFigureIsCover ? '#portfolio-fig-01' : undefined}
 											note="実装の記述が対応する画面 — the decisions this section records are visible on the plate"
 										/>
 									</Split>
@@ -713,16 +747,40 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
  * is legible end to start. The FIG.01 anchor still jumps to the
  * hero mount.
  */
-function PlateAnnotation({ media, note }: { media: PortfolioMedia; note: string }) {
+function PlateAnnotation({
+	media,
+	note,
+	objectPosition = 'left top',
+	plateRef = 'FIG.01',
+	anchorHref = '#portfolio-fig-01',
+}: {
+	media: PortfolioMedia;
+	note: string;
+	/**
+	 * Round-16 review (Issue #1266): the crop anchor. The cover's
+	 * annotation anchors `left bottom` so it reads a DIFFERENT
+	 * region than the hero's 全景 and the 成果 receipt's top band;
+	 * a gallery frame keeps `left top` (the reading edge).
+	 */
+	objectPosition?: string;
+	/** The plate reference the eyebrow names — `FIG.01` for the cover, `GALLERY` for another frame. */
+	plateRef?: string;
+	/** The back-link target; `undefined` drops it when the plate is not the hero cover. */
+	anchorHref?: string;
+}) {
 	return (
 		<SpecimenSheet
-			eyebrow="PLATE REF — FIG.01 · DETAIL CROP"
+			eyebrow={`PLATE REF — ${plateRef} · DETAIL CROP`}
 			meta="縦 crop — 行頭側を残す"
 			fig="REF.01"
 			tape="top-left"
 			rotate={0.5}
 		>
-			<PortfolioMediaFigure media={media} frameAspectRatio="4 / 5" frameObjectPosition="left top" />
+			<PortfolioMediaFigure
+				media={media}
+				frameAspectRatio="4 / 5"
+				frameObjectPosition={objectPosition}
+			/>
 			<p className={css({ margin: '0' })}>
 				<MarginNote flag="reference">{note}</MarginNote>
 			</p>
@@ -731,22 +789,24 @@ function PlateAnnotation({ media, note }: { media: PortfolioMedia; note: string 
 					hero の横 crop とは別の領域 — 行頭を残す縦 crop で、文は行頭から読み切れます
 				</MarginNote>
 			</p>
-			<p className={css({ margin: '0' })}>
-				<a
-					href="#portfolio-fig-01"
-					className={css({
-						fontFamily: 'mono',
-						fontSize: 'sm',
-						color: 'text.accent',
-						textDecoration: 'underline',
-						textUnderlineOffset: '0.18em',
-						textDecorationThickness: '1px',
-						_focusVisible: focusRing,
-					})}
-				>
-					FIG.01 を見る ↑
-				</a>
-			</p>
+			{anchorHref ? (
+				<p className={css({ margin: '0' })}>
+					<a
+						href={anchorHref}
+						className={css({
+							fontFamily: 'mono',
+							fontSize: 'sm',
+							color: 'text.accent',
+							textDecoration: 'underline',
+							textUnderlineOffset: '0.18em',
+							textDecorationThickness: '1px',
+							_focusVisible: focusRing,
+						})}
+					>
+						{plateRef} を見る ↑
+					</a>
+				</p>
+			) : null}
 		</SpecimenSheet>
 	);
 }

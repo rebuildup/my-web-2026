@@ -114,6 +114,15 @@ export interface CurrentProjectsProps {
 	 * `home-current-projects-list`.
 	 */
 	listTestId?: string;
+	/**
+	 * Issue #1266 round-16 (`/now` g04) — `compact` renders the same
+	 * records at ledger density: tighter row padding, a smaller
+	 * record name and a tighter facts column, so a MEASURED
+	 * enumeration (the GitHub-observed repositories) sits visibly
+	 * below the owner's named roster instead of reading as a second
+	 * ledger of equal weight. Default `default` is unchanged.
+	 */
+	density?: 'default' | 'compact';
 }
 
 // Every style in this module is built at module scope, and every `css()` call
@@ -188,6 +197,19 @@ const rowClassName = /* @__PURE__ */ css({
 });
 
 /**
+ * Round-16 (`/now` g04) — the compact row: same record, same facts,
+ * tighter measure. Used by the GitHub-observed enumeration so the
+ * measured ledger reads as subordinate to the named roster.
+ */
+const compactRowClassName = /* @__PURE__ */ css({
+	paddingBlock: '3',
+	borderBlockEnd: '1px solid {colors.border.subtle}',
+	'&:last-child': {
+		borderBlockEnd: 'none',
+	},
+});
+
+/**
  * Issue #1135 — the row's index number.
  *
  * The L-C review found the section read as one undifferentiated dump:
@@ -235,11 +257,32 @@ const nameClassName = /* @__PURE__ */ css({
 	letterSpacing: '-0.01em',
 });
 
+/** Round-16 — the compact row's name: one step down from `2xl`. */
+const compactNameClassName = /* @__PURE__ */ css({
+	margin: '0',
+	fontFamily: 'heading',
+	fontSize: 'xl',
+	fontWeight: '700',
+	color: 'text.default',
+	lineHeight: '1.25',
+	letterSpacing: '-0.01em',
+});
+
 const statusClassName = /* @__PURE__ */ css({
 	margin: '0',
 	marginBlockStart: '2',
 	fontFamily: 'sans',
 	fontSize: 'md',
+	color: 'text.muted',
+	lineHeight: '1.6',
+});
+
+/** Round-16 — the compact row's status line sits tighter. */
+const compactStatusClassName = /* @__PURE__ */ css({
+	margin: '0',
+	marginBlockStart: '1',
+	fontFamily: 'sans',
+	fontSize: 'sm',
 	color: 'text.muted',
 	lineHeight: '1.6',
 });
@@ -251,6 +294,19 @@ const metaListClassName = /* @__PURE__ */ css({
 	rowGap: '1',
 	margin: '0',
 	marginBlockStart: '4',
+	fontFamily: 'sans',
+	fontSize: 'sm',
+	lineHeight: '1.6',
+});
+
+/** Round-16 — the compact row's facts sit tighter under the status. */
+const compactMetaListClassName = /* @__PURE__ */ css({
+	display: 'grid',
+	gridTemplateColumns: { base: '1fr', md: '7rem 1fr' },
+	columnGap: '4',
+	rowGap: '1',
+	margin: '0',
+	marginBlockStart: '2',
 	fontFamily: 'sans',
 	fontSize: 'sm',
 	lineHeight: '1.6',
@@ -390,14 +446,28 @@ interface ProjectRowProps {
 	readonly grouped: boolean;
 	/** Position in the ordered published list (1-based) — the row's index number. */
 	readonly index: number;
+	/** Round-16 — ledger density for a subordinate enumeration. */
+	readonly compact?: boolean;
 }
 
-function ProjectRow({ project, today, changed, reducedMotion, grouped, index }: ProjectRowProps) {
+function ProjectRow({
+	project,
+	today,
+	changed,
+	reducedMotion,
+	grouped,
+	index,
+	compact = false,
+}: ProjectRowProps) {
 	const Heading = grouped ? 'h4' : 'h3';
 	const rows = metaRows(project, today);
 	const level = project.weight?.level;
 	return (
-		<li data-testid="home-current-project" data-project-id={project.id} className={rowClassName}>
+		<li
+			data-testid="home-current-project"
+			data-project-id={project.id}
+			className={compact ? compactRowClassName : rowClassName}
+		>
 			{/* Issue #1135 — the row became a two-column record: the name
 			    and its sentence on the left, the measured facts on the
 			    right, separated by a hairline. Before, every fact sat
@@ -413,7 +483,9 @@ function ProjectRow({ project, today, changed, reducedMotion, grouped, index }: 
 				    exists, and the name column takes the freed measure. */}
 				<GridItem span={{ base: 12, md: rows.length > 0 ? 5 : 11 }} start={{ base: 1, md: 2 }}>
 					<div className={rowHeaderClassName}>
-						<Heading className={nameClassName}>{project.name}</Heading>
+						<Heading className={compact ? compactNameClassName : nameClassName}>
+							{project.name}
+						</Heading>
 						{!grouped && level ? (
 							<span data-testid="home-current-project-level" className={levelTagClassName}>
 								{WEIGHT_LEVEL_LABELS[level.value]}
@@ -421,7 +493,7 @@ function ProjectRow({ project, today, changed, reducedMotion, grouped, index }: 
 						) : null}
 						{changed ? <ChangeMarker reducedMotion={reducedMotion} /> : null}
 					</div>
-					<p lang="ja" className={statusClassName}>
+					<p lang="ja" className={compact ? compactStatusClassName : statusClassName}>
 						{project.statusJa}
 					</p>
 					{project.link ? (
@@ -437,7 +509,7 @@ function ProjectRow({ project, today, changed, reducedMotion, grouped, index }: 
 						start={{ base: 1, md: 7 }}
 						className={factsColumnClassName}
 					>
-						<ProjectFacts rows={rows} />
+						<ProjectFacts rows={rows} compact={compact} />
 					</GridItem>
 				) : null}
 			</Grid>
@@ -465,10 +537,19 @@ function recentlyUpdatedCount(projects: readonly CurrentProjectRecord[], today: 
  * three rows (start / last update / measured window), and a row the
  * record does not carry is omitted rather than filled in.
  */
-function ProjectFacts({ rows }: { readonly rows: readonly MetaRow[] }) {
+function ProjectFacts({
+	rows,
+	compact = false,
+}: {
+	readonly rows: readonly MetaRow[];
+	readonly compact?: boolean;
+}) {
 	if (rows.length === 0) return null;
 	return (
-		<dl data-testid="home-current-project-meta" className={metaListClassName}>
+		<dl
+			data-testid="home-current-project-meta"
+			className={compact ? compactMetaListClassName : metaListClassName}
+		>
 			{rows.map((row) => (
 				<div key={row.label} className={css({ display: 'contents' })}>
 					<dt className={metaLabelClassName}>{row.label}</dt>
@@ -512,7 +593,9 @@ export function CurrentProjects({
 	variant = 'section',
 	groupHeadingLevel = 'h2',
 	listTestId = 'home-current-projects-list',
+	density = 'default',
 }: CurrentProjectsProps) {
+	const compact = density === 'compact';
 	const published = selectPublishedProjects(projects, today);
 	const visible = limit === undefined ? published : published.slice(0, limit);
 	const groups = groupByWeight(visible);
@@ -560,6 +643,7 @@ export function CurrentProjects({
 									reducedMotion={reducedMotion}
 									grouped
 									index={orderIndex.get(project.id) ?? 1}
+									compact={compact}
 								/>
 							))}
 						</Stack>
@@ -577,6 +661,7 @@ export function CurrentProjects({
 						reducedMotion={reducedMotion}
 						grouped={false}
 						index={orderIndex.get(project.id) ?? 1}
+						compact={compact}
 					/>
 				))}
 			</Stack>

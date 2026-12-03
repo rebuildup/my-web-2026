@@ -179,20 +179,21 @@ function NowRoute() {
 					fig="FIG.02"
 				>
 					<div className={sectionBodyClassName}>
-						<SpecimenSheet
-							eyebrow="FIELD LEDGER — OBSERVED"
-							meta={`${observed.length} 件`}
-							fig="PLATE.02"
-							scale
-						>
-							<CurrentProjects
-								projects={observed}
-								today={today}
-								variant="page"
-								groupHeadingLevel="h3"
-								listTestId="now-observed-projects-list"
-							/>
-						</SpecimenSheet>
+						{/* Round-16 review (Issue #1266, g04): the observed
+						    enumeration is SUBORDINATE evidence, not a second
+						    protagonist — it drops the mounted SpecimenSheet
+						    the named roster keeps and renders at compact
+						    ledger density, so 「いまの焦点」 in the hero
+						    stays the page's one spread and the GitHub
+						    record reads as the measurement log it is. */}
+						<CurrentProjects
+							projects={observed}
+							today={today}
+							variant="page"
+							groupHeadingLevel="h3"
+							listTestId="now-observed-projects-list"
+							density="compact"
+						/>
 						<div className={observedFooterClassName}>
 							<TextLink href="/activity" data-testid="now-activity-link">
 								<span>活動タイムラインですべての記録を読む</span>

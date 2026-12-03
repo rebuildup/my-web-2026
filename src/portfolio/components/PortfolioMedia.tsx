@@ -145,6 +145,21 @@ function boxAspectRatio(media: PortfolioMediaData): string | undefined {
 	return size ? `${size.width} / ${size.height}` : undefined;
 }
 
+/**
+ * Issue #1266 round-16 — `url === null` means the media host is not
+ * configured for this runtime: the row exists but no bytes can be
+ * delivered. Catalogue surfaces treat such a row as NO media and
+ * fall back to typography instead of mounting the placeholder
+ * frame at exhibit scale (the round-16 g04 defect: large empty
+ * grey figures at the archive's domain entrances and split
+ * strips). `PortfolioMediaFigure` itself keeps the placeholder
+ * contract for mounts that deliberately render a known row. The
+ * predicate itself lives in `../views` (the pure decision seam) so
+ * the catalogue views and the figures share one definition; it is
+ * re-exported here for the components' import site.
+ */
+export { isDeliverableMedia } from '../views';
+
 export function PortfolioMediaFigure({
 	media,
 	loading = 'lazy',

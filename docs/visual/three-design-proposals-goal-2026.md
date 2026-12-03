@@ -344,3 +344,15 @@ round-7 批評（23:31–23:41 JST）。**L が 3/5 シート PASS**（g01/g03/g
 
 - 証跡: design-round-7 を reviews-design-r7 の実 verdict で archive・push（J `0000b0d7` / K `15db2192` / L `055e9deb`）。SRC 明示の運用で再発なし。
 - round-8 修正 subagent 3件を起動。
+
+### 13.11 design-quality round 8 結果・round-9 修正（2026-12-04 00:50 JST）
+
+round-8 批評（00:33–00:43 JST、post-fix 15 シート）。**L が全 5 シート PASS に到達 — 採用検討可能な品質を達成**。J は全 FIX、K は g05 PASS + 4 FIX。
+
+- **L WORKSHOP FLOOR — 全シート PASS**: g01（about ADEQUATE/activity ADEQUATE/commission STRONG）、g02（contact ADEQUATE/design-system STRONG/dotfiles STRONG）、g03（index/keyboard STRONG・links ADEQUATE）、g04（now STRONG/portfolio-detail ADEQUATE/portfolio STRONG）、g05（stack ADEQUATE/tools STRONG）。round-6/7 の修正（activity ISO-date・章別資料・contact GitHub 主役・reaction 左端・stack 章構造）が受理された。残 ADEQUATE は許容範囲。
+- **J**: THIN 残 5 ページ — about（本文に主役の見せ場なし、代表作1点の大型場面要求）、contact（黒い案内板を主役化・GitHub 窓口の一本化）、links（外部群の見出し位置/行起点/余白の統一）、portfolio-detail（実装図↔成果画面の対応づけ）、stack（章別プロタゴニスト図: 実行基盤=分岐・品質/デリバリー=工程・Biome=前後比較）。STRONG: index/activity/keyboard/portfolio/tools/design-system。欠陥報告なし。
+- **K**: g05 PASS（stack ADEQUATE/tools STRONG）。THIN 4 ページ — commission（開発/映像の比較欄化・見積情報を第3工程に）、contact（GitHub リンクを最重要視覚要素に・手紙は後段へ）、links（索引↔本文群の順序/目印対応・列揃え）、portfolio（アーカイブ内の数作品ごとの視覚区切り）。ADEQUATE: about/now（「AI coding agent」パネルの孤立を修正要求）。STRONG: index/keyboard/activity/design-system/dotfiles/portfolio-detail/tools。
+
+- 証跡: design-round-8 を reviews-design-r8 の実 verdict で archive・push（J `8e42c29b` / K `2aea91f5` / L `ff37889f`）。
+- 機械検査 r8: axe は baseline の tools-color-palette iframe 内部のみ、geometry overflowX=0 全 route（J about mobile の前回 regression も解消維持）。
+- round-9 修正 subagent は J/K のみ起動（L は完了）。J=`8c3b095f`→archive 後、K=`f54f8bc8` の修正に続く round-9。

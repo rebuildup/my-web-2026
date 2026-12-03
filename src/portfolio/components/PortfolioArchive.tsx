@@ -205,7 +205,15 @@ function DomainEntrance({
 							})}
 						>
 							<Tape position="top-left" rotate={-6} width="56px" />
-							<PortfolioMediaFigure media={cover} loading="lazy" frameAspectRatio="3 / 2" />
+							{/* Round-10 review (Issue #1266): `left top` anchors
+							    the crop on the capture's reading edge — the same
+							    rule the detail page's tall plate already keeps. */}
+							<PortfolioMediaFigure
+								media={cover}
+								loading="lazy"
+								frameAspectRatio="3 / 2"
+								frameObjectPosition="left top"
+							/>
 						</a>
 						<div
 							className={css({
@@ -403,41 +411,27 @@ function ArchiveSplit({
 				<span>{`${to - from + 1} 件 — この区切りの代表作`}</span>
 			</p>
 			{cover ? (
+				// Round-10 review (Issue #1266): the strip used to reprint
+				// the representative's title + meta + summary — the same
+				// introduction the ledger row directly below already
+				// carries. The split is now a pure SIGNPOST: plate
+				// number, row range, and the chunk's figure (its own
+				// media caption, never the row's summary) as the visual
+				// marker for the works that follow.
 				<a
 					href={`/portfolio/${project.slug}`}
 					className={css({
-						display: 'grid',
-						gridTemplateColumns: { base: 'minmax(0, 1fr)', md: 'auto minmax(0, 1fr)' },
-						columnGap: '6',
-						rowGap: '3',
-						alignItems: 'center',
-						maxWidth: { md: '56rem' },
+						display: 'block',
+						maxWidth: { md: '24rem' },
 						_focusVisible: focusRing,
 					})}
 				>
-					<span className={css({ width: { base: '100%', md: '16rem' }, flexShrink: '0' })}>
-						<PortfolioMediaFigure media={cover} loading="lazy" frameAspectRatio="3 / 2" />
-					</span>
-					<span className={css({ minWidth: '0' })}>
-						<span
-							className={css({
-								display: 'block',
-								fontFamily: 'heading',
-								fontSize: 'lg',
-								fontWeight: '600',
-								lineHeight: '1.3',
-								color: 'text.default',
-							})}
-						>
-							<TitleRuns text={project.title} />
-						</span>
-						{meta ? <span className={metaClassName}>{meta}</span> : null}
-						<span
-							className={cx(summaryClassName, css({ marginBlockStart: '1', display: 'block' }))}
-						>
-							{project.summary}
-						</span>
-					</span>
+					<PortfolioMediaFigure
+						media={cover}
+						loading="lazy"
+						frameAspectRatio="3 / 2"
+						frameObjectPosition="left top"
+					/>
 				</a>
 			) : (
 				// No media in this chunk — the break still marks the
@@ -532,6 +526,47 @@ export function PortfolioArchive({ projects, selectedSlugs }: PortfolioArchivePr
 						borderBlockStartColor: 'border.subtle',
 					})}
 				>
+					{/* Round-10 review (Issue #1266): the domain's persistent
+					    marker — pinned to the viewport's top edge on the
+					    sheet's own paper while this facet's rows scroll past,
+					    so the current DOMAIN is readable mid-index. The next
+					    facet's marker arrives and takes the pin over. */}
+					<div
+						className={css({
+							position: 'sticky',
+							top: '0',
+							zIndex: '10',
+							display: 'flex',
+							alignItems: 'baseline',
+							gap: '3',
+							flexWrap: 'wrap',
+							paddingBlock: '2',
+							marginBlockEnd: '4',
+							backgroundColor: 'note.paper',
+							borderBlockEndWidth: '1px',
+							borderBlockEndStyle: 'solid',
+							borderBlockEndColor: 'border.subtle',
+						})}
+					>
+						<span
+							className={css({
+								fontFamily: 'mono',
+								fontSize: 'xs',
+								letterSpacing: '0.08em',
+								textTransform: 'uppercase',
+								color: 'text.muted',
+							})}
+						>
+							{`DOMAIN ${String(domainIndex + 1).padStart(2, '0')} — ${FACET_LABEL[facet]}`}
+						</span>
+						<span
+							lang="ja"
+							className={css({ fontFamily: 'sans', fontSize: 'sm', color: 'text.default' })}
+						>
+							{FACET_LABEL_JA[facet]}
+						</span>
+						<span className={groupCountClassName}>{groupProjects.length} 件</span>
+					</div>
 					<div className={css({ marginBlockEnd: '8' })}>
 						<DomainEntrance facet={facet} domainIndex={domainIndex} projects={groupProjects} />
 					</div>

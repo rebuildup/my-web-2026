@@ -436,7 +436,29 @@ function DirectoryGroup({ group, index }: { group: AboutLinkGroup; index: number
 				borderBlockStartColor: 'border.subtle',
 			})}
 		>
-			<div className={css({ display: 'flex', alignItems: 'baseline', gap: '3', flexWrap: 'wrap' })}>
+			{/* Round-10 review (Issue #1266): the heading row is now the
+			    group's PERSISTENT marker — sticky at the viewport's top
+			    edge on the sheet's own paper, so while a group's rows
+			    scroll past, its `0n — labelEn` seal stays pinned until
+			    the next group's marker arrives and takes over. Same
+			    number, same position, same whitespace as the hero's
+			    classification index. */}
+			<div
+				className={css({
+					position: 'sticky',
+					top: '0',
+					zIndex: '10',
+					display: 'flex',
+					alignItems: 'baseline',
+					gap: '3',
+					flexWrap: 'wrap',
+					paddingBlock: '2',
+					backgroundColor: 'note.paper',
+					borderBlockEndWidth: '1px',
+					borderBlockEndStyle: 'solid',
+					borderBlockEndColor: 'border.subtle',
+				})}
+			>
 				<p
 					className={css({
 						margin: '0',

@@ -1,8 +1,15 @@
 import { Fragment, type ReactNode } from 'react';
 import { css, cx } from '../../styled-system/css';
-import { FieldPaper, Postcard, SpecimenSheet, StampMark } from '../editorial/field-notes';
+import {
+	FieldPaper,
+	MarginNote,
+	Postcard,
+	SpecimenSheet,
+	StampMark,
+} from '../editorial/field-notes';
+import { HeroCopy } from '../editorial/hero/copy';
 import { listResetClassName } from '../editorial/primitives/Flow';
-import { PageHero } from '../editorial/primitives/PageHero';
+import { Grid, GridItem } from '../editorial/primitives/Grid';
 import { PageSection } from '../editorial/primitives/PageSection';
 import { Panel } from '../editorial/primitives/Panel';
 import { SectionHeading } from '../editorial/primitives/SectionHeading';
@@ -55,44 +62,107 @@ export interface ContactPageProps {
  *
  * No JS interactivity. The page is fully static SSR.
  */
+/** The small mono label above the hero's NEXT panel (PageHero's aside voice). */
+const asideLabelClassName = css({
+	margin: '0',
+	marginBlockEnd: '2',
+	fontFamily: 'mono',
+	fontSize: 'xs',
+	letterSpacing: '0.08em',
+	textTransform: 'uppercase',
+	color: 'text.muted',
+});
+
 export function ContactPage({ channels, empty, unverifiableCount }: ContactPageProps) {
 	return (
 		<>
 			<SkipLink />
-			<PageHero
-				labelledBy="contact-hero-title"
-				eyebrow="FIELD LOG — CH.00 · /contact"
-				title="Contact"
-				description="連絡は冒頭の連絡票から。掲載しているのは実在が確認できた channel のみで、各行に用途・窓口・確認状態を添えています。"
-				asideLabel="掲載方針 / Listing policy"
-				aside={
-					// Round-9 review (Issue #1266): the hero's right
-					// column used to sit empty — the first view now
-					// carries the listing rule beside the routes, so
-					// 「どこへ連絡するか」 and 「なぜこれだけが載るか」
-					// are read together.
-					<FieldPaper className={css({ padding: '4' })}>
-						<p className={css({ ...noteMonoSm, margin: '0' })}>VERIFIED ONLY</p>
-						<p
-							lang="ja"
+			{/* Round-10 review (Issue #1266): the slip used to sit inside
+			    the hero's 7-track copy column, so the primary GitHub URL
+			    wrapped to four lines in the narrow 窓口 field and the
+			    listing note / commissioning guidance floated a column
+			    away from the card. The hero is now composed directly:
+			    copy + a NEXT panel on the first band, then the contact
+			    slip across the FULL measure with its policy note and
+			    next-step pointer attached — 「連絡先を見つける → 依頼の
+			    出し方を確認する」 reads as one trace. */}
+			<PageSection rhythm="hero" hero="statement" labelledBy="contact-hero-title">
+				<Grid template="12" gap="6">
+					<GridItem span={{ base: 12, md: 12, lg: 7 }}>
+						<HeroCopy
+							labelledBy="contact-hero-title"
+							eyebrow="FIELD LOG — CH.00 · /contact"
+							title="Contact"
+							description="連絡は冒頭の連絡票から。掲載しているのは実在が確認できた channel のみで、各行に用途・窓口・確認状態を添えています。"
+						/>
+					</GridItem>
+					<GridItem
+						span={{ base: 12, md: 12, lg: 4 }}
+						start={{ base: 1, lg: 9 }}
+						className={css({ alignSelf: 'end' })}
+					>
+						<p className={asideLabelClassName}>NEXT — 依頼の出し方</p>
+						<FieldPaper className={css({ padding: '4' })}>
+							<p className={css({ ...noteMonoSm, margin: '0' })}>連絡票で窓口を確認したら</p>
+							<ul
+								className={css({
+									margin: '0',
+									marginBlockStart: '3',
+									padding: '0',
+									listStyle: 'none',
+									display: 'grid',
+									gap: '2',
+								})}
+							>
+								<li
+									className={css({
+										fontFamily: 'sans',
+										fontSize: 'sm',
+										lineHeight: '1.6',
+										color: 'text.default',
+									})}
+								>
+									制作・修正の依頼 — 受付状況は <TextLink href="/commission">/commission</TextLink>{' '}
+									で確認
+								</li>
+								<li
+									className={css({
+										fontFamily: 'sans',
+										fontSize: 'sm',
+										lineHeight: '1.6',
+										color: 'text.default',
+									})}
+								>
+									掲載内容の訂正 — 対象の URL と正しい内容を添える
+								</li>
+							</ul>
+						</FieldPaper>
+					</GridItem>
+					<GridItem span={12} className={css({ marginBlockStart: '2' })}>
+						<ContactSlip channels={channels} empty={empty} />
+						{/* The listing rule now sits ON the card's foot —
+						    the note the round-9 aside carried, moved next
+						    to the routes it governs. */}
+						<div
 							className={css({
-								margin: '0',
-								marginBlockStart: '2',
-								fontFamily: 'sans',
-								fontSize: 'sm',
-								lineHeight: '1.6',
-								color: 'text.default',
+								display: 'flex',
+								alignItems: 'baseline',
+								gap: '4',
+								flexWrap: 'wrap',
+								marginBlockStart: '4',
 							})}
 						>
-							実在が確認できた channel のみ掲載 —
-							確認できない経路はこのページに出ません。監査期間を過ぎた channel
-							は再確認の注記付きで残ります。
-						</p>
-					</FieldPaper>
-				}
-			>
-				<ContactSlip channels={channels} empty={empty} />
-			</PageHero>
+							<MarginNote flag="reference">
+								VERIFIED ONLY — 実在が確認できた channel
+								のみ掲載。確認できない経路はこのページに出ません。
+							</MarginNote>
+							<span className={css(noteMonoSm)}>
+								監査期間を過ぎた channel は再確認の注記付きで残ります
+							</span>
+						</div>
+					</GridItem>
+				</Grid>
+			</PageSection>
 			<main id="main">
 				<PageSection labelledBy="channels-heading">
 					<SectionHeading
@@ -208,7 +278,9 @@ function ContactSlip({
 	empty: boolean;
 }) {
 	return (
-		<div className={css({ marginBlockStart: '8' })}>
+		// Round-10: the slip now spans the hero's full measure, so the
+		// top margin only needs to clear the grid's own gap.
+		<div className={css({ marginBlockStart: '2' })}>
 			<SpecimenSheet
 				eyebrow="連絡票 — CONTACT SLIP"
 				title="連絡票"
@@ -336,7 +408,12 @@ function SlipRow({
 					display: 'grid',
 					gridTemplateColumns: {
 						base: '1fr',
-						md: 'minmax(0, 9rem) minmax(0, 1.6fr) minmax(0, 1fr)',
+						// Round-10 review (Issue #1266): the primary row's
+						// 窓口 field takes a wider share — the GitHub URL
+						// must read in one breath, not wrap to four lines.
+						md: primary
+							? 'minmax(0, 7rem) minmax(0, 3fr) minmax(0, 1fr)'
+							: 'minmax(0, 9rem) minmax(0, 1.6fr) minmax(0, 1fr)',
 					},
 					columnGap: '6',
 					rowGap: '3',
@@ -358,7 +435,11 @@ function SlipRow({
 							display: 'inline-flex',
 							alignItems: 'baseline',
 							gap: '2',
-							flexWrap: 'wrap',
+							// Round-10: the primary route's arrow stays on the
+							// URL's line — `nowrap` keeps the ↗ from dropping
+							// to a second row while the <wbr>-broken URL text
+							// inside still wraps when it must.
+							flexWrap: primary ? 'nowrap' : 'wrap',
 							fontFamily: 'sans',
 							// Round-9 review (Issue #1266): the primary
 							// route's link is the page's most prominent

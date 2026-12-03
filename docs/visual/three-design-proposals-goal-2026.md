@@ -224,3 +224,16 @@ Goal を親の #1266 に接続し、実行側が必要に応じ子 Issue / Spec 
 - **レビュー証跡**: `docs/visual/proposals/<name>/vision-review/design-round-1/` に批評 markdown + README を commit（J `3172c919` / K `88e2ee6d` / L `e390fd2f`）。
 - **round-2 再批評**: 修正後の full-page 再撮影・シート再構築済み（`.tmp/captures-v2-full/`、`.tmp/v2/sheets-full/`）。codex exec クォータ枯渇のため 15:38 JST リセット後に `design-batch.sh` を実行予定。
 - head: J `3172c919` / K `88e2ee6d` / L `e390fd2f`。
+
+### 12.4 ADEQUATE→STRONG 改善ラウンド（2026-12-03）
+
+round-1 評価で ADEQUATE に留まったページを、THIN 修正の完了を待たず並行して深化させた（codex クォータ待ち時間を制作に充当）。各案1 subagent が批評の逐語指摘に沿って構成を再設計:
+
+- **J `53b06dd1`**: /about 経験 still の premiere card 化 + skills を REEL 01–04/A/B の章別リール構成、/keyboard KeyDetail を close-up shot + OS 比較を REEL A/B、/now focus facts の対比較揃え、/tools「Now showing」キュレーション、/dotfiles ArchivalStamp。
+- **K `da41ab17`**: /about skills を SkillContext 別3密度（platform=SpecimenSheet 2列 / ledger / archive slips、SK.01–17 通し採番）、/dotfiles BoundaryLedger（FIG.01b、code→annotation→StampMark 行）、/tools を番号付き field tray + 密な catalogue slip 化。
+- **L `fb35053c`**: /commission 工程6行を work-order JobTicket 6枚（3列、ol 意味論保持）+ ソフト一覧を pinned packet + stencil tag 化、/dotfiles boundary 2面を素材差別化（graph paper vs brushed metal）。
+
+**回帰修正（r2 監査で検出・修正済み）**: J /about light の archive ledger opacity 0.85 による color-contrast 4.06 → opacity 除去（`2402b5fb`）。K StampMark 無旗色 `text.muted`@0.9 が dark で 4.43 → `text.default` へ（`ffc59a64`）。L /commission mobile で tape overhang が overflowX=95 → セクション `overflow-x: clip`（`d9d0bf24`）。
+
+**監査（-r2 再実施・全グリーン）**: axe/geometry JSON を各案に commit（J `43d15f3c` / K `7a155f30` / L `bca37c46`）。残存は `tools-color-palette` iframe 内部 baseline のみ。full-page 再撮影・シート再構築は 13:20 JST に完了し、round-2 codex 批評（15:41 予定）はこの最終状態を評価する。
+- head: J `43d15f3c` / K `7a155f30` / L `bca37c46`（全て origin push 済み）。

@@ -170,6 +170,27 @@ const domainHeaderClassName = /*#__PURE__*/ css({
 	flexWrap: 'wrap',
 	gap: '3',
 	margin: '0',
+	// Issue #1266 round-6 — the domain entrance gets a baseline rule:
+	// the tag + name + count now sit ON a hairline that the group's
+	// rows hang from, so crossing into a new domain reads as entering
+	// a different drawer, not just passing a look-alike heading.
+	paddingBlockEnd: '3',
+	borderBlockEndWidth: '1px',
+	borderBlockEndStyle: 'solid',
+	borderBlockEndColor: 'border.subtle',
+});
+
+/**
+ * Issue #1266 round-6 — each domain's rows sit on a shallow left
+ * rail (the shelf edge the archive rows hang from), so a group is a
+ * bounded run of entries under its stamped header instead of an
+ * unbroken continuation of the previous domain's list.
+ */
+const domainListClassName = /*#__PURE__*/ css({
+	borderInlineStartWidth: '1px',
+	borderInlineStartStyle: 'solid',
+	borderInlineStartColor: 'border.subtle',
+	paddingInlineStart: { base: '3', md: '5' },
 });
 
 const domainIndexClassName = /*#__PURE__*/ css({
@@ -257,7 +278,7 @@ export function PortfolioArchive({ projects, selectedSlugs }: PortfolioArchivePr
 					data-facet={facet}
 					className={css({ marginBlockStart: groupIndex === 0 ? '8' : '0' })}
 				>
-					{groupIndex > 0 ? <RuleStrip className={css({ marginBlock: '6' })} /> : null}
+					{groupIndex > 0 ? <RuleStrip className={css({ marginBlock: '8' })} /> : null}
 					<div
 						className={cx(
 							domainHeaderClassName,
@@ -276,7 +297,7 @@ export function PortfolioArchive({ projects, selectedSlugs }: PortfolioArchivePr
 							<span className={groupCountClassName}>{groupProjects.length}</span>
 						</h3>
 					</div>
-					<ol className={listResetClassName}>
+					<ol className={cx(listResetClassName, domainListClassName)}>
 						{groupProjects.map((project) => {
 							const number = next;
 							next += 1;

@@ -105,7 +105,7 @@ const SECTION_DEFINITIONS: ReadonlyArray<{
 		eyebrow: '05',
 		title: '成果 / Evidence',
 		description:
-			'判断が実現したことを確認できる資料です。証拠となるリンクは右の pinned packet にひも付けてあります。',
+			'判断が実現したことを確認できる資料です。成果を確認できる先と参考資料は、この区画の末尾にひとまとめにしてあります。',
 		field: 'evidenceMd',
 	},
 	{
@@ -220,6 +220,65 @@ function partitionMarkdownBlocks(blocks: readonly string[], parts: number): stri
 }
 
 /**
+ * Issue #1266 round-6 review — is this block ONLY markdown heading
+ * lines? A heading that introduces prose stays with its prose inside
+ * one block only when the author left no blank line; a lone heading
+ * block is a label for whatever FOLLOWS it, so it is kept only while
+ * a later block still carries readable text.
+ */
+function isHeadingOnlyBlock(source: string): boolean {
+	const lines = source
+		.split('\n')
+		.map((line) => line.trim())
+		.filter((line) => line !== '');
+	return lines.length > 0 && lines.every((line) => /^#{1,6}\s/.test(line));
+}
+
+/**
+ * Issue #1266 round-6 review — does the block still say something a
+ * reader can read once every markdown link is unwrapped to its text?
+ * A block that is ONLY links ("- [GitHub](…)\n- [Website](…)")
+ * leaves punctuation behind and nothing else; its destinations now
+ * live in the consolidated evidence packet, so printing the bare
+ * words would be a second, link-less copy of the same list.
+ */
+function hasReadableText(source: string): boolean {
+	const withoutLinks = source.replace(/\[[^\]]*\]\([^)\s]*\)/g, '');
+	// Strip markup punctuation, digits and whitespace; whatever
+	// survives (letters, CJK) is text a reader can actually read.
+	return withoutLinks.replace(/[#*_~`|\-[\]{}()<>:;,.!?'"/\\=+\d\s]/g, '') !== '';
+}
+
+/**
+ * The evidence section's prose blocks for the consolidated-packet
+ * layout (Issue #1266 round-6 review): link-only blocks are dropped
+ * (the packet carries their destinations once), a heading-only block
+ * survives only while a LATER block still carries readable text —
+ * a heading whose whole subject was a link list would otherwise
+ * float above the packet naming nothing.
+ */
+function evidenceProseBlocks(
+	source: string,
+	strip: (md: string) => string,
+): { key: string; markdown: string }[] {
+	const blocks = splitMarkdownBlocks(source);
+	const readable = blocks.map((block) => hasReadableText(block));
+	return blocks
+		.map((block, index) => ({ block, index }))
+		.filter(({ block, index }) => {
+			if (isHeadingOnlyBlock(block)) {
+				return readable.slice(index + 1).some(Boolean);
+			}
+			return readable[index] === true;
+		})
+		.map(({ block, index }) => ({
+			key: `evidence-block-${index}`,
+			markdown: strip(block),
+		}))
+		.filter((entry) => entry.markdown.trim() !== '');
+}
+
+/**
  * One confirming destination inside the evidence citation cluster —
  * the `<li>` the pinned packet used to inline. Round-5 co-locates the
  * cluster with the prose block that cites it, so the entry renderer
@@ -307,6 +366,36 @@ function EvidenceCitationEntry({
 	);
 }
 
+/**
+ * Issue #1266 round-6 review — one labelled citation group inside
+ * the consolidated evidence packet. The packet is the section's
+ * single destination list; the label says WHICH kind of confirmation
+ * the entries are (the project's own published surfaces vs. the
+ * background reading around them), so 成果 and 参考資料 each appear
+ * exactly once instead of scattered per prose block.
+ */
+function EvidenceLinkGroup({
+	label,
+	citations,
+	project,
+}: {
+	label: string;
+	citations: readonly EvidenceCitation[];
+	project: PortfolioProject;
+}) {
+	if (citations.length === 0) return null;
+	return (
+		<div className={css({ minWidth: '0' })}>
+			<p className={css(eyebrowMonoXs)}>{label}</p>
+			<Stack as="ul" gap="3" className={listResetClassName}>
+				{citations.map((citation) => (
+					<EvidenceCitationEntry key={citation.key} citation={citation} project={project} />
+				))}
+			</Stack>
+		</div>
+	);
+}
+
 export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 	const cover = project.media.find((m) => m.isCover) ?? project.media[0] ?? null;
 	const coverIndex = cover === null ? -1 : project.media.indexOf(cover);
@@ -343,6 +432,21 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 	const proseStripUrls = new Set([...linkUrls, ...evidenceUrls]);
 	const dedupeAll = (md: string) => stripProjectLinks(md, proseStripUrls);
 	const railLinks = project.links.filter((link) => !citationKeys.has(canonicalUrlKey(link.url)));
+	// Issue #1266 round-6 review — the evidence packet is now ONE
+	// consolidated list at the section's end, split into the two
+	// kinds of confirmation the review named: destinations that ARE
+	// the project's own declared surfaces (`project.links` rows —
+	// the repository, the live site: what the outcome IS) lead as
+	// 成果, and every other cited URL follows as 参考資料. Each
+	// category prints exactly once; the per-block packets of round 5
+	// are gone.
+	const declaredLinkKeys = new Set(project.links.map((link) => canonicalUrlKey(link.url)));
+	const outcomeCitations = evidenceCitations.filter((citation) =>
+		declaredLinkKeys.has(citation.key),
+	);
+	const referenceCitations = evidenceCitations.filter(
+		(citation) => !declaredLinkKeys.has(citation.key),
+	);
 	// Issue #870: a `kind: 'video'` link whose URL this repository can
 	// validate gets a play affordance instead of being only a line in
 	// §07. The primary link is then the first NON-video link, so the
@@ -617,10 +721,12 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 						// a stencil tag marks the rail as the decision's
 						// shipped result and each frame carries its index.
 						const withScreens = section.id === 'implementation' && screens.length > 0;
-						// Round-3 review — Evidence gets the confirming
-						// packet: every destination the prose cites, deduped
-						// and labelled by what it verifies, pinned beside
-						// the prose instead of flattened into the far rail.
+						// Round-6 review — a SINGLE shipped frame is the
+						// section's protagonist, not a rail item: the one
+						// judgment the prose records gets the screen it
+						// produced, magnified, beside it.
+						const singleScreen =
+							section.id === 'implementation' && screens.length === 1 ? screens[0] : null;
 						const withEvidencePacket = section.id === 'evidence' && evidenceCitations.length > 0;
 						// Round-5 review — 実装 pairs each decision chunk
 						// with ITS shipped frame instead of stacking all
@@ -639,32 +745,16 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 							implBlocks.length >= screens.length
 								? partitionMarkdownBlocks(implBlocks, screens.length)
 								: null;
-						// Round-5 — the evidence prose flows as blocks and
-						// each block carries the citations ITS OWN text
-						// makes, so a claim and its confirming destination
-						// sit together instead of across a two-column
-						// spread. A URL cited by two blocks prints once,
-						// beside the first.
-						const evidenceBlocks =
+						// Round-6 — the evidence prose flows as readable
+						// blocks only: link-only blocks and orphaned
+						// headings are dropped (the consolidated packet
+						// below carries every destination once), and each
+						// surviving block keeps its text with the links
+						// unwrapped — the same `proseStripUrls` contract
+						// the rest of the page obeys.
+						const evidenceProse =
 							section.id === 'evidence' && withEvidencePacket
-								? (() => {
-										const seen = new Set<string>();
-										return splitMarkdownBlocks(body)
-											.map((block) => {
-												const citations = extractEvidenceCitations(block).filter((citation) => {
-													if (seen.has(citation.key)) return false;
-													seen.add(citation.key);
-													return true;
-												});
-												return {
-													markdown: stripProjectLinks(block, proseStripUrls),
-													citations,
-												};
-											})
-											.filter(
-												(entry) => entry.markdown.trim() !== '' || entry.citations.length > 0,
-											);
-									})()
+								? evidenceProseBlocks(body, dedupeAll)
 								: null;
 						return (
 							<PageSection
@@ -754,6 +844,55 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 											);
 										})}
 									</Stack>
+								) : singleScreen ? (
+									// Round-6 review — ONE shipped frame means ONE
+									// representative judgment: the prose records
+									// the decision, the magnified frame beside it
+									// IS the screen region that decision produced,
+									// and the caption + note annotate what to look
+									// at. No rail, no second frame — the
+									// judgment → screen pair reads in one glance.
+									<Grid template="12" gap="6" columnGap={{ base: '4', lg: '10' }}>
+										<GridItem span={{ base: 12, lg: 5 }} className={css({ minWidth: '0' })}>
+											<PortfolioMarkdown source={dedupeAll(body)} />
+										</GridItem>
+										<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>
+											<PinnedArtifact fastener="pin" tone="paper" tilt={0.8}>
+												<Stack gap="3">
+													<StencilTag>detail — the shipped surface, enlarged</StencilTag>
+													<PortfolioMediaFigure
+														media={singleScreen}
+														loading="lazy"
+														frameAspectRatio="16 / 9"
+														frameZoom={1.22}
+														hideCaption
+													/>
+													<p
+														className={css({
+															margin: '0',
+															fontFamily: 'sans',
+															fontSize: 'sm',
+															lineHeight: '1.6',
+															color: 'text.default',
+														})}
+													>
+														{singleScreen.caption ?? singleScreen.alt}
+													</p>
+													<p
+														className={css({
+															margin: '0',
+															fontFamily: 'sans',
+															fontSize: 'xs',
+															lineHeight: '1.6',
+															color: 'text.muted',
+														})}
+													>
+														左の判断が公開面にどう現れたかを拡大して示しています。
+													</p>
+												</Stack>
+											</PinnedArtifact>
+										</GridItem>
+									</Grid>
 								) : withScreens ? (
 									<Grid template="12" gap="6" columnGap={{ base: '4', lg: '10' }}>
 										<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>
@@ -816,50 +955,45 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 											</Stack>
 										</GridItem>
 									</Grid>
-								) : evidenceBlocks ? (
-									// Round-5 — the evidence prose flows as blocks
-									// and each block's OWN citations pin directly
-									// beneath it: a claim and its confirming
-									// destination read together (claim →
-									// where-to-check) instead of sitting at
-									// opposite ends of a two-column spread.
+								) : evidenceProse ? (
+									// Round-6 review — the evidence section stops
+									// being a per-block catalogue: readable prose
+									// flows first, then ONE pinned packet carries
+									// every cited destination exactly once, split
+									// into 成果 (the project's own declared
+									// surfaces) and 参考資料 (the background
+									// reading), each labelled so the reader knows
+									// what checking it confirms.
 									<Stack gap="10">
-										{evidenceBlocks.map((entry) => (
-											<div key={entry.markdown} className={css({ minWidth: '0' })}>
-												{entry.markdown.trim() !== '' ? (
-													<PortfolioMarkdown source={entry.markdown} />
-												) : null}
-												{entry.citations.length > 0 ? (
-													<div className={css({ marginBlockStart: '4' })}>
-														<PinnedArtifact fastener="clip" tone="paperShade" tilt={0.8}>
-															<Stack gap="3">
-																<StencilTag>evidence — 確認先</StencilTag>
-																<p
-																	className={css({
-																		margin: '0',
-																		fontFamily: 'sans',
-																		fontSize: 'sm',
-																		lineHeight: '1.6',
-																		color: 'text.muted',
-																	})}
-																>
-																	この判断が実現したものを確認できる先です。
-																</p>
-																<Stack as="ul" gap="3" className={listResetClassName}>
-																	{entry.citations.map((citation) => (
-																		<EvidenceCitationEntry
-																			key={citation.key}
-																			citation={citation}
-																			project={project}
-																		/>
-																	))}
-																</Stack>
-															</Stack>
-														</PinnedArtifact>
-													</div>
-												) : null}
-											</div>
+										{evidenceProse.map((entry) => (
+											<PortfolioMarkdown key={entry.key} source={entry.markdown} />
 										))}
+										<PinnedArtifact fastener="clip" tone="paperShade" tilt={0.8}>
+											<Stack gap="4">
+												<StencilTag>evidence — 確認先 / references</StencilTag>
+												<p
+													className={css({
+														margin: '0',
+														fontFamily: 'sans',
+														fontSize: 'sm',
+														lineHeight: '1.6',
+														color: 'text.muted',
+													})}
+												>
+													この判断が実現したものを確認できる先と、背景をたどる参考資料です。
+												</p>
+												<EvidenceLinkGroup
+													label="成果として確認できる先"
+													citations={outcomeCitations}
+													project={project}
+												/>
+												<EvidenceLinkGroup
+													label="参考資料・参照ソース"
+													citations={referenceCitations}
+													project={project}
+												/>
+											</Stack>
+										</PinnedArtifact>
 									</Stack>
 								) : section.id === 'motivation' ? (
 									// Round-3 review — 動機 is usually a short

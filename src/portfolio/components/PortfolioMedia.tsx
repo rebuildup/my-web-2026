@@ -116,6 +116,18 @@ export interface PortfolioMediaProps {
 	 * aspect-ratio reservation rather than a Panda class.
 	 */
 	frameObjectPosition?: string;
+	/**
+	 * Issue #1266 round-6 review — a magnified render of the SAME
+	 * frame: the bitmap is scaled inside an `overflow: hidden` well
+	 * carrying the identical frame ratio, so a detail page can show
+	 * "the screen region this decision shipped" enlarged without a
+	 * second asset or a stretched bitmap. Only meaningful together
+	 * with `frameAspectRatio` (the well reserves the same box the
+	 * unzoomed frame would, so the Issue #486 CLS contract is
+	 * unchanged). Static transform — no motion, nothing for
+	 * `prefers-reduced-motion` to suppress.
+	 */
+	frameZoom?: number;
 }
 
 /**
@@ -149,6 +161,7 @@ export function PortfolioMediaFigure({
 	className,
 	frameAspectRatio,
 	frameObjectPosition,
+	frameZoom,
 	captionFlush = false,
 	hideCaption = false,
 }: PortfolioMediaProps) {
@@ -182,26 +195,53 @@ export function PortfolioMediaFigure({
 		);
 	}
 
+	// `frameZoom` only has a well to live in when a frame ratio was
+	// declared — without one the row's intrinsic box is the contract
+	// and a magnified crop would break it.
+	const zoomed = frameZoom !== undefined && frameAspectRatio !== undefined && frameZoom > 1;
 	return (
 		<Stack as="figure" gap="2" className={cx(css({ margin: '0' }), className)}>
-			<img
-				src={media.url}
-				alt={media.alt}
-				width={size?.width}
-				height={size?.height}
-				loading={loading}
-				decoding="async"
-				onError={handleError}
-				className={cx(imageStyle, frameAspectRatio ? frameCropStyle : undefined)}
-				style={
-					aspectRatio || frameObjectPosition
-						? {
-								...(aspectRatio ? { aspectRatio } : {}),
-								...(frameObjectPosition ? { objectPosition: frameObjectPosition } : {}),
-							}
-						: undefined
-				}
-			/>
+			{zoomed ? (
+				// The well carries the frame's own box (same inline
+				// `aspect-ratio` reservation the unzoomed `<img>` used)
+				// and clips the scaled bitmap — the magnifier without
+				// a second request.
+				<span className={zoomWellStyle} style={aspectRatio ? { aspectRatio } : undefined}>
+					<img
+						src={media.url}
+						alt={media.alt}
+						width={size?.width}
+						height={size?.height}
+						loading={loading}
+						decoding="async"
+						onError={handleError}
+						className={zoomImageStyle}
+						style={{
+							transform: `scale(${frameZoom})`,
+							transformOrigin: '50% 30%',
+						}}
+					/>
+				</span>
+			) : (
+				<img
+					src={media.url}
+					alt={media.alt}
+					width={size?.width}
+					height={size?.height}
+					loading={loading}
+					decoding="async"
+					onError={handleError}
+					className={cx(imageStyle, frameAspectRatio ? frameCropStyle : undefined)}
+					style={
+						aspectRatio || frameObjectPosition
+							? {
+									...(aspectRatio ? { aspectRatio } : {}),
+									...(frameObjectPosition ? { objectPosition: frameObjectPosition } : {}),
+								}
+							: undefined
+					}
+				/>
+			)}
 			{media.caption && !hideCaption ? (
 				<figcaption className={captionFlush ? captionFlushStyle : captionStyle}>
 					{media.caption}
@@ -247,6 +287,44 @@ const imageStyle = css({
  */
 const frameCropStyle = css({
 	objectFit: 'cover',
+});
+
+/**
+ * `frameZoom` well — the clipping frame the magnified bitmap lives
+ * in. It reserves the SAME `aspect-ratio` the unzoomed `<img>` used
+ * (inline style, server-rendered), so the reserved-box contract of
+ * Issue #486 holds identically; `overflow: hidden` is what turns
+ * the scaled bitmap into a crop instead of a layout overflow.
+ */
+const zoomWellStyle = css({
+	display: 'block',
+	width: '100%',
+	overflow: 'hidden',
+	borderRadius: '6px',
+	backgroundColor: 'bg.subtle',
+	border: '1px solid {colors.border.subtle}',
+});
+
+/**
+ * The magnified bitmap inside the well: fills the well's box (the
+ * unzoomed path's `height: auto` + intrinsic ratio does not apply —
+ * the well owns the ratio now) and is then scaled past it. This is
+ * a COMPLETE class, not an override over `imageStyle`: `cx()` does
+ * not order conflicting atomic declarations, so `height: '100%'`
+ * could lose to `imageStyle`'s `height: 'auto'`. It restates the
+ * whole frame contract — `object-fit: cover` included, since the
+ * well's ratio differs from the bitmap's — and the hairline border
+ * travels with the bitmap, so the zoom reads as the screen itself
+ * enlarged, bezel included.
+ */
+const zoomImageStyle = css({
+	display: 'block',
+	width: '100%',
+	height: '100%',
+	objectFit: 'cover',
+	borderRadius: '6px',
+	backgroundColor: 'bg.subtle',
+	border: '1px solid {colors.border.subtle}',
 });
 
 const captionStyle = css({

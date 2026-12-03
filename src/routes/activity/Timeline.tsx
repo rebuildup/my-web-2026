@@ -4,12 +4,14 @@ import {
 	ACTIVITY_SOURCE_LABELS_JA,
 	ACTIVITY_SOURCE_STATUS_LABELS_JA,
 	ACTIVITY_TIMELINE_KINDS,
+	type ActivityHighlights,
 	type ActivityTimeline,
 	type ActivityTimelineItem,
 } from '../../activity/contract';
 import { Disclosure } from '../../editorial/primitives/Disclosure';
 import { Grid, GridItem } from '../../editorial/primitives/Grid';
 import { noteSansMdPlain, tabularDateSm } from '../../editorial/primitives/shared-styles';
+import { PinnedArtifact, StencilTag } from '../../editorial/workshop';
 import { formatActivityDate } from './dates';
 
 /**
@@ -180,12 +182,30 @@ const kindCountsClassName = css({
 });
 
 const itemClassName = css({
-	paddingBlock: '4',
+	// Issue #1266 round-6 — same-month rows sit tighter so a month
+	// reads as ONE cluster; the whitespace moved to the month
+	// boundary (`monthGroupClassName`) where the eye needs it.
+	paddingBlock: '3',
 	borderBottomWidth: '1px',
 	borderBottomStyle: 'solid',
 	borderBottomColor: 'border.subtle',
 	'&:last-child': {
 		borderBottomWidth: '0',
+	},
+});
+
+/**
+ * Issue #1266 round-6 — the month boundary IS whitespace: every
+ * month group after the first inside its year gets a wide gap
+ * before its label, so 「いつ、何が積み上がったか」 reads from the
+ * air between clusters, not from rules.
+ */
+const monthGroupClassName = css({
+	// `:first-of-type`, not `:first-child` — the year heading is the
+	// group's first child, so the FIRST month div is the first DIV
+	// of its type and must keep the tight gap under the year rule.
+	'&:not(:first-of-type)': {
+		marginBlockStart: '8',
 	},
 });
 
@@ -357,9 +377,19 @@ function TimelineItemRow({
 }) {
 	const dateText = item.dateLabel ?? formatActivityDate(item.at);
 	const hasCover = item.cover !== undefined;
+	// Issue #1266 round-6 — the highlight band's strong/weak reaches
+	// the year table too: a marked row WITHOUT a cover still earns
+	// the promoted title weight (cover rows already carry it via
+	// their frame), so the edited layer's picks read at a glance in
+	// the chronology, not only in the highlight band.
+	const emphasized = marked && !hasCover;
+	const promoted = hasCover || emphasized;
 	return (
 		<li
-			className={cx(itemClassName, hasCover ? css({ paddingBlock: '5' }) : undefined)}
+			className={cx(
+				itemClassName,
+				hasCover ? css({ paddingBlock: '5' }) : emphasized ? css({ paddingBlock: '4' }) : undefined,
+			)}
 			data-timeline-item={item.id}
 		>
 			<Grid template="12" columnGap="4" rowGap="2">
@@ -377,7 +407,7 @@ function TimelineItemRow({
 							href={item.href}
 							className={cx(
 								linkClassName,
-								hasCover ? css({ fontSize: 'lg', fontWeight: '700' }) : undefined,
+								promoted ? css({ fontSize: 'lg', fontWeight: '700' }) : undefined,
 								item.kind === 'release' ? repoIdClassName : undefined,
 							)}
 							{...(isInternalHref(item.href)
@@ -390,7 +420,7 @@ function TimelineItemRow({
 						<span
 							className={cx(
 								titleClassName,
-								hasCover ? css({ fontSize: 'lg', fontWeight: '700' }) : undefined,
+								promoted ? css({ fontSize: 'lg', fontWeight: '700' }) : undefined,
 								item.kind === 'release' ? repoIdClassName : undefined,
 							)}
 						>
@@ -480,9 +510,16 @@ function groupByYearMonth(items: readonly ActivityTimelineItem[]): YearGroup[] {
 
 export interface ActivityTimelineProps {
 	readonly timeline: ActivityTimeline | null;
+	/**
+	 * Issue #1266 round-6 — the highlight band's picks, so the folded
+	 * archive marks the same entries the edited layer selected (the
+	 * 「選定」 badge + promoted title). Same contract as the latest
+	 * strip: ids only, never a re-derived fact.
+	 */
+	readonly markedIds?: ReadonlySet<string>;
 }
 
-export function ActivityTimelineView({ timeline }: ActivityTimelineProps) {
+export function ActivityTimelineView({ timeline, markedIds }: ActivityTimelineProps) {
 	if (!timeline) {
 		return (
 			<p className={css(noteSansMdPlain)} data-testid="activity-timeline">
@@ -535,14 +572,18 @@ export function ActivityTimelineView({ timeline }: ActivityTimelineProps) {
 									</span>
 								</h3>
 								{year.months.map((month) => (
-									<div key={month.month}>
+									<div key={month.month} className={monthGroupClassName}>
 										<h4 className={monthLabelClassName}>
 											<span>{monthLabel(month.month)}</span>
 											<span className={yearCountClassName}>{`${month.items.length} 件`}</span>
 										</h4>
 										<ul className={css({ margin: '0', padding: '0', listStyle: 'none' })}>
 											{month.items.map((item) => (
-												<TimelineItemRow key={item.id} item={item} />
+												<TimelineItemRow
+													key={item.id}
+													item={item}
+													marked={markedIds?.has(item.id) ?? false}
+												/>
 											))}
 										</ul>
 									</div>
@@ -570,6 +611,7 @@ export function ActivityTimelineView({ timeline }: ActivityTimelineProps) {
 export function ActivityLatestEntries({
 	timeline,
 	markedIds,
+	excludeIds,
 	limit = 8,
 }: {
 	readonly timeline: ActivityTimeline | null;
@@ -579,10 +621,16 @@ export function ActivityLatestEntries({
 	 * 「選定」 badge). Ids only; the strip never re-derives a fact.
 	 */
 	readonly markedIds?: ReadonlySet<string>;
+	/**
+	 * Issue #1266 round-6 — ids already featured above the strip (the
+	 * lead record), so the newest-entries window never prints the
+	 * same record twice in one view.
+	 */
+	readonly excludeIds?: ReadonlySet<string>;
 	readonly limit?: number;
 }) {
 	if (!timeline || timeline.items.length === 0) return null;
-	const latest = timeline.items.slice(0, limit);
+	const latest = timeline.items.filter((item) => !excludeIds?.has(item.id)).slice(0, limit);
 	return (
 		<div data-testid="activity-latest" className={css({ marginBlockEnd: '10' })}>
 			<p
@@ -620,7 +668,7 @@ export function ActivityLatestEntries({
 							</span>
 						</h3>
 						{year.months.map((month) => (
-							<div key={month.month}>
+							<div key={month.month} className={monthGroupClassName}>
 								<h4 className={monthLabelClassName}>
 									<span>{monthLabel(month.month)}</span>
 									<span className={yearCountClassName}>{`${month.items.length} 件`}</span>
@@ -679,4 +727,268 @@ function KindCounts({ items }: { readonly items: readonly ActivityTimelineItem[]
 	);
 	if (parts.length === 0) return null;
 	return <p className={kindCountsClassName}>{parts.join(' · ')}</p>;
+}
+
+/* ------------------------------------------------------------------ */
+/* The lead record (Issue #1266 round-6 review)                        */
+/*                                                                     */
+/* The page opens on ONE representative record — the newest          */
+/* highlight-picked work with a cover when one exists — shown large  */
+/* with its recorded context, so 「いつ、何が積み上がったか」 has a   */
+/* protagonist before the year → month flow begins. The selection is */
+/* a READ of the assembled model (marked ids + recorded cover),     */
+/* never a new fact.                                                  */
+/* ------------------------------------------------------------------ */
+
+/**
+ * The id set the highlight band marks — the same derivation
+ * `ActivityPage` uses for `markedIds`. Kept here so the lead pick
+ * and the strip marks can never disagree about what "selected"
+ * means.
+ */
+function highlightMarkedIds(highlights: ActivityHighlights): ReadonlySet<string> {
+	return new Set<string>([
+		...highlights.releases.map((item) => item.id),
+		...highlights.works.map((work) => `portfolio:${work.slug}`),
+	]);
+}
+
+/**
+ * Pick the record the page opens on: the newest item the edited
+ * layer marked AND that carries a cover (a work the record both
+ * selected and can show), else the newest cover item, else simply
+ * the newest item. Date-descending input means `find` already
+ * returns the freshest match — no sort, no fabrication.
+ */
+export function pickActivityLeadRecord(
+	timeline: ActivityTimeline | null,
+	highlights: ActivityHighlights,
+): ActivityTimelineItem | null {
+	if (!timeline || timeline.items.length === 0) return null;
+	const marked = highlightMarkedIds(highlights);
+	return (
+		timeline.items.find((item) => marked.has(item.id) && item.cover !== undefined) ??
+		timeline.items.find((item) => item.cover !== undefined) ??
+		timeline.items[0] ??
+		null
+	);
+}
+
+const leadCoverClassName = css({
+	display: 'block',
+	width: '100%',
+	aspectRatio: '16 / 10',
+	objectFit: 'cover',
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.subtle',
+	borderRadius: 'sm',
+	backgroundColor: 'bg.subtle',
+});
+
+const leadCoverLinkClassName = css({
+	display: 'block',
+	_focusVisible: {
+		outline: '2px solid {colors.border.focus}',
+		outlineOffset: '2px',
+	},
+});
+
+const leadContextClassName = css({
+	margin: '0',
+	fontFamily: 'sans',
+	fontSize: 'md',
+	lineHeight: '1.7',
+	color: 'text.default',
+	textWrap: 'pretty',
+});
+
+const leadLinksClassName = css({
+	display: 'flex',
+	flexWrap: 'wrap',
+	alignItems: 'baseline',
+	gap: '4',
+	margin: '0',
+	marginBlockStart: '4',
+});
+
+const leadLinkClassName = css({
+	display: 'inline-flex',
+	alignItems: 'center',
+	gap: '1',
+	fontFamily: 'mono',
+	fontSize: 'sm',
+	color: 'text.default',
+	textDecoration: 'none',
+	_focusVisible: {
+		outline: '2px solid {colors.border.focus}',
+		outlineOffset: '2px',
+	},
+	_hover: { textDecoration: 'underline' },
+});
+
+/**
+ * ActivityLeadRecord — the record's protagonist (Issue #1266
+ * round-6). One entry, large: the recorded cover beside the date /
+ * kind / source facts and the short context the highlight layer
+ * already carries for that work (its editorial summary), so the
+ * first view answers 「何が積み上がったか」 with a specimen, not a
+ * strip of equals.
+ */
+export function ActivityLeadRecord({
+	timeline,
+	highlights,
+}: {
+	readonly timeline: ActivityTimeline | null;
+	readonly highlights: ActivityHighlights;
+}) {
+	const item = pickActivityLeadRecord(timeline, highlights);
+	if (!item) return null;
+	const marked = highlightMarkedIds(highlights).has(item.id);
+	// The short context is whatever the sources already recorded:
+	// the highlight work's own summary when this item IS a selected
+	// work, else the provable work join on a release.
+	const work = highlights.works.find((w) => `portfolio:${w.slug}` === item.id);
+	const dateText = item.dateLabel ?? formatActivityDate(item.at);
+	const title = (
+		<h2
+			className={css({
+				margin: '0',
+				marginBlockStart: '3',
+				fontFamily: 'heading',
+				fontSize: 'xl',
+				fontWeight: '700',
+				letterSpacing: '-0.01em',
+				lineHeight: '1.3',
+				color: 'text.default',
+			})}
+		>
+			{item.href ? (
+				<a
+					href={item.href}
+					className={css({
+						color: 'inherit',
+						textDecoration: 'underline',
+						textUnderlineOffset: '0.18em',
+						textDecorationThickness: '1px',
+						_hover: { textDecorationThickness: '2px' },
+					})}
+					{...(isInternalHref(item.href) ? {} : { rel: 'noopener noreferrer', target: '_blank' })}
+				>
+					{item.title}
+				</a>
+			) : (
+				item.title
+			)}
+		</h2>
+	);
+	return (
+		<div data-testid="activity-lead-record" className={css({ marginBlockEnd: '10' })}>
+			<StencilTag>lead record — 代表の記録</StencilTag>
+			{item.cover ? (
+				<Grid
+					template="12"
+					gap="6"
+					columnGap={{ base: '4', lg: '10' }}
+					className={css({ marginBlockStart: '6' })}
+				>
+					<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>
+						{/* The specimen print — pinned like the covers on
+						    the cork wall below, but at record scale. */}
+						<PinnedArtifact fastener="pin" tone="paper" tilt={0.8}>
+							{item.href ? (
+								<a
+									href={item.href}
+									className={leadCoverLinkClassName}
+									aria-label={item.cover.alt}
+									{...(isInternalHref(item.href)
+										? {}
+										: { rel: 'noopener noreferrer', target: '_blank' })}
+								>
+									<img
+										src={item.cover.url}
+										alt={item.cover.alt}
+										width={item.cover.width ?? undefined}
+										height={item.cover.height ?? undefined}
+										loading="eager"
+										className={leadCoverClassName}
+									/>
+								</a>
+							) : (
+								<img
+									src={item.cover.url}
+									alt={item.cover.alt}
+									width={item.cover.width ?? undefined}
+									height={item.cover.height ?? undefined}
+									loading="eager"
+									className={leadCoverClassName}
+								/>
+							)}
+						</PinnedArtifact>
+					</GridItem>
+					<GridItem span={{ base: 12, lg: 5 }} className={css({ minWidth: '0' })}>
+						<div className={css({ display: 'flex', flexDirection: 'column', gap: '3' })}>
+							<p className={dateClassName}>{dateText}</p>
+							<p className={sourceRowClassName}>
+								<span className={badgeClassName}>{ACTIVITY_KIND_LABELS_JA[item.kind]}</span>
+								<span className={badgeClassName}>
+									{ACTIVITY_SOURCE_LABELS_JA[item.source] ?? item.source}
+								</span>
+								{marked ? <span className={badgeClassName}>選定</span> : null}
+							</p>
+							{title}
+							{work?.summary ? <p className={leadContextClassName}>{work.summary}</p> : null}
+							{item.relatedWork ? (
+								<a href={item.relatedWork.href} className={relatedWorkLinkClassName}>
+									関連作品: {item.relatedWork.title}
+								</a>
+							) : null}
+							<div className={leadLinksClassName}>
+								{item.href ? (
+									<a
+										href={item.href}
+										className={leadLinkClassName}
+										{...(isInternalHref(item.href)
+											? {}
+											: { rel: 'noopener noreferrer', target: '_blank' })}
+									>
+										記録を開く
+										<span aria-hidden="true"> ↗</span>
+									</a>
+								) : null}
+								{work ? (
+									<a href={work.href} className={leadLinkClassName}>
+										case study
+										<span aria-hidden="true"> →</span>
+									</a>
+								) : null}
+							</div>
+						</div>
+					</GridItem>
+				</Grid>
+			) : (
+				// No recorded cover — the record still leads, as a
+				// pinned work-order with the same facts at title scale.
+				<PinnedArtifact fastener="clip" tone="paperShade" tilt={-0.6}>
+					<div className={css({ display: 'flex', flexDirection: 'column', gap: '3' })}>
+						<p className={dateClassName}>{dateText}</p>
+						<p className={sourceRowClassName}>
+							<span className={badgeClassName}>{ACTIVITY_KIND_LABELS_JA[item.kind]}</span>
+							<span className={badgeClassName}>
+								{ACTIVITY_SOURCE_LABELS_JA[item.source] ?? item.source}
+							</span>
+							{marked ? <span className={badgeClassName}>選定</span> : null}
+						</p>
+						{title}
+						{work?.summary ? <p className={leadContextClassName}>{work.summary}</p> : null}
+						{item.relatedWork ? (
+							<a href={item.relatedWork.href} className={relatedWorkLinkClassName}>
+								関連作品: {item.relatedWork.title}
+							</a>
+						) : null}
+					</div>
+				</PinnedArtifact>
+			)}
+		</div>
+	);
 }

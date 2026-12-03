@@ -612,32 +612,38 @@ function CurrentSection({ items }: { items: readonly string[] }) {
 				description="今、時間を割いていること。半年程度の freshness を想定。"
 				variant="spread"
 			>
-				<Stack as="ul" gap="4" className={cx(listResetClassName, bodyText)}>
-					{items.map((item) => (
-						<li
-							key={item}
-							className={css({
-								display: 'flex',
-								gap: '3',
-								alignItems: 'baseline',
-								borderBlockStartWidth: '1px',
-								borderBlockStartStyle: 'solid',
-								borderBlockStartColor: 'border.subtle',
-								paddingBlockStart: '3',
-							})}
-						>
-							<MaterialSymbol
+				{/* Issue #1266 round-6 — the 技術・経歴・現在 run of
+				    left-heading/right-list bands gets one physical break:
+				    「現在」 is the maker's pinned today-note on the bench,
+				    not another ruled list. */}
+				<PinnedArtifact fastener="clip" tone="paper" tilt={0.7}>
+					<Stack as="ul" gap="4" className={cx(listResetClassName, bodyText)}>
+						{items.map((item) => (
+							<li
+								key={item}
 								className={css({
-									flexShrink: '0',
-									color: 'text.muted',
+									display: 'flex',
+									gap: '3',
+									alignItems: 'baseline',
+									borderBlockStartWidth: '1px',
+									borderBlockStartStyle: 'solid',
+									borderBlockStartColor: 'border.subtle',
+									paddingBlockStart: '3',
 								})}
-								d={ARROW_FORWARD_PATH}
-								size={12}
-							/>
-							<span>{item}</span>
-						</li>
-					))}
-				</Stack>
+							>
+								<MaterialSymbol
+									className={css({
+										flexShrink: '0',
+										color: 'text.muted',
+									})}
+									d={ARROW_FORWARD_PATH}
+									size={12}
+								/>
+								<span>{item}</span>
+							</li>
+						))}
+					</Stack>
+				</PinnedArtifact>
 			</SectionHeading>
 		</PageSection>
 	);

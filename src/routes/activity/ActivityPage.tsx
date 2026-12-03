@@ -11,7 +11,12 @@ import { ledeSansLg, noteMonoSm, pageTitleFlush } from '../../editorial/primitiv
 import { Corkboard, PinnedArtifact, WorkshopInk } from '../../editorial/workshop';
 import { workshopTextures } from '../../editorial/workshop/textures';
 import { ActivityHighlightsView } from './Highlights';
-import { ActivityLatestEntries, ActivityTimelineView } from './Timeline';
+import {
+	ActivityLatestEntries,
+	ActivityLeadRecord,
+	ActivityTimelineView,
+	pickActivityLeadRecord,
+} from './Timeline';
 
 /**
  * `/activity` page composition (Issue #352; redesigned Issue #1297;
@@ -57,6 +62,12 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 		...model.highlights.releases.map((item) => item.id),
 		...model.highlights.works.map((work) => `portfolio:${work.slug}`),
 	]);
+	// Issue #1266 round-6 — the page opens on ONE representative
+	// record (the freshest highlight-picked work with a cover); the
+	// latest-entries strip below excludes it so the same record is
+	// never printed twice in one view.
+	const leadRecord = pickActivityLeadRecord(model.timeline, model.highlights);
+	const leadExcludeIds = leadRecord ? new Set([leadRecord.id]) : undefined;
 	return (
 		<>
 			<SkipLink />
@@ -104,8 +115,14 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 						</h1>
 						<p className={css(ledeSansLg, { marginBlockStart: '6', textWrap: 'pretty' })}>
 							GitHub のリリースと Portfolio
-							の公開作品を一つの記録に編集したページです。冒頭の最新記録が日付の新しい順に流れ、その下のハイライトが観測窓の計測値・選定作品・直近のリリースを補足し、アーカイブが全記録を日付順に保管します。各項目はソースが記録した日付だけを表示し、日付が分からない項目に日付を補いません。
+							の公開作品を一つの記録に編集したページです。冒頭に代表の記録を一件大きく掲げ、続く最新記録が日付の新しい順に流れ、その下のハイライトが観測窓の計測値・選定作品・直近のリリースを補足し、アーカイブが全記録を日付順に保管します。各項目はソースが記録した日付だけを表示し、日付が分からない項目に日付を補いません。
 						</p>
+					</div>
+					<div className={css({ marginBlockStart: '10' })}>
+						{/* Issue #1266 round-6 — the record's protagonist:
+						    one representative entry, large, with its cover
+						    and the context the sources recorded. */}
+						<ActivityLeadRecord timeline={model.timeline} highlights={model.highlights} />
 					</div>
 					<div className={css({ marginBlockStart: '10' })}>
 						{/* Issue #1266 round-4 — the record flow leads: the
@@ -116,7 +133,11 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 						    its supplements. Round-5 widened the strip to the
 						    section's full measure and marks the highlight
 						    band's picks inside it. */}
-						<ActivityLatestEntries timeline={model.timeline} markedIds={markedIds} />
+						<ActivityLatestEntries
+							timeline={model.timeline}
+							markedIds={markedIds}
+							excludeIds={leadExcludeIds}
+						/>
 					</div>
 					<div className={css({ marginBlockStart: '10' })}>
 						<SectionHeading
@@ -164,7 +185,7 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 							    bound record book clipped to the shelf,
 							    work orders inside. */}
 							<PinnedArtifact fastener="clip" tilt={-0.5} tone="paperShade">
-								<ActivityTimelineView timeline={model.timeline} />
+								<ActivityTimelineView timeline={model.timeline} markedIds={markedIds} />
 							</PinnedArtifact>
 						</div>
 					</WorkshopInk>

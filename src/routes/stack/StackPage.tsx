@@ -190,7 +190,7 @@ export function StackPage({ data }: { data: StackPageData }) {
 				<WorkshopInk>
 					<Container>
 						<Grid template="12" gap="6" columnGap={{ base: '4', lg: '6' }}>
-							<GridItem span={{ base: 12, lg: 4 }} className={css({ minWidth: '0' })}>
+							<GridItem span={{ base: 12, lg: 5 }} className={css({ minWidth: '0' })}>
 								{/* The rail eyebrow reuses the shared mono base
 							    (`noteMonoSm`) plus the hero rail's margin and
 							    tracking — `PageHero`'s computed style without
@@ -208,7 +208,12 @@ export function StackPage({ data }: { data: StackPageData }) {
 									id="stack-hero-title"
 									className={css(pageTitleFlush, { marginBlockStart: '4' })}
 								>
-									開発スタック / Stack
+									{/* Issue #1266 round-6 — the JA word must read
+									    as ONE unit: CJK breaks anywhere, so the
+									    captured 「スタ｜ック」 mid-word split is
+									    stopped here, not by widening the rail. */}
+									<span className={css({ whiteSpace: 'nowrap' })}>開発スタック</span>
+									{' / Stack'}
 								</h1>
 								<p className={css(ledeSansLg, { marginBlockStart: '6', textWrap: 'pretty' })}>
 									このサイトの技術選定を、採用理由と根拠ファイルへのリンク付きで記録した一覧です。version
@@ -231,7 +236,7 @@ export function StackPage({ data }: { data: StackPageData }) {
 									{data.sections.reduce((count, section) => count + section.items.length, 0)} items
 								</p>
 							</GridItem>
-							<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
+							<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>
 								{/* Issue #1266 — the atlas hangs on the tool
 								    wall: a stamped tag names the board before
 								    the labelled inventory begins. */}
@@ -239,6 +244,25 @@ export function StackPage({ data }: { data: StackPageData }) {
 									tool wall — every part hangs labelled
 								</StencilTag>
 								<StackAtlas sections={data.sections} />
+								{/* Issue #1266 round-6 — the page's reading layers
+								    named once, here: the atlas is the TOC, each
+								    chapter opens on its own lead (a diagram or a
+								    summary card — the stamped tag below says
+								    which), and the item rows are the detail.
+								    Naming the rhythm once keeps the per-chapter
+								    explanations from repeating. */}
+								<p
+									className={css({
+										margin: '0',
+										marginBlockStart: '4',
+										fontFamily: 'mono',
+										fontSize: 'xs',
+										letterSpacing: '0.04em',
+										color: 'text.muted',
+									})}
+								>
+									読み方 — atlas（全体）→ 各章の lead stamp → detail rows
+								</p>
 							</GridItem>
 						</Grid>
 					</Container>
@@ -872,6 +896,29 @@ function ComponentRelationMap({ items }: { items: readonly StackItemView[] }) {
 	);
 }
 
+/**
+ * Issue #1266 round-6 — each chapter's protagonist named once, as a
+ * stamped tag right under the heading. 「何を見ればよいか」 used to
+ * be re-derived by comparing the TOC atlas, the per-chapter summary
+ * and the detail rows on every scroll; the tag states the lead
+ * element up front (request flow / data flow / before-after /
+ * process ledger / relation map / summary card), and the reason +
+ * evidence for each item already sits beside that lead — the
+ * delivery ledger carries it inline, the relation maps carry it in
+ * their `MapEvidenceRail` footer, and the set-chapters carry it in
+ * the pinned summary card.
+ */
+const STACK_CHAPTER_LEAD: Readonly<Record<string, string>> = {
+	runtime: 'lead — request flow',
+	data: 'lead — data flow',
+	styling: 'lead — summary card',
+	quality: 'lead — summary card',
+	biome: 'lead — before / after',
+	delivery: 'lead — process ledger',
+	'component-integration': 'lead — relation map',
+	exploration: 'lead — summary card',
+};
+
 function StackSectionBlock({
 	section,
 	index,
@@ -908,6 +955,11 @@ function StackSectionBlock({
 				description={section.description}
 				variant="default"
 			/>
+			{STACK_CHAPTER_LEAD[section.id] !== undefined ? (
+				<div className={css({ margin: '0', marginBlock: '4' })}>
+					<StencilTag>{STACK_CHAPTER_LEAD[section.id]}</StencilTag>
+				</div>
+			) : null}
 			{/* Issue #1266 round-4 review — each chapter now OPENS on
 			    the thing its reader must understand first, not on the
 			    uniform item list:

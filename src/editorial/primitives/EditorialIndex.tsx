@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { css } from '../../../styled-system/css';
 import { TextLink } from './TextLink';
 
@@ -29,6 +30,14 @@ export interface EditorialIndexItem {
 	readonly label: string;
 	/** A quiet suffix — a count, a date, a state. */
 	readonly meta?: string;
+	/**
+	 * An optional leading mark rendered before the number (Issue
+	 * #1266 round 9) — for indexes whose rows must carry the SAME
+	 * visual marker as the section headings they point at (the
+	 * `/links` group seals). Decorative: pair it with text, never
+	 * rely on it alone.
+	 */
+	readonly marker?: ReactNode;
 }
 
 export interface EditorialIndexProps {
@@ -99,6 +108,7 @@ export function EditorialIndex({ ariaLabel, items, variant = 'linked' }: Editori
 				{items.map((item) => (
 					<li key={item.href ?? item.label} className={rowClassName}>
 						<span className={subjectClassName}>
+							{item.marker}
 							{item.number ? (
 								<span aria-hidden="true" className={numberClassName}>
 									{item.number}

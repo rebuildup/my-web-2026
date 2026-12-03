@@ -1,5 +1,6 @@
+import { Fragment } from 'react';
 import { css, cx } from '../../../styled-system/css';
-import { Reveal, Tape } from '../../editorial/field-notes';
+import { FigStamp, Reveal, Tape } from '../../editorial/field-notes';
 import { Badge } from '../../editorial/primitives/Badge';
 import { listResetClassName } from '../../editorial/primitives/Flow';
 import { Grid, GridItem } from '../../editorial/primitives/Grid';
@@ -338,6 +339,155 @@ function ArchiveRow({
 	);
 }
 
+/**
+ * ArchiveSplit — the mid-index visual break (round-9 review, Issue
+ * #1266).
+ *
+ * The round-6 DomainEntrance marks where a FACET begins; inside a
+ * long facet the rows still ran at one density for dozens of
+ * entries, so 流し読み lost both the group's subdivisions and the
+ * reader's place in the catalogue. Every `ARCHIVE_SPLIT_EVERY`
+ * rows the index now crosses a SPLIT strip: a plate number, the
+ * catalog-number range it covers, and the chunk's representative
+ * work — figure AND caption when the chunk publishes media, a
+ * typographic subheading when it does not.
+ *
+ * Markup contract: the strip is chrome, not a row — no `<li>`, no
+ * `data-slug` — so the archive's completeness count
+ * (`PortfolioArchive.test.tsx`, the prod smoke) is unchanged, and
+ * every work still renders as its own ledger row.
+ */
+function ArchiveSplit({
+	fig,
+	from,
+	to,
+	project,
+}: {
+	fig: string;
+	from: number;
+	to: number;
+	project: PortfolioProject;
+}) {
+	const cover = project.media.find((m) => m.isCover) ?? project.media[0] ?? null;
+	const meta = archiveMeta(project);
+	return (
+		<div
+			className={css({
+				paddingBlock: '8',
+				borderBlockStartWidth: '1px',
+				borderBlockStartStyle: 'solid',
+				borderBlockStartColor: 'border.subtle',
+				borderBlockEndWidth: '1px',
+				borderBlockEndStyle: 'solid',
+				borderBlockEndColor: 'border.subtle',
+				display: 'flex',
+				flexDirection: 'column',
+				gap: '4',
+			})}
+		>
+			<p
+				className={css({
+					margin: '0',
+					display: 'flex',
+					alignItems: 'baseline',
+					gap: '3',
+					flexWrap: 'wrap',
+					fontFamily: 'mono',
+					fontSize: 'xs',
+					letterSpacing: '0.08em',
+					color: 'text.muted',
+				})}
+			>
+				<FigStamp fig={fig} />
+				<span>{`WORKS ${String(from).padStart(2, '0')}–${String(to).padStart(2, '0')}`}</span>
+				<span>{`${to - from + 1} 件 — この区切りの代表作`}</span>
+			</p>
+			{cover ? (
+				<a
+					href={`/portfolio/${project.slug}`}
+					className={css({
+						display: 'grid',
+						gridTemplateColumns: { base: 'minmax(0, 1fr)', md: 'auto minmax(0, 1fr)' },
+						columnGap: '6',
+						rowGap: '3',
+						alignItems: 'center',
+						maxWidth: { md: '56rem' },
+						_focusVisible: focusRing,
+					})}
+				>
+					<span className={css({ width: { base: '100%', md: '16rem' }, flexShrink: '0' })}>
+						<PortfolioMediaFigure media={cover} loading="lazy" frameAspectRatio="3 / 2" />
+					</span>
+					<span className={css({ minWidth: '0' })}>
+						<span
+							className={css({
+								display: 'block',
+								fontFamily: 'heading',
+								fontSize: 'lg',
+								fontWeight: '600',
+								lineHeight: '1.3',
+								color: 'text.default',
+							})}
+						>
+							<TitleRuns text={project.title} />
+						</span>
+						{meta ? <span className={metaClassName}>{meta}</span> : null}
+						<span
+							className={cx(summaryClassName, css({ marginBlockStart: '1', display: 'block' }))}
+						>
+							{project.summary}
+						</span>
+					</span>
+				</a>
+			) : (
+				// No media in this chunk — the break still marks the
+				// subdivision with a typographic subheading instead of
+				// fabricating a frame.
+				<a
+					href={`/portfolio/${project.slug}`}
+					className={css({
+						display: 'inline-flex',
+						alignItems: 'baseline',
+						gap: '3',
+						flexWrap: 'wrap',
+						fontFamily: 'heading',
+						fontSize: 'xl',
+						fontWeight: '700',
+						lineHeight: '1.3',
+						color: 'text.default',
+						textDecoration: 'underline',
+						textUnderlineOffset: '0.18em',
+						textDecorationThickness: '1px',
+						textDecorationColor: 'border.strong',
+						wordBreak: 'keep-all',
+						_focusVisible: focusRing,
+						_hover: { textDecorationColor: 'currentColor' },
+					})}
+				>
+					<TitleRuns text={project.title} />
+					{meta ? <span className={metaClassName}>{meta}</span> : null}
+				</a>
+			)}
+		</div>
+	);
+}
+
+/** Rows per SPLIT strip — the "every few works" cadence. */
+const ARCHIVE_SPLIT_EVERY = 8;
+
+/**
+ * The chunk's representative work: the first row that publishes a
+ * cover, else any media, else the chunk's first row — the same
+ * preference order `DomainEntrance` applies at facet scale.
+ */
+function splitRepresentative(chunk: readonly PortfolioProject[]): PortfolioProject {
+	return (
+		chunk.find((p) => p.media.some((m) => m.isCover)) ??
+		chunk.find((p) => p.media.length > 0) ??
+		chunk[0]
+	);
+}
+
 export function PortfolioArchive({ projects, selectedSlugs }: PortfolioArchiveProps) {
 	// File each work once, under its primary facet, in the closed
 	// enum's canonical order — the same order the filter chips read.
@@ -346,12 +496,24 @@ export function PortfolioArchive({ projects, selectedSlugs }: PortfolioArchivePr
 		projects: projects.filter((project) => primaryFacet(project) === facet),
 	})).filter((group) => group.projects.length > 0);
 
-	// Continuous catalog numbering across the groups, in render order.
-	let next = 1;
+	// Chunk each facet's rows and pre-compute the continuous catalog
+	// numbers, so a SPLIT strip can name the exact row range it
+	// covers (`WORKS 09–16`) without a mutable counter inside JSX.
+	let cursor = 1;
+	const sections = groups.map(({ facet, projects: groupProjects }) => {
+		const chunks: { rows: PortfolioProject[]; from: number; to: number }[] = [];
+		for (let i = 0; i < groupProjects.length; i += ARCHIVE_SPLIT_EVERY) {
+			const rows = groupProjects.slice(i, i + ARCHIVE_SPLIT_EVERY);
+			const from = cursor;
+			cursor += rows.length;
+			chunks.push({ rows, from, to: cursor - 1 });
+		}
+		return { facet, projects: groupProjects, chunks };
+	});
 
 	return (
 		<div id="portfolio-archive" data-testid="portfolio-archive">
-			{groups.map(({ facet, projects: groupProjects }, domainIndex) => (
+			{sections.map(({ facet, projects: groupProjects, chunks }, domainIndex) => (
 				<div
 					key={facet}
 					data-facet={facet}
@@ -373,20 +535,28 @@ export function PortfolioArchive({ projects, selectedSlugs }: PortfolioArchivePr
 					<div className={css({ marginBlockEnd: '8' })}>
 						<DomainEntrance facet={facet} domainIndex={domainIndex} projects={groupProjects} />
 					</div>
-					<ol className={listResetClassName}>
-						{groupProjects.map((project) => {
-							const number = next;
-							next += 1;
-							return (
-								<ArchiveRow
-									key={project.id}
-									project={project}
-									number={number}
-									selected={selectedSlugs.has(project.slug)}
+					{chunks.map((chunk, chunkIndex) => (
+						<Fragment key={chunk.from}>
+							{chunkIndex > 0 ? (
+								<ArchiveSplit
+									fig={`SPLIT.${String(chunkIndex).padStart(2, '0')}`}
+									from={chunk.from}
+									to={chunk.to}
+									project={splitRepresentative(chunk.rows)}
 								/>
-							);
-						})}
-					</ol>
+							) : null}
+							<ol className={listResetClassName}>
+								{chunk.rows.map((project, rowIndex) => (
+									<ArchiveRow
+										key={project.id}
+										project={project}
+										number={chunk.from + rowIndex}
+										selected={selectedSlugs.has(project.slug)}
+									/>
+								))}
+							</ol>
+						</Fragment>
+					))}
 				</div>
 			))}
 		</div>

@@ -128,6 +128,28 @@ const plateNoteClassName = /* @__PURE__ */ css({
 	color: 'text.muted',
 });
 
+/* Round-9 review (Issue #1266): on the RICH plate (the lead focus
+   record's media slot) a record without a public image stops being
+   an empty frame — 進行段階 (the owner-declared focus level) and
+   取り組みの要点 (`statusJa`) become the plate's content, so the
+   absence of imagery reads as a typographic exhibit, not a hole. */
+const plateStageClassName = /* @__PURE__ */ css({
+	margin: '0',
+	fontFamily: 'mono',
+	fontSize: 'xs',
+	letterSpacing: '0.1em',
+	color: 'text.muted',
+});
+
+const plateStatusClassName = /* @__PURE__ */ css({
+	margin: '0',
+	fontFamily: 'sans',
+	fontSize: 'sm',
+	lineHeight: '1.6',
+	color: 'text.default',
+	textWrap: 'pretty',
+});
+
 /**
  * The compressed fact strip: the same measured rows the ledger
  * renders, folded to one line — `label value（source）` pieces
@@ -151,7 +173,22 @@ export function FocusFacts({ record, today }: { record: CurrentProjectRecord; to
 	);
 }
 
-export function FocusMedia({ item, eager }: { item: NowFocusItem; eager: boolean }) {
+export function FocusMedia({
+	item,
+	eager,
+	rich = false,
+}: {
+	item: NowFocusItem;
+	eager: boolean;
+	/**
+	 * `rich` renders the no-cover plate as a typographic exhibit —
+	 * stage label + name + the work's essence — for the slots large
+	 * enough to carry it (the lead focus record). Compact cards keep
+	 * the quiet name-only plate; their stage and essence already
+	 * print in the card body beneath it.
+	 */
+	rich?: boolean;
+}) {
 	const { record, cover } = item;
 	if (cover?.media) {
 		return (
@@ -168,12 +205,31 @@ export function FocusMedia({ item, eager }: { item: NowFocusItem; eager: boolean
 			</a>
 		);
 	}
+	const levelLabel = nowFocusLevelLabel(record);
 	return (
 		<div className={plateClassName} data-testid="now-focus-plate">
-			<div>
-				<p className={plateNameClassName}>{record.name}</p>
-				<p className={plateNoteClassName}>No cover published</p>
-			</div>
+			{rich ? (
+				<div
+					className={css({
+						display: 'flex',
+						flexDirection: 'column',
+						alignItems: 'center',
+						gap: '3',
+						maxWidth: '36rem',
+						textAlign: 'center',
+					})}
+				>
+					{levelLabel ? <p className={plateStageClassName}>{`STAGE — ${levelLabel}`}</p> : null}
+					<p className={plateNameClassName}>{record.name}</p>
+					<p className={plateStatusClassName}>{record.statusJa}</p>
+					<p className={plateNoteClassName}>No cover published</p>
+				</div>
+			) : (
+				<div>
+					<p className={plateNameClassName}>{record.name}</p>
+					<p className={plateNoteClassName}>No cover published</p>
+				</div>
+			)}
 		</div>
 	);
 }
@@ -339,7 +395,10 @@ function FocusFeature({ item, today }: { item: NowFocusItem; today: string }) {
 		>
 			<Grid template="12" gap="6" columnGap={{ base: '4', lg: '6' }}>
 				<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>
-					<FocusMedia item={item} eager />
+					{/* Round-9 review (Issue #1266): `rich` — a record
+					    without a public image gets the typographic
+					    plate (stage + essence), not an empty frame. */}
+					<FocusMedia item={item} eager rich />
 				</GridItem>
 				<GridItem span={{ base: 12, lg: 5 }} className={css({ minWidth: '0' })}>
 					<Stack gap="3" className={css({ minWidth: '0' })}>
@@ -351,9 +410,14 @@ function FocusFeature({ item, today }: { item: NowFocusItem; today: string }) {
 							) : null}
 							<h3 className={featureNameClassName}>{record.name}</h3>
 						</div>
-						<p lang="ja" className={cardStatusClassName}>
-							{record.statusJa}
-						</p>
+						{/* The essence prints ONCE: inside the rich
+						    plate when there is no cover, here when a
+						    cover figure carries the media slot. */}
+						{cover?.media ? (
+							<p lang="ja" className={cardStatusClassName}>
+								{record.statusJa}
+							</p>
+						) : null}
 						<FocusVitals record={record} today={today} />
 						<div className={linkRowClassName}>
 							{record.link ? (
@@ -425,6 +489,14 @@ function FocusCard({
 export function NowFocusGrid({ items, today }: NowFocusProps) {
 	if (items.length === 0) return null;
 	const [main, ...rest] = items.slice(0, NOW_FOCUS_LIMIT);
+	// Round-9 review (Issue #1266): a SINGLE secondary record used to
+	// land alone in one third of the roster's tracks — 「AI coding
+	// agent」 read as an orphan in wide whitespace. When the
+	// comparison set is one record, it takes the feature composition
+	// (full measure, plate-scale media or rich typographic plate)
+	// so it reads as the second focus it is, not a leftover card.
+	const lone = rest.length === 1 ? rest[0] : null;
+	const cards = lone ? [] : rest;
 	return (
 		<Grid
 			as="ul"
@@ -439,7 +511,8 @@ export function NowFocusGrid({ items, today }: NowFocusProps) {
 			    remaining records keep the compact card as the
 			    comparison set underneath. */}
 			{main ? <FocusFeature key={main.record.id} item={main} today={today} /> : null}
-			{rest.map((item, index) => (
+			{lone ? <FocusFeature key={lone.record.id} item={lone} today={today} /> : null}
+			{cards.map((item, index) => (
 				<FocusCard key={item.record.id} item={item} today={today} index={index + 1} />
 			))}
 			{/* C-8 — the rendered set is bounded by the focus limit. */}

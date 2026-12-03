@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode } from 'react';
 import { css, cx } from '../../styled-system/css';
-import { Postcard, SpecimenSheet, StampMark } from '../editorial/field-notes';
+import { FieldPaper, Postcard, SpecimenSheet, StampMark } from '../editorial/field-notes';
 import { listResetClassName } from '../editorial/primitives/Flow';
 import { PageHero } from '../editorial/primitives/PageHero';
 import { PageSection } from '../editorial/primitives/PageSection';
@@ -64,6 +64,32 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 				eyebrow="FIELD LOG — CH.00 · /contact"
 				title="Contact"
 				description="連絡は冒頭の連絡票から。掲載しているのは実在が確認できた channel のみで、各行に用途・窓口・確認状態を添えています。"
+				asideLabel="掲載方針 / Listing policy"
+				aside={
+					// Round-9 review (Issue #1266): the hero's right
+					// column used to sit empty — the first view now
+					// carries the listing rule beside the routes, so
+					// 「どこへ連絡するか」 and 「なぜこれだけが載るか」
+					// are read together.
+					<FieldPaper className={css({ padding: '4' })}>
+						<p className={css({ ...noteMonoSm, margin: '0' })}>VERIFIED ONLY</p>
+						<p
+							lang="ja"
+							className={css({
+								margin: '0',
+								marginBlockStart: '2',
+								fontFamily: 'sans',
+								fontSize: 'sm',
+								lineHeight: '1.6',
+								color: 'text.default',
+							})}
+						>
+							実在が確認できた channel のみ掲載 —
+							確認できない経路はこのページに出ません。監査期間を過ぎた channel
+							は再確認の注記付きで残ります。
+						</p>
+					</FieldPaper>
+				}
 			>
 				<ContactSlip channels={channels} empty={empty} />
 			</PageHero>
@@ -97,40 +123,68 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 						stamp="POST"
 					>
 						<p lang="ja">
-							連絡票の窓口へ書くときに添えると役に立つ要点です。用件が曖昧でも、以下の3点が分かれば返信の的が絞れます。
+							連絡が必要になるのは、だいたい次の三つの場面です。連絡票の窓口へ、場面に合った内容を添えて書いてください。
 						</p>
-						<dl
+						<ul
 							className={css({
 								margin: '0',
 								marginBlockStart: '4',
+								padding: '0',
+								listStyle: 'none',
 								display: 'grid',
-								gridTemplateColumns: { base: '1fr', sm: 'auto 1fr' },
-								columnGap: '4',
-								rowGap: '2',
+								gap: '3',
 							})}
 						>
-							<dt className={css({ ...noteMonoSm, color: 'text.muted' })}>用件</dt>
-							<dd className={css({ margin: '0', fontSize: 'sm' })}>
-								何について連絡したいか — 質問・報告・依頼の別
-							</dd>
-							<dt className={css({ ...noteMonoSm, color: 'text.muted' })}>対象</dt>
-							<dd className={css({ margin: '0', fontSize: 'sm' })}>
-								関係する作品・機能・ページ（URL があれば正確に）
-							</dd>
-							<dt className={css({ ...noteMonoSm, color: 'text.muted' })}>再現条件</dt>
-							<dd className={css({ margin: '0', fontSize: 'sm' })}>
-								環境・手順・発生時期 — 不具合らしき内容のとき
-							</dd>
-						</dl>
+							<ContactScene
+								index="01"
+								text={
+									<>
+										制作・修正を依頼したい — 受付状況は{' '}
+										<TextLink href="/commission">/commission</TextLink> で確認してから
+									</>
+								}
+							/>
+							<ContactScene
+								index="02"
+								text="掲載内容を訂正したい — 対象の URL と正しい内容を添える"
+							/>
+							<ContactScene index="03" text="質問・不具合を報告したい — 再現条件を添える" />
+						</ul>
 						<p lang="ja">
-							制作依頼の受付状況は <TextLink href="/commission">/commission</TextLink>
-							、公開アカウントの一覧は <TextLink href="/links">/links</TextLink>
+							公開アカウントの一覧は <TextLink href="/links">/links</TextLink>
 							にまとめています。掲載 channel 以外の連絡手段は現在公開していません。
 						</p>
 					</Postcard>
 				</PageSection>
 			</main>
 		</>
+	);
+}
+
+/**
+ * One scene row inside the postcard (round-9 review, Issue #1266):
+ * the postcard's job is WHEN to write, so each row pairs a mono
+ * ordinal with the situation and what to attach — not another
+ * route listing.
+ */
+function ContactScene({ index, text }: { index: string; text: ReactNode }) {
+	return (
+		<li
+			className={css({
+				display: 'flex',
+				alignItems: 'baseline',
+				gap: '3',
+				fontFamily: 'sans',
+				fontSize: 'sm',
+				lineHeight: '1.6',
+				color: 'text.default',
+			})}
+		>
+			<span aria-hidden="true" className={css({ ...noteMonoSm, flexShrink: '0' })}>
+				{index}
+			</span>
+			<span>{text}</span>
+		</li>
 	);
 }
 
@@ -185,21 +239,12 @@ function ContactSlip({
 							)}
 						>
 							{channels.map((ch, index) => (
-								<SlipRow key={ch.id} channel={ch} first={index === 0} />
+								<SlipRow key={ch.id} channel={ch} first={index === 0} primary={index === 0} />
 							))}
 						</ul>
-						<p
-							className={css({
-								margin: '0',
-								marginBlockStart: '4',
-								fontFamily: 'sans',
-								fontSize: 'sm',
-								lineHeight: '1.6',
-								color: 'text.muted',
-							})}
-						>
-							各行は「用途・窓口・確認状態」の3項目で構成 — 窓口のリンクが実際の連絡経路です。
-						</p>
+						{/* Round-9 review (Issue #1266): the row-structure
+						    note moved OUT of the slip — it is listing-record
+						    content, and the hero keeps only the routes. */}
 					</>
 				)}
 			</SpecimenSheet>
@@ -214,13 +259,29 @@ function ContactSlip({
  * path segments via `<wbr>`, Issue #300) so the route is readable
  * before the click.
  */
-function SlipRow({ channel, first }: { channel: PublicContactChannel; first: boolean }) {
+function SlipRow({
+	channel,
+	first,
+	primary,
+}: {
+	channel: PublicContactChannel;
+	first: boolean;
+	/**
+	 * Round-9 review (Issue #1266): the FIRST published channel is
+	 * the page's primary route — the hero must answer 「どこへ連絡
+	 * するか」 at a glance, so that row renders at route scale
+	 * (larger name, larger link, a PRIMARY tag) while the rest stay
+	 * quiet ledger rows. Channel order in `channels.json` is the
+	 * editorial order; the first visible entry IS the primary.
+	 */
+	primary: boolean;
+}) {
 	const due = channel.audit === 'due';
 	return (
 		<li
 			data-channel-id={channel.id}
 			className={css({
-				paddingBlock: '5',
+				paddingBlock: primary ? '6' : '5',
 				borderBlockStartWidth: first ? '0' : '1px',
 				borderBlockStartStyle: 'solid',
 				borderBlockStartColor: 'border.subtle',
@@ -229,6 +290,11 @@ function SlipRow({ channel, first }: { channel: PublicContactChannel; first: boo
 			{/* the index row's anchor target — kept from the round-5
 			    directory grammar */}
 			<span id={`contact-channel-${channel.id}`} className="sr-only" />
+			{primary ? (
+				<p className={css({ ...noteMonoSm, margin: '0', color: 'text.default' })}>
+					PRIMARY ROUTE — まずここへ
+				</p>
+			) : null}
 			<div
 				className={css({
 					display: 'flex',
@@ -236,13 +302,14 @@ function SlipRow({ channel, first }: { channel: PublicContactChannel; first: boo
 					justifyContent: 'space-between',
 					gap: '3',
 					flexWrap: 'wrap',
+					marginBlockStart: primary ? '2' : '0',
 				})}
 			>
 				<p
 					className={css({
 						margin: '0',
 						fontFamily: 'sans',
-						fontSize: 'lg',
+						fontSize: primary ? { base: 'lg', md: 'xl' } : 'lg',
 						fontWeight: '600',
 						color: 'text.default',
 						display: 'inline-flex',
@@ -258,7 +325,7 @@ function SlipRow({ channel, first }: { channel: PublicContactChannel; first: boo
 				</p>
 				<span aria-hidden="true">
 					<StampMark flag={due ? 'important' : 'done'} rotate={-3}>
-						{due ? '要再検証' : 'VERIFIED'}
+						{due ? '要再検証' : primary ? 'PRIMARY' : 'VERIFIED'}
 					</StampMark>
 				</span>
 			</div>
@@ -293,8 +360,13 @@ function SlipRow({ channel, first }: { channel: PublicContactChannel; first: boo
 							gap: '2',
 							flexWrap: 'wrap',
 							fontFamily: 'sans',
-							fontSize: 'md',
-							fontWeight: '600',
+							// Round-9 review (Issue #1266): the primary
+							// route's link is the page's most prominent
+							// element — it prints at title-adjacent
+							// scale so 「どこへ連絡するか」 is answered
+							// before any field label is read.
+							fontSize: primary ? { base: 'lg', md: 'xl' } : 'md',
+							fontWeight: primary ? '700' : '600',
 							color: 'text.accent',
 							textDecoration: 'underline',
 							textUnderlineOffset: '0.18em',
@@ -391,6 +463,22 @@ function ListingRecord({ channels }: { channels: readonly PublicContactChannel[]
 				経路の実在は確認済みの channel
 				のみが残ります。監査期間を過ぎても削除はせず、注記だけを新しくします — 確認できない channel
 				は掲載自体を止めます。
+			</p>
+			{/* Round-9 review (Issue #1266): the slip's row-structure
+			    note lives here — it describes the RECORD, so it sits
+			    with the listing record, not inside the hero slip. */}
+			<p
+				className={css({
+					margin: '0',
+					marginBlockStart: '3',
+					fontFamily: 'mono',
+					fontSize: 'xs',
+					letterSpacing: '0.04em',
+					color: 'text.muted',
+				})}
+			>
+				連絡票の各行は「用途・窓口・確認状態」の3項目で構成 —
+				窓口のリンクが実際の連絡経路です。先頭行が primary route です。
 			</p>
 		</Panel>
 	);

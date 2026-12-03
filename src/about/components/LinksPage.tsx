@@ -55,13 +55,49 @@ export interface LinksPageProps {
  * Issue #1163 — the entry's right column. The groups are the page's
  * own division, so the index says how the shelf is arranged.
  */
+/**
+ * The group's seal — the SAME marked glyph the hero index row, the
+ * entrance sheet and the ledger heading all carry (round-9 review,
+ * Issue #1266: 「冒頭のグループ索引と本文の各群を、同じ順序と視覚的な
+ * 目印で結びつける」). A small bordered cell around the group's
+ * MaterialSymbol, so index row and group heading correspond by
+ * ORDER, by NUMBER (`0n`) and by MARK — not by words alone.
+ */
+function GroupSeal({ icon }: { icon: string }) {
+	return (
+		<span
+			aria-hidden="true"
+			className={css({
+				display: 'inline-flex',
+				alignItems: 'center',
+				justifyContent: 'center',
+				flexShrink: '0',
+				width: '6',
+				height: '6',
+				borderWidth: '1px',
+				borderStyle: 'solid',
+				borderColor: 'border.subtle',
+				borderRadius: 'sm',
+				backgroundColor: 'note.stock',
+				color: 'text.muted',
+			})}
+		>
+			<MaterialSymbol d={icon} size={14} />
+		</span>
+	);
+}
+
 function LinksIndex({ groups }: { readonly groups: readonly AboutLinkGroup[] }) {
 	return (
 		<EditorialIndex
 			ariaLabel="Groups"
 			items={groups.map((group, index) => ({
 				href: `#links-group-${group.id}`,
+				// The ordinal the group headings print — `0n — labelEn`
+				// — so an index row and its target heading correspond
+				// by number, by the seal and by count.
 				number: String(index + 1).padStart(2, '0'),
+				marker: <GroupSeal icon={GROUP_ICONS[group.id] ?? FALLBACK_GROUP_ICON} />,
 				// Bilingual label — the same `label / labelEn` pairing
 				// the group headings print, so an index row and its
 				// target heading correspond by words as well as number.
@@ -211,7 +247,7 @@ function SiteEntrances({ group, index }: { group: AboutLinkGroup; index: number 
 							color: 'text.muted',
 						})}
 					>
-						<MaterialSymbol d={icon} size={14} />
+						<GroupSeal icon={icon} />
 						<FigStamp fig={`FIG.${ordinal}`} />
 						{`${ordinal} — ${group.labelEn}`}
 					</p>
@@ -280,8 +316,15 @@ function EntranceRow({ link, index }: { link: AboutLink; index: number }) {
 	return (
 		<li
 			className={css({
+				// Same four-column ledger as the directory rows
+				// (round-9 review): number / destination / qualifier /
+				// path — the entrance keeps its larger type but the
+				// columns still line up.
 				display: 'grid',
-				gridTemplateColumns: { base: 'minmax(0, 1fr)', md: 'auto minmax(0, 1fr) auto' },
+				gridTemplateColumns: {
+					base: 'minmax(0, 1fr)',
+					md: 'auto minmax(0, 1.2fr) minmax(0, 1fr) auto',
+				},
 				columnGap: '6',
 				rowGap: '1',
 				alignItems: 'baseline',
@@ -305,35 +348,26 @@ function EntranceRow({ link, index }: { link: AboutLink; index: number }) {
 			>
 				{String(index).padStart(2, '0')}
 			</span>
-			<span
+			<a
+				href={link.url}
+				{...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
 				className={css({
-					display: 'inline-flex',
-					alignItems: 'baseline',
-					gap: '3',
+					fontFamily: 'sans',
+					fontSize: 'xl',
+					fontWeight: '700',
+					lineHeight: '1.3',
+					color: 'text.accent',
+					textDecoration: 'underline',
+					textUnderlineOffset: '0.18em',
+					textDecorationThickness: '1px',
+					_hover: { textDecorationThickness: '2px' },
+					_focusVisible: focusRing,
 					minWidth: '0',
-					flexWrap: 'wrap',
 				})}
 			>
-				<a
-					href={link.url}
-					{...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-					className={css({
-						fontFamily: 'sans',
-						fontSize: 'xl',
-						fontWeight: '700',
-						lineHeight: '1.3',
-						color: 'text.accent',
-						textDecoration: 'underline',
-						textUnderlineOffset: '0.18em',
-						textDecorationThickness: '1px',
-						_hover: { textDecorationThickness: '2px' },
-						_focusVisible: focusRing,
-					})}
-				>
-					{link.title}
-				</a>
-				<span className={css(noteMonoSm)}>{link.description}</span>
-			</span>
+				{link.title}
+			</a>
+			<span className={css({ ...noteMonoSm, minWidth: '0' })}>{link.description}</span>
 			<span
 				className={css({
 					fontFamily: 'mono',
@@ -392,7 +426,11 @@ function DirectoryGroup({ group, index }: { group: AboutLinkGroup; index: number
 		<div
 			id={`links-group-${group.id}`}
 			className={css({
-				paddingBlock: '10',
+				// Round-9 review (Issue #1266): a group's start is a
+				// THRESHOLD, not a slightly larger gap — deep
+				// whitespace (`16`) plus the hairline makes each
+				// section findable while scanning the page.
+				paddingBlock: '16',
 				borderBlockStartWidth: '1px',
 				borderBlockStartStyle: 'solid',
 				borderBlockStartColor: 'border.subtle',
@@ -417,7 +455,7 @@ function DirectoryGroup({ group, index }: { group: AboutLinkGroup; index: number
 						color: 'text.muted',
 					})}
 				>
-					<MaterialSymbol d={icon} size={14} />
+					<GroupSeal icon={icon} />
 					<FigStamp fig={`FIG.${String(index).padStart(2, '0')}`} />
 					{`${String(index).padStart(2, '0')} — ${group.labelEn}`}
 				</p>
@@ -474,8 +512,17 @@ function DirectoryRow({ link, index }: { link: AboutLink; index: number }) {
 	return (
 		<li
 			className={css({
+				// Round-9 review (Issue #1266): the row is a real
+				// four-column ledger — index / service name / handle /
+				// domain — so handles and domains line up vertically
+				// across rows instead of floating inside one wrapped
+				// cell. `minmax(0, …)` keeps long unbroken values from
+				// pushing the row past the measure.
 				display: 'grid',
-				gridTemplateColumns: { base: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) auto' },
+				gridTemplateColumns: {
+					base: 'minmax(0, 1fr)',
+					md: 'auto minmax(0, 1.2fr) minmax(0, 1fr) auto',
+				},
 				columnGap: '6',
 				rowGap: '1',
 				alignItems: 'baseline',
@@ -490,43 +537,34 @@ function DirectoryRow({ link, index }: { link: AboutLink; index: number }) {
 		>
 			<span
 				className={css({
-					display: 'inline-flex',
-					alignItems: 'baseline',
-					gap: '2',
-					minWidth: '0',
-					flexWrap: 'wrap',
+					fontFamily: 'mono',
+					fontSize: 'sm',
+					fontVariantNumeric: 'tabular-nums',
+					color: 'text.muted',
+					flexShrink: '0',
 				})}
 			>
-				<span
-					className={css({
-						fontFamily: 'mono',
-						fontSize: 'sm',
-						fontVariantNumeric: 'tabular-nums',
-						color: 'text.muted',
-						flexShrink: '0',
-					})}
-				>
-					{String(index).padStart(2, '0')}
-				</span>
-				<a
-					href={link.url}
-					{...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-					className={css({
-						fontFamily: 'sans',
-						fontSize: 'md',
-						fontWeight: '600',
-						color: 'text.accent',
-						textDecoration: 'underline',
-						textUnderlineOffset: '0.18em',
-						textDecorationThickness: '1px',
-						_hover: { textDecorationThickness: '2px' },
-						_focusVisible: focusRing,
-					})}
-				>
-					{link.title}
-				</a>
-				<span className={css(noteMonoSm)}>{link.description}</span>
+				{String(index).padStart(2, '0')}
 			</span>
+			<a
+				href={link.url}
+				{...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+				className={css({
+					fontFamily: 'sans',
+					fontSize: 'md',
+					fontWeight: '600',
+					color: 'text.accent',
+					textDecoration: 'underline',
+					textUnderlineOffset: '0.18em',
+					textDecorationThickness: '1px',
+					_hover: { textDecorationThickness: '2px' },
+					_focusVisible: focusRing,
+					minWidth: '0',
+				})}
+			>
+				{link.title}
+			</a>
+			<span className={css({ ...noteMonoSm, minWidth: '0' })}>{link.description}</span>
 			<span
 				className={css({
 					fontFamily: 'mono',

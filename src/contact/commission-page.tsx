@@ -32,6 +32,17 @@ import {
 } from './commission';
 
 /**
+ * Service group id → the `/portfolio` exhibition view that shows
+ * that domain's representative works (Issue #1048 view contract).
+ * A group without a mapping renders no REP strip rather than
+ * pointing at a view that would not answer the question.
+ */
+const REP_VIEW: Readonly<Record<string, 'develop' | 'video' | 'design'>> = {
+	development: 'develop',
+	video: 'video',
+};
+
+/**
  * `/commission` page composition (Issue #390; status contract per
  * the parked spikes #368 / #369).
  *
@@ -257,7 +268,26 @@ function ServicesSection() {
 			>
 				<Grid columns={2} gap={{ base: '6', md: '10' }}>
 					{COMMISSION_SERVICE_GROUPS.map((group, groupIndex) => (
-						<div key={group.id} className={css({ minWidth: '0' })}>
+						<div
+							key={group.id}
+							className={css({
+								minWidth: '0',
+								// Round-9 review (Issue #1266): the two tracks
+								// are ONE comparison — a hairline rule plus
+								// air separates 開発 from 映像 once they sit
+								// side by side, so the eye can hold both
+								// columns at once instead of reading two
+								// floating lists in sequence.
+								...(groupIndex === 1
+									? {
+											borderInlineStartWidth: { md: '1px' },
+											borderInlineStartStyle: { md: 'solid' },
+											borderInlineStartColor: { md: 'border.subtle' },
+											paddingInlineStart: { md: '6' },
+										}
+									: {}),
+							})}
+						>
 							<p
 								className={css({
 									margin: '0',
@@ -267,7 +297,7 @@ function ServicesSection() {
 									color: 'text.muted',
 								})}
 							>
-								SVC.{String(groupIndex + 1).padStart(2, '0')}
+								SVC.{String(groupIndex + 1).padStart(2, '0')} · {group.services.length} services
 							</p>
 							<h3
 								className={css({
@@ -285,6 +315,33 @@ function ServicesSection() {
 									/ {group.titleEn}
 								</span>
 							</h3>
+							{/* Round-9 review (Issue #1266): each track
+							    opens with its REPRESENTATIVE WORKS —
+							    the portfolio exhibition scoped to that
+							    domain — so 「何を頼めるか」 is answered
+							    by seeing the work first, then reading
+							    the scope list beneath it. */}
+							{REP_VIEW[group.id] ? (
+								<p
+									className={css({
+										margin: '0',
+										marginBlockStart: '4',
+										display: 'flex',
+										alignItems: 'baseline',
+										gap: '2',
+										flexWrap: 'wrap',
+										padding: '3',
+										borderWidth: '1px',
+										borderStyle: 'dashed',
+										borderColor: 'border.subtle',
+									})}
+								>
+									<span className={css({ ...noteMonoSm, flexShrink: '0' })}>REP — 代表例</span>
+									<TextLink href={`/portfolio?view=${REP_VIEW[group.id]}`}>
+										この分野の制作例を見る
+									</TextLink>
+								</p>
+							) : null}
 							<Stack
 								as="ul"
 								gap="4"
@@ -442,6 +499,28 @@ function ProcessSection() {
 					marginBlockStart: '8',
 				})}
 			>
+				{/* Round-9 review (Issue #1266): the two lanes are now
+				    labelled at the grid's head — FLOW names the step
+				    rail, and the estimate sheet's own eyebrow carries
+				    PREP — so 「依頼者が用意するもの」 and 「その後の
+				    制作工程」 read as two sides of one procedure the
+				    eye can trace downward. At `lg` this caption is a
+				    grid item on the left track's first row, which
+				    pushes the steps down one row — the sheet's
+				    `gridRow` below is kept in sync with that. */}
+				<p
+					className={css({
+						gridColumn: '1',
+						minWidth: '0',
+						margin: '0',
+						fontFamily: 'mono',
+						fontSize: 'xs',
+						letterSpacing: '0.1em',
+						color: 'text.muted',
+					})}
+				>
+					FLOW — 依頼の工程 / the request procedure
+				</p>
 				<ol
 					className={cx(
 						listResetClassName,
@@ -466,13 +545,15 @@ function ProcessSection() {
 						gridColumn: '1',
 						minWidth: '0',
 						marginBlockStart: { base: '6', lg: '0' },
-						// `3 / span 4` mirrors COMMISSION_STEPS: 見積もり is
-						// step 3 of 6, so the sheet owns right-track rows
-						// 3–6 — its top edge level with the 見積もり row.
-						// The literal is static because Panda extracts
-						// css() at build time; keep it in sync with the
-						// step list if the flow ever changes.
-						lg: { gridColumn: '2', gridRow: '3 / span 4' },
+						// `4 / span 4` mirrors COMMISSION_STEPS plus the
+						// FLOW caption row added in the round-9 review:
+						// 見積もり is step 3 of 6 on track rows 2–7, so
+						// the sheet owns right-track rows 4–7 — its top
+						// edge still level with the 見積もり row. The
+						// literal is static because Panda extracts
+						// css() at build time; keep it in sync with
+						// the step list if the flow ever changes.
+						lg: { gridColumn: '2', gridRow: '4 / span 4' },
 					})}
 				>
 					{/* The estimate inputs ride beside the flow — the
@@ -498,7 +579,7 @@ function ProcessSection() {
 								color: 'text.muted',
 							})}
 						>
-							ESTIMATE INPUTS — STEP 03
+							PREP — STEP 03 · 見積もりに必要な情報
 						</p>
 						<h3
 							className={css({
@@ -531,6 +612,26 @@ function ProcessSection() {
 							})}
 						>
 							場合によっては、追加で音源やイラスト、曲名などを伺うことがあります。
+						</p>
+						{/* Round-9 review (Issue #1266): the sheet
+						    closes the trace — what the requester
+						    prepares (PREP, this sheet) hands off to
+						    the production beats that follow 見積もり
+						    on the FLOW rail beside it. */}
+						<p
+							className={css({
+								margin: '0',
+								paddingBlockStart: '3',
+								borderBlockStartWidth: '1px',
+								borderBlockStartStyle: 'dashed',
+								borderBlockStartColor: 'border.subtle',
+								fontFamily: 'mono',
+								fontSize: 'xs',
+								letterSpacing: '0.04em',
+								color: 'text.muted',
+							})}
+						>
+							このあとの工程 → 制作開始 · レビュー・修正 · 納品
 						</p>
 					</FieldPaper>
 				</div>

@@ -322,3 +322,14 @@ round-6 批評（21:49–22:02 JST、クォータリセット後に自動再実�
 
 - 証跡: design-round-6 を正しい verdict（reviews-design-r6）で修正 archive・push（J `b8fc06ec` / K `a8be4752` / L `2446c618`）。archive script の SRC 固定ミスが再発したため、以後 SRC を `reviews-design-r<N>` に明示する運用に変更。
 - round-7 修正 subagent 3件を起動（各 worktree、上記 verbatim 要件）。
+
+### 13.9 design-quality round 7 修正と再批評（2026-12-03 23:31 JST）
+
+round-7 修正 commit:
+
+- **J** `c81e8927`+`06cbfea6`: /contact URL を path segment 分割で完全表示（scroll guard のクリップ解消）+ 下段を Reference 棚に格付け、/about に EvidenceReel（代表作カバー縦列）+ CareerTimeline レール化 + CurrentSection「Now 01–04」プレートグリッド、/links を索引↔本文の ordinal 対応に統一、portfolio-detail に evidenceRegions（図レーン→実画面領域の対応）+ SECTION_RHYTHMS 面積差、/stack は PositionItems を剥がし図を純構造化・データ章を保存→読み出し→配信フローに。**回帰修正**: `template="12" columnGap="10"` が 11×40px ギャップでトラックを 0px 化し mobile /about が 66px overflow → `columnGap={{base:'4',lg:'10'}}` に（PortfolioDetail の同パターンも同時修正）。
+- **K** `6ae87692`: /contact に PrimaryRoute ポスター級通信票（技術チャネル一元化）、/portfolio アーカイブに DomainEntrance（見出し+代表作プレート+索引）、/portfolio-detail に成果プレート先行配置、/stack に SYS.00 全体図新設 + 章ナビ短ラベル化（クリップ解消）+ コードスクロール注記。
+- **L** `b580e7ad`: /activity に ActivityLeadRecord（代表記録1件大型）+ 年月グループ密度、/portfolio-detail に frameZoom（判断箇所の拡大+注釈）+ evidence パケット一元化、/stack h1 nowrap 修正 + chapter lead stamp、/portfolio アーカイブ domain 標識強化、/about CurrentSection を PinnedArtifact 化。
+
+- 機械検査: `*-audit-r7.json` — axe baseline iframe のみ、geometry 全 route overflowX=0（J mobile about 回帰を検出・修正済み）、全 route 200。
+- round-7 批評 `design-batch-r7.sh` を 23:31 JST に起動 → `reviews-design-r7/`。

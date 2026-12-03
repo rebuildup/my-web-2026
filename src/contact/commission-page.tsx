@@ -431,6 +431,11 @@ function SoftwareSection() {
 				backgroundColor: 'workshop.benchPale',
 				backgroundImage: workshopTextures.pegboard,
 				backgroundSize: '96px 96px',
+				// The pinned packets' tape strips overhang their cards
+				// by design; on the two-up mobile grid the right column
+				// sits close enough to the viewport edge that the
+				// overhang became page-level horizontal scroll.
+				overflowX: 'clip',
 			})}
 		>
 			{/* The pegboard wall needs the workshop ink contract:

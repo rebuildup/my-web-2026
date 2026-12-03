@@ -1,6 +1,7 @@
 # ADR-0028: GitHub プロフィール SVG の render-contract 世代識別
 
-- Status: Accepted (2026-11-28)
+- Status: Accepted (2026-11-28、2026-12-03 改訂 — §2.3 で
+  generation-scoped URL versioning を採用)
 - Issue: my-web-2026#1451
 - 関連: ADR-0027（配信面分割）、Issue #1331（ingest 時 SVG 事前生成）、
   Issue #1254（post-deploy smoke）
@@ -58,9 +59,43 @@ snapshot row・`snapshot-health` が担う。今回の変更は触れない。
   `refreshRenderedSurfaces` は marker を欠く render 結果を
   保存しない（put 前に検査）。
 
-### 2.3 キャッシュ更新は URL versioning ではなく miss → 上書き
+### 2.3 キャッシュ更新は generation-scoped URL versioning + miss → 上書き
 
-README の画像 URL は変更しない。契約変更時の流れ:
+README の render-contract 画像 URL は `?v=<generation>` を必須
+パラメータとして持つ（2026-12-03 改訂で採用）。Camo の cache key
+は proxy 対象 URL 全体なので、query が変われば新規 cache entry
+として即座に origin を取りに行き、旧 generation の滞留を構造的に
+ゼロにできる。`v` は origin が無視する（API handler は宣言済み
+param のみ読み、static asset は pathname で解決する）ため、
+同一 generation では URL は不変 — 通常の閲覧・データ同期で
+cache 効率は落ちない。
+
+契約の実装は `scripts/github-profile-readme.mjs` が所有する:
+
+- `GITHUB_PROFILE_README_IMAGES` は必須画像集合を閉じて宣言する
+  （4 API surface × theme{light,dark} × layout{default,mobile}
+  = 16 + static stack SVG 4 = 20）。surface・theme・layout
+  variant の欠落は PASS にしない。
+- `auditReadmeMarkdown` は全 contract 画像 URL の `v` が現行
+  generation と一致すること、必須集合の存在、未知 variant の
+  不在を検査する。`e2e/prod-smoke.spec.ts` が versioned phase で
+  公開 README に対してこれを実行する。
+- `syncReadmeImageVersions` は冪等な rewrite で、同一
+  generation では byte 同一の markdown を返す
+  （「世代が変わった時だけ URL が変わる」はテストで固定）。
+- `pnpm run profile:readme:sync`（`--write`）が
+  `rebuildup/rebuildup@main` の README.md を `gh api` で更新する
+  cross-repo 手順。`pnpm run profile:readme:check` は read-only
+  の live 監査。
+
+**適用順序（重要）**: `v` bump は新 generation を deploy した
+**後**にだけ実行する。v0.21.0 の Worker は marker を出力しない
+ため、deploy 前に README を bump すると Camo が新 URL で旧
+Worker の marker 無し bytes を TTL 満了まで保持し、post-deploy
+smoke が赤くなる。正しい順序は merge → deploy → `profile:readme:sync`
+→ Smoke #2（docs/release.md の post-deploy acceptance に組込）。
+
+R2 / origin 側の収束は従来どおり miss → 上書きが担う:
 
 1. 新 Worker が live render で新世代 marker 付き SVG を返す
    （origin / Worker cache は `s-maxage=300` で最長 5 分で追従）。
@@ -79,39 +114,32 @@ README の画像 URL は変更しない。契約変更時の流れ:
 `max-age=300, s-maxage=300` なので、edge・Camo を合わせても
 旧世代の滞留は最長 ~10 分程度で自己修復する。static stack
 SVG は `_headers` の `/github-profile/*` rule により
-`max-age=86400` であり、**Camo は最大 ~24 時間旧世代を
-配信し続け得る**（deploy 直後の camo `age` が既に数時間
-進んでいることを実測済み）。`_headers` は複数 match rule の
-header を comma 結合するため、`/github-profile/stack/*`
-だけに短い TTL を与える override は書けない
-（`Cache-Control` の重複は不正な合成値になる）。
+`max-age=86400` であり、**versioning 導入前の URL では Camo が
+最大 ~24 時間旧世代を配信し続け得る**（deploy 直後の camo
+`age` が既に数時間進んでいることを実測済み）。`_headers` は
+複数 match rule の header を comma 結合するため、
+`/github-profile/stack/*` だけに短い TTL を与える override は
+書けない（`Cache-Control` の重複は不正な合成値になる）。
+versioning 後は `v` が変わった時点で Camo は新規 entry を
+origin から取得するため、この ~24h 窓は「deploy → README
+sync 完了」までの移行期間に限定される。
 
 **旧世代が残った場合の復旧経路**:
 
+- deploy 済み・README 未 sync の間: 旧 URL の camo entry は
+  TTL 満了まで旧世代を返し得る。`pnpm run profile:readme:sync`
+  を実行すれば新 URL が即座に現行世代を引くため、恒久的な
+  滞留にはならない。急ぐ場合は README sync を先に行い、
+  smoke の camo block で新 URL 経路を確認する。
 - API surface: TTL 満了（~10 分）を待って post-deploy smoke を
   再実行する。自然治癒し、操作は不要。
 - static stack SVG: camo cache の `max-age=86400` 満了（最長
-  ~24 時間）を待って smoke を再実行する。自然治癒するが
-  遅い。緊急に収束させる必要がある場合の選択肢は次項。
+  ~24 時間）を待つか、README sync で新 `v` URL へ切り替える。
 - 我々側から Camo entry を purge する手段はない
   （Camo の `PURGE` は GitHub 内部向けで、Cloudflare の
   cache purge は Camo の cache に届かない）。
 
-**generation-scoped URL versioning（選択肢・未採用）**:
-
-README の画像 URL に `?v=<generation>` を付ける方式。Camo の
-cache key は proxy 対象 URL 全体なので、query が変われば
-新規 cache entry として即座に origin を取りに行き、旧
-generation の滞留を構造的にゼロにできる。render-contract
-世代が進んだ時だけ README（rebuildup/rebuildup）側の URL を
-更新する運用になり、通常の閲覧・データ同期では cache 効率を
-維持できる。ただし README が別 repository であり、世代更新の
-たびに cross-repo の URL bump が必要になる。現時点では
-「bounded な ~24h の自然治癒 + smoke 再実行」を recovery
-path とし、繰り返し問題になる場合にこの versioning を採用
-する判断を残す。
-
-### 2.4 検証の 3 層
+### 2.4 検証の 4 層
 
 - **fast gate**: `profile:render-contract:check`（JSON fingerprint
   と入力の一致）と `profile:stack-svg:check`（committed static
@@ -119,6 +147,14 @@ path とし、繰り返し問題になる場合にこの versioning を採用
   renderer 入力を変えて再生成し忘れると CI が落ちる。
 - **unit**: `rendered.test.ts` / `router.test.ts` が「marker 無し・
   旧世代 marker の stored bytes は miss」を固定する。
+  `github-profile-readme.test.mjs` が URL versioning の契約を
+  固定する — 世代変更で全 URL が更新され、同一世代では
+  byte 同一（URL 不変）、必須画像の欠落・旧世代 pin・
+  `v` 無しが全て fail する。
+- **README 監査**: `pnpm run profile:readme:check` が公開
+  README を live 取得し、必須 20 画像全てが現行 generation の
+  `v` を持つことを検査する。sync script の `--write` が
+  cross-repo 更新の実行経路。
 - **post-deploy smoke**: README surface に `renderContract: true`
   を宣言し、`auditProfileImageSurface` が `data-render-contract`
   が現行 generation と一致することを要求する。HTTP 200 だけでは
@@ -128,7 +164,9 @@ path とし、繰り返し問題になる場合にこの versioning を採用
   target が contract surface（API band または static stack
   SVG）なら同じ generation を Camo 経由の応答にも要求する
   ——origin が新世代でも Camo が旧世代を保持していれば
-  fail する。
+  fail する。別 test が公開 README markdown を監査し、
+  必須 surface・theme・layout variant の存在と `v` pin を
+  versioned phase で保証する。
 
 ## 3. 帰結
 
@@ -139,6 +177,11 @@ path とし、繰り返し問題になる場合にこの versioning を採用
 - 既存 R2 object（marker 無し）は deploy 直後から miss 扱いに
   なる。初回アクセスは live render（従来の fallback 経路）に
   落ち、ingest で自然に置き換わる — 移行手順は不要。
+- render-contract generation が進む release では、deploy 後に
+  `pnpm run profile:readme:sync` による rebuildup/rebuildup
+  への cross-repo commit が release 運用に組み込まれる
+  （docs/release.md）。generation が進まない release では
+  README は無変更 — sync は no-op で commit を作らない。
 - `?grid=1` 等の live-only 経路・compat surface
   （`/profile` `/card` `/status` `/now` `/activity` `/current`）は
   対象外。これらは README が embed しないか、契約が別途定義される。

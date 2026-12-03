@@ -1,15 +1,7 @@
 import { Fragment, type ReactNode } from 'react';
 import { css } from '../../styled-system/css';
-import {
-	FieldPaper,
-	MarginNote,
-	Postcard,
-	SpecimenSheet,
-	StampMark,
-	Tape,
-} from '../editorial/field-notes';
-import { Badge } from '../editorial/primitives/Badge';
-import { Cluster, Stack, listResetClassName } from '../editorial/primitives/Flow';
+import { FieldPaper, Postcard, StampMark, Tape } from '../editorial/field-notes';
+import { Stack, listResetClassName } from '../editorial/primitives/Flow';
 import { Split } from '../editorial/primitives/Grid';
 import { PageHero } from '../editorial/primitives/PageHero';
 import { PageSection } from '../editorial/primitives/PageSection';
@@ -65,14 +57,11 @@ export interface ContactPageProps {
  * No JS interactivity. The page is fully static SSR.
  */
 export function ContactPage({ channels, empty, unverifiableCount }: ContactPageProps) {
-	// Round-3 follow-up (Issue #1266): the first screen is ONE group —
-	// the 通信票 aside carries route + verification + link, and this
-	// chip row names the topics the listed channels actually accept
-	// (derived from the same records, never a hand-kept list, so a
-	// channel retiring its purpose removes the chip with it).
-	const acceptedTopics = empty
-		? []
-		: [...new Set(channels.map((ch) => PURPOSE_LABEL_JA[ch.purpose]))];
+	// Round-4 design review (Issue #1266): the first screen is ONE
+	// group — the 通信票 aside IS the protagonist (宛先 + 確認状態 +
+	// リンク), and the topic chips that used to ride under the lede
+	// are gone: they restated the slip's own 用途 field, so the
+	// reader met the same fact twice before reaching the record.
 	return (
 		<>
 			<SkipLink />
@@ -104,25 +93,7 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 				description="現在 re-verified な連絡手段だけを、用途別のラベル付きで掲載しています。"
 				asideLabel="CH.01 — Field post"
 				aside={<ChannelPost channels={channels} empty={empty} />}
-			>
-				{acceptedTopics.length > 0 ? (
-					<div
-						className={css({
-							marginBlockStart: '6',
-							display: 'flex',
-							flexDirection: 'column',
-							gap: '2',
-						})}
-					>
-						<p className={css(noteMonoSm)}>受付 topic — accepted topics</p>
-						<Cluster gap="2">
-							{acceptedTopics.map((topic) => (
-								<Badge key={topic}>{topic}</Badge>
-							))}
-						</Cluster>
-					</div>
-				) : null}
-			</PageHero>
+			/>
 			<main id="main">
 				<PageSection labelledBy="channels-heading">
 					<SectionHeading
@@ -137,48 +108,18 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 					) : (
 						<>
 							{channels.some((ch) => ch.audit === 'due') ? <AuditDueNotice /> : null}
-							{/* Issue #1266 wave 4 — the correspondence tray:
-							    the verified channels mount on a taped
-							    specimen sheet, each row carrying its own
-							    VERIFIED / 要再検証 stamp beside the label. */}
-							<SpecimenSheet
-								eyebrow="CORRESPONDENCE — VERIFIED CHANNELS"
-								meta={`${channels.length} routes`}
-								fig="FIG.01"
-								tape="both"
-							>
-								<ChannelList channels={channels} />
-								{/* Design-fix round (Issue #1266): the
-								    correspondence sheet now carries its own
-								    guidance — the hero's intro paragraph,
-								    margin note and outbound pointers live
-								    here as one composition instead of
-								    scattering across hero / aside / card. */}
-								<div
-									className={css({
-										marginBlockStart: '6',
-										paddingBlockStart: '4',
-										borderBlockStartWidth: '1px',
-										borderBlockStartStyle: 'dashed',
-										borderBlockStartColor: 'border.subtle',
-										display: 'flex',
-										flexDirection: 'column',
-										gap: '3',
-									})}
-								>
-									<MarginNote flag="reference">
-										検証済みの channel のみ — verified only。連絡は掲載 channel のリンク先(GitHub の
-										Issue / Discussion など)から行います。
-									</MarginNote>
-									{/* Round-3 follow-up (Issue #1266): the
-									    /commission + /links pointer used to be
-									    restated here verbatim AND on the
-									    postcard below — the same guidance in
-									    two voices. It now lives ONLY on the
-									    「依頼・訂正の手紙」, which reads right
-									    after this sheet. */}
-								</div>
-							</SpecimenSheet>
+							{/* Round-4 design review (Issue #1266): the
+							    correspondence tray is REMOVED — the hero's
+							    通信票 already carries the same route at
+							    protagonist weight, and the taped sheet
+							    below showed the identical GitHub link a
+							    second time at near-equal weight. What
+							    remains is the bare ledger: the canonical
+							    record the contract requires
+							    (`contact-channels`), demoted to quiet
+							    ruled rows so the next visual stop is
+							    the 「依頼・訂正の手紙」 postcard. */}
+							<ChannelList channels={channels} />
 						</>
 					)}
 				</PageSection>

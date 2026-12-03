@@ -9,7 +9,7 @@ import {
 } from '../editorial/field-notes';
 import { Badge } from '../editorial/primitives/Badge';
 import { Cluster, Stack, listResetClassName } from '../editorial/primitives/Flow';
-import { Grid, GridItem } from '../editorial/primitives/Grid';
+import { Grid } from '../editorial/primitives/Grid';
 import { PageSection } from '../editorial/primitives/PageSection';
 import { Panel } from '../editorial/primitives/Panel';
 import { SectionHeading } from '../editorial/primitives/SectionHeading';
@@ -121,26 +121,85 @@ function IntakeTicket() {
 				Suspended
 			</StampMark>
 			<Panel variant="surface" padding="6" radius="md" data-testid="commission-status">
-				{/* Issue #1298 — the paused state is a status, not a
-				    wall: the StateMark + the portfolio pointer keep the
-				    job-hunting funnel open (a visitor evaluating this
-				    person can still see shipped work) while the intake
-				    itself stays honestly suspended. */}
+				{/* Round-4 design review (Issue #1266): the parked fact
+				    is the ticket's PROTAGONIST — 「新規受付停止中」
+				    prints at display size above everything else in the
+				    panel, so the first-readable element answers
+				    「今頼めるか」 before any explanation. The pinned
+				    sentence stays as the status line beneath it. */}
 				<p
-					lang="ja"
 					className={css({
 						display: 'flex',
 						alignItems: 'center',
 						gap: '3',
 						margin: '0',
-						fontFamily: 'sans',
-						fontSize: 'lg',
-						fontWeight: '600',
-						color: 'text.default',
 					})}
 				>
 					<StateMark kind="degraded" size="sm" />
+					<span
+						lang="ja"
+						className={css({
+							fontFamily: 'heading',
+							fontSize: { base: '2xl', md: '3xl' },
+							fontWeight: '700',
+							lineHeight: '1.2',
+							letterSpacing: '-0.01em',
+							color: 'text.default',
+						})}
+					>
+						新規受付停止中
+					</span>
+				</p>
+				<p
+					lang="ja"
+					className={css({
+						margin: '0',
+						marginBlockStart: '2',
+						fontFamily: 'sans',
+						fontSize: 'md',
+						color: 'text.muted',
+					})}
+				>
 					現在、制作依頼の受付は休止しています。
+				</p>
+				{/* Round-4 follow-up (Issue #1266): the usable route
+				    sits DIRECTLY beneath the status — the ticket's
+				    reply slip. 「どこから連絡するか」 is the action
+				    half of 「今頼めるか」, so it gets its own ruled
+				    strip instead of hiding inside the third
+				    paragraph. */}
+				<p
+					lang="ja"
+					className={css({
+						margin: '0',
+						marginBlockStart: '4',
+						paddingBlockStart: '3',
+						borderBlockStartWidth: '1px',
+						borderBlockStartStyle: 'dashed',
+						borderBlockStartColor: 'border.subtle',
+						display: 'flex',
+						alignItems: 'baseline',
+						gap: '2',
+						flexWrap: 'wrap',
+						fontFamily: 'sans',
+						fontSize: 'md',
+						color: 'text.default',
+					})}
+				>
+					<span
+						className={css({
+							fontFamily: 'mono',
+							fontSize: 'xs',
+							letterSpacing: '0.08em',
+							textTransform: 'uppercase',
+							color: 'text.muted',
+						})}
+					>
+						Reply via
+					</span>
+					連絡は
+					<TextLink href="/contact">/contact</TextLink>
+					に掲載している verified channel から。受付再開の案内も同じ channel でお知らせします。
 				</p>
 				<p
 					lang="ja"
@@ -154,35 +213,10 @@ function IntakeTicket() {
 						maxWidth: '640px',
 					})}
 				>
-					以下は依頼内容の案内です。受付を再開した場合は、このページと
-					<TextLink href="/contact">/contact</TextLink>
-					の掲載 channel でお知らせします。休止中のため、依頼フォームや料金表は公開していません。
+					以下は依頼内容の案内です。休止中のため、依頼フォームや料金表は公開していません。
 					依頼を検討する際の実績は
 					<TextLink href="/portfolio">/portfolio</TextLink>
-					で確認できます。
-				</p>
-				{/* Round-3 follow-up (Issue #1266): the contact route
-				    folds INTO the intake ticket — 「今頼めるか」 and
-				    「どこから連絡するか」 are one decision, so the
-				    verified-channel pointer, the no-meeting rule and
-				    the unpublished-pricing fact ride the same panel
-				    instead of a fourth chapter at the foot. */}
-				<p
-					lang="ja"
-					className={css({
-						margin: '0',
-						marginBlockStart: '3',
-						fontFamily: 'sans',
-						fontSize: 'sm',
-						lineHeight: '1.6',
-						color: 'text.muted',
-						maxWidth: '640px',
-					})}
-				>
-					連絡方法: 連絡は
-					<TextLink href="/contact">/contact</TextLink>
-					に掲載している verified channel
-					経由で行います。このページにはメールアドレスを直接掲載していません。
+					で確認できます。このページにはメールアドレスを直接掲載していません。
 					通話などでのミーティングの対応は行っていません。料金は公開していません。受付再開後、依頼内容に応じて個別にお見積もりします。
 				</p>
 			</Panel>
@@ -323,7 +357,7 @@ function ProcessSection() {
 		// its own FIG.02 heading but no section break, so the
 		// estimate inputs read as the procedure's own appendix.
 		<>
-			<div className={css({ marginBlockStart: '16' })}>
+			<div className={css({ marginBlockStart: '10' })}>
 				<SectionHeading
 					id="commission-process-heading"
 					eyebrow={
@@ -362,19 +396,60 @@ function ProcessSection() {
 					</span>
 				))}
 			</p>
-			<Grid template="12" gap="6" className={css({ marginBlockStart: '8' })}>
-				<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>
-					<ol className={cx(listResetClassName)}>
-						{COMMISSION_STEPS.map((step, index) => (
-							<ProcessStepRow
-								key={step.step}
-								step={step}
-								last={index === COMMISSION_STEPS.length - 1}
-							/>
-						))}
-					</ol>
-				</GridItem>
-				<GridItem span={{ base: 12, lg: 5 }} className={css({ minWidth: '0' })}>
+			{/* Round-4 follow-up (Issue #1266): the estimate sheet used
+			    to float at the TOP of a separate right column, so it
+			    read as step-zero prep instead of the 見積もり beat's
+			    own appendix. The steps list and the sheet now share
+			    ONE row grid: each step is a row of the left track and
+			    the sheet spans the rows from 見積もり (step 3) to the
+			    end, so its top edge sits at the same height as the
+			    見積もり row — 「工程の見積もりの横に揃える」 literally.
+			    Below `lg` the grid collapses to one column and the
+			    sheet keeps its DOM position after the list. */}
+			<div
+				className={css({
+					display: 'grid',
+					gridTemplateColumns: {
+						base: 'minmax(0, 1fr)',
+						lg: 'minmax(0, 7fr) minmax(0, 5fr)',
+					},
+					columnGap: '6',
+					alignItems: 'start',
+					marginBlockStart: '8',
+				})}
+			>
+				<ol
+					className={cx(
+						listResetClassName,
+						css({
+							display: { base: 'block', lg: 'contents' },
+							gridColumn: '1',
+							minWidth: '0',
+						}),
+					)}
+				>
+					{COMMISSION_STEPS.map((step, index) => (
+						<ProcessStepRow
+							key={step.step}
+							step={step}
+							last={index === COMMISSION_STEPS.length - 1}
+						/>
+					))}
+				</ol>
+				<div
+					className={css({
+						gridColumn: '1',
+						minWidth: '0',
+						marginBlockStart: { base: '6', lg: '0' },
+						// `3 / span 4` mirrors COMMISSION_STEPS: 見積もり is
+						// step 3 of 6, so the sheet owns right-track rows
+						// 3–6 — its top edge level with the 見積もり row.
+						// The literal is static because Panda extracts
+						// css() at build time; keep it in sync with the
+						// step list if the flow ever changes.
+						lg: { gridColumn: '2', gridRow: '3 / span 4' },
+					})}
+				>
 					{/* The estimate inputs ride beside the flow — the
 					    reader meets them at the 見積もり beat, not three
 					    sections later. */}
@@ -382,8 +457,10 @@ function ProcessSection() {
 						className={css({
 							display: 'flex',
 							flexDirection: 'column',
+							justifyContent: 'center',
 							gap: '3',
 							padding: { base: '5', md: '6' },
+							height: '100%',
 						})}
 					>
 						<Tape position="top-left" rotate={-6} width="56px" />
@@ -431,8 +508,8 @@ function ProcessSection() {
 							場合によっては、追加で音源やイラスト、曲名などを伺うことがあります。
 						</p>
 					</FieldPaper>
-				</GridItem>
-			</Grid>
+				</div>
+			</div>
 		</>
 	);
 }
@@ -452,6 +529,12 @@ function ProcessStepRow({
 	return (
 		<li
 			className={css({
+				// Round-4 follow-up (Issue #1266): inside the shared
+				// row grid (the `ol` goes `display: contents` at `lg`)
+				// every step claims the LEFT track only, so the
+				// estimate sheet can own the right track beside
+				// 見積もり without the steps auto-flowing around it.
+				gridColumn: '1',
 				display: 'grid',
 				gridTemplateColumns: 'auto minmax(0, 1fr)',
 				columnGap: '4',

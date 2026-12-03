@@ -10,6 +10,7 @@ import type { PortfolioProject } from '../schema';
 import { FACET_LABEL } from '../vocabulary';
 import { MediaPlaceholder } from './MediaPlaceholder';
 import { PortfolioMediaFigure } from './PortfolioMedia';
+import { TitleRuns } from './title-runs';
 
 /**
  * SelectedWorks — the exhibition band that proves what the site is
@@ -364,12 +365,15 @@ export function SelectedWorks({ works, headingLevel = 'h3' }: SelectedWorksProps
 				className={css({ paddingBlock: '10' })}
 			>
 				<Grid template="12" gap="6" columnGap={{ base: '4', lg: '10' }}>
-					<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
+					{/* Round-4 defect review (Issue #1266): the copy
+					    rail widens 4 → 5 tracks so the feature title
+					    gets real measure; the media keeps 7. */}
+					<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>
 						<FeatureMedia project={feature} />
 					</GridItem>
 					<GridItem
-						span={{ base: 12, lg: 4 }}
-						start={{ base: 1, lg: 9 }}
+						span={{ base: 12, lg: 5 }}
+						start={{ base: 1, lg: 8 }}
 						className={css({
 							minWidth: '0',
 							display: 'flex',
@@ -393,11 +397,18 @@ export function SelectedWorks({ works, headingLevel = 'h3' }: SelectedWorksProps
 								lineHeight: '1.2',
 								letterSpacing: '-0.015em',
 								color: 'text.default',
-								textWrap: 'balance',
+								// Round-4 defect review (Issue #1266): NO
+								// `text-wrap: balance` here — at this
+								// measure the balancer over-segmented
+								// 「宇部高専祭ウェブサイト2025」 into a
+								// two-glyph orphan line; `keep-all` +
+								// script-boundary `<wbr>`s (TitleRuns)
+								// make the wrap deterministic instead.
+								wordBreak: 'keep-all',
 							})}
 						>
 							<a href={`/portfolio/${feature.slug}`} className={workTitleLinkClassName}>
-								{feature.title}
+								<TitleRuns text={feature.title} />
 							</a>
 						</Heading>
 						<WorkMeta project={feature} />
@@ -452,9 +463,14 @@ export function SelectedWorks({ works, headingLevel = 'h3' }: SelectedWorksProps
 											/>
 										)}
 										<WorkEyebrow index={i + 1} project={project} />
-										<Heading className={cx(cardTitleClassName, css({ textWrap: 'balance' }))}>
+										<Heading
+											className={cx(
+												cardTitleClassName,
+												css({ textWrap: 'balance', wordBreak: 'keep-all' }),
+											)}
+										>
 											<a href={`/portfolio/${project.slug}`} className={workTitleLinkClassName}>
-												{project.title}
+												<TitleRuns text={project.title} />
 											</a>
 										</Heading>
 										<WorkMeta project={project} />

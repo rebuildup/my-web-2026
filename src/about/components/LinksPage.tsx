@@ -331,7 +331,7 @@ function ExternalIndexSection({
 /**
  * One ledger line of the index: group heading cell + link rows.
  * Below `lg` the two cells stack (heading first, rows under it);
- * the `13rem` label column keeps every group's row grid starting
+ * the `14rem` label column keeps every group's row grid starting
  * at the same x, so name / handle / domain edges align across the
  * whole index, not just inside one group.
  */
@@ -342,10 +342,16 @@ function ExternalIndexGroup({ group, index }: { group: AboutLinkGroup; index: nu
 			id={`links-group-${group.id}`}
 			className={css({
 				display: 'grid',
-				gridTemplateColumns: { base: 'minmax(0, 1fr)', lg: '13rem minmax(0, 1fr)' },
+				gridTemplateColumns: { base: 'minmax(0, 1fr)', lg: '14rem minmax(0, 1fr)' },
 				columnGap: '6',
 				rowGap: '4',
-				paddingBlock: '6',
+				// Round-4 design review (Issue #1266): the three domain
+				// groups read as ONE index only if the whitespace says
+				// where one domain ends and the next begins — the
+				// gutter between groups doubles (`6` → `10`), while
+				// the rows INSIDE a group tighten (`2` → `1`), so
+				// "which field is this" lands before any entry.
+				paddingBlock: '10',
 				borderBlockStartWidth: '1px',
 				borderBlockStartStyle: 'solid',
 				borderBlockStartColor: 'border.subtle',
@@ -365,21 +371,25 @@ function ExternalIndexGroup({ group, index }: { group: AboutLinkGroup; index: nu
 					})}
 				>
 					<MaterialSymbol d={icon} size={14} />
-					{`${String(index).padStart(2, '0')} — INDEX`}
+					{`${String(index).padStart(2, '0')} — ${group.labelEn}`}
 				</p>
 				<h3
 					className={css({
 						margin: '0',
 						marginBlockStart: '2',
 						fontFamily: 'heading',
-						fontSize: 'xl',
+						// The domain word is the index's signpost — it
+						// prints one step above the row titles so the
+						// reader knows WHICH field they are entering
+						// before the first entry (round-4 review).
+						fontSize: '2xl',
 						fontWeight: '700',
 						lineHeight: '1.3',
 						color: 'text.default',
 					})}
 				>
 					{group.label}
-					<span lang="en" className={css({ color: 'text.muted', fontSize: 'md' })}>
+					<span lang="en" className={css({ color: 'text.muted', fontSize: 'lg' })}>
 						{' '}
 						/ {group.labelEn}
 					</span>
@@ -413,7 +423,10 @@ const externalIndexRowStyle = css({
 	columnGap: '4',
 	rowGap: '1',
 	alignItems: 'baseline',
-	paddingBlock: '2',
+	// Round-4 design review (Issue #1266): rows inside one domain
+	// pack tighter (`2` → `1`) so the group reads as a single
+	// ruled list, while the domain gutter above breathes.
+	paddingBlock: '1',
 	borderBlockEndWidth: '1px',
 	borderBlockEndStyle: 'solid',
 	borderBlockEndColor: 'border.subtle',

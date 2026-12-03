@@ -255,3 +255,15 @@ codex exec クォータリセット（15:38）直後に `design-batch.sh` が15�
 各案1 subagent が round-2 批評の逐語要件に沿って THIN ページの**情報構造自体**を再構成（flow diagram / relation map / evidence adjacency / entrance-vs-index の空間的差異）。併せて新規欠陥修正: J/K stack の見出し語中分断とコード枠クリップ、L portfolio caption 折り返し、K tools の二重一覧統合。
 
 - 証跡: round-2 批評は各案 `vision-review/design-round-2/` に archive・push 済み（J `a36afa12` / K `32d3948d` / L `e675a9be`）。
+
+### 13.3 design-quality round 3 結果と round-4 修正（2026-12-03 夕方）
+
+round-3 修正（情報構造の空間化）後の全ページ再批評（16:48–17:00 JST、15シート完了）。**改善継続だが FIX 残存**:
+
+- **J**: 5シート全て FIX。STRONG 化: `/commission`（g01）。新規 THIN: `/activity`（アーカイブ折り畳みが主題の蓄積を隠す）、`/contact`、`/links`（外部群の索引構造）、`/portfolio/$slug`、`/stack`（+h1 が索引パネルにクリップされる新規欠陥）。
+- **K**: g04（now/portfolio-detail/portfolio）**PASS**。残り FIX: `/commission` THIN、`/contact` THIN、`/links`（r2 PASS→r3 で索引構造要求に変化）、`/stack` ADEQUATE（h1 語中分断が未解消）+ `/tools` STRONG（Pomodoro サムネイル欠陥）。
+- **L**: g01 **PASS** 継続。残り FIX: `/contact` THIN、`/portfolio/$slug` THIN、`/stack` THIN（章ナビ右端クリップ）。index/design-system/portfolio は ADEQUATE/STRONG（CLS fixture と featured preview crop の欠陥あり）。
+
+批評の質は向上: 欠陥指摘が具体的（クリップ位置・折り返し・サムネイル内容）になり、THIN 判定も「情報構造が均一」の汎用批評から「この章の主役は何か」の具体要求へ移行。round-4 で残件を処理中。
+
+- 証跡: round-3 批評 `vision-review/design-round-3/` archive・push 済み（J `5c04e675` / K `a616feba` / L `a2304691`）。round-3 修正 commit: J `8ce4ed6c`+`fe0b17aa` / K `d236831d`+`bd5c7326` / L `6e4754b9`+`52e2b35f`+`0f643db1`+`fdb2831a`。

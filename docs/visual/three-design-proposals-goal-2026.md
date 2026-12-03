@@ -448,3 +448,12 @@ round-18 修正 subagent 完了・push 済み。
 - **計測基盤の修正**: `.tmp/capture-fullpage-v2.mjs` に lazy→eager 強制 + `img.decode()` 待機を追加（fullPage screenshot が lazy 画像の decode と競合して灰色 placeholder を撮っていた問題への決定的対策）。
 - audit-r18: axe は baseline `tools-color-palette` iframe color-contrast のみ、geometry overflowX=0 全緑。
 - round-18 codex 批評（10 シート）実行中 → `reviews-design-r18/`。
+
+### 13.22 design-quality round 18 結果・round-19 修正（2026-12-04 08:20 JST）
+
+round-18 批評（08:10–08:15 JST、J/K の 10 シート）。**J 3/5 PASS（g01/g02/g03 — 過去最高、index の Intermission 隔離が受理）、K 2/5 PASS（g04/g05）**。
+
+- **J**: 残 FIX 2 — now（g04 THIN 4回目: 冒頭を焦点作品+進行案件+直近更新の一画面に・下段は選定プロジェクト=進行比較構成 vs GitHub 観測=時系列一覧の読み方分化）、stack（g05 THIN 5回目: 各幕の主図をページ幅へ — styling=トークン→実画面、component=データの実装→preview→route 流れ、quality-gate=検証→配信の順序、仕様一覧は参照欄へ）。portfolio-detail は ADEQUATE（動機章の密度のみ）。
+- **K**: 残 FIX 3 — commission（受付停止カード保持・下段を「何を頼めるか/見積もりまでに何を用意するか」の拾い読み構成・開発/映像に代表成果物各1・見積もりを工程の節目に）、contact（10回目: GitHub リンク=最初の行動、そのすぐそばに用途+添付情報、掲載の記録は独立下段 — r18 の checklist rail でも不足、抜本的単純化を要求）、links（索引+一覧を一つの索引に統合・重複する「リンク一覧」導入を省き右索引を欄外ナビ化）。
+- 証跡: design-round-18 archive・push（J `a0c80ccc` / K `9c3d5345`）。audit-r18 全緑（baseline iframe のみ）。
+- round-19 修正 subagent 2件起動（J=2ページ+detail polish、K=3ページ）。

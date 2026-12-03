@@ -58,7 +58,11 @@ const stencilTagClassName = /*#__PURE__*/ css({
 	// appearances (the ink contract in `ink.ts`); a literal near-black
 	// would fail the dark-appearance step.
 	color: 'text.default',
-	whiteSpace: 'nowrap',
+	// No `nowrap`: a long tag (the `/stack` tool-wall label) must be
+	// allowed to break onto a second line on narrow viewports rather
+	// than push the document wider than the screen (SC 1.4.10).
+	maxWidth: '100%',
+	textWrap: 'balance',
 	// The rivet at the tag's hanging corner.
 	'&::before': {
 		content: '""',

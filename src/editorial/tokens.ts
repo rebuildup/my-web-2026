@@ -253,9 +253,12 @@ export const rawTokens = {
 			// Masking tape / label stock.
 			tape: { value: '#efe3c0' },
 			tapeNight: { value: '#5a4f3a' },
-			// Metal — tool silhouettes, clamps, the vice.
+			// Metal — tool silhouettes, clamps, the vice. The dark
+			// step stays a mid-tone steel but dark enough that
+			// `text.default` ink on it clears WCAG AA (4.5:1) — the
+			// stencil tag and faceplate label are stamped ON metal.
 			metal: { value: '#9aa1a8' },
-			metalDark: { value: '#6d747c' },
+			metalDark: { value: '#646c74' },
 			// Desk-lamp warm accent — the only hue that is "light".
 			lamp: { value: '#f2a950' },
 			lampDeep: { value: '#d97f2e' },

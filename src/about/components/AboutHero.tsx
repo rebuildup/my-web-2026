@@ -148,7 +148,23 @@ export function AboutHero({ identity }: { identity: AboutPageData['identity'] })
 		/* `tone="raised"` — the poster sits on a lifted plate so the
 		   first view reads as an object, not as more page ground. The
 		   monochrome ladder keeps the section tones honest (no hue). */
-		<PageSection rhythm="hero" hero="statement" tone="raised" labelledBy="about-hero-title">
+		<PageSection
+			rhythm="hero"
+			hero="statement"
+			tone="raised"
+			labelledBy="about-hero-title"
+			className={css({
+				// The taped index card's `top-right` strip hangs ~36px
+				// past the card's right edge; while the card sits in
+				// the last grid column on narrow viewports that strip
+				// lands outside the viewport and would widen the
+				// document (SC 1.4.10). Clipping at the section edge —
+				// the viewport edge — keeps the tape wherever it fits
+				// and simply trims it where it does not, instead of
+				// letting it push the page sideways.
+				overflowX: 'clip',
+			})}
+		>
 			<Container>
 				<Grid template="12" gap="6" columnGap={{ base: '4', lg: '6' }}>
 					<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>

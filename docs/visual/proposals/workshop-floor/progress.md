@@ -359,3 +359,36 @@ paper → artifact の文法で一段深くした。新デバイスは
 - axe spec（playwright, :3023）: /contact・/about PASS。
   /activity・/portfolio/my-web-2026 の2件は manifest 宣言タイトルと
   dev server のタイトル差（環境差・本変更と無関係）。
+
+## 展開後リグレッション修正（axe コントラスト ×3 + モバイル横はみ出し ×2）
+
+6fc7b554 の本文深化で新規に出た監査指摘を解消。
+
+- **axe color-contrast（dark ×3 ルート）**: `/stack`・
+  `/projects/dotfiles`・`/commission` の各1ノードは共通で
+  `StencilTag`（`.py_1.5` の inline span、`--colors-text-muted`
+  再バインド付き）。`text.default`(#f2f2ef) on
+  `workshop.metal` dark step `#6d747c` = 4.21:1 で AA 未満。
+  `workshopStep.metalDark` を `#646c74` に暗くし（≒4.76:1）、
+  `Faceplate` の銘板ラベルなど metal 上の文字全般を同時に担保。
+  `panda codegen` 済み。
+- **ジオメトリ overflowX（mobile）**:
+  - `/about` (+79px): `PinnedArtifact` の `top-right` テープが
+    カード右端から約107px 張り出し、最終カラムのカードでは
+    viewport 外へ。ヒーロー `PageSection` に `overflowX: 'clip'`
+    を付与し、セクション端＝viewport 端でクリップ（デスクトップは
+    テープが収まるため見た目不変、モバイルでは装飾テープが端で
+    切れるのみ）。
+  - `/stack` (+11px): `StencilTag` の `whiteSpace: 'nowrap'` が
+    「tool wall — every part hangs labelled」を1行に保ち
+    inline-flex がコンテナを越えた。nowrap を外し
+    `maxWidth: '100%'` + `textWrap: 'balance'` で折返し許可
+    （短いタグは見た目不変）。
+  - `SectionSpy` の `li.flex-sh_0 > a.ff_mono.fs_sm` は監査の
+    culprits に出るが `ScrollRegion`(overflow-x:auto) 内に収まり
+    文書 overflow の原因ではないため変更なし。
+- **検証**: `axe-detail-v2.mjs stack projects-dotfiles commission`
+  → 違反なし。`audit-v2-l.mjs` 全ルート再採取 → axe は
+  tools-color-palette iframe ベースライン（既知・許容）のみ、
+  geometry mobile:about / mobile:stack とも overflowX=0。
+  `biome check` / `typecheck` / `build` すべて ✅。

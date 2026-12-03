@@ -55,9 +55,10 @@ export function svgRenderContractGeneration(bodyText) {
  * ADR-0028). They are build-generated Static Assets, not API routes,
  * but they carry the same `data-render-contract` marker — regenerated
  * by `profile:stack-svg:build` in the same commit as any renderer
- * change.
+ * change. ANY `.svg` under the stack prefix is contract-bearing so an
+ * unknown variant can never slip through as a non-contract image.
  */
-const STATIC_STACK_SVG_PATH = /^\/github-profile\/stack\/[a-z]+-(?:desktop|mobile)\.svg$/;
+const STATIC_STACK_SVG_PATH = /^\/github-profile\/stack\/[^/]+\.svg$/;
 
 /**
  * Classify a decoded camo target URL (Issue #1451). The public README's

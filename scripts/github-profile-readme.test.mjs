@@ -65,6 +65,29 @@ describe('syncReadmeImageVersions', () => {
 		assert.ok(synced.includes('showcase.webp'));
 		assert.ok(synced.includes('href="https://rebuildup.dev/portfolio"'));
 	});
+
+	it('does not rewrite URLs inside HTML comments', () => {
+		const commented = `<!-- <img src="https://rebuildup.dev/api/v1/github-profile/identity?theme=light"> -->`;
+		const markdown = `${fixtureMarkdown(null)}\n${commented}`;
+		const synced = syncReadmeImageVersions(markdown, GEN);
+		assert.ok(synced.includes(commented), 'comment segment must pass through verbatim');
+	});
+
+	it('keeps byte-identity when v is already pinned but param order differs', () => {
+		// `?v=GEN&theme=light` is a valid pin; re-serializing it to
+		// `?theme=light&v=GEN` would create a spurious README diff.
+		const markdown = fixtureMarkdown(null).replace(
+			'src="https://rebuildup.dev/api/v1/github-profile/identity?theme=light"',
+			`src="https://rebuildup.dev/api/v1/github-profile/identity?${README_VERSION_PARAM}=${GEN}&theme=light"`,
+		);
+		const synced = syncReadmeImageVersions(markdown, GEN);
+		assert.ok(
+			synced.includes(`?${README_VERSION_PARAM}=${GEN}&theme=light"`),
+			'reordered-but-correct pin must be preserved verbatim',
+		);
+		// And a fully pinned doc is a sync no-op.
+		assert.equal(syncReadmeImageVersions(synced, GEN), synced);
+	});
 });
 
 describe('auditReadmeMarkdown', () => {
@@ -99,6 +122,43 @@ describe('auditReadmeMarkdown', () => {
 		const markdown = `${fixtureMarkdown(GEN)}\n<img src="https://rebuildup.dev/api/v1/github-profile/identity?theme=sepia&v=${GEN}">`;
 		const problems = auditReadmeMarkdown(markdown, GEN);
 		assert.ok(problems.some((p) => p.includes('not in the required README set')));
+	});
+
+	it('fails on an unknown static stack variant — never silently ignored', () => {
+		const markdown = `${fixtureMarkdown(GEN)}\n<img src="https://rebuildup.dev/github-profile/stack/light-tablet.svg">`;
+		const problems = auditReadmeMarkdown(markdown, GEN);
+		assert.ok(
+			problems.some((p) => p.includes('stack/light-tablet.svg')),
+			`expected the unknown variant to be flagged, got: ${problems.join(' | ')}`,
+		);
+	});
+
+	it('does not count images inside HTML comments toward the required set', () => {
+		// Comment out one required image — the audit must still report it
+		// missing rather than letting the comment satisfy the contract.
+		const target = GITHUB_PROFILE_README_IMAGES.find(
+			(image) =>
+				image.path === '/api/v1/github-profile/identity' &&
+				image.params.layout === 'mobile' &&
+				image.params.theme === 'dark',
+		);
+		assert.ok(target);
+		const markdown = fixtureMarkdown(GEN).replace(
+			`<img src="${imageUrl(target, GEN)}" alt="${target.label}">`,
+			`<!-- <img src="${imageUrl(target, GEN)}" alt="${target.label}"> -->`,
+		);
+		const problems = auditReadmeMarkdown(markdown, GEN);
+		assert.ok(
+			problems.some((p) => p.includes('required README image missing')),
+			`expected missing-image problem, got: ${problems.join(' | ')}`,
+		);
+	});
+
+	it('audits URLs whose attributes use &amp; entities', () => {
+		const markdown = fixtureMarkdown(GEN).replaceAll('&', '&amp;');
+		assert.deepEqual(auditReadmeMarkdown(markdown, GEN), []);
+		const stale = fixtureMarkdown(OTHER_GEN).replaceAll('&', '&amp;');
+		assert.ok(auditReadmeMarkdown(stale, GEN).length > 0);
 	});
 
 	it('ignores non-image links to rebuildup.dev', () => {

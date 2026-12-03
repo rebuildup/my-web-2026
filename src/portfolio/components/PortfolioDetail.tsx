@@ -440,14 +440,16 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 								/>
 								{isEvidence ? (
 									<>
-										{/* Issue #1266 round-12 (g04) — the
+										{/* Issue #1266 round-12/18 (g04) — the
 										    outcome chapter is the detail page's
 										    strongest scene: the published
-										    screen ONCE, at full measure and
-										    uncropped, so the heading↔works-grid
-										    relation reads in the shot's own
-										    画角. The round-11 square crops are
-										    retired — `object-fit: cover`
+										    screen ONCE at full measure, framed
+										    on the band where this work's
+										    features actually appear (round 18
+										    tightened the crop — the nav and
+										    margins no longer photobomb the
+										    shot). The round-11 square crops
+										    stay retired — `object-fit: cover`
 										    re-framed the page's own headings
 										    mid-word at the frame edge. The
 										    region map underneath still traces
@@ -485,16 +487,18 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 																		evidenceScreen.caption ??
 																		evidenceScreen.alt,
 																}}
-																// Issue #1266 round-15 (g04) —
-																// a per-slug frame override lets
-																// a capture whose edge must not
-																// be shown (the consent banner
-																// baked into my-web-2026's shot)
-																// be re-cropped at render time;
-																// `top` keeps the page content
-																// and drops the banner band.
+																// Issue #1266 round-18 (g04) —
+																// the tighter frame crops
+																// to the works-display band;
+																// the per-slug anchor picks
+																// WHICH band of the bitmap
+																// survives (`top` remains
+																// the default for captures
+																// whose feature sits high).
 																frameAspectRatio={annotation?.evidenceFrameAspectRatio ?? '16 / 9'}
-																frameObjectPosition="top"
+																frameObjectPosition={
+																	annotation?.evidenceFrameObjectPosition ?? 'top'
+																}
 															/>
 														</Breakout>
 														<EvidenceRegionMap regions={annotation?.evidenceRegions} />
@@ -515,23 +519,48 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 									</>
 								) : isMotivation || isImplementation ? (
 									<>
-										{/* Issue #1266 round-11/12 (g04) — the
+										{/* Issue #1266 round-11/12/18 (g04) — the
 										    implementation act is the DESIGN
 										    chapter: the structure diagram
 										    plus one annotation row per lane
-										    (構成図 + 注釈). The outcome screen
+										    (構成図 + 注釈, read side by side
+										    since round 18). The outcome screen
 										    does not appear here — it lives
-										    once, large and uncropped, in the
+										    once, large, in the
 										    成果 chapter, so no judgment is
 										    argued twice. */}
 										{isImplementation && annotation?.implementationDiagram ? (
+											/* Issue #1266 round-18 (g04) — the
+											    実装 chapter's diagram is its
+											    first-glance exhibit AND its
+											    annotations now sit BESIDE it,
+											    not under it: the drawn
+											    decision and the fact each lane
+											    rests on are read together, at
+											    the top of the chapter, before
+											    the prose rail begins. A project
+											    without notes keeps the diagram
+											    at full measure. */
 											<div className={css({ marginBlock: '8' })}>
-												{annotation.implementationDiagram}
-												{annotation.implementationNotes ? (
-													<div className={css({ marginBlockStart: '6' })}>
-														<EvidenceRegionMap regions={annotation.implementationNotes} />
-													</div>
-												) : null}
+												<Grid template="12" gap="6" columnGap={{ base: '4', lg: '10' }}>
+													<GridItem
+														span={{
+															base: 12,
+															lg: annotation.implementationNotes?.length ? 7 : 12,
+														}}
+														className={css({ minWidth: '0' })}
+													>
+														{annotation.implementationDiagram}
+													</GridItem>
+													{annotation.implementationNotes?.length ? (
+														<GridItem
+															span={{ base: 12, lg: 5 }}
+															className={css({ minWidth: '0', alignSelf: 'start' })}
+														>
+															<EvidenceRegionMap regions={annotation.implementationNotes} />
+														</GridItem>
+													) : null}
+												</Grid>
 											</div>
 										) : null}
 										<ProseWithScreenRail

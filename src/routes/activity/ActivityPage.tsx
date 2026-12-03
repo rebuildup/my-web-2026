@@ -23,14 +23,20 @@ import { ActivityTimelineView } from './Timeline';
  * `src/activity` adapters. This component renders exactly what the
  * server assembled and never re-derives a fact.
  *
- * Layout (Issue #1340): skip link → hero → archive (the full
- * chronology, folded) → closing band. The hero IS the edited
- * layer: a narrow title rail beside the highlight band, so the
- * page opens with what the record proves — the observation window,
- * the measured contributions, the selected works' covers and the
- * newest releases — instead of the shared PageHero text block.
- * The wave-2 "01 — Highlights" section heading moved into the hero
- * (its copy is unchanged); the archive renumbers to 01.
+ * Layout (Issue #1340; re-cut Issue #1266 round-18, g01): skip
+ * link → hero → archive (the full chronology, folded) → closing
+ * band. The hero IS the edited layer: a narrow title rail beside
+ * the highlight band, so the page opens with what the record
+ * proves — the observation window, the measured contributions,
+ * the selected works' covers and the newest releases — instead of
+ * the shared PageHero text block. Round 18 gives the band nine of
+ * the twelve tracks (the rail keeps three): the lead work's cover
+ * now runs at band measure instead of sharing it with the summary
+ * panel, so ONE representative screen is unambiguously the first
+ * thing the eye lands on and the aggregate counts read as the
+ * aside they are. The wave-2 "01 — Highlights" section heading
+ * moved into the hero (its copy is unchanged); the archive
+ * renumbers to 01.
  *
  * Issue #1319 changes — the page stops being a raw timeline dump:
  *   - the EDITED layer leads: the observation window, the measured
@@ -67,7 +73,11 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 			>
 				<Container>
 					<Grid template="12" gap="6" columnGap={{ base: '4', lg: '6' }}>
-						<GridItem span={{ base: 12, lg: 4 }} className={css({ minWidth: '0' })}>
+						{/* Issue #1266 round-18 (g01) — the rail thins to
+						    three tracks and the highlight band takes nine:
+						    the page name stays a margin note while the
+						    representative work's screen gets the measure. */}
+						<GridItem span={{ base: 12, lg: 3 }} className={css({ minWidth: '0' })}>
 							{/* The rail eyebrow reuses the shared mono base
 							    (`noteMonoSm`) plus the hero rail's margin and
 							    tracking — `PageHero`'s computed style without
@@ -100,7 +110,7 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 								className={css({ marginBlockStart: '8' })}
 							/>
 						</GridItem>
-						<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
+						<GridItem span={{ base: 12, lg: 9 }} className={css({ minWidth: '0' })}>
 							<SectionHeading
 								id="activity-highlights-heading"
 								eyebrow="Highlights"

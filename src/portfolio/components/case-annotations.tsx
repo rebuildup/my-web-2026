@@ -40,6 +40,16 @@ export interface CaseAnnotation {
 	 */
 	readonly evidenceFrameAspectRatio?: string;
 	/**
+	 * `object-position` for the evidence frame crop (Issue #1266
+	 * round-18, g04): a tighter frame ratio still shows a CONTIGUOUS
+	 * band of the bitmap, so the anchor decides WHICH band. The
+	 * my-web-2026 capture's feature region — the works display —
+	 * sits below the page's navigation and above the consent
+	 * banner, so the frame anchors centre (`'50% 50%'`) instead of
+	 * the default top. `undefined` keeps `'top'`.
+	 */
+	readonly evidenceFrameObjectPosition?: string;
+	/**
 	 * Region map for the evidence screen (Issue #1266 round-6,
 	 * g04): the implementation diagram names lanes; this list says
 	 * WHERE each lane appears — or deliberately does not appear —
@@ -76,8 +86,12 @@ const annotationNodeClass = css({
 	display: 'inline-flex',
 	flexDirection: 'column',
 	gap: '1',
-	paddingBlock: '2',
-	paddingInline: '3',
+	// Issue #1266 round-18 (g04) — the diagram is the 実装 chapter's
+	// first-glance exhibit, so its plates and type step up one
+	// notch: the structure must read as a drawing before the prose
+	// is read.
+	paddingBlock: '3',
+	paddingInline: '4',
 	borderWidth: '1px',
 	borderStyle: 'solid',
 	borderColor: 'border.subtle',
@@ -88,20 +102,20 @@ const annotationNodeClass = css({
 
 const annotationTitleClass = css({
 	fontFamily: 'sans',
-	fontSize: 'md',
+	fontSize: 'lg',
 	fontWeight: '700',
 	color: 'text.default',
 });
 
 const annotationSubClass = css({
 	fontFamily: 'mono',
-	fontSize: 'xs',
+	fontSize: 'sm',
 	color: 'text.muted',
 });
 
 const annotationArrowClass = css({
 	fontFamily: 'mono',
-	fontSize: 'md',
+	fontSize: 'xl',
 	color: 'text.muted',
 });
 
@@ -125,7 +139,7 @@ const MY_WEB_2026_IMPLEMENTATION_DIAGRAM = (
 			// outcome screen inside one grid, so the node carries no
 			// margin of its own.
 			marginBlock: '0',
-			padding: '6',
+			padding: '8',
 			borderWidth: '1px',
 			borderStyle: 'solid',
 			borderColor: 'border.subtle',
@@ -185,27 +199,34 @@ const CASE_ANNOTATIONS: Readonly<Record<string, CaseAnnotation>> = {
 		implementationDiagram: MY_WEB_2026_IMPLEMENTATION_DIAGRAM,
 		// The evidence screen is the published portfolio index. The
 		// judgment — public pages and the external HTTP boundary are
-		// two lanes of ONE Worker — is visible as: the whole screen
-		// is the TanStack Start public page (nav + work grid), while
+		// two lanes of ONE Worker — is visible as: the screen's
+		// works display is the TanStack Start public page, while
 		// the Hono boundary never appears on a page screen at all; it
 		// lives at /api/v1/* on the same deployment.
 		// Round-12 (g04): the outcome chapter shows the published
-		// screen ONCE, large and uncropped — the round-11 square
-		// crops cut the page's own headings mid-word at the frame
-		// edge, and a second image would have had to argue a
-		// different outcome the project does not publish. The whole
-		// screenshot IS the framing where the heading↔works-grid
-		// relation reads; `evidenceRegions` below carries the
-		// lane-by-lane trace, including the honest "not on this
-		// screen" rows a page capture can never show.
+		// screen ONCE, large — the round-11 square crops cut the
+		// page's own headings mid-word at the frame edge, and a
+		// second image would have had to argue a different outcome
+		// the project does not publish. `evidenceRegions` below
+		// carries the lane-by-lane trace, including the honest
+		// "not on this screen" rows a page capture can never show.
+		// Round-18 (g04) re-tightens the FRAME (not the count): the
+		// judgement the chapter argues is visible in the works
+		// display band, so the frame crops to it (see below).
 		evidenceCaption:
-			'公開版ポートフォリオ一覧の上部 — ナビゲーションと作品グリッドが見える範囲が TanStack Start の公開ページ側。画面下部の同意バナーは掲載範囲から外している。Hono の外部 HTTP 境界（/api/v1/*）はページの画面には現れず、同一 Worker 内の別経路として動く。',
-		// Round-15 (g04): the committed capture has the site's cookie
-		// consent banner baked into its bottom ~18%. The R2 object is
-		// immutable publication data, so the frame re-crops it: a
-		// 9/4 frame on the 16/9 bitmap keeps the top ~79% — every
-		// pixel of page content — and drops the banner band.
-		evidenceFrameAspectRatio: '9 / 4',
+			'公開版ポートフォリオ一覧の作品展示部分を切り出した画面 — 並ぶ作品カバーとグリッドが TanStack Start の公開ページ側の出力。ページ上部のナビゲーションと下部の同意バナーは切り出し範囲の外。Hono の外部 HTTP 境界（/api/v1/*）はページの画面には現れず、同一 Worker 内の別経路として動く。',
+		// Round-18 (g04): the round-15 top-anchored 9/4 frame still
+		// carried the page's navigation, its heading whitespace and
+		// the margins into the shot — the reviewer asked for the
+		// range where THIS work's features actually appear. The
+		// committed 3840×2160 capture's content band (the works
+		// display: cover strip + works grid) sits between roughly
+		// 28% and 72% of the bitmap's height; a 4/1 frame centred
+		// on it keeps exactly that band and drops the nav above and
+		// the consent banner below. The R2 object stays immutable —
+		// the crop is a render-time frame decision, not a re-upload.
+		evidenceFrameAspectRatio: '4 / 1',
+		evidenceFrameObjectPosition: '50% 50%',
 		// Round-11 (g04): the implementation chapter's annotations —
 		// one row per diagram lane, restating the fact that lane
 		// owns (AGENTS.md §2/§3 owns the contract; this page only
@@ -227,7 +248,7 @@ const CASE_ANNOTATIONS: Readonly<Record<string, CaseAnnotation>> = {
 		evidenceRegions: [
 			{
 				region: '公開ページ lane — TanStack Start',
-				note: '画面全体（ナビ + 作品グリッド）がこの lane の出力。file-based routes が SSR した公開ページ。',
+				note: '画面に写る作品カバー列とグリッドがこの lane の出力。file-based routes が SSR した公開ページ（上部のナビゲーションは切り出し範囲外）。',
 			},
 			{
 				region: '外部 HTTP 境界 lane — Hono',
@@ -247,7 +268,7 @@ const CASE_ANNOTATIONS: Readonly<Record<string, CaseAnnotation>> = {
 		outcomeTrace: [
 			{
 				region: '公開ページ lane — TanStack Start',
-				note: '画面全体（ナビ + 作品グリッド）— この lane が SSR した公開ページ。',
+				note: '作品カバー列とグリッド — この lane が SSR した公開ページの中核。',
 			},
 			{
 				region: '外部 HTTP 境界 lane — Hono',

@@ -470,11 +470,14 @@ export function ActivityHighlightsView({
 			</p>
 		);
 	}
-	/* Issue #1266 round-7 (g01) — the band is now protagonist-first:
-	   ONE selected work at frame scale leads, the aggregate summary
-	   drops to the aside beside it (集計はその脇の補足), the measured
-	   contributions and the remaining selection follow as reference,
-	   and the newest releases close the record. */
+	/* Issue #1266 round-18 (g01) — the band is protagonist-first at
+	   BAND measure: ONE selected work's cover runs the full width of
+	   the highlight band (the hero rail beside it is only three of
+	   the page's twelve tracks), its name and period label adjacent
+	   underneath. The observation summary and the per-repo measures
+	   drop to ONE supporting row beneath it — 集計はその脇の補足 —
+	   the remaining selection follows as reference, and the newest
+	   releases close the record. */
 	const lead = highlights.works[0];
 	const rest = highlights.works.slice(1);
 	return (
@@ -483,22 +486,29 @@ export function ActivityHighlightsView({
 			data-testid="activity-highlights"
 		>
 			{lead ? (
-				/* Issue #1266 round-16 (g01) — the lead work now takes
-				   TWO THIRDS of the band and the summary panel one
-				   third: the representative image is unambiguously the
-				   protagonist and the observation counts / repo totals
-				   read as the aside they are (補助情報). */
-				<Grid template="12" gap="6" columnGap={{ base: '4', lg: '10' }}>
-					<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
-						<LeadWork work={lead} />
-					</GridItem>
-					<GridItem
-						span={{ base: 12, lg: 4 }}
-						className={css({ minWidth: '0', alignSelf: 'start' })}
-					>
-						<SummaryPanel highlights={highlights} />
-					</GridItem>
-				</Grid>
+				<>
+					<LeadWork work={lead} />
+					{/* The supporting aside: window counts and the repo
+					    ledger share one row under the protagonist — wide
+					    enough for the measure list to stay readable,
+					    narrow enough that neither competes with the
+					    cover above. */}
+					<Grid template="12" gap="6" columnGap={{ base: '4', lg: '10' }}>
+						<GridItem
+							span={{ base: 12, lg: 4 }}
+							className={css({ minWidth: '0', alignSelf: 'start' })}
+						>
+							<SummaryPanel highlights={highlights} />
+						</GridItem>
+						<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
+							<MeasuresBlock highlights={highlights} />
+						</GridItem>
+					</Grid>
+					{/* The remainder of the editorial selection keeps
+					    the band's full width — the works stay the
+					    subject, the counts stay the footnote. */}
+					<WorksBlock works={rest} />
+				</>
 			) : (
 				<Grid template="12" gap="6" columnGap={{ base: '4', lg: '10' }}>
 					<GridItem span={{ base: 12, lg: 4 }} className={css({ minWidth: '0' })}>
@@ -509,24 +519,6 @@ export function ActivityHighlightsView({
 					</GridItem>
 				</Grid>
 			)}
-			{lead ? (
-				/* Issue #1266 round-16 (g01) — the per-repo measure
-				   list (リポジトリ一覧) drops to the narrow track and
-				   the remaining selection takes the wide one: the
-				   works stay the subject, the counts stay the
-				   footnote. */
-				<Grid template="12" gap="6" columnGap={{ base: '4', lg: '10' }}>
-					<GridItem
-						span={{ base: 12, lg: 4 }}
-						className={css({ minWidth: '0', alignSelf: 'start' })}
-					>
-						<MeasuresBlock highlights={highlights} />
-					</GridItem>
-					<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
-						<WorksBlock works={rest} />
-					</GridItem>
-				</Grid>
-			) : null}
 			<ReleasesBlock highlights={highlights} />
 		</div>
 	);

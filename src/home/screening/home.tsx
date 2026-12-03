@@ -16,9 +16,12 @@ import { SkipLink } from '../../editorial/primitives/SkipLink';
 import { ARROW_FORWARD_PATH } from '../../editorial/primitives/material-symbol-paths';
 import { focusRing } from '../../editorial/primitives/shared-styles';
 import {
+	CueTag,
 	FilmFrame,
+	FilmFramePlate,
 	FilmPerforation,
 	GrainOverlay,
+	PerforationRails,
 	SceneBreak,
 	ScreeningLegend,
 	ScreeningMasthead,
@@ -123,6 +126,25 @@ const subsectionDescriptionClassName = /*#__PURE__*/ css({
 	// tone rebinds keep it correct on sunken / inverse plates.
 	color: { base: 'text.muted', _dark: 'mono.ink.secondary' },
 	textWrap: 'pretty',
+});
+
+/* Issue #1266 round-18 (g03) — the status section opens with an
+   OVERVIEW line, not a subsection: one quiet mono strip states the
+   day's facts (観測日・到達数・要確認・周知インシデント) before any
+   widget detail, so "is the site up" is answered before its
+   evidence is laid out. Every figure is a count of the loader's
+   own rows — the strip restates, never re-derives. */
+const statusOverviewClassName = /*#__PURE__*/ css({
+	display: 'flex',
+	flexWrap: 'wrap',
+	alignItems: 'baseline',
+	gap: '3',
+	margin: '0',
+	marginBlockEnd: '8',
+	fontFamily: 'mono',
+	fontSize: 'xs',
+	letterSpacing: '0.04em',
+	color: 'text.muted',
 });
 
 /* ------------------------------------------------------------------ */
@@ -726,6 +748,15 @@ export function ScreeningHome({ data, works, locale, timeZone }: ScreeningHomePr
 	// viewports; SSR renders them open.
 	const isDesktop = useMediaQuery('(width >= 1024px)');
 	const repertoire = works ?? [];
+	// Issue #1266 round-18 (g03) — the status section's overview
+	// line restates counts of the loader's own rows: how many
+	// services reported `ok`, how many need a look (degraded /
+	// unreachable / unobserved — the strip does not judge which),
+	// and how many incidents are on record. No fact is derived
+	// that StatusTiles does not already show row by row.
+	const statusObservedDay = data.observedAt.slice(0, 10);
+	const reachableCount = data.statuses.filter((s) => s.health === 'ok').length;
+	const attentionCount = data.statuses.length - reachableCount;
 	return (
 		<div className={petSafeAreaStyle}>
 			<SkipLink />
@@ -780,21 +811,37 @@ export function ScreeningHome({ data, works, locale, timeZone }: ScreeningHomePr
 				/>
 				<SceneBreak scene={3} label="Explore" timecodeSeed={37} />
 				<ExploreSection today={data.observedAt.slice(0, 10)} />
-				{/* ad slot: in-feed link card — Issue #1266 round-6
-				    (g03): the guide / ad / status interlude tightens
-				    its beats so each scene still has a clear
-				    protagonist instead of three equally-weighted pauses. */}
+				{/* Issue #1266 round-18 (g03) — INTERMISSION: the two
+				    sponsored units used to arrive as unrelated set
+				    pieces between the site guide and the status
+				    scene, each claiming its own beat. They now run as
+				    ONE projected break — a cue tag over a film-gate
+				    plate holding both creatives — so the ads read as
+				    inserted frames inside the programme, quarantined
+				    from the screening's own scenes. The dev-only
+				    data-source note moved into the status section,
+				    whose subject it actually describes. */}
 				<Container>
 					<div className={css({ marginBlock: '6' })}>
-						<AdToolLinkCard />
-					</div>
-				</Container>
-				<Container>
-					<div className={css({ display: 'flex', flexDirection: 'column', gap: '4' })}>
-						{data.dataSource ? <DataSourceBadge source={data.dataSource} /> : null}
-						<div className={css({ paddingBlock: '2' })}>
-							<AdTopBanner />
-						</div>
+						<CueTag
+							index={4}
+							label="Intermission"
+							timecodeSeed={41}
+							className={css({ marginBlockEnd: '3' })}
+						/>
+						<PerforationRails>
+							<FilmFramePlate
+								className={css({
+									padding: '6',
+									display: 'flex',
+									flexDirection: 'column',
+									gap: '6',
+								})}
+							>
+								<AdToolLinkCard />
+								<AdTopBanner />
+							</FilmFramePlate>
+						</PerforationRails>
 					</div>
 				</Container>
 				<SceneBreak scene={4} label="Status" timecodeSeed={53} />
@@ -806,6 +853,28 @@ export function ScreeningHome({ data, works, locale, timeZone }: ScreeningHomePr
 						titleEn="Site status"
 						description="このサイトが今動いているか。binding の到達性、ページビュー、訪問者の反応を 1 つの面にまとめています。"
 					/>
+					{/* Issue #1266 round-18 (g03) — overview first: the
+					    day's facts read as one strip before the first
+					    subsection, so the section answers "is it up"
+					    before it shows its evidence. The dev-only
+					    data-source note follows it — it qualifies
+					    WHICH data these facts came from. */}
+					<p className={statusOverviewClassName}>
+						<span>観測日 {statusObservedDay}</span>
+						<span aria-hidden="true">·</span>
+						<span>
+							サービス到達 {reachableCount}/{data.statuses.length}
+						</span>
+						<span aria-hidden="true">·</span>
+						<span>要確認 {attentionCount}</span>
+						<span aria-hidden="true">·</span>
+						<span>周知インシデント {(data.incidents ?? []).length} 件</span>
+					</p>
+					{data.dataSource ? (
+						<div className={css({ marginBlockEnd: '8' })}>
+							<DataSourceBadge source={data.dataSource} />
+						</div>
+					) : null}
 					<div>
 						<h3 id="status-heading" className={subsectionTitleClassName}>
 							プラットフォームの状態 / Platform health

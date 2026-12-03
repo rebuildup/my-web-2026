@@ -223,6 +223,25 @@ const itemClassName = css({
 	},
 });
 
+/* Issue #1266 round-18 (g01) — the strip's FIRST entry is the
+   archive's headline frame: it sits on a subtle plate with a wider
+   media track and a heavier title, so "which activity matters"
+   reads from the composition before any row text is read. The
+   rows below keep the fixed ledger columns and align under it. */
+const featuredItemClassName = css({
+	padding: '4',
+	backgroundColor: 'bg.subtle',
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.subtle',
+	borderRadius: 'sm',
+});
+
+const featuredTitleClassName = css({
+	fontSize: { base: 'lg', md: 'xl' },
+	fontWeight: '700',
+});
+
 /**
  * Issue #1297 — the work cover thumbnail. A fixed 4:3 frame (the
  * same ratio the portfolio card grid uses) keeps the row's box
@@ -372,34 +391,51 @@ function CoverMedia({ item }: { readonly item: ActivityTimelineItem }) {
 	);
 }
 
-function TimelineItemRow({ item }: { readonly item: ActivityTimelineItem }) {
+function TimelineItemRow({
+	item,
+	featured = false,
+}: {
+	readonly item: ActivityTimelineItem;
+	readonly featured?: boolean;
+}) {
 	const dateText = item.dateLabel ?? item.at.slice(0, 10);
 	/* Issue #1266 round-7 (g01) — the archive's columns are FIXED:
 	   date · media · title · meta always occupy the same four tracks,
 	   so a row without a cover keeps its title and badge exactly
 	   where a covered row's sit (日付・画像・作品名の位置を揃える).
 	   The empty media cell is hidden on `base` so the mobile stack
-	   gains no phantom row. */
+	   gains no phantom row.
+	   Issue #1266 round-18 (g01) — the FEATURED first row of the
+	   recent strip widens its media track (2 → 4) and gives the
+	   title the freed tracks (6 → 4): the headline frame is visibly
+	   larger than the ledger rows it introduces. A featured row
+	   without a cover keeps the standard tracks — an empty 4-track
+	   media cell would be dead space, not a frame. */
+	const wide = featured && item.cover != null;
 	return (
-		<li className={itemClassName} data-timeline-item={item.id}>
+		<li
+			className={cx(itemClassName, featured ? featuredItemClassName : undefined)}
+			data-timeline-item={item.id}
+		>
 			<Grid template="12" columnGap="4" rowGap="2">
 				<GridItem span={{ base: 12, md: 2 }} className={dateClassName}>
 					{dateText}
 				</GridItem>
 				<GridItem
-					span={{ base: 12, md: 2 }}
+					span={{ base: 12, md: wide ? 4 : 2 }}
 					className={
 						item.cover ? undefined : css({ display: { base: 'none', md: 'block' }, minWidth: '0' })
 					}
 				>
 					{item.cover ? <CoverMedia item={item} /> : null}
 				</GridItem>
-				<GridItem span={{ base: 12, md: 6 }} className={css({ minWidth: '0' })}>
+				<GridItem span={{ base: 12, md: wide ? 4 : 6 }} className={css({ minWidth: '0' })}>
 					{item.href ? (
 						<a
 							href={item.href}
 							className={cx(
 								linkClassName,
+								featured ? featuredTitleClassName : undefined,
 								item.kind === 'release' ? repoIdClassName : undefined,
 								item.cover ? coveredTitleClassName : undefined,
 							)}
@@ -413,6 +449,7 @@ function TimelineItemRow({ item }: { readonly item: ActivityTimelineItem }) {
 						<span
 							className={cx(
 								titleClassName,
+								featured ? featuredTitleClassName : undefined,
 								item.kind === 'release' ? repoIdClassName : undefined,
 								item.cover ? coveredTitleClassName : undefined,
 							)}
@@ -560,8 +597,11 @@ function RecentEntries({ items }: { readonly items: readonly ActivityTimelineIte
 			    are film, the folded record stays the ledger. */}
 			<PerforationRails className={css({ marginBlockStart: '3' })}>
 				<ul className={css({ margin: '0', padding: '0', listStyle: 'none' })}>
-					{items.map((item) => (
-						<TimelineItemRow key={item.id} item={item} />
+					{items.map((item, index) => (
+						/* Issue #1266 round-18 (g01) — the newest entry is
+						   the strip's headline frame; the rest stay the
+						   ledger rows it introduces. */
+						<TimelineItemRow key={item.id} item={item} featured={index === 0} />
 					))}
 				</ul>
 			</PerforationRails>

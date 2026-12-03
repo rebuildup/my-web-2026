@@ -423,10 +423,12 @@ function CountRow({
 }
 
 /**
- * The hero's media band (Issue #1341): every available Tool that has a
- * committed capture, as a grid of real screens. This is the catalogue's
- * protagonist — the first view shows WHAT the tools look like before
- * the decision surface below asks the reader to choose one.
+ * The hero's media band (Issue #1341): the catalogue's protagonists
+ * as a grid of real screens. This is the first view's answer to
+ * "what do the tools look like" before the decision surface below
+ * asks the reader to choose one. Issue #1266 round 2 narrowed the
+ * band to the curated `FEATURED_TOOL_SLUGS` subset — see that
+ * constant's comment for why the full set no longer replays here.
  *
  * The thumbnails are deliberately bare: image + name, no description
  * and no badge, so the band reads as a wall of screens rather than a
@@ -441,20 +443,46 @@ function CountRow({
  * `height` attributes reserve each frame's box before the bytes
  * arrive (the same CLS rule the cards document).
  */
+/**
+ * The coming-attractions reel (Issue #1266 design-expansion round 2,
+ * g05 review): the preview band used to replay ALL available Tools
+ * in manifest order, so the card grid below read as the same fifteen
+ * screens twice. The band now curates a FEATURED subset — the titles
+ * a trailer wall would bill — in an order that is deliberately NOT
+ * the manifest's, with the first frame given the wide "premiere"
+ * plate. The card grid stays the complete programme; nothing is
+ * hidden, the band just stops previewing everything.
+ *
+ * The order is editorial, not alphabetical or manifest order: the
+ * flagship integration piece first, then a spread across the
+ * catalogue's kinds (productivity, hardware-adjacent, learning,
+ * utility, video tooling).
+ */
+const FEATURED_TOOL_SLUGS: readonly string[] = [
+	'prototype',
+	'pomodoro',
+	'mic-level',
+	'history-quiz',
+	'qr-generator',
+	'ae-expression',
+];
+
 function ToolPreviewBand({
 	available,
 }: {
 	readonly available: readonly ToolIndexEntry[];
 }) {
-	const items = available.flatMap((tool) => {
-		const preview = TOOL_PREVIEWS[tool.slug];
-		return preview ? [{ tool, preview }] : [];
+	const bySlug = new Map(available.map((tool) => [tool.slug, tool]));
+	const items = FEATURED_TOOL_SLUGS.flatMap((slug) => {
+		const tool = bySlug.get(slug);
+		const preview = tool ? TOOL_PREVIEWS[slug] : undefined;
+		return tool && preview ? [{ tool, preview }] : [];
 	});
 	if (items.length === 0) return null;
 	return (
 		<div className={css({ marginBlockStart: '10' })}>
 			<p className={css({ margin: '0' })}>
-				<ScreeningLegend>Now showing — previews</ScreeningLegend>
+				<ScreeningLegend>Coming attractions</ScreeningLegend>
 			</p>
 			{/* The sprocket rails are the screening-room tell: this band
 			    is a strip of "frames" (real captured screens), not a
@@ -476,8 +504,19 @@ function ToolPreviewBand({
 				aria-label="ツールのプレビュー"
 				className={listResetClassName}
 			>
-				{items.map(({ tool, preview }) => (
-					<li key={tool.slug} className={css(gridMin)}>
+				{items.map(({ tool, preview }, index) => (
+					<li
+						key={tool.slug}
+						/* The first attraction is the premiere frame:
+						   full measure on phones, two-thirds of the
+						   reel on desktop — the rest stay one-up
+						   thumbnails (Issue #1266 round 2). */
+						className={
+							index === 0
+								? css({ ...gridMin, gridColumn: { base: '1 / -1', lg: 'span 2' } })
+								: css(gridMin)
+						}
+					>
 						<Link
 							to="/tools/$slug"
 							params={{ slug: tool.slug }}

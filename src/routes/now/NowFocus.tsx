@@ -49,22 +49,45 @@ const levelTagClassName = /* @__PURE__ */ css({
 	color: 'text.muted',
 });
 
-const factsStripClassName = /* @__PURE__ */ css({
+/* Issue #1266 design-expansion round 2 (g04 review) — the fact
+   strip becomes a spec sheet: one labelled row per measured fact
+   (`label — value (source)`) instead of a single wrapping line of
+   dot-separated fragments. Two focus cards now line their 開始 /
+   最終更新 / 直近 rows up vertically, so the roster reads as a
+   comparison rather than two captions (the same instinct the
+   review asked of proposal L's focus board). */
+const factsListClassName = /* @__PURE__ */ css({
 	display: 'flex',
-	flexWrap: 'wrap',
-	alignItems: 'baseline',
-	gap: '2',
+	flexDirection: 'column',
+	gap: '1',
 	margin: '0',
 	marginBlockStart: '5',
 	fontFamily: 'sans',
 	fontSize: 'sm',
 	lineHeight: '1.6',
-	color: 'text.muted',
 	fontVariantNumeric: 'tabular-nums',
 });
 
+const factRowClassName = /* @__PURE__ */ css({
+	display: 'flex',
+	alignItems: 'baseline',
+	gap: '3',
+	minWidth: '0',
+});
+
+const factLabelClassName = /* @__PURE__ */ css({
+	flexShrink: '0',
+	minWidth: '4.5rem',
+	fontFamily: 'mono',
+	fontSize: 'xs',
+	letterSpacing: '0.04em',
+	color: 'text.muted',
+});
+
 const factValueClassName = /* @__PURE__ */ css({
+	margin: '0',
 	color: 'text.default',
+	overflowWrap: 'anywhere',
 });
 
 const sourceTagClassName = /* @__PURE__ */ css({
@@ -78,7 +101,12 @@ const linkRowClassName = /* @__PURE__ */ css({
 	flexWrap: 'wrap',
 	alignItems: 'center',
 	gap: '6',
-	marginBlockStart: '5',
+	// `auto` top margin pins the link row to the card's foot so two
+	// focus cards' CTAs land on the same baseline however tall their
+	// fact sheets run; the `2` padding keeps the 20 px minimum beat
+	// the old fixed margin gave (the Stack's own gap adds on top).
+	marginBlockStart: 'auto',
+	paddingBlockStart: '2',
 });
 
 const mediaLinkClassName = /* @__PURE__ */ css({
@@ -130,25 +158,25 @@ const plateNoteClassName = /* @__PURE__ */ css({
 });
 
 /**
- * The compressed fact strip: the same measured rows the ledger
- * renders, folded to one line — `label value（source）` pieces
- * separated by a hairline dot. A record with no measured facts
- * renders no strip at all.
+ * The measured facts as a spec sheet: the same rows the ledger
+ * renders, one per line with a fixed label column, so two focus
+ * cards align fact-for-fact when scanned side by side. A record
+ * with no measured facts renders no sheet at all.
  */
 export function FocusFacts({ record, today }: { record: CurrentProjectRecord; today: string }) {
 	const rows = metaRows(record, today);
 	if (rows.length === 0) return null;
 	return (
-		<p data-testid="now-focus-facts" className={factsStripClassName}>
-			{rows.map((row, index) => (
-				<span key={row.label} style={{ display: 'contents' }}>
-					{index > 0 ? <span aria-hidden="true">·</span> : null}
-					<span>{row.label}</span>
-					<span className={factValueClassName}>{row.value}</span>
-					<span className={sourceTagClassName}>{SOURCE_LABELS[row.source]}</span>
-				</span>
+		<dl data-testid="now-focus-facts" className={factsListClassName}>
+			{rows.map((row) => (
+				<div key={row.label} className={factRowClassName}>
+					<dt className={factLabelClassName}>{row.label}</dt>
+					<dd className={factValueClassName}>
+						{row.value} <span className={sourceTagClassName}>{SOURCE_LABELS[row.source]}</span>
+					</dd>
+				</div>
 			))}
-		</p>
+		</dl>
 	);
 }
 
@@ -236,7 +264,11 @@ function FocusCard({
 			<PerforationRails>
 				<FocusMedia item={item} eager={index === 0} />
 			</PerforationRails>
-			<Stack gap="3" className={css({ minWidth: '0' })}>
+			{/* `flex: 1` lets the column absorb the stretched card
+			    height so the link row's auto margin has free space
+			    to distribute — the CTA baseline then matches across
+			    cards (Issue #1266 round 2). */}
+			<Stack gap="3" className={css({ minWidth: '0', flex: '1 1 auto' })}>
 				<div>
 					{levelLabel ? (
 						<span data-testid="now-focus-level" className={levelTagClassName}>

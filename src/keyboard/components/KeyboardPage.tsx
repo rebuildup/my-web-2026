@@ -11,7 +11,12 @@ import { SectionHeading } from '../../editorial/primitives/SectionHeading';
 import { StateMark } from '../../editorial/primitives/StateMark';
 import { TextLink } from '../../editorial/primitives/TextLink';
 import { focusRing, vStackGap2 } from '../../editorial/primitives/shared-styles';
-import { CueTag, FilmFramePlate } from '../../editorial/screening';
+import {
+	CueTag,
+	FilmFramePlate,
+	PerforationRails,
+	ScreeningLegend,
+} from '../../editorial/screening';
 import { ScrollRegion } from '../../editorial/table-code';
 import { formatDate, layerLabel, shortRef } from '../format';
 import { KEYBOARD_DEFAULT_LAYER } from '../types';
@@ -167,6 +172,16 @@ const flowTitleStyle = css({
 	fontSize: 'lg',
 	fontWeight: '700',
 	color: 'text.default',
+});
+
+const reelTagStyle = css({
+	margin: '0',
+	fontFamily: 'mono',
+	fontSize: 'xs',
+	fontWeight: '500',
+	letterSpacing: '0.14em',
+	textTransform: 'uppercase',
+	color: 'text.muted',
 });
 
 const flowStepStyle = css({
@@ -739,11 +754,21 @@ function KeyboardPageReady({
 														/>
 													</div>
 												</div>
-												<KeyDetail
-													platform={platform}
-													layer={activeLayer}
-													selectedIndex={selectedIndex}
-												/>
+												<div className={css({ minWidth: '0' })}>
+													{/* Issue #1266 design-expansion round 2 —
+															    the detail panel is the "close-up
+															    shot": the legend names the framing
+															    the way a programme notes which
+															    take of the key is on screen. */}
+													<p className={css({ margin: '0', marginBlockEnd: '2' })}>
+														<ScreeningLegend>Close-up — key detail</ScreeningLegend>
+													</p>
+													<KeyDetail
+														platform={platform}
+														layer={activeLayer}
+														selectedIndex={selectedIndex}
+													/>
+												</div>
 											</div>
 										</FilmFramePlate>
 									</div>
@@ -765,7 +790,17 @@ function KeyboardPageReady({
 				</div>
 			</PageSection>
 
-			<PageSection separator labelledBy={`${baseId}-how`}>
+			<PageSection separator labelledBy={`${baseId}-how`} tone="sunken">
+				{/* Issue #1266 design-expansion round 2 (g03 review) —
+				    the mechanism section is the programme's two-reel
+				    comparison: each platform's signal path runs as its
+				    own reel between sprocket rails. */}
+				<CueTag
+					index={2}
+					label="Two reels"
+					timecodeSeed={59}
+					className={css({ marginBlockEnd: '4' })}
+				/>
 				<SectionHeading
 					id={`${baseId}-how`}
 					eyebrow="02 — mechanism"
@@ -773,16 +808,31 @@ function KeyboardPageReady({
 					description="macOS は OS 側のキー差し替えと Kanata のレイヤーが直列に重なります。Windows は Kanata の入力順そのものを表示します。"
 				/>
 				<div className={bodyStyle}>
-					<Grid columns={2} gap="4">
-						{data.catalog.platforms.map((entry) => (
-							<PlatformFlow key={entry.id} platform={entry} />
-						))}
-					</Grid>
+					<PerforationRails>
+						<Grid columns={2} gap="4">
+							{data.catalog.platforms.map((entry, index) => (
+								<PlatformFlow
+									key={entry.id}
+									platform={entry}
+									reel={index === 0 ? 'REEL A' : 'REEL B'}
+								/>
+							))}
+						</Grid>
+					</PerforationRails>
 				</div>
 			</PageSection>
 
 			{platform.status === 'ready' && platform.hidutil ? (
 				<PageSection separator labelledBy={`${baseId}-hidutil`}>
+					{/* Issue #1266 design-expansion round 2 — the
+					    reference tables are the archive reels: each
+					    opens with the booth's cue. */}
+					<CueTag
+						index={3}
+						label="Hidutil"
+						timecodeSeed={60}
+						className={css({ marginBlockEnd: '4' })}
+					/>
 					<SectionHeading
 						id={`${baseId}-hidutil`}
 						eyebrow="03 — hidutil"
@@ -794,48 +844,61 @@ function KeyboardPageReady({
 						{/* Issue #1298 — the raw mapping table is reference
 						    detail, not the page's story: it folds behind a
 						    disclosure so the diagram-led reading order is
-						    not interrupted by 100+ spec rows. */}
-						<Disclosure
-							summary={`hidutil UserKeyMapping の全対応（${platform.hidutil.mappings.length} 件）`}
-						>
-							<ScrollRegion
-								label="hidutil UserKeyMapping の対応表。横にスクロールできます。"
-								className={tableWrapStyle}
+						    not interrupted by 100+ spec rows. Issue #1266
+						    round 2 — the folded record sits on a film
+						    frame plate like the console above. */}
+						<FilmFramePlate timecodeSeed={61} className={css({ padding: '4' })}>
+							<Disclosure
+								summary={`hidutil UserKeyMapping の全対応（${platform.hidutil.mappings.length} 件）`}
 							>
-								<table className={tableStyle}>
-									<caption>
-										hidutil UserKeyMapping（{platform.hidutil.mappings.length} 件、元の JSON の順）
-									</caption>
-									<thead>
-										<tr>
-											<th scope="col">物理キー</th>
-											<th scope="col">置き換え後</th>
-											<th scope="col">src usage</th>
-											<th scope="col">dst usage</th>
-										</tr>
-									</thead>
-									<tbody>
-										{platform.hidutil.mappings.map((mapping) => (
-											<tr key={`${mapping.fromUsage}-${mapping.toUsage}`}>
-												<td>{mapping.fromKey}</td>
-												<td>{mapping.toKey}</td>
-												<td>
-													<code>0x{mapping.fromUsage.toString(16)}</code>
-												</td>
-												<td>
-													<code>0x{mapping.toUsage.toString(16)}</code>
-												</td>
+								<ScrollRegion
+									label="hidutil UserKeyMapping の対応表。横にスクロールできます。"
+									className={tableWrapStyle}
+								>
+									<table className={tableStyle}>
+										<caption>
+											hidutil UserKeyMapping（{platform.hidutil.mappings.length} 件、元の JSON
+											の順）
+										</caption>
+										<thead>
+											<tr>
+												<th scope="col">物理キー</th>
+												<th scope="col">置き換え後</th>
+												<th scope="col">src usage</th>
+												<th scope="col">dst usage</th>
 											</tr>
-										))}
-									</tbody>
-								</table>
-							</ScrollRegion>
-						</Disclosure>
+										</thead>
+										<tbody>
+											{platform.hidutil.mappings.map((mapping) => (
+												<tr key={`${mapping.fromUsage}-${mapping.toUsage}`}>
+													<td>{mapping.fromKey}</td>
+													<td>{mapping.toKey}</td>
+													<td>
+														<code>0x{mapping.fromUsage.toString(16)}</code>
+													</td>
+													<td>
+														<code>0x{mapping.toUsage.toString(16)}</code>
+													</td>
+												</tr>
+											))}
+										</tbody>
+									</table>
+								</ScrollRegion>
+							</Disclosure>
+						</FilmFramePlate>
 					</div>
 				</PageSection>
 			) : null}
 
 			<PageSection separator labelledBy={`${baseId}-sources`} tone="raised">
+				{/* Issue #1266 design-expansion round 2 — the provenance
+				    record is the programme's closing credits reel. */}
+				<CueTag
+					index={4}
+					label="Credits"
+					timecodeSeed={62}
+					className={css({ marginBlockEnd: '4' })}
+				/>
 				<SectionHeading
 					id={`${baseId}-sources`}
 					eyebrow="04 — provenance"
@@ -967,7 +1030,14 @@ function KeyboardPageUnavailable({
 	);
 }
 
-function PlatformFlow({ platform }: { platform: KeyboardPlatform }) {
+function PlatformFlow({
+	platform,
+	reel,
+}: {
+	platform: KeyboardPlatform;
+	/** The reel marker the mechanism section assigns this platform's signal path. */
+	reel: string;
+}) {
 	const isMac = platform.id === 'macos';
 	const ready = platform.status === 'ready';
 	// Counts come from the parsed platform, not from prose. A source
@@ -992,6 +1062,10 @@ function PlatformFlow({ platform }: { platform: KeyboardPlatform }) {
 
 	return (
 		<div className={flowCardStyle}>
+			{/* Issue #1266 design-expansion round 2 — the reel marker
+			    names which "print" of the signal path this card is,
+			    so the two platforms read as a comparison, not a list. */}
+			<p className={reelTagStyle}>{reel}</p>
 			<p className={flowTitleStyle}>
 				<StateMark kind={ready ? 'ok' : 'unreachable'} size="sm" />
 				{platform.label}

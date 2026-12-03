@@ -17,7 +17,7 @@ import {
 	noteSansSm,
 	sizeDisplay,
 } from '../editorial/primitives/shared-styles';
-import { CueTag, FilmFramePlate } from '../editorial/screening';
+import { ArchivalStamp, CueTag, FilmFramePlate } from '../editorial/screening';
 import { ScrollRegion } from '../editorial/table-code';
 import { RichText } from './RichText';
 import type {
@@ -415,7 +415,14 @@ function BoundarySection({
 				    is the system's decorative separator; the two
 				    boundary panels are raised planes instead. */}
 				<Panel as="article" variant="surface" padding="6" radius="lg">
-					<Badge tone="accent">dotfiles</Badge>
+					{/* Issue #1266 design-expansion round 2 (g02 review) —
+					    the two boundary panels carry equal weight, so the
+					    archive stamp marks WHICH one is this repository
+					    before the reader parses either card. */}
+					<Cluster gap="3" align="center">
+						<Badge tone="accent">dotfiles</Badge>
+						<ArchivalStamp>This repository</ArchivalStamp>
+					</Cluster>
 					<h3
 						className={css({
 							margin: '0',

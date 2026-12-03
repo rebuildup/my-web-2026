@@ -304,7 +304,11 @@ function InterestsSection({ interests }: { interests: AboutPageData['interests']
 
 function SkillsSection({ skills }: { skills: readonly SkillEntry[] }) {
 	return (
-		<PageSection labelledBy="about-section-skills" separator>
+		/* Issue #1266 design-expansion round 2 (g01 review) — the
+		   section lifts off the page ground (`raised`) so the
+		   programme chapters inside read as their own projection
+		   surface between the sunken Interests and Experience acts. */
+		<PageSection labelledBy="about-section-skills" separator tone="raised">
 			{/* Issue #1266 design expansion — the lobby reads as a
 			    programme: each act opens with the booth's cue. */}
 			<CueTag
@@ -331,6 +335,14 @@ function SkillsSection({ skills }: { skills: readonly SkillEntry[] }) {
 /* -------------------------------------------------------------------------- */
 
 function ExperienceSection({ projects }: { projects: readonly PortfolioProject[] }) {
+	/* Issue #1266 design-expansion round 2 (g01 review) — the first-listed
+	   work is the programme's PREMIERE when the subset is large enough
+	   to carry it: it takes the full measure as a horizontal feature
+	   card (cover beside the credits) while the remaining works stay
+	   the standard stills grid. Below four resolved works the subset
+	   keeps the even sheet — a wide card over a lone orphan still
+	   reads unfinished. */
+	const premiere = projects.length >= 4;
 	return (
 		<PageSection labelledBy="about-section-experience" separator tone="sunken">
 			{/* Issue #1266 design expansion — the lobby reads as a
@@ -371,10 +383,17 @@ function ExperienceSection({ projects }: { projects: readonly PortfolioProject[]
 					   before the title. The canonical list stays at
 					   /portfolio; this is the screening, not the
 					   archive. */
-					<Grid as="ol" columns={2} gap="6" equalRows className={listResetClassName}>
-						{projects.map((project) => (
-							<li key={project.id} className={css({ minWidth: '0' })}>
-								<ExperienceCard project={project} />
+					<Grid as="ol" columns={premiere ? 3 : 2} gap="4" equalRows className={listResetClassName}>
+						{projects.map((project, index) => (
+							<li
+								key={project.id}
+								className={css(
+									premiere && index === 0
+										? { gridColumn: '1 / -1', minWidth: '0' }
+										: { minWidth: '0' },
+								)}
+							>
+								<ExperienceCard project={project} featured={premiere && index === 0} />
 							</li>
 						))}
 					</Grid>
@@ -396,7 +415,56 @@ function ExperienceSection({ projects }: { projects: readonly PortfolioProject[]
 	);
 }
 
-function ExperienceCard({ project }: { project: PortfolioProject }) {
+const cardLinkStyle = css({
+	height: '100%',
+	display: 'flex',
+	flexDirection: 'column',
+	gap: '3',
+	padding: '4',
+	backgroundColor: 'bg.surface',
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.subtle',
+	borderRadius: 'sm',
+	color: 'inherit',
+	textDecoration: 'none',
+	transitionProperty: 'border-color',
+	transitionDuration: '150ms',
+	_hover: { borderColor: 'border.strong' },
+	_focusVisible: focusRing,
+});
+
+/* The premiere plate: stacked on small screens, a two-track
+   horizontal composition at `lg` — cover in the 5fr lane, credits
+   in the 7fr lane. Same chrome contract as `cardLinkStyle`. */
+const featuredCardLinkStyle = css({
+	height: '100%',
+	display: { base: 'flex', lg: 'grid' },
+	flexDirection: 'column',
+	gridTemplateColumns: { lg: 'minmax(0, 5fr) minmax(0, 7fr)' },
+	gap: { base: '5', lg: '6' },
+	alignItems: { base: 'stretch', lg: 'center' },
+	padding: '5',
+	backgroundColor: 'bg.surface',
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.subtle',
+	borderRadius: 'sm',
+	color: 'inherit',
+	textDecoration: 'none',
+	transitionProperty: 'border-color',
+	transitionDuration: '150ms',
+	_hover: { borderColor: 'border.strong' },
+	_focusVisible: focusRing,
+});
+
+function ExperienceCard({
+	project,
+	featured = false,
+}: {
+	project: PortfolioProject;
+	featured?: boolean;
+}) {
 	const type = project.facets[0]
 		? (FACET_LABEL[project.facets[0]] ?? project.facets[0])
 		: 'Project';
@@ -404,60 +472,43 @@ function ExperienceCard({ project }: { project: PortfolioProject }) {
 	// then the first asset, then nothing (the card degrades to its
 	// text block rather than printing an empty frame).
 	const cover = project.media.find((media) => media.isCover) ?? project.media[0] ?? null;
-	return (
-		<a
-			href={`/portfolio/${project.slug}`}
+	/* The split layout only applies when a cover exists — a
+	   text-only premiere would leave an empty 5fr track. */
+	const wide = featured && cover !== null;
+	const header = (
+		<header
 			className={css({
-				height: '100%',
 				display: 'flex',
-				flexDirection: 'column',
+				alignItems: 'baseline',
+				flexWrap: 'wrap',
 				gap: '3',
-				padding: '4',
-				backgroundColor: 'bg.surface',
-				borderWidth: '1px',
-				borderStyle: 'solid',
-				borderColor: 'border.subtle',
-				borderRadius: 'sm',
-				color: 'inherit',
-				textDecoration: 'none',
-				transitionProperty: 'border-color',
-				transitionDuration: '150ms',
-				_hover: { borderColor: 'border.strong' },
-				_focusVisible: focusRing,
 			})}
 		>
-			{cover ? (
-				<PortfolioMediaFigure media={cover} frameAspectRatio="16 / 9" frameObjectPosition="top" />
-			) : null}
-			<header
-				className={css({
-					display: 'flex',
-					alignItems: 'baseline',
-					flexWrap: 'wrap',
-					gap: '3',
-				})}
-			>
-				<span aria-hidden="true" className={css(eyebrowMonoXsLoose)}>
-					{type}
+			<span aria-hidden="true" className={css(eyebrowMonoXsLoose)}>
+				{type}
+			</span>
+			{project.periodLabel ? (
+				<span
+					className={css({
+						fontFamily: 'mono',
+						fontSize: 'xs',
+						letterSpacing: '0.04em',
+						color: 'text.muted',
+					})}
+				>
+					{project.periodLabel}
 				</span>
-				{project.periodLabel ? (
-					<span
-						className={css({
-							fontFamily: 'mono',
-							fontSize: 'xs',
-							letterSpacing: '0.04em',
-							color: 'text.muted',
-						})}
-					>
-						{project.periodLabel}
-					</span>
-				) : null}
-			</header>
+			) : null}
+		</header>
+	);
+	const credits = (
+		<>
+			{header}
 			<h3
 				className={css({
 					margin: '0',
 					fontFamily: 'heading',
-					fontSize: 'lg',
+					fontSize: wide ? 'xl' : 'lg',
 					fontWeight: '700',
 					lineHeight: '1.3',
 					letterSpacing: '-0.01em',
@@ -474,6 +525,31 @@ function ExperienceCard({ project }: { project: PortfolioProject }) {
 			<p lang="ja" className={css(noteSansMd)}>
 				{project.summary}
 			</p>
+		</>
+	);
+	/* Issue #1266 design-expansion round 2 (g01 review) — the
+	   premiere card runs the cover beside the credits on one
+	   horizontal plate (the wide "now showing" frame), while the
+	   stills keep the vertical stack. The split layout only applies
+	   when a cover exists — a text-only premiere would leave an
+	   empty 5fr track. Both stay ONE link so the card's accessible
+	   name is unchanged. */
+	return (
+		<a href={`/portfolio/${project.slug}`} className={wide ? featuredCardLinkStyle : cardLinkStyle}>
+			{cover ? (
+				<PortfolioMediaFigure
+					media={cover}
+					frameAspectRatio={wide ? '16 / 10' : '16 / 9'}
+					frameObjectPosition="top"
+				/>
+			) : null}
+			{wide ? (
+				<div className={css({ display: 'flex', flexDirection: 'column', gap: '3', minWidth: '0' })}>
+					{credits}
+				</div>
+			) : (
+				credits
+			)}
 		</a>
 	);
 }

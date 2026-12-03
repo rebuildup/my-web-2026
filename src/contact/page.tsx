@@ -1,12 +1,6 @@
 import { Fragment, type ReactNode } from 'react';
 import { css, cx } from '../../styled-system/css';
-import {
-	FieldPaper,
-	MarginNote,
-	Postcard,
-	SpecimenSheet,
-	StampMark,
-} from '../editorial/field-notes';
+import { MarginNote, Postcard, SpecimenSheet, StampMark } from '../editorial/field-notes';
 import { HeroCopy } from '../editorial/hero/copy';
 import { listResetClassName } from '../editorial/primitives/Flow';
 import { Grid, GridItem } from '../editorial/primitives/Grid';
@@ -48,95 +42,44 @@ export interface ContactPageProps {
  *
  * The middle section no longer repeats the routes — it records HOW
  * the slip was assembled (the listing criteria and the verification
- * state), which is content the slip itself does not carry. The
- * postcard at the foot stays as the purpose-different supplement:
- * what to include when writing, not another route.
+ * state), which is content the slip itself does not carry. Round-11
+ * review moved 「何を添えて連絡するか」 INTO the slip as its own
+ * foot, so the first screen answers 「どこへ → 何を添える」 as one
+ * object; the postcard at the foot keeps only the pre-write checks
+ * and the scope of published channels — a supplement, never a
+ * second statement of the same guidance.
  *
  * Layout:
- *   - Hero: <h1> + the contact slip (the only route surface)
+ *   - Hero: <h1> + the contact slip (the only route surface, with
+ *     the attach guidance inside it)
  *   - SectionHeading (eyebrow / title / description) + listing record
- *   - Postcard: 連絡時に添える要点
+ *   - Postcard: 書く前の確認 — pre-write checks + channel scope
  *
  * Each slip row carries: label / label-en / purpose label (用途) /
  * external link with safe rel-target attrs / verification state.
  *
  * No JS interactivity. The page is fully static SSR.
  */
-/** The small mono label above the hero's NEXT panel (PageHero's aside voice). */
-const asideLabelClassName = css({
-	margin: '0',
-	marginBlockEnd: '2',
-	fontFamily: 'mono',
-	fontSize: 'xs',
-	letterSpacing: '0.08em',
-	textTransform: 'uppercase',
-	color: 'text.muted',
-});
-
 export function ContactPage({ channels, empty, unverifiableCount }: ContactPageProps) {
 	return (
 		<>
 			<SkipLink />
-			{/* Round-10 review (Issue #1266): the slip used to sit inside
-			    the hero's 7-track copy column, so the primary GitHub URL
-			    wrapped to four lines in the narrow 窓口 field and the
-			    listing note / commissioning guidance floated a column
-			    away from the card. The hero is now composed directly:
-			    copy + a NEXT panel on the first band, then the contact
-			    slip across the FULL measure with its policy note and
-			    next-step pointer attached — 「連絡先を見つける → 依頼の
-			    出し方を確認する」 reads as one trace. */}
+			{/* Round-11 review (Issue #1266): round-10 parked the
+			    next-step panel beside the slip, but the reviewer
+			    wants the attach guidance INSIDE the contact block
+			    itself — 「何を添えて連絡するか」 now lives as the
+			    slip's own foot, so the first screen reads
+			    「どこへ → 何を添える」 as one object. The aside
+			    panel is gone; the hero copy takes the wider track. */}
 			<PageSection rhythm="hero" hero="statement" labelledBy="contact-hero-title">
 				<Grid template="12" gap="6">
-					<GridItem span={{ base: 12, md: 12, lg: 7 }}>
+					<GridItem span={{ base: 12, md: 12, lg: 8 }}>
 						<HeroCopy
 							labelledBy="contact-hero-title"
 							eyebrow="FIELD LOG — CH.00 · /contact"
 							title="Contact"
-							description="連絡は冒頭の連絡票から。掲載しているのは実在が確認できた channel のみで、各行に用途・窓口・確認状態を添えています。"
+							description="連絡は冒頭の連絡票から。掲載しているのは実在が確認できた channel のみで、各行に用途・窓口・確認状態を添え、何を添えて連絡するかも同じ票の中にまとめています。"
 						/>
-					</GridItem>
-					<GridItem
-						span={{ base: 12, md: 12, lg: 4 }}
-						start={{ base: 1, lg: 9 }}
-						className={css({ alignSelf: 'end' })}
-					>
-						<p className={asideLabelClassName}>NEXT — 依頼の出し方</p>
-						<FieldPaper className={css({ padding: '4' })}>
-							<p className={css({ ...noteMonoSm, margin: '0' })}>連絡票で窓口を確認したら</p>
-							<ul
-								className={css({
-									margin: '0',
-									marginBlockStart: '3',
-									padding: '0',
-									listStyle: 'none',
-									display: 'grid',
-									gap: '2',
-								})}
-							>
-								<li
-									className={css({
-										fontFamily: 'sans',
-										fontSize: 'sm',
-										lineHeight: '1.6',
-										color: 'text.default',
-									})}
-								>
-									制作・修正の依頼 — 受付状況は <TextLink href="/commission">/commission</TextLink>{' '}
-									で確認
-								</li>
-								<li
-									className={css({
-										fontFamily: 'sans',
-										fontSize: 'sm',
-										lineHeight: '1.6',
-										color: 'text.default',
-									})}
-								>
-									掲載内容の訂正 — 対象の URL と正しい内容を添える
-								</li>
-							</ul>
-						</FieldPaper>
 					</GridItem>
 					<GridItem span={12} className={css({ marginBlockStart: '2' })}>
 						<ContactSlip channels={channels} empty={empty} />
@@ -182,18 +125,21 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 						</>
 					)}
 				</PageSection>
-				{/* Round-7 review (Issue #1266): the postcard is kept as
-				    the supplementary欄 — what to attach when writing to
-				    the slip's route — never a second listing of routes. */}
+				{/* Round-11 review (Issue #1266): the attach guidance
+				    moved INTO the contact slip, so the postcard keeps
+				    only what the slip cannot say — the pre-write
+				    checks and the scope of published channels. It is
+				    the supplement below the listing record, never a
+				    second statement of the same guidance. */}
 				<PageSection labelledBy="contact-postcard-heading" separator>
 					<Postcard
 						eyebrow="POST CARD — SUPPLEMENT"
-						title="依頼・訂正の手紙"
+						title="書く前の確認 / Before you write"
 						headingId="contact-postcard-heading"
 						stamp="POST"
 					>
 						<p lang="ja">
-							連絡が必要になるのは、だいたい次の三つの場面です。連絡票の窓口へ、場面に合った内容を添えて書いてください。
+							窓口と添える内容は冒頭の連絡票が正本です。書き始める前に、次の三点だけ確認してください。
 						</p>
 						<ul
 							className={css({
@@ -207,22 +153,22 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 						>
 							<ContactScene
 								index="01"
-								text={
-									<>
-										制作・修正を依頼したい — 受付状況は{' '}
-										<TextLink href="/commission">/commission</TextLink> で確認してから
-									</>
-								}
+								text="連絡票の先頭行が primary route — VERIFIED の channel へ書く"
 							/>
 							<ContactScene
 								index="02"
-								text="掲載内容を訂正したい — 対象の URL と正しい内容を添える"
+								text={
+									<>
+										制作・修正の依頼は <TextLink href="/commission">/commission</TextLink>{' '}
+										の受付状況を確認してから
+									</>
+								}
 							/>
-							<ContactScene index="03" text="質問・不具合を報告したい — 再現条件を添える" />
+							<ContactScene index="03" text="公開アカウントの一覧は /links にまとめています" />
 						</ul>
 						<p lang="ja">
-							公開アカウントの一覧は <TextLink href="/links">/links</TextLink>
-							にまとめています。掲載 channel 以外の連絡手段は現在公開していません。
+							掲載 channel 以外の連絡手段は現在公開していません —
+							連絡票にない経路は案内していません。
 						</p>
 					</Postcard>
 				</PageSection>
@@ -232,10 +178,10 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 }
 
 /**
- * One scene row inside the postcard (round-9 review, Issue #1266):
- * the postcard's job is WHEN to write, so each row pairs a mono
- * ordinal with the situation and what to attach — not another
- * route listing.
+ * One ordinal row — the mono number plus the situation or check it
+ * carries. Shared by the slip's attach foot (WHAT to attach per
+ * scene) and the postcard's pre-write checks, so both read as the
+ * same field-notes grammar without restating routes.
  */
 function ContactScene({ index, text }: { index: string; text: ReactNode }) {
 	return (
@@ -255,6 +201,55 @@ function ContactScene({ index, text }: { index: string; text: ReactNode }) {
 			</span>
 			<span>{text}</span>
 		</li>
+	);
+}
+
+/**
+ * The slip's foot (round-11 review, Issue #1266): 「何を添えて連絡
+ * するか」 — the three write-scenarios and what each one carries,
+ * rendered INSIDE the contact block so the first screen answers
+ * 「どこへ」 and 「何を添える」 as one object. The scene rows moved
+ * here verbatim from the round-7 postcard; the postcard below keeps
+ * only the pre-write checks, so the guidance is never stated twice.
+ */
+function AttachGuidance() {
+	return (
+		<div
+			className={css({
+				marginBlockStart: '5',
+				paddingBlockStart: '4',
+				borderBlockStartWidth: '1px',
+				borderBlockStartStyle: 'solid',
+				borderBlockStartColor: 'border.subtle',
+				display: 'grid',
+				gap: '3',
+			})}
+		>
+			<p className={css({ ...noteMonoSm, margin: '0' })}>
+				連絡時に添えるもの / WHAT TO ATTACH — 窓口へ、場面に合った内容を添えて
+			</p>
+			<ul
+				className={css({
+					margin: '0',
+					padding: '0',
+					listStyle: 'none',
+					display: 'grid',
+					gap: '2',
+				})}
+			>
+				<ContactScene
+					index="01"
+					text={
+						<>
+							制作・修正を依頼したい — 受付状況は{' '}
+							<TextLink href="/commission">/commission</TextLink> で確認してから
+						</>
+					}
+				/>
+				<ContactScene index="02" text="掲載内容を訂正したい — 対象の URL と正しい内容を添える" />
+				<ContactScene index="03" text="質問・不具合を報告したい — 再現条件を添える" />
+			</ul>
+		</div>
 	);
 }
 
@@ -314,9 +309,12 @@ function ContactSlip({
 								<SlipRow key={ch.id} channel={ch} first={index === 0} primary={index === 0} />
 							))}
 						</ul>
-						{/* Round-9 review (Issue #1266): the row-structure
-						    note moved OUT of the slip — it is listing-record
-						    content, and the hero keeps only the routes. */}
+						{/* Round-11 review (Issue #1266): 「何を添えて連絡
+						    するか」 belongs to the contact block itself, not
+						    a panel beside it or a postcard below — it is
+						    the slip's own foot, one hairline under the
+						    routes it governs. */}
+						<AttachGuidance />
 					</>
 				)}
 			</SpecimenSheet>

@@ -48,13 +48,39 @@ const VERIFICATION_STATUS_LABELS: Readonly<Record<string, string>> = {
 };
 
 const itemStyle = css({
-	display: 'flex',
-	flexDirection: 'column',
-	gap: '2',
+	display: 'grid',
+	// Round-11 review (Issue #1266): the chapter reads as a DATE
+	// AXIS, not another left-heading/right-text row — the date
+	// column carries a continuous hairline rail the entries hang
+	// from, so chronology is legible before any heading is read.
+	gridTemplateColumns: { base: '1fr', sm: 'minmax(0, 9rem) minmax(0, 1fr)' },
+	columnGap: '6',
+	rowGap: { base: '3', sm: '0' },
 	paddingBlock: '5',
 	borderBlockStartWidth: '1px',
 	borderBlockStartColor: 'border.subtle',
 	borderBlockStartStyle: 'solid',
+});
+
+const axisCellStyle = css({
+	display: 'flex',
+	flexDirection: 'column',
+	alignItems: 'flex-start',
+	gap: '2',
+	minWidth: '0',
+	// The rail: contiguous per-row end borders read as one vertical
+	// line the date labels sit on (the list's row gap is 0).
+	borderInlineEndWidth: { base: '0', sm: '1px' },
+	borderInlineEndStyle: 'solid',
+	borderInlineEndColor: 'border.subtle',
+	paddingInlineEnd: { base: '0', sm: '6' },
+});
+
+const bodyCellStyle = css({
+	display: 'flex',
+	flexDirection: 'column',
+	gap: '2',
+	minWidth: '0',
 });
 
 const dateStyle = css({
@@ -62,7 +88,6 @@ const dateStyle = css({
 	fontSize: 'sm',
 	letterSpacing: '0.04em',
 	color: 'text.muted',
-	minWidth: '7ch',
 });
 
 const titleStyle = css({
@@ -97,30 +122,35 @@ export function CareerTimeline({ entries }: CareerTimelineProps) {
 		<Stack as="ol" gap="0" className={listResetClassName}>
 			{entries.map((entry) => (
 				<li key={entry.id} className={itemStyle}>
-					<Cluster gap="3">
+					<div className={axisCellStyle}>
 						<span className={dateStyle}>{entry.dateLabel}</span>
-						<Badge tone={KIND_TONES[entry.kind]}>{KIND_LABELS[entry.kind]}</Badge>
-						{entry.verification.status !== 'verified' ? (
-							<Badge tone="neutral">
-								{VERIFICATION_STATUS_LABELS[entry.verification.status] ?? entry.verification.status}
-							</Badge>
-						) : null}
-					</Cluster>
-					<h3 className={titleStyle}>{entry.title}</h3>
-					{entry.summary ? <p className={summaryStyle}>{entry.summary}</p> : null}
-					{entry.sources.length > 0 ? (
-						<Cluster as="p" gap="4" className={css({ margin: '0' })}>
-							{entry.sources.map((source) => (
-								<TextLink
-									key={source.url}
-									href={source.url}
-									rel={source.url.startsWith('http') ? 'noreferrer' : undefined}
-								>
-									{source.label ?? '出典'}
-								</TextLink>
-							))}
+						<Cluster gap="2" className={css({ flexWrap: 'wrap' })}>
+							<Badge tone={KIND_TONES[entry.kind]}>{KIND_LABELS[entry.kind]}</Badge>
+							{entry.verification.status !== 'verified' ? (
+								<Badge tone="neutral">
+									{VERIFICATION_STATUS_LABELS[entry.verification.status] ??
+										entry.verification.status}
+								</Badge>
+							) : null}
 						</Cluster>
-					) : null}
+					</div>
+					<div className={bodyCellStyle}>
+						<h3 className={titleStyle}>{entry.title}</h3>
+						{entry.summary ? <p className={summaryStyle}>{entry.summary}</p> : null}
+						{entry.sources.length > 0 ? (
+							<Cluster as="p" gap="4" className={css({ margin: '0' })}>
+								{entry.sources.map((source) => (
+									<TextLink
+										key={source.url}
+										href={source.url}
+										rel={source.url.startsWith('http') ? 'noreferrer' : undefined}
+									>
+										{source.label ?? '出典'}
+									</TextLink>
+								))}
+							</Cluster>
+						) : null}
+					</div>
 					{/* `verification.note` is an internal review record
 					    (it names repo modules), so it is deliberately NOT
 					    rendered — only the status badge above is public. */}

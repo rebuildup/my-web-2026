@@ -54,11 +54,13 @@ function figEyebrow(fig: string, label: string) {
  *
  * Reading order (per `docs/personal/domain.md` §12):
  *   - Hero: identity (name + handle + role)
- *   - 01 — Identity      (name / handle / role cluster as data)
+ *   - 01 — Identity      (name / handle / role cluster + the works
+ *                         showcase — round-11: the major visual beat
+ *                         mounts right after the self-intro record)
  *   - 02 — Interests     (the throughlines that connect portfolio items)
- *   - 03 — Skills        (evidence-linked toolchain, current vs past)
+ *   - 03 — Skills        (evidence-linked toolchain register, full-width)
  *   - 04 — Experience    (curated narrative subset of /portfolio)
- *   - 05 — Career        (verified history timeline, Issue #389)
+ *   - 05 — Career        (verified history as a date-axis timeline, Issue #389)
  *   - 06 — Current       (today)
  *   - 07 — Future        (active vs parked)
  *   - Footer             (finds-me-elsewhere external handles)
@@ -146,9 +148,9 @@ export function AboutPage({ data, footerExtras }: AboutPageProps) {
 			    shared text-block hero. */}
 			<AboutHero identity={identity} />
 			<main id="about-main">
-				<IdentitySection identity={identity} />
+				<IdentitySection identity={identity} projects={experience} />
 				<InterestsSection interests={interests} />
-				<SkillsSection skills={skills} projects={experience} />
+				<SkillsSection skills={skills} />
 				<ExperienceSection projects={experience} />
 				<CareerSection entries={careerHistory} />
 				<CurrentSection items={current} />
@@ -173,7 +175,13 @@ export function AboutPage({ data, footerExtras }: AboutPageProps) {
 /* Identity section                                                           */
 /* -------------------------------------------------------------------------- */
 
-function IdentitySection({ identity }: { identity: AboutPageData['identity'] }) {
+function IdentitySection({
+	identity,
+	projects,
+}: {
+	identity: AboutPageData['identity'];
+	projects: readonly PortfolioProject[];
+}) {
 	const rows: ReadonlyArray<{ label: string; value: string }> = [
 		{ label: 'Name', value: identity.name },
 		{ label: 'Handle', value: identity.handle },
@@ -210,6 +218,14 @@ function IdentitySection({ identity }: { identity: AboutPageData['identity'] }) 
 					))}
 				</dl>
 			</SectionHeading>
+			{/* Round-11 review (Issue #1266): the works plates used
+				    to live inside the skills chapter's narrow right
+				    column, so the page's first images arrived late and
+				    small. The showcase now mounts directly under the
+				    self-intro record — 「冒頭の自己紹介に続く主要な
+				    見せ場」 — at full measure, so 「何を作る人か」
+				    reads before the reader reaches the registers. */}
+			<WorksShowcase projects={projects} />
 		</PageSection>
 	);
 }
@@ -301,52 +317,72 @@ function InterestsSection({ interests }: { interests: AboutPageData['interests']
 /* Skills section                                                             */
 /* -------------------------------------------------------------------------- */
 
-function SkillsSection({
-	skills,
-	projects,
-}: {
-	skills: readonly SkillEntry[];
-	projects: readonly PortfolioProject[];
-}) {
+function SkillsSection({ skills }: { skills: readonly SkillEntry[] }) {
 	return (
 		<PageSection labelledBy="about-section-skills" separator>
+			{/* Round-11 review (Issue #1266): the chapter drops the
+			    spread split for the `default` full-width header, so
+			    the skills register below reads as a bound catalogue
+			    — a different composition from the works plates in
+			    Identity and the date axis in Career, distinguishable
+			    before any heading is read. */}
 			<SectionHeading
 				id="about-section-skills"
 				eyebrow={figEyebrow('FIG.03', '03 — Skills')}
 				title="技術 / Skills"
 				description="制作記録で裏付けられた技術だけを掲載。習熟度の数値化はしません。"
-				variant="spread"
-			>
-				{/* Design-fix round (Issue #1266) — the chapter's
-				    protagonist is the WORK, not the inventory: the
-				    showcase plates each representative project as
-				    screen + role + the technologies it shipped
-				    with, and the context-grouped skill list below
-				    becomes the supporting density that proves the
-				    claims. */}
-				<Stack gap="6">
-					<WorksShowcase projects={projects} />
-					<SkillsList skills={skills} />
-				</Stack>
-			</SectionHeading>
+			/>
+			<SkillsList skills={skills} />
 		</PageSection>
 	);
 }
 
 /**
- * WorksShowcase — the skills chapter's visual lead (design-fix
- * round, Issue #1266). Each card is one published work plate:
- * the cover frame (the "screen"), the recorded role, and the
- * `technologies` the project itself declares — so a reader sees
- * WHICH work a technology belongs to before meeting the list.
- * Projects without a published cover still render their text
- * plate; the figure is simply absent rather than fabricated.
+ * WorksShowcase — the page's major works beat (round-11 review,
+ * Issue #1266). It mounts inside the Identity chapter, directly
+ * under the self-intro record, so 「何を作る人か」 is answered by
+ * image before the reader reaches the registers. Each card is one
+ * published work plate: the cover frame (the "screen"), the
+ * recorded role, a one-line summary, and the `technologies` the
+ * project itself declares — so a reader sees WHICH work a
+ * technology belongs to. Projects without a published cover still
+ * render their text plate; the figure is simply absent rather than
+ * fabricated.
  */
 function WorksShowcase({ projects }: { projects: readonly PortfolioProject[] }) {
 	if (projects.length === 0) return null;
 	return (
-		<Stack as="section" gap="4" aria-label="代表作 / Works behind the toolchain">
-			<span className={css(eyebrowMonoXs)}>代表作 / Works behind the toolchain</span>
+		<Stack
+			as="section"
+			gap="4"
+			aria-label="代表作 / Signature works"
+			className={css({ marginBlockStart: '8' })}
+		>
+			<h3
+				className={css({
+					margin: '0',
+					fontFamily: 'heading',
+					fontSize: 'lg',
+					fontWeight: '700',
+					lineHeight: '1.3',
+					letterSpacing: '-0.01em',
+					color: 'text.default',
+				})}
+			>
+				代表作{' '}
+				<span
+					lang="en"
+					className={css({
+						fontFamily: 'mono',
+						fontSize: 'sm',
+						fontWeight: '400',
+						letterSpacing: '0.04em',
+						color: 'text.muted',
+					})}
+				>
+					/ Signature works
+				</span>
+			</h3>
 			<Grid columns={2} gap="6" equalRows>
 				{projects.map((project) => {
 					const cover = project.media.find((m) => m.isCover) ?? project.media[0] ?? null;
@@ -383,16 +419,19 @@ function WorksShowcase({ projects }: { projects: readonly PortfolioProject[] }) 
 									</span>
 								) : null}
 							</header>
-							<h3 className={cardTitleClassName}>
+							<h4 className={cardTitleClassName}>
 								<a href={`/portfolio/${project.slug}`} className={cardTitleLinkClassName}>
 									{project.title}
 								</a>
-							</h3>
+							</h4>
 							{project.role ? (
 								<p lang="ja" className={css(noteSansSm)}>
 									役割: {project.role}
 								</p>
 							) : null}
+							<p lang="ja" className={css(noteSansSm)}>
+								{project.summary}
+							</p>
 							{project.technologies.length > 0 ? (
 								<Cluster
 									as="ul"
@@ -436,49 +475,51 @@ function WorksShowcase({ projects }: { projects: readonly PortfolioProject[] }) 
 function ExperienceSection({ projects }: { projects: readonly PortfolioProject[] }) {
 	return (
 		<PageSection labelledBy="about-section-experience" separator tone="sunken">
+			{/* Round-11 review (Issue #1266): the narrative list drops
+			    the spread split too — full-width header, then the
+			    story-ordered entries as a reading column. Works are
+			    plates (Identity), tech is a register (Skills),
+			    history is a date axis (Career); this chapter is the
+			    prose pass, so it gets neither split nor plates. */}
 			<SectionHeading
 				id="about-section-experience"
 				eyebrow={figEyebrow('FIG.04', '04 — Experience')}
 				title="経験 / Selected work"
 				description="公開作品の中から語り順で選んだ subset。canonical list は /portfolio 側。"
-				variant="spread"
-			>
-				{projects.length === 0 ? (
-					<output
-						className={css({
-							display: 'flex',
-							flexDirection: 'column',
-							gap: '3',
-							paddingBlock: '8',
-							color: 'text.muted',
-						})}
-					>
-						<p className={css(bodySansMd)}>
-							現在、narrative subset に該当する公開作品はありません。
-						</p>
-					</output>
-				) : (
-					<Stack as="ol" gap="0" className={listResetClassName}>
-						{projects.map((project) => (
-							<li key={project.id}>
-								<ExperienceCard project={project} />
-							</li>
-						))}
-					</Stack>
-				)}
-				<p
-					lang="ja"
+			/>
+			{projects.length === 0 ? (
+				<output
 					className={css({
-						margin: '0',
-						marginBlockStart: '6',
-						fontFamily: 'sans',
-						fontSize: 'sm',
+						display: 'flex',
+						flexDirection: 'column',
+						gap: '3',
+						paddingBlock: '8',
 						color: 'text.muted',
 					})}
 				>
-					すべての作品と解説は <TextLink href="/portfolio">/portfolio</TextLink> にあります。
-				</p>
-			</SectionHeading>
+					<p className={css(bodySansMd)}>現在、narrative subset に該当する公開作品はありません。</p>
+				</output>
+			) : (
+				<Stack as="ol" gap="0" className={listResetClassName}>
+					{projects.map((project) => (
+						<li key={project.id}>
+							<ExperienceCard project={project} />
+						</li>
+					))}
+				</Stack>
+			)}
+			<p
+				lang="ja"
+				className={css({
+					margin: '0',
+					marginBlockStart: '6',
+					fontFamily: 'sans',
+					fontSize: 'sm',
+					color: 'text.muted',
+				})}
+			>
+				すべての作品と解説は <TextLink href="/portfolio">/portfolio</TextLink> にあります。
+			</p>
 		</PageSection>
 	);
 }
@@ -565,35 +606,33 @@ function CurrentSection({ items }: { items: readonly string[] }) {
 				eyebrow={figEyebrow('FIG.06', '06 — Current')}
 				title="現在 / Today"
 				description="今、時間を割いていること。半年程度の freshness を想定。"
-				variant="spread"
-			>
-				<Stack as="ul" gap="4" className={cx(listResetClassName, bodyText)}>
-					{items.map((item) => (
-						<li
-							key={item}
+			/>
+			<Stack as="ul" gap="4" className={cx(listResetClassName, bodyText)}>
+				{items.map((item) => (
+					<li
+						key={item}
+						className={css({
+							display: 'flex',
+							gap: '3',
+							alignItems: 'baseline',
+							borderBlockStartWidth: '1px',
+							borderBlockStartStyle: 'solid',
+							borderBlockStartColor: 'border.subtle',
+							paddingBlockStart: '3',
+						})}
+					>
+						<MaterialSymbol
 							className={css({
-								display: 'flex',
-								gap: '3',
-								alignItems: 'baseline',
-								borderBlockStartWidth: '1px',
-								borderBlockStartStyle: 'solid',
-								borderBlockStartColor: 'border.subtle',
-								paddingBlockStart: '3',
+								flexShrink: '0',
+								color: 'text.muted',
 							})}
-						>
-							<MaterialSymbol
-								className={css({
-									flexShrink: '0',
-									color: 'text.muted',
-								})}
-								d={ARROW_FORWARD_PATH}
-								size={12}
-							/>
-							<span>{item}</span>
-						</li>
-					))}
-				</Stack>
-			</SectionHeading>
+							d={ARROW_FORWARD_PATH}
+							size={12}
+						/>
+						<span>{item}</span>
+					</li>
+				))}
+			</Stack>
 		</PageSection>
 	);
 }

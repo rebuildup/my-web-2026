@@ -120,10 +120,10 @@ const itemStyle = css({
 	display: 'flex',
 	flexDirection: 'column',
 	gap: '2',
-	// Design-fix round (Issue #1266) — the list is now the chapter's
-	// supporting density under the works showcase, so the rows run
-	// tighter: the evidence claim stays, the air between entries
-	// does not.
+	// Design-fix round (Issue #1266) — the list is the chapter's
+	// supporting density (the works plates moved up to the Identity
+	// chapter in round 11), so the rows run tighter: the evidence
+	// claim stays, the air between entries does not.
 	paddingBlock: '3',
 	borderBlockStartWidth: '1px',
 	borderBlockStartColor: 'border.subtle',

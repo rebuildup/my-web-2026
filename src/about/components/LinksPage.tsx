@@ -1,5 +1,5 @@
 import { css, cx } from '../../../styled-system/css';
-import { FigStamp } from '../../editorial/field-notes';
+import { FieldPaper, FigStamp, Tape } from '../../editorial/field-notes';
 import { EditorialIndex } from '../../editorial/primitives/EditorialIndex';
 import { listResetClassName } from '../../editorial/primitives/Flow';
 import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
@@ -24,16 +24,20 @@ import { ABOUT_LINK_GROUPS, type AboutLink, type AboutLinkGroup } from '../links
  * Presentation only — the inventory lives in `src/about/links.ts`
  * and reaches the page through the route, never through a fetch.
  *
- * Layout: skip link → hero → ONE directory section holding every
- * group — 「このサイト」 and the three external groups share the
- * same index grammar (round-5 review: the round-3 entrance band +
- * external ledger split read as two unrelated lists). Each group
- * block carries its heading directly above its rows; rows pair the
- * service name with its ID in one cell and push the domain/path to
- * the right edge as auxiliary information. A closing note still
- * points contact-shaped requests at `/contact` (the page
- * deliberately carries no e-mail address — Issue #390 keeps
- * private channels out of this surface).
+ * Layout: skip link → hero → the 「このサイト」 entrances mounted
+ * in the hero's own whitespace (round-7 review, Issue #1266: the
+ * three on-site links are the page's primary doors and belong in
+ * the opening composition, not buried as group 01 of the ledger) →
+ * ONE directory section holding the external groups. Every group —
+ * the entrance sheet and the ledger blocks — carries the SAME
+ * `0n — labelEn` numbering the hero's classification index prints,
+ * so index row, entrance sheet and ledger heading correspond by
+ * number, spacing and type size. Rows pair the service name with
+ * its ID in one cell and push the domain/path to the right edge as
+ * auxiliary information. A closing note still points
+ * contact-shaped requests at `/contact` (the page deliberately
+ * carries no e-mail address — Issue #390 keeps private channels out
+ * of this surface).
  *
  * The component renders whatever `groups` it is given — the route
  * adapter passes the committed `ABOUT_LINK_GROUPS`. A group with no
@@ -58,7 +62,10 @@ function LinksIndex({ groups }: { readonly groups: readonly AboutLinkGroup[] }) 
 			items={groups.map((group, index) => ({
 				href: `#links-group-${group.id}`,
 				number: String(index + 1).padStart(2, '0'),
-				label: group.label,
+				// Bilingual label — the same `label / labelEn` pairing
+				// the group headings print, so an index row and its
+				// target heading correspond by words as well as number.
+				label: `${group.label} / ${group.labelEn}`,
 				meta: `${group.links.length} 件`,
 			}))}
 		/>
@@ -67,17 +74,17 @@ function LinksIndex({ groups }: { readonly groups: readonly AboutLinkGroup[] }) 
 
 export function LinksPage({ groups }: LinksPageProps) {
 	const visibleGroups = groups.filter((group) => group.links.length > 0);
-	// Round-5 review (Issue #1266): 「このサイト」 and the three
-	// external groups are ONE continuous reference surface — every
-	// group is a block of the same directory index, reachable from
-	// the hero's classification index by its `FIG.n` number and
-	// `#links-group-*` anchor. The round-3 split (site doors + a
-	// separate external ledger) made the page read as two different
-	// lists; the unified index keeps one row grammar throughout.
-	const numberedGroups = visibleGroups.map((group, index) => ({
-		group,
-		index: index + 1,
-	}));
+	// Round-7 review (Issue #1266): 「このサイト」 is the page's
+	// primary entrance — its links mount inside the hero as the
+	// opening composition, while the external groups continue as
+	// the directory list below. Both surfaces keep the group's
+	// ORIGINAL index number, so the hero's classification index,
+	// the entrance sheet and each ledger heading all speak `0n`.
+	const entranceGroup = visibleGroups.find((group) => group.id === 'site') ?? null;
+	const directoryGroups = visibleGroups
+		.map((group, index) => ({ group, index: index + 1 }))
+		.filter(({ group }) => group !== entranceGroup);
+	const entranceIndex = entranceGroup ? visibleGroups.indexOf(entranceGroup) + 1 : 0;
 	return (
 		<>
 			<SkipLink />
@@ -91,11 +98,13 @@ export function LinksPage({ groups }: LinksPageProps) {
 				description="公開している外部アカウントとサイト内ページの一覧です。連絡先は /contact に掲載している verified channel を参照してください。"
 				asideLabel="Groups"
 				aside={<LinksIndex groups={visibleGroups} />}
-			/>
+			>
+				{entranceGroup ? <SiteEntrances group={entranceGroup} index={entranceIndex} /> : null}
+			</PageHero>
 			<main id="main">
-				{numberedGroups.length === 0 ? (
+				{directoryGroups.length === 0 && entranceGroup === null ? (
 					<LinksEmptyState />
-				) : (
+				) : directoryGroups.length === 0 ? null : (
 					<PageSection labelledBy="links-index-heading" separator>
 						<SectionHeading
 							id="links-index-heading"
@@ -107,11 +116,11 @@ export function LinksPage({ groups }: LinksPageProps) {
 							}
 							title="リンク一覧"
 							titleEn="Link index"
-							description="サイト内ページと外部アカウントを、分類ごとの索引として一つの参照面に並べています。群の見出しはその群の行の直上に置き、サービス名と ID は同じ行で照合でき、ドメインは右端の補助情報です。"
+							description="外部アカウントを、分類ごとの索引として一つの参照面に並べています。群の見出しはその群の行の直上に置き、番号は冒頭の分類目次と対応します。サービス名と ID は同じ行で照合でき、ドメインは右端の補助情報です。"
 							variant="default"
 						/>
 						<div className={css({ marginBlockStart: '8' })}>
-							{numberedGroups.map(({ group, index }) => (
+							{directoryGroups.map(({ group, index }) => (
 								<DirectoryGroup key={group.id} group={group} index={index} />
 							))}
 						</div>
@@ -158,6 +167,185 @@ function LinksEmptyState() {
 				に掲載している verified channel を参照してください。
 			</p>
 		</PageSection>
+	);
+}
+
+/**
+ * The 「このサイト」 entrance sheet (round-7 review, Issue #1266).
+ *
+ * The three on-site links are the page's PRIMARY doors — they mount
+ * inside the hero as a mounted sheet, not as ledger row 01. The
+ * sheet keeps the directory's own grammar so the page still reads
+ * as one index: the same `FIG.0n` stamp, the same `0n — labelEn`
+ * ordinal line the classification index and the ledger headings
+ * print, and the same `links-group-*` anchor the index jumps to.
+ * What changes is the WEIGHT: entrance rows set the destination at
+ * title size beside its path, where ledger rows keep the quiet
+ * directory voice.
+ */
+function SiteEntrances({ group, index }: { group: AboutLinkGroup; index: number }) {
+	const icon = GROUP_ICONS[group.id] ?? FALLBACK_GROUP_ICON;
+	const ordinal = String(index).padStart(2, '0');
+	return (
+		<div id={`links-group-${group.id}`} className={css({ marginBlockStart: '8' })}>
+			<FieldPaper
+				className={css({
+					padding: { base: '5', md: '6' },
+					transform: 'rotate(-0.4deg)',
+				})}
+			>
+				<Tape position="top-right" rotate={6} width="56px" />
+				<div
+					className={css({ display: 'flex', alignItems: 'baseline', gap: '3', flexWrap: 'wrap' })}
+				>
+					<p
+						className={css({
+							margin: '0',
+							display: 'inline-flex',
+							alignItems: 'center',
+							gap: '2',
+							fontFamily: 'mono',
+							fontSize: 'sm',
+							fontVariantNumeric: 'tabular-nums',
+							letterSpacing: '0.04em',
+							color: 'text.muted',
+						})}
+					>
+						<MaterialSymbol d={icon} size={14} />
+						<FigStamp fig={`FIG.${ordinal}`} />
+						{`${ordinal} — ${group.labelEn}`}
+					</p>
+					<h2
+						className={css({
+							margin: '0',
+							fontFamily: 'heading',
+							fontSize: 'xl',
+							fontWeight: '700',
+							lineHeight: '1.3',
+							color: 'text.default',
+						})}
+					>
+						{group.label}
+						<span lang="en" className={css({ color: 'text.muted', fontSize: 'md' })}>
+							{' '}
+							/ {group.labelEn}
+						</span>
+					</h2>
+					<span className={css({ ...noteMonoSm, marginInlineStart: 'auto' })}>
+						{group.links.length} 件
+					</span>
+				</div>
+				<p
+					className={css({
+						margin: '0',
+						marginBlockStart: '2',
+						fontFamily: 'sans',
+						fontSize: 'sm',
+						lineHeight: '1.6',
+						color: 'text.muted',
+					})}
+				>
+					サイト内の主要な入口 — 外部アカウントは下の索引に続きます。
+				</p>
+				<ul
+					data-testid={`links-group-${group.id}`}
+					className={cx(
+						listResetClassName,
+						css({
+							display: 'flex',
+							flexDirection: 'column',
+							minWidth: '0',
+							marginBlockStart: '4',
+							borderBlockStartWidth: '1px',
+							borderBlockStartStyle: 'solid',
+							borderBlockStartColor: 'border.subtle',
+						}),
+					)}
+				>
+					{group.links.map((link, linkIndex) => (
+						<EntranceRow key={link.id} link={link} index={linkIndex + 1} />
+					))}
+				</ul>
+			</FieldPaper>
+		</div>
+	);
+}
+
+/**
+ * One entrance row: the door's name at title weight with its path
+ * at the right edge — bigger than a ledger row because these are
+ * the site's own pages, not third-party accounts.
+ */
+function EntranceRow({ link, index }: { link: AboutLink; index: number }) {
+	return (
+		<li
+			className={css({
+				display: 'grid',
+				gridTemplateColumns: { base: 'minmax(0, 1fr)', md: 'auto minmax(0, 1fr) auto' },
+				columnGap: '6',
+				rowGap: '1',
+				alignItems: 'baseline',
+				paddingBlock: '4',
+				borderBlockEndWidth: '1px',
+				borderBlockEndStyle: 'solid',
+				borderBlockEndColor: 'border.subtle',
+				'&:last-child': {
+					borderBlockEndWidth: '0',
+				},
+			})}
+		>
+			<span
+				className={css({
+					fontFamily: 'mono',
+					fontSize: 'sm',
+					fontVariantNumeric: 'tabular-nums',
+					color: 'text.muted',
+					flexShrink: '0',
+				})}
+			>
+				{String(index).padStart(2, '0')}
+			</span>
+			<span
+				className={css({
+					display: 'inline-flex',
+					alignItems: 'baseline',
+					gap: '3',
+					minWidth: '0',
+					flexWrap: 'wrap',
+				})}
+			>
+				<a
+					href={link.url}
+					{...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+					className={css({
+						fontFamily: 'sans',
+						fontSize: 'xl',
+						fontWeight: '700',
+						lineHeight: '1.3',
+						color: 'text.accent',
+						textDecoration: 'underline',
+						textUnderlineOffset: '0.18em',
+						textDecorationThickness: '1px',
+						_hover: { textDecorationThickness: '2px' },
+						_focusVisible: focusRing,
+					})}
+				>
+					{link.title}
+				</a>
+				<span className={css(noteMonoSm)}>{link.description}</span>
+			</span>
+			<span
+				className={css({
+					fontFamily: 'mono',
+					fontSize: 'xs',
+					color: 'text.muted',
+					justifySelf: { base: 'start', md: 'end' },
+					whiteSpace: 'nowrap',
+				})}
+			>
+				{link.url}
+			</span>
+		</li>
 	);
 }
 
@@ -218,8 +406,14 @@ function DirectoryGroup({ group, index }: { group: AboutLinkGroup; index: number
 						alignItems: 'center',
 						gap: '2',
 						fontFamily: 'mono',
-						fontSize: 'xs',
-						letterSpacing: '0.08em',
+						// Round-7 review (Issue #1266): the ordinal speaks
+						// the SAME voice the hero's classification index
+						// uses (`EditorialIndex` number: mono / sm /
+						// tabular-nums / muted) so index row and group
+						// heading correspond by number AND type size.
+						fontSize: 'sm',
+						fontVariantNumeric: 'tabular-nums',
+						letterSpacing: '0.04em',
 						color: 'text.muted',
 					})}
 				>
@@ -306,7 +500,8 @@ function DirectoryRow({ link, index }: { link: AboutLink; index: number }) {
 				<span
 					className={css({
 						fontFamily: 'mono',
-						fontSize: 'xs',
+						fontSize: 'sm',
+						fontVariantNumeric: 'tabular-nums',
 						color: 'text.muted',
 						flexShrink: '0',
 					})}

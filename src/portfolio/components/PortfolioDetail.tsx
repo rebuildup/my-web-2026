@@ -5,6 +5,7 @@ import { Container } from '../../editorial/primitives/Container';
 import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
 import { Grid, Split } from '../../editorial/primitives/Grid';
 import { PageSection } from '../../editorial/primitives/PageSection';
+import { Panel } from '../../editorial/primitives/Panel';
 import { SectionHeading } from '../../editorial/primitives/SectionHeading';
 import { SkipLink } from '../../editorial/primitives/SkipLink';
 import { TextLink } from '../../editorial/primitives/TextLink';
@@ -12,6 +13,7 @@ import {
 	eyebrowMonoXs,
 	eyebrowMonoXsLoose,
 	focusRing,
+	noteMonoSm,
 	pageTitleFlush,
 	rowWrapGap3,
 	sizeDisplay,
@@ -64,6 +66,30 @@ function figEyebrow(fig: string, label: string) {
 			{label}
 		</span>
 	);
+}
+
+/**
+ * Round-7 review (Issue #1266): the 実装 section must show ONE of
+ * the prose's design judgments as a figure, not only describe it —
+ * and the 成果 section must show where that judgment surfaced on
+ * the public screen. The judgment is the in-app / external-API role
+ * split, and it is detected from the AUTHORED body itself: the
+ * diagram renders only when the markdown actually names both sides
+ * (`Hono` = the external HTTP boundary, `TanStack` = the in-app UI /
+ * internal-ops side), so no project inherits a figure its text does
+ * not support.
+ */
+interface RoleSplit {
+	readonly inApp: string;
+	readonly external: string;
+}
+
+function detectRoleSplit(project: PortfolioProject): RoleSplit | null {
+	const text = [project.implementationMd, project.architectureMd]
+		.filter((body): body is string => typeof body === 'string' && body.trim() !== '')
+		.join('\n');
+	if (!text.includes('Hono') || !text.includes('TanStack')) return null;
+	return { inApp: 'TanStack Start', external: 'Hono' };
 }
 
 const SECTION_DEFINITIONS: ReadonlyArray<{
@@ -130,6 +156,10 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 		project.links.find((link) => link.kind !== 'video') ??
 		(video === null ? (project.links[0] ?? null) : null);
 	const showAdjacent = adjacent.prev !== null || adjacent.next !== null;
+	// Round-7 review (Issue #1266): the 実装 diagram and the 成果
+	// boundary receipt share ONE detected judgment — computed once
+	// so the two figures can never argue about different splits.
+	const roleSplit = detectRoleSplit(project);
 	// The `Role` row exists only when a role is actually recorded
 	// (Issue #813). A kind of work does not belong in this column — the
 	// eyebrow word and the facet pills already carry it. The stored
@@ -418,6 +448,16 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 										</Grid>
 									</Stack>
 								) : null}
+								{/* Round-7 review (Issue #1266): the 成果
+								    section shows WHERE the implementation
+								    judgment surfaced — a zoomed crop of
+								    the public screen's operating face plus
+								    a short note, not only the full plates. */}
+								{isEvidence && roleSplit !== null && cover !== null ? (
+									<div className={css({ marginBlockEnd: '8' })}>
+										<BoundaryReceipt media={cover} />
+									</div>
+								) : null}
 								{isMotivation ? (
 									<p className={css({ margin: '0', marginBlockEnd: '6' })}>
 										<MarginNote flag="reference">
@@ -438,6 +478,15 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 								) : (
 									<PortfolioMarkdown source={body} />
 								)}
+								{/* Round-7 review (Issue #1266): the prose's
+								    design judgment rendered as a small
+								    diagram — 全景・実装・成果の図版がそれぞれ
+								    異なる読みどころを持つ。 */}
+								{isImplementation && roleSplit !== null ? (
+									<div className={css({ marginBlockStart: '8' })}>
+										<RoleSplitFigure split={roleSplit} />
+									</div>
+								) : null}
 							</PageSection>
 						);
 					})}
@@ -691,6 +740,204 @@ function PlateAnnotation({ media, note }: { media: PortfolioMedia; note: string 
 					})}
 				>
 					FIG.01 を見る ↑
+				</a>
+			</p>
+		</SpecimenSheet>
+	);
+}
+
+/**
+ * RoleSplitFigure — the 実装 section's diagram figure (round-7
+ * review, Issue #1266).
+ *
+ * The prose states the judgment in one sentence; this sheet draws
+ * it: two panels — 画面内 (in-app UI / internal ops) and 外部向け
+ * (the external HTTP boundary) — separated by the boundary rule,
+ * so the split is legible before the reader parses the sentence.
+ * Real labels only: the technology names come from `detectRoleSplit`,
+ * which fires solely when the authored markdown names both sides.
+ */
+function RoleSplitFigure({ split }: { split: RoleSplit }) {
+	return (
+		<SpecimenSheet
+			eyebrow="ROLE SPLIT — 設計判断の図"
+			title="役割分担"
+			titleLevel="h3"
+			meta="画面内 ⇄ 外部向け — 1 Worker"
+			fig="SPLIT.01"
+			tape="top-left"
+			rotate={-0.5}
+		>
+			<div
+				className={css({
+					display: 'grid',
+					gridTemplateColumns: { base: '1fr', md: 'minmax(0, 1fr) auto minmax(0, 1fr)' },
+					gap: { base: '4', md: '6' },
+					alignItems: 'stretch',
+				})}
+			>
+				<RolePanel
+					eyebrow="画面内 — IN-APP"
+					name={split.inApp}
+					note="UI と内部処理 — server functions が画面の操作を閉じる"
+				/>
+				<div
+					aria-hidden="true"
+					className={css({
+						display: 'flex',
+						flexDirection: { base: 'row', md: 'column' },
+						alignItems: 'center',
+						justifyContent: 'center',
+						gap: '2',
+					})}
+				>
+					<BoundaryRule />
+					<span
+						className={css({
+							...noteMonoSm,
+							color: 'text.muted',
+							whiteSpace: 'nowrap',
+							writingMode: { base: 'horizontal-tb', md: 'vertical-rl' },
+						})}
+					>
+						境界 / boundary
+					</span>
+					<BoundaryRule />
+				</div>
+				<RolePanel
+					eyebrow="外部向け — EXTERNAL"
+					name={split.external}
+					note="HTTP 境界 — /api/v1 ・ webhooks ・ oauth を外部へ開く"
+				/>
+			</div>
+			<p className={css({ margin: '0' })}>
+				<MarginNote flag="reference">
+					本文の設計判断を図化 — 画面内の操作と外部向け API の役割分担（FIG.04 の本文に対応）
+				</MarginNote>
+			</p>
+		</SpecimenSheet>
+	);
+}
+
+/** One side of the role split — a labelled panel, not a picture. */
+function RolePanel({ eyebrow, name, note }: { eyebrow: string; name: string; note: string }) {
+	return (
+		<Panel variant="subtle" padding="4" className={css({ minWidth: '0' })}>
+			<p
+				className={css({
+					margin: '0',
+					fontFamily: 'mono',
+					fontSize: 'xs',
+					letterSpacing: '0.08em',
+					textTransform: 'uppercase',
+					color: 'text.muted',
+				})}
+			>
+				{eyebrow}
+			</p>
+			<p
+				className={css({
+					margin: '0',
+					marginBlockStart: '2',
+					fontFamily: 'sans',
+					fontSize: 'xl',
+					fontWeight: '700',
+					lineHeight: '1.3',
+					color: 'text.default',
+				})}
+			>
+				{name}
+			</p>
+			<p
+				className={css({
+					margin: '0',
+					marginBlockStart: '2',
+					fontFamily: 'sans',
+					fontSize: 'sm',
+					lineHeight: '1.6',
+					color: 'text.muted',
+					textWrap: 'pretty',
+				})}
+			>
+				{note}
+			</p>
+		</Panel>
+	);
+}
+
+/**
+ * The hairline between the two role panels — a surveyor's rule:
+ * horizontal on narrow layouts, vertical between the panels on wide
+ * ones. Decorative (`aria-hidden` on the parent).
+ */
+function BoundaryRule() {
+	return (
+		<span
+			className={css({
+				display: 'block',
+				flex: '1 1 0%',
+				backgroundColor: 'border.strong',
+				opacity: '0.55',
+				width: { base: 'auto', md: '1px' },
+				height: { base: '1px', md: 'auto' },
+			})}
+		/>
+	);
+}
+
+/**
+ * BoundaryReceipt — the 成果 section's "where it surfaced" figure
+ * (round-7 review, Issue #1266).
+ *
+ * The hero plate is the wide 全景 and the 実装 annotation is a
+ * portrait detail crop; this third reading zooms the cover's TOP
+ * band (`21 / 9`, anchored `left top` so the reading edge survives —
+ * the round-6 defect rule) — the masthead / navigation region,
+ * i.e. the 画面内 side of the role split made visible. The note
+ * names what the crop shows and links back to the 実装 diagram, so
+ * figure → judgment → figure reads as one argument.
+ */
+function BoundaryReceipt({ media }: { media: PortfolioMedia }) {
+	return (
+		<SpecimenSheet
+			eyebrow="DETAIL — 境界の表れ"
+			title="公開面のどこに表れたか"
+			titleLevel="h3"
+			meta="cover 上端の拡大 crop"
+			fig="REF.02"
+			tape="top-left"
+			rotate={0.5}
+		>
+			<PortfolioMediaFigure
+				media={media}
+				frameAspectRatio="21 / 9"
+				frameObjectPosition="left top"
+			/>
+			<p className={css({ margin: '0' })}>
+				<MarginNote flag="done">
+					公開ページの操作面そのもの — 画面内側は TanStack Start が担い、外部向け API は同じ Worker
+					の別 prefix（/api/v1）を Hono が担う
+				</MarginNote>
+			</p>
+			<p className={css({ margin: '0' })}>
+				<MarginNote flag="reference">
+					hero の全景（FIG.01）とは別の読みどころ — 上端の操作面を拡大して読む
+				</MarginNote>
+			</p>
+			<p className={css({ margin: '0' })}>
+				<a
+					href="#portfolio-section-implementation"
+					className={css({
+						fontFamily: 'mono',
+						fontSize: 'sm',
+						color: 'text.accent',
+						textDecoration: 'underline',
+						textUnderlineOffset: '0.18em',
+						textDecorationThickness: '1px',
+						_focusVisible: focusRing,
+					})}
+				>
+					実装の役割分担図を見に行く ↑
 				</a>
 			</p>
 		</SpecimenSheet>

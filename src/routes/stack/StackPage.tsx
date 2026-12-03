@@ -440,11 +440,11 @@ function StackSectionBlock({
 				/>
 			) : null}
 			{section.id === 'component-integration' ? (
-				<ContractStackDiagram
+				<SharedDataFlowDiagram
 					stages={INTEGRATION_STAGES}
 					notes={INTEGRATION_NOTES}
 					timecodeSeed={62}
-					caption="Contract stack — データ契約 → 表示 → preview → route"
+					caption="One record, two mounts — 同じデータが実装・preview・route に渡る"
 				/>
 			) : null}
 			{section.id === 'data' ? (
@@ -456,11 +456,11 @@ function StackSectionBlock({
 				/>
 			) : null}
 			{section.id === 'styling' ? (
-				<TokenLadderDiagram
+				<TokenScreenDiagram
 					stages={STYLE_STAGES}
 					notes={STYLE_NOTES}
 					timecodeSeed={64}
-					caption="Token compile — palette → semantic roles → primitives → pages"
+					caption="Token → screen — palette tokens から semantic role を経て、実際の画面の面を塗るまでの対応"
 				/>
 			) : null}
 			{/* Issue #1266 round-9 (g05) — the quality chapter's
@@ -470,11 +470,11 @@ function StackSectionBlock({
 			    analysis sweep — the same 工程の流れ grammar the
 			    delivery chapter's timeline draws. */}
 			{section.id === 'quality' ? (
-				<ChapterFlowDiagram
+				<GateRunwayDiagram
 					stages={QUALITY_STAGES}
 					notes={QUALITY_NOTES}
 					timecodeSeed={65}
-					caption="Gate flow — format/lint → test → static sweep の工程順"
+					caption="Gate runway — 変更が verify の関門を抜けて ship path へ進む順序"
 				/>
 			) : null}
 			{/* Issue #1266 round-9/12 (g05) — the code-quality
@@ -502,12 +502,31 @@ function StackSectionBlock({
 			    chapter reads diagram-first, register-second. The rows
 			    keep every testid and every fact — only the measure
 			    and the type step down. */}
-			<div className={css({ marginInlineStart: { base: '0', lg: '8' } })}>
+			{/* Issue #1266 round-17/19 (g05) — the spec ledger is the
+			    chapter's REFERENCE field, not a second figure: it now
+			    sits inside a recessed well (sunken surface, hairline
+			    frame, inset measure) so while scrolling the eye lands
+			    on the protagonist diagram first and reads the rows
+			    as the appendix they are — 仕様一覧と出典は参照欄. The
+			    rows keep every testid and every fact; only the
+			    material changes. */}
+			<div
+				className={css({
+					marginInlineStart: { base: '0', lg: '8' },
+					minWidth: '0',
+					padding: { base: '5', lg: '6' },
+					backgroundColor: 'bg.subtle',
+					borderWidth: '1px',
+					borderStyle: 'solid',
+					borderColor: 'border.subtle',
+					borderRadius: 'md',
+				})}
+			>
 				<p
 					className={css({
 						...noteMonoSm,
 						margin: '0',
-						marginBlockStart: '8',
+						marginBlockStart: '2',
 						marginBlockEnd: '4',
 					})}
 				>
@@ -1196,15 +1215,17 @@ function FlowNoteList({
 }
 
 /**
- * A linear chapter pipeline: the chapter's ordered relation drawn
- * as a `FlowNode` stage chain inside the film-frame plate, followed
- * by the supporting facts as `FlowNoteList` rows. Issue #1266
- * round-6 (g05) — the stages carry NO item echoes: the diagram is
- * the protagonist (structure first), and the spec ledger below is
- * the single place versions, 採用理由 and 根拠 links live, so the
- * same fact is never printed twice.
+ * The quality chapter's GATE-RUNWAY grammar (Issue #1266 round-19,
+ * g05): the round-19 review asked this chapter to show 変更が検証から
+ * 配信へ進む順序 at PAGE WIDTH — a change enters as `Change`, runs
+ * the four gates as numbered stations inside one enclosed channel,
+ * and the track ends on an inverse terminus that hands off to the
+ * ship path (the delivery chapter owns what happens next). The
+ * station grid is deliberately the widest figure on the page —
+ * six cells across the full measure — so the verify→ship
+ * progression reads as a runway, not another wrapped chip chain.
  */
-function ChapterFlowDiagram({
+function GateRunwayDiagram({
 	stages,
 	notes,
 	timecodeSeed,
@@ -1217,6 +1238,15 @@ function ChapterFlowDiagram({
 	 *  chapter can be read FROM the diagram, not up to it. */
 	caption?: string;
 }) {
+	const stations: readonly { title: string; sub: string; terminal?: boolean }[] = [
+		{ title: '00 — Change', sub: 'commit · pull request' },
+		...stages,
+		{
+			title: 'Ship path へ続く',
+			sub: 'Build → Workers Builds — delivery 章が経路を詳しく見る',
+			terminal: true,
+		},
+	];
 	return (
 		<FilmFramePlate
 			timecodeSeed={timecodeSeed}
@@ -1226,35 +1256,97 @@ function ChapterFlowDiagram({
 				{caption !== undefined ? (
 					<p className={css({ ...noteMonoSm, margin: '0', marginBlockEnd: '6' })}>{caption}</p>
 				) : null}
-				<Stack gap="6">
-					<div
+				<div
+					className={css({
+						marginBlockStart: '6',
+						padding: '4',
+						backgroundColor: 'bg.subtle',
+						borderWidth: '1px',
+						borderStyle: 'solid',
+						borderColor: 'border.subtle',
+						borderRadius: 'md',
+					})}
+				>
+					<ol
 						className={css({
-							display: 'flex',
-							alignItems: 'flex-start',
-							flexWrap: 'wrap',
-							gap: '3',
+							margin: '0',
+							padding: '0',
+							listStyle: 'none',
+							display: 'grid',
+							gridTemplateColumns: {
+								base: '1fr',
+								sm: 'repeat(2, minmax(0, 1fr))',
+								lg: `repeat(${stations.length}, minmax(0, 1fr))`,
+							},
+							gap: '4',
 						})}
 					>
-						{stages.map((stage, stageIndex) => (
-							<span
-								key={stage.title}
-								className={css({
-									display: 'inline-flex',
-									alignItems: 'flex-start',
-									gap: '3',
-								})}
-							>
-								{stageIndex > 0 ? (
-									<span aria-hidden="true" className={css(flowArrowClass)}>
-										→
+						{stations.map((station, stationIndex) => {
+							const terminal = station.terminal === true;
+							// `NN — label` titles keep their ordinal on the
+							// tick; the station text prints the label only.
+							const numbered = /^(\d+)\s*—\s*(.+)$/.exec(station.title);
+							const ordinal = terminal
+								? 'END'
+								: (numbered?.[1] ?? String(stationIndex).padStart(2, '0'));
+							const label = terminal ? station.title : (numbered?.[2] ?? station.title);
+							return (
+								<li
+									key={station.title}
+									className={css({
+										minWidth: '0',
+										padding: terminal ? '3' : '0',
+										paddingBlockStart: '3',
+										backgroundColor: terminal ? 'bg.inverse' : undefined,
+										borderRadius: terminal ? 'sm' : undefined,
+										borderBlockStartWidth: terminal ? '0' : '2px',
+										borderBlockStartStyle: 'solid',
+										borderBlockStartColor: 'border.subtle',
+									})}
+								>
+									<span
+										className={css({
+											display: 'block',
+											fontFamily: 'mono',
+											fontSize: 'xs',
+											letterSpacing: '0.1em',
+											color: terminal ? 'text.inverse' : 'text.muted',
+										})}
+									>
+										{ordinal}
 									</span>
-								) : null}
-								<FlowNode title={stage.title} sub={stage.sub} emphasis={stage.emphasis === true} />
-							</span>
-						))}
-					</div>
-					<FlowNoteList branches={notes} />
-				</Stack>
+									<span
+										data-fig-title
+										className={css({
+											display: 'block',
+											marginBlockStart: '1',
+											fontFamily: 'sans',
+											fontSize: 'md',
+											fontWeight: '700',
+											color: terminal ? 'text.inverse' : 'text.default',
+										})}
+									>
+										{label}
+									</span>
+									<span
+										data-fig-sub
+										className={css({
+											display: 'block',
+											marginBlockStart: '1',
+											fontFamily: 'mono',
+											fontSize: 'xs',
+											lineHeight: '1.7',
+											color: terminal ? 'text.inverse' : 'text.muted',
+										})}
+									>
+										{station.sub}
+									</span>
+								</li>
+							);
+						})}
+					</ol>
+				</div>
+				<FlowNoteList branches={notes} />
 			</div>
 		</FilmFramePlate>
 	);
@@ -1487,13 +1579,18 @@ function FlowRiverDiagram({
 }
 
 /**
- * The component-integration chapter's CONTRACT-STACK grammar
- * (Issue #1266 round-7, g05): データ契約 → 表示 → preview → route
- * is a dependency chain, so each stage is a full-width band the
- * next one plugs into, joined by down arrows — a stack you read
- * top to bottom, not a horizontal chain.
+ * The component-integration chapter's SHARED-DATA grammar
+ * (Issue #1266 round-19, g05): the relation this chapter exists to
+ * teach is that ONE record set flows through ONE implementation
+ * into TWO mounts — the contract feeds the component, and the
+ * component drops the SAME data into the Storybook preview and the
+ * thin route unchanged. Round-19 (g05) redraws it as a fork at
+ * page width: contract → component on the top row, then the
+ * component's ↓ feeding a row of consumer plates below — a fan,
+ * not the contract stack's vertical plug chain and not another
+ * horizontal chip run.
  */
-function ContractStackDiagram({
+function SharedDataFlowDiagram({
 	stages,
 	notes,
 	timecodeSeed,
@@ -1504,6 +1601,7 @@ function ContractStackDiagram({
 	timecodeSeed: number;
 	caption?: string;
 }) {
+	const [contract, component, ...mounts] = stages;
 	return (
 		<FilmFramePlate
 			timecodeSeed={timecodeSeed}
@@ -1513,73 +1611,93 @@ function ContractStackDiagram({
 				{caption !== undefined ? (
 					<p className={css({ ...noteMonoSm, margin: '0', marginBlockEnd: '6' })}>{caption}</p>
 				) : null}
-				<Stack gap="4">
-					{stages.map((stage, stageIndex) => (
-						<div key={stage.title}>
-							{stageIndex > 0 ? (
-								<div
-									aria-hidden="true"
-									className={css({
-										display: 'flex',
-										justifyContent: 'center',
-										paddingBlock: '1',
-										color: 'text.muted',
-										fontFamily: 'mono',
-									})}
-								>
-									↓
-								</div>
-							) : null}
+				<Stack gap="6" className={css({ marginBlockStart: '6' })}>
+					{/* The feed: one contract, one implementation. */}
+					<div
+						className={css({
+							display: 'flex',
+							alignItems: 'center',
+							justifyContent: 'center',
+							flexWrap: 'wrap',
+							gap: '3',
+						})}
+					>
+						{contract !== undefined ? <FlowNode title={contract.title} sub={contract.sub} /> : null}
+						{contract !== undefined && component !== undefined ? (
+							<span aria-hidden="true" className={css(flowArrowClass)}>
+								→
+							</span>
+						) : null}
+						{component !== undefined ? (
+							<FlowNode title={component.title} sub={component.sub} emphasis />
+						) : null}
+					</div>
+					{/* The fan: the SAME component drops into every mount. */}
+					{mounts.length > 0 ? (
+						<div
+							className={css({
+								display: 'flex',
+								flexDirection: 'column',
+								alignItems: 'center',
+								gap: '3',
+							})}
+						>
+							<span aria-hidden="true" className={css(flowArrowClass)}>
+								↓
+							</span>
 							<div
 								className={css({
-									display: 'flex',
-									alignItems: 'baseline',
-									flexWrap: 'wrap',
-									gap: '3',
-									padding: '3',
-									paddingInlineStart: '4',
-									borderWidth: '1px',
-									borderStyle: 'solid',
-									borderColor: stage.emphasis === true ? 'border.strong' : 'border.subtle',
-									borderRadius: 'sm',
-									backgroundColor: 'bg.canvas',
+									display: 'grid',
+									gridTemplateColumns: {
+										base: '1fr',
+										lg: `repeat(${mounts.length}, minmax(0, 1fr))`,
+									},
+									gap: '4',
+									width: '100%',
 								})}
 							>
-								<span
-									className={css({
-										fontFamily: 'mono',
-										fontSize: 'xs',
-										letterSpacing: '0.08em',
-										color: 'text.muted',
-										minWidth: '4ch',
-									})}
-								>
-									{String(stageIndex + 1).padStart(2, '0')}
-								</span>
-								<span
-									data-fig-title
-									className={css({
-										fontFamily: 'sans',
-										fontSize: 'md',
-										fontWeight: '700',
-										color: 'text.default',
-									})}
-								>
-									{stage.title}
-								</span>
-								<span
-									data-fig-sub
-									className={css({
-										fontFamily: 'mono',
-										fontSize: 'xs',
-										color: 'text.muted',
-									})}
-								>
-									{stage.sub}
-								</span>
+								{mounts.map((mount) => (
+									<div
+										key={mount.title}
+										className={css({
+											minWidth: '0',
+											padding: '3',
+											borderWidth: '1px',
+											borderStyle: 'solid',
+											borderColor: 'border.subtle',
+											borderRadius: 'sm',
+											backgroundColor: 'bg.canvas',
+										})}
+									>
+										<span
+											data-fig-title
+											className={css({
+												display: 'block',
+												fontFamily: 'sans',
+												fontSize: 'md',
+												fontWeight: '700',
+												color: 'text.default',
+											})}
+										>
+											{mount.title}
+										</span>
+										<span
+											data-fig-sub
+											className={css({
+												display: 'block',
+												marginBlockStart: '1',
+												fontFamily: 'mono',
+												fontSize: 'xs',
+												color: 'text.muted',
+											})}
+										>
+											{mount.sub}
+										</span>
+									</div>
+								))}
 							</div>
 						</div>
-					))}
+					) : null}
 					<FlowNoteList branches={notes} />
 				</Stack>
 			</div>
@@ -1588,13 +1706,20 @@ function ContractStackDiagram({
 }
 
 /**
- * The styling chapter's LADDER grammar (Issue #1266 round-7, g05):
- * palette tokens compile INTO semantic roles INTO primitives INTO
- * pages — a narrowing dependency, so each layer is an open bar
- * indented one step deeper than the one above, no boxes, no chips.
- * The eye reads the narrowing as the compilation direction.
+ * The styling chapter's TOKEN→SCREEN grammar (Issue #1266 round-19,
+ * g05): the relation this chapter exists to teach is a
+ * CORRESPONDENCE — palette tokens compile into semantic roles, the
+ * editorial primitives spend those roles, and the result is a
+ * rendered screen. Round-19 (g05) draws the two registers side by
+ * side at page width: the compile rail on the left (the same four
+ * stages the ladder used to indent), and on the right a specimen
+ * "screen" painted WITH the semantic roles it names — `bg.canvas`
+ * ground, `bg.surface` card, `bg.accent`/`text.inverse` operation
+ * fill, `text.default`/`text.muted` ink, `border.subtle` rules,
+ * `border.focus` ring — so the mapping is demonstrated on the
+ * figure itself, not only described in the ledger below.
  */
-function TokenLadderDiagram({
+function TokenScreenDiagram({
 	stages,
 	notes,
 	timecodeSeed,
@@ -1614,64 +1739,257 @@ function TokenLadderDiagram({
 				{caption !== undefined ? (
 					<p className={css({ ...noteMonoSm, margin: '0', marginBlockEnd: '6' })}>{caption}</p>
 				) : null}
-				<Stack gap="4">
-					{stages.map((stage, stageIndex) => (
-						<div key={stage.title}>
-							{stageIndex > 0 ? (
-								<div
-									aria-hidden="true"
-									className={css({
-										display: 'flex',
-										color: 'text.muted',
-										fontFamily: 'mono',
-										paddingInlineStart: `${(stageIndex - 1) * 4}`,
-									})}
-								>
-									↓
-								</div>
-							) : null}
-							<div
-								className={css({
-									display: 'flex',
-									alignItems: 'baseline',
-									flexWrap: 'wrap',
-									gap: '3',
-									paddingBlock: '2',
-									paddingInlineStart: `${stageIndex * 4}`,
-									borderInlineStartWidth: '3px',
-									borderInlineStartStyle: 'solid',
-									borderInlineStartColor:
-										stage.emphasis === true ? 'border.strong' : 'border.subtle',
-								})}
-							>
-								<span
-									data-fig-title
-									className={css({
-										fontFamily: 'sans',
-										fontSize: 'md',
-										fontWeight: '700',
-										color: 'text.default',
-									})}
-								>
-									{stage.title}
-								</span>
-								<span
-									data-fig-sub
-									className={css({
-										fontFamily: 'mono',
-										fontSize: 'xs',
-										color: 'text.muted',
-									})}
-								>
-									{stage.sub}
-								</span>
-							</div>
-						</div>
-					))}
+				<div
+					className={css({
+						display: 'flex',
+						flexDirection: { base: 'column', lg: 'row' },
+						alignItems: 'stretch',
+						gap: '6',
+						marginBlockStart: '6',
+					})}
+				>
+					{/* The compile rail: token file → role → primitive → surface. */}
+					<div
+						className={css({
+							flex: '0 0 auto',
+							width: { base: '100%', lg: '16rem' },
+							minWidth: '0',
+						})}
+					>
+						<p className={css({ ...noteMonoSm, margin: '0' })}>
+							compile — build 時に role へ解決される
+						</p>
+						<Stack gap="3" className={css({ marginBlockStart: '4' })}>
+							{stages.map((stage, stageIndex) => (
+								<Fragment key={stage.title}>
+									{stageIndex > 0 ? (
+										<div
+											aria-hidden="true"
+											className={css({
+												display: 'flex',
+												justifyContent: 'center',
+												color: 'text.muted',
+												fontFamily: 'mono',
+											})}
+										>
+											↓
+										</div>
+									) : null}
+									<div
+										className={css({
+											padding: '3',
+											paddingInlineStart: '4',
+											borderWidth: '1px',
+											borderStyle: 'solid',
+											borderColor: stage.emphasis === true ? 'border.strong' : 'border.subtle',
+											borderRadius: 'sm',
+											backgroundColor: 'bg.canvas',
+										})}
+									>
+										<span
+											data-fig-title
+											className={css({
+												display: 'block',
+												fontFamily: 'sans',
+												fontSize: 'md',
+												fontWeight: '700',
+												color: 'text.default',
+											})}
+										>
+											{stage.title}
+										</span>
+										<span
+											data-fig-sub
+											className={css({
+												display: 'block',
+												marginBlockStart: '1',
+												fontFamily: 'mono',
+												fontSize: 'xs',
+												color: 'text.muted',
+											})}
+										>
+											{stage.sub}
+										</span>
+									</div>
+								</Fragment>
+							))}
+						</Stack>
+					</div>
+					<div
+						aria-hidden="true"
+						className={css({
+							alignSelf: 'center',
+							fontFamily: 'mono',
+							fontSize: 'xl',
+							color: 'text.muted',
+							display: { base: 'none', lg: 'block' },
+						})}
+					>
+						→
+					</div>
+					{/* The specimen: a mini screen painted with the roles. */}
+					<div className={css({ flex: '1 1 auto', minWidth: '0' })}>
+						<p className={css({ ...noteMonoSm, margin: '0' })}>
+							rendered screen — role が面とインクを塗る
+						</p>
+						<TokenScreenSpecimen />
+					</div>
+				</div>
+				<div className={css({ marginBlockStart: '8' })}>
 					<FlowNoteList branches={notes} />
-				</Stack>
+				</div>
 			</div>
 		</FilmFramePlate>
+	);
+}
+
+/**
+ * The styling specimen — a schematic screen whose every region is
+ * painted with the semantic role it names, so the token→screen
+ * correspondence is literal: the `bg.accent` chip really is the
+ * operation fill, the `border.focus` cell really is the ring a
+ * keyboard user finds. Every caption is the token name itself —
+ * the figure cannot drift from `semantic-tokens.ts` without the
+ * paint and the label disagreeing on screen.
+ */
+function TokenScreenSpecimen() {
+	return (
+		<div
+			className={css({
+				marginBlockStart: '4',
+				display: 'flex',
+				flexDirection: 'column',
+				gap: '4',
+				padding: '5',
+				backgroundColor: 'bg.canvas',
+				borderWidth: '1px',
+				borderStyle: 'solid',
+				borderColor: 'border.subtle',
+				borderRadius: 'md',
+			})}
+		>
+			{/* Chrome strip: the page ground, a surface plate and the
+			    operation fill side by side. */}
+			<div
+				className={css({
+					display: 'flex',
+					flexWrap: 'wrap',
+					alignItems: 'center',
+					justifyContent: 'space-between',
+					gap: '3',
+					paddingBlockEnd: '3',
+					borderBlockEndWidth: '1px',
+					borderBlockEndStyle: 'solid',
+					borderBlockEndColor: 'border.subtle',
+				})}
+			>
+				<span className={css({ fontFamily: 'mono', fontSize: 'xs', color: 'text.muted' })}>
+					bg.canvas — page ground
+				</span>
+				<span
+					className={css({
+						fontFamily: 'mono',
+						fontSize: 'xs',
+						paddingBlock: '1',
+						paddingInline: '2',
+						backgroundColor: 'bg.surface',
+						borderWidth: '1px',
+						borderStyle: 'solid',
+						borderColor: 'border.subtle',
+						borderRadius: 'sm',
+						color: 'text.default',
+					})}
+				>
+					bg.surface · border.subtle — Container
+				</span>
+				<span
+					className={css({
+						fontFamily: 'mono',
+						fontSize: 'xs',
+						paddingBlock: '1',
+						paddingInline: '2',
+						backgroundColor: 'bg.accent',
+						color: 'text.inverse',
+						borderRadius: 'sm',
+					})}
+				>
+					bg.accent · text.inverse — Button
+				</span>
+			</div>
+			{/* The ink pair: default and muted, as real type. */}
+			<div>
+				<p
+					data-fig-title
+					className={css({
+						margin: '0',
+						fontFamily: 'heading',
+						fontSize: 'xl',
+						fontWeight: '700',
+						color: 'text.default',
+					})}
+				>
+					text.default — 見出しと既定インク
+				</p>
+				<p
+					data-fig-sub
+					className={css({
+						margin: '0',
+						marginBlockStart: '1',
+						fontFamily: 'sans',
+						fontSize: 'sm',
+						color: 'text.muted',
+					})}
+				>
+					text.muted — 補足行・出所タグ・quiet meta
+				</p>
+			</div>
+			{/* Raised card and the focus ring, side by side. */}
+			<div
+				className={css({
+					display: 'grid',
+					gridTemplateColumns: { base: '1fr', sm: 'repeat(2, minmax(0, 1fr))' },
+					gap: '3',
+				})}
+			>
+				<div
+					className={css({
+						padding: '3',
+						backgroundColor: 'bg.surface',
+						borderWidth: '1px',
+						borderStyle: 'solid',
+						borderColor: 'border.subtle',
+						borderRadius: 'sm',
+					})}
+				>
+					<span className={css({ fontFamily: 'mono', fontSize: 'xs', color: 'text.muted' })}>
+						bg.surface + border.subtle — raised card
+					</span>
+					<div
+						aria-hidden="true"
+						className={css({
+							marginBlockStart: '2',
+							height: '2',
+							width: '70%',
+							backgroundColor: 'border.subtle',
+							borderRadius: 'full',
+						})}
+					/>
+				</div>
+				<div
+					className={css({
+						padding: '3',
+						borderWidth: '2px',
+						borderStyle: 'solid',
+						borderColor: 'border.focus',
+						borderRadius: 'sm',
+					})}
+				>
+					<span className={css({ fontFamily: 'mono', fontSize: 'xs', color: 'text.default' })}>
+						border.focus — keyboard focus ring
+					</span>
+				</div>
+			</div>
+		</div>
 	);
 }
 

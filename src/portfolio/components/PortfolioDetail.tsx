@@ -563,10 +563,39 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 												</Grid>
 											</div>
 										) : null}
-										<ProseWithScreenRail
-											body={body}
-											media={isMotivation ? motivationMedia : implementationMedia}
-										/>
+										{isMotivation && annotation?.motivationDiagram ? (
+											/* Issue #1266 round-19 (g04) — the
+											   motivation chapter's prose can be a
+											   single sentence, so the before →
+											   decision → after figure the slug
+											   annotation carries sits BESIDE the
+											   prose at the chapter's top: the
+											   cover→implementation transition
+											   keeps a visual beat instead of
+											   sagging into whitespace. */
+											<div className={css({ marginBlock: '8' })}>
+												<Grid template="12" gap="6" columnGap={{ base: '4', lg: '10' }}>
+													<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>
+														{annotation.motivationDiagram}
+													</GridItem>
+													<GridItem
+														span={{ base: 12, lg: 5 }}
+														className={css({ minWidth: '0', alignSelf: 'start' })}
+													>
+														{motivationMedia.length > 0 ? (
+															<ProseWithScreenRail body={body} media={motivationMedia} />
+														) : (
+															<PortfolioMarkdown source={body} />
+														)}
+													</GridItem>
+												</Grid>
+											</div>
+										) : (
+											<ProseWithScreenRail
+												body={body}
+												media={isMotivation ? motivationMedia : implementationMedia}
+											/>
+										)}
 										{/* Issue #1266 round-13 (g04) — the
 										    implementation chapter closes by
 										    pointing INTO the outcome chapter:

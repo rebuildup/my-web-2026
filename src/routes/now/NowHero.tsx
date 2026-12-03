@@ -45,6 +45,15 @@ export interface NowHeroProps {
 	readonly focusTitle: string;
 	readonly focusTitleEn: string;
 	readonly focusDescription: ReactNode;
+	/**
+	 * Issue #1266 round-19 (g04) — the hero's second and third
+	 * registers (進行中の案件 progress board + 直近の更新 ledger),
+	 * composed by the route so every sentence stays in `now.tsx`.
+	 * Rendered inside the same first screen, after the roster, so
+	 * the page's three questions share one view at different
+	 * scales. `undefined` when neither selection produced a record.
+	 */
+	readonly pulse?: ReactNode;
 }
 
 /* The rail eyebrow and the roster's "In focus" label reuse the
@@ -126,6 +135,7 @@ export function NowHero({
 	focusTitle,
 	focusTitleEn,
 	focusDescription,
+	pulse,
 }: NowHeroProps) {
 	const hasFocus = focus.length > 0;
 	return (
@@ -179,6 +189,12 @@ export function NowHero({
 						</PerforationRails>
 					</div>
 				) : null}
+				{/* Round-19 (g04) — the progress board and the recent
+				    ledger close the first screen: text registers,
+				    deliberately smaller than the cover roster above,
+				    so image size and position still carry the
+				    priority order the review asked for. */}
+				{pulse}
 			</Container>
 		</PageSection>
 	);

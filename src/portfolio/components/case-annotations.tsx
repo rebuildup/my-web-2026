@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { css } from '../../../styled-system/css';
+import { css, cx } from '../../../styled-system/css';
 
 /**
  * Case annotations — per-project presentation notes the committed
@@ -23,6 +23,16 @@ export interface CaseAnnotation {
 	 * prose/screen rail, full measure.
 	 */
 	readonly implementationDiagram?: ReactNode;
+	/**
+	 * A figure for the motivation chapter (Issue #1266 round-19,
+	 * g04): the chapter's prose can be a single sentence, so the
+	 * before → decision → after relation the motivation states is
+	 * drawn as a plate beside the prose — the cover→implementation
+	 * transition keeps a visual beat instead of sagging into
+	 * whitespace. Same honesty contract as `implementationDiagram`:
+	 * restate facts the project's own sections own.
+	 */
+	readonly motivationDiagram?: ReactNode;
 	/**
 	 * Caption override for the evidence (成果) screen: where on the
 	 * published screenshot the judgment the section argues actually
@@ -194,9 +204,101 @@ const MY_WEB_2026_IMPLEMENTATION_DIAGRAM = (
 	</div>
 );
 
+/**
+ * my-web-2026 — the MOTIVATION figure (Issue #1266 round-19, g04).
+ *
+ * The chapter's whole argument is one sentence: the site stopped
+ * being "単なる作品一覧" and became a 基盤 that keeps 制作活動 and
+ * 公開ツール managed and published. The figure draws exactly that
+ * before → decision → after relation, and the chip row under it
+ * names what the base actually carries — every label restates the
+ * implementation section's own list (Notion CMS portfolio, Web
+ * tools, external integrations, one Worker deployment), so the
+ * diagram cannot claim a capability the case study does not.
+ */
+const MY_WEB_2026_MOTIVATION_DIAGRAM = (
+	<div
+		className={css({
+			display: 'flex',
+			flexDirection: 'column',
+			gap: '5',
+			padding: '8',
+			borderWidth: '1px',
+			borderStyle: 'solid',
+			borderColor: 'border.subtle',
+			borderRadius: 'md',
+			backgroundColor: 'bg.surface',
+		})}
+	>
+		<div
+			className={css({
+				display: 'flex',
+				alignItems: 'center',
+				flexWrap: 'wrap',
+				gap: '3',
+			})}
+		>
+			<span className={annotationNodeClass}>
+				<span className={annotationTitleClass}>my-web-2025</span>
+				<span className={annotationSubClass}>作品一覧 — portfolio だけの個人サイト</span>
+			</span>
+			<span aria-hidden="true" className={annotationArrowClass}>
+				→
+			</span>
+			<span className={annotationNodeClass}>
+				<span className={annotationTitleClass}>基盤への刷新</span>
+				<span className={annotationSubClass}>
+					制作活動と公開ツールを継続的に管理・発信できる土台へ
+				</span>
+			</span>
+			<span aria-hidden="true" className={annotationArrowClass}>
+				→
+			</span>
+			<span className={annotationNodeClass}>
+				<span className={annotationTitleClass}>my-web-2026</span>
+				<span className={annotationSubClass}>1 つの Web platform — モジュラーモノリス</span>
+			</span>
+		</div>
+		<div
+			className={css({
+				display: 'flex',
+				flexWrap: 'wrap',
+				gap: '3',
+				paddingInlineStart: '4',
+			})}
+		>
+			{[
+				'Notion CMS — portfolio 公開',
+				'Web ツール',
+				'外部サービス連携',
+				'単一 Worker deployment',
+			].map((label) => (
+				<span
+					key={label}
+					className={cx(
+						annotationSubClass,
+						css({
+							paddingBlock: '1',
+							paddingInline: '2',
+							borderWidth: '1px',
+							borderStyle: 'solid',
+							borderColor: 'border.subtle',
+							borderRadius: 'sm',
+							backgroundColor: 'bg.canvas',
+						}),
+					)}
+				>
+					{label}
+				</span>
+			))}
+		</div>
+	</div>
+);
+
 const CASE_ANNOTATIONS: Readonly<Record<string, CaseAnnotation>> = {
 	'my-web-2026': {
 		implementationDiagram: MY_WEB_2026_IMPLEMENTATION_DIAGRAM,
+		motivationDiagram: MY_WEB_2026_MOTIVATION_DIAGRAM,
 		// The evidence screen is the published portfolio index. The
 		// judgment — public pages and the external HTTP boundary are
 		// two lanes of ONE Worker — is visible as: the screen's

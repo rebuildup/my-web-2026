@@ -15,6 +15,8 @@ import { CurrentProjects, currentProjectsSummary } from '../home/current/Current
 import { formatRelativeDay } from '../home/current/derive';
 import type { CurrentProjectRecord } from '../home/current/types';
 import { NowHero } from './now/NowHero';
+import { NowProgressBoard, NowRecentLedger } from './now/NowPulse';
+import { selectNowProgress, selectNowRecent } from './now/focus';
 import { getNowRouteData } from './now/load';
 
 /**
@@ -192,6 +194,43 @@ function NowRoute() {
 	const named = projects.filter((record) => !isGithubObserved(record));
 	const observed = projects.filter(isGithubObserved);
 	const observedHead = observedChapterHead(observed, today);
+	/* Issue #1266 design-fix round 19 (g04) — the first screen now
+	   carries all three readings the review named: the 主軸 roster
+	   keeps the covers (largest image, top position), the
+	   owner-picked 進行中の案件 sits beside it as a comparable
+	   progress board, and the 直近の更新 closes the view as a
+	   chronological ledger. Both selections derive from the same
+	   published records — no new data obligation. */
+	const progressItems = selectNowProgress(projects);
+	const recentItems = selectNowRecent(projects);
+	const pulse =
+		progressItems.length > 0 || recentItems.length > 0 ? (
+			<div
+				className={css({
+					display: 'grid',
+					gridTemplateColumns: { base: '1fr', lg: 'repeat(2, minmax(0, 1fr))' },
+					gap: '10',
+					marginBlockStart: '12',
+				})}
+			>
+				<NowProgressBoard
+					id="now-progress-heading"
+					items={progressItems}
+					today={today}
+					title="進行中の案件"
+					titleEn="In progress"
+					description="オーナーが「主軸」「並行」「副次」と記録した、継続中の案件です。期間・直近の活動量・最終更新を同じ列に揃えて、案件ごとの進行状況を比較できます。"
+				/>
+				<NowRecentLedger
+					id="now-recent-heading"
+					items={recentItems}
+					today={today}
+					title="直近の更新"
+					titleEn="Recent updates"
+					description="公開されている全記録の最終更新を新しい順に並べた一覧です。GitHub 観測分も含み、活動量は計測窓つきで示します。"
+				/>
+			</div>
+		) : undefined;
 	return (
 		<>
 			<PublicNav />
@@ -225,6 +264,7 @@ function NowRoute() {
 				focusTitle="いまの焦点"
 				focusTitleEn="In focus"
 				focusDescription="オーナーが重点度「主軸」「並行」と記録したプロジェクトです。case study が公開されているものは表紙を証拠として添え、ないものは文字だけで置きます。"
+				pulse={pulse}
 			/>
 			<main id="main">
 				{/* Issue #1266 design expansion — the page reads as a

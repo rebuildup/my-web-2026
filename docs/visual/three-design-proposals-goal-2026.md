@@ -438,3 +438,13 @@ round-17 批評（07:31–07:36 JST）。**J 2/5 PASS（g02/g05）、K 2/5 PASS�
 - **K**: 残 THIN 4 — contact（9回目: GitHub URL は主役だが前後の文章列が紙面を支配 — 冒頭で連絡先+送信前確認を一まとまりに）、links（索引↔本文の同一記号・番号配置 + DEFECT: グループ索引の件数「3 件」が数字と「件」に分かれて縦折返し）、now（焦点+進行段階を近接させ冒頭一まとまりに・下段は更新の新しさで行の強弱）、portfolio+dotfiles（r16/17 の url=null フィルタ後も灰色大判枠が残存 — exhibit 経路の別コンポーネント疑い、DOM 実調査を指示）。
 - 証跡: design-round-17 archive・push（J `39a816ff` / K `3e2ed78c`）。audit-r17 全緑。
 - round-18 修正 subagent 2件起動（J=3ページ、K=4ページ + placeholder DOM 追跡指示）。
+
+### 13.21 design-quality round 18 修正・再批評（2026-12-04 08:10 JST）
+
+round-18 修正 subagent 完了・push 済み。
+
+- **J** `46d5880a`+`b7fc962f`: activity hero を LeadWork 全幅主役化+archive featured row、index 中盤を CUE 04 Intermission 挿入枠に隔離+サイト状態を概要先読み strip 化、portfolio-detail の実装図/注記を章頭並置+成果 frame を 4/1 中央 crop（ナビ/同意バナーを crop 外へ — ピクセル解析で帯域を特定）。
+- **K** `8478065b`+`f0e568d7`: contact の GitHub URL を 40px 主役化+添付案内を 3 列チェック rail に、links の件数 nowrap+見出し 3xl 化、now に FocusStageIndex rail+鮮度別行密度、portfolio の **根本原因を特定・修正** — ArchiveSplit の `splitWidth` が不正な Panda sizes token（`26rem`/`16rem` → `max-w` CSS 未生成で plate が 960px 全幅化）し lazy 画像未描画と重なり巨大灰色枠に。token を `24rem`/`20rem` に修正し exhibit figure を eager 化。
+- **計測基盤の修正**: `.tmp/capture-fullpage-v2.mjs` に lazy→eager 強制 + `img.decode()` 待機を追加（fullPage screenshot が lazy 画像の decode と競合して灰色 placeholder を撮っていた問題への決定的対策）。
+- audit-r18: axe は baseline `tools-color-palette` iframe color-contrast のみ、geometry overflowX=0 全緑。
+- round-18 codex 批評（10 シート）実行中 → `reviews-design-r18/`。

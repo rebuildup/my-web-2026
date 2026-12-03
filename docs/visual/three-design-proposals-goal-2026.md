@@ -411,3 +411,12 @@ round-14 批評（05:33–05:38 JST、J/K の 10 シート）。**J 4/5 PASS、K
 - 途中の機械検査で K /portfolio に axe link-name×3 + label-content-name-mismatch×14 を検出 → `d13e8a33` で修正（メディアリンクに caption 含有の aria-label）、audit-r14 再実行で全緑。
 - 証跡: design-round-14 archive・push（J `7ed86011` / K `b5df3eed`）。
 - round-15 修正 subagent 2件起動（J=now+detail 欠陥、K=3ページ）。
+
+### 13.18 design-quality round 15 結果・round-16 修正（2026-12-04 06:25 JST）
+
+round-15 批評（06:10–06:15 JST、J/K の 10 シート）。**J 3/5 PASS、K 2/5 PASS**。レビュアーが毎ラウンド異なるページを掘る反復が続く（PASS↔FIX の振動あり）が、指摘は各ページの具体的構図要求に収束。
+
+- **J**: PASS = g02/g03/g04。残 THIN 2 — activity（r8 STRONG→THIN: 冒頭=代表作1点を主役・観測数/repo一覧は補助・時系列は年月区切り+代表項目に強弱）、stack（r14 PASS→THIN: 冒頭2経路を全編の構成に・章別主役図版の再要求・図の流れだけで全体像）。
+- **K**: PASS = g01/g05（stack/tools が PASS 回復）。残 THIN 4 — contact（7回目: 添付案内と掲載記録が「同じ調子の文章ブロック」— 入口/準備/参照を配置と余白で区別）、links（外部3群の差別化構成・列揃え維持・スクロール中の群識別）、now（冒頭見開きで「いま何に取り組んでいるか」・GitHub記録は密度を上げ従属化）、portfolio+detail（灰色 placeholder 枠の欠陥: url=null 作品に exhibit figure を mount している + 大型図版は代表作に絞る + detail の図版役割分化）。
+- 証跡: design-round-15 archive・push（J `5b395c27` / K `ea678978`）。audit-r15 全緑。
+- round-16 修正 subagent 2件起動（J=2ページ、K=4ページ）。

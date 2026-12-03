@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { SectionSpy } from '../../editorial/nav';
 import { Badge } from '../../editorial/primitives/Badge';
@@ -296,6 +297,143 @@ export function StackPage({ data }: { data: StackPageData }) {
 	);
 }
 
+/* ------------------------------------------------------------------ */
+/* Relation maps — the section diagrams (Issue #1266 design-fix,      */
+/* round-2 review). Each map is an SVG drawn on `lg` and up; below    */
+/* that the item rows below carry the same facts without a shrunken  */
+/* map. Node names mirror the section's own item names; edges are     */
+/* the items' `responsibility` claims drawn as wiring.                */
+/* ------------------------------------------------------------------ */
+
+const STACK_MAP_FRAME_CLASS = css({
+	display: { base: 'none', lg: 'block' },
+	marginBlock: '8',
+	padding: '6',
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.subtle',
+	borderRadius: 'sm',
+	backgroundColor: 'workshop.paper',
+	backgroundImage: workshopTextures.graph,
+	backgroundSize: '120px 120px',
+});
+
+const STACK_MAP_INK = 'var(--colors-text-default, #2b2620)';
+const STACK_MAP_MUTED = 'var(--colors-text-muted, #6f675c)';
+const STACK_MAP_PAPER = 'var(--colors-workshop-paper, #f4edda)';
+const STACK_MAP_EDGE = 'var(--colors-border-subtle, #d9cfb8)';
+
+function StackRelationMapFrame({
+	testId,
+	ariaLabel,
+	viewBox,
+	markerId,
+	children,
+}: {
+	testId: string;
+	ariaLabel: string;
+	viewBox: string;
+	markerId: string;
+	children: ReactNode;
+}) {
+	return (
+		<div data-testid={testId} className={STACK_MAP_FRAME_CLASS}>
+			<svg
+				viewBox={viewBox}
+				role="img"
+				aria-label={ariaLabel}
+				className={css({ display: 'block', width: '100%', height: 'auto' })}
+			>
+				<defs>
+					<marker id={markerId} markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+						<path d="M0,0 L8,4 L0,8 z" fill={STACK_MAP_MUTED} />
+					</marker>
+				</defs>
+				{children}
+			</svg>
+		</div>
+	);
+}
+
+/**
+ * Estimated rendered width of a map label — CJK glyphs are ~1em,
+ * latin/digits ~0.55em at the map's sizes. Used ONLY to decide
+ * whether `textLength` compression is needed: forcing it on a
+ * short label would stretch it across the whole node.
+ */
+function stackMapTextWidth(text: string, fontSize: number): number {
+	let width = 0;
+	for (const ch of text) {
+		width += (ch.codePointAt(0) ?? 0) > 0x2e7f ? fontSize : fontSize * 0.55;
+	}
+	return width;
+}
+
+function stackMapFit(text: string, available: number, fontSize: number) {
+	return stackMapTextWidth(text, fontSize) > available
+		? { textLength: available, lengthAdjust: 'spacingAndGlyphs' as const }
+		: {};
+}
+
+function stackMapNode(x: number, y: number, w: number, title: string, sub: string) {
+	return (
+		<g key={title}>
+			<rect
+				x={x}
+				y={y}
+				width={w}
+				height={56}
+				rx={4}
+				fill={STACK_MAP_PAPER}
+				stroke={STACK_MAP_EDGE}
+				strokeWidth={1.5}
+			/>
+			{/* `textLength` compresses an over-long label into the
+			    node's measure instead of spilling across the wire —
+			    `validate:integration` is wider than the 140px node.
+			    Short labels keep their natural spacing. */}
+			<text
+				x={x + 12}
+				y={y + 24}
+				fontSize={13}
+				fontWeight={700}
+				fill={STACK_MAP_INK}
+				{...stackMapFit(title, w - 24, 13)}
+			>
+				{title}
+			</text>
+			<text
+				x={x + 12}
+				y={y + 42}
+				fontSize={10.5}
+				fill={STACK_MAP_MUTED}
+				{...stackMapFit(sub, w - 24, 10.5)}
+			>
+				{sub}
+			</text>
+		</g>
+	);
+}
+
+function stackMapWire(d: string, label: string, lx: number, ly: number, markerId: string) {
+	return (
+		<g key={d}>
+			<path
+				d={d}
+				fill="none"
+				stroke={STACK_MAP_MUTED}
+				strokeWidth={1.25}
+				markerEnd={`url(#${markerId})`}
+			/>
+			{label !== '' ? (
+				<text x={lx} y={ly} fontSize={10} fill={STACK_MAP_MUTED} textAnchor="middle">
+					{label}
+				</text>
+			) : null}
+		</g>
+	);
+}
+
 /**
  * RuntimeRelationMap — the runtime section's one-glance system map
  * (Issue #1266 design-fix). The hero atlas lists every item; this
@@ -307,83 +445,98 @@ export function StackPage({ data }: { data: StackPageData }) {
  * the section's own `responsibility` claims drawn as wiring.
  */
 function RuntimeRelationMap() {
-	const ink = 'var(--colors-text-default, #2b2620)';
-	const muted = 'var(--colors-text-muted, #6f675c)';
-	const paper = 'var(--colors-workshop-paper, #f4edda)';
-	const edge = 'var(--colors-border-subtle, #d9cfb8)';
-	const node = (x: number, y: number, w: number, title: string, sub: string) => (
-		<g key={title}>
-			<rect x={x} y={y} width={w} height={56} rx={4} fill={paper} stroke={edge} strokeWidth={1.5} />
-			<text x={x + 12} y={y + 24} fontSize={13} fontWeight={700} fill={ink}>
-				{title}
-			</text>
-			<text x={x + 12} y={y + 42} fontSize={10.5} fill={muted}>
-				{sub}
-			</text>
-		</g>
-	);
-	const wire = (d: string, label: string, lx: number, ly: number) => (
-		<g key={label}>
-			<path d={d} fill="none" stroke={muted} strokeWidth={1.25} markerEnd="url(#stack-map-arrow)" />
-			<text x={lx} y={ly} fontSize={10} fill={muted} textAnchor="middle">
-				{label}
-			</text>
-		</g>
-	);
 	return (
-		<div
-			data-testid="stack-runtime-map"
-			className={css({
-				display: { base: 'none', lg: 'block' },
-				marginBlock: '8',
-				padding: '6',
-				borderWidth: '1px',
-				borderStyle: 'solid',
-				borderColor: 'border.subtle',
-				borderRadius: 'sm',
-				backgroundColor: 'workshop.paper',
-				backgroundImage: workshopTextures.graph,
-				backgroundSize: '120px 120px',
-			})}
+		<StackRelationMapFrame
+			testId="stack-runtime-map"
+			ariaLabel="Runtime system map: one Cloudflare Worker hosts TanStack Start and the Hono boundary; React renders the UI; TypeScript types the source; Vite builds the bundles. D1, R2 and Static Assets are Worker bindings."
+			viewBox="0 0 760 330"
+			markerId="stack-map-arrow"
 		>
-			<svg
-				viewBox="0 0 760 330"
-				role="img"
-				aria-label="Runtime system map: one Cloudflare Worker hosts TanStack Start and the Hono boundary; React renders the UI; TypeScript types the source; Vite builds the bundles. D1, R2 and Static Assets are Worker bindings."
-				className={css({ display: 'block', width: '100%', height: 'auto' })}
-			>
-				<defs>
-					<marker
-						id="stack-map-arrow"
-						markerWidth="8"
-						markerHeight="8"
-						refX="7"
-						refY="4"
-						orient="auto"
-					>
-						<path d="M0,0 L8,4 L0,8 z" fill={muted} />
-					</marker>
-				</defs>
-				{/* top row — the serving chain */}
-				{node(30, 30, 190, 'Cloudflare Workers', 'single Worker runtime')}
-				{node(310, 30, 200, 'TanStack Start', 'routing · SSR · server fns')}
-				{node(610, 30, 140, 'React', 'UI runtime')}
-				{/* bottom row — boundary, language, build */}
-				{node(30, 200, 190, 'Hono', '/api · webhooks boundary')}
-				{node(310, 200, 200, 'TypeScript', 'src/** · scripts/**')}
-				{node(610, 200, 140, 'Vite', 'client · SSR · Worker bundles')}
-				{/* edges */}
-				{wire('M220,58 L310,58', 'hosts', 265, 50)}
-				{wire('M510,58 L610,58', 'renders', 560, 50)}
-				{wire('M125,86 L125,200', 'path dispatch', 135, 150)}
-				{wire('M410,200 L410,86', 'types', 420, 150)}
-				{wire('M680,256 L680,300 L100,300 L100,86', 'builds', 390, 316)}
-				{/* bindings caption under the Worker */}
-				<text x={30} y={292} fontSize={10} fill={muted}>
-					bindings: D1 · R2 · Static Assets
-				</text>
-			</svg>
-		</div>
+			{/* top row — the serving chain */}
+			{stackMapNode(30, 30, 190, 'Cloudflare Workers', 'single Worker runtime')}
+			{stackMapNode(310, 30, 200, 'TanStack Start', 'routing · SSR · server fns')}
+			{stackMapNode(610, 30, 140, 'React', 'UI runtime')}
+			{/* bottom row — boundary, language, build */}
+			{stackMapNode(30, 200, 190, 'Hono', '/api · webhooks boundary')}
+			{stackMapNode(310, 200, 200, 'TypeScript', 'src/** · scripts/**')}
+			{stackMapNode(610, 200, 140, 'Vite', 'client · SSR · Worker bundles')}
+			{/* edges */}
+			{stackMapWire('M220,58 L310,58', 'hosts', 265, 50, 'stack-map-arrow')}
+			{stackMapWire('M510,58 L610,58', 'renders', 560, 50, 'stack-map-arrow')}
+			{stackMapWire('M125,86 L125,200', 'path dispatch', 135, 150, 'stack-map-arrow')}
+			{stackMapWire('M410,200 L410,86', 'types', 420, 150, 'stack-map-arrow')}
+			{stackMapWire('M680,256 L680,300 L100,300 L100,86', 'builds', 390, 316, 'stack-map-arrow')}
+			{/* bindings caption under the Worker */}
+			<text x={30} y={292} fontSize={10} fill={STACK_MAP_MUTED}>
+				bindings: D1 · R2 · Static Assets
+			</text>
+		</StackRelationMapFrame>
+	);
+}
+
+/**
+ * DeliveryFlowMap — the delivery section's process diagram
+ * (Issue #1266 round-2 review): a change travels 変更 → 検証 →
+ * 本番 as an ordered flow, so the gates read as a PIPELINE the
+ * change passes through, not six more rows of the same list.
+ * Node names mirror `STACK_SECTIONS[delivery]` item names; the
+ * trailing caption carries the two facts the linear flow cannot
+ * draw — Actions is verification-only and Infisical owns the
+ * secret SoT.
+ */
+function DeliveryFlowMap() {
+	return (
+		<StackRelationMapFrame
+			testId="stack-delivery-map"
+			ariaLabel="Delivery flow: a change passes validate:fast on every change, then validate:integration and validate:release on the release path, owner approval for merge tag and release, and Cloudflare Workers Builds deploys to production on push to main. GitHub Actions is verification-only; Infisical is the secret source of truth."
+			viewBox="0 0 940 210"
+			markerId="stack-delivery-arrow"
+		>
+			{stackMapNode(25, 50, 140, '変更', 'ticket PR · push')}
+			{stackMapNode(175, 50, 140, 'validate:fast', '全変更 · offline gate')}
+			{stackMapNode(325, 50, 140, 'validate:integration', 'release candidate')}
+			{stackMapNode(475, 50, 140, 'validate:release', 'merge 前最終 + typegen')}
+			{stackMapNode(625, 50, 140, 'owner 承認', 'merge · tag · Release')}
+			{stackMapNode(775, 50, 140, 'Workers Builds', 'main push → deploy')}
+			{stackMapWire('M165,78 L175,78', '', 170, 70, 'stack-delivery-arrow')}
+			{stackMapWire('M315,78 L325,78', '', 320, 70, 'stack-delivery-arrow')}
+			{stackMapWire('M465,78 L475,78', '', 470, 70, 'stack-delivery-arrow')}
+			{stackMapWire('M615,78 L625,78', '', 620, 70, 'stack-delivery-arrow')}
+			{stackMapWire('M765,78 L775,78', '', 770, 70, 'stack-delivery-arrow')}
+			<text x={470} y={160} fontSize={10.5} fill={STACK_MAP_MUTED} textAnchor="middle">
+				本番 deploy は Workers Builds のみ — GitHub Actions は検証専用 / secrets の SoT は Infisical
+			</text>
+		</StackRelationMapFrame>
+	);
+}
+
+/**
+ * ComponentRelationMap — the component-integration section's
+ * one-sheet relation map (Issue #1266 round-2 review): the four
+ * stages of the CurrentProjects example — データ契約 → 表示 →
+ * プレビュー / ルート — drawn as one wiring diagram instead of
+ * four more rows. The two bottom nodes BOTH mount the same
+ * component, which is the section's actual claim.
+ */
+function ComponentRelationMap() {
+	return (
+		<StackRelationMapFrame
+			testId="stack-component-map"
+			ariaLabel="Component integration map: the data contract in home/current/types.ts feeds the CurrentProjects display component, which the Storybook preview and the thin route adapter both mount — one implementation, no duplicated preview."
+			viewBox="0 0 760 300"
+			markerId="stack-component-arrow"
+		>
+			{stackMapNode(60, 40, 200, 'types.ts', 'CurrentProjectRecord')}
+			{stackMapNode(360, 40, 220, 'CurrentProjects.tsx', '表示 component')}
+			{stackMapNode(60, 190, 240, 'CurrentProjects.stories', 'Storybook preview')}
+			{stackMapNode(380, 190, 240, 'routes/index.tsx', 'thin route adapter')}
+			{stackMapWire('M260,68 L360,68', '同一 contract', 310, 60, 'stack-component-arrow')}
+			{stackMapWire('M470,96 C470,150 180,150 180,190', 'mount', 325, 150, 'stack-component-arrow')}
+			{stackMapWire('M560,96 C560,150 500,150 500,190', 'mount', 545, 150, 'stack-component-arrow')}
+			<text x={380} y={278} fontSize={10.5} fill={STACK_MAP_MUTED} textAnchor="middle">
+				preview と route は同じ component を mount する — 表示実装の複製は存在しない
+			</text>
+		</StackRelationMapFrame>
 	);
 }
 
@@ -413,10 +566,14 @@ function StackSectionBlock({
 				description={section.description}
 				variant="default"
 			/>
-			{/* Issue #1266 design-fix — the runtime section opens with
-			    its system map: the hero atlas lists the parts, this
-			    diagram shows how they relate before the item rows. */}
+			{/* Issue #1266 design-fix + round-2 review — the sections
+			    whose reading IS a relation open with their diagram:
+			    the runtime system map, the delivery process flow and
+			    the component-integration wiring, before the item rows
+			    that carry the detail and the evidence links. */}
 			{section.id === 'runtime' ? <RuntimeRelationMap /> : null}
+			{section.id === 'delivery' ? <DeliveryFlowMap /> : null}
+			{section.id === 'component-integration' ? <ComponentRelationMap /> : null}
 			{/* Issue #1266 (Proposal L) — each section's items rack on
 			    the pegboard: the tool wall the atlas points at, one
 			    panel per section so the alternating page tones keep
@@ -556,6 +713,7 @@ function StackItemRow({ item }: { item: StackItemView }) {
 												label={sample.label}
 												code={sample.code}
 												language={sample.language}
+												wrap
 											/>
 											{sample.note !== undefined ? (
 												<p className={css(noteSansXsBody)}>{sample.note}</p>
@@ -573,7 +731,12 @@ function StackItemRow({ item }: { item: StackItemView }) {
 						>
 							{item.samples.map((sample) => (
 								<Stack key={sample.label} gap="2" className={css({ minWidth: '0' })}>
-									<CodeBlock label={sample.label} code={sample.code} language={sample.language} />
+									<CodeBlock
+										label={sample.label}
+										code={sample.code}
+										language={sample.language}
+										wrap
+									/>
 									{sample.note !== undefined ? (
 										<p className={css(noteSansXsBody)}>{sample.note}</p>
 									) : null}

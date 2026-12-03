@@ -426,6 +426,15 @@ export interface CodeBlockProps {
 	 */
 	language?: string;
 	compact?: boolean;
+	/**
+	 * Issue #1266 round-2 design review — render the code WRAPPED
+	 * (`pre-wrap` + `overflow-wrap: anywhere`) instead of relying on
+	 * the scroll box alone. The scroll contract stays (the region is
+	 * still keyboard-focusable), but lines that would otherwise be
+	 * cut at the frame's right edge — the stack page's compressed
+	 * proposal sample — become fully readable without a pointer.
+	 */
+	wrap?: boolean;
 }
 
 /**
@@ -443,7 +452,13 @@ export interface CodeBlockProps {
  * A focusable, named box is what lets a reader reach the overflow:
  * without it the block can only be scrolled with a pointer.
  */
-export function CodeBlock({ label, code, language, compact = false }: CodeBlockProps) {
+export function CodeBlock({
+	label,
+	code,
+	language,
+	compact = false,
+	wrap = false,
+}: CodeBlockProps) {
 	const labelId = useId();
 
 	return (
@@ -469,8 +484,9 @@ export function CodeBlock({ label, code, language, compact = false }: CodeBlockP
 						margin: '0',
 						fontFamily: 'mono',
 						fontSize: compact ? 'xs' : 'sm',
-						width: 'max-content',
+						width: wrap ? '100%' : 'max-content',
 						minWidth: '100%',
+						...(wrap ? { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } : {}),
 					})}
 				>
 					<code>{code}</code>

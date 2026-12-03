@@ -365,3 +365,12 @@ round-9 批評（01:29–01:36 JST、J/K の 10 シート）。**J g04 PASS、K 
 - **K**: 残 THIN 3 — contact（連絡カードの幅不足・GitHub URL が4行折返し欠陥・注記/依頼案内をカード近傍へ）、links（索引↔本文の番号/見出し/余白対応・スクロール中の分類識別）、portfolio（アーカイブの分野見出し+代表図版の集約・途中代表作の重複整理 + 欠陥: ty-plus カバーが上端帯のみで灰色空欄）。
 - 証跡: design-round-9 を archive・push（J `a4e6a5de` / K `a0bab9f8`）。audit-r9 JSON も各 worktree に commit・push 済み（axe baseline のみ・geometry 全 0）。
 - round-10 修正 subagent 2件（J/K）起動。L は round-8 で全 PASS 確定済み。
+
+### 13.13 design-quality round 10 結果・round-11 修正（2026-12-04 02:35 JST）
+
+round-10 批評（02:21–02:27 JST、J/K の 10 シート）。**K が 3/5 シート PASS**（g03 links・g04 portfolio・g05 stack/tools）。J は全 FIX だが指摘がさらに局所化。
+
+- **K**: 残 THIN 2 — about（Skills の作品画像を冒頭直後の主要見せ場に・経歴は日付軸・作品/技術/経歴をレイアウトで区別）、contact（GitHub 連絡先と「何を添えるか」を冒頭の同一まとまりに・掲載記録は下段補足へ）。STRONG: index/keyboard/activity/design-system/dotfiles/portfolio-detail/tools/links/portfolio/stack。
+- **J**: 残 THIN 5 — about（代表作を一度だけ大きく+隣に短い注釈・技術一覧は後段参照 + 欠陥: Skills のタイムコードが TanStack Start 見出しに重なり）、contact（黒パネル内で GitHub 最強要素+相談内容直下・下段は確認結果と根拠の一行対応記録）、links（カテゴリ名+件数を行に近接・「ゲーム・その他」の見出しと3件リストの一体化）、portfolio-detail（実装=図+注釈・成果=公開ページの該当箇所拡大+注釈・全景反復の解消）、stack（実行基盤=Worker 分岐図・配信=検証→ビルド→配信の一枚シーケンス・経路帯反復の整理）。
+- 証跡: design-round-10 archive・push（J `9294d3a0` / K `fb4239d0`）。audit-r10 全緑（baseline iframe のみ）。
+- round-11 修正 subagent 2件（J/K）起動。L は round-8 全 PASS 確定済み。

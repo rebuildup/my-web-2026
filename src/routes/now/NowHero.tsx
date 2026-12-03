@@ -10,7 +10,7 @@ import {
 	noteMonoSm,
 	pageTitleFlush,
 } from '../../editorial/primitives/shared-styles';
-import { NowFocusGrid } from './NowFocus';
+import { FocusStageIndex, NowFocusGrid } from './NowFocus';
 import type { NowFocusItem } from './focus';
 
 /**
@@ -166,6 +166,13 @@ export function NowHero({
 									{focusTitle} <span className={focusTitleEnClassName}>{focusTitleEn}</span>
 								</h2>
 								<p className={focusDescriptionClassName}>{focusDescription}</p>
+								{/* Round-18 review (Issue #1266, g04):
+								    「いまの焦点」 and 進行段階 are ONE
+								    opening unit — the stage rail sits
+								    directly under the heading, before the
+								    roster, so the first view answers
+								    "what" and "how far" in one sightline. */}
+								<FocusStageIndex items={focus} today={today} />
 								<div className={rosterClassName}>
 									<NowFocusGrid items={focus} today={today} />
 								</div>

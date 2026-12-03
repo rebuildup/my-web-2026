@@ -190,8 +190,8 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 				{empty ? null : (
 					<div
 						className={css({
-							marginBlockStart: '8',
-							paddingBlockStart: '5',
+							marginBlockStart: '6',
+							paddingBlockStart: '4',
 							borderBlockStartWidth: '1px',
 							borderBlockStartStyle: 'solid',
 							borderBlockStartColor: 'border.subtle',
@@ -201,21 +201,29 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 							className={css({
 								...noteMonoSm,
 								margin: '0',
-								marginBlockEnd: '4',
+								marginBlockEnd: '3',
 								letterSpacing: '0.08em',
 								textTransform: 'uppercase',
 							})}
 						>
-							書き添えるもの — WHAT TO WRITE
+							書き添えるもの — WHAT TO WRITE / 送る前のチェック
 						</p>
+						{/* Round-18 review (Issue #1266, g02 — ninth
+						    round): the attach guidance is a compact
+						    CHECKLIST RAIL in the link's own sightline —
+						    three short items on one row at `lg`, each
+						    a single `0n — title · note` line — not a
+						    column of dashed prose fields the reader
+						    must reassemble. */}
 						<ul
 							className={css({
 								margin: '0',
 								padding: '0',
 								listStyle: 'none',
 								display: 'grid',
+								gridTemplateColumns: { base: '1fr', lg: 'repeat(3, minmax(0, 1fr))' },
 								gap: '3',
-								maxWidth: '44rem',
+								maxWidth: '64rem',
 							})}
 						>
 							<AttachField
@@ -372,18 +380,20 @@ function AttachField({
 	return (
 		<li
 			className={css({
-				paddingBlock: '3',
-				borderBlockEndWidth: '1px',
-				borderBlockEndStyle: 'dashed',
-				borderBlockEndColor: 'border.subtle',
-				'&:last-child': { borderBlockEndWidth: '0' },
+				// Round-18 review (Issue #1266, g02): one checklist
+				// cell — the ordinal and the situation on the first
+				// line, what to attach beneath it at caption scale.
+				// No dashed rule, no boxed field label: the rail
+				// reads as three boxes to tick, not a form.
+				minWidth: '0',
 			})}
 		>
-			<div
+			<p
 				className={css({
+					margin: '0',
 					display: 'flex',
 					alignItems: 'baseline',
-					gap: '3',
+					gap: '2',
 					flexWrap: 'wrap',
 				})}
 			>
@@ -401,24 +411,14 @@ function AttachField({
 				>
 					{title}
 				</span>
-				<span
-					className={css({
-						...noteMonoSm,
-						marginInlineStart: 'auto',
-						letterSpacing: '0.08em',
-						textTransform: 'uppercase',
-					})}
-				>
-					ATTACH
-				</span>
-			</div>
+			</p>
 			<p
 				className={css({
 					margin: '0',
 					marginBlockStart: '1',
-					marginInlineStart: { base: '0', sm: '6' },
+					marginInlineStart: '5',
 					fontFamily: 'sans',
-					fontSize: 'sm',
+					fontSize: 'xs',
 					lineHeight: '1.6',
 					color: 'text.muted',
 					textWrap: 'pretty',
@@ -543,7 +543,13 @@ function SlipRow({ channel, primary }: { channel: PublicContactChannel; primary:
 						// it must (Issue #300).
 						flexWrap: primary ? 'nowrap' : 'wrap',
 						fontFamily: 'sans',
-						fontSize: primary ? { base: 'xl', md: '2xl' } : 'md',
+						// Round-18 review (Issue #1266, g02 — ninth
+						// round): the route IS the page's protagonist —
+						// the primary link takes the `3xl` step so
+						// 「どこへ連絡するか」 is the first and
+						// largest thing fixated, ahead of every
+						// checklist and record below it.
+						fontSize: primary ? { base: '2xl', md: '3xl' } : 'md',
 						fontWeight: primary ? '700' : '600',
 						lineHeight: '1.35',
 						color: 'text.accent',

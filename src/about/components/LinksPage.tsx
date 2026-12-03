@@ -278,10 +278,11 @@ function SiteEntrances({ group, index }: { group: AboutLinkGroup; index: number 
 						className={css({
 							margin: '0',
 							fontFamily: 'heading',
-							// Round-12 review (Issue #1266): the entrance sheet
-							// is group 01 of the same directory — its heading
-							// takes the same `2xl` step the ledger groups do.
-							fontSize: '2xl',
+							// Round-18 review (Issue #1266, g03): the
+							// entrance sheet is group 01 of the same
+							// directory — its heading takes the same
+							// `3xl` step the ledger groups now do.
+							fontSize: '3xl',
 							fontWeight: '700',
 							lineHeight: '1.3',
 							color: 'text.default',
@@ -293,7 +294,7 @@ function SiteEntrances({ group, index }: { group: AboutLinkGroup; index: number 
 							/ {group.labelEn}
 						</span>
 					</h2>
-					<span className={css({ ...noteMonoSm, marginInlineStart: 'auto' })}>
+					<span className={css({ ...noteMonoSm, marginInlineStart: 'auto', whiteSpace: 'nowrap' })}>
 						{group.links.length} 件
 					</span>
 				</div>
@@ -569,11 +570,12 @@ function DirectoryGroup({ group, index }: { group: AboutLinkGroup; index: number
 					className={css({
 						margin: '0',
 						fontFamily: 'heading',
-						// Round-12 review (Issue #1266): the group heading
-						// is the scan target — it takes the `2xl` step so
-						// a group's start is unmistakable against the
-						// ledger rows beneath it.
-						fontSize: '2xl',
+						// Round-18 review (Issue #1266, g03): the group
+						// heading is the scan target — `3xl` keeps a
+						// category break unmistakable against the
+						// `md`/`lg` ledger rows beneath it while the
+						// sticky marker holds the section's place.
+						fontSize: '3xl',
 						fontWeight: '700',
 						lineHeight: '1.3',
 						color: 'text.default',
@@ -585,7 +587,9 @@ function DirectoryGroup({ group, index }: { group: AboutLinkGroup; index: number
 						/ {group.labelEn}
 					</span>
 				</h3>
-				<span className={css({ ...noteMonoSm, marginInlineStart: 'auto' })}>
+				{/* Round-18: the count is ONE fact — it must never
+				    wrap the digit away from 件. */}
+				<span className={css({ ...noteMonoSm, marginInlineStart: 'auto', whiteSpace: 'nowrap' })}>
 					{group.links.length} 件
 				</span>
 			</div>

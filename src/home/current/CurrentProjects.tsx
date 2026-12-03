@@ -210,6 +210,21 @@ const compactRowClassName = /* @__PURE__ */ css({
 });
 
 /**
+ * Round-18 (`/now` g04) — the stale row: same record, one step
+ * denser. `compact` is a whole-enumeration density choice; this is
+ * a PER-ROW recency choice — a row whose `updatedOn` fell out of
+ * the recent window keeps its facts but yields the measure to the
+ * fresher rows above it.
+ */
+const staleRowClassName = /* @__PURE__ */ css({
+	paddingBlock: '3',
+	borderBlockEnd: '1px solid {colors.border.subtle}',
+	'&:last-child': {
+		borderBlockEnd: 'none',
+	},
+});
+
+/**
  * Issue #1135 — the row's index number.
  *
  * The L-C review found the section read as one undifferentiated dump:
@@ -259,6 +274,17 @@ const nameClassName = /* @__PURE__ */ css({
 
 /** Round-16 — the compact row's name: one step down from `2xl`. */
 const compactNameClassName = /* @__PURE__ */ css({
+	margin: '0',
+	fontFamily: 'heading',
+	fontSize: 'xl',
+	fontWeight: '700',
+	color: 'text.default',
+	lineHeight: '1.25',
+	letterSpacing: '-0.01em',
+});
+
+/** Round-18 — the stale row's name: same step as compact, kept distinct. */
+const staleNameClassName = /* @__PURE__ */ css({
 	margin: '0',
 	fontFamily: 'heading',
 	fontSize: 'xl',
@@ -448,6 +474,16 @@ interface ProjectRowProps {
 	readonly index: number;
 	/** Round-16 — ledger density for a subordinate enumeration. */
 	readonly compact?: boolean;
+	/**
+	 * Round-18 review (Issue #1266, `/now` g04) — when true, a row
+	 * whose `updatedOn` is OLDER than the recent-update window is
+	 * rendered one step denser and quieter than a fresh row, so the
+	 * enumeration's recency reads through placement AND weight
+	 * instead of every row shouting at the same volume. Only the
+	 * `/now` entry variant asks for it; the HOME section keeps its
+	 * uniform measure.
+	 */
+	readonly recencyEmphasis?: boolean;
 }
 
 function ProjectRow({
@@ -458,15 +494,32 @@ function ProjectRow({
 	grouped,
 	index,
 	compact = false,
+	recencyEmphasis = false,
 }: ProjectRowProps) {
 	const Heading = grouped ? 'h4' : 'h3';
 	const rows = metaRows(project, today);
 	const level = project.weight?.level;
+	// Round-18 (`/now` g04): a row whose last update is older than
+	// the counting window steps down — tighter padding, a smaller
+	// name and a quieter status — while a fresh row keeps the full
+	// measure. A record with NO `updatedOn` is not punished for
+	// missing data: it keeps the default weight (the same
+	// never-placeholder rule the facts column already follows).
+	const stale =
+		recencyEmphasis &&
+		!compact &&
+		project.updatedOn !== undefined &&
+		(() => {
+			const days = daysBetween(project.updatedOn.value, today);
+			return Number.isFinite(days) && days > RECENT_UPDATE_WINDOW_DAYS;
+		})();
 	return (
 		<li
 			data-testid="home-current-project"
 			data-project-id={project.id}
-			className={compact ? compactRowClassName : rowClassName}
+			className={
+				compact || stale ? (compact ? compactRowClassName : staleRowClassName) : rowClassName
+			}
 		>
 			{/* Issue #1135 — the row became a two-column record: the name
 			    and its sentence on the left, the measured facts on the
@@ -483,7 +536,11 @@ function ProjectRow({
 				    exists, and the name column takes the freed measure. */}
 				<GridItem span={{ base: 12, md: rows.length > 0 ? 5 : 11 }} start={{ base: 1, md: 2 }}>
 					<div className={rowHeaderClassName}>
-						<Heading className={compact ? compactNameClassName : nameClassName}>
+						<Heading
+							className={
+								compact ? compactNameClassName : stale ? staleNameClassName : nameClassName
+							}
+						>
 							{project.name}
 						</Heading>
 						{!grouped && level ? (
@@ -493,7 +550,7 @@ function ProjectRow({
 						) : null}
 						{changed ? <ChangeMarker reducedMotion={reducedMotion} /> : null}
 					</div>
-					<p lang="ja" className={compact ? compactStatusClassName : statusClassName}>
+					<p lang="ja" className={compact || stale ? compactStatusClassName : statusClassName}>
 						{project.statusJa}
 					</p>
 					{project.link ? (
@@ -644,6 +701,7 @@ export function CurrentProjects({
 									grouped
 									index={orderIndex.get(project.id) ?? 1}
 									compact={compact}
+									recencyEmphasis={variant === 'page'}
 								/>
 							))}
 						</Stack>
@@ -662,6 +720,7 @@ export function CurrentProjects({
 						grouped={false}
 						index={orderIndex.get(project.id) ?? 1}
 						compact={compact}
+						recencyEmphasis={variant === 'page'}
 					/>
 				))}
 			</Stack>

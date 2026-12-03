@@ -4,6 +4,7 @@ import { Grid, GridItem } from '../../editorial/primitives/Grid';
 import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
 import { TextLink } from '../../editorial/primitives/TextLink';
 import { ARROW_FORWARD_PATH } from '../../editorial/primitives/material-symbol-paths';
+import { noteMonoSm } from '../../editorial/primitives/shared-styles';
 import { metaRows } from '../../home/current/CurrentProjects';
 import { SOURCE_LABELS, WEIGHT_LEVEL_LABELS, WEIGHT_LEVEL_ORDER } from '../../home/current/source';
 import type { CurrentProjectRecord } from '../../home/current/types';
@@ -553,6 +554,108 @@ function FocusCard({
 				</div>
 			</Stack>
 		</li>
+	);
+}
+
+/* -------------------------------------------------------------------------- */
+/* FocusStageIndex — 進行段階 beside いまの焦点 (round-18 review, Issue       */
+/* #1266, g04): the stage/progress figure used to live only INSIDE the       */
+/* lead card's media slot, so 「いまの焦点」 and the records' 進行段階 read   */
+/* as two separated objects. The strip prints every focus record's weight    */
+/* level as a four-position gauge DIRECTLY under the focus heading — the    */
+/* opening unit is now heading → stage rail → roster, in one sightline.      */
+/* -------------------------------------------------------------------------- */
+
+const stageIndexClassName = /* @__PURE__ */ css({
+	margin: '0',
+	padding: '0',
+	listStyle: 'none',
+	display: 'flex',
+	flexDirection: 'column',
+	gap: '2',
+	marginBlockStart: '5',
+});
+
+const stageRowClassName = /* @__PURE__ */ css({
+	display: 'flex',
+	alignItems: 'baseline',
+	gap: '3',
+	flexWrap: 'wrap',
+	minWidth: '0',
+});
+
+const stageNameClassName = /* @__PURE__ */ css({
+	fontFamily: 'sans',
+	fontSize: 'sm',
+	fontWeight: '600',
+	lineHeight: '1.6',
+	color: 'text.default',
+});
+
+const stageGaugeClassName = /* @__PURE__ */ css({
+	display: 'inline-flex',
+	alignItems: 'center',
+	gap: '1',
+});
+
+const stageCellClassName = /* @__PURE__ */ css({
+	width: '2',
+	height: '2',
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.subtle',
+	borderRadius: 'sm',
+});
+
+const stageCellActiveClassName = /* @__PURE__ */ css({
+	backgroundColor: 'border.strong',
+	borderColor: 'border.strong',
+});
+
+const stageMetaClassName = /* @__PURE__ */ css({
+	...noteMonoSm,
+	letterSpacing: '0.04em',
+});
+
+/**
+ * The compact stage rail under 「いまの焦点」: one row per focus
+ * record — name, the four-position weight gauge with the record's
+ * own level marked, and its latest observed date. Every mark is a
+ * real record fact (the gauge positions are the fixed
+ * `WEIGHT_LEVEL_ORDER`; the date is the record's own `updatedOn`),
+ * so the rail can never claim a stage the record does not carry.
+ * A record with no level still gets its row — the gauge cells all
+ * stay empty and the meta line says so by omission.
+ */
+export function FocusStageIndex({ items }: NowFocusProps) {
+	if (items.length === 0) return null;
+	return (
+		<ul className={stageIndexClassName} data-testid="now-focus-stage-index">
+			{items.map(({ record }) => {
+				const level = record.weight?.level?.value;
+				const updatedOn = record.updatedOn?.value;
+				return (
+					<li key={record.id} className={stageRowClassName}>
+						<span className={stageNameClassName}>{record.name}</span>
+						<span aria-hidden="true" className={stageGaugeClassName}>
+							{WEIGHT_LEVEL_ORDER.map((candidate) => (
+								<span
+									key={candidate}
+									className={cx(
+										stageCellClassName,
+										candidate === level ? stageCellActiveClassName : undefined,
+									)}
+								/>
+							))}
+						</span>
+						<span className={stageMetaClassName}>
+							{level ? WEIGHT_LEVEL_LABELS[level] : '—'}
+							{updatedOn ? ` · 更新 ${updatedOn}` : ''}
+						</span>
+					</li>
+				);
+			})}
+		</ul>
 	);
 }
 

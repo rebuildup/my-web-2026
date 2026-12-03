@@ -134,14 +134,22 @@ const FACET_EXHIBIT: Record<PortfolioFacet, FacetExhibit> = {
 	video: {
 		frameAspectRatio: '16 / 9',
 		frameObjectPosition: 'center',
-		splitWidth: '26rem',
+		// Round-18 review (Issue #1266, g04 defect): `26rem` is not a
+		// Panda `sizes` step, so `max-w_26rem` generated NO rule and
+		// the strip rendered at the full 960px measure — the
+		// "大判枠" the review kept flagging. `24rem` is the nearest
+		// valid step and keeps the facet ordering (develop 30 >
+		// video/other 24 > design 20).
+		splitWidth: '24rem',
 		headingSpan: 5,
 		figureSpan: 7,
 	},
 	design: {
 		frameAspectRatio: '4 / 5',
 		frameObjectPosition: 'center top',
-		splitWidth: '16rem',
+		// Same invalid-token fix: `16rem` generated no rule; `20rem`
+		// is the smallest valid `sizes` step.
+		splitWidth: '20rem',
 		headingSpan: 6,
 		figureSpan: 6,
 	},
@@ -348,7 +356,13 @@ function DomainEntrance({
 							    what the work IS before the title is read. */}
 							<PortfolioMediaFigure
 								media={cover}
-								loading="lazy"
+								// Round-18 review (Issue #1266, g04 defect):
+								// the domain entrance IS the category
+								// transition's real work — it loads
+								// eagerly so the plate is painted long
+								// before a reader (or a capture) reaches
+								// it, never a grey reserved box.
+								loading="eager"
 								frameAspectRatio={exhibit.frameAspectRatio}
 								frameObjectPosition={exhibit.frameObjectPosition}
 							/>
@@ -653,7 +667,12 @@ function ArchiveSplit({
 				>
 					<PortfolioMediaFigure
 						media={cover}
-						loading="lazy"
+						// Round-18 review (Issue #1266, g04 defect): the
+						// split strip is a signpost plate — few in
+						// number and meant to be SEEN at the break, so
+						// it loads eagerly instead of risking an
+						// unpainted grey frame mid-index.
+						loading="eager"
 						frameAspectRatio={exhibit.frameAspectRatio}
 						frameObjectPosition={exhibit.frameObjectPosition}
 					/>

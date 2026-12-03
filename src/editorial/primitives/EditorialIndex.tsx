@@ -99,6 +99,13 @@ const metaClassName = css({
 	fontSize: 'xs',
 	fontVariantNumeric: 'tabular-nums',
 	color: 'text.muted',
+	// Round-18 review (Issue #1266, g03 defect): the `/links` group
+	// index printed `3 件` with the digit and the counter on
+	// separate lines inside the narrow aside — a count is ONE
+	// fact, so it never wraps. `flexShrink: 0` keeps the subject
+	// column absorbing the squeeze instead.
+	whiteSpace: 'nowrap',
+	flexShrink: '0',
 });
 
 export function EditorialIndex({ ariaLabel, items, variant = 'linked' }: EditorialIndexProps) {

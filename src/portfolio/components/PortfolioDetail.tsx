@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import { css } from '../../../styled-system/css';
+import { css, cx } from '../../../styled-system/css';
 import { Badge } from '../../editorial/primitives/Badge';
 import { Container } from '../../editorial/primitives/Container';
 import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
@@ -425,44 +425,44 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 								/>
 								{isEvidence ? (
 									<>
-										{/* Issue #1266 round-11 (g04) — the
-										    outcome chapter shows WHERE each
-										    decision appears: zoomed crops of
-										    the published screen, one per
-										    annotated region, instead of the
-										    same full screenshot the 実装
-										    chapter already carried. Lanes a
-										    page capture cannot show stay as
-										    short annotation rows. */}
+										{/* Issue #1266 round-12 (g04) — the
+										    outcome chapter is the detail page's
+										    strongest scene: the published
+										    screen ONCE, at full measure and
+										    uncropped, so the heading↔works-grid
+										    relation reads in the shot's own
+										    画角. The round-11 square crops are
+										    retired — `object-fit: cover`
+										    re-framed the page's own headings
+										    mid-word at the frame edge. The
+										    region map underneath still traces
+										    each diagram lane onto (or off) the
+										    screen, and the reference links
+										    close the chapter as a quiet row —
+										    the image owns the beat, the
+										    annotations support it. */}
 										{evidenceScreen !== null || project.links.length > 0 ? (
 											<Grid template="12" gap="6" className={css({ marginBlock: '8' })}>
 												{evidenceScreen !== null ? (
-													<GridItem span={{ base: 12, lg: project.links.length > 0 ? 8 : 12 }}>
+													<GridItem span={{ base: 12 }} className={css({ minWidth: '0' })}>
 														<Stack gap="4">
-															{annotation?.evidenceCrops && annotation.evidenceCrops.length > 0 ? (
-																<EvidenceCrops
-																	screen={evidenceScreen}
-																	crops={annotation.evidenceCrops}
-																/>
-															) : (
-																<PortfolioMediaFigure
-																	media={{
-																		...evidenceScreen,
-																		caption:
-																			annotation?.evidenceCaption ??
-																			evidenceScreen.caption ??
-																			evidenceScreen.alt,
-																	}}
-																	frameAspectRatio="16 / 9"
-																	frameObjectPosition="top"
-																/>
-															)}
-															<EvidenceRegionMap regions={remainingEvidenceRegions(annotation)} />
+															<PortfolioMediaFigure
+																media={{
+																	...evidenceScreen,
+																	caption:
+																		annotation?.evidenceCaption ??
+																		evidenceScreen.caption ??
+																		evidenceScreen.alt,
+																}}
+																frameAspectRatio="16 / 9"
+																frameObjectPosition="top"
+															/>
+															<EvidenceRegionMap regions={annotation?.evidenceRegions} />
 														</Stack>
 													</GridItem>
 												) : null}
 												{project.links.length > 0 ? (
-													<GridItem span={{ base: 12, lg: 4 }}>
+													<GridItem span={{ base: 12 }} className={css({ minWidth: '0' })}>
 														<EvidenceLinks links={project.links} />
 													</GridItem>
 												) : null}
@@ -472,14 +472,15 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 									</>
 								) : isMotivation || isImplementation ? (
 									<>
-										{/* Issue #1266 round-11 (g04) — the
+										{/* Issue #1266 round-11/12 (g04) — the
 										    implementation act is the DESIGN
 										    chapter: the structure diagram
 										    plus one annotation row per lane
 										    (構成図 + 注釈). The outcome screen
-										    no longer appears here — it lives
-										    once, in the 成果 chapter's crops,
-										    so no judgment is argued twice. */}
+										    does not appear here — it lives
+										    once, large and uncropped, in the
+										    成果 chapter, so no judgment is
+										    argued twice. */}
 										{isImplementation && annotation?.implementationDiagram ? (
 											<div className={css({ marginBlock: '8' })}>
 												{annotation.implementationDiagram}
@@ -726,14 +727,25 @@ function PortfolioLinkAnchor({ link }: { link: PortfolioLink }) {
 }
 
 /**
- * The reference links as the evidence column's right-hand rail
- * (Issue #1266 design-fix): the same anchors the end-note band
- * renders, headed by a small "references" mark so the column
- * reads as evidence, not navigation.
+ * The reference links as the evidence chapter's closing row
+ * (Issue #1266 design-fix; full-width since round-12, g04): the
+ * same anchors the end-note band renders, headed by a small
+ * "references" mark so the row reads as evidence, not navigation.
  */
 function EvidenceLinks({ links }: { links: readonly PortfolioLink[] }) {
 	return (
-		<Stack gap="4">
+		/* Issue #1266 round-12 (g04) — the links now close the chapter
+		   as ONE quiet row under the full-measure screen: the image
+		   owns the beat, so the references sit on the same baseline
+		   instead of claiming a column of their own. */
+		<div
+			className={css({
+				display: 'flex',
+				flexWrap: 'wrap',
+				alignItems: 'baseline',
+				gap: '4',
+			})}
+		>
 			<p
 				className={css({
 					margin: '0',
@@ -746,14 +758,19 @@ function EvidenceLinks({ links }: { links: readonly PortfolioLink[] }) {
 			>
 				References — 参照リンク
 			</p>
-			<Stack as="ul" gap="3" className={listResetClassName}>
+			<Cluster
+				as="ul"
+				gap="6"
+				align="baseline"
+				className={cx(listResetClassName, css({ margin: '0' }))}
+			>
 				{links.map((link) => (
 					<li key={link.id}>
 						<PortfolioLinkAnchor link={link} />
 					</li>
 				))}
-			</Stack>
-		</Stack>
+			</Cluster>
+		</div>
 	);
 }
 
@@ -856,65 +873,5 @@ function EvidenceRegionMap({
 				</Fragment>
 			))}
 		</dl>
-	);
-}
-
-/**
- * The evidence regions NOT already shown as a zoomed crop
- * (Issue #1266 round-11, g04): a lane the crops cover is not
- * repeated as a text row — the crop's own caption carries that
- * annotation. With no crops the full region map renders as
- * before.
- */
-function remainingEvidenceRegions(annotation: CaseAnnotation | undefined) {
-	const crops = annotation?.evidenceCrops;
-	if (!crops || crops.length === 0) return annotation?.evidenceRegions;
-	const covered = new Set(crops.map((crop) => crop.region));
-	return annotation?.evidenceRegions?.filter((region) => !covered.has(region.region));
-}
-
-/**
- * EvidenceCrops — the outcome chapter's zoomed views of the
- * published screen (Issue #1266 round-11, g04): each crop is the
- * SAME shot re-framed on the region its note names, so 「どこに
- * 判断が現れたか」 is shown by the eye, not re-described. The
- * frame keeps the media row's own alt/caption contract; only the
- * crop ratio and object position differ per entry.
- */
-function EvidenceCrops({
-	screen,
-	crops,
-}: {
-	screen: PortfolioProject['media'][number];
-	crops: NonNullable<CaseAnnotation['evidenceCrops']>;
-}) {
-	return (
-		<Grid columns={2} gap="4" equalRows className={css({ minWidth: '0' })}>
-			{crops.map((crop) => (
-				<Stack
-					key={`${crop.region}-${crop.objectPosition}`}
-					gap="2"
-					className={css({ minWidth: '0' })}
-				>
-					<p
-						className={css({
-							margin: '0',
-							fontFamily: 'mono',
-							fontSize: 'xs',
-							letterSpacing: '0.14em',
-							textTransform: 'uppercase',
-							color: 'text.muted',
-						})}
-					>
-						{crop.region}
-					</p>
-					<PortfolioMediaFigure
-						media={{ ...screen, caption: crop.note }}
-						frameAspectRatio={crop.aspectRatio}
-						frameObjectPosition={crop.objectPosition}
-					/>
-				</Stack>
-			))}
-		</Grid>
 	);
 }

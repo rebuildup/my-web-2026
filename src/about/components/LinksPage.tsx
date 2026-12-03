@@ -53,7 +53,12 @@ function LinksIndex({ groups }: { readonly groups: readonly AboutLinkGroup[] }) 
 			items={groups.map((group, index) => ({
 				href: `#links-group-${group.id}`,
 				number: String(index + 1).padStart(2, '0'),
-				label: group.label,
+				/* Issue #1266 round-12 (g03) — the index row and the
+				   body band heading are ONE type: ordinal · bilingual
+				   label · `N 件` count. The index prints the same
+				   label pair the band heading does, so a group named
+				   at the top reads identically where it lands. */
+				label: `${group.label} / ${group.labelEn}`,
 				meta: `${group.links.length} 件`,
 			}))}
 		/>
@@ -154,13 +159,13 @@ export function LinksPage({ groups }: LinksPageProps) {
 													timecodeSeed={70 + groupIndex}
 												/>
 											) : null}
-											{/* Issue #1266 round-11 (g03) — every
-											    external group is now ONE index
-											    band: the category name and its
-											    count sit directly above the rows
-											    at the same start, so a heading
-											    can never drift away from the
-											    list it names (the round-10
+											{/* Issue #1266 round-11/12 (g03) — every
+											    external group is ONE index band
+											    whose heading is the hero index's
+											    own row type (ordinal · label ·
+											    count) at h3 strength, so the
+											    heading can never drift away from
+											    the list it names (the round-10
 											    `end` variant stranded
 											    「ゲーム・その他」 on the right
 											    edge while its three rows began
@@ -398,17 +403,18 @@ function EntranceGroup({ group, number }: { group: AboutLinkGroup; number: numbe
  * One external group as a directory BAND (Issue #1266, g03 —
  * grammar history below).
  *
- * Round-11 (g03) settles the grammar the earlier rounds circled:
- * the external list is an INDEX you pull like a programme, so
- * every group is the same unit — category name + count on one
- * line, the link rows starting at the same edge directly beneath.
- * The round-7/9/10 per-variant differentiation (rail / masthead /
- * end rails, sticky markers) is retired: it bought variety at the
- * cost of the one thing an index must keep — the heading glued
- * to its rows. `ExternalAccountIndex` still renders the same
- * name / handle / domain row format so links stay comparable
- * across groups, and the `links-group-<id>` anchor plus the hero
- * index's ordinal are unchanged.
+ * Round-12 (g03) settles the grammar the earlier rounds circled:
+ * the external list is an INDEX you pull like a programme, so the
+ * hero's group index and every body band now speak ONE heading
+ * type — the `EditorialIndex` row anatomy (ordinal · label ·
+ * count) set at h3 strength. A reader who lands mid-list on
+ * `#links-group-accounts` sees the same `02 — アカウント / Accounts
+ * · N 件` shape the hero index printed, so the section announces
+ * itself before any row is read. Each band also carries a top
+ * hairline and a full beat of air, so heading strength, whitespace
+ * and the divider all mark the changeover — while the rows
+ * themselves stay the dense three-column directory
+ * `ExternalAccountIndex` renders.
  */
 function IndexGroupSection({
 	group,
@@ -422,59 +428,64 @@ function IndexGroupSection({
 		<div
 			id={`links-group-${group.id}`}
 			className={css({
-				paddingBlock: '8',
+				paddingBlock: '10',
+				borderBlockStartWidth: '1px',
+				borderBlockStartStyle: 'solid',
+				borderBlockStartColor: 'border.subtle',
 				minWidth: '0',
 			})}
 		>
-			{/* The category line: ordinal · icon · name · count, all
-			    on the rows' own start edge — the count answers
-			    「何件あるか」 before the first row is read. */}
-			<div
+			{/* The category line IS the hero index's row type —
+			    ordinal · label · count — scaled up to heading
+			    strength. The count uses the index's own `N 件`
+			    phrasing so the two surfaces can never drift. */}
+			<h3
 				className={css({
 					display: 'flex',
 					alignItems: 'baseline',
 					flexWrap: 'wrap',
 					gap: '3',
-					marginBlockEnd: '4',
+					margin: '0',
+					marginBlockEnd: '5',
+					fontFamily: 'sans',
+					fontSize: { base: 'xl', lg: '2xl' },
+					fontWeight: '700',
+					lineHeight: '1.15',
+					letterSpacing: '-0.01em',
+					color: 'text.default',
 				})}
 			>
-				<h3
-					className={css({
-						display: 'flex',
-						alignItems: 'center',
-						flexWrap: 'wrap',
-						gap: '2',
-						margin: '0',
-						fontFamily: 'mono',
-						fontSize: { base: 'md', lg: 'lg' },
-						fontWeight: '700',
-						letterSpacing: '0.1em',
-						textTransform: 'uppercase',
-						color: 'text.default',
-					})}
-				>
-					<span aria-hidden="true" className={css({ color: 'text.muted' })}>
-						{String(number).padStart(2, '0')}
-					</span>
-					<MaterialSymbol d={icon} size={16} />
-					<span lang="ja">{group.label}</span>
-					<span lang="en" className={css({ color: 'text.muted' })}>
-						{' '}
-						/ {group.labelEn}
-					</span>
-				</h3>
 				<span
+					aria-hidden="true"
 					className={css({
 						fontFamily: 'mono',
-						fontSize: 'xs',
-						letterSpacing: '0.08em',
+						fontSize: { base: 'sm', lg: 'md' },
+						fontWeight: '600',
 						fontVariantNumeric: 'tabular-nums',
 						color: 'text.muted',
 					})}
 				>
-					{group.links.length} links
+					{String(number).padStart(2, '0')}
 				</span>
-			</div>
+				<MaterialSymbol d={icon} size={22} />
+				<span lang="ja">{group.label}</span>
+				<span lang="en" className={css({ fontWeight: '500', color: 'text.muted' })}>
+					{' '}
+					/ {group.labelEn}
+				</span>
+				<span
+					className={css({
+						marginInlineStart: 'auto',
+						fontFamily: 'mono',
+						fontSize: 'xs',
+						fontVariantNumeric: 'tabular-nums',
+						letterSpacing: '0.08em',
+						color: 'text.muted',
+					})}
+				>
+					{group.links.length} 件
+				</span>
+			</h3>
 			<ExternalAccountIndex group={group} />
 		</div>
 	);

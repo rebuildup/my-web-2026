@@ -362,19 +362,19 @@ function StackSectionBlock({
 			    D1 / R2 bindings named where they attach. Every label
 			    restates a fact the section's own items carry. */}
 			{section.id === 'runtime' ? <RuntimeBranchDiagram /> : null}
-			{/* Issue #1266 round-7 (g05) — each chapter's diagram is
+			{/* Issue #1266 round-7/12 (g05) — each chapter's diagram is
 			    drawn in the grammar its relation actually has, not in
 			    one shared chip chain: delivery is a station timeline
 			    (検証 → 配信の順序), component-integration is a
 			    contract stack you read top-down, data is a flow river
 			    (保存 → 読み出し → 配信の流れ), styling is a narrowing
-			    token ladder. Round-9 (g05) completes the set the
-			    review asked for: quality is a gate FLOW (工程の流れ,
-			    same grammar family as delivery's timeline) and biome
-			    is a BEFORE/AFTER comparison — the two chapters whose
-			    subjects are a sequence and a contrast, not a roster
-			    or a chain. Exploration keeps the node field — a
-			    deferred judgement is a point, not a relation. */}
+			    token ladder, quality is a gate FLOW (工程の流れ).
+			    Round-12 (g05) gives the code-quality chapter the
+			    strongest grammar of all — the format BEFORE/AFTER
+			    code itself, promoted from the ledger into the
+			    diagram slot (`ChapterSamplesShowcase`). Exploration
+			    keeps the node field — a deferred judgement is a
+			    point, not a relation. */}
 			{section.id === 'delivery' ? (
 				<TimelineDiagram stages={DELIVERY_STAGES} notes={DELIVERY_NOTES} timecodeSeed={61} />
 			) : null}
@@ -400,11 +400,14 @@ function StackSectionBlock({
 			{section.id === 'quality' ? (
 				<ChapterFlowDiagram stages={QUALITY_STAGES} notes={QUALITY_NOTES} timecodeSeed={65} />
 			) : null}
-			{/* Issue #1266 round-9 (g05) — the biome chapter's
-			    protagonist is the BEFORE/AFTER comparison the
-			    section exists to argue: two toolchains on the left,
-			    one config + one binary on the right. */}
-			{section.id === 'biome' ? <BiomeComparisonDiagram timecodeSeed={66} /> : null}
+			{/* Issue #1266 round-9/12 (g05) — the code-quality
+			    chapter's protagonist is the FORMAT BEFORE/AFTER the
+			    section exists to argue: the chapter leads with the
+			    committed samples themselves (変換前 → Biome 適用後),
+			    promoted out of the spec ledger into the diagram
+			    slot, and the ledger rows below keep only the
+			    reference record (config values, 採用理由, 根拠). */}
+			{section.id === 'biome' ? <ChapterSamplesShowcase section={section} /> : null}
 			{section.id === 'exploration' ? (
 				<ChapterNodeField nodes={EXPLORATION_NODES} timecodeSeed={67} />
 			) : null}
@@ -430,14 +433,33 @@ function StackSectionBlock({
 				className={cx(listResetClassName, css({ marginBlockStart: '4' }))}
 			>
 				{section.items.map((item, itemIndex) => (
-					<StackItemRow key={item.id} item={item} spec={itemIndex + 1} />
+					<StackItemRow
+						key={item.id}
+						item={item}
+						spec={itemIndex + 1}
+						// Round-12 (g05) — the biome chapter's samples
+						// already lead the chapter as its protagonist;
+						// the ledger keeps the reference record only,
+						// so the same code never prints twice.
+						showSamples={section.id !== 'biome'}
+					/>
 				))}
 			</Stack>
 		</PageSection>
 	);
 }
 
-function StackItemRow({ item, spec }: { item: StackItemView; spec: number }) {
+function StackItemRow({
+	item,
+	spec,
+	showSamples = true,
+}: {
+	item: StackItemView;
+	spec: number;
+	/** Round-12 (g05) — `false` when the chapter already shows the
+	 *  samples as its protagonist, so the ledger does not repeat. */
+	showSamples?: boolean;
+}) {
 	return (
 		<Split as="li" rowGap="4" separated data-testid={`stack-item-${item.id}`}>
 			<div
@@ -550,7 +572,7 @@ function StackItemRow({ item, spec }: { item: StackItemView; spec: number }) {
 					</Cluster>
 				) : null}
 			</Stack>
-			{item.samples !== undefined && item.samples.length > 0 ? (
+			{showSamples && item.samples !== undefined && item.samples.length > 0 ? (
 				/* Issue #1266 design-fix — code comparisons are the
 				   chapter's protagonist, so the samples break out of
 				   the 8-track reason column and take the row's full
@@ -1459,124 +1481,67 @@ function TokenLadderDiagram({
 }
 
 /**
- * One lane of the before/after comparison: a headed list of
- * `title — qualifier` rows inside a ruled plate. `emphasis` rows
- * get the strong border — the adopted side's key node.
+ * ChapterSamplesShowcase — the code-quality chapter's protagonist
+ * (Issue #1266 round-12, g05): the review asked 品質 to lead with
+ * 整形前後の比較 — the format before/after itself, not a diagram
+ * ABOUT the comparison. The chapter's committed `samples` are
+ * promoted from the spec ledger into the film-frame slot: each
+ * item's sample set renders side-by-side at full measure (the
+ * 変換前 → Biome 適用後 pair IS the argument), and the ledger
+ * rows below keep only the reference record. The `stack-samples-*`
+ * testids stay on these blocks — they are the same artefact the
+ * e2e spec reads, moved up one beat, not duplicated.
  */
-function ComparisonLane({
-	heading,
-	rows,
-}: {
-	heading: string;
-	rows: readonly { title: string; sub: string; emphasis?: boolean }[];
-}) {
-	return (
-		<div
-			className={css({
-				display: 'flex',
-				flexDirection: 'column',
-				gap: '3',
-				minWidth: '0',
-				padding: '4',
-				borderWidth: '1px',
-				borderStyle: 'solid',
-				borderColor: 'border.subtle',
-				borderRadius: 'sm',
-				backgroundColor: 'bg.canvas',
-			})}
-		>
-			<p className={css({ ...noteMonoSm, margin: '0' })}>{heading}</p>
-			<ul
-				className={cx(
-					listResetClassName,
-					css({ display: 'flex', flexDirection: 'column', gap: '2' }),
-				)}
-			>
-				{rows.map((row) => (
-					<li
-						key={row.title}
-						className={css({
-							display: 'flex',
-							alignItems: 'baseline',
-							flexWrap: 'wrap',
-							gap: '3',
-							padding: '2',
-							paddingInlineStart: '3',
-							borderInlineStartWidth: '3px',
-							borderInlineStartStyle: 'solid',
-							borderInlineStartColor: row.emphasis === true ? 'border.strong' : 'border.subtle',
-						})}
-					>
-						<span
-							className={css({
-								fontFamily: 'sans',
-								fontSize: 'md',
-								fontWeight: row.emphasis === true ? '700' : '600',
-								color: 'text.default',
-								minWidth: '9rem',
-							})}
-						>
-							{row.title}
-						</span>
-						<span
-							className={css({
-								fontFamily: 'sans',
-								fontSize: 'sm',
-								lineHeight: '1.6',
-								color: 'text.muted',
-							})}
-						>
-							{row.sub}
-						</span>
-					</li>
-				))}
-			</ul>
-		</div>
+function ChapterSamplesShowcase({ section }: { section: StackSectionView }) {
+	const groups = section.items.flatMap((item) =>
+		item.samples !== undefined && item.samples.length > 0 ? [{ item, samples: item.samples }] : [],
 	);
-}
-
-/**
- * BiomeComparisonDiagram — the biome chapter's BEFORE/AFTER hero
- * (Issue #1266 round-9, g05): two ruled lanes facing each other
- * across one arrow — the two-toolchain status quo on the left,
- * the adopted single-source setup on the right — so the chapter's
- * whole argument is visible before any spec row is read. The
- * notes below carry the provenance facts the lanes cannot.
- */
-function BiomeComparisonDiagram({ timecodeSeed }: { timecodeSeed: number }) {
+	if (groups.length === 0) return null;
 	return (
-		<FilmFramePlate timecodeSeed={timecodeSeed} className={css({ marginBlock: '8', padding: '6' })}>
+		<FilmFramePlate timecodeSeed={66} className={css({ marginBlock: '8', padding: '6' })}>
 			<div>
 				<p className={css({ ...noteMonoSm, margin: '0', marginBlockEnd: '6' })}>
-					Before / after — 2 系統の toolchain が 1 設定・1 実行に
+					Before / after — 整形前後の実出力（biome format の実際の出力）
 				</p>
-				<div
-					className={css({
-						display: 'grid',
-						gridTemplateColumns: { base: '1fr', lg: 'minmax(0, 1fr) auto minmax(0, 1fr)' },
-						alignItems: 'stretch',
-						gap: '4',
-					})}
-				>
-					<ComparisonLane heading="Before — Prettier + ESLint" rows={BIOME_BEFORE} />
-					<div
-						aria-hidden="true"
-						className={css({
-							display: 'flex',
-							alignItems: 'center',
-							justifyContent: 'center',
-							fontFamily: 'mono',
-							fontSize: 'xl',
-							color: 'text.muted',
-						})}
-					>
-						→
-					</div>
-					<ComparisonLane heading="After — Biome" rows={BIOME_AFTER} />
-				</div>
-				<div className={css({ marginBlockStart: '6' })}>
-					<FlowNoteList branches={BIOME_COMPARE_NOTES} />
-				</div>
+				<Stack gap="10">
+					{groups.map(({ item, samples }) => (
+						<div
+							key={item.id}
+							data-testid={`stack-samples-${item.id}`}
+							className={css({ minWidth: '0' })}
+						>
+							<p className={css({ ...eyebrowMonoXs, margin: '0', marginBlockEnd: '3' })}>
+								{item.name}
+							</p>
+							<div
+								className={css({
+									display: 'grid',
+									gridTemplateColumns: {
+										base: '1fr',
+										lg: `repeat(${Math.min(samples.length, 2)}, minmax(0, 1fr))`,
+									},
+									gap: '4',
+								})}
+							>
+								{samples.map((sample) => (
+									<Stack key={sample.label} gap="2" className={css({ minWidth: '0' })}>
+										<CodeBlock
+											label={sample.label}
+											code={sample.code}
+											language={sample.language}
+											wide
+											compact
+										/>
+										<p className={css(noteMonoSm)}>⟶ scroll inside the frame for the full line</p>
+										{sample.note !== undefined ? (
+											<p className={css(noteSansXsBody)}>{sample.note}</p>
+										) : null}
+									</Stack>
+								))}
+							</div>
+						</div>
+					))}
+				</Stack>
 			</div>
 		</FilmFramePlate>
 	);
@@ -1979,44 +1944,6 @@ const EXPLORATION_NODES: readonly {
 	{
 		title: '1行圧縮案',
 		sub: '未採用 — lineWidth: 100 が再展開するため保留',
-	},
-];
-
-/**
- * The biome chapter's BEFORE/AFTER comparison (Issue #1266
- * round-9, g05): the section's own contract is 「整形前後の比較」
- * — the chapter hero is now that contrast drawn as two lanes: the
- * two-toolchain status quo on the left (separate configs, separate
- * runs), the adopted single-source setup on the right (one
- * `biome.json`, one binary carrying format · lint · organizeImports,
- * wired as `validate:fast`'s first step). Every label restates a
- * fact the item rows own; the actual formatted-code comparison
- * stays in the spec ledger below as `samples`.
- */
-const BIOME_BEFORE: readonly { title: string; sub: string }[] = [
-	{ title: 'Prettier', sub: 'formatter — 独自の設定ファイル' },
-	{ title: 'ESLint', sub: 'linter — 別の設定・別の実行' },
-	{ title: '2 系統', sub: '設定も実行も別 — 2 つの toolchain を維持' },
-];
-
-const BIOME_AFTER: readonly { title: string; sub: string; emphasis?: boolean }[] = [
-	{
-		title: 'biome.json',
-		sub: '単一設定ソース — リクエスト時に読み取り',
-		emphasis: true,
-	},
-	{ title: 'Biome', sub: 'format · lint · organizeImports — 1 binary' },
-	{ title: 'validate:fast', sub: 'CI の先頭工程 — 差分を即座に検査' },
-];
-
-const BIOME_COMPARE_NOTES: readonly { title: string; sub: string }[] = [
-	{
-		title: '採用の理由',
-		sub: 'Prettier と ESLint の 2 系統を 1 設定・1 実行に統合するため',
-	},
-	{
-		title: 'コードそのもの',
-		sub: 'before / after の code 比較は spec ledger の samples — この章の見せ場は図ではなくコード',
 	},
 ];
 

@@ -39,23 +39,6 @@ export interface CaseAnnotation {
 	 */
 	readonly evidenceRegions?: readonly { readonly region: string; readonly note: string }[];
 	/**
-	 * Zoomed crops of the evidence screen (Issue #1266 round-11,
-	 * g04): the outcome chapter must show WHERE on the published
-	 * page each decision appears, so instead of re-printing the
-	 * same full screenshot the implementation chapter already
-	 * showed, each entry renders the screen cropped to the region
-	 * the note names (`objectPosition` picks the band,
-	 * `aspectRatio` sets the zoom). `region` matches an
-	 * `evidenceRegions` entry so a lane covered by a crop is not
-	 * repeated as a text row.
-	 */
-	readonly evidenceCrops?: readonly {
-		readonly region: string;
-		readonly note: string;
-		readonly objectPosition: string;
-		readonly aspectRatio: string;
-	}[];
-	/**
 	 * Short annotations beside the implementation diagram
 	 * (Issue #1266 round-11, g04): each row names one lane of the
 	 * drawn decision and the fact that lane rests on, so the
@@ -182,35 +165,17 @@ const CASE_ANNOTATIONS: Readonly<Record<string, CaseAnnotation>> = {
 		// is the TanStack Start public page (nav + work grid), while
 		// the Hono boundary never appears on a page screen at all; it
 		// lives at /api/v1/* on the same deployment.
+		// Round-12 (g04): the outcome chapter shows the published
+		// screen ONCE, large and uncropped — the round-11 square
+		// crops cut the page's own headings mid-word at the frame
+		// edge, and a second image would have had to argue a
+		// different outcome the project does not publish. The whole
+		// screenshot IS the framing where the heading↔works-grid
+		// relation reads; `evidenceRegions` below carries the
+		// lane-by-lane trace, including the honest "not on this
+		// screen" rows a page capture can never show.
 		evidenceCaption:
 			'公開版ポートフォリオ一覧 — 画面全体が TanStack Start の公開ページ側。Hono の外部 HTTP 境界（/api/v1/*）はページの画面には現れず、同一 Worker 内の別経路として動く。',
-		// Round-6 (g04): the diagram's two lanes mapped onto the
-		// actual screen — the public-pages lane IS the whole
-		// screenshot, the HTTP-boundary lane is the part of the
-		// system a page capture can never show.
-		// Round-11 (g04): the outcome chapter no longer re-prints the
-		// full screen — it shows the judgment's footprint as zoomed
-		// crops. Both crops read the SAME published index shot at
-		// square-ish frames (`object-position` picks the band), so
-		// 「該当箇所の拡大」 is literal: the nav/headline band and
-		// the work grid, magnified. The two lanes a page capture can
-		// never show (the Hono boundary, the Worker merge point)
-		// stay as `evidenceRegions` text rows — an honest "not on
-		// this screen" is itself the annotation.
-		evidenceCrops: [
-			{
-				region: '公開ページ lane — TanStack Start',
-				note: '画面上部 — ナビと見出し。file-based routes が SSR した公開ページ側の出力。',
-				objectPosition: 'left top',
-				aspectRatio: '1 / 1',
-			},
-			{
-				region: '公開ページ lane — TanStack Start',
-				note: '画面右側 — 作品グリッドの列。公開 portfolio index が同じ lane で配信される部分。',
-				objectPosition: 'right top',
-				aspectRatio: '1 / 1',
-			},
-		],
 		// Round-11 (g04): the implementation chapter's annotations —
 		// one row per diagram lane, restating the fact that lane
 		// owns (AGENTS.md §2/§3 owns the contract; this page only

@@ -229,19 +229,40 @@ const groupHeadingClassName = /* @__PURE__ */ css({
  * Issue #1266 round-5 (g04) — the weightBands area/whitespace
  * ladder. The lead group (主軸) gets a real panel — background,
  * radius and display-scale heading — the middle group (並行)
- * keeps the open ledger but at a louder heading, and the tail
- * groups (副次 / 休止) compress to the tightest band. Area and
- * air carry the weight difference; the label only names it.
+ * gets a smaller bordered plate at a louder heading, and the
+ * tail groups (副次 / 休止) compress to the tightest band.
+ * Area and air carry the weight difference; the label only
+ * names it. Round-21 (g04) re-cut the middle tier from an open
+ * ledger into a plate so the three weights read as three
+ * different KINDS of record, not three ruled lists.
  */
 const groupBandLeadClassName = /* @__PURE__ */ css({
-	backgroundColor: 'bg.subtle',
-	borderRadius: 'md',
+	// Issue #1266 round-21 (g04) — the lead tier (主軸) is the
+	// chapter's large card: a RAISED plate (surface over the page
+	// ground, not the sunken well) with a real boundary and the
+	// roomiest padding on the page, so the protagonist record
+	// owns visibly more area than everything below it.
+	backgroundColor: 'bg.surface',
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.subtle',
+	borderRadius: 'lg',
 	padding: '6',
 	paddingBlock: '8',
 });
 
 const groupBandMidClassName = /* @__PURE__ */ css({
-	paddingBlock: '4',
+	// Issue #1266 round-21 (g04) — the middle tier (並行) is a
+	// PLATE, not an open ledger: a hairline-bordered well on the
+	// page ground, smaller than the lead's filled panel but still
+	// a bounded object, so 主軸 / 並行 / 副次 read as three
+	// different weights of record before any label is read.
+	paddingInline: '4',
+	paddingBlock: '5',
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.subtle',
+	borderRadius: 'md',
 });
 
 const groupBandTailClassName = /* @__PURE__ */ css({

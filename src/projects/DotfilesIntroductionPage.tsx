@@ -6,7 +6,6 @@ import { Disclosure } from '../editorial/primitives/Disclosure';
 import { Cluster, Stack, listResetClassName } from '../editorial/primitives/Flow';
 import { Grid, GridItem } from '../editorial/primitives/Grid';
 import { PageSection } from '../editorial/primitives/PageSection';
-import { Panel } from '../editorial/primitives/Panel';
 import { SectionHeading } from '../editorial/primitives/SectionHeading';
 import { SkipLink } from '../editorial/primitives/SkipLink';
 import { StateMark } from '../editorial/primitives/StateMark';
@@ -18,7 +17,6 @@ import {
 	sizeDisplay,
 } from '../editorial/primitives/shared-styles';
 import { ArchivalStamp, CueTag, FilmFramePlate } from '../editorial/screening';
-import { ScrollRegion } from '../editorial/table-code';
 import { RichText } from './RichText';
 import type {
 	FreshnessState,
@@ -33,22 +31,30 @@ export interface DotfilesIntroductionPageProps {
 }
 
 /**
- * BoundaryMap — the page's lead figure (Issue #1266 round-7, g02).
+ * BoundaryMap — the page's lead figure (Issue #1266 round-7, g02;
+ * rebuilt round-21, g02).
  *
  * The review read the dotfiles/pc-setup split as "two same-shaped
- * explanation cards the reader must parse as prose". The boundary is
- * a RELATION, so the hero now draws it as ONE master diagram
- * (Issue #1266 round-20, g02 — the mid-page section used to redraw
- * the same split and is now verification material only): the
- * machine layer on top, an explicit 境界 rule, the user-config
- * layer below it, and the order arrow between them — どちらが何を
- * 担うかが配置で読める. Every label restates a fact the upstream
- * README already owns; nothing here invents a responsibility.
+ * explanation cards the reader must parse as prose", and round-21
+ * pushed further: the FIRST view must let the reader compare the
+ * two repositories' responsibility ranges at a glance. The figure
+ * is therefore ONE comparison diagram — two owner-labelled branches
+ * side by side — and the dotfiles branch carries the repository's
+ * REAL top-level listing (the allowlisted `layout` structure from
+ * the committed snapshot) drawn as a directory tree, so the tree
+ * the reader meets mid-page is already part of the map instead of
+ * a second, disconnected panel. Every label restates a fact the
+ * upstream README already owns; nothing here invents a
+ * responsibility.
  */
-function BoundaryMap() {
+function BoundaryMap({
+	treeEntries,
+}: {
+	readonly treeEntries: readonly string[];
+}) {
 	return (
 		<figure
-			aria-label="dotfiles と pc-setup の境界図"
+			aria-label="dotfiles and pc-setup responsibility map"
 			className={css({ margin: '0', minWidth: '0' })}
 		>
 			<figcaption
@@ -60,18 +66,26 @@ function BoundaryMap() {
 					color: 'text.muted',
 				})}
 			>
-				Boundary map — 先にマシン、次にユーザー設定
+				Responsibility map — pc-setup vs dotfiles
 			</figcaption>
-			{/* Issue #1266 round-20 (g02) — this is now the page's ONE
-			    master diagram: the two repositories read as labelled
-			    zones stacked in apply order, and the seam between
-			    them is drawn as an explicit 境界 rule, so which repo
-			    owns what is legible from labels + placement before
-			    any prose. The mid-page section no longer redraws the
-			    same split — it carries only the verification links. */}
-			<Stack gap="3" className={css({ marginBlockStart: '4' })}>
-				<BoundaryLayer
+			{/* Two owner-labelled branches with an explicit 境界 seam
+			    between them: pc-setup owns the machine layer, dotfiles
+			    owns the user configuration that sits on top. On wide
+			    screens the branches sit side by side so the ranges
+			    compare at a glance; on narrow screens they stack in
+			    apply order (machine first, user config second). */}
+			<div
+				className={css({
+					display: 'grid',
+					gridTemplateColumns: { base: '1fr', lg: 'minmax(0, 1fr) auto minmax(0, 1fr)' },
+					gap: { base: '0', lg: '6' },
+					alignItems: 'stretch',
+					marginBlockStart: '4',
+				})}
+			>
+				<BoundaryBranch
 					name="pc-setup"
+					owner="rebuildup/pc-setup"
 					caption="マシンのセットアップを担う — OS・パッケージ"
 					items={['OS の初期化', 'パッケージの導入', 'dotfiles clone 前の bootstrap']}
 				/>
@@ -79,56 +93,36 @@ function BoundaryMap() {
 					aria-hidden="true"
 					className={css({
 						display: 'flex',
+						flexDirection: { base: 'row', lg: 'column' },
 						alignItems: 'center',
+						justifyContent: 'center',
 						gap: '3',
+						paddingBlock: { base: '4', lg: '2' },
+						borderBlockStartWidth: { base: '1px', lg: '0' },
+						borderBlockStartStyle: 'solid',
+						borderBlockStartColor: 'border.subtle',
+						borderInlineStartWidth: { base: '0', lg: '1px' },
+						borderInlineEndWidth: { base: '0', lg: '1px' },
+						borderInlineStyle: 'solid',
+						borderInlineColor: 'border.subtle',
 					})}
 				>
 					<span
 						className={css({
-							flex: '1',
-							borderBlockStartWidth: '1px',
-							borderBlockStartStyle: 'solid',
-							borderBlockStartColor: 'border.subtle',
-						})}
-					/>
-					<span
-						className={css({
 							fontFamily: 'mono',
 							fontSize: 'xs',
-							letterSpacing: '0.14em',
+							letterSpacing: '0.1em',
 							textTransform: 'uppercase',
 							color: 'text.muted',
 							whiteSpace: 'nowrap',
 						})}
 					>
-						境界 — boundary
-					</span>
-					<span
-						className={css({
-							flex: '1',
-							borderBlockStartWidth: '1px',
-							borderBlockStartStyle: 'solid',
-							borderBlockStartColor: 'border.subtle',
-						})}
-					/>
-				</div>
-				<div
-					aria-hidden="true"
-					className={css({
-						display: 'flex',
-						alignItems: 'center',
-						gap: '3',
-						paddingInlineStart: '4',
-						color: 'text.muted',
-					})}
-				>
-					<span className={css({ fontFamily: 'mono', fontSize: 'lg' })}>↓</span>
-					<span className={css({ fontFamily: 'mono', fontSize: 'xs', letterSpacing: '0.06em' })}>
-						dotfiles はその上に乗る
+						boundary — pc-setup → dotfiles
 					</span>
 				</div>
-				<BoundaryLayer
+				<BoundaryBranch
 					name="dotfiles"
+					owner="rebuildup/dotfiles"
 					caption="ユーザー設定を担う — このリポジトリ"
 					emphasis
 					items={[
@@ -136,21 +130,27 @@ function BoundaryMap() {
 						'agent 共通設定を submodule commit で固定',
 						'Infisical 経由の実行時 secret 注入',
 					]}
+					treeEntries={treeEntries}
 				/>
-			</Stack>
+			</div>
 		</figure>
 	);
 }
 
-function BoundaryLayer({
+function BoundaryBranch({
 	name,
+	owner,
 	caption,
 	items,
+	treeEntries = [],
 	emphasis = false,
 }: {
 	readonly name: string;
+	readonly owner: string;
 	readonly caption: string;
 	readonly items: readonly string[];
+	/** The snapshot's allowlisted top-level listing, drawn as the branch's tree. */
+	readonly treeEntries?: readonly string[];
 	readonly emphasis?: boolean;
 }) {
 	return (
@@ -163,6 +163,7 @@ function BoundaryLayer({
 				borderColor: emphasis ? 'border.strong' : 'border.subtle',
 				borderRadius: 'md',
 				minWidth: '0',
+				height: '100%',
 			})}
 		>
 			<Cluster gap="3" align="baseline">
@@ -176,37 +177,83 @@ function BoundaryLayer({
 				>
 					{name}
 				</span>
-				<span className={css({ fontFamily: 'sans', fontSize: 'sm', color: 'text.muted' })}>
-					{caption}
+				<span
+					className={css({
+						fontFamily: 'mono',
+						fontSize: 'xs',
+						letterSpacing: '0.04em',
+						color: 'text.muted',
+					})}
+				>
+					{owner}
 				</span>
 				{emphasis ? <ArchivalStamp>This repository</ArchivalStamp> : null}
 			</Cluster>
-			<ul
-				className={cx(
-					listResetClassName,
-					css({
-						margin: '0',
-						marginBlockStart: '3',
-						display: 'flex',
-						flexDirection: 'column',
-						gap: '2',
-					}),
-				)}
+			<p
+				className={css({
+					margin: '0',
+					marginBlockStart: '2',
+					fontFamily: 'sans',
+					fontSize: 'sm',
+					lineHeight: '1.6',
+					color: 'text.muted',
+				})}
 			>
-				{items.map((item) => (
-					<li
-						key={item}
-						className={css({
-							fontFamily: 'mono',
-							fontSize: 'xs',
-							lineHeight: '1.7',
-							color: 'text.muted',
-						})}
-					>
-						{item}
-					</li>
-				))}
-			</ul>
+				{caption}
+			</p>
+			{treeEntries.length > 0 ? (
+				// The directory tree IS part of the figure (round-21,
+				// g02): the same allowlisted `layout` entries the
+				// mid-page verification shelf used to redraw now
+				// live inside the comparison map, so the split and
+				// the tree are read as one document.
+				<pre
+					className={css({
+						margin: '0',
+						marginBlockStart: '4',
+						fontFamily: 'mono',
+						fontSize: 'xs',
+						lineHeight: '1.9',
+						color: 'text.default',
+						whiteSpace: 'pre-wrap',
+						overflowWrap: 'anywhere',
+					})}
+				>
+					{[
+						'dotfiles/',
+						...treeEntries.map(
+							(entry, index) => `${index === treeEntries.length - 1 ? '└─' : '├─'} ${entry}`,
+						),
+					].join('\n')}
+				</pre>
+			) : (
+				<ul
+					className={cx(
+						listResetClassName,
+						css({
+							margin: '0',
+							marginBlockStart: '3',
+							display: 'flex',
+							flexDirection: 'column',
+							gap: '2',
+						}),
+					)}
+				>
+					{items.map((item) => (
+						<li
+							key={item}
+							className={css({
+								fontFamily: 'mono',
+								fontSize: 'xs',
+								lineHeight: '1.7',
+								color: 'text.muted',
+							})}
+						>
+							{item}
+						</li>
+					))}
+				</ul>
+			)}
 		</div>
 	);
 }
@@ -299,6 +346,11 @@ function commitUrl(source: ProjectSourceProvenance): string {
  */
 export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps) {
 	const { snapshot, freshness } = view;
+	// Issue #1266 round-21 (g02) — the allowlisted `layout` entries
+	// feed the hero figure's directory tree; without a snapshot the
+	// map falls back to its authored responsibility items.
+	const treeEntries =
+		snapshot?.introduction.sections.find((section) => section.id === 'layout')?.structure ?? [];
 	return (
 		<>
 			<SkipLink />
@@ -314,12 +366,14 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 					{/* Issue #1341 — evidence-split hero: the page's
 					    protagonist sits in the entry's right column.
 					    Issue #1266 round-7 (g02) replaced the repo
-					    listing with the BoundaryMap — the
-					    dotfiles/pc-setup split is the page's subject,
-					    so the boundary diagram is the figure the
-					    first view leads with. When the snapshot has
-					    no layout entries nothing is lost: the map is
-					    authored copy, not snapshot data. */}
+					    listing with the BoundaryMap, and round-21
+					    (g02) widened the split to 6/6 so the map's
+					    two owner-labelled branches — the dotfiles
+					    branch carrying the real directory tree —
+					    compare the responsibility ranges at a
+					    glance in the first view. When the snapshot
+					    has no layout entries the tree falls back to
+					    the authored responsibility items. */}
 					<Grid
 						template="12"
 						gap="10"
@@ -331,7 +385,7 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 						columnGap={{ base: '4', lg: '10' }}
 						className={css({ marginBlockStart: '2', alignItems: 'start' })}
 					>
-						<GridItem span={{ base: 12, lg: 7 }}>
+						<GridItem span={{ base: 12, lg: 6 }}>
 							<div>
 								<div
 									className={css({
@@ -470,15 +524,15 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 								</Cluster>
 							</div>
 						</GridItem>
-						{/* Issue #1266 round-7 (g02) — the boundary IS the
-						    lead figure now: one diagram places pc-setup
-						    above dotfiles with each layer's duties as
-						    positioned items, so the split reads before
-						    any prose. The committed repo listing moved
-						    into the Boundary section as reference
-						    material under the diagram. */}
-						<GridItem span={{ base: 12, lg: 5 }} start={{ base: 1, lg: 8 }}>
-							<BoundaryMap />
+						{/* Issue #1266 round-21 (g02) — the boundary IS
+						    the lead figure now: one comparison map
+						    places pc-setup beside dotfiles with each
+						    owner's range labelled and the real
+						    directory tree drawn inside the dotfiles
+						    branch, so the split AND the tree read
+						    before any prose. */}
+						<GridItem span={{ base: 12, lg: 6 }}>
+							<BoundaryMap treeEntries={treeEntries} />
 						</GridItem>
 					</Grid>
 				</PageSection>
@@ -580,8 +634,6 @@ function BoundarySection({
 }: {
 	readonly snapshot: NonNullable<ProjectIntroductionView['snapshot']>;
 }) {
-	const layout = snapshot.introduction.sections.find((section) => section.id === 'layout');
-	const hasRootListing = (layout?.structure.length ?? 0) > 0;
 	return (
 		<PageSection labelledBy="dotfiles-boundary-heading">
 			<CueTag
@@ -597,23 +649,19 @@ function BoundarySection({
 				description="マシンを用意する層と、マシンが用意された後のユーザー設定を分けています。"
 			/>
 			{/* Issue #1266 round-20 (g02) — the role split is explained
-			    ONCE, in the hero's master BoundaryMap. This section no
-			    longer redraws the two layers as a second diagram (the
-			    review's "scattered role explanations" finding); it is the
-			    verification shelf: where each claim is recorded upstream,
-			    what this repository's own tree looks like, and the README
-			    excerpt that follows as the primary source. */}
+			    ONCE, in the hero's master BoundaryMap; round-21 (g02)
+			    moved the directory tree INTO that map, so this
+			    section no longer redraws either the split or the
+			    listing (the review's "scattered role explanations"
+			    finding). It is the verification shelf: where each
+			    claim is recorded upstream, and the README excerpt
+			    that follows as the primary source. */}
 			<FilmFramePlate timecodeSeed={93} className={css({ marginBlockStart: '8', padding: '6' })}>
 				<p className={css({ ...noteMonoSm, margin: '0' })}>Where to verify — 説明の確かめ先</p>
 				<p className={sourceNoteClassName} style={{ marginBlockStart: '8px' }}>
 					pc-setup はユーザー設定そのものを持ちません。境界は上流 README の Principles と ADR-0002
 					に記録されています。
 				</p>
-				{hasRootListing ? (
-					<div className={css({ marginBlockStart: '6' })}>
-						<RepoRootPanel snapshot={snapshot} />
-					</div>
-				) : null}
 				<div className={css({ marginBlockStart: '8' })}>
 					<p className={css({ ...noteMonoSm, margin: '0', marginBlockEnd: '3' })}>
 						Sources — 一次情報
@@ -1052,59 +1100,5 @@ function ImpactStats({
 				</div>
 			))}
 		</dl>
-	);
-}
-
-/**
- * The repository's top level as a listing (Issue #1298) — the page's
- * visual anchor. Entries come from the allowlisted `layout` README
- * section's `structure` field, so the panel can never show a path the
- * snapshot did not publish. Rendered as text, not an invented tree:
- * the snapshot does not record which entries are directories.
- */
-function RepoRootPanel({
-	snapshot,
-}: {
-	readonly snapshot: NonNullable<ProjectIntroductionView['snapshot']>;
-}) {
-	const layout = snapshot.introduction.sections.find((section) => section.id === 'layout');
-	const entries = layout?.structure ?? [];
-	if (entries.length === 0) return null;
-	return (
-		<Panel
-			as="figure"
-			variant="surface"
-			padding="6"
-			radius="lg"
-			className={css({ margin: '0', width: '100%' })}
-		>
-			<figcaption
-				className={css({
-					fontFamily: 'mono',
-					fontSize: 'xs',
-					letterSpacing: '0.08em',
-					textTransform: 'uppercase',
-					color: 'text.muted',
-				})}
-			>
-				dotfiles /
-			</figcaption>
-			<ScrollRegion label="dotfiles repository root listing">
-				<pre
-					className={css({
-						margin: '0',
-						marginBlockStart: '3',
-						padding: '0',
-						border: '0',
-						fontFamily: 'mono',
-						fontSize: 'sm',
-						lineHeight: '1.9',
-						color: 'text.default',
-					})}
-				>
-					{entries.join('\n')}
-				</pre>
-			</ScrollRegion>
-		</Panel>
 	);
 }

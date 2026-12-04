@@ -280,27 +280,26 @@ function NowRoute() {
 						variant="default"
 					/>
 					<div className={sectionBodyClassName}>
-						{/* Issue #1266 design-fix round 15 (g04) — the named
-						    enumeration drops to SHORT STATUS entries
-						    (`brief`): the hero's いまの焦点 roster already
-						    owns the protagonist set-piece, so the named
-						    records below only prove the enumeration —
-						    name, level, one-line 現況 and an inline fact
-						    line, grouped by weight with air between the
-						    groups instead of a second full ledger.
-						    Round-17 (g04) restores the AREA ladder on
-						    top of the brief rows (`weightBands`): the
-						    enumeration continues the hero's roster
-						    visually — 主軸 still owns the panel and the
-						    display heading while 並行 / 副次 compress —
-						    so the page reads as one programme from the
-						    first view into the full record. */}
+						{/* Issue #1266 design-fix round 21 (g04) — the
+						    named enumeration stops flattening every
+						    weight group into the same brief row
+						    (`brief` is gone): the hero's いまの焦点
+						    roster owns the cover set-piece, and the
+						    enumeration below now continues it as a
+						    WEIGHT LADDER (`weightBands`) — 主軸 sits
+						    on a raised card at display scale, 並行
+						    on a smaller bordered plate, 副次 / 休止
+						    compress to dense ruled rows — so the
+						    owner-picked activities read as different
+						    weights of record by AREA and WHITESPACE
+						    before any heading label is read, and the
+						    chapter can no longer be mistaken for the
+						    observed ledger below. */}
 						<CurrentProjects
 							projects={named}
 							today={today}
 							variant="page"
 							groupHeadingLevel="h3"
-							brief
 							weightBands
 							listTestId="now-named-projects-list"
 						/>

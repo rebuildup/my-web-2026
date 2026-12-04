@@ -4,75 +4,199 @@
   svg{display:block;}
   .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
   .sans{font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;}
-  .cell{fill:#11152a;stroke:#2a3550;}
-  .lbl{fill:#8d97b8;}
-  .ttl{fill:#ffcf8f;}
-  img{image-rendering:auto;}
 </style></head><body>
-<svg width="1600" height="900" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg">
-  <rect width="1600" height="900" fill="#0d1020"/>
-  <text class="mono" x="60" y="70" font-size="26" fill="#ffcf8f" letter-spacing="3">MELTY — PROJECTIONIST CHARACTER SHEET</text>
-  <text class="sans" x="60" y="104" font-size="17" fill="#8d97b8">SCREENING ROOM (proposal J) — 映写技師。光源側に立ち、上映の進行を身体で示す。</text>
+<svg width="1600" height="980" viewBox="0 0 1600 980" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="cellGlow" cx=".5" cy=".35" r=".8">
+      <stop offset="0" stop-color="#1a2140"/><stop offset="1" stop-color="#11152a"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="980" fill="#0d1020"/>
+  <rect width="1600" height="980" fill="url(#cellGlow)" opacity=".5"/>
+  <text class="mono" x="60" y="64" font-size="26" fill="#ffcf8f" letter-spacing="3">MELTY — PROJECTIONIST CHARACTER SHEET</text>
+  <text class="sans" x="60" y="98" font-size="17" fill="#aeb8d4">SCREENING ROOM (proposal J) — 映写技師。光源側に立ち、上映の進行を身体で示す。</text>
 
-  <!-- row 1: base poses -->
+  <!-- ============ POSE 01 IDLE ============ -->
   <g transform="translate(60,140)">
-    <rect class="cell" x="0" y="0" width="300" height="240" rx="10"/>
-    <image href="assets/idle-0.png" x="100" y="60" width="96" height="104" opacity=".95"/>
-    <text class="mono" x="16" y="222" font-size="13" class="lbl">IDLE — house light, awaiting reel</text>
-  </g>
-  <g transform="translate(390,140)">
-    <rect class="cell" x="0" y="0" width="300" height="240" rx="10"/>
-    <image href="assets/waving-0.png" x="102" y="60" width="96" height="104" opacity=".95"/>
-    <text class="mono" x="16" y="222" font-size="13" class="lbl">WAVE — reel change / cue</text>
-  </g>
-  <g transform="translate(720,140)">
-    <rect class="cell" x="0" y="0" width="300" height="240" rx="10"/>
-    <image href="assets/running-right-0.png" x="102" y="60" width="96" height="104" opacity=".95"/>
-    <text class="mono" x="16" y="222" font-size="13" class="lbl">RUN → — scene change sweep</text>
-  </g>
-  <g transform="translate(1050,140)">
-    <rect class="cell" x="0" y="0" width="300" height="240" rx="10"/>
-    <image href="assets/look-right-0.png" x="102" y="60" width="96" height="104" opacity=".95"/>
-    <text class="mono" x="16" y="222" font-size="13" class="lbl">LOOK → — audience reaction</text>
-  </g>
-  <g transform="translate(1380,140)">
-    <rect class="cell" x="0" y="0" width="140" height="240" rx="10"/>
-    <text class="mono" x="16" y="60" font-size="12" class="lbl">POSE</text>
-    <text class="mono" x="16" y="86" font-size="12" class="lbl">LOOK ↑ ↓ ←</text>
-    <image href="assets/look-up-0.png" x="22" y="110" width="96" height="52" opacity=".8"/>
-    <text class="mono" x="16" y="222" font-size="11" class="lbl">gaze variants</text>
-  </g>
-
-  <!-- row 2: role studies — Melty + booth/lamp/film context -->
-  <g transform="translate(60,430)">
-    <rect class="cell" x="0" y="0" width="460" height="400" rx="10"/>
-    <text class="mono" x="20" y="34" font-size="14" class="ttl">ROLE 01 — booth resident</text>
-    <rect x="60" y="80" width="340" height="180" rx="8" fill="#0a0d18" stroke="#2a3550"/>
-    <circle cx="230" cy="150" r="60" fill="#ffc978" opacity=".25"/>
-    <image href="assets/idle-0.png" x="182" y="120" width="96" height="104" opacity=".95"/>
-    <circle cx="330" cy="120" r="10" fill="#ffd9a0"/>
-    <text class="mono" x="20" y="310" font-size="12" class="lbl">idle at the lamp — the booth is his post; he never leaves frame right</text>
-  </g>
-  <g transform="translate(560,430)">
-    <rect class="cell" x="0" y="0" width="460" height="400" rx="10"/>
-    <text class="mono" x="20" y="34" font-size="14" class="ttl">ROLE 02 — changeover</text>
-    <rect x="60" y="80" width="340" height="180" rx="8" fill="#0a0d18" stroke="#2a3550"/>
-    <image href="assets/running-left-0.png" x="182" y="120" width="96" height="104" opacity=".95"/>
-    <rect x="80" y="230" width="300" height="10" fill="#1d2333"/>
-    <circle cx="120" cy="235" r="5" fill="#3a4666"/><circle cx="200" cy="235" r="5" fill="#3a4666"/><circle cx="280" cy="235" r="5" fill="#3a4666"/>
-    <text class="mono" x="20" y="310" font-size="12" class="lbl">run strip across the sprocket rail — scene transitions are HIS movement</text>
-  </g>
-  <g transform="translate(1060,430)">
-    <rect class="cell" x="0" y="0" width="460" height="400" rx="10"/>
-    <text class="mono" x="20" y="34" font-size="14" class="ttl">ROLE 03 — cue to audience</text>
-    <rect x="60" y="80" width="340" height="180" rx="8" fill="#0a0d18" stroke="#2a3550"/>
-    <image href="assets/waving-0.png" x="182" y="120" width="96" height="104" opacity=".95"/>
-    <path d="M250 120 q40 -30 80 -6" stroke="#ffb85e" stroke-width="3" fill="none" stroke-dasharray="6 6"/>
-    <text class="mono" x="250" y="110" font-size="12" fill="#ffb85e">cue</text>
-    <text class="mono" x="20" y="310" font-size="12" class="lbl">wave = start/next reel; the only pose that addresses the reader directly</text>
+    <rect x="0" y="0" width="350" height="430" rx="12" fill="#11152a" stroke="#2a3550" stroke-width="2"/>
+    <rect x="0" y="0" width="350" height="430" rx="12" fill="none" stroke="#ffcf8f" stroke-width="1" opacity=".15"/>
+    <!-- spotlight cone -->
+    <polygon points="175,60 60,380 290,380" fill="#ffcf8f" opacity=".05"/>
+    <!-- Melty idle: navy blob, cream face -->
+    <g transform="translate(175,215)">
+      <ellipse cx="0" cy="150" rx="120" ry="20" fill="#04050a" opacity=".5"/>
+      <ellipse cx="0" cy="60" rx="105" ry="120" fill="#3d4c7a"/>
+      <ellipse cx="0" cy="0" rx="72" ry="76" fill="#3d4c7a"/>
+      <!-- ears -->
+      <path d="M-52 -60 l -20 -42 38 16 z" fill="#3d4c7a"/>
+      <path d="M52 -60 l 20 -42 -38 16 z" fill="#3d4c7a"/>
+      <!-- face patch -->
+      <ellipse cx="0" cy="6" rx="48" ry="44" fill="#f2e4c8"/>
+      <ellipse cx="-18" cy="0" rx="9" ry="13" fill="#14100a"/>
+      <ellipse cx="18" cy="0" rx="9" ry="13" fill="#14100a"/>
+      <circle cx="-15" cy="-3" r="3" fill="#f6f1e3"/>
+      <circle cx="21" cy="-3" r="3" fill="#f6f1e3"/>
+      <path d="M-10 26 q 10 10 20 0" stroke="#14100a" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <!-- arms down -->
+      <ellipse cx="-88" cy="120" rx="16" ry="34" fill="#33406a" transform="rotate(14 -88 120)"/>
+      <ellipse cx="88" cy="120" rx="16" ry="34" fill="#33406a" transform="rotate(-14 88 120)"/>
+      <!-- rim light -->
+      <path d="M-100 40 a 105 120 0 0 1 200 0" stroke="#ffcf8f" stroke-width="4" fill="none" opacity=".5"/>
+    </g>
+    <text class="mono" x="22" y="398" font-size="15" fill="#ffcf8f">POSE 01 — IDLE</text>
+    <text class="sans" x="22" y="420" font-size="13" fill="#aeb8d4">house light, awaiting reel</text>
   </g>
 
-  <!-- bottom note -->
-  <text class="mono" x="60" y="860" font-size="13" fill="#5d6780">Frames extracted from committed sprites (public/pets/melty/*.webp) — poses are existing assets; role studies show intended screen placement, not new artwork.</text>
+  <!-- ============ POSE 02 WAVE / CUE ============ -->
+  <g transform="translate(450,140)">
+    <rect x="0" y="0" width="350" height="430" rx="12" fill="#11152a" stroke="#2a3550" stroke-width="2"/>
+    <!-- before/after cue pair -->
+    <g transform="translate(30,36)">
+      <rect x="0" y="0" width="135" height="120" rx="8" fill="#0a0d18" stroke="#2a3550"/>
+      <g transform="translate(67,60) scale(.42)">
+        <ellipse cx="0" cy="60" rx="105" ry="120" fill="#3d4c7a"/>
+        <ellipse cx="0" cy="0" rx="72" ry="76" fill="#3d4c7a"/>
+        <ellipse cx="0" cy="6" rx="48" ry="44" fill="#f2e4c8"/>
+        <ellipse cx="-18" cy="0" rx="9" ry="13" fill="#14100a"/><ellipse cx="18" cy="0" rx="9" ry="13" fill="#14100a"/>
+        <ellipse cx="-88" cy="120" rx="16" ry="34" fill="#33406a" transform="rotate(14 -88 120)"/>
+        <ellipse cx="88" cy="120" rx="16" ry="34" fill="#33406a" transform="rotate(-14 88 120)"/>
+      </g>
+      <text class="mono" x="10" y="102" font-size="11" fill="#8d97b8">before</text>
+    </g>
+    <text class="mono" x="185" y="112" font-size="20" fill="#ffcf8f">→</text>
+    <g transform="translate(215,36)">
+      <rect x="0" y="0" width="135" height="120" rx="8" fill="#0a0d18" stroke="#ffcf8f" stroke-width="1.5" opacity=".95"/>
+      <g transform="translate(67,60) scale(.42)">
+        <ellipse cx="0" cy="60" rx="105" ry="120" fill="#3d4c7a"/>
+        <ellipse cx="0" cy="0" rx="72" ry="76" fill="#3d4c7a"/>
+        <path d="M52 -60 l 20 -42 -38 16 z" fill="#3d4c7a"/>
+        <path d="M-52 -60 l -20 -42 38 16 z" fill="#3d4c7a"/>
+        <ellipse cx="0" cy="6" rx="48" ry="44" fill="#f2e4c8"/>
+        <ellipse cx="-18" cy="0" rx="9" ry="13" fill="#14100a"/><ellipse cx="18" cy="0" rx="9" ry="13" fill="#14100a"/>
+        <path d="M-10 26 q 10 10 20 0" stroke="#14100a" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <ellipse cx="-88" cy="120" rx="16" ry="34" fill="#33406a" transform="rotate(14 -88 120)"/>
+        <ellipse cx="60" cy="40" rx="18" ry="52" fill="#33406a" transform="rotate(-38 60 40)"/>
+        <path d="M-60 -10 a 105 120 0 0 1 200 0" stroke="#ffcf8f" stroke-width="4" fill="none" opacity=".5"/>
+      </g>
+      <text class="mono" x="10" y="102" font-size="11" fill="#ffcf8f">cue</text>
+    </g>
+    <!-- main pose -->
+    <g transform="translate(175,252) scale(.88)">
+      <ellipse cx="0" cy="150" rx="120" ry="20" fill="#04050a" opacity=".5"/>
+      <ellipse cx="0" cy="60" rx="105" ry="120" fill="#3d4c7a"/>
+      <ellipse cx="0" cy="0" rx="72" ry="76" fill="#3d4c7a"/>
+      <path d="M-52 -60 l -20 -42 38 16 z" fill="#3d4c7a"/>
+      <path d="M52 -60 l 20 -42 -38 16 z" fill="#3d4c7a"/>
+      <ellipse cx="0" cy="6" rx="48" ry="44" fill="#f2e4c8"/>
+      <ellipse cx="-18" cy="0" rx="9" ry="13" fill="#14100a"/><ellipse cx="18" cy="0" rx="9" ry="13" fill="#14100a"/>
+      <circle cx="-15" cy="-3" r="3" fill="#f6f1e3"/><circle cx="21" cy="-3" r="3" fill="#f6f1e3"/>
+      <path d="M-10 26 q 10 10 20 0" stroke="#14100a" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <ellipse cx="-88" cy="120" rx="16" ry="34" fill="#33406a" transform="rotate(14 -88 120)"/>
+      <ellipse cx="60" cy="40" rx="18" ry="52" fill="#33406a" transform="rotate(-38 60 40)"/>
+      <path d="M-60 -10 a 105 120 0 0 1 200 0" stroke="#ffcf8f" stroke-width="4" fill="none" opacity=".5"/>
+    </g>
+    <text class="mono" x="22" y="398" font-size="15" fill="#ffcf8f">POSE 02 — WAVE / CUE</text>
+    <text class="sans" x="22" y="420" font-size="13" fill="#aeb8d4">reel change — arm raises as light cue</text>
+  </g>
+
+  <!-- ============ POSE 03 RUN ============ -->
+  <g transform="translate(840,140)">
+    <rect x="0" y="0" width="350" height="430" rx="12" fill="#11152a" stroke="#2a3550" stroke-width="2"/>
+    <g stroke="#ffcf8f" stroke-width="3" stroke-linecap="round" opacity=".4">
+      <line x1="40" y1="250" x2="90" y2="250"/><line x1="30" y1="300" x2="80" y2="300"/><line x1="50" y1="350" x2="95" y2="350"/>
+    </g>
+    <g transform="translate(180,238) scale(.95)">
+      <ellipse cx="0" cy="150" rx="110" ry="18" fill="#04050a" opacity=".5"/>
+      <!-- leaning body -->
+      <g transform="rotate(-8)">
+        <ellipse cx="0" cy="60" rx="100" ry="115" fill="#3d4c7a"/>
+        <ellipse cx="0" cy="-5" rx="70" ry="74" fill="#3d4c7a"/>
+        <path d="M-50 -62 l -18 -40 36 15 z" fill="#3d4c7a" transform="translate(14 -6)"/>
+        <path d="M50 -62 l 20 -40 -36 15 z" fill="#3d4c7a" transform="translate(14 -6)"/>
+        <ellipse cx="8" cy="0" rx="46" ry="42" fill="#f2e4c8"/>
+        <ellipse cx="-8" cy="-4" rx="8" ry="12" fill="#14100a"/><ellipse cx="26" cy="-4" rx="8" ry="12" fill="#14100a"/>
+        <circle cx="-5" cy="-7" r="3" fill="#f6f1e3"/><circle cx="29" cy="-7" r="3" fill="#f6f1e3"/>
+        <path d="M2 24 q 10 8 20 0" stroke="#14100a" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <!-- pumping arms -->
+        <ellipse cx="-80" cy="100" rx="15" ry="40" fill="#33406a" transform="rotate(40 -80 100)"/>
+        <ellipse cx="80" cy="90" rx="15" ry="40" fill="#33406a" transform="rotate(-50 80 90)"/>
+        <path d="M-70 -20 a 100 115 0 0 1 190 0" stroke="#ffcf8f" stroke-width="4" fill="none" opacity=".5"/>
+      </g>
+      <!-- feet -->
+      <ellipse cx="-40" cy="185" rx="22" ry="10" fill="#2a3550"/>
+      <ellipse cx="55" cy="180" rx="22" ry="10" fill="#2a3550"/>
+    </g>
+    <text class="mono" x="22" y="398" font-size="15" fill="#ffcf8f">POSE 03 — RUN →</text>
+    <text class="sans" x="22" y="420" font-size="13" fill="#aeb8d4">scene-change sweep across the booth</text>
+  </g>
+
+  <!-- ============ POSE 04 LOOK ============ -->
+  <g transform="translate(1230,140)">
+    <rect x="0" y="0" width="350" height="430" rx="12" fill="#11152a" stroke="#2a3550" stroke-width="2"/>
+    <!-- gaze target -->
+    <circle cx="300" cy="90" r="4" fill="#ffcf8f"/>
+    <path d="M296 96 q 4 8 8 0" stroke="#ffcf8f" stroke-width="2" fill="none" opacity=".6"/>
+    <g transform="translate(175,196)">
+      <ellipse cx="0" cy="160" rx="120" ry="20" fill="#04050a" opacity=".5"/>
+      <ellipse cx="0" cy="70" rx="105" ry="120" fill="#3d4c7a"/>
+      <!-- head turned right -->
+      <g transform="translate(18,-10) rotate(10)">
+        <ellipse cx="0" cy="0" rx="70" ry="74" fill="#3d4c7a"/>
+        <path d="M-48 -58 l -18 -40 36 15 z" fill="#3d4c7a"/>
+        <path d="M48 -58 l 20 -40 -36 15 z" fill="#3d4c7a"/>
+        <ellipse cx="8" cy="6" rx="46" ry="42" fill="#f2e4c8"/>
+        <!-- eyes looking right -->
+        <ellipse cx="20" cy="0" rx="9" ry="13" fill="#14100a"/>
+        <ellipse cx="44" cy="0" rx="9" ry="13" fill="#14100a"/>
+        <circle cx="23" cy="-3" r="3" fill="#f6f1e3"/><circle cx="47" cy="-3" r="3" fill="#f6f1e3"/>
+        <path d="M16 26 q 12 10 26 2" stroke="#14100a" stroke-width="4" fill="none" stroke-linecap="round"/>
+      </g>
+      <ellipse cx="-88" cy="130" rx="16" ry="34" fill="#33406a" transform="rotate(14 -88 130)"/>
+      <ellipse cx="88" cy="130" rx="16" ry="34" fill="#33406a" transform="rotate(-14 88 130)"/>
+      <path d="M-70 -20 a 105 120 0 0 1 190 0" stroke="#ffcf8f" stroke-width="4" fill="none" opacity=".5"/>
+    </g>
+    <text class="mono" x="22" y="398" font-size="15" fill="#ffcf8f">POSE 04 — LOOK →</text>
+    <text class="sans" x="22" y="420" font-size="13" fill="#aeb8d4">audience reaction / next reel</text>
+  </g>
+
+  <!-- ============ ROLE STRIP ============ -->
+  <g transform="translate(60,610)">
+    <rect x="0" y="0" width="1480" height="330" rx="12" fill="#0f1322" stroke="#2a3550" stroke-width="2"/>
+    <text class="mono" x="30" y="44" font-size="15" fill="#ffcf8f">ROLE MAP — booth geography</text>
+    <!-- lamp -->
+    <g transform="translate(120,120)">
+      <polygon points="-30,0 30,0 14,44 -14,44" fill="#2a3550"/>
+      <circle cx="0" cy="8" r="10" fill="#ffd9a0"/>
+      <text class="mono" x="-46" y="90" font-size="12" fill="#aeb8d4">lamp / light source</text>
+    </g>
+    <!-- light beam -->
+    <polygon points="150,128 430,128 660,290 250,290" fill="#ffcf8f" opacity=".1"/>
+    <!-- Melty at post -->
+    <g transform="translate(430,180) scale(.62)">
+      <ellipse cx="0" cy="60" rx="105" ry="120" fill="#3d4c7a"/>
+      <ellipse cx="0" cy="0" rx="72" ry="76" fill="#3d4c7a"/>
+      <ellipse cx="0" cy="6" rx="48" ry="44" fill="#f2e4c8"/>
+      <ellipse cx="-18" cy="0" rx="9" ry="13" fill="#14100a"/><ellipse cx="18" cy="0" rx="9" ry="13" fill="#14100a"/>
+      <path d="M-10 26 q 10 10 20 0" stroke="#14100a" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <ellipse cx="-88" cy="120" rx="16" ry="34" fill="#33406a" transform="rotate(14 -88 120)"/>
+      <ellipse cx="88" cy="120" rx="16" ry="34" fill="#33406a" transform="rotate(-14 88 120)"/>
+      <path d="M-60 -10 a 105 120 0 0 1 200 0" stroke="#ffcf8f" stroke-width="4" fill="none" opacity=".5"/>
+    </g>
+    <text class="mono" x="370" y="314" font-size="12" fill="#aeb8d4">Melty — booth post</text>
+    <!-- screen -->
+    <g transform="translate(700,90)">
+      <rect x="0" y="0" width="300" height="170" rx="8" fill="#05060c" stroke="#3a4666" stroke-width="3"/>
+      <rect x="14" y="14" width="272" height="142" fill="#1a2140"/>
+      <rect x="0" y="0" width="300" height="170" rx="8" fill="#ffcf8f" opacity=".05"/>
+      <text class="mono" x="60" y="92" font-size="20" fill="#ffcf8f" opacity=".8">SCREEN</text>
+      <text class="mono" x="24" y="310" font-size="12" fill="#aeb8d4">screen — the film itself</text>
+    </g>
+    <!-- audience arrow -->
+    <path d="M1120 200 q 60 40 120 0" stroke="#8d97b8" stroke-width="3" fill="none" marker-end="url(#arr)"/>
+    <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#8d97b8"/></marker></defs>
+    <text class="mono" x="1080" y="160" font-size="12" fill="#aeb8d4">audience →</text>
+    <text class="sans" x="30" y="300" font-size="14" fill="#dfe5f5">he faces the audience, lamp at his back-left, screen dead ahead — every pose reads against the booth.</text>
+  </g>
+  <text class="mono" x="60" y="960" font-size="12" fill="#8d97b8">authored SVG poses — pet sprite frames are partial crops and are not used for full-body reads.</text>
 </svg>
 </body></html>

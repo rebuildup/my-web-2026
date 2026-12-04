@@ -4,35 +4,78 @@
   svg{display:block;}
   .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
   .sans{font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;}
+  .serif{font-family:Georgia,"Hiragino Mincho ProN","Yu Mincho",serif;}
 </style></head><body>
 <svg width="1600" height="1000" viewBox="0 0 1600 1000" xmlns="http://www.w3.org/2000/svg">
   <rect width="1600" height="1000" fill="#e8e4d8"/>
   <text class="mono" x="60" y="60" font-size="20" fill="#8a4b12">SPATIAL STUDY — LIGHT MODE / INDEX</text>
   <text class="sans" x="60" y="100" font-size="34" fill="#1c1a14">上映中 — daytime screening room</text>
   <!-- auditorium wall: warm plaster -->
-  <rect x="60" y="140" width="1480" height="720" rx="14" fill="#f4efe2" stroke="#c9c0a8" stroke-width="2"/>
-  <!-- screen -->
-  <rect x="120" y="180" width="860" height="480" rx="8" fill="#fffdf6" stroke="#b8ad90" stroke-width="3"/>
-  <image href="assets/screen-hero.png" x="140" y="200" width="820" height="440" preserveAspectRatio="xMidYMid slice"/>
+  <rect x="60" y="140" width="1480" height="720" rx="14" fill="#efe9da" stroke="#c9c0a8" stroke-width="2"/>
+  <!-- screen: white projection surface, amber spill at its foot -->
+  <rect x="134" y="192" width="860" height="480" rx="8" fill="#1c1a14" opacity=".08"/>
+  <rect x="120" y="180" width="860" height="480" rx="8" fill="#ffffff" stroke="#b8ad90" stroke-width="3"/>
+  <svg x="140" y="200" width="820" height="400" viewBox="0 60 1600 600" preserveAspectRatio="xMidYMid slice">
+    <image href="assets/screen-hero.png" x="0" y="0" width="1600" height="800"/>
+  </svg>
   <rect x="140" y="560" width="820" height="80" fill="#1c1a14"/>
-  <text class="mono" x="170" y="612" font-size="24" fill="#ffcf8f">NOW SHOWING — my-web-2026 · 48min</text>
-  <!-- house lights: wooden rail + seats suggestion -->
-  <rect x="1020" y="180" width="480" height="480" rx="8" fill="#efe6cf" stroke="#c9c0a8" stroke-width="2"/>
-  <text class="mono" x="1050" y="220" font-size="16" fill="#8a4b12">TONIGHT'S PROGRAMME</text>
-  <g font-size="19" fill="#3a352a">
-    <text x="1050" y="270"><tspan fill="#8a4b12" font-weight="700">19:00</tspan><tspan dx="14">my-web-2026</tspan></text>
-    <text x="1050" y="310"><tspan fill="#6d6552">21:30</tspan><tspan dx="14">herdr-t3</tspan></text>
-    <text x="1050" y="350"><tspan fill="#6d6552">23:00</tspan><tspan dx="14">FlashBeat</tspan></text>
-    <text x="1050" y="390"><tspan fill="#6d6552">24:30</tspan><tspan dx="14">ae-test</tspan></text>
+  <line x1="120" y1="660" x2="980" y2="660" stroke="#ffcf8f" stroke-width="3" opacity=".55"/>
+  <text class="mono" x="170" y="612" font-size="24" fill="#ffcf8f">NOW SHOWING — my-web-2026 · matinee</text>
+  <!-- programme board: paper pinned to wall, lifted by its shadow -->
+  <rect x="1034" y="194" width="452" height="466" rx="6" fill="#d8cdb2" opacity=".8"/>
+  <rect x="1020" y="180" width="480" height="480" rx="8" fill="#fffdf6" stroke="#b8ad90" stroke-width="2"/>
+  <ellipse cx="1064" cy="202" rx="9" ry="6" fill="#1c1a14" opacity=".18"/>
+  <circle cx="1060" cy="196" r="7" fill="#c96a5a"/>
+  <ellipse cx="1464" cy="202" rx="9" ry="6" fill="#1c1a14" opacity=".18"/>
+  <circle cx="1460" cy="196" r="7" fill="#c96a5a"/>
+  <text class="serif" x="1050" y="222" font-size="20" fill="#1c1a14">本日のプログラム</text>
+  <text class="mono" x="1050" y="248" font-size="13" fill="#8a4b12">TODAY'S PROGRAMME — matinee</text>
+  <rect x="1050" y="264" width="420" height="2" fill="#8a4b12"/>
+  <g font-size="18" fill="#3a352a">
+    <text x="1050" y="310"><tspan fill="#8a4b12" font-weight="700">13:00</tspan><tspan dx="14">my-web-2026</tspan></text>
+    <text x="1050" y="348"><tspan fill="#6d6552">15:30</tspan><tspan dx="14">herdr-t3</tspan></text>
+    <text x="1050" y="386"><tspan fill="#6d6552">18:00</tspan><tspan dx="14">FlashBeat</tspan></text>
+    <text x="1050" y="424"><tspan fill="#6d6552">20:30</tspan><tspan dx="14">ae-test</tspan></text>
   </g>
-  <rect x="120" y="700" width="1380" height="120" rx="8" fill="#2a2620"/>
-  <g fill="#4a4438">
-    <rect x="160" y="730" width="180" height="50" rx="6"/><rect x="380" y="730" width="180" height="50" rx="6"/><rect x="600" y="730" width="180" height="50" rx="6"/><rect x="820" y="730" width="180" height="50" rx="6"/><rect x="1040" y="730" width="180" height="50" rx="6"/><rect x="1260" y="730" width="180" height="50" rx="6"/>
+  <rect x="1050" y="470" width="420" height="1" fill="#c9c0a8"/>
+  <text class="mono" x="1050" y="510" font-size="13" fill="#8a4b12">EXIT — aisle right →</text>
+  <text class="mono" x="1050" y="538" font-size="12" fill="#6d6552">house lights up at 21:00</text>
+  <rect x="1410" y="600" width="100" height="30" rx="4" fill="#1c1a14"/>
+  <text class="mono" x="1422" y="621" font-size="14" fill="#ffcf8f">出口 →</text>
+  <!-- seats: two staggered rows with backs, aisle gap, not uniform buttons -->
+  <rect x="120" y="700" width="1380" height="140" rx="8" fill="#d8cdb2" opacity=".5"/>
+  <g>
+    <!-- back row: continuous bench back with seams -->
+    <rect x="120" y="712" width="1380" height="46" rx="8" fill="#b8ab8c"/>
+    <g stroke="#a3967a" stroke-width="2">
+      <line x1="300" y1="714" x2="300" y2="756"/><line x1="480" y1="714" x2="480" y2="756"/><line x1="660" y1="714" x2="660" y2="756"/><line x1="840" y1="714" x2="840" y2="756"/><line x1="1020" y1="714" x2="1020" y2="756"/><line x1="1200" y1="714" x2="1200" y2="756"/><line x1="1380" y1="714" x2="1380" y2="756"/>
+    </g>
+    <!-- front row -->
+    <rect x="100" y="772" width="1400" height="56" rx="9" fill="#8a7d63"/>
+    <g stroke="#6f6350" stroke-width="2">
+      <line x1="300" y1="774" x2="300" y2="826"/><line x1="500" y1="774" x2="500" y2="826"/><line x1="700" y1="774" x2="700" y2="826"/><line x1="1100" y1="774" x2="1100" y2="826"/><line x1="1300" y1="774" x2="1300" y2="826"/>
+    </g>
+    <!-- aisle gaps cut through both rows -->
+    <rect x="800" y="700" width="80" height="140" fill="#e8e4d8"/>
+    <rect x="1000" y="700" width="80" height="140" fill="#e8e4d8"/>
+    <rect x="1420" y="700" width="100" height="140" fill="#e8e4d8"/>
+    <text class="mono" x="826" y="786" font-size="11" fill="#8a4b12" transform="rotate(90 826 786)">aisle</text>
   </g>
-  <text class="mono" x="160" y="762" font-size="13" fill="#cfc5a8">seats — aisle · exit →</text>
-  <!-- Melty on aisle rail -->
-  <image href="assets/idle-0.png" x="1330" y="640" width="80" height="86" opacity=".95"/>
+  <text class="mono" x="160" y="872" font-size="15" fill="#4a4438">seats — two rows · aisle · exit →</text>
+  <!-- Melty peeking over the seat rail at the aisle end (authored pose) -->
+  <g transform="translate(706,646) scale(.34)">
+    <ellipse cx="0" cy="60" rx="105" ry="120" fill="#3d4c7a"/>
+    <ellipse cx="0" cy="0" rx="72" ry="76" fill="#3d4c7a"/>
+    <path d="M-52 -60 l -20 -42 38 16 z" fill="#3d4c7a"/>
+    <path d="M52 -60 l 20 -42 -38 16 z" fill="#3d4c7a"/>
+    <ellipse cx="0" cy="6" rx="48" ry="44" fill="#f2e4c8"/>
+    <ellipse cx="-18" cy="0" rx="9" ry="13" fill="#14100a"/><ellipse cx="18" cy="0" rx="9" ry="13" fill="#14100a"/>
+    <path d="M-10 26 q 10 10 20 0" stroke="#14100a" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="-88" cy="120" rx="16" ry="34" fill="#33406a" transform="rotate(14 -88 120)"/>
+    <ellipse cx="88" cy="120" rx="16" ry="34" fill="#33406a" transform="rotate(-14 88 120)"/>
+    <path d="M-60 -10 a 105 120 0 0 1 200 0" stroke="#8a4b12" stroke-width="4" fill="none" opacity=".5"/>
+  </g>
   <!-- annotations -->
-  <text class="mono" x="60" y="900" font-size="14" fill="#6d6552">LIGHT = 昼の試写室。スクリーンは白い上映面、番組表は紙の掲示、座席列が奥行きを担う。Melty は通路の端で常駐。</text>
+  <text class="mono" x="60" y="930" font-size="14" fill="#5d5546">LIGHT = 昼の試写室。スクリーンは白い上映面、番組表は壁に貼る紙、二列の客席が奥行きを担う。Melty は通路の端から顔だけ出す。</text>
 </svg>
 </body></html>

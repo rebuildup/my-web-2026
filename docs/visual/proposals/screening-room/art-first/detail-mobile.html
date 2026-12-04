@@ -6,13 +6,21 @@
   .sans{font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;}
 </style></head><body>
 <svg width="390" height="1280" viewBox="0 0 390 1280" xmlns="http://www.w3.org/2000/svg">
+  <defs><radialGradient id="vigDM" cx=".5" cy=".45" r=".75">
+    <stop offset=".55" stop-color="#0a0d18" stop-opacity="0"/><stop offset="1" stop-color="#0a0d18" stop-opacity=".5"/>
+  </radialGradient></defs>
   <rect width="390" height="1280" fill="#0d1020"/>
   <text class="mono" x="20" y="50" font-size="12" fill="#ffb85e">DETAIL — MOBILE / my-web-2026</text>
   <!-- main screen -->
   <rect x="12" y="70" width="366" height="300" rx="10" fill="#0e1220" stroke="#2a3550" stroke-width="2"/>
-  <!-- face light on the still -->
-  <ellipse cx="195" cy="185" rx="90" ry="55" fill="#ffcf8f" opacity=".16"/>
   <image href="assets/hero-still.png" x="22" y="80" width="346" height="190" preserveAspectRatio="xMidYMid slice"/>
+  <!-- face/shoulder light on the still + foot pool lifting Melty off the floor -->
+  <ellipse cx="195" cy="185" rx="90" ry="55" fill="#ffcf8f" opacity=".16"/>
+  <ellipse cx="195" cy="200" rx="110" ry="46" fill="#ffcf8f" opacity=".08"/>
+  <ellipse cx="195" cy="252" rx="150" ry="22" fill="#ffcf8f" opacity=".05"/>
+  <rect x="22" y="80" width="346" height="190" fill="url(#vigDM)"/>
+  <ellipse cx="195" cy="258" rx="72" ry="9" fill="#0a0d18" opacity=".55"/>
+  <ellipse cx="195" cy="256" rx="38" ry="6" fill="#04050a" opacity=".7"/>
   <rect x="22" y="270" width="346" height="100" fill="#0a0d18"/>
   <text class="mono" x="36" y="308" font-size="17" fill="#ffcf8f">FEATURE — my-web-2026</text>
   <text class="sans" x="36" y="336" font-size="13" fill="#aeb8d4">Cloudflare Workers 上の個人 Web PF。</text>
@@ -39,16 +47,13 @@
   <!-- reel nav -->
   <g transform="translate(12,800)">
     <rect width="366" height="70" rx="8" fill="#0b0d14" stroke="#232c44"/>
-    <text class="mono" x="14" y="34" font-size="14" fill="#dfe5f5">← PREV · tools</text>
-    <text class="mono" x="14" y="58" font-size="12" fill="#aab4d0">開発ツール集</text>
-    <text class="mono" x="196" y="34" font-size="13" fill="#ffcf8f">NOW SHOWING</text>
-    <text class="mono" x="196" y="58" font-size="12" fill="#aab4d0">my-web-2026</text>
-    <text class="mono" x="296" y="34" font-size="14" fill="#dfe5f5">NEXT → about</text>
-    <text class="mono" x="296" y="58" font-size="12" fill="#aab4d0">制作者について</text>
+    <text class="mono" x="14" y="34" font-size="14" fill="#dfe5f5">← tools</text>
+    <text class="mono" x="14" y="58" font-size="12" fill="#aab4d0">前の作品</text>
+    <text class="mono" x="132" y="34" font-size="15" fill="#ffcf8f">NOW</text>
+    <text class="mono" x="132" y="58" font-size="12" fill="#aab4d0">上映中</text>
+    <text class="mono" x="292" y="34" font-size="14" fill="#dfe5f5">about →</text>
+    <text class="mono" x="292" y="58" font-size="12" fill="#aab4d0">次の作品</text>
   </g>
-  <svg x="296" y="828" width="84" height="90" viewBox="4 0 88 84" preserveAspectRatio="xMidYMid meet">
-    <image href="assets/idle-0.png" x="0" y="0" width="96" height="104"/>
-  </svg>
   <text class="mono" x="20" y="985" font-size="12" fill="#8d97b8">order: screen → pamphlet → reel.</text>
   <rect x="0" y="1000" width="390" height="280" fill="#05060c"/>
 </svg>

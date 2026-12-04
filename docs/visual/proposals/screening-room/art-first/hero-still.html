@@ -17,6 +17,9 @@
     <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#10131f"/><stop offset="1" stop-color="#07080e"/>
     </linearGradient>
+    <radialGradient id="contact" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#04050a" stop-opacity=".95"/><stop offset=".35" stop-color="#04050a" stop-opacity=".8"/><stop offset=".7" stop-color="#04050a" stop-opacity=".3"/><stop offset="1" stop-color="#04050a" stop-opacity="0"/>
+    </radialGradient>
   </defs>
   <rect width="1600" height="800" fill="url(#sky)"/>
   <rect width="1600" height="800" fill="url(#spot)"/>
@@ -24,18 +27,38 @@
   <rect x="480" y="110" width="640" height="380" rx="8" fill="#05060c" stroke="#3a4666" stroke-width="4"/>
   <rect x="502" y="132" width="596" height="336" fill="url(#screenIn)"/>
   <rect x="502" y="132" width="596" height="336" fill="#ffcf8f" opacity=".05"/>
-  <g stroke="#0a0d18" stroke-width="4" opacity=".45">
-    <line x1="600" y1="132" x2="600" y2="468"/><line x1="742" y1="132" x2="742" y2="468"/><line x1="884" y1="132" x2="884" y2="468"/><line x1="1020" y1="132" x2="1020" y2="468"/>
+  <g opacity=".5">
+    <line x1="560" y1="132" x2="560" y2="468" stroke="#0a0d18" stroke-width="8"/>
+    <line x1="648" y1="132" x2="648" y2="468" stroke="#0a0d18" stroke-width="3"/>
+    <line x1="760" y1="132" x2="760" y2="468" stroke="#0a0d18" stroke-width="9"/>
+    <line x1="880" y1="132" x2="880" y2="468" stroke="#0a0d18" stroke-width="4"/>
+    <line x1="980" y1="132" x2="980" y2="468" stroke="#0a0d18" stroke-width="7"/>
+    <line x1="1060" y1="132" x2="1060" y2="468" stroke="#0a0d18" stroke-width="3"/>
   </g>
-  <g stroke="#4a5878" stroke-width="2" opacity=".7">
-    <line x1="604" y1="132" x2="604" y2="468"/><line x1="746" y1="132" x2="746" y2="468"/><line x1="888" y1="132" x2="888" y2="468"/><line x1="1024" y1="132" x2="1024" y2="468"/>
+  <g opacity=".6">
+    <rect x="502" y="132" width="56" height="336" fill="#8a97c8" opacity=".10"/>
+    <rect x="612" y="132" width="46" height="336" fill="#0a0d18" opacity=".22"/>
+    <rect x="700" y="132" width="60" height="336" fill="#8a97c8" opacity=".07"/>
+    <rect x="826" y="132" width="64" height="336" fill="#0a0d18" opacity=".26"/>
+    <rect x="952" y="132" width="38" height="336" fill="#8a97c8" opacity=".09"/>
+    <rect x="1026" y="132" width="72" height="336" fill="#0a0d18" opacity=".2"/>
   </g>
+  <g opacity=".75">
+    <line x1="568" y1="132" x2="568" y2="468" stroke="#5a6a96" stroke-width="2"/>
+    <line x1="658" y1="132" x2="658" y2="468" stroke="#4a5878" stroke-width="1"/>
+    <line x1="772" y1="132" x2="772" y2="468" stroke="#5a6a96" stroke-width="2.5"/>
+    <line x1="890" y1="132" x2="890" y2="468" stroke="#42507a" stroke-width="1"/>
+    <line x1="990" y1="132" x2="990" y2="468" stroke="#5a6a96" stroke-width="2"/>
+    <line x1="1070" y1="132" x2="1070" y2="468" stroke="#42507a" stroke-width="1"/>
+  </g>
+  <!-- floor -->
+  <rect x="0" y="712" width="1600" height="88" fill="url(#floor)"/>
+  <line x1="0" y1="712" x2="1600" y2="712" stroke="#3a4666" stroke-width="2"/>
   <!-- Melty, back to camera, rim-lit by the screen -->
   <g transform="translate(800,480)">
-    <ellipse cx="0" cy="170" rx="190" ry="28" fill="#04050a" opacity=".75"/>
     <!-- body: lighter fill + left rim light -->
     <!-- coat tail reaches the floor -->
-    <path d="M-92 210 q -12 -125 18 -175 q 30 -52 74 -52 q 44 0 74 52 q 30 50 18 175 l 0 26 q -70 20 -184 0 z" fill="#33406a"/>
+    <path d="M-92 210 q -12 -125 18 -175 q 30 -52 74 -52 q 44 0 74 52 q 30 50 18 175 l 0 18 q -70 16 -184 0 z" fill="#33406a"/>
     <path d="M-92 210 q -12 -125 18 -175 q 30 -52 74 -52 l 0 253 z" fill="#ffcf8f" opacity=".14"/>
     <path d="M-92 210 q -12 -125 18 -175" stroke="#ffcf8f" stroke-width="5" fill="none" opacity=".55"/>
     <!-- head -->
@@ -51,15 +74,11 @@
     <circle cx="-22" cy="-38" r="4" fill="#14100a"/>
     <circle cx="22" cy="-38" r="4" fill="#14100a"/>
     <path d="M-26 -12 q 26 16 52 0" stroke="#ffe9c4" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M-88 204 q 88 20 176 0" stroke="#5a6a96" stroke-width="3" fill="none" opacity=".55"/>
     <!-- shoulders hint of a jacket -->
-    <path d="M-70 120 q 70 26 140 0 l 0 60 q -70 24 -140 0 z" fill="#2a3550" opacity=".9"/>
+    <path d="M-70 120 q 70 26 140 0 l 0 60 q -70 20 -140 0 z" fill="#2a3550" opacity=".9"/>
   </g>
-  <!-- floor -->
-  <rect x="0" y="712" width="1600" height="88" fill="url(#floor)"/>
-  <line x1="0" y1="712" x2="1600" y2="712" stroke="#3a4666" stroke-width="2"/>
-  <ellipse cx="800" cy="706" rx="120" ry="10" fill="#04050a" opacity=".9"/>
-  <ellipse cx="800" cy="712" rx="220" ry="14" fill="#04050a" opacity=".55"/>
-  <ellipse cx="800" cy="718" rx="320" ry="12" fill="#ffcf8f" opacity=".06"/>
+  <ellipse cx="800" cy="724" rx="140" ry="11" fill="url(#contact)"/>
   <!-- film grain dots -->
   <g fill="#ffcf8f" opacity=".3">
     <circle cx="200" cy="200" r="2"/><circle cx="1400" cy="160" r="2"/><circle cx="1350" cy="420" r="2"/><circle cx="250" cy="480" r="2"/><circle cx="760" cy="80" r="2"/><circle cx="880" cy="760" r="2"/><circle cx="420" cy="700" r="2"/><circle cx="1200" cy="720" r="2"/>

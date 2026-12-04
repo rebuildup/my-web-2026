@@ -9,7 +9,7 @@ import { SectionHeading } from '../editorial/primitives/SectionHeading';
 import { SkipLink } from '../editorial/primitives/SkipLink';
 import { TextLink } from '../editorial/primitives/TextLink';
 import { eyebrowMonoXs, focusRing, noteMonoSm } from '../editorial/primitives/shared-styles';
-import { CreditLine, CueTag, PerforationRails } from '../editorial/screening';
+import { CueTag, PerforationRails } from '../editorial/screening';
 import { PURPOSE_LABEL_EN, PURPOSE_LABEL_JA } from './labels';
 import type { PublicContactChannel } from './public';
 
@@ -186,10 +186,30 @@ const ticketEyebrowClassName = css({
 });
 
 /**
+ * The card → ledger hand-off link (Issue #1266 round-23, g02): the
+ * same mono anchor grammar the per-channel `record ↓` links use, so
+ * the panel's foot and every channel row point at the verification
+ * record with one voice. The footer instance lands on the ledger's
+ * own heading — the whole record, not one row.
+ */
+const recordAnchorClassName = css({
+	alignSelf: 'flex-start',
+	fontFamily: 'mono',
+	fontSize: 'xs',
+	letterSpacing: '0.08em',
+	color: 'text.muted',
+	textDecoration: 'underline',
+	textUnderlineOffset: '0.18em',
+	_focusVisible: focusRing,
+	_hover: { color: 'text.default' },
+});
+
+/**
  * The contact ROUTE panel (Issue #1266 design-expansion round 2,
  * g02 review): the page's job is "what do I send, and where does it
  * go" — so the first view answers with a routing table, not a
- * repository intro card. Each row is a CreditLine: the purpose on
+ * repository intro card. Each row is a credit-style destination
+ * line: the purpose on
  * the left, a dotted leader, the destination on the right, the whole
  * row one link. The verified channel rows come first (they are the
  * usable routes); the commission row is the site's own next step,
@@ -338,20 +358,7 @@ function ContactRoutePanel({ channels }: { channels: readonly PublicContactChann
 								{/* The hand-off to the verification record:
 								    the top picks the channel, the ledger
 								    below confirms it. */}
-								<a
-									href={`#contact-channel-${channel.id}`}
-									className={css({
-										alignSelf: 'flex-start',
-										fontFamily: 'mono',
-										fontSize: 'xs',
-										letterSpacing: '0.08em',
-										color: 'text.muted',
-										textDecoration: 'underline',
-										textUnderlineOffset: '0.18em',
-										_focusVisible: focusRing,
-										_hover: { color: 'text.default' },
-									})}
-								>
+								<a href={`#contact-channel-${channel.id}`} className={recordAnchorClassName}>
 									確認記録を見る / verification record ↓
 								</a>
 							</div>
@@ -373,23 +380,68 @@ function ContactRoutePanel({ channels }: { channels: readonly PublicContactChann
 					    no hairline (Issue #1266 round-3, g02). Round-9
 					    (g02): the suspended lane gets its own mono
 					    eyebrow so the board reads OPEN routes vs
-					    SUSPENDED routes as two labelled shelves. */}
+					    SUSPENDED routes as two labelled shelves.
+					    Round-23 (g02): the lane drops to MUTED
+					    fine print — smaller sans, muted ink, a quiet
+					    dotted leader — so the weight order
+					    (open channel at display scale → suspended
+					    lane → verification record below) reads
+					    before any prose does. */}
 					<div className={css({ paddingBlockStart: '4' })}>
 						<p className={cx(ticketEyebrowClassName, css({ marginBlockEnd: '2' }))}>
 							Suspended — 受付停止
 						</p>
-						<CreditLine
-							title={
-								<>
-									<span lang="ja">制作依頼の相談</span>
-									<span lang="en"> · Commission inquiries</span>{' '}
-									<Badge tone="accent">受付休止中 / suspended</Badge>
-								</>
-							}
-							meta="/commission"
+						<a
 							href="/commission"
-						/>
+							className={css({
+								display: 'flex',
+								alignItems: 'baseline',
+								flexWrap: 'wrap',
+								gap: '2',
+								width: '100%',
+								paddingBlock: '2',
+								fontFamily: 'sans',
+								fontSize: 'sm',
+								lineHeight: '1.5',
+								color: 'text.muted',
+								textDecoration: 'none',
+								_focusVisible: focusRing,
+								_hover: { color: 'text.default' },
+							})}
+						>
+							<span className={css({ fontWeight: '500', minWidth: '0' })}>
+								<span lang="ja">制作依頼の相談</span>
+								<span lang="en"> · Commission inquiries</span>{' '}
+								<Badge tone="accent">受付休止中 / suspended</Badge>
+							</span>
+							<span
+								aria-hidden="true"
+								className={css({
+									flex: '1 1 2rem',
+									minWidth: '1rem',
+									borderBottomWidth: '1px',
+									borderBottomStyle: 'dotted',
+									borderBottomColor: 'border.subtle',
+									transform: 'translateY(-0.25em)',
+								})}
+							/>
+							<span
+								className={css({
+									fontFamily: 'mono',
+									fontSize: 'xs',
+									letterSpacing: '0.04em',
+								})}
+							>
+								/commission
+							</span>
+						</a>
 					</div>
+					{/* The card's own exit to the record below: the eye
+					    travels card → ledger down the SAME column the
+					    ledger rows already share (start 6 / span 7). */}
+					<a href="#channels-heading" className={recordAnchorClassName}>
+						確認記録を見る / verification record ↓
+					</a>
 				</div>
 			</Stack>
 		</Panel>

@@ -118,10 +118,35 @@ const observedHeadLabelClassName = css({ letterSpacing: '0.04em' });
 
 const observedHeadValueClassName = css({ color: 'text.default' });
 
+/* Issue #1266 round-23 (g04) — the sub-register markers inside the
+   observed chapter: the recently-moved shelf and the full ledger
+   announce themselves in the same mono cue grammar the chapter
+   head uses, so the density change reads before any row does. */
+const observedSubHeadClassName = css({
+	margin: '0',
+	marginBlockStart: '8',
+	marginBlockEnd: '4',
+	fontFamily: 'mono',
+	fontSize: 'xs',
+	letterSpacing: '0.14em',
+	textTransform: 'uppercase',
+	color: 'text.muted',
+});
+
 /** The GitHub-observed half of the published list (`gh-*` ids). */
 function isGithubObserved(record: CurrentProjectRecord): boolean {
 	return record.id.startsWith(GITHUB_PROJECT_ID_PREFIX);
 }
+
+/**
+ * Issue #1266 round-23 (g04) — how many observed records take the
+ * chapter's "recent moves" shelf. The published order is
+ * `updatedOn`-descending (`orderProjects`), so the HEAD of the
+ * observed list is already the recently-moved set — the shelf
+ * exists to give those rows AREA (standard record density) before
+ * the dense ledger, not to re-decide which records moved.
+ */
+const OBSERVED_RECENT_COUNT = 3;
 
 interface ObservedHeadFact {
 	readonly label: string;
@@ -193,6 +218,21 @@ function NowRoute() {
 	const named = projects.filter((record) => !isGithubObserved(record));
 	const observed = projects.filter(isGithubObserved);
 	const observedHead = observedChapterHead(observed, today);
+	/* Issue #1266 round-23 (g04) — the observed chapter now reads
+	   as a recent-activity tracker, not one undifferentiated
+	   register: the head of the published order (the
+	   most-recently-updated records — `orderProjects` sorts by
+	   最終更新 descending) leads at standard record density, and
+	   the rest keep the dense date-and-volume ledger underneath
+	   as the reference lookup. An absolute recency window was
+	   tried first and rejected: every observed record currently
+	   sits inside the 30-day window, so a date split would never
+	   render — the shelf has to come from the ORDER, which is the
+	   published claim anyway. The split only exists when the
+	   ledger is long enough to need a head. */
+	const observedSplit = observed.length > OBSERVED_RECENT_COUNT;
+	const recentObserved = observedSplit ? observed.slice(0, OBSERVED_RECENT_COUNT) : observed;
+	const olderObserved = observedSplit ? observed.slice(OBSERVED_RECENT_COUNT) : observed;
 	/* Issue #1266 design-fix round-22 (g04) — the hero is now ONE
 	   scene: the single 主軸 protagonist carries its summary,
 	   progress facts and detail links beside its image, and the
@@ -324,14 +364,43 @@ function NowRoute() {
 						    scan the section description promises is a
 						    column read, visually distinct from the
 						    named enumeration's short status entries. */}
-						<CurrentProjects
-							projects={observed}
-							today={today}
-							variant="page"
-							groupHeadingLevel="h3"
-							ledger
-							listTestId="now-observed-projects-list"
-						/>
+						{/* Issue #1266 round-23 (g04) — the chapter
+						    splits by recency when both sides exist:
+						    recently-moved repositories lead at
+						    standard record density so they pop by
+						    AREA before any date is read, and the
+						    remaining rows keep the dense register
+						    as the reference lookup underneath. */}
+						{observedSplit ? (
+							<>
+								<p className={observedSubHeadClassName}>Recent moves</p>
+								<CurrentProjects
+									projects={recentObserved}
+									today={today}
+									variant="page"
+									groupHeadingLevel="h3"
+									listTestId="now-observed-recent-list"
+								/>
+								<p className={observedSubHeadClassName}>Full ledger</p>
+								<CurrentProjects
+									projects={olderObserved}
+									today={today}
+									variant="page"
+									groupHeadingLevel="h3"
+									ledger
+									listTestId="now-observed-projects-list"
+								/>
+							</>
+						) : (
+							<CurrentProjects
+								projects={observed}
+								today={today}
+								variant="page"
+								groupHeadingLevel="h3"
+								ledger
+								listTestId="now-observed-projects-list"
+							/>
+						)}
 						<div className={observedFooterClassName}>
 							<TextLink href="/activity" data-testid="now-activity-link">
 								<span>活動タイムラインですべての記録を読む</span>

@@ -1,7 +1,7 @@
 import { css, cx } from '../../styled-system/css';
 import { Badge } from '../editorial/primitives/Badge';
 import { Cluster, Stack, listResetClassName } from '../editorial/primitives/Flow';
-import { Grid, GridItem } from '../editorial/primitives/Grid';
+import { Grid } from '../editorial/primitives/Grid';
 import { PageSection } from '../editorial/primitives/PageSection';
 import { Panel } from '../editorial/primitives/Panel';
 import { SectionHeading } from '../editorial/primitives/SectionHeading';
@@ -11,25 +11,21 @@ import { TextLink } from '../editorial/primitives/TextLink';
 import {
 	bodySansMdPlain,
 	bodySansMdReset,
+	eyebrowMonoXs,
 	focusRing,
 	ledeSansLg,
 	noteMonoSm,
 	noteSansSmBare,
 	pageTitle,
 } from '../editorial/primitives/shared-styles';
-import { toneRebinds } from '../editorial/primitives/tone-styles';
-import {
-	CueTag,
-	FilmFramePlate,
-	FilmPerforation,
-	SceneBreak,
-	TimecodeChip,
-} from '../editorial/screening';
+import { CueTag, FilmFramePlate, SceneBreak, TimecodeChip } from '../editorial/screening';
 import {
 	COMMISSION_REQUIREMENTS,
 	COMMISSION_SERVICE_GROUPS,
 	COMMISSION_SOFTWARE,
 	COMMISSION_STEPS,
+	type CommissionExemplar,
+	type CommissionService,
 } from './commission';
 
 /**
@@ -225,20 +221,171 @@ function ServicesSection() {
 					<ServiceBand key={group.id} group={group} />
 				))}
 			</Stack>
+			{/* Issue #1266 round-23 (g01) — the repertoire hands off to
+			    the request flow in place: once an exemplar has answered
+			    「何を相談できるか」, the next act is one anchor away
+			    instead of a scroll back up to the scene break. */}
+			<div className={css({ marginBlockStart: '8', display: 'flex', justifyContent: 'flex-end' })}>
+				<TextLink href="#commission-process-heading">依頼の流れを見る</TextLink>
+			</div>
 		</PageSection>
 	);
 }
 
 /**
- * One domain as a screening band: representative work LARGE beside
- * the request scope, remaining delivered works demoted to a quiet
- * supplement strip below. Bands are separated by whitespace alone —
- * no card chrome — so 開発 and 映像 read as two reels of one
- * programme.
+ * One exemplar still at reference scale — the delivered work itself.
+ * `contain`, never `cover`: a still is a reference frame, so the
+ * WHOLE image — text inside it included — must stay visible (the
+ * MultiSlicer cover-crop defect, round-5 g01).
+ */
+function ExemplarThumb({ exemplar }: { exemplar: CommissionExemplar }) {
+	return (
+		<a
+			href={exemplar.href}
+			className={css({
+				display: 'flex',
+				flexDirection: 'column',
+				gap: '2',
+				flex: '1 1 12rem',
+				maxWidth: '22rem',
+				minWidth: '0',
+				color: 'inherit',
+				textDecoration: 'none',
+				_focusVisible: focusRing,
+			})}
+		>
+			<span
+				className={css({
+					display: 'block',
+					aspectRatio: '4 / 3',
+					overflow: 'hidden',
+					backgroundColor: 'bg.canvas',
+					borderWidth: '1px',
+					borderStyle: 'solid',
+					borderColor: 'border.subtle',
+					borderRadius: 'sm',
+				})}
+			>
+				<img
+					src={exemplar.src}
+					alt={exemplar.alt}
+					loading="lazy"
+					decoding="async"
+					className={css({
+						display: 'block',
+						width: '100%',
+						height: '100%',
+						objectFit: 'contain',
+					})}
+				/>
+			</span>
+			<span
+				className={css({
+					fontFamily: 'sans',
+					fontSize: 'sm',
+					fontWeight: '600',
+					color: 'text.default',
+					_hover: { textDecoration: 'underline' },
+				})}
+			>
+				{exemplar.title}
+			</span>
+		</a>
+	);
+}
+
+/**
+ * The request scope itself — the askable service's title plus its
+ * items or description, the same text the old rail list carried.
+ */
+function ServiceScopeText({ service }: { service: CommissionService }) {
+	return (
+		<div className={css({ minWidth: '0' })}>
+			<div
+				className={css({
+					fontFamily: 'sans',
+					fontSize: 'lg',
+					fontWeight: '700',
+					color: 'text.default',
+				})}
+			>
+				{service.title}
+			</div>
+			{service.items ? (
+				<p
+					className={css({
+						margin: '0',
+						marginBlockStart: '2',
+						fontFamily: 'sans',
+						fontSize: 'sm',
+						color: 'text.muted',
+					})}
+				>
+					{service.items.join(' / ')}
+				</p>
+			) : service.description ? (
+				<p
+					className={css({
+						margin: '0',
+						marginBlockStart: '2',
+						fontFamily: 'sans',
+						fontSize: 'sm',
+						color: 'text.muted',
+					})}
+				>
+					{service.description}
+				</p>
+			) : null}
+		</div>
+	);
+}
+
+/**
+ * One domain as ONE reel unit (Issue #1266 round-23, g01 — the
+ * round-22 layout still read as "a big lead image, a scope list
+ * elsewhere, and a small strip of the rest"). Now every row of the
+ * group's bordered reel PAIRS the request scope with the work it
+ * produced: the exemplar still(s) on the left at plate scale, the
+ * askable service (title + items) on the right — 「何を相談できる
+ * か」 is answered beside the artifact that proves it, so the eye
+ * travels suspended notice → exemplar → scope → request flow
+ * without re-parsing a detached list.
+ *
+ * Services no exemplar evidences keep their scope row (the ask is
+ * still real — it just has no published proof on this page), and
+ * exemplars whose `requestScope` mapping is ambiguous keep an
+ * honest unscoped row instead of being guessed onto a service.
  */
 function ServiceBand({ group }: { group: (typeof COMMISSION_SERVICE_GROUPS)[number] }) {
-	const lead = group.exemplars[0] ?? null;
-	const rest = group.exemplars.slice(1);
+	const exemplarsByScope = new Map<string, CommissionExemplar[]>();
+	const unscopedExemplars: CommissionExemplar[] = [];
+	for (const exemplar of group.exemplars) {
+		const scope = exemplar.requestScope;
+		if (scope !== undefined && group.services.some((service) => service.title === scope)) {
+			const bucket = exemplarsByScope.get(scope);
+			if (bucket) {
+				bucket.push(exemplar);
+			} else {
+				exemplarsByScope.set(scope, [exemplar]);
+			}
+		} else {
+			unscopedExemplars.push(exemplar);
+		}
+	}
+	const rows: readonly {
+		key: string;
+		service: CommissionService | null;
+		exemplars: readonly CommissionExemplar[];
+	}[] = [
+		...group.services.map((service) => ({
+			key: service.title,
+			service,
+			exemplars: exemplarsByScope.get(service.title) ?? [],
+		})),
+		...(unscopedExemplars.length > 0
+			? [{ key: '__unscoped__', service: null, exemplars: unscopedExemplars }]
+			: []),
+	];
 	return (
 		<section aria-labelledby={`commission-group-${group.id}`} className={css({ minWidth: '0' })}>
 			<h3
@@ -257,242 +404,83 @@ function ServiceBand({ group }: { group: (typeof COMMISSION_SERVICE_GROUPS)[numb
 					/ {group.titleEn}
 				</span>
 			</h3>
-			<Grid template="12" gap="6" className={css({ marginBlockStart: '6' })}>
-				{lead ? (
-					<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>
-						<a
-							href={lead.href}
-							className={css({
-								display: 'flex',
-								flexDirection: 'column',
-								gap: '3',
-								color: 'inherit',
-								textDecoration: 'none',
-								_focusVisible: focusRing,
-							})}
-						>
-							<span
-								className={css({
-									display: 'block',
-									aspectRatio: '16 / 9',
-									overflow: 'hidden',
-									backgroundColor: 'bg.canvas',
-									borderWidth: '1px',
-									borderStyle: 'solid',
-									borderColor: 'border.subtle',
-									borderRadius: 'sm',
-								})}
-							>
-								<img
-									src={lead.src}
-									alt={lead.alt}
-									loading="lazy"
-									decoding="async"
-									className={css({
-										display: 'block',
-										width: '100%',
-										height: '100%',
-										objectFit: 'cover',
-									})}
-								/>
-							</span>
-							<span
-								className={css({
-									fontFamily: 'sans',
-									fontSize: 'md',
-									fontWeight: '600',
-									color: 'text.default',
-									_hover: { textDecoration: 'underline' },
-								})}
-							>
-								{lead.title}
-								<span className={css(noteMonoSm)}> — 代表作 / lead work</span>
-							</span>
-						</a>
-						{/* Issue #1266 round-20 (g01 opportunistic) — the
-						    large image now names WHICH request it
-						    evidences: the exemplar's own
-						    `requestScope` (a service title from this
-						    group's list, set only where the mapping is
-						    unambiguous) sits directly under the lead
-						    work, so 「関連する実績」 answers どの依頼に
-						    対応するか before the reader opens the
-						    case study. */}
-						{lead.requestScope ? (
-							<p className={css({ ...noteMonoSm, margin: '0' })}>
-								対応する依頼 — {lead.requestScope}
-							</p>
-						) : null}
-					</GridItem>
-				) : null}
-				<GridItem span={{ base: 12, lg: lead ? 5 : 12 }} className={css({ minWidth: '0' })}>
-					{/* The request scope sits ADJACENT to the work it
-					    produced: every askable service in one compact
-					    list, items inlined, so 「何を頼めるか」 is
-					    answered without unfolding anything. */}
-					<p className={css(noteMonoSm)}>依頼範囲 / Request scope</p>
-					<Stack as="ul" gap="3" className={cx(listResetClassName, css({ marginBlockStart: '3' }))}>
-						{group.services.map((service) => (
-							<li key={service.title}>
-								<div
-									className={css({
-										fontFamily: 'sans',
-										fontSize: 'md',
-										fontWeight: '600',
-										color: 'text.default',
-									})}
-								>
-									{service.title}
-								</div>
-								{service.items ? (
-									<p
-										className={css({
-											margin: '0',
-											marginBlockStart: '1',
-											fontFamily: 'sans',
-											fontSize: 'sm',
-											color: 'text.muted',
-										})}
-									>
-										{service.items.join(' / ')}
-									</p>
-								) : service.description ? (
-									<p
-										className={css({
-											margin: '0',
-											marginBlockStart: '1',
-											fontFamily: 'sans',
-											fontSize: 'sm',
-											color: 'text.muted',
-										})}
-									>
-										{service.description}
-									</p>
-								) : null}
-							</li>
-						))}
-					</Stack>
-				</GridItem>
-			</Grid>
-			{rest.length > 0 ? (
-				<div
-					className={css({
-						marginBlockStart: '6',
-						paddingBlockStart: '4',
-						borderBlockStart: '1px dashed {colors.border.subtle}',
-					})}
-				>
-					<p className={css(noteMonoSm)}>関連する実績 / More delivered work</p>
-					{/* Issue #1266 design-fix round 5 (g01) — the related
-					    works are a small CONTINUOUS CUT, not a second
-					    gallery: the strip runs through sprocket rails
-					    like film through the gate, and each frame uses
-					    `contain` so the whole image — including any
-					    text inside it (the MultiSlicer defect) — is
-					    always visible instead of cropped mid-glyph. */}
+			<div
+				className={css({
+					marginBlockStart: '6',
+					display: 'flex',
+					flexDirection: 'column',
+					padding: '6',
+					borderWidth: '1px',
+					borderStyle: 'solid',
+					borderColor: 'border.subtle',
+					borderRadius: 'md',
+					backgroundColor: 'bg.surface',
+				})}
+			>
+				<p className={css({ ...noteMonoSm, margin: '0' })}>依頼範囲 / Request scope</p>
+				{rows.map((row, rowIndex) => (
 					<div
-						style={toneRebinds('inverse')}
+						key={row.key}
 						className={css({
-							marginBlockStart: '3',
-							backgroundColor: 'bg.inverse',
-							padding: '3',
-							borderRadius: 'sm',
+							display: 'grid',
+							gridTemplateColumns: { base: '1fr', lg: 'minmax(0, 7fr) minmax(0, 5fr)' },
+							columnGap: '6',
+							rowGap: '4',
+							alignItems: 'start',
+							paddingBlock: '5',
+							...(rowIndex > 0 ? { borderBlockStart: '1px solid {colors.border.subtle}' } : {}),
 						})}
 					>
-						<FilmPerforation
-							className={css({
-								display: 'block',
-								width: '100%',
-								height: '8px',
-								color: 'text.muted',
-								opacity: '0.5',
-							})}
-						/>
-						<ul
-							className={cx(
-								listResetClassName,
-								css({
-									display: 'grid',
-									gridTemplateColumns: {
-										base: '1fr',
-										sm: `repeat(${Math.min(rest.length, 3)}, 1fr)`,
-									},
-									gap: '3',
-									marginBlock: '2',
-								}),
-							)}
-						>
-							{rest.map((exemplar) => (
-								<li key={exemplar.href} className={css({ minWidth: '0' })}>
-									<a
-										href={exemplar.href}
+						{row.exemplars.length > 0 ? (
+							<>
+								<div className={css({ minWidth: '0' })}>
+									<p className={css({ ...eyebrowMonoXs, margin: '0', marginBlockEnd: '3' })}>
+										Delivered work
+									</p>
+									<div
 										className={css({
 											display: 'flex',
-											flexDirection: 'column',
-											gap: '2',
-											color: 'inherit',
-											textDecoration: 'none',
-											_focusVisible: focusRing,
+											flexWrap: 'wrap',
+											gap: '4',
 										})}
 									>
-										<span
-											className={css({
-												display: 'block',
-												aspectRatio: '4 / 3',
-												overflow: 'hidden',
-												backgroundColor: 'bg.canvas',
-												borderWidth: '1px',
-												borderStyle: 'solid',
-												borderColor: 'border.strong',
-												borderRadius: 'sm',
-											})}
-										>
-											<img
-												src={exemplar.src}
-												alt={exemplar.alt}
-												loading="lazy"
-												decoding="async"
+										{row.exemplars.map((exemplar) => (
+											<ExemplarThumb key={exemplar.href} exemplar={exemplar} />
+										))}
+									</div>
+								</div>
+								<div className={css({ minWidth: '0', alignSelf: 'center' })}>
+									{row.service ? (
+										<>
+											<p
 												className={css({
-													display: 'block',
-													width: '100%',
-													height: '100%',
-													// `contain`, never `cover`: a related
-													// work is a reference still, so the
-													// WHOLE frame — text included — must
-													// stay legible (round-5 g01 defect:
-													// MultiSlicer's cover crop cut its
-													// bottom row mid-word).
-													objectFit: 'contain',
+													...eyebrowMonoXs,
+													margin: '0',
+													marginBlockEnd: '3',
 												})}
-											/>
-										</span>
-										<span
-											className={css({
-												fontFamily: 'sans',
-												fontSize: 'sm',
-												fontWeight: '600',
-												color: 'text.default',
-												_hover: { textDecoration: 'underline' },
-											})}
-										>
-											{exemplar.title}
-										</span>
-									</a>
-								</li>
-							))}
-						</ul>
-						<FilmPerforation
-							className={css({
-								display: 'block',
-								width: '100%',
-								height: '8px',
-								color: 'text.muted',
-								opacity: '0.5',
-							})}
-						/>
+											>
+												Request scope
+											</p>
+											<ServiceScopeText service={row.service} />
+										</>
+									) : (
+										<p className={css({ ...noteMonoSm, margin: '0' })}>
+											関連する実績 / More delivered work
+										</p>
+									)}
+								</div>
+							</>
+						) : row.service ? (
+							<div className={css({ gridColumn: '1 / -1', minWidth: '0' })}>
+								<p className={css({ ...eyebrowMonoXs, margin: '0', marginBlockEnd: '3' })}>
+									Request scope
+								</p>
+								<ServiceScopeText service={row.service} />
+							</div>
+						) : null}
 					</div>
-				</div>
-			) : null}
+				))}
+			</div>
 		</section>
 	);
 }

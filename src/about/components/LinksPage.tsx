@@ -172,8 +172,13 @@ export function LinksPage({ groups }: LinksPageProps) {
 					   standalone 「リンク一覧」 intro section is gone —
 					   the page is no longer read twice. */
 					<PageSection label="Links index" separator>
+						{/* Round-23 review (Issue #1266, g03 — third
+						    round): the content column widens to 9/12 so
+						    each group's band spans more of the sheet,
+						    and the sticky rail keeps its place beside
+						    the WHOLE sequence — entrances included. */}
 						<Grid template="12" gap={{ base: '6', lg: '10' }}>
-							<GridItem span={{ base: 12, lg: 8 }}>
+							<GridItem span={{ base: 12, lg: 9 }}>
 								{entranceGroup ? (
 									<SiteEntrances group={entranceGroup} index={entranceIndex} />
 								) : null}
@@ -181,7 +186,7 @@ export function LinksPage({ groups }: LinksPageProps) {
 									<DirectoryGroup key={group.id} group={group} index={index} />
 								))}
 							</GridItem>
-							<GridItem span={{ base: 12, lg: 4 }}>
+							<GridItem span={{ base: 12, lg: 3 }}>
 								<div
 									className={css({
 										position: 'sticky',
@@ -203,6 +208,25 @@ export function LinksPage({ groups }: LinksPageProps) {
 										INDEX — GROUPS / 群の索引
 									</p>
 									<LinksIndex groups={visibleGroups} />
+									{/* Round-23 review (Issue #1266, g03):
+									    the rail used to end on empty paper —
+									    it now closes with the shelf's own
+									    reading rule, so the right column
+									    stays occupied while the groups scroll
+									    past and names WHAT the whitespace and
+									    grounds below are delimiting. */}
+									<p
+										className={css({
+											...noteMonoSm,
+											margin: '0',
+											marginBlockStart: '4',
+											color: 'text.muted',
+											letterSpacing: '0.04em',
+										})}
+									>
+										各群は余白と地色で区切られています — groups are delimited by whitespace and
+										ground.
+									</p>
 								</div>
 							</GridItem>
 						</Grid>
@@ -484,8 +508,6 @@ interface DirectoryTreatment {
 	readonly rowPadding: '2' | '3' | '4';
 	/** Service-name size — a three-row shelf reads larger per row. */
 	readonly nameSize: 'md' | 'lg';
-	/** The whitespace a group start is owed (`paddingBlockStart`). */
-	readonly gap: '16' | '20' | '24';
 	/**
 	 * Round-20 review (Issue #1266, g03): the ground the group's
 	 * rows are mounted on — the spatial half of 「サイト内の入口、
@@ -494,6 +516,10 @@ interface DirectoryTreatment {
 	 * notebook-stock offcut; `plate` raises them on a surface
 	 * sheet. The entrance sheet's taped `FieldPaper` is the
 	 * fourth treatment, so all four groups read apart at a glance.
+	 * Round-23 (g03): the sticky heading band takes the SAME
+	 * ground (`ground` below), so each group reads as one mounted
+	 * shelf from its heading to its last row — not as a heading
+	 * on paper above a coloured box.
 	 */
 	readonly plate: 'ledger' | 'stock' | 'plate';
 	/**
@@ -507,6 +533,23 @@ interface DirectoryTreatment {
 	 * name size all vary together.
 	 */
 	readonly inset: '0' | '3' | '5';
+	/**
+	 * Round-23 review (Issue #1266, g03): the token the group's
+	 * sticky heading band and row plate share — `note.paper` for
+	 * the open ledger, `note.stock` for the offcut, `bg.surface`
+	 * for the raised plate — so a group's heading and its rows
+	 * read as ONE delimited band while it scrolls past the rail.
+	 */
+	readonly ground: 'note.paper' | 'note.stock' | 'bg.surface';
+	/**
+	 * Round-23 review (Issue #1266, g03): the whitespace a group
+	 * start is owed, widened so each shelf's threshold is visible
+	 * while scanning — the accounts break stays modest, the
+	 * development and games shelves open on deeper beats so the
+	 * page's four destination kinds map onto four distinct
+	 * positions before any link name is read.
+	 */
+	readonly gap: '20' | '28' | '36';
 }
 
 const DIRECTORY_TREATMENT: Readonly<Record<string, DirectoryTreatment>> = {
@@ -514,25 +557,28 @@ const DIRECTORY_TREATMENT: Readonly<Record<string, DirectoryTreatment>> = {
 		note: 'アカウント — SNS とコミュニティの公開入口',
 		rowPadding: '2',
 		nameSize: 'md',
-		gap: '16',
+		gap: '20',
 		plate: 'ledger',
 		inset: '0',
+		ground: 'note.paper',
 	},
 	development: {
 		note: '開発 — 技術記事・プロフィール・競技の公開記録',
 		rowPadding: '3',
 		nameSize: 'md',
-		gap: '20',
+		gap: '28',
 		plate: 'stock',
 		inset: '3',
+		ground: 'note.stock',
 	},
 	games: {
 		note: 'ゲーム・その他 — ゲーム内の公開プロフィール',
 		rowPadding: '4',
 		nameSize: 'lg',
-		gap: '24',
+		gap: '36',
 		plate: 'plate',
 		inset: '5',
+		ground: 'bg.surface',
 	},
 };
 
@@ -540,9 +586,10 @@ const DEFAULT_TREATMENT: DirectoryTreatment = {
 	note: '',
 	rowPadding: '2',
 	nameSize: 'md',
-	gap: '20',
+	gap: '28',
 	plate: 'ledger',
 	inset: '0',
+	ground: 'note.paper',
 };
 
 /**
@@ -561,7 +608,9 @@ const PLATE_CLASS: Readonly<Record<DirectoryTreatment['plate'], string>> = {
 		borderStyle: 'solid',
 		borderColor: 'border.subtle',
 		borderRadius: 'sm',
-		padding: { base: '4', md: '5' },
+		// Round-23 (g03): the mounted shelves breathe a step more so
+		// each ground reads as a delimited band, not a tinted list.
+		padding: { base: '5', md: '7' },
 	}),
 	plate: css({
 		backgroundColor: 'bg.surface',
@@ -569,7 +618,7 @@ const PLATE_CLASS: Readonly<Record<DirectoryTreatment['plate'], string>> = {
 		borderStyle: 'solid',
 		borderColor: 'border.subtle',
 		borderRadius: 'sm',
-		padding: { base: '4', md: '5' },
+		padding: { base: '5', md: '7' },
 	}),
 };
 
@@ -621,7 +670,10 @@ function DirectoryGroup({ group, index }: { group: AboutLinkGroup; index: number
 					gap: '3',
 					flexWrap: 'wrap',
 					paddingBlock: '2',
-					backgroundColor: 'note.paper',
+					// Round-23 review (Issue #1266, g03): the heading
+					// band takes the group's OWN ground, so heading +
+					// rows read as one mounted shelf while it pins.
+					backgroundColor: treatment.ground,
 					borderBlockEndWidth: '1px',
 					borderBlockEndStyle: 'solid',
 					borderBlockEndColor: 'border.subtle',

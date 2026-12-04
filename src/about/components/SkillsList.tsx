@@ -1,10 +1,9 @@
 import { css } from '../../../styled-system/css';
-import { SpecimenSheet } from '../../editorial/field-notes';
 import { Badge } from '../../editorial/primitives/Badge';
 import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
 import { Grid } from '../../editorial/primitives/Grid';
 import { TextLink } from '../../editorial/primitives/TextLink';
-import { bodySansMd, gridMin, noteSansSmBody } from '../../editorial/primitives/shared-styles';
+import { bodySansMd, noteSansSmBody } from '../../editorial/primitives/shared-styles';
 import {
 	SKILL_CATEGORY_LABELS,
 	SKILL_USAGE_LABELS,
@@ -43,10 +42,12 @@ import {
  * production domain did. Each domain now gets the instrument that
  * fits it:
  *
- *   - `platform` — the flagship body of work — mounts each skill as
- *     a `SpecimenSheet` plate (`SK.n` stamp, tape, hand tilt, the
- *     first plate carrying the measurement ruler). The claim "this
- *     technology carries the platform" reads as a mounted exhibit.
+ *   - `platform` — ledger rows (round-23 review, Issue #1266,
+ *     g01: the flagship body's `SpecimenSheet` plates used to make
+ *     the tech inventory a second protagonist of the mid-page;
+ *     with the works chapter now led by ONE protagonist work, the
+ *     whole register drops to supporting density — the plates
+ *     density is retired, the ledger carries every context).
  *   - `tastile` / `creative-tools` — supporting domains — stay
  *     ledger rows: name, category, evidence. Dense reference, not
  *     theatre.
@@ -75,14 +76,15 @@ const CATEGORY_TONES: Readonly<Record<SkillCategory, 'accent' | 'neutral'>> = {
 };
 
 /**
- * The density a context renders at. `plates` for the flagship
- * domain, `ledger` for supporting current work, `archive` for
- * finished work.
+ * The density a context renders at. `plates` is retired (round-23
+ * review, Issue #1266, g01 — the tech inventory is the works
+ * chapter's evidence, not a second protagonist): `ledger` for
+ * every live context, `archive` for finished work.
  */
-type GroupDensity = 'plates' | 'ledger' | 'archive';
+type GroupDensity = 'ledger' | 'archive';
 
 const GROUP_DENSITY: Readonly<Record<SkillContext, GroupDensity>> = {
-	platform: 'plates',
+	platform: 'ledger',
 	tastile: 'ledger',
 	'creative-tools': 'ledger',
 	past: 'archive',
@@ -167,12 +169,6 @@ const evidenceListStyle = css({
 	fontSize: 'sm',
 });
 
-const plateBodyStyle = css({
-	display: 'flex',
-	flexDirection: 'column',
-	gap: '2',
-});
-
 const emptyStyle = css({
 	paddingBlock: '8',
 	color: 'text.muted',
@@ -225,40 +221,6 @@ function SkillItem({ skill, serial }: { skill: SkillEntry; serial: number }) {
 }
 
 /**
- * Specimen plate — the flagship density. The platform group's skills
- * mount as field-notes plates: `SK.n` stamp in the header, tape on
- * the corner, alternating hand tilt, and the measurement ruler on the
- * first plate so the register opens like a survey sheet.
- */
-function SkillPlate({
-	skill,
-	serial,
-	first,
-}: {
-	skill: SkillEntry;
-	serial: number;
-	first: boolean;
-}) {
-	return (
-		<SpecimenSheet
-			as="article"
-			eyebrow={`SKILL ${String(serial).padStart(2, '0')}`}
-			title={skill.name}
-			titleLevel="h4"
-			meta={`${SKILL_CATEGORY_LABELS[skill.category]} · ${SKILL_USAGE_LABELS[skill.usage]}`}
-			fig={catalogueNumber(serial)}
-			rotate={serial % 2 === 0 ? 0.35 : -0.4}
-			scale={first}
-		>
-			<div className={plateBodyStyle}>
-				{skill.summary ? <p className={summaryStyle}>{skill.summary}</p> : null}
-				<EvidenceLinks skill={skill} />
-			</div>
-		</SpecimenSheet>
-	);
-}
-
-/**
  * Archive slip — the past-work density. Compact two-up cards with the
  * usage stamp, so finished work reads as a closed drawer beside the
  * live ledger above it.
@@ -307,19 +269,7 @@ function ContextGroup({
 					<p className={groupDescriptionStyle}>{context.description}</p>
 				) : null}
 			</Stack>
-			{density === 'plates' ? (
-				<Grid as="ul" columns={2} gap="6" className={listResetClassName}>
-					{skills.map((skill, index) => (
-						<li key={skill.id} className={css(gridMin)}>
-							<SkillPlate
-								skill={skill}
-								serial={firstSerial + index}
-								first={firstSerial + index === 1}
-							/>
-						</li>
-					))}
-				</Grid>
-			) : density === 'archive' ? (
+			{density === 'archive' ? (
 				<Grid as="ul" columns={2} gap="4" className={listResetClassName}>
 					{skills.map((skill, index) => (
 						<ArchiveSkillItem key={skill.id} skill={skill} serial={firstSerial + index} />

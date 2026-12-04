@@ -117,6 +117,20 @@ export interface ContactPageProps {
  * type step, and 送る前の確認 opens on a deeper whitespace beat.
  * The listing record stays on the `sunken` band below.
  *
+ * Round-23 review (Issue #1266, g02 — fourteenth round): the slip
+ * still failed on READING ORDER — 「どんな用件を送れるか」
+ * 「どこから送るか」「何を添えるか」 were all the same-density
+ * prose, so the send decision had to be assembled by reading. The
+ * slip's fields are now ordered as the decision itself: ① 用件を
+ * 照合 (the three acceptable request types as compact tag rows,
+ * directly above the route) → ② 宛先 (the channel rows with the
+ * GitHub link at route scale — the slip's ONE primary action,
+ * independent of any prose) → ③ 書き添えるもの (the attach notes,
+ * keyed by the same ordinals, gathered directly under the link)
+ * → ④ 送る前の確認 (unchanged, last). A first-time reader can now
+ * answer 「自分の用件をここに送れるか」 and 「どこから送るか」
+ * from the composition before reading a sentence.
+ *
  * Layout (round-14 review, Issue #1266 — gaze order contact →
  * checks → attach → record; round-15 — contact → attach → send
  * → record; round-17 — ONE slip: 宛先 → 書き添え → 確認 → record;
@@ -293,7 +307,12 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
  * The ONE contact slip (round-21 review, Issue #1266 — twelfth
  * round; re-weighted in round-22, thirteenth round): a single
  * bordered `FieldPaper` plate, taped to the sheet, whose contents
- * are the FIELDS of one form. Round-22 demoted every supplement
+ * are the FIELDS of one form, ordered as the send decision itself
+ * (round-23, fourteenth round): 用件を照合 (compact purpose tags)
+ * → 宛先 (channel rows; the GitHub link at route scale is the
+ * slip's one primary action) → 書き添えるもの (attach notes keyed
+ * by the same ordinals, directly under the link) → 送る前の確認.
+ * Round-22 demoted every supplement
  * one step so the ANCHOR — the channel rows with the GitHub link
  * at route scale and the primary row's 用途 at body size — is the
  * only thing read at full weight: the slip's fields are now
@@ -308,6 +327,29 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
  * 宛先 field's list — the e2e contract reads the slip's first
  * field, not a second ledger below.
  */
+/**
+ * The slip's three acceptable request types (round-23 review,
+ * Issue #1266 — fourteenth round). Each purpose prints TWICE by
+ * design: once as a compact tag in the 用件 field (the "does my
+ * request fit" check, read BEFORE the route) and once as the
+ * ordinal key of its attach note in the 書き添えるもの field
+ * (read directly under the link) — the same `01 / 02 / 03`
+ * ordinals bind the two fields without repeating the titles.
+ */
+const SLIP_PURPOSES: ReadonlyArray<{ index: string; title: string; note: ReactNode }> = [
+	{
+		index: '01',
+		title: '制作・修正を依頼したい',
+		note: (
+			<>
+				依頼内容と希望を添える（受付状況は <TextLink href="/commission">/commission</TextLink>）
+			</>
+		),
+	},
+	{ index: '02', title: '掲載内容を訂正したい', note: '対象の URL と正しい内容を添える' },
+	{ index: '03', title: '質問・不具合を報告したい', note: '再現条件を添える' },
+];
+
 function ContactSlip({ channels }: { channels: readonly PublicContactChannel[] }) {
 	return (
 		<FieldPaper className={css({ marginBlockStart: '8', padding: '0', overflow: 'hidden' })}>
@@ -346,17 +388,35 @@ function ContactSlip({ channels }: { channels: readonly PublicContactChannel[] }
 							color: 'text.muted',
 						})}
 					>
-						宛先 → 書き添え → 確認
+						用件 → 宛先 → 書き添え → 確認
 					</span>
 				</header>
-				{/* Round-22 review (Issue #1266, g02 — thirteenth
-				    round): the 用件 field is gone as a separate
-				    prose block — the primary row now carries its
-				    purpose at body size directly under the link, so
-				    「どこへ・何のために」 reads as ONE anchor
-				    composition instead of a field label plus a
-				    paragraph that restated it. */}
-				<SlipField first label="宛先 — ADDRESSEE / どこへ送るか">
+				{/* Round-23 review (Issue #1266, g02 — fourteenth
+				    round): the slip's fields now read in the order the
+				    send decision is made — ① 用件を照合 (the three
+				    acceptable request types as compact tag rows) →
+				    ② 宛先 (the channel rows; the GitHub link at route
+				    scale is the slip's ONE primary action, standing
+				    independent of any prose) → ③ 書き添えるもの (the
+				    attach notes keyed by the same ordinals, gathered
+				    directly under the link) → ④ 送る前の確認. */}
+				<SlipField first label="用件 — PURPOSE / どんな用件を送れるか">
+					<ul
+						className={css({
+							margin: '0',
+							padding: '0',
+							listStyle: 'none',
+							display: 'flex',
+							flexDirection: 'column',
+							gap: '2',
+						})}
+					>
+						{SLIP_PURPOSES.map((purpose) => (
+							<PurposeTag key={purpose.index} index={purpose.index} title={purpose.title} />
+						))}
+					</ul>
+				</SlipField>
+				<SlipField label="宛先 — ADDRESSEE / GitHub へ送る">
 					<ul
 						data-testid="contact-channels"
 						className={cx(
@@ -373,7 +433,7 @@ function ContactSlip({ channels }: { channels: readonly PublicContactChannel[] }
 						))}
 					</ul>
 				</SlipField>
-				<SlipField label="書き添えるもの — WHAT TO ATTACH">
+				<SlipField label="書き添えるもの — WHAT TO ATTACH / 送る前に添える">
 					<ul
 						className={css({
 							margin: '0',
@@ -381,25 +441,12 @@ function ContactSlip({ channels }: { channels: readonly PublicContactChannel[] }
 							listStyle: 'none',
 							display: 'flex',
 							flexDirection: 'column',
-							gap: '4',
+							gap: '3',
 						})}
 					>
-						<AttachField
-							index="01"
-							title="制作・修正を依頼したい"
-							note={
-								<>
-									依頼内容と希望を添える（受付状況は{' '}
-									<TextLink href="/commission">/commission</TextLink>）
-								</>
-							}
-						/>
-						<AttachField
-							index="02"
-							title="掲載内容を訂正したい"
-							note="対象の URL と正しい内容を添える"
-						/>
-						<AttachField index="03" title="質問・不具合を報告したい" note="再現条件を添える" />
+						{SLIP_PURPOSES.map((purpose) => (
+							<AttachNote key={purpose.index} index={purpose.index} note={purpose.note} />
+						))}
 					</ul>
 				</SlipField>
 				{/* The slip's last field — the pre-send checks keep
@@ -454,80 +501,78 @@ function SlipField({
 }
 
 /**
- * One fill-in field of the reception slip's attach foot (round-16
- * review; moved into the hero in round-17, Issue #1266):
- * the situation at field weight, what to attach beneath it on a
- * dashed rule — the row reads as a line on a form to complete,
- * not as another prose sentence. Same words the round-15 scene
- * rows carried; only the object changed.
+ * One acceptable request type in the slip's 用件 field (round-23
+ * review, Issue #1266 — fourteenth round): a compact tag row —
+ * mono ordinal plus the request type in a hairline chip — so the
+ * reader can match their own 用件 against the list in one glance,
+ * before the route below is read. Short lines, not prose.
  */
-function AttachField({
-	index,
-	title,
-	note,
-}: {
-	index: string;
-	title: string;
-	note: ReactNode;
-}) {
+function PurposeTag({ index, title }: { index: string; title: string }) {
 	return (
 		<li
 			className={css({
-				// Round-18 review (Issue #1266, g02): one checklist
-				// cell — the ordinal and the situation on the first
-				// line, what to attach beneath it at caption scale.
-				// No dashed rule, no boxed field label: the rail
-				// reads as three boxes to tick, not a form.
+				display: 'flex',
+				alignItems: 'baseline',
+				gap: '2',
 				minWidth: '0',
 			})}
 		>
-			<p
+			<span aria-hidden="true" className={css({ ...noteMonoSm, flexShrink: '0' })}>
+				{index}
+			</span>
+			<span
 				className={css({
-					margin: '0',
-					display: 'flex',
-					alignItems: 'baseline',
-					gap: '2',
-					flexWrap: 'wrap',
+					fontFamily: 'sans',
+					fontSize: 'sm',
+					fontWeight: '600',
+					lineHeight: '1.6',
+					color: 'text.default',
+					borderWidth: '1px',
+					borderStyle: 'solid',
+					borderColor: 'border.subtle',
+					borderRadius: '2px',
+					paddingInline: '2',
+					paddingBlock: '1',
 				})}
 			>
-				<span aria-hidden="true" className={css({ ...noteMonoSm, flexShrink: '0' })}>
-					{index}
-				</span>
-				<span
-					className={css({
-						fontFamily: 'sans',
-						// Round-19 review (Issue #1266, g02): beside the
-						// link the checklist reads at body-adjacent
-						// size — the r18 rail's `xs` notes were the
-						// "細かな注記" the reviewer could not skim.
-						// Round-22 review (Issue #1266, g02): the attach
-						// fields are the slip's SUPPLEMENT — one step
-						// below the 宛先 anchor in size and ink, so the
-						// contact route reads first and these read as
-						// guidance, not as competing prose.
-						fontSize: 'sm',
-						fontWeight: '600',
-						lineHeight: '1.6',
-						color: 'text.default',
-					})}
-				>
-					{title}
-				</span>
-			</p>
-			<p
+				{title}
+			</span>
+		</li>
+	);
+}
+
+/**
+ * One attach note in the slip's 書き添えるもの field (round-23
+ * review, Issue #1266 — fourteenth round): the ordinal re-keys the
+ * note to its 用件 tag above, and the note itself is the only
+ * content — what to attach, gathered directly under the route
+ * link. One step quieter than the tag rows so the link stays the
+ * field's protagonist.
+ */
+function AttachNote({ index, note }: { index: string; note: ReactNode }) {
+	return (
+		<li
+			className={css({
+				display: 'flex',
+				alignItems: 'baseline',
+				gap: '3',
+				minWidth: '0',
+			})}
+		>
+			<span aria-hidden="true" className={css({ ...noteMonoSm, flexShrink: '0' })}>
+				{index}
+			</span>
+			<span
 				className={css({
-					margin: '0',
-					marginBlockStart: '1',
-					marginInlineStart: '5',
 					fontFamily: 'sans',
-					fontSize: 'xs',
+					fontSize: 'sm',
 					lineHeight: '1.6',
 					color: 'text.muted',
 					textWrap: 'pretty',
 				})}
 			>
 				{note}
-			</p>
+			</span>
 		</li>
 	);
 }

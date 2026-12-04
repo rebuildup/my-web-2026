@@ -5,7 +5,7 @@ import { PetCompanion, petSafeAreaStyle } from '../../editorial/pet';
 import { Badge } from '../../editorial/primitives/Badge';
 import { Container } from '../../editorial/primitives/Container';
 import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
-import { Grid, Split } from '../../editorial/primitives/Grid';
+import { Grid } from '../../editorial/primitives/Grid';
 import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
 import { PageSection } from '../../editorial/primitives/PageSection';
 import { SectionHeading } from '../../editorial/primitives/SectionHeading';
@@ -26,6 +26,7 @@ import {
 	spaceSection,
 } from '../../editorial/primitives/shared-styles';
 import { PortfolioMediaFigure } from '../../portfolio/components/PortfolioMedia';
+import { type MarkdownInline, parseMarkdown } from '../../portfolio/markdown.lexer';
 import type { PortfolioProject } from '../../portfolio/schema';
 import type { CareerEntry } from '../career';
 import type { SkillEntry } from '../skills';
@@ -335,30 +336,33 @@ function SkillsSection({ skills }: { skills: readonly SkillEntry[] }) {
 /* -------------------------------------------------------------------------- */
 
 /**
- * ExperienceSection — the page's single works chapter (round-22
- * review, Issue #1266, g01). The round-11 showcase and the old
- * prose re-list used to print the same projects twice — once as
- * plates under Identity, once as text rows here — so 「代表作」 and
- * 「経験」 read as two catalogues of the same works. They are now
- * ONE section: every card carries the work's cover plate, its
- * recorded role and the `technologies` it declares in a single
- * sightline, so image / 担当 / 技術 bind to the same work at a
- * glance. The chapter sits directly before Career → Current, so
- * the gaze travels works → 経歴 → 現在 without a second listing
- * in between.
+ * ExperienceSection — the page's single works chapter, rebuilt in
+ * the round-23 review (Issue #1266, g01 — second round). The
+ * round-22 uniform plate grid answered 「何を作ったか」 but not
+ * 「この人は何を作る人か」: every work carried the same weight, so
+ * the mid-page read as a catalogue and the hero's question went
+ * unanswered until the reader picked a card. The chapter now opens
+ * on ONE protagonist — the narrative-order lead work (`projects[0]`,
+ * the same subset order `src/about/data.ts` curates) — whose cover
+ * plate and whose recorded 制作上の判断 (the first authored
+ * paragraph of its architecture / constraints / implementation /
+ * motivation body) share one large scene, with the technologies it
+ * declares beside them. The remaining works drop to a dense ruled
+ * register — index, title, role/period and tech chips per row —
+ * so they read as the supporting shelf, not as competitors. The
+ * Skills chapter is demoted one density step in `SkillsList` for
+ * the same reason: the tech inventory is evidence FOR the works,
+ * not the mid-page subject.
  */
 function ExperienceSection({ projects }: { projects: readonly PortfolioProject[] }) {
+	const [lead, ...rest] = projects;
 	return (
 		<PageSection labelledBy="about-section-experience" separator tone="sunken">
-			{/* Round-22 review (Issue #1266, g01): the chapter IS the
-			    works section now — the plate grid below is the whole
-			    body, so the header keeps the full-width step and the
-			    cards carry image + role + tech together. */}
 			<SectionHeading
 				id="about-section-experience"
 				eyebrow={figEyebrow('FIG.04', '04 — Experience')}
 				title="作品 / Selected work"
-				description="公開作品の中から語り順で選んだ subset。各作品の画像・担当・使った技術をひとつの札で確認できます。canonical list は /portfolio 側。"
+				description="公開作品の中から語り順で選んだ subset。先頭の代表作を大きく、残りを一覧で確認できます。canonical list は /portfolio 側。"
 			/>
 			{projects.length === 0 ? (
 				<output
@@ -373,11 +377,16 @@ function ExperienceSection({ projects }: { projects: readonly PortfolioProject[]
 					<p className={css(bodySansMd)}>現在、narrative subset に該当する公開作品はありません。</p>
 				</output>
 			) : (
-				<Grid columns={2} gap="6" equalRows className={css({ marginBlockStart: '4' })}>
-					{projects.map((project) => (
-						<WorkCard key={project.id} project={project} />
-					))}
-				</Grid>
+				<Stack gap="10" className={css({ marginBlockStart: '6' })}>
+					{lead ? <LeadWork project={lead} /> : null}
+					{rest.length > 0 ? (
+						<Stack as="ol" gap="0" className={listResetClassName}>
+							{rest.map((project, index) => (
+								<RestWorkRow key={project.id} project={project} index={index + 1} />
+							))}
+						</Stack>
+					) : null}
+				</Stack>
 			)}
 			<p
 				lang="ja"
@@ -395,91 +404,270 @@ function ExperienceSection({ projects }: { projects: readonly PortfolioProject[]
 	);
 }
 
+/** The facet label shared by the lead plate and the register rows. */
+function workType(project: PortfolioProject): string {
+	return project.facets[0] ? (FACET_LABEL[project.facets[0]] ?? project.facets[0]) : 'Project';
+}
+
 /**
- * One work plate (round-22 review, Issue #1266, g01 — merged from
- * the round-11 `WorksShowcase` card and the prose `ExperienceCard`):
- * the cover frame (the "screen"), the recorded role, a one-line
- * summary, and the `technologies` the project itself declares —
- * image / 担当 / 技術 bound to the same work in one glance.
- * Projects without a published cover still render their text
- * plate; the figure is simply absent rather than fabricated.
+ * The technologies a work declares, as quiet mono chips — shared by
+ * the lead plate and the register rows so 「使った技術」 always sits
+ * beside its work, at the same small scale.
  */
-function WorkCard({ project }: { project: PortfolioProject }) {
+function WorkTechChips({ project }: { project: PortfolioProject }) {
+	if (project.technologies.length === 0) return null;
+	return (
+		<Cluster
+			as="ul"
+			gap="2"
+			aria-label={`${project.title} の技術`}
+			className={cx(listResetClassName)}
+		>
+			{project.technologies.map((tech) => (
+				<li
+					key={tech}
+					className={css({
+						fontFamily: 'mono',
+						fontSize: 'xs',
+						letterSpacing: '0.04em',
+						color: 'text.muted',
+						borderWidth: '1px',
+						borderStyle: 'solid',
+						borderColor: 'border.subtle',
+						borderRadius: '2px',
+						paddingInline: '2',
+						paddingBlock: '1',
+					})}
+				>
+					{tech}
+				</li>
+			))}
+		</Cluster>
+	);
+}
+
+/** Flatten one inline run of authored Markdown to plain text. */
+function inlinePlainText(nodes: readonly MarkdownInline[]): string {
+	return nodes
+		.map((node) =>
+			node.kind === 'link' || node.kind === 'strong' || node.kind === 'em'
+				? inlinePlainText(node.children)
+				: node.value,
+		)
+		.join('');
+}
+
+/**
+ * The first paragraph of an authored Markdown body as plain text —
+ * the excerpt the lead plate quotes as the work's recorded
+ * 判断. Parsed through the same `markdown.lexer` the portfolio
+ * renderer uses, so the excerpt is the authored sentence itself,
+ * never a fabricated summary.
+ */
+function firstParagraphText(markdown: string | null): string | null {
+	if (markdown === null || markdown.trim() === '') return null;
+	for (const block of parseMarkdown(markdown)) {
+		if (block.kind !== 'paragraph') continue;
+		const text = inlinePlainText(block.children).replace(/\s+/g, ' ').trim();
+		// A paragraph that is only a bare URL carries no 判断 —
+		// skip it and take the body's first real sentence instead.
+		if (text !== '' && !/^https?:\/\//.test(text)) return text;
+	}
+	return null;
+}
+
+/**
+ * The work's recorded design / engineering decisions, in the same
+ * order and with the same field labels the case-study page uses
+ * (動機 → 設計 → 制約 → 実装 — here ordered 設計 → 制約 → 実装 →
+ * 動機 so the engineering judgment leads). Up to three excerpts;
+ * falls back to the one-line summary when no body is recorded.
+ */
+const DECISION_FIELDS = [
+	{ label: '設計 / Architecture', field: 'architectureMd' },
+	{ label: '制約 / Constraints', field: 'constraintsMd' },
+	{ label: '実装 / Implementation', field: 'implementationMd' },
+	{ label: '動機 / Motivation', field: 'motivationMd' },
+] as const;
+
+function decisionExcerpts(
+	project: PortfolioProject,
+): ReadonlyArray<{ label: string; text: string }> {
+	const excerpts: { label: string; text: string }[] = [];
+	for (const decision of DECISION_FIELDS) {
+		const text = firstParagraphText(project[decision.field]);
+		if (text !== null) {
+			excerpts.push({ label: decision.label, text });
+			if (excerpts.length >= 3) break;
+		}
+	}
+	if (excerpts.length === 0 && project.summary.trim() !== '') {
+		excerpts.push({ label: '概要 / Summary', text: project.summary });
+	}
+	return excerpts;
+}
+
+/**
+ * The protagonist work (round-23 review, Issue #1266, g01): the
+ * narrative-order lead project's cover plate on the left, and on
+ * the right the facts a visitor needs to answer 「この人は何を
+ * 作る人か」 — what it is, the recorded role, the 制作上の判断
+ * excerpts and the technologies it declares. Image left / judgment
+ * right keeps the "what was made" and "how it was decided" in one
+ * sightline instead of a card among equals.
+ */
+function LeadWork({ project }: { project: PortfolioProject }) {
 	const cover = project.media.find((m) => m.isCover) ?? project.media[0] ?? null;
-	const type = project.facets[0]
-		? (FACET_LABEL[project.facets[0]] ?? project.facets[0])
-		: 'Project';
+	const decisions = decisionExcerpts(project);
 	return (
 		<article
 			className={css({
-				display: 'flex',
-				flexDirection: 'column',
-				gap: '3',
-				minWidth: '0',
+				display: 'grid',
+				gridTemplateColumns: { base: '1fr', lg: 'repeat(12, minmax(0, 1fr))' },
+				columnGap: '8',
+				rowGap: '6',
+				alignItems: 'start',
 			})}
 		>
-			{cover !== null ? (
-				<PortfolioMediaFigure media={cover} loading="lazy" frameAspectRatio="16 / 9" />
-			) : null}
-			<header className={css(rowWrapGap3)}>
-				<span aria-hidden="true" className={css(eyebrowMonoXsLoose)}>
-					{type}
-				</span>
-				{project.periodLabel ? (
-					<span
-						className={css({
-							fontFamily: 'mono',
-							fontSize: 'xs',
-							letterSpacing: '0.04em',
-							color: 'text.muted',
-						})}
-					>
-						{project.periodLabel}
-					</span>
+			<div className={css({ gridColumn: { base: 'auto', lg: 'span 7' }, minWidth: '0' })}>
+				{cover !== null ? (
+					<PortfolioMediaFigure media={cover} loading="lazy" frameAspectRatio="16 / 9" />
 				) : null}
-			</header>
-			<h3 className={cardTitleClassName}>
-				<a href={`/portfolio/${project.slug}`} className={cardTitleLinkClassName}>
-					{project.title}
-				</a>
-			</h3>
-			{project.role ? (
-				<p lang="ja" className={css(noteSansSm)}>
-					役割: {project.role}
-				</p>
-			) : null}
-			<p lang="ja" className={css(noteSansSm)}>
-				{project.summary}
-			</p>
-			{project.technologies.length > 0 ? (
-				<Cluster
-					as="ul"
-					gap="2"
-					aria-label={`${project.title} の技術`}
-					className={cx(listResetClassName)}
-				>
-					{project.technologies.map((tech) => (
-						<li
-							key={tech}
+			</div>
+			<div
+				className={css({
+					gridColumn: { base: 'auto', lg: 'span 5' },
+					display: 'flex',
+					flexDirection: 'column',
+					gap: '4',
+					minWidth: '0',
+				})}
+			>
+				<header className={css(rowWrapGap3)}>
+					<span aria-hidden="true" className={css(eyebrowMonoXsLoose)}>
+						{workType(project)}
+					</span>
+					{project.periodLabel ? (
+						<span
 							className={css({
 								fontFamily: 'mono',
 								fontSize: 'xs',
 								letterSpacing: '0.04em',
 								color: 'text.muted',
-								borderWidth: '1px',
-								borderStyle: 'solid',
-								borderColor: 'border.subtle',
-								borderRadius: '2px',
-								paddingInline: '2',
-								paddingBlock: '1',
 							})}
 						>
-							{tech}
-						</li>
-					))}
-				</Cluster>
-			) : null}
+							{project.periodLabel}
+						</span>
+					) : null}
+				</header>
+				<h3 className={cardTitleClassName}>
+					<a href={`/portfolio/${project.slug}`} className={cardTitleLinkClassName}>
+						{project.title}
+					</a>
+				</h3>
+				{project.role ? (
+					<p lang="ja" className={css(noteSansSm)}>
+						役割: {project.role}
+					</p>
+				) : null}
+				<p lang="ja" className={css(noteSansSm)}>
+					{project.summary}
+				</p>
+				{decisions.length > 0 ? (
+					<div
+						className={css({
+							display: 'flex',
+							flexDirection: 'column',
+							gap: '3',
+							borderBlockStartWidth: '1px',
+							borderBlockStartStyle: 'solid',
+							borderBlockStartColor: 'border.subtle',
+							paddingBlockStart: '4',
+						})}
+					>
+						<p className={css({ ...noteMonoSm, margin: '0' })}>制作上の判断 — DECISIONS</p>
+						<ul
+							className={css({
+								margin: '0',
+								padding: '0',
+								listStyle: 'none',
+								display: 'flex',
+								flexDirection: 'column',
+								gap: '3',
+							})}
+						>
+							{decisions.map((decision) => (
+								<li key={decision.label} className={css({ minWidth: '0' })}>
+									<p className={css({ ...noteMonoSm, margin: '0', color: 'text.muted' })}>
+										{decision.label}
+									</p>
+									<p
+										className={css({
+											margin: '0',
+											marginBlockStart: '1',
+											fontFamily: 'sans',
+											fontSize: 'sm',
+											lineHeight: '1.6',
+											color: 'text.default',
+											textWrap: 'pretty',
+										})}
+									>
+										{decision.text}
+									</p>
+								</li>
+							))}
+						</ul>
+					</div>
+				) : null}
+				<WorkTechChips project={project} />
+			</div>
 		</article>
+	);
+}
+
+/**
+ * One supporting work in the dense register (round-23 review,
+ * Issue #1266, g01): index, title, type/period/role meta and the
+ * declared technologies on one ruled row — readable as a shelf
+ * index, one step below the protagonist plate in every dimension.
+ */
+function RestWorkRow({ project, index }: { project: PortfolioProject; index: number }) {
+	const meta = [workType(project), project.periodLabel, project.role].filter(Boolean).join(' · ');
+	return (
+		<li
+			className={css({
+				display: 'flex',
+				flexDirection: 'column',
+				gap: '2',
+				paddingBlock: '4',
+				borderBlockStartWidth: '1px',
+				borderBlockStartStyle: 'solid',
+				borderBlockStartColor: 'border.subtle',
+			})}
+		>
+			<div
+				className={css({
+					display: 'flex',
+					alignItems: 'baseline',
+					gap: '3',
+					flexWrap: 'wrap',
+					minWidth: '0',
+				})}
+			>
+				<span aria-hidden="true" className={css(eyebrowMonoXsLoose)}>
+					{String(index).padStart(2, '0')}
+				</span>
+				<h3 className={cardTitleClassName}>
+					<a href={`/portfolio/${project.slug}`} className={cardTitleLinkClassName}>
+						{project.title}
+					</a>
+				</h3>
+				{meta !== '' ? (
+					<span className={css({ ...noteMonoSm, color: 'text.muted' })}>{meta}</span>
+				) : null}
+			</div>
+			<WorkTechChips project={project} />
+		</li>
 	);
 }
 

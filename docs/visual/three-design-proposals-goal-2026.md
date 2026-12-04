@@ -522,3 +522,12 @@ round-24 修正 subagent 2件が完了・push 済み。
 - **audit-r24 全緑**: J/K 全 16 route × light/dark — baseline `tools-color-palette` iframe 内 color-contrast のみ（既知許容）、geometry overflowX=0。証跡 commit: J `43523314` / K `a164a139`。
 - **sheet 再生成**: J の full-page capture を修正後状態で取り直し `sheets-full/j/` を再構築（K は変更なし）。
 - **round-24 批評起動**: `design-batch-r24.sh` — J/K の light g01–g05 計 10 シートを `reviews-design-r24/` へ（12:22 JST 開始、~13 分見込み）。
+
+### 13.30 design-quality round 24 結果・round-25 修正（2026-12-04 12:35 JST）
+
+round-24 批評（12:22–12:33 JST、J/K の light g01–g05 計 10 シート）。
+
+- **J 3/5 PASS（g01/g03/g05）**: 残 FIX — `/contact`（THIN: 黒い案内板内で主リンク・補足・確認が細かい文字の段の積層、どこへ進むかが面の構成から読めない — 用件→宛先→添付→送信前確認→記録の一単位構成を要求）、`/now`（THIN: 主役画面がカード内で小さく情報量が先に目に入る、中盤以降が似た密度の台帳の連続）。
+- **K 3/5 PASS（g04/g05 + about/activity は ADEQUATE/STRONG）**: 残 FIX — `/commission`（THIN: 依頼工程が番号付き縦リストのまま、「見積もりに必要な情報」を第3工程の記入欄として視覚的に結び付けるよう要求）、`/contact`（THIN 16回目: GitHub リンクを主役に・受付範囲を近接配置・送信前注意は従属）、`/links`（THIN: 外部群を右索引対応の「棚」として空間的に区別、アカウント群の一覧性、開発/ゲーム境界の分離）+ `/design-system` polish（画像/CLS 節の斜線面を縮め比較例を近接）。
+- 証跡: design-round-24 archive・push（J `555c1a21` / K `1fdc29c3`）。audit-r24 全緑（J /stack の act-band contrast 回帰を `3364eb81` で修正済み、§13.29）。
+- round-25 修正 subagent 2件起動（J=contact/now の2頁、K=commission/contact/links+design-system polish）。

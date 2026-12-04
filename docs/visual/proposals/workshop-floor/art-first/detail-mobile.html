@@ -16,18 +16,29 @@
     <linearGradient id="tapeDM" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#e8d9a8" stop-opacity=".85"/><stop offset="1" stop-color="#dcc98f" stop-opacity=".7"/>
     </linearGradient>
+    <radialGradient id="poolDM" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffcf8f" stop-opacity=".2"/><stop offset=".7" stop-color="#ffcf8f" stop-opacity=".05"/><stop offset="1" stop-color="#ffcf8f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="washDM" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffcf8f" stop-opacity=".16"/><stop offset=".6" stop-color="#ffcf8f" stop-opacity=".03"/><stop offset="1" stop-color="#0a0805" stop-opacity=".3"/>
+    </linearGradient>
+    <filter id="b5" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5"/></filter>
   </defs>
   <rect width="390" height="1180" fill="#14100b"/>
   <rect width="390" height="1180" fill="url(#lampDM)"/>
   <rect width="390" height="1180" fill="url(#benchDM)"/>
+  <rect width="390" height="1180" fill="url(#washDM)"/>
+  <ellipse cx="110" cy="560" rx="280" ry="360" fill="url(#poolDM)"/>
   <text class="mono" x="20" y="34" font-size="11" fill="#ffb85e">DETAIL — MOBILE / assembly</text>
   <!-- contact shadows: same lamp, offset down-right -->
-  <rect x="30" y="392" width="360" height="330" rx="6" fill="#04050a" opacity=".3"/>
-  <rect x="30" y="756" width="360" height="330" rx="6" fill="#04050a" opacity=".28"/>
+  <g fill="#04050a" opacity=".32" filter="url(#b5)">
+    <rect x="40" y="404" width="360" height="330" rx="6"/>
+    <rect x="40" y="770" width="360" height="330" rx="6"/>
+  </g>
   <!-- main piece -->
   <g transform="translate(15,70) rotate(-1)">
     <rect x="-5" y="-5" width="360" height="330" fill="#f2ead8" stroke="#8a7a58"/>
-    <svg x="0" y="0" width="350" height="240" viewBox="620 140 820 580" preserveAspectRatio="xMidYMid slice"><image href="assets/fv-portfolio-my-web-2026.png" x="0" y="0" width="1440" height="900"/></svg>
+    <svg x="0" y="0" width="350" height="240" viewBox="380 60 830 569" preserveAspectRatio="xMidYMid slice"><image href="assets/fv-portfolio-my-web-2026.png" x="0" y="0" width="1440" height="900"/></svg>
     <rect x="-5" y="240" width="360" height="85" fill="#f2ead8"/>
     <text class="mono" x="0" y="270" font-size="13" fill="#5d4a28">PIECE 01 — my-web-2026</text>
     <text class="sans" x="0" y="296" font-size="12" fill="#3a352a">Cloudflare Workers 上の個人 Web PF。</text>
@@ -47,10 +58,10 @@
       <text x="22" y="164"><tspan fill="#8a4b12" font-weight="700">stack</tspan><tspan dx="8">Start·Hono·D1·R2</tspan></text>
       <text x="22" y="188"><tspan fill="#8a4b12" font-weight="700">ship</tspan><tspan dx="8">Workers·CI·MIT</tspan></text>
     </g>
-    <rect x="22" y="240" width="150" height="36" rx="3" fill="none" stroke="#1c1a14" stroke-width="2"/>
-    <text class="mono" x="34" y="263" font-size="12" fill="#1c1a14">SOURCE ↗</text>
-    <rect x="22" y="292" width="316" height="26" fill="#f6f1e3" stroke="#c9bfa4"/>
-    <text class="sans" x="32" y="310" font-size="11" fill="#3a352a">自分の仕事を自分で記録する器。</text>
+    <rect x="22" y="212" width="150" height="36" rx="3" fill="none" stroke="#1c1a14" stroke-width="2"/>
+    <text class="mono" x="34" y="235" font-size="12" fill="#1c1a14">SOURCE ↗</text>
+    <rect x="22" y="264" width="316" height="26" fill="#f6f1e3" stroke="#c9bfa4"/>
+    <text class="sans" x="32" y="282" font-size="11" fill="#3a352a">自分の仕事を自分で記録する器。</text>
   </g>
   <!-- sequence -->
   <g transform="translate(15,800)">
@@ -62,7 +73,7 @@
     <text class="mono" x="222" y="104" font-size="12" fill="#7a6a4a">03 about → next</text>
     <circle cx="8" cy="8" r="7" fill="#c96a5a"/>
   </g>
-  <g transform="translate(352,905) scale(.3)">
+  <g transform="translate(348,948) scale(.26)">
     <ellipse cx="0" cy="170" rx="120" ry="20" fill="#04050a" opacity=".5"/>
     <ellipse cx="0" cy="60" rx="105" ry="120" fill="#3d4c7a"/>
     <ellipse cx="0" cy="0" rx="72" ry="76" fill="#3d4c7a"/>

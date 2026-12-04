@@ -16,22 +16,27 @@
     <linearGradient id="tapeDP" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#e8d9a8" stop-opacity=".85"/><stop offset="1" stop-color="#dcc98f" stop-opacity=".7"/>
     </linearGradient>
+    <linearGradient id="washDP" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffcf8f" stop-opacity=".18"/><stop offset=".55" stop-color="#ffcf8f" stop-opacity=".03"/><stop offset="1" stop-color="#0a0805" stop-opacity=".32"/>
+    </linearGradient>
+    <filter id="b6" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="6"/></filter>
   </defs>
   <rect width="1600" height="1000" fill="#14100b"/>
   <rect width="1600" height="1000" fill="url(#lampDP)"/>
   <polygon points="0,100 1600,60 1600,940 0,980" fill="url(#benchDP)"/>
+  <polygon points="0,100 1600,60 1600,940 0,980" fill="url(#washDP)"/>
   <text class="mono" x="60" y="50" font-size="16" fill="#ffb85e">DETAIL — ASSEMBLY / my-web-2026</text>
   <!-- contact shadows under papers, same light -->
-  <g fill="#04050a" opacity=".32">
-    <rect x="112" y="700" width="924" height="440" rx="6"/>
-    <rect x="1112" y="700" width="420" height="540" rx="6"/>
-    <rect x="112" y="906" width="620" height="120" rx="4"/>
-    <rect x="892" y="906" width="620" height="120" rx="4"/>
+  <g fill="#04050a" opacity=".34" filter="url(#b6)">
+    <rect x="124" y="712" width="924" height="440" rx="6"/>
+    <rect x="1124" y="712" width="420" height="540" rx="6"/>
+    <rect x="124" y="918" width="620" height="120" rx="4"/>
+    <rect x="904" y="918" width="620" height="120" rx="4"/>
   </g>
   <!-- main piece -->
   <g transform="translate(100,110) rotate(-1.5)">
     <rect x="-8" y="-8" width="940" height="560" fill="#f2ead8" stroke="#8a7a58"/>
-    <svg x="0" y="0" width="924" height="440" viewBox="260 110 1160 560" preserveAspectRatio="xMidYMid slice"><image href="assets/fv-portfolio-my-web-2026.png" x="0" y="0" width="1440" height="900"/></svg>
+    <svg x="0" y="0" width="924" height="440" viewBox="260 60 1160 552" preserveAspectRatio="xMidYMid slice"><image href="assets/fv-portfolio-my-web-2026.png" x="0" y="0" width="1440" height="900"/></svg>
     <ellipse cx="470" cy="220" rx="420" ry="200" fill="#ffcf8f" opacity=".07"/>
     <rect x="-8" y="440" width="940" height="112" fill="#f2ead8"/>
     <text class="mono" x="0" y="470" font-size="14" fill="#5d4a28">PIECE 01 · feature plate</text>
@@ -77,7 +82,7 @@
     <text class="sans" x="16" y="70" font-size="16" fill="#3a352a">about — 制作者について</text>
     <circle cx="610" cy="10" r="7" fill="#c96a5a"/>
   </g>
-  <g transform="translate(1530,712) scale(.36)">
+  <g transform="translate(1552,726) scale(.36)">
     <ellipse cx="0" cy="170" rx="120" ry="20" fill="#04050a" opacity=".5"/>
     <ellipse cx="0" cy="60" rx="105" ry="120" fill="#3d4c7a"/>
     <ellipse cx="0" cy="0" rx="72" ry="76" fill="#3d4c7a"/>
@@ -91,6 +96,8 @@
     <ellipse cx="88" cy="120" rx="16" ry="34" fill="#33406a" transform="rotate(-14 88 120)"/>
     <path d="M-60 -10 a 105 120 0 0 1 200 0" stroke="#ffcf8f" stroke-width="4" fill="none" opacity=".5"/>
   </g>
+  <ellipse cx="1590" cy="806" rx="64" ry="11" fill="#04050a" opacity=".45"/>
   <polygon points="0,940 1600,890 1600,1000 0,1000" fill="#1c150e"/>
+  <line x1="0" y1="940" x2="1600" y2="890" stroke="#4a3b28" stroke-width="3"/>
 </svg>
 </body></html>

@@ -16,22 +16,31 @@
     <linearGradient id="tapeD" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#e8d9a8" stop-opacity=".85"/><stop offset="1" stop-color="#dcc98f" stop-opacity=".7"/>
     </linearGradient>
+    <radialGradient id="poolD" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffcf8f" stop-opacity=".16"/><stop offset=".7" stop-color="#ffcf8f" stop-opacity=".05"/><stop offset="1" stop-color="#ffcf8f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="washD" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffcf8f" stop-opacity=".14"/><stop offset=".55" stop-color="#ffcf8f" stop-opacity=".03"/><stop offset="1" stop-color="#0a0805" stop-opacity=".28"/>
+    </linearGradient>
+    <filter id="b5" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5"/></filter>
   </defs>
   <rect width="1600" height="1000" fill="#14100b"/>
   <rect width="1600" height="1000" fill="url(#lampD)"/>
   <polygon points="0,120 1600,70 1600,930 0,980" fill="url(#benchD)"/>
+  <polygon points="0,120 1600,70 1600,930 0,980" fill="url(#washD)"/>
   <text class="mono" x="60" y="55" font-size="18" fill="#ffb85e">SPATIAL — DETAIL / ASSEMBLY MAT</text>
-  <text class="sans" x="60" y="105" font-size="36" font-weight="800" fill="#f2ead8">組立図 — one feature under the lamp</text>
+  <text class="sans" x="60" y="98" font-size="30" font-weight="800" fill="#f2ead8">組立図 — one feature under the lamp</text>
   <!-- assembly mat (cutting mat grid) -->
   <rect x="100" y="150" width="1400" height="640" rx="8" fill="#22303a" stroke="#3a4a58" stroke-width="3"/>
   <g stroke="#2e3e4a" stroke-width="1">
     <line x1="100" y1="230" x2="1500" y2="230"/><line x1="100" y1="310" x2="1500" y2="310"/><line x1="100" y1="390" x2="1500" y2="390"/><line x1="100" y1="470" x2="1500" y2="470"/><line x1="100" y1="550" x2="1500" y2="550"/><line x1="100" y1="630" x2="1500" y2="630"/><line x1="100" y1="710" x2="1500" y2="710"/>
     <line x1="300" y1="150" x2="300" y2="790"/><line x1="500" y1="150" x2="500" y2="790"/><line x1="700" y1="150" x2="700" y2="790"/><line x1="900" y1="150" x2="900" y2="790"/><line x1="1100" y1="150" x2="1100" y2="790"/><line x1="1300" y1="150" x2="1300" y2="790"/>
   </g>
+  <ellipse cx="720" cy="470" rx="660" ry="300" fill="url(#poolD)"/>
   <!-- main piece: feature screenshot large -->
   <g transform="translate(160,220) rotate(-1.5)">
     <rect x="-8" y="-8" width="900" height="480" fill="#f2ead8" stroke="#8a7a58"/>
-    <svg x="0" y="0" width="884" height="400" viewBox="200 110 1200 540" preserveAspectRatio="xMidYMid slice"><image href="assets/fv-portfolio-my-web-2026.png" x="0" y="0" width="1440" height="900"/></svg>
+    <svg x="0" y="0" width="884" height="400" viewBox="400 120 1060 478" preserveAspectRatio="xMidYMid slice"><image href="assets/fv-portfolio-my-web-2026.png" x="0" y="0" width="1440" height="900"/></svg>
     <ellipse cx="440" cy="200" rx="400" ry="180" fill="#ffcf8f" opacity=".06"/>
     <rect x="-8" y="394" width="900" height="6" fill="#000" opacity=".18"/>
     <rect x="-8" y="400" width="900" height="72" fill="#f2ead8"/>
@@ -56,14 +65,16 @@
     <text class="mono" x="38" y="417" font-size="14" fill="#f2ecdc">SOURCE ↗</text>
   </g>
   <!-- contact shadows under the two papers on the mat -->
-  <rect x="150" y="700" width="920" height="14" rx="4" fill="#04050a" opacity=".4"/>
-  <rect x="1130" y="708" width="300" height="14" rx="4" fill="#04050a" opacity=".4"/>
+  <g fill="#04050a" opacity=".4" filter="url(#b5)">
+    <rect x="162" y="706" width="920" height="14" rx="4"/>
+    <rect x="1142" y="714" width="300" height="14" rx="4"/>
+  </g>
   <!-- screws / fasteners -->
   <g fill="#8a8f98">
     <circle cx="180" cy="740" r="10"/><circle cx="240" cy="740" r="10"/><circle cx="1420" cy="740" r="10"/>
     <rect x="170" y="732" width="20" height="4" fill="#14100b"/><rect x="230" y="732" width="20" height="4" fill="#14100b"/>
   </g>
-  <g transform="translate(1420,630) scale(.33)">
+  <g transform="translate(1462,660) scale(.3)">
     <ellipse cx="0" cy="170" rx="120" ry="20" fill="#04050a" opacity=".5"/>
     <ellipse cx="0" cy="60" rx="105" ry="120" fill="#3d4c7a"/>
     <ellipse cx="0" cy="0" rx="72" ry="76" fill="#3d4c7a"/>

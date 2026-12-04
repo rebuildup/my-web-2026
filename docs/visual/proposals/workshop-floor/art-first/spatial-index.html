@@ -19,11 +19,16 @@
     <linearGradient id="tapeS" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#e8d9a8" stop-opacity=".85"/><stop offset="1" stop-color="#dcc98f" stop-opacity=".7"/>
     </linearGradient>
+    <linearGradient id="washS" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffcf8f" stop-opacity=".16"/><stop offset=".55" stop-color="#ffcf8f" stop-opacity=".03"/><stop offset="1" stop-color="#0a0805" stop-opacity=".3"/>
+    </linearGradient>
+    <filter id="b5" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5"/></filter>
   </defs>
   <rect width="1600" height="1000" fill="#14100b"/>
   <rect width="1600" height="1000" fill="url(#lampS)"/>
   <polygon points="0,140 1600,80 1600,920 0,980" fill="url(#benchS)"/>
-  <ellipse cx="800" cy="500" rx="620" ry="320" fill="url(#poolS)"/>
+  <polygon points="0,140 1600,80 1600,920 0,980" fill="url(#washS)"/>
+  <ellipse cx="680" cy="480" rx="600" ry="310" fill="url(#poolS)"/>
   <text class="mono" x="80" y="60" font-size="18" fill="#ffb85e">SPATIAL — INDEX / BENCH MAP</text>
   <text class="sans" x="80" y="110" font-size="40" font-weight="800" fill="#f2ead8">作業台の見取り図 — zones</text>
   <!-- zone labels etched on bench -->
@@ -34,10 +39,10 @@
     <text x="1150" y="540" class="mono" fill="#c9b89a">ZONE C — tools &amp; reference</text>
   </g>
   <!-- contact shadows, same light direction -->
-  <g fill="#04050a" opacity=".3">
-    <rect x="140" y="672" width="700" height="16" rx="6"/>
-    <rect x="140" y="846" width="620" height="110" rx="4"/>
-    <rect x="1140" y="712" width="400" height="26" rx="4"/>
+  <g fill="#04050a" opacity=".32" filter="url(#b5)">
+    <rect x="146" y="676" width="700" height="16" rx="6"/>
+    <rect x="148" y="852" width="620" height="110" rx="4"/>
+    <rect x="1148" y="716" width="400" height="26" rx="4"/>
   </g>
   <!-- zone A: big pinned artifact -->
   <g transform="translate(120,240) rotate(-2)">
@@ -81,18 +86,19 @@
     <circle cx="8" cy="8" r="7" fill="#c96a5a"/>
   </g>
   <!-- pencil + caliper shapes -->
-  <g transform="translate(1350,360) scale(.8) rotate(18)">
+  <g transform="translate(1350,332) scale(.8) rotate(18)">
     <rect width="14" height="220" fill="#d8a24a"/>
     <path d="M0 220 l7 30 7 -30 z" fill="#e8dcc0"/>
     <path d="M0 220 l7 30 7 -30 z" fill="none" stroke="#5d4a28" stroke-width="1"/>
     <path d="M0 220 l7 8 7 -8" fill="#3a352a"/>
   </g>
-  <g transform="translate(1380,400) scale(.75) rotate(-12)">
+  <g transform="translate(1380,372) scale(.75) rotate(-12)">
     <rect x="0" y="0" width="16" height="200" fill="#8a8f98"/>
     <rect x="60" y="0" width="16" height="200" fill="#8a8f98"/>
     <rect x="0" y="90" width="76" height="16" fill="#8a8f98"/>
     <circle cx="8" cy="100" r="8" fill="#14100b"/><circle cx="68" cy="100" r="8" fill="#14100b"/>
   </g>
+  <ellipse cx="1400" cy="562" rx="110" ry="9" fill="#04050a" opacity=".3"/>
   <ellipse cx="1330" cy="724" rx="170" ry="12" fill="#04050a" opacity=".35"/>
   <g transform="translate(1440,180) scale(.36)">
     <ellipse cx="0" cy="170" rx="120" ry="20" fill="#04050a" opacity=".5"/>

@@ -120,6 +120,13 @@ export interface DataTableProps {
 	note?: string;
 	/** Reduced density: tighter padding and the `sm` type step. */
 	compact?: boolean;
+	/**
+	 * Issue #1266 round-31 (g02) — drop the 640px measure cap so a
+	 * caller that owns a wider track can let the scroll box use it.
+	 * Mirrors {@link CodeBlockProps.wide}; the overflow contract is
+	 * identical.
+	 */
+	wide?: boolean;
 }
 
 const DEFAULT_EMPTY_MESSAGE = 'No rows to show yet.';
@@ -131,6 +138,20 @@ const BLOCK_STYLE = {
 	gap: '2',
 	maxWidth: '640px',
 	minWidth: '0',
+} as const;
+
+/**
+ * Issue #1266 round-31 (g02) — the same opt-in the `CodeBlock`
+ * `wide` prop already carries: a caller that owns a wider track (the
+ * `/design-system` specimen, which now runs the full measure) drops
+ * the 640px readable-measure cap. The overflow contract is unchanged:
+ * the scroll still lives inside the block and the page never grows
+ * wider than the viewport (SC 1.4.10); only the measure before the
+ * scroll grows.
+ */
+const BLOCK_WIDE_STYLE = {
+	...BLOCK_STYLE,
+	maxWidth: 'none',
 } as const;
 
 const SCROLL_STYLE = {
@@ -281,13 +302,14 @@ export function DataTable({
 	errorMessage = DEFAULT_ERROR_MESSAGE,
 	note,
 	compact = false,
+	wide = false,
 }: DataTableProps) {
 	const captionId = useId();
 	const message = state === 'error' ? errorMessage : emptyMessage;
 	const hasRows = state === 'ok' && rows.length > 0;
 
 	return (
-		<div data-table-block="" className={css(BLOCK_STYLE)}>
+		<div data-table-block="" className={css(wide ? BLOCK_WIDE_STYLE : BLOCK_STYLE)}>
 			<section
 				data-table-scroll=""
 				// A scrollable box that cannot be focused cannot be
@@ -506,6 +528,19 @@ const CASE_STYLE = {
 	borderBottom: '1px solid {colors.border.subtle}',
 } as const;
 
+/**
+ * Issue #1266 round-31 (g02) — each fixture state is one comparison
+ * unit, so every unit after the first opens with a hairline top rule
+ * and a full beat of air: the ok / empty / error / compact boundaries
+ * are visible at a glance on the now full-measure `/design-system`
+ * chapter. Applied per index in {@link TableCodeFixture} so the first
+ * unit keeps the section's own top edge clean.
+ */
+const CASE_DIVIDER_STYLE = {
+	borderTop: '1px solid {colors.border.subtle}',
+	paddingBlockStart: '6',
+} as const;
+
 const CASE_TITLE_STYLE = {
 	margin: '0',
 	fontFamily: 'sans',
@@ -528,12 +563,12 @@ export function TableCodeFixture() {
 			data-table-code-fixture=""
 			className={css({ display: 'flex', flexDirection: 'column', gap: '8' })}
 		>
-			{TABLE_CODE_CASES.map((entry) => (
+			{TABLE_CODE_CASES.map((entry, index) => (
 				<section
 					key={entry.id}
 					data-case={entry.id}
 					data-table-code-case=""
-					className={css(CASE_STYLE)}
+					className={css(index > 0 ? { ...CASE_STYLE, ...CASE_DIVIDER_STYLE } : CASE_STYLE)}
 				>
 					<h3 className={css(CASE_TITLE_STYLE)}>{`${entry.title} / ${entry.id}`}</h3>
 					<DataTable
@@ -543,12 +578,14 @@ export function TableCodeFixture() {
 						state={entry.state}
 						compact={entry.compact}
 						note={entry.note}
+						wide
 					/>
 					<CodeBlock
 						label={`Sample markup — ${entry.title.toLowerCase()} state`}
 						code={TABLE_CODE_SAMPLE_CODE}
 						language="tsx"
 						compact={entry.compact}
+						wide
 					/>
 				</section>
 			))}

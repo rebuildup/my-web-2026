@@ -43,10 +43,12 @@ export interface DotfilesIntroductionPageProps {
  * enough to read before any prose, and each 面 closes with a
  * 「代表例」 strip of real paths so the diagram hands the reader a
  * concrete config example per side. The mid-page Boundary section
- * keeps the SAME left/right relation and re-draws it with one
- * example mapped per side for verification. Every label restates a
- * fact the upstream READMEs already own; nothing here invents a
- * responsibility.
+ * then ADVANCES that overview (Issue #1266 round-31, g02): instead
+ * of re-drawing the same split, `BoundaryHandoff` shows what
+ * pc-setup passes to dotfiles and the ordered bootstrap steps that
+ * follow — a new level of understanding, not a repetition. Every
+ * label restates a fact the upstream READMEs already own; nothing
+ * here invents a responsibility.
  */
 function BoundaryMap() {
 	return (
@@ -628,133 +630,272 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 }
 
 /**
- * BoundaryExamplePair — the boundary chapter's continuation of the
- * hero map (Issue #1266 round-22, g02). The SAME left/right relation
- * the first view established — pc-setup on the left, dotfiles on the
- * right, the seam between them — now carries ONE representative
- * example per side, so the reader maps "which side owns this" before
- * reaching the verification shelf underneath.
+ * BoundaryHandoff — the boundary chapter's NEW figure (Issue #1266
+ * round-31, g02).
+ *
+ * The hero BoundaryMap already taught the overview — which side owns
+ * what — so re-drawing the same left/right split one example per
+ * side would make the mid-page figure a recap, not a next step (the
+ * round-31 review: 「ほぼ同じ関係を同じ見せ方で繰り返す」). This
+ * diagram instead shows the HANDOFF: what pc-setup leaves on the
+ * machine, the seam the clone crosses, and the ORDERED steps
+ * `script/bootstrap` then runs on the dotfiles side — the sequence
+ * the upstream README records (authenticate → credential helper →
+ * global gitconfig link → pinned submodule init). Reading the hero
+ * map and then this figure moves the reader one level deeper: from
+ * "who owns what" to "what crosses the boundary, in which order".
+ * Every label restates a fact the committed snapshot already owns;
+ * nothing here invents a responsibility.
  */
-function BoundaryExamplePair() {
+function BoundaryHandoff() {
 	return (
-		<div
-			className={css({
-				display: 'grid',
-				gridTemplateColumns: { base: '1fr', lg: 'minmax(0, 1fr) auto minmax(0, 1fr)' },
-				gap: { base: '4', lg: '6' },
-				alignItems: 'stretch',
-				marginBlockStart: '8',
-			})}
+		<figure
+			aria-label="pc-setup から dotfiles への引き継ぎ"
+			className={css({ margin: '0', minWidth: '0' })}
 		>
-			<BoundaryExample
-				owner="rebuildup/pc-setup"
-				scope="OS とパッケージ"
-				example="OS の初期化とパッケージ導入"
-			/>
-			<div
-				aria-hidden="true"
+			<figcaption
 				className={css({
-					display: 'flex',
-					flexDirection: { base: 'row', lg: 'column' },
-					alignItems: 'center',
-					justifyContent: 'center',
-					paddingBlock: { base: '2', lg: '4' },
-					borderBlockStartWidth: { base: '1px', lg: '0' },
-					borderBlockStartStyle: 'solid',
-					borderBlockStartColor: 'border.subtle',
-					borderInlineStartWidth: { base: '0', lg: '1px' },
-					borderInlineEndWidth: { base: '0', lg: '1px' },
-					borderInlineStyle: 'solid',
-					borderInlineColor: 'border.subtle',
-				})}
-			>
-				<span
-					className={css({
-						fontFamily: 'mono',
-						fontSize: 'xs',
-						letterSpacing: '0.1em',
-						textTransform: 'uppercase',
-						color: 'text.muted',
-						whiteSpace: 'nowrap',
-					})}
-				>
-					境界
-				</span>
-			</div>
-			<BoundaryExample
-				owner="rebuildup/dotfiles"
-				scope="ユーザー設定"
-				example="home/ を $HOME へリンクする設定"
-				emphasis
-			/>
-		</div>
-	);
-}
-
-function BoundaryExample({
-	owner,
-	scope,
-	example,
-	emphasis = false,
-}: {
-	readonly owner: string;
-	readonly scope: string;
-	readonly example: string;
-	readonly emphasis?: boolean;
-}) {
-	return (
-		<div
-			className={css({
-				padding: '5',
-				backgroundColor: emphasis ? 'bg.surface' : 'bg.subtle',
-				borderWidth: '1px',
-				borderStyle: 'solid',
-				borderColor: emphasis ? 'border.strong' : 'border.subtle',
-				borderRadius: 'md',
-				minWidth: '0',
-				height: '100%',
-			})}
-		>
-			<Cluster gap="3" align="baseline">
-				<span
-					className={css({
-						fontFamily: 'mono',
-						fontSize: 'sm',
-						fontWeight: '700',
-						color: 'text.default',
-					})}
-				>
-					{owner}
-				</span>
-				{emphasis ? <ArchivalStamp>This repository</ArchivalStamp> : null}
-			</Cluster>
-			<p
-				className={css({
-					margin: '0',
-					marginBlockStart: '2',
 					fontFamily: 'mono',
 					fontSize: 'xs',
-					letterSpacing: '0.06em',
+					letterSpacing: '0.08em',
+					textTransform: 'uppercase',
 					color: 'text.muted',
 				})}
 			>
-				{scope}
-			</p>
-			<p
-				lang="ja"
+				Handoff — pc-setup → dotfiles
+			</figcaption>
+			{/* Left: the state pc-setup hands over. Right: the ordered
+			    bootstrap procedure dotfiles runs on top of it. The seam
+			    between them is the apply order, not a second ownership
+			    split — that is what the hero map already showed. On
+			    wide screens the two plates sit side by side so "what is
+			    given" and "what is done next" compare at a glance; on
+			    narrow screens they stack in apply order (machine first,
+			    user config second). */}
+			<div
 				className={css({
-					margin: '0',
-					marginBlockStart: '4',
-					fontFamily: 'sans',
-					fontSize: 'lg',
-					fontWeight: '600',
-					lineHeight: '1.5',
-					color: 'text.default',
+					display: 'grid',
+					gridTemplateColumns: { base: '1fr', lg: 'minmax(0, 5fr) auto minmax(0, 7fr)' },
+					gap: { base: '4', lg: '8' },
+					alignItems: 'stretch',
+					marginBlockStart: '6',
 				})}
 			>
-				{example}
-			</p>
-		</div>
+				<div
+					className={css({
+						display: 'flex',
+						flexDirection: 'column',
+						padding: { base: '6', lg: '8' },
+						backgroundColor: 'bg.subtle',
+						borderWidth: '1px',
+						borderStyle: 'solid',
+						borderColor: 'border.subtle',
+						borderRadius: 'md',
+						minWidth: '0',
+						height: '100%',
+					})}
+				>
+					<p
+						className={css({
+							margin: '0',
+							fontFamily: 'mono',
+							fontSize: 'xs',
+							letterSpacing: '0.08em',
+							textTransform: 'uppercase',
+							color: 'text.muted',
+						})}
+					>
+						pc-setup — 引き継ぐもの / handoff
+					</p>
+					<p
+						lang="ja"
+						className={css({
+							margin: '0',
+							marginBlockStart: '4',
+							fontFamily: 'sans',
+							fontSize: { base: 'lg', lg: 'xl' },
+							fontWeight: '600',
+							lineHeight: '1.5',
+							color: 'text.default',
+						})}
+					>
+						OS 初期化とパッケージ導入が済んだマシン
+					</p>
+					<p
+						className={css({
+							margin: '0',
+							marginBlockStart: '3',
+							fontFamily: 'sans',
+							fontSize: 'sm',
+							lineHeight: '1.7',
+							color: 'text.muted',
+						})}
+					>
+						ユーザー設定そのものは持ち越しません。clone 前の bootstrap が残すのは、dotfiles
+						の手順がそのまま乗れるマシン状態です。
+					</p>
+					<div
+						className={css({
+							marginBlockStart: 'auto',
+							paddingBlockStart: '5',
+							borderBlockStartWidth: '1px',
+							borderBlockStartStyle: 'solid',
+							borderBlockStartColor: 'border.subtle',
+						})}
+					>
+						<Cluster as="ul" gap="2" className={listResetClassName}>
+							{['bootstrap.sh', 'mise.toml', 'platforms/nixos'].map((example) => (
+								<li key={example}>
+									<code
+										className={css({
+											display: 'inline-block',
+											paddingBlock: '1',
+											paddingInline: '2',
+											borderWidth: '1px',
+											borderStyle: 'solid',
+											borderColor: 'border.subtle',
+											borderRadius: 'md',
+											backgroundColor: 'bg.canvas',
+											fontFamily: 'mono',
+											fontSize: 'xs',
+											lineHeight: '1.7',
+											color: 'text.default',
+										})}
+									>
+										{example}
+									</code>
+								</li>
+							))}
+						</Cluster>
+					</div>
+				</div>
+				<div
+					aria-hidden="true"
+					className={css({
+						display: 'flex',
+						flexDirection: { base: 'row', lg: 'column' },
+						alignItems: 'center',
+						justifyContent: 'center',
+						gap: '3',
+						paddingBlock: { base: '2', lg: '4' },
+						borderBlockStartWidth: { base: '1px', lg: '0' },
+						borderBlockStartStyle: 'solid',
+						borderBlockStartColor: 'border.subtle',
+						borderInlineStartWidth: { base: '0', lg: '1px' },
+						borderInlineEndWidth: { base: '0', lg: '1px' },
+						borderInlineStyle: 'solid',
+						borderInlineColor: 'border.subtle',
+					})}
+				>
+					<span
+						className={css({
+							fontFamily: 'mono',
+							fontSize: 'xs',
+							letterSpacing: '0.1em',
+							textTransform: 'uppercase',
+							color: 'text.muted',
+							whiteSpace: 'nowrap',
+						})}
+					>
+						handoff — 適用順 pc-setup → dotfiles
+					</span>
+				</div>
+				<div
+					className={css({
+						display: 'flex',
+						flexDirection: 'column',
+						padding: { base: '6', lg: '8' },
+						backgroundColor: 'bg.surface',
+						borderWidth: '1px',
+						borderStyle: 'solid',
+						borderColor: 'border.strong',
+						borderRadius: 'md',
+						minWidth: '0',
+						height: '100%',
+					})}
+				>
+					<Cluster gap="3" align="baseline">
+						<span
+							className={css({
+								fontFamily: 'mono',
+								fontSize: { base: 'lg', lg: 'xl' },
+								fontWeight: '700',
+								color: 'text.default',
+							})}
+						>
+							dotfiles
+						</span>
+						<span
+							className={css({
+								fontFamily: 'mono',
+								fontSize: 'xs',
+								letterSpacing: '0.04em',
+								color: 'text.muted',
+							})}
+						>
+							rebuildup/dotfiles
+						</span>
+						<ArchivalStamp>This repository</ArchivalStamp>
+					</Cluster>
+					<p
+						className={css({
+							margin: '0',
+							marginBlockStart: '4',
+							fontFamily: 'mono',
+							fontSize: 'xs',
+							letterSpacing: '0.08em',
+							textTransform: 'uppercase',
+							color: 'text.muted',
+						})}
+					>
+						script/bootstrap — 引き継ぎ後の順序 / order
+					</p>
+					{/* The order is the upstream README's own sequence:
+					    authenticate → credential helper → global gitconfig
+					    link → pinned submodule init. Numbering it is what
+					    turns the handoff from a relation into a
+					    procedure the reader can follow. */}
+					<ol
+						className={css({
+							margin: '0',
+							marginBlockStart: '4',
+							paddingInlineStart: '5',
+							fontFamily: 'sans',
+							fontSize: 'sm',
+							lineHeight: '1.7',
+							color: 'text.default',
+							'& li': { marginBlock: '2' },
+						})}
+					>
+						<li>GitHub を認証する</li>
+						<li>GitHub credential helper を machine-local の Git config に保存する</li>
+						<li>安定した global Git config をリンクする</li>
+						<li>
+							<code className={css({ fontFamily: 'mono', fontSize: 'xs' })}>agents/</code> の
+							submodule を、親リポジトリが記録した commit で初期化する
+						</li>
+					</ol>
+					<p
+						className={css({
+							margin: '0',
+							marginBlockStart: 'auto',
+							paddingBlockStart: '5',
+							borderBlockStartWidth: '1px',
+							borderBlockStartStyle: 'solid',
+							borderBlockStartColor: 'border.subtle',
+							fontFamily: 'sans',
+							fontSize: 'sm',
+							lineHeight: '1.7',
+							color: 'text.muted',
+						})}
+					>
+						<code className={css({ fontFamily: 'mono', fontSize: 'xs' })}>home/</code> →{' '}
+						<code className={css({ fontFamily: 'mono', fontSize: 'xs' })}>$HOME</code>{' '}
+						へのリンクと、Infisical 経由の実行時 secret 注入は、dotfiles 自身が担う責務です。
+					</p>
+				</div>
+			</div>
+		</figure>
 	);
 }
 
@@ -775,17 +916,18 @@ function BoundarySection({
 				id="dotfiles-boundary-heading"
 				eyebrow="01 — Boundary"
 				title="dotfiles と pc-setup の境界"
-				description="マシンを用意する層と、マシンが用意された後のユーザー設定を分けています。"
+				description="マシンを用意する層と、マシンが用意された後のユーザー設定を分けています。境界を越えて引き継がれるものと、その後に dotfiles が行う順序を図にしています。"
 			/>
-			{/* Issue #1266 round-22 (g02) — the boundary chapter
-			    inherits the hero map's left/right relation instead of
-			    restarting as prose: the same two owners sit in the
-			    same order (pc-setup left, dotfiles right) across the
-			    same seam, and each side carries ONE representative
-			    example so the pair reads as a correspondence, not a
-			    second explanation. The verification shelf below then
-			    says where each claim is recorded upstream. */}
-			<BoundaryExamplePair />
+			{/* Issue #1266 round-31 (g02) — the boundary chapter now
+			    ADVANCES the hero map instead of repeating it: the map
+			    taught the overview (which side owns what), and this
+			    figure shows the handoff — what pc-setup leaves on the
+			    machine and the ordered `script/bootstrap` steps
+			    dotfiles then runs. Reading map → handoff moves the
+			    reader from "who owns what" to "what crosses the
+			    boundary, in which order". The verification shelf
+			    below then says where each claim is recorded upstream. */}
+			<BoundaryHandoff />
 			<FilmFramePlate timecodeSeed={93} className={css({ marginBlockStart: '8', padding: '6' })}>
 				<p className={css({ ...noteMonoSm, margin: '0' })}>Where to verify — 説明の確かめ先</p>
 				<p className={sourceNoteClassName} style={{ marginBlockStart: '8px' }}>

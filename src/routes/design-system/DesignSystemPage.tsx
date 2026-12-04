@@ -500,15 +500,19 @@ function CjkSection() {
 				timecodeSeed={149}
 				className={css({ marginBlockEnd: '4' })}
 			/>
+			{/* Issue #1266 round-31 (g02) — the comparison chapters give
+			    the SPECIMEN the width, not the right column: like the
+			    composition chapter (Issue #1161), the heading closes
+			    first and the showcase runs the full measure below it,
+			    so 禁則処理 / table / code read as the section's
+			    protagonist instead of a long dwell in an 8/12 rail. */}
 			<SectionHeading
 				id="design-system-cjk"
 				eyebrow="08 — CJK line-break"
 				title="禁則処理 / Line breaking"
 				description="ja / zh-Hans / zh-Hant / ko の見出しと本文を 3 段階の opt-in（出荷状態 → lang のみ → lang + CJK タイポグラフィ）で並べます。表示用の検証文言であり、公開コピーの推敲ではありません。幅を狭くして禁則と折り返しの実挙動を確認してください。"
-				variant="spread"
-			>
-				<CjkLineBreak />
-			</SectionHeading>
+			/>
+			<CjkLineBreak />
 		</PageSection>
 	);
 }
@@ -519,15 +523,18 @@ function TableCodeSection() {
 			{/* Issue #1266 design expansion — the cue sheet marks
 			    each spec block like a projectionist's changeover. */}
 			<CueTag index={8} label="Table" timecodeSeed={156} className={css({ marginBlockEnd: '4' })} />
+			{/* Issue #1266 round-31 (g02) — same treatment as the CJK
+			    chapter: the four fixture states run the full measure
+			    below the heading, each state a hairline-separated
+			    comparison unit, so the table/code specimens stay the
+			    protagonist like the earlier full-measure sections. */}
 			<SectionHeading
 				id="design-system-table-code"
 				eyebrow="09 — table & code"
 				title="表とコードブロックの読みやすさ"
 				description="Issue #407 の fixture です。caption と scope 付きヘッダーセルで表構造を伝え、横スクロールはコンポーネント内部に閉じ込め、スクロール領域はキーボードから到達できます。正常 / 空 / 失敗 / 縮小表示の 4 状態をそのまま再現します。"
-				variant="spread"
-			>
-				<TableCode />
-			</SectionHeading>
+			/>
+			<TableCode />
 		</PageSection>
 	);
 }

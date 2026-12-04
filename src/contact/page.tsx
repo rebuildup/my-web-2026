@@ -187,6 +187,25 @@ const ticketEyebrowClassName = css({
 });
 
 /**
+ * The shelf eyebrow INSIDE the inverse plate (Issue #1266 round-31,
+ * g02). On the black board the inverse tone rebinds `text.muted` to
+ * the SAME ink as `text.default`, so a "muted" label was not actually
+ * quieter — every line on the plate read at one luminance. The
+ * operational shelf steps down one real level via `mono.ink.disabled`,
+ * the quietest measured ink role (never rebound by the inverse tone,
+ * so it keeps its per-appearance value on the plate), while the
+ * record exit keeps full plate ink.
+ */
+const shelfEyebrowClassName = css({
+	margin: '0',
+	fontFamily: 'mono',
+	fontSize: 'xs',
+	letterSpacing: '0.14em',
+	textTransform: 'uppercase',
+	color: 'mono.ink.disabled',
+});
+
+/**
  * The card → ledger hand-off link (Issue #1266 round-23, g02): the
  * same mono anchor grammar the per-channel `record ↓` links use, so
  * the panel's foot and every channel row point at the verification
@@ -298,7 +317,19 @@ function ContactRoutePanel({ channels }: { channels: readonly PublicContactChann
 									flexDirection: 'column',
 									alignItems: 'stretch',
 									gap: '3',
-									paddingBlock: '6',
+									/* Issue #1266 round-31 (g02) — the channel
+									   unit is ONE focus object: a hairline frame
+									   binds name → destination → purpose →
+									   「〜で開く」 entrance → record anchor into a
+									   single ticket, so the action and its
+									   explanation read as one thing the eye can
+									   hold, against the unframed fine-print shelf
+									   below. */
+									padding: '6',
+									borderWidth: '1px',
+									borderStyle: 'solid',
+									borderColor: 'border.subtle',
+									borderRadius: 'md',
 								})}
 							>
 								{/* ONE unit — identity → destination → purpose →
@@ -398,8 +429,14 @@ function ContactRoutePanel({ channels }: { channels: readonly PublicContactChann
 					className={css({
 						display: 'flex',
 						flexDirection: 'column',
-						gap: '4',
-						paddingBlockStart: '5',
+						/* Issue #1266 round-31 (g02) — the shelf steps
+						   down by WHITESPACE as well as ink: a full beat
+						   of air opens it and the lines breathe wider,
+						   so the operational notes read as the board's
+						   fine print and the eye falls through to the
+						   verification record below. */
+						gap: '5',
+						paddingBlockStart: '8',
 						borderBlockStartWidth: '1px',
 						borderBlockStartStyle: 'solid',
 						borderBlockStartColor: 'border.subtle',
@@ -416,9 +453,13 @@ function ContactRoutePanel({ channels }: { channels: readonly PublicContactChann
 					    under every entrance. The copy stays honest:
 					    the attach affordance belongs to the
 					    destination service, and this page never sends
-					    or attaches anything itself. */}
+					    or attaches anything itself. Round-31 (g02):
+					    on the inverse plate `text.muted` IS the plate
+					    ink, so the footnotes now print in
+					    `mono.ink.disabled` — a real luminance step
+					    below the focus ticket. */}
 					<div>
-						<p className={cx(ticketEyebrowClassName, css({ marginBlockEnd: '2' }))}>
+						<p className={cx(shelfEyebrowClassName, css({ marginBlockEnd: '2' }))}>
 							送る前に / Before you send
 						</p>
 						<div
@@ -434,12 +475,10 @@ function ContactRoutePanel({ channels }: { channels: readonly PublicContactChann
 									fontFamily: 'sans',
 									fontSize: 'sm',
 									lineHeight: '1.7',
-									color: 'text.muted',
+									color: 'mono.ink.disabled',
 								})}
 							>
-								<span className={css({ fontWeight: '600', color: 'text.default' })}>
-									添付 / Attach —{' '}
-								</span>
+								<span className={css({ fontWeight: '600' })}>添付 / Attach — </span>
 								画像やファイルの添付は、開いた先のサービスが用意する方法で行います。このページからは送信も添付も行いません。
 							</p>
 							<p
@@ -448,10 +487,10 @@ function ContactRoutePanel({ channels }: { channels: readonly PublicContactChann
 									fontFamily: 'sans',
 									fontSize: 'sm',
 									lineHeight: '1.7',
-									color: 'text.muted',
+									color: 'mono.ink.disabled',
 								})}
 							>
-								<span className={css({ fontWeight: '600', color: 'text.default' })}>
+								<span className={css({ fontWeight: '600' })}>
 									送信前チェック / Before you send —{' '}
 								</span>
 								用件が channel
@@ -475,7 +514,7 @@ function ContactRoutePanel({ channels }: { channels: readonly PublicContactChann
 					    lane → verification record below) reads
 					    before any prose does. */}
 					<div>
-						<p className={cx(ticketEyebrowClassName, css({ marginBlockEnd: '2' }))}>
+						<p className={cx(shelfEyebrowClassName, css({ marginBlockEnd: '2' }))}>
 							Suspended — 受付停止
 						</p>
 						<a
@@ -490,7 +529,7 @@ function ContactRoutePanel({ channels }: { channels: readonly PublicContactChann
 								fontFamily: 'sans',
 								fontSize: 'sm',
 								lineHeight: '1.5',
-								color: 'text.muted',
+								color: 'mono.ink.disabled',
 								textDecoration: 'none',
 								_focusVisible: focusRing,
 								_hover: { color: 'text.default' },
@@ -739,15 +778,17 @@ function AuditDueNotice() {
 	return (
 		<Panel
 			as="p"
-			variant="surface"
-			padding="4"
+			/* Issue #1266 round-31 (g02) — the audit-due note is
+			   operational fine print, not a second panel competing
+			   with the verification ledger: it drops the surface
+			   fill and the rule for a plain muted line, so the eye
+			   travels panel → ledger without a boxed detour. */
+			variant="plain"
+			padding="2"
 			data-testid="contact-audit-due"
 			className={css({
 				margin: '0',
 				marginBlockEnd: '6',
-				borderWidth: '1px',
-				borderColor: 'border.subtle',
-				borderStyle: 'solid',
 				fontFamily: 'sans',
 				fontSize: 'md',
 				lineHeight: '1.6',

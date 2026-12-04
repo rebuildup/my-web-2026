@@ -304,3 +304,33 @@ Design expansion round のコミット後に再生成した axe 監査で、ラ�
 - `pnpm exec tsc --noEmit`: OK
 - `pnpm exec vitest run src/about/components/LinksPage.test.tsx src/routes/now src/home/current/CurrentProjects.test.tsx src/about/load.test.ts src/contact`: 82 tests OK
 - dev server :3021 実測: `/about` `/links` `/now` `/contact` `/design-system` すべて 200。`/about` に `Signature work` / `Reference stills` / 各 portfolio リンク、`/links` に `links-group-{site,accounts,development,games}`、`/now` に `now-protagonist` / `now-named-section` / `now-observed-section` を確認。
+
+## 追記 — Design-quality review 最終状態（goal §12/§13、2026-12-04）
+
+owner 第2次差し戻し（§12.1: テキスト主体・下層ページへの表現展開不足・
+first-view PASS と全ページ品質の混同禁止）を受け、全14公開 route の
+full-page capture に対するデザイン完成度レビューへ移行し、
+design-round-1〜31 を反復した。各ラウンドの批評 markdown は
+`vision-review/design-round-N/` に archive 済み。
+
+- **最終結果: design-round-31 で light g01–g05 全5シート PASS**
+  （round-31 README + `j-light-g0{1..5}.md`、シート画像は同ディレクトリ
+  `sheets/` に commit — owner が GitHub 上で直接閲覧可能）。
+- 収束までの主な構造変更: /commission の ServiceBand/領域別再構成、
+  /contact の黒パネル protagonist 化と確認履歴の視線接続、/links の
+  SiteEntranceList/ExternalAccountIndex/PurposeVisitIndex による
+  索引↔本文の空間対応、/now の NowHero 一続き構成と weightBands、
+  /stack の RequestFlowDiagram + act-band 主役図 + spec ledger の
+  disclosure 化、/about の ShowcaseWork（興味→技術→作品の連関を
+  一画面に）、/portfolio/$slug の章別 tone + evidence 章の
+  screen+links 先行 grid + evidence marker の inline style 化、
+  /activity の LeadWork 全幅主役化、/tools の「Now showing」
+  キュレーション、/projects/dotfiles の BoundaryMap→BoundaryHandoff。
+- 機械検査は最終 head でグリーン維持: `screening-room-axe-audit-r31.json`
+  / `screening-room-geometry-audit-r31.json`（axe は
+  `tools-color-palette` iframe 内部 baseline のみ、overflowX=0）。
+- コード最終 head: `c14addb9`（fix）+ `36564d86`（audit）+
+  `3bf87830`（archive）+ 本シート commit。branch head は push 済み。
+- 初代 first-view sheet batch（欠陥チェック系、round-4 全 PASS）は
+  `vision-review/round-4/` に記録 — 表示欠陥の非存在の証明であり、
+  デザイン完成度の証明ではない（goal §12.1 の区別を維持）。

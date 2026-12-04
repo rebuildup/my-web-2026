@@ -115,9 +115,14 @@ export function CommissionPage() {
 					    belongs to — the three domains the badges used to
 					    float above the panel as a separate block. */}
 					<Cluster gap="2" className={css({ marginBlockStart: '6' })}>
-						<Badge>Web 開発</Badge>
-						<Badge>アプリケーション開発</Badge>
-						<Badge>映像制作</Badge>
+						{/* `tone="accent"` — the panel is `variant="inverse"`,
+						    where the neutral recipe's `bg.subtle`/`text.muted`
+						    pair flips to sunken-plate + inverse-ink (axe
+						    1.22:1). The accent recipe is the tone contract's
+						    guaranteed inverse-safe pairing. */}
+						<Badge tone="accent">Web 開発</Badge>
+						<Badge tone="accent">アプリケーション開発</Badge>
+						<Badge tone="accent">映像制作</Badge>
 					</Cluster>
 					<p
 						lang="ja"

@@ -364,3 +364,32 @@ design-director レビューで THIN 5 / DEFECT 3 / ADEQUATE 1 と判定され�
   tools の reactions widget は本文と同じ左端 x=240、keyboard diagram は
   910px で右端クリップなし、contact の channel リンクは first view
   （y≈357/900）に出現。
+
+## 追記 — Design-quality review 最終状態（goal §12/§13、2026-12-04）
+
+owner 第2次差し戻し（§12.1）を受けた全14公開 route の full-page
+デザイン完成度レビューを design-round-1〜28 反復し、
+**design-round-28 で light g01–g05 全5シート PASS に到達**
+（round-28 README + `k-light-g0{1..5}.md`、シート画像は同ディレクトリ
+`sheets/` に commit — owner が GitHub 上で直接閲覧可能）。
+各ラウンドの批評 markdown は `vision-review/design-round-N/` に
+archive 済み。
+
+- 収束までの主な構造変更: /commission の受付停止 protagonist 化と
+  工程→見積もり情報の位置結合、/contact の連絡票一元化
+  （宛先→用件→書き添え→送信前確認の field 順、{label}で相談する
+  主操作の display 級化）、/links の SiteEntrances + 索引↔本文の
+  同一記号対応 + 件数 nowrap、/now の FocusStageIndex rail と
+  主図版化、/about の AboutInterest works linkage + lead-work plate
+  （THROUGHLINES/動機/STACK フィールド）、/portfolio の ArchiveSplit
+  token 修正（`26rem`/`16rem` → `24rem`/`20rem`、巨大灰色枠の根本原因
+  解消）と domain index 化、/stack の章別主役図版、/activity の
+  囲み罫コンテンツ外移動。
+- 機械検査は最終 head でグリーン維持: round-28 axe/geometry audit
+  （axe は `tools-color-palette` iframe 内部 baseline のみ、
+  overflowX=0）。
+- コード最終 head: `0139cc77`（fix）+ `1610b94a`（audit）+
+  `46b8b861`（archive）+ 本シート commit。branch head は push 済み。
+- 初代 first-view sheet batch（欠陥チェック系）の記録は
+  `vision-review/round-4/` 等に保持 — 表示欠陥の非存在の証明であり、
+  デザイン完成度の証明ではない（goal §12.1 の区別を維持）。

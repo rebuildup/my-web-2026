@@ -296,6 +296,13 @@ export function StackPage({ data }: { data: StackPageData }) {
 									act={lane}
 									chapterRange={actRanges.get(lane) ?? ''}
 									timecodeSeed={70 + ['serve', 'ship', 'record'].indexOf(lane)}
+									figure={
+										lane === 'serve' ? (
+											<ServeActFigure />
+										) : lane === 'ship' ? (
+											<ShipActFigure />
+										) : undefined
+									}
 								/>
 							) : null}
 							<StackSectionBlock section={section} index={index + 1} />
@@ -607,6 +614,13 @@ function StackItemRow({
 	 *  samples as its protagonist, so the ledger does not repeat. */
 	showSamples?: boolean;
 }) {
+	// Round-24 (g05) — true when the row carries resolved record
+	// detail (settings table / verification checks) that folds into
+	// the per-item disclosure; the visible row stays key point +
+	// reference links.
+	const hasRecordDetail =
+		(item.settings !== undefined && item.settings.length > 0) ||
+		(item.checks !== undefined && item.checks.length > 0);
 	return (
 		<Split as="li" rowGap="4" separated data-testid={`stack-item-${item.id}`}>
 			<div
@@ -669,23 +683,47 @@ function StackItemRow({
 					<span className={css(eyebrowMonoXs)}>採用理由</span>
 					<p className={css(bodySansSmLoose)}>{item.reason}</p>
 				</div>
-				{item.settings !== undefined && item.settings.length > 0 ? (
+				{/* Issue #1266 round-24 (g05) — the spec ledger is the
+				    REFERENCE record, so each row shows only its key
+				    point (責務 + 採用理由) and its reference links
+				    (case study / evidence). The resolved settings
+				    table and the verification checks fold into ONE
+				    per-item disclosure — every testid and fact
+				    survives inside it, the row just stops repeating
+				    the whole record at ledger scale. */}
+				{hasRecordDetail ? (
 					// Issue #1297 — the biome.json dump is reference data,
-					// not narrative: it collapses behind a Disclosure so
-					// the decision (採用理由 / before-after) reads first.
-					<div data-testid={`stack-settings-${item.id}`}>
-						<Disclosure summary="biome.json の設定値（リクエスト時にファイルから読み取り）">
-							<DataTable
-								caption="biome.json の設定値"
-								columns={BIOME_SETTINGS_COLUMNS}
-								rows={biomeSettingsRows(item.settings)}
-								compact
-							/>
-						</Disclosure>
-					</div>
-				) : null}
-				{item.checks !== undefined && item.checks.length > 0 ? (
-					<StackChecks checks={item.checks} itemId={item.id} />
+					// not narrative; Issue #1266 round-24 (g05) — the
+					// whole resolved record (settings table + verification
+					// checks) now sits behind ONE per-item disclosure so
+					// the ledger row stays key point + reference links.
+					// Every `stack-settings-*` / `stack-check-*` testid
+					// survives inside — the e2e contract reads the DOM,
+					// not the folded state.
+					<Disclosure
+						summary="設定値・検証の記録 / settings & checks"
+						data-testid={
+							item.settings !== undefined && item.settings.length > 0
+								? `stack-settings-${item.id}`
+								: undefined
+						}
+					>
+						<Stack gap="3" className={css({ paddingBlockStart: '3' })}>
+							{item.settings !== undefined && item.settings.length > 0 ? (
+								<div>
+									<DataTable
+										caption="biome.json の設定値"
+										columns={BIOME_SETTINGS_COLUMNS}
+										rows={biomeSettingsRows(item.settings)}
+										compact
+									/>
+								</div>
+							) : null}
+							{item.checks !== undefined && item.checks.length > 0 ? (
+								<StackChecks checks={item.checks} itemId={item.id} />
+							) : null}
+						</Stack>
+					</Disclosure>
 				) : null}
 				{item.caseStudy !== undefined ? (
 					// Issue #1297 — a stack item that a published project
@@ -2448,11 +2486,16 @@ function RouteActBand({
 	act,
 	chapterRange,
 	timecodeSeed,
+	figure,
 }: {
 	act: 'serve' | 'ship' | 'record';
 	/** `"01–04"` — the display-number span the act covers. */
 	chapterRange: string;
 	timecodeSeed: number;
+	/** Issue #1266 round-24 (g05) — the act's own 工程図, drawn at
+	 *  protagonist scale inside the band so the two routes read as
+	 *  two PIPELINES, not two title cards. */
+	figure?: ReactNode;
 }) {
 	const copy = ROUTE_ACT_COPY[act];
 	return (
@@ -2486,8 +2529,298 @@ function RouteActBand({
 					{copy.title}
 				</p>
 				<p className={css({ ...noteMonoSm, margin: '0' })}>{copy.note}</p>
+				{figure !== undefined ? (
+					<div
+						className={css({
+							marginBlockStart: '6',
+							padding: '5',
+							backgroundColor: 'bg.subtle',
+							borderWidth: '1px',
+							borderStyle: 'solid',
+							borderColor: 'border.subtle',
+							borderRadius: 'md',
+							minWidth: '0',
+						})}
+					>
+						{figure}
+					</div>
+				) : null}
 			</Stack>
 		</PageSection>
+	);
+}
+
+/**
+ * The serve act's branch destinations — the same three surfaces the
+ * hero's master plate fans a request out to (Pages / API boundary /
+ * Data bindings). Labels restate facts the chapter rows own.
+ */
+const SERVE_ACT_BRANCHES: readonly { title: string; sub: string }[] = [
+	{
+		title: 'Pages — TanStack Start',
+		sub: 'file-based routes · SSR · server functions',
+	},
+	{
+		title: 'API boundary — Hono',
+		sub: '/api/v1/* · /webhooks/* · /oauth/* · /integrations/*',
+	},
+	{
+		title: 'Data — bindings',
+		sub: 'D1 · R2 · Workers Static Assets',
+	},
+];
+
+/**
+ * Act-01 protagonist figure (Issue #1266 round-24, g05): the serve
+ * route IS a request branching — one request enters the Worker and
+ * splits into the surfaces it serves — so the act band draws that
+ * fork at page-skim scale: trunk Request → Worker, then the three
+ * destinations as an indented branch list, and a footer naming the
+ * chapters that take each branch closer look. The eye can trace
+ * 配信 → 分岐 → 章 without reading a word of ledger.
+ */
+function ServeActFigure() {
+	return (
+		<div className={chapterFigureClassName}>
+			<p className={css({ ...noteMonoSm, margin: '0' })}>
+				工程図 — リクエストの分岐 / request branching
+			</p>
+			<Stack gap="6" className={css({ marginBlockStart: '6' })}>
+				<div
+					className={css({
+						display: 'flex',
+						alignItems: 'center',
+						flexWrap: 'wrap',
+						gap: '3',
+						justifyContent: 'center',
+					})}
+				>
+					<FlowNode title="Request" sub="browser · webhook · api client" />
+					<span aria-hidden="true" className={css(flowArrowClass)}>
+						→
+					</span>
+					<FlowNode title="Cloudflare Worker" sub="src/server.ts — path dispatch" emphasis />
+				</div>
+				<ul
+					className={cx(
+						listResetClassName,
+						css({
+							margin: '0',
+							padding: '0',
+							paddingInlineStart: '6',
+							borderInlineStartWidth: '1px',
+							borderInlineStartStyle: 'solid',
+							borderInlineStartColor: 'border.subtle',
+							display: 'flex',
+							flexDirection: 'column',
+							gap: '3',
+							listStyle: 'none',
+							minWidth: '0',
+						}),
+					)}
+				>
+					{SERVE_ACT_BRANCHES.map((branch, branchIndex) => {
+						const last = branchIndex === SERVE_ACT_BRANCHES.length - 1;
+						return (
+							<li
+								key={branch.title}
+								className={css({
+									display: 'flex',
+									alignItems: 'center',
+									flexWrap: 'wrap',
+									gap: '3',
+									position: 'relative',
+									minWidth: '0',
+								})}
+							>
+								<span
+									aria-hidden="true"
+									className={css({
+										position: 'absolute',
+										insetInlineStart: '-6',
+										fontFamily: 'mono',
+										fontSize: 'sm',
+										color: 'text.muted',
+									})}
+								>
+									{last ? '└─' : '├─'}
+								</span>
+								<FlowNode title={branch.title} sub={branch.sub} />
+							</li>
+						);
+					})}
+				</ul>
+			</Stack>
+			<p
+				className={css({
+					...noteMonoSm,
+					margin: '0',
+					marginBlockStart: '5',
+					display: 'flex',
+					flexWrap: 'wrap',
+					gap: '3',
+				})}
+			>
+				<span>この経路を詳しく見る章 —</span>
+				<TextLink href="#stack-section-runtime" className={css({ fontFamily: 'mono' })}>
+					01 Runtime
+				</TextLink>
+				<TextLink href="#stack-section-data" className={css({ fontFamily: 'mono' })}>
+					02 Data
+				</TextLink>
+				<TextLink href="#stack-section-styling" className={css({ fontFamily: 'mono' })}>
+					03 Styling
+				</TextLink>
+				<TextLink
+					href="#stack-section-component-integration"
+					className={css({ fontFamily: 'mono' })}
+				>
+					04 Component integration
+				</TextLink>
+			</p>
+		</div>
+	);
+}
+
+/**
+ * The ship act's station order — Change enters, the verify gates
+ * run, the build artifact is produced, and the change reaches
+ * production. Same facts `DELIVERY_STAGES` and the quality chapter
+ * own, restated as the act-level progression the band draws.
+ */
+const SHIP_ACT_STAGES: readonly {
+	title: string;
+	sub: string;
+	emphasis?: boolean;
+}[] = [
+	{ title: '00 — Change', sub: 'commit · pull request' },
+	{
+		title: '01 — 検証 Verify',
+		sub: 'validate:fast → :integration → :release',
+	},
+	{
+		title: '02 — ビルド Build',
+		sub: 'pnpm run build → .cloudflare/output',
+	},
+	{
+		title: '03 — 配信 Ship',
+		sub: 'Workers Builds · deploy:production:prepared',
+		emphasis: true,
+	},
+];
+
+/**
+ * Act-02 protagonist figure (Issue #1266 round-24, g05): the ship
+ * route IS a progression — a change passes Verify → Build → Ship
+ * in order — so the act band draws that order as numbered stations
+ * on one rule at skim scale, the Ship terminus emphasized. The
+ * footer names the chapters that detail each gate, so the eye
+ * travels band figure → chapter figure → next band figure.
+ */
+function ShipActFigure() {
+	return (
+		<div className={chapterFigureClassName}>
+			<p className={css({ ...noteMonoSm, margin: '0' })}>
+				工程図 — 変更が通る順序 / change progression
+			</p>
+			<ol
+				className={css({
+					margin: '0',
+					marginBlockStart: '6',
+					padding: '0',
+					listStyle: 'none',
+					display: 'grid',
+					gridTemplateColumns: {
+						base: '1fr',
+						sm: 'repeat(2, minmax(0, 1fr))',
+						lg: 'repeat(4, minmax(0, 1fr))',
+					},
+					gap: '4',
+					borderBlockStartWidth: '1px',
+					borderBlockStartStyle: 'solid',
+					borderBlockStartColor: 'border.subtle',
+				})}
+			>
+				{SHIP_ACT_STAGES.map((stage) => {
+					const emphasis = stage.emphasis === true;
+					const numbered = /^(\d+)\s*—\s*(.+)$/.exec(stage.title);
+					const ordinal = numbered?.[1] ?? '';
+					const label = numbered?.[2] ?? stage.title;
+					return (
+						<li
+							key={stage.title}
+							className={css({
+								paddingBlockStart: '3',
+								borderBlockStartWidth: '2px',
+								borderBlockStartStyle: 'solid',
+								borderBlockStartColor: emphasis ? 'border.strong' : 'border.subtle',
+								marginBlockStart: '-1px',
+								minWidth: '0',
+							})}
+						>
+							<span
+								className={css({
+									display: 'block',
+									fontFamily: 'mono',
+									fontSize: 'xs',
+									letterSpacing: '0.1em',
+									color: emphasis ? 'text.default' : 'text.muted',
+								})}
+							>
+								{ordinal}
+							</span>
+							<span
+								data-fig-title
+								className={css({
+									display: 'block',
+									marginBlockStart: '1',
+									fontFamily: 'sans',
+									fontSize: 'md',
+									fontWeight: '700',
+									color: 'text.default',
+								})}
+							>
+								{label}
+							</span>
+							<span
+								data-fig-sub
+								className={css({
+									display: 'block',
+									marginBlockStart: '1',
+									fontFamily: 'mono',
+									fontSize: 'xs',
+									lineHeight: '1.7',
+									color: 'text.muted',
+								})}
+							>
+								{stage.sub}
+							</span>
+						</li>
+					);
+				})}
+			</ol>
+			<p
+				className={css({
+					...noteMonoSm,
+					margin: '0',
+					marginBlockStart: '5',
+					display: 'flex',
+					flexWrap: 'wrap',
+					gap: '3',
+				})}
+			>
+				<span>この経路を詳しく見る章 —</span>
+				<TextLink href="#stack-section-quality" className={css({ fontFamily: 'mono' })}>
+					05 Quality
+				</TextLink>
+				<TextLink href="#stack-section-biome" className={css({ fontFamily: 'mono' })}>
+					06 Biome
+				</TextLink>
+				<TextLink href="#stack-section-delivery" className={css({ fontFamily: 'mono' })}>
+					07 Delivery
+				</TextLink>
+			</p>
+		</div>
 	);
 }
 

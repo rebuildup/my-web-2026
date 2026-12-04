@@ -296,7 +296,9 @@ function ExemplarThumb({ exemplar }: { exemplar: CommissionExemplar }) {
 
 /**
  * The request scope itself — the askable service's title plus its
- * items or description, the same text the old rail list carried.
+ * items or description, set at READABLE size beside the exemplar
+ * (Issue #1266 round-24, g01): a real list, not the joined
+ * `a / b / c` line the round-23 review still read as fine print.
  */
 function ServiceScopeText({ service }: { service: CommissionService }) {
 	return (
@@ -304,32 +306,49 @@ function ServiceScopeText({ service }: { service: CommissionService }) {
 			<div
 				className={css({
 					fontFamily: 'sans',
-					fontSize: 'lg',
+					fontSize: 'xl',
 					fontWeight: '700',
+					lineHeight: '1.3',
 					color: 'text.default',
 				})}
 			>
 				{service.title}
 			</div>
 			{service.items ? (
-				<p
-					className={css({
-						margin: '0',
-						marginBlockStart: '2',
-						fontFamily: 'sans',
-						fontSize: 'sm',
-						color: 'text.muted',
-					})}
+				<ul
+					className={cx(
+						listResetClassName,
+						css({
+							margin: '0',
+							marginBlockStart: '3',
+							display: 'flex',
+							flexDirection: 'column',
+							gap: '1',
+						}),
+					)}
 				>
-					{service.items.join(' / ')}
-				</p>
+					{service.items.map((item) => (
+						<li
+							key={item}
+							className={css({
+								fontFamily: 'sans',
+								fontSize: 'md',
+								lineHeight: '1.8',
+								color: 'text.muted',
+							})}
+						>
+							{item}
+						</li>
+					))}
+				</ul>
 			) : service.description ? (
 				<p
 					className={css({
 						margin: '0',
-						marginBlockStart: '2',
+						marginBlockStart: '3',
 						fontFamily: 'sans',
-						fontSize: 'sm',
+						fontSize: 'md',
+						lineHeight: '1.7',
 						color: 'text.muted',
 					})}
 				>
@@ -341,20 +360,80 @@ function ServiceScopeText({ service }: { service: CommissionService }) {
 }
 
 /**
- * One domain as ONE reel unit (Issue #1266 round-23, g01 — the
- * round-22 layout still read as "a big lead image, a scope list
- * elsewhere, and a small strip of the rest"). Now every row of the
- * group's bordered reel PAIRS the request scope with the work it
- * produced: the exemplar still(s) on the left at plate scale, the
- * askable service (title + items) on the right — 「何を相談できる
- * か」 is answered beside the artifact that proves it, so the eye
- * travels suspended notice → exemplar → scope → request flow
- * without re-parsing a detached list.
- *
- * Services no exemplar evidences keep their scope row (the ask is
- * still real — it just has no published proof on this page), and
- * exemplars whose `requestScope` mapping is ambiguous keep an
- * honest unscoped row instead of being guessed onto a service.
+ * One exemplar at EXHIBITION scale (Issue #1266 round-24, g01) — the
+ * delivered work is the domain section's dominant visual, so the
+ * still renders at the figure column's full width at its natural
+ * aspect (the card assets are ~16:9; `height: auto` keeps every
+ * pixel, `contain`-equivalent because nothing is cropped). The
+ * caption stays a link into the case study.
+ */
+function ExemplarFeature({ exemplar }: { exemplar: CommissionExemplar }) {
+	return (
+		<a
+			href={exemplar.href}
+			className={css({
+				display: 'flex',
+				flexDirection: 'column',
+				gap: '2',
+				minWidth: '0',
+				color: 'inherit',
+				textDecoration: 'none',
+				_focusVisible: focusRing,
+			})}
+		>
+			<span
+				className={css({
+					display: 'block',
+					overflow: 'hidden',
+					backgroundColor: 'bg.canvas',
+					borderWidth: '1px',
+					borderStyle: 'solid',
+					borderColor: 'border.subtle',
+					borderRadius: 'sm',
+				})}
+			>
+				<img
+					src={exemplar.src}
+					alt={exemplar.alt}
+					loading="lazy"
+					decoding="async"
+					className={css({
+						display: 'block',
+						width: '100%',
+						height: 'auto',
+					})}
+				/>
+			</span>
+			<span
+				className={css({
+					fontFamily: 'sans',
+					fontSize: 'md',
+					fontWeight: '600',
+					color: 'text.default',
+					_hover: { textDecoration: 'underline' },
+				})}
+			>
+				{exemplar.title}
+			</span>
+		</a>
+	);
+}
+
+/**
+ * One domain as ONE reel unit (Issue #1266 round-24, g01 — the
+ * round-23 row-pairing still read as "a white panel of small
+ * exemplars and thin description lines"). The exemplar is now the
+ * section's PROTAGONIST: every service a published work evidences
+ * renders as a large still (the figure column's full width, natural
+ * aspect) beside its request scope at readable size — 「何を頼める
+ * か」 answered by the artifact plus the ask in one composition.
+ * Services no exemplar evidences collect into a single compact
+ * 「その他の依頼範囲」 list, and exemplars whose `requestScope`
+ * mapping is ambiguous keep an honest unscoped strip at the foot —
+ * the ask is still real, it just has no published proof on this
+ * page. The suspended notice stays the hero's first claim; the
+ * exemplars are the 実績 beat; the 依頼の流れ anchor hands off to
+ * the request flow in place.
  */
 function ServiceBand({ group }: { group: (typeof COMMISSION_SERVICE_GROUPS)[number] }) {
 	const exemplarsByScope = new Map<string, CommissionExemplar[]>();
@@ -372,20 +451,24 @@ function ServiceBand({ group }: { group: (typeof COMMISSION_SERVICE_GROUPS)[numb
 			unscopedExemplars.push(exemplar);
 		}
 	}
-	const rows: readonly {
-		key: string;
-		service: CommissionService | null;
-		exemplars: readonly CommissionExemplar[];
-	}[] = [
-		...group.services.map((service) => ({
-			key: service.title,
-			service,
-			exemplars: exemplarsByScope.get(service.title) ?? [],
-		})),
-		...(unscopedExemplars.length > 0
-			? [{ key: '__unscoped__', service: null, exemplars: unscopedExemplars }]
-			: []),
-	];
+	// Issue #1266 round-24 (g01) — the round-23 pairing still read as
+	// "a white panel of small exemplars and thin description lines".
+	// The composition inverts the weight: each service a published
+	// work EVIDENCES leads as a large figure (the still at the
+	// column's full width) with its request scope beside it at
+	// readable size; services no exemplar evidences drop to ONE
+	// compact list underneath, and exemplars whose `requestScope`
+	// mapping is ambiguous keep an honest unscoped strip last. The
+	// eye therefore travels suspended notice → big work → scope →
+	// request flow, never re-parsing a detached service list.
+	const evidenced = group.services
+		.map((service) => ({ service, exemplars: exemplarsByScope.get(service.title) ?? [] }))
+		.filter((entry) => entry.exemplars.length > 0);
+	const restServices = group.services.filter(
+		(service) => (exemplarsByScope.get(service.title) ?? []).length === 0,
+	);
+	const showRest = restServices.length > 0;
+	const showUnscoped = unscopedExemplars.length > 0;
 	return (
 		<section aria-labelledby={`commission-group-${group.id}`} className={css({ minWidth: '0' })}>
 			<h3
@@ -417,69 +500,123 @@ function ServiceBand({ group }: { group: (typeof COMMISSION_SERVICE_GROUPS)[numb
 					backgroundColor: 'bg.surface',
 				})}
 			>
-				<p className={css({ ...noteMonoSm, margin: '0' })}>依頼範囲 / Request scope</p>
-				{rows.map((row, rowIndex) => (
+				{evidenced.map((entry, entryIndex) => (
 					<div
-						key={row.key}
+						key={entry.service.title}
 						className={css({
 							display: 'grid',
-							gridTemplateColumns: { base: '1fr', lg: 'minmax(0, 7fr) minmax(0, 5fr)' },
-							columnGap: '6',
-							rowGap: '4',
+							gridTemplateColumns: { base: '1fr', lg: 'minmax(0, 3fr) minmax(0, 2fr)' },
+							columnGap: '8',
+							rowGap: '5',
 							alignItems: 'start',
-							paddingBlock: '5',
-							...(rowIndex > 0 ? { borderBlockStart: '1px solid {colors.border.subtle}' } : {}),
+							paddingBlock: '6',
+							...(entryIndex > 0 ? { borderBlockStart: '1px solid {colors.border.subtle}' } : {}),
 						})}
 					>
-						{row.exemplars.length > 0 ? (
-							<>
-								<div className={css({ minWidth: '0' })}>
-									<p className={css({ ...eyebrowMonoXs, margin: '0', marginBlockEnd: '3' })}>
-										Delivered work
-									</p>
-									<div
-										className={css({
-											display: 'flex',
-											flexWrap: 'wrap',
-											gap: '4',
-										})}
-									>
-										{row.exemplars.map((exemplar) => (
-											<ExemplarThumb key={exemplar.href} exemplar={exemplar} />
-										))}
-									</div>
-								</div>
-								<div className={css({ minWidth: '0', alignSelf: 'center' })}>
-									{row.service ? (
-										<>
-											<p
-												className={css({
-													...eyebrowMonoXs,
-													margin: '0',
-													marginBlockEnd: '3',
-												})}
-											>
-												Request scope
-											</p>
-											<ServiceScopeText service={row.service} />
-										</>
-									) : (
-										<p className={css({ ...noteMonoSm, margin: '0' })}>
-											関連する実績 / More delivered work
-										</p>
-									)}
-								</div>
-							</>
-						) : row.service ? (
-							<div className={css({ gridColumn: '1 / -1', minWidth: '0' })}>
-								<p className={css({ ...eyebrowMonoXs, margin: '0', marginBlockEnd: '3' })}>
-									Request scope
-								</p>
-								<ServiceScopeText service={row.service} />
+						<div className={css({ minWidth: '0' })}>
+							<p className={css({ ...eyebrowMonoXs, margin: '0', marginBlockEnd: '3' })}>
+								Delivered work — 実績
+							</p>
+							<div
+								className={css({
+									display: 'grid',
+									gridTemplateColumns: {
+										base: '1fr',
+										sm: `repeat(${Math.min(entry.exemplars.length, 2)}, minmax(0, 1fr))`,
+									},
+									gap: '4',
+								})}
+							>
+								{entry.exemplars.map((exemplar) => (
+									<ExemplarFeature key={exemplar.href} exemplar={exemplar} />
+								))}
 							</div>
-						) : null}
+						</div>
+						<div className={css({ minWidth: '0' })}>
+							<p className={css({ ...eyebrowMonoXs, margin: '0', marginBlockEnd: '3' })}>
+								Request scope — 依頼範囲
+							</p>
+							<ServiceScopeText service={entry.service} />
+						</div>
 					</div>
 				))}
+				{showRest ? (
+					<div
+						className={css({
+							paddingBlock: '5',
+							...(evidenced.length > 0
+								? { borderBlockStart: '1px solid {colors.border.subtle}' }
+								: {}),
+						})}
+					>
+						<p className={css({ ...eyebrowMonoXs, margin: '0', marginBlockEnd: '3' })}>
+							Other request scopes — その他の依頼範囲
+						</p>
+						<ul
+							className={cx(
+								listResetClassName,
+								css({
+									margin: '0',
+									display: 'flex',
+									flexDirection: 'column',
+									gap: '3',
+								}),
+							)}
+						>
+							{restServices.map((service) => (
+								<li
+									key={service.title}
+									className={css({
+										display: 'flex',
+										alignItems: 'baseline',
+										flexWrap: 'wrap',
+										gap: '3',
+										minWidth: '0',
+									})}
+								>
+									<span
+										className={css({
+											fontFamily: 'sans',
+											fontSize: 'md',
+											fontWeight: '600',
+											color: 'text.default',
+										})}
+									>
+										{service.title}
+									</span>
+									<span
+										className={css({
+											fontFamily: 'sans',
+											fontSize: 'sm',
+											color: 'text.muted',
+										})}
+									>
+										{service.items ? service.items.join(' / ') : service.description}
+									</span>
+								</li>
+							))}
+						</ul>
+					</div>
+				) : null}
+				{showUnscoped ? (
+					<div
+						className={css({
+							paddingBlock: '5',
+							...(evidenced.length > 0 || showRest
+								? { borderBlockStart: '1px solid {colors.border.subtle}' }
+								: {}),
+						})}
+					>
+						<p className={css({ ...noteMonoSm, margin: '0', marginBlockEnd: '3' })}>
+							関連する実績 / More delivered work
+						</p>
+						<div className={css({ display: 'flex', flexWrap: 'wrap', gap: '4' })}>
+							{unscopedExemplars.map((exemplar) => (
+								<ExemplarThumb key={exemplar.href} exemplar={exemplar} />
+							))}
+						</div>
+					</div>
+				) : null}
 			</div>
 		</section>
 	);

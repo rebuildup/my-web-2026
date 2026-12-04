@@ -1,6 +1,7 @@
 import { css, cx } from '../../styled-system/css';
 import { HeroCopy } from '../editorial/hero/copy';
 import { Badge } from '../editorial/primitives/Badge';
+import { Button } from '../editorial/primitives/Button';
 import { Stack, listResetClassName } from '../editorial/primitives/Flow';
 import { Grid, GridItem } from '../editorial/primitives/Grid';
 import { PageSection } from '../editorial/primitives/PageSection';
@@ -205,29 +206,33 @@ const recordAnchorClassName = css({
 });
 
 /**
- * The contact ROUTE panel (Issue #1266 design-expansion round 2,
- * g02 review): the page's job is "what do I send, and where does it
- * go" — so the first view answers with a routing table, not a
- * repository intro card. Each row is a credit-style destination
- * line: the purpose on
- * the left, a dotted leader, the destination on the right, the whole
- * row one link. The verified channel rows come first (they are the
- * usable routes); the commission row is the site's own next step,
- * demoted to the same quiet ledger grammar rather than a second
- * protagonist. The channel ledger below keeps the full conditions;
- * this panel is the "what's on now" answer, not a second index.
+ * The host a channel URL opens on — the name the 「〜で開く」
+ * affordance prints (Issue #1266 round-24, g02). `github.com`
+ * reads as the service name `GitHub`; any other host prints
+ * itself. Falls back to the raw URL if it cannot be parsed —
+ * the label degrades, the link never does.
  */
+function channelHost(url: string): string {
+	try {
+		return new URL(url).hostname;
+	} catch {
+		return url;
+	}
+}
+
 function ContactRoutePanel({ channels }: { channels: readonly PublicContactChannel[] }) {
-	/* Issue #1266 round-11 (g02) — the black panel's job is now
-	   singular: ONE strongest element, the usable channel itself.
-	   Each channel renders as a display-scale link — the channel
-	   NAME is the headline (「GitHub (my-web-2026)」, not a bare
-	   URL), the destination sits beneath it in mono, and the
-	   consult-able topics for that channel follow directly under
-	   the link. A quiet `record` anchor then hands the reader to
-	   the verification ledger below — top picks the channel,
-	   bottom confirms it. */
-	const topics = [...new Set(channels.map((channel) => channel.purpose))];
+	/* Issue #1266 round-24 (g02) — the black board is reorganised
+	   as a CHOOSER, not a channel card: 「何を相談できるか」 (the
+	   purpose, at display scale) and 「GitHub で開く」 (the filled
+	   operation button) are the two protagonists, and the
+	   repository name is demoted to the 宛先 / Addressee line it
+	   actually is. Each channel block then walks the reader through
+	   the page's whole order in numbered zones — 01 judge what you
+	   can ask → 02 open the window → 03 read the verification
+	   record — so the sequence is traceable from the paper alone,
+	   and the record link names the same 窓口 the ledger row below
+	   carries (the panel and the ledger already share the start-6
+	   column axis). */
 	return (
 		<Panel variant="inverse" padding="10" radius="md" data-testid="contact-route-panel">
 			<Stack gap="6">
@@ -259,119 +264,91 @@ function ContactRoutePanel({ channels }: { channels: readonly PublicContactChann
 						// the scheme is transport detail, not part of
 						// the destination's name. The href stays full.
 						const displayUrl = channel.url.replace(/^https?:\/\//, '');
+						const host = channelHost(channel.url);
+						const openName = host === 'github.com' ? 'GitHub' : host;
 						return (
 							<div
 								key={channel.id}
 								className={css({
 									display: 'flex',
 									flexDirection: 'column',
-									gap: '2',
-									paddingBlock: '4',
+									gap: '4',
+									paddingBlock: '5',
 								})}
 							>
-								{/* The channel itself is the panel's strongest
-								    element: the NAME at display scale is the
-								    link, the destination rides beneath it in
-								    mono, and the consult-able topics for THIS
-								    channel sit directly under the link — the
-								    「何を相談できるか」 answer in one block. */}
-								<a
-									href={channel.url}
-									target="_blank"
-									rel="noopener noreferrer"
-									className={css({
-										display: 'flex',
-										flexDirection: 'column',
-										gap: '1',
-										color: 'inherit',
-										textDecoration: 'none',
-										_focusVisible: focusRing,
-										_hover: {
-											'& [data-route-destination]': {
-												textDecoration: 'underline',
-												textUnderlineOffset: '0.12em',
-												textDecorationThickness: '2px',
-											},
-										},
-									})}
-								>
-									<span
+								{/* 01 — 相談内容を判断する: WHAT can be asked
+								    here is the protagonist, set at display
+								    scale (the round-24 ask), not a fine-print
+								    footnote under a repository name. */}
+								<div>
+									<p className={css({ ...eyebrowMonoXs, margin: '0' })}>
+										01 · 相談できる内容 / You can ask about
+									</p>
+									<p
 										className={css({
+											margin: '0',
+											marginBlockStart: '2',
 											fontFamily: 'sans',
-											fontSize: { base: '2xl', lg: '4xl' },
+											fontSize: { base: 'xl', lg: '2xl' },
 											fontWeight: '800',
-											lineHeight: '1.2',
-											letterSpacing: '-0.01em',
+											lineHeight: '1.25',
 											color: 'text.default',
 										})}
 									>
-										{channel.label}
-									</span>
-									<span
-										data-route-destination
+										<span lang="ja">{PURPOSE_LABEL_JA[channel.purpose]}</span>
+										<span
+											lang="en"
+											className={css({
+												color: 'text.muted',
+												fontSize: 'md',
+												fontWeight: '600',
+											})}
+										>
+											{' '}
+											· {PURPOSE_LABEL_EN[channel.purpose]}
+										</span>
+									</p>
+								</div>
+								{/* 02 — 窓口を開く: the repository name is the
+								    ADDRESSEE (宛先), printed small in mono;
+								    the action itself is the filled 「〜で
+								    開く」 operation — the panel's protagonist
+								    link, not the channel's own name. */}
+								<div>
+									<p className={css({ ...eyebrowMonoXs, margin: '0' })}>02 · 宛先 / Addressee</p>
+									<p
 										className={css({
-											display: 'flex',
-											flexWrap: 'wrap',
-											columnGap: '0',
-											maxWidth: '100%',
-											fontFamily: 'mono',
-											fontSize: { base: 'sm', lg: 'md' },
-											letterSpacing: '0.02em',
-											color: 'text.muted',
+											...noteMonoSm,
+											margin: '0',
+											marginBlockStart: '2',
 										})}
 									>
-										{displayUrl.split('/').map((segment, segmentIndex, segments) => (
-											<span
-												// biome-ignore lint/suspicious/noArrayIndexKey: path segments have no stable identity beyond position
-												key={segmentIndex}
-												className={css({ whiteSpace: 'nowrap' })}
-											>
-												{segment}
-												{segmentIndex < segments.length - 1 ? (
-													<span aria-hidden="true">/</span>
-												) : null}
-											</span>
-										))}
-									</span>
-								</a>
-								{/* 相談できる内容 — the purposes this channel
-								    actually serves, directly beneath the link. */}
-								<p
-									className={css({
-										margin: '0',
-										display: 'flex',
-										flexWrap: 'wrap',
-										alignItems: 'baseline',
-										gap: '2',
-										fontFamily: 'sans',
-										fontSize: 'sm',
-										lineHeight: '1.6',
-										color: 'text.muted',
-									})}
-								>
-									<span className={css(eyebrowMonoXs)}>相談できる内容 / You can ask about</span>
-									<span>
-										<span lang="ja">{PURPOSE_LABEL_JA[channel.purpose]}</span>
-										<span lang="en"> · {PURPOSE_LABEL_EN[channel.purpose]}</span>
-									</span>
-								</p>
-								{/* The hand-off to the verification record:
-								    the top picks the channel, the ledger
-								    below confirms it. */}
+										{channel.label} · {displayUrl}
+									</p>
+									<Button
+										as="a"
+										href={channel.url}
+										target="_blank"
+										rel="noopener noreferrer"
+										variant="primary"
+										className={css({ marginBlockStart: '3', alignSelf: 'flex-start' })}
+									>
+										<span>
+											{openName} で開く
+											<span aria-hidden="true"> ↗</span>
+										</span>
+									</Button>
+								</div>
+								{/* 03 — 確認記録を読む: the hand-off names the
+								    SAME 窓口 the ledger row below carries, so
+								    panel and record bind by label as well as
+								    by the shared start-6 column axis. */}
 								<a href={`#contact-channel-${channel.id}`} className={recordAnchorClassName}>
-									確認記録を見る / verification record ↓
+									03 · 確認記録 / record — {channel.label} ↓
 								</a>
 							</div>
 						);
 					})}
-					{topics.length > 1 ? (
-						<p className={css({ ...noteMonoSm, margin: '0' })}>
-							Topics covered —{' '}
-							{topics
-								.map((purpose) => `${PURPOSE_LABEL_JA[purpose]} / ${PURPOSE_LABEL_EN[purpose]}`)
-								.join(' · ')}
-						</p>
-					) : null}
 					{/* The neighbouring route, marked SUSPENDED so it
 					    reads as auxiliary next to the usable channel:
 					    commission inquiries go to `/commission`, whose

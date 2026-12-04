@@ -33,16 +33,24 @@
   <rect x="52" y="84" width="286" height="182" fill="url(#screenInM)"/>
   <rect x="52" y="84" width="286" height="182" fill="#ffcf8f" opacity=".05"/>
   <rect x="52" y="196" width="286" height="36" fill="#0a0d18" opacity=".18"/>
-  <g opacity=".7">
+  <g opacity=".45">
     <line x1="96" y1="84" x2="96" y2="266" stroke="#0a0d18" stroke-width="6"/>
     <line x1="168" y1="84" x2="168" y2="266" stroke="#0a0d18" stroke-width="3"/>
     <line x1="226" y1="84" x2="226" y2="266" stroke="#0a0d18" stroke-width="7"/>
     <line x1="292" y1="84" x2="292" y2="266" stroke="#8a97c8" stroke-width="1.6" opacity=".4"/>
   </g>
+  <rect x="52" y="150" width="286" height="60" fill="#8a97c8" opacity=".08"/>
   <!-- floor + screen spill -->
   <rect x="0" y="560" width="390" height="284" fill="url(#floorM)"/>
   <line x1="0" y1="560" x2="390" y2="560" stroke="#3a4666" stroke-width="2"/>
   <ellipse cx="195" cy="580" rx="160" ry="18" fill="#ffcf8f" opacity=".1"/>
+  <!-- seat backs hint at the auditorium below -->
+  <g fill="#0a0d18">
+    <rect x="0" y="700" width="390" height="144"/>
+    <path d="M0 700 h390 v14 q-195 20-390 0 z" fill="#141a30"/>
+    <line x1="130" y1="720" x2="130" y2="800" stroke="#1a2240" stroke-width="3"/>
+    <line x1="260" y1="720" x2="260" y2="800" stroke="#1a2240" stroke-width="3"/>
+  </g>
   <!-- Melty, front and center, face + screen both readable -->
   <g transform="translate(195,314)">
     <path d="M-92 210 q -12 -125 18 -175 q 30 -52 74 -52 q 44 0 74 -52 q 44 0 74 52 q 30 50 18 175 l 0 18 q -70 16 -184 0 z" fill="#3d4c82"/>
@@ -60,6 +68,7 @@
     <path d="M-26 -12 q 26 16 52 0" stroke="#ffe9c4" stroke-width="5" fill="none" stroke-linecap="round"/>
     <path d="M-88 204 q 88 20 176 0" stroke="#5a6a96" stroke-width="3" fill="none" opacity=".55"/>
   </g>
+  <ellipse cx="252" cy="270" rx="42" ry="60" fill="#ffcf8f" opacity=".1"/>
   <ellipse cx="195" cy="592" rx="90" ry="7" fill="#04050a" opacity=".65"/>
   <ellipse cx="195" cy="598" rx="130" ry="11" fill="url(#contactM)"/>
   <g fill="#ffcf8f" opacity=".3">

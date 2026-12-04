@@ -18,13 +18,14 @@
 
   <!-- ============ POSE 01 IDLE ============ -->
   <g transform="translate(60,140)">
+    <!-- nudged up so the feet clear the pose caption -->
     <rect x="0" y="0" width="350" height="430" rx="12" fill="#11152a" stroke="#2a3550" stroke-width="2"/>
     <rect x="0" y="0" width="350" height="430" rx="12" fill="none" stroke="#ffcf8f" stroke-width="1" opacity=".15"/>
     <!-- unlit screen + dim house-light cone -->
     <rect x="70" y="18" width="210" height="56" rx="6" fill="#05060c" stroke="#3a4666" stroke-width="2"/>
     <polygon points="175,80 60,380 290,380" fill="#ffcf8f" opacity=".03"/>
     <!-- Melty idle: navy blob, cream face -->
-    <g transform="translate(175,215)">
+    <g transform="translate(175,206)">
       <ellipse cx="0" cy="150" rx="120" ry="20" fill="#04050a" opacity=".5"/>
       <ellipse cx="0" cy="60" rx="105" ry="120" fill="#3d4c7a"/>
       <ellipse cx="0" cy="0" rx="72" ry="76" fill="#3d4c7a"/>
@@ -68,7 +69,8 @@
       <circle cx="-15" cy="-3" r="3" fill="#f6f1e3"/><circle cx="21" cy="-3" r="3" fill="#f6f1e3"/>
       <path d="M-10 26 q 10 10 20 0" stroke="#14100a" stroke-width="4" fill="none" stroke-linecap="round"/>
       <ellipse cx="-88" cy="120" rx="16" ry="34" fill="#33406a" transform="rotate(14 -88 120)"/>
-      <ellipse cx="60" cy="40" rx="18" ry="52" fill="#33406a" transform="rotate(-38 60 40)"/>
+      <ellipse cx="92" cy="8" rx="15" ry="50" fill="#33406a" transform="rotate(-55 92 8)"/>
+      <ellipse cx="92" cy="8" rx="15" ry="50" fill="#ffcf8f" opacity=".16" transform="rotate(-55 92 8)"/>
       <path d="M-60 -10 a 105 120 0 0 1 200 0" stroke="#ffcf8f" stroke-width="4" fill="none" opacity=".5"/>
     </g>
     <text class="mono" x="22" y="398" font-size="15" fill="#ffcf8f">POSE 02 — WAVE / CUE</text>
@@ -147,8 +149,8 @@
     </g>
     <!-- light beam -->
     <polygon points="150,128 430,128 700,235 255,235" fill="#ffcf8f" opacity=".1"/>
-    <!-- Melty at post -->
-    <g transform="translate(430,156) scale(.62)">
+    <!-- Melty at post, below the light path so beam → screen reads clean -->
+    <g transform="translate(430,268) scale(.56)">
       <ellipse cx="0" cy="60" rx="105" ry="120" fill="#3d4c7a"/>
       <ellipse cx="0" cy="0" rx="72" ry="76" fill="#3d4c7a"/>
       <ellipse cx="0" cy="6" rx="48" ry="44" fill="#f2e4c8"/>
@@ -158,7 +160,7 @@
       <ellipse cx="88" cy="120" rx="16" ry="34" fill="#33406a" transform="rotate(-14 88 120)"/>
       <path d="M-60 -10 a 105 120 0 0 1 200 0" stroke="#ffcf8f" stroke-width="4" fill="none" opacity=".5"/>
     </g>
-    <text class="mono" x="370" y="314" font-size="12" fill="#aeb8d4">Melty — booth post</text>
+    <text class="mono" x="370" y="330" font-size="12" fill="#aeb8d4">Melty — booth post</text>
     <!-- screen -->
     <g transform="translate(700,90)">
       <rect x="0" y="0" width="300" height="170" rx="8" fill="#05060c" stroke="#3a4666" stroke-width="3"/>

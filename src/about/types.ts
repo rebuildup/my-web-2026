@@ -68,6 +68,19 @@ export interface AboutIdentity {
 export interface AboutInterest {
 	readonly title: string;
 	readonly description: string;
+	/**
+	 * The published works that embody this throughline, as portfolio
+	 * slugs (round-28 review, Issue #1266 — g01). The round-28 review
+	 * found the mid-page read as three sequential chapters the reader
+	 * had to re-connect by hand; printing the 興味 → 作品 edge at BOTH
+	 * ends (the interest names its works here, the work names its
+	 * throughlines in the Experience chapter) is what makes the
+	 * linkage visible on the paper instead of in the reader's head.
+	 *
+	 * Slugs that do not resolve to a public project are skipped at
+	 * render time — this list claims direction, never visibility.
+	 */
+	readonly works?: readonly string[];
 }
 
 /**

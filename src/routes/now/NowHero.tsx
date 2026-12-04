@@ -22,7 +22,12 @@ import type { NowFocusItem } from './focus';
  * narrow title rail on the left (path, h1, lead, scale sentence)
  * and the focus selection itself on the right, rendered by
  * `NowFocusGrid` as a cover roster rather than the reading rows the
- * wave-2 band used below the fold.
+ * wave-2 band used below the fold. Round-28 review (Issue #1266,
+ * g04 — twentieth round) widens that roster to the FULL measure as
+ * the hero's second row: the lead focus record's production screen
+ * is the page's 主図版, its 状態 / 最終更新 / 直近の活動 facts
+ * beside it, instead of a card small enough to miss in the first
+ * view.
  *
  * This is deliberately NOT `PageHero`: the shared primitive's
  * eyebrow → title → lede → text-aside syntax is the uniform entry
@@ -155,28 +160,42 @@ export function NowHero({
 							</p>
 						</GridItem>
 						{hasFocus ? (
-							<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
-								<p className={focusEyebrowClassName}>In focus</p>
-								{/* The wave-2 band's `<h2>` moves into the entry:
+							<>
+								<GridItem span={{ base: 12, lg: 8 }} className={css({ minWidth: '0' })}>
+									<p className={focusEyebrowClassName}>In focus</p>
+									{/* The wave-2 band's `<h2>` moves into the entry:
 							    the roster IS the first view now, so its
 							    heading keeps its accessible name
 							    (`いまの焦点 In focus`) one level under the
 							    page `<h1>`. */}
-								<h2 id="now-focus-heading" className={focusTitleClassName}>
-									{focusTitle} <span className={focusTitleEnClassName}>{focusTitleEn}</span>
-								</h2>
-								<p className={focusDescriptionClassName}>{focusDescription}</p>
-								{/* Round-18 review (Issue #1266, g04):
+									<h2 id="now-focus-heading" className={focusTitleClassName}>
+										{focusTitle} <span className={focusTitleEnClassName}>{focusTitleEn}</span>
+									</h2>
+									<p className={focusDescriptionClassName}>{focusDescription}</p>
+									{/* Round-18 review (Issue #1266, g04):
 								    「いまの焦点」 and 進行段階 are ONE
 								    opening unit — the stage rail sits
 								    directly under the heading, before the
 								    roster, so the first view answers
 								    "what" and "how far" in one sightline. */}
-								<FocusStageIndex items={focus} today={today} />
-								<div className={rosterClassName}>
-									<NowFocusGrid items={focus} today={today} />
-								</div>
-							</GridItem>
+									<FocusStageIndex items={focus} today={today} />
+								</GridItem>
+								{/* Round-28 review (Issue #1266, g04 —
+							    twentieth round): the roster leaves the
+							    narrow right rail and takes the FULL
+							    measure as the hero's second row, so the
+							    lead focus record's production screen is
+							    the page's 主図版 — 「いまの焦点」 is
+							    answered at plate scale with 状態 /
+							    最終更新 / 直近の活動 beside it, instead
+							    of a card small enough to miss in the
+							    first view. */}
+								<GridItem span={12} className={css({ minWidth: '0' })}>
+									<div className={rosterClassName}>
+										<NowFocusGrid items={focus} today={today} />
+									</div>
+								</GridItem>
+							</>
 						) : null}
 					</Grid>
 				</div>

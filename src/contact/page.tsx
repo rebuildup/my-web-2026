@@ -164,6 +164,21 @@ export interface ContactPageProps {
  * 送る前の確認 / 掲載記録 all remain below the route as
  * subordinate reference material.
  *
+ * Round-28 review (Issue #1266, g02 — nineteenth round): inside
+ * the frame the main link, the cautions and the supplements still
+ * read at near-equal strength, so the first fixation was not
+ * obvious. The slip's gaze order is now literal — 見出し →
+ * 連絡先 → 確認事項: 宛先 is the opening zone's FIRST column, the
+ * primary channel's `{label}で相談する` link prints at
+ * display-adjacent scale (2xl → 3xl) as the page's single most
+ * prominent operation, 用件 sits beside it as the "does my request
+ * fit" answer, and 送る前の確認 mounts INSIDE the destination
+ * column directly under the channel rows as the link's own
+ * attached note — a hairline rule and quiet type instead of the
+ * round-26 `note.stock` band that read at field strength.
+ * 書き添えるもの and 掲載記録 stay below as the subordinate
+ * reference fields.
+ *
  * Layout (round-14 review, Issue #1266 — gaze order contact →
  * checks → attach → record; round-15 — contact → attach → send
  * → record; round-17 — ONE slip: 宛先 → 書き添え → 確認 → record;
@@ -438,7 +453,7 @@ function ContactSlip({ channels }: { channels: readonly PublicContactChannel[] }
 							color: 'text.muted',
 						})}
 					>
-						用件 → 宛先 → 書き添え → 確認
+						宛先・用件 → 確認 → 書き添え
 					</span>
 				</header>
 				{/* Round-24 review (Issue #1266, g02 — fifteenth
@@ -473,44 +488,16 @@ function ContactSlip({ channels }: { channels: readonly PublicContactChannel[] }
 				    headed columns. */}
 				<div className={css({ marginBlockStart: '6' })}>
 					<Grid template="12" gap={{ base: '6', lg: '10' }}>
-						{/* 受付範囲 leads the zone — 「何を連絡できる
-						    か」 is the first question the slip answers,
-						    directly beside the route it would be sent
-						    to. */}
-						<GridItem span={{ base: 12, lg: 5 }}>
-							<p
-								className={css({
-									...noteMonoSm,
-									margin: '0',
-									letterSpacing: '0.08em',
-									textTransform: 'uppercase',
-								})}
-							>
-								用件 — PURPOSE / どんな用件を送れるか
-							</p>
-							<ul
-								className={css({
-									margin: '0',
-									marginBlockStart: '3',
-									padding: '0',
-									listStyle: 'none',
-									display: 'flex',
-									flexDirection: 'column',
-									gap: '2',
-								})}
-							>
-								{SLIP_PURPOSES.map((purpose) => (
-									<PurposeTag key={purpose.index} index={purpose.index} title={purpose.title} />
-								))}
-							</ul>
-						</GridItem>
-						{/* 宛先 — 「どこへ行くか・何をするか」 — sits
-						    IMMEDIATELY beside the 用件 column: the
-						    action link (`{label}で相談する`, URL
-						    demoted to a mono sub-line) is the slip's
-						    one primary action, and its own mono label
-						    names the column so the two headed fields
-						    read as one composed answer. */}
+						{/* Round-28 review (Issue #1266, g02 — nineteenth
+						    round): the ACTION leads the slip. 宛先 is now
+						    the zone's FIRST column — the primary
+						    channel's `{label}で相談する` link prints at
+						    display-adjacent scale as the page's single
+						    most prominent operation, with 送る前の確認
+						    attached beneath it as a quiet note (the
+						    `contact-postcard-heading` landmark keeps
+						    its contract) — 見出し → 連絡先 → 確認事項
+						    is the slip's gaze order. */}
 						<GridItem span={{ base: 12, lg: 7 }}>
 							<p
 								className={css({
@@ -538,6 +525,44 @@ function ContactSlip({ channels }: { channels: readonly PublicContactChannel[] }
 									<SlipRow key={ch.id} channel={ch} primary={index === 0} />
 								))}
 							</ul>
+							{/* The pre-send checks ride INSIDE the
+							    destination column as the link's own
+							    attached note — one step quieter than
+							    the action (hairline rule, no plate),
+							    so the slip's supplements stop competing
+							    with the link for the first fixation. */}
+							<PreSendChecks embedded />
+						</GridItem>
+						{/* 用件 — 「どんな用件を送れるか」 — sits
+						    IMMEDIATELY beside the route it would be
+						    sent to: 「どこで、何を伝えればよいか」 in
+						    one glance, one step below the action. */}
+						<GridItem span={{ base: 12, lg: 5 }}>
+							<p
+								className={css({
+									...noteMonoSm,
+									margin: '0',
+									letterSpacing: '0.08em',
+									textTransform: 'uppercase',
+								})}
+							>
+								用件 — PURPOSE / どんな用件を送れるか
+							</p>
+							<ul
+								className={css({
+									margin: '0',
+									marginBlockStart: '3',
+									padding: '0',
+									listStyle: 'none',
+									display: 'flex',
+									flexDirection: 'column',
+									gap: '2',
+								})}
+							>
+								{SLIP_PURPOSES.map((purpose) => (
+									<PurposeTag key={purpose.index} index={purpose.index} title={purpose.title} />
+								))}
+							</ul>
 						</GridItem>
 					</Grid>
 				</div>
@@ -557,11 +582,6 @@ function ContactSlip({ channels }: { channels: readonly PublicContactChannel[] }
 						))}
 					</ul>
 				</SlipField>
-				{/* The slip's last field — the pre-send checks keep
-				    their own `contact-postcard-heading` landmark
-				    (nested section, e2e contract unchanged); the
-				    section's own hairline is this field's rule. */}
-				<PreSendChecks embedded />
 			</div>
 		</FieldPaper>
 	);
@@ -702,22 +722,22 @@ function PreSendChecks({ embedded = false }: { embedded?: boolean }) {
 			className={cx(
 				css({
 					margin: '0',
-					// `embedded` — inside the contact slip the cautions
-					// mount as ONE grouped band (round-26, g02): a
-					// `note.stock` offcut with its own hairline and
-					// breathing room, so 「公開前に何を確認するか」
-					// reads as a single object set apart by ground —
-					// not one more same-density ruled field.
+					// `embedded` — inside the contact slip the checks are
+					// the link's own attached NOTE (round-28, g02 —
+					// nineteenth round): a hairline rule and quiet type,
+					// one step below the action, so the slip's
+					// supplements stop competing with the link for the
+					// first fixation. The round-26 `note.stock` band
+					// read at the same strength as the fields it was
+					// meant to subordinate.
 					marginBlockStart: embedded ? '5' : '6',
 				}),
 				embedded
 					? css({
-							padding: '5',
-							backgroundColor: 'note.stock',
-							borderWidth: '1px',
-							borderStyle: 'solid',
-							borderColor: 'border.subtle',
-							borderRadius: 'sm',
+							paddingBlockStart: '4',
+							borderBlockStartWidth: '1px',
+							borderBlockStartStyle: 'solid',
+							borderBlockStartColor: 'border.subtle',
 						})
 					: css({
 							paddingBlockStart: '6',
@@ -732,7 +752,10 @@ function PreSendChecks({ embedded = false }: { embedded?: boolean }) {
 				className={css({
 					margin: '0',
 					fontFamily: 'heading',
-					fontSize: 'lg',
+					// Attached-note scale inside the slip; the
+					// standalone (empty-state) rendering keeps the
+					// section heading it always had.
+					fontSize: embedded ? 'md' : 'lg',
 					fontWeight: '700',
 					lineHeight: '1.4',
 					color: 'text.default',
@@ -902,10 +925,14 @@ function SlipRow({ channel, primary }: { channel: PublicContactChannel; primary:
 					data-testid="contact-channel-link"
 					className={css({
 						fontFamily: 'sans',
-						// Action scale — one step below the old
-						// route-scale URL, because the phrase is
-						// short and must not wrap into a block.
-						fontSize: primary ? { base: 'lg', md: 'xl' } : 'md',
+						// Round-28 review (Issue #1266, g02 — nineteenth
+						// round): the primary action is now the slip's
+						// ONE protagonist at display-adjacent scale —
+						// clearly the first thing fixated under the
+						// heading, one full step above the secondary
+						// rows. The phrase is short and wraps as text,
+						// never as a URL block.
+						fontSize: primary ? { base: '2xl', md: '3xl' } : 'lg',
 						fontWeight: primary ? '700' : '600',
 						lineHeight: '1.35',
 						color: 'text.accent',

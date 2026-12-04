@@ -145,9 +145,9 @@ export function AboutPage({ data, footerExtras }: AboutPageProps) {
 			<AboutHero identity={identity} />
 			<main id="about-main">
 				<IdentitySection identity={identity} />
-				<InterestsSection interests={interests} />
+				<InterestsSection interests={interests} projects={experience} />
 				<SkillsSection skills={skills} projects={experience} />
-				<ExperienceSection projects={experience} />
+				<ExperienceSection projects={experience} interests={interests} />
 				<CareerSection entries={careerHistory} />
 				<CurrentSection items={current} />
 				<FutureSection active={future.active} parked={future.parked} plans={careerPlans} />
@@ -222,7 +222,29 @@ function IdentitySection({ identity }: { identity: AboutPageData['identity'] }) 
 /* Interests section                                                          */
 /* -------------------------------------------------------------------------- */
 
-function InterestsSection({ interests }: { interests: AboutPageData['interests'] }) {
+/**
+ * The works an interest claims, resolved against the page's
+ * experience subset (round-28 review, Issue #1266, g01). Slugs
+ * that no longer resolve to a public project are skipped — the
+ * throughline names direction, never a broken slot.
+ */
+function interestWorks(
+	interest: AboutPageData['interests'][number],
+	projects: readonly PortfolioProject[],
+): readonly PortfolioProject[] {
+	if (interest.works === undefined) return [];
+	return interest.works
+		.map((slug) => projects.find((project) => project.slug === slug))
+		.filter((project): project is PortfolioProject => project !== undefined);
+}
+
+function InterestsSection({
+	interests,
+	projects,
+}: {
+	interests: AboutPageData['interests'];
+	projects: readonly PortfolioProject[];
+}) {
 	return (
 		/* Issue #1166 — the page's sections get a surface rhythm.
 		   The L-C review (F-13) recorded nine body sections on one
@@ -293,6 +315,37 @@ function InterestsSection({ interests }: { interests: AboutPageData['interests']
 							>
 								{interest.description}
 							</p>
+							{/* Round-28 review (Issue #1266, g01): the
+							    throughline names the works that embody it —
+							    the 興味 → 作品 edge is printed here AND on
+							    the work itself, so the mid-page's three
+							    chapters read as one connected argument
+							    instead of three lists the reader must
+							    re-join by hand. */}
+							{interestWorks(interest, projects).length > 0 ? (
+								<p
+									className={css({
+										margin: '0',
+										marginBlockStart: '2',
+										fontFamily: 'sans',
+										fontSize: 'sm',
+										lineHeight: '1.6',
+										color: 'text.muted',
+										display: 'flex',
+										flexWrap: 'wrap',
+										alignItems: 'baseline',
+										gap: '2',
+									})}
+								>
+									<span className={css(eyebrowMonoXs)}>この興味が現れている制作</span>
+									{interestWorks(interest, projects).map((project, index) => (
+										<Fragment key={project.id}>
+											{index > 0 ? <span aria-hidden="true">·</span> : null}
+											<TextLink href={`/portfolio/${project.slug}`}>{project.title}</TextLink>
+										</Fragment>
+									))}
+								</p>
+							) : null}
 						</li>
 					))}
 				</Stack>
@@ -362,7 +415,13 @@ function SkillsSection({
  * inventory stays evidence FOR the works instead of reading as a
  * second protagonist of the mid-page.
  */
-function ExperienceSection({ projects }: { projects: readonly PortfolioProject[] }) {
+function ExperienceSection({
+	projects,
+	interests,
+}: {
+	projects: readonly PortfolioProject[];
+	interests: AboutPageData['interests'];
+}) {
 	const [lead, ...rest] = projects;
 	return (
 		<PageSection labelledBy="about-section-experience" separator tone="sunken">
@@ -386,7 +445,7 @@ function ExperienceSection({ projects }: { projects: readonly PortfolioProject[]
 				</output>
 			) : (
 				<Stack gap="10" className={css({ marginBlockStart: '6' })}>
-					{lead ? <LeadWork project={lead} /> : null}
+					{lead ? <LeadWork project={lead} interests={interests} /> : null}
 					{rest.length > 0 ? (
 						<Stack as="ol" gap="0" className={listResetClassName}>
 							{rest.map((project, index) => (
@@ -445,15 +504,19 @@ function firstParagraphText(markdown: string | null): string | null {
 /**
  * The work's recorded design / engineering decisions, in the same
  * order and with the same field labels the case-study page uses
- * (動機 → 設計 → 制約 → 実装 — here ordered 設計 → 制約 → 実装 →
- * 動機 so the engineering judgment leads). Up to three excerpts;
- * falls back to the one-line summary when no body is recorded.
+ * (設計 → 制約 → 実装). Up to three excerpts; falls back to the
+ * one-line summary when no body is recorded.
+ *
+ * Round-28 review (Issue #1266, g01): `motivationMd` left this
+ * list — it is no longer an excerpt among equals but the plate's
+ * dedicated 「動機」 field, guaranteed a slot beside the cover so
+ * 「何を確かめたかったのか」 is never truncated away by the
+ * three-excerpt cap.
  */
 const DECISION_FIELDS = [
 	{ label: '設計 / Architecture', field: 'architectureMd' },
 	{ label: '制約 / Constraints', field: 'constraintsMd' },
 	{ label: '実装 / Implementation', field: 'implementationMd' },
-	{ label: '動機 / Motivation', field: 'motivationMd' },
 ] as const;
 
 function decisionExcerpts(
@@ -474,6 +537,34 @@ function decisionExcerpts(
 }
 
 /**
+ * One labelled field of the lead plate (round-28 review, Issue
+ * #1266, g01): mono eyebrow over its value, ruled from the field
+ * above — the same label → value grammar the decisions block
+ * already used, now shared by the 動機 / 使った技術 / 体現する興味
+ * fields so 「何を確かめたかったか・何で作ったか・どの興味の現れか」
+ * read as one composed answer beside the cover, not as prose
+ * continuing at one voice.
+ */
+function LeadField({ label, children }: { label: string; children: ReactNode }) {
+	return (
+		<div
+			className={css({
+				display: 'flex',
+				flexDirection: 'column',
+				gap: '3',
+				borderBlockStartWidth: '1px',
+				borderBlockStartStyle: 'solid',
+				borderBlockStartColor: 'border.subtle',
+				paddingBlockStart: '4',
+			})}
+		>
+			<p className={css({ ...noteMonoSm, margin: '0' })}>{label}</p>
+			{children}
+		</div>
+	);
+}
+
+/**
  * The protagonist work (round-23 review, Issue #1266, g01): the
  * narrative-order lead project's cover plate on the left, and on
  * the right the facts a visitor needs to answer 「この人は何を
@@ -481,10 +572,29 @@ function decisionExcerpts(
  * excerpts and the technologies it declares. Image left / judgment
  * right keeps the "what was made" and "how it was decided" in one
  * sightline instead of a card among equals.
+ *
+ * Round-28 review (Issue #1266, g01 — nineteenth round): the plate
+ * now carries the mid-page's whole argument in ONE visual field.
+ * Beside the cover, in order: the throughlines this work embodies
+ * (興味 → 作品, the return edge of the interest chapter's own
+ * 興味 → 作品 links), the 動機 excerpt — 「何を確かめたかったのか」,
+ * guaranteed its own field instead of competing for one of the
+ * three decision-excerpt slots — the declared stack under an
+ * explicit 使った技術 label, and only then the engineering
+ * decisions. 「興味 → 技術 → 作品」 stops being three chapters the
+ * reader re-joins and becomes the plate's own reading order.
  */
-function LeadWork({ project }: { project: PortfolioProject }) {
+function LeadWork({
+	project,
+	interests,
+}: {
+	project: PortfolioProject;
+	interests: AboutPageData['interests'];
+}) {
 	const cover = project.media.find((m) => m.isCover) ?? project.media[0] ?? null;
 	const decisions = decisionExcerpts(project);
+	const question = firstParagraphText(project.motivationMd);
+	const throughlines = interests.filter((interest) => interest.works?.includes(project.slug));
 	return (
 		<article
 			className={css({
@@ -539,19 +649,46 @@ function LeadWork({ project }: { project: PortfolioProject }) {
 				<p lang="ja" className={css(noteSansSm)}>
 					{project.summary}
 				</p>
+				{throughlines.length > 0 ? (
+					<LeadField label="この作品が体現する興味 — THROUGHLINES">
+						<Cluster as="ul" gap="2" className={listResetClassName}>
+							{throughlines.map((interest) => (
+								<li key={interest.title}>
+									{/* The return edge of the interest
+									    chapter's 興味 → 作品 links: the
+									    throughline anchors back to its own
+									    section so the two ends of the
+									    linkage are one hop apart. */}
+									<TextLink href="#about-section-interests">{interest.title}</TextLink>
+								</li>
+							))}
+						</Cluster>
+					</LeadField>
+				) : null}
+				{question !== null ? (
+					<LeadField label="動機 / Motivation — 何を確かめたかったか">
+						<p
+							lang="ja"
+							className={css({
+								margin: '0',
+								fontFamily: 'sans',
+								fontSize: 'sm',
+								lineHeight: '1.6',
+								color: 'text.default',
+								textWrap: 'pretty',
+							})}
+						>
+							{question}
+						</p>
+					</LeadField>
+				) : null}
+				{project.technologies.length > 0 ? (
+					<LeadField label="使った技術 — STACK">
+						<WorkTechChips project={project} />
+					</LeadField>
+				) : null}
 				{decisions.length > 0 ? (
-					<div
-						className={css({
-							display: 'flex',
-							flexDirection: 'column',
-							gap: '3',
-							borderBlockStartWidth: '1px',
-							borderBlockStartStyle: 'solid',
-							borderBlockStartColor: 'border.subtle',
-							paddingBlockStart: '4',
-						})}
-					>
-						<p className={css({ ...noteMonoSm, margin: '0' })}>制作上の判断 — DECISIONS</p>
+					<LeadField label="制作上の判断 — DECISIONS">
 						<ul
 							className={css({
 								margin: '0',
@@ -583,9 +720,8 @@ function LeadWork({ project }: { project: PortfolioProject }) {
 								</li>
 							))}
 						</ul>
-					</div>
+					</LeadField>
 				) : null}
-				<WorkTechChips project={project} />
 			</div>
 		</article>
 	);

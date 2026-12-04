@@ -51,21 +51,28 @@ export const ABOUT_DATA: AboutData = {
 			title: 'Build to understand',
 			description:
 				'読むより先に手を動かして、技術や表現の境界を試す。新しい道具は自分の project で使い、合うものだけが残る。',
+			// Round-28 (Issue #1266, g01): the throughline names the
+			// works that embody it — the broadest interest, so the
+			// whole narrative subset counts.
+			works: ['my-web-2025', 'multislicer', 'aulymo-v03', 'reel-2025'],
 		},
 		{
 			title: 'Product, not only implementation',
 			description:
 				'コードが書けたことより、誰かが使える状態まで持っていくことに価値を置く。UI・配布・ドキュメント・運用まで含めて product と考える。',
+			works: ['my-web-2025', 'multislicer'],
 		},
 		{
 			title: 'Do not self-limit with labels',
 			description:
 				'frontend / backend / engineer / creator を排他的なラベルとして扱わない。product を成立させるために層を降りることを自然なものとして扱う。',
+			works: ['my-web-2025', 'aulymo-v03', 'multislicer'],
 		},
 		{
 			title: 'Quality should be operational',
 			description:
 				'品質は「丁寧に作ったつもり」ではなく、test / CI / review / release gate / architecture boundary のような再現可能な仕組みに落とす。',
+			works: ['my-web-2025'],
 		},
 	],
 	// Narrative subset of public+published portfolio projects.

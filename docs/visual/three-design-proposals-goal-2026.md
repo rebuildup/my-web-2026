@@ -502,3 +502,12 @@ r9 で fix loop を抜けた L WORKSHOP FLOOR の現行状態を、round 10–22
 - **結果: 5/5 シート PASS**（g01–g05）。残存は ADEQUATE 級の polish 注記のみ（contact のカードと案内帯の重み、design-system の斜線領域リズム）— FIX なし。
 - 証跡: `1266-proposal-l` `c8db25c7` — `vision-review/design-round-verify/`（5 批評 + README）。
 - これで L は「全ページが採用検討可能」の現行証跡を保有。J/K は round-23 修正ループ継続中。
+
+### 13.28 design-quality round 23 結果・round-24 修正（2026-12-04 11:10 JST）
+
+round-23 批評（10:54–11:02 JST、J/K の 10 シート）。**J 2/5 PASS（g03/g04 — links・now が PASS 回復）、K 2/5 PASS（g04/g05）**。
+
+- **J**: commission（THIN 2回目: r23 の scope↔exemplar 対置でも「サービス一覧」に見える — 代表作を大きく・依頼範囲を隣接・非対応項目は短一覧へ）、contact（THIN: 黒い面で repo 名が最強・相談内容の判断材料が細字に埋没 — 「何を相談できるか/ GitHub で開く」を主役に repo 名は宛先へ・確認記録は列位置で結ぶ）、stack（THIN 再発: 工程図を幕の主役に — 配信=リクエスト分岐、検証/本番=変更の通過順序、仕様台帳は要点+参照に絞る）。
+- **K**: about（THIN: スキル欄の均一行が中盤を支配 — 代表作+制作判断を軸に再構成・技術一覧は参照密度へ）、contact（THIN 15回目: 第一連絡手段とリンクが最初のひと目で見つかる構成・リンク近くに「どこで何を伝えるか」短文・注意/記録は行動決定後の位置へ）、links（THIN 4回目: サイト内入口を冒頭独立・外部群を用途別まとまり+索引対応位置・右目次の幅/折返し修正）+ index polish（灰色中盤に章切れ目・稼働情報のひとまとめ化）。
+- 証跡: design-round-23 archive・push（J `fe380dd6` / K `6ade8144`）。audit-r23 全緑。
+- round-24 修正 subagent 2件起動。

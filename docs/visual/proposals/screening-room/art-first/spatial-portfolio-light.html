@@ -1,0 +1,135 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  html,body{margin:0;padding:0;background:#e8e4d8;}
+  svg{display:block;}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
+  .sans{font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;}
+  .serif{font-family:Georgia,"Hiragino Mincho ProN","Yu Mincho",serif;}
+</style></head><body>
+<svg width="1600" height="1000" viewBox="0 0 1600 1000" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="wallGlowL" cx=".5" cy=".3" r=".9">
+      <stop offset="0" stop-color="#f6f1e3"/><stop offset="1" stop-color="#e0d8c4"/>
+    </radialGradient>
+    <linearGradient id="wallWashL" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffcf8f" stop-opacity=".25"/><stop offset=".5" stop-color="#ffcf8f" stop-opacity=".05"/><stop offset="1" stop-color="#8a7a58" stop-opacity=".12"/>
+    </linearGradient>
+    <linearGradient id="floorPL" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d8cdb2"/><stop offset="1" stop-color="#c4b696"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="#e8e4d8"/>
+  <rect width="1600" height="620" fill="url(#wallGlowL)"/>
+  <rect x="0" y="620" width="1600" height="380" fill="url(#floorPL)"/>
+  <rect x="60" y="140" width="1480" height="600" fill="url(#wallWashL)"/>
+  <text class="mono" x="60" y="60" font-size="20" fill="#8a4b12">SPATIAL STUDY — PORTFOLIO LIGHT / REPERTOIRE WALL</text>
+  <text class="sans" x="60" y="100" font-size="34" fill="#1c1a14">レパートリー — poster wall, daytime</text>
+  <!-- poster wall: white plaster mount -->
+  <rect x="60" y="140" width="1480" height="600" rx="14" fill="#f6f1e3" stroke="#c9c0a8" stroke-width="2"/>
+  <polygon points="215,140 415,140 470,560 160,560" fill="#ffcf8f" opacity=".14"/>
+  <g transform="translate(100,170)">
+    <!-- POSTER 1 — NOW SHOWING, larger + lit -->
+    <g>
+      <rect x="0" y="0" width="210" height="360" rx="4" fill="#fffdf4" stroke="#ffb85e" stroke-width="2"/>
+      <rect x="10" y="10" width="190" height="10" fill="#ffb85e" opacity=".9"/>
+      <svg x="10" y="30" width="190" height="200" viewBox="540 170 620 630" preserveAspectRatio="xMidYMid slice">
+        <image href="assets/fv-portfolio-my-web-2026.png" x="0" y="0" width="1440" height="900"/>
+      </svg>
+      <rect x="10" y="238" width="190" height="40" fill="#ffb85e"/>
+      <text class="mono" x="16" y="265" font-size="14" fill="#14100a">NOW SHOWING</text>
+      <text class="serif" x="16" y="316" font-size="20" fill="#1c1a14">my-web-2026</text>
+      <text class="mono" x="16" y="340" font-size="11" fill="#6d6552">platform · 35mm</text>
+    </g>
+    <g transform="translate(240,10)">
+      <rect width="200" height="340" rx="4" fill="#fffdf4" stroke="#8a7a58"/>
+      <rect x="10" y="10" width="180" height="8" fill="#6d7a9a" opacity=".7"/>
+      <svg x="10" y="30" width="180" height="170" viewBox="400 90 760 717" preserveAspectRatio="xMidYMid slice">
+        <image href="assets/fv-tools.png" x="0" y="0" width="1440" height="900"/>
+      </svg>
+      <circle cx="182" cy="46" r="12" fill="none" stroke="#6d7a9a" stroke-width="3"/><rect x="176" y="40" width="12" height="12" fill="#6d7a9a"/><text class="serif" x="16" y="270" font-size="20" fill="#1c1a14">tools</text>
+      <text class="mono" x="16" y="300" font-size="11" fill="#6d6552">REEL 02 · kit</text>
+      <text class="mono" x="16" y="322" font-size="11" fill="#6d6552">15 reels · 38min</text>
+    </g>
+    <g transform="translate(480,16)">
+      <rect width="200" height="340" rx="4" fill="#fffdf4" stroke="#8a7a58"/>
+      <rect x="10" y="10" width="180" height="8" fill="#8a5a4a" opacity=".7"/>
+      <svg x="10" y="30" width="180" height="170" viewBox="520 120 620 585" preserveAspectRatio="xMidYMid slice">
+        <image href="assets/fv-about.png" x="0" y="0" width="1440" height="900"/>
+      </svg>
+      <path d="M182 32 l10 20 h-20 z" fill="#8a5a4a"/><text class="serif" x="16" y="270" font-size="20" fill="#1c1a14">about</text>
+      <text class="mono" x="16" y="300" font-size="11" fill="#6d6552">REEL 03 · portrait</text>
+      <text class="mono" x="16" y="322" font-size="11" fill="#6d6552">the maker</text>
+    </g>
+    <g transform="translate(720,8)">
+      <rect width="200" height="340" rx="4" fill="#fffdf4" stroke="#8a7a58"/>
+      <rect x="10" y="10" width="180" height="8" fill="#5a7a6d" opacity=".7"/>
+      <svg x="10" y="30" width="180" height="170" viewBox="380 130 800 755" preserveAspectRatio="xMidYMid slice">
+        <image href="assets/fv-portfolio.png" x="0" y="0" width="1440" height="900"/>
+      </svg>
+      <rect x="172" y="34" width="20" height="20" fill="none" stroke="#5a7a6d" stroke-width="3"/><rect x="178" y="40" width="8" height="8" fill="#5a7a6d"/><text class="serif" x="16" y="270" font-size="20" fill="#1c1a14">index</text>
+      <text class="mono" x="16" y="300" font-size="11" fill="#6d6552">REEL 04 · archive</text>
+      <text class="mono" x="16" y="322" font-size="11" fill="#6d6552">wall of works</text>
+    </g>
+    <g transform="translate(960,14)">
+      <rect width="200" height="340" rx="4" fill="#fffdf4" stroke="#8a7a58"/>
+      <rect x="10" y="10" width="180" height="8" fill="#7a6a9a" opacity=".7"/>
+      <svg x="10" y="30" width="180" height="170" viewBox="430 110 760 718" preserveAspectRatio="xMidYMid slice">
+        <image href="assets/fv-index.png" x="0" y="0" width="1440" height="900"/>
+      </svg>
+      <path d="M168 46 l15 -10 15 10 v10 h-30 z" fill="none" stroke="#7a6a9a" stroke-width="3"/><text class="serif" x="16" y="270" font-size="20" fill="#1c1a14">home</text>
+      <text class="mono" x="16" y="300" font-size="11" fill="#6d6552">REEL 05 · lobby</text>
+      <text class="mono" x="16" y="322" font-size="11" fill="#6d6552">loop</text>
+    </g>
+    <g transform="translate(1200,20)">
+      <rect width="200" height="340" rx="4" fill="none" stroke="#8a7a58" stroke-dasharray="8 6"/>
+      <text class="mono" x="62" y="170" font-size="16" fill="#6d6552">NEXT</text>
+      <text class="mono" x="62" y="196" font-size="12" fill="#6d6552">reel slot</text>
+      <text class="mono" x="62" y="310" font-size="11" fill="#6d6552">coming soon</text>
+    </g>
+  </g>
+  <!-- poster drop shadows on the plaster mount -->
+  <g fill="#8a7a58" opacity=".3">
+    <rect x="110" y="536" width="1380" height="10"/>
+  </g>
+  <rect x="60" y="560" width="1480" height="180" fill="#c9bfa4" opacity=".4"/>
+  <text class="mono" x="100" y="716" font-size="14" fill="#6d6552">REPERTOIRE WALL — matinee · 5 reels · aisle right →</text>
+  <!-- floor: aisle + seat backs -->
+  <g>
+    <rect x="60" y="740" width="1480" height="6" fill="#b8ab8c"/>
+    <rect x="60" y="760" width="1480" height="140" rx="10" fill="#b0a284" stroke="#8a7d63"/>
+    <polygon points="120,745 320,745 560,905 60,905" fill="#ffcf8f" opacity=".18"/>
+    <g fill="#8a7d63" opacity=".7">
+      <rect x="140" y="872" width="200" height="10" rx="5"/><rect x="420" y="872" width="200" height="10" rx="5"/><rect x="700" y="872" width="200" height="10" rx="5"/><rect x="980" y="872" width="200" height="10" rx="5"/><rect x="1260" y="872" width="200" height="10" rx="5"/>
+    </g>
+    <g fill="#a3967a">
+      <rect x="140" y="800" width="200" height="70" rx="8"/><rect x="420" y="800" width="200" height="70" rx="8"/><rect x="700" y="800" width="200" height="70" rx="8"/><rect x="980" y="800" width="200" height="70" rx="8"/><rect x="1260" y="800" width="200" height="70" rx="8"/>
+    </g>
+    <g fill="#b8ab8c">
+      <rect x="180" y="830" width="120" height="14" rx="7" fill="#8a7d63"/><rect x="460" y="830" width="120" height="14" rx="7"/><rect x="740" y="830" width="120" height="14" rx="7"/><rect x="1020" y="830" width="120" height="14" rx="7"/><rect x="1300" y="830" width="120" height="14" rx="7"/>
+    </g>
+    <rect x="640" y="780" width="60" height="120" fill="#e8e4d8"/>
+    <rect x="1220" y="780" width="40" height="120" fill="#e8e4d8"/>
+    <g fill="#5d4a36" opacity=".4">
+      <ellipse cx="240" cy="882" rx="105" ry="9"/><ellipse cx="520" cy="882" rx="105" ry="9"/><ellipse cx="800" cy="882" rx="105" ry="9"/><ellipse cx="1080" cy="882" rx="105" ry="9"/><ellipse cx="1360" cy="882" rx="105" ry="9"/>
+    </g>
+    <text class="mono" x="100" y="946" font-size="14" fill="#4a4438">aisle → hover lifts the poster (preview = trailer frame)</text>
+    <text class="mono" x="100" y="962" font-size="12" fill="#6d6552">row A · aisle · exit →</text>
+  </g>
+  <!-- Melty at aisle end, ink silhouette still reads on light wall -->
+  <g transform="translate(1440,796) scale(.36)">
+    <ellipse cx="0" cy="170" rx="120" ry="20" fill="#5d4a36" opacity=".45"/>
+    <ellipse cx="0" cy="60" rx="105" ry="120" fill="#3d4c7a"/>
+    <ellipse cx="0" cy="0" rx="72" ry="76" fill="#3d4c7a"/>
+    <path d="M-52 -60 l -20 -42 38 16 z" fill="#3d4c7a"/>
+    <path d="M52 -60 l 20 -42 -38 16 z" fill="#3d4c7a"/>
+    <ellipse cx="0" cy="6" rx="48" ry="44" fill="#f2e4c8"/>
+    <ellipse cx="18" cy="0" rx="9" ry="13" fill="#14100a"/><ellipse cx="44" cy="0" rx="9" ry="13" fill="#14100a"/>
+    <circle cx="21" cy="-3" r="3" fill="#f6f1e3"/><circle cx="47" cy="-3" r="3" fill="#f6f1e3"/>
+    <path d="M16 26 q 12 10 26 2" stroke="#14100a" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="-88" cy="120" rx="16" ry="34" fill="#33406a" transform="rotate(14 -88 120)"/>
+    <ellipse cx="88" cy="120" rx="16" ry="34" fill="#33406a" transform="rotate(-14 88 120)"/>
+    <path d="M-60 -10 a 105 120 0 0 1 200 0" stroke="#8a4b12" stroke-width="4" fill="none" opacity=".55"/>
+  </g>
+  <ellipse cx="1448" cy="884" rx="80" ry="10" fill="#5d4a36" opacity=".4"/>
+</svg>
+</body></html>

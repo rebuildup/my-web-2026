@@ -511,3 +511,14 @@ round-23 批評（10:54–11:02 JST、J/K の 10 シート）。**J 2/5 PASS（g
 - **K**: about（THIN: スキル欄の均一行が中盤を支配 — 代表作+制作判断を軸に再構成・技術一覧は参照密度へ）、contact（THIN 15回目: 第一連絡手段とリンクが最初のひと目で見つかる構成・リンク近くに「どこで何を伝えるか」短文・注意/記録は行動決定後の位置へ）、links（THIN 4回目: サイト内入口を冒頭独立・外部群を用途別まとまり+索引対応位置・右目次の幅/折返し修正）+ index polish（灰色中盤に章切れ目・稼働情報のひとまとめ化）。
 - 証跡: design-round-23 archive・push（J `fe380dd6` / K `6ade8144`）。audit-r23 全緑。
 - round-24 修正 subagent 2件起動。
+
+### 13.29 design round-24 修正完了・axe 回帰修正・round-24 批評起動（2026-12-04 12:25 JST）
+
+round-24 修正 subagent 2件が完了・push 済み。
+
+- **J** `491a16ea`（/commission を代表作主役構成へ・/contact を番号付きゾーン選択式へ・/stack 各 act band に主役の工程図 — serve=リクエスト分岐、ship=変更進行の番号付き station、spec ledger は要点+per-item disclosure へ）→ 続く axe 回帰を `3364eb81` で修正（下記）。
+- **K** `8d3eaad1`（/about skills を anchor-work plate + disclosure register へ・/contact を宛先→用件→書き添えの field 順へ・/links を SiteEntrances 独立冒頭+sticky rail 拡幅・index の status/sponsored 分離）。
+- **axe 回帰（J /stack）**: round-24 で追加した act-band 図の well が `tone="inverse"` 内で `bg.subtle` を使用 — inverse tone では `bg.subtle`→`mono.surface.sunken`（ground の沈み段、inverse ground と極性が逆）だが `text.*`→`mono.ink.inverse` のため、light/dark 両 appearance で fg #f6f6f2 on bg #e0e0da（1.22:1）の color-contrast ×23 nodes が新規発生。tone contract が保証するのは primary operation fill のみで、plate には `bg.canvas`（→`mono.surface.inverse`＝band 自身の色）を使用して hairline border で well を区切る形に修正。/stack axe light/dark とも 0 violations を確認。
+- **audit-r24 全緑**: J/K 全 16 route × light/dark — baseline `tools-color-palette` iframe 内 color-contrast のみ（既知許容）、geometry overflowX=0。証跡 commit: J `43523314` / K `a164a139`。
+- **sheet 再生成**: J の full-page capture を修正後状態で取り直し `sheets-full/j/` を再構築（K は変更なし）。
+- **round-24 批評起動**: `design-batch-r24.sh` — J/K の light g01–g05 計 10 シートを `reviews-design-r24/` へ（12:22 JST 開始、~13 分見込み）。

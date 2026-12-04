@@ -569,3 +569,12 @@ round-28 批評（14:28–14:35 JST、J/K の light g01–g05 計 10 シート�
 - 証跡: design-round-28 archive・push（J/K）。audit-r28 全緑（baseline iframe のみ）。
 - **K は現行 sheet set で PASS 確定**。round-29 は J の残2頁のみ修正し、レビューは J 5シートに絞る（quota 節約）。
 - round-29 修正 subagent 1件起動（J=dotfiles/portfolio-detail）。
+
+### 13.35 design-quality round 29 結果・round-30 修正（2026-12-04 15:10 JST）
+
+round-29 批評（15:03–15:06 JST、J の light g01–g05 のみ — K は r28 で全 PASS 確定のため対象外）。**J 4/5 PASS（g01/g03/g04/g05）**。
+
+- **J**: g02 `/contact` のみ THIN 再発（~20回目: 「黒いパネルの大半は説明文で GitHub ボタンが埋もれ気味、確認履歴が別資料に見え連絡先と根拠を視線で結びにくい」）。dotfiles は ADEQUATE へ回復、portfolio-detail も ADEQUATE（前回の THIN 解消）。
+- **欠陥修正**: portfolio-detail 成果章の evidence marker 3個が全て左上隅で半分見切れ — 原因は Panda `css()` 内の `left:'32%'` 等のパーセント値がルール無しクラス名を生成する既知の罠（PageSection が記録するものと同型）。inline `style` へ移し `c286418a` で修正・実測で全ピン正常位置を確認。
+- 証跡: design-round-29 archive・push（J `7731e827`、k は reviews 無しで skip）。audit-r29 全緑（baseline iframe のみ、J `9e69c13c`）。
+- round-30 修正 subagent 1件起動（J=contact 単頁 — これまでの構造追加ではなく分量の抜本的削減と panel→ledger の視覚的接続を要求）。

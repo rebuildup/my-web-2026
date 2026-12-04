@@ -344,14 +344,20 @@ function ServicesSection() {
 							    video / lyric motion piece) reads as a
 							    visual comparison before the service
 							    lists are read. */}
+							{/* `Panel surface`, not `FieldPaper`: the
+							    SpecimenSheet itself is note.stock, so a
+							    second stock plate would vanish into
+							    its own ground — the raised surface
+							    keeps the specimen mounted and
+							    readable (tone contract, ground
+							    sections only). */}
 							{REP_VIEW[group.id] ? (
-								<div
+								<Panel
+									variant="surface"
+									padding="6"
+									radius="md"
 									className={css({
 										marginBlockStart: '4',
-										padding: '4',
-										borderWidth: '1px',
-										borderStyle: 'dashed',
-										borderColor: 'border.subtle',
 										display: 'flex',
 										flexDirection: 'column',
 										gap: '2',
@@ -364,8 +370,13 @@ function ServicesSection() {
 										className={css({
 											margin: '0',
 											fontFamily: 'heading',
-											fontSize: 'md',
+											// Round-26 review (Issue #1266, g01):
+											// the deliverable kind is the
+											// column's protagonist — display-
+											// adjacent weight, not a spec line.
+											fontSize: { base: 'xl', md: '2xl' },
 											fontWeight: '700',
+											lineHeight: '1.25',
 											color: 'text.default',
 										})}
 									>
@@ -376,8 +387,9 @@ function ServicesSection() {
 										className={css({
 											margin: '0',
 											fontFamily: 'sans',
-											fontSize: 'sm',
+											fontSize: 'lg',
 											fontWeight: '600',
+											lineHeight: '1.4',
 											color: 'text.default',
 										})}
 									>
@@ -393,17 +405,36 @@ function ServicesSection() {
 									>
 										{group.deliverable.note}
 									</p>
-									<p className={css({ margin: '0', marginBlockStart: '1' })}>
+									<p className={css({ margin: '0', marginBlockStart: '2' })}>
 										<TextLink href={`/portfolio?view=${REP_VIEW[group.id]}`}>
 											この分野の制作例を見る
 										</TextLink>
 									</p>
-								</div>
+								</Panel>
 							) : null}
+							{/* Round-26 review (Issue #1266, g01): the
+							    service rows are the track's 対応項目 —
+							    the scope checklist UNDER the
+							    deliverable, not a second protagonist.
+							    They open on their own mono label so the
+							    column reads 成果物 → 対応項目 in one
+							    pass, and their titles drop one step. */}
+							<p
+								className={css({
+									margin: '0',
+									marginBlockStart: '5',
+									fontFamily: 'mono',
+									fontSize: 'xs',
+									letterSpacing: '0.1em',
+									color: 'text.muted',
+								})}
+							>
+								対応項目 — WHAT THE TRACK COVERS
+							</p>
 							<Stack
 								as="ul"
 								gap="4"
-								className={cx(listResetClassName, css({ marginBlockStart: '4' }))}
+								className={cx(listResetClassName, css({ marginBlockStart: '3' }))}
 							>
 								{group.services.map((service) => (
 									<li key={service.title}>
@@ -416,8 +447,11 @@ function ServicesSection() {
 										<div
 											className={css({
 												fontFamily: 'heading',
-												fontSize: 'lg',
-												fontWeight: '700',
+												// Round-26 (g01): service titles are
+												// checklist entries under the
+												// deliverable — one step quieter.
+												fontSize: 'md',
+												fontWeight: '600',
 												lineHeight: '1.3',
 												color: 'text.default',
 											})}
@@ -431,7 +465,7 @@ function ServicesSection() {
 													marginBlockStart: '1',
 													fontFamily: 'sans',
 													fontSize: 'sm',
-													color: 'text.default',
+													color: 'text.muted',
 												})}
 											>
 												{service.description}
@@ -520,38 +554,109 @@ function ProcessSection() {
 					titleEn="How a request flows"
 				/>
 			</div>
-			{/* The route strip — the whole flow at a glance, read
-			    left to right like a survey plan. */}
-			<p
+			{/* Round-26 review (Issue #1266, g01): the six beats now
+			    open as ONE continuous flow MAP — a single
+			    hairline-gridded strip of numbered cells the reader
+			    can hold before any detail is read — and the strip
+			    stays PINNED while the detail rail below is read,
+			    so a step's position in the flow is never lost after
+			    its description. The 見積もり prep sheet stays hung
+			    inside step 03's row as its reference field, so the
+			    map, the rail and the attachment read as one
+			    procedure. */}
+			<div
 				className={css({
-					margin: '0',
+					position: 'sticky',
+					top: '0',
+					zIndex: '10',
 					marginBlockStart: '6',
-					fontFamily: 'mono',
-					fontSize: 'xs',
-					letterSpacing: '0.04em',
-					color: 'text.muted',
-					display: 'flex',
-					flexWrap: 'wrap',
-					alignItems: 'baseline',
-					gap: '1',
+					paddingBlock: '2',
+					backgroundColor: 'note.paper',
 				})}
 			>
-				{COMMISSION_STEPS.map((step, index) => (
-					<span
-						key={step.step}
-						className={css({ display: 'inline-flex', alignItems: 'baseline', gap: '1' })}
-					>
-						{index > 0 ? <span aria-hidden="true">→</span> : null}
-						{/* Round-19 review (Issue #1266, g01): 見積もり is
-						    the flow's HINGE — the step where preparation
-						    hands off to production — so the strip brackets
-						    it instead of printing six equal titles. */}
-						<span className={css({ color: 'text.default' })}>
-							{step.step === 3 ? `【${step.title}】` : step.title}
-						</span>
-					</span>
-				))}
-			</p>
+				<p
+					className={css({
+						margin: '0',
+						marginBlockEnd: '2',
+						fontFamily: 'mono',
+						fontSize: 'xs',
+						letterSpacing: '0.1em',
+						color: 'text.muted',
+					})}
+				>
+					FLOW MAP — 全体の流れ / the whole procedure at a glance
+				</p>
+				<ol
+					className={css({
+						listStyle: 'none',
+						margin: '0',
+						padding: '0',
+						display: 'grid',
+						gridTemplateColumns: {
+							base: 'repeat(2, minmax(0, 1fr))',
+							md: 'repeat(3, minmax(0, 1fr))',
+							lg: 'repeat(6, minmax(0, 1fr))',
+						},
+						// One continuous strip at every breakpoint: the
+						// strip owns the top + inline-start rules and
+						// every cell carries its own end + bottom
+						// hairline, so the grid lines close into a
+						// single frame with no doubled edges.
+						borderBlockStartWidth: '1px',
+						borderInlineStartWidth: '1px',
+						borderStyle: 'solid',
+						borderColor: 'border.subtle',
+						borderRadius: 'sm',
+						overflow: 'hidden',
+					})}
+				>
+					{COMMISSION_STEPS.map((step) => (
+						<li
+							key={step.step}
+							className={css({
+								display: 'flex',
+								alignItems: 'baseline',
+								gap: '2',
+								minWidth: '0',
+								padding: '3',
+								backgroundColor: 'note.paper',
+								borderInlineEndWidth: '1px',
+								borderBlockEndWidth: '1px',
+								borderStyle: 'solid',
+								borderColor: 'border.subtle',
+							})}
+						>
+							<span
+								className={css({
+									fontFamily: 'mono',
+									fontSize: 'xs',
+									fontVariantNumeric: 'tabular-nums',
+									letterSpacing: '0.04em',
+									flexShrink: '0',
+									// Round-19 (g01): 見積もり stays the
+									// flow's hinge — its number carries
+									// the accent ink in the map too.
+									color: step.step === 3 ? 'text.accent' : 'text.muted',
+								})}
+							>
+								{String(step.step).padStart(2, '0')}
+							</span>
+							<span
+								className={css({
+									fontFamily: 'sans',
+									fontSize: 'sm',
+									fontWeight: '600',
+									lineHeight: '1.4',
+									color: 'text.default',
+									minWidth: '0',
+								})}
+							>
+								{step.title}
+							</span>
+						</li>
+					))}
+				</ol>
+			</div>
 			{/* Round-25 review (Issue #1266, g01): the sheet used to
 			    be its own `<li>` BETWEEN step 03 and step 04, so the
 			    numbered rail broke at the flow's hinge — the eye

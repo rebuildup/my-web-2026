@@ -414,7 +414,7 @@ function ContactSlip({ channels }: { channels: readonly PublicContactChannel[] }
 							color: 'text.muted',
 						})}
 					>
-						宛先 → 用件 → 書き添え → 確認
+						用件 → 宛先 → 書き添え → 確認
 					</span>
 				</header>
 				{/* Round-24 review (Issue #1266, g02 — fifteenth
@@ -429,21 +429,17 @@ function ContactSlip({ channels }: { channels: readonly PublicContactChannel[] }
 				    (the attach notes keyed by the same ordinals)
 				    → ④ 送る前の確認. The pre-send cautions and the
 				    掲載記録 section stay below the decision. */}
-				{/* Round-25 review (Issue #1266, g02 — sixteenth round):
-				    four identical ruled fields still made 公開範囲・
-				    受付相談・送信前の注意 read as one ledger — the
-				    reader had to assemble 「どこから連絡するか」
-				    「自分の用件を送ってよいか」「送る前に何を確認
-				    するか」 from same-density prose. The slip's
-				    opening is now weighted by WHITESPACE and
-				    HEADING STRENGTH instead of more rules: ① 宛先と
-				    受付範囲 is the protagonist zone — a real heading
-				    over a two-column split that puts the GitHub
-				    link beside the request types it accepts — ②
-				    書き添えるもの stays a quiet ruled field — ③
-				    送る前の確認 keeps its own landmark as the
-				    subordinate fine print, and the 掲載記録 band
-				    stays below on its own ground. */}
+				{/* Round-26 review (Issue #1266, g02 — seventeenth
+				    round): the slip's opening zone now reads in the
+				    decision's own order — ① 用件を照合 (the three
+				    acceptable request types, FIRST column) → ② 宛先
+				    (the channel rows with the GitHub link at route
+				    scale, immediately beside the 用件 it accepts —
+				    「何を連絡できるか → どこへ行くか」 in one
+				    sightline) → ③ 書き添えるもの → ④ 送る前の確認,
+				    which now mounts as ONE grouped caution band so
+				    「公開前に何を確認するか」 is a single object,
+				    not more same-density prose. */}
 				<div className={css({ marginBlockStart: '6' })}>
 					<h2
 						className={css({
@@ -470,27 +466,10 @@ function ContactSlip({ channels }: { channels: readonly PublicContactChannel[] }
 						gap={{ base: '6', lg: '10' }}
 						className={css({ marginBlockStart: '4' })}
 					>
-						<GridItem span={{ base: 12, lg: 7 }}>
-							<ul
-								data-testid="contact-channels"
-								className={cx(
-									listResetClassName,
-									css({
-										margin: '0',
-										display: 'flex',
-										flexDirection: 'column',
-									}),
-								)}
-							>
-								{channels.map((ch, index) => (
-									<SlipRow key={ch.id} channel={ch} primary={index === 0} />
-								))}
-							</ul>
-						</GridItem>
-						{/* 受付範囲 sits BESIDE the route, not a field
-						    below it — 「自分の用件を送ってよいか」 is
-						    answered in the same sightline as the
-						    GitHub link it would be sent to. */}
+						{/* 受付範囲 leads the zone — 「何を連絡できる
+						    か」 is the first question the slip answers,
+						    directly beside the route it would be sent
+						    to. */}
 						<GridItem span={{ base: 12, lg: 5 }}>
 							<p
 								className={css({
@@ -515,6 +494,40 @@ function ContactSlip({ channels }: { channels: readonly PublicContactChannel[] }
 							>
 								{SLIP_PURPOSES.map((purpose) => (
 									<PurposeTag key={purpose.index} index={purpose.index} title={purpose.title} />
+								))}
+							</ul>
+						</GridItem>
+						{/* 宛先 — 「どこへ行くか」 — sits IMMEDIATELY
+						    beside the 用件 column: the GitHub link at
+						    route scale is the slip's one primary
+						    action, and its own mono label names the
+						    column so the two headed fields read as
+						    one composed answer. */}
+						<GridItem span={{ base: 12, lg: 7 }}>
+							<p
+								className={css({
+									...noteMonoSm,
+									margin: '0',
+									letterSpacing: '0.08em',
+									textTransform: 'uppercase',
+								})}
+							>
+								宛先 — DESTINATION / どこへ連絡するか
+							</p>
+							<ul
+								data-testid="contact-channels"
+								className={cx(
+									listResetClassName,
+									css({
+										margin: '0',
+										marginBlockStart: '3',
+										display: 'flex',
+										flexDirection: 'column',
+									}),
+								)}
+							>
+								{channels.map((ch, index) => (
+									<SlipRow key={ch.id} channel={ch} primary={index === 0} />
 								))}
 							</ul>
 						</GridItem>
@@ -678,23 +691,33 @@ function PreSendChecks({ embedded = false }: { embedded?: boolean }) {
 	return (
 		<section
 			aria-labelledby="contact-postcard-heading"
-			className={css({
-				margin: '0',
-				// `embedded` — inside the contact slip the plate's own
-				// field rhythm replaces the standalone beat, so the
-				// hairline stays (it IS the field rule) but the gap
-				// tightens to the slip's field padding.
-				// Round-22 review (Issue #1266, g02): the pre-send
-				// cautions are demoted ONE STEP by whitespace — the
-				// field opens on a deeper `8` beat so the checks read
-				// as the slip's fine print, not a continuation of the
-				// route fields at the same rhythm.
-				marginBlockStart: embedded ? '0' : '6',
-				paddingBlockStart: embedded ? '8' : '6',
-				borderBlockStartWidth: '1px',
-				borderBlockStartStyle: 'solid',
-				borderBlockStartColor: 'border.subtle',
-			})}
+			className={cx(
+				css({
+					margin: '0',
+					// `embedded` — inside the contact slip the cautions
+					// mount as ONE grouped band (round-26, g02): a
+					// `note.stock` offcut with its own hairline and
+					// breathing room, so 「公開前に何を確認するか」
+					// reads as a single object set apart by ground —
+					// not one more same-density ruled field.
+					marginBlockStart: embedded ? '5' : '6',
+				}),
+				embedded
+					? css({
+							padding: '5',
+							backgroundColor: 'note.stock',
+							borderWidth: '1px',
+							borderStyle: 'solid',
+							borderColor: 'border.subtle',
+							borderRadius: 'sm',
+						})
+					: css({
+							paddingBlockStart: '6',
+							borderBlockStartWidth: '1px',
+							borderBlockStartStyle: 'solid',
+							borderBlockStartColor: 'border.subtle',
+						}),
+			)}
 		>
 			<h2
 				id="contact-postcard-heading"

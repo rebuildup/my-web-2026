@@ -191,7 +191,23 @@ export function LinksPage({ groups }: LinksPageProps) {
 									<DirectoryGroup key={group.id} group={group} index={index} />
 								))}
 							</GridItem>
-							<GridItem span={{ base: 12, lg: 4 }}>
+							{/* Round-26 review (Issue #1266, g03): the
+							    rail is bound to the body as ONE sheet —
+							    a full-height hairline spine runs beside
+							    the directory groups (the GridItem's own
+							    edge rule + inset), so the sticky index
+							    never visually detaches in the lower
+							    stretch where 開発 and ゲーム・その他
+							    continue the ledger. */}
+							<GridItem
+								span={{ base: 12, lg: 4 }}
+								className={css({
+									borderInlineStartWidth: { lg: '1px' },
+									borderInlineStartStyle: { lg: 'solid' },
+									borderInlineStartColor: { lg: 'border.subtle' },
+									paddingInlineStart: { lg: '6' },
+								})}
+							>
 								<div
 									className={css({
 										position: 'sticky',
@@ -558,9 +574,11 @@ interface DirectoryTreatment {
 	/**
 	 * Round-25 review (Issue #1266, g03): the row LAYOUT — `1`
 	 * keeps the ruled ledger rows every group shares; `2` mounts
-	 * the rows as a two-column card index (lg and up), the
-	 * scannable list form a nine-entry account shelf needs so it
-	 * stops reading as nine repetitions of the same row.
+	 * the rows as a two-column card index (lg and up). Round-26
+	 * (g03) retired the `2` treatment: the card index broke the
+	 * name/destination column alignment the directory depends on,
+	 * so every shipped group is `1` — the option stays for a
+	 * future group whose rows genuinely want it.
 	 */
 	readonly columns: 1 | 2;
 }
@@ -574,35 +592,45 @@ const DIRECTORY_TREATMENT: Readonly<Record<string, DirectoryTreatment>> = {
 		plate: 'ledger',
 		inset: '0',
 		ground: 'note.paper',
-		// Round-25 (g03): nine accounts stop being nine identical
-		// ruled rows — the shelf mounts as a two-column index of
-		// compact cards, the list form a directory of handles
-		// wants.
-		columns: 2,
+		// Round-26 (g03): the nine-entry shelf returns to the shared
+		// ruled ledger — the two-column card index broke the column
+		// alignment the directory depends on; density stays via
+		// `rowPadding`, not a second layout grammar.
+		columns: 1,
 	},
 	development: {
 		note: '開発 — 技術記事・プロフィール・競技の公開記録',
 		rowPadding: '3',
 		nameSize: 'md',
 		gap: '28',
-		plate: 'stock',
-		inset: '3',
-		ground: 'note.stock',
+		// Round-26 (g03): ONE sheet, not four mounted objects —
+		// every external group rides the open ledger on the page
+		// ground so the sticky rail and the body read as a single
+		// index volume; the groups differ by note, density,
+		// whitespace threshold and sticky tab, not by ground.
+		plate: 'ledger',
+		inset: '0',
+		ground: 'note.paper',
 		columns: 1,
 	},
 	games: {
 		note: 'ゲーム・その他 — ゲーム内の公開プロフィール',
 		rowPadding: '4',
-		nameSize: 'lg',
+		// Round-26 (g03): the service-name size unifies to `md` so
+		// link names and destinations share ONE column position
+		// across every list on the page.
+		nameSize: 'md',
 		// Round-25 (g03): the development shelf's last row and the
 		// games heading used to sit close enough that the boundary
 		// was only a heading — the break now opens on the deepest
 		// beat on the page so 「次の棚へ移った」 reads from
 		// whitespace while scrolling, not from the heading alone.
+		// Round-26 keeps it — the dev→games break is the directory's
+		// one deliberate threshold.
 		gap: '48',
-		plate: 'plate',
-		inset: '5',
-		ground: 'bg.surface',
+		plate: 'ledger',
+		inset: '0',
+		ground: 'note.paper',
 		columns: 1,
 	},
 };

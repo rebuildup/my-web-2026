@@ -595,3 +595,23 @@ round-31 批評（15:49–15:52 JST、J の light g01–g05 のみ）。**J 5/5 
 - **収束状態**: J `3bf87830`（fix `c14addb9` + archive）、K `46b8b861`（r28 で全 PASS）、L `c8db25c7`（§13.27 で全 PASS）— **3案すべてが現行 sheet set で PASS**。design-quality loop は収束。
 - 証跡: design-round-31 archive・push（J `3bf87830`）。audit-r31 全緑（baseline iframe のみ、J `36564d86`）。
 - 残件: 採択判断は owner。最終証跡の集約（progress.md / evidence.md の round-31 反映）と Issue #1266 最終更新が残る。`mono.ink.disabled` の inverse plate 転用は code comment に記録済み（semantic stretch の可能性を reviewer が指摘する場合の検討材料）。
+
+### 13.38 最終証跡の集約と owner 提示準備（2026-12-04 夕方）
+
+§13.37 の残件を処理した。
+
+- **owner 閲覧可能な最終シートの commit**: design-quality ループで PASS した
+  full-page 5シートを各案の最終ラウンドディレクトリ `sheets/` に commit
+  （J `e71e74b7`+docs → head `fa125104`、K `cef52d25`+docs → head
+  `db71557b`、L `1b77130c`+docs → head `b1c3e70f`。全て origin push 済み）。
+  これにより「ローカル .tmp のみ不可」（§6）に対し、判定根拠となった
+  画像そのものが GitHub 上で閲覧可能になった。
+- **各案 progress.md / evidence.md の最終状態反映**: design-round 履歴の
+  集約・最終 head・機械検査状態・初代 batch との区別（§12.1）を記録。
+- **比較資料の更新**: `docs/visual/proposals-v2-comparison-2026.md` を
+  最終 head・AC-01〜09 対応表・未実施項目（mobile/dark 最終 full-page、
+  動的ルート全 slug 目視、全 route RM 動画）へ更新（`dd68de24`）。
+- **Issue #1266 への最終報告**: head・証跡リンク・未実施項目を
+  コメントとして投稿。
+- Goal の終了条件「3案すべてを比較選択できる状態での提示」は
+  上記により充足。採択・統合・公開は owner の別判断。

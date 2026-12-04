@@ -4,36 +4,54 @@
   svg{display:block;}
   .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
   .serif{font-family:Georgia,"Hiragino Mincho ProN","Yu Mincho",serif;}
-  #card{transition:transform 1.4s cubic-bezier(.2,.7,.2,1),opacity 1s ease;}
-  #tape{transition:transform 1.2s ease .5s,opacity 1s ease .5s;}
-  #stamp{transition:opacity .8s ease 1s;}
-  body.phase2 #card{transform:translateY(-60px) rotate(-1.5deg);}
-  body.phase2 #tape{transform:translateX(140px) rotate(18deg);opacity:0;}
-  body.phase2 #stamp{opacity:1;}
+  #card{transition:transform 1.1s cubic-bezier(.2,.7,.2,1) .9s;}
+  #cardShadow{transition:opacity .9s ease .9s, transform .9s ease .9s;}
+  #tapeL{transition:transform 1.3s cubic-bezier(.5,0,.7,.4) .2s, opacity .9s ease 1.3s;transform-origin:100% 0%;}
+  #tapeR{transition:transform 1.3s cubic-bezier(.5,0,.7,.4) .55s, opacity .9s ease 1.6s;transform-origin:0% 0%;}
+  #stamp{transition:opacity .25s ease 2.9s, transform .28s cubic-bezier(.3,1.6,.5,1) 2.9s;transform-origin:center;transform-box:fill-box;}
+  body.phase1 #tapeL{transform:translate(-30px,-46px) rotate(-24deg);opacity:0;}
+  body.phase1 #tapeR{transform:translate(30px,-40px) rotate(20deg);opacity:0;}
+  body.phase2 #card{transform:translateY(-16px);}
+  body.phase2 #cardShadow{opacity:.25;transform:translateY(-10px) scaleX(.96);}
+  body.phase3 #card{transform:translateY(0);}
+  body.phase3 #cardShadow{opacity:.55;transform:translateY(0) scaleX(1);}
+  body.phase3 #stamp{opacity:1;transform:scale(1);}
 </style></head><body>
 <svg width="1600" height="900" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg">
   <rect width="1600" height="900" fill="#e8e0cd"/>
   <line x1="150" y1="0" x2="150" y2="900" stroke="#c96a5a" stroke-width="2" opacity=".6"/>
-  <text class="mono" x="60" y="50" font-size="16" fill="#8a4b12">MOTION STUDY — specimen card: tape peel → stamp</text>
-  <g id="card" transform="translate(560,140)">
+  <text class="mono" x="60" y="50" font-size="16" fill="#8a4b12">MOTION STUDY — specimen card: peel → settle → stamp</text>
+  <!-- desk shadow under card -->
+  <ellipse id="cardShadow" cx="840" cy="742" rx="330" ry="26" fill="#3d2f22" opacity=".55"/>
+  <g id="card" transform="translate(560,150)">
     <rect x="-10" y="-10" width="560" height="560" fill="#fffdf4" stroke="#a89a78" stroke-width="2"/>
-    <image href="assets/fv-index.png" x="0" y="0" width="540" height="380" preserveAspectRatio="xMidYMin slice"/>
+    <svg x="0" y="0" width="540" height="380" viewBox="0 80 1440 660" preserveAspectRatio="xMidYMid slice">
+      <image href="assets/fv-index.png" x="0" y="0" width="1440" height="900"/>
+    </svg>
     <rect x="-10" y="380" width="560" height="170" fill="#fffdf4"/>
     <text class="mono" x="10" y="420" font-size="18" fill="#8a4b12">PLATE I — index</text>
-    <text class="serif" x="10" y="460" font-size="26" font-weight="700" fill="#1c1a14">採集帖 — field overview</text>
-    <text class="mono" x="10" y="500" font-size="14" fill="#5d5546">pressed 2026-12 · condition: excellent</text>
-    <g id="tape">
+    <text class="serif" x="10" y="462" font-size="28" font-weight="700" fill="#1c1a14">採集帖 — field overview</text>
+    <text class="mono" x="10" y="502" font-size="14" fill="#5d5546">pressed 2026-12 · condition: excellent</text>
+    <rect x="10" y="540" width="200" height="1" fill="#c9bfa4"/>
+    <text class="mono" x="10" y="566" font-size="12" fill="#8a4b12">observation — the hero headline is the cover</text>
+    <g id="tapeL">
       <rect x="-30" y="-30" width="140" height="40" rx="4" fill="#e8d9a8" opacity=".9" transform="rotate(-8 -30 -30)"/>
-      <rect x="430" y="-30" width="140" height="40" rx="4" fill="#e8d9a8" opacity=".9" transform="rotate(7 570 -30)"/>
+      <rect x="-30" y="-30" width="140" height="40" rx="4" fill="#dcc98f" opacity=".5" transform="rotate(-8 -30 -30) translate(6 8)"/>
     </g>
-    <g id="stamp" opacity="0">
+    <g id="tapeR">
+      <rect x="430" y="-30" width="140" height="40" rx="4" fill="#e8d9a8" opacity=".9" transform="rotate(7 570 -30)"/>
+      <rect x="430" y="-30" width="140" height="40" rx="4" fill="#dcc98f" opacity=".5" transform="rotate(7 570 -30) translate(-6 8)"/>
+    </g>
+    <g id="stamp" opacity="0" transform="scale(1.4)">
       <rect x="360" y="440" width="150" height="60" rx="6" fill="none" stroke="#c96a5a" stroke-width="4"/>
       <text class="mono" x="385" y="478" font-size="20" fill="#c96a5a">FILED</text>
     </g>
   </g>
 </svg>
 <script>
-  setTimeout(()=>document.body.classList.add('phase2'),1200);
-  setTimeout(()=>document.body.classList.remove('phase2'),5200);
+  setTimeout(()=>document.body.classList.add('phase1'),900);
+  setTimeout(()=>document.body.classList.add('phase2'),2200);
+  setTimeout(()=>document.body.classList.remove('phase2'),3400);
+  setTimeout(()=>document.body.classList.add('phase3'),3800);
 </script>
 </body></html>

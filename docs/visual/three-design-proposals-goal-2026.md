@@ -457,3 +457,12 @@ round-18 批評（08:10–08:15 JST、J/K の 10 シート）。**J 3/5 PASS（g
 - **K**: 残 FIX 3 — commission（受付停止カード保持・下段を「何を頼めるか/見積もりまでに何を用意するか」の拾い読み構成・開発/映像に代表成果物各1・見積もりを工程の節目に）、contact（10回目: GitHub リンク=最初の行動、そのすぐそばに用途+添付情報、掲載の記録は独立下段 — r18 の checklist rail でも不足、抜本的単純化を要求）、links（索引+一覧を一つの索引に統合・重複する「リンク一覧」導入を省き右索引を欄外ナビ化）。
 - 証跡: design-round-18 archive・push（J `a0c80ccc` / K `9c3d5345`）。audit-r18 全緑（baseline iframe のみ）。
 - round-19 修正 subagent 2件起動（J=2ページ+detail polish、K=3ページ）。
+
+### 13.23 design-quality round 19 結果・round-20 修正（2026-12-04 09:05 JST）
+
+round-19 批評（08:52–08:57 JST、J/K の 10 シート）。**J 2/5 PASS（g03/g04 — now が PASS 回復）、K 3/5 PASS（g01/g04/g05 — commission/contact 系が改善）**。
+
+- **J**: 残 FIX 3 — about（THIN: 冒頭の人物像を中盤以降に持続させる — 技術欄が視線を止める、代表作+制作姿勢を一段大きい主場面に・技術は従属化）、dotfiles（THIN: pc-setup vs dotfiles の役割分担を一つの主図に集約 — 現状は説明文頼み）、stack（THIN 6回目: 要求が「冒頭の二つの流れ（request delivery / change ship）を各章の構図に引き継ぐ — runtime=分岐、storage=保存→配信、quality-gate=検証→配信、技術説明は図の近く、版/出典は章末」へ収束）。
+- **K**: 残 FIX 2 — contact（11回目: 「送る先」と「送る条件」を冒頭の一構図に — r19 の左右 slip でも送る前確認が離れている、掲載記録は後段参照欄）、links（3回目: 最初の行き先を見出し近くに・4群を配置/余白のまとまりで空間的に区別）。+ dotfiles DEFECT（手描き囲み罫が本文/ボタンに重なり）と index ADEQUATE polish。
+- 証跡: design-round-19 archive・push（J `c49979ed` / K `bbbc39d9`）。audit-r19 全緑（baseline iframe のみ）。
+- round-20 修正 subagent 2件起動（J=3ページ+opportunistic、K=3ページ+defect）。

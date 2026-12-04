@@ -645,3 +645,67 @@ reduced-motion first-view を解消した。
 追加 commit。最終 head: J `e768bbcd` / K `0a22eedf` / L `b85a75d7`
 （全て push 済み）。これで firstview/full × desktop/mobile ×
 light/dark の全状態が sheet 経由で GitHub 上から閲覧可能。
+
+## 14. 第3次差し戻しと制作工程の改訂（2026-12-04, owner 指示）
+
+### 14.1 差し戻し内容
+
+- J/K/L の証跡（全ルート実装・監査・全状態キャプチャ・PASS 記録）は
+  **保持するが未受入**。§13.37/§13.40 の「3案収束」記録はレビューループの
+  収束であり、owner のデザイン受入ではなかった — この区別を明記する。
+- 差し戻しの本質: Web 実装（route composition・semantic hooks・
+  コンポーネント実装）を先に作り、批評で欠陥を潰す工程では、
+  テキスト主体の画面に語彙を被せる結果に留まる。**グラフィック・
+  キャラクター・空間・モーションの制作が Web 実装に先行していない**。
+- 対応: 追加監査・追加キャプチャ・検証ラウンドの増量で代替しない。
+  制作工程そのものを改訂する。
+
+### 14.2 改訂後の制作工程（art-first）
+
+各案について、Web 実装の変更に先立ち、以下の **art pack** を制作する:
+
+1. **Key visual / art direction board** — その案の世界観を一枚の
+   画として成立させるキーグラフィック。実装コードではなく
+   グラフィック制作物（SVG/ラスター合成・タイポグラフィ・色面・
+   質感）として作り、ページの第一印象の到達点を先に固定する。
+2. **Character sheet** — SiteMark/Melty のポーズ・表情・状態の
+   系列。各案の体験の中での役割（光源/調査員/作業場の常駐者等）に
+   沿った演技設計を、実装前に絵として確定する。
+3. **Spatial study** — 主要ページ（index/portfolio/detail/about
+   等）の空間構成を、実装ではなく設計図・模型として制作。
+   グラフィック・素材・視線誘導・前中後景の関係を絵で決める。
+4. **Motion study** — スクロール/ホバー/遷移の時間的演出を、
+   実装前にモーションラフ（フレーム連続または短いループ動画）
+   として制作し、動きの意図を絵と時間で確認する。
+
+工程: art pack 制作 → 視覚入力可能な批評（codex exec 等、§7 の
+制約内）で「デザイン作品としての完成度」を評価 → 欠陥は art pack
+レベルで修正 → **art pack が採用検討可能な品質に達してから**
+Web 実装へ反映する。art pack を通過しない案の実装差分は行わない。
+
+- スキル: aude-skills は最新正式版 **v0.15.3**（2026-12-03 release、
+  lock は v0.14.1 — 差分は resource-efficiency skill 追加・debug
+  execution 方針・Markdown 参照標準化であり設計工程への影響なし。
+  記録のみ、強制 update はしない）。design-skills **v0.7.1** が
+  最新正式版で適用済み。
+- 証跡保持: J/K/L の現行実装・監査・キャプチャ・PASS 記録は
+  `1266-proposal-{j,k,l}` の現行 head に保持し、art-first 工程の
+  結果は同 branch 上の `docs/visual/proposals/<name>/art/` 以下に
+  記録する。既存 head を reset しない。
+- Proof は既存 AC-01〜AC-09 のまま変更しない。art pack は AC-03
+  （素材・キャラクターの意図）と AC-08（比較資料・独立評価）の
+  一部を先行して満たすものであり、AC の追加・緩和は行わない。
+- 既存の検証資産（capture/audit/interaction パイプライン）は
+  art pack のレンダリング・記録に再利用する。監査の追加を
+  art pack の代替にしない。
+
+### 14.3 art pack の受入条件（暫定・初回適用後に見直し可）
+
+- 各案につき key visual 1枚以上、character sheet 1式、spatial study
+  主要3面以上、motion study 主要経路1本以上を Git に commit し、
+  原寸で閲覧可能であること。
+- codex exec（または同等の視覚入力可能な批評）による評価を
+  art pack 単位で実施し、verdict と対応を `art/` 以下に記録する。
+- 「テキスト主体の画面へのテーマ装飾」ではなく、各ページの目的から
+  導かれたグラフィック・素材・空間・動きであること（§12.1 と同じ
+  基準を art 段階に前倒し適用）。

@@ -16,6 +16,9 @@
     <linearGradient id="tapeLM" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#e8d9a8" stop-opacity=".85"/><stop offset="1" stop-color="#dcc98f" stop-opacity=".7"/>
     </linearGradient>
+    <radialGradient id="softShM" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#04050a" stop-opacity=".6"/><stop offset=".6" stop-color="#04050a" stop-opacity=".25"/><stop offset="1" stop-color="#04050a" stop-opacity="0"/>
+    </radialGradient>
   </defs>
   <rect width="390" height="1200" fill="#14100b"/>
   <rect width="390" height="1200" fill="url(#lampM)"/>
@@ -28,7 +31,7 @@
   <!-- artifact A-01: index (hero) -->
   <g transform="translate(20,210) rotate(-1.5)">
     <rect x="-6" y="-6" width="350" height="330" fill="#f2ead8" stroke="#8a7a58"/>
-    <svg x="0" y="0" width="338" height="212" viewBox="0 146 390 226" preserveAspectRatio="xMidYMid slice">
+    <svg x="0" y="0" width="338" height="212" viewBox="0 142 390 212" preserveAspectRatio="xMidYMid slice">
       <image href="assets/screen-mobile.png" x="0" y="0" width="390" height="844"/>
     </svg>
     <rect x="-6" y="212" width="350" height="112" fill="#f2ead8"/>
@@ -38,11 +41,11 @@
     <circle cx="330" cy="8" r="8" fill="#c96a5a"/>
     <rect x="90" y="-26" width="140" height="32" rx="3" fill="url(#tapeLM)" transform="rotate(-5 160 -26)" opacity=".9"/>
   </g>
-  <g fill="#04050a" opacity=".3"><rect x="24" y="826" width="350" height="240" rx="4"/></g>
+  <ellipse cx="195" cy="880" rx="180" ry="16" fill="url(#softShM)" opacity=".5"/>
   <!-- A-02 about -->
   <g transform="translate(20,580) rotate(1.2)">
     <rect x="-6" y="-6" width="350" height="240" fill="#f2ead8" stroke="#8a7a58"/>
-    <image href="assets/fv-about.png" x="0" y="0" width="338" height="180" preserveAspectRatio="xMidYMin slice"/>
+    <svg x="0" y="0" width="338" height="180" viewBox="300 120 800 560" preserveAspectRatio="xMidYMid slice"><image href="assets/fv-about.png" width="1440" height="900"/></svg>
     <rect x="-6" y="180" width="350" height="54" fill="#f2ead8"/>
     <text class="mono" x="0" y="206" font-size="12" fill="#5d4a28">A-02 — about</text>
     <text class="sans" x="0" y="228" font-size="12" fill="#7a6a4a">the maker</text>
@@ -50,11 +53,11 @@
     <circle cx="330" cy="8" r="8" fill="#c96a5a"/>
     <rect x="100" y="-26" width="130" height="32" rx="3" fill="url(#tapeLM)" transform="rotate(6 165 -26)" opacity=".9"/>
   </g>
-  <g fill="#04050a" opacity=".3"><rect x="26" y="1092" width="350" height="220" rx="4"/></g>
+  <ellipse cx="195" cy="1090" rx="180" ry="16" fill="url(#softShM)" opacity=".5"/>
   <!-- A-03 tools -->
   <g transform="translate(20,860) rotate(-1)">
     <rect x="-6" y="-6" width="350" height="220" fill="#f2ead8" stroke="#8a7a58"/>
-    <image href="assets/fv-tools.png" x="0" y="0" width="338" height="160" preserveAspectRatio="xMidYMin slice"/>
+    <svg x="0" y="0" width="338" height="160" viewBox="280 100 820 540" preserveAspectRatio="xMidYMid slice"><image href="assets/fv-tools.png" width="1440" height="900"/></svg>
     <rect x="-6" y="160" width="350" height="54" fill="#f2ead8"/>
     <text class="mono" x="0" y="186" font-size="12" fill="#5d4a28">A-03 — tools</text>
     <text class="sans" x="0" y="208" font-size="12" fill="#7a6a4a">kit</text>
@@ -63,7 +66,7 @@
     <rect x="90" y="-26" width="130" height="32" rx="3" fill="url(#tapeLM)" transform="rotate(-7 155 -26)" opacity=".9"/>
   </g>
   <!-- Melty on front edge -->
-  <g transform="translate(308,1032) scale(.34)">
+  <g transform="translate(352,1045) scale(.26)">
     <ellipse cx="0" cy="170" rx="120" ry="20" fill="#04050a" opacity=".5"/>
     <ellipse cx="0" cy="60" rx="105" ry="120" fill="#3d4c7a"/>
     <ellipse cx="0" cy="0" rx="72" ry="76" fill="#3d4c7a"/>

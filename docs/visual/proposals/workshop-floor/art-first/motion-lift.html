@@ -4,10 +4,10 @@
   svg{display:block;}
   .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
   .sans{font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;}
-  #piece{transition:transform 1.5s cubic-bezier(.2,.7,.2,1);}
+  #piece{transition:transform 1.5s cubic-bezier(.2,.7,.2,1);transform-origin:50% 0;transform-box:fill-box;}
   #shadow{transition:opacity 1.2s ease;}
-  body.phase2 #piece{transform:translateY(-46px) rotate(-1deg);}
-  body.phase2 #shadow{opacity:.4;}
+  body.phase2 #piece{transform:rotate(-4deg) translateY(-8px);}
+  body.phase2 #shadow{opacity:.3;}
 </style></head><body>
 <svg width="1600" height="900" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg">
   <defs>
@@ -20,21 +20,25 @@
     <linearGradient id="tapeM2" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#e8d9a8" stop-opacity=".85"/><stop offset="1" stop-color="#dcc98f" stop-opacity=".7"/>
     </linearGradient>
+    <radialGradient id="softSh" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#04050a" stop-opacity=".55"/><stop offset=".65" stop-color="#04050a" stop-opacity=".28"/><stop offset="1" stop-color="#04050a" stop-opacity="0"/>
+    </radialGradient>
   </defs>
   <rect width="1600" height="900" fill="#14100b"/>
   <rect width="1600" height="900" fill="url(#lampM2)"/>
   <rect x="0" y="100" width="1600" height="800" fill="url(#benchM2)"/>
   <text class="mono" x="60" y="60" font-size="16" fill="#ffb85e">MOTION — artifact lift on hover (parallax camera)</text>
-  <ellipse id="shadow" cx="800" cy="640" rx="360" ry="26" fill="#04050a" opacity=".55"/>
+  <ellipse id="shadow" cx="850" cy="648" rx="330" ry="20" fill="url(#softSh)" opacity=".55"/>
   <g id="piece" transform="translate(540,180)">
     <rect x="-10" y="-10" width="620" height="440" fill="#f2ead8" stroke="#8a7a58" stroke-width="2"/>
-    <image href="assets/fv-index.png" x="0" y="0" width="600" height="340" preserveAspectRatio="xMidYMin slice"/>
+    <svg x="0" y="0" width="600" height="340" viewBox="80 60 1280 640" preserveAspectRatio="xMidYMid slice"><image href="assets/fv-index.png" width="1440" height="900"/></svg>
     <rect x="-10" y="340" width="620" height="90" fill="#f2ead8"/>
     <text class="mono" x="10" y="380" font-size="16" fill="#5d4a28">A-01 — index / NOW ASSEMBLY</text>
     <text class="sans" x="10" y="408" font-size="14" fill="#3a352a">hover lifts the pinned sheet</text>
     <rect x="230" y="-34" width="150" height="36" rx="3" fill="url(#tapeM2)" transform="rotate(-5 305 -34)" opacity=".9"/>
     <circle cx="8" cy="8" r="9" fill="#c96a5a"/><circle cx="612" cy="8" r="9" fill="#c96a5a"/>
   </g>
+  <text class="mono" x="540" y="700" font-size="15" fill="#c9b89a">A-01 — index · hover lifts the pinned sheet · top tape is the hinge</text>
 </svg>
 <script>
   setTimeout(()=>document.body.classList.add('phase2'),1300);

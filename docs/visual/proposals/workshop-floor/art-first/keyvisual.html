@@ -19,6 +19,9 @@
     <radialGradient id="lampPool" cx=".5" cy=".5" r=".5">
       <stop offset="0" stop-color="#ffcf8f" stop-opacity=".16"/><stop offset=".7" stop-color="#ffcf8f" stop-opacity=".05"/><stop offset="1" stop-color="#ffcf8f" stop-opacity="0"/>
     </radialGradient>
+    <radialGradient id="lampPoolA1" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffcf8f" stop-opacity=".22"/><stop offset=".7" stop-color="#ffcf8f" stop-opacity=".07"/><stop offset="1" stop-color="#ffcf8f" stop-opacity="0"/>
+    </radialGradient>
     <pattern id="grain" width="120" height="8" patternUnits="userSpaceOnUse">
       <path d="M0 4 q 30 -3 60 0 t 60 0" stroke="#1c150e" stroke-width="1.5" fill="none" opacity=".5"/>
     </pattern>
@@ -31,15 +34,16 @@
   <line x1="0" y1="120" x2="1600" y2="60" stroke="#4a3b28" stroke-width="3"/>
   <!-- lamp pool -->
   <ellipse cx="800" cy="480" rx="620" ry="330" fill="url(#lampPool)"/>
+  <ellipse cx="430" cy="580" rx="380" ry="240" fill="url(#lampPoolA1)"/>
   <!-- title block on bench -->
   <text class="mono" x="80" y="180" font-size="18" fill="#ffb85e" letter-spacing="4">WORKSHOP FLOOR — WORK ORDER</text>
   <text class="sans" x="80" y="280" font-size="96" font-weight="800" fill="#f2ead8">作業台</text>
   <text class="mono" x="84" y="330" font-size="20" fill="#ffcf8f">WO-2026-001 · bench 03 · pinned artifacts</text>
   <!-- card contact shadows on the bench -->
   <g fill="#04050a">
-    <rect x="150" y="420" width="604" height="360" rx="6" opacity=".28"/>
-    <rect x="852" y="436" width="324" height="336" rx="6" opacity=".24"/>
-    <rect x="1264" y="446" width="264" height="316" rx="6" opacity=".24"/>
+    <rect x="158" y="428" width="604" height="360" rx="6" opacity=".28"/>
+    <rect x="860" y="444" width="324" height="336" rx="6" opacity=".24"/>
+    <rect x="1272" y="454" width="264" height="316" rx="6" opacity=".24"/>
   </g>
   <!-- pinned artifact: index capture -->
   <g transform="translate(120,380) rotate(-2)">
@@ -65,7 +69,7 @@
   <!-- pinned artifact: tools -->
   <g transform="translate(1240,410) rotate(-1.5)">
     <rect x="-8" y="-8" width="280" height="360" fill="#f2ead8" stroke="#8a7a58"/>
-    <svg x="0" y="0" width="264" height="320" viewBox="110 40 350 380" preserveAspectRatio="xMidYMid slice">
+    <svg x="0" y="0" width="264" height="320" viewBox="60 50 380 330" preserveAspectRatio="xMidYMid slice">
       <image href="assets/fv-tools.png" x="0" y="0" width="1440" height="900"/>
     </svg>
     <rect x="-8" y="280" width="280" height="72" fill="#f2ead8"/>

@@ -1,6 +1,6 @@
 {
   "proposal": "k-field-notes",
-  "capturedAt": "2026-12-02T14:21:58.784Z",
+  "capturedAt": "2026-12-04T11:01:41.686Z",
   "files": [
     {
       "route": "index",
@@ -31,7 +31,8 @@
       "path": "/portfolio",
       "viewport": "desktop",
       "scheme": "light",
-      "error": "TimeoutError: page.goto: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:3022/portfolio\", waiting until \"load\"\u001b[22m\n"
+      "status": 200,
+      "firstview": "portfolio--desktop-light-rm-firstview.png"
     },
     {
       "route": "portfolio-my-web-2026",

@@ -39,19 +39,19 @@ export interface DotfilesIntroductionPageProps {
  * pushed further: the FIRST view must let the reader compare the
  * two repositories' responsibility ranges at a glance. The figure
  * is therefore ONE comparison diagram — two owner-labelled branches
- * side by side — and the dotfiles branch carries the repository's
- * REAL top-level listing (the allowlisted `layout` structure from
- * the committed snapshot) drawn as a directory tree, so the tree
- * the reader meets mid-page is already part of the map instead of
- * a second, disconnected panel. Every label restates a fact the
- * upstream README already owns; nothing here invents a
- * responsibility.
+ * side by side across an explicit boundary seam — and round-22 (g02)
+ * strips every label inside the figure to SHORT forms only: the
+ * round-21 tree-plus-prose branches wrapped Japanese a few characters
+ * per line inside the thin columns and the relation could not be
+ * grasped at a glance. The directory tree returns to the README
+ * excerpt's own layout section, and the mid-page Boundary section
+ * re-draws the SAME left/right relation with one representative
+ * example mapped per side, so the figure the reader caught in the
+ * hero is the map the boundary chapter verifies. Every label
+ * restates a fact the upstream README already owns; nothing here
+ * invents a responsibility.
  */
-function BoundaryMap({
-	treeEntries,
-}: {
-	readonly treeEntries: readonly string[];
-}) {
+function BoundaryMap() {
 	return (
 		<figure
 			aria-label="dotfiles and pc-setup responsibility map"
@@ -86,8 +86,8 @@ function BoundaryMap({
 				<BoundaryBranch
 					name="pc-setup"
 					owner="rebuildup/pc-setup"
-					caption="マシンのセットアップを担う — OS・パッケージ"
-					items={['OS の初期化', 'パッケージの導入', 'dotfiles clone 前の bootstrap']}
+					caption="OS とパッケージ"
+					items={['OS 初期化', 'パッケージ導入', 'clone 前 bootstrap']}
 				/>
 				<div
 					aria-hidden="true"
@@ -123,14 +123,9 @@ function BoundaryMap({
 				<BoundaryBranch
 					name="dotfiles"
 					owner="rebuildup/dotfiles"
-					caption="ユーザー設定を担う — このリポジトリ"
+					caption="ユーザー設定"
 					emphasis
-					items={[
-						'home/ を $HOME にリンク',
-						'agent 共通設定を submodule commit で固定',
-						'Infisical 経由の実行時 secret 注入',
-					]}
-					treeEntries={treeEntries}
+					items={['home/ → $HOME', 'agent 設定の固定', 'secrets 注入']}
 				/>
 			</div>
 		</figure>
@@ -142,15 +137,12 @@ function BoundaryBranch({
 	owner,
 	caption,
 	items,
-	treeEntries = [],
 	emphasis = false,
 }: {
 	readonly name: string;
 	readonly owner: string;
 	readonly caption: string;
 	readonly items: readonly string[];
-	/** The snapshot's allowlisted top-level listing, drawn as the branch's tree. */
-	readonly treeEntries?: readonly string[];
 	readonly emphasis?: boolean;
 }) {
 	return (
@@ -201,59 +193,32 @@ function BoundaryBranch({
 			>
 				{caption}
 			</p>
-			{treeEntries.length > 0 ? (
-				// The directory tree IS part of the figure (round-21,
-				// g02): the same allowlisted `layout` entries the
-				// mid-page verification shelf used to redraw now
-				// live inside the comparison map, so the split and
-				// the tree are read as one document.
-				<pre
-					className={css({
+			<ul
+				className={cx(
+					listResetClassName,
+					css({
 						margin: '0',
-						marginBlockStart: '4',
-						fontFamily: 'mono',
-						fontSize: 'xs',
-						lineHeight: '1.9',
-						color: 'text.default',
-						whiteSpace: 'pre-wrap',
-						overflowWrap: 'anywhere',
-					})}
-				>
-					{[
-						'dotfiles/',
-						...treeEntries.map(
-							(entry, index) => `${index === treeEntries.length - 1 ? '└─' : '├─'} ${entry}`,
-						),
-					].join('\n')}
-				</pre>
-			) : (
-				<ul
-					className={cx(
-						listResetClassName,
-						css({
-							margin: '0',
-							marginBlockStart: '3',
-							display: 'flex',
-							flexDirection: 'column',
-							gap: '2',
-						}),
-					)}
-				>
-					{items.map((item) => (
-						<li
-							key={item}
-							className={css({
-								fontFamily: 'mono',
-								fontSize: 'xs',
-								lineHeight: '1.7',
-								color: 'text.muted',
-							})}
-						>
-							{item}
-						</li>
-					))}
-				</ul>
-			)}
+						marginBlockStart: '3',
+						display: 'flex',
+						flexDirection: 'column',
+						gap: '2',
+					}),
+				)}
+			>
+				{items.map((item) => (
+					<li
+						key={item}
+						className={css({
+							fontFamily: 'mono',
+							fontSize: 'xs',
+							lineHeight: '1.7',
+							color: 'text.muted',
+						})}
+					>
+						{item}
+					</li>
+				))}
+			</ul>
 		</div>
 	);
 }
@@ -346,11 +311,6 @@ function commitUrl(source: ProjectSourceProvenance): string {
  */
 export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps) {
 	const { snapshot, freshness } = view;
-	// Issue #1266 round-21 (g02) — the allowlisted `layout` entries
-	// feed the hero figure's directory tree; without a snapshot the
-	// map falls back to its authored responsibility items.
-	const treeEntries =
-		snapshot?.introduction.sections.find((section) => section.id === 'layout')?.structure ?? [];
 	return (
 		<>
 			<SkipLink />
@@ -363,17 +323,13 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 						timecodeSeed={89}
 						className={css({ marginBlockStart: '4' })}
 					/>
-					{/* Issue #1341 — evidence-split hero: the page's
-					    protagonist sits in the entry's right column.
-					    Issue #1266 round-7 (g02) replaced the repo
-					    listing with the BoundaryMap, and round-21
-					    (g02) widened the split to 6/6 so the map's
-					    two owner-labelled branches — the dotfiles
-					    branch carrying the real directory tree —
-					    compare the responsibility ranges at a
-					    glance in the first view. When the snapshot
-					    has no layout entries the tree falls back to
-					    the authored responsibility items. */}
+					{/* Issue #1266 round-22 (g02) — the comparison
+					    gets the wider column (5/7): the two branches
+					    and the boundary seam between them are the
+					    page's lead figure, and short labels only
+					    keep the relation readable at a glance. The
+					    directory tree lives again in the README
+					    excerpt's layout section. */}
 					<Grid
 						template="12"
 						gap="10"
@@ -385,7 +341,7 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 						columnGap={{ base: '4', lg: '10' }}
 						className={css({ marginBlockStart: '2', alignItems: 'start' })}
 					>
-						<GridItem span={{ base: 12, lg: 6 }}>
+						<GridItem span={{ base: 12, lg: 5 }}>
 							<div>
 								<div
 									className={css({
@@ -524,15 +480,13 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 								</Cluster>
 							</div>
 						</GridItem>
-						{/* Issue #1266 round-21 (g02) — the boundary IS
-						    the lead figure now: one comparison map
-						    places pc-setup beside dotfiles with each
-						    owner's range labelled and the real
-						    directory tree drawn inside the dotfiles
-						    branch, so the split AND the tree read
-						    before any prose. */}
-						<GridItem span={{ base: 12, lg: 6 }}>
-							<BoundaryMap treeEntries={treeEntries} />
+						{/* Issue #1266 round-22 (g02) — the boundary IS
+						    the lead figure: one comparison map places
+						    pc-setup beside dotfiles with each owner's
+						    range labelled in short forms, so the
+						    split reads before any prose. */}
+						<GridItem span={{ base: 12, lg: 7 }}>
+							<BoundaryMap />
 						</GridItem>
 					</Grid>
 				</PageSection>
@@ -629,6 +583,137 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 	);
 }
 
+/**
+ * BoundaryExamplePair — the boundary chapter's continuation of the
+ * hero map (Issue #1266 round-22, g02). The SAME left/right relation
+ * the first view established — pc-setup on the left, dotfiles on the
+ * right, the seam between them — now carries ONE representative
+ * example per side, so the reader maps "which side owns this" before
+ * reaching the verification shelf underneath.
+ */
+function BoundaryExamplePair() {
+	return (
+		<div
+			className={css({
+				display: 'grid',
+				gridTemplateColumns: { base: '1fr', lg: 'minmax(0, 1fr) auto minmax(0, 1fr)' },
+				gap: { base: '4', lg: '6' },
+				alignItems: 'stretch',
+				marginBlockStart: '8',
+			})}
+		>
+			<BoundaryExample
+				owner="rebuildup/pc-setup"
+				scope="OS とパッケージ"
+				example="OS の初期化とパッケージ導入"
+			/>
+			<div
+				aria-hidden="true"
+				className={css({
+					display: 'flex',
+					flexDirection: { base: 'row', lg: 'column' },
+					alignItems: 'center',
+					justifyContent: 'center',
+					paddingBlock: { base: '2', lg: '4' },
+					borderBlockStartWidth: { base: '1px', lg: '0' },
+					borderBlockStartStyle: 'solid',
+					borderBlockStartColor: 'border.subtle',
+					borderInlineStartWidth: { base: '0', lg: '1px' },
+					borderInlineEndWidth: { base: '0', lg: '1px' },
+					borderInlineStyle: 'solid',
+					borderInlineColor: 'border.subtle',
+				})}
+			>
+				<span
+					className={css({
+						fontFamily: 'mono',
+						fontSize: 'xs',
+						letterSpacing: '0.1em',
+						textTransform: 'uppercase',
+						color: 'text.muted',
+						whiteSpace: 'nowrap',
+					})}
+				>
+					境界
+				</span>
+			</div>
+			<BoundaryExample
+				owner="rebuildup/dotfiles"
+				scope="ユーザー設定"
+				example="home/ を $HOME へリンクする設定"
+				emphasis
+			/>
+		</div>
+	);
+}
+
+function BoundaryExample({
+	owner,
+	scope,
+	example,
+	emphasis = false,
+}: {
+	readonly owner: string;
+	readonly scope: string;
+	readonly example: string;
+	readonly emphasis?: boolean;
+}) {
+	return (
+		<div
+			className={css({
+				padding: '5',
+				backgroundColor: emphasis ? 'bg.surface' : 'bg.subtle',
+				borderWidth: '1px',
+				borderStyle: 'solid',
+				borderColor: emphasis ? 'border.strong' : 'border.subtle',
+				borderRadius: 'md',
+				minWidth: '0',
+				height: '100%',
+			})}
+		>
+			<Cluster gap="3" align="baseline">
+				<span
+					className={css({
+						fontFamily: 'mono',
+						fontSize: 'sm',
+						fontWeight: '700',
+						color: 'text.default',
+					})}
+				>
+					{owner}
+				</span>
+				{emphasis ? <ArchivalStamp>This repository</ArchivalStamp> : null}
+			</Cluster>
+			<p
+				className={css({
+					margin: '0',
+					marginBlockStart: '2',
+					fontFamily: 'mono',
+					fontSize: 'xs',
+					letterSpacing: '0.06em',
+					color: 'text.muted',
+				})}
+			>
+				{scope}
+			</p>
+			<p
+				lang="ja"
+				className={css({
+					margin: '0',
+					marginBlockStart: '4',
+					fontFamily: 'sans',
+					fontSize: 'lg',
+					fontWeight: '600',
+					lineHeight: '1.5',
+					color: 'text.default',
+				})}
+			>
+				{example}
+			</p>
+		</div>
+	);
+}
+
 function BoundarySection({
 	snapshot,
 }: {
@@ -648,14 +733,15 @@ function BoundarySection({
 				title="dotfiles と pc-setup の境界"
 				description="マシンを用意する層と、マシンが用意された後のユーザー設定を分けています。"
 			/>
-			{/* Issue #1266 round-20 (g02) — the role split is explained
-			    ONCE, in the hero's master BoundaryMap; round-21 (g02)
-			    moved the directory tree INTO that map, so this
-			    section no longer redraws either the split or the
-			    listing (the review's "scattered role explanations"
-			    finding). It is the verification shelf: where each
-			    claim is recorded upstream, and the README excerpt
-			    that follows as the primary source. */}
+			{/* Issue #1266 round-22 (g02) — the boundary chapter
+			    inherits the hero map's left/right relation instead of
+			    restarting as prose: the same two owners sit in the
+			    same order (pc-setup left, dotfiles right) across the
+			    same seam, and each side carries ONE representative
+			    example so the pair reads as a correspondence, not a
+			    second explanation. The verification shelf below then
+			    says where each claim is recorded upstream. */}
+			<BoundaryExamplePair />
 			<FilmFramePlate timecodeSeed={93} className={css({ marginBlockStart: '8', padding: '6' })}>
 				<p className={css({ ...noteMonoSm, margin: '0' })}>Where to verify — 説明の確かめ先</p>
 				<p className={sourceNoteClassName} style={{ marginBlockStart: '8px' }}>

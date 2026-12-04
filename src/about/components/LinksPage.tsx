@@ -420,6 +420,44 @@ const GROUP_REEL_STAMP: Readonly<Record<string, string>> = {
 	games: 'Shorts',
 };
 
+/**
+ * The visit PURPOSE each development destination serves (Issue
+ * #1266 round-22, g03). The review read the development reel as
+ * "the same thin rows as accounts — the use only appears after the
+ * heading is read", so the row itself now leads with what the
+ * visitor can DO there: read a technical article, check a contest
+ * record, see a profile. The labels restate what each service
+ * publishes; a link id nobody has classified falls back to the
+ * group's own noun rather than inventing a purpose.
+ */
+const LINK_PURPOSE: Readonly<Record<string, string>> = {
+	zenn: '技術記事',
+	qiita: '技術記事',
+	atcoder: 'コンテスト記録',
+	wantedly: 'プロフィール',
+	note: 'エッセイ',
+	gitty: 'コード',
+};
+
+const DEVELOPMENT_GROUP_FALLBACK_PURPOSE = '記録';
+
+/**
+ * The row grammar each external reel speaks (round-22, g03). The
+ * film motifs stay, but the SECTION BREAK now carries information:
+ * `accounts` reads as a credential ledger (service ↔ identifier,
+ * two aligned columns), `development` reads as a purpose index
+ * (what you can do there first, the destination second), and every
+ * other reel keeps the dense three-column directory. The difference
+ * is column role and scale — visible before any heading is read.
+ */
+type LinkRowKind = 'accounts' | 'development' | 'directory';
+
+function linkRowKind(group: AboutLinkGroup): LinkRowKind {
+	if (group.id === 'accounts') return 'accounts';
+	if (group.id === 'development') return 'development';
+	return 'directory';
+}
+
 const pad2 = (value: number) => String(value).padStart(2, '0');
 
 /**
@@ -578,9 +616,310 @@ function IndexGroupSection({
 						{group.links.length} 件
 					</p>
 				</header>
-				<ExternalAccountIndex group={group} entryStart={entryStart} shorts={group.id === 'games'} />
+				{/* Round-22 (g03) — the reel's row grammar is chosen by
+				    the group's own id, so the section break carries
+				    information: accounts pair service with identifier,
+				    development leads with the visit purpose. */}
+				<ExternalLinkRows group={group} entryStart={entryStart} kind={linkRowKind(group)} />
 			</PerforationRails>
 		</div>
+	);
+}
+
+/**
+ * One reel's rows in the grammar its group speaks (round-22, g03).
+ * `accounts` gets the credential ledger, `development` the
+ * purpose-first index, everything else the dense directory.
+ */
+function ExternalLinkRows({
+	group,
+	entryStart,
+	kind,
+}: {
+	group: AboutLinkGroup;
+	entryStart: number;
+	kind: LinkRowKind;
+}) {
+	if (kind === 'accounts') {
+		return <AccountServiceIndex group={group} entryStart={entryStart} />;
+	}
+	if (kind === 'development') {
+		return <PurposeVisitIndex group={group} entryStart={entryStart} />;
+	}
+	return (
+		<ExternalAccountIndex group={group} entryStart={entryStart} shorts={group.id === 'games'} />
+	);
+}
+
+/**
+ * The accounts reel as a CREDENTIAL LEDGER (round-22, g03): the
+ * review asked that a visitor pair "which service" with "which
+ * account of mine" without parsing a sentence. Each row is therefore
+ * a strict four-column register — entry number, service name,
+ * identifier, destination host — and the identifier column is set
+ * in mono at full ink so the handle reads as the account's own
+ * name, not as a caption. Same hairline grammar as every reel;
+ * only the column roles change.
+ */
+function AccountServiceIndex({
+	group,
+	entryStart,
+}: {
+	group: AboutLinkGroup;
+	entryStart: number;
+}) {
+	return (
+		<ul
+			data-testid={`links-group-${group.id}`}
+			className={cx(
+				listResetClassName,
+				css({ borderBlockEnd: '1px solid {colors.border.subtle}' }),
+			)}
+		>
+			{group.links.map((link, linkIndex) => {
+				const host = linkHost(link.url);
+				return (
+					<li
+						key={link.id}
+						className={css({
+							minWidth: '0',
+							borderBlockStart: '1px solid {colors.border.subtle}',
+						})}
+					>
+						<a
+							href={link.url}
+							{...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+							className={css({
+								display: 'grid',
+								gridTemplateColumns: {
+									base: '1fr',
+									sm: '2rem minmax(0, 11rem) minmax(0, 1fr) auto',
+								},
+								columnGap: '4',
+								rowGap: '1',
+								alignItems: 'baseline',
+								paddingBlock: '4',
+								minWidth: '0',
+								color: 'inherit',
+								textDecoration: 'none',
+								_hover: {
+									'& [data-index-title]': {
+										textDecoration: 'underline',
+										textUnderlineOffset: '0.14em',
+									},
+								},
+								_focusVisible: focusRing,
+							})}
+						>
+							<span
+								aria-hidden="true"
+								className={css({
+									fontFamily: 'mono',
+									fontSize: 'xs',
+									fontVariantNumeric: 'tabular-nums',
+									letterSpacing: '0.06em',
+									color: 'text.muted',
+								})}
+							>
+								{pad2(entryStart + linkIndex + 1)}
+							</span>
+							<span
+								data-index-title
+								className={css({
+									fontFamily: 'sans',
+									fontSize: 'md',
+									fontWeight: '700',
+									lineHeight: '1.5',
+									color: 'text.default',
+									minWidth: '0',
+								})}
+							>
+								{link.title}
+							</span>
+							{/* The identifier column — the account's own
+							    name (@handle / display name) — is set in
+							    mono at full ink so service ↔ identifier
+							    pairs read down the column. */}
+							<span
+								className={css({
+									fontFamily: 'mono',
+									fontSize: 'sm',
+									lineHeight: '1.5',
+									letterSpacing: '0.02em',
+									color: 'text.default',
+									minWidth: '0',
+									overflowWrap: 'anywhere',
+								})}
+							>
+								{link.description}
+							</span>
+							{host ? (
+								<span
+									className={css({
+										fontFamily: 'mono',
+										fontSize: 'xs',
+										letterSpacing: '0.02em',
+										color: 'text.muted',
+										justifySelf: 'end',
+										whiteSpace: 'nowrap',
+									})}
+								>
+									{host}
+								</span>
+							) : null}
+						</a>
+					</li>
+				);
+			})}
+		</ul>
+	);
+}
+
+/**
+ * The development reel as a PURPOSE INDEX (round-22, g03): the
+ * review's reach point was "before following any heading, each
+ * section must show what can be found there from layout and visual
+ * hierarchy alone". Every row therefore leads with a purpose tag —
+ * 技術記事 / コンテスト記録 / プロフィール — set as a small plate
+ * at the row's head, so the visit purpose is the first thing the
+ * eye lands on and the service name becomes the answer to "where".
+ * The tag column is fixed-width so purposes align down the reel.
+ */
+function PurposeVisitIndex({
+	group,
+	entryStart,
+}: {
+	group: AboutLinkGroup;
+	entryStart: number;
+}) {
+	return (
+		<ul
+			data-testid={`links-group-${group.id}`}
+			className={cx(
+				listResetClassName,
+				css({ borderBlockEnd: '1px solid {colors.border.subtle}' }),
+			)}
+		>
+			{group.links.map((link, linkIndex) => {
+				const host = linkHost(link.url);
+				const purpose = LINK_PURPOSE[link.id] ?? DEVELOPMENT_GROUP_FALLBACK_PURPOSE;
+				return (
+					<li
+						key={link.id}
+						className={css({
+							minWidth: '0',
+							borderBlockStart: '1px solid {colors.border.subtle}',
+						})}
+					>
+						<a
+							href={link.url}
+							{...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+							className={css({
+								display: 'grid',
+								gridTemplateColumns: {
+									base: '1fr',
+									sm: '2rem minmax(0, 9rem) minmax(0, 1fr) auto',
+								},
+								columnGap: '4',
+								rowGap: '2',
+								alignItems: 'baseline',
+								paddingBlock: '4',
+								minWidth: '0',
+								color: 'inherit',
+								textDecoration: 'none',
+								_hover: {
+									'& [data-index-title]': {
+										textDecoration: 'underline',
+										textUnderlineOffset: '0.14em',
+									},
+								},
+								_focusVisible: focusRing,
+							})}
+						>
+							<span
+								aria-hidden="true"
+								className={css({
+									fontFamily: 'mono',
+									fontSize: 'xs',
+									fontVariantNumeric: 'tabular-nums',
+									letterSpacing: '0.06em',
+									color: 'text.muted',
+								})}
+							>
+								{pad2(entryStart + linkIndex + 1)}
+							</span>
+							{/* The purpose tag — the row's lead element. A
+							    bordered plate at full ink, so "what you can
+							    do here" outranks the service name before
+							    any heading is read. */}
+							<span
+								className={css({
+									justifySelf: 'start',
+									paddingBlock: '1',
+									paddingInline: '2',
+									borderWidth: '1px',
+									borderStyle: 'solid',
+									borderColor: 'border.strong',
+									borderRadius: 'sm',
+									backgroundColor: 'bg.subtle',
+									fontFamily: 'sans',
+									fontSize: 'xs',
+									fontWeight: '700',
+									lineHeight: '1.5',
+									letterSpacing: '0.04em',
+									color: 'text.default',
+									whiteSpace: 'nowrap',
+								})}
+							>
+								{purpose}
+							</span>
+							<span className={css({ minWidth: '0' })}>
+								<span
+									data-index-title
+									className={css({
+										display: 'block',
+										fontFamily: 'sans',
+										fontSize: 'md',
+										fontWeight: '600',
+										lineHeight: '1.5',
+										color: 'text.default',
+									})}
+								>
+									{link.title}
+								</span>
+								<span
+									className={css({
+										display: 'block',
+										marginBlockStart: '1',
+										fontFamily: 'sans',
+										fontSize: 'sm',
+										lineHeight: '1.5',
+										color: 'text.muted',
+									})}
+								>
+									{link.description}
+								</span>
+							</span>
+							{host ? (
+								<span
+									className={css({
+										fontFamily: 'mono',
+										fontSize: 'xs',
+										letterSpacing: '0.02em',
+										color: 'text.muted',
+										justifySelf: 'end',
+										whiteSpace: 'nowrap',
+										alignSelf: 'start',
+									})}
+								>
+									{host}
+								</span>
+							) : null}
+						</a>
+					</li>
+				);
+			})}
+		</ul>
 	);
 }
 

@@ -15,8 +15,6 @@ import { CurrentProjects, currentProjectsSummary } from '../home/current/Current
 import { formatRelativeDay } from '../home/current/derive';
 import type { CurrentProjectRecord } from '../home/current/types';
 import { NowHero } from './now/NowHero';
-import { NowProgressBoard, NowRecentLedger } from './now/NowPulse';
-import { selectNowProgress, selectNowRecent } from './now/focus';
 import { getNowRouteData } from './now/load';
 
 /**
@@ -29,13 +27,14 @@ import { getNowRouteData } from './now/load';
  * Issue #1340 (epic #1266 wave 3) moves the answer into the FIRST
  * VIEW itself:
  *
- *   hero — `NowHero`: the page title rail beside the "in focus"
- *        roster (`NowFocusGrid` — the same owner-declared 主軸 /
- *        並行 records with portfolio covers where a case study is
- *        mapped, `src/routes/now/focus.ts`, arranged as a media
- *        shelf instead of reading rows). This is the "so what"
- *        the audit found missing — the page now leads with the
- *        answer instead of the enumeration.
+ *   hero — `NowHero`: the page title rail beside the single
+ *        protagonist scene (`NowProtagonist` — the first 主軸
+ *        record's cover, summary, progress facts and detail links
+ *        on a raised plate, `src/routes/now/focus.ts` +
+ *        `src/routes/now/NowFocus.tsx`). Round-22 (g04) reduced the
+ *        hero to this ONE scene: the round-19 roster and pulse
+ *        boards repeated, at hero scale, what the enumerations
+ *        below already publish.
  *   01 — 名付けたプロジェクト. The full named enumeration, grouped
  *        by weight level — the complete record, unchanged.
  *   02 — GitHub で観測されたリポジトリ. The measured `gh-*` records,
@@ -194,43 +193,19 @@ function NowRoute() {
 	const named = projects.filter((record) => !isGithubObserved(record));
 	const observed = projects.filter(isGithubObserved);
 	const observedHead = observedChapterHead(observed, today);
-	/* Issue #1266 design-fix round 19 (g04) — the first screen now
-	   carries all three readings the review named: the 主軸 roster
-	   keeps the covers (largest image, top position), the
-	   owner-picked 進行中の案件 sits beside it as a comparable
-	   progress board, and the 直近の更新 closes the view as a
-	   chronological ledger. Both selections derive from the same
-	   published records — no new data obligation. */
-	const progressItems = selectNowProgress(projects);
-	const recentItems = selectNowRecent(projects);
-	const pulse =
-		progressItems.length > 0 || recentItems.length > 0 ? (
-			<div
-				className={css({
-					display: 'grid',
-					gridTemplateColumns: { base: '1fr', lg: 'repeat(2, minmax(0, 1fr))' },
-					gap: '10',
-					marginBlockStart: '12',
-				})}
-			>
-				<NowProgressBoard
-					id="now-progress-heading"
-					items={progressItems}
-					today={today}
-					title="進行中の案件"
-					titleEn="In progress"
-					description="オーナーが「主軸」「並行」「副次」と記録した、継続中の案件です。期間・直近の活動量・最終更新を同じ列に揃えて、案件ごとの進行状況を比較できます。"
-				/>
-				<NowRecentLedger
-					id="now-recent-heading"
-					items={recentItems}
-					today={today}
-					title="直近の更新"
-					titleEn="Recent updates"
-					description="公開されている全記録の最終更新を新しい順に並べた一覧です。GitHub 観測分も含み、活動量は計測窓つきで示します。"
-				/>
-			</div>
-		) : undefined;
+	/* Issue #1266 design-fix round-22 (g04) — the hero is now ONE
+	   scene: the single 主軸 protagonist carries its summary,
+	   progress facts and detail links beside its image, and the
+	   round-19 pulse boards (進行中の案件 / 直近の更新) are gone —
+	   they re-stated, at hero scale, exactly what the named
+	   enumeration's weight bands and the observed ledger already
+	   publish below. The protagonist is the first record whose
+	   owner-written level is 主軸; when none declares it, the first
+	   in-focus record still takes the scene. Every other focus
+	   record stays reachable in the enumeration — the hero never
+	   needed to repeat them. */
+	const protagonist =
+		focus.find((item) => item.record.weight?.level?.value === 'primary') ?? focus[0];
 	return (
 		<>
 			<PublicNav />
@@ -259,12 +234,11 @@ function NowRoute() {
 						</p>
 					) : undefined
 				}
-				focus={focus}
-				today={today}
 				focusTitle="いまの焦点"
 				focusTitleEn="In focus"
-				focusDescription="オーナーが重点度「主軸」「並行」と記録したプロジェクトです。case study が公開されているものは表紙を証拠として添え、ないものは文字だけで置きます。"
-				pulse={pulse}
+				focusDescription="オーナーが重点度「主軸」「並行」と記録したプロジェクトのうち、いま最も力を入れている一件です。概要・進捗・詳細への導線を画像のそばにまとめ、残りは下の一覧が完全な記録として保持します。"
+				protagonist={protagonist}
+				today={today}
 			/>
 			<main id="main">
 				{/* Issue #1266 design expansion — the page reads as a

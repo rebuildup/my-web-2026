@@ -436,6 +436,40 @@ function FocusSupportRow({ item, index }: { item: NowFocusItem; index: number })
 	);
 }
 
+/**
+ * NowProtagonist — the `/now` hero's single scene (Issue #1266
+ * round-22, g04).
+ *
+ * The round-22 review read the hero as "one reading among several"
+ * and asked for the page's strongest single scene: the 主軸
+ * project's 概要 (current-work sentence), 進捗 (the measured fact
+ * sheet) and 詳細への導線 (record + case-study links) gathered
+ * beside its image — exactly what `FocusLeadCard` already composes.
+ * This wrapper only seats that card on a raised plate so the
+ * protagonist reads as THE scene of the page, not a roster row.
+ * The remaining focus records are not repeated here: they stay in
+ * the named enumeration below, which is the complete record.
+ */
+const protagonistPlateClassName = /* @__PURE__ */ css({
+	backgroundColor: 'bg.surface',
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.subtle',
+	borderRadius: 'md',
+	padding: { base: '4', lg: '6' },
+	minWidth: '0',
+});
+
+export function NowProtagonist({ item, today }: { item: NowFocusItem; today: string }) {
+	return (
+		<div className={protagonistPlateClassName} data-testid="now-protagonist">
+			<ul className={cx(listResetClassName, css({ margin: '0', padding: '0' }))}>
+				<FocusLeadCard item={item} today={today} index={0} />
+			</ul>
+		</div>
+	);
+}
+
 export function NowFocusGrid({ items, today }: NowFocusProps) {
 	const shown = items.slice(0, NOW_FOCUS_LIMIT);
 	if (shown.length === 0) return null;

@@ -10,7 +10,8 @@ mobile 390×844 × light/dark × firstview+full-page
 
 - `j-<viewport>-<scheme>-full-gNN.jpg` — full-page sheets, 3 routes per
   sheet, routes labelled in the header strip. 20 sheets = 4 states ×
-  5 groups covering all 15 routes.
+  5 groups covering all 15 routes. `*-firstview-gNN.jpg` adds 12
+  first-view sheets per proposal (4 states × 3 groups of 6 routes).
 - JPEG q84 for repository size; the underlying PNGs are reproducible via
   the capture script and manifest.
 - Reduced-motion first-view captures: `captures-v2-rm` set, manifest

@@ -560,3 +560,12 @@ round-27 批評（14:04–14:09 JST、J/K の light g01–g05 計 10 シート�
 - **K**: g01 `/about`（THIN 再発: 興味→技術→作品のつながりを紙面上に — 代表作画像を軸に使用技術と制作動機を同じ視野へ）、g02 `/contact`（THIN ~18回目: 「GitHubで相談する」を見出し直下の最強操作に・用件を隣接・送信前確認は主リンク添えの注記・見出し→連絡先→確認の視線順）、g04 `/now`（THIN: 冒頭で進行中一件の制作画面を主図版に・状態/最終更新/直近活動を図版のそばに・名付けPJは状態別まとまり・GitHub観測は簡潔行に）。
 - 証跡: design-round-27 archive・push（J/K）。audit-r27 全緑（J `/commission` の inverse Panel 内 neutral Badge 3件を accent tone へ修正 `ce4646bb` — 同型の inverse plate contrast trap の3度目の出現）。
 - round-28 修正 subagent 2件起動（J=contact/portfolio-detail/tools+stack polish、K=about/contact/now）。
+
+### 13.34 design-quality round 28 結果 — K 全シート PASS 達成・J 残2頁（2026-12-04 14:40 JST）
+
+round-28 批評（14:28–14:35 JST、J/K の light g01–g05 計 10 シート）。**K 5/5 PASS — 全シート揃って PASS に到達**（commission/contact/links/about/now の長期 FIX 頁が全て解消）。**J 3/5 PASS（g01/g03/g05）**。
+
+- **J**: g02 `/projects/dotfiles`（THIN: 冒頭の関係図が本文脇の小補足に留まり、pc-setup=OS初期化/パッケージ導入 vs dotfiles=HOME配下設定を左右の面/配置で一目に・代表的設定例へ接続・README/出典は詳細確認位置へ）、g04 `/portfolio-detail`（THIN 再発 + 欠陥: 実装図の右矢印の先に接続先が見えず説明欄が狭く語句折返し → 動機=旧サイトとの画面比較、実装=公開ページ/外部HTTPがWorkerのどこで分岐するか一枚の接続図、成果=全幅実画面で設計判断の該当箇所を指し示す3場面の連続構図）。
+- 証跡: design-round-28 archive・push（J/K）。audit-r28 全緑（baseline iframe のみ）。
+- **K は現行 sheet set で PASS 確定**。round-29 は J の残2頁のみ修正し、レビューは J 5シートに絞る（quota 節約）。
+- round-29 修正 subagent 1件起動（J=dotfiles/portfolio-detail）。

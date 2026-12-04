@@ -13,6 +13,9 @@
     <radialGradient id="lampC" cx=".5" cy=".3" r=".9">
       <stop offset="0" stop-color="#ffcf8f" stop-opacity=".3"/><stop offset="1" stop-color="#ffcf8f" stop-opacity="0"/>
     </radialGradient>
+    <linearGradient id="creamG" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff6e0"/><stop offset=".55" stop-color="#f2e4c8"/><stop offset="1" stop-color="#dcc9a4"/>
+    </linearGradient>
   </defs>
   <rect width="1600" height="900" fill="#14100b"/>
   <rect width="1600" height="900" fill="url(#lampC)"/>
@@ -29,8 +32,8 @@
   <!-- pose 1: idle -->
   <g transform="translate(170,240) scale(.8)">
     <ellipse cx="130" cy="352" rx="105" ry="18" fill="#04050a" opacity=".45"/>
-    <ellipse cx="130" cy="120" rx="130" ry="140" fill="#f2e4c8"/>
-    <ellipse cx="130" cy="270" rx="95" ry="80" fill="#f2e4c8"/>
+    <ellipse cx="130" cy="120" rx="130" ry="140" fill="url(#creamG)"/>
+    <ellipse cx="130" cy="270" rx="95" ry="80" fill="url(#creamG)"/>
     <path d="M46 96 Q130 34 214 96" stroke="#fff8ec" stroke-width="7" fill="none" opacity=".22" stroke-linecap="round"/>
     <path d="M55 100 Q40 60 70 55 Q95 50 95 75 Q95 95 70 95 Q55 95 55 100 Z" fill="#f2e4c8"/>
     <path d="M205 100 Q220 60 190 55 Q165 50 165 75 Q165 95 190 95 Q205 95 205 100 Z" fill="#f2e4c8"/>
@@ -41,10 +44,10 @@
     <text class="mono" x="30" y="392" font-size="17" font-weight="700" fill="#ffcf8f">POSE 01 — IDLE</text>
   </g>
   <!-- pose 2: holding ruler -->
-  <g transform="translate(450,240) scale(.8)">
+  <g transform="translate(430,240) scale(.8)">
     <ellipse cx="130" cy="352" rx="105" ry="18" fill="#04050a" opacity=".45"/>
-    <ellipse cx="130" cy="120" rx="130" ry="140" fill="#f2e4c8"/>
-    <ellipse cx="130" cy="270" rx="95" ry="80" fill="#f2e4c8"/>
+    <ellipse cx="130" cy="120" rx="130" ry="140" fill="url(#creamG)"/>
+    <ellipse cx="130" cy="270" rx="95" ry="80" fill="url(#creamG)"/>
     <path d="M46 96 Q130 34 214 96" stroke="#fff8ec" stroke-width="7" fill="none" opacity=".22" stroke-linecap="round"/>
     <path d="M55 100 Q40 60 70 55 Q95 50 95 75 Q95 95 70 95 Q55 95 55 100 Z" fill="#f2e4c8"/>
     <path d="M205 100 Q220 60 190 55 Q165 50 165 75 Q165 95 190 95 Q205 95 205 100 Z" fill="#f2e4c8"/>
@@ -60,6 +63,13 @@
       <rect x="308" y="218" width="46" height="30" fill="#d8c9a0" stroke="#8a7a58"/>
       <text class="mono" x="316" y="238" font-size="9" fill="#5d4a28">12mm</text>
     </g>
+    <!-- measured target: the artifact the ruler checks -->
+    <g transform="rotate(-32 392 244)">
+      <rect x="362" y="224" width="58" height="40" fill="#f2ead8" stroke="#8a7a58"/>
+      <line x1="362" y1="232" x2="420" y2="232" stroke="#8a7a58" stroke-width="1"/>
+      <text class="mono" x="372" y="252" font-size="9" fill="#5d4a28">A4 plate</text>
+    </g>
+    <path d="M352 236 L366 240" stroke="#5d4a28" stroke-width="1.5" stroke-dasharray="3 3" fill="none"/>
     <text class="mono" x="30" y="392" font-size="17" font-weight="700" fill="#ffcf8f">POSE 02 — MEASURE</text>
   </g>
   <!-- pose 3: waving -->
@@ -70,6 +80,7 @@
     <ellipse cx="130" cy="270" rx="95" ry="80" fill="#f2e4c8"/>
     <path d="M46 96 Q130 34 214 96" stroke="#fff8ec" stroke-width="7" fill="none" opacity=".22" stroke-linecap="round"/>
     <path d="M55 100 Q30 40 60 20 Q90 10 100 40 Q105 70 85 90 Q65 100 55 100 Z" fill="#f2e4c8"/>
+    <path d="M22 62 q -16 -20 -6 -38 M14 84 q -20 -14 -18 -34" stroke="#fff8ec" stroke-width="3" fill="none" opacity=".5" stroke-linecap="round"/>
     <path d="M205 100 Q220 60 190 55 Q165 50 165 75 Q165 95 190 95 Q205 95 205 100 Z" fill="#f2e4c8"/>
     <ellipse cx="96" cy="128" rx="14" ry="18" fill="#2a2a35"/><ellipse cx="176" cy="128" rx="14" ry="18" fill="#2a2a35"/>
     <path d="M88 132 l-8 -5 M184 132 l8 -5" stroke="#2a2a35" stroke-width="2"/>

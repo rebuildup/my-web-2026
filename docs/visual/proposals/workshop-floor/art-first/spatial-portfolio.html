@@ -19,6 +19,9 @@
     <radialGradient id="poolP" cx=".5" cy=".5" r=".5">
       <stop offset="0" stop-color="#ffcf8f" stop-opacity=".20"/><stop offset=".7" stop-color="#ffcf8f" stop-opacity=".05"/><stop offset="1" stop-color="#ffcf8f" stop-opacity="0"/>
     </radialGradient>
+    <linearGradient id="trayLight" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffcf8f" stop-opacity=".14"/><stop offset=".5" stop-color="#ffcf8f" stop-opacity=".03"/><stop offset="1" stop-color="#0a0805" stop-opacity=".3"/>
+    </linearGradient>
     <filter id="b5" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5"/></filter>
   </defs>
   <rect width="1600" height="1000" fill="#14100b"/>
@@ -31,6 +34,7 @@
   <rect x="80" y="140" width="1440" height="26" rx="10" fill="#1c150e" opacity=".4"/>
   <rect x="80" y="800" width="1440" height="40" rx="10" fill="#1c150e" opacity=".35"/>
   <rect x="110" y="170" width="1380" height="640" rx="6" fill="#3a2f22"/>
+  <rect x="110" y="170" width="1380" height="640" rx="6" fill="url(#trayLight)"/>
   <ellipse cx="760" cy="470" rx="760" ry="400" fill="url(#poolP)"/>
   <rect x="110" y="170" width="26" height="640" rx="6" fill="#1c150e" opacity=".4"/>
   <rect x="1464" y="170" width="26" height="640" rx="6" fill="#241b10" opacity=".5"/>
@@ -48,10 +52,12 @@
     <ellipse cx="696" cy="619" rx="130" ry="7" opacity=".42" transform="rotate(1.5 696 621)"/>
     <ellipse cx="1036" cy="639" rx="130" ry="7" opacity=".42" transform="rotate(-1 1036 641)"/>
     <ellipse cx="1356" cy="624" rx="110" ry="7" opacity=".42" transform="rotate(2 1356 626)"/>
-    <ellipse cx="330" cy="650" rx="180" ry="10" opacity=".18" transform="rotate(-2.5 330 652)"/>
-    <ellipse cx="696" cy="638" rx="160" ry="10" opacity=".18" transform="rotate(1.5 696 640)"/>
-    <ellipse cx="1036" cy="658" rx="160" ry="10" opacity=".18" transform="rotate(-1 1036 660)"/>
-    <ellipse cx="1356" cy="643" rx="140" ry="10" opacity=".18" transform="rotate(2 1356 645)"/>
+  </g>
+  <g fill="#04050a" filter="url(#b5)">
+    <ellipse cx="346" cy="644" rx="180" ry="10" opacity=".2" transform="rotate(-2.5 346 646)"/>
+    <ellipse cx="712" cy="631" rx="160" ry="10" opacity=".2" transform="rotate(1.5 712 633)"/>
+    <ellipse cx="1052" cy="651" rx="160" ry="10" opacity=".2" transform="rotate(-1 1052 653)"/>
+    <ellipse cx="1372" cy="636" rx="140" ry="10" opacity=".2" transform="rotate(2 1372 638)"/>
   </g>
   <!-- parts: works as loose sheets -->
   <g>
@@ -61,27 +67,27 @@
       <rect x="8" y="304" width="304" height="88" fill="#f2ead8"/>
       <text class="mono" x="20" y="336" font-size="14" fill="#5d4a28">PART 01</text>
       <text class="sans" x="20" y="362" font-size="15" fill="#3a352a">my-web-2026</text>
-      <text class="mono" x="20" y="384" font-size="12" fill="#7a6a4a">platform</text>
+      <text class="mono" x="20" y="384" font-size="13" font-weight="700" fill="#6b5b3d">platform</text>
       <circle cx="12" cy="12" r="8" fill="#c96a5a"/><circle cx="308" cy="12" r="8" fill="#c96a5a"/>
       <rect x="100" y="-24" width="120" height="32" rx="3" fill="url(#tapeP)" transform="rotate(-6 160 -24)" opacity=".9"/>
     </g>
     <g transform="translate(540,215) rotate(1.5)">
       <rect width="280" height="400" fill="#f2ead8" stroke="#8a7a58"/>
-      <svg x="8" y="8" width="264" height="290" viewBox="400 200 720 620" preserveAspectRatio="xMidYMid slice"><image href="assets/fv-tools.png" x="0" y="0" width="1440" height="900"/></svg>
+      <svg x="8" y="8" width="264" height="290" viewBox="540 200 640 580" preserveAspectRatio="xMidYMid slice"><image href="assets/fv-tools.png" x="0" y="0" width="1440" height="900"/></svg>
       <rect x="8" y="304" width="264" height="88" fill="#f2ead8"/>
       <text class="mono" x="20" y="336" font-size="14" fill="#5d4a28">PART 02</text>
       <text class="sans" x="20" y="362" font-size="15" fill="#3a352a">tools</text>
-      <text class="mono" x="20" y="384" font-size="12" fill="#7a6a4a">kit</text>
+      <text class="mono" x="20" y="384" font-size="13" font-weight="700" fill="#6b5b3d">kit</text>
       <circle cx="12" cy="12" r="8" fill="#c96a5a"/><circle cx="268" cy="12" r="8" fill="#c96a5a"/>
       <rect x="70" y="-24" width="120" height="32" rx="3" fill="url(#tapeP)" transform="rotate(5 130 -24)" opacity=".9"/>
     </g>
     <g transform="translate(880,240) rotate(-3.5)">
       <rect width="280" height="400" fill="#f2ead8" stroke="#8a7a58"/>
-      <svg x="8" y="8" width="264" height="290" viewBox="450 250 620 560" preserveAspectRatio="xMidYMid slice"><image href="assets/fv-about.png" x="0" y="0" width="1440" height="900"/></svg>
+      <svg x="8" y="8" width="264" height="290" viewBox="560 240 560 510" preserveAspectRatio="xMidYMid slice"><image href="assets/fv-about.png" x="0" y="0" width="1440" height="900"/></svg>
       <rect x="8" y="304" width="264" height="88" fill="#f2ead8"/>
       <text class="mono" x="20" y="336" font-size="14" fill="#5d4a28">PART 03</text>
       <text class="sans" x="20" y="362" font-size="15" fill="#3a352a">about</text>
-      <text class="mono" x="20" y="384" font-size="12" fill="#7a6a4a">maker</text>
+      <text class="mono" x="20" y="384" font-size="13" font-weight="700" fill="#6b5b3d">maker</text>
       <circle cx="12" cy="12" r="8" fill="#c96a5a"/><circle cx="268" cy="12" r="8" fill="#c96a5a"/>
       <rect x="80" y="-24" width="120" height="32" rx="3" fill="url(#tapeP)" transform="rotate(-4 140 -24)" opacity=".9"/>
     </g>
@@ -91,7 +97,7 @@
       <rect x="8" y="304" width="224" height="88" fill="#f2ead8"/>
       <text class="mono" x="20" y="336" font-size="14" fill="#5d4a28">PART 04</text>
       <text class="sans" x="20" y="362" font-size="15" fill="#3a352a">archive</text>
-      <text class="mono" x="20" y="384" font-size="12" fill="#7a6a4a">index</text>
+      <text class="mono" x="20" y="384" font-size="13" font-weight="700" fill="#6b5b3d">index</text>
       <circle cx="12" cy="12" r="8" fill="#c96a5a"/><circle cx="228" cy="12" r="8" fill="#c96a5a"/>
       <rect x="50" y="-24" width="120" height="32" rx="3" fill="url(#tapeP)" transform="rotate(7 110 -24)" opacity=".9"/>
     </g>

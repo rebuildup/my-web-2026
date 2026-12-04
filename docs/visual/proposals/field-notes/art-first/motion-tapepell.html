@@ -1,0 +1,39 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  html,body{margin:0;padding:0;background:#e8e0cd;overflow:hidden;}
+  svg{display:block;}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
+  .serif{font-family:Georgia,"Hiragino Mincho ProN","Yu Mincho",serif;}
+  #card{transition:transform 1.4s cubic-bezier(.2,.7,.2,1),opacity 1s ease;}
+  #tape{transition:transform 1.2s ease .5s,opacity 1s ease .5s;}
+  #stamp{transition:opacity .8s ease 1s;}
+  body.phase2 #card{transform:translateY(-60px) rotate(-1.5deg);}
+  body.phase2 #tape{transform:translateX(140px) rotate(18deg);opacity:0;}
+  body.phase2 #stamp{opacity:1;}
+</style></head><body>
+<svg width="1600" height="900" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1600" height="900" fill="#e8e0cd"/>
+  <line x1="150" y1="0" x2="150" y2="900" stroke="#c96a5a" stroke-width="2" opacity=".6"/>
+  <text class="mono" x="60" y="50" font-size="16" fill="#8a4b12">MOTION STUDY — specimen card: tape peel → stamp</text>
+  <g id="card" transform="translate(560,140)">
+    <rect x="-10" y="-10" width="560" height="560" fill="#fffdf4" stroke="#a89a78" stroke-width="2"/>
+    <image href="assets/fv-index.png" x="0" y="0" width="540" height="380" preserveAspectRatio="xMidYMin slice"/>
+    <rect x="-10" y="380" width="560" height="170" fill="#fffdf4"/>
+    <text class="mono" x="10" y="420" font-size="18" fill="#8a4b12">PLATE I — index</text>
+    <text class="serif" x="10" y="460" font-size="26" font-weight="700" fill="#1c1a14">採集帖 — field overview</text>
+    <text class="mono" x="10" y="500" font-size="14" fill="#5d5546">pressed 2026-12 · condition: excellent</text>
+    <g id="tape">
+      <rect x="-30" y="-30" width="140" height="40" rx="4" fill="#e8d9a8" opacity=".9" transform="rotate(-8 -30 -30)"/>
+      <rect x="430" y="-30" width="140" height="40" rx="4" fill="#e8d9a8" opacity=".9" transform="rotate(7 570 -30)"/>
+    </g>
+    <g id="stamp" opacity="0">
+      <rect x="360" y="440" width="150" height="60" rx="6" fill="none" stroke="#c96a5a" stroke-width="4"/>
+      <text class="mono" x="385" y="478" font-size="20" fill="#c96a5a">FILED</text>
+    </g>
+  </g>
+</svg>
+<script>
+  setTimeout(()=>document.body.classList.add('phase2'),1200);
+  setTimeout(()=>document.body.classList.remove('phase2'),5200);
+</script>
+</body></html>

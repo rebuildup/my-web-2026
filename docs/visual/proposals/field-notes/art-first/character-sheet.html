@@ -1,0 +1,83 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  html,body{margin:0;padding:0;background:#e8e0cd;}
+  svg{display:block;}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
+  .sans{font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;}
+  .serif{font-family:Georgia,"Hiragino Mincho ProN","Yu Mincho",serif;}
+</style></head><body>
+<svg width="1600" height="1000" viewBox="0 0 1600 1000" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="gridK" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#d8cfb6" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="tapeK" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e8d9a8" stop-opacity=".85"/><stop offset="1" stop-color="#dcc98f" stop-opacity=".7"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="#e8e0cd"/>
+  <rect width="1600" height="1000" fill="url(#gridK)" opacity=".5"/>
+  <line x1="150" y1="0" x2="150" y2="1000" stroke="#c96a5a" stroke-width="2" opacity=".6"/>
+  <rect x="190" y="50" width="1240" height="900" rx="6" fill="#f6f1e3" stroke="#b8ad90" stroke-width="2"/>
+  <text class="mono" x="230" y="105" font-size="18" fill="#8a4b12" letter-spacing="4">CHARACTER SHEET — sp. melty · FIELD NOTES</text>
+  <text class="serif" x="230" y="170" font-size="54" font-weight="700" fill="#2a2620">標本採取票</text>
+  <text class="sans" x="560" y="160" font-size="24" fill="#5d5546">pose / expression / scale reference</text>
+  <!-- pose cards row -->
+  <g font-size="13" fill="#8a4b12">
+    <g transform="translate(230,220)">
+      <rect width="240" height="300" fill="#fffdf4" stroke="#a89a78"/>
+      <image href="assets/idle-0.png" x="80" y="40" width="80" height="86"/>
+      <text x="16" y="270" class="mono">pose.idle — base</text>
+      <rect x="-14" y="-14" width="100" height="30" rx="3" fill="url(#tapeK)" transform="rotate(-5 -14 -14)" opacity=".9"/>
+    </g>
+    <g transform="translate(510,220)">
+      <rect width="240" height="300" fill="#fffdf4" stroke="#a89a78"/>
+      <image href="assets/waving-0.png" x="80" y="40" width="80" height="86"/>
+      <text x="16" y="270" class="mono">pose.wave — greet</text>
+      <rect x="140" y="-14" width="100" height="30" rx="3" fill="url(#tapeK)" transform="rotate(4 190 -14)" opacity=".9"/>
+    </g>
+    <g transform="translate(790,220)">
+      <rect width="240" height="300" fill="#fffdf4" stroke="#a89a78"/>
+      <image href="assets/look-left-0.png" x="80" y="40" width="80" height="86"/>
+      <text x="16" y="270" class="mono">pose.lookL — curious</text>
+      <rect x="-14" y="-14" width="100" height="30" rx="3" fill="url(#tapeK)" transform="rotate(6 -14 -14)" opacity=".9"/>
+    </g>
+    <g transform="translate(1070,220)">
+      <rect width="240" height="300" fill="#fffdf4" stroke="#a89a78"/>
+      <image href="assets/look-right-0.png" x="80" y="40" width="80" height="86"/>
+      <text x="16" y="270" class="mono">pose.lookR — survey</text>
+      <rect x="140" y="-14" width="100" height="30" rx="3" fill="url(#tapeK)" transform="rotate(-6 190 -14)" opacity=".9"/>
+    </g>
+    <g transform="translate(1350,220)">
+      <rect width="80" height="300" fill="#fffdf4" stroke="#a89a78"/>
+      <text x="12" y="150" class="mono" font-size="11">+<tspan x="12" dy="20">more</tspan><tspan x="12" dy="20">poses</tspan></text>
+    </g>
+  </g>
+  <!-- scale row -->
+  <g transform="translate(230,580)">
+    <rect width="560" height="300" fill="#fffdf4" stroke="#a89a78"/>
+    <text x="20" y="34" class="mono" font-size="14">SCALE — heights in px</text>
+    <g stroke="#8a7a58" stroke-width="1">
+      <line x1="40" y1="60" x2="40" y2="240"/><line x1="520" y1="60" x2="520" y2="240"/>
+    </g>
+    <image href="assets/idle-0.png" x="60" y="120" width="48" height="52"/>
+    <text x="120" y="150" class="mono" font-size="12" fill="#5d5546">48px — nav / inline</text>
+    <image href="assets/idle-0.png" x="60" y="200" width="80" height="86" opacity=".55"/>
+    <text x="160" y="240" class="mono" font-size="12" fill="#5d5546">80px — corner presence</text>
+    <image href="assets/idle-0.png" x="330" y="90" width="110" height="119"/>
+    <text x="450" y="150" class="mono" font-size="12" fill="#5d5546">110px — specimen plate</text>
+    <path d="M40 250 h480" stroke="#c96a5a" stroke-width="2"/>
+  </g>
+  <!-- notes -->
+  <g transform="translate(830,580)">
+    <rect width="600" height="300" fill="#fffdf4" stroke="#a89a78"/>
+    <text x="24" y="40" class="mono" font-size="14" fill="#8a4b12">FIELD NOTES — behaviour</text>
+    <text x="24" y="80" class="sans" font-size="16" fill="#3a352a">idle — breathes on rail / corner</text>
+    <text x="24" y="115" class="sans" font-size="16" fill="#3a352a">wave — on greeting / first view</text>
+    <text x="24" y="150" class="sans" font-size="16" fill="#3a352a">look* — follows pointer / focus</text>
+    <text x="24" y="185" class="sans" font-size="16" fill="#3a352a">never blocks text; always on a "rail"</text>
+    <line x1="24" y1="215" x2="576" y2="215" stroke="#c9bfa4"/>
+    <text x="24" y="255" class="mono" font-size="13" fill="#8a4b12">palette: amber #ffb85e accent · paper #f6f1e3 · ink #2a2620</text>
+  </g>
+</svg>
+</body></html>

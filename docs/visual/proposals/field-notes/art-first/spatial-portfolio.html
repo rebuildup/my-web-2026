@@ -1,0 +1,67 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  html,body{margin:0;padding:0;background:#e8e0cd;}
+  svg{display:block;}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
+  .sans{font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;}
+  .serif{font-family:Georgia,"Hiragino Mincho ProN","Yu Mincho",serif;}
+</style></head><body>
+<svg width="1600" height="1000" viewBox="0 0 1600 1000" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="gridK3" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#d8cfb6" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="tapeK3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e8d9a8" stop-opacity=".85"/><stop offset="1" stop-color="#dcc98f" stop-opacity=".7"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="#e8e0cd"/>
+  <rect width="1600" height="1000" fill="url(#gridK3)" opacity=".5"/>
+  <text class="mono" x="60" y="55" font-size="18" fill="#8a4b12">SPATIAL STUDY — PORTFOLIO / SPECIMEN CABINET</text>
+  <text class="serif" x="60" y="105" font-size="36" font-weight="700" fill="#2a2620">収蔵棚 — works filed as numbered plates</text>
+  <!-- cabinet drawer -->
+  <rect x="80" y="150" width="1440" height="700" rx="8" fill="#7a6248" stroke="#5d4a36" stroke-width="3"/>
+  <rect x="110" y="180" width="1380" height="640" rx="4" fill="#8a6f52"/>
+  <!-- drawer label -->
+  <rect x="660" y="140" width="280" height="44" rx="4" fill="#f2ecdc" stroke="#5d4a36"/>
+  <text class="mono" x="680" y="169" font-size="16" fill="#2a2620">DRAWER 02 — PORTFOLIO</text>
+  <!-- plate cards in drawer -->
+  <g>
+    <g transform="translate(160,240) rotate(-2)">
+      <rect width="300" height="380" fill="#fffdf4" stroke="#a89a78"/>
+      <image href="assets/fv-portfolio-my-web-2026.png" x="8" y="8" width="284" height="280" preserveAspectRatio="xMidYMid slice"/>
+      <rect x="8" y="292" width="284" height="80" fill="#fffdf4"/>
+      <text class="mono" x="20" y="322" font-size="14" fill="#8a4b12">PLATE 01</text>
+      <text class="sans" x="20" y="346" font-size="14" fill="#3a352a">my-web-2026</text>
+      <rect x="-16" y="-16" width="110" height="32" rx="3" fill="url(#tapeK3)" transform="rotate(-6 -16 -16)" opacity=".9"/>
+    </g>
+    <g transform="translate(520,230) rotate(1.5)">
+      <rect width="260" height="380" fill="#fffdf4" stroke="#a89a78"/>
+      <image href="assets/fv-tools.png" x="8" y="8" width="244" height="280" preserveAspectRatio="xMidYMid slice"/>
+      <rect x="8" y="292" width="244" height="80" fill="#fffdf4"/>
+      <text class="mono" x="20" y="322" font-size="14" fill="#8a4b12">PLATE 02</text>
+      <text class="sans" x="20" y="346" font-size="14" fill="#3a352a">tools</text>
+      <rect x="130" y="-16" width="110" height="32" rx="3" fill="url(#tapeK3)" transform="rotate(5 180 -16)" opacity=".9"/>
+    </g>
+    <g transform="translate(850,245) rotate(-1)">
+      <rect width="260" height="380" fill="#fffdf4" stroke="#a89a78"/>
+      <image href="assets/fv-about.png" x="8" y="8" width="244" height="280" preserveAspectRatio="xMidYMid slice"/>
+      <rect x="8" y="292" width="244" height="80" fill="#fffdf4"/>
+      <text class="mono" x="20" y="322" font-size="14" fill="#8a4b12">PLATE 03</text>
+      <text class="sans" x="20" y="346" font-size="14" fill="#3a352a">about</text>
+      <rect x="-16" y="-16" width="110" height="32" rx="3" fill="url(#tapeK3)" transform="rotate(4 -16 -16)" opacity=".9"/>
+    </g>
+    <g transform="translate(1180,235) rotate(2)">
+      <rect width="220" height="380" fill="#fffdf4" stroke="#a89a78"/>
+      <image href="assets/fv-portfolio.png" x="8" y="8" width="204" height="280" preserveAspectRatio="xMidYMid slice"/>
+      <rect x="8" y="292" width="204" height="80" fill="#fffdf4"/>
+      <text class="mono" x="20" y="322" font-size="14" fill="#8a4b12">PLATE 04</text>
+      <text class="sans" x="20" y="346" font-size="14" fill="#3a352a">index</text>
+      <rect x="90" y="-16" width="110" height="32" rx="3" fill="url(#tapeK3)" transform="rotate(-5 140 -16)" opacity=".9"/>
+    </g>
+  </g>
+  <!-- pull handle -->
+  <rect x="700" y="870" width="200" height="18" rx="9" fill="#5d4a36"/>
+  <image href="assets/idle-0.png" x="1450" y="120" width="80" height="86" opacity=".95"/>
+</svg>
+</body></html>

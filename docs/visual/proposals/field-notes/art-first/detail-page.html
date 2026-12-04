@@ -1,0 +1,71 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  html,body{margin:0;padding:0;background:#e8e0cd;}
+  svg{display:block;}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
+  .sans{font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;}
+  .serif{font-family:Georgia,"Hiragino Mincho ProN","Yu Mincho",serif;}
+</style></head><body>
+<svg width="1600" height="1000" viewBox="0 0 1600 1000" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="gridKd" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#d8cfb6" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="tapeKd" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e8d9a8" stop-opacity=".85"/><stop offset="1" stop-color="#dcc98f" stop-opacity=".7"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="#e8e0cd"/>
+  <rect width="1600" height="1000" fill="url(#gridKd)" opacity=".5"/>
+  <line x1="150" y1="0" x2="150" y2="1000" stroke="#c96a5a" stroke-width="2" opacity=".6"/>
+  <rect x="190" y="50" width="1240" height="900" rx="6" fill="#f6f1e3" stroke="#b8ad90" stroke-width="2"/>
+  <text class="mono" x="60" y="45" font-size="16" fill="#8a4b12">DETAIL — SPECIMEN DOSSIER / my-web-2026</text>
+  <!-- evidence plate -->
+  <g transform="translate(230,120)">
+    <rect x="-8" y="-8" width="860" height="560" fill="#fffdf4" stroke="#a89a78"/>
+    <image href="assets/fv-portfolio-my-web-2026.png" x="0" y="0" width="844" height="528" preserveAspectRatio="xMidYMin slice"/>
+    <rect x="-8" y="440" width="860" height="112" fill="#fffdf4"/>
+    <text class="mono" x="0" y="478" font-size="16" fill="#8a4b12">EVIDENCE PLATE — my-web-2026</text>
+    <text class="sans" x="0" y="510" font-size="14" fill="#5d5546">live first view · captured from production</text>
+    <rect x="-40" y="-34" width="140" height="38" rx="3" fill="url(#tapeKd)" transform="rotate(-7 -40 -34)" opacity=".9"/>
+    <rect x="660" y="-34" width="140" height="38" rx="3" fill="url(#tapeKd)" transform="rotate(5 800 -34)" opacity=".9"/>
+  </g>
+  <!-- dossier column -->
+  <g transform="translate(1140,120)">
+    <rect width="430" height="560" rx="6" fill="#fffdf4" stroke="#a89a78" stroke-width="2"/>
+    <text class="mono" x="30" y="46" font-size="13" fill="#8a4b12">DOSSIER No.01</text>
+    <text class="serif" x="30" y="92" font-size="30" font-weight="700" fill="#1c1a14">my-web-2026</text>
+    <text class="sans" x="30" y="122" font-size="14" fill="#5d5546">Cloudflare Workers 上の個人 Web PF。</text>
+    <rect x="30" y="142" width="370" height="1" fill="#c9bfa4"/>
+    <g font-size="14" fill="#3a352a">
+      <text x="30" y="178"><tspan fill="#8a4b12" font-weight="700">found</tspan><tspan dx="10">2026 — migrated</tspan></text>
+      <text x="30" y="206"><tspan fill="#8a4b12" font-weight="700">habitat</tspan><tspan dx="10">edge · D1 · R2</tspan></text>
+      <text x="30" y="234"><tspan fill="#8a4b12" font-weight="700">diet</tspan><tspan dx="10">markdown · api · media</tspan></text>
+      <text x="30" y="262"><tspan fill="#8a4b12" font-weight="700">notes</tspan><tspan dx="10">portfolio + tools registry</tspan></text>
+    </g>
+    <rect x="30" y="292" width="370" height="1" fill="#c9bfa4"/>
+    <text class="mono" x="30" y="328" font-size="12" fill="#8a4b12">FIELD DATA</text>
+    <text class="mono" x="30" y="358" font-size="12" fill="#5d5546">TanStack Start · Hono · React 19</text>
+    <text class="mono" x="30" y="382" font-size="12" fill="#5d5546">Workers · wrangler · CI · MIT</text>
+    <rect x="30" y="430" width="180" height="40" rx="3" fill="#1c1a14"/>
+    <text class="mono" x="46" y="456" font-size="13" fill="#f6f1e3">SOURCE ↗</text>
+    <rect x="30" y="490" width="370" height="50" fill="#f6f1e3" stroke="#c9bfa4"/>
+    <text class="serif" x="46" y="522" font-size="14" fill="#3a352a">自分の仕事を自分で記録する器。</text>
+  </g>
+  <!-- prev/next plates -->
+  <text class="mono" x="230" y="780" font-size="14" fill="#5d5546">CATALOGUE — prev / next specimen</text>
+  <g transform="translate(230,800)">
+    <rect width="520" height="90" rx="6" fill="#fffdf4" stroke="#a89a78"/>
+    <image href="assets/fv-tools.png" x="12" y="12" width="120" height="66" preserveAspectRatio="xMidYMin slice"/>
+    <text class="mono" x="150" y="40" font-size="14" fill="#8a4b12">PLATE 02 ← PREV</text>
+    <text class="sans" x="150" y="66" font-size="14" fill="#3a352a">tools — 開発ツール集</text>
+  </g>
+  <g transform="translate(850,800)">
+    <rect width="520" height="90" rx="6" fill="#fffdf4" stroke="#a89a78"/>
+    <image href="assets/fv-about.png" x="392" y="12" width="120" height="66" preserveAspectRatio="xMidYMin slice"/>
+    <text class="mono" x="12" y="40" font-size="14" fill="#8a4b12">NEXT → PLATE 03</text>
+    <text class="sans" x="12" y="66" font-size="14" fill="#3a352a">about — 制作者について</text>
+  </g>
+  <image href="assets/idle-0.png" x="1420" y="120" width="80" height="86" opacity=".95"/>
+</svg>
+</body></html>

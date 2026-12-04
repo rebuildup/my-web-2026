@@ -1,0 +1,52 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  html,body{margin:0;padding:0;background:#e8e0cd;}
+  svg{display:block;}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
+  .sans{font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;}
+  .serif{font-family:Georgia,"Hiragino Mincho ProN","Yu Mincho",serif;}
+</style></head><body>
+<svg width="1600" height="1000" viewBox="0 0 1600 1000" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="gridK2" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#d8cfb6" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="tapeK2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e8d9a8" stop-opacity=".85"/><stop offset="1" stop-color="#dcc98f" stop-opacity=".7"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="#e8e0cd"/>
+  <rect width="1600" height="1000" fill="url(#gridK2)" opacity=".5"/>
+  <line x1="150" y1="0" x2="150" y2="1000" stroke="#c96a5a" stroke-width="2" opacity=".6"/>
+  <text class="mono" x="60" y="55" font-size="18" fill="#8a4b12">SPATIAL STUDY — INDEX / OPEN JOURNAL SPREAD</text>
+  <text class="serif" x="60" y="105" font-size="36" font-weight="700" fill="#2a2620">見開きの採集帖 — left page entries, right page specimens</text>
+  <!-- left page: entries list -->
+  <rect x="190" y="150" width="640" height="740" rx="6" fill="#f6f1e3" stroke="#b8ad90" stroke-width="2"/>
+  <text class="mono" x="230" y="200" font-size="15" fill="#8a4b12">CONTENTS — 目次</text>
+  <g font-size="17" fill="#3a352a">
+    <text x="230" y="250"><tspan fill="#8a4b12" font-weight="700">01</tspan><tspan dx="16">index — field overview</tspan></text>
+    <text x="230" y="292"><tspan fill="#8a4b12" font-weight="700">02</tspan><tspan dx="16">portfolio — collected works</tspan></text>
+    <text x="230" y="334"><tspan fill="#8a4b12" font-weight="700">03</tspan><tspan dx="16">tools — field kit</tspan></text>
+    <text x="230" y="376"><tspan fill="#8a4b12" font-weight="700">04</tspan><tspan dx="16">about — the collector</tspan></text>
+    <text x="230" y="418"><tspan fill="#8a4b12" font-weight="700">05</tspan><tspan dx="16">contact — send a specimen</tspan></text>
+  </g>
+  <rect x="230" y="460" width="560" height="1" fill="#c9bfa4"/>
+  <text class="mono" x="230" y="510" font-size="13" fill="#8a4b12">NOTES</text>
+  <text class="sans" x="230" y="545" font-size="15" fill="#5d5546">each entry = one page of the journal;</text>
+  <text class="sans" x="230" y="572" font-size="15" fill="#5d5546">hover lifts the specimen card</text>
+  <image href="assets/idle-0.png" x="700" y="640" width="70" height="76" opacity=".95"/>
+  <!-- right page: featured specimen -->
+  <rect x="870" y="150" width="660" height="740" rx="6" fill="#f6f1e3" stroke="#b8ad90" stroke-width="2"/>
+  <g transform="translate(910,200)">
+    <rect x="-8" y="-8" width="580" height="420" fill="#fffdf4" stroke="#a89a78"/>
+    <image href="assets/fv-index.png" x="0" y="0" width="564" height="352" preserveAspectRatio="xMidYMid slice"/>
+    <rect x="-8" y="352" width="580" height="60" fill="#fffdf4"/>
+    <text class="mono" x="0" y="378" font-size="14" fill="#8a4b12">PLATE I — index / first view</text>
+    <text class="sans" x="0" y="400" font-size="13" fill="#5d5546">hero spread · pressed 2026-12</text>
+    <rect x="-40" y="-30" width="130" height="36" rx="3" fill="url(#tapeK2)" transform="rotate(-7 -40 -30)" opacity=".9"/>
+    <rect x="440" y="-30" width="130" height="36" rx="3" fill="url(#tapeK2)" transform="rotate(6 570 -30)" opacity=".9"/>
+  </g>
+  <text class="mono" x="910" y="700" font-size="13" fill="#5d5546">margin note: the index page is the cover plate — everything else files behind it.</text>
+  <path d="M910 730 q 160 14 320 -6" stroke="#8a7a58" stroke-width="3" fill="none" opacity=".7"/>
+</svg>
+</body></html>

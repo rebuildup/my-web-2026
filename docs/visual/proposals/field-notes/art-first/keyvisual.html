@@ -1,0 +1,92 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  html,body{margin:0;padding:0;background:#e8e0cd;}
+  svg{display:block;}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
+  .sans{font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;}
+  .serif{font-family:Georgia,"Hiragino Mincho ProN","Yu Mincho",serif;}
+</style></head><body>
+<svg width="1600" height="1000" viewBox="0 0 1600 1000" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="ruled" width="100" height="34" patternUnits="userSpaceOnUse">
+      <rect width="100" height="34" fill="none"/><line x1="0" y1="33" x2="100" y2="33" stroke="#c9bfa4" stroke-width="1"/>
+    </pattern>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#d8cfb6" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="tape" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e8d9a8" stop-opacity=".85"/><stop offset="1" stop-color="#dcc98f" stop-opacity=".7"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="#e8e0cd"/>
+  <rect width="1600" height="1000" fill="url(#grid)" opacity=".5"/>
+  <!-- red margin line -->
+  <line x1="150" y1="0" x2="150" y2="1000" stroke="#c96a5a" stroke-width="2" opacity=".6"/>
+  <!-- journal page -->
+  <rect x="190" y="60" width="1240" height="880" rx="6" fill="#f6f1e3" stroke="#b8ad90" stroke-width="2"/>
+  <rect x="190" y="60" width="1240" height="880" rx="6" fill="url(#ruled)" opacity=".8"/>
+  <!-- header -->
+  <text class="mono" x="230" y="120" font-size="18" fill="#8a4b12" letter-spacing="4">FIELD NOTES — OBSERVATION LOG</text>
+  <text class="serif" x="230" y="220" font-size="96" font-weight="700" fill="#2a2620">採集帖</text>
+  <text class="sans" x="560" y="200" font-size="30" fill="#5d5546">個人サイトの記録と標本</text>
+  <text class="mono" x="560" y="240" font-size="16" fill="#8a4b12">vol.2026 · specimans pressed &amp; catalogued</text>
+  <!-- FIG.01 specimen: index capture -->
+  <g transform="translate(230,300)">
+    <rect x="-8" y="-8" width="560" height="380" fill="#fffdf4" stroke="#a89a78"/>
+    <rect x="-8" y="-8" width="560" height="380" fill="none" stroke="#8a7a58" stroke-width="1" stroke-dasharray="4 4" transform="translate(8,8)"/>
+    <image href="assets/fv-index.png" x="0" y="0" width="544" height="340" preserveAspectRatio="xMidYMid slice"/>
+    <rect x="-8" y="300" width="560" height="72" fill="#fffdf4"/>
+    <text class="mono" x="0" y="330" font-size="15" fill="#8a4b12">FIG.01 — index / first view</text>
+    <text class="sans" x="0" y="356" font-size="14" fill="#5d5546">hero specimen · 1440×900</text>
+    <!-- tape corners -->
+    <rect x="-30" y="-26" width="120" height="34" rx="3" fill="url(#tape)" transform="rotate(-6 -30 -26)" opacity=".9"/>
+    <rect x="440" y="-26" width="120" height="34" rx="3" fill="url(#tape)" transform="rotate(5 560 -26)" opacity=".9"/>
+  </g>
+  <!-- FIG.02 specimen: about portrait crop -->
+  <g transform="translate(830,300)">
+    <rect x="-8" y="-8" width="300" height="380" fill="#fffdf4" stroke="#a89a78"/>
+    <svg x="0" y="0" width="284" height="340" viewBox="252 198 508 512" preserveAspectRatio="xMidYMid slice">
+      <image href="assets/fv-about.png" x="0" y="0" width="1440" height="900"/>
+    </svg>
+    <rect x="-8" y="300" width="300" height="72" fill="#fffdf4"/>
+    <text class="mono" x="0" y="330" font-size="15" fill="#8a4b12">FIG.02 — about</text>
+    <text class="sans" x="0" y="356" font-size="14" fill="#5d5546">portrait plate</text>
+    <rect x="60" y="-26" width="110" height="34" rx="3" fill="url(#tape)" transform="rotate(-4 115 -26)" opacity=".9"/>
+  </g>
+  <!-- FIG.03: tools -->
+  <g transform="translate(1170,300)">
+    <rect x="-8" y="-8" width="230" height="380" fill="#fffdf4" stroke="#a89a78"/>
+    <svg x="0" y="0" width="214" height="340" viewBox="235 204 420 696" preserveAspectRatio="xMidYMid slice">
+      <image href="assets/fv-tools.png" x="0" y="0" width="1440" height="900"/>
+    </svg>
+    <rect x="-8" y="300" width="230" height="72" fill="#fffdf4"/>
+    <text class="mono" x="0" y="330" font-size="15" fill="#8a4b12">FIG.03 — tools</text>
+    <text class="sans" x="0" y="356" font-size="14" fill="#5d5546">kit layout</text>
+    <rect x="40" y="-26" width="110" height="34" rx="3" fill="url(#tape)" transform="rotate(7 95 -26)" opacity=".9"/>
+  </g>
+  <!-- Melty specimen pinned -->
+  <g transform="translate(1400,620)">
+    <rect x="-10" y="-10" width="140" height="170" fill="#fffdf4" stroke="#a89a78" transform="rotate(3 60 75)"/>
+    <svg x="30" y="16" width="80" height="80" viewBox="0 0 100 100">
+      <circle cx="50" cy="52" r="44" fill="#ffcf8f"/>
+      <path d="M14 44 a 44 44 0 0 1 72 0 q -36 22 -72 0" fill="#f0b95e"/>
+      <path d="M8 40 l -10 -26 26 12 z" fill="#ffcf8f"/>
+      <path d="M92 40 l 10 -26 -26 12 z" fill="#ffcf8f"/>
+      <circle cx="34" cy="56" r="7" fill="#1c1a14"/>
+      <circle cx="66" cy="56" r="7" fill="#1c1a14"/>
+      <circle cx="36" cy="54" r="2.5" fill="#fff"/>
+      <circle cx="68" cy="54" r="2.5" fill="#fff"/>
+      <path d="M40 76 q 10 8 20 0" stroke="#1c1a14" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <ellipse cx="50" cy="92" rx="16" ry="6" fill="#e8a94e" opacity=".6"/>
+    </svg>
+    <text class="mono" x="60" y="146" font-size="12" fill="#8a4b12" text-anchor="middle" transform="rotate(3 60 75)">sp. melty</text>
+    <circle cx="12" cy="12" r="7" fill="#c96a5a"/>
+  </g>
+  <!-- margin annotations (red ink) -->
+  <text class="serif" x="30" y="420" font-size="26" fill="#c96a5a" transform="rotate(-90 30 420)">観察メモ —</text>
+  <text class="mono" x="230" y="760" font-size="15" fill="#5d5546">catalogue: index · portfolio · tools · about · contact</text>
+  <text class="mono" x="230" y="790" font-size="15" fill="#5d5546">press date: 2026-12 · condition: excellent</text>
+  <!-- pencil underline -->
+  <path d="M230 830 q 200 12 420 -4" stroke="#8a7a58" stroke-width="3" fill="none" opacity=".7"/>
+</svg>
+</body></html>

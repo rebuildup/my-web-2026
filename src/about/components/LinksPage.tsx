@@ -166,27 +166,32 @@ export function LinksPage({ groups }: LinksPageProps) {
 					   index and the lower list are ONE continuous index —
 					   the 「このサイト」 entrance sheet opens the same
 					   ledger the external groups continue, and the group
-					   index is a marginal nav rail beside the WHOLE list
-					   (sticky, spanning entrance + directory), so the eye
-					   travels index → group → target without a break. The
-					   standalone 「リンク一覧」 intro section is gone —
-					   the page is no longer read twice. */
+					   index is a marginal nav rail beside the directory,
+					   so the eye travels index → group → target without
+					   a break. The standalone 「リンク一覧」 intro section
+					   is gone — the page is no longer read twice.
+					   Round-24 review (Issue #1266, g03 — fourth round):
+					   the entrances now stand as their OWN top
+					   composition above the directory grid — the site's
+					   internal doors are grouped at the head
+					   independently, and only the external groups share
+					   the rail column. */
 					<PageSection label="Links index" separator>
+						{entranceGroup ? <SiteEntrances group={entranceGroup} index={entranceIndex} /> : null}
 						{/* Round-23 review (Issue #1266, g03 — third
-						    round): the content column widens to 9/12 so
-						    each group's band spans more of the sheet,
-						    and the sticky rail keeps its place beside
-						    the WHOLE sequence — entrances included. */}
+						    round): the content column widens so each
+						    group's band spans more of the sheet. Round-24
+						    (g03): the rail takes 4/12 — the bilingual
+						    `label / labelEn` rows plus the count meta
+						    squeezed and wrapped inside 3/12, so all four
+						    groups now fit the rail at one glance. */}
 						<Grid template="12" gap={{ base: '6', lg: '10' }}>
-							<GridItem span={{ base: 12, lg: 9 }}>
-								{entranceGroup ? (
-									<SiteEntrances group={entranceGroup} index={entranceIndex} />
-								) : null}
+							<GridItem span={{ base: 12, lg: 8 }}>
 								{directoryGroups.map(({ group, index }) => (
 									<DirectoryGroup key={group.id} group={group} index={index} />
 								))}
 							</GridItem>
-							<GridItem span={{ base: 12, lg: 3 }}>
+							<GridItem span={{ base: 12, lg: 4 }}>
 								<div
 									className={css({
 										position: 'sticky',

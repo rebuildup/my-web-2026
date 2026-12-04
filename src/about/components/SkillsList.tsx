@@ -1,9 +1,19 @@
 import { css } from '../../../styled-system/css';
 import { Badge } from '../../editorial/primitives/Badge';
+import { Disclosure } from '../../editorial/primitives/Disclosure';
 import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
 import { Grid } from '../../editorial/primitives/Grid';
 import { TextLink } from '../../editorial/primitives/TextLink';
-import { bodySansMd, noteSansSmBody } from '../../editorial/primitives/shared-styles';
+import { cardTitleClassName, cardTitleLinkClassName } from '../../editorial/primitives/card-title';
+import {
+	bodySansMd,
+	eyebrowMonoXs,
+	noteMonoSm,
+	noteSansSm,
+	noteSansSmBody,
+} from '../../editorial/primitives/shared-styles';
+import { PortfolioMediaFigure } from '../../portfolio/components/PortfolioMedia';
+import type { PortfolioProject } from '../../portfolio/schema';
 import {
 	SKILL_CATEGORY_LABELS,
 	SKILL_USAGE_LABELS,
@@ -12,6 +22,7 @@ import {
 	type SkillEntry,
 	groupSkillsByContext,
 } from '../skills';
+import { WorkTechChips, workType } from './work-facts';
 
 /**
  * SkillsList — the evidence-linked skills view, grouped by the body
@@ -55,15 +66,39 @@ import {
  *     two-up grid of compact slips with the usage stamp, so the
  *     eye reads it as a closed drawer, not a live toolchain.
  *
+ * Round-24 review (Issue #1266, g01 — the persistent failure):
+ * uniform ledger rows still owned the mid-page, so the chapter
+ * never answered 「この人は何を作る人か」. Each context group now
+ * opens on ANCHOR WORKS — the portfolio projects its skills'
+ * evidence hrefs name, resolved against the `projects` prop the
+ * route already loads — printed as compact plates that keep the
+ * cover, the recorded role and the declared technologies in one
+ * sightline (the same `workType` / `WorkTechChips` facts the
+ * works chapter prints). The exhaustive register then drops
+ * behind a native `<details>` disclosure at reference density:
+ * the catalogue stays complete and reachable, but it no longer
+ * competes with the works for the mid-page's attention.
+ *
  * Every skill keeps a continuous `SK.n` catalogue number across the
  * groups, so the chapter reads as one bound register.
  *
- * Composes `Badge` and the Panda style layer only — no route, no
- * binding, no peer obligation — so the Storybook story stands alone.
+ * Composes `Badge`, the Panda style layer and the portfolio media
+ * figure (the anchor plates' covers) — no route, no binding. The
+ * `portfolio` import direction is the same one `AboutPage` already
+ * declares (`about` resolves public project records for display;
+ * it owns no portfolio data).
  */
 
 export interface SkillsListProps {
 	readonly skills: readonly SkillEntry[];
+	/**
+	 * The page's curated works subset (round-24, Issue #1266, g01).
+	 * Optional so the standalone story keeps working without loader
+	 * data; a group whose evidence names no resolvable project simply
+	 * renders without an anchor strip — the disclosure still carries
+	 * its register.
+	 */
+	readonly projects?: readonly PortfolioProject[];
 }
 
 const CATEGORY_TONES: Readonly<Record<SkillCategory, 'accent' | 'neutral'>> = {
@@ -240,17 +275,115 @@ function ArchiveSkillItem({ skill, serial }: { skill: SkillEntry; serial: number
 	);
 }
 
+const PORTFOLIO_HREF = /^\/portfolio\/([^/?#]+)/;
+
+/**
+ * The works a context group is allowed to open on (round-24 review,
+ * Issue #1266, g01): resolved from the group's own evidence hrefs —
+ * a skill's `/portfolio/<slug>` evidence names the work that
+ * demonstrates the use, so the anchor is never a fabricated pick.
+ * Dedupe keeps committed order (first evidence mention wins) and
+ * the cap keeps the strip a shelf, not a second catalogue.
+ */
+function anchorWorks(
+	bucket: ReturnType<typeof groupSkillsByContext>[number],
+	projects: readonly PortfolioProject[] | undefined,
+): readonly PortfolioProject[] {
+	if (projects === undefined) return [];
+	const seen = new Set<string>();
+	const works: PortfolioProject[] = [];
+	for (const skill of bucket.skills) {
+		for (const evidence of skill.evidence) {
+			const slug = PORTFOLIO_HREF.exec(evidence.href)?.[1];
+			if (slug === undefined || seen.has(slug)) continue;
+			const project = projects.find((candidate) => candidate.slug === slug);
+			if (project === undefined) continue;
+			seen.add(slug);
+			works.push(project);
+			if (works.length >= 2) return works;
+		}
+	}
+	return works;
+}
+
+/**
+ * One anchor plate (round-24 review, Issue #1266, g01): the work's
+ * cover beside the facts that answer 「そこで何を担い、どの技術を
+ * 使ったか」 — type/period, title, recorded role and the declared
+ * technology chips, all at the works chapter's own small scale.
+ */
+function AnchorWork({ project }: { project: PortfolioProject }) {
+	const cover = project.media.find((m) => m.isCover) ?? project.media[0] ?? null;
+	return (
+		<li
+			className={css({
+				display: 'flex',
+				alignItems: 'flex-start',
+				gap: '4',
+				minWidth: '0',
+				padding: '4',
+				borderWidth: '1px',
+				borderStyle: 'solid',
+				borderColor: 'border.subtle',
+				borderRadius: 'sm',
+				backgroundColor: 'bg.subtle',
+			})}
+		>
+			{cover !== null ? (
+				<div className={css({ flexShrink: '0', width: { base: '7rem', md: '9rem' } })}>
+					<PortfolioMediaFigure media={cover} loading="lazy" frameAspectRatio="4 / 3" hideCaption />
+				</div>
+			) : null}
+			<div
+				className={css({
+					display: 'flex',
+					flexDirection: 'column',
+					gap: '2',
+					minWidth: '0',
+					flex: '1',
+				})}
+			>
+				<header
+					className={css({ display: 'flex', alignItems: 'baseline', gap: '2', flexWrap: 'wrap' })}
+				>
+					<span className={css(eyebrowMonoXs)}>{workType(project)}</span>
+					{project.periodLabel ? (
+						<span className={css({ ...noteMonoSm, color: 'text.muted' })}>
+							{project.periodLabel}
+						</span>
+					) : null}
+				</header>
+				<h4 className={cardTitleClassName}>
+					<a href={`/portfolio/${project.slug}`} className={cardTitleLinkClassName}>
+						{project.title}
+					</a>
+				</h4>
+				{project.role ? (
+					<p lang="ja" className={css(noteSansSm)}>
+						役割: {project.role}
+					</p>
+				) : null}
+				<WorkTechChips project={project} />
+			</div>
+		</li>
+	);
+}
+
 function ContextGroup({
 	bucket,
 	firstSerial,
+	projects,
 }: {
 	bucket: ReturnType<typeof groupSkillsByContext>[number];
 	firstSerial: number;
+	projects?: readonly PortfolioProject[];
 }) {
 	const { context, skills } = bucket;
 	const density = GROUP_DENSITY[context.id];
+	const anchors = anchorWorks(bucket, projects);
+	const lastSerial = firstSerial + skills.length - 1;
 	return (
-		<Stack as="section" gap="2" aria-label={context.label}>
+		<Stack as="section" gap="3" aria-label={context.label}>
 			<Stack gap="1">
 				<h3 className={groupLabelStyle}>
 					{context.href ? (
@@ -269,24 +402,50 @@ function ContextGroup({
 					<p className={groupDescriptionStyle}>{context.description}</p>
 				) : null}
 			</Stack>
-			{density === 'archive' ? (
-				<Grid as="ul" columns={2} gap="4" className={listResetClassName}>
-					{skills.map((skill, index) => (
-						<ArchiveSkillItem key={skill.id} skill={skill} serial={firstSerial + index} />
-					))}
-				</Grid>
-			) : (
-				<Stack as="ul" gap="0" className={listResetClassName}>
-					{skills.map((skill, index) => (
-						<SkillItem key={skill.id} skill={skill} serial={firstSerial + index} />
-					))}
+			{anchors.length > 0 ? (
+				<Stack gap="2">
+					<p className={css({ ...noteMonoSm, margin: '0', color: 'text.muted' })}>
+						この群を裏付ける作品 — WORKS BEHIND THIS STACK
+					</p>
+					<Grid as="ul" columns={2} gap="4" className={listResetClassName}>
+						{anchors.map((project) => (
+							<AnchorWork key={project.id} project={project} />
+						))}
+					</Grid>
 				</Stack>
-			)}
+			) : null}
+			{/* Round-24 review (Issue #1266, g01): the exhaustive
+			    register is reference material — it drops behind a
+			    native disclosure so the anchor plates above carry the
+			    group's first read. `details`/`summary` keeps it
+			    reachable with no JavaScript. */}
+			<Disclosure
+				summary={
+					<span className={css({ fontFamily: 'mono', fontSize: 'sm', letterSpacing: '0.04em' })}>
+						{catalogueNumber(firstSerial)}–{catalogueNumber(lastSerial)} · 全 {skills.length}{' '}
+						件の技術目録
+					</span>
+				}
+			>
+				{density === 'archive' ? (
+					<Grid as="ul" columns={2} gap="4" className={listResetClassName}>
+						{skills.map((skill, index) => (
+							<ArchiveSkillItem key={skill.id} skill={skill} serial={firstSerial + index} />
+						))}
+					</Grid>
+				) : (
+					<Stack as="ul" gap="0" className={listResetClassName}>
+						{skills.map((skill, index) => (
+							<SkillItem key={skill.id} skill={skill} serial={firstSerial + index} />
+						))}
+					</Stack>
+				)}
+			</Disclosure>
 		</Stack>
 	);
 }
 
-export function SkillsList({ skills }: SkillsListProps) {
+export function SkillsList({ skills, projects }: SkillsListProps) {
 	const groups = groupSkillsByContext(skills);
 	if (groups.length === 0) {
 		return (
@@ -301,7 +460,14 @@ export function SkillsList({ skills }: SkillsListProps) {
 			{groups.map((bucket) => {
 				const firstSerial = serial + 1;
 				serial += bucket.skills.length;
-				return <ContextGroup key={bucket.context.id} bucket={bucket} firstSerial={firstSerial} />;
+				return (
+					<ContextGroup
+						key={bucket.context.id}
+						bucket={bucket}
+						firstSerial={firstSerial}
+						projects={projects}
+					/>
+				);
 			})}
 		</Stack>
 	);

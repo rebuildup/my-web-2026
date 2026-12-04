@@ -35,6 +35,7 @@ import { AboutHero } from './AboutHero';
 import { AboutSectionSpy } from './AboutSectionSpy';
 import { CareerTimeline } from './CareerTimeline';
 import { SkillsList } from './SkillsList';
+import { WorkTechChips, workType } from './work-facts';
 
 /**
  * Issue #1266 v2 — the dossier reads as a filed log: every chapter
@@ -102,13 +103,6 @@ export interface AboutPageProps {
 	footerExtras?: ReactNode;
 }
 
-const FACET_LABEL: Readonly<Record<string, string>> = {
-	develop: 'Develop',
-	video: 'Video',
-	design: 'Design',
-	other: 'Other',
-};
-
 /**
  * On-site reference links in the footer (Issue #390 added `/links`
  * and `/commission`; `/keyboard` predates them; Issue #381 added
@@ -152,7 +146,7 @@ export function AboutPage({ data, footerExtras }: AboutPageProps) {
 			<main id="about-main">
 				<IdentitySection identity={identity} />
 				<InterestsSection interests={interests} />
-				<SkillsSection skills={skills} />
+				<SkillsSection skills={skills} projects={experience} />
 				<ExperienceSection projects={experience} />
 				<CareerSection entries={careerHistory} />
 				<CurrentSection items={current} />
@@ -311,7 +305,13 @@ function InterestsSection({ interests }: { interests: AboutPageData['interests']
 /* Skills section                                                             */
 /* -------------------------------------------------------------------------- */
 
-function SkillsSection({ skills }: { skills: readonly SkillEntry[] }) {
+function SkillsSection({
+	skills,
+	projects,
+}: {
+	skills: readonly SkillEntry[];
+	projects: readonly PortfolioProject[];
+}) {
 	return (
 		<PageSection labelledBy="about-section-skills" separator>
 			{/* Round-11 review (Issue #1266): the chapter drops the
@@ -319,14 +319,19 @@ function SkillsSection({ skills }: { skills: readonly SkillEntry[] }) {
 			    the skills register below reads as a bound catalogue
 			    — a different composition from the works plates in
 			    Identity and the date axis in Career, distinguishable
-			    before any heading is read. */}
+			    before any heading is read. Round-24 review (g01):
+			    the chapter is rebuilt around the works it evidences —
+			    `projects` lets each context group mount the cover,
+			    role and technologies of the work that demonstrates
+			    its stack, and the exhaustive register drops behind a
+			    disclosure at reference density. */}
 			<SectionHeading
 				id="about-section-skills"
 				eyebrow={figEyebrow('FIG.03', '03 — Skills')}
 				title="技術 / Skills"
 				description="制作記録で裏付けられた技術だけを掲載。習熟度の数値化はしません。"
 			/>
-			<SkillsList skills={skills} />
+			<SkillsList skills={skills} projects={projects} />
 		</PageSection>
 	);
 }
@@ -350,9 +355,12 @@ function SkillsSection({ skills }: { skills: readonly SkillEntry[] }) {
  * declares beside them. The remaining works drop to a dense ruled
  * register — index, title, role/period and tech chips per row —
  * so they read as the supporting shelf, not as competitors. The
- * Skills chapter is demoted one density step in `SkillsList` for
- * the same reason: the tech inventory is evidence FOR the works,
- * not the mid-page subject.
+ * Skills chapter answers the same review in round 24 (g01): each
+ * context group now opens on the work that evidences its stack —
+ * cover, role and declared technologies adjacent — and the
+ * exhaustive register drops behind a disclosure, so the tech
+ * inventory stays evidence FOR the works instead of reading as a
+ * second protagonist of the mid-page.
  */
 function ExperienceSection({ projects }: { projects: readonly PortfolioProject[] }) {
 	const [lead, ...rest] = projects;
@@ -401,48 +409,6 @@ function ExperienceSection({ projects }: { projects: readonly PortfolioProject[]
 				すべての作品と解説は <TextLink href="/portfolio">/portfolio</TextLink> にあります。
 			</p>
 		</PageSection>
-	);
-}
-
-/** The facet label shared by the lead plate and the register rows. */
-function workType(project: PortfolioProject): string {
-	return project.facets[0] ? (FACET_LABEL[project.facets[0]] ?? project.facets[0]) : 'Project';
-}
-
-/**
- * The technologies a work declares, as quiet mono chips — shared by
- * the lead plate and the register rows so 「使った技術」 always sits
- * beside its work, at the same small scale.
- */
-function WorkTechChips({ project }: { project: PortfolioProject }) {
-	if (project.technologies.length === 0) return null;
-	return (
-		<Cluster
-			as="ul"
-			gap="2"
-			aria-label={`${project.title} の技術`}
-			className={cx(listResetClassName)}
-		>
-			{project.technologies.map((tech) => (
-				<li
-					key={tech}
-					className={css({
-						fontFamily: 'mono',
-						fontSize: 'xs',
-						letterSpacing: '0.04em',
-						color: 'text.muted',
-						borderWidth: '1px',
-						borderStyle: 'solid',
-						borderColor: 'border.subtle',
-						borderRadius: '2px',
-						paddingInline: '2',
-						paddingBlock: '1',
-					})}
-				>
-					{tech}
-				</li>
-			))}
-		</Cluster>
 	);
 }
 

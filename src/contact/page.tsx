@@ -131,12 +131,28 @@ export interface ContactPageProps {
  * answer 「自分の用件をここに送れるか」 and 「どこから送るか」
  * from the composition before reading a sentence.
  *
+ * Round-24 review (Issue #1266, g02 — fifteenth round): at FIRST
+ * GLANCE the primary channel and its link still were not
+ * findable — the 用件 field's three tag rows sat ABOVE the route,
+ * so the eye met a checklist before the destination. The slip's
+ * field order inverts: ① 宛先 (the channel rows with the GitHub
+ * link at route scale — now literally the slip's first field, so
+ * 「どこへ連絡するか」 is answered before any condition is read)
+ * → ② 用件 (the three acceptable request types as compact tag
+ * rows directly beneath the link — 「どこで、何を伝えればよいか」
+ * in one glance) → ③ 書き添えるもの (unchanged, keyed by the same
+ * ordinals) → ④ 送る前の確認 (unchanged, last — the cautions and
+ * the 掲載記録 section stay below, readable only after the send
+ * decision is made).
+ *
  * Layout (round-14 review, Issue #1266 — gaze order contact →
  * checks → attach → record; round-15 — contact → attach → send
  * → record; round-17 — ONE slip: 宛先 → 書き添え → 確認 → record;
  * round-20 — ONE opening unit: 送る先 | 送る条件(用途+書き添え
  * +送る前の確認) → record; round-21 — ONE bordered slip plate whose
- * fields are 宛先 → 用件 → 書き添え → 確認, record on a sunken band):
+ * fields are 宛先 → 用件 → 書き添え → 確認, record on a sunken band;
+ * round-24 — 宛先 leads: the route-scale link is the slip's FIRST
+ * field, 用件/書き添え/確認 follow as subordinate rows):
  *   - Hero: <h1> + ONE bordered slip plate (`FieldPaper` + tape)
  *     whose fields read 宛先 → 用件 → 書き添えるもの → 送る前の確認;
  *     each field is a mono-eyebrow label over its value, ruled
@@ -308,10 +324,12 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
  * round; re-weighted in round-22, thirteenth round): a single
  * bordered `FieldPaper` plate, taped to the sheet, whose contents
  * are the FIELDS of one form, ordered as the send decision itself
- * (round-23, fourteenth round): 用件を照合 (compact purpose tags)
- * → 宛先 (channel rows; the GitHub link at route scale is the
- * slip's one primary action) → 書き添えるもの (attach notes keyed
- * by the same ordinals, directly under the link) → 送る前の確認.
+ * (round-23, fourteenth round; inverted in round-24, fifteenth
+ * round): 宛先 (channel rows; the GitHub link at route scale is
+ * the slip's one primary action AND its first field) → 用件を照合
+ * (compact purpose tags directly beneath the link) →
+ * 書き添えるもの (attach notes keyed by the same ordinals,
+ * gathered directly under the link) → 送る前の確認.
  * Round-22 demoted every supplement
  * one step so the ANCHOR — the channel rows with the GitHub link
  * at route scale and the primary row's 用途 at body size — is the
@@ -329,12 +347,13 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
  */
 /**
  * The slip's three acceptable request types (round-23 review,
- * Issue #1266 — fourteenth round). Each purpose prints TWICE by
- * design: once as a compact tag in the 用件 field (the "does my
- * request fit" check, read BEFORE the route) and once as the
- * ordinal key of its attach note in the 書き添えるもの field
- * (read directly under the link) — the same `01 / 02 / 03`
- * ordinals bind the two fields without repeating the titles.
+ * Issue #1266 — fourteenth round; repositioned in round-24,
+ * fifteenth round). Each purpose prints TWICE by design: once as
+ * a compact tag in the 用件 field (the "does my request fit"
+ * check, read directly beneath the route since round-24) and once
+ * as the ordinal key of its attach note in the 書き添えるもの
+ * field — the same `01 / 02 / 03` ordinals bind the two fields
+ * without repeating the titles.
  */
 const SLIP_PURPOSES: ReadonlyArray<{ index: string; title: string; note: ReactNode }> = [
 	{
@@ -388,35 +407,22 @@ function ContactSlip({ channels }: { channels: readonly PublicContactChannel[] }
 							color: 'text.muted',
 						})}
 					>
-						用件 → 宛先 → 書き添え → 確認
+						宛先 → 用件 → 書き添え → 確認
 					</span>
 				</header>
-				{/* Round-23 review (Issue #1266, g02 — fourteenth
-				    round): the slip's fields now read in the order the
-				    send decision is made — ① 用件を照合 (the three
-				    acceptable request types as compact tag rows) →
-				    ② 宛先 (the channel rows; the GitHub link at route
-				    scale is the slip's ONE primary action, standing
-				    independent of any prose) → ③ 書き添えるもの (the
-				    attach notes keyed by the same ordinals, gathered
-				    directly under the link) → ④ 送る前の確認. */}
-				<SlipField first label="用件 — PURPOSE / どんな用件を送れるか">
-					<ul
-						className={css({
-							margin: '0',
-							padding: '0',
-							listStyle: 'none',
-							display: 'flex',
-							flexDirection: 'column',
-							gap: '2',
-						})}
-					>
-						{SLIP_PURPOSES.map((purpose) => (
-							<PurposeTag key={purpose.index} index={purpose.index} title={purpose.title} />
-						))}
-					</ul>
-				</SlipField>
-				<SlipField label="宛先 — ADDRESSEE / GitHub へ送る">
+				{/* Round-24 review (Issue #1266, g02 — fifteenth
+				    round): the fields now lead with the DESTINATION —
+				    ① 宛先 (the channel rows; the GitHub link at route
+				    scale is the slip's ONE primary action and its
+				    first field, so 「どこへ連絡するか」 is the first
+				    thing fixated) → ② 用件を照合 (the three
+				    acceptable request types as compact tag rows
+				    directly beneath the link — 「どこで、何を伝え
+				    ればよいか」 in one glance) → ③ 書き添えるもの
+				    (the attach notes keyed by the same ordinals)
+				    → ④ 送る前の確認. The pre-send cautions and the
+				    掲載記録 section stay below the decision. */}
+				<SlipField first label="宛先 — ADDRESSEE / GitHub へ送る">
 					<ul
 						data-testid="contact-channels"
 						className={cx(
@@ -430,6 +436,22 @@ function ContactSlip({ channels }: { channels: readonly PublicContactChannel[] }
 					>
 						{channels.map((ch, index) => (
 							<SlipRow key={ch.id} channel={ch} primary={index === 0} />
+						))}
+					</ul>
+				</SlipField>
+				<SlipField label="用件 — PURPOSE / どんな用件を送れるか">
+					<ul
+						className={css({
+							margin: '0',
+							padding: '0',
+							listStyle: 'none',
+							display: 'flex',
+							flexDirection: 'column',
+							gap: '2',
+						})}
+					>
+						{SLIP_PURPOSES.map((purpose) => (
+							<PurposeTag key={purpose.index} index={purpose.index} title={purpose.title} />
 						))}
 					</ul>
 				</SlipField>
@@ -502,10 +524,11 @@ function SlipField({
 
 /**
  * One acceptable request type in the slip's 用件 field (round-23
- * review, Issue #1266 — fourteenth round): a compact tag row —
- * mono ordinal plus the request type in a hairline chip — so the
- * reader can match their own 用件 against the list in one glance,
- * before the route below is read. Short lines, not prose.
+ * review, Issue #1266 — fourteenth round; moved beneath the route
+ * in round-24, fifteenth round): a compact tag row — mono ordinal
+ * plus the request type in a hairline chip — so the reader can
+ * match their own 用件 against the list in one glance, directly
+ * under the link they would send to. Short lines, not prose.
  */
 function PurposeTag({ index, title }: { index: string; title: string }) {
 	return (

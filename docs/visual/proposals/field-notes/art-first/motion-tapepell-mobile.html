@@ -1,0 +1,79 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  html,body{margin:0;padding:0;background:#e8e0cd;overflow:hidden;}
+  svg{display:block;}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
+  .sans{font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;}
+  .serif{font-family:Georgia,"Hiragino Mincho ProN","Yu Mincho",serif;}
+  #card{transition:transform 1.1s cubic-bezier(.2,.7,.2,1) .9s;}
+  #cardShadow{transition:opacity .9s ease .9s, transform .9s ease .9s;}
+  #tapeL{transition:transform 1.3s cubic-bezier(.5,0,.7,.4) .2s, opacity .9s ease 1.3s;transform-origin:100% 0%;}
+  #tapeR{transition:transform 1.3s cubic-bezier(.5,0,.7,.4) .55s, opacity .9s ease 1.6s;transform-origin:0% 0%;}
+  #stamp{transition:opacity .25s ease 2.9s, transform .28s cubic-bezier(.3,1.6,.5,1) 2.9s;transform-origin:center;transform-box:fill-box;}
+  body.phase1 #tapeL{transform:translate(-24px,-36px) rotate(-24deg);opacity:0;}
+  #peel{transition:opacity .3s ease 1.1s;}
+  body.phase1 #peel{opacity:1;}
+  body.phase3 #peel{opacity:0;}
+  body.phase1 #tapeR{transform:translate(24px,-32px) rotate(20deg);opacity:0;}
+  body.phase2 #card{transform:translateY(-12px);}
+  body.phase2 #cardShadow{opacity:.25;transform:translateY(-8px) scaleX(.96);}
+  body.phase3 #card{transform:translateY(0);}
+  body.phase3 #cardShadow{opacity:.55;transform:translateY(0) scaleX(1);}
+  body.phase3 #stamp{opacity:1;transform:scale(1);}
+</style></head><body>
+<svg width="390" height="844" viewBox="0 0 390 844" xmlns="http://www.w3.org/2000/svg">
+  <rect width="390" height="844" fill="#e8e0cd"/>
+  <text class="mono" x="16" y="30" font-size="11" fill="#8a4b12">MOTION — tapepell MOBILE</text>
+  <!-- desk shadow under card -->
+  <ellipse id="cardShadow" cx="195" cy="420" rx="160" ry="9" fill="#3d2f22" opacity=".5"/>
+  <g id="card" transform="translate(24,80)">
+    <rect x="-6" y="-6" width="342" height="360" fill="#fffdf4" stroke="#a89a78" stroke-width="2"/>
+    <svg x="0" y="0" width="330" height="230" viewBox="140 80 1140 795" preserveAspectRatio="xMidYMid slice">
+      <image href="assets/fv-index.png" x="0" y="0" width="1440" height="900"/>
+    </svg>
+    <rect x="-6" y="232" width="342" height="122" fill="#fffdf4"/>
+    <text class="mono" x="8" y="262" font-size="13" fill="#8a4b12">PLATE I — index</text>
+    <text class="serif" x="8" y="292" font-size="20" font-weight="700" fill="#1c1a14">採集帖</text>
+    <text class="mono" x="8" y="318" font-size="10" fill="#5d5546">pressed 2026-12 · excellent</text>
+    <rect x="8" y="332" width="150" height="1" fill="#c9bfa4"/>
+    <text class="mono" x="8" y="350" font-size="9" fill="#8a4b12">hero headline = cover</text>
+    <g id="peel" opacity="0">
+      <path d="M-24 -22 q 32 -14 72 -6 q 24 5 40 18 l -6 11 q -32 -18 -74 -10 q -24 5 -32 -13 z" fill="#dcc98f" opacity=".95"/>
+    </g>
+    <g id="tapeL">
+      <rect x="-22" y="-22" width="104" height="30" rx="3" fill="#e8d9a8" opacity=".9" transform="rotate(-8 -22 -22)"/>
+      <rect x="-22" y="-22" width="104" height="30" rx="3" fill="#dcc98f" opacity=".5" transform="rotate(-8 -22 -22) translate(5 6)"/>
+    </g>
+    <g id="tapeR">
+      <rect x="240" y="-22" width="104" height="30" rx="3" fill="#e8d9a8" opacity=".9" transform="rotate(7 292 -22)"/>
+      <rect x="240" y="-22" width="104" height="30" rx="3" fill="#dcc98f" opacity=".5" transform="rotate(7 292 -22) translate(-5 6)"/>
+    </g>
+    <g id="stamp" opacity="0" transform="scale(1.4)">
+      <rect x="196" y="250" width="110" height="44" rx="5" fill="none" stroke="#c96a5a" stroke-width="3"/>
+      <text class="mono" x="214" y="280" font-size="15" fill="#c96a5a">FILED</text>
+    </g>
+  </g>
+  <!-- companion field note below -->
+  <g transform="translate(24,462)">
+    <rect x="-4" y="-4" width="342" height="210" fill="#fffdf4" stroke="#a89a78"/>
+    <text class="mono" x="12" y="30" font-size="12" fill="#8a4b12">FIELD LOG — 02</text>
+    <text class="serif" x="12" y="62" font-size="18" font-weight="700" fill="#1c1a14">採集メモ</text>
+    <rect x="12" y="74" width="300" height="1" fill="#c9bfa4"/>
+    <text class="mono" x="12" y="102" font-size="10" fill="#5d5546">site — my-web-2026</text>
+    <text class="mono" x="12" y="124" font-size="10" fill="#5d5546">press — 2026-12</text>
+    <text class="mono" x="12" y="146" font-size="10" fill="#5d5546">state — live · public</text>
+    <rect x="12" y="160" width="300" height="1" fill="#c9bfa4"/>
+    <text class="mono" x="12" y="182" font-size="10" fill="#8a4b12">note</text>
+    <text class="sans" x="12" y="200" font-size="10" fill="#5d5546">hero headline kept as the cover.</text>
+    <rect x="230" y="-18" width="80" height="24" rx="3" fill="#e8d9a8" opacity=".9" transform="rotate(5 270 -18)"/>
+    <ellipse cx="170" cy="222" rx="150" ry="7" fill="#8a7a58" opacity=".3"/>
+  </g>
+  <text class="mono" x="16" y="800" font-size="10" fill="#5d5546">peel → settle → stamp · same motion at thumb width</text>
+</svg>
+<script>
+  setTimeout(()=>document.body.classList.add('phase1'),900);
+  setTimeout(()=>document.body.classList.add('phase2'),2200);
+  setTimeout(()=>document.body.classList.remove('phase2'),3400);
+  setTimeout(()=>document.body.classList.add('phase3'),3800);
+</script>
+</body></html>

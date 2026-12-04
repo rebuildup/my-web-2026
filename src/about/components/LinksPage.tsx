@@ -496,6 +496,17 @@ interface DirectoryTreatment {
 	 * fourth treatment, so all four groups read apart at a glance.
 	 */
 	readonly plate: 'ledger' | 'stock' | 'plate';
+	/**
+	 * Round-22 review (Issue #1266, g03): the group's COLUMN
+	 * INDENT — how far its rows sit in from the group's own
+	 * heading edge. The four groups must differ SPATIALLY before
+	 * any heading is read: the entrance sheet is a pinned plate,
+	 * the accounts shelf is a flush open ledger, the development
+	 * shelf is an indented stock offcut and the games shelf is a
+	 * deeply inset raised plate — ground, indent, density and
+	 * name size all vary together.
+	 */
+	readonly inset: '0' | '3' | '5';
 }
 
 const DIRECTORY_TREATMENT: Readonly<Record<string, DirectoryTreatment>> = {
@@ -505,6 +516,7 @@ const DIRECTORY_TREATMENT: Readonly<Record<string, DirectoryTreatment>> = {
 		nameSize: 'md',
 		gap: '16',
 		plate: 'ledger',
+		inset: '0',
 	},
 	development: {
 		note: '開発 — 技術記事・プロフィール・競技の公開記録',
@@ -512,6 +524,7 @@ const DIRECTORY_TREATMENT: Readonly<Record<string, DirectoryTreatment>> = {
 		nameSize: 'md',
 		gap: '20',
 		plate: 'stock',
+		inset: '3',
 	},
 	games: {
 		note: 'ゲーム・その他 — ゲーム内の公開プロフィール',
@@ -519,6 +532,7 @@ const DIRECTORY_TREATMENT: Readonly<Record<string, DirectoryTreatment>> = {
 		nameSize: 'lg',
 		gap: '24',
 		plate: 'plate',
+		inset: '5',
 	},
 };
 
@@ -528,6 +542,7 @@ const DEFAULT_TREATMENT: DirectoryTreatment = {
 	nameSize: 'md',
 	gap: '20',
 	plate: 'ledger',
+	inset: '0',
 };
 
 /**
@@ -663,8 +678,12 @@ function DirectoryGroup({ group, index }: { group: AboutLinkGroup; index: number
 			{/* Round-16 review (Issue #1266): the shelf note — one line
 			    that says what kind of index this block is, so the three
 			    external groups no longer open with identical
-			    heading + rows. */}
-			{treatment.note ? (
+			    heading + rows. Round-22 (g03): on a mounted plate the
+			    note moves INSIDE the ground as the plate's own
+			    caption — the ledger keeps it above the open column —
+			    so the note's POSITION is part of the group's spatial
+			    signature, not just its words. */}
+			{treatment.plate === 'ledger' && treatment.note ? (
 				<p
 					className={css({
 						margin: '0',
@@ -684,8 +703,35 @@ function DirectoryGroup({ group, index }: { group: AboutLinkGroup; index: number
 			    the group's own plate — ledger stays open, the other
 			    shelves sit on a stock offcut or a raised sheet, so
 			    the four groups differ by GROUND before any heading
-			    is read. */}
-			<div className={cx(PLATE_CLASS[treatment.plate], css({ marginBlockStart: '4' }))}>
+			    is read. Round-22 (g03): `marginInlineStart` carries
+			    the group's column indent (`treatment.inset`) — the
+			    ledger sits flush, the stock offcut steps in, the
+			    raised plate steps in furthest — so ground AND column
+			    role both mark the group boundary. */}
+			<div
+				className={cx(
+					PLATE_CLASS[treatment.plate],
+					css({
+						marginBlockStart: '4',
+						marginInlineStart: treatment.inset === '0' ? '0' : treatment.inset,
+					}),
+				)}
+			>
+				{treatment.plate !== 'ledger' && treatment.note ? (
+					<p
+						className={css({
+							margin: '0',
+							marginBlockEnd: '3',
+							fontFamily: 'sans',
+							fontSize: 'sm',
+							lineHeight: '1.6',
+							color: 'text.muted',
+							textWrap: 'pretty',
+						})}
+					>
+						{treatment.note}
+					</p>
+				) : null}
 				<ul
 					data-testid={`links-group-${group.id}`}
 					className={cx(

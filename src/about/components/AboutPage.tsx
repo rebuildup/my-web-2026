@@ -19,7 +19,6 @@ import {
 	eyebrowMonoXs,
 	eyebrowMonoXsLoose,
 	noteMonoSm,
-	noteSansMd,
 	noteSansSm,
 	rowGap3,
 	rowWrapGap3,
@@ -54,12 +53,14 @@ function figEyebrow(fig: string, label: string) {
  *
  * Reading order (per `docs/personal/domain.md` §12):
  *   - Hero: identity (name + handle + role)
- *   - 01 — Identity      (name / handle / role cluster + the works
- *                         showcase — round-11: the major visual beat
- *                         mounts right after the self-intro record)
+ *   - 01 — Identity      (name / handle / role cluster)
  *   - 02 — Interests     (the throughlines that connect portfolio items)
  *   - 03 — Skills        (evidence-linked toolchain register, full-width)
- *   - 04 — Experience    (curated narrative subset of /portfolio)
+ *   - 04 — Experience    (the ONE works section — round-22 review,
+ *                         Issue #1266: each work's cover, role and
+ *                         technologies read together in a single
+ *                         plate, and the chapter flows straight into
+ *                         Career → Current)
  *   - 05 — Career        (verified history as a date-axis timeline, Issue #389)
  *   - 06 — Current       (today)
  *   - 07 — Future        (active vs parked)
@@ -148,7 +149,7 @@ export function AboutPage({ data, footerExtras }: AboutPageProps) {
 			    shared text-block hero. */}
 			<AboutHero identity={identity} />
 			<main id="about-main">
-				<IdentitySection identity={identity} projects={experience} />
+				<IdentitySection identity={identity} />
 				<InterestsSection interests={interests} />
 				<SkillsSection skills={skills} />
 				<ExperienceSection projects={experience} />
@@ -175,13 +176,7 @@ export function AboutPage({ data, footerExtras }: AboutPageProps) {
 /* Identity section                                                           */
 /* -------------------------------------------------------------------------- */
 
-function IdentitySection({
-	identity,
-	projects,
-}: {
-	identity: AboutPageData['identity'];
-	projects: readonly PortfolioProject[];
-}) {
+function IdentitySection({ identity }: { identity: AboutPageData['identity'] }) {
 	const rows: ReadonlyArray<{ label: string; value: string }> = [
 		{ label: 'Name', value: identity.name },
 		{ label: 'Handle', value: identity.handle },
@@ -218,14 +213,12 @@ function IdentitySection({
 					))}
 				</dl>
 			</SectionHeading>
-			{/* Round-11 review (Issue #1266): the works plates used
-				    to live inside the skills chapter's narrow right
-				    column, so the page's first images arrived late and
-				    small. The showcase now mounts directly under the
-				    self-intro record — 「冒頭の自己紹介に続く主要な
-				    見せ場」 — at full measure, so 「何を作る人か」
-				    reads before the reader reaches the registers. */}
-			<WorksShowcase projects={projects} />
+			{/* Round-22 review (Issue #1266, g01): the works plates
+			    used to be re-listed here AND again inside 経験, so the
+			    same works read twice and the dead band after the hero
+			    thumbnail grew. The ONE works section now lives in
+			    `ExperienceSection` — this chapter stays the identity
+			    record only. */}
 		</PageSection>
 	);
 }
@@ -337,155 +330,35 @@ function SkillsSection({ skills }: { skills: readonly SkillEntry[] }) {
 	);
 }
 
+/* -------------------------------------------------------------------------- */
+/* Experience section — the ONE works section                                */
+/* -------------------------------------------------------------------------- */
+
 /**
- * WorksShowcase — the page's major works beat (round-11 review,
- * Issue #1266). It mounts inside the Identity chapter, directly
- * under the self-intro record, so 「何を作る人か」 is answered by
- * image before the reader reaches the registers. Each card is one
- * published work plate: the cover frame (the "screen"), the
- * recorded role, a one-line summary, and the `technologies` the
- * project itself declares — so a reader sees WHICH work a
- * technology belongs to. Projects without a published cover still
- * render their text plate; the figure is simply absent rather than
- * fabricated.
+ * ExperienceSection — the page's single works chapter (round-22
+ * review, Issue #1266, g01). The round-11 showcase and the old
+ * prose re-list used to print the same projects twice — once as
+ * plates under Identity, once as text rows here — so 「代表作」 and
+ * 「経験」 read as two catalogues of the same works. They are now
+ * ONE section: every card carries the work's cover plate, its
+ * recorded role and the `technologies` it declares in a single
+ * sightline, so image / 担当 / 技術 bind to the same work at a
+ * glance. The chapter sits directly before Career → Current, so
+ * the gaze travels works → 経歴 → 現在 without a second listing
+ * in between.
  */
-function WorksShowcase({ projects }: { projects: readonly PortfolioProject[] }) {
-	if (projects.length === 0) return null;
-	return (
-		<Stack
-			as="section"
-			gap="4"
-			aria-label="代表作 / Signature works"
-			className={css({ marginBlockStart: '8' })}
-		>
-			<h3
-				className={css({
-					margin: '0',
-					fontFamily: 'heading',
-					fontSize: 'lg',
-					fontWeight: '700',
-					lineHeight: '1.3',
-					letterSpacing: '-0.01em',
-					color: 'text.default',
-				})}
-			>
-				代表作{' '}
-				<span
-					lang="en"
-					className={css({
-						fontFamily: 'mono',
-						fontSize: 'sm',
-						fontWeight: '400',
-						letterSpacing: '0.04em',
-						color: 'text.muted',
-					})}
-				>
-					/ Signature works
-				</span>
-			</h3>
-			<Grid columns={2} gap="6" equalRows>
-				{projects.map((project) => {
-					const cover = project.media.find((m) => m.isCover) ?? project.media[0] ?? null;
-					const type = project.facets[0]
-						? (FACET_LABEL[project.facets[0]] ?? project.facets[0])
-						: 'Project';
-					return (
-						<article
-							key={project.id}
-							className={css({
-								display: 'flex',
-								flexDirection: 'column',
-								gap: '3',
-								minWidth: '0',
-							})}
-						>
-							{cover !== null ? (
-								<PortfolioMediaFigure media={cover} loading="lazy" frameAspectRatio="16 / 9" />
-							) : null}
-							<header className={css(rowWrapGap3)}>
-								<span aria-hidden="true" className={css(eyebrowMonoXsLoose)}>
-									{type}
-								</span>
-								{project.periodLabel ? (
-									<span
-										className={css({
-											fontFamily: 'mono',
-											fontSize: 'xs',
-											letterSpacing: '0.04em',
-											color: 'text.muted',
-										})}
-									>
-										{project.periodLabel}
-									</span>
-								) : null}
-							</header>
-							<h4 className={cardTitleClassName}>
-								<a href={`/portfolio/${project.slug}`} className={cardTitleLinkClassName}>
-									{project.title}
-								</a>
-							</h4>
-							{project.role ? (
-								<p lang="ja" className={css(noteSansSm)}>
-									役割: {project.role}
-								</p>
-							) : null}
-							<p lang="ja" className={css(noteSansSm)}>
-								{project.summary}
-							</p>
-							{project.technologies.length > 0 ? (
-								<Cluster
-									as="ul"
-									gap="2"
-									aria-label={`${project.title} の技術`}
-									className={cx(listResetClassName)}
-								>
-									{project.technologies.map((tech) => (
-										<li
-											key={tech}
-											className={css({
-												fontFamily: 'mono',
-												fontSize: 'xs',
-												letterSpacing: '0.04em',
-												color: 'text.muted',
-												borderWidth: '1px',
-												borderStyle: 'solid',
-												borderColor: 'border.subtle',
-												borderRadius: '2px',
-												paddingInline: '2',
-												paddingBlock: '1',
-											})}
-										>
-											{tech}
-										</li>
-									))}
-								</Cluster>
-							) : null}
-						</article>
-					);
-				})}
-			</Grid>
-		</Stack>
-	);
-}
-
-/* -------------------------------------------------------------------------- */
-/* Experience section                                                         */
-/* -------------------------------------------------------------------------- */
-
 function ExperienceSection({ projects }: { projects: readonly PortfolioProject[] }) {
 	return (
 		<PageSection labelledBy="about-section-experience" separator tone="sunken">
-			{/* Round-11 review (Issue #1266): the narrative list drops
-			    the spread split too — full-width header, then the
-			    story-ordered entries as a reading column. Works are
-			    plates (Identity), tech is a register (Skills),
-			    history is a date axis (Career); this chapter is the
-			    prose pass, so it gets neither split nor plates. */}
+			{/* Round-22 review (Issue #1266, g01): the chapter IS the
+			    works section now — the plate grid below is the whole
+			    body, so the header keeps the full-width step and the
+			    cards carry image + role + tech together. */}
 			<SectionHeading
 				id="about-section-experience"
 				eyebrow={figEyebrow('FIG.04', '04 — Experience')}
-				title="経験 / Selected work"
-				description="公開作品の中から語り順で選んだ subset。canonical list は /portfolio 側。"
+				title="作品 / Selected work"
+				description="公開作品の中から語り順で選んだ subset。各作品の画像・担当・使った技術をひとつの札で確認できます。canonical list は /portfolio 側。"
 			/>
 			{projects.length === 0 ? (
 				<output
@@ -500,13 +373,11 @@ function ExperienceSection({ projects }: { projects: readonly PortfolioProject[]
 					<p className={css(bodySansMd)}>現在、narrative subset に該当する公開作品はありません。</p>
 				</output>
 			) : (
-				<Stack as="ol" gap="0" className={listResetClassName}>
+				<Grid columns={2} gap="6" equalRows className={css({ marginBlockStart: '4' })}>
 					{projects.map((project) => (
-						<li key={project.id}>
-							<ExperienceCard project={project} />
-						</li>
+						<WorkCard key={project.id} project={project} />
 					))}
-				</Stack>
+				</Grid>
 			)}
 			<p
 				lang="ja"
@@ -524,7 +395,17 @@ function ExperienceSection({ projects }: { projects: readonly PortfolioProject[]
 	);
 }
 
-function ExperienceCard({ project }: { project: PortfolioProject }) {
+/**
+ * One work plate (round-22 review, Issue #1266, g01 — merged from
+ * the round-11 `WorksShowcase` card and the prose `ExperienceCard`):
+ * the cover frame (the "screen"), the recorded role, a one-line
+ * summary, and the `technologies` the project itself declares —
+ * image / 担当 / 技術 bound to the same work in one glance.
+ * Projects without a published cover still render their text
+ * plate; the figure is simply absent rather than fabricated.
+ */
+function WorkCard({ project }: { project: PortfolioProject }) {
+	const cover = project.media.find((m) => m.isCover) ?? project.media[0] ?? null;
 	const type = project.facets[0]
 		? (FACET_LABEL[project.facets[0]] ?? project.facets[0])
 		: 'Project';
@@ -534,12 +415,12 @@ function ExperienceCard({ project }: { project: PortfolioProject }) {
 				display: 'flex',
 				flexDirection: 'column',
 				gap: '3',
-				paddingBlock: '6',
-				borderBlockStartWidth: '1px',
-				borderBlockStartColor: 'border.subtle',
-				borderBlockStartStyle: 'solid',
+				minWidth: '0',
 			})}
 		>
+			{cover !== null ? (
+				<PortfolioMediaFigure media={cover} loading="lazy" frameAspectRatio="16 / 9" />
+			) : null}
 			<header className={css(rowWrapGap3)}>
 				<span aria-hidden="true" className={css(eyebrowMonoXsLoose)}>
 					{type}
@@ -562,13 +443,41 @@ function ExperienceCard({ project }: { project: PortfolioProject }) {
 					{project.title}
 				</a>
 			</h3>
-			<p lang="ja" className={css(noteSansMd)}>
-				{project.summary}
-			</p>
 			{project.role ? (
 				<p lang="ja" className={css(noteSansSm)}>
 					役割: {project.role}
 				</p>
+			) : null}
+			<p lang="ja" className={css(noteSansSm)}>
+				{project.summary}
+			</p>
+			{project.technologies.length > 0 ? (
+				<Cluster
+					as="ul"
+					gap="2"
+					aria-label={`${project.title} の技術`}
+					className={cx(listResetClassName)}
+				>
+					{project.technologies.map((tech) => (
+						<li
+							key={tech}
+							className={css({
+								fontFamily: 'mono',
+								fontSize: 'xs',
+								letterSpacing: '0.04em',
+								color: 'text.muted',
+								borderWidth: '1px',
+								borderStyle: 'solid',
+								borderColor: 'border.subtle',
+								borderRadius: '2px',
+								paddingInline: '2',
+								paddingBlock: '1',
+							})}
+						>
+							{tech}
+						</li>
+					))}
+				</Cluster>
 			) : null}
 		</article>
 	);

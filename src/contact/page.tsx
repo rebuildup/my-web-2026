@@ -108,6 +108,15 @@ export interface ContactPageProps {
  * a visibly different ground — so it reads as the slip's appendix,
  * not its continuation.
  *
+ * Round-22 review (Issue #1266, g02 — thirteenth round): the r21
+ * slip's fields still read as prose lines continuing at one
+ * voice. The opening is re-weighted around the ANCHOR: the
+ * primary channel row now carries its 用途 at body size directly
+ * under the route-scale link (the separate 用件 field is gone —
+ * it restated what the row now says), the 書き添え fields drop a
+ * type step, and 送る前の確認 opens on a deeper whitespace beat.
+ * The listing record stays on the `sunken` band below.
+ *
  * Layout (round-14 review, Issue #1266 — gaze order contact →
  * checks → attach → record; round-15 — contact → attach → send
  * → record; round-17 — ONE slip: 宛先 → 書き添え → 確認 → record;
@@ -282,11 +291,15 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 
 /**
  * The ONE contact slip (round-21 review, Issue #1266 — twelfth
- * round): a single bordered `FieldPaper` plate, taped to the
- * sheet, whose contents are the FIELDS of one form — 宛先 → 用件 →
- * 書き添えるもの → 送る前の確認 — each a mono-eyebrow label over
- * its value, ruled apart inside the plate. The r20 two-column
- * split still read as link | prose; here the plate's own
+ * round; re-weighted in round-22, thirteenth round): a single
+ * bordered `FieldPaper` plate, taped to the sheet, whose contents
+ * are the FIELDS of one form. Round-22 demoted every supplement
+ * one step so the ANCHOR — the channel rows with the GitHub link
+ * at route scale and the primary row's 用途 at body size — is the
+ * only thing read at full weight: the slip's fields are now
+ * 宛先 (route + purpose) → 書き添えるもの (sm/xs supplement) →
+ * 送る前の確認 (opened on a deeper whitespace beat). The r20
+ * two-column split still read as link | prose; the plate's own
  * structure carries the relation between destination, conditions
  * and checks, so no paragraph has to restate it.
  *
@@ -296,14 +309,6 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
  * field, not a second ledger below.
  */
 function ContactSlip({ channels }: { channels: readonly PublicContactChannel[] }) {
-	// The 用件 field's value — every purpose the listed channels
-	// accept, deduplicated, at body size (not the r20 mono note
-	// that read as fine print).
-	const purposes = [
-		...new Set(
-			channels.map((ch) => `${PURPOSE_LABEL_JA[ch.purpose]} / ${PURPOSE_LABEL_EN[ch.purpose]}`),
-		),
-	].join(' · ');
 	return (
 		<FieldPaper className={css({ marginBlockStart: '8', padding: '0', overflow: 'hidden' })}>
 			<Tape position="top-left" rotate={-6} width="72px" />
@@ -341,9 +346,16 @@ function ContactSlip({ channels }: { channels: readonly PublicContactChannel[] }
 							color: 'text.muted',
 						})}
 					>
-						宛先 → 用件 → 書き添え → 確認
+						宛先 → 書き添え → 確認
 					</span>
 				</header>
+				{/* Round-22 review (Issue #1266, g02 — thirteenth
+				    round): the 用件 field is gone as a separate
+				    prose block — the primary row now carries its
+				    purpose at body size directly under the link, so
+				    「どこへ・何のために」 reads as ONE anchor
+				    composition instead of a field label plus a
+				    paragraph that restated it. */}
 				<SlipField first label="宛先 — ADDRESSEE / どこへ送るか">
 					<ul
 						data-testid="contact-channels"
@@ -360,19 +372,6 @@ function ContactSlip({ channels }: { channels: readonly PublicContactChannel[] }
 							<SlipRow key={ch.id} channel={ch} primary={index === 0} />
 						))}
 					</ul>
-				</SlipField>
-				<SlipField label="用件 — PURPOSE / 何について連絡するか">
-					<p
-						className={css({
-							margin: '0',
-							fontFamily: 'sans',
-							fontSize: 'md',
-							lineHeight: '1.6',
-							color: 'text.default',
-						})}
-					>
-						{purposes}
-					</p>
 				</SlipField>
 				<SlipField label="書き添えるもの — WHAT TO ATTACH">
 					<ul
@@ -501,7 +500,12 @@ function AttachField({
 						// link the checklist reads at body-adjacent
 						// size — the r18 rail's `xs` notes were the
 						// "細かな注記" the reviewer could not skim.
-						fontSize: 'md',
+						// Round-22 review (Issue #1266, g02): the attach
+						// fields are the slip's SUPPLEMENT — one step
+						// below the 宛先 anchor in size and ink, so the
+						// contact route reads first and these read as
+						// guidance, not as competing prose.
+						fontSize: 'sm',
 						fontWeight: '600',
 						lineHeight: '1.6',
 						color: 'text.default',
@@ -516,7 +520,7 @@ function AttachField({
 					marginBlockStart: '1',
 					marginInlineStart: '5',
 					fontFamily: 'sans',
-					fontSize: 'sm',
+					fontSize: 'xs',
 					lineHeight: '1.6',
 					color: 'text.muted',
 					textWrap: 'pretty',
@@ -553,8 +557,13 @@ function PreSendChecks({ embedded = false }: { embedded?: boolean }) {
 				// field rhythm replaces the standalone beat, so the
 				// hairline stays (it IS the field rule) but the gap
 				// tightens to the slip's field padding.
+				// Round-22 review (Issue #1266, g02): the pre-send
+				// cautions are demoted ONE STEP by whitespace — the
+				// field opens on a deeper `8` beat so the checks read
+				// as the slip's fine print, not a continuation of the
+				// route fields at the same rhythm.
 				marginBlockStart: embedded ? '0' : '6',
-				paddingBlockStart: embedded ? '5' : '6',
+				paddingBlockStart: embedded ? '8' : '6',
 				borderBlockStartWidth: '1px',
 				borderBlockStartStyle: 'solid',
 				borderBlockStartColor: 'border.subtle',
@@ -758,9 +767,37 @@ function SlipRow({ channel, primary }: { channel: PublicContactChannel; primary:
 					<span aria-hidden="true">↗</span>
 				</a>
 			</p>
-			{/* One meta line carries the remaining facts — 用途 and
-			    確認状態 — so the boxed 用途 / 窓口 / 確認状態 labels
-			    that used to compete with the link are gone. */}
+			{/* Round-22 review (Issue #1266, g02 — thirteenth round):
+			    on the primary row the 用途 is promoted OUT of the mono
+			    meta line into a body-size line directly under the
+			    link — 「どこへ送るか・何のためか」 is the slip's
+			    anchor, read in one glance before any supplement.
+			    Secondary rows keep the quiet combined meta line. */}
+			{primary ? (
+				<p
+					className={css({
+						margin: '0',
+						marginBlockStart: '3',
+						fontFamily: 'sans',
+						fontSize: 'md',
+						fontWeight: '600',
+						lineHeight: '1.6',
+						color: 'text.default',
+					})}
+				>
+					<span className={css({ ...noteMonoSm, fontWeight: '400', color: 'text.muted' })}>
+						用途 —{' '}
+					</span>
+					<span lang="ja">{PURPOSE_LABEL_JA[channel.purpose]}</span>
+					<span lang="en" className={css({ ...noteMonoSm, marginInlineStart: '2' })}>
+						/ {PURPOSE_LABEL_EN[channel.purpose]}
+					</span>
+				</p>
+			) : null}
+			{/* One meta line carries the remaining facts — 用途 (on
+			    secondary rows) and 確認状態 — so the boxed 用途 /
+			    窓口 / 確認状態 labels that used to compete with the
+			    link are gone. */}
 			<p
 				className={css({
 					...noteMonoSm,
@@ -769,13 +806,17 @@ function SlipRow({ channel, primary }: { channel: PublicContactChannel; primary:
 					color: 'text.muted',
 				})}
 			>
-				<span lang="ja">用途 — {PURPOSE_LABEL_JA[channel.purpose]}</span>
-				<span lang="en" className={css({ marginInlineStart: '2' })}>
-					{PURPOSE_LABEL_EN[channel.purpose]}
-				</span>
-				<span aria-hidden="true" className={css({ marginInline: '2' })}>
-					·
-				</span>
+				{primary ? null : (
+					<>
+						<span lang="ja">用途 — {PURPOSE_LABEL_JA[channel.purpose]}</span>
+						<span lang="en" className={css({ marginInlineStart: '2' })}>
+							{PURPOSE_LABEL_EN[channel.purpose]}
+						</span>
+						<span aria-hidden="true" className={css({ marginInline: '2' })}>
+							·
+						</span>
+					</>
+				)}
 				{channelVerifiedLabel(channel)}
 			</p>
 		</li>

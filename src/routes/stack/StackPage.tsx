@@ -2534,7 +2534,20 @@ function RouteActBand({
 						className={css({
 							marginBlockStart: '6',
 							padding: '5',
-							backgroundColor: 'bg.subtle',
+							/* Issue #1266 round-24 axe fix — the band is
+							   `tone="inverse"`, where `bg.subtle` steps to
+							   `mono.surface.sunken` (the ground's recessed
+							   step, opposite polarity to the inverse
+							   ground) while `text.*` steps to
+							   `mono.ink.inverse` — axe measured 23
+							   colour-contrast failures at 1.22:1 in both
+							   appearances. `bg.canvas` steps to
+							   `mono.surface.inverse`, the band's own
+							   colour, so the plate stays inverse-safe
+							   and the hairline border still delineates
+							   the figure well (same discipline as the
+							   Button note above). */
+							backgroundColor: 'bg.canvas',
 							borderWidth: '1px',
 							borderStyle: 'solid',
 							borderColor: 'border.subtle',

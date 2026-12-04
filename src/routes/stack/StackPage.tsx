@@ -522,8 +522,13 @@ function StackSectionBlock({
 			<div
 				className={css({
 					marginInlineStart: { base: '0', lg: '8' },
+					// Issue #1266 round-28 (g05) — the ledger is the
+					// chapter's REFERENCE shelf, so it keeps a bounded
+					// measure: a spec table you can scan, not a second
+					// full-width figure competing with the protagonist.
+					maxWidth: { base: 'none', lg: '72rem' },
 					minWidth: '0',
-					padding: { base: '5', lg: '6' },
+					padding: '4',
 					backgroundColor: 'bg.subtle',
 					borderWidth: '1px',
 					borderStyle: 'solid',
@@ -938,9 +943,6 @@ function ChapterRouteMap({ sectionId }: { sectionId: string }) {
 					) : null}
 				</div>
 			))}
-			<p className={css({ ...noteMonoSm, margin: '0' })}>
-				{route.lane === 'record' ? 'Off-route record' : 'This chapter'} — {route.note}
-			</p>
 		</div>
 	);
 }
@@ -2350,50 +2352,41 @@ const SHIP_ROUTE_NODES: readonly { title: string; sub: string }[] = [
  * either path. Chapter NUMBERS in the hero legend match the
  * section order (`index + 1` in `StackSectionBlock`).
  */
-const SECTION_ROUTE: Readonly<
-	Record<string, { lane: 'serve' | 'ship' | 'record'; node: number; note: string }>
-> = {
-	runtime: {
-		lane: 'serve',
-		node: 1,
-		note: 'Worker の path dispatch — リクエストをどの surface に振るか',
-	},
-	data: {
-		lane: 'serve',
-		node: 2,
-		note: 'Data bindings — D1 / R2 / Static Assets の保存と配信',
-	},
-	styling: {
-		lane: 'serve',
-		node: 2,
-		note: 'Pages — token が semantic role を経て primitive に届く側',
-	},
-	quality: {
-		lane: 'ship',
-		node: 1,
-		note: 'Verify — 変更が本番へ届く前の gate 群',
-	},
-	biome: {
-		lane: 'ship',
-		node: 1,
-		note: 'Verify — validate:fast 先頭の format / lint 判断',
-	},
-	delivery: {
-		lane: 'ship',
-		node: 3,
-		note: 'Ship — 検証を通った変更が本番に届く経路',
-	},
-	'component-integration': {
-		lane: 'serve',
-		node: 2,
-		note: 'Pages — データ契約から route adapter までの一本の流れ',
-	},
-	exploration: {
-		lane: 'record',
-		node: 0,
-		note: '採用しなかった判断 — どちらの経路にも乗らない記録',
-	},
-};
+const SECTION_ROUTE: Readonly<Record<string, { lane: 'serve' | 'ship' | 'record'; node: number }>> =
+	{
+		runtime: {
+			lane: 'serve',
+			node: 1,
+		},
+		data: {
+			lane: 'serve',
+			node: 2,
+		},
+		styling: {
+			lane: 'serve',
+			node: 2,
+		},
+		quality: {
+			lane: 'ship',
+			node: 1,
+		},
+		biome: {
+			lane: 'ship',
+			node: 1,
+		},
+		delivery: {
+			lane: 'ship',
+			node: 3,
+		},
+		'component-integration': {
+			lane: 'serve',
+			node: 2,
+		},
+		exploration: {
+			lane: 'record',
+			node: 0,
+		},
+	};
 
 /**
  * The page's chapter order (Issue #1266 round-16, g05).

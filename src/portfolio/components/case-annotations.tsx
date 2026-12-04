@@ -90,6 +90,16 @@ export interface CaseAnnotation {
 	 * chapter, whose `evidenceRegions` stays the detailed map.
 	 */
 	readonly outcomeTrace?: readonly { readonly region: string; readonly note: string }[];
+	/**
+	 * The diagram lane that SERVES the evidence screen (Issue #1266
+	 * round-28, g04): printed as the delivery eyebrow directly above
+	 * the published screenshot, using the SAME lane label the
+	 * implementation diagram and `evidenceRegions` carry, so the
+	 * screen visibly "receives" its path instead of the reader
+	 * assembling the mapping from prose. `undefined` renders no
+	 * delivery eyebrow.
+	 */
+	readonly deliveryLane?: string;
 }
 
 const annotationNodeClass = css({
@@ -100,8 +110,8 @@ const annotationNodeClass = css({
 	// first-glance exhibit, so its plates and type step up one
 	// notch: the structure must read as a drawing before the prose
 	// is read.
-	paddingBlock: '3',
-	paddingInline: '4',
+	paddingBlock: '4',
+	paddingInline: '5',
 	borderWidth: '1px',
 	borderStyle: 'solid',
 	borderColor: 'border.subtle',
@@ -112,7 +122,10 @@ const annotationNodeClass = css({
 
 const annotationTitleClass = css({
 	fontFamily: 'sans',
-	fontSize: 'lg',
+	// Issue #1266 round-28 (g04) — the diagram is the chapter's
+	// exhibit, so node titles step up to `xl`: the structure must
+	// read as a drawing before the prose beside it is read.
+	fontSize: 'xl',
 	fontWeight: '700',
 	color: 'text.default',
 });
@@ -165,7 +178,12 @@ const MY_WEB_2026_IMPLEMENTATION_DIAGRAM = (
 				minWidth: '0',
 			})}
 		>
-			<span className={annotationSubClass}>公開ページ側 / public pages</span>
+			{/* Issue #1266 round-28 (g04) — the lane eyebrows now print
+			    the SAME labels `implementationNotes`, `evidenceRegions`
+			    and `outcomeTrace` use verbatim, so the diagram, the
+			    bridge and the published screen are read as one
+			    labelled path, not three paraphrases. */}
+			<span className={annotationSubClass}>公開ページ lane — TanStack Start</span>
 			<div className={css({ display: 'flex', flexWrap: 'wrap', gap: '3' })}>
 				<span className={annotationNodeClass}>
 					<span className={annotationTitleClass}>TanStack Start</span>
@@ -180,10 +198,20 @@ const MY_WEB_2026_IMPLEMENTATION_DIAGRAM = (
 		<span aria-hidden="true" className={annotationArrowClass}>
 			→
 		</span>
-		<span className={annotationNodeClass}>
-			<span className={annotationTitleClass}>Cloudflare Worker</span>
-			<span className={annotationSubClass}>src/server.ts — 1 deployment</span>
-		</span>
+		<div
+			className={css({
+				display: 'flex',
+				flexDirection: 'column',
+				gap: '1',
+				minWidth: '0',
+			})}
+		>
+			<span className={annotationSubClass}>合流点 — Cloudflare Worker</span>
+			<span className={annotationNodeClass}>
+				<span className={annotationTitleClass}>Cloudflare Worker</span>
+				<span className={annotationSubClass}>src/server.ts — 1 deployment</span>
+			</span>
+		</div>
 		<span aria-hidden="true" className={annotationArrowClass}>
 			→
 		</span>
@@ -195,7 +223,7 @@ const MY_WEB_2026_IMPLEMENTATION_DIAGRAM = (
 				minWidth: '0',
 			})}
 		>
-			<span className={annotationSubClass}>外部 HTTP 境界 / external boundary</span>
+			<span className={annotationSubClass}>外部 HTTP 境界 lane — Hono</span>
 			<span className={annotationNodeClass}>
 				<span className={annotationTitleClass}>Hono</span>
 				<span className={annotationSubClass}>/api/v1/* · /webhooks/* · /oauth/*</span>
@@ -367,6 +395,11 @@ const CASE_ANNOTATIONS: Readonly<Record<string, CaseAnnotation>> = {
 		// evidence chapter's `evidenceRegions` remains the detailed
 		// map; this strip is the signpost that makes 実装 → 成果 one
 		// composition instead of two adjacent chapters.
+		// Issue #1266 round-28 (g04) — the screen's delivery lane,
+		// verbatim the diagram's centre-left label: the evidence
+		// chapter prints it as the eyebrow the published screen
+		// "receives", closing the 実装 → 成果 loop on one label.
+		deliveryLane: '公開ページ lane — TanStack Start',
 		outcomeTrace: [
 			{
 				region: '公開ページ lane — TanStack Start',

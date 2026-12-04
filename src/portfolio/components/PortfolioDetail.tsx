@@ -478,6 +478,27 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 														<p className={css({ ...eyebrowMonoXs, margin: '0' })}>
 															Published screen — 公開画面 · 判断の結果
 														</p>
+														{/* Issue #1266 round-28 (g04) — the
+														    screen "receives" the SAME lane
+														    label the implementation diagram
+														    draws (`deliveryLane` is verbatim
+														    the diagram's lane eyebrow), so
+														    scrolling 実装 → 成果 traces one
+														    labelled path instead of making
+														    the reader assemble it from
+														    prose. */}
+														{annotation?.deliveryLane ? (
+															<p
+																className={css({
+																	...eyebrowMonoXs,
+																	margin: '0',
+																	marginBlockStart: '2',
+																	color: 'text.default',
+																})}
+															>
+																配信経路 — served by {annotation.deliveryLane}
+															</p>
+														) : null}
 														<Breakout variant="wide">
 															<PortfolioMediaFigure
 																media={{

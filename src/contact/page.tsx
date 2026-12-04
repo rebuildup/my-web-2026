@@ -235,7 +235,23 @@ function ContactRoutePanel({ channels }: { channels: readonly PublicContactChann
 	   and the full ledger lives in the reference band below. */
 	return (
 		<Panel variant="inverse" padding="10" radius="md" data-testid="contact-route-panel">
-			<Stack gap="6">
+			{/* Issue #1266 round-28 (g02) — the black board now reads
+			    top → CENTER → bottom: the usable channel and its
+			    「〜で開く」 entrance sit in the panel's middle mass
+			    (`marginBlock: auto` inside the flex column), and the
+			    conditions / suspended lane / record link collect into
+			    ONE grouped shelf under a hairline — the review's
+			    "連絡先を選んで、その確認根拠を読む" flow is a single
+			    vertical path down the same column. The lg min-height
+			    gives the auto margins real free space to centre in;
+			    shorter content simply stacks. */}
+			<div
+				className={css({
+					display: 'flex',
+					flexDirection: 'column',
+					minHeight: { base: '0', lg: '38rem' },
+				})}
+			>
 				<div>
 					<p className={ticketEyebrowClassName}>
 						Route — 連絡先 / open channels <Badge tone="accent">受付中 / open</Badge>
@@ -258,7 +274,18 @@ function ContactRoutePanel({ channels }: { channels: readonly PublicContactChann
 						Pick a channel — the record below verifies it
 					</p>
 				</div>
-				<div>
+				{/* THE CENTER — the usable channel(s): the only
+				    pressable destinations on the board, centred in
+				    the panel's remaining height. */}
+				<div
+					className={css({
+						display: 'flex',
+						flexDirection: 'column',
+						gap: '8',
+						marginBlock: 'auto',
+						paddingBlock: '8',
+					})}
+				>
 					{channels.map((channel) => {
 						// Display the destination without the scheme —
 						// the scheme is transport detail, not part of
@@ -349,6 +376,28 @@ function ContactRoutePanel({ channels }: { channels: readonly PublicContactChann
 							</div>
 						);
 					})}
+				</div>
+				{/* THE SHELF BELOW — everything that is NOT the
+				    usable route collects here as one grouped band:
+				    send guidance, the suspended lane and the record
+				    link share a hairline top edge and a single
+				    shelf eyebrow, so conditions and suspended items
+				    read as the board's fine print instead of three
+				    loose tiers (round-28 g02). */}
+				<div
+					className={css({
+						display: 'flex',
+						flexDirection: 'column',
+						gap: '5',
+						paddingBlockStart: '6',
+						borderBlockStartWidth: '1px',
+						borderBlockStartStyle: 'solid',
+						borderBlockStartColor: 'border.subtle',
+					})}
+				>
+					<p className={cx(ticketEyebrowClassName, css({ margin: '0' }))}>
+						Reference — 条件と停止中 / terms & suspended
+					</p>
 					{/* Issue #1266 round-27 (g02) — the send decision's
 					    last two beats collapse into ONE muted footnote:
 					    attach and pre-send checks are channel-agnostic
@@ -471,7 +520,7 @@ function ContactRoutePanel({ channels }: { channels: readonly PublicContactChann
 						確認記録を見る / verification record ↓
 					</a>
 				</div>
-			</Stack>
+			</div>
 		</Panel>
 	);
 }
@@ -604,8 +653,14 @@ function ChannelRow({ channel }: { channel: PublicContactChannel }) {
 			})}
 		>
 			{/* the index row's anchor target — the route panel's
-			    `record ↓` links land here */}
-			<span id={`contact-channel-${channel.id}`} className="sr-only" />
+			    `record ↓` links land here. Issue #1266 round-28
+			    (g02): this MUST be a Panda `srOnly` utility, not a
+			    literal class — `sr-only` has no stylesheet rule in
+			    this repo, so the bare span rendered as a real grid
+			    item, took cell (1,1) of the three-column row and
+			    wrapped the basis link onto a second row — the
+			    "GitHubリンクが行の下端に落ちる" defect. */}
+			<span id={`contact-channel-${channel.id}`} className={css({ srOnly: true })} />
 			<div className={css({ minWidth: '0', gridColumn: { base: '1 / -1', sm: 'auto' } })}>
 				<span
 					lang="ja"

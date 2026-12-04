@@ -541,3 +541,13 @@ round-25 批評（12:51–13:03 JST、J/K の light g01–g05 計 10 シート�
 - 証跡: design-round-25 archive・push（J `050e3ace` / K `ea8df769`）。audit-r25 全緑（baseline iframe のみ）。
 - round-26 修正 subagent 2件起動（J=about/contact-record/links/now、K=commission/contact/links）。
 - 傾向: 同一ページが観点を変えて繰り返し THIN に戻る（contact は J/K とも複数回）。要求は各回より具体化しており収束方向だが、ページ単位の構造再設計が各ラウンドで別角度から要求される状態。
+
+### 13.32 design-quality round 26 結果・round-27 修正（2026-12-04 13:55 JST）
+
+round-26 批評（13:44–13:51 JST、J/K の light g01–g05 計 10 シート）。**J 3/5 PASS（g03/g04/g05 — links/now/stack+tools が PASS 回復）、K 4/5 PASS（g01/g03/g04/g05 — commission/links 含め4面が PASS）**。
+
+- **J**: g01 `/activity`（冒頭導入が細長く右の代表作に説明が重なり主役曖昧 → 導入を短く代表作を主役に・集計は下で受ける）+ `/commission`（THIN: 受付休止を冒頭で最強に・実績は再開時の見本として・依頼の流れと相談前準備を工程順序/一覧性が一目で伝わる構図へ）、g02 `/contact`（THIN 再発: 黒い案内板上部で主窓口と「何を相談できるか」をひとまとまりに・押せる入口を余白と文字サイズで際立たせる・確認履歴は対応状況優先の配置）。
+- **K**: g02 `/contact` のみ（THIN 再発・17回目前後: 用件一覧と主導線を隣接・リンクは「GitHubで相談する」型の行動が分かる短文言・URL/送信前確認/掲載記録は主導線の下へ）。
+- 証跡: design-round-26 archive・push（J `e9774aa4` / K `7216dabb`）。audit-r26 全緑（baseline iframe のみ）。
+- round-27 修正 subagent 2件起動（J=activity/commission/contact、K=contact 単頁 — K は contact だけが残る）。
+- 傾向: J は links/now が PASS 定着。K は commission/links が PASS 定着し contact のみ残留 — contact が両案で最も収束しにくい頁。

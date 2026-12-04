@@ -578,3 +578,11 @@ round-29 批評（15:03–15:06 JST、J の light g01–g05 のみ — K は r28
 - **欠陥修正**: portfolio-detail 成果章の evidence marker 3個が全て左上隅で半分見切れ — 原因は Panda `css()` 内の `left:'32%'` 等のパーセント値がルール無しクラス名を生成する既知の罠（PageSection が記録するものと同型）。inline `style` へ移し `c286418a` で修正・実測で全ピン正常位置を確認。
 - 証跡: design-round-29 archive・push（J `7731e827`、k は reviews 無しで skip）。audit-r29 全緑（baseline iframe のみ、J `9e69c13c`）。
 - round-30 修正 subagent 1件起動（J=contact 単頁 — これまでの構造追加ではなく分量の抜本的削減と panel→ledger の視覚的接続を要求）。
+
+### 13.36 design-quality round 30 結果・round-31 修正（2026-12-04 15:40 JST）
+
+round-30 批評（15:30–15:32 JST、J の light g01–g05 のみ）。**J 4/5 PASS（g01/g03/g04/g05）**。
+
+- **J**: g02 FIX — ただし全3頁が ADEQUATE/STRONG で THIN 消滅。`/contact` は ADEQUATE へ昇格（r30 の抜本的比例修正が受理: 全幅「GitHubで開く」+ 用件を直上のラベル文脈に）。残るは polish 級の差別化要求: contact=黒面内で補足/運用情報を余白・明度差で一段下げ確認履歴への視線誘導、design-system=後半の比較章に比較単位の区切りと見本側への幅、dotfiles=冒頭図を概観として使い境界節では「pc-setup→dotfiles へ何が引き継がれるか」を一段進んだ図に（現状は冒頭とほぼ同じ関係を同じ見せ方で反復）。
+- 証跡: design-round-30 archive・push（J）。audit-r30 全緑（baseline iframe のみ、J `1aa3a459`）。
+- round-31 修正 subagent 1件起動（J=g02 の3頁 polish）。

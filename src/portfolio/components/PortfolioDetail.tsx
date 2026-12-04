@@ -1129,10 +1129,14 @@ function EvidenceScreenMarkers({
 					key={marker.label}
 					className={css({
 						position: 'absolute',
-						left: marker.left,
-						top: marker.top,
 						transform: 'translate(-50%, -50%)',
 					})}
+					// Percentage geometry is data, not a Panda token —
+					// `left: '32%'` inside css() emits a `left_32%` class
+					// with NO rule behind it (same trap PageSection
+					// documents), so every pin collapsed to the frame's
+					// top-left corner and rendered half-clipped.
+					style={{ left: marker.left, top: marker.top }}
 				>
 					<span className={evidenceMarkerBadgeClass}>{index + 1}</span>
 				</span>

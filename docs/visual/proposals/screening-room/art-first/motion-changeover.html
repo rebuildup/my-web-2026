@@ -32,7 +32,7 @@
   <rect width="1600" height="900" fill="url(#bg3)"/>
   <ellipse cx="800" cy="420" rx="700" ry="380" fill="url(#pool3)"/>
   <text class="mono" x="40" y="60" font-size="14" fill="#aab6d4">MOTION STUDY — changeover: screen → pamphlet → reel gate</text>
-  <text class="mono" x="40" y="850" font-size="18" fill="#ffcf8f">TC 00:14:32:07 · REEL 01</text>
+  <text class="mono" x="40" y="850" font-size="18" fill="#ffcf8f">TC 00:14:32:07 · REEL 02</text>
 
   <!-- SCENE 1: projection screen -->
   <g id="s1">
@@ -82,16 +82,20 @@
       </g>
       <g transform="translate(900,250)">
         <rect width="300" height="400" rx="4" fill="#0e1220" stroke="#ffb85e" stroke-width="2"/>
-        <image href="assets/fv-tools.png" x="10" y="10" width="280" height="300" preserveAspectRatio="xMidYMid slice"/>
+        <svg x="10" y="10" width="280" height="300" viewBox="380 40 820 700" preserveAspectRatio="xMidYMid slice"><image href="assets/fv-tools.png" x="0" y="0" width="1440" height="900"/></svg>
         <text class="mono" x="14" y="336" font-size="15" fill="#ffb85e">REEL 02 — TOOLS</text>
       </g>
       <g transform="translate(1460,250)">
         <rect width="300" height="400" rx="4" fill="#0e1220" stroke="#3a4666"/>
-        <image href="assets/fv-about.png" x="10" y="10" width="280" height="300" preserveAspectRatio="xMidYMid slice"/>
+        <svg x="10" y="10" width="280" height="300" viewBox="300 80 880 660" preserveAspectRatio="xMidYMid slice"><image href="assets/fv-about.png" x="0" y="0" width="1440" height="900"/></svg>
         <text class="mono" x="14" y="336" font-size="15" fill="#ffb85e">REEL 03 — ABOUT</text>
       </g>
     </g>
-    <rect x="700" y="180" width="200" height="540" fill="none" stroke="#ffcf8f" stroke-width="2" opacity=".5"/>
+    <rect x="700" y="180" width="200" height="540" fill="#ffcf8f" opacity=".04"/>
+    <rect x="690" y="170" width="220" height="560" fill="none" stroke="#ffcf8f" stroke-width="5" opacity=".7"/>
+    <g stroke="#ffcf8f" stroke-width="8" opacity=".9">
+      <path d="M690 170 h40 M690 170 v40 M910 170 h-40 M910 170 v40 M690 730 h40 M690 730 v-40 M910 730 h-40 M910 730 v-40" fill="none"/>
+    </g>
     <text class="mono" x="730" y="160" font-size="14" fill="#ffcf8f">SCENE 03 / REEL GATE</text>
   </g>
 </svg>

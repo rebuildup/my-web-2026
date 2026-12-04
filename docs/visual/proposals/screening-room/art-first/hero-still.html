@@ -27,6 +27,8 @@
   <rect x="480" y="110" width="640" height="380" rx="8" fill="#05060c" stroke="#3a4666" stroke-width="4"/>
   <rect x="502" y="132" width="596" height="336" fill="url(#screenIn)"/>
   <rect x="502" y="132" width="596" height="336" fill="#ffcf8f" opacity=".05"/>
+  <rect x="502" y="300" width="596" height="60" fill="#0a0d18" opacity=".18"/>
+  <rect x="502" y="420" width="596" height="48" fill="#8a97c8" opacity=".05"/>
   <g opacity=".5">
     <line x1="560" y1="132" x2="560" y2="468" stroke="#0a0d18" stroke-width="8"/>
     <line x1="648" y1="132" x2="648" y2="468" stroke="#0a0d18" stroke-width="3"/>
@@ -50,6 +52,7 @@
     <line x1="890" y1="132" x2="890" y2="468" stroke="#42507a" stroke-width="1"/>
     <line x1="990" y1="132" x2="990" y2="468" stroke="#5a6a96" stroke-width="2"/>
     <line x1="1070" y1="132" x2="1070" y2="468" stroke="#42507a" stroke-width="1"/>
+    <line x1="1092" y1="132" x2="1092" y2="468" stroke="#ffcf8f" stroke-width="3" opacity=".22"/>
   </g>
   <!-- floor -->
   <rect x="0" y="712" width="1600" height="88" fill="url(#floor)"/>
@@ -58,9 +61,13 @@
   <g transform="translate(800,480)">
     <!-- body: lighter fill + left rim light -->
     <!-- coat tail reaches the floor -->
-    <path d="M-92 210 q -12 -125 18 -175 q 30 -52 74 -52 q 44 0 74 52 q 30 50 18 175 l 0 18 q -70 16 -184 0 z" fill="#33406a"/>
+    <path d="M-92 210 q -12 -125 18 -175 q 30 -52 74 -52 q 44 0 74 -52 q 44 0 74 52 q 30 50 18 175 l 0 18 q -70 16 -184 0 z" fill="#33406a"/>
+    <path d="M-96 212 q 96 26 194 0 l 6 34 q -104 24 -206 0 z" fill="#2a3550"/>
+    <path d="M-96 212 q 96 26 194 0 l 6 34 q -104 24 -206 0 z" fill="none" stroke="#ffcf8f" stroke-width="3" opacity=".35"/>
     <path d="M-92 210 q -12 -125 18 -175 q 30 -52 74 -52 l 0 253 z" fill="#ffcf8f" opacity=".14"/>
     <path d="M-92 210 q -12 -125 18 -175" stroke="#ffcf8f" stroke-width="5" fill="none" opacity=".55"/>
+    <path d="M94 208 q 12 -118 -14 -170" stroke="#ffcf8f" stroke-width="4" fill="none" opacity=".35"/>
+    <path d="M-92 196 q -10 12 -4 18" stroke="#ffcf8f" stroke-width="3" fill="none" opacity=".5"/>
     <!-- head -->
     <circle cx="0" cy="-30" r="66" fill="#3d4c7a"/>
     <path d="M-62 -20 a 66 66 0 0 1 124 0 q -62 34 -124 0" fill="#2a3550"/>
@@ -78,6 +85,7 @@
     <!-- shoulders hint of a jacket -->
     <path d="M-70 120 q 70 26 140 0 l 0 60 q -70 20 -140 0 z" fill="#2a3550" opacity=".9"/>
   </g>
+  <ellipse cx="800" cy="716" rx="95" ry="7" fill="#04050a" opacity=".65"/>
   <ellipse cx="800" cy="724" rx="140" ry="11" fill="url(#contact)"/>
   <!-- film grain dots -->
   <g fill="#ffcf8f" opacity=".3">

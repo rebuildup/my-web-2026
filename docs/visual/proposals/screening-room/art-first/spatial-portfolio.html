@@ -11,6 +11,9 @@
     <radialGradient id="wallGlow" cx=".5" cy=".3" r=".9">
       <stop offset="0" stop-color="#1c2440"/><stop offset="1" stop-color="#11152a"/>
     </radialGradient>
+    <linearGradient id="wallWash" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffcf8f" stop-opacity=".08"/><stop offset=".5" stop-color="#ffcf8f" stop-opacity=".02"/><stop offset="1" stop-color="#ffcf8f" stop-opacity="0"/>
+    </linearGradient>
     <linearGradient id="floorP" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#0a0d18"/><stop offset="1" stop-color="#05060c"/>
     </linearGradient>
@@ -18,6 +21,7 @@
   <rect width="1600" height="1000" fill="#0d1020"/>
   <rect width="1600" height="620" fill="url(#wallGlow)"/>
   <rect x="0" y="620" width="1600" height="380" fill="url(#floorP)"/>
+  <rect x="60" y="140" width="1480" height="600" fill="url(#wallWash)"/>
   <text class="mono" x="60" y="60" font-size="20" fill="#ffb85e">SPATIAL STUDY — PORTFOLIO INDEX / REPERTOIRE WALL</text>
   <text class="sans" x="60" y="100" font-size="34" fill="#f2ead8">レパートリー — poster wall</text>
   <!-- poster wall -->
@@ -30,7 +34,7 @@
     <g>
       <rect x="0" y="0" width="210" height="360" rx="4" fill="#0a0d18" stroke="#ffb85e" stroke-width="2"/>
       <rect x="10" y="10" width="190" height="10" fill="#ffb85e" opacity=".9"/>
-      <svg x="10" y="30" width="190" height="200" viewBox="180 130 1240 660" preserveAspectRatio="xMidYMid slice">
+      <svg x="10" y="30" width="190" height="200" viewBox="480 130 640 650" preserveAspectRatio="xMidYMid slice">
         <image href="assets/fv-portfolio-my-web-2026.png" x="0" y="0" width="1440" height="900"/>
       </svg>
       <rect x="10" y="238" width="190" height="40" fill="#ffb85e"/>
@@ -41,7 +45,7 @@
     <g transform="translate(240,10)">
       <rect width="200" height="340" rx="4" fill="#0a0d18" stroke="#3a4666"/>
       <rect x="10" y="10" width="180" height="8" fill="#6d7a9a" opacity=".7"/>
-      <svg x="10" y="30" width="180" height="170" viewBox="0 100 1440 640" preserveAspectRatio="xMidYMid slice">
+      <svg x="10" y="30" width="180" height="170" viewBox="420 80 780 700" preserveAspectRatio="xMidYMid slice">
         <image href="assets/fv-tools.png" x="0" y="0" width="1440" height="900"/>
       </svg>
       <circle cx="182" cy="46" r="12" fill="none" stroke="#6d7a9a" stroke-width="3"/><rect x="176" y="40" width="12" height="12" fill="#6d7a9a"/><text class="serif" x="16" y="270" font-size="20" fill="#f2ead8">tools</text>
@@ -51,7 +55,7 @@
     <g transform="translate(480,16)">
       <rect width="200" height="340" rx="4" fill="#0a0d18" stroke="#3a4666"/>
       <rect x="10" y="10" width="180" height="8" fill="#8a5a4a" opacity=".7"/>
-      <svg x="10" y="30" width="180" height="170" viewBox="240 90 1120 680" preserveAspectRatio="xMidYMid slice">
+      <svg x="10" y="30" width="180" height="170" viewBox="420 100 700 640" preserveAspectRatio="xMidYMid slice">
         <image href="assets/fv-about.png" x="0" y="0" width="1440" height="900"/>
       </svg>
       <path d="M182 32 l10 20 h-20 z" fill="#8a5a4a"/><text class="serif" x="16" y="270" font-size="20" fill="#f2ead8">about</text>
@@ -61,7 +65,7 @@
     <g transform="translate(720,8)">
       <rect width="200" height="340" rx="4" fill="#0a0d18" stroke="#3a4666"/>
       <rect x="10" y="10" width="180" height="8" fill="#5a7a6d" opacity=".7"/>
-      <svg x="10" y="30" width="180" height="170" viewBox="160 140 1280 560" preserveAspectRatio="xMidYMid slice">
+      <svg x="10" y="30" width="180" height="170" viewBox="440 150 720 610" preserveAspectRatio="xMidYMid slice">
         <image href="assets/fv-portfolio.png" x="0" y="0" width="1440" height="900"/>
       </svg>
       <rect x="172" y="34" width="20" height="20" fill="none" stroke="#5a7a6d" stroke-width="3"/><rect x="178" y="40" width="8" height="8" fill="#5a7a6d"/><text class="serif" x="16" y="270" font-size="20" fill="#f2ead8">index</text>
@@ -71,10 +75,10 @@
     <g transform="translate(960,14)">
       <rect width="200" height="340" rx="4" fill="#0a0d18" stroke="#3a4666"/>
       <rect x="10" y="10" width="180" height="8" fill="#7a6a9a" opacity=".7"/>
-      <svg x="10" y="30" width="180" height="170" viewBox="160 60 1280 700" preserveAspectRatio="xMidYMid slice">
+      <svg x="10" y="30" width="180" height="170" viewBox="460 110 720 610" preserveAspectRatio="xMidYMid slice">
         <image href="assets/fv-index.png" x="0" y="0" width="1440" height="900"/>
       </svg>
-      <path d="M170 46 l16 -11 16 11 v11 h-32 z" fill="none" stroke="#7a6a9a" stroke-width="3"/><text class="serif" x="16" y="270" font-size="20" fill="#f2ead8">home</text>
+      <path d="M168 46 l15 -10 15 10 v10 h-30 z" fill="none" stroke="#7a6a9a" stroke-width="3"/><text class="serif" x="16" y="270" font-size="20" fill="#f2ead8">home</text>
       <text class="mono" x="16" y="300" font-size="11" fill="#8d97b8">REEL 05 · lobby</text>
       <text class="mono" x="16" y="322" font-size="11" fill="#8d97b8">loop</text>
     </g>
@@ -89,7 +93,7 @@
   <g>
     <rect x="60" y="740" width="1480" height="6" fill="#1a2240"/>
     <rect x="60" y="760" width="1480" height="140" rx="10" fill="#080a12" stroke="#1c2440"/>
-    <polygon points="140,900 460,900 560,760 60,760" fill="#ffcf8f" opacity=".05"/>
+    <polygon points="120,745 320,745 560,905 60,905" fill="#ffcf8f" opacity=".06"/>
     <g fill="#0a0d18" opacity=".6">
       <rect x="140" y="872" width="200" height="10" rx="5"/><rect x="420" y="872" width="200" height="10" rx="5"/><rect x="700" y="872" width="200" height="10" rx="5"/><rect x="980" y="872" width="200" height="10" rx="5"/><rect x="1260" y="872" width="200" height="10" rx="5"/>
     </g>
@@ -102,8 +106,8 @@
     <!-- aisle gap between seat groups -->
     <rect x="640" y="780" width="60" height="120" fill="#0d1020"/>
     <rect x="1220" y="780" width="40" height="120" fill="#0d1020"/>
-    <text class="mono" x="100" y="900" font-size="14" fill="#aab4d0">aisle → hover lifts the poster (preview = trailer frame)</text>
-    <text class="mono" x="100" y="928" font-size="12" fill="#6d7a9a">row A · aisle · exit →</text>
+    <text class="mono" x="100" y="946" font-size="14" fill="#aab4d0">aisle → hover lifts the poster (preview = trailer frame)</text>
+    <text class="mono" x="100" y="962" font-size="12" fill="#6d7a9a">row A · aisle · exit →</text>
   </g>
   <!-- Melty authored pose at aisle end, grounded -->
   <g transform="translate(1440,730) scale(.38)">

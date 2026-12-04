@@ -494,3 +494,11 @@ round-22 批評（10:13–10:19 JST）。レビュアーのページ別掘り下
 - 証跡: design-round-22 archive・push（J `8f34fb7c` / K `774d0fed`）。audit-r22 全緑。
 - **L の現行状態を再検証**: r9 以降レビュー対象外だった L の full-page capture + 5 シートを再生成し `reviews-design-l-verify/` で codex 批評を実行中（目標の「3案すべて採用検討可能」に現行証跡が必要）。
 - round-23 修正 subagent 2件起動（J=4ページ、K=3ページ）。
+
+### 13.27 L 現行状態の design-quality 再検証 — 全シート PASS（2026-12-04 10:30 JST）
+
+r9 で fix loop を抜けた L WORKSHOP FLOOR の現行状態を、round 10–22 と同一プロンプトの codex design-director で再検証（patched capture + 5 シート）。
+
+- **結果: 5/5 シート PASS**（g01–g05）。残存は ADEQUATE 級の polish 注記のみ（contact のカードと案内帯の重み、design-system の斜線領域リズム）— FIX なし。
+- 証跡: `1266-proposal-l` `c8db25c7` — `vision-review/design-round-verify/`（5 批評 + README）。
+- これで L は「全ページが採用検討可能」の現行証跡を保有。J/K は round-23 修正ループ継続中。

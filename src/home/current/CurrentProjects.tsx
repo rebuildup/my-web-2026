@@ -428,7 +428,12 @@ const ledgerFactValueClassName = /* @__PURE__ */ css({
 	gap: '2',
 	margin: '0',
 	fontFamily: 'sans',
-	fontSize: 'sm',
+	/* Issue #1266 round-25 (g04) — the measured columns carry the
+	   chapter's claim (recency + window volume), so the values
+	   step up to `md` semibold: the eye lands on WHEN each
+	   repository last moved before it reads any name. */
+	fontSize: { base: 'sm', md: 'md' },
+	fontWeight: '600',
 	lineHeight: '1.5',
 	color: 'text.default',
 	fontVariantNumeric: 'tabular-nums',

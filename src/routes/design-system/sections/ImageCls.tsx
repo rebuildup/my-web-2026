@@ -133,16 +133,23 @@ export function ImageCls() {
 			 * enough to the fold that Chromium's lazy-loading distance
 			 * threshold (current Chromium: 1250px on fast connections)
 			 * may fetch it during the initial navigation, and the test
-			 * would silently measure the eager path instead. The band is
-			 * labelled so the hatch reads as ONE continuous off-screen
-			 * strip — a deliberate part of the fixture screen, not a
-			 * rendering artefact (round-20 g02).
+			 * would silently measure the eager path instead.
+			 *
+			 * Issue #1266 round-25 (g02) — the band shrank from 220vh
+			 * to 80vh: sections 01–07 already stack several thousand
+			 * px above this fixture, so the lazy cell sits far beyond
+			 * the threshold with a modest spacer to spare; the old
+			 * height spent a third of a viewport of hatched dead scroll
+			 * guarding a margin that was already covered. The band is
+			 * still labelled so the hatch reads as ONE continuous
+			 * off-screen strip — a deliberate part of the fixture
+			 * screen, not a rendering artefact (round-20 g02).
 			 */}
 			<div
 				aria-hidden="true"
 				data-cls-spacer="lazy-offset"
 				className={css({
-					height: '220vh',
+					height: '80vh',
 					borderBlock: '1px dashed {colors.border.subtle}',
 					backgroundImage:
 						'repeating-linear-gradient(45deg, {colors.bg.subtle} 0 12px, transparent 12px 24px)',

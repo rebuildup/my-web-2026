@@ -25,7 +25,7 @@ import {
 } from '../../editorial/primitives/shared-styles';
 import { CueTag, FilmFrame, SceneBreak } from '../../editorial/screening';
 import { PortfolioMediaFigure } from '../../portfolio/components/PortfolioMedia';
-import type { PortfolioProject } from '../../portfolio/schema';
+import type { PortfolioLink, PortfolioProject } from '../../portfolio/schema';
 import type { CareerEntry } from '../career';
 import type { SkillEntry } from '../skills';
 import type { AboutPageData } from '../types';
@@ -119,17 +119,17 @@ export function AboutPage({ data, footerExtras }: AboutPageProps) {
 	// lane, next to the active/parked intentions they belong with.
 	const careerHistory = career.filter((entry) => entry.kind !== 'planned');
 	const careerPlans = career.filter((entry) => entry.kind === 'planned');
-	/* Issue #1266 round-11 (g01) — the 興味 → 技術 → 経験 flow now
-	   reads as ONE argument: the representative work appears ONCE,
-	   large, inside the 興味 act with a short interest / made /
-	   built-with annotation beside it; the 技術 chapter is the
-	   reference appendix that proves the 「built with」 claim, so
-	   its cover-strip rail is gone — a second showing of the same
-	   frames would spend the work twice. `showcaseWorkFor` still
-	   picks the axis work by evidence (the experience project the
-	   skills list cites most often), so the annotation can never
-	   name a tool the record does not carry. Ties and the all-zero
-	   case fall back to narrative order. */
+	/* Issue #1266 round-25 (g01) — the 興味 → 技術 → 経験 flow is
+	   re-seated around the mid-page protagonist: the representative
+	   work now opens the 経験 act at full measure (with the cited
+	   production decision and evidence trail beside it), the 技術
+	   chapter stays the dense reference appendix that proves the
+	   「built with」 claim, and the 興味 chapter keeps the throughline
+	   posture as a compact index. `showcaseWorkFor` still picks the
+	   axis work by evidence (the experience project the skills list
+	   cites most often), so the annotation can never name a tool the
+	   record does not carry. Ties and the all-zero case fall back to
+	   narrative order. */
 	const showcase = showcaseWorkFor(experience, skills);
 	/* Issue #1266 round-10 (g01) — the skills chapter reads the
 	   showcase's decision FIRST: the context group that owns the
@@ -157,26 +157,30 @@ export function AboutPage({ data, footerExtras }: AboutPageProps) {
 				    below read as scenes, not as a generic list. */}
 				<SceneBreak scene={1} label="Programme" timecodeSeed={29} />
 				<IdentitySection identity={identity} />
-				<InterestsSection interests={interests} showcase={showcase} />
+				<InterestsSection interests={interests} />
 				{/* Issue #1266 round-11 (g01) — 技術 is the REFERENCE
 				    appendix now: the act carries the skills ledger
 				    alone (the cited-works cover strip is retired —
-				    the 興味 act already shows the representative
-				    work once, large), and the chapter order the
-				    evidence supports still leads with the axis
-				    work's own context group. */}
+				    the 経験 act now shows the representative work
+				    once, large), and the chapter order the evidence
+				    supports still leads with the axis work's own
+				    context group. */}
 				<SkillsSection
 					skills={skills}
 					priorityContextId={priorityContextId}
 					prioritySkillIds={prioritySkillIds}
 				/>
-				{/* Issue #1266 round-10 (g01) — the 経験 act shows the
-				    person's RANGE: the axis work already owns the
-				    興味/技術 acts at poster scale, so the stills grid
-				    here leads with a DIFFERENT work (narrative order
-				    puts my-web-2025 first) and never repeats the
-				    showcase frame. */}
-				<ExperienceSection projects={experience} omitSlug={showcase?.project.slug} />
+				{/* Issue #1266 round-25 (g01) — the 経験 act is the
+				    mid-page protagonist: the axis work takes the full
+				    measure with its production decision and evidence
+				    trail beside it, while the remaining published works
+				    drop to a dense reference-stills row (narrative
+				    order puts my-web-2025 first among them). */}
+				<ExperienceSection
+					projects={experience}
+					showcase={showcase}
+					interestTitles={interests.map((interest) => interest.title)}
+				/>
 				<CareerSection entries={careerHistory} />
 				<CurrentSection items={current} />
 				<FutureSection active={future.active} parked={future.parked} plans={careerPlans} />
@@ -295,18 +299,38 @@ function showcaseWorkFor(
 	return best;
 }
 
+/** The visible word for a portfolio evidence link's kind. */
+const PORTFOLIO_LINK_KIND_LABEL: Readonly<Record<PortfolioLink['kind'], string>> = {
+	repo: 'Repository',
+	demo: 'Demo',
+	release: 'Release',
+	article: 'Article',
+	shop: 'Shop',
+	video: 'Video',
+	other: 'Link',
+};
+
+/** The host an evidence link points at — the trail's cheapest wayfinding. */
+function portfolioLinkHost(url: string): string | null {
+	try {
+		return new URL(url).hostname;
+	} catch {
+		return null;
+	}
+}
+
+function portfolioLinkIsExternal(url: string): boolean {
+	return url.startsWith('https://');
+}
+
 /**
- * ShowcaseWork — the AXIS of the 興味 → 技術 → 経験 act structure
- * (Issue #1266, g01 round-10): ONE work at poster scale, and beside
- * it exactly ONE production decision — the approach the cited
- * evidence records (`C++ × After Effects SDK — native plugin` for
- * MultiSlicer), never a guessed claim and never the whole
- * 興味/技術/作品 annotation table the round-9 figure carried. The
- * work's own credits (type · period · role · summary) stay as plain
- * text under the frame; the decision row is the only `dl` claim, so
- * the scene reads "this is what I care about → this is the call I
- * made → here is the proof". The frame links to the case study, so
- * the act ends where the experience cards do.
+ * ShowcaseWork — the mid-page protagonist of the 経験 act
+ * (Issue #1266, g01 round-25): ONE representative work at full
+ * measure, with the throughline titles it embodies, the ONE cited
+ * production decision, and the project's own evidence trail beside
+ * the frame. Every value is derived from committed data — the stack
+ * from the skills that cite THIS slug, the trail from the project's
+ * published links — so the scene can never invent a claim.
  */
 function ShowcaseWork({
 	showcase,
@@ -314,13 +338,7 @@ function ShowcaseWork({
 	timecodeSeed,
 }: {
 	showcase: ShowcasePick;
-	/**
-	 * Issue #1266 round-11 (g01) — the throughline titles, restated
-	 * as the annotation's 「関心」 row so the work's own placard
-	 * answers 何に関心を持ち / 何を作り / どの技術を使ったか in one
-	 * glance. Titles only — the full descriptions stay in the
-	 * throughlines list beside the frame.
-	 */
+	/** The throughline titles this work is read through. */
 	interestTitles: readonly string[];
 	timecodeSeed: number;
 }) {
@@ -348,7 +366,7 @@ function ShowcaseWork({
 	return (
 		<Stack
 			as="figure"
-			gap="4"
+			gap="6"
 			aria-label="代表作 / Signature work"
 			className={css({ margin: '0', minWidth: '0' })}
 		>
@@ -363,17 +381,22 @@ function ShowcaseWork({
 			>
 				代表作 / Signature work
 			</figcaption>
-			<FilmFrame
-				src={cover.url as string}
-				alt={cover.alt || project.title}
-				width={cover.width}
-				height={cover.height}
-				timecodeSeed={timecodeSeed}
-				aspectRatio="4 / 3"
-				href={`/portfolio/${project.slug}`}
-				caption={project.title}
-			/>
-			<div className={css({ display: 'flex', flexDirection: 'column', gap: '2' })}>
+			<header
+				className={css({ display: 'flex', flexDirection: 'column', gap: '2', minWidth: '0' })}
+			>
+				<h3
+					className={css({
+						margin: '0',
+						fontFamily: 'heading',
+						fontSize: { base: '2xl', lg: '4xl' },
+						fontWeight: '800',
+						lineHeight: '1.1',
+						letterSpacing: '-0.02em',
+						color: 'text.default',
+					})}
+				>
+					{project.title}
+				</h3>
 				<p
 					className={css({
 						margin: '0',
@@ -391,49 +414,99 @@ function ShowcaseWork({
 					{project.periodLabel ? <span>{project.periodLabel}</span> : null}
 					{project.role ? <span>— {project.role}</span> : null}
 				</p>
-				<p lang="ja" className={css(noteSansMd)}>
-					{project.summary}
-				</p>
-			</div>
-			{/* Issue #1266 round-11 (g01) — the placard's annotation
-			    answers the review's three questions in one glance:
-			    何に関心を持ち (the throughline titles), 何を作り
-			    (the credits + summary above), どの技術を使ったか
-			    (the cited-skills decision). Every value is derived
-			    from committed data — titles from `interests`, the
-			    stack from the skills that cite THIS slug. */}
-			<dl
-				className={css({
-					margin: '0',
-					display: 'grid',
-					gridTemplateColumns: 'auto 1fr',
-					columnGap: '4',
-					rowGap: '2',
-					fontFamily: 'sans',
-					fontSize: 'sm',
-					lineHeight: '1.6',
-					color: 'text.default',
-				})}
-			>
-				<dt className={css(eyebrowMonoXs)}>関心 / Interest</dt>
-				<dd className={css({ margin: '0' })}>{interestTitles.join(' · ')}</dd>
-				<dt className={css(eyebrowMonoXs)}>使った技術 / Built with</dt>
-				<dd className={css({ margin: '0' })}>{decision}</dd>
-			</dl>
-			<TextLink href={`/portfolio/${project.slug}`} className={css({ alignSelf: 'flex-start' })}>
-				case study — {project.title}
-			</TextLink>
+			</header>
+			<Grid template="12" gap="6" columnGap={{ base: '4', lg: '10' }}>
+				<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>
+					<FilmFrame
+						src={cover.url as string}
+						alt={cover.alt || project.title}
+						width={cover.width}
+						height={cover.height}
+						timecodeSeed={timecodeSeed}
+						aspectRatio="16 / 10"
+						href={`/portfolio/${project.slug}`}
+					/>
+				</GridItem>
+				<GridItem span={{ base: 12, lg: 5 }} className={css({ minWidth: '0' })}>
+					<Stack gap="6">
+						<p lang="ja" className={css(noteSansMd)}>
+							{project.summary}
+						</p>
+						{/* The placard's annotation answers the review's
+						    three questions in one glance: 何に関心を持ち
+						    (the throughline titles), 何を作り (the credits
+						    and summary above), どの技術を使ったか (the
+						    cited-skills decision). */}
+						<dl
+							className={css({
+								margin: '0',
+								display: 'grid',
+								gridTemplateColumns: 'auto 1fr',
+								columnGap: '4',
+								rowGap: '2',
+								fontFamily: 'sans',
+								fontSize: 'sm',
+								lineHeight: '1.6',
+								color: 'text.default',
+							})}
+						>
+							<dt className={css(eyebrowMonoXs)}>制作姿勢 / Posture</dt>
+							<dd className={css({ margin: '0' })}>{interestTitles.join(' · ')}</dd>
+							<dt className={css(eyebrowMonoXs)}>使った技術 / Built with</dt>
+							<dd className={css({ margin: '0' })}>{decision}</dd>
+						</dl>
+						{project.links.length > 0 ? (
+							<div className={css({ display: 'flex', flexDirection: 'column', gap: '2' })}>
+								<p className={css(eyebrowMonoXs)}>制作過程 / Trail</p>
+								<Stack as="ul" gap="2" className={listResetClassName}>
+									{project.links.map((link) => {
+										const host = portfolioLinkHost(link.url);
+										const external = portfolioLinkIsExternal(link.url);
+										return (
+											<li key={link.id}>
+												<a
+													href={link.url}
+													{...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+													className={css({
+														display: 'flex',
+														alignItems: 'baseline',
+														gap: '2',
+														fontFamily: 'sans',
+														fontSize: 'sm',
+														lineHeight: '1.5',
+														color: 'text.default',
+														textDecoration: 'underline',
+														textUnderlineOffset: '0.16em',
+														textDecorationThickness: '1px',
+														_focusVisible: focusRing,
+													})}
+												>
+													<span className={css(eyebrowMonoXs)}>
+														{PORTFOLIO_LINK_KIND_LABEL[link.kind]}
+													</span>
+													<span>{link.label ?? host ?? link.url}</span>
+													{external ? <span aria-hidden="true">↗</span> : null}
+												</a>
+											</li>
+										);
+									})}
+								</Stack>
+							</div>
+						) : null}
+						<TextLink
+							href={`/portfolio/${project.slug}`}
+							className={css({ alignSelf: 'flex-start' })}
+						>
+							case study — {project.title}
+						</TextLink>
+					</Stack>
+				</GridItem>
+			</Grid>
 		</Stack>
 	);
 }
 
-function InterestsSection({
-	interests,
-	showcase,
-}: {
-	interests: AboutPageData['interests'];
-	showcase: ShowcasePick | null;
-}) {
+function InterestsSection({ interests }: { interests: AboutPageData['interests'] }) {
 	return (
 		/* Issue #1166 — the page's sections get a surface rhythm.
 		   The L-C review (F-13) recorded nine body sections on one
@@ -458,88 +531,70 @@ function InterestsSection({
 				description="バラバラに見える活動が同じ人物から出てくる理由。プロジェクトを貫く throughline。"
 				variant="spread"
 			>
-				{/* Issue #1266 round-20 (g01) — the 興味 act is now ONE
-				    main scene at a larger measure: the signature work
-				    takes eight tracks (was seven) and the throughlines —
-				    the person's working posture — step to a labelled
-				    four-track rail beside it, so 代表作 + 制作姿勢
-				    read as a pair before any chapter prose. */}
-				<Grid template="12" gap="6" columnGap={{ base: '4', lg: '10' }}>
-					{showcase ? (
-						<GridItem
-							span={{ base: 12, lg: 8 }}
-							className={css({ alignSelf: 'start', minWidth: '0' })}
+				{/* Issue #1266 round-25 (g01) — the 興味 act keeps the
+				    throughline posture as a compact index: the
+				    representative work moved to the 経験 act's
+				    protagonist, so this chapter only has to make the
+				    working posture findable — two columns of named
+				    throughlines, not another poster scene. */}
+				<p className={css(eyebrowMonoXs)}>制作姿勢 — Working posture</p>
+				<Grid
+					as="ol"
+					columns={2}
+					gap="6"
+					className={cx(listResetClassName, css({ marginBlockStart: '4' }))}
+				>
+					{interests.map((interest, index) => (
+						<li
+							key={interest.title}
+							className={css({
+								display: 'flex',
+								flexDirection: 'column',
+								gap: '2',
+								minWidth: '0',
+								borderBlockStartWidth: '1px',
+								borderBlockStartStyle: 'solid',
+								borderBlockStartColor: 'border.subtle',
+								paddingBlockStart: '4',
+							})}
 						>
-							<ShowcaseWork
-								showcase={showcase}
-								interestTitles={interests.map((interest) => interest.title)}
-								timecodeSeed={33}
-							/>
-						</GridItem>
-					) : null}
-					<GridItem span={{ base: 12, lg: showcase ? 4 : 12 }} className={css({ minWidth: '0' })}>
-						{/* The posture label names what the throughlines
-						    ARE in this composition: not a second list but
-						    the 「どう作る人か」 half of the main scene,
-						    paired with the work on the left. */}
-						<p className={css(eyebrowMonoXs)}>制作姿勢 — Working posture</p>
-						<Stack
-							as="ol"
-							gap="10"
-							className={cx(listResetClassName, css({ marginBlockStart: '4' }))}
-						>
-							{interests.map((interest, index) => (
-								<li
-									key={interest.title}
+							<header
+								className={css({
+									display: 'flex',
+									alignItems: 'baseline',
+									gap: '3',
+								})}
+							>
+								<span aria-hidden="true" className={css(eyebrowMonoXsLoose)}>
+									{String(index + 1).padStart(2, '0')}
+								</span>
+								<h3
 									className={css({
-										display: 'flex',
-										flexDirection: 'column',
-										gap: '2',
-										borderBlockStartWidth: '1px',
-										borderBlockStartStyle: 'solid',
-										borderBlockStartColor: 'border.subtle',
-										paddingBlockStart: '4',
+										margin: '0',
+										fontFamily: 'heading',
+										fontSize: 'lg',
+										fontWeight: '700',
+										color: 'text.default',
+										letterSpacing: '-0.01em',
 									})}
 								>
-									<header
-										className={css({
-											display: 'flex',
-											alignItems: 'baseline',
-											gap: '3',
-										})}
-									>
-										<span aria-hidden="true" className={css(eyebrowMonoXsLoose)}>
-											{String(index + 1).padStart(2, '0')}
-										</span>
-										<h3
-											className={css({
-												margin: '0',
-												fontFamily: 'heading',
-												fontSize: 'lg',
-												fontWeight: '700',
-												color: 'text.default',
-												letterSpacing: '-0.01em',
-											})}
-										>
-											{interest.title}
-										</h3>
-									</header>
-									<p
-										lang="ja"
-										className={css({
-											margin: '0',
-											fontFamily: 'sans',
-											fontSize: 'md',
-											lineHeight: '1.6',
-											color: 'text.default',
-										})}
-									>
-										{interest.description}
-									</p>
-								</li>
-							))}
-						</Stack>
-					</GridItem>
+									{interest.title}
+								</h3>
+							</header>
+							<p
+								lang="ja"
+								className={css({
+									margin: '0',
+									fontFamily: 'sans',
+									fontSize: 'sm',
+									lineHeight: '1.6',
+									color: 'text.default',
+								})}
+							>
+								{interest.description}
+							</p>
+						</li>
+					))}
 				</Grid>
 			</SectionHeading>
 		</PageSection>
@@ -624,33 +679,25 @@ function SkillsSection({
 
 function ExperienceSection({
 	projects,
-	omitSlug,
+	showcase,
+	interestTitles,
 }: {
 	projects: readonly PortfolioProject[];
-	/**
-	 * Issue #1266 round-10 (g01) — the slug the 興味/技術 acts already
-	 * carry at poster scale. The 経験 grid exists to show the
-	 * person's RANGE, so the axis work is filtered out here and the
-	 * canonical `/portfolio` list remains the place that shows every
-	 * work including it.
-	 */
-	omitSlug?: string;
+	/** The representative work the act is built around, when one resolves. */
+	showcase: ShowcasePick | null;
+	interestTitles: readonly string[];
 }) {
-	const visible = omitSlug === undefined ? projects : projects.filter((p) => p.slug !== omitSlug);
-	/* Issue #1266 design-expansion round 2 (g01 review) — the first-listed
-	   work is the programme's PREMIERE when the subset is large enough
-	   to carry it: it takes the full measure as a horizontal feature
-	   card (cover beside the credits) while the remaining works stay
-	   the standard stills grid. Below four resolved works the subset
-	   keeps the even sheet — a wide card over a lone orphan still
-	   reads unfinished. */
-	const premiere = visible.length >= 4;
-	/* Round-10 (g01): with the axis work filtered out the subset is
-	   three works — a 2-up sheet would orphan the last card, so an
-	   odd three takes the 3-up row instead. */
-	const columns = premiere || visible.length === 3 ? 3 : 2;
+	const visible = projects.filter((project) => project.slug !== showcase?.project.slug);
+	const hasWorks = showcase !== null || visible.length > 0;
+	const showEmpty = !showcase && visible.length === 0;
+	/* Round-25 (g01): the remaining published works are the REFERENCE
+	   stills now — the axis work owns the protagonist above them, so
+	   this row only has to prove the range exists. Three or more take
+	   the 3-up sheet; a shorter tail keeps pairs so no lone orphan
+	   still floats. */
+	const columns = visible.length >= 3 ? 3 : 2;
 	return (
-		<PageSection labelledBy="about-section-experience" separator tone="sunken">
+		<PageSection labelledBy="about-section-experience" separator tone="raised" rhythm="feature">
 			{/* Issue #1266 design expansion — the lobby reads as a
 			    programme: each act opens with the booth's cue. */}
 			<CueTag
@@ -659,14 +706,21 @@ function ExperienceSection({
 				timecodeSeed={41}
 				className={css({ marginBlockEnd: '4' })}
 			/>
+			{/* The protagonist act takes the full measure: the heading
+			    stack sits on top and the work scene below it is not
+			    squeezed into the spread variant's 8/12 column. */}
 			<SectionHeading
 				id="about-section-experience"
 				eyebrow="04 — Experience"
 				title="経験 / Selected work"
 				description="公開作品の中から語り順で選んだ subset。canonical list は /portfolio 側。"
-				variant="spread"
-			>
-				{visible.length === 0 ? (
+				variant="default"
+			/>
+			<Stack gap="10">
+				{showcase ? (
+					<ShowcaseWork showcase={showcase} interestTitles={interestTitles} timecodeSeed={41} />
+				) : null}
+				{showEmpty ? (
 					<output
 						className={css({
 							display: 'flex',
@@ -680,54 +734,58 @@ function ExperienceSection({
 							現在、narrative subset に該当する公開作品はありません。
 						</p>
 					</output>
-				) : (
-					/* Issue #1266 design-fix (g01 review) — the subset
-					   stops being a text ledger and becomes the
-					   programme's stills: each work shows its cover
-					   frame with the recorded role attached, so the
-					   reader sees WHAT was made and WHO made it
-					   before the title. The canonical list stays at
-					   /portfolio; this is the screening, not the
-					   archive. */
-					<Grid as="ol" columns={columns} gap="4" equalRows className={listResetClassName}>
-						{visible.map((project, index) => (
-							<li
-								key={project.id}
-								className={css(
-									premiere && index === 0
-										? { gridColumn: '1 / -1', minWidth: '0' }
-										: { minWidth: '0' },
-								)}
-							>
-								<ExperienceCard project={project} featured={premiere && index === 0} />
-							</li>
-						))}
-					</Grid>
-				)}
-				<p
-					lang="ja"
-					className={css({
-						margin: '0',
-						marginBlockStart: '6',
-						fontFamily: 'sans',
-						fontSize: 'sm',
-						color: 'text.muted',
-					})}
-				>
-					すべての作品と解説は <TextLink href="/portfolio">/portfolio</TextLink> にあります。
-				</p>
-			</SectionHeading>
+				) : null}
+				{visible.length > 0 ? (
+					<div className={css({ minWidth: '0' })}>
+						<p className={css(eyebrowMonoXs)}>その他の公開作 — Reference stills</p>
+						<Grid
+							as="ol"
+							columns={columns}
+							gap="4"
+							equalRows
+							className={cx(listResetClassName, css({ marginBlockStart: '4' }))}
+						>
+							{visible.map((project) => (
+								<li key={project.id} className={css({ minWidth: '0' })}>
+									<ExperienceCard project={project} />
+								</li>
+							))}
+						</Grid>
+					</div>
+				) : null}
+				{hasWorks ? (
+					<p
+						lang="ja"
+						className={css({
+							margin: '0',
+							fontFamily: 'sans',
+							fontSize: 'sm',
+							color: 'text.muted',
+						})}
+					>
+						すべての作品と解説は <TextLink href="/portfolio">/portfolio</TextLink> にあります。
+					</p>
+				) : null}
+			</Stack>
 		</PageSection>
 	);
 }
 
+/* Round-25 (g01): the reference stills are DENSE — a 16/9 cover
+   frame with the credits stacked under it. The wide premiere plate
+   retired with the showcase move: the axis work now owns the
+   protagonist scene above, so these cards only have to prove the
+   range exists at a glance. */
 const cardLinkStyle = css({
 	height: '100%',
 	display: 'flex',
 	flexDirection: 'column',
 	gap: '3',
-	padding: '4',
-	backgroundColor: 'bg.surface',
+	padding: '3',
+	/* Round-25 (g01): the act sits on the `raised` plate, so the
+	   reference stills step DOWN to `bg.subtle` wells — demoted
+	   under the protagonist instead of competing cards. */
+	backgroundColor: 'bg.subtle',
 	borderWidth: '1px',
 	borderStyle: 'solid',
 	borderColor: 'border.subtle',
@@ -740,37 +798,7 @@ const cardLinkStyle = css({
 	_focusVisible: focusRing,
 });
 
-/* The premiere plate: stacked on small screens, a two-track
-   horizontal composition at `lg` — cover in the 5fr lane, credits
-   in the 7fr lane. Same chrome contract as `cardLinkStyle`. */
-const featuredCardLinkStyle = css({
-	height: '100%',
-	display: { base: 'flex', lg: 'grid' },
-	flexDirection: 'column',
-	gridTemplateColumns: { lg: 'minmax(0, 5fr) minmax(0, 7fr)' },
-	gap: { base: '5', lg: '6' },
-	alignItems: { base: 'stretch', lg: 'center' },
-	padding: '5',
-	backgroundColor: 'bg.surface',
-	borderWidth: '1px',
-	borderStyle: 'solid',
-	borderColor: 'border.subtle',
-	borderRadius: 'sm',
-	color: 'inherit',
-	textDecoration: 'none',
-	transitionProperty: 'border-color',
-	transitionDuration: '150ms',
-	_hover: { borderColor: 'border.strong' },
-	_focusVisible: focusRing,
-});
-
-function ExperienceCard({
-	project,
-	featured = false,
-}: {
-	project: PortfolioProject;
-	featured?: boolean;
-}) {
+function ExperienceCard({ project }: { project: PortfolioProject }) {
 	const type = project.facets[0]
 		? (FACET_LABEL[project.facets[0]] ?? project.facets[0])
 		: 'Project';
@@ -778,43 +806,40 @@ function ExperienceCard({
 	// then the first asset, then nothing (the card degrades to its
 	// text block rather than printing an empty frame).
 	const cover = projectCover(project);
-	/* The split layout only applies when a cover exists — a
-	   text-only premiere would leave an empty 5fr track. */
-	const wide = featured && cover !== null;
-	const header = (
-		<header
-			className={css({
-				display: 'flex',
-				alignItems: 'baseline',
-				flexWrap: 'wrap',
-				gap: '3',
-			})}
-		>
-			<span aria-hidden="true" className={css(eyebrowMonoXsLoose)}>
-				{type}
-			</span>
-			{project.periodLabel ? (
-				<span
-					className={css({
-						fontFamily: 'mono',
-						fontSize: 'xs',
-						letterSpacing: '0.04em',
-						color: 'text.muted',
-					})}
-				>
-					{project.periodLabel}
-				</span>
+	return (
+		<a href={`/portfolio/${project.slug}`} className={cardLinkStyle}>
+			{cover ? (
+				<PortfolioMediaFigure media={cover} frameAspectRatio="16 / 9" frameObjectPosition="top" />
 			) : null}
-		</header>
-	);
-	const credits = (
-		<>
-			{header}
+			<header
+				className={css({
+					display: 'flex',
+					alignItems: 'baseline',
+					flexWrap: 'wrap',
+					gap: '3',
+				})}
+			>
+				<span aria-hidden="true" className={css(eyebrowMonoXsLoose)}>
+					{type}
+				</span>
+				{project.periodLabel ? (
+					<span
+						className={css({
+							fontFamily: 'mono',
+							fontSize: 'xs',
+							letterSpacing: '0.04em',
+							color: 'text.muted',
+						})}
+					>
+						{project.periodLabel}
+					</span>
+				) : null}
+			</header>
 			<h3
 				className={css({
 					margin: '0',
 					fontFamily: 'heading',
-					fontSize: wide ? 'xl' : 'lg',
+					fontSize: 'lg',
 					fontWeight: '700',
 					lineHeight: '1.3',
 					letterSpacing: '-0.01em',
@@ -828,34 +853,9 @@ function ExperienceCard({
 					役割: {project.role}
 				</p>
 			) : null}
-			<p lang="ja" className={css(noteSansMd)}>
+			<p lang="ja" className={css(noteSansSm)}>
 				{project.summary}
 			</p>
-		</>
-	);
-	/* Issue #1266 design-expansion round 2 (g01 review) — the
-	   premiere card runs the cover beside the credits on one
-	   horizontal plate (the wide "now showing" frame), while the
-	   stills keep the vertical stack. The split layout only applies
-	   when a cover exists — a text-only premiere would leave an
-	   empty 5fr track. Both stay ONE link so the card's accessible
-	   name is unchanged. */
-	return (
-		<a href={`/portfolio/${project.slug}`} className={wide ? featuredCardLinkStyle : cardLinkStyle}>
-			{cover ? (
-				<PortfolioMediaFigure
-					media={cover}
-					frameAspectRatio={wide ? '16 / 10' : '16 / 9'}
-					frameObjectPosition="top"
-				/>
-			) : null}
-			{wide ? (
-				<div className={css({ display: 'flex', flexDirection: 'column', gap: '3', minWidth: '0' })}>
-					{credits}
-				</div>
-			) : (
-				credits
-			)}
 		</a>
 	);
 }
@@ -889,7 +889,14 @@ function CareerSection({ entries }: { entries: readonly CareerEntry[] }) {
 
 function CurrentSection({ items }: { items: readonly string[] }) {
 	return (
-		<PageSection labelledBy="about-section-current" separator tone="sunken">
+		/* Issue #1266 round-25 (g01) — 「現在」 is the page's second
+		   protagonist beat: after the mid-page work scene the reader
+		   needs air and a focal statement of what the person is
+		   doing NOW, so the section takes the `feature` rhythm, the
+		   full measure (not the spread column), and a single ruled
+		   column at display-adjacent size instead of the dense
+		   two-up plates it used to share with every other act. */
+		<PageSection labelledBy="about-section-current" separator tone="sunken" rhythm="feature">
 			{/* Issue #1266 design expansion — the lobby reads as a
 			    programme: each act opens with the booth's cue. */}
 			<CueTag
@@ -903,47 +910,52 @@ function CurrentSection({ items }: { items: readonly string[] }) {
 				eyebrow="06 — Current"
 				title="現在 / Today"
 				description="今、時間を割いていること。半年程度の freshness を想定。"
-				variant="spread"
-			>
-				{/* Issue #1266 round-6 (g01) — 現在 reads as the
-				    "now showing" programme grid, not another ruled
-				    list: each activity is its own plate with a
-				    programme index, so the focus of the person's
-				    time is scannable at a glance. */}
-				<Grid as="ul" columns={2} gap="4" className={cx(listResetClassName, css({ margin: '0' }))}>
-					{items.map((item, index) => (
-						<li
-							key={item}
+				variant="default"
+			/>
+			{/* `default` takes no children slot — the focal list is
+			    the section body at the full measure below the
+			    heading stack. */}
+			<Stack as="ol" gap="0" className={listResetClassName}>
+				{items.map((item, index) => (
+					<li
+						key={item}
+						className={css({
+							display: 'flex',
+							gap: '4',
+							alignItems: 'baseline',
+							borderBlockStartWidth: '1px',
+							borderBlockStartStyle: 'solid',
+							borderBlockStartColor: 'border.subtle',
+							paddingBlock: '6',
+							minWidth: '0',
+						})}
+					>
+						<span
+							aria-hidden="true"
 							className={css({
-								display: 'flex',
-								flexDirection: 'column',
-								gap: '2',
-								minWidth: '0',
-								padding: '4',
-								backgroundColor: 'bg.surface',
-								borderWidth: '1px',
-								borderStyle: 'solid',
-								borderColor: 'border.subtle',
-								borderRadius: 'sm',
+								fontFamily: 'mono',
+								fontSize: 'xs',
+								letterSpacing: '0.14em',
+								textTransform: 'uppercase',
+								color: 'text.muted',
+								flexShrink: '0',
 							})}
 						>
-							<span
-								aria-hidden="true"
-								className={css({
-									fontFamily: 'mono',
-									fontSize: 'xs',
-									letterSpacing: '0.14em',
-									textTransform: 'uppercase',
-									color: 'text.muted',
-								})}
-							>
-								Now {String(index + 1).padStart(2, '0')}
-							</span>
-							<span className={bodyText}>{item}</span>
-						</li>
-					))}
-				</Grid>
-			</SectionHeading>
+							Now {String(index + 1).padStart(2, '0')}
+						</span>
+						<span
+							className={css({
+								fontFamily: 'sans',
+								fontSize: { base: 'lg', lg: 'xl' },
+								lineHeight: '1.7',
+								color: 'text.default',
+							})}
+						>
+							{item}
+						</span>
+					</li>
+				))}
+			</Stack>
 		</PageSection>
 	);
 }

@@ -285,7 +285,12 @@ function NowRoute() {
 				    programme: each enumeration is an act, broken by a
 				    scene band the way a screening changes reels. */}
 				<SceneBreak scene={2} label="Repertory" timecodeSeed={31} />
-				<PageSection labelledBy="now-named-heading" name="now" testId="now-named-section">
+				<PageSection
+					labelledBy="now-named-heading"
+					name="now"
+					testId="now-named-section"
+					rhythm="feature"
+				>
 					<SectionHeading
 						id="now-named-heading"
 						eyebrow="01 — Named projects"

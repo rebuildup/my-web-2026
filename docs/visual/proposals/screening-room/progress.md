@@ -276,3 +276,31 @@ Design expansion round のコミット後に再生成した axe 監査で、ラ�
 - Playwright（preview build）: `contact` `commission` `links` `stack` `about` `portfolio` `tools-index` `projects-dotfiles` 計52件 OK。`axe-public-routes` 21件 OK（変更ルート含む全公開ルート axe clean、tools-color-palette iframe の既知ベースラインのみ）。
 - 実測（dev server :3021、desktop 1440 / mobile 390）: 全対象ルート `overflowX=0`。`/stack` の `data-code-scroll` は 960px 計測で長行のみ箱内スクロール（sw 1767 > cw 960、キーボード到達可能な focusable named region を維持）。
 - 既知の pre-existing 赤（本差分と無関係・未着手）: `validate:fast` step1 `format:check` がコミット済みの `*.local.mjs` / 監査 JSON 群で落ちる、`check-table-code-a11y` が `src/routes/portfolio/index.tsx:252` のスクロールスナップリールを検出（#1266 既存コミット由来、STRONG ページのため今回は触らない）。
+
+## 追記 — Design-quality review round 25 対応（j-light-g01〜g05）
+
+### `/about` — 代表作を中盤の主場面へ（g01 THIN → FIX）
+- `ShowcaseWork` を「興味」幕から「経験」幕へ移設: `showcaseWorkFor`（skills の evidence 引用数で選ぶ代表作、現状 multislicer）の cover を `FilmFrame` 16/10・12トラック 7/5 分割で全幅に据え、右列に summary + `制作姿勢 / Posture`（throughline 題名）+ `使った技術 / Built with`（引用 skill の decision）+ `制作過程 / Trail`（`project.links` を kind ラベル + host つき外部リンクで列挙、`about → portfolio` の import 禁止に触れないよう kind→表示語はローカル表 `PORTFOLIO_LINK_KIND_LABEL`）+ case study リンクを配置。
+- `InterestsSection` は throughline のコンパクト索引（2列・sm 本文）に縮小。`ExperienceSection` は `tone="raised" rhythm="feature"` + `variant="default"` 全幅で、ShowcaseWork → `その他の公開作 — Reference stills`（残り作品を 2/3 列の密なカードへ。premiere 用の `featuredCardLinkStyle` は退役）→ /portfolio 注記の順。
+- `CurrentSection`（現在）に `rhythm="feature"` + `variant="default"` 全幅 + 罫線 1 列・lg で xl 本文とし、大きな余白と焦点を回復。
+
+### `/contact` — 確認履歴のレコード整列（g02 FIX）
+- `ChannelRow` / ヘッダ行を `alignItems: baseline → start` に変更し、窓口名・確認結果・根拠 URL の上端を同一行に揃えた（URL が行左下に落ちる縦ずれを解消）。base は 2 列（窓口名が全幅、確認結果＋根拠が同じ行）でモバイルも横読みを維持。`contact-channel-*` / `contact-channels` testid は不変。
+
+### `/links` — 外部索引の用途別組版（g03 THIN → FIX）
+- `accounts` は name↔ID 照合行（`AccountServiceIndex`）を維持。
+- `development` の `PurposeVisitIndex` を用途ブロックの段組みへ再構成: 用途（技術記事 / コンテスト記録 / プロフィール / エッセイ / コード）をブロック頭に据え、ブロック自体を base 1 列 → md 2 列 → lg 3 列のグリッドに。行は `番号 · タイトル … host` + 字下げ description のコンパクト形。連番は従来通りフラット在庫順。
+- `games`（SHORTS リール）は per-cell 罫線を外し padding を締め、FIN へ抜ける軽い横並びに。
+
+### `/now` — 冒頭を「いま進めていること」へ（g04 THIN → FIX）
+- `NowHero` を rail/scene の 12 トラック分割から縦積み 1 答えへ: ページタイトル → 「いまの焦点 / In focus」 head → `NowProtagonist`（21/9 シネマフレーム）を一続きの構成にし、my-web-2026 の画面と「現在の取り組みのうち何か」が一つのまとまりとして読めるようにした。
+- 名付けたプロジェクト章に `rhythm="feature"`（優先度＝面積・余白の weightBands を強調）。観測リポジトリ章は `ledger` 行の計測値（最終更新 / 直近窓）を `md` semibold へ一段上げ、見出しを読まずとも「新しさ」がレイアウトから分かるようにした。
+
+### `/design-system` — CLS スペーサーのリズム圧縮（g02 指摘）
+- `ImageCls` の lazy-offset スペーサーを `220vh → 80vh` に縮小。07 章の直前に既に数千 px のセクションが積まれており、Chromium の lazy 閾値（fast 回線 1250px）を大きく超えるため、ハッチ帯の閲覧リズムを削減しても `e2e/image-cls.spec.ts` の前提（lazy が初期遷移で eager 化しない）は維持される。`data-cls-spacer` / `data-cls-*` フックは不変。
+
+### 検証
+- `pnpm exec biome check`（変更7ファイル）: OK（format 自動修正済み）
+- `pnpm exec tsc --noEmit`: OK
+- `pnpm exec vitest run src/about/components/LinksPage.test.tsx src/routes/now src/home/current/CurrentProjects.test.tsx src/about/load.test.ts src/contact`: 82 tests OK
+- dev server :3021 実測: `/about` `/links` `/now` `/contact` `/design-system` すべて 200。`/about` に `Signature work` / `Reference stills` / 各 portfolio リンク、`/links` に `links-group-{site,accounts,development,games}`、`/now` に `now-protagonist` / `now-named-section` / `now-observed-section` を確認。

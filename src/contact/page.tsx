@@ -548,17 +548,20 @@ function ChannelList({ channels }: { channels: readonly PublicContactChannel[] }
 				className={css({
 					display: 'grid',
 					gridTemplateColumns: {
-						base: '1fr',
+						base: 'minmax(0, 1fr) minmax(0, 1fr)',
 						sm: 'minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.2fr)',
 					},
 					columnGap: '6',
+					alignItems: 'start',
 					paddingBlock: '2',
 					borderBlockEndWidth: '1px',
 					borderBlockEndStyle: 'solid',
 					borderBlockEndColor: 'border.subtle',
 				})}
 			>
-				<span className={css(eyebrowMonoXs)}>窓口 / Channel</span>
+				<span className={css(eyebrowMonoXs, { gridColumn: { base: '1 / -1', sm: 'auto' } })}>
+					窓口 / Channel
+				</span>
 				<span className={css(eyebrowMonoXs)}>確認結果 / Result</span>
 				<span className={css(eyebrowMonoXs)}>根拠 / Basis</span>
 			</div>
@@ -589,12 +592,21 @@ function ChannelRow({ channel }: { channel: PublicContactChannel }) {
 			className={css({
 				display: 'grid',
 				gridTemplateColumns: {
-					base: '1fr',
+					base: 'minmax(0, 1fr) minmax(0, 1fr)',
 					sm: 'minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.2fr)',
 				},
 				columnGap: '6',
 				rowGap: '2',
-				alignItems: 'baseline',
+				/* Issue #1266 round-25 (g02) — the record reads
+				   HORIZONTALLY: name, verification result and
+				   basis URL all start on the same top edge of the
+				   row, so one channel is one line of a ledger
+				   instead of three vertically drifting fields.
+				   Below `sm` the name takes the full first row
+				   and result + basis share the second, keeping
+				   the same reading order without squeezing
+				   three columns onto a phone. */
+				alignItems: 'start',
 				paddingBlock: '4',
 				borderBlockStartWidth: '1px',
 				borderBlockStartStyle: 'solid',
@@ -605,7 +617,7 @@ function ChannelRow({ channel }: { channel: PublicContactChannel }) {
 			{/* the index row's anchor target — the route panel's
 			    `record ↓` links land here */}
 			<span id={`contact-channel-${channel.id}`} className="sr-only" />
-			<div className={css({ minWidth: '0' })}>
+			<div className={css({ minWidth: '0', gridColumn: { base: '1 / -1', sm: 'auto' } })}>
 				<span
 					lang="ja"
 					className={css({

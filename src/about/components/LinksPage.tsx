@@ -781,16 +781,19 @@ function AccountServiceIndex({
 }
 
 /**
- * The development reel as a PURPOSE INDEX (round-23, g03): the
- * round-22 version still read as "the same ruled list with a tag
- * label". Now the visit purpose is the GROUPING KEY, not a per-row
- * garnish — the reel is cut into purpose sections (技術記事 /
- * コンテスト記録 / プロフィール / エッセイ / コード), each headed
- * by its purpose plate, so a visitor picks WHY they are coming
- * before WHICH service serves it. Rows inside a purpose keep the
- * entry number · service · handle · host register; grouping never
+ * The development reel as a PURPOSE INDEX (round-25, g03): the
+ * review read the round-23 version as still "one thin column of
+ * rows per purpose" — the purposes stacked vertically so nothing
+ * could be compared at a glance. Now each purpose is ONE BLOCK —
+ * the purpose title with its links gathered inside it — and the
+ * blocks themselves sit in a multi-column grid, so 技術記事 /
+ * コンテスト記録 / プロフィール / エッセイ / コード read side by
+ * side like programme panels. A visitor picks WHY they are coming
+ * before WHICH service serves it, and the purposes can be
+ * compared without scrolling the whole reel. Grouping never
  * reorders the committed inventory (first-appearance order is
- * preserved, and the committed order already clusters by purpose).
+ * preserved, and the committed order already clusters by purpose);
+ * the continuous entry numbers still count the FLAT inventory.
  */
 function PurposeVisitIndex({
 	group,
@@ -800,7 +803,7 @@ function PurposeVisitIndex({
 	entryStart: number;
 }) {
 	/* Group by purpose in first-appearance order. The committed
-	   inventory already clusters by purpose, so the sections land
+	   inventory already clusters by purpose, so the blocks land
 	   in the same sequence the flat list used to print. */
 	const purposeGroups: { purpose: string; links: AboutLink[] }[] = [];
 	for (const link of group.links) {
@@ -823,57 +826,69 @@ function PurposeVisitIndex({
 			data-testid={`links-group-${group.id}`}
 			className={cx(
 				listResetClassName,
-				css({ borderBlockEnd: '1px solid {colors.border.subtle}' }),
+				css({
+					display: 'grid',
+					gridTemplateColumns: {
+						base: '1fr',
+						md: 'repeat(2, minmax(0, 1fr))',
+						lg: 'repeat(3, minmax(0, 1fr))',
+					},
+					columnGap: '8',
+					rowGap: '8',
+					alignItems: 'start',
+					borderBlockEnd: '1px solid {colors.border.subtle}',
+				}),
 			)}
 		>
 			{purposeGroups.map((purposeGroup) => (
-				<li key={purposeGroup.purpose} className={css({ minWidth: '0' })}>
-					{/* The purpose head — the visit purpose as a
-					    section marker inside the reel. */}
+				<li
+					key={purposeGroup.purpose}
+					className={css({
+						minWidth: '0',
+						display: 'flex',
+						flexDirection: 'column',
+						gap: '2',
+						borderBlockStartWidth: '1px',
+						borderBlockStartStyle: 'solid',
+						borderBlockStartColor: 'border.strong',
+						paddingBlockStart: '3',
+					})}
+				>
+					{/* The purpose head — the visit purpose as the
+					    block's own title, with the block's entry
+					    count held at the same baseline. */}
 					<div
 						className={css({
 							display: 'flex',
 							alignItems: 'baseline',
-							flexWrap: 'wrap',
+							justifyContent: 'space-between',
 							gap: '3',
-							paddingBlock: '3',
-							borderBlockStart: '1px solid {colors.border.subtle}',
 						})}
 					>
 						<span
 							className={css({
-								justifySelf: 'start',
-								paddingBlock: '1',
-								paddingInline: '2',
-								borderWidth: '1px',
-								borderStyle: 'solid',
-								borderColor: 'border.strong',
-								borderRadius: 'sm',
-								backgroundColor: 'bg.subtle',
 								fontFamily: 'sans',
-								fontSize: 'sm',
+								fontSize: 'md',
 								fontWeight: '700',
-								lineHeight: '1.5',
-								letterSpacing: '0.04em',
+								lineHeight: '1.4',
+								letterSpacing: '0.02em',
 								color: 'text.default',
-								whiteSpace: 'nowrap',
 							})}
 						>
 							{purposeGroup.purpose}
 						</span>
-						{purposeGroup.links.length > 1 ? (
-							<span
-								className={css({
-									fontFamily: 'mono',
-									fontSize: 'xs',
-									letterSpacing: '0.06em',
-									fontVariantNumeric: 'tabular-nums',
-									color: 'text.muted',
-								})}
-							>
-								{purposeGroup.links.length} 件
-							</span>
-						) : null}
+						<span
+							className={css({
+								fontFamily: 'mono',
+								fontSize: 'xs',
+								letterSpacing: '0.06em',
+								fontVariantNumeric: 'tabular-nums',
+								color: 'text.muted',
+								whiteSpace: 'nowrap',
+							})}
+						>
+							{purposeGroup.links.length} 件
+						</span>
 					</div>
 					<ul className={listResetClassName}>
 						{purposeGroup.links.map((link) => {
@@ -890,16 +905,8 @@ function PurposeVisitIndex({
 										href={link.url}
 										{...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
 										className={css({
-											display: 'grid',
-											gridTemplateColumns: {
-												base: '1fr',
-												sm: '2rem minmax(0, 1fr) auto',
-											},
-											columnGap: '4',
-											rowGap: '1',
-											alignItems: 'baseline',
-											paddingBlock: '3',
-											paddingInlineStart: { base: '0', md: '6' },
+											display: 'block',
+											paddingBlock: '2',
 											minWidth: '0',
 											color: 'inherit',
 											textDecoration: 'none',
@@ -913,59 +920,68 @@ function PurposeVisitIndex({
 										})}
 									>
 										<span
-											aria-hidden="true"
 											className={css({
-												fontFamily: 'mono',
-												fontSize: 'xs',
-												fontVariantNumeric: 'tabular-nums',
-												letterSpacing: '0.06em',
-												color: 'text.muted',
+												display: 'flex',
+												alignItems: 'baseline',
+												gap: '2',
+												minWidth: '0',
 											})}
 										>
-											{pad2(entryNumbers.get(link.id) ?? entryStart + 1)}
-										</span>
-										<span className={css({ minWidth: '0' })}>
+											<span
+												aria-hidden="true"
+												className={css({
+													fontFamily: 'mono',
+													fontSize: 'xs',
+													fontVariantNumeric: 'tabular-nums',
+													letterSpacing: '0.06em',
+													color: 'text.muted',
+													flexShrink: '0',
+												})}
+											>
+												{pad2(entryNumbers.get(link.id) ?? entryStart + 1)}
+											</span>
 											<span
 												data-index-title
 												className={css({
-													display: 'block',
 													fontFamily: 'sans',
 													fontSize: 'md',
 													fontWeight: '600',
 													lineHeight: '1.5',
 													color: 'text.default',
+													minWidth: '0',
 												})}
 											>
 												{link.title}
 											</span>
-											<span
-												className={css({
-													display: 'block',
-													marginBlockStart: '1',
-													fontFamily: 'sans',
-													fontSize: 'sm',
-													lineHeight: '1.5',
-													color: 'text.muted',
-												})}
-											>
-												{link.description}
-											</span>
+											{host ? (
+												<span
+													className={css({
+														fontFamily: 'mono',
+														fontSize: 'xs',
+														letterSpacing: '0.02em',
+														color: 'text.muted',
+														marginInlineStart: 'auto',
+														whiteSpace: 'nowrap',
+														flexShrink: '0',
+													})}
+												>
+													{host}
+												</span>
+											) : null}
 										</span>
-										{host ? (
-											<span
-												className={css({
-													fontFamily: 'mono',
-													fontSize: 'xs',
-													letterSpacing: '0.02em',
-													color: 'text.muted',
-													justifySelf: 'end',
-													whiteSpace: 'nowrap',
-													alignSelf: 'start',
-												})}
-											>
-												{host}
-											</span>
-										) : null}
+										<span
+											className={css({
+												display: 'block',
+												marginBlockStart: '1',
+												paddingInlineStart: '5',
+												fontFamily: 'sans',
+												fontSize: 'sm',
+												lineHeight: '1.5',
+												color: 'text.muted',
+											})}
+										>
+											{link.description}
+										</span>
 									</a>
 								</li>
 							);
@@ -1025,7 +1041,12 @@ function ExternalAccountIndex({
 						key={link.id}
 						className={css({
 							minWidth: '0',
-							borderBlockStart: '1px solid {colors.border.subtle}',
+							/* Issue #1266 round-25 (g03) — the SHORTS
+							   reel drops its per-cell hairlines: three
+							   quiet columns of name / handle / host
+							   carry their own lightness into the FIN
+							   card instead of ending on ruled rows. */
+							...(shorts ? {} : { borderBlockStart: '1px solid {colors.border.subtle}' }),
 						})}
 					>
 						<a
@@ -1045,7 +1066,7 @@ function ExternalAccountIndex({
 								columnGap: '4',
 								rowGap: '1',
 								alignItems: 'baseline',
-								paddingBlock: '3',
+								paddingBlock: shorts ? '2' : '3',
 								minWidth: '0',
 								color: 'inherit',
 								textDecoration: 'none',

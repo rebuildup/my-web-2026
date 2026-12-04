@@ -123,32 +123,29 @@ const focusDescriptionClassName = css({
 	textWrap: 'pretty',
 });
 
-const heroGridClassName = css({
-	display: 'grid',
-	gridTemplateColumns: { base: '1fr', lg: 'repeat(12, minmax(0, 1fr))' },
-	columnGap: { base: '0', lg: '10' },
-	rowGap: '10',
-	alignItems: 'start',
+/* Issue #1266 round-25 (g04, second pass) — the hero is ONE
+   vertical answer now, not a rail beside a scene: page title →
+   「いまの焦点」 head → the cinema protagonist. The review read
+   the split rail as "the my-web-2026 screen and WHICH current
+   effort it is" arriving as two separate compositions; stacking
+   them makes the work's screen and its current-work caption a
+   single statement of what is being worked on NOW. */
+const heroStackClassName = css({
+	display: 'flex',
+	flexDirection: 'column',
+	gap: '10',
 });
 
 const heroRailClassName = css({
-	gridColumn: { base: '1 / -1', lg: '1 / 6' },
 	maxWidth: '720px',
-});
-
-const heroSceneClassName = css({
-	gridColumn: { base: '1 / -1', lg: '6 / -1' },
 	minWidth: '0',
 });
 
-/* Issue #1266 round-25 (g04) — the protagonist leaves the narrow
-   scene column and takes the FULL measure as its own grid row:
-   the cover is the page's answer, so it is no longer a small
-   screenshot inside a 7-track card. The scene head (cue + focus
-   heading + description) stays in the right rail beside the page
-   title; the protagonist band below spans all 12 tracks. */
+const heroSceneClassName = css({
+	minWidth: '0',
+});
+
 const heroProtagonistClassName = css({
-	gridColumn: { base: '1 / -1', lg: '1 / -1' },
 	minWidth: '0',
 });
 
@@ -173,8 +170,10 @@ export function NowHero({
 				    full-measure row below: the work's screen at cinema
 				    scale is the page's strongest image, with its name,
 				    sentence, facts and links gathered as the caption
-				    underneath. */}
-				<div className={heroGridClassName}>
+				    underneath. Second pass — the rail/scene split is
+				    gone: title → focus head → protagonist stack as
+				    ONE vertical answer to "いま進めていること". */}
+				<div className={heroStackClassName}>
 					<div className={heroRailClassName}>
 						<p className={eyebrowClassName}>/now</p>
 						<h1 id="now-hero-title" className={css(pageTitleFlush, { marginBlockStart: '4' })}>

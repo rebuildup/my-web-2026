@@ -95,12 +95,14 @@ export interface ContactPageProps {
  *
  * Layout (round-14 review, Issue #1266 — gaze order contact →
  * checks → attach → record; round-15 — contact → attach → send
- * → record; round-17 — ONE slip: 宛先 → 書き添え → 確認 → record):
+ * → record; round-17 — ONE slip: 宛先 → 書き添え → 確認 → record;
+ * round-20 — ONE opening unit: 送る先 | 送る条件(用途+書き添え
+ * +送る前の確認) → record):
  *   - Hero: <h1> + the unframed route field (the link IS the first
- *     operation) + the attach fields as the slip's subordinate
- *     foot — 宛先 large → what to write directly beneath
- *   - Send check: the pre-send confirmations as an open
- *     SectionHeading section — the "done" beat
+ *     operation); the right column is the 「送る条件」 checklist —
+ *     purpose, attach fields and the pre-send checks as one block,
+ *     the checks still under their own `contact-postcard-heading`
+ *     landmark (nested section, e2e contract unchanged)
  *   - Record: `spread` SectionHeading — heading cluster left, the
  *     listing record as a quiet annotation column beside it,
  *     set off by whitespace, the section hairline and smaller
@@ -123,7 +125,17 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 			    the URL stays the page's protagonist. The ruled
 			    pre-send strip that used to close the hero moved
 			    into the guidance section as the flow's last beat. */}
-			<PageSection rhythm="hero" hero="statement" labelledBy="contact-hero-title" paired="next">
+			{/* Round-20 review (Issue #1266, g02 — eleventh round): the
+			    opening is ONE reception slip — left 「送る先」 (the
+			    channel rows with the GitHub link at route scale),
+			    right 「送る条件」 (purpose + what to attach + the
+			    pre-send checks as ONE checklist block). The r19 split
+			    still parked 「送る前に確認」 a whole section below, so
+			    the same send decision lived in two places; the checks
+			    now ride inside the conditions column inside their own
+			    `contact-postcard-heading` landmark, and the listing
+			    record stays the later reference field. */}
+			<PageSection rhythm="hero" hero="statement" labelledBy="contact-hero-title">
 				<Grid template="12" gap="6">
 					<GridItem span={{ base: 12, md: 12, lg: 8 }}>
 						<HeroCopy
@@ -237,7 +249,7 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 										textTransform: 'uppercase',
 									})}
 								>
-									書き添えるもの — WHAT TO WRITE
+									送る条件 — SEND CONDITIONS / 何を添えて確認して送るか
 								</p>
 								<p
 									className={css({
@@ -256,10 +268,22 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 										),
 									].join(' · ')}
 								</p>
+								<p
+									className={css({
+										...noteMonoSm,
+										margin: '0',
+										marginBlockStart: '4',
+										letterSpacing: '0.08em',
+										textTransform: 'uppercase',
+										color: 'text.muted',
+									})}
+								>
+									書き添えるもの — WHAT TO ATTACH
+								</p>
 								<ul
 									className={css({
 										margin: '0',
-										marginBlockStart: '4',
+										marginBlockStart: '3',
 										padding: '0',
 										listStyle: 'none',
 										display: 'flex',
@@ -288,66 +312,25 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 										note="再現条件を添える"
 									/>
 								</ul>
+								{/* Round-20: the pre-send checks are the
+								    conditions column's last checklist —
+								    same decision, same sightline, inside
+								    their own landmark. */}
+								<PreSendChecks />
 							</div>
 						</div>
 					</>
 				)}
 			</PageSection>
 			<main id="main">
-				{/* Round-17 review (Issue #1266): the slip's last beat —
-				    the pre-send confirmations — keeps its own light
-				    section as the "done" step, one step lighter than
-				    the slip above and well above the record below. */}
-				<PageSection labelledBy="contact-postcard-heading" paired="prev">
-					<SectionHeading
-						id="contact-postcard-heading"
-						eyebrow="01 — BEFORE YOU SEND"
-						title="送る前に確認"
-						titleEn="Before you send"
-						description="宛先と書き添える内容は冒頭の受付票にまとめています。送信前に次を確認してください。"
-						variant="default"
-					/>
-					<ul
-						className={css({
-							margin: '0',
-							padding: '0',
-							listStyle: 'none',
-							display: 'grid',
-							gap: '3',
-							maxWidth: '44rem',
-						})}
-					>
-						<ContactScene
-							index="01"
-							text="書き込み先は route 欄の先頭行 — primary route の channel のみ"
-						/>
-						<ContactScene
-							index="02"
-							text={
-								<>
-									制作・修正の依頼は <TextLink href="/commission">/commission</TextLink>{' '}
-									の受付状況を確認してから
-								</>
-							}
-						/>
-						<ContactScene index="03" text="公開アカウントの一覧は /links にまとめています" />
-					</ul>
-					<p
-						className={css({
-							margin: '0',
-							marginBlockStart: '6',
-							fontFamily: 'sans',
-							fontSize: 'sm',
-							lineHeight: '1.6',
-							color: 'text.muted',
-							maxWidth: '44rem',
-							textWrap: 'pretty',
-						})}
-					>
-						掲載 channel 以外の連絡手段は現在公開していません — route
-						欄にない経路は案内していません。
-					</p>
-				</PageSection>
+				{/* Empty state keeps the pre-send landmark as a
+				    standalone field — the checks are generic send
+				    guidance even when no route is listed. */}
+				{empty ? (
+					<div className={css({ paddingBlock: { base: '8', lg: '12' } })}>
+						<PreSendChecks />
+					</div>
+				) : null}
 				{/* Round-14 review (Issue #1266): the listing record is
 				    the page's REFERENCE field, not a third beat of the
 				    contact flow — `spread` puts the heading cluster on
@@ -478,6 +461,95 @@ function AttachField({
 				{note}
 			</p>
 		</li>
+	);
+}
+
+/**
+ * The pre-send confirmations (round-20 review, Issue #1266 —
+ * eleventh round): they used to sit in their own PageSection a
+ * full beat below the slip, so the send decision's facts were
+ * split across the page. They now render INSIDE the hero's
+ * 「送る条件」 column as the checklist's last group — still under
+ * their own `contact-postcard-heading` landmark (the e2e section
+ * contract is unchanged), set off from the attach fields by a
+ * hairline so the two checklists read as one block.
+ *
+ * In the empty state the same landmark renders standalone in
+ * `<main>` — the checks are generic send guidance even when no
+ * route is listed.
+ */
+function PreSendChecks() {
+	return (
+		<section
+			aria-labelledby="contact-postcard-heading"
+			className={css({
+				margin: '0',
+				marginBlockStart: '6',
+				paddingBlockStart: '6',
+				borderBlockStartWidth: '1px',
+				borderBlockStartStyle: 'solid',
+				borderBlockStartColor: 'border.subtle',
+			})}
+		>
+			<h2
+				id="contact-postcard-heading"
+				className={css({
+					margin: '0',
+					fontFamily: 'heading',
+					fontSize: 'lg',
+					fontWeight: '700',
+					lineHeight: '1.4',
+					color: 'text.default',
+					display: 'flex',
+					alignItems: 'baseline',
+					gap: '2',
+					flexWrap: 'wrap',
+				})}
+			>
+				<span lang="ja">送る前に確認</span>
+				<span lang="en" className={css(noteMonoSm)}>
+					Before you send
+				</span>
+			</h2>
+			<ul
+				className={css({
+					margin: '0',
+					marginBlockStart: '3',
+					padding: '0',
+					listStyle: 'none',
+					display: 'grid',
+					gap: '3',
+				})}
+			>
+				<ContactScene
+					index="01"
+					text="書き込み先は route 欄の先頭行 — primary route の channel のみ"
+				/>
+				<ContactScene
+					index="02"
+					text={
+						<>
+							制作・修正の依頼は <TextLink href="/commission">/commission</TextLink>{' '}
+							の受付状況を確認してから
+						</>
+					}
+				/>
+				<ContactScene index="03" text="公開アカウントの一覧は /links にまとめています" />
+			</ul>
+			<p
+				className={css({
+					margin: '0',
+					marginBlockStart: '4',
+					fontFamily: 'sans',
+					fontSize: 'sm',
+					lineHeight: '1.6',
+					color: 'text.muted',
+					textWrap: 'pretty',
+				})}
+			>
+				掲載 channel 以外の連絡手段は現在公開していません — route 欄にない経路は案内していません。
+			</p>
+		</section>
 	);
 }
 

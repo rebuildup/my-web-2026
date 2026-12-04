@@ -202,7 +202,25 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 					    surveyor's traverse through the outer gutters
 					    only (xl and up, where the margins can hold it),
 					    the same fix `/activity` already carries. */}
-					<div className={css({ position: 'relative' })}>
+					<div
+						className={css({
+							position: 'relative',
+							// Round-20 review (Issue #1266, g02): the traverse
+							// still crossed the intro — its left run landed
+							// ON the body column and its foot ran under the
+							// 「この snapshot の README」 button. Same fix
+							// `/activity` already carries: `paddingInline`
+							// steps the content `16` (64 px) in on each
+							// side and `paddingBlockEnd` gives the foot
+							// traverse a clear band, so the hand-drawn
+							// border rides the plate's margin and connects
+							// the file tree to the intro without crossing
+							// a glyph. Rendered only where the sketch
+							// itself renders (`xl`+).
+							paddingBlockEnd: { base: '0', xl: '24' },
+							paddingInline: { base: '0', xl: '16' },
+						})}
+					>
 						<MarginSketch />
 						<Tape position="top-right" rotate={5} width="72px" />
 						<span className={css(noteMonoSm)}>

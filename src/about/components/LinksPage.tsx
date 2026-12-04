@@ -267,8 +267,12 @@ function LinksEmptyState() {
  */
 function SiteEntrances({ group, index }: { group: AboutLinkGroup; index: number }) {
 	const ordinal = String(index).padStart(2, '0');
+	// Round-20 review (Issue #1266, g03 — third round): the first
+	// destination cluster sits almost against the section beat —
+	// the `8` margin used to open a dead band between the hero
+	// and the first door.
 	return (
-		<div id={`links-group-${group.id}`} className={css({ marginBlockStart: '8' })}>
+		<div id={`links-group-${group.id}`} className={css({ marginBlockStart: '2' })}>
 			<FieldPaper
 				className={css({
 					padding: { base: '5', md: '6' },
@@ -482,6 +486,16 @@ interface DirectoryTreatment {
 	readonly nameSize: 'md' | 'lg';
 	/** The whitespace a group start is owed (`paddingBlockStart`). */
 	readonly gap: '16' | '20' | '24';
+	/**
+	 * Round-20 review (Issue #1266, g03): the ground the group's
+	 * rows are mounted on — the spatial half of 「サイト内の入口、
+	 * 交流先、開発プロフィール、趣味のリンクの違い」. `ledger`
+	 * keeps the open ruled column; `stock` mounts the rows on a
+	 * notebook-stock offcut; `plate` raises them on a surface
+	 * sheet. The entrance sheet's taped `FieldPaper` is the
+	 * fourth treatment, so all four groups read apart at a glance.
+	 */
+	readonly plate: 'ledger' | 'stock' | 'plate';
 }
 
 const DIRECTORY_TREATMENT: Readonly<Record<string, DirectoryTreatment>> = {
@@ -490,18 +504,21 @@ const DIRECTORY_TREATMENT: Readonly<Record<string, DirectoryTreatment>> = {
 		rowPadding: '2',
 		nameSize: 'md',
 		gap: '16',
+		plate: 'ledger',
 	},
 	development: {
 		note: '開発 — 技術記事・プロフィール・競技の公開記録',
 		rowPadding: '3',
 		nameSize: 'md',
 		gap: '20',
+		plate: 'stock',
 	},
 	games: {
 		note: 'ゲーム・その他 — ゲーム内の公開プロフィール',
 		rowPadding: '4',
 		nameSize: 'lg',
 		gap: '24',
+		plate: 'plate',
 	},
 };
 
@@ -510,6 +527,35 @@ const DEFAULT_TREATMENT: DirectoryTreatment = {
 	rowPadding: '2',
 	nameSize: 'md',
 	gap: '20',
+	plate: 'ledger',
+};
+
+/**
+ * The mounted grounds a group's rows can take (round-20). `stock`
+ * is the same `note.stock` fill `FieldPaper` uses, minus the tape
+ * and the rotation — a clipped offcut rather than a pinned sheet;
+ * `plate` is the raised `bg.surface`, a step lighter than both the
+ * paper ground and the stock offcut. Both keep the hairline so
+ * the band edge stays a rule, not a control boundary.
+ */
+const PLATE_CLASS: Readonly<Record<DirectoryTreatment['plate'], string>> = {
+	ledger: css({}),
+	stock: css({
+		backgroundColor: 'note.stock',
+		borderWidth: '1px',
+		borderStyle: 'solid',
+		borderColor: 'border.subtle',
+		borderRadius: 'sm',
+		padding: { base: '4', md: '5' },
+	}),
+	plate: css({
+		backgroundColor: 'bg.surface',
+		borderWidth: '1px',
+		borderStyle: 'solid',
+		borderColor: 'border.subtle',
+		borderRadius: 'sm',
+		padding: { base: '4', md: '5' },
+	}),
 };
 
 function directoryTreatment(group: AboutLinkGroup): DirectoryTreatment {
@@ -634,28 +680,34 @@ function DirectoryGroup({ group, index }: { group: AboutLinkGroup; index: number
 					{treatment.note}
 				</p>
 			) : null}
-			<ul
-				data-testid={`links-group-${group.id}`}
-				className={cx(
-					listResetClassName,
-					css({
-						display: 'flex',
-						flexDirection: 'column',
-						minWidth: '0',
-						marginBlockStart: '4',
-					}),
-				)}
-			>
-				{group.links.map((link, linkIndex) => (
-					<DirectoryRow
-						key={link.id}
-						link={link}
-						index={linkIndex + 1}
-						rowPadding={treatment.rowPadding}
-						nameSize={treatment.nameSize}
-					/>
-				))}
-			</ul>
+			{/* Round-20 review (Issue #1266, g03): the rows mount on
+			    the group's own plate — ledger stays open, the other
+			    shelves sit on a stock offcut or a raised sheet, so
+			    the four groups differ by GROUND before any heading
+			    is read. */}
+			<div className={cx(PLATE_CLASS[treatment.plate], css({ marginBlockStart: '4' }))}>
+				<ul
+					data-testid={`links-group-${group.id}`}
+					className={cx(
+						listResetClassName,
+						css({
+							display: 'flex',
+							flexDirection: 'column',
+							minWidth: '0',
+						}),
+					)}
+				>
+					{group.links.map((link, linkIndex) => (
+						<DirectoryRow
+							key={link.id}
+							link={link}
+							index={linkIndex + 1}
+							rowPadding={treatment.rowPadding}
+							nameSize={treatment.nameSize}
+						/>
+					))}
+				</ul>
+			</div>
 		</div>
 	);
 }

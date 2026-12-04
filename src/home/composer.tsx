@@ -588,27 +588,34 @@ export function HomePage({ data, locale, timeZone, selectedWorksBand }: HomePage
 					    used to arrive as three unrelated Containers at
 					    chapter rhythm, so the run from the site guide to
 					    「サイトの状態」 read as one undifferentiated wall.
-					    They are now ONE marked interleaf — a ruled strip
-					    with its own mono eyebrow and hairlines on both
-					    edges — so the reader sees the advertising /
-					    environment break as a break and the status
-					    chapter as the next thing to read. */}
-					<Container>
-						<div
-							className={css({
-								paddingBlock: '8',
-								borderBlockStartWidth: '1px',
-								borderBlockStartStyle: 'solid',
-								borderBlockStartColor: 'border.subtle',
-								borderBlockEndWidth: '1px',
-								borderBlockEndStyle: 'solid',
-								borderBlockEndColor: 'border.subtle',
-							})}
-						>
+					    They are now ONE marked interleaf — a sunken
+					    band with its own mono eyebrow — so the reader
+					    sees the advertising / environment break as a
+					    break and the status chapter as the next thing
+					    to read. */}
+					<div
+						className={css({
+							// Round-20 review (Issue #1266, g03): the ad +
+							// environment zone is a full-measure sunken
+							// band — the SAME `bg.subtle` ground the
+							// status section below wears — so guide →
+							// break → 稼働情報 reads as one continuous
+							// run instead of a ruled strip parked
+							// between two chapters. The bottom hairline
+							// is gone — the status section's own
+							// separator is the divider now.
+							paddingBlock: '6',
+							backgroundColor: 'bg.subtle',
+							borderBlockStartWidth: '1px',
+							borderBlockStartStyle: 'solid',
+							borderBlockStartColor: 'border.subtle',
+						})}
+					>
+						<Container>
 							<p
 								className={css({
 									margin: '0',
-									marginBlockEnd: '6',
+									marginBlockEnd: '4',
 									fontFamily: 'mono',
 									fontSize: 'xs',
 									letterSpacing: '0.1em',
@@ -618,15 +625,15 @@ export function HomePage({ data, locale, timeZone, selectedWorksBand }: HomePage
 							>
 								Interleaf — Advertising & environment
 							</p>
-							<div className={css({ marginBlock: '6' })}>
+							<div className={css({ marginBlock: '4' })}>
 								<AdToolLinkCard />
 							</div>
 							{data.dataSource ? <DataSourceBadge source={data.dataSource} /> : null}
-							<div className={css({ marginBlockStart: '6' })}>
+							<div className={css({ marginBlockStart: '4' })}>
 								<AdTopBanner />
 							</div>
-						</div>
-					</Container>
+						</Container>
+					</div>
 					<FieldSection
 						labelledBy="site-status-heading"
 						tone="sunken"

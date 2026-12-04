@@ -1,0 +1,88 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  html,body{margin:0;padding:0;background:#1a1712;}
+  svg{display:block;}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
+  .sans{font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;}
+</style></head><body>
+<svg width="1600" height="1000" viewBox="0 0 1600 1000" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bench" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3a2f22"/><stop offset=".5" stop-color="#2e251a"/><stop offset="1" stop-color="#241d14"/>
+    </linearGradient>
+    <radialGradient id="lamplight" cx=".5" cy=".3" r=".9">
+      <stop offset="0" stop-color="#ffcf8f" stop-opacity=".28"/><stop offset="1" stop-color="#ffcf8f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="tapeL" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e8d9a8" stop-opacity=".85"/><stop offset="1" stop-color="#dcc98f" stop-opacity=".7"/>
+    </linearGradient>
+    <pattern id="grain" width="120" height="8" patternUnits="userSpaceOnUse">
+      <path d="M0 4 q 30 -3 60 0 t 60 0" stroke="#1c150e" stroke-width="1.5" fill="none" opacity=".5"/>
+    </pattern>
+  </defs>
+  <rect width="1600" height="1000" fill="#14100b"/>
+  <rect width="1600" height="1000" fill="url(#lamplight)"/>
+  <!-- bench top, slightly tilted perspective -->
+  <polygon points="0,120 1600,60 1600,940 0,1000" fill="url(#bench)"/>
+  <polygon points="0,120 1600,60 1600,940 0,1000" fill="url(#grain)"/>
+  <line x1="0" y1="120" x2="1600" y2="60" stroke="#4a3b28" stroke-width="3"/>
+  <!-- lamp pool -->
+  <ellipse cx="800" cy="480" rx="620" ry="330" fill="#ffcf8f" opacity=".07"/>
+  <ellipse cx="800" cy="480" rx="620" ry="330" fill="none" stroke="#ffcf8f" stroke-width="2" opacity=".12"/>
+  <!-- title block on bench -->
+  <text class="mono" x="80" y="180" font-size="18" fill="#ffb85e" letter-spacing="4">WORKSHOP FLOOR — WORK ORDER</text>
+  <text class="sans" x="80" y="280" font-size="96" font-weight="800" fill="#f2ead8">作業台</text>
+  <text class="mono" x="84" y="330" font-size="20" fill="#ffcf8f">WO-2026-001 · bench 03 · pinned artifacts</text>
+  <!-- pinned artifact: index capture -->
+  <g transform="translate(120,380) rotate(-2)">
+    <rect x="-8" y="-8" width="620" height="400" fill="#f2ead8" stroke="#8a7a58"/>
+    <image href="assets/fv-index.png" x="0" y="0" width="604" height="378" preserveAspectRatio="xMidYMin slice"/>
+    <rect x="-8" y="340" width="620" height="52" fill="#f2ead8"/>
+    <text class="mono" x="0" y="374" font-size="15" fill="#5d4a28">ARTIFACT A-01 — index / first view</text>
+    <circle cx="10" cy="10" r="9" fill="#c96a5a"/>
+    <circle cx="610" cy="10" r="9" fill="#c96a5a"/>
+    <rect x="240" y="-30" width="140" height="34" rx="3" fill="url(#tapeL)" transform="rotate(-5 310 -30)" opacity=".9"/>
+  </g>
+  <!-- pinned artifact: about -->
+  <g transform="translate(820,400) rotate(1.8)">
+    <rect x="-8" y="-8" width="340" height="380" fill="#f2ead8" stroke="#8a7a58"/>
+    <image href="assets/fv-about.png" x="0" y="0" width="324" height="340" preserveAspectRatio="xMidYMin slice"/>
+    <rect x="-8" y="300" width="340" height="72" fill="#f2ead8"/>
+    <text class="mono" x="0" y="330" font-size="14" fill="#5d4a28">ARTIFACT A-02 — about</text>
+    <text class="sans" x="0" y="356" font-size="13" fill="#7a6a4a">the maker</text>
+    <circle cx="10" cy="10" r="9" fill="#c96a5a"/>
+    <circle cx="330" cy="10" r="9" fill="#c96a5a"/>
+    <rect x="90" y="-30" width="140" height="34" rx="3" fill="url(#tapeL)" transform="rotate(6 160 -30)" opacity=".9"/>
+  </g>
+  <!-- pinned artifact: tools -->
+  <g transform="translate(1240,410) rotate(-1.5)">
+    <rect x="-8" y="-8" width="280" height="360" fill="#f2ead8" stroke="#8a7a58"/>
+    <svg x="0" y="0" width="264" height="320" viewBox="235 190 400 480" preserveAspectRatio="xMidYMid slice">
+      <image href="assets/fv-tools.png" x="0" y="0" width="1440" height="900"/>
+    </svg>
+    <rect x="-8" y="280" width="280" height="72" fill="#f2ead8"/>
+    <text class="mono" x="0" y="310" font-size="14" fill="#5d4a28">ARTIFACT A-03 — tools</text>
+    <text class="sans" x="0" y="336" font-size="13" fill="#7a6a4a">kit</text>
+    <circle cx="10" cy="10" r="9" fill="#c96a5a"/>
+    <circle cx="270" cy="10" r="9" fill="#c96a5a"/>
+    <rect x="50" y="-30" width="130" height="34" rx="3" fill="url(#tapeL)" transform="rotate(-8 115 -30)" opacity=".9"/>
+  </g>
+  <!-- ruler along bottom -->
+  <g transform="translate(100,830)">
+    <rect width="1400" height="34" fill="#d8c9a0" stroke="#8a7a58"/>
+    <g stroke="#5d4a28" stroke-width="2">
+      <line x1="0" y1="0" x2="0" y2="34"/><line x1="50" y1="0" x2="50" y2="20"/><line x1="100" y1="0" x2="100" y2="34"/><line x1="150" y1="0" x2="150" y2="20"/><line x1="200" y1="0" x2="200" y2="34"/><line x1="250" y1="0" x2="250" y2="20"/><line x1="300" y1="0" x2="300" y2="34"/><line x1="350" y1="0" x2="350" y2="20"/><line x1="400" y1="0" x2="400" y2="34"/><line x1="450" y1="0" x2="450" y2="20"/><line x1="500" y1="0" x2="500" y2="34"/><line x1="550" y1="0" x2="550" y2="20"/><line x1="600" y1="0" x2="600" y2="34"/><line x1="650" y1="0" x2="650" y2="20"/><line x1="700" y1="0" x2="700" y2="34"/><line x1="750" y1="0" x2="750" y2="20"/><line x1="800" y1="0" x2="800" y2="34"/><line x1="850" y1="0" x2="850" y2="20"/><line x1="900" y1="0" x2="900" y2="34"/><line x1="950" y1="0" x2="950" y2="20"/><line x1="1000" y1="0" x2="1000" y2="34"/><line x1="1050" y1="0" x2="1050" y2="20"/><line x1="1100" y1="0" x2="1100" y2="34"/><line x1="1150" y1="0" x2="1150" y2="20"/><line x1="1200" y1="0" x2="1200" y2="34"/><line x1="1250" y1="0" x2="1250" y2="20"/><line x1="1300" y1="0" x2="1300" y2="34"/><line x1="1350" y1="0" x2="1350" y2="20"/><line x1="1400" y1="0" x2="1400" y2="34"/>
+    </g>
+    <text class="mono" x="600" y="24" font-size="13" fill="#5d4a28">mm — bench scale</text>
+  </g>
+  <!-- bench front face: grounds anything crossing the edge -->
+  <polygon points="0,1000 1600,940 1600,1000" fill="#1c150e"/>
+  <line x1="0" y1="1000" x2="1600" y2="940" stroke="#0e0b07" stroke-width="4"/>
+  <!-- Melty assistant on bench edge -->
+  <g>
+    <image href="assets/idle-0.png" x="1420" y="872" width="90" height="97" opacity=".95"/>
+    <ellipse cx="1465" cy="918" rx="55" ry="9" fill="#04050a" opacity=".65"/>
+  </g>
+  <text class="mono" x="80" y="940" font-size="15" fill="#c9b89a">pinned artifacts lift on hover · parallax camera tilts with scroll</text>
+</svg>
+</body></html>

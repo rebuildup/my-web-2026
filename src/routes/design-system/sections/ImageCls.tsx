@@ -1,11 +1,6 @@
 import type { ReactNode } from 'react';
 import { css } from '../../../../styled-system/css';
-import {
-	cols1to2,
-	noteSansMd,
-	vStackGap1,
-	vStackGap10,
-} from '../../../editorial/primitives/shared-styles';
+import { cols1to2, noteSansMd, vStackGap1 } from '../../../editorial/primitives/shared-styles';
 import { PortfolioMediaFigure } from '../../../portfolio/components/PortfolioMedia';
 import type { PortfolioMedia as PortfolioMediaData } from '../../../portfolio/schema';
 
@@ -74,7 +69,13 @@ function fixtureMedia(
 
 export function ImageCls() {
 	return (
-		<div className={css(vStackGap10)}>
+		/* Issue #1266 round-20 (g02 opportunistic) — the comparison
+		   cells sit closer together (gap 10 → 6, grid gap 8 → 5):
+		   the four fixtures read as ONE measurement screen, not four
+		   scattered specimens. The unknown-size degradation case
+		   joins the first grid so all three static frames share a
+		   row band; only the lazy subject stays below the fold. */
+		<div className={css({ display: 'flex', flexDirection: 'column', gap: '6' })}>
 			<p className={css(noteSansMd)}>
 				Issue #486 の計測対象。実運用の <code>PortfolioMediaFigure</code> を固定データで描画し、
 				下の 4 セルが「予約済みの枠」を保つかを E2E で実測する。
@@ -83,7 +84,7 @@ export function ImageCls() {
 				className={css({
 					display: 'grid',
 					gridTemplateColumns: cols1to2,
-					gap: '8',
+					gap: '5',
 				})}
 			>
 				<Cell
@@ -112,6 +113,19 @@ export function ImageCls() {
 						})}
 					/>
 				</Cell>
+				<Cell
+					id="unknown-size"
+					label="unknown size / width: null"
+					note="寸法未計測の row。予約枠を作れないので distortion せずに unchecked へ退避する。"
+				>
+					<PortfolioMediaFigure
+						media={fixtureMedia({
+							id: 'cls-unknown-size',
+							url: `${FIXTURE_BASE}/cls-inline-1280x720.png`,
+							alt: 'CLS fixture — unknown intrinsic size',
+						})}
+					/>
+				</Cell>
 			</div>
 
 			{/*
@@ -119,7 +133,10 @@ export function ImageCls() {
 			 * enough to the fold that Chromium's lazy-loading distance
 			 * threshold (current Chromium: 1250px on fast connections)
 			 * may fetch it during the initial navigation, and the test
-			 * would silently measure the eager path instead.
+			 * would silently measure the eager path instead. The band is
+			 * labelled so the hatch reads as ONE continuous off-screen
+			 * strip — a deliberate part of the fixture screen, not a
+			 * rendering artefact (round-20 g02).
 			 */}
 			<div
 				aria-hidden="true"
@@ -129,12 +146,27 @@ export function ImageCls() {
 					borderBlock: '1px dashed {colors.border.subtle}',
 					backgroundImage:
 						'repeating-linear-gradient(45deg, {colors.bg.subtle} 0 12px, transparent 12px 24px)',
+					display: 'flex',
+					alignItems: 'center',
+					justifyContent: 'center',
 				})}
-			/>
+			>
+				<span
+					className={css({
+						fontFamily: 'mono',
+						fontSize: 'xs',
+						letterSpacing: '0.14em',
+						textTransform: 'uppercase',
+						color: 'text.muted',
+					})}
+				>
+					off-screen — lazy offset spacer
+				</span>
+			</div>
 
 			<div
 				data-cls-region="lazy-region"
-				className={css({ display: 'flex', flexDirection: 'column', gap: '8' })}
+				className={css({ display: 'flex', flexDirection: 'column', gap: '4' })}
 			>
 				<Cell
 					id="lazy-cover"
@@ -178,20 +210,6 @@ export function ImageCls() {
 					sentinel — この行の y 座標が読み込み前後で動かないこと
 				</p>
 			</div>
-
-			<Cell
-				id="unknown-size"
-				label="unknown size / width: null"
-				note="寸法未計測の row。予約枠を作れないので distortion せずに unchecked へ退避する。"
-			>
-				<PortfolioMediaFigure
-					media={fixtureMedia({
-						id: 'cls-unknown-size',
-						url: `${FIXTURE_BASE}/cls-inline-1280x720.png`,
-						alt: 'CLS fixture — unknown intrinsic size',
-					})}
-				/>
-			</Cell>
 		</div>
 	);
 }

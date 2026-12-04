@@ -309,6 +309,20 @@ function ServiceBand({ group }: { group: (typeof COMMISSION_SERVICE_GROUPS)[numb
 								<span className={css(noteMonoSm)}> — 代表作 / lead work</span>
 							</span>
 						</a>
+						{/* Issue #1266 round-20 (g01 opportunistic) — the
+						    large image now names WHICH request it
+						    evidences: the exemplar's own
+						    `requestScope` (a service title from this
+						    group's list, set only where the mapping is
+						    unambiguous) sits directly under the lead
+						    work, so 「関連する実績」 answers どの依頼に
+						    対応するか before the reader opens the
+						    case study. */}
+						{lead.requestScope ? (
+							<p className={css({ ...noteMonoSm, margin: '0' })}>
+								対応する依頼 — {lead.requestScope}
+							</p>
+						) : null}
 					</GridItem>
 				) : null}
 				<GridItem span={{ base: 12, lg: lead ? 5 : 12 }} className={css({ minWidth: '0' })}>

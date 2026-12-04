@@ -458,17 +458,16 @@ function InterestsSection({
 				description="バラバラに見える活動が同じ人物から出てくる理由。プロジェクトを貫く throughline。"
 				variant="spread"
 			>
-				{/* Issue #1266 round-11 (g01) — the showcase is THE
-				    act's protagonist now: it takes the wide 7-track
-				    column at poster scale and leads the grid, while
-				    the throughlines — the 「何に関心を持ち」 half of
-				    the annotation — step to the 5-track rail beside
-				    it. When no cover resolves the list alone still
-				    stands. */}
+				{/* Issue #1266 round-20 (g01) — the 興味 act is now ONE
+				    main scene at a larger measure: the signature work
+				    takes eight tracks (was seven) and the throughlines —
+				    the person's working posture — step to a labelled
+				    four-track rail beside it, so 代表作 + 制作姿勢
+				    read as a pair before any chapter prose. */}
 				<Grid template="12" gap="6" columnGap={{ base: '4', lg: '10' }}>
 					{showcase ? (
 						<GridItem
-							span={{ base: 12, lg: 7 }}
+							span={{ base: 12, lg: 8 }}
 							className={css({ alignSelf: 'start', minWidth: '0' })}
 						>
 							<ShowcaseWork
@@ -478,8 +477,17 @@ function InterestsSection({
 							/>
 						</GridItem>
 					) : null}
-					<GridItem span={{ base: 12, lg: showcase ? 5 : 12 }} className={css({ minWidth: '0' })}>
-						<Stack as="ol" gap="10" className={listResetClassName}>
+					<GridItem span={{ base: 12, lg: showcase ? 4 : 12 }} className={css({ minWidth: '0' })}>
+						{/* The posture label names what the throughlines
+						    ARE in this composition: not a second list but
+						    the 「どう作る人か」 half of the main scene,
+						    paired with the work on the left. */}
+						<p className={css(eyebrowMonoXs)}>制作姿勢 — Working posture</p>
+						<Stack
+							as="ol"
+							gap="10"
+							className={cx(listResetClassName, css({ marginBlockStart: '4' }))}
+						>
 							{interests.map((interest, index) => (
 								<li
 									key={interest.title}
@@ -552,11 +560,13 @@ function SkillsSection({
 	prioritySkillIds?: ReadonlySet<string>;
 }) {
 	return (
-		/* Issue #1266 design-expansion round 2 (g01 review) — the
-		   section lifts off the page ground (`raised`) so the
-		   programme chapters inside read as their own projection
-		   surface between the sunken Interests and Experience acts. */
-		<PageSection labelledBy="about-section-skills" separator tone="raised">
+		/* Issue #1266 round-20 (g01) — 技術 is demoted to the page
+		   ground: it used to lift off as a `raised` plate, which gave
+		   the reference ledger the same visual weight as the acts it
+		   supports. On `ground` it reads as the appendix it is — the
+		   興味 act's work + posture scene and the 経験 stills keep the
+		   eye; this chapter only has to be findable. */
+		<PageSection labelledBy="about-section-skills" separator>
 			{/* Issue #1266 design expansion — the lobby reads as a
 			    programme: each act opens with the booth's cue. */}
 			<CueTag
@@ -572,6 +582,26 @@ function SkillsSection({
 				description="制作記録で裏付けられた技術だけを掲載。習熟度の数値化はしません。"
 				variant="spread"
 			>
+				{/* Issue #1266 round-20 (g01) — the chapter opens by
+				    naming its own job: 技術 supports the works and the
+				    current activity shown in the neighbouring acts;
+				    it does not lead them. One quiet reference line
+				    before the ledger keeps the mid-page answer to
+				    「何をどう作る人か」 on the work + posture scene
+				    above, with this list as its evidence. */}
+				<p
+					className={css({
+						margin: '0',
+						marginBlockEnd: '6',
+						fontFamily: 'mono',
+						fontSize: 'xs',
+						letterSpacing: '0.08em',
+						textTransform: 'uppercase',
+						color: 'text.muted',
+					})}
+				>
+					参照 — 作品と活動を支える技術の記録 / reference
+				</p>
 				{/* Issue #1266 round-11 (g01) — 技術 is the reference
 				    appendix: the cited-works cover strip is retired
 				    (the 興味 act already shows the representative

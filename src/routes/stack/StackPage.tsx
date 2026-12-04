@@ -406,12 +406,14 @@ function StackSectionBlock({
 				description={section.description}
 				variant="default"
 			/>
-			{/* Issue #1266 round-10 (g05) — every chapter declares WHERE
-			    on the master route map its decision sits: the same two
-			    lanes the hero draws, with this chapter's node marked,
-			    so 「どの経路上の判断を詳しく見る場面か」 is visible
-			    before the chapter's own diagram loads. */}
-			<ChapterRouteTag sectionId={section.id} />
+			{/* Issue #1266 round-10/20 (g05) — every chapter declares
+			    WHERE on the master route map its decision sits: the
+			    hero's two flows drawn as compact lane strips with
+			    this chapter's node marked, so 「どの経路上の判断を
+			    詳しく見る場面か」 is visible before the chapter's
+			    own diagram loads — and the position stays readable
+			    from the figure alone (round-20 pass line). */}
+			<ChapterRouteMap sectionId={section.id} />
 			{/* Issue #1266 design-fix — the runtime chapter opens with
 			    the delivery map the item rows then itemize: request →
 			    Worker → the four surfaces it dispatches to, with the
@@ -772,73 +774,142 @@ function StackItemRow({
 }
 
 /**
- * ChapterRouteTag — the per-chapter "you are here" on the master
- * route map (Issue #1266 round-10, g05; consolidated round-11, g05).
+ * ChapterRouteMap — the per-chapter "you are here" on the master
+ * route map (Issue #1266 round-10, g05; visual two-lane strip since
+ * round-20, g05).
  *
- * Round-11 (g05): the review asked the repeated route bands to be
- * TIDIED — the hero's two routes are now the page-wide guide (the
- * lane legends link into every chapter), so each chapter no longer
- * needs to re-draw the lane as a second boxed diagram. What stays
- * is the one fact the band existed for: which path this chapter
- * details, and where on it — a single quiet line naming the lane
- * and the emphasized node, not a repeated plate.
+ * The round-20 review's pass line: following the heading and the
+ * figure alone, each chapter's position inside the hero's TWO
+ * opening flows must be readable. The old single text line named
+ * the lane in words; this strip draws BOTH lanes as compact node
+ * chains — the active lane's chain runs at full ink with THIS
+ * chapter's node bolded, the other lane stays quiet — so the eye
+ * reads "serve path, at the Pages·API·Data node" (or "ship path, at
+ * Verify") from the figure's own header, not from a sentence. The
+ * node names are the same `SERVE_ROUTE_NODES` / `SHIP_ROUTE_NODES`
+ * the hero's master plate and `SECTION_ROUTE` share, so the three
+ * can never disagree about what sits on a path.
  */
-function ChapterRouteTag({ sectionId }: { sectionId: string }) {
+function ChapterRouteMap({ sectionId }: { sectionId: string }) {
 	const route = SECTION_ROUTE[sectionId];
 	if (route === undefined) return null;
-	const nodes =
-		route.lane === 'serve' ? SERVE_ROUTE_NODES : route.lane === 'ship' ? SHIP_ROUTE_NODES : null;
-	const laneLabel =
-		route.lane === 'serve'
-			? 'Serve path'
-			: route.lane === 'ship'
-				? 'Ship path'
-				: 'Off-route record';
+	const lanes = [
+		{
+			tag: 'Serve',
+			label: 'リクエストの配信',
+			nodes: SERVE_ROUTE_NODES,
+			active: route.lane === 'serve',
+		},
+		{
+			tag: 'Ship',
+			label: '変更の検証と配信',
+			nodes: SHIP_ROUTE_NODES,
+			active: route.lane === 'ship',
+		},
+	] as const;
 	return (
-		<p
+		<div
 			className={css({
-				display: 'flex',
-				alignItems: 'baseline',
-				flexWrap: 'wrap',
-				gap: '2',
 				margin: '0',
 				marginBlock: '4',
-				fontFamily: 'mono',
-				fontSize: 'xs',
-				letterSpacing: '0.08em',
-				color: 'text.muted',
+				padding: '4',
+				backgroundColor: 'bg.subtle',
+				borderWidth: '1px',
+				borderStyle: 'solid',
+				borderColor: 'border.subtle',
+				borderRadius: 'sm',
+				display: 'flex',
+				flexDirection: 'column',
+				gap: '2',
+				minWidth: '0',
 			})}
 		>
-			<span className={css({ fontWeight: '700', color: 'text.default' })}>ROUTE</span>
-			<span>{laneLabel}</span>
-			<span aria-hidden="true">·</span>
-			{nodes !== null ? (
-				<span>
-					{nodes.map((node, nodeIndex) => (
-						<span key={node.title}>
-							{nodeIndex > 0 ? ' → ' : ''}
-							<span
-								className={css({
-									fontWeight: nodeIndex === route.node ? '700' : '400',
-									color: nodeIndex === route.node ? 'text.default' : 'text.muted',
-								})}
-							>
-								{node.title}
-							</span>
-						</span>
-					))}
-				</span>
-			) : (
-				<span>{route.note}</span>
-			)}
-			{nodes !== null ? (
-				<>
-					<span aria-hidden="true">—</span>
-					<span>{route.note}</span>
-				</>
-			) : null}
-		</p>
+			{lanes.map((lane) => (
+				<div
+					key={lane.tag}
+					className={css({
+						display: 'flex',
+						alignItems: 'baseline',
+						flexWrap: 'wrap',
+						gap: '2',
+						minWidth: '0',
+					})}
+				>
+					<span
+						className={css({
+							fontFamily: 'mono',
+							fontSize: 'xs',
+							fontWeight: '700',
+							letterSpacing: '0.14em',
+							textTransform: 'uppercase',
+							color: lane.active ? 'text.default' : 'text.muted',
+							borderWidth: '1px',
+							borderStyle: 'solid',
+							borderColor: lane.active ? 'border.strong' : 'border.subtle',
+							borderRadius: 'sm',
+							paddingBlock: '0',
+							paddingInline: '2',
+						})}
+					>
+						{lane.tag}
+					</span>
+					<span
+						className={css({
+							fontFamily: 'sans',
+							fontSize: 'xs',
+							color: lane.active ? 'text.default' : 'text.muted',
+						})}
+					>
+						{lane.label}
+					</span>
+					<span
+						aria-hidden="true"
+						className={css({ fontFamily: 'mono', fontSize: 'xs', color: 'text.muted' })}
+					>
+						→
+					</span>
+					<span
+						className={css({
+							display: 'inline-flex',
+							flexWrap: 'wrap',
+							alignItems: 'baseline',
+							gap: '1',
+							minWidth: '0',
+						})}
+					>
+						{lane.nodes.map((node, nodeIndex) => {
+							const isCurrent = lane.active && nodeIndex === route.node;
+							return (
+								<span
+									key={node.title}
+									className={css({
+										fontFamily: 'mono',
+										fontSize: 'xs',
+										fontWeight: isCurrent ? '700' : '400',
+										color: isCurrent || lane.active ? 'text.default' : 'text.muted',
+									})}
+								>
+									{nodeIndex > 0 ? <span aria-hidden="true"> → </span> : null}
+									{stripStageOrdinal(node.title)}
+								</span>
+							);
+						})}
+					</span>
+					{lane.active ? (
+						<span className={css({ ...noteMonoSm, margin: '0' })}>— この章が詳しく見る</span>
+					) : null}
+				</div>
+			))}
+			<p className={css({ ...noteMonoSm, margin: '0' })}>
+				{route.lane === 'record' ? 'Off-route record' : 'This chapter'} — {route.note}
+			</p>
+		</div>
 	);
+}
+
+/** `01 — 検証 Verify` → `検証 Verify` — the strip prints labels, not ordinals. */
+function stripStageOrdinal(title: string): string {
+	return title.replace(/^\d+\s*—\s*/, '');
 }
 
 /**
@@ -2218,7 +2289,7 @@ const DELIVERY_NOTES: readonly { title: string; sub: string }[] = [
 ];
 
 /**
- * The two lanes every `ChapterRouteTag` can draw (Issue #1266
+ * The two lanes every `ChapterRouteMap` row can draw (Issue #1266
  * round-10, g05) — the same node names the hero's route map uses,
  * so a chapter's strip and the master plate can never disagree
  * about what sits on a path.

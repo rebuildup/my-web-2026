@@ -132,7 +132,18 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 					) : (
 						<>
 							{channels.some((ch) => ch.audit === 'due') ? <AuditDueNotice /> : null}
-							<ChannelList channels={channels} />
+							{/* Issue #1266 round-20 (g02 opportunistic) —
+							    the 確認履歴 ledger takes the SAME tracks
+							    the hero's black route panel occupies
+							    (start 6, span 7 of 12), so each 窓口名 sits
+							    on the same vertical axis as the channel name
+							    it verifies. Below `lg` both blocks are already
+							    full width, so the axis is shared there too. */}
+							<Grid template="12" gap="6" className={css({ marginBlockStart: '6' })}>
+								<GridItem span={{ base: 12, md: 12, lg: 7 }} start={{ base: 1, lg: 6 }}>
+									<ChannelList channels={channels} />
+								</GridItem>
+							</Grid>
 							<ConditionsNote />
 						</>
 					)}

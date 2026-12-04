@@ -37,11 +37,13 @@ export interface DotfilesIntroductionPageProps {
  *
  * The review read the dotfiles/pc-setup split as "two same-shaped
  * explanation cards the reader must parse as prose". The boundary is
- * a RELATION, so the hero now draws it as one diagram: the machine
- * layer on top, the user-config layer below it, and the order arrow
- * between them — どちらが何を担うかが配置で読める. Every label
- * restates a fact the boundary section's prose and the upstream
- * README already own; nothing here invents a responsibility.
+ * a RELATION, so the hero now draws it as ONE master diagram
+ * (Issue #1266 round-20, g02 — the mid-page section used to redraw
+ * the same split and is now verification material only): the
+ * machine layer on top, an explicit 境界 rule, the user-config
+ * layer below it, and the order arrow between them — どちらが何を
+ * 担うかが配置で読める. Every label restates a fact the upstream
+ * README already owns; nothing here invents a responsibility.
  */
 function BoundaryMap() {
 	return (
@@ -60,12 +62,56 @@ function BoundaryMap() {
 			>
 				Boundary map — 先にマシン、次にユーザー設定
 			</figcaption>
+			{/* Issue #1266 round-20 (g02) — this is now the page's ONE
+			    master diagram: the two repositories read as labelled
+			    zones stacked in apply order, and the seam between
+			    them is drawn as an explicit 境界 rule, so which repo
+			    owns what is legible from labels + placement before
+			    any prose. The mid-page section no longer redraws the
+			    same split — it carries only the verification links. */}
 			<Stack gap="3" className={css({ marginBlockStart: '4' })}>
 				<BoundaryLayer
 					name="pc-setup"
-					caption="マシンとパッケージ"
+					caption="マシンのセットアップを担う — OS・パッケージ"
 					items={['OS の初期化', 'パッケージの導入', 'dotfiles clone 前の bootstrap']}
 				/>
+				<div
+					aria-hidden="true"
+					className={css({
+						display: 'flex',
+						alignItems: 'center',
+						gap: '3',
+					})}
+				>
+					<span
+						className={css({
+							flex: '1',
+							borderBlockStartWidth: '1px',
+							borderBlockStartStyle: 'solid',
+							borderBlockStartColor: 'border.subtle',
+						})}
+					/>
+					<span
+						className={css({
+							fontFamily: 'mono',
+							fontSize: 'xs',
+							letterSpacing: '0.14em',
+							textTransform: 'uppercase',
+							color: 'text.muted',
+							whiteSpace: 'nowrap',
+						})}
+					>
+						境界 — boundary
+					</span>
+					<span
+						className={css({
+							flex: '1',
+							borderBlockStartWidth: '1px',
+							borderBlockStartStyle: 'solid',
+							borderBlockStartColor: 'border.subtle',
+						})}
+					/>
+				</div>
 				<div
 					aria-hidden="true"
 					className={css({
@@ -83,7 +129,7 @@ function BoundaryMap() {
 				</div>
 				<BoundaryLayer
 					name="dotfiles"
-					caption="ユーザー設定"
+					caption="ユーザー設定を担う — このリポジトリ"
 					emphasis
 					items={[
 						'home/ を $HOME にリンク',
@@ -223,17 +269,6 @@ const sourceNoteClassName = css({
 	lineHeight: '1.6',
 	color: 'text.muted',
 	maxWidth: '720px',
-});
-
-/* The apply-order chips on the body boundary map (Issue #1266
-   round-10, g02): mono labels that name which repository runs
-   first, so the sequence reads before the layers below it. */
-const boundaryOrderStyle = css({
-	fontFamily: 'mono',
-	fontSize: 'xs',
-	letterSpacing: '0.08em',
-	textTransform: 'uppercase',
-	color: 'text.default',
 });
 
 function formatDate(iso: string): string {
@@ -561,78 +596,27 @@ function BoundarySection({
 				title="dotfiles と pc-setup の境界"
 				description="マシンを用意する層と、マシンが用意された後のユーザー設定を分けています。"
 			/>
-			{/* Issue #1266 round-10 (g02) — the hero's boundary diagram
-			    now STRUCTURES the body, not just introduces it: the
-			    plate places the machine-side setup beside this
-			    repository's own structure example, so which repo owns
-			    what reads from position alone. Below the plate a
-			    "where to verify" row names the exact README section
-			    or repository that records each claim — and the README
-			    excerpt section continues directly underneath. The
-			    twin prose cards are gone: the layers carry the same
-			    duties the hero map does, in the same grammar. */}
+			{/* Issue #1266 round-20 (g02) — the role split is explained
+			    ONCE, in the hero's master BoundaryMap. This section no
+			    longer redraws the two layers as a second diagram (the
+			    review's "scattered role explanations" finding); it is the
+			    verification shelf: where each claim is recorded upstream,
+			    what this repository's own tree looks like, and the README
+			    excerpt that follows as the primary source. */}
 			<FilmFramePlate timecodeSeed={93} className={css({ marginBlockStart: '8', padding: '6' })}>
-				<p className={css({ ...noteMonoSm, margin: '0' })}>
-					Boundary map — 配置がそのまま説明: 先にマシン、次にユーザー設定
+				<p className={css({ ...noteMonoSm, margin: '0' })}>Where to verify — 説明の確かめ先</p>
+				<p className={sourceNoteClassName} style={{ marginBlockStart: '8px' }}>
+					pc-setup はユーザー設定そのものを持ちません。境界は上流 README の Principles と ADR-0002
+					に記録されています。
 				</p>
-				<Cluster gap="3" className={css({ marginBlockStart: '4' })}>
-					<span className={boundaryOrderStyle}>01 — pc-setup</span>
-					<span aria-hidden="true" className={css({ color: 'text.muted', fontFamily: 'mono' })}>
-						→
-					</span>
-					<span className={boundaryOrderStyle}>02 — dotfiles · this repository</span>
-				</Cluster>
-				<div
-					className={css({
-						display: 'grid',
-						gridTemplateColumns: {
-							base: '1fr',
-							lg: hasRootListing ? 'minmax(0, 5fr) minmax(0, 7fr)' : '1fr',
-						},
-						gap: '8',
-						marginBlockStart: '6',
-						alignItems: 'start',
-					})}
-				>
-					<Stack gap="4" className={css({ minWidth: '0' })}>
-						<BoundaryLayer
-							name="pc-setup"
-							caption="マシンとパッケージ — dotfiles が前提とする状態"
-							items={['OS の初期化', 'パッケージの導入', 'dotfiles clone 前の bootstrap']}
-						/>
-						<p className={sourceNoteClassName}>
-							ユーザー設定そのものは持ちません。境界は上流 README の Principles と ADR-0002
-							に記録されています。
-						</p>
-						<TextLink
-							href="https://github.com/rebuildup/pc-setup"
-							target="_blank"
-							rel="noopener noreferrer"
-						>
-							rebuildup/pc-setup
-						</TextLink>
-					</Stack>
-					<Stack gap="4" className={css({ minWidth: '0' })}>
-						<BoundaryLayer
-							name="dotfiles"
-							caption="ユーザー設定 — このリポジトリ"
-							emphasis
-							items={[
-								'home/ を $HOME にリンク',
-								'agent 共通設定を submodule commit で固定',
-								'Infisical 経由の実行時 secret 注入',
-							]}
-						/>
-						{/* The CENTER of the map: this repository's own
-						    structure example, committed from the README
-						    layout section — the thing pc-setup prepares
-						    the machine FOR. */}
-						{hasRootListing ? <RepoRootPanel snapshot={snapshot} /> : null}
-					</Stack>
-				</div>
+				{hasRootListing ? (
+					<div className={css({ marginBlockStart: '6' })}>
+						<RepoRootPanel snapshot={snapshot} />
+					</div>
+				) : null}
 				<div className={css({ marginBlockStart: '8' })}>
 					<p className={css({ ...noteMonoSm, margin: '0', marginBlockEnd: '3' })}>
-						Where to verify — 説明の確かめ先
+						Sources — 一次情報
 					</p>
 					<Cluster as="ul" gap="4" className={listResetClassName}>
 						{snapshot.introduction.sections

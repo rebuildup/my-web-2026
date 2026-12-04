@@ -56,6 +56,15 @@ export interface CommissionExemplar {
 	readonly href: string;
 	readonly src: string;
 	readonly alt: string;
+	/**
+	 * The request scope this work evidences (Issue #1266 round-20,
+	 * g01 opportunistic): the service title from the SAME group's
+	 * `services` list the exemplar answers — set only where the
+	 * mapping is unambiguous, never guessed. Rendered beside the
+	 * lead exemplar so the large image names which 依頼 it
+	 * corresponds to.
+	 */
+	readonly requestScope?: string;
 }
 
 /** A labelled group of services (開発 / 映像). */
@@ -107,18 +116,21 @@ export const COMMISSION_SERVICE_GROUPS: readonly CommissionServiceGroup[] = [
 				href: '/portfolio/my-web-2025',
 				src: '/github-profile/works/my-web-2025.webp',
 				alt: 'my-web-2025 — 前身の個人サイトのトップ画面',
+				requestScope: 'Web 開発',
 			},
 			{
 				title: '宇部高専祭ウェブサイト2025',
 				href: '/portfolio/kosen-fes-2025',
 				src: '/github-profile/works/kosen-fes-2025.webp',
 				alt: '宇部高専祭ウェブサイト2025 — イベントサイトの画面',
+				requestScope: 'Web 開発',
 			},
 			{
 				title: 'pomodoroom',
 				href: '/portfolio/pomodoroom',
 				src: '/github-profile/works/pomodoroom.webp',
 				alt: 'pomodoroom — ポモドーロタイマーの画面',
+				requestScope: 'アプリケーション開発',
 			},
 		],
 	},
@@ -150,6 +162,7 @@ export const COMMISSION_SERVICE_GROUPS: readonly CommissionServiceGroup[] = [
 				href: '/portfolio/seishun',
 				src: '/github-profile/works/seishun.webp',
 				alt: '青春コンプレックス — 制作を担当した MV の画面',
+				requestScope: 'MV 制作',
 			},
 			{
 				title: 'MultiSlicer',

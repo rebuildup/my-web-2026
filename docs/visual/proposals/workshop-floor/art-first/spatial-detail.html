@@ -1,0 +1,77 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  html,body{margin:0;padding:0;background:#1a1712;}
+  svg{display:block;}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
+  .sans{font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;}
+</style></head><body>
+<svg width="1600" height="1000" viewBox="0 0 1600 1000" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="benchD" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3a2f22"/><stop offset="1" stop-color="#241d14"/>
+    </linearGradient>
+    <radialGradient id="lampD" cx=".35" cy=".3" r=".9">
+      <stop offset="0" stop-color="#ffcf8f" stop-opacity=".3"/><stop offset="1" stop-color="#ffcf8f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="tapeD" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e8d9a8" stop-opacity=".85"/><stop offset="1" stop-color="#dcc98f" stop-opacity=".7"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="#14100b"/>
+  <rect width="1600" height="1000" fill="url(#lampD)"/>
+  <polygon points="0,120 1600,70 1600,930 0,980" fill="url(#benchD)"/>
+  <text class="mono" x="60" y="55" font-size="18" fill="#ffb85e">SPATIAL — DETAIL / ASSEMBLY MAT</text>
+  <text class="sans" x="60" y="105" font-size="36" font-weight="800" fill="#f2ead8">組立図 — one feature under the lamp</text>
+  <!-- assembly mat (cutting mat grid) -->
+  <rect x="100" y="150" width="1400" height="640" rx="8" fill="#22303a" stroke="#3a4a58" stroke-width="3"/>
+  <g stroke="#2e3e4a" stroke-width="1">
+    <line x1="100" y1="230" x2="1500" y2="230"/><line x1="100" y1="310" x2="1500" y2="310"/><line x1="100" y1="390" x2="1500" y2="390"/><line x1="100" y1="470" x2="1500" y2="470"/><line x1="100" y1="550" x2="1500" y2="550"/><line x1="100" y1="630" x2="1500" y2="630"/><line x1="100" y1="710" x2="1500" y2="710"/>
+    <line x1="300" y1="150" x2="300" y2="790"/><line x1="500" y1="150" x2="500" y2="790"/><line x1="700" y1="150" x2="700" y2="790"/><line x1="900" y1="150" x2="900" y2="790"/><line x1="1100" y1="150" x2="1100" y2="790"/><line x1="1300" y1="150" x2="1300" y2="790"/>
+  </g>
+  <!-- main piece: feature screenshot large -->
+  <g transform="translate(160,220) rotate(-1.5)">
+    <rect x="-8" y="-8" width="900" height="480" fill="#f2ead8" stroke="#8a7a58"/>
+    <image href="assets/fv-portfolio-my-web-2026.png" x="0" y="0" width="884" height="400" preserveAspectRatio="xMidYMin slice"/>
+    <rect x="-8" y="400" width="900" height="72" fill="#f2ead8"/>
+    <text class="mono" x="0" y="432" font-size="16" fill="#5d4a28">PIECE 01 — my-web-2026 / feature</text>
+    <text class="sans" x="0" y="458" font-size="14" fill="#7a6a4a">main assembly · fits here</text>
+    <circle cx="10" cy="10" r="9" fill="#c96a5a"/><circle cx="890" cy="10" r="9" fill="#c96a5a"/>
+    <rect x="350" y="-30" width="160" height="36" rx="3" fill="url(#tapeD)" transform="rotate(-5 430 -30)" opacity=".9"/>
+  </g>
+  <!-- spec card right -->
+  <g transform="translate(1140,220) rotate(1)" opacity=".92">
+    <rect width="280" height="480" fill="#f2ecdc" stroke="#b8ad90" stroke-width="2"/>
+    <text class="mono" x="24" y="46" font-size="14" fill="#8a4b12">SPEC SHEET</text>
+    <text class="sans" x="24" y="84" font-size="22" font-weight="700" fill="#1c1a14">my-web-2026</text>
+    <text class="sans" x="24" y="112" font-size="13" fill="#5d5546">Cloudflare Workers 上の個人 Web PF。</text>
+    <rect x="24" y="132" width="232" height="1" fill="#c9bfa4"/>
+    <g font-size="12" fill="#3a352a">
+      <text x="24" y="162"><tspan fill="#8a4b12" font-weight="700">role</tspan><tspan dx="8">platform</tspan></text>
+      <text x="24" y="188"><tspan fill="#8a4b12" font-weight="700">stack</tspan><tspan dx="8">Start·Hono·D1·R2</tspan></text>
+      <text x="24" y="214"><tspan fill="#8a4b12" font-weight="700">ship</tspan><tspan dx="8">Workers·CI</tspan></text>
+    </g>
+    <rect x="24" y="380" width="140" height="34" rx="3" fill="#1c1a14"/>
+    <text class="mono" x="38" y="403" font-size="12" fill="#f2ecdc">SOURCE ↗</text>
+  </g>
+  <!-- screws / fasteners -->
+  <g fill="#8a8f98">
+    <circle cx="180" cy="740" r="10"/><circle cx="240" cy="740" r="10"/><circle cx="1420" cy="740" r="10"/>
+    <rect x="170" y="732" width="20" height="4" fill="#14100b"/><rect x="230" y="732" width="20" height="4" fill="#14100b"/>
+  </g>
+  <g transform="translate(1420,630) scale(.33)">
+    <ellipse cx="0" cy="170" rx="120" ry="20" fill="#04050a" opacity=".5"/>
+    <ellipse cx="0" cy="60" rx="105" ry="120" fill="#3d4c7a"/>
+    <ellipse cx="0" cy="0" rx="72" ry="76" fill="#3d4c7a"/>
+    <path d="M-52 -60 l -20 -42 38 16 z" fill="#3d4c7a"/>
+    <path d="M52 -60 l 20 -42 -38 16 z" fill="#3d4c7a"/>
+    <ellipse cx="0" cy="6" rx="48" ry="44" fill="#f2e4c8"/>
+    <ellipse cx="-18" cy="0" rx="9" ry="13" fill="#14100a"/><ellipse cx="18" cy="0" rx="9" ry="13" fill="#14100a"/>
+    <circle cx="-15" cy="-3" r="3" fill="#f6f1e3"/><circle cx="21" cy="-3" r="3" fill="#f6f1e3"/>
+    <path d="M-10 26 q 10 10 20 0" stroke="#14100a" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="-88" cy="120" rx="16" ry="34" fill="#33406a" transform="rotate(14 -88 120)"/>
+    <ellipse cx="88" cy="120" rx="16" ry="34" fill="#33406a" transform="rotate(-14 88 120)"/>
+    <path d="M-60 -10 a 105 120 0 0 1 200 0" stroke="#ffcf8f" stroke-width="4" fill="none" opacity=".5"/>
+  </g>
+  <polygon points="0,930 1600,880 1600,1000 0,1000" fill="#1c150e"/>
+</svg>
+</body></html>

@@ -1,0 +1,83 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  html,body{margin:0;padding:0;background:#14100b;}
+  svg{display:block;}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
+  .sans{font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;}
+</style></head><body>
+<svg width="390" height="1200" viewBox="0 0 390 1200" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="benchM" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a2f22"/><stop offset="1" stop-color="#241d14"/>
+    </linearGradient>
+    <radialGradient id="lampM" cx=".5" cy=".3" r=".9">
+      <stop offset="0" stop-color="#ffcf8f" stop-opacity=".25"/><stop offset="1" stop-color="#ffcf8f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="tapeLM" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e8d9a8" stop-opacity=".85"/><stop offset="1" stop-color="#dcc98f" stop-opacity=".7"/>
+    </linearGradient>
+  </defs>
+  <rect width="390" height="1200" fill="#14100b"/>
+  <rect width="390" height="1200" fill="url(#lampM)"/>
+  <rect x="0" y="0" width="390" height="1200" fill="url(#benchM)"/>
+  <!-- title -->
+  <text class="mono" x="20" y="55" font-size="12" fill="#ffb85e" letter-spacing="3">WORK ORDER — MOBILE</text>
+  <text class="sans" x="20" y="130" font-size="56" font-weight="800" fill="#f2ead8">作業台</text>
+  <text class="mono" x="22" y="165" font-size="13" fill="#ffcf8f">WO-2026-001 · bench 03</text>
+  <g fill="#04050a" opacity=".3"><rect x="26" y="556" width="350" height="330" rx="4"/></g>
+  <!-- artifact A-01: index (hero) -->
+  <g transform="translate(20,210) rotate(-1.5)">
+    <rect x="-6" y="-6" width="350" height="330" fill="#f2ead8" stroke="#8a7a58"/>
+    <svg x="0" y="0" width="338" height="212" viewBox="0 146 390 226" preserveAspectRatio="xMidYMid slice">
+      <image href="assets/screen-mobile.png" x="0" y="0" width="390" height="844"/>
+    </svg>
+    <rect x="-6" y="212" width="350" height="112" fill="#f2ead8"/>
+    <text class="mono" x="0" y="286" font-size="12" fill="#5d4a28">A-01 — index</text>
+    <text class="sans" x="0" y="308" font-size="12" fill="#7a6a4a">first view</text>
+    <circle cx="8" cy="8" r="8" fill="#c96a5a"/>
+    <circle cx="330" cy="8" r="8" fill="#c96a5a"/>
+    <rect x="90" y="-26" width="140" height="32" rx="3" fill="url(#tapeLM)" transform="rotate(-5 160 -26)" opacity=".9"/>
+  </g>
+  <g fill="#04050a" opacity=".3"><rect x="24" y="826" width="350" height="240" rx="4"/></g>
+  <!-- A-02 about -->
+  <g transform="translate(20,580) rotate(1.2)">
+    <rect x="-6" y="-6" width="350" height="240" fill="#f2ead8" stroke="#8a7a58"/>
+    <image href="assets/fv-about.png" x="0" y="0" width="338" height="180" preserveAspectRatio="xMidYMin slice"/>
+    <rect x="-6" y="180" width="350" height="54" fill="#f2ead8"/>
+    <text class="mono" x="0" y="206" font-size="12" fill="#5d4a28">A-02 — about</text>
+    <text class="sans" x="0" y="228" font-size="12" fill="#7a6a4a">the maker</text>
+    <circle cx="8" cy="8" r="8" fill="#c96a5a"/>
+    <circle cx="330" cy="8" r="8" fill="#c96a5a"/>
+    <rect x="100" y="-26" width="130" height="32" rx="3" fill="url(#tapeLM)" transform="rotate(6 165 -26)" opacity=".9"/>
+  </g>
+  <g fill="#04050a" opacity=".3"><rect x="26" y="1092" width="350" height="220" rx="4"/></g>
+  <!-- A-03 tools -->
+  <g transform="translate(20,860) rotate(-1)">
+    <rect x="-6" y="-6" width="350" height="220" fill="#f2ead8" stroke="#8a7a58"/>
+    <image href="assets/fv-tools.png" x="0" y="0" width="338" height="160" preserveAspectRatio="xMidYMin slice"/>
+    <rect x="-6" y="160" width="350" height="54" fill="#f2ead8"/>
+    <text class="mono" x="0" y="186" font-size="12" fill="#5d4a28">A-03 — tools</text>
+    <text class="sans" x="0" y="208" font-size="12" fill="#7a6a4a">kit</text>
+    <circle cx="8" cy="8" r="8" fill="#c96a5a"/>
+    <circle cx="330" cy="8" r="8" fill="#c96a5a"/>
+    <rect x="90" y="-26" width="130" height="32" rx="3" fill="url(#tapeLM)" transform="rotate(-7 155 -26)" opacity=".9"/>
+  </g>
+  <!-- Melty on front edge -->
+  <g transform="translate(308,1032) scale(.34)">
+    <ellipse cx="0" cy="170" rx="120" ry="20" fill="#04050a" opacity=".5"/>
+    <ellipse cx="0" cy="60" rx="105" ry="120" fill="#3d4c7a"/>
+    <ellipse cx="0" cy="0" rx="72" ry="76" fill="#3d4c7a"/>
+    <path d="M-52 -60 l -20 -42 38 16 z" fill="#3d4c7a"/>
+    <path d="M52 -60 l 20 -42 -38 16 z" fill="#3d4c7a"/>
+    <ellipse cx="0" cy="6" rx="48" ry="44" fill="#f2e4c8"/>
+    <ellipse cx="-18" cy="0" rx="9" ry="13" fill="#14100a"/><ellipse cx="18" cy="0" rx="9" ry="13" fill="#14100a"/>
+    <circle cx="-15" cy="-3" r="3" fill="#f6f1e3"/><circle cx="21" cy="-3" r="3" fill="#f6f1e3"/>
+    <path d="M-10 26 q 10 10 20 0" stroke="#14100a" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="-88" cy="120" rx="16" ry="34" fill="#33406a" transform="rotate(14 -88 120)"/>
+    <ellipse cx="88" cy="120" rx="16" ry="34" fill="#33406a" transform="rotate(-14 88 120)"/>
+    <path d="M-60 -10 a 105 120 0 0 1 200 0" stroke="#ffcf8f" stroke-width="4" fill="none" opacity=".5"/>
+  </g>
+  <polygon points="0,1200 390,1130 390,1200" fill="#1c150e"/>
+  <text class="mono" x="20" y="1160" font-size="13" fill="#c9b89a">stacked artifacts · names outside captures</text>
+</svg>
+</body></html>

@@ -1,0 +1,98 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  html,body{margin:0;padding:0;background:#1a1712;}
+  svg{display:block;}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
+  .sans{font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;}
+</style></head><body>
+<svg width="1600" height="1000" viewBox="0 0 1600 1000" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="benchP" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3a2f22"/><stop offset="1" stop-color="#241d14"/>
+    </linearGradient>
+    <radialGradient id="lampP" cx=".5" cy=".3" r=".9">
+      <stop offset="0" stop-color="#ffcf8f" stop-opacity=".25"/><stop offset="1" stop-color="#ffcf8f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="tapeP" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e8d9a8" stop-opacity=".85"/><stop offset="1" stop-color="#dcc98f" stop-opacity=".7"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="#14100b"/>
+  <rect width="1600" height="1000" fill="url(#lampP)"/>
+  <rect x="0" y="80" width="1600" height="860" fill="url(#benchP)"/>
+  <text class="mono" x="60" y="55" font-size="18" fill="#ffb85e">SPATIAL — PORTFOLIO / PARTS TRAY</text>
+  <text class="sans" x="60" y="100" font-size="36" font-weight="800" fill="#f2ead8">部品トレイ — works laid out for assembly</text>
+  <!-- tray -->
+  <rect x="80" y="140" width="1440" height="700" rx="10" fill="#2a2118" stroke="#4a3b28" stroke-width="3"/>
+  <rect x="80" y="140" width="1440" height="26" rx="10" fill="#1c150e" opacity=".4"/>
+  <rect x="80" y="800" width="1440" height="40" rx="10" fill="#1c150e" opacity=".35"/>
+  <rect x="110" y="170" width="1380" height="640" rx="6" fill="#33291d"/>
+  <rect x="110" y="170" width="1380" height="60" rx="6" fill="#1c150e" opacity=".35"/>
+  <!-- offcut strip: loose paper remnants along tray bottom -->
+  <g transform="translate(160,730)">
+    <rect width="120" height="70" fill="#e8d9a8" opacity=".5" transform="rotate(-4)"/>
+    <rect x="140" y="8" width="90" height="60" fill="#dcc98f" opacity=".45" transform="rotate(3)"/>
+    <rect x="260" y="14" width="70" height="50" fill="#c9b98a" opacity=".4" transform="rotate(-2)"/>
+  </g>
+  <!-- parts: works as loose sheets -->
+  <g>
+    <g transform="translate(160,230) rotate(-2.5)">
+      <rect width="320" height="400" fill="#f2ead8" stroke="#8a7a58"/>
+      <svg x="8" y="8" width="304" height="290" viewBox="220 120 1180 580" preserveAspectRatio="xMidYMid slice"><image href="assets/fv-portfolio-my-web-2026.png" x="0" y="0" width="1440" height="900"/></svg>
+      <rect x="8" y="304" width="304" height="88" fill="#f2ead8"/>
+      <text class="mono" x="20" y="336" font-size="14" fill="#5d4a28">PART 01</text>
+      <text class="sans" x="20" y="362" font-size="15" fill="#3a352a">my-web-2026</text>
+      <text class="mono" x="20" y="384" font-size="12" fill="#7a6a4a">platform</text>
+      <circle cx="12" cy="12" r="8" fill="#c96a5a"/><circle cx="308" cy="12" r="8" fill="#c96a5a"/>
+      <rect x="100" y="-24" width="120" height="32" rx="3" fill="url(#tapeP)" transform="rotate(-6 160 -24)" opacity=".9"/>
+    </g>
+    <g transform="translate(540,215) rotate(1.5)">
+      <rect width="280" height="400" fill="#f2ead8" stroke="#8a7a58"/>
+      <svg x="8" y="8" width="264" height="290" viewBox="120 30 1180 720" preserveAspectRatio="xMidYMid slice"><image href="assets/fv-tools.png" x="0" y="0" width="1440" height="900"/></svg>
+      <rect x="8" y="304" width="264" height="88" fill="#f2ead8"/>
+      <text class="mono" x="20" y="336" font-size="14" fill="#5d4a28">PART 02</text>
+      <text class="sans" x="20" y="362" font-size="15" fill="#3a352a">tools</text>
+      <text class="mono" x="20" y="384" font-size="12" fill="#7a6a4a">kit</text>
+      <circle cx="12" cy="12" r="8" fill="#c96a5a"/><circle cx="268" cy="12" r="8" fill="#c96a5a"/>
+      <rect x="70" y="-24" width="120" height="32" rx="3" fill="url(#tapeP)" transform="rotate(5 130 -24)" opacity=".9"/>
+    </g>
+    <g transform="translate(880,235) rotate(-1)">
+      <rect width="280" height="400" fill="#f2ead8" stroke="#8a7a58"/>
+      <svg x="8" y="8" width="264" height="290" viewBox="240 50 1100 700" preserveAspectRatio="xMidYMid slice"><image href="assets/fv-about.png" x="0" y="0" width="1440" height="900"/></svg>
+      <rect x="8" y="304" width="264" height="88" fill="#f2ead8"/>
+      <text class="mono" x="20" y="336" font-size="14" fill="#5d4a28">PART 03</text>
+      <text class="sans" x="20" y="362" font-size="15" fill="#3a352a">about</text>
+      <text class="mono" x="20" y="384" font-size="12" fill="#7a6a4a">maker</text>
+      <circle cx="12" cy="12" r="8" fill="#c96a5a"/><circle cx="268" cy="12" r="8" fill="#c96a5a"/>
+      <rect x="80" y="-24" width="120" height="32" rx="3" fill="url(#tapeP)" transform="rotate(-4 140 -24)" opacity=".9"/>
+    </g>
+    <g transform="translate(1220,220) rotate(2)">
+      <rect width="240" height="400" fill="#f2ead8" stroke="#8a7a58"/>
+      <svg x="8" y="8" width="224" height="290" viewBox="260 110 1040 620" preserveAspectRatio="xMidYMid slice"><image href="assets/fv-portfolio.png" x="0" y="0" width="1440" height="900"/></svg>
+      <rect x="8" y="304" width="224" height="88" fill="#f2ead8"/>
+      <text class="mono" x="20" y="336" font-size="14" fill="#5d4a28">PART 04</text>
+      <text class="sans" x="20" y="362" font-size="15" fill="#3a352a">archive</text>
+      <text class="mono" x="20" y="384" font-size="12" fill="#7a6a4a">index</text>
+      <circle cx="12" cy="12" r="8" fill="#c96a5a"/><circle cx="228" cy="12" r="8" fill="#c96a5a"/>
+      <rect x="50" y="-24" width="120" height="32" rx="3" fill="url(#tapeP)" transform="rotate(7 110 -24)" opacity=".9"/>
+    </g>
+  </g>
+  <!-- tray label -->
+  <rect x="600" y="130" width="400" height="40" rx="4" fill="#f2ecdc" stroke="#4a3b28"/>
+  <text class="mono" x="630" y="157" font-size="16" fill="#2a2620">TRAY — PORTFOLIO PARTS</text>
+  <g transform="translate(1448,742) scale(.36)">
+    <ellipse cx="0" cy="170" rx="120" ry="20" fill="#04050a" opacity=".5"/>
+    <ellipse cx="0" cy="60" rx="105" ry="120" fill="#3d4c7a"/>
+    <ellipse cx="0" cy="0" rx="72" ry="76" fill="#3d4c7a"/>
+    <path d="M-52 -60 l -20 -42 38 16 z" fill="#3d4c7a"/>
+    <path d="M52 -60 l 20 -42 -38 16 z" fill="#3d4c7a"/>
+    <ellipse cx="0" cy="6" rx="48" ry="44" fill="#f2e4c8"/>
+    <ellipse cx="-18" cy="0" rx="9" ry="13" fill="#14100a"/><ellipse cx="18" cy="0" rx="9" ry="13" fill="#14100a"/>
+    <circle cx="-15" cy="-3" r="3" fill="#f6f1e3"/><circle cx="21" cy="-3" r="3" fill="#f6f1e3"/>
+    <path d="M-10 26 q 10 10 20 0" stroke="#14100a" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="-88" cy="120" rx="16" ry="34" fill="#33406a" transform="rotate(14 -88 120)"/>
+    <ellipse cx="88" cy="120" rx="16" ry="34" fill="#33406a" transform="rotate(-14 88 120)"/>
+    <path d="M-60 -10 a 105 120 0 0 1 200 0" stroke="#ffcf8f" stroke-width="4" fill="none" opacity=".5"/>
+  </g>
+</svg>
+</body></html>

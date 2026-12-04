@@ -1,0 +1,92 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  html,body{margin:0;padding:0;background:#14100b;}
+  svg{display:block;}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
+  .sans{font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;}
+</style></head><body>
+<svg width="1600" height="900" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="benchC" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3a2f22"/><stop offset="1" stop-color="#241d14"/>
+    </linearGradient>
+    <radialGradient id="lampC" cx=".5" cy=".3" r=".9">
+      <stop offset="0" stop-color="#ffcf8f" stop-opacity=".3"/><stop offset="1" stop-color="#ffcf8f" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="#14100b"/>
+  <rect width="1600" height="900" fill="url(#lampC)"/>
+  <rect x="0" y="80" width="1600" height="820" fill="url(#benchC)"/>
+  <text class="mono" x="60" y="50" font-size="16" fill="#ffb85e">CHARACTER — Melty on the bench</text>
+  <text class="sans" x="60" y="95" font-size="30" font-weight="800" fill="#f2ead8">MELTY — bench companion sheet</text>
+  <!-- specimen mat -->
+  <rect x="80" y="130" width="900" height="680" rx="8" fill="#2e3a44" stroke="#3a4a58" stroke-width="2"/>
+  <g stroke="#3a4a52" stroke-width="1">
+    <line x1="80" y1="200" x2="980" y2="200"/><line x1="80" y1="270" x2="980" y2="270"/><line x1="80" y1="340" x2="980" y2="340"/><line x1="80" y1="410" x2="980" y2="410"/><line x1="80" y1="480" x2="980" y2="480"/><line x1="80" y1="550" x2="980" y2="550"/><line x1="80" y1="620" x2="980" y2="620"/><line x1="80" y1="690" x2="980" y2="690"/>
+    <line x1="240" y1="130" x2="240" y2="810"/><line x1="400" y1="130" x2="400" y2="810"/><line x1="560" y1="130" x2="560" y2="810"/><line x1="720" y1="130" x2="720" y2="810"/><line x1="880" y1="130" x2="880" y2="810"/>
+  </g>
+  <!-- poses: authored SVG blobs (grounded, bench-scale) -->
+  <!-- pose 1: idle -->
+  <g transform="translate(160,230)">
+    <ellipse cx="130" cy="352" rx="105" ry="18" fill="#04050a" opacity=".45"/>
+    <ellipse cx="130" cy="120" rx="130" ry="140" fill="#f2e4c8"/>
+    <ellipse cx="130" cy="270" rx="95" ry="80" fill="#f2e4c8"/>
+    <path d="M55 100 Q40 60 70 55 Q95 50 95 75 Q95 95 70 95 Q55 95 55 100 Z" fill="#f2e4c8"/>
+    <path d="M205 100 Q220 60 190 55 Q165 50 165 75 Q165 95 190 95 Q205 95 205 100 Z" fill="#f2e4c8"/>
+    <ellipse cx="90" cy="130" rx="14" ry="18" fill="#2a2a35"/><ellipse cx="170" cy="130" rx="14" ry="18" fill="#2a2a35"/>
+    <circle cx="94" cy="134" r="5" fill="#f6f1e3"/><circle cx="174" cy="134" r="5" fill="#f6f1e3"/>
+    <path d="M100 185 Q130 205 160 185" stroke="#2a2a35" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <circle cx="130" cy="205" r="8" fill="#c98a6a" opacity=".5"/>
+    <text class="mono" x="30" y="360" font-size="14" font-weight="700" fill="#ffcf8f">POSE 01 — IDLE</text>
+  </g>
+  <!-- pose 2: holding ruler -->
+  <g transform="translate(490,230) rotate(-4 620 560)">
+    <ellipse cx="130" cy="352" rx="105" ry="18" fill="#04050a" opacity=".45"/>
+    <ellipse cx="130" cy="120" rx="130" ry="140" fill="#f2e4c8"/>
+    <ellipse cx="130" cy="270" rx="95" ry="80" fill="#f2e4c8"/>
+    <path d="M55 100 Q40 60 70 55 Q95 50 95 75 Q95 95 70 95 Q55 95 55 100 Z" fill="#f2e4c8"/>
+    <path d="M205 100 Q220 60 190 55 Q165 50 165 75 Q165 95 190 95 Q205 95 205 100 Z" fill="#f2e4c8"/>
+    <ellipse cx="90" cy="130" rx="14" ry="18" fill="#2a2a35"/><ellipse cx="170" cy="130" rx="14" ry="18" fill="#2a2a35"/>
+    <circle cx="94" cy="134" r="5" fill="#f6f1e3"/><circle cx="174" cy="134" r="5" fill="#f6f1e3"/>
+    <path d="M100 185 Q130 205 160 185" stroke="#2a2a35" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <rect x="40" y="200" width="180" height="18" rx="2" fill="#d8a24a" transform="rotate(-8 130 210)"/>
+    <g stroke="#5d4a28" stroke-width="1.5" transform="rotate(-8 130 210)">
+      <line x1="55" y1="200" x2="55" y2="212"/><line x1="80" y1="200" x2="80" y2="212"/><line x1="105" y1="200" x2="105" y2="212"/><line x1="130" y1="200" x2="130" y2="212"/><line x1="155" y1="200" x2="155" y2="212"/><line x1="180" y1="200" x2="180" y2="212"/><line x1="205" y1="200" x2="205" y2="212"/>
+    </g>
+    <text class="mono" x="30" y="360" font-size="14" font-weight="700" fill="#ffcf8f">POSE 02 — MEASURE</text>
+  </g>
+  <!-- pose 3: waving -->
+  <g transform="translate(730,232)">
+    <ellipse cx="130" cy="352" rx="105" ry="18" fill="#04050a" opacity=".45"/>
+    <ellipse cx="130" cy="120" rx="130" ry="140" fill="#f2e4c8"/>
+    <ellipse cx="130" cy="270" rx="95" ry="80" fill="#f2e4c8"/>
+    <path d="M55 100 Q30 40 60 20 Q90 10 100 40 Q105 70 85 90 Q65 100 55 100 Z" fill="#f2e4c8"/>
+    <path d="M205 100 Q220 60 190 55 Q165 50 165 75 Q165 95 190 95 Q205 95 205 100 Z" fill="#f2e4c8"/>
+    <ellipse cx="90" cy="130" rx="14" ry="18" fill="#2a2a35"/><ellipse cx="170" cy="130" rx="14" ry="18" fill="#2a2a35"/>
+    <path d="M85 132 l-6 -4 M175 132 l6 -4" stroke="#2a2a35" stroke-width="2"/>
+    <circle cx="94" cy="136" r="5" fill="#f6f1e3"/><circle cx="174" cy="136" r="5" fill="#f6f1e3"/>
+    <path d="M100 180 Q130 220 160 180 Q130 195 100 180 Z" fill="#2a2a35"/>
+    
+    <path d="M90 230 Q130 300 170 230" fill="none" stroke="#f2e4c8" stroke-width="18" stroke-linecap="round"/>
+    <text class="mono" x="30" y="360" font-size="14" font-weight="700" fill="#ffcf8f">POSE 03 — GREET</text>
+  </g>
+  <!-- notes panel -->
+  <g transform="translate(1030,140)">
+    <rect width="490" height="640" fill="#f2ecdc" stroke="#b8ad90" stroke-width="2"/>
+    <text class="mono" x="30" y="46" font-size="16" font-weight="700" fill="#8a4b12">NOTES</text>
+    <text class="sans" x="30" y="86" font-size="24" font-weight="700" fill="#1c1a14">Melty</text>
+    <text class="sans" x="30" y="116" font-size="14" fill="#5d5546">bench companion · cream blob · ink face</text>
+    <rect x="30" y="136" width="430" height="1" fill="#c9bfa4"/>
+    <g font-size="14" fill="#3a352a">
+      <text x="30" y="166"><tspan fill="#8a4b12" font-weight="700">material</tspan><tspan dx="10">warm cream, matte</tspan></text>
+      <text x="30" y="192"><tspan fill="#8a4b12" font-weight="700">face</tspan><tspan dx="10">two ink eyes · soft mouth</tspan></text>
+      <text x="30" y="218"><tspan fill="#8a4b12" font-weight="700">scale</tspan><tspan dx="10">bench-sized vs artifacts</tspan></text>
+      <text x="30" y="244"><tspan fill="#8a4b12" font-weight="700">ground</tspan><tspan dx="10">always a contact shadow</tspan></text>
+      <text x="30" y="270"><tspan fill="#8a4b12" font-weight="700">poses</tspan><tspan dx="10">idle / measure / greet</tspan></text>
+    </g>
+    <rect x="30" y="560" width="430" height="56" fill="#f6f1e3" stroke="#c9bfa4"/>
+    <text class="sans" x="46" y="586" font-size="14" fill="#3a352a">「計って、留めて、見せる」</text>
+  </g>
+  <polygon points="0,860 1600,800 1600,900 0,900" fill="#1c150e"/>
+</svg>
+</body></html>

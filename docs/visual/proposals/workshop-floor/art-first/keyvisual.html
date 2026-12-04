@@ -16,6 +16,9 @@
     <linearGradient id="tapeL" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#e8d9a8" stop-opacity=".85"/><stop offset="1" stop-color="#dcc98f" stop-opacity=".7"/>
     </linearGradient>
+    <radialGradient id="lampPool" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffcf8f" stop-opacity=".16"/><stop offset=".7" stop-color="#ffcf8f" stop-opacity=".05"/><stop offset="1" stop-color="#ffcf8f" stop-opacity="0"/>
+    </radialGradient>
     <pattern id="grain" width="120" height="8" patternUnits="userSpaceOnUse">
       <path d="M0 4 q 30 -3 60 0 t 60 0" stroke="#1c150e" stroke-width="1.5" fill="none" opacity=".5"/>
     </pattern>
@@ -27,12 +30,17 @@
   <polygon points="0,120 1600,60 1600,940 0,1000" fill="url(#grain)"/>
   <line x1="0" y1="120" x2="1600" y2="60" stroke="#4a3b28" stroke-width="3"/>
   <!-- lamp pool -->
-  <ellipse cx="800" cy="480" rx="620" ry="330" fill="#ffcf8f" opacity=".07"/>
-  <ellipse cx="800" cy="480" rx="620" ry="330" fill="none" stroke="#ffcf8f" stroke-width="2" opacity=".12"/>
+  <ellipse cx="800" cy="480" rx="620" ry="330" fill="url(#lampPool)"/>
   <!-- title block on bench -->
   <text class="mono" x="80" y="180" font-size="18" fill="#ffb85e" letter-spacing="4">WORKSHOP FLOOR — WORK ORDER</text>
   <text class="sans" x="80" y="280" font-size="96" font-weight="800" fill="#f2ead8">作業台</text>
   <text class="mono" x="84" y="330" font-size="20" fill="#ffcf8f">WO-2026-001 · bench 03 · pinned artifacts</text>
+  <!-- card contact shadows on the bench -->
+  <g fill="#04050a">
+    <rect x="150" y="420" width="604" height="360" rx="6" opacity=".28"/>
+    <rect x="852" y="436" width="324" height="336" rx="6" opacity=".24"/>
+    <rect x="1264" y="446" width="264" height="316" rx="6" opacity=".24"/>
+  </g>
   <!-- pinned artifact: index capture -->
   <g transform="translate(120,380) rotate(-2)">
     <rect x="-8" y="-8" width="620" height="400" fill="#f2ead8" stroke="#8a7a58"/>
@@ -46,7 +54,7 @@
   <!-- pinned artifact: about -->
   <g transform="translate(820,400) rotate(1.8)">
     <rect x="-8" y="-8" width="340" height="380" fill="#f2ead8" stroke="#8a7a58"/>
-    <image href="assets/fv-about.png" x="0" y="0" width="324" height="340" preserveAspectRatio="xMidYMin slice"/>
+    <image href="assets/fv-about.png" x="0" y="0" width="324" height="340" preserveAspectRatio="xMinYMin slice"/>
     <rect x="-8" y="300" width="340" height="72" fill="#f2ead8"/>
     <text class="mono" x="0" y="330" font-size="14" fill="#5d4a28">ARTIFACT A-02 — about</text>
     <text class="sans" x="0" y="356" font-size="13" fill="#7a6a4a">the maker</text>
@@ -57,7 +65,7 @@
   <!-- pinned artifact: tools -->
   <g transform="translate(1240,410) rotate(-1.5)">
     <rect x="-8" y="-8" width="280" height="360" fill="#f2ead8" stroke="#8a7a58"/>
-    <svg x="0" y="0" width="264" height="320" viewBox="235 190 400 480" preserveAspectRatio="xMidYMid slice">
+    <svg x="0" y="0" width="264" height="320" viewBox="110 40 350 380" preserveAspectRatio="xMidYMid slice">
       <image href="assets/fv-tools.png" x="0" y="0" width="1440" height="900"/>
     </svg>
     <rect x="-8" y="280" width="280" height="72" fill="#f2ead8"/>
@@ -78,10 +86,22 @@
   <!-- bench front face: grounds anything crossing the edge -->
   <polygon points="0,1000 1600,940 1600,1000" fill="#1c150e"/>
   <line x1="0" y1="1000" x2="1600" y2="940" stroke="#0e0b07" stroke-width="4"/>
-  <!-- Melty assistant on bench edge -->
+  <!-- Melty assistant standing on the bench, in front of the ruler -->
   <g>
-    <image href="assets/idle-0.png" x="1420" y="872" width="90" height="97" opacity=".95"/>
-    <ellipse cx="1465" cy="918" rx="55" ry="9" fill="#04050a" opacity=".65"/>
+    <g transform="translate(1148,792) scale(.42)">
+    <ellipse cx="0" cy="170" rx="120" ry="20" fill="#04050a" opacity=".5"/>
+    <ellipse cx="0" cy="60" rx="105" ry="120" fill="#3d4c7a"/>
+    <ellipse cx="0" cy="0" rx="72" ry="76" fill="#3d4c7a"/>
+    <path d="M-52 -60 l -20 -42 38 16 z" fill="#3d4c7a"/>
+    <path d="M52 -60 l 20 -42 -38 16 z" fill="#3d4c7a"/>
+    <ellipse cx="0" cy="6" rx="48" ry="44" fill="#f2e4c8"/>
+    <ellipse cx="-18" cy="0" rx="9" ry="13" fill="#14100a"/><ellipse cx="18" cy="0" rx="9" ry="13" fill="#14100a"/>
+    <circle cx="-15" cy="-3" r="3" fill="#f6f1e3"/><circle cx="21" cy="-3" r="3" fill="#f6f1e3"/>
+    <path d="M-10 26 q 10 10 20 0" stroke="#14100a" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="-88" cy="120" rx="16" ry="34" fill="#33406a" transform="rotate(14 -88 120)"/>
+    <ellipse cx="88" cy="120" rx="16" ry="34" fill="#33406a" transform="rotate(-14 88 120)"/>
+    <path d="M-60 -10 a 105 120 0 0 1 200 0" stroke="#ffcf8f" stroke-width="4" fill="none" opacity=".5"/>
+  </g>
   </g>
   <text class="mono" x="80" y="940" font-size="15" fill="#c9b89a">pinned artifacts lift on hover · parallax camera tilts with scroll</text>
 </svg>

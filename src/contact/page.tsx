@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode } from 'react';
 import { css, cx } from '../../styled-system/css';
-import { MarginNote, StampMark } from '../editorial/field-notes';
+import { FieldPaper, MarginNote, StampMark, Tape } from '../editorial/field-notes';
 import { HeroCopy } from '../editorial/hero/copy';
 import { listResetClassName } from '../editorial/primitives/Flow';
 import { Grid, GridItem } from '../editorial/primitives/Grid';
@@ -93,20 +93,37 @@ export interface ContactPageProps {
  * The pre-send checks keep their own light section as the "done"
  * beat, and the listing record stays marginalia at the foot.
  *
+ * Round-21 review (Issue #1266, g02 — twelfth round): even merged
+ * into one sightline, the r20 opening still read as link | prose —
+ * the right column's conditions and the foot's listing record were
+ * small text continuing the same voice, so the relation between
+ * 宛先・用件・書き添え・確認 was not legible from the composition.
+ * The opening is now ONE contact slip (連絡票) in the truest
+ * sense: a single bordered `FieldPaper` plate, taped to the sheet,
+ * whose contents are FIELDS of one form — 宛先 (the channel rows
+ * with the GitHub link at route scale) → 用件 → 書き添えるもの →
+ * 送る前の確認 — each a mono-eyebrow label over its value, ruled
+ * apart inside the plate. The hero lede is gone (the fields carry
+ * what it restated). The listing record drops to a `sunken` band —
+ * a visibly different ground — so it reads as the slip's appendix,
+ * not its continuation.
+ *
  * Layout (round-14 review, Issue #1266 — gaze order contact →
  * checks → attach → record; round-15 — contact → attach → send
  * → record; round-17 — ONE slip: 宛先 → 書き添え → 確認 → record;
  * round-20 — ONE opening unit: 送る先 | 送る条件(用途+書き添え
- * +送る前の確認) → record):
- *   - Hero: <h1> + the unframed route field (the link IS the first
- *     operation); the right column is the 「送る条件」 checklist —
- *     purpose, attach fields and the pre-send checks as one block,
- *     the checks still under their own `contact-postcard-heading`
- *     landmark (nested section, e2e contract unchanged)
- *   - Record: `spread` SectionHeading — heading cluster left, the
- *     listing record as a quiet annotation column beside it,
- *     set off by whitespace, the section hairline and smaller
- *     type (主従 by column AND by weight, not just by gap)
+ * +送る前の確認) → record; round-21 — ONE bordered slip plate whose
+ * fields are 宛先 → 用件 → 書き添え → 確認, record on a sunken band):
+ *   - Hero: <h1> + ONE bordered slip plate (`FieldPaper` + tape)
+ *     whose fields read 宛先 → 用件 → 書き添えるもの → 送る前の確認;
+ *     each field is a mono-eyebrow label over its value, ruled
+ *     apart inside the plate. The checks stay under their own
+ *     `contact-postcard-heading` landmark (nested section, e2e
+ *     contract unchanged)
+ *   - Record: `spread` SectionHeading on a `sunken` band — heading
+ *     cluster left, the listing record as a quiet annotation column
+ *     beside it; the different ground marks it as the slip's
+ *     appendix, not a continuation of the form
  *
  * Each row carries: label / label-en / the link (route scale on
  * the primary row) / purpose + verification state on one meta
@@ -135,6 +152,13 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 			    now ride inside the conditions column inside their own
 			    `contact-postcard-heading` landmark, and the listing
 			    record stays the later reference field. */}
+			{/* Round-21 review (Issue #1266, g02 — twelfth round): the
+			    r20 two-column slip still read as link | prose. The
+			    opening is now ONE bordered contact slip — a single
+			    `FieldPaper` plate whose fields (宛先 → 用件 →
+			    書き添え → 確認) are rows of the same form, so the
+			    relation between destination, conditions and checks
+			    is carried by the plate's own structure. */}
 			<PageSection rhythm="hero" hero="statement" labelledBy="contact-hero-title">
 				<Grid template="12" gap="6">
 					<GridItem span={{ base: 12, md: 12, lg: 8 }}>
@@ -142,7 +166,6 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 							labelledBy="contact-hero-title"
 							eyebrow="FIELD LOG — CH.00 · /contact"
 							title="Contact"
-							description="連絡先はこの route 欄が正本です。掲載しているのは実在が確認できた channel のみで、先頭行を primary route として示します。"
 						/>
 					</GridItem>
 				</Grid>
@@ -181,145 +204,7 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 						</p>
 					</div>
 				) : (
-					<>
-						{/* The slip's shared eyebrow rides ABOVE the two
-					    columns so the link and the attach checklist
-					    start on the same baseline band. */}
-						<p
-							className={css({
-								...noteMonoSm,
-								margin: '0',
-								marginBlockStart: '8',
-								marginBlockEnd: '4',
-								letterSpacing: '0.08em',
-								textTransform: 'uppercase',
-							})}
-						>
-							連絡先 — CONTACT ROUTE / どこへ連絡するか
-						</p>
-						<div
-							className={css({
-								display: 'grid',
-								gridTemplateColumns: { base: '1fr', lg: 'minmax(0, 7fr) minmax(0, 5fr)' },
-								columnGap: { base: '0', lg: '8' },
-								rowGap: '6',
-							})}
-						>
-							<div className={css({ minWidth: '0' })}>
-								<ul
-									data-testid="contact-channels"
-									className={cx(
-										listResetClassName,
-										css({
-											margin: '0',
-											display: 'flex',
-											flexDirection: 'column',
-											borderBlockStartWidth: '1px',
-											borderBlockStartStyle: 'solid',
-											borderBlockStartColor: 'border.subtle',
-										}),
-									)}
-								>
-									{channels.map((ch, index) => (
-										<SlipRow key={ch.id} channel={ch} primary={index === 0} />
-									))}
-								</ul>
-							</div>
-							{/* The slip's right half — the channel's purpose and
-						    the attach checklist at readable size, on the
-						    link's own sightline. */}
-							<div
-								className={css({
-									minWidth: '0',
-									borderBlockStartWidth: { base: '1px', lg: '0' },
-									borderBlockStartStyle: { base: 'solid' },
-									borderBlockStartColor: 'border.subtle',
-									paddingBlockStart: { base: '4', lg: '0' },
-									borderInlineStartWidth: { base: '0', lg: '1px' },
-									borderInlineStartStyle: { base: 'none', lg: 'solid' },
-									borderInlineStartColor: 'border.subtle',
-									paddingInlineStart: { base: '0', lg: '6' },
-								})}
-							>
-								<p
-									className={css({
-										...noteMonoSm,
-										margin: '0',
-										letterSpacing: '0.08em',
-										textTransform: 'uppercase',
-									})}
-								>
-									送る条件 — SEND CONDITIONS / 何を添えて確認して送るか
-								</p>
-								<p
-									className={css({
-										...noteMonoSm,
-										margin: '0',
-										marginBlockStart: '3',
-										color: 'text.muted',
-									})}
-								>
-									窓口の用途 —{' '}
-									{[
-										...new Set(
-											channels.map(
-												(ch) => `${PURPOSE_LABEL_JA[ch.purpose]} / ${PURPOSE_LABEL_EN[ch.purpose]}`,
-											),
-										),
-									].join(' · ')}
-								</p>
-								<p
-									className={css({
-										...noteMonoSm,
-										margin: '0',
-										marginBlockStart: '4',
-										letterSpacing: '0.08em',
-										textTransform: 'uppercase',
-										color: 'text.muted',
-									})}
-								>
-									書き添えるもの — WHAT TO ATTACH
-								</p>
-								<ul
-									className={css({
-										margin: '0',
-										marginBlockStart: '3',
-										padding: '0',
-										listStyle: 'none',
-										display: 'flex',
-										flexDirection: 'column',
-										gap: '4',
-									})}
-								>
-									<AttachField
-										index="01"
-										title="制作・修正を依頼したい"
-										note={
-											<>
-												依頼内容と希望を添える（受付状況は{' '}
-												<TextLink href="/commission">/commission</TextLink>）
-											</>
-										}
-									/>
-									<AttachField
-										index="02"
-										title="掲載内容を訂正したい"
-										note="対象の URL と正しい内容を添える"
-									/>
-									<AttachField
-										index="03"
-										title="質問・不具合を報告したい"
-										note="再現条件を添える"
-									/>
-								</ul>
-								{/* Round-20: the pre-send checks are the
-								    conditions column's last checklist —
-								    same decision, same sightline, inside
-								    their own landmark. */}
-								<PreSendChecks />
-							</div>
-						</div>
-					</>
+					<ContactSlip channels={channels} />
 				)}
 			</PageSection>
 			<main id="main">
@@ -339,7 +224,12 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 				    column set off by whitespace and the section
 				    hairline. Its priority is visibly lower than the
 				    route field above. */}
-				<PageSection labelledBy="channels-heading" separator>
+				{/* Round-21 review (Issue #1266, g02 — twelfth round):
+				    the listing record is the slip's APPENDIX — it drops
+				    to a `sunken` band, a visibly different ground, so
+				    the eye reads it as reference material below the
+				    form, not as a continuation of it. */}
+				<PageSection labelledBy="channels-heading" separator tone="sunken">
 					<SectionHeading
 						id="channels-heading"
 						eyebrow="02 — Record"
@@ -387,6 +277,180 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 				</PageSection>
 			</main>
 		</>
+	);
+}
+
+/**
+ * The ONE contact slip (round-21 review, Issue #1266 — twelfth
+ * round): a single bordered `FieldPaper` plate, taped to the
+ * sheet, whose contents are the FIELDS of one form — 宛先 → 用件 →
+ * 書き添えるもの → 送る前の確認 — each a mono-eyebrow label over
+ * its value, ruled apart inside the plate. The r20 two-column
+ * split still read as link | prose; here the plate's own
+ * structure carries the relation between destination, conditions
+ * and checks, so no paragraph has to restate it.
+ *
+ * `data-testid="contact-channels"` and the per-row
+ * `data-channel-id` / `contact-channel-link` hooks stay on the
+ * 宛先 field's list — the e2e contract reads the slip's first
+ * field, not a second ledger below.
+ */
+function ContactSlip({ channels }: { channels: readonly PublicContactChannel[] }) {
+	// The 用件 field's value — every purpose the listed channels
+	// accept, deduplicated, at body size (not the r20 mono note
+	// that read as fine print).
+	const purposes = [
+		...new Set(
+			channels.map((ch) => `${PURPOSE_LABEL_JA[ch.purpose]} / ${PURPOSE_LABEL_EN[ch.purpose]}`),
+		),
+	].join(' · ');
+	return (
+		<FieldPaper className={css({ marginBlockStart: '8', padding: '0', overflow: 'hidden' })}>
+			<Tape position="top-left" rotate={-6} width="72px" />
+			<div
+				className={css({
+					display: 'flex',
+					flexDirection: 'column',
+					padding: { base: '5', md: '6' },
+				})}
+			>
+				<header
+					className={css({
+						display: 'flex',
+						alignItems: 'baseline',
+						justifyContent: 'space-between',
+						gap: '4',
+						flexWrap: 'wrap',
+					})}
+				>
+					<p
+						className={css({
+							...noteMonoSm,
+							margin: '0',
+							letterSpacing: '0.1em',
+							textTransform: 'uppercase',
+						})}
+					>
+						連絡票 — CONTACT SLIP
+					</p>
+					<span
+						className={css({
+							fontFamily: 'mono',
+							fontSize: 'xs',
+							letterSpacing: '0.06em',
+							color: 'text.muted',
+						})}
+					>
+						宛先 → 用件 → 書き添え → 確認
+					</span>
+				</header>
+				<SlipField first label="宛先 — ADDRESSEE / どこへ送るか">
+					<ul
+						data-testid="contact-channels"
+						className={cx(
+							listResetClassName,
+							css({
+								margin: '0',
+								display: 'flex',
+								flexDirection: 'column',
+							}),
+						)}
+					>
+						{channels.map((ch, index) => (
+							<SlipRow key={ch.id} channel={ch} primary={index === 0} />
+						))}
+					</ul>
+				</SlipField>
+				<SlipField label="用件 — PURPOSE / 何について連絡するか">
+					<p
+						className={css({
+							margin: '0',
+							fontFamily: 'sans',
+							fontSize: 'md',
+							lineHeight: '1.6',
+							color: 'text.default',
+						})}
+					>
+						{purposes}
+					</p>
+				</SlipField>
+				<SlipField label="書き添えるもの — WHAT TO ATTACH">
+					<ul
+						className={css({
+							margin: '0',
+							padding: '0',
+							listStyle: 'none',
+							display: 'flex',
+							flexDirection: 'column',
+							gap: '4',
+						})}
+					>
+						<AttachField
+							index="01"
+							title="制作・修正を依頼したい"
+							note={
+								<>
+									依頼内容と希望を添える（受付状況は{' '}
+									<TextLink href="/commission">/commission</TextLink>）
+								</>
+							}
+						/>
+						<AttachField
+							index="02"
+							title="掲載内容を訂正したい"
+							note="対象の URL と正しい内容を添える"
+						/>
+						<AttachField index="03" title="質問・不具合を報告したい" note="再現条件を添える" />
+					</ul>
+				</SlipField>
+				{/* The slip's last field — the pre-send checks keep
+				    their own `contact-postcard-heading` landmark
+				    (nested section, e2e contract unchanged); the
+				    section's own hairline is this field's rule. */}
+				<PreSendChecks embedded />
+			</div>
+		</FieldPaper>
+	);
+}
+
+/**
+ * One field of the contact slip (round-21 review, Issue #1266):
+ * the mono-eyebrow label over its value, ruled from the field
+ * above — the label → value row grammar of a paper form, so the
+ * slip reads as ONE document to complete rather than a stack of
+ * prose blocks. `first` drops the top rule on the slip's opening
+ * field.
+ */
+function SlipField({
+	label,
+	first = false,
+	children,
+}: {
+	label: string;
+	first?: boolean;
+	children: ReactNode;
+}) {
+	return (
+		<div
+			className={css({
+				paddingBlock: '5',
+				borderBlockStartWidth: first ? '0' : '1px',
+				borderBlockStartStyle: 'solid',
+				borderBlockStartColor: 'border.subtle',
+			})}
+		>
+			<p
+				className={css({
+					...noteMonoSm,
+					margin: '0',
+					letterSpacing: '0.08em',
+					textTransform: 'uppercase',
+				})}
+			>
+				{label}
+			</p>
+			<div className={css({ marginBlockStart: '3' })}>{children}</div>
+		</div>
 	);
 }
 
@@ -466,26 +530,31 @@ function AttachField({
 
 /**
  * The pre-send confirmations (round-20 review, Issue #1266 —
- * eleventh round): they used to sit in their own PageSection a
- * full beat below the slip, so the send decision's facts were
- * split across the page. They now render INSIDE the hero's
- * 「送る条件」 column as the checklist's last group — still under
+ * eleventh round; moved into the slip's last field in round-21):
+ * they used to sit in their own PageSection a full beat below the
+ * slip, so the send decision's facts were split across the page.
+ * They now render as the contact slip's LAST FIELD — still under
  * their own `contact-postcard-heading` landmark (the e2e section
- * contract is unchanged), set off from the attach fields by a
- * hairline so the two checklists read as one block.
+ * contract is unchanged), the section's hairline doubling as the
+ * field rule. `embedded` tightens the beat to the slip's field
+ * padding.
  *
  * In the empty state the same landmark renders standalone in
  * `<main>` — the checks are generic send guidance even when no
  * route is listed.
  */
-function PreSendChecks() {
+function PreSendChecks({ embedded = false }: { embedded?: boolean }) {
 	return (
 		<section
 			aria-labelledby="contact-postcard-heading"
 			className={css({
 				margin: '0',
-				marginBlockStart: '6',
-				paddingBlockStart: '6',
+				// `embedded` — inside the contact slip the plate's own
+				// field rhythm replaces the standalone beat, so the
+				// hairline stays (it IS the field rule) but the gap
+				// tightens to the slip's field padding.
+				marginBlockStart: embedded ? '0' : '6',
+				paddingBlockStart: embedded ? '5' : '6',
 				borderBlockStartWidth: '1px',
 				borderBlockStartStyle: 'solid',
 				borderBlockStartColor: 'border.subtle',

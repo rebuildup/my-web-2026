@@ -66,6 +66,15 @@ the main checkout):
 | `about--desktop-light-firstview.png` | About — the same notebook ground and chapter grammar on a prose route. |
 | `index--desktop-light-full.png` | Full-page home (1440×10901), scroll-through settle applied. |
 
+## Design-quality final sheets (committed)
+
+The authoritative final-state evidence — the five full-page contact
+sheets that the design-quality reviewer PASSed at design-round-28 —
+is committed under
+`vision-review/design-round-28/sheets/` (`k-light-g01..g05.png`,
+desktop 1440 light, all public editorial routes). Per-round verdict
+markdown lives in `vision-review/design-round-N/`.
+
 ## Other capture locations
 
 | Location | Contents |

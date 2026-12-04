@@ -466,3 +466,12 @@ round-19 批評（08:52–08:57 JST、J/K の 10 シート）。**J 2/5 PASS（g
 - **K**: 残 FIX 2 — contact（11回目: 「送る先」と「送る条件」を冒頭の一構図に — r19 の左右 slip でも送る前確認が離れている、掲載記録は後段参照欄）、links（3回目: 最初の行き先を見出し近くに・4群を配置/余白のまとまりで空間的に区別）。+ dotfiles DEFECT（手描き囲み罫が本文/ボタンに重なり）と index ADEQUATE polish。
 - 証跡: design-round-19 archive・push（J `c49979ed` / K `bbbc39d9`）。audit-r19 全緑（baseline iframe のみ）。
 - round-20 修正 subagent 2件起動（J=3ページ+opportunistic、K=3ページ+defect）。
+
+### 13.24 design-quality round 20 結果・round-21 修正（2026-12-04 09:40 JST）
+
+round-20 批評（09:27–09:32 JST、J/K の 10 シート）。**J 3/5 PASS（g01/g03/g05 — about と stack がついに PASS）、K 4/5 PASS（g01/g03/g04/g05 — links も PASS、残るは contact のみ）**。
+
+- **J**: 残 FIX 2 — dotfiles（THIN 2回目: pc-setup vs dotfiles の担当範囲を冒頭の一構成図に — 既存ディレクトリツリーを図の一部として使う）、now（THIN 再発: 名付けプロジェクトの主軸/並行/副次を面積と余白で差別化・GitHub 観測は高密度の更新一覧に — 二章を見渡して別種の記録と一目で分かること）。
+- **K**: 残 FIX 1 — contact のみ（12回目: GitHub 主リンク+送る条件を「一枚の連絡票」として統合・掲載記録は面/余白で区切った下段参照欄 — 上段で連絡判断が完結する構図）。
+- 証跡: design-round-20 archive・push（J `a34894d5` / K `02d17688`）。audit-r20 全緑（baseline iframe のみ）。
+- round-21 修正 subagent 2件起動（J=2ページ、K=contact 単頁 — K は全 PASS 目前）。

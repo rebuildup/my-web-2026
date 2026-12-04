@@ -1,0 +1,69 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  html,body{margin:0;padding:0;}
+  svg{display:block;}
+</style></head><body>
+<svg width="390" height="844" viewBox="0 0 390 844" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="skyM" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#141a30"/><stop offset="1" stop-color="#26304e"/>
+    </linearGradient>
+    <linearGradient id="screenInM" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#232c50"/><stop offset="1" stop-color="#141a30"/>
+    </linearGradient>
+    <linearGradient id="floorM" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#10131f"/><stop offset="1" stop-color="#07080e"/>
+    </linearGradient>
+    <radialGradient id="spotM" cx=".5" cy=".3" r=".75">
+      <stop offset="0" stop-color="#ffd9a0" stop-opacity=".65"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="contactM" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#04050a" stop-opacity=".95"/><stop offset=".35" stop-color="#04050a" stop-opacity=".8"/><stop offset=".7" stop-color="#04050a" stop-opacity=".3"/><stop offset="1" stop-color="#04050a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="390" height="844" fill="url(#skyM)"/>
+  <rect width="390" height="844" fill="url(#spotM)"/>
+  <!-- screen with drapes, vertical-safe crop -->
+  <rect x="40" y="70" width="310" height="210" rx="8" fill="#05060c" stroke="#3a4666" stroke-width="3"/>
+  <path d="M18 60 q 22 10 22 40 l 0 130 q 0 30 -22 30 l 0 -200 z" fill="#1a1430"/>
+  <path d="M370 60 q -22 10 -22 40 l 0 130 q 0 30 22 30 l 0 -200 z" fill="#1a1430"/>
+  <g stroke="#2c2450" stroke-width="3" fill="none" opacity=".8">
+    <path d="M30 74 q 6 80 2 168"/><path d="M360 74 q -6 80 -2 168"/>
+  </g>
+  <rect x="52" y="84" width="286" height="182" fill="url(#screenInM)"/>
+  <rect x="52" y="84" width="286" height="182" fill="#ffcf8f" opacity=".05"/>
+  <rect x="52" y="196" width="286" height="36" fill="#0a0d18" opacity=".18"/>
+  <g opacity=".7">
+    <line x1="96" y1="84" x2="96" y2="266" stroke="#0a0d18" stroke-width="6"/>
+    <line x1="168" y1="84" x2="168" y2="266" stroke="#0a0d18" stroke-width="3"/>
+    <line x1="226" y1="84" x2="226" y2="266" stroke="#0a0d18" stroke-width="7"/>
+    <line x1="292" y1="84" x2="292" y2="266" stroke="#8a97c8" stroke-width="1.6" opacity=".4"/>
+  </g>
+  <!-- floor + screen spill -->
+  <rect x="0" y="560" width="390" height="284" fill="url(#floorM)"/>
+  <line x1="0" y1="560" x2="390" y2="560" stroke="#3a4666" stroke-width="2"/>
+  <ellipse cx="195" cy="580" rx="160" ry="18" fill="#ffcf8f" opacity=".1"/>
+  <!-- Melty, front and center, face + screen both readable -->
+  <g transform="translate(195,314)">
+    <path d="M-92 210 q -12 -125 18 -175 q 30 -52 74 -52 q 44 0 74 -52 q 44 0 74 52 q 30 50 18 175 l 0 18 q -70 16 -184 0 z" fill="#3d4c82"/>
+    <path d="M-96 212 q 96 26 194 0 l 6 34 q -104 24 -206 0 z" fill="#2a3550"/>
+    <path d="M-92 210 q -12 -125 18 -175 q 30 -52 74 -52 l 0 253 z" fill="#ffcf8f" opacity=".14"/>
+    <path d="M-92 210 q -12 -125 18 -175" stroke="#ffcf8f" stroke-width="5" fill="none" opacity=".55"/>
+    <path d="M94 208 q 12 -118 -14 -170" stroke="#ffcf8f" stroke-width="4" fill="none" opacity=".35"/>
+    <circle cx="0" cy="-30" r="66" fill="#3d4c7a"/>
+    <path d="M-62 -20 a 66 66 0 0 1 124 0 q -62 34 -124 0" fill="#2a3550"/>
+    <path d="M-62 -20 a 66 66 0 0 1 124 0" stroke="#ffcf8f" stroke-width="4" fill="none" opacity=".5"/>
+    <path d="M-56 -84 l -16 -36 32 14 z" fill="#3d4c7a" stroke="#ffcf8f" stroke-width="2" opacity=".7"/>
+    <path d="M56 -84 l 16 -36 -32 14 z" fill="#3d4c7a" stroke="#ffcf8f" stroke-width="2" opacity=".7"/>
+    <circle cx="-22" cy="-38" r="8" fill="#ffe9c4"/><circle cx="22" cy="-38" r="8" fill="#ffe9c4"/>
+    <circle cx="-22" cy="-38" r="4" fill="#14100a"/><circle cx="22" cy="-38" r="4" fill="#14100a"/>
+    <path d="M-26 -12 q 26 16 52 0" stroke="#ffe9c4" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M-88 204 q 88 20 176 0" stroke="#5a6a96" stroke-width="3" fill="none" opacity=".55"/>
+  </g>
+  <ellipse cx="195" cy="592" rx="90" ry="7" fill="#04050a" opacity=".65"/>
+  <ellipse cx="195" cy="598" rx="130" ry="11" fill="url(#contactM)"/>
+  <g fill="#ffcf8f" opacity=".3">
+    <circle cx="80" cy="180" r="2"/><circle cx="320" cy="140" r="2"/><circle cx="60" cy="420" r="2"/><circle cx="340" cy="700" r="2"/><circle cx="120" cy="760" r="2"/>
+  </g>
+</svg>
+</body></html>

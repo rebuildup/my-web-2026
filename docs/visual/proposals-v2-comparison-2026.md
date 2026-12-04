@@ -55,9 +55,9 @@ full-page capture に対するデザイン完成度レビューを反復した�
 
 | 案 | branch | head | コード最終 fix | デザイン完成度レビュー |
 | --- | --- | --- | --- | --- |
-| J SCREENING ROOM | `1266-proposal-j` | `1855412f` | `c14addb9` | design-round-31 で light g01–g05 **全5シート PASS** |
-| K FIELD NOTES | `1266-proposal-k` | `3b8a7bd0` | `0139cc77` | design-round-28 で light g01–g05 **全5シート PASS** |
-| L WORKSHOP FLOOR | `1266-proposal-l` | `c48154ff` | `4a6d16ea` | design-round-verify で light g01–g05 **全5シート PASS** |
+| J SCREENING ROOM | `1266-proposal-j` | `e768bbcd` | `c14addb9` | design-round-31 で light g01–g05 **全5シート PASS** |
+| K FIELD NOTES | `1266-proposal-k` | `0a22eedf` | `0139cc77` | design-round-28 で light g01–g05 **全5シート PASS** |
+| L WORKSHOP FLOOR | `1266-proposal-l` | `b85a75d7` | `4a6d16ea` | design-round-verify で light g01–g05 **全5シート PASS** |
 
 レビューは codex exec（視覚入力可能・追加課金なし）による
 design-director 批評。各ラウンドの verdict markdown は各案
@@ -89,7 +89,8 @@ L: `vision-review/design-round-verify/sheets/`）。
   で 15 route × desktop/mobile × light/dark × firstview+full-page
   （60 state records/案、全 HTTP 200）を最終 head で再撮影し、
   `docs/visual/proposals/<name>/captures/final-v2/` に JPEG contact
-  sheet 20枚/案（4 state × 5 group）を commit。manifest は
+  sheet 32枚/案（full-page 20 + first-view 12、4 state × group）を
+  commit。manifest は
   `img/v2/<name>/{capture,reduced-motion}-manifest.json`。
   reduced-motion first-view も同条件で再撮影済み（60 records/案）。
 - **動的ルートの代表データ比較**: `/portfolio/$slug` は

@@ -145,11 +145,18 @@ rounds are logged in `progress.md` ("vision-review fix round" 1–3).
 - Capture script: `/Users/rebui/work/my-web-2026/.tmp/j-materials-capture.mjs`
   (local only, not committed).
 
-## Full-route capture archives (local only — not committed)
+## Full-route capture archives
 
-The per-route first-view and full-page PNG sets used by the vision
-reviews live in the main checkout's `.tmp/` and are intentionally not
-part of this branch:
+The authoritative final-state evidence — the five full-page contact
+sheets that the design-quality reviewer PASSed at design-round-31 —
+is committed under
+`vision-review/design-round-31/sheets/` (`j-light-g01..g05.png`,
+desktop 1440 light, all 14 public editorial routes). Per-round verdict
+markdown lives in `vision-review/design-round-N/`.
+
+The larger per-route PNG sets used to build those sheets remain in
+the main checkout's `.tmp/` scratch and are intentionally not part of
+this branch:
 
 - `.tmp/captures-v2-all/j/` — 120 PNGs: 15 routes × desktop/mobile ×
   light/dark × firstview/full (pre-fix baseline captures).

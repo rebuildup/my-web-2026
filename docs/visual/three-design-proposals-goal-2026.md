@@ -531,3 +531,13 @@ round-24 批評（12:22–12:33 JST、J/K の light g01–g05 計 10 シート�
 - **K 3/5 PASS（g04/g05 + about/activity は ADEQUATE/STRONG）**: 残 FIX — `/commission`（THIN: 依頼工程が番号付き縦リストのまま、「見積もりに必要な情報」を第3工程の記入欄として視覚的に結び付けるよう要求）、`/contact`（THIN 16回目: GitHub リンクを主役に・受付範囲を近接配置・送信前注意は従属）、`/links`（THIN: 外部群を右索引対応の「棚」として空間的に区別、アカウント群の一覧性、開発/ゲーム境界の分離）+ `/design-system` polish（画像/CLS 節の斜線面を縮め比較例を近接）。
 - 証跡: design-round-24 archive・push（J `555c1a21` / K `1fdc29c3`）。audit-r24 全緑（J /stack の act-band contrast 回帰を `3364eb81` で修正済み、§13.29）。
 - round-25 修正 subagent 2件起動（J=contact/now の2頁、K=commission/contact/links+design-system polish）。
+
+### 13.31 design-quality round 25 結果・round-26 修正（2026-12-04 13:10 JST）
+
+round-25 批評（12:51–13:03 JST、J/K の light g01–g05 計 10 シート）。**J 1/5 PASS（g05 のみ）、K 2/5 PASS（g04/g05）**。
+
+- **J**: g01 `/about`（THIN 再発: 代表作を中盤主場面に・技術一覧は参照密度・「現在」に再び大きな余白と焦点）、g02 `/contact`（ADEQUATE + 明白な欠陥: 確認履歴で URL が行の左下に落ち GitHub 名/確認状態と縦に分離 → 同一行上端揃え）+ `/design-system`（STRONG、CLS 斜線面のリズム間延びは minor）、g03 `/links`（THIN 再発: 「開発」が全幅縦繰り返しで俯瞰不能 → 用途別の段組み/横見比べ）、g04 `/now`（THIN 再発: 冒頭が my-web-2026 完成画面=作品紹介に寄り「いま進めていること」が主役でない、名付け PJ の優先度と GitHub 観測の新しさをレイアウトから識別せよ）。
+- **K**: g01 `/commission`（THIN 再発: 開発/映像の代表成果物を列の主役に・6工程をひと続きの流れとして先に・見積もり情報は第3段階の参照欄）、g02 `/contact`（THIN 再発: 何を連絡できるか→どこへ→公開前確認が一目で追える構図、リンクすぐそばに連絡可能内容）、g03 `/links`（THIN 再発: 右索引と本文を下段まで一つの紙面に、開発/ゲーム境界の余白、リンク名と行き先の位置揃え）。
+- 証跡: design-round-25 archive・push（J `050e3ace` / K `ea8df769`）。audit-r25 全緑（baseline iframe のみ）。
+- round-26 修正 subagent 2件起動（J=about/contact-record/links/now、K=commission/contact/links）。
+- 傾向: 同一ページが観点を変えて繰り返し THIN に戻る（contact は J/K とも複数回）。要求は各回より具体化しており収束方向だが、ページ単位の構造再設計が各ラウンドで別角度から要求される状態。

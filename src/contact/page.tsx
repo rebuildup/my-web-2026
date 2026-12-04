@@ -206,6 +206,22 @@ const recordAnchorClassName = css({
 });
 
 /**
+ * The channel identity voice (Issue #1266 round-30, g02): ONE class
+ * shared by the route panel's channel name and the verification
+ * ledger's 窓口 cell, so "this route" and "its record" print the
+ * same name in the same voice — the panel→ledger link the review
+ * asked for is typographic, not just an anchor href.
+ */
+const channelNameClassName = css({
+	display: 'block',
+	fontFamily: 'sans',
+	fontSize: 'lg',
+	fontWeight: '700',
+	lineHeight: '1.4',
+	color: 'text.default',
+});
+
+/**
  * The host a channel URL opens on — the name the 「〜で開く」
  * affordance prints (Issue #1266 round-24, g02). `github.com`
  * reads as the service name `GitHub`; any other host prints
@@ -252,28 +268,9 @@ function ContactRoutePanel({ channels }: { channels: readonly PublicContactChann
 					minHeight: { base: '0', lg: '38rem' },
 				})}
 			>
-				<div>
-					<p className={ticketEyebrowClassName}>
-						Route — 連絡先 / open channels <Badge tone="accent">受付中 / open</Badge>
-					</p>
-					<p
-						lang="ja"
-						className={css({
-							margin: '0',
-							marginBlockStart: '2',
-							fontFamily: 'sans',
-							fontSize: 'lg',
-							fontWeight: '700',
-							lineHeight: '1.35',
-							color: 'text.default',
-						})}
-					>
-						ここから連絡できます
-					</p>
-					<p lang="en" className={css({ ...noteMonoSm, margin: '0', marginBlockStart: '1' })}>
-						Pick a channel — the record below verifies it
-					</p>
-				</div>
+				<p className={ticketEyebrowClassName}>
+					Route — 連絡先 / open channels <Badge tone="accent">受付中 / open</Badge>
+				</p>
 				{/* THE CENTER — the usable channel(s): the only
 				    pressable destinations on the board, centred in
 				    the panel's remaining height. */}
@@ -299,69 +296,82 @@ function ContactRoutePanel({ channels }: { channels: readonly PublicContactChann
 								className={css({
 									display: 'flex',
 									flexDirection: 'column',
-									alignItems: 'flex-start',
+									alignItems: 'stretch',
 									gap: '3',
 									paddingBlock: '6',
 								})}
 							>
-								{/* ONE unit — 相談できる内容 + 宛先 + 入口:
-								    WHAT can be asked here is the protagonist
-								    at display scale, the repository name is
-								    demoted to a single 宛先 line, and the
-								    filled 「〜で開く」 operation sits on its
-								    own whitespace beat — the only pressable
-								    target in the block. */}
-								<div>
-									<p className={css({ ...eyebrowMonoXs, margin: '0' })}>
-										相談できる内容 / You can ask about
-									</p>
-									<p
+								{/* ONE unit — identity → destination → purpose →
+								    entrance. The channel NAME prints in the same
+								    voice the verification ledger's 窓口 cell uses
+								    (`channelNameClassName`), so the eye can carry
+								    "this route" down to "its record"; the purpose
+								    statement sits DIRECTLY on the filled
+								    「〜で開く」 entrance as its label context, and
+								    the entrance itself is set at display size —
+								    the only pressable target on the board. */}
+								<div className={channelNameClassName}>
+									<span lang="ja">{channel.label}</span>
+									<span
+										lang="en"
 										className={css({
-											margin: '0',
-											marginBlockStart: '2',
-											fontFamily: 'sans',
-											fontSize: { base: 'xl', lg: '2xl' },
-											fontWeight: '800',
-											lineHeight: '1.25',
-											color: 'text.default',
+											color: 'text.muted',
+											fontSize: 'sm',
+											fontWeight: '600',
 										})}
 									>
-										<span lang="ja">{PURPOSE_LABEL_JA[channel.purpose]}</span>
-										<span
-											lang="en"
-											className={css({
-												color: 'text.muted',
-												fontSize: 'md',
-												fontWeight: '600',
-											})}
-										>
-											{' '}
-											· {PURPOSE_LABEL_EN[channel.purpose]}
-										</span>
-									</p>
-									<p
-										className={css({
-											...noteMonoSm,
-											margin: '0',
-											marginBlockStart: '2',
-										})}
-									>
-										宛先 / To — {channel.label} · {displayUrl}
-									</p>
+										{' '}
+										· {channel.labelEn}
+									</span>
 								</div>
-								{/* The entrance: a full whitespace beat of its
-								    own, then the filled operation — type size
-								    and air do the emphasising, not another
-								    label tier. */}
+								<p className={css({ ...noteMonoSm, margin: '0' })}>宛先 / To — {displayUrl}</p>
+								<p
+									className={css({
+										margin: '0',
+										marginBlockStart: '5',
+										fontFamily: 'sans',
+										fontSize: { base: 'xl', lg: '2xl' },
+										fontWeight: '800',
+										lineHeight: '1.3',
+										color: 'text.default',
+									})}
+								>
+									<span lang="ja">{PURPOSE_LABEL_JA[channel.purpose]}</span>
+									<span
+										lang="en"
+										className={css({
+											color: 'text.muted',
+											fontSize: { base: 'md', lg: 'xl' },
+											fontWeight: '600',
+										})}
+									>
+										{' '}
+										· {PURPOSE_LABEL_EN[channel.purpose]}
+									</span>
+								</p>
+								{/* The entrance: full measure, display-scale
+								    type on the inner span (the Button primitive
+								    owns the control chrome — padding, radius,
+								    fill — so only the label's type scale and the
+								    anchor's measure are set here). Attached to
+								    the purpose statement above with one tight
+								    beat — label context and pressable target
+								    read as a single object. */}
 								<Button
 									as="a"
 									href={channel.url}
 									target="_blank"
 									rel="noopener noreferrer"
 									variant="primary"
-									className={css({ marginBlockStart: '5' })}
+									className={css({ width: '100%', marginBlockStart: '3' })}
 								>
-									<span>
+									<span
+										className={css({
+											fontSize: { base: 'xl', sm: '2xl', lg: '3xl' },
+											fontWeight: '700',
+											letterSpacing: '0.02em',
+										})}
+									>
 										{openName} で開く
 										<span aria-hidden="true"> ↗</span>
 									</span>
@@ -388,16 +398,16 @@ function ContactRoutePanel({ channels }: { channels: readonly PublicContactChann
 					className={css({
 						display: 'flex',
 						flexDirection: 'column',
-						gap: '5',
-						paddingBlockStart: '6',
+						gap: '4',
+						paddingBlockStart: '5',
 						borderBlockStartWidth: '1px',
 						borderBlockStartStyle: 'solid',
 						borderBlockStartColor: 'border.subtle',
 					})}
 				>
-					<p className={cx(ticketEyebrowClassName, css({ margin: '0' }))}>
-						Reference — 条件と停止中 / terms & suspended
-					</p>
+					{/* Issue #1266 round-30 (g02) — the shelf eyebrow tier
+					    is gone: the hairline already says "reference", and
+					    every surviving line is supporting-size prose. */}
 					{/* Issue #1266 round-27 (g02) — the send decision's
 					    last two beats collapse into ONE muted footnote:
 					    attach and pre-send checks are channel-agnostic
@@ -407,15 +417,15 @@ function ContactRoutePanel({ channels }: { channels: readonly PublicContactChann
 					    the attach affordance belongs to the
 					    destination service, and this page never sends
 					    or attaches anything itself. */}
-					<div className={css({ paddingBlockStart: '5' })}>
-						<p className={cx(ticketEyebrowClassName, css({ marginBlockEnd: '3' }))}>
+					<div>
+						<p className={cx(ticketEyebrowClassName, css({ marginBlockEnd: '2' }))}>
 							送る前に / Before you send
 						</p>
 						<div
 							className={css({
 								display: 'flex',
 								flexDirection: 'column',
-								gap: '3',
+								gap: '2',
 							})}
 						>
 							<p
@@ -464,7 +474,7 @@ function ContactRoutePanel({ channels }: { channels: readonly PublicContactChann
 					    (open channel at display scale → suspended
 					    lane → verification record below) reads
 					    before any prose does. */}
-					<div className={css({ paddingBlockStart: '4' })}>
+					<div>
 						<p className={cx(ticketEyebrowClassName, css({ marginBlockEnd: '2' }))}>
 							Suspended — 受付停止
 						</p>
@@ -662,16 +672,12 @@ function ChannelRow({ channel }: { channel: PublicContactChannel }) {
 			    "GitHubリンクが行の下端に落ちる" defect. */}
 			<span id={`contact-channel-${channel.id}`} className={css({ srOnly: true })} />
 			<div className={css({ minWidth: '0', gridColumn: { base: '1 / -1', sm: 'auto' } })}>
-				<span
-					lang="ja"
-					className={css({
-						display: 'block',
-						fontFamily: 'sans',
-						fontSize: 'md',
-						fontWeight: '600',
-						color: 'text.default',
-					})}
-				>
+				{/* Issue #1266 round-30 (g02) — the 窓口 name prints in
+				    `channelNameClassName`, the SAME voice the route
+				    panel's channel identity uses, so "this route →
+				    its verification record" is one typographic path,
+				    not two documents that happen to share a word. */}
+				<span lang="ja" className={channelNameClassName}>
 					{channel.label}
 				</span>
 				<span lang="en" className={css({ ...noteMonoSm, display: 'block' })}>

@@ -462,3 +462,30 @@ portfolio-detail / stack、DEFECT: portfolio Selected works 08–10
   `/portfolio` の `data-variant` は feature/plate/series
   （dev では全 media が url を持つため specimen 経路は未発火 —
   url=null 環境での防御として実装）
+
+## 追記 — Design-quality review 最終状態（goal §12/§13、2026-12-04）
+
+owner 第2次差し戻し（§12.1）を受けた全公開 route の full-page
+デザイン完成度レビューは design-round-1〜8 を反復後、コード変更を
+伴わない現行状態の検証パス `design-round-verify` で
+**light g01–g05 全5シート PASS を確認・archive 済み**
+（`vision-review/design-round-verify/`、シート画像は同ディレクトリ
+`sheets/` に commit — owner が GitHub 上で直接閲覧可能）。
+各ラウンドの批評 markdown は `vision-review/design-round-N/` に
+archive 済み。
+
+- 収束までの主な構造変更: /commission の work-order JobTicket 6枚
+  構成 + pinned packet、/contact の tag 帯・連絡先主役化、/links の
+  material 別 board/grouping、/stack の RequestFlowMap/
+  DataFlowMap + 章別リード構成、/activity の最新6件初期表示 +
+  年/月グループ + ISO 日付 ja-JP 整形、/portfolio-detail の
+  decision↔frame 対位 + 証拠ブロック別クリップ、/about の
+  tape 重なり解消、/tools pomodoro サムネイル再撮影。
+- 機械検査は最終 head でグリーン維持: round-17 までの axe/geometry
+  audit JSON（axe は `tools-color-palette` iframe 内部 baseline のみ、
+  overflowX=0）。
+- コード最終 head: `4a6d16ea`（round-4 系 fix 以降コード変更なし、
+  以降は audit/docs のみ）+ 本シート commit。branch head は push 済み。
+- 初代 first-view sheet batch（欠陥チェック系、round-5 全 PASS）は
+  `vision-review/round-5/` に記録 — 表示欠陥の非存在の証明であり、
+  デザイン完成度の証明ではない（goal §12.1 の区別を維持）。

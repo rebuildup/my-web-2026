@@ -637,3 +637,11 @@ reduced-motion first-view を解消した。
 - 残る未実施: 動的ルート全 slug の個別目視、全 route の RM 動画、
   firstview 個別 PNG の GitHub commit（sheet に集約、manifest で
   再現可能）。比較資料・Issue #1266 コメントを更新済み。
+
+### 13.40 first-view sheet の追加 commit（2026-12-04 夜・続き）
+
+`captures-v2-all` の firstview PNG からも contact sheet を生成し、
+各案12枚（4 state × 3 group of 6 routes）を `captures/final-v2/` に
+追加 commit。最終 head: J `e768bbcd` / K `0a22eedf` / L `b85a75d7`
+（全て push 済み）。これで firstview/full × desktop/mobile ×
+light/dark の全状態が sheet 経由で GitHub 上から閲覧可能。

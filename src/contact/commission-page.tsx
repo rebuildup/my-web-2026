@@ -1,7 +1,7 @@
 import { css, cx } from '../../styled-system/css';
 import { Badge } from '../editorial/primitives/Badge';
 import { Cluster, Stack, listResetClassName } from '../editorial/primitives/Flow';
-import { Grid } from '../editorial/primitives/Grid';
+import { Grid, GridItem } from '../editorial/primitives/Grid';
 import { PageSection } from '../editorial/primitives/PageSection';
 import { Panel } from '../editorial/primitives/Panel';
 import { SectionHeading } from '../editorial/primitives/SectionHeading';
@@ -9,7 +9,6 @@ import { SkipLink } from '../editorial/primitives/SkipLink';
 import { StateMark } from '../editorial/primitives/StateMark';
 import { TextLink } from '../editorial/primitives/TextLink';
 import {
-	bodySansMdPlain,
 	bodySansMdReset,
 	eyebrowMonoXs,
 	focusRing,
@@ -29,8 +28,8 @@ import {
 } from './commission';
 
 /**
- * The hairline box the outlined callouts share (requirements note,
- * contact note, process steps): `Panel variant="plain"` owns the
+ * The hairline box the outlined callouts share (requirements
+ * checklist well, contact note): `Panel variant="plain"` owns the
  * surface decision, this owns only the border the plain variant does
  * not draw.
  */
@@ -80,18 +79,23 @@ export function CommissionPage() {
 				    one section down was the audit's dedupe finding. The
 				    `commission-status-heading` id stays on the panel's
 				    heading so the section anchor contract holds. */}
+				{/* Issue #1266 round-27 (g01) — the suspended intake is
+				    the page's STRONGEST claim, so the notice is no
+				    longer a hairline surface card: it is the ink
+				    plate itself (`variant="inverse"`, the same black
+				    the PRIVATE SCREENING band and the scene breaks
+				    carry), spanning the hero at display-adjacent
+				    size. A requester cannot mistake it for fine
+				    print — the pause IS the page. */}
 				<Panel
-					variant="surface"
-					padding="10"
+					variant="inverse"
+					padding="16"
 					radius="md"
 					data-testid="commission-status"
 					className={css({
 						margin: '0',
 						marginBlockStart: '8',
-						borderWidth: '1px',
-						borderColor: 'border.subtle',
-						borderStyle: 'solid',
-						maxWidth: '720px',
+						maxWidth: '56rem',
 					})}
 				>
 					<h2
@@ -110,7 +114,7 @@ export function CommissionPage() {
 					{/* The suspended scope, declared inside the notice it
 					    belongs to — the three domains the badges used to
 					    float above the panel as a separate block. */}
-					<Cluster gap="2" className={css({ marginBlockStart: '4' })}>
+					<Cluster gap="2" className={css({ marginBlockStart: '6' })}>
 						<Badge>Web 開発</Badge>
 						<Badge>アプリケーション開発</Badge>
 						<Badge>映像制作</Badge>
@@ -120,29 +124,30 @@ export function CommissionPage() {
 						className={css({
 							display: 'flex',
 							alignItems: 'center',
-							gap: '3',
+							gap: '4',
 							margin: '0',
-							marginBlockStart: '4',
+							marginBlockStart: '6',
 							fontFamily: 'sans',
-							fontSize: { base: 'lg', md: 'xl' },
-							fontWeight: '700',
-							lineHeight: '1.35',
+							fontSize: { base: 'xl', lg: '3xl' },
+							fontWeight: '800',
+							lineHeight: '1.3',
+							letterSpacing: '-0.01em',
 							color: 'text.default',
 						})}
 					>
-						<StateMark kind="degraded" size="sm" />
+						<StateMark kind="degraded" size="md" />
 						現在、制作依頼の受付は休止しています。
 					</p>
 					<p
 						lang="ja"
 						className={css({
 							margin: '0',
-							marginBlockStart: '4',
+							marginBlockStart: '6',
 							fontFamily: 'sans',
 							fontSize: 'md',
 							lineHeight: '1.7',
 							color: 'text.muted',
-							maxWidth: '640px',
+							maxWidth: '44rem',
 						})}
 					>
 						以下は依頼内容の案内です。受付を再開した場合は、このページと
@@ -215,6 +220,13 @@ function ServicesSection() {
 				eyebrow="01 — Services"
 				title="依頼できる内容"
 				titleEn="What can be requested"
+				/* Issue #1266 round-27 (g01) — the repertoire is the
+				   SUSPENDED scope's preview, not an open menu: the
+				   description says the exemplars are the samples a
+				   requester would bring to a post-reopening
+				   consultation, so the black pause notice above and
+				   the works below read as one argument. */
+				description="受付再開後に相談できる内容の見本です。実績画像と依頼できる範囲を対応させて掲載しています。"
 			/>
 			<Stack gap="10" className={css({ marginBlockStart: '10' })}>
 				{COMMISSION_SERVICE_GROUPS.map((group) => (
@@ -637,17 +649,23 @@ function ProcessSection() {
 				title="依頼の流れ"
 				titleEn="How a request flows"
 			/>
-			{/* Issue #1266 design-expansion round 2 (g01) — the request
-			    flow is a SEQUENCE, so it is drawn as one: numbered
-			    nodes on a continuous spine, each step's connector
-			    visibly feeding the next. The rail is decorative
-			    (`aria-hidden`); the `<ol>` keeps the real order. */}
+			{/* Issue #1266 round-27 (g01) — the request procedure is
+			    re-cut for GLANCEABLE ORDER: the round-26 layout boxed
+			    every step in an identical hairline card, so the
+			    sequence hid inside six matching tiles. Now each step
+			    is a ruled ledger row on the continuous spine — a
+			    display-scale numeral, the step title at heading
+			    weight, the description at body size — so 1 → 6 reads
+			    down the rail before any prose is parsed. The rows
+			    deliberately carry NO panel surface: the flow owns
+			    the spine grammar, and the boxed look is reserved for
+			    the preparation checklist in the next act. */}
 			<ol
 				className={cx(
 					listResetClassName,
 					css({
 						marginBlockStart: '8',
-						maxWidth: '720px',
+						maxWidth: '56rem',
 						display: 'flex',
 						flexDirection: 'column',
 					}),
@@ -656,7 +674,15 @@ function ProcessSection() {
 				{COMMISSION_STEPS.map((step, stepIndex) => {
 					const isLast = stepIndex === COMMISSION_STEPS.length - 1;
 					return (
-						<li key={step.step} className={css({ display: 'flex', gap: '4' })}>
+						<li
+							key={step.step}
+							className={css({
+								display: 'flex',
+								gap: '5',
+								paddingBlock: '5',
+								...(stepIndex > 0 ? { borderBlockStart: '1px solid {colors.border.subtle}' } : {}),
+							})}
+						>
 							<div
 								aria-hidden="true"
 								className={css({
@@ -668,14 +694,15 @@ function ProcessSection() {
 							>
 								<span
 									className={css({
-										width: '10',
-										height: '10',
+										width: '12',
+										height: '12',
 										display: 'inline-flex',
 										alignItems: 'center',
 										justifyContent: 'center',
 										fontFamily: 'mono',
-										fontSize: 'sm',
+										fontSize: 'lg',
 										fontWeight: '700',
+										lineHeight: '1',
 										color: 'text.default',
 										borderWidth: '1px',
 										borderStyle: 'solid',
@@ -699,20 +726,13 @@ function ProcessSection() {
 									/>
 								)}
 							</div>
-							<Panel
-								variant="plain"
-								padding="4"
-								radius="md"
-								className={cx(
-									hairlineBox,
-									css({ flex: '1', minWidth: '0', marginBlockEnd: isLast ? '0' : '4' }),
-								)}
-							>
+							<div className={css({ flex: '1', minWidth: '0', paddingBlock: '1' })}>
 								<div
 									className={css({
 										fontFamily: 'sans',
-										fontSize: 'md',
-										fontWeight: '600',
+										fontSize: { base: 'md', lg: 'lg' },
+										fontWeight: '700',
+										lineHeight: '1.4',
 										color: 'text.default',
 									})}
 								>
@@ -721,15 +741,16 @@ function ProcessSection() {
 								<p
 									className={css({
 										margin: '0',
-										marginBlockStart: '1',
+										marginBlockStart: '2',
 										fontFamily: 'sans',
-										fontSize: 'sm',
+										fontSize: 'md',
+										lineHeight: '1.7',
 										color: 'text.muted',
 									})}
 								>
 									{step.description}
 								</p>
-							</Panel>
+							</div>
 						</li>
 					);
 				})}
@@ -762,105 +783,162 @@ function AskSection() {
 				title="相談の前に"
 				titleEn="Prepare, then reach"
 			/>
-			<Grid columns={2} gap="6" className={css({ marginBlockStart: '8' })}>
-				<section
-					aria-labelledby="commission-requirements-heading"
-					className={cx(
-						hairlineBox,
-						css({
-							padding: '6',
-							borderRadius: 'md',
-							height: '100%',
-							backgroundColor: 'transparent',
-						}),
-					)}
-				>
-					<h3
-						id="commission-requirements-heading"
-						className={css({
-							margin: '0',
-							fontFamily: 'heading',
-							fontSize: 'lg',
-							fontWeight: '700',
-							color: 'text.default',
-						})}
+			{/* Issue #1266 round-27 (g01) — the two panels stop sharing
+			    one strength: 「見積もりに必要な情報」 is the section's
+			    protagonist, so it takes the wider tracks, the
+			    `bg.subtle` well and a numbered checklist whose rows
+			    scan as a list at a glance; 「受付再開後の連絡先」
+			    stays a quiet hairline note on the narrower tracks —
+			    same facts, differentiated by area, surface and
+			    density instead of two identical cards. */}
+			<Grid template="12" gap="6" className={css({ marginBlockStart: '8' })}>
+				<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>
+					<section
+						aria-labelledby="commission-requirements-heading"
+						className={cx(
+							hairlineBox,
+							css({
+								padding: '6',
+								borderRadius: 'md',
+								height: '100%',
+								backgroundColor: 'bg.subtle',
+							}),
+						)}
 					>
-						見積もりに必要な情報
-						<span lang="en" className={css({ color: 'text.muted', fontSize: 'md' })}>
-							{' '}
-							/ What an estimate needs
-						</span>
-					</h3>
-					<p lang="ja" className={css({ ...bodySansMdReset, marginBlockStart: '4' })}>
-						受付再開後、依頼時に以下を伺います:
-					</p>
-					<Stack as="ul" gap="2" className={cx(listResetClassName, css({ marginBlockStart: '4' }))}>
-						{COMMISSION_REQUIREMENTS.map((item) => (
-							<li key={item} className={css(bodySansMdPlain)}>
-								{item}
-							</li>
-						))}
-					</Stack>
-					<p
-						lang="ja"
-						className={css({
-							margin: '0',
-							marginBlockStart: '4',
-							fontFamily: 'sans',
-							fontSize: 'sm',
-							color: 'text.muted',
-						})}
+						<h3
+							id="commission-requirements-heading"
+							className={css({
+								margin: '0',
+								fontFamily: 'heading',
+								fontSize: 'lg',
+								fontWeight: '700',
+								color: 'text.default',
+							})}
+						>
+							見積もりに必要な情報
+							<span lang="en" className={css({ color: 'text.muted', fontSize: 'md' })}>
+								{' '}
+								/ What an estimate needs
+							</span>
+						</h3>
+						<p lang="ja" className={css({ ...bodySansMdReset, marginBlockStart: '4' })}>
+							受付再開後、依頼時に以下を伺います:
+						</p>
+						{/* The checklist reads as a LIST, not a paragraph
+						    stack: mono indices on hairline-separated rows,
+						    body-size text, one item per line. */}
+						<ol
+							className={cx(
+								listResetClassName,
+								css({
+									margin: '0',
+									marginBlockStart: '4',
+									display: 'flex',
+									flexDirection: 'column',
+								}),
+							)}
+						>
+							{COMMISSION_REQUIREMENTS.map((item, itemIndex) => (
+								<li
+									key={item}
+									className={css({
+										display: 'flex',
+										alignItems: 'baseline',
+										gap: '3',
+										paddingBlock: '3',
+										...(itemIndex > 0
+											? { borderBlockStart: '1px solid {colors.border.subtle}' }
+											: {}),
+									})}
+								>
+									<span
+										aria-hidden="true"
+										className={css({
+											fontFamily: 'mono',
+											fontSize: 'xs',
+											fontVariantNumeric: 'tabular-nums',
+											color: 'text.muted',
+											flexShrink: '0',
+										})}
+									>
+										{String(itemIndex + 1).padStart(2, '0')}
+									</span>
+									<span
+										className={css({
+											fontFamily: 'sans',
+											fontSize: 'md',
+											lineHeight: '1.8',
+											color: 'text.default',
+										})}
+									>
+										{item}
+									</span>
+								</li>
+							))}
+						</ol>
+						<p
+							lang="ja"
+							className={css({
+								margin: '0',
+								marginBlockStart: '4',
+								fontFamily: 'sans',
+								fontSize: 'sm',
+								color: 'text.muted',
+							})}
+						>
+							場合によっては、追加で音源やイラスト、曲名などを伺うことがあります。
+						</p>
+					</section>
+				</GridItem>
+				<GridItem span={{ base: 12, lg: 5 }} className={css({ minWidth: '0' })}>
+					<section
+						aria-labelledby="commission-contact-heading"
+						className={cx(
+							hairlineBox,
+							css({
+								padding: '6',
+								borderRadius: 'md',
+								height: '100%',
+								backgroundColor: 'transparent',
+							}),
+						)}
 					>
-						場合によっては、追加で音源やイラスト、曲名などを伺うことがあります。
-					</p>
-				</section>
-				<section
-					aria-labelledby="commission-contact-heading"
-					className={cx(
-						hairlineBox,
-						css({
-							padding: '6',
-							borderRadius: 'md',
-							height: '100%',
-							backgroundColor: 'transparent',
-						}),
-					)}
-				>
-					<h3
-						id="commission-contact-heading"
-						className={css({
-							margin: '0',
-							fontFamily: 'heading',
-							fontSize: 'lg',
-							fontWeight: '700',
-							color: 'text.default',
-						})}
-					>
-						受付再開後の連絡先
-						<span lang="en" className={css({ color: 'text.muted', fontSize: 'md' })}>
-							{' '}
-							/ Where to reach after reopening
-						</span>
-					</h3>
-					<p lang="ja" className={css({ ...bodySansMdReset, marginBlockStart: '4' })}>
-						連絡は
-						<TextLink href="/contact">/contact</TextLink>
-						に掲載している verified channel
-						経由で行います。このページにはメールアドレスを直接掲載していません。
-					</p>
-					<p
-						lang="ja"
-						className={css({
-							margin: '0',
-							marginBlockStart: '3',
-							fontFamily: 'sans',
-							fontSize: 'sm',
-							color: 'text.muted',
-						})}
-					>
-						通話などでのミーティングの対応は行っていません。料金は公開していません。受付再開後、依頼内容に応じて個別にお見積もりします。
-					</p>
-				</section>
+						<h3
+							id="commission-contact-heading"
+							className={css({
+								margin: '0',
+								fontFamily: 'heading',
+								fontSize: 'lg',
+								fontWeight: '700',
+								color: 'text.default',
+							})}
+						>
+							受付再開後の連絡先
+							<span lang="en" className={css({ color: 'text.muted', fontSize: 'md' })}>
+								{' '}
+								/ Where to reach after reopening
+							</span>
+						</h3>
+						<p lang="ja" className={css({ ...bodySansMdReset, marginBlockStart: '4' })}>
+							連絡は
+							<TextLink href="/contact">/contact</TextLink>
+							に掲載している verified channel
+							経由で行います。このページにはメールアドレスを直接掲載していません。
+						</p>
+						<p
+							lang="ja"
+							className={css({
+								margin: '0',
+								marginBlockStart: '3',
+								fontFamily: 'sans',
+								fontSize: 'sm',
+								color: 'text.muted',
+							})}
+						>
+							通話などでのミーティングの対応は行っていません。料金は公開していません。受付再開後、依頼内容に応じて個別にお見積もりします。
+						</p>
+					</section>
+				</GridItem>
 			</Grid>
 		</PageSection>
 	);

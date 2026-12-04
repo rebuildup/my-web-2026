@@ -2,7 +2,6 @@ import { css } from '../../../styled-system/css';
 import type { ActivityPageModel } from '../../activity/contract';
 import { Button } from '../../editorial/primitives/Button';
 import { Container } from '../../editorial/primitives/Container';
-import { Grid, GridItem } from '../../editorial/primitives/Grid';
 import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
 import { PageSection } from '../../editorial/primitives/PageSection';
 import { SectionHeading } from '../../editorial/primitives/SectionHeading';
@@ -23,20 +22,20 @@ import { ActivityTimelineView } from './Timeline';
  * `src/activity` adapters. This component renders exactly what the
  * server assembled and never re-derives a fact.
  *
- * Layout (Issue #1340; re-cut Issue #1266 round-18, g01): skip
- * link → hero → archive (the full chronology, folded) → closing
- * band. The hero IS the edited layer: a narrow title rail beside
- * the highlight band, so the page opens with what the record
- * proves — the observation window, the measured contributions,
- * the selected works' covers and the newest releases — instead of
- * the shared PageHero text block. Round 18 gives the band nine of
- * the twelve tracks (the rail keeps three): the lead work's cover
- * now runs at band measure instead of sharing it with the summary
- * panel, so ONE representative screen is unambiguously the first
- * thing the eye lands on and the aggregate counts read as the
- * aside they are. The wave-2 "01 — Highlights" section heading
- * moved into the hero (its copy is unchanged); the archive
- * renumbers to 01.
+ * Layout (Issue #1340; re-cut Issue #1266 round-18, g01; intro
+ * re-seat round-27, g01): skip link → hero → archive (the full
+ * chronology, folded) → closing band. The hero IS the edited
+ * layer: a short intro block that reads AT heading width (eyebrow,
+ * title, two-sentence lede, cue) above the highlight band, so the
+ * page opens with what the record proves — the observation window,
+ * the measured contributions, the selected works' covers and the
+ * newest releases — instead of the shared PageHero text block.
+ * Round 27 removes the last rail: the band now runs at the full
+ * container measure, the lead work's cover is unambiguously the
+ * first thing the eye lands on, and the aggregate counts read as
+ * the supporting row they are. The wave-2 "01 — Highlights"
+ * section heading lives with the band (its copy is unchanged); the
+ * archive renumbers to 01.
  *
  * Issue #1319 changes — the page stops being a raw timeline dump:
  *   - the EDITED layer leads: the observation window, the measured
@@ -72,62 +71,72 @@ export function ActivityPage({ model }: { model: ActivityPageModel }) {
 				className={css({ paddingBlockEnd: { base: '10', lg: '16' } })}
 			>
 				<Container>
-					<Grid template="12" gap="6" columnGap={{ base: '4', lg: '6' }}>
-						{/* Issue #1266 round-18 (g01) — the rail thins to
-						    three tracks and the highlight band takes nine:
-						    the page name stays a margin note while the
-						    representative work's screen gets the measure. */}
-						<GridItem span={{ base: 12, lg: 3 }} className={css({ minWidth: '0' })}>
-							{/* The rail eyebrow reuses the shared mono base
-							    (`noteMonoSm`) plus the hero rail's margin and
-							    tracking — `PageHero`'s computed style without
-							    re-declaring its literal (C-7). */}
-							<p
-								className={css({
-									...noteMonoSm,
-									margin: '0',
-									letterSpacing: '0.04em',
-								})}
-							>
-								my-web-2026 · /activity
-							</p>
-							<h1
-								id="activity-hero-title"
-								className={css(pageTitleFlush, { marginBlockStart: '4' })}
-							>
-								活動の記録 / Activity
-							</h1>
-							<p className={css(ledeSansLg, { marginBlockStart: '6', textWrap: 'pretty' })}>
-								GitHub のリリースと Portfolio
-								の公開作品を一つの記録に編集したページです。冒頭のハイライトが観測窓の計測値・選定作品・直近のリリースを示し、その下のアーカイブが全記録を日付順に保管します。各項目はソースが記録した日付だけを表示し、日付が分からない項目に日付を補いません。
-							</p>
-							{/* Issue #1266 design expansion — the log's cue
-							    marker: tonight's programme, reel one. */}
-							<CueTag
-								index={1}
-								label="Screening log"
-								timecodeSeed={42}
-								className={css({ marginBlockStart: '8' })}
-							/>
-						</GridItem>
-						<GridItem span={{ base: 12, lg: 9 }} className={css({ minWidth: '0' })}>
-							<SectionHeading
-								id="activity-highlights-heading"
-								eyebrow="Highlights"
-								title="この活動が示すこと"
-								titleEn="The edited record"
-								description="生の時系列を読む前に、この記録が実際に観測・計測したことだけを編集して置きます。数値は GitHub の観測スナップショット、作品は Portfolio の editorial selection、リリースは記録済みのイベントです。"
-								variant="default"
-							/>
-							{/* The edited record is the reel itself: the
-							    highlight band runs through sprocket rails
-							    like a strip of film (Issue #1266 design
-							    expansion). */}
-							<PerforationRails className={css({ marginBlockStart: '10' })}>
-								<ActivityHighlightsView highlights={model.highlights} />
-							</PerforationRails>
-						</GridItem>
-					</Grid>
+					{/* Issue #1266 round-27 (g01) — the intro reads AT
+					    heading width, not down a thin rail beside the
+					    band: one short block carries eyebrow → title →
+					    lede → cue, so the first fix of the eye is the
+					    page's name and then, unopposed, the highlight
+					    band below — the representative work is the
+					    opening's protagonist at full container measure
+					    (twelve tracks, not the old nine beside a
+					    three-track rail). The aggregate counts and the
+					    contribution ledger receive it from below inside
+					    `ActivityHighlightsView`; the selection hands
+					    off to the archive through the cue order
+					    (Screening log → Showtimes ledger). */}
+					<div className={css({ maxWidth: '44rem', minWidth: '0' })}>
+						{/* The rail eyebrow reuses the shared mono base
+						    (`noteMonoSm`) plus the hero rail's margin and
+						    tracking — `PageHero`'s computed style without
+						    re-declaring its literal (C-7). */}
+						<p
+							className={css({
+								...noteMonoSm,
+								margin: '0',
+								letterSpacing: '0.04em',
+							})}
+						>
+							my-web-2026 · /activity
+						</p>
+						<h1 id="activity-hero-title" className={css(pageTitleFlush, { marginBlockStart: '4' })}>
+							活動の記録 / Activity
+						</h1>
+						<p
+							className={css(ledeSansLg, {
+								marginBlockStart: '6',
+								textWrap: 'pretty',
+								maxWidth: '36rem',
+							})}
+						>
+							GitHub のリリースと Portfolio
+							の公開作品を編集した活動記録です。冒頭の代表作と計測値、その下のアーカイブが全記録を日付順に保管します。
+						</p>
+						{/* Issue #1266 design expansion — the log's cue
+						    marker: tonight's programme, reel one. */}
+						<CueTag
+							index={1}
+							label="Screening log"
+							timecodeSeed={42}
+							className={css({ marginBlockStart: '8' })}
+						/>
+					</div>
+					<div className={css({ marginBlockStart: '12', minWidth: '0' })}>
+						<SectionHeading
+							id="activity-highlights-heading"
+							eyebrow="Highlights"
+							title="この活動が示すこと"
+							titleEn="The edited record"
+							description="生の時系列を読む前に、この記録が実際に観測・計測したことだけを編集して置きます。数値は GitHub の観測スナップショット、作品は Portfolio の editorial selection、リリースは記録済みのイベントです。"
+							variant="default"
+						/>
+						{/* The edited record is the reel itself: the
+						    highlight band runs through sprocket rails
+						    like a strip of film (Issue #1266 design
+						    expansion). */}
+						<PerforationRails className={css({ marginBlockStart: '10' })}>
+							<ActivityHighlightsView highlights={model.highlights} />
+						</PerforationRails>
+					</div>
 				</Container>
 			</PageSection>
 			<main id="main">

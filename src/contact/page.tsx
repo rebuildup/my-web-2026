@@ -221,21 +221,18 @@ function channelHost(url: string): string {
 }
 
 function ContactRoutePanel({ channels }: { channels: readonly PublicContactChannel[] }) {
-	/* Issue #1266 round-25 (g02) — the black board is ONE send-
-	   decision unit, not a channel card: the numbered beats walk
-	   the reader through the whole order — 01 judge what you can
-	   ask (the purpose, at display scale) → 02 open the window
-	   (the repository name demoted to the 宛先 / Addressee line,
-	   the filled 「〜で開く」 operation as the protagonist link)
-	   → 03 添付 / Attach → 04 送信前チェック / Before you send —
-	   so 「どこへ進めばよいか」 is answered by the board's own
-	   structure. The verification record stays demoted: quiet
-	   per-channel anchors inside each block plus the foot link,
-	   and the full ledger lives in the reference band below.
-	   Round-24 had already made purpose + open-action the two
-	   protagonists; round-25 completes the sequence the reviewer
-	   asked for (attach + pre-send checks were missing, so the
-	   board still read as stacked fine print). */
+	/* Issue #1266 round-27 (g02) — the board's top is ONE unit per
+	   channel, not a stack of numbered fine-print tiers: the
+	   eyebrow names the job (相談できる内容), the purpose reads at
+	   display scale, the addressee prints as one quiet mono line,
+	   and the filled 「〜で開く」 entrance gets its own whitespace
+	   beat so the pressable target is what the eye lands on. The
+	   round-25 "01 用件 → 02 宛先 → 03 添付 → 04 送信前チェック"
+	   numbering is retired — it organised the prose but buried the
+	   action; the attach / pre-send notes collapse into ONE muted
+	   footnote block below the channels. The verification record
+	   stays demoted: quiet per-channel anchors plus the foot link,
+	   and the full ledger lives in the reference band below. */
 	return (
 		<Panel variant="inverse" padding="10" radius="md" data-testid="contact-route-panel">
 			<Stack gap="6">
@@ -275,17 +272,21 @@ function ContactRoutePanel({ channels }: { channels: readonly PublicContactChann
 								className={css({
 									display: 'flex',
 									flexDirection: 'column',
-									gap: '4',
-									paddingBlock: '5',
+									alignItems: 'flex-start',
+									gap: '3',
+									paddingBlock: '6',
 								})}
 							>
-								{/* 01 — 相談内容を判断する: WHAT can be asked
-								    here is the protagonist, set at display
-								    scale (the round-24 ask), not a fine-print
-								    footnote under a repository name. */}
+								{/* ONE unit — 相談できる内容 + 宛先 + 入口:
+								    WHAT can be asked here is the protagonist
+								    at display scale, the repository name is
+								    demoted to a single 宛先 line, and the
+								    filled 「〜で開く」 operation sits on its
+								    own whitespace beat — the only pressable
+								    target in the block. */}
 								<div>
 									<p className={css({ ...eyebrowMonoXs, margin: '0' })}>
-										01 · 相談できる内容 / You can ask about
+										相談できる内容 / You can ask about
 									</p>
 									<p
 										className={css({
@@ -311,14 +312,6 @@ function ContactRoutePanel({ channels }: { channels: readonly PublicContactChann
 											· {PURPOSE_LABEL_EN[channel.purpose]}
 										</span>
 									</p>
-								</div>
-								{/* 02 — 窓口を開く: the repository name is the
-								    ADDRESSEE (宛先), printed small in mono;
-								    the action itself is the filled 「〜で
-								    開く」 operation — the panel's protagonist
-								    link, not the channel's own name. */}
-								<div>
-									<p className={css({ ...eyebrowMonoXs, margin: '0' })}>02 · 宛先 / Addressee</p>
 									<p
 										className={css({
 											...noteMonoSm,
@@ -326,44 +319,44 @@ function ContactRoutePanel({ channels }: { channels: readonly PublicContactChann
 											marginBlockStart: '2',
 										})}
 									>
-										{channel.label} · {displayUrl}
+										宛先 / To — {channel.label} · {displayUrl}
 									</p>
-									<Button
-										as="a"
-										href={channel.url}
-										target="_blank"
-										rel="noopener noreferrer"
-										variant="primary"
-										className={css({ marginBlockStart: '3', alignSelf: 'flex-start' })}
-									>
-										<span>
-											{openName} で開く
-											<span aria-hidden="true"> ↗</span>
-										</span>
-									</Button>
 								</div>
-								{/* Issue #1266 round-25 (g02) — the record
-								    hand-off is DEMOTED inside the send
-								    sequence: no zone number, same quiet
-								    mono anchor, so the numbered beats
-								    (01 用件 → 02 宛先 → 03 添付 →
-								    04 送信前チェック) own the decision
-								    and the verification record reads as
-								    the reference it is. */}
+								{/* The entrance: a full whitespace beat of its
+								    own, then the filled operation — type size
+								    and air do the emphasising, not another
+								    label tier. */}
+								<Button
+									as="a"
+									href={channel.url}
+									target="_blank"
+									rel="noopener noreferrer"
+									variant="primary"
+									className={css({ marginBlockStart: '5' })}
+								>
+									<span>
+										{openName} で開く
+										<span aria-hidden="true"> ↗</span>
+									</span>
+								</Button>
+								{/* The record hand-off stays DEMOTED: no zone
+								    number, same quiet mono anchor, so the
+								    verification record reads as the reference
+								    it is. */}
 								<a href={`#contact-channel-${channel.id}`} className={recordAnchorClassName}>
 									確認記録 / record — {channel.label} ↓
 								</a>
 							</div>
 						);
 					})}
-					{/* Issue #1266 round-25 (g02) — the send decision's
-					    last two beats, shared by every channel so the
-					    board reads as ONE sequence (用件 → 宛先 →
-					    添付 → 送信前チェック) instead of a stack of
-					    per-channel fine print. The copy stays
-					    channel-agnostic on purpose: the attach
-					    affordance belongs to the destination service,
-					    not to this page, and this page never sends
+					{/* Issue #1266 round-27 (g02) — the send decision's
+					    last two beats collapse into ONE muted footnote:
+					    attach and pre-send checks are channel-agnostic
+					    guidance, not per-channel steps, so they no
+					    longer earn two labelled tiers of fine print
+					    under every entrance. The copy stays honest:
+					    the attach affordance belongs to the
+					    destination service, and this page never sends
 					    or attaches anything itself. */}
 					<div className={css({ paddingBlockStart: '5' })}>
 						<p className={cx(ticketEyebrowClassName, css({ marginBlockEnd: '3' }))}>
@@ -371,44 +364,40 @@ function ContactRoutePanel({ channels }: { channels: readonly PublicContactChann
 						</p>
 						<div
 							className={css({
-								display: 'grid',
-								gridTemplateColumns: { base: '1fr', sm: '1fr 1fr' },
-								gap: '5',
+								display: 'flex',
+								flexDirection: 'column',
+								gap: '3',
 							})}
 						>
-							<div>
-								<p className={css({ ...eyebrowMonoXs, margin: '0' })}>03 · 添付 / Attach</p>
-								<p
-									className={css({
-										margin: '0',
-										marginBlockStart: '2',
-										fontFamily: 'sans',
-										fontSize: 'sm',
-										lineHeight: '1.7',
-										color: 'text.default',
-									})}
-								>
-									画像やファイルの添付は、開いた先のサービスが用意する方法で行います。このページからは送信も添付も行いません。
-								</p>
-							</div>
-							<div>
-								<p className={css({ ...eyebrowMonoXs, margin: '0' })}>
-									04 · 送信前チェック / Before you send
-								</p>
-								<p
-									className={css({
-										margin: '0',
-										marginBlockStart: '2',
-										fontFamily: 'sans',
-										fontSize: 'sm',
-										lineHeight: '1.7',
-										color: 'text.default',
-									})}
-								>
-									用件が channel
-									の用途に合っているか、個人情報や未公開の情報を含めていないかを確認してから開いてください。
-								</p>
-							</div>
+							<p
+								className={css({
+									margin: '0',
+									fontFamily: 'sans',
+									fontSize: 'sm',
+									lineHeight: '1.7',
+									color: 'text.muted',
+								})}
+							>
+								<span className={css({ fontWeight: '600', color: 'text.default' })}>
+									添付 / Attach —{' '}
+								</span>
+								画像やファイルの添付は、開いた先のサービスが用意する方法で行います。このページからは送信も添付も行いません。
+							</p>
+							<p
+								className={css({
+									margin: '0',
+									fontFamily: 'sans',
+									fontSize: 'sm',
+									lineHeight: '1.7',
+									color: 'text.muted',
+								})}
+							>
+								<span className={css({ fontWeight: '600', color: 'text.default' })}>
+									送信前チェック / Before you send —{' '}
+								</span>
+								用件が channel
+								の用途に合っているか、個人情報や未公開の情報を含めていないかを確認してから開いてください。
+							</p>
 						</div>
 					</div>
 					{/* The neighbouring route, marked SUSPENDED so it
@@ -638,8 +627,22 @@ function ChannelRow({ channel }: { channel: PublicContactChannel }) {
 					<span lang="en"> · {PURPOSE_LABEL_EN[channel.purpose]}</span>
 				</span>
 			</div>
+			{/* Issue #1266 round-27 (g02) — the RESULT column now
+			    carries the row's second read at BODY size and semibold
+			    ink, so 対応状況 lands before the basis URL is parsed;
+			    the basis keeps its mono link voice underneath. */}
 			<div className={css({ minWidth: '0' })}>
-				<span className={css(noteMonoSm)}>{label}</span>
+				<span
+					className={css({
+						fontFamily: 'sans',
+						fontSize: 'md',
+						fontWeight: '600',
+						lineHeight: '1.5',
+						color: 'text.default',
+					})}
+				>
+					{label}
+				</span>
 			</div>
 			<div className={css({ minWidth: '0' })}>
 				<a

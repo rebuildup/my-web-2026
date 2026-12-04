@@ -145,6 +145,25 @@ export interface ContactPageProps {
  * the 掲載記録 section stay below, readable only after the send
  * decision is made).
  *
+ * Round-26 review (Issue #1266, g02 — seventeenth round): the
+ * slip's opening zone is reordered to the decision's own
+ * sequence — 用件を照合 (the three acceptable request types,
+ * FIRST column) beside 宛先 (the channel rows with the GitHub
+ * link, immediately adjacent) — and 送る前の確認 mounts as ONE
+ * grouped `note.stock` caution band.
+ *
+ * Round-27 review (Issue #1266, g02 — eighteenth round): inside
+ * that frame the fields still read as fine print, and the single
+ * loudest object was the GitHub URL wrapped across three lines —
+ * an address, not an action, so 「どの用件でどこへ進めるか」 had
+ * to be assembled from prose. The route row now leads with the
+ * ACTION: the link prints a short verb phrase
+ * (`{channel.label}で相談する`) at action scale, and the raw URL
+ * drops to a quiet mono sub-line beneath it. 用件 and 宛先 stay
+ * adjacent as one composed answer; 書き添えるもの /
+ * 送る前の確認 / 掲載記録 all remain below the route as
+ * subordinate reference material.
+ *
  * Layout (round-14 review, Issue #1266 — gaze order contact →
  * checks → attach → record; round-15 — contact → attach → send
  * → record; round-17 — ONE slip: 宛先 → 書き添え → 確認 → record;
@@ -347,6 +366,11 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
  * beside it in the same sightline — and 書き添えるもの /
  * 送る前の確認 stay subordinate ruled fields below.
  *
+ * Round-27 review (Issue #1266, g02 — eighteenth round): the
+ * protagonist is no longer the URL but the ACTION — each channel
+ * row's link prints `{label}で相談する` and the address drops to
+ * a mono sub-line, so 用件 → 宛先 → 行動 reads in one sightline.
+ *
  * `data-testid="contact-channels"` and the per-row
  * `data-channel-id` / `contact-channel-link` hooks stay on the
  * 宛先 field's list — the e2e contract reads the slip's first
@@ -440,32 +464,15 @@ function ContactSlip({ channels }: { channels: readonly PublicContactChannel[] }
 				    which now mounts as ONE grouped caution band so
 				    「公開前に何を確認するか」 is a single object,
 				    not more same-density prose. */}
+				{/* Round-27 review (Issue #1266, g02 — eighteenth
+				    round): the zone's own display heading is gone —
+				    the 用件 / 宛先 column labels already name the two
+				    fields, and one more heading-size line inside the
+				    slip was part of the fine-print stack the review
+				    flagged. The pair now opens directly on its two
+				    headed columns. */}
 				<div className={css({ marginBlockStart: '6' })}>
-					<h2
-						className={css({
-							margin: '0',
-							fontFamily: 'heading',
-							fontSize: { base: 'lg', md: 'xl' },
-							fontWeight: '700',
-							lineHeight: '1.4',
-							color: 'text.default',
-							display: 'flex',
-							alignItems: 'baseline',
-							gap: '2',
-							flexWrap: 'wrap',
-						})}
-					>
-						{/* Reuses the empty state's own route label
-						    verbatim — the zone heading is existing
-						    public copy promoted to heading weight,
-						    not new text. */}
-						<span>連絡先 — CONTACT ROUTE / どこへ連絡するか</span>
-					</h2>
-					<Grid
-						template="12"
-						gap={{ base: '6', lg: '10' }}
-						className={css({ marginBlockStart: '4' })}
-					>
+					<Grid template="12" gap={{ base: '6', lg: '10' }}>
 						{/* 受付範囲 leads the zone — 「何を連絡できる
 						    か」 is the first question the slip answers,
 						    directly beside the route it would be sent
@@ -497,12 +504,13 @@ function ContactSlip({ channels }: { channels: readonly PublicContactChannel[] }
 								))}
 							</ul>
 						</GridItem>
-						{/* 宛先 — 「どこへ行くか」 — sits IMMEDIATELY
-						    beside the 用件 column: the GitHub link at
-						    route scale is the slip's one primary
-						    action, and its own mono label names the
-						    column so the two headed fields read as
-						    one composed answer. */}
+						{/* 宛先 — 「どこへ行くか・何をするか」 — sits
+						    IMMEDIATELY beside the 用件 column: the
+						    action link (`{label}で相談する`, URL
+						    demoted to a mono sub-line) is the slip's
+						    one primary action, and its own mono label
+						    names the column so the two headed fields
+						    read as one composed answer. */}
 						<GridItem span={{ base: 12, lg: 7 }}>
 							<p
 								className={css({
@@ -809,12 +817,13 @@ function ContactScene({ index, text }: { index: string; text: ReactNode }) {
 }
 
 /**
- * One route row (round-14 review, Issue #1266): the framed
- * 「連絡票」 sheet is gone — the list is now an open ruled column
- * on the paper. Each row answers 「どこへ」(the link, at route
- * scale on the primary row) then 「何について・どのくらい確か
- * か」(purpose + verification state) on ONE meta line, so no
- * boxed field label sits between the eye and the link.
+ * One route row (round-14 review, Issue #1266; re-anchored in
+ * round-27): the framed 「連絡票」 sheet is gone — the list is an
+ * open ruled column on the paper. Each row answers 「どこへ・何を
+ * するか」(the ACTION link — `{label}で相談する`, with the raw
+ * URL demoted to a mono sub-line) then 「何について・どのくらい
+ * 確かか」(purpose + verification state) on ONE meta line, so no
+ * boxed field label sits between the eye and the action.
  *
  * `data-testid="contact-channels"` and the per-row
  * `data-channel-id` / `contact-channel-link` hooks live on this
@@ -875,10 +884,16 @@ function SlipRow({ channel, primary }: { channel: PublicContactChannel; primary:
 					</StampMark>
 				</span>
 			</div>
-			{/* The link IS the row's operation — it prints at route
-			    scale on the primary row so 「どこへ連絡するか」 is
-			    answered by the largest element in the field, before
-			    any meta text is read. */}
+			{/* Round-27 review (Issue #1266, g02 — eighteenth round):
+			    the link IS the row's operation, and it now prints as
+			    the ACTION — a short verb phrase
+			    (`{channel.label}で相談する`) — not the raw address.
+			    The URL used to be the slip's largest object and
+			    wrapped across three lines, so the reader had to
+			    assemble 「どの用件でどこへ」 from prose; now the
+			    action phrase is what the eye lands on, and the
+			    address drops to a quiet mono sub-line underneath
+			    as the information that supports the decision. */}
 			<p className={css({ margin: '0', marginBlockStart: '3' })}>
 				<a
 					href={channel.url}
@@ -886,21 +901,11 @@ function SlipRow({ channel, primary }: { channel: PublicContactChannel; primary:
 					target="_blank"
 					data-testid="contact-channel-link"
 					className={css({
-						display: 'inline-flex',
-						alignItems: 'baseline',
-						gap: '2',
-						// `nowrap` keeps the ↗ on the URL's line while the
-						// <wbr>-broken URL text inside still wraps when
-						// it must (Issue #300).
-						flexWrap: primary ? 'nowrap' : 'wrap',
 						fontFamily: 'sans',
-						// Round-18 review (Issue #1266, g02 — ninth
-						// round): the route IS the page's protagonist —
-						// the primary link takes the `3xl` step so
-						// 「どこへ連絡するか」 is the first and
-						// largest thing fixated, ahead of every
-						// checklist and record below it.
-						fontSize: primary ? { base: '2xl', md: '3xl' } : 'md',
+						// Action scale — one step below the old
+						// route-scale URL, because the phrase is
+						// short and must not wrap into a block.
+						fontSize: primary ? { base: 'lg', md: 'xl' } : 'md',
 						fontWeight: primary ? '700' : '600',
 						lineHeight: '1.35',
 						color: 'text.accent',
@@ -911,11 +916,29 @@ function SlipRow({ channel, primary }: { channel: PublicContactChannel; primary:
 						_focusVisible: focusRing,
 					})}
 				>
-					<span className={css({ minWidth: '0' })}>
-						<BrokenUrl url={channel.url} />
+					{channel.label}で相談する
+					<span aria-hidden="true" className={css({ marginInlineStart: '2' })}>
+						↗
 					</span>
-					<span aria-hidden="true">↗</span>
 				</a>
+			</p>
+			{/* The address itself — supporting information, one
+			    step quieter than the action: mono, xs, muted,
+			    `<wbr>`-broken so it can never force horizontal
+			    scroll (Issue #300 grammar kept). */}
+			<p
+				className={css({
+					margin: '0',
+					marginBlockStart: '2',
+					fontFamily: 'mono',
+					fontSize: 'xs',
+					lineHeight: '1.6',
+					letterSpacing: '0.02em',
+					color: 'text.muted',
+					overflowWrap: 'anywhere',
+				})}
+			>
+				<BrokenUrl url={channel.url} />
 			</p>
 			{/* Round-22 review (Issue #1266, g02 — thirteenth round):
 			    on the primary row the 用途 is promoted OUT of the mono

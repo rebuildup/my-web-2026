@@ -340,6 +340,13 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
  * structure carries the relation between destination, conditions
  * and checks, so no paragraph has to restate it.
  *
+ * Round-25 review (Issue #1266, g02 — sixteenth round): the four
+ * ruled fields still read as one ledger. The opening zone is now
+ * a headed two-column composition — the GitHub link stays the
+ * protagonist while the 受付範囲 (the three acceptable 用件) sits
+ * beside it in the same sightline — and 書き添えるもの /
+ * 送る前の確認 stay subordinate ruled fields below.
+ *
  * `data-testid="contact-channels"` and the per-row
  * `data-channel-id` / `contact-channel-link` hooks stay on the
  * 宛先 field's list — the e2e contract reads the slip's first
@@ -422,39 +429,97 @@ function ContactSlip({ channels }: { channels: readonly PublicContactChannel[] }
 				    (the attach notes keyed by the same ordinals)
 				    → ④ 送る前の確認. The pre-send cautions and the
 				    掲載記録 section stay below the decision. */}
-				<SlipField first label="宛先 — ADDRESSEE / GitHub へ送る">
-					<ul
-						data-testid="contact-channels"
-						className={cx(
-							listResetClassName,
-							css({
-								margin: '0',
-								display: 'flex',
-								flexDirection: 'column',
-							}),
-						)}
-					>
-						{channels.map((ch, index) => (
-							<SlipRow key={ch.id} channel={ch} primary={index === 0} />
-						))}
-					</ul>
-				</SlipField>
-				<SlipField label="用件 — PURPOSE / どんな用件を送れるか">
-					<ul
+				{/* Round-25 review (Issue #1266, g02 — sixteenth round):
+				    four identical ruled fields still made 公開範囲・
+				    受付相談・送信前の注意 read as one ledger — the
+				    reader had to assemble 「どこから連絡するか」
+				    「自分の用件を送ってよいか」「送る前に何を確認
+				    するか」 from same-density prose. The slip's
+				    opening is now weighted by WHITESPACE and
+				    HEADING STRENGTH instead of more rules: ① 宛先と
+				    受付範囲 is the protagonist zone — a real heading
+				    over a two-column split that puts the GitHub
+				    link beside the request types it accepts — ②
+				    書き添えるもの stays a quiet ruled field — ③
+				    送る前の確認 keeps its own landmark as the
+				    subordinate fine print, and the 掲載記録 band
+				    stays below on its own ground. */}
+				<div className={css({ marginBlockStart: '6' })}>
+					<h2
 						className={css({
 							margin: '0',
-							padding: '0',
-							listStyle: 'none',
+							fontFamily: 'heading',
+							fontSize: { base: 'lg', md: 'xl' },
+							fontWeight: '700',
+							lineHeight: '1.4',
+							color: 'text.default',
 							display: 'flex',
-							flexDirection: 'column',
+							alignItems: 'baseline',
 							gap: '2',
+							flexWrap: 'wrap',
 						})}
 					>
-						{SLIP_PURPOSES.map((purpose) => (
-							<PurposeTag key={purpose.index} index={purpose.index} title={purpose.title} />
-						))}
-					</ul>
-				</SlipField>
+						{/* Reuses the empty state's own route label
+						    verbatim — the zone heading is existing
+						    public copy promoted to heading weight,
+						    not new text. */}
+						<span>連絡先 — CONTACT ROUTE / どこへ連絡するか</span>
+					</h2>
+					<Grid
+						template="12"
+						gap={{ base: '6', lg: '10' }}
+						className={css({ marginBlockStart: '4' })}
+					>
+						<GridItem span={{ base: 12, lg: 7 }}>
+							<ul
+								data-testid="contact-channels"
+								className={cx(
+									listResetClassName,
+									css({
+										margin: '0',
+										display: 'flex',
+										flexDirection: 'column',
+									}),
+								)}
+							>
+								{channels.map((ch, index) => (
+									<SlipRow key={ch.id} channel={ch} primary={index === 0} />
+								))}
+							</ul>
+						</GridItem>
+						{/* 受付範囲 sits BESIDE the route, not a field
+						    below it — 「自分の用件を送ってよいか」 is
+						    answered in the same sightline as the
+						    GitHub link it would be sent to. */}
+						<GridItem span={{ base: 12, lg: 5 }}>
+							<p
+								className={css({
+									...noteMonoSm,
+									margin: '0',
+									letterSpacing: '0.08em',
+									textTransform: 'uppercase',
+								})}
+							>
+								用件 — PURPOSE / どんな用件を送れるか
+							</p>
+							<ul
+								className={css({
+									margin: '0',
+									marginBlockStart: '3',
+									padding: '0',
+									listStyle: 'none',
+									display: 'flex',
+									flexDirection: 'column',
+									gap: '2',
+								})}
+							>
+								{SLIP_PURPOSES.map((purpose) => (
+									<PurposeTag key={purpose.index} index={purpose.index} title={purpose.title} />
+								))}
+							</ul>
+						</GridItem>
+					</Grid>
+				</div>
 				<SlipField label="書き添えるもの — WHAT TO ATTACH / 送る前に添える">
 					<ul
 						className={css({
@@ -486,23 +551,17 @@ function ContactSlip({ channels }: { channels: readonly PublicContactChannel[] }
  * the mono-eyebrow label over its value, ruled from the field
  * above — the label → value row grammar of a paper form, so the
  * slip reads as ONE document to complete rather than a stack of
- * prose blocks. `first` drops the top rule on the slip's opening
- * field.
+ * prose blocks. Round-25: the slip's protagonist zone (宛先 +
+ * 受付範囲) no longer uses this ruled field — it is a headed,
+ * two-column composition — so `SlipField` now serves only the
+ * subordinate 書き添えるもの field and always carries its rule.
  */
-function SlipField({
-	label,
-	first = false,
-	children,
-}: {
-	label: string;
-	first?: boolean;
-	children: ReactNode;
-}) {
+function SlipField({ label, children }: { label: string; children: ReactNode }) {
 	return (
 		<div
 			className={css({
 				paddingBlock: '5',
-				borderBlockStartWidth: first ? '0' : '1px',
+				borderBlockStartWidth: '1px',
 				borderBlockStartStyle: 'solid',
 				borderBlockStartColor: 'border.subtle',
 			})}

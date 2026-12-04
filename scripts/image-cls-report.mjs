@@ -408,7 +408,7 @@ function renderReport({ after, before, browser, playwright, sha, dirty, generate
 	<h2>The surface under test</h2>
 	<figure class="shot wide">
 		<figcaption>${BASE_URL}${IMAGE_CLS_ROUTE} → <code>07 — Image</code>, first viewport
-			<br /><span>eager cover (16:9 reserved), placeholder frame (16:9 reserved), lazy cover 220vh below</span></figcaption>
+			<br /><span>eager cover (16:9 reserved), placeholder frame (16:9 reserved), lazy cover pushed below the fold by the hatched spacer</span></figcaption>
 		<img class="full" src="data:image/png;base64,${after.surfacePng}" alt="" />
 	</figure>
 

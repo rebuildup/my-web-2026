@@ -554,7 +554,15 @@ interface DirectoryTreatment {
 	 * page's four destination kinds map onto four distinct
 	 * positions before any link name is read.
 	 */
-	readonly gap: '20' | '28' | '36';
+	readonly gap: '20' | '28' | '36' | '48';
+	/**
+	 * Round-25 review (Issue #1266, g03): the row LAYOUT — `1`
+	 * keeps the ruled ledger rows every group shares; `2` mounts
+	 * the rows as a two-column card index (lg and up), the
+	 * scannable list form a nine-entry account shelf needs so it
+	 * stops reading as nine repetitions of the same row.
+	 */
+	readonly columns: 1 | 2;
 }
 
 const DIRECTORY_TREATMENT: Readonly<Record<string, DirectoryTreatment>> = {
@@ -566,6 +574,11 @@ const DIRECTORY_TREATMENT: Readonly<Record<string, DirectoryTreatment>> = {
 		plate: 'ledger',
 		inset: '0',
 		ground: 'note.paper',
+		// Round-25 (g03): nine accounts stop being nine identical
+		// ruled rows — the shelf mounts as a two-column index of
+		// compact cards, the list form a directory of handles
+		// wants.
+		columns: 2,
 	},
 	development: {
 		note: '開発 — 技術記事・プロフィール・競技の公開記録',
@@ -575,15 +588,22 @@ const DIRECTORY_TREATMENT: Readonly<Record<string, DirectoryTreatment>> = {
 		plate: 'stock',
 		inset: '3',
 		ground: 'note.stock',
+		columns: 1,
 	},
 	games: {
 		note: 'ゲーム・その他 — ゲーム内の公開プロフィール',
 		rowPadding: '4',
 		nameSize: 'lg',
-		gap: '36',
+		// Round-25 (g03): the development shelf's last row and the
+		// games heading used to sit close enough that the boundary
+		// was only a heading — the break now opens on the deepest
+		// beat on the page so 「次の棚へ移った」 reads from
+		// whitespace while scrolling, not from the heading alone.
+		gap: '48',
 		plate: 'plate',
 		inset: '5',
 		ground: 'bg.surface',
+		columns: 1,
 	},
 };
 
@@ -595,6 +615,7 @@ const DEFAULT_TREATMENT: DirectoryTreatment = {
 	plate: 'ledger',
 	inset: '0',
 	ground: 'note.paper',
+	columns: 1,
 };
 
 /**
@@ -674,14 +695,23 @@ function DirectoryGroup({ group, index }: { group: AboutLinkGroup; index: number
 					alignItems: 'baseline',
 					gap: '3',
 					flexWrap: 'wrap',
+					// Round-25 review (Issue #1266, g03): the band used
+					// to be a ground-coloured strip with only a bottom
+					// rule, so while scrolling the development shelf's
+					// last rows and the games heading read as one
+					// continuing surface. The band is now a TAB — a
+					// full hairline, rounded corners, inline padding
+					// and a step of air inside the rule — on the
+					// group's own ground, so each pinned heading is a
+					// delimited shelf marker and 「次の分類へ移った」
+					// is visible mid-scroll.
 					paddingBlock: '2',
-					// Round-23 review (Issue #1266, g03): the heading
-					// band takes the group's OWN ground, so heading +
-					// rows read as one mounted shelf while it pins.
+					paddingInline: '3',
+					borderWidth: '1px',
+					borderStyle: 'solid',
+					borderColor: 'border.subtle',
+					borderRadius: 'sm',
 					backgroundColor: treatment.ground,
-					borderBlockEndWidth: '1px',
-					borderBlockEndStyle: 'solid',
-					borderBlockEndColor: 'border.subtle',
 				})}
 			>
 				<p
@@ -793,22 +823,40 @@ function DirectoryGroup({ group, index }: { group: AboutLinkGroup; index: number
 					data-testid={`links-group-${group.id}`}
 					className={cx(
 						listResetClassName,
-						css({
-							display: 'flex',
-							flexDirection: 'column',
-							minWidth: '0',
-						}),
+						treatment.columns === 2
+							? css({
+									// Round-25 (g03): the accounts shelf is a
+									// two-column card INDEX at `lg` — nine
+									// handles scan as a directory, not as
+									// nine repetitions of one ruled row.
+									display: 'grid',
+									gridTemplateColumns: {
+										base: 'minmax(0, 1fr)',
+										lg: 'repeat(2, minmax(0, 1fr))',
+									},
+									columnGap: '6',
+									minWidth: '0',
+								})
+							: css({
+									display: 'flex',
+									flexDirection: 'column',
+									minWidth: '0',
+								}),
 					)}
 				>
-					{group.links.map((link, linkIndex) => (
-						<DirectoryRow
-							key={link.id}
-							link={link}
-							index={linkIndex + 1}
-							rowPadding={treatment.rowPadding}
-							nameSize={treatment.nameSize}
-						/>
-					))}
+					{group.links.map((link, linkIndex) =>
+						treatment.columns === 2 ? (
+							<DirectoryCardRow key={link.id} link={link} index={linkIndex + 1} />
+						) : (
+							<DirectoryRow
+								key={link.id}
+								link={link}
+								index={linkIndex + 1}
+								rowPadding={treatment.rowPadding}
+								nameSize={treatment.nameSize}
+							/>
+						),
+					)}
 				</ul>
 			</div>
 		</div>
@@ -910,6 +958,92 @@ function DirectoryRow({
 			>
 				{host}
 				{host ? <span aria-hidden="true">↗</span> : null}
+			</span>
+		</li>
+	);
+}
+
+/**
+ * One card of a two-column shelf (round-25 review, Issue #1266,
+ * g03): the accounts group's nine entries stop imitating the
+ * ruled ledger rows — each card is a compact index entry: the
+ * ordinal, the service name at link weight and the host pinned
+ * to the line's end on top, the handle/qualifier as a quiet
+ * second line beneath. Every fact the ledger row carried is
+ * still here; only the composition changes, so the shelf reads
+ * as a directory of accounts rather than a repetition of rows.
+ */
+function DirectoryCardRow({ link, index }: { link: AboutLink; index: number }) {
+	const host = link.external ? linkHost(link.url) : link.url;
+	return (
+		<li
+			className={css({
+				minWidth: '0',
+				paddingBlock: '3',
+				borderBlockEndWidth: '1px',
+				borderBlockEndStyle: 'solid',
+				borderBlockEndColor: 'border.subtle',
+				display: 'flex',
+				flexDirection: 'column',
+				gap: '1',
+			})}
+		>
+			<span
+				className={css({
+					display: 'inline-flex',
+					alignItems: 'baseline',
+					gap: '2',
+					minWidth: '0',
+					flexWrap: 'wrap',
+				})}
+			>
+				<span
+					aria-hidden="true"
+					className={css({
+						fontFamily: 'mono',
+						fontSize: 'xs',
+						fontVariantNumeric: 'tabular-nums',
+						color: 'text.muted',
+						flexShrink: '0',
+					})}
+				>
+					{String(index).padStart(2, '0')}
+				</span>
+				<a
+					href={link.url}
+					{...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+					className={css({
+						fontFamily: 'sans',
+						fontSize: 'md',
+						fontWeight: '600',
+						color: 'text.accent',
+						textDecoration: 'underline',
+						textUnderlineOffset: '0.18em',
+						textDecorationThickness: '1px',
+						_hover: { textDecorationThickness: '2px' },
+						_focusVisible: focusRing,
+						minWidth: '0',
+					})}
+				>
+					{link.title}
+				</a>
+				{host ? (
+					<span
+						aria-hidden="true"
+						className={css({
+							marginInlineStart: 'auto',
+							fontFamily: 'mono',
+							fontSize: 'xs',
+							color: 'text.muted',
+							whiteSpace: 'nowrap',
+						})}
+					>
+						{host} ↗
+					</span>
+				) : null}
+			</span>
+			<span className={css({ ...noteMonoSm, color: 'text.muted', paddingInlineStart: '6' })}>
+				{link.description}
 			</span>
 		</li>
 	);

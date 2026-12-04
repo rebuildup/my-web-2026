@@ -1,4 +1,3 @@
-import { Fragment } from 'react';
 import { css, cx } from '../../styled-system/css';
 import {
 	FieldPaper,
@@ -553,16 +552,14 @@ function ProcessSection() {
 					</span>
 				))}
 			</p>
-			{/* Round-17 review (Issue #1266, g01): the estimate
-			    inputs used to ride a separate right-hand column
-			    beside the 見積もり beat — positionally aligned at
-			    `lg`, but the relationship between 「工程の
-			    見積もり」 and 「用意するもの」 only became clear
-			    after reading both columns. The sheet now sits
-			    INSIDE the step list, directly beneath step 03 as
-			    its indented appendix, so 何を・いつ用意するか
-			    reads as one continuous procedure: steps 1–2 →
-			    見積もり + its inputs → steps 4–6. */}
+			{/* Round-25 review (Issue #1266, g01): the sheet used to
+			    be its own `<li>` BETWEEN step 03 and step 04, so the
+			    numbered rail broke at the flow's hinge — the eye
+			    lost 03 → 04 inside a full-width panel. The prep
+			    sheet now mounts INSIDE step 03's row, in the text
+			    column beside the continuing survey line, so the
+			    six beats read as ONE flow with 03's attachment
+			    hanging off it. */}
 			<div className={css({ marginBlockStart: '8' })}>
 				<p
 					className={css({
@@ -582,10 +579,11 @@ function ProcessSection() {
 					)}
 				>
 					{COMMISSION_STEPS.map((step, index) => (
-						<Fragment key={step.step}>
-							<ProcessStepRow step={step} last={index === COMMISSION_STEPS.length - 1} />
-							{step.step === 3 ? <EstimateInputsSheet /> : null}
-						</Fragment>
+						<ProcessStepRow
+							key={step.step}
+							step={step}
+							last={index === COMMISSION_STEPS.length - 1}
+						/>
 					))}
 				</ol>
 			</div>
@@ -594,115 +592,127 @@ function ProcessSection() {
 }
 
 /**
- * The estimate-inputs appendix (round-17 review, Issue #1266):
- * mounted as an `<li>` directly after the 見積もり step row, its
- * left edge indented to the step's TEXT column (medallion `9` +
- * column gap `4` = `13`), so it reads as step 03's own attachment
- * rather than a floating panel. The `id` anchor is unchanged —
- * the step row's 「estimate inputs below」 link and any
- * external `#commission-estimate-inputs` reference still land.
+ * The estimate-inputs appendix (round-17 review, Issue #1266;
+ * re-hung in round-25, g01): mounted INSIDE step 03's row — in
+ * the step's own text column, off a dashed drop-line — so the
+ * sheet reads as step 03's attachment while the numbered rail
+ * continues unbroken to steps 04–06. The `id` anchor is
+ * unchanged — the step row's 「estimate inputs below」 link and
+ * any external `#commission-estimate-inputs` reference still
+ * land.
  */
 function EstimateInputsSheet() {
 	return (
-		<li id="commission-estimate-inputs" className={css({ paddingBlock: '3' })}>
-			<div className={css({ marginInlineStart: { base: '0', sm: '13' } })}>
-				<FieldPaper
+		<div
+			id="commission-estimate-inputs"
+			className={css({
+				marginBlockStart: '4',
+				// The drop-line: a dashed rule drops from step 03's
+				// text column and the prep sheet hangs off it, so the
+				// attachment reads structurally before any label is
+				// read.
+				paddingInlineStart: '4',
+				borderInlineStartWidth: '1px',
+				borderInlineStartStyle: 'dashed',
+				borderInlineStartColor: 'border.subtle',
+			})}
+		>
+			<FieldPaper
+				className={css({
+					display: 'flex',
+					flexDirection: 'column',
+					gap: '3',
+					padding: { base: '5', md: '6' },
+				})}
+			>
+				<Tape position="top-left" rotate={-6} width="56px" />
+				<p
 					className={css({
-						display: 'flex',
-						flexDirection: 'column',
-						gap: '3',
-						padding: { base: '5', md: '6' },
+						margin: '0',
+						fontFamily: 'mono',
+						fontSize: 'xs',
+						letterSpacing: '0.1em',
+						color: 'text.muted',
 					})}
 				>
-					<Tape position="top-left" rotate={-6} width="56px" />
-					<p
-						className={css({
-							margin: '0',
-							fontFamily: 'mono',
-							fontSize: 'xs',
-							letterSpacing: '0.1em',
-							color: 'text.muted',
-						})}
-					>
-						PREP — STEP 03 · 見積もりに必要な情報
-					</p>
-					<h3
-						className={css({
-							margin: '0',
-							fontFamily: 'heading',
-							fontSize: 'lg',
-							fontWeight: '700',
-							color: 'text.default',
-						})}
-					>
-						見積もりに必要な情報
-					</h3>
-					<p lang="ja" className={css(bodySansMdReset)}>
-						受付再開後、依頼時に以下を伺います。開発・映像どちらの依頼にも共通の準備項目です:
-					</p>
-					<Stack as="ul" gap="2" className={listResetClassName}>
-						{/* Round-19 review (Issue #1266, g01): the prep
+					PREP — STEP 03 · 見積もりに必要な情報
+				</p>
+				<h3
+					className={css({
+						margin: '0',
+						fontFamily: 'heading',
+						fontSize: 'lg',
+						fontWeight: '700',
+						color: 'text.default',
+					})}
+				>
+					見積もりに必要な情報
+				</h3>
+				<p lang="ja" className={css(bodySansMdReset)}>
+					受付再開後、依頼時に以下を伺います。開発・映像どちらの依頼にも共通の準備項目です:
+				</p>
+				<Stack as="ul" gap="2" className={listResetClassName}>
+					{/* Round-19 review (Issue #1266, g01): the prep
 						    items are a checklist a requester scans
 						    before writing — mono ordinals make the
 						    five topics countable at a glance. */}
-						{COMMISSION_REQUIREMENTS.map((item, itemIndex) => (
-							<li
-								key={item}
+					{COMMISSION_REQUIREMENTS.map((item, itemIndex) => (
+						<li
+							key={item}
+							className={css({
+								...bodySansMdPlain,
+								display: 'flex',
+								alignItems: 'baseline',
+								gap: '3',
+							})}
+						>
+							<span
+								aria-hidden="true"
 								className={css({
-									...bodySansMdPlain,
-									display: 'flex',
-									alignItems: 'baseline',
-									gap: '3',
+									fontFamily: 'mono',
+									fontSize: 'xs',
+									fontVariantNumeric: 'tabular-nums',
+									color: 'text.muted',
+									flexShrink: '0',
 								})}
 							>
-								<span
-									aria-hidden="true"
-									className={css({
-										fontFamily: 'mono',
-										fontSize: 'xs',
-										fontVariantNumeric: 'tabular-nums',
-										color: 'text.muted',
-										flexShrink: '0',
-									})}
-								>
-									{String(itemIndex + 1).padStart(2, '0')}
-								</span>
-								<span>{item}</span>
-							</li>
-						))}
-					</Stack>
-					<p
-						lang="ja"
-						className={css({
-							margin: '0',
-							fontFamily: 'sans',
-							fontSize: 'sm',
-							color: 'text.muted',
-						})}
-					>
-						場合によっては、追加で音源やイラスト、曲名などを伺うことがあります。
-					</p>
-					{/* The sheet closes the trace — what the requester
+								{String(itemIndex + 1).padStart(2, '0')}
+							</span>
+							<span>{item}</span>
+						</li>
+					))}
+				</Stack>
+				<p
+					lang="ja"
+					className={css({
+						margin: '0',
+						fontFamily: 'sans',
+						fontSize: 'sm',
+						color: 'text.muted',
+					})}
+				>
+					場合によっては、追加で音源やイラスト、曲名などを伺うことがあります。
+				</p>
+				{/* The sheet closes the trace — what the requester
 					    prepares at 見積もり hands off to the production
 					    beats that follow it on the rail. */}
-					<p
-						className={css({
-							margin: '0',
-							paddingBlockStart: '3',
-							borderBlockStartWidth: '1px',
-							borderBlockStartStyle: 'dashed',
-							borderBlockStartColor: 'border.subtle',
-							fontFamily: 'mono',
-							fontSize: 'xs',
-							letterSpacing: '0.04em',
-							color: 'text.muted',
-						})}
-					>
-						このあとの工程 → STEP 04 制作開始 · STEP 05 レビュー・修正 · STEP 06 納品
-					</p>
-				</FieldPaper>
-			</div>
-		</li>
+				<p
+					className={css({
+						margin: '0',
+						paddingBlockStart: '3',
+						borderBlockStartWidth: '1px',
+						borderBlockStartStyle: 'dashed',
+						borderBlockStartColor: 'border.subtle',
+						fontFamily: 'mono',
+						fontSize: 'xs',
+						letterSpacing: '0.04em',
+						color: 'text.muted',
+					})}
+				>
+					このあとの工程 → STEP 04 制作開始 · STEP 05 レビュー・修正 · STEP 06 納品
+				</p>
+			</FieldPaper>
+		</div>
 	);
 }
 
@@ -800,7 +810,9 @@ function ProcessStepRow({
 						// sheet now sits directly beneath this step, so
 						// the tie is a real anchor AND a downward
 						// pointer: the step names the sheet and jumps
-						// to it.
+						// to it. Round-25 — the sheet hangs INSIDE this
+						// row off a drop-line, so the pointer still
+						// lands on the same anchor.
 						<TextLink href="#commission-estimate-inputs" className={css(noteMonoSm)}>
 							estimate inputs below ↓
 						</TextLink>
@@ -817,6 +829,12 @@ function ProcessStepRow({
 				>
 					{step.description}
 				</p>
+				{/* Round-25 review (Issue #1266, g01): step 03's prep
+				    sheet mounts HERE — inside the step's own row, in
+				    the text column — so the numbered rail continues
+				    beside it to steps 04–06 and the six beats read as
+				    one flow before any text is read. */}
+				{step.step === 3 ? <EstimateInputsSheet /> : null}
 			</div>
 		</li>
 	);

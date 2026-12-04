@@ -1,0 +1,122 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  html,body{margin:0;padding:0;background:#0d1020;}
+  svg{display:block;}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
+  .sans{font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;}
+</style></head><body>
+<svg width="1600" height="640" viewBox="0 0 1600 640" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="creamS" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff6e0"/><stop offset=".55" stop-color="#f2e4c8"/><stop offset="1" stop-color="#dcc9a4"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="640" fill="#0d1020"/>
+  <text class="mono" x="60" y="56" font-size="22" fill="#ffcf8f" letter-spacing="2">MELTY — SMALL-SIZE CHECK / poses at 56px on light + dark</text>
+  <text class="sans" x="60" y="84" font-size="14" fill="#aeb8d4">read test: silhouette + face must survive thumbnail scale (reviewer demand)</text>
+
+  <!-- ======== POSE markup helpers (same authored poses as character-sheet) ======== -->
+  <!-- P1 idle -->
+  <g id="p1">
+    <ellipse cx="0" cy="150" rx="120" ry="20" fill="#04050a" opacity=".5"/>
+    <ellipse cx="0" cy="60" rx="105" ry="120" fill="#3d4c7a"/>
+    <ellipse cx="0" cy="0" rx="72" ry="76" fill="#3d4c7a"/>
+    <path d="M-52 -60 l -20 -42 38 16 z" fill="#3d4c7a"/><path d="M52 -60 l 20 -42 -38 16 z" fill="#3d4c7a"/>
+    <ellipse cx="0" cy="6" rx="48" ry="44" fill="#f2e4c8"/>
+    <ellipse cx="-18" cy="0" rx="9" ry="13" fill="#14100a"/><ellipse cx="18" cy="0" rx="9" ry="13" fill="#14100a"/>
+    <circle cx="-15" cy="-3" r="3" fill="#f6f1e3"/><circle cx="21" cy="-3" r="3" fill="#f6f1e3"/>
+    <path d="M-10 26 q 10 10 20 0" stroke="#14100a" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="-88" cy="120" rx="16" ry="34" fill="#33406a" transform="rotate(14 -88 120)"/>
+    <ellipse cx="88" cy="120" rx="16" ry="34" fill="#33406a" transform="rotate(-14 88 120)"/>
+    <path d="M-100 40 a 105 120 0 0 1 200 0" stroke="#ffcf8f" stroke-width="4" fill="none" opacity=".5"/>
+  </g>
+  <!-- P2 wave/cue -->
+  <g id="p2">
+    <ellipse cx="0" cy="150" rx="120" ry="20" fill="#04050a" opacity=".5"/>
+    <ellipse cx="0" cy="60" rx="105" ry="120" fill="#3d4c7a"/>
+    <ellipse cx="0" cy="0" rx="72" ry="76" fill="#3d4c7a"/>
+    <path d="M-52 -60 l -20 -42 38 16 z" fill="#3d4c7a"/><path d="M52 -60 l 20 -42 -38 16 z" fill="#3d4c7a"/>
+    <ellipse cx="0" cy="6" rx="48" ry="44" fill="#f2e4c8"/>
+    <ellipse cx="-18" cy="0" rx="9" ry="13" fill="#14100a"/><ellipse cx="18" cy="0" rx="9" ry="13" fill="#14100a"/>
+    <circle cx="-15" cy="-3" r="3" fill="#f6f1e3"/><circle cx="21" cy="-3" r="3" fill="#f6f1e3"/>
+    <path d="M-10 26 q 10 10 20 0" stroke="#14100a" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="-88" cy="120" rx="16" ry="34" fill="#33406a" transform="rotate(14 -88 120)"/>
+    <ellipse cx="92" cy="8" rx="15" ry="50" fill="#33406a" transform="rotate(-55 92 8)"/>
+    <ellipse cx="92" cy="8" rx="15" ry="50" fill="#ffcf8f" opacity=".16" transform="rotate(-55 92 8)"/>
+    <path d="M-60 -10 a 105 120 0 0 1 200 0" stroke="#ffcf8f" stroke-width="4" fill="none" opacity=".5"/>
+  </g>
+  <!-- P3 run -->
+  <g id="p3">
+    <ellipse cx="0" cy="138" rx="110" ry="18" fill="#04050a" opacity=".5"/>
+    <g transform="rotate(-12)">
+      <ellipse cx="0" cy="60" rx="100" ry="115" fill="#3d4c7a"/>
+      <ellipse cx="0" cy="-5" rx="70" ry="74" fill="#3d4c7a"/>
+      <path d="M-50 -62 l -18 -40 36 15 z" fill="#3d4c7a" transform="translate(14 -6)"/>
+      <path d="M50 -62 l 20 -40 -36 15 z" fill="#3d4c7a" transform="translate(14 -6)"/>
+      <ellipse cx="8" cy="0" rx="46" ry="42" fill="#f2e4c8"/>
+      <ellipse cx="-8" cy="-4" rx="8" ry="12" fill="#14100a"/><ellipse cx="26" cy="-4" rx="8" ry="12" fill="#14100a"/>
+      <circle cx="-5" cy="-7" r="3" fill="#f6f1e3"/><circle cx="29" cy="-7" r="3" fill="#f6f1e3"/>
+      <path d="M2 24 q 10 8 20 0" stroke="#14100a" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <ellipse cx="-80" cy="100" rx="15" ry="40" fill="#33406a" transform="rotate(40 -80 100)"/>
+      <ellipse cx="80" cy="90" rx="15" ry="40" fill="#33406a" transform="rotate(-50 80 90)"/>
+      <path d="M-70 -20 a 100 115 0 0 1 190 0" stroke="#ffcf8f" stroke-width="4" fill="none" opacity=".5"/>
+    </g>
+    <ellipse cx="-40" cy="185" rx="22" ry="10" fill="#2a3550"/>
+    <ellipse cx="55" cy="180" rx="22" ry="10" fill="#2a3550"/>
+  </g>
+  <!-- P4 look -->
+  <g id="p4">
+    <ellipse cx="0" cy="160" rx="120" ry="20" fill="#04050a" opacity=".5"/>
+    <ellipse cx="0" cy="70" rx="105" ry="120" fill="#3d4c7a"/>
+    <g transform="translate(18,-10) rotate(10)">
+      <ellipse cx="0" cy="0" rx="70" ry="74" fill="#3d4c7a"/>
+      <path d="M-48 -58 l -18 -40 36 15 z" fill="#3d4c7a"/>
+      <path d="M48 -58 l 20 -40 -36 15 z" fill="#3d4c7a"/>
+      <ellipse cx="8" cy="6" rx="46" ry="42" fill="#f2e4c8"/>
+      <ellipse cx="20" cy="0" rx="9" ry="13" fill="#14100a"/>
+      <ellipse cx="44" cy="0" rx="9" ry="13" fill="#14100a"/>
+      <circle cx="23" cy="-3" r="3" fill="#f6f1e3"/><circle cx="47" cy="-3" r="3" fill="#f6f1e3"/>
+      <path d="M16 26 q 12 10 26 2" stroke="#14100a" stroke-width="4" fill="none" stroke-linecap="round"/>
+    </g>
+    <ellipse cx="-88" cy="130" rx="16" ry="34" fill="#33406a" transform="rotate(14 -88 130)"/>
+    <ellipse cx="88" cy="130" rx="16" ry="34" fill="#33406a" transform="rotate(-14 88 130)"/>
+    <path d="M-70 -20 a 105 120 0 0 1 190 0" stroke="#ffcf8f" stroke-width="4" fill="none" opacity=".5"/>
+  </g>
+
+  <!-- ======== ROW 1: LIGHT cells ======== -->
+  <g>
+    <rect x="60" y="120" width="240" height="300" rx="10" fill="#f6f1e3" stroke="#b8ad90" stroke-width="2"/>
+    <rect x="420" y="120" width="240" height="300" rx="10" fill="#f6f1e3" stroke="#b8ad90" stroke-width="2"/>
+    <rect x="780" y="120" width="240" height="300" rx="10" fill="#f6f1e3" stroke="#b8ad90" stroke-width="2"/>
+    <rect x="1140" y="120" width="240" height="300" rx="10" fill="#f6f1e3" stroke="#b8ad90" stroke-width="2"/>
+  </g>
+  <!-- poses above light cells -->
+  <g>
+    <use href="#p1" transform="translate(140,250) scale(.24)"/>
+    <use href="#p2" transform="translate(500,250) scale(.24)"/>
+    <use href="#p3" transform="translate(860,250) scale(.24)"/>
+    <use href="#p4" transform="translate(1220,250) scale(.24)"/>
+  </g>
+  <g class="mono" font-size="13" fill="#5d5546">
+    <text x="160" y="400" text-anchor="middle">POSE 01 — IDLE</text>
+    <text x="520" y="400" text-anchor="middle">POSE 02 — CUE</text>
+    <text x="880" y="400" text-anchor="middle">POSE 03 — RUN</text>
+    <text x="1240" y="400" text-anchor="middle">POSE 04 — LOOK</text>
+  </g>
+  <text class="mono" x="60" y="460" font-size="14" fill="#ffcf8f">LIGHT SURFACE — cream paper</text>
+
+  <!-- ======== ROW 2: DARK cells ======== -->
+  <g>
+    <rect x="60" y="500" width="240" height="120" rx="10" fill="#11152a" stroke="#2a3550" stroke-width="2"/>
+    <rect x="420" y="500" width="240" height="120" rx="10" fill="#11152a" stroke="#2a3550" stroke-width="2"/>
+    <rect x="780" y="500" width="240" height="120" rx="10" fill="#11152a" stroke="#2a3550" stroke-width="2"/>
+    <rect x="1140" y="500" width="240" height="120" rx="10" fill="#11152a" stroke="#2a3550" stroke-width="2"/>
+    <use href="#p1" transform="translate(140,548) scale(.22)"/>
+    <use href="#p2" transform="translate(500,548) scale(.22)"/>
+    <use href="#p3" transform="translate(860,548) scale(.22)"/>
+    <use href="#p4" transform="translate(1220,548) scale(.22)"/>
+  </g>
+  <text class="mono" x="60" y="452" font-size="14" fill="#8d97b8">DARK SURFACE — booth navy (same scale)</text>
+  <text class="mono" x="60" y="610" font-size="12" fill="#8d97b8">note: rim-light stroke (#ffcf8f) is the only warm edge — check it survives on paper too.</text>
+</svg>
+</body></html>

@@ -114,6 +114,15 @@ shells stay chrome-less (Issue #911).
   (`.tmp/v2/reviews-r3`, sheets `.tmp/v2/sheets-r3`) and its fixes
   are logged in `progress.md` ("Vision-review 修正ラウンド 3/4").
 
+## Design-quality final sheets (committed)
+
+The authoritative final-state evidence — the five full-page contact
+sheets that the design-quality verification PASSed — is committed
+under `vision-review/design-round-verify/sheets/`
+(`l-light-g01..g05.png`, desktop 1440 light, all public editorial
+routes). Per-round verdict markdown lives in
+`vision-review/design-round-N/`.
+
 ## Capture directories (main checkout `.tmp/`)
 
 - `.tmp/captures-v2-all/l/` — the full first-view + full-page sweep

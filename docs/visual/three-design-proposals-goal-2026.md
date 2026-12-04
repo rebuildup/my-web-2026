@@ -615,3 +615,25 @@ round-31 批評（15:49–15:52 JST、J の light g01–g05 のみ）。**J 5/5 
   コメントとして投稿。
 - Goal の終了条件「3案すべてを比較選択できる状態での提示」は
   上記により充足。採択・統合・公開は owner の別判断。
+
+### 13.39 最終 head での全状態キャプチャ完備（2026-12-04 夜）
+
+§13.38 で記録した未実施項目のうち、mobile/dark の最終状態静止画と
+reduced-motion first-view を解消した。
+
+- dev server（`pnpm dev`）は SSR stream が 120s lifetime を超えて
+  wedge する既知問題を再現したため、§11.1 と同じ `vite preview`
+  （production build）を撮影基盤に採用。3 worktree で `pnpm build`
+  → `vite preview --port 302{1,2,3}`。
+- `.tmp/capture-v2-one.mjs <j|k|l> all` で 15 route × desktop/mobile ×
+  light/dark × firstview+full-page を最終 head で再撮影
+  （各案60 state records、全 HTTP 200、FAIL なし）。`rm` mode で
+  reduced-motion first-view も同条件で取得（各案60 records）。
+- owner 閲覧用に `.tmp/build-sheets-v2all.mjs` で 4 state × 5 group
+  の full-page contact sheet を生成し JPEG q84 で各案20枚を
+  `docs/visual/proposals/<name>/captures/final-v2/` に commit
+  （J `1855412f` / K `3b8a7bd0` / L `c48154ff`、全て push 済み）。
+  manifest は `img/v2/<name>/{capture,reduced-motion}-manifest.json`。
+- 残る未実施: 動的ルート全 slug の個別目視、全 route の RM 動画、
+  firstview 個別 PNG の GitHub commit（sheet に集約、manifest で
+  再現可能）。比較資料・Issue #1266 コメントを更新済み。

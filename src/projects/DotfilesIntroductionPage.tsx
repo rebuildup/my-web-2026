@@ -4,7 +4,6 @@ import { Button } from '../editorial/primitives/Button';
 import { Container } from '../editorial/primitives/Container';
 import { Disclosure } from '../editorial/primitives/Disclosure';
 import { Cluster, Stack, listResetClassName } from '../editorial/primitives/Flow';
-import { Grid, GridItem } from '../editorial/primitives/Grid';
 import { PageSection } from '../editorial/primitives/PageSection';
 import { SectionHeading } from '../editorial/primitives/SectionHeading';
 import { SkipLink } from '../editorial/primitives/SkipLink';
@@ -32,24 +31,22 @@ export interface DotfilesIntroductionPageProps {
 
 /**
  * BoundaryMap — the page's lead figure (Issue #1266 round-7, g02;
- * rebuilt round-21, g02).
+ * rebuilt round-21, g02; made the protagonist round-29, g02).
  *
- * The review read the dotfiles/pc-setup split as "two same-shaped
- * explanation cards the reader must parse as prose", and round-21
- * pushed further: the FIRST view must let the reader compare the
- * two repositories' responsibility ranges at a glance. The figure
- * is therefore ONE comparison diagram — two owner-labelled branches
- * side by side across an explicit boundary seam — and round-22 (g02)
- * strips every label inside the figure to SHORT forms only: the
- * round-21 tree-plus-prose branches wrapped Japanese a few characters
- * per line inside the thin columns and the relation could not be
- * grasped at a glance. The directory tree returns to the README
- * excerpt's own layout section, and the mid-page Boundary section
- * re-draws the SAME left/right relation with one representative
- * example mapped per side, so the figure the reader caught in the
- * hero is the map the boundary chapter verifies. Every label
- * restates a fact the upstream README already owns; nothing here
- * invents a responsibility.
+ * The round-28 review read the hero as still subordinate: the
+ * relation diagram sat in a side column while the page's mass was
+ * prose, a collapsed README and source notes — what the repository
+ * OWNS only became clear after reading. The figure is therefore
+ * promoted to page scale: it spans the full measure directly under
+ * the lead paragraph, each owner is a full 面 whose scope phrase
+ * (「OS 初期化とパッケージ導入」 / 「HOME 配下の設定」) is set large
+ * enough to read before any prose, and each 面 closes with a
+ * 「代表例」 strip of real paths so the diagram hands the reader a
+ * concrete config example per side. The mid-page Boundary section
+ * keeps the SAME left/right relation and re-draws it with one
+ * example mapped per side for verification. Every label restates a
+ * fact the upstream READMEs already own; nothing here invents a
+ * responsibility.
  */
 function BoundaryMap() {
 	return (
@@ -78,16 +75,17 @@ function BoundaryMap() {
 				className={css({
 					display: 'grid',
 					gridTemplateColumns: { base: '1fr', lg: 'minmax(0, 1fr) auto minmax(0, 1fr)' },
-					gap: { base: '0', lg: '6' },
+					gap: { base: '0', lg: '8' },
 					alignItems: 'stretch',
-					marginBlockStart: '4',
+					marginBlockStart: '6',
 				})}
 			>
 				<BoundaryBranch
 					name="pc-setup"
 					owner="rebuildup/pc-setup"
-					caption="OS とパッケージ"
+					scope="OS 初期化とパッケージ導入"
 					items={['OS 初期化', 'パッケージ導入', 'clone 前 bootstrap']}
+					examples={['bootstrap.sh', 'mise.toml', 'platforms/nixos']}
 				/>
 				<div
 					aria-hidden="true"
@@ -117,15 +115,16 @@ function BoundaryMap() {
 							whiteSpace: 'nowrap',
 						})}
 					>
-						boundary — pc-setup → dotfiles
+						boundary — 適用順 pc-setup → dotfiles
 					</span>
 				</div>
 				<BoundaryBranch
 					name="dotfiles"
 					owner="rebuildup/dotfiles"
-					caption="ユーザー設定"
+					scope="HOME 配下の設定"
 					emphasis
 					items={['home/ → $HOME', 'agent 設定の固定', 'secrets 注入']}
+					examples={['home/', 'agents/', 'script/bootstrap', '.infisical.json']}
 				/>
 			</div>
 		</figure>
@@ -135,20 +134,24 @@ function BoundaryMap() {
 function BoundaryBranch({
 	name,
 	owner,
-	caption,
+	scope,
 	items,
+	examples,
 	emphasis = false,
 }: {
 	readonly name: string;
 	readonly owner: string;
-	readonly caption: string;
+	readonly scope: string;
 	readonly items: readonly string[];
+	readonly examples: readonly string[];
 	readonly emphasis?: boolean;
 }) {
 	return (
 		<div
 			className={css({
-				padding: '5',
+				display: 'flex',
+				flexDirection: 'column',
+				padding: { base: '6', lg: '8' },
 				backgroundColor: emphasis ? 'bg.surface' : 'bg.subtle',
 				borderWidth: '1px',
 				borderStyle: 'solid',
@@ -162,7 +165,7 @@ function BoundaryBranch({
 				<span
 					className={css({
 						fontFamily: 'mono',
-						fontSize: 'md',
+						fontSize: { base: 'lg', lg: 'xl' },
 						fontWeight: '700',
 						color: 'text.default',
 					})}
@@ -181,24 +184,29 @@ function BoundaryBranch({
 				</span>
 				{emphasis ? <ArchivalStamp>This repository</ArchivalStamp> : null}
 			</Cluster>
+			{/* The scope phrase is the figure's whole claim, so it is
+			    set as a statement, not a caption: 「OS 初期化と
+			    パッケージ導入」 vs 「HOME 配下の設定」 must read at a
+			    glance before any list or prose is parsed. */}
 			<p
 				className={css({
 					margin: '0',
-					marginBlockStart: '2',
+					marginBlockStart: '4',
 					fontFamily: 'sans',
-					fontSize: 'sm',
-					lineHeight: '1.6',
-					color: 'text.muted',
+					fontSize: { base: 'lg', lg: 'xl' },
+					fontWeight: '600',
+					lineHeight: '1.5',
+					color: 'text.default',
 				})}
 			>
-				{caption}
+				{scope}
 			</p>
 			<ul
 				className={cx(
 					listResetClassName,
 					css({
 						margin: '0',
-						marginBlockStart: '3',
+						marginBlockStart: '4',
 						display: 'flex',
 						flexDirection: 'column',
 						gap: '2',
@@ -210,7 +218,7 @@ function BoundaryBranch({
 						key={item}
 						className={css({
 							fontFamily: 'mono',
-							fontSize: 'xs',
+							fontSize: 'sm',
 							lineHeight: '1.7',
 							color: 'text.muted',
 						})}
@@ -219,6 +227,56 @@ function BoundaryBranch({
 					</li>
 				))}
 			</ul>
+			{/* The diagram hands each 面 a concrete example strip —
+			    real paths from the upstream READMEs — pinned to the
+			    bottom so both surfaces end on the same baseline. */}
+			<div
+				className={css({
+					marginBlockStart: 'auto',
+					paddingBlockStart: '5',
+					borderBlockStartWidth: '1px',
+					borderBlockStartStyle: 'solid',
+					borderBlockStartColor: 'border.subtle',
+				})}
+			>
+				<p
+					className={css({
+						margin: '0',
+						marginBlockEnd: '3',
+						fontFamily: 'mono',
+						fontSize: 'xs',
+						letterSpacing: '0.08em',
+						textTransform: 'uppercase',
+						color: 'text.muted',
+					})}
+				>
+					代表例 — Representative
+				</p>
+				<Cluster as="ul" gap="2" className={listResetClassName}>
+					{examples.map((example) => (
+						<li key={example}>
+							<code
+								className={css({
+									display: 'inline-block',
+									paddingBlock: '1',
+									paddingInline: '2',
+									borderWidth: '1px',
+									borderStyle: 'solid',
+									borderColor: 'border.subtle',
+									borderRadius: 'md',
+									backgroundColor: 'bg.canvas',
+									fontFamily: 'mono',
+									fontSize: 'xs',
+									lineHeight: '1.7',
+									color: 'text.default',
+								})}
+							>
+								{example}
+							</code>
+						</li>
+					))}
+				</Cluster>
+			</div>
 		</div>
 	);
 }
@@ -323,172 +381,158 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 						timecodeSeed={89}
 						className={css({ marginBlockStart: '4' })}
 					/>
-					{/* Issue #1266 round-22 (g02) — the comparison
-					    gets the wider column (5/7): the two branches
-					    and the boundary seam between them are the
-					    page's lead figure, and short labels only
-					    keep the relation readable at a glance. The
-					    directory tree lives again in the README
-					    excerpt's layout section. */}
-					<Grid
-						template="12"
-						gap="10"
-						// 11 column gaps × 40px = 440px — wider than a phone's
-						// measure, which collapses every `minmax(0, 1fr)`
-						// track to 0 and lets a span-12 item overflow the
-						// page (mobile geometry audit). The wide beat is a
-						// desktop composition; phones get the compact gap.
-						columnGap={{ base: '4', lg: '10' }}
-						className={css({ marginBlockStart: '2', alignItems: 'start' })}
-					>
-						<GridItem span={{ base: 12, lg: 5 }}>
+					{/* Issue #1266 round-29 (g02) — the responsibility
+					    map IS the hero: it spans the full measure
+					    directly under the lead paragraph, so the
+					    pc-setup / dotfiles split reads at page scale
+					    before any prose. The directory tree lives
+					    again in the README excerpt's layout section. */}
+					<div className={css({ marginBlockStart: '2' })}>
+						<div
+							className={css({
+								display: 'flex',
+								flexDirection: { base: 'column', lg: 'row' },
+								alignItems: { base: 'flex-start', lg: 'flex-end' },
+								justifyContent: 'space-between',
+								gap: '6',
+								marginBlockStart: '2',
+							})}
+						>
 							<div>
-								<div
+								<h1
+									id="dotfiles-hero-title"
 									className={css({
-										display: 'flex',
-										flexDirection: { base: 'column', lg: 'row' },
-										alignItems: { base: 'flex-start', lg: 'flex-end' },
-										justifyContent: 'space-between',
-										gap: '6',
-										marginBlockStart: '2',
+										margin: '0',
+										fontFamily: 'heading',
+										fontSize: sizeDisplay,
+										fontWeight: '700',
+										lineHeight: leadingDisplay,
+										letterSpacing: '-0.03em',
+										color: 'text.default',
 									})}
 								>
-									<div>
-										<h1
-											id="dotfiles-hero-title"
-											className={css({
-												margin: '0',
-												fontFamily: 'heading',
-												fontSize: sizeDisplay,
-												fontWeight: '700',
-												lineHeight: leadingDisplay,
-												letterSpacing: '-0.03em',
-												color: 'text.default',
-											})}
-										>
-											dotfiles
-										</h1>
-										<p
-											lang="ja"
-											className={css({
-												margin: '0',
-												marginBlockStart: '2',
-												fontFamily: 'sans',
-												fontSize: 'md',
-												color: 'text.muted',
-											})}
-										>
-											ユーザー設定・エージェント配線・実行時 secret 注入
-										</p>
-									</div>
-									<Cluster gap="2">
-										<Badge>user-level config</Badge>
-										<Badge>agent wiring</Badge>
-										<Badge>runtime secrets</Badge>
-									</Cluster>
-								</div>
+									dotfiles
+								</h1>
 								<p
 									lang="ja"
 									className={css({
 										margin: '0',
-										marginBlockStart: '6',
+										marginBlockStart: '2',
 										fontFamily: 'sans',
-										fontSize: 'lg',
-										lineHeight: '1.8',
-										color: 'text.default',
-										maxWidth: '720px',
+										fontSize: 'md',
+										color: 'text.muted',
 									})}
 								>
-									dotfiles は、開発マシンのユーザーレベル設定をまとめた公開リポジトリです。OS
-									とパッケージの導入は pc-setup が担い、dotfiles はその上に、home
-									設定のリンク、エージェント共通設定の固定、Infisical を介した実行時 secret
-									注入を重ねます。
+									ユーザー設定・エージェント配線・実行時 secret 注入
 								</p>
-								{snapshot ? (
-									<blockquote
-										lang="en"
-										className={css({
-											margin: '0',
-											marginBlockStart: '6',
-											paddingInlineStart: '4',
-											borderInlineStartWidth: '2px',
-											borderInlineStartStyle: 'solid',
-											borderInlineStartColor: 'border.subtle',
-											maxWidth: '720px',
-										})}
-									>
-										<p
-											className={css({
-												margin: '0',
-												fontFamily: 'sans',
-												fontSize: 'md',
-												lineHeight: '1.7',
-												color: 'text.muted',
-											})}
-										>
-											<RichText nodes={snapshot.introduction.lead} />
-										</p>
-										<cite
-											className={css({
-												display: 'block',
-												marginBlockStart: '2',
-												fontFamily: 'mono',
-												fontSize: 'xs',
-												fontStyle: 'normal',
-												color: 'text.muted',
-											})}
-										>
-											— README,{' '}
-											<TextLink
-												href={snapshot.source.readmeUrl}
-												target="_blank"
-												rel="noopener noreferrer"
-											>
-												{snapshot.source.owner}/{snapshot.source.repo}
-											</TextLink>
-										</cite>
-									</blockquote>
-								) : null}
-								{/* Issue #1298 — the impact summary the README mirror
-					    lacked: what the excerpt actually contains, as
-					    counts a scanner can read before deciding to
-					    open the full text below. */}
-								{snapshot ? <ImpactStats snapshot={snapshot} /> : null}
-								<Cluster gap="4" className={css({ marginBlockStart: '6' })}>
-									<Button
-										as="a"
-										variant="primary"
-										size="sm"
-										href="https://github.com/rebuildup/dotfiles"
+							</div>
+							<Cluster gap="2">
+								<Badge>user-level config</Badge>
+								<Badge>agent wiring</Badge>
+								<Badge>runtime secrets</Badge>
+							</Cluster>
+						</div>
+						<p
+							lang="ja"
+							className={css({
+								margin: '0',
+								marginBlockStart: '6',
+								fontFamily: 'sans',
+								fontSize: 'lg',
+								lineHeight: '1.8',
+								color: 'text.default',
+								maxWidth: '720px',
+							})}
+						>
+							dotfiles は、開発マシンのユーザーレベル設定をまとめた公開リポジトリです。OS
+							とパッケージの導入は pc-setup が担い、dotfiles はその上に、home
+							設定のリンク、エージェント共通設定の固定、Infisical を介した実行時 secret
+							注入を重ねます。
+						</p>
+						{/* Issue #1266 round-29 (g02) — the map is the
+								    protagonist: full measure, directly under the
+								    lead, before the README quote and the action
+								    row, so the reader meets the pc-setup /
+								    dotfiles split before any verification
+								    material. */}
+						<div className={css({ marginBlock: '8' })}>
+							<BoundaryMap />
+						</div>
+						{snapshot ? (
+							<blockquote
+								lang="en"
+								className={css({
+									margin: '0',
+									marginBlockStart: '6',
+									paddingInlineStart: '4',
+									borderInlineStartWidth: '2px',
+									borderInlineStartStyle: 'solid',
+									borderInlineStartColor: 'border.subtle',
+									maxWidth: '720px',
+								})}
+							>
+								<p
+									className={css({
+										margin: '0',
+										fontFamily: 'sans',
+										fontSize: 'md',
+										lineHeight: '1.7',
+										color: 'text.muted',
+									})}
+								>
+									<RichText nodes={snapshot.introduction.lead} />
+								</p>
+								<cite
+									className={css({
+										display: 'block',
+										marginBlockStart: '2',
+										fontFamily: 'mono',
+										fontSize: 'xs',
+										fontStyle: 'normal',
+										color: 'text.muted',
+									})}
+								>
+									— README,{' '}
+									<TextLink
+										href={snapshot.source.readmeUrl}
 										target="_blank"
 										rel="noopener noreferrer"
 									>
-										GitHub で見る
-									</Button>
-									{snapshot ? (
-										<Button
-											as="a"
-											variant="secondary"
-											size="sm"
-											href={snapshot.source.readmeUrl}
-											target="_blank"
-											rel="noopener noreferrer"
-										>
-											この snapshot の README
-										</Button>
-									) : null}
-								</Cluster>
-							</div>
-						</GridItem>
-						{/* Issue #1266 round-22 (g02) — the boundary IS
-						    the lead figure: one comparison map places
-						    pc-setup beside dotfiles with each owner's
-						    range labelled in short forms, so the
-						    split reads before any prose. */}
-						<GridItem span={{ base: 12, lg: 7 }}>
-							<BoundaryMap />
-						</GridItem>
-					</Grid>
+										{snapshot.source.owner}/{snapshot.source.repo}
+									</TextLink>
+								</cite>
+							</blockquote>
+						) : null}
+						{/* Issue #1298 — the impact summary the README mirror
+					    lacked: what the excerpt actually contains, as
+					    counts a scanner can read before deciding to
+					    open the full text below. */}
+						{snapshot ? <ImpactStats snapshot={snapshot} /> : null}
+						<Cluster gap="4" className={css({ marginBlockStart: '6' })}>
+							<Button
+								as="a"
+								variant="primary"
+								size="sm"
+								href="https://github.com/rebuildup/dotfiles"
+								target="_blank"
+								rel="noopener noreferrer"
+							>
+								GitHub で見る
+							</Button>
+							{snapshot ? (
+								<Button
+									as="a"
+									variant="secondary"
+									size="sm"
+									href={snapshot.source.readmeUrl}
+									target="_blank"
+									rel="noopener noreferrer"
+								>
+									この snapshot の README
+								</Button>
+							) : null}
+						</Cluster>
+					</div>
 				</PageSection>
 
 				<FreshnessNotice view={view} />

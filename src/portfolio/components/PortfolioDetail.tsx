@@ -520,9 +520,23 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 																frameObjectPosition={
 																	annotation?.evidenceFrameObjectPosition ?? 'top'
 																}
+																// Issue #1266 round-29 (g04) —
+																// the screen itself carries the
+																// callouts: numbered badges pin
+																// the regions that embody this
+																// work's decisions, with the
+																// legend underneath.
+																frameOverlay={
+																	annotation?.evidenceMarkers?.length ? (
+																		<EvidenceScreenMarkers markers={annotation.evidenceMarkers} />
+																	) : undefined
+																}
 															/>
 														</Breakout>
 														<EvidenceRegionMap regions={annotation?.evidenceRegions} />
+														{annotation?.evidenceMarkers?.length ? (
+															<EvidenceMarkerLegend markers={annotation.evidenceMarkers} />
+														) : null}
 													</Stack>
 												) : null}
 												{project.links.length > 0 ? (
@@ -563,11 +577,21 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 											    without notes keeps the diagram
 											    at full measure. */
 											<div className={css({ marginBlock: '8' })}>
+												{/* Issue #1266 round-29 (g04) — the
+												    side column was too narrow for the
+												    notes: at 5/12 the region labels
+												    left the note text ~150px, which
+												    wrapped every few characters. The
+												    pair is now even (6/6): the new
+												    vertical connection diagram reads
+												    fine at half measure, and the
+												    annotations get the width they
+												    need. */}
 												<Grid template="12" gap="6" columnGap={{ base: '4', lg: '10' }}>
 													<GridItem
 														span={{
 															base: 12,
-															lg: annotation.implementationNotes?.length ? 7 : 12,
+															lg: annotation.implementationNotes?.length ? 6 : 12,
 														}}
 														className={css({ minWidth: '0' })}
 													>
@@ -575,7 +599,7 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 													</GridItem>
 													{annotation.implementationNotes?.length ? (
 														<GridItem
-															span={{ base: 12, lg: 5 }}
+															span={{ base: 12, lg: 6 }}
 															className={css({ minWidth: '0', alignSelf: 'start' })}
 														>
 															<EvidenceRegionMap regions={annotation.implementationNotes} />
@@ -1017,7 +1041,12 @@ function EvidenceRegionMap({
 				display: 'grid',
 				gridTemplateColumns: {
 					base: '1fr',
-					sm: 'minmax(0, 14rem) minmax(0, 1fr)',
+					// Issue #1266 round-29 (g04) — 14rem left the note
+					// column ~150px inside the half-width rail, which
+					// wrapped Japanese every few characters; 11rem
+					// keeps the region label scannable and roughly
+					// doubles the note's measure.
+					sm: 'minmax(0, 11rem) minmax(0, 1fr)',
 				},
 				columnGap: '4',
 				rowGap: '2',
@@ -1049,5 +1078,112 @@ function EvidenceRegionMap({
 				</Fragment>
 			))}
 		</dl>
+	);
+}
+
+/**
+ * The numbered badge shared by the on-screen markers and the
+ * legend (Issue #1266 round-29, g04): the operation fill (ink)
+ * with the inverse label, so the pin reads on both light and
+ * dark captures; the strong-rule border keeps it a boundary the
+ * eye can find against any bitmap content.
+ */
+const evidenceMarkerBadgeClass = css({
+	display: 'inline-flex',
+	alignItems: 'center',
+	justifyContent: 'center',
+	width: '24px',
+	height: '24px',
+	borderRadius: 'full',
+	backgroundColor: 'bg.accent',
+	color: 'text.inverse',
+	fontFamily: 'mono',
+	fontSize: 'xs',
+	fontWeight: '700',
+	lineHeight: '1',
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.strong',
+});
+
+/**
+ * EvidenceScreenMarkers — the on-screen half of the outcome
+ * chapter's callouts (Issue #1266 round-29, g04). Each badge is
+ * positioned by percentage of the frame box so the pin lands on
+ * the same spot of the bitmap at every viewport width; the whole
+ * overlay is aria-hidden because `EvidenceMarkerLegend` carries
+ * the same words as text.
+ */
+function EvidenceScreenMarkers({
+	markers,
+}: {
+	markers: NonNullable<CaseAnnotation['evidenceMarkers']>;
+}) {
+	return (
+		<span
+			aria-hidden="true"
+			className={css({ position: 'absolute', inset: '0', pointerEvents: 'none' })}
+		>
+			{markers.map((marker, index) => (
+				<span
+					key={marker.label}
+					className={css({
+						position: 'absolute',
+						left: marker.left,
+						top: marker.top,
+						transform: 'translate(-50%, -50%)',
+					})}
+				>
+					<span className={evidenceMarkerBadgeClass}>{index + 1}</span>
+				</span>
+			))}
+		</span>
+	);
+}
+
+/**
+ * EvidenceMarkerLegend — the text half of the outcome callouts:
+ * the same numbered badges and the same labels the on-screen pins
+ * carry, so a reader who cannot see the overlay (or prefers text)
+ * still gets which region embodies which decision.
+ */
+function EvidenceMarkerLegend({
+	markers,
+}: {
+	markers: NonNullable<CaseAnnotation['evidenceMarkers']>;
+}) {
+	return (
+		<ol
+			className={css({
+				margin: '0',
+				marginBlockStart: '6',
+				padding: '0',
+				listStyle: 'none',
+				display: 'flex',
+				flexDirection: 'column',
+				gap: '2',
+			})}
+		>
+			{markers.map((marker, index) => (
+				<li
+					key={marker.label}
+					className={css({ display: 'flex', gap: '3', alignItems: 'baseline' })}
+				>
+					<span className={evidenceMarkerBadgeClass} style={{ flexShrink: 0 }}>
+						{index + 1}
+					</span>
+					<span
+						className={css({
+							fontFamily: 'sans',
+							fontSize: 'sm',
+							lineHeight: '1.6',
+							color: 'text.muted',
+						})}
+					>
+						{marker.label}
+					</span>
+				</li>
+			))}
+		</ol>
 	);
 }

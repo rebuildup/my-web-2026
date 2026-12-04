@@ -1,4 +1,4 @@
-import { type ReactEventHandler, useState } from 'react';
+import { type ReactEventHandler, type ReactNode, useState } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { Stack } from '../../editorial/primitives/Flow';
 import { eyebrowMonoXsLoose } from '../../editorial/primitives/shared-styles';
@@ -93,6 +93,16 @@ export interface PortfolioMediaProps {
 	 * it travels in the same inline style.
 	 */
 	frameObjectPosition?: string;
+	/**
+	 * Issue #1266 round-29 (g04) — an overlay painted ON the image
+	 * box (callout markers, region pins). Rendered inside a
+	 * `position: relative` wrapper around the `<img>` only, so
+	 * percentage coordinates address the FRAME, not the caption;
+	 * the caller owns the overlay's own `position: absolute`
+	 * content. Ignored on the placeholder branch — there is no
+	 * bitmap to point at.
+	 */
+	frameOverlay?: ReactNode;
 }
 
 /**
@@ -126,6 +136,7 @@ export function PortfolioMediaFigure({
 	className,
 	frameAspectRatio,
 	frameObjectPosition,
+	frameOverlay,
 }: PortfolioMediaProps) {
 	const [errored, setErrored] = useState(false);
 	const handleError: ReactEventHandler<HTMLImageElement> = () => {
@@ -159,21 +170,24 @@ export function PortfolioMediaFigure({
 
 	return (
 		<Stack as="figure" gap="2" className={cx(css({ margin: '0' }), className)}>
-			<img
-				src={media.url}
-				alt={media.alt}
-				width={size?.width}
-				height={size?.height}
-				loading={loading}
-				decoding="async"
-				onError={handleError}
-				className={cx(imageStyle, frameAspectRatio ? frameCropStyle : undefined)}
-				style={
-					aspectRatio || frameObjectPosition
-						? { aspectRatio, objectPosition: frameObjectPosition }
-						: undefined
-				}
-			/>
+			<span className={css({ position: 'relative', display: 'block' })}>
+				<img
+					src={media.url}
+					alt={media.alt}
+					width={size?.width}
+					height={size?.height}
+					loading={loading}
+					decoding="async"
+					onError={handleError}
+					className={cx(imageStyle, frameAspectRatio ? frameCropStyle : undefined)}
+					style={
+						aspectRatio || frameObjectPosition
+							? { aspectRatio, objectPosition: frameObjectPosition }
+							: undefined
+					}
+				/>
+				{frameOverlay}
+			</span>
 			{media.caption ? <figcaption className={captionStyle}>{media.caption}</figcaption> : null}
 		</Stack>
 	);

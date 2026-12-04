@@ -100,6 +100,23 @@ export interface CaseAnnotation {
 	 * delivery eyebrow.
 	 */
 	readonly deliveryLane?: string;
+	/**
+	 * On-screen callouts for the evidence screen (Issue #1266
+	 * round-29, g04): each marker pins a numbered badge to a region
+	 * of the published capture — `left` / `top` are percentages of
+	 * the FRAME box, authored against the committed bitmap's
+	 * visible band — and `label` says which design decision that
+	 * region is the result of. The figure renders them as an
+	 * overlay on the screen plus a numbered legend underneath, so
+	 * the outcome chapter points at the picture itself instead of
+	 * only listing regions below it. A slug without an entry
+	 * renders no markers.
+	 */
+	readonly evidenceMarkers?: readonly {
+		readonly left: string;
+		readonly top: string;
+		readonly label: string;
+	}[];
 }
 
 const annotationNodeClass = css({
@@ -143,20 +160,60 @@ const annotationArrowClass = css({
 });
 
 /**
+ * The Worker plate — the implementation figure's pivot (Issue
+ * #1266 round-29, g04). It is the ONE deployment AND the point
+ * where the two request paths diverge, so it takes the full
+ * measure of the figure and the stronger rule; the dispatch
+ * lines inside it name the exact prefix split `src/server.ts`
+ * performs, which is what makes "where the paths divide" readable
+ * without prose.
+ */
+const workerPlateClass = css({
+	display: 'flex',
+	flexDirection: 'column',
+	gap: '1',
+	paddingBlock: '5',
+	paddingInline: '6',
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.strong',
+	borderRadius: 'md',
+	backgroundColor: 'bg.canvas',
+	minWidth: '0',
+});
+
+const dispatchLineClass = css({
+	fontFamily: 'mono',
+	fontSize: 'sm',
+	lineHeight: '1.7',
+	color: 'text.default',
+	overflowWrap: 'anywhere',
+});
+
+/**
  * my-web-2026 — the judgment the implementation section states:
  * TanStack Start owns the UI and internal operations, Hono owns
  * the external HTTP boundary, and BOTH ship inside the one
- * Cloudflare Worker deployment (AGENTS.md §2/§3). The diagram draws
- * that split as two lanes meeting at the Worker — the relation the
- * prose names, visible before it is read.
+ * Cloudflare Worker deployment (AGENTS.md §2/§3).
+ *
+ * Round-29 (g04) redraws it as ONE connection figure read top to
+ * bottom: the Worker plate sits on top carrying the exact
+ * `src/server.ts` prefix split — the point where the two request
+ * paths diverge — and each lane hangs below it on its own column
+ * with a ↓ that always lands on a visible plate. The round-28
+ * flex-wrap row let an arrow detach from its target and broke the
+ * reading order; a grid of self-contained lane columns cannot
+ * clip. Lane eyebrows keep printing the SAME labels
+ * `implementationNotes`, `evidenceRegions` and `outcomeTrace`
+ * use verbatim, so the diagram, the bridge and the published
+ * screen stay one labelled path.
  */
 const MY_WEB_2026_IMPLEMENTATION_DIAGRAM = (
 	<div
 		className={css({
 			display: 'flex',
-			alignItems: 'flex-start',
-			flexWrap: 'wrap',
-			gap: '3',
+			flexDirection: 'column',
+			gap: '6',
 			// Issue #1266 round-9 (g04) — the page owns the diagram's
 			// beat now: the implementation act pairs it with the
 			// outcome screen inside one grid, so the node carries no
@@ -168,23 +225,38 @@ const MY_WEB_2026_IMPLEMENTATION_DIAGRAM = (
 			borderColor: 'border.subtle',
 			borderRadius: 'md',
 			backgroundColor: 'bg.surface',
+			minWidth: '0',
 		})}
 	>
+		<div className={workerPlateClass}>
+			<span className={annotationSubClass}>合流点 — Cloudflare Worker</span>
+			<span className={annotationTitleClass}>Cloudflare Worker — src/server.ts</span>
+			<span className={annotationSubClass}>1 deployment — path prefix が2経路の分岐点</span>
+			<div
+				className={css({
+					display: 'flex',
+					flexDirection: 'column',
+					gap: '1',
+					marginBlockStart: '3',
+				})}
+			>
+				<span className={dispatchLineClass}>
+					/api/v1/* · /webhooks/* · /oauth/* · /integrations/* → Hono
+				</span>
+				<span className={dispatchLineClass}>
+					その他の path → TanStack Start（SSR / server functions）
+				</span>
+			</div>
+		</div>
 		<div
 			className={css({
-				display: 'flex',
-				flexDirection: 'column',
-				gap: '3',
-				minWidth: '0',
+				display: 'grid',
+				gridTemplateColumns: { base: '1fr', sm: '1fr 1fr' },
+				gap: '6',
+				alignItems: 'stretch',
 			})}
 		>
-			{/* Issue #1266 round-28 (g04) — the lane eyebrows now print
-			    the SAME labels `implementationNotes`, `evidenceRegions`
-			    and `outcomeTrace` use verbatim, so the diagram, the
-			    bridge and the published screen are read as one
-			    labelled path, not three paraphrases. */}
-			<span className={annotationSubClass}>公開ページ lane — TanStack Start</span>
-			<div className={css({ display: 'flex', flexWrap: 'wrap', gap: '3' })}>
+			<DiagramLane eyebrow="公開ページ lane — TanStack Start">
 				<span className={annotationNodeClass}>
 					<span className={annotationTitleClass}>TanStack Start</span>
 					<span className={annotationSubClass}>routes · SSR · server functions</span>
@@ -193,63 +265,46 @@ const MY_WEB_2026_IMPLEMENTATION_DIAGRAM = (
 					<span className={annotationTitleClass}>React 19</span>
 					<span className={annotationSubClass}>UI components</span>
 				</span>
-			</div>
-		</div>
-		<span aria-hidden="true" className={annotationArrowClass}>
-			→
-		</span>
-		<div
-			className={css({
-				display: 'flex',
-				flexDirection: 'column',
-				gap: '1',
-				minWidth: '0',
-			})}
-		>
-			<span className={annotationSubClass}>合流点 — Cloudflare Worker</span>
-			<span className={annotationNodeClass}>
-				<span className={annotationTitleClass}>Cloudflare Worker</span>
-				<span className={annotationSubClass}>src/server.ts — 1 deployment</span>
-			</span>
-		</div>
-		<span aria-hidden="true" className={annotationArrowClass}>
-			→
-		</span>
-		<div
-			className={css({
-				display: 'flex',
-				flexDirection: 'column',
-				gap: '3',
-				minWidth: '0',
-			})}
-		>
-			<span className={annotationSubClass}>外部 HTTP 境界 lane — Hono</span>
-			<span className={annotationNodeClass}>
-				<span className={annotationTitleClass}>Hono</span>
-				<span className={annotationSubClass}>/api/v1/* · /webhooks/* · /oauth/*</span>
-			</span>
+			</DiagramLane>
+			<DiagramLane eyebrow="外部 HTTP 境界 lane — Hono">
+				<span className={annotationNodeClass}>
+					<span className={annotationTitleClass}>Hono</span>
+					<span className={annotationSubClass}>
+						/api/v1/* · /webhooks/* · /oauth/* · /integrations/*
+					</span>
+				</span>
+			</DiagramLane>
 		</div>
 	</div>
 );
 
 /**
- * my-web-2026 — the MOTIVATION figure (Issue #1266 round-19, g04).
+ * my-web-2026 — the MOTIVATION figure (Issue #1266 round-19, g04;
+ * rebuilt as a screen comparison round-29, g04).
  *
  * The chapter's whole argument is one sentence: the site stopped
  * being "単なる作品一覧" and became a 基盤 that keeps 制作活動 and
- * 公開ツール managed and published. The figure draws exactly that
- * before → decision → after relation, and the chip row under it
- * names what the base actually carries — every label restates the
- * implementation section's own list (Notion CMS portfolio, Web
- * tools, external integrations, one Worker deployment), so the
- * diagram cannot claim a capability the case study does not.
+ * 公開ツール managed and published. The round-28 review asked the
+ * motivation to SHOW the change — 旧サイトから何を変えたか — as a
+ * screen comparison, not a row of boxes. The figure therefore
+ * draws two schematic screens side by side: the my-web-2025 frame
+ * is a title plus a plain list of works, the my-web-2026 frame is
+ * a hero band over a works grid with a tools strip — the same
+ * before → after relation the prose states, legible without
+ * reading it. Every wireframe block is schematic (bars and
+ * tiles), never a fake screenshot; the chip row under the frames
+ * still names what the base actually carries — every label
+ * restates the implementation section's own list (Notion CMS
+ * portfolio, Web tools, external integrations, one Worker
+ * deployment), so the diagram cannot claim a capability the case
+ * study does not.
  */
 const MY_WEB_2026_MOTIVATION_DIAGRAM = (
 	<div
 		className={css({
 			display: 'flex',
 			flexDirection: 'column',
-			gap: '5',
+			gap: '6',
 			padding: '8',
 			borderWidth: '1px',
 			borderStyle: 'solid',
@@ -260,32 +315,74 @@ const MY_WEB_2026_MOTIVATION_DIAGRAM = (
 	>
 		<div
 			className={css({
-				display: 'flex',
-				alignItems: 'center',
-				flexWrap: 'wrap',
-				gap: '3',
+				display: 'grid',
+				gridTemplateColumns: { base: '1fr', md: 'minmax(0, 1fr) auto minmax(0, 1fr)' },
+				gap: { base: '4', md: '6' },
+				alignItems: 'stretch',
 			})}
 		>
-			<span className={annotationNodeClass}>
-				<span className={annotationTitleClass}>my-web-2025</span>
-				<span className={annotationSubClass}>作品一覧 — portfolio だけの個人サイト</span>
-			</span>
-			<span aria-hidden="true" className={annotationArrowClass}>
-				→
-			</span>
-			<span className={annotationNodeClass}>
-				<span className={annotationTitleClass}>基盤への刷新</span>
-				<span className={annotationSubClass}>
-					制作活動と公開ツールを継続的に管理・発信できる土台へ
+			<ComparisonScreen label="my-web-2025" caption="作品一覧だけの個人サイト">
+				<ScreenNav />
+				<WireBar width="55%" tall />
+				<div className={css({ display: 'flex', flexDirection: 'column', gap: '3' })}>
+					{[0, 1, 2].map((row) => (
+						<div key={row} className={css({ display: 'flex', gap: '3', alignItems: 'center' })}>
+							<WireThumb />
+							<div
+								className={css({
+									display: 'flex',
+									flexDirection: 'column',
+									gap: '2',
+									flex: '1',
+									minWidth: '0',
+								})}
+							>
+								<WireBar width="70%" />
+								<WireBar width="45%" />
+							</div>
+						</div>
+					))}
+				</div>
+			</ComparisonScreen>
+			<div
+				className={css({
+					display: 'flex',
+					flexDirection: { base: 'row', md: 'column' },
+					alignItems: 'center',
+					justifyContent: 'center',
+					gap: '2',
+				})}
+			>
+				<span aria-hidden="true" className={annotationArrowClass}>
+					<span className={css({ display: { base: 'none', md: 'inline' } })}>→</span>
+					<span className={css({ display: { base: 'inline', md: 'none' } })}>↓</span>
 				</span>
-			</span>
-			<span aria-hidden="true" className={annotationArrowClass}>
-				→
-			</span>
-			<span className={annotationNodeClass}>
-				<span className={annotationTitleClass}>my-web-2026</span>
-				<span className={annotationSubClass}>1 つの Web platform — モジュラーモノリス</span>
-			</span>
+				<span className={annotationSubClass}>刷新</span>
+			</div>
+			<ComparisonScreen
+				label="my-web-2026"
+				caption="制作活動と公開ツールを継続的に管理・発信できる基盤"
+			>
+				<ScreenNav />
+				<WireBar width="100%" tall />
+				<div
+					className={css({
+						display: 'grid',
+						gridTemplateColumns: '1fr 1fr',
+						gap: '3',
+					})}
+				>
+					<WireTile />
+					<WireTile />
+					<WireTile />
+					<WireTile />
+				</div>
+				<div className={css({ display: 'flex', gap: '2' })}>
+					<WireChip />
+					<WireChip />
+					<WireChip />
+				</div>
+			</ComparisonScreen>
 		</div>
 		<div
 			className={css({
@@ -322,6 +419,216 @@ const MY_WEB_2026_MOTIVATION_DIAGRAM = (
 		</div>
 	</div>
 );
+
+/**
+ * One lane of the implementation figure: the ↓ sits in the lane's
+ * own grid column directly above its plate, so the arrow always
+ * lands on a visible node — the round-28 clipped-arrow defect came
+ * from a wrapping flex row whose arrow could detach from its
+ * target, and this structure cannot reproduce it.
+ */
+function DiagramLane({
+	eyebrow,
+	children,
+}: {
+	readonly eyebrow: string;
+	readonly children: ReactNode;
+}) {
+	return (
+		<div
+			className={css({
+				display: 'flex',
+				flexDirection: 'column',
+				alignItems: 'center',
+				gap: '3',
+				minWidth: '0',
+			})}
+		>
+			<span aria-hidden="true" className={annotationArrowClass}>
+				↓
+			</span>
+			<div
+				className={css({
+					width: '100%',
+					display: 'flex',
+					flexDirection: 'column',
+					gap: '3',
+					padding: '4',
+					borderWidth: '1px',
+					borderStyle: 'solid',
+					borderColor: 'border.subtle',
+					borderRadius: 'md',
+					backgroundColor: 'bg.canvas',
+				})}
+			>
+				<span className={cx(annotationSubClass, css({ textAlign: 'center' }))}>{eyebrow}</span>
+				{children}
+			</div>
+		</div>
+	);
+}
+
+/**
+ * One schematic "screen" of the motivation comparison: a bordered
+ * frame with wireframe content only — bars and tiles, never a
+ * fake screenshot — captioned underneath with the site's name and
+ * what it was.
+ */
+function ComparisonScreen({
+	label,
+	caption,
+	children,
+}: {
+	readonly label: string;
+	readonly caption: string;
+	readonly children: ReactNode;
+}) {
+	return (
+		<figure
+			className={css({
+				margin: '0',
+				display: 'flex',
+				flexDirection: 'column',
+				gap: '3',
+				minWidth: '0',
+			})}
+		>
+			<div
+				className={css({
+					flex: '1',
+					display: 'flex',
+					flexDirection: 'column',
+					gap: '3',
+					padding: '4',
+					aspectRatio: '4 / 3',
+					backgroundColor: 'bg.canvas',
+					borderWidth: '1px',
+					borderStyle: 'solid',
+					borderColor: 'border.subtle',
+					borderRadius: 'md',
+					overflow: 'hidden',
+				})}
+			>
+				{children}
+			</div>
+			<figcaption
+				className={css({
+					display: 'flex',
+					flexWrap: 'wrap',
+					alignItems: 'baseline',
+					gap: '2',
+				})}
+			>
+				<span
+					className={css({
+						fontFamily: 'sans',
+						fontSize: 'md',
+						fontWeight: '700',
+						color: 'text.default',
+					})}
+				>
+					{label}
+				</span>
+				<span className={annotationSubClass}>{caption}</span>
+			</figcaption>
+		</figure>
+	);
+}
+
+/** A row of small bars standing in for a page's navigation. */
+function ScreenNav() {
+	return (
+		<span
+			aria-hidden="true"
+			className={css({
+				display: 'flex',
+				alignItems: 'center',
+				gap: '3',
+				paddingBlockEnd: '3',
+				borderBlockEndWidth: '1px',
+				borderBlockEndStyle: 'solid',
+				borderBlockEndColor: 'border.subtle',
+			})}
+		>
+			<WireBar width="18%" />
+			<WireBar width="12%" />
+			<WireBar width="12%" />
+		</span>
+	);
+}
+
+/** A sunken bar standing in for a line of text. */
+function WireBar({
+	width = '100%',
+	tall = false,
+}: { readonly width?: string; readonly tall?: boolean }) {
+	return (
+		<span
+			aria-hidden="true"
+			className={css({
+				display: 'block',
+				width,
+				height: tall ? '16px' : '8px',
+				backgroundColor: 'bg.subtle',
+				borderRadius: 'sm',
+			})}
+		/>
+	);
+}
+
+/** A raised tile standing in for a work's cover thumbnail. */
+function WireThumb() {
+	return (
+		<span
+			aria-hidden="true"
+			className={css({
+				flex: '0 0 30%',
+				aspectRatio: '16 / 10',
+				backgroundColor: 'bg.surface',
+				borderWidth: '1px',
+				borderStyle: 'solid',
+				borderColor: 'border.subtle',
+				borderRadius: 'sm',
+			})}
+		/>
+	);
+}
+
+/** A raised tile for the works grid — same material as WireThumb, grid-sized. */
+function WireTile() {
+	return (
+		<span
+			aria-hidden="true"
+			className={css({
+				display: 'block',
+				aspectRatio: '4 / 3',
+				backgroundColor: 'bg.surface',
+				borderWidth: '1px',
+				borderStyle: 'solid',
+				borderColor: 'border.subtle',
+				borderRadius: 'sm',
+			})}
+		/>
+	);
+}
+
+/** A small raised block standing in for a published tool entry. */
+function WireChip() {
+	return (
+		<span
+			aria-hidden="true"
+			className={css({
+				flex: '1',
+				height: '20px',
+				backgroundColor: 'bg.surface',
+				borderWidth: '1px',
+				borderStyle: 'solid',
+				borderColor: 'border.subtle',
+				borderRadius: 'sm',
+			})}
+		/>
+	);
+}
 
 const CASE_ANNOTATIONS: Readonly<Record<string, CaseAnnotation>> = {
 	'my-web-2026': {
@@ -400,6 +707,35 @@ const CASE_ANNOTATIONS: Readonly<Record<string, CaseAnnotation>> = {
 		// chapter prints it as the eyebrow the published screen
 		// "receives", closing the 実装 → 成果 loop on one label.
 		deliveryLane: '公開ページ lane — TanStack Start',
+		// Issue #1266 round-29 (g04) — the outcome chapter points AT
+		// the screen: numbered badges pin the three regions of the
+		// committed capture that carry this work's decisions, and the
+		// legend under the figure names which decision each region
+		// is the result of. Positions are percentages of the 4/1
+		// frame box, authored against the bitmap's visible band
+		// (the works-display strip between its navigation and the
+		// consent banner); the overlay is aria-hidden and the legend
+		// carries the same words for assistive tech.
+		evidenceMarkers: [
+			{
+				left: '32%',
+				top: '18%',
+				label:
+					'ページ見出しとリード — 公開ページ lane（TanStack Start）が SSR した公開ページそのもの。',
+			},
+			{
+				left: '38%',
+				top: '42%',
+				label:
+					'作品セクションの列 — portfolio obligation が Notion CMS の公開 snapshot を一覧へ投影。',
+			},
+			{
+				left: '30%',
+				top: '80%',
+				label:
+					'作品カバーとメタ情報 — editorial のメディアカード。設計判断の結果が画面上で確認できる。',
+			},
+		],
 		outcomeTrace: [
 			{
 				region: '公開ページ lane — TanStack Start',

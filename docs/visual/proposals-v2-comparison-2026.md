@@ -43,7 +43,7 @@ J/K/L の実装済み案を AC-01〜AC-09 と制作原則に照らした比較�
 - **リスク**: K の綴じ目帯は修正必須（コンテンツ横断）。J の下層浸透は工数大。L は parallax の実装複雑度が最も高いが reduced-motion 契約は確認済み。
 - **採択判断の軸候補**: (a) index/portfolio の第一印象の独自性、(b) 全 route への世界観浸透の実現可能性、(c) 実装・保守コスト、(d) owner の美的嗜好。
 
-## ステータス（2026-12-04 最終 — 採択判断可能状態）
+## ステータス（2026-12-04 最終・証跡補完済み — 採択判断可能状態）
 
 owner 第2次差し戻し（goal §12: テキスト主体・下層ページへの表現展開不足・
 first-view PASS と全ページ品質の混同禁止）を受け、全14公開 route の
@@ -55,9 +55,9 @@ full-page capture に対するデザイン完成度レビューを反復した�
 
 | 案 | branch | head | コード最終 fix | デザイン完成度レビュー |
 | --- | --- | --- | --- | --- |
-| J SCREENING ROOM | `1266-proposal-j` | `fa125104` | `c14addb9` | design-round-31 で light g01–g05 **全5シート PASS** |
-| K FIELD NOTES | `1266-proposal-k` | `db71557b` | `0139cc77` | design-round-28 で light g01–g05 **全5シート PASS** |
-| L WORKSHOP FLOOR | `1266-proposal-l` | `b1c3e70f` | `4a6d16ea` | design-round-verify で light g01–g05 **全5シート PASS** |
+| J SCREENING ROOM | `1266-proposal-j` | `1855412f` | `c14addb9` | design-round-31 で light g01–g05 **全5シート PASS** |
+| K FIELD NOTES | `1266-proposal-k` | `3b8a7bd0` | `0139cc77` | design-round-28 で light g01–g05 **全5シート PASS** |
+| L WORKSHOP FLOOR | `1266-proposal-l` | `c48154ff` | `4a6d16ea` | design-round-verify で light g01–g05 **全5シート PASS** |
 
 レビューは codex exec（視覚入力可能・追加課金なし）による
 design-director 批評。各ラウンドの verdict markdown は各案
@@ -84,16 +84,19 @@ L: `vision-review/design-round-verify/sheets/`）。
 
 ### 未実施・残リスク（正直な記録）
 
-- **mobile/dark の最終状態 full-page 静止画は未 commit**: design-quality
-  ループ後半は desktop light の full-page シートに集約した。mobile/dark
-  は初代 first-view sheet batch（round-4/5 で全 PASS、当時の head）と
-  `captures-v2-all` manifest が記録。最終 head での mobile/dark
-  full-page 再撮影は owner の採択後の統合検証で実施するのが効率的
-  （3案×全route の撮影は重い）。
+- **mobile/dark の最終状態 full-page 静止画**: 解消済み（2026-12-04 追記）。
+  `vite preview` の production build に対し `.tmp/capture-v2-one.mjs`
+  で 15 route × desktop/mobile × light/dark × firstview+full-page
+  （60 state records/案、全 HTTP 200）を最終 head で再撮影し、
+  `docs/visual/proposals/<name>/captures/final-v2/` に JPEG contact
+  sheet 20枚/案（4 state × 5 group）を commit。manifest は
+  `img/v2/<name>/{capture,reduced-motion}-manifest.json`。
+  reduced-motion first-view も同条件で再撮影済み（60 records/案）。
 - **動的ルートの代表データ比較**: `/portfolio/$slug` は
   `my-web-2026`、`/tools/$slug` は代表 slug で評価。全 slug の
   個別目視は未実施（機能同等性は dynamic-equiv 267 route で確認済み）。
 - **reduced-motion 動画**: 各案 home の1本のみ commit
-  （`*-home-scroll-rm.mp4`）。全 route の RM 版は未撮影。
+  （`*-home-scroll-rm.mp4`）。RM の静止画 first-view は全 route 分を
+  最終 head で再撮影済み（上記）。RM 動画の全 route 版は未撮影。
 - 採択・main 統合・公開は owner 判断。AGENTS.md の明示的 merge 承認
   境界は変更していない。

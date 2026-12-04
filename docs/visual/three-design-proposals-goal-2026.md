@@ -475,3 +475,12 @@ round-20 批評（09:27–09:32 JST、J/K の 10 シート）。**J 3/5 PASS（g
 - **K**: 残 FIX 1 — contact のみ（12回目: GitHub 主リンク+送る条件を「一枚の連絡票」として統合・掲載記録は面/余白で区切った下段参照欄 — 上段で連絡判断が完結する構図）。
 - 証跡: design-round-20 archive・push（J `a34894d5` / K `02d17688`）。audit-r20 全緑（baseline iframe のみ）。
 - round-21 修正 subagent 2件起動（J=2ページ、K=contact 単頁 — K は全 PASS 目前）。
+
+### 13.25 design-quality round 21 結果・round-22 修正（2026-12-04 10:00 JST）
+
+round-21 批評（09:48–09:54 JST、J/K の 10 シート）。レビュアーのページ別掘り下げが振動（PASS↔FIX の往復）を継続。**J 2/5 PASS（g01/g05）、K 2/5 PASS（g04/g05）**。
+
+- **J**: g02 dotfiles（THIN 3回目: 比較図はあるが文章が細い列に詰まり境界節が左右関係を引き継がない — 図中は短いラベル、境界節で同じ左右関係+代表例対応づけ）、g03 links（THIN 再発: 外部群を訪問目的が先に見えるプログラム構成へ — アカウント=サービス名↔識別名、開発=訪問目的優先）、g04 now（THIN 再発: 冒頭主役を最強の一場面に・一覧の説明反復を削り GitHub 観測は裏付け索引へ）。
+- **K**: g01 about（THIN 再発: 代表作と経験の再掲を一作品セクションに統合・画像/担当/技術を一目で・代表作直後の余白再配分）、g02 contact（THIN 13回目: 連絡票の個性はあるが欄が文章行のまま — GitHub 導線と用途を最初のひと目の主役に、送る前注意は余白で一段下げ）、g03 links（THIN 再発: サイト内入口を一まとまり・外部群は名前↔行き先の高速照合密度・群ごとの空間的差異）+ keyboard DEFECT（Option ラベル語中折返し）。
+- 証跡: design-round-21 archive・push（J `9deedbdb` / K `69a4b549`）。audit-r21 全緑。
+- round-22 修正 subagent 2件起動（J=3ページ、K=4項目）。

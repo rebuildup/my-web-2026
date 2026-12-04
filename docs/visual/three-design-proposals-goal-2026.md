@@ -551,3 +551,12 @@ round-26 批評（13:44–13:51 JST、J/K の light g01–g05 計 10 シート�
 - 証跡: design-round-26 archive・push（J `e9774aa4` / K `7216dabb`）。audit-r26 全緑（baseline iframe のみ）。
 - round-27 修正 subagent 2件起動（J=activity/commission/contact、K=contact 単頁 — K は contact だけが残る）。
 - 傾向: J は links/now が PASS 定着。K は commission/links が PASS 定着し contact のみ残留 — contact が両案で最も収束しにくい頁。
+
+### 13.33 design-quality round 27 結果・round-28 修正（2026-12-04 14:15 JST）
+
+round-27 批評（14:04–14:09 JST、J/K の light g01–g05 計 10 シート）。レビュアーの頁別振動が再燃。**J 2/5 PASS（g01/g03）、K 2/5 PASS（g03/g05）**。
+
+- **J**: g02 `/contact`（THIN 再発 + 欠陥: 確認履歴で GitHub リンクが行の下端に落下 → リンク・結果・経過日数の上端揃え、上段と履歴で同一窓口名を明示し連絡先→確認根拠を一続きに）、g04 `/portfolio-detail`（THIN 再発: 動機/実装が小図+広い余白段の連続、実画面が成果でようやく戻る → 実装図と公開画面を同一ラベルで結ぶ連続構図）、g05 `/stack`（ADEQUATE + `/tools` THIN: 冒頭の大小差を一覧にも — 用途群のまとまり・代表作は大きく他は短く比較・サムネイル切り出し）。
+- **K**: g01 `/about`（THIN 再発: 興味→技術→作品のつながりを紙面上に — 代表作画像を軸に使用技術と制作動機を同じ視野へ）、g02 `/contact`（THIN ~18回目: 「GitHubで相談する」を見出し直下の最強操作に・用件を隣接・送信前確認は主リンク添えの注記・見出し→連絡先→確認の視線順）、g04 `/now`（THIN: 冒頭で進行中一件の制作画面を主図版に・状態/最終更新/直近活動を図版のそばに・名付けPJは状態別まとまり・GitHub観測は簡潔行に）。
+- 証跡: design-round-27 archive・push（J/K）。audit-r27 全緑（J `/commission` の inverse Panel 内 neutral Badge 3件を accent tone へ修正 `ce4646bb` — 同型の inverse plate contrast trap の3度目の出現）。
+- round-28 修正 subagent 2件起動（J=contact/portfolio-detail/tools+stack polish、K=about/contact/now）。

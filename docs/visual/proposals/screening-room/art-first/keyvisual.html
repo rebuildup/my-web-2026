@@ -1,0 +1,111 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  html,body{margin:0;padding:0;background:#0a0c12;}
+  svg{display:block;}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
+  .sans{font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;}
+  .grain{opacity:.07;mix-blend-mode:overlay;}
+</style></head><body>
+<svg width="1600" height="1000" viewBox="0 0 1600 1000" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="theater" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0d1020"/><stop offset=".55" stop-color="#070910"/><stop offset="1" stop-color="#04050a"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffb85e" stop-opacity=".5"/>
+      <stop offset=".55" stop-color="#ffb85e" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#ffb85e" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="screenGlow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe9c4" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#ffe9c4" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="lampPool" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffc978" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#ffc978" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="14"/></filter>
+    <filter id="soft2" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="30"/></filter>
+    <pattern id="sprockets" width="46" height="26" patternUnits="userSpaceOnUse">
+      <rect width="46" height="26" fill="#0b0d14"/>
+      <rect x="8" y="7" width="12" height="12" rx="2" fill="#1d2333"/>
+      <rect x="28" y="7" width="12" height="12" rx="2" fill="#1d2333"/>
+    </pattern>
+    <clipPath id="screenClip"><rect x="596" y="150" width="808" height="500" rx="4"/></clipPath>
+    <clipPath id="frameClip"><rect x="0" y="0" width="220" height="140" rx="3"/></clipPath>
+  </defs>
+
+  <rect width="1600" height="1000" fill="url(#theater)"/>
+
+  <!-- screen wall + FEATURE presentation -->
+  <rect x="560" y="120" width="880" height="560" rx="6" fill="#0e1220" stroke="#2a3550" stroke-width="2"/>
+  <g clip-path="url(#screenClip)">
+    <image href="assets/screen-hero.png" x="596" y="150" width="808" height="760" preserveAspectRatio="xMidYMid slice"/>
+    <rect x="596" y="150" width="808" height="500" fill="url(#screenGlow)"/>
+  </g>
+  <!-- beam landing glow on screen face -->
+  <ellipse cx="620" cy="360" rx="110" ry="260" fill="#ffcf8f" opacity=".2" filter="url(#soft2)"/><circle cx="618" cy="360" r="26" fill="#ffe2b0" opacity=".5" filter="url(#soft)"/>
+  <!-- screen caption bar -->
+  <rect x="596" y="652" width="808" height="28" fill="#0a0d18"/>
+  <text class="mono" x="620" y="671" font-size="16" fill="#ffcf8f">NOW SHOWING — my-web-2026</text>
+  <text class="mono" x="1330" y="671" font-size="14" fill="#7d88a8" text-anchor="end">48min</text>
+
+  <!-- projector beam landing ON the screen -->
+  <polygon points="180,760 596,240 596,470 180,800" fill="url(#beam)" filter="url(#soft2)" opacity=".8"/>
+  <polygon points="260,780 596,300 596,430 260,810" fill="url(#beam)" opacity=".55" filter="url(#soft)"/>
+
+  <!-- booth + Melty projectionist (bigger, readable pose) -->
+  <!-- projectionist booth rides the beam's lower edge, clear of title block -->
+  <g transform="translate(150,700)">
+    <rect x="-10" y="-10" width="170" height="100" rx="10" fill="#131a2c" stroke="#2a3550"/>
+    <circle cx="0" cy="30" r="46" fill="url(#lampPool)"/>
+    <image href="assets/waving-0.png" x="14" y="6" width="86" height="92" opacity=".98"/>
+    <circle cx="86" cy="16" r="7" fill="#ffd9a0"/>
+    <text class="mono" x="-10" y="118" font-size="11" fill="#8d97b8">PROJECTIONIST</text>
+  </g>
+
+  <!-- one marquee film frame leaning on screen edge -->
+  <g transform="translate(1140,470) rotate(5)">
+    <rect x="-6" y="-6" width="216" height="146" rx="6" fill="#000" opacity=".55" filter="url(#soft)"/>
+    <rect x="0" y="0" width="204" height="134" rx="3" fill="#0e1220" stroke="#3a4666"/>
+    <image href="assets/tools.png" x="5" y="5" width="194" height="100" preserveAspectRatio="xMidYMid slice"/>
+    <text class="mono" x="8" y="124" font-size="10" fill="#ffb85e">NEXT — TOOLS</text>
+  </g>
+
+  <!-- film strip along bottom -->
+  <rect x="0" y="880" width="1600" height="120" fill="url(#sprockets)"/>
+  <g transform="translate(0,884)">
+    <image href="assets/index.png" x="120" y="12" width="200" height="96" preserveAspectRatio="xMidYMid slice" opacity=".92"/>
+    <image href="assets/about.png" x="360" y="12" width="200" height="96" preserveAspectRatio="xMidYMid slice" opacity=".92"/>
+    <image href="assets/stack.png" x="600" y="12" width="200" height="96" preserveAspectRatio="xMidYMid slice" opacity=".92"/>
+    <image href="assets/activity.png" x="840" y="12" width="200" height="96" preserveAspectRatio="xMidYMid slice" opacity=".92"/>
+    <image href="assets/contact.png" x="1080" y="12" width="200" height="96" preserveAspectRatio="xMidYMid slice" opacity=".92"/>
+    <image href="assets/design-system.png" x="1320" y="12" width="200" height="96" preserveAspectRatio="xMidYMid slice" opacity=".92"/>
+  </g>
+  <rect x="0" y="872" width="1600" height="8" fill="#ffb85e" opacity=".3"/>
+
+  <!-- typography: clear of frames -->
+  <text class="mono" x="80" y="130" font-size="22" fill="#ffb85e" letter-spacing="4">NOW SHOWING</text>
+  <text class="sans" x="80" y="205" font-size="80" font-weight="800" fill="#f2ead8">上映中</text>
+  <text class="sans" x="80" y="250" font-size="26" fill="#aeb8d4">samuido</text>
+  <text class="sans" x="80" y="284" font-size="20" fill="#6d7894">software · image · motion</text>
+  <text class="mono" x="80" y="318" font-size="17" fill="#ffcf8f">TC 00:14:32:07</text>
+  <text class="mono" x="80" y="344" font-size="13" fill="#8d97b8"> Reel 01/04 — Runtime 48min — DCP 2K</text>
+
+  <!-- programme block: brighter rows -->
+  <g transform="translate(1180,648)">
+    <rect x="0" y="0" width="360" height="212" rx="8" fill="#0d1120" stroke="#2a3550"/>
+    <text class="mono" x="24" y="42" font-size="14" fill="#ffb85e">TONIGHT'S PROGRAMME</text>
+    <g font-size="17">
+      <text x="24" y="84"><tspan fill="#ffcf8f" font-weight="700">19:00</tspan><tspan fill="#eef1fb" dx="14">my-web-2026</tspan></text>
+      <text x="24" y="116"><tspan fill="#9aa5c4">21:30</tspan><tspan fill="#c6cde2" dx="14">herdr-t3</tspan></text>
+      <text x="24" y="148"><tspan fill="#9aa5c4">23:00</tspan><tspan fill="#c6cde2" dx="14">FlashBeat</tspan></text>
+      <text x="24" y="180"><tspan fill="#9aa5c4">24:30</tspan><tspan fill="#c6cde2" dx="14">ae-test</tspan></text>
+    </g>
+    <rect x="24" y="198" width="80" height="4" fill="#ffb85e"/>
+  </g>
+
+  <filter id="grainF"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+  <rect width="1600" height="1000" filter="url(#grainF)" class="grain"/>
+</svg>
+</body></html>

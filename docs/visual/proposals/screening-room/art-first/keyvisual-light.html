@@ -1,0 +1,55 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  html,body{margin:0;padding:0;background:#e8e4d8;}
+  svg{display:block;}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
+  .sans{font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;}
+</style></head><body>
+<svg width="1600" height="1000" viewBox="0 0 1600 1000" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgl" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#efe9da"/><stop offset="1" stop-color="#ddd5c2"/>
+    </linearGradient>
+    <linearGradient id="beamL" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffb85e" stop-opacity=".55"/><stop offset="1" stop-color="#ffb85e" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="spL" width="44" height="24" patternUnits="userSpaceOnUse">
+      <rect width="44" height="24" fill="#e4ddca"/><rect x="8" y="6" width="11" height="11" rx="2" fill="#cfc4a6"/><rect x="27" y="6" width="11" height="11" rx="2" fill="#cfc4a6"/>
+    </pattern>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#bgl)"/>
+  <!-- title block -->
+  <text class="mono" x="80" y="60" font-size="18" fill="#8a4b12" letter-spacing="4">DAY SCREENING — LIGHT MODE</text>
+  <text class="sans" x="80" y="190" font-size="110" font-weight="800" fill="#1c1a14">上映中</text>
+  <text class="mono" x="84" y="245" font-size="24" fill="#8a4b12">TC 00:14:32:07 · Reel 01/04 · now showing</text>
+  <!-- screen -->
+  <rect x="80" y="310" width="1040" height="540" rx="10" fill="#101322" stroke="#3a352a" stroke-width="3"/>
+  <rect x="80" y="310" width="8" height="540" fill="#ffb85e" opacity=".5"/>
+  <polygon points="200,320 760,340 760,800 200,820" fill="url(#beamL)" opacity=".5"/>
+  <image href="assets/fv-index.png" x="110" y="330" width="980" height="490" preserveAspectRatio="xMidYMin slice"/>
+  <rect x="110" y="790" width="980" height="40" fill="#0a0c14"/>
+  <text class="mono" x="140" y="817" font-size="18" fill="#ffcf8f">my-web-2026 — 48min</text>
+  <image href="assets/idle-0.png" x="980" y="700" width="90" height="97" opacity=".95"/>
+  <!-- programme -->
+  <g transform="translate(1180,300)">
+    <rect width="340" height="540" rx="10" fill="#f4efe2" stroke="#c9c0a8" stroke-width="2"/>
+    <text class="mono" x="28" y="48" font-size="16" fill="#8a4b12">TONIGHT'S PROGRAMME</text>
+    <g font-size="19">
+      <text x="28" y="100"><tspan fill="#8a4b12" font-weight="700">19:00</tspan><tspan fill="#3a352a" dx="14">my-web-2026</tspan></text>
+      <text x="28" y="140"><tspan fill="#6d6552">21:30</tspan><tspan fill="#3a352a" dx="14">herdr-t3</tspan></text>
+      <text x="28" y="180"><tspan fill="#6d6552">23:00</tspan><tspan fill="#3a352a" dx="14">FlashBeat</tspan></text>
+      <text x="28" y="220"><tspan fill="#6d6552">24:30</tspan><tspan fill="#3a352a" dx="14">ae-test</tspan></text>
+    </g>
+    <rect x="28" y="260" width="284" height="2" fill="#c9c0a8"/>
+    <text class="mono" x="28" y="310" font-size="14" fill="#8a4b12">SEATS</text>
+    <text class="mono" x="28" y="345" font-size="14" fill="#6d6552">aisle · exit →</text>
+  </g>
+  <!-- film strip -->
+  <text class="mono" x="80" y="915" font-size="16" fill="#6d6552">REEL — index / tools / about</text>
+  <rect x="80" y="935" width="1440" height="52" fill="url(#spL)"/>
+  <image href="assets/fv-index.png" x="120" y="939" width="80" height="44" preserveAspectRatio="xMidYMin slice"/>
+  <image href="assets/fv-tools.png" x="230" y="939" width="80" height="44" preserveAspectRatio="xMidYMin slice"/>
+  <image href="assets/fv-about.png" x="340" y="939" width="80" height="44" preserveAspectRatio="xMidYMin slice"/>
+  <image href="assets/fv-portfolio.png" x="450" y="939" width="80" height="44" preserveAspectRatio="xMidYMin slice"/>
+</svg>
+</body></html>

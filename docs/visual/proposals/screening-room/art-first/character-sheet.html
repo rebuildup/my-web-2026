@@ -1,0 +1,78 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  html,body{margin:0;padding:0;background:#0d1020;}
+  svg{display:block;}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
+  .sans{font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;}
+  .cell{fill:#11152a;stroke:#2a3550;}
+  .lbl{fill:#8d97b8;}
+  .ttl{fill:#ffcf8f;}
+  img{image-rendering:auto;}
+</style></head><body>
+<svg width="1600" height="900" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1600" height="900" fill="#0d1020"/>
+  <text class="mono" x="60" y="70" font-size="26" fill="#ffcf8f" letter-spacing="3">MELTY — PROJECTIONIST CHARACTER SHEET</text>
+  <text class="sans" x="60" y="104" font-size="17" fill="#8d97b8">SCREENING ROOM (proposal J) — 映写技師。光源側に立ち、上映の進行を身体で示す。</text>
+
+  <!-- row 1: base poses -->
+  <g transform="translate(60,140)">
+    <rect class="cell" x="0" y="0" width="300" height="240" rx="10"/>
+    <image href="assets/idle-0.png" x="100" y="60" width="96" height="104" opacity=".95"/>
+    <text class="mono" x="16" y="222" font-size="13" class="lbl">IDLE — house light, awaiting reel</text>
+  </g>
+  <g transform="translate(390,140)">
+    <rect class="cell" x="0" y="0" width="300" height="240" rx="10"/>
+    <image href="assets/waving-0.png" x="102" y="60" width="96" height="104" opacity=".95"/>
+    <text class="mono" x="16" y="222" font-size="13" class="lbl">WAVE — reel change / cue</text>
+  </g>
+  <g transform="translate(720,140)">
+    <rect class="cell" x="0" y="0" width="300" height="240" rx="10"/>
+    <image href="assets/running-right-0.png" x="102" y="60" width="96" height="104" opacity=".95"/>
+    <text class="mono" x="16" y="222" font-size="13" class="lbl">RUN → — scene change sweep</text>
+  </g>
+  <g transform="translate(1050,140)">
+    <rect class="cell" x="0" y="0" width="300" height="240" rx="10"/>
+    <image href="assets/look-right-0.png" x="102" y="60" width="96" height="104" opacity=".95"/>
+    <text class="mono" x="16" y="222" font-size="13" class="lbl">LOOK → — audience reaction</text>
+  </g>
+  <g transform="translate(1380,140)">
+    <rect class="cell" x="0" y="0" width="140" height="240" rx="10"/>
+    <text class="mono" x="16" y="60" font-size="12" class="lbl">POSE</text>
+    <text class="mono" x="16" y="86" font-size="12" class="lbl">LOOK ↑ ↓ ←</text>
+    <image href="assets/look-up-0.png" x="22" y="110" width="96" height="52" opacity=".8"/>
+    <text class="mono" x="16" y="222" font-size="11" class="lbl">gaze variants</text>
+  </g>
+
+  <!-- row 2: role studies — Melty + booth/lamp/film context -->
+  <g transform="translate(60,430)">
+    <rect class="cell" x="0" y="0" width="460" height="400" rx="10"/>
+    <text class="mono" x="20" y="34" font-size="14" class="ttl">ROLE 01 — booth resident</text>
+    <rect x="60" y="80" width="340" height="180" rx="8" fill="#0a0d18" stroke="#2a3550"/>
+    <circle cx="230" cy="150" r="60" fill="#ffc978" opacity=".25"/>
+    <image href="assets/idle-0.png" x="182" y="120" width="96" height="104" opacity=".95"/>
+    <circle cx="330" cy="120" r="10" fill="#ffd9a0"/>
+    <text class="mono" x="20" y="310" font-size="12" class="lbl">idle at the lamp — the booth is his post; he never leaves frame right</text>
+  </g>
+  <g transform="translate(560,430)">
+    <rect class="cell" x="0" y="0" width="460" height="400" rx="10"/>
+    <text class="mono" x="20" y="34" font-size="14" class="ttl">ROLE 02 — changeover</text>
+    <rect x="60" y="80" width="340" height="180" rx="8" fill="#0a0d18" stroke="#2a3550"/>
+    <image href="assets/running-left-0.png" x="182" y="120" width="96" height="104" opacity=".95"/>
+    <rect x="80" y="230" width="300" height="10" fill="#1d2333"/>
+    <circle cx="120" cy="235" r="5" fill="#3a4666"/><circle cx="200" cy="235" r="5" fill="#3a4666"/><circle cx="280" cy="235" r="5" fill="#3a4666"/>
+    <text class="mono" x="20" y="310" font-size="12" class="lbl">run strip across the sprocket rail — scene transitions are HIS movement</text>
+  </g>
+  <g transform="translate(1060,430)">
+    <rect class="cell" x="0" y="0" width="460" height="400" rx="10"/>
+    <text class="mono" x="20" y="34" font-size="14" class="ttl">ROLE 03 — cue to audience</text>
+    <rect x="60" y="80" width="340" height="180" rx="8" fill="#0a0d18" stroke="#2a3550"/>
+    <image href="assets/waving-0.png" x="182" y="120" width="96" height="104" opacity=".95"/>
+    <path d="M250 120 q40 -30 80 -6" stroke="#ffb85e" stroke-width="3" fill="none" stroke-dasharray="6 6"/>
+    <text class="mono" x="250" y="110" font-size="12" fill="#ffb85e">cue</text>
+    <text class="mono" x="20" y="310" font-size="12" class="lbl">wave = start/next reel; the only pose that addresses the reader directly</text>
+  </g>
+
+  <!-- bottom note -->
+  <text class="mono" x="60" y="860" font-size="13" fill="#5d6780">Frames extracted from committed sprites (public/pets/melty/*.webp) — poses are existing assets; role studies show intended screen placement, not new artwork.</text>
+</svg>
+</body></html>

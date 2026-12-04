@@ -1,0 +1,67 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  html,body{margin:0;padding:0;background:#0d1120;}
+  svg{display:block;}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
+  .sans{font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;}
+</style></head><body>
+<svg width="390" height="800" viewBox="0 0 390 800" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#10152a"/><stop offset="1" stop-color="#070910"/>
+    </linearGradient>
+    <linearGradient id="beamM" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffb85e" stop-opacity=".4"/><stop offset="1" stop-color="#ffb85e" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="dimTop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#070910" stop-opacity=".82"/><stop offset=".55" stop-color="#070910" stop-opacity=".25"/><stop offset="1" stop-color="#070910" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="spM" width="40" height="22" patternUnits="userSpaceOnUse">
+      <rect width="40" height="22" fill="#0b0d14"/><rect x="7" y="5" width="10" height="10" rx="2" fill="#1d2333"/><rect x="24" y="5" width="10" height="10" rx="2" fill="#1d2333"/>
+    </pattern>
+    <clipPath id="scM"><rect x="16" y="170" width="358" height="220" rx="4"/></clipPath>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="10"/></filter>
+  </defs>
+  <rect width="390" height="800" fill="url(#bg)"/>
+  <!-- top: title block -->
+  <text class="mono" x="20" y="58" font-size="13" fill="#ffb85e" letter-spacing="3">NOW SHOWING</text>
+  <text class="sans" x="20" y="118" font-size="52" font-weight="800" fill="#f2ead8">上映中</text>
+  <text class="mono" x="20" y="148" font-size="13" fill="#ffcf8f">TC 00:14:32:07 · Reel 01/04</text>
+  <!-- light spill behind the screen -->
+  <rect x="4" y="160" width="382" height="252" rx="14" fill="#ffb85e" opacity=".10" filter="url(#soft)"/>
+  <!-- screen -->
+  <rect x="10" y="170" width="370" height="240" rx="8" fill="#0e1220" stroke="#2a3550" stroke-width="2"/>
+  <polygon points="20,180 195,180 195,400 20,400" fill="url(#beamM)" opacity=".5"/>
+  <g clip-path="url(#scM)">
+    <svg x="16" y="170" width="358" height="220" viewBox="0 0 350 240" preserveAspectRatio="xMidYMid slice">
+      <image href="assets/screen-mobile.png" x="0" y="-165" width="390" height="844" preserveAspectRatio="xMinYMin meet"/>
+    </svg>
+    <rect x="16" y="170" width="358" height="220" fill="url(#dimTop)"/>
+  </g>
+  <rect x="16" y="372" width="358" height="28" fill="#0a0d18"/>
+  <text class="mono" x="28" y="390" font-size="12" fill="#ffcf8f">my-web-2026 — 48min</text>
+  <!-- Melty on the screen's bottom-right corner -->
+  <image href="assets/idle-0.png" x="322" y="322" width="56" height="60" opacity=".95"/>
+  <!-- amber edge light on the frame -->
+  <rect x="10" y="170" width="370" height="240" rx="8" fill="none" stroke="#ffb85e" stroke-width="2" opacity=".55"/>
+  <!-- programme -->
+  <g transform="translate(20,430)">
+    <rect width="350" height="200" rx="8" fill="#0d1120" stroke="#2a3550"/>
+    <text class="mono" x="18" y="32" font-size="13" fill="#ffb85e">TONIGHT'S PROGRAMME</text>
+    <g font-size="15">
+      <text x="18" y="64"><tspan fill="#ffcf8f" font-weight="700">19:00</tspan><tspan fill="#eef1fb" dx="10">my-web-2026</tspan></text>
+      <text x="18" y="94"><tspan fill="#9aa5c4">21:30</tspan><tspan fill="#c6cde2" dx="10">herdr-t3</tspan></text>
+      <text x="18" y="124"><tspan fill="#9aa5c4">23:00</tspan><tspan fill="#c6cde2" dx="10">FlashBeat</tspan></text>
+      <text x="18" y="154"><tspan fill="#9aa5c4">24:30</tspan><tspan fill="#c6cde2" dx="10">ae-test</tspan></text>
+      <text x="18" y="182" fill="#aab4d0" font-size="13">doors 18:30 — no late admission</text>
+    </g>
+  </g>
+  <!-- film strip closes the board -->
+  <text class="mono" x="20" y="660" font-size="13" fill="#8d97b8">REEL — index / tools / about</text>
+  <rect x="0" y="680" width="390" height="70" fill="url(#spM)"/>
+  <image href="assets/fv-index.png" x="30" y="692" width="100" height="46" preserveAspectRatio="xMidYMin slice" opacity=".95"/>
+  <image href="assets/fv-tools.png" x="140" y="692" width="100" height="46" preserveAspectRatio="xMidYMin slice" opacity=".95"/>
+  <image href="assets/fv-about.png" x="250" y="692" width="100" height="46" preserveAspectRatio="xMidYMin slice" opacity=".95"/>
+  <rect x="0" y="750" width="390" height="50" fill="#05060c"/>
+</svg>
+</body></html>

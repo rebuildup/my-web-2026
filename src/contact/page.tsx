@@ -221,18 +221,21 @@ function channelHost(url: string): string {
 }
 
 function ContactRoutePanel({ channels }: { channels: readonly PublicContactChannel[] }) {
-	/* Issue #1266 round-24 (g02) — the black board is reorganised
-	   as a CHOOSER, not a channel card: 「何を相談できるか」 (the
-	   purpose, at display scale) and 「GitHub で開く」 (the filled
-	   operation button) are the two protagonists, and the
-	   repository name is demoted to the 宛先 / Addressee line it
-	   actually is. Each channel block then walks the reader through
-	   the page's whole order in numbered zones — 01 judge what you
-	   can ask → 02 open the window → 03 read the verification
-	   record — so the sequence is traceable from the paper alone,
-	   and the record link names the same 窓口 the ledger row below
-	   carries (the panel and the ledger already share the start-6
-	   column axis). */
+	/* Issue #1266 round-25 (g02) — the black board is ONE send-
+	   decision unit, not a channel card: the numbered beats walk
+	   the reader through the whole order — 01 judge what you can
+	   ask (the purpose, at display scale) → 02 open the window
+	   (the repository name demoted to the 宛先 / Addressee line,
+	   the filled 「〜で開く」 operation as the protagonist link)
+	   → 03 添付 / Attach → 04 送信前チェック / Before you send —
+	   so 「どこへ進めばよいか」 is answered by the board's own
+	   structure. The verification record stays demoted: quiet
+	   per-channel anchors inside each block plus the foot link,
+	   and the full ledger lives in the reference band below.
+	   Round-24 had already made purpose + open-action the two
+	   protagonists; round-25 completes the sequence the reviewer
+	   asked for (attach + pre-send checks were missing, so the
+	   board still read as stacked fine print). */
 	return (
 		<Panel variant="inverse" padding="10" radius="md" data-testid="contact-route-panel">
 			<Stack gap="6">
@@ -339,16 +342,75 @@ function ContactRoutePanel({ channels }: { channels: readonly PublicContactChann
 										</span>
 									</Button>
 								</div>
-								{/* 03 — 確認記録を読む: the hand-off names the
-								    SAME 窓口 the ledger row below carries, so
-								    panel and record bind by label as well as
-								    by the shared start-6 column axis. */}
+								{/* Issue #1266 round-25 (g02) — the record
+								    hand-off is DEMOTED inside the send
+								    sequence: no zone number, same quiet
+								    mono anchor, so the numbered beats
+								    (01 用件 → 02 宛先 → 03 添付 →
+								    04 送信前チェック) own the decision
+								    and the verification record reads as
+								    the reference it is. */}
 								<a href={`#contact-channel-${channel.id}`} className={recordAnchorClassName}>
-									03 · 確認記録 / record — {channel.label} ↓
+									確認記録 / record — {channel.label} ↓
 								</a>
 							</div>
 						);
 					})}
+					{/* Issue #1266 round-25 (g02) — the send decision's
+					    last two beats, shared by every channel so the
+					    board reads as ONE sequence (用件 → 宛先 →
+					    添付 → 送信前チェック) instead of a stack of
+					    per-channel fine print. The copy stays
+					    channel-agnostic on purpose: the attach
+					    affordance belongs to the destination service,
+					    not to this page, and this page never sends
+					    or attaches anything itself. */}
+					<div className={css({ paddingBlockStart: '5' })}>
+						<p className={cx(ticketEyebrowClassName, css({ marginBlockEnd: '3' }))}>
+							送る前に / Before you send
+						</p>
+						<div
+							className={css({
+								display: 'grid',
+								gridTemplateColumns: { base: '1fr', sm: '1fr 1fr' },
+								gap: '5',
+							})}
+						>
+							<div>
+								<p className={css({ ...eyebrowMonoXs, margin: '0' })}>03 · 添付 / Attach</p>
+								<p
+									className={css({
+										margin: '0',
+										marginBlockStart: '2',
+										fontFamily: 'sans',
+										fontSize: 'sm',
+										lineHeight: '1.7',
+										color: 'text.default',
+									})}
+								>
+									画像やファイルの添付は、開いた先のサービスが用意する方法で行います。このページからは送信も添付も行いません。
+								</p>
+							</div>
+							<div>
+								<p className={css({ ...eyebrowMonoXs, margin: '0' })}>
+									04 · 送信前チェック / Before you send
+								</p>
+								<p
+									className={css({
+										margin: '0',
+										marginBlockStart: '2',
+										fontFamily: 'sans',
+										fontSize: 'sm',
+										lineHeight: '1.7',
+										color: 'text.default',
+									})}
+								>
+									用件が channel
+									の用途に合っているか、個人情報や未公開の情報を含めていないかを確認してから開いてください。
+								</p>
+							</div>
+						</div>
+					</div>
 					{/* The neighbouring route, marked SUSPENDED so it
 					    reads as auxiliary next to the usable channel:
 					    commission inquiries go to `/commission`, whose

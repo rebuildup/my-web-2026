@@ -438,18 +438,112 @@ function FocusSupportRow({ item, index }: { item: NowFocusItem; index: number })
 
 /**
  * NowProtagonist — the `/now` hero's single scene (Issue #1266
- * round-22, g04).
+ * round-22, g04; cinema re-seat round-25, g04).
  *
- * The round-22 review read the hero as "one reading among several"
- * and asked for the page's strongest single scene: the 主軸
- * project's 概要 (current-work sentence), 進捗 (the measured fact
- * sheet) and 詳細への導線 (record + case-study links) gathered
- * beside its image — exactly what `FocusLeadCard` already composes.
- * This wrapper only seats that card on a raised plate so the
- * protagonist reads as THE scene of the page, not a roster row.
- * The remaining focus records are not repeated here: they stay in
- * the named enumeration below, which is the complete record.
+ * The round-22 review asked for the page's strongest single scene:
+ * the 主軸 project's 概要 (current-work sentence), 進捗 (the measured
+ * fact sheet) and 詳細への導線 (record + case-study links). The
+ * round-25 review then read the round-22 seating — a 7/5 media-info
+ * split inside a 7-track card — as "the protagonist screen is small
+ * and the narrow column stacks description and numbers", so the
+ * first thing entering the eye was information volume, not the work.
+ * The scene is now re-seated as a cinema frame: the cover (or the
+ * honest plate) spans the FULL hero measure at 21/9, and the name /
+ * sentence / links gather on the left under it while the fact sheet
+ * takes the right — the screen is the protagonist, the facts are its
+ * caption. The remaining focus records are not repeated here: they
+ * stay in the named enumeration below, the complete record.
  */
+/* Issue #1266 round-25 (g04) — the protagonist's frame is a
+   CINEMA frame, not a card thumbnail: 21/9 across the full hero
+   measure, so the work's screen is the largest single surface in
+   the first view. `object-position: top` keeps the cover's title
+   band inside the crop (same rule the portfolio posters use). */
+const PROTAGONIST_MEDIA_RATIO = '21 / 9';
+
+const protagonistSceneClassName = /* @__PURE__ */ css({
+	display: 'flex',
+	flexDirection: 'column',
+	gap: '6',
+	minWidth: '0',
+});
+
+const protagonistInfoClassName = /* @__PURE__ */ css({
+	display: 'grid',
+	gridTemplateColumns: { base: '1fr', lg: 'minmax(0, 3fr) minmax(0, 2fr)' },
+	gap: '6',
+	alignItems: 'start',
+	minWidth: '0',
+});
+
+const protagonistNameClassName = /* @__PURE__ */ css({
+	margin: '0',
+	marginBlockStart: '3',
+	fontFamily: 'heading',
+	fontSize: { base: '2xl', lg: '3xl' },
+	fontWeight: '700',
+	color: 'text.default',
+	lineHeight: '1.2',
+	letterSpacing: '-0.01em',
+});
+
+const protagonistMediaClassName = /* @__PURE__ */ css({
+	aspectRatio: PROTAGONIST_MEDIA_RATIO,
+	width: '100%',
+	display: 'grid',
+	placeItems: 'center',
+	backgroundColor: 'bg.subtle',
+	border: '1px solid {colors.border.subtle}',
+	borderRadius: '6px',
+	padding: '8',
+	textAlign: 'center',
+});
+
+const protagonistPlateNameClassName = /* @__PURE__ */ css({
+	margin: '0',
+	fontFamily: 'heading',
+	fontSize: { base: '2xl', lg: '3xl' },
+	fontWeight: '700',
+	color: 'text.muted',
+	lineHeight: '1.2',
+	letterSpacing: '-0.01em',
+});
+
+/**
+ * The protagonist's media at cinema scale (Issue #1266 round-25,
+ * g04): the cover — or the honest typographic plate at the SAME
+ * 21/9 frame — spans the full hero measure, so the work itself is
+ * what the first view is about and the name / facts / links below
+ * read as its caption block, not as a rival column of small text.
+ */
+function ProtagonistMedia({ item }: { item: NowFocusItem }) {
+	const { record, cover } = item;
+	if (cover?.media) {
+		return (
+			<a
+				href={`/portfolio/${cover.slug}`}
+				className={mediaLinkClassName}
+				data-testid="now-focus-cover-link"
+			>
+				<PortfolioMediaFigure
+					media={cover.media}
+					loading="eager"
+					frameAspectRatio={PROTAGONIST_MEDIA_RATIO}
+					frameObjectPosition="top"
+				/>
+			</a>
+		);
+	}
+	return (
+		<div className={protagonistMediaClassName} data-testid="now-focus-plate">
+			<div>
+				<p className={protagonistPlateNameClassName}>{record.name}</p>
+				<p className={plateNoteClassName}>No cover published</p>
+			</div>
+		</div>
+	);
+}
+
 const protagonistPlateClassName = /* @__PURE__ */ css({
 	backgroundColor: 'bg.surface',
 	borderWidth: '1px',
@@ -461,11 +555,53 @@ const protagonistPlateClassName = /* @__PURE__ */ css({
 });
 
 export function NowProtagonist({ item, today }: { item: NowFocusItem; today: string }) {
+	const { record } = item;
+	const levelLabel = nowFocusLevelLabel(record);
+	/* Issue #1266 round-25 (g04) — the scene is re-seated: the work's
+	   screen takes the full measure at 21/9 (the protagonist), and
+	   the name / current-work sentence / detail links gather on the
+	   left under it while the measured fact sheet takes the right —
+	   description and update numbers sit BELOW the image, as the
+	   review asked, instead of competing with it inside a narrow
+	   card column. */
 	return (
 		<div className={protagonistPlateClassName} data-testid="now-protagonist">
-			<ul className={cx(listResetClassName, css({ margin: '0', padding: '0' }))}>
-				<FocusLeadCard item={item} today={today} index={0} />
-			</ul>
+			<div
+				data-testid="now-focus-item"
+				data-project-id={record.id}
+				data-focus-weight="lead"
+				className={protagonistSceneClassName}
+			>
+				<ProtagonistMedia item={item} />
+				<div className={protagonistInfoClassName}>
+					<div className={css({ minWidth: '0' })}>
+						{levelLabel ? (
+							<span data-testid="now-focus-level" className={levelTagClassName}>
+								{levelLabel}
+							</span>
+						) : null}
+						<h3 className={protagonistNameClassName}>{record.name}</h3>
+						<p lang="ja" className={leadStatusClassName}>
+							{record.statusJa}
+						</p>
+						<div className={linkRowClassName}>
+							{record.link ? (
+								<TextLink href={record.link.href} variant="standalone">
+									<span>{record.link.label}</span>
+									<MaterialSymbol d={ARROW_FORWARD_PATH} size={16} />
+								</TextLink>
+							) : null}
+							{item.cover ? (
+								<TextLink href={`/portfolio/${item.cover.slug}`} variant="standalone">
+									<span>case study を読む</span>
+									<MaterialSymbol d={ARROW_FORWARD_PATH} size={16} />
+								</TextLink>
+							) : null}
+						</div>
+					</div>
+					<FocusFacts record={record} today={today} />
+				</div>
+			</div>
 		</div>
 	);
 }

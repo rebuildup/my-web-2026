@@ -17,10 +17,11 @@ import type { NowFocusItem } from './focus';
  * wave 3; single-scene restructure Issue #1266 round-22, g04).
  *
  * The page's protagonist is the ONE project the owner marked 主軸:
- * its cover (or honest plate), its current-work sentence, its
- * measured progress facts and its detail links gathered beside the
- * image on a raised plate — the strongest single scene on the
- * page. The round-22 review read the previous hero (a three-item
+ * its cover (or honest plate) at cinema scale across the full hero
+ * measure, with its current-work sentence, measured progress facts
+ * and detail links gathered as the caption underneath — the
+ * strongest single scene on the page (round-25 g04 re-seat). The
+ * round-22 review read the previous hero (a three-item
  * roster plus two pulse boards) as several readings competing in
  * one view, with the same cases re-appearing below at different
  * granularity; the hero now carries exactly ONE record in depth and
@@ -46,7 +47,7 @@ export interface NowHeroProps {
 	/**
 	 * The single protagonist — the first 主軸 focus record (or the
 	 * first in-focus record when none declares 主軸). `undefined`
-	 * when the focus selection is empty; the right column then
+	 * when the focus selection is empty; the protagonist row then
 	 * does not render at all.
 	 */
 	readonly protagonist?: NowFocusItem;
@@ -140,6 +141,17 @@ const heroSceneClassName = css({
 	minWidth: '0',
 });
 
+/* Issue #1266 round-25 (g04) — the protagonist leaves the narrow
+   scene column and takes the FULL measure as its own grid row:
+   the cover is the page's answer, so it is no longer a small
+   screenshot inside a 7-track card. The scene head (cue + focus
+   heading + description) stays in the right rail beside the page
+   title; the protagonist band below spans all 12 tracks. */
+const heroProtagonistClassName = css({
+	gridColumn: { base: '1 / -1', lg: '1 / -1' },
+	minWidth: '0',
+});
+
 export function NowHero({
 	title,
 	titleEn,
@@ -154,11 +166,14 @@ export function NowHero({
 	return (
 		<PageSection rhythm="hero" labelledBy="now-hero-title">
 			<Container>
-				{/* Round-22 (g04) — ONE scene, two columns: the title
-				    rail on the left answers "where am I", the raised
-				    protagonist plate on the right IS the page's
-				    strongest image — the 主軸 project's cover beside
-				    its summary, progress facts and detail links. */}
+				{/* Round-22 (g04) — ONE scene: the title rail on the
+				    left answers "where am I" and the focus head on the
+				    right names what is on. Round-25 (g04) — the
+				    protagonist itself leaves the narrow column for a
+				    full-measure row below: the work's screen at cinema
+				    scale is the page's strongest image, with its name,
+				    sentence, facts and links gathered as the caption
+				    underneath. */}
 				<div className={heroGridClassName}>
 					<div className={heroRailClassName}>
 						<p className={eyebrowClassName}>/now</p>
@@ -192,6 +207,10 @@ export function NowHero({
 								{focusTitle} <span className={focusTitleEnClassName}>{focusTitleEn}</span>
 							</h2>
 							<p className={focusDescriptionClassName}>{focusDescription}</p>
+						</div>
+					) : null}
+					{protagonist ? (
+						<div className={heroProtagonistClassName}>
 							<NowProtagonist item={protagonist} today={today} />
 						</div>
 					) : null}

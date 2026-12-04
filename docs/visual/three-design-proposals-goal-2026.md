@@ -586,3 +586,12 @@ round-30 批評（15:30–15:32 JST、J の light g01–g05 のみ）。**J 4/5 
 - **J**: g02 FIX — ただし全3頁が ADEQUATE/STRONG で THIN 消滅。`/contact` は ADEQUATE へ昇格（r30 の抜本的比例修正が受理: 全幅「GitHubで開く」+ 用件を直上のラベル文脈に）。残るは polish 級の差別化要求: contact=黒面内で補足/運用情報を余白・明度差で一段下げ確認履歴への視線誘導、design-system=後半の比較章に比較単位の区切りと見本側への幅、dotfiles=冒頭図を概観として使い境界節では「pc-setup→dotfiles へ何が引き継がれるか」を一段進んだ図に（現状は冒頭とほぼ同じ関係を同じ見せ方で反復）。
 - 証跡: design-round-30 archive・push（J）。audit-r30 全緑（baseline iframe のみ、J `1aa3a459`）。
 - round-31 修正 subagent 1件起動（J=g02 の3頁 polish）。
+
+### 13.37 design-quality round 31 結果 — J 全シート PASS・3案収束（2026-12-04 16:00 JST）
+
+round-31 批評（15:49–15:52 JST、J の light g01–g05 のみ）。**J 5/5 PASS — 全シート揃って PASS に到達**。
+
+- **J**: r30 の polish 要求3件を全て解消 — `/contact` は ticket 単位の focus object 化+`mono.ink.disabled` による inverse plate 内の階層差（inverse rebind が muted/secondary を同一 plate ink に潰す制約の中で唯一の輝度差を持つ role を使用）、`/design-system` は CJK/Table-code 章を full-measure showcase + per-comparison 区切りへ、`/projects/dotfiles` は冒頭 BoundaryMap=概観のまま境界節を `BoundaryHandoff`（pc-setup が残すもの→dotfiles の bootstrap 手順）へ差し替え。
+- **収束状態**: J `3bf87830`（fix `c14addb9` + archive）、K `46b8b861`（r28 で全 PASS）、L `c8db25c7`（§13.27 で全 PASS）— **3案すべてが現行 sheet set で PASS**。design-quality loop は収束。
+- 証跡: design-round-31 archive・push（J `3bf87830`）。audit-r31 全緑（baseline iframe のみ、J `36564d86`）。
+- 残件: 採択判断は owner。最終証跡の集約（progress.md / evidence.md の round-31 反映）と Issue #1266 最終更新が残る。`mono.ink.disabled` の inverse plate 転用は code comment に記録済み（semantic stretch の可能性を reviewer が指摘する場合の検討材料）。

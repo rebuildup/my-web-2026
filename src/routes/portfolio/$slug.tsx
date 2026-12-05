@@ -6,6 +6,7 @@ import { BreadcrumbJsonLd, Breadcrumbs } from '../../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../../editorial/nav/Breadcrumbs.styles';
 import { composeSocialCard } from '../../editorial/social-card';
 import { CreativeWorkJsonLd } from '../../editorial/structured-data';
+import { CANON_LEAD_WORKS } from '../../editorial/workshop/canon';
 import { PortfolioDetail } from '../../portfolio/components';
 import { loadPortfolioAdjacent, loadPortfolioProject } from '../../portfolio/public';
 import { SlugSchema } from '../../portfolio/schema';
@@ -102,7 +103,11 @@ function DetailRoute() {
 				facts={creativeWorkFactsFromProject(project)}
 				author={personFactsFromAbout(ABOUT_DATA)}
 			/>
-			<PortfolioDetail project={project} adjacent={adjacent} />
+			<PortfolioDetail
+				project={project}
+				adjacent={adjacent}
+				primaryAction={CANON_LEAD_WORKS.find((work) => work.slug === project.slug)?.actions[0]}
+			/>
 		</>
 	);
 }

@@ -7,6 +7,7 @@ import { BreadcrumbJsonLd, Breadcrumbs } from '../../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../../editorial/nav/Breadcrumbs.styles';
 import { Container } from '../../editorial/primitives/Container';
 import { composeSocialCard } from '../../editorial/social-card';
+import { WorkshopBrowser } from '../../editorial/workshop/browser';
 import { PrivacyNoticeCompact } from '../../home/privacy-notice-compact';
 import { getCompactPrivacyNotice } from '../../home/privacy/load';
 import { HOME_REACTIONS_TARGET, getHomeReactions } from '../../home/public';
@@ -20,6 +21,7 @@ import {
 	type PortfolioProject,
 } from '../../portfolio/schema';
 import { effectivePortfolioFacets, parsePortfolioView } from '../../portfolio/views';
+import { resolveCanonLeadWorks } from './lead-works';
 
 /** Target key for the portfolio list page reactions. */
 export const PORTFOLIO_REACTIONS_TARGET = 'portfolio-list';
@@ -73,14 +75,24 @@ export const Route = createFileRoute('/portfolio/')({
 		// sequence added a full server-fn round trip to every list load.
 		const [page, reactions, privacyNotice] = await Promise.all([
 			listPortfolioProjects({
-				data: { facets: queryFacets.length > 0 ? [...queryFacets] : undefined },
+				data: {
+					facets: queryFacets.length > 0 ? [...queryFacets] : undefined,
+					limit: 100,
+				},
 			}),
 			getHomeReactions({ data: { target: PORTFOLIO_REACTIONS_TARGET } }),
 			// Issue #370 — compact data-notice pointer for the reaction
 			// surface on this page (see `src/routes/about.tsx`).
 			getCompactPrivacyNotice(),
 		]);
-		return { initialPage: page, activeFacets, queryFacets, reactions, privacyNotice };
+		return {
+			initialPage: page,
+			leadWorks: resolveCanonLeadWorks(page.projects),
+			activeFacets,
+			queryFacets,
+			reactions,
+			privacyNotice,
+		};
 	},
 	head: ({ loaderData }) => {
 		const title = 'Portfolio — rebuildup.dev';
@@ -126,7 +138,7 @@ function PortfolioRoute() {
 }
 
 function PortfolioFacetView() {
-	const { initialPage, activeFacets, queryFacets, reactions, privacyNotice } =
+	const { initialPage, leadWorks, activeFacets, queryFacets, reactions, privacyNotice } =
 		Route.useLoaderData();
 	// Issue #1048: the exhibition view is presentation layered on the
 	// catalogue query the loader already ran for the effective facet
@@ -176,6 +188,11 @@ function PortfolioFacetView() {
 			<Container>
 				<ReactionsWidget data={reactions} />
 			</Container>
+			{/* Issue #1266 (goal §15) — the workshop browser: the
+			    canon's three lead works on the bench, choice and detail
+			    link in sync. The catalogue below stays the enumeration
+			    owner. */}
+			{leadWorks.length > 0 ? <WorkshopBrowser works={leadWorks} /> : null}
 			<PortfolioList
 				initialPage={initialPage}
 				activeFacets={activeFacets}

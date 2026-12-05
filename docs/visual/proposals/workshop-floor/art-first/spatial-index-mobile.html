@@ -1,0 +1,103 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  html,body{margin:0;padding:0;background:#1a1712;}
+  svg{display:block;}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
+  .sans{font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;}
+</style></head><body>
+<svg width="390" height="844" viewBox="0 0 390 844" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="benchSm" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a2f22"/><stop offset="1" stop-color="#241d14"/>
+    </linearGradient>
+    <radialGradient id="lampSm" cx=".5" cy=".25" r=".9">
+      <stop offset="0" stop-color="#ffcf8f" stop-opacity=".24"/><stop offset="1" stop-color="#ffcf8f" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="poolSm" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffcf8f" stop-opacity=".13"/><stop offset=".7" stop-color="#ffcf8f" stop-opacity=".05"/><stop offset="1" stop-color="#ffcf8f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="washSm" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffcf8f" stop-opacity=".14"/><stop offset=".55" stop-color="#ffcf8f" stop-opacity=".03"/><stop offset="1" stop-color="#0a0805" stop-opacity=".3"/>
+    </linearGradient>
+    <linearGradient id="tapeSm" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e8d9a8" stop-opacity=".85"/><stop offset="1" stop-color="#dcc98f" stop-opacity=".7"/>
+    </linearGradient>
+  </defs>
+  <rect width="390" height="844" fill="#14100b"/>
+  <rect width="390" height="844" fill="url(#lampSm)"/>
+  <rect y="120" width="390" height="724" fill="url(#benchSm)"/>
+  <rect y="120" width="390" height="724" fill="url(#washSm)"/>
+  <ellipse cx="195" cy="430" rx="220" ry="220" fill="url(#poolSm)"/>
+  <text class="mono" x="16" y="40" font-size="12" fill="#ffb85e">SPATIAL — INDEX / MOBILE MAP</text>
+  <text class="sans" x="16" y="72" font-size="22" font-weight="800" fill="#f2ead8">作業台の見取り図</text>
+  <g font-size="11" fill="#c9b89a">
+    <text x="16" y="118" class="mono" fill="#ffcf8f">ZONE A — NOW</text>
+  </g>
+  <!-- zone A: hero artifact -->
+  <g transform="translate(16,128) rotate(-1.5)">
+    <rect x="-5" y="-5" width="358" height="240" fill="#f2ead8" stroke="#8a7a58"/>
+    <image href="assets/fv-index.png" x="0" y="0" width="348" height="190" preserveAspectRatio="xMidYMin slice"/>
+    <rect x="-5" y="190" width="358" height="45" fill="#f2ead8"/>
+    <text class="mono" x="0" y="216" font-size="11" fill="#5d4a28">A-01 — index · NOW</text>
+    <circle cx="7" cy="7" r="6" fill="#c96a5a"/><circle cx="341" cy="7" r="6" fill="#c96a5a"/>
+    <rect x="220" y="-18" width="120" height="26" rx="3" fill="url(#tapeSm)" transform="rotate(-5 280 -18)" opacity=".9"/>
+    <rect x="10" y="235" width="338" height="6" fill="#04050a" opacity=".45"/>
+  </g>
+  <g font-size="11" fill="#c9b89a">
+    <text x="16" y="392" class="mono" fill="#ffcf8f">ZONE B — archive</text>
+  </g>
+  <!-- zone B: two archive cards -->
+  <g transform="translate(16,402)">
+    <g>
+      <rect width="176" height="130" fill="#f2ead8" stroke="#8a7a58"/>
+      <image href="assets/fv-about.png" x="5" y="5" width="166" height="76" preserveAspectRatio="xMidYMin slice"/>
+      <text class="mono" x="8" y="98" font-size="10" font-weight="700" fill="#5d4a28">B-01 about</text>
+      <text class="mono" x="8" y="114" font-size="9" fill="#7a6a4a">archived</text>
+      <circle cx="6" cy="6" r="5" fill="#c96a5a"/>
+      <rect x="0" y="124" width="176" height="6" fill="#04050a" opacity=".45"/>
+    </g>
+    <g transform="translate(184,8) rotate(1.5)">
+      <rect width="176" height="130" fill="#f2ead8" stroke="#8a7a58"/>
+      <image href="assets/fv-tools.png" x="5" y="5" width="166" height="76" preserveAspectRatio="xMidYMin slice"/>
+      <text class="mono" x="8" y="98" font-size="10" font-weight="700" fill="#5d4a28">B-02 tools</text>
+      <text class="mono" x="8" y="114" font-size="9" fill="#7a6a4a">archived</text>
+      <circle cx="6" cy="6" r="5" fill="#c96a5a"/>
+      <rect x="0" y="124" width="176" height="6" fill="#04050a" opacity=".45"/>
+    </g>
+  </g>
+  <g font-size="11" fill="#c9b89a">
+    <text x="16" y="556" class="mono" fill="#ffcf8f">ZONE C — tools</text>
+  </g>
+  <!-- zone C: card + pencil -->
+  <g transform="translate(16,566)">
+    <g>
+      <rect width="358" height="120" fill="#f2ead8" stroke="#8a7a58"/>
+      <image href="assets/fv-portfolio-my-web-2026.png" x="5" y="5" width="200" height="92" preserveAspectRatio="xMidYMin slice"/>
+      <text class="mono" x="216" y="52" font-size="12" font-weight="700" fill="#5d4a28">C-01</text>
+      <text class="mono" x="216" y="74" font-size="11" font-weight="700" fill="#3a352a">my-web-2026</text>
+      <circle cx="6" cy="6" r="5" fill="#c96a5a"/>
+      <rect x="0" y="114" width="358" height="6" fill="#04050a" opacity=".45"/>
+    </g>
+    <g transform="translate(280,10) scale(.5) rotate(18)">
+      <rect width="14" height="140" fill="#d8a24a"/>
+      <path d="M0 140 l7 22 7 -22 z" fill="#e8dcc0"/>
+      <path d="M0 140 l7 8 7 -8" fill="#3a352a"/>
+    </g>
+  </g>
+  <!-- Melty small, lower right -->
+  <g transform="translate(300,660) scale(.26)">
+    <ellipse cx="0" cy="170" rx="120" ry="20" fill="#04050a" opacity=".5"/>
+    <ellipse cx="0" cy="60" rx="105" ry="120" fill="#3d4c7a"/>
+    <ellipse cx="0" cy="0" rx="72" ry="76" fill="#3d4c7a"/>
+    <path d="M-52 -60 l -20 -42 38 16 z" fill="#3d4c7a"/><path d="M52 -60 l 20 -42 -38 16 z" fill="#3d4c7a"/>
+    <ellipse cx="0" cy="6" rx="48" ry="44" fill="#f2e4c8"/>
+    <ellipse cx="-18" cy="0" rx="9" ry="13" fill="#14100a"/><ellipse cx="18" cy="0" rx="9" ry="13" fill="#14100a"/>
+    <path d="M-10 26 q 10 10 20 0" stroke="#14100a" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="-88" cy="120" rx="16" ry="34" fill="#33406a" transform="rotate(14 -88 120)"/>
+    <ellipse cx="88" cy="120" rx="16" ry="34" fill="#33406a" transform="rotate(-14 88 120)"/>
+    <path d="M-60 -10 a 105 120 0 0 1 200 0" stroke="#ffcf8f" stroke-width="4" fill="none" opacity=".5"/>
+  </g>
+  <rect y="800" width="390" height="44" fill="#1c150e"/>
+  <text class="mono" x="16" y="827" font-size="10" fill="#8a7a58">bench map · stacked zones · same lamp, smaller table</text>
+</svg>
+</body></html>

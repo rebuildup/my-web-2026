@@ -1,6 +1,7 @@
 import { css } from '../../../styled-system/css';
 import { FigStamp, MarginNote, SpecimenSheet, Tape } from '../../editorial/field-notes';
 import { Badge } from '../../editorial/primitives/Badge';
+import { Button } from '../../editorial/primitives/Button';
 import { Container } from '../../editorial/primitives/Container';
 import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
 import { Grid, Split } from '../../editorial/primitives/Grid';
@@ -52,6 +53,12 @@ import { PortfolioVideoFacade } from './PortfolioVideoFacade';
 export interface PortfolioDetailProps {
 	project: PortfolioProject;
 	adjacent: PortfolioAdjacent;
+	/**
+	 * The work's primary operation, promoted to a button in the hero
+	 * identity cluster (goal §15.3 Work detail). Optional — absent the
+	 * hero renders the plain text link it has always rendered.
+	 */
+	primaryAction?: { readonly label: string; readonly href: string; readonly external?: boolean };
 }
 
 /**
@@ -144,7 +151,7 @@ const SECTION_DEFINITIONS: ReadonlyArray<{
 	},
 ];
 
-export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
+export function PortfolioDetail({ project, adjacent, primaryAction }: PortfolioDetailProps) {
 	// Round-16 review (Issue #1266): every figure this page mounts
 	// must be DELIVERABLE — a `url: null` row has no bytes (the media
 	// host is not configured for this runtime), so it counts as no
@@ -307,6 +314,20 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 											{project.summary}
 										</p>
 										{rolePeriodList}
+										{primaryAction ? (
+											<div>
+												<Button
+													as="a"
+													href={primaryAction.href}
+													target={primaryAction.external ? '_blank' : undefined}
+													rel={primaryAction.external ? 'noopener noreferrer' : undefined}
+													variant="primary"
+													data-testid="portfolio-detail-primary-action"
+												>
+													{primaryAction.label}
+												</Button>
+											</div>
+										) : null}
 										<Cluster aria-label="facets" gap="2">
 											{project.facets.map((facet) => (
 												<Badge
@@ -377,6 +398,20 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 										{project.summary}
 									</p>
 									{rolePeriodList}
+									{primaryAction ? (
+										<div>
+											<Button
+												as="a"
+												href={primaryAction.href}
+												target={primaryAction.external ? '_blank' : undefined}
+												rel={primaryAction.external ? 'noopener noreferrer' : undefined}
+												variant="primary"
+												data-testid="portfolio-detail-primary-action"
+											>
+												{primaryAction.label}
+											</Button>
+										</div>
+									) : null}
 									<Cluster aria-label="facets" gap="2">
 										{project.facets.map((facet) => (
 											<Badge

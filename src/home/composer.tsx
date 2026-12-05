@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { css, cx } from '../../styled-system/css';
 import { FieldLog, FieldSection, Postcard } from '../editorial/field-notes';
+import type { CanonLeadRow } from '../editorial/field-notes/canon';
 import { NAV_STRIP_QUERY, PUBLIC_NAV_ITEMS } from '../editorial/nav';
 import { PetCompanion, petSafeAreaStyle } from '../editorial/pet';
 import { Button } from '../editorial/primitives/Button';
@@ -34,7 +35,6 @@ import { ExploreSection } from './explore/ExploreSection';
 import { FieldLogHero } from './fieldlog/Hero';
 import { Footer } from './footer';
 import type { HomeLocale } from './format';
-import type { HomeHeroWork } from './hero';
 import { PresenceCard } from './presence/PresenceCard';
 import type { DiscordPresenceCard } from './presence/types';
 import type { PrivacyNoticeData } from './privacy/load';
@@ -101,13 +101,12 @@ export interface HomePageData {
 	 */
 	privacyNotice?: PrivacyNoticeData;
 	/**
-	 * Issue #1339 — the hero's evidence rail: up to three resolved
-	 * selection entries that have a usable cover, mapped by the route
-	 * into the narrow `HomeHeroWork` shape (`home` never imports the
-	 * portfolio obligation). Optional: an absent or empty list
-	 * renders the hero exactly as it was before the evidence rail.
+	 * Issue #1266 (goal §15) — the resolved canon lead works (goal
+	 * §15.2 order), resolved by the route through
+	 * `src/routes/portfolio/lead-works.ts`. Optional: an absent or
+	 * empty list renders the hero without the spread.
 	 */
-	heroWorks?: readonly HomeHeroWork[];
+	leadWorks?: readonly CanonLeadRow[];
 }
 
 export interface HomePageProps {
@@ -529,7 +528,7 @@ export function HomePage({ data, locale, timeZone, selectedWorksBand }: HomePage
 						</div>
 					</Container>
 				</header>
-				<FieldLogHero works={data.heroWorks} logDate={data.observedAt.slice(0, 10)} />
+				<FieldLogHero leadWorks={data.leadWorks} logDate={data.observedAt.slice(0, 10)} />
 				<main id="main">
 					{/* Issue #1294 — the proof band leads the page: the works
 				    the site stands behind come before the site guide,

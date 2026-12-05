@@ -2,6 +2,7 @@ import { createFileRoute, notFound } from '@tanstack/react-router';
 import { ABOUT_DATA } from '../../about/data';
 import { personFactsFromAbout } from '../../about/structured-data';
 import { FieldLog } from '../../editorial/field-notes';
+import { CANON_LEAD_WORKS } from '../../editorial/field-notes/canon';
 import { PublicNav } from '../../editorial/nav';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../../editorial/nav/Breadcrumbs.styles';
@@ -103,7 +104,11 @@ function DetailRoute() {
 				facts={creativeWorkFactsFromProject(project)}
 				author={personFactsFromAbout(ABOUT_DATA)}
 			/>
-			<PortfolioDetail project={project} adjacent={adjacent} />
+			<PortfolioDetail
+				project={project}
+				adjacent={adjacent}
+				primaryAction={CANON_LEAD_WORKS.find((work) => work.slug === project.slug)?.actions[0]}
+			/>
 		</FieldLog>
 	);
 }

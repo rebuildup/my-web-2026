@@ -4,16 +4,16 @@
   "status": "prototype-self-check-only",
   "independentVisualReview": "not-run",
   "fullSiteAcceptance": "not-assessed",
-  "capturedAt": "2026-12-05T03:08:00.180Z",
+  "capturedAt": "2026-12-05T05:50:40.790Z",
   "browser": "Chromium 153.0.8010.12",
   "platform": "darwin",
   "deviceScaleFactor": 1,
-  "sourceSha256": "1101ae1d0eaba150798a8ba308720024f86ad46581ed762e0465e715990e6afb",
+  "sourceSha256": "8e075f2fb2e6af220da55b209f60ba86cb69cd88b32b960d5cff6e5a52ea1991",
   "snapshotContentDigest": "sha256:824c8df21a4a0abfb369a466ed3c616c65dc224bfb8c7736afed427e8fb9f549",
   "sources": [
     {
       "path": "index.html",
-      "sha256": "1101ae1d0eaba150798a8ba308720024f86ad46581ed762e0465e715990e6afb"
+      "sha256": "8e075f2fb2e6af220da55b209f60ba86cb69cd88b32b960d5cff6e5a52ea1991"
     },
     {
       "path": "festival-ticket.webp",
@@ -57,6 +57,18 @@
           "href": "#j/detail/multislicer"
         },
         {
+          "text": "After Effects のツール",
+          "href": "#j/detail/multislicer"
+        },
+        {
+          "text": "Web・グラフィック",
+          "href": "#j/detail/kosen-fes-2025"
+        },
+        {
+          "text": "映像制作",
+          "href": "#j/detail/seishun"
+        },
+        {
           "text": "宇部高専祭ウェブサイト2025Web開発・グラフィック制作 / 2025",
           "href": "#j/detail/kosen-fes-2025"
         },
@@ -96,6 +108,18 @@
         {
           "text": "MultiSlicerプラグイン開発 / 2025",
           "href": "#j/detail/multislicer"
+        },
+        {
+          "text": "After Effects のツール",
+          "href": "#j/detail/multislicer"
+        },
+        {
+          "text": "Web・グラフィック",
+          "href": "#j/detail/kosen-fes-2025"
+        },
+        {
+          "text": "映像制作",
+          "href": "#j/detail/seishun"
         },
         {
           "text": "宇部高専祭ウェブサイト2025Web開発・グラフィック制作 / 2025",
@@ -589,7 +613,7 @@
       "heading": "ソフトウェアと映像・デザイン。",
       "primaryTargets": [
         {
-          "text": "MultiSlicer作品詳細へ ↗プラグイン開発 / 2025",
+          "text": "作品の詳細を見る",
           "href": "#l/detail/multislicer"
         },
         {
@@ -599,6 +623,10 @@
         {
           "text": "青春コンプレックスMV制作 / 2026",
           "href": "#l/detail/seishun"
+        },
+        {
+          "text": "作品一覧へ",
+          "href": "#l/portfolio"
         },
         {
           "text": "実物・配布・ソースへ",
@@ -634,7 +662,7 @@
       "heading": "ソフトウェアと映像・デザイン。",
       "primaryTargets": [
         {
-          "text": "MultiSlicer作品詳細へ ↗プラグイン開発 / 2025",
+          "text": "作品の詳細を見る",
           "href": "#l/detail/multislicer"
         },
         {
@@ -644,6 +672,10 @@
         {
           "text": "青春コンプレックスMV制作 / 2026",
           "href": "#l/detail/seishun"
+        },
+        {
+          "text": "作品一覧へ",
+          "href": "#l/portfolio"
         },
         {
           "text": "実物・配布・ソースへ",
@@ -883,6 +915,18 @@
           "href": "#j/detail/multislicer"
         },
         {
+          "text": "After Effects のツール",
+          "href": "#j/detail/multislicer"
+        },
+        {
+          "text": "Web・グラフィック",
+          "href": "#j/detail/kosen-fes-2025"
+        },
+        {
+          "text": "映像制作",
+          "href": "#j/detail/seishun"
+        },
+        {
           "text": "宇部高専祭ウェブサイト2025Web開発・グラフィック制作 / 2025",
           "href": "#j/detail/kosen-fes-2025"
         },
@@ -922,6 +966,18 @@
         {
           "text": "MultiSlicerプラグイン開発 / 2025",
           "href": "#j/detail/multislicer"
+        },
+        {
+          "text": "After Effects のツール",
+          "href": "#j/detail/multislicer"
+        },
+        {
+          "text": "Web・グラフィック",
+          "href": "#j/detail/kosen-fes-2025"
+        },
+        {
+          "text": "映像制作",
+          "href": "#j/detail/seishun"
         },
         {
           "text": "宇部高専祭ウェブサイト2025Web開発・グラフィック制作 / 2025",
@@ -1415,7 +1471,7 @@
       "heading": "ソフトウェアと映像・デザイン。",
       "primaryTargets": [
         {
-          "text": "MultiSlicer作品詳細へ ↗プラグイン開発 / 2025",
+          "text": "作品の詳細を見る",
           "href": "#l/detail/multislicer"
         },
         {
@@ -1425,6 +1481,10 @@
         {
           "text": "青春コンプレックスMV制作 / 2026",
           "href": "#l/detail/seishun"
+        },
+        {
+          "text": "作品一覧へ",
+          "href": "#l/portfolio"
         },
         {
           "text": "実物・配布・ソースへ",
@@ -1460,7 +1520,7 @@
       "heading": "ソフトウェアと映像・デザイン。",
       "primaryTargets": [
         {
-          "text": "MultiSlicer作品詳細へ ↗プラグイン開発 / 2025",
+          "text": "作品の詳細を見る",
           "href": "#l/detail/multislicer"
         },
         {
@@ -1470,6 +1530,10 @@
         {
           "text": "青春コンプレックスMV制作 / 2026",
           "href": "#l/detail/seishun"
+        },
+        {
+          "text": "作品一覧へ",
+          "href": "#l/portfolio"
         },
         {
           "text": "実物・配布・ソースへ",

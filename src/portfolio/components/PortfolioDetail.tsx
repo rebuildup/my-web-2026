@@ -2,6 +2,7 @@ import { Fragment } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { Badge } from '../../editorial/primitives/Badge';
 import { Breakout } from '../../editorial/primitives/Breakout';
+import { Button } from '../../editorial/primitives/Button';
 import { Container } from '../../editorial/primitives/Container';
 import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
 import { Grid, GridItem, Split } from '../../editorial/primitives/Grid';
@@ -55,6 +56,14 @@ import { TitleRuns } from './title-runs';
 export interface PortfolioDetailProps {
 	project: PortfolioProject;
 	adjacent: PortfolioAdjacent;
+	/**
+	 * The work's primary operation, promoted to a button in the hero
+	 * identity cluster (goal §15.3 Work detail: デモ・配布・ソースを
+	 * 別の操作名で表示). Optional and proposal-agnostic — absent (the
+	 * canonical default) the hero renders the plain text link it has
+	 * always rendered, so no other surface changes.
+	 */
+	primaryAction?: { readonly label: string; readonly href: string; readonly external?: boolean };
 }
 
 const SECTION_DEFINITIONS: ReadonlyArray<{
@@ -145,7 +154,7 @@ const SECTION_RHYTHMS: Readonly<Record<string, 'body' | 'compact' | 'feature'>> 
 	retrospective: 'compact',
 };
 
-export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
+export function PortfolioDetail({ project, adjacent, primaryAction }: PortfolioDetailProps) {
 	const cover = project.media.find((m) => m.isCover) ?? project.media[0] ?? null;
 	// Issue #1266 design-fix — the case study's media is partitioned
 	// so no shot is asked to do two jobs. The hero keeps the cover;
@@ -310,6 +319,28 @@ export function PortfolioDetail({ project, adjacent }: PortfolioDetailProps) {
 											{project.summary}
 										</p>
 										{rolePeriodList}
+										{/* Issue #1266 (goal §15) — the work's primary
+									    operation as a button, directly under the
+									    role/period record: the first viewport
+									    answers "where is the real thing" with one
+									    obvious action (desktop measured 963px when
+									    parked under the facet cluster — below the
+									    fold). Only rendered when the route passes
+									    it. */}
+										{primaryAction ? (
+											<div>
+												<Button
+													as="a"
+													href={primaryAction.href}
+													target={primaryAction.external ? '_blank' : undefined}
+													rel={primaryAction.external ? 'noopener noreferrer' : undefined}
+													variant="primary"
+													data-testid="portfolio-detail-primary-action"
+												>
+													{primaryAction.label}
+												</Button>
+											</div>
+										) : null}
 										<Cluster aria-label="facets" gap="2">
 											{project.facets.map((facet) => (
 												<Badge

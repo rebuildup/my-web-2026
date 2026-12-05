@@ -5,6 +5,7 @@ import { PublicNav } from '../../editorial/nav';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../../editorial/nav/Breadcrumbs.styles';
 import { ScreeningAttractBand } from '../../editorial/screening';
+import { CANON_LEAD_WORKS } from '../../editorial/screening/canon';
 import { composeSocialCard } from '../../editorial/social-card';
 import { CreativeWorkJsonLd } from '../../editorial/structured-data';
 import { PortfolioDetail } from '../../portfolio/components';
@@ -112,7 +113,14 @@ function DetailRoute() {
 				facts={creativeWorkFactsFromProject(project)}
 				author={personFactsFromAbout(ABOUT_DATA)}
 			/>
-			<PortfolioDetail project={project} adjacent={adjacent} />
+			{/* Issue #1266 (goal §15) — the canon's first operation for
+			    this work becomes the hero's primary action; unmapped
+			    slugs keep the canonical hero unchanged. */}
+			<PortfolioDetail
+				project={project}
+				adjacent={adjacent}
+				primaryAction={CANON_LEAD_WORKS.find((work) => work.slug === project.slug)?.actions[0]}
+			/>
 		</>
 	);
 }

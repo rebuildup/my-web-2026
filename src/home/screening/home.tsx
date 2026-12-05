@@ -1,14 +1,13 @@
 import { useLocation } from '@tanstack/react-router';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { css, cx } from '../../../styled-system/css';
+import { css } from '../../../styled-system/css';
 import { NAV_STRIP_QUERY, PUBLIC_NAV_ITEMS, isActiveRoute } from '../../editorial/nav';
 import type { PublicNavItem } from '../../editorial/nav';
 import { PetCompanion, petSafeAreaStyle } from '../../editorial/pet';
 import { Button } from '../../editorial/primitives/Button';
 import { Container } from '../../editorial/primitives/Container';
 import { Disclosure } from '../../editorial/primitives/Disclosure';
-import { listResetClassName } from '../../editorial/primitives/Flow';
-import { Grid, GridItem } from '../../editorial/primitives/Grid';
+import { Grid } from '../../editorial/primitives/Grid';
 import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
 import { PageSection } from '../../editorial/primitives/PageSection';
 import { SectionHeading } from '../../editorial/primitives/SectionHeading';
@@ -17,16 +16,13 @@ import { ARROW_FORWARD_PATH } from '../../editorial/primitives/material-symbol-p
 import { focusRing } from '../../editorial/primitives/shared-styles';
 import {
 	CueTag,
-	FilmFrame,
 	FilmFramePlate,
-	FilmPerforation,
 	GrainOverlay,
 	PerforationRails,
 	SceneBreak,
-	ScreeningLegend,
 	ScreeningMasthead,
-	TimecodeChip,
 } from '../../editorial/screening';
+import { CANON_CURRENT, CANON_IDENTITY, type CanonLeadRow } from '../../editorial/screening/canon';
 import { useMediaQuery } from '../../editorial/use-media-query';
 import { CounterTile } from '../access/tiles';
 import { GitHubActivityCard } from '../activity/GitHubActivityCard';
@@ -39,12 +35,11 @@ import {
 	AdTopBanner,
 } from '../ads/placements';
 import type { HomePageData } from '../composer';
-import { CurrentProjects } from '../current/CurrentProjects';
+import { PROJECT_ROSTER } from '../current/roster';
 import { DataSourceBadge } from '../data-source-badge';
 import { ExploreSection } from '../explore/ExploreSection';
 import { Footer } from '../footer';
 import type { HomeLocale } from '../format';
-import { SiteMark } from '../mark';
 import { PresenceCard } from '../presence/PresenceCard';
 import { ReactionsWidget } from '../reactions/widget';
 import { StatusTiles } from '../status/tiles';
@@ -76,26 +71,13 @@ import { StatusTiles } from '../status/tiles';
  *     `explore`, `status`, `contact`
  */
 
-/**
- * One work in the Screening Room world — the narrow shape the route
- * maps out of portfolio rows (the same rule `HomeHeroWork` follows:
- * `home` never imports the portfolio obligation). `coverUrl` is
- * guaranteed non-null by the mapper.
- */
-export interface ScreeningWork {
-	readonly slug: string;
-	readonly title: string;
-	readonly meta: string | null;
-	readonly coverUrl: string;
-	readonly coverAlt: string;
-	readonly coverWidth: number | null;
-	readonly coverHeight: number | null;
-}
-
 export interface ScreeningHomeProps {
 	data: HomePageData;
-	/** The repertoire — resolved portfolio selection rows with covers. */
-	works?: readonly ScreeningWork[];
+	/**
+	 * The resolved lead works in canon order (goal §15.2) — the hero
+	 * screen takes the first, the support section the other two.
+	 */
+	leadWorks?: readonly CanonLeadRow[];
 	locale?: HomeLocale;
 	timeZone?: string;
 }
@@ -393,87 +375,10 @@ function MastheadNav() {
 /* Hero — "現在上映中"                                                  */
 /* ------------------------------------------------------------------ */
 
-function HeroFilmStrip({ works }: { works: readonly ScreeningWork[] }) {
-	if (works.length === 0) return null;
-	return (
-		<div
-			className={css({
-				display: 'flex',
-				flexDirection: { base: 'column', lg: 'row' },
-				alignItems: { base: 'stretch', lg: 'flex-end' },
-				gap: '4',
-				minWidth: '0',
-			})}
-		>
-			<div
-				className={css({
-					display: 'flex',
-					flexDirection: { base: 'row', lg: 'column' },
-					gap: '3',
-					overflowX: { base: 'auto', lg: 'visible' },
-					scrollSnapType: { base: 'x mandatory', lg: 'none' },
-					paddingBlockEnd: { base: '2', lg: '0' },
-					minWidth: '0',
-				})}
-			>
-				{/* Sprocket edges running the length of the reel — the
-				    processed `/v2/j/sprocket-tile.svg` asset, masked to the
-				    strip's two long sides. */}
-				<FilmPerforation
-					className={css({
-						display: { base: 'none', lg: 'block' },
-						width: '100%',
-						height: '10px',
-						flexShrink: '0',
-						color: 'warning.600',
-						opacity: '0.8',
-					})}
-				/>
-				{works.map((work, index) => (
-					<a
-						key={work.slug}
-						href={`/portfolio/${work.slug}`}
-						data-testid="home-hero-work"
-						data-slug={work.slug}
-						className={css({
-							display: 'block',
-							flexShrink: '0',
-							width: { base: '88px', lg: '100%' },
-							scrollSnapAlign: 'start',
-							scrollSnapStop: 'always',
-							color: 'inherit',
-							textDecoration: 'none',
-							_focusVisible: focusRing,
-						})}
-					>
-						<FilmFrame
-							src={work.coverUrl}
-							alt={work.coverAlt}
-							width={work.coverWidth}
-							height={work.coverHeight}
-							timecodeSeed={index * 17 + 3}
-							// Issue #1266 round-6 (g03) — the reel's height
-							// is capped: a squarer frame (4/5, not the
-							// poster 3/4) hands the gaze to 選んだ作品
-							// sooner instead of trailing empty air under
-							// the intro copy.
-							aspectRatio="4 / 5"
-							loading={index === 0 ? 'eager' : 'lazy'}
-						/>
-					</a>
-				))}
-			</div>
-			<ScreeningLegend
-				className={css({ alignSelf: 'center', display: { base: 'none', lg: 'block' } })}
-			>
-				35mm — REEL 01
-			</ScreeningLegend>
-		</div>
-	);
-}
-
-function Hero({ works }: { works?: readonly ScreeningWork[] }) {
-	const reel = works ?? [];
+function LeadStage({
+	lead,
+	domains,
+}: { lead: CanonLeadRow; domains: readonly { readonly label: string; readonly slug: string }[] }) {
 	return (
 		<PageSection
 			labelledBy="hero-title"
@@ -483,39 +388,63 @@ function Hero({ works }: { works?: readonly ScreeningWork[] }) {
 			testId="home-hero"
 			className={css({
 				overflowX: 'clip',
-				// Issue #1266 round-6 (g03) — the hero beat hands off
-				// to 選んだ作品 earlier: less air below the fold line
-				// so the reel's tail and the works wall arrive sooner.
-				paddingBlockEnd: { base: '10', lg: '16' },
+				// The stage is the cinema itself — a dark plate in BOTH
+				// themes (the light theme is the day's試写室: the same
+				// room with the house lights up around it). The
+				// prototype's reviewed palette (goal §15 study).
+				backgroundColor: '#171322',
+				color: '#ffffff',
 			})}
 		>
-			<Grid template="12" gap="6">
-				<GridItem span={7}>
-					<div
+			<div
+				className={css({
+					display: 'grid',
+					gridTemplateColumns: { base: '1fr', lg: '0.85fr 1.4fr' },
+					gap: { base: '7', lg: '10' },
+					alignItems: 'center',
+					position: 'relative',
+				})}
+			>
+				<div
+					className={css({
+						position: 'relative',
+						zIndex: '1',
+						minWidth: '0',
+					})}
+				>
+					<p
+						lang="ja"
 						className={css({
-							display: 'flex',
-							alignItems: 'center',
-							justifyContent: 'space-between',
-							gap: '4',
+							margin: '0',
+							fontFamily: 'sans',
+							fontSize: 'sm',
+							letterSpacing: '0.05em',
+							color: '#d2cadf',
 						})}
 					>
-						<p
-							className={css({
-								margin: '0',
-								fontFamily: 'mono',
-								fontSize: 'sm',
-								letterSpacing: '0.14em',
-								textTransform: 'uppercase',
-								color: { base: 'warning.800', _dark: 'warning.300' },
-							})}
-						>
-							Now showing — 現在上映中
-						</p>
-						<TimecodeChip seed={1} />
-					</div>
-					<h1 id="hero-title" className={css({ margin: '0', marginBlockStart: '4' })}>
-						<SiteMark className={css({ height: '20', width: 'auto' })} />
-						<span className={css({ srOnly: true })}>my-web-2026</span>
+						{CANON_IDENTITY.name}
+					</p>
+					{/* Exactly one h1 per page (e2e smoke). The headline is
+					    the visible subject; the platform name stays in the
+					    masthead, the title tag and the footer. */}
+					<h1
+						id="hero-title"
+						lang="ja"
+						className={css({
+							margin: '0',
+							marginBlockStart: '4',
+							fontFamily: 'heading',
+							fontSize: { base: '2.5rem', lg: 'clamp(2rem, 3.3vw, 3rem)' },
+							fontWeight: '700',
+							lineHeight: '1.2',
+							letterSpacing: '-0.045em',
+							color: '#ffffff',
+							textWrap: 'balance',
+						})}
+					>
+						<span className={css({ whiteSpace: 'nowrap' })}>{CANON_IDENTITY.headlineTop}</span>
+						<br />
+						<span className={css({ whiteSpace: 'nowrap' })}>{CANON_IDENTITY.headlineBottom}</span>
 					</h1>
 					<p
 						lang="ja"
@@ -523,83 +452,122 @@ function Hero({ works }: { works?: readonly ScreeningWork[] }) {
 							margin: '0',
 							marginBlockStart: '6',
 							fontFamily: 'sans',
-							fontSize: '3xl',
-							fontWeight: '700',
-							lineHeight: '1.3',
-							color: 'text.default',
-							textWrap: 'balance',
+							fontSize: 'lg',
+							lineHeight: '1.7',
+							color: '#d2cadf',
 						})}
 						data-testid="home-hero-lead"
 					>
-						木村友亮 / samuido です。ソフトウェアを作りながら、映像やデザインも作る developer /
-						creator。
+						{CANON_IDENTITY.introTop}
+						<br />
+						{CANON_IDENTITY.introBottom}
 					</p>
-					<p
-						lang="ja"
-						className={css({
-							margin: '0',
-							marginBlockStart: '4',
-							fontFamily: 'sans',
-							fontSize: 'md',
-							lineHeight: '1.7',
-							color: { base: 'text.muted', _dark: 'mono.ink.secondary' },
-							textWrap: 'pretty',
-						})}
-					>
-						After Effects 向けのツールを BOOTH で配布し、高専祭の公式サイトを作り、MV
-						などの映像制作も受けてきた。今は宇部高専 制御情報工学科の4年生として、Web
-						アプリを中心に制作を続けている。
-					</p>
-					<div className={css({ marginBlockStart: '6', display: 'flex', gap: '4' })}>
-						<Button as="a" href="/about" variant="primary" data-testid="home-hero-about">
-							About me
-						</Button>
-						<Button as="a" href="/portfolio" variant="secondary" data-testid="home-hero-portfolio">
-							Portfolio
-						</Button>
-					</div>
-					{/* 次回上映 — the coming-attractions teaser. */}
 					<div
 						className={css({
 							marginBlockStart: '8',
-							paddingBlockStart: '4',
-							borderTopWidth: '1px',
-							borderTopStyle: 'solid',
-							borderTopColor: 'border.subtle',
 							display: 'flex',
-							alignItems: 'center',
-							justifyContent: 'space-between',
 							gap: '4',
 							flexWrap: 'wrap',
+							alignItems: 'center',
 						})}
 					>
-						<ScreeningLegend>Coming next — 次回上映</ScreeningLegend>
-						<a
-							href="/portfolio"
+						<Button
+							as="a"
+							href={`/portfolio/${lead.slug}`}
+							variant="primary"
+							data-testid="home-hero-lead-work"
+						>
+							{`${lead.title}を見る`}
+						</Button>
+						<Button as="a" href="/about" variant="secondary" data-testid="home-hero-about">
+							About
+						</Button>
+					</div>
+				</div>
+				{/* The screen — the lead work's own material (goal §15.4:
+				    the material comes from the work, not from a site
+				    screenshot). The caption carries title / 担当 / year so
+				    the work and the person's part in it read together. */}
+				<a
+					href={`/portfolio/${lead.slug}`}
+					data-testid="home-hero-work"
+					data-slug={lead.slug}
+					className={css({
+						display: 'block',
+						alignSelf: 'center',
+						minWidth: '0',
+						color: 'inherit',
+						textDecoration: 'none',
+						_focusVisible: focusRing,
+					})}
+				>
+					<figure className={css({ margin: '0', minWidth: '0' })}>
+						<img
+							src={lead.coverUrl}
+							alt={lead.coverAlt}
+							width={lead.coverWidth ?? undefined}
+							height={lead.coverHeight ?? undefined}
+							decoding="async"
+							loading="eager"
 							className={css({
-								fontFamily: 'mono',
-								fontSize: 'sm',
-								color: 'text.default',
-								display: 'inline-flex',
-								alignItems: 'center',
-								gap: '1',
-								textDecoration: 'none',
-								_hover: { textDecoration: 'underline' },
-								_focusVisible: focusRing,
+								width: '100%',
+								height: 'auto',
+								objectFit: 'contain',
+								backgroundColor: '#ffffff',
+								boxShadow: '0 30px 90px #0009',
+								transform: 'rotate(-3deg)',
+							})}
+						/>
+						<figcaption
+							className={css({
+								marginBlockStart: '6',
+								display: 'flex',
+								justifyContent: 'space-between',
+								gap: '4',
+								flexWrap: 'wrap',
+								fontFamily: 'sans',
+								color: '#e4dff0',
 							})}
 						>
-							全作品のプログラム
-							<MaterialSymbol d={ARROW_FORWARD_PATH} size={16} />
+							<strong className={css({ fontSize: '2xl', fontWeight: '700' })}>{lead.title}</strong>
+							<span className={css({ fontSize: 'sm' })}>{`${lead.roleJa} / ${lead.year}`}</span>
+						</figcaption>
+					</figure>
+				</a>
+				{/* The breadth strip — the first view also answers "what
+				    else does this person make", with each domain naming
+				    the work that evidences it (review round 1, risk 1). */}
+				<nav
+					aria-label="制作領域から作品へ"
+					className={css({
+						gridColumn: '1 / -1',
+						display: 'flex',
+						alignItems: 'center',
+						gap: '6',
+						flexWrap: 'wrap',
+						fontSize: 'sm',
+					})}
+				>
+					{domains.map((domain) => (
+						<a
+							key={domain.slug}
+							href={`/portfolio/${domain.slug}`}
+							className={css({
+								color: '#e4dff0',
+								textDecoration: 'none',
+								borderBottomWidth: '1px',
+								borderBottomStyle: 'solid',
+								borderBottomColor: '#5c536d',
+								paddingBlockEnd: '1',
+								_focusVisible: focusRing,
+								_hover: { color: '#ffffff', borderBottomColor: '#c5b6ff' },
+							})}
+						>
+							{domain.label}
 						</a>
-					</div>
-				</GridItem>
-				<GridItem span={4} start={9} className={css({ alignSelf: 'end' })}>
-					{/* Issue #1266 round-6 (g03) — three frames, not
-					    five: the reel is a teaser that points at the
-					    repertoire below, not a second programme. */}
-					<HeroFilmStrip works={reel.slice(0, 3)} />
-				</GridItem>
-			</Grid>
+					))}
+				</nav>
+			</div>
 		</PageSection>
 	);
 }
@@ -608,51 +576,73 @@ function Hero({ works }: { works?: readonly ScreeningWork[] }) {
 /* Repertoire — the works wall                                         */
 /* ------------------------------------------------------------------ */
 
-function WorkCaption({ work }: { work: ScreeningWork }) {
+/**
+ * One support card — a second/third lead work under the hero stage.
+ * The artwork is the work's own resolved cover; the caption binds
+ * title / 担当 / year to THAT image (review round 1, risk 3's
+ * desktop counterpart).
+ */
+function WorkSupportCard({ work, eager }: { work: CanonLeadRow; eager?: boolean }) {
 	return (
-		<span className={css({ display: 'flex', flexDirection: 'column', gap: '1' })}>
-			<span className={css({ fontWeight: '600', color: 'text.default' })}>{work.title}</span>
-			{work.meta ? (
-				<span className={css({ fontFamily: 'mono', fontSize: 'xs', color: 'text.muted' })}>
-					{work.meta}
-				</span>
-			) : null}
-		</span>
-	);
-}
-
-function RepertoireWall({ works }: { works: readonly ScreeningWork[] }) {
-	return (
-		<ul
-			className={cx(
-				listResetClassName,
-				css({
-					display: 'grid',
-					gridTemplateColumns: {
-						base: 'repeat(2, minmax(0, 1fr))',
-						sm: 'repeat(3, minmax(0, 1fr))',
-						lg: 'repeat(4, minmax(0, 1fr))',
-					},
-					gap: '6',
-				}),
-			)}
+		<a
+			href={`/portfolio/${work.slug}`}
+			data-testid="home-repertoire-work"
+			data-slug={work.slug}
+			className={css({
+				display: 'block',
+				minWidth: '0',
+				color: 'inherit',
+				textDecoration: 'none',
+				_focusVisible: focusRing,
+			})}
 		>
-			{works.map((work, index) => (
-				<li key={work.slug} className={css({ minWidth: '0' })}>
-					<FilmFrame
-						src={work.coverUrl}
-						alt={work.coverAlt}
-						width={work.coverWidth}
-						height={work.coverHeight}
-						timecodeSeed={index * 23 + 7}
-						aspectRatio="2 / 3"
-						href={`/portfolio/${work.slug}`}
-						caption={<WorkCaption work={work} />}
-						data-testid="home-repertoire-work"
-					/>
-				</li>
-			))}
-		</ul>
+			<figure className={css({ margin: '0', minWidth: '0' })}>
+				<img
+					src={work.coverUrl}
+					alt={work.coverAlt}
+					width={work.coverWidth ?? undefined}
+					height={work.coverHeight ?? undefined}
+					decoding="async"
+					loading={eager ? 'eager' : 'lazy'}
+					className={css({
+						width: '100%',
+						height: 'auto',
+						objectFit: 'contain',
+						backgroundColor: '#ffffff',
+					})}
+				/>
+				<figcaption
+					className={css({
+						paddingBlockStart: '3',
+						display: 'flex',
+						justifyContent: 'space-between',
+						gap: '4',
+						flexWrap: 'wrap',
+					})}
+				>
+					<strong className={css({ fontSize: 'xl', fontWeight: '700', color: 'text.default' })}>
+						{work.title}
+					</strong>
+					<span className={css({ fontFamily: 'mono', fontSize: 'xs', color: 'text.muted' })}>
+						{`${work.roleJa} / ${work.year}`}
+					</span>
+				</figcaption>
+			</figure>
+			<p
+				lang="ja"
+				className={css({
+					margin: '0',
+					marginBlockStart: '2',
+					fontFamily: 'sans',
+					fontSize: 'md',
+					lineHeight: '1.7',
+					color: { base: 'text.muted', _dark: 'mono.ink.secondary' },
+					textWrap: 'pretty',
+				})}
+			>
+				{work.descriptionJa}
+			</p>
+		</a>
 	);
 }
 
@@ -742,12 +732,19 @@ function ExitBand() {
 /* Page                                                                */
 /* ------------------------------------------------------------------ */
 
-export function ScreeningHome({ data, works, locale, timeZone }: ScreeningHomeProps) {
+export function ScreeningHome({ data, leadWorks, locale, timeZone }: ScreeningHomeProps) {
 	// Same disclosure contract as the composer (Issue #1110): the two
 	// ambient-signal widgets collapse behind a disclosure on narrow
 	// viewports; SSR renders them open.
 	const isDesktop = useMediaQuery('(width >= 1024px)');
-	const repertoire = works ?? [];
+	const leads = leadWorks ?? [];
+	const [lead, ...supportWorks] = leads;
+	// The current-focus compact band (goal §15.2 A-current): the
+	// roster's own words for the primary entry, the recorded day, and
+	// the route to /now where all four entries expand. The full
+	// ordered enumeration lives at /now (ADR-0022 C-8).
+	const primaryCurrent = data.projects?.find((project) => project.id === 'my-web-2026');
+	const primaryRoster = PROJECT_ROSTER.find((entry) => entry.id === 'my-web-2026');
 	// Issue #1266 round-18 (g03) — the status section's overview
 	// line restates counts of the loader's own rows: how many
 	// services reported `ok`, how many need a look (degraded /
@@ -763,24 +760,35 @@ export function ScreeningHome({ data, works, locale, timeZone }: ScreeningHomePr
 			<ScreeningMasthead marquee="Now showing" title="samuido" titleHref="/" timecodeSeed={2}>
 				<MastheadNav />
 			</ScreeningMasthead>
-			<Hero works={repertoire} />
+			{lead ? <LeadStage lead={lead} domains={CANON_IDENTITY.domains} /> : null}
 			<GrainOverlay />
 			<main id="main">
-				{repertoire.length > 0 ? (
+				{supportWorks.length > 0 ? (
 					<>
 						<SceneBreak scene={1} label="Repertoire" timecodeSeed={11} />
-						<PageSection labelledBy="repertoire-heading" name="works" id="works">
+						<PageSection labelledBy="selected-works-heading" name="works" id="works">
 							<SectionHeading
-								id="repertoire-heading"
+								id="selected-works-heading"
 								eyebrow="Scene 01 — Works"
 								title="選んだ作品"
 								titleEn="Selected works"
-								description="デザインから実装まで一人で通した制作物を厳選して、フィルムのコマに焼き付けて展示しています。"
+								description="デザインから実装まで一人で通した制作物を厳選して展示しています。"
 							/>
-							<RepertoireWall works={repertoire} />
-							<div className={css({ marginBlockStart: '6' })}>
+							<div
+								className={css({
+									display: 'grid',
+									gridTemplateColumns: { base: '1fr', lg: '1.15fr 1fr' },
+									gap: { base: '7', lg: '10' },
+									alignItems: 'start',
+								})}
+							>
+								{supportWorks.map((work, index) => (
+									<WorkSupportCard key={work.slug} work={work} eager={index === 0} />
+								))}
+							</div>
+							<div className={css({ marginBlockStart: '8' })}>
 								<a
-									href="/portfolio#portfolio-selected"
+									href="/portfolio"
 									className={css({
 										fontFamily: 'mono',
 										fontSize: 'sm',
@@ -793,7 +801,7 @@ export function ScreeningHome({ data, works, locale, timeZone }: ScreeningHomePr
 										_focusVisible: focusRing,
 									})}
 								>
-									すべての作品へ
+									作品一覧へ
 									<MaterialSymbol d={ARROW_FORWARD_PATH} size={16} />
 								</a>
 							</div>
@@ -801,14 +809,72 @@ export function ScreeningHome({ data, works, locale, timeZone }: ScreeningHomePr
 					</>
 				) : null}
 				<SceneBreak scene={2} label="Now" timecodeSeed={23} />
-				{/* Now records — curated representative slice; the full
-				    ordered enumeration lives at /now (ADR-0022 C-8). */}
-				<CurrentProjects
-					projects={data.projects}
-					today={data.observedAt.slice(0, 10)}
-					limit={4}
-					seeAllHref="/now"
-				/>
+				<PageSection labelledBy="current-projects-heading" name="current" id="current">
+					<SectionHeading
+						id="current-projects-heading"
+						eyebrow="Scene 02 — Now"
+						title="いま取り組んでいること"
+						titleEn="Now"
+					/>
+					<div
+						className={css({
+							display: 'flex',
+							flexWrap: 'wrap',
+							alignItems: 'baseline',
+							justifyContent: 'space-between',
+							gap: '5',
+						})}
+					>
+						<div className={css({ minWidth: '0' })}>
+							<p
+								className={css({
+									margin: '0',
+									fontFamily: 'heading',
+									fontSize: '2xl',
+									fontWeight: '700',
+									color: 'text.default',
+								})}
+							>
+								{primaryCurrent?.name ?? CANON_CURRENT.heading}
+							</p>
+							<p
+								lang="ja"
+								className={css({
+									margin: '0',
+									marginBlockStart: '2',
+									fontFamily: 'sans',
+									fontSize: 'md',
+									lineHeight: '1.7',
+									color: { base: 'text.muted', _dark: 'mono.ink.secondary' },
+									maxWidth: '44em',
+								})}
+							>
+								{primaryCurrent?.statusJa}
+							</p>
+							{primaryRoster?.handwritten ? (
+								<p
+									className={css({
+										margin: '0',
+										marginBlockStart: '2',
+										fontFamily: 'mono',
+										fontSize: 'xs',
+										color: 'text.muted',
+									})}
+								>
+									{`${CANON_CURRENT.recordedLabel}: ${primaryRoster.handwritten.recordedOn}`}
+								</p>
+							) : null}
+						</div>
+						<Button
+							as="a"
+							href={CANON_CURRENT.nowHref}
+							variant="secondary"
+							data-testid="home-now-link"
+						>
+							現在の取り組みへ
+						</Button>
+					</div>
+				</PageSection>
 				<SceneBreak scene={3} label="Explore" timecodeSeed={37} />
 				<ExploreSection today={data.observedAt.slice(0, 10)} />
 				{/* Issue #1266 round-18 (g03) — INTERMISSION: the two

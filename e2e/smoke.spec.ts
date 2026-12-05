@@ -84,10 +84,11 @@ test.describe('home page composition', () => {
 		// Single h1 invariant.
 		const h1 = page.locator('h1');
 		await expect(h1).toHaveCount(1);
-		// Issue #287 — the h1 subject is the identity mark; its
-		// accessible name (visually-hidden text) is the platform name.
-		await expect(h1).toHaveText('my-web-2026');
-		await expect(h1).toHaveAccessibleName('my-web-2026');
+		// Issue #1266 goal §15 — the h1 subject is the maker's own
+		// headline (the visible claim of the page); the platform name
+		// stays in the masthead, the title tag and the footer.
+		await expect(h1).toContainText('ソフトウェアと');
+		await expect(h1).toContainText('映像・デザイン。');
 
 		// The named sections, in order, all anchored by aria-labelledby.
 		//

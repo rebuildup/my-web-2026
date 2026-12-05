@@ -14,11 +14,11 @@ import {
 	getHomeSystemStatus,
 	recordHomeHit,
 } from '../home/public';
-import { ScreeningHome, type ScreeningWork } from '../home/screening/home';
-import { workMeta } from '../portfolio/components/SelectedWorks';
+import { ScreeningHome } from '../home/screening/home';
 import { listPortfolioProjects } from '../portfolio/public';
 import type { PortfolioProject } from '../portfolio/schema';
 import { resolveSelectedWorks } from '../portfolio/selected';
+import { resolveCanonLeadWorks } from './portfolio/lead-works';
 
 /**
  * TanStack Start route binding for the canonical home surface.
@@ -85,9 +85,14 @@ export const Route = createFileRoute('/')({
 			// pointers) never enters the client bundle.
 			getPrivacyNoticeData(),
 		]);
-		// Issue #1294 — resolved once so the Selected Works band and
-		// the hero's evidence rail (Issue #1339) read the same list.
+		// Issue #1294 — the committed selection still bounds which
+		// catalogue rows the canon may present; Issue #1266 (goal §15)
+		// then fixes WHICH three lead and in which order.
 		const selectedProjects = resolveSelectedWorks(portfolioProjects ?? []);
+		// Issue #1266 (goal §15) — resolve the canon's three lead works
+		// once, server-side, so the Screening Room and /portfolio read
+		// the same rows.
+		const leadWorks = resolveCanonLeadWorks(selectedProjects);
 		return {
 			services: SYSTEM_SERVICES,
 			statuses,
@@ -114,12 +119,10 @@ export const Route = createFileRoute('/')({
 				.map(toHomeAdProject)
 				.filter((project): project is HomeAdProject => project !== null)
 				.slice(0, 4),
-			// Issue #1294 — the home repertoire reads the portfolio
-			// obligation's committed selection (`selected.ts`) resolved
-			// against the same catalogue page. Issue #1266 (proposal J)
-			// renders it as the Screening Room film wall; the route
-			// keeps the composition edge by shipping the resolved rows.
-			selectedProjects,
+			// Issue #1266 (goal §15) — the resolved canon lead works.
+			// The route keeps the composition edge by shipping the
+			// resolved rows.
+			leadWorks,
 			// Issue #320 — Discord presence card from the D1 snapshot.
 			// Optional: degrades to unavailable when missing/stale.
 			discordPresence,
@@ -175,10 +178,10 @@ export const Route = createFileRoute('/')({
 function HomeRoute() {
 	const data = Route.useLoaderData();
 	// Issue #1266 (proposal J) — the Screening Room composition. The
-	// loader contract is unchanged; the route maps the committed
-	// portfolio selection into the kit's narrow `ScreeningWork`
-	// shape and the new composition owns the whole reading order.
-	return <ScreeningHome data={data} works={toScreeningWorks(data.selectedProjects)} />;
+	// loader already resolved the goal §15 canon's lead works against
+	// the same catalogue page so every proposal presents the same
+	// selection, and the composition owns the whole reading order.
+	return <ScreeningHome data={data} leadWorks={data.leadWorks} />;
 }
 
 /**
@@ -197,32 +200,4 @@ function toHomeAdProject(project: PortfolioProject): HomeAdProject | null {
 		coverUrl: media.url,
 		coverAlt: media.alt || project.title,
 	};
-}
-
-/**
- * Selection rows → the Screening Room repertoire shape (Issue #1266,
- * proposal J). Up to eight entries — the hero reel takes the first
- * five and the works wall the rest — and only rows whose cover
- * resolves a public URL: a work without one is skipped, never
- * rendered as a broken frame. `meta` reuses the exhibition band's own
- * provenance formatter (`workMeta`) so the wall and `/portfolio`
- * can never disagree about what "2025 — Video production" means.
- */
-function toScreeningWorks(projects: readonly PortfolioProject[]): ScreeningWork[] {
-	const works: ScreeningWork[] = [];
-	for (const project of projects) {
-		if (works.length >= 8) break;
-		const media = project.media.find((m) => m.isCover) ?? project.media[0];
-		if (!media?.url) continue;
-		works.push({
-			slug: project.slug,
-			title: project.title,
-			meta: workMeta(project),
-			coverUrl: media.url,
-			coverAlt: media.alt || project.title,
-			coverWidth: media.width,
-			coverHeight: media.height,
-		});
-	}
-	return works;
 }

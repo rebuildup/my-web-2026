@@ -7,9 +7,8 @@ import { PublicNav } from '../../editorial/nav';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../../editorial/nav/Breadcrumbs';
 import { breadcrumbsChrome } from '../../editorial/nav/Breadcrumbs.styles';
 import { Container } from '../../editorial/primitives/Container';
-import { PageSection } from '../../editorial/primitives/PageSection';
-import { SectionHeading } from '../../editorial/primitives/SectionHeading';
-import { FilmFrame, ScreeningAttractBand } from '../../editorial/screening';
+import { ScreeningAttractBand } from '../../editorial/screening';
+import { ScreeningExplorer } from '../../editorial/screening/explorer';
 import { composeSocialCard } from '../../editorial/social-card';
 import { PrivacyNoticeCompact } from '../../home/privacy-notice-compact';
 import { getCompactPrivacyNotice } from '../../home/privacy/load';
@@ -24,6 +23,7 @@ import {
 	type PortfolioProject,
 } from '../../portfolio/schema';
 import { effectivePortfolioFacets, parsePortfolioView } from '../../portfolio/views';
+import { resolveCanonLeadWorks } from './lead-works';
 
 /** Target key for the portfolio list page reactions. */
 export const PORTFOLIO_REACTIONS_TARGET = 'portfolio-list';
@@ -75,16 +75,31 @@ export const Route = createFileRoute('/portfolio/')({
 		const queryFacets = effectivePortfolioFacets(view, activeFacets);
 		// Issue #1000: the two reads are independent — awaiting them in
 		// sequence added a full server-fn round trip to every list load.
+		// Issue #1266 (goal §15) — the catalogue read takes up to 100
+		// rows so the canon's three lead works ALWAYS resolve for the
+		// explorer from the SAME read the archive renders (74 public
+		// works fit one page; `nextCursor` comes back null and the
+		// pagination client simply has nothing more to fetch).
 		const [page, reactions, privacyNotice] = await Promise.all([
 			listPortfolioProjects({
-				data: { facets: queryFacets.length > 0 ? [...queryFacets] : undefined },
+				data: {
+					facets: queryFacets.length > 0 ? [...queryFacets] : undefined,
+					limit: 100,
+				},
 			}),
 			getHomeReactions({ data: { target: PORTFOLIO_REACTIONS_TARGET } }),
 			// Issue #370 — compact data-notice pointer for the reaction
 			// surface on this page (see `src/routes/about.tsx`).
 			getCompactPrivacyNotice(),
 		]);
-		return { initialPage: page, activeFacets, queryFacets, reactions, privacyNotice };
+		return {
+			initialPage: page,
+			leadWorks: resolveCanonLeadWorks(page.projects),
+			activeFacets,
+			queryFacets,
+			reactions,
+			privacyNotice,
+		};
 	},
 	head: ({ loaderData }) => {
 		const title = 'Portfolio — rebuildup.dev';
@@ -130,7 +145,7 @@ function PortfolioRoute() {
 }
 
 function PortfolioFacetView() {
-	const { initialPage, activeFacets, queryFacets, reactions, privacyNotice } =
+	const { initialPage, leadWorks, activeFacets, queryFacets, reactions, privacyNotice } =
 		Route.useLoaderData();
 	// Issue #1048: the exhibition view is presentation layered on the
 	// catalogue query the loader already ran for the effective facet
@@ -177,12 +192,14 @@ function PortfolioFacetView() {
 			    navigation. Decorative frame only; the page's own h1
 			    still lives inside `PortfolioList`. */}
 			<ScreeningAttractBand legend="Now showing — Program" title="Portfolio" timecodeSeed={5} />
-			{/* Issue #1266 (proposal J) — the "予告編集" reel: the first
-			    page's covers as film frames. It is a teaser strip, not a
-			    second catalogue — every frame links into the detail
-			    route and the full index below stays the enumeration
-			    owner. Rows without a resolvable cover are skipped. */}
-			<AttractReel projects={initialPage.projects} />
+			{/* Issue #1266 (goal §15) — the programme explorer: the
+			    canon's three lead works, one stage, choice and artwork
+			    and detail link in sync. It replaces the round-2
+			    "予告編集" reel — the reel teased six covers without a
+			    selection; the explorer IS the selection the goal's
+			    settled publication design names. The catalogue below
+			    stays the enumeration owner. */}
+			{leadWorks.length > 0 ? <ScreeningExplorer works={leadWorks} /> : null}
 			<PortfolioList
 				initialPage={initialPage}
 				activeFacets={activeFacets}
@@ -208,101 +225,6 @@ function PortfolioFacetView() {
 			    where the reader finishes. */}
 			<PrivacyNoticeCompact {...privacyNotice} />
 		</>
-	);
-}
-
-/**
- * The "予告編集 / Trailers" reel (Issue #1266, proposal J): up to six
- * first-page covers rendered as `FilmFrame`s in a horizontal
- * scroll-snap strip. Each frame is a real link to the work's detail
- * page; a project whose media resolves no public URL is skipped —
- * the reel never paints a broken frame.
- */
-function AttractReel({ projects }: { projects: readonly PortfolioProject[] }) {
-	const items = projects
-		.map((project) => {
-			const media = project.media.find((m) => m.isCover) ?? project.media[0];
-			if (!media?.url) return null;
-			return {
-				slug: project.slug,
-				title: project.title,
-				alt: media.alt || project.title,
-				url: media.url,
-				width: media.width,
-				height: media.height,
-			};
-		})
-		.filter((item) => item !== null)
-		.slice(0, 6);
-	if (items.length === 0) return null;
-	return (
-		<PageSection labelledBy="attract-reel-heading" name="attract-reel">
-			<SectionHeading
-				id="attract-reel-heading"
-				eyebrow="Coming attractions"
-				title="予告編集"
-				titleEn="Trailers"
-				description="公開ページの表紙をフィルムコマに焼き付けた予告編リール。各コマから作品の詳細へ。"
-			/>
-			<div className={css({ position: 'relative' })}>
-				<ul
-					className={css({
-						display: 'flex',
-						gap: '4',
-						overflowX: 'auto',
-						scrollSnapType: 'x mandatory',
-						paddingBlockEnd: '2',
-						listStyle: 'none',
-						margin: '0',
-						paddingInline: '0',
-					})}
-				>
-					{items.map((item, index) => (
-						<li
-							key={item.slug}
-							className={css({
-								flexShrink: '0',
-								width: { base: '120px', sm: '140px' },
-								scrollSnapAlign: 'start',
-								scrollSnapStop: 'always',
-							})}
-						>
-							<FilmFrame
-								src={item.url}
-								alt={item.alt}
-								width={item.width}
-								height={item.height}
-								timecodeSeed={index * 19 + 5}
-								aspectRatio="2 / 3"
-								href={`/portfolio/${item.slug}`}
-								caption={item.title}
-								// Title card on the frame's lower edge
-								// (vision-review round 2): several reel
-								// covers are near-black — `herdr-t3`'s
-								// measured luminance is ~3/255 — so the
-								// caption below cannot identify the
-								// shot on its own.
-								overlay={item.title}
-							/>
-						</li>
-					))}
-				</ul>
-				{/* The right-edge fade is the reel's "there is more" cue:
-				    a partially visible frame alone did not say the strip
-				    scrolls, and its cut timecode read as a defect. */}
-				<span
-					aria-hidden="true"
-					className={css({
-						position: 'absolute',
-						insetBlock: '0',
-						insetInlineEnd: '0',
-						width: '4',
-						backgroundImage: 'linear-gradient(90deg, transparent, {colors.bg.canvas})',
-						pointerEvents: 'none',
-					})}
-				/>
-			</div>
-		</PageSection>
 	);
 }
 

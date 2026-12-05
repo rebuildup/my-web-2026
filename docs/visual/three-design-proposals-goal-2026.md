@@ -771,3 +771,13 @@ Web 実装へ反映する。art pack を通過しない案の実装差分は行�
 既存ボードを機械的に修正・派生させる前に、各図版が実際に何を伝えるのかを特定する。適切な作品素材は完成したサイト画面のスクリーンショットではなく、対象作品そのものから取る（例: エフェクト前後・タイポモーション・MVフレーム・製品UI・高専祭グラフィック）。サイト自身の作品詳細での実画面使用は例外として有効。キャラクターは既存 SiteMark/Melty の同一性を保った行動設計とし、確認されていない別キャラ化は行わない。既存 pet とブランドマークが異なる資産ならその関係も明示する。
 
 今ある board は研究資産として残す。まず実コンテンツを確定した Home→Portfolio→代表作詳細の一続きの体験を3案で設計/制作し、各案で同じ内容をどのように理解・鑑賞・探索できるか実画面で比較する。目的のないサムネイル枠や架空のラベル、ダミー年/値、意味のない crop を排除。画面の確認はまず意味・優先順位・視覚素材と主張の対応・操作の成立、その後に造形の品質を評価する。shadow・crop・variant の反復は主情報と構図が成立したものの局所調整として行う。レビューの FIX/PASS は観測結果であり Goal を置換しない。全ルート/全状態の新規証跡を中間制作ごとに要求せず、既存証跡を再利用し候補確定時に既存 §6/AC の必要証拠を集約する。新規 AC・新しい全件レビュー工程は追加しない。
+
+### 15.5 実装状態の記録 — 2026-12-05
+
+§15.4 の「実コンテンツを確定した Home→Portfolio→代表作詳細」の最初の実装状態として、3案とも同じ editorial canon を配線した。canon は `CANON_LEAD_WORKS` = `multislicer` → `kosen-fes-2025` → `seishun` の順で、各案の `src/editorial/{screening,field-notes,workshop}/canon.ts` と `src/routes/portfolio/lead-works.ts` が同じ選定・順序・コピー・fallback 素材（`public/proposals/canon/`）を使う。公開 selection の行が解決できない場合でも canon 自身の committed material で plate を出し、作品詳細では canon の先頭 action を primary action として出す。
+
+- J `1266-proposal-j` `8954c88e`: Home の lead stage / support works、`/portfolio` の `ScreeningExplorer`、detail の primary action、smoke の h1 期待を canon headline に更新。
+- K `1266-proposal-k` `e8ae8538`: Home の field-log spread（先頭2作）と more-work band（3作目）、`/portfolio` の `FieldNotesBrowser`、detail の primary action を配線。
+- L `1266-proposal-l` `6526c3c3`: Home の workshop lead works、`/portfolio` の `WorkshopBrowser`、detail の primary action を配線。
+
+検証: 3案とも `pnpm typecheck`、変更ファイルへの `pnpm exec biome check`、`git diff --check` は通過。`pnpm validate:fast` は各 worktree で `format:check` に到達したが、今回の差分ではない既存の未整形 tracked artefact（例: `consent-shot.local.mjs`、`docs/visual/proposals/**` の生成 JSON/HTML）で停止したため、全 gate 完走は未確認。AC-01〜09 の達成や候補比較の完了を意味しない。次は §15.4 の shared editorial map を Home/Portfolio/detail/Now へ拡張し、同じ canon 内容を各案の構図・操作・時間表現へ落とす。

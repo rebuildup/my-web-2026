@@ -1,0 +1,1822 @@
+{
+  "schema": "editorial-study-verification.v1",
+  "canonicalGoal": "c4f79c8de0589160c9e44acdeabc69f53bf994c9",
+  "status": "prototype-self-check-only",
+  "independentVisualReview": "not-run",
+  "fullSiteAcceptance": "not-assessed",
+  "capturedAt": "2026-12-05T05:50:40.790Z",
+  "browser": "Chromium 153.0.8010.12",
+  "platform": "darwin",
+  "deviceScaleFactor": 1,
+  "sourceSha256": "8e075f2fb2e6af220da55b209f60ba86cb69cd88b32b960d5cff6e5a52ea1991",
+  "snapshotContentDigest": "sha256:824c8df21a4a0abfb369a466ed3c616c65dc224bfb8c7736afed427e8fb9f549",
+  "sources": [
+    {
+      "path": "index.html",
+      "sha256": "8e075f2fb2e6af220da55b209f60ba86cb69cd88b32b960d5cff6e5a52ea1991"
+    },
+    {
+      "path": "festival-ticket.webp",
+      "sha256": "5a3f95e760e182c23ad539d8b3c93fb1b1a215398c79b71d5671f875792d9903"
+    },
+    {
+      "path": "festival-LICENSE",
+      "sha256": "af0d8ba3876c71c62ebaa001ce8aa23d9ab851460548bf505c828851edc09752"
+    },
+    {
+      "path": "multislicer-artwork.webp",
+      "sha256": "254cf3dfe5335b7db8ef2dc29c42c5672c5736cbf67fefedb477f1114bd56e96"
+    },
+    {
+      "path": "slicing-model.svg",
+      "sha256": "73f5c1367367122fa709b4745d635088317be6e941da67a65064483ddb0ad322"
+    }
+  ],
+  "captures": [
+    {
+      "proposal": "j",
+      "route": "home",
+      "viewport": {
+        "name": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "theme": "light",
+      "motion": "no-preference",
+      "filename": "j-home-desktop.png",
+      "overflow": 0,
+      "brokenImages": 0,
+      "heading": "ソフトウェアと映像・デザイン。",
+      "primaryTargets": [
+        {
+          "text": "MultiSlicerを見る",
+          "href": "#j/detail/multislicer"
+        },
+        {
+          "text": "MultiSlicerプラグイン開発 / 2025",
+          "href": "#j/detail/multislicer"
+        },
+        {
+          "text": "After Effects のツール",
+          "href": "#j/detail/multislicer"
+        },
+        {
+          "text": "Web・グラフィック",
+          "href": "#j/detail/kosen-fes-2025"
+        },
+        {
+          "text": "映像制作",
+          "href": "#j/detail/seishun"
+        },
+        {
+          "text": "宇部高専祭ウェブサイト2025Web開発・グラフィック制作 / 2025",
+          "href": "#j/detail/kosen-fes-2025"
+        },
+        {
+          "text": "青春コンプレックスMV制作 / 2026",
+          "href": "#j/detail/seishun"
+        },
+        {
+          "text": "作品一覧へ",
+          "href": "#j/portfolio"
+        },
+        {
+          "text": "現在の取り組みへ",
+          "href": "https://rebuildup.dev/now"
+        }
+      ]
+    },
+    {
+      "proposal": "j",
+      "route": "home",
+      "viewport": {
+        "name": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "theme": "dark",
+      "motion": "no-preference",
+      "filename": "j-home-desktop-dark.png",
+      "overflow": 0,
+      "brokenImages": 0,
+      "heading": "ソフトウェアと映像・デザイン。",
+      "primaryTargets": [
+        {
+          "text": "MultiSlicerを見る",
+          "href": "#j/detail/multislicer"
+        },
+        {
+          "text": "MultiSlicerプラグイン開発 / 2025",
+          "href": "#j/detail/multislicer"
+        },
+        {
+          "text": "After Effects のツール",
+          "href": "#j/detail/multislicer"
+        },
+        {
+          "text": "Web・グラフィック",
+          "href": "#j/detail/kosen-fes-2025"
+        },
+        {
+          "text": "映像制作",
+          "href": "#j/detail/seishun"
+        },
+        {
+          "text": "宇部高専祭ウェブサイト2025Web開発・グラフィック制作 / 2025",
+          "href": "#j/detail/kosen-fes-2025"
+        },
+        {
+          "text": "青春コンプレックスMV制作 / 2026",
+          "href": "#j/detail/seishun"
+        },
+        {
+          "text": "作品一覧へ",
+          "href": "#j/portfolio"
+        },
+        {
+          "text": "現在の取り組みへ",
+          "href": "https://rebuildup.dev/now"
+        }
+      ]
+    },
+    {
+      "proposal": "j",
+      "route": "portfolio",
+      "viewport": {
+        "name": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "theme": "light",
+      "motion": "no-preference",
+      "filename": "j-portfolio-desktop.png",
+      "overflow": 0,
+      "brokenImages": 0,
+      "heading": "作品を見る。",
+      "primaryTargets": [
+        {
+          "text": "作品の詳細を見る",
+          "href": "#j/detail/multislicer"
+        },
+        {
+          "text": "MultiSlicer",
+          "href": "#j/detail/multislicer"
+        },
+        {
+          "text": "宇部高専祭ウェブサイト2025",
+          "href": "#j/detail/kosen-fes-2025"
+        },
+        {
+          "text": "青春コンプレックス",
+          "href": "#j/detail/seishun"
+        },
+        {
+          "text": "pomodoroom",
+          "href": "/portfolio/pomodoroom"
+        },
+        {
+          "text": "Aulymo",
+          "href": "/portfolio/aulymo-v01"
+        },
+        {
+          "text": "REEL 2025",
+          "href": "/portfolio/reel-2025"
+        },
+        {
+          "text": "全公開作品を見る",
+          "href": "https://rebuildup.dev/portfolio"
+        }
+      ]
+    },
+    {
+      "proposal": "j",
+      "route": "portfolio",
+      "viewport": {
+        "name": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "theme": "dark",
+      "motion": "no-preference",
+      "filename": "j-portfolio-desktop-dark.png",
+      "overflow": 0,
+      "brokenImages": 0,
+      "heading": "作品を見る。",
+      "primaryTargets": [
+        {
+          "text": "作品の詳細を見る",
+          "href": "#j/detail/multislicer"
+        },
+        {
+          "text": "MultiSlicer",
+          "href": "#j/detail/multislicer"
+        },
+        {
+          "text": "宇部高専祭ウェブサイト2025",
+          "href": "#j/detail/kosen-fes-2025"
+        },
+        {
+          "text": "青春コンプレックス",
+          "href": "#j/detail/seishun"
+        },
+        {
+          "text": "pomodoroom",
+          "href": "/portfolio/pomodoroom"
+        },
+        {
+          "text": "Aulymo",
+          "href": "/portfolio/aulymo-v01"
+        },
+        {
+          "text": "REEL 2025",
+          "href": "/portfolio/reel-2025"
+        },
+        {
+          "text": "全公開作品を見る",
+          "href": "https://rebuildup.dev/portfolio"
+        }
+      ]
+    },
+    {
+      "proposal": "j",
+      "route": "detail/multislicer",
+      "viewport": {
+        "name": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "theme": "light",
+      "motion": "no-preference",
+      "filename": "j-detail-desktop.png",
+      "overflow": 0,
+      "brokenImages": 0,
+      "heading": "MultiSlicer",
+      "primaryTargets": [
+        {
+          "text": "← 作品一覧に戻る",
+          "href": "#j/portfolio"
+        },
+        {
+          "text": "デモ・映像を見る",
+          "href": "https://youtu.be/X7XddKpTolw"
+        },
+        {
+          "text": "パラメータ定義と実装を見る ↗",
+          "href": "https://github.com/rebuildup/Ae_MultiSlicer/blob/c5bf994b6de6f562564037aed00902ef50e51fd7/MultiSlicer.cpp#L90-L130"
+        },
+        {
+          "text": "デモ・映像を見る",
+          "href": "https://youtu.be/X7XddKpTolw"
+        },
+        {
+          "text": "BOOTHで配布を見る",
+          "href": "https://361do.booth.pm/items/6872180"
+        },
+        {
+          "text": "GitHubでソースを見る",
+          "href": "https://github.com/rebuildup/Ae_MultiSlicer"
+        },
+        {
+          "text": "作品一覧に戻る",
+          "href": "#j/portfolio"
+        }
+      ]
+    },
+    {
+      "proposal": "j",
+      "route": "detail/multislicer",
+      "viewport": {
+        "name": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "theme": "dark",
+      "motion": "no-preference",
+      "filename": "j-detail-desktop-dark.png",
+      "overflow": 0,
+      "brokenImages": 0,
+      "heading": "MultiSlicer",
+      "primaryTargets": [
+        {
+          "text": "← 作品一覧に戻る",
+          "href": "#j/portfolio"
+        },
+        {
+          "text": "デモ・映像を見る",
+          "href": "https://youtu.be/X7XddKpTolw"
+        },
+        {
+          "text": "パラメータ定義と実装を見る ↗",
+          "href": "https://github.com/rebuildup/Ae_MultiSlicer/blob/c5bf994b6de6f562564037aed00902ef50e51fd7/MultiSlicer.cpp#L90-L130"
+        },
+        {
+          "text": "デモ・映像を見る",
+          "href": "https://youtu.be/X7XddKpTolw"
+        },
+        {
+          "text": "BOOTHで配布を見る",
+          "href": "https://361do.booth.pm/items/6872180"
+        },
+        {
+          "text": "GitHubでソースを見る",
+          "href": "https://github.com/rebuildup/Ae_MultiSlicer"
+        },
+        {
+          "text": "作品一覧に戻る",
+          "href": "#j/portfolio"
+        }
+      ]
+    },
+    {
+      "proposal": "k",
+      "route": "home",
+      "viewport": {
+        "name": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "theme": "light",
+      "motion": "no-preference",
+      "filename": "k-home-desktop.png",
+      "overflow": 0,
+      "brokenImages": 0,
+      "heading": "ソフトウェアと映像・デザイン。",
+      "primaryTargets": [
+        {
+          "text": "作品一覧へ",
+          "href": "#k/portfolio"
+        },
+        {
+          "text": "MultiSlicerを詳しく見る",
+          "href": "#k/detail/multislicer"
+        },
+        {
+          "text": "宇部高専祭ウェブサイト2025Web開発・グラフィック制作 / 2025",
+          "href": "#k/detail/kosen-fes-2025"
+        },
+        {
+          "text": "青春コンプレックスMV制作 / 2026",
+          "href": "#k/detail/seishun"
+        },
+        {
+          "text": "MV制作を見る",
+          "href": "#k/detail/seishun"
+        },
+        {
+          "text": "現在の取り組みへ",
+          "href": "https://rebuildup.dev/now"
+        }
+      ]
+    },
+    {
+      "proposal": "k",
+      "route": "home",
+      "viewport": {
+        "name": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "theme": "dark",
+      "motion": "no-preference",
+      "filename": "k-home-desktop-dark.png",
+      "overflow": 0,
+      "brokenImages": 0,
+      "heading": "ソフトウェアと映像・デザイン。",
+      "primaryTargets": [
+        {
+          "text": "作品一覧へ",
+          "href": "#k/portfolio"
+        },
+        {
+          "text": "MultiSlicerを詳しく見る",
+          "href": "#k/detail/multislicer"
+        },
+        {
+          "text": "宇部高専祭ウェブサイト2025Web開発・グラフィック制作 / 2025",
+          "href": "#k/detail/kosen-fes-2025"
+        },
+        {
+          "text": "青春コンプレックスMV制作 / 2026",
+          "href": "#k/detail/seishun"
+        },
+        {
+          "text": "MV制作を見る",
+          "href": "#k/detail/seishun"
+        },
+        {
+          "text": "現在の取り組みへ",
+          "href": "https://rebuildup.dev/now"
+        }
+      ]
+    },
+    {
+      "proposal": "k",
+      "route": "portfolio",
+      "viewport": {
+        "name": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "theme": "light",
+      "motion": "no-preference",
+      "filename": "k-portfolio-desktop.png",
+      "overflow": 0,
+      "brokenImages": 0,
+      "heading": "作品を見る。",
+      "primaryTargets": [
+        {
+          "text": "作品の詳細を見る",
+          "href": "#k/detail/multislicer"
+        },
+        {
+          "text": "MultiSlicer",
+          "href": "#k/detail/multislicer"
+        },
+        {
+          "text": "宇部高専祭ウェブサイト2025",
+          "href": "#k/detail/kosen-fes-2025"
+        },
+        {
+          "text": "青春コンプレックス",
+          "href": "#k/detail/seishun"
+        },
+        {
+          "text": "pomodoroom",
+          "href": "/portfolio/pomodoroom"
+        },
+        {
+          "text": "Aulymo",
+          "href": "/portfolio/aulymo-v01"
+        },
+        {
+          "text": "REEL 2025",
+          "href": "/portfolio/reel-2025"
+        },
+        {
+          "text": "全公開作品を見る",
+          "href": "https://rebuildup.dev/portfolio"
+        }
+      ]
+    },
+    {
+      "proposal": "k",
+      "route": "portfolio",
+      "viewport": {
+        "name": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "theme": "dark",
+      "motion": "no-preference",
+      "filename": "k-portfolio-desktop-dark.png",
+      "overflow": 0,
+      "brokenImages": 0,
+      "heading": "作品を見る。",
+      "primaryTargets": [
+        {
+          "text": "作品の詳細を見る",
+          "href": "#k/detail/multislicer"
+        },
+        {
+          "text": "MultiSlicer",
+          "href": "#k/detail/multislicer"
+        },
+        {
+          "text": "宇部高専祭ウェブサイト2025",
+          "href": "#k/detail/kosen-fes-2025"
+        },
+        {
+          "text": "青春コンプレックス",
+          "href": "#k/detail/seishun"
+        },
+        {
+          "text": "pomodoroom",
+          "href": "/portfolio/pomodoroom"
+        },
+        {
+          "text": "Aulymo",
+          "href": "/portfolio/aulymo-v01"
+        },
+        {
+          "text": "REEL 2025",
+          "href": "/portfolio/reel-2025"
+        },
+        {
+          "text": "全公開作品を見る",
+          "href": "https://rebuildup.dev/portfolio"
+        }
+      ]
+    },
+    {
+      "proposal": "k",
+      "route": "detail/multislicer",
+      "viewport": {
+        "name": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "theme": "light",
+      "motion": "no-preference",
+      "filename": "k-detail-desktop.png",
+      "overflow": 0,
+      "brokenImages": 0,
+      "heading": "MultiSlicer",
+      "primaryTargets": [
+        {
+          "text": "← 作品一覧に戻る",
+          "href": "#k/portfolio"
+        },
+        {
+          "text": "デモ・映像を見る",
+          "href": "https://youtu.be/X7XddKpTolw"
+        },
+        {
+          "text": "パラメータ定義と実装を見る ↗",
+          "href": "https://github.com/rebuildup/Ae_MultiSlicer/blob/c5bf994b6de6f562564037aed00902ef50e51fd7/MultiSlicer.cpp#L90-L130"
+        },
+        {
+          "text": "デモ・映像を見る",
+          "href": "https://youtu.be/X7XddKpTolw"
+        },
+        {
+          "text": "BOOTHで配布を見る",
+          "href": "https://361do.booth.pm/items/6872180"
+        },
+        {
+          "text": "GitHubでソースを見る",
+          "href": "https://github.com/rebuildup/Ae_MultiSlicer"
+        },
+        {
+          "text": "作品一覧に戻る",
+          "href": "#k/portfolio"
+        }
+      ]
+    },
+    {
+      "proposal": "k",
+      "route": "detail/multislicer",
+      "viewport": {
+        "name": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "theme": "dark",
+      "motion": "no-preference",
+      "filename": "k-detail-desktop-dark.png",
+      "overflow": 0,
+      "brokenImages": 0,
+      "heading": "MultiSlicer",
+      "primaryTargets": [
+        {
+          "text": "← 作品一覧に戻る",
+          "href": "#k/portfolio"
+        },
+        {
+          "text": "デモ・映像を見る",
+          "href": "https://youtu.be/X7XddKpTolw"
+        },
+        {
+          "text": "パラメータ定義と実装を見る ↗",
+          "href": "https://github.com/rebuildup/Ae_MultiSlicer/blob/c5bf994b6de6f562564037aed00902ef50e51fd7/MultiSlicer.cpp#L90-L130"
+        },
+        {
+          "text": "デモ・映像を見る",
+          "href": "https://youtu.be/X7XddKpTolw"
+        },
+        {
+          "text": "BOOTHで配布を見る",
+          "href": "https://361do.booth.pm/items/6872180"
+        },
+        {
+          "text": "GitHubでソースを見る",
+          "href": "https://github.com/rebuildup/Ae_MultiSlicer"
+        },
+        {
+          "text": "作品一覧に戻る",
+          "href": "#k/portfolio"
+        }
+      ]
+    },
+    {
+      "proposal": "l",
+      "route": "home",
+      "viewport": {
+        "name": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "theme": "light",
+      "motion": "no-preference",
+      "filename": "l-home-desktop.png",
+      "overflow": 0,
+      "brokenImages": 0,
+      "heading": "ソフトウェアと映像・デザイン。",
+      "primaryTargets": [
+        {
+          "text": "作品の詳細を見る",
+          "href": "#l/detail/multislicer"
+        },
+        {
+          "text": "宇部高専祭ウェブサイト2025Web開発・グラフィック制作 / 2025",
+          "href": "#l/detail/kosen-fes-2025"
+        },
+        {
+          "text": "青春コンプレックスMV制作 / 2026",
+          "href": "#l/detail/seishun"
+        },
+        {
+          "text": "作品一覧へ",
+          "href": "#l/portfolio"
+        },
+        {
+          "text": "実物・配布・ソースへ",
+          "href": "#l/detail/multislicer"
+        },
+        {
+          "text": "高専祭の制作を見る",
+          "href": "#l/detail/kosen-fes-2025"
+        },
+        {
+          "text": "MV制作を見る",
+          "href": "#l/detail/seishun"
+        },
+        {
+          "text": "現在の取り組みへ",
+          "href": "https://rebuildup.dev/now"
+        }
+      ]
+    },
+    {
+      "proposal": "l",
+      "route": "home",
+      "viewport": {
+        "name": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "theme": "dark",
+      "motion": "no-preference",
+      "filename": "l-home-desktop-dark.png",
+      "overflow": 0,
+      "brokenImages": 0,
+      "heading": "ソフトウェアと映像・デザイン。",
+      "primaryTargets": [
+        {
+          "text": "作品の詳細を見る",
+          "href": "#l/detail/multislicer"
+        },
+        {
+          "text": "宇部高専祭ウェブサイト2025Web開発・グラフィック制作 / 2025",
+          "href": "#l/detail/kosen-fes-2025"
+        },
+        {
+          "text": "青春コンプレックスMV制作 / 2026",
+          "href": "#l/detail/seishun"
+        },
+        {
+          "text": "作品一覧へ",
+          "href": "#l/portfolio"
+        },
+        {
+          "text": "実物・配布・ソースへ",
+          "href": "#l/detail/multislicer"
+        },
+        {
+          "text": "高専祭の制作を見る",
+          "href": "#l/detail/kosen-fes-2025"
+        },
+        {
+          "text": "MV制作を見る",
+          "href": "#l/detail/seishun"
+        },
+        {
+          "text": "現在の取り組みへ",
+          "href": "https://rebuildup.dev/now"
+        }
+      ]
+    },
+    {
+      "proposal": "l",
+      "route": "portfolio",
+      "viewport": {
+        "name": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "theme": "light",
+      "motion": "no-preference",
+      "filename": "l-portfolio-desktop.png",
+      "overflow": 0,
+      "brokenImages": 0,
+      "heading": "作品を見る。",
+      "primaryTargets": [
+        {
+          "text": "作品の詳細を見る",
+          "href": "#l/detail/multislicer"
+        },
+        {
+          "text": "MultiSlicer",
+          "href": "#l/detail/multislicer"
+        },
+        {
+          "text": "宇部高専祭ウェブサイト2025",
+          "href": "#l/detail/kosen-fes-2025"
+        },
+        {
+          "text": "青春コンプレックス",
+          "href": "#l/detail/seishun"
+        },
+        {
+          "text": "pomodoroom",
+          "href": "/portfolio/pomodoroom"
+        },
+        {
+          "text": "Aulymo",
+          "href": "/portfolio/aulymo-v01"
+        },
+        {
+          "text": "REEL 2025",
+          "href": "/portfolio/reel-2025"
+        },
+        {
+          "text": "全公開作品を見る",
+          "href": "https://rebuildup.dev/portfolio"
+        }
+      ]
+    },
+    {
+      "proposal": "l",
+      "route": "portfolio",
+      "viewport": {
+        "name": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "theme": "dark",
+      "motion": "no-preference",
+      "filename": "l-portfolio-desktop-dark.png",
+      "overflow": 0,
+      "brokenImages": 0,
+      "heading": "作品を見る。",
+      "primaryTargets": [
+        {
+          "text": "作品の詳細を見る",
+          "href": "#l/detail/multislicer"
+        },
+        {
+          "text": "MultiSlicer",
+          "href": "#l/detail/multislicer"
+        },
+        {
+          "text": "宇部高専祭ウェブサイト2025",
+          "href": "#l/detail/kosen-fes-2025"
+        },
+        {
+          "text": "青春コンプレックス",
+          "href": "#l/detail/seishun"
+        },
+        {
+          "text": "pomodoroom",
+          "href": "/portfolio/pomodoroom"
+        },
+        {
+          "text": "Aulymo",
+          "href": "/portfolio/aulymo-v01"
+        },
+        {
+          "text": "REEL 2025",
+          "href": "/portfolio/reel-2025"
+        },
+        {
+          "text": "全公開作品を見る",
+          "href": "https://rebuildup.dev/portfolio"
+        }
+      ]
+    },
+    {
+      "proposal": "l",
+      "route": "detail/multislicer",
+      "viewport": {
+        "name": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "theme": "light",
+      "motion": "no-preference",
+      "filename": "l-detail-desktop.png",
+      "overflow": 0,
+      "brokenImages": 0,
+      "heading": "MultiSlicer",
+      "primaryTargets": [
+        {
+          "text": "← 作品一覧に戻る",
+          "href": "#l/portfolio"
+        },
+        {
+          "text": "デモ・映像を見る",
+          "href": "https://youtu.be/X7XddKpTolw"
+        },
+        {
+          "text": "配布先へ",
+          "href": "https://361do.booth.pm/items/6872180"
+        },
+        {
+          "text": "パラメータ定義と実装を見る ↗",
+          "href": "https://github.com/rebuildup/Ae_MultiSlicer/blob/c5bf994b6de6f562564037aed00902ef50e51fd7/MultiSlicer.cpp#L90-L130"
+        },
+        {
+          "text": "デモ・映像を見る",
+          "href": "https://youtu.be/X7XddKpTolw"
+        },
+        {
+          "text": "BOOTHで配布を見る",
+          "href": "https://361do.booth.pm/items/6872180"
+        },
+        {
+          "text": "GitHubでソースを見る",
+          "href": "https://github.com/rebuildup/Ae_MultiSlicer"
+        },
+        {
+          "text": "作品一覧に戻る",
+          "href": "#l/portfolio"
+        }
+      ]
+    },
+    {
+      "proposal": "l",
+      "route": "detail/multislicer",
+      "viewport": {
+        "name": "desktop",
+        "width": 1440,
+        "height": 900
+      },
+      "theme": "dark",
+      "motion": "no-preference",
+      "filename": "l-detail-desktop-dark.png",
+      "overflow": 0,
+      "brokenImages": 0,
+      "heading": "MultiSlicer",
+      "primaryTargets": [
+        {
+          "text": "← 作品一覧に戻る",
+          "href": "#l/portfolio"
+        },
+        {
+          "text": "デモ・映像を見る",
+          "href": "https://youtu.be/X7XddKpTolw"
+        },
+        {
+          "text": "配布先へ",
+          "href": "https://361do.booth.pm/items/6872180"
+        },
+        {
+          "text": "パラメータ定義と実装を見る ↗",
+          "href": "https://github.com/rebuildup/Ae_MultiSlicer/blob/c5bf994b6de6f562564037aed00902ef50e51fd7/MultiSlicer.cpp#L90-L130"
+        },
+        {
+          "text": "デモ・映像を見る",
+          "href": "https://youtu.be/X7XddKpTolw"
+        },
+        {
+          "text": "BOOTHで配布を見る",
+          "href": "https://361do.booth.pm/items/6872180"
+        },
+        {
+          "text": "GitHubでソースを見る",
+          "href": "https://github.com/rebuildup/Ae_MultiSlicer"
+        },
+        {
+          "text": "作品一覧に戻る",
+          "href": "#l/portfolio"
+        }
+      ]
+    },
+    {
+      "proposal": "j",
+      "route": "home",
+      "viewport": {
+        "name": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "theme": "light",
+      "motion": "no-preference",
+      "filename": "j-home-mobile.png",
+      "overflow": 0,
+      "brokenImages": 0,
+      "heading": "ソフトウェアと映像・デザイン。",
+      "primaryTargets": [
+        {
+          "text": "MultiSlicerを見る",
+          "href": "#j/detail/multislicer"
+        },
+        {
+          "text": "MultiSlicerプラグイン開発 / 2025",
+          "href": "#j/detail/multislicer"
+        },
+        {
+          "text": "After Effects のツール",
+          "href": "#j/detail/multislicer"
+        },
+        {
+          "text": "Web・グラフィック",
+          "href": "#j/detail/kosen-fes-2025"
+        },
+        {
+          "text": "映像制作",
+          "href": "#j/detail/seishun"
+        },
+        {
+          "text": "宇部高専祭ウェブサイト2025Web開発・グラフィック制作 / 2025",
+          "href": "#j/detail/kosen-fes-2025"
+        },
+        {
+          "text": "青春コンプレックスMV制作 / 2026",
+          "href": "#j/detail/seishun"
+        },
+        {
+          "text": "作品一覧へ",
+          "href": "#j/portfolio"
+        },
+        {
+          "text": "現在の取り組みへ",
+          "href": "https://rebuildup.dev/now"
+        }
+      ]
+    },
+    {
+      "proposal": "j",
+      "route": "home",
+      "viewport": {
+        "name": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "theme": "dark",
+      "motion": "no-preference",
+      "filename": "j-home-mobile-dark.png",
+      "overflow": 0,
+      "brokenImages": 0,
+      "heading": "ソフトウェアと映像・デザイン。",
+      "primaryTargets": [
+        {
+          "text": "MultiSlicerを見る",
+          "href": "#j/detail/multislicer"
+        },
+        {
+          "text": "MultiSlicerプラグイン開発 / 2025",
+          "href": "#j/detail/multislicer"
+        },
+        {
+          "text": "After Effects のツール",
+          "href": "#j/detail/multislicer"
+        },
+        {
+          "text": "Web・グラフィック",
+          "href": "#j/detail/kosen-fes-2025"
+        },
+        {
+          "text": "映像制作",
+          "href": "#j/detail/seishun"
+        },
+        {
+          "text": "宇部高専祭ウェブサイト2025Web開発・グラフィック制作 / 2025",
+          "href": "#j/detail/kosen-fes-2025"
+        },
+        {
+          "text": "青春コンプレックスMV制作 / 2026",
+          "href": "#j/detail/seishun"
+        },
+        {
+          "text": "作品一覧へ",
+          "href": "#j/portfolio"
+        },
+        {
+          "text": "現在の取り組みへ",
+          "href": "https://rebuildup.dev/now"
+        }
+      ]
+    },
+    {
+      "proposal": "j",
+      "route": "portfolio",
+      "viewport": {
+        "name": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "theme": "light",
+      "motion": "no-preference",
+      "filename": "j-portfolio-mobile.png",
+      "overflow": 0,
+      "brokenImages": 0,
+      "heading": "作品を見る。",
+      "primaryTargets": [
+        {
+          "text": "作品の詳細を見る",
+          "href": "#j/detail/multislicer"
+        },
+        {
+          "text": "MultiSlicer",
+          "href": "#j/detail/multislicer"
+        },
+        {
+          "text": "宇部高専祭ウェブサイト2025",
+          "href": "#j/detail/kosen-fes-2025"
+        },
+        {
+          "text": "青春コンプレックス",
+          "href": "#j/detail/seishun"
+        },
+        {
+          "text": "pomodoroom",
+          "href": "/portfolio/pomodoroom"
+        },
+        {
+          "text": "Aulymo",
+          "href": "/portfolio/aulymo-v01"
+        },
+        {
+          "text": "REEL 2025",
+          "href": "/portfolio/reel-2025"
+        },
+        {
+          "text": "全公開作品を見る",
+          "href": "https://rebuildup.dev/portfolio"
+        }
+      ]
+    },
+    {
+      "proposal": "j",
+      "route": "portfolio",
+      "viewport": {
+        "name": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "theme": "dark",
+      "motion": "no-preference",
+      "filename": "j-portfolio-mobile-dark.png",
+      "overflow": 0,
+      "brokenImages": 0,
+      "heading": "作品を見る。",
+      "primaryTargets": [
+        {
+          "text": "作品の詳細を見る",
+          "href": "#j/detail/multislicer"
+        },
+        {
+          "text": "MultiSlicer",
+          "href": "#j/detail/multislicer"
+        },
+        {
+          "text": "宇部高専祭ウェブサイト2025",
+          "href": "#j/detail/kosen-fes-2025"
+        },
+        {
+          "text": "青春コンプレックス",
+          "href": "#j/detail/seishun"
+        },
+        {
+          "text": "pomodoroom",
+          "href": "/portfolio/pomodoroom"
+        },
+        {
+          "text": "Aulymo",
+          "href": "/portfolio/aulymo-v01"
+        },
+        {
+          "text": "REEL 2025",
+          "href": "/portfolio/reel-2025"
+        },
+        {
+          "text": "全公開作品を見る",
+          "href": "https://rebuildup.dev/portfolio"
+        }
+      ]
+    },
+    {
+      "proposal": "j",
+      "route": "detail/multislicer",
+      "viewport": {
+        "name": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "theme": "light",
+      "motion": "no-preference",
+      "filename": "j-detail-mobile.png",
+      "overflow": 0,
+      "brokenImages": 0,
+      "heading": "MultiSlicer",
+      "primaryTargets": [
+        {
+          "text": "← 作品一覧に戻る",
+          "href": "#j/portfolio"
+        },
+        {
+          "text": "デモ・映像を見る",
+          "href": "https://youtu.be/X7XddKpTolw"
+        },
+        {
+          "text": "パラメータ定義と実装を見る ↗",
+          "href": "https://github.com/rebuildup/Ae_MultiSlicer/blob/c5bf994b6de6f562564037aed00902ef50e51fd7/MultiSlicer.cpp#L90-L130"
+        },
+        {
+          "text": "デモ・映像を見る",
+          "href": "https://youtu.be/X7XddKpTolw"
+        },
+        {
+          "text": "BOOTHで配布を見る",
+          "href": "https://361do.booth.pm/items/6872180"
+        },
+        {
+          "text": "GitHubでソースを見る",
+          "href": "https://github.com/rebuildup/Ae_MultiSlicer"
+        },
+        {
+          "text": "作品一覧に戻る",
+          "href": "#j/portfolio"
+        }
+      ]
+    },
+    {
+      "proposal": "j",
+      "route": "detail/multislicer",
+      "viewport": {
+        "name": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "theme": "dark",
+      "motion": "no-preference",
+      "filename": "j-detail-mobile-dark.png",
+      "overflow": 0,
+      "brokenImages": 0,
+      "heading": "MultiSlicer",
+      "primaryTargets": [
+        {
+          "text": "← 作品一覧に戻る",
+          "href": "#j/portfolio"
+        },
+        {
+          "text": "デモ・映像を見る",
+          "href": "https://youtu.be/X7XddKpTolw"
+        },
+        {
+          "text": "パラメータ定義と実装を見る ↗",
+          "href": "https://github.com/rebuildup/Ae_MultiSlicer/blob/c5bf994b6de6f562564037aed00902ef50e51fd7/MultiSlicer.cpp#L90-L130"
+        },
+        {
+          "text": "デモ・映像を見る",
+          "href": "https://youtu.be/X7XddKpTolw"
+        },
+        {
+          "text": "BOOTHで配布を見る",
+          "href": "https://361do.booth.pm/items/6872180"
+        },
+        {
+          "text": "GitHubでソースを見る",
+          "href": "https://github.com/rebuildup/Ae_MultiSlicer"
+        },
+        {
+          "text": "作品一覧に戻る",
+          "href": "#j/portfolio"
+        }
+      ]
+    },
+    {
+      "proposal": "k",
+      "route": "home",
+      "viewport": {
+        "name": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "theme": "light",
+      "motion": "no-preference",
+      "filename": "k-home-mobile.png",
+      "overflow": 0,
+      "brokenImages": 0,
+      "heading": "ソフトウェアと映像・デザイン。",
+      "primaryTargets": [
+        {
+          "text": "作品一覧へ",
+          "href": "#k/portfolio"
+        },
+        {
+          "text": "MultiSlicerを詳しく見る",
+          "href": "#k/detail/multislicer"
+        },
+        {
+          "text": "宇部高専祭ウェブサイト2025Web開発・グラフィック制作 / 2025",
+          "href": "#k/detail/kosen-fes-2025"
+        },
+        {
+          "text": "青春コンプレックスMV制作 / 2026",
+          "href": "#k/detail/seishun"
+        },
+        {
+          "text": "MV制作を見る",
+          "href": "#k/detail/seishun"
+        },
+        {
+          "text": "現在の取り組みへ",
+          "href": "https://rebuildup.dev/now"
+        }
+      ]
+    },
+    {
+      "proposal": "k",
+      "route": "home",
+      "viewport": {
+        "name": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "theme": "dark",
+      "motion": "no-preference",
+      "filename": "k-home-mobile-dark.png",
+      "overflow": 0,
+      "brokenImages": 0,
+      "heading": "ソフトウェアと映像・デザイン。",
+      "primaryTargets": [
+        {
+          "text": "作品一覧へ",
+          "href": "#k/portfolio"
+        },
+        {
+          "text": "MultiSlicerを詳しく見る",
+          "href": "#k/detail/multislicer"
+        },
+        {
+          "text": "宇部高専祭ウェブサイト2025Web開発・グラフィック制作 / 2025",
+          "href": "#k/detail/kosen-fes-2025"
+        },
+        {
+          "text": "青春コンプレックスMV制作 / 2026",
+          "href": "#k/detail/seishun"
+        },
+        {
+          "text": "MV制作を見る",
+          "href": "#k/detail/seishun"
+        },
+        {
+          "text": "現在の取り組みへ",
+          "href": "https://rebuildup.dev/now"
+        }
+      ]
+    },
+    {
+      "proposal": "k",
+      "route": "portfolio",
+      "viewport": {
+        "name": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "theme": "light",
+      "motion": "no-preference",
+      "filename": "k-portfolio-mobile.png",
+      "overflow": 0,
+      "brokenImages": 0,
+      "heading": "作品を見る。",
+      "primaryTargets": [
+        {
+          "text": "作品の詳細を見る",
+          "href": "#k/detail/multislicer"
+        },
+        {
+          "text": "MultiSlicer",
+          "href": "#k/detail/multislicer"
+        },
+        {
+          "text": "宇部高専祭ウェブサイト2025",
+          "href": "#k/detail/kosen-fes-2025"
+        },
+        {
+          "text": "青春コンプレックス",
+          "href": "#k/detail/seishun"
+        },
+        {
+          "text": "pomodoroom",
+          "href": "/portfolio/pomodoroom"
+        },
+        {
+          "text": "Aulymo",
+          "href": "/portfolio/aulymo-v01"
+        },
+        {
+          "text": "REEL 2025",
+          "href": "/portfolio/reel-2025"
+        },
+        {
+          "text": "全公開作品を見る",
+          "href": "https://rebuildup.dev/portfolio"
+        }
+      ]
+    },
+    {
+      "proposal": "k",
+      "route": "portfolio",
+      "viewport": {
+        "name": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "theme": "dark",
+      "motion": "no-preference",
+      "filename": "k-portfolio-mobile-dark.png",
+      "overflow": 0,
+      "brokenImages": 0,
+      "heading": "作品を見る。",
+      "primaryTargets": [
+        {
+          "text": "作品の詳細を見る",
+          "href": "#k/detail/multislicer"
+        },
+        {
+          "text": "MultiSlicer",
+          "href": "#k/detail/multislicer"
+        },
+        {
+          "text": "宇部高専祭ウェブサイト2025",
+          "href": "#k/detail/kosen-fes-2025"
+        },
+        {
+          "text": "青春コンプレックス",
+          "href": "#k/detail/seishun"
+        },
+        {
+          "text": "pomodoroom",
+          "href": "/portfolio/pomodoroom"
+        },
+        {
+          "text": "Aulymo",
+          "href": "/portfolio/aulymo-v01"
+        },
+        {
+          "text": "REEL 2025",
+          "href": "/portfolio/reel-2025"
+        },
+        {
+          "text": "全公開作品を見る",
+          "href": "https://rebuildup.dev/portfolio"
+        }
+      ]
+    },
+    {
+      "proposal": "k",
+      "route": "detail/multislicer",
+      "viewport": {
+        "name": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "theme": "light",
+      "motion": "no-preference",
+      "filename": "k-detail-mobile.png",
+      "overflow": 0,
+      "brokenImages": 0,
+      "heading": "MultiSlicer",
+      "primaryTargets": [
+        {
+          "text": "← 作品一覧に戻る",
+          "href": "#k/portfolio"
+        },
+        {
+          "text": "デモ・映像を見る",
+          "href": "https://youtu.be/X7XddKpTolw"
+        },
+        {
+          "text": "パラメータ定義と実装を見る ↗",
+          "href": "https://github.com/rebuildup/Ae_MultiSlicer/blob/c5bf994b6de6f562564037aed00902ef50e51fd7/MultiSlicer.cpp#L90-L130"
+        },
+        {
+          "text": "デモ・映像を見る",
+          "href": "https://youtu.be/X7XddKpTolw"
+        },
+        {
+          "text": "BOOTHで配布を見る",
+          "href": "https://361do.booth.pm/items/6872180"
+        },
+        {
+          "text": "GitHubでソースを見る",
+          "href": "https://github.com/rebuildup/Ae_MultiSlicer"
+        },
+        {
+          "text": "作品一覧に戻る",
+          "href": "#k/portfolio"
+        }
+      ]
+    },
+    {
+      "proposal": "k",
+      "route": "detail/multislicer",
+      "viewport": {
+        "name": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "theme": "dark",
+      "motion": "no-preference",
+      "filename": "k-detail-mobile-dark.png",
+      "overflow": 0,
+      "brokenImages": 0,
+      "heading": "MultiSlicer",
+      "primaryTargets": [
+        {
+          "text": "← 作品一覧に戻る",
+          "href": "#k/portfolio"
+        },
+        {
+          "text": "デモ・映像を見る",
+          "href": "https://youtu.be/X7XddKpTolw"
+        },
+        {
+          "text": "パラメータ定義と実装を見る ↗",
+          "href": "https://github.com/rebuildup/Ae_MultiSlicer/blob/c5bf994b6de6f562564037aed00902ef50e51fd7/MultiSlicer.cpp#L90-L130"
+        },
+        {
+          "text": "デモ・映像を見る",
+          "href": "https://youtu.be/X7XddKpTolw"
+        },
+        {
+          "text": "BOOTHで配布を見る",
+          "href": "https://361do.booth.pm/items/6872180"
+        },
+        {
+          "text": "GitHubでソースを見る",
+          "href": "https://github.com/rebuildup/Ae_MultiSlicer"
+        },
+        {
+          "text": "作品一覧に戻る",
+          "href": "#k/portfolio"
+        }
+      ]
+    },
+    {
+      "proposal": "l",
+      "route": "home",
+      "viewport": {
+        "name": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "theme": "light",
+      "motion": "no-preference",
+      "filename": "l-home-mobile.png",
+      "overflow": 0,
+      "brokenImages": 0,
+      "heading": "ソフトウェアと映像・デザイン。",
+      "primaryTargets": [
+        {
+          "text": "作品の詳細を見る",
+          "href": "#l/detail/multislicer"
+        },
+        {
+          "text": "宇部高専祭ウェブサイト2025Web開発・グラフィック制作 / 2025",
+          "href": "#l/detail/kosen-fes-2025"
+        },
+        {
+          "text": "青春コンプレックスMV制作 / 2026",
+          "href": "#l/detail/seishun"
+        },
+        {
+          "text": "作品一覧へ",
+          "href": "#l/portfolio"
+        },
+        {
+          "text": "実物・配布・ソースへ",
+          "href": "#l/detail/multislicer"
+        },
+        {
+          "text": "高専祭の制作を見る",
+          "href": "#l/detail/kosen-fes-2025"
+        },
+        {
+          "text": "MV制作を見る",
+          "href": "#l/detail/seishun"
+        },
+        {
+          "text": "現在の取り組みへ",
+          "href": "https://rebuildup.dev/now"
+        }
+      ]
+    },
+    {
+      "proposal": "l",
+      "route": "home",
+      "viewport": {
+        "name": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "theme": "dark",
+      "motion": "no-preference",
+      "filename": "l-home-mobile-dark.png",
+      "overflow": 0,
+      "brokenImages": 0,
+      "heading": "ソフトウェアと映像・デザイン。",
+      "primaryTargets": [
+        {
+          "text": "作品の詳細を見る",
+          "href": "#l/detail/multislicer"
+        },
+        {
+          "text": "宇部高専祭ウェブサイト2025Web開発・グラフィック制作 / 2025",
+          "href": "#l/detail/kosen-fes-2025"
+        },
+        {
+          "text": "青春コンプレックスMV制作 / 2026",
+          "href": "#l/detail/seishun"
+        },
+        {
+          "text": "作品一覧へ",
+          "href": "#l/portfolio"
+        },
+        {
+          "text": "実物・配布・ソースへ",
+          "href": "#l/detail/multislicer"
+        },
+        {
+          "text": "高専祭の制作を見る",
+          "href": "#l/detail/kosen-fes-2025"
+        },
+        {
+          "text": "MV制作を見る",
+          "href": "#l/detail/seishun"
+        },
+        {
+          "text": "現在の取り組みへ",
+          "href": "https://rebuildup.dev/now"
+        }
+      ]
+    },
+    {
+      "proposal": "l",
+      "route": "portfolio",
+      "viewport": {
+        "name": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "theme": "light",
+      "motion": "no-preference",
+      "filename": "l-portfolio-mobile.png",
+      "overflow": 0,
+      "brokenImages": 0,
+      "heading": "作品を見る。",
+      "primaryTargets": [
+        {
+          "text": "作品の詳細を見る",
+          "href": "#l/detail/multislicer"
+        },
+        {
+          "text": "MultiSlicer",
+          "href": "#l/detail/multislicer"
+        },
+        {
+          "text": "宇部高専祭ウェブサイト2025",
+          "href": "#l/detail/kosen-fes-2025"
+        },
+        {
+          "text": "青春コンプレックス",
+          "href": "#l/detail/seishun"
+        },
+        {
+          "text": "pomodoroom",
+          "href": "/portfolio/pomodoroom"
+        },
+        {
+          "text": "Aulymo",
+          "href": "/portfolio/aulymo-v01"
+        },
+        {
+          "text": "REEL 2025",
+          "href": "/portfolio/reel-2025"
+        },
+        {
+          "text": "全公開作品を見る",
+          "href": "https://rebuildup.dev/portfolio"
+        }
+      ]
+    },
+    {
+      "proposal": "l",
+      "route": "portfolio",
+      "viewport": {
+        "name": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "theme": "dark",
+      "motion": "no-preference",
+      "filename": "l-portfolio-mobile-dark.png",
+      "overflow": 0,
+      "brokenImages": 0,
+      "heading": "作品を見る。",
+      "primaryTargets": [
+        {
+          "text": "作品の詳細を見る",
+          "href": "#l/detail/multislicer"
+        },
+        {
+          "text": "MultiSlicer",
+          "href": "#l/detail/multislicer"
+        },
+        {
+          "text": "宇部高専祭ウェブサイト2025",
+          "href": "#l/detail/kosen-fes-2025"
+        },
+        {
+          "text": "青春コンプレックス",
+          "href": "#l/detail/seishun"
+        },
+        {
+          "text": "pomodoroom",
+          "href": "/portfolio/pomodoroom"
+        },
+        {
+          "text": "Aulymo",
+          "href": "/portfolio/aulymo-v01"
+        },
+        {
+          "text": "REEL 2025",
+          "href": "/portfolio/reel-2025"
+        },
+        {
+          "text": "全公開作品を見る",
+          "href": "https://rebuildup.dev/portfolio"
+        }
+      ]
+    },
+    {
+      "proposal": "l",
+      "route": "detail/multislicer",
+      "viewport": {
+        "name": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "theme": "light",
+      "motion": "no-preference",
+      "filename": "l-detail-mobile.png",
+      "overflow": 0,
+      "brokenImages": 0,
+      "heading": "MultiSlicer",
+      "primaryTargets": [
+        {
+          "text": "← 作品一覧に戻る",
+          "href": "#l/portfolio"
+        },
+        {
+          "text": "デモ・映像を見る",
+          "href": "https://youtu.be/X7XddKpTolw"
+        },
+        {
+          "text": "配布先へ",
+          "href": "https://361do.booth.pm/items/6872180"
+        },
+        {
+          "text": "パラメータ定義と実装を見る ↗",
+          "href": "https://github.com/rebuildup/Ae_MultiSlicer/blob/c5bf994b6de6f562564037aed00902ef50e51fd7/MultiSlicer.cpp#L90-L130"
+        },
+        {
+          "text": "デモ・映像を見る",
+          "href": "https://youtu.be/X7XddKpTolw"
+        },
+        {
+          "text": "BOOTHで配布を見る",
+          "href": "https://361do.booth.pm/items/6872180"
+        },
+        {
+          "text": "GitHubでソースを見る",
+          "href": "https://github.com/rebuildup/Ae_MultiSlicer"
+        },
+        {
+          "text": "作品一覧に戻る",
+          "href": "#l/portfolio"
+        }
+      ]
+    },
+    {
+      "proposal": "l",
+      "route": "detail/multislicer",
+      "viewport": {
+        "name": "mobile",
+        "width": 390,
+        "height": 844
+      },
+      "theme": "dark",
+      "motion": "no-preference",
+      "filename": "l-detail-mobile-dark.png",
+      "overflow": 0,
+      "brokenImages": 0,
+      "heading": "MultiSlicer",
+      "primaryTargets": [
+        {
+          "text": "← 作品一覧に戻る",
+          "href": "#l/portfolio"
+        },
+        {
+          "text": "デモ・映像を見る",
+          "href": "https://youtu.be/X7XddKpTolw"
+        },
+        {
+          "text": "配布先へ",
+          "href": "https://361do.booth.pm/items/6872180"
+        },
+        {
+          "text": "パラメータ定義と実装を見る ↗",
+          "href": "https://github.com/rebuildup/Ae_MultiSlicer/blob/c5bf994b6de6f562564037aed00902ef50e51fd7/MultiSlicer.cpp#L90-L130"
+        },
+        {
+          "text": "デモ・映像を見る",
+          "href": "https://youtu.be/X7XddKpTolw"
+        },
+        {
+          "text": "BOOTHで配布を見る",
+          "href": "https://361do.booth.pm/items/6872180"
+        },
+        {
+          "text": "GitHubでソースを見る",
+          "href": "https://github.com/rebuildup/Ae_MultiSlicer"
+        },
+        {
+          "text": "作品一覧に戻る",
+          "href": "#l/portfolio"
+        }
+      ]
+    }
+  ],
+  "interactions": [
+    {
+      "proposal": "j",
+      "viewport": "desktop",
+      "homeToDetail": true,
+      "backToPortfolio": true,
+      "selectionMediaLinkSynchronized": true,
+      "searchAndFacet": true,
+      "keyboardFocus": true,
+      "skipLink": true,
+      "reducedMotionTransform": "none"
+    },
+    {
+      "proposal": "k",
+      "viewport": "desktop",
+      "homeToDetail": true,
+      "backToPortfolio": true,
+      "selectionMediaLinkSynchronized": true,
+      "searchAndFacet": true,
+      "keyboardFocus": true,
+      "skipLink": true,
+      "reducedMotionTransform": "none"
+    },
+    {
+      "proposal": "l",
+      "viewport": "desktop",
+      "homeToDetail": true,
+      "backToPortfolio": true,
+      "selectionMediaLinkSynchronized": true,
+      "searchAndFacet": true,
+      "keyboardFocus": true,
+      "skipLink": true,
+      "reducedMotionTransform": "none"
+    },
+    {
+      "proposal": "j",
+      "viewport": "mobile",
+      "homeToDetail": true,
+      "backToPortfolio": true,
+      "selectionMediaLinkSynchronized": true,
+      "searchAndFacet": true,
+      "keyboardFocus": true,
+      "skipLink": true,
+      "reducedMotionTransform": "none"
+    },
+    {
+      "proposal": "k",
+      "viewport": "mobile",
+      "homeToDetail": true,
+      "backToPortfolio": true,
+      "selectionMediaLinkSynchronized": true,
+      "searchAndFacet": true,
+      "keyboardFocus": true,
+      "skipLink": true,
+      "reducedMotionTransform": "none"
+    },
+    {
+      "proposal": "l",
+      "viewport": "mobile",
+      "homeToDetail": true,
+      "backToPortfolio": true,
+      "selectionMediaLinkSynchronized": true,
+      "searchAndFacet": true,
+      "keyboardFocus": true,
+      "skipLink": true,
+      "reducedMotionTransform": "none"
+    }
+  ],
+  "errors": []
+}

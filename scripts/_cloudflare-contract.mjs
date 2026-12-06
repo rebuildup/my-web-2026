@@ -143,14 +143,29 @@ export const PRODUCTION_ZONE_ID = '7dde90c8a7be8a304300daa719a7de0a';
 export const RATE_LIMIT_BINDING = Object.freeze({
 	WRITE: 'RATE_LIMIT_WRITE',
 	READ: 'RATE_LIMIT_READ',
+	// Issue #1462 — dedicated management-store buckets (spec §6). These
+	// are deliberately separate from the shared read/write buckets so
+	// anonymous management traffic cannot starve the authenticated
+	// surfaces, and vice versa.
+	MANAGEMENT_READ: 'RATE_LIMIT_MANAGEMENT_READ',
+	MANAGEMENT_WRITE: 'RATE_LIMIT_MANAGEMENT_WRITE',
+	MANAGEMENT_SNAPSHOT: 'RATE_LIMIT_MANAGEMENT_SNAPSHOT',
 });
 
 export const RATE_LIMIT_NAMESPACES = Object.freeze({
 	[RATE_LIMIT_BINDING.WRITE]: '00000000000000000000000000000001',
 	[RATE_LIMIT_BINDING.READ]: '00000000000000000000000000000002',
+	[RATE_LIMIT_BINDING.MANAGEMENT_READ]: '00000000000000000000000000000003',
+	[RATE_LIMIT_BINDING.MANAGEMENT_WRITE]: '00000000000000000000000000000004',
+	[RATE_LIMIT_BINDING.MANAGEMENT_SNAPSHOT]: '00000000000000000000000000000005',
 });
 
 export const RATE_LIMITS = Object.freeze({
 	[RATE_LIMIT_BINDING.WRITE]: Object.freeze({ limit: 60, period: 60 }),
 	[RATE_LIMIT_BINDING.READ]: Object.freeze({ limit: 600, period: 60 }),
+	// docs/domain/management.md §6: read 120/min, write 30/min,
+	// snapshot 6/min per trusted client IP.
+	[RATE_LIMIT_BINDING.MANAGEMENT_READ]: Object.freeze({ limit: 120, period: 60 }),
+	[RATE_LIMIT_BINDING.MANAGEMENT_WRITE]: Object.freeze({ limit: 30, period: 60 }),
+	[RATE_LIMIT_BINDING.MANAGEMENT_SNAPSHOT]: Object.freeze({ limit: 6, period: 60 }),
 });

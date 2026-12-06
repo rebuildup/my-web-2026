@@ -14,10 +14,16 @@ import packageJson from '../../../package.json';
 
 export interface ApiEndpoint {
 	path: string;
-	method: 'GET' | 'HEAD' | 'POST' | 'PUT' | 'DELETE';
+	method: 'GET' | 'HEAD' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 	authentication: 'anonymous' | 'credentialed';
 	authForm?: 'api-key' | 'better-auth-session' | 'none';
-	rateLimitBinding?: 'RATE_LIMIT_READ' | 'RATE_LIMIT_WRITE' | 'none';
+	rateLimitBinding?:
+		| 'RATE_LIMIT_READ'
+		| 'RATE_LIMIT_WRITE'
+		| 'RATE_LIMIT_MANAGEMENT_READ'
+		| 'RATE_LIMIT_MANAGEMENT_WRITE'
+		| 'RATE_LIMIT_MANAGEMENT_SNAPSHOT'
+		| 'none';
 	errorForm: string; // stable JSON error shape
 	responseExample: unknown;
 	purpose: string;
@@ -391,6 +397,186 @@ export const publicApiCatalog: readonly ApiEndpoint[] = [
 		purpose:
 			'Snapshot freshness probe for the rebuildup/rebuildup profile pipeline (Issue #1254): per-source received_at / age / fresh|stale|absent state for the github_activity, github_stats and discord_presence D1 snapshots, so the production smoke can observe staleness without D1 credentials. Timestamps only — no payload content. Anonymous access. Returns JSON, never cached.',
 	},
+	/*
+	 * Management shared data store (Issue #1462, docs/domain/management.md).
+	 * Anonymous public CRUD + ordering + snapshot. Every response is
+	 * `Cache-Control: private, no-store` + `X-Robots-Tag: noindex`.
+	 * Dedicated rate-limit buckets — anonymous traffic never shares the
+	 * authenticated read/write budgets.
+	 */
+	{
+		path: '/api/v1/management/openapi.json',
+		method: 'GET',
+		authentication: 'anonymous',
+		authForm: 'none',
+		rateLimitBinding: 'RATE_LIMIT_MANAGEMENT_READ',
+		errorForm: '{ error, reason } JSON; 429 rate_limited; 503 temporarily_unavailable',
+		responseExample: { openapi: '3.1.0', info: { title: 'my-web-2026 management data store' } },
+		purpose:
+			'OpenAPI 3.1 document describing the whole management contract (Issue #1462 AC5). Anonymous. Read-side management rate limit.',
+	},
+	{
+		path: '/api/v1/management/snapshot',
+		method: 'GET',
+		authentication: 'anonymous',
+		authForm: 'none',
+		rateLimitBinding: 'RATE_LIMIT_MANAGEMENT_SNAPSHOT',
+		errorForm: '{ error, reason } JSON; 429 rate_limited; 503 temporarily_unavailable',
+		responseExample: {
+			projects: [],
+			goals: [],
+			sessions: [],
+			prompts: [],
+			agents: [],
+			runtimes: [],
+			orders: [],
+			as_of: '2026-01-01T00:00:00.000Z',
+		},
+		purpose:
+			'Consistent snapshot of every management record and order collection in one read transaction (Issue #1462 §5). Anonymous. Snapshot bucket (6/min) plus read bucket.',
+	},
+	{
+		path: '/api/v1/management/orders',
+		method: 'GET',
+		authentication: 'anonymous',
+		authForm: 'none',
+		rateLimitBinding: 'RATE_LIMIT_MANAGEMENT_READ',
+		errorForm: '{ error, reason } JSON; 400 invalid_query; 429 rate_limited',
+		responseExample: {
+			items: [{ collection: 'projects', items: [], revision: 1 }],
+			next_cursor: null,
+		},
+		purpose: 'List order collections with cursor pagination (Issue #1462 §4). Anonymous.',
+	},
+	{
+		path: '/api/v1/management/orders/:id',
+		method: 'GET',
+		authentication: 'anonymous',
+		authForm: 'none',
+		rateLimitBinding: 'RATE_LIMIT_MANAGEMENT_READ',
+		errorForm: '{ error, reason } JSON; 404 not_found; 429 rate_limited',
+		responseExample: {
+			collection: 'projects',
+			items: [],
+			revision: 1,
+			created_at: '…',
+			updated_at: '…',
+			updated_by: '…',
+		},
+		purpose:
+			'Get one order collection by key (`projects`, `agents`, `projects:<id>:goals`, `goals:<id>:agents`). Anonymous.',
+	},
+	{
+		path: '/api/v1/management/orders/:id',
+		method: 'PUT',
+		authentication: 'anonymous',
+		authForm: 'none',
+		rateLimitBinding: 'RATE_LIMIT_MANAGEMENT_WRITE',
+		errorForm: '{ error, reason } JSON; 409 revision_conflict; 422 invalid_order; 429 rate_limited',
+		responseExample: {
+			collection: 'agents',
+			items: [],
+			revision: 2,
+			created_at: '…',
+			updated_at: '…',
+			updated_by: '…',
+		},
+		purpose:
+			'Full order replacement `{items, revision, updated_by}` — exact permutation on full collections, any duplicate-free set on subsets (Issue #1462 §4). Anonymous; CSRF same-origin rule still applies.',
+	},
+	{
+		path: '/api/v1/management/orders/:id',
+		method: 'PATCH',
+		authentication: 'anonymous',
+		authForm: 'none',
+		rateLimitBinding: 'RATE_LIMIT_MANAGEMENT_WRITE',
+		errorForm: '{ error, reason } JSON; 409 revision_conflict; 422 invalid_order; 429 rate_limited',
+		responseExample: {
+			collection: 'agents',
+			items: [],
+			revision: 2,
+			created_at: '…',
+			updated_at: '…',
+			updated_by: '…',
+		},
+		purpose:
+			'One ordering op per request — move/swap/insert/remove with revision CAS (Issue #1462 §4). Anonymous; CSRF same-origin rule still applies.',
+	},
+	...(['projects', 'goals', 'sessions', 'prompts', 'agents', 'runtimes'] as const).flatMap(
+		(kind): ApiEndpoint[] => [
+			{
+				path: `/api/v1/management/${kind}`,
+				method: 'GET',
+				authentication: 'anonymous',
+				authForm: 'none',
+				rateLimitBinding: 'RATE_LIMIT_MANAGEMENT_READ',
+				errorForm: '{ error, reason } JSON; 400 invalid_query; 429 rate_limited',
+				responseExample: { items: [], next_cursor: null },
+				purpose: `List ${kind} with cursor pagination and documented filters (Issue #1462 §5). Anonymous.`,
+			},
+			{
+				path: `/api/v1/management/${kind}`,
+				method: 'POST',
+				authentication: 'anonymous',
+				authForm: 'none',
+				rateLimitBinding: 'RATE_LIMIT_MANAGEMENT_WRITE',
+				errorForm:
+					'{ error, reason } JSON; 409 duplicate_session / revision_conflict; 413 payload_too_large; 422 invalid_reference / invalid_value; 429 rate_limited; 503 storage_limit_reached',
+				responseExample: {
+					id: 'uuid',
+					revision: 1,
+					created_at: '…',
+					updated_at: '…',
+					updated_by: '…',
+				},
+				purpose: `Create a ${kind.slice(0, -1)} record (201 + Location). Anonymous; server generates the UUID. CSRF same-origin rule still applies.`,
+			},
+			{
+				path: `/api/v1/management/${kind}/:id`,
+				method: 'GET',
+				authentication: 'anonymous',
+				authForm: 'none',
+				rateLimitBinding: 'RATE_LIMIT_MANAGEMENT_READ',
+				errorForm: '{ error, reason } JSON; 404 not_found; 429 rate_limited',
+				responseExample: {
+					id: 'uuid',
+					revision: 1,
+					created_at: '…',
+					updated_at: '…',
+					updated_by: '…',
+				},
+				purpose: `Get one ${kind.slice(0, -1)} record. Anonymous.`,
+			},
+			{
+				path: `/api/v1/management/${kind}/:id`,
+				method: 'PATCH',
+				authentication: 'anonymous',
+				authForm: 'none',
+				rateLimitBinding: 'RATE_LIMIT_MANAGEMENT_WRITE',
+				errorForm:
+					'{ error, reason } JSON; 409 revision_conflict / stale_observation; 422 invalid_reference / invalid_value; 429 rate_limited',
+				responseExample: {
+					id: 'uuid',
+					revision: 2,
+					created_at: '…',
+					updated_at: '…',
+					updated_by: '…',
+				},
+				purpose: `Partially update a ${kind.slice(0, -1)} record — revision + updated_by required, explicit null clears nullable fields (Issue #1462 §5). Anonymous.`,
+			},
+			{
+				path: `/api/v1/management/${kind}/:id`,
+				method: 'DELETE',
+				authentication: 'anonymous',
+				authForm: 'none',
+				rateLimitBinding: 'RATE_LIMIT_MANAGEMENT_WRITE',
+				errorForm:
+					'{ error, reason } JSON; 400 invalid_body (missing If-Match / X-Updated-By); 409 revision_conflict / reference_in_use; 429 rate_limited',
+				responseExample: null,
+				purpose: `Delete a ${kind.slice(0, -1)} record — If-Match revision + X-Updated-By required (204). Anonymous; order membership is removed automatically, other references block with 409.`,
+			},
+		],
+	),
 ];
 
 /**
@@ -473,6 +659,18 @@ export const publicApiScopeExclusions: readonly ApiScopeExclusion[] = [
 		path: '/api/v1/*',
 		reason:
 			'Boundary middleware mount (cache isolation, request id, CSRF guard, CORS). It runs on the way to a route and answers nothing itself, so it is not a published contract.',
+	},
+	{
+		method: 'ALL',
+		path: '/api/v1/management',
+		reason:
+			'Management privacy-headers middleware mount (Issue #1462). It stamps Cache-Control / X-Robots-Tag on the way out and answers nothing itself.',
+	},
+	{
+		method: 'ALL',
+		path: '/api/v1/management/*',
+		reason:
+			'Management privacy-headers middleware and the router 404 fallback (Issue #1462). The middleware answers nothing itself; the fallback only emits the documented not_found envelope for unregistered sub-paths.',
 	},
 	{
 		method: 'PUT',

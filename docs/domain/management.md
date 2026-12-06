@@ -59,7 +59,7 @@ GET /orders および /orders/:id。PUT /orders/:id は全体置換（items: UUI
 | insert | id と before/after/position のいずれか一つ | 未所属の適格要素を挿入 |
 | remove | id | 所属要素を除外 |
 
-insert/removeは任意部分集合(goals:<goal_id>:agents)のみ。全件collectionはリソースCRUDで所属が決まるため拒否する。PUTも全件collectionでは現所属の完全な順列のみ許可。別collectionの要素、存在しないID、重複、欠落、対象自身をanchorとするmove、未所属anchor/対象、同一IDのswapは422 invalid_order。挿入先が空ならfirst/lastのみ。順序配列最大2048要素。同じ順序に終わる有効な変更は200、revisionと日時は変更しない。指定revisionが古ければno-opでも409 revision_conflict。
+insert/removeは任意部分集合(goals:<goal_id>:agents)のみ。全件collectionはリソースCRUDで所属が決まるため拒否する。PUTも全件collectionでは現所属の完全な順列のみ許可。別collectionの要素、存在しないID、重複、欠落、対象自身をanchorとするmove、未所属anchor/対象、同一IDのswapは422 invalid_order。挿入先が空ならfirst/lastのみ。順序配列最大256要素。上限到達時に所属が増えるリソース作成も503 storage_limit_reachedで原子的に拒否する。同じ順序に終わる有効な変更は200、revisionと日時は変更しない。指定revisionが古ければno-opでも409 revision_conflict。
 
 ## 5. HTTP契約
 
@@ -75,7 +75,7 @@ GET /snapshot は6リソース全件とorders全件をそれぞれ配列とし�
 
 初期の有限予算（実データ投入前の設計値）:
 - Management専用rate limit: trusted Cloudflare接続元IPごとに read 120/min、write 30/min、snapshot 6/min（readにも算入）。既存公開機能のバケットと隔離。接続元情報を信頼できない場合は共通のunknown bucketで制限、任意X-Forwarded-Forを信頼しない。rate limiter障害時は503でfail closed。分散IP攻撃の完全防止は保証しない。
-- JSON body 32768 bytes以下。Content-Lengthだけに依存せず実読取を制限。各保存record最大16384 bytes、order最大2048 IDs。全体でrecord+order 2048件かつ正規化JSONの総量2 MiB以下（metadata含む）。上限をDBで原子的に検証。削除は容量上限で拒否しない。snapshotはこの上限と有限の応答オーバーヘッドで制限する。quotaは管理データの論理量で、D1物理容量を保証する値ではない。
+- JSON body 32768 bytes以下。Content-Lengthだけに依存せず実読取を制限。各保存record最大16384 bytes、order最大256 IDs。全体でrecord+order 2048件かつ正規化JSONの総量2 MiB以下（metadata含む）。上限をDBで原子的に検証。削除は容量上限で拒否しない。snapshotはこの上限と有限の応答オーバーヘッドで制限する。quotaは管理データの論理量で、D1物理容量を保証する値ではない。
 - bodyやURL、プロンプト、入力中のsecretをログに出さない。status/code/request IDのみに制限。異常時も公開用DBレコードを更新しない。
 - 既存のD1バックアップ/復旧方針に管理データを含める。バックアップも公開データとは別の管理対象とする。匿名公開APIは復旧・変更の真正性を保証しない。保存された実指示を自動実行するクライアントは禁止。
 

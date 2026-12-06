@@ -248,7 +248,7 @@ function containsSecretShape(text: string): boolean {
 	return SECRET_PATTERNS.some((pattern) => pattern.test(text));
 }
 
-function scanForSecrets(value: unknown): void {
+export function scanForSecrets(value: unknown): void {
 	if (typeof value === 'string') {
 		if (containsSecretShape(value)) {
 			invalidValue('payload contains a credential-shaped value');
@@ -260,7 +260,15 @@ function scanForSecrets(value: unknown): void {
 		return;
 	}
 	if (isPlainObject(value)) {
-		for (const item of Object.values(value)) scanForSecrets(item);
+		// Keys are scanned too: `assertKnownKeys` names the offending
+		// key in its error, so a credential-shaped KEY would otherwise
+		// bypass the value scan and leak through the response.
+		for (const [key, item] of Object.entries(value)) {
+			if (containsSecretShape(key)) {
+				invalidValue('payload contains a credential-shaped value');
+			}
+			scanForSecrets(item);
+		}
 	}
 }
 

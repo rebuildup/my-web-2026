@@ -2,7 +2,7 @@
  * OpenAPI 3.1 document for `/api/v1/management` (Issue #1462, AC5).
  *
  * Served at `GET /api/v1/management/openapi.json`. The consistency
- * test (`test/management/openapi.test.ts`) asserts this document's
+ * test (`openapi.test.ts`) asserts this document's
  * path/method set equals the router's registered surface, so the spec
  * cannot silently drift from the implementation.
  *
@@ -448,6 +448,21 @@ export const OPENAPI_DOC = {
 	},
 	servers: [{ url: MANAGEMENT_BASE_PATH }],
 	paths: {
+		'/openapi.json': {
+			get: {
+				operationId: 'getOpenApiDocument',
+				summary: 'This OpenAPI document',
+				responses: {
+					200: {
+						description: 'OpenAPI 3.1 document for the whole management contract',
+						headers: SECURITY_HEADERS,
+						content: { 'application/json': { schema: { type: 'object' } } },
+					},
+					429: COMMON_ERROR_RESPONSES[429],
+					503: COMMON_ERROR_RESPONSES[503],
+				},
+			},
+		},
 		'/snapshot': {
 			get: {
 				operationId: 'getSnapshot',

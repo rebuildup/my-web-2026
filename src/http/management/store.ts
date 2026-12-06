@@ -195,6 +195,26 @@ function quotaConds(deltaEntities: number, deltaBytes: number): Cond {
 	};
 }
 
+/**
+ * Read-phase mirror of `quotaConds`, used by `commit()`'s recheck so a
+ * guard abort caused by the quota — rather than by a reference or
+ * revision race — maps to 503 `storage_limit_reached`, not 409.
+ */
+async function quotaExceeded(
+	db: D1Database,
+	deltaEntities: number,
+	deltaBytes: number,
+): Promise<boolean> {
+	const row = await db
+		.prepare(
+			`SELECT ((SELECT COUNT(*) FROM management_records) + (SELECT COUNT(*) FROM management_orders) + ?) > ${LIMITS.totalEntities}
+				OR ((SELECT COALESCE(SUM(size_bytes),0) FROM management_records) + (SELECT COALESCE(SUM(size_bytes),0) FROM management_orders) + ?) > ${LIMITS.totalBytes} AS over`,
+		)
+		.bind(deltaEntities, deltaBytes)
+		.first<{ over: number }>();
+	return (row?.over ?? 0) !== 0;
+}
+
 function refExistsCond(kind: ResourceKind, id: string, projectId?: string): Cond {
 	return projectId
 		? {
@@ -791,10 +811,13 @@ export async function createRecord(
 		recheck: async () => {
 			try {
 				await validateRefs(db, kind, data);
-				return null;
 			} catch (err) {
 				return err instanceof ManagementError ? err : null;
 			}
+			if (await quotaExceeded(db, deltaEntities, deltaBytes)) {
+				return new ManagementError(MGMT_ERROR.storageLimitReached, 'quota exceeded');
+			}
+			return null;
 		},
 		onUnique: kind === 'sessions' ? () => duplicateSessionError(db, data) : undefined,
 	};
@@ -906,7 +929,8 @@ export async function updateRecord(db: D1Database, input: UpdateInput): Promise<
 		...referenceConds(input.kind, input.data),
 		...(input.extraConds ?? []),
 	];
-	conds.push(quotaConds(0, next.size_bytes - existing.size_bytes));
+	const quotaDeltaBytes = next.size_bytes - existing.size_bytes;
+	conds.push(quotaConds(0, quotaDeltaBytes));
 
 	const statements = [
 		buildGuard(db, conds),
@@ -928,7 +952,14 @@ export async function updateRecord(db: D1Database, input: UpdateInput): Promise<
 
 	const plan: WritePlan = {
 		statements,
-		recheck: input.recheck,
+		recheck: async () => {
+			const error = await input.recheck();
+			if (error) return error;
+			if (await quotaExceeded(db, 0, quotaDeltaBytes)) {
+				return new ManagementError(MGMT_ERROR.storageLimitReached, 'quota exceeded');
+			}
+			return null;
+		},
 		onUnique: input.kind === 'sessions' ? () => duplicateSessionError(db, input.data) : undefined,
 	};
 	await commit(db, plan);

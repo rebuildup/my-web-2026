@@ -64,6 +64,7 @@ import {
 	parseResourceFields,
 	parseRevision,
 	parseUpdatedBy,
+	scanForSecrets,
 	uuidRef,
 } from './validate';
 
@@ -455,6 +456,7 @@ const handleOrderPut = handle(async (c) => {
 	if (!isPlainObject(body)) {
 		throw new ManagementError(MGMT_ERROR.invalidBody, 'body must be an object');
 	}
+	scanForSecrets(body);
 	assertKnownKeys(body, ['items', 'revision', 'updated_by']);
 	const { revision, updatedBy } = parseOrderRevisionAndActor(body);
 	if (!Array.isArray(body.items)) {
@@ -478,6 +480,7 @@ const handleOrderPatch = handle(async (c) => {
 	if (!isPlainObject(body)) {
 		throw new ManagementError(MGMT_ERROR.invalidBody, 'body must be an object');
 	}
+	scanForSecrets(body);
 	assertKnownKeys(body, [
 		'op',
 		'id',

@@ -404,15 +404,19 @@ describe('infisical-verify.mjs — stub-CLI value-handling invariant (Issue #467
 	it('prints status only, even when the CLI dumps canary values to both streams', () => {
 		const repo = buildFixtureRepo();
 		try {
-			const result = spawnSync(process.execPath, [join(repo, 'scripts', 'infisical', 'verify.mjs')], {
-				encoding: 'utf8',
-				timeout: 30_000,
-				env: {
-					...process.env,
-					INFISICAL_TOKEN: CANARY_TOKEN,
-					INFISICAL_API_URL: 'https://this-host-does-not-exist.invalid',
+			const result = spawnSync(
+				process.execPath,
+				[join(repo, 'scripts', 'infisical', 'verify.mjs')],
+				{
+					encoding: 'utf8',
+					timeout: 30_000,
+					env: {
+						...process.env,
+						INFISICAL_TOKEN: CANARY_TOKEN,
+						INFISICAL_API_URL: 'https://this-host-does-not-exist.invalid',
+					},
 				},
-			});
+			);
 			assert.equal(result.status, 0, result.stderr);
 			// The driver still reports the contract it was asked to verify.
 			assert.match(result.stdout, /Fileless dev \(--env=dev\)/);

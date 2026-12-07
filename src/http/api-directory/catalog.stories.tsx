@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { css } from '../../../styled-system/css';
 import { DataTable } from '../../editorial/blocks/table.tsx';
-import { publicApiCatalog } from './catalog.ts';
 import { ENDPOINT_COLUMNS } from './catalog.fixture.ts';
+import { publicApiCatalog } from './catalog.ts';
 
 /**
  * Public API Directory — Issue #530.

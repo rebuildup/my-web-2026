@@ -976,10 +976,7 @@ describe('font-first-paint-measure — renderReportHtml', () => {
 				argv: ['--no-screenshots'],
 				environment: beforeEnv,
 			},
-			compareConditionDifferences: compareConditionDifferences(
-				beforeEnv,
-				report.environment,
-			),
+			compareConditionDifferences: compareConditionDifferences(beforeEnv, report.environment),
 		});
 		assert.match(html, /before capture \(--compare\) conditions/);
 		assert.match(

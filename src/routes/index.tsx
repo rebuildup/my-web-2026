@@ -16,9 +16,9 @@ import {
 	recordHomeHit,
 } from '../home/public.ts';
 import { SelectedWorks } from '../portfolio/components/cards/Works.tsx';
-import { listPortfolioProjects } from '../portfolio/public.ts';
 import type { PortfolioProject } from '../portfolio/data/schema.ts';
 import { resolveSelectedWorks } from '../portfolio/data/selected.ts';
+import { listPortfolioProjects } from '../portfolio/public.ts';
 
 /**
  * TanStack Start route binding for the canonical home surface.

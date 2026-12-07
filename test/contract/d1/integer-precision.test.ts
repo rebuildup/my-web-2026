@@ -2,10 +2,10 @@
 import { env } from 'cloudflare:test';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
-	D1BackupExportError,
-	D1_RESTORE_VERDICT,
 	type D1Backup,
+	D1BackupExportError,
 	type D1BackupTable,
+	D1_RESTORE_VERDICT,
 	computeD1BackupDigest,
 	exportD1Backup,
 	restoreD1Database,

@@ -11,8 +11,7 @@
  * media the portfolio publishes — never from mockups or self-made art.
  *
  * Source selection (fail-closed, mirrors `model.ts#coverMediaCandidates`):
- *   - project resolved by slug from `src/portfolio/notion/generated/
- *     snapshot.json` (the committed public snapshot),
+ *   - project resolved by slug from `src/portfolio/notion/snapshot.json` (the committed public snapshot),
  *   - `isCover` raster media only, in `displayOrder` — the recorded
  *     licence condition in `quality/licensing/license-inventory.json`
  *     (`github-profile-works`) is cover-only, so non-cover rasters are

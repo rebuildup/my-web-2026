@@ -1,11 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import {
-	MAX_EVIDENCE_BYTES,
-	MAX_EVIDENCE_WIDTH,
-	assertEvidenceSize,
-} from './media-image.mjs';
+import { MAX_EVIDENCE_BYTES, MAX_EVIDENCE_WIDTH, assertEvidenceSize } from './media-image.mjs';
 
 describe('evidence image budget (Issue #487)', () => {
 	it('states the budget the README promises', () => {

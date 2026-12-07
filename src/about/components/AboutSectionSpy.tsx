@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { css, cx } from '../../../styled-system/css';
+import { ScrollRegion } from '../../editorial/blocks/table.tsx';
 import { Container } from '../../editorial/primitives/layout/Container.tsx';
 import { Cluster, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
 import { focusRing, noteMonoSm } from '../../editorial/primitives/type/shared-styles.ts';
-import { ScrollRegion } from '../../editorial/blocks/table.tsx';
 
 /**
  * AboutSectionSpy — the sticky section index for the long `/about`

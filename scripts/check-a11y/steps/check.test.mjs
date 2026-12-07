@@ -35,10 +35,10 @@ import {
 	isPerformed,
 	leansOnAutomatedAudit,
 	observationMentionsAudit,
-	renderReport,
-	repoFileExists,
 	readFixtureFiles,
 	readRepoFile,
+	renderReport,
+	repoFileExists,
 	summarizeLedger,
 } from './screenreader.mjs';
 

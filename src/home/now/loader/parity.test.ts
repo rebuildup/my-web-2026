@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import githubActivityJson from '../../feed/github-activity.json' with { type: 'json' };
 import { activityProjectRecords, readGitHubActivitySnapshot } from '../../feed/live/state.ts';
-import { currentProjectsFor, currentProjectsLoader } from './run.ts';
 import type { CurrentProjectRecord, ProjectFact } from '../data/types.ts';
+import { currentProjectsFor, currentProjectsLoader } from './run.ts';
 
 /**
  * Preview / route record-set parity (Issue #510).

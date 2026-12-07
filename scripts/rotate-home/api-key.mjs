@@ -197,8 +197,8 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { queryRows } from '../d1/driver.mjs';
 import { bulkUpdateWorkerSecrets, listWorkerSecretNameList } from '../_worker/secrets.mjs';
+import { queryRows } from '../d1/driver.mjs';
 
 const require = createRequire(import.meta.url);
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -631,7 +631,14 @@ function cleanupStaleTempDirs() {
 	return removed;
 }
 
-function spawnInfisicalSet({ cliPath, yamlPath, environment: envName, workspaceId, env, spawnFn = spawn }) {
+function spawnInfisicalSet({
+	cliPath,
+	yamlPath,
+	environment: envName,
+	workspaceId,
+	env,
+	spawnFn = spawn,
+}) {
 	return spawnFn(cliPath, buildInfisicalSetArgs(yamlPath, envName, workspaceId), {
 		stdio: ['pipe', 'pipe', 'pipe'],
 		env,
@@ -987,7 +994,14 @@ export {
  * Issue #223 — presence/absence of a single secret, without pulling
  * the value into this process when running on the CLI session.
  */
-async function isInfisicalSecretPresent({ auth, apiUrl, cliPath, workspaceId, environment: envName, name }) {
+async function isInfisicalSecretPresent({
+	auth,
+	apiUrl,
+	cliPath,
+	workspaceId,
+	environment: envName,
+	name,
+}) {
 	const present = await secretPresenceViaAuth({
 		auth,
 		apiUrl,
@@ -1006,7 +1020,14 @@ async function isInfisicalSecretPresent({ auth, apiUrl, cliPath, workspaceId, en
  * Issue #223 — materialise the stored value into a 0600 temp file so
  * `--worker-recovery` can replay it to the Worker in either auth mode.
  */
-async function materialiseSecretValue({ auth, apiUrl, cliPath, workspaceId, environment: envName, name }) {
+async function materialiseSecretValue({
+	auth,
+	apiUrl,
+	cliPath,
+	workspaceId,
+	environment: envName,
+	name,
+}) {
 	const handle = await materialiseSecret({
 		auth,
 		apiUrl,

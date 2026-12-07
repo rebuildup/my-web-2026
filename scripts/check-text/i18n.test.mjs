@@ -408,10 +408,7 @@ describe('check-copy-i18n — the shipped repository contract', () => {
 		assert.ok(contract.features.length > 0);
 		for (const feature of contract.features) {
 			const ownerDir = join(REPO_ROOT, 'src', feature.owner);
-			const candidates = [
-				join(ownerDir, 'public.ts'),
-				join(ownerDir, 'render', 'public.ts'),
-			];
+			const candidates = [join(ownerDir, 'public.ts'), join(ownerDir, 'render', 'public.ts')];
 			assert.ok(
 				candidates.some((path) => {
 					try {

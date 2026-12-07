@@ -1,16 +1,16 @@
 import { Link, createFileRoute } from '@tanstack/react-router';
 import { css } from '../../styled-system/css';
 import { PublicNav } from '../editorial/menu';
-import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
+import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
+import { PageHero } from '../editorial/primitives/blocks/PageHero.tsx';
+import { PageSection } from '../editorial/primitives/blocks/PageSection.tsx';
+import { SectionHeading } from '../editorial/primitives/blocks/SectionHeading.tsx';
 import { Badge } from '../editorial/primitives/controls/Badge.tsx';
 import { Container } from '../editorial/primitives/layout/Container.tsx';
 import { listResetClassName } from '../editorial/primitives/layout/Flow.tsx';
 import { Grid } from '../editorial/primitives/layout/Grid.tsx';
 import { MaterialSymbol } from '../editorial/primitives/media/Symbol.tsx';
-import { PageHero } from '../editorial/primitives/blocks/PageHero.tsx';
-import { PageSection } from '../editorial/primitives/blocks/PageSection.tsx';
-import { SectionHeading } from '../editorial/primitives/blocks/SectionHeading.tsx';
 import { OPEN_IN_NEW_PATH } from '../editorial/primitives/media/materialSymbolPaths.ts';
 import {
 	CALCULATE_PATH,

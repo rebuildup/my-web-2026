@@ -1,11 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import {
-	extractTable,
-	findSecretRow,
-	parseRows,
-	renderHtml,
-} from './scope-matrix.mjs';
+import { extractTable, findSecretRow, parseRows, renderHtml } from './scope-matrix.mjs';
 
 /**
  * Capture-script tests for the API key scope / revocation matrix

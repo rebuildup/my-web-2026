@@ -1,9 +1,9 @@
 import { css, cx } from '../../../styled-system/css';
+import { PageSection } from '../../editorial/primitives/blocks/PageSection.tsx';
+import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading.tsx';
 import { Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
 import { Grid, GridItem } from '../../editorial/primitives/layout/Grid.tsx';
 import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
-import { PageSection } from '../../editorial/primitives/blocks/PageSection.tsx';
-import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading.tsx';
 import { ARROW_FORWARD_PATH } from '../../editorial/primitives/media/materialSymbolPaths.ts';
 import { noteSansMd } from '../../editorial/primitives/type/shared-styles.ts';
 import {

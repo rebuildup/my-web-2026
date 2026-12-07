@@ -3,7 +3,12 @@ import { fileURLToPath } from 'node:url';
 import { cloudflareTest } from '@cloudflare/vitest-plugin';
 import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import { defineConfig } from 'vitest/config';
-import { RATE_LIMITS, RATE_LIMIT_BINDING, RATE_LIMIT_NAMESPACES, WORKER_RUNTIME_SECRET } from './scripts/_cloudflare/contract.mjs';
+import {
+	RATE_LIMITS,
+	RATE_LIMIT_BINDING,
+	RATE_LIMIT_NAMESPACES,
+	WORKER_RUNTIME_SECRET,
+} from './scripts/_cloudflare/contract.mjs';
 import { D1_DATABASE_ID, R2_BUCKET_NAME } from './scripts/_cloudflare/identity.mjs';
 import { discoverAuthSchemaTestFiles } from './scripts/_vitest-auth/schema-scan.mjs';
 import { createOutboundPolicy } from './scripts/_vitest/outbound-policy.mjs';

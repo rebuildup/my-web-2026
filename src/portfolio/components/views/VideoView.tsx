@@ -11,11 +11,11 @@ import {
 	vStackGap1Min,
 } from '../../../editorial/primitives/type/shared-styles.ts';
 import type { PortfolioProject } from '../../data/schema.ts';
-import { projectCover, projectVideo } from '../../views.ts';
 import { FACET_LABEL } from '../../data/vocabulary.ts';
+import { projectCover, projectVideo } from '../../views.ts';
 import { MediaPlaceholder } from '../MediaPlaceholder.tsx';
-import { PortfolioMediaFigure } from '../lists/Media.tsx';
 import { PortfolioVideoFacade } from '../PortfolioVideoFacade.tsx';
+import { PortfolioMediaFigure } from '../lists/Media.tsx';
 
 /**
  * VideoView — the `?view=video` exhibition mode (Issue #1048).

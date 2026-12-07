@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { listAllTools } from '../registry.ts';
 import {
 	SANDBOX_TOKENS,
 	attachToolMessageGuard,
@@ -16,7 +17,6 @@ import type {
 	ToolHostMessageDeclaration,
 	ToolMessageEventLike,
 } from './policy.ts';
-import { listAllTools } from '../registry.ts';
 
 /**
  * Tool embed policy — contract tests (Issue #465).

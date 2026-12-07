@@ -1,6 +1,6 @@
 import { css } from '../../../../../styled-system/css';
-import { vStackGap10 } from '../../../../editorial/primitives/type/shared-styles.ts';
 import { TableCodeFixture } from '../../../../editorial/blocks/table.tsx';
+import { vStackGap10 } from '../../../../editorial/primitives/type/shared-styles.ts';
 
 /**
  * Table / code readability — the `/design-system` mirror of the

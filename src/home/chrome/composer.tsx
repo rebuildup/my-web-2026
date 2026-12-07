@@ -1,22 +1,21 @@
 import type { ReactNode } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { PetCompanion, petSafeAreaStyle } from '../../editorial/mascot/index.ts';
-import { Button } from '../../editorial/primitives/controls/Button.tsx';
-import { Container } from '../../editorial/primitives/layout/Container.tsx';
-import { Disclosure } from '../../editorial/primitives/controls/Disclosure.tsx';
-import { Cluster, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
-import { Grid } from '../../editorial/primitives/layout/Grid.tsx';
-import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
 import { PageSection } from '../../editorial/primitives/blocks/PageSection.tsx';
 import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading.tsx';
 import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
+import { Button } from '../../editorial/primitives/controls/Button.tsx';
+import { Disclosure } from '../../editorial/primitives/controls/Disclosure.tsx';
+import { Container } from '../../editorial/primitives/layout/Container.tsx';
+import { Cluster, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
+import { Grid } from '../../editorial/primitives/layout/Grid.tsx';
+import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
 import { ARROW_FORWARD_PATH } from '../../editorial/primitives/media/materialSymbolPaths.ts';
 import { focusRing } from '../../editorial/primitives/type/shared-styles.ts';
 import { useMediaQuery } from '../../editorial/useMediaQuery.ts';
+import { ExploreSection } from '../ExploreSection.tsx';
 import type { HomeCounterData } from '../access/load.ts';
 import { CounterTile } from '../access/tiles.tsx';
-import { GitHubActivityCard } from '../feed/GitHubActivityCard.tsx';
-import type { HomeGitHubActivity } from '../feed/contract.ts';
 import {
 	AdPortfolioNative,
 	AdPortfolioProduct,
@@ -26,13 +25,12 @@ import {
 	AdTopBanner,
 	type HomeAdProject,
 } from '../ads/placements.tsx';
+import { DataSourceBadge } from '../dataSourceBadge.tsx';
+import { GitHubActivityCard } from '../feed/GitHubActivityCard.tsx';
+import type { HomeGitHubActivity } from '../feed/contract.ts';
+import { Hero } from '../hero.tsx';
 import { CurrentProjects } from '../now/CurrentProjects.tsx';
 import type { CurrentProjectRecord } from '../now/data/types.ts';
-import { DataSourceBadge } from '../dataSourceBadge.tsx';
-import { ExploreSection } from '../ExploreSection.tsx';
-import { Footer } from './footer.tsx';
-import type { HomeLocale } from '../text/format.ts';
-import { Hero } from '../hero.tsx';
 import { PresenceCard } from '../presence/Card.tsx';
 import type { DiscordPresenceCard } from '../presence/types.ts';
 import type { PrivacyNoticeData } from '../privacy/load.ts';
@@ -42,6 +40,8 @@ import type { DataSourceDescriptor } from '../status/data-source.ts';
 import type { SystemService, SystemServiceStatus } from '../status/health.ts';
 import type { KnownIncident } from '../status/incidents.ts';
 import { StatusTiles } from '../status/tiles.tsx';
+import type { HomeLocale } from '../text/format.ts';
+import { Footer } from './footer.tsx';
 
 export interface HomePageData {
 	services: readonly SystemService[];

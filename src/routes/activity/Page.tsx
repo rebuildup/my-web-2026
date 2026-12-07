@@ -1,11 +1,11 @@
 import { css } from '../../../styled-system/css';
 import type { ActivityTimeline } from '../../activity/contract.ts';
-import { Button } from '../../editorial/primitives/controls/Button.tsx';
-import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
 import { PageHero } from '../../editorial/primitives/blocks/PageHero.tsx';
 import { PageSection } from '../../editorial/primitives/blocks/PageSection.tsx';
 import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading.tsx';
 import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
+import { Button } from '../../editorial/primitives/controls/Button.tsx';
+import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
 import { ARROW_FORWARD_PATH } from '../../editorial/primitives/media/materialSymbolPaths.ts';
 import { ActivityTimelineView } from './Timeline.tsx';
 

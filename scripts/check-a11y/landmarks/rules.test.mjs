@@ -9,7 +9,6 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { collectEvidence } from './rules.mjs';
 import {
 	RULES,
 	SPECIMENS,
@@ -20,6 +19,7 @@ import {
 	harnessIndexHtml,
 	screenshotBudgetVerdict,
 } from '../../capture-a11y/dialog/landmarks.mjs';
+import { collectEvidence } from './rules.mjs';
 
 test('a conforming outline reports no rule', () => {
 	assert.deepEqual(evaluateRenderedOutline({ headings: [1, 2, 3], mains: 1 }), []);

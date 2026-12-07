@@ -10,8 +10,7 @@
  * public portfolio snapshot (`links[].kind === 'video'`).
  *
  * Source selection (fail-closed, same boundary as works.ts):
- *   - segment slugs resolve against `src/portfolio/notion/generated/
- *     snapshot.json` filtered to `published` + `public` — a work that
+ *   - segment slugs resolve against `src/portfolio/notion/snapshot.json` filtered to `published` + `public` — a work that
  *     leaves the public set drops out and the script fails;
  *   - the video URL comes from that same public record, never from an
  *     authored string in the manifest;

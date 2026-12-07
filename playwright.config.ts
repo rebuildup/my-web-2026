@@ -155,7 +155,7 @@ export default defineConfig({
 		// (`playwright.storybook.config.ts`), so the two suites never run
 		// each other — and this suite never fails here because no
 		// Storybook is listening.
-		'**/axe-storybook.spec.ts',
+		'**/storybook.spec.ts',
 		...(isLocalOrigin(BASE_URL)
 			? LOCAL_SMOKE
 				? ['**/prod-portfolio.spec.ts']

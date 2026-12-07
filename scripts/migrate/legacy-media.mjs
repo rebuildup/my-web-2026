@@ -708,10 +708,7 @@ async function main() {
 		return EXIT.INPUT;
 	}
 
-	const classificationPath = join(
-		root,
-		'docs/migration/portfolio-2025/classification.json',
-	);
+	const classificationPath = join(root, 'docs/migration/portfolio-2025/classification.json');
 	const overridesPath = join(root, 'docs/migration/portfolio-2025/role-overrides.json');
 	for (const path of [classificationPath, overridesPath]) {
 		if (!existsSync(path)) {

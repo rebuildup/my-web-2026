@@ -1,27 +1,27 @@
 import { css, cx } from '../../../styled-system/css';
+import { PageSection } from '../../editorial/primitives/blocks/PageSection.tsx';
+import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading.tsx';
 import { Button } from '../../editorial/primitives/controls/Button.tsx';
 import { Cluster, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
 import { Split } from '../../editorial/primitives/layout/Grid.tsx';
-import { PageSection } from '../../editorial/primitives/blocks/PageSection.tsx';
-import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading.tsx';
 import {
 	eyebrowMonoSm,
 	focusRing,
 	noteMonoSm,
 	pageTitle,
 } from '../../editorial/primitives/type/shared-styles.ts';
-import { CjkLineBreak } from './sections/type/CjkLineBreak.tsx';
+import { StatusAccents } from './sections/color/Accents.tsx';
+import { ToneMatrix } from './sections/color/Matrix.tsx';
 import { ColorSwatches } from './sections/color/Swatches.tsx';
 import { Composition } from './sections/layout/Composition.tsx';
+import { SpacingRuler } from './sections/layout/SpacingRuler.tsx';
+import { SurfaceTreatments } from './sections/layout/SurfaceTreatments.tsx';
+import { CjkLineBreak } from './sections/type/CjkLineBreak.tsx';
+import { Typography } from './sections/type/Typography.tsx';
 import { ImageCls } from './sections/widgets/ImageCls.tsx';
 import { InteractiveStates } from './sections/widgets/InteractiveStates.tsx';
 import { ReactionPicker } from './sections/widgets/ReactionPicker.tsx';
-import { SpacingRuler } from './sections/layout/SpacingRuler.tsx';
-import { StatusAccents } from './sections/color/Accents.tsx';
-import { SurfaceTreatments } from './sections/layout/SurfaceTreatments.tsx';
 import { TableCode } from './sections/widgets/TableCode.tsx';
-import { ToneMatrix } from './sections/color/Matrix.tsx';
-import { Typography } from './sections/type/Typography.tsx';
 import type { DesignSystemTokenData } from './tokens.ts';
 
 /**

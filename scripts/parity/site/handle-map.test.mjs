@@ -76,7 +76,11 @@ const CANONICAL_RECORDS = [
  * (`https://yusuke-kim.com/about/`) — the committed record that makes
  * `yusuke-kim.com` a published URL rather than an invented one.
  */
-const LINK_RECORDS = ['src/about/profile/data.ts', 'src/about/profile/links.ts', 'src/about/profile/career.ts'];
+const LINK_RECORDS = [
+	'src/about/profile/data.ts',
+	'src/about/profile/links.ts',
+	'src/about/profile/career.ts',
+];
 
 const documentText = readFileSync(join(REPO_ROOT, DOCUMENT_PATH), 'utf8');
 const canonicalText = CANONICAL_RECORDS.map((path) =>

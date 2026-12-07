@@ -3,17 +3,11 @@ import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import {
-	FALLBACK_CARD,
-	fallbackCardSvg,
-	renderFallbackCard,
-} from './fallback-card.mjs';
+import { FALLBACK_CARD, fallbackCardSvg, renderFallbackCard } from './fallback-card.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '../../');
-const CONTRACT = JSON.parse(
-	readFileSync(join(ROOT, 'src/editorial/share/contract.json'), 'utf8'),
-);
+const CONTRACT = JSON.parse(readFileSync(join(ROOT, 'src/editorial/share/contract.json'), 'utf8'));
 
 /**
  * The committed card is only auditable if it is reproducible, so this

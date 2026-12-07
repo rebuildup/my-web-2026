@@ -7,7 +7,11 @@ import {
 	unicodeFixtureById,
 	unicodeFixtureIds,
 } from './fixtures.ts';
-import { type SlugGrammar, type SlugRejectionReason, classifySlugCandidate } from './slug-identity.ts';
+import {
+	type SlugGrammar,
+	type SlugRejectionReason,
+	classifySlugCandidate,
+} from './slug-identity.ts';
 import { describeUnicode, foldForComparison } from './unicode.ts';
 
 /**

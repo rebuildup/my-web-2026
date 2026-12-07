@@ -682,9 +682,7 @@ function buildRestoreStatements(db: D1Database, backup: D1Backup): D1PreparedSta
 			// `isBareId`), and every value is bound.
 			statements.push(
 				db
-					.prepare(
-						`INSERT INTO ${quoteId(table.name)} (${columns}) VALUES (${placeholders})`,
-					)
+					.prepare(`INSERT INTO ${quoteId(table.name)} (${columns}) VALUES (${placeholders})`)
 					.bind(...row.map(decodeValue)),
 			);
 		}

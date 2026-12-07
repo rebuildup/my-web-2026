@@ -1,11 +1,15 @@
 /// <reference path="../../../node_modules/@cloudflare/vitest-plugin/types/cloudflare-test.d.ts" />
 import { applyD1Migrations, env } from 'cloudflare:test';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { DELETE_REFERENCED_FAILURE, uploadReactionImageImpl } from '../../../src/admin/media/load.ts';
+import {
+	DELETE_REFERENCED_FAILURE,
+	uploadReactionImageImpl,
+} from '../../../src/admin/media/load.ts';
 import {
 	GENERIC_UPLOAD_FAILURE,
 	describeUploadFailure,
 } from '../../../src/admin/media/upload-errors.ts';
+import { putReaction } from '../../../src/http/reactions/api.ts';
 import {
 	ImagePolicyError,
 	ImageReferencedError,
@@ -15,7 +19,6 @@ import {
 	sniffImageContentType,
 	uploadImage,
 } from '../../../src/http/reactions/images.ts';
-import { putReaction } from '../../../src/http/reactions/api.ts';
 import { MAX_IMAGE_BYTES } from '../../../src/http/reactions/schema.ts';
 import {
 	GIF89A_BYTES,

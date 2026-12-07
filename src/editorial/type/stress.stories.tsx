@@ -468,7 +468,8 @@ function PseudoLocaleStress() {
 					These frames carry only what the shipped language declares: the base breaking rule of
 					<code> src/styles.css</code> (<code>word-break: normal</code> then{' '}
 					<code>auto-phrase</code>, <code>text-wrap: pretty</code>) and the heading rule of{' '}
-					<code>src/editorial/primitives/blocks/SectionHeading.tsx</code> (<code>text-wrap: balance</code>
+					<code>src/editorial/primitives/blocks/SectionHeading.tsx</code> (
+					<code>text-wrap: balance</code>
 					). No preview-only break rule is applied, so <code>de-compound</code> — 68 code points
 					with no break opportunity, 108 after the expansion — overflows its 320 px frame here
 					exactly as it does in the product. Measured numbers live in the committed capture (

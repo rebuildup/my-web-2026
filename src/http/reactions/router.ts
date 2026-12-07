@@ -3,7 +3,6 @@ import { createAuditLogger } from '../../logging/logger.ts';
 import { isValidReactionTarget } from '../../reactions/targets.ts';
 import type { ApiKeyContext } from '../api-keys/middleware.ts';
 import { requireApiKey, requireResourceAction } from '../api-keys/middleware.ts';
-import { rateLimitRead, rateLimitWrite } from '../middleware/rate-limit.ts';
 import {
 	jsonBody,
 	methodNotAllowed,
@@ -12,7 +11,7 @@ import {
 	parseQueryInput,
 	rejection,
 } from '../core/validation.ts';
-import { getImageStream } from './images.ts';
+import { rateLimitRead, rateLimitWrite } from '../middleware/rate-limit.ts';
 import {
 	ReactionReferenceError,
 	aggregateByTarget,
@@ -20,6 +19,7 @@ import {
 	listReactionsForActor,
 	putReaction,
 } from './api.ts';
+import { getImageStream } from './images.ts';
 import type { ReactionInputValue } from './schema.ts';
 import {
 	parseReactionInput,

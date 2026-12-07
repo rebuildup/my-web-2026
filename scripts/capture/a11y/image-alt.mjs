@@ -348,7 +348,12 @@ export function evaluateObservation(observation) {
 }
 
 /** The header band: what was rendered, what was measured, what was not. */
-export function headerSvg({ observation: _observation, verdict, gate, width = SCREENSHOT_MAX_WIDTH }) {
+export function headerSvg({
+	observation: _observation,
+	verdict,
+	gate,
+	width = SCREENSHOT_MAX_WIDTH,
+}) {
 	const title = 'image alt / decorative image — Issue #397';
 	const rows = [
 		`${EXPECTED_CASES.length} state(s) on one screen: ${EXPECTED_CASES.filter((entry) => entry.group === 'shipped contract').length} shipped, ${EXPECTED_CASES.filter((entry) => entry.group === 'reproduced defect').length} reproduced defects`,

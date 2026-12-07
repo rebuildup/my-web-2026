@@ -758,10 +758,7 @@ function buildLedger({ classified, plan, retired, errors, visibilityMode, mediaC
 }
 
 function main() {
-	const classificationPath = join(
-		root,
-		'docs/migration/portfolio-2025/classification.json',
-	);
+	const classificationPath = join(root, 'docs/migration/portfolio-2025/classification.json');
 	if (!existsSync(classificationPath)) {
 		console.error(`[migrate] classification file missing: ${classificationPath}`);
 		console.error('Run the offline classifier first (or commit docs/migration/).');

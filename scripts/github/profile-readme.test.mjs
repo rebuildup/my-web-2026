@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { GITHUB_PROFILE_RENDER_CONTRACT } from '../prod-smoke/github-profile.mjs';
 import {
 	GITHUB_PROFILE_README_IMAGES,
 	README_VERSION_PARAM,
@@ -7,7 +8,6 @@ import {
 	readmeContractImage,
 	syncReadmeImageVersions,
 } from './profile-readme.mjs';
-import { GITHUB_PROFILE_RENDER_CONTRACT } from '../prod-smoke/github-profile.mjs';
 
 const GEN = 'v1-testgeneration0000';
 const OTHER_GEN = 'v1-oldergeneration111';

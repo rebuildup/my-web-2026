@@ -6,5 +6,4 @@
  * Routes / server-fn handlers import from this barrel so the
  * underlying files can move without changing import paths.
  */
-export {PublicNav} from './PublicNav.tsx';
-
+export { PublicNav } from './PublicNav.tsx';

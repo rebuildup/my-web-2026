@@ -2,8 +2,8 @@ import { css } from '../../../../styled-system/css';
 import { Badge } from '../../../editorial/primitives/controls/Badge.tsx';
 import { focusRingMedia } from '../../../editorial/primitives/type/shared-styles.ts';
 import type { PortfolioProject } from '../../data/schema.ts';
-import { designTileFrameRatio, designTileSpan, hasPeriodLabel, projectCover } from '../../views.ts';
 import { FACET_LABEL } from '../../data/vocabulary.ts';
+import { designTileFrameRatio, designTileSpan, hasPeriodLabel, projectCover } from '../../views.ts';
 import { MediaPlaceholder } from '../MediaPlaceholder.tsx';
 import { PortfolioMediaFigure } from '../lists/Media.tsx';
 

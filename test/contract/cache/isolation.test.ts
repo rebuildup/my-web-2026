@@ -4,8 +4,8 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { resetVerifyApiKey, withVerifyApiKey } from '../../../src/http/api-keys/middleware.ts';
 import { externalBoundary } from '../../../src/http/hono.ts';
 import { PRIVATE_NO_STORE } from '../../../src/http/middleware/cache-policy.ts';
-import { uploadImage } from '../../../src/http/reactions/images.ts';
 import { putReaction } from '../../../src/http/reactions/api.ts';
+import { uploadImage } from '../../../src/http/reactions/images.ts';
 
 /**
  * Cache isolation contract (Issue #460).

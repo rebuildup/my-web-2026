@@ -5,7 +5,13 @@ import { describe, expect, it } from 'vitest';
 import { DependencyFailureState } from './DependencyFailureState.tsx';
 import { NotFoundState } from './NotFoundState.tsx';
 import { ServiceUnavailableState } from './ServiceUnavailableState.tsx';
-import { DEPENDENCY_FREE_SURFACES, ERROR_STATE_KINDS, alternativesFor, errorStateDefinition, withheldDetailNeedles } from './rules/contract.ts';
+import {
+	DEPENDENCY_FREE_SURFACES,
+	ERROR_STATE_KINDS,
+	alternativesFor,
+	errorStateDefinition,
+	withheldDetailNeedles,
+} from './rules/contract.ts';
 
 /**
  * SSR markup contract for the failure surfaces (Issue #501).

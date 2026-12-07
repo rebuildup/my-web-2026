@@ -3,8 +3,8 @@ import { css } from '../../../styled-system/css';
 import { DataTable } from '../../editorial/blocks/table.tsx';
 import type { HomeCounterData } from '../access/load.ts';
 import { CounterTile } from '../access/tiles.tsx';
-import { HOME_LOCALES } from './format.ts';
 import { localeComparisonTable } from './format.compare.ts';
+import { HOME_LOCALES } from './format.ts';
 
 /**
  * Locale comparison — the preview surface for Issue #430.

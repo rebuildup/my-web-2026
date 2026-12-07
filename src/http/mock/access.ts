@@ -1,5 +1,9 @@
 import { Hono } from 'hono';
-import { bumpMockAccessCount, getMockAccessCount, getMockAccessPrincipalCount } from './fixtures.ts';
+import {
+	bumpMockAccessCount,
+	getMockAccessCount,
+	getMockAccessPrincipalCount,
+} from './fixtures.ts';
 
 /**
  * Mock access router (Issue #166 — design-verification only).

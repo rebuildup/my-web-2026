@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { TYPE, TYPE_SCALE, type TypeName, canvasSpec, resolveTypeTier, typeTable } from './design.ts';
+import {
+	TYPE,
+	TYPE_SCALE,
+	type TypeName,
+	canvasSpec,
+	resolveTypeTier,
+	typeTable,
+} from './design.ts';
 
 /**
  * §29.21 type-ladder contract. The point is not "tokens exist" but

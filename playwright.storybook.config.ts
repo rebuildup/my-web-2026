@@ -47,7 +47,7 @@ import type { PlaywrightTestConfig } from '@playwright/test';
  */
 const config: PlaywrightTestConfig = {
 	testDir: './browser/a11y',
-	testMatch: 'axe-storybook.spec.ts',
+	testMatch: 'storybook.spec.ts',
 	timeout: 60_000,
 	expect: { timeout: 10_000 },
 	fullyParallel: true,

@@ -5,7 +5,16 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { checkRouteQualityCoverage, deriveRoutesFromFiles, evaluateCoverage, isDynamicId, isSampleUnderRoute, parseRouteTreeIds, publishedPathForId, renderReport } from './quality-coverage.mjs';
+import {
+	checkRouteQualityCoverage,
+	deriveRoutesFromFiles,
+	evaluateCoverage,
+	isDynamicId,
+	isSampleUnderRoute,
+	parseRouteTreeIds,
+	publishedPathForId,
+	renderReport,
+} from './quality-coverage.mjs';
 
 /**
  * Fixture coverage for the route × quality-gate ledger (Issue #492).
@@ -219,7 +228,8 @@ describe('coverage evaluation — the cell itself', () => {
 		});
 		assert.ok(
 			result.errors.some(
-				(error) => error.includes('browser/home.spec.ts') && error.includes('never mentions "/about"'),
+				(error) =>
+					error.includes('browser/home.spec.ts') && error.includes('never mentions "/about"'),
 			),
 		);
 	});

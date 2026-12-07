@@ -55,10 +55,7 @@ function runWithStubContract(contractSource) {
 	try {
 		mkdirSync(join(repo, 'scripts/check-infisical'), { recursive: true });
 		mkdirSync(join(repo, 'scripts/_cloudflare'), { recursive: true });
-		writeFileSync(
-			join(repo, 'scripts/check-infisical/coverage.mjs'),
-			readFileSync(SCRIPT, 'utf8'),
-		);
+		writeFileSync(join(repo, 'scripts/check-infisical/coverage.mjs'), readFileSync(SCRIPT, 'utf8'));
 		writeFileSync(join(repo, 'scripts/_cloudflare/contract.mjs'), contractSource);
 		try {
 			const stdout = execFileSync(

@@ -48,7 +48,9 @@ const FIXTURES = join(HERE, '..', 'fixtures', 'dependency-advisories');
 const fixture = (name) => JSON.parse(readFileSync(join(FIXTURES, name), 'utf8'));
 
 const repoGate = parseGateDeclaration(
-	JSON.parse(readFileSync(resolve(HERE, '../../', 'quality', 'security', 'advisory-gate.json'), 'utf8')),
+	JSON.parse(
+		readFileSync(resolve(HERE, '../../', 'quality', 'security', 'advisory-gate.json'), 'utf8'),
+	),
 );
 const blockingFixture = parseAdvisoryPayload(fixture('blocking.json'));
 const multiPackageFixture = parseAdvisoryPayload(fixture('multi-package.json'));

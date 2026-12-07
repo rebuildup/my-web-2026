@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { HOME_LOCALES, createHomeFormat } from './format.ts';
 import {
 	LOCALE_COMPARISON_INSTANT,
 	LOCALE_COMPARISON_NOW,
 	LOCALE_COMPARISON_ROWS,
 } from './format.compare.ts';
+import { HOME_LOCALES, createHomeFormat } from './format.ts';
 
 /**
  * Locale comparison fixture — contract (Issue #430).

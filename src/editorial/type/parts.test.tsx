@@ -7,8 +7,8 @@ import {
 	findLanguageDocument,
 	findLanguagePart,
 } from '../../i18n/locale/parts.ts';
-import { LanguageOfParts } from './parts.tsx';
 import { Gallery } from './parts.stories.tsx';
+import { LanguageOfParts } from './parts.tsx';
 
 /**
  * SSR markup contract for the language-of-parts surface (Issue #409).

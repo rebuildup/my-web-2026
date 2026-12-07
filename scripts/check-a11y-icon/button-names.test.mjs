@@ -11,8 +11,32 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { BUTTON_RULES, EXPECTED_FAIL_FIXTURES, EXPECTED_PASS_FIXTURES, EXCLUSIONS, FIXTURE_ROOT, HUMAN_EVALUATION, RULES, auditFixtureRules, auditFixtureSets, collectEvidence, collectIdDeclarations, evaluateNameMechanisms, exclusionReasons, extractText, findButtons, hasHiddenTextLabel, idIsDeclared, isIconOnly, parseAttributes, renderGateSummary, scanViolationsInFile, stringLiteralValue, templateFragments } from './button-names.mjs';
 import { REPO_ROOT } from '../lib/files/source-scan.mjs';
+import {
+	BUTTON_RULES,
+	EXCLUSIONS,
+	EXPECTED_FAIL_FIXTURES,
+	EXPECTED_PASS_FIXTURES,
+	FIXTURE_ROOT,
+	HUMAN_EVALUATION,
+	RULES,
+	auditFixtureRules,
+	auditFixtureSets,
+	collectEvidence,
+	collectIdDeclarations,
+	evaluateNameMechanisms,
+	exclusionReasons,
+	extractText,
+	findButtons,
+	hasHiddenTextLabel,
+	idIsDeclared,
+	isIconOnly,
+	parseAttributes,
+	renderGateSummary,
+	scanViolationsInFile,
+	stringLiteralValue,
+	templateFragments,
+} from './button-names.mjs';
 
 /** The rules a fail fixture is expected to break. */
 const EXPECTED_FAIL_RULES = {
@@ -311,9 +335,7 @@ test('the exclusions carry a reason each', () => {
 	}
 	assert.deepEqual(exclusionReasons('src/home/a.test.tsx'), ['test-file']);
 	assert.deepEqual(exclusionReasons('src/home/a.stories.tsx'), ['story-file']);
-	assert.deepEqual(exclusionReasons('src/routes/design-system/Page.tsx'), [
-		'design-system-route',
-	]);
+	assert.deepEqual(exclusionReasons('src/routes/design-system/Page.tsx'), ['design-system-route']);
 	assert.deepEqual(exclusionReasons('src/home/a.tsx'), []);
 });
 

@@ -688,7 +688,11 @@ function validateSnapshot(snapshot) {
 	const failures = [];
 	if (snapshot?.schemaVersion !== 1) failures.push('schemaVersion');
 	if (typeof snapshot?.observedAt !== 'string') failures.push('observedAt');
-	if (snapshot?.avatarDataUri !== null && snapshot?.avatarDataUri !== undefined && !snapshot.avatarDataUri.startsWith('data:image/')) {
+	if (
+		snapshot?.avatarDataUri !== null &&
+		snapshot?.avatarDataUri !== undefined &&
+		!snapshot.avatarDataUri.startsWith('data:image/')
+	) {
 		failures.push('avatarDataUri');
 	}
 	return failures;

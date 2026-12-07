@@ -1,7 +1,7 @@
 import { css } from '../../../../styled-system/css';
 import { Badge } from '../../../editorial/primitives/controls/Badge.tsx';
-import { Cluster, Stack, listResetClassName } from '../../../editorial/primitives/layout/Flow.tsx';
 import { StateMark } from '../../../editorial/primitives/feedback/StateMark.tsx';
+import { Cluster, Stack, listResetClassName } from '../../../editorial/primitives/layout/Flow.tsx';
 import { cardTitleLinkClassName } from '../../../editorial/primitives/type/card-title.ts';
 import {
 	eyebrowMonoXs,
@@ -14,8 +14,8 @@ import {
 	vStackGap2,
 } from '../../../editorial/primitives/type/shared-styles.ts';
 import type { PortfolioProject } from '../../data/schema.ts';
-import { hasPeriodLabel, hasRecordedRole, projectCover } from '../../views.ts';
 import { FACET_LABEL, LINK_LABEL } from '../../data/vocabulary.ts';
+import { hasPeriodLabel, hasRecordedRole, projectCover } from '../../views.ts';
 import { MediaPlaceholder } from '../MediaPlaceholder.tsx';
 import { PortfolioMediaFigure } from '../lists/Media.tsx';
 

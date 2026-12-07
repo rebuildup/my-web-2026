@@ -1,7 +1,7 @@
 import { css } from '../../../styled-system/css';
 import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
-import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
 import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
+import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
 import { bodySansMd, noteSansSmBody } from '../../editorial/primitives/type/shared-styles.ts';
 import {
 	SKILL_CATEGORY_LABELS,

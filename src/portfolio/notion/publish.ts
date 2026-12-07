@@ -1,5 +1,10 @@
 import { isFacetDerivedRole } from '../data/kind-labels.ts';
-import type { PortfolioFacet, PortfolioLink, PortfolioMedia, PortfolioProject } from '../data/schema.ts';
+import type {
+	PortfolioFacet,
+	PortfolioLink,
+	PortfolioMedia,
+	PortfolioProject,
+} from '../data/schema.ts';
 import type { NotionMedia, NotionRecord, ReadSnapshot } from './contract.ts';
 
 /**

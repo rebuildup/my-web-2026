@@ -4,6 +4,13 @@ import { dirname, join, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
+	evaluateSocialCard,
+	evaluateSocialCards,
+	imageSourceOf,
+	renderTextReport,
+	summarizeSocialCard,
+} from '../ogp/card-contract.mjs';
+import {
 	evaluateCoverage,
 	isSampleUnderRoute,
 	parseRoutePaths,
@@ -11,13 +18,6 @@ import {
 	publicSurfaces,
 	readContract,
 } from './card.mjs';
-import {
-	evaluateSocialCard,
-	evaluateSocialCards,
-	imageSourceOf,
-	renderTextReport,
-	summarizeSocialCard,
-} from '../ogp/card-contract.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(HERE, '../../');

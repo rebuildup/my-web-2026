@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { describeUnicode } from '../text/unicode.ts';
 import {
 	DOCUMENT_LANGUAGE,
 	LANGUAGE_DOCUMENTS,
@@ -15,7 +16,6 @@ import {
 	languageDocumentsByCase,
 	resolveLanguageRuns,
 } from './parts.ts';
-import { describeUnicode } from '../text/unicode.ts';
 
 /**
  * Contract tests for the language-of-parts policy (Issue #409).

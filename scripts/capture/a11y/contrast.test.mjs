@@ -11,6 +11,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { APPEARANCES, collectEvidence } from '../../check/a11y/contrast.mjs';
 import {
 	ARTEFACT,
 	SCREENSHOT_BUDGET_BYTES,
@@ -21,7 +22,6 @@ import {
 	harnessHtml,
 	panelRows,
 } from './contrast.mjs';
-import { APPEARANCES, collectEvidence } from '../../check/a11y/contrast.mjs';
 
 const REPO_ROOT = new URL('../../../', import.meta.url).pathname;
 

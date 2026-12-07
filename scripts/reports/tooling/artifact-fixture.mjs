@@ -348,7 +348,9 @@ function invokedAsScript() {
 if (invokedAsScript()) {
 	const positional = process.argv.slice(2).find((arg) => !arg.startsWith('--'));
 	if (positional === undefined && !process.argv.includes('--quiet')) {
-		process.stderr.write('usage: node scripts/reports/tooling/artifact-fixture.mjs <dir> [--quiet]\n');
+		process.stderr.write(
+			'usage: node scripts/reports/tooling/artifact-fixture.mjs <dir> [--quiet]\n',
+		);
 		process.exit(2);
 	}
 	const dir = positional ?? mkdtempSync(join(tmpdir(), 'tool-artifact-'));

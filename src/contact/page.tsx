@@ -1,14 +1,19 @@
 import { Fragment } from 'react';
 import { css } from '../../styled-system/css';
-import { Stack, listResetClassName } from '../editorial/primitives/layout/Flow.tsx';
-import { Split } from '../editorial/primitives/layout/Grid.tsx';
 import { PageHero } from '../editorial/primitives/blocks/PageHero.tsx';
 import { PageSection } from '../editorial/primitives/blocks/PageSection.tsx';
-import { Panel } from '../editorial/primitives/feedback/Panel.tsx';
 import { SectionHeading } from '../editorial/primitives/blocks/SectionHeading.tsx';
 import { SkipLink } from '../editorial/primitives/blocks/SkipLink.tsx';
+import { Panel } from '../editorial/primitives/feedback/Panel.tsx';
 import { TextLink } from '../editorial/primitives/feedback/TextLink.tsx';
-import { bodySansMdReset, focusRing, noteMonoSm, vStackGap1 } from '../editorial/primitives/type/shared-styles.ts';
+import { Stack, listResetClassName } from '../editorial/primitives/layout/Flow.tsx';
+import { Split } from '../editorial/primitives/layout/Grid.tsx';
+import {
+	bodySansMdReset,
+	focusRing,
+	noteMonoSm,
+	vStackGap1,
+} from '../editorial/primitives/type/shared-styles.ts';
 import { PURPOSE_LABEL_EN, PURPOSE_LABEL_JA } from './labels.ts';
 import type { PublicContactChannel } from './public.ts';
 

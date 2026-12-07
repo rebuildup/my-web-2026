@@ -45,7 +45,12 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { type Page, expect, test } from '@playwright/test';
 import { MIN_BREAKAGE_RATIO, STABLE_MAX_RATIO, comparePng } from '../../scripts/_viewport/diff.mjs';
-import { VIEWPORTS, VIEWPORT_ROUTES, assertViewportLayout, observeCurrentDocument } from './contract.ts';
+import {
+	VIEWPORTS,
+	VIEWPORT_ROUTES,
+	assertViewportLayout,
+	observeCurrentDocument,
+} from './contract.ts';
 
 const SHOT_DIR = join('.tmp', 'viewport-screenshots');
 const CONTROL_DIR = join('.tmp', 'viewport-controls');

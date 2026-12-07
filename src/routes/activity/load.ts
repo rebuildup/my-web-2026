@@ -1,8 +1,8 @@
 import type { ActivityTimeline } from '../../activity/contract.ts';
 import type { PortfolioWorkLike } from '../../activity/sources.ts';
 import { getHomeGitHubActivity } from '../../home/public.ts';
-import { listPortfolioProjects } from '../../portfolio/public.ts';
 import type { PortfolioListPage, PortfolioProject } from '../../portfolio/data/schema.ts';
+import { listPortfolioProjects } from '../../portfolio/public.ts';
 import { assembleActivityTimeline } from './assemble.ts';
 
 /**

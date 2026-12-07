@@ -1,8 +1,12 @@
 import { css } from '../../../styled-system/css';
 import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
-import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
 import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
-import { bodySansMd, noteSansMd, noteSansSm } from '../../editorial/primitives/type/shared-styles.ts';
+import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
+import {
+	bodySansMd,
+	noteSansMd,
+	noteSansSm,
+} from '../../editorial/primitives/type/shared-styles.ts';
 import type { CareerEntry, CareerEntryKind } from '../profile/career.ts';
 
 /**

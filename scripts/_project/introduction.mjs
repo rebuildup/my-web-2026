@@ -86,7 +86,7 @@ export const LIMITS = Object.freeze({
 	sectionSummaryCharacters: 600,
 	pointCharacters: 320,
 	sectionPoints: 8,
-	relatedRepos: 5,
+	relatedRepositories: 5,
 	structureEntries: 16,
 });
 
@@ -305,26 +305,26 @@ async function requestJson(fetchImpl, url, { maxBytes, source, commitSha = null,
  */
 export function validateRepoPayload(payload, source) {
 	if (!payload || typeof payload !== 'object') {
-		throw new ProjectSourceTransportError('repo metadata is not an object');
+		throw new ProjectSourceTransportError('repository metadata is not an object');
 	}
 	const fullName = typeof payload.full_name === 'string' ? payload.full_name.toLowerCase() : '';
 	if (fullName !== `${source.owner}/${source.repo}`.toLowerCase()) {
-		throw new ProjectSourceUnavailable('not-public', 'repo identity does not match');
+		throw new ProjectSourceUnavailable('not-public', 'repository identity does not match');
 	}
 	if (payload.private !== false || payload.visibility !== 'public') {
-		throw new ProjectSourceUnavailable('not-public', 'repo is not public');
+		throw new ProjectSourceUnavailable('not-public', 'repository is not public');
 	}
 	if (payload.archived === true) {
-		throw new ProjectSourceUnavailable('archived', 'repo is archived');
+		throw new ProjectSourceUnavailable('archived', 'repository is archived');
 	}
 	if (payload.disabled === true) {
-		throw new ProjectSourceUnavailable('not-public', 'repo is disabled');
+		throw new ProjectSourceUnavailable('not-public', 'repository is disabled');
 	}
 	if (payload.default_branch !== source.ref) {
 		throw new ProjectSourceUnavailable('ref-mismatch', 'default branch is not the tracked ref');
 	}
 	if (typeof payload.html_url !== 'string' || payload.html_url !== source.canonicalUrl) {
-		throw new ProjectSourceTransportError('repo URL does not match');
+		throw new ProjectSourceTransportError('repository URL does not match');
 	}
 	return {
 		fullName: payload.full_name,
@@ -811,7 +811,7 @@ function topLevelBullets(lines) {
  * Top-level entries of the README's `Layout` tree.
  *
  * Scoped to the `Layout` section on purpose: a later section may also
- * contain a fenced tree (the agent-config block nests children
+ * contain a fenced tree (the agent-configuration block nests children
  * under `agents/`), and treating those children as repo-root
  * entries would misdescribe the layout.
  */
@@ -858,7 +858,7 @@ const DOTFILES_SECTION_PLAN = Object.freeze([
 	Object.freeze({ id: 'principles', match: /^Principles$/i, points: 6 }),
 	Object.freeze({ id: 'layout', match: /^Layout$/i, structure: true }),
 	Object.freeze({ id: 'agent-launcher', match: /^Agent launcher\b/i, summary: true }),
-	Object.freeze({ id: 'agent-config', match: /^Agent config$/i, summary: true }),
+	Object.freeze({ id: 'agent-configuration', match: /^Agent configuration$/i, summary: true }),
 	Object.freeze({
 		id: 'decisions-and-research',
 		match: /^Decisions and research$/i,
@@ -964,7 +964,7 @@ export function extractIntroduction(markdown, { source, commitSha }) {
 			...section,
 			heading: redactPublicationText(section.heading),
 		})),
-		relatedRepos: [...related.values()].slice(0, LIMITS.relatedRepos),
+		relatedRepositories: [...related.values()].slice(0, LIMITS.relatedRepositories),
 	};
 }
 
@@ -978,7 +978,7 @@ function canonicalIntroduction(introduction) {
 		title: introduction.title,
 		lead: introduction.lead,
 		sections: introduction.sections,
-		relatedRepos: introduction.relatedRepos,
+		relatedRepositories: introduction.relatedRepositories,
 	});
 }
 
@@ -1327,7 +1327,7 @@ export function validateSnapshot(snapshot) {
 						continue;
 					}
 					if (!/^[A-Za-z0-9_.-]+$/.test(entry) || entry === '.' || entry === '..') {
-						errors.push(`${entryLabel}: is not a repo-root entry`);
+						errors.push(`${entryLabel}: is not a repository-root entry`);
 					}
 					if (seenStructure.has(entry)) {
 						errors.push(`${entryLabel}: is duplicated`);
@@ -1338,18 +1338,18 @@ export function validateSnapshot(snapshot) {
 			}
 		}
 	}
-	if (!Array.isArray(introduction.relatedRepos)) {
-		errors.push('introduction.relatedRepos: not an array');
+	if (!Array.isArray(introduction.relatedRepositories)) {
+		errors.push('introduction.relatedRepositories: not an array');
 	} else {
-		for (const [index, repo] of introduction.relatedRepos.entries()) {
-			const label = `introduction.relatedRepos[${index}]`;
+		for (const [index, repo] of introduction.relatedRepositories.entries()) {
+			const label = `introduction.relatedRepositories[${index}]`;
 			if (!isPlainObject(repo)) {
 				errors.push(`${label}: not an object`);
 				continue;
 			}
 			if (!/^[A-Za-z0-9_.-]+$/.test(repo.repo ?? '')) errors.push(`${label}.repo: invalid`);
 			if (repo.url !== `https://github.com/rebuildup/${repo.repo}`) {
-				errors.push(`${label}.url: not the allowlisted repo URL`);
+				errors.push(`${label}.url: not the allowlisted repository URL`);
 			}
 			if (typeof repo.label !== 'string' || repo.label.length === 0) {
 				errors.push(`${label}.label: is missing`);

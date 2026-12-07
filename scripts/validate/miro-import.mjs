@@ -135,7 +135,11 @@ for (const item of items) {
 	if (!item?.id) continue;
 	if (itemIds.has(item.id)) fail(`duplicate item id ${item.id}`);
 	itemIds.add(item.id);
-	if (item.parentFrameId !== null && item.parentFrameId !== undefined && !frameIds.has(item.parentFrameId)) {
+	if (
+		item.parentFrameId !== null &&
+		item.parentFrameId !== undefined &&
+		!frameIds.has(item.parentFrameId)
+	) {
 		fail(`item ${item.id} references unknown frame ${item.parentFrameId}`);
 	}
 }

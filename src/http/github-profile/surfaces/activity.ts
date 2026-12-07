@@ -1,6 +1,14 @@
 import { GitHubActivitySnapshotBody } from '../../activity/schema.ts';
-import { COLORS, FONT, escapeXml, panelChrome, panelFooter, truncate, wrapText } from '../render/card.ts';
 import { formatJst, formatJstCompact, jstRangeLabel } from '../data/jst.ts';
+import {
+	COLORS,
+	FONT,
+	escapeXml,
+	panelChrome,
+	panelFooter,
+	truncate,
+	wrapText,
+} from '../render/card.ts';
 
 /**
  * GitHub activity card — `GET /api/v1/github-profile/activity`

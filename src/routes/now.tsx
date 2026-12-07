@@ -1,13 +1,13 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { css } from '../../styled-system/css';
 import { PublicNav } from '../editorial/menu';
-import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
-import { Button } from '../editorial/primitives/controls/Button.tsx';
-import { MaterialSymbol } from '../editorial/primitives/media/Symbol.tsx';
+import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
 import { PageHero } from '../editorial/primitives/blocks/PageHero.tsx';
 import { PageSection } from '../editorial/primitives/blocks/PageSection.tsx';
 import { SectionHeading } from '../editorial/primitives/blocks/SectionHeading.tsx';
+import { Button } from '../editorial/primitives/controls/Button.tsx';
+import { MaterialSymbol } from '../editorial/primitives/media/Symbol.tsx';
 import { ARROW_FORWARD_PATH } from '../editorial/primitives/media/materialSymbolPaths.ts';
 import { GITHUB_PROJECT_ID_PREFIX } from '../home/feed/live/state.ts';
 import { CurrentProjects, currentProjectsSummary } from '../home/now/CurrentProjects.tsx';

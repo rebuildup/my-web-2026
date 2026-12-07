@@ -13,7 +13,32 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { DECISIONS, DIMENSIONS, LEDGER_PATH, OWNER_CONFIRMATIONS, PROVENANCE_KINDS, SURFACES_PATH, VERDICTS, buildChangeSet, classifyFile, commitParents, evaluateApproval, exitCodeForVerdict, extractSegments, fingerprintUnits, gitDiff, globToRegExp, matchesGlob, mergeBaseOf, parseDiff, renderHtml, renderJson, renderText, resolveDiffBase, summarizeLedger } from './editorial-approval.mjs';
+import {
+	DECISIONS,
+	DIMENSIONS,
+	LEDGER_PATH,
+	OWNER_CONFIRMATIONS,
+	PROVENANCE_KINDS,
+	SURFACES_PATH,
+	VERDICTS,
+	buildChangeSet,
+	classifyFile,
+	commitParents,
+	evaluateApproval,
+	exitCodeForVerdict,
+	extractSegments,
+	fingerprintUnits,
+	gitDiff,
+	globToRegExp,
+	matchesGlob,
+	mergeBaseOf,
+	parseDiff,
+	renderHtml,
+	renderJson,
+	renderText,
+	resolveDiffBase,
+	summarizeLedger,
+} from './editorial-approval.mjs';
 
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../');
 const SCRIPT = join(REPO_ROOT, 'scripts/check-text/editorial-approval.mjs');

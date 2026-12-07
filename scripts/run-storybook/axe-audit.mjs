@@ -49,8 +49,8 @@ import { mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import {
 	REPO_ROOT,
-	readServerLog,
 	isOriginReady,
+	readServerLog,
 	startStorybook,
 	stopStorybook,
 	waitForOrigin,

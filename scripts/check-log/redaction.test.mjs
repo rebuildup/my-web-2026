@@ -255,7 +255,7 @@ describe('scripts/check-log/redaction.mjs — CLI surface', () => {
 		try {
 			const scriptsDir = join(repo, 'scripts');
 			mkdirSync(scriptsDir, { recursive: true });
-		mkdirSync(join(scriptsDir, 'check-log'), { recursive: true });
+			mkdirSync(join(scriptsDir, 'check-log'), { recursive: true });
 			writeFileSync(join(scriptsDir, 'check-log/redaction.mjs'), SCRIPT_SOURCE);
 			assert.throws(
 				() =>

@@ -1,8 +1,8 @@
 import { css } from '../../../../styled-system/css';
 import { Badge } from '../../../editorial/primitives/controls/Badge.tsx';
+import { Panel } from '../../../editorial/primitives/feedback/Panel.tsx';
 import { Cluster, Stack, listResetClassName } from '../../../editorial/primitives/layout/Flow.tsx';
 import { Grid } from '../../../editorial/primitives/layout/Grid.tsx';
-import { Panel } from '../../../editorial/primitives/feedback/Panel.tsx';
 import {
 	eyebrowMonoXsReset,
 	labelAction,

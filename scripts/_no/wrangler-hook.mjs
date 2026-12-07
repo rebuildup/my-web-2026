@@ -20,7 +20,4 @@ import { pathToFileURL } from 'node:url';
 
 // `import.meta.resolve` already yields a file:// URL; wrapping it again
 // would produce a `file:///…/file:///…` specifier that fails to resolve.
-register(
-	import.meta.resolve('./wrangler-resolver.mjs'),
-	pathToFileURL(`${import.meta.dirname}/`),
-);
+register(import.meta.resolve('./wrangler-resolver.mjs'), pathToFileURL(`${import.meta.dirname}/`));

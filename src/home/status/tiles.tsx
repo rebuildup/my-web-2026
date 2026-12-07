@@ -1,7 +1,7 @@
 import { css } from '../../../styled-system/css';
-import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
 import { PageSection } from '../../editorial/primitives/blocks/PageSection.tsx';
 import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading.tsx';
+import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
 import { StateMark } from '../../editorial/primitives/feedback/StateMark.tsx';
 import { noteSansMd } from '../../editorial/primitives/type/shared-styles.ts';
 import type { HomeLocale } from '../text/format.ts';

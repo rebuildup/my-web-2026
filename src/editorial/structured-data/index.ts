@@ -14,10 +14,10 @@
  *   - `contract.json` — canonical origin, route coverage, withheld facts
  *   - `docs/personal/domain.md` §11 / §15 — narrative invariants
  */
-export {canonicalUrl, PERSON_UNAPPROVED_PROPERTIES, ROUTE_COVERAGE} from './contract.ts';
+export { canonicalUrl, PERSON_UNAPPROVED_PROPERTIES, ROUTE_COVERAGE } from './contract.ts';
 
-export {buildCreativeWorkNode} from './nodes.ts';
-export {CreativeWorkJsonLd, PersonJsonLd} from './Scripts.tsx';
-export {validateStructuredData} from './validate.ts';
+export { buildCreativeWorkNode } from './nodes.ts';
+export { CreativeWorkJsonLd, PersonJsonLd } from './Scripts.tsx';
+export { validateStructuredData } from './validate.ts';
 
-export {type CreativeWorkFacts, type JsonLdNode} from './types.ts';
+export type { CreativeWorkFacts, JsonLdNode } from './types.ts';

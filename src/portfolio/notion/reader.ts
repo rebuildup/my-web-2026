@@ -1,7 +1,7 @@
 import type { PortfolioProject } from '../data/schema.ts';
 import { type ReadSnapshot, parseSnapshot } from './contract.ts';
-import snapshotDocument from './snapshot.json';
 import { hasPublishedMediaKey, publicProjects } from './publish.ts';
+import snapshotDocument from './snapshot.json';
 
 /**
  * The snapshot the Worker bundles (Issue #765).

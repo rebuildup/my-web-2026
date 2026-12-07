@@ -1,10 +1,9 @@
 import { Hono } from 'hono';
-import { currentProjectsLoader } from '../../home/now/loader/run.ts';
 import { PROJECT_ROSTER } from '../../home/now/data/roster.ts';
+import { currentProjectsLoader } from '../../home/now/loader/run.ts';
 import { notionProjects } from '../../portfolio/notion/reader.ts';
-import { rateLimitRead } from '../middleware/rate-limit.ts';
 import { methodNotAllowed } from '../core/validation.ts';
-import { renderActivityMobileSvg, renderActivitySvg } from './surfaces/activity.ts';
+import { rateLimitRead } from '../middleware/rate-limit.ts';
 import {
 	composeBand1Model,
 	composeBand2Model,
@@ -13,14 +12,12 @@ import {
 	renderTopLangsSvg,
 	renderVitalsSvg,
 } from './data/bands.ts';
-import { renderProfileCardSvg } from './render/card.ts';
-import { renderCurrentSvg } from './surfaces/current.ts';
-import { embedWorkMedia } from './render/media-embed.ts';
 import { composeProfileCardModel } from './data/model.ts';
-import { type NowStats, renderProfileNowMobileSvg, renderProfileNowSvg } from './surfaces/now.ts';
-import { renderPresenceSvg } from './surfaces/presence.ts';
-import { renderProfileSvg } from './route.ts';
+import { renderProfileStatusSvg } from './data/status.ts';
+import { renderProfileCardSvg } from './render/card.ts';
+import { embedWorkMedia } from './render/media-embed.ts';
 import { readRenderedSurface } from './render/rendered.ts';
+import { renderProfileSvg } from './route.ts';
 import { buildSnapshotHealth } from './snapshot/health.ts';
 import {
 	type ProfileSnapshotEnv,
@@ -31,9 +28,12 @@ import {
 	readSnapshotHealthRows,
 	readStatsPayload,
 } from './snapshot/reads.ts';
+import { renderActivityMobileSvg, renderActivitySvg } from './surfaces/activity.ts';
+import { renderCurrentSvg } from './surfaces/current.ts';
+import { type NowStats, renderProfileNowMobileSvg, renderProfileNowSvg } from './surfaces/now.ts';
+import { renderPresenceSvg } from './surfaces/presence.ts';
 import { renderStackSvg } from './works/stack.ts';
 import { nowStatsFromSnapshot, parseStatsSnapshot } from './works/stats-source.ts';
-import { renderProfileStatusSvg } from './data/status.ts';
 
 /**
  * GitHub profile router — `/api/v1/github-profile/*`

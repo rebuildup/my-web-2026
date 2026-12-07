@@ -1,12 +1,12 @@
 import { css } from '../../../styled-system/css';
 import { EditorialIndex } from '../../editorial/primitives/blocks/EditorialIndex.tsx';
-import { Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
-import { Split } from '../../editorial/primitives/layout/Grid.tsx';
-import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
 import { PageHero } from '../../editorial/primitives/blocks/PageHero.tsx';
 import { PageSection } from '../../editorial/primitives/blocks/PageSection.tsx';
 import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading.tsx';
 import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
+import { Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
+import { Split } from '../../editorial/primitives/layout/Grid.tsx';
+import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
 import {
 	CODE_BRACKETS_PATH,
 	COMPUTER_PATH,
@@ -14,8 +14,13 @@ import {
 	PUBLIC_PATH,
 	SPORTS_ESPORTS_PATH,
 } from '../../editorial/primitives/media/materialSymbolPaths.ts';
-import { focusRing, inlineIconRow, noteMonoSm, vStackGap1 } from '../../editorial/primitives/type/shared-styles.ts';
-import { type AboutLink, type AboutLinkGroup } from '../profile/links.ts';
+import {
+	focusRing,
+	inlineIconRow,
+	noteMonoSm,
+	vStackGap1,
+} from '../../editorial/primitives/type/shared-styles.ts';
+import type { AboutLink, AboutLinkGroup } from '../profile/links.ts';
 
 /**
  * `/links` page composition (Issue #390).

@@ -24,6 +24,7 @@ import { dirname, join, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
+import { APP_ICON_SPECS, generateAppIcons } from '../generate/app-icons.mjs';
 import {
 	HEAD_ROUTE_PATH,
 	TOKENS_PATH,
@@ -34,7 +35,6 @@ import {
 	parseThemeColorMetas,
 	tokenPalette,
 } from './icons.mjs';
-import { APP_ICON_SPECS, generateAppIcons } from '../generate/app-icons.mjs';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 

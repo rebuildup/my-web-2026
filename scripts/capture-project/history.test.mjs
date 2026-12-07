@@ -7,12 +7,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { MY_WEB_2026_PROJECT_HISTORY } from '../../src/portfolio/fixtures/project-history.ts';
-import {
-	CAPTURES,
-	KNOWN_BASES,
-	REQUIRED_KINDS,
-	evaluateObservation,
-} from './history.mjs';
+import { CAPTURES, KNOWN_BASES, REQUIRED_KINDS, evaluateObservation } from './history.mjs';
 
 function observation(overrides = {}) {
 	return {

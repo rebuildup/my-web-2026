@@ -57,19 +57,19 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import {
-	gitDiff,
-	gitShowFile,
-	parseDiff,
-	resolveBaseRef,
-	resolveDiffBase,
-} from '../../lib/files/diff.mjs';
-import {
 	FIXTURE_DIR,
 	buildReviewTargets,
 	loadDeclarations,
 	renderHtml,
 	syntheticSecretFixture,
 } from '../../collect-japanese/text-review.mjs';
+import {
+	gitDiff,
+	gitShowFile,
+	parseDiff,
+	resolveBaseRef,
+	resolveDiffBase,
+} from '../../lib/files/diff.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 const HTML_REPORT = join(ROOT, '.tmp/japanese-text-review-report.html');

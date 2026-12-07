@@ -197,10 +197,7 @@ export const PAGE_UNITS = [
 	{
 		id: 'portfolio-list',
 		kind: 'page',
-		files: [
-			'src/portfolio/components/lists/Index.tsx',
-			'src/portfolio/components/cards/Tile.tsx',
-		],
+		files: ['src/portfolio/components/lists/Index.tsx', 'src/portfolio/components/cards/Tile.tsx'],
 		note: 'the portfolio index page',
 	},
 	{

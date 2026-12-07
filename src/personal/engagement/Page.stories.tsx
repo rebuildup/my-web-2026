@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { css } from '../../../styled-system/css';
 import { Container } from '../../editorial/primitives/layout/Container.tsx';
-import { EngagementInteractivePreview, EngagementStaticPreview } from './Page.tsx';
 import {
 	ENGAGEMENT_CRITERIA,
 	ENGAGEMENT_DOCUMENT,
@@ -11,6 +10,7 @@ import {
 	ENGAGEMENT_VARIANTS,
 	ENGAGEMENT_WORKS,
 } from './Page.preview.ts';
+import { EngagementInteractivePreview, EngagementStaticPreview } from './Page.tsx';
 
 /**
  * Engagement — the Issue #517 "見てて楽しい" experiment.

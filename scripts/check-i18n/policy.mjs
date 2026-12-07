@@ -62,7 +62,12 @@
 import { readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { collectSourceFiles, lineAt, stripComments, toRepoPath } from '../lib/files/source-scan.mjs';
+import {
+	collectSourceFiles,
+	lineAt,
+	stripComments,
+	toRepoPath,
+} from '../lib/files/source-scan.mjs';
 
 // Re-exported so this gate keeps the surface its unit test already
 // asserts on, while the scanner itself now has one owner shared with

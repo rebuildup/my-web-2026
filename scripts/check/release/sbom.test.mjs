@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { AUDIT_ONLY_SECRETS, REQUIRED_RUNTIME_SECRETS } from '../../_cloudflare/contract.mjs';
+import { generateSbom, identityKey } from '../../generate/sbom.mjs';
 import {
 	CYCLONEDX_COMPONENT_PROPERTIES,
 	SECRET_NAMES,
@@ -16,7 +17,6 @@ import {
 	findSecretLikeFindings,
 	readInputs,
 } from './sbom.mjs';
-import { generateSbom, identityKey } from '../../generate/sbom.mjs';
 
 const inputs = readInputs();
 

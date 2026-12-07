@@ -326,9 +326,7 @@ function stripCountShapedReads(code) {
 function deniedIds(file, code) {
 	const relativeFile = relative(ROOT, file);
 	return idsIn(stripCountShapedReads(code)).filter(
-		(id) =>
-			SECRET_VALUE_IDS.has(id.toLowerCase()) &&
-			!isAllowedId(relativeFile, id),
+		(id) => SECRET_VALUE_IDS.has(id.toLowerCase()) && !isAllowedId(relativeFile, id),
 	);
 }
 

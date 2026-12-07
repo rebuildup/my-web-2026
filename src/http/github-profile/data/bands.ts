@@ -42,9 +42,6 @@
  */
 
 import { GitHubActivitySnapshotBody } from '../../activity/schema.ts';
-import { escapeXml, truncate } from '../render/card.ts';
-import { type CanvasSpec, ICON, SPACE, type TypeName, type TypeRole, canvasSpec, contentWidth, gridOverlay, gridX, gutterMid, iconCenterY, snap, typeTable } from '../render/design.ts';
-import type { PresenceStatusKind, ProfileCardModel } from './model.ts';
 import {
 	ENTRANCE_STYLE,
 	type MotionAnim,
@@ -53,7 +50,24 @@ import {
 	motionAttrs,
 	motionGroup,
 } from '../motion.ts';
+import { escapeXml, truncate } from '../render/card.ts';
 import { renderContractAttr } from '../render/contract.ts';
+import {
+	type CanvasSpec,
+	ICON,
+	SPACE,
+	type TypeName,
+	type TypeRole,
+	canvasSpec,
+	contentWidth,
+	gridOverlay,
+	gridX,
+	gutterMid,
+	iconCenterY,
+	snap,
+	typeTable,
+} from '../render/design.ts';
+import type { PresenceStatusKind, ProfileCardModel } from './model.ts';
 
 export const BAND_WIDTH = 800;
 export const BAND_MOBILE_WIDTH = 400;

@@ -98,9 +98,7 @@ export function isPublishableIncidentReference(reference: string): boolean {
 	}
 	if (url.protocol !== 'https:') return false;
 	if (url.hostname === 'github.com') {
-		return (
-			url.pathname === REPO_ISSUE_PATH || url.pathname.startsWith(`${REPO_ISSUE_PATH}/`)
-		);
+		return url.pathname === REPO_ISSUE_PATH || url.pathname.startsWith(`${REPO_ISSUE_PATH}/`);
 	}
 	if (url.hostname === PUBLIC_ROUTE_HOST) {
 		// A public route of this site. The admin surface is not one:

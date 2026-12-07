@@ -1,6 +1,10 @@
 import { type KeyboardEvent, useState } from 'react';
 import { css } from '../../../styled-system/css';
-import { bodySansSmLoose, rowWrapGap3, vStackGap4 } from '../../editorial/primitives/type/shared-styles.ts';
+import {
+	bodySansSmLoose,
+	rowWrapGap3,
+	vStackGap4,
+} from '../../editorial/primitives/type/shared-styles.ts';
 import { ENGAGEMENT_STEP_MOTION, usePrefersReducedMotion } from '../../editorial/reduced-motion.ts';
 import type { EngagementWork } from './Page.preview.ts';
 

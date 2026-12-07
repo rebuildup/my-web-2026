@@ -35,7 +35,14 @@ import {
 } from './data/bands.ts';
 import type { Theme } from './data/bands.ts';
 import { escapeXml } from './render/card.ts';
-import { type CanvasSpec, SPACE, canvasSpec, gridOverlay, snap, typeTable } from './render/design.ts';
+import {
+	type CanvasSpec,
+	SPACE,
+	canvasSpec,
+	gridOverlay,
+	snap,
+	typeTable,
+} from './render/design.ts';
 import { drawStackSection } from './works/stack.ts';
 
 const FONT = "-apple-system,'Segoe UI',Helvetica,Arial,sans-serif";

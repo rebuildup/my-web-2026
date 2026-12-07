@@ -1,7 +1,7 @@
 import type { InputHTMLAttributes, ReactNode } from 'react';
 import { type RecipeVariantProps, css, cva } from '../../../styled-system/css';
-import { MaterialSymbol } from '../primitives/media/Symbol.tsx';
 import { StateMark } from '../primitives/feedback/StateMark.tsx';
+import { MaterialSymbol } from '../primitives/media/Symbol.tsx';
 import { CLOSE_PATH } from '../primitives/media/materialSymbolPaths.ts';
 import {
 	describeByTarget,

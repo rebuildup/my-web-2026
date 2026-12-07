@@ -37,18 +37,18 @@ import { layerLabel } from '../../src/keyboard/format.ts';
 import { parseKanata } from '../../src/keyboard/parse/kanata.ts';
 import { parseOnishiJson } from '../../src/keyboard/parse/onishi.ts';
 import {
+	FAILURE_KINDS,
+	checkCommittedSnapshot,
+	freshnessOf,
+	syncKeyboardLayout,
+} from '../sync/keyboard-layout.mjs';
+import {
 	KEYBOARD_SYNC_BRANCH,
 	KeyboardPublishError,
 	normalizeChangedFiles,
 	planKeyboardPublish,
 	publishKeyboardBranch,
 } from './sync-publish.mjs';
-import {
-	FAILURE_KINDS,
-	checkCommittedSnapshot,
-	freshnessOf,
-	syncKeyboardLayout,
-} from '../sync/keyboard-layout.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const COMMITTED_SOURCES = join(ROOT, 'src/keyboard/sources');

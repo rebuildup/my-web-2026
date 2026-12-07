@@ -8,11 +8,11 @@ import {
 	type AxeViolation,
 	type BaselineLedger,
 	type BaselineRecord,
+	type StoryIndex,
 	newViolationLines,
 	reportedRuleIds,
 	resolveStoryEntry,
 	staleRecords,
-	type StoryIndex,
 	storyKey,
 	verdictFor,
 } from '../../browser/a11y/storybook-verdict.ts';
@@ -91,7 +91,7 @@ const require = createRequire(import.meta.url);
 const AXE_SOURCE: string = require('axe-core').source;
 
 const SPEC_DIR = dirname(fileURLToPath(import.meta.url));
-const BASELINE_PATH = join(SPEC_DIR, 'axe-storybook-baseline.json');
+const BASELINE_PATH = join(SPEC_DIR, 'storybook-baseline.json');
 
 const baseline: BaselineLedger = JSON.parse(readFileSync(BASELINE_PATH, 'utf8'));
 

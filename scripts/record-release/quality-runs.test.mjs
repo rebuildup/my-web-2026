@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { loadRoster } from '../release/quality-dashboard.mjs';
 import {
 	buildRunEntry,
 	buildRunRecord,
@@ -11,7 +12,6 @@ import {
 	planRuns,
 	runCommand,
 } from './quality-runs.mjs';
-import { loadRoster } from '../release/quality-dashboard.mjs';
 
 /**
  * Fixture coverage for the run-record producer (Issue #493).

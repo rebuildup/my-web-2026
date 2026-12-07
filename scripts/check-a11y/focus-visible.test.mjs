@@ -548,10 +548,7 @@ test('C2: CSS carried in a string is shipped CSS, and it is judged', () => {
 });
 
 test('C2: the shipped fallback document keeps its focus indicator', () => {
-	const fallback = readFileSync(
-		join(REPO_ROOT, 'src/editorial/errors/fallback/ssr.ts'),
-		'utf8',
-	);
+	const fallback = readFileSync(join(REPO_ROOT, 'src/editorial/errors/fallback/ssr.ts'), 'utf8');
 	const { violations, focusBlocks } = scanSource({
 		relativePath: 'src/editorial/errors/fallback/ssr.ts',
 		source: fallback,

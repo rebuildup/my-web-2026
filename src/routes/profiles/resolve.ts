@@ -1,4 +1,10 @@
-import type { StackFactRef, StackFactRow, StackItem, StackSection, StackVersionRef } from './stack.ts';
+import type {
+	StackFactRef,
+	StackFactRow,
+	StackItem,
+	StackSection,
+	StackVersionRef,
+} from './stack.ts';
 
 /**
  * Pure version-resolution for the `/stack` page (Issue #381).

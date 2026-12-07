@@ -5,20 +5,6 @@ import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
-	isParallelSafeComponent,
-	pnpmRunScriptOf,
-	segmentPlan,
-} from './gate-parallel.mjs';
-import {
-	GATE_NAMES,
-	PROFILE_RELATIVE_PATH,
-	parseGateProfile,
-	planForGate,
-	resolveGatePlan,
-	scriptNamesOf,
-	validateGateComponents,
-} from './gate-plan.mjs';
-import {
 	DEFAULT_GATE_JOBS,
 	JOBS_ENV_VAR,
 	buildPlan,
@@ -28,6 +14,16 @@ import {
 	runPlan,
 	successLine,
 } from '../run/quality-gates.mjs';
+import { isParallelSafeComponent, pnpmRunScriptOf, segmentPlan } from './gate-parallel.mjs';
+import {
+	GATE_NAMES,
+	PROFILE_RELATIVE_PATH,
+	parseGateProfile,
+	planForGate,
+	resolveGatePlan,
+	scriptNamesOf,
+	validateGateComponents,
+} from './gate-plan.mjs';
 
 /**
  * Fixture coverage for the declared quality-gate plan (Issue #566).

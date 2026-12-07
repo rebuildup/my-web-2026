@@ -301,7 +301,7 @@ export const ROUTE_DIR_INERT_FILES = [
 	'src/routes/design-system/sections/type/Typography.tsx',
 	'src/routes/profiles/StackPage.tsx',
 	'src/routes/profiles/biome-facts.ts',
-	'src/routes/profiles/biome-settings-table.ts',
+	'src/routes/profiles/biomeSettingsTable.ts',
 	'src/routes/profiles/load.ts',
 	'src/routes/profiles/profile-stack.ts',
 	'src/routes/profiles/resolve.ts',

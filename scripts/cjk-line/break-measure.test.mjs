@@ -286,10 +286,7 @@ test('auditFixtureSources passes on the mounted fixture', () => {
 });
 
 test('auditFixtureSources fails when the /design-system section stops rendering the showcase', () => {
-	const page = readFileSync(
-		join(REPO_ROOT, 'src/routes/design-system/Page.tsx'),
-		'utf8',
-	);
+	const page = readFileSync(join(REPO_ROOT, 'src/routes/design-system/Page.tsx'), 'utf8');
 	assert.deepEqual(auditFixtureSources({ page }), []);
 
 	const problems = auditFixtureSources({ page: page.replace('<CjkSection />', '') });

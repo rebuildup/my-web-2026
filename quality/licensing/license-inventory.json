@@ -9,9 +9,7 @@
 			"kind": "image",
 			"title": "アプリアイコン一式（PNG 9 種）",
 			"summary": "public/favicon.svg を元に scripts/generate/app-icons.mjs が生成する PWA / iOS アイコン。入力は 1 個の SVG、時刻も乱数も含まない。",
-			"covers": [
-				"public/icons/**"
-			],
+			"covers": ["public/icons/**"],
 			"publicPaths": [
 				"/icons/icon-16x16.png",
 				"/icons/icon-192x192.png",
@@ -58,12 +56,8 @@
 			"kind": "image",
 			"title": "favicon.svg",
 			"summary": "サイトマークの SVG。元原稿はこのリポジトリが執筆した 1 ファイルで、外部画像・フォントを参照しない。",
-			"covers": [
-				"public/favicon.svg"
-			],
-			"publicPaths": [
-				"/favicon.svg"
-			],
+			"covers": ["public/favicon.svg"],
+			"publicPaths": ["/favicon.svg"],
 			"origin": "repository-authored",
 			"rightsHolder": "rebuildup",
 			"license": {
@@ -72,9 +66,7 @@
 				"attributionRequired": false,
 				"attributionText": null,
 				"attributionDeliveredAt": null,
-				"conditions": [
-					"リポジトリの LICENSE (MIT) で配布。"
-				]
+				"conditions": ["リポジトリの LICENSE (MIT) で配布。"]
 			},
 			"verification": {
 				"method": "repository-evidence",
@@ -100,12 +92,8 @@
 			"kind": "config",
 			"title": "site.webmanifest",
 			"summary": "PWA マニフェスト。アイコン参照は /icons/*.png を指すだけで、自身は repository が執筆した設定。",
-			"covers": [
-				"public/site.webmanifest"
-			],
-			"publicPaths": [
-				"/site.webmanifest"
-			],
+			"covers": ["public/site.webmanifest"],
+			"publicPaths": ["/site.webmanifest"],
 			"origin": "repository-authored",
 			"rightsHolder": "rebuildup",
 			"license": {
@@ -114,9 +102,7 @@
 				"attributionRequired": false,
 				"attributionText": null,
 				"attributionDeliveredAt": null,
-				"conditions": [
-					"リポジトリの LICENSE (MIT) で配布。"
-				]
+				"conditions": ["リポジトリの LICENSE (MIT) で配布。"]
 			},
 			"verification": {
 				"method": "repository-evidence",
@@ -142,9 +128,7 @@
 			"kind": "config",
 			"title": "静的配信ヘッダー (_headers)",
 			"summary": "Static Assets が配信する /share/** 等の応答ヘッダー定義。著作物の内容を含まない。",
-			"covers": [
-				"public/_headers"
-			],
+			"covers": ["public/_headers"],
 			"publicPaths": [],
 			"origin": "repository-authored",
 			"rightsHolder": "rebuildup",
@@ -154,9 +138,7 @@
 				"attributionRequired": false,
 				"attributionText": null,
 				"attributionDeliveredAt": null,
-				"conditions": [
-					"リポジトリの LICENSE (MIT) で配布。"
-				]
+				"conditions": ["リポジトリの LICENSE (MIT) で配布。"]
 			},
 			"verification": {
 				"method": "repository-evidence",
@@ -182,13 +164,8 @@
 			"kind": "image",
 			"title": "CLS 計測用ラスタ fixture（PNG 2 種）",
 			"summary": "scripts/generate/image-fixtures.mjs が SVG から固定サイズで生成する検証用画像。テストが HTTP で取得するため commit される。",
-			"covers": [
-				"public/fixtures/**"
-			],
-			"publicPaths": [
-				"/fixtures/cls-inline-1280x720.png",
-				"/fixtures/cls-cover-1600x900.png"
-			],
+			"covers": ["public/fixtures/**"],
+			"publicPaths": ["/fixtures/cls-inline-1280x720.png", "/fixtures/cls-cover-1600x900.png"],
 			"origin": "repository-generated",
 			"rightsHolder": "rebuildup",
 			"license": {
@@ -226,12 +203,8 @@
 			"kind": "image",
 			"title": "OG フォールバックカード",
 			"summary": "動的OG画像を生成できない場合の静的代替。scripts/generate-og/fallback-card.mjs が決定的に生成する。",
-			"covers": [
-				"public/og/default-card.png"
-			],
-			"publicPaths": [
-				"/og/default-card.png"
-			],
+			"covers": ["public/og/default-card.png"],
+			"publicPaths": ["/og/default-card.png"],
 			"origin": "repository-generated",
 			"rightsHolder": "rebuildup",
 			"license": {
@@ -240,9 +213,7 @@
 				"attributionRequired": false,
 				"attributionText": null,
 				"attributionDeliveredAt": null,
-				"conditions": [
-					"生成元はスクリプト内の SVG のみ。"
-				]
+				"conditions": ["生成元はスクリプト内の SVG のみ。"]
 			},
 			"verification": {
 				"method": "repository-evidence",
@@ -268,12 +239,8 @@
 			"kind": "artwork",
 			"title": "ヘキサうどん 競技仕様ガイド（静的ページ）",
 			"summary": "第37回 高専プロコン競技部門の仕様をまとめた自作のガイド。ページの文章は repository が執筆したが、同梱のフォント・PDF・画像の権利記録は別 record が持つ。",
-			"covers": [
-				"public/share/procon2026/index.html"
-			],
-			"publicPaths": [
-				"/share/procon2026/"
-			],
+			"covers": ["public/share/procon2026/index.html"],
+			"publicPaths": ["/share/procon2026/"],
 			"origin": "repository-authored",
 			"rightsHolder": "rebuildup",
 			"license": {
@@ -311,15 +278,9 @@
 			"kind": "font",
 			"title": "競技仕様ガイド同梱 Noto Sans JP（woff2 49 個）",
 			"summary": "公開ページ public/share/procon2026/index.html の @font-face が `Noto Sans JP` として参照する woff2 49 個。同ページの `<!-- FONT LICENSES ... -->` コメントが著作権表示（Google Inc.）と SIL Open Font License 1.1 の全文を同梱している。",
-			"covers": [
-				"public/share/procon2026/assets/fonts/**"
-			],
-			"excludes": [
-				"public/share/procon2026/assets/fonts/40e17b72f9f8.woff2"
-			],
-			"publicPaths": [
-				"/share/procon2026/assets/fonts/*.woff2"
-			],
+			"covers": ["public/share/procon2026/assets/fonts/**"],
+			"excludes": ["public/share/procon2026/assets/fonts/40e17b72f9f8.woff2"],
+			"publicPaths": ["/share/procon2026/assets/fonts/*.woff2"],
 			"origin": "third-party-bundled",
 			"rightsHolder": "Google Inc.",
 			"license": {
@@ -354,12 +315,8 @@
 			"kind": "font",
 			"title": "競技仕様ガイド同梱 Material Symbols Rounded（woff2 1 個）",
 			"summary": "公開ページ public/share/procon2026/index.html の @font-face が `Material Symbols Rounded` として参照する woff2 1 個（40e17b72f9f8.woff2）。同ページの `<!-- FONT LICENSES ... -->` コメントが Apache License 2.0 の全文を同梱している。",
-			"covers": [
-				"public/share/procon2026/assets/fonts/40e17b72f9f8.woff2"
-			],
-			"publicPaths": [
-				"/share/procon2026/assets/fonts/40e17b72f9f8.woff2"
-			],
+			"covers": ["public/share/procon2026/assets/fonts/40e17b72f9f8.woff2"],
+			"publicPaths": ["/share/procon2026/assets/fonts/40e17b72f9f8.woff2"],
 			"origin": "third-party-bundled",
 			"rightsHolder": "Google Inc.",
 			"license": {
@@ -394,12 +351,8 @@
 			"kind": "document",
 			"title": "競技仕様ガイド同梱 PDF（6 個）",
 			"summary": "assets/files/*.pdf に同梱された大会資料の PDF。由来と転載条件がこのリポジトリに記録されていない。",
-			"covers": [
-				"public/share/procon2026/assets/files/*.pdf"
-			],
-			"publicPaths": [
-				"/share/procon2026/assets/files/*.pdf"
-			],
+			"covers": ["public/share/procon2026/assets/files/*.pdf"],
+			"publicPaths": ["/share/procon2026/assets/files/*.pdf"],
 			"origin": "unknown-provenance",
 			"rightsHolder": null,
 			"license": {
@@ -429,12 +382,8 @@
 			"kind": "image",
 			"title": "競技仕様ガイド同梱スクリーンショット（PNG 35 個）",
 			"summary": "資料の図版を写した画像。元資料の作成者と転載条件がこのリポジトリに記録されていない。",
-			"covers": [
-				"public/share/procon2026/assets/images/*.png"
-			],
-			"publicPaths": [
-				"/share/procon2026/assets/images/*.png"
-			],
+			"covers": ["public/share/procon2026/assets/images/*.png"],
+			"publicPaths": ["/share/procon2026/assets/images/*.png"],
 			"origin": "unknown-provenance",
 			"rightsHolder": null,
 			"license": {
@@ -464,9 +413,7 @@
 			"kind": "artwork",
 			"title": "相棒キャラクター Melty のスプライト（Web 配信用ストリップ）",
 			"summary": "owner のオリジナルキャラクター Melty。元アトラスは owner の依頼文から画像生成モデルが描画した 1536x2288 の 1 点物で、scripts/build/pet-sprites.mjs がそのバイトから idle の 6 フレームストリップ、waving の 4 フレームストリップ、ドラッグ用 running の 8 フレームストリップ、look 方向の静止セル 4 種を導出する。",
-			"covers": [
-				"public/pets/melty/**"
-			],
+			"covers": ["public/pets/melty/**"],
 			"publicPaths": [
 				"/pets/melty/idle.webp",
 				"/pets/melty/waving.webp",
@@ -519,13 +466,8 @@
 			"kind": "font",
 			"title": "本文フォント（Noto Sans JP / Zen Kaku Gothic New、同梱 woff2）",
 			"summary": "src/styles.css の @font-face が /fonts/ から取得する woff2 サブセット 23 個。@fontsource/noto-sans-jp@5.3.1 と @fontsource/zen-kaku-gothic-new@5.3.1 の files/ から無改変でベンダーしたもので、unicode-range の分割は Google Fonts が配っていたものと同じ。各ウェイトについて japanese / latin / latin-ext / cyrillic（Noto は vietnamese も）のサブセットを同梱し、LICENSE ファイルに SIL Open Font License 1.1 全文と著作権表示を同梱している。Issue #876 で fonts.googleapis.com / fonts.gstatic.com への外部参照を廃止した。",
-			"covers": [
-				"public/fonts/**"
-			],
-			"publicPaths": [
-				"/fonts/*.woff2",
-				"/fonts/*-LICENSE.txt"
-			],
+			"covers": ["public/fonts/**"],
+			"publicPaths": ["/fonts/*.woff2", "/fonts/*-LICENSE.txt"],
 			"origin": "third-party-bundled",
 			"rightsHolder": "Google Inc.（Noto Sans JP）/ The Zen Project Authors（Zen Kaku Gothic New）",
 			"license": {
@@ -600,9 +542,7 @@
 				}
 			],
 			"publication": "published",
-			"externalHosts": [
-				"use.typekit.net"
-			],
+			"externalHosts": ["use.typekit.net"],
 			"delegatedTo": "tools:artifact:check (Issue #466)"
 		},
 		{
@@ -610,9 +550,7 @@
 			"kind": "image",
 			"title": "ツール一覧のプレビュー画像（WebP）",
 			"summary": "scripts/capture/design/previews.mjs が /tools/<slug> の実画面を撮影して生成する（現在15 Tool: prototype / readmark / color-palette / qr-generator / text-counter / sequential-png-preview / svg2tsx / business-mail-block / ae-expression / pomodoro / pi-game / fillgen / code-type-p5 / history-quiz / mic-level）。写っているのは rebuildup 所有の Tool（MIT）の UI のみ。readmark の画像は、sandbox frame で storage が拒否されて画面が停止していた期間（Issue #786）に撮影対象から外されていたが、上流の storage 廃止リデザイン（readmark ADR-0008）が入って再び実画面を写す。Issue #817 の9件（第1陣・第2陣・第3陣の有効化）と Issue #769 の color-palette は standalone build merge 後の初公開のため、撮影＝実ブラウザでの描画確認（quality-gate §19）を兼ねる。Issue #771 の business-mail-block も同様に standalone build merge 後の初公開であり、撮影に加えて host frame 内で Tool 実画面の描画・クリップボードへのコピー・ファイルダウンロードの機能（sandbox allow-downloads）を実測した。Issue #773 の ae-expression も standalone build merge 後の初公開であり、同じ位置づけで撮影した。mic-level（第3陣）は upstream の standalone build が CSS パイプラインを持たないため、スタイル未適用（Tailwind 形式の class 名だけ）の実画面になる。これは Tool 側の状態であり、画像は偽造せずそのまま記録する。この記録は権利・出所の記録であり、owner 承認の記録ではない（ownerConfirmation: unconfirmed）。",
-			"covers": [
-				"public/tool-previews/**"
-			],
+			"covers": ["public/tool-previews/**"],
 			"publicPaths": [
 				"/tool-previews/prototype.webp",
 				"/tool-previews/readmark.webp",
@@ -672,9 +610,7 @@
 			"kind": "image",
 			"title": "GitHubプロフィール掲載作品カバー（WebP 5点）",
 			"summary": "scripts/build-github/profile-works.mjs が公開 portfolio スナップショットの isCover ラスタメディアを production /media/<key> 経由で取得し、最大1200px WebP q80 に変換して生成する。rebuildup/rebuildup のプロフィールREADMEが作品ごとに独立リンク付きで参照する（Issue #1196 / ADR-0025）。写っているのは全て rebuildup 自身の制作物（my-web-2025 / MultiSlicer / seishun / kosen-fes-2025 / pomodoroom）で、顧客案件を含む seishun は公開portfolioで公開済みのカバーのみを使う。この記録は権利・出所の記録であり、owner承認の記録ではない（ownerConfirmation: unconfirmed）。",
-			"covers": [
-				"public/github-profile/works/**"
-			],
+			"covers": ["public/github-profile/works/**"],
 			"publicPaths": [
 				"/github-profile/works/my-web-2025.webp",
 				"/github-profile/works/multislicer.webp",
@@ -728,9 +664,7 @@
 			"kind": "image",
 			"title": "GitHubプロフィール用スキルアイコン（SVG 48技術・76ファイル）",
 			"summary": "rebuildup/rebuildup のプロフィールREADMEが技術スタックを示すために参照するアイコン。tandpfun/skill-icons（MIT License）から、旧 my-web-2025 スキルツリー（48技術）を起点に現在も使用する言語・フレームワーク・インフラ・開発環境・クリエイティブツールのアイコンを public/github-profile/skills/ にコミット（rebuildup/rebuildup#8 の全面再設計で 14 点から拡張）。ブランドロゴの商標は各権利者に帰属し、MIT の範囲で表示利用する。アイコン描画システムは自作せず、既存アイコン資産をそのまま静的配信する（rebuildup/rebuildup#8）。",
-			"covers": [
-				"public/github-profile/skills/**"
-			],
+			"covers": ["public/github-profile/skills/**"],
 			"publicPaths": [
 				"/github-profile/skills/aftereffects.svg",
 				"/github-profile/skills/androidstudio-dark.svg",
@@ -846,12 +780,8 @@
 			"kind": "image",
 			"title": "GitHubプロフィール作品リール（animated WebP 1点）",
 			"summary": "scripts/build-github/profile-reel.mjs が src/http/github-profile/snapshot/reel.json のセグメント定義に従い、公開 portfolio スナップショットが published+public とする作品の YouTube 動画リンクから yt-dlp --download-sections で必要区間のみ取得し、560x315@4fps の animated WebP に変換して生成する。rebuildup/rebuildup のプロフィールREADMEが Selected Work として参照する（Issue #1204 / ADR-0025）。写っているのは全て rebuildup 自身の制作物の公開プロモーション映像であり、この記録は権利・出所の記録であり、owner承認の記録ではない（ownerConfirmation: unconfirmed）。【2026-11-24 注記】rebuildup/rebuildup#8 の全面再設計で Selected Work は showcase.webp 縦マーキーへ移行。README 切替完了までは本リールを配信し、その後の撤去リリースで削除する。",
-			"covers": [
-				"public/github-profile/reel.webp"
-			],
-			"publicPaths": [
-				"/github-profile/reel.webp"
-			],
+			"covers": ["public/github-profile/reel.webp"],
+			"publicPaths": ["/github-profile/reel.webp"],
 			"origin": "repository-generated",
 			"rightsHolder": "rebuildup",
 			"license": {
@@ -899,12 +829,8 @@
 			"kind": "image",
 			"title": "GitHubプロフィール作品ショーケース（animated WebP 1点・main/sub/decor リレー）",
 			"summary": "scripts/build-github/profile-showcase.mjs が src/http/github-profile/snapshot/showcase.json（schema v3: acts/slots/transition/fade/breathing/drift）の定義に従い、公開 portfolio スナップショットが published+public とする作品を正規化し、メイン/サブ/装飾の役割が時間とともに受け渡されるリレー型ショーケースとして animated WebP を生成する。act 境界では役割の変わる全要素が smoothstep でスロット間を移動し（次主役がプレビュー枠から拡大、退く主役がサブへ縮小）、緩やかな呼吸スケールと役割比例ドリフトが装飾モーションを担う。ループ継ぎ目は背景色 bookend フェードでシームレス化する（rebuildup/rebuildup#8、my-web-2026#1214）。rebuildup/rebuildup のプロフィールREADMEが Selected Work として参照し、全作品はテキストリンク一覧から個別ページへ遷移する。写っているのは全て rebuildup 自身の制作物の公開プロモーション映像・素材であり、この記録は権利・出所の記録であり、owner承認の記録ではない（ownerConfirmation: unconfirmed）。",
-			"covers": [
-				"public/github-profile/showcase.webp"
-			],
-			"publicPaths": [
-				"/github-profile/showcase.webp"
-			],
+			"covers": ["public/github-profile/showcase.webp"],
+			"publicPaths": ["/github-profile/showcase.webp"],
 			"origin": "repository-generated",
 			"rightsHolder": "rebuildup",
 			"license": {
@@ -957,12 +883,8 @@
 			"kind": "image",
 			"title": "GitHubプロフィール作品ショーケース Light版（animated WebP 1点・main/sub/decor リレー）",
 			"summary": "scripts/build-github/profile-showcase.mjs --config src/http/github-profile/snapshot/showcase.light.json が生成する Light テーマ版ショーケース。スロット/アクト/遷移/呼吸/ドリフトの構成は dark 版 showcase.json と同一で、canvas 背景（#f6f8fa）と theme ブロック（panelFill/vignette/rim/frameUnderlay/frameAccent/dockFill/dockStroke）のみが異なる（Issue #1242）。rebuildup/rebuildup のプロフィールREADMEが <picture> の light ソースとして参照する予定。写っているのは全て rebuildup 自身の制作物の公開プロモーション映像・素材であり、この記録は権利・出所の記録であり、owner承認の記録ではない（ownerConfirmation: unconfirmed）。",
-			"covers": [
-				"public/github-profile/showcase-light.webp"
-			],
-			"publicPaths": [
-				"/github-profile/showcase-light.webp"
-			],
+			"covers": ["public/github-profile/showcase-light.webp"],
+			"publicPaths": ["/github-profile/showcase-light.webp"],
 			"origin": "repository-generated",
 			"rightsHolder": "rebuildup",
 			"license": {
@@ -1015,9 +937,7 @@
 			"kind": "image",
 			"title": "GitHubプロフィール Stack バンド静的 SVG（dark/light × desktop/mobile 4点）",
 			"summary": "scripts/build-github-profile/stack-svg.mjs が src/http/github-profile/works/stack-icons.ts（scripts/build-github-profile/stack-icons.mjs が public/github-profile/skills/*.svg から生成した tandpfun/skill-icons 由来のインライン SVG 群）と stack.ts / design.ts のレイアウト契約から renderStackSvg を実行し、/api/v1/github-profile/stack が 301 で配信する Static Assets を生成する（Issue #1333）。リクエスト時生成とバイト同一で、48 アイコン・SMIL アニメーション・テーマ対応を維持する。写っているのは github-profile-skills 記録と同一の第三者アイコンアートであり、この記録は権利・出所の記録であり、owner承認の記録ではない（ownerConfirmation: unconfirmed）。",
-			"covers": [
-				"public/github-profile/stack/**"
-			],
+			"covers": ["public/github-profile/stack/**"],
 			"publicPaths": [
 				"/github-profile/stack/dark-desktop.svg",
 				"/github-profile/stack/dark-mobile.svg",

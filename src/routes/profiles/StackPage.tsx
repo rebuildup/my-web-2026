@@ -1,16 +1,17 @@
 import { css, cx } from '../../../styled-system/css';
-import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
-import { Button } from '../../editorial/primitives/controls/Button.tsx';
-import { Disclosure } from '../../editorial/primitives/controls/Disclosure.tsx';
+import { CodeBlock, DataTable, type TableRow } from '../../editorial/blocks/table.tsx';
 import { EditorialIndex } from '../../editorial/primitives/blocks/EditorialIndex.tsx';
-import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
-import { Split } from '../../editorial/primitives/layout/Grid.tsx';
-import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
 import { PageHero } from '../../editorial/primitives/blocks/PageHero.tsx';
 import { PageSection } from '../../editorial/primitives/blocks/PageSection.tsx';
 import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading.tsx';
 import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
+import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
+import { Button } from '../../editorial/primitives/controls/Button.tsx';
+import { Disclosure } from '../../editorial/primitives/controls/Disclosure.tsx';
 import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
+import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
+import { Split } from '../../editorial/primitives/layout/Grid.tsx';
+import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
 import { ARROW_FORWARD_PATH } from '../../editorial/primitives/media/materialSymbolPaths.ts';
 import {
 	emphasisDefault,
@@ -18,7 +19,6 @@ import {
 	noteSansXsBody,
 	vStackGap1,
 } from '../../editorial/primitives/type/shared-styles.ts';
-import { CodeBlock, DataTable, type TableRow } from '../../editorial/blocks/table.tsx';
 import { BIOME_SETTINGS_COLUMNS } from './biomeSettingsTable.ts';
 import type { StackItemView, StackPageData, StackSectionView } from './resolve.ts';
 import type { StackCheckStatus, StackFactRow } from './stack.ts';

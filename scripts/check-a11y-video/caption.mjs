@@ -1064,7 +1064,13 @@ function nameNote(facts) {
  * cannot perceive the content — that is a human judgement.
  */
 export function evaluateVideo(element, options = {}) {
-	const { attributes, tracks = [], hasSource = false, line: _line = null, file: _file = null } = element;
+	const {
+		attributes,
+		tracks = [],
+		hasSource = false,
+		line: _line = null,
+		file: _file = null,
+	} = element;
 	const resolveCaptionSource = options.resolveCaptionSource ?? DEFAULT_CAPTION_SOURCE_RESOLVER;
 	const facts = videoFacts({ attributes, tracks, hasSource, resolveCaptionSource });
 	const violations = [];

@@ -114,10 +114,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import {
-	compareSecretViaAuth,
-	resolveInfisicalAuth,
-} from '../_infisical/auth.mjs';
+import { compareSecretViaAuth, resolveInfisicalAuth } from '../_infisical/auth.mjs';
 import {
 	FRESH_SECRET_BYTES_DEFAULT,
 	SECRET_NAME_LEGACY,
@@ -134,7 +131,6 @@ import {
 	secretValuesEqual,
 	validateFreshSecret,
 } from '../rotate-better/auth-secret.mjs';
-
 
 const INFISICAL_API_URL_DEFAULT = 'https://secrets.rebuildup.dev';
 const ALLOWED_ENVS = new Set(['dev']);
@@ -276,7 +272,14 @@ function awaitExit(child, { timeoutMs = SUBPROCESS_TIMEOUT_MS } = {}) {
 	});
 }
 
-async function runInfisicalSet({ cliPath, yamlPath, environment: envName, workspaceId, env, deps = {} }) {
+async function runInfisicalSet({
+	cliPath,
+	yamlPath,
+	environment: envName,
+	workspaceId,
+	env,
+	deps = {},
+}) {
 	const spawnFn = deps.spawn ?? spawn;
 	const child = spawnFn(cliPath, buildInfisicalSetArgs(yamlPath, envName, workspaceId), {
 		stdio: ['pipe', 'pipe', 'pipe'],
@@ -340,7 +343,6 @@ export {
 };
 
 /* ─── CLI entrypoint ───────────────────────────────────────────────────── */
-
 
 async function main() {
 	const args = parseArgs(process.argv.slice(2));

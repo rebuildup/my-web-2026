@@ -1,13 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import {
-	ARTIFACT,
-	extractMatrix,
-	findSecretRow,
-	parseRows,
-	renderHtml,
-} from './guards-report.mjs';
+import { ARTIFACT, extractMatrix, findSecretRow, parseRows, renderHtml } from './guards-report.mjs';
 
 /**
  * Pure-surface tests for the Issue #458 verification capture.

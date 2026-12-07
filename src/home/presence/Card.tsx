@@ -6,11 +6,11 @@
  */
 
 import { css } from '../../../styled-system/css';
-import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
-import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
 import { PageSection } from '../../editorial/primitives/blocks/PageSection.tsx';
 import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading.tsx';
+import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
 import { StateMark } from '../../editorial/primitives/feedback/StateMark.tsx';
+import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
 import {
 	COMPUTER_PATH,
 	EMOTICONS_PATH,

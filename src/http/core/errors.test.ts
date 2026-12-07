@@ -1,11 +1,11 @@
 import { Hono } from 'hono';
 import { describe, expect, it, vi } from 'vitest';
-import { dispatchInternalErrorResponse, publicErrorResponse } from './errors.ts';
 import {
 	generateRequestId,
 	isAcceptedRequestId,
 	requestIdMiddleware,
 } from '../middleware/request-id.ts';
+import { dispatchInternalErrorResponse, publicErrorResponse } from './errors.ts';
 
 /**
  * Unit tests for the public error contract (Issue #457).

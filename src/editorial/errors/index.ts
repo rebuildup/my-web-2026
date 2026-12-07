@@ -10,8 +10,7 @@
  * report and by the tests.
  */
 
-export {NotFoundState} from './NotFoundState.tsx';
-export {ServiceUnavailableState} from './ServiceUnavailableState.tsx';
+export { NotFoundState } from './NotFoundState.tsx';
+export { ServiceUnavailableState } from './ServiceUnavailableState.tsx';
 
-export {alternativesFor, errorStateDefinition, withheldDetailNeedles} from './rules/contract.ts';
-
+export { alternativesFor, errorStateDefinition, withheldDetailNeedles } from './rules/contract.ts';

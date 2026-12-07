@@ -308,7 +308,7 @@ export function buildManifest({
 		schema: SCHEMA,
 		project: facts.project,
 		source: {
-			repo: REPO_URL,
+			repository: REPO_URL,
 			commit: sourceCommit,
 			branch: sourceBranch,
 			tree: treeState,
@@ -396,7 +396,7 @@ export function verifyManifest({
 			'Schema',
 			`manifest schema is ${JSON.stringify(manifest.schema)}, expected ${SCHEMA}`,
 			'SCHEMA_UNSUPPORTED',
-			'Regenerate the manifest with this repo version of the tool.',
+			'Regenerate the manifest with this repository version of the tool.',
 		);
 	} else {
 		pass('Schema', SCHEMA);
@@ -548,7 +548,7 @@ export function verifyManifest({
 			'Project identity',
 			`manifest records ${manifest.project?.name}, package.json is ${facts.project.name}`,
 			'PROJECT_IDENTITY_MISMATCH',
-			'Regenerate the manifest from this repo.',
+			'Regenerate the manifest from this repository.',
 		);
 	} else {
 		pass('Project', `${facts.project.name}@${facts.project.version}`);
@@ -602,7 +602,7 @@ export function verifyManifest({
 			'Worker identity',
 			`manifest records worker ${JSON.stringify(manifest.cloudflare?.worker)}, expected ${WORKER_NAME}`,
 			'WORKER_IDENTITY_MISMATCH',
-			'Regenerate the manifest from this repo; it does not describe this Worker.',
+			'Regenerate the manifest from this repository; it does not describe this Worker.',
 		);
 	} else {
 		pass('Worker identity', WORKER_NAME);
@@ -636,9 +636,9 @@ export function verifyManifest({
 	if (signature?.status !== 'unsigned') {
 		fail(
 			'Signature',
-			`manifest claims signature status ${JSON.stringify(signature?.status)}; this repo has no signing key and cannot verify it`,
+			`manifest claims signature status ${JSON.stringify(signature?.status)}; this repository has no signing key and cannot verify it`,
 			'SIGNATURE_UNSUPPORTED',
-			'Do not display or accept a signature this repo cannot produce. Regenerate an unsigned manifest, or add a real signing authority first.',
+			'Do not display or accept a signature this repository cannot produce. Regenerate an unsigned manifest, or add a real signing authority first.',
 		);
 	} else if (
 		signature.algorithm !== null ||

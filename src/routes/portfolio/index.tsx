@@ -3,8 +3,8 @@ import { useServerFn } from '@tanstack/react-start';
 import { useState } from 'react';
 import { z } from 'zod';
 import { PublicNav } from '../../editorial/menu';
-import { BreadcrumbJsonLd, Breadcrumbs } from '../../editorial/menu/Breadcrumbs.tsx';
 import { breadcrumbsChrome } from '../../editorial/menu/Breadcrumbs.styles.ts';
+import { BreadcrumbJsonLd, Breadcrumbs } from '../../editorial/menu/Breadcrumbs.tsx';
 import { Container } from '../../editorial/primitives/layout/Container.tsx';
 import { composeSocialCard } from '../../editorial/share';
 import { PrivacyNoticeCompact } from '../../home/privacy/compact.tsx';
@@ -12,13 +12,13 @@ import { getCompactPrivacyNotice } from '../../home/privacy/load.ts';
 import { getHomeReactions } from '../../home/public.ts';
 import { ReactionsWidget } from '../../home/reactions/widget.tsx';
 import { PortfolioList } from '../../portfolio/components';
-import { listPortfolioProjects } from '../../portfolio/public.ts';
 import {
 	FacetSchema,
 	type PortfolioFacet,
 	type PortfolioListPage,
 	type PortfolioProject,
 } from '../../portfolio/data/schema.ts';
+import { listPortfolioProjects } from '../../portfolio/public.ts';
 import { effectivePortfolioFacets, parsePortfolioView } from '../../portfolio/views.ts';
 
 /** Target key for the portfolio list page reactions. */

@@ -347,7 +347,10 @@ describe('check-hsts-policy — drift scan', () => {
 			(root) => {
 				const violations = driftedDirectives({ root, canonical: 'max-age=31536000' });
 				assert.equal(violations.length, 1);
-				assert.match(violations[0], /scripts\/reports\/platform\/make-hsts\.mjs: "max-age=63072000"/);
+				assert.match(
+					violations[0],
+					/scripts\/reports\/platform\/make-hsts\.mjs: "max-age=63072000"/,
+				);
 			},
 		);
 	});

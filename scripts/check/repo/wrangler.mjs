@@ -150,7 +150,7 @@ function loadUnderNoWrangler() {
 				process.execPath,
 				[
 					'--import',
-					join(SCRIPTS_DIR, 'scripts/_no/wrangler-hook.mjs'),
+					join(SCRIPTS_DIR, '_no/wrangler-hook.mjs'),
 					'--input-type=module',
 					'-e',
 					`await import(${JSON.stringify(absolute)});`,

@@ -90,6 +90,8 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 
+import { DETECTORS, looksLikeCredentialValue } from '../_secret/scan.mjs';
+import { NEGATION_MARKERS, PERMISSION_MARKERS } from '../check-text/i18n.mjs';
 import {
 	REPO_ROOT,
 	classifyFile,
@@ -106,8 +108,6 @@ import {
 	resolveDiffBase,
 	stringLiterals,
 } from '../lib/files/diff.mjs';
-import { DETECTORS, looksLikeCredentialValue } from '../_secret/scan.mjs';
-import { NEGATION_MARKERS, PERMISSION_MARKERS } from '../check-text/i18n.mjs';
 
 /** The review-target declaration (scopes and their opt-in globs). */
 export const DECLARATION_PATH = 'quality/text/japanese-surfaces.json';

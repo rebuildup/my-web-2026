@@ -859,7 +859,8 @@ export function resolveExpectedToolOrigin(
 	if (expected.length === 0 || expected === '*') return null;
 	if (expected === 'self') {
 		// The host origin — but only while the frame really is same-origin.
-		if (frameOrigin !== null && frameOrigin !== undefined && frameOrigin !== hostOrigin) return null;
+		if (frameOrigin !== null && frameOrigin !== undefined && frameOrigin !== hostOrigin)
+			return null;
 		return hostOrigin;
 	}
 	if (!/^https:\/\/[^/?#]+$/.test(expected)) return null;

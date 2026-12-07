@@ -9,6 +9,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { collectEvidence } from '../../check-table/code-a11y.mjs';
 import {
 	EXPECTED_CASE_IDS,
 	FOCUS_AND_READ,
@@ -35,7 +36,6 @@ import {
 	resolveStaticTarget,
 	screenshotBudgetVerdict,
 } from './snippet.mjs';
-import { collectEvidence } from '../../check-table/code-a11y.mjs';
 
 /** One healthy fixture state, as the browser would report it. */
 function healthyObservation(overrides = {}) {

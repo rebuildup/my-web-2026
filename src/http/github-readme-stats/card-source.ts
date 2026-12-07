@@ -47,7 +47,8 @@ export function statsCardFromSnapshot(
 	const m = snapshot.metrics;
 	const hide: string[] = [];
 	if (snapshot.stars?.owned === null || snapshot.stars?.owned === undefined) hide.push('stars');
-	if (m.commitsAuthoredAllTime === null || m.commitsAuthoredAllTime === undefined) hide.push('commits');
+	if (m.commitsAuthoredAllTime === null || m.commitsAuthoredAllTime === undefined)
+		hide.push('commits');
 	if (m.prsOpenedAllTime === null || m.prsOpenedAllTime === undefined) hide.push('prs');
 	if (m.issuesOpenedAllTime === null || m.issuesOpenedAllTime === undefined) hide.push('issues');
 	if (m.contributedTo === null || m.contributedTo === undefined) hide.push('contribs');

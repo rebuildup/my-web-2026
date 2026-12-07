@@ -21,6 +21,13 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import {
+	effectiveFindings,
+	evaluateRoutes,
+	parseDocument,
+	severitiesFrom,
+	validateHtml,
+} from '../tasks/standards.mjs';
+import {
 	DEFAULT_MANIFEST,
 	ManifestError,
 	evaluateInventory,
@@ -28,13 +35,6 @@ import {
 	publishedPathForId,
 	runOfflineCheck,
 } from './standards.mjs';
-import {
-	effectiveFindings,
-	evaluateRoutes,
-	parseDocument,
-	severitiesFrom,
-	validateHtml,
-} from '../tasks/standards.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const CHECKER = join(REPO_ROOT, 'scripts/check-html/standards.mjs');

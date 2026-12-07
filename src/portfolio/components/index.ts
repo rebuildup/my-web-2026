@@ -5,6 +5,5 @@
  * underlying files can move without changing import paths.
  */
 
-export {PortfolioList} from './lists/Index.tsx';
-export {PortfolioDetail} from './entry/PortfolioDetail.tsx';
-
+export { PortfolioList } from './lists/Index.tsx';
+export { PortfolioDetail } from './entry/PortfolioDetail.tsx';

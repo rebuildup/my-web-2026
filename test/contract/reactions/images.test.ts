@@ -3,6 +3,11 @@ import { SELF, applyD1Migrations, env } from 'cloudflare:test';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { policyById } from '../../../scripts/lib/runtime/policy.mjs';
 import {
+	ReactionReferenceError,
+	putReaction,
+	reactionImageReferenced,
+} from '../../../src/http/reactions/api.ts';
+import {
 	ImagePolicyError,
 	ImageReferencedError,
 	REACTION_IMAGE_CACHE_CONTROL,
@@ -10,11 +15,6 @@ import {
 	listImages,
 	uploadImage,
 } from '../../../src/http/reactions/images.ts';
-import {
-	ReactionReferenceError,
-	putReaction,
-	reactionImageReferenced,
-} from '../../../src/http/reactions/api.ts';
 import { reactionImagesRouter } from '../../../src/http/reactions/router.ts';
 import {
 	GIF_BYTES,

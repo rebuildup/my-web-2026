@@ -1,11 +1,11 @@
 import { useRouter, useSearch } from '@tanstack/react-router';
 import { css } from '../../../../styled-system/css';
-import { Cluster, Stack } from '../../../editorial/primitives/layout/Flow.tsx';
 import { ToggleChip } from '../../../editorial/primitives/controls/ToggleChip.tsx';
+import { Cluster, Stack } from '../../../editorial/primitives/layout/Flow.tsx';
 import { eyebrowSans } from '../../../editorial/primitives/type/shared-styles.ts';
+import { FACET_LABEL } from '../../data/vocabulary.ts';
 import type { PortfolioView } from '../../views.ts';
 import { PORTFOLIO_VIEWS, parsePortfolioView } from '../../views.ts';
-import { FACET_LABEL } from '../../data/vocabulary.ts';
 
 /**
  * ViewSwitcher — URL-synced exhibition-mode toggle (Issue #1048).

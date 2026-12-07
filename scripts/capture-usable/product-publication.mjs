@@ -106,8 +106,7 @@ import {
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** The shipped story module the capture renders. */
-export const STORY_MODULE =
-	'src/personal/usable-product-publication/Page.stories.tsx';
+export const STORY_MODULE = 'src/personal/usable-product-publication/Page.stories.tsx';
 
 /**
  * The shipped story the capture renders.

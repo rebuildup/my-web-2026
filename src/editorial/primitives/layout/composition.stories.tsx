@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { css } from '../../../../styled-system/css';
+import { PageSection } from '../blocks/PageSection.tsx';
+import { SectionHeading } from '../blocks/SectionHeading.tsx';
+import { Panel } from '../feedback/Panel.tsx';
 import { Breakout } from './Breakout.tsx';
 import { Grid, GridItem } from './Grid.tsx';
 import { Overlap, OverlapLayer } from './Overlap.tsx';
-import { PageSection } from '../blocks/PageSection.tsx';
-import { Panel } from '../feedback/Panel.tsx';
-import { SectionHeading } from '../blocks/SectionHeading.tsx';
 
 /**
  * Composition primitives (ADR-0023 §3) — the vocabulary for

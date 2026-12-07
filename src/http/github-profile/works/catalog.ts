@@ -14,8 +14,8 @@
  * itself; the README captions are authored on the profile side.
  */
 
-import { notionProjects } from '../../../portfolio/notion/reader.ts';
 import type { PortfolioProject } from '../../../portfolio/data/schema.ts';
+import { notionProjects } from '../../../portfolio/notion/reader.ts';
 import manifest from './manifest.json';
 
 export type GithubProfileWorkRole = 'hero' | 'grid';

@@ -6,7 +6,11 @@ import { InvitationsView } from '../admin/invites/invitations.tsx';
 import { createInvitation, listInvitations } from '../admin/invites/load.ts';
 import { getCurrentSession } from '../admin/public.ts';
 import { ErrorSummary, TextField } from '../editorial/forms';
-import { eyebrowMonoSm, vStackGap3Plain, vStackGap4 } from '../editorial/primitives/type/shared-styles.ts';
+import {
+	eyebrowMonoSm,
+	vStackGap3Plain,
+	vStackGap4,
+} from '../editorial/primitives/type/shared-styles.ts';
 
 /**
  * `/admin/invitations` — invitation management.

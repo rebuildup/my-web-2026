@@ -1,8 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
-import { acceptInvitation, probeInvitation } from '../admin/invites/accept.ts';
 import { AcceptInvitationView } from '../admin/invites/accept-view.tsx';
+import { acceptInvitation, probeInvitation } from '../admin/invites/accept.ts';
 
 /**
  * `/admin/invitations/accept?token=...` — invitation landing page.

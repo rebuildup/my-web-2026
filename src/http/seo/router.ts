@@ -1,8 +1,8 @@
 import { Hono } from 'hono';
 import { createAuditLogger } from '../../logging/logger.ts';
 import type { PortfolioEnv, PortfolioLoader } from '../../portfolio/data/contract.ts';
-import { createD1PortfolioLoader } from '../../portfolio/load.ts';
 import type { PortfolioProjectIndexEntry } from '../../portfolio/data/schema.ts';
+import { createD1PortfolioLoader } from '../../portfolio/load.ts';
 import { ROBOTS_PATH, SITEMAP_PATH, renderRobotsTxt, renderSitemapXml } from './sitemap.ts';
 
 /**

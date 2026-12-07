@@ -19,7 +19,47 @@ import { existsSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { CLAIM_NEGATIONS, CLAIM_PATTERNS, CLAIM_QUALIFIERS, EXPECTED_FIXTURE_FILES, EXPECTED_SCOPE_FIXTURE_FILES, FIXTURE_FAIL_DIR, FIXTURE_PASS_DIR, FIXTURE_REFERENCE_DATE, REVIEW_RECORD_STATES, REVIEW_STATES, RULES, SCOPE_DECISIONS, SCOPE_DISPOSITIONS, SCOPE_FIXTURE_ROOT, WCAG_22_A_AA_UNIVERSE, WCAG_22_CRITERIA, WCAG_22_OBSOLETE_CRITERIA, auditCriterionUniverse, auditFixtures, auditMatrix, auditScopeDecisions, auditScopeDispositions, auditScopeFixtures, citesCanonicalMatrix, collectClaimSurfaceFiles, collectEvidence, compareCriterionSets, compareCriterionUniverse, compareFixtureExpectations, compareScopeDecisions, daysBetween, findClaims, isIsoDate, loadScopeDecisions, looksLikeTableCoverageReason, parseOptions, parseScopeDecisionTable, renderGateSummary, validateShape } from './review-matrix.mjs';
+import {
+	CLAIM_NEGATIONS,
+	CLAIM_PATTERNS,
+	CLAIM_QUALIFIERS,
+	EXPECTED_FIXTURE_FILES,
+	EXPECTED_SCOPE_FIXTURE_FILES,
+	FIXTURE_FAIL_DIR,
+	FIXTURE_PASS_DIR,
+	FIXTURE_REFERENCE_DATE,
+	REVIEW_RECORD_STATES,
+	REVIEW_STATES,
+	RULES,
+	SCOPE_DECISIONS,
+	SCOPE_DISPOSITIONS,
+	SCOPE_FIXTURE_ROOT,
+	WCAG_22_A_AA_UNIVERSE,
+	WCAG_22_CRITERIA,
+	WCAG_22_OBSOLETE_CRITERIA,
+	auditCriterionUniverse,
+	auditFixtures,
+	auditMatrix,
+	auditScopeDecisions,
+	auditScopeDispositions,
+	auditScopeFixtures,
+	citesCanonicalMatrix,
+	collectClaimSurfaceFiles,
+	collectEvidence,
+	compareCriterionSets,
+	compareCriterionUniverse,
+	compareFixtureExpectations,
+	compareScopeDecisions,
+	daysBetween,
+	findClaims,
+	isIsoDate,
+	loadScopeDecisions,
+	looksLikeTableCoverageReason,
+	parseOptions,
+	parseScopeDecisionTable,
+	renderGateSummary,
+	validateShape,
+} from './review-matrix.mjs';
 
 const REPO_ROOT = resolve(fileURLToPath(import.meta.url), '../../../');
 const TODAY = '2026-10-23';

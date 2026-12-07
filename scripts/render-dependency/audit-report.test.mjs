@@ -39,7 +39,9 @@ const gateWithMismatchedException = parseGateDeclaration(
 const blockingFindings = parseAdvisoryPayload(fixture('blocking.json'));
 const multiPackageFindings = parseAdvisoryPayload(fixture('multi-package.json'));
 const auditGate = parseGateDeclaration(
-	JSON.parse(readFileSync(join(HERE, '../../', 'quality', 'security', 'advisory-gate.json'), 'utf8')),
+	JSON.parse(
+		readFileSync(join(HERE, '../../', 'quality', 'security', 'advisory-gate.json'), 'utf8'),
+	),
 );
 
 const blockingResult = evaluateAdvisories({

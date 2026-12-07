@@ -1,5 +1,5 @@
 {
-	"$comment": "Issue #837 baseline: internal-identifier findings present when the gate was introduced, awaiting owner triage. NOT approvals — a baselined finding is pending review, and a new finding outside this list fails the gate. Regenerate with --update-baseline in the same PR that changes the copy.",
+	"$comment": "Issue #837 baseline: internal-id findings present when the gate was introduced, awaiting owner triage. NOT approvals — a baselined finding is pending review, and a new finding outside this list fails the gate. Regenerate with --update-baseline in the same PR that changes the copy.",
 	"version": 1,
 	"findings": [
 		{
@@ -170,21 +170,6 @@
 		{
 			"file": "src/privacy/data-lifecycle.ts",
 			"rule": "repo-path",
-			"match": "src/home/now/CurrentProjects.tsx"
-		},
-		{
-			"file": "src/privacy/data-lifecycle.ts",
-			"rule": "repo-path",
-			"match": "src/home/now/useChangedProjects.test.ts"
-		},
-		{
-			"file": "src/privacy/data-lifecycle.ts",
-			"rule": "repo-path",
-			"match": "src/home/now/useChangedProjects.ts"
-		},
-		{
-			"file": "src/privacy/data-lifecycle.ts",
-			"rule": "repo-path",
 			"match": "src/home/guide/trail.test.ts"
 		},
 		{
@@ -201,6 +186,21 @@
 			"file": "src/privacy/data-lifecycle.ts",
 			"rule": "repo-path",
 			"match": "src/home/guide/VisitTrailRecorder.tsx"
+		},
+		{
+			"file": "src/privacy/data-lifecycle.ts",
+			"rule": "repo-path",
+			"match": "src/home/now/CurrentProjects.tsx"
+		},
+		{
+			"file": "src/privacy/data-lifecycle.ts",
+			"rule": "repo-path",
+			"match": "src/home/now/useChangedProjects.test.ts"
+		},
+		{
+			"file": "src/privacy/data-lifecycle.ts",
+			"rule": "repo-path",
+			"match": "src/home/now/useChangedProjects.ts"
 		},
 		{
 			"file": "src/privacy/data-lifecycle.ts",
@@ -465,7 +465,7 @@
 		{
 			"file": "src/tools/manifest.json",
 			"rule": "repo-path",
-			"match": "quality/tool-artifact-inventory.json."
+			"match": "quality/artifact-inventory.json."
 		},
 		{
 			"file": "src/tools/manifest.json",

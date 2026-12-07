@@ -8,8 +8,8 @@ import {
 	getPublishedPublicDataLifecycle,
 	toPublicDataLifecycleEntry,
 } from '../../privacy/data-lifecycle.ts';
-import { PrivacyNotice } from './notice.tsx';
 import type { PrivacyNoticeData } from './load.ts';
+import { PrivacyNotice } from './notice.tsx';
 
 /**
  * The notice that reaches a visitor (Issue #496).

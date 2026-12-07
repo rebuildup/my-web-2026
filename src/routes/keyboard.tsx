@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { PublicNav } from '../editorial/menu';
-import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
+import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
 import { composeSocialCard } from '../editorial/share';
 import { KEYBOARD_SOURCES, loadKeyboardPage } from '../keyboard';
 import { KeyboardPage } from '../keyboard/components/KeyboardPage.tsx';

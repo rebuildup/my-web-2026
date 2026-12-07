@@ -9,6 +9,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { MIN_TARGET_PX } from '../check-a11y/size.mjs';
 import {
 	GUTTER,
 	HARNESS_DIST,
@@ -37,7 +38,6 @@ import {
 	screenshotBudgetVerdict,
 	spacingClaimHolds,
 } from './size.mjs';
-import { MIN_TARGET_PX } from '../check-a11y/size.mjs';
 
 /** One measured target, as the browser would report it. */
 function target(overrides = {}) {

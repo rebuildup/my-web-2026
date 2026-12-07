@@ -384,7 +384,7 @@
 				"sitemap": false,
 				"dynamic": null,
 				"files": [
-					"src/routes/profiles.tsx"
+					"src/routes/stack.tsx"
 				],
 				"urls": [
 					"/stack"
@@ -696,7 +696,7 @@
 				"url": "http://json-schema.org/draft-07/schema#",
 				"host": "json-schema.org",
 				"kind": "external",
-				"identifier": true,
+				"id": true,
 				"files": [
 					"src/tools/manifest.schema.json"
 				]
@@ -705,7 +705,7 @@
 				"url": "http://scripts.sil.org/OFL",
 				"host": "scripts.sil.org",
 				"kind": "external",
-				"identifier": true,
+				"id": true,
 				"files": [
 					"public/fonts/noto-sans-jp-LICENSE.txt",
 					"public/fonts/zen-kaku-gothic-new-LICENSE.txt",
@@ -716,7 +716,7 @@
 				"url": "http://www.apache.org/licenses",
 				"host": "www.apache.org",
 				"kind": "external",
-				"identifier": true,
+				"id": true,
 				"files": [
 					"public/share/procon2026/index.html"
 				]
@@ -725,7 +725,7 @@
 				"url": "http://www.apache.org/licenses/LICENSE-2.0",
 				"host": "www.apache.org",
 				"kind": "external",
-				"identifier": true,
+				"id": true,
 				"files": [
 					"public/share/procon2026/index.html"
 				]
@@ -734,7 +734,7 @@
 				"url": "http://www.sitemaps.org/schemas/sitemap/0.9",
 				"host": "www.sitemaps.org",
 				"kind": "external",
-				"identifier": true,
+				"id": true,
 				"files": [
 					"src/http/seo/README.md",
 					"src/http/seo/sitemap.ts"
@@ -744,29 +744,18 @@
 				"url": "http://www.w3.org/1999/xhtml",
 				"host": "www.w3.org",
 				"kind": "external",
-				"identifier": true,
+				"id": true,
 				"files": [
 					"src/http/seo/README.md",
 					"src/http/seo/sitemap.ts"
 				]
 			},
 			{
-				"url": "http://www.w3.org/1999/xlink",
-				"host": "www.w3.org",
-				"kind": "external",
-				"identifier": true,
-				"files": [
-					"external/prototype/public/vite.svg"
-				]
-			},
-			{
 				"url": "http://www.w3.org/2000/svg",
 				"host": "www.w3.org",
 				"kind": "external",
-				"identifier": true,
+				"id": true,
 				"files": [
-					"external/prototype/public/vite.svg",
-					"external/readmark/public/favicon.svg",
 					"public/favicon.svg",
 					"public/github-profile/skills/aftereffects.svg",
 					"public/github-profile/skills/androidstudio-dark.svg",
@@ -850,15 +839,15 @@
 					"public/github-profile/stack/light-mobile.svg",
 					"src/editorial/primitives/media/Symbol.tsx",
 					"src/home/chrome/mark.tsx",
-					"src/http/github-profile/surfaces/activity.ts",
 					"src/http/github-profile/data/bands.ts",
+					"src/http/github-profile/data/status.ts",
 					"src/http/github-profile/render/card.ts",
+					"src/http/github-profile/route.ts",
+					"src/http/github-profile/surfaces/activity.ts",
 					"src/http/github-profile/surfaces/current.ts",
 					"src/http/github-profile/surfaces/now.ts",
 					"src/http/github-profile/surfaces/presence.ts",
-					"src/http/github-profile/profile.ts",
 					"src/http/github-profile/works/stack.ts",
-					"src/http/github-profile/data/status.ts",
 					"src/http/github-readme-stats/router.ts",
 					"src/tools/manifest.json",
 					"src/vendor/github-readme-stats-fast/cards/streak-card.ts",
@@ -870,36 +859,36 @@
 				"url": "https://*.analytics.google.com",
 				"host": "*.analytics.google.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
-					"src/http/content-security-policy.ts"
+					"src/http/policy/contentSecurity.ts"
 				]
 			},
 			{
 				"url": "https://*.google-analytics.com",
 				"host": "*.google-analytics.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
-					"src/http/content-security-policy.ts"
+					"src/http/policy/contentSecurity.ts"
 				]
 			},
 			{
 				"url": "https://*.googletagmanager.com",
 				"host": "*.googletagmanager.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
-					"src/http/content-security-policy.ts"
+					"src/http/policy/contentSecurity.ts"
 				]
 			},
 			{
 				"url": "https://361do.booth.pm",
 				"host": "361do.booth.pm",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
-					"src/personal/engagement/Engagement.preview.ts",
+					"src/personal/engagement/Page.preview.ts",
 					"src/portfolio/data/seed.ts"
 				]
 			},
@@ -907,7 +896,7 @@
 				"url": "https://361do.booth.pm/items/6403113",
 				"host": "361do.booth.pm",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -916,7 +905,7 @@
 				"url": "https://361do.booth.pm/items/6472931",
 				"host": "361do.booth.pm",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -925,7 +914,7 @@
 				"url": "https://361do.booth.pm/items/6520211",
 				"host": "361do.booth.pm",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -934,7 +923,7 @@
 				"url": "https://361do.booth.pm/items/6759404",
 				"host": "361do.booth.pm",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -943,7 +932,7 @@
 				"url": "https://361do.booth.pm/items/6872180",
 				"host": "361do.booth.pm",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -952,7 +941,7 @@
 				"url": "https://361do.booth.pm/items/6932001",
 				"host": "361do.booth.pm",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -961,7 +950,7 @@
 				"url": "https://361do.booth.pm/items/6939869",
 				"host": "361do.booth.pm",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -970,7 +959,7 @@
 				"url": "https://361do.booth.pm/items/7758823",
 				"host": "361do.booth.pm",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -979,7 +968,7 @@
 				"url": "https://361do.booth.pm/items/7935112",
 				"host": "361do.booth.pm",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -988,7 +977,7 @@
 				"url": "https://api.github.com/graphql",
 				"host": "api.github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/common/utils.ts"
 				]
@@ -997,7 +986,7 @@
 				"url": "https://api.github.com/repos/rebuildup/my-web-2026",
 				"host": "api.github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/external-api/sources/github.ts"
 				]
@@ -1006,7 +995,7 @@
 				"url": "https://api.github.com/search/commits?q=author",
 				"host": "api.github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/fetchers/stats.ts"
 				]
@@ -1015,7 +1004,7 @@
 				"url": "https://atcoder.jp",
 				"host": "atcoder.jp",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -1024,27 +1013,27 @@
 				"url": "https://atcoder.jp/users/rebuildup",
 				"host": "atcoder.jp",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/about/profile/links.ts",
-					"src/personal/handle-map/HandleMap.preview.ts"
+					"src/personal/handle-map/Page.preview.ts"
 				]
 			},
 			{
 				"url": "https://bsky.app/profile/361do.bsky.social",
 				"host": "bsky.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/about/profile/links.ts",
-					"src/personal/handle-map/HandleMap.preview.ts"
+					"src/personal/handle-map/Page.preview.ts"
 				]
 			},
 			{
 				"url": "https://cdn.jsdelivr.net",
 				"host": "cdn.jsdelivr.net",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/tools/manifest.json"
 				]
@@ -1053,7 +1042,7 @@
 				"url": "https://cdn.jsdelivr.net/npm/p5@",
 				"host": "cdn.jsdelivr.net",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/tools/manifest.json"
 				]
@@ -1062,7 +1051,7 @@
 				"url": "https://cdn.jsdelivr.net/npm/p5@2.3/translations/ja/translation.json",
 				"host": "cdn.jsdelivr.net",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/tools/manifest.json"
 				]
@@ -1071,7 +1060,7 @@
 				"url": "https://ch.tetr.io/u/samuido",
 				"host": "ch.tetr.io",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/about/profile/links.ts"
 				]
@@ -1080,7 +1069,7 @@
 				"url": "https://design.google/library/expressive-material-design-google-research",
 				"host": "design.google",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"public/share/procon2026/index.html"
 				]
@@ -1089,7 +1078,7 @@
 				"url": "https://developers.google.com/fonts/docs/material_symbols",
 				"host": "developers.google.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"public/share/procon2026/index.html"
 				]
@@ -1098,7 +1087,7 @@
 				"url": "https://developers.google.com/search/docs/appearance/structured-data/search-gallery",
 				"host": "developers.google.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/editorial/structured-data/validate.ts"
 				]
@@ -1107,7 +1096,7 @@
 				"url": "https://discord.gg/qmCGSBmc28",
 				"host": "discord.gg",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/about/profile/links.ts"
 				]
@@ -1116,7 +1105,7 @@
 				"url": "https://example.com",
 				"host": "example.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/fixtures/markdown/hostile.md"
 				]
@@ -1125,7 +1114,7 @@
 				"url": "https://example.com/frame",
 				"host": "example.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/fixtures/markdown/hostile.md"
 				]
@@ -1134,7 +1123,7 @@
 				"url": "https://example.com/image.svg",
 				"host": "example.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/tools/manifest.json"
 				]
@@ -1143,7 +1132,7 @@
 				"url": "https://example.com/safe",
 				"host": "example.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/fixtures/markdown/hostile.md"
 				]
@@ -1152,28 +1141,17 @@
 				"url": "https://fonts.googleapis.com",
 				"host": "fonts.googleapis.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
-					"external/prototype/index.html",
 					"src/tools/manifest.json"
-				]
-			},
-			{
-				"url": "https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@100..900&family=Shippori+Antique+B1&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic&display=swap",
-				"host": "fonts.googleapis.com",
-				"kind": "external",
-				"identifier": false,
-				"files": [
-					"external/prototype/index.html"
 				]
 			},
 			{
 				"url": "https://fonts.gstatic.com",
 				"host": "fonts.gstatic.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
-					"external/prototype/index.html",
 					"src/tools/manifest.json"
 				]
 			},
@@ -1181,7 +1159,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=algolia",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1190,7 +1168,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=ambient_gradient",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1199,7 +1177,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=apprentice",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1208,7 +1186,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=aura",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1217,7 +1195,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=aura_dark",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1226,7 +1204,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=ayu-mirage",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1235,7 +1213,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=bear",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1244,7 +1222,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=blue-green",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1253,7 +1231,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=blue_navy",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1262,7 +1240,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=blueberry",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1271,7 +1249,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=buefy",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1280,7 +1258,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=calm",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1289,7 +1267,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=calm_pink",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1298,7 +1276,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=catppuccin_latte",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1307,7 +1285,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=catppuccin_mocha",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1316,7 +1294,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=chartreuse-dark",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1325,7 +1303,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=city_lights",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1334,7 +1312,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=cobalt",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1343,7 +1321,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=cobalt2",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1352,7 +1330,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=codeSTACKr",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1361,7 +1339,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=darcula",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1370,7 +1348,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=dark",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1379,7 +1357,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=date_night",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1388,7 +1366,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=default",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1397,7 +1375,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=default_repocard",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1406,7 +1384,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=discord_old_blurple",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1415,7 +1393,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=dracula",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1424,7 +1402,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=flag-india",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1433,7 +1411,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=github_dark",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1442,7 +1420,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=github_dark_dimmed",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1451,7 +1429,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=gotham",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1460,7 +1438,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=graywhite",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1469,7 +1447,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=great-gatsby",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1478,7 +1456,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=gruvbox",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1487,7 +1465,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=gruvbox_light",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1496,7 +1474,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=highcontrast",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1505,7 +1483,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=holi",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1514,7 +1492,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=jolly",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1523,7 +1501,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=kacho_ga",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1532,7 +1510,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=macos_dark",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1541,7 +1519,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=macos_light",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1550,7 +1528,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=maroongold",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1559,7 +1537,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=material-palenight",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1568,7 +1546,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=merko",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1577,7 +1555,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=midnight-purple",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1586,7 +1564,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=moltack",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1595,7 +1573,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=monokai",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1604,7 +1582,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=neon",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1613,7 +1591,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=nightowl",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1622,7 +1600,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=noctis_minimus",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1631,7 +1609,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=nord",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1640,7 +1618,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=ocean_dark",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1649,7 +1627,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=omni",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1658,7 +1636,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=one_dark_pro",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1667,7 +1645,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=onedark",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1676,7 +1654,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=outrun",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1685,7 +1663,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=panda",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1694,7 +1672,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=prussian",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1703,7 +1681,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=radical",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1712,7 +1690,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=react",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1721,7 +1699,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=rose",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1730,7 +1708,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=rose_pine",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1739,7 +1717,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=shades-of-purple",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1748,7 +1726,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=shadow_blue",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1757,7 +1735,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=shadow_green",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1766,7 +1744,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=shadow_red",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1775,7 +1753,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=slateorange",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1784,7 +1762,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=solarized-dark",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1793,7 +1771,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=solarized-light",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1802,7 +1780,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=swift",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1811,7 +1789,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=synthwave",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1820,7 +1798,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=tokyonight",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1829,7 +1807,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=transparent",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1838,7 +1816,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=vision-friendly-dark",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1847,7 +1825,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=vue",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1856,7 +1834,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=vue-dark",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1865,7 +1843,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/pin/?username=pranesh-2005&repo=github-readme-stats-fast&theme=yeblu",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1874,7 +1852,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=algolia",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1883,7 +1861,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=ambient_gradient",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1892,7 +1870,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=apprentice",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1901,7 +1879,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=aura",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1910,7 +1888,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=aura_dark",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1919,7 +1897,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=ayu-mirage",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1928,7 +1906,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=bear",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1937,7 +1915,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=blue-green",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1946,7 +1924,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=blue_navy",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1955,7 +1933,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=blueberry",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1964,7 +1942,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=buefy",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1973,7 +1951,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=calm",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1982,7 +1960,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=calm_pink",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -1991,7 +1969,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=catppuccin_latte",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2000,7 +1978,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=catppuccin_mocha",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2009,7 +1987,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=chartreuse-dark",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2018,7 +1996,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=city_lights",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2027,7 +2005,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=cobalt",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2036,7 +2014,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=cobalt2",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2045,7 +2023,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=codeSTACKr",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2054,7 +2032,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=darcula",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2063,7 +2041,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=dark",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2072,7 +2050,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=date_night",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2081,7 +2059,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=default_streakcard",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2090,7 +2068,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=discord_old_blurple",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2099,7 +2077,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=dracula",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2108,7 +2086,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=flag-india",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2117,7 +2095,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=github_dark",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2126,7 +2104,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=github_dark_dimmed",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2135,7 +2113,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=gotham",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2144,7 +2122,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=graywhite",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2153,7 +2131,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=great-gatsby",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2162,7 +2140,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=gruvbox",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2171,7 +2149,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=gruvbox_light",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2180,7 +2158,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=highcontrast",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2189,7 +2167,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=holi",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2198,7 +2176,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=jolly",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2207,7 +2185,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=kacho_ga",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2216,7 +2194,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=macos_dark",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2225,7 +2203,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=macos_light",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2234,7 +2212,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=maroongold",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2243,7 +2221,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=material-palenight",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2252,7 +2230,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=merko",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2261,7 +2239,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=midnight-purple",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2270,7 +2248,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=moltack",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2279,7 +2257,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=monokai",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2288,7 +2266,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=neon",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2297,7 +2275,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=nightowl",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2306,7 +2284,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=noctis_minimus",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2315,7 +2293,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=nord",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2324,7 +2302,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=ocean_dark",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2333,7 +2311,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=omni",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2342,7 +2320,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=one_dark_pro",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2351,7 +2329,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=onedark",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2360,7 +2338,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=outrun",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2369,7 +2347,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=panda",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2378,7 +2356,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=prussian",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2387,7 +2365,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=radical",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2396,7 +2374,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=react",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2405,7 +2383,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=rose",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2414,7 +2392,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=rose_pine",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2423,7 +2401,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=shades-of-purple",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2432,7 +2410,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=shadow_blue",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2441,7 +2419,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=shadow_green",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2450,7 +2428,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=shadow_red",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2459,7 +2437,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=slateorange",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2468,7 +2446,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=solarized-dark",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2477,7 +2455,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=solarized-light",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2486,7 +2464,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=swift",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2495,7 +2473,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=synthwave",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2504,7 +2482,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=tokyonight",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2513,7 +2491,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=transparent",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2522,7 +2500,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=vision-friendly-dark",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2531,7 +2509,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=vue",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2540,7 +2518,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=vue-dark",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2549,7 +2527,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api/streak?username=pranesh-2005&theme=yeblu",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2558,7 +2536,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=algolia",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2567,7 +2545,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=ambient_gradient",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2576,7 +2554,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=apprentice",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2585,7 +2563,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=aura",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2594,7 +2572,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=aura_dark",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2603,7 +2581,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=ayu-mirage",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2612,7 +2590,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=bear",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2621,7 +2599,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=blue-green",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2630,7 +2608,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=blue_navy",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2639,7 +2617,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=blueberry",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2648,7 +2626,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=buefy",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2657,7 +2635,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=calm",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2666,7 +2644,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=calm_pink",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2675,7 +2653,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=catppuccin_latte",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2684,7 +2662,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=catppuccin_mocha",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2693,7 +2671,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=chartreuse-dark",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2702,7 +2680,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=city_lights",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2711,7 +2689,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=cobalt",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2720,7 +2698,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=cobalt2",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2729,7 +2707,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=codeSTACKr",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2738,7 +2716,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=darcula",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2747,7 +2725,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=dark",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2756,7 +2734,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=date_night",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2765,7 +2743,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=default",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2774,7 +2752,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=default_repocard",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2783,7 +2761,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=discord_old_blurple",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2792,7 +2770,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=dracula",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2801,7 +2779,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=flag-india",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2810,7 +2788,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=github_dark",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2819,7 +2797,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=github_dark_dimmed",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2828,7 +2806,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=gotham",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2837,7 +2815,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=graywhite",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2846,7 +2824,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=great-gatsby",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2855,7 +2833,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=gruvbox",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2864,7 +2842,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=gruvbox_light",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2873,7 +2851,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=highcontrast",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2882,7 +2860,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=holi",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2891,7 +2869,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=jolly",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2900,7 +2878,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=kacho_ga",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2909,7 +2887,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=macos_dark",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2918,7 +2896,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=macos_light",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2927,7 +2905,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=maroongold",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2936,7 +2914,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=material-palenight",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2945,7 +2923,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=merko",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2954,7 +2932,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=midnight-purple",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2963,7 +2941,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=moltack",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2972,7 +2950,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=monokai",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2981,7 +2959,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=neon",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2990,7 +2968,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=nightowl",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -2999,7 +2977,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=noctis_minimus",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -3008,7 +2986,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=nord",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -3017,7 +2995,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=ocean_dark",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -3026,7 +3004,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=omni",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -3035,7 +3013,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=one_dark_pro",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -3044,7 +3022,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=onedark",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -3053,7 +3031,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=outrun",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -3062,7 +3040,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=panda",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -3071,7 +3049,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=prussian",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -3080,7 +3058,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=radical",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -3089,7 +3067,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=react",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -3098,7 +3076,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=rose",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -3107,7 +3085,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=rose_pine",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -3116,7 +3094,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=shades-of-purple",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -3125,7 +3103,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=shadow_blue",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -3134,7 +3112,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=shadow_green",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -3143,7 +3121,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=shadow_red",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -3152,7 +3130,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=slateorange",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -3161,7 +3139,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=solarized-dark",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -3170,7 +3148,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=solarized-light",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -3179,7 +3157,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=swift",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -3188,7 +3166,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=synthwave",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -3197,7 +3175,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=tokyonight",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -3206,7 +3184,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=transparent",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -3215,7 +3193,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=vision-friendly-dark",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -3224,7 +3202,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=vue",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -3233,7 +3211,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=vue-dark",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -3242,7 +3220,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&show_icons=true&hide=contribs,prs&theme=yeblu",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -3251,7 +3229,7 @@
 				"url": "https://github-readme-stats-fast.vercel.app/api?username=pranesh-2005&theme=dark&show_icons=true",
 				"host": "github-readme-stats-fast.vercel.app",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/themes/README.md"
 				]
@@ -3260,9 +3238,9 @@
 				"url": "https://github.com",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
-					"src/home/feed/live/stream/state.ts",
+					"src/home/feed/live/state.ts",
 					"src/keyboard/components/KeyboardPage.tsx"
 				]
 			},
@@ -3270,7 +3248,7 @@
 				"url": "https://github.com/Pranesh-2005/github-readme-stats-fast",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/PROVENANCE.md"
 				]
@@ -3279,7 +3257,7 @@
 				"url": "https://github.com/Pranesh-2005/github-readme-stats-fast.git",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/PROVENANCE.md"
 				]
@@ -3288,7 +3266,7 @@
 				"url": "https://github.com/devswha/ovis",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3297,7 +3275,7 @@
 				"url": "https://github.com/googlefonts/zen-kakugothic",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"public/fonts/zen-kaku-gothic-new-LICENSE.txt"
 				]
@@ -3306,7 +3284,7 @@
 				"url": "https://github.com/herdrdev/herdr",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3315,7 +3293,7 @@
 				"url": "https://github.com/ido-bata",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3324,7 +3302,7 @@
 				"url": "https://github.com/ido-bata/ae-a8n",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3333,7 +3311,7 @@
 				"url": "https://github.com/ido-bata/ae-a8n/blob/main/README.md",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3342,7 +3320,7 @@
 				"url": "https://github.com/ido-bata/ae-a8n/blob/main/docs/quickstart.md",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3351,7 +3329,7 @@
 				"url": "https://github.com/ido-bata/ae-a8n/blob/main/docs/sessions.md",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3360,7 +3338,7 @@
 				"url": "https://github.com/ido-bata/ae-a8n/blob/main/docs/verification.md",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3369,7 +3347,7 @@
 				"url": "https://github.com/ido-bata/ae-a8n/blob/main/examples/render-compare.ts",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3378,7 +3356,7 @@
 				"url": "https://github.com/ido-bata/ae-devtools",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3387,7 +3365,7 @@
 				"url": "https://github.com/ido-bata/ae-devtools/blob/main/README.md",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3396,7 +3374,7 @@
 				"url": "https://github.com/ido-bata/ae-devtools/blob/main/docs/vision.md",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3405,7 +3383,7 @@
 				"url": "https://github.com/ido-bata/ae-devtools/blob/main/packages/ae-devtools-cli/README.md",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3414,7 +3392,7 @@
 				"url": "https://github.com/ido-bata/ae-test",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3423,7 +3401,7 @@
 				"url": "https://github.com/ido-bata/ae-test/blob/main/README.md",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3432,7 +3410,7 @@
 				"url": "https://github.com/ido-bata/ae-test/blob/main/docs/api.md",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3441,7 +3419,7 @@
 				"url": "https://github.com/ido-bata/ae-test/blob/main/docs/dependency-on-ae-a8n.md",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3450,7 +3428,7 @@
 				"url": "https://github.com/ido-bata/ae-test/blob/main/docs/verification.md",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3459,7 +3437,7 @@
 				"url": "https://github.com/ido-bata/ae-test/blob/main/examples/consumer/README.md",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3468,7 +3446,7 @@
 				"url": "https://github.com/ido-bata/ido-bata-server-bot",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3477,7 +3455,7 @@
 				"url": "https://github.com/ido-bata/ido-bata-server-bot/blob/main/README.md",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3486,7 +3464,7 @@
 				"url": "https://github.com/ido-bata/ido-bata-server-bot/blob/main/src/features/reaction-roles/config.ts",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3495,7 +3473,7 @@
 				"url": "https://github.com/ido-bata/ido-bata-server-bot/blob/main/src/features/timekeeper/config.ts",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3504,7 +3482,7 @@
 				"url": "https://github.com/ido-bata/ido-bata.github.io",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3513,7 +3491,7 @@
 				"url": "https://github.com/ido-bata/ido-bata.github.io/blob/main/README.md",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3522,7 +3500,7 @@
 				"url": "https://github.com/ido-bata/ido-bata.github.io/blob/main/docs/architecture.md",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3531,7 +3509,7 @@
 				"url": "https://github.com/ido-bata/ido-bata.github.io/blob/main/docs/development.md",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3540,7 +3518,7 @@
 				"url": "https://github.com/ido-bata/ty-plus",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3549,7 +3527,7 @@
 				"url": "https://github.com/ido-bata/ty-plus/blob/main/README.ja.md",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3558,7 +3536,7 @@
 				"url": "https://github.com/ido-bata/ty-plus/blob/main/README.md",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3567,7 +3545,7 @@
 				"url": "https://github.com/ido-bata/ty-plus/blob/main/docs/user-guide/index.md",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3576,7 +3554,7 @@
 				"url": "https://github.com/ido-bata/ty-plus/blob/main/docs/user-guide/installation/index.md",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3585,7 +3563,7 @@
 				"url": "https://github.com/ido-bata/ty-plus/issues/10",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3594,7 +3572,7 @@
 				"url": "https://github.com/ido-bata/ty-plus/releases",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3603,7 +3581,7 @@
 				"url": "https://github.com/ido-bata/ty-plus/releases/latest",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3612,7 +3590,7 @@
 				"url": "https://github.com/pingdotgg/t3code",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3621,20 +3599,20 @@
 				"url": "https://github.com/rebuildup",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/about/profile/data.ts",
 					"src/about/profile/links.ts",
 					"src/contact/channels.json",
 					"src/home/guide/ledger.ts",
-					"src/personal/handle-map/HandleMap.preview.ts"
+					"src/personal/handle-map/Page.preview.ts"
 				]
 			},
 			{
 				"url": "https://github.com/rebuildup/Ae_FoldLayers",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3643,7 +3621,7 @@
 				"url": "https://github.com/rebuildup/Ae_MultiSlicer",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3652,7 +3630,7 @@
 				"url": "https://github.com/rebuildup/Ae_RGBDelay",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3661,7 +3639,7 @@
 				"url": "https://github.com/rebuildup/Ae_sep_color",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3670,7 +3648,7 @@
 				"url": "https://github.com/rebuildup/CodeType_p5",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3679,7 +3657,7 @@
 				"url": "https://github.com/rebuildup/FlashBeat",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/home/feed/github-activity.json",
 					"src/portfolio/notion/snapshot.json"
@@ -3689,7 +3667,7 @@
 				"url": "https://github.com/rebuildup/FlashBeat/blob/main/README.md",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3698,7 +3676,7 @@
 				"url": "https://github.com/rebuildup/FlashBeat/blob/main/README.md#%E3%83%AA%E3%83%9D%E3%82%B8%E3%83%88%E3%83%AA%E6%A7%8B%E6%88%90",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3707,7 +3685,7 @@
 				"url": "https://github.com/rebuildup/FlashBeat/blob/main/docs/architecture/game-runtime.md",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3716,7 +3694,7 @@
 				"url": "https://github.com/rebuildup/FlashBeat/blob/main/docs/operations/README.md",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3725,7 +3703,7 @@
 				"url": "https://github.com/rebuildup/LiteGlow",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3734,7 +3712,7 @@
 				"url": "https://github.com/rebuildup/Looker",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3743,7 +3721,7 @@
 				"url": "https://github.com/rebuildup/Looker/blob/master/README.md",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3752,7 +3730,7 @@
 				"url": "https://github.com/rebuildup/Looker/blob/master/README.md#%E3%81%A7%E3%81%8D%E3%82%8B%E3%81%93%E3%81%A8",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3761,7 +3739,7 @@
 				"url": "https://github.com/rebuildup/Looker/blob/master/README.md#%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3770,7 +3748,7 @@
 				"url": "https://github.com/rebuildup/M5_Clock",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3779,7 +3757,7 @@
 				"url": "https://github.com/rebuildup/ProtoType",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/home/feed/github-activity.json",
 					"src/portfolio/notion/snapshot.json"
@@ -3789,7 +3767,7 @@
 				"url": "https://github.com/rebuildup/ProtoType.git",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/tools/manifest.json"
 				]
@@ -3798,7 +3776,7 @@
 				"url": "https://github.com/rebuildup/ac-test",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3807,7 +3785,7 @@
 				"url": "https://github.com/rebuildup/ac-test/blob/master/README.md",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3816,7 +3794,7 @@
 				"url": "https://github.com/rebuildup/ac-test/blob/master/README.md#%E9%85%8D%E7%BD%AE",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -3825,7 +3803,7 @@
 				"url": "https://github.com/rebuildup/atcoder-kit",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/home/feed/github-activity.json"
 				]
@@ -3834,10 +3812,10 @@
 				"url": "https://github.com/rebuildup/design-skills",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/home/feed/github-activity.json",
-					"src/personal/engagement/Engagement.preview.ts",
+					"src/personal/engagement/Page.preview.ts",
 					"src/portfolio/data/seed.ts"
 				]
 			},
@@ -3845,7 +3823,7 @@
 				"url": "https://github.com/rebuildup/dotfiles",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/home/feed/github-activity.json",
 					"src/projects/DotfilesIntroductionPage.tsx",
@@ -3856,7 +3834,7 @@
 				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/projects/dotfiles.json"
 				]
@@ -3865,7 +3843,7 @@
 				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#agent-configuration",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/projects/dotfiles.json"
 				]
@@ -3874,7 +3852,7 @@
 				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#agent-launcher-agent",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/projects/dotfiles.json"
 				]
@@ -3883,7 +3861,7 @@
 				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#decisions-and-research",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/projects/dotfiles.json"
 				]
@@ -3892,7 +3870,7 @@
 				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#layout",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/projects/dotfiles.json"
 				]
@@ -3901,7 +3879,7 @@
 				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/README.md#principles",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/projects/dotfiles.json"
 				]
@@ -3910,7 +3888,7 @@
 				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0001.md",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/projects/dotfiles.json"
 				]
@@ -3919,7 +3897,7 @@
 				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0002.md",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/projects/dotfiles.json"
 				]
@@ -3928,7 +3906,7 @@
 				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0003.md",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/projects/dotfiles.json"
 				]
@@ -3937,7 +3915,7 @@
 				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0004.md",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/projects/dotfiles.json"
 				]
@@ -3946,7 +3924,7 @@
 				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0005.md",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/projects/dotfiles.json"
 				]
@@ -3955,7 +3933,7 @@
 				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0006.md",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/projects/dotfiles.json"
 				]
@@ -3964,7 +3942,7 @@
 				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0007.md",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/projects/dotfiles.json"
 				]
@@ -3973,7 +3951,7 @@
 				"url": "https://github.com/rebuildup/dotfiles/blob/237af590cca2afe48ccd47ff3f81538d2297899c/docs/adr/ADR-0008.md",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/projects/dotfiles.json"
 				]
@@ -3982,7 +3960,7 @@
 				"url": "https://github.com/rebuildup/example-repo",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/home/chrome/composer.stories.tsx"
 				]
@@ -3991,7 +3969,7 @@
 				"url": "https://github.com/rebuildup/herdr-plugins",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -4000,7 +3978,7 @@
 				"url": "https://github.com/rebuildup/herdr-plugins/blob/main/README.md",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -4009,7 +3987,7 @@
 				"url": "https://github.com/rebuildup/herdr-plugins/tree/main/plugins/inbox",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -4018,7 +3996,7 @@
 				"url": "https://github.com/rebuildup/herdr-t3",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -4027,7 +4005,7 @@
 				"url": "https://github.com/rebuildup/herdr-t3/blob/main/README.md",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -4036,7 +4014,7 @@
 				"url": "https://github.com/rebuildup/key-map-kanata",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/home/feed/github-activity.json"
 				]
@@ -4045,7 +4023,7 @@
 				"url": "https://github.com/rebuildup/kosen-fes-2025",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -4054,7 +4032,7 @@
 				"url": "https://github.com/rebuildup/kosen-fes-2025/blob/main/README.txt",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -4063,7 +4041,7 @@
 				"url": "https://github.com/rebuildup/my-web-2025",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -4072,19 +4050,19 @@
 				"url": "https://github.com/rebuildup/my-web-2026",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/about/profile/career.ts",
 					"src/about/profile/skills.ts",
 					"src/activity/fixtures.ts",
 					"src/contact/channels.json",
-					"src/home/feed/github-activity.json",
 					"src/home/chrome/composer.stories.tsx",
 					"src/home/chrome/footer.tsx",
-					"src/personal/engagement/Engagement.preview.ts",
-					"src/personal/manifesto/Manifesto.preview.ts",
-					"src/portfolio/notion/snapshot.json",
+					"src/home/feed/github-activity.json",
+					"src/personal/engagement/Page.preview.ts",
+					"src/personal/manifesto/Page.preview.ts",
 					"src/portfolio/data/seed.ts",
+					"src/portfolio/notion/snapshot.json",
 					"src/routes/profiles/StackPage.tsx"
 				]
 			},
@@ -4092,7 +4070,7 @@
 				"url": "https://github.com/rebuildup/my-web-2026/blob/main",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/routes/profiles/stack.ts"
 				]
@@ -4101,7 +4079,7 @@
 				"url": "https://github.com/rebuildup/my-web-2026/blob/main/README.md",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -4110,7 +4088,7 @@
 				"url": "https://github.com/rebuildup/my-web-2026/blob/main/docs/architecture.md",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -4119,7 +4097,7 @@
 				"url": "https://github.com/rebuildup/my-web-2026/blob/main/docs/security.md",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/http/security-txt/README.md",
 					"src/http/security-txt/policy.json"
@@ -4129,16 +4107,16 @@
 				"url": "https://github.com/rebuildup/my-web-2026/blob/main/src/editorial/colors.md",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
-					"src/routes/design-system/DesignSystemPage.tsx"
+					"src/routes/design-system/Page.tsx"
 				]
 			},
 			{
 				"url": "https://github.com/rebuildup/my-web-2026/issues",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/home/status/incidents.ts",
 					"src/home/status/tiles.stories.tsx"
@@ -4148,7 +4126,7 @@
 				"url": "https://github.com/rebuildup/my-web-2026/releases",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -4157,7 +4135,7 @@
 				"url": "https://github.com/rebuildup/my-web-2026/tree/main",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/routes/profiles/stack.ts"
 				]
@@ -4166,7 +4144,7 @@
 				"url": "https://github.com/rebuildup/my-web-2026/tree/main/docs/adr",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -4175,7 +4153,7 @@
 				"url": "https://github.com/rebuildup/pc-setup",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/home/feed/github-activity.json",
 					"src/projects/DotfilesIntroductionPage.tsx",
@@ -4186,7 +4164,7 @@
 				"url": "https://github.com/rebuildup/procon-2026",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/home/feed/github-activity.json"
 				]
@@ -4195,10 +4173,10 @@
 				"url": "https://github.com/rebuildup/project-init",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/home/feed/github-activity.json",
-					"src/personal/engagement/Engagement.preview.ts",
+					"src/personal/engagement/Page.preview.ts",
 					"src/portfolio/data/seed.ts"
 				]
 			},
@@ -4206,7 +4184,7 @@
 				"url": "https://github.com/rebuildup/react-compiler-marker-cli",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -4215,7 +4193,7 @@
 				"url": "https://github.com/rebuildup/react-compiler-marker-cli/blob/main/README.md",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -4224,7 +4202,7 @@
 				"url": "https://github.com/rebuildup/react-compiler-marker-cli/blob/main/README.md#installation",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -4233,7 +4211,7 @@
 				"url": "https://github.com/rebuildup/readmark",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/home/feed/github-activity.json"
 				]
@@ -4242,7 +4220,7 @@
 				"url": "https://github.com/rebuildup/readmark.git",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/tools/manifest.json"
 				]
@@ -4251,7 +4229,7 @@
 				"url": "https://github.com/rebuildup/rebuildup",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/home/feed/github-activity.json"
 				]
@@ -4260,7 +4238,7 @@
 				"url": "https://github.com/rebuildup/tool-ae-expression",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/home/feed/github-activity.json"
 				]
@@ -4269,7 +4247,7 @@
 				"url": "https://github.com/rebuildup/tool-ae-expression.git",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/tools/manifest.json"
 				]
@@ -4278,7 +4256,7 @@
 				"url": "https://github.com/rebuildup/tool-business-mail-block",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/home/feed/github-activity.json"
 				]
@@ -4287,7 +4265,7 @@
 				"url": "https://github.com/rebuildup/tool-business-mail-block.git",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/tools/manifest.json"
 				]
@@ -4296,7 +4274,7 @@
 				"url": "https://github.com/rebuildup/tool-code-type-p5",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/home/feed/github-activity.json"
 				]
@@ -4305,7 +4283,7 @@
 				"url": "https://github.com/rebuildup/tool-code-type-p5.git",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/tools/manifest.json"
 				]
@@ -4314,7 +4292,7 @@
 				"url": "https://github.com/rebuildup/tool-color-palette",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/home/feed/github-activity.json"
 				]
@@ -4323,7 +4301,7 @@
 				"url": "https://github.com/rebuildup/tool-color-palette.git",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/tools/manifest.json"
 				]
@@ -4332,7 +4310,7 @@
 				"url": "https://github.com/rebuildup/tool-fillgen",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/home/feed/github-activity.json"
 				]
@@ -4341,7 +4319,7 @@
 				"url": "https://github.com/rebuildup/tool-fillgen.git",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/tools/manifest.json"
 				]
@@ -4350,7 +4328,7 @@
 				"url": "https://github.com/rebuildup/tool-history-quiz",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/home/feed/github-activity.json"
 				]
@@ -4359,7 +4337,7 @@
 				"url": "https://github.com/rebuildup/tool-history-quiz.git",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/tools/manifest.json"
 				]
@@ -4368,7 +4346,7 @@
 				"url": "https://github.com/rebuildup/tool-mic-level",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/home/feed/github-activity.json"
 				]
@@ -4377,7 +4355,7 @@
 				"url": "https://github.com/rebuildup/tool-mic-level.git",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/tools/manifest.json"
 				]
@@ -4386,7 +4364,7 @@
 				"url": "https://github.com/rebuildup/tool-pi-game",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/home/feed/github-activity.json"
 				]
@@ -4395,7 +4373,7 @@
 				"url": "https://github.com/rebuildup/tool-pi-game.git",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/tools/manifest.json"
 				]
@@ -4404,7 +4382,7 @@
 				"url": "https://github.com/rebuildup/tool-pomodoro",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/home/feed/github-activity.json"
 				]
@@ -4413,7 +4391,7 @@
 				"url": "https://github.com/rebuildup/tool-pomodoro.git",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/tools/manifest.json"
 				]
@@ -4422,7 +4400,7 @@
 				"url": "https://github.com/rebuildup/tool-qr-generator",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/home/feed/github-activity.json"
 				]
@@ -4431,7 +4409,7 @@
 				"url": "https://github.com/rebuildup/tool-qr-generator.git",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/tools/manifest.json"
 				]
@@ -4440,7 +4418,7 @@
 				"url": "https://github.com/rebuildup/tool-sequential-png-preview",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/home/feed/github-activity.json"
 				]
@@ -4449,7 +4427,7 @@
 				"url": "https://github.com/rebuildup/tool-sequential-png-preview.git",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/tools/manifest.json"
 				]
@@ -4458,7 +4436,7 @@
 				"url": "https://github.com/rebuildup/tool-svg2tsx",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/home/feed/github-activity.json"
 				]
@@ -4467,7 +4445,7 @@
 				"url": "https://github.com/rebuildup/tool-svg2tsx.git",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/tools/manifest.json"
 				]
@@ -4476,7 +4454,7 @@
 				"url": "https://github.com/rebuildup/tool-text-counter",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/home/feed/github-activity.json"
 				]
@@ -4485,7 +4463,7 @@
 				"url": "https://github.com/rebuildup/tool-text-counter.git",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/tools/manifest.json"
 				]
@@ -4494,7 +4472,7 @@
 				"url": "https://github.com/rebuildup/ube-kosen-map",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/home/feed/github-activity.json",
 					"src/portfolio/notion/snapshot.json"
@@ -4504,7 +4482,7 @@
 				"url": "https://github.com/rebuildup/ube-kosen-map/blob/main/README.md",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -4513,7 +4491,7 @@
 				"url": "https://github.com/rebuildup/ube-kosen-map/blob/main/docs/data-provenance.md",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -4522,7 +4500,7 @@
 				"url": "https://github.com/rebuildup/ube-kosen-map/blob/main/docs/evidence/campus3d-demo.gif",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -4531,7 +4509,7 @@
 				"url": "https://github.com/rebuildup/ube-kosen-map/blob/main/docs/evidence/readme/readme-01-campus.png",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -4540,7 +4518,7 @@
 				"url": "https://github.com/rebuildup/ube-kosen-map/blob/main/docs/evidence/readme/readme-03-floor.png",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -4549,7 +4527,7 @@
 				"url": "https://github.com/rebuildup/writing-skills",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/home/feed/github-activity.json"
 				]
@@ -4558,7 +4536,7 @@
 				"url": "https://github.com/tastile/tastile-android",
 				"host": "github.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/activity/fixtures.ts"
 				]
@@ -4567,7 +4545,7 @@
 				"url": "https://gitty-code.com/user/rebuildup",
 				"host": "gitty-code.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/about/profile/links.ts"
 				]
@@ -4576,7 +4554,7 @@
 				"url": "https://host.invalid",
 				"host": "host.invalid",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/tools/embed/policy.ts"
 				]
@@ -4585,7 +4563,7 @@
 				"url": "https://ido-bata.github.io",
 				"host": "ido-bata.github.io",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -4594,7 +4572,7 @@
 				"url": "https://note.com/alert_toad4443",
 				"host": "note.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/about/profile/links.ts"
 				]
@@ -4603,7 +4581,7 @@
 				"url": "https://osu.ppy.sh/users/36986836",
 				"host": "osu.ppy.sh",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/about/profile/links.ts"
 				]
@@ -4612,7 +4590,7 @@
 				"url": "https://panda-css.com",
 				"host": "panda-css.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -4621,7 +4599,7 @@
 				"url": "https://pomodoro.yusuke-kim.com",
 				"host": "pomodoro.yusuke-kim.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -4630,7 +4608,7 @@
 				"url": "https://prototype.yusuke-kim.com",
 				"host": "prototype.yusuke-kim.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -4639,17 +4617,17 @@
 				"url": "https://qiita.com/samuido",
 				"host": "qiita.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/about/profile/links.ts",
-					"src/personal/handle-map/HandleMap.preview.ts"
+					"src/personal/handle-map/Page.preview.ts"
 				]
 			},
 			{
 				"url": "https://raw.githubusercontent.com",
 				"host": "raw.githubusercontent.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/keyboard/load.ts"
 				]
@@ -4658,7 +4636,7 @@
 				"url": "https://raw.githubusercontent.com/rebuildup/key-map-kanata/0c02df504029d84bdaa145a70b2ac9719f5e9956/mac/kanata-us.kbd",
 				"host": "raw.githubusercontent.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/keyboard/sources/manifest.json"
 				]
@@ -4667,7 +4645,7 @@
 				"url": "https://raw.githubusercontent.com/rebuildup/key-map-kanata/b1ed567b824fdc595a1bd13f1aac0f71ec3a4554/win/kay-map.kbd",
 				"host": "raw.githubusercontent.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/keyboard/sources/manifest.json"
 				]
@@ -4676,7 +4654,7 @@
 				"url": "https://raw.githubusercontent.com/rebuildup/pc-setup/2b0da431f92d2b32965fed22549d42fd9a7adef5/platforms/macos/kanata/install-kanata.sh",
 				"host": "raw.githubusercontent.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/keyboard/sources/manifest.json"
 				]
@@ -4685,7 +4663,7 @@
 				"url": "https://raw.githubusercontent.com/rebuildup/pc-setup/2b0da431f92d2b32965fed22549d42fd9a7adef5/platforms/macos/keyboard/onishi.json",
 				"host": "raw.githubusercontent.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/keyboard/sources/manifest.json"
 				]
@@ -4694,20 +4672,20 @@
 				"url": "https://rebuildup.dev",
 				"host": "rebuildup.dev",
 				"kind": "origin",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/contact/channels.json",
 					"src/editorial/menu/route-labels.ts",
 					"src/editorial/share/contract.json",
 					"src/editorial/structured-data/contract.json",
-					"src/http/github-profile/works/manifest/catalog.ts",
+					"src/http/github-profile/works/catalog.ts",
 					"src/http/github-readme-stats/svg-store.ts",
-					"src/http/outbound/client/fetch.ts",
+					"src/http/outbound/fetch.ts",
 					"src/http/policy/security-headers.json",
 					"src/http/security-txt/document.ts",
 					"src/http/seo/README.md",
 					"src/http/seo/sitemap.ts",
-					"src/personal/flat-vs-depth/FlatVsDepth.preview.ts",
+					"src/personal/flat-vs-depth/Page.preview.ts",
 					"src/portfolio/components/Markdown.tsx",
 					"src/portfolio/markdown/notion.ts",
 					"src/portfolio/notion/snapshot.json",
@@ -4719,7 +4697,7 @@
 				"url": "https://rebuildup.dev/about",
 				"host": "rebuildup.dev",
 				"kind": "origin",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/routes/about.tsx"
 				]
@@ -4728,7 +4706,7 @@
 				"url": "https://rebuildup.dev/activity",
 				"host": "rebuildup.dev",
 				"kind": "origin",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/routes/activity.tsx"
 				]
@@ -4737,7 +4715,7 @@
 				"url": "https://rebuildup.dev/commission",
 				"host": "rebuildup.dev",
 				"kind": "origin",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/routes/commission.tsx"
 				]
@@ -4746,7 +4724,7 @@
 				"url": "https://rebuildup.dev/contact",
 				"host": "rebuildup.dev",
 				"kind": "origin",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/routes/contact.tsx"
 				]
@@ -4755,7 +4733,7 @@
 				"url": "https://rebuildup.dev/design-system",
 				"host": "rebuildup.dev",
 				"kind": "origin",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/routes/design-system.tsx"
 				]
@@ -4764,7 +4742,7 @@
 				"url": "https://rebuildup.dev/keyboard",
 				"host": "rebuildup.dev",
 				"kind": "origin",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/routes/keyboard.tsx"
 				]
@@ -4773,7 +4751,7 @@
 				"url": "https://rebuildup.dev/links",
 				"host": "rebuildup.dev",
 				"kind": "origin",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/routes/links.tsx"
 				]
@@ -4782,7 +4760,7 @@
 				"url": "https://rebuildup.dev/now",
 				"host": "rebuildup.dev",
 				"kind": "origin",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/routes/now.tsx"
 				]
@@ -4791,11 +4769,11 @@
 				"url": "https://rebuildup.dev/portfolio",
 				"host": "rebuildup.dev",
 				"kind": "origin",
-				"identifier": false,
+				"id": false,
 				"files": [
-					"src/personal/engagement/Engagement.preview.ts",
-					"src/personal/flat-vs-depth/FlatVsDepth.preview.ts",
-					"src/personal/manifesto/Manifesto.preview.ts",
+					"src/personal/engagement/Page.preview.ts",
+					"src/personal/flat-vs-depth/Page.preview.ts",
+					"src/personal/manifesto/Page.preview.ts",
 					"src/portfolio/notion/snapshot.json",
 					"src/routes/portfolio/$slug.tsx",
 					"src/routes/portfolio/index.tsx"
@@ -4805,7 +4783,7 @@
 				"url": "https://rebuildup.dev/portfolio/tastile",
 				"host": "rebuildup.dev",
 				"kind": "origin",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/http/seo/README.md"
 				]
@@ -4814,7 +4792,7 @@
 				"url": "https://rebuildup.dev/projects/dotfiles",
 				"host": "rebuildup.dev",
 				"kind": "origin",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/routes/projects.dotfiles.tsx"
 				]
@@ -4823,7 +4801,7 @@
 				"url": "https://rebuildup.dev/schema/tools-manifest.v1.json",
 				"host": "rebuildup.dev",
 				"kind": "origin",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/tools/manifest.schema.json"
 				]
@@ -4832,7 +4810,7 @@
 				"url": "https://rebuildup.dev/sitemap.xml",
 				"host": "rebuildup.dev",
 				"kind": "origin",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/http/seo/README.md"
 				]
@@ -4841,16 +4819,16 @@
 				"url": "https://rebuildup.dev/stack",
 				"host": "rebuildup.dev",
 				"kind": "origin",
-				"identifier": false,
+				"id": false,
 				"files": [
-					"src/routes/profiles.tsx"
+					"src/routes/stack.tsx"
 				]
 			},
 			{
 				"url": "https://rebuildup.dev/tools",
 				"host": "rebuildup.dev",
 				"kind": "origin",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/routes/tools.$slug.tsx",
 					"src/routes/tools.index.tsx"
@@ -4860,7 +4838,7 @@
 				"url": "https://rebuildup.github.io",
 				"host": "rebuildup.github.io",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -4869,7 +4847,7 @@
 				"url": "https://redirect-guard.invalid",
 				"host": "redirect-guard.invalid",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/http/security/redirect.ts"
 				]
@@ -4878,18 +4856,18 @@
 				"url": "https://samuido.booth.pm",
 				"host": "samuido.booth.pm",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/about/profile/data.ts",
 					"src/about/profile/links.ts",
-					"src/personal/handle-map/HandleMap.preview.ts"
+					"src/personal/handle-map/Page.preview.ts"
 				]
 			},
 			{
 				"url": "https://schema.org",
 				"host": "schema.org",
 				"kind": "external",
-				"identifier": true,
+				"id": true,
 				"files": [
 					"src/editorial/menu/Breadcrumbs.tsx",
 					"src/editorial/structured-data/types.ts"
@@ -4899,7 +4877,7 @@
 				"url": "https://script.google.com",
 				"host": "script.google.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/tools/manifest.json"
 				]
@@ -4908,7 +4886,7 @@
 				"url": "https://tiny.one/readme-stats",
 				"host": "tiny.one",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/vendor/github-readme-stats-fast/common/utils.ts"
 				]
@@ -4917,7 +4895,7 @@
 				"url": "https://twitch.tv/example",
 				"host": "twitch.tv",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/home/presence/fixtures.ts"
 				]
@@ -4926,7 +4904,7 @@
 				"url": "https://twitter.com/361do_design/status/1905290284763857355",
 				"host": "twitter.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -4935,7 +4913,7 @@
 				"url": "https://twitter.com/361do_design/status/1905491397169611125",
 				"host": "twitter.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -4944,7 +4922,7 @@
 				"url": "https://twitter.com/361do_design/status/1974102198364876878",
 				"host": "twitter.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -4953,7 +4931,7 @@
 				"url": "https://twitter.com/361do_design/status/1984262322828067072",
 				"host": "twitter.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -4962,7 +4940,7 @@
 				"url": "https://twitter.com/361do_sleep/status/1845653703463989526",
 				"host": "twitter.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -4971,7 +4949,7 @@
 				"url": "https://twitter.com/361do_sleep/status/1935259157881569753",
 				"host": "twitter.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -4980,7 +4958,7 @@
 				"url": "https://twitter.com/complexivetunes/status/1842760522137297009",
 				"host": "twitter.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -4989,7 +4967,7 @@
 				"url": "https://twitter.com/snzkuo/status/1962833748761976865",
 				"host": "twitter.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -4998,9 +4976,8 @@
 				"url": "https://use.typekit.net",
 				"host": "use.typekit.net",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
-					"external/prototype/index.html",
 					"src/tools/manifest.json"
 				]
 			},
@@ -5008,7 +4985,7 @@
 				"url": "https://via.placeholder.com",
 				"host": "via.placeholder.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/tools/manifest.json"
 				]
@@ -5017,7 +4994,7 @@
 				"url": "https://via.placeholder.com/300?text=Image+Error",
 				"host": "via.placeholder.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/tools/manifest.json"
 				]
@@ -5026,7 +5003,7 @@
 				"url": "https://www.duolingo.com/profile/samuido",
 				"host": "www.duolingo.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/about/profile/links.ts"
 				]
@@ -5035,7 +5012,7 @@
 				"url": "https://www.facebook.com/KosenProcon",
 				"host": "www.facebook.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"public/share/procon2026/index.html"
 				]
@@ -5044,16 +5021,16 @@
 				"url": "https://www.googletagmanager.com",
 				"host": "www.googletagmanager.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
-					"src/http/content-security-policy.ts"
+					"src/http/policy/contentSecurity.ts"
 				]
 			},
 			{
 				"url": "https://www.googletagmanager.com/gtag/js?id=",
 				"host": "www.googletagmanager.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/editorial/measurement/GoogleAnalytics.tsx"
 				]
@@ -5062,17 +5039,17 @@
 				"url": "https://www.linkedin.com/in/yusuke-kimura-835055398",
 				"host": "www.linkedin.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/about/profile/links.ts",
-					"src/personal/handle-map/HandleMap.preview.ts"
+					"src/personal/handle-map/Page.preview.ts"
 				]
 			},
 			{
 				"url": "https://www.maff.go.jp/j/council/seisaku/kensho/attach/pdf/18siryo-13.pdf",
 				"host": "www.maff.go.jp",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"public/share/procon2026/index.html"
 				]
@@ -5081,7 +5058,7 @@
 				"url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000148322.html",
 				"host": "www.mhlw.go.jp",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"public/share/procon2026/index.html"
 				]
@@ -5090,7 +5067,7 @@
 				"url": "https://www.mlit.go.jp/hakusyo/mlit/r05/hakusho/r06/pdf/kokudo.pdf",
 				"host": "www.mlit.go.jp",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"public/share/procon2026/index.html"
 				]
@@ -5099,7 +5076,7 @@
 				"url": "https://www.naprock.jp/intprocon",
 				"host": "www.naprock.jp",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"public/share/procon2026/index.html"
 				]
@@ -5108,7 +5085,7 @@
 				"url": "https://www.nicovideo.jp/watch/sm44678796",
 				"host": "www.nicovideo.jp",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5117,7 +5094,7 @@
 				"url": "https://www.npmjs.com/package/@ido-bata/ae-a8n",
 				"host": "www.npmjs.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5126,7 +5103,7 @@
 				"url": "https://www.npmjs.com/package/@ido-bata/ae-devtools-cli",
 				"host": "www.npmjs.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5135,7 +5112,7 @@
 				"url": "https://www.npmjs.com/package/@ido-bata/ae-test",
 				"host": "www.npmjs.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5144,7 +5121,7 @@
 				"url": "https://www.procon.gr.jp",
 				"host": "www.procon.gr.jp",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"public/share/procon2026/index.html",
 					"src/portfolio/notion/snapshot.json"
@@ -5154,7 +5131,7 @@
 				"url": "https://www.reactbits.dev/components/dock",
 				"host": "www.reactbits.dev",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5163,7 +5140,7 @@
 				"url": "https://www.stat.go.jp/data/topics/pdf/topics138.pdf",
 				"host": "www.stat.go.jp",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"public/share/procon2026/index.html"
 				]
@@ -5172,7 +5149,7 @@
 				"url": "https://www.tiktok.com/@harutoiizawa/video/7421877342030597384",
 				"host": "www.tiktok.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5181,7 +5158,7 @@
 				"url": "https://www.w3.org/International",
 				"host": "www.w3.org",
 				"kind": "external",
-				"identifier": true,
+				"id": true,
 				"files": [
 					"src/portfolio/fixtures/markdown/technical-article.md"
 				]
@@ -5190,7 +5167,7 @@
 				"url": "https://www.wantedly.com/id/rebuildup",
 				"host": "www.wantedly.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/about/profile/links.ts"
 				]
@@ -5199,16 +5176,16 @@
 				"url": "https://www.youtube-nocookie.com/embed",
 				"host": "www.youtube-nocookie.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
-					"src/portfolio/media/assets/facade.ts"
+					"src/portfolio/media/facade.ts"
 				]
 			},
 			{
 				"url": "https://www.youtube.com",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/tools/manifest.json"
 				]
@@ -5217,7 +5194,7 @@
 				"url": "https://www.youtube.com/@%E8%9D%B6%E7%BE%BD%E3%83%98%E3%83%AC%E3%83%8A",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5226,17 +5203,17 @@
 				"url": "https://www.youtube.com/@361do_sleep",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/about/profile/links.ts",
-					"src/personal/handle-map/HandleMap.preview.ts"
+					"src/personal/handle-map/Page.preview.ts"
 				]
 			},
 			{
 				"url": "https://www.youtube.com/@darupoi_",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5245,7 +5222,7 @@
 				"url": "https://www.youtube.com/@hiyori_hiyoko",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5254,7 +5231,7 @@
 				"url": "https://www.youtube.com/@snzkuo",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5263,7 +5240,7 @@
 				"url": "https://www.youtube.com/@susuyo_soot",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5272,7 +5249,7 @@
 				"url": "https://www.youtube.com/embed/…",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/tools/manifest.json"
 				]
@@ -5281,7 +5258,7 @@
 				"url": "https://www.youtube.com/iframe_api",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/tools/manifest.json"
 				]
@@ -5290,7 +5267,7 @@
 				"url": "https://www.youtube.com/watch?v=-_PKhPMXMDY",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5299,7 +5276,7 @@
 				"url": "https://www.youtube.com/watch?v=6xtoFf0h8x4",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5308,7 +5285,7 @@
 				"url": "https://www.youtube.com/watch?v=73KhhTBE3Mk",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5317,7 +5294,7 @@
 				"url": "https://www.youtube.com/watch?v=7Qo75j_1X6Y",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5326,7 +5303,7 @@
 				"url": "https://www.youtube.com/watch?v=8erghVxQKgg",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5335,7 +5312,7 @@
 				"url": "https://www.youtube.com/watch?v=9pNjS_Ahfjc",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5344,7 +5321,7 @@
 				"url": "https://www.youtube.com/watch?v=A1r3QpnS3GA",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5353,7 +5330,7 @@
 				"url": "https://www.youtube.com/watch?v=B0qWZH3e5ik",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5362,7 +5339,7 @@
 				"url": "https://www.youtube.com/watch?v=BQEQMC1sL1M",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5371,7 +5348,7 @@
 				"url": "https://www.youtube.com/watch?v=EbtybmiN5pM",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5380,7 +5357,7 @@
 				"url": "https://www.youtube.com/watch?v=H-jr6SpAaE8",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5389,7 +5366,7 @@
 				"url": "https://www.youtube.com/watch?v=IcknittbbFw",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5398,7 +5375,7 @@
 				"url": "https://www.youtube.com/watch?v=Inr6kNzWMcA",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5407,7 +5384,7 @@
 				"url": "https://www.youtube.com/watch?v=KYRbEEMCam0",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5416,7 +5393,7 @@
 				"url": "https://www.youtube.com/watch?v=LNnxiVA9Idw",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5425,7 +5402,7 @@
 				"url": "https://www.youtube.com/watch?v=LW1KBCgvEPQ",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5434,7 +5411,7 @@
 				"url": "https://www.youtube.com/watch?v=MDcfP97NVpY",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5443,7 +5420,7 @@
 				"url": "https://www.youtube.com/watch?v=NjRVa41kHBs",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5452,7 +5429,7 @@
 				"url": "https://www.youtube.com/watch?v=O_VRIuKM9gw",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5461,7 +5438,7 @@
 				"url": "https://www.youtube.com/watch?v=R1nFXZB9lG8",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5470,7 +5447,7 @@
 				"url": "https://www.youtube.com/watch?v=RGKhatEchrI",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5479,7 +5456,7 @@
 				"url": "https://www.youtube.com/watch?v=Rdrylnr6Vdc",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5488,7 +5465,7 @@
 				"url": "https://www.youtube.com/watch?v=V15m8WLGVwg",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5497,7 +5474,7 @@
 				"url": "https://www.youtube.com/watch?v=X7XddKpTolw",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5506,7 +5483,7 @@
 				"url": "https://www.youtube.com/watch?v=ZJsJ2ss4IBw",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5515,7 +5492,7 @@
 				"url": "https://www.youtube.com/watch?v=Z_UAvUt4scU",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5524,7 +5501,7 @@
 				"url": "https://www.youtube.com/watch?v=aLBMEIOSxdE",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5533,7 +5510,7 @@
 				"url": "https://www.youtube.com/watch?v=aSjeoaoBKPc",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5542,7 +5519,7 @@
 				"url": "https://www.youtube.com/watch?v=ay5stCLI9v4",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5551,7 +5528,7 @@
 				"url": "https://www.youtube.com/watch?v=b2NTglk9tvI",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5560,7 +5537,7 @@
 				"url": "https://www.youtube.com/watch?v=bTUbyDqVzIs",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5569,7 +5546,7 @@
 				"url": "https://www.youtube.com/watch?v=c02NG9I1iO8",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5578,7 +5555,7 @@
 				"url": "https://www.youtube.com/watch?v=easT0DZDAs8",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5587,7 +5564,7 @@
 				"url": "https://www.youtube.com/watch?v=j-Ja7kV_S-I",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5596,7 +5573,7 @@
 				"url": "https://www.youtube.com/watch?v=llftGyEqH_4",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5605,7 +5582,7 @@
 				"url": "https://www.youtube.com/watch?v=o4yKnfV2YVs",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5614,7 +5591,7 @@
 				"url": "https://www.youtube.com/watch?v=oqfjwzVYDc8",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5623,7 +5600,7 @@
 				"url": "https://www.youtube.com/watch?v=qwlAC0qPMXI",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5632,7 +5609,7 @@
 				"url": "https://www.youtube.com/watch?v=rKprmWQP7l0",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5641,7 +5618,7 @@
 				"url": "https://www.youtube.com/watch?v=syScwjPw57U",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5650,7 +5627,7 @@
 				"url": "https://www.youtube.com/watch?v=szUAV_gMLQY",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5659,7 +5636,7 @@
 				"url": "https://www.youtube.com/watch?v=vcUXmDwI7PQ",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5668,7 +5645,7 @@
 				"url": "https://www.youtube.com/watch?v=wtw0tXAqRKE",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5677,7 +5654,7 @@
 				"url": "https://www.youtube.com/watch?v=yr2bwYk0wAk",
 				"host": "www.youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5686,7 +5663,7 @@
 				"url": "https://www2.ube-k.ac.jp/fes2025",
 				"host": "www2.ube-k.ac.jp",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5695,7 +5672,7 @@
 				"url": "https://x.com/361do",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5704,17 +5681,17 @@
 				"url": "https://x.com/361do_design",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/about/profile/links.ts",
-					"src/personal/handle-map/HandleMap.preview.ts"
+					"src/personal/handle-map/Page.preview.ts"
 				]
 			},
 			{
 				"url": "https://x.com/361do_design/status/1893620585491792320",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5723,7 +5700,7 @@
 				"url": "https://x.com/361do_design/status/1895423219542466819",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5732,7 +5709,7 @@
 				"url": "https://x.com/361do_design/status/1904339929557266477",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5741,7 +5718,7 @@
 				"url": "https://x.com/361do_design/status/1905491397169611125",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5750,7 +5727,7 @@
 				"url": "https://x.com/361do_design/status/1911047618324795838",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5759,7 +5736,7 @@
 				"url": "https://x.com/361do_design/status/1974102198364876878",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5768,7 +5745,7 @@
 				"url": "https://x.com/361do_design/status/1984262322828067072",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5777,7 +5754,7 @@
 				"url": "https://x.com/361do_design/status/2079195581831156023?s=20",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5786,17 +5763,17 @@
 				"url": "https://x.com/361do_sleep",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/about/profile/links.ts",
-					"src/personal/handle-map/HandleMap.preview.ts"
+					"src/personal/handle-map/Page.preview.ts"
 				]
 			},
 			{
 				"url": "https://x.com/361do_sleep/status/1790691816637157444",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5805,7 +5782,7 @@
 				"url": "https://x.com/361do_sleep/status/1815006753144381874",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5814,7 +5791,7 @@
 				"url": "https://x.com/361do_sleep/status/1832734742124609779",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5823,7 +5800,7 @@
 				"url": "https://x.com/361do_sleep/status/1837100915419140131",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5832,7 +5809,7 @@
 				"url": "https://x.com/361do_sleep/status/1838567775390044294",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5841,7 +5818,7 @@
 				"url": "https://x.com/361do_sleep/status/1840369939967840508",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5850,7 +5827,7 @@
 				"url": "https://x.com/361do_sleep/status/1844685698991067303",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5859,7 +5836,7 @@
 				"url": "https://x.com/361do_sleep/status/1845653703463989526",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5868,7 +5845,7 @@
 				"url": "https://x.com/361do_sleep/status/1850405797592973597",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5877,7 +5854,7 @@
 				"url": "https://x.com/361do_sleep/status/1852638050976751749",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5886,7 +5863,7 @@
 				"url": "https://x.com/361do_sleep/status/1873992217502900284",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5895,7 +5872,7 @@
 				"url": "https://x.com/361do_sleep/status/1877667236900479412",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5904,7 +5881,7 @@
 				"url": "https://x.com/361do_sleep/status/1878220390595453260",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5913,7 +5890,7 @@
 				"url": "https://x.com/361do_sleep/status/1882412041526477277",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5922,7 +5899,7 @@
 				"url": "https://x.com/361do_sleep/status/1901612081641910556",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5931,7 +5908,7 @@
 				"url": "https://x.com/361do_sleep/status/1918615732939575763",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5940,7 +5917,7 @@
 				"url": "https://x.com/361do_sleep/status/1923332601713918423",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5949,7 +5926,7 @@
 				"url": "https://x.com/361do_sleep/status/1924057386731655327",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5958,7 +5935,7 @@
 				"url": "https://x.com/361do_sleep/status/1955248758243070349",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5967,7 +5944,7 @@
 				"url": "https://x.com/361do_sleep/status/1995074984331645045/video/1",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5976,7 +5953,7 @@
 				"url": "https://x.com/361do_sleep/status/2000158683737768405?s=20",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5985,7 +5962,7 @@
 				"url": "https://x.com/361do_sleep/status/2017669205781581891?s=20",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -5994,7 +5971,7 @@
 				"url": "https://x.com/82_yagi",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6003,7 +5980,7 @@
 				"url": "https://x.com/Lookeong_Works",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6012,7 +5989,7 @@
 				"url": "https://x.com/PA_Ru6",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6021,7 +5998,7 @@
 				"url": "https://x.com/complexivetunes/status/1842760522137297009",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6030,7 +6007,7 @@
 				"url": "https://x.com/darupoi_",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6039,7 +6016,7 @@
 				"url": "https://x.com/markkuwu",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6048,7 +6025,7 @@
 				"url": "https://x.com/morpho_88",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6057,7 +6034,7 @@
 				"url": "https://x.com/piyopiyo2424V",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6066,18 +6043,18 @@
 				"url": "https://x.com/samuido",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/about/profile/data.ts",
 					"src/about/profile/links.ts",
-					"src/personal/handle-map/HandleMap.preview.ts"
+					"src/personal/handle-map/Page.preview.ts"
 				]
 			},
 			{
 				"url": "https://x.com/scalegif",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6086,7 +6063,7 @@
 				"url": "https://x.com/snzkuo",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6095,7 +6072,7 @@
 				"url": "https://x.com/susuyo_soot",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6104,7 +6081,7 @@
 				"url": "https://x.com/takeshi__310",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6113,7 +6090,7 @@
 				"url": "https://x.com/ube_k_cclub",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6122,7 +6099,7 @@
 				"url": "https://x.com/watasuke1024",
 				"host": "x.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6131,7 +6108,7 @@
 				"url": "https://youtu.be/-",
 				"host": "youtu.be",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6140,7 +6117,7 @@
 				"url": "https://youtu.be/-_uzbG410Cg",
 				"host": "youtu.be",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6149,7 +6126,7 @@
 				"url": "https://youtu.be/6vkz64v4IRc?si=xe-e1ajaHeYMn35l",
 				"host": "youtu.be",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6158,7 +6135,7 @@
 				"url": "https://youtu.be/6xtoFf0h8x4",
 				"host": "youtu.be",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6167,7 +6144,7 @@
 				"url": "https://youtu.be/73KhhTBE3Mk",
 				"host": "youtu.be",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6176,7 +6153,7 @@
 				"url": "https://youtu.be/9pNjS_Ahfjc",
 				"host": "youtu.be",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6185,7 +6162,7 @@
 				"url": "https://youtu.be/A1r3QpnS3GA",
 				"host": "youtu.be",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6194,7 +6171,7 @@
 				"url": "https://youtu.be/D0pItdcPWqE",
 				"host": "youtu.be",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6203,7 +6180,7 @@
 				"url": "https://youtu.be/H-jr6SpAaE8",
 				"host": "youtu.be",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6212,7 +6189,7 @@
 				"url": "https://youtu.be/IcknittbbFw",
 				"host": "youtu.be",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6221,7 +6198,7 @@
 				"url": "https://youtu.be/Inr6kNzWMcA",
 				"host": "youtu.be",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6230,7 +6207,7 @@
 				"url": "https://youtu.be/KYRbEEMCam0",
 				"host": "youtu.be",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6239,7 +6216,7 @@
 				"url": "https://youtu.be/NjRVa41kHBs?si=VJ80CavaJRG34UNk",
 				"host": "youtu.be",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6248,7 +6225,7 @@
 				"url": "https://youtu.be/R1nFXZB9lG8",
 				"host": "youtu.be",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6257,7 +6234,7 @@
 				"url": "https://youtu.be/RGKhatEchrI",
 				"host": "youtu.be",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6266,7 +6243,7 @@
 				"url": "https://youtu.be/Rdrylnr6Vdc",
 				"host": "youtu.be",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6275,7 +6252,7 @@
 				"url": "https://youtu.be/SewXH0Bbm-c",
 				"host": "youtu.be",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6284,7 +6261,7 @@
 				"url": "https://youtu.be/V15m8WLGVwg",
 				"host": "youtu.be",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6293,7 +6270,7 @@
 				"url": "https://youtu.be/X7XddKpTolw",
 				"host": "youtu.be",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6302,7 +6279,7 @@
 				"url": "https://youtu.be/ZJsJ2ss4IBw",
 				"host": "youtu.be",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6311,7 +6288,7 @@
 				"url": "https://youtu.be/aSjeoaoBKPc",
 				"host": "youtu.be",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6320,7 +6297,7 @@
 				"url": "https://youtu.be/ay5stCLI9v4",
 				"host": "youtu.be",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6329,7 +6306,7 @@
 				"url": "https://youtu.be/c02NG9I1iO8",
 				"host": "youtu.be",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6338,7 +6315,7 @@
 				"url": "https://youtu.be/j-Ja7kV_S-I?si=GrrAnm7DefKbFrWL",
 				"host": "youtu.be",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6347,7 +6324,7 @@
 				"url": "https://youtu.be/o4yKnfV2YVs",
 				"host": "youtu.be",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6356,7 +6333,7 @@
 				"url": "https://youtu.be/oqfjwzVYDc8",
 				"host": "youtu.be",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6365,7 +6342,7 @@
 				"url": "https://youtu.be/qwlAC0qPMXI",
 				"host": "youtu.be",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6374,7 +6351,7 @@
 				"url": "https://youtu.be/syScwjPw57U",
 				"host": "youtu.be",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6383,7 +6360,7 @@
 				"url": "https://youtu.be/szUAV_gMLQY",
 				"host": "youtu.be",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6392,7 +6369,7 @@
 				"url": "https://youtu.be/vcUXmDwI7PQ",
 				"host": "youtu.be",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6401,7 +6378,7 @@
 				"url": "https://youtu.be/yr2bwYk0wAk",
 				"host": "youtu.be",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6410,7 +6387,7 @@
 				"url": "https://youtube.com/shorts/o9GxF_FLSQA",
 				"host": "youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6419,7 +6396,7 @@
 				"url": "https://youtube.com/shorts/rq2WlOQa9zE",
 				"host": "youtube.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/portfolio/notion/snapshot.json"
 				]
@@ -6428,17 +6405,17 @@
 				"url": "https://yusuke-kim.com",
 				"host": "yusuke-kim.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/contact/channels.json",
-					"src/personal/handle-map/HandleMap.preview.ts"
+					"src/personal/handle-map/Page.preview.ts"
 				]
 			},
 			{
 				"url": "https://yusuke-kim.com/about",
 				"host": "yusuke-kim.com",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/about/profile/career.ts",
 					"src/about/profile/skills.ts"
@@ -6448,10 +6425,10 @@
 				"url": "https://zenn.dev/361do_sleep",
 				"host": "zenn.dev",
 				"kind": "external",
-				"identifier": false,
+				"id": false,
 				"files": [
 					"src/about/profile/links.ts",
-					"src/personal/handle-map/HandleMap.preview.ts"
+					"src/personal/handle-map/Page.preview.ts"
 				]
 			}
 		]
@@ -6459,11 +6436,11 @@
 	"approvedTransition": {
 		"addedPublicUrls": [],
 		"removedPublicUrls": [],
-		"addedExternalUrls": [
+		"addedExternalUrls": [],
+		"removedExternalUrls": [
 			"http://www.w3.org/1999/xlink",
 			"https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@100..900&family=Shippori+Antique+B1&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic&display=swap"
 		],
-		"removedExternalUrls": [],
 		"addedExternalHosts": [],
 		"removedExternalHosts": [],
 		"addedBoundaryPrefixes": [],
@@ -6471,14 +6448,14 @@
 		"classificationChanges": [],
 		"findings": [
 			{
-				"code": "W002 external-url-added",
+				"code": "W003 external-url-removed",
 				"severity": "warn",
-				"message": "External URL added: http://www.w3.org/1999/xlink"
+				"message": "External URL removed: http://www.w3.org/1999/xlink"
 			},
 			{
-				"code": "W002 external-url-added",
+				"code": "W003 external-url-removed",
 				"severity": "warn",
-				"message": "External URL added: https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@100..900&family=Shippori+Antique+B1&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic&display=swap"
+				"message": "External URL removed: https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@100..900&family=Shippori+Antique+B1&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Zen+Maru+Gothic&display=swap"
 			}
 		]
 	}

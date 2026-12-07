@@ -6,6 +6,21 @@ import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import {
+	PAGE_TEST_ID,
+	PATH_TEST_ID,
+	SCREENSHOT_BUDGET_BYTES,
+	SCREENSHOT_MAX_WIDTH,
+	SCREENSHOT_QUALITY_LADDER,
+	assertWebpOutputPath,
+	isLoopbackRequestUrl,
+	parseArgs,
+	promoteStagedCapture,
+	renderRollbackRehearsalHtml,
+	resolveStaticTarget,
+	screenshotBudgetVerdict,
+	stagedCapturePath,
+} from '../capture/design/rollback.mjs';
+import {
 	SIMULATION_SCENARIOS,
 	UNKNOWN_FAILURE_SCENARIO,
 	UNSATISFIABLE_RESTORE_SCENARIO,
@@ -34,21 +49,6 @@ import {
 	runRollbackSimulation,
 	validateRehearsal,
 } from './rehearsal.mjs';
-import {
-	PAGE_TEST_ID,
-	PATH_TEST_ID,
-	SCREENSHOT_BUDGET_BYTES,
-	SCREENSHOT_MAX_WIDTH,
-	SCREENSHOT_QUALITY_LADDER,
-	assertWebpOutputPath,
-	isLoopbackRequestUrl,
-	parseArgs,
-	promoteStagedCapture,
-	renderRollbackRehearsalHtml,
-	resolveStaticTarget,
-	screenshotBudgetVerdict,
-	stagedCapturePath,
-} from '../capture/design/rollback.mjs';
 
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../');
 

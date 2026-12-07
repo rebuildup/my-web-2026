@@ -3,7 +3,6 @@ import { css } from '../../../styled-system/css';
 import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
 import { Container } from '../../editorial/primitives/layout/Container.tsx';
 
-import { HandleMap } from './Page.tsx';
 import {
 	HANDLE_MAP_DOCUMENT,
 	HANDLE_MAP_ENTRIES,
@@ -11,6 +10,7 @@ import {
 	HANDLE_MAP_SECTIONS,
 	type HandleMapEntry,
 } from './Page.preview.ts';
+import { HandleMap } from './Page.tsx';
 
 /**
  * Preview of the name / handle legend (Issue #524).

@@ -12,8 +12,8 @@ import {
 	discoverScriptTests,
 	testFileArgv,
 } from '../lib/files/tests.mjs';
-import { evaluateTestWiring } from './wiring.mjs';
 import { main as runScriptTestsMain } from '../run/script-tests.mjs';
+import { evaluateTestWiring } from './wiring.mjs';
 
 /**
  * Fixture coverage for the test-wiring contract (Issue #566).

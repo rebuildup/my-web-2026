@@ -5,9 +5,9 @@ import {
 	toContractMedia,
 } from '../../../scripts/_notion/mapper.mjs';
 import fixture from '../../../scripts/fixtures/notion-portfolio/portfolio.json';
+import { SLUG_REGEX } from '../../../src/portfolio/data/schema.ts';
 import { NOTION_SNAPSHOT_SCHEMA, parseSnapshot } from '../../../src/portfolio/notion/contract.ts';
 import { publicProjects } from '../../../src/portfolio/notion/publish.ts';
-import { SLUG_REGEX } from '../../../src/portfolio/data/schema.ts';
 
 /**
  * Parity between the offline mapper and the runtime contract (Issue #765).

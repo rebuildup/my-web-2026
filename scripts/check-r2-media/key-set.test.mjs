@@ -257,7 +257,9 @@ describe('the CLI', () => {
 	});
 
 	it('prints no object key, whatever the verdict', () => {
-		const listing = JSON.parse(readFileSync(`${FIXTURE_DIR}/out-of-allowlist.json`, 'utf8')).listing;
+		const listing = JSON.parse(
+			readFileSync(`${FIXTURE_DIR}/out-of-allowlist.json`, 'utf8'),
+		).listing;
 		const keys = [...listing.matchAll(/"key": "([^"]+)"/g)].map((match) => match[1]);
 		assert.ok(keys.length > 0);
 		const run = runCli(['--fixture=quality/fixtures/r2-media-key-set/out-of-allowlist.json']);

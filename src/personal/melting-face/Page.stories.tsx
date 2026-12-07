@@ -2,7 +2,6 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { css } from '../../../styled-system/css';
 import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
 import { Container } from '../../editorial/primitives/layout/Container.tsx';
-import { MeltingFaceFallback, MeltingFaceMark, MeltingFaceMotif } from './Page.tsx';
 import {
 	MELTING_FACE_CHAIN,
 	MELTING_FACE_COPY,
@@ -12,6 +11,7 @@ import {
 	MELTING_FACE_LEGEND,
 	MELTING_FACE_SECTIONS,
 } from './Page.preview.ts';
+import { MeltingFaceFallback, MeltingFaceMark, MeltingFaceMotif } from './Page.tsx';
 
 /**
  * Preview of the "melting face" brand motif (Issue #522).

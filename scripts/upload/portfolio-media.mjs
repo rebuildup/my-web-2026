@@ -202,10 +202,7 @@ function contentTypeFromExt(filename) {
 }
 
 function main() {
-	const classificationPath = join(
-		root,
-		'docs/migration/portfolio-2025/classification.json',
-	);
+	const classificationPath = join(root, 'docs/migration/portfolio-2025/classification.json');
 	if (!existsSync(classificationPath)) {
 		console.error(`[media] classification file missing: ${classificationPath}`);
 		process.exit(1);

@@ -74,7 +74,7 @@ export { AXE_TAGS };
  * tolerated is recorded in the ledger, with a reason, and the file
  * declares `baseline` so that the declaration and the ledger cannot
  * drift apart. The run-time authority is `DECLARABLE_VERDICTS` in
- * `axe-storybook-verdict.ts`, which the fast gate checks against every
+ * `storybook-verdict.ts`, which the fast gate checks against every
  * entry of this list.
  */
 export type StoryVerdict = 'pass' | 'baseline';

@@ -121,8 +121,7 @@ export const MALFORMED_INPUT_PAYLOADS: readonly InjectionPayload[] = [
 	{
 		id: 'control-char',
 		value: `home-page${String.fromCharCode(0)}`,
-		intent:
-			'NUL is an ASCII control character, rejected by the access key/session validators',
+		intent: 'NUL is an ASCII control character, rejected by the access key/session validators',
 	},
 ];
 

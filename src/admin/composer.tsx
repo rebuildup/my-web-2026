@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { css } from '../../styled-system/css';
+import { SectionHeading } from '../editorial/primitives/blocks/SectionHeading.tsx';
 import { Badge } from '../editorial/primitives/controls/Badge.tsx';
 import { Container } from '../editorial/primitives/layout/Container.tsx';
-import { SectionHeading } from '../editorial/primitives/blocks/SectionHeading.tsx';
 import {
 	eyebrowMonoSm,
 	listStackGap3,

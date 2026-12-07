@@ -1,6 +1,6 @@
 import { css } from '../../../../styled-system/css';
-import { Stack } from '../../../editorial/primitives/layout/Flow.tsx';
 import { Panel } from '../../../editorial/primitives/feedback/Panel.tsx';
+import { Stack } from '../../../editorial/primitives/layout/Flow.tsx';
 import { eyebrowMonoXsReset } from '../../../editorial/primitives/type/shared-styles.ts';
 
 /**

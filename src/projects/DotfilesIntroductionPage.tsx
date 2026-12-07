@@ -1,23 +1,23 @@
 import { css } from '../../styled-system/css';
-import { Badge } from '../editorial/primitives/controls/Badge.tsx';
-import { Button } from '../editorial/primitives/controls/Button.tsx';
-import { Container } from '../editorial/primitives/layout/Container.tsx';
-import { Disclosure } from '../editorial/primitives/controls/Disclosure.tsx';
-import { Cluster, Stack, listResetClassName } from '../editorial/primitives/layout/Flow.tsx';
-import { Grid } from '../editorial/primitives/layout/Grid.tsx';
+import { ScrollRegion } from '../editorial/blocks/table.tsx';
 import { PageSection } from '../editorial/primitives/blocks/PageSection.tsx';
-import { Panel } from '../editorial/primitives/feedback/Panel.tsx';
 import { SectionHeading } from '../editorial/primitives/blocks/SectionHeading.tsx';
 import { SkipLink } from '../editorial/primitives/blocks/SkipLink.tsx';
+import { Badge } from '../editorial/primitives/controls/Badge.tsx';
+import { Button } from '../editorial/primitives/controls/Button.tsx';
+import { Disclosure } from '../editorial/primitives/controls/Disclosure.tsx';
+import { Panel } from '../editorial/primitives/feedback/Panel.tsx';
 import { StateMark } from '../editorial/primitives/feedback/StateMark.tsx';
 import { TextLink } from '../editorial/primitives/feedback/TextLink.tsx';
+import { Container } from '../editorial/primitives/layout/Container.tsx';
+import { Cluster, Stack, listResetClassName } from '../editorial/primitives/layout/Flow.tsx';
+import { Grid } from '../editorial/primitives/layout/Grid.tsx';
 import {
 	leadingDisplay,
 	noteMonoSm,
 	noteSansSm,
 	sizeDisplay,
 } from '../editorial/primitives/type/shared-styles.ts';
-import { ScrollRegion } from '../editorial/blocks/table.tsx';
 import { RichText } from './RichText.tsx';
 import type {
 	FreshnessState,

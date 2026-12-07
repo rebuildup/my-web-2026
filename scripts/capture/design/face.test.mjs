@@ -14,7 +14,15 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { MELTING_FACE_CHAIN, MELTING_FACE_COPY, MELTING_FACE_DOCUMENT, MELTING_FACE_EXPLANATIONS, MELTING_FACE_ICON, MELTING_FACE_SECTIONS, meltingFaceMotifBullets } from '../../../src/personal/melting-face/Page.preview.ts';
+import {
+	MELTING_FACE_CHAIN,
+	MELTING_FACE_COPY,
+	MELTING_FACE_DOCUMENT,
+	MELTING_FACE_EXPLANATIONS,
+	MELTING_FACE_ICON,
+	MELTING_FACE_SECTIONS,
+	meltingFaceMotifBullets,
+} from '../../../src/personal/melting-face/Page.preview.ts';
 import {
 	DEFAULT_ARTEFACT_PATH,
 	FALLBACK_ARTEFACT_PATH,

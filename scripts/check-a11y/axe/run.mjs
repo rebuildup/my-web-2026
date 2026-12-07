@@ -102,7 +102,12 @@ import {
 	storyKey,
 	verdictFor,
 } from '../../../browser/a11y/storybook-verdict.ts';
-import { REPO_ROOT, collectSourceFiles, stripComments, toRepoPath } from '../../lib/files/source-scan.mjs';
+import {
+	REPO_ROOT,
+	collectSourceFiles,
+	stripComments,
+	toRepoPath,
+} from '../../lib/files/source-scan.mjs';
 
 /** The Issue this gate enforces. */
 export const ISSUE = '#392';

@@ -61,12 +61,20 @@
 
 import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { executeSqlFile, queryRows } from '../d1/driver.mjs';
 import { putObject } from '../lib/runtime/r2.mjs';
-import { findRefRoot, parseArgs, portfolioMediaPrefixGuard, projectIdForSlug, selectInsertableProjects, sqlLiteral, normalizeTarget } from './legacy-media.mjs';
+import {
+	findRefRoot,
+	normalizeTarget,
+	parseArgs,
+	portfolioMediaPrefixGuard,
+	projectIdForSlug,
+	selectInsertableProjects,
+	sqlLiteral,
+} from './legacy-media.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../../');
@@ -409,10 +417,7 @@ async function main() {
 		return EXIT.INPUT;
 	}
 
-	const classificationPath = join(
-		root,
-		'docs/migration/portfolio-2025/classification.json',
-	);
+	const classificationPath = join(root, 'docs/migration/portfolio-2025/classification.json');
 	const overridesPath = join(root, 'docs/migration/portfolio-2025/role-overrides.json');
 	for (const path of [classificationPath, overridesPath]) {
 		if (!existsSync(path)) {

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { TYPE } from '../render/design.ts';
 import {
 	BAND_MOBILE_WIDTH,
 	BAND_WIDTH,
@@ -11,7 +12,6 @@ import {
 	renderTopLangsSvg,
 	renderVitalsSvg,
 } from './bands.ts';
-import { TYPE } from '../render/design.ts';
 import type { ProfileCardModel } from './model.ts';
 
 /**

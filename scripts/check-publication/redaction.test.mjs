@@ -6,16 +6,6 @@ import { dirname, join, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
-	CORPUS_RELATIVE_PATH,
-	PUBLISHED_CONTENT_EXCLUDE_PREFIXES,
-	PUBLISHED_CONTENT_NOT_SCANNED,
-	PUBLISHED_CONTENT_ROOTS,
-	REPORT_RELATIVE_PATH,
-	candidateBearingFiles,
-	digests,
-	rootDeclarationConflicts,
-} from './redaction.mjs';
-import {
 	DECISIONS,
 	EXIF_PERSONAL_KEYS,
 	PUBLICATION_AUTHORITY,
@@ -35,6 +25,16 @@ import {
 	reviewCorpus,
 	verdictOf,
 } from '../reports/content/personal-data.mjs';
+import {
+	CORPUS_RELATIVE_PATH,
+	PUBLISHED_CONTENT_EXCLUDE_PREFIXES,
+	PUBLISHED_CONTENT_NOT_SCANNED,
+	PUBLISHED_CONTENT_ROOTS,
+	REPORT_RELATIVE_PATH,
+	candidateBearingFiles,
+	digests,
+	rootDeclarationConflicts,
+} from './redaction.mjs';
 
 /**
  * Personal-data review contract tests (Issue #494).
@@ -122,7 +122,10 @@ const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 function gateTree({ publishedFiles = {}, corpus = corpusOf(CLEAN_RECORD, PRIVATE_RECORD) } = {}) {
 	const root = mkdtempSync(join(tmpdir(), 'publication-redaction-'));
 	mkdirSync(join(root, 'scripts'), { recursive: true });
-	for (const file of ['scripts/check-publication/redaction.mjs', 'scripts/reports/content/personal-data.mjs']) {
+	for (const file of [
+		'scripts/check-publication/redaction.mjs',
+		'scripts/reports/content/personal-data.mjs',
+	]) {
 		mkdirSync(dirname(join(root, file)), { recursive: true });
 		cpSync(join(repoRoot, file), join(root, file));
 	}
@@ -380,7 +383,9 @@ describe('gate findings', () => {
 	it('E001 — fails when a withheld record text reaches published content', () => {
 		const review = reviewOf(
 			corpusOf(PRIVATE_RECORD),
-			publishedFiles([['src/portfolio/data/seed.ts', `export const NOTE = '${PRIVATE_RECORD.text}';`]]),
+			publishedFiles([
+				['src/portfolio/data/seed.ts', `export const NOTE = '${PRIVATE_RECORD.text}';`],
+			]),
 		);
 		const finding = review.findings.find((entry) => entry.code === 'E001');
 		assert.ok(finding, 'expected E001');
@@ -816,7 +821,7 @@ describe('repository wiring', () => {
 		}
 		assert.deepEqual(PUBLISHED_CONTENT_EXCLUDE_PREFIXES, [
 			'public/share/',
-			'src/portfolio/notion/generated/',
+			'src/portfolio/notion/snapshot.json',
 		]);
 	});
 
@@ -829,7 +834,7 @@ describe('repository wiring', () => {
 			'src/routes/',
 			'src/admin/',
 			'src/i18n/',
-			'src/portfolio/notion/generated/',
+			'src/portfolio/notion/snapshot.json',
 		]) {
 			assert.ok(declared.includes(surface), `${surface} must be declared, not silently skipped`);
 		}

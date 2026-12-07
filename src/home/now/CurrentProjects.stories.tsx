@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { CurrentProjects } from './CurrentProjects.tsx';
-import { currentProjectsFor } from './loader/run.ts';
 import type {
 	CurrentProjectRecord,
 	ProjectFact,
 	ProjectFactSource,
 	ProjectWeightLevel,
 } from './data/types.ts';
+import { currentProjectsFor } from './loader/run.ts';
 
 /**
  * CurrentProjects stories (Issue #316).

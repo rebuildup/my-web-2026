@@ -1,6 +1,6 @@
 import { css } from '../../../../../styled-system/css';
-import { CJK_MODES, CjkLineBreakShowcase } from '../../../../editorial/type/break.tsx';
 import { vStackGap10 } from '../../../../editorial/primitives/type/shared-styles.ts';
+import { CJK_MODES, CjkLineBreakShowcase } from '../../../../editorial/type/break.tsx';
 
 /**
  * CJK line-break verification blocks — the `/design-system` mirror of

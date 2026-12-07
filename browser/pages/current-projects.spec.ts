@@ -1,13 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { activityProjectRecords, readGitHubActivitySnapshot } from '../../src/home/feed/live/state.ts';
+import {
+	activityProjectRecords,
+	readGitHubActivitySnapshot,
+} from '../../src/home/feed/live/state.ts';
+import { PROJECT_ROSTER } from '../../src/home/now/data/roster.ts';
+import { composeRecords, selectPublishedProjects } from '../../src/home/now/data/source.ts';
 import {
 	type GitFactsSnapshot,
 	gitSnapshotFacts,
 	handwrittenFacts,
 } from '../../src/home/now/providers.ts';
-import { PROJECT_ROSTER } from '../../src/home/now/data/roster.ts';
-import { composeRecords, selectPublishedProjects } from '../../src/home/now/data/source.ts';
 
 /**
  * The "現在地 / Where I am now" section on `/` (Issue #316).

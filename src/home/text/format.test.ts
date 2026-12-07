@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { HOME_FORMAT_DEFAULT_LOCALE, HOME_FORMAT_DEFAULT_TIME_ZONE, HOME_LOCALES } from './format.ts';
+import {
+	HOME_FORMAT_DEFAULT_LOCALE,
+	HOME_FORMAT_DEFAULT_TIME_ZONE,
+	HOME_LOCALES,
+} from './format.ts';
 import { createHomeFormat } from './format.ts';
 
 /**

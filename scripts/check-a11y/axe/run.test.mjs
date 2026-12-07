@@ -330,10 +330,15 @@ test('a registered story resolves to exactly one Storybook entry', () => {
 			},
 		},
 	};
-	const entry = resolveStoryEntry(index, 'src/editorial/primitives/controls/Badge.stories.tsx', 'Accent');
+	const entry = resolveStoryEntry(
+		index,
+		'src/editorial/primitives/controls/Badge.stories.tsx',
+		'Accent',
+	);
 	assert.equal(entry.id, 'editorial-badge--accent');
 	assert.throws(
-		() => resolveStoryEntry(index, 'src/editorial/primitives/controls/Badge.stories.tsx', 'Missing'),
+		() =>
+			resolveStoryEntry(index, 'src/editorial/primitives/controls/Badge.stories.tsx', 'Missing'),
 		/does not resolve to exactly one Storybook entry/,
 	);
 });

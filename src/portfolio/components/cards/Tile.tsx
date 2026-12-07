@@ -1,7 +1,10 @@
 import { css } from '../../../../styled-system/css';
 import { Badge } from '../../../editorial/primitives/controls/Badge.tsx';
 import { StateMark } from '../../../editorial/primitives/feedback/StateMark.tsx';
-import { cardTitleClassName, cardTitleLinkClassName } from '../../../editorial/primitives/type/card-title.ts';
+import {
+	cardTitleClassName,
+	cardTitleLinkClassName,
+} from '../../../editorial/primitives/type/card-title.ts';
 import {
 	noteSansMd,
 	rowGap3,

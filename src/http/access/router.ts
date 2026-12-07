@@ -1,8 +1,8 @@
 import { Hono } from 'hono';
 import type { ApiKeyContext } from '../api-keys/middleware.ts';
 import { requireApiKey, requireResourceAction } from '../api-keys/middleware.ts';
-import { rateLimitRead, rateLimitWrite } from '../middleware/rate-limit.ts';
 import { jsonBody, methodNotAllowed, parsePathInput, rejection } from '../core/validation.ts';
+import { rateLimitRead, rateLimitWrite } from '../middleware/rate-limit.ts';
 import { getCount, recordHit } from './counter.ts';
 import { dedupeCache, isBot, isPrefetch } from './filter.ts';
 import type { HitInputValue } from './schema.ts';

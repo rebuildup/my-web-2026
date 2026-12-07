@@ -60,7 +60,9 @@ function loadSeedEntries() {
 
 const { slugs, titles, facetsRaw, periodLabels } = loadSeedEntries();
 if (slugs.length === 0) {
-	console.error('[seed-portfolio] failed to extract any seed entries from src/portfolio/data/seed.ts');
+	console.error(
+		'[seed-portfolio] failed to extract any seed entries from src/portfolio/data/seed.ts',
+	);
 	process.exit(1);
 }
 if (slugs.length !== titles.length || slugs.length !== periodLabels.length) {

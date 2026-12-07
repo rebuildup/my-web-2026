@@ -15,19 +15,19 @@ import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 import { test } from 'node:test';
 import {
+	DEFAULT_SCREENSHOT,
+	EXPECTED_FIXTURE_COUNT,
+	SCREENSHOT_BUDGET_BYTES,
 	assertFixtureCount,
 	assertWebpOutputPath,
 	buildPalette,
 	buildReportHtml,
-	collectEvidence,
 	codePointList,
-	DEFAULT_SCREENSHOT,
+	collectEvidence,
 	escapeHtml,
-	EXPECTED_FIXTURE_COUNT,
 	naiveSlugCollisions,
 	naiveSlugify,
 	parseArgs,
-	SCREENSHOT_BUDGET_BYTES,
 	screenshotBudgetVerdict,
 } from './unicode-slug.mjs';
 
@@ -61,7 +61,10 @@ test('the committed artefact exists, is WebP, and fits the budget', () => {
 	const bytes = statSync(new URL(`../../${DEFAULT_SCREENSHOT}`, import.meta.url)).size;
 	const verdict = screenshotBudgetVerdict(bytes);
 	assert.equal(verdict.withinBudget, true);
-	const head = readFileSync(new URL(`../../${DEFAULT_SCREENSHOT}`, import.meta.url)).subarray(0, 12);
+	const head = readFileSync(new URL(`../../${DEFAULT_SCREENSHOT}`, import.meta.url)).subarray(
+		0,
+		12,
+	);
 	// RIFF....WEBP
 	assert.equal(head.subarray(0, 4).toString('ascii'), 'RIFF');
 	assert.equal(head.subarray(8, 12).toString('ascii'), 'WEBP');

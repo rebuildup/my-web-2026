@@ -1,8 +1,8 @@
 /// <reference path="../../../node_modules/@cloudflare/vitest-plugin/types/cloudflare-test.d.ts" />
 import { SELF, applyD1Migrations, env } from 'cloudflare:test';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { selectActivitySnapshot } from '../../../src/home/feed/live/stream.ts';
 import { readGitHubActivitySnapshot } from '../../../src/home/feed/live/state.ts';
+import { selectActivitySnapshot } from '../../../src/home/feed/live/stream.ts';
 import { auth } from '../../support/better-auth.ts';
 
 /**

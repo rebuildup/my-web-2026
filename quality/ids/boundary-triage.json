@@ -642,7 +642,7 @@
 		{
 			"file": "src/tools/manifest.json",
 			"rule": "repo-path",
-			"match": "quality/tool-artifact-inventory.json.",
+			"match": "quality/artifact-inventory.json.",
 			"classification": "operator-metadata",
 			"rationale": "Tool manifest operator fields (canonical_repo/submodule_path/pinned_sha/build/delivery/notes/privacy.basis/Issue refs). Removed by toSummary() public projection; verified absent from $_TSR payload (PR#1013) and client chunks (PR#1014)."
 		},

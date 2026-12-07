@@ -17,7 +17,31 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { EXCLUSIONS, FIXTURE_EXPECTATIONS, FIXTURE_ROOT, HUMAN_EVALUATION, RULES, auditFixtureFiles, claimsCustomModal, closesPanelOnEscape, collectEvidence, declaresFocusHandBack, evaluateModalClose, exclusionFor, findOpeningTags, hasClosePath, hasExplicitCloseCall, hasNonModalShowCall, hasOpenAttribute, hasShowModalCall, renderGateSummary, rendersDisclosureMenu, scanSource, suppressesCancelDefault, suppressesEscapeKeyClose } from '../check/a11y/dialog-focus.mjs';
+import {
+	EXCLUSIONS,
+	FIXTURE_EXPECTATIONS,
+	FIXTURE_ROOT,
+	HUMAN_EVALUATION,
+	RULES,
+	auditFixtureFiles,
+	claimsCustomModal,
+	closesPanelOnEscape,
+	collectEvidence,
+	declaresFocusHandBack,
+	evaluateModalClose,
+	exclusionFor,
+	findOpeningTags,
+	hasClosePath,
+	hasExplicitCloseCall,
+	hasNonModalShowCall,
+	hasOpenAttribute,
+	hasShowModalCall,
+	renderGateSummary,
+	rendersDisclosureMenu,
+	scanSource,
+	suppressesCancelDefault,
+	suppressesEscapeKeyClose,
+} from '../check/a11y/dialog-focus.mjs';
 
 const REPO_ROOT = new URL('../../', import.meta.url).pathname;
 

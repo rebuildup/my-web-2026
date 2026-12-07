@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { css, cx } from '../../../../styled-system/css';
 import { Grid, GridItem } from '../layout/Grid.tsx';
-import { PageSection } from './PageSection.tsx';
 import { ledeSansLg, pageTitleFlush } from '../type/shared-styles.ts';
+import { PageSection } from './PageSection.tsx';
 
 /**
  * PageHero — the entry composition every public page opens with

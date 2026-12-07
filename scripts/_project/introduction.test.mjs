@@ -31,10 +31,10 @@ const NOW = new Date('2026-10-20T12:00:00.000Z');
 
 const README = `# dotfiles
 
-Personal user-level config for my development machines.
+Personal user-level configuration for my development machines.
 
 Machine/package provisioning belongs in [\`rebuildup/pc-setup\`](https://github.com/rebuildup/pc-setup).
-This repo owns the user config that is linked into \`$HOME\`.
+This repository owns the user configuration that is linked into \`$HOME\`.
 
 ## Setup
 
@@ -50,7 +50,7 @@ Nested setup detail must not become a top-level section.
 
 ## Principles
 
-- Keep only config that I actually use.
+- Keep only configuration that I actually use.
 - Linking is [idempotent](docs/adr/ADR-0001.md) and non-destructive.
 - <script>alert('from-bullet')</script>Secret values are not Git state.
 - Secret values live at https://secrets.example.invalid; identity stays in \`~/.gitconfig.local\`.
@@ -77,9 +77,9 @@ Layout commentary is not a published paragraph.
 
 The native \`claude\` command keeps the official login. See [launcher](docs/agent-launcher.md) and [the layout](#layout).
 
-## Agent config
+## Agent configuration
 
-Global agent repos are pinned as sibling submodules under \`agents/\`.
+Global agent repositories are pinned as sibling submodules under \`agents/\`.
 
 \`\`\`text
 agents/
@@ -201,10 +201,10 @@ describe('extraction and sanitization', () => {
 	it('keeps the title and the lead that names the dotfiles / pc-setup boundary', () => {
 		assert.equal(introduction.title, 'dotfiles');
 		const lead = richTextToPlainText(introduction.lead);
-		assert.match(lead, /user-level config/);
+		assert.match(lead, /user-level configuration/);
 		assert.match(lead, /pc-setup/);
 		assert.doesNotMatch(lead, /<a|<\/|\$HOME bootstrap/);
-		assert.deepEqual(introduction.relatedRepos, [
+		assert.deepEqual(introduction.relatedRepositories, [
 			{
 				repo: 'pc-setup',
 				url: 'https://github.com/rebuildup/pc-setup',
@@ -216,7 +216,7 @@ describe('extraction and sanitization', () => {
 	it('publishes only the allowlisted sections', () => {
 		assert.deepEqual(
 			introduction.sections.map((section) => section.id),
-			['principles', 'layout', 'agent-launcher', 'agent-config', 'decisions-and-research'],
+			['principles', 'layout', 'agent-launcher', 'agent-configuration', 'decisions-and-research'],
 		);
 		const headings = introduction.sections.map((section) => section.heading);
 		assert.ok(!headings.includes('Setup'));
@@ -317,8 +317,8 @@ describe('snapshot identity and no-op behaviour', () => {
 
 	it('changes the content digest when the README fixture changes', () => {
 		const changed = README.replace(
-			'Keep only config that I actually use.',
-			'Keep only config that I actually need.',
+			'Keep only configuration that I actually use.',
+			'Keep only configuration that I actually need.',
 		);
 		const before = snapshotAt();
 		const after = snapshotAt(NOW, changed);
@@ -468,8 +468,8 @@ describe('fetch orchestration', () => {
 	it('a changed fixture produces a changed page snapshot', async () => {
 		const before = await fetchPublicSnapshot({ now: NOW, fetchImpl: fakeFetch().fetchImpl });
 		const changedReadme = README.replace(
-			'Keep only config that I actually use.',
-			'Keep only config that I actually need.',
+			'Keep only configuration that I actually use.',
+			'Keep only configuration that I actually need.',
 		);
 		const after = await fetchPublicSnapshot({
 			now: NOW,
@@ -556,7 +556,7 @@ describe('snapshot validation', () => {
 			const layout = snapshot.introduction.sections.find((section) => section.id === 'layout');
 			layout.structure = [entry];
 			snapshot.contentDigest = contentDigestOf(SOURCE, snapshot.introduction);
-			assert.match(validateSnapshot(snapshot).join('\n'), /repo-root entry/);
+			assert.match(validateSnapshot(snapshot).join('\n'), /repository-root entry/);
 		}
 	});
 

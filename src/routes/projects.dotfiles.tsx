@@ -1,8 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { css } from '../../styled-system/css';
 import { PublicNav } from '../editorial/menu';
-import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
+import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
 import { Container } from '../editorial/primitives/layout/Container.tsx';
 import { PrivacyNoticeCompact } from '../home/privacy/compact.tsx';
 import { getCompactPrivacyNotice } from '../home/privacy/load.ts';

@@ -410,10 +410,7 @@ describe('parseArgs', () => {
 
 	it('accepts --input - for stdin and resolves paths against the process cwd', () => {
 		assert.equal(parseArgs(['--input', '-']).input, '-');
-		assert.equal(
-			parseArgs(['--gate', 'quality/security/advisory-gate.json']).gatePath,
-			REPO_GATE,
-		);
+		assert.equal(parseArgs(['--gate', 'quality/security/advisory-gate.json']).gatePath, REPO_GATE);
 	});
 
 	it('parses --now into a UTC date and rejects every other shape', () => {

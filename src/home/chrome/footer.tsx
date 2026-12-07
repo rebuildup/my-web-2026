@@ -1,10 +1,10 @@
 import { css, cx } from '../../../styled-system/css';
+import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
 import { Container } from '../../editorial/primitives/layout/Container.tsx';
 import { Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
-import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
 import { eyebrowMonoSm, spaceSection } from '../../editorial/primitives/type/shared-styles.ts';
-import { PrivacyNotice } from '../privacy/notice.tsx';
 import type { PrivacyNoticeData } from '../privacy/load.ts';
+import { PrivacyNotice } from '../privacy/notice.tsx';
 import { PACKAGE_VERSION } from '../version.ts';
 
 /**

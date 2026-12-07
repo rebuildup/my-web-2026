@@ -17,6 +17,13 @@ import {
 } from '../../reduced-motion.ts';
 import { rawTokens } from '../../type/tokens.ts';
 import {
+	PET_DRAG_THRESHOLD_PX,
+	type PetPose,
+	dragPose,
+	lookPose,
+	scrollPose,
+} from '../behavior/reactions.ts';
+import {
 	PET_FRAME_HEIGHT,
 	PET_FRAME_WIDTH,
 	PET_POSITION_MARGIN,
@@ -32,7 +39,6 @@ import {
 	restingBlockEndInset,
 	writeStoredPosition,
 } from './position.ts';
-import { PET_DRAG_THRESHOLD_PX, type PetPose, dragPose, lookPose, scrollPose } from '../behavior/reactions.ts';
 
 /**
  * PetSprite — Melty, the platform's companion character (Issue #274).

@@ -88,7 +88,11 @@ import {
 	readToken,
 } from '../_notion/transport.mjs';
 import { readPageKeys } from '../lib/runtime/key-set.mjs';
-import { listObjectKeysPage, getObject as r2GetObject, putObject as r2PutObject } from '../lib/runtime/r2.mjs';
+import {
+	listObjectKeysPage,
+	getObject as r2GetObject,
+	putObject as r2PutObject,
+} from '../lib/runtime/r2.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 export const SNAPSHOT_PATH = join(REPO_ROOT, 'src/portfolio/notion/snapshot.json');

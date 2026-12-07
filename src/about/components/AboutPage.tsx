@@ -1,20 +1,34 @@
 import { Fragment, type ReactNode } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { PetCompanion, petSafeAreaStyle } from '../../editorial/mascot';
-import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
-import { Container } from '../../editorial/primitives/layout/Container.tsx';
 import { EditorialIndex } from '../../editorial/primitives/blocks/EditorialIndex.tsx';
-import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
-import { Grid } from '../../editorial/primitives/layout/Grid.tsx';
-import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
 import { PageHero } from '../../editorial/primitives/blocks/PageHero.tsx';
 import { PageSection } from '../../editorial/primitives/blocks/PageSection.tsx';
 import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading.tsx';
 import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
+import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
 import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
-import { cardTitleClassName, cardTitleLinkClassName } from '../../editorial/primitives/type/card-title.ts';
+import { Container } from '../../editorial/primitives/layout/Container.tsx';
+import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
+import { Grid } from '../../editorial/primitives/layout/Grid.tsx';
+import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
 import { ARROW_FORWARD_PATH } from '../../editorial/primitives/media/materialSymbolPaths.ts';
-import { bodySansMd, eyebrowMonoSm, eyebrowMonoXs, eyebrowMonoXsLoose, noteSansMd, noteSansSm, rowGap3, rowWrapGap3, sizeTitle, spaceSection } from '../../editorial/primitives/type/shared-styles.ts';
+import {
+	cardTitleClassName,
+	cardTitleLinkClassName,
+} from '../../editorial/primitives/type/card-title.ts';
+import {
+	bodySansMd,
+	eyebrowMonoSm,
+	eyebrowMonoXs,
+	eyebrowMonoXsLoose,
+	noteSansMd,
+	noteSansSm,
+	rowGap3,
+	rowWrapGap3,
+	sizeTitle,
+	spaceSection,
+} from '../../editorial/primitives/type/shared-styles.ts';
 import type { PortfolioProject } from '../../portfolio/data/schema.ts';
 import type { CareerEntry } from '../profile/career.ts';
 import type { SkillEntry } from '../profile/skills.ts';

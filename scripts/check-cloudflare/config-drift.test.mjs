@@ -26,13 +26,8 @@ import {
 	runbookRowFor,
 } from '../_cloudflare/drift.mjs';
 import { looksLikeCredentialValue } from '../_secret/scan.mjs';
-import {
-	FIXTURE_DIR,
-	RECORD_PATH,
-	renderAudit,
-	runDriftAudit,
-} from './config-drift.mjs';
 import { parseHeadersFile } from '../check-security/headers.mjs';
+import { FIXTURE_DIR, RECORD_PATH, renderAudit, runDriftAudit } from './config-drift.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
@@ -279,7 +274,11 @@ describe('an unexpected text value is redacted, not printed', () => {
 describe('the dev / prod question', () => {
 	/** The bindings both modes share: production minus its production-only pair. */
 	function sharedBindings() {
-		const { BETTER_AUTH_URL: _BETTER_AUTH_URL, MEDIA_PUBLIC_BASE_URL: _MEDIA_PUBLIC_BASE_URL, ...shared } = record().production.bindings;
+		const {
+			BETTER_AUTH_URL: _BETTER_AUTH_URL,
+			MEDIA_PUBLIC_BASE_URL: _MEDIA_PUBLIC_BASE_URL,
+			...shared
+		} = record().production.bindings;
 		return structuredClone(shared);
 	}
 
@@ -392,7 +391,11 @@ describe('the dev / prod question', () => {
 		// The key must be GONE, not set to `undefined`: a present key with
 		// an undefined value is a different surface.
 		Reflect.deleteProperty(productionBindings, 'BETTER_AUTH_SECRETS');
-		const { BETTER_AUTH_URL: _BETTER_AUTH_URL, MEDIA_PUBLIC_BASE_URL: _MEDIA_PUBLIC_BASE_URL, ...shared } = productionBindings;
+		const {
+			BETTER_AUTH_URL: _BETTER_AUTH_URL,
+			MEDIA_PUBLIC_BASE_URL: _MEDIA_PUBLIC_BASE_URL,
+			...shared
+		} = productionBindings;
 		const developmentBindings = {
 			...shared,
 			BETTER_AUTH_SECRETS: { type: 'secret' },

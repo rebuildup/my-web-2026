@@ -146,7 +146,7 @@ describe('scripts/infisical/bootstrap.mjs', () => {
 			const repo = mkdtempSync(join(tmpdir(), 'infisical-bootstrap-idem-'));
 			const scriptsDir = join(repo, 'scripts');
 			mkdirSync(scriptsDir, { recursive: true });
-	mkdirSync(join(scriptsDir, 'infisical'), { recursive: true });
+			mkdirSync(join(scriptsDir, 'infisical'), { recursive: true });
 			writeFileSync(join(scriptsDir, 'infisical/bootstrap.mjs'), readFileSync(SCRIPT, 'utf8'));
 			try {
 				// First run
@@ -173,7 +173,7 @@ describe('scripts/infisical/bootstrap.mjs', () => {
 			const repo = mkdtempSync(join(tmpdir(), 'infisical-bootstrap-preserve-'));
 			const scriptsDir = join(repo, 'scripts');
 			mkdirSync(scriptsDir, { recursive: true });
-	mkdirSync(join(scriptsDir, 'infisical'), { recursive: true });
+			mkdirSync(join(scriptsDir, 'infisical'), { recursive: true });
 			writeFileSync(join(scriptsDir, 'infisical/bootstrap.mjs'), readFileSync(SCRIPT, 'utf8'));
 			try {
 				writeFileSync(
@@ -212,7 +212,7 @@ describe('scripts/infisical/bootstrap.mjs', () => {
 			const repo = mkdtempSync(join(tmpdir(), 'infisical-bootstrap-force-'));
 			const scriptsDir = join(repo, 'scripts');
 			mkdirSync(scriptsDir, { recursive: true });
-	mkdirSync(join(scriptsDir, 'infisical'), { recursive: true });
+			mkdirSync(join(scriptsDir, 'infisical'), { recursive: true });
 			writeFileSync(join(scriptsDir, 'infisical/bootstrap.mjs'), readFileSync(SCRIPT, 'utf8'));
 			try {
 				writeFileSync(

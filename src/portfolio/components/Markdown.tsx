@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { css } from '../../../styled-system/css';
+import { CodeBlock } from '../../editorial/blocks/table.tsx';
 import { Stack } from '../../editorial/primitives/layout/Flow.tsx';
 import { linkAccent } from '../../editorial/primitives/type/shared-styles.ts';
-import { CodeBlock } from '../../editorial/blocks/table.tsx';
 import {
 	BLOCKED_LINK_CLASS,
 	type MarkdownInline,

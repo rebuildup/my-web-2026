@@ -51,7 +51,8 @@ const manifest = JSON.parse(readFileSync(join(REPO_ROOT, DEFAULT_MANIFEST_PATH),
 function tree({ ledger, runbookText, scripts, files }) {
 	const table = new Map(Object.entries(files));
 	if (ledger !== undefined) table.set(DEFAULT_MANIFEST_PATH, JSON.stringify(ledger));
-	if (runbookText !== undefined) table.set('docs/runbook/review/security-disclosure.md', runbookText);
+	if (runbookText !== undefined)
+		table.set('docs/runbook/review/security-disclosure.md', runbookText);
 	if (scripts !== undefined) table.set('package.json', JSON.stringify({ scripts }));
 	const readFile = (path) => {
 		const key = relative('/synthetic', path);
@@ -246,7 +247,10 @@ describe('hostile fixture materialisation', () => {
 });
 
 describe('ledger / runbook agreement', () => {
-	const runbookText = readFileSync(join(REPO_ROOT, 'docs/runbook/review/security-disclosure.md'), 'utf8');
+	const runbookText = readFileSync(
+		join(REPO_ROOT, 'docs/runbook/review/security-disclosure.md'),
+		'utf8',
+	);
 	const scripts = JSON.parse(readFileSync(join(REPO_ROOT, 'package.json'), 'utf8')).scripts;
 	const _files = new Map();
 	const ledger = structuredClone(manifest);

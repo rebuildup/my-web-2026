@@ -607,10 +607,7 @@ describe('R2 goes through the repository driver (Issue #247)', () => {
 	it('exports no Wrangler argv builder for R2', () => {
 		// If a future change reintroduces argv construction here, the
 		// driver and this script could disagree about addressing.
-		const source = readFileSync(
-			new URL('./portfolio-production.mjs', import.meta.url),
-			'utf8',
-		);
+		const source = readFileSync(new URL('./portfolio-production.mjs', import.meta.url), 'utf8');
 		assert.ok(!/buildR2(Put|Get)Args/.test(source), 'R2 argv builders must stay removed');
 		assert.ok(!/defaultWranglerSpawn/.test(source), 'the Wrangler spawner must stay removed');
 		assert.ok(
@@ -620,10 +617,7 @@ describe('R2 goes through the repository driver (Issue #247)', () => {
 	});
 
 	it('routes R2 through putObject/getObject from the shared driver', () => {
-		const source = readFileSync(
-			new URL('./portfolio-production.mjs', import.meta.url),
-			'utf8',
-		);
+		const source = readFileSync(new URL('./portfolio-production.mjs', import.meta.url), 'utf8');
 		assert.ok(source.includes('putObject('), 'uploads go through the driver');
 		assert.ok(source.includes('getObject('), 'downloads go through the driver');
 		// The production mutation gate is the driver's, reached by
@@ -632,10 +626,7 @@ describe('R2 goes through the repository driver (Issue #247)', () => {
 	});
 
 	it('no longer reads a config file to authorise production', () => {
-		const source = readFileSync(
-			new URL('./portfolio-production.mjs', import.meta.url),
-			'utf8',
-		);
+		const source = readFileSync(new URL('./portfolio-production.mjs', import.meta.url), 'utf8');
 		assert.ok(
 			!source.includes('wrangler.production.jsonc'),
 			'production authorisation must not come from a config path',

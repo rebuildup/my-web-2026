@@ -1,11 +1,11 @@
 import { css, cx } from '../../../styled-system/css';
+import { ScrollRegion } from '../../editorial/blocks/table.tsx';
 import { StateMark } from '../../editorial/primitives/feedback/StateMark.tsx';
 import {
 	eyebrowMonoXsReset,
 	focusRing,
 	inlineIconRow,
 } from '../../editorial/primitives/type/shared-styles.ts';
-import { ScrollRegion } from '../../editorial/blocks/table.tsx';
 import { actionDescription, actionLabel, actionRaw, formatDate, layerLabel } from '../format.ts';
 import { resolveGeometry } from '../geometry.ts';
 import type { KeyboardAction, KeyboardLayer, KeyboardPlatform } from '../types.ts';

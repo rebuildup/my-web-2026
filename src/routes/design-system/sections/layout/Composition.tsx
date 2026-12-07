@@ -1,8 +1,8 @@
 import { css } from '../../../../../styled-system/css';
+import { Panel } from '../../../../editorial/primitives/feedback/Panel.tsx';
 import { Breakout } from '../../../../editorial/primitives/layout/Breakout.tsx';
 import { Grid, GridItem } from '../../../../editorial/primitives/layout/Grid.tsx';
 import { Overlap, OverlapLayer } from '../../../../editorial/primitives/layout/Overlap.tsx';
-import { Panel } from '../../../../editorial/primitives/feedback/Panel.tsx';
 
 /**
  * Composition primitives showcase (ADR-0023 §3). Demonstrates the

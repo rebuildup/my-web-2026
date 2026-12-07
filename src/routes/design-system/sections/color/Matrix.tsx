@@ -1,8 +1,8 @@
 import { css } from '../../../../../styled-system/css';
-import { Stack } from '../../../../editorial/primitives/layout/Flow.tsx';
-import { Grid } from '../../../../editorial/primitives/layout/Grid.tsx';
 import { PageSection } from '../../../../editorial/primitives/blocks/PageSection.tsx';
 import { Panel, type PanelVariant } from '../../../../editorial/primitives/feedback/Panel.tsx';
+import { Stack } from '../../../../editorial/primitives/layout/Flow.tsx';
+import { Grid } from '../../../../editorial/primitives/layout/Grid.tsx';
 import type { SectionTone } from '../../../../editorial/primitives/type/tone-styles.ts';
 
 /**

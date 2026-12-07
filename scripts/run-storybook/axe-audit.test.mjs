@@ -1,12 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import {
-	DEFAULT_BASE_URL,
-	DEFAULT_PORT,
-	auditCommand,
-	audit,
-	parseArgs,
-} from './axe-audit.mjs';
+import { DEFAULT_BASE_URL, DEFAULT_PORT, audit, auditCommand, parseArgs } from './axe-audit.mjs';
 
 /**
  * The Storybook axe audit as a CI gate (Issue #392).

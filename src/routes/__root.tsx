@@ -1,7 +1,10 @@
 import { env } from 'cloudflare:workers';
 import { HeadContent, Outlet, Scripts, createRootRoute, useLocation } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
-import { AnalyticsConsentControl, AnalyticsGate } from '../editorial/measurement/AnalyticsConsent.tsx';
+import {
+	AnalyticsConsentControl,
+	AnalyticsGate,
+} from '../editorial/measurement/AnalyticsConsent.tsx';
 import { isAnalyticsMountPath } from '../editorial/measurement/consent.ts';
 import { VisitTrailRecorder } from '../home/guide/VisitTrailRecorder.tsx';
 import '../styles.css';

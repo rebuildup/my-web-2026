@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { availabilityLabel, unavailableNotice, unavailableReasonLabel } from './unavailable-text.ts';
+import {
+	availabilityLabel,
+	unavailableNotice,
+	unavailableReasonLabel,
+} from './unavailable-text.ts';
 
 describe('unavailable source copy', () => {
 	it('says "not public" only for the source states that mean it', () => {

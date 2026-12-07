@@ -1,13 +1,13 @@
 import { env } from 'cloudflare:test';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import portfolioMigrationSql from '../../migrations/0007_portfolio.sql?raw';
+import type { PortfolioProject } from './data/schema.ts';
 import {
 	D1_BATCH_ID_CHUNK,
 	PORTFOLIO_DETAIL_QUERY_BUDGET,
 	createD1PortfolioLoader,
 	portfolioListQueryBudget,
 } from './load.ts';
-import type { PortfolioProject } from './data/schema.ts';
 
 /**
  * D1 N+1 / query-plan detector — Issue #491.

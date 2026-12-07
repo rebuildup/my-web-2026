@@ -13,7 +13,12 @@ import {
 } from '../../reactions/emoji-catalog.ts';
 import { isValidReactionTarget } from '../../reactions/targets.ts';
 import type { DataSourceDescriptor } from '../status/data-source.ts';
-import { buildActorCookieSetHeader, generateActorId, isWellFormedActorId, readActorIdFromCookieHeader } from './cookie.ts';
+import {
+	buildActorCookieSetHeader,
+	generateActorId,
+	isWellFormedActorId,
+	readActorIdFromCookieHeader,
+} from './cookie.ts';
 import { validateEmojiSlug } from './emoji-catalog.ts';
 import { readProductionReactionAggregates } from './production-read.ts';
 

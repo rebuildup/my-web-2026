@@ -6,8 +6,16 @@ import { dirname, join, resolve } from 'node:path';
 import { after, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { evaluateToolForBuild, findLicenseFile, findLockfile, observeTool, renderHtmlReport, renderMarkdownReport, scanArtifactHosts } from './artifact-inventory.mjs';
 import { makeToolArtifactFixture } from '../reports/tooling/artifact-fixture.mjs';
+import {
+	evaluateToolForBuild,
+	findLicenseFile,
+	findLockfile,
+	observeTool,
+	renderHtmlReport,
+	renderMarkdownReport,
+	scanArtifactHosts,
+} from './artifact-inventory.mjs';
 
 /**
  * Tests for the Tool artefact inventory gate (Issue #466).
@@ -372,9 +380,7 @@ describe('the build gate and the commit gate agree', () => {
 	it('is driven by the same evaluation the gate reports', () => {
 		const root = fixture();
 		const manifest = JSON.parse(readFileSync(join(root, 'src/tools/manifest.json'), 'utf8'));
-		const record = JSON.parse(
-			readFileSync(join(root, 'quality/artifact-inventory.json'), 'utf8'),
-		);
+		const record = JSON.parse(readFileSync(join(root, 'quality/artifact-inventory.json'), 'utf8'));
 		const unlicensed = manifest.tools.find((tool) => tool.slug === 'unlicensed-widget');
 
 		// The orchestrator imports `evaluateToolForBuild`; a Tool the

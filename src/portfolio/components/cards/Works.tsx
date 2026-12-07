@@ -1,10 +1,10 @@
 import { css, cx } from '../../../../styled-system/css';
+import { StateMark } from '../../../editorial/primitives/feedback/StateMark.tsx';
 import { Cluster, Stack, listResetClassName } from '../../../editorial/primitives/layout/Flow.tsx';
 import { Grid, GridItem } from '../../../editorial/primitives/layout/Grid.tsx';
 import { MaterialSymbol } from '../../../editorial/primitives/media/Symbol.tsx';
-import { StateMark } from '../../../editorial/primitives/feedback/StateMark.tsx';
-import { cardTitleClassName } from '../../../editorial/primitives/type/card-title.ts';
 import { ARROW_FORWARD_PATH } from '../../../editorial/primitives/media/materialSymbolPaths.ts';
+import { cardTitleClassName } from '../../../editorial/primitives/type/card-title.ts';
 import { focusRing, vStackGap3Plain } from '../../../editorial/primitives/type/shared-styles.ts';
 import type { PortfolioProject } from '../../data/schema.ts';
 import { FACET_LABEL } from '../../data/vocabulary.ts';

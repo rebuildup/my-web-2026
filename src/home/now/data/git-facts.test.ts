@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { daysBetween, isValidIsoDate } from './derive.ts';
 import { GIT_FACTS, currentProjectsFor } from '../loader/run.ts';
+import { daysBetween, isValidIsoDate } from './derive.ts';
 import { RECENT_UPDATE_WINDOW_DAYS } from './source.ts';
 
 /**

@@ -1,6 +1,6 @@
-import { COLORS, FONT, escapeXml, truncate } from '../render/card.ts';
 import { formatJst } from '../data/jst.ts';
 import type { ProfileCardModel } from '../data/model.ts';
+import { COLORS, FONT, escapeXml, truncate } from '../render/card.ts';
 import { renderContractAttr } from '../render/contract.ts';
 
 /**

@@ -3,10 +3,10 @@ import { useCallback, useRef } from 'react';
 import type { HTMLAttributeReferrerPolicy, ReactNode } from 'react';
 import { css } from '../../styled-system/css';
 import { PublicNav } from '../editorial/menu';
-import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
-import { Container } from '../editorial/primitives/layout/Container.tsx';
+import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
 import { SectionHeading } from '../editorial/primitives/blocks/SectionHeading.tsx';
+import { Container } from '../editorial/primitives/layout/Container.tsx';
 import { linkAccent } from '../editorial/primitives/type/shared-styles.ts';
 import type {
 	AcceptedToolMessage,

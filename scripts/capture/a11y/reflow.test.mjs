@@ -13,6 +13,7 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { FIXTURE_EXPECTATIONS, FIXTURE_ROOT } from '../../check/a11y/reflow.mjs';
 import {
 	EXPECTED_CASES,
 	SHIPPED_ROUTES,
@@ -32,7 +33,6 @@ import {
 	textScaleDeclaration,
 	wrapRow,
 } from './reflow.mjs';
-import { FIXTURE_EXPECTATIONS, FIXTURE_ROOT } from '../../check/a11y/reflow.mjs';
 
 /** A synthetic browser observation that matches every expectation. */
 function conformingObservation() {

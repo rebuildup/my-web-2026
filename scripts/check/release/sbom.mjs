@@ -53,7 +53,21 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { AUDIT_ONLY_SECRETS, REQUIRED_RUNTIME_SECRETS } from '../../_cloudflare/contract.mjs';
-import { BOM_FORMAT, SBOM_FILE_NAME, SPEC_VERSION, collectLockPackages, collectPatchedDependencies, generateSbom, identityKey, integrityToCycloneDxHash, npmPurl, parseYamlDocuments, sbomDirFor, serializeSbom, sha256Hex } from '../../generate/sbom.mjs';
+import {
+	BOM_FORMAT,
+	SBOM_FILE_NAME,
+	SPEC_VERSION,
+	collectLockPackages,
+	collectPatchedDependencies,
+	generateSbom,
+	identityKey,
+	integrityToCycloneDxHash,
+	npmPurl,
+	parseYamlDocuments,
+	sbomDirFor,
+	serializeSbom,
+	sha256Hex,
+} from '../../generate/sbom.mjs';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const repoRoot = resolve(here, '../../../');

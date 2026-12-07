@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CARD_HEIGHT, CARD_WIDTH, renderProfileCardSvg } from './card.ts';
 import type { ProfileCardModel } from '../data/model.ts';
+import { CARD_HEIGHT, CARD_WIDTH, renderProfileCardSvg } from './card.ts';
 
 /**
  * SVG composer contract (Issue #1170): deterministic output, escaped

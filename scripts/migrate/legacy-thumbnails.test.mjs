@@ -4,15 +4,15 @@ import { dirname, join, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
+	MAX_THUMBNAIL_BYTES,
+	THUMBNAIL_CONTENT_TYPES,
 	buildThumbnailR2Key,
 	buildThumbnailSql,
 	classifyThumbnailSrc,
 	formatReport,
-	MAX_THUMBNAIL_BYTES,
 	parseImageDimensions,
 	planThumbnails,
 	sniffImageContentType,
-	THUMBNAIL_CONTENT_TYPES,
 } from './legacy-thumbnails.mjs';
 
 /**

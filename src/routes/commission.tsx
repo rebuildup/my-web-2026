@@ -1,8 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { CommissionPage } from '../contact/commission/page.tsx';
 import { PublicNav } from '../editorial/menu';
-import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
+import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
 
 /**
  * `/commission` — 制作依頼の受付状況と依頼内容 (Issue #390;

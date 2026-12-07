@@ -1,7 +1,10 @@
 /// <reference path="../../../node_modules/@cloudflare/vitest-plugin/types/cloudflare-test.d.ts" />
 import { SELF, applyD1Migrations, env } from 'cloudflare:test';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { ACTOR_COOKIE_MAX_AGE_SECONDS, generateActorId } from '../../../src/home/reactions/cookie.ts';
+import {
+	ACTOR_COOKIE_MAX_AGE_SECONDS,
+	generateActorId,
+} from '../../../src/home/reactions/cookie.ts';
 import { getCount, recordHit } from '../../../src/http/access/counter.ts';
 import { DEDUP_WINDOW_MS } from '../../../src/http/access/schema.ts';
 import { aggregateByTarget, deleteReaction, putReaction } from '../../../src/http/reactions/api.ts';

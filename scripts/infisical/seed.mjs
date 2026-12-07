@@ -305,7 +305,13 @@ function extractExistingKeys(listResponse) {
  *
  * Returns true on success.
  */
-function insertSecretViaCli({ infisicalCli, secretKey, secretValue, workspaceId, environment: env }) {
+function insertSecretViaCli({
+	infisicalCli,
+	secretKey,
+	secretValue,
+	workspaceId,
+	environment: env,
+}) {
 	const result = spawnSync(
 		infisicalCli,
 		[

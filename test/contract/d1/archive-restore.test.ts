@@ -2,9 +2,9 @@
 import { env } from 'cloudflare:test';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
-	D1_RESTORE_VERDICT,
 	type D1Backup,
 	type D1BackupWithoutDigest,
+	D1_RESTORE_VERDICT,
 	computeD1BackupDigest,
 	exportD1Backup,
 	formatD1RestoreReport,

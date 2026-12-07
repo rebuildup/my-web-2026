@@ -162,11 +162,7 @@ test('the type-only edge accepts a type import and rejects a value import', asyn
 			'export const typed = COUNTER_LIMIT;',
 		].join('\n'),
 	);
-	await writeFixtureFile(
-		root,
-		'src/http/access/schema.ts',
-		'export const COUNTER_LIMIT = 10;\n',
-	);
+	await writeFixtureFile(root, 'src/http/access/schema.ts', 'export const COUNTER_LIMIT = 10;\n');
 
 	const errors = checkArchitecture(root);
 

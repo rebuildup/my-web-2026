@@ -20,7 +20,11 @@
  */
 
 import { type KeyboardSourceBundle, buildKeyboardCatalog } from './catalog.ts';
-import { KEYBOARD_STALE_AFTER_DAYS, type KeyboardPageData, type KeyboardSourceRecord } from './types.ts';
+import {
+	KEYBOARD_STALE_AFTER_DAYS,
+	type KeyboardPageData,
+	type KeyboardSourceRecord,
+} from './types.ts';
 
 interface SourceRule {
 	readonly repository: string;

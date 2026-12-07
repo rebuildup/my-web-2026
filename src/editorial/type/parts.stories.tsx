@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { css } from '../../../styled-system/css';
 import { findLanguageDocument } from '../../i18n/locale/parts.ts';
-import { LanguageOfParts, LanguageOfPartsCriteria } from './parts.tsx';
 import { Container } from '../primitives/layout/Container.tsx';
+import { LanguageOfParts, LanguageOfPartsCriteria } from './parts.tsx';
 
 /**
  * Language-of-parts gallery (Issue #409).

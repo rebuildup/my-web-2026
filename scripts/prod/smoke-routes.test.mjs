@@ -336,7 +336,10 @@ describe('representative-route registry — drift guards against the repository'
 			'the home section count drifted between the local suite and the production contract',
 		);
 		assert.equal(
-			pinnedCount('browser/pages/about.spec.ts', 'section\\[aria-labelledby\\^="about-section-"\\]'),
+			pinnedCount(
+				'browser/pages/about.spec.ts',
+				'section\\[aria-labelledby\\^="about-section-"\\]',
+			),
 			EXPECTED_SECTION_COUNTS['/about'].narrative,
 			'the /about narrative section count drifted between the local suite and the production contract',
 		);
@@ -354,7 +357,11 @@ describe('representative-route registry — drift guards against the repository'
 			/^#app-root section\[aria-labelledby\]$/,
 			'the shared page-content selector must stay scoped to the page subtree',
 		);
-		for (const specPath of ['browser/smoke.spec.ts', 'browser/pages/contact.spec.ts', 'browser/prod/smoke.spec.ts']) {
+		for (const specPath of [
+			'browser/smoke.spec.ts',
+			'browser/pages/contact.spec.ts',
+			'browser/prod/smoke.spec.ts',
+		]) {
 			const source = readFileSync(resolve(REPO_ROOT, specPath), 'utf8');
 			assert.ok(
 				source.includes('PAGE_CONTENT_SECTIONS'),

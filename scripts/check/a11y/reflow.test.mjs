@@ -17,7 +17,39 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { BASE_SELECTOR, BASE_STYLES_PATH, BREAK_DECLARATIONS, EXCLUSIONS, FIXTURE_EXPECTATIONS, FIXTURE_ROOT, HUMAN_EVALUATION, REFLOW_BUDGET_PX, RULES, SHIPPED_DECLARATION_EXCLUSIONS, UNBREAKABLE_KINDS, allowedOccurrences, applyDeclarationExclusions, auditFixtureFiles, auditShippedSource, collectEvidence, deriveSpecimenCases, describeSpecimen, effectiveValueAtBudget, evaluateFixtureSource, evaluateShippedSource, exclusionFor, fixedWidthsIn, forbidsWrapIn, hasBreakBoundary, parseBreakpoints, readBreakpoints, readFixtureEntries, renderGateSummary, specimenKindsIn, styleDeclarationsIn } from './reflow.mjs';
+import {
+	BASE_SELECTOR,
+	BASE_STYLES_PATH,
+	BREAK_DECLARATIONS,
+	EXCLUSIONS,
+	FIXTURE_EXPECTATIONS,
+	FIXTURE_ROOT,
+	HUMAN_EVALUATION,
+	REFLOW_BUDGET_PX,
+	RULES,
+	SHIPPED_DECLARATION_EXCLUSIONS,
+	UNBREAKABLE_KINDS,
+	allowedOccurrences,
+	applyDeclarationExclusions,
+	auditFixtureFiles,
+	auditShippedSource,
+	collectEvidence,
+	deriveSpecimenCases,
+	describeSpecimen,
+	effectiveValueAtBudget,
+	evaluateFixtureSource,
+	evaluateShippedSource,
+	exclusionFor,
+	fixedWidthsIn,
+	forbidsWrapIn,
+	hasBreakBoundary,
+	parseBreakpoints,
+	readBreakpoints,
+	readFixtureEntries,
+	renderGateSummary,
+	specimenKindsIn,
+	styleDeclarationsIn,
+} from './reflow.mjs';
 
 const REPO_ROOT = new URL('../../../', import.meta.url).pathname;
 

@@ -1,10 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import {
-	KNOWN_CLAIM_CLASSES,
-	REQUIRED_SECTIONS,
-	evaluateObservation,
-} from './case-study.mjs';
+import { KNOWN_CLAIM_CLASSES, REQUIRED_SECTIONS, evaluateObservation } from './case-study.mjs';
 
 /**
  * Unit tests for the pure verdict half of the Issue #519 capture.

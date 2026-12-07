@@ -121,7 +121,7 @@ export const PUBLISHED_CONTENT_ROOTS = [
  * future change moves share documents into the platform copy, this
  * exclusion has to be revisited in the same PR.
  *
- * `src/portfolio/notion/generated/` is the committed projection of the
+ * `src/portfolio/notion/snapshot.json` is the committed projection of the
  * owner-controlled Notion data source (`scripts/sync/portfolio-notion.mjs`
  * writes it). Its publication decision lives in that data source — the
  * per-record `status` / `visibility` the owner sets there, and the
@@ -140,7 +140,7 @@ export const PUBLISHED_CONTENT_ROOTS = [
  */
 export const PUBLISHED_CONTENT_EXCLUDE_PREFIXES = [
 	'public/share/',
-	'src/portfolio/notion/generated/',
+	'src/portfolio/notion/snapshot.json',
 ];
 
 /**
@@ -194,7 +194,7 @@ export const PUBLISHED_CONTENT_NOT_SCANNED = [
 		reason: 'the Unicode / glyph policy tables are synthetic decision fixtures, not published copy',
 	},
 	{
-		surface: 'src/portfolio/notion/generated/',
+		surface: 'src/portfolio/notion/snapshot.json',
 		reason:
 			'the committed projection of the owner-controlled Notion data source: its publication decision is the per-record status / visibility the owner sets in that data source (and the migration publication ledger), its prose is not authored in this repository, and the corpus holds synthetic fixtures only — so no owner-approved record covering its literals can exist here. The residual personal-data-shaped candidates this surface carries are stated in docs/security/data/privacy.md, not hidden',
 	},

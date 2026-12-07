@@ -9,6 +9,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { collectEvidence } from '../check-a11y-icon/button-names.mjs';
 import {
 	CASES,
 	FIXTURE_SELECTOR,
@@ -31,7 +32,6 @@ import {
 	resolveStaticTarget,
 	screenshotBudgetVerdict,
 } from './button-names.mjs';
-import { collectEvidence } from '../check-a11y-icon/button-names.mjs';
 
 /** One healthy observation, as the browser would report it. */
 function healthyObservation(overrides = {}) {

@@ -284,7 +284,12 @@ export function serveDirectory(root) {
  * The wording comes from the gate's own renderer, so the picture cannot
  * claim more than the gate decided.
  */
-export function headerSvg({ gate, summary: _summary, accessibilitySnapshot, width = SCREENSHOT_MAX_WIDTH }) {
+export function headerSvg({
+	gate,
+	summary: _summary,
+	accessibilitySnapshot,
+	width = SCREENSHOT_MAX_WIDTH,
+}) {
 	const title =
 		'WCAG 2.2 A/AA manual review matrix — the states, the report, the AX tree (Issue #410)';
 	const automatic = gate.items

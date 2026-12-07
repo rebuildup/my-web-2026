@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { describeUnicode, findCompatibilityFoldChanges } from '../text/unicode.ts';
 import {
 	GLYPH_HEADING_FIXTURES,
 	GLYPH_LOCALES,
@@ -9,7 +10,6 @@ import {
 	glyphSampleIds,
 	glyphSamples,
 } from './glyphs.fixture.ts';
-import { describeUnicode, findCompatibilityFoldChanges } from '../text/unicode.ts';
 
 /**
  * Contract tests for the heading-glyph fixture (Issue #432).

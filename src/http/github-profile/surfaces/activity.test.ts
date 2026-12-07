@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ACTIVITY_HEIGHT, ACTIVITY_WIDTH, renderActivitySvg } from './activity.ts';
 import { formatJst } from '../data/jst.ts';
+import { ACTIVITY_HEIGHT, ACTIVITY_WIDTH, renderActivitySvg } from './activity.ts';
 
 /**
  * Activity card contract (rebuildup/rebuildup#8 redesign): per-repo

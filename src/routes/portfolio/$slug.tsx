@@ -2,13 +2,13 @@ import { createFileRoute, notFound } from '@tanstack/react-router';
 import { ABOUT_DATA } from '../../about/profile/data.ts';
 import { personFactsFromAbout } from '../../about/render/structured-data.ts';
 import { PublicNav } from '../../editorial/menu';
-import { BreadcrumbJsonLd, Breadcrumbs } from '../../editorial/menu/Breadcrumbs.tsx';
 import { breadcrumbsChrome } from '../../editorial/menu/Breadcrumbs.styles.ts';
+import { BreadcrumbJsonLd, Breadcrumbs } from '../../editorial/menu/Breadcrumbs.tsx';
 import { composeSocialCard } from '../../editorial/share';
 import { CreativeWorkJsonLd } from '../../editorial/structured-data';
 import { PortfolioDetail } from '../../portfolio/components';
-import { loadPortfolioAdjacent, loadPortfolioProject } from '../../portfolio/public.ts';
 import { SlugSchema } from '../../portfolio/data/schema.ts';
+import { loadPortfolioAdjacent, loadPortfolioProject } from '../../portfolio/public.ts';
 import { creativeWorkFactsFromProject } from '../../portfolio/structured-data.ts';
 
 /**

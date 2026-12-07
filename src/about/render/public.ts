@@ -1,8 +1,8 @@
 import { env } from 'cloudflare:workers';
 import { createServerFn } from '@tanstack/react-start';
 import { withPublicErrorBoundary } from '../../portfolio/public-errors.ts';
-import { type AboutEnv, loadAbout } from './load.ts';
 import type { AboutPageData } from '../profile/types.ts';
+import { type AboutEnv, loadAbout } from './load.ts';
 
 /**
  * TanStack Start server-function surface for the `/about`

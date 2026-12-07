@@ -230,8 +230,7 @@ export const CACHE_POLICY_MATRIX = [
 			'declared by src/http/middleware/cache-policy.ts (Issue #460), which rewrites every boundary response that is not an explicit public + positive-lifetime opt-in. The `no-store` default in src/server.ts is the subset of this value; `private` is the part that additionally forbids a browser cache',
 		owner:
 			'external boundary isolation (src/http/middleware/cache-policy.ts) over the boundary default (src/server.ts)',
-		enforcedBy:
-			'test/contract/cache/policy-matrix.test.ts, test/contract/cache/isolation.test.ts',
+		enforcedBy: 'test/contract/cache/policy-matrix.test.ts, test/contract/cache/isolation.test.ts',
 	},
 ];
 

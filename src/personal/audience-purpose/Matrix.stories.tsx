@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { css } from '../../../styled-system/css';
-import { Container } from '../../editorial/primitives/layout/Container.tsx';
 import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading.tsx';
+import { Container } from '../../editorial/primitives/layout/Container.tsx';
 import {
 	AUDIENCE_PURPOSE_SECTIONS,
 	AUDIENCE_PURPOSE_TITLE,

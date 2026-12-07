@@ -1,13 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { css } from '../../../styled-system/css';
+import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading.tsx';
 import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
 import { Container } from '../../editorial/primitives/layout/Container.tsx';
-import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading.tsx';
-import {
-	type InfluenceBlock,
-	type InfluenceSection,
-	MUSIC_CONNECTIONS,
-} from './Page.preview.ts';
+import { type InfluenceBlock, type InfluenceSection, MUSIC_CONNECTIONS } from './Page.preview.ts';
 
 /**
  * Preview of the music-connections reference document (Issue #525).

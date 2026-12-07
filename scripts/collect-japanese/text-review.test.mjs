@@ -6,8 +6,8 @@ import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { extractSegments as sharedExtractSegments } from '../lib/files/diff.mjs';
 import { extractSegments as gateExtractSegments } from '../check-text/editorial-approval.mjs';
+import { extractSegments as sharedExtractSegments } from '../lib/files/diff.mjs';
 import {
 	DECLARATION_PATH,
 	FIXTURE_DIR,

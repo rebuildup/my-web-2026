@@ -60,7 +60,9 @@ const MAX_BYTES = 300 * 1024;
 
 const realAudit = auditWorkflows({
 	workflowsDir: resolve(root, '.github/workflows'),
-	manifest: parseManifest(readFileSync(resolve(root, 'quality/security/actions-pins.json'), 'utf8')),
+	manifest: parseManifest(
+		readFileSync(resolve(root, 'quality/security/actions-pins.json'), 'utf8'),
+	),
 	manifestSource: 'quality/security/actions-pins.json',
 });
 

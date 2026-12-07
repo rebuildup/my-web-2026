@@ -25,7 +25,7 @@
  *   fail      at least one observed violation is NOT in the ledger.
  *
  * `fail` is a MEASURED state, never a declaration. The manifest may
- * only declare `pass` or `baseline` (see `axe-storybook-manifest.ts`),
+ * only declare `pass` or `baseline` (see `storybook-manifest.ts`),
  * so a one-word edit cannot turn a new violation into a green run.
  *
  * Machine-checked vs. human-evaluated

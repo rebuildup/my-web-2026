@@ -37,7 +37,10 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PUBLIC_MEDIA_PREFIXES, isPublicMediaKey } from '../../../src/cloudflare/media/visibility.ts';
+import {
+	PUBLIC_MEDIA_PREFIXES,
+	isPublicMediaKey,
+} from '../../../src/cloudflare/media/visibility.ts';
 import {
 	VERDICT,
 	assertNoKeyInText,

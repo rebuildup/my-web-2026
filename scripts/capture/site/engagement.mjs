@@ -429,7 +429,13 @@ export function verifyRenderedPreview(observation, variant, data = defaultData()
 			failures.push('the interactive preview is missing its progressbar');
 		}
 		const keys = observation.keyboard ?? {};
-		if (keys.before === null || keys.before === undefined || keys.after === null || keys.after === undefined || keys.after >= keys.before) {
+		if (
+			keys.before === null ||
+			keys.before === undefined ||
+			keys.after === null ||
+			keys.after === undefined ||
+			keys.after >= keys.before
+		) {
 			failures.push(
 				`ArrowLeft on the deck did not move backwards (position ${keys.before} → ${keys.after})`,
 			);

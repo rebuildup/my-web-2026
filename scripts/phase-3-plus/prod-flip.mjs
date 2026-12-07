@@ -635,7 +635,13 @@ async function readLegacyPlaintext(apiUrl, accessToken, workspaceId, envName) {
  * materialises the value into a 0600 temp file via a CLI-auth child so
  * the driver never holds a bearer token. The file is always removed.
  */
-async function readLegacyPlaintextViaAuth({ auth, apiUrl, cliPath, workspaceId, environment: envName }) {
+async function readLegacyPlaintextViaAuth({
+	auth,
+	apiUrl,
+	cliPath,
+	workspaceId,
+	environment: envName,
+}) {
 	if (auth.mode === AUTH_MODE.TOKEN) {
 		return readLegacyPlaintext(apiUrl, auth.token, workspaceId, envName);
 	}
@@ -657,7 +663,6 @@ async function readLegacyPlaintextViaAuth({ auth, apiUrl, cliPath, workspaceId, 
 		handle.cleanup();
 	}
 }
-
 
 /**
  * Spawn the infisical CLI subprocess for `secrets set --file`. The

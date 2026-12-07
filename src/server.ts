@@ -10,12 +10,16 @@ import {
 	settleSsrDocumentResponse,
 } from './editorial/errors/fallback/ssr.ts';
 import { isAdminPath } from './http/admin-path.ts';
-import { applyContentSecurityPolicyReportOnly } from './http/policy/contentSecurity.ts';
 import { dispatchInternalErrorResponse } from './http/core/errors.ts';
 import { externalBoundary } from './http/hono.ts';
 import { classifySurface, createAnomalyMonitor } from './http/middleware/anomaly-monitor.ts';
-import { AUTH_REQUEST_HEADERS, PRIVATE_NO_STORE, mergeVary } from './http/middleware/cache-policy.ts';
+import {
+	AUTH_REQUEST_HEADERS,
+	PRIVATE_NO_STORE,
+	mergeVary,
+} from './http/middleware/cache-policy.ts';
 import { generateRequestId } from './http/middleware/request-id.ts';
+import { applyContentSecurityPolicyReportOnly } from './http/policy/contentSecurity.ts';
 import { applySecurityHeaders } from './http/policy/security-headers.ts';
 import { createAuditLogger } from './logging/logger.ts';
 import { toolRouteSecurityPolicy } from './tools/registry.ts';

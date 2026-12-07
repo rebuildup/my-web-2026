@@ -1043,7 +1043,7 @@ function undecidable(reason) {
  */
 export function formatDriftReport(result, meta = {}) {
 	const lines = [];
-	const source = meta.source ?? 'repo';
+	const source = meta.source ?? 'repository';
 	lines.push(`[cf-config-drift] source=${source} target=${meta.target ?? 'production'}`);
 	lines.push(`[cf-config-drift] verdict=${result.verdict}`);
 	lines.push(`[cf-config-drift] reason=${result.reason ?? '-'}`);

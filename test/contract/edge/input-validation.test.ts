@@ -2,8 +2,8 @@
 import { applyD1Migrations, env } from 'cloudflare:test';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { resetVerifyApiKey, withVerifyApiKey } from '../../../src/http/api-keys/middleware.ts';
-import { externalBoundary } from '../../../src/http/hono.ts';
 import { MAX_JSON_BODY_BYTES } from '../../../src/http/core/validation.ts';
+import { externalBoundary } from '../../../src/http/hono.ts';
 
 /**
  * Input-validation matrix (Issue #450).

@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import {
+	existsSync,
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	utimesSync,
+	writeFileSync,
+} from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -86,7 +94,8 @@ function runInIsolatedRepo(args, { existingContent = null, env = {} } = {}) {
 	const repo = mkdtempSync(join(tmpdir(), 'deploy-with-secrets-test-'));
 	const scriptsDir = join(repo, 'scripts');
 	mkdirSync(scriptsDir, { recursive: true });
-		for (const sub of ['deploy', 'run', 'check-cf']) mkdirSync(join(scriptsDir, sub), { recursive: true });
+	for (const sub of ['deploy', 'run', 'check-cf'])
+		mkdirSync(join(scriptsDir, sub), { recursive: true });
 	writeFileSync(join(scriptsDir, 'deploy/with-secrets.mjs'), readFileSync(SCRIPT, 'utf8'));
 	writeFileSync(join(scriptsDir, 'run/deploy-inner.mjs'), readFileSync(INNER_SCRIPT, 'utf8'));
 	writeFileSync(join(scriptsDir, 'check-cf/secrets.mjs'), readFileSync(PREFLIGHT_SCRIPT, 'utf8'));
@@ -241,7 +250,8 @@ describe('scripts/deploy/with-secrets.mjs', () => {
 			const repo = mkdtempSync(join(tmpdir(), 'deploy-no-inner-'));
 			const scriptsDir = join(repo, 'scripts');
 			mkdirSync(scriptsDir, { recursive: true });
-		for (const sub of ['deploy', 'run', 'check-cf']) mkdirSync(join(scriptsDir, sub), { recursive: true });
+			for (const sub of ['deploy', 'run', 'check-cf'])
+				mkdirSync(join(scriptsDir, sub), { recursive: true });
 			writeFileSync(join(scriptsDir, 'deploy/with-secrets.mjs'), readFileSync(SCRIPT, 'utf8'));
 			writeFileSync(join(repo, '.infisical.json'), JSON.stringify({ workspaceId: VALID_UUID }));
 			let exitCode = 0;
@@ -494,7 +504,8 @@ describe('findInfisicalCli (Issue #235)', () => {
 		const source = readFileSync(SCRIPT, 'utf8');
 		const re = /function\s+findInfisicalCli\s*\(\)\s*\{[\s\S]*?\n\}/;
 		const m = source.match(re);
-		if (!m) throw new Error('Could not extract findInfisicalCli from scripts/deploy/with-secrets.mjs');
+		if (!m)
+			throw new Error('Could not extract findInfisicalCli from scripts/deploy/with-secrets.mjs');
 		const req = createRequire(import.meta.url);
 		return new Function('require', `${m[0]}\nreturn findInfisicalCli;`)(req);
 	}

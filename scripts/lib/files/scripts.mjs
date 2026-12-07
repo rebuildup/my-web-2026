@@ -836,7 +836,9 @@ export function formatTextReport(audit, context = {}) {
 	lines.push(
 		`  package manager : ${context.packageManager ?? 'pnpm'} (default-deny: build scripts run only for allow-listed packages)`,
 	);
-	lines.push(`  policy          : ${context.policyPath ?? 'quality/security/install-scripts.json'}`);
+	lines.push(
+		`  policy          : ${context.policyPath ?? 'quality/security/install-scripts.json'}`,
+	);
 	lines.push(
 		`  execution allow : ${context.allowlistPath ?? 'pnpm-workspace.yaml'}${
 			context.allowlistSource ? `#${context.allowlistSource} (effective grant list)` : ''

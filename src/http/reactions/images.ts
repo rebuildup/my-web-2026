@@ -206,7 +206,11 @@ export function assertImageUploadPolicy(input: {
 	 */
 	filename?: string | null;
 }): AllowedImageContentType {
-	if (input.filename !== null && input.filename !== undefined && !isSafeUploadFilename(input.filename)) {
+	if (
+		input.filename !== null &&
+		input.filename !== undefined &&
+		!isSafeUploadFilename(input.filename)
+	) {
 		throw new ImagePolicyError(
 			'invalid_filename',
 			`filename must be a plain name of at most ${MAX_FILENAME_BYTES} bytes with no path separator, '..' or control character`,

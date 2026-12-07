@@ -58,7 +58,8 @@ function runInIsolatedRepo(args, { env = {} } = {}) {
 	const repo = mkdtempSync(join(tmpdir(), 'run-deploy-inner-test-'));
 	const scriptsDir = join(repo, 'scripts');
 	mkdirSync(scriptsDir, { recursive: true });
-	for (const sub of ['run', '_cf', 'd1', '_cloudflare']) mkdirSync(join(scriptsDir, sub), { recursive: true });
+	for (const sub of ['run', '_cf', 'd1', '_cloudflare'])
+		mkdirSync(join(scriptsDir, sub), { recursive: true });
 	writeFileSync(join(scriptsDir, 'run/deploy-inner.mjs'), readFileSync(SCRIPT, 'utf8'));
 	// Issue #247: the inner deploy imports the shared Build Output
 	// verifier, so the isolated repo needs it too.
@@ -73,7 +74,10 @@ function runInIsolatedRepo(args, { env = {} } = {}) {
 	// surfaces as ERR_MODULE_NOT_FOUND rather than a contract failure,
 	// which is how a new shared module can be forgotten in this harness.
 	for (const dep of ['d1/driver.mjs', '_cloudflare/identity.mjs', '_cloudflare/contract.mjs']) {
-		writeFileSync(join(scriptsDir, dep), readFileSync(resolve(HERE, '../../scripts/', dep), 'utf8'));
+		writeFileSync(
+			join(scriptsDir, dep),
+			readFileSync(resolve(HERE, '../../scripts/', dep), 'utf8'),
+		);
 	}
 	// Provide a fake wrangler script (used by --execute but not by --dry-run).
 	const fakeWrangler = join(scriptsDir, 'fake-wrangler.mjs');

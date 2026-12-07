@@ -536,9 +536,7 @@ if (isMain) {
 	try {
 		main();
 	} catch (error) {
-		console.error(
-			`check-public-private-ids: ${error instanceof Error ? error.message : 'failed'}`,
-		);
+		console.error(`check-public-private-ids: ${error instanceof Error ? error.message : 'failed'}`);
 		process.exit(2);
 	}
 }

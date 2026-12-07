@@ -21,7 +21,11 @@
  * spread.
  */
 
-import { type ExternalFailureReason, ExternalReadError, type ExternalReadPolicy } from '../contract.ts';
+import {
+	type ExternalFailureReason,
+	ExternalReadError,
+	type ExternalReadPolicy,
+} from '../contract.ts';
 
 /** The `fetch` shape this module needs. Injectable so tests never touch the network. */
 export type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;

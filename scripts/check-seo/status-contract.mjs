@@ -31,7 +31,6 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseRouteTree } from '../lib/runtime/boundary.mjs';
 import {
 	HTTP_STATUS_EXPECTATIONS,
 	checkProofWiring,
@@ -39,6 +38,7 @@ import {
 	openDecisions,
 	summarize,
 } from '../_seo/status-contract.mjs';
+import { parseRouteTree } from '../lib/runtime/boundary.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 

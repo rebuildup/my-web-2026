@@ -5,10 +5,11 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { PERMISSION_MARKERS } from './i18n.mjs';
 import {
 	AUTO_APPLY_DISPOSITIONS,
-	CORPUS_PATH,
 	CONTRACT_PATH,
+	CORPUS_PATH,
 	DISPOSITIONS,
 	MEANING_STATES,
 	SURFACE_CLASSES,
@@ -22,7 +23,6 @@ import {
 	renderJson,
 	renderText,
 } from './meaning-diff.mjs';
-import { PERMISSION_MARKERS } from './i18n.mjs';
 import * as meaningDiff from './meaning-diff.mjs';
 
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../');

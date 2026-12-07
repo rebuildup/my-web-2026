@@ -1,6 +1,6 @@
 import type { PortfolioEnv, PortfolioLoader } from '../../portfolio/data/contract.ts';
-import { createD1PortfolioLoader } from '../../portfolio/load.ts';
 import type { PortfolioProject } from '../../portfolio/data/schema.ts';
+import { createD1PortfolioLoader } from '../../portfolio/load.ts';
 import { selectPublishableCareerEntries } from '../profile/career.ts';
 import { ABOUT_DATA } from '../profile/data.ts';
 import { SKILLS } from '../profile/skills.ts';

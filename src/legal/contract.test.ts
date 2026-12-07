@@ -57,7 +57,7 @@ function record(overrides: Partial<AssetLicenseRecord> = {}): AssetLicenseRecord
 		verification: {
 			method: 'repository-evidence',
 			checkedOn: '2026-10-19',
-			note: 'reviewed against repo bytes',
+			note: 'reviewed against repository bytes',
 		},
 		evidence: [{ kind: 'repository-file', path: 'LICENSE' }],
 		publication: 'published',

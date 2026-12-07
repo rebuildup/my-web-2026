@@ -3,9 +3,7 @@
 	"source": {
 		"databaseId": "6a148863-d397-417e-af26-83b628dcd982",
 		"idKind": "data_source",
-		"capabilities": [
-			"read_content"
-		],
+		"capabilities": ["read_content"],
 		"fetchedAt": "2026-11-26T02:55:32.694Z",
 		"sourceUrl": null
 	},
@@ -23,9 +21,7 @@
 			"periodStart": 2026,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"develop"
-			],
+			"facets": ["develop"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -59,9 +55,7 @@
 			"periodStart": 2026,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"develop"
-			],
+			"facets": ["develop"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -124,9 +118,7 @@
 			"periodStart": 2026,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"develop"
-			],
+			"facets": ["develop"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -183,9 +175,7 @@
 			"periodStart": 2026,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"develop"
-			],
+			"facets": ["develop"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -248,9 +238,7 @@
 			"periodStart": 2026,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"develop"
-			],
+			"facets": ["develop"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -357,9 +345,7 @@
 			"periodStart": 2025,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"develop"
-			],
+			"facets": ["develop"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -416,9 +402,7 @@
 			"periodStart": 2026,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"develop"
-			],
+			"facets": ["develop"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -481,9 +465,7 @@
 			"periodStart": 2026,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"develop"
-			],
+			"facets": ["develop"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -540,9 +522,7 @@
 			"periodStart": 2026,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"develop"
-			],
+			"facets": ["develop"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -610,9 +590,7 @@
 			"periodStart": 2026,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"develop"
-			],
+			"facets": ["develop"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -664,9 +642,7 @@
 			"periodStart": 2026,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"develop"
-			],
+			"facets": ["develop"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -723,9 +699,7 @@
 			"periodStart": 2026,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"develop"
-			],
+			"facets": ["develop"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -788,9 +762,7 @@
 			"periodStart": 2026,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"develop"
-			],
+			"facets": ["develop"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -847,9 +819,7 @@
 			"periodStart": 2026,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"develop"
-			],
+			"facets": ["develop"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -906,9 +876,7 @@
 			"periodStart": 2025,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"other"
-			],
+			"facets": ["other"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -935,9 +903,7 @@
 			"periodStart": 2025,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"video"
-			],
+			"facets": ["video"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -983,9 +949,7 @@
 			"periodStart": 2024,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"video"
-			],
+			"facets": ["video"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -1037,9 +1001,7 @@
 			"periodStart": 2024,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"video"
-			],
+			"facets": ["video"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -1073,9 +1035,7 @@
 			"periodStart": 2025,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"video"
-			],
+			"facets": ["video"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -1102,9 +1062,7 @@
 			"periodStart": 2025,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"design"
-			],
+			"facets": ["design"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -1161,9 +1119,7 @@
 			"periodStart": 2025,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"develop"
-			],
+			"facets": ["develop"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -1209,9 +1165,7 @@
 			"periodStart": 2025,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"develop"
-			],
+			"facets": ["develop"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -1251,10 +1205,7 @@
 			"periodStart": 2024,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"develop",
-				"video"
-			],
+			"facets": ["develop", "video"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -1300,9 +1251,7 @@
 			"periodStart": 2025,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"develop"
-			],
+			"facets": ["develop"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -1342,9 +1291,7 @@
 			"periodStart": 2026,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"video"
-			],
+			"facets": ["video"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -1416,9 +1363,7 @@
 			"periodStart": 2025,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"develop"
-			],
+			"facets": ["develop"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -1470,10 +1415,7 @@
 			"periodStart": 2025,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"design",
-				"video"
-			],
+			"facets": ["design", "video"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -1500,9 +1442,7 @@
 			"periodStart": 2024,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"video"
-			],
+			"facets": ["video"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -1554,9 +1494,7 @@
 			"periodStart": 2024,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"design"
-			],
+			"facets": ["design"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -1583,9 +1521,7 @@
 			"periodStart": 2025,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"design"
-			],
+			"facets": ["design"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -1642,9 +1578,7 @@
 			"periodStart": 2025,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"develop"
-			],
+			"facets": ["develop"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -1690,9 +1624,7 @@
 			"periodStart": 2025,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"video"
-			],
+			"facets": ["video"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -1775,9 +1707,7 @@
 			"periodStart": 2025,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"develop"
-			],
+			"facets": ["develop"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -1871,9 +1801,7 @@
 			"periodStart": 2024,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"video"
-			],
+			"facets": ["video"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -1907,9 +1835,7 @@
 			"periodStart": 2025,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"video"
-			],
+			"facets": ["video"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -1949,9 +1875,7 @@
 			"periodStart": 2025,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"develop"
-			],
+			"facets": ["develop"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -2254,9 +2178,7 @@
 			"periodStart": 2024,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"video"
-			],
+			"facets": ["video"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -2302,9 +2224,7 @@
 			"periodStart": 2025,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"develop"
-			],
+			"facets": ["develop"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -2387,9 +2307,7 @@
 			"periodStart": 2026,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"design"
-			],
+			"facets": ["design"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -2461,9 +2379,7 @@
 			"periodStart": 2024,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"video"
-			],
+			"facets": ["video"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -2503,9 +2419,7 @@
 			"periodStart": 2024,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"video"
-			],
+			"facets": ["video"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -2551,9 +2465,7 @@
 			"periodStart": 2024,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"video"
-			],
+			"facets": ["video"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -2599,9 +2511,7 @@
 			"periodStart": 2024,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"video"
-			],
+			"facets": ["video"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -2647,9 +2557,7 @@
 			"periodStart": 2025,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"develop"
-			],
+			"facets": ["develop"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -2739,9 +2647,7 @@
 			"periodStart": 2025,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"develop"
-			],
+			"facets": ["develop"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -2799,9 +2705,7 @@
 			"periodStart": 2024,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"video"
-			],
+			"facets": ["video"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -2847,9 +2751,7 @@
 			"periodStart": 2024,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"video"
-			],
+			"facets": ["video"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -2901,9 +2803,7 @@
 			"periodStart": 2025,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"design"
-			],
+			"facets": ["design"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -3019,10 +2919,7 @@
 			"periodStart": 2025,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"design",
-				"develop"
-			],
+			"facets": ["design", "develop"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -3382,9 +3279,7 @@
 			"periodStart": 2025,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"video"
-			],
+			"facets": ["video"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -3508,9 +3403,7 @@
 			"periodStart": 2025,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"video"
-			],
+			"facets": ["video"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -3556,9 +3449,7 @@
 			"periodStart": 2024,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"develop"
-			],
+			"facets": ["develop"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -3604,9 +3495,7 @@
 			"periodStart": 2024,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"develop"
-			],
+			"facets": ["develop"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -3640,9 +3529,7 @@
 			"periodStart": 2026,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"design"
-			],
+			"facets": ["design"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -3714,9 +3601,7 @@
 			"periodStart": 2024,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"video"
-			],
+			"facets": ["video"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -3762,9 +3647,7 @@
 			"periodStart": 2025,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"video"
-			],
+			"facets": ["video"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -3910,11 +3793,7 @@
 			"periodStart": 2026,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"design",
-				"develop",
-				"video"
-			],
+			"facets": ["design", "develop", "video"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -3983,9 +3862,7 @@
 			"periodStart": 2024,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"video"
-			],
+			"facets": ["video"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -4019,9 +3896,7 @@
 			"periodStart": 2023,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"develop"
-			],
+			"facets": ["develop"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -4061,9 +3936,7 @@
 			"periodStart": 2024,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"video"
-			],
+			"facets": ["video"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -4103,9 +3976,7 @@
 			"periodStart": 2025,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"design"
-			],
+			"facets": ["design"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -4151,10 +4022,7 @@
 			"periodStart": 2025,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"design",
-				"develop"
-			],
+			"facets": ["design", "develop"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -4200,9 +4068,7 @@
 			"periodStart": 2025,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"video"
-			],
+			"facets": ["video"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -4296,9 +4162,7 @@
 			"periodStart": 2025,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"design"
-			],
+			"facets": ["design"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -4344,9 +4208,7 @@
 			"periodStart": 2024,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"design"
-			],
+			"facets": ["design"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -4392,9 +4254,7 @@
 			"periodStart": 2025,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"develop"
-			],
+			"facets": ["develop"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -4434,9 +4294,7 @@
 			"periodStart": 2024,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"design"
-			],
+			"facets": ["design"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -4475,10 +4333,7 @@
 			"periodStart": 2025,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"design",
-				"develop"
-			],
+			"facets": ["design", "develop"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -4535,9 +4390,7 @@
 			"periodStart": 2025,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"video"
-			],
+			"facets": ["video"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -4638,9 +4491,7 @@
 			"periodStart": 2024,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"video"
-			],
+			"facets": ["video"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -4686,11 +4537,7 @@
 			"periodStart": 2025,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"design",
-				"develop",
-				"video"
-			],
+			"facets": ["design", "develop", "video"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -4748,9 +4595,7 @@
 			"periodStart": 2024,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"develop"
-			],
+			"facets": ["develop"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -4790,10 +4635,7 @@
 			"periodStart": 2025,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"design",
-				"develop"
-			],
+			"facets": ["design", "develop"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",
@@ -4827,9 +4669,7 @@
 			"periodStart": 2024,
 			"periodEnd": null,
 			"periodLabel": null,
-			"facets": [
-				"develop"
-			],
+			"facets": ["develop"],
 			"technologies": [],
 			"status": "published",
 			"visibility": "public",

@@ -27,8 +27,8 @@
  * randomness, no external fetch at render time.
  */
 
-import { COLORS, FONT, escapeXml, truncate } from '../render/card.ts';
 import type { ProfileCardModel } from '../data/model.ts';
+import { COLORS, FONT, escapeXml, truncate } from '../render/card.ts';
 
 export const NOW_WIDTH = 800;
 export const NOW_HEIGHT = 512;

@@ -147,7 +147,10 @@ statements.push('');
 const now = Date.now();
 for (const tool of manifest.tools) {
 	const description = (tool.description ?? tool.notes ?? '').toString();
-	const license = tool.license === null || tool.license === undefined ? 'NULL' : `'${escapeSingleQuote(tool.license)}'`;
+	const license =
+		tool.license === null || tool.license === undefined
+			? 'NULL'
+			: `'${escapeSingleQuote(tool.license)}'`;
 	statements.push(
 		`INSERT OR REPLACE INTO tool (slug, display_name, description, canonical_repo, pinned_sha, delivery_kind, classification, license, notes, created_at, updated_at) VALUES ('${escapeSingleQuote(tool.slug)}', '${escapeSingleQuote(tool.display_name ?? '')}', '${escapeSingleQuote(description)}', '${escapeSingleQuote(tool.source?.canonical_repo ?? '')}', '${escapeSingleQuote(tool.source?.pinned_sha ?? '')}', '${escapeSingleQuote(tool.delivery?.kind ?? 'host_disabled')}', '${escapeSingleQuote(tool.classification ?? 'not_integrable_yet')}', ${license}, '${escapeSingleQuote(tool.notes ?? '')}', ${now}, ${now});`,
 	);

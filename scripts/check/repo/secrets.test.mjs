@@ -104,7 +104,10 @@ function runInIsolatedRepo(
 		'_worker/secrets.mjs',
 	]) {
 		mkdirSync(dirname(join(scriptsDir, dep)), { recursive: true });
-		writeFileSync(join(scriptsDir, dep), readFileSync(resolve(HERE, '../../../scripts/', dep), 'utf8'));
+		writeFileSync(
+			join(scriptsDir, dep),
+			readFileSync(resolve(HERE, '../../../scripts/', dep), 'utf8'),
+		);
 	}
 
 	// Issue #247: no wrangler config is planted in the isolated repo.

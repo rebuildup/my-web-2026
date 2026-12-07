@@ -1,9 +1,9 @@
 import { Hono } from 'hono';
 import type { ApiKeyContext } from '../api-keys/middleware.ts';
 import { requireApiKey, requireResourceAction } from '../api-keys/middleware.ts';
+import { jsonBody, methodNotAllowed } from '../core/validation.ts';
 import { scheduleRenderedRefresh } from '../github-profile/render/rendered.ts';
 import { rateLimitWrite } from '../middleware/rate-limit.ts';
-import { jsonBody, methodNotAllowed } from '../core/validation.ts';
 import { PresenceSnapshotBody, type PresenceSnapshotValue } from './schema.ts';
 import { upsertDiscordPresence } from './store.ts';
 

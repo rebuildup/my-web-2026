@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { runStatement } from '../../scripts/d1/driver.mjs';
 import {
 	assertLocalOnlySpecMaySkip,
 	isLocalBaseUrl,
 	localOnlyAcknowledged,
 } from '../../scripts/_local/only-spec.mjs';
+import { runStatement } from '../../scripts/d1/driver.mjs';
 import { BLOCKED_LINK_CLASS } from '../../src/portfolio/markdown/lexer.ts';
 import {
 	MARKDOWN_XSS_FIXTURE_COLUMNS,

@@ -1,8 +1,13 @@
 /// <reference path="../../../node_modules/@cloudflare/vitest-plugin/types/cloudflare-test.d.ts" />
 import { SELF, applyD1Migrations, env } from 'cloudflare:test';
 import { beforeAll, describe, expect, it } from 'vitest';
+import {
+	HTTP_STATUS_EXPECTATIONS,
+	evaluateObservation,
+	observeResponse,
+	surfaceFromHtml,
+} from '../../../scripts/_seo/status-contract.mjs';
 import { CANONICAL_ORIGIN } from '../../../scripts/lib/runtime/boundary.mjs';
-import { HTTP_STATUS_EXPECTATIONS, evaluateObservation, observeResponse, surfaceFromHtml } from '../../../scripts/_seo/status-contract.mjs';
 import { REACTIONS_MIGRATIONS } from '../../support/reactions-schema.ts';
 import { applyPortfolioSchema, seedPortfolioRow } from '../fixtures/portfolio-d1.ts';
 

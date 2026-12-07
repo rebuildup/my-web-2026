@@ -1,6 +1,6 @@
 import { css, cx } from '../../../styled-system/css';
-import { Container } from '../primitives/layout/Container.tsx';
 import { StateMark, type StateMarkKind } from '../primitives/feedback/StateMark.tsx';
+import { Container } from '../primitives/layout/Container.tsx';
 import type {
 	ErrorStateAlternative,
 	ErrorStateDefinition,

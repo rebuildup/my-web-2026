@@ -16,6 +16,15 @@
  *   - `test/contract/media/ogp-card.test.ts` — the CI gate
  *   - `docs/verification/seo/ogp-preview.md` — reproduction
  */
-export {CANONICAL_ORIGIN, DEFERRED_SURFACES, FALLBACK_CARD, FALLBACK_CARD_URL, OG_TYPES, ROUTE_COVERAGE, SITE_LOCALE, SITE_NAME} from './contract.ts';
-export type {SocialCardRouteCoverage} from './contract.ts';
-export {composeSocialCard, fallbackCardImage, resolveCardImage} from './card.ts';
+export {
+	CANONICAL_ORIGIN,
+	DEFERRED_SURFACES,
+	FALLBACK_CARD,
+	FALLBACK_CARD_URL,
+	OG_TYPES,
+	ROUTE_COVERAGE,
+	SITE_LOCALE,
+	SITE_NAME,
+} from './contract.ts';
+export type { SocialCardRouteCoverage } from './contract.ts';
+export { composeSocialCard, fallbackCardImage, resolveCardImage } from './card.ts';

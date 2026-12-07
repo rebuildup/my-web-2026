@@ -261,7 +261,7 @@ i${offset}: issue(number: ${number}) {
 }`,
 			)
 			.join('\n');
-		const query = `query { repo(owner: ${JSON.stringify(owner)}, name: ${JSON.stringify(name)}) {${fields} } }`;
+		const query = `query { repository(owner: ${JSON.stringify(owner)}, name: ${JSON.stringify(name)}) {${fields} } }`;
 		const response = await fetchImpl(GRAPHQL_API, {
 			method: 'POST',
 			headers: { ...headersFor(token), 'content-type': 'application/json' },

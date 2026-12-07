@@ -12,7 +12,7 @@ import {
 	restoreExitCodeFor,
 	restoreMediaObject,
 	sha256Hex,
-} from './media-restore.ts';
+} from './restore.ts';
 
 /**
  * Unit tests for the R2 media restore model (Issue #462).

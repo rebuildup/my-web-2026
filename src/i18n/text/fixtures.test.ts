@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { PORTFOLIO_SLUG_GRAMMAR } from '../portfolio/schema.ts';
-import { EMOJI_SLUG_GRAMMAR } from '../reactions/slug-regex.ts';
+import { PORTFOLIO_SLUG_GRAMMAR } from '../../portfolio/data/schema.ts';
+import { EMOJI_SLUG_GRAMMAR } from '../../reactions/slug-regex.ts';
 import {
 	UNICODE_FIXTURES,
 	type UnicodeFixture,

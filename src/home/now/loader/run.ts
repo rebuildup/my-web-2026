@@ -14,19 +14,19 @@
  * one entry to `FACT_SOURCES` — the component and the page do not change.
  */
 
-import githubActivityJson from '../feed/github-activity.json' with { type: 'json' };
-import { activityProjectRecords, readGitHubActivitySnapshot } from '../feed/state.ts';
-import gitFactsJson from './git-facts.json' with { type: 'json' };
-import type { GitFactsSnapshot } from './providers.ts';
+import githubActivityJson from '../../feed/github-activity.json' with { type: 'json' };
+import { activityProjectRecords, readGitHubActivitySnapshot } from '../../feed/live/state.ts';
+import gitFactsJson from '../../../../scripts/tasks/git-facts.mjs' with { type: 'json' };
+import type { GitFactsSnapshot } from '../providers.ts';
 import {
 	createGitSnapshotSource,
 	createHandwrittenSource,
 	gitSnapshotFacts,
 	handwrittenFacts,
-} from './providers.ts';
-import { PROJECT_ROSTER } from './roster.ts';
-import { composeRecords, createCurrentProjectsLoader, selectPublishedProjects } from './source.ts';
-import type { CurrentProjectRecord } from './types.ts';
+} from '../providers.ts';
+import { PROJECT_ROSTER } from '../data/roster.ts';
+import { composeRecords, createCurrentProjectsLoader, selectPublishedProjects } from '../data/source.ts';
+import type { CurrentProjectRecord } from '../data/types.ts';
 
 /**
  * The committed git snapshot, typed.

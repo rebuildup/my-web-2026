@@ -4,7 +4,7 @@ import {
 	DEFAULT_TIMEOUT_MS,
 	type OutboundTransport,
 	fetchExternalUrl,
-} from './outbound-fetch.ts';
+} from './fetch.ts';
 
 /**
  * Behaviour of the outbound fetch adapter (Issue #453).

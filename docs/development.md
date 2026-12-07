@@ -562,7 +562,7 @@ module level, read it only inside the handler, and still be pulled
 into the preview by a story that imports nothing but its export types.
 So server-only bindings are resolved with `await import(…)` **inside**
 the handler body (`src/home/reactions/load.ts`,
-`src/admin/emoji/load.ts`), and a dynamic `import()` outside
+`src/admin/emoji-catalog/load.ts`), and a dynamic `import()` outside
 every handler body is walked even when no export reaches the
 declaration that holds it. The seam edge itself is printed as `seam`,
 not hidden. The factory is found under whatever local name the module

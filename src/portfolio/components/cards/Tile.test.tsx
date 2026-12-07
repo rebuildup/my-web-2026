@@ -4,8 +4,8 @@ import type {
 	PortfolioFacet,
 	PortfolioMedia as PortfolioMediaData,
 	PortfolioProject,
-} from '../schema.ts';
-import { ProjectCard } from './ProjectCard.tsx';
+} from '../../../contact/schema.ts';
+import { ProjectCard } from './Tile.tsx';
 
 /**
  * ProjectCard — category cue is never colour alone (Issue #411).

@@ -9,7 +9,7 @@ import { getCompactPrivacyNotice } from '../home/privacy/load.ts';
 import { getHomeReactions } from '../home/public.ts';
 import { ReactionsWidget } from '../home/reactions/widget.tsx';
 import { DotfilesIntroductionPage } from '../projects/DotfilesIntroductionPage.tsx';
-import { getDotfilesIntroduction } from '../projects/state.ts';
+import { getDotfilesIntroduction } from '../projects/snapshot.ts';
 
 /**
  * `/projects/dotfiles` — public introduction to `rebuildup/dotfiles`

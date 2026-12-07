@@ -8,7 +8,7 @@ import {
 	articleRegion,
 	executableMarkupFindings,
 	markdownXssFixtureRowValues,
-} from '../fixtures/markdown-xss-fixtures.ts';
+} from '../../fixtures/markdown-xss-fixtures.ts';
 
 /**
  * Worker-level XSS boundary for the article renderer (Issue #451).

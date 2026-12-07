@@ -1,19 +1,19 @@
-import { css, cx } from '../../../styled-system/css';
-import { Badge } from '../../editorial/primitives/Badge.tsx';
-import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow.tsx';
-import { Grid } from '../../editorial/primitives/Grid.tsx';
-import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol.tsx';
-import { PageSection } from '../../editorial/primitives/PageSection.tsx';
-import { Panel, type PanelVariant } from '../../editorial/primitives/Panel.tsx';
-import { SectionHeading } from '../../editorial/primitives/SectionHeading.tsx';
-import { TextLink } from '../../editorial/primitives/TextLink.tsx';
-import { cardTitleClassName, cardTitleLinkClassName } from '../../editorial/primitives/card-title.ts';
-import { ARROW_FORWARD_PATH } from '../../editorial/primitives/material-symbol-paths.ts';
-import { CAPABILITIES } from '../capabilities/registry.ts';
-import { VisitTrail } from '../guide/VisitTrail.tsx';
-import type { GuideCategory, GuideEntry } from '../guide/ledger.ts';
-import { GUIDE_LEDGER } from '../guide/ledger.ts';
-import { selectGuideRows } from '../guide/select.ts';
+import { css, cx } from '../../styled-system/css';
+import { Badge } from '../editorial/primitives/controls/Badge.tsx';
+import { Cluster, Stack, listResetClassName } from '../editorial/primitives/layout/Flow.tsx';
+import { Grid } from '../editorial/primitives/layout/Grid.tsx';
+import { MaterialSymbol } from '../editorial/primitives/media/Symbol.tsx';
+import { PageSection } from '../editorial/primitives/blocks/PageSection.tsx';
+import { Panel, type PanelVariant } from '../editorial/primitives/feedback/Panel.tsx';
+import { SectionHeading } from '../editorial/primitives/blocks/SectionHeading.tsx';
+import { TextLink } from '../editorial/primitives/feedback/TextLink.tsx';
+import { cardTitleClassName, cardTitleLinkClassName } from '../editorial/primitives/type/card-title.ts';
+import { ARROW_FORWARD_PATH } from '../editorial/primitives/media/materialSymbolPaths.ts';
+import { CAPABILITIES } from './capabilities/registry.ts';
+import { VisitTrail } from './guide/VisitTrail.tsx';
+import type { GuideCategory, GuideEntry } from './guide/ledger.ts';
+import { GUIDE_LEDGER } from './guide/ledger.ts';
+import { selectGuideRows } from './guide/select.ts';
 
 /**
  * Explore — the merged "where can I go" section of the home page

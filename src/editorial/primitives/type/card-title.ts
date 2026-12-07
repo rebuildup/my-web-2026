@@ -1,4 +1,4 @@
-import { css } from '../../../styled-system/css';
+import { css } from '../../../../styled-system/css';
 
 /**
  * Card title — the `xl` heading every entity card shares

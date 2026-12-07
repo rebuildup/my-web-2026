@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { selectActivitySnapshot } from './live.ts';
+import { selectActivitySnapshot } from './stream.ts';
 
 /**
  * Snapshot selection contract (Issues #316 / #319 / #932): the D1

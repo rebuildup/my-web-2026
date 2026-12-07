@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:test';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { ABOUT_DATA } from './data.ts';
+import { ABOUT_DATA } from '../profile/data.ts';
 import { loadAbout } from './load.ts';
 
 /**

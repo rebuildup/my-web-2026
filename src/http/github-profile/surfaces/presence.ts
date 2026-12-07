@@ -1,7 +1,7 @@
-import { COLORS, FONT, escapeXml, truncate } from './card.ts';
-import { formatJst } from './jst.ts';
-import type { ProfileCardModel } from './model.ts';
-import { renderContractAttr } from './render-contract.ts';
+import { COLORS, FONT, escapeXml, truncate } from '../render/card.ts';
+import { formatJst } from '../data/jst.ts';
+import type { ProfileCardModel } from '../data/model.ts';
+import { renderContractAttr } from '../render/contract.ts';
 
 /**
  * Discord presence chip — `GET /api/v1/github-profile/presence`

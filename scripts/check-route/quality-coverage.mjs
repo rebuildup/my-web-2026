@@ -92,7 +92,7 @@ const AUDIENCES = new Set(['public', 'admin', 'internal']);
 /** Reasons that mean "the author wrote nothing". */
 const PLACEHOLDER_REASONS = new Set(['tbd', 'todo', 'n/a', 'na', 'none', 'later', '-']);
 
-/** `createFileRoute('/admin/invites_/accept')` — the route id. */
+/** `createFileRoute('/admin/invitations_/accept')` — the route id. */
 const ROUTE_ID_PATTERN = /createFileRoute\(\s*(['"])([^'"]+)\1/;
 
 /**

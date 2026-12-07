@@ -1,15 +1,15 @@
-import { css, cx } from '../../../styled-system/css';
-import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow.tsx';
-import { Grid, GridItem } from '../../editorial/primitives/Grid.tsx';
-import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol.tsx';
-import { StateMark } from '../../editorial/primitives/StateMark.tsx';
-import { cardTitleClassName } from '../../editorial/primitives/card-title.ts';
-import { ARROW_FORWARD_PATH } from '../../editorial/primitives/materialSymbolPaths.ts';
-import { focusRing, vStackGap3Plain } from '../../editorial/primitives/shared-styles.ts';
-import type { PortfolioProject } from '../schema.ts';
-import { FACET_LABEL } from '../vocabulary.ts';
-import { MediaPlaceholder } from './MediaPlaceholder.tsx';
-import { PortfolioMediaFigure } from './PortfolioMedia.tsx';
+import { css, cx } from '../../../../styled-system/css';
+import { Cluster, Stack, listResetClassName } from '../../../editorial/primitives/layout/Flow.tsx';
+import { Grid, GridItem } from '../../../editorial/primitives/layout/Grid.tsx';
+import { MaterialSymbol } from '../../../editorial/primitives/media/Symbol.tsx';
+import { StateMark } from '../../../editorial/primitives/feedback/StateMark.tsx';
+import { cardTitleClassName } from '../../../editorial/primitives/type/card-title.ts';
+import { ARROW_FORWARD_PATH } from '../../../editorial/primitives/media/materialSymbolPaths.ts';
+import { focusRing, vStackGap3Plain } from '../../../editorial/primitives/type/shared-styles.ts';
+import type { PortfolioProject } from '../../data/schema.ts';
+import { FACET_LABEL } from '../../data/vocabulary.ts';
+import { MediaPlaceholder } from '../MediaPlaceholder.tsx';
+import { PortfolioMediaFigure } from '../lists/Media.tsx';
 
 /**
  * SelectedWorks — the exhibition band that proves what the site is

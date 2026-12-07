@@ -1,7 +1,7 @@
 import type {
 	PortfolioCaseStudyClaimClass,
 	PortfolioCaseStudySection,
-} from '../components/detail/PortfolioCaseStudy.tsx';
+} from '../components/entry/PortfolioCaseStudy.tsx';
 
 /**
  * Case-study fixture for Issue #519 — one real, already-public work.

@@ -515,7 +515,7 @@ export const SCOPE_DECISIONS = [
 		steps: [
 			'管理画面にログインして `/admin/keys` を開き、step-up 確認（パスワード確認）の窓が 5 分であることを表示していることを確認する（`src/admin/credentials/step-up-panel.tsx`）。',
 			'窓が切れたあとの挙動（step-up が失われ、発行できなくなる等）を確認する。',
-			'認証前の画面（`/`・`/about`・`/contact`・`/portfolio`・`/tools`・`/admin/login`・`/admin/invites_/accept`）に時間制限のある操作が無いかを確認する。',
+			'認証前の画面（`/`・`/about`・`/contact`・`/portfolio`・`/tools`・`/admin/login`・`/admin/invitations_/accept`）に時間制限のある操作が無いかを確認する。',
 			'管理画面を適合の主張に含めるかどうか、含める場合はこの窓が SC 2.2.1 に当たるかを判断し、判定と根拠を記録する。',
 		],
 	},
@@ -665,12 +665,12 @@ export const SCOPE_DECISIONS = [
 		sc: '3.3.3',
 		disposition: 'applicable-unverified',
 		reason:
-			'入力の拒否メッセージを持つフォームがある。`/admin/invites_/accept` は `FAILURE_COPY`（`src/admin/invites/accept-view.tsx`）で修正の提案を含む文言を持つが、`/admin/login` は Better Auth の 401 を受けて独自のパスワードエラーを描かない。すべての拒否に提案が揃っているかは未判定。',
+			'入力の拒否メッセージを持つフォームがある。`/admin/invitations_/accept` は `FAILURE_COPY`（`src/admin/invites/accept-view.tsx`）で修正の提案を含む文言を持つが、`/admin/login` は Better Auth の 401 を受けて独自のパスワードエラーを描かない。すべての拒否に提案が揃っているかは未判定。',
 		evidence:
 			'各拒否状態のメッセージが修正の提案を含むかを確認し、提案が欠けている拒否を洗い出す。',
 		reviewer: 'owner',
 		steps: [
-			'`/admin/invites_/accept` を開き、無効なトークン・期限切れ・使用済み・メールアドレス重複・パスワード不足の各状態を再現する（`FAILURE_COPY` の各文言）。',
+			'`/admin/invitations_/accept` を開き、無効なトークン・期限切れ・使用済み・メールアドレス重複・パスワード不足の各状態を再現する（`FAILURE_COPY` の各文言）。',
 			'各メッセージが修正の提案を含むか（例: 「管理者から再発行を受けてください」「8 文字以上」）を記録する。',
 			'`/admin/login` で誤ったパスワードを投入し、画面のフィードバックを記録する（`src/routes/admin.login.tsx` は Better Auth の 401 を受けて独自のエラーを描かない）。',
 			'提案が欠けている拒否があれば、判定と該当文言を記録する。',
@@ -685,7 +685,7 @@ export const SCOPE_DECISIONS = [
 			'各送信が SC 3.3.4 の対象（法的・財務・利用者制御可能データ）に当たるかを確認し、3 つの例外のいずれかで満たされるかを判断する。',
 		reviewer: 'owner',
 		steps: [
-			'管理画面のデータ送信面（`/admin/invitations` の招待作成、`/admin/credentials` の API キー発行、`/admin/images` の画像登録）を開く。',
+			'管理画面のデータ送信面（`/admin/invitations` の招待作成、`/admin/keys` の API キー発行、`/admin/images` の画像登録）を開く。',
 			'各送信が SC 3.3.4 の対象に当たるか（法的・財務・利用者制御可能データの変更か）を判断する。',
 			'変更前の確認・変更後の取り消し（招待の revoke、キーと画像の削除）が用意されているかを画面上で確認する。',
 			'3 つの例外のいずれかで満たされるかを判断し、判定と根拠を記録する。',

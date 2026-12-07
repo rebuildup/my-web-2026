@@ -1,7 +1,7 @@
 import { SELF, applyD1Migrations, env } from 'cloudflare:test';
 /// <reference path="../../../node_modules/@cloudflare/vitest-plugin/types/cloudflare-test.d.ts" />
 import { beforeAll, describe, expect, it } from 'vitest';
-import { REACTIONS_MIGRATIONS } from '../../../support/reactions-schema.ts';
+import { REACTIONS_MIGRATIONS } from '../../support/reactions-schema.ts';
 
 /**
  * D1 binding SELF smoke for my-web-2026.

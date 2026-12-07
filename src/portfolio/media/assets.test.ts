@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { isPublicMediaKey } from '../cloudflare/media-visibility.ts';
-import { composeMediaUrl, isValidR2Key } from './media.ts';
+import { isPublicMediaKey } from '../../cloudflare/media/visibility.ts';
+import { composeMediaUrl, isValidR2Key } from './assets.ts';
 
 /**
  * `composeMediaUrl` tests (Issue #77, Decision 5).

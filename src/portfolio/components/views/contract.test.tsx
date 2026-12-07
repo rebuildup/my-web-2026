@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import type { PortfolioLink, PortfolioMedia, PortfolioProject } from '../schema.ts';
+import type { PortfolioLink, PortfolioMedia, PortfolioProject } from '../../data/schema.ts';
 import { DesignView } from './DesignView.tsx';
 import { DevelopView } from './DevelopView.tsx';
 import { VideoView } from './VideoView.tsx';

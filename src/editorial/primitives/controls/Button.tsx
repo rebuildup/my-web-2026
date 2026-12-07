@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes, ElementType, ReactNode } from 'react';
-import { css, cx } from '../../../styled-system/css';
-import type { SystemStyleObject } from '../../../styled-system/types';
+import { css, cx } from '../../../../styled-system/css';
+import type { SystemStyleObject } from '../../../../styled-system/types/index.d.ts';
 
 /**
  * Button — the only owner of control chrome (ADR-0022 C-6,

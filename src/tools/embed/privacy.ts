@@ -69,7 +69,7 @@
  * never disagree about which document the host mounts.
  */
 
-import { resolveToolFrameSrc } from './embed-policy.ts';
+import { resolveToolFrameSrc } from './policy.ts';
 
 /* ------------------------------------------------------------------ *
  * 1. scope

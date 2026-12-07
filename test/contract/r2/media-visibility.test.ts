@@ -9,7 +9,7 @@ import {
 } from '../../../src/cloudflare/media/visibility.ts';
 import { getImageStream, uploadImage } from '../../../src/http/reactions/images.ts';
 import { composeMediaUrl } from '../../../src/portfolio/media/assets.ts';
-import { sequentialGuessKeys } from '../../../support/r2-sequential.ts';
+import { sequentialGuessKeys } from '../../support/r2-sequential.ts';
 
 /**
  * R2 public / private object boundary, executed against the local

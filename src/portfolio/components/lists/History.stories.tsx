@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { MY_WEB_2026_PROJECT_HISTORY } from '../fixtures/project-history.ts';
-import { PortfolioProjectHistory } from './PortfolioProjectHistory.tsx';
+import { MY_WEB_2026_PROJECT_HISTORY } from '../../fixtures/project-history.ts';
+import { PortfolioProjectHistory } from './History.tsx';
 
 /**
  * PortfolioProjectHistory stories — Issue #518.

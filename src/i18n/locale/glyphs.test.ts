@@ -9,7 +9,7 @@ import {
 	glyphSampleIds,
 	glyphSamples,
 } from './glyphs.fixture.ts';
-import { describeUnicode, findCompatibilityFoldChanges } from './unicode.ts';
+import { describeUnicode, findCompatibilityFoldChanges } from '../text/unicode.ts';
 
 /**
  * Contract tests for the heading-glyph fixture (Issue #432).

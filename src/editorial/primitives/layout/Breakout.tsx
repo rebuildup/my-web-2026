@@ -1,5 +1,5 @@
 import type { ElementType, ReactNode } from 'react';
-import { css, cx } from '../../../styled-system/css';
+import { css, cx } from '../../../../styled-system/css';
 
 /**
  * Breakout — lets ONE block inside a `PageSection` exceed the

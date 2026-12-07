@@ -3,7 +3,7 @@ import { SELF, applyD1Migrations, env } from 'cloudflare:test';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { AdminSession } from '../../../src/admin/auth/load.ts';
 import { deleteApiKeyImpl } from '../../../src/admin/credentials/load.ts';
-import { auth } from '../../../support/better-auth.ts';
+import { auth } from '../../support/better-auth.ts';
 
 /**
  * API key scope + revocation regression matrix (Issue #442).

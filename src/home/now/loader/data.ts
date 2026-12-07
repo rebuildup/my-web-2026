@@ -1,6 +1,6 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
-import type { CurrentProjectRecord, ProjectFact } from './types.ts';
+import type { CurrentProjectRecord, ProjectFact } from '../data/types.ts';
 
 /**
  * The current-projects records for a base date (Issue #316).
@@ -29,15 +29,15 @@ const Input = z.object({ today: z.string() });
 export const getCurrentProjects = createServerFn({ method: 'GET' })
 	.validator(Input)
 	.handler(async ({ data }): Promise<readonly CurrentProjectRecord[]> => {
-		const { currentProjectsLoader } = await import('./loader.ts');
+		const { currentProjectsLoader } = await import('./run.ts');
 		// Issues #316 / #932 — the GitHub-observed projects come from
 		// the same preferred snapshot the status card reads: the D1
 		// document the operator sync job pushes when it is valid and
 		// fresher than the committed artefact. Both modules are
 		// imported inside the handler so neither the binding nor the
 		// snapshot JSON enters the client bundle.
-		const { readPreferredGitHubActivitySnapshot } = await import('../feed/live.ts');
-		const { activityProjectRecords } = await import('../feed/state.ts');
+		const { readPreferredGitHubActivitySnapshot } = await import('../../feed/live/stream.ts');
+		const { activityProjectRecords } = await import('../../feed/live/state.ts');
 		const snapshot = await readPreferredGitHubActivitySnapshot();
 		const githubProjects = snapshot ? activityProjectRecords(snapshot) : null;
 		const records = await currentProjectsLoader.loadCurrentProjects(data.today, githubProjects);

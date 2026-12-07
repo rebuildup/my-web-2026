@@ -2,7 +2,7 @@
 import { SELF, applyD1Migrations, env } from 'cloudflare:test';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { listAllTools } from '../../../src/tools/registry.ts';
-import { REACTIONS_MIGRATIONS } from '../../../support/reactions-schema.ts';
+import { REACTIONS_MIGRATIONS } from '../../support/reactions-schema.ts';
 
 /**
  * Lazy media / iframe contract (Issue #487).

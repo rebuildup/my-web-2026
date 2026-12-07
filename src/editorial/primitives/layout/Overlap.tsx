@@ -1,5 +1,5 @@
 import type { ElementType, ReactNode } from 'react';
-import { css, cx } from '../../../styled-system/css';
+import { css, cx } from '../../../../styled-system/css';
 
 /**
  * Overlap — figure/ground layering inside one grid cell

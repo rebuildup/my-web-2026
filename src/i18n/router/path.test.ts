@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ADMIN_SURFACE_NAMESPACE, isPathInNamespace, normaliseRouterPathname } from './router-path.ts';
+import { ADMIN_SURFACE_NAMESPACE, isPathInNamespace, normaliseRouterPathname } from './path.ts';
 
 /**
  * The request-path reading contract (Issue #700).
@@ -30,11 +30,11 @@ import { ADMIN_SURFACE_NAMESPACE, isPathInNamespace, normaliseRouterPathname } f
 describe('normaliseRouterPathname', () => {
 	it.each<[string, string]>([
 		// The reading is decode-then-case-fold, in the router's order.
-		['/admin/keys', '/admin/credentials'],
+		['/admin/keys', '/admin/keys'],
 		['/ADMIN/KEYS', '/admin/keys'],
 		['/Admin/Login', '/admin/login'],
 		['/%61dmin/keys', '/admin/keys'],
-		['/%61DMIN/KEYS', '/admin/credentials'],
+		['/%61DMIN/KEYS', '/admin/keys'],
 		['/%61dmin', '/admin'],
 		// `decodeURI` — not `decodeURIComponent` — leaves the reserved
 		// separators encoded, which is what keeps `/admin%2Fkeys` out

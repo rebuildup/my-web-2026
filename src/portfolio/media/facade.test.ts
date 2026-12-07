@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { PortfolioLink } from './schema.ts';
-import { composeVideoEmbedUrl, parseYouTubeVideoId, selectPortfolioVideo } from './video-facade.ts';
+import type { PortfolioLink } from '../data/schema.ts';
+import { composeVideoEmbedUrl, parseYouTubeVideoId, selectPortfolioVideo } from './facade.ts';
 
 /**
  * The YouTube facade contract (Issue #870).

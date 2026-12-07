@@ -1,5 +1,5 @@
-import { css, cx } from '../../../../styled-system/css';
-import { StateMark } from '../../../editorial/primitives/StateMark.tsx';
+import { css, cx } from '../../../../../styled-system/css';
+import { StateMark } from '../../../../editorial/primitives/feedback/StateMark.tsx';
 import {
 	cols1to2,
 	inlineIconRow,
@@ -8,8 +8,8 @@ import {
 	noteMonoXs,
 	spaceNoneTo6,
 	vStackGap1Min,
-} from '../../../editorial/primitives/shared-styles.ts';
-import type { DesignSystemMonoRole, DesignSystemTokenData } from '../tokens.ts';
+} from '../../../../editorial/primitives/type/shared-styles.ts';
+import type { DesignSystemMonoRole, DesignSystemTokenData } from '../../tokens.ts';
 
 /**
  * ColorSwatches — the colour section of `/design-system`.

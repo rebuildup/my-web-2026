@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import type { PortfolioAdjacent, PortfolioProject } from '../schema.ts';
+import type { PortfolioAdjacent, PortfolioProject } from '../../data/schema.ts';
 import { PortfolioDetail } from './PortfolioDetail.tsx';
 
 /**

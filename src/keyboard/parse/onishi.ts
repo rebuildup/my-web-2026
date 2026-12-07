@@ -11,7 +11,7 @@
  * so a future key the table does not know is still auditable.
  */
 
-import type { KeyboardHidMapping } from './types.ts';
+import type { KeyboardHidMapping } from '../types.ts';
 
 /** Maximum mappings accepted (the real file has 25). */
 const MAX_MAPPINGS = 256;

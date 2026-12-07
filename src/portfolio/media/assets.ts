@@ -35,7 +35,7 @@
  * Routes and UI must never recompose the URL themselves.
  */
 
-import { isPublicMediaKey, isValidMediaKey } from '../cloudflare/media-visibility.ts';
+import { isPublicMediaKey, isValidMediaKey } from '../../cloudflare/media/visibility.ts';
 
 /** Object key in the `MEDIA` binding. */
 export type R2Key = string;

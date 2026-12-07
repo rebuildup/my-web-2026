@@ -14,7 +14,7 @@
  *   - `/` (homepage) — the canonical landing surface; its only
  *     ancestor is `__root__` and a single-segment breadcrumb would
  *     read as a no-context link back to itself.
- *   - `/admin/login` and `/admin/invites_/accept` — auth
+ *   - `/admin/login` and `/admin/invitations_/accept` — auth
  *     waypoints rendered before authentication; showing a
  *     navigation chrome there would mislead the visitor about
  *     where they are in the IA.
@@ -59,7 +59,7 @@ export const BREADCRUMB_ROOT = Object.freeze({
 export const SUPPRESS_BREADCRUMB_LEAF_IDS: ReadonlySet<string> = new Set([
 	'/',
 	'/admin/login',
-	'/admin/invites_/accept',
+	'/admin/invitations_/accept',
 	'/design-system',
 ]);
 
@@ -172,7 +172,7 @@ export const ROUTE_LABELS: Readonly<Record<string, RouteLabel>> = {
 	},
 	'/admin': { label: 'Admin' },
 	'/admin/emoji-catalog': { label: '絵文字カタログ' },
-	'/admin/media': { label: 'リアクション画像' },
+	'/admin/images': { label: 'リアクション画像' },
 	'/admin/invitations': { label: '招待' },
-	'/admin/credentials': { label: 'API キー' },
+	'/admin/keys': { label: 'API キー' },
 };

@@ -1,9 +1,9 @@
-import { css } from '../../../../styled-system/css';
-import { Stack } from '../../../editorial/primitives/Flow.tsx';
-import { Grid } from '../../../editorial/primitives/Grid.tsx';
-import { PageSection } from '../../../editorial/primitives/PageSection.tsx';
-import { Panel, type PanelVariant } from '../../../editorial/primitives/Panel.tsx';
-import type { SectionTone } from '../../../editorial/primitives/tone-styles.ts';
+import { css } from '../../../../../styled-system/css';
+import { Stack } from '../../../../editorial/primitives/layout/Flow.tsx';
+import { Grid } from '../../../../editorial/primitives/layout/Grid.tsx';
+import { PageSection } from '../../../../editorial/primitives/blocks/PageSection.tsx';
+import { Panel, type PanelVariant } from '../../../../editorial/primitives/feedback/Panel.tsx';
+import type { SectionTone } from '../../../../editorial/primitives/type/tone-styles.ts';
 
 /**
  * ToneMatrix — the surface contract rendered, not described

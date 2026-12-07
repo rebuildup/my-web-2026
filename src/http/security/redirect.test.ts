@@ -43,7 +43,7 @@ function refused(candidate: unknown, policy = {} as Parameters<typeof classifyRe
 describe('classifyRedirectTarget — internal paths are accepted', () => {
 	it.each([
 		['/admin', '/admin'],
-		['/admin/keys', '/admin/credentials'],
+		['/admin/keys', '/admin/keys'],
 		['/', '/'],
 		['/admin?tab=keys#list', '/admin?tab=keys#list'],
 		// Percent-encoded separators that decode to a still-internal path.
@@ -61,7 +61,7 @@ describe('classifyRedirectTarget — internal paths are accepted', () => {
 	it('downgrades a same-origin absolute URL to its path', () => {
 		// The canonical production origin (ADR-0014). The caller never
 		// sees a host, only the internal path.
-		expect(accepted('https://rebuildup.dev/admin/keys?a=1#b', TRUSTED)).toBe('/admin/credentials?a=1#b');
+		expect(accepted('https://rebuildup.dev/admin/keys?a=1#b', TRUSTED)).toBe('/admin/keys?a=1#b');
 		expect(accepted('https://rebuildup.dev', TRUSTED)).toBe('/');
 		// Case-insensitive origin match (URL origins are lower-cased).
 		expect(accepted('https://Rebuildup.DEV/admin', TRUSTED)).toBe('/admin');
@@ -162,7 +162,7 @@ describe('classifyRedirectTarget — hostile shapes are refused', () => {
 describe('classifyRedirectTarget — policy', () => {
 	it('enforces allowedPrefixes', () => {
 		const policy = { ...TRUSTED, allowedPrefixes: ['/admin'] };
-		expect(accepted('/admin/keys', policy)).toBe('/admin/credentials');
+		expect(accepted('/admin/keys', policy)).toBe('/admin/keys');
 		expect(refused('/', policy)).toBe('path_not_allowed');
 		expect(refused('/about', policy)).toBe('path_not_allowed');
 		// The prefix is compared on the decoded value, so encoding does

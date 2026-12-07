@@ -2,9 +2,9 @@ import type { ComponentType } from 'react';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SITE_ORIGIN, PortfolioMarkdown } from './components/Markdown.tsx';
-import { HOSTILE_MD, TECHNICAL_ARTICLE_MD } from './fixtures/markdown';
-import { parseMarkdown } from './markdown.lexer.ts';
+import { DEFAULT_SITE_ORIGIN, PortfolioMarkdown } from '../components/Markdown.tsx';
+import { HOSTILE_MD, TECHNICAL_ARTICLE_MD } from '../fixtures/markdown/index.ts';
+import { parseMarkdown } from './lexer.ts';
 
 /**
  * Markdown safety regression suite (Issue #435).

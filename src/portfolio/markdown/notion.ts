@@ -34,7 +34,7 @@
  *   - `docs/security.md` §"Markdown / Notion-derived HTML input boundary".
  */
 
-import { classifyHref } from './markdown.lexer.ts';
+import { classifyHref } from './lexer.ts';
 
 /** Why a fragment of the source did not survive. */
 export const NOTION_DROP_REASONS = [

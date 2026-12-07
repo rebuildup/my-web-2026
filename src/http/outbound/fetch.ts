@@ -3,7 +3,7 @@ import {
 	type OutboundUrlRefusalCode,
 	classifyOutboundRedirect,
 	classifyOutboundUrl,
-} from './outbound.ts';
+} from './client.ts';
 
 /**
  * Outbound fetch adapter — the only sanctioned way for a Worker handler

@@ -1,12 +1,12 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { CodeBlock, DataTable, TableCodeFixture, cellText } from './table-code.tsx';
+import { CodeBlock, DataTable, TableCodeFixture, cellText } from './table.tsx';
 import {
 	TABLE_CODE_CASE_IDS,
 	TABLE_CODE_TEST_COLUMNS,
 	TABLE_CODE_TEST_ROWS,
 	rowWithoutCells,
-} from './table-code.fixture.ts';
+} from './table.fixture.ts';
 
 /**
  * table-code contract tests (Issue #407).

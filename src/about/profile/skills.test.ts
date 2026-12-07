@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import notionSnapshot from '../portfolio/notion/snapshot.json';
+import notionSnapshot from '../../portfolio/notion/snapshot.json';
 import {
 	SKILLS,
 	SKILL_CATEGORY_LABELS,

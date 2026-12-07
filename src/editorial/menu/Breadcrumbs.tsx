@@ -32,7 +32,7 @@ import {
  * Chain resolution is unchanged: the chain is derived from
  * `useMatches()` against `ROUTE_LABELS` and is suppressed when the
  * leaf is in `SUPPRESS_BREADCRUMB_LEAF_IDS` (`/`, `/admin/login`,
- * `/admin/invites_/accept`, `/design-system`). The helper is
+ * `/admin/invitations_/accept`, `/design-system`). The helper is
  * exported as `resolveBreadcrumbChain` for unit testing and for
  * `BreadcrumbJsonLd` to share the same source of truth.
  *

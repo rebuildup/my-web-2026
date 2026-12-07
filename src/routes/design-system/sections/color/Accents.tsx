@@ -1,6 +1,6 @@
-import { css } from '../../../../styled-system/css';
-import { Badge } from '../../../editorial/primitives/Badge.tsx';
-import { StateMark } from '../../../editorial/primitives/StateMark.tsx';
+import { css } from '../../../../../styled-system/css';
+import { Badge } from '../../../../editorial/primitives/controls/Badge.tsx';
+import { StateMark } from '../../../../editorial/primitives/feedback/StateMark.tsx';
 import {
 	cols1to2,
 	eyebrowMonoXsLoose,
@@ -9,7 +9,7 @@ import {
 	noteSansSmBody,
 	vStackGap1,
 	vStackGap10,
-} from '../../../editorial/primitives/shared-styles.ts';
+} from '../../../../editorial/primitives/type/shared-styles.ts';
 
 /**
  * StatusAccents — status shown by SHAPE and WORD, paired with the four

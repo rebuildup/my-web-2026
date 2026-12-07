@@ -20,7 +20,7 @@
  *     remote `<image href>` URLs would render blank on GitHub.
  */
 
-import type { ProfileCardModel, ProfileCardWork } from './model.ts';
+import type { ProfileCardModel, ProfileCardWork } from '../data/model.ts';
 
 export const CARD_WIDTH = 1280;
 export const CARD_HEIGHT = 720;

@@ -197,7 +197,7 @@ const cloudflareWorkersAccessAllowlist = new Set([
 	'src/about/render/public.ts',
 	'src/admin/auth/load.ts',
 	'src/admin/auth/step-up.ts',
-	'src/admin/emoji/load.ts',
+	'src/admin/emoji-catalog/load.ts',
 	'src/admin/media/load.ts',
 	'src/admin/invites/accept.ts',
 	'src/admin/invites/load.ts',

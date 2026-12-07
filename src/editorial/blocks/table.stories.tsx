@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { TableCodeFixture } from './table-code.tsx';
+import { TableCodeFixture } from '../../routes/design-system/sections/widgets/TableCode.tsx';
 
 /**
  * Storybook surface for the Issue #407 fixture.

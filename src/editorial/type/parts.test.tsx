@@ -6,9 +6,9 @@ import {
 	expectedLanguageAttributes,
 	findLanguageDocument,
 	findLanguagePart,
-} from '../i18n/languageOfParts.ts';
-import { LanguageOfParts } from './languageOfParts.tsx';
-import { Gallery } from './languageOfParts.stories.tsx';
+} from '../../i18n/locale/parts.ts';
+import { LanguageOfParts } from './parts.tsx';
+import { Gallery } from './parts.stories.tsx';
 
 /**
  * SSR markup contract for the language-of-parts surface (Issue #409).

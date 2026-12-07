@@ -24,7 +24,7 @@ import {
 	WEBP_BYTES,
 	repeatTo,
 	toArrayBuffer,
-} from '../../../support/image-fixtures.ts';
+} from '../../support/image-fixtures.ts';
 
 /**
  * Image upload + delete policy tests.

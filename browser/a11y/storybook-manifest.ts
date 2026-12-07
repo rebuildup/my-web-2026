@@ -108,7 +108,7 @@ export interface AuditedStoryFile {
  */
 export const AUDITED_STORY_FILES: readonly AuditedStoryFile[] = [
 	{
-		file: 'src/admin/emoji/catalog.stories.tsx',
+		file: 'src/admin/emoji-catalog/catalog.stories.tsx',
 		title: 'admin/EmojiCatalog',
 		exports: ['Populated', 'Empty', 'DisabledOnly'],
 		expect: 'pass',

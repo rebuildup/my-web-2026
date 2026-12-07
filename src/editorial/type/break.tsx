@@ -1,5 +1,5 @@
-import { css } from '../../styled-system/css';
-import { SectionHeading } from './primitives/SectionHeading.tsx';
+import { css } from '../../../styled-system/css';
+import { SectionHeading } from '../primitives/blocks/SectionHeading.tsx';
 
 /**
  * CJK 禁則処理 / line-break verification fixture (Issue #431).

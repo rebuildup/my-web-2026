@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { MY_WEB_2026_PROJECT_HISTORY } from '../fixtures/project-history.ts';
-import { PortfolioProjectHistory } from './PortfolioProjectHistory.tsx';
+import { MY_WEB_2026_PROJECT_HISTORY } from '../../fixtures/project-history.ts';
+import { PortfolioProjectHistory } from './History.tsx';
 
 /**
  * PortfolioProjectHistory contract tests (Issue #518).

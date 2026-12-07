@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { evaluateEmbedPrivacy, normalizeThirdPartyOrigin, toPrivacySubject } from './embed-privacy.ts';
-import type { EmbedPrivacySubject, ToolPrivacyDeliveryLike } from './embed-privacy.ts';
-import { listAllTools } from './registry.ts';
+import { evaluateEmbedPrivacy, normalizeThirdPartyOrigin, toPrivacySubject } from './privacy.ts';
+import type { EmbedPrivacySubject, ToolPrivacyDeliveryLike } from './privacy.ts';
+import { listAllTools } from '../registry.ts';
 
 /**
  * Third-party contact contract (Issue #498; the click_to_load gate was

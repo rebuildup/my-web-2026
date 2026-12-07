@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { css } from '../../../../styled-system/css';
+import { css } from '../../../../../styled-system/css';
 import {
 	eyebrowMonoXsLoose,
 	focusRing,
 	spaceNoneTo6,
-} from '../../../editorial/primitives/shared-styles.ts';
-import { PickerModal } from '../../../home/reactions/widget.tsx';
+} from '../../../../editorial/primitives/type/shared-styles.ts';
+import { PickerModal } from '../../../../home/reactions/widget.tsx';
 
 /**
  * Reaction picker dialog — the `/design-system` fixture of the shipped

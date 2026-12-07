@@ -2,7 +2,7 @@
 import { SELF, applyD1Migrations, env } from 'cloudflare:test';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { RENDERED_PREFIX } from '../../../src/http/github-profile/render/rendered.ts';
-import { auth } from '../../../support/better-auth.ts';
+import { auth } from '../../support/better-auth.ts';
 
 /**
  * Ingest-time profile-surface rendering — end-to-end contract

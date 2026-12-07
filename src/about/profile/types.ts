@@ -19,7 +19,7 @@
  *     `cloudflare` (enforced by `scripts/check/repo/architecture.mjs`).
  */
 
-import type { PortfolioProject } from '../portfolio/schema.ts';
+import type { PortfolioProject } from '../../portfolio/data/schema.ts';
 import type { CareerEntry } from './career.ts';
 import type { SkillEntry } from './skills.ts';
 

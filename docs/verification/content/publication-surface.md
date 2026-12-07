@@ -77,8 +77,8 @@ membership rule を明示しています —「(a) 認証なしで到達でき�
 
 ### 3.3 非公開 surface
 
-`/__root__`, `/admin`, `/admin/`, `/admin/invitations`, `/admin/credentials`,
-`/admin/media`, `/admin/emoji-catalog`。いずれも admin role の loader で
+`/__root__`, `/admin`, `/admin/`, `/admin/invitations`, `/admin/keys`,
+`/admin/images`, `/admin/emoji-catalog`。いずれも admin role の loader で
 gate され、sitemap にも外部 host 集合にも現れません。
 
 ## 4. 外部通信と依存

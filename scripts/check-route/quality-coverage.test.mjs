@@ -99,7 +99,7 @@ describe('route id → published path', () => {
 	});
 
 	it('drops the non-nesting marker of a segment', () => {
-		assert.equal(publishedPathForId('/admin/invites_/accept'), '/admin/invitations/accept');
+		assert.equal(publishedPathForId('/admin/invitations_/accept'), '/admin/invitations/accept');
 	});
 });
 
@@ -115,7 +115,7 @@ describe('dynamic route detection', () => {
 		assert.equal(isSampleUnderRoute('/portfolio/$slug', '/portfolio/a/b'), false);
 		assert.equal(isSampleUnderRoute('/portfolio/$slug', '/portfolio'), false);
 		assert.equal(
-			isSampleUnderRoute('/admin/invites_/accept', '/admin/invitations/accept'),
+			isSampleUnderRoute('/admin/invitations_/accept', '/admin/invitations/accept'),
 			true,
 		);
 	});
@@ -129,12 +129,12 @@ describe('generated route tree reader', () => {
 			"    '/about': {",
 			"      id: '/about'",
 			'    }',
-			"    '/admin/invites_/accept': {",
+			"    '/admin/invitations_/accept': {",
 			'    }',
 			'}',
 			'interface RootRouteChildren { about: string }',
 		].join('\n');
-		assert.deepEqual(parseRouteTreeIds(text), ['/about', '/admin/invites_/accept']);
+		assert.deepEqual(parseRouteTreeIds(text), ['/about', '/admin/invitations_/accept']);
 	});
 
 	it('returns nothing when the generated file has no block (never fails closed on absence)', () => {

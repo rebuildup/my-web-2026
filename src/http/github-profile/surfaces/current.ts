@@ -1,5 +1,5 @@
-import type { CurrentProjectRecord } from '../../home/now/types.ts';
-import { COLORS, FONT, escapeXml, truncate } from './card.ts';
+import type { CurrentProjectRecord } from '../../../home/now/data/types.ts';
+import { COLORS, FONT, escapeXml, truncate } from '../render/card.ts';
 
 /**
  * In-progress projects card — `GET /api/v1/github-profile/current`

@@ -18,7 +18,7 @@
  *   - `defsrc` and `deflayer` arity must agree.
  */
 
-import type { KeyboardAction, KeyboardStep } from './types.ts';
+import type { KeyboardAction, KeyboardStep } from '../types.ts';
 
 /** Maximum source size the parser will accept (the real files are ~9 KB). */
 export const MAX_KANATA_SOURCE_BYTES = 64 * 1024;

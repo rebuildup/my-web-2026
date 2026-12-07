@@ -1,4 +1,4 @@
-import { css, cx } from '../../../styled-system/css';
+import { css, cx } from '../../../../styled-system/css';
 
 /**
  * StateMark — the non-colour half of every status / category cue

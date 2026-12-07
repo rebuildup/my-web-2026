@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { css } from '../../styled-system/css';
+import { css } from '../../../styled-system/css';
 import {
 	DEFAULT_EXPANSION_RATIO,
 	PSEUDO_LOCALE_ID,
@@ -9,7 +9,7 @@ import {
 	auditPseudoSamples,
 	pseudoExpandedText,
 	pseudoSampleById,
-} from '../i18n/pseudo-locale.ts';
+} from '../../i18n/locale/pseudo.ts';
 
 /**
  * Storybook preview for the Issue #429 pseudo-localisation fixture.

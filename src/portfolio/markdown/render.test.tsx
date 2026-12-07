@@ -1,7 +1,7 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { PortfolioMarkdown, renderInline } from './components/Markdown.tsx';
+import { PortfolioMarkdown, renderInline } from '../components/Markdown.tsx';
 import {
 	BLOCKED_LINK_CLASS,
 	classifyHref,
@@ -9,7 +9,7 @@ import {
 	isExternalHref,
 	parseMarkdown,
 	safeHref,
-} from './markdown.lexer.ts';
+} from './lexer.ts';
 
 /**
  * Tests for the minimal Markdown renderer (Issue #77).

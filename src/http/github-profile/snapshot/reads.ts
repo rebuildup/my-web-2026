@@ -14,9 +14,9 @@
  * SQL.
  */
 
-import type { BandStats } from './bands.ts';
-import type { SnapshotRow } from './snapshot-health.ts';
-import { avatarFromSnapshot, bandStatsFromSnapshot, parseStatsSnapshot } from './stats-source.ts';
+import type { BandStats } from '../data/bands.ts';
+import type { SnapshotRow } from './health.ts';
+import { avatarFromSnapshot, bandStatsFromSnapshot, parseStatsSnapshot } from '../works/stats-source.ts';
 
 export interface SnapshotEnv {
 	DB?: D1Database;

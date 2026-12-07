@@ -1,9 +1,9 @@
-import { css } from '../../../../styled-system/css';
+import { css } from '../../../../../styled-system/css';
 import {
 	eyebrowMonoXsLoose,
 	vStackGap1,
 	vStackGap10,
-} from '../../../editorial/primitives/shared-styles.ts';
+} from '../../../../editorial/primitives/type/shared-styles.ts';
 
 /**
  * Typography — heading / body / mono samples at every step of the size

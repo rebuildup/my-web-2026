@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ProfileCardModel } from './model.ts';
+import type { ProfileCardModel } from '../data/model.ts';
 import { PRESENCE_HEIGHT, PRESENCE_WIDTH, renderPresenceSvg } from './presence.ts';
 
 /**

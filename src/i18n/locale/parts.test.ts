@@ -14,8 +14,8 @@ import {
 	languageAttributeFor,
 	languageDocumentsByCase,
 	resolveLanguageRuns,
-} from './languageOfParts.ts';
-import { describeUnicode } from './unicode.ts';
+} from '../../../scripts/check-language/of-parts.mjs';
+import { describeUnicode } from '../text/unicode.ts';
 
 /**
  * Contract tests for the language-of-parts policy (Issue #409).

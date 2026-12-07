@@ -5,8 +5,8 @@ import {
 	COMMISSION_SERVICE_GROUPS,
 	COMMISSION_SOFTWARE,
 	COMMISSION_STEPS,
-} from './commission.ts';
-import { CommissionPage } from './commission-page.tsx';
+} from '../../routes/commission.tsx';
+import { CommissionPage } from './page.tsx';
 
 /**
  * `/commission` page composition contract (Issue #390; parked

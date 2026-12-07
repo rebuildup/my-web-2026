@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SNAPSHOT_SOURCE_SPECS, type SnapshotRow, buildSnapshotHealth } from './snapshot-health.ts';
+import { SNAPSHOT_SOURCE_SPECS, type SnapshotRow, buildSnapshotHealth } from './health.ts';
 
 const NOW = Date.parse('2026-11-27T12:00:00.000Z');
 const iso = (msAgo: number) => new Date(NOW - msAgo).toISOString();

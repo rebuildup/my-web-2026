@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { MonochromeProof } from '../../../.storybook/MonochromeProof.tsx';
-import { css } from '../../../styled-system/css';
-import type { PortfolioFacet, PortfolioProject } from '../schema.ts';
-import { ProjectCard } from './ProjectCard.tsx';
+import { MonochromeProof } from '../../../../.storybook/MonochromeProof.tsx';
+import { css } from '../../../../styled-system/css';
+import type { PortfolioFacet, PortfolioProject } from '../../data/schema.ts';
+import { ProjectCard } from './Tile.tsx';
 
 /**
  * ProjectCard stories (Issue #411).

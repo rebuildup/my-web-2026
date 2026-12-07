@@ -5,7 +5,7 @@ import {
 	type ExternalSnapshot,
 	type ExternalSource,
 	retryAffordanceOf,
-} from './contract.ts';
+} from '../contract.ts';
 import { type ExternalAdapter, createExternalReader } from './reader.ts';
 
 /**

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { MY_WEB_2026_CASE_STUDY } from '../fixtures/case-study.ts';
+import { MY_WEB_2026_CASE_STUDY } from '../../fixtures/case-study.ts';
 import { PortfolioCaseStudy } from './PortfolioCaseStudy.tsx';
 
 /**

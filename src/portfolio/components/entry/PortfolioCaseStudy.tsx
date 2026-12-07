@@ -1,14 +1,14 @@
-import { css } from '../../../styled-system/css';
-import { Stack, listResetClassName } from '../../editorial/primitives/Flow.tsx';
-import { Grid } from '../../editorial/primitives/Grid.tsx';
-import { Panel } from '../../editorial/primitives/Panel.tsx';
+import { css } from '../../../../styled-system/css';
+import { Stack, listResetClassName } from '../../../editorial/primitives/layout/Flow.tsx';
+import { Grid } from '../../../editorial/primitives/layout/Grid.tsx';
+import { Panel } from '../../../editorial/primitives/feedback/Panel.tsx';
 import {
 	eyebrowMonoXsReset,
 	labelAction,
 	noteSansMd,
 	noteSansXsBody,
 	titleHeadingLg,
-} from '../../editorial/primitives/shared-styles.ts';
+} from '../../../editorial/primitives/type/shared-styles.ts';
 
 /**
  * PortfolioCaseStudy — the case-study element of Issue #519.

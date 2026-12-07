@@ -2,7 +2,7 @@
 import { SELF, applyD1Migrations, env } from 'cloudflare:test';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { loadDiscordPresenceCardFromSource } from '../../../src/home/presence/reader.ts';
-import { auth } from '../../../support/better-auth.ts';
+import { auth } from '../../support/better-auth.ts';
 
 /**
  * Discord presence ingest — boundary + storage contract (Issue #320).

@@ -1,11 +1,11 @@
-import { css, cx } from '../../styled-system/css';
+import { css, cx } from '../../../styled-system/css';
 import {
 	DOCUMENT_LANGUAGE,
 	LANGUAGE_WCAG_MAPPING,
 	type LanguageDocument,
 	resolveLanguageRuns,
-} from '../i18n/languageOfParts.ts';
-import { SectionHeading } from './primitives/SectionHeading.tsx';
+} from '../../i18n/locale/parts.ts';
+import { SectionHeading } from '../primitives/blocks/SectionHeading.tsx';
 
 /**
  * The shipped language-of-parts surface (Issue #409).

@@ -14,7 +14,7 @@
  * guessed value, never a 5xx.
  */
 
-import { COLORS, FONT, formatObserved, renderDiscordPanel, renderGitHubPanel } from './card.ts';
+import { COLORS, FONT, formatObserved, renderDiscordPanel, renderGitHubPanel } from '../render/card.ts';
 import type { ProfileCardModel } from './model.ts';
 
 export const STATUS_WIDTH = 1200;

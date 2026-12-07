@@ -1,11 +1,11 @@
 import { type ReactNode, useId } from 'react';
-import { css, cx } from '../../styled-system/css';
+import { css, cx } from '../../../styled-system/css';
 import {
 	TABLE_CODE_CASES,
 	TABLE_CODE_COLUMNS,
 	TABLE_CODE_ROWS,
 	TABLE_CODE_SAMPLE_CODE,
-} from './table-code.fixture.ts';
+} from './table.fixture.ts';
 
 /**
  * table-code — the readability contract for a table and a code block

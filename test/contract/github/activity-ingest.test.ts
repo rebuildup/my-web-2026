@@ -2,8 +2,8 @@
 import { SELF, applyD1Migrations, env } from 'cloudflare:test';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { selectActivitySnapshot } from '../../../src/home/feed/live/stream.ts';
-import { readGitHubActivitySnapshot } from '../../../src/home/feed/live/stream/state.ts';
-import { auth } from '../../../support/better-auth.ts';
+import { readGitHubActivitySnapshot } from '../../../src/home/feed/live/state.ts';
+import { auth } from '../../support/better-auth.ts';
 
 /**
  * GitHub activity ingest — boundary + storage contract

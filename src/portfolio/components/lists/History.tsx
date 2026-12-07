@@ -1,8 +1,8 @@
-import { css } from '../../../styled-system/css';
-import { Badge } from '../../editorial/primitives/Badge.tsx';
-import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow.tsx';
-import { Grid } from '../../editorial/primitives/Grid.tsx';
-import { Panel } from '../../editorial/primitives/Panel.tsx';
+import { css } from '../../../../styled-system/css';
+import { Badge } from '../../../editorial/primitives/controls/Badge.tsx';
+import { Cluster, Stack, listResetClassName } from '../../../editorial/primitives/layout/Flow.tsx';
+import { Grid } from '../../../editorial/primitives/layout/Grid.tsx';
+import { Panel } from '../../../editorial/primitives/feedback/Panel.tsx';
 import {
 	eyebrowMonoXsReset,
 	labelAction,
@@ -10,7 +10,7 @@ import {
 	noteSansXs,
 	noteSansXsBody,
 	titleHeadingLg,
-} from '../../editorial/primitives/shared-styles.ts';
+} from '../../../editorial/primitives/type/shared-styles.ts';
 
 /**
  * PortfolioProjectHistory — the production-history timeline of

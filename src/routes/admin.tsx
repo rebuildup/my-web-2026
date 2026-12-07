@@ -38,8 +38,8 @@ export const Route = createFileRoute('/admin')({
 	// route chain (child wins on attribute collision, see
 	// `buildTagsFromMatches` in `@tanstack/react-router`), so this one
 	// declaration covers `/admin`, `/admin/login`, `/admin/keys`,
-	// `/admin/media`, `/admin/invites`,
-	// `/admin/invitations/accept` and `/admin/emoji`.
+	// `/admin/images`, `/admin/invitations`,
+	// `/admin/invitations/accept` and `/admin/emoji-catalog`.
 	//
 	// `nofollow` alongside `noindex` keeps an authenticated admin page
 	// from lending link equity to whatever it renders.

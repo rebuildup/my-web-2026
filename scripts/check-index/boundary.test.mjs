@@ -81,7 +81,7 @@ const FIXTURE_ROUTES = [
 	['/admin/', './routes/admin.index'],
 	['/admin/login', './routes/admin.login'],
 	['/admin/keys', './routes/admin.keys'],
-	['/admin/media', './routes/admin.images'],
+	['/admin/images', './routes/admin.images'],
 	['/admin/invitations', './routes/admin.invitations'],
 	['/admin/invites/accept', './routes/admin.invitations_.accept'],
 	['/admin/emoji-catalog', './routes/admin.emoji-catalog'],

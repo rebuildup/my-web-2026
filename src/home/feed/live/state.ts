@@ -18,15 +18,15 @@
  *     projection regardless of what the file contains.
  */
 
-import type { CurrentProjectRecord } from '../now/types.ts';
+import type { CurrentProjectRecord } from '../../now/data/types.ts';
 import type {
 	ActivityFeedItem,
 	ActivityRepoFacts,
 	GitHubActivitySnapshot,
 	HomeGitHubActivity,
 	HomeGitHubActivityRepoMeasure,
-} from './contract.ts';
-import { ACTIVITY_OVERRIDES } from './overrides.ts';
+} from '../contract.ts';
+import { ACTIVITY_OVERRIDES } from '../overrides.ts';
 
 const PRIVATE_ID = /^private-[0-9a-f]{12}$/;
 const REPO_ID = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;

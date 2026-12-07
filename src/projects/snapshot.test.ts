@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { evaluateFreshness, getDotfilesIntroduction, isSnapshot } from './state.ts';
+import { evaluateFreshness, getDotfilesIntroduction, isSnapshot } from './snapshot.ts';
 import {
 	MAX_AGE_HOURS,
 	type ProjectIntroductionSnapshot,

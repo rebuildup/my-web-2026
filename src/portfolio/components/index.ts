@@ -6,5 +6,5 @@
  */
 
 export {PortfolioList} from './lists/Index.tsx';
-export {PortfolioDetail} from './detail/PortfolioDetail.tsx';
+export {PortfolioDetail} from './entry/PortfolioDetail.tsx';
 

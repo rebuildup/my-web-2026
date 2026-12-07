@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ProfileCardModel } from './model.ts';
+import type { ProfileCardModel } from '../data/model.ts';
 import { NOW_HEIGHT, NOW_WIDTH, type NowStats, renderProfileNowSvg } from './now.ts';
 
 /**

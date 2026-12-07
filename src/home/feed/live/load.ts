@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
-import type { HomeGitHubActivity } from './contract.ts';
-import { readPreferredGitHubActivitySnapshot } from './live.ts';
+import type { HomeGitHubActivity } from '../contract.ts';
+import { readPreferredGitHubActivitySnapshot } from './stream.ts';
 import { publicGitHubActivity } from './state.ts';
 
 /**

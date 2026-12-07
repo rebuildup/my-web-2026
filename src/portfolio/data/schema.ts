@@ -3,7 +3,7 @@ import {
 	type SlugGrammar,
 	classifySlugCandidate,
 	describeSlugRejection,
-} from '../i18n/slug-identity.ts'; // `.ts` on purpose: `scripts/check-i18n/policy.mjs` imports this module directly, and Node's ESM resolver does not add extensions
+} from '../../i18n/text/slug-identity.ts'; // `.ts` on purpose: `scripts/check-i18n/policy.mjs` imports this module directly, and Node's ESM resolver does not add extensions
 
 /**
  * Portfolio schema — TypeScript types + Zod validators.

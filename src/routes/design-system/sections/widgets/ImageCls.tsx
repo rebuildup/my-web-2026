@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react';
-import { css } from '../../../../styled-system/css';
+import { css } from '../../../../../styled-system/css';
 import {
 	cols1to2,
 	noteSansMd,
 	vStackGap1,
 	vStackGap10,
-} from '../../../editorial/primitives/shared-styles.ts';
-import { PortfolioMediaFigure } from '../../../portfolio/components/PortfolioMedia.tsx';
-import type { PortfolioMedia as PortfolioMediaData } from '../../../portfolio/schema.ts';
+} from '../../../../editorial/primitives/type/shared-styles.ts';
+import { PortfolioMediaFigure } from '../../../../portfolio/components/lists/Media.tsx';
+import type { PortfolioMedia as PortfolioMediaData } from '../../../../portfolio/data/schema.ts';
 
 /**
  * ImageCls — `07 — Image / CLS regression fixture` (Issue #486).

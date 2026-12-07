@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { css } from '../../../styled-system/css';
+import { css } from '../../../../styled-system/css';
 import { Cluster, Stack } from './Flow.tsx';
 import { Grid, Split } from './Grid.tsx';
-import { PageSection } from './PageSection.tsx';
-import { Panel } from './Panel.tsx';
-import { SectionHeading } from './SectionHeading.tsx';
+import { PageSection } from '../blocks/PageSection.tsx';
+import { Panel } from '../feedback/Panel.tsx';
+import { SectionHeading } from '../blocks/SectionHeading.tsx';
 
 const meta: Meta = { title: 'Editorial/Layout' };
 export default meta;

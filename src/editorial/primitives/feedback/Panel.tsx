@@ -1,12 +1,12 @@
 import { type ElementType, type ReactNode, useContext } from 'react';
-import { cva, cx } from '../../../styled-system/css';
+import { cva, cx } from '../../../../styled-system/css';
 import {
 	type FieldTone,
 	type SectionTone,
 	SectionToneContext,
 	panelVariantAllowedOnTone,
 	toneRebinds,
-} from './tone-styles.ts';
+} from '../type/tone-styles.ts';
 
 /**
  * Panel — the classified surface inside a section (ADR-0022 C-3,

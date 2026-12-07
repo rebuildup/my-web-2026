@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
 	PERSON_UNAPPROVED_PROPERTIES,
 	validateStructuredData,
-} from '../editorial/structured-data';
-import { buildPersonNode } from '../editorial/structured-data/nodes.ts';
-import { ABOUT_DATA } from './data.ts';
+} from '../../editorial/structured-data/index.ts';
+import { buildPersonNode } from '../../editorial/structured-data/nodes.ts';
+import { ABOUT_DATA } from '../profile/data.ts';
 import { personFactsFromAbout } from './structured-data.ts';
 
 /**

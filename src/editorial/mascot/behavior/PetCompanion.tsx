@@ -58,7 +58,7 @@ export function PetCompanion() {
 	useEffect(() => {
 		if (!mounted) return;
 		let cancelled = false;
-		void import('./PetSprite.tsx').then((module) => {
+		void import('../art/PetSprite.tsx').then((module) => {
 			if (!cancelled) setSprite(() => module.PetSprite);
 		});
 		return () => {

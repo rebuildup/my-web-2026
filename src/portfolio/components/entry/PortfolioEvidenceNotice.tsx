@@ -1,7 +1,7 @@
-import { css } from '../../../styled-system/css';
-import { Stack } from '../../editorial/primitives/Flow.tsx';
-import { Panel } from '../../editorial/primitives/Panel.tsx';
-import { eyebrowMonoXsReset } from '../../editorial/primitives/shared-styles.ts';
+import { css } from '../../../../styled-system/css';
+import { Stack } from '../../../editorial/primitives/layout/Flow.tsx';
+import { Panel } from '../../../editorial/primitives/feedback/Panel.tsx';
+import { eyebrowMonoXsReset } from '../../../editorial/primitives/type/shared-styles.ts';
 
 /**
  * PortfolioEvidenceNotice — the public face of "we have no rights

@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { MY_WEB_2026_CASE_STUDY } from '../fixtures/case-study.ts';
+import { MY_WEB_2026_CASE_STUDY } from '../../fixtures/case-study.ts';
 import { PortfolioCaseStudy } from './PortfolioCaseStudy.tsx';
 
 /**

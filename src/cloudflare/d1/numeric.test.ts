@@ -4,7 +4,7 @@ import {
 	D1_MIN_SAFE_INTEGER,
 	classifyD1NumericValue,
 	isD1BackupSafeNumber,
-} from './d1-numeric.ts';
+} from './numeric.ts';
 
 /**
  * Unit tests for the D1 / JavaScript numeric boundary (Issue #701).

@@ -223,11 +223,11 @@ Assets serve out of `public/`. Shrinking this list is what `E001` fails on.
 | `/activity` | `/activity` | public | no | `src/routes/activity.tsx` |
 | `/admin` | `/admin` | internal | no | `src/routes/admin.tsx` |
 | `/admin/` | — | internal | no | `src/routes/admin.index.tsx` |
-| `/admin/emoji-catalog` | `/admin/emoji` | internal | no | `src/routes/admin.emoji-catalog.tsx` |
-| `/admin/images` | `/admin/media` | internal | no | `src/routes/admin.images.tsx` |
-| `/admin/invitations` | `/admin/invites` | internal | no | `src/routes/admin.invitations.tsx` |
+| `/admin/emoji-catalog` | `/admin/emoji-catalog` | internal | no | `src/routes/admin.emoji-catalog.tsx` |
+| `/admin/images` | `/admin/images` | internal | no | `src/routes/admin.images.tsx` |
+| `/admin/invitations` | `/admin/invitations` | internal | no | `src/routes/admin.invitations.tsx` |
 | `/admin/invitations/accept` | `/admin/invites/accept` | public | no | `src/routes/admin.invitations_.accept.tsx` |
-| `/admin/keys` | `/admin/credentials` | internal | no | `src/routes/admin.keys.tsx` |
+| `/admin/keys` | `/admin/keys` | internal | no | `src/routes/admin.keys.tsx` |
 | `/admin/login` | `/admin/login` | public | no | `src/routes/admin.login.tsx` |
 | `/commission` | `/commission` | public | no | `src/routes/commission.tsx` |
 | `/contact` | `/contact` | public | yes | `src/routes/contact.tsx` |

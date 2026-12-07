@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { OnishiParseError, hidUsageName, parseOnishiJson } from './parse-onishi.ts';
+import { OnishiParseError, hidUsageName, parseOnishiJson } from './onishi.ts';
 import onishiSource from './sources/pc-setup/platforms/macos/keyboard/onishi.json?raw';
 
 describe('onishi.json — hidutil mapping', () => {

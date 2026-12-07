@@ -126,8 +126,8 @@ export const FRAMEWORK_PREFIXES = Object.freeze(['/_serverFn']);
  * route chain (child wins on attribute collision, see
  * `buildTagsFromMatches` in `@tanstack/react-router`), so ONE
  * declaration on the layout covers `/admin`, `/admin/login`,
- * `/admin/keys`, `/admin/media`, `/admin/invites`,
- * `/admin/invitations/accept` and `/admin/emoji`.
+ * `/admin/keys`, `/admin/images`, `/admin/invitations`,
+ * `/admin/invitations/accept` and `/admin/emoji-catalog`.
  *
  * Listing the owner as a ROUTE (rather than "any admin route must
  * mention noindex") keeps the static check meaningful: duplicating the

@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { css } from '../../../../styled-system/css';
+import { css } from '../../../../../styled-system/css';
 import {
 	eyebrowMonoXsLoose,
 	focusRing,
@@ -7,7 +7,7 @@ import {
 	vStackGap1,
 	vStackGap6,
 	vStackGap10,
-} from '../../../editorial/primitives/shared-styles.ts';
+} from '../../../../editorial/primitives/type/shared-styles.ts';
 
 /**
  * InteractiveStates — `<a>` and `<button>` samples at default /

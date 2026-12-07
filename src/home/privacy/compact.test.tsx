@@ -1,8 +1,8 @@
 /// <reference path="../../node_modules/@cloudflare/vitest-plugin/types/cloudflare-test.d.ts" />
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { PUBLIC_COMPACT_DATA_NOTICE } from '../privacy/data-lifecycle.ts';
-import { PrivacyNoticeCompact } from './privacyNoticeCompact.tsx';
+import { PUBLIC_COMPACT_DATA_NOTICE } from '../../privacy/data-lifecycle.ts';
+import { PrivacyNoticeCompact } from './compact.tsx';
 
 /**
  * The compact pointer the non-home reaction surfaces render

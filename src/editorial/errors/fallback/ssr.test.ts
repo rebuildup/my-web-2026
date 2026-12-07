@@ -4,13 +4,13 @@ import {
 	alternativesFor,
 	errorStateDefinition,
 	withheldDetailNeedles,
-} from './contract.ts';
+} from '../../../legal/contract.ts';
 import {
 	containsServerRenderFailure,
 	createSsrFailureResponse,
 	renderSsrFailureDocument,
 	settleSsrDocumentResponse,
-} from './ssr-fallback.ts';
+} from './ssr.ts';
 
 /**
  * The server-entry half of Issue #501.

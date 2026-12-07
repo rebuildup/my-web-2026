@@ -1,6 +1,6 @@
-import { css } from '../../../../styled-system/css';
-import { Badge } from '../../../editorial/primitives/Badge.tsx';
-import { eyebrowMonoXsLoose, noteMonoXs } from '../../../editorial/primitives/shared-styles.ts';
+import { css } from '../../../../../styled-system/css';
+import { Badge } from '../../../../editorial/primitives/controls/Badge.tsx';
+import { eyebrowMonoXsLoose, noteMonoXs } from '../../../../editorial/primitives/type/shared-styles.ts';
 
 /**
  * SurfaceTreatments — the three page-level surface tokens shown as

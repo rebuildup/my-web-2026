@@ -1,6 +1,6 @@
-import { css } from '../../styled-system/css';
-import { emphasisDefault, focusRing } from '../editorial/primitives/shared-styles.ts';
-import type { BilingualText, PublicDataLifecycleEntry } from '../privacy/data-lifecycle.ts';
+import { css } from '../../../styled-system/css';
+import { emphasisDefault, focusRing } from '../../editorial/primitives/type/shared-styles.ts';
+import type { BilingualText, PublicDataLifecycleEntry } from '../../privacy/data-lifecycle.ts';
 
 /**
  * The public data / retention notice (Issue #496).

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MAX_COVER_BYTES, embedWorkMedia } from './media-embed.ts';
-import type { ProfileCardWork } from './model.ts';
+import type { ProfileCardWork } from '../data/model.ts';
 
 /**
  * Media-embedding contract (Issue #1170): the SVG is delivered through

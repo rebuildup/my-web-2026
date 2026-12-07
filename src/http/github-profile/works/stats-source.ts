@@ -1,7 +1,7 @@
-import { calculateRank } from '../../vendor/github-readme-stats-fast/calculateRank.ts';
-import { GitHubStatsSnapshotBody, type GitHubStatsSnapshotValue } from '../stats/schema.ts';
-import type { BandLang, BandStats } from './bands.ts';
-import type { NowStats } from './now.ts';
+import { calculateRank } from '../../../vendor/github-readme-stats-fast/calculateRank.ts';
+import { GitHubStatsSnapshotBody, type GitHubStatsSnapshotValue } from '../../stats/schema.ts';
+import type { BandLang, BandStats } from '../data/bands.ts';
+import type { NowStats } from '../surfaces/now.ts';
 
 /**
  * Stats-snapshot → surface-model adapter (Issue #1244, data contract

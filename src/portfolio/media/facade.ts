@@ -45,7 +45,7 @@
  * paint, so the only URL this module builds is the embed URL.
  */
 
-import type { PortfolioLink } from './schema.ts';
+import type { PortfolioLink } from '../data/schema.ts';
 
 /** The public id grammar YouTube uses. Exactly 11 characters. */
 export const YOUTUBE_VIDEO_ID_PATTERN = /^[A-Za-z0-9_-]{11}$/;

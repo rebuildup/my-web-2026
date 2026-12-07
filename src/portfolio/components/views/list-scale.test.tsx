@@ -5,8 +5,8 @@ import {
 	LARGE_FIXTURE_SIZE,
 	buildLargePortfolioFixture,
 	toListPages,
-} from '../../../test/fixtures/large-portfolio-fixture.ts';
-import { ProjectCard } from './ProjectCard.tsx';
+} from '../../../../test/fixtures/large-portfolio-fixture.ts';
+import { ProjectCard } from '../cards/Tile.tsx';
 
 /**
  * Large-catalogue list boundary on a 100+ row fixture (Issue #490).

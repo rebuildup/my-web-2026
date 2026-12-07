@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ExternalReadError, resolveReadPolicy } from './contract.ts';
+import { ExternalReadError, resolveReadPolicy } from '../contract.ts';
 import { classifyHttpStatus, readBodyWithCap, readJson } from './timeout.ts';
 
 /**

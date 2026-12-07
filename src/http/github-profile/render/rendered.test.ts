@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GITHUB_PROFILE_RENDER_CONTRACT } from './render-contract.ts';
+import { GITHUB_PROFILE_RENDER_CONTRACT } from './contract.ts';
 import {
 	RENDERED_PREFIX,
 	readRenderedSurface,

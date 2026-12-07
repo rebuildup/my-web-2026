@@ -5,7 +5,7 @@ import {
 	generateRequestId,
 	isAcceptedRequestId,
 	requestIdMiddleware,
-} from './middleware/request-id.ts';
+} from '../middleware/request-id.ts';
 
 /**
  * Unit tests for the public error contract (Issue #457).

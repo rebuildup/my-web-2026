@@ -1,15 +1,15 @@
 /// <reference path="../../node_modules/@cloudflare/vitest-plugin/types/cloudflare-test.d.ts" />
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import type { DataLifecycleEntry } from '../privacy/data-lifecycle.ts';
+import type { DataLifecycleEntry } from '../../privacy/data-lifecycle.ts';
 import {
 	PUBLIC_DELETION_REQUEST_CHANNEL,
 	findUnsupportedClaims,
 	getPublishedPublicDataLifecycle,
 	toPublicDataLifecycleEntry,
-} from '../privacy/data-lifecycle.ts';
-import { PrivacyNotice } from './privacy-notice.tsx';
-import type { PrivacyNoticeData } from './privacy-load.ts';
+} from '../../privacy/data-lifecycle.ts';
+import { PrivacyNotice } from './notice.tsx';
+import type { PrivacyNoticeData } from './load.ts';
 
 /**
  * The notice that reaches a visitor (Issue #496).

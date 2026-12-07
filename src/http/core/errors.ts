@@ -1,6 +1,6 @@
 import type { Context } from 'hono';
-import { createAuditLogger } from '../logging/logger.ts';
-import { generateRequestId } from './middleware/request-id.ts';
+import { createAuditLogger } from '../../logging/logger.ts';
+import { generateRequestId } from '../middleware/request-id.ts';
 
 /**
  * Public error contract for the external HTTP boundary (Issue #457).

@@ -1,6 +1,6 @@
-import { canonicalUrl } from '../editorial/structured-data';
-import type { PersonFacts } from '../editorial/structured-data/types.ts';
-import type { AboutData, AboutPageData } from './types.ts';
+import { canonicalUrl } from '../../editorial/structured-data/index.ts';
+import type { PersonFacts } from '../../editorial/structured-data/types.ts';
+import type { AboutData, AboutPageData } from '../profile/types.ts';
 
 /**
  * `/about` → `Person` projection (Issue #422).

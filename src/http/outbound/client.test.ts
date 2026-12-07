@@ -4,7 +4,7 @@ import {
 	OUTBOUND_DENIED_HOSTNAMES,
 	classifyOutboundRedirect,
 	classifyOutboundUrl,
-} from './outbound.ts';
+} from './client.ts';
 
 /**
  * Classification matrix for the outbound URL policy (Issue #453).

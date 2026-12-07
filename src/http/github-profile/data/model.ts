@@ -22,11 +22,11 @@
  *     project the CMS snapshot does not publish.
  */
 
-import { isPublicMediaKey } from '../../cloudflare/media-visibility.ts';
-import { notionProjects } from '../../portfolio/notion/reader.ts';
-import type { PortfolioMedia, PortfolioProject } from '../../portfolio/schema.ts';
-import { GitHubActivitySnapshotBody } from '../activity/schema.ts';
-import { PresenceSnapshotBody } from '../presence/schema.ts';
+import { isPublicMediaKey } from '../../../cloudflare/media/visibility.ts';
+import { notionProjects } from '../../../portfolio/notion/reader.ts';
+import type { PortfolioMedia, PortfolioProject } from '../../../portfolio/data/schema.ts';
+import { GitHubActivitySnapshotBody } from '../../activity/schema.ts';
+import { PresenceSnapshotBody } from '../../presence/schema.ts';
 
 /** Mirrored from `src/home/presence/load.ts` MAX_AGE_MS (ADR-0024 §2.3). */
 export const PRESENCE_FRESHNESS_MS = 15 * 60 * 1000;

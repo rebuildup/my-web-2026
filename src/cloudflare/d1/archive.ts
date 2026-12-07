@@ -55,7 +55,7 @@
  * a PR. `formatD1RestoreReport` prints exactly those fields.
  */
 
-import { isD1BackupSafeNumber } from './d1-numeric.ts';
+import { isD1BackupSafeNumber } from './numeric.ts';
 
 /** Marker stored in every backup so another JSON file cannot be restored by accident. */
 export const D1_BACKUP_FORMAT = 'my-web-2026.d1-archive';

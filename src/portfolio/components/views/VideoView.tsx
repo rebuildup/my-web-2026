@@ -1,21 +1,21 @@
 import { useState } from 'react';
-import { css } from '../../../styled-system/css';
-import { listResetClassName } from '../../editorial/primitives/Flow.tsx';
-import { Grid } from '../../editorial/primitives/Grid.tsx';
-import { cardTitleLinkClassName } from '../../editorial/primitives/card-title.ts';
+import { css } from '../../../../styled-system/css';
+import { listResetClassName } from '../../../editorial/primitives/layout/Flow.tsx';
+import { Grid } from '../../../editorial/primitives/layout/Grid.tsx';
+import { cardTitleLinkClassName } from '../../../editorial/primitives/type/card-title.ts';
 import {
 	eyebrowMonoXsReset,
 	focusRing,
 	focusRingMedia,
 	gridMin,
 	vStackGap1Min,
-} from '../../editorial/primitives/shared-styles.ts';
-import type { PortfolioProject } from '../schema.ts';
-import { projectCover, projectVideo } from '../views.ts';
-import { FACET_LABEL } from '../vocabulary.ts';
-import { MediaPlaceholder } from './MediaPlaceholder.tsx';
-import { PortfolioMediaFigure } from './PortfolioMedia.tsx';
-import { PortfolioVideoFacade } from './PortfolioVideoFacade.tsx';
+} from '../../../editorial/primitives/type/shared-styles.ts';
+import type { PortfolioProject } from '../../data/schema.ts';
+import { projectCover, projectVideo } from '../../views.ts';
+import { FACET_LABEL } from '../../data/vocabulary.ts';
+import { MediaPlaceholder } from '../MediaPlaceholder.tsx';
+import { PortfolioMediaFigure } from '../lists/Media.tsx';
+import { PortfolioVideoFacade } from '../PortfolioVideoFacade.tsx';
 
 /**
  * VideoView — the `?view=video` exhibition mode (Issue #1048).

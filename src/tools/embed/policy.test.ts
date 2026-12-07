@@ -10,13 +10,13 @@ import {
 	resolveExpectedToolOrigin,
 	resolveToolFrameSrc,
 	toEmbedSubject,
-} from './embed-policy.ts';
+} from './policy.ts';
 import type {
 	ToolDeliveryLike,
 	ToolHostMessageDeclaration,
 	ToolMessageEventLike,
-} from './embed-policy.ts';
-import { listAllTools } from './registry.ts';
+} from './policy.ts';
+import { listAllTools } from '../registry.ts';
 
 /**
  * Tool embed policy — contract tests (Issue #465).

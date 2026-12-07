@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { parseHitBody } from './access/schema.ts';
+import { parseHitBody } from '../access/schema.ts';
 import {
 	BoundaryInputError,
 	MAX_JSON_BODY_BYTES,

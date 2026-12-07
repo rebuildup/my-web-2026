@@ -73,7 +73,7 @@ CI では `validate:fast` の静的チェック列の終端、`publication:check
 - roster の 1 ソースは `src/routes/**` の `createFileRoute('<id>')` 呼び出し。
   `__root.tsx`（`createRootRoute`）と route ファイルでない同居コンポーネント
   （`routes/design-system/DesignSystemPage.tsx` 等）は route として数えない。
-- `path` は route id から導出する（`/admin/invites_/accept` →
+- `path` は route id から導出する（`/admin/invitations_/accept` →
   `/admin/invitations/accept`、index の `/portfolio/` → `/portfolio`）。
 - 対象（gate coverage）の 1 ソースは `quality/release/route-coverage.json`。
 - **範囲外**: `/api/v1/**` は Hono の外部 HTTP boundary（`src/http/**`）が所有し、

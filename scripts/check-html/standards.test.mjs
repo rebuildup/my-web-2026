@@ -425,7 +425,7 @@ test('a route roster entry that reads as coverage but checks nothing fails', asy
 	});
 
 	await t.test('nested route ids normalize to their published path', () => {
-		assert.equal(publishedPathForId('/admin/invites_/accept'), '/admin/invitations/accept');
+		assert.equal(publishedPathForId('/admin/invitations_/accept'), '/admin/invitations/accept');
 		assert.equal(publishedPathForId('/portfolio/'), '/portfolio');
 		assert.equal(publishedPathForId('/'), '/');
 	});

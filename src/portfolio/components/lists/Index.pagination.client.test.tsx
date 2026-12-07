@@ -5,8 +5,8 @@ import {
 	LARGE_FIXTURE_SIZE,
 	buildLargePortfolioFixture,
 	toListPages,
-} from '../../../test/fixtures/large-portfolio-fixture.ts';
-import { PortfolioList } from './PortfolioList.tsx';
+} from '../../../../test/fixtures/large-portfolio-fixture.ts';
+import { PortfolioList } from './Index.tsx';
 
 /**
  * "Load more" pagination boundary on a 100+ row fixture (Issue #490).

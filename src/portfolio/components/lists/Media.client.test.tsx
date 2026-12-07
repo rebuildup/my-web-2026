@@ -1,7 +1,7 @@
 import { act, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import type { PortfolioMedia as PortfolioMediaData } from '../schema.ts';
-import { PortfolioMediaFigure } from './PortfolioMedia.tsx';
+import type { PortfolioMedia as PortfolioMediaData } from '../../data/schema.ts';
+import { PortfolioMediaFigure } from './Media.tsx';
 
 /**
  * `PortfolioMediaFigure` image-load-failure fallback (Issue #77).

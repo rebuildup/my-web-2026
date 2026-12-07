@@ -28,7 +28,7 @@
  * `docs/verification/ops/api-timeout-fallback.md`.
  */
 
-import { ExternalReadError, type ExternalSource } from './contract.ts';
+import { ExternalReadError, type ExternalSource } from '../contract.ts';
 import type { ExternalAdapter } from './reader.ts';
 import { type FetchLike, readJson } from './timeout.ts';
 

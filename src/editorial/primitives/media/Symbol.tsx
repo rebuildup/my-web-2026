@@ -1,4 +1,4 @@
-import { css, cx } from '../../../styled-system/css';
+import { css, cx } from '../../../../styled-system/css';
 
 /**
  * Material Symbols icon primitive (Issue #785, design #764).

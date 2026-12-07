@@ -8,9 +8,9 @@ import {
 	blockedRawHtmlFixtures,
 	composeMarkdownFixtureBody,
 	executableMarkupFindings,
-} from '../../test/fixtures/markdown-xss-fixtures.ts';
-import { PortfolioMarkdown } from './components/Markdown.tsx';
-import { BLOCKED_LINK_CLASS, classifyHref, decodeHtmlEntities, safeHref } from './markdown.lexer.ts';
+} from '../../../test/fixtures/markdown-xss-fixtures.ts';
+import { PortfolioMarkdown } from '../components/Markdown.tsx';
+import { BLOCKED_LINK_CLASS, classifyHref, decodeHtmlEntities, safeHref } from './lexer.ts';
 
 /**
  * XSS boundary of the article renderer (Issue #451).

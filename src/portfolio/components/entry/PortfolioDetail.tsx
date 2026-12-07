@@ -1,21 +1,21 @@
-import { css } from '../../../styled-system/css';
-import { Badge } from '../../editorial/primitives/Badge.tsx';
+import { css } from '../../../../styled-system/css';
+import { Badge } from '../../../editorial/primitives/controls/Badge.tsx';
 
-import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow.tsx';
-import { Grid, Split } from '../../editorial/primitives/Grid.tsx';
-import { PageSection } from '../../editorial/primitives/PageSection.tsx';
-import { SectionHeading } from '../../editorial/primitives/SectionHeading.tsx';
-import { SkipLink } from '../../editorial/primitives/SkipLink.tsx';
-import { TextLink } from '../../editorial/primitives/TextLink.tsx';
-import { eyebrowMonoXs, eyebrowMonoXsLoose, focusRing, pageTitleFlush, rowWrapGap3, tagMonoXsCaps, vStackGap6 } from '../../editorial/primitives/shared-styles.ts';
-import { isFacetDerivedRole } from '../kind-labels.ts';
-import type { PortfolioAdjacent, PortfolioProject } from '../schema.ts';
-import { selectPortfolioVideo } from '../video-facade.ts';
-import { FACET_LABEL, LINK_LABEL } from '../vocabulary.ts';
-import { PortfolioMarkdown } from './Markdown.tsx';
+import { Cluster, Stack, listResetClassName } from '../../../editorial/primitives/layout/Flow.tsx';
+import { Grid, Split } from '../../../editorial/primitives/layout/Grid.tsx';
+import { PageSection } from '../../../editorial/primitives/blocks/PageSection.tsx';
+import { SectionHeading } from '../../../editorial/primitives/blocks/SectionHeading.tsx';
+import { SkipLink } from '../../../editorial/primitives/blocks/SkipLink.tsx';
+import { TextLink } from '../../../editorial/primitives/feedback/TextLink.tsx';
+import { eyebrowMonoXs, eyebrowMonoXsLoose, focusRing, pageTitleFlush, rowWrapGap3, tagMonoXsCaps, vStackGap6 } from '../../../editorial/primitives/type/shared-styles.ts';
+import { isFacetDerivedRole } from '../../data/kind-labels.ts';
+import type { PortfolioAdjacent, PortfolioProject } from '../../data/schema.ts';
+import { selectPortfolioVideo } from '../../media/facade.ts';
+import { FACET_LABEL, LINK_LABEL } from '../../data/vocabulary.ts';
+import { PortfolioMarkdown } from '../Markdown.tsx';
 import { PortfolioEvidenceNotice } from './PortfolioEvidenceNotice.tsx';
-import { PortfolioMediaFigure } from './PortfolioMedia.tsx';
-import { PortfolioVideoFacade } from './PortfolioVideoFacade.tsx';
+import { PortfolioMediaFigure } from '../lists/Media.tsx';
+import { PortfolioVideoFacade } from '../PortfolioVideoFacade.tsx';
 
 /**
  * PortfolioDetail — `/portfolio/[slug]` route surface.

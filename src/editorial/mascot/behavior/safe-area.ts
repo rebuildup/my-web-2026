@@ -1,5 +1,5 @@
-import { css } from '../../../styled-system/css';
-import { PET_FRAME_WIDTH, PET_POSITION_MARGIN, PET_REST_SCALE } from './position.ts';
+import { css } from '../../../../styled-system/css';
+import { PET_FRAME_WIDTH, PET_POSITION_MARGIN, PET_REST_SCALE } from '../art/position.ts';
 
 /**
  * The inline-end corridor the page content leaves for the companion

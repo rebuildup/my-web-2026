@@ -416,7 +416,7 @@ export const HTTP_STATUS_EXPECTATIONS = Object.freeze([
 	{
 		id: 'admin-keys-anonymous-redirect',
 		route: '/admin/keys',
-		request: 'GET /admin/credentials (anonymous)',
+		request: 'GET /admin/keys (anonymous)',
 		expect: {
 			status: [301, 302, 303, 307, 308],
 			robots: 'not-applicable',
@@ -431,7 +431,7 @@ export const HTTP_STATUS_EXPECTATIONS = Object.freeze([
 	{
 		id: 'admin-images-anonymous-redirect',
 		route: '/admin/images',
-		request: 'GET /admin/media (anonymous)',
+		request: 'GET /admin/images (anonymous)',
 		expect: {
 			status: [301, 302, 303, 307, 308],
 			robots: 'not-applicable',
@@ -446,7 +446,7 @@ export const HTTP_STATUS_EXPECTATIONS = Object.freeze([
 	{
 		id: 'admin-invitations-anonymous-redirect',
 		route: '/admin/invitations',
-		request: 'GET /admin/invites (anonymous)',
+		request: 'GET /admin/invitations (anonymous)',
 		expect: {
 			status: [301, 302, 303, 307, 308],
 			robots: 'not-applicable',
@@ -461,7 +461,7 @@ export const HTTP_STATUS_EXPECTATIONS = Object.freeze([
 	{
 		id: 'admin-emoji-catalog-anonymous-redirect',
 		route: '/admin/emoji-catalog',
-		request: 'GET /admin/emoji (anonymous)',
+		request: 'GET /admin/emoji-catalog (anonymous)',
 		expect: {
 			status: [301, 302, 303, 307, 308],
 			robots: 'not-applicable',

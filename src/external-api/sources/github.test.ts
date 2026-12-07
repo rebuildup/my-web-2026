@@ -4,7 +4,7 @@ import {
 	type ExternalSource,
 	resolveReadPolicy,
 	retryAffordanceOf,
-} from './contract.ts';
+} from '../contract.ts';
 import {
 	GITHUB_REPO_FACT_KEYS,
 	GITHUB_REPO_SOURCE,

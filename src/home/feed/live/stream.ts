@@ -26,7 +26,7 @@
  * binding or the committed JSON through this path.
  */
 
-import type { GitHubActivitySnapshot } from './contract.ts';
+import type { GitHubActivitySnapshot } from '../contract.ts';
 import { readGitHubActivitySnapshot } from './state.ts';
 
 interface ActivityEnv {
@@ -90,7 +90,7 @@ export async function readLiveActivityPayload(): Promise<string | null> {
  * which observation they describe.
  */
 export async function readPreferredGitHubActivitySnapshot(): Promise<GitHubActivitySnapshot | null> {
-	const { default: committedJson } = await import('./github-activity.json', {
+	const { default: committedJson } = await import('../github-activity.json', {
 		with: { type: 'json' },
 	});
 	const payload = await readLiveActivityPayload();

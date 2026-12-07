@@ -7,7 +7,7 @@ import { expect, test } from '@playwright/test';
  * a visitor can reach without a session, so it is the one where a
  * regression is observable outside the admin area. The other three
  * (`/admin/invitations`, `/admin/invites/accept`,
- * `/admin/media`) are covered by the DOM suites
+ * `/admin/images`) are covered by the DOM suites
  * (`accept-view.client.test.tsx`, `images.client.test.tsx`) and by the
  * SSR markup contract (`forms.test.tsx`); this spec checks the half a
  * unit test cannot: what a real browser computes for the accessible

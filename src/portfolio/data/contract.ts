@@ -4,7 +4,7 @@ import type {
 	PortfolioListPage,
 	PortfolioProject,
 	PortfolioProjectIndexEntry,
-} from './data/schema.ts';
+} from './schema.ts';
 
 /**
  * Portfolio loader contract.

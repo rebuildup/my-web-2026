@@ -1,10 +1,10 @@
-import type { PortfolioEnv, PortfolioLoader } from '../portfolio/contract.ts';
-import { createD1PortfolioLoader } from '../portfolio/load.ts';
-import type { PortfolioProject } from '../portfolio/schema.ts';
-import { selectPublishableCareerEntries } from './career.ts';
-import { ABOUT_DATA } from './data.ts';
-import { SKILLS } from './skills.ts';
-import type { AboutData, AboutPageData } from './types.ts';
+import type { PortfolioEnv, PortfolioLoader } from '../../portfolio/data/contract.ts';
+import { createD1PortfolioLoader } from '../../portfolio/load.ts';
+import type { PortfolioProject } from '../../portfolio/data/schema.ts';
+import { selectPublishableCareerEntries } from '../profile/career.ts';
+import { ABOUT_DATA } from '../profile/data.ts';
+import { SKILLS } from '../profile/skills.ts';
+import type { AboutData, AboutPageData } from '../profile/types.ts';
 
 /**
  * `about` loader — the only thing the route reaches for when it

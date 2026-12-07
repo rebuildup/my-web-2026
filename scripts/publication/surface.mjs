@@ -233,7 +233,7 @@ export const SURFACE_DECLARATIONS = [
 	},
 	{
 		id: '/admin/invitations',
-		path: '/admin/invites',
+		path: '/admin/invitations',
 		classification: 'internal',
 		sitemap: false,
 		files: ['src/routes/admin.invitations.tsx'],
@@ -250,7 +250,7 @@ export const SURFACE_DECLARATIONS = [
 	},
 	{
 		id: '/admin/keys',
-		path: '/admin/credentials',
+		path: '/admin/keys',
 		classification: 'internal',
 		sitemap: false,
 		files: ['src/routes/admin.keys.tsx'],
@@ -258,7 +258,7 @@ export const SURFACE_DECLARATIONS = [
 	},
 	{
 		id: '/admin/images',
-		path: '/admin/media',
+		path: '/admin/images',
 		classification: 'internal',
 		sitemap: false,
 		files: ['src/routes/admin.images.tsx'],
@@ -266,7 +266,7 @@ export const SURFACE_DECLARATIONS = [
 	},
 	{
 		id: '/admin/emoji-catalog',
-		path: '/admin/emoji',
+		path: '/admin/emoji-catalog',
 		classification: 'internal',
 		sitemap: false,
 		files: ['src/routes/admin.emoji-catalog.tsx'],

@@ -1,4 +1,4 @@
-import type { DataTableState, TableColumn, TableRow } from './table-code.tsx';
+import type { DataTableState, TableColumn, TableRow } from './table.tsx';
 
 /**
  * table-code fixture data (Issue #407).

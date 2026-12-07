@@ -31,7 +31,7 @@ import {
 	oversizeGif,
 	repeatTo,
 	toArrayBuffer,
-} from '../../../support/image-fixtures.ts';
+} from '../../support/image-fixtures.ts';
 
 /**
  * Admin image-upload guard matrix (Issue #458).

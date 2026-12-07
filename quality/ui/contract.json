@@ -317,7 +317,7 @@
 			}
 		},
 		{
-			"path": "src/admin/emoji/catalog.tsx",
+			"path": "src/admin/emoji-catalog/catalog.tsx",
 			"clauses": ["C-4"],
 			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
 			"signatures": {
@@ -529,7 +529,7 @@
 			}
 		},
 		{
-			"path": "src/admin/emoji/catalog.tsx",
+			"path": "src/admin/emoji-catalog/catalog.tsx",
 			"clauses": ["C-1"],
 			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
 			"signatures": {

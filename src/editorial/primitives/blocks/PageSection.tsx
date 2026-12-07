@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import { css, cva, cx } from '../../../styled-system/css';
-import { Container } from './Container.tsx';
-import { type SectionTone, SectionToneContext, toneRebinds } from './tone-styles.ts';
+import { css, cva, cx } from '../../../../styled-system/css';
+import { Container } from '../../../../styled-system/jsx/container.mjs';
+import { type SectionTone, SectionToneContext, toneRebinds } from '../type/tone-styles.ts';
 
 /**
  * PageSection — the only owner of section-level surface decisions

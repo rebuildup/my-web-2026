@@ -1,5 +1,5 @@
 import type { ElementType, PropsWithChildren } from 'react';
-import { css, cx } from '../../../styled-system/css';
+import { css, cx } from '../../../../styled-system/css';
 
 export interface ContainerProps {
 	/**

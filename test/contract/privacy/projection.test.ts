@@ -18,7 +18,7 @@ import {
 	findTextLeaks,
 	formatLeaks,
 	isPrivateFieldName,
-} from '../../../support/privacy-surface.ts';
+} from '../../support/privacy-surface.ts';
 import {
 	applyPortfolioSchema,
 	clearPortfolioTables,

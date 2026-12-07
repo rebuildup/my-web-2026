@@ -30,10 +30,10 @@
  * `?theme=` picks the `-dark` / `-light` chip variants.
  */
 
-import { escapeXml } from './card.ts';
-import { SPACE, canvasSpec, gridOverlay, gridX, marqueePeriod, snap, typeTable } from './design.ts';
+import { escapeXml } from '../render/card.ts';
+import { SPACE, canvasSpec, gridOverlay, gridX, marqueePeriod, snap, typeTable } from '../render/design.ts';
 import { STACK_GROUPS, STACK_ICONS, type StackIcon } from './stack-icons.ts';
-import { renderContractAttr } from './render-contract.ts';
+import { renderContractAttr } from '../render/contract.ts';
 
 const FONT = "-apple-system,'Segoe UI',Helvetica,Arial,sans-serif";
 const esc = escapeXml;

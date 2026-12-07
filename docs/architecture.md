@@ -544,7 +544,7 @@ glob が repository 外を解決する場合は「主語集合が読めない」
   export の到達性で絞り込んではならない（Issue #509 の review で判明した穴）。
   したがって server 専用 binding は **handler body の中で**
   `await import(…)` で解決する（`src/home/reactions/load.ts` /
-  `src/admin/emoji/load.ts` がその形）。factory は import 句の
+  `src/admin/emoji-catalog/load.ts` がその形）。factory は import 句の
   ローカル名（`import { createServerFn as serverFn }` なら `serverFn`）でも検出
   する。dynamic `import()` は binding を持たないため要求では絞れないので、
   handler range の内側にあれば walk せず、外側にあれば walk する

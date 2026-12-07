@@ -45,7 +45,7 @@ import {
 	recordOutcome,
 	resolveReadPolicy,
 	withRecomputedFreshness,
-} from './contract.ts';
+} from '../contract.ts';
 
 /** One upstream source, reduced to what a display component can consume. */
 export interface ExternalAdapter<T> {

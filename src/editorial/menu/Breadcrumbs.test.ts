@@ -38,7 +38,7 @@ const root = match('__root__', '/');
 const HOME = { routeId: '__root__', label: 'ホーム', href: '/' };
 
 describe('resolveBreadcrumbChain — leaf suppression', () => {
-	it.each(['/', '/admin/login', '/admin/invites_/accept', '/design-system'])(
+	it.each(['/', '/admin/login', '/admin/invitations_/accept', '/design-system'])(
 		'suppresses when leaf is %s',
 		(leafRouteId) => {
 			const chain = resolveBreadcrumbChain([root, match(leafRouteId, leafRouteId)]);
@@ -49,7 +49,7 @@ describe('resolveBreadcrumbChain — leaf suppression', () => {
 	it('exposes the suppressed set as a frozen export so routes can introspect', () => {
 		expect(SUPPRESS_BREADCRUMB_LEAF_IDS.has('/')).toBe(true);
 		expect(SUPPRESS_BREADCRUMB_LEAF_IDS.has('/admin/login')).toBe(true);
-		expect(SUPPRESS_BREADCRUMB_LEAF_IDS.has('/admin/invites_/accept')).toBe(true);
+		expect(SUPPRESS_BREADCRUMB_LEAF_IDS.has('/admin/invitations_/accept')).toBe(true);
 		expect(SUPPRESS_BREADCRUMB_LEAF_IDS.has('/design-system')).toBe(true);
 		expect(SUPPRESS_BREADCRUMB_LEAF_IDS.has('/admin')).toBe(false);
 		expect(SUPPRESS_BREADCRUMB_LEAF_IDS.has('/about')).toBe(false);
@@ -127,12 +127,12 @@ describe('resolveBreadcrumbChain — chain construction', () => {
 		const chain = resolveBreadcrumbChain([
 			root,
 			match('/admin', '/admin/invitations'),
-			match('/admin/invites', '/admin/invites'),
+			match('/admin/invitations', '/admin/invitations'),
 		]);
 		expect(chain).toEqual([
 			HOME,
 			{ routeId: '/admin', label: 'Admin', href: '/admin/invitations' },
-			{ routeId: '/admin/invites', label: '招待', href: '/admin/invitations' },
+			{ routeId: '/admin/invitations', label: '招待', href: '/admin/invitations' },
 		]);
 	});
 
@@ -329,7 +329,7 @@ describe('resolveBreadcrumbChain — root (Issue #778)', () => {
 	});
 
 	it('still returns null for suppressed leaves (root is not added to an empty chain)', () => {
-		for (const leaf of ['/', '/design-system', '/admin/login', '/admin/invites_/accept']) {
+		for (const leaf of ['/', '/design-system', '/admin/login', '/admin/invitations_/accept']) {
 			expect(resolveBreadcrumbChain([root, match(leaf, leaf)])).toBeNull();
 		}
 	});

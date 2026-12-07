@@ -509,7 +509,7 @@ describe('publication-surface — delta rules', () => {
 			},
 			{
 				id: '/admin/keys',
-				path: '/admin/credentials',
+				path: '/admin/keys',
 				classification: 'internal',
 				sitemap: false,
 				dynamic: null,
@@ -601,7 +601,7 @@ describe('publication-surface — delta rules', () => {
 	it('raises E003 when an internal surface becomes public', () => {
 		const next = base({
 			sitemap: ['/', '/about', '/admin/keys'],
-			publicUrls: ['/', '/about', '/admin/credentials', '/admin/login', '/share/briefing/'],
+			publicUrls: ['/', '/about', '/admin/keys', '/admin/login', '/share/briefing/'],
 		});
 		next.surfaces = base().surfaces.map((s) =>
 			s.id === '/admin/keys' ? { ...s, classification: 'public', sitemap: true } : s,

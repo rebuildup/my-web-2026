@@ -1,18 +1,18 @@
-import { css } from '../../../styled-system/css';
-import { Badge } from '../../editorial/primitives/Badge.tsx';
-import { StateMark } from '../../editorial/primitives/StateMark.tsx';
-import { cardTitleClassName, cardTitleLinkClassName } from '../../editorial/primitives/card-title.ts';
+import { css } from '../../../../styled-system/css';
+import { Badge } from '../../../editorial/primitives/controls/Badge.tsx';
+import { StateMark } from '../../../editorial/primitives/feedback/StateMark.tsx';
+import { cardTitleClassName, cardTitleLinkClassName } from '../../../editorial/primitives/type/card-title.ts';
 import {
 	noteSansMd,
 	rowGap3,
 	tagMonoXsCaps,
 	vStackGap2,
-} from '../../editorial/primitives/shared-styles.ts';
-import { isFacetDerivedRole } from '../kind-labels.ts';
-import type { PortfolioProject } from '../schema.ts';
-import { FACET_LABEL } from '../vocabulary.ts';
-import { MediaPlaceholder } from './MediaPlaceholder.tsx';
-import { PortfolioMediaFigure } from './PortfolioMedia.tsx';
+} from '../../../editorial/primitives/type/shared-styles.ts';
+import { isFacetDerivedRole } from '../../data/kind-labels.ts';
+import type { PortfolioProject } from '../../data/schema.ts';
+import { FACET_LABEL } from '../../data/vocabulary.ts';
+import { MediaPlaceholder } from '../MediaPlaceholder.tsx';
+import { PortfolioMediaFigure } from '../lists/Media.tsx';
 
 /**
  * ProjectCard — list item for `/portfolio`.

@@ -11,7 +11,7 @@ import {
 	renderTopLangsSvg,
 	renderVitalsSvg,
 } from './bands.ts';
-import { TYPE } from './design.ts';
+import { TYPE } from '../render/design.ts';
 import type { ProfileCardModel } from './model.ts';
 
 /**

@@ -125,21 +125,21 @@
 		},
 		{
 			"route_id": "/admin/emoji-catalog",
-			"path": "/admin/emoji",
+			"path": "/admin/emoji-catalog",
 			"source": "src/routes/admin.emoji-catalog.tsx",
 			"mode": "excluded",
 			"reason": "auth-gated: an anonymous request never renders this document (see /admin/login for the rendered admin surface)."
 		},
 		{
 			"route_id": "/admin/images",
-			"path": "/admin/media",
+			"path": "/admin/images",
 			"source": "src/routes/admin.images.tsx",
 			"mode": "excluded",
 			"reason": "auth-gated: an anonymous request never renders this document (see /admin/login for the rendered admin surface)."
 		},
 		{
 			"route_id": "/admin/invitations",
-			"path": "/admin/invites",
+			"path": "/admin/invitations",
 			"source": "src/routes/admin.invitations.tsx",
 			"mode": "excluded",
 			"reason": "auth-gated: an anonymous request never renders this document (see /admin/login for the rendered admin surface)."
@@ -153,7 +153,7 @@
 		},
 		{
 			"route_id": "/admin/keys",
-			"path": "/admin/credentials",
+			"path": "/admin/keys",
 			"source": "src/routes/admin.keys.tsx",
 			"mode": "excluded",
 			"reason": "auth-gated: an anonymous request never renders this document (see /admin/login for the rendered admin surface)."

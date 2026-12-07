@@ -41,9 +41,9 @@
  * an argument, no clock, no randomness, no fetch at render time.
  */
 
-import { GitHubActivitySnapshotBody } from '../activity/schema.ts';
-import { escapeXml, truncate } from './card.ts';
-import { type CanvasSpec, ICON, SPACE, type TypeName, type TypeRole, canvasSpec, contentWidth, gridOverlay, gridX, gutterMid, iconCenterY, snap, typeTable } from './design.ts';
+import { GitHubActivitySnapshotBody } from '../../activity/schema.ts';
+import { escapeXml, truncate } from '../render/card.ts';
+import { type CanvasSpec, ICON, SPACE, type TypeName, type TypeRole, canvasSpec, contentWidth, gridOverlay, gridX, gutterMid, iconCenterY, snap, typeTable } from '../render/design.ts';
 import type { PresenceStatusKind, ProfileCardModel } from './model.ts';
 import {
 	ENTRANCE_STYLE,
@@ -52,8 +52,8 @@ import {
 	ambientAttrs,
 	motionAttrs,
 	motionGroup,
-} from './motion.ts';
-import { renderContractAttr } from './render-contract.ts';
+} from '../motion.ts';
+import { renderContractAttr } from '../render/contract.ts';
 
 export const BAND_WIDTH = 800;
 export const BAND_MOBILE_WIDTH = 400;

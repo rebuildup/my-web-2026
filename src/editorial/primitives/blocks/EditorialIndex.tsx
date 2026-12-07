@@ -1,5 +1,5 @@
-import { css } from '../../../styled-system/css';
-import { TextLink } from './TextLink.tsx';
+import { css } from '../../../../styled-system/css';
+import { TextLink } from '../feedback/TextLink.tsx';
 
 /**
  * EditorialIndex — the numbered, linked index a page's entry column

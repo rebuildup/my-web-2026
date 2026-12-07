@@ -45,7 +45,7 @@
  * the audit logger (`http.github-profile.rendered`), field-minimal.
  */
 
-import { createAuditLogger } from '../../logging/logger.ts';
+import { createAuditLogger } from '../../../logging/logger.ts';
 import {
 	type BandStats,
 	composeBand1Model,
@@ -54,17 +54,17 @@ import {
 	renderBand2Svg,
 	renderTopLangsSvg,
 	renderVitalsSvg,
-} from './bands.ts';
-import { PRESENCE_FRESHNESS_MS, composeProfileCardModel } from './model.ts';
-import { renderPresenceSvg } from './presence.ts';
-import { GITHUB_PROFILE_RENDER_CONTRACT, svgRenderContract } from './render-contract.ts';
+} from '../data/bands.ts';
+import { PRESENCE_FRESHNESS_MS, composeProfileCardModel } from '../data/model.ts';
+import { renderPresenceSvg } from '../surfaces/presence.ts';
+import { GITHUB_PROFILE_RENDER_CONTRACT, svgRenderContract } from './contract.ts';
 import {
 	type ProfileSnapshotEnv,
 	readActivityPayloadStrict,
 	readPresencePayloadStrict,
 	readStatsPayloadStrict,
-} from './snapshot-reads.ts';
-import { avatarFromSnapshot, bandStatsFromSnapshot, parseStatsSnapshot } from './stats-source.ts';
+} from '../snapshot/reads.ts';
+import { avatarFromSnapshot, bandStatsFromSnapshot, parseStatsSnapshot } from '../works/stats-source.ts';
 
 const logger = createAuditLogger('http.github-profile.rendered');
 

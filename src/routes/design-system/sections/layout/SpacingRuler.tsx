@@ -1,10 +1,10 @@
-import { css } from '../../../../styled-system/css';
+import { css } from '../../../../../styled-system/css';
 import {
 	noteSansXs,
 	spaceNoneTo6,
 	vStackGap1Min,
-} from '../../../editorial/primitives/shared-styles.ts';
-import { spacingTokens } from '../../../editorial/tokens.ts';
+} from '../../../../editorial/primitives/type/shared-styles.ts';
+import { spacingTokens } from '../../../../editorial/type/tokens.ts';
 
 /**
  * SpacingRuler — visual bars showing the spacing scale declared in

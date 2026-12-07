@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import type { PortfolioMedia as PortfolioMediaData } from '../schema.ts';
-import { PortfolioMediaFigure } from './PortfolioMedia.tsx';
+import type { PortfolioMedia as PortfolioMediaData } from '../../data/schema.ts';
+import { PortfolioMediaFigure } from './Media.tsx';
 
 /**
  * Loading-mode contract for portfolio media (Issue #487).

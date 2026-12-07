@@ -1,7 +1,7 @@
-import { css } from '../../styled-system/css';
-import { Container } from '../editorial/primitives/Container.tsx';
-import { linkAccent, noteSansSmBody } from '../editorial/primitives/shared-styles.ts';
-import type { BilingualText } from '../privacy/data-lifecycle.ts';
+import { css } from '../../../styled-system/css';
+import { Container } from '../../editorial/primitives/layout/Container.tsx';
+import { linkAccent, noteSansSmBody } from '../../editorial/primitives/type/shared-styles.ts';
+import type { BilingualText } from '../../privacy/data-lifecycle.ts';
 
 /**
  * The compact data-notice pointer for public pages that are not the

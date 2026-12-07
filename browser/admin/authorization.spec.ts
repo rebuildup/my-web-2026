@@ -108,7 +108,7 @@ function probeOrder(identity: 'anonymous' | 'member' | 'admin') {
 	const rows = ADMIN_ROUTE_MATRIX.filter((r) => r.path !== '/admin/keys');
 	const keysRow = ADMIN_ROUTE_MATRIX.find((r) => r.path === '/admin/keys');
 	return [...rows, ...(identity === 'anonymous' ? [] : [keysRow])].sort(
-		(a, b) => (a.path === '/admin/keys' ? 1 : 0) - (b.path === '/admin/credentials' ? 1 : 0),
+		(a, b) => (a.path === '/admin/keys' ? 1 : 0) - (b.path === '/admin/keys' ? 1 : 0),
 	);
 }
 

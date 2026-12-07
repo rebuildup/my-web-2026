@@ -42,8 +42,8 @@
  * Keep the copy in `./contract` — do not duplicate it here.
  */
 
-import { createAuditLogger } from '../../logging/logger.ts';
-import { SSR_FALLBACK_ALTERNATIVES_NOTE, alternativesFor, errorStateDefinition } from './contract.ts';
+import { createAuditLogger } from '../../../logging/logger.ts';
+import { SSR_FALLBACK_ALTERNATIVES_NOTE, alternativesFor, errorStateDefinition } from '../rules/contract.ts';
 
 const ssrFallbackLogger = createAuditLogger('ssr.fallback');
 

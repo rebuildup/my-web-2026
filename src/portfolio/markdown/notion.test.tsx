@@ -1,10 +1,10 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { executableMarkupFindings } from '../../test/fixtures/markdown-xss-fixtures.ts';
-import { PortfolioMarkdown } from './components/Markdown.tsx';
-import { BLOCKED_LINK_CLASS, parseMarkdown } from './markdown.lexer.ts';
-import { sanitizeNotionHtml } from './markdown.notion.ts';
+import { executableMarkupFindings } from '../../../test/fixtures/markdown-xss-fixtures.ts';
+import { PortfolioMarkdown } from '../components/Markdown.tsx';
+import { BLOCKED_LINK_CLASS, parseMarkdown } from './lexer.ts';
+import { sanitizeNotionHtml } from './notion.ts';
 
 /**
  * Notion-derived HTML sanitiser (Issue #451).

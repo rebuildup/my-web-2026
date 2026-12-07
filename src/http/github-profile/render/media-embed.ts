@@ -20,7 +20,7 @@
  *     degrades that tile to the placeholder — the card still answers.
  */
 
-import type { ProfileCardWork } from './model.ts';
+import type { ProfileCardWork } from '../data/model.ts';
 
 /** Per-cover raw-byte ceiling (~0.75 MB → ~1 MB base64). */
 export const MAX_COVER_BYTES = 750 * 1024;

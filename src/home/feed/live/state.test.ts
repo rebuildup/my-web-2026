@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { GitHubActivitySnapshot } from './contract.ts';
+import type { GitHubActivitySnapshot } from '../contract.ts';
 import {
 	activityProjectRecords,
 	publicGitHubActivity,

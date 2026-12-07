@@ -10,7 +10,7 @@ import {
 	isValidMediaKey,
 	listPublicMediaKeys,
 	mediaKeyNamespace,
-} from './media-visibility.ts';
+} from './visibility.ts';
 
 /**
  * Unit tests for the R2 object visibility boundary (Issue #459).

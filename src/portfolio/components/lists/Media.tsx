@@ -1,8 +1,8 @@
 import { type ReactEventHandler, useState } from 'react';
-import { css, cx } from '../../../styled-system/css';
-import { Stack } from '../../editorial/primitives/Flow.tsx';
-import { eyebrowMonoXsLoose } from '../../editorial/primitives/shared-styles.ts';
-import type { PortfolioMedia as PortfolioMediaData } from '../schema.ts';
+import { css, cx } from '../../../../styled-system/css';
+import { Stack } from '../../../editorial/primitives/layout/Flow.tsx';
+import { eyebrowMonoXsLoose } from '../../../editorial/primitives/type/shared-styles.ts';
+import type { PortfolioMedia as PortfolioMediaData } from '../../data/schema.ts';
 
 /**
  * Render a single portfolio media asset.

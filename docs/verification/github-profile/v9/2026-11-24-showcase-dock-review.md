@@ -5,7 +5,7 @@ Issue: rebuildup/rebuildup#8 / my-web-2026#1214 継続
 前提: v6 マージ済みリレー（§13 相当）の残存指摘 — 遷移中のドック
 プレート周辺のカード衝突・滞留・デッドスペースを解消する改訂。
 
-## 今回の変更（`scripts/build-github-profile-showcase.mjs` + `showcase.json`）
+## 今回の変更（`scripts/build-github/profile-showcase.mjs` + `showcase.json`）
 
 - `transition` 0.75s → **1.0s**、works ごとの出発 stagger を
   0.5s → 0.8s に拡大（同時通過の分散）

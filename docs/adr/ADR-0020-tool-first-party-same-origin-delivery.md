@@ -11,7 +11,7 @@
 - Target release: `release-0-8-1`（0.8.1）
 - Implemented at: `src/tools/`（`manifest.json` / `manifest.schema.json` /
   `embed-policy.ts` / `registry.ts`）、`src/routes/tools.$slug.tsx`、
-  `scripts/check-tools-manifest.mjs`（first-party の `sandbox` 宣言を
+  `scripts/check-tools/manifest.mjs`（first-party の `sandbox` 宣言を
   `embed.sandbox.not-allowed-for-first-party` で拒否）、
   `docs/tools/embed-policy.md`
 - Evidence: `.tmp/issue-825/probe.mjs` による production 実測（2026-11-02、
@@ -29,7 +29,7 @@
 > の決定優先順位から導出した engineering decision である（§0 の表）。
 > agent がこの ADR を書き、本行を編集し、Status を Accepted にしたことは
 > **owner 承認の証拠ではない**（AGENTS.md §6 /
-> `docs/runbook/issue-lifecycle.md`）。実装は Issue #825、15 Tool ごとの終了
+> `docs/runbook/review/issue-lifecycle.md`）。実装は Issue #825、15 Tool ごとの終了
 > 条件と実行順は
 > [`../verification/tools/completion-inventory.md`](../verification/tools/completion-inventory.md)。
 
@@ -50,7 +50,7 @@ sandbox / iframe / ADR 本文の採否は **owner の判断事項ではなく**
 **engineering decision** として行う。owner の artefact は Issue #769 の
 コメントではなく**同 Issue 本文の逐語引用**（要件）であり、本 ADR の本文を
 承認する owner の artefact は存在しない。**「Accepted」は owner 承認を意味
-しない**（AGENTS.md §6 / `docs/runbook/issue-lifecycle.md`）。
+しない**（AGENTS.md §6 / `docs/runbook/review/issue-lifecycle.md`）。
 
 ## 1. Context
 
@@ -139,7 +139,7 @@ Issue #465 は Tool の manifest を fail-closed にし、`allow-same-origin` �
 その前提は、この repository の実際の配信経路と一致していない。
 
 - `same_origin_static` の Tool は **submodule の pinned SHA** から
-  `scripts/build-tools.mjs` が build する。手で成果物を置く経路はない。
+  `scripts/build/tools.mjs` が build する。手で成果物を置く経路はない。
 - `pnpm run tools:provenance:check` が pin と provenance を、
   `tools:artifact:check` が license と dependency set を、
   `sbom:check` が SBOM を検査する。
@@ -168,7 +168,7 @@ build-time gate と runtime policy の両方が拒否する（fail closed）。
 
 - manifest schema: `same_origin_static` の `iframe` は
   `referrer_policy` を必須とし、`sandbox` / `sandbox_rationale` を持たない。
-- `src/tools/embed-policy.ts`: `same_origin_static` に `sandbox` が現れたら
+- `src/tools/embed/policy.ts`: `same_origin_static` に `sandbox` が現れたら
   `embed.sandbox.not-allowed-for-first-party` を返す。
 - `src/routes/tools.$slug.tsx`: `sandbox` 属性を描画しない
   （summary の `sandbox` は `undefined`）。
@@ -235,7 +235,7 @@ token は `allow` + `sandbox_rationale` 必須）。現時点で live な
 宣言に置き換える。`mic-level` は `disabled_reason` が
 `same_origin_static` への卒業を明記しているため、休眠宣言から `sandbox` を
 外す（`allow: "microphone"` と `referrer_policy` は残す）。この規則は
-`scripts/check-tools-manifest.mjs` が検査する。
+`scripts/check-tools/manifest.mjs` が検査する。
 
 ### 2.4 D4 — 残す規則と消す規則
 
@@ -296,7 +296,7 @@ token は `allow` + `sandbox_rationale` 必須）。現時点で live な
 | --- | --- | --- |
 | 出所 | Tool のコードが pinned な checkout と一致する | submodule + `tools:provenance:check` |
 | 依存 | 宣言された license / dependency set と一致する | `tools:artifact:check` / SBOM |
-| 成果物 | pinned checkout から build され、手編集されない | `scripts/build-tools.mjs` |
+| 成果物 | pinned checkout から build され、手編集されない | `scripts/build/tools.mjs` |
 | review | pin bump は diff として review される | GitHub PR |
 | 第三者通信 | 宣言された origin 以外と通信しない**宣言**がある | `embed-privacy.ts` + consent |
 | server | 認証・認可・CSRF は server が決める | Hono / TanStack middleware |
@@ -317,7 +317,7 @@ sandbox を外すと、Tool の文書は host と同じ origin の完全な権�
 - `document.cookie` を読む（**HttpOnly でない** cookie のみ）。
   reactions の actor cookie と Better Auth の session cookie は HttpOnly
   なので直接は読めない（`src/home/reactions/cookie.ts`、
-  `src/cloudflare/auth/session-cookie-contract.ts`）。
+  `src/cloudflare/identity/session-cookie-contract.ts`）。
 - 同一 origin の `fetch` / XHR を、ブラウザが HttpOnly cookie を付けた状態で
   送る。TanStack Start の CSRF middleware は foreign origin を拒否するが、
   same-origin の Tool は foreign origin ではない。**server 側の認証・認可だけが
@@ -413,7 +413,7 @@ storage / 同一 origin の API に到達できる**ものとして扱う。こ�
 
 #### (d) build review
 
-- 成果物が pinned checkout から `scripts/build-tools.mjs` で build され、
+- 成果物が pinned checkout から `scripts/build/tools.mjs` で build され、
   手編集されていないこと（`tools:artifact:check` / `sbom:check` が緑）。
 - 依存 set と licence が review 済みの記録と一致すること。
 
@@ -459,7 +459,7 @@ first-party の決定を理由に external の規則を緩めてはならない�
 `expected_origin: "self"` は host origin に解決される。sandbox がなければ
 frame の `event.origin` は `https://rebuildup.dev` になり、`event.source ===
 iframe.contentWindow` と `data.type ∈ allowed_types` の 3 条件が初めて同時に
-成立する。`src/tools/embed-policy.ts` の「declare できるが runtime では
+成立する。`src/tools/embed/policy.ts` の「declare できるが runtime では
 決して一致しない」という注記は first-party については削除する。
 
 ### 4.2 iframe は URL の器であり、境界ではない
@@ -500,12 +500,12 @@ security boundary ではない」と明記する。`docs/security/security-heade
 2. **Permissions-Policy（容器側）**: `src/tools/registry.ts` の
    `toolRouteSecurityPolicy()` が manifest の `delivery.iframe.allow`
    （`mic-level` は `"microphone"`）を読み、
-   `src/http/security-headers.ts` が
+   `src/http/policy/security-headers.ts` が
    `Permissions-Policy: microphone=(self "https://rebuildup.dev")` を
    `/tools/mic-level` の応答に付ける。**既に実装済み**（manifest の
    `delivery.iframe.allow` と `public/_headers` の
    `/tools/mic-level/app/*` 規則の**両方**が一致している —
-   `scripts/check-security-headers.mjs` がこの一致を gate している）。
+   `scripts/check-security/headers.mjs` がこの一致を gate している）。
 3. **明示同意**: マイク取得は**無言で起きない**。pinned `5df7ac6` の
    `src/MicLevelClient.tsx:416`（ボタン「マイクを使用する」）→ `:364`
    （`handleRequestPermission`）がユーザー操作を起点にする。host 側は
@@ -531,7 +531,7 @@ security boundary ではない」と明記する。`docs/security/security-heade
 - `quality/tool-artifact-inventory.json` の再生成（現状 license / dependencies
   は `unverified` なので、build 後に measured 値へ更新する）。
 - `public/_headers` の `/tools/mic-level/app/*` 規則は**そのまま使う**
-  （manifest 側の `allow` を消すと `check-security-headers.mjs` が落ちる）。
+  （manifest 側の `allow` を消すと `scripts/check-security/headers.mjs` が落ちる）。
 
 #### 4.5.2 検証可能な卒業条件（e2e）
 
@@ -569,7 +569,7 @@ security boundary ではない」と明記する。`docs/security/security-heade
 2. `src/tools/manifest.schema.json`: `same_origin_static` の `iframe` から
    `sandbox` / `sandbox_rationale` を削除し、`required` を
    `["referrer_policy"]` にする。`external_exception` の branch は不変。
-3. `src/tools/embed-policy.ts`: `same_origin_static` + `sandbox` を拒否する
+3. `src/tools/embed/policy.ts`: `same_origin_static` + `sandbox` を拒否する
    1 code を追加する。external の token 規則は残す。`host_message` の
    opaque-origin 注記を first-party / external に分ける。
 4. `src/tools/registry.ts`: summary の `sandbox` を optional にし、
@@ -578,8 +578,8 @@ security boundary ではない」と明記する。`docs/security/security-heade
    `undefined` のとき出力しない。コメントと blocked 文言を更新する。
 6. テスト: `embed-policy.test.ts` の sandbox token suite を external 用に
    残しつつ、first-party の「sandbox 禁止」test を追加する。
-   `registry.test.ts`、`lazy-media-contract.test.ts`、`e2e/tools-prototype.spec.ts`、
-   `scripts/check-tools-manifest.test.mjs`、fixture 生成 script を追随させる。
+   `registry.test.ts`、`lazy-media-contract.test.ts`、`browser/tools/prototype.spec.ts`、
+   `scripts/check-tools/manifest.test.mjs`、fixture 生成 script を追随させる。
 7. docs: `docs/tools/embed-policy.md` §1–§2 / §5a、`docs/tools/runbook.md`、
    `docs/tools/inventory.md`、`docs/security/security-headers.md` §3、
    ADR-0006 の Re-evaluation triggers に本 ADR への参照を追記する。
@@ -701,7 +701,7 @@ owner の決定は「sandbox に収める必要がない」であり、新しい
 
 ## 9. References
 
-- `src/tools/embed-policy.ts` / `src/tools/embed-privacy.ts` /
+- `src/tools/embed/policy.ts` / `src/tools/embed/privacy.ts` /
   `src/tools/registry.ts` / `src/tools/manifest.json` /
   `src/tools/manifest.schema.json`
 - `src/routes/tools.$slug.tsx`、`public/_headers`、`src/server.ts`

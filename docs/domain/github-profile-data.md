@@ -125,9 +125,9 @@ weights `2 / 3 / 1 / 1 / 4 / 1` = 計 12、`repos` は入力シグネチャの�
 - **算出と表示丸めの責務分離（#1435）**: `calculateRank` / `calculateRankLegacy` は
   上流 `src/calculateRank.js` と同じく未丸めの厳密浮動小数 `percentile = rank * 100`
   を返し、ランク閾値判定およびゲージ弧角計算は厳密値で行う。`Top 10.0%` 等の小数第 1 位
-  フォーマット（`toFixed(1)`）は表示層（`src/http/github-profile/bands.ts`）のみの責務とする。
+  フォーマット（`toFixed(1)`）は表示層（`src/http/github-profile/data/bands.ts`）のみの責務とする。
 - **検証証跡**: `src/vendor/github-readme-stats-fast/__tests__/calculateRank.test.ts`
-  および `scripts/sync-github-stats.test.mjs` が上流一致・未丸め厳密値・実データ入力
+  および `scripts/sync-github/stats.test.mjs` が上流一致・未丸め厳密値・実データ入力
   （2026-11-27: `A+ 10.17…%` → 表示 `10.2%`、2026-12-02: `A+ 10.03…%` → 表示 `10.0%`）・
   null 伝播を回帰固定。
 
@@ -315,7 +315,7 @@ sync 時に R2 または stats snapshot 内の data URI として永続化
 snapshot 書き込み成功後、入力が変化した surface のみを
 `executionCtx.waitUntil` でバックグラウンド再生成し、SVG bytes を
 既存 `MEDIA` R2 バケットの `github-profile-rendered/` prefix 配下へ
-保存する（`src/http/github-profile/rendered.ts`）。GET は保存済み
+保存する（`src/http/github-profile/render/rendered.ts`）。GET は保存済み
 bytes を 1 回の R2 read で返し、D1 snapshot read を一切行わない。
 miss（初回 deploy・binding 不在・未 ingest）と `?grid=1` review
 overlay は従来どおり live render へフォールバックする — LKG と
@@ -354,7 +354,7 @@ renderer 系ソースが変わると世代が進む。
   top-languages / activity-map / stack / presence）の root `<svg>`
   は `data-render-contract="<generation>"` を持つ。
   `<generation>` は `render-contract.json` にコミットされ、
-  `scripts/build-github-profile-render-contract.mjs` が byte 生成
+  `scripts/build-github-profile/render-contract.mjs` が byte 生成
   entry point の推移的 import closure を監査した上で、fingerprint
   入力・documented exclusion のどちらにも属さない到達ファイルが
   あれば `--check` が失敗する（`pnpm run profile:render-contract:

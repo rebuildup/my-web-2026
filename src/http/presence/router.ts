@@ -1,11 +1,11 @@
 import { Hono } from 'hono';
-import type { ApiKeyContext } from '../api-keys/middleware';
-import { requireApiKey, requireResourceAction } from '../api-keys/middleware';
-import { scheduleRenderedRefresh } from '../github-profile/rendered';
-import { rateLimitWrite } from '../middleware/rate-limit';
-import { jsonBody, methodNotAllowed } from '../validation';
-import { PresenceSnapshotBody, type PresenceSnapshotValue } from './schema';
-import { upsertDiscordPresence } from './store';
+import type { ApiKeyContext } from '../api-keys/middleware.ts';
+import { requireApiKey, requireResourceAction } from '../api-keys/middleware.ts';
+import { scheduleRenderedRefresh } from '../github-profile/render/rendered.ts';
+import { rateLimitWrite } from '../middleware/rate-limit.ts';
+import { jsonBody, methodNotAllowed } from '../core/validation.ts';
+import { PresenceSnapshotBody, type PresenceSnapshotValue } from './schema.ts';
+import { upsertDiscordPresence } from './store.ts';
 
 /**
  * Discord presence ingest router — `/api/v1/presence/*` (Issue #320).
@@ -17,7 +17,7 @@ import { upsertDiscordPresence } from './store';
  *
  * Authentication: requires an API key with the
  * `discord_presence:write` scope. The ingest key is provisioned once
- * per environment (see `docs/runbook/discord-presence.md`); it is a
+ * per environment (see `docs/runbook/review/discord-presence.md`); it is a
  * different consumer from the home self-consumption key and carries
  * no read scope — the public surface reads D1 directly at SSR time,
  * never through this boundary.

@@ -4,7 +4,7 @@ Repo-controlled immutable release assets for the **0.6.0 portfolio publication**
 
 ## Why this directory exists
 
-The production publication driver (`scripts/publish-portfolio-production.mjs`)
+The production publication driver (`scripts/publish/portfolio-production.mjs`)
 needs durable, content-addressable media to upload to R2. Two requirements
 make live fetching unacceptable:
 
@@ -78,7 +78,7 @@ re-downloads.
 
 ## See also
 
-- `scripts/publish-portfolio-production.mjs` — the driver that consumes
+- `scripts/publish/portfolio-production.mjs` — the driver that consumes
   this directory.
 - `release-assets/portfolio/0.6.0/manifest.json` — the structured
   contract.

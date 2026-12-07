@@ -1,4 +1,4 @@
-import type { Purpose } from './schema';
+import type { Purpose } from './schema.ts';
 
 /**
  * Visitor-facing purpose labels (split from `schema.ts` for Issue

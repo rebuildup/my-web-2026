@@ -77,7 +77,7 @@ is safe to log and cannot be used as a reflector. The
 2. **Changing the canonical origin means changing two files.**
    `wrangler.production.jsonc` (`BETTER_AUTH_URL`) and
    `BETTER_AUTH_URL` in the Infisical dev environment (see
-   [`../runbook/infisical-secrets.md`](../runbook/infisical-secrets.md)).
+   [`../runbook/secrets/infisical.md`](../runbook/infisical-secrets.md)).
    Nothing else needs touching; the guard reads the binding at
    request time.
 3. **A new surface that redirects must mount the guard**, not copy the

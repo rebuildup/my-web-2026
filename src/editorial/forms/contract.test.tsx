@@ -8,7 +8,7 @@ import {
 	hasError,
 	invalidAttribute,
 	presentMessage,
-} from './contract';
+} from './contract.ts';
 
 /**
  * The field-association contract (Issue #404).

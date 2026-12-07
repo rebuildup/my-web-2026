@@ -5,45 +5,8 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import {
-	MAX_AGE_MS,
-	TEST_USER_ID,
-	createDndSource,
-	createIdleSource,
-	createMismatchSource,
-	createMissingSource,
-	createOfflineSource,
-	createOkSource,
-	createParseFailureSource,
-	createSchemaFailureSource,
-	createStaleSource,
-	createUnavailableCard,
-	createUnknownSource,
-	fixtureDndCard,
-	fixtureDndSnapshot,
-	fixtureEmptyContent,
-	fixtureIdleCard,
-	fixtureIdleSnapshot,
-	fixtureInvalidJson,
-	fixtureMismatchSnapshot,
-	fixtureOfflineCard,
-	fixtureOfflineSnapshot,
-	fixtureOkCard,
-	fixtureOkSnapshot,
-	fixtureSchemaFailureSnapshot,
-	fixtureStaleSnapshot,
-	fixtureUnknownCard,
-	fixtureUnknownSnapshot,
-	loadCardFromSource,
-} from './fixtures';
-import {
-	type SnapshotSource,
-	createFetchSnapshotSource,
-	createTestSnapshotSource,
-	loadDiscordPresenceCardFromSource,
-	projectToCard,
-	readDiscordPresenceSnapshotFromSource,
-} from './reader';
+import { MAX_AGE_MS, TEST_USER_ID, createDndSource, createIdleSource, createMismatchSource, createMissingSource, createOfflineSource, createOkSource, createParseFailureSource, createSchemaFailureSource, createStaleSource, createUnknownSource, fixtureDndSnapshot, fixtureIdleSnapshot, fixtureOfflineSnapshot, fixtureOkSnapshot, fixtureStaleSnapshot, fixtureUnknownSnapshot, loadCardFromSource } from './fixtures.ts';
+import { createFetchSnapshotSource, createTestSnapshotSource, loadDiscordPresenceCardFromSource, projectToCard, readDiscordPresenceSnapshotFromSource } from './reader.ts';
 
 describe('projectToCard', () => {
 	it('projects online snapshot with custom status and activities', () => {

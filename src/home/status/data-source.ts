@@ -1,5 +1,5 @@
 import { createServerFn } from '@tanstack/react-start';
-import type { DataSourceDescriptor, DataSourceEnv } from '../../cloudflare/data-source';
+import type { DataSourceDescriptor, DataSourceEnv } from '../../cloudflare/data-source.ts';
 
 /**
  * The home's view of the runtime data source (Issue #377).
@@ -51,7 +51,7 @@ export type { DataSourceDescriptor };
  * preview graph.
  */
 export async function resolveHomeDataSource(envLike: DataSourceEnv): Promise<DataSourceDescriptor> {
-	const { resolveDataSource } = await import('../../cloudflare/data-source');
+	const { resolveDataSource } = await import('../../cloudflare/data-source.ts');
 	return resolveDataSource(envLike);
 }
 

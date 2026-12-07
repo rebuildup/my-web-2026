@@ -8,8 +8,8 @@
   （本機の Infisical CLI ログイン済みセッション + Infisical `dev`
   の `CLOUDFLARE_API_TOKEN`）で実行した。
 - 手順の正本: [`docs/release.md`](../../release.md) step 9、
-  [`docs/runbook/r2-media-key-set-audit.md`](../../runbook/r2-media-key-set-audit.md)、
-  [`docs/runbook/secret-rotation-status.md`](../../runbook/secret-rotation-status.md)
+  [`docs/runbook/data/r2-media-key-set-audit.md`](../../runbook/r2-media-key-set-audit.md)、
+  [`docs/runbook/secrets/rotation-status.md`](../../runbook/secret-rotation-status.md)
 - 先行記録: [v0.19.0 round 4 497baa36](./release-step-9-operator-gate-2026-11-29-v0190-497baa36.md)、
   [v0.19.0 round 3 ab818719](./release-step-9-operator-gate-2026-11-29-v0190-ab818719.md)、
   [v0.19.0 round 2 1386da41](./release-step-9-operator-gate-2026-11-29-v0190-1386da41.md)、
@@ -32,7 +32,7 @@
 [r2-key-set] verdict=OK
 [r2-key-set] reason=-
 [r2-key-set] keys_total=163 keys_inside_allowlist=163 keys_outside_allowlist=0
-[r2-key-set] allowlist_prefixes=3 prefix_source=src/cloudflare/media-visibility.ts
+[r2-key-set] allowlist_prefixes=3 prefix_source=src/cloudflare/media/visibility.ts
 [r2-key-set] pages_walked=1 enumeration=complete
 [r2-key-set] diff=none
 ```
@@ -72,7 +72,7 @@ round 1〜4 と同一の advisory=5。
   `CLOUDFLARE_API_TOKEN` をプロセス内供給。値は一切
   表示・記録していない）。`pnpm run X -- --flag` は pnpm 12 で
   `--` が転送されないため、`secrets:status:check` は
-  `node scripts/check-secret-rotation-status.mjs --observation=…`
+  `node scripts/check-secret/rotation-status.mjs --observation=…`
   を直接実行した。
 
 ## v0.19.0 固有の補足（最終候補 2fba742e 時点）

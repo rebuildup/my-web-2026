@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { INVENTORY_SCHEMA, parseAssetInventory, parseAssetInventoryValue } from './inventory';
+import { INVENTORY_SCHEMA, parseAssetInventory, parseAssetInventoryValue } from './inventory.ts';
 
 /**
  * Reader tests for the reviewed record (Issue #497).

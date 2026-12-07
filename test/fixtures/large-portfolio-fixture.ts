@@ -2,7 +2,7 @@ import type {
 	PortfolioFacet,
 	PortfolioListPage,
 	PortfolioProject,
-} from '../../src/portfolio/schema';
+} from '../../src/portfolio/data/schema.ts';
 
 /**
  * Synthetic large-catalogue fixture for the `/portfolio` list
@@ -41,7 +41,7 @@ import type {
  *
  * Consumers
  * ---------
- *   - `src/portfolio/components/PortfolioList.pagination.client.test.tsx`
+ *   - `src/portfolio/components/lists/Index.pagination.client.test.tsx`
  *     (happy-dom; DOM count + a11y invariants at the boundary)
  *   - `docs/verification/perf/large-list-pagination.md`
  *     (the recorded browser measurement; same row count, same

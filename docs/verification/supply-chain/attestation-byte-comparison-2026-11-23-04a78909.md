@@ -84,7 +84,7 @@ bundle の変化と `reel.webp` 再生成（563,370 bytes）によるもの。
 ## 3. operator ゲート（step 9）
 
 - **A. R2 key-set audit — PASS**（2026-11-23 実施）:
-  `infisical run --env=prod -- node scripts/check-r2-media-key-set.mjs
+  `infisical run --env=prod -- node scripts/check-r2-media/key-set.mjs
   --target=production` → `verdict=OK`、keys_total=133 /
   outside_allowlist=0 / enumeration=complete。`reel.webp`・
   `skills/*.svg` は静的 asset で R2 key-set 対象外。

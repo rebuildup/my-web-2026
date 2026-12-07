@@ -460,7 +460,7 @@ next to the element that uses it:
 ### What changed
 
 - **Hero h1 is the identity motif, not a name.** The single `<h1>`
-  renders `SiteMark` (`src/home/mark.tsx`) — the platform identity
+  renders `SiteMark` (`src/home/chrome/mark.tsx`) — the platform identity
   mark ported from my-web-2025 (`src/components/icons/SamuidoIcon.tsx`
   @ `27a2d02`) — and carries a visually-hidden accessible name
   (`my-web-2026`). `section[aria-labelledby="hero-title"]` therefore
@@ -520,7 +520,7 @@ next to the element that uses it:
 
 ### What changed
 
-- **A format adapter, not an i18n framework.** `src/home/format.ts`
+- **A format adapter, not an i18n framework.** `src/home/text/format.ts`
   owns the formatting of instants, counts, and relative spans through
   `Intl` (`DateTimeFormat` / `NumberFormat` / `RelativeTimeFormat`).
   It is a *home* module on purpose: the home is the only obligation
@@ -576,7 +576,7 @@ next to the element that uses it:
   "2026. 1. 5.".
 - Digit grouping does **not** differ today: `en` / `ja` / `ko` all
   render "1,234,567". Recorded as an observation, not an assumption —
-  `src/home/format.test.ts` asserts it.
+  `src/home/text/format.test.ts` asserts it.
 
 ## Site-guide amendment (Issue #929 / Epic #928)
 
@@ -607,7 +607,7 @@ The shipped order is the contract, top to bottom:
 
 1. **Site guide** (`src/home/guide/`) — what exists and how to reach
    it. First read, first operable.
-2. **Current projects** (`src/home/current/`) — what is being worked
+2. **Current projects** (`src/home/now/`) — what is being worked
    on now, from the committed roster + git facts.
 3. **Capabilities** — the longer-term surface map.
 4. **Advertising interruptions** — the #925 surface, placed between

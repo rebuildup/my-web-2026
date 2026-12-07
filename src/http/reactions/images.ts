@@ -1,11 +1,11 @@
-import { isPublicMediaKey } from '../../cloudflare/media-visibility';
-import { createAuditLogger } from '../../logging/logger';
+import { isPublicMediaKey } from '../../cloudflare/media/visibility.ts';
+import { createAuditLogger } from '../../logging/logger.ts';
 import {
 	ALLOWED_IMAGE_CONTENT_TYPES,
 	type AllowedImageContentType,
 	MAX_IMAGE_BYTES,
 	type ReactionImageRow,
-} from './schema';
+} from './schema.ts';
 
 const imagesLogger = createAuditLogger('reactions.images');
 
@@ -58,7 +58,7 @@ const imagesLogger = createAuditLogger('reactions.images');
  *
  * Declared once because it is written in two places — the R2 object
  * metadata at upload time and the response header at read time — and
- * the matrix in `scripts/_cache-policy.mjs` is checked against this
+ * the matrix in `scripts/lib/runtime/policy.mjs` is checked against this
  * constant. Two literals that must agree are a drift risk; one
  * constant plus a test is a contract.
  */
@@ -82,7 +82,7 @@ const MAX_FILENAME_BYTES = 255;
 
 /**
  * Every rejection reason the upload policy can produce. The codes are
- * part of the admin failure contract: `src/admin/images/load.ts`
+ * part of the admin failure contract: `src/admin/media/load.ts`
  * forwards them as `image_policy:<code>` and the UI maps each one to
  * a fixed Japanese sentence, so a rejection never has to render a raw
  * server message.
@@ -206,7 +206,7 @@ export function assertImageUploadPolicy(input: {
 	 */
 	filename?: string | null;
 }): AllowedImageContentType {
-	if (input.filename != null && !isSafeUploadFilename(input.filename)) {
+	if (input.filename !== null && input.filename !== undefined && !isSafeUploadFilename(input.filename)) {
 		throw new ImagePolicyError(
 			'invalid_filename',
 			`filename must be a plain name of at most ${MAX_FILENAME_BYTES} bytes with no path separator, '..' or control character`,

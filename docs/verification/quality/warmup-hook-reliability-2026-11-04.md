@@ -14,7 +14,7 @@
 | `ogp-card.test.ts` の timeout | **triage（下記の計測）の上でのみ**、2 つの sweep テストに個別 budget を付与。global ではありません |
 | 本物のハングの隠蔽 | **しません。** 待ちには有限の上限（60 000ms）を置き、上限の根拠を下記に明記 |
 
-変更ファイルは `test/setup/warm-up.ts` と `test/integration/ogp-card.test.ts` の2件のみです。
+変更ファイルは `test/setup/warm-up.ts` と `test/contract/media/ogp-card.test.ts` の2件のみです。
 
 ## 根本原因
 
@@ -58,9 +58,9 @@
 
 | # | 条件 | コマンド | 結果 |
 | --- | --- | --- | --- |
-| 1 | Mac・並行負荷（Issue #900 の実測） | `vitest run test/integration/cors.test.ts` | **1 failed**（`Hook timed out in 10000ms`）/ 4 skipped |
+| 1 | Mac・並行負荷（Issue #900 の実測） | `vitest run test/contract/edge/cors.test.ts` | **1 failed**（`Hook timed out in 10000ms`）/ 4 skipped |
 | 2 | 同じく hook に 60s 予算 | 同上（一時変更・測定後 revert） | **1 passed**（4 tests）、**56.7 s** |
-| 3 | 同じく full `validate:fast` | `pnpm run test` step | **17 ファイル**が同一 hook timeout（`test/integration/*` 13 + `src/**/load.test.ts` 4）+ `ogp-card` の 1 テストが `Test timed out in 5000ms` |
+| 3 | 同じく full `validate:fast` | `pnpm run test` step | **17 ファイル**が同一 hook timeout（`test/contract/*` 13 + `src/**/load.test.ts` 4）+ `ogp-card` の 1 テストが `Test timed out in 5000ms` |
 | 4 | **この box（WSL）・full run** | gate-887-e worktree の `validate:fast` step 39/67（2026-11-04） | `Error: Hook timed out in 10000ms.` @ `test/setup/warm-up.ts:60` → `session-logout.test.ts` suite 失敗。`Test Files 1 failed \| 197 passed (198)`、`Tests 3227 passed`（＝テスト本体は一切赤くない） |
 | 5 | この box・**4 ファイル**, load 8.6–8.9 | `vitest run cors session-logout admin-authorization ogp-card` | **再現せず**（4/4 green）。※負荷依存である証拠として記録 |
 | 6 | この box・**10 ファイル**, load 11.94 | 上記 + 6 ファイル | hook timeout **0**、**ogp-card が `Test timed out in 5000ms.`（5007ms）** → `Test Files 1 failed \| 9 passed (10)` |
@@ -123,11 +123,11 @@ wall-clock の予算だけを、計測で裏付けた値に設定しています
 
 ```sh
 # before（修正前の tree で）: 10 ファイル同時 — ogp-card の Test timed out が再現装置
-pnpm exec vitest run test/integration/cors.test.ts test/integration/session-logout.test.ts \
-  test/integration/admin-authorization.test.ts test/integration/ogp-card.test.ts \
-  test/integration/admin-routing.test.ts test/integration/admin-step-up-auth.test.ts \
-  test/integration/analytics-consent.test.ts test/integration/api-key-scope.test.ts \
-  test/integration/auth-login-hardening.test.ts test/integration/cache-isolation.test.ts
+pnpm exec vitest run test/contract/edge/cors.test.ts test/contract/auth/session-logout.test.ts \
+  test/contract/admin/authorization.test.ts test/contract/media/ogp-card.test.ts \
+  test/contract/admin/routing.test.ts test/contract/admin/step-up.test.ts \
+  test/contract/analytics/consent.test.ts test/contract/auth/key-scope.test.ts \
+  test/contract/auth/login-hardening.test.ts test/contract/cache/isolation.test.ts
 
 # after（本 tree）: 同一コマンド — hook/test timeout ともに 0 件
 # hook timeout の local before 証拠: gate-887-e の full validate:fast step39
@@ -145,7 +145,7 @@ pnpm exec vitest run test/integration/cors.test.ts test/integration/session-logo
 
 ## 隣接して見つかった欠陥（本 PR では修正しない）
 
-計測中に発見した、本 Issue とは別の既存欠陥です。`scripts/run-script-tests.mjs` は
+計測中に発見した、本 Issue とは別の既存欠陥です。`scripts/run/script-tests.mjs` は
 **93–94 行目**で `--list` の N 行を `process.stdout.write` で書き、**99 行目**の
 `script tests OK` の1行も同様に write したのち、**104 行目**が `process.exit()` を
 すぐ呼ぶ。stdout が pipe のとき `process.exit()` は flush を待たないので、pending
@@ -153,8 +153,8 @@ write の tail が欠落する（負荷時に171/212行で観測、idle では60
 
 影響は **diagnostic 出力の truncation のみ**です。`--list` を入力に判断を変える gate
 は存在しない — `package.json#scripts.test` は `vitest run && node
-scripts/run-script-tests.mjs` で suite を実行するだけで、このリストを grep する
-consumer はどこにもありません（観測時の赤は `check-test-wiring.test.mjs` の pin
+scripts/run/script-tests.mjs` で suite を実行するだけで、このリストを grep する
+consumer はどこにもありません（観測時の赤は `scripts/check-suite/wiring.test.mjs` の pin
 ＝「runner の出力 == discovery」が truncation を検知しただけで、リストを gate が
 使っている事例ではありません）。
 

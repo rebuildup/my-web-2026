@@ -9,11 +9,11 @@ import {
 	filesClaimedBy,
 	isBareHostname,
 	isKnownAssetLicenseId,
-	isRepositoryOrigin,
+	isRepoOrigin,
 	isUsableProviderReference,
 	summarizeAssetReview,
 	verdictFor,
-} from './contract';
+} from './contract.ts';
 
 /**
  * Rule tests for the rights-review contract (Issue #497).
@@ -44,7 +44,7 @@ function record(overrides: Partial<AssetLicenseRecord> = {}): AssetLicenseRecord
 		summary: 'a synthetic record used by the rule tests',
 		covers: ['public/fixture/**'],
 		publicPaths: ['/fixture/one.png'],
-		origin: 'repository-generated',
+		origin: 'repo-generated',
 		rightsHolder: 'rebuildup',
 		license: {
 			spdx: 'MIT',
@@ -55,11 +55,11 @@ function record(overrides: Partial<AssetLicenseRecord> = {}): AssetLicenseRecord
 			conditions: [],
 		},
 		verification: {
-			method: 'repository-evidence',
+			method: 'repo-evidence',
 			checkedOn: '2026-10-19',
-			note: 'reviewed against repository bytes',
+			note: 'reviewed against repo bytes',
 		},
-		evidence: [{ kind: 'repository-file', path: 'LICENSE' }],
+		evidence: [{ kind: 'repo-file', path: 'LICENSE' }],
 		publication: 'published',
 		externalHosts: [],
 		...overrides,
@@ -113,11 +113,11 @@ describe('vocabulary guards', () => {
 		expect(isKnownAssetLicenseId(undefined)).toBe(false);
 	});
 
-	it('recognises only origins this repository can prove', () => {
-		expect(isRepositoryOrigin('repository-authored')).toBe(true);
-		expect(isRepositoryOrigin('repository-generated')).toBe(true);
-		expect(isRepositoryOrigin('unknown-provenance')).toBe(false);
-		expect(isRepositoryOrigin('third-party-referenced')).toBe(false);
+	it('recognises only origins this repo can prove', () => {
+		expect(isRepoOrigin('repo-authored')).toBe(true);
+		expect(isRepoOrigin('repo-generated')).toBe(true);
+		expect(isRepoOrigin('unknown-provenance')).toBe(false);
+		expect(isRepoOrigin('third-party-referenced')).toBe(false);
 	});
 
 	it('refuses anything that is not a bare hostname', () => {
@@ -136,7 +136,7 @@ describe('vocabulary guards', () => {
 });
 
 describe('evaluateAssetLicense', () => {
-	it('reads a record whose evidence is in the repository as reviewed', () => {
+	it('reads a record whose evidence is in the repo as reviewed', () => {
 		const review = evaluateAssetLicense(record(), everythingExists);
 		expect(review.evidenceStatus).toBe('reviewed');
 		expect(review.findings).toEqual([]);
@@ -151,7 +151,7 @@ describe('evaluateAssetLicense', () => {
 
 	it('reads a record whose pinned evidence changed after the review as inconsistent', () => {
 		const pinned = record({
-			evidence: [{ kind: 'repository-file', path: 'LICENSE', sha256: 'a'.repeat(64) }],
+			evidence: [{ kind: 'repo-file', path: 'LICENSE', sha256: 'a'.repeat(64) }],
 		});
 		const review = evaluateAssetLicense(pinned, everythingExists);
 		expect(review.evidenceStatus).toBe('inconsistent');
@@ -161,7 +161,7 @@ describe('evaluateAssetLicense', () => {
 	it('accepts a pinned digest that still matches', () => {
 		const digest = 'b'.repeat(64);
 		const pinned = record({
-			evidence: [{ kind: 'repository-file', path: 'LICENSE', sha256: digest }],
+			evidence: [{ kind: 'repo-file', path: 'LICENSE', sha256: digest }],
 		});
 		const review = evaluateAssetLicense(pinned, {
 			evidenceExists: () => true,
@@ -170,7 +170,7 @@ describe('evaluateAssetLicense', () => {
 		expect(review.evidenceStatus).toBe('reviewed');
 	});
 
-	it('refuses a licence identifier this repository cannot mean', () => {
+	it('refuses a licence id this repo cannot mean', () => {
 		const review = evaluateAssetLicense(
 			record({ license: { ...record().license, spdx: 'free' as 'MIT' } }),
 			everythingExists,
@@ -206,7 +206,7 @@ describe('evaluateAssetLicense', () => {
 
 	it('reports a missing review date as a warning, not as a clearance', () => {
 		const review = evaluateAssetLicense(
-			record({ verification: { method: 'repository-evidence', checkedOn: null, note: 'when?' } }),
+			record({ verification: { method: 'repo-evidence', checkedOn: null, note: 'when?' } }),
 			everythingExists,
 		);
 		expect(review.evidenceStatus).toBe('reviewed');
@@ -275,10 +275,10 @@ describe('evaluateAssetLicense', () => {
 		expect(review.findings.some((item) => item.severity === 'error')).toBe(false);
 	});
 
-	it('warns about a record that contradicts the repository and is published', () => {
+	it('warns about a record that contradicts the repo and is published', () => {
 		const review = evaluateAssetLicense(
 			record({
-				evidence: [{ kind: 'repository-file', path: 'MISSING.md' }],
+				evidence: [{ kind: 'repo-file', path: 'MISSING.md' }],
 				publication: 'published',
 			}),
 			NO_FILES,
@@ -290,7 +290,7 @@ describe('evaluateAssetLicense', () => {
 
 	it('does not warn about a contradictory record that is not published', () => {
 		const review = evaluateAssetLicense(
-			record({ evidence: [{ kind: 'repository-file', path: 'MISSING.md' }], publication: 'hold' }),
+			record({ evidence: [{ kind: 'repo-file', path: 'MISSING.md' }], publication: 'hold' }),
 			NO_FILES,
 		);
 		expect(codes(review)).not.toContain('L010');
@@ -470,7 +470,7 @@ describe('the owner publication decision (ADR-0019 §2.1)', () => {
 				records: [unreviewedPublished()],
 				authority: {
 					publishesUnreviewed: true,
-					source: 'docs/domain/portfolio-migration-decisions.md',
+					source: 'docs/domain/portfolio/decisions.md',
 					scope: ['legacy-corpus'],
 				},
 			}),

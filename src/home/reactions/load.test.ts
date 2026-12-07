@@ -1,14 +1,14 @@
 import { SELF, env } from 'cloudflare:test';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { auth } from '../../../test/helpers/better-auth';
-import type { AdminSession } from '../../admin/auth/load';
-import { resolveHomeDataSource } from '../status/data-source';
+import { auth } from '../../../test/support/better-auth.ts';
+import type { AdminSession } from '../../admin/auth/load.ts';
+import { resolveHomeDataSource } from '../status/data-source.ts';
 import {
 	HOME_REACTIONS_TARGET,
 	addHomeReactionImpl,
 	getHomeReactionsImpl,
 	removeHomeReactionImpl,
-} from './load';
+} from './load.ts';
 
 /**
  * Home reactions integration tests (Ticket E).
@@ -75,7 +75,7 @@ CREATE TABLE IF NOT EXISTS reaction_emoji_catalog (
 // actor id via `resolveOrIssueActorId` inside the createServerFn
 // handler (P1 review fix — see `addHomeReaction` / `removeHomeReaction`).
 const TEST_ACTOR_ID = 'a'.repeat(32);
-const TEST_ACTOR_ID_B = 'b'.repeat(32);
+const _TEST_ACTOR_ID_B = 'b'.repeat(32);
 
 async function ensureReactionsSchema(): Promise<void> {
 	for (const stmt of REACTIONS_SQL.split(';')

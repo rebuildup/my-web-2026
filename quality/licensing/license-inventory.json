@@ -1,0 +1,989 @@
+{
+	"schema": "asset-license-inventory.v1",
+	"issue": "#497",
+	"reviewedAt": "2026-11-18",
+	"scope": "訪問者に Static Assets としてverbatimで配信されるファイル（public/**）と、ブラウザが第三者に取得させる参照資産。Tool の build 成果物（external/**）は Issue #466 の tools:artifact:check が、コード・依存・outbound を所有しているためこの記録の監査対象外。docs/** は訪問者に配信されない。",
+	"assets": [
+		{
+			"id": "web-app-icons",
+			"kind": "image",
+			"title": "アプリアイコン一式（PNG 9 種）",
+			"summary": "public/favicon.svg を元に scripts/generate/app-icons.mjs が生成する PWA / iOS アイコン。入力は 1 個の SVG、時刻も乱数も含まない。",
+			"covers": ["public/icons/**"],
+			"publicPaths": [
+				"/icons/icon-16x16.png",
+				"/icons/icon-192x192.png",
+				"/icons/icon-512x512.png"
+			],
+			"origin": "repository-generated",
+			"rightsHolder": "rebuildup",
+			"license": {
+				"spdx": "MIT",
+				"redistribution": "bundled",
+				"attributionRequired": false,
+				"attributionText": null,
+				"attributionDeliveredAt": null,
+				"conditions": [
+					"生成元は repository の public/favicon.svg のみ。",
+					"再実行してもバイトが同じになる（決定的生成）。"
+				]
+			},
+			"verification": {
+				"method": "repository-evidence",
+				"checkedOn": "2026-10-19",
+				"note": "LICENSE と生成スクリプト、入力 SVG の 3 点がリポジトリ内にあり、pnpm run check:app-icons が manifest / HTML 参照との整合を検査する。"
+			},
+			"evidence": [
+				{
+					"kind": "repository-file",
+					"path": "LICENSE",
+					"sha256": "5b250fafdf2626580f8669360151dd1ab0f7712398452393751e684da3978e6d"
+				},
+				{
+					"kind": "repository-file",
+					"path": "scripts/generate/app-icons.mjs"
+				},
+				{
+					"kind": "repository-file",
+					"path": "public/favicon.svg"
+				}
+			],
+			"publication": "published",
+			"externalHosts": []
+		},
+		{
+			"id": "web-favicon",
+			"kind": "image",
+			"title": "favicon.svg",
+			"summary": "サイトマークの SVG。元原稿はこのリポジトリが執筆した 1 ファイルで、外部画像・フォントを参照しない。",
+			"covers": ["public/favicon.svg"],
+			"publicPaths": ["/favicon.svg"],
+			"origin": "repository-authored",
+			"rightsHolder": "rebuildup",
+			"license": {
+				"spdx": "MIT",
+				"redistribution": "bundled",
+				"attributionRequired": false,
+				"attributionText": null,
+				"attributionDeliveredAt": null,
+				"conditions": ["リポジトリの LICENSE (MIT) で配布。"]
+			},
+			"verification": {
+				"method": "repository-evidence",
+				"checkedOn": "2026-10-19",
+				"note": "LICENSE が MIT であり、SVG は外部参照を持たない。"
+			},
+			"evidence": [
+				{
+					"kind": "repository-file",
+					"path": "LICENSE",
+					"sha256": "5b250fafdf2626580f8669360151dd1ab0f7712398452393751e684da3978e6d"
+				},
+				{
+					"kind": "repository-file",
+					"path": "public/favicon.svg"
+				}
+			],
+			"publication": "published",
+			"externalHosts": []
+		},
+		{
+			"id": "web-app-manifest",
+			"kind": "config",
+			"title": "site.webmanifest",
+			"summary": "PWA マニフェスト。アイコン参照は /icons/*.png を指すだけで、自身は repository が執筆した設定。",
+			"covers": ["public/site.webmanifest"],
+			"publicPaths": ["/site.webmanifest"],
+			"origin": "repository-authored",
+			"rightsHolder": "rebuildup",
+			"license": {
+				"spdx": "MIT",
+				"redistribution": "bundled",
+				"attributionRequired": false,
+				"attributionText": null,
+				"attributionDeliveredAt": null,
+				"conditions": ["リポジトリの LICENSE (MIT) で配布。"]
+			},
+			"verification": {
+				"method": "repository-evidence",
+				"checkedOn": "2026-10-19",
+				"note": "docs/decisions/0.6.3-app-icons-and-web-manifest.md が生成物と参照の契約を説明している。"
+			},
+			"evidence": [
+				{
+					"kind": "repository-file",
+					"path": "LICENSE",
+					"sha256": "5b250fafdf2626580f8669360151dd1ab0f7712398452393751e684da3978e6d"
+				},
+				{
+					"kind": "repository-file",
+					"path": "docs/decisions/0.6.3-app-icons-and-web-manifest.md"
+				}
+			],
+			"publication": "published",
+			"externalHosts": []
+		},
+		{
+			"id": "static-asset-headers",
+			"kind": "config",
+			"title": "静的配信ヘッダー (_headers)",
+			"summary": "Static Assets が配信する /share/** 等の応答ヘッダー定義。著作物の内容を含まない。",
+			"covers": ["public/_headers"],
+			"publicPaths": [],
+			"origin": "repository-authored",
+			"rightsHolder": "rebuildup",
+			"license": {
+				"spdx": "MIT",
+				"redistribution": "bundled",
+				"attributionRequired": false,
+				"attributionText": null,
+				"attributionDeliveredAt": null,
+				"conditions": ["リポジトリの LICENSE (MIT) で配布。"]
+			},
+			"verification": {
+				"method": "repository-evidence",
+				"checkedOn": "2026-10-19",
+				"note": "docs/security/security-headers.md が各 header の由来を説明している。"
+			},
+			"evidence": [
+				{
+					"kind": "repository-file",
+					"path": "LICENSE",
+					"sha256": "5b250fafdf2626580f8669360151dd1ab0f7712398452393751e684da3978e6d"
+				},
+				{
+					"kind": "repository-file",
+					"path": "docs/security/security-headers.md"
+				}
+			],
+			"publication": "published",
+			"externalHosts": []
+		},
+		{
+			"id": "image-cls-fixtures",
+			"kind": "image",
+			"title": "CLS 計測用ラスタ fixture（PNG 2 種）",
+			"summary": "scripts/generate/image-fixtures.mjs が SVG から固定サイズで生成する検証用画像。テストが HTTP で取得するため commit される。",
+			"covers": ["public/fixtures/**"],
+			"publicPaths": ["/fixtures/cls-inline-1280x720.png", "/fixtures/cls-cover-1600x900.png"],
+			"origin": "repository-generated",
+			"rightsHolder": "rebuildup",
+			"license": {
+				"spdx": "MIT",
+				"redistribution": "bundled",
+				"attributionRequired": false,
+				"attributionText": null,
+				"attributionDeliveredAt": null,
+				"conditions": [
+					"生成元はスクリプト内の SVG のみで、テキストも外部画像も含まない。",
+					"--check で commit 済みバイトとの一致を検証できる。"
+				]
+			},
+			"verification": {
+				"method": "repository-evidence",
+				"checkedOn": "2026-10-19",
+				"note": "scripts/generate/image-fixtures.test.mjs が commit 済みバイトと生成結果を比較する。"
+			},
+			"evidence": [
+				{
+					"kind": "repository-file",
+					"path": "LICENSE",
+					"sha256": "5b250fafdf2626580f8669360151dd1ab0f7712398452393751e684da3978e6d"
+				},
+				{
+					"kind": "repository-file",
+					"path": "scripts/generate/image-fixtures.mjs"
+				}
+			],
+			"publication": "published",
+			"externalHosts": []
+		},
+		{
+			"id": "og-fallback-card",
+			"kind": "image",
+			"title": "OG フォールバックカード",
+			"summary": "動的OG画像を生成できない場合の静的代替。scripts/generate-og/fallback-card.mjs が決定的に生成する。",
+			"covers": ["public/og/default-card.png"],
+			"publicPaths": ["/og/default-card.png"],
+			"origin": "repository-generated",
+			"rightsHolder": "rebuildup",
+			"license": {
+				"spdx": "MIT",
+				"redistribution": "bundled",
+				"attributionRequired": false,
+				"attributionText": null,
+				"attributionDeliveredAt": null,
+				"conditions": ["生成元はスクリプト内の SVG のみ。"]
+			},
+			"verification": {
+				"method": "repository-evidence",
+				"checkedOn": "2026-10-19",
+				"note": "scripts/check-ogp/card.mjs が commit 済みカードと生成結果の整合を検査する。"
+			},
+			"evidence": [
+				{
+					"kind": "repository-file",
+					"path": "LICENSE",
+					"sha256": "5b250fafdf2626580f8669360151dd1ab0f7712398452393751e684da3978e6d"
+				},
+				{
+					"kind": "repository-file",
+					"path": "scripts/generate-og/fallback-card.mjs"
+				}
+			],
+			"publication": "published",
+			"externalHosts": []
+		},
+		{
+			"id": "share-procon2026-guide",
+			"kind": "artwork",
+			"title": "ヘキサうどん 競技仕様ガイド（静的ページ）",
+			"summary": "第37回 高専プロコン競技部門の仕様をまとめた自作のガイド。ページの文章は repository が執筆したが、同梱のフォント・PDF・画像の権利記録は別 record が持つ。",
+			"covers": ["public/share/procon2026/index.html"],
+			"publicPaths": ["/share/procon2026/"],
+			"origin": "repository-authored",
+			"rightsHolder": "rebuildup",
+			"license": {
+				"spdx": "MIT",
+				"redistribution": "bundled",
+				"attributionRequired": false,
+				"attributionText": null,
+				"attributionDeliveredAt": null,
+				"conditions": [
+					"ページの文章は repository の LICENSE (MIT) で配布。",
+					"ページが参照する assets/** の権利記録は share-procon2026-* の各 record が持つ（フォントは同梱のライセンス本文で検証済み、PDF と画像は由来未記録）。"
+				]
+			},
+			"verification": {
+				"method": "repository-evidence",
+				"checkedOn": "2026-10-19",
+				"note": "docs/verification/content/publication-surface.md §3.2 が /share/procon2026/ を sitemap 外の公開面として記録している。"
+			},
+			"evidence": [
+				{
+					"kind": "repository-file",
+					"path": "LICENSE",
+					"sha256": "5b250fafdf2626580f8669360151dd1ab0f7712398452393751e684da3978e6d"
+				},
+				{
+					"kind": "repository-file",
+					"path": "docs/verification/content/publication-surface.md"
+				}
+			],
+			"publication": "published",
+			"externalHosts": []
+		},
+		{
+			"id": "share-procon2026-fonts-noto-sans-jp",
+			"kind": "font",
+			"title": "競技仕様ガイド同梱 Noto Sans JP（woff2 49 個）",
+			"summary": "公開ページ public/share/procon2026/index.html の @font-face が `Noto Sans JP` として参照する woff2 49 個。同ページの `<!-- FONT LICENSES ... -->` コメントが著作権表示（Google Inc.）と SIL Open Font License 1.1 の全文を同梱している。",
+			"covers": ["public/share/procon2026/assets/fonts/**"],
+			"excludes": ["public/share/procon2026/assets/fonts/40e17b72f9f8.woff2"],
+			"publicPaths": ["/share/procon2026/assets/fonts/*.woff2"],
+			"origin": "third-party-bundled",
+			"rightsHolder": "Google Inc.",
+			"license": {
+				"spdx": "OFL-1.1",
+				"redistribution": "bundled",
+				"attributionRequired": true,
+				"attributionText": "Noto Sans JP\nGoogle Inc.\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nhttp://scripts.sil.org/OFL",
+				"attributionDeliveredAt": "/share/procon2026/",
+				"conditions": [
+					"SIL Open Font License 1.1 の本文と著作権表示は、公開ページ public/share/procon2026/index.html の `<!-- FONT LICENSES ... -->` コメントに同梱している（ページソースから閲覧できる）。",
+					"同梱ファイルは配布元のものを改変せず、そのまま同梱している。",
+					"同ディレクトリの 40e17b72f9f8.woff2（Material Symbols）は share-procon2026-fonts-material-symbols 記録が持つ。"
+				]
+			},
+			"verification": {
+				"method": "embedded-declaration",
+				"checkedOn": "2026-10-20",
+				"note": "配布物自身（公開ページ）の `<!-- FONT LICENSES ... -->` コメントが Noto Sans JP の著作権表示と SIL Open Font License 1.1 の全文を宣言している。@font-face 49 件の src がすべて family `Noto Sans JP` を指すことをページ内で確認した。"
+			},
+			"evidence": [
+				{
+					"kind": "repository-file",
+					"path": "public/share/procon2026/index.html",
+					"sha256": "ac9b8ec98727a3cfdb3fd303d7ea3daded2032f9b78311b1af146e88c03dfc13"
+				}
+			],
+			"publication": "published",
+			"externalHosts": []
+		},
+		{
+			"id": "share-procon2026-fonts-material-symbols",
+			"kind": "font",
+			"title": "競技仕様ガイド同梱 Material Symbols Rounded（woff2 1 個）",
+			"summary": "公開ページ public/share/procon2026/index.html の @font-face が `Material Symbols Rounded` として参照する woff2 1 個（40e17b72f9f8.woff2）。同ページの `<!-- FONT LICENSES ... -->` コメントが Apache License 2.0 の全文を同梱している。",
+			"covers": ["public/share/procon2026/assets/fonts/40e17b72f9f8.woff2"],
+			"publicPaths": ["/share/procon2026/assets/fonts/40e17b72f9f8.woff2"],
+			"origin": "third-party-bundled",
+			"rightsHolder": "Google Inc.",
+			"license": {
+				"spdx": "Apache-2.0",
+				"redistribution": "bundled",
+				"attributionRequired": true,
+				"attributionText": "Material Symbols\n\nApache License\nVersion 2.0, January 2004\nhttp://www.apache.org/licenses/",
+				"attributionDeliveredAt": "/share/procon2026/",
+				"conditions": [
+					"Apache License 2.0 の本文とライセンス表示は、公開ページ public/share/procon2026/index.html の `<!-- FONT LICENSES ... -->` コメントに同梱している（ページソースから閲覧できる）。",
+					"同梱ファイルは配布元のものを改変せず、そのまま同梱している。",
+					"同ディレクトリの他の 49 ファイル（Noto Sans JP）は share-procon2026-fonts-noto-sans-jp 記録が持つ。"
+				]
+			},
+			"verification": {
+				"method": "embedded-declaration",
+				"checkedOn": "2026-10-20",
+				"note": "配布物自身（公開ページ）の `<!-- FONT LICENSES ... -->` コメントが Material Symbols の Apache License 2.0 の全文を宣言している。@font-face 1 件の src（40e17b72f9f8.woff2）が family `Material Symbols Rounded` を指すことをページ内で確認した。著作権者は同コメントの Noto Sans JP ブロック（Google Inc.）と同じ配布元で、ページ footer が Material Symbols の公式ドキュメント（developers.google.com/fonts/docs/material_symbols）をクレジットしている。"
+			},
+			"evidence": [
+				{
+					"kind": "repository-file",
+					"path": "public/share/procon2026/index.html",
+					"sha256": "ac9b8ec98727a3cfdb3fd303d7ea3daded2032f9b78311b1af146e88c03dfc13"
+				}
+			],
+			"publication": "published",
+			"externalHosts": []
+		},
+		{
+			"id": "share-procon2026-pdfs",
+			"kind": "document",
+			"title": "競技仕様ガイド同梱 PDF（6 個）",
+			"summary": "assets/files/*.pdf に同梱された大会資料の PDF。由来と転載条件がこのリポジトリに記録されていない。",
+			"covers": ["public/share/procon2026/assets/files/*.pdf"],
+			"publicPaths": ["/share/procon2026/assets/files/*.pdf"],
+			"origin": "unknown-provenance",
+			"rightsHolder": null,
+			"license": {
+				"spdx": "NOASSERTION",
+				"redistribution": "bundled",
+				"attributionRequired": false,
+				"attributionText": null,
+				"attributionDeliveredAt": null,
+				"conditions": []
+			},
+			"verification": {
+				"method": "none",
+				"checkedOn": null,
+				"note": "大会資料の転載条件をこのリポジトリは確認していないため、公開可とは記録しない。"
+			},
+			"evidence": [
+				{
+					"kind": "repository-file",
+					"path": "public/share/procon2026/index.html"
+				}
+			],
+			"publication": "published",
+			"externalHosts": []
+		},
+		{
+			"id": "share-procon2026-images",
+			"kind": "image",
+			"title": "競技仕様ガイド同梱スクリーンショット（PNG 35 個）",
+			"summary": "資料の図版を写した画像。元資料の作成者と転載条件がこのリポジトリに記録されていない。",
+			"covers": ["public/share/procon2026/assets/images/*.png"],
+			"publicPaths": ["/share/procon2026/assets/images/*.png"],
+			"origin": "unknown-provenance",
+			"rightsHolder": null,
+			"license": {
+				"spdx": "NOASSERTION",
+				"redistribution": "bundled",
+				"attributionRequired": false,
+				"attributionText": null,
+				"attributionDeliveredAt": null,
+				"conditions": []
+			},
+			"verification": {
+				"method": "none",
+				"checkedOn": null,
+				"note": "画像の出典がリポジトリに記録されていないため、公開可とは記録しない。"
+			},
+			"evidence": [
+				{
+					"kind": "repository-file",
+					"path": "public/share/procon2026/index.html"
+				}
+			],
+			"publication": "published",
+			"externalHosts": []
+		},
+		{
+			"id": "pet-melty-sprites",
+			"kind": "artwork",
+			"title": "相棒キャラクター Melty のスプライト（Web 配信用ストリップ）",
+			"summary": "owner のオリジナルキャラクター Melty。元アトラスは owner の依頼文から画像生成モデルが描画した 1536x2288 の 1 点物で、scripts/build/pet-sprites.mjs がそのバイトから idle の 6 フレームストリップ、waving の 4 フレームストリップ、ドラッグ用 running の 8 フレームストリップ、look 方向の静止セル 4 種を導出する。",
+			"covers": ["public/pets/melty/**"],
+			"publicPaths": [
+				"/pets/melty/idle.webp",
+				"/pets/melty/waving.webp",
+				"/pets/melty/running-right.webp",
+				"/pets/melty/running-left.webp",
+				"/pets/melty/look-up.webp",
+				"/pets/melty/look-right.webp",
+				"/pets/melty/look-down.webp",
+				"/pets/melty/look-left.webp"
+			],
+			"origin": "repository-authored",
+			"rightsHolder": "rebuildup",
+			"license": {
+				"spdx": "NOASSERTION",
+				"redistribution": "bundled",
+				"attributionRequired": false,
+				"attributionText": null,
+				"attributionDeliveredAt": null,
+				"conditions": [
+					"owner は 2026-11-01 に、Melty を自身のオリジナルキャラクターとして作成・所有していると申告した（owner attestation）。",
+					"資産単位のライセンス識別子は主張しない（NOASSERTION）。リポジトリ全体の LICENSE が適用される範囲はその文書の記述に従う。",
+					"生成モデル提供者の利用条件の本文はこのリポジトリでは取得していない（validate:fast はオフライン契約）。"
+				]
+			},
+			"verification": {
+				"method": "repository-evidence",
+				"checkedOn": "2026-11-01",
+				"note": "根拠は docs/verification/legal/pet-melty-rights-review.md §1 の owner attestation。提供者条件の本文は未取得のままで、確認したことにはしない。"
+			},
+			"evidence": [
+				{
+					"kind": "repository-file",
+					"path": "docs/verification/legal/pet-melty-rights-review.md",
+					"sha256": "2379282a73b74ee6e84244e8c4acedc50c2fe2cadad96068b7f3afdd4e495b5a"
+				},
+				{
+					"kind": "repository-file",
+					"path": "docs/domain/pet-companion.md"
+				},
+				{
+					"kind": "repository-file",
+					"path": "scripts/build/pet-sprites.mjs"
+				}
+			],
+			"publication": "published",
+			"externalHosts": []
+		},
+		{
+			"id": "web-fonts-selfhosted",
+			"kind": "font",
+			"title": "本文フォント（Noto Sans JP / Zen Kaku Gothic New、同梱 woff2）",
+			"summary": "src/styles.css の @font-face が /fonts/ から取得する woff2 サブセット 23 個。@fontsource/noto-sans-jp@5.3.1 と @fontsource/zen-kaku-gothic-new@5.3.1 の files/ から無改変でベンダーしたもので、unicode-range の分割は Google Fonts が配っていたものと同じ。各ウェイトについて japanese / latin / latin-ext / cyrillic（Noto は vietnamese も）のサブセットを同梱し、LICENSE ファイルに SIL Open Font License 1.1 全文と著作権表示を同梱している。Issue #876 で fonts.googleapis.com / fonts.gstatic.com への外部参照を廃止した。",
+			"covers": ["public/fonts/**"],
+			"publicPaths": ["/fonts/*.woff2", "/fonts/*-LICENSE.txt"],
+			"origin": "third-party-bundled",
+			"rightsHolder": "Google Inc.（Noto Sans JP）/ The Zen Project Authors（Zen Kaku Gothic New）",
+			"license": {
+				"spdx": "OFL-1.1",
+				"redistribution": "bundled",
+				"attributionRequired": true,
+				"attributionText": "Noto Sans JP — Copyright Google Inc.\nZen Kaku Gothic New — Copyright 2022 The Zen Project Authors\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.",
+				"attributionDeliveredAt": "/fonts/noto-sans-jp-LICENSE.txt および /fonts/zen-kaku-gothic-new-LICENSE.txt（各ファミリーの LICENSE 全文を同梱）",
+				"conditions": [
+					"同梱ファイルは @fontsource/* パッケージの配布物を改変せずそのままコピーしたもの。",
+					"SIL Open Font License 1.1 の全文と著作権表示は public/fonts/noto-sans-jp-LICENSE.txt と public/fonts/zen-kaku-gothic-new-LICENSE.txt に同梱し、/fonts/ 以下から公開される。",
+					"Reserved Font Name の改名・改変は行っていない（ファイル名は配布名を保持）。"
+				]
+			},
+			"verification": {
+				"method": "repository-evidence",
+				"checkedOn": "2026-11-18",
+				"note": "public/fonts/ の 23 個の woff2 は node_modules/@fontsource/*/files/ の同名ファイルとバイト一致でコピーした（コピー後に sha256 を照合）。unicode-range は各パッケージのウェイト別 CSS が宣言するスライス集合の和集合から再構成し、名前付きサブセット（latin / latin-ext / cyrillic / vietnamese）の範囲はパッケージ CSS の宣言をそのまま使った。CSP は font-src 'self' のみを許可し、Google Fonts 由来の外部ホストは残っていない。"
+			},
+			"evidence": [
+				{
+					"kind": "repository-file",
+					"path": "public/fonts/noto-sans-jp-LICENSE.txt",
+					"sha256": "18aabf190848725e2576eefb5c29ba06aac1029d02132252a7f312eac2e50cf3"
+				},
+				{
+					"kind": "repository-file",
+					"path": "public/fonts/zen-kaku-gothic-new-LICENSE.txt",
+					"sha256": "f985b5f317c6b25b73f86d0071c584f3159c0de6cf1126e6ef57ab04698b0592"
+				},
+				{
+					"kind": "repository-file",
+					"path": "src/styles.css"
+				}
+			],
+			"publication": "published",
+			"externalHosts": []
+		},
+		{
+			"id": "tool-webfont-typekit",
+			"kind": "font",
+			"title": "Tool が参照する Typekit フォント",
+			"summary": "/tools/prototype の document（external/prototype/index.html）が use.typekit.net からフォントを取得する。フォントバイトはこのリポジトリに含まれない。",
+			"covers": [],
+			"publicPaths": [],
+			"origin": "third-party-referenced",
+			"rightsHolder": null,
+			"license": {
+				"spdx": "NOASSERTION",
+				"redistribution": "referenced",
+				"attributionRequired": false,
+				"attributionText": null,
+				"attributionDeliveredAt": null,
+				"conditions": [
+					"このリポジトリはフォントバイトを配布せず、Tool の document が参照する。",
+					"利用条件は owner の Adobe Fonts 契約にあり、このリポジトリには記録されていない。"
+				]
+			},
+			"verification": {
+				"method": "upstream-reference",
+				"checkedOn": "2026-10-19",
+				"note": "outbound host は quality/tool-artifact-inventory.json が prototype の記録として保持している（Issue #466）。"
+			},
+			"evidence": [
+				{
+					"kind": "external-reference",
+					"url": "https://use.typekit.net/"
+				},
+				{
+					"kind": "repository-file",
+					"path": "quality/tool-artifact-inventory.json"
+				}
+			],
+			"publication": "published",
+			"externalHosts": ["use.typekit.net"],
+			"delegatedTo": "tools:artifact:check (Issue #466)"
+		},
+		{
+			"id": "tool-preview-screens",
+			"kind": "image",
+			"title": "ツール一覧のプレビュー画像（WebP）",
+			"summary": "scripts/capture/design/previews.mjs が /tools/<slug> の実画面を撮影して生成する（現在15 Tool: prototype / readmark / color-palette / qr-generator / text-counter / sequential-png-preview / svg2tsx / business-mail-block / ae-expression / pomodoro / pi-game / fillgen / code-type-p5 / history-quiz / mic-level）。写っているのは rebuildup 所有の Tool（MIT）の UI のみ。readmark の画像は、sandbox frame で storage が拒否されて画面が停止していた期間（Issue #786）に撮影対象から外されていたが、上流の storage 廃止リデザイン（readmark ADR-0008）が入って再び実画面を写す。Issue #817 の9件（第1陣・第2陣・第3陣の有効化）と Issue #769 の color-palette は standalone build merge 後の初公開のため、撮影＝実ブラウザでの描画確認（quality-gate §19）を兼ねる。Issue #771 の business-mail-block も同様に standalone build merge 後の初公開であり、撮影に加えて host frame 内で Tool 実画面の描画・クリップボードへのコピー・ファイルダウンロードの機能（sandbox allow-downloads）を実測した。Issue #773 の ae-expression も standalone build merge 後の初公開であり、同じ位置づけで撮影した。mic-level（第3陣）は upstream の standalone build が CSS パイプラインを持たないため、スタイル未適用（Tailwind 形式の class 名だけ）の実画面になる。これは Tool 側の状態であり、画像は偽造せずそのまま記録する。この記録は権利・出所の記録であり、owner 承認の記録ではない（ownerConfirmation: unconfirmed）。",
+			"covers": ["public/tool-previews/**"],
+			"publicPaths": [
+				"/tool-previews/prototype.webp",
+				"/tool-previews/readmark.webp",
+				"/tool-previews/color-palette.webp",
+				"/tool-previews/qr-generator.webp",
+				"/tool-previews/text-counter.webp",
+				"/tool-previews/sequential-png-preview.webp",
+				"/tool-previews/svg2tsx.webp",
+				"/tool-previews/business-mail-block.webp",
+				"/tool-previews/ae-expression.webp",
+				"/tool-previews/pomodoro.webp",
+				"/tool-previews/pi-game.webp",
+				"/tool-previews/fillgen.webp",
+				"/tool-previews/code-type-p5.webp",
+				"/tool-previews/history-quiz.webp",
+				"/tool-previews/mic-level.webp"
+			],
+			"origin": "repository-generated",
+			"rightsHolder": "rebuildup",
+			"license": {
+				"spdx": "MIT",
+				"redistribution": "bundled",
+				"attributionRequired": false,
+				"attributionText": null,
+				"attributionDeliveredAt": null,
+				"conditions": [
+					"撮影対象は Tool の実画面のみで、外部サイトの画像・フォントファイルは含まない。",
+					"写っている Tool の出所と commit は src/tools/manifest.json の canonical_repo / pinned_sha が固定する。"
+				]
+			},
+			"verification": {
+				"method": "repository-evidence",
+				"checkedOn": "2026-11-03",
+				"note": "撮影スクリプトと manifest の pinned_sha が、写っている画面の出所を指す。prototype と readmark の既存2枚は再撮影せず据え置き、Issue #817 の9枚（qr-generator / text-counter / sequential-png-preview / svg2tsx / pomodoro / pi-game / fillgen / code-type-p5 / mic-level）と Issue #769 の color-palette の1枚は 2026-11-02 にローカル preview（vite preview）から取得した。pomodoro と code-type-p5 の2枚は、Tool 自身の初期状態（カウントダウン実行中 / サンプルプログラム描画中）まで待ってから撮り直した。Issue #771 の business-mail-block の1枚と Issue #773 の ae-expression の1枚は 2026-11-03 に同じローカル preview から取得した。owner 承認の記録ではない。"
+			},
+			"evidence": [
+				{
+					"kind": "repository-file",
+					"path": "LICENSE",
+					"sha256": "5b250fafdf2626580f8669360151dd1ab0f7712398452393751e684da3978e6d"
+				},
+				{
+					"kind": "repository-file",
+					"path": "scripts/capture/design/previews.mjs"
+				},
+				{
+					"kind": "repository-file",
+					"path": "src/tools/manifest.json"
+				}
+			],
+			"publication": "published",
+			"ownerConfirmation": "unconfirmed",
+			"externalHosts": []
+		},
+		{
+			"id": "github-profile-works",
+			"kind": "image",
+			"title": "GitHubプロフィール掲載作品カバー（WebP 5点）",
+			"summary": "scripts/build-github/profile-works.mjs が公開 portfolio スナップショットの isCover ラスタメディアを production /media/<key> 経由で取得し、最大1200px WebP q80 に変換して生成する。rebuildup/rebuildup のプロフィールREADMEが作品ごとに独立リンク付きで参照する（Issue #1196 / ADR-0025）。写っているのは全て rebuildup 自身の制作物（my-web-2025 / MultiSlicer / seishun / kosen-fes-2025 / pomodoroom）で、顧客案件を含む seishun は公開portfolioで公開済みのカバーのみを使う。この記録は権利・出所の記録であり、owner承認の記録ではない（ownerConfirmation: unconfirmed）。",
+			"covers": ["public/github-profile/works/**"],
+			"publicPaths": [
+				"/github-profile/works/my-web-2025.webp",
+				"/github-profile/works/multislicer.webp",
+				"/github-profile/works/seishun.webp",
+				"/github-profile/works/kosen-fes-2025.webp",
+				"/github-profile/works/pomodoroom.webp"
+			],
+			"origin": "repository-generated",
+			"rightsHolder": "rebuildup",
+			"license": {
+				"spdx": "MIT",
+				"redistribution": "bundled",
+				"attributionRequired": false,
+				"attributionText": null,
+				"attributionDeliveredAt": null,
+				"conditions": [
+					"元画像は src/portfolio/notion/snapshot.json が published+public とする作品の isCover メディアのみ。/media/<key> が 200 を返すキーだけが使える（公開境界は Worker 側が fail-closed で判定）。",
+					"変換は scripts/build-github/profile-works.mjs（sharp, WebP q80, 最大1200px）で決定的に再生成できる。"
+				]
+			},
+			"verification": {
+				"method": "repository-evidence",
+				"checkedOn": "2026-11-23",
+				"note": "生成スクリプトと works.json の slug 一覧、snapshot.json の公開状態が出所を固定する。実ファイルは 2026-11-23 に同スクリプトで production /media から再生成した。owner 承認の記録ではない。"
+			},
+			"evidence": [
+				{
+					"kind": "repository-file",
+					"path": "LICENSE",
+					"sha256": "5b250fafdf2626580f8669360151dd1ab0f7712398452393751e684da3978e6d"
+				},
+				{
+					"kind": "repository-file",
+					"path": "scripts/build-github/profile-works.mjs"
+				},
+				{
+					"kind": "repository-file",
+					"path": "src/http/github-profile/works/manifest/catalog.json"
+				},
+				{
+					"kind": "repository-file",
+					"path": "src/portfolio/notion/snapshot.json"
+				}
+			],
+			"publication": "published",
+			"ownerConfirmation": "unconfirmed",
+			"externalHosts": []
+		},
+		{
+			"id": "github-profile-skills",
+			"kind": "image",
+			"title": "GitHubプロフィール用スキルアイコン（SVG 48技術・76ファイル）",
+			"summary": "rebuildup/rebuildup のプロフィールREADMEが技術スタックを示すために参照するアイコン。tandpfun/skill-icons（MIT License）から、旧 my-web-2025 スキルツリー（48技術）を起点に現在も使用する言語・フレームワーク・インフラ・開発環境・クリエイティブツールのアイコンを public/github-profile/skills/ にコミット（rebuildup/rebuildup#8 の全面再設計で 14 点から拡張）。ブランドロゴの商標は各権利者に帰属し、MIT の範囲で表示利用する。アイコン描画システムは自作せず、既存アイコン資産をそのまま静的配信する（rebuildup/rebuildup#8）。",
+			"covers": ["public/github-profile/skills/**"],
+			"publicPaths": [
+				"/github-profile/skills/aftereffects.svg",
+				"/github-profile/skills/androidstudio-dark.svg",
+				"/github-profile/skills/androidstudio-light.svg",
+				"/github-profile/skills/bash-dark.svg",
+				"/github-profile/skills/bash-light.svg",
+				"/github-profile/skills/blender-dark.svg",
+				"/github-profile/skills/blender-light.svg",
+				"/github-profile/skills/bun-dark.svg",
+				"/github-profile/skills/bun-light.svg",
+				"/github-profile/skills/c.svg",
+				"/github-profile/skills/cloudflare-dark.svg",
+				"/github-profile/skills/cloudflare-light.svg",
+				"/github-profile/skills/cpp.svg",
+				"/github-profile/skills/csharp.svg",
+				"/github-profile/skills/css.svg",
+				"/github-profile/skills/debian-dark.svg",
+				"/github-profile/skills/debian-light.svg",
+				"/github-profile/skills/dotnet.svg",
+				"/github-profile/skills/figma-dark.svg",
+				"/github-profile/skills/figma-light.svg",
+				"/github-profile/skills/gcp-dark.svg",
+				"/github-profile/skills/gcp-light.svg",
+				"/github-profile/skills/git.svg",
+				"/github-profile/skills/github-dark.svg",
+				"/github-profile/skills/github-light.svg",
+				"/github-profile/skills/golang.svg",
+				"/github-profile/skills/gradle-dark.svg",
+				"/github-profile/skills/gradle-light.svg",
+				"/github-profile/skills/html.svg",
+				"/github-profile/skills/illustrator.svg",
+				"/github-profile/skills/javascript.svg",
+				"/github-profile/skills/linux-dark.svg",
+				"/github-profile/skills/linux-light.svg",
+				"/github-profile/skills/markdown-dark.svg",
+				"/github-profile/skills/markdown-light.svg",
+				"/github-profile/skills/nextjs-dark.svg",
+				"/github-profile/skills/nextjs-light.svg",
+				"/github-profile/skills/nodejs-dark.svg",
+				"/github-profile/skills/nodejs-light.svg",
+				"/github-profile/skills/notion-dark.svg",
+				"/github-profile/skills/notion-light.svg",
+				"/github-profile/skills/npm-dark.svg",
+				"/github-profile/skills/npm-light.svg",
+				"/github-profile/skills/p5js.svg",
+				"/github-profile/skills/photoshop.svg",
+				"/github-profile/skills/pnpm-dark.svg",
+				"/github-profile/skills/pnpm-light.svg",
+				"/github-profile/skills/powershell-dark.svg",
+				"/github-profile/skills/powershell-light.svg",
+				"/github-profile/skills/premiere.svg",
+				"/github-profile/skills/python-dark.svg",
+				"/github-profile/skills/python-light.svg",
+				"/github-profile/skills/react-dark.svg",
+				"/github-profile/skills/react-light.svg",
+				"/github-profile/skills/rust.svg",
+				"/github-profile/skills/sass.svg",
+				"/github-profile/skills/sqlite.svg",
+				"/github-profile/skills/supabase-dark.svg",
+				"/github-profile/skills/supabase-light.svg",
+				"/github-profile/skills/swift.svg",
+				"/github-profile/skills/tailwind-dark.svg",
+				"/github-profile/skills/tailwind-light.svg",
+				"/github-profile/skills/typescript.svg",
+				"/github-profile/skills/ubuntu-dark.svg",
+				"/github-profile/skills/ubuntu-light.svg",
+				"/github-profile/skills/unity-dark.svg",
+				"/github-profile/skills/unity-light.svg",
+				"/github-profile/skills/vercel-dark.svg",
+				"/github-profile/skills/vercel-light.svg",
+				"/github-profile/skills/visualstudio-dark.svg",
+				"/github-profile/skills/visualstudio-light.svg",
+				"/github-profile/skills/vite-dark.svg",
+				"/github-profile/skills/vite-light.svg",
+				"/github-profile/skills/vscode-dark.svg",
+				"/github-profile/skills/vscode-light.svg",
+				"/github-profile/skills/xd.svg"
+			],
+			"origin": "third-party-bundled",
+			"rightsHolder": "tandpfun/skill-icons contributors; brand marks belong to their respective owners",
+			"license": {
+				"spdx": "MIT",
+				"redistribution": "bundled",
+				"attributionRequired": true,
+				"attributionText": "Skill icons by tandpfun/skill-icons (https://github.com/tandpfun/skill-icons), MIT License.",
+				"attributionDeliveredAt": "github-profile README footer link",
+				"conditions": [
+					"Icons are served verbatim from public/github-profile/skills/; no recoloring or derivative edits.",
+					"Dark/Light variants are selected by the README via <picture> prefers-color-scheme."
+				]
+			},
+			"verification": {
+				"method": "repository-evidence",
+				"checkedOn": "2026-11-24",
+				"note": "Source repository license verified via GitHub API (MIT). Icons fetched from raw.githubusercontent.com/tandpfun/skill-icons main branch icons/ directory; the 46-technology selection is reconciled against the my-web-2025 skill-tree baseline (rebuildup/rebuildup#8)."
+			},
+			"evidence": [
+				{
+					"kind": "external-reference",
+					"url": "https://github.com/tandpfun/skill-icons"
+				},
+				{
+					"kind": "external-reference",
+					"url": "https://github.com/tandpfun/skill-icons/blob/main/LICENSE"
+				}
+			],
+			"publication": "published",
+			"ownerConfirmation": "unconfirmed",
+			"externalHosts": []
+		},
+		{
+			"id": "github-profile-reel",
+			"kind": "image",
+			"title": "GitHubプロフィール作品リール（animated WebP 1点）",
+			"summary": "scripts/build-github/profile-reel.mjs が src/http/github-profile/snapshot/reel.json のセグメント定義に従い、公開 portfolio スナップショットが published+public とする作品の YouTube 動画リンクから yt-dlp --download-sections で必要区間のみ取得し、560x315@4fps の animated WebP に変換して生成する。rebuildup/rebuildup のプロフィールREADMEが Selected Work として参照する（Issue #1204 / ADR-0025）。写っているのは全て rebuildup 自身の制作物の公開プロモーション映像であり、この記録は権利・出所の記録であり、owner承認の記録ではない（ownerConfirmation: unconfirmed）。【2026-11-24 注記】rebuildup/rebuildup#8 の全面再設計で Selected Work は showcase.webp 縦マーキーへ移行。README 切替完了までは本リールを配信し、その後の撤去リリースで削除する。",
+			"covers": ["public/github-profile/reel.webp"],
+			"publicPaths": ["/github-profile/reel.webp"],
+			"origin": "repository-generated",
+			"rightsHolder": "rebuildup",
+			"license": {
+				"spdx": "MIT",
+				"redistribution": "bundled",
+				"attributionRequired": false,
+				"attributionText": null,
+				"attributionDeliveredAt": null,
+				"conditions": [
+					"各セグメントの動画URLは src/portfolio/notion/snapshot.json が published+public とする作品の links[].kind==='video' の YouTube URL のみから解決される。manifest に URL を直接書かない。",
+					"作品が公開集合から外れた場合、スクリプトは fail-closed で失敗し reel.webp を更新しない。",
+					"変換は scripts/build-github/profile-reel.mjs（yt-dlp + ffmpeg + sharp animated WebP）で reel.json の定義から再生成できる。"
+				]
+			},
+			"verification": {
+				"method": "repository-evidence",
+				"checkedOn": "2026-11-23",
+				"note": "生成スクリプト・reel.json の slug 一覧・snapshot.json の公開状態が出所を固定する。実ファイルは 2026-11-23 に同スクリプトで YouTube 公開動画から再生成した。owner 承認の記録ではない。"
+			},
+			"evidence": [
+				{
+					"kind": "repository-file",
+					"path": "LICENSE",
+					"sha256": "5b250fafdf2626580f8669360151dd1ab0f7712398452393751e684da3978e6d"
+				},
+				{
+					"kind": "repository-file",
+					"path": "scripts/build-github/profile-reel.mjs"
+				},
+				{
+					"kind": "repository-file",
+					"path": "src/http/github-profile/snapshot/reel.json"
+				},
+				{
+					"kind": "repository-file",
+					"path": "src/portfolio/notion/snapshot.json"
+				}
+			],
+			"publication": "published",
+			"ownerConfirmation": "unconfirmed",
+			"externalHosts": []
+		},
+		{
+			"id": "github-profile-showcase",
+			"kind": "image",
+			"title": "GitHubプロフィール作品ショーケース（animated WebP 1点・main/sub/decor リレー）",
+			"summary": "scripts/build-github/profile-showcase.mjs が src/http/github-profile/snapshot/showcase.json（schema v3: acts/slots/transition/fade/breathing/drift）の定義に従い、公開 portfolio スナップショットが published+public とする作品を正規化し、メイン/サブ/装飾の役割が時間とともに受け渡されるリレー型ショーケースとして animated WebP を生成する。act 境界では役割の変わる全要素が smoothstep でスロット間を移動し（次主役がプレビュー枠から拡大、退く主役がサブへ縮小）、緩やかな呼吸スケールと役割比例ドリフトが装飾モーションを担う。ループ継ぎ目は背景色 bookend フェードでシームレス化する（rebuildup/rebuildup#8、my-web-2026#1214）。rebuildup/rebuildup のプロフィールREADMEが Selected Work として参照し、全作品はテキストリンク一覧から個別ページへ遷移する。写っているのは全て rebuildup 自身の制作物の公開プロモーション映像・素材であり、この記録は権利・出所の記録であり、owner承認の記録ではない（ownerConfirmation: unconfirmed）。",
+			"covers": ["public/github-profile/showcase.webp"],
+			"publicPaths": ["/github-profile/showcase.webp"],
+			"origin": "repository-generated",
+			"rightsHolder": "rebuildup",
+			"license": {
+				"spdx": "MIT",
+				"redistribution": "bundled",
+				"attributionRequired": false,
+				"attributionText": null,
+				"attributionDeliveredAt": null,
+				"conditions": [
+					"各作品の出典は src/portfolio/notion/snapshot.json が published+public とするレコードの links[].kind==='video' の YouTube URL または isCover の image/gif メディアのみ（src/http/github-profile/snapshot/clips.json が出典マニフェスト）。/media/<key> が 200 を返すキーだけが使える（公開境界は Worker 側が fail-closed で判定）。",
+					"作品が公開集合から外れた場合、スクリプトは fail-closed で失敗し showcase.webp を更新しない。",
+					"変換は scripts/build-github/profile-showcase.mjs（yt-dlp + ffmpeg で要素正規化、sharp でフレーム合成、img2webp で animated WebP 化）で showcase.json の定義から再生成できる。",
+					"全出力フレームのサンプルに対する輝度ゲートで暗転・ローディングフレームの混入をビルド時に拒否する。"
+				]
+			},
+			"verification": {
+				"method": "repository-evidence",
+				"checkedOn": "2026-11-24",
+				"note": "生成スクリプトと showcase.json（schema v3）/clips.json の slug・出典種別、snapshot.json の公開状態が出所を固定する。実ファイルは main/sub/decor リレー版で生成したものをコミット。owner 承認の記録ではない。"
+			},
+			"evidence": [
+				{
+					"kind": "repository-file",
+					"path": "LICENSE",
+					"sha256": "5b250fafdf2626580f8669360151dd1ab0f7712398452393751e684da3978e6d"
+				},
+				{
+					"kind": "repository-file",
+					"path": "scripts/build-github/profile-showcase.mjs"
+				},
+				{
+					"kind": "repository-file",
+					"path": "src/http/github-profile/snapshot/showcase.json"
+				},
+				{
+					"kind": "repository-file",
+					"path": "src/http/github-profile/snapshot/clips.json"
+				},
+				{
+					"kind": "repository-file",
+					"path": "src/portfolio/notion/snapshot.json"
+				}
+			],
+			"publication": "published",
+			"ownerConfirmation": "unconfirmed",
+			"externalHosts": []
+		},
+		{
+			"id": "github-profile-showcase-light",
+			"kind": "image",
+			"title": "GitHubプロフィール作品ショーケース Light版（animated WebP 1点・main/sub/decor リレー）",
+			"summary": "scripts/build-github/profile-showcase.mjs --config src/http/github-profile/snapshot/showcase.light.json が生成する Light テーマ版ショーケース。スロット/アクト/遷移/呼吸/ドリフトの構成は dark 版 showcase.json と同一で、canvas 背景（#f6f8fa）と theme ブロック（panelFill/vignette/rim/frameUnderlay/frameAccent/dockFill/dockStroke）のみが異なる（Issue #1242）。rebuildup/rebuildup のプロフィールREADMEが <picture> の light ソースとして参照する予定。写っているのは全て rebuildup 自身の制作物の公開プロモーション映像・素材であり、この記録は権利・出所の記録であり、owner承認の記録ではない（ownerConfirmation: unconfirmed）。",
+			"covers": ["public/github-profile/showcase-light.webp"],
+			"publicPaths": ["/github-profile/showcase-light.webp"],
+			"origin": "repository-generated",
+			"rightsHolder": "rebuildup",
+			"license": {
+				"spdx": "MIT",
+				"redistribution": "bundled",
+				"attributionRequired": false,
+				"attributionText": null,
+				"attributionDeliveredAt": null,
+				"conditions": [
+					"各作品の出典は src/portfolio/notion/snapshot.json が published+public とするレコードの links[].kind==='video' の YouTube URL または isCover の image/gif メディアのみ（src/http/github-profile/snapshot/clips.json が出典マニフェスト）。/media/<key> が 200 を返すキーだけが使える（公開境界は Worker 側が fail-closed で判定）。",
+					"作品が公開集合から外れた場合、スクリプトは fail-closed で失敗し showcase-light.webp を更新しない。",
+					"変換は scripts/build-github/profile-showcase.mjs --config src/http/github-profile/snapshot/showcase.light.json（yt-dlp + ffmpeg で要素正規化、sharp でフレーム合成、img2webp で animated WebP 化）で showcase.light.json の定義から再生成できる。",
+					"全出力フレームのサンプルに対する輝度ゲートで暗転・ローディングフレームの混入をビルド時に拒否する。"
+				]
+			},
+			"verification": {
+				"method": "repository-evidence",
+				"checkedOn": "2026-11-27",
+				"note": "生成スクリプトと showcase.light.json/clips.json の slug・出典種別、snapshot.json の公開状態が出所を固定する。dark 版と同一の素材・構成で、テーマ配色のみ light へ置き換えた派生物。owner 承認の記録ではない。"
+			},
+			"evidence": [
+				{
+					"kind": "repository-file",
+					"path": "LICENSE",
+					"sha256": "5b250fafdf2626580f8669360151dd1ab0f7712398452393751e684da3978e6d"
+				},
+				{
+					"kind": "repository-file",
+					"path": "scripts/build-github/profile-showcase.mjs"
+				},
+				{
+					"kind": "repository-file",
+					"path": "src/http/github-profile/snapshot/showcase.light.json"
+				},
+				{
+					"kind": "repository-file",
+					"path": "src/http/github-profile/snapshot/clips.json"
+				},
+				{
+					"kind": "repository-file",
+					"path": "src/portfolio/notion/snapshot.json"
+				}
+			],
+			"publication": "published",
+			"ownerConfirmation": "unconfirmed",
+			"externalHosts": []
+		},
+		{
+			"id": "github-profile-stack",
+			"kind": "image",
+			"title": "GitHubプロフィール Stack バンド静的 SVG（dark/light × desktop/mobile 4点）",
+			"summary": "scripts/build-github-profile/stack-svg.mjs が src/http/github-profile/works/manifest/catalog/stack-icons.ts（scripts/build-github-profile/stack-icons.mjs が public/github-profile/skills/*.svg から生成した tandpfun/skill-icons 由来のインライン SVG 群）と stack.ts / design.ts のレイアウト契約から renderStackSvg を実行し、/api/v1/github-profile/stack が 301 で配信する Static Assets を生成する（Issue #1333）。リクエスト時生成とバイト同一で、48 アイコン・SMIL アニメーション・テーマ対応を維持する。写っているのは github-profile-skills 記録と同一の第三者アイコンアートであり、この記録は権利・出所の記録であり、owner承認の記録ではない（ownerConfirmation: unconfirmed）。",
+			"covers": ["public/github-profile/stack/**"],
+			"publicPaths": [
+				"/github-profile/stack/dark-desktop.svg",
+				"/github-profile/stack/dark-mobile.svg",
+				"/github-profile/stack/light-desktop.svg",
+				"/github-profile/stack/light-mobile.svg"
+			],
+			"origin": "third-party-bundled",
+			"rightsHolder": "tandpfun/skill-icons contributors; brand marks belong to their respective owners",
+			"license": {
+				"spdx": "MIT",
+				"redistribution": "bundled",
+				"attributionRequired": true,
+				"attributionText": "Skill icons by tandpfun/skill-icons (https://github.com/tandpfun/skill-icons), MIT License.",
+				"attributionDeliveredAt": "github-profile README footer link",
+				"conditions": [
+					"Icon artwork is embedded verbatim via stack-icons.ts (generated from public/github-profile/skills/*.svg); the SVG wrapper (chip, label, SMIL) is repository-authored.",
+					"The four files are deterministic output of the committed stack-icons.ts set and are regenerated by node scripts/build-github-profile/stack-svg.mjs."
+				]
+			},
+			"verification": {
+				"method": "repository-evidence",
+				"checkedOn": "2026-11-28",
+				"note": "Source icon provenance is the github-profile-skills record (tandpfun/skill-icons, MIT). Generator output was verified byte-identical to the previous request-time renderStackSvg output for all four variants."
+			},
+			"evidence": [
+				{
+					"kind": "repository-file",
+					"path": "LICENSE",
+					"sha256": "5b250fafdf2626580f8669360151dd1ab0f7712398452393751e684da3978e6d"
+				},
+				{
+					"kind": "repository-file",
+					"path": "scripts/build-github-profile/stack-svg.mjs"
+				},
+				{
+					"kind": "repository-file",
+					"path": "scripts/build-github-profile/stack-icons.mjs"
+				},
+				{
+					"kind": "repository-file",
+					"path": "src/http/github-profile/works/manifest/catalog/stack-icons.ts"
+				}
+			],
+			"publication": "published",
+			"ownerConfirmation": "unconfirmed",
+			"externalHosts": []
+		}
+	]
+}

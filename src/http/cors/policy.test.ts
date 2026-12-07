@@ -7,7 +7,7 @@ import {
 	decideCors,
 	isAllowedOrigin,
 	normalizeOrigin,
-} from './policy';
+} from './policy.ts';
 
 /**
  * Unit tests for the CORS decision function (Issue #455).
@@ -16,7 +16,7 @@ import {
  * branch of the allow-list can be asserted directly instead of being
  * inferred from a response. The wire-level behaviour is asserted
  * separately by `middleware.test.ts` (Hono) and
- * `test/integration/cors.test.ts` (the real Worker through `SELF`).
+ * `test/contract/edge/cors.test.ts` (the real Worker through `SELF`).
  */
 
 const REQUEST_ORIGIN = 'https://rebuildup.dev';

@@ -84,7 +84,7 @@ reader's appearance. What changes is the ink placed on it, which is
 also a token rather than a per-render measurement:
 `mono.ink.onColour` for a vivid field (`#101012` light / `#0a0a0c`
 dark) and `mono.ink.onColourInverse` for a deep one. The contrast gate
-measures the pairing (`scripts/check-a11y-contrast.mjs`) at
+measures the pairing (`scripts/check/a11y/contrast.mjs`) at
 5.38 / 7.82 / 9.91 : 1 for `design` / `code` / `writing` in light and
 5.60 / 8.14 / 10.31 : 1 in dark; the `/design-system` plate prints the
 same ratio on the DOM (`data-contrast`) as verification, not as the
@@ -123,7 +123,7 @@ confined to "the classification layer" — it may span a section's
 area when the section IS that classification. What did not change:
 body text, links and operations stay ink; status stays
 silhouette + word + ink; every tone × ink pairing is measured by
-`scripts/check-a11y-contrast.mjs`.
+`scripts/check/a11y/contrast.mjs`.
 
 ## Monochrome layer — the ground the colour sits on (Issue #764)
 
@@ -341,7 +341,7 @@ uses 4.5 : 1; non-text indicators and fills use 3 : 1.
 
 Since Issue #812 `neutral.0` (`#ffffff`) is no longer a surface: it is
 reserved for `text.inverse` — the true-white foreground on a dark
-plate — and for the icon knockout in `src/home/mark.tsx`. The light
+plate — and for the icon knockout in `src/home/chrome/mark.tsx`. The light
 canvas is `neutral.25` (`#fcfcfd`) instead.
 
 ### Dark — all 24 pairs pass (Issue #290)
@@ -399,7 +399,7 @@ rows below are the measured pairs on that canvas.
 **The two light gaps are closed (Issue #399).** The rows above used to
 read `4.34 : 1` and `4.46 : 1` — **both below the 4.5 : 1 minimum** —
 and were recorded here as known gaps. Issue #399 measured them with
-`scripts/check-a11y-contrast.mjs` and moved `text.muted`'s light step
+`scripts/check/a11y/contrast.mjs` and moved `text.muted`'s light step
 from `neutral.500` (`#64748b`) to a new raw step `neutral.600`
 (`#475569`).
 
@@ -446,7 +446,7 @@ Two independent checks accompany the table:
    semantic tokens × 24 pairs × 2 appearances: **dark 24/24 PASS**,
    light 2 pair failures (the known gaps closed above). Since Issue
    #399 this level is **enforced by a gate** rather than by prose:
-   `scripts/check-a11y-contrast.mjs` imports `tokens.ts` and
+   `scripts/check/a11y/contrast.mjs` imports `tokens.ts` and
    `semantic-tokens.ts`, resolves the `{colors.…}` references itself
    and measures the declared pair matrix (20 pairs × 2 appearances =
    40 rows) against WCAG 2.2 SC 1.4.3. The matrix, the thresholds and
@@ -475,7 +475,7 @@ Two independent checks accompany the table:
 Until Issue #399 this file was the only place the contrast numbers
 lived, so a publisher who changed a token step could leave the prose
 behind. The ratios are now **measured** by
-`scripts/check-a11y-contrast.mjs` (`pnpm run a11y:contrast:check`, part
+`scripts/check/a11y/contrast.mjs` (`pnpm run a11y:contrast:check`, part
 of `validate:fast`), which reads the two shipped token modules and
 resolves the references itself:
 
@@ -537,7 +537,7 @@ and what a person decides (whether a colour is semantically adequate).
   content classification.
 
 - **2026-10-23** (Issue #399) — The token layer became a **measured**
-  contract. `scripts/check-a11y-contrast.mjs` imports `tokens.ts` and
+  contract. `scripts/check/a11y/contrast.mjs` imports `tokens.ts` and
   `semantic-tokens.ts`, resolves the `{colors.…}` references itself and
   measures the declared pair matrix in both appearances against WCAG 2.2
   SC 1.4.3 (4.5 : 1 normal text, 3 : 1 large text and non-text). An

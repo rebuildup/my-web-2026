@@ -1,9 +1,9 @@
 import { css } from '../../../styled-system/css';
-import { Badge } from '../../editorial/primitives/Badge';
-import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
-import { TextLink } from '../../editorial/primitives/TextLink';
-import { bodySansMd, noteSansMd, noteSansSm } from '../../editorial/primitives/shared-styles';
-import type { CareerEntry, CareerEntryKind } from '../career';
+import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
+import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
+import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
+import { bodySansMd, noteSansMd, noteSansSm } from '../../editorial/primitives/type/shared-styles.ts';
+import type { CareerEntry, CareerEntryKind } from '../profile/career.ts';
 
 /**
  * CareerTimeline — the standalone history-timeline component
@@ -11,7 +11,7 @@ import type { CareerEntry, CareerEntryKind } from '../career';
  *
  * Presentation only: it renders whatever `entries` it is given and
  * owns no data. The fail-closed gate is `selectPublishableCareerEntries`
- * in `src/about/career.ts` — a route adapter is expected to pass the
+ * in `src/about/profile/career.ts` — a route adapter is expected to pass the
  * filtered list, and this component additionally marks any entry whose
  * `verification.status` is not `verified` so a non-publishable entry
  * can never be shown as if it were confirmed.

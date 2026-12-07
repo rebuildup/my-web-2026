@@ -5,7 +5,7 @@
  *
  *   - `technical-article.md` — a Japanese technical article written about
  *     the renderer's own boundary. Every sentence is a statement about
- *     `src/portfolio/markdown.lexer.ts` / `src/portfolio/load.ts`, so the
+ *     `src/portfolio/markdown/lexer.ts` / `src/portfolio/load.ts`, so the
  *     "meaning survives rendering" assertions below check claims the
  *     repository itself can verify. Nothing personal, no measurement, no
  *     forecast: a fixture that asserts a fabricated number would only prove
@@ -15,7 +15,7 @@
  *
  * `.md?raw` is a Vite loader, so these fixtures load in the workerd test
  * pool and in the Storybook preview without a second copy of the text. The
- * `node scripts/markdown-format-report.mjs` generator reads the same two
+ * `node scripts/markdown/format-report.mjs` generator reads the same two
  * files from disk, which keeps one source of truth for the CI fixture, the
  * preview, and the committed verification artefact.
  *

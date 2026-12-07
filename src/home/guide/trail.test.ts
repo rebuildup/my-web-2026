@@ -1,15 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-	VISIT_TRAIL_MAX,
-	VISIT_TRAIL_STORAGE_KEY,
-	type VisitTrailStorage,
-	normalizeVisitPath,
-	parseVisitTrail,
-	pushVisit,
-	readVisitTrail,
-	recordVisit,
-	writeVisitTrail,
-} from './trail';
+import { VISIT_TRAIL_MAX, VISIT_TRAIL_STORAGE_KEY, type VisitTrailStorage, normalizeVisitPath, parseVisitTrail, pushVisit, readVisitTrail, recordVisit } from './trail.ts';
 
 function fakeStorage(initial: Record<string, string> = {}): VisitTrailStorage & {
 	data: Map<string, string>;

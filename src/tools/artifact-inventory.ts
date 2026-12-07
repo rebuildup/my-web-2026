@@ -8,7 +8,7 @@
  * recorded nowhere that a gate could read:
  *
  *   1. **The license claim was unverified.** Every manifest entry
- *      carries `"license": "MIT"`, and `scripts/check-tools-manifest.mjs`
+ *      carries `"license": "MIT"`, and `scripts/check-tools/manifest.mjs`
  *      only checks that the field *exists*. A Tool whose pinned commit
  *      ships an AGPL-3.0 `LICENSE`, or no license file at all, passed
  *      the gate with the same MIT string as a Tool that ships the MIT
@@ -26,8 +26,8 @@
  * caller collected from a checkout, an artefact directory and a
  * reviewed record) and decides the verdicts; it touches no filesystem,
  * no network, no git, and no clock, which is why
- * `scripts/check-tool-artifact-inventory.mjs` (the gate),
- * `scripts/build-tools.mjs` (the build gate) and the fixture scripts
+ * `scripts/check-tool/artifact-inventory.mjs` (the gate),
+ * `scripts/build/tools.mjs` (the build gate) and the fixture scripts
  * can never disagree about what "verified" means.
  *
  * 1. **Evidence, not claims.** A license is `verified` only when the
@@ -745,7 +745,7 @@ export function summarizeToolInventory(rows: readonly ToolInventoryRow[]): {
 
 /**
  * Build the reviewed record for one Tool from the same observations the
- * gate evaluated. `scripts/check-tool-artifact-inventory.mjs --update`
+ * gate evaluated. `scripts/check-tool/artifact-inventory.mjs --update`
  * writes the result, so a record entry can never describe a different
  * observation than the verdict that was reported for it.
  */

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { externalBoundary } from '../hono';
-import { publicApiCatalog, publicApiScopeExclusions } from './catalog';
+import { externalBoundary } from '../hono.ts';
+import { publicApiCatalog, publicApiScopeExclusions } from './catalog.ts';
 import {
 	type RouteRef,
 	orphanedCatalogEntries,
 	shadowingExclusions,
 	undocumentedRoutes,
-} from './drift';
+} from './drift.ts';
 
 /**
  * Drift test between the public API directory and the registered Hono

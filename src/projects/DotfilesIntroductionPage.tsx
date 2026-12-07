@@ -1,31 +1,31 @@
 import { css } from '../../styled-system/css';
-import { Badge } from '../editorial/primitives/Badge';
-import { Button } from '../editorial/primitives/Button';
-import { Container } from '../editorial/primitives/Container';
-import { Disclosure } from '../editorial/primitives/Disclosure';
-import { Cluster, Stack, listResetClassName } from '../editorial/primitives/Flow';
-import { Grid } from '../editorial/primitives/Grid';
-import { PageSection } from '../editorial/primitives/PageSection';
-import { Panel } from '../editorial/primitives/Panel';
-import { SectionHeading } from '../editorial/primitives/SectionHeading';
-import { SkipLink } from '../editorial/primitives/SkipLink';
-import { StateMark } from '../editorial/primitives/StateMark';
-import { TextLink } from '../editorial/primitives/TextLink';
+import { Badge } from '../editorial/primitives/controls/Badge.tsx';
+import { Button } from '../editorial/primitives/controls/Button.tsx';
+import { Container } from '../editorial/primitives/layout/Container.tsx';
+import { Disclosure } from '../editorial/primitives/controls/Disclosure.tsx';
+import { Cluster, Stack, listResetClassName } from '../editorial/primitives/layout/Flow.tsx';
+import { Grid } from '../editorial/primitives/layout/Grid.tsx';
+import { PageSection } from '../editorial/primitives/blocks/PageSection.tsx';
+import { Panel } from '../editorial/primitives/feedback/Panel.tsx';
+import { SectionHeading } from '../editorial/primitives/blocks/SectionHeading.tsx';
+import { SkipLink } from '../editorial/primitives/blocks/SkipLink.tsx';
+import { StateMark } from '../editorial/primitives/feedback/StateMark.tsx';
+import { TextLink } from '../editorial/primitives/feedback/TextLink.tsx';
 import {
 	leadingDisplay,
 	noteMonoSm,
 	noteSansSm,
 	sizeDisplay,
-} from '../editorial/primitives/shared-styles';
-import { ScrollRegion } from '../editorial/table-code';
-import { RichText } from './RichText';
+} from '../editorial/primitives/type/shared-styles.ts';
+import { ScrollRegion } from '../editorial/blocks/table.tsx';
+import { RichText } from './RichText.tsx';
 import type {
 	FreshnessState,
 	IntroductionSection,
 	ProjectIntroductionView,
 	ProjectSourceProvenance,
-} from './types';
-import { availabilityLabel, unavailableNotice } from './unavailable-copy';
+} from './types.ts';
+import { availabilityLabel, unavailableNotice } from './unavailable-text.ts';
 
 export interface DotfilesIntroductionPageProps {
 	readonly view: ProjectIntroductionView;
@@ -118,7 +118,7 @@ function commitUrl(source: ProjectSourceProvenance): string {
  * state, never a silent claim that the text is current.
  */
 export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps) {
-	const { snapshot, freshness } = view;
+	const { snapshot, freshness: _freshness } = view;
 	return (
 		<>
 			<SkipLink />

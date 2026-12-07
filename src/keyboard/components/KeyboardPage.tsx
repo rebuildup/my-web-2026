@@ -1,27 +1,27 @@
 import { useId, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { css } from '../../../styled-system/css';
-import { Badge } from '../../editorial/primitives/Badge';
-import { Disclosure } from '../../editorial/primitives/Disclosure';
-import { Stack, listResetClassName } from '../../editorial/primitives/Flow';
-import { Grid } from '../../editorial/primitives/Grid';
-import { PageHero } from '../../editorial/primitives/PageHero';
-import { PageSection } from '../../editorial/primitives/PageSection';
-import { SectionHeading } from '../../editorial/primitives/SectionHeading';
-import { StateMark } from '../../editorial/primitives/StateMark';
-import { TextLink } from '../../editorial/primitives/TextLink';
-import { focusRing, vStackGap2 } from '../../editorial/primitives/shared-styles';
-import { ScrollRegion } from '../../editorial/table-code';
-import { formatDate, layerLabel, shortRef } from '../format';
-import { KEYBOARD_DEFAULT_LAYER } from '../types';
+import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
+import { Disclosure } from '../../editorial/primitives/controls/Disclosure.tsx';
+import { Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
+import { Grid } from '../../editorial/primitives/layout/Grid.tsx';
+import { PageHero } from '../../editorial/primitives/blocks/PageHero.tsx';
+import { PageSection } from '../../editorial/primitives/blocks/PageSection.tsx';
+import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading.tsx';
+import { StateMark } from '../../editorial/primitives/feedback/StateMark.tsx';
+import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
+import { focusRing, vStackGap2 } from '../../editorial/primitives/type/shared-styles.ts';
+import { ScrollRegion } from '../../editorial/blocks/table.tsx';
+import { formatDate, layerLabel, shortRef } from '../format.ts';
+import { KEYBOARD_DEFAULT_LAYER } from '../types.ts';
 import type {
 	KeyboardLayer,
 	KeyboardLayerGroup,
 	KeyboardPageData,
 	KeyboardPlatform,
 	KeyboardPlatformId,
-} from '../types';
-import { KeyDetail, KeyboardDiagram, layerCaption, syncedLine } from './KeyboardDiagram';
+} from '../types.ts';
+import { KeyDetail, KeyboardDiagram, layerCaption, syncedLine } from './KeyboardDiagram.tsx';
 
 /**
  * `/keyboard` presentation shell.
@@ -66,7 +66,7 @@ const GROUP_LABEL: Readonly<Record<KeyboardLayerGroup, string>> = {
 	extra: '追加',
 };
 
-const heroInnerStyle = css({
+const _heroInnerStyle = css({
 	display: 'flex',
 	flexDirection: 'column',
 	alignItems: 'flex-start',
@@ -74,7 +74,7 @@ const heroInnerStyle = css({
 	maxWidth: '52rem',
 });
 
-const eyebrowStyle = css({
+const _eyebrowStyle = css({
 	margin: '0',
 	fontFamily: 'mono',
 	fontSize: 'xs',
@@ -86,7 +86,7 @@ const eyebrowStyle = css({
 	color: 'text.default',
 });
 
-const titleStyle = css({
+const _titleStyle = css({
 	margin: '0',
 	fontFamily: 'heading',
 	fontSize: { base: '3xl', md: '5xl' },
@@ -96,7 +96,7 @@ const titleStyle = css({
 	color: 'text.default',
 });
 
-const leadStyle = css({
+const _leadStyle = css({
 	margin: '0',
 	fontSize: { base: 'md', md: 'lg' },
 	lineHeight: '1.75',
@@ -270,7 +270,7 @@ const diagramGridStyle = css({
 	// `minmax(0, 1fr)`, not `1fr`: a bare `1fr` track is sized by its
 	// items' min-content width, so the diagram's intrinsic width would
 	// widen the DOCUMENT at phone width instead of scrolling inside the
-	// diagram's own region. `e2e/keyboard.spec.ts` asserts that the
+	// diagram's own region. `browser/pages/keyboard.spec.ts` asserts that the
 	// document does not scroll horizontally at 390px.
 	gridTemplateColumns: { base: 'minmax(0, 1fr)', lg: 'minmax(0, 1fr) 21rem' },
 	gap: '5',

@@ -3,8 +3,8 @@
 - 対象: release ブランチ `release-0-8-1` の head `d8239132`
 - 状態: **2 つの半分とも OK**（R2 key-set audit / Infisical ↔ Cloudflare の secret 名 parity）
 - 手順: [`docs/release.md`](../../release.md) step 9、
-  [`docs/runbook/r2-media-key-set-audit.md`](../../runbook/r2-media-key-set-audit.md)、
-  [`docs/runbook/secret-rotation-status.md`](../../runbook/secret-rotation-status.md)
+  [`docs/runbook/data/r2-media-key-set-audit.md`](../../runbook/r2-media-key-set-audit.md)、
+  [`docs/runbook/secrets/rotation-status.md`](../../runbook/secret-rotation-status.md)
 - 実行日時: 2026-11-05 15:03–15:05 JST
 
 step 9 は「CI では実行できない operator 側のゲート」である。GitHub Actions は
@@ -16,12 +16,12 @@ CI の step にも入っていない。本記録は、v0.8.1 のリリース判�
 
 ```text
 $ infisical run --projectId=<prod> --env=prod -- \
-    node scripts/check-r2-media-key-set.mjs --target=production
+    node scripts/check-r2-media/key-set.mjs --target=production
 [r2-key-set] source=production target=production bucket=my-web-2026
 [r2-key-set] verdict=OK
 [r2-key-set] reason=-
 [r2-key-set] keys_total=119 keys_inside_allowlist=119 keys_outside_allowlist=0
-[r2-key-set] allowlist_prefixes=2 prefix_source=src/cloudflare/media-visibility.ts
+[r2-key-set] allowlist_prefixes=2 prefix_source=src/cloudflare/media/visibility.ts
 [r2-key-set] pages_walked=1 enumeration=complete
 [r2-key-set] diff=none
 [r2-key-set] printed=verdict,counts,reason-codes only (no object key, no key fragment, no credential)
@@ -39,7 +39,7 @@ $ infisical run --projectId=<prod> --env=prod -- \
 
 ```text
 $ INFISICAL_TOKEN=<CLI の access token> \
-    node scripts/check-cf-secrets.mjs --execute --environment=prod
+    node scripts/check-cf/secrets.mjs --execute --environment=prod
 [check-cf-secrets] environment=prod
 [check-cf-secrets] deploy-time secret bindings=["BETTER_AUTH_SECRETS","GOOGLE_ANALYTICS_MEASUREMENT_ID","MY_WEB_2026_CONSUMER_API_KEY"] (from Build Output, mode=production)
 [execute] Using pre-authenticated INFISICAL_TOKEN from parent process
@@ -62,7 +62,7 @@ $ INFISICAL_TOKEN=<CLI の access token> \
 観測 transcript をそのまま分類器に渡した結果:
 
 ```text
-[secret-status] source=repository ledger=quality/secret-rotation-ledger.json contract=scripts/_cloudflare-contract.mjs
+[secret-status] source=repository ledger=quality/secret-rotation-ledger.json contract=scripts/_cloudflare/contract.mjs
 [secret-status] verdict=OK reason=-
 [secret-status] now=2026-11-05
 [secret-status] counts rows=9 required=3 audit_only=1 drift_failures=0 overdue=0 advisory=6
@@ -110,16 +110,16 @@ $ INFISICAL_TOKEN=<CLI の access token> \
 ```bash
 # 半分 A（R2 key-set audit、read-only）
 infisical run --projectId=<prod project id> --env=prod -- \
-  node scripts/check-r2-media-key-set.mjs --target=production
+  node scripts/check-r2-media/key-set.mjs --target=production
 
 # 半分 B-1（名前 parity の観測。transcript を保存する）
 INFISICAL_TOKEN="$(infisical user get token --silent)" \
-  node scripts/check-cf-secrets.mjs --execute --environment=prod \
+  node scripts/check-cf/secrets.mjs --execute --environment=prod \
   | tee .tmp/cf-secrets-prod.txt
 
 # 半分 B-2（観測の分類）
-node scripts/check-secret-rotation-status.mjs --observation=.tmp/cf-secrets-prod.txt
+node scripts/check-secret/rotation-status.mjs --observation=.tmp/cf-secrets-prod.txt
 ```
 
 `INFISICAL_TOKEN` は CLI が返す access token で、値は表示しない。transcript には
-名前だけが残る（`scripts/check-cf-secrets.mjs` の不変条件）。
+名前だけが残る（`scripts/check-cf/secrets.mjs` の不変条件）。

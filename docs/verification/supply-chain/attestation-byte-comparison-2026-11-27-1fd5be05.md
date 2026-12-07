@@ -26,7 +26,7 @@ pnpm run artifact:attestation:check -- \
   --manifest=.tmp/release-attestation/$SHA/0.15.2/artifact-attestation.json \
   --artifact-dir=.tmp/release-bytes/$SHA --source-sha=$SHA
 
-node scripts/check-build-output-artifact.mjs \
+node scripts/check-build/output-artifact.mjs \
   --artifact-dir=.tmp/release-bytes/$SHA \
   --manifest=.tmp/release-attestation/$SHA/0.15.2/artifact-attestation.json
 ```

@@ -12,12 +12,12 @@ of trusting the image.
 | [`ssrf-url-adapter.webp`](ssrf-url-adapter.webp) | #453 | `pnpm run security:ssrf:report` |
 | [`hsts-response.webp`](hsts-response.webp) | #446 | `pnpm run verify:hsts-screenshot` |
 | [`redirect-validation.webp`](redirect-validation.webp) | #454 | `pnpm run security:redirect:report` |
-| [`headers-browser.webp`](headers-browser.webp) | #449 | `node scripts/security-header-report.mjs` |
-| [`markdown-xss-fixture.webp`](markdown-xss-fixture.webp) | #451 | capture generator is **not** in the repository — see [`## markdown-xss-fixture.webp`](#markdown-xss-fixturewebp); the same properties are asserted on every push by `pnpm exec vitest run test/integration/markdown-xss-ssr.test.ts` and by `pnpm run e2e` |
+| [`headers-browser.webp`](headers-browser.webp) | #449 | `node scripts/reports/platform/security-header.mjs` |
+| [`markdown-xss-fixture.webp`](markdown-xss-fixture.webp) | #451 | capture generator is **not** in the repository — see [`## markdown-xss-fixture.webp`](#markdown-xss-fixturewebp); the same properties are asserted on every push by `pnpm exec vitest run test/contract/media/markdown-xss.test.ts` and by `pnpm run e2e` |
 | [`webhook-signature-fixture.webp`](webhook-signature-fixture.webp) | #463 | `pnpm run webhook:fixture:report` |
-| [`integration-scope-review.webp`](integration-scope-review.webp) | #464 | `pnpm run verify:integration-scope-screenshot` |
+| [`integrations-scope-review.webp`](integrations-scope-review.webp) | #464 | `pnpm run verify:integrations-scope-screenshot` |
 | [`error-redaction-page.webp`](error-redaction-page.webp) | #457 | `pnpm run capture:error-redaction-report` |
-| [`log-redaction-test.webp`](log-redaction-test.webp) | #467 | HTML: `node scripts/log-redaction-report.mjs` — see [`## log-redaction-test.webp`](#log-redaction-testwebp) |
+| [`log-redaction-test.webp`](log-redaction-test.webp) | #467 | HTML: `node scripts/log/redaction-report.mjs` — see [`## log-redaction-test.webp`](#log-redaction-testwebp) |
 | [`reactions-rate-limit.webp`](reactions-rate-limit.webp) | #456 | `pnpm run verification:write-rate-limit` |
 | [`tool-artifact-inventory.webp`](tool-artifact-inventory.webp) | #466 | `pnpm run verify:tool-artifact-inventory-screenshot` |
 | [`release-gate-missing-check.webp`](release-gate-missing-check.webp) | #508 | `pnpm run verify:release-gate-screenshot` |
@@ -29,7 +29,7 @@ of trusting the image.
 | [`threat-model-diagram.webp`](threat-model-diagram.webp) | #479 | `pnpm run verify:threat-model-screenshot` |
 | [`operator-mfa-checklist.webp`](operator-mfa-checklist.webp) | #469 | `pnpm run verify:operator-mfa-checklist-screenshot` |
 | [`r2-restore-proof.webp`](r2-restore-proof.webp) | #462 | `pnpm run r2:restore:proof:report` |
-| [`d1-backup-restore.webp`](d1-backup-restore.webp) | #461 | `pnpm run verify:d1-backup-restore-screenshot` |
+| [`d1-archive-restore.webp`](d1-archive-restore.webp) | #461 | `pnpm run verify:d1-archive-restore-screenshot` |
 | [`cloudflare-config-drift.webp`](cloudflare-config-drift.webp) | #480 | `pnpm run cf:config:drift:report` |
 | [`anomaly-monitor-fixture.webp`](anomaly-monitor-fixture.webp) | #481 | `pnpm run verify:anomaly-monitor-screenshot` |
 | [`r2-public-delivery-gate.webp`](r2-public-delivery-gate.webp) | #634 | `pnpm run r2:public-delivery:report` — see [`## r2-public-delivery-gate.webp`](#r2-public-delivery-gatewebp-issue-634) |
@@ -47,7 +47,7 @@ Admin と外部 API の 401 / 403 / 429 / 5xx 発生率がしきい値を超え�
   ともに走査し、1 件でも検出すると非ゼロ終了する（拒否は行番号のみ）。
 - fixture は status と件数だけで、リクエストも credential も発行しない。
 - 画像だけでは proof にならない。しきい値の根拠・正常時の観測・
-  異常時の修復手順は [`docs/security/request-anomaly-monitor.md`](../../security/request-anomaly-monitor.md)。
+  異常時の修復手順は [`docs/security/data/request-anomaly-monitor.md`](../../security/request-anomaly-monitor.md)。
 
 Regenerate:
 
@@ -58,15 +58,15 @@ pnpm run verify:anomaly-monitor-screenshot # -> この画像（WebP）
 
 ## `disclosure-runbook.webp` (Issue #478)
 脆弱性報告 → priority 判定 → 修正 → release gate → 公開判断の **模擬フロー**。
-`quality/security-disclosure.json`（ledger）と
-`docs/runbook/security-disclosure.md`（runbook）を同じ純関数が評価し、
+`quality/security/disclosure.json`（ledger）と
+`docs/runbook/review/security-disclosure.md`（runbook）を同じ純関数が評価し、
 `quality/fixtures/security-disclosure/` の合成 fixture 5 本を通した結果
 （`COMPLETE` / `INCOMPLETE` / `LEAK_REFUSED`）を 1 枚に写したものである。
 画像に写っているのは fixture によるシミュレーションであり、実在の報告・
 実在の攻撃者・本番の実測ではない。credential-shaped な値は fixture に
 保存せず（レシピだけ保存する）、出力は reason code までで止まる。
 判定の権威は exit code と
-`node --test scripts/check-security-disclosure.test.mjs` であり、画像は証拠で
+`node --test scripts/check-security/disclosure.test.mjs` であり、画像は証拠で
 あって判定の代用ではない。
 ```bash
 pnpm run security:disclosure:check             # 判定（exit 0 / 1 / 2）
@@ -76,13 +76,13 @@ pnpm run verify:security-disclosure-screenshot # WebP at the path above
 Issue は `disclosure-runbook.png` と書いているが、同ディレクトリの他 artefact
 と同じく WebP で納める（Playwright は WebP を書けないため、メモリ上の capture
 を `sharp` で再エンコードし、途中 PNG は作らない）。手順・異常時の code 一覧・
-scope の外は [`docs/runbook/security-disclosure.md`](../../runbook/security-disclosure.md) に正本がある。
+scope の外は [`docs/runbook/review/security-disclosure.md`](../../runbook/security-disclosure.md) に正本がある。
 
 ## `r2-restore-proof.webp` (Issue #462)
 公開画像が `MEDIA` から 1 件消えたときの復旧手順を、**credential 不要・本番非接触**
 の fixture proof で実行した結果。`quality/fixtures/r2-media-restore/` の 7 記録ケース
 （復旧成功 / 冪等 / private namespace 拒否 / source 不在 / manifest 不一致 /
-write 欠損 / 判別不能）を `src/cloudflare/media-restore.ts` に通し、
+write 欠損 / 判別不能）を `src/cloudflare/media/restore.ts` に通し、
 宣言どおりに振る舞ったかを判定する。実行先は process 内の Map で、
 Cloudflare への read / write コードパスは存在しない。
 判定を左右するのは「成功したか」だけでなく **「write しなかったか」** である。
@@ -91,16 +91,16 @@ manifest 不一致）は、書いた瞬間に逸脱として落ちる。
 status-only 契約どおり、画像には object key・key 断片・namespace・
 source path・credential を写していない（生成側が実行前に同じ leak guard を通し、
 1 件でも検出すると非ゼロ終了する）。手順と失敗時挙動は
-[`docs/runbook/r2-media-restore.md`](../../runbook/r2-media-restore.md)、
+[`docs/runbook/data/r2-media-restore.md`](../../runbook/r2-media-restore.md)、
 実 R2 binding での検証は
-`pnpm exec vitest run test/integration/r2-media-restore.test.ts`。
+`pnpm exec vitest run test/contract/r2/restore.test.ts`。
 Regenerate:
 ```bash
 pnpm run r2:restore:proof          # fixture proof（status-only）
 pnpm run r2:restore:proof:report   # -> .tmp/r2-restore-proof.html（この画像の生成元）
 ```
 
-## `d1-backup-restore.webp` (Issue #461)
+## `d1-archive-restore.webp` (Issue #461)
 
 使い捨ての local workerd D1 binding (`env.DB`) に合成行を seed し、
 export → drop → import → read-back を実行した結果。2 テーブル / 6 行 /
@@ -120,10 +120,10 @@ bucket/key 一覧を写していない。
 
 ```bash
 pnpm run d1:backup:proof                    # local D1 に対する 7 ケース
-pnpm run verify:d1-backup-restore-screenshot # -> この画像（WebP）
+pnpm run verify:d1-archive-restore-screenshot # -> この画像（WebP）
 ```
 手順と失敗時の code 一覧、実テスト DB での operator 手順は
-[`docs/runbook/d1-backup-restore.md`](../../runbook/d1-backup-restore.md)
+[`docs/runbook/d1-archive-restore.md`](../../runbook/d1-archive-restore.md)
 に正本がある。
 
 ## `asvs-coverage-matrix.webp` (Issue #507)
@@ -142,7 +142,7 @@ test / doc / gate が repository に無ければ `not run` ではなく `fail` �
 同じ評価関数で走らせ、不正な主張が fail に落ちることを見せる。probe と実行手順は
 [`asvs-coverage-probes.webp`](asvs-coverage-probes.webp)（同じコマンドが生成）に分けた。
 画像は証拠であってテストの代用ではない。判定は `pnpm run asvs:check` の終了コードと
-`node --test scripts/check-asvs-coverage.test.mjs` が担保する。
+`node --test scripts/check-asvs/coverage.test.mjs` が担保する。
 
 Regenerate:
 
@@ -172,8 +172,8 @@ observation / repair table for each way the gate can fail.
 
 The rows are the shipped code's own verdicts: the diagram geometry, the
 threat statuses and the five probe verdicts are all produced by
-`scripts/check-threat-model.mjs`, the same module
-`node --test scripts/check-threat-model.test.mjs` asserts on. Every
+`scripts/check-threat/model.mjs`, the same module
+`node --test scripts/check-threat/model.test.mjs` asserts on. Every
 claim is resolved against the working tree — an asset names a path that
 exists or the name of a runtime secret the Worker really binds, a
 mitigation names a file that exists — so a
@@ -181,7 +181,7 @@ picture of an attack surface the repository does not contain cannot be
 produced. The run refuses to render at all while the ledger has an error,
 so the page can never show a green verdict over a failing tree.
 
-The committed manifest `quality/threat-model.json` stays the complete
+The committed manifest `quality/security/threat-model.json` stays the complete
 record: the page is the review view of it, not a copy. The per-threat
 scenarios of the eight roster capabilities live in the manifest, and the
 roster carries their STRIDE category, asset and verdict.
@@ -222,7 +222,7 @@ The lower half is the false-green probe: the same pure evaluator runs on
 `missing-required-check.json`, the same world with one required
 inspection removed from the chain. The second verdict is FAIL, which is
 the Issue's first acceptance condition. The image is evidence, not the
-test — `node --test scripts/check-release-gate-coverage.test.mjs` asserts
+test — `node --test scripts/check-release/gate-coverage.test.mjs` asserts
 the verdicts and reads the same fixtures.
 
 Regenerate:
@@ -240,13 +240,13 @@ capture with `sharp` (width ≤ 1600 px, quality 74) and never writes an
 intermediate PNG. Reading guide:
 [`docs/verification/security/release-gate-coverage.md`](release-gate-coverage.md).
 
-## `integration-scope-review.webp` (Issue #464)
+## `integrations-scope-review.webp` (Issue #464)
 
 OAuth / 外部連携 token の最小権限レビュー（Issue #464）。3 段構成:
 
-1. **候補表** — `quality/integration-scope.json` の宣言（required /
+1. **候補表** — `quality/integrations-scope.json` の宣言（required /
    optional / never accepted、保管期限、revoke 期限）。roster の SoT は
-   `docs/domain/integrations.md` で、gate は両者の drift を落とす。
+   `docs/domain/surface/integrations.md` で、gate は両者の drift を落とす。
 2. **測定表** — ledger の `reviewed_connections` を
    `src/http/integrations/scope-review.ts` の `reviewConnection()` に
    通した結果。`approved` だけでなく `unapproved_scope` と
@@ -254,7 +254,7 @@ OAuth / 外部連携 token の最小権限レビュー（Issue #464）。3 段�
    `review: "deferred"` の候補（Stripe）は `unknown_integration` として
    並ぶ——scope review が存在しないことを「主張」ではなく測定結果として
    見せるため。宣言と測定が食い違えば gate が fail する。
-3. **false-green probe** — `quality/fixtures/integration-scope/` の 6 件。
+3. **false-green probe** — `quality/fixtures/integrations-scope/` の 6 件。
    ledger への patch 形式なので repository から乖離しない。
 
 scope **名**と frozen な時刻だけを描画し、token 値・アカウント email・
@@ -262,22 +262,22 @@ bucket / key 一覧は一切読まない・描かない・保存しない。`/in
 handler 未 mount（完全 consent 済み grant でも 404）で、この report は
 adapter を記録したものであり、公開済み接続を記録したものではない。
 契約の本文は
-[`docs/security/integration-token-scope.md`](../../security/integration-token-scope.md)。
+[`docs/security/api/token-scope.md`](../../security/integrations-token-scope.md)。
 判定は `pnpm run integration:scope:check`、画像は
-`pnpm run verify:integration-scope-screenshot` が生成する。
+`pnpm run verify:integrations-scope-screenshot` が生成する。
 
 ## `webhook-signature-fixture.webp`
 
 The inbound-webhook verification contract table (Issue #463): every
 local fixture — signature, freshness window, replay claim — with its
 declared and observed verdict. The rows are produced by
-`scripts/webhook-signature-fixture-report.mjs` running the **same**
+`scripts/webhook-signature/fixture-report.mjs` running the **same**
 `src/http/webhooks/fixtures.ts` builder the Vitest contract test
 asserts on, so the picture cannot disagree with the suite; the script
 exits non-zero if any fixture deviates. No key material is rendered.
 `/webhooks/*` still has no mounted handler — the report documents an
 adapter, not a published entry point. Reading guide:
-[`docs/security/webhook-signature-verification.md`](../../security/webhook-signature-verification.md).
+[`docs/security/api/webhook-signature-verification.md`](../../security/webhook-signature-verification.md).
 
 ## `error-redaction-page.webp` (Issue #457)
 
@@ -293,10 +293,10 @@ Regenerate:
 
 ```bash
 pnpm run capture:error-redaction-report
-# or: node scripts/capture-error-redaction-report.mjs
+# or: node scripts/capture-error/redaction-report.mjs
 ```
 
-The command runs `test/integration/error-redaction.test.ts` in the
+The command runs `test/contract/errors/redaction.test.ts` in the
 local workerd pool, reads the responses that suite captured, renders
 them as a static report in `.tmp/`, and screenshots it with the
 Playwright chromium already installed for the E2E suite.
@@ -339,7 +339,7 @@ Static Assets answer before the Worker runs.
 The Issue names `frame-ancestors-test.png`; the artefact ships as WebP
 in the same directory, because the capture is a dense text table where
 PNG costs several times the bytes for no visual gain.
-`scripts/make-frame-ancestors-report.mjs` runs the workerd suite with
+`scripts/reports/platform/frame-ancestors.mjs` runs the workerd suite with
 Vitest's JSON reporter, runs the static gate over `public/_headers` and
 over four deliberately broken fixtures, renders both into one report,
 and encodes it as WebP in memory (Playwright cannot emit WebP, so the
@@ -352,7 +352,7 @@ reproducible: a Tool artefact rule switched to `'none'`, one opened to
 left with no rule at all (the Tool-only rule set evaluated against the
 real `public/` scan — what the review found before the `/share/*` rule
 was added). Each is rejected by
-`scripts/check-frame-ancestors-policy.mjs`, so the table shows what
+`scripts/check-frame/ancestors-policy.mjs`, so the table shows what
 "denied" means without reading the source. Nothing secret is in the
 picture: the suite runs against the local workerd pool's dummy bindings
 and the gate reads two static files and the `public/` tree.
@@ -369,13 +369,13 @@ block).
 
 The Issue names `csp-report.png`; the artefact ships as WebP in the same
 directory, following the repository screenshot rule (width ≤ 1600,
-quality 80). `scripts/make-csp-report-only-report.mjs` runs the
+quality 80). `scripts/reports/platform/make-csp.mjs` runs the
 integration suite with Vitest's console output enabled, reads its
 `CSP_REPORT_ONLY_MEASUREMENT` marker, starts a loopback-only HTTP server,
 probes it with the Playwright Chromium already installed for the E2E
 suite, and re-encodes the screenshot in memory with `sharp`. No
 production request, credential, or D1/R2 mutation is involved. The
-matching browser contract is `e2e/csp-report-only.spec.ts`.
+matching browser contract is `browser/security/csp-report.spec.ts`.
 
 Regenerate with:
 
@@ -395,7 +395,7 @@ above (screenshot = WebP at quality 80, width ≤ 1600; the intermediate
 PNG stays in `.tmp/` and is never committed). Accepting that substitution
 — or amending the Issue requirement — is an open owner decision recorded
 in the PR body. The report HTML is the capture source; it is generated
-into `.tmp/` by `node scripts/log-redaction-report.mjs`, which exits
+into `.tmp/` by `node scripts/log/redaction-report.mjs`, which exits
 non-zero without writing a page when a canary survives or a sample is
 unguarded.
 
@@ -405,9 +405,9 @@ The outbound URL policy and fetch adapter (Issue #453) exercised over a
 matrix of 38 destinations — 3 fetched, 35 refused.
 
 1. **Rows are the shipped code's own verdicts.**
-   `scripts/capture-ssrf-url-adapter-report.mjs` imports
-   `fetchExternalUrl` (`src/http/outbound-fetch.ts`) and
-   `classifyOutboundUrl` (`src/http/outbound.ts`) and records what they
+   `scripts/capture-ssrf-url/adapter-report.mjs` imports
+   `fetchExternalUrl` (`src/http/outbound/client/fetch.ts`) and
+   `classifyOutboundUrl` (`src/http/outbound/client.ts`) and records what they
    return for each input. The "結果 / code" column is the adapter's
    `result.code`, and "理由" is its `result.reason`.
 2. **Every row declares the outcome it is evidence for.** Each case in
@@ -432,7 +432,7 @@ Regenerate with:
 
 ```bash
 pnpm run verify:frame-ancestors-screenshot
-node scripts/capture-ssrf-url-adapter-report.mjs
+node scripts/capture-ssrf-url/adapter-report.mjs
 ```
 
 The frame-ancestors policy table, the enforcement halves, and the
@@ -447,10 +447,10 @@ credential, or if the rendered page overflows horizontally (a clipped
 column would make the image misleading).
 
 The same rules are asserted against the Worker runtime in
-`src/http/outbound.test.ts` and `src/http/outbound-fetch.test.ts`; this
+`src/http/outbound/client/client.test.ts` and `src/http/outbound/client/fetch.test.ts`; this
 report exists so the matrix can be *read*, not only trusted. The
 interpretation of each row is in
-[`docs/security/outbound-fetch.md`](../../security/outbound-fetch.md).
+[`docs/security/api/outbound-fetch.md`](../../security/outbound-fetch.md).
 
 ## `hsts-response.webp`
 
@@ -458,7 +458,7 @@ The HSTS delivery policy (Issue #446) as the runtime actually applies it:
 the workerd test pool result plus the static gate verdict.
 
 The Issue names `hsts-response.png`; the artefact ships as WebP in the
-same directory. `scripts/make-hsts-verification-report.mjs` runs the
+same directory. `scripts/reports/platform/make-hsts.mjs` runs the
 suite with Vitest's JSON reporter, renders a static HTML report, and
 captures it in Chromium. Playwright cannot encode WebP, so the capture
 stays in a Buffer and `sharp` writes WebP at quality 80; no intermediate
@@ -496,12 +496,12 @@ The open-redirect guard (Issue #454) exercised over a matrix of
 The Issue names `redirect-validation.png`; the artefact ships as WebP
 in the same directory. The capture is a dense text table, so PNG cost
 ~390 KB for no visual gain while WebP at `quality: 80` is ~155 KB.
-`scripts/redirect-validation-report.mjs` captures a temporary PNG into
+`scripts/reports/content/redirect-validation.mjs` captures a temporary PNG into
 `.tmp/`, converts it with `sharp` (width ≤ 1600, quality ladder
 80 → 72 → 64 → 56 until the result is under 300 KB), deletes the
 temporary file, and refuses to write anything that is not WebP.
 
-1. **Rows are real responses.** `scripts/redirect-validation-report.mjs`
+1. **Rows are real responses.** `scripts/reports/content/redirect-validation.mjs`
    sends a real `Request` per row through the shipped
    `redirectTargetGuard` middleware (`src/http/security/redirect-guard.ts`)
    mounted on `/api/v1/auth/*`, and records the status and body it gets
@@ -545,7 +545,7 @@ unchanged.
 ### What is in the image
 
 1. **Worker responses** — measured by
-   `test/integration/security-headers.test.ts` running the real Worker in
+   `test/contract/edge/security-headers.test.ts` running the real Worker in
    the local workerd pool (`SELF.fetch`), over the host page, a 404, the
    external boundary (success + `notFound`), the admin redirect, the admin
    login, and the three Tool shell routes.
@@ -553,7 +553,7 @@ unchanged.
    preview` Worker (a `curl -D -` dump captured into
    `.tmp/security-headers/static-headers.json`), or, when that capture
    is not supplied, resolved from the shipped `public/_headers` rules by
-   `scripts/check-security-headers.mjs` — the same parser the CI gate
+   `scripts/check-security/headers.mjs` — the same parser the CI gate
    uses. The report labels which of the two it used.
 3. **Browser enforcement** — Chromium with a fake capture device asking
    `getUserMedia()` for the microphone on: a host-baseline document, the
@@ -563,14 +563,14 @@ unchanged.
 
 Nothing secret is involved: the probe server binds `127.0.0.1`, the
 policy values are public constants in
-`src/http/security-headers.json`, and the capture device is Chromium's
+`src/http/policy/security-headers.json`, and the capture device is Chromium's
 fake one.
 
 ### Regenerating
 
 ```bash
-node scripts/security-header-report.mjs            # Worker + rules + browser
-node scripts/security-header-report.mjs \
+node scripts/reports/platform/security-header.mjs            # Worker + rules + browser
+node scripts/reports/platform/security-header.mjs \
   --static-measurements=.tmp/security-headers/static-headers.json
 ```
 
@@ -611,7 +611,7 @@ in the picture.
     the refused target kept in `data-blocked-href`. The marker is a
     `<span>`, not an anchor: there is nothing to click. The reason is
     one of the five values in `BLOCKED_HREF_REASONS`
-    (`src/portfolio/markdown.lexer.ts`) — this corpus produces
+    (`src/portfolio/markdown/lexer.ts`) — this corpus produces
     `scheme-not-allowed` (which covers `data:` and `vbscript:` too),
     `encoded-scheme` (character reference, e.g. `javascript&#58;…`) and
     `control-character` (TAB inside the scheme).
@@ -629,7 +629,7 @@ artefact cannot be regenerated from the tree alone. To rebuild it:
 1. Seed the local D1 with the fixture row from the shared corpus:
    `markdownXssFixtureRowValues()` in
    `test/fixtures/markdown-xss-fixtures.ts` (write it into the local
-   `.tmp/d1state` binding with `scripts/_d1.mjs`; never into a remote
+   `.tmp/d1state` binding with `scripts/d1/driver.mjs`; never into a remote
    binding).
 2. Start the local Worker (`pnpm run dev`, or `pnpm preview` after
    `pnpm run build` when a built client is required).
@@ -641,9 +641,9 @@ artefact cannot be regenerated from the tree alone. To rebuild it:
    `docs/verification/security/markdown-xss-fixture.webp`.
 
 The automated equivalent of steps 1–3 runs on every push and does not
-need the generator: `test/integration/markdown-xss-ssr.test.ts`
+need the generator: `test/contract/media/markdown-xss.test.ts`
 asserts the same properties over the served `<article>` region through
-`SELF.fetch`, and `e2e/portfolio-markdown-xss.spec.ts` (part of
+`SELF.fetch`, and `browser/portfolio/markdown-xss.spec.ts` (part of
 `pnpm run e2e`) asserts them in a real browser.
 
 ### Format note
@@ -657,7 +657,7 @@ written to `.tmp/` and is not committed.
 
 The Tool artefact license / dependency / outbound inventory gate's own
 HTML report, rendered in a browser, for the synthetic host repository
-`scripts/make-tool-artifact-fixture.mjs` builds: one Tool whose license
+`scripts/reports/tooling/artifact-fixture.mjs` builds: one Tool whose license
 file contradicts the manifest, one with no license file at all, one whose
 lockfile drifted since it was reviewed, and one whose collected artefact
 references a host outside the reviewed set — next to the healthy entry
@@ -684,7 +684,7 @@ picture than the repository has.
 
 Every number on the page comes from RUNNING the same pure seam the CLI
 uses, and the `expect` block each case declares is what
-`node --test scripts/check-secret-rotation-status.test.mjs` asserts — so
+`node --test scripts/check-secret/rotation-status.test.mjs` asserts — so
 the page cannot drift from the assertions behind it. No secret value is on
 the page: the fixtures hold names only, and the report is run through the
 same leak guard the CLI applies to its own output before a byte is
@@ -693,7 +693,7 @@ written.
 The image is evidence, not the verdict. The verdict is
 `pnpm run secrets:status:check` and the test suite; the observation and
 remediation procedure is
-[`docs/runbook/secret-rotation-status.md`](../../runbook/secret-rotation-status.md).
+[`docs/runbook/secrets/rotation-status.md`](../../runbook/secret-rotation-status.md).
 
 Regenerate:
 
@@ -755,10 +755,10 @@ Regenerate:
 ```bash
 pnpm run check:operator-mfa                              # verdict (exit 0 / 1 / 2)
 pnpm run verify:operator-mfa-checklist-screenshot       # HTML + WebP at the path above
-node --test scripts/check-operator-mfa.test.mjs         # the assertions behind both
+node --test scripts/check-operator/mfa.test.mjs         # the assertions behind both
 ```
 
-Procedure: [`docs/runbook/operator-mfa-verification.md`](../../runbook/operator-mfa-verification.md).
+Procedure: [`docs/runbook/secrets/mfa-verification.md`](../../runbook/operator-mfa-verification.md).
 Issue asked for `operator-mfa-checklist.png`; like every artefact in this
 directory it is committed as WebP (Playwright writes the capture to memory and
 `sharp` re-encodes it, so no PNG intermediate is written).
@@ -773,7 +773,7 @@ directory it is committed as WebP (Playwright writes the capture to memory and
 
 ```bash
 pnpm exec vitest run src/http/media/router.test.ts
-pnpm exec vitest run test/integration/media-delivery.test.ts
+pnpm exec vitest run test/contract/media/delivery.test.ts
 pnpm run r2:public-delivery:report   # -> docs/verification/security/r2-public-delivery-gate.webp
 ```
 
@@ -785,6 +785,6 @@ private namespace、未宣言 namespace、行の無い reaction object、`text/h
 
 custom domain の edge 配信は本リポジトリのコードを通らないため対象外で、
 残課題として
-[`docs/security/r2-media-visibility.md`](../../security/r2-media-visibility.md#what-the-code-does-not-do)
+[`docs/security/data/r2-media-visibility.md`](../../security/r2-media-visibility.md#what-the-code-does-not-do)
 に記載している。詳細とロールバックは
 [`r2-public-delivery-gate.md`](r2-public-delivery-gate.md)。

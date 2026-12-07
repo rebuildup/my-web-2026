@@ -12,13 +12,13 @@
  * own owner.
  *
  * Issue #433: the grammar is also published as a `SlugGrammar`
- * descriptor so the Unicode policy in `src/i18n/slug-identity.ts` can
+ * descriptor so the Unicode policy in `src/i18n/text/slug-identity.ts` can
  * classify a candidate without any caller re-deriving the pattern. The
  * descriptor stays HERE — this file owns the grammar; `i18n` only owns
  * the rule for applying it.
  */
 
-import type { SlugGrammar } from '../i18n/slug-identity.ts';
+import type { SlugGrammar } from '../i18n/text/slug-identity.ts';
 
 export const EMOJI_SLUG_REGEX = /^[a-z][a-z0-9_]*$/;
 
@@ -36,7 +36,7 @@ export const MAX_EMOJI_SLUG_LEN = 16;
 
 /**
  * The reactions slug grammar as one value, for the Unicode policy
- * (`src/i18n/slug-identity.ts`) and for anything else that needs the
+ * (`src/i18n/text/slug-identity.ts`) and for anything else that needs the
  * contract as data rather than as two constants it has to remember to
  * pass together.
  */

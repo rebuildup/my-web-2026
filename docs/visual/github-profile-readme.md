@@ -81,7 +81,7 @@ Website · Booth · X dev · X design          ← 最小リンク行
 
 ## 4. 作品選定
 
-`src/http/github-profile/works.json` が正本。選定基準:
+`src/http/github-profile/works/manifest/catalog.json` が正本。選定基準:
 
 - 公開 portfolio（published + public）に実在し、isCover の
   ラスタメディアを持つこと
@@ -102,12 +102,12 @@ deprecated のため選定を共有しない。
 
 ## 6. 残課題・運用
 
-- 作品の増減は `works.json` + `build-github-profile-works.mjs`
+- 作品の増減は `works.json` + `scripts/build-github/profile-works.mjs`
   の再生成 + README の表更新で行う（runbook 参照）。
 - 掲載作品と portfolio 公開状態の整合は `works.test.ts` が
   fail-closed で検証する。
 - Camo のキャッシュ特性・実画面検証はリリース後に
-  `docs/runbook/github-profile-card.md` の手順で実測する。
+  `docs/runbook/sync/github-profile-card.md` の手順で実測する。
 
 ## 7. v2 再設計（Issue #1204 / #1205 / rebuildup/rebuildup#8）
 
@@ -209,7 +209,7 @@ v3.2 シーンコラージュも未受入。**表現手段（コラージュ・�
 
 v3.3 の設計意図を実装に落とした。`showcase.json` を schema v3
 （`acts`/`slots`/`transition`/`fade`/`breathing`/`drift`）へ更新し、
-`build-github-profile-showcase.mjs` を単一パスの合成へ書き換えた。
+`scripts/build-github/profile-showcase.mjs` を単一パスの合成へ書き換えた。
 
 - **構図**: メイン 520×293 中央 + サブ 190×107 を3枠（次主役
   プレビュー・直前主役・コンテキスト脇役）+ 装飾レイヤー
@@ -299,7 +299,7 @@ v3.3 の設計意図を実装に落とした。`showcase.json` を schema v3
   出し分けは query param が personal-fixed で無視されるため
   現状不可。暗色テーマ統一は別 Issue 候補。
 - **current カードの weight ラベル**: weight level は
-  `home/current/roster.ts` の手書き facts が公開された時のみ
+  `home/now/roster.ts` の手書き facts が公開された時のみ
   表示される（現行 roster は未公開）。メトリクスは実測値で
   代替表示しており、嘘をつかない設計を優先した。
 - **フィード行の同一 PR 複数イベント**: `ref.state`
@@ -657,7 +657,7 @@ desktop/mobile の全組合せで M1–M7 MET、ブロッカー 0。
 
 ### 実装結果（2026-11-25）
 
-- `src/http/github-profile/bands.ts` を新設。承認済み
+- `src/http/github-profile/data/bands.ts` を新設。承認済み
   `proto-gen6-approved.mjs` のレイアウト・座標・エンコーディングを
   実データへ移植: `composeProfileCardModel` + `NowStats`
   （streak/top-langs/stats）+ `PROJECT_ROSTER` +
@@ -743,7 +743,7 @@ agy 独立デザインレビュー（design-review-v9〜v13、証跡
 - **アイコンの文字代用・自作パス禁止**: 自作炎・`r` イニシャル・
   `ROSTER_GLYPH` を全廃。全アイコンは `public/github-profile/skills/`
   の Simple Icons / skill-icons 系 SVG（正規化 256 viewBox）を
-  `scripts/build-github-profile-stack-icons.mjs` でキュレート・
+  `scripts/build-github-profile/stack-icons.mjs` でキュレート・
   インライン化（`stack-icons.ts`、31 アイコン）。炎は Lucide `flame`。
 - **Discord ステータスの模式的再現**: 「Discord」文字+色丸を廃止し、
   アバター右下のリング付きステータスドット（Discord UI 準拠:
@@ -804,7 +804,7 @@ PR #1233 マージ後のユーザー却下を受け、局所座標調整を打�
 
 ### 設計契約モジュール `design.ts`
 
-`src/http/github-profile/design.ts` が契約の実装:
+`src/http/github-profile/render/design.ts` が契約の実装:
 
 - `canvasSpec(mobile)` — デスクトップ 800px/外周 24/12 カラム/
   ガター 16、モバイル 400px/外周 16/6 カラム/ガター 12、
@@ -993,7 +993,7 @@ v0.14.0 公開版へのユーザーレビューを受け、§21/§22 の一部�
 
 - 画像リクエスト起点の同期実行をやめ、**非同期同期 → 永続
   スナップショット（D1）→ 画像生成 → 配信**を分離する。既存の
-  D1 ingest（`/api/v1/activity/github`）・`sync-github-activity.mjs`
+  D1 ingest（`/api/v1/activity/github`）・`scripts/sync/github-activity.mjs`
   ・Infisical・Cache API を優先活用し、新規課金インフラは導入
   しない。
 - データ源単位の鮮度管理・Last Known Good・障害分離（片方の stale
@@ -1011,7 +1011,7 @@ v0.14.0 公開版へのユーザーレビューを受け、§21/§22 の一部�
 現行は**個人所有リポジトリ中心**の集計。監査対象:
 `src/vendor/github-readme-stats-fast/{cards,fetchers}/{stats,
 top-languages,streak-fetcher}.ts`、`calculateRank.ts`、
-`scripts/sync-github-activity.mjs` と関連 API/データ契約。
+`scripts/sync/github-activity.mjs` と関連 API/データ契約。
 
 - 所属 Organization・参加プロジェクト・外部コントリビュート先を
   **動的発見**（org 名固定列挙に頼らない）し、少なくとも公開
@@ -1121,7 +1121,7 @@ before/after の Desktop/Mobile × Light/Dark 実画像と viewBox
 
 - `renderStackSvg` は committed `stack-icons.ts` のみに依存する
   純粋関数なので、4 variant（dark/light × desktop/mobile）を
-  `scripts/build-github-profile-stack-svg.mjs` で生成し
+  `scripts/build-github-profile/stack-svg.mjs` で生成し
   `public/github-profile/stack/` にコミットする（stack-icons.ts
   ・works/*.webp と同じ generated-and-committed 運用）。
 - `/api/v1/github-profile/stack` は非 grid リクエストを
@@ -1601,7 +1601,7 @@ v24-proposals/`）で A ATELIER / B KIKU / C LEDGER GRID を実データ
 ### 29.6 ラウンド2結果: proposal H の採用と実装（2026-11-30）
 
 ラウンド1の A/B/C に対し、縦占有を増やさず計器的造形とタイポ階層を
-両立する **proposal H**（`docs/verification/github-profile/v24-proposals/h/`）を採用し、実 renderer（`src/http/github-profile/bands.ts` ほか）へ実装した（PR #1401、release-0-20-0）。
+両立する **proposal H**（`docs/verification/github-profile/v24-proposals/h/`）を採用し、実 renderer（`src/http/github-profile/data/bands.ts` ほか）へ実装した（PR #1401、release-0-20-0）。
 
 #### 構図の要点
 
@@ -1657,7 +1657,7 @@ production D1 snapshot 実データ（2026-11-30 取得の
   に `<img>` 埋め込み実測の時系列コンタクトシート・
   capture-report（16/16 variant PASS: progressed=3..5,
   settleVsReplay=0, docReduce=0）を保存。再現 harness は
-  `scripts/capture-github-profile-motion.mjs` に永続化
+  `scripts/capture-github/profile-motion.mjs` に永続化
 - **データ契約**: `docs/domain/github-profile-data.md` の意味・
   鮮度契約を維持（honest-data、未計測の比例表現なし）
 
@@ -1912,7 +1912,7 @@ release 工程・運用反映）は維持するが、視覚設計としては
 v0.20.1 の視覚不合格（§29.9）を受け、P1–P8 を前提に構図案
 I/J/K を制作・独立レビューし、**案J "INDEX"** を確定方向と
 した（`v27-proposals/`、desktop APPROVE・mobile v3 APPROVE）。
-本節はその J を `src/http/github-profile/bands.ts` の 4 surface
+本節はその J を `src/http/github-profile/data/bands.ts` の 4 surface
 renderer へ実装した記録であり、**デザイン受入の宣言ではない**
 （§29.3 の区別を維持）。
 
@@ -2093,7 +2093,7 @@ J の不合格を受け、以後の全構図案は以下の**累積要件**を�
 - **方向確定: L GAUGE** — desktop 952px / mobile 1168px、C1 予算内。
   M/N は desktop のみで mobile 未検証 + 固有の比例/可読性課題
 
-### 実装（`src/http/github-profile/bands.ts`）
+### 実装（`src/http/github-profile/data/bands.ts`）
 
 - vitals: CURRENT STREAK（flame glyph + hero numeral + 365-day
   meter、fill = streak/365 厳密）と CONTRIBUTIONS（hero + last-year
@@ -2389,7 +2389,7 @@ SVG 本文・ピクセル計測・158 テストで確認されている。
 - **ユニットテスト**: `pnpm vitest run src/http/github-profile/` 158/158 pass（`ui-monospace` 不在・`tabular-nums`・アイコン・Rank・owned/participated stars・未観測状態を固定）。
 - **寸法非退行（2026-11-30 実データ）**: desktop **944px** ≤ 952px（136+196+156+456）、mobile **1,168px** ≤ 1,172px（156+324+232+456）。
 - **配信サイズ・性能**: desktop 61,159 B（+2.6%）・mobile 57,546 B（+3.3%）。事前生成・R2 静的配信・LKG・同期・監視・Camo 経路・Stack マーキー・Selected Work は無変更。
-- **幾何・モーション監査**: settled 実データ 16 SVG + エッジ状態 8 SVG + 途中フレーム 16×7 時点ですべて **0 issues**。`scripts/capture-github-profile-motion.mjs --check` 16/16 PASS。
+- **幾何・モーション監査**: settled 実データ 16 SVG + エッジ状態 8 SVG + 途中フレーム 16×7 時点ですべて **0 issues**。`scripts/capture-github/profile-motion.mjs --check` 16/16 PASS。
 - **独立 2 パス視覚レビュー**: Round 1 `REVISE`（mobile 行間/PR 右揃え、`bar = commits` 境界、Streak→Contributions 余白等の 6 defect + 2 提案）を全件修正後、Round 2 で全 4 バリアント **`APPROVE`**（特定外部レビューモデルの quota に依存しない独立検証）。
 - **Proof パッケージ**: `docs/verification/github-profile/v31-unified-gauge/`（`stacks-before/`, `stacks-after/`, `after/readme-*.png`, `after/motion-*-sheet.png`, `after/capture-report.json`, `motion/*-sheet.png`, `motion/motion-report.json`, `README.md`）。
 
@@ -2443,8 +2443,8 @@ Proof:
 ### Rank 算出回帰（A → B）の独立原因解明と是正
 
 - **原因**: Issue #933（`c5a7bef5`）で `src/vendor/github-readme-stats-fast/calculateRank.ts` を移植した際、上流 `Pranesh-2005/github-readme-stats-fast@8e2c76e5` の `src/calculateRank.js`（`anuraghazra/github-readme-stats` と byte-for-byte 同一）とは異なる独自係数・重み（`mu=5.5, sigma=1.5, lambda=0.05`, 重み合計 40）が誤記され、#1245/#1262 がその誤記版を現行として採用していた。
-- **是正**: `src/vendor/github-readme-stats-fast/calculateRank.ts` を上流 `8e2c76e5` と厳密一致する式へ復元し、`src/http/github-profile/stats-source.ts` / `src/http/github-readme-stats/stats-card-source.ts` で保存済み `rank.inputs` から正規評価するよう統一。`docs/domain/github-profile-data.md` §3.1 も同期更新した。
-- **同一入力比較（2026-12-02 本番実データ）**: 誤記版 `B+ (39.8%)` → 上流一致復元後 **`A+ (10.0%)`**（`src/vendor/github-readme-stats-fast/__tests__/calculateRank.test.ts` 6 tests + `scripts/sync-github-stats.test.mjs` 11 tests で固定）。
+- **是正**: `src/vendor/github-readme-stats-fast/calculateRank.ts` を上流 `8e2c76e5` と厳密一致する式へ復元し、`src/http/github-profile/works/manifest/catalog/stats-source.ts` / `src/http/github-readme-stats/stats-card-source.ts` で保存済み `rank.inputs` から正規評価するよう統一。`docs/domain/github-profile-data.md` §3.1 も同期更新した。
+- **同一入力比較（2026-12-02 本番実データ）**: 誤記版 `B+ (39.8%)` → 上流一致復元後 **`A+ (10.0%)`**（`src/vendor/github-readme-stats-fast/__tests__/calculateRank.test.ts` 6 tests + `scripts/sync-github/stats.test.mjs` 11 tests で固定）。
 
 ### §29.17 C3・C8/C9・共通プリミティブの実装
 
@@ -2459,7 +2459,7 @@ Proof:
 
 ### 検証・Proof・独立視覚レビュー
 
-- **テスト・ゲート**: `pnpm vitest run src/vendor/github-readme-stats-fast/ src/http/github-profile/ src/http/github-readme-stats/`（14 files / 180 tests PASS）、`node --test scripts/sync-github-stats.test.mjs`（11/11 PASS）、`node scripts/capture-github-profile-motion.mjs --check`（16/16 PASS）、`node scripts/audit-github-profile-motion-frames.mjs`（16×7 時点 `TOTAL issues=0`）、`typecheck` / `architecture:check` / `docs:contamination:check` / `lint:check` / `format:check` 全 PASS。
+- **テスト・ゲート**: `pnpm vitest run src/vendor/github-readme-stats-fast/ src/http/github-profile/ src/http/github-readme-stats/`（14 files / 180 tests PASS）、`node --test scripts/sync-github/stats.test.mjs`（11/11 PASS）、`node scripts/capture-github/profile-motion.mjs --check`（16/16 PASS）、`node scripts/audit/profile-frames.mjs`（16×7 時点 `TOTAL issues=0`）、`typecheck` / `architecture:check` / `docs:contamination:check` / `lint:check` / `format:check` 全 PASS。
 - **寸法・配信非退行（2026-12-02 実データ）**: desktop **944px** ≤ 952px（v31 比 +0px）、mobile **1,168px** ≤ 1,172px（v31 比 +0px）。全 52 SVG 静的 `getBBox` 衝突 0 件。実 `github.com/rebuildup` README 全体静止画 4 バリアントすべて `broken=0`・`inkMin ≥ 0.09`。
 - **独立 2 パス視覚レビュー**: **`APPROVE`**（P0: 0 / P1: 0 / P2: 3 非ブロッキング）。
 - **Proof パッケージ**: `docs/verification/github-profile/v32-profile-rank/`（`stacks-before/`, `stacks-after/`, `states/`, `after/`, `motion/`, `metrics-summary.json`, `README.md`）。
@@ -2485,14 +2485,14 @@ v32（#1433 / PR #1434）の単一プロフィール・拡大 Rank リング・�
 
 | 閲覧経路 | 実測挙動（Chromium / 実 `github.com/rebuildup`） | 契約上の位置づけ |
 | --- | --- | --- |
-| **Layer 1: SVG 単体・`<img>` 埋め込み** | 0ms〜約 1.4s で全 4 surface が階層順に出現（`capture-github-profile-motion.mjs --check` 16/16 PASS、途中フレーム幾何問題 0）。 | 30fps 以上の等速・無編集 MP4 で開始〜完了の連続品質を保証する。 |
+| **Layer 1: SVG 単体・`<img>` 埋め込み** | 0ms〜約 1.4s で全 4 surface が階層順に出現（`scripts/capture-github/profile-motion.mjs --check` 16/16 PASS、途中フレーム幾何問題 0）。 | 30fps 以上の等速・無編集 MP4 で開始〜完了の連続品質を保証する。 |
 | **Layer 2: 実 `github.com/rebuildup` 通常スクロール（cold / warm cache）** | GitHub GFM sanitizer が `loading="lazy"` を除去し全画像が eager load（warm ~0.1s / cold ~0.8–2.0s）。`Selected work` 配下の Profile 4 surface は初期ビューポート外（desktop `top=992–1499px`, mobile `1573–2093px`）にあり、Blink はオフスクリーン読込完了時点で一度きりの CSS `@keyframes`（≤1.8s）を開始するため、上部に 1–3 秒留まってから通常スクロールすると到達時には完成状態へ収束済み（`diffVsFinalPx = 0`）。一方、初回読込中の即スクロール（`diffVsFinalPx: 8486→5160→325→0`）や縦長ビューポートでは視認される。 | GitHub/Camo/SVG 制約（`<img>` 内 SVG は親スクロールを観測不可、`loading="lazy"` 不可）の下で、**無条件ループ化（`infinite`）や過剰遅延（読込直後の空白化）による回避は禁止**。完成状態（settled）を一次の閲覧体験とし、一度きりの出現演出は読込直後に視界内へ入った場合の progressive enhancement として維持する。実 README の cold/warm スクロール動画（30fps 以上 MP4）で実際の見え方を誠実に証跡化する。 |
 
 ### 3. 残存する意味論・正本間不整合の是正
 
 1. **Rank の `all-time` 表記と `reviews` 1 年窓の矛盾解消**: `rank.inputs.reviews` は 1 年窓（`reviewsY1`）であり `stars`/`followers` は現在累計であるため、データ正本 §1 原則 3（「`all-time` は `window=allTime` の指標にのみ使う」）に従い、`vitals` の Rank 補助表記を `all-time GitHub` から **`weighted standing`**（入力欠損時は `inputs unmeasured`）へ改める。
 2. **Mobile 補助統計の期間・集計範囲欠落の解消**: `identity` モバイル下段の補助統計を `repos` / `reviews` から desktop と同一の **`owned repos`** / **`followers`** / **`reviews (1y)`** へ統一し、集計範囲・窓を欠落させない。
-3. **Rank 算出と表示丸めの責務分離**: `src/vendor/github-readme-stats-fast/calculateRank.ts` および `scripts/sync-github-stats.mjs`（`calculateRankLegacy`）は上流 `src/calculateRank.js` と同じく**未丸めの厳密浮動小数 `percentile = rank * 100`** を返し、閾値判定・リング弧角は厳密値で評価する。小数第 1 位への丸め（`toFixed(1)`）は描画層（`bands.ts`）のみの責務とする。
+3. **Rank 算出と表示丸めの責務分離**: `src/vendor/github-readme-stats-fast/calculateRank.ts` および `scripts/sync/github-stats.mjs`（`calculateRankLegacy`）は上流 `src/calculateRank.js` と同じく**未丸めの厳密浮動小数 `percentile = rank * 100`** を返し、閾値判定・リング弧角は厳密値で評価する。小数第 1 位への丸め（`toFixed(1)`）は描画層（`bands.ts`）のみの責務とする。
 4. **データ正本（`docs/domain/github-profile-data.md`）の同期**: §3.1 に混合窓・未丸め責務を明記し、§7.1 に残存していた旧 #1349 Discord パネル／`samuido`／アバタードット禁止の記述を現行単一プロフィール＋右側統合構成へ更新する。
 
 ### Proof 要件（#1435）
@@ -2506,8 +2506,8 @@ v32（#1433 / PR #1434）の単一プロフィール・拡大 Rank リング・�
 
 ### 実装・検証サマリ（#1435、2026-12-02）
 
-- **実装**: `src/http/github-profile/bands.ts`（`presenceBadge` 廃止・右側 `discordHeader` 統合・非アクティブ `No live activity` 非冗長化・mobile 補助統計 `owned repos` / `reviews (1y)` 復旧・Rank `weighted standing` 化）、`src/vendor/github-readme-stats-fast/calculateRank.ts`・`scripts/sync-github-stats.mjs`（未丸め厳密 `rank * 100` 返却へ統一）。
-- **テスト・ゲート**: `vitest` 14 files / 180 tests PASS、`sync-github-stats.test.mjs` 11/11 PASS、`capture-github-profile-motion.mjs --check` 16/16 PASS、`audit-github-profile-motion-frames.mjs` 16×7 時点 `TOTAL issues=0`、静的 `getBBox` 全 52 SVG 衝突 `0`、寸法 Desktop **944px** ≤ 952px・Mobile **1,168px** ≤ 1,172px（v32 比 +0px）。
+- **実装**: `src/http/github-profile/data/bands.ts`（`presenceBadge` 廃止・右側 `discordHeader` 統合・非アクティブ `No live activity` 非冗長化・mobile 補助統計 `owned repos` / `reviews (1y)` 復旧・Rank `weighted standing` 化）、`src/vendor/github-readme-stats-fast/calculateRank.ts`・`scripts/sync/github-stats.mjs`（未丸め厳密 `rank * 100` 返却へ統一）。
+- **テスト・ゲート**: `vitest` 14 files / 180 tests PASS、`scripts/sync-github/stats.test.mjs` 11/11 PASS、`scripts/capture-github/profile-motion.mjs --check` 16/16 PASS、`scripts/audit/profile-frames.mjs` 16×7 時点 `TOTAL issues=0`、静的 `getBBox` 全 52 SVG 衝突 `0`、寸法 Desktop **944px** ≤ 952px・Mobile **1,168px** ≤ 1,172px（v32 比 +0px）。
 - **Proof & 30fps MP4 動画**: `docs/verification/github-profile/v33-discord-motion/`（v32 vs v33 比較、Discord 全 9 状態×4 バリアント、30fps 等速無編集 MP4 15 本 — Layer 1 単体 10 本 + Layer 2 実 `github.com/rebuildup` スクロール 5 本、`videos/video-report.json`, `metrics-summary.json`, `README.md`）。
 - **独立 2 パス視覚・映像レビュー**: **`APPROVE`**（P0: 0 / P1: 0 / P2: 5 非ブロッキング、うち証跡数値由来表記を即時反映）。
 
@@ -2554,8 +2554,8 @@ v33（#1435）で実測した「GitHub GFM sanitizer が `loading="lazy"` を除
 
 ### 4. 実装・検証サマリ（#1439、2026-12-02）
 
-- **実装**: `src/http/github-profile/motion.ts`（`AmbientRole` 4 種 `gp-halo` / `gp-breath` / `gp-sheen` / `gp-arcgleam`、`SHEEN_GRADIENT_DEF`、`0%{opacity:0}` 待機契約、`@media (prefers-reduced-motion:reduce)` 全 11 class 停止）、`src/http/github-profile/bands.ts`（未変換外側 `<g clip-path="url(#...)">` による塗潰し領域内厳密クリップ、状態連動ゲーティング、XML 属性非重複）、`src/http/github-profile/bands.test.ts`・`scripts/capture-github-profile-motion.mjs`（§29.20 契約回帰テスト・局所アンビエント上限 `< 2.5%` ゲート）。
-- **検証・ゲート**: `vitest` 14 files / 180 tests PASS、`sync-github-stats.test.mjs` 11/11 PASS、`capture-github-profile-motion.mjs --check` **16/16 PASS**（全 16 バリアント `docReduce=0`）、`audit-github-profile-motion-frames.mjs` 16×7 時点 `TOTAL issues=0`、`check-reduced-motion.mjs` OK、静的 `getBBox` 衝突 `0`、寸法 Desktop **944px** ≤ 952px・Mobile **1,168px** ≤ 1,172px（v33 比 +0px）。
+- **実装**: `src/http/github-profile/motion.ts`（`AmbientRole` 4 種 `gp-halo` / `gp-breath` / `gp-sheen` / `gp-arcgleam`、`SHEEN_GRADIENT_DEF`、`0%{opacity:0}` 待機契約、`@media (prefers-reduced-motion:reduce)` 全 11 class 停止）、`src/http/github-profile/data/bands.ts`（未変換外側 `<g clip-path="url(#...)">` による塗潰し領域内厳密クリップ、状態連動ゲーティング、XML 属性非重複）、`src/http/github-profile/data/bands.test.ts`・`scripts/capture-github/profile-motion.mjs`（§29.20 契約回帰テスト・局所アンビエント上限 `< 2.5%` ゲート）。
+- **検証・ゲート**: `vitest` 14 files / 180 tests PASS、`scripts/sync-github/stats.test.mjs` 11/11 PASS、`scripts/capture-github/profile-motion.mjs --check` **16/16 PASS**（全 16 バリアント `docReduce=0`）、`scripts/audit/profile-frames.mjs` 16×7 時点 `TOTAL issues=0`、`scripts/check-reduced/motion.mjs` OK、静的 `getBBox` 衝突 `0`、寸法 Desktop **944px** ≤ 952px・Mobile **1,168px** ≤ 1,172px（v33 比 +0px）。
 - **Proof & 30fps MP4 動画**: `docs/verification/github-profile/v34-ambient-motion/`（3 方式比較 3 本 + 実 `github.com/rebuildup` 通常スクロール 5 本 + 単独 surface 4 本の計 12 本の 30fps 等速無編集 MP4、完成スタック静止画 4 枚、`comparison-report.json`, `proof-summary.json`, `README.md`）。
 - **独立 2 パス視覚・映像レビュー**: **`APPROVE`**（P0: 0 / P1: 0 / P2: 4 非ブロッキング、うち正本数値表記・JSDoc 同期・動画補足注記を即時反映）。
 
@@ -2597,7 +2597,7 @@ v34 の情報構成・データ整合性・アンビエントモーションを�
 ### 4. トークンと実装の責務分離（棚卸し）
 
 - 廃止: `heroNumWidth`（数値専用の第 2 の幅テーブル）→ `measuredFigureWidth` は `flowWidth` + 役割 track に統一。
-- 廃止: 呼び出し側の `ls: -1.2 / -0.9 / 1.2 / 1.1 / 1.0` 上書き → `hero` / `kicker` 役割へ集約。`bands.ts` に `ls:` は残存しない（`scripts/check-github-profile-typography.test.mjs` が固定）。
+- 廃止: 呼び出し側の `ls: -1.2 / -0.9 / 1.2 / 1.1 / 1.0` 上書き → `hero` / `kicker` 役割へ集約。`bands.ts` に `ls:` は残存しない（`scripts/check-github/profile-typography.test.mjs` が固定）。
 - アイコン: 炎の 30 / 24px の直書きを `ICON.lg` / `ICON.md` へ置換。
 - Mobile: `typeTable()` が同じ段をモバイル・ラダーへ再解決し、役割ごとの `msize` は存在しない。
 
@@ -2606,7 +2606,7 @@ v34 の情報構成・データ整合性・アンビエントモーションを�
 - 同一データ・同一倍率で現行案と 3 案を比較し、採用案の全プロフィール静止画（Desktop / Mobile × Dark / Light）を提示する。
 - 桁数変化（`7` / `999`、`1,234` / `1,234,567`）でも幅・高さ・配置が不変で、単位・キャプションとの衝突がないこと。
 - v34 の構図・Discord 状態・Rank 整合性・データ値・モーション（§29.20）を変更しない。既存寸法は上限として扱い、空白確保のための固定は行わない。
-- `design.test.ts`（ラダー単調性・役割階層・モバイル再解決）、`bands.test.ts`（トークン由来のサイズ）、`scripts/check-github-profile-typography.test.mjs`（実装側上書きゼロ）、全 vitest、motion gate、typecheck / lint / format / architecture / contamination が PASS すること。
+- `design.test.ts`（ラダー単調性・役割階層・モバイル再解決）、`bands.test.ts`（トークン由来のサイズ）、`scripts/check-github/profile-typography.test.mjs`（実装側上書きゼロ）、全 vitest、motion gate、typecheck / lint / format / architecture / contamination が PASS すること。
 
 **承認境界**: 本節の採用は自律検証の完了であり、#1393 の人間による最終視覚受入および PR #1432 の `main` マージ・タグ・正式公開の承認ではない。いずれも未承認のまま維持する。
 
@@ -2630,7 +2630,7 @@ v0.21.0 最終視覚受入に向けた微調整。§29.17–§29.21 の情報構
 ### Proof
 
 - `docs/verification/github-profile/v36-status-compact/` — 同一実データ（本番 D1 snapshot、presence=Offline）による修正前後の実 `github.com/rebuildup` README 静止画 4 バリアント比較と Status 部分クローズアップ、寸法メトリクス。
-- 契約検証: `src/http/github-profile/` + `src/http/github-readme-stats/` vitest、`scripts/capture-github-profile-motion.mjs --check`（16/16）、lint / format / typecheck / architecture / contamination。
+- 契約検証: `src/http/github-profile/` + `src/http/github-readme-stats/` vitest、`scripts/capture-github/profile-motion.mjs --check`（16/16）、lint / format / typecheck / architecture / contamination。
 
 **承認境界**: 本節の変更は ticket PR 統合と最終候補の再 freeze・リリースゲート再確立までを範囲とし、#1393 の人間による最終視覚受入および PR #1432 の `main` マージ・タグ・正式公開の承認ではない。いずれも未承認のまま維持する。
 

@@ -16,7 +16,7 @@ import type {
 	KeyboardFamily,
 	KeyboardLayerGroup,
 	KeyboardPlatformId,
-} from './types';
+} from './types.ts';
 
 export interface LayerMeta {
 	readonly label: string;

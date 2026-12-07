@@ -1,6 +1,6 @@
 import { SELF, env } from 'cloudflare:test';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { auth } from '../../cloudflare/auth/better-auth';
+import { auth } from '../../cloudflare/identity/better-auth.ts';
 
 /**
  * Acceptance tests for the Hono external-boundary Better Auth router
@@ -73,11 +73,11 @@ function parseCookie(setCookieHeader: string | null, name: string): string | nul
  *
  * Why: Better Auth throttles `/sign-in/email` per client IP — 3
  * attempts per 10 s (Issue #443, pinned in
- * `src/cloudflare/auth/better-auth.ts`). Without a per-call IP every
+ * `src/cloudflare/identity/better-auth.ts`). Without a per-call IP every
  * request in this file would share the localhost fallback bucket and the
  * suite would trip its own throttle. Distinct IPs model distinct clients,
  * which is what the throttle is about; the throttle itself is asserted on
- * purpose in `test/integration/auth-login-hardening.test.ts`.
+ * purpose in `test/contract/auth/login-hardening.test.ts`.
  *
  * The throttle's counter is module-level memory, so a fresh IP per call
  * is sufficient only while Vitest gives every test file its own module

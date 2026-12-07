@@ -6,9 +6,9 @@ import {
 	ACTIVITY_TIMELINE_KINDS,
 	type ActivityTimeline,
 	type ActivityTimelineItem,
-} from '../../activity/contract';
-import { Grid, GridItem } from '../../editorial/primitives/Grid';
-import { noteSansMdPlain } from '../../editorial/primitives/shared-styles';
+} from '../../activity/contract.ts';
+import { Grid, GridItem } from '../../editorial/primitives/layout/Grid.tsx';
+import { noteSansMdPlain } from '../../editorial/primitives/type/shared-styles.ts';
 
 /**
  * ActivityTimeline — the unified read-only chronology of published

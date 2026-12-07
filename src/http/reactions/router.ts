@@ -1,9 +1,9 @@
 import { Hono } from 'hono';
-import { createAuditLogger } from '../../logging/logger';
-import { isValidReactionTarget } from '../../reactions/targets';
-import type { ApiKeyContext } from '../api-keys/middleware';
-import { requireApiKey, requireResourceAction } from '../api-keys/middleware';
-import { rateLimitRead, rateLimitWrite } from '../middleware/rate-limit';
+import { createAuditLogger } from '../../logging/logger.ts';
+import { isValidReactionTarget } from '../../reactions/targets.ts';
+import type { ApiKeyContext } from '../api-keys/middleware.ts';
+import { requireApiKey, requireResourceAction } from '../api-keys/middleware.ts';
+import { rateLimitRead, rateLimitWrite } from '../middleware/rate-limit.ts';
 import {
 	jsonBody,
 	methodNotAllowed,
@@ -11,22 +11,22 @@ import {
 	parsePathInput,
 	parseQueryInput,
 	rejection,
-} from '../validation';
-import { getImageStream } from './images';
+} from '../core/validation.ts';
+import { getImageStream } from './images.ts';
 import {
 	ReactionReferenceError,
 	aggregateByTarget,
 	deleteReaction,
 	listReactionsForActor,
 	putReaction,
-} from './reactions';
-import type { ReactionInputValue } from './schema';
+} from './api.ts';
+import type { ReactionInputValue } from './schema.ts';
 import {
 	parseReactionInput,
 	validateActorId,
 	validateReactionImageId,
 	validateTargetKey,
-} from './schema';
+} from './schema.ts';
 
 /**
  * Reactions + reaction-image router — `/api/v1/reactions/*` and

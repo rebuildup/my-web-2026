@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
-import type { HomeAdProject } from '../home/ads/placements';
-import { getPrivacyNoticeData } from '../home/privacy/load';
-import { getDiscordPresence } from '../home/public';
+import type { HomeAdProject } from '../home/ads/placements.tsx';
+import { getPrivacyNoticeData } from '../home/privacy/load.ts';
+import { getDiscordPresence } from '../home/public.ts';
 import {
 	HOME_REACTIONS_TARGET,
 	HomePage,
@@ -14,11 +14,11 @@ import {
 	getHomeReactions,
 	getHomeSystemStatus,
 	recordHomeHit,
-} from '../home/public';
-import { SelectedWorks } from '../portfolio/components/SelectedWorks';
-import { listPortfolioProjects } from '../portfolio/public';
-import type { PortfolioProject } from '../portfolio/schema';
-import { resolveSelectedWorks } from '../portfolio/selected';
+} from '../home/public.ts';
+import { SelectedWorks } from '../portfolio/components/cards/Works.tsx';
+import { listPortfolioProjects } from '../portfolio/public.ts';
+import type { PortfolioProject } from '../portfolio/data/schema.ts';
+import { resolveSelectedWorks } from '../portfolio/data/selected.ts';
 
 /**
  * TanStack Start route binding for the canonical home surface.
@@ -131,21 +131,21 @@ export const Route = createFileRoute('/')({
 	 * fallback title (`my-web-2026`) and declared no description and
 	 * no canonical at all — the flagship URL of the site was the one
 	 * page a crawler could not resolve to a canonical document. The
-	 * public-route head gate (`test/integration/seo-head.test.ts`)
+	 * public-route head gate (`test/contract/seo/head.test.ts`)
 	 * now fails on that, which is the point of the gate.
 	 *
 	 * The description restates the page's hero self-introduction
 	 * rather than inventing copy: `src/home/hero.tsx` says the same
 	 * thing on the page, and every claim in it is grounded in
 	 * `docs/personal/domain.md` §8–§9 and the published portfolio
-	 * (`src/portfolio/seed.ts`).
+	 * (`src/portfolio/data/seed.ts`).
 	 *
 	 * Canonical is the origin WITH its trailing slash — `/` is the
 	 * home document and the gate derives the expected value from the
 	 * route id, so `/` and `` must not disagree. The same link is
 	 * also the sitemap entry's target (Issue #420): the sitemap
 	 * contract is that every `<loc>` IS the page's canonical URL, and
-	 * `scripts/check-sitemap-route-coverage.test.mjs` asserts this
+	 * `scripts/check-sitemap/route-coverage.test.mjs` asserts this
 	 * literal and the sitemap inventory agree, so the two cannot
 	 * drift apart silently.
 	 */

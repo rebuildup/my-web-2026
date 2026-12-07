@@ -75,7 +75,7 @@ owner の Q1 指摘 (囲みも AI Slop) について、このセクションの 
 
 ## 回帰の gate
 
-`e2e/smoke.spec.ts` の capabilities テストに、1440 で
+`browser/smoke.spec.ts` の capabilities テストに、1440 で
 「各 `li` の左端と `h3` の左端の差が 0.5px 以下」かつ
 「`li` 直下に `position: absolute` な `span` (バー) が 0 個」を追加した。
 行の開始 x とバーの再導入は、両方ともこの gate で落ちる。
@@ -85,5 +85,5 @@ owner の Q1 指摘 (囲みも AI Slop) について、このセクションの 
 ```sh
 pnpm exec vite dev --port <port>            # 固定 preview
 node .tmp/supervisor/home/capabilities-782.mjs http://localhost:<port> after ./out
-pnpm exec playwright test e2e/smoke.spec.ts # capabilities テストを含む
+pnpm exec playwright test browser/smoke.spec.ts # capabilities テストを含む
 ```

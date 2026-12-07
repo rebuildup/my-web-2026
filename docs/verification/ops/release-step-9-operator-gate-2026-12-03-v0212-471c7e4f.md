@@ -80,8 +80,8 @@ runtime_required 5 件すべて `MATCH`。contract 外の 5 件は
 ## v0.21.2 候補 471c7e4f 固有の補足
 
 - #1457 の差分は `src/http/stats/`（ingest LKG merge）・
-  `src/http/github-profile/snapshot-health.ts`・
-  `scripts/prod-smoke-github-profile.mjs`・stack SVG
+  `src/http/github-profile/snapshot/health.ts`・
+  `scripts/prod-smoke/github-profile.mjs`・stack SVG
   （render-contract generation 更新）・docs を含む。shipped bytes
   に影響するため Phase A aggregate は v0.21.1 と非同一
   （`sha256:6598ad5e…`、635 files / 49,155,217 bytes）。

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { NotionRecord, ReadSnapshot } from './contract';
+import type { NotionRecord, ReadSnapshot } from './contract.ts';
 import {
 	compareProjects,
 	hasPublishedMediaKey,
@@ -7,7 +7,7 @@ import {
 	publicProjects,
 	publishedMedia,
 	recordEvidenceStatus,
-} from './publish';
+} from './publish.ts';
 
 /**
  * Publication tests for CMS records (Issue #765).

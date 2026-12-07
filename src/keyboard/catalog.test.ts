@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { type KeyboardSourceBundle, buildKeyboardCatalog } from './catalog';
-import { KEYBOARD_SOURCES } from './index';
-import type { KeyboardManifest } from './types';
+import { type KeyboardSourceBundle, buildKeyboardCatalog } from './catalog.ts';
+import { KEYBOARD_SOURCES } from './index.ts';
+import type { KeyboardManifest } from './types.ts';
 
 function cloneManifest(source: KeyboardSourceBundle): KeyboardManifest {
 	return JSON.parse(JSON.stringify(source.manifest)) as KeyboardManifest;

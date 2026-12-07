@@ -6,8 +6,8 @@
 - 状態: **実施済み**。agent が operator 権限のある環境
   （本機の Infisical CLI ログイン済みセッション）で実行した。
 - 手順の正本: [`docs/release.md`](../../release.md) step 9、
-  [`docs/runbook/r2-media-key-set-audit.md`](../../runbook/r2-media-key-set-audit.md)、
-  [`docs/runbook/secret-rotation-status.md`](../../runbook/secret-rotation-status.md)
+  [`docs/runbook/data/r2-media-key-set-audit.md`](../../runbook/r2-media-key-set-audit.md)、
+  [`docs/runbook/secrets/rotation-status.md`](../../runbook/secret-rotation-status.md)
 - 先行記録: [v0.20.0 round 2 `c605b1b7`](./release-step-9-operator-gate-2026-11-30-v0200-c605b1b7.md)、
   [v0.20.0 round 1 `4e3d7fbb`](./release-step-9-operator-gate-2026-11-30-v0200-4e3d7fbb.md)、
   [v0.19.0 `497baa36`](./release-step-9-operator-gate-2026-11-29-v0190-497baa36.md)
@@ -29,7 +29,7 @@
 [r2-key-set] verdict=OK
 [r2-key-set] reason=-
 [r2-key-set] keys_total=180 keys_inside_allowlist=180 keys_outside_allowlist=0
-[r2-key-set] allowlist_prefixes=3 prefix_source=src/cloudflare/media-visibility.ts
+[r2-key-set] allowlist_prefixes=3 prefix_source=src/cloudflare/media/visibility.ts
 [r2-key-set] pages_walked=1 enumeration=complete
 [r2-key-set] diff=none
 ```
@@ -75,7 +75,7 @@ round 1・round 2・v0.19.0 と同一の advisory=5。
 
 - round 2 → round 3 の差分は bands.ts の vitals footnote/gap
   （shipped SVG）、router.test.ts、docs/visual、v22-motion 証跡、
-  `scripts/audit-github-profile-motion-frames.mjs` の lint 修正のみ。
+  `scripts/audit/profile-frames.mjs` の lint 修正のみ。
   secret・binding・外部 API の契約面に変更なし。
 - shipped bytes の差分は Phase A 記録
   （`attestation-byte-comparison-2026-11-30-056b4aab.md`）の digest

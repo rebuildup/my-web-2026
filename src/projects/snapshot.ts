@@ -1,4 +1,4 @@
-import rawSnapshot from './snapshots/dotfiles.json' with { type: 'json' };
+import rawSnapshot from './dotfiles.json' with { type: 'json' };
 import {
 	type FreshnessState,
 	type IntroductionSection,
@@ -7,10 +7,10 @@ import {
 	type ProjectIntroductionSnapshot,
 	type ProjectIntroductionView,
 	type ProjectSourceProvenance,
-	type RelatedRepository,
+	type RelatedRepo,
 	type RichTextNode,
 	SUPPORTED_SNAPSHOT_SCHEMA_VERSION,
-} from './types';
+} from './types.ts';
 
 const COMMIT_SHA_PATTERN = /^[0-9a-f]{40}$/;
 const DIGEST_PATTERN = /^sha256:[0-9a-f]{64}$/;
@@ -69,9 +69,9 @@ function isIntroduction(value: unknown): value is ProjectIntroduction {
 	if (!isRecord(value)) return false;
 	if (!isString(value.title) || !isRichText(value.lead)) return false;
 	if (!Array.isArray(value.sections) || !value.sections.every(isSection)) return false;
-	if (!Array.isArray(value.relatedRepositories)) return false;
-	return value.relatedRepositories.every(
-		(entry: unknown): entry is RelatedRepository =>
+	if (!Array.isArray(value.relatedRepos)) return false;
+	return value.relatedRepos.every(
+		(entry: unknown): entry is RelatedRepo =>
 			isRecord(entry) && isString(entry.repo) && isSafeHref(entry.url) && isString(entry.label),
 	);
 }
@@ -80,7 +80,7 @@ function isIntroduction(value: unknown): value is ProjectIntroduction {
  * Structural guard for a committed snapshot.
  *
  * This is deliberately a SHAPE check, not a digest check. The digest is
- * verified offline by `scripts/check-project-introductions.mjs`, where
+ * verified offline by `scripts/check-project/introductions.mjs`, where
  * `node:crypto` is available; duplicating SHA-256 verification in the
  * Worker would make the page depend on an async gate merely to render.
  * A hand-edited snapshot still cannot pass `validate:fast`.

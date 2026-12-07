@@ -24,11 +24,11 @@ RUN=46103659171
 gh run download $RUN -n artifact-attestation-$SHA -D .tmp/release-manifest/$SHA
 gh run download $RUN -n cf-build-output-$SHA -D .tmp/release-bytes/$SHA
 
-node scripts/check-artifact-attestation.mjs \
+node scripts/check-artifact/attestation.mjs \
   --manifest=.tmp/release-manifest/$SHA/0.16.0/artifact-attestation.json \
   --artifact-dir=.tmp/release-bytes/$SHA
 
-node scripts/check-build-output-artifact.mjs \
+node scripts/check-build/output-artifact.mjs \
   --artifact-dir=.tmp/release-bytes/$SHA \
   --manifest=.tmp/release-manifest/$SHA/0.16.0/artifact-attestation.json
 ```

@@ -10,7 +10,7 @@ Issue #889 / #765。**本番 Notion は未公開のまま**、実データで
 - 本番 Notion データソース（`6a148863-d397-417e-af26-83b628dcd982`）は
   **全69ページが `Status=Draft` / `Visibility=Draft`**（owner が投入時から
   Draft にしたまま）。したがって **commit 済みの
-  `src/portfolio/notion/generated/snapshot.json` は今も 457 B の
+  `src/portfolio/notion/snapshot.json` は今も 457 B の
   プレースホルダのままである**（`availability: unavailable` / `records: 0`）。
 - このプレビューは、**メモリ上だけで**各ページの Status を `Published`、
   Visibility を `Public` に書き換えて（Notion には1件も送っていない）、実ページ
@@ -22,8 +22,8 @@ Issue #889 / #765。**本番 Notion は未公開のまま**、実データで
 ## 1. 実行した経路（すべて実コード）
 
 ハーネス `.tmp/preview-ingest.mjs`（gitignored）は、
-`scripts/_notion-transport.mjs` と `scripts/_notion-mapper.mjs`、
-`scripts/sync-portfolio-notion.mjs#syncNotion` を import して使う。書き直したのは
+`scripts/_notion/transport.mjs` と `scripts/_notion/mapper.mjs`、
+`scripts/sync/portfolio-notion.mjs#syncNotion` を import して使う。書き直したのは
 **Status / Visibility の上書きと probe だけ**で、mapping・content-type allowlist・
 sha256・dedupe・権利判定・snapshot writer はすべて production code である
 （`--r2-target=local` 相当。production R2 には届かない）。
@@ -90,8 +90,8 @@ synced records=68 findings=0 skipped_draft=1 media=145 media_bytes=116515573 med
   `check-client-bundle`、259 s）。route manifest
   （`.cloudflare/output/.../_tanstack-start-manifest_v-*.js`）に
   **`portfolio/$slug`（= `/portfolio/[slug]`）と `portfolio/index.tsx`** を確認。
-- `node scripts/sync-cf-build-output.mjs` → exit 0（248 files / 15 tools）。
-- サーバ: `node scripts/e2e-local-bootstrap.mjs --port=4403 -- pnpm exec vite preview --port 4403 --strictPort`
+- `node scripts/sync-cf/build-output.mjs` → exit 0（248 files / 15 tools）。
+- サーバ: `node scripts/tasks/bootstrap.mjs --port=4403 -- pnpm exec vite preview --port 4403 --strictPort`
   （local D1 の migrate + seed が起動前に済むこの経路が repo の正）。
   **port 4403**、`/portfolio` → **200**、SSR fallback marker 0。
 - 配信: preview の `GET /media/portfolio/notion/<sha256>.png` →
@@ -139,14 +139,14 @@ lazy 読み込みを発火させてから先頭画面を撮っている。dark �
 | Notion | **write 0 件**（GET / query のみ）。status / visibility / pin の変更0件。Draft のまま |
 | production R2 | **write 0 件**（upload は `--r2-target=local` の local state のみ。production の `portfolio/` は3オブジェクトのまま） |
 | D1 | write 0 件 |
-| `src/portfolio/notion/generated/snapshot.json` | capture 後に `.tmp/snapshot-original.json` から**バイト単位で復元** |
+| `src/portfolio/notion/snapshot.json` | capture 後に `.tmp/snapshot-original.json` から**バイト単位で復元** |
 
 復元の証明:
 
 ```
-$ shasum -a 256 src/portfolio/notion/generated/snapshot.json
+$ shasum -a 256 src/portfolio/notion/snapshot.json
 0cc13ca912d9f1a1bf517aa696ae5fa9f01c52b2cd3db60e81b7d7288dddc665
-$ cmp .tmp/snapshot-original.json src/portfolio/notion/generated/snapshot.json   # identical
+$ cmp .tmp/snapshot-original.json src/portfolio/notion/snapshot.json   # identical
 $ git status --porcelain src/portfolio/notion/                                  # (空)
 ```
 
@@ -160,7 +160,7 @@ $ git status --porcelain src/portfolio/notion/                                  
   （AGENTS.md §6 / Issue #741）。agent は Notion を公開しない。本記録は
   owner の承認の代行ではない。
 - 公開後は、この記録が示したとおり
-  `node scripts/sync-portfolio-notion.mjs --r2-target=local`（本番は
+  `node scripts/sync/portfolio-notion.mjs --r2-target=local`（本番は
   `--r2-target=production`）→ snapshot commit → PR → build → 公開面、の経路が
   動く。**production R2 へ byte を移すのは #850 / operator step** であり、
   本記録は local でのみ byte を動かした。
@@ -175,18 +175,18 @@ infisical run --env=dev --path=/ -- node .tmp/preview-ingest.mjs
 #    → synced records=68 findings=0 skipped_draft=1 media=145 ... written=true
 
 # 2. build して local で配信
-pnpm run build && node scripts/sync-cf-build-output.mjs
-node scripts/e2e-local-bootstrap.mjs --port=4403 -- \
+pnpm run build && node scripts/sync-cf/build-output.mjs
+node scripts/tasks/bootstrap.mjs --port=4403 -- \
   pnpm exec vite preview --port 4403 --strictPort
 
 # 3. capture（11点、検証込み）
 node .tmp/capture-preview.mjs      # → captures=11 all_ok=true
 
 # 4. snapshot を必ず戻す
-cp .tmp/snapshot-original.json src/portfolio/notion/generated/snapshot.json
+cp .tmp/snapshot-original.json src/portfolio/notion/snapshot.json
 git status --porcelain src/portfolio/notion/    # 空であること
 ```
 
-関連: `docs/runbook/notion-portfolio-sync.md`（ingest 手順）、
+関連: `docs/runbook/sync/notion-portfolio.md`（ingest 手順）、
 `docs/adr/ADR-0018-notion-as-portfolio-cms-source-of-truth.md`（build-time 取り込み）、
 `docs/adr/ADR-0019-publication-authority-and-unreviewed-assets.md`（公開権限 / 権利）。

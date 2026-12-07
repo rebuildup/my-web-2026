@@ -96,7 +96,7 @@
 			},
 			{
 				"id": "/admin/emoji-catalog",
-				"path": "/admin/emoji-catalog",
+				"path": "/admin/emoji",
 				"classification": "internal",
 				"sitemap": false,
 				"dynamic": null,
@@ -110,7 +110,7 @@
 			},
 			{
 				"id": "/admin/images",
-				"path": "/admin/images",
+				"path": "/admin/media",
 				"classification": "internal",
 				"sitemap": false,
 				"dynamic": null,
@@ -124,7 +124,7 @@
 			},
 			{
 				"id": "/admin/invitations",
-				"path": "/admin/invitations",
+				"path": "/admin/invites",
 				"classification": "internal",
 				"sitemap": false,
 				"dynamic": null,
@@ -138,7 +138,7 @@
 			},
 			{
 				"id": "/admin/invitations/accept",
-				"path": "/admin/invitations/accept",
+				"path": "/admin/invites/accept",
 				"classification": "public",
 				"sitemap": false,
 				"dynamic": null,
@@ -152,7 +152,7 @@
 			},
 			{
 				"id": "/admin/keys",
-				"path": "/admin/keys",
+				"path": "/admin/credentials",
 				"classification": "internal",
 				"sitemap": false,
 				"dynamic": null,
@@ -190,7 +190,7 @@
 				"urls": [
 					"/commission"
 				],
-				"reason": "Public commission-intake status page (Issue #390); renders the committed src/contact/commission.ts inventory, is linked from /about, /contact and /links, and is not a sitemap target while intake is parked."
+				"reason": "Public commission-intake status page (Issue #390); renders the committed src/contact/commission/logic.ts inventory, is linked from /about, /contact and /links, and is not a sitemap target while intake is parked."
 			},
 			{
 				"id": "/contact",
@@ -246,7 +246,7 @@
 				"urls": [
 					"/links"
 				],
-				"reason": "Public verified external-link inventory (Issue #390); renders the committed src/about/links.ts inventory and is linked from /about, but is not a sitemap target."
+				"reason": "Public verified external-link inventory (Issue #390); renders the committed src/about/profile/links.ts inventory and is linked from /about, but is not a sitemap target."
 			},
 			{
 				"id": "/now",
@@ -384,12 +384,12 @@
 				"sitemap": false,
 				"dynamic": null,
 				"files": [
-					"src/routes/stack.tsx"
+					"src/routes/profiles.tsx"
 				],
 				"urls": [
 					"/stack"
 				],
-				"reason": "Public development-stack reference (Issue #381); renders the committed src/routes/stack/ article data with versions resolved from package.json and quality/profile.yaml, is linked from /about, and is not a sitemap target."
+				"reason": "Public development-stack reference (Issue #381); renders the committed src/routes/profiles/ article data with versions resolved from package.json and quality/profile.yaml, is linked from /about, and is not a sitemap target."
 			},
 			{
 				"id": "/tools/",
@@ -848,17 +848,17 @@
 					"public/github-profile/stack/dark-mobile.svg",
 					"public/github-profile/stack/light-desktop.svg",
 					"public/github-profile/stack/light-mobile.svg",
-					"src/editorial/primitives/MaterialSymbol.tsx",
-					"src/home/mark.tsx",
-					"src/http/github-profile/activity.ts",
-					"src/http/github-profile/bands.ts",
-					"src/http/github-profile/card.ts",
-					"src/http/github-profile/current.ts",
-					"src/http/github-profile/now.ts",
-					"src/http/github-profile/presence.ts",
+					"src/editorial/primitives/media/Symbol.tsx",
+					"src/home/chrome/mark.tsx",
+					"src/http/github-profile/surfaces/activity.ts",
+					"src/http/github-profile/data/bands.ts",
+					"src/http/github-profile/render/card.ts",
+					"src/http/github-profile/surfaces/current.ts",
+					"src/http/github-profile/surfaces/now.ts",
+					"src/http/github-profile/surfaces/presence.ts",
 					"src/http/github-profile/profile.ts",
-					"src/http/github-profile/stack.ts",
-					"src/http/github-profile/status.ts",
+					"src/http/github-profile/works/stack.ts",
+					"src/http/github-profile/data/status.ts",
 					"src/http/github-readme-stats/router.ts",
 					"src/tools/manifest.json",
 					"src/vendor/github-readme-stats-fast/cards/streak-card.ts",
@@ -900,7 +900,7 @@
 				"identifier": false,
 				"files": [
 					"src/personal/engagement/Engagement.preview.ts",
-					"src/portfolio/seed.ts"
+					"src/portfolio/data/seed.ts"
 				]
 			},
 			{
@@ -909,7 +909,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -918,7 +918,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -927,7 +927,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -936,7 +936,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -945,7 +945,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -954,7 +954,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -963,7 +963,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -972,7 +972,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -981,7 +981,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -999,7 +999,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/external-api/github.ts"
+					"src/external-api/sources/github.ts"
 				]
 			},
 			{
@@ -1017,7 +1017,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -1026,7 +1026,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/about/links.ts",
+					"src/about/profile/links.ts",
 					"src/personal/handle-map/HandleMap.preview.ts"
 				]
 			},
@@ -1036,7 +1036,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/about/links.ts",
+					"src/about/profile/links.ts",
 					"src/personal/handle-map/HandleMap.preview.ts"
 				]
 			},
@@ -1073,7 +1073,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/about/links.ts"
+					"src/about/profile/links.ts"
 				]
 			},
 			{
@@ -1109,7 +1109,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/about/links.ts"
+					"src/about/profile/links.ts"
 				]
 			},
 			{
@@ -3262,7 +3262,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/home/activity/snapshot.ts",
+					"src/home/feed/live/stream/state.ts",
 					"src/keyboard/components/KeyboardPage.tsx"
 				]
 			},
@@ -3290,7 +3290,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3308,7 +3308,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3317,7 +3317,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3326,7 +3326,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3335,7 +3335,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3344,7 +3344,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3353,7 +3353,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3362,7 +3362,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3371,7 +3371,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3380,7 +3380,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3389,7 +3389,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3398,7 +3398,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3407,7 +3407,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3416,7 +3416,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3425,7 +3425,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3434,7 +3434,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3443,7 +3443,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3452,7 +3452,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3461,7 +3461,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3470,7 +3470,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3479,7 +3479,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3488,7 +3488,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3497,7 +3497,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3506,7 +3506,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3515,7 +3515,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3524,7 +3524,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3533,7 +3533,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3542,7 +3542,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3551,7 +3551,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3560,7 +3560,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3569,7 +3569,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3578,7 +3578,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3587,7 +3587,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3596,7 +3596,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3605,7 +3605,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3614,7 +3614,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3623,8 +3623,8 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/about/data.ts",
-					"src/about/links.ts",
+					"src/about/profile/data.ts",
+					"src/about/profile/links.ts",
 					"src/contact/channels.json",
 					"src/home/guide/ledger.ts",
 					"src/personal/handle-map/HandleMap.preview.ts"
@@ -3636,7 +3636,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3645,7 +3645,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3654,7 +3654,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3663,7 +3663,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3672,7 +3672,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3681,8 +3681,8 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/home/activity/github-activity.json",
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/home/feed/github-activity.json",
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3691,7 +3691,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3700,7 +3700,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3709,7 +3709,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3718,7 +3718,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3727,7 +3727,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3736,7 +3736,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3745,7 +3745,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3754,7 +3754,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3763,7 +3763,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3772,7 +3772,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3781,8 +3781,8 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/home/activity/github-activity.json",
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/home/feed/github-activity.json",
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3800,7 +3800,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3809,7 +3809,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3818,7 +3818,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -3827,7 +3827,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/home/activity/github-activity.json"
+					"src/home/feed/github-activity.json"
 				]
 			},
 			{
@@ -3836,9 +3836,9 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/home/activity/github-activity.json",
+					"src/home/feed/github-activity.json",
 					"src/personal/engagement/Engagement.preview.ts",
-					"src/portfolio/seed.ts"
+					"src/portfolio/data/seed.ts"
 				]
 			},
 			{
@@ -3847,9 +3847,9 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/home/activity/github-activity.json",
+					"src/home/feed/github-activity.json",
 					"src/projects/DotfilesIntroductionPage.tsx",
-					"src/projects/snapshots/dotfiles.json"
+					"src/projects/dotfiles.json"
 				]
 			},
 			{
@@ -3858,7 +3858,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/projects/snapshots/dotfiles.json"
+					"src/projects/dotfiles.json"
 				]
 			},
 			{
@@ -3867,7 +3867,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/projects/snapshots/dotfiles.json"
+					"src/projects/dotfiles.json"
 				]
 			},
 			{
@@ -3876,7 +3876,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/projects/snapshots/dotfiles.json"
+					"src/projects/dotfiles.json"
 				]
 			},
 			{
@@ -3885,7 +3885,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/projects/snapshots/dotfiles.json"
+					"src/projects/dotfiles.json"
 				]
 			},
 			{
@@ -3894,7 +3894,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/projects/snapshots/dotfiles.json"
+					"src/projects/dotfiles.json"
 				]
 			},
 			{
@@ -3903,7 +3903,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/projects/snapshots/dotfiles.json"
+					"src/projects/dotfiles.json"
 				]
 			},
 			{
@@ -3912,7 +3912,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/projects/snapshots/dotfiles.json"
+					"src/projects/dotfiles.json"
 				]
 			},
 			{
@@ -3921,7 +3921,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/projects/snapshots/dotfiles.json"
+					"src/projects/dotfiles.json"
 				]
 			},
 			{
@@ -3930,7 +3930,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/projects/snapshots/dotfiles.json"
+					"src/projects/dotfiles.json"
 				]
 			},
 			{
@@ -3939,7 +3939,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/projects/snapshots/dotfiles.json"
+					"src/projects/dotfiles.json"
 				]
 			},
 			{
@@ -3948,7 +3948,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/projects/snapshots/dotfiles.json"
+					"src/projects/dotfiles.json"
 				]
 			},
 			{
@@ -3957,7 +3957,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/projects/snapshots/dotfiles.json"
+					"src/projects/dotfiles.json"
 				]
 			},
 			{
@@ -3966,7 +3966,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/projects/snapshots/dotfiles.json"
+					"src/projects/dotfiles.json"
 				]
 			},
 			{
@@ -3975,7 +3975,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/projects/snapshots/dotfiles.json"
+					"src/projects/dotfiles.json"
 				]
 			},
 			{
@@ -3984,7 +3984,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/home/composer.stories.tsx"
+					"src/home/chrome/composer.stories.tsx"
 				]
 			},
 			{
@@ -3993,7 +3993,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -4002,7 +4002,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -4011,7 +4011,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -4020,7 +4020,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -4029,7 +4029,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -4038,7 +4038,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/home/activity/github-activity.json"
+					"src/home/feed/github-activity.json"
 				]
 			},
 			{
@@ -4047,7 +4047,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -4056,7 +4056,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -4065,7 +4065,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -4074,18 +4074,18 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/about/career.ts",
-					"src/about/skills.ts",
+					"src/about/profile/career.ts",
+					"src/about/profile/skills.ts",
 					"src/activity/fixtures.ts",
 					"src/contact/channels.json",
-					"src/home/activity/github-activity.json",
-					"src/home/composer.stories.tsx",
-					"src/home/footer.tsx",
+					"src/home/feed/github-activity.json",
+					"src/home/chrome/composer.stories.tsx",
+					"src/home/chrome/footer.tsx",
 					"src/personal/engagement/Engagement.preview.ts",
 					"src/personal/manifesto/Manifesto.preview.ts",
-					"src/portfolio/notion/generated/snapshot.json",
-					"src/portfolio/seed.ts",
-					"src/routes/stack/StackPage.tsx"
+					"src/portfolio/notion/snapshot.json",
+					"src/portfolio/data/seed.ts",
+					"src/routes/profiles/StackPage.tsx"
 				]
 			},
 			{
@@ -4094,7 +4094,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/routes/stack/stack.ts"
+					"src/routes/profiles/stack.ts"
 				]
 			},
 			{
@@ -4103,7 +4103,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -4112,7 +4112,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -4150,7 +4150,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -4159,7 +4159,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/routes/stack/stack.ts"
+					"src/routes/profiles/stack.ts"
 				]
 			},
 			{
@@ -4168,7 +4168,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -4177,9 +4177,9 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/home/activity/github-activity.json",
+					"src/home/feed/github-activity.json",
 					"src/projects/DotfilesIntroductionPage.tsx",
-					"src/projects/snapshots/dotfiles.json"
+					"src/projects/dotfiles.json"
 				]
 			},
 			{
@@ -4188,7 +4188,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/home/activity/github-activity.json"
+					"src/home/feed/github-activity.json"
 				]
 			},
 			{
@@ -4197,9 +4197,9 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/home/activity/github-activity.json",
+					"src/home/feed/github-activity.json",
 					"src/personal/engagement/Engagement.preview.ts",
-					"src/portfolio/seed.ts"
+					"src/portfolio/data/seed.ts"
 				]
 			},
 			{
@@ -4208,7 +4208,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -4217,7 +4217,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -4226,7 +4226,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -4235,7 +4235,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/home/activity/github-activity.json"
+					"src/home/feed/github-activity.json"
 				]
 			},
 			{
@@ -4253,7 +4253,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/home/activity/github-activity.json"
+					"src/home/feed/github-activity.json"
 				]
 			},
 			{
@@ -4262,7 +4262,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/home/activity/github-activity.json"
+					"src/home/feed/github-activity.json"
 				]
 			},
 			{
@@ -4280,7 +4280,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/home/activity/github-activity.json"
+					"src/home/feed/github-activity.json"
 				]
 			},
 			{
@@ -4298,7 +4298,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/home/activity/github-activity.json"
+					"src/home/feed/github-activity.json"
 				]
 			},
 			{
@@ -4316,7 +4316,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/home/activity/github-activity.json"
+					"src/home/feed/github-activity.json"
 				]
 			},
 			{
@@ -4334,7 +4334,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/home/activity/github-activity.json"
+					"src/home/feed/github-activity.json"
 				]
 			},
 			{
@@ -4352,7 +4352,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/home/activity/github-activity.json"
+					"src/home/feed/github-activity.json"
 				]
 			},
 			{
@@ -4370,7 +4370,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/home/activity/github-activity.json"
+					"src/home/feed/github-activity.json"
 				]
 			},
 			{
@@ -4388,7 +4388,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/home/activity/github-activity.json"
+					"src/home/feed/github-activity.json"
 				]
 			},
 			{
@@ -4406,7 +4406,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/home/activity/github-activity.json"
+					"src/home/feed/github-activity.json"
 				]
 			},
 			{
@@ -4424,7 +4424,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/home/activity/github-activity.json"
+					"src/home/feed/github-activity.json"
 				]
 			},
 			{
@@ -4442,7 +4442,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/home/activity/github-activity.json"
+					"src/home/feed/github-activity.json"
 				]
 			},
 			{
@@ -4460,7 +4460,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/home/activity/github-activity.json"
+					"src/home/feed/github-activity.json"
 				]
 			},
 			{
@@ -4478,7 +4478,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/home/activity/github-activity.json"
+					"src/home/feed/github-activity.json"
 				]
 			},
 			{
@@ -4496,8 +4496,8 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/home/activity/github-activity.json",
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/home/feed/github-activity.json",
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -4506,7 +4506,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -4515,7 +4515,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -4524,7 +4524,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -4533,7 +4533,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -4542,7 +4542,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -4551,7 +4551,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/home/activity/github-activity.json"
+					"src/home/feed/github-activity.json"
 				]
 			},
 			{
@@ -4569,7 +4569,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/about/links.ts"
+					"src/about/profile/links.ts"
 				]
 			},
 			{
@@ -4578,7 +4578,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/tools/embed-policy.ts"
+					"src/tools/embed/policy.ts"
 				]
 			},
 			{
@@ -4587,7 +4587,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -4596,7 +4596,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/about/links.ts"
+					"src/about/profile/links.ts"
 				]
 			},
 			{
@@ -4605,7 +4605,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/about/links.ts"
+					"src/about/profile/links.ts"
 				]
 			},
 			{
@@ -4614,7 +4614,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -4623,7 +4623,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -4632,7 +4632,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -4641,7 +4641,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/about/links.ts",
+					"src/about/profile/links.ts",
 					"src/personal/handle-map/HandleMap.preview.ts"
 				]
 			},
@@ -4664,7 +4664,7 @@
 				]
 			},
 			{
-				"url": "https://raw.githubusercontent.com/rebuildup/key-map-kanata/b1ed567b824fdc595a1bd13f1aac0f71ec3a4554/win/kay-map-win.kbd",
+				"url": "https://raw.githubusercontent.com/rebuildup/key-map-kanata/b1ed567b824fdc595a1bd13f1aac0f71ec3a4554/win/kay-map.kbd",
 				"host": "raw.githubusercontent.com",
 				"kind": "external",
 				"identifier": false,
@@ -4697,20 +4697,20 @@
 				"identifier": false,
 				"files": [
 					"src/contact/channels.json",
-					"src/editorial/nav/route-labels.ts",
-					"src/editorial/social-card/contract.json",
+					"src/editorial/menu/route-labels.ts",
+					"src/editorial/share/contract.json",
 					"src/editorial/structured-data/contract.json",
-					"src/http/github-profile/works.ts",
+					"src/http/github-profile/works/manifest/catalog.ts",
 					"src/http/github-readme-stats/svg-store.ts",
-					"src/http/outbound-fetch.ts",
-					"src/http/security-headers.json",
+					"src/http/outbound/client/fetch.ts",
+					"src/http/policy/security-headers.json",
 					"src/http/security-txt/document.ts",
 					"src/http/seo/README.md",
 					"src/http/seo/sitemap.ts",
 					"src/personal/flat-vs-depth/FlatVsDepth.preview.ts",
 					"src/portfolio/components/Markdown.tsx",
-					"src/portfolio/markdown.notion.ts",
-					"src/portfolio/notion/generated/snapshot.json",
+					"src/portfolio/markdown/notion.ts",
+					"src/portfolio/notion/snapshot.json",
 					"src/routes/index.tsx",
 					"src/vendor/github-readme-stats-fast/common/utils.ts"
 				]
@@ -4796,7 +4796,7 @@
 					"src/personal/engagement/Engagement.preview.ts",
 					"src/personal/flat-vs-depth/FlatVsDepth.preview.ts",
 					"src/personal/manifesto/Manifesto.preview.ts",
-					"src/portfolio/notion/generated/snapshot.json",
+					"src/portfolio/notion/snapshot.json",
 					"src/routes/portfolio/$slug.tsx",
 					"src/routes/portfolio/index.tsx"
 				]
@@ -4843,7 +4843,7 @@
 				"kind": "origin",
 				"identifier": false,
 				"files": [
-					"src/routes/stack.tsx"
+					"src/routes/profiles.tsx"
 				]
 			},
 			{
@@ -4862,7 +4862,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -4880,8 +4880,8 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/about/data.ts",
-					"src/about/links.ts",
+					"src/about/profile/data.ts",
+					"src/about/profile/links.ts",
 					"src/personal/handle-map/HandleMap.preview.ts"
 				]
 			},
@@ -4891,7 +4891,7 @@
 				"kind": "external",
 				"identifier": true,
 				"files": [
-					"src/editorial/nav/Breadcrumbs.tsx",
+					"src/editorial/menu/Breadcrumbs.tsx",
 					"src/editorial/structured-data/types.ts"
 				]
 			},
@@ -4928,7 +4928,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -4937,7 +4937,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -4946,7 +4946,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -4955,7 +4955,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -4964,7 +4964,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -4973,7 +4973,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -4982,7 +4982,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -4991,7 +4991,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5028,7 +5028,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/about/links.ts"
+					"src/about/profile/links.ts"
 				]
 			},
 			{
@@ -5055,7 +5055,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/editorial/analytics/GoogleAnalytics.tsx"
+					"src/editorial/measurement/GoogleAnalytics.tsx"
 				]
 			},
 			{
@@ -5064,7 +5064,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/about/links.ts",
+					"src/about/profile/links.ts",
 					"src/personal/handle-map/HandleMap.preview.ts"
 				]
 			},
@@ -5110,7 +5110,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5119,7 +5119,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5128,7 +5128,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5137,7 +5137,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5147,7 +5147,7 @@
 				"identifier": false,
 				"files": [
 					"public/share/procon2026/index.html",
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5156,7 +5156,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5174,7 +5174,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5192,7 +5192,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/about/links.ts"
+					"src/about/profile/links.ts"
 				]
 			},
 			{
@@ -5201,7 +5201,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/video-facade.ts"
+					"src/portfolio/media/assets/facade.ts"
 				]
 			},
 			{
@@ -5219,7 +5219,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5228,7 +5228,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/about/links.ts",
+					"src/about/profile/links.ts",
 					"src/personal/handle-map/HandleMap.preview.ts"
 				]
 			},
@@ -5238,7 +5238,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5247,7 +5247,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5256,7 +5256,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5265,7 +5265,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5292,7 +5292,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5301,7 +5301,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5310,7 +5310,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5319,7 +5319,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5328,7 +5328,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5337,7 +5337,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5346,7 +5346,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5355,7 +5355,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5364,7 +5364,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5373,7 +5373,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5382,7 +5382,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5391,7 +5391,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5400,7 +5400,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5409,7 +5409,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5418,7 +5418,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5427,7 +5427,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5436,7 +5436,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5445,7 +5445,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5454,7 +5454,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5463,7 +5463,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5472,7 +5472,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5481,7 +5481,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5490,7 +5490,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5499,7 +5499,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5508,7 +5508,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5517,7 +5517,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5526,7 +5526,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5535,7 +5535,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5544,7 +5544,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5553,7 +5553,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5562,7 +5562,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5571,7 +5571,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5580,7 +5580,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5589,7 +5589,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5598,7 +5598,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5607,7 +5607,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5616,7 +5616,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5625,7 +5625,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5634,7 +5634,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5643,7 +5643,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5652,7 +5652,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5661,7 +5661,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5670,7 +5670,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5679,7 +5679,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5688,7 +5688,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5697,7 +5697,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5706,7 +5706,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/about/links.ts",
+					"src/about/profile/links.ts",
 					"src/personal/handle-map/HandleMap.preview.ts"
 				]
 			},
@@ -5716,7 +5716,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5725,7 +5725,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5734,7 +5734,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5743,7 +5743,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5752,7 +5752,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5761,7 +5761,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5770,7 +5770,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5779,7 +5779,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5788,7 +5788,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/about/links.ts",
+					"src/about/profile/links.ts",
 					"src/personal/handle-map/HandleMap.preview.ts"
 				]
 			},
@@ -5798,7 +5798,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5807,7 +5807,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5816,7 +5816,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5825,7 +5825,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5834,7 +5834,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5843,7 +5843,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5852,7 +5852,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5861,7 +5861,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5870,7 +5870,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5879,7 +5879,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5888,7 +5888,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5897,7 +5897,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5906,7 +5906,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5915,7 +5915,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5924,7 +5924,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5933,7 +5933,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5942,7 +5942,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5951,7 +5951,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5960,7 +5960,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5969,7 +5969,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5978,7 +5978,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5987,7 +5987,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -5996,7 +5996,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6005,7 +6005,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6014,7 +6014,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6023,7 +6023,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6032,7 +6032,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6041,7 +6041,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6050,7 +6050,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6059,7 +6059,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6068,8 +6068,8 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/about/data.ts",
-					"src/about/links.ts",
+					"src/about/profile/data.ts",
+					"src/about/profile/links.ts",
 					"src/personal/handle-map/HandleMap.preview.ts"
 				]
 			},
@@ -6079,7 +6079,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6088,7 +6088,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6097,7 +6097,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6106,7 +6106,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6115,7 +6115,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6124,7 +6124,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6133,7 +6133,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6142,7 +6142,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6151,7 +6151,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6160,7 +6160,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6169,7 +6169,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6178,7 +6178,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6187,7 +6187,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6196,7 +6196,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6205,7 +6205,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6214,7 +6214,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6223,7 +6223,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6232,7 +6232,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6241,7 +6241,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6250,7 +6250,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6259,7 +6259,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6268,7 +6268,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6277,7 +6277,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6286,7 +6286,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6295,7 +6295,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6304,7 +6304,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6313,7 +6313,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6322,7 +6322,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6331,7 +6331,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6340,7 +6340,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6349,7 +6349,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6358,7 +6358,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6367,7 +6367,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6376,7 +6376,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6385,7 +6385,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6394,7 +6394,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6403,7 +6403,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6412,7 +6412,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6421,7 +6421,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/portfolio/notion/generated/snapshot.json"
+					"src/portfolio/notion/snapshot.json"
 				]
 			},
 			{
@@ -6440,8 +6440,8 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/about/career.ts",
-					"src/about/skills.ts"
+					"src/about/profile/career.ts",
+					"src/about/profile/skills.ts"
 				]
 			},
 			{
@@ -6450,7 +6450,7 @@
 				"kind": "external",
 				"identifier": false,
 				"files": [
-					"src/about/links.ts",
+					"src/about/profile/links.ts",
 					"src/personal/handle-map/HandleMap.preview.ts"
 				]
 			}

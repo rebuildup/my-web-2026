@@ -5,7 +5,7 @@ D1 から読む唯一のページ）について、**statement 数 / 索引利�
 fixture 環境で実測し、N+1 を検出できる境界値をコードとして固定した記録。
 
 - 測定コード: `src/portfolio/load.query-budget.test.ts`（workerd pool / 実 D1 binding）
-- レポート生成: `scripts/d1-query-plan-report.mjs`（+ `scripts/d1-query-plan-report.test.mjs`）
+- レポート生成: `scripts/d1-query/plan-report.mjs`（+ `scripts/d1-query/plan-report.test.mjs`）
 - スクリーンショット: [`d1-query-plan.webp`](./d1-query-plan.webp)（Issue は PNG を要求するが、リポジトリ規約に従い **WebP** に差し替え。1280×1524 / 97 KB）
 - 対象 PR: #546 / Issue #491 / base `release-0-6-3`
 
@@ -63,7 +63,7 @@ hand-built な文ではなく **実測**（捕捉した文の bind 数）で検�
 
 `IN (…)` の placeholder chain（`?1, ?2, …`）は `prepare()` に
 interpolation されるため、`release-0-6-3` で追加された静的 gate
-`scripts/check-d1-sql-binding.mjs`（Issue #452）の対象になる。この値は
+`scripts/check-d1/sql-binding.mjs`（Issue #452）の対象になる。この値は
 **構造であってデータではない**（長さは chunk 長のみから決まり、project id は
 全て `.bind()` で bound される）ため、`SQL_STRUCTURE_ALLOWLIST` に
 `linkPlaceholders` / `mediaPlaceholders` として理由付きで登録した
@@ -94,7 +94,7 @@ pnpm exec vitest run src/portfolio/load.query-budget.test.ts --reporter=verbose 
   > .tmp/perf/vitest.log 2>&1
 
 # 2) HTML レポート
-node scripts/d1-query-plan-report.mjs \
+node scripts/d1-query/plan-report.mjs \
   --input .tmp/perf/vitest.log \
   --out .tmp/perf/d1-query-plan.html \
   --source-sha "$(git rev-parse --short HEAD)"
@@ -110,7 +110,7 @@ node -e "require('sharp')('.tmp/perf/d1-query-plan.png')
   .toFile('docs/verification/perf/d1-query-plan.webp')"
 ```
 
-`d1-query-plan-report.mjs` は測定レコードが無い / 行が壊れている場合に
+`scripts/d1-query/plan-report.mjs` は測定レコードが無い / 行が壊れている場合に
 必ず exit 1 で失敗する（「何も走らなかった」を「N+1 なし」と読ませない）。
 
 ### 3.2 結果（statement 数）
@@ -151,7 +151,7 @@ CI は 20〜45 ms の範囲で動く）——これが「時間を gate にし�
 CI の測定値はそのまま `pnpm run test` の stdout に出る
 （`page_size=… statements=… budget=… legacy=… elapsed_ms=…`）。CI ログから
 レポートを生成する必要があれば `gh run view <run> --log` の出力を
-`node scripts/d1-query-plan-report.mjs --input <capture>` を通せば同じ HTML が出る。
+`node scripts/d1-query/plan-report.mjs --input <capture>` を通せば同じ HTML が出る。
 
 **引用の追跡可能性**: §3.2 の local 値は source SHA `ce19a43` の実行から
 採取したもの。CI の値（時間を含む）は **run ID と head SHA を添えて** PR #546
@@ -215,7 +215,7 @@ gate を **この Issue で** 足すと、flaky な赤が「何が壊れたの�
   （`vitest run`）の中で走るため、`validate:fast` / `validate:integration`
   の構成は変わらない。
 - 追加されたのは **既存 `test` component 内の 1 ファイル**と、
-  `package.json#scripts.test` に並んだ `scripts/d1-query-plan-report.test.mjs` 1 本。
+  `package.json#scripts.test` に並んだ `scripts/d1-query/plan-report.test.mjs` 1 本。
 - `change_risk_mapping` の区分は `src_unit`（`src/portfolio/**` のロジックと
   そのテスト）。binding 追加・entrypoint 変更・CI workflow 変更はないため
   `integration` gate への引き上げは不要。

@@ -56,7 +56,7 @@ declares no license), default branch `main` (except `tool-pi-game` =
 
 `src/tools/manifest.json` is the authority for every `classification`
 and every `HEAD SHA` in the table above. This section only restates
-what the manifest says, so `scripts/check-tools-manifest.mjs`
+what the manifest says, so `scripts/check-tools/manifest.mjs`
 (rule 12, `pnpm run tools:check`) compares this file against the
 manifest and fails when a row or a count drifts. The 2026-09-27
 (#80) / #195 reading of each Tool repo is preserved in the prose of
@@ -214,11 +214,11 @@ tool roadmap:
   canonical show-all surface. `listPublicTools()` and
   `getPublicTool()` remain for the embeddable surface. `listTools()`
   is retained as an alias for `listAllTools()`.
-- **`scripts/seed-tools.mjs`** iterates the full manifest
+- **`scripts/seed/tools.mjs`** iterates the full manifest
   dynamically (`manifest.tools.length` rows), so adding readmark
   to the manifest automatically produces 15 `INSERT OR REPLACE`
   rows on the next dry-run. No script edit was required.
-- **`scripts/check-tools-manifest.mjs`** is unchanged in spirit;
+- **`scripts/check-tools/manifest.mjs`** is unchanged in spirit;
   the URL typo-guard was tightened so it only flags URLs that
   look like a `tool-<slug>.git` pattern with a wrong slug segment
   (e.g. `tool-text-counter.git` recorded with slug `text-counter`).

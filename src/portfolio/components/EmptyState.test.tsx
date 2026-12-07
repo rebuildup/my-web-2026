@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { PortfolioEmptyState } from './EmptyState';
+import { PortfolioEmptyState } from './EmptyState.tsx';
 
 /**
  * PortfolioEmptyState — the progress link must point at a surface

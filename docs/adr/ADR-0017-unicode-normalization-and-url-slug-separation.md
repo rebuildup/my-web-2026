@@ -17,7 +17,7 @@ tells them apart:
    Human-facing, authored, and already persisted in D1 as written.
 2. **URL slug** — `^[a-z][a-z0-9_]*$` for the reactions catalog
    (`src/reactions/slug-regex.ts`) and `^[a-z0-9][a-z0-9-]{0,127}$` for
-   the portfolio (`src/portfolio/schema.ts`). Machine identity, published
+   the portfolio (`src/portfolio/data/schema.ts`). Machine identity, published
    in a path segment, and effectively permanent once shared.
 
 There is a third published URL space that this ADR deliberately does
@@ -39,7 +39,7 @@ refuses, for a reason that is measurable rather than stylistic.
 
 ### 2.1 Display text is preserved byte-exact
 
-`src/i18n/unicode.ts` states the rule and provides:
+`src/i18n/text/unicode.ts` states the rule and provides:
 
 - `foldForComparison` — NFC, and only NFC, used as a lookup key for
   comparison and dedupe. Never written to storage, never written to a
@@ -58,7 +58,7 @@ refuses, for a reason that is measurable rather than stylistic.
 
 ### 2.2 A slug is authored, never derived
 
-`src/i18n/slug-identity.ts` classifies a candidate against an
+`src/i18n/text/slug-identity.ts` classifies a candidate against an
 owner-supplied grammar and returns a reason:
 
 | reason | meaning |
@@ -83,16 +83,16 @@ the other NFD).
 
 It imports nothing from the repository, so `home/`, `portfolio/`,
 `reactions/`, `admin/` and `routes/` can all obey the same policy
-without depending on each other. `scripts/check-architecture.mjs`
+without depending on each other. `scripts/check/repo/architecture.mjs`
 enforces the leaf rule; every `*.test.*` / `*.spec.*` file under the
 leaf is exempt, because the decision table's tests assert the policy
 against the owner-owned grammars it was written for
-(`src/i18n/fixtures.test.ts`). The implementation modules are not
+(`src/i18n/text/fixtures.test.ts`). The implementation modules are not
 exempt.
 
 ### 2.4 The decision table is shared data
 
-`src/i18n/fixtures.ts` holds 17 rows covering NFC/NFD pairs,
+`src/i18n/text/fixtures.ts` holds 17 rows covering NFC/NFD pairs,
 compatibility-confusable families (`ﬁ`, `µ`/`μ`, `Å`, fullwidth, `①`,
 `Ⅳ`), negation and units, an emoji glyph, and a zero-width space. The
 unit tests, the CI gate and the verification capture all read it, so the
@@ -100,7 +100,7 @@ three cannot drift.
 
 ### 2.5 A CI gate keeps the surface honest
 
-`scripts/check-i18n-policy.mjs` (in `validate:fast`) fails on a
+`scripts/check-i18n/policy.mjs` (in `validate:fast`) fails on a
 compatibility form in code, any `normalize()` outside `src/i18n`, a
 locale-implicit `toLocaleString()` / `new Intl.X()`, and a lossy
 derivation helper. It also fails when a fixture row no longer matches
@@ -159,7 +159,7 @@ to NFC, and neither can mint a URL because non-ASCII is refused first.
   Both gain a reason for non-ASCII candidates.
 - `rowToProject` leaves display text byte-exact. That is a property of
   the mapping (it assigns, it does not compute) and it is pinned by
-  `src/portfolio/schema.test.ts`, not by a runtime assertion. An earlier
+  `src/portfolio/data/schema.test.ts`, not by a runtime assertion. An earlier
   revision wrapped two fields in `assertDisplayTextPreserved` with the
   same expression on both sides; review showed the guard could never
   fire and that it read as a boundary check, so it was removed rather
@@ -174,7 +174,7 @@ to NFC, and neither can mint a URL because non-ASCII is refused first.
   version). Node's type-stripping loader resolves ESM specifiers
   literally — an extensionless `./slug-identity` inside a shipped
   module raises `ERR_MODULE_NOT_FOUND` — so every module reachable
-  from those two scripts (`src/i18n/**`, `src/portfolio/schema.ts`)
+  from those two scripts (`src/i18n/**`, `src/portfolio/data/schema.ts`)
   uses explicit `.ts` specifiers, and
   `tsconfig.json#allowImportingTsExtensions` is what lets TypeScript
   accept them. The rest of `src/` keeps the repo-wide extensionless
@@ -190,7 +190,7 @@ to NFC, and neither can mint a URL because non-ASCII is refused first.
    or get a collision audit is an owner decision; today's data is
    ASCII-only.
 3. **The visitor-locale question is now partly answered by Issue #430.**
-   `src/home/format.ts` (home obligation) landed after this ADR and
+   `src/home/text/format.ts` (home obligation) landed after this ADR and
    declares a typed `HomeLocale` ('en' | 'ja' | 'ko') plus a `'UTC'`
    default, and documents that auto-negotiation (`Accept-Language`,
    URL prefix, cookie) is deliberately not implemented. That satisfies
@@ -202,7 +202,7 @@ to NFC, and neither can mint a URL because non-ASCII is refused first.
    `explicit-locale`. The gate cannot enforce that part: it flags a
    call that names no locale, not one that names a *variable*, because
    the call site cannot be read to tell the two apart. The contract
-   belongs to the obligation that declares it, and `src/home/format.ts`
+   belongs to the obligation that declares it, and `src/home/text/format.ts`
    declares its own.
 4. **`/tools/$slug` is a published URL space that this policy does not
    cover.** `src/routes/tools.$slug.tsx` derives its lookup key with

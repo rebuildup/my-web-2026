@@ -2,21 +2,21 @@ import { Link, createFileRoute, notFound } from '@tanstack/react-router';
 import { useCallback, useRef } from 'react';
 import type { HTMLAttributeReferrerPolicy, ReactNode } from 'react';
 import { css } from '../../styled-system/css';
-import { PublicNav } from '../editorial/nav';
-import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
-import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
-import { Container } from '../editorial/primitives/Container';
-import { SectionHeading } from '../editorial/primitives/SectionHeading';
-import { focusRing, linkAccent } from '../editorial/primitives/shared-styles';
+import { PublicNav } from '../editorial/menu';
+import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
+import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
+import { Container } from '../editorial/primitives/layout/Container.tsx';
+import { SectionHeading } from '../editorial/primitives/blocks/SectionHeading.tsx';
+import { linkAccent } from '../editorial/primitives/type/shared-styles.ts';
 import type {
 	AcceptedToolMessage,
 	EmbedViolation,
 	ToolHostMessageDeclaration,
-} from '../tools/embed-policy';
-import type { EmbedPrivacyViolation } from '../tools/embed-privacy';
-import type { BlockedToolView, DisabledToolView } from '../tools/public';
-import { loadToolPage } from '../tools/public';
-import { useToolHostMessage } from '../tools/use-tool-host-message';
+} from '../tools/embed/policy.ts';
+import type { EmbedPrivacyViolation } from '../tools/embed/privacy.ts';
+import type { BlockedToolView, DisabledToolView } from '../tools/public.ts';
+import { loadToolPage } from '../tools/public.ts';
+import { useToolHostMessage } from '../tools/useToolHostMessage.ts';
 
 /**
  * TanStack Start route for any Tool iframe shell.
@@ -46,7 +46,7 @@ import { useToolHostMessage } from '../tools/use-tool-host-message';
  * `/tools`, so the 404 path is a meaningful surface — not a blank
  * page with a default string. The breadcrumb chain also drops the
  * `/tools/$slug` leaf when the loader throws (see
- * `src/editorial/nav/route-labels.ts`), so the visible chrome
+ * `src/editorial/menu/route-labels.ts`), so the visible chrome
  * stops at "Home > Tools" rather than misleadingly showing a
  * stub "Tool" leaf for a slug that does not exist.
  *
@@ -93,7 +93,7 @@ import { useToolHostMessage } from '../tools/use-tool-host-message';
  * tolerance is Issue #183's behaviour change, not this file's call.
  *
  * Fail-closed embed policy (Issue #465): the loader runs
- * `evaluateToolEmbedPolicy()` (src/tools/embed-policy.ts) over the
+ * `evaluateToolEmbedPolicy()` (src/tools/embed/policy.ts) over the
  * manifest entry BEFORE deciding to render a frame. Three states:
  *
  *   - `embeddable` — the entry satisfies every referrer / origin /
@@ -113,7 +113,7 @@ import { useToolHostMessage } from '../tools/use-tool-host-message';
  *     (nothing to police; see the "Coming soon" copy below).
  *
  * Third-party contact contract (Issue #498): the loader ALSO runs
- * `evaluateEmbedPrivacy()` (`src/tools/embed-privacy.ts`) over the same
+ * `evaluateEmbedPrivacy()` (`src/tools/embed/privacy.ts`) over the same
  * entry. A violation blocks the frame exactly like an embed violation.
  * The former `click_to_load` consent gate was removed by owner decision
  * (PR #914): the iframe mounts directly, and the manifest's
@@ -198,7 +198,7 @@ export const Route = createFileRoute('/tools/$slug')({
 				// graduates from pilot to production.
 				//
 				// Issue #418: the exclusion is declared in
-				// `INDEX_EXCLUSIONS` (scripts/seo-head-contract.mjs), so
+				// `INDEX_EXCLUSIONS` (scripts/ogp/card.mjs), so
 				// the gate reads this as a recorded decision rather than
 				// as drift, and it still requires the canonical below.
 				{ name: 'robots', content: 'noindex' },
@@ -277,8 +277,8 @@ function ToolChrome({ children }: { children: ReactNode }) {
  *
  * This route deliberately renders no `<main>` landmark. `nav` and
  * `main` are separate decisions: restoring / removing the chrome does
- * not create a content landmark, and both `e2e/compat/contract.ts` and
- * `scripts/check-a11y-heading-landmarks.mjs` register `main: 'none'`
+ * not create a content landmark, and both `browser/compat/contract.ts` and
+ * `scripts/check-a11y/landmarks/rules.mjs` register `main: 'none'`
  * for the Tools surfaces.
  */
 function ToolNotFound() {

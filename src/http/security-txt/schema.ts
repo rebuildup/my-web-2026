@@ -3,7 +3,7 @@ import {
 	SECURITY_TXT_CANONICAL_URL,
 	type SecurityTxtDocument,
 	isSecurityTxtLive,
-} from './document';
+} from './document.ts';
 
 /**
  * Owner-controlled `security.txt` policy, and the publication decision

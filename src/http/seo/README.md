@@ -80,13 +80,13 @@ graph stays reciprocal by construction.
 | `src/http/seo/sitemap.test.ts` | workerd (pure module) | the document shape, escaping, or `lastmod` derivation regresses; the slug grammar diverges from `SLUG_REGEX`; the inventory and `PUBLIC_NAV_ITEMS` disagree in either direction. |
 | `src/http/seo/router.test.ts` | workerd (DI seam) | the HTTP contract (status / content type / cache / degradation) regresses. |
 | `src/portfolio/load.test.ts` | workerd + real D1 | the public-visibility boundary of `listPublishedProjectIndex` regresses. |
-| `scripts/check-sitemap-route-coverage.test.mjs` | `node --test` | a route exists in `src/routeTree.gen.ts` with no sitemap decision, an inventory entry is not a real route, or a listed URL is no longer the route's declared canonical. |
+| `scripts/check-sitemap/route-coverage.test.mjs` | `node --test` | a route exists in `src/routeTree.gen.ts` with no sitemap decision, an inventory entry is not a real route, or a listed URL is no longer the route's declared canonical. |
 
 The last one runs in `pnpm run test` (therefore `validate:fast` and CI)
 and is what makes "a new public page silently missing from the sitemap"
 a build failure instead of a crawl-time surprise.
-`scripts/check-test-wiring.mjs` fails if it is ever unwired. Reachability is the
-convention `scripts/run-script-tests.mjs` discovers with
+`scripts/check-suite/wiring.mjs` fails if it is ever unwired. Reachability is the
+convention `scripts/run/script-tests.mjs` discovers with
 (`scripts/*.test.mjs`), not a name an npm script has to spell out.
 
 ## Why Hono serves these

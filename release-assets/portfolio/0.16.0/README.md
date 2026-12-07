@@ -4,7 +4,7 @@ Repo-controlled immutable release assets for the **0.16.0 portfolio publication*
 
 ## Why this directory exists
 
-The production publication driver (`scripts/publish-portfolio-production.mjs`)
+The production publication driver (`scripts/publish/portfolio-production.mjs`)
 needs durable, content-addressable media to upload to R2. Two requirements
 make live fetching unacceptable:
 
@@ -49,7 +49,7 @@ release-assets/portfolio/0.16.0/
 Adding a new candidate requires:
 
 1. **Add the candidate ID to the code allowlist first**: append it to
-   `ALLOWED_CANDIDATE_IDS` in `scripts/publish-portfolio-production.mjs`
+   `ALLOWED_CANDIDATE_IDS` in `scripts/publish/portfolio-production.mjs`
    (module-level `Set`, near the top of the file). `validateManifest`
    rejects any `manifest.assets[i].candidate_id` outside this set, so
    **no validation step below can pass until the ID is in
@@ -86,7 +86,7 @@ re-downloads.
 
 ## See also
 
-- `scripts/publish-portfolio-production.mjs` — the driver that consumes
+- `scripts/publish/portfolio-production.mjs` — the driver that consumes
   this directory.
 - `release-assets/portfolio/0.16.0/manifest.json` — the structured
   contract.

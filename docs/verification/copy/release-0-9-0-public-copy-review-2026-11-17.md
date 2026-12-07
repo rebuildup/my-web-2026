@@ -1,8 +1,8 @@
 # v0.9.0 公開日本語 copy — owner 一括レビュー資料（PR #926）
 
-> これは **レビュー資料** であり、承認記録ではない。gate (`scripts/check-copy-editorial-approval.mjs`) の
+> これは **レビュー資料** であり、承認記録ではない。gate (`scripts/check-text/editorial-approval.mjs`) の
 > 出力を人間が一括確認できる形に整理したもの。承認・却下の判断は owner が行い、
-> 手順は [`docs/runbook/copy-editorial-approval.md`](../../runbook/copy-editorial-approval.md) §4.5。
+> 手順は [`docs/runbook/review/copy-editorial-approval.md`](../../runbook/copy-editorial-approval.md) §4.5。
 
 ## 1. 対象と識別情報
 
@@ -15,21 +15,21 @@
 | 重複を畳んだ承認対象 | **160 行**（added の一意 `(path, after)` 140 + removed 20） |
 | release 変更集合 fingerprint | `sha256:dca17a5986715878faf9d0c9e11ad6bd09a822b847e403a4bd460f6f5820d7e2` |
 | gate verdict | **NEEDS REVIEW** — この変更集合を覆う approval record は存在しない（owner 判断後に `pr-926` record を追加） |
-| 再現 | `node scripts/check-copy-editorial-approval.mjs --base=origin/main`（release head で実行） |
+| 再現 | `node scripts/check-text/editorial-approval.mjs --base=origin/main`（release head で実行） |
 
 fingerprint は「変更後の文面」全体に紐づく。**承認は文面に結び付く**ため、
 merge 前に copy が 1 文字でも変われば fingerprint が変わり、記録は stale になる（runbook §5）。
 
 ## 2. 既存の承認 record との対応
 
-`quality/copy-editorial-approvals.json` の **9 record はすべて `decision: "pending"`**
+`quality/text/editorial-approvals.json` の **9 record はすべて `decision: "pending"`**
 （owner の判断はどれも未記録。`reviewer: null`、provenance は `agent-recorded / unconfirmed`）。
 そのうち **本リリース差分に関係するのは 2 件だけ**で、どちらも **PR 単位の変更集合**の
 fingerprint であり、release 全体の変更集合（上記 fingerprint）は覆わない。
 
 | record | PR | base | fingerprint | comparisons | 今回の差分との関係 |
 | --- | --- | --- | --- | --- | --- |
-| `pr-943` | #943 | `release-0-9-0` | `sha256:ecaac7de…` | 22 | GitHub 活動カード 12・snapshot.ts 2・composer 2・guide/ledger 6（ledger 6 件は PR 内の format 差分で release 差分とは別単位）をカバー。**pending** |
+| `pr-943` | #943 | `release-0-9-0` | `sha256:ecaac7de…` | 22 | GitHub 活動カード 12・state.ts 2・composer 2・guide/ledger 6（ledger 6 件は PR 内の format 差分で release 差分とは別単位）をカバー。**pending** |
 | `pr-960` | #960 | `release-0-9-0` | `sha256:5bd9859d…` | 1 | composer.tsx の GitHub 活動説明文の before/after をカバー。**pending** |
 | その他 7 件 | #661/#655/#644/#663/#667/#619/#819 | 旧 release / `main` | — | — | **本差分に非該当**（v0.7.0 / v0.8.x 時点の変更集合。すでに main に公開済み） |
 
@@ -52,7 +52,7 @@ release の fingerprint `sha256:dca17a59…` を覆う record は存在しない
 - removed: **20**
 - ファイル数: **12**
 
-### `src/home/activity/GitHubActivityCard.tsx` — トップ「現在地」GitHub 活動カード（観測状態・件数・出所表示）
+### `src/home/feed/GitHubActivityCard.tsx` — トップ「現在地」GitHub 活動カード（観測状態・件数・出所表示）
 
 | # | before | after | 出現 | 既存 record の対応 |
 | --- | --- | --- | --- | --- |
@@ -68,13 +68,13 @@ release の fingerprint `sha256:dca17a59…` を覆う record は存在しない
 | 10 | — | `観測された公開リポジトリ {activity.repoCount.public} 件 ・ 非公開（名称非表示）{' '}` |  L94 | pr-943（pending） |
 | 11 | — | `{activity.repoCount.private} 件` |  L95 | pr-943（pending） |
 
-### `src/home/activity/github-activity.json` — 同カードの committed fallback スナップショット（9 プロジェクト分の表示名）
+### `src/home/feed/github-activity.json` — 同カードの committed fallback スナップショット（9 プロジェクト分の表示名）
 
 | # | before | after | 出現 | 既存 record の対応 |
 | --- | --- | --- | --- | --- |
 | 1 | — | `非公開プロジェクト` | ×9 L355,365,375 | — |
 
-### `src/home/activity/snapshot.ts` — fallback スナップショットの説明文（カード内リストの見出し説明）
+### `src/home/feed/live/stream/state.ts` — fallback スナップショットの説明文（カード内リストの見出し説明）
 
 | # | before | after | 出現 | 既存 record の対応 |
 | --- | --- | --- | --- | --- |
@@ -134,7 +134,7 @@ release の fingerprint `sha256:dca17a59…` を覆う record は存在しない
 | 7 | — | `${headline} — タップしてその場でプレイ` |  L1132 | — |
 | 8 | — | `タップしてその場でプレイ` |  L1183 | — |
 
-### `src/home/composer.tsx` — トップページ構成（セクション見出し・説明文・リンクラベル）
+### `src/home/chrome/composer.tsx` — トップページ構成（セクション見出し・説明文・リンクラベル）
 
 | # | before | after | 出現 | 既存 record の対応 |
 | --- | --- | --- | --- | --- |
@@ -237,7 +237,7 @@ release の fingerprint `sha256:dca17a59…` を覆う record は存在しない
 | 20 | — | `src/http/presence/schema.ts (受理するフィールドの allowlist)` |  L792 | — |
 | 21 | — | `src/http/presence/store.ts (upsert のみ・追記しない)` |  L793 | — |
 | 22 | — | `src/home/presence/reader.ts (公開側の再検証と鮮度チェック)` |  L794 | — |
-| 23 | — | `scripts/sync-discord-presence.mjs (本人のみ追跡・他者プレゼンスを読まない)` |  L795 | — |
+| 23 | — | `scripts/sync/discord-presence.mjs (本人のみ追跡・他者プレゼンスを読まない)` |  L795 | — |
 | 24 | — | `Issue #320 で追加した運営者本人のプレゼンス保存項目。owner が公開 wording を承認したため公開する。` |  L800 | — |
 | 25 | — | `GitHub アクティビティスナップショット（D1 `github_activity_snapshot`、単一行）` |  L808 | — |
 | 26 | — | `運営者の GitHub アクティビティの最新スナップショット 1 件分:公開リポジトリの名前・URL・直近の活動集計とフィード項目、非公開リポジトリは `private-` に続く12桁の16進文字列による安定 ID（名称は公開しません）と集計値のみ（実名・URL・owner・ブランチ・コミットメッセージ・Issue 本文・ハッシュは含まれません）。訪問者の識別子は含まれません。` |  L812 | — |
@@ -249,8 +249,8 @@ release の fingerprint `sha256:dca17a59…` を覆う record は存在しない
 | 32 | — | `migrations/0012_github_activity.sql (単一行テーブル)` |  L842 | — |
 | 33 | — | `src/http/activity/schema.ts (受理するフィールドの allowlist・private 仮名契約)` |  L843 | — |
 | 34 | — | `src/http/activity/store.ts (upsert のみ・追記しない)` |  L844 | — |
-| 35 | — | `src/home/activity/live.ts (公開側の再検証と鮮度による選択)` |  L845 | — |
-| 36 | — | `scripts/sync-github-activity.mjs (仮名化はシリアライズ前・ソルト未設定は fail-closed)` |  L846 | — |
+| 35 | — | `src/home/feed/live/stream.ts (公開側の再検証と鮮度による選択)` |  L845 | — |
+| 36 | — | `scripts/sync/github-activity.mjs (仮名化はシリアライズ前・ソルト未設定は fail-closed)` |  L846 | — |
 
 ### removed セグメント（全件）
 
@@ -259,17 +259,17 @@ hero.tsx の 7 件はヒーロー文言の**書き換え**。
 
 | path | before | 移動先/性質 |
 | --- | --- | --- |
-| `src/home/composer.tsx` | `サイトの状態` | 移動（added に同一文面あり） |
-| `src/home/composer.tsx` | `このサイトが今動いているか。binding の到達性、ページビュー、訪問者の反応を 1 つの面にまとめています。` | 移動（added に同一文面あり） |
-| `src/home/composer.tsx` | `プラットフォームの状態 / Platform health` | 移動（added に同一文面あり） |
-| `src/home/composer.tsx` | `みんなの反応 / Reactions` | 移動（added に同一文面あり） |
-| `src/home/composer.tsx` | `リアクションは mw_actor_id Cookie で同じブラウザを区別します (Cookie` | 移動（added に同一文面あり） |
-| `src/home/composer.tsx` | `を消すと別の訪問者として数えられます)。保存される項目と保持期間はページ下部の「データと保持期間」に記載しています。` | 移動（added に同一文面あり） |
-| `src/home/composer.tsx` | `ページビュー / Page views` | 移動（added に同一文面あり） |
-| `src/home/composer.tsx` | `各リクエストは短時間ウィンドウ内で重複加算されません。` | 移動（added に同一文面あり） |
-| `src/home/composer.tsx` | `Contact / お問い合わせ` | 移動（added に同一文面あり） |
-| `src/home/composer.tsx` | `現在 re-verified されている contact channel だけを掲載しています。Channel には用途別の説明が添えてあります。` | 移動（added に同一文面あり） |
-| `src/home/composer.tsx` | `<span lang="ja">Contact を見る</span>` | 移動（added に同一文面あり） |
+| `src/home/chrome/composer.tsx` | `サイトの状態` | 移動（added に同一文面あり） |
+| `src/home/chrome/composer.tsx` | `このサイトが今動いているか。binding の到達性、ページビュー、訪問者の反応を 1 つの面にまとめています。` | 移動（added に同一文面あり） |
+| `src/home/chrome/composer.tsx` | `プラットフォームの状態 / Platform health` | 移動（added に同一文面あり） |
+| `src/home/chrome/composer.tsx` | `みんなの反応 / Reactions` | 移動（added に同一文面あり） |
+| `src/home/chrome/composer.tsx` | `リアクションは mw_actor_id Cookie で同じブラウザを区別します (Cookie` | 移動（added に同一文面あり） |
+| `src/home/chrome/composer.tsx` | `を消すと別の訪問者として数えられます)。保存される項目と保持期間はページ下部の「データと保持期間」に記載しています。` | 移動（added に同一文面あり） |
+| `src/home/chrome/composer.tsx` | `ページビュー / Page views` | 移動（added に同一文面あり） |
+| `src/home/chrome/composer.tsx` | `各リクエストは短時間ウィンドウ内で重複加算されません。` | 移動（added に同一文面あり） |
+| `src/home/chrome/composer.tsx` | `Contact / お問い合わせ` | 移動（added に同一文面あり） |
+| `src/home/chrome/composer.tsx` | `現在 re-verified されている contact channel だけを掲載しています。Channel には用途別の説明が添えてあります。` | 移動（added に同一文面あり） |
+| `src/home/chrome/composer.tsx` | `<span lang="ja">Contact を見る</span>` | 移動（added に同一文面あり） |
 | `src/home/hero.tsx` | `開発・制作・活動をまとめる次の Personal Web Platform を構築しています。Portfolio /` | 削除/書き換え |
 | `src/home/hero.tsx` | `content / activity を段階的に移行中です。` | 削除/書き換え |
 | `src/home/hero.tsx` | `この 2026 edition は移行途中の public preview` | 削除/書き換え |

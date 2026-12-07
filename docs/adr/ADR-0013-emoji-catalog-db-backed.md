@@ -114,10 +114,10 @@ CREATE INDEX IF NOT EXISTS idx_reaction_emoji_catalog_enabled
   `HomeReactionsData.catalog` field. The home widget never imports
   the DB catalog module directly; the SSR loader primes the catalog
   and threads it through props.
-- `src/admin/emoji-catalog/load.ts` — admin CRUD `createServerFn`
+- `src/admin/emoji/load.ts` — admin CRUD `createServerFn`
   wrappers around the catalog functions (now imported from
   `src/reactions/`), each gated by `requireAdmin()`.
-- `src/admin/emoji-catalog/catalog.tsx` — admin UI view (list +
+- `src/admin/emoji/catalog.tsx` — admin UI view (list +
   per-row actions + create form).
 - `src/routes/admin.emoji-catalog.tsx` — `/admin/emoji-catalog`
   route file.
@@ -248,14 +248,14 @@ unchanged.
 - `getHomeReactionsImpl`, `addHomeReactionImpl`,
   `removeHomeReactionImpl` — read `env.DB` via the `HomeReactionsEnv`
   shape. Tests inject `DB: env.DB` (the workerd binding).
-- `src/admin/emoji-catalog/load.ts` — imports the catalog + slug
+- `src/admin/emoji/load.ts` — imports the catalog + slug
   validators from `src/reactions/` (previously from
   `src/http/reactions/`).
 - `src/admin/composer.tsx` — `AdminCapability.id` union extended to
   `'emoji-catalog'`.
 - `src/routes/admin.tsx` — capability list includes the catalog
   entry with `status: 'live'`.
-- `scripts/check-architecture.mjs` — `typeOnlyEdges` registry
+- `scripts/check/repo/architecture.mjs` — `typeOnlyEdges` registry
   extended to include `home → http`; the script now rejects value
   imports across that edge (was already forbidden in spec, now
   enforced automatically).
@@ -321,7 +321,7 @@ End-to-end coverage:
 - 6 home-loader integration tests in `src/home/reactions/load.test.ts`
   (3 of them new — DB-seeded catalog + disabled-slug rejection).
 - 3 admin-view stories in
-  `src/admin/emoji-catalog/catalog.stories.tsx`.
+  `src/admin/emoji/catalog.stories.tsx`.
 
 ## 8. References
 

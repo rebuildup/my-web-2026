@@ -4,7 +4,7 @@
 > Visibility: public (MIT)
 > Audience: contributor, agent, future-self
 > 典拠: Issue #527 が引用する Miro の見出し語「好きなもの > デザイン > タイポグラフィ/グリッドシステム/スイスデザイン」
-> 機械検証: scripts/check-typography-grid-choices-preview-parity.test.mjs
+> 機械検証: scripts/parity/personal/grid-choices.test.mjs
 > プレビュー: src/personal/typography-grid-swiss/TypographyGridChoices.stories.tsx
 
 この文書は、Issue #527 が引用する Miro の 3 概念（タイポグラフィ / グリッドシステム / スイスデザイン）を、**token の移植ではなく視覚判断の背景**として採否を記録するものである。画面の見た目の模倣ではない。判断の理由と採用・保留・却下の記録である。
@@ -46,7 +46,7 @@
 ### 代わりに使う典拠
 
 - src/editorial/layout-system.md — このサイトが出荷する唯一のグリッド（12 列 / 4・8 分割 / spacing rhythm / 型の role 表）。
-- src/editorial/tokens.ts — 出荷する size scale と font token。
+- src/editorial/type/tokens.ts — 出荷する size scale と font token。
 - src/styles.css — 日本語の折り返し契約（word-break: auto-phrase / text-wrap: pretty）と metric 互換 fallback。
 - src/home/capabilities/grid.tsx — 現状の capability 行の組合せ（stack 型の label / summary）。
 - src/home/capabilities/registry.ts — 比較に用いる 4 行の実データ。
@@ -202,10 +202,10 @@
 
 ### 機械検証
 
-- 一致検証: scripts/check-typography-grid-choices-preview-parity.test.mjs が、Markdown の ## 見出し・### 見出し・箇条書き・段落と、preview データの heading / bullets / lead を突き合わせる。
+- 一致検証: scripts/parity/personal/grid-choices.test.mjs が、Markdown の ## 見出し・### 見出し・箇条書き・段落と、preview データの heading / bullets / lead を突き合わせる。
 - 比較対象の文字列: 同じ test が、比較に用いた文字列が Markdown にも preview にも同じ形で存在することを確認する。
 - 検証画像: docs/verification/influences/typography-grid-choices.webp（shipped story を local harness で描画し、Playwright で撮影して sharp で WebP 化したもの）。
-- 再現: node scripts/capture-typography-grid-choices.mjs
+- 再現: node scripts/capture-typography/grid-choices.mjs
 
 ## 8. 未確認（owner 確認待ち）
 

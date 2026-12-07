@@ -115,7 +115,7 @@ bytes 照合の結果: `BYTES match`（498 files / 31,810,730 bytes）、`SECRET
 
 `60c72b08` の digest（`1037ea15…`、31,810,730 bytes）と**完全に一致**する。
 `60c72b08` → `bf755716` の差分は `docs/release.md`、`docs/runbook/**`、
-`docs/security/supply-chain-artifact-attestation.md`、`.github/workflows/ci.yml`
+`docs/security/supply-chain/artifact-attestation.md`、`.github/workflows/ci.yml`
 のコメント、および証跡文書であり、build output に入る byte を一切変更しない。
 この一致は「docs のみの差分が artifact を変えない」ことの実測であり、
 以降 docs だけの commit に対して freeze を繰り返さない判断の根拠になる。

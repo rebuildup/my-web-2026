@@ -2,7 +2,7 @@
 
 - **設計正本**: `docs/visual/github-profile-readme.md` §29.21
 - **対象ブランチ**: `1393m` → `1439`（Release PR #1432）
-- **レンダリング**: `scripts/render-github-profile-typography.mjs` — コミット済み fixture データを同一 zoom（SVG px 1:1）でラスタライズし、4 surface を同一スタックへ合成。単体 SVG ではなく**全プロフィール**を比較対象とする。
+- **レンダリング**: `scripts/render/profile-typography.mjs` — コミット済み fixture データを同一 zoom（SVG px 1:1）でラスタライズし、4 surface を同一スタックへ合成。単体 SVG ではなく**全プロフィール**を比較対象とする。
 - **承認状態**: **視覚受入（#1393）・正式公開（PR #1432）ともに人間の明示承認待ち**。
 
 ---
@@ -63,11 +63,11 @@
 | 検証 | 結果 |
 |---|---|
 | `pnpm exec vitest run`（全体） | **248 files / 3934 passed**（1 expected fail / 1 skipped） |
-| `pnpm exec vitest run src/http/github-profile/design.test.ts src/http/github-profile/bands.test.ts` | **2 files / 58 passed** |
-| `node --test scripts/check-github-profile-typography.test.mjs` | **2/2 pass**（`ls:` / 第2幅テーブル / 旧 50px の残存ゼロ） |
-| `node scripts/capture-github-profile-motion.mjs --check` | **16/16 PASS**、全バリアント `docReduce=0` |
-| `node scripts/audit-github-profile-motion-frames.mjs` | `TOTAL issues=0` |
-| `node scripts/check-reduced-motion.mjs` | OK |
+| `pnpm exec vitest run src/http/github-profile/render/design.test.ts src/http/github-profile/data/bands.test.ts` | **2 files / 58 passed** |
+| `node --test scripts/check-github/profile-typography.test.mjs` | **2/2 pass**（`ls:` / 第2幅テーブル / 旧 50px の残存ゼロ） |
+| `node scripts/capture-github/profile-motion.mjs --check` | **16/16 PASS**、全バリアント `docReduce=0` |
+| `node scripts/audit/profile-frames.mjs` | `TOTAL issues=0` |
+| `node scripts/check-reduced/motion.mjs` | OK |
 | `pnpm run typecheck` / `format:check` / `lint:check` / `architecture:check` / `docs:contamination:check` | 全 PASS |
 
 v34 の Discord 状態表示・Rank 値・データ値・局所アンビエントモーションは不変。寸法は上限として維持し、空白確保のための固定は行っていない。

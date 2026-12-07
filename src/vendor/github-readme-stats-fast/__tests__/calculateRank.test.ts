@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calculateRank } from '../calculateRank';
+import { calculateRank } from '../calculateRank.ts';
 
 /**
  * Regression suite for vendored `calculateRank` (Issue #1433).

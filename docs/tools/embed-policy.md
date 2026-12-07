@@ -2,7 +2,7 @@
 
 > Canonical description of the host's iframe / `postMessage` contract
 > for Tools. The executable definition is
-> [`src/tools/embed-policy.ts`](../../src/tools/embed-policy.ts);
+> [`src/tools/embed/policy.ts`](../../src/tools/embed/policy.ts);
 > this document explains why each rule exists and how to change it
 > safely.
 >
@@ -30,7 +30,7 @@ still foreign code, so its sandbox rules (and the `allow-same-origin`
 rejection) remain in force.
 
 Until Issue #465 the only enforcement was one conditional inside
-`scripts/check-tools-manifest.mjs` that flagged
+`scripts/check-tools/manifest.mjs` that flagged
 `allow-scripts allow-same-origin`. Everything else — referrer policy,
 frame origin, the message channel — was convention expressed in ADR
 prose rather than in code.
@@ -67,8 +67,8 @@ that PR red. So the contract is split by what each half can know:
   structural invariants (unique slugs, a non-empty `disabled_reason` on
   every waiting Tool, a non-empty Japanese description) — never on a
   frozen count or a frozen slug.
-- **E2E = the shipped manifest, derived.** `e2e/nav.spec.ts` and
-  `e2e/tools-index.spec.ts` read `src/tools/manifest.json` and branch
+- **E2E = the shipped manifest, derived.** `browser/nav.spec.ts` and
+  `browser/tools/index.spec.ts` read `src/tools/manifest.json` and branch
   on it: with a waiting Tool they assert the placeholder surface on the
   FIRST waiting slug; with none they assert that the index carries NO
   coming-soon badge and that every card links to its detail route, and
@@ -127,8 +127,8 @@ not a weaker declaration:
 
 The rule is `embed.sandbox.not-allowed-for-first-party`, and it rejects
 ANY string value. It is pinned by
-`src/tools/embed-policy.test.ts` and
-`scripts/check-tools-manifest.test.mjs`, both of which assert the
+`src/tools/embed/policy.test.ts` and
+`scripts/check-tools/manifest.test.mjs`, both of which assert the
 violation for `allow-scripts`, `allow-scripts allow-same-origin`, and
 the empty string.
 
@@ -184,7 +184,7 @@ sandbox token, so it is external-only.
 requires `allow-scripts` first and single-space separators, while this
 policy (`parseTokenList`) accepts any order and any whitespace. The
 stricter definition is safe but is NOT the authority:
-`src/tools/embed-policy.ts` is. If ajv validation is ever wired into
+`src/tools/embed/policy.ts` is. If ajv validation is ever wired into
 the verifier, reconcile the two.
 
 ### 3. referrer policy
@@ -222,7 +222,7 @@ src against a stand-in host origin (`https://host.invalid`, never
 contacted) and compares origins; anything that lands elsewhere is
 `cross-origin` and fails the gate as `embed.frame-src.cross-origin`.
 The rules and their traps are pinned by
-`src/tools/embed-policy.test.ts` → `Tool embed policy — frame origin`.
+`src/tools/embed/policy.test.ts` → `Tool embed policy — frame origin`.
 
 ### 5. The message channel is opt-in
 
@@ -262,7 +262,7 @@ frame is not sandboxed, so it runs on the host origin and a message it
 posts carries that concrete origin. A `'self'` declaration resolves to
 the host origin and **matches** at runtime. This is the normal case
 for a first-party Tool, and it is pinned by
-`src/tools/embed-policy.test.ts` → `Tool embed policy — message origin
+`src/tools/embed/policy.test.ts` → `Tool embed policy — message origin
 by delivery kind`.
 
 **`external_exception` — still opaque.** The frame is sandboxed
@@ -285,7 +285,7 @@ identity, which weakens or replaces the exact-origin rule. That is an
 architectural decision — ADR-0006's own re-evaluation trigger, now
 scoped by ADR-0020 to the external kind — and is deliberately **not**
 decided here. The current refusal is pinned by
-`src/tools/embed-policy.test.ts` → `Tool embed policy — message origin
+`src/tools/embed/policy.test.ts` → `Tool embed policy — message origin
 by delivery kind` so it cannot be forgotten.
 
 ##### The two contracts that would resolve the external channel (owner decision)
@@ -332,7 +332,7 @@ correct outcome. The first-party channel is unaffected.
 
 | surface                                | when                       | on violation                                     |
 | -------------------------------------- | -------------------------- | ------------------------------------------------ |
-| `scripts/check-tools-manifest.mjs`     | `pnpm run tools:check` (inside `validate:fast`) | exit 1, commit blocked                            |
+| `scripts/check-tools/manifest.mjs`     | `pnpm run tools:check` (inside `validate:fast`) | exit 1, commit blocked                            |
 | `src/routes/tools.$slug.tsx`           | per request                | `blocked` placeholder, no iframe                  |
 | `src/tools/use-tool-host-message.ts`   | per mount                  | no listener attached                             |
 
@@ -345,22 +345,22 @@ commit instead of shipping a manifest the route will refuse to render.
 `host_disabled` returns `[]` because nothing is framed.
 
 All three import the same module, so a rule cannot be relaxed in one
-place and enforced in another. `scripts/check-tools-manifest.mjs`
+place and enforced in another. `scripts/check-tools/manifest.mjs`
 loads the `.ts` module through Node type stripping (`package.json`
 requires Node >= 22.18).
 
 ## Tests (local fixtures only)
 
-- `src/tools/embed-policy.test.ts` — the live manifest plus hostile
+- `src/tools/embed/policy.test.ts` — the live manifest plus hostile
   fixtures for every rule, the first-party no-sandbox rule (including
   the empty-string case), the external token grammar, the runtime
   guard, listener attachment, and both directions of the message
   channel.
 - `src/tools/registry.test.ts` — the registry summary carries no
   sandbox for a first-party Tool.
-- `scripts/check-tools-manifest.test.mjs` — the same decisions through
+- `scripts/check-tools/manifest.test.mjs` — the same decisions through
   the verifier's own entry point.
-- `test/integration/lazy-media-contract.test.ts` — the rendered shell
+- `test/contract/media/lazy.test.ts` — the rendered shell
   for a shipped Tool contains `referrerPolicy="no-referrer"` and no
   `sandbox=` attribute.
 
@@ -429,7 +429,7 @@ refuse it too.
 
 ## Changing a rule
 
-1. Edit `src/tools/embed-policy.ts` and its tests in the same commit.
+1. Edit `src/tools/embed/policy.ts` and its tests in the same commit.
 2. `pnpm run tools:check` (the module is the single source of truth —
    there is nothing else to update).
 3. If the change weakens isolation (a new free sandbox token for an
@@ -445,7 +445,7 @@ refuse it too.
 
 Whether the framed document **contacts anyone**. That is Issue #498's
 contract: [`embed-privacy.md`](./embed-privacy.md) —
-[`src/tools/embed-privacy.ts`](../../src/tools/embed-privacy.ts)
+[`src/tools/embed/privacy.ts`](../../src/tools/embed/privacy.ts)
 requires every embeddable Tool to declare the third-party origins its
 artefact may contact, derives the consent mode from that declaration,
 and gates the frame behind an explicit activation. Read this document

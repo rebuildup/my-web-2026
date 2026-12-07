@@ -1,15 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import inventoryJson from '../../quality/asset-license-inventory.json';
-import { css, cx } from '../../styled-system/css';
-import { DataTable } from '../editorial/table-code';
-import { AssetLicenseReview } from './AssetLicenseReview';
-import {
-	type AssetLicenseRecord,
-	type AssetReview,
-	EVIDENCE_STATUS_LABEL,
-	KIND_LABEL,
-	evaluateAssetLicense,
-} from './contract.ts';
+import inventoryJson from '../../quality/licensing/license-inventory.json';
+import { css } from '../../styled-system/css';
+import { DataTable } from '../editorial/blocks/table.tsx';
+import { AssetLicenseReview } from './AssetLicenseReview.tsx';
+import { type AssetLicenseRecord, type AssetReview, evaluateAssetLicense } from './contract.ts';
 import { assetInventoryTable } from './inventory-table.ts';
 import { faceValueObservations, parseAssetInventoryValue } from './inventory.ts';
 

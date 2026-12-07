@@ -28,7 +28,7 @@ artifact / bytes のみを対象とする。
 
 run の job 結果: `validate` success（12m25s）、`storybook axe` success（97 tests passed）。
 E2E は **171 passed / 2 skipped / flaky 0**（前回候補で flaky だった
-`e2e/portfolio.spec.ts` archived-slug 404 visibility-boundary は今回
+`browser/portfolio/page.spec.ts` archived-slug 404 visibility-boundary は今回
 初回 PASS。Issue #1037 の infra flake は再発せず）。
 
 ローカル側の包括ゲート: `pnpm run validate:release` を HEAD

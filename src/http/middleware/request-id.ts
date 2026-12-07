@@ -14,7 +14,7 @@ import { createMiddleware } from 'hono/factory';
  *
  * The charset constraint is not cosmetic: since Issue #457 the id is
  * also published in the **body** of a public 5xx response
- * (`src/http/errors.ts`), so an unconstrained echo would let any
+ * (`src/http/core/errors.ts`), so an unconstrained echo would let any
  * client string ride along inside a documented contract field.
  *
  * Used by all `/api/v1/*` routes (mounted in `src/http/hono.ts`) so
@@ -34,7 +34,7 @@ const ACCEPTED_REQUEST_ID = new RegExp(`^[A-Za-z0-9._:-]{1,${MAX_REQUEST_ID_LENG
 
 /**
  * Whether a client-supplied `X-Request-Id` may be reused verbatim.
- * Exported for `src/http/errors.test.ts` — the same rule decides
+ * Exported for `src/http/core/errors.test.ts` — the same rule decides
  * whether a reporter's own id survives into the public body.
  */
 export function isAcceptedRequestId(value: string | undefined | null): value is string {
@@ -60,7 +60,7 @@ export const requestIdMiddleware = createMiddleware<{
 /**
  * Mint a correlation id for a request that did not supply one.
  *
- * Exported for `src/http/errors.ts`: the boundary prefixes other
+ * Exported for `src/http/core/errors.ts`: the boundary prefixes other
  * than `/api/v1/*` do not run this middleware, so the redaction
  * fallback needs the same generator rather than a second
  * implementation with a different format.

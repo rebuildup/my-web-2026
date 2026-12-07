@@ -1,10 +1,10 @@
 # 現在地セクション — 検証記録 (Issue #316)
 
 > Home の「現在地 / Where I am now」セクションの**実描画の検証記録**である。
-> 実装の契約は `src/home/current/**`、データの正本は
-> [`../../../src/home/current/roster.ts`](../../../src/home/current/roster.ts)
+> 実装の契約は `src/home/now/**`、データの正本は
+> [`../../../src/home/now/data/roster.ts`](../../../src/home/now/data/roster.ts)
 > (owner が編集する roster) と
-> [`../../../src/home/current/git-facts.json`](../../../src/home/current/git-facts.json)
+> [`../../../src/home/now/data/git-facts.json`](../../../src/home/now/data/git-facts.json)
 > (このリポジトリの履歴のスナップショット)。
 > この Issue は **Draft のまま**で、owner が値を書き終えるまで Ready にしない。
 
@@ -14,10 +14,10 @@
 
 | 主張 | どう担保しているか | どこで確かめるか |
 | --- | --- | --- |
-| 値には**出所**が付く | 事実は `ProjectFact<T>` (`value` / `source` / `observedOn`) として運ばれ、描画側が `手書き` / `git` / `GitHub` を必ず並べる。活動量には**計測日**も付く (`（2026-11-01 時点）`) | `src/home/current/CurrentProjects.test.tsx`、本 document の画像 |
+| 値には**出所**が付く | 事実は `ProjectFact<T>` (`value` / `source` / `observedOn`) として運ばれ、描画側が `手書き` / `git` / `GitHub` を必ず並べる。活動量には**計測日**も付く (`（2026-11-01 時点）`) | `src/home/now/CurrentProjects.test.tsx`、本 document の画像 |
 | 無い値は**出さない** | 事実が無ければ行そのものが出ない。`未記入` / ダッシュ / 0 での穴埋めはしていない | `CurrentProjects.test.tsx` の「absent facts are omitted, not filled」 |
-| 数字は**再現できるものだけ** git 由来にする | `my-web-2026` の開始日・最終更新・コミット数は `scripts/sync-home-git-facts.mjs` が履歴から作り、`pnpm run current:facts:check` が形・暦・件数を再検査する。手で書いた値ではない | `src/home/current/git-facts.test.ts`、`scripts/check-home-git-facts.test.mjs` |
-| 一覧は roster が唯一の id 源 | provider が roster に無い id を返してもレコードにならない（将来の GitHub 連携が一覧を増やせない） | `src/home/current/source.test.ts` の `composeRecords` |
+| 数字は**再現できるものだけ** git 由来にする | `my-web-2026` の開始日・最終更新・コミット数は `scripts/tasks/git-facts.mjs` が履歴から作り、`pnpm run current:facts:check` が形・暦・件数を再検査する。手で書いた値ではない | `src/home/now/data/git-facts.test.ts`、`scripts/check-home/git-facts.test.mjs` |
+| 一覧は roster が唯一の id 源 | provider が roster に無い id を返してもレコードにならない（将来の GitHub 連携が一覧を増やせない） | `src/home/now/data/source.test.ts` の `composeRecords` |
 | 段階は**構造**で、点数ではない | 全件に段階があるときだけ見出し（`主軸` / `並行` / `副次` / `休止`）、一部だけなら行内タグ。空の段階は描かない | `source.test.ts` の `groupByWeight` |
 | motion は**実データの差分**だけで発火する | 比較するのは保存済み事実のみ（導出値 `1 か月` / `今日` / 30 日件数は含めない）。初回訪問は何も動かない | `use-changed-projects.test.ts`、下記の観測値 |
 | 低減設定で情報は失われない | `prefers-reduced-motion: reduce` ではマーカーは残り、フェードだけが消える | `change-marker-reduced` の観測（marker 1 / animated 0） |
@@ -54,15 +54,15 @@ DOM を読み返して**次を判定する。判定は `verdict.ok === true` で
 ## 再現手順
 
 ```sh
-pnpm exec vitest run src/home/current src/privacy test/integration/home-about-current-consistency.test.ts
-node --test scripts/check-home-git-facts.test.mjs
+pnpm exec vitest run src/home/now src/privacy test/contract/platform/home-consistency.test.ts
+node --test scripts/check-home/git-facts.test.mjs
 pnpm run current:facts:check          # スナップショットの形・暦・件数
 pnpm run capture:home-current-projects # 7 枚 + 観測判定 (WebP のみ)
 ```
 
-- 撮影は `src/home/current/CurrentProjects.stories.tsx` の `Shipped` を
+- 撮影は `src/home/now/CurrentProjects.stories.tsx` の `Shipped` を
   そのまま harness で描く。Storybook の static build は manager-only なので
-  `iframe.html` を使わない（`scripts/capture-error-state-gallery.mjs` と同じ理由）。
+  `iframe.html` を使わない（`scripts/capture-error/state-gallery.mjs` と同じ理由）。
 - 画像はいずれも WebP、幅 1600 以下・quality 80・予算内（30〜35 kB）。
 - 数値は撮影日時点のもので、履歴と roster が変われば変わる。
   **画像の数値を契約として読まないこと**（契約は上表の marker / animated）。
@@ -78,14 +78,14 @@ pnpm run capture:home-current-projects # 7 枚 + 観測判定 (WebP のみ)
 | 説明 | `続けているプロジェクトと、始めた日・最後に動いた日・そこに入れている量です。計測した値には出所（手書き / git）を添えています。` | 同上 |
 | 集計 | `全 N 件。YYYY-MM-DD 時点・直近 30 日の更新は N 件です。` / `…はありません。` | 同上 |
 | ラベル | `開始` / `最終更新` / `直近 N 日` / `N 件` | 同上 |
-| 段階 | `主軸` / `並行` / `副次` / `休止` | `src/home/current/source.ts` |
+| 段階 | `主軸` / `並行` / `副次` / `休止` | `src/home/now/data/source.ts` |
 | 出所 | `手書き` / `git` / `GitHub` | 同上 |
 | マーカー | `前回の表示から更新` | `CurrentProjects.tsx` |
 | 空状態 | `現在、公開している進行中のプロジェクトはありません。` | 同上 |
-| roster の一行説明 | 4 件（`my-web-2026` / `Tastile` / `After Effects` / `AI coding agent`） | `src/home/current/roster.ts` |
+| roster の一行説明 | 4 件（`my-web-2026` / `Tastile` / `After Effects` / `AI coding agent`） | `src/home/now/data/roster.ts` |
 
 加えて `quality/stale-content-review.json` に「今」を指す文面
-（見出し・空状態）の記録がある。`src/home/current/derive.ts` の `今日` は
+（見出し・空状態）の記録がある。`src/home/now/data/derive.ts` の `今日` は
 計算で出る実行時ラベルなので `excludedExpressions` に明示した。
 
 ## まだ確定していないこと

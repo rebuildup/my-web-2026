@@ -8,8 +8,8 @@
   Infisical CLI ログイン済みセッション + Infisical `prod` / `dev`
   のプロセス内注入）で実行した。
 - 手順の正本: [`docs/release.md`](../../release.md) step 9、
-  [`docs/runbook/r2-media-key-set-audit.md`](../../runbook/r2-media-key-set-audit.md)、
-  [`docs/runbook/secret-rotation-status.md`](../../runbook/secret-rotation-status.md)
+  [`docs/runbook/data/r2-media-key-set-audit.md`](../../runbook/r2-media-key-set-audit.md)、
+  [`docs/runbook/secrets/rotation-status.md`](../../runbook/secret-rotation-status.md)
 - 先行記録: [v0.21.0 437b6dda](./release-step-9-operator-gate-2026-12-02-v0210-437b6dda.md)
 
 **値は一切出力・記録していない**（status-only 契約、AGENTS.md §4）。
@@ -30,7 +30,7 @@
 [r2-key-set] verdict=OK
 [r2-key-set] reason=-
 [r2-key-set] keys_total=180 keys_inside_allowlist=180 keys_outside_allowlist=0
-[r2-key-set] allowlist_prefixes=3 prefix_source=src/cloudflare/media-visibility.ts
+[r2-key-set] allowlist_prefixes=3 prefix_source=src/cloudflare/media/visibility.ts
 [r2-key-set] pages_walked=1 enumeration=complete
 [r2-key-set] diff=none
 ```
@@ -67,7 +67,7 @@ binding 観測）まで実施。transcript は status-only（値なし）。
 
 ## v0.21.0 候補 30528d3a 固有の補足
 
-- PR #1436（#1435）の製品コード差分は `src/http/github-profile/bands.ts`・
+- PR #1436（#1435）の製品コード差分は `src/http/github-profile/data/bands.ts`・
   `src/vendor/github-readme-stats-fast/calculateRank.ts` のみで、secret・
   binding・外部 API・R2 key 空間・配信基盤に変更なし。
 - PR #1438（#1437）の `tar@8.0.2` 更新により `Dependency advisory audit` は

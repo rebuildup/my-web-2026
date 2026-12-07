@@ -1,7 +1,7 @@
 # 状態表示の色依存を検証する（Issue #411）
 
 > 検証対象: `/` の Status セクション（`src/home/status/`）と `/portfolio` の
-> カード category 表现（`src/portfolio/components/ProjectCard.tsx`）。
+> カード category 表现（`src/portfolio/components/cards/Tile.tsx`）。
 > 判定の物差しは [WCAG 2.2](https://www.w3.org/TR/WCAG22/) の
 > **SC 1.4.1 Use of Color (Level A)**。参照実装は
 > [colors.md §accent.\* token roles](../../../src/editorial/colors.md)。
@@ -15,7 +15,7 @@
 | Status badge | `ok` だけ accent 塗り、`degraded` と `unreachable` は同じ neutral 塗り | 3 状態すべて同じ角丸ピル |
 | Portfolio card rule | `accent.category.<facet>` を塗った 4px の rule（4 hue × 同一形状） | 4 category すべて同じ bar |
 
-`StateMark`（`src/editorial/primitives/StateMark.tsx`）が形状語彙を持ち（1 要素の `<span>` + `clip-path`。
+`StateMark`（`src/editorial/primitives/feedback/StateMark.tsx`）が形状語彙を持ち（1 要素の `<span>` + `clip-path`。
 inline `<svg>` は採用しない — 理由下記）、
 status 4 状態は **円 / 三角 / 交叉 / 破れた輪**、category 4 種は
 **菱形 / 正方形 / 横棒 / シェブロン** を使う。badge / card の既存テキストと
@@ -37,7 +37,7 @@ status 4 状態は **円 / 三角 / 交叉 / 破れた輪**、category 4 種は
 | SC 1.3.1 Info and Relationships | A | status 行 | 適合 — 構造は変更なし（`<dl>` / `<dt>` / `<dd>`）。色を情報の符号化に使っていない |
 | SC 4.1.2 Name, Role, Value | A | status / portfolio | 適合 — 新しい role / 属性は無く、mark は accessibility tree から消える |
 
-### 非テキストコントラスト（`src/editorial/tokens.ts` の値から算出した実測）
+### 非テキストコントラスト（`src/editorial/type/tokens.ts` の値から算出した実測）
 
 | 要素 | light | dark |
 | --- | --- | --- |
@@ -53,8 +53,8 @@ SC 1.4.11 の下限は 3 : 1。mark は自前の色を持たず `currentColor` �
 | 検査 | 手段 | 結果 |
 | --- | --- | --- |
 | 3 状態が別々の mark kind を要求する | `src/home/status/tiles.test.tsx`（SSR markup の `data-state-mark`） | pass（Issue #502 で 4 状態へ） |
-| 4 category が別々の mark kind を要求する | `src/portfolio/components/ProjectCard.test.tsx`（SSR markup の `data-state-mark`） | pass |
-| **8 形状のシルエット（解決結果）が相互に異なる** | `src/editorial/primitives/StateMark.test.tsx` — inline `clip-path` + Panda utility class（=`border-radius` の有無）を突き合わせて比較 | pass（8/8 ユニーク。`design` を `null` に落とす等の回帰で落ちる） |
+| 4 category が別々の mark kind を要求する | `src/portfolio/components/cards/Tile.test.tsx`（SSR markup の `data-state-mark`） | pass |
+| **8 形状のシルエット（解決結果）が相互に異なる** | `src/editorial/primitives/feedback/StateMark.test.tsx` — inline `clip-path` + Panda utility class（=`border-radius` の有無）を突き合わせて比較 | pass（8/8 ユニーク。`design` を `null` に落とす等の回帰で落ちる） |
 | mark が 1 要素・子要素 0 | 同上 | pass（8 kind すべて `<span …></span>`。per-card +1 node の根拠） |
 | 全 kind が同じ継承色（`currentColor`）で、kind 固有の色クラスを持たない | 同上 | pass（kind ごとに増える class token は `ok` の radius Utility 1 個のみ） |
 | 実寸 8px で 8 形状が互いに混ざらない | `SHAPE_CLIP` の polygon を 8×8 SVG に変換してラスタライズ（libvips、alpha ≥ 128 で二値化）し、ペア間 RMS を比較（0 = 同一 / 255 = 完全反転） | pass（status 4 種の最小ペア 135.2、category 4 種の最小ペア 149.5。下段のビットマップ） |
@@ -171,7 +171,7 @@ RMS のとおり `ok` / `degraded` / `unreachable` と最小 135.2 の離隔を�
 
 | 項目 | 状態 |
 | --- | --- |
-| 形状の幾何学的非同一（8 kind すべて） | `src/editorial/primitives/StateMark.test.tsx`（commit 済み） |
+| 形状の幾何学的非同一（8 kind すべて） | `src/editorial/primitives/feedback/StateMark.test.tsx`（commit 済み） |
 | 8px ラスタライズの RMS | **上表の値**。§既知の制約のとおり測定スクリプトは未 commit（2026-10-22 に一時スクリプトで再測定） |
 | 実描画の証拠 | `docs/verification/ops/status-incident-context.webp`（desktop 1440）/ `status-incident-context-mobile.webp`（mobile 390）。未観測の行と到達不能の行が同じフレーム内に並ぶ |
 | AT 実機（スクリーンリーダー）での読み上げ | **未実施**（#411 と同じ制約。AT 側は Chromium の accessibility tree で確認済み） |
@@ -222,6 +222,6 @@ emulate** した（story 側を 2 つに増やしていない）。
   当初 `<svg>` で実装したが、`test/fixtures/markdown-xss-fixtures.ts` は
   article 領域内の `<svg` を「実行可能 markup」として検出する（Issue #451 の
   `<svg onload>` コーパス）ため、`/portfolio` 一覧の card（1 行 = 1 `<article>`）が
-  `test/integration/markdown-xss-ssr.test.ts` を落とした。セキュリティ不変条件を
+  `test/contract/media/markdown-xss.test.ts` を落とした。セキュリティ不変条件を
   装飾のために弱める判断はしなかった。副次的に、1 要素・子要素 0 で
   per-card DOM cost も最小（+1 node）になった。

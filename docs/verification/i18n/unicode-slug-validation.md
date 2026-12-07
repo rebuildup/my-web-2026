@@ -10,9 +10,9 @@
 
 | 項目 | 値 |
 | --- | --- |
-| 描画対象 | `src/i18n/fixtures.ts` の判断表 17 行を、**出荷済みポリシー**（`describeUnicode` / `classifySlugCandidate`）と**出荷済み grammar**（`EMOJI_SLUG_GRAMMAR` / `PORTFOLIO_SLUG_GRAMMAR`）で分類した結果 |
-| capture 手段 | `node scripts/capture-i18n-unicode-slug.mjs`（= `pnpm run capture:i18n-verification`） |
-| 描画 CSS | `src/editorial/semantic-tokens.ts`（light）を CSS custom property に解決したもの。**webfont は取得しない**（宣言のみ、システム fallback で描画） |
+| 描画対象 | `src/i18n/text/fixtures.ts` の判断表 17 行を、**出荷済みポリシー**（`describeUnicode` / `classifySlugCandidate`）と**出荷済み grammar**（`EMOJI_SLUG_GRAMMAR` / `PORTFOLIO_SLUG_GRAMMAR`）で分類した結果 |
+| capture 手段 | `node scripts/capture-i18n/unicode-slug.mjs`（= `pnpm run capture:i18n-verification`） |
+| 描画 CSS | `src/editorial/type/semantic-tokens.ts`（light）を CSS custom property に解決したもの。**webfont は取得しない**（宣言のみ、システム fallback で描画） |
 | viewport / DPR | 1440 x 900 / 1（`fullPage` 撮影） |
 | 生成物サイズ | 1440 x 3812 px、**265 kB** WebP（quality 75、budget 300 kB） |
 | 撮影時の fixture 行数 | 17（`assertFixtureCount` が 17 以外で失敗する。空または部分的な画面の黙認をしない） |
@@ -20,7 +20,7 @@
 | 再現性 | 判断表と分類結果は決定的。ブラウザ撮影は byte 再現ではない |
 
 Issue は `.png` 経路を指定しているが、リポジトリの検証 artefact の規約に合わせて **`.webp` を commit** した。
-`scripts/capture-i18n-unicode-slug.mjs` は `.webp` 以外の出力先を拒否し、中間 PNG は削除する。
+`scripts/capture-i18n/unicode-slug.mjs` は `.webp` 以外の出力先を拒否し、中間 PNG は削除する。
 
 ## 2. 画面が示している条件
 
@@ -64,7 +64,7 @@ Issue は `.png` 経路を指定しているが、リポジトリの検証 artef
 どちらも D1 の PRIMARY KEY では検出できない（byte 列が異なるため）。公開前に検出する。
 
 **この表は固定サンプルカタログの結果である。** `COLLISION_CATALOG`
-（`scripts/capture-i18n-unicode-slug.mjs`）に対する audit であり、出荷済みの
+（`scripts/capture-i18n/unicode-slug.mjs`）に対する audit であり、出荷済みの
 reactions / portfolio カタログを監査したものではない。`findSlugCollisions` /
 `assertNoSlugCollisions` はまだ production caller を持たないため、この画面が示すのは
 **audit 機構が 2 種の衝突を検出できること**であって、**実カタログが clean であること**
@@ -76,7 +76,7 @@ reactions / portfolio カタログを監査したものではない。`findSlugC
 | --- | --- | --- |
 | `src/reactions/slug-regex.ts` | `EMOJI_SLUG_GRAMMAR` を公開（grammar の所有は reactions のまま） | なし（追加のみ） |
 | `src/reactions/slug-validate.ts` | `classifySlugCandidate` 経由に変更 | 例外メッセージは互換（`must be a string` / `must be 1..16 chars` / `must match ^[a-z][a-z0-9_]*$`）。非 ASCII に新しい理由が追加 |
-| `src/portfolio/schema.ts` | `PORTFOLIO_SLUG_GRAMMAR` を公開、`SlugSchema` を classify 経由に、row → model の表示列を byte-exact で保持 | **受理集合は同一**。メッセージは byte 一致ではない: ASCII / grammar の拒否は owner の pattern から描画されるため `must match ^[a-z0-9][a-z0-9-]{0,127}$`（`/…/` の囲みなし）になり、Zod の issue `code` は `invalid_format` から `custom` になる。どちらも reason 互換であり、出荷済み consumer（`src/portfolio/public.ts` / `src/routes/portfolio/$slug.tsx`）はいずれも読まない（`success` で分岐するだけ） |
+| `src/portfolio/data/schema.ts` | `PORTFOLIO_SLUG_GRAMMAR` を公開、`SlugSchema` を classify 経由に、row → model の表示列を byte-exact で保持 | **受理集合は同一**。メッセージは byte 一致ではない: ASCII / grammar の拒否は owner の pattern から描画されるため `must match ^[a-z0-9][a-z0-9-]{0,127}$`（`/…/` の囲みなし）になり、Zod の issue `code` は `invalid_format` から `custom` になる。どちらも reason 互換であり、出荷済み consumer（`src/portfolio/public.ts` / `src/routes/portfolio/$slug.tsx`）はいずれも読まない（`success` で分岐するだけ） |
 | `src/home/reactions/widget.tsx` | ローカル複製していた regex を canonical grammar に置換 | 受理集合は同一（`deriveSlugFromPicker` の既存テスト Green） |
 
 `rowToProject` の byte-exact 性は **runtime assertion ではなく mapping の性質**として
@@ -87,17 +87,17 @@ walk する）。同じ式を 2 回渡す恒真な assertion は置かない。
 
 | テスト | 固定している性質 |
 | --- | --- |
-| `src/i18n/unicode.test.ts` | fold は NFC のみ。`describeUnicode` は text を書き換えない。NFC / NFD は foldKey が一致し byte は異なる。`≠` は NFKC では変化しない（mark 除去は別のリスク）。code point 表示は curated label |
-| `src/i18n/slug-identity.test.ts` | 判定順序（not-a-string → empty → **non-ascii** → too-long → grammar-mismatch）。非 ASCII は grammar 不一致より先に理由になる。confusable は決して slug にならない。衝突監査の 2 種と「異なる語を alias と誤検出しない」こと |
-| `src/i18n/fixtures.test.ts` | 判断表 17 行を**出荷済みの owner grammar** で分類する。**publish される slug はすべて ASCII** であり、採用された候補と byte 単位で一致する |
-| `src/portfolio/schema.test.ts` | NFD / NFC / 互換文字のタイトルが row → model を byte-exact で通過すること。加えて「display text preservation」ケースが `rowToProject` の**全** display field（title / summary / role / period_label / markdown 5 種）を walk するため、trim / decode / NFC 再構成を 1 つでも入れると落ちる |
-| `scripts/check-i18n-policy.test.mjs`（16） | コメント除去（URL や regex を誤読しない）、行番号の保持、exempt リスト、`toLocaleString(undefined)` / `new Intl.X(undefined)` の検出、型付き locale 変数を**違反にしない**こと、gate 自身が `src/**` に対して clean であること |
-| `scripts/capture-i18n-unicode-slug.test.mjs`（14） | WebP 限定・サイズ予算・RIFF ヘッダ、反実仮想 slugify の実測値、evidence が**出荷済みポリシー由来**であること、レポートが「証明していないこと」を明記すること |
+| `src/i18n/text/unicode.test.ts` | fold は NFC のみ。`describeUnicode` は text を書き換えない。NFC / NFD は foldKey が一致し byte は異なる。`≠` は NFKC では変化しない（mark 除去は別のリスク）。code point 表示は curated label |
+| `src/i18n/text/slug-identity.test.ts` | 判定順序（not-a-string → empty → **non-ascii** → too-long → grammar-mismatch）。非 ASCII は grammar 不一致より先に理由になる。confusable は決して slug にならない。衝突監査の 2 種と「異なる語を alias と誤検出しない」こと |
+| `src/i18n/text/fixtures.test.ts` | 判断表 17 行を**出荷済みの owner grammar** で分類する。**publish される slug はすべて ASCII** であり、採用された候補と byte 単位で一致する |
+| `src/portfolio/data/schema.test.ts` | NFD / NFC / 互換文字のタイトルが row → model を byte-exact で通過すること。加えて「display text preservation」ケースが `rowToProject` の**全** display field（title / summary / role / period_label / markdown 5 種）を walk するため、trim / decode / NFC 再構成を 1 つでも入れると落ちる |
+| `scripts/check-i18n/policy.test.mjs`（16） | コメント除去（URL や regex を誤読しない）、行番号の保持、exempt リスト、`toLocaleString(undefined)` / `new Intl.X(undefined)` の検出、型付き locale 変数を**違反にしない**こと、gate 自身が `src/**` に対して clean であること |
+| `scripts/capture-i18n/unicode-slug.test.mjs`（14） | WebP 限定・サイズ予算・RIFF ヘッダ、反実仮想 slugify の実測値、evidence が**出荷済みポリシー由来**であること、レポートが「証明していないこと」を明記すること |
 
 ローカル実測: `pnpm exec vitest run src/i18n/` = **89 passed**、
-`pnpm exec vitest run src/i18n/ src/portfolio/schema.test.ts src/reactions/ src/home/reactions/` = **222 passed**（9 files）、
-`node --test scripts/check-i18n-policy.test.mjs` = **16 passed**、
-`node --test scripts/capture-i18n-unicode-slug.test.mjs` = **14 passed**。
+`pnpm exec vitest run src/i18n/ src/portfolio/data/schema.test.ts src/reactions/ src/home/reactions/` = **222 passed**（9 files）、
+`node --test scripts/check-i18n/policy.test.mjs` = **16 passed**、
+`node --test scripts/capture-i18n/unicode-slug.test.mjs` = **14 passed**。
 
 ## 5. CI gate（`pnpm run i18n:policy:check`）
 
@@ -121,7 +121,7 @@ walk する）。同じ式を 2 回渡す恒真な assertion は置かない。
 - **URL parameter の case folding**。`src/routes/tools.$slug.tsx` は今も
   `params.slug.toLowerCase()` を使うため、該当する rule は無い。→ §7.4。
 - **変数 locale**。`new Intl.NumberFormat(locale)` は違反にしない。Issue #430 の
-  `src/home/format.ts` は型付き `HomeLocale`（`'en' | 'ja' | 'ko'`）を渡し、
+  `src/home/text/format.ts` は型付き `HomeLocale`（`'en' | 'ja' | 'ko'`）を渡し、
   訪問者 locale のネゴシエーションを**意図的に未実装**と明記している。これは本ポリシーが
   求める opt-in そのものである。呼び出し側を読むだけでは「名指しされた locale」か
   「継承された locale」かを判定できないため、gate は推測しない。契約は所有
@@ -143,12 +143,12 @@ walk する）。同じ式を 2 回渡す恒真な assertion は置かない。
 
 1. **`/portfolio/<非ASCII>` の応答**: 現在 `SlugSchema.parse` が throw するため 500 になる。404 に統一すべきか
    （route の 404 契約）は別 ticket であり、本 PR は route の挙動を変えていない。
-2. **migration / publish scripts の `deriveSlug`**: `scripts/migrate-portfolio-from-2025.mjs` /
-   `seed-portfolio-path-a.mjs` / `publish-portfolio-production.mjs` は slug を legacy id から**導出**する
+2. **migration / publish scripts の `deriveSlug`**: `scripts/migrate-portfolio/from-2025.mjs` /
+   `scripts/seed/path-a.mjs` / `scripts/publish/portfolio-production.mjs` は slug を legacy id から**導出**する
    （ASCII 以外を除去）。今回のポリシーを共有していない。実データは ASCII slug のみだが、
    衝突検出の追加が必要かは owner 判断。
 3. **locale opt-in の拡張**: 現在は `Intl.NumberFormat('en-US')` のような明示指定と、
-   Issue #430 が追加した型付き `HomeLocale`（`src/home/format.ts`）のような**型で閉じた**
+   Issue #430 が追加した型付き `HomeLocale`（`src/home/text/format.ts`）のような**型で閉じた**
    locale 集合だけが通る。訪問者 locale を尊重する表示を今後追加する場合の契約
    （fallback、SSR と hydration の一致、ネゴシエーションのソース）は未定義。gate は
    変数 locale を検査しないため、この拡張は人手によるレビューが担う。
@@ -165,9 +165,9 @@ walk する）。同じ式を 2 回渡す恒真な assertion は置かない。
 ```bash
 pnpm run i18n:policy:check                 # 判断表と出荷済みソースの policy 検査
 pnpm exec vitest run src/i18n/             # policy の契約テスト
-pnpm exec vitest run src/portfolio/schema.test.ts
-node --test scripts/check-i18n-policy.test.mjs
-node --test scripts/capture-i18n-unicode-slug.test.mjs
+pnpm exec vitest run src/portfolio/data/schema.test.ts
+node --test scripts/check-i18n/policy.test.mjs
+node --test scripts/capture-i18n/unicode-slug.test.mjs
 pnpm run capture:i18n-verification         # 検証画面を再生成（docs/verification/i18n/*.webp）
 ```
 

@@ -37,12 +37,12 @@ import {
 	renderError,
 } from '../../vendor/github-readme-stats-fast/common/utils.ts';
 import { fetchRepo } from '../../vendor/github-readme-stats-fast/fetchers/repo.ts';
-import { rateLimitRead } from '../middleware/rate-limit';
+import { rateLimitRead } from '../middleware/rate-limit.ts';
 import {
 	loadStatsCardProjection,
 	loadStreakCardData,
 	loadTopLangsCardData,
-} from './stats-card-source.ts';
+} from './card-source.ts';
 import { svgStoreMatch, svgStorePut } from './svg-store.ts';
 
 /** The only GitHub login this service renders cards for (Issue #1164). */

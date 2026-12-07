@@ -99,7 +99,7 @@ AI・OS・言語・フレームワーク・ライブラリに対する技術関�
 - 状態: 現在使用
 - 分類: ライブラリ
 - 観測日: 2026-10-28
-- 根拠: `src/editorial/tokens.ts`
+- 根拠: `src/editorial/type/tokens.ts`
 - 備考: styling 基盤。token 層と primitive を editorial が所有する。
 
 ### `@cloudflare/vite-plugin`
@@ -179,7 +179,7 @@ AI・OS・言語・フレームワーク・ライブラリに対する技術関�
 - 状態: 現在使用
 - 分類: AI ツール
 - 観測日: 2026-10-20
-- 根拠: `src/projects/snapshots/dotfiles.json`
+- 根拠: `src/projects/dotfiles.json`
 - 備考: ネイティブの claude command は公式 login を保持し、wrap も alias もしない。
 
 ### `Codex`
@@ -187,7 +187,7 @@ AI・OS・言語・フレームワーク・ライブラリに対する技術関�
 - 状態: 現在使用
 - 分類: AI ツール
 - 観測日: 2026-10-20
-- 根拠: `src/projects/snapshots/dotfiles.json`
+- 根拠: `src/projects/dotfiles.json`
 - 備考: agent 設定が sibling submodule として固定している。
 
 ### `OpenCode`
@@ -195,21 +195,21 @@ AI・OS・言語・フレームワーク・ライブラリに対する技術関�
 - 状態: 現在使用
 - 分類: AI ツール
 - 観測日: 2026-10-20
-- 根拠: `src/projects/snapshots/dotfiles.json`
+- 根拠: `src/projects/dotfiles.json`
 - 備考: agent 設定が sibling submodule として固定している。
 
 ## 4. 制作で使った（used in production）
 
 このリポジトリの外にある出荷済み作品で実際に使ったもの。
 
-根拠はいずれも `src/portfolio/seed.ts` であり、その entries は `docs/personal/domain.md` §8 / §9 を根拠に書かれた構造化記録である。観測日 `2026-09-18` は `docs/personal/domain.md` の grounded 日付。
+根拠はいずれも `src/portfolio/data/seed.ts` であり、その entries は `docs/personal/domain.md` §8 / §9 を根拠に書かれた構造化記録である。観測日 `2026-09-18` は `docs/personal/domain.md` の grounded 日付。
 
 ### `After Effects SDK`
 
 - 状態: 制作で使った
 - 分類: プラットフォーム
 - 観測日: 2026-09-18
-- 根拠: `src/portfolio/seed.ts`
+- 根拠: `src/portfolio/data/seed.ts`
 - 備考: MultiSlicer（2023 - present）。C++ の effect plugin として配布した。
 
 ### `Premiere Pro SDK`
@@ -217,7 +217,7 @@ AI・OS・言語・フレームワーク・ライブラリに対する技術関�
 - 状態: 制作で使った
 - 分類: プラットフォーム
 - 観測日: 2026-09-18
-- 根拠: `src/portfolio/seed.ts`
+- 根拠: `src/portfolio/data/seed.ts`
 - 備考: MultiSlicer の technologies として記録されている。
 
 ### `ExtendScript`
@@ -225,7 +225,7 @@ AI・OS・言語・フレームワーク・ライブラリに対する技術関�
 - 状態: 制作で使った
 - 分類: 言語
 - 観測日: 2026-09-18
-- 根拠: `src/portfolio/seed.ts`
+- 根拠: `src/portfolio/data/seed.ts`
 - 備考: Aulymo（2022 - present）。After Effects の lyric motion を作る tool。
 
 ### `Kotlin`
@@ -233,7 +233,7 @@ AI・OS・言語・フレームワーク・ライブラリに対する技術関�
 - 状態: 制作で使った
 - 分類: 言語
 - 観測日: 2026-09-18
-- 根拠: `src/portfolio/seed.ts`
+- 根拠: `src/portfolio/data/seed.ts`
 - 備考: Tastile（2024-06 - present）の multi-client 開発で使った。
 
 ### `Rust`
@@ -241,7 +241,7 @@ AI・OS・言語・フレームワーク・ライブラリに対する技術関�
 - 状態: 制作で使った
 - 分類: 言語
 - 観測日: 2026-09-18
-- 根拠: `src/portfolio/seed.ts`
+- 根拠: `src/portfolio/data/seed.ts`
 - 備考: Tastile の technologies として記録されている。docs/personal/domain.md §5 は Rust を「展開中の関心」に置くが、確認できる使用の根拠は tastile なので、この状態の方が強い。
 
 ### `Tauri`
@@ -249,7 +249,7 @@ AI・OS・言語・フレームワーク・ライブラリに対する技術関�
 - 状態: 制作で使った
 - 分類: フレームワーク
 - 観測日: 2026-09-18
-- 根拠: `src/portfolio/seed.ts`
+- 根拠: `src/portfolio/data/seed.ts`
 - 備考: Tastile の desktop client。
 
 ## 5. 試した（tried — 採用には至っていない）
@@ -279,8 +279,8 @@ AI・OS・言語・フレームワーク・ライブラリに対する技術関�
 - 状態: 試した
 - 分類: AI ツール
 - 観測日: 2026-10-20
-- 根拠: `src/portfolio/seed.ts`
-- 根拠（補助）: `src/projects/snapshots/dotfiles.json`
+- 根拠: `src/portfolio/data/seed.ts`
+- 根拠（補助）: `src/projects/dotfiles.json`
 - 備考: project-init（2025-06 - present）の technologies として記録されているが、2026-10-20 時点の agent 構成記録に名前は出ない。「いま使っていない」ことの証拠ではなく、「現在の使用記録がない」ことまでしか主張しない。
 
 ### `Kanata（Windows 側の設定）`
@@ -296,7 +296,7 @@ AI・OS・言語・フレームワーク・ライブラリに対する技術関�
 - 状態: 試した
 - 分類: OS
 - 観測日: 2026-10-20
-- 根拠: `src/projects/snapshots/dotfiles.json`
+- 根拠: `src/projects/dotfiles.json`
 - 備考: agent launcher に Windows 用の PowerShell entry script がある。対応のための記録であって、いま Windows を開発環境として使っている記録ではない。keyboard manifest の採用 ref も macOS 側だけ。
 
 ### `OpenRouter / DeepSeek / MiniMax / OpenCode Zen`
@@ -304,7 +304,7 @@ AI・OS・言語・フレームワーク・ライブラリに対する技術関�
 - 状態: 試した
 - 分類: AI プロバイダ
 - 観測日: 2026-10-20
-- 根拠: `src/projects/snapshots/dotfiles.json`
+- 根拠: `src/projects/dotfiles.json`
 - 備考: unified agent launcher の opt-in 経路として設定されている。既定経路は公式 login 側で、この一覧が現在の推奨になることはない。
 
 ## 6. 好き / 関心（liked — 利用の記録はない）
@@ -338,7 +338,7 @@ AI・OS・言語・フレームワーク・ライブラリに対する技術関�
 - 現在の推奨一覧は supersededBy を持たない観察から機械的に導く。手書きの「現在の推奨」リストは持たない。
 - この節の 2 件は実際に引き継がれた例であり、古い側を現在の推奨として表示してはならない。
 
-この規則は「運用上の注意」ではなく **データの構造** として担保される。`CURRENT_RECOMMENDATIONS` は `state === 'currently-using' && supersededBy === undefined` から導出され、`SUPERSEDED_OBSERVATIONS` は `supersededBy !== undefined` から導出される。両者は排他なので、古い推奨を現在の推奨として表示する状態はデータとして表現できない。`scripts/check-tech-interests-preview-parity.test.mjs` がこの構造を検証する。
+この規則は「運用上の注意」ではなく **データの構造** として担保される。`CURRENT_RECOMMENDATIONS` は `state === 'currently-using' && supersededBy === undefined` から導出され、`SUPERSEDED_OBSERVATIONS` は `supersededBy !== undefined` から導出される。両者は排他なので、古い推奨を現在の推奨として表示する状態はデータとして表現できない。`scripts/parity/personal/interests.test.mjs` がこの構造を検証する。
 
 ### `Wrangler`
 
@@ -369,7 +369,7 @@ AI・OS・言語・フレームワーク・ライブラリに対する技術関�
 
 出典は **`docs/personal/owner.md` の grounding precedence** に従う。owner の明示 > `docs/personal/domain.md` の canonical statement > 現在の公開 site / repository data > 日付つきの公開記録 > 履歴文書 > 推論。最后の「推論」は公開事実として出力しない。
 
-`src/projects/snapshots/dotfiles.json` の snapshot は `commitSha` と `verifiedAt` を持ち、`src/keyboard/sources/manifest.json` は `syncedAt` / `fetchedAt` を持つ。本 inventory の観測日はそれらの値を使うか、記録を読んだ日を使うかである。
+`src/projects/dotfiles.json` の snapshot は `commitSha` と `verifiedAt` を持ち、`src/keyboard/sources/manifest.json` は `syncedAt` / `fetchedAt` を持つ。本 inventory の観測日はそれらの値を使うか、記録を読んだ日を使うかである。
 
 ## 9. 採用 / 保留の判断
 

@@ -1,6 +1,6 @@
 import { createServerFn } from '@tanstack/react-start';
-import { semanticTokens } from '../../editorial/semantic-tokens';
-import { rawTokens } from '../../editorial/tokens';
+import { semanticTokens } from '../../editorial/type/semantic-tokens.ts';
+import { rawTokens } from '../../editorial/type/tokens.ts';
 
 /**
  * Server-side token resolution for the `/design-system` colour section
@@ -71,7 +71,7 @@ export interface DesignSystemFamilyToken {
 	 * `accent.field.*` is the approved token for that case — the family's
 	 * 500 step with a monochrome ink placed on it
 	 * (`mono.ink.onColour`). The contrast of that pairing is measured by
-	 * `scripts/check-a11y-contrast.mjs`, not by this file.
+	 * `scripts/check/a11y/contrast.mjs`, not by this file.
 	 */
 	fieldHex: string;
 	/** The semantic token path the field paints (`accent.field.<id>`). */

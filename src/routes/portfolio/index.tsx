@@ -2,24 +2,24 @@ import { createFileRoute } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
 import { useState } from 'react';
 import { z } from 'zod';
-import { PublicNav } from '../../editorial/nav';
-import { BreadcrumbJsonLd, Breadcrumbs } from '../../editorial/nav/Breadcrumbs';
-import { breadcrumbsChrome } from '../../editorial/nav/Breadcrumbs.styles';
-import { Container } from '../../editorial/primitives/Container';
-import { composeSocialCard } from '../../editorial/social-card';
-import { PrivacyNoticeCompact } from '../../home/privacy-notice-compact';
-import { getCompactPrivacyNotice } from '../../home/privacy/load';
-import { HOME_REACTIONS_TARGET, getHomeReactions } from '../../home/public';
-import { ReactionsWidget } from '../../home/reactions/widget';
+import { PublicNav } from '../../editorial/menu';
+import { BreadcrumbJsonLd, Breadcrumbs } from '../../editorial/menu/Breadcrumbs.tsx';
+import { breadcrumbsChrome } from '../../editorial/menu/Breadcrumbs.styles.ts';
+import { Container } from '../../editorial/primitives/layout/Container.tsx';
+import { composeSocialCard } from '../../editorial/share';
+import { PrivacyNoticeCompact } from '../../home/privacy/compact.tsx';
+import { getCompactPrivacyNotice } from '../../home/privacy/load.ts';
+import { getHomeReactions } from '../../home/public.ts';
+import { ReactionsWidget } from '../../home/reactions/widget.tsx';
 import { PortfolioList } from '../../portfolio/components';
-import { listPortfolioProjects } from '../../portfolio/public';
+import { listPortfolioProjects } from '../../portfolio/public.ts';
 import {
 	FacetSchema,
 	type PortfolioFacet,
 	type PortfolioListPage,
 	type PortfolioProject,
-} from '../../portfolio/schema';
-import { effectivePortfolioFacets, parsePortfolioView } from '../../portfolio/views';
+} from '../../portfolio/data/schema.ts';
+import { effectivePortfolioFacets, parsePortfolioView } from '../../portfolio/views.ts';
 
 /** Target key for the portfolio list page reactions. */
 export const PORTFOLIO_REACTIONS_TARGET = 'portfolio-list';
@@ -115,7 +115,7 @@ export const Route = createFileRoute('/portfolio/')({
 });
 
 function PortfolioRoute() {
-	const { activeFacets, queryFacets } = Route.useLoaderData();
+	const { activeFacets: _activeFacets, queryFacets } = Route.useLoaderData();
 	// Issue #1000: `extra` / `cursor` are client-side pagination state
 	// for ONE catalogue query. The query is the EFFECTIVE facet set —
 	// explicit `?facets=` or the view's implied scope (Issue #1048) —

@@ -20,9 +20,9 @@
  * --------------------
  * The rule itself — how a request path is READ (percent-decode, then
  * case-fold) and what "inside a namespace" means — is owned by
- * `src/i18n/router-path.ts` (Issue #700). It is URL text policy, and
+ * `src/i18n/router/path.ts` (Issue #700). It is URL text policy, and
  * it is a leaf obligation, so the analytics mount gate in
- * `src/editorial/analytics/consent.ts` can obey the same rule without
+ * `src/editorial/measurement/consent.ts` can obey the same rule without
  * this boundary being its dependency (`editorial` may not import
  * `http`, AGENTS.md §3).
  *
@@ -31,7 +31,7 @@
  * the boundary names it in its own terms.
  */
 
-import { ADMIN_SURFACE_NAMESPACE, isPathInNamespace } from '../i18n/router-path.ts';
+import { ADMIN_SURFACE_NAMESPACE, isPathInNamespace } from '../i18n/router/path.ts';
 
 /**
  * Does this request path resolve to the Admin surface?

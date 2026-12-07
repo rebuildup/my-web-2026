@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { css } from '../../styled-system/css';
-import { Badge } from '../editorial/primitives/Badge';
-import { Container } from '../editorial/primitives/Container';
-import { SectionHeading } from '../editorial/primitives/SectionHeading';
+import { Badge } from '../editorial/primitives/controls/Badge.tsx';
+import { Container } from '../editorial/primitives/layout/Container.tsx';
+import { SectionHeading } from '../editorial/primitives/blocks/SectionHeading.tsx';
 import {
 	eyebrowMonoSm,
 	listStackGap3,
@@ -11,7 +11,7 @@ import {
 	vStackGap2,
 	vStackGap4,
 	vStackGap10,
-} from '../editorial/primitives/shared-styles';
+} from '../editorial/primitives/type/shared-styles.ts';
 
 /**
  * AdminDashboard — `/admin` composition.

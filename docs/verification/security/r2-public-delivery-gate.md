@@ -5,9 +5,9 @@
 > 閉じられない範囲（custom domain の edge 配信）を明示する。
 
 - 実装: [`src/http/media/router.ts`](../../../src/http/media/router.ts)、
-  [`src/cloudflare/media-visibility.ts`](../../../src/cloudflare/media-visibility.ts)
+  [`src/cloudflare/media/visibility.ts`](../../../src/cloudflare/media/visibility.ts)
 - 運用契約:
-  [`docs/security/r2-media-visibility.md`](../../security/r2-media-visibility.md)
+  [`docs/security/data/r2-media-visibility.md`](../../security/r2-media-visibility.md)
 - 画像:
   [`r2-public-delivery-gate.webp`](./r2-public-delivery-gate.webp)
 - 生成: `pnpm run r2:public-delivery:report`
@@ -24,7 +24,7 @@ custom domain の edge に任されていた。本 Issue は Worker が
 | 段 | 実装 | 拒否時 |
 | --- | --- | --- |
 | 1. key grammar / namespace | `createPublicMediaDelivery` → `classifyMediaKey` | 404（bucket に触れない） |
-| 2. 所有者の承認 | `isApprovedMediaKey` → `src/portfolio/media-approval.ts` / `src/http/reactions/images.ts` | 404（bucket に触れない） |
+| 2. 所有者の承認 | `isApprovedMediaKey` → `src/portfolio/media/assets/approval.ts` / `src/http/reactions/images.ts` | 404（bucket に触れない） |
 | 3. bucket read | `c.env.MEDIA.get(key)` | 404 |
 | 4. content type | `isDeliverableMediaContentType` | 404（415 ではない） |
 | 5. 配信 | route response | 200 + `nosniff` |
@@ -86,7 +86,7 @@ key の無い prefix（`/media/`）は `:key{.+}` に一致しないため
 上の「同一 404」契約の対象外である。
 
 2026-10-20 の実行で `src/http/media/router.test.ts`（17 件）と
-`test/integration/media-delivery.test.ts`（11 件）の計 28 件が
+`test/contract/media/delivery.test.ts`（11 件）の計 28 件が
 すべて成功した。画像の件数と時間はこの実行の JSON reporter 出力
 そのものである。
 
@@ -136,6 +136,6 @@ production は `MEDIA_PUBLIC_BASE_URL` を Worker 経路に切り替えた
 ため、サイトが描画する画像 URL はすべて本ゲートを通る。残るのは
 「旧 hostname がまだ生きているか」だけである。
 
-`docs/security/r2-media-visibility.md` の
+`docs/security/data/r2-media-visibility.md` の
 [What the code does not do](../../security/r2-media-visibility.md#what-the-code-does-not-do)
 に、この残課題とロールバックが同じ形で書かれている。

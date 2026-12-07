@@ -10,32 +10,32 @@
  * contract exists to make visible.
  *
  * So the rules are here, in ONE pure module, and three surfaces read
- * them: the gate (`scripts/check-asset-licenses.mjs`), the review
+ * them: the gate (`scripts/check-asset/licenses.mjs`), the review
  * component (`src/legal/AssetLicenseReview.tsx`) and their tests. A
  * rule cannot hold in the gate and be contradicted on screen, because
  * there is only one definition of `evidenceStatus`.
  *
  * The vocabulary, and why each word is a decision
  * ------------------------------------------------
- *   origin       WHERE THE BYTES CAME FROM. `repository-authored` and
- *                `repository-generated` are claims this repository can
+ *   origin       WHERE THE BYTES CAME FROM. `repo-authored` and
+ *                `repo-generated` are claims this repo can
  *                prove (a file, or a script that derives the file).
  *                `third-party-referenced` means the VISITOR fetches the
  *                asset from a provider and we ship no copy of it.
  *                `third-party-bundled` and `unknown-provenance` mean
  *                third-party bytes are inside what we publish — and
  *                `unknown-provenance` is the honest state for bytes
- *                this repository simply has no rights record for.
- *   license.spdx SPDX identifier, or `NOASSERTION` when no terms are
+ *                this repo simply has no rights record for.
+ *   license.spdx SPDX id, or `NOASSERTION` when no terms are
  *                recorded. The list is a small allow-list of the
- *                identifiers this repository can actually mean; it is
+ *                ids this repo can actually mean; it is
  *                NOT a copy of the SPDX list, because a longer list
  *                would make "we typed an id" look like "we checked it".
  *   verification.method WHAT WAS LOOKED AT. `none` is a first-class
  *                value, not a failure: it is how an unverified asset is
  *                recorded honestly instead of being dropped from the
  *                inventory.
- *   publication  WHAT THE REPOSITORY DECLARES today. It is an input, so
+ *   publication  WHAT THE REPO DECLARES today. It is an input, so
  *                that "we hold this asset" and "this asset is still
  *                reachable" can disagree in public — see L010.
  *   covers /     WHICH FILES the record owns. `covers` are glob patterns
@@ -57,7 +57,7 @@
  * different facts with two different owners, and collapsing them made
  * the owner's publication authority unrepresentable. So:
  *
- *   - axis A — `evidenceStatus`: what this repository KNOWS about the
+ *   - axis A — `evidenceStatus`: what this repo KNOWS about the
  *     asset's rights. `reviewed` / `unreviewed` / `provider-terms` /
  *     `inconsistent`. This module computes it.
  *   - axis B — `publication`: whether the asset is published. The owner
@@ -66,16 +66,16 @@
  *
  * An `unreviewed` asset is therefore published when the owner says so,
  * and it must say so ON SCREEN (ADR-0019 §2.5). The gate's job moved
- * from "may this be published?" to "does the repository correctly say
+ * from "may this be published?" to "does the repo correctly say
  * what it knows and what it does not?" — fail-visible, not fail-open.
  *
  * Deliberate non-goals
  * --------------------
  *   - No legal advice, and no "this is fine" judgement about a licence
- *     this repository cannot read. `NOASSERTION` is a first-class
+ *     this repo cannot read. `NOASSERTION` is a first-class
  *     answer; the gate's job is to make it impossible to mistake for
  *     clearance.
- *   - No network. Every rule is decidable from repository bytes, so the
+ *   - No network. Every rule is decidable from repo bytes, so the
  *     gate stays inside `validate:fast`'s offline contract and cannot
  *     be blocked by a third-party outage.
  *   - No file access. Evidence existence and digests are observed by
@@ -96,18 +96,18 @@ export type AssetKind = 'artwork' | 'font' | 'image' | 'document' | 'config';
 
 /** Where the bytes came from. The load-bearing distinction is the last three. */
 export type AssetOrigin =
-	| 'repository-authored'
-	| 'repository-generated'
+	| 'repo-authored'
+	| 'repo-generated'
 	| 'third-party-referenced'
 	| 'third-party-bundled'
 	| 'unknown-provenance';
 
-/** Whether this repository ships a copy of the asset's bytes. */
+/** Whether this repo ships a copy of the asset's bytes. */
 export type AssetRedistribution = 'bundled' | 'referenced' | 'not-applicable';
 
 /** What the reviewer actually looked at. `none` is an honest answer. */
 export type AssetVerificationMethod =
-	| 'repository-evidence'
+	| 'repo-evidence'
 	| 'embedded-declaration'
 	| 'upstream-reference'
 	| 'none';
@@ -119,13 +119,13 @@ export type AssetVerificationMethod =
  */
 export type AssetOwnerConfirmation = 'confirmed' | 'unconfirmed';
 
-/** What the repository declares about publication today (an INPUT). */
+/** What the repo declares about publication today (an INPUT). */
 export type AssetPublicationState = 'published' | 'unpublished' | 'hold';
 
 /**
- * Axis A — what this repository KNOWS about the asset's rights.
+ * Axis A — what this repo KNOWS about the asset's rights.
  *
- * `reviewed` means the evidence is in the repository and the gate
+ * `reviewed` means the evidence is in the repo and the gate
  * confirmed its existence and digest. It is NOT a permission and NOT a
  * statement that the licence permits redistribution.
  *
@@ -134,24 +134,24 @@ export type AssetPublicationState = 'published' | 'unpublished' | 'hold';
  * decides that. It obliges the public surface to SAY so.
  *
  * `provider-terms` is neither clearance nor prohibition: the asset is
- * fetched by the visitor from the provider, this repository ships no
- * copy, and the terms live in an account or a page this repository
+ * fetched by the visitor from the provider, this repo ships no
+ * copy, and the terms live in an account or a page this repo
  * cannot read offline.
  *
- * `inconsistent` means the record contradicts a fact this repository
+ * `inconsistent` means the record contradicts a fact this repo
  * can check (a missing evidence file, a digest that drifted, a licence
  * id that cannot mean anything here). That stays an error.
  */
 export type AssetEvidenceStatus = 'reviewed' | 'unreviewed' | 'provider-terms' | 'inconsistent';
 
 /**
- * Axis B — the owner's publication authority, as the repository records
+ * Axis B — the owner's publication authority, as the repo records
  * it (ADR-0019 §2.1).
  *
- * `publishesUnreviewed` is true when the repository carries an owner
+ * `publishesUnreviewed` is true when the repo carries an owner
  * decision that unreviewed assets may be published. It is an INPUT read
  * from a committed record (`quality/asset-license-publication-decision.json`),
- * never an environment variable and never a flag a script can pass to
+ * never an env variable and never a flag a script can pass to
  * make a gate quiet.
  *
  * The decision does not make an asset `reviewed`. It only says that
@@ -161,7 +161,7 @@ export type AssetEvidenceStatus = 'reviewed' | 'unreviewed' | 'provider-terms' |
 export interface AssetPublicationAuthority {
 	/** Whether an owner decision to publish unreviewed assets is recorded. */
 	readonly publishesUnreviewed: boolean;
-	/** Where the decision is recorded (repository-relative path). */
+	/** Where the decision is recorded (repo-relative path). */
 	readonly source: string | null;
 	/**
 	 * Record ids the decision covers.
@@ -174,17 +174,17 @@ export interface AssetPublicationAuthority {
 	readonly scope: readonly string[];
 }
 
-/** Evidence read from this repository. A declared digest pins the bytes. */
+/** Evidence read from this repo. A declared digest pins the bytes. */
 export interface AssetEvidenceFile {
-	readonly kind: 'repository-file';
-	/** Repository-relative path, POSIX separators, no leading `./`. */
+	readonly kind: 'repo-file';
+	/** Repo-relative path, POSIX separators, no leading `./`. */
 	readonly path: string;
 	/** Optional sha256 of the file's bytes; a change forces a re-review. */
 	readonly sha256?: string;
 }
 
 /**
- * Evidence held by a provider rather than by this repository.
+ * Evidence held by a provider rather than by this repo.
  *
  * Never fetched. `validate:fast` is offline by contract, so the gate
  * prints the hostname and keeps the rest of the URL out of its output.
@@ -205,7 +205,7 @@ export interface AssetLicenseRecord {
 	/** One factual line about provenance or purpose. */
 	readonly summary: string;
 	/**
-	 * Repository-relative glob patterns for the audited files this
+	 * Repo-relative glob patterns for the audited files this
 	 * record claims. Empty for an asset with no file in the audited
 	 * scope (a runtime-referenced font), which is why it is not
 	 * "required to be non-empty".
@@ -228,12 +228,12 @@ export interface AssetLicenseRecord {
 	/** Public URL paths the asset is delivered at, when it has any. */
 	readonly publicPaths?: readonly string[];
 	readonly origin: AssetOrigin;
-	/** The rights holder as the repository can state it, or `null`. */
+	/** The rights holder as the repo can state it, or `null`. */
 	readonly rightsHolder: string | null;
 	readonly license: {
 		readonly spdx: AssetLicenseId;
 		/**
-		 * Whether this repository ships a copy of the asset's bytes.
+		 * Whether this repo ships a copy of the asset's bytes.
 		 * `bundled` with no recorded licence is what makes an asset a
 		 * hold, so it lives next to the licence rather than beside the
 		 * origin: the obligation is stated by the licence, not by taste.
@@ -258,10 +258,10 @@ export interface AssetLicenseRecord {
 	/** Hostnames a visitor's browser fetches for this asset. */
 	readonly externalHosts?: readonly string[];
 	/**
-	 * Whether the repository OWNER has confirmed this record.
+	 * Whether the repo OWNER has confirmed this record.
 	 *
 	 * `unconfirmed` (the default when the field is absent) says the
-	 * record is repository evidence only: the bytes, their licence and
+	 * record is repo evidence only: the bytes, their licence and
 	 * their provenance were read and written down here, but nobody with
 	 * the authority to publish them has signed off. `confirmed` is a
 	 * claim about a human decision, so it is written down only when one
@@ -277,7 +277,7 @@ export interface AssetLicenseRecord {
 	readonly delegatedTo?: string;
 }
 
-/** SPDX identifiers this repository can mean when it writes one. */
+/** SPDX ids this repo can mean when it writes one. */
 export type AssetLicenseId =
 	| 'MIT'
 	| 'CC0-1.0'
@@ -287,7 +287,7 @@ export type AssetLicenseId =
 	| 'NOASSERTION';
 
 /**
- * The identifiers a record may name.
+ * The ids a record may name.
  *
  * `NOASSERTION` is the absence of a licence, not a licence, and is
  * always permitted precisely so it stays visible.
@@ -310,8 +310,8 @@ export const KIND_LABEL: Readonly<Record<AssetKind, string>> = {
 };
 
 export const ORIGIN_LABEL: Readonly<Record<AssetOrigin, string>> = {
-	'repository-authored': 'このリポジトリで執筆',
-	'repository-generated': 'このリポジトリのスクリプトで生成',
+	'repo-authored': 'このリポジトリで執筆',
+	'repo-generated': 'このリポジトリのスクリプトで生成',
 	'third-party-referenced': '第三者を参照（訪問者が取得）',
 	'third-party-bundled': '第三者を同梱して配布',
 	'unknown-provenance': '由来が記録されていない',
@@ -324,7 +324,7 @@ export const REDISTRIBUTION_LABEL: Readonly<Record<AssetRedistribution, string>>
 };
 
 export const VERIFICATION_LABEL: Readonly<Record<AssetVerificationMethod, string>> = {
-	'repository-evidence': 'リポジトリ内の証拠',
+	'repo-evidence': 'リポジトリ内の証拠',
 	'embedded-declaration': '配布物自身が宣言',
 	'upstream-reference': '提供側の条件',
 	none: '未検証',
@@ -369,10 +369,10 @@ export interface AssetReview {
 	readonly id: string;
 	readonly kind: AssetKind;
 	readonly origin: AssetOrigin;
-	/** The identifier the record declares, `NOASSERTION` when none is. */
+	/** The id the record declares, `NOASSERTION` when none is. */
 	readonly spdx: AssetLicenseId;
 	readonly publication: AssetPublicationState;
-	/** Axis A — what this repository knows. Never a publication decision. */
+	/** Axis A — what this repo knows. Never a publication decision. */
 	readonly evidenceStatus: AssetEvidenceStatus;
 	/** Audited files this record claims (empty for a referenced asset). */
 	readonly files: readonly string[];
@@ -381,19 +381,19 @@ export interface AssetReview {
 
 /** Observation callbacks: the caller's filesystem, injected. */
 export interface AssetReviewObservations {
-	/** `(repositoryRelativePath) => boolean` */
+	/** `(repoRelativePath) => boolean` */
 	readonly evidenceExists: (path: string) => boolean;
-	/** `(repositoryRelativePath) => string | null` lowercase hex sha256. */
+	/** `(repoRelativePath) => string | null` lowercase hex sha256. */
 	readonly sha256Of: (path: string) => string | null;
 }
 
 export interface AssetInventoryInput {
 	readonly records: readonly AssetLicenseRecord[];
-	/** Every file inside the audited scope, repository-relative. */
+	/** Every file inside the audited scope, repo-relative. */
 	readonly auditedFiles: readonly string[];
 	readonly observations: AssetReviewObservations;
 	/**
-	 * The owner's publication authority, as the repository records it.
+	 * The owner's publication authority, as the repo records it.
 	 *
 	 * Absent (or `publishesUnreviewed: false`) means the old question
 	 * applies again: an unreviewed asset may not be published silently.
@@ -434,7 +434,7 @@ function finding(
 	return { code, severity, subject, message, remedy };
 }
 
-/** Whether `id` is an identifier this repository can mean. */
+/** Whether `id` is an id this repo can mean. */
 export function isKnownAssetLicenseId(id: unknown): id is AssetLicenseId {
 	return typeof id === 'string' && (REVIEWED_SPDX_IDS as readonly string[]).includes(id);
 }
@@ -527,9 +527,9 @@ export function isUsableProviderReference(url: string): boolean {
 	return isBareHostname(parsed.hostname);
 }
 
-/** Origin values that mean "this repository can prove where it came from". */
-export function isRepositoryOrigin(origin: AssetOrigin): boolean {
-	return origin === 'repository-authored' || origin === 'repository-generated';
+/** Origin values that mean "this repo can prove where it came from". */
+export function isRepoOrigin(origin: AssetOrigin): boolean {
+	return origin === 'repo-authored' || origin === 'repo-generated';
 }
 
 /**
@@ -547,7 +547,7 @@ export function evaluateAssetLicense(
 ): AssetReview {
 	const findings: AssetReviewFinding[] = [];
 	// `inconsistent` replaces the retired `hold`: a record that
-	// contradicts a fact this repository can check (ADR-0019 §2.2).
+	// contradicts a fact this repo can check (ADR-0019 §2.2).
 	let inconsistent = false;
 	// `unreviewed` replaces the "no evidence ⇒ do not publish" reading:
 	// the absence of a rights record is a fact to DISPLAY, not a veto.
@@ -567,7 +567,7 @@ export function evaluateAssetLicense(
 	}
 
 	for (const item of record.evidence) {
-		if (item.kind === 'repository-file') {
+		if (item.kind === 'repo-file') {
 			if (!observations.evidenceExists(item.path)) {
 				inconsistent = true;
 				findings.push(
@@ -611,9 +611,9 @@ export function evaluateAssetLicense(
 		}
 	}
 
-	if (!isRepositoryOrigin(record.origin) && record.evidence.length === 0) {
+	if (!isRepoOrigin(record.origin) && record.evidence.length === 0) {
 		// ADR-0019 §2.3: L006 moves from `inconsistent` to `unreviewed`.
-		// "No evidence recorded" is not a lie about the repository's own
+		// "No evidence recorded" is not a lie about the repo's own
 		// files — it is the absence of a record, and the absence is shown.
 		unreviewed = true;
 		findings.push(
@@ -651,7 +651,7 @@ export function evaluateAssetLicense(
 	}
 
 	if (
-		!isRepositoryOrigin(record.origin) &&
+		!isRepoOrigin(record.origin) &&
 		record.license.spdx === 'NOASSERTION' &&
 		record.license.redistribution === 'bundled'
 	) {
@@ -821,7 +821,7 @@ export function evaluateAssetInventory(input: AssetInventoryInput): AssetInvento
 	});
 
 	// ADR-0019 §2.1 / §2.3 — the publication question, answered by the
-	// owner and recorded in the repository. An unreviewed asset that is
+	// owner and recorded in the repo. An unreviewed asset that is
 	// published is NOT an error by itself; an unreviewed asset that is
 	// published WITHOUT the owner decision that covers it, or without the
 	// public disclosure the decision obliges, IS.

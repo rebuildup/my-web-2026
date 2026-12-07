@@ -13,7 +13,7 @@
 
 | 層 | 実装 | 判定できるもの | 判定できないもの |
 | --- | --- | --- | --- |
-| L-A 静的 | `scripts/check-ui-contract.mjs`（C-1〜C-8） | 所有権・書き方の契約違反 | 構図の良否 |
+| L-A 静的 | `scripts/check-ui/contract.mjs`（C-1〜C-8） | 所有権・書き方の契約違反 | 構図の良否 |
 | L-B レンダリング | `composition:lint`（collector + judge） | レンダリング結果として観測可能な構造的欠陥 | 美的判断・意図の妥当性 |
 | L-C 視覚評価 | `composition-review` Skill + `ui-visual-review.md` | 文脈依存の評価・brand 適合 | 機械的再現性 |
 

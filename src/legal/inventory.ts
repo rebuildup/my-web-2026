@@ -37,7 +37,7 @@ import type {
 	AssetReviewFinding,
 	AssetReviewObservations,
 	AssetVerificationMethod,
-} from './contract.ts'; // `.ts` on purpose: `scripts/check-asset-licenses.mjs` imports this module directly, and Node's ESM resolver does not add extensions
+} from './contract.ts'; // `.ts` on purpose: `scripts/check-asset/licenses.mjs` imports this module directly, and Node's ESM resolver does not add extensions
 import { REVIEWED_SPDX_IDS, isBareHostname } from './contract.ts';
 
 /** The only schema version this reader accepts. */

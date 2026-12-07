@@ -1,11 +1,11 @@
 import { useRouter, useSearch } from '@tanstack/react-router';
 import { css } from '../../../styled-system/css';
-import { Cluster, Stack } from '../../editorial/primitives/Flow';
-import { ToggleChip } from '../../editorial/primitives/ToggleChip';
-import { eyebrowSans } from '../../editorial/primitives/shared-styles';
-import type { PortfolioFacet } from '../schema';
-import { PORTFOLIO_FACETS } from '../schema';
-import { FACET_LABEL, FACET_LABEL_JA } from '../vocabulary';
+import { Cluster, Stack } from '../../editorial/primitives/layout/Flow.tsx';
+import { ToggleChip } from '../../editorial/primitives/controls/ToggleChip.tsx';
+import { eyebrowSans } from '../../editorial/primitives/type/shared-styles.ts';
+import type { PortfolioFacet } from '../data/schema.ts';
+import { PORTFOLIO_FACETS } from '../data/schema.ts';
+import { FACET_LABEL, FACET_LABEL_JA } from '../data/vocabulary.ts';
 
 /**
  * FacetFilter — URL-synced facet toggle (Issue #77).

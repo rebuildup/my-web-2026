@@ -212,11 +212,11 @@ function calculateStreaks(contributions: Record<string, number>): StreakData {
 	// Determine current streak starting point
 	const todayCount = contributions[today] || 0;
 	const yesterdayCount = contributions[yesterday] || 0;
-	let startDate = todayCount > 0 ? today : yesterdayCount > 0 ? yesterday : null;
+	const startDate = todayCount > 0 ? today : yesterdayCount > 0 ? yesterday : null;
 
 	// Walk backward for current streak
 	if (startDate) {
-		let d = new Date(startDate + 'T00:00:00Z');
+		const d = new Date(startDate + 'T00:00:00Z');
 		while (true) {
 			const dateStr = d.toISOString().split('T')[0];
 			const count = contributions[dateStr];
@@ -238,7 +238,7 @@ function calculateStreaks(contributions: Record<string, number>): StreakData {
 		const count = contributions[date];
 		if (count > 0) {
 			const gap =
-				prevDate == null
+				prevDate === null || prevDate === undefined
 					? 1
 					: (new Date(date).getTime() - new Date(prevDate).getTime()) /
 					  (1000 * 60 * 60 * 24);

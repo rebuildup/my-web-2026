@@ -1,22 +1,22 @@
 import type { ReactNode } from 'react';
 import { css } from '../../../styled-system/css';
-import { Stack } from '../../editorial/primitives/Flow';
-import { focusRing, linkAccent } from '../../editorial/primitives/shared-styles';
-import { CodeBlock } from '../../editorial/table-code';
+import { Stack } from '../../editorial/primitives/layout/Flow.tsx';
+import { linkAccent } from '../../editorial/primitives/type/shared-styles.ts';
+import { CodeBlock } from '../../editorial/blocks/table.tsx';
 import {
 	BLOCKED_LINK_CLASS,
 	type MarkdownInline,
 	type MarkdownLinkContext,
 	classifyHref,
 	parseMarkdown,
-} from '../markdown.lexer';
+} from '../markdown/lexer.ts';
 
 /**
  * Portfolio Markdown wrapper — Issue #77.
  *
  * Renders an editor-controlled Markdown body. The Markdown lexer
  * is the minimal in-house implementation in
- * `src/portfolio/markdown.lexer.ts`; this wrapper walks the parsed
+ * `src/portfolio/markdown/lexer.ts`; this wrapper walks the parsed
  * AST and applies the editorial visual language.
  *
  * Empty-string input renders nothing — the parent decides whether
@@ -228,7 +228,7 @@ function renderBlock(
 						maxWidth: '640px',
 					})}
 				>
-					{block.items.map((item, idx) => {
+					{block.items.map((item, _idx) => {
 						const itemKey = `${key}-${inlineTextHash(item)}`;
 						return <li key={itemKey}>{renderInline(item, ctx, itemKey)}</li>;
 					})}

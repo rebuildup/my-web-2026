@@ -20,7 +20,7 @@
 
 ## 2. Allowlist
 
-同期が読む URL は次の 3 つだけである（[`scripts/_project-introduction.mjs`](../../scripts/_project-introduction.mjs)
+同期が読む URL は次の 3 つだけである（[`scripts/_project/introduction.mjs`](../../scripts/_project/introduction.mjs)
 の `PROJECT_SOURCES` / `allowedRequestUrls` / `assertAllowedApiUrl`）。
 
 | 目的 | endpoint |
@@ -45,7 +45,7 @@ section は snapshot に含めない（空の section を捏造しない）。al
 
 ## 3. Snapshot
 
-`src/projects/snapshots/dotfiles.json` の schema は
+`src/projects/dotfiles.json` の schema は
 `src/projects/types.ts#ProjectIntroductionSnapshot`。
 
 来歴として次を持つ。
@@ -74,7 +74,7 @@ provenance や `appliedAt` が動くことはない。
 
 ## 4. Freshness と failure semantics
 
-表示状態は 4 つ（`src/projects/snapshot.ts#evaluateFreshness`）。
+表示状態は 4 つ（`src/projects/state.ts#evaluateFreshness`）。
 
 | 状態 | 条件 | 表示 |
 | --- | --- | --- |
@@ -95,7 +95,7 @@ provenance や `appliedAt` が動くことはない。
 
 `unavailable` の理由語彙は source state だけに限定する
 （`not-found` / `not-public` / `archived` / `ref-mismatch` / `readme-shape`）。
-ページ copy は `src/projects/unavailable-copy.ts` が所有し、
+ページ copy は `src/projects/unavailable-text.ts` が所有し、
 「現在公開されていない」は `not-found` / `not-public` にだけ使う。
 `archived` / `ref-mismatch` / `readme-shape` はそれぞれ archive・既定ブランチ変更・
 README 構成変更として説明する。未知の理由は「状態を確認できなかった」に倒す。
@@ -111,13 +111,13 @@ README 構成変更として説明する。未知の理由は「状態を確認�
   そのまま表示するので、遅延を「現在」と偽らない。
 - 内容が同じ日は commit しない。7 日経過したときだけ heartbeat として `verifiedAt` を更新する。
 - **publish の lease は remote の現在状態から読む**（Issue #739）。workflow は
-  `scripts/_projects-sync-push.mjs` を通して push する。このモジュールの lease は
+  `scripts/_projects/sync-push.mjs` を通して push する。このモジュールの lease は
   `git ls-remote` の実測値であり、ローカルの remote-tracking ref に依存しない。
   remote に branch が無い初回は「その ref が存在しないこと」を要求し，存在する場合は
   「その sha のままであること」を要求する。push が拒否されたときは snapshot は
   **公開されない**（committed snapshot は変わらないので `/projects/dotfiles` は
   stale のまま残る）。次回の成功まで「最新」とは表示しない。
-- 同期 PR の base は `scripts/resolve-release-base.mjs` が解決する
+- 同期 PR の base は `scripts/resolve/release-base.mjs` が解決する
   （origin 上の最大 semver `release-x-y-z`。`PROJECTS_SYNC_BASE_REF`
   は移行期の明示 override のみ — Issue #719）。release branch が
   無く override も無ければ workflow は base を推測せず停止する。
@@ -135,7 +135,7 @@ README は **HTML sink に渡さない**。抽出結果は `RichTextNode`（text
 - link は `https:` / `http:` / `mailto:` のみ。credential、localhost、`.local`、`.internal`、
   `*.secrets.*`、private / loopback / link-local IP は拒否する。
 - 公開 boundary として、operator endpoint と machine-local config path は一般化する。
-  現在の redaction は `scripts/_project-introduction.mjs#redactPublicationText` が所有する。
+  現在の redaction は `scripts/_project/introduction.mjs#redactPublicationText` が所有する。
 
 `pnpm run projects:check` は次を検証する。
 
@@ -162,7 +162,7 @@ freshness は **advisory**（警告）であり、gate の失敗条件ではな�
 ```sh
 pnpm run projects:sync
 pnpm run projects:check
-git diff -- src/projects/snapshots/dotfiles.json
+git diff -- src/projects/dotfiles.json
 ```
 
 `projects:sync` は status-only の出力（source / commit / verifiedAt）を出し、secret 値や
@@ -189,9 +189,9 @@ README 全文を stdout に流さない。
 ## 8. Ownership
 
 - `src/projects/**` が page / snapshot reader / freshness を所有する。
-- `scripts/_project-introduction.mjs` が allowlist・取得・抽出・redaction を所有する。
-- `scripts/sync-project-introductions.mjs` が書き込み判断を所有する。
-- `scripts/check-project-introductions.mjs` が offline gate を所有する。
+- `scripts/_project/introduction.mjs` が allowlist・取得・抽出・redaction を所有する。
+- `scripts/sync/project-introductions.mjs` が書き込み判断を所有する。
+- `scripts/check-project/introductions.mjs` が offline gate を所有する。
 - `src/http/seo/sitemap.ts` はこの route を **exclude** する。nav destination ではないため
   sitemap の「nav-linked」不変条件と衝突する。
 - route は public read-only。loader は binding も outbound request も持たない。

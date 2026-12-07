@@ -1,16 +1,16 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { AboutPage } from '../about/components';
-import { loadAboutPage } from '../about/public';
-import { personFactsFromAbout } from '../about/structured-data';
-import { PublicNav } from '../editorial/nav';
-import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
-import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
-import { composeSocialCard } from '../editorial/social-card';
+import { loadAboutPage } from '../about/render/public.ts';
+import { personFactsFromAbout } from '../about/render/structured-data.ts';
+import { PublicNav } from '../editorial/menu';
+import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
+import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
+import { composeSocialCard } from '../editorial/share';
 import { PersonJsonLd } from '../editorial/structured-data';
-import { PrivacyNoticeCompact } from '../home/privacy-notice-compact';
-import { getCompactPrivacyNotice } from '../home/privacy/load';
-import { getHomeReactions } from '../home/public';
-import { ReactionsWidget } from '../home/reactions/widget';
+import { PrivacyNoticeCompact } from '../home/privacy/compact.tsx';
+import { getCompactPrivacyNotice } from '../home/privacy/load.ts';
+import { getHomeReactions } from '../home/public.ts';
+import { ReactionsWidget } from '../home/reactions/widget.tsx';
 
 /**
  * `/about` — single page route (Issue #102, Issue #199).
@@ -34,7 +34,7 @@ import { ReactionsWidget } from '../home/reactions/widget';
  *
  * OGP / metadata contract mirrors `/portfolio` (Issue #421): title,
  * description, `og:type=profile` (the page IS a person), canonical
- * URL, and a card composed by `src/editorial/social-card/card.ts`.
+ * URL, and a card composed by `src/editorial/share/card.ts`.
  * The card image is the first experience project's cover that
  * resolves a public URL; when none does (no experience row yet, or an
  * unbound media domain) the composer publishes the site fallback card
@@ -42,7 +42,7 @@ import { ReactionsWidget } from '../home/reactions/widget';
  *
  * Structured data (Issue #422): `<PersonJsonLd />` renders the
  * machine-readable projection of the SAME approved snapshot the page
- * renders, built by `src/about/structured-data.ts`. It carries no
+ * renders, built by `src/about/render/structured-data.ts`. It carries no
  * fact the page does not already show, and it deliberately carries
  * no award / education / credential — see
  * `src/editorial/structured-data/contract.json`.
@@ -50,7 +50,7 @@ import { ReactionsWidget } from '../home/reactions/widget';
  * Cross-references:
  *   - `docs/decisions/about-cv-contact.md`
  *   - `src/about/components/AboutPage.tsx` — page composition
- *   - `src/about/structured-data.ts` — the approved projection
+ *   - `src/about/render/structured-data.ts` — the approved projection
  *   - `src/portfolio/load.ts` — DI seam that supplies experience
  */
 export const ABOUT_REACTIONS_TARGET = 'about-page';
@@ -75,7 +75,7 @@ export const Route = createFileRoute('/about')({
 		const role = identity?.role ?? '';
 		const title = `${name} — About`;
 		const description = identity?.lead ?? 'developer / creator の自己紹介と公開作品。';
-		// The canonical stays a literal here: `scripts/check-index-boundary.mjs`
+		// The canonical stays a literal here: `scripts/check-index/boundary.mjs`
 		// cross-checks this string against the sitemap entry for /about
 		// textually (Issue #423), so the declared URL has to be readable
 		// in this file, not derived.

@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import { css } from '../../styled-system/css';
-import type { RichTextNode } from './types';
+import type { RichTextNode } from './types.ts';
 
 const linkClassName = css({
 	color: 'text.accent',

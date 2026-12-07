@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { mergeStatsSnapshotLkg } from './lkg';
-import type { GitHubStatsSnapshotValue } from './schema';
+import { mergeStatsSnapshotLkg } from './lkg.ts';
+import type { GitHubStatsSnapshotValue } from './schema.ts';
 
 /**
  * Per-metric LKG merge contract (Issue #1457): a failed upstream leg

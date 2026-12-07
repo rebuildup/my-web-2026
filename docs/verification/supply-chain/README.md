@@ -27,7 +27,7 @@ described.
 
 > **Format note.** Issue #472 names `actions-pin-check.png`. The
 > committed artefact is the same image as **WebP** (≤1600 px wide,
-> quality 80, <300 KB), produced by `scripts/workflow-pin-report.mjs`;
+> quality 80, <300 KB), produced by `scripts/reports/audit/workflow-pin.mjs`;
 > the lossless PNG render is kept in memory and never committed, so a
 > text-heavy verification image does not add ~1 MB per run to the
 > repository. Everything a reviewer needs is visible in the WebP at
@@ -36,7 +36,7 @@ described.
 
 ## What is in the image
 
-The image is rendered from `scripts/check-workflow-pinning.mjs` — the
+The image is rendered from `scripts/check-workflow/pinning.mjs` — the
 same function `pnpm run ci:pins:check` runs inside `validate:fast` —
 so the picture cannot claim a pin the gate would reject.
 
@@ -56,7 +56,7 @@ so the picture cannot claim a pin the gate would reject.
    `status: FAIL`.
 3. The bottom of the image carries the reproduce commands and the
    repair table location
-   ([`docs/security/supply-chain-actions-pinning.md`](../../security/supply-chain-actions-pinning.md)).
+   ([`docs/security/supply-chain/actions-pinning.md`](../../security/supply-chain-actions-pinning.md)).
 
 `actions-pin-check-fixture-fail.webp` is the abnormal section alone,
 for the PR body and quick linking.
@@ -64,7 +64,7 @@ for the PR body and quick linking.
 ## Nothing secret is involved
 
 The audit is static and offline: it reads workflow YAML and
-`quality/actions-pins.json`, and prints action names, SHAs,
+`quality/security/actions-pins.json`, and prints action names, SHAs,
 permission scopes and rule ids. No environment is queried, no
 credential is read, no network or production host is contacted. The
 fixture's `run:` lines are `echo`s of the forbidden commands, never
@@ -73,10 +73,10 @@ Actions never reads it. `audit.json` next to the images is the
 status-only summary of the same run.
 
 An image is not the proof: the gate's behaviour is asserted in
-`scripts/check-workflow-pinning.test.mjs` (51 tests, including the
+`scripts/check-workflow/pinning.test.mjs` (51 tests, including the
 exact rule set the fixture produces), and the interpretation of each
 rule is in
-[`docs/security/supply-chain-actions-pinning.md`](../../security/supply-chain-actions-pinning.md).
+[`docs/security/supply-chain/actions-pinning.md`](../../security/supply-chain-actions-pinning.md).
 
 ## Regenerating
 
@@ -112,9 +112,9 @@ manifest は attest する byte の範囲を `coverage` field で自ら宣言し
 > PNG はメモリ上にしか作らず commit しない。
 
 `artifact-attestation-summary.json` は同じ実行の status-only 要約である。
-画像は証明ではない。判定は `scripts/check-artifact-attestation.test.mjs` が
+画像は証明ではない。判定は `scripts/check-artifact/attestation.test.mjs` が
 assertion し、schema・正常/異常の観測・修復手順は
-[`docs/security/supply-chain-artifact-attestation.md`](../../security/supply-chain-artifact-attestation.md)
+[`docs/security/supply-chain/artifact-attestation.md`](../../security/supply-chain-artifact-attestation.md)
 に記録している。
 
 fixture は `.tmp/` に生成され、production credential・Cloudflare API・
@@ -136,7 +136,7 @@ credential and never from a commit.
 > **Format note.** Issue #475 names `secret-scan-fail.png`. The
 > committed artefact is the same image as **WebP** (≤1600 px wide,
 > quality 80, <300 KB), produced by
-> `scripts/shoot-secret-scan-report.mjs`; the PNG render stays in the
+> `scripts/reports/security/secret-scan.mjs`; the PNG render stays in the
 > gitignored `.tmp/` and is never committed.
 
 The image contains no secret value: every row is a status-only
@@ -147,9 +147,9 @@ self-test does not fail, so the artefact can never drift into a picture
 of a green run.
 
 An image is not the proof. The gate's behaviour is asserted in
-`scripts/scan-secrets.test.mjs`, and the operator reference —
+`scripts/scan/secrets.test.mjs`, and the operator reference —
 surfaces, detectors, normal/abnormal transcripts, remediation order —
-is [`docs/security/supply-chain-secret-scan.md`](../../security/supply-chain-secret-scan.md).
+is [`docs/security/supply-chain/secret-scan.md`](../../security/supply-chain-secret-scan.md).
 
 ### Regenerating
 

@@ -7,8 +7,8 @@
   （本機の Infisical CLI ログイン済みセッション + Infisical `dev`
   の `CLOUDFLARE_API_TOKEN`）で実行した。
 - 手順の正本: [`docs/release.md`](../../release.md) step 9、
-  [`docs/runbook/r2-media-key-set-audit.md`](../../runbook/r2-media-key-set-audit.md)、
-  [`docs/runbook/secret-rotation-status.md`](../../runbook/secret-rotation-status.md)
+  [`docs/runbook/data/r2-media-key-set-audit.md`](../../runbook/r2-media-key-set-audit.md)、
+  [`docs/runbook/secrets/rotation-status.md`](../../runbook/secret-rotation-status.md)
 - 先行記録: [v0.19.0 round 2 1386da41](./release-step-9-operator-gate-2026-11-29-v0190-1386da41.md)、
   [v0.19.0 round 1 6915e2eb](./release-step-9-operator-gate-2026-11-29-v0190-6915e2eb.md)、
   [v0.18.1 fbfeb433](./release-step-9-operator-gate-2026-11-29-v0181-fbfeb433.md)
@@ -30,7 +30,7 @@
 [r2-key-set] verdict=OK
 [r2-key-set] reason=-
 [r2-key-set] keys_total=163 keys_inside_allowlist=163 keys_outside_allowlist=0
-[r2-key-set] allowlist_prefixes=3 prefix_source=src/cloudflare/media-visibility.ts
+[r2-key-set] allowlist_prefixes=3 prefix_source=src/cloudflare/media/visibility.ts
 [r2-key-set] pages_walked=1 enumeration=complete
 [r2-key-set] diff=none
 ```

@@ -19,13 +19,8 @@
  * here. A new source is a code change, which is the point.
  */
 
-import { type KeyboardSourceBundle, buildKeyboardCatalog } from './catalog';
-import {
-	KEYBOARD_STALE_AFTER_DAYS,
-	type KeyboardManifest,
-	type KeyboardPageData,
-	type KeyboardSourceRecord,
-} from './types';
+import { type KeyboardSourceBundle, buildKeyboardCatalog } from './catalog.ts';
+import { KEYBOARD_STALE_AFTER_DAYS, type KeyboardPageData, type KeyboardSourceRecord } from './types.ts';
 
 interface SourceRule {
 	readonly repository: string;
@@ -44,7 +39,7 @@ const SOURCE_RULES: Readonly<Record<string, SourceRule>> = {
 	},
 	'win-kanata': {
 		repository: 'rebuildup/key-map-kanata',
-		path: 'win/kay-map-win.kbd',
+		path: 'win/kay-map.kbd',
 		role: 'repository-latest',
 		platform: 'windows',
 	},

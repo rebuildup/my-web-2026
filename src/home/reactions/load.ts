@@ -1,27 +1,21 @@
 import { createServerFn } from '@tanstack/react-start';
 import { getRequestHeader, getRequestUrl, setResponseHeader } from '@tanstack/react-start/server';
 import { z } from 'zod';
-import type { ReactionAggregate } from '../../http/reactions/schema';
-import { createAuditLogger } from '../../logging/logger';
-import type { CatalogEntry } from '../../reactions/emoji-catalog';
+import type { ReactionAggregate } from '../../http/reactions/schema.ts';
+import { createAuditLogger } from '../../logging/logger.ts';
+import type { CatalogEntry } from '../../reactions/emoji-catalog.ts';
 import {
 	MAX_EMOJI_SLUG_LEN,
 	insertCatalogEntry,
 	loadCatalog,
 	validateCodepoint,
 	validateSlug,
-} from '../../reactions/emoji-catalog';
-import { HOME_REACTIONS_TARGET, isValidReactionTarget } from '../../reactions/targets';
-import type { DataSourceDescriptor } from '../status/data-source';
-import {
-	ACTOR_COOKIE_MAX_AGE_SECONDS,
-	buildActorCookieSetHeader,
-	generateActorId,
-	isWellFormedActorId,
-	readActorIdFromCookieHeader,
-} from './cookie';
-import { validateEmojiSlug } from './emoji-catalog';
-import { readProductionReactionAggregates } from './production-read';
+} from '../../reactions/emoji-catalog.ts';
+import { isValidReactionTarget } from '../../reactions/targets.ts';
+import type { DataSourceDescriptor } from '../status/data-source.ts';
+import { buildActorCookieSetHeader, generateActorId, isWellFormedActorId, readActorIdFromCookieHeader } from './cookie.ts';
+import { validateEmojiSlug } from './emoji-catalog.ts';
+import { readProductionReactionAggregates } from './production-read.ts';
 
 const reactionsLogger = createAuditLogger('home.reactions');
 
@@ -49,7 +43,7 @@ const reactionsLogger = createAuditLogger('home.reactions');
  * bodies that make the rest of this module server-only. Each handler
  * therefore resolves the bindings it needs with `await import(…)`
  * **inside** the `.handler()` body, which is the one position the
- * plugin, and `scripts/check-storybook-ownership.mjs`, treat as
+ * plugin, and `scripts/check-storybook/ownership.mjs`, treat as
  * Worker-only.
  */
 
@@ -59,7 +53,7 @@ const reactionsLogger = createAuditLogger('home.reactions');
  *
  * The home is its **own consumer** of the reactions API: it holds an
  * API key in `env.MY_WEB_2026_CONSUMER_API_KEY` (provisioned once per
- * environment via `scripts/bootstrap-home-api-key.mjs`) and self-calls
+ * environment via `scripts/bootstrap-home/api-key.mjs`) and self-calls
  * `/api/v1/reactions` over the same `fetch` boundary that the
  * external API uses.
  *
@@ -537,7 +531,7 @@ export const getHomeReactions = createServerFn({ method: 'GET' })
 		}
 		const { env } = await import('cloudflare:workers');
 		const envLike = env as unknown as HomeReactionsEnv;
-		const { resolveHomeDataSource } = await import('../status/data-source');
+		const { resolveHomeDataSource } = await import('../status/data-source.ts');
 		const dataSource = await resolveHomeDataSource(envLike);
 		return getHomeReactionsImpl(
 			envLike,
@@ -561,7 +555,7 @@ export const addHomeReaction = createServerFn({ method: 'POST' })
 		const ctx = readRequestContext();
 		const { actorId, setCookieHeader } = resolveOrIssueActorId(ctx.cookie, ctx.proto === 'https');
 		if (!isWellFormedActorId(actorId)) return { ok: false, reason: 'invalid_body' };
-		const { resolveHomeDataSource } = await import('../status/data-source');
+		const { resolveHomeDataSource } = await import('../status/data-source.ts');
 		const dataSource = await resolveHomeDataSource(envLike);
 		const result = await addHomeReactionImpl(
 			envLike,
@@ -587,7 +581,7 @@ export const removeHomeReaction = createServerFn({ method: 'POST' })
 		const ctx = readRequestContext();
 		const { actorId, setCookieHeader } = resolveOrIssueActorId(ctx.cookie, ctx.proto === 'https');
 		if (!isWellFormedActorId(actorId)) return { ok: false, reason: 'invalid_body' };
-		const { resolveHomeDataSource } = await import('../status/data-source');
+		const { resolveHomeDataSource } = await import('../status/data-source.ts');
 		const dataSource = await resolveHomeDataSource(envLike);
 		const result = await removeHomeReactionImpl(
 			envLike,
@@ -601,4 +595,4 @@ export const removeHomeReaction = createServerFn({ method: 'POST' })
 		if (setCookieHeader && result.ok) setResponseHeader('Set-Cookie', setCookieHeader);
 		return result;
 	});
-export { HOME_REACTIONS_TARGET } from '../../reactions/targets';
+export { HOME_REACTIONS_TARGET } from '../../reactions/targets.ts';

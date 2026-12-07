@@ -8,7 +8,7 @@ import {
 	isWritable,
 	productionWriteRefusal,
 	resolveDataSource,
-} from './data-source';
+} from './data-source.ts';
 
 describe('resolveDataSource', () => {
 	it('reports the deployed Worker as production', () => {

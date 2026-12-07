@@ -1,25 +1,25 @@
 import { Hono } from 'hono';
 import packageJson from '../../package.json';
-import { productionWriteRefusal, resolveDataSource } from '../cloudflare/data-source';
-import { createAuditLogger } from '../logging/logger';
-import { accessCounterRouter } from './access-counter/router';
-import { activityRouter } from './activity/router';
-import { ApiKeyError } from './api-keys/middleware';
-import { authRouter } from './auth/router';
-import { corsMiddleware } from './cors/middleware';
-import { publicErrorResponse } from './errors';
-import { githubProfileRouter } from './github-profile/router';
-import { githubReadmeStatsRouter } from './github-readme-stats/router';
-import { mediaRouter } from './media/router';
-import { sharedCacheIsolation } from './middleware/cache-policy';
-import { csrfGuard } from './middleware/csrf';
-import { requestIdMiddleware } from './middleware/request-id';
+import { productionWriteRefusal, resolveDataSource } from '../cloudflare/data-source.ts';
+import { createAuditLogger } from '../logging/logger.ts';
+import { accessCounterRouter } from './access/router.ts';
+import { activityRouter } from './activity/router.ts';
+import { ApiKeyError } from './api-keys/middleware.ts';
+import { authRouter } from './auth/router.ts';
+import { corsMiddleware } from './cors/middleware.ts';
+import { publicErrorResponse } from './core/errors.ts';
+import { githubProfileRouter } from './github-profile/router.ts';
+import { githubReadmeStatsRouter } from './github-readme-stats/router.ts';
+import { mediaRouter } from './media/router.ts';
+import { sharedCacheIsolation } from './middleware/cache-policy.ts';
+import { csrfGuard } from './middleware/csrf.ts';
+import { requestIdMiddleware } from './middleware/request-id.ts';
 import { createMockApp } from './mock';
-import { presenceRouter } from './presence/router';
-import { reactionImagesRouter, reactionsRouter } from './reactions/router';
-import { securityTxtRouter } from './security-txt/router';
-import { seoRouter } from './seo/router';
-import { statsRouter } from './stats/router';
+import { presenceRouter } from './presence/router.ts';
+import { reactionImagesRouter, reactionsRouter } from './reactions/router.ts';
+import { securityTxtRouter } from './security-txt/router.ts';
+import { seoRouter } from './seo/router.ts';
+import { statsRouter } from './stats/router.ts';
 
 /**
  * External HTTP boundary for my-web-2026.
@@ -61,7 +61,7 @@ export const externalBoundary = new Hono<{
 	Bindings: Env;
 	// Optional because only `/api/v1/*` runs `requestIdMiddleware`;
 	// the other prefixes mint their id in the redaction fallback
-	// (`src/http/errors.ts`).
+	// (`src/http/core/errors.ts`).
 	Variables: { requestId?: string };
 }>();
 
@@ -104,12 +104,12 @@ externalBoundary.use('/api/v1/*', sharedCacheIsolation);
 // else with `403`; `public-read` routes (`/api/v1/health`,
 // `/api/v1/reaction-images/:id`) answer `Access-Control-Allow-Origin: *`
 // and never carry credentials; every other path gets no CORS header at
-// all. See `src/http/cors/README.md` and `docs/security/api-cors.md`.
+// all. See `src/http/cors/README.md` and `docs/security/api/cors.md`.
 externalBoundary.use('*', corsMiddleware);
 
 // Local API mock gate (Issue #166): when the runtime reports the mock
 // data source (`LOCAL_API_MODE=mock` in `.dev.vars`, NOT in
-// `wrangler.jsonc#vars` — see `src/cloudflare/auth/env.d.ts` for the
+// `wrangler.jsonc#vars` — see `src/cloudflare/identity/env.d.ts` for the
 // type augmentation), forward `/api/v1/*` requests to the canned-data
 // mock sub-app. If the mock has no handler for the path (404), fall
 // through to the real handlers below — designers can still hit

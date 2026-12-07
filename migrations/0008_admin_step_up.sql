@@ -9,7 +9,7 @@
 -- sufficient precondition for minting one. Issue #445 asks for a
 -- re-authentication ("step-up") gate on ONE existing high-risk admin
 -- operation; the operation chosen is **API key creation**
--- (`createApiKey` in `src/admin/keys/load.ts`) because it both issues a
+-- (`createApiKey` in `src/admin/credentials/load.ts`) because it both issues a
 -- secret and grants scopes.
 --
 -- What this table stores

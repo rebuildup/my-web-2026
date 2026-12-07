@@ -59,9 +59,9 @@ viewBox 寸法・baseline 座標・描画後 `<img>` ボックスの機械可読
 
 - `pnpm vitest run src/http/github-profile/ src/http/github-readme-stats/`:
   **15 files / 184 tests PASS**（全 9 Discord 状態の固定高不変テストを含む）
-- `node scripts/capture-github-profile-motion.mjs --check`: **16/16 PASS**
+- `node scripts/capture-github/profile-motion.mjs --check`: **16/16 PASS**
   （§29.20 局所アンビエントモーション非退行）
-- 変更は `src/http/github-profile/bands.ts` `identityBody` の desktop
+- 変更は `src/http/github-profile/data/bands.ts` `identityBody` の desktop
   分岐の y 座標のみ。共有プリミティブ（`metricCell` / `discordHeader` /
   `hairline`）・モバイル分岐・他バンドは無変更。
 - lint / format / typecheck / architecture / contamination: PR の

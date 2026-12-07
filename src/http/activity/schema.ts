@@ -5,7 +5,7 @@ import { z } from 'zod';
  *
  * This is the HTTP boundary's contract for
  * `PUT /api/v1/activity/github`: the exact JSON document
- * `scripts/sync-github-activity.mjs --push` sends and the only shape
+ * `scripts/sync/github-activity.mjs --push` sends and the only shape
  * that may be stored in D1 `github_activity_snapshot`.
  *
  * The schema is deliberately STRICT and allowlisted, mirroring
@@ -15,7 +15,7 @@ import { z } from 'zod';
  * name, and NO `repoFullName`/`htmlUrl`/description/owner/branch
  * fields. A document that tries to smuggle a private identifier is
  * refused before D1. The public read path
- * (`src/home/activity/snapshot.ts`) re-validates the stored document
+ * (`src/home/feed/live/stream/state.ts`) re-validates the stored document
  * independently — this schema guards the WRITE, the reader guards
  * the READ.
  */

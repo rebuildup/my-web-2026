@@ -77,9 +77,9 @@
 	// time and writes it to the Worker binding. "Cloudflare Settings >
 	// Variables & Secrets" is the **landing site** of the value after
 	// deploy, NOT the source of truth. Local development may mint a
-	// separate key via scripts/bootstrap-home-api-key.mjs. Manual
+	// separate key via scripts/bootstrap-home/api-key.mjs. Manual
 	// rotation path until #74 lands is documented in
-	// `docs/runbook/consumer-api-key-rotation.md`.
+	// `docs/runbook/secrets/api-key-rotation.md`.
 	// The named vars below are non-secret values used by application
 	// surfaces; they live here so they survive `wrangler d1` schema
 	// resets.
@@ -91,11 +91,11 @@
 	// inspect it from the Infisical dashboard — `vars` does not
 	// surface there. The actual `G-XXXXXXX` value is therefore
 	// maintained as a runtime secret in Infisical `dev` / `prod`;
-	// the placeholder value seeded by `scripts/infisical-seed.mjs`
+	// the placeholder value seeded by `scripts/infisical/seed.mjs`
 	// (or operator-driven `infisical secrets set`) is rendered by
-	// `src/editorial/analytics/GoogleAnalytics.tsx` once the Worker
+	// `src/editorial/measurement/GoogleAnalytics.tsx` once the Worker
 	// reads it through `env.GOOGLE_ANALYTICS_MEASUREMENT_ID` (typed
-	// as required `string` in `src/cloudflare/auth/env.d.ts`).
+	// as required `string` in `src/cloudflare/identity/env.d.ts`).
 	//
 	// Operator gate: replace the placeholder with the real
 	// `G-XXXXXXX` value BEFORE cutting traffic to production. See
@@ -107,7 +107,7 @@
 		// (Infisical-managed, Issue #320 follow-up), not a var: the
 		// owner snowflake never lives in committed config. While the
 		// secret is unset the presence card fails closed to
-		// unavailable — see docs/runbook/discord-presence.md.
+		// unavailable — see docs/runbook/review/discord-presence.md.
 	},
 	// Per-consumer-principal rate limit bindings (ADR-0010).
 	// `simple` is the only rate-limit configuration shape supported by
@@ -153,11 +153,11 @@
 	// `BETTER_AUTH_SECRET` (legacy single) is NOT in `required`; it is
 	// retained in Infisical `prod` as an audit trail (ADR-0015 §9
 	// audit-only semantics) but is never uploaded to the Worker — see
-	// `scripts/run-deploy-inner.mjs#AUDIT_ONLY_SECRETS` for the
+	// `scripts/run/deploy-inner.mjs#AUDIT_ONLY_SECRETS` for the
 	// deploy-time contract that prevents the legacy binding from
 	// resurrecting on subsequent deploys. Migration to the versioned
 	// form happens in the production release sequence (Phase B) — see
-	// `docs/runbook/cloudflare-workers-builds.md`. The companion file
+	// `docs/runbook/ci/cloudflare-workers-builds.md`. The companion file
 	// `wrangler.production.jsonc` mirrors this array and carries the same
 	// contract.
 	//

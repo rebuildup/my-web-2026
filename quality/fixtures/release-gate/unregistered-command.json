@@ -8,9 +8,9 @@
 	"scripts": {
 		"validate:fast": "pnpm run lint:check && pnpm run csrf:contract:check",
 		"lint:check": "biome lint .",
-		"csrf:contract:check": "node scripts/check-csrf-contract.mjs",
+		"csrf:contract:check": "node scripts/check-csrf/contract.mjs",
 		"validate:integration": "pnpm run validate:fast && pnpm run secret:scan:bundle",
-		"secret:scan:bundle": "node scripts/scan-secrets.mjs --bundle",
+		"secret:scan:bundle": "node scripts/scan/secrets.mjs --bundle",
 		"validate:release": "pnpm run validate:integration"
 	},
 	"surfaces": {
@@ -32,7 +32,7 @@
 		],
 		"ci": []
 	},
-	"files": ["scripts/scan-secrets.mjs", "scripts/check-csrf-contract.mjs"],
+	"files": ["scripts/scan/secrets.mjs", "scripts/check-csrf/contract.mjs"],
 	"profile_components": {
 		"fast": ["pnpm run lint:check", "pnpm run secret:scan"],
 		"integration": ["- fast", "pnpm run secret:scan:bundle"],
@@ -50,7 +50,7 @@
 				"state": "implemented",
 				"required": true,
 				"surfaces": ["fast", "integration", "release"],
-				"documentation": "docs/security/supply-chain-secret-scan.md"
+				"documentation": "docs/security/supply-chain/secret-scan.md"
 			},
 			{
 				"id": "csrf-contract",

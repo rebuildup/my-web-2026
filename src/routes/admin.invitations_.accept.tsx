@@ -1,11 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
-import { acceptInvitation, probeInvitation } from '../admin/invitations/accept';
-import { AcceptInvitationView } from '../admin/invitations/accept-view';
+import { acceptInvitation, probeInvitation } from '../admin/invites/accept.ts';
+import { AcceptInvitationView } from '../admin/invites/accept-view.tsx';
 
 /**
- * `/admin/invitations/accept?token=...` — invitation landing page.
+ * `/admin/invites/accept?token=...` — invitation landing page.
  *
  * Probes the invitation token server-side and renders one of three
  * states (invalid, expired/consumed, valid form). The probe is the

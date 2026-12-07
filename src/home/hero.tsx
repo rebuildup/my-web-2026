@@ -1,11 +1,11 @@
 import { css } from '../../styled-system/css';
-import { Button } from '../editorial/primitives/Button';
-import { EditorialIndex } from '../editorial/primitives/EditorialIndex';
-import { Grid, GridItem } from '../editorial/primitives/Grid';
-import { PageSection } from '../editorial/primitives/PageSection';
-import { TextLink } from '../editorial/primitives/TextLink';
-import { sizeTitle } from '../editorial/primitives/shared-styles';
-import { SiteMark } from './mark';
+import { Button } from '../editorial/primitives/controls/Button.tsx';
+import { EditorialIndex } from '../editorial/primitives/blocks/EditorialIndex.tsx';
+import { Grid, GridItem } from '../editorial/primitives/layout/Grid.tsx';
+import { PageSection } from '../editorial/primitives/blocks/PageSection.tsx';
+
+import { sizeTitle } from '../editorial/primitives/type/shared-styles.ts';
+import { SiteMark } from './chrome/mark.tsx';
 
 /**
  * Hero — top section of the home page.
@@ -37,7 +37,7 @@ import { SiteMark } from './mark';
  *   - the index labels are the section titles the page already
  *     publishes — the rail restates them, it does not invent copy.
  *
- * Invariants kept (e2e/smoke.spec.ts, e2e/about.spec.ts):
+ * Invariants kept (browser/smoke.spec.ts, browser/pages/about.spec.ts):
  *   - exactly one `<h1>` on the page, accessible name `my-web-2026`
  *   - the section stays `aria-labelledby="hero-title"`
  *   - one visible `/about` link and one visible `/portfolio` link

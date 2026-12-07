@@ -6,8 +6,8 @@
   計器モーション統合後の v0.21.0 最終リリース候補 head）
 - 状態: **A / B-1 / B-2 / freeze すべて実施済み・PASS**
 - 手順の正本: [`docs/release.md`](../../release.md) step 9、
-  [`docs/runbook/r2-media-key-set-audit.md`](../../runbook/r2-media-key-set-audit.md)、
-  [`docs/runbook/secret-rotation-status.md`](../../runbook/secret-rotation-status.md)
+  [`docs/runbook/data/r2-media-key-set-audit.md`](../../runbook/r2-media-key-set-audit.md)、
+  [`docs/runbook/secrets/rotation-status.md`](../../runbook/secret-rotation-status.md)
 - 先行記録: [v0.21.0 30528d3a](./release-step-9-operator-gate-2026-12-02-v0210-30528d3a.md)
 
 **値は一切出力・記録していない**（status-only 契約、AGENTS.md §4）。
@@ -30,7 +30,7 @@ operator 側・非コミット）。
 [r2-key-set] verdict=OK
 [r2-key-set] reason=-
 [r2-key-set] keys_total=180 keys_inside_allowlist=180 keys_outside_allowlist=0
-[r2-key-set] allowlist_prefixes=3 prefix_source=src/cloudflare/media-visibility.ts
+[r2-key-set] allowlist_prefixes=3 prefix_source=src/cloudflare/media/visibility.ts
 [r2-key-set] pages_walked=1 enumeration=complete
 [r2-key-set] diff=none
 ```

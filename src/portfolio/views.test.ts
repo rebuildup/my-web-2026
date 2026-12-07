@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { PortfolioLink, PortfolioMedia, PortfolioProject } from './schema';
+import type { PortfolioLink, PortfolioMedia, PortfolioProject } from './data/schema.ts';
 import {
 	DEFAULT_PORTFOLIO_VIEW,
 	WIDE_TILE_ASPECT_RATIO,
@@ -13,7 +13,7 @@ import {
 	projectAspectRatio,
 	projectCover,
 	projectVideo,
-} from './views';
+} from './views.ts';
 
 /**
  * Exhibition-view mapping rules (Issue #1048).

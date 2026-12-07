@@ -30,8 +30,8 @@ PostCSS wiring do not change.
 
 The shipped editorial language owns:
 
-- `src/editorial/tokens.ts`
-- `src/editorial/semantic-tokens.ts`
+- `src/editorial/type/tokens.ts`
+- `src/editorial/type/semantic-tokens.ts`
 - `src/editorial/primitives/`
 
 `panda.config.ts` consumes these files directly.

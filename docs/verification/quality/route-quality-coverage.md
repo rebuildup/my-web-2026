@@ -1,8 +1,8 @@
 # 公開 route × 品質ゲートのカバレッジ ledger（Issue #492）
 
-> `quality/route-coverage.json` が「公開されている route roster」と「その
+> `quality/release/route-coverage.json` が「公開されている route roster」と「その
 > route がどの品質ゲートの対象か」を 1 ファイルで保持し、
-> `scripts/check-route-quality-coverage.mjs` が両者のずれを fail させる。
+> `scripts/check-route/quality-coverage.mjs` が両者のずれを fail させる。
 > この document はその gate の**検証記録**であり、gate 実行の仕様書では
 > ない。
 
@@ -12,7 +12,7 @@
 
 | | before (#492 の前) | after |
 | --- | --- | --- |
-| 公開 route roster | `src/routeTree.gen.ts` の生成物を読むしかなく、**比較される相手がいない** | `src/routes/**` の `createFileRoute('<id>')` 呼び出しから取得し、`quality/route-coverage.json` と機械的に突き合わせる |
+| 公開 route roster | `src/routeTree.gen.ts` の生成物を読むしかなく、**比較される相手がいない** | `src/routes/**` の `createFileRoute('<id>')` 呼び出しから取得し、`quality/release/route-coverage.json` と機械的に突き合わせる |
 | 新 route 追加時 | どの品質ゲートの対象にもならないことを誰も気づけない | manifest エントリが無いと `pnpm run routes:quality:check` が fail（PR で「対象追加 / 正当な除外」を強制） |
 | 対象漏れ（例: `/portfolio` の SEO metadata） | 仕様書にのみ暗黙。spec を消しても fail しない | `covered` の evidence は実ファイル、かつそのファイルが route path を単独で含む場合だけ成立（含まない場合 fail） |
 | 除外の記録 | なし | 全 cell が `covered`（evidence 付き）か `excluded`（理由付き）。`TBD` のような placeholder は fail |
@@ -28,7 +28,7 @@ performance / a11y / cross_browser / security_headers の閾値（95 点、viola
 
 | 項目 | 条件 |
 | --- | --- |
-| ブラウザ | **不要**。gate は `src/routes/**` / `quality/route-coverage.json` / `src/routeTree.gen.ts` / evidence file を read して文字列比較するのみ。Chromium が無くても同じ結果になる |
+| ブラウザ | **不要**。gate は `src/routes/**` / `quality/release/route-coverage.json` / `src/routeTree.gen.ts` / evidence file を read して文字列比較するのみ。Chromium が無くても同じ結果になる |
 | ネットワーク | **不要**（0 回の fetch）。ローカルでも CI でも同一入力なら同一結果 |
 | CPU / 負荷 | 依存なし。Node.js 起動を含めて約 0.2 秒（Apple Silicon ローカル実測、`real 0.11s` / `real 0.24s` の 3 連続実行）。並列実行による flaky 化はない |
 | Runtime | Node.js `>=22.18`（`package.json#engines`、CI は 22.18 固定） |
@@ -73,12 +73,12 @@ CI では `validate:fast` の静的チェック列の終端、`publication:check
 - roster の 1 ソースは `src/routes/**` の `createFileRoute('<id>')` 呼び出し。
   `__root.tsx`（`createRootRoute`）と route ファイルでない同居コンポーネント
   （`routes/design-system/DesignSystemPage.tsx` 等）は route として数えない。
-- `path` は route id から導出する（`/admin/invitations_/accept` →
+- `path` は route id から導出する（`/admin/invites_/accept` →
   `/admin/invitations/accept`、index の `/portfolio/` → `/portfolio`）。
-- 対象（gate coverage）の 1 ソースは `quality/route-coverage.json`。
+- 対象（gate coverage）の 1 ソースは `quality/release/route-coverage.json`。
 - **範囲外**: `/api/v1/**` は Hono の外部 HTTP boundary（`src/http/**`）が所有し、
-  TanStack の file-route 契約ではない。`e2e/smoke.spec.ts` /
-  `e2e/prod-smoke.spec.ts` が `/api/v1/health` / `db/ping` / `media/ping` を
+  TanStack の file-route 契約ではない。`browser/smoke.spec.ts` /
+  `browser/prod/smoke.spec.ts` が `/api/v1/health` / `db/ping` / `media/ping` を
   検証済みで、本 ledger の route roster には含まれない（別 obligation の話）。
 
 ## 未実装 family の扱い

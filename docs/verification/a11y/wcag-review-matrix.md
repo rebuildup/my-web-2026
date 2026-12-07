@@ -6,7 +6,7 @@
 > 判定の物差しは [WCAG 2.2](https://www.w3.org/TR/WCAG22/) の **A / AA**。
 >
 > - 表（機械可読）: `quality/wcag-review-matrix.json`
-> - gate: `scripts/check-a11y-wcag-review-matrix.mjs`
+> - gate: `scripts/check-a11y-wcag/review-matrix.mjs`
 > - gate の fixture: `scripts/fixtures/a11y-wcag-review-matrix/{pass,fail}/`
 > - 適用範囲の決定の fixture: `scripts/fixtures/a11y-wcag-review-matrix/scope/{pass,fail}/`
 > - 検証画像: `docs/verification/a11y/wcag-review-matrix.webp`
@@ -62,7 +62,7 @@
 上の state の分離だけでは、**文書側が**「機械の pass を AA 準拠の根拠として書く」
 余地が残る。だから gate は **表記そのものを** 検査する。
 
-1. gate は **完成主張のパターン**（`scripts/check-a11y-wcag-review-matrix.mjs` の
+1. gate は **完成主張のパターン**（`scripts/check-a11y-wcag/review-matrix.mjs` の
    `CLAIM_PATTERNS`）を **ドキュメント全体**（`README.md` と `docs/**`）から探す。
    **固定のフレーズ列ではなく「レベル + 基準 + 主張」の組み合わせ**で判定するので、
    文の終わり（済み / 完了 / しています）や語順（`conforms to WCAG 2.2 AA` /
@@ -247,24 +247,24 @@ gate は理由と証跡の文言をパターンで判定し、`scope-exclusion-n
 | 1.3.3 | A | Sensory Characteristics | applicable-unverified | 感覚的な特徴（位置・形・色・音）に依存した指示の候補が 1 件ある。ホームのリアクション欄の空表示は「下のボタンから送ってみましょう」と位置で指示している（`src/home/reactions/widget.tsx`）。ただしコントロールの種類「ボタン」も併記しているため、位置だけに依存しているかは未判定。 | 公開画面の指示文を人が読み、感覚的な特徴だけで操作を特定している文が 1 件も無いことを確認する。候補は上記の空表示文と、各フォームの説明文。 | owner | 開発サーバーを起動して `/` を開き、リアクション欄が空のときの文言を読む（`src/home/reactions/widget.tsx`）。<br>`/about`・`/contact`・`/portfolio`・`/tools` を開き、指示文が位置・形・色・音のどれか 1 つにだけ依存していないか読む。<br>位置だけに依存する文があれば、その文がコントロールの種類や役割を併記しているかを判断する。<br>判定と根拠（該当した文と併記の有無）を記録する。 |
 | 1.4.2 | A | Audio Control | not-applicable | 2 秒以上鳴り止まない音が自動再生する UI を持たない。 | `src/**` に `<audio>` / `<video>` 要素も `autoplay` 属性も無く、音声を自動再生するコードも無い。 | — | — |
 | 1.4.5 | AA | Images of Text | applicable-unverified | 文字を画像として描画している箇所がある。ホームのアクセスカウンタは数字を WebP の 1 枚ずつ（`src/home/digits/*.webp`）で描画している。 | カウンタの桁を実際のテキスト（等幅数字）に置き換えられるか、例外（特定の表示上の必然性）が成立するかを人が判断する。 | owner | `/` を開き、アクセスカウンタの桁が `<img>` 画像で描画されていることを確認する（`src/home/digits/*.webp`）。<br>桁を囲む `role="img"` の `aria-label` が数値を読み上げられることを確認する。<br>桁をテキスト描画（`font-variant-numeric: tabular-nums`）に置き換えられるかを判断する。<br>置き換え可能なら例外は成立しない。判定と根拠を記録する。 |
-| 2.1.4 | A | Character Key Shortcuts | not-applicable | 1 文字のショートカットキーを使う操作を用意していない。 | `src/**` の keydown ハンドラは `Escape`・矢印キー・`Home` / `End` のみで、単一文字のショートカットは無い（`src/editorial/nav/PublicNav.tsx`、`src/keyboard/components/KeyboardPage.tsx`、`src/home/reactions/widget.tsx`）。 | — | — |
-| 2.2.1 | A | Timing Adjustable | applicable-unverified | 時間の制限のある操作を 1 つ出荷している。管理画面の API キー発行には 5 分の step-up 確認窓（`STEP_UP_MAX_AGE_SECONDS` = 300）が残り、窓が切れると発行できなくなる。公開画面には時間制限が無いが、管理画面を適合の主張の範囲に含めるかどうかの判断がまだ無い。 | step-up 窓が SC 2.2.1 の「内容による時間の制限」に当たるかどうかと、管理画面を適合の主張の範囲に含めるかどうかを判断する。 | owner | 管理画面にログインして `/admin/keys` を開き、step-up 確認（パスワード確認）の窓が 5 分であることを表示していることを確認する（`src/admin/keys/step-up-panel.tsx`）。<br>窓が切れたあとの挙動（step-up が失われ、発行できなくなる等）を確認する。<br>認証前の画面（`/`・`/about`・`/contact`・`/portfolio`・`/tools`・`/admin/login`・`/admin/invitations_/accept`）に時間制限のある操作が無いかを確認する。<br>管理画面を適合の主張に含めるかどうか、含める場合はこの窓が SC 2.2.1 に当たるかを判断し、判定と根拠を記録する。 |
+| 2.1.4 | A | Character Key Shortcuts | not-applicable | 1 文字のショートカットキーを使う操作を用意していない。 | `src/**` の keydown ハンドラは `Escape`・矢印キー・`Home` / `End` のみで、単一文字のショートカットは無い（`src/editorial/menu/PublicNav.tsx`、`src/keyboard/components/KeyboardPage.tsx`、`src/home/reactions/widget.tsx`）。 | — | — |
+| 2.2.1 | A | Timing Adjustable | applicable-unverified | 時間の制限のある操作を 1 つ出荷している。管理画面の API キー発行には 5 分の step-up 確認窓（`STEP_UP_MAX_AGE_SECONDS` = 300）が残り、窓が切れると発行できなくなる。公開画面には時間制限が無いが、管理画面を適合の主張の範囲に含めるかどうかの判断がまだ無い。 | step-up 窓が SC 2.2.1 の「内容による時間の制限」に当たるかどうかと、管理画面を適合の主張の範囲に含めるかどうかを判断する。 | owner | 管理画面にログインして `/admin/keys` を開き、step-up 確認（パスワード確認）の窓が 5 分であることを表示していることを確認する（`src/admin/credentials/step-up-panel.tsx`）。<br>窓が切れたあとの挙動（step-up が失われ、発行できなくなる等）を確認する。<br>認証前の画面（`/`・`/about`・`/contact`・`/portfolio`・`/tools`・`/admin/login`・`/admin/invites_/accept`）に時間制限のある操作が無いかを確認する。<br>管理画面を適合の主張に含めるかどうか、含める場合はこの窓が SC 2.2.1 に当たるかを判断し、判定と根拠を記録する。 |
 | 2.2.2 | A | Pause, Stop, Hide | not-applicable | 2 秒以上動き続ける自動更新アニメーションを使っていない。 | `src/**` で発行される `animation-name` はカウンタの桁ロールアップ（320 ms）のみで、無限ループも 5 秒を超える自動更新も無い（`src/home/access/tiles.tsx`）。 | — | — |
 | 2.3.1 | A | Three Flashes or Below Threshold | not-applicable | 1 秒間に 3 回以上点滅する表現を使っていない。 | `src/**` に点滅するアニメーションが無く、唯一のアニメーション（カウンタの桁ロールアップ）は 320 ms で 1 回だけ再生される（`src/home/access/tiles.tsx`）。 | — | — |
 | 2.4.4 | A | Link Purpose (In Context) | applicable-unverified | リンクの目的が文脈だけでは判断しにくい可能性がある。リンク文言だけの記録はできるが、文脈ごとの判断は人がする必要がある（例: 「Portfolio を開く」「記録を開く / Open the record」「← Previous」）。 | 各公開画面のリンク文言を、リンク先を見ずに記録し、直前の文・ページの主題・リンク文言だけで目的が分かるかを判断する。 | owner | 公開画面（`/`・`/about`・`/contact`・`/portfolio`・`/portfolio/my-web-2026`・`/tools`・`/design-system`・`/keyboard`・`/projects/dotfiles`）を 1 枚ずつ開く。<br>各ページのリンク文言を、リンク先を見ずにそのまま記録する。<br>各リンクが「リンク文言 + 直前の文 + ページの主題」だけで目的が分かるかを判断する。<br>判断できないリンクがあれば、文言と前後の文を添えて報告し、判定を記録する。 |
-| 2.4.5 | AA | Multiple Ways | applicable-unverified | 複数の到達経路を出す必要がある。公開ナビ（`src/editorial/nav/PublicNav.tsx`）と `GET /sitemap.xml` は同じ URL 群を advertise するが、公開ナビを表示しない画面がある（`/`・`/tools`・`/tools/<slug>`）。公開ナビからも内部リンクからも到達できず、Sitemap にも無い URL があれば、到達経路は 1 通りしかない。 | 各公開 URL について、公開ナビ・内部リンク・サイトマップの何通りで到達できるかを数え、1 通りしかない URL を洗い出す。 | owner | `GET /sitemap.xml` を取得し、掲載されている URL を記録する。<br>各公開 URL について、(a) 公開ナビ、(b) 内部リンク、(c) サイトマップ のうち何通りで到達できるかを記録する。<br>1 通りしかない URL を洗い出す（`/projects/dotfiles` が候補）。<br>判定と、1 通りしかない URL が有ればその URL を記録する。 |
+| 2.4.5 | AA | Multiple Ways | applicable-unverified | 複数の到達経路を出す必要がある。公開ナビ（`src/editorial/menu/PublicNav.tsx`）と `GET /sitemap.xml` は同じ URL 群を advertise するが、公開ナビを表示しない画面がある（`/`・`/tools`・`/tools/<slug>`）。公開ナビからも内部リンクからも到達できず、Sitemap にも無い URL があれば、到達経路は 1 通りしかない。 | 各公開 URL について、公開ナビ・内部リンク・サイトマップの何通りで到達できるかを数え、1 通りしかない URL を洗い出す。 | owner | `GET /sitemap.xml` を取得し、掲載されている URL を記録する。<br>各公開 URL について、(a) 公開ナビ、(b) 内部リンク、(c) サイトマップ のうち何通りで到達できるかを記録する。<br>1 通りしかない URL を洗い出す（`/projects/dotfiles` が候補）。<br>判定と、1 通りしかない URL が有ればその URL を記録する。 |
 | 2.5.1 | A | Pointer Gestures | not-applicable | パス操作（スワイプなど）を使う操作を用意していない。 | `src/**` に `touchstart` / `touchmove` やパスベクトルのハンドラが無い。 | — | — |
 | 2.5.2 | A | Pointer Cancellation | not-applicable | 単一のポインタ操作だけで操作できる UI に絞っている。 | `src/**` に複数ポインタ（マルチタッチ）の操作が無い。`onPointer*` と `touch*` のハンドラ自体が無い。 | — | — |
-| 2.5.3 | A | Label in Name | applicable-unverified | 可視ラベルとアクセシブル名の不一致が既知の違反として残っている。`/` の capability リンクは可視テキストが「Portfolio を開く」で `aria-label` は「ポートフォリオ を開く」、`/portfolio` の facet ボタンも可視テキストと `aria-label` が食い違う（`e2e/a11y/axe-baseline.json` の `label-content-name-mismatch`）。 | 可視テキストが `aria-label` に含まれるかを全リンク・ボタンで判断し、食い違う箇所を洗い出す。 | owner | `pnpm run a11y:axe:check` を実行し、`e2e/a11y/axe-baseline.json` の `label-content-name-mismatch` 記録（`/` の `a[aria-label="ポートフォリオ を開く"]` と `/portfolio` の facet ボタン）を確認する。<br>`/` の capability リンクごとに、可視テキストと `aria-label` を突き合わせる。<br>`/portfolio` の facet ボタンごとに、可視テキストと `aria-label` を突き合わせる。<br>不一致ごとに `aria-label` を直すか可視テキストを直すかを判断し、判定と該当箇所を記録する。 |
+| 2.5.3 | A | Label in Name | applicable-unverified | 可視ラベルとアクセシブル名の不一致が既知の違反として残っている。`/` の capability リンクは可視テキストが「Portfolio を開く」で `aria-label` は「ポートフォリオ を開く」、`/portfolio` の facet ボタンも可視テキストと `aria-label` が食い違う（`browser/a11y/axe-baseline.json` の `label-content-name-mismatch`）。 | 可視テキストが `aria-label` に含まれるかを全リンク・ボタンで判断し、食い違う箇所を洗い出す。 | owner | `pnpm run a11y:axe:check` を実行し、`browser/a11y/axe-baseline.json` の `label-content-name-mismatch` 記録（`/` の `a[aria-label="ポートフォリオ を開く"]` と `/portfolio` の facet ボタン）を確認する。<br>`/` の capability リンクごとに、可視テキストと `aria-label` を突き合わせる。<br>`/portfolio` の facet ボタンごとに、可視テキストと `aria-label` を突き合わせる。<br>不一致ごとに `aria-label` を直すか可視テキストを直すかを判断し、判定と該当箇所を記録する。 |
 | 2.5.4 | A | Motion Actuation | not-applicable | 端末を振って操作する機能を持たない。 | `src/**` に `DeviceMotion` / `DeviceOrientation` を使うコードが無い。 | — | — |
 | 2.5.7 | AA | Dragging Movements | not-applicable | ドラッグで操作する UI（スライダーなど）を持たない。 | `src/**` にドラッグ操作のハンドラが無い。`draggable="false"`（`src/home/access/tiles.tsx`）は画像のドラッグ抑止で、ドラッグ操作の提供ではない。 | — | — |
 | 3.2.1 | A | On Focus | not-applicable | フォーカスしただけで自動で開く UI を持たない。 | `src/**` に `onFocus` / `onFocusCapture` のハンドラが無い。 | — | — |
-| 3.2.2 | A | On Input | not-applicable | 入力値の変更で画面が自動で切り替わる UI を持たない。 | `src/**` の `onChange` は制御された入力の状態更新だけで、ページ遷移・フォーカス移動・別の表示の生成を起こさない（`src/routes/admin.emoji-catalog.tsx`、`src/routes/admin.keys.tsx`、`src/admin/invitations/accept-view.tsx`）。 | — | — |
-| 3.2.3 | AA | Consistent Navigation | applicable-unverified | ページを越えたナビゲーションがある。公開ナビは全画面で共通の 1 つのコンポーネント（`src/editorial/nav/PublicNav.tsx`）だが、公開ナビを表示しない画面もある（`/`・`/tools`・`/tools/<slug>`）。順序が全画面で一致するかは未判定。 | 公開ナビを表示する全画面でリンクの相対順序を記録し、一致するかを確認する。 | owner | 公開ナビを表示する画面（`/about`・`/contact`・`/portfolio`・`/portfolio/my-web-2026`・`/design-system`・`/keyboard`・`/projects/dotfiles`）を開く。<br>各画面の `<nav>` 内のリンク順序を左から右へ記録する。<br>記録した順序が全画面で一致するかを確認する。<br>公開ナビを表示しない画面（`/`・`/tools`・`/tools/<slug>`）が他の画面と同じ順序の経路を提供しているかを確認する。<br>順序が異なる画面があれば、その画面と該当箇所を記録する。 |
-| 3.2.4 | AA | Consistent Identification | applicable-unverified | 同じ機能の名称がページを越えて揃っているかを確認する必要がある。公開ナビのラベルとパンくずのラベルは複数の画面で使われる（`src/editorial/nav/route-labels.ts`）。揃っているかは未判定。 | 同じ機能に付けられる名称（例: 「お問い合わせ / Contact」「Portfolio」）を画面間で突き合わせ、揃っていない機能を洗い出す。 | owner | 公開ナビを表示する全画面を開く。<br>同じ機能（ナビ項目・パンくず・ページの主題）が画面を越えて同じ名称で示されているかを比較する。<br>名称が異なる機能があれば、その機能名と画面を記録する。 |
+| 3.2.2 | A | On Input | not-applicable | 入力値の変更で画面が自動で切り替わる UI を持たない。 | `src/**` の `onChange` は制御された入力の状態更新だけで、ページ遷移・フォーカス移動・別の表示の生成を起こさない（`src/routes/admin.emoji-catalog.tsx`、`src/routes/admin.keys.tsx`、`src/admin/invites/accept-view.tsx`）。 | — | — |
+| 3.2.3 | AA | Consistent Navigation | applicable-unverified | ページを越えたナビゲーションがある。公開ナビは全画面で共通の 1 つのコンポーネント（`src/editorial/menu/PublicNav.tsx`）だが、公開ナビを表示しない画面もある（`/`・`/tools`・`/tools/<slug>`）。順序が全画面で一致するかは未判定。 | 公開ナビを表示する全画面でリンクの相対順序を記録し、一致するかを確認する。 | owner | 公開ナビを表示する画面（`/about`・`/contact`・`/portfolio`・`/portfolio/my-web-2026`・`/design-system`・`/keyboard`・`/projects/dotfiles`）を開く。<br>各画面の `<nav>` 内のリンク順序を左から右へ記録する。<br>記録した順序が全画面で一致するかを確認する。<br>公開ナビを表示しない画面（`/`・`/tools`・`/tools/<slug>`）が他の画面と同じ順序の経路を提供しているかを確認する。<br>順序が異なる画面があれば、その画面と該当箇所を記録する。 |
+| 3.2.4 | AA | Consistent Identification | applicable-unverified | 同じ機能の名称がページを越えて揃っているかを確認する必要がある。公開ナビのラベルとパンくずのラベルは複数の画面で使われる（`src/editorial/menu/route-labels.ts`）。揃っているかは未判定。 | 同じ機能に付けられる名称（例: 「お問い合わせ / Contact」「Portfolio」）を画面間で突き合わせ、揃っていない機能を洗い出す。 | owner | 公開ナビを表示する全画面を開く。<br>同じ機能（ナビ項目・パンくず・ページの主題）が画面を越えて同じ名称で示されているかを比較する。<br>名称が異なる機能があれば、その機能名と画面を記録する。 |
 | 3.2.6 | A | Consistent Help | applicable-unverified | 助け（問い合わせ）の入口がある。`/contact` への入口がホームの Contact 節と公開ナビにあり、その位置が画面によって異なる可能性がある。相対順序が揃っているかは未判定。 | 各公開画面に助けの入口があるか、ある場合その位置（何番目のリンクか・何の直後か）を記録して比較する。 | owner | 公開画面（`/`・`/about`・`/contact`・`/portfolio`・`/tools`・`/design-system`・`/keyboard`・`/projects/dotfiles`）を開き、助けの入口（`/contact` へのリンク）があるかを記録する。<br>入口がある画面について、その位置（何番目のリンクか・何の直後か）を記録する。<br>位置が画面間で揃っているかを確認する。<br>揃っていない画面があれば、その画面と位置を記録する。 |
-| 3.3.3 | AA | Error Suggestion | applicable-unverified | 入力の拒否メッセージを持つフォームがある。`/admin/invitations_/accept` は `FAILURE_COPY`（`src/admin/invitations/accept-view.tsx`）で修正の提案を含む文言を持つが、`/admin/login` は Better Auth の 401 を受けて独自のパスワードエラーを描かない。すべての拒否に提案が揃っているかは未判定。 | 各拒否状態のメッセージが修正の提案を含むかを確認し、提案が欠けている拒否を洗い出す。 | owner | `/admin/invitations_/accept` を開き、無効なトークン・期限切れ・使用済み・メールアドレス重複・パスワード不足の各状態を再現する（`FAILURE_COPY` の各文言）。<br>各メッセージが修正の提案を含むか（例: 「管理者から再発行を受けてください」「8 文字以上」）を記録する。<br>`/admin/login` で誤ったパスワードを投入し、画面のフィードバックを記録する（`src/routes/admin.login.tsx` は Better Auth の 401 を受けて独自のエラーを描かない）。<br>提案が欠けている拒否があれば、判定と該当文言を記録する。 |
-| 3.3.4 | AA | Error Prevention (Legal, Financial, Data) | applicable-unverified | データを送信する入力がある。管理画面の招待作成・API キー発行・画像登録はデータを変更するが、送信前の確認・送信後の取り消し・入力値の確認のいずれかが SC 3.3.4 の例外に当たるかは未判定。 | 各送信が SC 3.3.4 の対象（法的・財務・利用者制御可能データ）に当たるかを確認し、3 つの例外のいずれかで満たされるかを判断する。 | owner | 管理画面のデータ送信面（`/admin/invitations` の招待作成、`/admin/keys` の API キー発行、`/admin/images` の画像登録）を開く。<br>各送信が SC 3.3.4 の対象に当たるか（法的・財務・利用者制御可能データの変更か）を判断する。<br>変更前の確認・変更後の取り消し（招待の revoke、キーと画像の削除）が用意されているかを画面上で確認する。<br>3 つの例外のいずれかで満たされるかを判断し、判定と根拠を記録する。 |
+| 3.3.3 | AA | Error Suggestion | applicable-unverified | 入力の拒否メッセージを持つフォームがある。`/admin/invites_/accept` は `FAILURE_COPY`（`src/admin/invites/accept-view.tsx`）で修正の提案を含む文言を持つが、`/admin/login` は Better Auth の 401 を受けて独自のパスワードエラーを描かない。すべての拒否に提案が揃っているかは未判定。 | 各拒否状態のメッセージが修正の提案を含むかを確認し、提案が欠けている拒否を洗い出す。 | owner | `/admin/invites_/accept` を開き、無効なトークン・期限切れ・使用済み・メールアドレス重複・パスワード不足の各状態を再現する（`FAILURE_COPY` の各文言）。<br>各メッセージが修正の提案を含むか（例: 「管理者から再発行を受けてください」「8 文字以上」）を記録する。<br>`/admin/login` で誤ったパスワードを投入し、画面のフィードバックを記録する（`src/routes/admin.login.tsx` は Better Auth の 401 を受けて独自のエラーを描かない）。<br>提案が欠けている拒否があれば、判定と該当文言を記録する。 |
+| 3.3.4 | AA | Error Prevention (Legal, Financial, Data) | applicable-unverified | データを送信する入力がある。管理画面の招待作成・API キー発行・画像登録はデータを変更するが、送信前の確認・送信後の取り消し・入力値の確認のいずれかが SC 3.3.4 の例外に当たるかは未判定。 | 各送信が SC 3.3.4 の対象（法的・財務・利用者制御可能データ）に当たるかを確認し、3 つの例外のいずれかで満たされるかを判断する。 | owner | 管理画面のデータ送信面（`/admin/invitations` の招待作成、`/admin/credentials` の API キー発行、`/admin/images` の画像登録）を開く。<br>各送信が SC 3.3.4 の対象に当たるか（法的・財務・利用者制御可能データの変更か）を判断する。<br>変更前の確認・変更後の取り消し（招待の revoke、キーと画像の削除）が用意されているかを画面上で確認する。<br>3 つの例外のいずれかで満たされるかを判断し、判定と根拠を記録する。 |
 | 3.3.8 | AA | Accessible Authentication (Minimum) | applicable-unverified | 認証の画面を公開している。`/admin/login` はメールアドレスとパスワードの認証で、記憶テストや謎解きは無いが、貼り付け可否とパスワードマネージャ対応は未判定。 | 貼り付け可否・パスワードマネージャの挿入可否・認知機能テストの有無を人が確認する。 | owner | `/admin/login` を開く。<br>パスワード欄とメールアドレス欄をそれぞれクリックして貼り付け（Cmd / Ctrl + V）し、貼り付けが拒否されないことを確認する。<br>パスワードマネージャが値を挿入できるかを確認する（`autoComplete="username"` / `current-password`）。<br>記憶テスト・謎解きのような認知機能テストが要求されていないことを確認する。<br>3 点が満たされているかを判断し、判定と根拠を記録する。 |
 
 #### この 25 基準の集計（2026-11-01 時点）
@@ -293,7 +293,7 @@ Issue #722 が名指しした 6 基準（2.4.4 / 2.4.5 / 3.2.3 / 3.2.4 / 3.2.6 /
 2.5.3 について、かつて記録されていた `label-content-name-mismatch`
 （`/` の capability リンクと `/portfolio` の facet ボタンの可視テキストと
 `aria-label` の食い違い）は、**Issue #718 の実装側の修正（PR #745）で解消済み**で、
-`e2e/a11y/axe-baseline.json` と `e2e/a11y/axe-storybook-baseline.json` は
+`browser/a11y/axe-baseline.json` と `browser/a11y/storybook-baseline.json` は
 現在 **0 レコード**。
 **Issue が open であることと、記録された違反が未修正であることは別**である。
 未修正なのは **手動監査項目** であり、違反記録そのものではない。
@@ -303,7 +303,7 @@ Issue #722 が名指しした 6 基準（2.4.4 / 2.4.5 / 3.2.3 / 3.2.4 / 3.2.6 /
 #### この表の「対象範囲」の読み方
 
 - この表が対象とするのは **canonical origin が返す公開画面** と **story**、
-  および **認証なしで到達できる管理画面の入口**（`/admin/login`、`/admin/invitations_/accept`）。
+  および **認証なしで到達できる管理画面の入口**（`/admin/login`、`/admin/invites_/accept`）。
 - **認証済み管理画面の内部**（`/admin/*`）は、この表の公開スコープの **外側** にある。
   2.2.1 と 3.3.4 の review plan は、この **スコープ判断そのもの** を owner に託している。
 - どちらの扱いにするかは **owner の決定** であり、agent が勝手に決めない。
@@ -351,7 +351,7 @@ Issue #722 が名指しした 6 基準（2.4.4 / 2.4.5 / 3.2.3 / 3.2.4 / 3.2.6 /
 | surface | 種別 | 場所 | 再現する markup 状態 |
 | --- | --- | --- | --- |
 | `form-gallery` | story | `src/editorial/forms/form-errors.stories.tsx#Gallery` | `empty`（空欄）/ `error`（失敗）/ `narrow`（縮小表示） |
-| `table-code-story` | story | `src/editorial/table-code.stories.tsx#MobileWidth` | `narrow` |
+| `table-code-story` | story | `src/editorial/blocks/table.stories.tsx#MobileWidth` | `narrow` |
 | `status-tiles-story` | story | `src/home/status/tiles.stories.tsx#AllOk` | `empty` / `narrow` |
 | `glyph-headings-story` | story | `src/editorial/glyph-headings.stories.tsx#Default` | — |
 | `home-route` | route | `src/routes/index.tsx` | — |
@@ -446,8 +446,8 @@ gate の出力は **2 つを分けて** 報告する。**混ぜない。**
 | **AA 準拠の主張** | **手動項目が 1 件残らず `human-verified`** で、その行が **この表を正確に指している** ときだけ | `auto-pass` だけの台帳 |
 
 **未実施の項目は「未実施」のまま報告する。** 「不合格」とも「合格」とも書かない。
-**axe 違反の記録**（`e2e/a11y/axe-baseline.json` と
-`e2e/a11y/axe-storybook-baseline.json`）は **別の品質項目** であり、
+**axe 違反の記録**（`browser/a11y/axe-baseline.json` と
+`browser/a11y/storybook-baseline.json`）は **別の品質項目** であり、
 この gate はそれを **閉じても許さない**（ excuse もしない）。
 ただし **現在の記録は 0 件** であり、**Issue #718 が open であることを
 「記録された未修正の違反がある」こととして読まない。**
@@ -567,7 +567,7 @@ fixture 集合は **完全一致** で管理する（1 個落としても
 判定ファイルを差し込むと、そのファイルに対して同じ rule が働く。
 
 ```bash
-node scripts/check-a11y-wcag-review-matrix.mjs \
+node scripts/check-a11y-wcag/review-matrix.mjs \
   --scope-decisions=scripts/fixtures/a11y-wcag-review-matrix/scope/fail/01-table-coverage-exclusion.json
 echo "exit=$?"   # 1
 ```
@@ -624,20 +624,20 @@ echo "exit=$?"   # 1
 ```bash
 pnpm run a11y:wcag-review-matrix:check    # 機械検査（gate）
 pnpm run capture:a11y-wcag-review-matrix  # Chromium で実測して WebP を生成
-node --test scripts/check-a11y-wcag-review-matrix.test.mjs
-node --test scripts/capture-a11y-wcag-review-matrix.test.mjs
-node --test scripts/_quality-gate-plan.test.mjs
+node --test scripts/check-a11y-wcag/review-matrix.test.mjs
+node --test scripts/capture-a11y-wcag/review-matrix.test.mjs
+node --test scripts/_quality/gate-plan.test.mjs
 
 # オプションは「値付き」「値なし」のどちらの書き方も使える
-node scripts/check-a11y-wcag-review-matrix.mjs --today=2026-10-23
-node scripts/check-a11y-wcag-review-matrix.mjs --today 2026-10-23
-node scripts/check-a11y-wcag-review-matrix.mjs --matrix=quality/wcag-review-matrix.json
+node scripts/check-a11y-wcag/review-matrix.mjs --today=2026-10-23
+node scripts/check-a11y-wcag/review-matrix.mjs --today 2026-10-23
+node scripts/check-a11y-wcag/review-matrix.mjs --matrix=quality/wcag-review-matrix.json
 # 適用範囲の決定を差し替えて、判定の rule を負の対照として実行する
-node scripts/check-a11y-wcag-review-matrix.mjs \
+node scripts/check-a11y-wcag/review-matrix.mjs \
   --scope-decisions=scripts/fixtures/a11y-wcag-review-matrix/scope/fail/01-table-coverage-exclusion.json
 echo "exit=$?"   # 1 (scope-exclusion-not-a-product-fact)
 # 表が読めないとき（存在しないパス）は判断できないので終了コード 2
-node scripts/check-a11y-wcag-review-matrix.mjs --matrix=quality/does-not-exist.json; echo "exit=$?"
+node scripts/check-a11y-wcag/review-matrix.mjs --matrix=quality/does-not-exist.json; echo "exit=$?"
 ```
 
 ## 既知の制約

@@ -14,8 +14,8 @@ import {
 	createTestSnapshotSource,
 	loadDiscordPresenceCardFromSource,
 	projectToCard,
-} from './reader';
-import type { DiscordPresenceCard, DiscordPresenceSnapshot } from './types';
+} from './reader.ts';
+import type { DiscordPresenceCard, DiscordPresenceSnapshot } from './types.ts';
 
 export const TEST_USER_ID = '123456789012345678';
 export const TEST_GENERATED_AT = new Date().toISOString(); // current time

@@ -21,7 +21,7 @@
 それ以外の run / commit / byte を名乗るものではない。
 
 run の job 結果: `validate` success（21m45s）、`storybook axe` success（2m19s、97 tests passed）。
-E2E は 170 passed / 2 skipped / 1 flaky（`e2e/portfolio.spec.ts` archived-slug 404、retry で pass — `cf d1 raw` local spawn の ETIMEDOUT による infra flake）。
+E2E は 170 passed / 2 skipped / 1 flaky（`browser/portfolio/page.spec.ts` archived-slug 404、retry で pass — `cf d1 raw` local spawn の ETIMEDOUT による infra flake）。
 
 ## 2. 手順
 

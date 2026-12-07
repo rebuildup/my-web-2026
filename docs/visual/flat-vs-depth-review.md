@@ -10,7 +10,7 @@
   アクセスできないので、引用以外の情報は創作していない。
 - **観測対象**: 本リポジトリが公開する 2 画面。実測値のみを記述する。
 - **成果物**: 本書、preview（`src/personal/flat-vs-depth/FlatVsDepth.stories.tsx`）、
-  一致の機械検証（`scripts/check-flat-vs-depth-preview-parity.test.mjs`）、
+  一致の機械検証（`scripts/parity/site/vs-depth.test.mjs`）、
   検証画像（`docs/verification/visual/flat-vs-depth-comparison.webp`）。
 - **非目標**: 画面スタイルの変更、全サイト再設計、公開日本語 copy の変更。
 
@@ -20,7 +20,7 @@
 
 - 観測対象は `https://rebuildup.dev/` と `https://rebuildup.dev/portfolio` の 2 画面。
 - 観測は Chromium（Playwright）、viewport 1440x900、deviceScaleFactor 1、2026-10-28 実施。
-- 再現コマンドは `node scripts/measure-flat-vs-depth.mjs`。結果は `.tmp/flat-vs-depth/measurements.json`。
+- 再現コマンドは `node scripts/measure/flat-depth.mjs`。結果は `.tmp/flat-vs-depth/measurements.json`。
 - この Issue は画面のスタイルを変えない。成果物は記述（文書）と preview だけである。
 
 | 項目 | 値 |
@@ -29,7 +29,7 @@
 | viewport | 1440x900 / deviceScaleFactor 1 |
 | browser | Chromium (Playwright) |
 | 実施日 | 2026-10-28 |
-| 再現コマンド | `node scripts/measure-flat-vs-depth.mjs` |
+| 再現コマンド | `node scripts/measure/flat-depth.mjs` |
 | 実測レポート | `.tmp/flat-vs-depth/measurements.json` |
 | preview | `src/personal/flat-vs-depth/FlatVsDepth.stories.tsx` |
 
@@ -225,7 +225,7 @@ Miro 側の自己評価（作品 > 世界観 > シンプル / 平面的 / 独自
 
 ### この Issue で採用するもの
 
-- 観測値の記述（本書）と、その再現手順（`scripts/measure-flat-vs-depth.mjs`）。
+- 観測値の記述（本書）と、その再現手順（`scripts/measure/flat-depth.mjs`）。
 - 2 画面の構成を再現した preview（模式図。実画面のスクリーンショットではない）。
 - 本書と preview の一致を検証する parity 検証。
 

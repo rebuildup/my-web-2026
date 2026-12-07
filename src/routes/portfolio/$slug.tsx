@@ -1,15 +1,15 @@
 import { createFileRoute, notFound } from '@tanstack/react-router';
-import { ABOUT_DATA } from '../../about/data';
-import { personFactsFromAbout } from '../../about/structured-data';
-import { PublicNav } from '../../editorial/nav';
-import { BreadcrumbJsonLd, Breadcrumbs } from '../../editorial/nav/Breadcrumbs';
-import { breadcrumbsChrome } from '../../editorial/nav/Breadcrumbs.styles';
-import { composeSocialCard } from '../../editorial/social-card';
+import { ABOUT_DATA } from '../../about/profile/data.ts';
+import { personFactsFromAbout } from '../../about/render/structured-data.ts';
+import { PublicNav } from '../../editorial/menu';
+import { BreadcrumbJsonLd, Breadcrumbs } from '../../editorial/menu/Breadcrumbs.tsx';
+import { breadcrumbsChrome } from '../../editorial/menu/Breadcrumbs.styles.ts';
+import { composeSocialCard } from '../../editorial/share';
 import { CreativeWorkJsonLd } from '../../editorial/structured-data';
 import { PortfolioDetail } from '../../portfolio/components';
-import { loadPortfolioAdjacent, loadPortfolioProject } from '../../portfolio/public';
-import { SlugSchema } from '../../portfolio/schema';
-import { creativeWorkFactsFromProject } from '../../portfolio/structured-data';
+import { loadPortfolioAdjacent, loadPortfolioProject } from '../../portfolio/public.ts';
+import { SlugSchema } from '../../portfolio/data/schema.ts';
+import { creativeWorkFactsFromProject } from '../../portfolio/structured-data.ts';
 
 /**
  * `/portfolio/[slug]` — detail route (Issue #77).
@@ -38,13 +38,13 @@ import { creativeWorkFactsFromProject } from '../../portfolio/structured-data';
  *
  * OGP / metadata contract (Issue #421):
  *   `title`, `description`, `canonical` and the whole og / twitter
- *   set are composed by `src/editorial/social-card/card.ts` from the
+ *   set are composed by `src/editorial/share/card.ts` from the
  *   loader result, never restated per route. The interesting branch
  *   is the media-less project: the cover row is absent, or the R2
  *   custom domain is unbound so `composeMediaUrl` returns `null`.
  *   That used to degrade silently to an image-less summary card;
  *   it now publishes the site-owned fallback card
- *   (`src/editorial/social-card/contract.json#fallbackCard`) so the
+ *   (`src/editorial/share/contract.json#fallbackCard`) so the
  *   unfurl always has an image AND the degradation is nameable — the
  *   gate reads the emitted `og:image` and reports `fallback`.
  */

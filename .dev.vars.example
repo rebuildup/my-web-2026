@@ -11,7 +11,7 @@
 # Primary path: `pnpm dev`  (fileless, secrets injected from Infisical)
 # ──────────────────────────────────────────────────────────────────────
 #
-# `pnpm dev` invokes `scripts/_run-dev.mjs`, a Windows-safe Node
+# `pnpm dev` invokes `scripts/_run/dev.mjs`, a Windows-safe Node
 # wrapper that spawns:
 #
 #   pnpm exec infisical run --env=dev -- pnpm exec vite dev
@@ -52,7 +52,7 @@
 # workstation — but the self-hosted Infisical API at
 # `https://secrets.rebuildup.dev` is reachable AND a currently valid
 # `INFISICAL_TOKEN` is exported — the fallback script
-# `scripts/generate-dev-vars.mjs` fetches secrets via the documented
+# `scripts/generate/dev-vars.mjs` fetches secrets via the documented
 # Infisical API:
 #
 #   GET /api/v3/secrets/raw?workspaceId={...}&environment=dev&viewSecretValue=true
@@ -96,7 +96,7 @@
 #   pnpm run generate:dev-vars -- --env=dev
 #   pnpm run generate:dev-vars -- --dry-run    # print plan only
 #
-# After running, `pnpm dev` (still wrapped through `_run-dev.mjs`)
+# After running, `pnpm dev` (still wrapped through `scripts/_run/dev.mjs`)
 # will simply pass the secrets in directly — but `wrangler dev` also
 # reads the gitignored `.dev.vars` natively if present, so the
 # fallback exists for non-Vite surfaces (e.g. ad-hoc
@@ -192,6 +192,6 @@
 # binding, and the gate at `src/http/hono.ts` fires.
 #
 # Production deployments MUST NOT carry this var. The type
-# augmentation is in `src/cloudflare/auth/env.d.ts`.
+# augmentation is in `src/cloudflare/identity/env.d.ts`.
 #
 # # LOCAL_API_MODE="mock"

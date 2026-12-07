@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { css } from '../../../styled-system/css';
-import { Container } from '../../editorial/primitives/Container';
-import { SectionHeading } from '../../editorial/primitives/SectionHeading';
-import { SKILLS } from '../skills';
-import { SkillsList } from './SkillsList';
+import { Container } from '../../editorial/primitives/layout/Container.tsx';
+import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading.tsx';
+import { SKILLS } from '../profile/skills.ts';
+import { SkillsList } from './SkillsList.tsx';
 
 /**
  * SkillsList — the standalone preview of the Issue #391 skills view.
@@ -16,7 +16,7 @@ import { SkillsList } from './SkillsList';
  * primarily belong to (Issue #1296 — the project relationship replaces
  * the flat current/past inventory), and no proficiency level is
  * claimed anywhere — the data type has no field for one
- * (`src/about/skills.test.ts` pins that).
+ * (`src/about/profile/skills.test.ts` pins that).
  *
  * `Empty` shows the honest empty state for the case where no skill has
  * a verifiable evidence link.

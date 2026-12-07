@@ -26,7 +26,7 @@
 owner が出したのは**要件**だけである。sandbox / iframe / ADR 本文の採否、
 本書の順序と担当は AGENTS.md §8 の決定優先順位から導出した
 **engineering decision** であり、owner の承認を意味しない
-（AGENTS.md §6 / `docs/runbook/issue-lifecycle.md`）。
+（AGENTS.md §6 / `docs/runbook/review/issue-lifecycle.md`）。
 ただし「最初の end-to-end 候補」と「共通 recipe」は **owner が指定した**
 （§0.1）。
 
@@ -74,7 +74,7 @@ owner が出したのは**要件**だけである。sandbox / iframe / ADR 本�
 `same_origin_static` にできる Tool は 1 件も無い。13 repo はいずれも Next.js の
 **component library** で、`main: ./src/index.ts` を export するだけで、
 `vite.config.ts` / `index.html` / `build` script を持たない。
-`scripts/build-tools.mjs` は manifest の `build.command` を submodule 内で
+`scripts/build/tools.mjs` は manifest の `build.command` を submodule 内で
 実行するが、この `build` script が存在しないため現状のままでは必ず失敗する。
 manifest の `delivery.disabled_reason` は正しい。
 
@@ -104,19 +104,19 @@ pinned build では無効である点（§5.1）。
 | 5 | lockfile | manifest の `build.package_manager` と一致させる（`pnpm` → `pnpm-lock.yaml`、`bun` → `bun.lock`）。**lockfile 無しでは `pnpm install --frozen-lockfile` は成立しない** | §4.1 の lockfile 列 |
 | 6 | `next` の除去 | `dependencies` / `peerDependencies` の `next` を外す。`peerDependencies.next` は auto-install で Next.js を入れ込むため、**残すと standalone build の前提が崩れる** | 13 repo の `package.json`（`peerDependencies.next: ^16.3.0`、mic-level は `dependencies` にも `next`） |
 | 7 | host 相対 import の除去 | `../../../../src/components/tools-ui/…` を Tool repo 内のローカル frame に置換する（host の `src/**` を Tool が参照してはならない — ADR-0006 §2） | §4.1 の host 相対 import 列 |
-| 8 | asset path | `base: './'` により**相対パス**（`./assets/…`）で出力され、`/tools/<slug>/app/index.html` から相対解決されて `/tools/<slug>/app/assets/…` に届く。**新規 Tool では host 側の asset path rewrite（`scripts/rewrite-asset-paths.mjs:47`）が不要になる** — 稼働中の 2 例は `base` 未指定（root-absolute）で host 側 rewrite に依存しているため、**この差分は pilot の host PR で実測して確かめる**（既存 2 例の rewrite を外してよいかは pilot とは別の判断） | owner 指定（`base: './'`）/ 既存 2 例: `external/*/vite.config.ts`（`base` 未指定）+ `scripts/rewrite-asset-paths.mjs` |
+| 8 | asset path | `base: './'` により**相対パス**（`./assets/…`）で出力され、`/tools/<slug>/app/index.html` から相対解決されて `/tools/<slug>/app/assets/…` に届く。**新規 Tool では host 側の asset path rewrite（`scripts/rewrite/asset-paths.mjs:47`）が不要になる** — 稼働中の 2 例は `base` 未指定（root-absolute）で host 側 rewrite に依存しているため、**この差分は pilot の host PR で実測して確かめる**（既存 2 例の rewrite を外してよいかは pilot とは別の判断） | owner 指定（`base: './'`）/ 既存 2 例: `external/*/vite.config.ts`（`base` 未指定）+ `scripts/rewrite/asset-paths.mjs` |
 
 host 側の契約（Tool repo 側が満たすべき条件の対）:
 
-- `scripts/build-tools.mjs` — manifest の `build.command` を submodule 内で実行し、
+- `scripts/build/tools.mjs` — manifest の `build.command` を submodule 内で実行し、
   `build.output_dir` を `dist/client/tools/<slug>/app/` へ mirror する
-  （`scripts/build-tools.mjs:23-24`、`:361-376`）。package manager の version
+  （`scripts/build/tools.mjs:23-24`、`:361-376`）。package manager の version
   下限も検査する（`:105`、`:333`）。
-- `scripts/check-tools-manifest.mjs:200-210` — `same_origin_static` は
+- `scripts/check-tools/manifest.mjs:200-210` — `same_origin_static` は
   `delivery.artifact_path` が `^/tools/<slug>(/…)?$` に一致し、
   `source.submodule_path` が**実際の gitlink** でなければならない
   （submodule 必須）。
-- `scripts/check-security-headers.mjs` — manifest の `delivery.iframe.allow` と
+- `scripts/check-security/headers.mjs` — manifest の `delivery.iframe.allow` と
   `public/_headers` の Permissions-Policy 宣言が一致していなければ落ちる。
 
 ## 4. マトリクス（15 件）
@@ -236,7 +236,7 @@ host 側の契約（Tool repo 側が満たすべき条件の対）:
   host PR で `same_origin_static` にすること。**この 1 件で共通 recipe が
   確定する**ため、以降の 12 件は横展開になる（§7）。
 - **検証方法**: 5 色生成・コピー・保存が frame 内で動作し、console error が
-  無いこと（§9 の実測条件）。host 側は `scripts/rewrite-asset-paths.mjs` の
+  無いこと（§9 の実測条件）。host 側は `scripts/rewrite/asset-paths.mjs` の
   乾物実行で `/tools/color-palette/app/assets/…` への書き換えを確認する。
 - **追跡 Issue**: **#770**。
 - **担当**: agent（upstream PR は起票済、merge は owner 判断）。
@@ -343,7 +343,7 @@ host 側の契約（Tool repo 側が満たすべき条件の対）:
   **`www.youtube.com` の埋込プレイヤー**と `via.placeholder.com` を参照。
   **Web Notifications** を使う。`localStorage` / `sessionStorage` を使う。
 - **足りないもの**: §3 の recipe 1–7 + `next/image` の除去 +
-  **第三者 origin の宣言と同意**（`src/tools/embed-privacy.ts` の
+  **第三者 origin の宣言と同意**（`src/tools/embed/privacy.ts` の
   `third_party_origins` / `click_to_load`）+ Notifications の扱い（§8）。
 - **終了条件**: upstream に build path があり、`delivery.privacy` に
   `www.youtube.com`（必要なら `via.placeholder.com`）の宣言が載り、同意
@@ -403,7 +403,7 @@ host 側の契約（Tool repo 側が満たすべき条件の対）:
 - **足りないもの**: ADR-0020 §2.1（D1: `same_origin_static` は sandbox なしで
   配信する）の**実装**。`release-0-8-1` のコードはまだ
   `manifest.schema.json` が `iframe.sandbox` を必須とし、
-  `src/tools/embed-policy.ts` が token 1 個以上を要求し、
+  `src/tools/embed/policy.ts` が token 1 個以上を要求し、
   `src/routes/tools.$slug.tsx` が常に `sandbox` 属性を描画する。D1 の
   実装は #825 の担当であり、稼働中の 7 Tool の frame origin と storage
   挙動を同時に変えるため、mic-level の配線 PR には含めていない。
@@ -451,7 +451,7 @@ host 側の契約（Tool repo 側が満たすべき条件の対）:
 | `readmark` | #786 | agent | sandbox 除去後の「ライブラリは空です」到達確認。import は upstream bump が前提 |
 
 **共通前提**: 13 件すべての host PR は **#825（ADR-0020 の実装）の着地後**に
-merge する。現状 `src/tools/embed-policy.ts:510-517` は
+merge する。現状 `src/tools/embed/policy.ts:510-517` は
 `same_origin_static` にも `sandbox` を**必須**としている（`embed.sandbox.missing`
 が fail closed）ため、sandbox 無しで卒業した Tool は runtime で frame を
 描画できない。順序としては **upstream merge → host PR（ submodule 追加 +
@@ -519,7 +519,7 @@ recipe の 3 点（recipe 1–3 と 5–7 の個別差分）だけであり、**
   209.81 kB JS）。`<iframe sandbox="allow-scripts">` 内で初期表示・5 色生成・
   コピー・保存（in-memory）が動作し、console error なし。通常 origin では
   reload 後も保存が復元される。
-- host の `scripts/rewrite-asset-paths.mjs` を乾物実行し、
+- host の `scripts/rewrite/asset-paths.mjs` を乾物実行し、
   `/tools/color-palette/app/assets/...` への書き換えと `crossorigin` の
   除去を確認した。
 - **2026-11-02 時点の追加実測**: PR #6 は**まだ open**（merge されていない）。
@@ -580,15 +580,15 @@ recipe の 3 点（recipe 1–3 と 5–7 の個別差分）だけであり、**
    同一 origin の `/history-quiz.html` を fetch する、という**コード側の
    事実**のみ確認できる。
 3. **production の応答ヘッダを実測していない。** `Permissions-Policy` については
-   `public/_headers:183-192` と `src/http/security-headers.ts` の**ソース**を
-   読み、既存のテスト（`src/http/security-headers.test.ts`）が宣言している
+   `public/_headers:183-192` と `src/http/policy/security-headers.ts` の**ソース**を
+   読み、既存のテスト（`src/http/policy/security-headers.test.ts`）が宣言している
    値を記録した。実ブラウザでの応答ヘッダ実測は各 Tool の卒業条件
    （§5.15 / ADR-0020 §4.5.2）で行う。
 4. **13 repo の submodule は無い。** `external/` に checkout されているのは
    `prototype` と `readmark` の 2 件だけで、残り 13 件は tarball として
    読んだ（submodule 追加は host PR の作業、§6）。
 5. **ADR-0020 の実装（#825）は未着地である。** 現状の
-   `src/tools/embed-policy.ts:510-517` は `same_origin_static` に `sandbox` を
+   `src/tools/embed/policy.ts:510-517` は `same_origin_static` に `sandbox` を
    必須としているため、**sandbox 無しの配信は現時点でできない**。§6 の
    「共通前提」はこの順序に依存する。
 6. **artifact inventory は `unverified` のまま。**
@@ -629,7 +629,7 @@ gh api repos/rebuildup/<repo>/commits?per_page=1 --jq '.[0].sha'
 - 配信の共通 Issue: #825（ADR-0020 の実装）/ #786（readmark）/ #785（一覧）
 - 旧 owner gate: #598（`mic-level` の `allow-same-origin` 論点 — 解消）
 - 契約: ADR-0006（Tool submodule policy）
-- embed policy: `src/tools/embed-policy.ts`, `docs/tools/embed-policy.md`
-- privacy: `src/tools/embed-privacy.ts`, `docs/tools/embed-privacy.md`
+- embed policy: `src/tools/embed/policy.ts`, `docs/tools/embed-policy.md`
+- privacy: `src/tools/embed/privacy.ts`, `docs/tools/embed-privacy.md`
 - ライセンス・依存検証: Issue #466, `quality/tool-artifact-inventory.json`
 - 公開面の準備中 copy: Issue #836（`disabled_reason` の公開。別 PR）

@@ -1,4 +1,4 @@
-import type { SystemService } from './health';
+import type { SystemService } from './health.ts';
 
 /**
  * Services the home status surface explains to visitors.

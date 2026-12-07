@@ -1,6 +1,6 @@
 import { SELF, env } from 'cloudflare:test';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { parseVersionedSecrets } from '../../cloudflare/auth/better-auth';
+import { parseVersionedSecrets } from '../../cloudflare/identity/better-auth.ts';
 
 /**
  * Contract tests for the OAuth / OIDC callback surface the external
@@ -9,7 +9,7 @@ import { parseVersionedSecrets } from '../../cloudflare/auth/better-auth';
  * What is actually deployed
  * -------------------------
  *
- * `src/cloudflare/auth/better-auth.ts` configures Better Auth with the
+ * `src/cloudflare/identity/better-auth.ts` configures Better Auth with the
  * `admin()` and `apiKey()` plugins and **no** social provider. The
  * OAuth machinery therefore ships in its *unconfigured* form: the
  * `/callback/:id` endpoint and the `/sign-in/social` entry point are
@@ -48,7 +48,7 @@ import { parseVersionedSecrets } from '../../cloudflare/auth/better-auth';
  * closed). In production the binding is `https://rebuildup.dev`
  * (ADR-0014), so an absolute same-origin target is trusted and
  * downgraded to its path. This suite therefore pins the fail-closed
- * direction, not the pinned-origin production configuration. The
+ * direction, not the pinned-origin production config. The
  * accepted form used as positive control is the *relative* target.
  *
  * Fixtures, not credentials
@@ -105,7 +105,7 @@ interface SeededState {
  * `BETTER_AUTH_SECRETS` binding.
  *
  * Reusing the parser the Worker itself uses
- * (`src/cloudflare/auth/better-auth.ts#parseVersionedSecrets`) keeps the
+ * (`src/cloudflare/identity/better-auth.ts#parseVersionedSecrets`) keeps the
  * test from hard-coding a second copy of the "first entry wins"
  * rotation rule documented in ADR-0015 §11.2.
  */
@@ -138,21 +138,21 @@ async function signedStateCookie(state: string): Promise<string> {
 }
 
 /**
- * The `verification` identifier Better Auth stores a database-backed
+ * The `verification` id Better Auth stores a database-backed
  * OAuth state under.
  *
- * Since 1.7.7 the identifier is namespaced (`auth-state:<state>`), and
+ * Since 1.7.7 the id is namespaced (`auth-state:<state>`), and
  * that namespace IS the fix for GHSA-965c-763c-88jm (critical) and
  * GHSA-r4xp-prcw-77qf (high): an OAuth `state` can no longer be read
  * as a magic-link token, because the magic-link lookup never sees the
- * namespaced identifier. The upstream helper is
- * `getAuthStateVerificationIdentifier()` in better-auth's `state.ts`;
+ * namespaced id. The upstream helper is
+ * `getAuthStateVerificationId()` in better-auth's `state.ts`;
  * it is not re-exported from the package entry point, so the scheme is
  * reproduced here. If a future Better Auth changes the scheme, the
  * callback cases below fail with `state_mismatch` — that is the signal
  * to update this fixture, not a regression in this Worker.
  */
-function stateVerificationIdentifier(state: string): string {
+function stateVerificationId(state: string): string {
 	return `auth-state:${state}`;
 }
 
@@ -165,12 +165,12 @@ function stateVerificationIdentifier(state: string): string {
  */
 async function seedState(seed: SeededState): Promise<void> {
 	await env.DB.prepare(
-		`INSERT OR REPLACE INTO verification (id, identifier, value, expiresAt, createdAt, updatedAt)
+		`INSERT OR REPLACE INTO verification (id, id, value, expiresAt, createdAt, updatedAt)
 		 VALUES (?, ?, ?, ?, ?, ?)`,
 	)
 		.bind(
 			`verif-${seed.state}`,
-			stateVerificationIdentifier(seed.state),
+			stateVerificationId(seed.state),
 			JSON.stringify({
 				callbackURL: seed.callbackURL,
 				codeVerifier: 'fixture-code-verifier-not-a-real-pkce-secret',
@@ -234,7 +234,7 @@ async function fetchCallback(path: string, options: CallbackOptions = {}): Promi
  * every request in this file would share the localhost fallback bucket
  * and the suite would trip the throttle instead of exercising the
  * guards it is about. The throttle itself is asserted deliberately in
- * `test/integration/auth-login-hardening.test.ts`.
+ * `test/contract/auth/login-hardening.test.ts`.
  */
 let signInIpCounter = 0;
 

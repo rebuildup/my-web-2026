@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { css, cx } from '../../../styled-system/css';
-import { Container } from '../../editorial/primitives/Container';
-import { Cluster, listResetClassName } from '../../editorial/primitives/Flow';
-import { focusRing, noteMonoSm } from '../../editorial/primitives/shared-styles';
-import { ScrollRegion } from '../../editorial/table-code';
+import { Container } from '../../editorial/primitives/layout/Container.tsx';
+import { Cluster, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
+import { focusRing, noteMonoSm } from '../../editorial/primitives/type/shared-styles.ts';
+import { ScrollRegion } from '../../editorial/blocks/table.tsx';
 
 /**
  * AboutSectionSpy — the sticky section index for the long `/about`
@@ -63,7 +63,7 @@ const SECTION_ID_PREFIX = 'about-section-';
 /**
  * The custom property this overlay publishes for the document's scroll
  * compensation (`src/styles.css` `scroll-padding`). Declared HERE, not
- * imported, because `scripts/check-a11y-focus-visible.mjs` closes the
+ * imported, because `scripts/check-a11y/visible.mjs` closes the
  * chain only when the overlay's OWN file publishes the offset it
  * occupies (SC 2.4.11 — a focused element scrolled to the top edge
  * would sit under this strip).

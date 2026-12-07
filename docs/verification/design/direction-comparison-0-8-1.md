@@ -94,10 +94,10 @@ DNT と GPC を有効にした Playwright での実測（ハーネス branch 上
 | --- | --- | --- |
 | `log:redaction:check` | `src/preview/generate-css.mjs` が `console` に触れていた | 生成器を `scripts/generate-preview-css.mjs` へ移した（`scripts/**` は logger を経由しない規約）。`pnpm run preview:css` |
 | `seo:status:check` | `/compare` が未分類 | `harness-compare-noindex` 行（200 / noindex / sitemap 対象外）+ workerd の proof テスト。`/compare` の head に `robots: noindex, nofollow` |
-| `routes:quality:check` | `/compare` が manifest に無い | `quality/route-coverage.json` に 6 family すべて `excluded` + 理由 |
+| `routes:quality:check` | `/compare` が manifest に無い | `quality/release/route-coverage.json` に 6 family すべて `excluded` + 理由 |
 | `bundle:budget:check` | `/compare` の cap が無い | 実測して cap を追加（下記） |
-| `html:standards:check` | `/compare` が manifest に無い | `quality/html-standards.json` に `mode: "render"` で宣言（board も標本 iframe も実文書のため） |
-| `seo-head` policy（`test`） | `/compare` に description / canonical が無く、noindex が未宣言 | head に description と絶対 canonical を追加し、noindex を `scripts/seo-head-contract.mjs#INDEX_EXCLUSIONS` に記録 |
+| `html:standards:check` | `/compare` が manifest に無い | `quality/ui/html-standards.json` に `mode: "render"` で宣言（board も標本 iframe も実文書のため） |
+| `seo-head` policy（`test`） | `/compare` に description / canonical が無く、noindex が未宣言 | head に description と絶対 canonical を追加し、noindex を `scripts/ogp/card.mjs#INDEX_EXCLUSIONS` に記録 |
 | `test` → `check-asset-licenses` | `public/preview-assets/**` が権利記録に無い | 生成 CSS は `repository-generated`、woff2 は `unknown-provenance` として `quality/asset-license-inventory.json` に記録。どちらも `unpublished`（ハーネスは配備しない）。フォントの権利は判断せず未確認のまま残した |
 
 新規の owner ディレクトリ（`src/preview/**`）は**作らない**方針で閉じた。`src/preview/**` は
@@ -110,7 +110,7 @@ direction の token と primitive の変更だけで、`src/preview/**` は持�
    ドキュメントとして切り出す（ハーネスは含めない）。
 2. 実装は別 Issue / 別 PR（base は次の release ブランチ）。触るファイル・案ごとの差分・検証は
    その Issue に書く。
-3. モノクロ階層の値と色の体系は、実装 PR で `src/editorial/tokens.ts` /
+3. モノクロ階層の値と色の体系は、実装 PR で `src/editorial/type/tokens.ts` /
    `semantic-tokens.ts` に落とす。ハーネスの inline style は引き継がない。
 
 ## 8. 2026-11-04 の所有者判断と着地
@@ -130,12 +130,12 @@ direction の token と primitive の変更だけで、`src/preview/**` は持�
 
 着地したもの（この PR、`release-0-8-1` 上の未 merge 差分）:
 
-- `src/editorial/tokens.ts#colors.mono` — 明 / 暗を独立に設計した 15 値。
-- `src/editorial/semantic-tokens.ts#colors.mono.*` — surface 6 / line 2 / ink 7。
+- `src/editorial/type/tokens.ts#colors.mono` — 明 / 暗を独立に設計した 15 値。
+- `src/editorial/type/semantic-tokens.ts#colors.mono.*` — surface 6 / line 2 / ink 7。
   `mono.ink.onColour` / `onColourInverse` は「色面に載る墨」の役割。
-- `src/editorial/semantic-tokens.ts#colors.accent.field.{design,code,writing}` —
+- `src/editorial/type/semantic-tokens.ts#colors.accent.field.{design,code,writing}` —
   承認された accessor。両 appearance とも 500 段。
-- `scripts/check-a11y-contrast.mjs` — モノクロ階層 14 対と色面 6 対を追加。
+- `scripts/check/a11y/contrast.mjs` — モノクロ階層 14 対と色面 6 対を追加。
   `mono.line.hairline` は `border.subtle` と同じ理由で matrix から除外し、除外理由を
   出力に明記する。
 - `/design-system` の `01 — Color` — 色面の標本、モノクロ階層の梯子、色面に墨を

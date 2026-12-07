@@ -1,13 +1,13 @@
-import type { PortfolioProject } from '../schema';
-import { type ReadSnapshot, parseSnapshot } from './contract';
-import snapshotDocument from './generated/snapshot.json';
-import { hasPublishedMediaKey, publicProjects } from './publish';
+import type { PortfolioProject } from '../data/schema.ts';
+import { type ReadSnapshot, parseSnapshot } from './contract.ts';
+import snapshotDocument from './snapshot.json';
+import { hasPublishedMediaKey, publicProjects } from './publish.ts';
 
 /**
  * The snapshot the Worker bundles (Issue #765).
  *
  * Why a committed file rather than a fetch: the one-off build-time
- * ingest (`scripts/sync-portfolio-notion.mjs`) rewrites this file, Vite
+ * ingest (`scripts/sync/portfolio-notion.mjs`) rewrites this file, Vite
  * inlines it at build time, and the request path reads it synchronously.
  * That is what makes "Notion is the authoring source of truth" compatible
  * with "the public site never depends on Notion being up" (ADR-0018 §§2.1,
@@ -31,7 +31,7 @@ import { hasPublishedMediaKey, publicProjects } from './publish';
  *
  * Parsing happens once at module load. A snapshot that does not validate
  * becomes `null`, and every consumer treats `null` as "publish nothing
- * from the CMS" — the same fail-closed rule `src/projects/snapshot.ts`
+ * from the CMS" — the same fail-closed rule `src/projects/state.ts`
  * applies to its own file.
  */
 

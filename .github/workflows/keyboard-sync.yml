@@ -20,7 +20,7 @@ name: Keyboard layout sync
 # `main` is the released source state and only release PRs update it
 # (AGENTS.md §6). The workflow therefore opens (or updates) a PR
 # against the active release branch. The base is resolved by
-# `scripts/resolve-release-base.mjs`: the highest `release-x-y-z`
+# `scripts/resolve/release-base.mjs`: the highest `release-x-y-z`
 # head on origin, with `vars.KEYBOARD_SYNC_BASE_REF` kept only as an
 # explicit transition override — the base follows the release
 # lifecycle with no per-sprint variable to maintain (Issue #719).
@@ -47,7 +47,7 @@ name: Keyboard layout sync
 # clock, so the old bytes can never start reading as current.
 #
 # Supply chain: every `uses:` is pinned to a full commit SHA and
-# reviewed in `quality/actions-pins.json` (Issue #472).
+# reviewed in `quality/security/actions-pins.json` (Issue #472).
 on:
   schedule:
     - cron: '41 4 * * *'
@@ -87,7 +87,7 @@ jobs:
           # run until someone noticed).
           SYNC_BASE_REF: ${{ vars.KEYBOARD_SYNC_BASE_REF }}
         run: |
-          base=$(node scripts/resolve-release-base.mjs)
+          base=$(node scripts/resolve/release-base.mjs)
           echo "ref=$base" >> "$GITHUB_OUTPUT"
       - name: check out the sync branch
         env:
@@ -103,7 +103,7 @@ jobs:
       - name: verify the refreshed snapshot
         run: |
           pnpm run keyboard:check
-          pnpm exec vitest run src/keyboard test/integration/keyboard-page.test.ts
+          pnpm exec vitest run src/keyboard test/contract/content/keyboard-page.test.ts
       - name: commit only when the snapshot changed
         id: commit
         env:
@@ -122,7 +122,7 @@ jobs:
           # Issue #739: the lease is resolved from the REMOTE's current
           # state, so a concurrent run is refused instead of overwriting
           # another snapshot.
-          node scripts/_keyboard-sync-publish.mjs push --remote origin --branch "$BRANCH"
+          node scripts/_keyboard/sync-publish.mjs push --remote origin --branch "$BRANCH"
           echo "changed=true" >> "$GITHUB_OUTPUT"
           echo "files=$files" >> "$GITHUB_OUTPUT"
       - name: plan the review pull request
@@ -133,7 +133,7 @@ jobs:
           FILES: ${{ steps.commit.outputs.files }}
         run: |
           mkdir -p .tmp
-          node scripts/_keyboard-sync-publish.mjs plan \
+          node scripts/_keyboard/sync-publish.mjs plan \
             --base "$BASE_REF" --changed-files "$FILES" --out .tmp/pr-plan.json
           echo "status=$(jq -r .status .tmp/pr-plan.json)" >> "$GITHUB_OUTPUT"
       - name: open or update the review pull request

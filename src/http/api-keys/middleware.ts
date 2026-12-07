@@ -1,12 +1,12 @@
 import type { Context, Next } from 'hono';
-import { auth } from '../../cloudflare/auth/better-auth';
+import { auth } from '../../cloudflare/identity/better-auth.ts';
 
 /**
  * API key middleware — gates `/api/v1/access/*` and `/api/v1/reactions/*`.
  *
  * The Better Auth API key plugin is the source of truth for key
  * validation, hashing, and the per-key rate limit (default 60 req/min
- * per the plugin config in `src/cloudflare/auth/better-auth.ts`).
+ * per the plugin config in `src/cloudflare/identity/better-auth.ts`).
  * That per-key throttling is anti-brute-force on key validation;
  * it is intentionally separate from the per-consumer-principal
  * rate-limit binding that ADR-0010 introduces for endpoint

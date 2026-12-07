@@ -36,7 +36,7 @@ import {
 	MAX_EMOJI_SLUG_LEN,
 	resolveCodepoint as resolveCodepointImpl,
 	validateSlug,
-} from '../../reactions/emoji-catalog';
+} from '../../reactions/emoji-catalog.ts';
 
 // Re-export the slug grammar so existing imports from
 // `./emoji-catalog` continue to resolve (widget + load.ts both do).

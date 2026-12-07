@@ -4,9 +4,9 @@ import { cloudflare } from '@cloudflare/vite-plugin';
 import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import react from '@vitejs/plugin-react';
 import { type Plugin, defineConfig } from 'vite';
-import { buildClientBundleGraph } from './scripts/_client-bundle-graph.mjs';
-import { LOCAL_STATE_DIR } from './scripts/_cloudflare-identity.mjs';
-import { isRemoteBindingsEnabled } from './src/cloudflare/data-source';
+import { buildClientBundleGraph } from './scripts/_client/bundle-graph.mjs';
+import { LOCAL_STATE_DIR } from './scripts/_cloudflare/identity.mjs';
+import { isRemoteBindingsEnabled } from './src/cloudflare/data-source.ts';
 
 /**
  * Vite configuration for my-web-2026.
@@ -52,7 +52,7 @@ const cloudflareWorkersClientStub: Plugin = {
 };
 
 /**
- * Write a client-only bundle graph report for `scripts/check-bundle-budget.mjs`
+ * Write a client-only bundle graph report for `scripts/check-bundle/budget.mjs`
  * (Issue #482).
  *
  * Why not `build.manifest: true`
@@ -83,7 +83,7 @@ const cloudflareWorkersClientStub: Plugin = {
  * chunks that Vite's `vite:build-import-analysis` has not rewritten yet, so
  * its numbers are smaller than the files the browser downloads — and a budget
  * gate that under-counts is worse than no gate at all. See
- * `scripts/_client-bundle-graph.mjs` for the full argument.
+ * `scripts/_client/bundle-graph.mjs` for the full argument.
  */
 function clientBundleGraphPlugin(): Plugin {
 	return {
@@ -93,7 +93,7 @@ function clientBundleGraphPlugin(): Plugin {
 		// runs BEFORE Vite's `vite:build-import-analysis`, which rewrites
 		// `chunk.code` afterwards to inject the preload marker and the
 		// dependency map. Sizes taken there under-count every file that has
-		// dynamic imports to preload. See scripts/_client-bundle-graph.mjs.
+		// dynamic imports to preload. See scripts/_client/bundle-graph.mjs.
 		enforce: 'post',
 		async writeBundle(options, bundle) {
 			// The Worker (SSR) bundle gets its own manifest from the
@@ -142,7 +142,7 @@ function clientBundleGraphPlugin(): Plugin {
  * permissive CORS header is a separate header-tightening ticket. We
  * scope the wildcard CORS to `/tools/<slug>/app/*` only — the
  * namespacing guarantees these are same-origin Tool artefacts emitted
- * by the Tool build orchestrator (`scripts/build-tools.mjs`). The
+ * by the Tool build orchestrator (`scripts/build/tools.mjs`). The
  * host's own `/assets/*` keeps its default behaviour (same-origin
  * module scripts from the host page, no CORS).
  *
@@ -184,7 +184,7 @@ function toolCorsPreviewPlugin(): Plugin {
  * The switch is EXPLICIT and OPT-IN: `pnpm dev` never sets the
  * environment variable, so the default dev server keeps reading and
  * writing the local copies. `pnpm dev:production-data` sets it (see
- * `scripts/_run-dev.mjs`), and `cloudflare.config.ts` declares the
+ * `scripts/_run/dev.mjs`), and `cloudflare.config.ts` declares the
  * matching binding from the SAME environment variable — so the
  * binding target and the write policy cannot drift apart.
  */

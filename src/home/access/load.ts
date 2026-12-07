@@ -2,10 +2,10 @@ import { env } from 'cloudflare:workers';
 import { createServerFn } from '@tanstack/react-start';
 import { getRequestUrl } from '@tanstack/react-start/server';
 import { z } from 'zod';
-import type { GetCountOutput, RecordHitOutput } from '../../http/access-counter/schema';
-import { createAuditLogger } from '../../logging/logger';
-import type { DataSourceDescriptor } from '../status/data-source';
-import { readProductionCounter } from './production-read';
+import type { GetCountOutput, RecordHitOutput } from '../../http/access/schema.ts';
+import { createAuditLogger } from '../../logging/logger.ts';
+import type { DataSourceDescriptor } from '../status/data-source.ts';
+import { readProductionCounter } from './production-read.ts';
 
 const accessLogger = createAuditLogger('home.access');
 
@@ -199,7 +199,7 @@ export const recordHomeHit = createServerFn({ method: 'POST' })
 		// the handler body: the architecture gate allows only
 		// `home/status -> cloudflare`, and the start compiler plugin
 		// removes the handler body from the client build.
-		const { resolveHomeDataSource } = await import('../status/data-source');
+		const { resolveHomeDataSource } = await import('../status/data-source.ts');
 		const dataSource = await resolveHomeDataSource(envLike);
 		return recordHomeHitImpl(
 			envLike,
@@ -215,7 +215,7 @@ export const getHomeCounter = createServerFn({ method: 'GET' })
 	.validator(GetInput)
 	.handler(async (): Promise<HomeCounterData> => {
 		const envLike = env as unknown as HomeAccessEnv;
-		const { resolveHomeDataSource } = await import('../status/data-source');
+		const { resolveHomeDataSource } = await import('../status/data-source.ts');
 		const dataSource = await resolveHomeDataSource(envLike);
 		return getHomeCounterImpl(
 			envLike,

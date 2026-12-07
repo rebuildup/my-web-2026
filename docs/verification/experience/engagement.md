@@ -11,7 +11,7 @@
 
 Issue #517 は Miro の「見てて楽しい」を **制作動機側（作るのが楽しい）と見せたいもの側（見せるのが楽しい）の両方**を含む語として扱い、同じ実コンテンツを **静的で読める体験** と **操作・動きで楽しい体験** の 2 案で比較する spike である。採用デザインの決定も全ページ適用も本 Issue に含めない。
 
-そこで材料には公開済みの記録だけを使う: **公開 portfolio の 6 作品**（`src/portfolio/seed.ts`、その根拠は `docs/personal/domain.md` §8–§9）。両 variant は `src/personal/engagement/Engagement.preview.ts` の**同一データ**（`ENGAGEMENT_WORKS`）を `EngagementWorkFacts` という共有レンダラ経由で描く。したがって画面に見える差はすべて容れ物の差であり、内容の差ではない — これが本 preview の実験条件である。
+そこで材料には公開済みの記録だけを使う: **公開 portfolio の 6 作品**（`src/portfolio/data/seed.ts`、その根拠は `docs/personal/domain.md` §8–§9）。両 variant は `src/personal/engagement/Engagement.preview.ts` の**同一データ**（`ENGAGEMENT_WORKS`）を `EngagementWorkFacts` という共有レンダラ経由で描く。したがって画面に見える差はすべて容れ物の差であり、内容の差ではない — これが本 preview の実験条件である。
 
 ### 2 つの表示
 
@@ -67,7 +67,7 @@ technologies（seed verbatim、作品ごと）:
 
 | label | path |
 | --- | --- |
-| src/portfolio/seed.ts | `src/portfolio/seed.ts` |
+| src/portfolio/data/seed.ts | `src/portfolio/data/seed.ts` |
 | docs/personal/domain.md §8–§9 | `docs/personal/domain.md` |
 
 ### 公開リンク（画面が出してよい URL はこの 5 件だけ）
@@ -83,7 +83,7 @@ technologies（seed verbatim、作品ごと）:
 | 項目 | 値 |
 | --- | --- |
 | 描画対象 | `src/personal/engagement/Engagement.stories.tsx` の `Static` / `Interactive` story（story 自身の `render()` 出力） |
-| capture 手段 | `node scripts/capture-engagement.mjs`（`.tmp/` に Vite harness を生成 → loopback 配信 → Playwright Chromium → PNG） |
+| capture 手段 | `node scripts/capture/site/engagement.mjs`（`.tmp/` に Vite harness を生成 → loopback 配信 → Playwright Chromium → PNG） |
 | 描画 CSS | リポジトリの Panda 設定（`postcss.config.mjs` → `panda.config.ts`）を harness の Vite build に渡したもの。すなわち実際の `src/styles.css` |
 | viewport / DPR | 1440 x 900、deviceScaleFactor 1（`fullPage` 撮影） |
 | interactive の撮影状態 | 撮影前に next コントロールで全 6 作品を巡回し、先頭へ戻した状態（操作済みの実画面） |
@@ -93,7 +93,7 @@ technologies（seed verbatim、作品ごと）:
 
 ### なぜ `storybook dev` ではなく harness なのか
 
-`pnpm run build-storybook` はこの repository では manager-only の静的ビルドになる（`@storybook/react-vite` builder がプロジェクトの `vite.config.ts` を merge し、Cloudflare / TanStack Start plugin が preview の出力先を取る）。同じ事実を `scripts/capture-manifesto.mjs`（#535）と `scripts/capture-handle-map.mjs`（#524）が記録している。
+`pnpm run build-storybook` はこの repository では manager-only の静的ビルドになる（`@storybook/react-vite` builder がプロジェクトの `vite.config.ts` を merge し、Cloudflare / TanStack Start plugin が preview の出力先を取る）。同じ事実を `scripts/capture/site/manifesto.mjs`（#535）と `scripts/capture-handle/map.mjs`（#524）が記録している。
 
 capture は長-lived な dev server に依存しないため `.tmp/` に Vite harness を生成し、**shipped story module を直接 import** して、その story が持つ `render()` 出力をレンダリングする。harness が描くものは「コピーした preview」ではなく「shipping されている preview そのもの」なので、capture と Storybook surface は乖離しない。
 
@@ -113,7 +113,7 @@ capture は長-lived な dev server に依存しないため `.tmp/` に Vite ha
 | variant card / 4 軸 | 2 つの variant ラベルと全 fact、4 軸の label と question が body text に存在 |
 | reduced motion | 通常 context: `data-motion-state="animated"` + computed `animation-name: engagementStep`。reduce context: `data-motion-state="reduced"` + computed `animation-name: none` |
 | 公開リンク | `<a href>` の一意集合が宣言済み 5 URL と一致。未宣言 URL（創作リンク）は fail |
-| 典拠 path | `src/portfolio/seed.ts` と `docs/personal/domain.md` が body text に存在 |
+| 典拠 path | `src/portfolio/data/seed.ts` と `docs/personal/domain.md` が body text に存在 |
 | 奥付 | `[data-notes-list] li` が `ENGAGEMENT_NOTES` と一致（件数も一致） |
 | 横スクロール | `scrollWidth <= clientWidth`（WCAG 2.2 SC 1.4.10 Reflow） |
 | artefact budget | commit した PNG が各 1024 KB 以下 |
@@ -148,7 +148,7 @@ harness build（story 1 本分の Vite production build、Panda 抽出済み CSS
 
 ## 5. 本文との一致（parity gate）
 
-`docs/verification/experience/engagement.md`（本書）と preview データ `src/personal/engagement/Engagement.preview.ts` の一致は `scripts/check-engagement-preview-parity.test.mjs` が検証する。
+`docs/verification/experience/engagement.md`（本書）と preview データ `src/personal/engagement/Engagement.preview.ts` の一致は `scripts/parity/site/engagement.test.mjs` が検証する。
 
 - 本書に、全 work の title / periodLabel / role / fact / 全 technologies、全 variant の label と facts、全 axis の label と question、全 source の path、全 link の URL、全 note が verbatim で存在すること。
 - 全 `source.path` がリポジトリに実在すること。
@@ -165,16 +165,16 @@ git submodule update --init --recursive
 pnpm install
 
 # PNG 2 枚 + 検証レポート（ブラウザが必要: @playwright/test の chromium）
-node scripts/capture-engagement.mjs
+node scripts/capture/site/engagement.mjs
 # レポートのみ / 既存 build の再利用
-node scripts/capture-engagement.mjs --no-capture
-node scripts/capture-engagement.mjs --no-build
+node scripts/capture/site/engagement.mjs --no-capture
+node scripts/capture/site/engagement.mjs --no-build
 
 # parity gate（文書とデータの一致）
-node --test scripts/check-engagement-preview-parity.test.mjs
+node --test scripts/parity/site/engagement.test.mjs
 
 # capture 契約テスト（ブラウザ不要）
-node --test scripts/capture-engagement.test.mjs
+node --test scripts/capture/site/engagement.test.mjs
 ```
 
 Storybook で見る場合は `pnpm run storybook` → `Preview / Engagement` の `Static` / `Interactive`。
@@ -196,6 +196,6 @@ Storybook で見る場合は `pnpm run storybook` → `Preview / Engagement` の
 ## 8. 奥付
 
 - 2 つの表示は同一データ（ENGAGEMENT_WORKS）を描く。見える差はすべて容れ物の差であり、内容の差ではない。
-- 材料は公開済みの記録（src/portfolio/seed.ts / docs/personal/domain.md）に限定し、未公開の作品・実績・個人情報は含めない。
+- 材料は公開済みの記録（src/portfolio/data/seed.ts / docs/personal/domain.md）に限定し、未公開の作品・実績・個人情報は含めない。
 - 本 preview は採用を決めない。どちらの体験をどこに使うかは owner 決定であり、ページへの適用も本 Issue の範囲外。
 - 公開 route への接続・サイト上の位置・正式公開は owner 決定であり、本 preview の範囲外。

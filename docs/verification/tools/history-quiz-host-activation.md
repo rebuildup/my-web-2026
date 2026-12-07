@@ -6,7 +6,7 @@
 - host: `my-web-2026` ブランチ `772`（base `release-0-8-1`）
 - 測定日: 2026-11-03
 - 測定環境: ローカル preview（`pnpm run build` →
-  `node scripts/sync-cf-build-output.mjs` → `pnpm run preview --port 4391 --strictPort`、
+  `node scripts/sync-cf/build-output.mjs` → `pnpm run preview --port 4391 --strictPort`、
   `http://127.0.0.1:4391`）、Chromium（`@playwright/test` の bundled Chromium、
   `CHROME_BIN` で絶対パスを指定）
 - 測定の再現手順: 上記 preview を起動し、本記録のための計測スクリプト
@@ -16,7 +16,7 @@
   を押す、を 2 条件で実行した。
 
 > この記録は **実測値**の記録である。owner 承認の記録ではない
-> （AGENTS.md §6 / `docs/runbook/issue-lifecycle.md`）。
+> （AGENTS.md §6 / `docs/runbook/review/issue-lifecycle.md`）。
 
 ## 1. 成果物の実測
 
@@ -75,7 +75,7 @@ frame の origin は opaque のまま、ホストのナビゲーション・popu
 実際に効いているのは sandbox token のみである。この非対称は manifest の
 `sandbox_rationale` に明記した。
 
-したがって `"modals"` は `src/http/security-headers.json#sandbox_only_capabilities`
+したがって `"modals"` は `src/http/policy/security-headers.json#sandbox_only_capabilities`
 （Issue #817 第 2 陣が `downloads` / `fullscreen` のために作った登録簿）に
 加えた。登録がある capability には `permissions-policy` を書かない
 （書いても no-op か、逆に grant を壊す）ので、`security:headers:check` は
@@ -147,7 +147,7 @@ history-quiz が `host_disabled` から `same_origin_static` になったこと�
 - preview: `UsableProductPublication.preview.ts` の example を
   `kind: 'schema'`（新設）にし、`subject` を `delivery.kind = host_disabled`、
   `record` を `src/tools/manifest.schema.json` にした。
-- 検査: `scripts/check-usable-product-preview-parity.test.mjs` の
+- 検査: `scripts/parity/personal/usable-product.test.mjs` の
   「committed records」節に `kind: 'schema'` の分岐を足し、fact が schema の
   実テキストに存在することを照合する（実測: 22 tests / 22 pass）。
 - これで残り 3 本（#854 fillgen / #858 ae-expression / #859

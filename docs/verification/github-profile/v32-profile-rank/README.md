@@ -27,11 +27,11 @@
 ### 修正内容と回帰テスト
 
 - `src/vendor/github-readme-stats-fast/calculateRank.ts`: 上流 `Pranesh-2005/github-readme-stats-fast@8e2c76e5` の `src/calculateRank.js` と完全一致する数式・定数・閾値へ復元（A/A+ のハードコードや恣意的調整は一切なし）。
-- `src/http/github-profile/stats-source.ts` / `src/http/github-readme-stats/stats-card-source.ts`: `snapshot.rank.inputs` がある場合は保存済み入力から正規 `calculateRank` を直接評価し、次回 `sync-github-stats` 実行前の既存 D1 スナップショットでも即座に整合値を表示。
+- `src/http/github-profile/works/manifest/catalog/stats-source.ts` / `src/http/github-readme-stats/stats-card-source.ts`: `snapshot.rank.inputs` がある場合は保存済み入力から正規 `calculateRank` を直接評価し、次回 `sync-github-stats` 実行前の既存 D1 スナップショットでも即座に整合値を表示。
 - `docs/domain/github-profile-data.md` §3.1: 誤記原因と `rank.current` / `rank.legacy` の完全一致を誠実に更新。
 - 回帰テスト:
   - `src/vendor/github-readme-stats-fast/__tests__/calculateRank.test.ts`（6 tests PASS — 上流基準入力・境界値・2026-12-02 実データ `A+ 10.0%`・`all_commits: false`・`repos` 不依存を固定）
-  - `scripts/sync-github-stats.test.mjs`（11 tests PASS — `rank.current` と `rank.legacy` の完全一致および 2026-12-02 実データ回帰を固定）
+  - `scripts/sync-github/stats.test.mjs`（11 tests PASS — `rank.current` と `rank.legacy` の完全一致および 2026-12-02 実データ回帰を固定）
 
 ---
 
@@ -67,8 +67,8 @@
 - **実データ `<img>` 埋め込みモーション証跡**:
   - `motion/{identity,vitals,top-langs,activity-map}-{desktop,mobile}-light-sheet.png`
   - `motion/motion-report.json`
-  - `node scripts/capture-github-profile-motion.mjs --check`: **16/16 PASS**
-  - `node scripts/audit-github-profile-motion-frames.mjs`: **TOTAL issues=0**
+  - `node scripts/capture-github/profile-motion.mjs --check`: **16/16 PASS**
+  - `node scripts/audit/profile-frames.mjs`: **TOTAL issues=0**
 
 ---
 

@@ -67,7 +67,7 @@ home を「 positioning statement → 厳選作品 → 現在地 → 探索 → 
 
 `pinned` flag の有無を制約にしない。**committed editorial selection** を導入する:
 
-- `src/portfolio/selected.ts`（仮）— owner が repo 内で編集する slug リスト。`PROJECT_ROSTER`（home/current）と同じ「committed artefact」パターン。Notion 書き込み不要・レビュー可能・版管理される
+- `src/portfolio/data/selected.ts`（仮）— owner が repo 内で編集する slug リスト。`PROJECT_ROSTER`（home/now）と同じ「committed artefact」パターン。Notion 書き込み不要・レビュー可能・版管理される
 - portfolio index: selected band（最大 ~6）→ facet 別 section → 全件 index
 - home: Selected Works section が同じ selection を読む（home は curated entrance、index は全件 — C-8 と整合）
 - 選定基準の初期案: cover media あり + case study 本文あり + facet バランス。最終 slug は owner 確認（コンテンツの taste 判断は承認境界）

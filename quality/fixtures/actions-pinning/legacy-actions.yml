@@ -1,12 +1,12 @@
 # FIXTURE — deliberately unfixed workflow (Issue #472).
 #
 # This file is the abnormal-observation fixture for
-# `scripts/check-workflow-pinning.mjs`. It is NOT a workflow: it lives
+# `scripts/check-workflow/pinning.mjs`. It is NOT a workflow: it lives
 # outside `.github/workflows/` on purpose, GitHub Actions never reads it,
-# and nothing executes it. `scripts/check-workflow-pinning.test.mjs` and
-# `scripts/workflow-pin-report.mjs` both point the gate at this directory
+# and nothing executes it. `scripts/check-workflow/pinning.test.mjs` and
+# `scripts/reports/audit/workflow-pin.mjs` both point the gate at this directory
 # to prove the gate actually fails — a gate nobody has seen fail is not a
-# gate. `scripts/check-workflow-pinning.test.mjs` asserts that this path
+# gate. `scripts/check-workflow/pinning.test.mjs` asserts that this path
 # stays outside `.github/workflows/`.
 #
 # Every `run:` below is an `echo` of a forbidden command, never the

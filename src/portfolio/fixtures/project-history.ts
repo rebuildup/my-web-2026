@@ -1,7 +1,7 @@
 import type {
 	PortfolioProjectHistoryEvent,
 	PortfolioProjectHistoryKind,
-} from '../components/PortfolioProjectHistory';
+} from '../components/lists/History.tsx';
 
 /**
  * Project-history fixture for Issue #518 — one real, already-public
@@ -36,7 +36,7 @@ import type {
  *
  * This file is fixture data: it is excluded from the public-copy
  * editorial gate (the fixtures exclusion in
- * `quality/copy-editorial-surfaces.json`) because Storybook samples
+ * `quality/text/editorial-surfaces.json`) because Storybook samples
  * are not visitor copy.
  */
 
@@ -74,7 +74,7 @@ export const MY_WEB_2026_PROJECT_HISTORY: PortfolioProjectHistoryFixture = {
 			'record',
 			'Personal Web Platform の再構築を開始',
 			'旧 my-web-2025 が portfolio・workshop・Tools・About を 1 site に統合する実験になっていたため、personal information / capability / integration を長期的に扱える platform へ再設計する方針で制作を始めた。開始月は公開済みの period 表記の粒度に合わせ、日は特定しない。',
-			[{ label: 'src/portfolio/seed.ts' }, { label: 'docs/personal/domain.md' }],
+			[{ label: 'src/portfolio/data/seed.ts' }, { label: 'docs/personal/domain.md' }],
 		),
 		event(
 			'estimate-2025-09',
@@ -94,7 +94,7 @@ export const MY_WEB_2026_PROJECT_HISTORY: PortfolioProjectHistoryFixture = {
 			'record',
 			'Foundation release',
 			'platform の foundation として最初に ship された release。外部 HTTP boundary・design tokens・D1 / R2 の binding smoke・CI の quality gate を備える。続く release で marketing layout / editorial / reactions を段階的に追加した。',
-			[{ label: 'docs/release.md' }, { label: 'src/portfolio/seed.ts' }],
+			[{ label: 'docs/release.md' }, { label: 'src/portfolio/data/seed.ts' }],
 		),
 		event(
 			'public-preview-2026-09-19',

@@ -91,4 +91,4 @@ R2 residual findings, adjudicated:
   same full set. Same adjudication as v28 R4. Not a defect.
 
 **Direction: L 「GAUGE」** — instrument-panel composition. Proceeding to
-implementation in `src/http/github-profile/bands.ts`.
+implementation in `src/http/github-profile/data/bands.ts`.

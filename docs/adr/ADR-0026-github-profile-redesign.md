@@ -84,9 +84,9 @@ animated WebP とし、**メイン/サブ/装飾の役割が時間とともに
   とフレーム統計の実測でフリーズ/空白区間を主役時間に
   重ねないよう配置する。
 
-シーン定義は `src/http/github-profile/showcase.json`（schema
+シーン定義は `src/http/github-profile/snapshot/showcase.json`（schema
 v3: canvas/slots/acts/transition/fade/breathing/drift）、
-出典は `src/http/github-profile/clips.json`。出典は公開
+出典は `src/http/github-profile/snapshot/clips.json`。出典は公開
 portfolio スナップショットの `published + public` レコードに
 限定（fail-closed）。要素は素材窓（既定は取得した全区間、
 `offset`/`trim`/`segments` で調整可）を `elementSeconds` まで

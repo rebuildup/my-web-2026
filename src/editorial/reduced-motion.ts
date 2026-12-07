@@ -34,7 +34,7 @@ import { useSyncExternalStore } from 'react';
  * The backstop alone is not enough (it cannot be asserted from a unit
  * test, and a JS-driven animation would keep running), and the
  * component opt-out alone is not enough (a future `animationName` on a
- * surface nobody reviewed would ship unguarded). `scripts/check-reduced-motion.mjs`
+ * surface nobody reviewed would ship unguarded). `scripts/check-reduced/motion.mjs`
  * enforces both, and is part of `validate:fast`.
  *
  * Accessibility mapping (WCAG 2.2)
@@ -66,7 +66,7 @@ export const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
  *
  * `data-motion="<name>"` is paired with a selector inside the
  * reduced-motion block of `src/styles.css`; the pairing is verified by
- * `scripts/check-reduced-motion.mjs`.
+ * `scripts/check-reduced/motion.mjs`.
  */
 export const MOTION_HOOK_ATTRIBUTE = 'data-motion';
 
@@ -77,7 +77,7 @@ export const MOTION_HOOK_ATTRIBUTE = 'data-motion';
  * `CounterTile` reads the hook itself; the digit strip it renders is
  * handed the answer as `reducedMotion` and therefore never asks the
  * media query twice. A component may only spell that parameter this
- * way: `scripts/check-reduced-motion.mjs` verifies a motion surface
+ * way: `scripts/check-reduced/motion.mjs` verifies a motion surface
  * against `usePrefersReducedMotion()` **or** against this name, so a
  * prop called `quiet` (or no prop at all) is reported as a surface
  * that animates regardless of the visitor's preference.

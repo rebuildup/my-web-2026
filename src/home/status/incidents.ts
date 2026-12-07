@@ -14,7 +14,7 @@
  * A COMMITTED data file, read at request time. The status surface
  * never fetches an incident list from a third party, and there is no
  * runtime feed to fall back on: the point of a committed record is
- * that what a visitor reads is exactly what the repository holds and
+ * that what a visitor reads is exactly what the repo holds and
  * what a reviewer can diff.
  *
  * What the surface does NOT do
@@ -33,7 +33,7 @@
  *     this file and from nowhere else.
  *   - Every record must carry a reference that resolves to a page
  *     that really exists: an issue in the canonical public
- *     repository, or a public route of this site.
+ *     repo, or a public route of this site.
  *     `isPublishableIncidentReference()` is the fail-closed rule and
  *     it is enforced again at render time, so a record that slips
  *     past review is still withheld from the page.
@@ -50,7 +50,7 @@
  * guards.
  */
 export interface KnownIncident {
-	/** Stable identifier, unique within the published list. */
+	/** Stable id, unique within the published list. */
 	id: string;
 	/** Short headline of what happened. */
 	title: string;
@@ -63,11 +63,11 @@ export interface KnownIncident {
 }
 
 /**
- * The canonical public issue tracker of this repository.
+ * The canonical public issue tracker of this repo.
  *
  * It is the default place a visitor is pointed at when there is no
  * incident to link, and the only host the reference rule trusts for
- * repository records. The repository is public, so the tracker is
+ * repo records. The repo is public, so the tracker is
  * readable by anyone.
  */
 export const INCIDENT_TRACKER_URL = 'https://github.com/rebuildup/my-web-2026/issues';
@@ -75,12 +75,12 @@ export const INCIDENT_TRACKER_URL = 'https://github.com/rebuildup/my-web-2026/is
 /**
  * Hosts a published incident reference may point at.
  *
- * `github.com` is trusted only for the canonical repository's issue
+ * `github.com` is trusted only for the canonical repo's issue
  * tracker; `rebuildup.dev` is trusted only for a public route of this
  * site. Anything else — a status domain that does not exist, a
  * shortened link, a `http://` URL, a `javascript:` URL — is refused.
  */
-const REPOSITORY_ISSUE_PATH = '/rebuildup/my-web-2026/issues';
+const REPO_ISSUE_PATH = '/rebuildup/my-web-2026/issues';
 const PUBLIC_ROUTE_HOST = 'rebuildup.dev';
 
 /**
@@ -99,7 +99,7 @@ export function isPublishableIncidentReference(reference: string): boolean {
 	if (url.protocol !== 'https:') return false;
 	if (url.hostname === 'github.com') {
 		return (
-			url.pathname === REPOSITORY_ISSUE_PATH || url.pathname.startsWith(`${REPOSITORY_ISSUE_PATH}/`)
+			url.pathname === REPO_ISSUE_PATH || url.pathname.startsWith(`${REPO_ISSUE_PATH}/`)
 		);
 	}
 	if (url.hostname === PUBLIC_ROUTE_HOST) {

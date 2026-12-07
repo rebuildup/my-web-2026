@@ -6,7 +6,7 @@ import {
 	generateActorId,
 	isWellFormedActorId,
 	readActorIdFromCookieHeader,
-} from './cookie';
+} from './cookie.ts';
 
 /**
  * Cookie helper unit tests — pure functions, no workerd.

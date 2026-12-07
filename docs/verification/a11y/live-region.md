@@ -81,7 +81,7 @@
 `pass/` が違反を出せば `fixture-pass-violation`、ライブ領域を 1 つも持たなければ
 `fixture-pass-no-region`、`fail/` が期待した rule を出さなければ
 `fixture-fail-not-detected` として **gate 自体が失敗する**。
-テスト（`scripts/check-a11y-live-region.test.mjs`）はさらに、fixture ディレクトリの
+テスト（`scripts/check-a11y/live/region.test.mjs`）はさらに、fixture ディレクトリの
 一覧と期待表が**完全一致**すること（1 個落としても気付けないテストにしない）を assert する。
 
 ## 機械検査と人間の評価の区別
@@ -90,7 +90,7 @@
 
 | 検査 | 内容 | 判定方法 |
 | --- | --- | --- |
-| 規則一覧の 4 rule | 出荷する `src/**/*.tsx` のライブ領域と `aria-busy` | コメント除去後のソース走査（`scripts/check-a11y-live-region.mjs`） |
+| 規則一覧の 4 rule | 出荷する `src/**/*.tsx` のライブ領域と `aria-busy` | コメント除去後のソース走査（`scripts/check-a11y/live/region.mjs`） |
 | fixture の再現 | `pass/` は違反 0 かつライブ領域を持つ、`fail/` は期待した rule | 同上（gate 自身が行う） |
 | ブラウザ側の観測 | 状態遷移ごとの `role` / `aria-live` / `aria-atomic` / `aria-busy` と、領域の突然変異（mutation）回数 | Chromium 実測（capture） |
 
@@ -173,8 +173,8 @@ gate は「宣言」を判定する。以下の 3 つは誤検知の候補であ
 ```bash
 pnpm run a11y:live-region:check         # 静的検査（gate）
 pnpm run capture:a11y-live-region       # Chromium で状態遷移を実測して WebP を生成
-node --test scripts/check-a11y-live-region.test.mjs
-node --test scripts/capture-a11y-live-region.test.mjs
+node --test scripts/check-a11y/live/region.test.mjs
+node --test scripts/capture-a11y-live/region.test.mjs
 ```
 
 中間産物は `.tmp/a11y-live-region/`（**gitignore 済み**）に置く。commit するのは

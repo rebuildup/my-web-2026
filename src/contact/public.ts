@@ -8,7 +8,7 @@ import {
 	type Purpose,
 	countUnauditableChannels,
 	selectDisplayableChannels,
-} from './schema';
+} from './schema.ts';
 
 /**
  * The channel shape the public page receives (Issue #1009).

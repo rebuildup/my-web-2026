@@ -47,6 +47,6 @@
 		"mobile": { "before": "318x133.5 (scaled 400x168)", "after": "318x133.5 (identical)" }
 	},
 	"otherSurfaces": "vitals / top-languages / activity-map SVGs byte-identical before vs after (only identity desktop height changed)",
-	"motionContract": "scripts/capture-github-profile-motion.mjs --check: 16/16 PASS after change",
+	"motionContract": "scripts/capture-github/profile-motion.mjs --check: 16/16 PASS after change",
 	"unitTests": "pnpm vitest run src/http/github-profile/ src/http/github-readme-stats/: 15 files / 184 tests PASS"
 }

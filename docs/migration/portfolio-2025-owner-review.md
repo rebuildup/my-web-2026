@@ -14,7 +14,7 @@ Edit `docs/migration/portfolio-2025-role-overrides.json`:
 - set `publication: "approved"` and `publication_visibility: "public"`,
 - if the row's role is not yet grounded, also add a `role_overrides`
   entry with the source citation,
-- re-run `scripts/migrate-portfolio-from-2025.mjs --apply --target=local`.
+- re-run `scripts/migrate-portfolio/from-2025.mjs --apply --target=local`.
 
 ## How to reject a row
 

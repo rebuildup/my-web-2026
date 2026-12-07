@@ -5,8 +5,8 @@
 - 状態: **実施済み**。agent が operator 権限のある環境
   （本機の Infisical CLI 認証済みセッション）で実行した。
 - 手順の正本: [`docs/release.md`](../../release.md) step 9、
-  [`docs/runbook/r2-media-key-set-audit.md`](../../runbook/r2-media-key-set-audit.md)、
-  [`docs/runbook/secret-rotation-status.md`](../../runbook/secret-rotation-status.md)
+  [`docs/runbook/data/r2-media-key-set-audit.md`](../../runbook/r2-media-key-set-audit.md)、
+  [`docs/runbook/secrets/rotation-status.md`](../../runbook/secret-rotation-status.md)
 - 前回の同工程の実測例:
   [v0.15.2 の記録](./release-step-9-operator-gate-2026-11-27-v0152.md)
 
@@ -65,7 +65,7 @@ contract check を含む）。
 **gate 43 `pnpm run test` がローカル環境起因で FAIL**:
 
 - vitest 全体で 245 files 中 3 files・計 3–20 tests が
-  `Test timed out in 5000ms`（`test/integration/` の SSR fetch 系）。
+  `Test timed out in 5000ms`（`test/contract/` の SSR fetch 系）。
 - ログに `[warm-up] cold start over budget: 16446–46668ms` —
   workerd の cold start が test timeout 5s を恒常的に超過。
 - 原因はホスト負荷: 実行時の load average が **16.98（10 cores）**、

@@ -8,7 +8,7 @@
 宣言するリソース契約である。文言の実体は各 obligation のコンポーネントが持ち、このファイルは
 **どの文言を翻訳 대상으로登録し、どの locale に出荷済みか**だけを宣言する。
 
-検査は [`scripts/check-copy-i18n.mjs`](../scripts/check-copy-i18n.mjs) が担い、
+検査は [`scripts/check-text/i18n.mjs`](../scripts/check-text/i18n.mjs) が担い、
 `pnpm run copy:i18n:check`（`validate:fast` の一部）として CI で走る。
 
 ## この契約が持たないもの
@@ -93,19 +93,19 @@ Issue の参考先（yomiyasu を含む編集補助ツール）は **推敲の�
 pnpm run copy:i18n:check
 
 # 上のレポートをファイルへ
-node scripts/check-copy-i18n.mjs --format=html --out=.tmp/copy-i18n.html
+node scripts/check-text/i18n.mjs --format=html --out=.tmp/copy-i18n.html
 
 # 報告用の実行: repository 契約 + 未翻訳キーの fixture
-node scripts/check-copy-i18n.mjs --include-fixture --format=html \
+node scripts/check-text/i18n.mjs --include-fixture --format=html \
   --out=.tmp/missing-keys-report.html
 
 # fixture 契約単体をゲート相当の判定で確認する（fixture は通常 gate しない）
-node scripts/check-copy-i18n.mjs --contract=test/fixtures/i18n/missing-keys.contract.json --strict
+node scripts/check-text/i18n.mjs --contract=test/fixtures/i18n/missing-keys.contract.json --strict
 ```
 
 fixture 契約 [`test/fixtures/i18n/missing-keys.contract.json`](../test/fixtures/i18n/missing-keys.contract.json)
 は finding class ごとに違反を 1 つずつ植えた検証用データで、
-`scripts/check-copy-i18n.test.mjs` がそれを走らせて各 class が今も発火することを確認する。
+`scripts/check-text/i18n.test.mjs` がそれを走らせて各 class が今も発火することを確認する。
 fixture の finding が gate を赤くすることはない（`--include-fixture` は非 gate）。
 
 終了コード: `0` = gate 対象の run に error なし、`1` = error あり、`2` = 入力エラー。
@@ -145,7 +145,7 @@ fixture の finding が gate を赤くすることはない（`--include-fixture
   `/admin/**` を bilingual として除外したのと同じ基準なら `tools` も `en` を記録すべきで、
   どちらが正しいかは**リポジトリからは決まらない owner の copy decision** である。
   agent はこの値を勝手に変えず、実物と一致する `["ja"]` のまま残し、
-  `scripts/check-copy-i18n.test.mjs` の「pins the single-locale shape」テストがこの
+  `scripts/check-text/i18n.test.mjs` の「pins the single-locale shape」テストがこの
   形を固定している（決定が下りたときは差分として見える）。
 - どの capability も 2 番目の locale に opt-in していないため、`keys` は空である。
   gate はこれを「未翻訳 0 件」と表示する。coverage を無いまま green にするのは
@@ -161,9 +161,9 @@ fixture の finding が gate を赤くすることはない（`--include-fixture
 
 | file | 責務 |
 | --- | --- |
-| `quality/copy-editorial-surfaces.json` | 公開日本語 copy を持つファイルの opt-in 宣言（ディレクトリ粒度の `publicCopyGlobs` と、ファイル粒度の `publicCopyFiles`） |
-| `quality/copy-editorial-approvals.json` | owner の承認記録（推敲の採否 / 原文との意味比較 / 採否の決定） |
-| `scripts/check-copy-editorial-approval.mjs` | PR の差分から変更された日本語だけを抜き出し、記録と突き合わせる |
+| `quality/text/editorial-surfaces.json` | 公開日本語 copy を持つファイルの opt-in 宣言（ディレクトリ粒度の `publicCopyGlobs` と、ファイル粒度の `publicCopyFiles`） |
+| `quality/text/editorial-approvals.json` | owner の承認記録（推敲の採否 / 原文との意味比較 / 採否の決定） |
+| `scripts/check-text/editorial-approval.mjs` | PR の差分から変更された日本語だけを抜き出し、記録と突き合わせる |
 
 判定は 4 状態: `pass` / `fail`（レビューがあり否定） / `not run`
 （NEEDS REVIEW。レビューが未記録） / `not applicable`（公開日本語の変更なし）。
@@ -177,7 +177,7 @@ pnpm run copy:approval:check -- --base=release-0-7-0   # gate（base 必須）
 
 この gate は差分を対象にするため `validate:fast` ではなく CI の `validate`
 ジョブで走る。運用手順は
-[`docs/runbook/copy-editorial-approval.md`](../docs/runbook/copy-editorial-approval.md)。
+[`docs/runbook/review/copy-editorial-approval.md`](../docs/runbook/review/copy-editorial-approval.md)。
 
 ## 日本語 copy のレビュー対象レポート (Issue #425)
 
@@ -194,9 +194,9 @@ owner 記録だけが行う。レポートは文章を書き換えず、draft �
 
 | file | 責務 |
 | --- | --- |
-| `quality/japanese-copy-review-surfaces.json` | 記事 Markdown の glob と、#506 surface 宣言への参照 |
-| `scripts/collect-japanese-copy-review.mjs` | 差分から日本語 prose を抜き、原文と意味マーカーを比較する |
-| `scripts/_copy-japanese-diff.mjs` | #425 と #506 が共有する抽出・diff helper |
+| `quality/text/japanese-review-surfaces.json` | 記事 Markdown の glob と、#506 surface 宣言への参照 |
+| `scripts/collect-japanese/text-review.mjs` | 差分から日本語 prose を抜き、原文と意味マーカーを比較する |
+| `scripts/lib/files/diff.mjs` | #425 と #506 が共有する抽出・diff helper |
 
 ```bash
 pnpm run copy:diff:report -- --base=release-0-7-0            # text
@@ -207,4 +207,4 @@ pnpm run copy:diff:report -- --base=release-0-7-0 --strict   # attention を exi
 CI では `validate` ジョブの `Japanese copy review targets` ステップが
 `pull_request` イベントでのみ実行され、JSON / text を artifact として残す。
 運用手順は
-[`docs/runbook/japanese-copy-review.md`](../docs/runbook/japanese-copy-review.md)。
+[`docs/runbook/japanese-text-review.md`](../docs/runbook/japanese-text-review.md)。

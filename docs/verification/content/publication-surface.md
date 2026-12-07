@@ -19,18 +19,18 @@
 2. **非公開データの混入** — 今まで公開していなかった surface が public に上げる、
    あるいは credential 入り URL や loopback URL が shipped source に混ざる。
 
-そこで `scripts/publication-surface.mjs` が「公開面」を宣言的なデータとして持ち、
-`scripts/check-publication-diff.mjs` が commit 済み snapshot と比較します。
+そこで `scripts/publication/surface.mjs` が「公開面」を宣言的なデータとして持ち、
+`scripts/check-publication/diff.mjs` が commit 済み snapshot と比較します。
 判定は `pnpm run validate:fast` の一部として CI の `validate` ジョブで毎回走ります。
 
 ## 2. 監査対象（in scope）
 
 | 対象 | 取得元 | 扱い |
 | --- | --- | --- |
-| route surface の分類（public / internal） | `scripts/publication-surface.mjs` の `SURFACE_DECLARATIONS` | route file との網羅性を検査し、漏れた route file は `E005` |
-| sitemap 対象 URL | 同宣言の `sitemap: true` | 宣言表の出力であり、sitemap.xml の実体ではない。**正本は生成器**（`src/http/seo/sitemap.ts`）で、宣言表は `scripts/check-sitemap-ledger-agreement.mjs`（Issue #734）が突き合わせる |
+| route surface の分類（public / internal） | `scripts/publication/surface.mjs` の `SURFACE_DECLARATIONS` | route file との網羅性を検査し、漏れた route file は `E005` |
+| sitemap 対象 URL | 同宣言の `sitemap: true` | 宣言表の出力であり、sitemap.xml の実体ではない。**正本は生成器**（`src/http/seo/sitemap.ts`）で、宣言表は `scripts/check-sitemap/ledger-agreement.mjs`（Issue #734）が突き合わせる |
 | **公開到達可能 URL 全体**（sitemap 対象 + sitemap 外の public surface + 静的ページ） | 宣言の `classification: 'public'` の URL 展開 + `public/**` の HTML | **これが比較対象**。減ると `E001`（Issue の「review 必要」状態） |
-| portfolio の公開 URL | `src/portfolio/notion/generated/snapshot.json` の `published` + `public` レコードの slug（Issue #834 — CMS 正本のコミット済み投影。local seed `src/portfolio/seed.ts` は入力にしない） | `portfolio:ledger:check` が宣言 URL と生成可能集合の一致を gate する |
+| portfolio の公開 URL | `src/portfolio/notion/snapshot.json` の `published` + `public` レコードの slug（Issue #834 — CMS 正本のコミット済み投影。local seed `src/portfolio/data/seed.ts` は入力にしない） | `portfolio:ledger:check` が宣言 URL と生成可能集合の一致を gate する |
 | tools の公開 URL | `src/tools/manifest.json` の `delivery.kind ∈ {same_origin_static, external_exception}` | `host_disabled` / `not_integrable_yet` は `/tools` 上で "Coming soon" になるだけで、リンク先 URL を持たない |
 | Static Assets が直接配信する公開ページ | `public/**` の `.html` | `public/index.html` は `/`、`public/<dir>/index.html` は `/<dir>/`、その他はそのままの path。削除は `E001` |
 | 外部 HTTP boundary | `src/server.ts` の `EXTERNAL_BOUNDARY_PREFIXES` | sitemap 対象外だが機械的な公開面。**prefix の増減も差分**（減ると `E012`、増えると `W005`） |
@@ -52,7 +52,7 @@
 membership rule を明示しています —「(a) 認証なしで到達できる / (b) 自分の `head()`
 が `robots: noindex` を宣言しない / (c) 公開 nav（`PUBLIC_NAV_ITEMS`）からリンク
 される」。上の 12 件は **その rule を満たすものだけ**に一致します。宣言表
-（`scripts/publication-surface.mjs`）は独立した分類であり、生成器と食い違えば
+（`scripts/publication/surface.mjs`）は独立した分類であり、生成器と食い違えば
 `sitemap:ledger:check`（Issue #734）が gate を赤くします。
 
 ### 3.2 公開到達可能だが sitemap に入れない surface
@@ -77,8 +77,8 @@ membership rule を明示しています —「(a) 認証なしで到達でき�
 
 ### 3.3 非公開 surface
 
-`/__root__`, `/admin`, `/admin/`, `/admin/invitations`, `/admin/keys`,
-`/admin/images`, `/admin/emoji-catalog`。いずれも admin role の loader で
+`/__root__`, `/admin`, `/admin/`, `/admin/invitations`, `/admin/credentials`,
+`/admin/media`, `/admin/emoji-catalog`。いずれも admin role の loader で
 gate され、sitemap にも外部 host 集合にも現れません。
 
 ## 4. 外部通信と依存
@@ -89,7 +89,7 @@ gate され、sitemap にも外部 host 集合にも現れません。
 用途ごとに分けたものです。**新しい host の追加は `E004`（error）になります。**
 
 - **フォント**: same-origin の `/fonts/*.woff2`（Issue #876 で self-host 化。第三者 host なし）
-- **計測**: `www.googletagmanager.com`（GA4 loader, `src/editorial/analytics/GoogleAnalytics.tsx`）。加えて
+- **計測**: `www.googletagmanager.com`（GA4 loader, `src/editorial/measurement/GoogleAnalytics.tsx`）。加えて
   CSP Report-Only の origin inventory（`src/http/content-security-policy.ts`, Issue #447）が
   `*.google-analytics.com` / `*.analytics.google.com` / `*.googletagmanager.com` を
   beacon 先として宣言します。実測 host は Google が実行時に選ぶため、source では
@@ -134,9 +134,9 @@ sitemap target にはしません。**prefix の増減も差分対象**で、減
 
 ## 5. 監査対象外（out of scope）とその理由
 
-- **`docs/`, `e2e/`, `migrations/`, `scripts/`, `test/`** — 訪問者に配信されません。
+- **`docs/`, `browser/`, `migrations/`, `scripts/`, `test/`** — 訪問者に配信されません。
 - **`release-assets/`** — publication pipeline の入力であって shipped surface ではありません。
-  既に `scripts/check-release-assets.mjs` が manifest 整合を gate しています。
+  既に `scripts/check/release/release-assets.mjs` が manifest 整合を gate しています。
 - **Tool の build 成果物そのもの（`dist/client/tools/**`）** — `publication:check` は
   build より前に走るため成果物が存在しません。代わりに build の入力のうち訪問者に
   そのまま届く deterministic な部分、つまり各 `same_origin_static` Tool の
@@ -161,7 +161,7 @@ sitemap target にはしません。**prefix の増減も差分対象**で、減
   所属の**正本は生成器**（`src/http/seo/sitemap.ts`）で、宣言表はそれと突き合わせる
   独立した分類です（Issue #734）。したがって「宣言表が唯一の正」という関係ではなく、
   **生成器 → 宣言表** の向きに校正されています。
-- **visual / layout** — 別 gate（`scripts/layout-audit-check.mjs`）の領域です。
+- **visual / layout** — 別 gate（`scripts/layout/audit-check.mjs`）の領域です。
 
 ## 6. 運用
 

@@ -1,8 +1,8 @@
-import { mergeCmsAuthoring } from './cms-merge';
-import type { PortfolioEnv, PortfolioLoader } from './contract';
-import { composeMediaUrl } from './media';
-import { compareProjects } from './notion/publish';
-import { notionProjects } from './notion/reader';
+import { mergeCmsAuthoring } from './data/cms-merge.ts';
+import type { PortfolioEnv, PortfolioLoader } from './data/contract.ts';
+import { composeMediaUrl } from './media/assets.ts';
+import { compareProjects } from './notion/publish.ts';
+import { notionProjects } from './notion/reader.ts';
 import {
 	type ListPortfolioProjectsOptions,
 	type PortfolioAdjacent,
@@ -22,7 +22,7 @@ import {
 	rowToLink,
 	rowToMedia,
 	rowToProject,
-} from './schema';
+} from './data/schema.ts';
 
 /**
  * D1-backed PortfolioLoader implementation.
@@ -417,7 +417,7 @@ async function listPortfolioProjectsImpl(
 
 	const fetchProjectPage = async (after: PortfolioCursor | null) => {
 		// The statement text is passed inline on purpose.
-		// `scripts/check-d1-sql-binding.mjs` only reads the literal
+		// `scripts/check-d1/sql-binding.mjs` only reads the literal
 		// argument of `prepare()`, so assembling this into a `const sql`
 		// first would hide the `${cursorPredicate}` interpolation from
 		// the gate. See `docs/security.md#d1-parameter-binding-issue-452`.
@@ -719,7 +719,7 @@ async function fetchLinksForProjects(
 		// project id is bound with `.bind(...chunk)`. The static D1
 		// statement-shape gate (Issue #452) sees this interpolation, so
 		// the identifier is named in `SQL_STRUCTURE_ALLOWLIST`
-		// (`scripts/check-d1-sql-binding.mjs`) together with that reason.
+		// (`scripts/check-d1/sql-binding.mjs`) together with that reason.
 		const linkPlaceholders = chunk.map((_, i) => `?${i + 1}`).join(', ');
 		const result = await db
 			.prepare(

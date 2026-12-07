@@ -2,9 +2,9 @@
 
 > Issue #672 の owner 決定（comment 6567572805）に基づく **surface 宣言の
 > 変更記録**である。宣言の正本は
-> [`quality/copy-editorial-surfaces.json`](../../../quality/copy-editorial-surfaces.json)、
+> [`quality/text/editorial-surfaces.json`](../../../quality/text/editorial-surfaces.json)、
 > 判定基準と運用手順は
-> [`docs/runbook/copy-editorial-approval.md`](../../runbook/copy-editorial-approval.md)。
+> [`docs/runbook/review/copy-editorial-approval.md`](../../runbook/copy-editorial-approval.md)。
 > この document は **差分の実測**（どのファイルが何セグメント対象になったか）
 > だけを持つ。
 
@@ -18,18 +18,18 @@
 | `src/privacy/**` | 対象外 | **ファイル単位**で 1 ファイルを宣言 |
 | 既存の glob | 変更なし | 変更なし（既存の承認 record の fingerprint を壊さないため） |
 
-既存の glob を触らないのは、`quality/copy-editorial-approvals.json` の
+既存の glob を触らないのは、`quality/text/editorial-approvals.json` の
 記録が **変更文面** に紐づいており、既存の surfaces を削れば shipped な
 record が別の文面を指すことになってしまうからである（既存 record の
 書き換えは Issue #672 の禁止事項）。
 
 ## 2. 測定の方法
 
-セグメントは gate 自身と同じ抽出器で数える（`scripts/_copy-japanese-diff.mjs` の
+セグメントは gate 自身と同じ抽出器で数える（`scripts/lib/files/diff.mjs` の
 `extractSegments`）。1 行 1 セグメントで、コメント行は数えない。
 
 ```js
-// scripts/_copy-japanese-diff.mjs の extractSegments を使う
+// scripts/lib/files/diff.mjs の extractSegments を使う
 for (const line of text.split('\n')) count += extractSegments(line).length;
 ```
 
@@ -39,8 +39,8 @@ for (const line of text.split('\n')) count += extractSegments(line).length;
 node --input-type=module -e "
 import { readFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
-import { extractSegments, classifyFile, readJson } from './scripts/_copy-japanese-diff.mjs';
-const surfaces = readJson('quality/copy-editorial-surfaces.json', 's');
+import { extractSegments, classifyFile, readJson } from './scripts/lib/files/diff.mjs';
+const surfaces = readJson('quality/text/editorial-surfaces.json', 's');
 const files = execSync('git ls-files src/keyboard src/legal src/privacy', { encoding: 'utf8' }).trim().split('\n');
 for (const file of files) {
   let n = 0;
@@ -57,7 +57,7 @@ for (const file of files) {
 
 | path | セグメント | 描画先 |
 | --- | --- | --- |
-| `src/privacy/data-lifecycle.ts` | 95 | フッターの privacy notice の本文（`src/home/privacy-notice.tsx` が描く） |
+| `src/privacy/data-lifecycle.ts` | 95 | フッターの privacy notice の本文（`src/home/privacy/notice.tsx` が描く） |
 | `src/keyboard/format.ts` | 83 | `/keyboard` のキーキャップと詳細の説明文 |
 | `src/legal/contract.ts` | 60 | 権利 review カードのラベルと finding の文言 |
 | `src/keyboard/components/KeyboardPage.tsx` | 59 | `/keyboard` のページ本体 |
@@ -76,7 +76,7 @@ runbook §6.1.2 に書いた判定基準による。
 
 | path | セグメント | 入れなかった理由 |
 | --- | --- | --- |
-| `src/keyboard/sources/key-map-kanata/win/kay-map-win.kbd` | 90 | key map の日本語コメントは `parseExpressions` が落とすため **画面に 1 文字も届かない** |
+| `src/keyboard/sources/key-map-kanata/win/kay-map.kbd` | 90 | key map の日本語コメントは `parseExpressions` が落とすため **画面に 1 文字も届かない** |
 | `src/legal/inventory.ts` | 15 | 記録の schema reader。`J` 系の finding は Storybook サンプルの中だけに出る |
 | `src/legal/inventory-table.ts` | 8 | Storybook の roster 射影。公開面には出ない |
 | `src/keyboard/geometry.ts` | 2 | `note` は型に存在するが **描画されない**（位置の定義） |
@@ -114,7 +114,7 @@ file 単位の宣言の代償として、同じファイルの中の非表示文
 
 | 対象 | コマンド | 結果 |
 | --- | --- | --- |
-| gate の自己テスト（false positive / false negative を含む） | `node --test scripts/check-copy-editorial-approval.test.mjs` | 55 tests / 0 fail |
+| gate の自己テスト（false positive / false negative を含む） | `node --test scripts/check-text/editorial-approval.test.mjs` | 55 tests / 0 fail |
 | stale copy gate（宣言に USE された surface の time-sensitive 表現） | `pnpm run copy:stale:check` | 緑（review pending 0） |
 | 全体の fast gate | `.tmp/supervisor/bin/vfast` | 緑 |
 

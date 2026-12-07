@@ -6,7 +6,7 @@
  * `scripts/sync/project-introductions.mjs`). It never touches the
  * network. It proves that:
  *
- *   - every `src/projects/snapshots/<id>.json` names an allowlisted
+ *   - every `src/projects/<id>.json` names an allowlisted
  *     source, and the file name matches that source id;
  *   - the provenance is internally consistent — the README URL is
  *     pinned to the recorded commit, and every section URL is exactly
@@ -39,8 +39,8 @@ import {
 	validateSnapshot,
 } from '../_project/introduction.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-export const SNAPSHOT_DIR = join(REPO_ROOT, 'src/projects/snapshots');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
+export const SNAPSHOT_DIR = join(REPO_ROOT, 'src/projects');
 
 /** A status line for one snapshot. No document text is printed. */
 export function describeSnapshot(fileName, snapshot, now) {

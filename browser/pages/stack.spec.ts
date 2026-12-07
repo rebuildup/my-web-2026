@@ -118,7 +118,7 @@ test.describe('stack — /stack reference', () => {
 		await expect(
 			page.locator('[data-testid="stack-check-preview-route-identical-output"]'),
 		).toHaveAttribute('data-status', 'not-applicable');
-		// github-merge-parity is verified by src/home/now/loader/run/parity.test.ts;
+		// github-merge-parity is verified by src/home/now/loader/parity.test.ts;
 		// other-locale-render is not-applicable (no per-locale routes exist).
 		await expect(page.locator('[data-testid="stack-check-github-merge-parity"]')).toHaveAttribute(
 			'data-status',

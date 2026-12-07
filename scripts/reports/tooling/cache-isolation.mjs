@@ -15,7 +15,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { relative, resolve } from 'node:path';
 
-const REPO_ROOT = resolve(import.meta.dirname, '..');
+const REPO_ROOT = resolve(import.meta.dirname, '../../..');
 const INPUT = resolve(REPO_ROOT, '.tmp/cache-isolation-results.json');
 const OUTPUT = resolve(REPO_ROOT, '.tmp/cache-isolation-report.html');
 

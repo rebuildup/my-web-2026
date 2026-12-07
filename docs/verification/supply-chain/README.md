@@ -56,7 +56,7 @@ so the picture cannot claim a pin the gate would reject.
    `status: FAIL`.
 3. The bottom of the image carries the reproduce commands and the
    repair table location
-   ([`docs/security/supply-chain/actions-pinning.md`](../../security/supply-chain-actions-pinning.md)).
+   ([`docs/security/supply-chain/actions-pinning.md`](../../security/supply-chain/actions-pinning.md)).
 
 `actions-pin-check-fixture-fail.webp` is the abnormal section alone,
 for the PR body and quick linking.
@@ -76,7 +76,7 @@ An image is not the proof: the gate's behaviour is asserted in
 `scripts/check-workflow/pinning.test.mjs` (51 tests, including the
 exact rule set the fixture produces), and the interpretation of each
 rule is in
-[`docs/security/supply-chain/actions-pinning.md`](../../security/supply-chain-actions-pinning.md).
+[`docs/security/supply-chain/actions-pinning.md`](../../security/supply-chain/actions-pinning.md).
 
 ## Regenerating
 
@@ -114,7 +114,7 @@ manifest は attest する byte の範囲を `coverage` field で自ら宣言し
 `artifact-attestation-summary.json` は同じ実行の status-only 要約である。
 画像は証明ではない。判定は `scripts/check-artifact/attestation.test.mjs` が
 assertion し、schema・正常/異常の観測・修復手順は
-[`docs/security/supply-chain/artifact-attestation.md`](../../security/supply-chain-artifact-attestation.md)
+[`docs/security/supply-chain/artifact-attestation.md`](../../security/supply-chain/artifact-attestation.md)
 に記録している。
 
 fixture は `.tmp/` に生成され、production credential・Cloudflare API・
@@ -149,7 +149,7 @@ of a green run.
 An image is not the proof. The gate's behaviour is asserted in
 `scripts/scan/secrets.test.mjs`, and the operator reference —
 surfaces, detectors, normal/abnormal transcripts, remediation order —
-is [`docs/security/supply-chain/secret-scan.md`](../../security/supply-chain-secret-scan.md).
+is [`docs/security/supply-chain/secret-scan.md`](../../security/supply-chain/secret-scan.md).
 
 ### Regenerating
 

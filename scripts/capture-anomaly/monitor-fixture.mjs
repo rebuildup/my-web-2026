@@ -47,7 +47,7 @@ import { mkdirSync, renameSync, rmSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const PROOF = 'scripts/request-anomaly/monitor-fixture.mjs';
 export const OUTPUT = 'docs/verification/security/anomaly-monitor-fixture.webp';
 const SCRATCH_HTML = '.tmp/anomaly-monitor-fixture.html';

@@ -24,7 +24,7 @@ import {
 } from '../../capture/a11y/screenreader-steps.mjs';
 import { LEDGER_PATH, summarizeLedger } from '../../check-a11y/steps/screenreader.mjs';
 
-const REPO_ROOT = new URL('..', import.meta.url).pathname;
+const REPO_ROOT = new URL('../../../', import.meta.url).pathname;
 
 /** The committed ledger. */
 const LEDGER = JSON.parse(readFileSync(join(REPO_ROOT, LEDGER_PATH), 'utf8'));

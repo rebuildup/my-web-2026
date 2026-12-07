@@ -7,7 +7,7 @@
  * ----------------
  * The document `docs/personal/usable-product-publication.md` and the
  * standalone preview data (`src/personal/usable-product-publication/
- * UsableProductPublication.preview.ts`) carry the SAME content:
+ * Page.preview.ts`) carry the SAME content:
  *
  *   1. the document's `##` heading set equals the preview's `heading:`
  *      values, in the same order — a heading that exists on only one
@@ -51,9 +51,9 @@ import {
 	usableProductStages,
 	usableProductVerdictDefinitions,
 	usableProductVerdicts,
-} from '../src/personal/usable-product-publication/UsableProductPublication.preview.ts';
+} from '../../../src/personal/usable-product-publication/Page.preview.ts';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 
 /** The document this test keeps in step with the preview. */
 const DOCUMENT_PATH = 'docs/personal/usable-product-publication.md';

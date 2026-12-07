@@ -26,7 +26,7 @@ import { basename, dirname, extname, join, resolve } from 'node:path';
  * Crucially, `migration_class = 'eligible'` does NOT imply
  * `publication = 'approved'`. The 43 mechanically-eligible rows
  * are all `pending_owner` until the owner signs each one off via
- * `docs/migration/portfolio-2025-role-overrides.json#publication_overrides`.
+ * `docs/migration/portfolio-2025/role-overrides.json#publication_overrides`.
  *
  * Output files (overwritten):
  *   - portfolio-2025-to-2026-classification.json — machine-readable
@@ -38,7 +38,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const root = resolve(here, '..');
+const root = resolve(here, '../../');
 
 const args = new Set(process.argv.slice(2));
 const outputDir = parseArg(args, '--output') ?? join(root, 'docs/migration');
@@ -282,7 +282,7 @@ function main() {
 		? resolve(process.env.MY_WEB_2025_REF)
 		: findRefRoot(root);
 
-	const roleOverridePath = join(root, 'docs/migration/portfolio-2025-role-overrides.json');
+	const roleOverridePath = join(root, 'docs/migration/portfolio-2025/role-overrides.json');
 	if (!existsSync(roleOverridePath)) {
 		console.error(`[classify] role override file missing: ${roleOverridePath}`);
 		process.exit(1);
@@ -560,7 +560,7 @@ classification script.
 
 ## How to approve a row
 
-Edit \`docs/migration/portfolio-2025-role-overrides.json\`:
+Edit \`docs/migration/portfolio-2025/role-overrides.json\`:
 
 - add a \`publication_overrides\` entry for the \`legacy_id\`,
 - set \`publication: "approved"\` and \`publication_visibility: "public"\`,

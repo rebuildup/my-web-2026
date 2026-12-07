@@ -88,7 +88,7 @@ export default meta;
 export type Story = StoryObj<typeof meta>;
 `,
 			'src/home/status/tiles.tsx': `import { css } from '../../../styled-system/css';
-import { Badge } from '../../editorial/primitives/Badge';
+import { Badge } from '../../editorial/primitives/controls/Badge';
 import type { SystemService } from './health';
 
 export function StatusTiles({ services }: { services: readonly SystemService[] }) {
@@ -398,7 +398,7 @@ describe('storybook ownership check — foreign boundaries fail', () => {
 
 export default { component: HomePage };
 `,
-				'src/home/chrome/composer.tsx': `import { route } from '../routes/index';
+				'src/home/chrome/composer.tsx': `import { route } from '../../routes/index';
 
 export function HomePage() {
 	return <main>{String(route)}</main>;
@@ -1264,7 +1264,7 @@ export default { component: route.title };
 			},
 			`import type { StorybookConfig } from '@storybook/react-vite';
 
-// stories: ['../src/home/hero.stories.tsx']
+// stories: ['../../src/home/hero.stories.tsx']
 const config: StorybookConfig = {
 	stories: ['../src/**/*.stories.@(ts|tsx)'],
 	framework: { name: '@storybook/react-vite', options: {} },

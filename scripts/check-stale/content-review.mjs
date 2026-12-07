@@ -17,7 +17,7 @@
  *      same extraction the editorial approval gate uses, and keeps the
  *      ones that carry a **time token** (`今日` / `現在` / `最新` / `今` …).
  *   3. It matches each selected segment against the **owner registry**
- *      (`quality/stale-content-review.json`), which records, per
+ *      (`quality/stale-review.json`), which records, per
  *      expression, **when the owner last read it** and **what kind of
  *      review it was** (`prose` / `typography`).
  *   4. It classifies each one and emits a **review queue** for the
@@ -138,7 +138,7 @@
  *     --today=2026-10-22
  *
  * Options:
- *   --registry=<path>   Owner registry (default `quality/stale-content-review.json`).
+ *   --registry=<path>   Owner registry (default `quality/stale-review.json`).
  *   --surfaces=<path>   Public copy surface declaration (default
  *                        `quality/text/editorial-surfaces.json` — the same
  *                        declaration the editorial approval gate reads).
@@ -148,7 +148,7 @@
  *   --article-sources=<path>  The public article source declaration (default: the
  *                              declaration in this script — Issue #723).
  *   --japanese-surfaces=<path> The Issue #425 declaration, read for the cross-check
- *                              (default `quality/text/japanese-review-surfaces.json`).
+ *                              (default `quality/text/japanese-surfaces.json`).
  *   --format=text|json|html   Output format (default `text`).
  *   --out=<path>        Write the report to a file instead of stdout.
  *
@@ -173,10 +173,10 @@ import {
 } from '../check-text/editorial-approval.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-export const REPO_ROOT = resolve(here, '..');
+export const REPO_ROOT = resolve(here, '../../');
 
 /** The owner registry (the review dates). */
-export const REGISTRY_PATH = 'quality/stale-content-review.json';
+export const REGISTRY_PATH = 'quality/stale-review.json';
 
 /**
  * The public copy surface declaration — re-exported from the editorial
@@ -344,7 +344,7 @@ export const DEFAULT_ARTICLE_SOURCES = {
 };
 
 /** The Issue #425 declaration (read only — the cross-check of the two lists). */
-export const JAPANESE_REVIEW_SURFACES_PATH = 'quality/text/japanese-review-surfaces.json';
+export const JAPANESE_REVIEW_SURFACES_PATH = 'quality/text/japanese-surfaces.json';
 
 /** The status of one article source in the inventory. */
 export const ARTICLE_SOURCE_STATUSES = ['scanned', 'declared-but-absent', 'unobserved'];

@@ -26,7 +26,7 @@ import {
  * the scanner cannot turn it into a silent no-op.
  */
 
-const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../');
 
 function stage(files) {
 	const root = mkdtempSync(join(tmpdir(), 'check-hsts-policy-'));
@@ -342,12 +342,12 @@ describe('check-hsts-policy — drift scan', () => {
 				...ENTRY,
 				// A report generator that restates the directive: the
 				// realistic drift site outside test files.
-				'scripts/make-hsts-report.mjs': "const DIRECTIVE = 'max-age=63072000';\n",
+				'scripts/reports/platform/make-hsts.mjs': "const DIRECTIVE = 'max-age=63072000';\n",
 			},
 			(root) => {
 				const violations = driftedDirectives({ root, canonical: 'max-age=31536000' });
 				assert.equal(violations.length, 1);
-				assert.match(violations[0], /scripts\/make-hsts-report\.mjs: "max-age=63072000"/);
+				assert.match(violations[0], /scripts\/reports\/platform\/make-hsts\.mjs: "max-age=63072000"/);
 			},
 		);
 	});
@@ -407,7 +407,7 @@ describe('check-hsts-policy — drift scan', () => {
 		withStaged(
 			{
 				...ENTRY,
-				'scripts/make-hsts-report.mjs':
+				'scripts/reports/platform/make-hsts.mjs':
 					"const D = 'max-age=31536000; includeSubDomains; report-uri=x';\n",
 			},
 			(root) => {
@@ -468,7 +468,7 @@ describe('check-hsts-policy — drift scan', () => {
 		withStaged(
 			{
 				...ENTRY,
-				'scripts/make-hsts-report.mjs': "const D = SUFFIX + 'max-age=31536000';\n",
+				'scripts/reports/platform/make-hsts.mjs': "const D = SUFFIX + 'max-age=31536000';\n",
 			},
 			(root) => {
 				const violations = driftedDirectives({ root, canonical: 'max-age=31536000' });
@@ -484,7 +484,7 @@ describe('check-hsts-policy — drift scan', () => {
 		withStaged(
 			{
 				...ENTRY,
-				'scripts/make-hsts-report.mjs': 'const D = `max-age=${SECONDS}`;\n',
+				'scripts/reports/platform/make-hsts.mjs': 'const D = `max-age=${SECONDS}`;\n',
 			},
 			(root) => {
 				const violations = driftedDirectives({ root, canonical: 'max-age=31536000' });
@@ -519,7 +519,7 @@ describe('check-hsts-policy — drift scan', () => {
 		withStaged(
 			{
 				...ENTRY,
-				'scripts/make-hsts-report.mjs': "const DIRECTIVE = 'max-age=31536000';\n",
+				'scripts/reports/platform/make-hsts.mjs': "const DIRECTIVE = 'max-age=31536000';\n",
 				'public/_headers': '/assets/*\n  Cache-Control: public, max-age=0, must-revalidate\n',
 			},
 			(root) => {

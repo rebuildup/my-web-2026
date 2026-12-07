@@ -6,7 +6,7 @@
  * ----------------
  * The verification document
  * `docs/verification/vision/manifesto-preview.md` and the preview
- * data (`src/personal/manifesto/Manifesto.preview.ts`) still agree,
+ * data (`src/personal/manifesto/Page.preview.ts`) still agree,
  * and every record the preview cites still exists:
  *
  *   1. every question heading, every Miro axis citation, every
@@ -37,9 +37,9 @@ import {
 	MANIFESTO_NOTES,
 	MANIFESTO_QUESTIONS,
 	MANIFESTO_SOURCES,
-} from '../src/personal/manifesto/Manifesto.preview.ts';
+} from '../../../src/personal/manifesto/Page.preview.ts';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 
 /** The verification document this test keeps in step with the preview. */
 const DOCUMENT_PATH = 'docs/verification/vision/manifesto-preview.md';

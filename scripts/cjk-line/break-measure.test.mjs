@@ -20,7 +20,7 @@ import {
 	rulesForLocale,
 } from './break-measure.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /**
  * These tests are the CI-side half of Issue #431. The browser half
@@ -287,7 +287,7 @@ test('auditFixtureSources passes on the mounted fixture', () => {
 
 test('auditFixtureSources fails when the /design-system section stops rendering the showcase', () => {
 	const page = readFileSync(
-		join(REPO_ROOT, 'src/routes/design-system/DesignSystemPage.tsx'),
+		join(REPO_ROOT, 'src/routes/design-system/Page.tsx'),
 		'utf8',
 	);
 	assert.deepEqual(auditFixtureSources({ page }), []);

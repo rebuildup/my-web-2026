@@ -55,7 +55,7 @@ import { evaluateSocialCards, renderHtmlReport, renderTextReport } from '../ogp/
 import { parseHeadTags } from '../ogp/card.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = resolve(HERE, '..');
+const REPO_ROOT = resolve(HERE, '../../');
 const ROUTE_TREE = join(REPO_ROOT, 'src/routeTree.gen.ts');
 const CONTRACT_PATH = join(REPO_ROOT, 'src/editorial/share/contract.json');
 

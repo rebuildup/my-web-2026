@@ -5,7 +5,7 @@ import { acceptInvitation, probeInvitation } from '../admin/invites/accept.ts';
 import { AcceptInvitationView } from '../admin/invites/accept-view.tsx';
 
 /**
- * `/admin/invites/accept?token=...` — invitation landing page.
+ * `/admin/invitations/accept?token=...` — invitation landing page.
  *
  * Probes the invitation token server-side and renders one of three
  * states (invalid, expired/consumed, valid form). The probe is the

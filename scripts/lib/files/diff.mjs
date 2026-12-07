@@ -55,7 +55,7 @@ import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
 
 /** Repository root, resolved from this file. */
-export const REPO_ROOT = resolve(here, '..');
+export const REPO_ROOT = resolve(here, '../../../');
 
 /**
  * CJK ideographs, kana, CJK punctuation and full-width forms — the same

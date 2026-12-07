@@ -41,7 +41,7 @@ import {
  * false-green probe, so the screenshot and this suite cannot disagree.
  */
 
-const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** A miniature release chain: the same shape the real entry points have. */
 const SCRIPTS = {
@@ -684,7 +684,7 @@ describe('the real repository', () => {
 
 	it('documents every required row with a repository path', () => {
 		for (const row of result.rows.filter((candidate) => candidate.required)) {
-			assert.match(row.documentation ?? '', /^(docs|e2e|quality)\//, `${row.id}`);
+			assert.match(row.documentation ?? '', /^(docs|browser|e2e|quality)\//, `${row.id}`);
 		}
 	});
 });

@@ -56,7 +56,7 @@
 
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { PUBLIC_MEDIA_PREFIXES, isPublicMediaKey } from '../src/cloudflare/media/visibility.ts';
+import { PUBLIC_MEDIA_PREFIXES, isPublicMediaKey } from '../../src/cloudflare/media/visibility.ts';
 import { R2_BUCKET_NAME } from '../_cloudflare/identity.mjs';
 import {
 	DEFAULT_PER_PAGE,

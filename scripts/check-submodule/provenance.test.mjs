@@ -43,7 +43,7 @@ import {
  * rewrite or submodule config cannot change the outcome.
  */
 
-const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const CLI = join(repoRoot, 'scripts/check-submodule/provenance.mjs');
 const SANDBOX_ENV = {
 	...process.env,
@@ -574,7 +574,7 @@ describe('provenance — every configured fetch URL, not just the last one', () 
 		// hostname, which an `@`-keyed redaction rule cannot catch.
 		assert.match(
 			result.findings.find((item) => item.code === 'URL_UNSAFE').message,
-			/\(not echoed: not a credential-free https:\/\/github\.com repo url\)/,
+			/\(not echoed: not a credential-free https:\/\/github\.com repository url\)/,
 		);
 	});
 
@@ -887,7 +887,7 @@ describe('provenance — status-only output never echoes credentials', () => {
 		// cannot recognise a token inside the hostname.
 		assert.equal(
 			result.rows[0].origin_url,
-			'(not echoed: not a credential-free https://github.com repo url)',
+			'(not echoed: not a credential-free https://github.com repository url)',
 		);
 	});
 

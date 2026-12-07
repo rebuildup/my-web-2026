@@ -35,7 +35,7 @@ import { css, cx } from '../../../../styled-system/css';
  * (https://github.com/google/material-design-icons). The attribution
  * lives with the path data because the paths are bundled into this
  * repository's source rather than fetched at runtime; the
- * visitor-facing asset inventory (`quality/asset-license-inventory.json`)
+ * visitor-facing asset inventory (`quality/licensing/license-inventory.json`)
  * covers the bytes under `public/`, not these modules.
  *
  * Accessibility: the glyph is purely decorative — the control's own

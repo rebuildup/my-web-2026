@@ -20,7 +20,7 @@
  * (https://github.com/google/material-design-icons). The attribution
  * lives here because the paths are bundled into this repository's
  * source rather than fetched at runtime; the visitor-facing asset
- * inventory (`quality/asset-license-inventory.json`) covers the bytes
+ * inventory (`quality/licensing/license-inventory.json`) covers the bytes
  * under `public/`, not this module.
  *
  * `motion` draws the glyph Google names `animation`. The local name is

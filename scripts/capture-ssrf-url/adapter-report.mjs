@@ -7,7 +7,7 @@
  * What it measures
  * ----------------
  * Every row is produced by running the real `fetchExternalUrl`
- * (`src/http/outbound/client/fetch.ts`) against the real
+ * (`src/http/outbound/fetch.ts`) against the real
  * `classifyOutboundUrl` (`src/http/outbound/client.ts`), with an injected
  * transport. The status / verdict / reason columns in the report are the
  * returned values of the shipped code, not a hand-written table.
@@ -46,7 +46,7 @@ import { chromium } from '@playwright/test';
 import sharp from 'sharp';
 
 /**
- * `src/http/outbound/client/fetch.ts` imports its sibling with the
+ * `src/http/outbound/fetch.ts` imports its sibling with the
  * bundler-style extensionless specifier the Worker build uses
  * (`./outbound`). Node's ESM resolver wants the extension, so it is
  * filled in here rather than by changing the source to a specifier only
@@ -66,10 +66,10 @@ registerHooks({
 	},
 });
 
-const { fetchExternalUrl } = await import('../src/http/outbound/client/fetch.ts');
-const { MAX_OUTBOUND_URL_LENGTH } = await import('../src/http/outbound/client.ts');
+const { fetchExternalUrl } = await import('../../src/http/outbound/fetch.ts');
+const { MAX_OUTBOUND_URL_LENGTH } = await import('../../src/http/outbound/client.ts');
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const argv = process.argv.slice(2);
 const htmlFlagIndex = argv.indexOf('--html');
 const htmlDump =
@@ -628,7 +628,7 @@ export function renderHtml(rows) {
 </head>
 <body>
   <h1>外部URL取得 SSRF/リダイレクト境界 検証レポート — Issue #453</h1>
-  <p class="lede">各行は <code>fetchExternalUrl</code>（<code>src/http/outbound/client/fetch.ts</code>）が
+  <p class="lede">各行は <code>fetchExternalUrl</code>（<code>src/http/outbound/fetch.ts</code>）が
   <code>classifyOutboundUrl</code>（<code>src/http/outbound/client.ts</code>）に返した実測結果である。
   transport はローカル table に差し替えており、<strong>このレポートは外部ネットワークへ 1 も接続していない</strong>。
   拒否行の URL は文字列としてのみ存在し、DNS 解決も socket 確立も行われていない。</p>

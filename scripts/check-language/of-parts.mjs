@@ -6,9 +6,9 @@
  *
  * What this gate is for
  * ---------------------
- * The obligation is `src/i18n/language-of-parts.ts`: *a `lang`
+ * The obligation is `src/i18n/locale/parts.ts`: *a `lang`
  * attribute is written on a passage whose language differs from the
- * document language, and on nothing else*. `src/editorial/language-of-parts.tsx`
+ * document language, and on nothing else*. `src/editorial/type/parts.tsx`
  * renders what that policy classifies. This gate is what stops the rest
  * of the repository from quietly undoing it — by adding a tag to a code
  * identifier, by tagging every Latin word, or by letting the fixture and
@@ -64,7 +64,7 @@
  * Machine vs. human
  * -----------------
  * This gate decides ATTRIBUTES. It cannot prove that a screen reader
- * changed voice, and `src/i18n/language-of-parts.ts` records that row
+ * changed voice, and `src/i18n/locale/parts.ts` records that row
  * as `checked: 'human'` so the artefact reports it as open rather than
  * as satisfied. Usage:
  *
@@ -77,7 +77,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** The shipped document element (SC 3.1.1). */
 export const DOCUMENT_ROOT = 'src/routes/__root.tsx';
@@ -86,7 +86,7 @@ export const DOCUMENT_ROOT = 'src/routes/__root.tsx';
 export const CAPTURE_SCRIPT = 'scripts/capture-language/of-parts.mjs';
 
 /** The story the capture renders, and the marker it waits for. */
-export const STORY_MODULE = 'src/editorial/language-of-parts.stories.tsx';
+export const STORY_MODULE = 'src/editorial/type/parts.stories.tsx';
 export const STORY_EXPORT = 'Gallery';
 export const STORY_TEST_ID = 'a11y-mixed-language-gallery';
 
@@ -121,7 +121,7 @@ export function readDocumentLanguage(source) {
 /**
  * Audit the fixture against the policy (pure).
  *
- * `policy` is the shipped module (`src/i18n/language-of-parts.ts`),
+ * `policy` is the shipped module (`src/i18n/locale/parts.ts`),
  * injected rather than imported so this function is testable without a
  * TypeScript loader, and so a future caller cannot audit a copy.
  * Returns `{ errors, rows, documentLanguage, wcag }` where every row is
@@ -352,7 +352,7 @@ export async function runGate(argv = process.argv.slice(2)) {
 
 	let policy;
 	try {
-		policy = await import('../src/i18n/language-of-parts.ts');
+		policy = await import('../../src/i18n/locale/parts.ts');
 	} catch (error) {
 		throw new Error(
 			`cannot load the shipped language-of-parts policy (${error.message}). This gate imports the TypeScript source directly, which needs Node >= 22.18 (the version in package.json#engines and in CI).`,

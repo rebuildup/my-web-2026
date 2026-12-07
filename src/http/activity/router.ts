@@ -14,8 +14,7 @@ import { upsertGitHubActivitySnapshot } from './store.ts';
  * Routes:
  *   PUT /api/v1/activity/github  store the latest activity snapshot
  *                                pushed by the operator-side sync
- *                                script (`scripts/sync-github-
- *                                activity.mjs --push`)
+ *                                script (`scripts/sync/github-activity.mjs --push`)
  *
  * Authentication: requires an API key with the
  * `github_activity:write` scope. The ingest key is provisioned once

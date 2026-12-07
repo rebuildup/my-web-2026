@@ -8,7 +8,7 @@
  * ---------------
  * `docs/brand/361do-name-meanings.md` is the source of truth for the
  * "361do" brand naming note, and
- * `src/personal/brand-naming/BrandNameMeanings.preview.ts` is its
+ * `src/personal/brand-naming/Meanings.preview.ts` is its
  * projection into a Storybook preview. Three properties are checked:
  *
  *   1. **Heading parity.** Every `##` heading of the document is
@@ -60,7 +60,7 @@ import { fileURLToPath } from 'node:url';
 import {
 	BRAND_NAME_CARDS,
 	BRAND_NAME_PROPOSALS,
-} from '../src/personal/brand-naming/BrandNameMeanings.preview.ts';
+} from '../../../src/personal/brand-naming/Meanings.preview.ts';
 import {
 	READY_SELECTOR,
 	STORY_EXPORT,
@@ -69,16 +69,16 @@ import {
 	screenshotBudgetVerdict,
 } from '../../capture/design/meanings.mjs';
 
-const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 
 /** The document the preview projects. */
 const DOCUMENT_PATH = 'docs/brand/361do-name-meanings.md';
 
 /** The data module the preview renders. */
-const PREVIEW_PATH = 'src/personal/brand-naming/BrandNameMeanings.preview.ts';
+const PREVIEW_PATH = 'src/personal/brand-naming/Meanings.preview.ts';
 
 /** The story that renders the data module. */
-const STORY_PATH = 'src/personal/brand-naming/BrandNameMeanings.stories.tsx';
+const STORY_PATH = 'src/personal/brand-naming/Meanings.stories.tsx';
 
 /**
  * One `##` section of the document.
@@ -301,7 +301,7 @@ describe('brand naming preview capture policy (Issue #521)', () => {
 	});
 
 	it('captures the shipped story, not a copy of it', () => {
-		assert.equal(STORY_MODULE, 'src/personal/brand-naming/BrandNameMeanings.stories.tsx');
+		assert.equal(STORY_MODULE, 'src/personal/brand-naming/Meanings.stories.tsx');
 		assert.equal(STORY_EXPORT, 'Standard');
 		assert.equal(READY_SELECTOR, '[data-brand-name-meanings-preview]');
 	});

@@ -34,7 +34,7 @@ import { cpSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** Vite's build output; the source of truth for the client bundle. */
 const CLIENT_DIR = join(REPO_ROOT, 'dist', 'client');

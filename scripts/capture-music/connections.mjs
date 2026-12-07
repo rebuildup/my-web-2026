@@ -6,9 +6,9 @@
  * What this captures
  * ------------------
  * The SHIPPED preview of the music-connections reference document: the
- * Storybook story `src/personal/music-connections/MusicConnections.stories.tsx`
+ * Storybook story `src/personal/music-connections/Page.stories.tsx`
  * rendering the data the reference document is proved against
- * (`src/personal/music-connections/MusicConnections.preview.ts`). The
+ * (`src/personal/music-connections/Page.preview.ts`). The
  * capture is not a drawing of the document — it is the document's own
  * preview, so a screenshot in a pull request cannot show something the
  * site does not render.
@@ -81,12 +81,12 @@ import { createReadStream, existsSync, mkdirSync, statSync, writeFileSync } from
 import { createServer } from 'node:http';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MUSIC_CONNECTIONS } from '../src/personal/music-connections/MusicConnections.preview.ts';
+import { MUSIC_CONNECTIONS } from '../../src/personal/music-connections/Page.preview.ts';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** The shipped story module the capture renders. */
-export const STORY_MODULE = 'src/personal/music-connections/MusicConnections.stories.tsx';
+export const STORY_MODULE = 'src/personal/music-connections/Page.stories.tsx';
 
 /**
  * The shipped story the capture renders.

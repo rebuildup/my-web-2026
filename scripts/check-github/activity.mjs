@@ -33,7 +33,7 @@ import { readFileSync, realpathSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const SNAPSHOT = join(REPO_ROOT, 'src/home/feed/github-activity.json');
 
 const PRIVATE_ALLOWED_KEYS = new Set(['id', 'kind', 'name', 'lastActiveAt', 'activity']);

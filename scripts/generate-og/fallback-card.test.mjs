@@ -10,7 +10,7 @@ import {
 } from './fallback-card.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const ROOT = resolve(HERE, '..');
+const ROOT = resolve(HERE, '../../');
 const CONTRACT = JSON.parse(
 	readFileSync(join(ROOT, 'src/editorial/share/contract.json'), 'utf8'),
 );

@@ -105,7 +105,7 @@ credential 混入しうる入力なので、reason code に丸める）。
 ### スクリーンショット
 
 コミット済み検証物
-[`docs/verification/security/r2-media-key-set-audit.webp`](../verification/security/r2-media-key-set-audit.webp)
+[`docs/verification/security/r2-media-key-set-audit.webp`](../../verification/security/r2-media-key-set-audit.webp)
 は `pnpm run r2:media:audit:report` の出力（記録済み listing 4 ケースの実測
 verdict ＋ status-only の CLI 出力）を撮影したものである。object key・
 credential・bucket の一覧は写っていない（生成側が leak guard を通している）。
@@ -162,14 +162,14 @@ escape hatch は存在しない（意図的）。
 
 ## 参照
 
-- [`src/cloudflare/media/visibility.ts`](../../src/cloudflare/media/visibility.ts) —
+- [`src/cloudflare/media/visibility.ts`](../../../src/cloudflare/media/visibility.ts) —
   allowlist と分類規則（本 gate の SoT）。
-- [`docs/security/data/r2-media-visibility.md`](../security/r2-media-visibility.md) —
+- [`docs/security/data/r2-media-visibility.md`](../../security/data/r2-media-visibility.md) —
   コードが強制する範囲 / しない範囲。
-- [`docs/portfolio/decisions.md`](../portfolio/decisions.md) Decision 5 —
+- [`docs/portfolio/decisions.md`](../../portfolio/decisions.md) Decision 5 —
   配信 mechanism の決定と Issue #577 amendment。
-- [`docs/runbook/secrets/infisical.md`](infisical-secrets.md) —
+- [`docs/runbook/secrets/infisical.md`](../secrets/infisical.md) —
   status-only 出力の precedent。
-- [`scripts/check-r2-media/key-set.mjs`](../../scripts/check-r2-media/key-set.mjs) /
-  [`scripts/lib/runtime/key-set.mjs`](../../scripts/lib/runtime/key-set.mjs) —
+- [`scripts/check-r2-media/key-set.mjs`](../../../scripts/check-r2-media/key-set.mjs) /
+  [`scripts/lib/runtime/key-set.mjs`](../../../scripts/lib/runtime/key-set.mjs) —
   gate と純粋 seam。

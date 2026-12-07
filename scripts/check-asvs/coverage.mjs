@@ -74,7 +74,7 @@ import {
 	parseProfileComponents,
 } from '../check-release/gate-coverage.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 export const DEFAULT_MANIFEST_PATH = 'quality/security/asvs-coverage.json';
 export const FIXTURE_DIR = 'quality/fixtures/asvs-coverage';

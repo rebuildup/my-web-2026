@@ -36,7 +36,7 @@ import {
  * rendering an empty page in the committed screenshot.
  */
 
-const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../');
 
 const IMPLEMENTED_EXIT_CODE = {
 	id: 'architecture-boundary',
@@ -75,7 +75,7 @@ function record(overrides = {}) {
 		version: 1,
 		source_sha: SHA,
 		captured_at: '2026-10-19T00:00:00.000Z',
-		env: { runner: 'local' },
+		environment: { runner: 'local' },
 		runs: [{ id: 'architecture-boundary', exit_code: 0, duration_ms: 120, artifacts: [] }],
 		skipped: [],
 		...overrides,
@@ -495,7 +495,7 @@ describe('renderDashboardHtml', () => {
 			{ signal: PLANNED, result: classify(PLANNED) },
 		],
 		summary: { total: 3, pass: 0, fail: 1, notRun: 1, notApplicable: 1 },
-		env: {
+		environment: {
 			sourceSha: SHA,
 			runner: 'local',
 			capturedAt: '2026-10-19T00:00:00.000Z',
@@ -514,7 +514,7 @@ describe('renderDashboardHtml', () => {
 			assert.ok(html.includes(label), `missing status label ${label}`);
 		}
 		for (const key of ['source sha', 'runner (local / CI)', 'CPU', 'browser', 'network']) {
-			assert.ok(html.includes(key), `missing env row ${key}`);
+			assert.ok(html.includes(key), `missing environment row ${key}`);
 		}
 		assert.ok(html.includes(SHA));
 		assert.match(html, /可視化でありゲートではありません/);
@@ -589,10 +589,10 @@ describe('describeEnv', () => {
 			root: REPO_ROOT,
 			sha: 'head00000000',
 			runRecord: {
-				// The record root owns *when*; `env` owns *where*.
+				// The record root owns *when*; `environment` owns *where*.
 				source_sha: 'recorded0000',
 				captured_at: '2026-10-19T08:17:35.518Z',
-				env: { runner: 'ci', node: 'v22.18.0', network: 'not used' },
+				environment: { runner: 'ci', node: 'v22.18.0', network: 'not used' },
 			},
 		});
 		assert.equal(env.sourceSha, 'recorded0000');

@@ -18,7 +18,7 @@ import {
 } from './portfolio-notion.mjs';
 
 const NOW = new Date('2026-10-31T12:00:00.000Z');
-const FIXTURE = join(import.meta.dirname, 'fixtures/notion-portfolio/portfolio.json');
+const FIXTURE = join(import.meta.dirname, '../fixtures/notion-portfolio/portfolio.json');
 const TOKEN = 'ntn_abcdefghijklmnopqrstuvwx';
 
 function silent() {

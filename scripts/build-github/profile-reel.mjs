@@ -45,7 +45,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const MANIFEST_PATH = join(REPO_ROOT, 'src/http/github-profile/snapshot/reel.json');
 const SNAPSHOT_PATH = join(REPO_ROOT, 'src/portfolio/notion/snapshot.json');
 const OUT_PATH = join(REPO_ROOT, 'public/github-profile/reel.webp');

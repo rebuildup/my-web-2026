@@ -144,7 +144,7 @@ fixture proof は
 
 ## スクリーンショット
 
-![リクエスト異常監視の fixture proof（Issue #481）](../verification/security/anomaly-monitor-fixture.webp)
+![リクエスト異常監視の fixture proof（Issue #481）](../../verification/security/anomaly-monitor-fixture.webp)
 
 `docs/verification/security/anomaly-monitor-fixture.webp`
 （1600 px 幅・WebP q80・約 87 KB。Issue が指定した `.png` ではなく

@@ -12,7 +12,7 @@
  *   only opens SQLite files for reading, never modifies the source).
  *
  * Classification:
- *   Reads `docs/migration/portfolio-2025-to-2026-classification.json` for the
+ *   Reads `docs/migration/portfolio-2025/classification.json` for the
  *   agent-generated two-axis bucket assignment per legacy row:
  *
  *     migration_class — technical eligibility:
@@ -42,7 +42,7 @@
  *   `visibility = 'draft'` so the public loader never sees them.
  *
  * Owner overrides:
- *   Reads `docs/migration/portfolio-2025-role-overrides.json`:
+ *   Reads `docs/migration/portfolio-2025/role-overrides.json`:
  *
  *     role_overrides          — per-legacy_id, sets `role` (grounded)
  *     publication_overrides   — per-legacy_id, sets `publication`
@@ -147,7 +147,7 @@ import { fileURLToPath } from 'node:url';
 import { executeSqlFile, queryRows } from '../d1/driver.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const root = resolve(here, '..');
+const root = resolve(here, '../../');
 
 /**
  * Locate the legacy my-web-2025 reference clone. The migration script
@@ -760,7 +760,7 @@ function buildLedger({ classified, plan, retired, errors, visibilityMode, mediaC
 function main() {
 	const classificationPath = join(
 		root,
-		'docs/migration/portfolio-2025-to-2026-classification.json',
+		'docs/migration/portfolio-2025/classification.json',
 	);
 	if (!existsSync(classificationPath)) {
 		console.error(`[migrate] classification file missing: ${classificationPath}`);
@@ -770,7 +770,7 @@ function main() {
 	const data = JSON.parse(readFileSync(classificationPath, 'utf8'));
 	const classified = data.classified ?? [];
 
-	const roleOverridePath = join(root, 'docs/migration/portfolio-2025-role-overrides.json');
+	const roleOverridePath = join(root, 'docs/migration/portfolio-2025/role-overrides.json');
 	if (!existsSync(roleOverridePath)) {
 		console.error(`[migrate] role overrides file missing: ${roleOverridePath}`);
 		process.exit(1);

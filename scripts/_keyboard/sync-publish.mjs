@@ -40,7 +40,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { publishBranch } from '../_projects/sync-push.mjs';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** The automation branch the workflow publishes to. */
 export const KEYBOARD_SYNC_BRANCH = 'keyboard-layout-sync';

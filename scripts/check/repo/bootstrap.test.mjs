@@ -58,7 +58,7 @@ import { fileURLToPath } from 'node:url';
  * itself: that the wiring which makes that possible is still in place.
  */
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 const PLAYWRIGHT_CONFIG = resolve(REPO_ROOT, 'playwright.config.ts');
 const GLOBAL_SETUP = resolve(REPO_ROOT, 'browser/global-setup.ts');
 const BOOTSTRAP = resolve(REPO_ROOT, 'scripts/tasks/bootstrap.mjs');
@@ -192,7 +192,7 @@ describe('E2E local D1 bootstrap wiring (Issue #262)', () => {
 				'for a long time; absorbing the failure is the false-green this task exists\n' +
 				'to prevent.',
 		);
-		assert.match(body, /run: pnpm run browser/, 'the E2E step must still run the suite.');
+		assert.match(body, /run: pnpm run e2e/, 'the E2E step must still run the suite.');
 		// Issue #937 — the E2E gate moved from "every release-branch push"
 		// to the candidate model: the release PR (base `main`), a
 		// `ui-change` labelled ticket PR, a push to `main`, or a manual

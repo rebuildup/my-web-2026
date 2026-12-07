@@ -33,9 +33,9 @@ import { dirname, join, resolve } from 'node:path';
 import { after, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { layerLabel } from '../src/keyboard/format.ts';
-import { parseKanata } from '../src/keyboard/parse/kanata.ts';
-import { parseOnishiJson } from '../src/keyboard/parse/onishi.ts';
+import { layerLabel } from '../../src/keyboard/format.ts';
+import { parseKanata } from '../../src/keyboard/parse/kanata.ts';
+import { parseOnishiJson } from '../../src/keyboard/parse/onishi.ts';
 import {
 	KEYBOARD_SYNC_BRANCH,
 	KeyboardPublishError,
@@ -50,7 +50,7 @@ import {
 	syncKeyboardLayout,
 } from '../sync/keyboard-layout.mjs';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const COMMITTED_SOURCES = join(ROOT, 'src/keyboard/sources');
 const COMMITTED_MANIFEST = JSON.parse(
 	readFileSync(join(COMMITTED_SOURCES, 'manifest.json'), 'utf8'),

@@ -56,7 +56,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const OUT = resolve(root, 'docs/verification/security/cors-preflight-matrix.webp');
 const REPORT_PORT = 4596;
 const API_PORT = 4597;

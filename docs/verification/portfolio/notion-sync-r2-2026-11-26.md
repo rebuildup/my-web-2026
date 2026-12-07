@@ -3,7 +3,7 @@
 - 日付: 2026-11-26（計測は同日 03:19–03:35 JST）
 - 対象: production R2 bucket `my-web-2026` / `portfolio/notion/*` media
 - 関連: PR #1230（`release-0-14-0` に merge 済み、merge commit `045a9782`）
-- 手順の正本: [`docs/runbook/sync/notion-portfolio.md`](../../runbook/notion-portfolio-sync.md)
+- 手順の正本: [`docs/runbook/sync/notion-portfolio.md`](../../runbook/sync/notion-portfolio.md)
 
 ## 0. この記録が名乗ること・名乗らないこと
 

@@ -614,7 +614,7 @@
 			"group": "performance",
 			"label": "dependency advisory audit",
 			"state": "implemented",
-			"contract": "npm advisory endpoint の verdict を quality/dependency-advisory-gate.json と突き合わせる。",
+			"contract": "npm advisory endpoint の verdict を quality/security/advisory-gate.json と突き合わせる。",
 			"command": "pnpm run dep-audit:check -- --report .tmp/dependency-advisory-report.html",
 			"requirements": ["network"],
 			"evidence": {

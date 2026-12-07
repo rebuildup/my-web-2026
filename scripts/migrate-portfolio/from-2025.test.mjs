@@ -26,7 +26,7 @@ import { fileURLToPath } from 'node:url';
  * stable across the migration scripts.
  */
 const HERE = dirname(fileURLToPath(import.meta.url));
-const SCRIPT = resolve(HERE, 'scripts/migrate-portfolio/from-2025.mjs');
+const SCRIPT = resolve(HERE, 'from-2025.mjs');
 
 function extract(name) {
 	const source = readFileSync(SCRIPT, 'utf8');

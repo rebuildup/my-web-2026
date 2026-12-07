@@ -40,7 +40,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
 
-const REPO_ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const REPO_ROOT = resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const base = process.argv[2] ?? 'http://127.0.0.1:3000';
 const outDir = resolve(REPO_ROOT, process.argv[3] ?? 'docs/verification/home');
 

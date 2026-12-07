@@ -83,7 +83,7 @@ import { dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadSelfHostedFontCss } from '../lib/runtime/selfhosted-css.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const OUT_HTML = resolve(REPO_ROOT, '.tmp/pseudo-locale-stress.html');
 const OUT_JSON = resolve(REPO_ROOT, '.tmp/pseudo-locale-stress-probe.json');
 const MAX_BYTES = 300 * 1024;
@@ -477,8 +477,8 @@ async function main() {
 	if (outIndex >= 0 && !outPath)
 		throw new Error('capture-pseudo-locale-stress: --out needs a path');
 
-	const pseudo = await import('../src/i18n/locale/pseudo.ts');
-	const { rawTokens } = await import('../src/editorial/type/tokens.ts');
+	const pseudo = await import('../../src/i18n/locale/pseudo.ts');
+	const { rawTokens } = await import('../../src/editorial/type/tokens.ts');
 
 	/**
 	 * The self-hosted `@font-face` rules the PRODUCT ships, read out of

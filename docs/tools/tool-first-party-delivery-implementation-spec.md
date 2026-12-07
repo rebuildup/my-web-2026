@@ -270,7 +270,7 @@ advisory で、実行時の authority は `embed-policy.ts` と
 | --- | --- |
 | `docs/tools/embed-policy.md` | タイトルと §1–§2 を「first-party は sandbox なし / external は sandbox あり」に再構成。§5a を first-party（`'self'` が成立）と external（opaque のまま）に分割。§2 の token table は external の節へ移す。 |
 | `docs/tools/runbook.md` | L51–L62 の「For same_origin_static entries, the iframe sandbox does not contain allow-scripts allow-same-origin」を「same-origin entries must not declare a sandbox; external entries are checked by the token grammar」に。L75–L78 の説明も追随。 |
-| `docs/security/security-headers.md` | §3 の measurement table は「external / allow-same-origin の測定」として残し、**現在の first-party frame は sandbox なし**と明記。§5 の「`mic-level` は allow-same-origin が必要」を「same-origin として卒業するなら不要。external として卒業する場合だけ必要」に。 |
+| `docs/security/headers.md` | §3 の measurement table は「external / allow-same-origin の測定」として残し、**現在の first-party frame は sandbox なし**と明記。§5 の「`mic-level` は allow-same-origin が必要」を「same-origin として卒業するなら不要。external として卒業する場合だけ必要」に。 |
 | `docs/security.md` | L411 の「opaque `null` origin a sandboxed Tool iframe sends」と L520 の「sandbox ... still blocks the Tool from reading the host DOM」を、first-party では成立しない旨に。CORS が foreign origin を拒否する規則自体は変えない。 |
 | `docs/security/api/cors.md` | L15 / L73 / L281–L286 の「sandboxed Tool iframe の opaque origin」を、first-party frame は real origin を送る、に更新。 |
 | `docs/development.md` L420 | 「loaded in a sandboxed iframe」→「loaded in a Tool iframe」。 |
@@ -280,14 +280,14 @@ advisory で、実行時の authority は `embed-policy.ts` と
 | `src/server.ts` L303 | 「under what sandbox / referrer policy」→「under what referrer / origin / permission policy」。 |
 | `src/tools/embed/privacy.ts` L7 | 「framed (sandbox tokens, referrer policy, ...)」→「framed (referrer policy, frame origin, ...)」。 |
 | `src/tools/embed-consent-notice.stories.tsx` L152 | 「declared sandbox / referrer policy」→「declared referrer policy」。 |
-| `src/personal/usable-product-publication/UsableProductPublication.preview.ts` L332 | 「iframe は `sandbox: allow-scripts` / `referrer_policy: no-referrer`」→「iframe は `referrer_policy: no-referrer`（sandbox なし、ADR-0020）」。 |
+| `src/personal/usable-product-publication/Page.preview.ts` L332 | 「iframe は `sandbox: allow-scripts` / `referrer_policy: no-referrer`」→「iframe は `referrer_policy: no-referrer`（sandbox なし、ADR-0020）」。 |
 | `vite.config.ts` L128–L145 | opaque origin の説明を削除。wildcard CORS は**挙動を変えず**、「ADR-0020 以前の理由で付いており、same-origin の module 読み込みには不要。公開 static asset なので残す。削除は別の header tightening ticket」と書く。 |
 | `scripts/ogp/card.mjs` L169 / `scripts/rewrite/asset-paths.mjs` L30 / `scripts/rewrite/asset-paths.test.mjs` L110 / `scripts/check-bundle/budget.mjs` L450 / `scripts/capture/design/previews.mjs` L18 | 「sandboxed iframe」を「Tool iframe」に。**挙動は変えない**。 |
 | `scripts/reports/audit/embed-policy.mjs` | レポート文言を新 policy に合わせる。first-party は「sandbox: none (first-party)」。 |
 | `docs/adr/ADR-0006-tools-submodule-policy.md` | Re-evaluation triggers に 1 行追加: 「The sandbox half of the trigger was decided by ADR-0020 (Issue #825): first-party Tool frames carry no sandbox.」 |
 
 **書き換えない（歴史的記録）**: `docs/verification/backlog/closure-audit-2026-10-31.md`、
-`docs/verification/tools/completion-inventory.md`、`quality/issue-closure-ledger.json`。
+`docs/verification/tools/completion-inventory.md`、`quality/ledgers/closure-ledger.json`。
 現在の契約として読まれる箇所だけ、必要なら 1 行の注記を足す。
 
 ---

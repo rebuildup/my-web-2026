@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { CJK_MODES, CjkLineBreakShowcase } from '../../routes/design-system/sections/type/CjkLineBreak.tsx';
+import { CJK_MODES, CjkLineBreakShowcase } from './break.tsx';
 
 /**
  * Storybook surface for the Issue #431 CJK fixture.

@@ -48,7 +48,7 @@ import { fileURLToPath } from 'node:url';
 import { ACCOUNT_ID } from '../_cloudflare/identity.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = resolve(HERE, '..');
+const REPO_ROOT = resolve(HERE, '../../');
 const CLOUDFLARE_API = 'https://api.cloudflare.com/client/v4';
 const INFISICAL_JSON_PATH = join(REPO_ROOT, '.infisical.json');
 const _INFISICAL_DOMAIN = 'https://secrets.rebuildup.dev';

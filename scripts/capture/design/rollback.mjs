@@ -79,7 +79,7 @@ import {
 	runRollbackRehearsal,
 } from '../../_rollback/rehearsal.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 
 /** The committed artefact. WebP only. */
 export const REPORT_SCREENSHOT = 'docs/verification/ops/rollback-rehearsal.webp';

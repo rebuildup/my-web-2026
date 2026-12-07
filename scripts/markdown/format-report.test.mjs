@@ -25,7 +25,7 @@ import {
  * Wired into `pnpm run test` (see `scripts/check-suite/wiring.mjs`).
  */
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const FIXTURE_DIR = join(REPO_ROOT, 'src/portfolio/fixtures/markdown');
 
 const SAFE_SOURCE = '# 見出し\n\n本文 `a < b`。\n';

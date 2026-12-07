@@ -5,7 +5,7 @@
  *
  * What it measures
  * ----------------
- * `src/editorial/cjk-line-break.tsx` renders the shipped editorial
+ * `src/editorial/type/break.tsx` renders the shipped editorial
  * recipes (`SectionHeading` `title` + `description`) for `ja` /
  * `zh-Hans` / `zh-Hant` / `ko`, in three opt-in levels: the shipped
  * default, `lang` only, and `lang` + CJK typography. The
@@ -68,7 +68,7 @@ import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from '
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /**
  * Kinsoku character tables.
@@ -355,10 +355,10 @@ function readRepoFile(relative) {
  * so the breakage is a failed unit test rather than an empty report.
  */
 export function auditFixtureSources(sources = {}) {
-	const fixture = sources.fixture ?? readRepoFile('src/editorial/cjk-line-break.tsx');
+	const fixture = sources.fixture ?? readRepoFile('src/editorial/type/break.tsx');
 	const section =
 		sources.section ?? readRepoFile('src/routes/design-system/sections/type/CjkLineBreak.tsx');
-	const page = sources.page ?? readRepoFile('src/routes/design-system/DesignSystemPage.tsx');
+	const page = sources.page ?? readRepoFile('src/routes/design-system/Page.tsx');
 	const problems = [];
 
 	for (const [haystack, needle, message] of [
@@ -840,7 +840,7 @@ function renderReport({ rows, failures, ua, shots }) {
 	return `<!doctype html><html lang="ja"><head><meta charset="utf-8"><style>${REPORT_CSS}</style></head><body>
 <h1>Issue #431 — CJK 禁則処理 / line-break 検証レポート</h1>
 <p class="meta">
-  測定面: <code>${ROUTE}</code> の 08 — CJK line-break セクション（<code>src/editorial/cjk-line-break.tsx</code> × <code>SectionHeading</code> の title / description ＝出荷レシピ）<br>
+  測定面: <code>${ROUTE}</code> の 08 — CJK line-break セクション（<code>src/editorial/type/break.tsx</code> × <code>SectionHeading</code> の title / description ＝出荷レシピ）<br>
   エンジン: ${htmlEscape(ua)} ／ 測定: ${rows.length} 行（mode × viewport × locale × role）<br>
   計算値: <code>word-break: ${htmlEscape(uniq((r) => r.style.wordBreak))}</code> ／
   <code>line-break: ${htmlEscape(uniq((r) => r.style.lineBreak))}</code> ／
@@ -882,7 +882,7 @@ ${
 <strong>Firefox / WebKit</strong> は 0.6.x のブラウザ対象が Chromium のみのため未測定。 ／
 <strong><code>word-break: auto-phrase</code></strong>（Issue #300 の base 宣言）はエンジンの実装状況に依存するため、計算値として記録し、R6 では <code>normal</code> / <code>auto-phrase</code> のいずれかを要求します。 ／
 <strong><code>line-break</code> / <code>text-spacing-trim</code></strong> は R9 / R10 で opt-in 段階の計算値（③ = <code>strict</code> / <code>trim-start</code>、①② = <code>auto</code> / <code>normal</code>）を検証します。 ／
-<strong>Storybook</strong> にも同じ fixture を <code>src/editorial/cjk-line-break.stories.tsx</code> として公開していますが、本リポジトリでは preview bundle が manager 側にしか出力されないため測定は app 側（<code>${ROUTE}</code>）で行っています。 ／
+<strong>Storybook</strong> にも同じ fixture を <code>src/editorial/type/break.stories.tsx</code> として公開していますが、本リポジトリでは preview bundle が manager 側にしか出力されないため測定は app 側（<code>${ROUTE}</code>）で行っています。 ／
 <strong>ロケール別ルーティング・翻訳・言語別フォント</strong>（#338 / #341 / #342-#347）には依存しません。fixture の文言は検証専用で、製品コピーの変更はゼロです。
 </p>
 

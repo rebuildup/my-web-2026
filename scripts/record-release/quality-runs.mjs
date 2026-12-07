@@ -59,7 +59,7 @@ import {
 	loadRoster,
 } from '../release/quality-dashboard.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 const KNOWN_REQUIREMENTS = new Set(['build', 'network', 'browser', 'worker']);
 

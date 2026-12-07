@@ -15,7 +15,7 @@ import type {
  *
  *   - `Shipped` — what the route hands the page today: the owner's roster
  *     composed with this repository's git snapshot. Captured by
- *     `scripts/capture-home/now-projects.mjs`, so the committed
+ *     `scripts/capture-home/current-projects.mjs`, so the committed
  *     screenshots show the real document rather than a design fixture.
  *   - `Grouped` — every project has a weight level, so the list becomes
  *     group headings (`主軸 · 1 件`). The shape the owner asked for once the

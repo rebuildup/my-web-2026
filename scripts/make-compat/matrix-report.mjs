@@ -29,7 +29,7 @@
  *      「未実行（no silent pass）」 in its own band. A suite that
  *      silently stopped covering a route must not look identical to a
  *      suite that covers it and passes.
- *   3. The env block records OS / arch / Node / Playwright /
+ *   3. The environment block records OS / arch / Node / Playwright /
  *      per-engine browser build, because "works on my machine" is not
  *      a compatibility claim.
  *   4. Per-route screenshots captured by the spec
@@ -58,7 +58,7 @@ import { arch, platform, release, type } from 'node:os';
 import { basename, dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const WEBP_WIDTH = 1600;
 const WEBP_QUALITY = 80;
 
@@ -217,7 +217,7 @@ function escapeHtml(value) {
 export function renderMatrixHtml({
 	matrix,
 	roster,
-	env,
+	environment: env,
 	uncovered,
 	screenshotPrefix,
 	screenshotRoot,
@@ -475,7 +475,7 @@ async function main() {
 	const versions = await browserVersions(flags.get('skip-versions') === 'true');
 	// A run without a single usable engine binary says nothing about
 	// cross-engine compatibility. Refuse to overwrite the committed
-	// evidence with an all-`unavailable` env block; install the
+	// evidence with an all-`unavailable` environment block; install the
 	// engines (`pnpm run e2e:compat:install`) and re-run instead.
 	if (Object.values(versions).every((version) => version.startsWith('unavailable ('))) {
 		throw new Error(
@@ -501,7 +501,7 @@ async function main() {
 		renderMatrixHtml({
 			matrix,
 			roster,
-			env,
+			environment: env,
 			uncovered,
 			screenshotPrefix,
 			screenshotRoot: screenshots,

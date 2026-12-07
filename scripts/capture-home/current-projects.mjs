@@ -67,7 +67,7 @@
  * output path and deletes the intermediate PNGs.
  *
  * Usage:
- *   node scripts/capture-home/now-projects.mjs [options]
+ *   node scripts/capture-home/current-projects.mjs [options]
  *
  *   --out-dir=<path>    directory for the committed artefacts
  *                       (default docs/verification/home)
@@ -91,7 +91,7 @@ import {
 	serveDirectory,
 } from '../capture-error/state-gallery.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** The shipped story the capture renders. */
 export const STORY_MODULE = 'src/home/now/CurrentProjects.stories.tsx';
@@ -103,7 +103,7 @@ export const SECTION_TEST_ID = 'home-current-projects';
 /**
  * The localStorage key the section compares against. Kept in step with
  * `CHANGE_SIGNATURE_STORAGE_KEY` in
- * `src/home/now/use-changed-projects.ts`; the vitest suite pins that
+ * `src/home/now/useChangedProjects.ts`; the vitest suite pins that
  * constant, and this script only has to know the same string because it
  * seeds a previous visit.
  */
@@ -647,7 +647,7 @@ async function main() {
 
 	const report = {
 		issue: '#316',
-		generatedBy: 'scripts/capture-home/now-projects.mjs',
+		generatedBy: 'scripts/capture-home/current-projects.mjs',
 		story: { module: STORY_MODULE, export: STORY_EXPORT, testId: SECTION_TEST_ID },
 		sourceSha: execFileSync('git', ['rev-parse', 'HEAD'], {
 			cwd: REPO_ROOT,

@@ -50,7 +50,7 @@ import {
 	discoverRouteModules,
 } from '../../ogp/card.mjs';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 const TMP = join(ROOT, '.tmp');
 const JSON_REPORT = join(TMP, 'seo-head-results.json');
 const HTML_REPORT = join(TMP, 'seo-head-report.html');

@@ -15,7 +15,7 @@
    射影する `/portfolio` 一覧と、トップページの現在地セクション
    （`src/home/`）。訪問者が「進捗」を確かめる面はこの 2 面であり、
    ここに出ているものが公開済み作品の全てである。
-2. **移行期の作業台帳**: `docs/migration/portfolio-2025-to-2026-publication.json`
+2. **移行期の作業台帳**: `docs/migration/portfolio-2025/publication.json`
    （151 行）が「旧サイト 151 件のうち何が公開面に載ったか」の記録正本。
    公開面が 0 件の間はこの台帳が進捗の実体を持つ。
 3. **GitHub Releases は正本ではない**: Releases はプラットフォーム自身の

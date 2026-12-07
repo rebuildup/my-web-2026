@@ -145,7 +145,7 @@ export const FLAT_VS_DEPTH_METHOD = {
 	command: 'node scripts/measure/flat-depth.mjs',
 	report: '.tmp/flat-vs-depth/measurements.json',
 	document: 'docs/visual/flat-vs-depth-review.md',
-	preview: 'src/personal/flat-vs-depth/FlatVsDepth.stories.tsx',
+	preview: 'src/personal/flat-vs-depth/Page.stories.tsx',
 } as const;
 
 /** The two published screens the review compares. */

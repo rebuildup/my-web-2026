@@ -1,4 +1,4 @@
-import contract from './contract.ts';
+import contract from './contract.json';
 
 /**
  * GitHub-profile render contract (Issue #1451).

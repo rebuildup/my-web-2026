@@ -12,20 +12,20 @@ deferred 扱い）はどれも **promote されていない**。つまり現時�
 4. 拒否理由を **caller がログに載せて UI に出せる code** としてどう出すか
    （`src/http/integrations/scope-review.ts`）
 
- companion: [`docs/domain/surface/integrations.md`](../domain/integrations.md) /
- [`docs/security.md`](../security.md) /
- [`docs/runbook/secrets/infisical.md`](../runbook/infisical-secrets.md) /
- [`src/http/integrations/README.md`](../../src/http/integrations/README.md)
+ companion: [`docs/domain/surface/integrations.md`](../../domain/surface/integrations.md) /
+ [`docs/security.md`](../../security.md) /
+ [`docs/runbook/secrets/infisical.md`](../../runbook/secrets/infisical.md) /
+ [`src/http/integrations/README.md`](../../../src/http/integrations/README.md)
 
 ## 1. SoT は ledger、判定は adapter、照合は gate
 
 | 関心事 | 場所 | 種別 |
 | --- | --- | --- |
-| 候補ごとの required / denied scope・保管期限・失効手順 | [`quality/integrations-scope.json`](../../quality/integrations-scope.json) | owner が編集する宣言（SoT） |
-| 候補 roster と現在の status | [`docs/domain/surface/integrations.md`](../domain/integrations.md) の Current state 表 | domain 文書が roster を所有 |
-| 「その grant を使ってよいか」の判定 | [`src/http/integrations/scope-review.ts`](../../src/http/integrations/scope-review.ts) `reviewConnection()` | adapter（純関数） |
-| 宣言と判定の照合 | [`scripts/check-integrations/scope.mjs`](../../scripts/check-integrations/scope.mjs) | gate（`pnpm run integration:scope:check`） |
-| 上記の測定結果 | [`docs/verification/security/integrations-scope-review.webp`](../verification/security/integrations-scope-review.webp) | 検証 report（`pnpm run verify:integrations-scope-screenshot`） |
+| 候補ごとの required / denied scope・保管期限・失効手順 | [`quality/integrations-scope.json`](../../../quality/integrations-scope.json) | owner が編集する宣言（SoT） |
+| 候補 roster と現在の status | [`docs/domain/surface/integrations.md`](../../domain/surface/integrations.md) の Current state 表 | domain 文書が roster を所有 |
+| 「その grant を使ってよいか」の判定 | [`src/http/integrations/scope-review.ts`](../../../src/http/integrations/scope-review.ts) `reviewConnection()` | adapter（純関数） |
+| 宣言と判定の照合 | [`scripts/check-integrations/scope.mjs`](../../../scripts/check-integrations/scope.mjs) | gate（`pnpm run integration:scope:check`） |
+| 上記の測定結果 | [`docs/verification/security/integration-scope-review.webp`](../../verification/security/integration-scope-review.webp) | 検証 report（`pnpm run verify:integrations-scope-screenshot`） |
 
 宣言（ledger）と判定（adapter）は別ファイルなので、**一致は gate が測定する**。
 ledger が `approved` と書いても、gate が adapter を実行して verdict が違えば

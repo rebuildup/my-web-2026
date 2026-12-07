@@ -20,7 +20,7 @@ import { checkRouteQualityCoverage, deriveRoutesFromFiles, evaluateCoverage, isD
  * regression in the scanner cannot turn it into a silent no-op.
  */
 
-const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../');
 const GATE_SCRIPT = join(REPO_ROOT, 'scripts/check-route/quality-coverage.mjs');
 
 const FAMILIES = [
@@ -527,7 +527,7 @@ describe('route discovery from a staged repository', () => {
 			'src/routes/portfolio.$slug.tsx':
 				"export const Route = createFileRoute('/tools/$slug')({});\n",
 			'src/routes/__root.tsx': 'export const Route = createRootRoute({});\n',
-			'src/routes/design-system/DesignSystemPage.tsx': 'export function Page() {}\n',
+			'src/routes/design-system/Page.tsx': 'export function Page() {}\n',
 		});
 		try {
 			assert.deepEqual(deriveRoutesFromFiles({ root }), [

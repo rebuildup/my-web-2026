@@ -23,7 +23,7 @@ import {
 } from './contrast.mjs';
 import { APPEARANCES, collectEvidence } from '../../check/a11y/contrast.mjs';
 
-const REPO_ROOT = new URL('..', import.meta.url).pathname;
+const REPO_ROOT = new URL('../../../', import.meta.url).pathname;
 
 test('the capture refuses a non-WebP artefact path', () => {
 	assert.throws(() => assertWebpOutputPath('docs/verification/a11y/contrast.png'), /WebP/);
@@ -60,9 +60,9 @@ test('both appearances are rendered, each with its own swatch ids', async () => 
 
 test('the harness shows both appearances with the measured ratio', async () => {
 	const evidence = await collectEvidence();
-	const { rawTokens, semanticTokens } = await import('../src/editorial/type/tokens.ts').then(
+	const { rawTokens, semanticTokens } = await import('../../../src/editorial/type/tokens.ts').then(
 		async (raw) => {
-			const semantic = await import('../src/editorial/type/semantic-tokens.ts');
+			const semantic = await import('../../../src/editorial/type/semantic-tokens.ts');
 			return { rawTokens: raw.rawTokens, semanticTokens: semantic.semanticTokens };
 		},
 	);

@@ -33,7 +33,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const TEST_FILE = 'test/contract/auth/key-scope.test.ts';
 const START = '<!-- api-key-scope-matrix:start -->';
 const END = '<!-- api-key-scope-matrix:end -->';

@@ -25,7 +25,7 @@ import {
  * stays status-only.
  */
 
-const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 describe('classifyThumbnailSrc', () => {
 	const mediaIds = new Set(['media_1']);

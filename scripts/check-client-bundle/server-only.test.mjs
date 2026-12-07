@@ -126,7 +126,7 @@ test('fails and names the module when a server-only source path is in the bundle
 	const report = JSON.parse(result.stdout);
 	assert.equal(report.offenders.length, 1);
 	assert.equal(report.offenders[0].module, 'src:cloudflare/identity/better-auth.ts');
-	assert.match(report.offenders[0].rule, /source path src\/cloudflare\/auth\//);
+	assert.match(report.offenders[0].rule, /source path src\/cloudflare\/identity\//);
 });
 
 test('fails for a lazy chunk too — a server-only chunk is still shipped to every edge', async (t) => {

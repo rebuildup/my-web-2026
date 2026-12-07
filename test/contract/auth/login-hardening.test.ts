@@ -39,7 +39,7 @@ import { auth } from '../../../src/cloudflare/identity/better-auth.ts';
  * attempts — which is exactly what "per client IP" means.
  *
  * Schema/data handling mirrors `src/http/auth/router.test.ts`: the
- * canonical schema is applied once by `test/setup/better-auth-schema.ts`
+ * canonical schema is applied once by `test/setup/betterAuthSchema.ts`
  * and Better Auth caches its schema verdict at module load, so rows are
  * truncated between tests instead of re-running migrations.
  *
@@ -195,7 +195,7 @@ describe('login enumeration + brute-force throttle (Issue #443)', () => {
 		// does not depend on the route or the account), the framing
 		// policy `content-security-policy` carrying `frame-ancestors`
 		// (`src/server.ts`, Issue #448), the observation policy
-		// `content-security-policy-report-only` (`src/http/content-security-policy.ts`,
+		// `content-security-policy-report-only` (`src/http/policy/contentSecurity.ts`,
 		// Issue #447) and, on an HTTPS request,
 		// `strict-transport-security` (`src/server.ts`, Issue #446; the
 		// suite fetches `https://…`) — no `set-cookie`, no

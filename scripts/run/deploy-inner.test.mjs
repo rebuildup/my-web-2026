@@ -26,7 +26,7 @@ import { describe, it } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const SCRIPT = resolve(HERE, 'scripts/run/deploy-inner.mjs');
+const SCRIPT = resolve(HERE, 'deploy-inner.mjs');
 
 const SECRET_BETTER_AUTH_SECRETS = '2:newsecretvalue,1:oldsecretvalue';
 const SECRET_BETTER_AUTH_SECRET_LEGACY = 'legacy-single-secret-value';
@@ -58,12 +58,13 @@ function runInIsolatedRepo(args, { env = {} } = {}) {
 	const repo = mkdtempSync(join(tmpdir(), 'run-deploy-inner-test-'));
 	const scriptsDir = join(repo, 'scripts');
 	mkdirSync(scriptsDir, { recursive: true });
-	writeFileSync(join(scriptsDir, 'scripts/run/deploy-inner.mjs'), readFileSync(SCRIPT, 'utf8'));
+	for (const sub of ['run', '_cf', 'd1', '_cloudflare']) mkdirSync(join(scriptsDir, sub), { recursive: true });
+	writeFileSync(join(scriptsDir, 'run/deploy-inner.mjs'), readFileSync(SCRIPT, 'utf8'));
 	// Issue #247: the inner deploy imports the shared Build Output
 	// verifier, so the isolated repo needs it too.
 	writeFileSync(
-		join(scriptsDir, 'scripts/_cf/build-output.mjs'),
-		readFileSync(resolve(HERE, 'scripts/_cf/build-output.mjs'), 'utf8'),
+		join(scriptsDir, '_cf/build-output.mjs'),
+		readFileSync(resolve(HERE, '../_cf/build-output.mjs'), 'utf8'),
 	);
 	// Issue #247: the inner deploy imports the D1 driver, so the
 	// isolated repo needs it (and its identity module) too.
@@ -71,8 +72,8 @@ function runInIsolatedRepo(args, { env = {} } = {}) {
 	// so the isolated repo needs it too. A missing dependency here
 	// surfaces as ERR_MODULE_NOT_FOUND rather than a contract failure,
 	// which is how a new shared module can be forgotten in this harness.
-	for (const dep of ['scripts/d1/driver.mjs', 'scripts/_cloudflare/identity.mjs', 'scripts/_cloudflare/contract.mjs']) {
-		writeFileSync(join(scriptsDir, dep), readFileSync(resolve(HERE, dep), 'utf8'));
+	for (const dep of ['d1/driver.mjs', '_cloudflare/identity.mjs', '_cloudflare/contract.mjs']) {
+		writeFileSync(join(scriptsDir, dep), readFileSync(resolve(HERE, '../../scripts/', dep), 'utf8'));
 	}
 	// Provide a fake wrangler script (used by --execute but not by --dry-run).
 	const fakeWrangler = join(scriptsDir, 'fake-wrangler.mjs');
@@ -91,7 +92,7 @@ function runInIsolatedRepo(args, { env = {} } = {}) {
 	try {
 		const result = execFileSync(
 			process.execPath,
-			[join(scriptsDir, 'scripts/run/deploy-inner.mjs'), ...args],
+			[join(scriptsDir, 'run/deploy-inner.mjs'), ...args],
 			{
 				cwd: repo,
 				encoding: 'utf8',
@@ -292,7 +293,7 @@ describe('scripts/run/deploy-inner.mjs', () => {
 		it('prints usage and exits 0', () => {
 			const result = runInIsolatedRepo(['--help']);
 			assert.equal(result.exitCode, 0);
-			assert.match(result.stdout, /run-deploy-inner\.mjs/);
+			assert.match(result.stdout, /scripts\/run\/deploy-inner\.mjs/);
 		});
 	});
 });

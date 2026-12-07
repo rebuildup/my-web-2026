@@ -41,7 +41,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { discoverScriptTests, testFileArgv } from '../lib/files/tests.mjs';
 
-const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /**
  * Run the discovered files in order, stopping at the first failure.

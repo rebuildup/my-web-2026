@@ -32,7 +32,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 const TEST_FILE = 'test/contract/edge/input-validation.test.ts';
 const START = '<!-- input-validation-matrix:start -->';
 const END = '<!-- input-validation-matrix:end -->';

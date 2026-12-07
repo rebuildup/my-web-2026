@@ -51,9 +51,9 @@ import {
 	readLedger,
 } from '../lib/runtime/mfa-audit.mjs';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const CLI = resolve(ROOT, 'scripts/check-operator/mfa.mjs');
-const LEDGER = resolve(ROOT, 'quality', 'operator-mfa-ledger.json');
+const LEDGER = resolve(ROOT, 'quality', 'ledgers', 'mfa-ledger.json');
 const FIXTURE_DIR = resolve(ROOT, 'quality', 'fixtures', 'operator-mfa');
 
 const FIXTURE_NAMES = [

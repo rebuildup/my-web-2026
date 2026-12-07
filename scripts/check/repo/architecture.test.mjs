@@ -227,7 +227,7 @@ test('a legacy classifier root is reported', async (t) => {
 });
 
 test('the real repository tree has no obligation-boundary violation', () => {
-	const repoRoot = resolve(import.meta.dirname, '..');
+	const repoRoot = resolve(import.meta.dirname, '../../..');
 	const errors = checkArchitecture(repoRoot);
 
 	assert.deepEqual(errors, []);
@@ -244,7 +244,7 @@ test('an allowlisted owner that imports a peer owner fails', async (t) => {
 			'\n',
 		),
 	);
-	await writeFixtureFile(root, 'src/projects/state.ts', 'export const snapshot = 1;\n');
+	await writeFixtureFile(root, 'src/projects/snapshot.ts', 'export const snapshot = 1;\n');
 
 	const errors = checkArchitecture(root);
 
@@ -267,7 +267,7 @@ test('an allowlisted owner that dynamic-imports a peer owner fails', async (t) =
 			'}',
 		].join('\n'),
 	);
-	await writeFixtureFile(root, 'src/projects/state.ts', 'export const snapshot = 1;\n');
+	await writeFixtureFile(root, 'src/projects/snapshot.ts', 'export const snapshot = 1;\n');
 
 	const errors = checkArchitecture(root);
 

@@ -38,7 +38,7 @@ import {
  * is exercised by `pnpm run publication:check` itself.
  *
  * Fixture origins use example.test hosts and non-`0.x.y` version
- * shapes so scripts/check/release/release-version.mjs never flags this file.
+ * shapes so scripts/check/release/version.mjs never flags this file.
  */
 
 const ORIGIN = 'https://rebuildup.test';

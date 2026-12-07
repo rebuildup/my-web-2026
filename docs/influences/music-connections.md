@@ -6,7 +6,7 @@
 > 典拠: Issue #525 が引用する Miro の見出し語「好きなもの > 音楽 > DTM/好きなアーティスト/ボカロ/ネット音楽」
 > Miro board: https://miro.com/app/board/uXjVEZdqDp4=/
 > 機械検証: scripts/parity/site/music-connections.test.mjs
-> プレビュー: src/personal/music-connections/MusicConnections.stories.tsx
+> プレビュー: src/personal/music-connections/Page.stories.tsx
 
 「好きなもの」の board にある音楽のクラスタを、**好きな人物の一覧（Issue #363）** とは別に、楽曲・制作文化・映像表現・ソフトウェア制作との接続点として整理するための参照文書である。
 
@@ -209,8 +209,8 @@ Issue #525 はこの音楽クラスタを、楽曲・制作文化・映像表現
 ### 成果物
 
 - 参照文書（正本）：docs/influences/music-connections.md
-- preview データ：src/personal/music-connections/MusicConnections.preview.ts
-- preview story：src/personal/music-connections/MusicConnections.stories.tsx（Storybook の Preview / Music connections）
+- preview データ：src/personal/music-connections/Page.preview.ts
+- preview story：src/personal/music-connections/Page.stories.tsx（Storybook の Preview / Music connections）
 - 一致検証：scripts/parity/site/music-connections.test.mjs（pnpm run test が scripts/*.test.mjs を discovery する）
 - 検証画像：docs/verification/influences/music-connections-preview.webp（node scripts/capture-music/connections.mjs で再生成）
 

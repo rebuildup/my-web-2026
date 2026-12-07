@@ -445,7 +445,7 @@ What it proves, per Tool:
 | ------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------- |
 | `license`           | the SPDX identifier in the pinned checkout's license file (`LICENSE*`, `LICENCE*`, `COPYING*`) and `package.json#license` | `LICENSE_EVIDENCE_MISSING` / `LICENSE_UNDECLARED` / `LICENSE_UNRECOGNISED` / `LICENSE_MISMATCH` / `LICENSE_FIELD_MISMATCH` |
 | dependency set      | the sha256 of the lockfile the declared package manager consumes, plus the `package.json#dependencies` names | `LOCKFILE_MISSING` / `DEPENDENCY_DRIFT`                        |
-| the review itself  | the commit `quality/tool-artifact-inventory.json` was written for        | `REVIEW_RECORD_MISSING` / `REVIEWED_PIN_MISMATCH` / `LICENSE_EVIDENCE_CHANGED` |
+| the review itself  | the commit `quality/artifact-inventory.json` was written for        | `REVIEW_RECORD_MISSING` / `REVIEWED_PIN_MISMATCH` / `LICENSE_EVIDENCE_CHANGED` |
 | outbound references | the host set observed in the collected artefact                          | `OUTBOUND_UNDECLARED` / `OUTBOUND_RECORD_STALE`                |
 
 Severity is the contract, and it is the reason the gate exists:
@@ -493,7 +493,7 @@ reviewed **in the same PR as the bump**:
 ```bash
 git submodule update --init --recursive
 pnpm run tools:artifact:update
-git diff quality/tool-artifact-inventory.json   # this diff IS the review
+git diff quality/artifact-inventory.json   # this diff IS the review
 ```
 
 Regenerate once more after a build (`pnpm run build`) so `outbound.hosts`
@@ -606,7 +606,7 @@ change is required, that is a separate ADR-0006 revision ticket.
   the build refusal and the fixture all evaluate.
 - `scripts/reports/tooling/artifact-fixture.mjs` — synthetic host repository
   behind the §7.2 abnormal observation and the report image.
-- `quality/tool-artifact-inventory.json` — the reviewed record (§7.1).
+- `quality/artifact-inventory.json` — the reviewed record (§7.1).
 - `docs/verification/security/tool-artifact-inventory.webp` —
   rendered inventory report (failure modes), §7.2.
 - `scripts/reports/tooling/provenance-fixture.mjs` — synthetic host repository

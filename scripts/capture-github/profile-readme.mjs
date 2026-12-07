@@ -59,7 +59,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const OUT = resolve(
 	process.argv[2] ?? join(REPO_ROOT, 'docs', 'verification', 'github-profile', 'v25-readme-whole'),
 );

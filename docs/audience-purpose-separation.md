@@ -6,7 +6,7 @@
 > 典拠: Issue #516 本文が引用する Miro の階層（哲学 > 見せたいものを作る > 就活 / 差別化 / 需要 / ネット集客 / 自慢）のみ。Miro の board は https://miro.com/app/board/uXjVEZdqDp4=/ 。付箋本文は閲覧できない。
 > 未確認: 付箋内の詳細・時系列・数値・評価・軸の優先順位は「未確認（owner 確認待ち）」と書き、創作しない。
 > プレビュー: `src/personal/audience-purpose/`（Storybook の `personal/audience-purpose / Preview`）。本文とプレビューの一致は `scripts/parity/site/purpose.test.mjs` が検証する。
-> 検証画像: [`docs/verification/vision/audience-purpose-matrix.webp`](../verification/vision/audience-purpose-matrix.webp)
+> 検証画像: [`docs/verification/vision/audience-purpose-matrix.webp`](verification/vision/audience-purpose-matrix.webp)
 
 Miro の board は「哲学 > 見せたいものを作る > 就活 / 差別化 / 需要 / ネット集客 / 自慢」という階層を持つ。5 つの語を 1 つの「自己 PR」に短絡させないことが、この文書の目的である。
 

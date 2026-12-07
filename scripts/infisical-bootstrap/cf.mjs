@@ -86,7 +86,7 @@ import { fileURLToPath } from 'node:url';
 import { ACCOUNT_ID, WORKER_NAME } from '../_cloudflare/identity.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = resolve(HERE, '..');
+const REPO_ROOT = resolve(HERE, '../../');
 const INFISICAL_JSON_PATH = resolve(REPO_ROOT, '.infisical.json');
 
 const INFISICAL_API_URL_DEFAULT = 'https://secrets.rebuildup.dev';
@@ -284,7 +284,7 @@ async function httpsRequestJson(method, urlString, { token, body } = {}) {
  * imported. It remains for the `.infisical.json`-adjacent JSONC parsing
  * this module still performs.
  */
-function _parseJsonc(source) {
+export function parseJsonc(source) {
 	// Remove block comments (non-greedy, multi-line).
 	const noBlockComments = source.replace(/\/\*[\s\S]*?\*\//g, '');
 	// Remove line comments (// to end of line), but NOT inside string

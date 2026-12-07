@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { evaluateToolEmbedPolicy, toEmbedSubject } from '../src/tools/embed/policy.ts';
+import { evaluateToolEmbedPolicy, toEmbedSubject } from '../../src/tools/embed/policy.ts';
 
 /**
  * Pure-helper extraction tests for the Tool Registry manifest

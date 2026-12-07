@@ -192,7 +192,7 @@ const productionDataMode = isRemoteBindingsEnabled(process.env);
 
 if (productionDataMode) {
 	// The operator asked for production data. Say so on the console
-	// too — the on-screen indicator (`src/home/data-source-badge.tsx`)
+	// too — the on-screen indicator (`src/home/dataSourceBadge.tsx`)
 	// is the authoritative one, but the dev server's own output is
 	// where a developer looks first.
 	console.log(

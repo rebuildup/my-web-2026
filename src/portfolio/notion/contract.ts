@@ -26,7 +26,7 @@ import { FacetSchema, PORTFOLIO_FACETS, SlugSchema } from '../data/schema.ts';
  *      that does (ADR-0018 §2.6).
  *
  * Rights are baked into the snapshot rather than read at request time:
- * `quality/asset-license-inventory.json` is a repository artefact, not a
+ * `quality/licensing/license-inventory.json` is a repository artefact, not a
  * Worker binding, so the sync script consults it offline and records the
  * verdict per asset. The reader accepts exactly `recorded` and refuses
  * everything else (AGENTS.md §3 legal, fail-closed). Issue #811 revisits
@@ -156,7 +156,7 @@ export type NotionSnapshot = z.infer<typeof NotionSnapshotSchema>;
 
 /**
  * What the reader hands back. A snapshot that does not validate is
- * `null` — the same shape `src/projects/state.ts` uses, and for the
+ * `null` — the same shape `src/home/feed/live/state.ts` uses, and for the
  * same reason: a caller that gets an empty list cannot tell "no CMS
  * records" from "the CMS file is broken", and the two must not render
  * the same way.

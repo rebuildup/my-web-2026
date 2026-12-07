@@ -19,7 +19,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { extractPortfolioPublishedSlugs } from '../publication/surface.mjs';
 
-const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
+const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '../../');
 const SNAPSHOT_PATH = 'src/portfolio/notion/snapshot.json';
 const SURFACE_PATH = 'docs/verification/content/publication-surface.snapshot.json';
 

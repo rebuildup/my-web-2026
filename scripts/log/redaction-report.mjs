@@ -46,7 +46,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const DEFAULT_OUT = resolve(ROOT, '.tmp', 'log-redaction-report.html');
 
 /** Project version is DERIVED, never hardcoded (AGENTS.md §1). */

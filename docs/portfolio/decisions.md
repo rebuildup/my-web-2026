@@ -196,7 +196,7 @@ operator runtime action.
 > `MEDIA_PUBLIC_BASE_URL` points at `https://rebuildup.dev/media`.
 > The custom domain remains attached only as the break-glass rollback
 > and its retirement is an operator step — see
-> [`docs/security/data/r2-media-visibility.md`](../security/r2-media-visibility.md)
+> [`docs/security/data/r2-media-visibility.md`](../security/data/r2-media-visibility.md)
 > and [`docs/verification/security/r2-public-delivery-gate.md`](../verification/security/r2-public-delivery-gate.md).
 > The comparison below is kept as the record of why Decision 5 was
 > accepted at the time.
@@ -302,7 +302,7 @@ unchanged — public delivery via a custom domain is still the right
 mechanism for published portfolio media — but the namespace contract,
 the code paths it is enforced on, and the bucket-level obligation that
 follows from it are now written down in
-[`docs/security/data/r2-media-visibility.md`](../security/r2-media-visibility.md).
+[`docs/security/data/r2-media-visibility.md`](../security/data/r2-media-visibility.md).
 
 **Amendment (Issue #577) — owner chose (a): an enforced read-only
 key-set audit.**
@@ -354,9 +354,9 @@ attached at all; and buckets of 1000 keys or more, which the driver
 cannot page (a full page is reported as `listing_incomplete` rather than
 read as a whole bucket). The full scope table, the procedure and the
 failure playbook are in
-[`docs/security/data/r2-media-visibility.md`](../security/r2-media-visibility.md)
+[`docs/security/data/r2-media-visibility.md`](../security/data/r2-media-visibility.md)
 and
-[`docs/runbook/data/r2-media-key-set-audit.md`](../runbook/r2-media-key-set-audit.md).
+[`docs/runbook/data/r2-media-key-set-audit.md`](../runbook/data/r2-media-key-set-audit.md).
 
 **Effect on Issue #459.** Its acceptance item 1 — an executable
 enforcement of the public delivery surface, not a documentation

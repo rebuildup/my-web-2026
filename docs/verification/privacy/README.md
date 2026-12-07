@@ -250,4 +250,4 @@ Issue #494 — 移行（Miro / 旧サイト / Notion）した文章と画像に�
 
 - **詳細**
 
-  [`docs/security/data/privacy.md`](../../security/personal-data-redaction.md)
+  [`docs/security/data/privacy.md`](../../security/data/privacy.md)

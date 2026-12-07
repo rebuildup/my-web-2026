@@ -4,7 +4,7 @@
  * What this module owns
  * ---------------------
  * The legacy Portfolio corpus records its videos as **links**, not as
- * files: `docs/migration/portfolio-2025-inventory.json` finds 0 mp4 /
+ * files: `docs/migration/portfolio-2025/inventory.json` finds 0 mp4 /
  * webm rows among the 297 migrated media rows, and 44 `content_assets`
  * rows of type `video/youtube`. `scripts/seed/path-a.mjs`
  * therefore stores each YouTube URL as a `portfolio_link` row whose

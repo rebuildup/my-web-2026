@@ -50,7 +50,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { runCheck } from '../../check-browser/baseline.mjs';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 const TMP = join(ROOT, '.tmp');
 const HTML_REPORT = join(TMP, 'browser-baseline-report.html');
 const WEBP_TARGET = join(ROOT, 'docs/verification/standards/browser-baseline.webp');

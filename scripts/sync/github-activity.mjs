@@ -73,7 +73,7 @@ import { fileURLToPath } from 'node:url';
 import { acquireSyncLock, pushWithRetry } from '../_sync/ops.mjs';
 import { checkActivitySnapshot } from '../check-github/activity.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const OUT = join(REPO_ROOT, 'src/home/feed/github-activity.json');
 const OWNER = 'rebuildup';
 const WINDOW_DAYS = 30;

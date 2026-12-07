@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { PortfolioProject } from '../../../portfolio/data/schema.ts';
 import { WORK_ASSET_DIR, githubProfileWorks } from './catalog.ts';
-import manifest from '../../../../scripts/build-github/profile-works.mjs';
+import manifest from './manifest.json';
 
 /**
  * Works manifest contract (Issue #1196, ADR-0025): every curated slug

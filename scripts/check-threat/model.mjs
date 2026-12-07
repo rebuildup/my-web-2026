@@ -120,7 +120,7 @@ import { AUDIT_ONLY_SECRETS, REQUIRED_RUNTIME_SECRETS } from '../_cloudflare/con
 import { parseGateProfile, resolveGatePlan } from '../_quality/gate-plan.mjs';
 import { looksLikeCredentialValue } from '../_secret/scan.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 export const DEFAULT_MANIFEST_PATH = 'quality/security/threat-model.json';
 export const PROFILE_PATH = 'quality/profile.yaml';

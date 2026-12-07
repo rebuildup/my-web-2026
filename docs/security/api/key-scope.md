@@ -5,10 +5,10 @@
 **2つの異なる層**が別々に判定しており、返り値も層ごとに異なる。この
 ドキュメントはその境界と、拒否応答が秘密鍵や内部情報を漏らさないことを固定する。
 
- companion: [`docs/security.md`](security.md)（security policy 全体） /
- [`docs/adr/ADR-0009-better-auth-foundation.md`](../adr/ADR-0009-better-auth-foundation.md)§5・§6 /
- [`docs/adr/ADR-0010-abuse-protection-rate-limit.md`](../adr/ADR-0010-abuse-protection-rate-limit.md) /
- [`docs/runbook/secrets/api-key-rotation.md`](../runbook/consumer-api-key-rotation.md)
+ companion: [`docs/security.md`](../../security.md)（security policy 全体） /
+ [`docs/adr/ADR-0009-better-auth-foundation.md`](../../adr/ADR-0009-better-auth-foundation.md)§5・§6 /
+ [`docs/adr/ADR-0010-abuse-protection-rate-limit.md`](../../adr/ADR-0010-abuse-protection-rate-limit.md) /
+ [`docs/runbook/secrets/api-key-rotation.md`](../../runbook/secrets/api-key-rotation.md)
 
 ## 1. 権限スコープは resource / action の2段
 
@@ -91,7 +91,7 @@ fixture は local workerd の Miniflare D1 に作られる。**本番には一�
 運用手順ではない。
 
 実測表（26 行）は
-[`docs/verification/security/api-key-scope-matrix.webp`](../verification/security/api-key-scope-matrix.webp)。
+[`docs/verification/security/api-key-scope-matrix.webp`](../../verification/security/api-key-scope-matrix.webp)。
 表の status / error code はレスポンスから読み戻した値で、契約から
 写したものではない。
 
@@ -132,7 +132,7 @@ pnpm exec vitest run src/http/api-keys/middleware.test.ts
   Miniflare D1 のみ。`wrangler d1 … --remote` も deploy も実行しない。
 - 本番に対する確認は destructive に行わない。本番で Key の状態を確かめる
   必要がある場合は、行を読み取る read-only 検査 +
-  [`docs/runbook/secrets/api-key-rotation.md`](../runbook/consumer-api-key-rotation.md)
+  [`docs/runbook/secrets/api-key-rotation.md`](../../runbook/secrets/api-key-rotation.md)
   の手順を使い、失効させる操作は手動承認を要する運用として扱う。
 - 権限の観測範囲は ADR-0009 §5 の 2 resource のみ。存在しない resource や
   未実装の action を「許されている」と書かない。

@@ -24,7 +24,7 @@ import {
 	reportHtml,
 } from '../../capture-a11y-axe/routes.mjs';
 
-const REPO_ROOT = new URL('..', import.meta.url).pathname;
+const REPO_ROOT = new URL('../../../', import.meta.url).pathname;
 
 /** One route summary, as the gate attaches it. */
 function summary(overrides = {}) {

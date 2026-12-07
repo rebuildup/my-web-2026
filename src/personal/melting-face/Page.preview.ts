@@ -101,7 +101,7 @@ export const MELTING_FACE_DOCUMENT: MeltingFaceDocument = {
 		'典拠: Issue #522 本文・Miro 根拠（個人 > samuido > 361℃ > 時間を溶かしています / melting face）',
 	verification:
 		'機械検証: scripts/parity/personal/melting-face.test.mjs・scripts/capture/design/face.mjs',
-	preview: 'プレビュー: src/personal/melting-face/MeltingFace.stories.tsx',
+	preview: 'プレビュー: src/personal/melting-face/Page.stories.tsx',
 } as const;
 
 /** The motif section heading and its lead sentence. */
@@ -245,9 +245,9 @@ export const MELTING_FACE_SECTIONS: readonly MeltingFaceSection[] = [
 		heading: '実装と機械検証',
 		bullets: [
 			'参照文書（正本）: docs/brand/melting-face.md',
-			'preview データ: src/personal/melting-face/MeltingFace.preview.ts',
-			'preview component: src/personal/melting-face/MeltingFace.tsx',
-			'preview story: src/personal/melting-face/MeltingFace.stories.tsx（Storybook の Preview / Melting face）',
+			'preview データ: src/personal/melting-face/Page.preview.ts',
+			'preview component: src/personal/melting-face/Page.tsx',
+			'preview story: src/personal/melting-face/Page.stories.tsx（Storybook の Preview / Melting face）',
 			'一致検証: scripts/parity/personal/melting-face.test.mjs（pnpm run test が scripts/*.test.mjs を discovery する）',
 			'撮影: scripts/capture/design/face.mjs（node scripts/capture/design/face.mjs）',
 			'検証画像: docs/verification/brand/melting-face-preview.png・docs/verification/brand/melting-face-fallback.png',

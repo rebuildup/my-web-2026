@@ -22,7 +22,7 @@
  *   2. `media` — count, byte total and mime breakdown, measured from the
  *      BLOB column length (the blob itself is never selected).
  *   3. rights state — every legacy asset is `unrecorded` until
- *      `quality/asset-license-inventory.json` records it. The inventory is
+ *      `quality/licensing/license-inventory.json` records it. The inventory is
  *      read here; the verdict vocabulary stays owned by `src/legal/**`.
  *   4. the Notion column — a STATE per item (`recorded` / `null`), never a
  *      page id. `new_url` stays `null` by construction: the destination is
@@ -58,19 +58,19 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FACET_KIND_LABEL } from '../src/portfolio/data/kind-labels.ts';
+import { FACET_KIND_LABEL } from '../../src/portfolio/data/kind-labels.ts';
 
 const EXIT = { OK: 0, DRIFT: 1, INPUT: 2, UNREADABLE: 3 };
 
 const INVENTORY_SCHEMA = 'portfolio-2025-inventory.v1';
 const DEFAULT_SOURCE = '.reference/my-web-2025';
-const DEFAULT_CLASSIFICATION = 'docs/migration/portfolio-2025-to-2026-classification.json';
-const DEFAULT_OUT = 'docs/migration/portfolio-2025-inventory.json';
-const DEFAULT_NOTION_PAGES = 'docs/migration/portfolio-notion-pages.json';
-const DEFAULT_ROLE_OVERRIDES = 'docs/migration/portfolio-2025-role-overrides.json';
+const DEFAULT_CLASSIFICATION = 'docs/migration/portfolio-2025/classification.json';
+const DEFAULT_OUT = 'docs/migration/portfolio-2025/inventory.json';
+const DEFAULT_NOTION_PAGES = 'docs/migration/portfolio-2025/notion-pages.json';
+const DEFAULT_ROLE_OVERRIDES = 'docs/migration/portfolio-2025/role-overrides.json';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const root = resolve(here, '..');
+const root = resolve(here, '../../');
 
 /**
  * Parse `--flag=value` / `--flag value` / bare `--flag` without a
@@ -209,7 +209,7 @@ export function readNotionPages(path) {
  * "Development", not "Developer": a facet says what the project is, and
  * turning that into "this person was the developer" is a claim the source
  * does not make. The display label for the same field is checked separately
- * — see `docs/migration/portfolio-2025-migration-run-2026-11-01.md`.
+ * — see `docs/migration/portfolio-2025-cutover-2026-11-01.md`.
  *
  * The table itself lives in `src/portfolio/data/kind-labels.ts` — the ONE
  * place a facet becomes this text (Issue #1008 moved it there so the
@@ -590,7 +590,7 @@ export function buildInventory({
 			media_mime: mediaMime,
 		},
 		rights: {
-			// Every legacy media byte starts here: `quality/asset-license-inventory.json`
+			// Every legacy media byte starts here: `quality/licensing/license-inventory.json`
 			// records no legacy asset. That is a statement about the RECORD, not
 			// a publication verdict — the owner holds publication authority
 			// (ADR-0019 §2.1). The count stays in the ledger because a reader
@@ -726,7 +726,7 @@ async function main() {
 
 	const { DatabaseSync } = await import('node:sqlite');
 	const classification = readJson(classificationPath);
-	const inventoryRecordPath = join(root, 'quality/asset-license-inventory.json');
+	const inventoryRecordPath = join(root, 'quality/licensing/license-inventory.json');
 	const inventory = existsSync(inventoryRecordPath) ? readJson(inventoryRecordPath) : null;
 
 	const notionPages = readNotionPages(notionPagesPath);

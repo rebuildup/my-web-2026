@@ -172,7 +172,7 @@ resolves the manifest declaration through `toolRouteSecurityPolicy()`
 response, while `public/_headers` carries the same grant for
 `/tools/<slug>/app/**`. The values and their origin scoping are
 specified in
-[`docs/security/security-headers.md`](../security/security-headers.md).
+[`docs/security/headers.md`](../security/headers.md).
 
 A first-party Tool can still declare a meaningful `iframe.allow` (for
 example `fullscreen` on `pi-game` or `microphone` on `mic-level`); it
@@ -334,7 +334,7 @@ correct outcome. The first-party channel is unaffected.
 | -------------------------------------- | -------------------------- | ------------------------------------------------ |
 | `scripts/check-tools/manifest.mjs`     | `pnpm run tools:check` (inside `validate:fast`) | exit 1, commit blocked                            |
 | `src/routes/tools.$slug.tsx`           | per request                | `blocked` placeholder, no iframe                  |
-| `src/tools/use-tool-host-message.ts`   | per mount                  | no listener attached                             |
+| `src/tools/useToolHostMessage.ts`   | per mount                  | no listener attached                             |
 
 The verifier runs `evaluateToolEmbedPolicy` for **every** manifest
 entry, not only for `same_origin_static`: both embeddable kinds are
@@ -460,7 +460,7 @@ declares one also needs:
 - a `Permissions-Policy` review for the frame the channel would use
   (ADR-0006 trigger) — the host-side header half already shipped in
   Issue #449 for `/tools/<slug>` and `/tools/<slug>/app/**`
-  ([`docs/security/security-headers.md`](../security/security-headers.md)
+  ([`docs/security/headers.md`](../security/headers.md)
   §3), so the remaining question is only which origin may host the
   channel, not whether a header is ever sent,
 - an ADR revision if the channel is cross-origin,

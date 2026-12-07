@@ -7,8 +7,8 @@
   （B-1 は **Tier 3 live Worker まで実施** — v0.21.0 で確立した
   credential 経路を再利用）
 - 手順の正本: [`docs/release.md`](../../release.md) step 9、
-  [`docs/runbook/data/r2-media-key-set-audit.md`](../../runbook/r2-media-key-set-audit.md)、
-  [`docs/runbook/secrets/rotation-status.md`](../../runbook/secret-rotation-status.md)
+  [`docs/runbook/data/r2-media-key-set-audit.md`](../../runbook/data/r2-media-key-set-audit.md)、
+  [`docs/runbook/secrets/rotation-status.md`](../../runbook/secrets/rotation-status.md)
 - 先行記録: [v0.21.1 eb7ab76f](./release-step-9-operator-gate-2026-12-03-v0211-eb7ab76f.md)
   （Tier 3 SKIP だった前回記録）/ [v0.21.0 51c20bc7](./release-step-9-operator-gate-2026-12-03-v0210-51c20bc7.md)
 

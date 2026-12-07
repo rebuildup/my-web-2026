@@ -19,8 +19,8 @@ import {
 	renderBand2Svg,
 	renderTopLangsSvg,
 	renderVitalsSvg,
-} from '../src/http/github-profile/data/bands';
-import type { ProfileCardModel } from '../src/http/github-profile/data/model';
+} from '../../src/http/github-profile/data/bands';
+import type { ProfileCardModel } from '../../src/http/github-profile/data/model';
 
 export const NOW = Date.parse('2026-11-24T14:00:00Z');
 

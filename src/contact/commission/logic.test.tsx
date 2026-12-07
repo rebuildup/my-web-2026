@@ -5,7 +5,7 @@ import {
 	COMMISSION_SERVICE_GROUPS,
 	COMMISSION_SOFTWARE,
 	COMMISSION_STEPS,
-} from '../../routes/commission.tsx';
+} from './logic.ts';
 import { CommissionPage } from './page.tsx';
 
 /**

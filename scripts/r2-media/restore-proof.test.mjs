@@ -10,14 +10,14 @@ import {
 	formatRestoreReport,
 	restoreExitCodeFor,
 	restoreMediaObject,
-} from '../src/cloudflare/media/restore.ts';
+} from '../../src/cloudflare/media/restore.ts';
 
 /**
  * Operator proof tests for the R2 media restore procedure (Issue #462).
  *
  * The pure decision logic is covered in
  * `src/cloudflare/media/restore.test.ts` and against the real R2
- * binding in `test/contract/r2/restore.test.ts`. This file
+ * binding in `test/contract/r2/media-restore.test.ts`. This file
  * covers what only the command can be wrong about:
  *
  *   1. every recorded fixture still produces the outcome it declares
@@ -36,9 +36,9 @@ import {
  */
 
 const CLI = fileURLToPath(new URL('./restore-proof.mjs', import.meta.url));
-const REPO_ROOT = fileURLToPath(new URL('..', import.meta.url));
+const REPO_ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const FIXTURE_DIR = fileURLToPath(
-	new URL('../quality/fixtures/r2-media-restore/', import.meta.url),
+	new URL('../../quality/fixtures/r2-media-restore', import.meta.url),
 );
 
 /** A child env with no Cloudflare credential of any kind. */

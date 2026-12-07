@@ -5,7 +5,7 @@ sections read fresh — including the anonymised private-repository
 half — **without a commit, PR merge or site release per refresh**.
 For the ordered production connection sequence across all three
 v0.9.0 live feeds see
-[`live-data-connections.md`](live-data-connections.md).
+[`live-data-connections.md`](../review/live-data-connections.md).
 
 ## Data flow
 
@@ -50,7 +50,7 @@ job with secrets injected by `infisical run` into that process only.
 |---|---|
 | `GITHUB_TOKEN` | PAT with `repo` scope (fine-grained PAT scoped to the owner's repos also works) |
 | `GITHUB_ACTIVITY_SALT` | Random salt, e.g. `openssl rand -hex 32`. **Generate once, never rotate** — rotation changes every private-anon id. |
-| `MY_WEB_2026_API_KEY` | The `github_activity:write` ingest key (see below). Stored at the feed's own Infisical path `/feeds/github-activity` — see [`live-data-connections.md`](live-data-connections.md) "Secret layout"; the env name is shared by all three feeds, so the path is what keeps the keys distinct |
+| `MY_WEB_2026_API_KEY` | The `github_activity:write` ingest key (see below). Stored at the feed's own Infisical path `/feeds/github-activity` — see [`live-data-connections.md`](../review/live-data-connections.md) "Secret layout"; the env name is shared by all three feeds, so the path is what keeps the keys distinct |
 
 Store all three in the self-hosted Infisical
 (`https://secrets.rebuildup.dev`, project `d4c2fc09-…`, env `dev`).
@@ -106,7 +106,7 @@ operator-machine launchd job
 `dev.rebuildup.my-web-2026-github-activity` at 09:00 and 21:00 JST
 (the evening slot is the same-day catch-up for a failed or missed
 morning run). It runs from the dedicated ops checkout — see
-[`sync-jobs-runtime.md`](sync-jobs-runtime.md) (Issue #1394):
+[`sync-jobs-runtime.md`](../sync-jobs-runtime.md) (Issue #1394):
 
 ```sh
 infisical run --env=dev --path=/feeds/github-activity -- pnpm run activity:publish
@@ -141,7 +141,7 @@ prod-smoke asserts stays `fresh` for the smoke-critical sources.
   before anything leaves the operator machine.
 - The ingest boundary re-validates independently
   (`src/http/activity/schema.ts`, strict allowlist) and the public
-  reader (`src/home/feed/live/stream/state.ts`) validates again on read —
+  reader (`src/home/feed/live/state.ts`) validates again on read —
   a document that leaks a private identifier is refused at write AND
   at render.
 - The salt, token and ingest key are never written to the snapshot,

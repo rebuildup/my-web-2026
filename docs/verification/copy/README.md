@@ -25,7 +25,7 @@ asserted by `scripts/check-text/editorial-approval.test.mjs`. The
 report, the acceptance-criteria mapping and the out-of-scope list are
 in [`editorial-approval-gate.md`](editorial-approval-gate.md); the
 operator procedure is in
-[`docs/runbook/review/copy-editorial-approval.md`](../../runbook/copy-editorial-approval.md).
+[`docs/runbook/review/copy-editorial-approval.md`](../../runbook/review/copy-editorial-approval.md).
 
 ## 日本語 copy のレビュー対象レポート (Issue #425)
 
@@ -41,7 +41,7 @@ exit 0, and the blocking owner-approval decision stays with Issue #506.
 The image is **not** a substitute for the tests: the statuses and the
 extraction rules are asserted by
 `scripts/collect-japanese/text-review.test.mjs`. The operator procedure
-is in [`docs/runbook/japanese-text-review.md`](../../runbook/japanese-text-review.md);
+is in [`docs/runbook/japanese-text-review.md`](../../runbook/review/japanese-copy.md);
 the acceptance-criteria mapping and the out-of-scope list are in
 [`japanese-diff-report.md`](japanese-diff-report.md).
 

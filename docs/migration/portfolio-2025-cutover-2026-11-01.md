@@ -184,7 +184,7 @@ Notion を読む経路を持たず、公開面は書き込みの内容から独�
 
 ## 7. 台帳の更新差分
 
-`docs/migration/portfolio-notion-pages.json` に移行状態を記録し、
+`docs/migration/portfolio-2025/notion-pages.json` に移行状態を記録し、
 `scripts/audit/legacy-portfolio.mjs --notion-pages=<path>` が
 `portfolio-2025-inventory.json#items[].notion_page` に `recorded` を刻む
 （既定のパスなので追加引数は不要）。**id は載せない。**

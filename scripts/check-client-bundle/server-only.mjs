@@ -37,7 +37,7 @@
  *
  * The policy file
  * ---------------
- * `quality/client-bundle-policy.json` holds both lists. It is a
+ * `quality/bundle/policy.json` holds both lists. It is a
  * declaration, not a measurement — the same shape as every other
  * declared rule in `quality/` — so it is reviewed like one: a new entry
  * is a claim that the package/path is server-only, and the gate is what
@@ -57,7 +57,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const DEFAULT_GRAPH = join(REPO_ROOT, 'dist', 'client', 'bundle-graph.json');
 const DEFAULT_POLICY = join(REPO_ROOT, 'quality', 'client-bundle-policy.json');
 
@@ -153,7 +153,7 @@ export function graphContractErrors(graph) {
 /**
  * The modules the policy declares server-only.
  *
- * @param {object} policy parsed `quality/client-bundle-policy.json`
+ * @param {object} policy parsed `quality/bundle/policy.json`
  * @returns {{package: string[], module_prefix: string[]}}
  */
 export function policyRules(policy) {

@@ -13,7 +13,7 @@ import { NAV_ROSTER } from './nav-roster.ts';
  * waiting Tool lands, this surface is gone and the spec says so with
  * a reason instead of failing.
  */
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../');
 
 function readToolManifest(): Map<string, { kind: string; displayName: string }> {
 	const raw = JSON.parse(readFileSync(resolve(REPO_ROOT, 'src/tools/manifest.json'), 'utf8')) as {

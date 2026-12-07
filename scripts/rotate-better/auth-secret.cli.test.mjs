@@ -36,12 +36,12 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = dirname(HERE);
+const REPO_ROOT = resolve(HERE, '../..');
 
 const PROD_SCRIPT = join(REPO_ROOT, 'scripts/rotate-better/auth-secret.mjs');
 const DEV_SCRIPT = join(REPO_ROOT, 'scripts/rotate-dev-better/auth-secret.mjs');

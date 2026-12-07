@@ -8,11 +8,11 @@ import {
 	FLAT_VS_DEPTH_METHOD,
 	FLAT_VS_DEPTH_SCREENS,
 	FLAT_VS_DEPTH_SECTIONS,
-} from '../src/personal/flat-vs-depth/FlatVsDepth.preview.ts';
+} from '../../../src/personal/flat-vs-depth/Page.preview.ts';
 import { ARTEFACT_PATH, STORY_EXPORT, STORY_MODULE } from '../../capture/site/depth.mjs';
 import { DEFAULT_BASE_URL, SCREENS } from '../../measure/flat-depth.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 const DOCUMENT_PATH = 'docs/visual/flat-vs-depth-review.md';
 
 /**

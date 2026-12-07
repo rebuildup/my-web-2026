@@ -28,9 +28,9 @@ import { FACET_LABEL, FACET_LABEL_JA } from './vocabulary.ts';
  */
 const surfaceSources = import.meta.glob(
 	[
-		'./components/ProjectCard.tsx',
-		'./components/PortfolioDetail.tsx',
-		'./components/FacetFilter.tsx',
+		'../components/cards/Tile.tsx',
+		'../components/entry/PortfolioDetail.tsx',
+		'../components/FacetFilter.tsx',
 		'./vocabulary.ts',
 	],
 	{ query: '?raw', import: 'default', eager: true },
@@ -64,9 +64,9 @@ describe('portfolio vocabulary', () => {
 		// `ProjectCard.test.tsx` / `PortfolioDetail.test.tsx`) and not
 		// in the source that renders it.
 		expect(Object.keys(surfaceSources).sort()).toEqual([
-			'./components/FacetFilter.tsx',
-			'./components/PortfolioDetail.tsx',
-			'./components/ProjectCard.tsx',
+			'../components/FacetFilter.tsx',
+			'../components/cards/Tile.tsx',
+			'../components/entry/PortfolioDetail.tsx',
 			'./vocabulary.ts',
 		]);
 		for (const [path, source] of Object.entries(surfaceSources)) {

@@ -433,7 +433,7 @@
 /*
  * Layer 2, the melting-face motif's drip bob (Issue #522,
  * `animationName: meltingFaceDrip` in
- * `src/personal/melting-face/MeltingFace.tsx`). The drip group is the
+ * `src/personal/melting-face/Page.tsx`). The drip group is the
  * only animated part; the resting frame — head, eyes, mouth, alt text
  * — is identical in both modes, so the opt-out removes decoration,
  * never information. The component branch already emits no
@@ -450,7 +450,7 @@
 /*
  * Layer 2, the engagement preview's deck step (Issue #517,
  * `animationName: engagementStep` in
- * `src/personal/engagement/Engagement.tsx`). The step is decoration
+ * `src/personal/engagement/Page.tsx`). The step is decoration
  * on a state swap the controls already announce — under the
  * preference the component emits no `animation-name` and the swap is
  * instant; this selector is the stylesheet half of the same decision

@@ -3,10 +3,10 @@
 > Status: **Canonical content-review policy**
 > Visibility: public (MIT)
 > Audience: contributor, agent, future-self
-> 正本: [`../../quality/stale-review.json`](../../quality/stale-content-review.json)（owner の記録）
+> 正本: [`../../quality/stale-review.json`](../../quality/stale-review.json)（owner の記録）
 > 検査: [`../../scripts/check-stale/content-review.mjs`](../../scripts/check-stale/content-review.mjs)（`pnpm run copy:stale:check`）
-> 運用手順: [`../runbook/ci/stale-content-review.md`](../runbook/stale-content-review.md)
-> 検証記録: [`../verification/content/stale-text-review.md`](../verification/content/stale-text-review.md)
+> 運用手順: [`../runbook/ci/stale-content-review.md`](../runbook/ci/stale-content-review.md)
+> 検証記録: [`../verification/content/stale-copy-review.md`](../verification/content/stale-copy-review.md)
 > Enforced by: `pnpm run copy:stale:check`（`validate:fast` の一部）
 
 ## 1. 結論
@@ -28,7 +28,7 @@
 
 ## 2. review date とは
 
-`quality/stale-content-review.json` の 1 レコードが、公開文言 1 個に対応する。
+`quality/stale-review.json` の 1 レコードが、公開文言 1 個に対応する。
 
 ```jsonc
 {
@@ -73,7 +73,7 @@
 `freshnessWindowDays`（現在 **90 日**）が「最近読み直された」とみなす期間である。
 これは **読む間隔** であり、**真である期間** ではない。
 
-- 変更箇所: `quality/stale-content-review.json` の `freshnessWindowDays`。
+- 変更箇所: `quality/stale-review.json` の `freshnessWindowDays`。
 - 判定: `daysBetween(reviewedAt, today) <= freshnessWindowDays` なら `current`、
   超えていれば `stale`。
 - `today` は UTC の日付。`--today=YYYY-MM-DD` で明示できる（テストと再現用）。

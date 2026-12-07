@@ -4,7 +4,7 @@ import type {
 	PortfolioFacet,
 	PortfolioMedia as PortfolioMediaData,
 	PortfolioProject,
-} from '../../../contact/schema.ts';
+} from '../../data/schema.ts';
 import { ProjectCard } from './Tile.tsx';
 
 /**

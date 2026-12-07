@@ -3,13 +3,13 @@
 > PR で変わった日本語の **訪問者可読テキスト** を集め、原文と変更後を並べて
 > レビュー対象として提示するレポートの運用手順。
 > 正本は
-> [`quality/text/japanese-review-surfaces.json`](../../quality/text/japanese-review-surfaces.json)、
-> [`scripts/collect-japanese/text-review.mjs`](../../scripts/collect-japanese/text-review.mjs)、
-> [`scripts/lib/files/diff.mjs`](../../scripts/lib/files/diff.mjs)。
+> [`quality/text/japanese-surfaces.json`](../../../quality/text/japanese-surfaces.json)、
+> [`scripts/collect-japanese/text-review.mjs`](../../../scripts/collect-japanese/text-review.mjs)、
+> [`scripts/lib/files/diff.mjs`](../../../scripts/lib/files/diff.mjs)。
 > Cross-linked from
-> [`quality/profile.yaml`](../../quality/profile.yaml#japanese_copy_review)、
-> [`copy/README.md`](../../copy/README.md)、
-> [`docs/development.md`](../development.md)。
+> [`quality/profile.yaml`](../../../quality/profile.yaml#japanese_copy_review)、
+> [`copy/README.md`](../../../copy/README.md)、
+> [`docs/development.md`](../../development.md)。
 
 ## 1. このレポートは gate ではない
 
@@ -37,7 +37,7 @@ CI は `--strict` を渡さない。つまり **未レビューの文章は CI �
 | `about` | `src/about/**` の narrative prose | About は人物・経歴の説明であり、記事に近い読み物である |
 | `ui` | #506 の `quality/text/editorial-surfaces.json` が公開 copy と宣言したファイル | 定義を 2 つに増やさないため |
 
-`quality/text/japanese-review-surfaces.json` は `baseDeclaration` で #506 の
+`quality/text/japanese-surfaces.json` は `baseDeclaration` で #506 の
 surface 宣言を指す。公開 UI copy と About の glob は #506 側に 1 つだけあり、
 本レポートは記事 Markdown の glob と About のラベルだけを足す。
 対象外のファイルは **理由付きで** レポートに並ぶ（黙って消えない）。
@@ -183,9 +183,9 @@ credential の 1 件は **実行時に組み立てる**（token 形の literal �
 | `no-change.json` | `clear` | 英語値・コメント・日本語識別子は prose ではない |
 | `secret-redaction`（runtime） | `attention` | credential 形の行を伏せ、値ではなく detector id だけを出す |
 
-検証画像: [`docs/verification/copy/japanese-diff-report.webp`](../verification/copy/japanese-diff-report.webp)
+検証画像: [`docs/verification/copy/japanese-diff-report.webp`](../../verification/copy/japanese-diff-report.webp)
 （検証記録は
-[`docs/verification/copy/japanese-diff-report.md`](../verification/copy/japanese-diff-report.md)）。
+[`docs/verification/copy/japanese-diff-report.md`](../../verification/copy/japanese-diff-report.md)）。
 
 ## 10. 関連 Issue との境界
 

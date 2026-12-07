@@ -25,7 +25,7 @@ import {
 	writeFixture,
 } from './fixture.mjs';
 
-const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /**
  * Tests for the disposable local fixture (Issue #721).

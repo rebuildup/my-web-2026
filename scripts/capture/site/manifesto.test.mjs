@@ -21,7 +21,7 @@ import {
 	MANIFESTO_NOTES,
 	MANIFESTO_QUESTIONS,
 	MANIFESTO_SOURCES,
-} from '../src/personal/manifesto/Manifesto.preview.ts';
+} from '../../../src/personal/manifesto/Page.preview.ts';
 import {
 	CAPTURES,
 	PNG_BUDGET_BYTES,
@@ -136,7 +136,7 @@ describe('capture-manifesto (Issue #535)', () => {
 
 	it('builds a harness that renders the named shipped story export', () => {
 		const source = harnessMainTsx('Article');
-		assert.match(source, /import \{ Article \} from '[^']*Manifesto\.stories\.tsx'/);
+		assert.match(source, /import \{ Article \} from '[^']*Page.stories.tsx'/);
 		assert.match(source, /Article\.render\?\.\(\)/);
 		assert.match(source, /src\/styles\.css/);
 		assert.match(harnessMainTsx('Landing'), /Landing\.render\?\.\(\)/);

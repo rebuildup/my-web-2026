@@ -128,7 +128,7 @@ describe('capture-language-of-parts — harness', () => {
 		// A readiness signal is what stops the capture from writing a blank
 		// page that still looks like evidence.
 		assert.equal(GALLERY_TEST_ID, 'a11y-mixed-language-gallery');
-		assert.match(STORY_MODULE, /^src\/editorial\/language-of-parts\.stories\.tsx$/);
+		assert.match(STORY_MODULE, /^src\/editorial\/type\/parts.stories.tsx$/);
 	});
 });
 

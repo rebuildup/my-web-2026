@@ -84,7 +84,7 @@ import { executeSqlFile, queryRows } from '../d1/driver.mjs';
 import { getObject, putObject } from '../lib/runtime/r2.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const repoRoot = resolve(here, '..');
+const repoRoot = resolve(here, '../../');
 
 // Canonical version source: package.json#version (per AGENTS.md §1).
 // Never hard-code the current version in this script.

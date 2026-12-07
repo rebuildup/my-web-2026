@@ -79,7 +79,7 @@ import {
 	renderText,
 } from '../check-text/meaning-diff.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** Directory that holds the rendered report (gitignored). */
 export const REPORT_DIR = '.tmp/copy-meaning-diff-report';

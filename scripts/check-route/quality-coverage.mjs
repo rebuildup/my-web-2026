@@ -78,7 +78,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 export const DEFAULT_MANIFEST_PATH = 'quality/release/route-coverage.json';
 export const ROUTE_ROOT = 'src/routes';
@@ -99,7 +99,7 @@ const ROUTE_ID_PATTERN = /createFileRoute\(\s*(['"])([^'"]+)\1/;
  * Normalise a TanStack route id to the path a visitor types.
  *
  * The id carries two conventions that are not part of the URL: a
- * trailing `_` opts a segment out of nesting (`/admin/invites_`
+ * trailing `_` opts a segment out of nesting (`/admin/invitations_`
  * is the URL `/admin/invitations`), and an index route keeps a trailing
  * slash (`/portfolio/`). Both are directory/parent mechanics.
  */
@@ -243,9 +243,9 @@ function readEvidenceText(root, evidencePath) {
 }
 
 function evidenceKindMatches(kind, evidencePath) {
-	if (kind === 'spec') return /^e2e\/.+\.spec\.tsx?$/.test(evidencePath);
+	if (kind === 'spec') return /^browser\/.+\.spec\.tsx?$/.test(evidencePath);
 	if (kind === 'doc') return /^docs\/.+\.md$/.test(evidencePath);
-	return /^e2e\/.+\.spec\.tsx?$/.test(evidencePath) || /^docs\/.+\.md$/.test(evidencePath);
+	return /^browser\/.+\.spec\.tsx?$/.test(evidencePath) || /^docs\/.+\.md$/.test(evidencePath);
 }
 
 /**

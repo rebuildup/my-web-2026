@@ -26,7 +26,7 @@ import { makeToolArtifactFixture } from '../reports/tooling/artifact-fixture.mjs
  * raw url instead of a hostname fails this suite.
  */
 
-const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const tmpDirs = [];
 
 after(() => {
@@ -359,7 +359,7 @@ describe('the gate over this repo', () => {
 	it('has a reviewed record for every manifest entry', () => {
 		const manifest = JSON.parse(readFileSync(join(repoRoot, 'src/tools/manifest.json'), 'utf8'));
 		const record = JSON.parse(
-			readFileSync(join(repoRoot, 'quality/tool-artifact-inventory.json'), 'utf8'),
+			readFileSync(join(repoRoot, 'quality/artifact-inventory.json'), 'utf8'),
 		);
 		for (const tool of manifest.tools) {
 			assert.ok(record.tools[tool.slug], `no reviewed record for ${tool.slug}`);
@@ -373,7 +373,7 @@ describe('the build gate and the commit gate agree', () => {
 		const root = fixture();
 		const manifest = JSON.parse(readFileSync(join(root, 'src/tools/manifest.json'), 'utf8'));
 		const record = JSON.parse(
-			readFileSync(join(root, 'quality/tool-artifact-inventory.json'), 'utf8'),
+			readFileSync(join(root, 'quality/artifact-inventory.json'), 'utf8'),
 		);
 		const unlicensed = manifest.tools.find((tool) => tool.slug === 'unlicensed-widget');
 

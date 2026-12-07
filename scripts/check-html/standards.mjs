@@ -50,7 +50,7 @@ import {
 } from '../tasks/standards.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = resolve(HERE, '..');
+const REPO_ROOT = resolve(HERE, '../../');
 export const DEFAULT_MANIFEST = 'quality/ui/html-standards.json';
 
 const USAGE = `check-html-standards — HTML standards gate (Issue #412)

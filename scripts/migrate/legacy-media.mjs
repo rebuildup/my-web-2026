@@ -72,12 +72,12 @@ import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PUBLIC_MEDIA_PREFIXES, isPublicMediaKey } from '../src/cloudflare/media/visibility.ts';
+import { PUBLIC_MEDIA_PREFIXES, isPublicMediaKey } from '../../src/cloudflare/media/visibility.ts';
 import { executeSqlFile, queryRows } from '../d1/driver.mjs';
 import { putObject } from '../lib/runtime/r2.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const root = resolve(here, '..');
+const root = resolve(here, '../../');
 
 const EXIT = { OK: 0, INPUT: 2, PREFLIGHT: 3 };
 
@@ -290,8 +290,8 @@ export function portfolioMediaPrefixGuard(key) {
  * Which legacy items the text migration inserts.
  *
  * Reads the same two artefacts the text migration reads:
- * `docs/migration/portfolio-2025-to-2026-classification.json` (the
- * technical class) and `docs/migration/portfolio-2025-role-overrides.json`
+ * `docs/migration/portfolio-2025/classification.json` (the
+ * technical class) and `docs/migration/portfolio-2025/role-overrides.json`
  * (the owner's publication decision). A `rejected` publication is never
  * inserted, whatever its technical class.
  */
@@ -710,9 +710,9 @@ async function main() {
 
 	const classificationPath = join(
 		root,
-		'docs/migration/portfolio-2025-to-2026-classification.json',
+		'docs/migration/portfolio-2025/classification.json',
 	);
-	const overridesPath = join(root, 'docs/migration/portfolio-2025-role-overrides.json');
+	const overridesPath = join(root, 'docs/migration/portfolio-2025/role-overrides.json');
 	for (const path of [classificationPath, overridesPath]) {
 		if (!existsSync(path)) {
 			process.stderr.write(`[legacy-media] required input missing: ${path}\n`);

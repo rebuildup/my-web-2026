@@ -5,7 +5,7 @@
  *
  * What this does
  * ---------------
- * 1. Bundles `scripts/github-profile-motion-entry.ts` with
+ * 1. Bundles `scripts/github-profile/motion-entry.ts` with
  *    `vite build --ssr` and runs it to render the 16 standalone
  *    profile SVGs (identity / vitals / top-langs / activity-map ×
  *    dark / light × desktop 800 / mobile 400) with the CURRENT
@@ -50,7 +50,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { selfContainedStylesheetOptOut } from '../check-reduced/motion.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const ENTRY_TS = join(REPO_ROOT, 'scripts', 'scripts/github-profile/motion-entry.ts');
 const WORK_DIR = join(REPO_ROOT, '.tmp', 'github-profile-motion');
 const DIST_DIR = join(WORK_DIR, 'dist');

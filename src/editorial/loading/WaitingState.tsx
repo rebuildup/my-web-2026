@@ -67,7 +67,7 @@ export interface WaitingSurfaceProps {
  * `<output>` carries the implicit polite-live-region role (`status`) in
  * the HTML-AAM mapping, and it is what this platform already ships for
  * a polite status message (`src/admin/media/images.tsx`,
- * `src/external-api/ExternalReadCard.tsx`), so the announcement behaves
+ * `src/external-api/ReadCard.tsx`), so the announcement behaves
  * identically wherever a visitor meets one. The region also carries
  * `aria-busy="true"`, which is the honest state — its content is about to
  * be replaced by the page itself.

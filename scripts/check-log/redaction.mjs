@@ -54,7 +54,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const SRC_ROOT = join(ROOT, 'src');
 const SCRIPTS_ROOT = join(ROOT, 'scripts');
 const LOGGING_OWNER = join(SRC_ROOT, 'logging');
@@ -96,7 +96,7 @@ const OUTPUT_SINK_PATTERN =
  * `docs/runbook/secrets/infisical.md`. A substring rule would flag
  * every one of those and the gate would be switched off. A value
  * variable is named like a value: `secret`, `clientSecret`,
- * `bearer`, or a runtime secret binding read from the env.
+ * `bearer`, or a runtime secret binding read from the environment.
  */
 const SECRET_VALUE_IDS = new Set(
 	[

@@ -72,7 +72,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const repoRoot = resolve(here, '..');
+const repoRoot = resolve(here, '../../');
 
 /** Font-file URL test. Since Issue #876 the webfonts are self-hosted
  *  (`@fontsource/*` slices bundled by Vite), so the whole font
@@ -1459,7 +1459,7 @@ function sleep(ms) {
 }
 
 // ESM main-module guard: importing this file for unit tests must not
-// launch a browser (same pattern as scripts/check/release/release-assets.mjs).
+// launch a browser (same pattern as scripts/check/release/assets.mjs).
 if (import.meta.url === `file://${process.argv[1]}`) {
 	main(process.argv.slice(2)).then(
 		(code) => process.exit(code),

@@ -167,7 +167,7 @@ describe('parseAssetInventoryValue', () => {
 		expect(result.ok).toBe(false);
 		expect(result.records).toEqual([]);
 		expect(result.findings.map((item) => item.subject)).toContain(
-			'quality/asset-license-inventory.json#assets[0]',
+			'quality/licensing/license-inventory.json#assets[0]',
 		);
 		expect(result.findings.some((item) => item.message.includes('license.spdx'))).toBe(true);
 	});

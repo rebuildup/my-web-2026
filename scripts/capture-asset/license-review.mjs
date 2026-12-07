@@ -17,7 +17,7 @@
  * scope.
  *
  * The fixtures are the COMMITTED RECORD
- * (`quality/asset-license-inventory.json`), so the committed image cannot
+ * (`quality/licensing/license-inventory.json`), so the committed image cannot
  * document a licence nobody ships. It is the same component and the same
  * record a Storybook reviewer sees.
  *
@@ -82,7 +82,7 @@ import { createServer } from 'node:http';
 import { basename, dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** The shipped module the capture renders. Importing it (not a copy) is the point. */
 export const STORY_MODULE = 'src/legal/AssetLicenseReview.stories.tsx';
@@ -100,7 +100,7 @@ export const REVIEW_TEST_ID = 'asset-license-review';
 export const EXPECTED_REVIEW_CARDS = 3;
 
 /** The record the gallery renders: proof the screen has one real source. */
-export const RECORD_RELATIVE_PATH = 'quality/asset-license-inventory.json';
+export const RECORD_RELATIVE_PATH = 'quality/licensing/license-inventory.json';
 
 export const HARNESS_DIR = '.tmp/asset-license-review/harness';
 export const HARNESS_DIST = '.tmp/asset-license-review/harness-dist';

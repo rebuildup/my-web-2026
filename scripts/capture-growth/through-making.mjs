@@ -81,9 +81,9 @@ import { createReadStream, existsSync, mkdirSync, statSync, writeFileSync } from
 import { createServer } from 'node:http';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GROWTH_THROUGH_MAKING } from '../src/routes/design-system/sections/widgets/GrowthThroughMaking.preview.ts';
+import { GROWTH_THROUGH_MAKING } from '../../src/routes/design-system/sections/widgets/GrowthThroughMaking.preview.ts';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** The shipped story module the capture renders. */
 export const STORY_MODULE = 'src/routes/design-system/sections/GrowthThroughMaking.stories.tsx';

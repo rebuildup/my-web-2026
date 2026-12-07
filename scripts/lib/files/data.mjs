@@ -99,7 +99,7 @@ function assertionRows(assertions, label) {
 		.join('\n');
 }
 
-export function renderReportHtml({ report, registry, snapshot, env, reproduction }) {
+export function renderReportHtml({ report, registry, snapshot, environment: env, reproduction }) {
 	const { files, assertions, passed, failed, skipped, durationMs } = summarise(report);
 	const routes = registry.routes;
 	const publicRoutes = routes.filter((route) => route.public);

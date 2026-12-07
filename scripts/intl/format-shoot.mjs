@@ -30,7 +30,7 @@ import { pathToFileURL } from 'node:url';
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
 
-const REPO_ROOT = resolve(import.meta.dirname, '..');
+const REPO_ROOT = resolve(import.meta.dirname, '../..');
 const REPORT = resolve(REPO_ROOT, process.argv[2] ?? '.tmp/intl-date-number.html');
 const OUT = resolve(REPO_ROOT, process.argv[3] ?? 'docs/verification/i18n/intl-date-number.webp');
 const PNG = resolve(REPO_ROOT, '.tmp/intl-date-number.png');

@@ -16,7 +16,7 @@
  *   rebuildup/pc-setup         platforms/macos/kanata/install-kanata.sh
  *                              platforms/macos/keyboard/onishi.json
  *
- * No env variable can widen that set. No token is read: the
+ * No environment variable can widen that set. No token is read: the
  * GitHub API is called unauthenticated, which is enough for two
  * repos at a daily-or-slower cadence. `redirect: 'error'` keeps
  * a redirect from moving the request outside the allowlist.
@@ -74,17 +74,17 @@ import { createHash } from 'node:crypto';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseKanata } from '../src/keyboard/parse/kanata.ts';
-import { parseOnishiJson } from '../src/keyboard/parse/onishi.ts';
-import { KEYBOARD_STALE_AFTER_DAYS } from '../src/keyboard/types.ts';
+import { parseKanata } from '../../src/keyboard/parse/kanata.ts';
+import { parseOnishiJson } from '../../src/keyboard/parse/onishi.ts';
+import { KEYBOARD_STALE_AFTER_DAYS } from '../../src/keyboard/types.ts';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const DEFAULT_SOURCES_ROOT = join(root, 'src/keyboard/sources');
 
 export const SOURCES = Object.freeze({
 	macKanata: {
 		id: 'mac-kanata',
-		repo: 'rebuildup/key-map-kanata',
+		repository: 'rebuildup/key-map-kanata',
 		path: 'mac/kanata-us.kbd',
 		role: 'pc-setup-adopted',
 		platform: 'macos',
@@ -93,27 +93,27 @@ export const SOURCES = Object.freeze({
 	},
 	winKanata: {
 		id: 'win-kanata',
-		repo: 'rebuildup/key-map-kanata',
+		repository: 'rebuildup/key-map-kanata',
 		path: 'win/kay-map.kbd',
-		role: 'repo-latest',
+		role: 'repository-latest',
 		platform: 'windows',
 		localPath: 'key-map-kanata/win/kay-map.kbd',
 		note: '取得時点の key-map-kanata デフォルトブランチ head。',
 	},
 	onishiJson: {
 		id: 'onishi-json',
-		repo: 'rebuildup/pc-setup',
+		repository: 'rebuildup/pc-setup',
 		path: 'platforms/macos/keyboard/onishi.json',
-		role: 'repo-latest',
+		role: 'repository-latest',
 		platform: 'macos',
 		localPath: 'pc-setup/platforms/macos/keyboard/onishi.json',
 		note: '取得時点の pc-setup デフォルトブランチ head。',
 	},
 	installer: {
 		id: 'pc-setup-install',
-		repo: 'rebuildup/pc-setup',
+		repository: 'rebuildup/pc-setup',
 		path: 'platforms/macos/kanata/install-kanata.sh',
-		role: 'repo-latest',
+		role: 'repository-latest',
 		localPath: null,
 		usedFor: 'adoption-ref',
 		note: 'macOS の Kanata 設定が採用する config_ref を宣言する installer。バイト列は保存せず、ref と hash だけを記録する。',
@@ -166,7 +166,7 @@ function assert(condition, code) {
 }
 
 function rawUrl(source, ref) {
-	return `${RAW_ROOT}/${source.repo}/${ref}/${source.path}`;
+	return `${RAW_ROOT}/${source.repository}/${ref}/${source.path}`;
 }
 
 async function fetchBytes(fetchImpl, url, limit, code) {
@@ -278,7 +278,7 @@ function recordFor(source, ref, bytes, previous, now) {
 	const unchanged = before?.ref === ref && before?.sha256 === digest;
 	return {
 		id: source.id,
-		repo: source.repo,
+		repository: source.repository,
 		ref,
 		path: source.path,
 		role: source.role,
@@ -355,7 +355,7 @@ export async function syncKeyboardLayout({
 	}
 	const nowIso = new Date(now).toISOString();
 
-	const pcSetupRef = await latestCommit(fetchImpl, SOURCES.installer.repo);
+	const pcSetupRef = await latestCommit(fetchImpl, SOURCES.installer.repository);
 	const installerBytes = await fetchBytes(
 		fetchImpl,
 		rawUrl(SOURCES.installer, pcSetupRef),
@@ -364,7 +364,7 @@ export async function syncKeyboardLayout({
 	);
 	const adoptedRef = parseInstaller(installerBytes);
 
-	const winRef = await latestCommit(fetchImpl, SOURCES.winKanata.repo);
+	const winRef = await latestCommit(fetchImpl, SOURCES.winKanata.repository);
 	const [macBytes, winBytes, onishiBytes] = await Promise.all([
 		fetchBytes(fetchImpl, rawUrl(SOURCES.macKanata, adoptedRef), MAX_SOURCE_BYTES, 'mac-kanata'),
 		fetchBytes(fetchImpl, rawUrl(SOURCES.winKanata, winRef), MAX_SOURCE_BYTES, 'win-kanata'),
@@ -497,7 +497,7 @@ export async function checkCommittedSnapshot({ sourcesRoot = DEFAULT_SOURCES_ROO
 			codes.push(`source-missing:${source.id}`);
 			continue;
 		}
-		if (record.repo !== source.repo) codes.push(`source-repo:${source.id}`);
+		if (record.repository !== source.repository) codes.push(`source-repo:${source.id}`);
 		if (record.path !== source.path) codes.push(`source-path:${source.id}`);
 		if (record.role !== source.role) codes.push(`source-role:${source.id}`);
 		if (!/^[0-9a-f]{40}$/.test(String(record.ref))) codes.push(`source-ref:${source.id}`);

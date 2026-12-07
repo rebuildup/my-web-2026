@@ -15,7 +15,7 @@ import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { DECISIONS, DIMENSIONS, LEDGER_PATH, OWNER_CONFIRMATIONS, PROVENANCE_KINDS, SURFACES_PATH, VERDICTS, buildChangeSet, classifyFile, commitParents, evaluateApproval, exitCodeForVerdict, extractSegments, fingerprintUnits, gitDiff, globToRegExp, matchesGlob, mergeBaseOf, parseDiff, renderHtml, renderJson, renderText, resolveDiffBase, summarizeLedger } from './editorial-approval.mjs';
 
-const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../');
 const SCRIPT = join(REPO_ROOT, 'scripts/check-text/editorial-approval.mjs');
 const FIXTURE_DIR = join(REPO_ROOT, 'test/fixtures/copy/editorial-approval');
 
@@ -306,7 +306,7 @@ describe('check-copy-editorial-approval — the public copy surfaces', () => {
 			'src/home/hero.test.tsx',
 			'src/home/design-notes.md',
 			'src/portfolio/fixtures/markdown/technical-article.md',
-			'src/routes/design-system/DesignSystemPage.tsx',
+			'src/routes/design-system/Page.tsx',
 		]) {
 			assert.equal(classifyFile(path, surfaces).public, false, `${path} must not be gated`);
 		}
@@ -754,6 +754,10 @@ const GIT_IDENTITY = [
 	'user.email=copy-gate@example.invalid',
 	'-c',
 	'commit.gpgsign=false',
+	// Fixture repos are synthetic trees, not the product repository: the
+	// global guard hook must not judge their minimal file layout.
+	'-c',
+	'core.hooksPath=/dev/null',
 ];
 
 function gitIn(cwd, args) {

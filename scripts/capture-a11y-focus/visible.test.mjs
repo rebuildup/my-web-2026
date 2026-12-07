@@ -29,7 +29,7 @@ import {
 	readShippedFocusRing,
 } from './visible.mjs';
 
-const REPO_ROOT = new URL('..', import.meta.url).pathname;
+const REPO_ROOT = new URL('../../', import.meta.url).pathname;
 
 /** A measured state, as the browser reports it. */
 function state(overrides = {}) {

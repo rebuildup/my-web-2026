@@ -67,7 +67,7 @@ import { mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, extname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** Committed captures are WebP: width cap, quality, and a size budget. */
 export const SCREENSHOT_MAX_WIDTH = 1600;
@@ -479,13 +479,13 @@ export const COLLISION_CATALOG = [
 export async function collectEvidence() {
 	const [unicode, slugIdentity, fixtures, reactions, portfolio, editorial, semantic, gate] =
 		await Promise.all([
-			import('../src/i18n/text/unicode.ts'),
-			import('../src/i18n/text/slug-identity.ts'),
-			import('../src/i18n/text/fixtures.ts'),
-			import('../src/reactions/slug-regex.ts'),
-			import('../src/portfolio/data/schema.ts'),
-			import('../src/editorial/type/tokens.ts'),
-			import('../src/editorial/type/semantic-tokens.ts'),
+			import('../../src/i18n/text/unicode.ts'),
+			import('../../src/i18n/text/slug-identity.ts'),
+			import('../../src/i18n/text/fixtures.ts'),
+			import('../../src/reactions/slug-regex.ts'),
+			import('../../src/portfolio/data/schema.ts'),
+			import('../../src/editorial/type/tokens.ts'),
+			import('../../src/editorial/type/semantic-tokens.ts'),
 			import('../check-i18n/policy.mjs'),
 		]);
 

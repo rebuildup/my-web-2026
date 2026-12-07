@@ -52,9 +52,9 @@
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ANOMALY_WINDOW_MS, createAnomalyMonitor } from '../src/http/middleware/anomaly-monitor.ts';
+import { ANOMALY_WINDOW_MS, createAnomalyMonitor } from '../../src/http/middleware/anomaly-monitor.ts';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const FIXTURE_DIR = resolve(REPO_ROOT, 'quality', 'fixtures', 'request-anomaly-monitor');
 
 /**

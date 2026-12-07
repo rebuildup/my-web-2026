@@ -14,7 +14,7 @@
  *
  * Each of those is a one-line fix at the source, and each is invisible
  * in a screenshot. This gate makes them fail-closed in `validate:fast`,
- * before `typecheck`, following the `scripts/check/release/release-assets.mjs` pattern
+ * before `typecheck`, following the `scripts/check/release/assets.mjs` pattern
  * (pure function seam + `main()` + ESM guard, unit-tested by
  * `scripts/check-app/icons.test.mjs`).
  *
@@ -62,7 +62,7 @@ import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
-const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 export const HEAD_ROUTE_PATH = 'src/routes/__root.tsx';
 export const MANIFEST_PATH = 'public/site.webmanifest';
@@ -530,7 +530,7 @@ async function main() {
 }
 
 // ESM main-module guard: importing this file for testing must not run
-// the gate (same pattern as scripts/check/release/release-assets.mjs).
+// the gate (same pattern as scripts/check/release/assets.mjs).
 if (import.meta.url === `file://${process.argv[1]}`) {
 	await main();
 }

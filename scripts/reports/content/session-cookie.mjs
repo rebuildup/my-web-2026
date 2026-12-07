@@ -23,7 +23,7 @@
  * regression can never be laundered into a clean-looking screenshot.
  *
  * Usage:
- *   pnpm exec vitest run src/cloudflare/identity/session-cookie-contract.test.ts \
+ *   pnpm exec vitest run src/cloudflare/identity/sessionCookieContract.test.ts \
  *     --reporter=verbose > .tmp/cookie-contract/run.log 2>&1
  *   node scripts/reports/content/session-cookie.mjs \
  *     .tmp/cookie-contract/run.log .tmp/cookie-contract/report.html
@@ -215,7 +215,7 @@ ${negativeRows}
 ${maskingSection}
 
 <div class="note">
-Reproduce: <code>pnpm exec vitest run src/cloudflare/identity/session-cookie-contract.test.ts --reporter=verbose</code> — the evaluator drops cookie values at parse time and <code>record()</code> masks every header it keeps, so this report (and the CI log) cannot contain a session token or a user record. No real secret value and no real personal information is read or printed by this check; the only account named above is the synthetic local fixture.
+Reproduce: <code>pnpm exec vitest run src/cloudflare/identity/sessionCookieContract.test.ts --reporter=verbose</code> — the evaluator drops cookie values at parse time and <code>record()</code> masks every header it keeps, so this report (and the CI log) cannot contain a session token or a user record. No real secret value and no real personal information is read or printed by this check; the only account named above is the synthetic local fixture.
 </div>
 </main>
 </html>

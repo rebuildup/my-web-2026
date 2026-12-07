@@ -4,7 +4,7 @@
  *
  * What this script is for
  * -----------------------
- * The offline gate (`scripts/check-a11y/axe/axe.mjs`) checks
+ * The offline gate (`scripts/check-a11y/axe/run.mjs`) checks
  * that the manifest, the ledger and the fixtures agree. It never
  * renders a story, so it can never observe a violation — the only
  * device that can is the browser audit

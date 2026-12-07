@@ -1,12 +1,12 @@
 # Secret drift / rotation 期限ステータス
 
 > Issue #477 の operator リファレンス。既存の secret SoT（ADR-0015）と
-> [`infisical-secrets.md`](infisical-secrets.md) を拡張するものであり、
+> [`infisical-secrets.md`](infisical.md) を拡張するものであり、
 > **置き換えない**。cross-link:
-> [`AGENTS.md §4`](../../AGENTS.md) /
-> [`ADR-0015`](../adr/ADR-0015-infisical-env-management.md) /
-> [`cloudflare-workers-builds.md`](cloudflare-workers-builds.md) /
-> [`release.md`](../release.md).
+> [`AGENTS.md §4`](../../../AGENTS.md) /
+> [`ADR-0015`](../../adr/ADR-0015-infisical-env-management.md) /
+> [`cloudflare-workers-builds.md`](../ci/cloudflare-workers-builds.md) /
+> [`release.md`](../../release.md).
 >
 > **status-only 契約。** この gate は secret の値を読み取らず、
 > どこにも保存せず、出力もしない（AGENTS.md §4、Issue #139 の経緯）。
@@ -20,7 +20,7 @@ runtime secret 名簿には 2 つの事実がある。
 | 事実 | 「前」 | 「後」（本 gate） |
 | --- | --- | --- |
 | **drift**：Infisical の inventory が契約と一致しているか | `scripts/check-cf/secrets.mjs --execute` の transcript にしか無い。CI ログには残らない | 名前ごとに `MATCH` / `MISSING` / `UNEXPECTED` / `NOT_OBSERVED` として判定される |
-| **期限**：rotation の cadence を超えたか | [`infisical-secrets.md`](infisical-secrets.md) §2.1 の prose だけ | ledger の cadence + 記録日 + 現在日から `OVERDUE` / `DUE_SOON` を計算 |
+| **期限**：rotation の cadence を超えたか | [`infisical-secrets.md`](infisical.md) §2.1 の prose だけ | ledger の cadence + 記録日 + 現在日から `OVERDUE` / `DUE_SOON` を計算 |
 
 値の照合は行わない。Cloudflare の Worker binding 値は API で読み戻せず
 （値読み取り endpoint が無い）、Infisical も値を保持しない設計なので、この 2 つが
@@ -72,7 +72,7 @@ ledger 側の 2 状態（`MISSING_ROW` / `EXTRA_ROW`）を加えた 6 である�
 
 ## 4. ledger の読み方と更新
 
-`quality/secret-rotation-ledger.json` は [`infisical-secrets.md`](infisical-secrets.md)
+`quality/ledgers/rotation-ledger.json` は [`infisical-secrets.md`](infisical.md)
 §2.1 の **Cadence 列**の機械可読投影であり、runbook の写しではない。
 同じことを 2 か所に書くと片方が腐るので、片方を消すなら runbook 側。
 
@@ -126,7 +126,7 @@ pnpm run secrets:status:check -- --observation=.tmp/cf-secrets-prod.txt
 | 観測 | 意味 | 対応 |
 | --- | --- | --- |
 | `MISSING` | 契約の required name を観測した環境が持っていない | §7 の canonical path で再投入する（`docs/runbook/ci/cloudflare-workers-builds.md`）。投入後に同じ観測を取り直す。**値の貼付けはしない** |
-| `MISSING_ROW` | 契約の name に ledger 行が無い | `quality/secret-rotation-ledger.json` に行を追加する。新規 runtime secret 追加は [`infisical-secrets.md`](infisical-secrets.md) §4.1 の手順（runbook 更新も同じ PR で行う） |
+| `MISSING_ROW` | 契約の name に ledger 行が無い | `quality/ledgers/rotation-ledger.json` に行を追加する。新規 runtime secret 追加は [`infisical-secrets.md`](infisical.md) §4.1 の手順（runbook 更新も同じ PR で行う） |
 | `EXTRA_ROW` | 契約に無い name の ledger 行がある | 該当行を削除する。削除するのは ledger の行だけで、Infisical 側の実体を消すのは別の operator 判断 |
 | `OVERDUE` | cadence 超過 | runbook の `driver` を operator 承認つきで実行し、rotation と同じ PR で `last_rotated_at` を更新する（§4） |
 | `UNEXPECTED` | 環境が契約に無い name を持つ | 正常。削除要否は owner 判断。gate は報告のみ |

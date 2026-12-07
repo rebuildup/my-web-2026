@@ -4,7 +4,7 @@
 > Gate: `pnpm run publication:redaction:check` (`validate:fast`)
 > Library: `scripts/reports/content/personal-data.mjs`
 > Corpus: `docs/migration/personal-data-review/corpus.json`
-> Evidence: [`docs/verification/privacy/publication-redaction-review.md`](../verification/privacy/publication-redaction-review.md)
+> Evidence: [`docs/verification/privacy/publication-redaction-review.md`](../../verification/privacy/publication-redaction-review.md)
 > Grounded: 2026-10-19
 
 ## 何をゲートが決めるのか
@@ -245,7 +245,7 @@ privacy に関係する変更は依然として失効する。
     実データ経路が無いことは上の E005 の項目のとおりである。
   - 誰が公开发布を判断しているか: owner が管理する Notion データソースの
     record ごとの `status` / `visibility`、および移行の owner 公開台帳
-    `docs/migration/portfolio-2025-to-2026-publication.json`。
+    `docs/migration/portfolio-2025/publication.json`。
   - 残的是什么: 名前表記やファイル名の書き換えは owner の内容判断であり、
     この gate と agent は代理しない。書き換えたい場合は Notion 側で
     編集してから再 ingest する。

@@ -44,7 +44,7 @@
  *        entry nobody fetches is reported as unreviewed, never
  *        silently green.
  * 3. **The review is a reviewed record, and it is pinned to a commit.**
- *    `quality/tool-artifact-inventory.json` records, per Tool, the
+ *    `quality/artifact-inventory.json` records, per Tool, the
  *    commit plus the digests of the license file and of the lockfile
  *    that a human looked at. Evidence is only evidence *about a
  *    commit*: a bump that changes the pin, the license text or the
@@ -113,7 +113,7 @@ export interface OutboundObservation {
 	readonly hosts: readonly string[];
 }
 
-/** One Tool's entry in `quality/tool-artifact-inventory.json`. */
+/** One Tool's entry in `quality/artifact-inventory.json`. */
 export interface ReviewedToolRecord {
 	readonly pinned_sha: string;
 	readonly license: {
@@ -576,7 +576,7 @@ export function evaluateToolArtifactInventory(input: ToolInventoryInput): ToolIn
 					'REVIEW_RECORD_MISSING',
 					severity,
 					input.slug,
-					'quality/tool-artifact-inventory.json carries no reviewed entry for this Tool, so its license and dependency evidence has never been reviewed',
+					'quality/artifact-inventory.json carries no reviewed entry for this Tool, so its license and dependency evidence has never been reviewed',
 					'run `pnpm run tools:artifact:update` and review the generated diff',
 				),
 			);

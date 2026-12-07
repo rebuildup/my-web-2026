@@ -42,7 +42,7 @@ import {
 	summarizeLedger,
 } from './screenreader.mjs';
 
-const REPO_ROOT = new URL('..', import.meta.url).pathname;
+const REPO_ROOT = new URL('../../../', import.meta.url).pathname;
 const TODAY = new Date('2026-10-23T00:00:00Z');
 
 /** The committed ledger. */

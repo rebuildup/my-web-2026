@@ -148,7 +148,7 @@ the write policy is the production one, the bindings stay local, and no
 write can reach production.
 
 Full contract, failure modes and the verification artefacts:
-[`docs/runbook/review/development-data-source.md`](runbook/development-data-source.md).
+[`docs/runbook/review/development-data-source.md`](runbook/review/development-data-source.md).
 
 ### Fallback: `pnpm run generate:dev-vars`
 
@@ -194,7 +194,7 @@ the Worker — see `scripts/run/deploy-inner.mjs#AUDIT_ONLY_SECRETS`
 for the deploy-time contract that prevents the legacy binding from
 resurrecting on subsequent deploys. The legacy → versioned migration
 is the production-side Phase B work (Issue #89), gated per
-[`docs/runbook/ci/cloudflare-workers-builds.md`](runbook/cloudflare-workers-builds.md).
+[`docs/runbook/ci/cloudflare-workers-builds.md`](runbook/ci/cloudflare-workers-builds.md).
 Local `generate:dev-vars` does NOT need Phase B to run to function;
 it always reads the current `secrets.required`.
 
@@ -462,7 +462,7 @@ merits, because the gate itself refuses an unreasoned one.
 
 Two workflow gates exist because they answer different questions:
 `lint:ci` (actionlint) owns YAML syntax, and
-[`ci:pins:check`](security/supply-chain-actions-pinning.md) owns the
+[`ci:pins:check`](security/supply-chain/actions-pinning.md) owns the
 Actions supply chain — pinned commit SHAs, least-privilege job
 tokens, and the rule that CI can neither read a secret value nor
 deploy production or publish a Release.
@@ -475,7 +475,7 @@ when an installed dependency can execute code during `pnpm install`
 `prepare` of a git-hosted dependency) that the reviewed policy in
 `quality/security/install-scripts.json` has no record for, or when that record
 and pnpm's execution allow-list (`pnpm-workspace.yaml`) disagree. See
-[`docs/runbook/ci/install-script-audit.md`](runbook/install-script-audit.md).
+[`docs/runbook/ci/install-script-audit.md`](runbook/ci/install-script-audit.md).
 
 ### Route × quality-gate coverage
 
@@ -562,7 +562,7 @@ module level, read it only inside the handler, and still be pulled
 into the preview by a story that imports nothing but its export types.
 So server-only bindings are resolved with `await import(…)` **inside**
 the handler body (`src/home/reactions/load.ts`,
-`src/admin/emoji-catalog/load.ts`), and a dynamic `import()` outside
+`src/admin/emoji/load.ts`), and a dynamic `import()` outside
 every handler body is walked even when no export reaches the
 declaration that holds it. The seam edge itself is printed as `seam`,
 not hidden. The factory is found under whatever local name the module
@@ -727,9 +727,9 @@ node --test scripts/check-text/editorial-approval.test.mjs  # 4 状態の fixtur
 この gate は **差分** を対象にするため、`validate:fast` ではなく CI の
 `validate` ジョブの `Copy editorial approval gate` ステップ（`pull_request`
 イベントのみ）で走る。運用手順は
-[`docs/runbook/review/copy-editorial-approval.md`](../runbook/copy-editorial-approval.md)、
+[`docs/runbook/review/copy-editorial-approval.md`](runbook/review/copy-editorial-approval.md)、
 検証記録は
-[`docs/verification/copy/editorial-approval-gate.md`](../verification/copy/editorial-approval-gate.md)。
+[`docs/verification/copy/editorial-approval-gate.md`](verification/copy/editorial-approval-gate.md)。
 
 ## 公開 copy の review date (Issue #437)
 
@@ -738,7 +738,7 @@ node --test scripts/check-text/editorial-approval.test.mjs  # 4 状態の fixtur
 **review pending** として列挙する gate。対象は 2 ファイル:
 **公開 copy の surface 宣言**（`quality/text/editorial-surfaces.json` — #506 と
 同じ宣言を読むので「公開 copy」の定義は 1 つだけ）と、**owner の記録**
-（`quality/stale-content-review.json`）。
+（`quality/stale-review.json`）。
 
 ```bash
 pnpm run copy:stale:check                          # gate
@@ -756,11 +756,11 @@ node --test scripts/check-stale/content-review.test.mjs  # 4 状態の fixture
 exit 2** で、pass にはしない。gate は `src/**` に書かない・文を消さない・
 置換文案を提案しない・採点しない。公開からの除去は owner の決定である。
 
-契約の本文は [`docs/domain/content-review.md`](../domain/content-review.md)、
+契約の本文は [`docs/domain/content-review.md`](domain/content-review.md)、
 運用手順は
-[`docs/runbook/ci/stale-content-review.md`](../runbook/stale-content-review.md)、
+[`docs/runbook/ci/stale-content-review.md`](runbook/ci/stale-content-review.md)、
 検証記録は
-[`docs/verification/content/stale-text-review.md`](../verification/content/stale-text-review.md)。
+[`docs/verification/content/stale-copy-review.md`](verification/content/stale-copy-review.md)。
 
 ## 日本語 copy のレビュー対象レポート (Issue #425)
 
@@ -781,7 +781,7 @@ pnpm run copy:diff:report -- --base=release-0-7-0 --strict # attention を exit 
 node --test scripts/collect-japanese/text-review.test.mjs
 ```
 
-対象は `quality/text/japanese-review-surfaces.json` の opt-in 宣言である。
+対象は `quality/text/japanese-surfaces.json` の opt-in 宣言である。
 公開 UI copy と About の glob は #506 の
 `quality/text/editorial-surfaces.json` を `baseDeclaration` として参照し、
 記事 Markdown の glob だけを足す。抽出・diff の helper は
@@ -791,9 +791,9 @@ CI では `validate` ジョブの `Japanese copy review targets` ステップ
 （`pull_request` イベントのみ）が JSON / text を
 `japanese-text-review-report-<sha>` artifact として残す。`validate:fast` には
 入れない（差分を読むため）。運用手順は
-[`docs/runbook/japanese-text-review.md`](../runbook/japanese-text-review.md)、
+[`docs/runbook/review/japanese-copy.md`](runbook/review/japanese-copy.md)、
 検証記録は
-[`docs/verification/copy/japanese-diff-report.md`](../verification/copy/japanese-diff-report.md)。
+[`docs/verification/copy/japanese-diff-report.md`](verification/copy/japanese-diff-report.md)。
 
 ## Cross-engine compat matrix
 

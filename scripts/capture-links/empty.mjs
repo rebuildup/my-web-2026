@@ -53,7 +53,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serveDirectory } from '../capture-error/state-gallery.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** The shipped story the capture renders. */
 export const STORY_MODULE = 'src/about/components/LinksPage.stories.tsx';

@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 
 import { ManifestError, formatReport, loadManifest, runCheck } from './baseline.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const CHECKER = join(REPO_ROOT, 'scripts/check-browser/baseline.mjs');
 
 const SUPPORT_HIGH = {

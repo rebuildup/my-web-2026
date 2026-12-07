@@ -16,7 +16,7 @@
 
 import { notionProjects } from '../../../portfolio/notion/reader.ts';
 import type { PortfolioProject } from '../../../portfolio/data/schema.ts';
-import manifest from '../../../../scripts/build-github/profile-works.mjs';
+import manifest from './manifest.json';
 
 export type GithubProfileWorkRole = 'hero' | 'grid';
 

@@ -56,7 +56,7 @@ import { AUDIT_ONLY_SECRETS, REQUIRED_RUNTIME_SECRETS } from '../../_cloudflare/
 import { BOM_FORMAT, SBOM_FILE_NAME, SPEC_VERSION, collectLockPackages, collectPatchedDependencies, generateSbom, identityKey, integrityToCycloneDxHash, npmPurl, parseYamlDocuments, sbomDirFor, serializeSbom, sha256Hex } from '../../generate/sbom.mjs';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
-const repoRoot = resolve(here, '..');
+const repoRoot = resolve(here, '../../../');
 
 /**
  * Secret names the SBOM must never mention, taken from the
@@ -562,7 +562,7 @@ function main() {
 }
 
 // ESM main-module guard: importing this file for testing must not run
-// the gate (same pattern as scripts/check/release/release-assets.mjs).
+// the gate (same pattern as scripts/check/release/assets.mjs).
 if (import.meta.url === `file://${process.argv[1]}`) {
 	try {
 		main();

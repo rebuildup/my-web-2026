@@ -8,7 +8,7 @@
 > **status-only 契約**が本 runbook の中心にある。出力は verdict・
 > reason code・件数のみで、**object key・key 断片・namespace・source path・
 > credential を一切出さない**（AGENTS.md §4、
-> [`infisical-secrets.md`](infisical-secrets.md) の precedent、
+> [`infisical-secrets.md`](../secrets/infisical.md) の precedent、
 > [`r2-media-key-set-audit.md`](r2-media-key-set-audit.md) と同じ契約）。
 
 ---
@@ -16,8 +16,8 @@
 ## 1. 何を強制しているのか
 
 公開画像（R2 custom domain 経由）は **bucket に存在すれば誰でも取得できる**
-（[`docs/portfolio/decisions.md`](../portfolio/decisions.md) Decision 5、
-[`r2-media-visibility.md`](../security/r2-media-visibility.md)）。
+（[`docs/portfolio/decisions.md`](../../portfolio/decisions.md) Decision 5、
+[`r2-media-visibility.md`](../../security/data/r2-media-visibility.md)）。
 その結果、復旧手順が守るべき不変条件は 3 つになる。
 
 | # | 不変条件 | 誰が決めるか |
@@ -122,7 +122,7 @@ Exit codes:
 ### 4.2 実 R2 binding（local fixture）
 
 ```bash
-pnpm exec vitest run test/contract/r2/restore.test.ts   # 削除→復旧→配信
+pnpm exec vitest run test/contract/r2/media-restore.test.ts   # 削除→復旧→配信
 pnpm exec vitest run src/cloudflare/media/restore.test.ts        # 純ロジック
 ```
 
@@ -138,7 +138,7 @@ production への復旧 write は operator 専用。
 
 - `MEDIA` への write には R2 スコープ credential が必要で、
   `.github/workflows/**` は Cloudflare credential を保持しない
-  （[`cloudflare-workers-builds.md`](cloudflare-workers-builds.md)）。
+  （[`cloudflare-workers-builds.md`](../ci/cloudflare-workers-builds.md)）。
   したがって **CI は復旧を実行しない**。
 - 本番 write は事故対応としてのみ行い、通常の release には含めない。
   key-set 監査（Issue #577）と同様、credential 供給は operator の責務である。
@@ -193,15 +193,15 @@ reason code は §5 の表が全体であり、自由なメッセージは出さ
 
 ## 参照
 
-- [`src/cloudflare/media/restore.ts`](../../src/cloudflare/media/restore.ts) —
+- [`src/cloudflare/media/restore.ts`](../../../src/cloudflare/media/restore.ts) —
   復旧契約の実装（純ロジック・status-only）。
-- [`src/cloudflare/media/visibility.ts`](../../src/cloudflare/media/visibility.ts) —
+- [`src/cloudflare/media/visibility.ts`](../../../src/cloudflare/media/visibility.ts) —
   可視性ゲート（`classifyMediaKey` / `PUBLIC_MEDIA_PREFIXES` の SoT）。
-- [`scripts/r2-media/restore-proof.mjs`](../../scripts/r2-media/restore-proof.mjs) —
+- [`scripts/r2-media/restore-proof.mjs`](../../../scripts/r2-media/restore-proof.mjs) —
   fixture proof CLI（`quality/fixtures/r2-media-restore/` を実行）。
-- [`docs/security/data/r2-media-visibility.md`](../security/r2-media-visibility.md) —
+- [`docs/security/data/r2-media-visibility.md`](../../security/data/r2-media-visibility.md) —
   コードが強制する範囲 / しない範囲。
 - [`docs/runbook/data/r2-media-key-set-audit.md`](r2-media-key-set-audit.md) —
   production の read-only 監査（Issue #577）。
-- [`docs/runbook/secrets/infisical.md`](infisical-secrets.md) —
+- [`docs/runbook/secrets/infisical.md`](../secrets/infisical.md) —
   status-only 出力の precedent。

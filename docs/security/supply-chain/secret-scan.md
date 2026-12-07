@@ -2,9 +2,9 @@
 
 > Canonical operator reference for the deterministic, pre-merge credential
 > scan introduced by Issue #475. Cross-linked from
-> [`AGENTS.md §4`](../../AGENTS.md),
-> [`docs/runbook/secrets/infisical.md`](../runbook/infisical-secrets.md),
-> and [`quality/profile.yaml`](../../quality/profile.yaml).
+> [`AGENTS.md §4`](../../../AGENTS.md),
+> [`docs/runbook/secrets/infisical.md`](../../runbook/secrets/infisical.md),
+> and [`quality/profile.yaml`](../../../quality/profile.yaml).
 >
 > **Scope.** This runbook answers four questions:
 >
@@ -169,7 +169,7 @@ see.
 There is deliberately no "here is the value" affordance. If you need to
 know what the credential IS, read the file you already have access to —
 or, for a live environment value, follow the status-only flows in
-[`docs/runbook/secrets/infisical.md`](../runbook/infisical-secrets.md).
+[`docs/runbook/secrets/infisical.md`](../../runbook/secrets/infisical.md).
 
 ## 4. Normal and abnormal observation
 
@@ -295,9 +295,9 @@ $ pnpm run secret:scan --report=.tmp/secret-scan.html
 accepted and ignored.)
 
 Screenshot of that failing report:
-[`docs/verification/supply-chain/secret-scan-fail.webp`](../verification/supply-chain/secret-scan-fail.webp).
+[`docs/verification/supply-chain/secret-scan-fail.webp`](../../verification/supply-chain/secret-scan-fail.webp).
 
-![Failing secret-scan report rendered from synthetic dummy credentials](../verification/supply-chain/secret-scan-fail.webp)
+![Failing secret-scan report rendered from synthetic dummy credentials](../../verification/supply-chain/secret-scan-fail.webp)
 
 The image is a *picture of a report*, not proof on its own. The
 reproducible proof is `pnpm run secret:scan:self-test` plus

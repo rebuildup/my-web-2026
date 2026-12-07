@@ -73,7 +73,7 @@
 	"actions": {
 		"intake_recorded": {
 			"duty": "The report has one intake record (channel, class, date) and no public copy of exploit detail.",
-			"enforced_by": ["docs/security.md", "docs/security/security-txt.md"]
+			"enforced_by": ["docs/security.md", "docs/security/well-known.md"]
 		},
 		"triage_priority_recorded": {
 			"duty": "P0-P3 and the rule that produced it are written down next to the report record.",
@@ -224,7 +224,7 @@
 			"purpose": "The published policy a reporter reads (reporting channels, urgent path)."
 		},
 		{
-			"path": "docs/security/security-txt.md",
+			"path": "docs/security/well-known.md",
 			"purpose": "Issue #468 — the RFC 9116 document that is still unpublished, and the channel question this flow must not answer by guessing."
 		},
 		{

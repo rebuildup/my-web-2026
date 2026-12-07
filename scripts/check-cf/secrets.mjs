@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * `scripts/check-cf/secrets.mjs` — operator diagnostic for Infisical ↔ Cloudflare
+ * `check-cf-secrets.mjs` — operator diagnostic for Infisical ↔ Cloudflare
  * Worker secret name parity (ADR-0015 §7).
  *
  * Tier 1 (runtime contract) check:
@@ -22,14 +22,13 @@
  * Usage:
  *   pnpm run infisical:check:cf                              # dry-run
  *   pnpm run infisical:check:cf -- --execute                 # actually call Infisical API
- *   pnpm run infisical:check:cf -- --execute --env=dev
+ *   pnpm run infisical:check:cf -- --execute --environment=dev
  *
  * Invariants:
  *   - argv / log / error message NEVER carries a secret value
  *   - default mode is dry-run (no Infisical API call)
  *   - Tier 2 is static; Tier 3 is read-only against the live Worker
  */
-
 import { existsSync, readFileSync } from 'node:fs';
 import { request as httpsRequest } from 'node:https';
 import { dirname, resolve } from 'node:path';
@@ -40,7 +39,7 @@ import { ACCOUNT_ID, WORKER_NAME } from '../_cloudflare/identity.mjs';
 import { listWorkerSecretNameList } from '../_worker/secrets.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = resolve(HERE, '..');
+const REPO_ROOT = resolve(HERE, '../../');
 
 const INFISICAL_API_URL_DEFAULT = 'https://secrets.rebuildup.dev';
 const HTTPS_TIMEOUT_MS = 10_000;
@@ -64,18 +63,18 @@ const PRE_DEPLOY_TRANSITION_WORKER_SECRETS = [
 // `.infisical.json` schema (ADR-0015 §1 Decision). workspaceId is the
 // canonical SoT — committed, no secrets, validated as UUID v4 by
 // `scripts/infisical/bootstrap.mjs` on write.
-const ALLOWED_INFISICAL_JSON_KEYS = new Set(['workspaceId', 'defaultEnv']);
+const ALLOWED_INFISICAL_JSON_KEYS = new Set(['workspaceId', 'defaultEnvironment']);
 const REQUIRED_INFISICAL_JSON_KEYS = ['workspaceId'];
 
 function printHelp() {
-	console.log(`Usage: scripts/check-cf/secrets.mjs [--execute] [--dry-run] [--env=<prod|dev>] [--worker-contract=<auto|transition|final>] [--require-live-worker]
+	console.log(`Usage: check-cf-secrets.mjs [--execute] [--dry-run] [--environment=<prod|dev>] [--worker-contract=<auto|transition|final>] [--require-live-worker]
 
 Verify the Infisical / Cloudflare secret name contract (ADR-0015 §7).
 
 Tier 1 (runtime)      — Infisical API list of secret names.
 Tier 2 (deploy-time)  — the Build Output's actual secret bindings, compared
                         against the shared runtime contract
-                        (scripts/_cloudflare/contract.mjs).
+                        (_cloudflare-contract.mjs).
 Tier 3 (live worker)  — the shared Worker secret API against the actually
                         bound Worker secrets (when CLOUDFLARE_API_TOKEN is
                         set). Drift between Tier 1 / Tier 3 = high severity.
@@ -91,7 +90,7 @@ Options:
                             (operator gate required; Tier 3 is optional unless
                             --require-live-worker is set)
   --dry-run                 parse args + show expected check only (default)
-  --env=<name>      Infisical env (default: 'prod')
+  --environment=<name>      Infisical environment (default: 'prod')
   --worker-contract=<mode>   live Worker expectation: transition=4-name (default,
                              before legacy deletion), final=versioned 3-name
   --require-live-worker      require Tier 3; a Worker-scoped credential must be
@@ -103,7 +102,7 @@ function parseArgs(argv) {
 	const args = {
 		execute: false,
 		dryRun: true,
-		env: 'prod',
+		environment: 'prod',
 		workerContract: 'auto',
 		requireLiveWorker: false,
 	};
@@ -119,16 +118,16 @@ function parseArgs(argv) {
 			args.execute = false;
 			args.dryRun = true;
 			explicitMode = '--dry-run';
-		} else if (arg.startsWith('--env=')) {
-			args.env = arg.slice('--env='.length);
+		} else if (arg.startsWith('--environment=')) {
+			args.environment = arg.slice('--environment='.length);
 		} else if (arg.startsWith('--config=')) {
 			// Removed in the #247 cleanup: `--config` authorized nothing
-			// and named a file this repo deletes. Rejected, not
+			// and named a file this repository deletes. Rejected, not
 			// ignored, so a stale caller cannot believe it selected a
 			// target.
 			throw new Error(
 				'--config is no longer accepted; production identity comes from ' +
-					'scripts/_cloudflare/identity.mjs and the secret contract from scripts/_cloudflare/contract.mjs (Issue #247).',
+					'_cloudflare-identity.mjs and the secret contract from _cloudflare-contract.mjs (Issue #247).',
 			);
 		} else if (arg.startsWith('--worker-contract=')) {
 			args.workerContract = arg.slice('--worker-contract='.length);
@@ -141,9 +140,9 @@ function parseArgs(argv) {
 			throw new Error(`unknown argument: ${arg}`);
 		}
 	}
-	if (args.env !== 'prod' && args.env !== 'dev') {
+	if (args.environment !== 'prod' && args.environment !== 'dev') {
 		throw new Error(
-			`--env must be 'prod' or 'dev' (got: ${JSON.stringify(args.env)})`,
+			`--environment must be 'prod' or 'dev' (got: ${JSON.stringify(args.environment)})`,
 		);
 	}
 	if (!['auto', 'transition', 'final'].includes(args.workerContract)) {
@@ -200,7 +199,7 @@ function readInfisicalWorkspaceId() {
  * list is reported (not silently swallowed) because drift between
  * Infisical and the live Worker is a high-severity finding.
  */
-function _buildWranglerDiagnosticEnv(sourceEnv = process.env) {
+export function buildWranglerDiagnosticEnv(sourceEnv = process.env) {
 	const env = { ...sourceEnv };
 	// Wrangler needs only Cloudflare authentication. Do not propagate
 	// Infisical credentials into an unrelated child process.
@@ -304,7 +303,7 @@ async function listInfisicalSecrets(apiUrl, accessToken, workspaceId, env) {
 	const url = new URL(apiUrl);
 	const params = new URLSearchParams({
 		workspaceId,
-		env,
+		environment: env,
 		viewSecretValue: 'false',
 	});
 	// V3 deprecated LIST endpoint is `GET /api/v3/secrets/raw` (NOT
@@ -412,11 +411,11 @@ async function main() {
 	const override = process.env.CLOUDFLARE_ACCOUNT_ID;
 	if (override && override !== ACCOUNT_ID) {
 		throw new Error(
-			`CLOUDFLARE_ACCOUNT_ID=${override} does not match the canonical account ${ACCOUNT_ID}. This repo owns one account; an override may not retarget production.`,
+			`CLOUDFLARE_ACCOUNT_ID=${override} does not match the canonical account ${ACCOUNT_ID}. This repository owns one account; an override may not retarget production.`,
 		);
 	}
 
-	console.log(`[check-cf-secrets] env=${args.env}`);
+	console.log(`[check-cf-secrets] environment=${args.environment}`);
 	console.log(`[check-cf-secrets] account=${ACCOUNT_ID} worker=${WORKER_NAME}`);
 	console.log(
 		`[check-cf-secrets] deploy-time secret bindings=${JSON.stringify(buildOutputSecrets ?? REQUIRED_RUNTIME_SECRETS)}` +
@@ -428,7 +427,7 @@ async function main() {
 
 	if (args.dryRun) {
 		console.log(
-			`[dry-run] would verify: Infisical ${args.env} contains ` +
+			`[dry-run] would verify: Infisical ${args.environment} contains ` +
 				`runtime 4-name contract (${RUNTIME_REQUIRED_SECRETS.join(', ')})`,
 		);
 		console.log(
@@ -487,12 +486,12 @@ async function main() {
 
 	let exitCode = 0;
 	try {
-		console.log(`[execute] Listing Infisical ${args.env} secrets...`);
+		console.log(`[execute] Listing Infisical ${args.environment} secrets...`);
 		const infisicalNames = await listInfisicalSecrets(
 			apiUrl,
 			accessToken,
 			workspaceId,
-			args.env,
+			args.environment,
 		);
 		const runtimeCheck = compareNameLists(
 			infisicalNames,

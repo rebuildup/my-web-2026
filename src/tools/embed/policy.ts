@@ -108,7 +108,7 @@
  *     `pnpm run tools:check` inside `validate:fast`)
  *   - `src/routes/tools.$slug.tsx` (runtime gate — fail closed to a
  *     "blocked" placeholder)
- *   - `src/tools/use-tool-host-message.ts` (message channel)
+ *   - `src/tools/useToolHostMessage.ts` (message channel)
  *
  * The file is deliberately dependency-free (no manifest import, no
  * React, no DOM access) so the Node verifier can import it directly
@@ -838,7 +838,7 @@ export interface ToolMessageGuardOptions {
  * `event.origin` is consulted. So this branch is a defence-in-depth
  * helper for callers that DO know the frame origin (the build-time
  * gate derives it from the declared `external_url`;
- * `src/tools/use-tool-host-message.ts` passes nothing, which is why
+ * `src/tools/useToolHostMessage.ts` passes nothing, which is why
  * the runtime defence is `event.origin` + `event.source` equality).
  * Only the unit test exercises the mismatch branch — it is not a
  * runtime guarantee, and the runtime does not claim one.

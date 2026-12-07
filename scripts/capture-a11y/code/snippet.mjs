@@ -84,7 +84,7 @@ import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { collectEvidence, renderGateSummary } from '../../check-table/code-a11y.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 
 /** The shipped fixture the capture renders. */
 export const FIXTURE_MODULE = 'src/editorial/blocks/table.tsx';

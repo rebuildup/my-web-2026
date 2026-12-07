@@ -48,7 +48,7 @@ import {
 } from './portfolio-production.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = resolve(HERE, '..');
+const REPO_ROOT = resolve(HERE, '../../');
 
 // Path to the shipped release manifest, derived from the current
 // package.json#version. Used by the integration tests below.

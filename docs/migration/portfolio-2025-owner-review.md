@@ -8,7 +8,7 @@ classification script.
 
 ## How to approve a row
 
-Edit `docs/migration/portfolio-2025-role-overrides.json`:
+Edit `docs/migration/portfolio-2025/role-overrides.json`:
 
 - add a `publication_overrides` entry for the `legacy_id`,
 - set `publication: "approved"` and `publication_visibility: "public"`,

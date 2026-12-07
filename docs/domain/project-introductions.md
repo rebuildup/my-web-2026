@@ -74,7 +74,7 @@ provenance や `appliedAt` が動くことはない。
 
 ## 4. Freshness と failure semantics
 
-表示状態は 4 つ（`src/projects/state.ts#evaluateFreshness`）。
+表示状態は 4 つ（`src/home/feed/live/state.ts#evaluateFreshness`）。
 
 | 状態 | 条件 | 表示 |
 | --- | --- | --- |

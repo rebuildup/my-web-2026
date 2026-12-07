@@ -2,7 +2,7 @@
  * Decide which test files need the Workers test pool connection
  * (Issue #618).
  *
- * `test/setup/better-auth-schema.ts` imports `cloudflare:test` to reach
+ * `test/setup/betterAuthSchema.ts` imports `cloudflare:test` to reach
  * `env.DB`. That import connects the test file to the pool (Miniflare)
  * and costs ~2.4s per test FILE — paid by every file while the setup
  * imported it unconditionally. Only files whose runtime import graph

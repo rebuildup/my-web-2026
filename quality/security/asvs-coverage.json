@@ -75,12 +75,12 @@
 			"level": "L2",
 			"requirement": "Verify that the application protects against Server-side Request Forgery (SSRF) attacks, by validating untrusted data against an allowlist of protocols, domains, paths and ports and sanitizing potentially dangerous characters before using the data to call another service.",
 			"applicability": "applicable",
-			"control": "fetchExternalUrl / classifyOutboundUrl (src/http/outbound/client/fetch.ts)",
+			"control": "fetchExternalUrl / classifyOutboundUrl (src/http/outbound/fetch.ts)",
 			"issues": [453],
 			"evidence": [
 				{
 					"kind": "test",
-					"path": "src/http/outbound/client/fetch.test.ts"
+					"path": "src/http/outbound/fetch.test.ts"
 				},
 				{
 					"kind": "doc",
@@ -200,12 +200,12 @@
 			"level": "L1",
 			"requirement": "Verify that cookies have the 'Secure' attribute set, and if the '\\__Host-' prefix is not used for the cookie name, the '__Secure-' prefix must be used for the cookie name.",
 			"applicability": "applicable",
-			"control": "session cookie attribute contract (src/cloudflare/identity/session-cookie-contract.ts)",
+			"control": "session cookie attribute contract (src/cloudflare/identity/sessionCookieContract.ts)",
 			"issues": [438],
 			"evidence": [
 				{
 					"kind": "test",
-					"path": "src/cloudflare/identity/session-cookie-contract.test.ts"
+					"path": "src/cloudflare/identity/sessionCookieContract.test.ts"
 				}
 			]
 		},
@@ -221,7 +221,7 @@
 			"evidence": [
 				{
 					"kind": "test",
-					"path": "src/cloudflare/identity/session-cookie-contract.test.ts"
+					"path": "src/cloudflare/identity/sessionCookieContract.test.ts"
 				}
 			]
 		},
@@ -276,7 +276,7 @@
 			"level": "L2",
 			"requirement": "Verify that HTTP responses include a Content-Security-Policy response header field which defines directives to ensure the browser only loads and executes trusted content or resources, in order to limit execution of malicious JavaScript. As a minimum, a global policy must be used which includes the directives object-src 'none' and base-uri 'none' and defines either an allowlist or uses nonces or hashes. For an L3 application, a per-response policy with nonces or hashes must be defined.",
 			"applicability": "applicable",
-			"control": "Content-Security-Policy (src/http/content-security-policy.ts)",
+			"control": "Content-Security-Policy (src/http/policy/contentSecurity.ts)",
 			"issues": [447],
 			"evidence": [],
 			"follow_up": "The shipped policy is Content-Security-Policy-Report-Only (#447). Record an owner decision and ship an enforcing policy with a test that proves enforcement; until then this requirement is unverified, not a pass."
@@ -424,7 +424,7 @@
 			"evidence": [
 				{
 					"kind": "test",
-					"path": "test/contract/r2/visibility.test.ts"
+					"path": "test/contract/r2/media-visibility.test.ts"
 				},
 				{
 					"kind": "test",
@@ -671,7 +671,7 @@
 			"control": "no authenticated data is written to client storage: the admin session is an HttpOnly cookie whose server-side row is deleted on sign-out",
 			"issues": [439],
 			"evidence": [],
-			"reason": "No module under src/ reads or writes localStorage, sessionStorage or IndexedDB, so there is no authenticated data in client storage for a client to clear. The session itself is an HttpOnly cookie (pinned by src/cloudflare/identity/session-cookie-contract.test.ts, whose forged fixtures must fail when HttpOnly is dropped) backed by a D1 row that sign-out deletes (test/contract/auth/session-logout.test.ts); no Clear-Site-Data header is sent, and none is needed while no credential is readable from script."
+			"reason": "No module under src/ reads or writes localStorage, sessionStorage or IndexedDB, so there is no authenticated data in client storage for a client to clear. The session itself is an HttpOnly cookie (pinned by src/cloudflare/identity/sessionCookieContract.test.ts, whose forged fixtures must fail when HttpOnly is dropped) backed by a D1 row that sign-out deletes (test/contract/auth/session-logout.test.ts); no Clear-Site-Data header is sent, and none is needed while no credential is readable from script."
 		},
 		{
 			"id": "V15.2.1",
@@ -680,7 +680,7 @@
 			"level": "L1",
 			"requirement": "Verify that the application only contains components which have not breached the documented update and remediation time frames.",
 			"applicability": "applicable",
-			"control": "dependency advisory gate declaration (quality/dependency-advisory-gate.json, Issue #470) — recorded as unverified for this requirement, see follow_up",
+			"control": "dependency advisory gate declaration (quality/security/advisory-gate.json, Issue #470) — recorded as unverified for this requirement, see follow_up",
 			"issues": [470, 645],
 			"evidence": [],
 			"follow_up": "The gate now runs `enforcement: block` (Issue #645) and its exception ledger is empty: every critical/high advisory in the lockfile is remediated and nothing is excepted. The one record the ledger carried (`braces`, GHSA-vfj7-8cjw-p6xm, tracking Issue #669) was retired in Issue #704 because the advisory was withdrawn upstream (GitHub Advisory Database, withdrawn 2026-10-23) and the registry no longer reports it. What is still missing for this requirement is the per-severity update and remediation time frame (for example: critical remediated within N days, high within M days) written into docs/runbook/ci/dependency-advisories.md, and a release-gate surface for pnpm run dep-audit:check — it stays CI-only because it needs the npm registry advisory endpoint. Choosing the time frames and adding a release-gate point are owner decisions (#470)."

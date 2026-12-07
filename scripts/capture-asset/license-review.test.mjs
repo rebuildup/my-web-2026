@@ -129,7 +129,7 @@ describe('harness generation', () => {
 	});
 
 	it('renders the committed record, not a hand-written sample', () => {
-		assert.equal(RECORD_RELATIVE_PATH, 'quality/asset-license-inventory.json');
+		assert.equal(RECORD_RELATIVE_PATH, 'quality/licensing/license-inventory.json');
 	});
 });
 

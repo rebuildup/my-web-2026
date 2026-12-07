@@ -14,7 +14,7 @@ import {
 	AUDITED_STORIES,
 	AUDITED_STORY_FILES,
 	PENDING_STORIES,
-} from '../browser/a11y/storybook-manifest.ts';
+} from '../../../browser/a11y/storybook-manifest.ts';
 import {
 	DECLARABLE_VERDICTS,
 	reportedRuleIds,
@@ -22,7 +22,7 @@ import {
 	storyKey,
 	storyNameFromExport,
 	verdictFor,
-} from '../browser/a11y/storybook-verdict.ts';
+} from '../../../browser/a11y/storybook-verdict.ts';
 import {
 	BASELINE_PATH,
 	EXPECTED_FAIL_FIXTURES,

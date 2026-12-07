@@ -69,7 +69,7 @@ export interface IntroductionSection {
 }
 
 /** One related repository named by the upstream README. */
-export interface RelatedRepository {
+export interface RelatedRepo {
 	readonly repo: string;
 	readonly url: string;
 	readonly label: string;
@@ -80,7 +80,7 @@ export interface ProjectIntroduction {
 	readonly title: string;
 	readonly lead: readonly RichTextNode[];
 	readonly sections: readonly IntroductionSection[];
-	readonly relatedRepositories: readonly RelatedRepository[];
+	readonly relatedRepositories: readonly RelatedRepo[];
 }
 
 /** A committed snapshot as written by the sync script. */

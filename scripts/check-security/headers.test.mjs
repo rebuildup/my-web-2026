@@ -30,7 +30,7 @@ import {
  *      of it fails — otherwise the gate proves nothing.
  */
 const HERE = dirname(fileURLToPath(import.meta.url));
-const ROOT = resolve(HERE, '..');
+const ROOT = resolve(HERE, '../../');
 const HEADERS_PATH = resolve(ROOT, 'public/_headers');
 
 function tempHeadersFile(contents) {

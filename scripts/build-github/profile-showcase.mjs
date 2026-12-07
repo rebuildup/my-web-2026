@@ -60,7 +60,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
-const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../');
 const configArg = process.argv.indexOf('--config');
 const SHOWCASE_PATH =
 	configArg > -1 && process.argv[configArg + 1]

@@ -10,8 +10,8 @@
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { TYPE } from '../src/http/github-profile/render/design';
-import { FULL_STATS, renderSurface } from './github-profile-motion-entry';
+import { TYPE } from '../../src/http/github-profile/render/design';
+import { FULL_STATS, renderSurface } from './motion-entry.ts';
 
 const outDir = process.argv[2];
 if (!outDir) {

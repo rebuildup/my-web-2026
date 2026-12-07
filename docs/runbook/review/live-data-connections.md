@@ -10,11 +10,11 @@ Phase 0 so they never block the technical sequence.
 Per-feed detail stays in the dedicated runbooks; this document is the
 order and the credential layout only:
 
-- [`github-activity-sync.md`](github-activity-sync.md) — Issues
+- [`github-activity-sync.md`](../sync/github-activity.md) — Issues
   #316 / #319 / #932
 - [`discord-presence.md`](discord-presence.md) — Issue #320
-- [`github-readme-stats.md`](github-readme-stats.md) — Issue #933
-- [`infisical-secrets.md`](infisical-secrets.md) — secret SoT boundary
+- [`github-readme-stats.md`](../sync/github-readme-stats.md) — Issue #933
+- [`infisical-secrets.md`](../secrets/infisical.md) — secret SoT boundary
 
 ## Prerequisites
 
@@ -79,7 +79,7 @@ time; nothing below waits on them except the feed it belongs to.
    [`discord-presence.md`](discord-presence.md) §1.
 2. **Readme Stats PAT** — create ONE fine-grained PAT with public-read
    scopes only; do not reuse a `repo`-scoped token on the public
-   Worker. See [`github-readme-stats.md`](github-readme-stats.md).
+   Worker. See [`github-readme-stats.md`](../sync/github-readme-stats.md).
 3. **GitHub activity credentials** — `GITHUB_TOKEN` (PAT that can read
    private repos) and `GITHUB_ACTIVITY_SALT` are already seeded in
    Infisical `dev` (Epic #928); verify presence, do not re-generate
@@ -112,7 +112,7 @@ done
 
 Only after real cards render: the `rebuildup/rebuildup` README URL
 migration is a separate-repo change in its own review flow — see
-[`github-readme-stats.md`](github-readme-stats.md) §README migration.
+[`github-readme-stats.md`](../sync/github-readme-stats.md) §README migration.
 Contract-managed binding (`secrets.required` + Infisical prod/dev
 seeding) is a separate ticket, not a launch blocker.
 

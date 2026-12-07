@@ -10,9 +10,9 @@ already `live` and `/portfolio` already renders the seeded rows.
 | File | Purpose |
 | --- | --- |
 | [`portfolio-2025-to-2026-classification.md`](./portfolio-2025-to-2026-classification.md) | Human-readable two-axis classification report. |
-| [`portfolio-2025-to-2026-classification.csv`](./portfolio-2025-to-2026-classification.csv) | Machine-readable 159-row table (151 legacy + 8 NEW). |
-| [`portfolio-2025-to-2026-classification.json`](./portfolio-2025-to-2026-classification.json) | Raw classifier output. |
-| [`portfolio-2025-role-overrides.json`](./portfolio-2025-role-overrides.json) | Owner-supplied `role` (grounded by `docs/personal/domain.md`) and per-row `publication` override. |
+| [`portfolio-2025-to-2026-classification.csv`](portfolio-2025/classification.csv) | Machine-readable 159-row table (151 legacy + 8 NEW). |
+| [`portfolio-2025-to-2026-classification.json`](portfolio-2025/classification.json) | Raw classifier output. |
+| [`portfolio-2025-role-overrides.json`](portfolio-2025/role-overrides.json) | Owner-supplied `role` (grounded by `docs/personal/domain.md`) and per-row `publication` override. |
 | [`portfolio-2025-owner-review.md`](./portfolio-2025-owner-review.md) | Owner decision surface — every eligible + rewrite_required row, grouped by publication blocker. |
 
 ## Two-axis classification

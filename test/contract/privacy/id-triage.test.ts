@@ -6,7 +6,7 @@ import triageJson from '../../../quality/ids/boundary-triage.json';
  * Bijection between the detector baseline and its per-finding
  * classification (Issue #994).
  *
- * `quality/public-private-id-baseline.json` lists every
+ * `quality/ids/boundary-baseline.json` lists every
  * pending-review finding the copy gate tolerates. A baseline entry
  * without a classification is an unexplained exception; a
  * classification without a baseline entry is stale. This test makes

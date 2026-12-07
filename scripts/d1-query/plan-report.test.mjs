@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { main } from './plan-report.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const SCRIPT = resolve(HERE, 'scripts/d1-query/plan-report.mjs');
+const SCRIPT = resolve(HERE, 'plan-report.mjs');
 const PREFIX = 'D1_QUERY_PLAN_V1 ';
 
 const SERIES = {

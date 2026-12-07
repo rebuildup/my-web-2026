@@ -12,7 +12,7 @@ import {
 /**
  * Pool-connection scanner (Issue #618).
  *
- * `test/setup/better-auth-schema.ts` only connects a test file to the
+ * `test/setup/betterAuthSchema.ts` only connects a test file to the
  * Workers pool when the scanner says the file can reach
  * `cloudflare:test` (bindings) or `cloudflare:workers` (the `env`
  * accessor). The two failure directions are not symmetric: including a

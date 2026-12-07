@@ -33,9 +33,9 @@ import {
  * violates a rule must not be committed just to prove the rule fires.
  */
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
-const policy = await import('../src/i18n/language-of-parts.ts');
+const policy = await import('../../src/i18n/locale/parts.ts');
 
 /** A one-part policy-shaped fixture with the named part and document. */
 function fixtureWith(part, { documentCase = 'normal', rendered = true } = {}) {

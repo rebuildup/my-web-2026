@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { KanataParseError, parseExpressions, parseKanata, splitChord } from './kanata.ts';
-import macSource from './sources/key-map-kanata/mac/kanata-us.kbd?raw';
-import winSource from './sources/key-map-kanata/win/kay-map.kbd?raw';
+import macSource from '../sources/key-map-kanata/mac/kanata-us.kbd?raw';
+import winSource from '../sources/key-map-kanata/win/kay-map.kbd?raw';
 import type { KeyboardAction } from '../types.ts';
 
 function findLayer(source: ReturnType<typeof parseKanata>, id: string) {

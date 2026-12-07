@@ -10,7 +10,7 @@ import {
 	TECH_INTEREST_ENTRIES,
 	TECH_INTEREST_ENTRY_BY_ID,
 	TECH_INTEREST_SECTIONS,
-} from '../src/personal/tech-interests/TechInterests.preview.ts';
+} from '../../../src/personal/tech-interests/Page.preview.ts';
 
 /**
  * Preview / document parity for the tech-interest inventory (Issue #528).
@@ -44,7 +44,7 @@ import {
  * the record, so a replaced observation cannot be in it.
  */
 
-const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../../');
 const DOC_PATH = join(REPO_ROOT, 'docs/influences/tech-interests.md');
 
 /** The `##` sections of the document, with their body lines. */

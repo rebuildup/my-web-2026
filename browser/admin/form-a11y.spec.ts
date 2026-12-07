@@ -6,7 +6,7 @@ import { expect, test } from '@playwright/test';
  * `/admin/login` is the only form of the four this Issue converted that
  * a visitor can reach without a session, so it is the one where a
  * regression is observable outside the admin area. The other three
- * (`/admin/invitations`, `/admin/invites/accept`,
+ * (`/admin/invitations`, `/admin/invitations/accept`,
  * `/admin/images`) are covered by the DOM suites
  * (`accept-view.client.test.tsx`, `images.client.test.tsx`) and by the
  * SSR markup contract (`forms.test.tsx`); this spec checks the half a

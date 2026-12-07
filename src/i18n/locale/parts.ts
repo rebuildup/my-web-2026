@@ -18,9 +18,9 @@
  *
  * Four consumers, zero drift:
  *
- *   * `src/i18n/language-of-parts.test.ts` — the CI assertions (the
+ *   * `src/i18n/locale/parts.test.ts` — the CI assertions (the
  *     tag grammar, the verdicts, the guards, byte-exact round trips).
- *   * `src/editorial/language-of-parts.tsx` + its Storybook gallery —
+ *   * `src/editorial/type/parts.tsx` + its Storybook gallery —
  *     the shipped rendering.
  *   * `scripts/check-language/of-parts.mjs` — the gate in
  *     `validate:fast`.
@@ -561,7 +561,7 @@ export const LANGUAGE_WCAG_MAPPING: readonly {
 		level: 'A',
 		claim: 'a passage whose language differs from the surrounding text carries its own `lang`',
 		checked: 'machine',
-		how: '`classifyLanguagePart` + `src/editorial/language-of-parts.test.tsx` (SSR markup) + the capture reading `lang` off the live DOM',
+		how: '`classifyLanguagePart` + `src/editorial/type/parts.test.tsx` (SSR markup) + the capture reading `lang` off the live DOM',
 	},
 	{
 		criterion: '3.1.1 Language of Page',

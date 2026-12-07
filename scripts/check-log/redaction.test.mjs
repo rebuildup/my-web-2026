@@ -23,7 +23,7 @@ import { fileURLToPath } from 'node:url';
  * about the paths the gate actually walks.
  */
 const HERE = dirname(fileURLToPath(import.meta.url));
-const SCRIPT_SOURCE = readFileSync(resolve(HERE, 'scripts/check-log/redaction.mjs'), 'utf8');
+const SCRIPT_SOURCE = readFileSync(resolve(HERE, 'redaction.mjs'), 'utf8');
 
 /**
  * Build an isolated `<repo>/scripts/...` tree and run the gate there.
@@ -36,14 +36,15 @@ function runGate(files) {
 	try {
 		const scriptsDir = join(repo, 'scripts');
 		mkdirSync(scriptsDir, { recursive: true });
-		writeFileSync(join(scriptsDir, 'scripts/check-log/redaction.mjs'), SCRIPT_SOURCE);
+		mkdirSync(join(scriptsDir, 'check-log'), { recursive: true });
+		writeFileSync(join(scriptsDir, 'check-log/redaction.mjs'), SCRIPT_SOURCE);
 		for (const [path, content] of Object.entries(files)) {
 			const target = join(repo, path);
 			mkdirSync(dirname(target), { recursive: true });
 			writeFileSync(target, content);
 		}
 		try {
-			const stdout = execFileSync(process.execPath, [join(scriptsDir, 'scripts/check-log/redaction.mjs')], {
+			const stdout = execFileSync(process.execPath, [join(scriptsDir, 'check-log/redaction.mjs')], {
 				encoding: 'utf8',
 				stdio: ['ignore', 'pipe', 'pipe'],
 			});
@@ -254,10 +255,11 @@ describe('scripts/check-log/redaction.mjs — CLI surface', () => {
 		try {
 			const scriptsDir = join(repo, 'scripts');
 			mkdirSync(scriptsDir, { recursive: true });
-			writeFileSync(join(scriptsDir, 'scripts/check-log/redaction.mjs'), SCRIPT_SOURCE);
+		mkdirSync(join(scriptsDir, 'check-log'), { recursive: true });
+			writeFileSync(join(scriptsDir, 'check-log/redaction.mjs'), SCRIPT_SOURCE);
 			assert.throws(
 				() =>
-					execFileSync(process.execPath, [join(scriptsDir, 'scripts/check-log/redaction.mjs')], {
+					execFileSync(process.execPath, [join(scriptsDir, 'check-log/redaction.mjs')], {
 						encoding: 'utf8',
 						stdio: ['ignore', 'pipe', 'pipe'],
 					}),

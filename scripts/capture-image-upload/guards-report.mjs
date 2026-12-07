@@ -35,7 +35,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const TEST_FILE = 'test/contract/media/upload-guards.test.ts';
 const START = '<!-- image-upload-guards-matrix:start -->';
 const END = '<!-- image-upload-guards-matrix:end -->';

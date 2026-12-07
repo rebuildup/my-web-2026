@@ -28,7 +28,7 @@
  * reachable through the running app because the route always reads the
  * committed snapshot, which is populated. The convention for a
  * component-level verification capture is the Vite harness this script
- * generates into `.tmp/` (see `scripts/capture-home/now-projects.mjs`,
+ * generates into `.tmp/` (see `scripts/capture-home/current-projects.mjs`,
  * Issue #316): it imports the SHIPPED story module
  * (`src/home/feed/GitHubActivityCard.stories.tsx`) and renders the
  * story's own `render()` output, so the capture and the Storybook
@@ -59,7 +59,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serveDirectory } from '../capture-error/state-gallery.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** The shipped story module the harness renders. */
 export const STORY_MODULE = 'src/home/feed/GitHubActivityCard.stories.tsx';

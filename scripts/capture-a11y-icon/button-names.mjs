@@ -81,7 +81,7 @@ import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { collectEvidence, renderGateSummary } from '../check-a11y-icon/button-names.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** The fixture files the capture renders, and the case each one is. */
 export const CASES = [

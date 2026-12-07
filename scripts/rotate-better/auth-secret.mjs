@@ -110,7 +110,7 @@
  *  - Issue #89 Phase B flip (`BETTER_AUTH_SECRETS` Worker binding).
  *    That is a separate ticket; this script deliberately does NOT
  *    mix containment with the Phase B transition.
- *  - Dev env rotation. The exposed dev value is no longer
+ *  - Dev environment rotation. The exposed dev value is no longer
  *    a production source after this rotation succeeds; it is
  *    handled in a separate issue (track via follow-up Issue).
  *  - `MY_WEB_2026_CONSUMER_API_KEY` rotation. Handled by #74.
@@ -144,7 +144,7 @@ import { bulkUpdateWorkerSecrets, listWorkerSecretNameList } from '../_worker/se
 
 const require = createRequire(import.meta.url);
 const HERE = dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = resolve(HERE, '..');
+const REPO_ROOT = resolve(HERE, '../..');
 const INFISICAL_JSON_PATH = join(REPO_ROOT, '.infisical.json');
 
 const INFISICAL_API_URL_DEFAULT = 'https://secrets.rebuildup.dev';
@@ -158,7 +158,7 @@ const HTTPS_TIMEOUT_MS = 10_000;
 const HTTPS_MAX_RESPONSE_BYTES = 64 * 1024;
 const SUBPROCESS_TIMEOUT_MS = 30_000;
 
-const ALLOWED_INFISICAL_JSON_KEYS = new Set(['workspaceId', 'defaultEnv']);
+const ALLOWED_INFISICAL_JSON_KEYS = new Set(['workspaceId', 'defaultEnvironment']);
 const REQUIRED_INFISICAL_JSON_KEYS = ['workspaceId'];
 
 const MODES = ['dry-run', 'execute', 'verify-only', 'worker-recovery'];
@@ -290,14 +290,14 @@ function buildWorkerBulkPayload(freshSecret) {
 	return JSON.stringify({ [SECRET_NAME_LEGACY]: freshSecret });
 }
 
-function buildInfisicalSetArgs(yamlPath, env, workspaceId) {
+function buildInfisicalSetArgs(yamlPath, envName, workspaceId) {
 	return [
 		'secrets',
 		'set',
 		'--file',
 		yamlPath,
 		'--env',
-		env,
+		envName,
 		'--path',
 		'/',
 		'--projectId',
@@ -312,7 +312,7 @@ function buildInfisicalSetArgs(yamlPath, env, workspaceId) {
 function parseArgs(argv) {
 	let mode = 'dry-run';
 	let explicitMode = null;
-	let env = 'prod';
+	let envName = 'prod';
 	let apiUrl = INFISICAL_API_URL_DEFAULT;
 	let bytesOverride = null;
 	for (const arg of argv) {
@@ -328,8 +328,8 @@ function parseArgs(argv) {
 			}
 			mode = 'dry-run';
 			explicitMode = arg;
-		} else if (arg.startsWith('--env=')) {
-			env = arg.slice('--env='.length);
+		} else if (arg.startsWith('--environment=')) {
+			envName = arg.slice('--environment='.length);
 		} else if (arg.startsWith('--api-url=')) {
 			apiUrl = arg.slice('--api-url='.length);
 		} else if (arg.startsWith('--fresh-bytes=')) {
@@ -345,18 +345,18 @@ function parseArgs(argv) {
 			throw new Error(`unknown argument: ${arg}`);
 		}
 	}
-	if (env !== 'prod') {
+	if (envName !== 'prod') {
 		throw new Error(
-			`--env must be 'prod' (this script is production-only; got: ${JSON.stringify(env)})`,
+			`--environment must be 'prod' (this script is production-only; got: ${JSON.stringify(envName)})`,
 		);
 	}
-	return { mode, env, apiUrl, bytesOverride };
+	return { mode, environment: envName, apiUrl, bytesOverride };
 }
 
 function printHelp() {
 	console.log(`Usage: scripts/rotate-better/auth-secret.mjs
   [--execute | --dry-run | --verify-only | --worker-recovery]
-  [--env=prod]
+  [--environment=prod]
   [--api-url=<url>]
   [--fresh-bytes=<32..128>]
 
@@ -370,7 +370,7 @@ Operation modes (mutually exclusive):
   --worker-recovery partial-failure recovery: read fresh from Infisical prod,
                     write to Worker only (no new value generated)
 
-Default: --dry-run. Production-only (--env must be 'prod').
+Default: --dry-run. Production-only (--environment must be 'prod').
 
 Fresh secret invariants:
   - 48 bytes → 64 base64url chars → 384 bits of entropy (default)
@@ -492,9 +492,9 @@ function cleanupStaleTempDirs(
  * capture failure status without leaking the YAML contents to
  * process.stdout.
  */
-function spawnInfisicalSet({ cliPath, yamlPath, env, workspaceId, env, deps = {} }) {
+function spawnInfisicalSet({ cliPath, yamlPath, environment: envName, workspaceId, env, deps = {} }) {
 	const spawnFn = deps.spawn ?? spawn;
-	const child = spawnFn(cliPath, buildInfisicalSetArgs(yamlPath, env, workspaceId), {
+	const child = spawnFn(cliPath, buildInfisicalSetArgs(yamlPath, envName, workspaceId), {
 		stdio: ['pipe', 'pipe', 'pipe'],
 		env,
 	});
@@ -563,21 +563,21 @@ function httpsGetJson(urlString, token, { allowNotFound = false } = {}) {
 	});
 }
 
-function buildSecretReadUrl({ apiUrl, workspaceId, env, name }) {
+function buildSecretReadUrl({ apiUrl, workspaceId, environment: envName, name }) {
 	const params = new URLSearchParams({
 		workspaceId,
-		env,
+		environment: envName,
 		secretPath: '/',
 		viewSecretValue: 'true',
 	});
 	return `${apiUrl.replace(/\/+$/, '')}/api/v3/secrets/raw/${name}?${params.toString()}`;
 }
 
-function interpretInfisicalReadResponse({ response, allowMissing, env, name }) {
+function interpretInfisicalReadResponse({ response, allowMissing, environment: envName, name }) {
 	if (response === null && allowMissing) return null;
 	const value = response?.secret?.secretValue;
 	if (typeof value !== 'string' || value.length === 0) {
-		throw new Error(`${name} is missing or empty in env=${env}`);
+		throw new Error(`${name} is missing or empty in environment=${envName}`);
 	}
 	return value;
 }
@@ -586,13 +586,13 @@ async function readInfisicalSecret({
 	apiUrl,
 	token,
 	workspaceId,
-	env,
+	environment: envName,
 	name,
 	allowMissing = false,
 }) {
-	const url = buildSecretReadUrl({ apiUrl, workspaceId, env, name });
+	const url = buildSecretReadUrl({ apiUrl, workspaceId, environment: envName, name });
 	const response = await httpsGetJson(url, token, { allowNotFound: allowMissing });
-	return interpretInfisicalReadResponse({ response, allowMissing, env, name });
+	return interpretInfisicalReadResponse({ response, allowMissing, environment: envName, name });
 }
 
 function secretValuesEqual(a, b) {
@@ -764,8 +764,8 @@ async function listWorkerBindingNames(env) {
 	return listWorkerSecretNameList({ env: env ?? process.env });
 }
 
-async function runInfisicalWrite({ cliPath, yamlPath, env, workspaceId, env }) {
-	const child = spawnInfisicalSet({ cliPath, yamlPath, env, workspaceId, env });
+async function runInfisicalWrite({ cliPath, yamlPath, environment: envName, workspaceId, env }) {
+	const child = spawnInfisicalSet({ cliPath, yamlPath, environment: envName, workspaceId, env });
 	const stdoutChunks = [];
 	const stderrChunks = [];
 	child.stdout.on('data', (chunk) => stdoutChunks.push(chunk));
@@ -796,7 +796,7 @@ async function runWorkerSecretWrite({ changes, env, execute }) {
 	}
 }
 
-async function runVerify({ apiUrl, auth, cliPath, workspaceId, env }) {
+async function runVerify({ apiUrl, auth, cliPath, workspaceId, environment: envName }) {
 	// Issue #223: the envelope invariant needs BOTH values, so in CLI
 	// mode it is evaluated inside a CLI-auth child that already holds
 	// them; the driver receives booleans only. Token mode keeps the
@@ -805,18 +805,18 @@ async function runVerify({ apiUrl, auth, cliPath, workspaceId, env }) {
 		auth,
 		apiUrl,
 		cliPath,
-		env,
+		environment: envName,
 		projectId: workspaceId,
 		legacyName: SECRET_NAME_LEGACY,
 		versionedName: SECRET_NAME_VERSIONED,
 		versionPrefix: '1:',
 		token: auth.token,
-		readViaToken: async ({ apiUrl: u, token: t, env: e, name }) =>
+		readViaToken: async ({ apiUrl: u, token: t, environment: e, name }) =>
 			readInfisicalSecret({
 				apiUrl: u,
 				token: t,
 				workspaceId,
-				env: e,
+				environment: e,
 				name,
 				allowMissing: true,
 			}),
@@ -834,7 +834,7 @@ async function main() {
 	cleanupStaleTempDirs();
 
 	console.log(`[rotate-better-auth] mode=${args.mode}`);
-	console.log(`[rotate-better-auth] env=${args.env}`);
+	console.log(`[rotate-better-auth] environment=${args.environment}`);
 	console.log(`[rotate-better-auth] workspaceId=${infisicalConfig.workspaceId}`);
 
 	const apiUrl = process.env.INFISICAL_API_URL ?? args.apiUrl;
@@ -845,7 +845,7 @@ async function main() {
 			'  1. generate fresh BETTER_AUTH_SECRET (crypto.randomBytes, 48B → 64 base64url chars)',
 		);
 		console.log(
-			`  2. write Infisical ${args.env}: BETTER_AUTH_SECRET = <fresh> + BETTER_AUTH_SECRETS = 1:<fresh>`,
+			`  2. write Infisical ${args.environment}: BETTER_AUTH_SECRET = <fresh> + BETTER_AUTH_SECRETS = 1:<fresh>`,
 		);
 		console.log(
 			`  3. write Worker ${SECRET_NAME_LEGACY} = <fresh> via wrangler secret bulk (stdin JSON)`,
@@ -865,7 +865,7 @@ async function main() {
 	const auth = await resolveInfisicalAuth({
 		env: process.env,
 		cliPath,
-		env: args.env,
+		environment: args.environment,
 		projectId: infisicalConfig.workspaceId,
 	});
 	console.log(`[rotate-better-auth] auth mode=${auth.mode}`);
@@ -876,7 +876,7 @@ async function main() {
 			auth,
 			cliPath,
 			workspaceId: infisicalConfig.workspaceId,
-			env: args.env,
+			environment: args.environment,
 		});
 		console.log(
 			`[verify-only] Infisical ${SECRET_NAME_LEGACY}: ${result.infisical.legacyPresent ? 'present' : 'missing'}`,
@@ -907,22 +907,22 @@ async function main() {
 		// child into a 0600 temp file so the driver never holds a bearer
 		// token; the file is removed immediately after reading.
 		console.log(
-			`[worker-recovery] reading current ${SECRET_NAME_LEGACY} from Infisical ${args.env}...`,
+			`[worker-recovery] reading current ${SECRET_NAME_LEGACY} from Infisical ${args.environment}...`,
 		);
 		const handle = await materialiseSecret({
 			auth,
 			apiUrl,
 			cliPath,
-			env: args.env,
+			environment: args.environment,
 			projectId: infisicalConfig.workspaceId,
 			name: SECRET_NAME_LEGACY,
 			token: auth.token,
-			readViaToken: async ({ apiUrl: u, token: t, env: e, name }) =>
+			readViaToken: async ({ apiUrl: u, token: t, environment: e, name }) =>
 				readInfisicalSecret({
 					apiUrl: u,
 					token: t,
 					workspaceId: infisicalConfig.workspaceId,
-					env: e,
+					environment: e,
 					name,
 				}),
 		});
@@ -945,13 +945,13 @@ async function main() {
 				mode: 0o600,
 			});
 			console.log(
-				`[execute] writing fresh ${SECRET_NAME_LEGACY} + ${SECRET_NAME_VERSIONED} to Infisical ${args.env} (via CLI subprocess for E2EE)...`,
+				`[execute] writing fresh ${SECRET_NAME_LEGACY} + ${SECRET_NAME_VERSIONED} to Infisical ${args.environment} (via CLI subprocess for E2EE)...`,
 			);
 			const infisicalEnv = buildInfisicalEnv(process.env, auth);
 			const infisicalResult = await runInfisicalWrite({
 				cliPath,
 				yamlPath,
-				env: args.env,
+				environment: args.environment,
 				workspaceId: infisicalConfig.workspaceId,
 				env: infisicalEnv,
 			});
@@ -968,19 +968,19 @@ async function main() {
 			);
 			// Issue #223: compare without pulling the value back into the
 			// driver when running on the CLI session.
-			const readViaToken = async ({ apiUrl: u, token: t, env: e, name }) =>
+			const readViaToken = async ({ apiUrl: u, token: t, environment: e, name }) =>
 				readInfisicalSecret({
 					apiUrl: u,
 					token: t,
 					workspaceId: infisicalConfig.workspaceId,
-					env: e,
+					environment: e,
 					name,
 				});
 			const legacyCheck = await compareSecretViaAuth({
 				auth,
 				apiUrl,
 				cliPath,
-				env: args.env,
+				environment: args.environment,
 				projectId: infisicalConfig.workspaceId,
 				name: SECRET_NAME_LEGACY,
 				expected: freshSecret,
@@ -996,7 +996,7 @@ async function main() {
 				auth,
 				apiUrl,
 				cliPath,
-				env: args.env,
+				environment: args.environment,
 				projectId: infisicalConfig.workspaceId,
 				name: SECRET_NAME_VERSIONED,
 				expected: buildVersionedForm(freshSecret),
@@ -1032,7 +1032,7 @@ async function main() {
 		// Partial failure — Infisical fresh succeeded but Worker fresh did not.
 		if (infisicalWriteSucceeded && args.mode === 'execute') {
 			console.error(
-				`[execute] PARTIAL FAILURE: Infisical ${args.env} holds the fresh value, but Worker ${SECRET_NAME_LEGACY} write was terminated by signal ${wranglerResult.signal}.`,
+				`[execute] PARTIAL FAILURE: Infisical ${args.environment} holds the fresh value, but Worker ${SECRET_NAME_LEGACY} write was terminated by signal ${wranglerResult.signal}.`,
 			);
 			console.error(
 				'[execute] DO NOT re-run --execute (that would generate a NEW fresh value and overwrite Infisical again).',
@@ -1047,7 +1047,7 @@ async function main() {
 	if (wranglerResult.code !== 0) {
 		if (infisicalWriteSucceeded && args.mode === 'execute') {
 			console.error(
-				`[execute] PARTIAL FAILURE: Infisical ${args.env} holds the fresh value, but Worker ${SECRET_NAME_LEGACY} write failed with exit=${wranglerResult.code}.`,
+				`[execute] PARTIAL FAILURE: Infisical ${args.environment} holds the fresh value, but Worker ${SECRET_NAME_LEGACY} write failed with exit=${wranglerResult.code}.`,
 			);
 			console.error(
 				'[execute] DO NOT re-run --execute (that would generate a NEW fresh value and overwrite Infisical again).',
@@ -1073,11 +1073,11 @@ async function main() {
 	// Stage 4 — report.
 	if (args.mode === 'execute') {
 		console.log(
-			`[execute] complete. Infisical ${args.env}: fresh ${SECRET_NAME_LEGACY} + ${SECRET_NAME_VERSIONED}.`,
+			`[execute] complete. Infisical ${args.environment}: fresh ${SECRET_NAME_LEGACY} + ${SECRET_NAME_VERSIONED}.`,
 		);
 	} else {
 		console.log(
-			`[worker-recovery] complete. Worker ${SECRET_NAME_LEGACY} now matches Infisical ${args.env}.`,
+			`[worker-recovery] complete. Worker ${SECRET_NAME_LEGACY} now matches Infisical ${args.environment}.`,
 		);
 	}
 	console.log(

@@ -31,7 +31,7 @@ import { AUDIT_ONLY_SECRETS, REQUIRED_RUNTIME_SECRETS } from '../../_cloudflare/
 import { ACCOUNT_ID } from '../../_cloudflare/identity.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const SCRIPT = resolve(HERE, 'scripts/check-cf/secrets.mjs');
+const SCRIPT = resolve(HERE, '../../../scripts/check-cf/secrets.mjs');
 
 const VALID_UUID = 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d';
 
@@ -85,23 +85,26 @@ function runInIsolatedRepo(
 	const repo = mkdtempSync(join(tmpdir(), 'check-cf-secrets-test-'));
 	const scriptsDir = join(repo, 'scripts');
 	mkdirSync(scriptsDir, { recursive: true });
-	writeFileSync(join(scriptsDir, 'scripts/check-cf/secrets.mjs'), readFileSync(SCRIPT, 'utf8'));
+	mkdirSync(join(scriptsDir, 'check-cf'), { recursive: true });
+	writeFileSync(join(scriptsDir, 'check-cf/secrets.mjs'), readFileSync(SCRIPT, 'utf8'));
 	// Issue #247: check-cf-secrets reads the Build Output binding
 	// contract, so the isolated repo needs the shared module too.
+	mkdirSync(join(scriptsDir, '_cf'), { recursive: true });
 	writeFileSync(
-		join(scriptsDir, 'scripts/_cf/build-output.mjs'),
-		readFileSync(resolve(HERE, 'scripts/_cf/build-output.mjs'), 'utf8'),
+		join(scriptsDir, '_cf/build-output.mjs'),
+		readFileSync(resolve(HERE, '../../../scripts/_cf/build-output.mjs'), 'utf8'),
 	);
 	// Issue #247: canonical identity and the runtime contract are
 	// imported modules, so the isolated repo needs them too. A missing
 	// one surfaces as ERR_MODULE_NOT_FOUND rather than a contract
 	// failure, which is how a new shared module gets forgotten here.
 	for (const dep of [
-		'scripts/_cloudflare/identity.mjs',
-		'scripts/_cloudflare/contract.mjs',
-		'scripts/_worker/secrets.mjs',
+		'_cloudflare/identity.mjs',
+		'_cloudflare/contract.mjs',
+		'_worker/secrets.mjs',
 	]) {
-		writeFileSync(join(scriptsDir, dep), readFileSync(resolve(HERE, dep), 'utf8'));
+		mkdirSync(dirname(join(scriptsDir, dep)), { recursive: true });
+		writeFileSync(join(scriptsDir, dep), readFileSync(resolve(HERE, '../../../scripts/', dep), 'utf8'));
 	}
 
 	// Issue #247: no wrangler config is planted in the isolated repo.
@@ -174,7 +177,7 @@ syncBuiltinESMExports();
 	try {
 		const result = execFileSync(
 			process.execPath,
-			[...nodeArgs, join(scriptsDir, 'scripts/check-cf/secrets.mjs'), ...args],
+			[...nodeArgs, join(scriptsDir, 'check-cf/secrets.mjs'), ...args],
 			{
 				cwd: repo,
 				encoding: 'utf8',

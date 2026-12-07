@@ -273,7 +273,7 @@ describe('buildInventory', () => {
 	const document = buildInventory({
 		sourcePath: source,
 		sourceHead: 'a'.repeat(40),
-		classificationPath: 'docs/migration/portfolio-2025-to-2026-classification.json',
+		classificationPath: 'docs/migration/portfolio-2025/classification.json',
 		classification,
 		inventory,
 		now: '2026-11-01T00:00:00.000Z',
@@ -317,7 +317,7 @@ describe('buildInventory', () => {
 		const again = buildInventory({
 			sourcePath: source,
 			sourceHead: 'a'.repeat(40),
-			classificationPath: 'docs/migration/portfolio-2025-to-2026-classification.json',
+			classificationPath: 'docs/migration/portfolio-2025/classification.json',
 			classification,
 			inventory,
 			now: '2027-01-01T00:00:00.000Z',
@@ -330,7 +330,7 @@ describe('buildInventory', () => {
 		const withPages = buildInventory({
 			sourcePath: source,
 			sourceHead: 'a'.repeat(40),
-			classificationPath: 'docs/migration/portfolio-2025-to-2026-classification.json',
+			classificationPath: 'docs/migration/portfolio-2025/classification.json',
 			classification,
 			inventory,
 			notionPages: new Map([['published', { state: 'recorded', reason: null }]]),
@@ -391,7 +391,7 @@ describe('buildInventory', () => {
 		const withUnmigrated = buildInventory({
 			sourcePath: source,
 			sourceHead: 'a'.repeat(40),
-			classificationPath: 'docs/migration/portfolio-2025-to-2026-classification.json',
+			classificationPath: 'docs/migration/portfolio-2025/classification.json',
 			classification,
 			inventory,
 			notionPages: new Map([['published', { state: 'unmigrated', reason: 'no_facet' }]]),
@@ -408,7 +408,7 @@ describe('buildInventory', () => {
 		const withOwnerRole = buildInventory({
 			sourcePath: source,
 			sourceHead: 'a'.repeat(40),
-			classificationPath: 'docs/migration/portfolio-2025-to-2026-classification.json',
+			classificationPath: 'docs/migration/portfolio-2025/classification.json',
 			classification,
 			inventory,
 			roleOverrides: new Map([['published', 'Video producer']]),

@@ -34,7 +34,7 @@ import {
 } from './config-drift.mjs';
 import { parseHeadersFile } from '../check-security/headers.mjs';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** The committed record, so every case below is decided against the real one. */
 function record() {

@@ -13,7 +13,7 @@ import {
 	repoDeclarations,
 } from './ledger-agreement.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const SCRIPT = join(REPO_ROOT, 'scripts/check-sitemap/ledger-agreement.mjs');
 
 // The gate imports the sitemap generator as a TypeScript source

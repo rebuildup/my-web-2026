@@ -39,7 +39,7 @@ import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { checkDisclosureFlow, renderReport } from '../../check-security/disclosure.mjs';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 const HTML_REPORT = join(ROOT, '.tmp/security-disclosure-report.html');
 const TARGET = join(ROOT, 'docs/verification/security/disclosure-runbook.webp');
 const WEBP_WIDTH = 1600;

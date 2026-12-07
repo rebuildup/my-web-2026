@@ -194,7 +194,7 @@ owner 記録だけが行う。レポートは文章を書き換えず、draft �
 
 | file | 責務 |
 | --- | --- |
-| `quality/text/japanese-review-surfaces.json` | 記事 Markdown の glob と、#506 surface 宣言への参照 |
+| `quality/text/japanese-surfaces.json` | 記事 Markdown の glob と、#506 surface 宣言への参照 |
 | `scripts/collect-japanese/text-review.mjs` | 差分から日本語 prose を抜き、原文と意味マーカーを比較する |
 | `scripts/lib/files/diff.mjs` | #425 と #506 が共有する抽出・diff helper |
 
@@ -207,4 +207,4 @@ pnpm run copy:diff:report -- --base=release-0-7-0 --strict   # attention を exi
 CI では `validate` ジョブの `Japanese copy review targets` ステップが
 `pull_request` イベントでのみ実行され、JSON / text を artifact として残す。
 運用手順は
-[`docs/runbook/japanese-text-review.md`](../docs/runbook/japanese-text-review.md)。
+[`docs/runbook/review/japanese-copy.md`](../docs/runbook/review/japanese-copy.md)。

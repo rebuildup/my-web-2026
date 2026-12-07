@@ -114,7 +114,7 @@ export const MANIFESTO_DOCUMENT: ManifestoDocument = {
 	status: 'preview / 未公開 — route 未接続の単独検証',
 	source: 'Issue #535 が引用する Miro 見出し語 + 本リポジトリの確定記録',
 	verification: 'scripts/parity/site/manifesto.test.mjs + scripts/capture/site/manifesto.mjs',
-	preview: 'src/personal/manifesto/Manifesto.stories.tsx',
+	preview: 'src/personal/manifesto/Page.stories.tsx',
 	document: 'docs/verification/vision/manifesto-preview.md',
 };
 

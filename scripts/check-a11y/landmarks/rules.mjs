@@ -167,13 +167,13 @@ export const PAGE_UNITS = [
 	{
 		id: 'commission',
 		kind: 'page',
-		files: ['src/routes/commission.tsx', 'src/contact/commission/logic/page.tsx'],
+		files: ['src/routes/commission.tsx', 'src/contact/commission/page.tsx'],
 		note: 'the commission-intake status page (Issue #390) — shares the contact obligation but is a different page outline',
 	},
 	{
 		id: 'stack',
 		kind: 'page',
-		files: ['src/routes/profiles.tsx', 'src/routes/profiles/**'],
+		files: ['src/routes/stack.tsx', 'src/routes/profiles/**'],
 		note: 'the development-stack reference (Issue #381) — a routes-owned page, so the route file and its colocated modules are one unit',
 	},
 	{
@@ -268,7 +268,7 @@ export const PAGE_UNITS = [
 	{
 		id: 'design-system',
 		kind: 'page',
-		files: ['src/routes/design-system.tsx', 'src/routes/design-system/DesignSystemPage.tsx'],
+		files: ['src/routes/design-system.tsx', 'src/routes/design-system/Page.tsx'],
 		note: 'the design-system page (route shell + the page it composes)',
 	},
 ];

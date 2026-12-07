@@ -64,10 +64,10 @@ import {
 	restoreExitCodeFor,
 	restoreMediaObject,
 	sha256Hex,
-} from '../src/cloudflare/media/restore.ts';
+} from '../../src/cloudflare/media/restore.ts';
 import { assertNoKeyInText } from '../lib/runtime/key-set.mjs';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const FIXTURE_DIR = resolve(ROOT, 'quality', 'fixtures', 'r2-media-restore');
 const _DEFAULT_HTML = resolve(ROOT, '.tmp', 'r2-restore-proof.html');
 
@@ -368,7 +368,7 @@ ${entries
 </p>
 <pre>pnpm run r2:restore:proof                                # fixture proof（status-only）
 pnpm run r2:restore:proof:report                         # この HTML
-pnpm exec vitest run test/contract/r2/restore.test.ts   # 実 R2 binding（workerd ローカル）</pre>
+pnpm exec vitest run test/contract/r2/media-restore.test.ts   # 実 R2 binding（workerd ローカル）</pre>
 
 <footer>
   status-only 契約: object key・key 断片・namespace・source path・credential は出力しません。

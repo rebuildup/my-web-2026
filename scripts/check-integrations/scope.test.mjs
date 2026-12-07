@@ -26,8 +26,8 @@ import {
  * refusal has to be the one the probe claims to test.
  */
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const FIXTURES = 'quality/fixtures/integrations-scope';
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
+const FIXTURES = 'quality/fixtures/integration-scope';
 
 test('the shipped ledger passes the gate', () => {
 	const result = checkIntegrationScope({ root: ROOT });

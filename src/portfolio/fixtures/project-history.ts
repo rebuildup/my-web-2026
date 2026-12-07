@@ -126,7 +126,7 @@ export const MY_WEB_2026_PROJECT_HISTORY: PortfolioProjectHistoryFixture = {
 			'my-web-2025 から移行した 60 件の portfolio 作品が production の D1 / R2 で公開状態になった。公開にあたり権利レビューは未実施のまま（evidence_status=unreviewed）で、これは ADR-0019 の決定どおりの状態である。',
 			[
 				{ label: 'docs/verification/portfolio/production-publication-2026-11-05.md' },
-				{ label: 'docs/migration/portfolio-2025-to-2026-publication.json' },
+				{ label: 'docs/migration/portfolio-2025/publication.json' },
 				{ label: 'docs/adr/ADR-0019-publication-authority-and-unreviewed-assets.md' },
 			],
 		),

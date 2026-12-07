@@ -24,7 +24,7 @@ import { auth } from '../../support/better-auth.ts';
  *      refused before D1 — the write boundary enforces the same
  *      contract the generator does.
  *   3. READ: the stored payload re-validates through the public
- *      reader (`src/home/feed/live/stream/state.ts`) and wins snapshot
+ *      reader (`src/home/feed/live/state.ts`) and wins snapshot
  *      selection when it is fresher than the committed artefact.
  *   4. LEAK: a body carrying private identifiers outside the
  *      anonymous contract is refused before D1.

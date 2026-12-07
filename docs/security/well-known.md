@@ -44,7 +44,7 @@ anything urgent (live exploitation, credential disclosure). A leaked
 credential is assumed compromised: revoke and rotate immediately.
 
 Once a report is accepted, the intake, triage, fix and publication
-procedure is [`docs/runbook/review/security-disclosure.md`](../runbook/security-disclosure.md)
+procedure is [`docs/runbook/review/security-disclosure.md`](../runbook/review/security-disclosure.md)
 (Issue #478). Its simulation gate
 (`pnpm run security:disclosure:check`) reads only the working tree and
 the committed fixtures, and it is the reason this flow can be rehearsed

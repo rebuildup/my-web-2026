@@ -75,7 +75,7 @@ operator-machine launchd job `dev.rebuildup.my-web-2026-github-stats`
 a failed or missed morning run), mirroring the
 `dev.rebuildup.my-web-2026-github-activity` plist. All sync jobs run
 from the dedicated ops checkout — see
-[`sync-jobs-runtime.md`](sync-jobs-runtime.md) (Issue #1394):
+[`sync-jobs-runtime.md`](../sync-jobs-runtime.md) (Issue #1394):
 
 ```sh
 infisical run --env=dev --path=/feeds/github-stats -- \

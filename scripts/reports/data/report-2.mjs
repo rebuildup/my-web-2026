@@ -38,7 +38,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 const TMP = join(ROOT, '.tmp');
 const JSON_REPORT = join(TMP, 'd1-parameter-results.json');
 const HTML_REPORT = join(TMP, 'd1-parameter-report.html');

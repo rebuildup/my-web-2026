@@ -44,7 +44,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 const TMP = join(ROOT, '.tmp');
 const JSON_REPORT = join(TMP, 'r2-media-visibility-results.json');
 const HTML_REPORT = join(TMP, 'r2-media-visibility-report.html');
@@ -61,7 +61,7 @@ const TARGET = process.env.R2_VISIBILITY_TARGET
 	? resolve(ROOT, process.env.R2_VISIBILITY_TARGET)
 	: WEBP_TARGET;
 
-const SUITE = 'test/contract/r2/visibility.test.ts';
+const SUITE = 'test/contract/r2/media-visibility.test.ts';
 
 /**
  * The fixture the suite seeds into the local R2 bucket. Declared here

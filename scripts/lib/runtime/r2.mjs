@@ -77,7 +77,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ACCOUNT_ID, LOCAL_STATE_DIR, R2_BUCKET_NAME } from '../../_cloudflare/identity.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 
 /** The only targets. There is no `remote`. */
 export const R2_TARGETS = /** @type {const} */ (['local', 'production']);

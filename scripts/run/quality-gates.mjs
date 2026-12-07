@@ -82,7 +82,7 @@ import {
 	validateGateComponents,
 } from '../_quality/gate-plan.mjs';
 
-const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** npm lifecycle events that must execute the plan, never list it. */
 const RUN_LIFECYCLE_EVENTS = new Set(GATE_NAMES.map((gate) => `validate:${gate}`));

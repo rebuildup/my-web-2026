@@ -80,7 +80,7 @@ import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { collectEvidence, renderGateSummary } from '../../check-a11y/landmarks/rules.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 
 /** The rules the capture decides, in the gate's vocabulary. */
 export const RULES = [

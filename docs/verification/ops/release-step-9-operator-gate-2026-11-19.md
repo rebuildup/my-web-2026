@@ -5,8 +5,8 @@
 - 状態: **未実施（not executed）**。agent 環境に operator credential が
   存在しないため、2 つの半分とも実行していない。**PASS を名乗らない。**
 - 手順の正本: [`docs/release.md`](../../release.md) step 9、
-  [`docs/runbook/data/r2-media-key-set-audit.md`](../../runbook/r2-media-key-set-audit.md)、
-  [`docs/runbook/secrets/rotation-status.md`](../../runbook/secret-rotation-status.md)
+  [`docs/runbook/data/r2-media-key-set-audit.md`](../../runbook/data/r2-media-key-set-audit.md)、
+  [`docs/runbook/secrets/rotation-status.md`](../../runbook/secrets/rotation-status.md)
 - 前回の同工程の実測例: [v0.8.1 の記録](./release-step-9-operator-gate-2026-11-05.md)
 
 step 9 は「CI では実行できない operator 側のゲート」である。GitHub Actions は

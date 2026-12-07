@@ -7,7 +7,7 @@
 > **status-only 契約**が本 runbook の中心にある。出力は verdict・
 > reason code・件数のみで、**database id・database 名・table / column 名・
 > row 値・credential を一切出さない**（AGENTS.md §4、
-> [`infisical-secrets.md`](infisical-secrets.md)、
+> [`infisical-secrets.md`](../secrets/infisical.md)、
 > [`r2-media-restore.md`](r2-media-restore.md) と同じ契約）。
 
 ---
@@ -21,7 +21,7 @@
 | 3 | **read-back が一致したときだけ** `restored` と報告する | 復元後にもう一度 export して比較 |
 | 4 | schema は SQLite が記録した `CREATE` 文を**そのまま**再作成する | `sqlite_master.sql` を保持 |
 | 5 | 出力は verdict / reason code / 件数だけ | `formatD1RestoreReport` |
-| 6 | **保存されていた値を復元できない数値は、書き戻さない**（Issue #701） | [`src/cloudflare/d1/numeric.ts`](../../src/cloudflare/d1/numeric.ts) の数値規則（export / parse / bind の 3 箇所が同じ規則を参照する） |
+| 6 | **保存されていた値を復元できない数値は、書き戻さない**（Issue #701） | [`src/cloudflare/d1/numeric.ts`](../../../src/cloudflare/d1/numeric.ts) の数値規則（export / parse / bind の 3 箇所が同じ規則を参照する） |
 
 危険な帰結は「復元が何もしないこと」ではない。**バックアップの一部だけが
 書かれ、テーブルは存在するが行が欠けている状態**である。その状態は
@@ -35,16 +35,16 @@ unreadable / partial / digest 不一致は手順の一部であり、抜け道�
 ## 2. 適用範囲と禁止事項
 
 - この repository が自動実行するのは **local fixture のみ**:
-  [`test/contract/d1/archive-restore.test.ts`](../../test/contract/d1/archive-restore.test.ts)
+  [`test/contract/d1/archive-restore.test.ts`](../../../test/contract/d1/archive-restore.test.ts)
   が workerd の local `env.DB` に対して seed → export → drop → import →
   read-back を行う。整数精度の境界は
-  [`test/contract/d1/integer-precision.test.ts`](../../test/contract/d1/integer-precision.test.ts)
+  [`test/contract/d1/integer-precision.test.ts`](../../../test/contract/d1/integer-precision.test.ts)
   が同じ binding に対して検証する（Issue #701）。
 - **production の D1 に対して export / import / drop を実行しない。**
   canonical な production database id を引数に取る操作は、この手順の
   対象外である。`pnpm run db:migrate:apply:production` も使わない。
 - `.github/workflows/**` は Cloudflare credential を保持しない
-  （[`cloudflare-workers-builds.md`](cloudflare-workers-builds.md)）。
+  （[`cloudflare-workers-builds.md`](../ci/cloudflare-workers-builds.md)）。
   remote なテスト DB 操作は **operator の責務**であり、CI では実行しない。
 - `cf` は D1 を **remote 既定**で扱う。`cf d1 ... --local` を省略した
   コマンドは本手順では使用しない。local 操作は
@@ -87,7 +87,7 @@ suite は 7 ケースを実行する。
 ### 3.1.1 整数精度の fixture（Issue #701）
 
 同じ `pnpm run d1:backup:proof` が
-[`test/contract/d1/integer-precision.test.ts`](../../test/contract/d1/integer-precision.test.ts)
+[`test/contract/d1/integer-precision.test.ts`](../../../test/contract/d1/integer-precision.test.ts)
 も実行する。比較の基準は **fixture に書かれたリテラル**であり、export した
 文書の値ではない。export した値と比較すると、両者が同じ丸め後の値を持つの
 で通ってしまうため。
@@ -99,7 +99,7 @@ suite は 7 ケースを実行する。
 | digest が正しくても整数が安全範囲外の文書 | `invalid_backup`（exit 2）。テーブルは 1 つも作られない |
 
 規則そのものは
-[`src/cloudflare/d1/numeric.test.ts`](../../src/cloudflare/d1/numeric.test.ts)
+[`src/cloudflare/d1/numeric.test.ts`](../../../src/cloudflare/d1/numeric.test.ts)
 （unit）が境界値を固定する。
 
 ### 3.2 実テスト DB での operator 手順
@@ -245,7 +245,7 @@ int64 が復元できたことの証明にはならない。**
 ### 規則
 
 数値は次の 3 経路すべてで同じ判定を通る
-（[`src/cloudflare/d1/numeric.ts`](../../src/cloudflare/d1/numeric.ts)）。
+（[`src/cloudflare/d1/numeric.ts`](../../../src/cloudflare/d1/numeric.ts)）。
 
 | 値 | 判定 | 根拠 |
 | --- | --- | --- |
@@ -285,19 +285,19 @@ int64 を正確に保持し（SQLite の JSON surface は 9223372036854775807 �
 
 ## 参照
 
-- [`src/cloudflare/d1/archive.ts`](../../src/cloudflare/d1/archive.ts) —
+- [`src/cloudflare/d1/archive.ts`](../../../src/cloudflare/d1/archive.ts) —
   export / parse / restore の契約（status-only）。
-- [`src/cloudflare/d1/numeric.ts`](../../src/cloudflare/d1/numeric.ts) —
+- [`src/cloudflare/d1/numeric.ts`](../../../src/cloudflare/d1/numeric.ts) —
   D1 と JavaScript の数値境界の規則（Issue #701）。
-- [`test/contract/d1/archive-restore.test.ts`](../../test/contract/d1/archive-restore.test.ts) —
+- [`test/contract/d1/archive-restore.test.ts`](../../../test/contract/d1/archive-restore.test.ts) —
   local workerd D1 に対する 7 ケース。
-- [`test/contract/d1/integer-precision.test.ts`](../../test/contract/d1/integer-precision.test.ts) —
+- [`test/contract/d1/integer-precision.test.ts`](../../../test/contract/d1/integer-precision.test.ts) —
   整数精度の fixture（Issue #701）。
-- [`scripts/reports/data/restore-report.mjs`](../../scripts/reports/data/restore-report.mjs) —
+- [`scripts/reports/data/restore-report.mjs`](../../../scripts/reports/data/restore-report.mjs) —
   検証レポートと WebP の生成元。
-- [`docs/verification/security/d1-archive-restore.webp`](../verification/security/d1-archive-restore.webp) —
+- [`docs/verification/security/d1-archive-restore.webp`](../../verification/security/d1-backup-restore.webp) —
   Issue #461 の検証画像。
 - [`docs/runbook/data/r2-media-restore.md`](r2-media-restore.md) —
   同じ「復元したことを read-back で証明する」契約。
-- [`docs/runbook/secrets/infisical.md`](infisical-secrets.md) —
+- [`docs/runbook/secrets/infisical.md`](../secrets/infisical.md) —
   status-only 出力の precedent。

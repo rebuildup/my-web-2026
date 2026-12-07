@@ -51,7 +51,7 @@ import {
 	requiredControlRules,
 } from '../layout/stress.mjs';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const TMP = join(ROOT, '.tmp/layout-stress');
 
 function parseArgs(argv) {

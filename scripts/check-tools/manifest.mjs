@@ -63,11 +63,11 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { evaluateToolEmbedPolicy, toEmbedSubject } from '../src/tools/embed/policy.ts';
-import { evaluateEmbedPrivacy, toPrivacySubject } from '../src/tools/embed/privacy.ts';
+import { evaluateToolEmbedPolicy, toEmbedSubject } from '../../src/tools/embed/policy.ts';
+import { evaluateEmbedPrivacy, toPrivacySubject } from '../../src/tools/embed/privacy.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const root = resolve(here, '..');
+const root = resolve(here, '../../');
 
 const args = new Set(process.argv.slice(2));
 const manifestPath = parseArg(args, '--manifest') ?? resolve(root, 'src/tools/manifest.json');

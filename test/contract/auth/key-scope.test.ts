@@ -43,7 +43,7 @@ import { auth } from '../../support/better-auth.ts';
  * inlined and MUST stay byte-identical to the corresponding
  * `migrations/*.sql` files (`0002` + `0005` for the counter tables,
  * `0003` for reactions). The `apikey` / `user` / `session` tables are
- * applied globally by `test/setup/better-auth-schema.ts`, which
+ * applied globally by `test/setup/betterAuthSchema.ts`, which
  * mirrors `migrations/0001_better_auth.sql`.
  */
 

@@ -79,7 +79,7 @@ import { createServer } from 'node:http';
 import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 const OUT_DIR = join(ROOT, '.tmp', 'security-txt-verification');
 const DOCUMENT_PATH = join(OUT_DIR, 'security.txt');
 const WEBP_TARGET = join(ROOT, 'docs/verification/security/security-txt-browser.webp');

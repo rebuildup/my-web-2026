@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
  *   - `escapeSql(value)`           — SQL literal escape
  */
 const HERE = dirname(fileURLToPath(import.meta.url));
-const SCRIPT = resolve(HERE, 'scripts/upload/portfolio-media.mjs');
+const SCRIPT = resolve(HERE, 'portfolio-media.mjs');
 
 function extract(name) {
 	const source = readFileSync(SCRIPT, 'utf8');

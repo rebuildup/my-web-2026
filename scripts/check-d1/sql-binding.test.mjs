@@ -22,7 +22,7 @@ import {
  * the scanner cannot turn it into a silent no-op.
  */
 
-const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../');
 
 function stage(files) {
 	const root = mkdtempSync(join(tmpdir(), 'check-d1-sql-binding-'));
@@ -64,12 +64,12 @@ const BATCHED_LINES = [...BATCHED_DECLS, ...BATCHED_STATEMENTS];
  * configuration.
  */
 const D1_BACKUP_LINES = [
-	'const columns = table.columns.map(quoteIdentifier).join(", ");',
+	'const columns = table.columns.map(quoteId).join(", ");',
 	'const placeholders = table.columns.map(() => "?").join(", ");',
-	'return db.prepare(`SELECT * FROM ${quoteIdentifier(name)}`).all();',
+	'return db.prepare(`SELECT * FROM ${quoteId(name)}`).all();',
 	'return db.batch([',
-	'  db.prepare(`DROP TABLE IF EXISTS ${quoteIdentifier(table.name)}`),',
-	'  db.prepare(`INSERT INTO ${quoteIdentifier(table.name)} (${columns}) VALUES (${placeholders})`).bind(...row),',
+	'  db.prepare(`DROP TABLE IF EXISTS ${quoteId(table.name)}`),',
+	'  db.prepare(`INSERT INTO ${quoteId(table.name)} (${columns}) VALUES (${placeholders})`).bind(...row),',
 	']);',
 ].join('\n');
 

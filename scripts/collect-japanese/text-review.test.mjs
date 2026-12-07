@@ -30,7 +30,7 @@ import {
 	visibleSegments,
 } from './text-review.mjs';
 
-const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../');
 const SCRIPT = join(REPO_ROOT, 'scripts/collect-japanese/text-review.mjs');
 
 /**
@@ -159,7 +159,7 @@ describe('shared extraction', () => {
 		assert.equal(declaration.baseDeclaration, 'quality/text/editorial-surfaces.json');
 		assert.ok(declaration.articleMarkdownGlobs.includes('src/portfolio/data/seed.ts'));
 		assert.ok(Array.isArray(baseSurfaces.publicCopyGlobs));
-		assert.ok(DECLARATION_PATH.endsWith('japanese-text-review-surfaces.json'));
+		assert.ok(DECLARATION_PATH.endsWith('japanese-surfaces.json'));
 	});
 
 	it('classifies article, About, UI and out-of-scope files explicitly', () => {

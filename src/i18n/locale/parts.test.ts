@@ -14,7 +14,7 @@ import {
 	languageAttributeFor,
 	languageDocumentsByCase,
 	resolveLanguageRuns,
-} from '../../../scripts/check-language/of-parts.mjs';
+} from './parts.ts';
 import { describeUnicode } from '../text/unicode.ts';
 
 /**
@@ -27,7 +27,7 @@ import { describeUnicode } from '../text/unicode.ts';
  * verified) and the absence of a redundant tag.
  *
  * The rendering half (does the shipped markup actually carry those
- * attributes) is `src/editorial/language-of-parts.test.tsx` (SSR
+ * attributes) is `src/editorial/type/parts.test.tsx` (SSR
  * markup), and the browser half is
  * `scripts/capture-language/of-parts.mjs`; see
  * `docs/verification/a11y/mixed-language-content.md`. Splitting the

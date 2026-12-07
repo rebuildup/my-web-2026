@@ -83,13 +83,13 @@ import { fileURLToPath } from 'node:url';
 import { executeBatch, queryRows } from '../d1/driver.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const root = resolve(here, '..');
+const root = resolve(here, '../../');
 
 // The SAME vocabulary the Worker ships. `kind-labels.ts` is a
 // type-only-import leaf (`import type` from schema), so Node's type
 // stripping loads it without the schema module's runtime graph — the
 // same reason `scripts/verify/portfolio.mjs` imports it directly.
-const { isFacetDerivedRole } = await import('../src/portfolio/data/kind-labels.ts');
+const { isFacetDerivedRole } = await import('../../src/portfolio/data/kind-labels.ts');
 
 // Closed enums, mirrored from `src/portfolio/data/schema.ts`. The verify
 // script keeps its own copies for the same reason (the schema module

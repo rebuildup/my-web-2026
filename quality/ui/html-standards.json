@@ -56,7 +56,7 @@
 		{
 			"route_id": "/stack",
 			"path": "/stack",
-			"source": "src/routes/profiles.tsx",
+			"source": "src/routes/stack.tsx",
 			"mode": "render",
 			"why": "public development-stack reference (Issue #381); heading tree, lists and outbound evidence links."
 		},
@@ -146,7 +146,7 @@
 		},
 		{
 			"route_id": "/admin/invitations/accept",
-			"path": "/admin/invites/accept",
+			"path": "/admin/invitations/accept",
 			"source": "src/routes/admin.invitations_.accept.tsx",
 			"mode": "excluded",
 			"reason": "rejected before rendering when its required token is absent, so there is no anonymous document to validate."

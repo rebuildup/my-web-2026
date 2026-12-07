@@ -110,7 +110,7 @@ import { DETECTORS, looksLikeCredentialValue } from '../_secret/scan.mjs';
 import { NEGATION_MARKERS, PERMISSION_MARKERS } from '../check-text/i18n.mjs';
 
 /** The review-target declaration (scopes and their opt-in globs). */
-export const DECLARATION_PATH = 'quality/text/japanese-review-surfaces.json';
+export const DECLARATION_PATH = 'quality/text/japanese-surfaces.json';
 
 /** The committed fixtures (the collector's own test corpus). */
 export const FIXTURE_DIR = 'test/fixtures/copy/japanese-diff-review';

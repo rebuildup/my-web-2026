@@ -28,7 +28,7 @@ import {
 import { buildReportModel, escapeHtml, renderReport } from './audit-report.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const FIXTURES = join(HERE, 'fixtures', 'dependency-advisories');
+const FIXTURES = join(HERE, '..', 'fixtures', 'dependency-advisories');
 const fixture = (name) => JSON.parse(readFileSync(join(FIXTURES, name), 'utf8'));
 const NOW = new Date('2026-10-18T00:00:00Z');
 
@@ -39,7 +39,7 @@ const gateWithMismatchedException = parseGateDeclaration(
 const blockingFindings = parseAdvisoryPayload(fixture('blocking.json'));
 const multiPackageFindings = parseAdvisoryPayload(fixture('multi-package.json'));
 const auditGate = parseGateDeclaration(
-	JSON.parse(readFileSync(join(HERE, '..', 'quality', 'dependency-advisory-gate.json'), 'utf8')),
+	JSON.parse(readFileSync(join(HERE, '../../', 'quality', 'security', 'advisory-gate.json'), 'utf8')),
 );
 
 const blockingResult = evaluateAdvisories({
@@ -57,7 +57,7 @@ const unavailableResult = evaluateUnavailableData({
 	now: NOW,
 	reason: 'pnpm audit --json returned an error document',
 });
-const meta = { source: 'fixture', gatePath: 'quality/dependency-advisory-gate.json' };
+const meta = { source: 'fixture', gatePath: 'quality/security/advisory-gate.json' };
 
 describe('buildReportModel', () => {
 	it('flattens the verdict into the numbers the report shows', () => {

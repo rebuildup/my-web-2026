@@ -78,7 +78,7 @@
  * This module is pure: no `cloudflare:workers` import, no binding
  * access. `R2Bucket` satisfies `MediaRestoreStore` once an adapter
  * hashes the body; the local fixture in
- * `test/contract/r2/restore.test.ts` is that adapter.
+ * `test/contract/r2/media-restore.test.ts` is that adapter.
  */
 
 // `.ts` on purpose: the operator proof

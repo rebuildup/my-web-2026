@@ -3,7 +3,7 @@
 - 日付: 2026-11-05
 - 対象: production D1（`my-web-2026`）/ production R2 `MEDIA`
 - 手順: [`docs/runbook/portfolio-publication.md`](../../runbook/portfolio-publication.md)
-- 決定: [`docs/domain/portfolio/decisions.md`](../../domain/portfolio-migration-decisions.md)
+- 決定: [`docs/domain/portfolio/decisions.md`](../../domain/portfolio/decisions.md)
 - local 側の実測（先に完了している記録）:
   [`portfolio-publication.md`](portfolio-publication.md) /
   [`legacy-media-migration.md`](legacy-media-migration.md)
@@ -150,6 +150,6 @@ runbook §5 の 3 段階がそのまま使える。適用前の 3 行 / 3 行 / 
 ## 9. 関連
 
 - [`docs/runbook/portfolio-publication.md`](../../runbook/portfolio-publication.md)
-- [`docs/domain/portfolio/decisions.md`](../../domain/portfolio-migration-decisions.md)
-- [`docs/runbook/data/legacy-media-migration.md`](../../runbook/legacy-media-migration.md)
+- [`docs/domain/portfolio/decisions.md`](../../domain/portfolio/decisions.md)
+- [`docs/runbook/data/legacy-media-migration.md`](../../runbook/data/legacy-media-migration.md)
 - ADR-0019（公開権限と未レビュー資産）

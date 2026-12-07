@@ -3,7 +3,7 @@
 > 監査対象: release commit と GitHub Actions が production mode で build した Build Output の対応
 > 実装: `scripts/_artifact/attestation.mjs` / `scripts/check-artifact/attestation.mjs`
 > gate: `pnpm run artifact:attestation:check`（`validate:integration` の末尾）
-> 証跡: [`../verification/supply-chain/artifact-sha-attestation.webp`](../verification/supply-chain/artifact-sha-attestation.webp)
+> 証跡: [`../../verification/supply-chain/artifact-sha-attestation.webp`](../../verification/supply-chain/artifact-sha-attestation.webp)
 
 ## 1. 何を保証するか
 

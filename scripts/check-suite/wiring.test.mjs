@@ -26,7 +26,7 @@ import { main as runScriptTestsMain } from '../run/script-tests.mjs';
  * it, which is the exact failure this gate was written for.
  */
 
-const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../');
 const SCRIPTS_DIR = join(REPO_ROOT, 'scripts');
 
 const tmpDirs = [];

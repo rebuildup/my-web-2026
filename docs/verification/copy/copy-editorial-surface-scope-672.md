@@ -4,7 +4,7 @@
 > 変更記録**である。宣言の正本は
 > [`quality/text/editorial-surfaces.json`](../../../quality/text/editorial-surfaces.json)、
 > 判定基準と運用手順は
-> [`docs/runbook/review/copy-editorial-approval.md`](../../runbook/copy-editorial-approval.md)。
+> [`docs/runbook/review/copy-editorial-approval.md`](../../runbook/review/copy-editorial-approval.md)。
 > この document は **差分の実測**（どのファイルが何セグメント対象になったか）
 > だけを持つ。
 

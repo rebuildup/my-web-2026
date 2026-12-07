@@ -40,7 +40,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { DEFAULT_MANIFEST, loadManifest, runOfflineCheck } from '../../check-html/standards.mjs';
 import { renderHtmlReport, severitiesFrom, validateHtml } from '../../tasks/standards.mjs';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 const TMP = join(ROOT, '.tmp');
 const HTML_REPORT = join(TMP, 'html-nu-validator-report.html');
 const WEBP_TARGET = join(ROOT, 'docs/verification/standards/html-nu-validator.webp');

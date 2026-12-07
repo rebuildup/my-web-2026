@@ -126,7 +126,7 @@ describe('capture-error-state-gallery — harness', () => {
 		// A readiness signal is what stops the capture from writing a blank
 		// page that still looks like evidence.
 		assert.equal(GALLERY_TEST_ID, 'error-state-gallery');
-		assert.match(STORY_MODULE, /^src\/editorial\/error-states\//);
+		assert.match(STORY_MODULE, /^src\/editorial\/errors\//);
 	});
 });
 

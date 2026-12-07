@@ -19,7 +19,7 @@ import {
 	DELETION_REQUEST_CHANNEL,
 	UNSUPPORTED_PUBLIC_CLAIMS,
 	parseEvidencePath,
-} from '../src/privacy/data-lifecycle.ts';
+} from '../../src/privacy/data-lifecycle.ts';
 import {
 	findScheduledHandlers,
 	readSourceTree,
@@ -28,7 +28,7 @@ import {
 	summariseReport,
 } from './lifecycle-report.mjs';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 const SUMMARY = summariseReport({
 	testResults: [

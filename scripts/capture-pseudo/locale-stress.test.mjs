@@ -33,7 +33,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-import { PSEUDO_SURFACE_SAMPLE_IDS } from '../src/i18n/locale/pseudo.ts';
+import { PSEUDO_SURFACE_SAMPLE_IDS } from '../../src/i18n/locale/pseudo.ts';
 import {
 	buildReportModel,
 	evaluateMeasurement,
@@ -41,7 +41,7 @@ import {
 	renderReportHtml,
 } from './locale-stress.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** A report row shaped like the one `auditPseudoSamples()` produces. */
 function auditRow(overrides = {}) {

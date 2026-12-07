@@ -28,14 +28,14 @@
  *
  *     Even with `shell: false`, `cmd.exe` itself still parses its command
  *     line for command separators (`&`, `|`, `<`, `>`, `^`, etc.). So
- *     `defaultEnv` (read from `.infisical.json`) is validated by
+ *     `defaultEnvironment` (read from `.infisical.json`) is validated by
  *     `isSafeEnvSlug(env)` against the canonical Infisical slug charset
  *     `[A-Za-z0-9_-]{1,64}` BEFORE being placed into argv, so no
  *     `cmd.exe` metacharacter can be smuggled in via the slug.
  *
- * Reads `.infisical.json` from the repo root and passes `defaultEnv`
+ * Reads `.infisical.json` from the repo root and passes `defaultEnvironment`
  * to `--env`. If the file is missing OR carries a malformed (or missing)
- * `defaultEnv`, falls back to `--env=dev` (the default). An
+ * `defaultEnvironment`, falls back to `--env=dev` (the default). An
  * unsafe-but-present slug is an ERROR (fail-loud, exit 2) — silent
  * fallback would mask config drift.
  *
@@ -87,7 +87,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = resolve(HERE, '..');
+const REPO_ROOT = resolve(HERE, '../../');
 const INFISICAL_CONFIG_PATH = resolve(REPO_ROOT, '.infisical.json');
 
 /**
@@ -102,7 +102,7 @@ const INFISICAL_CONFIG_PATH = resolve(REPO_ROOT, '.infisical.json');
 export const SAFE_ENV_SLUG_RE = /^[A-Za-z0-9_-]{1,64}$/;
 
 /**
- * Whether a given env-slug string is safe to interpolate into
+ * Whether a given environment-slug string is safe to interpolate into
  * a Windows `cmd.exe /d /s /c pnpm --env <slug> ...` invocation.
  *
  * Must be:
@@ -155,8 +155,8 @@ export function quoteCmdArg(token) {
 }
 
 /**
- * Read `.infisical.json#defaultEnv`. Returns the candidate
- * env name (which may NOT be a safe slug — caller MUST validate
+ * Read `.infisical.json#defaultEnvironment`. Returns the candidate
+ * environment name (which may NOT be a safe slug — caller MUST validate
  * via `isSafeEnvSlug` before use). Falls back to `'dev'` when the
  * file is missing, malformed, or carries no slug.
  *
@@ -171,7 +171,7 @@ export function readDefaultEnvCandidate({ configPath, fsExistsSync, fsReadFileSy
 	} catch {
 		return 'dev';
 	}
-	const candidate = cfg?.defaultEnv;
+	const candidate = cfg?.defaultEnvironment;
 	if (typeof candidate !== 'string' || candidate.length === 0) return 'dev';
 	return candidate;
 }
@@ -271,7 +271,7 @@ function main() {
 	});
 	if (!isSafeEnvSlug(candidate)) {
 		console.error(
-			`_run-dev: .infisical.json#defaultEnv=${JSON.stringify(candidate)} is not a safe slug. ` +
+			`_run-dev: .infisical.json#defaultEnvironment=${JSON.stringify(candidate)} is not a safe slug. ` +
 				`Expected ${SAFE_ENV_SLUG_RE}. Refusing to spawn (would risk Windows cmd.exe metacharacter injection).`,
 		);
 		process.exit(2);

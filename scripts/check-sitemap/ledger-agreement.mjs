@@ -50,10 +50,10 @@ import {
 	SITEMAP_DYNAMIC_ROUTES,
 	SITEMAP_ENTRIES,
 	SITEMAP_EXCLUSIONS,
-} from '../src/http/seo/sitemap.ts';
+} from '../../src/http/seo/sitemap.ts';
 import { SURFACE_DECLARATIONS } from '../publication/surface.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /**
  * One disagreement between the two declarations.

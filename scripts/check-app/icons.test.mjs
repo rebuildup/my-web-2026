@@ -36,7 +36,7 @@ import {
 } from './icons.mjs';
 import { APP_ICON_SPECS, generateAppIcons } from '../generate/app-icons.mjs';
 
-const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 const FIXTURE_FAVICON =
 	'<svg xmlns="http://www.w3.org/2000/svg"><circle fill="#0000ff" r="1"/></svg>';
@@ -121,7 +121,7 @@ function fixtureManifest() {
 async function stageFixture() {
 	const root = mkdtempSync(join(tmpdir(), 'check-app-icons-'));
 	mkdirSync(join(root, 'src/routes'), { recursive: true });
-	mkdirSync(join(root, 'src/editorial'), { recursive: true });
+	mkdirSync(join(root, 'src/editorial/type'), { recursive: true });
 	mkdirSync(join(root, 'public'), { recursive: true });
 	writeFileSync(join(root, 'public/favicon.svg'), FIXTURE_FAVICON);
 	writeFileSync(join(root, 'src/editorial/type/tokens.ts'), FIXTURE_TOKENS);

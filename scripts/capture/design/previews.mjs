@@ -8,7 +8,7 @@
  * committed artefacts are `public/tool-previews/<slug>.webp`; this
  * script is the committed capture, so the image is evidence rather
  * than an assertion. The files are claimed by
- * `quality/asset-license-inventory.json` (record `tool-preview-screens`),
+ * `quality/licensing/license-inventory.json` (record `tool-preview-screens`),
  * and `scripts/check-asset/licenses.mjs` audits `public/**`, so a
  * preview that nobody recorded is a red gate.
  *

@@ -10,7 +10,7 @@
 **status-only 契約**が本 gate の中心にある。出力は verdict・dimension 別の
 finding 件数・reason code のみで、**binding の secret 値・text var の予期外
 の値・credential を一切出さない**（AGENTS.md §4、
-[`docs/runbook/secrets/infisical.md`](infisical-secrets.md) の precedent）。
+[`docs/runbook/secrets/infisical.md`](../secrets/infisical.md) の precedent）。
 出力はそのまま PR 本文や Issue に貼れる。
 
 ---
@@ -37,7 +37,7 @@ Cloudflare Workers Builds は `main` への push で production を deploy す�
 
 > production Worker surface / development Worker surface / build・deploy
 > command / static asset の header surface が、**記録された production
-> contract**（`quality/cloudflare-config-drift.json`）と一致する。
+> contract**（`quality/config-drift.json`）と一致する。
 
 判定は 5 dimension で行う。
 
@@ -63,7 +63,7 @@ Cloudflare Workers Builds は `main` への push で production を deploy す�
 config 同士を比べただけでは何も証明できない。`cloudflare.config.ts` を編集
 すれば期待値と実測が同じ PR の中で一緒に動き、drift はその PR で再び緑に
 なる。期待値はしたがって**レビュー可能な設定判断としてデータに置く**
-（`quality/cloudflare-config-drift.json`）。差分は git diff として読める。
+（`quality/config-drift.json`）。差分は git diff として読める。
 
 ### 記録の「内側の契約」
 
@@ -178,7 +178,7 @@ Exit codes:
 ### スクリーンショット
 
 コミット済み検証物
-[`docs/verification/security/cloudflare-config-drift.webp`](../verification/security/cloudflare-config-drift.webp)
+[`docs/verification/security/cloudflare-config-drift.webp`](../../verification/security/cloudflare-config-drift.webp)
 は `pnpm run cf:config:drift:report` の出力（live verdict + 4 つの異常ケース
 + 1 つの正常ケースの実測結果と status-only の CLI 出力）を撮影したもので
 ある。binding 値・credential は写っていない（生成側が同じ leak guard を
@@ -195,7 +195,7 @@ secret binding 数・route 数である。
 
 | 症状 | まず疑うもの | 手順 |
 | --- | --- | --- |
-| `kind=missing` / `unexpected`（`bindings.*`） | `cloudflare.config.ts` の binding 追加・削除・改名 | binding は 3 者を揃える: `cloudflare.config.ts`（実体）、`scripts/_cloudflare/contract.mjs` / `scripts/_cloudflare/identity.mjs`（名前 SoT）、`quality/cloudflare-config-drift.json`（記録）。**binding を足したら `pnpm run cf-typegen`、D1/R2 を使う service の追加は ADR-0004 の ticket が必要**（AGENTS.md §4） |
+| `kind=missing` / `unexpected`（`bindings.*`） | `cloudflare.config.ts` の binding 追加・削除・改名 | binding は 3 者を揃える: `cloudflare.config.ts`（実体）、`scripts/_cloudflare/contract.mjs` / `scripts/_cloudflare/identity.mjs`（名前 SoT）、`quality/config-drift.json`（記録）。**binding を足したら `pnpm run cf-typegen`、D1/R2 を使う service の追加は ADR-0004 の ticket が必要**（AGENTS.md §4） |
 | `kind=mismatch`（`bindings.*.id` / `.namespace` / `.name`） | 別 database / bucket / rate-limit namespace を指した | 本番 object's 変更であり operator 側の判断。repository 側の SoT（`scripts/_cloudflare/identity.mjs`）を直してから再実行する。実値は識別子なので finding に出力される |
 | `kind=mismatch`（`bindings.*.value`） | text var の値が記録と違う | 意図的な変更なら**同じ PR で**記録を更新する。実値は出ないので、何-putったかは **PR の diff で**読む（`actual=<redacted len=N>` は長さだけ） |
 | `kind=route_mismatch`（`production.routes`） | canonical origin の付け忘れ・外れ | `PRODUCTION_CUSTOM_DOMAIN`（ADR-0014）を基準に直す。`development.routes` が赤なら、dev が本番 origin を引き継いでいる（ADR-0014 §development が禁じている状態） |
@@ -216,7 +216,7 @@ dimension が重複して数えることはない（production binding の欠落
 
 | reason | 意味 | 対処 |
 | --- | --- | --- |
-| `record_unreadable` | 記録ファイルが読めない / JSON として壊れている | `quality/cloudflare-config-drift.json` を読む |
+| `record_unreadable` | 記録ファイルが読めない / JSON として壊れている | `quality/config-drift.json` を読む |
 | `record_incomplete` | 記録の **section** が欠けている（`production` / `production.bindings` / `production.routes` / `build_commands` / `static_asset_headers` / `development.mode_only_bindings`） | 記録を修復する。**空の記録を「該当なし」に読み替えない** |
 | `record_incomplete:<field>` | 記録の **内側**が欠けている（例: `record_incomplete:static_asset_headers.required_paths` / `record_incomplete:build_commands` / `record_incomplete:development.routes` / `record_incomplete:production.routes` / `record_incomplete:development.mode_only_bindings.production_only`） | 該当 field を §1「記録の「内側の契約」」の表に従って修復する。この状態では該当 dimension が**何も検査していない**ので、`MATCH` は出ていない（出ていたら fail-open） |
 | `record_incomplete:bindings.<NAME>.<field>` | 記録の binding が**比較される field** を持たない（`text` の `value` / `d1` の `name`・`id` / `r2` の `name` / `rate-limit` の `namespace`・`simple`）。`record_incomplete:bindings.<NAME>.type` は**未知の binding 型**（この gate が比較方法を知らない型） | 該当 field を §1 の表に従って記録へ足す。値を足すのは `text` binding だけでよく、**`secret` には値を足さない**（値があれば credential なので拒否される） |
@@ -249,18 +249,18 @@ hatch は存在しない（意図的）。
 
 ## 参照
 
-- [`quality/cloudflare-config-drift.json`](../../quality/cloudflare-config-drift.json) —
+- [`quality/config-drift.json`](../../../quality/config-drift.json) —
   記録された production contract（本 gate の期待値）。
-- [`cloudflare.config.ts`](../../cloudflare.config.ts) /
-  [`scripts/_cloudflare/contract.mjs`](../../scripts/_cloudflare/contract.mjs) /
-  [`scripts/_cloudflare/identity.mjs`](../../scripts/_cloudflare/identity.mjs) —
+- [`cloudflare.config.ts`](../../../cloudflare.config.ts) /
+  [`scripts/_cloudflare/contract.mjs`](../../../scripts/_cloudflare/contract.mjs) /
+  [`scripts/_cloudflare/identity.mjs`](../../../scripts/_cloudflare/identity.mjs) —
   実体と名前 SoT。
-- [`scripts/check-cloudflare/config-drift.mjs`](../../scripts/check-cloudflare/config-drift.mjs) /
-  [`scripts/_cloudflare/drift.mjs`](../../scripts/_cloudflare/drift.mjs) —
+- [`scripts/check-cloudflare/config-drift.mjs`](../../../scripts/check-cloudflare/config-drift.mjs) /
+  [`scripts/_cloudflare/drift.mjs`](../../../scripts/_cloudflare/drift.mjs) —
   gate と純粋 seam。
 - [`docs/runbook/ci/cloudflare-workers-builds.md`](cloudflare-workers-builds.md) —
   production delivery の canonical path（deploy 権限の所在）。
-- [`docs/runbook/secrets/infisical.md`](infisical-secrets.md) —
+- [`docs/runbook/secrets/infisical.md`](../secrets/infisical.md) —
   status-only 出力の precedent と secret SoT。
 - `quality/profile.yaml#cloudflare_config_drift` と
   `quality/release/gate.json#cloudflare-config-drift` — gate の登録と reason。

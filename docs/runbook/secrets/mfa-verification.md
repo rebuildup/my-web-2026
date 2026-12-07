@@ -1,7 +1,7 @@
 # 運用者 MFA / Passkey 確認 runbook (Issue #469)
 
 > GitHub / Cloudflare / Infisical / ドメイン管理の 4 アカウントについて、
-> **運用者がいつ何を確認したか**を `quality/operator-mfa-ledger.json` に記録し、
+> **運用者がいつ何を確認したか**を `quality/ledgers/mfa-ledger.json` に記録し、
 > その記録が policy を満たしているかを `pnpm run check:operator-mfa` で
 > 判定する手順。credential・recovery code・enrollment 一覧・
 > アカウント識別子は**収集しない**。
@@ -56,7 +56,7 @@
 ## 4. 記入手順（運用者）
 
 provider console を開いて確認し、**リポジトリの working tree** で
-`quality/operator-mfa-ledger.json` だけを編集する。
+`quality/ledgers/mfa-ledger.json` だけを編集する。
 
 | 手順 | 確認するもの | 記録するもの |
 | --- | --- | --- |
@@ -195,14 +195,14 @@ ledger **全体**が `UNDECIDABLE` になる状態（行を一切出さない）
 > かは owner の決定。決定までは、本 gate に**強制点は無い**と読むこと。
 
 Decision は `quality/profile.yaml`、証跡画像は
-[`docs/verification/security/operator-mfa-checklist.webp`](../verification/security/operator-mfa-checklist.webp)
+[`docs/verification/security/operator-mfa-checklist.webp`](../../verification/security/operator-mfa-checklist.webp)
 （生成: `pnpm run verify:operator-mfa-checklist-screenshot`）。
 
 ## 9. 既存 runbook との関係
 
-- [`docs/runbook/secrets/infisical.md`](infisical-secrets.md) が **値** の SoT と
+- [`docs/runbook/secrets/infisical.md`](infisical.md) が **値** の SoT と
   命名規約を定めるのに対し、本 runbook は **MFA 確認の記録** の
-  SoT（`quality/operator-mfa-ledger.json`）を定める。**値** はどちらにも
+  SoT（`quality/ledgers/mfa-ledger.json`）を定める。**値** はどちらにも
   書かない。credential は Infisical 側の運用に閉じている。
-- [`docs/runbook/ci/cloudflare-workers-builds.md`](cloudflare-workers-builds.md) と
+- [`docs/runbook/ci/cloudflare-workers-builds.md`](../ci/cloudflare-workers-builds.md) と
   同じく、GitHub Actions は Cloudflare / provider credential を保持しない。

@@ -21,7 +21,7 @@ import {
 	usableProductSections,
 	usableProductStages,
 	usableProductTitle,
-} from '../src/personal/usable-product-publication/UsableProductPublication.preview.ts';
+} from '../../src/personal/usable-product-publication/Page.preview.ts';
 import {
 	ARTEFACT_WIDTH,
 	DEFAULT_ARTEFACT_PATH,
@@ -132,7 +132,7 @@ describe('capture-usable-product-publication (Issue #515)', () => {
 
 	it('renders the shipped story module, not a copy of it', () => {
 		const main = harnessMainTsx();
-		assert.match(main, /UsableProductPublication\.stories\.tsx/);
+		assert.match(main, /Page.stories.tsx/);
 		assert.match(main, /Checklist/);
 		assert.match(main, /src\/styles\.css/);
 	});

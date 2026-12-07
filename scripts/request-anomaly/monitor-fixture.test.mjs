@@ -51,7 +51,7 @@ import {
  */
 
 const CLI = fileURLToPath(new URL('./monitor-fixture.mjs', import.meta.url));
-const REPO_ROOT = fileURLToPath(new URL('..', import.meta.url));
+const REPO_ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const FIXTURE_DIR = resolve(REPO_ROOT, 'quality', 'fixtures', 'request-anomaly-monitor');
 
 const scratch = mkdtempSync(join(tmpdir(), 'anomaly-monitor-proof-'));

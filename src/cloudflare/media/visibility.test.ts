@@ -16,7 +16,7 @@ import {
  * Unit tests for the R2 object visibility boundary (Issue #459).
  *
  * The bucket itself is exercised in
- * `test/contract/r2/visibility.test.ts` against the real
+ * `test/contract/r2/media-visibility.test.ts` against the real
  * workerd R2 binding; this file pins the pure policy so a failure
  * names the rule that broke instead of the binding.
  *

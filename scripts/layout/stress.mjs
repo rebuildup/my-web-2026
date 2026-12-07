@@ -690,7 +690,7 @@ export function collectLayoutSnapshot(options) {
 		sections,
 		targets,
 		probes,
-		env: {
+		environment: {
 			userAgent: navigator.userAgent,
 			language: navigator.language,
 			fontStatus: document.fonts ? document.fonts.status : 'unsupported',
@@ -978,7 +978,7 @@ export function evaluateStressRun(run, policy = {}) {
 }
 
 /**
- * Rules a control variant is *required* to trip. Env-aware only
+ * Rules a control variant is *required* to trip. Environment-aware only
  * in one place: on a platform with overlay scrollbars the gutter control
  * cannot shift content, so the missing declaration is the rule that must
  * fire there instead. The control must trip at least one of them either
@@ -986,7 +986,7 @@ export function evaluateStressRun(run, policy = {}) {
  * detector failure, not a pass.
  *
  * @param {string} controlId
- * @param {{gutterObservable?: boolean}} env
+ * @param {{gutterObservable?: boolean}} environment
  * @returns {string[]}
  */
 export function requiredControlRules(controlId, env = {}) {

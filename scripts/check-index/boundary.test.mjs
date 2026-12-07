@@ -56,7 +56,7 @@ import {
 	stripComments,
 } from '../lib/runtime/boundary.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 const ORIGIN = CANONICAL_ORIGIN;
 
@@ -83,7 +83,7 @@ const FIXTURE_ROUTES = [
 	['/admin/keys', './routes/admin.keys'],
 	['/admin/images', './routes/admin.images'],
 	['/admin/invitations', './routes/admin.invitations'],
-	['/admin/invites/accept', './routes/admin.invitations_.accept'],
+	['/admin/invitations/accept', './routes/admin.invitations_.accept'],
 	['/admin/emoji-catalog', './routes/admin.emoji-catalog'],
 ];
 

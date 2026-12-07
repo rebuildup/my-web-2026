@@ -60,7 +60,7 @@
  *
  * A redirect is a **new URL** and is classified by the same function on
  * the next iteration of the adapter's hop loop
- * (`src/http/outbound/client/fetch.ts`). `classifyOutboundUrl` itself knows
+ * (`src/http/outbound/fetch.ts`). `classifyOutboundUrl` itself knows
  * nothing about hops: `redirect: 'manual'` plus a bounded hop budget
  * is the adapter's contract, so "the redirect target was checked" is a
  * property of the loop rather than a claim this module makes.

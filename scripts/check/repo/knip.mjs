@@ -51,9 +51,9 @@ if (update && rootIdx !== -1) {
 	);
 	process.exit(1);
 }
-const ROOT = ROOT_ARG ?? join(SCRIPT_DIR, '..');
+const ROOT = ROOT_ARG ?? join(SCRIPT_DIR, '..', '..', '..');
 const BASELINE_PATH = join(ROOT, 'quality', 'knip-baseline.json');
-const KNIP_BIN = join(SCRIPT_DIR, '..', 'node_modules', 'knip', 'bin', 'knip.js');
+const KNIP_BIN = join(SCRIPT_DIR, '..', '..', '..', 'node_modules', 'knip', 'bin', 'knip.js');
 
 // Issue categories we gate on. This is every key of knip's `ISSUE_TYPES`
 // except `cycles`, which is an opt-in dependency-graph analysis rather

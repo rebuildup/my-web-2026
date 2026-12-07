@@ -15,13 +15,13 @@ import {
 	noteMonoSm,
 	noteSansSmBare,
 	pageTitle,
-} from './logic.ts';
+} from '../../editorial/primitives/type/shared-styles.ts';
 import {
 	COMMISSION_REQUIREMENTS,
 	COMMISSION_SERVICE_GROUPS,
 	COMMISSION_SOFTWARE,
 	COMMISSION_STEPS,
-} from '../../routes/commission.tsx';
+} from './logic.ts';
 
 /**
  * The hairline box the outlined callouts share (requirements note,

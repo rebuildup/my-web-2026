@@ -31,7 +31,7 @@ import {
 	buildDeployArgv,
 } from '../_cf/build-output.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 function main() {
 	// Dummy, clearly-fake values. Their SHAPE is what `cf` parses.

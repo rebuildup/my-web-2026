@@ -8,10 +8,10 @@
 - 測定日: 2026-11-10
 - 測定ツリー: ブランチ `754`（base `origin/release-0-8-3` = `b8f32f82`）
 - 正本: [`quality/text/editorial-approvals.json`](../../../quality/text/editorial-approvals.json)
-  （以下 **copy 台帳**）、[`quality/stale-content-review.json`](../../../quality/stale-content-review.json)
+  （以下 **copy 台帳**）、[`quality/stale-content-review.json`](../../../quality/stale-review.json)
   （以下 **鮮度台帳**）
-- 手順: [`docs/runbook/review/copy-editorial-approval.md`](../../runbook/copy-editorial-approval.md) /
-  [`docs/runbook/ci/stale-content-review.md`](../../runbook/stale-content-review.md)
+- 手順: [`docs/runbook/review/copy-editorial-approval.md`](../../runbook/review/copy-editorial-approval.md) /
+  [`docs/runbook/ci/stale-content-review.md`](../../runbook/ci/stale-content-review.md)
 
 ## 1. 台帳の実測値
 

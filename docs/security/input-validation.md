@@ -5,7 +5,7 @@
 `src/http/core/validation.ts` がハンドラに届く前に検証され、不正入力は定義済みレスポンス
 （`400` / `405` / `413` / `415`）へ落ちる。
 
- companion: [`docs/security.md`](security.md)（security policy 全体） /
+ companion: [`docs/security.md`](../security.md)（security policy 全体） /
  [`docs/architecture.md`](../architecture.md)（境界の義務配置）
 
 ## 1. 検証の4軸と定義済みレスポンス

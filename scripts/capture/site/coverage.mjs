@@ -66,7 +66,7 @@ import { dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadSelfHostedFontCss } from '../../lib/runtime/selfhosted-css.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 const OUT_HTML = resolve(REPO_ROOT, '.tmp/glyph-coverage.html');
 const OUT_JSON = resolve(REPO_ROOT, '.tmp/glyph-coverage-probe.json');
 const MAX_BYTES = 300 * 1024;
@@ -84,10 +84,10 @@ const OUT_WEBP = resolve(
 if (!OUT_WEBP) throw new Error('capture-glyph-coverage: --out needs a path');
 
 const { GLYPH_HEADING_FIXTURES, glyphCodePointUsage, glyphSamples } = await import(
-	'../src/i18n/locale/glyphs.fixture.ts'
+	'../../../src/i18n/locale/glyphs.fixture.ts'
 );
-const { describeCodePoint, findNonAscii } = await import('../src/i18n/text/unicode.ts');
-const { rawTokens } = await import('../src/editorial/type/tokens.ts');
+const { describeCodePoint, findNonAscii } = await import('../../../src/i18n/text/unicode.ts');
+const { rawTokens } = await import('../../../src/editorial/type/tokens.ts');
 
 /**
  * The self-hosted `@font-face` rules the PRODUCT ships, read out of

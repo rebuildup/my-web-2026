@@ -26,7 +26,7 @@ import {
 	validateRegistry,
 } from './content-review.mjs';
 
-const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../');
 const SCRIPT = join(REPO_ROOT, 'scripts/check-stale/content-review.mjs');
 const FIXTURE_ROOT = join(REPO_ROOT, FIXTURE_DIR);
 const FIXTURE_REGISTRY = `${FIXTURE_DIR}/registry.json`;
@@ -758,7 +758,7 @@ describe('check-stale-content-review — the public article source inventory', (
 			registry,
 			today: TODAY,
 			articleSources: DEFAULT_ARTICLE_SOURCES,
-			japaneseSurfaces: readJson(join(REPO_ROOT, 'quality/text/japanese-review-surfaces.json')),
+			japaneseSurfaces: readJson(join(REPO_ROOT, 'quality/text/japanese-surfaces.json')),
 		});
 		assert.deepEqual(result.queue, [], 'the shipped registry must have no waiting expression');
 		assert.deepEqual(result.articleOutstanding, []);

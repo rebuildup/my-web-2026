@@ -19,7 +19,7 @@ import {
 	validateContract,
 } from './i18n.mjs';
 
-const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../');
 const SCRIPT = join(REPO_ROOT, 'scripts/check-text/i18n.mjs');
 
 /**
@@ -407,8 +407,19 @@ describe('check-copy-i18n — the shipped repository contract', () => {
 		);
 		assert.ok(contract.features.length > 0);
 		for (const feature of contract.features) {
+			const ownerDir = join(REPO_ROOT, 'src', feature.owner);
+			const candidates = [
+				join(ownerDir, 'public.ts'),
+				join(ownerDir, 'render', 'public.ts'),
+			];
 			assert.ok(
-				readFileSync(join(REPO_ROOT, 'src', feature.owner, 'public.ts'), 'utf8').length > 0,
+				candidates.some((path) => {
+					try {
+						return readFileSync(path, 'utf8').length > 0;
+					} catch {
+						return false;
+					}
+				}),
 				`${feature.owner} must be a live source obligation`,
 			);
 		}

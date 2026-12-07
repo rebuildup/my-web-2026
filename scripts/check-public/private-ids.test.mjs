@@ -118,7 +118,7 @@ describe('scanContent comment precision', () => {
 			[
 				'const ok = 1; // see scripts/check-i18n/policy.mjs',
 				'/**',
-				' * mentions quality/tool-artifact-inventory.json',
+				' * mentions quality/artifact-inventory.json',
 				' */',
 				'<p>{/* src/editorial/type/semantic-tokens.ts */}ok</p>',
 			].join('\n'),

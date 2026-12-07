@@ -18,11 +18,11 @@ import { fileURLToPath } from 'node:url';
  * enough — the fixture must be a real git repo).
  */
 const HERE = dirname(fileURLToPath(import.meta.url));
-const SCRIPT_SOURCE = readFileSync(resolve(HERE, 'scripts/check-doc/contamination.mjs'), 'utf8');
+const SCRIPT_SOURCE = readFileSync(resolve(HERE, 'contamination.mjs'), 'utf8');
 
 function makeFixture(files) {
 	const dir = mkdtempSync(join(tmpdir(), 'doc-contamination-'));
-	mkdirSync(join(dir, 'scripts'), { recursive: true });
+	mkdirSync(join(dir, 'scripts/check-doc'), { recursive: true });
 	writeFileSync(join(dir, 'scripts/check-doc/contamination.mjs'), SCRIPT_SOURCE);
 	for (const [relPath, content] of Object.entries(files)) {
 		const abs = join(dir, relPath);

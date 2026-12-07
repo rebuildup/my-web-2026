@@ -48,7 +48,7 @@ import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { buildDashboard, renderDashboardHtml } from '../release/quality-dashboard.mjs';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const HTML_REPORT = join(ROOT, '.tmp/release-quality-dashboard.html');
 const WEBP_TARGET = join(ROOT, 'docs/verification/quality/release-quality-dashboard.webp');
 const WEBP_WIDTH = 1600;

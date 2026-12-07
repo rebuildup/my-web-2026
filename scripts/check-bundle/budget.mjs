@@ -50,7 +50,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSy
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const DEFAULT_GRAPH = join(REPO_ROOT, 'dist', 'client', 'bundle-graph.json');
 const DEFAULT_BUDGET = join(REPO_ROOT, 'quality', 'bundle-budget.json');
 const DEFAULT_ROUTE_TREE = join(REPO_ROOT, 'src', 'routeTree.gen.ts');

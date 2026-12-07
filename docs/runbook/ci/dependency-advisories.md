@@ -2,9 +2,9 @@
 
 > Lockfile advisory gate for `my-web-2026` (Issue #470). Canonical
 > operator reference for the `pnpm audit`-based CI gate. Cross-linked
-> from [`AGENTS.md §5`](../../AGENTS.md),
-> [`quality/profile.yaml`](../../quality/profile.yaml) and
-> [`docs/security.md`](../security.md).
+> from [`AGENTS.md §5`](../../../AGENTS.md),
+> [`quality/profile.yaml`](../../../quality/profile.yaml) and
+> [`docs/security.md`](../../security.md).
 >
 > **Scope.** This runbook answers four operator questions:
 >
@@ -24,7 +24,7 @@ This file explains what those scripts print.
 | Source                                        | What it contributes                                                                                      |
 | --------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | `pnpm-lock.yaml`                               | the resolved `name@version` set that is checked, indirectly, through the advisory endpoint                 |
-| `quality/dependency-advisory-gate.json`        | the reviewed policy: enforcement mode, blocking severities, reported severities, exception ledger, expiries |
+| `quality/security/advisory-gate.json`        | the reviewed policy: enforcement mode, blocking severities, reported severities, exception ledger, expiries |
 | `pnpm audit --json`                            | the advisory document: advisory id, package, severity, vulnerable/patched ranges, dependency paths          |
 
 Nothing else is an input. In particular the gate never reads
@@ -87,7 +87,7 @@ advisory data fails it with exit `3`.
 
 ## 3. The declaration
 
-[`quality/dependency-advisory-gate.json`](../../quality/dependency-advisory-gate.json):
+[`quality/security/advisory-gate.json`](../../../quality/security/advisory-gate.json):
 
 ```json
 {
@@ -170,7 +170,7 @@ A healthy run of the committed declaration, with no findings:
 $ pnpm run dep-audit:check -- --input scripts/fixtures/dependency-advisories/clean.json --now 2026-10-18 --enforce
 dependency advisory gate: PASS
   source:              advisory document from scripts/fixtures/dependency-advisories/clean.json
-  gate declaration:    quality/dependency-advisory-gate.json
+  gate declaration:    quality/security/advisory-gate.json
   evaluated on:        2026-10-18
   blocking severities: critical, high
   enforcement:         block
@@ -208,7 +208,7 @@ non-blocking advisories (2):
 remediation: docs/runbook/ci/dependency-advisories.md
 ```
 
-![dependency advisory gate — blocking verdict, fixture data](../verification/supply-chain/dependency-audit-report.webp)
+![dependency advisory gate — blocking verdict, fixture data](../../verification/supply-chain/dependency-audit-report.webp)
 
 The committed screenshot is the *fixture* verdict (public-safe dummy
 advisories, `example.invalid` URLs), so the artifact can be committed
@@ -218,7 +218,7 @@ is reproducible with the same command and no `--input`.
 The passing state, with the approved-exception record the gate keeps in
 its output:
 
-![dependency advisory gate — passing verdict with an approved exception](../verification/supply-chain/dependency-audit-report-excepted.webp)
+![dependency advisory gate — passing verdict with an approved exception](../../verification/supply-chain/dependency-audit-report-excepted.webp)
 
 Both images are WebP (quality 80, width 1180, 53–69 KiB) rendered from
 the HTML report the gate writes, not hand-made; the PNG capture stays in
@@ -233,7 +233,7 @@ the HTML report the gate writes, not hand-made; the PNG capture stays in
 | `exception records with no matching advisory`               | the advisory was fixed or renamed                         | delete the record; a stale exception is not a free pass                                                                                                                      |
 | `exception records that match no finding`                   | the record names a `package`/`severity` the document does not report for that advisory | fix the record to the package and severity actually reported, or delete it; a one-package approval does **not** cover the advisory's other packages |
 | `dependency advisory gate: DATA UNAVAILABLE`, exit `3`      | registry unreachable, rate-limited, error document, or an unparsable response | re-run; if it persists the CI runner or the local network is blocking the advisory endpoint. **Never** add `--ignore-registry-errors`: that flag converts an outage into an empty advisory set |
-| `gate declaration …` error, exit `2`                        | unreadable/invalid declaration, an unreadable `--input` path, or bad CLI usage (`--now`, `--format`) | fix the declaration against [§3](#the-declaration); `pnpm exec biome check quality/dependency-advisory-gate.json` covers formatting                              |
+| `gate declaration …` error, exit `2`                        | unreadable/invalid declaration, an unreadable `--input` path, or bad CLI usage (`--now`, `--format`) | fix the declaration against [§3](#the-declaration); `pnpm exec biome check quality/security/advisory-gate.json` covers formatting                              |
 | severity reported as unknown                                | the registry added a severity this gate does not know      | add it to the declaration explicitly, in review; the gate refuses to guess a ranking for it                                                                                  |
 | `severity "…" is declared neither blocking nor reported`     | the declaration leaves a known severity unclassified       | classify it in `blockingSeverities` or `reportedSeverities`; the gate fails closed rather than assuming it is non-blocking                                                    |
 
@@ -409,11 +409,11 @@ environment and none of them may appear in stdout, stderr or the report.
 | CI run                                                 | `validate` job → `Dependency advisory audit` step of every CI run        |
 | Local reproduction                                     | `pnpm run dep-audit:check -- --input <fixture> --now 2026-10-18 --enforce` (no registry access) |
 | HTML inspection report                                 | artifact `dependency-advisory-report-<sha>` (90 day retention)           |
-| Committed fixture verdict screenshot                    | [`docs/verification/supply-chain/dependency-audit-report.webp`](../verification/supply-chain/dependency-audit-report.webp) |
-| Passing-with-exception screenshot                      | [`docs/verification/supply-chain/dependency-audit-report-excepted.webp`](../verification/supply-chain/dependency-audit-report-excepted.webp) |
+| Committed fixture verdict screenshot                    | [`docs/verification/supply-chain/dependency-audit-report.webp`](../../verification/supply-chain/dependency-audit-report.webp) |
+| Passing-with-exception screenshot                      | [`docs/verification/supply-chain/dependency-audit-report-excepted.webp`](../../verification/supply-chain/dependency-audit-report-excepted.webp) |
 | Unit / CLI / render tests                              | `pnpm test` (`scripts/_dependency/advisories.test.mjs`, `scripts/check-dependency/advisories.test.mjs`, `scripts/render-dependency/audit-report.test.mjs`) |
 
 This gate is a dependency check only. It does not change the runtime
 secret SoT (Infisical, ADR-0015), the production delivery path
 (Cloudflare Workers Builds), or the release-merge human gate — see
-[`docs/release.md`](../release.md).
+[`docs/release.md`](../../release.md).

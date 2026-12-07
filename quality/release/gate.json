@@ -84,7 +84,7 @@
 			"state": "implemented",
 			"required": true,
 			"surfaces": ["fast", "integration", "release"],
-			"documentation": "docs/security/security-headers.md"
+			"documentation": "docs/security/headers.md"
 		},
 		{
 			"id": "csrf-contract",
@@ -97,7 +97,7 @@
 		},
 		{
 			"id": "dependency-advisory",
-			"contract": "npm advisories for the locked dependency tree are reviewed against quality/dependency-advisory-gate.json, and unreadable advisory data fails closed instead of reporting a clean tree.",
+			"contract": "npm advisories for the locked dependency tree are reviewed against quality/security/advisory-gate.json, and unreadable advisory data fails closed instead of reporting a clean tree.",
 			"command": "pnpm run dep-audit:check",
 			"state": "implemented",
 			"required": true,

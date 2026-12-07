@@ -15,7 +15,7 @@ import { z } from 'zod';
  * name, and NO `repoFullName`/`htmlUrl`/description/owner/branch
  * fields. A document that tries to smuggle a private identifier is
  * refused before D1. The public read path
- * (`src/home/feed/live/stream/state.ts`) re-validates the stored document
+ * (`src/home/feed/live/state.ts`) re-validates the stored document
  * independently — this schema guards the WRITE, the reader guards
  * the READ.
  */

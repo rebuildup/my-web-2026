@@ -26,7 +26,7 @@ import {
 	pseudoLocalize,
 	pseudoSampleById,
 	stripIsolates,
-} from '../../../scripts/fixtures/a11y-reflow/pass/03-pseudo-locale.tsx';
+} from './pseudo.ts';
 
 /**
  * The Issue #429 stress contract.

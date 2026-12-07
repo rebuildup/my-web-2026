@@ -40,7 +40,7 @@ import {
 	resolveSemanticValue,
 } from './contrast.mjs';
 
-const REPO_ROOT = new URL('..', import.meta.url).pathname;
+const REPO_ROOT = new URL('../../../', import.meta.url).pathname;
 
 /* ------------------------------------------------------------------ *
  * colour arithmetic

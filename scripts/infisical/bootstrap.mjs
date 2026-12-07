@@ -7,13 +7,13 @@
  * script is the canonical generator for that file. It is
  * idempotent on the workspaceId: re-running with the same
  * workspaceId leaves the file unchanged (apart from a normalised
- * `defaultEnv` field); re-running with a different
+ * `defaultEnvironment` field); re-running with a different
  * workspaceId overwrites with a confirmation prompt unless
  * `--force` is supplied.
  *
  * Usage:
  *   pnpm run infisical:bootstrap -- --workspace-id=<uuid>
- *   pnpm run infisical:bootstrap -- --workspace-id=<uuid> --default-env=prod
+ *   pnpm run infisical:bootstrap -- --workspace-id=<uuid> --default-environment=prod
  *   pnpm run infisical:bootstrap -- --workspace-id=<uuid> --force
  *
  * Local secrets (Universal Auth) are NOT used by this script. The
@@ -36,7 +36,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const HERE = fileURLToPath(new URL('.', import.meta.url));
+const HERE = fileURLToPath(new URL('..', import.meta.url));
 const REPO_ROOT = resolve(HERE, '..');
 const TARGET_PATH = resolve(REPO_ROOT, '.infisical.json');
 
@@ -45,14 +45,14 @@ const UUID_V4_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}
 const VALID_ENVS = new Set(['dev', 'prod']);
 
 function parseArgs(argv) {
-	const args = { workspaceId: null, defaultEnv: null, force: false };
+	const args = { workspaceId: null, defaultEnvironment: null, force: false };
 	for (const arg of argv) {
 		if (arg.startsWith('--workspace-id=')) {
 			args.workspaceId = arg.slice('--workspace-id='.length);
 		} else if (arg === '--force') {
 			args.force = true;
-		} else if (arg.startsWith('--default-env=')) {
-			args.defaultEnv = arg.slice('--default-env='.length);
+		} else if (arg.startsWith('--default-environment=')) {
+			args.defaultEnvironment = arg.slice('--default-environment='.length);
 		} else if (arg === '--help' || arg === '-h') {
 			printHelp();
 			process.exit(0);
@@ -70,7 +70,7 @@ Generate .infisical.json (workspaceId SoT, committed).
 
 Options:
   --workspace-id=<uuid>          required, UUID v4 format
-  --default-env=<dev|prod>  optional, defaults to existing value or 'prod'
+  --default-environment=<dev|prod>  optional, defaults to existing value or 'prod'
   --force                        overwrite without confirmation when
                                   workspaceId differs from existing file
   -h, --help                     show this help`);
@@ -87,7 +87,7 @@ function validateEnv(value) {
 	if (value === null) return null;
 	if (!VALID_ENVS.has(value)) {
 		throw new Error(
-			`--default-env must be one of ${[...VALID_ENVS].join(', ')} (got: ${JSON.stringify(value)})`,
+			`--default-environment must be one of ${[...VALID_ENVS].join(', ')} (got: ${JSON.stringify(value)})`,
 		);
 	}
 	return value;
@@ -103,9 +103,9 @@ function readExisting() {
 		if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
 			throw new Error('.infisical.json must be a JSON object');
 		}
-		// Sanity-check shape: only allow workspaceId and defaultEnv
+		// Sanity-check shape: only allow workspaceId and defaultEnvironment
 		// (and reject unknown keys to catch typos early).
-		const allowed = new Set(['workspaceId', 'defaultEnv']);
+		const allowed = new Set(['workspaceId', 'defaultEnvironment']);
 		for (const key of Object.keys(parsed)) {
 			if (!allowed.has(key)) {
 				throw new Error(`.infisical.json has unexpected key: ${key}`);
@@ -113,8 +113,8 @@ function readExisting() {
 		}
 		return {
 			workspaceId: typeof parsed.workspaceId === 'string' ? parsed.workspaceId : null,
-			defaultEnv:
-				typeof parsed.defaultEnv === 'string' ? parsed.defaultEnv : null,
+			defaultEnvironment:
+				typeof parsed.defaultEnvironment === 'string' ? parsed.defaultEnvironment : null,
 		};
 	} catch (cause) {
 		if (cause instanceof SyntaxError) {
@@ -133,20 +133,20 @@ function confirmOverwrite(existingWorkspaceId, newWorkspaceId) {
 	process.exit(2);
 }
 
-function buildContent({ workspaceId, defaultEnv }) {
+function buildContent({ workspaceId, defaultEnvironment: defaultEnv }) {
 	const out = { workspaceId };
 	if (defaultEnv !== null) {
-		out.defaultEnv = defaultEnv;
+		out.defaultEnvironment = defaultEnv;
 	}
 	return `${JSON.stringify(out, null, 2)}\n`;
 }
 
 const args = parseArgs(process.argv.slice(2));
 const workspaceId = validateWorkspaceId(args.workspaceId);
-const env = validateEnv(args.defaultEnv);
+const env = validateEnv(args.defaultEnvironment);
 
 const existing = readExisting();
-const existingEnv = existing?.defaultEnv ?? null;
+const existingEnv = existing?.defaultEnvironment ?? null;
 const desiredEnv = env ?? existingEnv ?? 'prod';
 
 if (existing && !args.force) {
@@ -155,7 +155,7 @@ if (existing && !args.force) {
 
 const content = buildContent({
 	workspaceId,
-	defaultEnv: desiredEnv,
+	defaultEnvironment: desiredEnv,
 });
 writeFileSync(TARGET_PATH, content);
 
@@ -164,5 +164,5 @@ if (existing?.workspaceId === workspaceId) {
 } else {
 	console.log(`.infisical.json written: workspaceId=${workspaceId}`);
 }
-console.log(`  defaultEnv=${desiredEnv}`);
+console.log(`  defaultEnvironment=${desiredEnv}`);
 console.log(`  path=${TARGET_PATH}`);

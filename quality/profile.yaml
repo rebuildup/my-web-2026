@@ -161,7 +161,7 @@ gates:
       # surface (bindings, routes), the development surface, the Workers
       # Builds build / deploy commands and the static-asset `_headers`
       # coverage are compared against the recorded contract in
-      # `quality/cloudflare-config-drift.json`. ONE differing item is ONE
+      # `quality/config-drift.json`. ONE differing item is ONE
       # red gate. Offline and read-only: it evaluates
       # `cloudflare.config.ts` for two modes and reads repository files, so
       # it needs no credential and issues no Cloudflare API call.
@@ -219,7 +219,7 @@ gates:
       # Issue #437: the owner review-date gate for the time-sensitive
       # public copy. A public sentence that points at *now* decays, so
       # every such expression must carry a record saying when the owner
-      # last read it (quality/stale-content-review.json). The gate only
+      # last read it (quality/stale-review.json). The gate only
       # reports: it never removes a sentence from the publication, never
       # proposes a replacement wording and never declares an expression
       # to be untrue. A text edit invalidates the record, so the edited
@@ -232,7 +232,7 @@ gates:
       # Issue #837 (O-8): public copy must not leak internal identifiers
       # (repo paths, schema field names, internal Issue/PR refs, release
       # branch names). Findings present at introduction live in
-      # quality/public-private-id-baseline.json as
+      # quality/ids/boundary-baseline.json as
       # pending-review — not approvals; deliberate cases need a
       # confirmed entry in quality/public-private-id-exceptions.json.
       - 'pnpm run copy:internal-ids:check'
@@ -424,7 +424,7 @@ gates:
       # person decides it, every performed review carries a reviewer, a
       # date, an environment and a result, and no document claims AA
       # conformance on the strength of an automatic pass. Static data
-      # (quality/wcag-review-matrix.json), pure Node, no binding, no
+      # (quality/ui/review-matrix.json), pure Node, no binding, no
       # network. The browser half of the same evidence is
       # `pnpm run capture:a11y-wcag-review-matrix`, which is an artefact
       # capture and therefore not a fast gate. It is anchored after the
@@ -579,7 +579,7 @@ gates:
       # Issue #466: Tool artefact license + dependency inventory. Offline,
       # status-only: the manifest's `license` claim is checked against the
       # license file in the pinned checkout, the dependency evidence against
-      # the reviewed record in quality/tool-artifact-inventory.json, and the
+      # the reviewed record in quality/artifact-inventory.json, and the
       # collected artefact's outbound hosts against the reviewed set. A
       # shipped Tool with unverified evidence is an error, and
       # `scripts/build/tools.mjs` refuses to publish it. Kept in its
@@ -590,7 +590,7 @@ gates:
       # Issue #497: asset rights / attribution / licence review for every
       # byte this repository publishes. Offline, status-only: each file in
       # the audited scope (`public/**`) must be claimed by exactly one
-      # record in quality/asset-license-inventory.json, licence evidence is
+      # record in quality/licensing/license-inventory.json, licence evidence is
       # verified by digest rather than trusted, and the publication
       # decision is derived from the evidence so an unrecorded asset
       # cannot read as cleared. An asset the contract holds but that is
@@ -599,7 +599,7 @@ gates:
       - 'pnpm run assets:license:check'
       # Issue #741: issue-closure evidence gate. Offline, status-only:
       # every closure the repository records in
-      # quality/issue-closure-ledger.json must carry a state from the
+      # quality/ledgers/closure-ledger.json must carry a state from the
       # closure vocabulary, evidence a reader can open (or a written
       # decision reason where the state needs one), and a truthful author
       # mark — an agent-written record may not claim owner confirmation it
@@ -802,7 +802,7 @@ bundle_budget:
 # (`dist/client/bundle-graph.json` is gitignored build output), exactly
 # like the budget it sits next to.
 bundle_server_only:
-  source_of_truth: 'quality/client-bundle-policy.json'
+  source_of_truth: 'quality/bundle/policy.json'
   command: 'pnpm run bundle:server-only:check'
   implementation: 'scripts/check-client-bundle/server-only.mjs (gate) + the per-chunk `modules` list the my-web-2026:client-bundle-graph plugin in vite.config.ts records'
   tests: 'scripts/check-client-bundle/server-only.test.mjs'
@@ -1060,14 +1060,14 @@ integration_scope_ledger:
   candidate_roster_source_of_truth: 'docs/domain/surface/integrations.md (Current state table)'
   adapter: 'src/http/integrations/scope-review.ts (reviewConnection — pure; no binding, network, storage or clock read)'
   fixtures: 'src/http/integrations/fixtures.ts (local, synthetic requirements; frozen clock)'
-  probe_fixtures: 'quality/fixtures/integrations-scope/{pass,published-without-allowlist,missing-revocation,false-green-approval,roster-drift,deferred-with-requirement}.json'
+  probe_fixtures: 'quality/fixtures/integration-scope/{pass,published-without-allowlist,missing-revocation,false-green-approval,roster-drift,deferred-with-requirement}.json'
   command: 'pnpm run integration:scope:check'
   screenshot_command: 'pnpm run verify:integrations-scope-screenshot'
   tests: 'node --test scripts/check-integrations/scope.test.mjs && node --test scripts/make-integrations/scope-report.test.mjs'
   gate: fast
   gate_placement: 'validate:fast, immediately after `pnpm run release:gate:check`'
   documentation: 'docs/security/api/token-scope.md'
-  verification_artifact: 'docs/verification/security/integrations-scope-review.webp'
+  verification_artifact: 'docs/verification/security/integration-scope-review.webp'
   surfaces:
     - 'fast / integration / release — the `gates.<level>.components` plan executed by `scripts/run/quality-gates.mjs`, counted only when the entry point is exactly `node scripts/run/quality-gates.mjs <gate>` (run mode)'
   statuses:
@@ -1370,7 +1370,7 @@ security_gates:
     implementation: 'scripts/check-secret/rotation-status.mjs (gate) + scripts/_secret/rotation-status.mjs (pure policy seam)'
     tests: 'scripts/check-secret/rotation-status.test.mjs (discovered by scripts/run/script-tests.mjs, Issue #566)'
     fixtures: 'quality/fixtures/secret-rotation-status/*.json'
-    policy_source_of_truth: 'scripts/_cloudflare/contract.mjs REQUIRED_RUNTIME_SECRETS / AUDIT_ONLY_SECRETS (injected, never re-declared in a script) + docs/runbook/secrets/infisical.md section 2.1 cadence column, projected into quality/secret-rotation-ledger.json'
+    policy_source_of_truth: 'scripts/_cloudflare/contract.mjs REQUIRED_RUNTIME_SECRETS / AUDIT_ONLY_SECRETS (injected, never re-declared in a script) + docs/runbook/secrets/infisical.md section 2.1 cadence column, projected into quality/ledgers/rotation-ledger.json'
     operator_input: 'a recorded status-only observation (a check-cf-secrets transcript or a {environment, captured_at, missing, extra} record) passed with --observation; the gate never reads Infisical itself'
     output_contract: >-
       status-only (AGENTS.md section 4): names, verdicts, statuses, counts and
@@ -1545,7 +1545,7 @@ security_gates:
     tool: pnpm-audit
     check_command: 'pnpm run dep-audit:check'
     report_command: 'pnpm run dep-audit:report'
-    declaration: 'quality/dependency-advisory-gate.json'
+    declaration: 'quality/security/advisory-gate.json'
     enforcement: block
     blocking_severities: ['critical', 'high']
     open_owner_decision: 'The gate runs `enforcement: block` (Issue #645) and its exception ledger is empty: every critical/high advisory in the lockfile is remediated and nothing is excepted. The one record the ledger carried (`braces`, GHSA-vfj7-8cjw-p6xm, tracking Issue #669) was retired in Issue #704 because the advisory was withdrawn upstream (GitHub Advisory Database, withdrawn 2026-10-23) and the registry no longer reports it. Writing a new record, narrowing blocking_severities and any further per-package exception approval remain owner calls; no exception is written on the owner''s behalf. See docs/runbook/ci/dependency-advisories.md section 6.'
@@ -1558,7 +1558,7 @@ security_gates:
       3: 'advisory data unavailable — fail closed, never reported as 0 findings'
     inputs:
       - pnpm-lock.yaml
-      - quality/dependency-advisory-gate.json
+      - quality/security/advisory-gate.json
     note: 'Severity policy, the exception ledger and every expiry live in the declaration, not in code, so a policy change is a reviewable one-line diff. The severity policy is enforced in both directions: a severity classified as neither blocking nor reported fails closed, and an exception is keyed by (advisoryId, package) because one advisory commonly spans several packages — a record that matches no finding suppresses nothing and is reported, never laundered into `data unavailable`. Advisory data comes from the npm registry advisory endpoint only — no environment credential, .dev.vars, Infisical export or Worker secret value (AGENTS.md section 4); an upstream response body is never echoed into stdout or the artifact. Unreadable data fails closed so a registry outage cannot read as a clean tree. See docs/runbook/ci/dependency-advisories.md.'
   sast:
     enabled: false
@@ -1645,7 +1645,7 @@ cloudflare_config_drift:
   implementation: 'scripts/check-cloudflare/config-drift.mjs (gate) + scripts/_cloudflare/drift.mjs (pure policy seam)'
   tests: 'node --test scripts/check-cloudflare/config-drift.test.mjs'
   fixtures: 'quality/fixtures/cloudflare-config-drift/*.json (single-item mutation recipes, replayed against the live surface)'
-  contract_record: 'quality/cloudflare-config-drift.json (the recorded production surface; names and non-secret identifiers only)'
+  contract_record: 'quality/config-drift.json (the recorded production surface; names and non-secret identifiers only)'
   dimensions: 'bindings, routes, headers, build_commands, mode'
   gate: 'validate:fast (and therefore validate:integration, validate:release and the CI validate job)'
   trigger: 'local + every CI run'
@@ -1708,7 +1708,7 @@ operator_mfa_audit:
   implementation: 'scripts/check-operator/mfa.mjs (gate) + scripts/lib/runtime/mfa-audit.mjs (pure policy seam)'
   tests: 'node --test scripts/check-operator/mfa.test.mjs && node --test scripts/make-operator-mfa/checklist-report.test.mjs'
   fixtures: 'quality/fixtures/operator-mfa/*.json'
-  ledger: 'quality/operator-mfa-ledger.json (operator-declared; the repository holds no provider state)'
+  ledger: 'quality/ledgers/mfa-ledger.json (operator-declared; the repository holds no provider state)'
   driver: 'none — no adapter, no network call, no binding. The four account states are not observable from a Worker, so the gate audits the operator-declared record instead.'
   policy_source_of_truth: 'the ledger policy block (status / min_factors / require_phishing_resistant / max_confirmation_age_days) plus the SERVICE / FACTOR_KIND vocabularies in scripts/lib/runtime/mfa-audit.mjs. Both vocabularies are null-prototype objects and membership is tested with Object.hasOwn, so a prototype key such as "toString" or "constructor" is an unknown member rather than an inherited one.'
   gate: none
@@ -1847,7 +1847,7 @@ copy_editorial_approval:
 # publication, never proposes a replacement wording, and never declares
 # an expression to be untrue. Unpublishing is an owner decision.
 stale_content_review:
-  registry: 'quality/stale-content-review.json (owner review dates, matched to the expression text)'
+  registry: 'quality/stale-review.json (owner review dates, matched to the expression text)'
   surfaces: 'quality/text/editorial-surfaces.json (the same declaration the editorial approval gate reads - publicCopyGlobs + publicCopyFiles)'
   command: 'pnpm run copy:stale:check'
   screenshot_command: 'pnpm run verify:stale-text-review-screenshot'
@@ -1889,7 +1889,7 @@ stale_content_review:
     - 'removing a sentence from the publication - that is an owner decision this repository cannot make for the owner.'
   documentation: 'docs/domain/content-review.md'
   runbook: 'docs/runbook/ci/stale-content-review.md'
-  verification_artifact: 'docs/verification/content/stale-text-review.webp'
+  verification_artifact: 'docs/verification/content/stale-copy-review.webp'
   owner_issue: '#437'
 # Issue #425 - the Japanese copy review-target report. It is the
 # COLLECTION half of the same concern as #506: it lists the Japanese text
@@ -1905,7 +1905,7 @@ stale_content_review:
 # public copy change carries an owner approval record. Only the explicit
 # local `--strict` flag turns an `attention` finding into exit 1.
 japanese_copy_review:
-  surfaces: 'quality/text/japanese-review-surfaces.json (article Markdown globs plus a baseDeclaration pointer to quality/text/editorial-surfaces.json, so public UI copy and About prose have one definition)'
+  surfaces: 'quality/text/japanese-surfaces.json (article Markdown globs plus a baseDeclaration pointer to quality/text/editorial-surfaces.json, so public UI copy and About prose have one definition)'
   command: 'pnpm run copy:diff:report -- --base=<ref>'
   formats: 'text (default), json, html'
   screenshot_command: 'pnpm run verify:copy-diff-report-screenshot'
@@ -1937,6 +1937,6 @@ japanese_copy_review:
     article prose that lives only in D1 or a Notion import is not in the
     repository and cannot appear in a pull request diff; it is outside
     the declaration rather than silently skipped.
-  documentation: 'docs/runbook/japanese-text-review.md'
+  documentation: 'docs/runbook/review/japanese-copy.md'
   verification_artifact: 'docs/verification/copy/japanese-diff-report.webp'
   owner_issue: '#425'

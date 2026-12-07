@@ -6,7 +6,7 @@
  *
  * What this captures
  * ------------------
- * `Gallery` from `src/editorial/language-of-parts.stories.tsx`: the
+ * `Gallery` from `src/editorial/type/parts.stories.tsx`: the
  * shipped `LanguageOfParts` in every state this Issue is about (正常 /
  * 空 / 失敗 / 縮小表示), with the WCAG mapping table that separates the
  * machine-checked rows from the human ones. It is the verification
@@ -86,7 +86,7 @@ import { createServer } from 'node:http';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /**
  * The shipped story this capture renders.
@@ -97,7 +97,7 @@ const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
  * `scripts/check-language/of-parts.mjs` asserts these three constants
  * still agree with the story on disk (`capture-drift`).
  */
-export const STORY_MODULE = 'src/editorial/language-of-parts.stories.tsx';
+export const STORY_MODULE = 'src/editorial/type/parts.stories.tsx';
 export const STORY_EXPORT = 'Gallery';
 /** Readiness marker the capture waits for before taking the screenshot. */
 export const GALLERY_TEST_ID = 'a11y-mixed-language-gallery';
@@ -392,7 +392,7 @@ async function main() {
 	// nothing. One expectation per rendered body, keyed by
 	// `<fixture id>:<compact>` — the `article` body is rendered twice
 	// (full width + 320 px) and both instances carry the same attributes.
-	const policy = await import('../src/i18n/language-of-parts.ts');
+	const policy = await import('../../src/i18n/locale/parts.ts');
 	const expectedBodies = [
 		{ id: 'article', compact: false },
 		{ id: 'plain', compact: false },

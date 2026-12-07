@@ -372,7 +372,7 @@ test.describe('production smoke (Issue #43 / ADR-0014)', () => {
  * holds for everything the page loads on its own.
  * ------------------------------------------------------------------------ */
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /**
  * What the `/tools` index is contracted to render, read from the Tool

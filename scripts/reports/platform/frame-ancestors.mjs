@@ -48,7 +48,7 @@ import {
 	parseHeadersFile,
 } from '../../check-frame/ancestors-policy.mjs';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 const TMP = join(ROOT, '.tmp');
 const JSON_REPORT = join(TMP, 'frame-ancestors-results.json');
 const HTML_REPORT = join(TMP, 'frame-ancestors-report.html');

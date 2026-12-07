@@ -1,5 +1,5 @@
 {
-	"$comment": "Per-finding classification for quality/public-private-id-baseline.json (Issue #994). One entry per baseline finding, keyed by file+rule+match — the check at test/contract/privacy/id-triage.test.ts asserts a bijection with the baseline so a stale or missing classification fails CI.",
+	"$comment": "Per-finding classification for quality/ids/boundary-baseline.json (Issue #994). One entry per baseline finding, keyed by file+rule+match — the check at test/contract/privacy/id-triage.test.ts asserts a bijection with the baseline so a stale or missing classification fails CI.",
 	"version": 1,
 	"classifications": [
 		{
@@ -75,7 +75,7 @@
 		{
 			"file": "src/legal/contract.ts",
 			"rule": "repo-path",
-			"match": "quality/asset-license-publication-decision.json",
+			"match": "quality/licensing/license-publication.json",
 			"classification": "internal-error",
 			"rationale": "Asset-license review finding() diagnostic for the operator review record; not public page copy."
 		},
@@ -243,14 +243,14 @@
 		{
 			"file": "src/privacy/data-lifecycle.ts",
 			"rule": "repo-path",
-			"match": "src/home/now/use-changed-projects.test.ts",
+			"match": "src/home/now/useChangedProjects.test.ts",
 			"classification": "non-rendered-field",
 			"rationale": "evidence[] provenance and publication.note are never rendered (PrivacyNotice reads label/stores/retention/deletion/transfer/senders/visibility only). Registry excluded from client bundle via PublicDataLifecycleEntry projection + getPrivacyNoticeData serverFn (PR#1014)."
 		},
 		{
 			"file": "src/privacy/data-lifecycle.ts",
 			"rule": "repo-path",
-			"match": "src/home/now/use-changed-projects.ts",
+			"match": "src/home/now/useChangedProjects.ts",
 			"classification": "non-rendered-field",
 			"rationale": "evidence[] provenance and publication.note are never rendered (PrivacyNotice reads label/stores/retention/deletion/transfer/senders/visibility only). Registry excluded from client bundle via PublicDataLifecycleEntry projection + getPrivacyNoticeData serverFn (PR#1014)."
 		},
@@ -341,7 +341,7 @@
 		{
 			"file": "src/privacy/data-lifecycle.ts",
 			"rule": "repo-path",
-			"match": "src/http/reactions/reactions.ts",
+			"match": "src/http/reactions/api.ts",
 			"classification": "non-rendered-field",
 			"rationale": "evidence[] provenance and publication.note are never rendered (PrivacyNotice reads label/stores/retention/deletion/transfer/senders/visibility only). Registry excluded from client bundle via PublicDataLifecycleEntry projection + getPrivacyNoticeData serverFn (PR#1014)."
 		},
@@ -362,7 +362,7 @@
 		{
 			"file": "src/privacy/data-lifecycle.ts",
 			"rule": "repo-path",
-			"match": "src/portfolio/media/assets/facade.ts",
+			"match": "src/portfolio/media/facade.ts",
 			"classification": "non-rendered-field",
 			"rationale": "evidence[] provenance and publication.note are never rendered (PrivacyNotice reads label/stores/retention/deletion/transfer/senders/visibility only). Registry excluded from client bundle via PublicDataLifecycleEntry projection + getPrivacyNoticeData serverFn (PR#1014)."
 		},
@@ -383,7 +383,7 @@
 		{
 			"file": "src/tools/artifact-inventory.ts",
 			"rule": "repo-path",
-			"match": "quality/tool-artifact-inventory.json",
+			"match": "quality/artifact-inventory.json",
 			"classification": "internal-error",
 			"rationale": "Operator-facing throw/diagnostic message strings (e.g. license-review findings) name the inventory/manifest files; after the detector precision fix (comment stripping) the JSDoc occurrences no longer produce findings, so the surviving detection is the real internal-error string literal — not a comment artifact."
 		},

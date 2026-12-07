@@ -314,7 +314,7 @@ describe('SSR HTML conformance (Issue #412)', () => {
 describe('negative controls — the gate has to be able to fail', () => {
 	it('the committed invalid fixture is reported by this engine', async () => {
 		const { default: fixture } = await import(
-			'../fixtures/html-standards/invalid-page.html?raw'
+			'../../fixtures/html-standards/invalid-page.html?raw'
 		);
 		const parsed = validateHtml(fixture, { severities });
 		const rules = new Set(parsed.messages.map((message) => message.rule));

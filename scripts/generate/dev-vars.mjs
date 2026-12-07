@@ -14,7 +14,7 @@
  * bridges the Infisical → `.dev.vars` step.
  *
  * Usage:
- *   pnpm run generate:dev-vars             # default env (.infisical.json#defaultEnv)
+ *   pnpm run generate:dev-vars             # default env (.infisical.json#defaultEnvironment)
  *   pnpm run generate:dev-vars -- --env=dev
  *   pnpm run generate:dev-vars -- --dry-run    # print plan without writing
  *   pnpm run generate:dev-vars -- --help
@@ -23,9 +23,9 @@
  *   - argv / log / error message NEVER carries a secret value.
  *   - On any failure, the partial `.dev.vars` file is removed before exit
  *     (atomic write: write to a temp file then rename).
- *   - The prod env is UNCONDITIONALLY REJECTED. `--env=prod`,
+ *   - The prod environment is UNCONDITIONALLY REJECTED. `--env=prod`,
  *     `--env=production`, `--env=PROD` (case-insensitive), or any value
- *     matching `isProdEnv` exits with code 1 before any HTTP
+ *     matching `isProdEnvironment` exits with code 1 before any HTTP
  *     request or file write. Prod secrets never land in a local
  *     `.dev.vars`; production secret management is owned by the
  *     Cloudflare Workers Builds deploy path (Phase 4 #70) and
@@ -53,7 +53,7 @@ const DEV_VARS_TMP_SUFFIX = '.tmp';
 const DEV_VARS_FILENAME = '.dev.vars';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-export const REPO_ROOT = resolve(HERE, '..');
+export const REPO_ROOT = resolve(HERE, '../../');
 
 /**
  * Strip // line-comments and /* ... *​/ block-comments from JSONC source,
@@ -93,7 +93,7 @@ export function parseSecretsResponse(jsonString) {
 }
 
 /**
- * Whether a given env name refers to the prod env.
+ * Whether a given environment name refers to the prod environment.
  *
  * This is the canonical operator-mandated "prod hard-reject" gate.
  * Production secret management is owned by the Cloudflare Workers
@@ -272,11 +272,11 @@ function httpsJson({ method, url, headers, body }) {
 	});
 }
 
-async function listInfisicalSecrets({ apiUrl, accessToken, workspaceId, env }) {
+async function listInfisicalSecrets({ apiUrl, accessToken, workspaceId, environment: env }) {
 	const url = new URL(apiUrl);
 	const params = new URLSearchParams({
 		workspaceId,
-		env,
+		environment: env,
 		viewSecretValue: 'true',
 	});
 	return httpsJson({
@@ -306,7 +306,7 @@ function printHelp() {
 	console.log(`Usage: scripts/generate/dev-vars.mjs [--env=<dev|prod>] [--dry-run] [--help]
 
 Options:
-  --env=<name>      Infisical env to read from. Default: .infisical.json#defaultEnv
+  --env=<name>      Infisical environment to read from. Default: .infisical.json#defaultEnvironment
   --dry-run         Print plan without writing .dev.vars
   --help, -h        Show this help
 
@@ -371,7 +371,7 @@ export async function runMain({
 	if (resolvedEnv === null) {
 		const cfgPath = resolve(repoRoot, '.infisical.json');
 		const cfg = JSON.parse(readFileSync(cfgPath, 'utf8'));
-		resolvedEnv = cfg?.defaultEnv ?? 'dev';
+		resolvedEnv = cfg?.defaultEnvironment ?? 'dev';
 	}
 
 	// Operator-mandated prod hard-reject. ANY value the operator might
@@ -381,13 +381,13 @@ export async function runMain({
 	// `wrangler secret put`, never by this script.
 	if (isProdEnv(resolvedEnv)) {
 		throw new Error(
-			`generate-dev-vars refuses env=${JSON.stringify(resolvedEnv)}: prod secrets are never written to a local .dev.vars file. Use "pnpm run infisical:deploy" (Phase 4 #70) for production; production Worker secrets are written by the Infisical-backed deploy path, never into a local .dev.vars.`,
+			`generate-dev-vars refuses environment=${JSON.stringify(resolvedEnv)}: prod secrets are never written to a local .dev.vars file. Use "pnpm run infisical:deploy" (Phase 4 #70) for production; production Worker secrets are written by the Infisical-backed deploy path, never into a local .dev.vars.`,
 		);
 	}
 
 	console.log(`Infisical project:  ${workspaceId}`);
 	console.log(`Wrangler config:    ${args.config}`);
-	console.log(`Env:        ${resolvedEnv}`);
+	console.log(`Environment:        ${resolvedEnv}`);
 	console.log(`Required secrets:   ${JSON.stringify(required)}`);
 	console.log(`Output file:        ${DEV_VARS_FILENAME}`);
 	console.log(`Mode:               ${args.dryRun ? 'dry-run' : 'write'}`);
@@ -398,7 +398,7 @@ export async function runMain({
 		apiUrl,
 		accessToken,
 		workspaceId,
-		env: resolvedEnv,
+		environment: resolvedEnv,
 	});
 	const all = parseSecretsResponse(JSON.stringify(response));
 	const requiredSet = new Set(required);

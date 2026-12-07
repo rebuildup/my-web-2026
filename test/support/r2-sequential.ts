@@ -8,7 +8,7 @@
  * — a shipped module carries the contract, not the attacker's script).
  * The policy module exposes the gate; the probe asks it a question.
  *
- * Consumed by `test/contract/r2/visibility.test.ts`. The unit
+ * Consumed by `test/contract/r2/media-visibility.test.ts`. The unit
  * test next to the module (`src/cloudflare/media/visibility.test.ts`)
  * writes its sweep out inline instead: a test file under
  * `src/cloudflare/` cannot import from `test/` under the workerd pool

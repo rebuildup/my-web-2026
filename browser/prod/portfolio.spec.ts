@@ -83,7 +83,7 @@ const MEDIA_ORIGIN = `${CANONICAL_ORIGIN}/media`;
 
 function loadManifest(): Manifest {
 	const here = dirname(fileURLToPath(import.meta.url));
-	const repoRoot = resolve(here, '..');
+	const repoRoot = resolve(here, '../../');
 	const pkg = JSON.parse(readFileSync(resolve(repoRoot, 'package.json'), 'utf8')) as {
 		version: string;
 	};

@@ -90,7 +90,7 @@ export const HANDLE_MAP_DOCUMENT: HandleMapDocument = {
 	source:
 		'典拠: docs/personal/domain.md §1・docs/personal/owner.md・src/about/profile/data.ts・src/about/profile/links.ts・Issue #524 本文',
 	verification: '機械検証: scripts/parity/site/handle-map.test.mjs',
-	preview: 'プレビュー: src/personal/handle-map/HandleMap.stories.tsx',
+	preview: 'プレビュー: src/personal/handle-map/Page.stories.tsx',
 } as const;
 
 /** The legend section heading and its lead sentence. */
@@ -230,9 +230,9 @@ export const HANDLE_MAP_SECTIONS: readonly HandleMapSection[] = [
 		heading: '実装と機械検証',
 		bullets: [
 			'参照文書（正本）: docs/personal/handle-map.md',
-			'preview データ: src/personal/handle-map/HandleMap.preview.ts',
-			'preview component: src/personal/handle-map/HandleMap.tsx',
-			'preview story: src/personal/handle-map/HandleMap.stories.tsx（Storybook の Preview / Handle map）',
+			'preview データ: src/personal/handle-map/Page.preview.ts',
+			'preview component: src/personal/handle-map/Page.tsx',
+			'preview story: src/personal/handle-map/Page.stories.tsx（Storybook の Preview / Handle map）',
 			'一致検証: scripts/parity/site/handle-map.test.mjs（pnpm run test が scripts/*.test.mjs を discovery する）',
 			'検証画像: docs/verification/identity/handle-map-story.png（node scripts/capture-handle/map.mjs で再生成）',
 			'一致が壊れたら fail する。差分は「保留」として文書に明記してから直す。判定を緩めて green にする運用は行わない。',

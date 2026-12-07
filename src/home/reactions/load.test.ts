@@ -27,7 +27,7 @@ import {
  *      actor_id, kind, value)` makes the second one idempotent
  *      (`created: false`).
  *
- * Schema setup mirrors `test/setup/better-auth-schema.ts` for the
+ * Schema setup mirrors `test/setup/betterAuthSchema.ts` for the
  * `apikey` + `user` tables, plus the reactions table from
  * `migrations/0003_reactions.sql`. The setup is duplicated inline so
  * the test is self-contained against `vitest.config.ts`

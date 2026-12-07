@@ -8,7 +8,7 @@
  *
  *   - the browser audit (`browser/a11y/storybook.spec.ts`) measures a
  *     story and decides whether the release candidate may pass;
- *   - the fast gate (`scripts/check-a11y/axe/axe.mjs`) replays
+ *   - the fast gate (`scripts/check-a11y/axe/run.mjs`) replays
  *     RECORDED axe results through the same decision, so the decision
  *     stays reproducible without a browser.
  *

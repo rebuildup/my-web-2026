@@ -42,7 +42,7 @@ import { readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const DEFAULT_DIR = join(REPO_ROOT, 'docs', 'verification', 'github-profile', 'v22-motion', 'svg');
 const dir = resolve(process.argv[2] ?? DEFAULT_DIR);
 const files = readdirSync(dir)

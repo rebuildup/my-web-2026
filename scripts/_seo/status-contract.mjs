@@ -389,7 +389,7 @@ export const HTTP_STATUS_EXPECTATIONS = Object.freeze([
 	{
 		id: 'admin-invitations-accept-invalid-token',
 		route: '/admin/invitations/accept',
-		request: 'GET /admin/invites/accept (missing or short token)',
+		request: 'GET /admin/invitations/accept (missing or short token)',
 		expect: { status: 500, robots: 'noindex', surface: 'not_found' },
 		sitemap: 'not-applicable',
 		proves: [WORKERD_PROOF],

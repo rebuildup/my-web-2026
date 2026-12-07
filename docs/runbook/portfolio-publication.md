@@ -11,7 +11,7 @@
 > （D1 行の生成・メディアの R2 投入）は local で検証済みであり、その記録は
 > [`docs/verification/portfolio/portfolio-publication.md`](../verification/portfolio/portfolio-publication.md)
 > にある。決定の根拠は
-> [`docs/domain/portfolio/decisions.md`](../domain/portfolio-migration-decisions.md)。
+> [`docs/domain/portfolio/decisions.md`](../domain/portfolio/decisions.md)。
 
 ## 0. この手順がChangingする対象
 
@@ -24,7 +24,7 @@
 | production Worker | 変更しない（migration 0010 の適用のみ） |
 
 **触らないもの**: Notion（ADR-0018 / Issue #814 の単発書き込みは本 Issue の
-範囲外）、`quality/asset-license-inventory.json`（権利記録は捏造しない）、
+範囲外）、`quality/licensing/license-inventory.json`（権利記録は捏造しない）、
 production 以外の環境。
 
 ## 1. 必要な credential 名（値は出さない）
@@ -63,7 +63,7 @@ node scripts/d1/cli.mjs list --target=production
 
 # 1) dry-run（書き込みなし・credential 不要）
 node scripts/migrate-portfolio/from-2025.mjs --dry-run \
-  --ledger=docs/migration/portfolio-2025-to-2026-publication.json
+  --ledger=docs/migration/portfolio-2025/publication.json
 node scripts/migrate/legacy-media.mjs --dry-run --target=production
 
 # 2) 本番 D1 への適用（要 credential / 要 operator 認可）
@@ -119,7 +119,7 @@ node scripts/migrate/legacy-media.mjs --apply --target=production --execute
 ## 5. rollback
 
 3 つの段階を、影響の小さい順に並べる。**どれかを実行するたびに、台帳
-（`docs/migration/portfolio-2025-to-2026-publication.json`）を更新する。**
+（`docs/migration/portfolio-2025/publication.json`）を更新する。**
 
 ### 5.1 公開だけ戻す（本文・画像は残す）
 
@@ -163,13 +163,13 @@ cf r2 object list --bucket-name my-web-2026 --prefix portfolio/   # 出力は op
 
 - **Notion**: ADR-0018 / Issue #814 の単発書き込みは本 Issue の範囲外。
   この手順は Notion に一切書き込まない。
-- **権利記録**: `quality/asset-license-inventory.json` は変更しない。
+- **権利記録**: `quality/licensing/license-inventory.json` は変更しない。
   未レビューは未レビューのまま公開され、その状態は公開面に表示される。
 - **production の secret**: 値の表示・取得をしない。
 
 ## 7. 関連
 
-- [`docs/domain/portfolio/decisions.md`](../domain/portfolio-migration-decisions.md)（決定）
+- [`docs/domain/portfolio/decisions.md`](../domain/portfolio/decisions.md)（決定）
 - [`docs/verification/portfolio/portfolio-publication.md`](../verification/portfolio/portfolio-publication.md)（local の実測）
 - [ADR-0019](../../docs/adr/ADR-0019-publication-authority-and-unreviewed-assets.md)
-- [`docs/runbook/data/legacy-media-migration.md`](legacy-media-migration.md)（Issue #850 のメディア手順）
+- [`docs/runbook/data/legacy-media-migration.md`](data/legacy-media-migration.md)（Issue #850 のメディア手順）

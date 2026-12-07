@@ -66,7 +66,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 
 /** The modules the gate measures. Both are imported, never re-declared. */
 export const RAW_TOKENS_MODULE = 'src/editorial/type/tokens.ts';
@@ -937,8 +937,8 @@ export function renderGateSummary(evidence) {
 /** Load the shipped token modules (the gate measures what ships). */
 export async function loadTokenModules() {
 	try {
-		const raw = await import('../src/editorial/type/tokens.ts');
-		const semantic = await import('../src/editorial/type/semantic-tokens.ts');
+		const raw = await import('../../../src/editorial/type/tokens.ts');
+		const semantic = await import('../../../src/editorial/type/semantic-tokens.ts');
 		return { rawTokens: raw.rawTokens, semanticTokens: semantic.semanticTokens };
 	} catch (error) {
 		throw new Error(

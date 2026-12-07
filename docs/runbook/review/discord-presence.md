@@ -119,7 +119,7 @@ exit". `KeepAlive` is appropriate — the script exits non-zero on
 any startup failure (missing env, fatal login errors, unresolvable
 dependencies such as the `discord.js` outage recorded for v0.19.0);
 non-zero is a signal to investigate, not a specific cause list. The job runs from the dedicated
-ops checkout — see [`sync-jobs-runtime.md`](sync-jobs-runtime.md)
+ops checkout — see [`sync-jobs-runtime.md`](../sync-jobs-runtime.md)
 (Issue #1394); pointing it at a development worktree is what caused
 the v0.19.0-era `ERR_MODULE_NOT_FOUND` outage.
 

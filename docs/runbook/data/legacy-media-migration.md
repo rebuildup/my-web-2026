@@ -22,8 +22,8 @@
 
 **このスクリプトは「公開」しない。** 移行が作るのは
 `visibility='draft'` の project に紐づく media 行であり、公開面に出るかどうかは
-owner の publication 決定（`docs/migration/portfolio-2025-to-2026-classification.json`
-と `docs/migration/portfolio-2025-role-overrides.json`）が握る。§9 参照。
+owner の publication 決定（`docs/migration/portfolio-2025/classification.json`
+と `docs/migration/portfolio-2025/role-overrides.json`）が握る。§9 参照。
 
 ## 2. 実測値（2026-11-02 計測 / `.reference/my-web-2025`）
 

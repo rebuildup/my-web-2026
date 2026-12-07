@@ -5,7 +5,7 @@
 > Audience: contributor, agent, future-self
 > Owner: rebuildup（§1 owner attestation）
 > Issue: #274
-> Enforced by: `assets:license:check`（`quality/asset-license-inventory.json#pet-melty-sprites`）、
+> Enforced by: `assets:license:check`（`quality/licensing/license-inventory.json#pet-melty-sprites`）、
 > `a11y:reduced-motion:check`、`a11y:image-alt:check`、`copy:i18n:check`
 
 ## 1. 結論
@@ -15,7 +15,7 @@
   `spritesheet_url`（署名付きの転送用一時 URL）だけで、素材そのものはローカルの Library 側にある。
 - 権利は owner の申告（attestation）として記録した。
   **「Melty は owner のオリジナルキャラクターで、owner のアイコンでもある」**（2026-11-01）。
-  記録は [`quality/asset-license-inventory.json`](../../quality/asset-license-inventory.json)
+  記録は [`quality/licensing/license-inventory.json`](../../quality/licensing/license-inventory.json)
   の `pet-melty-sprites`。根拠と未確認項目は
   [`docs/verification/legal/pet-melty-rights-review.md`](../verification/legal/pet-melty-rights-review.md)。
 - 表示は **セクション内ではなく、ページ全体に対する浮遊レイヤー**。Home と `/about` の
@@ -121,7 +121,7 @@ look 行は 16 方位すべてではなく **4 方位に量子化**して出荷�
 ## 4. 権利（確定）
 
 `src/legal/contract.ts` の語彙に沿った記録は
-`quality/asset-license-inventory.json` の `pet-melty-sprites` にあり、
+`quality/licensing/license-inventory.json` の `pet-melty-sprites` にあり、
 導出結果は **`publishable`**（findings 0 件）。要点:
 
 | 項目 | 値 | 根拠 |
@@ -417,7 +417,7 @@ F-7）。このボタンは廃止し、キャラクターは hydration 後に自
 | `running-right.webp` / `running-left.webp` | 1 / 2 | 8 | 1536 × 208 | ドラッグ中 |
 
   実測値は `docs/verification/legal/pet-melty-rights-review.md` と
-  `quality/asset-license-inventory.json#pet-melty-sprites` の `publicPaths` に同期する。
+  `quality/licensing/license-inventory.json#pet-melty-sprites` の `publicPaths` に同期する。
 - `<img>` は**現在の姿勢の 1 枚だけ**を mount する。初期転送は idle（約 25 kB）+ 挨拶
   （約 15 kB）で、look / running はその姿勢になったときに初めて取りに行く。
 - 全イメージ `loading="lazy"` `decoding="async"` `fetchpriority="low"`。固定ボックス
@@ -485,7 +485,7 @@ row 4 を「hover or playful jump」と定義しており、app.asar の実装�
 | `src/about/components/AboutPage.tsx` | 末尾に `<PetSprite />`（hero 右カラムから移動） |
 | `public/pets/melty/*.webp` | 出荷バイト（§5.8） |
 | `scripts/build/pet-sprites.mjs` | アトラス → ストリップ変換（digest 固定） |
-| `quality/asset-license-inventory.json` | `pet-melty-sprites` レコード |
+| `quality/licensing/license-inventory.json` | `pet-melty-sprites` レコード |
 | `docs/verification/legal/pet-melty-rights-review.md` | 権利の根拠と未確認項目 |
 
 ## 7. 残っている作業（この Issue の範囲外）

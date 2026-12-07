@@ -121,7 +121,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { collectSourceFiles, lineAt, stripComments, toRepoPath } from '../lib/files/source-scan.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const SRC_ROOT = join(REPO_ROOT, 'src');
 /** The one stylesheet that ships to the browser document. */
 export const SHIPPED_STYLESHEET = 'src/styles.css';

@@ -19,7 +19,7 @@
  *      parser the CI gate uses — unless `--static-measurements` points at
  *      a captured `curl -D -` dump from `pnpm preview`, in which case the
  *      real responses are reported instead (see
- *      `docs/security/security-headers.md` §4).
+ *      `docs/security/headers.md` §4).
  *   3. Browser enforcement: probe documents served from 127.0.0.1 carry
  *      exactly the header values above (recomputed for the probe origin,
  *      the way the Worker recomputes them per request), and Chromium with
@@ -46,7 +46,7 @@ import {
 	resolveHeadersForPath,
 } from '../../check-security/headers.mjs';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 const OUT = resolve(root, 'docs/verification/security/headers-browser.webp');
 const PORT = Number(process.env.SECURITY_HEADER_REPORT_PORT ?? 4599);
 const ORIGIN = `http://127.0.0.1:${PORT}`;

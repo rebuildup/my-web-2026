@@ -3,14 +3,14 @@
 > 訪問者が読む日本語の文言が PR で変わったとき、その変更に **owner の判断** が
 > 記録されていることを要求する gate の運用手順。
 > 正本は
-> [`quality/text/editorial-surfaces.json`](../../quality/text/editorial-surfaces.json)、
-> [`quality/text/editorial-approvals.json`](../../quality/text/editorial-approvals.json)、
-> [`scripts/check-text/editorial-approval.mjs`](../../scripts/check-text/editorial-approval.mjs)。
+> [`quality/text/editorial-surfaces.json`](../../../quality/text/editorial-surfaces.json)、
+> [`quality/text/editorial-approvals.json`](../../../quality/text/editorial-approvals.json)、
+> [`scripts/check-text/editorial-approval.mjs`](../../../scripts/check-text/editorial-approval.mjs)。
 > Cross-linked from
-> [`quality/profile.yaml`](../../quality/profile.yaml#copy_editorial_approval)、
-> [`copy/README.md`](../../copy/README.md)、
-> [`docs/architecture.md`](../architecture.md)、
-> [`docs/development.md`](../development.md)。
+> [`quality/profile.yaml`](../../../quality/profile.yaml#copy_editorial_approval)、
+> [`copy/README.md`](../../../copy/README.md)、
+> [`docs/architecture.md`](../../architecture.md)、
+> [`docs/development.md`](../../development.md)。
 
 ## 1. 何が問題か
 
@@ -425,7 +425,7 @@ file 単位の宣言には、**同じファイルの中の非表示文字列も�
   あり、repository はその主張を **記録する** が **独立に証明はしない**。
   したがって「owner 承認がある」と書かれることと「owner 承認がある」ことは
   別である。台帳全体の監査は
-  [`docs/verification/governance/approval-provenance.md`](../verification/governance/approval-provenance.md)
+  [`docs/verification/governance/approval-provenance.md`](../../verification/governance/approval-provenance.md)
   にある。
 - **base ref の解決に既定値がない。** `--base` / `COPY_APPROVAL_BASE` /
   `GITHUB_BASE_REF` の順で解決し、どれも無ければ exit 2（入力エラー）である。
@@ -468,9 +468,9 @@ fixture は `test/fixtures/copy/editorial-approval/` に 7 件ある。
 | `stale-approval.json` | `fail` | 別の文面への承認は流用できない |
 | `not-applicable.json` | `not applicable` | 公開日本語が変わらない PR はレビュー不要 |
 
-検証画像: [`docs/verification/copy/editorial-approval-gate.webp`](../verification/copy/editorial-approval-gate.webp)
+検証画像: [`docs/verification/copy/editorial-approval-gate.webp`](../../verification/copy/editorial-approval-gate.webp)
 （検証記録は
-[`docs/verification/copy/editorial-approval-gate.md`](../verification/copy/editorial-approval-gate.md)）。
+[`docs/verification/copy/editorial-approval-gate.md`](../../verification/copy/editorial-approval-gate.md)）。
 
 ## 9. 関連 Issue との重複回避
 

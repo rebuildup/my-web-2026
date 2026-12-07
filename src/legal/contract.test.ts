@@ -44,7 +44,7 @@ function record(overrides: Partial<AssetLicenseRecord> = {}): AssetLicenseRecord
 		summary: 'a synthetic record used by the rule tests',
 		covers: ['public/fixture/**'],
 		publicPaths: ['/fixture/one.png'],
-		origin: 'repo-generated',
+		origin: 'repository-generated',
 		rightsHolder: 'rebuildup',
 		license: {
 			spdx: 'MIT',
@@ -55,11 +55,11 @@ function record(overrides: Partial<AssetLicenseRecord> = {}): AssetLicenseRecord
 			conditions: [],
 		},
 		verification: {
-			method: 'repo-evidence',
+			method: 'repository-evidence',
 			checkedOn: '2026-10-19',
 			note: 'reviewed against repo bytes',
 		},
-		evidence: [{ kind: 'repo-file', path: 'LICENSE' }],
+		evidence: [{ kind: 'repository-file', path: 'LICENSE' }],
 		publication: 'published',
 		externalHosts: [],
 		...overrides,
@@ -114,8 +114,8 @@ describe('vocabulary guards', () => {
 	});
 
 	it('recognises only origins this repo can prove', () => {
-		expect(isRepoOrigin('repo-authored')).toBe(true);
-		expect(isRepoOrigin('repo-generated')).toBe(true);
+		expect(isRepoOrigin('repository-authored')).toBe(true);
+		expect(isRepoOrigin('repository-generated')).toBe(true);
 		expect(isRepoOrigin('unknown-provenance')).toBe(false);
 		expect(isRepoOrigin('third-party-referenced')).toBe(false);
 	});
@@ -151,7 +151,7 @@ describe('evaluateAssetLicense', () => {
 
 	it('reads a record whose pinned evidence changed after the review as inconsistent', () => {
 		const pinned = record({
-			evidence: [{ kind: 'repo-file', path: 'LICENSE', sha256: 'a'.repeat(64) }],
+			evidence: [{ kind: 'repository-file', path: 'LICENSE', sha256: 'a'.repeat(64) }],
 		});
 		const review = evaluateAssetLicense(pinned, everythingExists);
 		expect(review.evidenceStatus).toBe('inconsistent');
@@ -161,7 +161,7 @@ describe('evaluateAssetLicense', () => {
 	it('accepts a pinned digest that still matches', () => {
 		const digest = 'b'.repeat(64);
 		const pinned = record({
-			evidence: [{ kind: 'repo-file', path: 'LICENSE', sha256: digest }],
+			evidence: [{ kind: 'repository-file', path: 'LICENSE', sha256: digest }],
 		});
 		const review = evaluateAssetLicense(pinned, {
 			evidenceExists: () => true,
@@ -206,7 +206,7 @@ describe('evaluateAssetLicense', () => {
 
 	it('reports a missing review date as a warning, not as a clearance', () => {
 		const review = evaluateAssetLicense(
-			record({ verification: { method: 'repo-evidence', checkedOn: null, note: 'when?' } }),
+			record({ verification: { method: 'repository-evidence', checkedOn: null, note: 'when?' } }),
 			everythingExists,
 		);
 		expect(review.evidenceStatus).toBe('reviewed');
@@ -278,7 +278,7 @@ describe('evaluateAssetLicense', () => {
 	it('warns about a record that contradicts the repo and is published', () => {
 		const review = evaluateAssetLicense(
 			record({
-				evidence: [{ kind: 'repo-file', path: 'MISSING.md' }],
+				evidence: [{ kind: 'repository-file', path: 'MISSING.md' }],
 				publication: 'published',
 			}),
 			NO_FILES,
@@ -290,7 +290,7 @@ describe('evaluateAssetLicense', () => {
 
 	it('does not warn about a contradictory record that is not published', () => {
 		const review = evaluateAssetLicense(
-			record({ evidence: [{ kind: 'repo-file', path: 'MISSING.md' }], publication: 'hold' }),
+			record({ evidence: [{ kind: 'repository-file', path: 'MISSING.md' }], publication: 'hold' }),
 			NO_FILES,
 		);
 		expect(codes(review)).not.toContain('L010');

@@ -124,7 +124,7 @@ export const AD_REVEAL_MOTION = 'ad-reveal';
 
 /**
  * The `data-motion` value the melting-face motif's drip bob uses
- * (Issue #522, `src/personal/melting-face/MeltingFace.tsx`).
+ * (Issue #522, `src/personal/melting-face/Page.tsx`).
  *
  * The motif's placeholder mark carries one slow decorative drip
  * animation; the head, the eyes, the mouth and the alt text are the
@@ -138,7 +138,7 @@ export const MELTING_FACE_MOTION = 'melting-face';
 
 /**
  * The `data-motion` value the engagement preview's step transition
- * uses (Issue #517, `src/personal/engagement/Engagement.tsx`).
+ * uses (Issue #517, `src/personal/engagement/Page.tsx`).
  *
  * The interactive variant's deck swaps one work for the next with a
  * single short transform-only step; the work panel's facts are the

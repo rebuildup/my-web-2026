@@ -583,7 +583,7 @@ function cleanText(value) {
  *
  * The upstream README may name an operator endpoint or a machine-local
  * config path. The introduction describes the role, not the operator's
- * env, so those details are generalized rather than
+ * environment, so those details are generalized rather than
  * republished. This runs AFTER inline tokens are merged, because the
  * path may be split across an inline-code token and its surrounding
  * text (`the managed \`~/.gitconfig\``).

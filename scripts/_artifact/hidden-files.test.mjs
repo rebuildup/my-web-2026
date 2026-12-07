@@ -26,7 +26,7 @@ import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_ARTIFACT_DIR } from './attestation.mjs';
 
-const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../');
 const CI_WORKFLOW = join(REPO_ROOT, '.github', 'workflows', 'ci.yml');
 
 /** The artifact name family whose bytes the attestation hashes. */

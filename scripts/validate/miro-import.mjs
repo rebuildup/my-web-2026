@@ -47,7 +47,7 @@ import addFormats from 'ajv-formats';
 import Ajv from 'ajv/dist/2020.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = resolve(HERE, '..');
+const REPO_ROOT = resolve(HERE, '../../');
 
 const DEFAULTS = {
 	export: 'quality/miro/board-export.json',

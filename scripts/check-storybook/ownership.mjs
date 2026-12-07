@@ -78,7 +78,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSy
 import { dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const repoRootDefault = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const repoRootDefault = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const SOURCE_EXTENSIONS = ['.ts', '.tsx', '.js', '.jsx', '.mjs'];
 /** Directories never worth walking when a glob base is the repo root. */
 const PRUNED_DIRECTORIES = new Set([

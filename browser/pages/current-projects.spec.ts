@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { activityProjectRecords, readGitHubActivitySnapshot } from '../../src/home/feed/live/stream/state.ts';
+import { activityProjectRecords, readGitHubActivitySnapshot } from '../../src/home/feed/live/state.ts';
 import {
 	type GitFactsSnapshot,
 	gitSnapshotFacts,
@@ -43,8 +43,8 @@ function readJsonArtifact(path: string): unknown {
  */
 function expectedPublishedProjects() {
 	const today = new Date().toISOString().slice(0, 10);
-	const gitFacts = readJsonArtifact('../src/home/now/data/git-facts.json') as GitFactsSnapshot;
-	const githubJson = readJsonArtifact('../src/home/feed/github-activity.json');
+	const gitFacts = readJsonArtifact('../../src/home/now/data/git-facts.json') as GitFactsSnapshot;
+	const githubJson = readJsonArtifact('../../src/home/feed/github-activity.json');
 	const snapshot = readGitHubActivitySnapshot(githubJson);
 	const githubProjects = snapshot ? activityProjectRecords(snapshot) : [];
 	const rosterRecords = composeRecords(

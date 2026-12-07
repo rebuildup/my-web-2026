@@ -55,7 +55,7 @@
 		{
 			"file": "src/legal/contract.ts",
 			"rule": "repo-path",
-			"match": "quality/asset-license-publication-decision.json"
+			"match": "quality/licensing/license-publication.json"
 		},
 		{
 			"file": "src/portfolio/data/seed.ts",
@@ -175,12 +175,12 @@
 		{
 			"file": "src/privacy/data-lifecycle.ts",
 			"rule": "repo-path",
-			"match": "src/home/now/use-changed-projects.test.ts"
+			"match": "src/home/now/useChangedProjects.test.ts"
 		},
 		{
 			"file": "src/privacy/data-lifecycle.ts",
 			"rule": "repo-path",
-			"match": "src/home/now/use-changed-projects.ts"
+			"match": "src/home/now/useChangedProjects.ts"
 		},
 		{
 			"file": "src/privacy/data-lifecycle.ts",
@@ -245,7 +245,7 @@
 		{
 			"file": "src/privacy/data-lifecycle.ts",
 			"rule": "repo-path",
-			"match": "src/http/reactions/reactions.ts"
+			"match": "src/http/reactions/api.ts"
 		},
 		{
 			"file": "src/privacy/data-lifecycle.ts",
@@ -260,7 +260,7 @@
 		{
 			"file": "src/privacy/data-lifecycle.ts",
 			"rule": "repo-path",
-			"match": "src/portfolio/media/assets/facade.ts"
+			"match": "src/portfolio/media/facade.ts"
 		},
 		{
 			"file": "src/privacy/data-lifecycle.ts",
@@ -280,7 +280,7 @@
 		{
 			"file": "src/tools/artifact-inventory.ts",
 			"rule": "repo-path",
-			"match": "quality/tool-artifact-inventory.json"
+			"match": "quality/artifact-inventory.json"
 		},
 		{
 			"file": "src/tools/artifact-inventory.ts",

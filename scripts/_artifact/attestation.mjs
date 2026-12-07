@@ -49,7 +49,7 @@ import {
 	parseYamlDocuments,
 } from '../generate/sbom.mjs';
 
-export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** Manifest schema identity. A change to the shape must bump this. */
 export const SCHEMA = 'my-web-2026/artifact-attestation/v1';

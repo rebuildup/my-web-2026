@@ -30,7 +30,7 @@ import { fileURLToPath } from 'node:url';
 import { generateSbom, identityKey } from '../generate/sbom.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const repoRoot = resolve(here, '..');
+const repoRoot = resolve(here, '../../');
 
 export const DEFAULT_REPORT_PATH = '.tmp/sbom-report.html';
 
@@ -339,7 +339,7 @@ function main() {
 }
 
 // ESM main-module guard: importing this file for testing must not run
-// the CLI (same pattern as scripts/check/release/release-assets.mjs).
+// the CLI (same pattern as scripts/check/release/assets.mjs).
 if (import.meta.url === `file://${process.argv[1]}`) {
 	try {
 		main();

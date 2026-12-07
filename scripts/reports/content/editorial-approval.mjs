@@ -64,7 +64,7 @@ import {
 	resolveDiffBase,
 } from '../../check-text/editorial-approval.mjs';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 const HTML_REPORT = join(ROOT, '.tmp/copy-editorial-approval-report.html');
 const WEBP_TARGET = join(ROOT, 'docs/verification/copy/editorial-approval-gate.webp');
 const FIXTURE_DIR = join(ROOT, 'test/fixtures/copy/editorial-approval');

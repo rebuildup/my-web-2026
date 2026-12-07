@@ -19,7 +19,7 @@ import {
 	resolveDefaultState,
 } from './smoke-routes.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /**
  * Offline contract tests for the Issue #500 representative-route registry.

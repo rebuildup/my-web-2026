@@ -19,7 +19,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { EXCLUSIONS, FIXTURE_EXPECTATIONS, FIXTURE_ROOT, HUMAN_EVALUATION, RULES, auditFixtureFiles, claimsCustomModal, closesPanelOnEscape, collectEvidence, declaresFocusHandBack, evaluateModalClose, exclusionFor, findOpeningTags, hasClosePath, hasExplicitCloseCall, hasNonModalShowCall, hasOpenAttribute, hasShowModalCall, renderGateSummary, rendersDisclosureMenu, scanSource, suppressesCancelDefault, suppressesEscapeKeyClose } from '../check/a11y/dialog-focus.mjs';
 
-const REPO_ROOT = new URL('..', import.meta.url).pathname;
+const REPO_ROOT = new URL('../../', import.meta.url).pathname;
 
 /** Scan a source snippet the way the gate scans a file. */
 function scan(source) {
@@ -391,7 +391,7 @@ test('the report enumerates the shipped modal and menu surfaces', () => {
 	assert.match(report, /src\/home\/reactions\/widget\.tsx/);
 	assert.match(report, /modal \(showModal\)/);
 	assert.match(report, /disclosure menu inventory:/);
-	assert.match(report, /src\/editorial\/nav\/PublicNav\.tsx/);
+	assert.match(report, /src\/editorial\/menu\/PublicNav\.tsx/);
 });
 
 test('the fixture roster matches the fixture directory exactly', () => {

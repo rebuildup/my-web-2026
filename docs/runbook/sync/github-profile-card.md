@@ -28,7 +28,7 @@ node scripts/build-github/profile-works.mjs --check  # verify freshness
 The script only uses `isCover` raster media that `GET /media/<key>`
 serves publicly — a private or unpublished key answers 403 and is
 skipped, and non-cover media is never a candidate (the recorded
-licence condition in `quality/asset-license-inventory.json` is
+licence condition in `quality/licensing/license-inventory.json` is
 cover-only). After processing the manifest it sweeps
 `public/github-profile/works/`: any `.webp` this run did not produce
 (slug removed from `works.json`, project left the published+public

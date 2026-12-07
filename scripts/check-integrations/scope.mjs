@@ -48,11 +48,11 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SCOPE_REFUSAL_CODE, reviewConnection } from '../src/http/integrations/scope-review.ts';
+import { SCOPE_REFUSAL_CODE, reviewConnection } from '../../src/http/integrations/scope-review.ts';
 import { REQUIRED_RUNTIME_SECRETS } from '../_cloudflare/contract.mjs';
 import { collectSourceFiles, stripComments } from '../lib/files/source-scan.mjs';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const MANIFEST = 'quality/integrations-scope.json';
 const ROSTER_DOC = 'docs/domain/surface/integrations.md';
 const ALLOWLIST_ENTRY_SHAPE = ['id', 'approved_by', 'approved_on', 'reason'];
@@ -593,7 +593,7 @@ export function checkIntegrationScope({ root = ROOT, manifestPath = MANIFEST, op
 /**
  * Apply a probe's path operations to the real ledger.
  *
- * A probe is a **patch**, not a copy: `quality/fixtures/integrations-scope/*.json`
+ * A probe is a **patch**, not a copy: `quality/fixtures/integration-scope/*.json`
  * carries `{ note, expect_error, ops }` and the gate evaluates the
  * shipped ledger with that patch applied. A copied fixture would be a
  * second ledger that quietly stops describing this repository; a patch
@@ -646,7 +646,7 @@ export const PROBE_FIXTURES = [
  * appears has stopped testing what it claims to test.
  */
 export function evaluateFixture(root, file) {
-	const fixture = readJson(root, `quality/fixtures/integrations-scope/${file}`, []);
+	const fixture = readJson(root, `quality/fixtures/integration-scope/${file}`, []);
 	if (!fixture) {
 		return { file, note: '', expectError: null, errors: ['fixture unreadable'], verdict: 'fail' };
 	}

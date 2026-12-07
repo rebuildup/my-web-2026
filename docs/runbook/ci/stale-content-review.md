@@ -2,15 +2,15 @@
 
 > 「今」を指す公開文言に **owner の review date** を持たせ、window を越えた
 > 文面を **review target** として列挙する gate の運用手順。
-> 契約の本文は [`../domain/content-review.md`](../domain/content-review.md)、
+> 契約の本文は [`../../domain/content-review.md`](../../domain/content-review.md)、
 > owner の記録の正本は
-> [`../../quality/stale-review.json`](../../quality/stale-content-review.json)、
+> [`../../../quality/stale-review.json`](../../../quality/stale-review.json)、
 > 検査は
-> [`../../scripts/check-stale/content-review.mjs`](../../scripts/check-stale/content-review.mjs)。
+> [`../../../scripts/check-stale/content-review.mjs`](../../../scripts/check-stale/content-review.mjs)。
 > Cross-linked from
-> [`../../quality/profile.yaml`](../../quality/profile.yaml#stale_content_review)、
-> [`../architecture.md`](../architecture.md)、
-> [`../development.md`](../development.md)。
+> [`../../../quality/profile.yaml#stale_content_review`](../../../quality/profile.yaml#stale_content_review)、
+> [`../../architecture.md`](../../architecture.md)、
+> [`../../development.md`](../../development.md)。
 
 ## 1. 何が問題か
 
@@ -40,7 +40,7 @@
 | file | 責務 | 変更の合否 |
 | --- | --- | --- |
 | `quality/text/editorial-surfaces.json` | **対象**。どのファイルが visitor-facing copy か | 既存の宣言（#506 が所有）。本 gate は **読むだけ** |
-| `quality/stale-content-review.json` | **判断記録**。owner が各文を最後に読んだ日 | owner が書く。gate は読むだけ |
+| `quality/stale-review.json` | **判断記録**。owner が各文を最後に読んだ日 | owner が書く。gate は読むだけ |
 | `scripts/check-stale/content-review.mjs` | **検査**。時間語を含む文面を抜き、記録と突き合わせる | `validate:fast` の一部 |
 
 「公開 copy」の定義は **1 つだけ** ある。編集レビュー承認 gate と同じ surface
@@ -78,7 +78,7 @@ pnpm run copy:stale:check
 1. review queue の文を **1 件ずつ** 読み、implementation / data file と
    突き合わせる。
 2. そのままよいなら、`reviewedAt` を今日に、`note` に **何を確認したか**
-   （file と行）を書いて `quality/stale-content-review.json` を更新する。
+   （file と行）を書いて `quality/stale-review.json` を更新する。
 3. 表現を変えたいなら、**#506 の編集レビュー承認** を通す。本 gate は
    書き換えを提案しないし、公開もしない。
 4. **owner 確認を台帳に固定する (Issue #720)。** 確認の根拠を issue comment
@@ -88,7 +88,7 @@ pnpm run copy:stale:check
 
 ### 4.3 記録を repository に残す
 
-`quality/stale-content-review.json` の `expressions[]` に 1 件追加する。
+`quality/stale-review.json` の `expressions[]` に 1 件追加する。
 
 ```json
 {
@@ -133,7 +133,7 @@ pnpm run copy:stale:check
 
 ### 5.1 window を変える
 
-`quality/stale-content-review.json` の `freshnessWindowDays`（現在 90 日）。
+`quality/stale-review.json` の `freshnessWindowDays`（現在 90 日）。
 これは **読む間隔** であり、**真である期間** ではない。
 
 ### 5.2 locale を opt-in する
@@ -194,7 +194,7 @@ opt-in すると、その locale の文面は検出されない（`not-scanned` 
   （offline / status-only が gate の契約である）。**reference は人間行動に
   ついての主張**であり、repository はその主張を記録するが独立に証明はしない。
   台帳全体の監査は
-  [`docs/verification/governance/approval-provenance.md`](../verification/governance/approval-provenance.md)
+  [`docs/verification/governance/approval-provenance.md`](../../verification/governance/approval-provenance.md)
   にある。
 - **window は「読む間隔」であって「真である期間」ではない。** gate が緑でも
   文が誤っていることはある。gate はそれを **検出しない**。
@@ -222,9 +222,9 @@ fixture は `test/fixtures/content/stale-review/` に 1 つ。4 状態
 示す。
 
 検証画像:
-[`docs/verification/content/stale-text-review.webp`](../verification/content/stale-text-review.webp)
+[`docs/verification/content/stale-copy-review.webp`](../../verification/content/stale-copy-review.webp)
 （検証記録は
-[`docs/verification/content/stale-text-review.md`](../verification/content/stale-text-review.md)）。
+[`docs/verification/content/stale-copy-review.md`](../../verification/content/stale-copy-review.md)）。
 
 ## 9. 関連 Issue との重複回避
 

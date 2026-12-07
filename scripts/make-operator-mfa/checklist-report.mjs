@@ -61,9 +61,9 @@ import {
 	readFixture,
 } from '../lib/runtime/mfa-audit.mjs';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const FIXTURE_DIR = resolve(ROOT, 'quality', 'fixtures', 'operator-mfa');
-const SHIPPED_LEDGER = resolve(ROOT, 'quality', 'operator-mfa-ledger.json');
+const SHIPPED_LEDGER = resolve(ROOT, 'quality', 'ledgers', 'mfa-ledger.json');
 const DEFAULT_OUT = resolve(ROOT, '.tmp', 'operator-mfa-checklist-report.html');
 const WEBP_TARGET = resolve(
 	ROOT,
@@ -164,11 +164,11 @@ function auditShippedLedger(path = SHIPPED_LEDGER) {
 		label: 'この repository が持つ運用者チェック表（未記入）',
 		note:
 			'Agent は provider console を読めません。したがって日付を埋めず、空の記録のまま出荷しています。' +
-			'運用者が `quality/operator-mfa-ledger.json` を記入するまで、この行は 未確認 のままです。',
-		fileName: 'quality/operator-mfa-ledger.json',
+			'運用者が `quality/ledgers/mfa-ledger.json` を記入するまで、この行は 未確認 のままです。',
+		fileName: 'quality/ledgers/mfa-ledger.json',
 		expect: null,
 		audit,
-		text: formatAuditReport(audit, { source: 'ledger quality/operator-mfa-ledger.json' }),
+		text: formatAuditReport(audit, { source: 'ledger quality/ledgers/mfa-ledger.json' }),
 	};
 }
 
@@ -294,7 +294,7 @@ function buildPage({ entries, outPath }) {
   <code>stale</code> / <code>missing</code> / <code>UNDECIDABLE</code> で表示する。
   判定的政策は <code>scripts/lib/runtime/mfa-audit.mjs</code>、I/O は
   <code>scripts/check-operator/mfa.mjs</code>、チェック表は
-  <code>quality/operator-mfa-ledger.json</code>。
+  <code>quality/ledgers/mfa-ledger.json</code>。
 </p>
 <p class="lede">
   <strong>これは何をしないか:</strong> 4 アカウントの実状態はこの repository から観測できない（provider API も
@@ -335,7 +335,7 @@ pnpm run verify:operator-mfa-checklist-screenshot                    # このレ
   </tbody>
 </table>
 <p class="lede">
-  記入は <code>quality/operator-mfa-ledger.json</code> に対してだけ行う。
+  記入は <code>quality/ledgers/mfa-ledger.json</code> に対してだけ行う。
   <code>confirmed_at</code> に最終確認日（ISO 日付）、<code>factors[].kind</code> に
   <code>passkey</code> / <code>security_key</code> / <code>totp_app</code> / <code>otp_sms</code>、
   <code>factors[].confirmed_at</code> にその factor の確認日を書いて保存する。

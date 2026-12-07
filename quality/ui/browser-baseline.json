@@ -783,7 +783,7 @@
 			"id": "app-shell",
 			"files": [
 				"src/client.tsx",
-				"src/client-zod-config.ts",
+				"src/clientZodConfig.ts",
 				"src/router.tsx",
 				"src/server.ts",
 				"src/routeTree.gen.ts",

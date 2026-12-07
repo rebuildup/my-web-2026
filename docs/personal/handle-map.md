@@ -4,7 +4,7 @@
 > Visibility: repository-internal の参照文書。表示先は未確定で、route には mount しない。
 > Source: Issue #524 本文、docs/personal/domain.md §1、docs/personal/owner.md、src/about/profile/data.ts、src/about/profile/links.ts
 > 機械検証: scripts/parity/site/handle-map.test.mjs
-> プレビュー: src/personal/handle-map/HandleMap.stories.tsx
+> プレビュー: src/personal/handle-map/Page.stories.tsx
 
 samuido / 361do / rebuildup / yusuke-kim.com と用途別の handle が、利用者に「別々のアカウント」「別の人物」と誤認されないようにするための小さな identity legend である。各名前が同じ人物・同じ活動のどの側面を指すかを、公開承認済みの名前だけで説明する。
 
@@ -66,9 +66,9 @@ samuido / 361do / rebuildup / yusuke-kim.com と用途別の handle は、すべ
 ## 実装と機械検証
 
 - 参照文書（正本）: docs/personal/handle-map.md
-- preview データ: src/personal/handle-map/HandleMap.preview.ts
-- preview component: src/personal/handle-map/HandleMap.tsx
-- preview story: src/personal/handle-map/HandleMap.stories.tsx（Storybook の Preview / Handle map）
+- preview データ: src/personal/handle-map/Page.preview.ts
+- preview component: src/personal/handle-map/Page.tsx
+- preview story: src/personal/handle-map/Page.stories.tsx（Storybook の Preview / Handle map）
 - 一致検証: scripts/parity/site/handle-map.test.mjs（pnpm run test が scripts/*.test.mjs を discovery する）
 - 検証画像: docs/verification/identity/handle-map-story.png（node scripts/capture-handle/map.mjs で再生成）
 - 一致が壊れたら fail する。差分は「保留」として文書に明記してから直す。判定を緩めて green にする運用は行わない。

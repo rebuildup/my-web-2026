@@ -13,7 +13,7 @@ import { vStackGap10 } from '../../../../editorial/primitives/type/shared-styles
  * the wrapper carries `data-cjk-showcase`, and each locale wrapper
  * carries `data-cjk-sample` / `data-cjk-mode` / `lang`.
  *
- * The copy is verification copy (see `src/editorial/cjk-line-break.tsx`
+ * The copy is verification copy (see `src/editorial/type/break.tsx`
  * for the full contract): no product facts, and no published text is
  * changed by rendering it here.
  */

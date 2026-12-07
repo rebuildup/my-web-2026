@@ -72,7 +72,7 @@ import {
 	selfTestVerdict,
 } from '../_secret/scan.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** Build artifact roots, scanned when they exist. */
 const BUNDLE_DIRS = ['dist', '.cloudflare/output', 'dist-cloudflare'];

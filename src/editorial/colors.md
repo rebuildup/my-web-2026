@@ -4,7 +4,7 @@
 > **semantic** layer (`bg.canvas`, `text.default`, …). Raw
 > palette lives in `tokens.ts` and is reachable only through the
 > semantic layer. A browsable mirror of every token described here
-> lives at [`/design-system`](../../routes/design-system.tsx)
+> lives at [`/design-system`](../routes/design-system.tsx)
 > (Issue #181).
 
 ## Layer model
@@ -196,7 +196,7 @@ WCAG 2.2 SC 1.4.1 Use of Color (Level A) forbids conveying information
 by colour alone, and that is now a rule of this layer rather than a
 property of individual components: **no consumer may ship a status or
 a category whose only cue is a hue.** A status / category surface
-composes [`StateMark`](primitives/StateMark.tsx) — a silhouette unique
+composes [`StateMark`](primitives/feedback/StateMark.tsx) — a silhouette unique
 per state — next to a text label. The mark paints in `currentColor`, so
 it inherits the label's contrast instead of adding an obligation of its
 own (SC 1.4.11).
@@ -213,7 +213,7 @@ meant to sit quietly) and the silhouette paints in `currentColor`.
 
 The proof (greyscale captures in both appearances, the machine checks
 and the human review that are explicitly separated) lives in
-[`docs/verification/a11y/status-monochrome.md`](../../../docs/verification/a11y/status-monochrome.md).
+[`docs/verification/a11y/status-monochrome.md`](../../docs/verification/a11y/status-monochrome.md).
 
 **Scope of the rule, and the one surface that does not satisfy it yet.**
 The rule binds any consumer that paints a hue as a state cue — status
@@ -223,7 +223,7 @@ the home status badges and the portfolio card category rules; Issue
 #794 then removed the rule from the portfolio card entirely (the
 category is shape + word there, with no hue at all). One
 consumer is **not** wired: the external-read card badges
-(`src/external-api/ExternalReadCard.tsx` — fresh / stale / failed /
+(`src/external-api/ReadCard.tsx` — fresh / stale / failed /
 blocked / loading) still render `Badge tone={accent | neutral}` with no
 `StateMark`. That surface is **not** a violation today — every badge
 carries a text label, so 1.4.1 is met by text and no hue is its only
@@ -452,7 +452,7 @@ Two independent checks accompany the table:
    40 rows) against WCAG 2.2 SC 1.4.3. The matrix, the thresholds and
    the tokens excluded from it (with the reason) are declared in the
    gate, and the verification record is
-   [`docs/verification/a11y/contrast.md`](../../../docs/verification/a11y/contrast.md).
+   [`docs/verification/a11y/contrast.md`](../../docs/verification/a11y/contrast.md).
 2. **DOM level** — walks visible text on `/`, `/design-system`,
    `/tools` and `/portfolio` in both appearances, composites each
    element's colour against its backdrop *including ancestor opacity*
@@ -492,7 +492,7 @@ decorative separator, and SC 1.4.3 asks for 3 : 1 only of a boundary
 that identifies a component.
 
 The measurement table (both appearances, every pair) is in
-[`docs/verification/a11y/contrast.md`](../../../docs/verification/a11y/contrast.md),
+[`docs/verification/a11y/contrast.md`](../../docs/verification/a11y/contrast.md),
 together with the split between what the machine decides (the ratio)
 and what a person decides (whether a colour is semantically adequate).
 

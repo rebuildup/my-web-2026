@@ -110,7 +110,7 @@ export async function loadCatalog(
 /**
  * Load every catalog row including disabled ones, with timestamps and
  * `created_by` so the admin UI can show audit information. Used by
- * `src/admin/emoji-catalog/load.ts`. Returns rows sorted by slug.
+ * `src/admin/emoji/load.ts`. Returns rows sorted by slug.
  */
 export async function listAllCatalogEntriesForAdmin(
 	db: D1Database,

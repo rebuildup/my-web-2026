@@ -3,8 +3,8 @@
 - 対象: release ブランチ `release-0-8-1` の head `d8239132`
 - 状態: **2 つの半分とも OK**（R2 key-set audit / Infisical ↔ Cloudflare の secret 名 parity）
 - 手順: [`docs/release.md`](../../release.md) step 9、
-  [`docs/runbook/data/r2-media-key-set-audit.md`](../../runbook/r2-media-key-set-audit.md)、
-  [`docs/runbook/secrets/rotation-status.md`](../../runbook/secret-rotation-status.md)
+  [`docs/runbook/data/r2-media-key-set-audit.md`](../../runbook/data/r2-media-key-set-audit.md)、
+  [`docs/runbook/secrets/rotation-status.md`](../../runbook/secrets/rotation-status.md)
 - 実行日時: 2026-11-05 15:03–15:05 JST
 
 step 9 は「CI では実行できない operator 側のゲート」である。GitHub Actions は

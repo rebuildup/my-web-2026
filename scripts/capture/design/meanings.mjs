@@ -7,7 +7,7 @@
  * What this captures
  * ------------------
  * The shipped Storybook story
- * (`src/personal/brand-naming/BrandNameMeanings.stories.tsx`,
+ * (`src/personal/brand-naming/Meanings.stories.tsx`,
  * export `Standard`) rendered in one Chromium: the name `361do`, the
  * state of its symbol, the five competing readings and the short copy
  * candidates — the public half of `docs/brand/361do-name-meanings.md`.
@@ -75,7 +75,7 @@ import { createServer } from 'node:http';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 
 /**
  * The shipped story the capture renders.
@@ -85,7 +85,7 @@ const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
  * the preview makes the capture fail loudly instead of quietly
  * photographing an empty page.
  */
-export const STORY_MODULE = 'src/personal/brand-naming/BrandNameMeanings.stories.tsx';
+export const STORY_MODULE = 'src/personal/brand-naming/Meanings.stories.tsx';
 export const STORY_EXPORT = 'Standard';
 
 /** Readiness marker the capture waits for before taking the screenshot. */

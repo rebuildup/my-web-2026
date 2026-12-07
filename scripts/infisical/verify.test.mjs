@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { describe, it } from 'node:test';
 
 /**
- * `scripts/infisical/verify.mjs` unit tests.
+ * `infisical-verify.mjs` unit tests.
  *
  * The script spawns `infisical run --env=dev -- node -e "<script>"`
  * and parses presence markers. End-to-end requires a live Infisical
@@ -26,7 +26,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const SCRIPT = resolve(HERE, 'scripts/infisical/verify.mjs');
+const SCRIPT = resolve(HERE, './verify.mjs');
 const SOURCE = readFileSync(SCRIPT, 'utf8');
 
 function loadPureHelpers() {
@@ -44,7 +44,7 @@ function loadPureHelpers() {
 	};
 }
 
-describe('scripts/infisical/verify.mjs', () => {
+describe('infisical-verify.mjs', () => {
 	describe('buildPresenceCheckScript', () => {
 		const { buildPresenceCheckScript } = loadPureHelpers();
 
@@ -208,7 +208,7 @@ describe('scripts/infisical/verify.mjs', () => {
 					if (e.message !== '__exit__') throw e;
 				}
 				assert.equal(exitCode, 0);
-				assert.match(logOutput, /Usage: infisical-verify\.mjs/);
+				assert.match(logOutput, /Usage: scripts\/infisical\/verify\.mjs/);
 			} finally {
 				process.exit = origExit;
 				console.log = origLog;
@@ -335,7 +335,7 @@ describe('scripts/infisical/verify.mjs', () => {
  * fabricated workspace id and `INFISICAL_API_URL` points at an
  * unroutable host.
  */
-describe('scripts/infisical/verify.mjs — stub-CLI value-handling invariant (Issue #467)', () => {
+describe('infisical-verify.mjs — stub-CLI value-handling invariant (Issue #467)', () => {
 	const CANARY_TOKEN = 'canary-infisical-token-9f3a7c';
 	const CANARY_SECRET = 'canary-better-auth-secret-2b8e11';
 	const CANARY_LEGACY = 'canary-better-auth-secrets-77aa20';
@@ -344,7 +344,7 @@ describe('scripts/infisical/verify.mjs — stub-CLI value-handling invariant (Is
 
 	/**
 	 * Build `<tmp>/{scripts,.infisical.json,node_modules/@infisical/cli}` so
-	 * `scripts/infisical/verify.mjs` resolves the stub CLI through
+	 * `infisical-verify.mjs` resolves the stub CLI through
 	 * `require.resolve('@infisical/cli/package.json')` exactly as it does
 	 * in the repo.
 	 */
@@ -355,7 +355,8 @@ describe('scripts/infisical/verify.mjs — stub-CLI value-handling invariant (Is
 		mkdirSync(scriptsDir, { recursive: true });
 		mkdirSync(join(cliDir, 'bin'), { recursive: true });
 
-		writeFileSync(join(scriptsDir, 'scripts/infisical/verify.mjs'), SOURCE);
+		mkdirSync(join(scriptsDir, 'infisical'), { recursive: true });
+		writeFileSync(join(scriptsDir, 'infisical/verify.mjs'), SOURCE);
 		writeFileSync(
 			join(repo, '.infisical.json'),
 			JSON.stringify({ workspaceId: 'fixture-workspace-0000', defaultEnvironment: 'dev' }, null, 2),
@@ -403,7 +404,7 @@ describe('scripts/infisical/verify.mjs — stub-CLI value-handling invariant (Is
 	it('prints status only, even when the CLI dumps canary values to both streams', () => {
 		const repo = buildFixtureRepo();
 		try {
-			const result = spawnSync(process.execPath, [join(repo, 'scripts/infisical/verify.mjs')], {
+			const result = spawnSync(process.execPath, [join(repo, 'scripts', 'infisical', 'verify.mjs')], {
 				encoding: 'utf8',
 				timeout: 30_000,
 				env: {

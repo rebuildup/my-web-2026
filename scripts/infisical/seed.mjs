@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * ADR-0015 §11 / Phase 1 #67 — Dev env 3-name secret seeding.
+ * ADR-0015 §11 / Phase 1 #67 — Dev environment 3-name secret seeding.
  *
- * Seeds the `dev` env of the `my-web-2026` Infisical project
+ * Seeds the `dev` environment of the `my-web-2026` Infisical project
  * with the 3-name contract:
  *   - `BETTER_AUTH_SECRET`           (legacy single form, random)
  *   - `BETTER_AUTH_SECRETS`          (versioned form: "1:<random-hex>")
@@ -53,7 +53,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = resolve(HERE, '..');
+const REPO_ROOT = resolve(HERE, '../../');
 const INFISICAL_JSON_PATH = resolve(REPO_ROOT, '.infisical.json');
 
 const INFISICAL_API_URL_DEFAULT = 'https://secrets.rebuildup.dev';
@@ -69,15 +69,15 @@ const SPAWN_MAX_OUTPUT_BYTES = 64 * 1024;
 
 function parseArgs(argv) {
 	// Help text is inlined (rather than calling a separate printHelp())
-	// and the `VALID_ENVS` Set is inlined, so this function
+	// and the `VALID_ENVIRONMENTS` Set is inlined, so this function
 	// stays self-contained for regex-extraction by the test harness
 	// (mirrors the pattern in
-	// `scripts/bootstrap-home/api-key.test.mjs#loadPureHelpers`).
-	const helpText = `Usage: scripts/infisical/seed.mjs [--env=<dev|prod>]
+	// `bootstrap-home-api-key.test.mjs#loadPureHelpers`).
+	const helpText = `Usage: infisical-seed.mjs [--env=<dev|prod>]
 
 ADR-0015 §11 Phase 1 #67 — dev env 3-name secret seeding.
 
-This script is restricted to seeding the dev env only.
+This script is restricted to seeding the dev environment only.
 Prod env seeding is operator work (post-#67) and is out of scope
 for the agent — see Issue #67 AC for the rationale.
 
@@ -91,24 +91,24 @@ Side effects:
   - NO OVERWRITE of existing secrets (idempotent)
 
   -h, --help                 show this help`;
-	const args = { env: 'dev' };
+	const args = { environment: 'dev' };
 	for (const arg of argv) {
 		if (arg === '--help' || arg === '-h') {
 			console.log(helpText);
 			process.exit(0);
 		} else if (arg.startsWith('--env=')) {
-			args.env = arg.slice('--env='.length);
+			args.environment = arg.slice('--env='.length);
 		} else {
 			throw new Error(`unknown argument: ${arg}`);
 		}
 	}
 	const validEnvs = new Set(['dev', 'prod']);
-	if (!validEnvs.has(args.env)) {
+	if (!validEnvs.has(args.environment)) {
 		throw new Error(
-			`--env must be one of ${[...validEnvs].join(', ')} (got: ${JSON.stringify(args.env)})`,
+			`--env must be one of ${[...validEnvs].join(', ')} (got: ${JSON.stringify(args.environment)})`,
 		);
 	}
-	if (args.env === 'prod') {
+	if (args.environment === 'prod') {
 		throw new Error(
 			'prod env seeding is out of scope for the agent. Operator runs `infisical secrets set` manually post-#67.',
 		);
@@ -121,7 +121,7 @@ Side effects:
 /* ------------------------------------------------------------------ */
 
 /**
- * Generate the 3-name contract values for the dev env.
+ * Generate the 3-name contract values for the dev environment.
  * Pure function — exported (top-level) for tests.
  *
  * Each value uses a SEPARATE random source.
@@ -178,7 +178,7 @@ function readInfisicalWorkspaceId() {
 
 /**
  * Low-level HTTPS helper (mirrors the pattern in
- * `scripts/deploy/with-secrets.mjs`).
+ * `deploy-with-secrets.mjs`).
  */
 function httpsRequestJson(method, urlString, { token, body } = {}) {
 	const url = new URL(urlString);
@@ -249,15 +249,15 @@ function httpsRequestJson(method, urlString, { token, body } = {}) {
 }
 
 /**
- * List existing secrets in an env with viewSecretValue=false
+ * List existing secrets in an environment with viewSecretValue=false
  * (key names only — values are hidden server-side, no client
  * decryption needed). Returns the raw response object.
  */
-async function listSecrets({ apiUrl, token, workspaceId, env }) {
+async function listSecrets({ apiUrl, token, workspaceId, environment: env }) {
 	const base = apiUrl.replace(/\/+$/, '');
 	const params = new URLSearchParams({
 		workspaceId,
-		env,
+		environment: env,
 		viewSecretValue: 'false',
 	});
 	return httpsRequestJson('GET', `${base}/api/v3/secrets/raw?${params.toString()}`, { token });
@@ -305,7 +305,7 @@ function extractExistingKeys(listResponse) {
  *
  * Returns true on success.
  */
-function insertSecretViaCli({ infisicalCli, secretKey, secretValue, workspaceId, env }) {
+function insertSecretViaCli({ infisicalCli, secretKey, secretValue, workspaceId, environment: env }) {
 	const result = spawnSync(
 		infisicalCli,
 		[
@@ -360,16 +360,16 @@ async function main() {
 	}
 
 	const workspaceId = readInfisicalWorkspaceId();
-	const env = args.env;
+	const env = args.environment;
 
-	const list = await listSecrets({ apiUrl, token, workspaceId, env });
+	const list = await listSecrets({ apiUrl, token, workspaceId, environment: env });
 	const existingKeys = extractExistingKeys(list);
 
 	const values = buildDevSecretValues();
 	const summary = { inserted: [], skipped: [] };
 
 	// Resolve the devDep-pinned CLI via Node module resolution
-	// (mirrors the pattern in `scripts/infisical/verify.mjs`).
+	// (mirrors the pattern in `infisical-verify.mjs`).
 	const require = createRequire(import.meta.url);
 	const infisicalPkgPath = require.resolve('@infisical/cli/package.json');
 	const infisicalPkgDir = dirname(infisicalPkgPath);
@@ -399,7 +399,7 @@ async function main() {
 			secretKey,
 			secretValue,
 			workspaceId,
-			env,
+			environment: env,
 		});
 		summary.inserted.push(secretKey);
 	}

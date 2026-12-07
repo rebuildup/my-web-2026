@@ -3,7 +3,7 @@
 > `scripts/check-text/editorial-approval.mjs` が、PR で変わった公開日本語の
 > 文面だけを抜き出し、owner の承認記録と突き合わせる gate の**検証記録**である。
 > 実行仕様は
-> [`docs/runbook/review/copy-editorial-approval.md`](../../runbook/copy-editorial-approval.md)、
+> [`docs/runbook/review/copy-editorial-approval.md`](../../runbook/review/copy-editorial-approval.md)、
 > 宣言の正本は
 > [`quality/text/editorial-surfaces.json`](../../../quality/text/editorial-surfaces.json) と
 > [`quality/text/editorial-approvals.json`](../../../quality/text/editorial-approvals.json)。

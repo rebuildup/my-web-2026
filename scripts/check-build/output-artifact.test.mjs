@@ -17,10 +17,7 @@ import { after, describe, it } from 'node:test';
 
 import { digestFromFiles, sha256Bytes } from '../_artifact/attestation.mjs';
 
-const CLI_PATH = join(
-	dirname(new URL(import.meta.url).pathname),
-	'scripts/check-build/output-artifact.mjs',
-);
+const CLI_PATH = join(dirname(new URL(import.meta.url).pathname), 'output-artifact.mjs');
 
 const tempRoots = [];
 

@@ -29,7 +29,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
 
-const REPO_ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const REPO_ROOT = resolve(fileURLToPath(new URL('../../', import.meta.url)));
 const url = process.argv[2] ?? 'http://localhost:15923/robots.txt';
 const out = process.argv[3] ?? 'docs/verification/web/robots-txt-browser.webp';
 

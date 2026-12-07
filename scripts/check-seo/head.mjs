@@ -58,7 +58,7 @@ import {
 } from '../ogp/card.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = resolve(HERE, '..');
+const REPO_ROOT = resolve(HERE, '../../');
 const ROUTES_DIR = resolve(REPO_ROOT, 'src/routes');
 
 const USAGE = `check-seo-head — public-route <head> metadata gate (Issue #418)

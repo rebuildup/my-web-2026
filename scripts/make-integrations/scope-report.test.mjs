@@ -17,7 +17,7 @@ import { renderIntegrationScopeReport } from './scope-report.mjs';
  * HTML, not on the generator's intentions.
  */
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const result = checkIntegrationScope({ root: ROOT });
 const probes = PROBE_FIXTURES.map((file) => evaluateFixture(ROOT, file));
 const html = renderIntegrationScopeReport({ result, probes, sourceSha: 'test-sha' });
@@ -85,5 +85,5 @@ test('the report declares the issue, the ledger and the regeneration command', (
 	assert.match(html, /Issue #464/);
 	assert.match(html, /quality\/integrations-scope\.json/);
 	assert.match(html, /pnpm run verify:integrations-scope-screenshot/);
-	assert.match(html, /docs\/security\/integrations-token-scope\.md/);
+	assert.match(html, /docs\/security\/api\/token-scope.md/);
 });

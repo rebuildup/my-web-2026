@@ -2,8 +2,8 @@
 
 > Canonical production delivery path for `https://rebuildup.dev`.
 > Source-controlled by Issue #71 (ADR-0015 Phase 5). Cross-linked
-> from [`AGENTS.md §4`](../../AGENTS.md) and
-> [`docs/adr/ADR-0015-infisical-env-management.md`](../adr/ADR-0015-infisical-env-management.md).
+> from [`AGENTS.md §4`](../../../AGENTS.md) and
+> [`docs/adr/ADR-0015-infisical-env-management.md`](../../adr/ADR-0015-infisical-env-management.md).
 
 ## Production deploy authority
 
@@ -115,7 +115,7 @@ down outside the Cloudflare Dashboard, so renaming `build` or
 `deploy:production:prepared` in `package.json` would leave production
 running a command that no longer exists — silently, because CI never reads
 the dashboard. `pnpm run cf:config:drift:check` closes that: it asserts the
-commands recorded in `quality/cloudflare-config-drift.json` still name a
+commands recorded in `quality/config-drift.json` still name a
 real `package.json` script AND still match the rows in the table above. A
 script rename therefore fails `validate:fast` and forces the dashboard
 change and this table to move together. Full procedure:
@@ -152,7 +152,7 @@ Workers Builds actually deploys, and comparing it to that manifest, stays
 outside the attested scope by owner decision (2026-10-19,
 attestation §8-3) — this step does not change the deploy authority, and
 no credential is read by the tool. See
-[`docs/security/supply-chain/artifact-attestation.md`](../security/supply-chain-artifact-attestation.md).
+[`docs/security/supply-chain/artifact-attestation.md`](../../security/supply-chain/artifact-attestation.md).
 
 ## Runtime secrets — source of truth
 
@@ -427,9 +427,9 @@ Where the contract lives
 ------------------------
 
 The routes, expectations, default states, and navigation paths are DATA
-in [`scripts/prod/smoke-routes.mjs`](../../scripts/prod/smoke-routes.mjs).
+in [`scripts/prod/smoke-routes.mjs`](../../../scripts/prod/smoke-routes.mjs).
 `auditRoute()` there is a pure classifier;
-[`scripts/prod/smoke-routes.test.mjs`](../../scripts/prod/smoke-routes.test.mjs)
+[`scripts/prod/smoke-routes.test.mjs`](../../../scripts/prod/smoke-routes.test.mjs)
 feeds it fabricated observations offline (no network, no workerd, no
 browser), so the smoke's pass/fail logic cannot silently degrade into
 "always green". `browser/prod/smoke.spec.ts` is the read-only browser adapter.
@@ -679,10 +679,10 @@ authority stays with Cloudflare Workers Builds.
 
 ## References
 
-- [`docs/adr/ADR-0015-infisical-env-management.md`](../adr/ADR-0015-infisical-env-management.md)
+- [`docs/adr/ADR-0015-infisical-env-management.md`](../../adr/ADR-0015-infisical-env-management.md)
   §1 (Infisical SoT) / §6 (consumer API key) / §9 (wrangler
   secrets.required staged design + audit-only semantics).
-- [`AGENTS.md §4`](../../AGENTS.md).
+- [`AGENTS.md §4`](../../../AGENTS.md).
 - `scripts/reconcile-prod/auth-secret.mjs` — #122 driver.
 - `scripts/phase-3-plus/prod-flip.mjs` — #89 Phase B driver
   (mode grammar: `flip` / `delete-legacy-only` / `restore-legacy-only` /

@@ -131,7 +131,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** The Worker entry — owner of the HSTS delivery policy (Issue #446). */
 const POLICY_FILE = join('src', 'server.ts');
@@ -479,7 +479,7 @@ const MIN_MAX_AGE_SECONDS = 86_400;
 const MAX_MAX_AGE_SECONDS = 63_072_000;
 
 /** Trees scanned for `max-age` drift. Prose trees are excluded. */
-const SCAN_ROOTS = ['src', 'test', 'e2e', 'scripts', 'public'];
+const SCAN_ROOTS = ['src', 'test', 'browser', 'scripts', 'public'];
 const SCAN_EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.headers']);
 /** This file documents the band; it is not a declaration site. */
 const SELF = 'scripts/check-hsts/policy.mjs';

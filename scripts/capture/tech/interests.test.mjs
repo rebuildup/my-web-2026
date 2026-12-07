@@ -18,7 +18,7 @@ import {
 	INTEREST_STATE_LABELS,
 	SUPERSEDED_OBSERVATIONS,
 	TECH_INTEREST_SECTIONS,
-} from '../src/personal/tech-interests/TechInterests.preview.ts';
+} from '../../../src/personal/tech-interests/Page.preview.ts';
 import {
 	ARTEFACT_WIDTH,
 	DEFAULT_ARTEFACT_PATH,
@@ -93,7 +93,7 @@ describe('capture-tech-interests (Issue #528)', () => {
 
 	it('renders the shipped story module, not a copy of it', () => {
 		const main = harnessMainTsx();
-		assert.match(main, /TechInterests\.stories\.tsx/);
+		assert.match(main, /Page.stories.tsx/);
 		assert.match(main, /Default/);
 		assert.match(main, /src\/styles\.css/);
 	});

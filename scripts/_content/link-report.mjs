@@ -1,7 +1,7 @@
 /**
  * Link-check report renderer — pure library (Issue #434).
  *
- * Split from `scripts/reports/content/content-link.mjs` so the HTML can be asserted with
+ * Split from `scripts/reports/content/link.mjs` so the HTML can be asserted with
  * `node --test` (no browser, no Vite, no Worker). The report is a
  * verification artefact, so it is generated from the SAME pure
  * functions the gate uses; a passing row and a failing row cannot drift
@@ -141,7 +141,7 @@ export function buildReportHtml({ scan, fixtures }) {
 	</table>
 
 	<p class="footnote">
-		生成: <code>node --experimental-strip-types scripts/reports/content/content-link.mjs --capture</code>。
+		生成: <code>node --experimental-strip-types scripts/reports/content/link.mjs --capture</code>。
 		画像は WebP（Issue の <code>.png</code> 指定を <code>.webp</code> に置換）。
 		secret は含まない。外部リンクの live 検査は明示的な <code>--external</code> でのみ実行し、CI では network を触らない。
 	</p>

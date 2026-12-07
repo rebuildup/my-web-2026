@@ -38,7 +38,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { buildReportHtml, evaluateContract, markupIsInert } from '../lib/files/format.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const FIXTURE_DIR = join(REPO_ROOT, 'src/portfolio/fixtures/markdown');
 const DEFAULT_OUT_DIR = join(REPO_ROOT, '.tmp/markdown-format-report');
 const CAPTURE_PATH = join(REPO_ROOT, 'docs/verification/content/markdown-format-regression.webp');

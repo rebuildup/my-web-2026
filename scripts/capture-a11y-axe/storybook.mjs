@@ -70,7 +70,7 @@ import { isOriginReady, startStorybook } from '../lib/runtime/server.mjs';
 
 export { isOriginReady, startStorybook };
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** Committed captures are WebP: width cap, quality, and a size budget. */
 export const SCREENSHOT_MAX_WIDTH = 1600;

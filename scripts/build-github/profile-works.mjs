@@ -14,7 +14,7 @@
  *   - project resolved by slug from `src/portfolio/notion/generated/
  *     snapshot.json` (the committed public snapshot),
  *   - `isCover` raster media only, in `displayOrder` — the recorded
- *     licence condition in `quality/asset-license-inventory.json`
+ *     licence condition in `quality/licensing/license-inventory.json`
  *     (`github-profile-works`) is cover-only, so non-cover rasters are
  *     never candidates here,
  *   - each candidate is fetched through the production `/media/<key>`
@@ -44,7 +44,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const MANIFEST_PATH = join(REPO_ROOT, 'src/http/github-profile/works/manifest/catalog.json');
 const SNAPSHOT_PATH = join(REPO_ROOT, 'src/portfolio/notion/snapshot.json');
 const OUT_DIR = join(REPO_ROOT, 'public/github-profile/works');

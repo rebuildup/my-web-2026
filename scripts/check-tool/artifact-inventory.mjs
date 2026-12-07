@@ -30,7 +30,7 @@
  *
  * This gate closes both, plus the third fact the Issue names: the
  * artefact's outbound references. It records, per Tool, in
- * `quality/tool-artifact-inventory.json` (the reviewed record) the
+ * `quality/artifact-inventory.json` (the reviewed record) the
  * commit plus the sha256 of the license file and of the lockfile, and
  * compares what is on disk against that record. The rules themselves
  * live in `src/tools/artifact-inventory.ts`, so this script, the build
@@ -69,13 +69,13 @@ import {
 	buildReviewedRecord,
 	evaluateToolArtifactInventory,
 	summarizeToolInventory,
-} from '../src/tools/artifact-inventory.ts';
+} from '../../src/tools/artifact-inventory.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const repoRoot = resolve(here, '..');
+const repoRoot = resolve(here, '../../');
 
 /** The reviewed record: the only place a human records what they saw. */
-export const RECORD_RELATIVE_PATH = 'quality/tool-artifact-inventory.json';
+export const RECORD_RELATIVE_PATH = 'quality/artifact-inventory.json';
 
 /**
  * Where `scripts/build/tools.mjs` mirrors a collected artefact. The scan reads
@@ -578,7 +578,7 @@ export function main(argv) {
 				'',
 				'  --update              regenerate the reviewed record, then re-evaluate',
 				'  --root=<dir>          inspect another repository (fixture / sandbox reproduction)',
-				'  --record=<file>       reviewed record path (default quality/tool-artifact-inventory.json)',
+				'  --record=<file>       reviewed record path (default quality/artifact-inventory.json)',
 				'  --report=<format>     markdown | json | html',
 				'  --report-out=<file>   write the report to a file instead of stdout',
 				'  --require-observed    fail when a shipped Tool’s artefact was not observed',

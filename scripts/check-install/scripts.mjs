@@ -50,7 +50,7 @@ import {
 } from '../lib/files/scripts.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const defaultRoot = resolve(here, '..');
+const defaultRoot = resolve(here, '../../');
 
 const POLICY_RELATIVE_PATH = 'quality/security/install-scripts.json';
 const ALLOWLIST_RELATIVE_PATH = 'pnpm-workspace.yaml';
@@ -231,7 +231,7 @@ function main() {
 }
 
 // ESM main-module guard: importing this file for testing must not run
-// the audit (same pattern as scripts/check/release/release-assets.mjs).
+// the audit (same pattern as scripts/check/release/assets.mjs).
 if (import.meta.url === `file://${process.argv[1]}`) {
 	process.exit(main());
 }

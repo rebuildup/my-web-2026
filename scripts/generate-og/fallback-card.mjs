@@ -41,7 +41,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /**
  * The card's identity comes from the contract, not from a second copy
@@ -51,7 +51,7 @@ const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
  * rendering decisions — file name and palette — are local.
  */
 const CONTRACT = JSON.parse(
-	readFileSync(join(REPO_ROOT, 'src', 'editorial', 'social-card', 'contract.json'), 'utf8'),
+	readFileSync(join(REPO_ROOT, 'src', 'editorial', 'share', 'contract.json'), 'utf8'),
 );
 
 export const FALLBACK_CARD = {

@@ -43,12 +43,12 @@ import {
  */
 
 const CLI = fileURLToPath(new URL('./rotation-status.mjs', import.meta.url));
-const REPO_ROOT = fileURLToPath(new URL('..', import.meta.url));
+const REPO_ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const FIXTURE_DIR = fileURLToPath(
-	new URL('../quality/fixtures/secret-rotation-status/', import.meta.url),
+	new URL('../../quality/fixtures/secret-rotation-status', import.meta.url),
 );
 const LEDGER_PATH = fileURLToPath(
-	new URL('../quality/secret-rotation-ledger.json', import.meta.url),
+	new URL('../../quality/ledgers/rotation-ledger.json', import.meta.url),
 );
 
 /** A child env with no Infisical / Cloudflare credential at all. */
@@ -66,7 +66,7 @@ function runCli(args, env = CREDENTIAL_FREE_ENV) {
 }
 
 function fixture(name) {
-	return JSON.parse(readFileSync(`${FIXTURE_DIR}${name}`, 'utf8'));
+	return JSON.parse(readFileSync(`${FIXTURE_DIR}/${name}`, 'utf8'));
 }
 
 /** The ledger a case declares, parsed through the same seam the CLI uses. */
@@ -479,7 +479,7 @@ describe('CLI', () => {
 	it('says so when --case ignores an explicit --ledger', () => {
 		const result = runCli([
 			'--case=quality/fixtures/secret-rotation-status/in-sync.json',
-			'--ledger=quality/secret-rotation-ledger.json',
+			'--ledger=quality/ledgers/rotation-ledger.json',
 		]);
 		assert.equal(result.status, 0);
 		assert.match(result.stdout, /note=--ledger=.* was ignored/);

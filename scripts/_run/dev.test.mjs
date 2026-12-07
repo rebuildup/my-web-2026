@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { dirname, resolve } from 'node:path';
 /**
- * `scripts/_run/dev.mjs` pure-helper tests (Phase 3 #69 sub-step DEP0190 fix).
+ * `_run-dev.mjs` pure-helper tests (Phase 3 #69 sub-step DEP0190 fix).
  *
  * The full script calls `process.platform` and spawns `cmd.exe` /
  * `pnpm` based on it; that path is exercised only in operator-side
@@ -37,13 +37,13 @@ import { dirname, resolve } from 'node:path';
  *     the POSIX plan keeps the raw token — asserted as exact argv
  *     shapes on both branches. This quoting is unit-verified only: it
  *     has NOT been exercised on a real Windows host (honest limitation;
- *     see the `scripts/_run/dev.mjs` docblock).
+ *     see the `_run-dev.mjs` docblock).
  */
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const SCRIPT = resolve(HERE, 'scripts/_run/dev.mjs');
+const SCRIPT = resolve(HERE, './dev.mjs');
 
 // Same regex-extraction pattern as
 // `scripts/bootstrap-home/api-key.test.mjs:32-54` and
@@ -97,7 +97,7 @@ function fsStubs({ exists = true, content = null, throwsOnRead = false }) {
 	};
 }
 
-describe('scripts/_run/dev.mjs', () => {
+describe('_run-dev.mjs', () => {
 	describe('isSafeEnvSlug', () => {
 		it('accepts canonical Infisical env slugs', async () => {
 			const { isSafeEnvSlug } = await loadPureHelpers();
@@ -227,7 +227,7 @@ describe('scripts/_run/dev.mjs', () => {
 			assert.equal(candidate, 'dev');
 		});
 
-		it("returns 'dev' when defaultEnv is absent", async () => {
+		it("returns 'dev' when defaultEnvironment is absent", async () => {
 			const { readDefaultEnvCandidate } = await loadPureHelpers();
 			const candidate = readDefaultEnvCandidate({
 				configPath: '/.infisical.json',
@@ -250,7 +250,7 @@ describe('scripts/_run/dev.mjs', () => {
 					configPath: '/.infisical.json',
 					...fsStubs({
 						exists: true,
-						content: JSON.stringify({ defaultEnv: candidateValue }),
+						content: JSON.stringify({ defaultEnvironment: candidateValue }),
 					}),
 				});
 				assert.equal(candidate, candidateValue);
@@ -357,7 +357,7 @@ describe('scripts/_run/dev.mjs', () => {
 		it('error message does not echo the unsafe value into argv-routed text', async () => {
 			const { buildSpawnPlan } = await loadPureHelpers();
 			// The error string is intentionally placed in argv/log boundaries
-			// by `scripts/_run/dev.mjs`, so it must not carry the offending value
+			// by `_run-dev.mjs`, so it must not carry the offending value
 			// (which on Windows might contain cmd.exe metacharacters that
 			// the shell could re-interpret).
 			let caught;
@@ -537,7 +537,7 @@ describe('scripts/_run/dev.mjs', () => {
 	// branch (argv array, `shell: false`) keeps them verbatim.
 	//
 	// Unit-verified only — NOT exercised on a real Windows host (see
-	// the `scripts/_run/dev.mjs` docblock).
+	// the `_run-dev.mjs` docblock).
 	describe('quoteCmdArg / Windows quoting of forwarded tokens', () => {
 		const FIXED = [
 			'/d',

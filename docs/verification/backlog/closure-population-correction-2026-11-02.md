@@ -1,7 +1,7 @@
 # 2026-10-31 母集団の訂正（132 → 133） — Issue #741 第 2 段階
 
 - 対象: `quality/issue-closure-ledger.json`（`audit.windows[0].population` / `method` / `entries`）、
-  [`docs/runbook/review/issue-lifecycle.md`](../../runbook/issue-lifecycle.md)（§4.1 の窓表 / §5 step 3）、
+  [`docs/runbook/review/issue-lifecycle.md`](../../runbook/review/issue-lifecycle.md)（§4.1 の窓表 / §5 step 3）、
   [`closure-audit-2026-10-31.md`](closure-audit-2026-10-31.md)（§1 の母集団記述）
 - 根拠: 第 1 段階の原典照合（Issue #741 コメント 6568788551、2026-11-02）
 - 状態: **台帳の記録追加・訂正のみ**。Issue の close / reopen / コメントはしていない
@@ -118,4 +118,4 @@ owner 判断待ち 11 件（#61 / #202 / #317 / #318 / #320 / #321 / #322 / #330
 - Issue #741（親）: https://github.com/rebuildup/my-web-2026/issues/741
 - 第 1 段階の原典照合コメント: https://github.com/rebuildup/my-web-2026/issues/741#issuecomment-6568788551
 - 窓の再定義（Issue #815）: [`closure-window-2026-11-02.md`](closure-window-2026-11-02.md)
-- runbook: [`docs/runbook/review/issue-lifecycle.md`](../../runbook/issue-lifecycle.md)
+- runbook: [`docs/runbook/review/issue-lifecycle.md`](../../runbook/review/issue-lifecycle.md)

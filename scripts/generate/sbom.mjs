@@ -23,7 +23,7 @@
  * This script reads a **fixed allowlist of tracked repo files**
  * (see `SBOM_SOURCE_FILES`) plus, for license enrichment, the
  * installed package manifests under `node_modules/.pnpm/`. It never
- * reads a process env variable holding a credential, never
+ * reads a process environment variable holding a credential, never
  * reads `.dev.vars`, never shells out to Infisical / Wrangler, and
  * never touches a live Cloudflare resource. Every value in the
  * emitted document therefore traces back to a file that is already
@@ -52,7 +52,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const repoRoot = resolve(here, '..');
+const repoRoot = resolve(here, '../../');
 
 /** CycloneDX profile this generator emits. */
 export const SPEC_VERSION = '1.6';
@@ -773,7 +773,7 @@ export function buildSbom({
 					'no SPDX list is vendored, so the raw string is carried instead of a guessed id',
 				'my-web-2026:secret-policy':
 					'values derive only from the tracked files listed in my-web-2026:source-digests; ' +
-					'no env credential, .dev.vars file, Infisical export or Worker secret value is read (AGENTS.md section 4)',
+					'no environment credential, .dev.vars file, Infisical export or Worker secret value is read (AGENTS.md section 4)',
 				'my-web-2026:component-count': components.length,
 				'my-web-2026:npm-component-count': npmComponents.length,
 				'my-web-2026:tool-component-count': toolComponents.length,
@@ -898,7 +898,7 @@ Default output path: ${sbomDirFor('<package.json#version>')}/${SBOM_FILE_NAME}
 }
 
 // ESM main-module guard: importing this file for testing must not run
-// the CLI (same pattern as scripts/check/release/release-assets.mjs).
+// the CLI (same pattern as scripts/check/release/assets.mjs).
 if (import.meta.url === `file://${process.argv[1]}`) {
 	try {
 		main();

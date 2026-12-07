@@ -77,7 +77,7 @@ export interface PortfolioMediaEnv {
  * rendered as `placeholder` even though the object was served: the URL
  * was never composed because `MEDIA_PUBLIC_BASE_URL` is declared
  * production-only (`wrangler.production.jsonc`,
- * `quality/cloudflare-config-drift.json`).
+ * `quality/config-drift.json`).
  *
  * Relative on purpose: it is origin- and port-independent, it cannot
  * point a development surface at a production delivery path, and it

@@ -62,7 +62,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** D1 entry points whose argument is a SQL statement. */
 const SQL_CALLS = ['prepare', 'exec', 'batch'];
@@ -108,7 +108,7 @@ export const SQL_STRUCTURE_ALLOWLIST = [
 	},
 	{
 		file: 'src/cloudflare/d1/archive.ts',
-		identifier: 'quoteIdentifier(name)',
+		identifier: 'quoteId(name)',
 		reason:
 			'the table name read from `sqlite_master` for an export (Issue #461). The same loop ' +
 			'refuses a name outside the bare-identifier grammar with `unsupported_identifier`, ' +
@@ -116,7 +116,7 @@ export const SQL_STRUCTURE_ALLOWLIST = [
 	},
 	{
 		file: 'src/cloudflare/d1/archive.ts',
-		identifier: 'quoteIdentifier(table.name)',
+		identifier: 'quoteId(table.name)',
 		reason:
 			'the table name of a backup being restored (Issue #461). `parseD1Backup` validates ' +
 			'every table name with `isBareIdentifier` before a statement is built, so a ' +
@@ -126,7 +126,7 @@ export const SQL_STRUCTURE_ALLOWLIST = [
 		file: 'src/cloudflare/d1/archive.ts',
 		identifier: 'columns',
 		reason:
-			'a comma-separated list of `quoteIdentifier`-wrapped column names (Issue #461). The ' +
+			'a comma-separated list of `quoteId`-wrapped column names (Issue #461). The ' +
 			'parser validates each column with `isBareIdentifier`, and the export refuses a ' +
 			'column it cannot represent, so no row value reaches the column list.',
 	},

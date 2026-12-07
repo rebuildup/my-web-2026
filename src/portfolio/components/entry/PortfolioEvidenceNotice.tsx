@@ -23,7 +23,7 @@ import { eyebrowMonoXsReset } from '../../../editorial/primitives/type/shared-st
  *   2. nothing that is not `reviewed` is ever labelled as reviewed.
  *
  * The rights gate checks both mechanically: it reads the marker below
- * out of this file (`quality/asset-license-publication-decision.json` →
+ * out of this file (`quality/licensing/license-publication.json` →
  * `publications[].disclosure`), so deleting the marker — or the notice —
  * turns `pnpm run assets:license:check` red. That is the fail-visible
  * half of the decision: the state cannot be hidden silently.
@@ -78,7 +78,7 @@ export function PortfolioEvidenceNotice({ evidenceStatus }: PortfolioEvidenceNot
 			role="note"
 			className={noticeClassName}
 			// The marker the rights gate reads out of this file. Changing
-			// it means changing `quality/asset-license-publication-decision.json`
+			// it means changing `quality/licensing/license-publication.json`
 			// in the same commit — which is the point: the disclosure and
 			// its check cannot drift apart silently.
 			data-evidence-status="unreviewed"

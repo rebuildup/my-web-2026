@@ -60,7 +60,7 @@ import {
 	renderReport,
 } from '../check-release/gate-coverage.mjs';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const HTML_REPORT = join(ROOT, '.tmp/release-gate-report.html');
 const WEBP_TARGET = join(ROOT, 'docs/verification/security/release-gate-missing-check.webp');
 const WEBP_WIDTH = 1600;

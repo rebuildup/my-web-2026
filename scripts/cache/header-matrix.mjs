@@ -73,7 +73,7 @@ import {
 	policyById,
 } from '../lib/runtime/policy.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** Directories a production build can leave hashed assets in. */
 const ASSET_DIRS = [
@@ -84,7 +84,7 @@ const ASSET_DIRS = [
 /**
  * Personal pages to probe. `/contact` is the loader-free control that
  * always renders; the rest are the representative public routes. A page
- * that cannot render in this env (an empty local D1, for
+ * that cannot render in this environment (an empty local D1, for
  * example) is reported as skipped with the reason — never silently
  * dropped, which is what Issue #384 exists to prevent for the score
  * reports and what applies here for the same reason.
@@ -98,7 +98,7 @@ const API_PATHS = ['/api/v1/health'];
  *
  * Every class EXCEPT `reaction-image`, which structurally needs a stored
  * R2 object that no local probe can produce. The reason this list
- * exists: an env where the Worker answers 5xx for every dynamic
+ * exists: an environment where the Worker answers 5xx for every dynamic
  * path while Static Assets still serve `/favicon.svg` leaves at least
  * one row MEASURED, so an "at least one row" guard would pass — while
  * the whole Worker-side contract went unverified. A run that skipped
@@ -299,7 +299,7 @@ export async function probe(baseUrl, target, timeoutMs = PROBE_TIMEOUT_MS) {
 		row.revalidation = 'no validator sent';
 	}
 
-	// A 5xx means the ENV could not produce this class — an empty
+	// A 5xx means the ENVIRONMENT could not produce this class — an empty
 	// local D1, a binding the preview server does not have. The headers on
 	// that response describe an error page, not the class, so it is
 	// reported as skipped (with the reason) instead of being scored as a
@@ -308,7 +308,7 @@ export async function probe(baseUrl, target, timeoutMs = PROBE_TIMEOUT_MS) {
 	// 3xx that must carry `no-store`.
 	if (response.status >= 500) {
 		row.skipped = true;
-		row.note = `server error ${response.status} — this env could not render the class`;
+		row.note = `server error ${response.status} — this environment could not render the class`;
 		return row;
 	}
 
@@ -346,7 +346,7 @@ export function assessBrowserObservation(row, observation) {
 	// page carries the same `no-cache` / `private, no-store` the class
 	// declares, which would let `{status: 500, cacheControl: 'no-cache'}`
 	// pass and `--verify` exit 0 on a browser that never rendered the
-	// class. The Node observer already treats 5xx as "this env
+	// class. The Node observer already treats 5xx as "this environment
 	// could not render it" (`probe`); the same response arriving here for
 	// a row the Node observer scored is a disagreement, not an absence.
 	const browserStatus = Number(observation.status ?? 0);
@@ -428,7 +428,7 @@ async function probeWithBrowser(baseUrl, rows) {
 		browser = await chromium.launch();
 	} catch (error) {
 		// Importing `@playwright/test` succeeds even when the Chromium
-		// binary was never installed (the repo installs it in a
+		// binary was never installed (the repository installs it in a
 		// separate `e2e:install` step). Without this catch the documented
 		// command dies before writing any report at all.
 		return { available: false, reason: `chromium launch failed: ${error.message}` };
@@ -542,7 +542,7 @@ export function toMarkdown(rows, env) {
 			} | ${verdict} |`;
 		})
 		.join('\n');
-	const env = [
+	const conditions = [
 		`- source SHA: ${env.sourceSha} (working tree ${env.workingTree})`,
 		`- browser: ${env.browser}`,
 		`- network: ${env.network}`,
@@ -550,7 +550,7 @@ export function toMarkdown(rows, env) {
 		`- platform: ${env.platform}`,
 		`- measured at: ${env.measuredAt}`,
 	].join('\n');
-	return `${header}${body}\n\n### measurement conditions\n\n${env}\n`;
+	return `${header}${body}\n\n### measurement conditions\n\n${conditions}\n`;
 }
 
 /** Lower-cased, trimmed `Vary` tokens of a measured row. */
@@ -638,7 +638,7 @@ function passCriteria(rows) {
 			ok: userSpecificOnStorable.length === 0,
 		},
 		{
-			criterion: 'rows this env cannot produce are SKIPPED, never counted as passes',
+			criterion: 'rows this environment cannot produce are SKIPPED, never counted as passes',
 			result:
 				unexplainedSkips.length === 0
 					? skipped.length === 0
@@ -772,7 +772,7 @@ export function toHtml(rows, env) {
 <table><thead><tr><th>id</th><th>class</th><th>Cache-Control</th><th>validator</th><th>Vary</th><th>owner</th></tr></thead><tbody>${expected}</tbody></table>
 <h2>Measured against the local production-equivalent build</h2>
 <table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>
-<p class="verdict">A row is SKIPPED only when the env cannot produce it (no build, no fixture); it is never silently dropped and never counted as a pass.</p>
+<p class="verdict">A row is SKIPPED only when the environment cannot produce it (no build, no fixture); it is never silently dropped and never counted as a pass.</p>
 <p class="verdict"><code>Vary: Origin</code> in the Vary column is added by the local preview server's CORS middleware, not by the Worker. The matrix's Vary column states the production expectation; no row here carries a user-specific Vary.</p>
 <p class="verdict">A row also FAILS when Chromium received a different <code>Cache-Control</code> / validator than the HTTP observer did: the two observers reading different deployments is the finding this tool exists to surface, not a footnote.</p>
 <h2>Pass criteria</h2>
@@ -839,7 +839,7 @@ async function main() {
 
 	const outDir = resolve(REPO_ROOT, args.out);
 	mkdirSync(outDir, { recursive: true });
-	writeFileSync(join(outDir, 'matrix.json'), `${JSON.stringify({ rows, env }, null, 2)}\n`);
+	writeFileSync(join(outDir, 'matrix.json'), `${JSON.stringify({ rows, environment: env }, null, 2)}\n`);
 	writeFileSync(join(outDir, 'matrix.md'), toMarkdown(rows, env));
 	const reportPath = join(outDir, 'report.html');
 	writeFileSync(reportPath, toHtml(rows, env));
@@ -875,7 +875,7 @@ async function main() {
 		);
 		return 1;
 	}
-	// ... and an env where Static Assets still answer while every
+	// ... and an environment where Static Assets still answer while every
 	// Worker-owned class is a 5xx is the subtler version of the same
 	// failure: at least one row was measured, but none of the classes
 	// this tool exists to check were.
@@ -894,7 +894,7 @@ async function main() {
 
 // ESM main-module guard: importing this file for its pure helpers (the
 // unit test does exactly that) must not probe a server or write a
-// report. Same pattern as scripts/check/release/release-assets.mjs.
+// report. Same pattern as scripts/check-release-assets.mjs.
 if (import.meta.url === `file://${process.argv[1]}`) {
 	process.exitCode = await main();
 }

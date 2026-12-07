@@ -16,7 +16,7 @@ import { auth } from '../../cloudflare/identity/better-auth.ts';
  * Worker entrypoint via `SELF.fetch` so the request flows through
  * `src/server.ts` → `externalBoundary` → `authRouter` → `auth.handler`.
  *
- * Schema setup: `test/setup/better-auth-schema.ts` (registered via
+ * Schema setup: `test/setup/betterAuthSchema.ts` (registered via
  * `setupFiles` in `vitest.config.ts`) applies the canonical Better
  * Auth schema once per test file, before the auth module is imported.
  * Better Auth eagerly validates its schema at module load and caches

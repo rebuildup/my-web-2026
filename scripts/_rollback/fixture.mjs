@@ -74,7 +74,7 @@ export const FIXTURE_CANDIDATE_RELEASE = bumpMinor(FIXTURE_CURRENT_RELEASE);
 
 /** Read the current project version from `package.json`. */
 function readProjectVersion() {
-	const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+	const manifest = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
 	if (typeof manifest.version !== 'string') {
 		throw new Error('package.json does not declare a version');
 	}

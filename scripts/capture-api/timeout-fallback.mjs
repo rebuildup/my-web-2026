@@ -7,7 +7,7 @@
  * What this captures
  * ------------------
  * `ApiTimeoutFallbackGallery` from
- * `src/external-api/ExternalReadCard.stories.tsx`: the six states a
+ * `src/external-api/ReadCard.stories.tsx`: the six states a
  * third-party read can put a visitor in (fresh / stale / timeout
  * fallback / blocked / first failure / loading), plus the policy and
  * audit lines the contract declares. It is the same component and the
@@ -78,10 +78,10 @@ import { createServer } from 'node:http';
 import { basename, dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** The shipped module the capture renders. Importing it (not a copy) is the point. */
-export const STORY_MODULE = 'src/external-api/ExternalReadCard.stories.tsx';
+export const STORY_MODULE = 'src/external-api/ReadCard.stories.tsx';
 
 /** The exported gallery component inside that module. */
 export const GALLERY_EXPORT = 'ApiTimeoutFallbackGallery';

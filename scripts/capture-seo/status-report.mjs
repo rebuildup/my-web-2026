@@ -66,7 +66,7 @@ import {
 } from '../_seo/status-contract.mjs';
 import { reportHtml } from '../_seo/status-report.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const TMP = join(REPO_ROOT, '.tmp/seo-status');
 const JSON_REPORT = join(TMP, 'suite-results.json');
 const HTML_REPORT = join(TMP, 'seo-status-report.html');

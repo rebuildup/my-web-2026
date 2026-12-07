@@ -49,7 +49,7 @@ import {
 	separationViolations,
 } from '../lib/runtime/policy.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const HEADERS_FILE = resolve(REPO_ROOT, 'public', '_headers');
 
 const rules = parseHeadersFile(readFileSync(HEADERS_FILE, 'utf8'));

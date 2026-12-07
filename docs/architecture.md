@@ -141,7 +141,7 @@ request path の読み方も同じ方針で 1 箇所に集約する（Issue #700
 **このプラットフォームが出荷する / 参照するバイトの権利レビュー**を所有する。
 
 - `contract.ts` — 権利レビューの純粋な契約。由来（このリポジトリで書いた / 生成した / 第三者を参照 / 第三者を同梱 / 由来未記録）、ライセンス識別子、検証方法、公開状態の語彙と、判定を**導出**する関数。記録は「公開中である」とは書けるが「レビュー済みである」とは書けず、画面が出すのは導出値だけ。`covers` / `excludes` は 1 ディレクトリに複数のライセンスがあるとき記録どうしがファイルを取り違えないようにする仕組み（除外は fail-closed）
-- `inventory.ts` — レビュー済み記録（`quality/asset-license-inventory.json`）の fail-closed reader。未知キーは拒否し、壊れた記録を部分採用しない
+- `inventory.ts` — レビュー済み記録（`quality/licensing/license-inventory.json`）の fail-closed reader。未知キーは拒否し、壊れた記録を部分採用しない
 - `inventory-table.ts` — 記録一覧を `DataTable` 用の投影にする style-free モジュール
 - `AssetLicenseReview.tsx` — 1 資産の権利 / 出典 / ライセンス / 再配布条件 / 根拠を表示する面。提供側 URL はホスト名だけ、ブラウザで観測できない根拠は「未確認」と書く
 
@@ -473,8 +473,8 @@ manifest 駆動の生成 precedent がある。ただし shared namespace につ
 | `copy/resources.json` | visitor-facing copy の capability ごとの公開 locale 宣言 | `pnpm run copy:i18n:check` |
 | `quality/text/editorial-surfaces.json` | 公開日本語 copy を持つファイル（opt-in 宣言。ディレクトリ粒度の `publicCopyGlobs` と、ファイル粒度の `publicCopyFiles`） | `pnpm run copy:approval:check`（CI の `validate` ジョブ） |
 | `quality/text/editorial-approvals.json` | 公開日本語 copy の変更に対する owner の承認記録 | `pnpm run copy:approval:check`（CI の `validate` ジョブ） |
-| `quality/stale-content-review.json` | 「今」を指す公開 copy に対する owner の review date 記録 | `pnpm run copy:stale:check`（`validate:fast` の一部） |
-| `quality/text/japanese-review-surfaces.json` | 日本語レビュー対象の scope 宣言（記事 Markdown + #506 surface への参照） | `pnpm run copy:diff:report`（CI の `validate` ジョブ、report のみ） |
+| `quality/stale-review.json` | 「今」を指す公開 copy に対する owner の review date 記録 | `pnpm run copy:stale:check`（`validate:fast` の一部） |
+| `quality/text/japanese-surfaces.json` | 日本語レビュー対象の scope 宣言（記事 Markdown + #506 surface への参照） | `pnpm run copy:diff:report`（CI の `validate` ジョブ、report のみ） |
 
 `copy/` は src obligation ではない。copy の実体は各 obligation のコンポーネントが
 持ち、`copy/resources.json` は「どの文言を翻訳対象として登録し、どの locale に
@@ -544,7 +544,7 @@ glob が repository 外を解決する場合は「主語集合が読めない」
   export の到達性で絞り込んではならない（Issue #509 の review で判明した穴）。
   したがって server 専用 binding は **handler body の中で**
   `await import(…)` で解決する（`src/home/reactions/load.ts` /
-  `src/admin/emoji-catalog/load.ts` がその形）。factory は import 句の
+  `src/admin/emoji/load.ts` がその形）。factory は import 句の
   ローカル名（`import { createServerFn as serverFn }` なら `serverFn`）でも検出
   する。dynamic `import()` は binding を持たないため要求では絞れないので、
   handler range の内側にあれば walk せず、外側にあれば walk する

@@ -35,7 +35,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 export const RENDER_CONTRACT_PATH = 'src/http/github-profile/render/contract.json';
 export const RENDER_CONTRACT_VERSION = 1;
@@ -51,7 +51,7 @@ export const RENDER_CONTRACT_ENTRIES = Object.freeze([
 	'src/http/github-profile/surfaces/presence.ts',
 	'src/http/github-profile/snapshot/reads.ts',
 	'src/http/github-profile/works/stack.ts',
-	'src/http/github-profile/works/manifest/catalog/stats-source.ts',
+	'src/http/github-profile/works/stats-source.ts',
 ]);
 
 /**
@@ -94,9 +94,9 @@ export const RENDER_CONTRACT_INPUTS = Object.freeze([
 	'src/http/github-profile/surfaces/presence.ts',
 	'src/http/github-profile/render/contract.ts',
 	'src/http/github-profile/snapshot/reads.ts',
-	'src/http/github-profile/works/manifest/catalog/stack-icons.ts',
+	'src/http/github-profile/works/stack-icons.ts',
 	'src/http/github-profile/works/stack.ts',
-	'src/http/github-profile/works/manifest/catalog/stats-source.ts',
+	'src/http/github-profile/works/stats-source.ts',
 	'src/http/presence/schema.ts',
 	'src/http/stats/schema.ts',
 	'src/vendor/github-readme-stats-fast/calculateRank.ts',

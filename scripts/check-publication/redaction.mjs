@@ -76,7 +76,7 @@ import {
 	reviewCorpus,
 } from '../reports/content/personal-data.mjs';
 
-const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** The migrated corpus under review. Owner decisions live beside the records. */
 export const CORPUS_RELATIVE_PATH = 'docs/migration/personal-data-review/corpus.json';
@@ -126,7 +126,7 @@ export const PUBLISHED_CONTENT_ROOTS = [
  * writes it). Its publication decision lives in that data source — the
  * per-record `status` / `visibility` the owner sets there, and the
  * migration's owner publication ledger
- * (`docs/migration/portfolio-2025-to-2026-publication.json`) — and its
+ * (`docs/migration/portfolio-2025/publication.json`) — and its
  * prose is not authored in this repository, exactly as the copy
  * editorial gate records for the same file
  * (`quality/text/editorial-surfaces.json`). The values it carries are

@@ -40,7 +40,7 @@ import type { BilingualText, PublicDataLifecycleEntry } from '../../privacy/data
  * The document language is `ja` (`<html lang="ja">`,
  * `src/routes/__root.tsx`), so Japanese passages carry no `lang` and
  * every English passage is wrapped in `lang="en"` — the contract
- * `src/i18n/language-of-parts.ts` owns, applied the same way the
+ * `src/i18n/locale/parts.ts` owns, applied the same way the
  * previous footer note applied it.
  */
 export interface PrivacyNoticeProps {

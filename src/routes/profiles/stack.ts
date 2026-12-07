@@ -461,7 +461,7 @@ export const STACK_SECTIONS: readonly StackSection[] = [
 				reason:
 					'実際に配信される document を browser で測るため。route 品質の e2e / seo / a11y coverage はこの runner の spec が根拠です。',
 				version: { kind: 'npm', name: '@playwright/test' },
-				evidence: [evidenceDir('browser/', 'e2e'), evidence('package.json', 'package.json')],
+				evidence: [evidenceDir('browser/', 'browser'), evidence('package.json', 'package.json')],
 			},
 			{
 				id: 'pnpm',
@@ -555,14 +555,14 @@ export const STACK_SECTIONS: readonly StackSection[] = [
 				id: 'gate-fast',
 				name: 'validate:fast',
 				responsibility:
-					'ローカルとすべての CI run で実行される高速 gate。`pnpm run validate:fast` が `scripts/run/quality-gates.mjs` 経由で `profile.yaml` の `gates.fast.components` を宣言された順に 1 コマンドずつ実行し、最初の失敗でその exit code のまま停止します。offline・read-only が契約です。',
+					'ローカルとすべての CI run で実行される高速 gate。`pnpm run validate:fast` が `quality-gates.mjs` 経由で `profile.yaml` の `gates.fast.components` を宣言された順に 1 コマンドずつ実行し、最初の失敗でその exit code のまま停止します。offline・read-only が契約です。',
 				reason:
 					'gate の構成は `profile.yaml` が唯一の宣言元で、workflow YAML に hidden step を置かない方針のため。安い検証をすべての変更で先に済ませます。',
 				version: { kind: 'none' },
 				evidence: [
 					evidence('profile.yaml', 'quality', 'profile.yaml'),
 					evidence('package.json', 'package.json'),
-					evidence('scripts/run/quality-gates.mjs', 'scripts/run/quality-gates.mjs'),
+					evidence('quality-gates.mjs', 'scripts', 'run', 'quality-gates.mjs'),
 				],
 			},
 			{
@@ -644,7 +644,7 @@ export const STACK_SECTIONS: readonly StackSection[] = [
 						'adr',
 						'ADR-0015-infisical-env-management.md',
 					),
-					evidence('scripts/deploy/with-secrets.mjs', 'scripts/deploy/with-secrets.mjs'),
+					evidence('with-secrets.mjs', 'scripts', 'deploy', 'with-secrets.mjs'),
 				],
 			},
 		],
@@ -712,7 +712,7 @@ export const STACK_SECTIONS: readonly StackSection[] = [
 				responsibility:
 					'`Shipped` story は `currentProjectsFor(TODAY)` を呼び、route と同じ committed source（`roster.ts` の手書き値と `git-facts.json` の git snapshot）を合成して描画します。独立 preview はこの story です。',
 				reason:
-					'preview が独自 fixture を持たないため、Storybook で見えるものは route が読むのと同じ合成経路の結果です。検証画像は `scripts/capture-home/now-projects.mjs` が story の `render()` 出力から生成します。',
+					'preview が独自 fixture を持たないため、Storybook で見えるものは route が読むのと同じ合成経路の結果です。検証画像は `current-projects.mjs` が story の `render()` 出力から生成します。',
 				version: { kind: 'none' },
 				caseStudy: {
 					href: '/portfolio/my-web-2026',

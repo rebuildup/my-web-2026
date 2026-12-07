@@ -1,4 +1,4 @@
-/// <reference path="../../node_modules/@cloudflare/vitest-plugin/types/cloudflare-test.d.ts" />
+/// <reference path="../../../node_modules/@cloudflare/vitest-plugin/types/cloudflare-test.d.ts" />
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import type { DataLifecycleEntry } from '../../privacy/data-lifecycle.ts';
@@ -132,7 +132,7 @@ describe('PrivacyNotice', () => {
 	});
 
 	it('tags every English passage and no Japanese one', () => {
-		// SC 3.1.2 (`src/i18n/language-of-parts.ts`): `lang` is written
+		// SC 3.1.2 (`src/i18n/locale/parts.ts`): `lang` is written
 		// on a passage whose language differs from the document
 		// language (`ja`) and on nothing else. The English halves of
 		// the sentences are tagged; no Japanese passage is.

@@ -5,10 +5,10 @@
 > 告知 / 非公開の記録）を残すまでの一連の手順。Issue #478 の成果物であり、
 > `quality/security/disclosure.json`（ledger）がこの文書の機械可読な半分。
 >
-> Cross-linked from [`docs/security.md`](../security.md),
-> [`AGENTS.md §5`](../../AGENTS.md),
-> [`quality/profile.yaml`](../../quality/profile.yaml),
-> [`skills/security-maintenance/SKILL.md`](../../skills/security-maintenance/SKILL.md).
+> Cross-linked from [`docs/security.md`](../../security.md),
+> [`AGENTS.md §5`](../../../AGENTS.md),
+> [`quality/profile.yaml`](../../../quality/profile.yaml),
+> [`skills/security-maintenance/SKILL.md`](../../../skills/security-maintenance/SKILL.md).
 
 **この runbook はインシデント記録ではない。** ここに現れる報告は
 `quality/fixtures/security-disclosure/` の合成 fixture であり、判定は
@@ -29,7 +29,7 @@ code** だけである。下列はいずれも出力しない。
 | secret の値 | secret の**名前**と `MATCH` / `DIFFER` / `MISSING` |
 
 前段落の根拠は AGENTS.md §4（実環境に対する値列挙の禁止）と
-[`docs/runbook/secrets/infisical.md`](infisical-secrets.md)（status-only の
+[`docs/runbook/secrets/infisical.md`](../secrets/infisical.md)（status-only の
 precedent）。**fixture も screenshot も例外ではない。** credential-shaped な
 literal を repository に書けば `pnpm run secret:scan` が fail するのがまさに
 その設計であり、hostile fixture は値ではなくレシピ（`hostile.shape`）だけを
@@ -53,7 +53,7 @@ literal を repository に書けば `pnpm run secret:scan` が fail するのが
 ## 2. 受付 / intake
 
 - 報告は 1 件の record に落とす。**record は報告の写しではなく link。**
-- 销售渠道は現状 2 つ（[`docs/security.md`](../security.md)）:
+- 销售渠道は現状 2 つ（[`docs/security.md`](../../security.md)）:
   非緊急は GitHub Issue、緊急（live exploitation / credential 漏えい）は
   `CODEOWNERS` / repository Settings → Code security に記録された operator
   渠道。
@@ -73,7 +73,7 @@ literal を repository に書けば `pnpm run secret:scan` が fail するのが
 ## 3. 優先度判定 / triage
 
 判定材料は **severity ではなく、project への到達可能性**（
-[`skills/security-maintenance/SKILL.md` §3](../../skills/security-maintenance/SKILL.md)）。
+[`skills/security-maintenance/SKILL.md` §3](../../../skills/security-maintenance/SKILL.md)）。
 ledger の `priority_rules` は先頭一致の順序付きルールで、次の上から評価する。
 
 | # | Priority | 条件 | 意味 |
@@ -90,21 +90,21 @@ CVSS が高いだけで `P0` にしない。逆に CVSS が中程度でも未認
 
 ## 4. 再現の固定 / reproduce
 
-- 再現は **fixture か local workerd pool**（[`docs/development.md`](../development.md)）。
+- 再現は **fixture か local workerd pool**（[`docs/development.md`](../../development.md)）。
   production は最初に叩かない。
 - 事実を boolean と class に畳む。保持しないもの: payload、request/response
   body、本番 URL、credential、token、cookie。
 - fixture は削除ではなく `quality/fixtures/security-disclosure/` に残す。
   hostile な値はレシピとして保存する（§1）。
 - 依存側の advisory へ着地した場合は
-  [`docs/runbook/ci/dependency-advisories.md`](dependency-advisories.md) へ
+  [`docs/runbook/ci/dependency-advisories.md`](../ci/dependency-advisories.md) へ
   引き継ぐ。`pnpm run dep-audit:check` は registry endpoint が必要なため
   offline な `validate:fast` には入っていない（CI ステップ）。
 
 ## 5. 修正と回帰 / fix
 
 - ticket branch は Issue 番号のみ（`123`）、base は `release-x-y-z`
-  （[AGENTS.md §6](../../AGENTS.md)）。
+  （[AGENTS.md §6](../../../AGENTS.md)）。
 - 脆弱パスが閉じていることを **suite に載った回帰テスト** で示す。
   テストファイルは `package.json#scripts.test` から到達可能でなければ
   ならない（`pnpm run test:wiring:check`、Issue #247）。配線されていない
@@ -116,7 +116,7 @@ CVSS が高いだけで `P0` にしない。逆に CVSS が中程度でも未認
 
 - `pnpm run validate:release` と CI の `validate` job が **fix commit 上で**
   green であること。gate は
-  [`docs/release.md`](../release.md) の sprint cycle が正本。
+  [`docs/release.md`](../../release.md) の sprint cycle が正本。
 - 「green だが inspect の一つかけていない」を検出するのが
   `pnpm run release:gate:check`（`quality/release/gate.json`）。`not run` と
   `not applicable` は pass ではない。
@@ -124,10 +124,10 @@ CVSS が高いだけで `P0` にしない。逆に CVSS が中程度でも未認
   `secret:scan`（source / bundle）、`csrf:contract:check`、
   `security:headers:check`、`asvs:check`、`sbom:check`、
   `install:scripts:check`、`dep-audit:check`。全て
-  [`quality/profile.yaml`](../../quality/profile.yaml) に記録がある。
+  [`quality/profile.yaml`](../../../quality/profile.yaml) に記録がある。
 - production への deploy は Cloudflare Workers Builds が所有する
   （GitHub Actions は検証と手動 smoke のみ、
-  [`docs/runbook/ci/cloudflare-workers-builds.md`](cloudflare-workers-builds.md)）。
+  [`docs/runbook/ci/cloudflare-workers-builds.md`](../ci/cloudflare-workers-builds.md)）。
   本 flow は deploy 手段を持たない。
 
 ## 7. 公開判断 / disclose
@@ -150,7 +150,7 @@ CVSS が高いだけで `P0` にしない。逆に CVSS が中程度でも未認
 
 - **credential が関わっていた場合**: revoke と rotation が完了しているかを
   boolean で記録（`credential_containment`）。結果は status-only。実際の
-  rotation は [`docs/runbook/secrets/infisical.md`](infisical-secrets.md) と
+  rotation は [`docs/runbook/secrets/infisical.md`](../secrets/infisical.md) と
   専用 script が行う。
 - **再発防止**:「同じ報告を次回は人手判定しない」ように、どの gate / 契約が
   増えるかを 1 行で残す。gate が増えれば `quality/release/gate.json` と
@@ -181,7 +181,7 @@ command がすべて解決し、5 本の probe が期待どおりの verdict を
 ### スクリーンショット
 
 コミット済み検証物
-[`docs/verification/security/disclosure-runbook.webp`](../verification/security/disclosure-runbook.webp)
+[`docs/verification/security/disclosure-runbook.webp`](../../verification/security/disclosure-runbook.webp)
 は上記と同じ evaluator と fixture から生成した report の撮影である
 （`pnpm run verify:security-disclosure-screenshot`）。Issue が `.png` と
 書いているが、同ディレクトリの他 artefact と同じく WebP で納める（Playwright
@@ -241,24 +241,24 @@ gate 側）。
 
 ## 12. 参照
 
-- [`quality/security/disclosure.json`](../../quality/security/disclosure.json) —
+- [`quality/security/disclosure.json`](../../../quality/security/disclosure.json) —
   flow・priority rule・duty・禁止操作の SoT。
-- [`scripts/check-security/disclosure.mjs`](../../scripts/check-security/disclosure.mjs) —
+- [`scripts/check-security/disclosure.mjs`](../../../scripts/check-security/disclosure.mjs) —
   evaluator と CLI（status-only）。
-- [`scripts/check-security/disclosure.test.mjs`](../../scripts/check-security/disclosure.test.mjs) —
+- [`scripts/check-security/disclosure.test.mjs`](../../../scripts/check-security/disclosure.test.mjs) —
   判定の権威。
-- [`scripts/reports/platform/make-security.mjs`](../../scripts/reports/platform/make-security.mjs) —
+- [`scripts/reports/platform/make-security.mjs`](../../../scripts/reports/platform/make-security.mjs) —
   report / スクリーンショット生成。
-- [`docs/security.md`](../security.md) — 公開されている security policy。
-- [`docs/security/security-txt.md`](../security/security-txt.md) — Issue #468。
-- [`docs/runbook/secrets/infisical.md`](infisical-secrets.md) — secret の SoT と
+- [`docs/security.md`](../../security.md) — 公開されている security policy。
+- [`docs/security/well-known.md`](../../security/well-known.md) — Issue #468。
+- [`docs/runbook/secrets/infisical.md`](../secrets/infisical.md) — secret の SoT と
   status-only 出力。
-- [`docs/runbook/ci/cloudflare-workers-builds.md`](cloudflare-workers-builds.md) —
+- [`docs/runbook/ci/cloudflare-workers-builds.md`](../ci/cloudflare-workers-builds.md) —
   release 順序と rollback。
-- [`docs/runbook/ci/dependency-advisories.md`](dependency-advisories.md) — 依存側の flow。
-- [`skills/security-maintenance/SKILL.md`](../../skills/security-maintenance/SKILL.md) —
+- [`docs/runbook/ci/dependency-advisories.md`](../ci/dependency-advisories.md) — 依存側の flow。
+- [`skills/security-maintenance/SKILL.md`](../../../skills/security-maintenance/SKILL.md) —
   source priority・inventory・P0-P3。
-- [`AGENTS.md` §4 / §6](../../AGENTS.md) — 値列挙の禁止と release merge の owner gate。
+- [`AGENTS.md` §4 / §6](../../../AGENTS.md) — 値列挙の禁止と release merge の owner gate。
 
 外部参照: OWASP ASVS
 (<https://owasp.org/www-project-application-security-verification-standard/>)、

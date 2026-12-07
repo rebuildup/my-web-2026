@@ -50,7 +50,7 @@ import {
 	verifyManifest,
 } from '../../_artifact/attestation.mjs';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 const OUT_DIR = resolve(root, 'docs/verification/supply-chain');
 const PORT = 4603;
 

@@ -33,7 +33,7 @@ import {
  * output is required, so the suite is fast and deterministic.
  */
 
-const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** A minimal but faithful slice of a generated `src/routeTree.gen.ts`. */
 const ROUTE_TREE = `

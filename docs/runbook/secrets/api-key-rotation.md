@@ -3,8 +3,8 @@
 > Manual rotation runbook for `MY_WEB_2026_CONSUMER_API_KEY` until
 > Issue #74 (`scripts/rotate-home/api-key.mjs`) lands.
 > Source-controlled by Issue #71 (ADR-0015 Phase 5). Cross-linked
-> from [`AGENTS.md`](../../AGENTS.md) and
-> [`docs/adr/ADR-0015-infisical-env-management.md`](../adr/ADR-0015-infisical-env-management.md).
+> from [`AGENTS.md`](../../../AGENTS.md) and
+> [`docs/adr/ADR-0015-infisical-env-management.md`](../../adr/ADR-0015-infisical-env-management.md).
 
 ## Pair contract
 

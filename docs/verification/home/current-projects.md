@@ -19,7 +19,7 @@
 | 数字は**再現できるものだけ** git 由来にする | `my-web-2026` の開始日・最終更新・コミット数は `scripts/tasks/git-facts.mjs` が履歴から作り、`pnpm run current:facts:check` が形・暦・件数を再検査する。手で書いた値ではない | `src/home/now/data/git-facts.test.ts`、`scripts/check-home/git-facts.test.mjs` |
 | 一覧は roster が唯一の id 源 | provider が roster に無い id を返してもレコードにならない（将来の GitHub 連携が一覧を増やせない） | `src/home/now/data/source.test.ts` の `composeRecords` |
 | 段階は**構造**で、点数ではない | 全件に段階があるときだけ見出し（`主軸` / `並行` / `副次` / `休止`）、一部だけなら行内タグ。空の段階は描かない | `source.test.ts` の `groupByWeight` |
-| motion は**実データの差分**だけで発火する | 比較するのは保存済み事実のみ（導出値 `1 か月` / `今日` / 30 日件数は含めない）。初回訪問は何も動かない | `use-changed-projects.test.ts`、下記の観測値 |
+| motion は**実データの差分**だけで発火する | 比較するのは保存済み事実のみ（導出値 `1 か月` / `今日` / 30 日件数は含めない）。初回訪問は何も動かない | `useChangedProjects.test.ts`、下記の観測値 |
 | 低減設定で情報は失われない | `prefers-reduced-motion: reduce` ではマーカーは残り、フェードだけが消える | `change-marker-reduced` の観測（marker 1 / animated 0） |
 | 390 でも横スクロールしない | 1 カラム、`md` 以上でラベル列を固定幅に | 390 の画像 2 枚 |
 

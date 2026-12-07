@@ -58,10 +58,10 @@ test('screenshotBudgetVerdict measures the artefact budget', () => {
 });
 
 test('the committed artefact exists, is WebP, and fits the budget', () => {
-	const bytes = statSync(new URL(`../${DEFAULT_SCREENSHOT}`, import.meta.url)).size;
+	const bytes = statSync(new URL(`../../${DEFAULT_SCREENSHOT}`, import.meta.url)).size;
 	const verdict = screenshotBudgetVerdict(bytes);
 	assert.equal(verdict.withinBudget, true);
-	const head = readFileSync(new URL(`../${DEFAULT_SCREENSHOT}`, import.meta.url)).subarray(0, 12);
+	const head = readFileSync(new URL(`../../${DEFAULT_SCREENSHOT}`, import.meta.url)).subarray(0, 12);
 	// RIFF....WEBP
 	assert.equal(head.subarray(0, 4).toString('ascii'), 'RIFF');
 	assert.equal(head.subarray(8, 12).toString('ascii'), 'WEBP');
@@ -190,8 +190,8 @@ test('buildReportHtml states what the artefact does NOT prove', async () => {
 
 test('buildPalette resolves the shipped semantic tokens into CSS', async () => {
 	const [editorial, semantic] = await Promise.all([
-		import('../src/editorial/type/tokens.ts'),
-		import('../src/editorial/type/semantic-tokens.ts'),
+		import('../../src/editorial/type/tokens.ts'),
+		import('../../src/editorial/type/semantic-tokens.ts'),
 	]);
 	const palette = buildPalette(editorial.rawTokens, semantic.semanticTokens);
 	assert.match(palette, /--bg-canvas: #[0-9a-f]{6};/);

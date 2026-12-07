@@ -63,7 +63,7 @@
  *                       fail closed; "could not read" never prints as
  *                       "fine".
  *   advisory only     → exit 0 with a printed warning: an `UNEXPECTED`
- *                       name (an env legitimately holds names
+ *                       name (an environment legitimately holds names
  *                       this Worker does not bind — deleting it is the
  *                       operator's call, not this tool's), an
  *                       `UNRECORDED` rotation date, a `DUE_SOON`
@@ -88,15 +88,15 @@ export const VERDICT = Object.freeze({
  * collapsing them is how a status report starts lying:
  *
  *   `MATCH`         — the observation lists it where it is expected.
- *   `MISSING`       — the observation says the env does not
+ *   `MISSING`       — the observation says the environment does not
  *                     have it. Fail.
  *   `UNEXPECTED`    — the observation lists a name the contract does not
- *                     own. Advisory: envs hold deploy-time and
+ *                     own. Advisory: environments hold deploy-time and
  *                     tooling names by design (ADR-0015 §1.4).
  *   `NOT_OBSERVED`  — no observation was supplied. Advisory, and never
  *                     spelled `MATCH`.
  *   `MISSING_ROW` / `EXTRA_ROW` — the ledger does not cover exactly the
- *                     contract roster. Fail; both are pure repo
+ *                     contract roster. Fail; both are pure repository
  *                     facts, so CI can decide them offline.
  */
 export const DRIFT_STATUS = Object.freeze({
@@ -158,7 +158,7 @@ const LEDGER_ROOT_KEYS = new Set(['version', 'policy', 'secrets']);
 const CADENCE_KEYS = new Set(['kind', 'days', 'label']);
 
 /** Accepted keys of one structured observation. */
-const OBSERVATION_KEYS = new Set(['env', 'captured_at', 'missing', 'extra']);
+const OBSERVATION_KEYS = new Set(['environment', 'captured_at', 'missing', 'extra']);
 const OBSERVATION_ENVS = new Set(['dev', 'prod']);
 
 const DAY_MS = 86_400_000;
@@ -168,7 +168,7 @@ const DAY_MS = 86_400_000;
 /** @typedef {'WITHIN_CADENCE' | 'DUE_SOON' | 'OVERDUE' | 'UNRECORDED' | 'EVENT_DRIVEN'} DeadlineStatus */
 
 /**
- * True when `value` is a secret NAME this repo could bind, and
+ * True when `value` is a secret NAME this repository could bind, and
  * therefore the only shape an observation entry is allowed to have.
  *
  * @param {unknown} value
@@ -386,7 +386,7 @@ function stringValues(node, into) {
 
 /**
  * Collect the tokens of a recorded observation that are NOT secret
- * names, dates or envs — the only thing in an operator-recorded
+ * names, dates or environments — the only thing in an operator-recorded
  * file that could be a value. They are returned so the caller can run
  * the leak guard against its own output; nothing else reads them.
  *
@@ -432,14 +432,14 @@ export function collectNonNameTokens(input) {
 /**
  * Parse an observation, in either accepted shape.
  *
- *   1. a structured record `{ env, captured_at, missing, extra }`
+ *   1. a structured record `{ environment, captured_at, missing, extra }`
  *      (what an operator records by hand from a status-only run), and
  *   2. a recorded transcript of `scripts/check-cf/secrets.mjs
  *      --execute`, whose `missing:` / `extra:` lines are the same facts
  *      in the form the script already prints them. That transcript holds
  *      one block per comparison; only the Infisical (tier 1) block is
  *      read, because it is the only one that describes the
- *      env's inventory.
+ *      environment's inventory.
  *
  * @param {unknown} input
  * @returns {{ ok: true, observation: object } | { ok: false, reason: string, errors: string[] }}
@@ -473,8 +473,8 @@ export function parseObservation(input) {
 	for (const key of Object.keys(input)) {
 		if (!OBSERVATION_KEYS.has(key)) errors.push(`observation carries unknown key "${key}"`);
 	}
-	if (!OBSERVATION_ENVS.has(input.env)) {
-		errors.push('observation env must be dev or prod');
+	if (!OBSERVATION_ENVS.has(input.environment)) {
+		errors.push('observation environment must be dev or prod');
 	}
 	if (input.captured_at !== null && utcMidnight(input.captured_at) === null) {
 		errors.push('observation captured_at must be null or a YYYY-MM-DD date');
@@ -508,7 +508,7 @@ export function parseObservation(input) {
 	return {
 		ok: true,
 		observation: {
-			env: input.env,
+			environment: input.environment,
 			capturedAt: input.captured_at ?? null,
 			missing: names.missing,
 			extra: names.extra,
@@ -517,7 +517,7 @@ export function parseObservation(input) {
 }
 
 /**
- * Read a recorded `scripts/check-cf/secrets.mjs` transcript.
+ * Read a recorded `check-cf-secrets.mjs` transcript.
  *
  * The transcript is status-only by construction (that script prints
  * names, verdicts and reason codes — never a value), so accepting it
@@ -529,7 +529,7 @@ export function parseObservation(input) {
  * block's own `missing:` / `extra:` lines (tier 1 the Infisical
  * inventory, tier 2 the Build Output bindings, tier 3 the live Worker
  * bindings). Only the tier 1 block is an observation OF THE
- * ENV'S INVENTORY: tier 2 and tier 3 answer a different
+ * ENVIRONMENT'S INVENTORY: tier 2 and tier 3 answer a different
  * question against a different name set, so their lines are not
  * flattened into this observation (a Worker-side name reported missing
  * would otherwise be re-injected into Infisical, where it already
@@ -565,19 +565,19 @@ function parseTranscript(text) {
 	const inventoryBlocks = blocks.filter((block) => /infisical/i.test(block.label));
 	if (blocks.length > 0 && inventoryBlocks.length === 0) {
 		errors.push(
-			'recorded transcript has no Infisical inventory check line; only that comparison describes the env inventory',
+			'recorded transcript has no Infisical inventory check line; only that comparison describes the environment inventory',
 		);
 	}
 	const missing = inventoryBlocks.flatMap((block) => block.missing);
 	const extra = inventoryBlocks.flatMap((block) => block.extra);
-	const env = /^\[check-cf-secrets\]\s+env=(\w+)/m.exec(text)?.[1] ?? null;
+	const env = /^\[check-cf-secrets\]\s+environment=(\w+)/m.exec(text)?.[1] ?? null;
 	const capturedAt = /^\[check-cf-secrets\]\s+captured_at=(\S+)/m.exec(text)?.[1] ?? null;
 
 	if (blocks.length === 0 && missing.length === 0 && extra.length === 0) {
 		errors.push('recorded transcript has no verdict line and no missing/extra list');
 	}
 	if (env !== null && !OBSERVATION_ENVS.has(env)) {
-		errors.push('recorded transcript names an env other than dev or prod');
+		errors.push('recorded transcript names an environment other than dev or prod');
 	}
 	if (capturedAt !== null && utcMidnight(capturedAt) === null) {
 		errors.push('recorded transcript carries an unreadable captured_at');
@@ -589,7 +589,7 @@ function parseTranscript(text) {
 	return {
 		ok: true,
 		observation: {
-			env: env ?? 'prod',
+			environment: env ?? 'prod',
 			capturedAt: capturedAt ?? null,
 			missing,
 			extra,
@@ -697,7 +697,7 @@ export function evaluateSecretStatus({ ledger, contract, observation = null, now
 	}
 
 	// An unexpected name is advisory, and it is listed so the operator
-	// can see what the env holds that the Worker does not bind.
+	// can see what the environment holds that the Worker does not bind.
 	for (const name of extraNames) {
 		if (roster.some((entry) => entry.name === name)) continue;
 		rows.push({
@@ -740,7 +740,7 @@ export function evaluateSecretStatus({ ledger, contract, observation = null, now
 		observed: observed,
 		observation: observation
 			? {
-					env: observation.env,
+					environment: observation.environment,
 					capturedAt: observation.capturedAt ?? '-',
 					// How old the recording is, so a stale observation is
 					// visibly a recording and not a statement about now.
@@ -778,7 +778,7 @@ function describeAdvisory(row) {
 	if (row.drift === DRIFT_STATUS.extraRow) return 'ledger row for a name the contract does not own';
 	if (row.drift === DRIFT_STATUS.missing) return 'the recorded observation reports it absent';
 	if (row.drift === DRIFT_STATUS.unexpected)
-		return 'observed in the env, not bound by the contract';
+		return 'observed in the environment, not bound by the contract';
 	if (row.drift === DRIFT_STATUS.notObserved) return 'no status-only observation was supplied';
 	if (row.deadline === DEADLINE_STATUS.unrecorded) {
 		return 'no rotation date recorded; the owner records it with the rotation';
@@ -854,8 +854,8 @@ export function formatStatusReport(report, meta) {
 		`[secret-status] now=${report.now}`,
 		`[secret-status] observation=${
 			report.observed
-				? `observed env=${observed.env} captured_at=${observed.capturedAt} age_days=${report.observation?.ageDays ?? '-'}`
-				: 'not_observed (the env half is undecided; rows say NOT_OBSERVED)'
+				? `observed environment=${observed.environment} captured_at=${observed.capturedAt} age_days=${report.observation?.ageDays ?? '-'}`
+				: 'not_observed (the environment half is undecided; rows say NOT_OBSERVED)'
 		}`,
 		`[secret-status] counts rows=${report.counts.rows} required=${report.counts.required} audit_only=${report.counts.auditOnly} drift_failures=${report.counts.driftFailures} overdue=${report.counts.overdue} advisory=${report.counts.advisory}`,
 	];
@@ -878,7 +878,7 @@ export function formatStatusReport(report, meta) {
 /**
  * Mechanical enforcement of the status-only contract: refuse to emit
  * text that contains a token the caller flagged as a possible value.
- * Run on this repo's own output before it is written anywhere.
+ * Run on this repository's own output before it is written anywhere.
  *
  * @param {string} text
  * @param {Iterable<string>} candidates

@@ -26,7 +26,7 @@ delivered feature.
 ## 1. The states a closed issue may be in
 
 A closed issue is in **exactly one** of these states, and the state is
-written down in `quality/issue-closure-ledger.json`.
+written down in `quality/ledgers/closure-ledger.json`.
 
 | State | Meaning | What it requires |
 | --- | --- | --- |
@@ -74,7 +74,7 @@ open; the failure is losing it.
 
 ## 4. The mechanism
 
-### 4.1 The ledger — `quality/issue-closure-ledger.json`
+### 4.1 The ledger — `quality/ledgers/closure-ledger.json`
 
 One entry per closed issue the repository knows about:
 
@@ -122,7 +122,7 @@ entry は `R005` になる。
 日に reopen された #534** が `closedAt: null` のため検索母集団から外れていた
 ためだった。issue-events API で再列挙すると当日の `closed` イベントは 157 件
 （うち 24 件は PR）で **Issue は 133 件**。差分の根拠と実測は
-[`docs/verification/backlog/closure-population-correction-2026-11-02.md`](../verification/backlog/closure-population-correction-2026-11-02.md)。
+[`docs/verification/backlog/closure-population-correction-2026-11-02.md`](../../verification/backlog/closure-population-correction-2026-11-02.md)。
 これは「entry 数に合わせて population を書き換えた」のではなく、**列挙から
 漏れていた 1 件を母集団に戻した**訂正であり、以後の frozen window は動かさない。
 
@@ -173,7 +173,7 @@ green through it.
    none exists, the issue is not complete — it may still be closed, but
    its state is `planned-unimplemented` / `partial` / `unassessed`, and
    the reason is written down.
-3. **Record the entry** in `quality/issue-closure-ledger.json`.
+3. **Record the entry** in `quality/ledgers/closure-ledger.json`.
    - **Choose the window that covers `closedAt`.** Any close from
      2026-11-01 on goes in `tracked`; a repair of the 2026-10-31 history
      goes in `sweep-2026-10-31`. The `closedAt` you write must fall
@@ -187,7 +187,7 @@ green through it.
        enumeration — an issue that was closed and reopened on the same
        day has `closedAt: null` and therefore never appeared in the
        `closed:2026-10-31` search. The measurement is recorded in
-       [`docs/verification/backlog/closure-population-correction-2026-11-02.md`](../verification/backlog/closure-population-correction-2026-11-02.md).
+       [`docs/verification/backlog/closure-population-correction-2026-11-02.md`](../../verification/backlog/closure-population-correction-2026-11-02.md).
        A correction of that kind carries its own measurement; a change
        that only makes the numbers agree does not.
    - **Leave `ownerConfirmation: "unconfirmed"`** unless a traceable
@@ -228,7 +228,7 @@ incident described above.
   window was redefined (Issue #815), with before / after gate verdicts.
 - `scripts/check-issue/closure.mjs` / `scripts/check-issue/closure-remote.mjs`
   — the two gates.
-- `quality/issue-closure-ledger.json` — the record.
+- `quality/ledgers/closure-ledger.json` — the record.
 - AGENTS.md §6 — the project-level rule this runbook implements.
 - `skills/github-delivery/SKILL.md` — the delivery procedure this rule
   constrains.

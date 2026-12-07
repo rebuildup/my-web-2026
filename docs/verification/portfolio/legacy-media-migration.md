@@ -3,7 +3,7 @@
 > `scripts/migrate/legacy-media.mjs` が旧 SQLite の `media` BLOB を R2 へ
 > 移し `portfolio_media` 行を生成する行為の、実測値に基づく検証記録。
 > 検証画像: `docs/verification/portfolio/legacy-media-migration.webp`。
-> 手順そのもの: [`docs/runbook/data/legacy-media-migration.md`](../../runbook/legacy-media-migration.md)。
+> 手順そのもの: [`docs/runbook/data/legacy-media-migration.md`](../../runbook/data/legacy-media-migration.md)。
 
 **この記録が扱う範囲は local 環境だけである。** production の D1 / R2 への
 書き込みは行っていない（§6）。

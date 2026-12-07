@@ -89,11 +89,6 @@ export function colWidth(spec: CanvasSpec): number {
 	return (contentWidth(spec) - spec.gutter * (spec.columns - 1)) / spec.columns;
 }
 
-/** Right edge of a span starting at `col`. */
-export function gridRight(spec: CanvasSpec, col: number, span: number): number {
-	return gridX(spec, col) + span * colWidth(spec) + (span - 1) * spec.gutter;
-}
-
 /** Midpoint of the gutter immediately preceding `col` (1..columns-1) —
  * canonical x-position for vertical hairlines separating grid regions. */
 export function gutterMid(spec: CanvasSpec, col: number): number {

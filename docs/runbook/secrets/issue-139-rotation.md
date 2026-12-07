@@ -2,8 +2,8 @@
 
 > Canonical production operator runbook for the fresh
 > `BETTER_AUTH_SECRET` rotation. Cross-referenced from
-> [`AGENTS.md §4`](../../AGENTS.md) and
-> [`docs/adr/ADR-0015-infisical-env-management.md`](../adr/ADR-0015-infisical-env-management.md).
+> [`AGENTS.md §4`](../../../AGENTS.md) and
+> [`docs/adr/ADR-0015-infisical-env-management.md`](../../adr/ADR-0015-infisical-env-management.md).
 >
 > ## Security context
 >
@@ -274,16 +274,16 @@ value is the exposed one and is unsafe; rolling back re-uses it.
 
 ## References
 
-- [`AGENTS.md §4`](../../AGENTS.md) — canonical architecture
+- [`AGENTS.md §4`](../../../AGENTS.md) — canonical architecture
   boundary.
-- [`docs/adr/ADR-0015-infisical-env-management.md`](../adr/ADR-0015-infisical-env-management.md)
+- [`docs/adr/ADR-0015-infisical-env-management.md`](../../adr/ADR-0015-infisical-env-management.md)
   §1 (Infisical SoT) / §6 (consumer API key) / §9 (audit-only
   legacy semantics).
-- [`docs/runbook/ci/cloudflare-workers-builds.md`](cloudflare-workers-builds.md)
+- [`docs/runbook/ci/cloudflare-workers-builds.md`](../ci/cloudflare-workers-builds.md)
   — Phase B release sequence (Issue #89 + #91).
-- [`scripts/rotate-better/auth-secret.mjs`](../../scripts/rotate-better/auth-secret.mjs)
+- [`scripts/rotate-better/auth-secret.mjs`](../../../scripts/rotate-better/auth-secret.mjs)
   — driver implementation (read top-of-file JSDoc for invariants).
-- [`scripts/phase-3-plus/prod-flip.mjs`](../../scripts/phase-3-plus/prod-flip.mjs)
+- [`scripts/phase-3-plus/prod-flip.mjs`](../../../scripts/phase-3-plus/prod-flip.mjs)
   — Issue #89 Phase B driver (separate ticket, separate gate).
 - Issue #139 — canonical incident tracker.
 - Issue #89 — Phase 3+ flip (separate ticket).

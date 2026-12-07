@@ -12,7 +12,7 @@ import {
 } from '../check/release/assets.mjs';
 
 // Fixture versions deliberately avoid the `0.x.y` release-literal shape
-// so scripts/check/release/release-version.mjs never flags this file.
+// so scripts/check/release/version.mjs never flags this file.
 const FIXTURE_VERSION = '9.9.9';
 
 function stageFixture({ assets = ['img/cover.jpg'] } = {}) {

@@ -7,8 +7,8 @@
 - 状態: **実施済み**。agent が operator 権限のある環境
   （本機の Infisical CLI 認証済みセッション）で実行した。
 - 手順の正本: [`docs/release.md`](../../release.md) step 9、
-  [`docs/runbook/data/r2-media-key-set-audit.md`](../../runbook/r2-media-key-set-audit.md)、
-  [`docs/runbook/secrets/rotation-status.md`](../../runbook/secret-rotation-status.md)
+  [`docs/runbook/data/r2-media-key-set-audit.md`](../../runbook/data/r2-media-key-set-audit.md)、
+  [`docs/runbook/secrets/rotation-status.md`](../../runbook/secrets/rotation-status.md)
 - 先行記録: [v0.18.0 a5863f74](./release-step-9-operator-gate-2026-11-29-v0180-a5863f74.md)、
   [v0.17.0 2ef09c67](./release-step-9-operator-gate-2026-11-28-v0170-2ef09c67.md)
 

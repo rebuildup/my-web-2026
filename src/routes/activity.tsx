@@ -13,10 +13,10 @@ import { getActivityPageData } from './activity/load.ts';
  * projection and the public portfolio index through the
  * `src/activity` adapters and merge, the assembly rules live in
  * `src/routes/activity/assemble.ts`, and the page composition is
- * `src/routes/activity/ActivityPage.tsx`. This file owns only the
+ * `src/routes/activity/Page.tsx`. This file owns only the
  * framework contract — path, loader, head metadata, and the shared
  * chrome (`PublicNav` / `Breadcrumbs` / `BreadcrumbJsonLd`), same
- * convention as `src/routes/profiles.tsx`.
+ * convention as `src/routes/stack.tsx`.
  *
  * Index policy: public and indexable (`index: crawl`), but not a
  * `PUBLIC_NAV_ITEMS` destination and therefore not listed in

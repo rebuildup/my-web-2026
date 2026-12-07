@@ -39,7 +39,7 @@ import {
  * a regression in the manifest or the scanner cannot become a no-op.
  */
 
-const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../');
 
 const standard = {
 	name: 'OWASP Application Security Verification Standard',

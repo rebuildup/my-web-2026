@@ -466,7 +466,7 @@ iframe.contentWindow` と `data.type ∈ allowed_types` の 3 条件が初めて
 
 `src/routes/tools.$slug.tsx` のコメントから「sandbox で隔離する」という
 記述を削除し、「sandbox は付けない。iframe は URL / chrome / CSS の器であり、
-security boundary ではない」と明記する。`docs/security/security-headers.md`
+security boundary ではない」と明記する。`docs/security/headers.md`
 §3 も同じ区別に合わせる。
 
 ### 4.3 external の `host_message` は引き続き成立しない
@@ -528,7 +528,7 @@ security boundary ではない」と明記する。`docs/security/security-heade
   `iframe` は `referrer_policy` と `allow: "microphone"` を持ち、**`sandbox`
   は持たない**（§2.1 / §2.3）。
 - submodule の追加と `source.pinned_sha` の bump（upstream の merge SHA）。
-- `quality/tool-artifact-inventory.json` の再生成（現状 license / dependencies
+- `quality/artifact-inventory.json` の再生成（現状 license / dependencies
   は `unverified` なので、build 後に measured 値へ更新する）。
 - `public/_headers` の `/tools/mic-level/app/*` 規則は**そのまま使う**
   （manifest 側の `allow` を消すと `scripts/check-security/headers.mjs` が落ちる）。
@@ -581,7 +581,7 @@ security boundary ではない」と明記する。`docs/security/security-heade
    `registry.test.ts`、`lazy-media-contract.test.ts`、`browser/tools/prototype.spec.ts`、
    `scripts/check-tools/manifest.test.mjs`、fixture 生成 script を追随させる。
 7. docs: `docs/tools/embed-policy.md` §1–§2 / §5a、`docs/tools/runbook.md`、
-   `docs/tools/inventory.md`、`docs/security/security-headers.md` §3、
+   `docs/tools/inventory.md`、`docs/security/headers.md` §3、
    ADR-0006 の Re-evaluation triggers に本 ADR への参照を追記する。
 8. 検証: `pnpm run validate:fast`（`.tmp/supervisor/bin/vfast` 経由）、
    `pnpm run validate:integration`、production 相当の browser 実測。
@@ -706,7 +706,7 @@ owner の決定は「sandbox に収める必要がない」であり、新しい
   `src/tools/manifest.schema.json`
 - `src/routes/tools.$slug.tsx`、`public/_headers`、`src/server.ts`
 - `docs/tools/embed-policy.md`、`docs/tools/embed-privacy.md`、
-  `docs/tools/runbook.md`、`docs/security/security-headers.md`
+  `docs/tools/runbook.md`、`docs/security/headers.md`
 - 実装 spec: `docs/tools/tool-first-party-delivery-implementation-spec.md`
 - ADR-0006（Tool submodule policy、Re-evaluation triggers）
 - Issue #465（embed policy）、#498（third-party consent）、

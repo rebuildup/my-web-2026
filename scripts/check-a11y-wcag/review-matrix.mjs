@@ -129,10 +129,10 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSy
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** The committed matrix. Static data, read-only for the gate. */
-export const MATRIX_PATH = 'quality/wcag-review-matrix.json';
+export const MATRIX_PATH = 'quality/ui/review-matrix.json';
 
 /** Where the gate's own fixtures live. */
 export const FIXTURE_ROOT = 'scripts/fixtures/a11y-wcag-review-matrix';

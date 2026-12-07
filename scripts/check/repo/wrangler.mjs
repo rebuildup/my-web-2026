@@ -29,9 +29,9 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 const SCRIPTS_DIR = join(REPO_ROOT, 'scripts');
-const E2E_DIR = join(REPO_ROOT, 'e2e');
+const E2E_DIR = join(REPO_ROOT, 'browser');
 
 /**
  * Converted production scripts that are safe to import: they parse
@@ -81,7 +81,7 @@ const STATIC_TARGETS = [
 	// so a Wrangler call in one is genuine operational access.
 	...readdirSync(E2E_DIR)
 		.filter((name) => name.endsWith('.ts') || name.endsWith('.mjs'))
-		.map((name) => join('e2e', name)),
+		.map((name) => join('browser', name)),
 ].filter((relative) => !SELF.has(relative));
 
 /**

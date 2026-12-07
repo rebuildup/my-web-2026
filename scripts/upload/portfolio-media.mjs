@@ -51,7 +51,7 @@ import { R2_BUCKET_NAME } from '../_cloudflare/identity.mjs';
 import { putObject } from '../lib/runtime/r2.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const root = resolve(here, '..');
+const root = resolve(here, '../../');
 
 /** Node ≥ 22.5 has `node:sqlite` as a stable module. */
 const NODE_VERSION = Number.parseInt(process.versions.node.split('.')[0], 10);
@@ -204,7 +204,7 @@ function contentTypeFromExt(filename) {
 function main() {
 	const classificationPath = join(
 		root,
-		'docs/migration/portfolio-2025-to-2026-classification.json',
+		'docs/migration/portfolio-2025/classification.json',
 	);
 	if (!existsSync(classificationPath)) {
 		console.error(`[media] classification file missing: ${classificationPath}`);

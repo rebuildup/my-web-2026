@@ -71,7 +71,7 @@ To wire GA4 into production for the first time:
    still in `prod`, but **the placeholder MUST be replaced with the
    real `G-XXXXXXX`** before `https://rebuildup.dev` carries
    real visitor traffic. The runbook
-   [`docs/runbook/ci/cloudflare-workers-builds.md`](cloudflare-workers-builds.md)
+   [`docs/runbook/ci/cloudflare-workers-builds.md`](ci/cloudflare-workers-builds.md)
    calls this out as an explicit step in the canonical production
    release sequence.
 

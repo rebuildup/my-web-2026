@@ -118,7 +118,7 @@ export const SURFACE_DECLARATIONS = [
 		path: '/stack',
 		classification: 'public',
 		sitemap: false,
-		files: ['src/routes/profiles.tsx'],
+		files: ['src/routes/stack.tsx'],
 		reason:
 			'Public development-stack reference (Issue #381); renders the committed src/routes/profiles/ article data with versions resolved from package.json and quality/profile.yaml, is linked from /about, and is not a sitemap target.',
 	},
@@ -241,7 +241,7 @@ export const SURFACE_DECLARATIONS = [
 	},
 	{
 		id: '/admin/invitations/accept',
-		path: '/admin/invites/accept',
+		path: '/admin/invitations/accept',
 		classification: 'public',
 		sitemap: false,
 		files: ['src/routes/admin.invitations_.accept.tsx'],
@@ -282,8 +282,8 @@ export const SURFACE_DECLARATIONS = [
  * matched by a glob so an exception has to be justified in review.
  */
 export const ROUTE_DIR_INERT_FILES = [
-	'src/routes/design-system/index.ts',
-	'src/routes/design-system/DesignSystemPage.tsx',
+	'src/routes/design-system.tsx',
+	'src/routes/design-system/Page.tsx',
 	'src/routes/design-system/tokens.ts',
 	'src/routes/design-system/sections/type/CjkLineBreak.tsx',
 	'src/routes/design-system/sections/color/Swatches.tsx',
@@ -306,7 +306,7 @@ export const ROUTE_DIR_INERT_FILES = [
 	'src/routes/profiles/profile-stack.ts',
 	'src/routes/profiles/resolve.ts',
 	'src/routes/profiles/stack.ts',
-	'src/routes/activity/ActivityPage.tsx',
+	'src/routes/activity/Page.tsx',
 	'src/routes/activity/Timeline.tsx',
 	'src/routes/activity/Timeline.stories.tsx',
 	'src/routes/activity/assemble.ts',

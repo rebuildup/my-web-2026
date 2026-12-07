@@ -22,7 +22,7 @@
  * --------------------------------------
  * Which severities stop the build, which are only reported, and which
  * advisory may be tolerated until when are *declared* in
- * `quality/dependency-advisory-gate.json`, not hard-coded here. An
+ * `quality/security/advisory-gate.json`, not hard-coded here. An
  * exception is a reviewed record with a reason, an approver, a tracking
  * issue and an expiry date; an expired record stops being an exception
  * and becomes an ordinary blocking finding, so an exception cannot

@@ -57,7 +57,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const ROOT = resolve(HERE, '..');
+const ROOT = resolve(HERE, '../../');
 
 /** Full commit SHA. A tag or branch name is never acceptable. */
 const SHA_RE = /^[0-9a-f]{40}$/;
@@ -938,7 +938,7 @@ export function renderTextReport(audit) {
 
 function parseArgs(argv) {
 	const options = {
-		manifest: join(ROOT, 'quality', 'actions-pins.json'),
+		manifest: join(ROOT, 'quality', 'security', 'actions-pins.json'),
 		workflowsDir: join(ROOT, '.github', 'workflows'),
 		json: false,
 	};

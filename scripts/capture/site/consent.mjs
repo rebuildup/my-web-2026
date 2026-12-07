@@ -65,7 +65,7 @@ import {
 	serveDirectory,
 } from '../../capture-error/state-gallery.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 
 /** The shipped story the capture renders. */
 export const STORY_MODULE = 'src/editorial/measurement/AnalyticsConsent.stories.tsx';

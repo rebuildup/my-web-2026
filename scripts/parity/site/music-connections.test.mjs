@@ -4,7 +4,7 @@
  * check-music-connections-preview-parity — the Issue #525 parity
  * gate between `docs/influences/music-connections.md` (the reference
  * document) and
- * `src/personal/music-connections/MusicConnections.preview.ts` (the
+ * `src/personal/music-connections/Page.preview.ts` (the
  * preview's copy of it).
  *
  * Why this gate exists
@@ -64,15 +64,15 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { MUSIC_CONNECTIONS } from '../src/personal/music-connections/MusicConnections.preview.ts';
+import { MUSIC_CONNECTIONS } from '../../../src/personal/music-connections/Page.preview.ts';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 
 /** The reference document (the canonical text). */
 const DOCUMENT_PATH = 'docs/influences/music-connections.md';
 
 /** The preview's copy of the reference document. */
-const PREVIEW_PATH = 'src/personal/music-connections/MusicConnections.preview.ts';
+const PREVIEW_PATH = 'src/personal/music-connections/Page.preview.ts';
 
 /** The four kinds the document distinguishes. */
 const KINDS = ['音楽', '制作文化', 'アーティスト', '映像作品'];

@@ -16,7 +16,7 @@ import { SectionHeading } from '../primitives/blocks/SectionHeading.tsx';
  * whose foreign-language runs the policy already classified, write a
  * `lang` attribute on exactly those runs and nothing else. The visual
  * language is `editorial`'s; the decision (which run may be tagged, and
- * with what tag) is `src/i18n/language-of-parts.ts`, which this module
+ * with what tag) is `src/i18n/locale/parts.ts`, which this module
  * reads and never re-decides.
  *
  * Why the attribute is written here rather than in the caller
@@ -30,7 +30,7 @@ import { SectionHeading } from '../primitives/blocks/SectionHeading.tsx';
  *
  * It is a fixture, not a page
  * --------------------------
- * Every sentence comes from `src/i18n/language-of-parts.ts` and is
+ * Every sentence comes from `src/i18n/locale/parts.ts` and is
  * verification copy: no route mounts this component, because page
  * composition for a mixed-language article is not this Issue's to
  * decide (the Issue explicitly says not to depend on an undetermined

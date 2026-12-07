@@ -39,7 +39,7 @@ import {
  * file into a no-op.
  */
 
-const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../');
 const SCRIPT = join(REPO_ROOT, 'scripts/check-security/disclosure.mjs');
 
 const manifest = JSON.parse(readFileSync(join(REPO_ROOT, DEFAULT_MANIFEST_PATH), 'utf8'));

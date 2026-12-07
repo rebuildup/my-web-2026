@@ -1,5 +1,5 @@
 /**
- * Reader for the reviewed rights record (`quality/asset-license-inventory.json`).
+ * Reader for the reviewed rights record (`quality/licensing/license-inventory.json`).
  *
  * Why a parser instead of a type import
  * -------------------------------------
@@ -367,7 +367,7 @@ export function parseAssetInventoryValue(
 	for (const key of unknownKeys(value, ['schema', 'issue', 'reviewedAt', 'scope', 'assets'])) {
 		findings.push(
 			shapeFinding(
-				'quality/asset-license-inventory.json',
+				'quality/licensing/license-inventory.json',
 				`未知のキー "${key}" があります。`,
 				'レビュー対象のキーを追加するか、記録から削除する。',
 			),
@@ -378,7 +378,7 @@ export function parseAssetInventoryValue(
 		findings.push({
 			code: 'J002',
 			severity: 'error',
-			subject: 'quality/asset-license-inventory.json',
+			subject: 'quality/licensing/license-inventory.json',
 			message: `schema "${String(value.schema)}" はこのリーダーが読めません（期待: ${INVENTORY_SCHEMA}）。`,
 			remedy: 'schema を対応版に更新するか、リーダーを更新する。',
 		});
@@ -387,7 +387,7 @@ export function parseAssetInventoryValue(
 		findings.push({
 			code: 'J003',
 			severity: 'error',
-			subject: 'quality/asset-license-inventory.json',
+			subject: 'quality/licensing/license-inventory.json',
 			message: 'assets が配列ではありません。',
 			remedy: '資産記録の配列にする。',
 		});
@@ -398,14 +398,14 @@ export function parseAssetInventoryValue(
 	// about the PAST — "the owner read this on that day". A date in the
 	// future is a claim that cannot be true, so the record is refused
 	// rather than read. Without this check the sibling ledger
-	// (`quality/stale-content-review.json`, whose reader already refuses
+	// (`quality/stale-review.json`, whose reader already refuses
 	// a future review date) and this one disagreed about the same
 	// question.
 	const today = resolveToday(options);
 	if (typeof value.reviewedAt !== 'string' || !isIsoDay(value.reviewedAt)) {
 		findings.push(
 			shapeFinding(
-				'quality/asset-license-inventory.json#reviewedAt',
+				'quality/licensing/license-inventory.json#reviewedAt',
 				`reviewedAt "${String(value.reviewedAt)}" は YYYY-MM-DD の日付ではありません。`,
 				'レビューした日を YYYY-MM-DD で記録する。',
 			),
@@ -414,7 +414,7 @@ export function parseAssetInventoryValue(
 		findings.push({
 			code: 'J006',
 			severity: 'error',
-			subject: 'quality/asset-license-inventory.json#reviewedAt',
+			subject: 'quality/licensing/license-inventory.json#reviewedAt',
 			message: `reviewedAt "${value.reviewedAt}" は今日 (${today}) より未来です。`,
 			remedy: '実際にレビューした日を記録する。未来の日付は「読んだ日」を表せません。',
 		});
@@ -427,7 +427,7 @@ export function parseAssetInventoryValue(
 			for (const problem of problems) {
 				findings.push(
 					shapeFinding(
-						`quality/asset-license-inventory.json#assets[${index}]`,
+						`quality/licensing/license-inventory.json#assets[${index}]`,
 						problem,
 						'該当フィールドをこのリポジトリが意味しうる値に直す。',
 					),
@@ -457,7 +457,7 @@ export function parseAssetInventory(
 				{
 					code: 'J005',
 					severity: 'error',
-					subject: 'quality/asset-license-inventory.json',
+					subject: 'quality/licensing/license-inventory.json',
 					message: 'JSON として読めません。',
 					remedy: '構文を直す。',
 				},

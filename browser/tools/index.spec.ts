@@ -47,7 +47,7 @@ import { expect, test } from '@playwright/test';
  *       synthetic manifest in `src/tools/registry.test.ts`).
  */
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /**
  * The shipped Tool manifest, read from disk.

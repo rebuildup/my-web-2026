@@ -38,7 +38,7 @@
 
 ## Personal-domain dependency
 
-Home / About / Portfolio / Content / Activity など人物を扱う capability は、人物像を capability ごとに再定義しない。identity / experience / taste / current / future の上流 truth は [`../personal/domain.md`](../personal/domain.md) を参照し、各 capability は自分の outcome に必要な view だけを投影する。
+Home / About / Portfolio / Content / Activity など人物を扱う capability は、人物像を capability ごとに再定義しない。identity / experience / taste / current / future の上流 truth は [`../../personal/domain.md`](../../personal/domain.md) を参照し、各 capability は自分の outcome に必要な view だけを投影する。
 
 これは runtime に shared identity module を先行実装することを意味しない。knowledge-level の共通 truth と code-level abstraction は別の obligation である。
 

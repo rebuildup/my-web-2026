@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 /**
- * `scripts/infisical/seed.mjs` unit tests.
+ * `infisical-seed.mjs` unit tests.
  *
  * The script reads `.infisical.json#workspaceId`, calls the
  * Infisical V3 list endpoint via HTTPS for a presence check
@@ -36,7 +36,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const SCRIPT = resolve(HERE, 'scripts/infisical/seed.mjs');
+const SCRIPT = resolve(HERE, './seed.mjs');
 const SOURCE = readFileSync(SCRIPT, 'utf8');
 
 function loadPureHelpers() {
@@ -54,7 +54,7 @@ function loadPureHelpers() {
 	};
 }
 
-describe('scripts/infisical/seed.mjs', () => {
+describe('infisical-seed.mjs', () => {
 	describe('buildDevSecretValues', () => {
 		const { buildDevSecretValues } = loadPureHelpers();
 

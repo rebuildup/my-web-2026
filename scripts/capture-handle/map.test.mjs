@@ -17,7 +17,7 @@ import {
 	HANDLE_MAP_ENTRIES,
 	HANDLE_MAP_LEGEND,
 	HANDLE_MAP_SECTIONS,
-} from '../src/personal/handle-map/HandleMap.preview.ts';
+} from '../../src/personal/handle-map/Page.preview.ts';
 import {
 	DEFAULT_ARTEFACT_PATH,
 	PNG_BUDGET_BYTES,
@@ -76,7 +76,7 @@ describe('capture-handle-map (Issue #524)', () => {
 
 	it('renders the shipped story module, not a copy of it', () => {
 		const main = harnessMainTsx();
-		assert.match(main, /HandleMap\.stories\.tsx/);
+		assert.match(main, /Page.stories.tsx/);
 		assert.match(main, /Default/);
 		assert.match(main, /src\/styles\.css/);
 	});

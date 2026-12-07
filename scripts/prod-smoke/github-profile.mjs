@@ -39,7 +39,7 @@ import { readFileSync } from 'node:fs';
  * SVG (`src/http/github-profile/render/contract.json`).
  */
 export const GITHUB_PROFILE_RENDER_CONTRACT = JSON.parse(
-	readFileSync(new URL('../src/http/github-profile/render/contract.json', import.meta.url), 'utf8'),
+	readFileSync(new URL('../../src/http/github-profile/render/contract.json', import.meta.url), 'utf8'),
 ).generation;
 
 /** `data-render-contract="…"` on the root `<svg>` element. */

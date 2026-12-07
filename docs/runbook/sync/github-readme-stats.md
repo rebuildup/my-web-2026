@@ -4,7 +4,7 @@ Runbook for the self-hosted `github-readme-stats-fast` endpoints the
 Worker serves under `/api/v1/github-readme-stats/` and the profile
 README (`rebuildup/rebuildup`) will point at. For the ordered
 production connection sequence across all three v0.9.0 live feeds see
-[`live-data-connections.md`](live-data-connections.md).
+[`live-data-connections.md`](../review/live-data-connections.md).
 
 ## Endpoints
 
@@ -42,7 +42,7 @@ token on the public Worker):
 #      (infisical secrets set --env=prod --path=/ GITHUB_README_STATS_PAT_1)
 #   3. the name is already in secrets.required
 #      (wrangler.jsonc, wrangler.production.jsonc,
-#      scripts/_cloudflare/contract.mjs, quality/secret-rotation-ledger.json)
+#      scripts/_cloudflare/contract.mjs, quality/ledgers/rotation-ledger.json)
 #   4. the next `cf deploy --prebuilt --secrets-file` binds it
 ```
 

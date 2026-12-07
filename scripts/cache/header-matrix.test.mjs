@@ -3,7 +3,7 @@
  *
  * The tool itself needs a running server and a Chromium download, so
  * only its PURE half is tested here: which targets it probes, how it
- * renders the report, and how the env block is shaped. Those
+ * renders the report, and how the environment block is shaped. Those
  * are the parts that decide whether a report is reproducible and
  * readable — the parts a reviewer depends on — and they are exactly the
  * parts a later refactor would quietly break.
@@ -20,7 +20,19 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import test from 'node:test';
 import { evaluateObservation, policyById } from '../lib/runtime/policy.mjs';
-import { assessBrowserObservation, assessRow, buildTargets, envBlock, escapeHtml, isBrowserProbeCandidate, probe, resolveProbeUrl, toHtml, toMarkdown, unmeasuredRequiredClasses } from './header-matrix.mjs';
+import {
+	assessBrowserObservation,
+	assessRow,
+	buildTargets,
+	envBlock,
+	escapeHtml,
+	isBrowserProbeCandidate,
+	probe,
+	resolveProbeUrl,
+	toHtml,
+	toMarkdown,
+	unmeasuredRequiredClasses,
+} from './header-matrix.mjs';
 
 const ASSET = { path: '/assets/index-B5Hb0lCH.js', source: 'dist/client/assets', candidates: 12 };
 
@@ -62,7 +74,7 @@ test('the reaction-image row explains why it is skipped instead of disappearing'
 	const targets = buildTargets(ASSET);
 	const row = targets.find((target) => target.id === 'reaction-image');
 	assert.equal(row.path, null);
-	assert.match(row.note, /test\/integration\/reactions-images\.test\.ts/);
+	assert.match(row.note, /test\/contract\/reactions\/images.test.ts/);
 });
 
 test('evaluation flags a Worker response that claims a validator', () => {
@@ -407,7 +419,7 @@ test('criterion 5 fails when a skipped row states no reason', () => {
 	);
 	const criterion = criterionRow(
 		html,
-		'rows this env cannot produce are SKIPPED, never counted as passes',
+		'rows this environment cannot produce are SKIPPED, never counted as passes',
 	);
 	assert.equal(criterion.ok, false);
 	assert.match(criterion.text, /without a reason/);
@@ -534,7 +546,7 @@ test('a matching 307 observation adds no problem', () => {
 	assert.deepEqual(verdict, { ok: true, problems: [] });
 });
 
-test('the env block never reports a clean tree it did not check', () => {
+test('the environment block never reports a clean tree it did not check', () => {
 	const block = envBlock('http://127.0.0.1:3000', null);
 	assert.ok(['clean', 'dirty'].includes(block.workingTree));
 	assert.match(block.runtime, /^Node v/);
@@ -610,7 +622,7 @@ test('a user-specific Vary on a never-stored response is documentation, not a vi
 
 test('a browser that received no Cache-Control at all fails the row', () => {
 	// The gap this closes: with an empty observation the two comparisons
-	// used to be skipped, so an env where only Chromium loses the
+	// used to be skipped, so an environment where only Chromium loses the
 	// header stayed green and `--verify` exited 0.
 	const verdict = assessBrowserObservation(
 		{
@@ -756,7 +768,7 @@ test('a run that skipped every Worker-owned class does not verify anything', () 
 			path: '/contact',
 			status: 503,
 			skipped: true,
-			note: 'server error 503 — this env could not render the class',
+			note: 'server error 503 — this environment could not render the class',
 			ok: false,
 			problems: [],
 		},

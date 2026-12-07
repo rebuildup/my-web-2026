@@ -13,7 +13,7 @@ import { pathToFileURL } from 'node:url';
 import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const HELPER_URL = pathToFileURL(resolve(HERE, 'scripts/_dev/vars-reader.mjs')).href;
+const HELPER_URL = pathToFileURL(resolve(HERE, 'vars-reader.mjs')).href;
 const { parseDevVarsContents, readDevVars, buildLocalApiModeConfigOverride } = await import(
 	HELPER_URL
 );

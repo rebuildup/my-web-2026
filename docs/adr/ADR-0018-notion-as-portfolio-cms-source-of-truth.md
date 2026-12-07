@@ -19,9 +19,9 @@
 - Companion docs:
   [`docs/migration/notion-cms-audit-2026-11-01.md`](../migration/notion-cms-audit-2026-11-01.md) /
   [`docs/migration/notion-cms-integrations-scope-draft.md`](../migration/notion-cms-integrations-scope-draft.md) /
-  [`docs/runbook/sync/notion-portfolio.md`](../runbook/notion-portfolio-sync.md) /
-  [`docs/domain/surface/integrations.md`](../domain/integrations.md) /
-  [`docs/security/api/token-scope.md`](../security/integrations-token-scope.md)
+  [`docs/runbook/sync/notion-portfolio.md`](../runbook/sync/notion-portfolio.md) /
+  [`docs/domain/surface/integrations.md`](../domain/surface/integrations.md) /
+  [`docs/security/api/token-scope.md`](../security/api/token-scope.md)
 
 > **採用の記録。** `Status: Accepted` は repository owner の決定（2026-11-01）に
 > よる。agent がこの ADR を書いたこと・本行を編集したことは承認の証拠ではない

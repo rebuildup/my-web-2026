@@ -6,7 +6,7 @@
  * What this captures
  * ------------------
  * The SHIPPED preview of the editorial policy: the Storybook story
- * `src/personal/audience-purpose/AudiencePurposeMatrix.stories.tsx`
+ * `src/personal/audience-purpose/Matrix.stories.tsx`
  * rendering the data the policy document is proved against. The capture
  * is not a drawing of the policy — it is the policy's own preview, so a
  * screenshot in a pull request cannot show something the site does not
@@ -83,12 +83,12 @@ import { fileURLToPath } from 'node:url';
 import {
 	AUDIENCE_PURPOSE_SECTIONS,
 	AUDIENCE_PURPOSE_TITLE,
-} from '../src/personal/audience-purpose/AudiencePurposeMatrix.preview.ts';
+} from '../../src/personal/audience-purpose/Matrix.preview.ts';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** The shipped story module the capture renders. */
-export const STORY_MODULE = 'src/personal/audience-purpose/AudiencePurposeMatrix.stories.tsx';
+export const STORY_MODULE = 'src/personal/audience-purpose/Matrix.stories.tsx';
 
 /** The component the shipped story renders. */
 export const COMPONENT_EXPORT = 'AudiencePurposeMatrixPreview';

@@ -30,7 +30,7 @@ import { auth } from '../../../src/cloudflare/identity/better-auth.ts';
  * owner's live admin session, so every request here goes through the
  * local Miniflare D1 that `@cloudflare/vitest-plugin` provides (see
  * `vitest.config.ts`). The schema is applied by
- * `test/setup/better-auth-schema.ts` (registered as a `setupFiles`),
+ * `test/setup/betterAuthSchema.ts` (registered as a `setupFiles`),
  * which mirrors `migrations/0001_better_auth.sql`; row data is
  * truncated between tests because Better Auth caches its schema
  * verdict at module load. The assertion on the `session` table is a

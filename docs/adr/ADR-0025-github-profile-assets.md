@@ -128,7 +128,7 @@ Issue #1193 が軽量化を追跡していた。
 - 作品選定・画像内容の変更は「snapshot 更新 → build script →
   commit → README 更新」の人手フローになる。`works.test.ts` が
   slug の公開整合を fail-closed で検証し、license inventory
-  （`quality/asset-license-inventory.json`）が public/ 配下の
+  （`quality/licensing/license-inventory.json`）が public/ 配下の
   出所を監査する。
 - `/card` は deprecated のまま残り、`media-embed.ts` の R2
   アクセス経路も残る。削除リリースで `card.ts` の works tile・

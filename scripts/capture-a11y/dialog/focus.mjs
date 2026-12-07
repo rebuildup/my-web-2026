@@ -82,7 +82,7 @@ import {
 	waitForServer,
 } from '../../capture-a11y-keyboard/nav.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 
 // Re-exported so the capture's own test can assert the WebP-only policy
 // without importing the keyboard-nav capture directly.

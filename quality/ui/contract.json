@@ -317,7 +317,7 @@
 			}
 		},
 		{
-			"path": "src/admin/emoji-catalog/catalog.tsx",
+			"path": "src/admin/emoji/catalog.tsx",
 			"clauses": ["C-4"],
 			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
 			"signatures": {
@@ -389,7 +389,7 @@
 			}
 		},
 		{
-			"path": "src/personal/melting-face/MeltingFace.tsx",
+			"path": "src/personal/melting-face/Page.tsx",
 			"clauses": ["C-4"],
 			"reason": "justified: Issue #709 personal-document preview — Storybook demo surface with no route importer (verified by import scan); specimen document layout, not page composition",
 			"signatures": {
@@ -529,7 +529,7 @@
 			}
 		},
 		{
-			"path": "src/admin/emoji-catalog/catalog.tsx",
+			"path": "src/admin/emoji/catalog.tsx",
 			"clauses": ["C-1"],
 			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
 			"signatures": {
@@ -575,7 +575,7 @@
 			}
 		},
 		{
-			"path": "src/admin/credentials/step-up-panel.tsx",
+			"path": "src/admin/credentials/stepUpPanel.tsx",
 			"clauses": ["C-1", "C-3"],
 			"reason": "justified: admin surface is outside the #1109 public-page migration scope (Epic #1104 acceptance excludes admin/tool-internal areas); admin chrome keeps its own composition pending a dedicated admin pass",
 			"signatures": {
@@ -646,7 +646,7 @@
 			}
 		},
 		{
-			"path": "src/personal/engagement/Engagement.tsx",
+			"path": "src/personal/engagement/Page.tsx",
 			"clauses": ["C-1", "C-3"],
 			"reason": "justified: Issue #709 personal-document preview — Storybook demo surface with no route importer (verified by import scan); boxed rows are the document specimen, not page composition",
 			"signatures": {
@@ -656,7 +656,7 @@
 			}
 		},
 		{
-			"path": "src/personal/handle-map/HandleMap.tsx",
+			"path": "src/personal/handle-map/Page.tsx",
 			"clauses": ["C-1"],
 			"reason": "justified: Issue #709 personal-document preview — Storybook demo surface with no route importer (verified by import scan); boxed rows are the document specimen, not page composition",
 			"signatures": {
@@ -664,7 +664,7 @@
 			}
 		},
 		{
-			"path": "src/personal/melting-face/MeltingFace.tsx",
+			"path": "src/personal/melting-face/Page.tsx",
 			"clauses": ["C-1", "C-3"],
 			"reason": "justified: Issue #709 personal-document preview — Storybook demo surface with no route importer (verified by import scan); specimen document layout, not page composition",
 			"signatures": {
@@ -913,7 +913,7 @@
 			}
 		},
 		{
-			"path": "src/personal/engagement/Engagement.tsx",
+			"path": "src/personal/engagement/Page.tsx",
 			"clauses": ["C-6"],
 			"reason": "justified: Issue #709 personal-document preview — Storybook demo surface with no route importer (verified by import scan); boxed rows are the document specimen, not page composition",
 			"signatures": {
@@ -1001,7 +1001,7 @@
 			}
 		},
 		{
-			"path": "src/personal/engagement/Engagement.tsx",
+			"path": "src/personal/engagement/Page.tsx",
 			"clauses": ["C-5"],
 			"reason": "justified: Issue #709 personal-document preview — Storybook demo surface with no route importer (verified by import scan); boxed rows are the document specimen, not page composition",
 			"signatures": {
@@ -1015,7 +1015,7 @@
 			}
 		},
 		{
-			"path": "src/personal/handle-map/HandleMap.tsx",
+			"path": "src/personal/handle-map/Page.tsx",
 			"clauses": ["C-5"],
 			"reason": "justified: Issue #709 personal-document preview — Storybook demo surface with no route importer (verified by import scan); boxed rows are the document specimen, not page composition",
 			"signatures": {
@@ -1028,7 +1028,7 @@
 			}
 		},
 		{
-			"path": "src/personal/melting-face/MeltingFace.tsx",
+			"path": "src/personal/melting-face/Page.tsx",
 			"clauses": ["C-5"],
 			"reason": "justified: Issue #709 personal-document preview — Storybook demo surface with no route importer (verified by import scan); specimen document layout, not page composition",
 			"signatures": {

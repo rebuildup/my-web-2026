@@ -55,9 +55,9 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { GROWTH_THROUGH_MAKING } from '../src/routes/design-system/sections/widgets/GrowthThroughMaking.preview.ts';
+import { GROWTH_THROUGH_MAKING } from '../../../src/routes/design-system/sections/widgets/GrowthThroughMaking.preview.ts';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 
 /** The spec (the canonical text). */
 const SPEC_PATH = 'docs/personal/growth-through-making.md';

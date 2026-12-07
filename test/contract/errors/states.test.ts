@@ -249,7 +249,7 @@ describe('permanent input failures over the real SSR pipeline (Issue #501)', () 
 		// `token: z.string().min(20).max(256)`, so a shorter token (or a
 		// missing one) is a permanent client-input failure — and no
 		// invitation is ever probed, so no token material is published.
-		for (const path of ['/admin/invitations/accept?token=too-short', '/admin/invites/accept']) {
+		for (const path of ['/admin/invitations/accept?token=too-short', '/admin/invitations/accept']) {
 			const { html } = await fetchHtml(path);
 			expect(servedState(html)).toBe('not_found');
 			expect(html).not.toContain('data-error-action="retry"');

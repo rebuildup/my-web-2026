@@ -39,7 +39,7 @@ import {
  * the plan that `pnpm run validate:fast` will actually execute.
  */
 
-const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../');
 const RUNNER_RELATIVE_PATH = 'scripts/run/quality-gates.mjs';
 
 const FIXTURE_PROFILE = `# header comment
@@ -51,7 +51,7 @@ gates:
     components:
       # a comment line inside the list
       - 'pnpm run format:check' # biome format (read-only)
-      - 'node scripts/check/release/release-assets.mjs'
+      - 'node scripts/check/release/assets.mjs'
     cost_class: cheap
     trigger: local + every CI run
 
@@ -291,7 +291,7 @@ describe('the parallel-safe allowlist (Issue #1007)', () => {
 			'pnpm run format:check',
 			'pnpm run lint:check',
 			'pnpm run build:production',
-			'node scripts/check/release/release-assets.mjs',
+			'node scripts/check/release/assets.mjs',
 			'pnpm run typecheck',
 		];
 		assert.deepEqual(segmentPlan(plan), [
@@ -305,7 +305,7 @@ describe('the parallel-safe allowlist (Issue #1007)', () => {
 			{ parallel: false, items: [{ index: 2, command: 'pnpm run build:production' }] },
 			{
 				parallel: false,
-				items: [{ index: 3, command: 'node scripts/check/release/release-assets.mjs' }],
+				items: [{ index: 3, command: 'node scripts/check/release/assets.mjs' }],
 			},
 			{ parallel: true, items: [{ index: 4, command: 'pnpm run typecheck' }] },
 		]);
@@ -431,7 +431,7 @@ describe('parseGateProfile', () => {
 		assert.deepEqual(GATE_NAMES, Object.keys(gates));
 		assert.deepEqual(gates.fast.components, [
 			'pnpm run format:check',
-			'node scripts/check/release/release-assets.mjs',
+			'node scripts/check/release/assets.mjs',
 		]);
 		assert.equal(gates.fast.cost_class, 'cheap');
 		assert.equal(gates.fast.command, 'pnpm run validate:fast');
@@ -463,7 +463,7 @@ describe('parseGateProfile', () => {
 
 	it('refuses a list item that is not a command', () => {
 		const profile = FIXTURE_PROFILE.replace(
-			"      - 'node scripts/check/release/release-assets.mjs'",
+			"      - 'node scripts/check/release/assets.mjs'",
 			'      fast',
 		);
 		assert.throws(() => parseGateProfile(profile), /expected a "- <command>" list item/);
@@ -478,7 +478,7 @@ describe('parseGateProfile', () => {
 			[
 				'      # a comment line inside the list',
 				"      - 'pnpm run format:check' # biome format (read-only)",
-				"      - 'node scripts/check/release/release-assets.mjs'",
+				"      - 'node scripts/check/release/assets.mjs'",
 				'',
 			].join('\n'),
 			'',
@@ -493,7 +493,7 @@ describe('resolveGatePlan', () => {
 	it('expands a composed gate in place, keeping declared order', () => {
 		assert.deepEqual(resolveGatePlan(gates, 'integration'), [
 			'pnpm run format:check',
-			'node scripts/check/release/release-assets.mjs',
+			'node scripts/check/release/assets.mjs',
 			'pnpm run build:production',
 		]);
 		assert.deepEqual(resolveGatePlan(gates, 'release'), [

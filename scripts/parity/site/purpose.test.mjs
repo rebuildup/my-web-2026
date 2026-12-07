@@ -5,7 +5,7 @@
  * What this proves
  * ----------------
  * The policy document (`docs/audience-purpose-separation.md`) and
- * the preview data (`src/personal/audience-purpose/AudiencePurposeMatrix.preview.ts`)
+ * the preview data (`src/personal/audience-purpose/Matrix.preview.ts`)
  * say the SAME thing. A preview that drifts from its document is worse
  * than no preview: a reviewer reads the rendered matrix, believes it is
  * the rule, and edits the site against a rule that is written down
@@ -48,9 +48,9 @@ import { fileURLToPath } from 'node:url';
 import {
 	AUDIENCE_PURPOSE_SECTIONS,
 	AUDIENCE_PURPOSE_TITLE,
-} from '../src/personal/audience-purpose/AudiencePurposeMatrix.preview.ts';
+} from '../../../src/personal/audience-purpose/Matrix.preview.ts';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 
 /** The policy document this gate keeps in step with the preview. */
 const DOCUMENT_RELATIVE_PATH = 'docs/audience-purpose-separation.md';

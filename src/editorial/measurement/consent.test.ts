@@ -235,7 +235,7 @@ describe('isAnalyticsMountPath', () => {
 		['/admin/', false],
 		['/admin/login', false],
 		['/admin/keys', false],
-		['/admin/invites/accept', false],
+		['/admin/invitations/accept', false],
 		// TanStack Router matches static segments case-insensitively,
 		// so these render the admin surface and must be excluded too —
 		// a case-sensitive check would send an invitation token.

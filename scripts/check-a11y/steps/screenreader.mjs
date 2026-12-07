@@ -15,7 +15,7 @@
  * So this gate manages the RECORD of the manual review:
  *
  *   - which operation a person has to perform, on which surface, in
- *     which state, with which assistive technology, in which env;
+ *     which state, with which assistive technology, in which environment;
  *   - what announcement that operation is expected to produce;
  *   - whether the review has been performed at all, and if it has, who
  *     performed it, when, and what they actually heard.
@@ -93,7 +93,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 
 /** The committed ledger. Owner data: read by the gate, written by the reviewer. */
 export const LEDGER_PATH = 'quality/ui/screenreader-steps.json';
@@ -160,7 +160,7 @@ export const REQUIRED_STEP_FIELDS = [
 	'operation',
 	'surface',
 	'assistiveTechnology',
-	'env',
+	'environment',
 	'expectedAnnounce',
 	'result',
 	'wcag',
@@ -781,7 +781,7 @@ export function renderReport({ ledger: _ledger, summary, violations }) {
 		[
 			'step-record-complete',
 			['step-field-missing', 'step-duplicate-id'],
-			'every step names the operation, the surface, the assistive technology, the env and the expected announcement (SC 1.3.1 / 2.4.6 / 3.3.1 / 4.1.2)',
+			'every step names the operation, the surface, the assistive technology, the environment and the expected announcement (SC 1.3.1 / 2.4.6 / 3.3.1 / 4.1.2)',
 		],
 		[
 			'step-vocabulary-known',

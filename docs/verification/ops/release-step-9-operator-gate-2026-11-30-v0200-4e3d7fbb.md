@@ -7,8 +7,8 @@
   （本機の Infisical CLI ログイン済みセッション + Infisical `dev`
   の `CLOUDFLARE_API_TOKEN`）で実行した。
 - 手順の正本: [`docs/release.md`](../../release.md) step 9、
-  [`docs/runbook/data/r2-media-key-set-audit.md`](../../runbook/r2-media-key-set-audit.md)、
-  [`docs/runbook/secrets/rotation-status.md`](../../runbook/secret-rotation-status.md)
+  [`docs/runbook/data/r2-media-key-set-audit.md`](../../runbook/data/r2-media-key-set-audit.md)、
+  [`docs/runbook/secrets/rotation-status.md`](../../runbook/secrets/rotation-status.md)
 - 先行記録: [v0.19.0 497baa36](./release-step-9-operator-gate-2026-11-29-v0190-497baa36.md)
 
 **値は一切出力・記録していない**（status-only 契約、AGENTS.md §4）。

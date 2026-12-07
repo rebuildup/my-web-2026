@@ -12,7 +12,7 @@ import { checkDispatchFailureBoundary } from './failure-boundary.mjs';
  * comment check.
  */
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const REAL_SOURCE = readFileSync(join(REPO_ROOT, 'src/server.ts'), 'utf8');
 
 test('the shipped src/server.ts satisfies the failure boundary', () => {

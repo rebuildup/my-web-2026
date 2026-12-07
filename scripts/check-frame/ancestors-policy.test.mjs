@@ -29,7 +29,7 @@ import {
  * silent no-op.
  */
 
-const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** Evaluate a `_headers` document and return its violations. */
 function violations(text, staticHtml = []) {

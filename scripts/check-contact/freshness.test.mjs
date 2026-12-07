@@ -14,7 +14,7 @@ import { AUDIT_WINDOW_DAYS, auditChannel, loadChannels } from './freshness.mjs';
  * `channels.json` on the constant that defines "due".
  */
 
-const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../');
 const NOW = Date.UTC(2026, 10, 18, 12, 0, 0); // 2026-11-18T12:00:00Z
 const ONE_DAY = 24 * 60 * 60 * 1000;
 

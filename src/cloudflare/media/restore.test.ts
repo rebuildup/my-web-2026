@@ -23,7 +23,7 @@ import {
  * that cannot be proven fails instead of reporting success.
  *
  * The bucket side is exercised against the real workerd R2 binding in
- * `test/contract/r2/restore.test.ts`; this file pins the pure
+ * `test/contract/r2/media-restore.test.ts`; this file pins the pure
  * decision logic with a stub store, so a failure names the rule that
  * broke instead of the binding.
  */

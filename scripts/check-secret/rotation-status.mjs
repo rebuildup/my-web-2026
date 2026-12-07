@@ -14,7 +14,7 @@
  *      recorded from that script (or a structured equivalent) and reports
  *      them per name. Nothing here needs a credential, so CI can run it.
  *   2. **Deadline** — `docs/runbook/secrets/infisical.md` §2.1 records a
- *      cadence per name; `quality/secret-rotation-ledger.json` is the
+ *      cadence per name; `quality/ledgers/rotation-ledger.json` is the
  *      machine-readable projection of that column, and this tool turns
  *      it into a deadline.
  *
@@ -65,7 +65,7 @@ import {
 	undecidableStatus,
 } from '../_secret/rotation-status.mjs';
 
-const DEFAULT_LEDGER = 'quality/secret-rotation-ledger.json';
+const DEFAULT_LEDGER = 'quality/ledgers/rotation-ledger.json';
 const CONTRACT_SOURCE = 'scripts/_cloudflare/contract.mjs';
 
 const USAGE = `Usage:

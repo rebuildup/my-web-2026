@@ -17,8 +17,8 @@
  *
  * The vocabulary, and why each word is a decision
  * ------------------------------------------------
- *   origin       WHERE THE BYTES CAME FROM. `repo-authored` and
- *                `repo-generated` are claims this repo can
+ *   origin       WHERE THE BYTES CAME FROM. `repository-authored` and
+ *                `repository-generated` are claims this repo can
  *                prove (a file, or a script that derives the file).
  *                `third-party-referenced` means the VISITOR fetches the
  *                asset from a provider and we ship no copy of it.
@@ -96,8 +96,8 @@ export type AssetKind = 'artwork' | 'font' | 'image' | 'document' | 'config';
 
 /** Where the bytes came from. The load-bearing distinction is the last three. */
 export type AssetOrigin =
-	| 'repo-authored'
-	| 'repo-generated'
+	| 'repository-authored'
+	| 'repository-generated'
 	| 'third-party-referenced'
 	| 'third-party-bundled'
 	| 'unknown-provenance';
@@ -107,7 +107,7 @@ export type AssetRedistribution = 'bundled' | 'referenced' | 'not-applicable';
 
 /** What the reviewer actually looked at. `none` is an honest answer. */
 export type AssetVerificationMethod =
-	| 'repo-evidence'
+	| 'repository-evidence'
 	| 'embedded-declaration'
 	| 'upstream-reference'
 	| 'none';
@@ -150,7 +150,7 @@ export type AssetEvidenceStatus = 'reviewed' | 'unreviewed' | 'provider-terms' |
  *
  * `publishesUnreviewed` is true when the repo carries an owner
  * decision that unreviewed assets may be published. It is an INPUT read
- * from a committed record (`quality/asset-license-publication-decision.json`),
+ * from a committed record (`quality/licensing/license-publication.json`),
  * never an env variable and never a flag a script can pass to
  * make a gate quiet.
  *
@@ -176,7 +176,7 @@ export interface AssetPublicationAuthority {
 
 /** Evidence read from this repo. A declared digest pins the bytes. */
 export interface AssetEvidenceFile {
-	readonly kind: 'repo-file';
+	readonly kind: 'repository-file';
 	/** Repo-relative path, POSIX separators, no leading `./`. */
 	readonly path: string;
 	/** Optional sha256 of the file's bytes; a change forces a re-review. */
@@ -310,8 +310,8 @@ export const KIND_LABEL: Readonly<Record<AssetKind, string>> = {
 };
 
 export const ORIGIN_LABEL: Readonly<Record<AssetOrigin, string>> = {
-	'repo-authored': 'このリポジトリで執筆',
-	'repo-generated': 'このリポジトリのスクリプトで生成',
+	'repository-authored': 'このリポジトリで執筆',
+	'repository-generated': 'このリポジトリのスクリプトで生成',
 	'third-party-referenced': '第三者を参照（訪問者が取得）',
 	'third-party-bundled': '第三者を同梱して配布',
 	'unknown-provenance': '由来が記録されていない',
@@ -324,7 +324,7 @@ export const REDISTRIBUTION_LABEL: Readonly<Record<AssetRedistribution, string>>
 };
 
 export const VERIFICATION_LABEL: Readonly<Record<AssetVerificationMethod, string>> = {
-	'repo-evidence': 'リポジトリ内の証拠',
+	'repository-evidence': 'リポジトリ内の証拠',
 	'embedded-declaration': '配布物自身が宣言',
 	'upstream-reference': '提供側の条件',
 	none: '未検証',
@@ -529,7 +529,7 @@ export function isUsableProviderReference(url: string): boolean {
 
 /** Origin values that mean "this repo can prove where it came from". */
 export function isRepoOrigin(origin: AssetOrigin): boolean {
-	return origin === 'repo-authored' || origin === 'repo-generated';
+	return origin === 'repository-authored' || origin === 'repository-generated';
 }
 
 /**
@@ -567,7 +567,7 @@ export function evaluateAssetLicense(
 	}
 
 	for (const item of record.evidence) {
-		if (item.kind === 'repo-file') {
+		if (item.kind === 'repository-file') {
 			if (!observations.evidenceExists(item.path)) {
 				inconsistent = true;
 				findings.push(
@@ -848,7 +848,7 @@ export function evaluateAssetInventory(input: AssetInventoryInput): AssetInvento
 					'error',
 					review.id,
 					'owner の公開決定の対象である未レビュー資産が公開されていますが、その決定が記録されていません。',
-					'決定記録（quality/asset-license-publication-decision.json）を更新するか、資産を取り下げ。',
+					'決定記録（quality/licensing/license-publication.json）を更新するか、資産を取り下げ。',
 				),
 			);
 			continue;

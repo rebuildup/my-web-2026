@@ -112,7 +112,7 @@ export const MUSIC_CONNECTIONS = {
 		source:
 			'典拠: Issue #525 が引用する Miro の見出し語「好きなもの > 音楽 > DTM/好きなアーティスト/ボカロ/ネット音楽」',
 		verification: '機械検証: scripts/parity/site/music-connections.test.mjs',
-		preview: 'プレビュー: src/personal/music-connections/MusicConnections.stories.tsx',
+		preview: 'プレビュー: src/personal/music-connections/Page.stories.tsx',
 	} satisfies InfluenceDocument,
 	sections: [
 		{
@@ -408,8 +408,8 @@ export const MUSIC_CONNECTIONS = {
 					kind: 'list',
 					bullets: [
 						'参照文書（正本）：docs/influences/music-connections.md',
-						'preview データ：src/personal/music-connections/MusicConnections.preview.ts',
-						'preview story：src/personal/music-connections/MusicConnections.stories.tsx（Storybook の Preview / Music connections）',
+						'preview データ：src/personal/music-connections/Page.preview.ts',
+						'preview story：src/personal/music-connections/Page.stories.tsx（Storybook の Preview / Music connections）',
 						'一致検証：scripts/parity/site/music-connections.test.mjs（pnpm run test が scripts/*.test.mjs を discovery する）',
 						'検証画像：docs/verification/influences/music-connections-preview.webp（node scripts/capture-music/connections.mjs で再生成）',
 					],

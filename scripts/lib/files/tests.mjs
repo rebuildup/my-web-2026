@@ -37,6 +37,7 @@
  */
 
 import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
 
 /** Suffix that makes a file under `scripts/` a test entry point. */
 export const SCRIPT_TEST_SUFFIX = '.test.mjs';
@@ -50,12 +51,20 @@ export const RUNNER_FILE_NAME = 'scripts/run/script-tests.mjs';
 /** Node flags every test child runs with. */
 export const NODE_TEST_FLAGS = ['--experimental-strip-types', '--test'];
 
-/** Every `scripts/*.test.mjs`, sorted, as repo-relative paths. */
+/** Every `.test.mjs` under `scripts/` at any depth, sorted, repo-relative. */
 export function discoverScriptTests(scriptsDir) {
-	return readdirSync(scriptsDir, { withFileTypes: true })
-		.filter((entry) => entry.isFile() && entry.name.endsWith(SCRIPT_TEST_SUFFIX))
-		.map((entry) => `scripts/${entry.name}`)
-		.sort();
+	const out = [];
+	const walk = (dir, prefix) => {
+		for (const entry of readdirSync(dir, { withFileTypes: true })) {
+			if (entry.isDirectory()) {
+				walk(join(dir, entry.name), `${prefix}${entry.name}/`);
+			} else if (entry.name.endsWith(SCRIPT_TEST_SUFFIX)) {
+				out.push(`scripts/${prefix}${entry.name}`);
+			}
+		}
+	};
+	walk(scriptsDir, '');
+	return out.sort();
 }
 
 /** argv for one discovered test file. */

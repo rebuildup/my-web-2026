@@ -311,7 +311,7 @@ test('the exclusions carry a reason each', () => {
 	}
 	assert.deepEqual(exclusionReasons('src/home/a.test.tsx'), ['test-file']);
 	assert.deepEqual(exclusionReasons('src/home/a.stories.tsx'), ['story-file']);
-	assert.deepEqual(exclusionReasons('src/routes/design-system/DesignSystemPage.tsx'), [
+	assert.deepEqual(exclusionReasons('src/routes/design-system/Page.tsx'), [
 		'design-system-route',
 	]);
 	assert.deepEqual(exclusionReasons('src/home/a.tsx'), []);

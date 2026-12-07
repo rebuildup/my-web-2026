@@ -5,12 +5,12 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { escapeHtml, renderReportHtml } from '../lib/files/data.mjs';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const REGISTRY = JSON.parse(
 	readFileSync(join(ROOT, 'src/editorial/structured-data/contract.json'), 'utf8'),
 );
 const SNAPSHOT = JSON.parse(
-	readFileSync(join(ROOT, 'test/contract/fixtures/structured-data-snapshot.json'), 'utf8'),
+	readFileSync(join(ROOT, 'test/contract/fixtures/structuredDataSnapshot.json'), 'utf8'),
 );
 
 const REPORT = {

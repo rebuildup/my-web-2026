@@ -575,7 +575,7 @@ describe('snapshot validation', () => {
 
 describe('reader/writer contract constants', () => {
 	it('the Worker reader declares the same schema version and freshness window', () => {
-		const reader = readFileSync(new URL('../src/projects/types.ts', import.meta.url), 'utf8');
+		const reader = readFileSync(new URL('../../src/projects/types.ts', import.meta.url), 'utf8');
 		assert.match(
 			reader,
 			new RegExp(`SUPPORTED_SNAPSHOT_SCHEMA_VERSION = ${SNAPSHOT_SCHEMA_VERSION};`),

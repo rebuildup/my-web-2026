@@ -19,7 +19,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { BASE_SELECTOR, BASE_STYLES_PATH, BREAK_DECLARATIONS, EXCLUSIONS, FIXTURE_EXPECTATIONS, FIXTURE_ROOT, HUMAN_EVALUATION, REFLOW_BUDGET_PX, RULES, SHIPPED_DECLARATION_EXCLUSIONS, UNBREAKABLE_KINDS, allowedOccurrences, applyDeclarationExclusions, auditFixtureFiles, auditShippedSource, collectEvidence, deriveSpecimenCases, describeSpecimen, effectiveValueAtBudget, evaluateFixtureSource, evaluateShippedSource, exclusionFor, fixedWidthsIn, forbidsWrapIn, hasBreakBoundary, parseBreakpoints, readBreakpoints, readFixtureEntries, renderGateSummary, specimenKindsIn, styleDeclarationsIn } from './reflow.mjs';
 
-const REPO_ROOT = new URL('..', import.meta.url).pathname;
+const REPO_ROOT = new URL('../../../', import.meta.url).pathname;
 
 /** Scan a source snippet the way the gate scans a fixture. */
 function scan(source) {
@@ -281,7 +281,7 @@ test('a responsive value of a breakpoint the repo does not declare is reported',
 
 	assert.deepEqual(result.violations, []);
 	assert.equal(result.undecidable.length, 1, 'a breakpoint the gate cannot place is not passed');
-	assert.match(result.undecidable[0].reason, /not a breakpoint this repo declares/);
+	assert.match(result.undecidable[0].reason, /not a breakpoint this repository declares/);
 });
 
 test('a value this gate cannot read is reported, not passed', () => {
@@ -563,7 +563,7 @@ test('the exclusion report shows the allowance and the reason', () => {
 	assert.match(report, /out of scope/);
 	assert.match(
 		report,
-		/src\/editorial\/table-code\.tsx \(white-space: nowrap ×2 \/ allowed 2\)/,
+		/src\/editorial\/blocks\/table.tsx \(white-space: nowrap ×2 \/ allowed 2\)/,
 		'the report prints the used and the allowed count',
 	);
 	for (const exclusion of SHIPPED_DECLARATION_EXCLUSIONS) {

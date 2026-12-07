@@ -84,7 +84,7 @@ import {
 	waitForServer,
 } from './authz-fixture.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const PORT = process.env.ADMIN_AUTHZ_PORT ?? '3111';
 const EXTERNAL_BASE_URL = process.argv[2] ?? null;
 const OUT_PATH = resolve(

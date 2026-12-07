@@ -14,7 +14,7 @@
  * whether production still matches the contract we recorded for it.
  *
  * This gate compares five dimensions against
- * `quality/cloudflare-config-drift.json`:
+ * `quality/config-drift.json`:
  *
  *   bindings       the production binding set: types, text values, D1 /
  *                  R2 targets, rate-limit namespaces and budgets. Secret
@@ -87,9 +87,9 @@ import {
 import { looksLikeCredentialValue } from '../_secret/scan.mjs';
 import { parseHeadersFile } from '../check-security/headers.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
-export const RECORD_PATH = 'quality/cloudflare-config-drift.json';
+export const RECORD_PATH = 'quality/config-drift.json';
 export const FIXTURE_DIR = 'quality/fixtures/cloudflare-config-drift';
 /**
  * The runbook row that documents the Workers Builds commands. A fixed

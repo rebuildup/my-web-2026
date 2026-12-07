@@ -7,10 +7,10 @@
  * What this captures
  * ------------------
  * The SHIPPED previews of the "melting face" brand motif: the
- * Storybook stories `src/personal/melting-face/MeltingFace.stories.tsx`
+ * Storybook stories `src/personal/melting-face/Page.stories.tsx`
  * (`Default` for the motif itself, `Fallback` for the text-only
  * alt/fallback rendering) rendering the data the document is proved
- * against (`src/personal/melting-face/MeltingFace.preview.ts`). The
+ * against (`src/personal/melting-face/Page.preview.ts`). The
  * captures are not drawings of the document — they are the previews
  * themselves, so a screenshot in a pull request cannot show something
  * the component does not render.
@@ -104,12 +104,12 @@ import {
 	MELTING_FACE_LEGEND,
 	MELTING_FACE_SECTIONS,
 	meltingFaceMotifBullets,
-} from '../src/personal/melting-face/MeltingFace.preview.ts';
+} from '../../../src/personal/melting-face/Page.preview.ts';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 
 /** The shipped story module the capture renders. */
-export const STORY_MODULE = 'src/personal/melting-face/MeltingFace.stories.tsx';
+export const STORY_MODULE = 'src/personal/melting-face/Page.stories.tsx';
 
 /** The shipped stories the capture renders, one artefact each. */
 export const STORY_PREVIEW = 'Default';

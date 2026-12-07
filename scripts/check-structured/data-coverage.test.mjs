@@ -10,7 +10,7 @@ import {
 	parseRoutePaths,
 } from './data-coverage.mjs';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const CONTRACT = JSON.parse(
 	readFileSync(join(ROOT, 'src/editorial/structured-data/contract.json'), 'utf8'),
 );

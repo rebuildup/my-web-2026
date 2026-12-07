@@ -62,7 +62,7 @@ import { MAX_EVIDENCE_WIDTH, assertEvidenceSize } from '../../_lazy/media-image.
 import { runLayoutStressCheck } from '../../check-layout/stress.mjs';
 import { STRESS_STORY_IDS, TOLERANCE_PX } from '../../layout/stress.mjs';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 const TMP = join(ROOT, '.tmp');
 const HTML_REPORT = join(TMP, 'layout-stress-report.html');
 const WEBP_TARGET = join(ROOT, 'docs/verification/compat/stress-story.webp');

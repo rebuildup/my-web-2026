@@ -70,7 +70,7 @@ import {
 	renderGateSummary,
 } from '../../check-a11y-image/alt.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 
 /** The states the screen shows, in render order. */
 export const EXPECTED_CASES = [

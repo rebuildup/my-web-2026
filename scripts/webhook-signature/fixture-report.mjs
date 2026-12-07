@@ -39,7 +39,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, resolve } from 'node:path';
 import process from 'node:process';
-import { FIXTURE_NOW_SECONDS, runWebhookFixtures } from '../src/http/webhooks/fixtures.ts';
+import { FIXTURE_NOW_SECONDS, runWebhookFixtures } from '../../src/http/webhooks/fixtures.ts';
 import {
 	failureReport,
 	fixtureFailures,
@@ -68,7 +68,7 @@ const outPath = isAbsolute(rawOut ?? '')
 
 // Derived, never literal: `version:check` forbids release literals in
 // scripts/ and `package.json#version` is the single source of truth.
-const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+const { version } = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
 
 const outcomes = await runWebhookFixtures();
 const failures = fixtureFailures(outcomes);

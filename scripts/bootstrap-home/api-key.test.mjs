@@ -22,7 +22,7 @@ import { describe, it } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const SCRIPT = resolve(HERE, 'scripts/bootstrap-home/api-key.mjs');
+const SCRIPT = resolve(HERE, 'api-key.mjs');
 
 // Extract pure helpers from the script via a thin shim. We do not
 // want to import the whole module because it runs at import time

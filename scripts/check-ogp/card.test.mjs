@@ -20,7 +20,7 @@ import {
 } from '../ogp/card-contract.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = resolve(HERE, '..');
+const REPO_ROOT = resolve(HERE, '../../');
 const CONTRACT = readContract();
 const POLICY = policyFromContract(CONTRACT);
 

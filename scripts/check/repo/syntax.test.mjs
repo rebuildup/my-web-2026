@@ -35,7 +35,7 @@ import {
 	tokenize,
 } from './syntax.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 const CHECKER = join(REPO_ROOT, 'scripts/check/repo/syntax.mjs');
 const SHIPPED_MANIFEST = join(REPO_ROOT, 'quality/ui/css-standards.json');
 
@@ -88,7 +88,7 @@ function fixture(css, t, manifestPatch = {}) {
 		vocabulary: { ...manifest.vocabulary, ...(manifestPatch.vocabulary ?? {}) },
 		allowlist,
 	};
-	mkdirSync(join(root, 'quality'), { recursive: true });
+	mkdirSync(join(root, 'quality/ui'), { recursive: true });
 	mkdirSync(join(root, 'src/surface'), { recursive: true });
 	writeFileSync(
 		join(root, 'quality/ui/css-standards.json'),

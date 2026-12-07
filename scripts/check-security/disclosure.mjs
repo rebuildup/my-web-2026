@@ -63,7 +63,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { looksLikeCredentialValue } from '../_secret/scan.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 export const DEFAULT_MANIFEST_PATH = 'quality/security/disclosure.json';
 export const FIXTURE_DIR = 'quality/fixtures/security-disclosure';

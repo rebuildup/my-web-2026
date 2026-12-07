@@ -68,9 +68,9 @@ import {
 	WCAG_REFERENCE,
 	createCaptionSourceResolver,
 	evaluateVideo,
-} from '../../check-a11y-video/run.mjs';
+} from '../../check-a11y-video/caption.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 
 /** The static states the screen compares, with the rule each must resolve to. */
 export const CASES = [
@@ -569,7 +569,7 @@ async function main() {
 	const options = parseArgs(process.argv.slice(2));
 	if (options.capture) assertWebpOutputPath(options.screenshot);
 
-	const { collectEvidence, renderGateSummary } = await import('../../check-a11y-video/run.mjs');
+	const { collectEvidence, renderGateSummary } = await import('../../check-a11y-video/caption.mjs');
 	const gate = collectEvidence();
 	if (gate.violations.length > 0) {
 		process.stderr.write(`${renderGateSummary(gate)}\n`);

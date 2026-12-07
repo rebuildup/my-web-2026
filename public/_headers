@@ -134,7 +134,7 @@
 # the ANCESTOR's origin, which is the host.) Do NOT write
 # `*`: that is precisely the third-party framing this issue denies.
 # `scripts/check-frame/ancestors-policy.mjs` enforces both directions, and
-# `test/integration/frame-ancestors.test.ts` proves the Worker half.
+# `test/contract/edge/frame-ancestors.test.ts` proves the Worker half.
 # ---------------------------------------------------------------------------
 
 /tools/:slug/app/*

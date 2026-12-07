@@ -28,7 +28,7 @@
  * nothing: editing `cloudflare.config.ts` moves the expectation and the
  * observation together, so the drift goes green again in the same commit.
  * The expectation therefore lives in data —
- * `quality/cloudflare-config-drift.json` — which is reviewable as a
+ * `quality/config-drift.json` — which is reviewable as a
  * config decision and diffable as a change.
  *
  * Status-only output (AGENTS.md §4)

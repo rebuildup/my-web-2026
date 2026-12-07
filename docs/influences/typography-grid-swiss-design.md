@@ -5,7 +5,7 @@
 > Audience: contributor, agent, future-self
 > 典拠: Issue #527 が引用する Miro の見出し語「好きなもの > デザイン > タイポグラフィ/グリッドシステム/スイスデザイン」
 > 機械検証: scripts/parity/personal/grid-choices.test.mjs
-> プレビュー: src/personal/typography-grid-swiss/TypographyGridChoices.stories.tsx
+> プレビュー: src/personal/typography-grid-swiss/Choices.stories.tsx
 
 この文書は、Issue #527 が引用する Miro の 3 概念（タイポグラフィ / グリッドシステム / スイスデザイン）を、**token の移植ではなく視覚判断の背景**として採否を記録するものである。画面の見た目の模倣ではない。判断の理由と採用・保留・却下の記録である。
 

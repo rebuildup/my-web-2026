@@ -165,7 +165,7 @@ function stateVerificationId(state: string): string {
  */
 async function seedState(seed: SeededState): Promise<void> {
 	await env.DB.prepare(
-		`INSERT OR REPLACE INTO verification (id, id, value, expiresAt, createdAt, updatedAt)
+		`INSERT OR REPLACE INTO verification (id, identifier, value, expiresAt, createdAt, updatedAt)
 		 VALUES (?, ?, ?, ?, ?, ?)`,
 	)
 		.bind(

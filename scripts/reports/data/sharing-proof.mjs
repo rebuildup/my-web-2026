@@ -49,7 +49,7 @@ import { fileURLToPath } from 'node:url';
 import { LOCAL_STATE_DIR, R2_BUCKET_NAME } from '../../_cloudflare/identity.mjs';
 import { getObject, putObject } from '../../lib/runtime/r2.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 const PORT = Number(process.env.R2_PROOF_PORT ?? 4183);
 const BASE_URL = `http://127.0.0.1:${PORT}`;
 

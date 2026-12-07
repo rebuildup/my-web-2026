@@ -24,7 +24,7 @@ import { fileURLToPath } from 'node:url';
 import { extractSecretNames, parseArgs } from './names.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const SOURCE = readFileSync(resolve(HERE, 'scripts/infisical/names.mjs'), 'utf8');
+const SOURCE = readFileSync(resolve(HERE, 'names.mjs'), 'utf8');
 
 describe('extractSecretNames', () => {
 	it('returns sorted unique names from NAME=value lines', () => {

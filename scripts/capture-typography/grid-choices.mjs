@@ -6,7 +6,7 @@
  * What this captures
  * ------------------
  * The SHIPPED preview of the influence record: the Storybook story
- * `src/personal/typography-grid-swiss/TypographyGridChoices.stories.tsx`
+ * `src/personal/typography-grid-swiss/Choices.stories.tsx`
  * rendering the data the record is proved against. The capture is not a
  * drawing of the record — it is the record's own preview, so a
  * screenshot in a pull request cannot show something the site does not
@@ -79,12 +79,12 @@ import { createReadStream, existsSync, mkdirSync, statSync, writeFileSync } from
 import { createServer } from 'node:http';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TYPOGRAPHY_GRID_CHOICES } from '../src/personal/typography-grid-swiss/TypographyGridChoices.preview.ts';
+import { TYPOGRAPHY_GRID_CHOICES } from '../../src/personal/typography-grid-swiss/Choices.preview.ts';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** The shipped story module the capture renders. */
-export const STORY_MODULE = 'src/personal/typography-grid-swiss/TypographyGridChoices.stories.tsx';
+export const STORY_MODULE = 'src/personal/typography-grid-swiss/Choices.stories.tsx';
 
 /** The shipped story whose `render` output the capture renders. */
 export const STORY_EXPORT = 'Default';

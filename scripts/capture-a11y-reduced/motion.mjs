@@ -93,7 +93,7 @@ import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WCAG_MAPPING, collectEvidence } from '../check-reduced/motion.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** The shipped story the capture renders, in both preference contexts. */
 export const STORY_MODULE = 'src/home/access/reduced-motion.stories.tsx';

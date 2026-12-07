@@ -22,7 +22,7 @@ import {
 	screenshotBudgetVerdict,
 } from './diff-report.mjs';
 
-const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /**
  * Regression suite for the meaning-diff verification report (Issue #426).

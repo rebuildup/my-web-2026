@@ -49,7 +49,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { evaluateIndexBoundary, routeModuleCandidates } from '../lib/runtime/boundary.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 const PATHS = {
 	routeTree: join(REPO_ROOT, 'src/routeTree.gen.ts'),

@@ -2,11 +2,11 @@
 
 > 「公開 article の文言は古びるか」を問う gate（Issue #437）が、**どの article
 > source を実際に読んだのか** を記録する手順。
-> 契約の本文は [`../domain/content-review.md`](../domain/content-review.md)、
+> 契約の本文は [`../../domain/content-review.md`](../../domain/content-review.md)、
 > owner の記録の正本は
-> [`../../quality/stale-review.json`](../../quality/stale-content-review.json)、
+> [`../../../quality/stale-review.json`](../../../quality/stale-review.json)、
 > 検査は
-> [`../../scripts/check-stale/content-review.mjs`](../../scripts/check-stale/content-review.mjs)。
+> [`../../../scripts/check-stale/content-review.mjs`](../../../scripts/check-stale/content-review.mjs)。
 > Issue #437 の運用手順は
 > [`stale-content-review.md`](stale-content-review.md)。
 
@@ -137,7 +137,7 @@ pnpm run copy:stale:check
 - `content/articles/**/*.md` は宣言済みなので、置けば自動的に走査される。
 - 置いた直後は文面が `unrecorded` になる。**gate は赤にならない**
   （outstanding として報告されるだけ）。
-- owner が `quality/stale-content-review.json` に record を書くと
+- owner が `quality/stale-review.json` に record を書くと
   `covered` になる。
 
 ## 6. 対象外（宣言済みの対象外）

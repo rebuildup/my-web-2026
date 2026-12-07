@@ -34,7 +34,7 @@ Issue #813（2026-11-02）。
 ## 2. 実測（この判断の根拠）
 
 判断の前に、実際に何件がどの状態にあるかを数えた。以下の数値はすべて
-`docs/migration/portfolio-2025-inventory.json`、`src/portfolio/data/seed.ts`、
+`docs/migration/portfolio-2025/inventory.json`、`src/portfolio/data/seed.ts`、
 `migrations/0007_portfolio.sql` から読んだものである。
 
 ### 2.1 移行台帳 151 件
@@ -45,7 +45,7 @@ Issue #813（2026-11-02）。
 | `owner-recorded` | 4 | `Tool developer` 3 / `Plugin developer` 1 |
 | （なし） | 83 | `null` |
 
-`owner-recorded` の 4 件は `docs/migration/portfolio-2025-role-overrides.json`
+`owner-recorded` の 4 件は `docs/migration/portfolio-2025/role-overrides.json`
 の `role_overrides` である（`aulymo-v01` / `aulymo_v02` / `aulymo_v03` →
 `Tool developer`、`MultiSlicer` → `Plugin developer`）。4 件とも `grounded: true`
 で、`docs/personal/domain.md §8 'Tool / plugin development'` を出典に持つ。

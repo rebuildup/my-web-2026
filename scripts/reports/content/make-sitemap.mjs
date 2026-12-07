@@ -47,7 +47,7 @@ import { createServer } from 'node:http';
 import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 const XML_PATH = join(ROOT, '.tmp', 'sitemap-verification', 'sitemap.xml');
 const WEBP_TARGET = join(ROOT, 'docs/verification/seo/sitemap-browser.webp');
 const WEBP_WIDTH = 1280;

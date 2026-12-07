@@ -1,7 +1,7 @@
 # attestation と build output byte の照合記録（v0.9.0 / run 44014355896 / commit bf755716）
 
 [Issue #448](https://github.com/rebuildup/my-web-2026/issues/448)
-（[ADR-0035](../../adr/ADR-0035-artifact-attestation.md)）の required verification である
+（[artifact attestation policy](../../security/supply-chain/artifact-attestation.md)）の required verification である
 「最終 manifest を artifact と bytes の両方に対して照合する」実行記録。
 
 `60c72b08` の記録（[同日付](./attestation-byte-comparison-2026-11-17-60c72b08.md)）に続く

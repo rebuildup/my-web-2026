@@ -26,7 +26,7 @@ because the canonical production deploy path is Cloudflare Workers
 Builds (uses the `build_token_uuid` binding in
 `wrangler.production.jsonc#routes`-adjacent worker settings), NOT
 `CLOUDFLARE_API_TOKEN`. See
-[`docs/runbook/ci/cloudflare-workers-builds.md`](../runbook/cloudflare-workers-builds.md)
+[`docs/runbook/ci/cloudflare-workers-builds.md`](../runbook/ci/cloudflare-workers-builds.md)
 for the canonical release sequence.
 
 ## Direct consumers (`process.env.CLOUDFLARE_API_TOKEN`)

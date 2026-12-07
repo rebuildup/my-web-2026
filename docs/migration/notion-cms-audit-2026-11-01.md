@@ -33,7 +33,7 @@ Notion（未接続）        D1 portfolio_project / portfolio_link / portfolio_m
 | detail の 1 リクエストは **3 query 以下**、list の budget は page size に対し sub-linear | `PORTFOLIO_DETAIL_QUERY_BUDGET = 3`, `portfolioListQueryBudget()` |
 | D1 の公開データを書く runtime 経路は存在しない（書き手は `scripts/{seed,migrate,publish}-*` のみ） | `grep -rn portfolio_project src scripts` |
 | メディア URL は 1 箇所でしか合成されない。`portfolio/` 以外の key は `null` になる | `src/portfolio/media/assets.ts` `composeMediaUrl` |
-| 公開された project の media 行だけが配信対象。行が外れれば即座に配信停止 | `src/portfolio/media/assets/approval.ts` |
+| 公開された project の media 行だけが配信対象。行が外れれば即座に配信停止 | `src/portfolio/media/approval.ts` |
 | 不正な href は inert な marker として描画される（silent rewrite しない） | `src/portfolio/markdown/lexer.ts` `classifyHref` |
 | Notion 由来 HTML の sanitizer は存在するが **ingest 経路に接続されていない** | `src/portfolio/markdown/notion.ts`, `docs/portfolio/decisions.md` Decision 6 |
 | admin に portfolio の編集 surface はない（emoji / images / invitations / keys のみ） | `src/admin/**` |
@@ -62,9 +62,9 @@ Notion（未接続）        D1 portfolio_project / portfolio_link / portfolio_m
 
 | 事実 | 出典 |
 | --- | --- |
-| 権利記録は `quality/asset-license-inventory.json`（`asset-license-inventory.v1`） | `src/legal/inventory.ts` `INVENTORY_SCHEMA` |
+| 権利記録は `quality/licensing/license-inventory.json`（`asset-license-inventory.v1`） | `src/legal/inventory.ts` `INVENTORY_SCHEMA` |
 | 判定は記録から **導出** され、記録の無い asset は cleared にならない（fail-closed） | `src/legal/contract.ts` `evaluateAssetLicense` |
-| 記録の scope は `public/**` と訪問者が取得する参照資産 | `quality/asset-license-inventory.json#scope` |
+| 記録の scope は `public/**` と訪問者が取得する参照資産 | `quality/licensing/license-inventory.json#scope` |
 | **旧サイト由来の asset は 1 件も記録されていない**（`my-web-2025` / `legacy` / `portfolio/` の記載なし） | `grep` |
 
 したがって #766 のメディア移行は、**全件が「権利未記録」から始まる**。
@@ -107,9 +107,9 @@ Issue #78（closed 2026-10-03）は legacy 151 件の分類と D1 への移行�
 
 | 資産 | 内容 | #765/#766 での扱い |
 | --- | --- | --- |
-| `docs/migration/portfolio-2025-to-2026-classification.json` | 159 行（151 legacy + 8 NEW）の二軸分類。eligible 48 / rewrite_required 12 / mechanical_drop 91 / new_candidate 8 | 台帳の **基礎として再利用** する（再分類は差分確認のみ） |
+| `docs/migration/portfolio-2025/classification.json` | 159 行（151 legacy + 8 NEW）の二軸分類。eligible 48 / rewrite_required 12 / mechanical_drop 91 / new_candidate 8 | 台帳の **基礎として再利用** する（再分類は差分確認のみ） |
 | `docs/migration/portfolio-2025-owner-review.md` | blocker 別の owner 判断面 | 同じ判断面を Notion 移行に引き継ぐ |
-| `docs/migration/portfolio-2025-role-overrides.json` | `role_overrides` 4 件、`publication_overrides` **空** | owner 承認は 0 件のまま。agent は追加しない |
+| `docs/migration/portfolio-2025/role-overrides.json` | `role_overrides` 4 件、`publication_overrides` **空** | owner 承認は 0 件のまま。agent は追加しない |
 | `scripts/tasks/from-2025.mjs` | 分類器 | そのまま使える |
 | `scripts/migrate-portfolio/from-2025.mjs` | D1 への apply。collision を exit 3 で拒否 | D1 への projection の前例。ADR-0018 §3.1 案 A の apply と同型 |
 | `scripts/verify/portfolio.mjs` | 公開条件の検証 | 公開条件の SoT として再利用 |
@@ -140,7 +140,7 @@ git clone https://github.com/rebuildup/my-web-2025 .reference/my-web-2025
 node scripts/audit/legacy-portfolio.mjs --source .reference/my-web-2025 --format=summary
 
 # 既存の権利記録に legacy asset が無いこと
-grep -c 'my-web-2025\|legacy' quality/asset-license-inventory.json   # → 0
+grep -c 'my-web-2025\|legacy' quality/licensing/license-inventory.json   # → 0
 
 # 接続境界
 pnpm run integration:scope:check

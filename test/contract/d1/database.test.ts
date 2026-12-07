@@ -22,7 +22,7 @@ import { REACTIONS_MIGRATIONS } from '../../support/reactions-schema.ts';
  * hand-maintained copy of the schema.
  *
  * The Better Auth schema is already applied by
- * `test/setup/better-auth-schema.ts`; access tables are not
+ * `test/setup/betterAuthSchema.ts`; access tables are not
  * queried on the home route's read path (only hit/count via the
  * external API), so they are intentionally NOT bootstrapped here.
  *

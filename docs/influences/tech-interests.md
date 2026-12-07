@@ -4,8 +4,8 @@
 > Visibility: public (MIT)
 > Audience: owner, contributor, agent, future-self
 > Issue: #528（`docs(influences): AI・OS・言語・フレームワークの関心を事実ベースで管理`）
-> Preview: `src/personal/tech-interests/TechInterests.stories.tsx`（Storybook の `personal/Tech interests`）
-> Data: `src/personal/tech-interests/TechInterests.preview.ts`
+> Preview: `src/personal/tech-interests/Page.stories.tsx`（Storybook の `personal/Tech interests`）
+> Data: `src/personal/tech-interests/Page.preview.ts`
 > Grounded: 2026-10-28
 
 Miro の board「好きなもの > 開発・AI」のうち、**言語 / OS / ライブラリ / フレームワーク** と **AI（モデル / 開発ツール）** の関心を、スキルの表示ではなく事実ベースで管理するための文書である。

@@ -21,7 +21,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { CLAIM_NEGATIONS, CLAIM_PATTERNS, CLAIM_QUALIFIERS, EXPECTED_FIXTURE_FILES, EXPECTED_SCOPE_FIXTURE_FILES, FIXTURE_FAIL_DIR, FIXTURE_PASS_DIR, FIXTURE_REFERENCE_DATE, REVIEW_RECORD_STATES, REVIEW_STATES, RULES, SCOPE_DECISIONS, SCOPE_DISPOSITIONS, SCOPE_FIXTURE_ROOT, WCAG_22_A_AA_UNIVERSE, WCAG_22_CRITERIA, WCAG_22_OBSOLETE_CRITERIA, auditCriterionUniverse, auditFixtures, auditMatrix, auditScopeDecisions, auditScopeDispositions, auditScopeFixtures, citesCanonicalMatrix, collectClaimSurfaceFiles, collectEvidence, compareCriterionSets, compareCriterionUniverse, compareFixtureExpectations, compareScopeDecisions, daysBetween, findClaims, isIsoDate, loadScopeDecisions, looksLikeTableCoverageReason, parseOptions, parseScopeDecisionTable, renderGateSummary, validateShape } from './review-matrix.mjs';
 
-const REPO_ROOT = resolve(fileURLToPath(import.meta.url), '../..');
+const REPO_ROOT = resolve(fileURLToPath(import.meta.url), '../../../');
 const TODAY = '2026-10-23';
 
 /** Every criterion the vocabulary knows. */
@@ -699,7 +699,7 @@ test('a claim that does not name the record is not backed', () => {
 		true,
 	);
 	assert.equal(
-		citesCanonicalMatrix('see quality/wcag-review-matrix.json', { repoRoot: REPO_ROOT }),
+		citesCanonicalMatrix('see quality/ui/review-matrix.json', { repoRoot: REPO_ROOT }),
 		true,
 	);
 	assert.equal(
@@ -1180,7 +1180,7 @@ test('the report reads the recorded axe-violation state from the ledger', () => 
 	};
 	const evidence = { ...collectEvidence({ today: TODAY, repoRoot: REPO_ROOT }), matrix };
 	const report = renderGateSummary(evidence);
-	assert.match(report, /e2e\/a11y\/axe-baseline\.json/);
+	assert.match(report, /browser\/a11y\/axe-baseline\.json/);
 	assert.match(report, /hold 0 entries/);
 });
 

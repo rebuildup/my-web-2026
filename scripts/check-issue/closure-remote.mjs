@@ -146,7 +146,7 @@ function parseArgs(argv) {
 	const args = {
 		repo: DEFAULT_REPO,
 		since: null,
-		record: 'quality/issue-closure-ledger.json',
+		record: 'quality/ledgers/closure-ledger.json',
 	};
 	for (const arg of argv.slice(2)) {
 		const repo = /^--repo=(.+)$/.exec(arg);

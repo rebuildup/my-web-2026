@@ -108,7 +108,7 @@ export interface AuditedStoryFile {
  */
 export const AUDITED_STORY_FILES: readonly AuditedStoryFile[] = [
 	{
-		file: 'src/admin/emoji-catalog/catalog.stories.tsx',
+		file: 'src/admin/emoji/catalog.stories.tsx',
 		title: 'admin/EmojiCatalog',
 		exports: ['Populated', 'Empty', 'DisabledOnly'],
 		expect: 'pass',
@@ -122,7 +122,7 @@ export const AUDITED_STORY_FILES: readonly AuditedStoryFile[] = [
 		note: 'Analytics consent — the consent states a first-time visitor meets.',
 	},
 	{
-		file: 'src/editorial/cjk-line-break.stories.tsx',
+		file: 'src/editorial/type/break.stories.tsx',
 		title: 'editorial/CJK line-break',
 		exports: ['Default', 'LocaleOptIn', 'LocaleOptInWithCjkTypography'],
 		expect: 'pass',
@@ -150,7 +150,7 @@ export const AUDITED_STORY_FILES: readonly AuditedStoryFile[] = [
 		note: 'Heading glyphs — the fr / de / pt / ru heading fixture.',
 	},
 	{
-		file: 'src/editorial/language-of-parts.stories.tsx',
+		file: 'src/editorial/type/parts.stories.tsx',
 		title: 'Editorial/LanguageOfParts',
 		exports: ['Gallery'],
 		expect: 'pass',
@@ -185,7 +185,7 @@ export const AUDITED_STORY_FILES: readonly AuditedStoryFile[] = [
 		note: 'State mark — the vocabulary of the state symbols.',
 	},
 	{
-		file: 'src/editorial/pseudo-locale-stress.stories.tsx',
+		file: 'src/editorial/type/stress.stories.tsx',
 		title: 'editorial/Pseudo locale stress',
 		exports: ['Default'],
 		expect: 'pass',
@@ -206,7 +206,7 @@ export const AUDITED_STORY_FILES: readonly AuditedStoryFile[] = [
 		note: 'Tokens — the raw palette the semantic tokens are derived from.',
 	},
 	{
-		file: 'src/external-api/ExternalReadCard.stories.tsx',
+		file: 'src/external-api/ReadCard.stories.tsx',
 		title: 'external-api/ExternalReadCard',
 		exports: [
 			'Fresh',

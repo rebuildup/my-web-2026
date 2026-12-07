@@ -22,7 +22,7 @@ import {
  * re-validates the committed file, which is the one this repository ships.
  */
 
-const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../');
 const TODAY = '2026-11-01';
 
 const COMMITTED = JSON.parse(readFileSync(join(REPO_ROOT, SNAPSHOT_PATH), 'utf8'));
@@ -55,7 +55,7 @@ describe('the committed snapshot', () => {
 		// Advisory age warnings precede the `ok:` summary line once the
 		// committed snapshot exceeds WINDOW_DAYS; multiline matching keeps
 		// the test aligned with the contract that age is advisory only.
-		assert.match(output, /^ok: src\/home\/current\/git-facts\.json:/m);
+		assert.match(output, /^ok: src\/home\/now\/data\/git-facts\.json:/m);
 	});
 });
 

@@ -28,7 +28,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const _REPO_ROOT = resolve(HERE, '..');
+const _REPO_ROOT = resolve(HERE, '../../');
 
 const INFISICAL_API_URL_DEFAULT = 'https://secrets.rebuildup.dev';
 const SPAWN_TIMEOUT_MS = 30_000;

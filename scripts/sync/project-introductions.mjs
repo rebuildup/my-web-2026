@@ -7,7 +7,7 @@
  *
  * What it does
  * ------------
- *   1. reads the committed snapshot at `src/projects/snapshots/<id>.json`
+ *   1. reads the committed snapshot at `src/projects/<id>.json`
  *      (the last known introduction);
  *   2. performs the three allowlisted GitHub reads defined in
  *      `scripts/_project/introduction.mjs` — repository metadata, the
@@ -51,8 +51,8 @@ import {
 	validateSnapshot,
 } from '../_project/introduction.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-export const SNAPSHOT_DIR = join(REPO_ROOT, 'src/projects/snapshots');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
+export const SNAPSHOT_DIR = join(REPO_ROOT, 'src/projects');
 
 const USAGE = `sync-project-introductions — fetch one allowlisted public README
 

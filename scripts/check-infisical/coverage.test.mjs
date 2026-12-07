@@ -27,7 +27,7 @@ import {
 } from '../_cloudflare/contract.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const SCRIPT = resolve(HERE, 'scripts/check-infisical/coverage.mjs');
+const SCRIPT = resolve(HERE, 'coverage.mjs');
 
 /** Run the real script and capture stdout + exit status. */
 function runScript() {
@@ -53,7 +53,8 @@ function runScript() {
 function runWithStubContract(contractSource) {
 	const repo = mkdtempSync(join(tmpdir(), 'infisical-coverage-'));
 	try {
-		mkdirSync(join(repo, 'scripts'), { recursive: true });
+		mkdirSync(join(repo, 'scripts/check-infisical'), { recursive: true });
+		mkdirSync(join(repo, 'scripts/_cloudflare'), { recursive: true });
 		writeFileSync(
 			join(repo, 'scripts/check-infisical/coverage.mjs'),
 			readFileSync(SCRIPT, 'utf8'),

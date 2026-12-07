@@ -99,7 +99,7 @@ export const TYPOGRAPHY_GRID_CHOICES: {
 		source:
 			'Issue #527 が引用する Miro の見出し語「好きなもの > デザイン > タイポグラフィ/グリッドシステム/スイスデザイン」',
 		verification: 'scripts/parity/personal/grid-choices.test.mjs',
-		preview: 'src/personal/typography-grid-swiss/TypographyGridChoices.stories.tsx',
+		preview: 'src/personal/typography-grid-swiss/Choices.stories.tsx',
 	},
 	sections: [
 		{

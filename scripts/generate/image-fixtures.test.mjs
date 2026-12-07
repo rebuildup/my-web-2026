@@ -27,7 +27,7 @@ import { FIXTURES, fixtureSvg, render } from './image-fixtures.mjs';
  * SSR runtime never load it.
  */
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 describe('generate-image-fixtures — declared dimensions', () => {
 	it('renders each fixture at exactly the size the table declares', async () => {

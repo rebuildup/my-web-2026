@@ -49,7 +49,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 const TMP_DIR = join(REPO_ROOT, '.tmp', 'tool-artifact-inventory-shot');
 const FIXTURE_DIR = join(TMP_DIR, 'fixture');
 const HTML_PATH = join(TMP_DIR, 'tool-artifact-inventory.html');

@@ -18,8 +18,8 @@ import {
 } from '../_secret/scan.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = resolve(HERE, '..');
-const SCRIPT = resolve(HERE, 'scripts/scan/secrets.mjs');
+const REPO_ROOT = resolve(HERE, '../../');
+const SCRIPT = resolve(HERE, 'secrets.mjs');
 
 /**
  * Synthetic credential values.
@@ -234,7 +234,7 @@ describe('allowlist', () => {
 	it('covers a scanner file that legitimately contains shapes', async () => {
 		const own = await scanContent(
 			'scripts/_secret/scan.mjs',
-			readFileSync(resolve(HERE, 'scripts/_secret/scan.mjs'), 'utf8'),
+			readFileSync(resolve(HERE, '../_secret/scan.mjs'), 'utf8'),
 		);
 		assert.deepEqual(partition(own).failures, [], 'the detector table must not flag itself');
 	});
@@ -242,7 +242,7 @@ describe('allowlist', () => {
 	it('waives only the two fixture detectors in the CLI wrapper', async () => {
 		const wrapper = await scanContent(
 			'scripts/scan/secrets.mjs',
-			readFileSync(resolve(HERE, 'scripts/scan/secrets.mjs'), 'utf8'),
+			readFileSync(resolve(HERE, 'secrets.mjs'), 'utf8'),
 		);
 		const { failures, waived } = partition(wrapper);
 		assert.deepEqual(failures, [], 'the self-test fixtures must be waived, not blocking');
@@ -314,7 +314,7 @@ describe('scanContent — termination', () => {
 			// like `/(?!x)/`. That hangs the gate on every PR, so the loop must
 			// advance `lastIndex` itself. Exercised through the real engine with
 			// a deliberately degenerate detector.
-			const engine = readFileSync(resolve(HERE, 'scripts/_secret/scan.mjs'), 'utf8').replace(
+			const engine = readFileSync(resolve(HERE, '../_secret/scan.mjs'), 'utf8').replace(
 				'regex: /\\b(mk_home_[A-Za-z]{32})\\b/,',
 				'regex: /(?!never-matches)/,',
 			);
@@ -396,9 +396,10 @@ describe('CLI — self-test', () => {
 		// clean bill of health.
 		const repo = mkdtempSync(join(tmpdir(), 'scan-secrets-selftest-'));
 		try {
-			mkdirSync(join(repo, 'scripts'), { recursive: true });
+			mkdirSync(join(repo, 'scripts/scan'), { recursive: true });
+			mkdirSync(join(repo, 'scripts/_secret'), { recursive: true });
 			cpSync(SCRIPT, join(repo, 'scripts/scan/secrets.mjs'));
-			const table = readFileSync(resolve(HERE, 'scripts/_secret/scan.mjs'), 'utf8').replace(
+			const table = readFileSync(resolve(HERE, '../_secret/scan.mjs'), 'utf8').replace(
 				'regex: /\\b(mk_home_[A-Za-z]{32})\\b/,',
 				'regex: /(?!never-matches)/,',
 			);
@@ -446,9 +447,10 @@ describe('selfTestVerdict', () => {
 describe('CLI — bundle scan', () => {
 	function bundleRepo(files) {
 		const repo = mkdtempSync(join(tmpdir(), 'scan-secrets-bundle-'));
-		mkdirSync(join(repo, 'scripts'), { recursive: true });
+		mkdirSync(join(repo, 'scripts/scan'), { recursive: true });
+		mkdirSync(join(repo, 'scripts/_secret'), { recursive: true });
 		cpSync(SCRIPT, join(repo, 'scripts/scan/secrets.mjs'));
-		cpSync(resolve(HERE, 'scripts/_secret/scan.mjs'), join(repo, 'scripts/_secret/scan.mjs'));
+		cpSync(resolve(HERE, '../_secret/scan.mjs'), join(repo, 'scripts/_secret/scan.mjs'));
 		for (const [path, content] of Object.entries(files)) {
 			const absolute = join(repo, path);
 			mkdirSync(dirname(absolute), { recursive: true });
@@ -498,9 +500,10 @@ describe('CLI — bundle scan', () => {
 describe('CLI — repository scan', () => {
 	function isolatedRepo(files) {
 		const repo = mkdtempSync(join(tmpdir(), 'scan-secrets-repo-'));
-		mkdirSync(join(repo, 'scripts'), { recursive: true });
+		mkdirSync(join(repo, 'scripts/scan'), { recursive: true });
+		mkdirSync(join(repo, 'scripts/_secret'), { recursive: true });
 		cpSync(SCRIPT, join(repo, 'scripts/scan/secrets.mjs'));
-		cpSync(resolve(HERE, 'scripts/_secret/scan.mjs'), join(repo, 'scripts/_secret/scan.mjs'));
+		cpSync(resolve(HERE, '../_secret/scan.mjs'), join(repo, 'scripts/_secret/scan.mjs'));
 		for (const [path, content] of Object.entries(files)) {
 			const absolute = join(repo, path);
 			mkdirSync(dirname(absolute), { recursive: true });

@@ -69,8 +69,8 @@ function isIntroduction(value: unknown): value is ProjectIntroduction {
 	if (!isRecord(value)) return false;
 	if (!isString(value.title) || !isRichText(value.lead)) return false;
 	if (!Array.isArray(value.sections) || !value.sections.every(isSection)) return false;
-	if (!Array.isArray(value.relatedRepos)) return false;
-	return value.relatedRepos.every(
+	if (!Array.isArray(value.relatedRepositories)) return false;
+	return value.relatedRepositories.every(
 		(entry: unknown): entry is RelatedRepo =>
 			isRecord(entry) && isString(entry.repo) && isSafeHref(entry.url) && isString(entry.label),
 	);

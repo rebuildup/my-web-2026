@@ -357,7 +357,7 @@ home -> privacy (Issue #496 — `src/home/privacy/notice.tsx` renders the
   (`AssetLicenseReview.tsx`). The **evidence status** is **derived**
   from evidence, never declared by a record, so an asset whose rights
   are unrecorded cannot present itself as cleared. It reads
-  `quality/asset-license-inventory.json`, composes `editorial`
+  `quality/licensing/license-inventory.json`, composes `editorial`
   primitives and touches no binding. The gate that runs it offline is
   `scripts/check-asset/licenses.mjs` (`pnpm run assets:license:check`);
   the verification report is
@@ -372,7 +372,7 @@ home -> privacy (Issue #496 — `src/home/privacy/notice.tsx` renders the
   public surface MUST show that it is unreviewed. The gate is
   fail-visible, not fail-open: the state itself is not an error, but
   HIDING it is (`L022`, checked against the disclosure declared in
-  `quality/asset-license-publication-decision.json`). Rights records
+  `quality/licensing/license-publication.json`). Rights records
   are never fabricated to make a gate quiet.
   Byte-level licence evidence for a Tool's own checkout belongs to
   Issue #466 (`src/tools/artifact-inventory.ts`), so the two owners
@@ -584,7 +584,7 @@ Three deterministic entry points defined in `quality/profile.yaml`:
   `cf:config:drift:check` (Issue #480 — the production Worker
   surface, the development surface, the Workers Builds build / deploy
   commands and the static-asset `_headers` coverage are compared against
-  the recorded contract in `quality/cloudflare-config-drift.json`; one
+  the recorded contract in `quality/config-drift.json`; one
   differing item is one red gate. Offline, credential-free, status-only —
   a `secret` binding is compared as a name and an unexpected text value is
   printed as `<redacted len=N>`; see
@@ -596,7 +596,7 @@ Three deterministic entry points defined in `quality/profile.yaml`:
   `tools:artifact:check` (Issue #466 — a Tool's declared license is
   checked against the license file in the pinned checkout and its
   dependency set against the reviewed record in
-  `quality/tool-artifact-inventory.json`; a shipped Tool whose evidence
+  `quality/artifact-inventory.json`; a shipped Tool whose evidence
   is missing or contradicts the record is an error, and
   `scripts/build/tools.mjs` refuses to publish it) +
   `copy:i18n:check` + `publication:check` +
@@ -678,7 +678,7 @@ Runbook: [`docs/runbook/ci/install-script-audit.md`](docs/runbook/ci/install-scr
 
 One gate is deliberately **not** in the three entry points: the
 dependency advisory gate (Issue #470,
-[`quality/dependency-advisory-gate.json`](quality/dependency-advisory-gate.json),
+[`quality/security/advisory-gate.json`](quality/security/advisory-gate.json),
 `pnpm run dep-audit:check`). It needs the npm registry advisory
 endpoint, and `validate:fast` is offline and read-only by contract, so
 it runs as the `Dependency advisory audit` step of the `validate` job
@@ -715,7 +715,7 @@ Operator reference:
 A third gate is deliberately **not** in the three entry points, and is
 not a CI step either: the operator MFA confirmation audit (Issue #469,
 `pnpm run check:operator-mfa`). It reads one local JSON ledger
-(`quality/operator-mfa-ledger.json`) in which the operator records the
+(`quality/ledgers/mfa-ledger.json`) in which the operator records the
 date they last verified 2FA / Passkey on the GitHub, Cloudflare,
 Infisical and registrar accounts, and classifies each service as
 `confirmed` / `unconfirmed` / `stale` / `missing` (ledger verdict
@@ -827,7 +827,7 @@ hide validation logic inside workflow YAML. Coverage thresholds are
   comment, a decision record) points at it. The owner may not be
   simulated, and an approval record may never be fabricated.
 - Every closure the repository knows about is recorded in
-  `quality/issue-closure-ledger.json` and checked by
+  `quality/ledgers/closure-ledger.json` and checked by
   `pnpm run issue:closure:check` (offline, part of `validate:fast`) and
   `pnpm run issue:closure:audit` (network, CI step). The canonical
   procedure is [`docs/runbook/review/issue-lifecycle.md`](docs/runbook/review/issue-lifecycle.md).

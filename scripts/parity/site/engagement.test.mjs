@@ -6,7 +6,7 @@
  * ----------------
  * The verification document
  * `docs/verification/experience/engagement.md` and the preview data
- * (`src/personal/engagement/Engagement.preview.ts`) still agree, and
+ * (`src/personal/engagement/Page.preview.ts`) still agree, and
  * every record the preview cites still exists:
  *
  *   1. every work's title, period label, role, fact and every
@@ -38,9 +38,9 @@ import {
 	ENGAGEMENT_SOURCES,
 	ENGAGEMENT_VARIANTS,
 	ENGAGEMENT_WORKS,
-} from '../src/personal/engagement/Engagement.preview.ts';
+} from '../../../src/personal/engagement/Page.preview.ts';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 
 /** The verification document this test keeps in step with the preview. */
 const DOCUMENT_PATH = 'docs/verification/experience/engagement.md';

@@ -7,7 +7,7 @@
  * (the "CI report" view a reviewer reads from a local run or a CI log)
  * at `.tmp/stale-content-review-report.html`, and captures it with the
  * Playwright chromium already installed for the E2E suite into
- * `docs/verification/content/stale-text-review.webp` — the path Issue
+ * `docs/verification/content/stale-copy-review.webp` — the path Issue
  * #437 requires in the PR body, with the `.webp` extension substituted
  * for the Issue's literal `.png` (a committed PNG of this report is
  * several times larger for no evidentiary gain).
@@ -35,7 +35,7 @@
  * This script is committed so the required screenshot has a reviewable,
  * reproducible source instead of an uncommitted helper.
  *
- *   node scripts/reports/content/stale-content.mjs
+ *   node scripts/reports/content/stale.mjs
  *   pnpm run verify:stale-text-review-screenshot   # same thing
  *
  * Intermediate artefacts stay in `.tmp/` (gitignored); only the WebP is
@@ -55,9 +55,9 @@ import {
 	runReview,
 } from '../../check-stale/content-review.mjs';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 const HTML_REPORT = join(ROOT, '.tmp/stale-content-review-report.html');
-const WEBP_TARGET = join(ROOT, 'docs/verification/content/stale-text-review.webp');
+const WEBP_TARGET = join(ROOT, 'docs/verification/content/stale-copy-review.webp');
 const WEBP_WIDTH = 1440;
 const WEBP_QUALITY = 80;
 const WEBP_MAX_BYTES = 300 * 1024;

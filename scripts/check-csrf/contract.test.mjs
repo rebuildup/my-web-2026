@@ -15,7 +15,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { collectViolations, stripComments } from './contract.mjs';
 
-const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /**
  * Build a fixture tree that satisfies the contract, so each test only
@@ -31,7 +31,7 @@ function makeFixture(_overrides = {}) {
 	writeFileSync(
 		join(root, 'src', 'http', 'hono.ts'),
 		[
-			"import { csrfGuard } from './middleware/csrf';",
+			"import { csrfGuard } from './middleware/csrf.ts';",
 			'',
 			"externalBoundary.use('/api/v1/*', csrfGuard);",
 			'',
@@ -133,7 +133,7 @@ test('moving the mount below the routers is reported (Hono dispatches in registr
 		writeFileSync(
 			join(root, 'src', 'http', 'hono.ts'),
 			[
-				"import { csrfGuard } from './middleware/csrf';",
+				"import { csrfGuard } from './middleware/csrf.ts';",
 				'',
 				"externalBoundary.route('/api/v1/reactions', reactionsRouter);",
 				"externalBoundary.use('/api/v1/*', csrfGuard);",

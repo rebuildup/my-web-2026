@@ -95,7 +95,7 @@ import {
 } from './i18n.mjs';
 import { DRIFT_FLAGS, analyzeUnit } from '../collect-japanese/text-review.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** Repo-relative path of the corpus fixture. */
 export const CORPUS_PATH = 'test/fixtures/copy/meaning-diff/corpus.json';

@@ -8,7 +8,7 @@
  * ---------------
  * `docs/brand/melting-face.md` is the source of truth for the
  * "melting face" brand motif, and
- * `src/personal/melting-face/MeltingFace.preview.ts` is its
+ * `src/personal/melting-face/Page.preview.ts` is its
  * projection into a Storybook preview:
  *
  *   1. the document's `##` heading set equals the preview's section
@@ -44,7 +44,7 @@ import {
 	MELTING_FACE_LEGEND,
 	MELTING_FACE_SECTIONS,
 	meltingFaceMotifBullets,
-} from '../src/personal/melting-face/MeltingFace.preview.ts';
+} from '../../../src/personal/melting-face/Page.preview.ts';
 import {
 	DEFAULT_ARTEFACT_PATH,
 	FALLBACK_ARTEFACT_PATH,
@@ -56,7 +56,7 @@ import {
 	screenshotBudgetVerdict,
 } from '../../capture/design/face.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 
 /** The document this test keeps in step with the preview. */
 const DOCUMENT_PATH = 'docs/brand/melting-face.md';
@@ -258,7 +258,7 @@ describe('capture policy (Issue #522)', () => {
 	});
 
 	it('captures the shipped stories, not copies of them', () => {
-		assert.equal(STORY_MODULE, 'src/personal/melting-face/MeltingFace.stories.tsx');
+		assert.equal(STORY_MODULE, 'src/personal/melting-face/Page.stories.tsx');
 		assert.equal(STORY_PREVIEW, 'Default');
 		assert.equal(STORY_FALLBACK, 'Fallback');
 	});

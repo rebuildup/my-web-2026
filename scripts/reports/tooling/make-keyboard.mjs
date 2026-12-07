@@ -50,7 +50,7 @@ import { dirname, extname, relative, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 const PORT = Number(process.env.KEYBOARD_VERIFICATION_PORT ?? 15941);
 const BASE_URL = `http://127.0.0.1:${PORT}`;
 const ROUTE = '/keyboard';

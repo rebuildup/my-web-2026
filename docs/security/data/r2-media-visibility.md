@@ -5,7 +5,7 @@
 > what this repository deliberately does **not** enforce.
 
 Authoritative implementation:
-[`src/cloudflare/media/visibility.ts`](../../src/cloudflare/media/visibility.ts).
+[`src/cloudflare/media/visibility.ts`](../../../src/cloudflare/media/visibility.ts).
 Introduced by Issue #459; the read-only bucket key-set audit was added
 by Issue #577 (see [What the key-set audit does](#what-the-key-set-audit-does-issue-577-owner-option-a));
 Issue #634 put the delivery adapter on the request path
@@ -37,7 +37,7 @@ fetched through the Worker route below. That makes the code gates the
 
 What remains outside the repository is the attachment itself. A public
 custom domain on the `MEDIA` bucket is Decision 5
-([`docs/portfolio/decisions.md`](../portfolio/decisions.md)); while the
+([`docs/portfolio/decisions.md`](../../portfolio/decisions.md)); while the
 attachment exists the edge serves every key in the bucket, with no
 session, no API key, no signed URL, and no line of our code involved.
 Issue #577's key-set audit is the repository's answer to that half — it
@@ -129,7 +129,7 @@ never confused.
 
 ## Test inputs
 
-`test/contract/r2/visibility.test.ts` seeds the local workerd
+`test/contract/r2/media-visibility.test.ts` seeds the local workerd
 R2 binding with synthetic 1×1 PNG bytes. Nothing leaves the machine;
 there is no production bucket, deploy, or remote mutation.
 
@@ -162,7 +162,7 @@ Two attack legs run against those objects:
   and the key names are what the audit must not become.
 
 The probe itself is **test data, not policy**: it lives in
-[`test/support/r2-sequential.ts`](../../test/support/r2-sequential.ts)
+[`test/support/r2-sequential.ts`](../../../test/support/r2-sequential.ts)
 (`test/support/better-auth.ts` is the precedent for a shared helper),
 so the shipped module carries the rule and not the attacker's script.
 
@@ -204,7 +204,7 @@ two gates in the order this document defines them.
 | Step | Code | Refusal |
 | --- | --- | --- |
 | 1. key grammar + namespace | `createPublicMediaDelivery` → `classifyMediaKey` | 404 |
-| 2. owner approval | `isApprovedMediaKey` → `src/portfolio/media/assets/approval.ts` / `src/http/reactions/images.ts` | 404 |
+| 2. owner approval | `isApprovedMediaKey` → `src/portfolio/media/approval.ts` / `src/http/reactions/images.ts` | 404 |
 | 3. bucket read | `c.env.MEDIA.get(key)` | 404 |
 | 4. content type | `isDeliverableMediaContentType` | 404 (not 415) |
 | 5. serve | route response | — |
@@ -320,10 +320,10 @@ checked against the keys it audited before a byte is written.
 The gate is **operator-run, not a CI step**: no workflow in
 `.github/workflows/` holds a Cloudflare credential, so there is nothing
 for CI to authenticate with. Procedure and credential policy:
-[`docs/runbook/data/r2-media-key-set-audit.md`](../runbook/r2-media-key-set-audit.md);
+[`docs/runbook/data/r2-media-key-set-audit.md`](../../runbook/data/r2-media-key-set-audit.md);
 recorded decision: `quality/profile.yaml#r2_media_key_set_audit`.
 The committed status-only artefact is
-[`docs/verification/security/r2-media-key-set-audit.webp`](../verification/security/r2-media-key-set-audit.webp).
+[`docs/verification/security/r2-media-key-set-audit.webp`](../../verification/security/r2-media-key-set-audit.webp).
 
 This closes the *key-set* half of the gap. It does not replace the
 requirement to keep unpublished objects out of the bucket, and
@@ -396,13 +396,13 @@ so "could not check" never shares a signal with "checked and fine".
 
 Proven against the local workerd R2 fixture by an object that is
 really deleted and then really restored
-(`test/contract/r2/restore.test.ts`), and by a
+(`test/contract/r2/media-restore.test.ts`), and by a
 credential-free fixture proof over seven recorded cases
 (`pnpm run r2:restore:proof`). **No production write is performed by
 the repository** — a real restore needs an R2-scoped credential that
 no workflow here holds, so it stays an operator step. Procedure,
 deletion handling and the metadata contract:
-[`docs/runbook/data/r2-media-restore.md`](../runbook/r2-media-restore.md).
+[`docs/runbook/data/r2-media-restore.md`](../../runbook/data/r2-media-restore.md).
 
 Known residual: `portfolio_media` records `r2_key` and `content_type`
 but no digest and no byte length (`migrations/0007_portfolio.sql`), so
@@ -414,7 +414,7 @@ is deliberately not taken here.
 
 ```bash
 # policy + local R2 fixture + HTTP leg (workerd pool, no network)
-pnpm exec vitest run test/contract/r2/visibility.test.ts
+pnpm exec vitest run test/contract/r2/media-visibility.test.ts
 pnpm exec vitest run src/cloudflare/media/visibility.test.ts
 
 # the production delivery route (Issue #634): decision and wiring
@@ -433,18 +433,18 @@ pnpm run r2:media:audit:report   # -> .tmp/r2-media-key-set-report.html
 # the restore procedure (Issue #462): a deleted public image, its
 # refusal and fail-closed states, and the status-only output contract
 node --test scripts/r2-media/restore-proof.test.mjs
-pnpm exec vitest run test/contract/r2/restore.test.ts
+pnpm exec vitest run test/contract/r2/media-restore.test.ts
 pnpm run r2:restore:proof          # seven recorded cases, no credential
 pnpm run r2:restore:proof:report   # -> .tmp/r2-restore-proof.html
 ```
 
 The production verdict comes from `pnpm run r2:media:audit`, which is
 run by an operator holding the R2-scoped credential; see
-[`docs/runbook/data/r2-media-key-set-audit.md`](../runbook/r2-media-key-set-audit.md).
+[`docs/runbook/data/r2-media-key-set-audit.md`](../../runbook/data/r2-media-key-set-audit.md).
 It is never taken from CI, because CI holds no Cloudflare credential.
 
 The committed screenshot
-[`docs/verification/security/r2-public-private.webp`](../verification/security/r2-public-private.webp)
+[`docs/verification/security/r2-public-private.webp`](../../verification/security/r2-public-private.webp)
 is rendered from the JSON reporter output of the integration run, so a
 number in the image cannot drift from the assertions that produced it.
 
@@ -469,17 +469,17 @@ produces the Issue's literal path if that decision is ever reversed.
 - `src/http/media/router.ts` — the `/media/*` delivery route
   (Issue #634): namespace + approval, content-type allowlist, uniform
   404, cache policy.
-- `src/portfolio/media/assets/approval.ts` — portfolio's publication
+- `src/portfolio/media/approval.ts` — portfolio's publication
   approval, owned by the portfolio obligation rather than the route.
 - `test/contract/media/delivery.test.ts` — the request-level proof
   through the Worker entry.
 - `scripts/check-r2-media/key-set.mjs` — the read-only key-set audit
   (Issue #577); procedure in
-  [`docs/runbook/data/r2-media-key-set-audit.md`](../runbook/r2-media-key-set-audit.md).
+  [`docs/runbook/data/r2-media-key-set-audit.md`](../../runbook/data/r2-media-key-set-audit.md).
 - `docs/portfolio/decisions.md` Decision 5 — why delivery is a public
   custom domain at all.
 - `src/cloudflare/media/restore.ts` — the restore contract: gate
   first, manifest before the upload, read-back before the claim.
 - `docs/runbook/data/r2-media-restore.md` — operator procedure for a
   deleted public image (Issue #462).
-- [`docs/security.md`](../security.md) — policy index.
+- [`docs/security.md`](../../security.md) — policy index.

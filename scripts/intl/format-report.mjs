@@ -31,11 +31,11 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const OUT = resolve(REPO_ROOT, process.argv[2] ?? '.tmp/intl-date-number.html');
 
-const { LOCALE_COMPARISON_ROWS } = await import('../src/home/text/format.compare.ts');
-const { HOME_LOCALES, createHomeFormat } = await import('../src/home/text/format.ts');
+const { LOCALE_COMPARISON_ROWS } = await import('../../src/home/text/format.compare.ts');
+const { HOME_LOCALES, createHomeFormat } = await import('../../src/home/text/format.ts');
 
 const NOW = Date.UTC(2026, 0, 5, 9, 0, 0);
 

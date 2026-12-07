@@ -26,8 +26,8 @@ import { fileURLToPath } from 'node:url';
  * claim.
  */
 const HERE = dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = resolve(HERE, '..');
-const SCRIPT_SOURCE = readFileSync(resolve(HERE, 'scripts/log/redaction-report.mjs'), 'utf8');
+const REPO_ROOT = resolve(HERE, '../../');
+const SCRIPT_SOURCE = readFileSync(resolve(HERE, 'redaction-report.mjs'), 'utf8');
 const REDACT_SOURCE = readFileSync(resolve(REPO_ROOT, 'src/logging/redact.ts'), 'utf8');
 
 /**

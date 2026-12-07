@@ -38,7 +38,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
 
-const REPO_ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const REPO_ROOT = resolve(fileURLToPath(new URL('../../../', import.meta.url)));
 
 /** The review matrix's route set — the runbook's "対象 route" list. */
 export const DEFAULT_ROUTES = [

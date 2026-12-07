@@ -180,7 +180,7 @@
 					"before": null,
 					"after": "current — 最終確認から 14 日以内",
 					"verdict": "intentional",
-					"note": "FRESHNESS_LABEL.current。鮮度 current のラベル。「14 日以内」が実装の MAX_AGE_HOURS = 14 * 24 (src/projects/state.test.ts が 14 日窓を assert) と一致し、数値に誤りがない。"
+					"note": "FRESHNESS_LABEL.current。鮮度 current のラベル。「14 日以内」が実装の MAX_AGE_HOURS = 14 * 24 (src/home/feed/live/state.test.ts が 14 日窓を assert) と一致し、数値に誤りがない。"
 				},
 				{
 					"path": "src/projects/DotfilesIntroductionPage.tsx",
@@ -1303,7 +1303,7 @@
 					"before": null,
 					"after": "current — 最終確認から 14 日以内",
 					"verdict": "intentional",
-					"note": "FRESHNESS_LABEL.current。鮮度 current のラベル。「14 日以内」が実装の MAX_AGE_HOURS = 14 * 24 (src/projects/state.test.ts が 14 日窓を assert) と一致し、数値に誤りがない。"
+					"note": "FRESHNESS_LABEL.current。鮮度 current のラベル。「14 日以内」が実装の MAX_AGE_HOURS = 14 * 24 (src/home/feed/live/state.test.ts が 14 日窓を assert) と一致し、数値に誤りがない。"
 				},
 				{
 					"path": "src/projects/DotfilesIntroductionPage.tsx",
@@ -1999,7 +1999,7 @@
 					"note": "Issue #316/#319 (Epic #928) で追加した GitHub 活動スナップショット表示の新規日本語コピー。状態語（観測中/未接続/取得失敗/不明）と件数・出所を併記する方針で、既存の status 表示と同じ簡潔な体言止め・です・ます調に揃えた。owner の公開 copy 承認は未取得のため decision は pending。"
 				},
 				{
-					"path": "src/home/feed/live/stream/state.ts",
+					"path": "src/home/feed/live/state.ts",
 					"before": null,
 					"after": "GitHub 上で活動が観測された公開リポジトリ。",
 					"text": "GitHub 上で活動が観測された公開リポジトリ。",
@@ -2007,7 +2007,7 @@
 					"note": "Issue #316/#319 (Epic #928) で追加した GitHub 活動スナップショット表示の新規日本語コピー。状態語（観測中/未接続/取得失敗/不明）と件数・出所を併記する方針で、既存の status 表示と同じ簡潔な体言止め・です・ます調に揃えた。owner の公開 copy 承認は未取得のため decision は pending。"
 				},
 				{
-					"path": "src/home/feed/live/stream/state.ts",
+					"path": "src/home/feed/live/state.ts",
 					"before": null,
 					"after": "GitHub 上で活動が観測された非公開リポジトリ（名称・URL は非表示）。",
 					"text": "GitHub 上で活動が観測された非公開リポジトリ（名称・URL は非表示）。",
@@ -2248,7 +2248,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/feed/live/stream/state.ts",
+					"path": "src/home/feed/live/state.ts",
 					"before": null,
 					"after": "GitHub 上で活動が観測された公開リポジトリ。",
 					"text": "GitHub 上で活動が観測された公開リポジトリ。",
@@ -2256,7 +2256,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/feed/live/stream/state.ts",
+					"path": "src/home/feed/live/state.ts",
 					"before": null,
 					"after": "GitHub 上で活動が観測された非公開リポジトリ（名称・URL は非表示）。",
 					"text": "GitHub 上で活動が観測された非公開リポジトリ（名称・URL は非表示）。",
@@ -3000,7 +3000,7 @@
 					"note": "削除/書き換え対象の旧文面。hero は新キャッチコピーへ置換、composer の移動分は同一文面が added 側に残る。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/presence/PresenceCard.tsx",
+					"path": "src/home/presence/Card.tsx",
 					"before": null,
 					"after": "Discordの本人プレゼンス / アクティビティ / リッチプレゼンス / カスタムステータス。運営者が実行するスクリプトで生成された確定スナップショットのみを表示。スナップショットが存在しない / 期限切れ / 検証失敗の場合は「未取得」として安全にデグレードします。",
 					"text": "Discordの本人プレゼンス / アクティビティ / リッチプレゼンス / カスタムステータス。運営者が実行するスクリプトで生成された確定スナップショットのみを表示。スナップショットが存在しない / 期限切れ / 検証失敗の場合は「未取得」として安全にデグレードします。",
@@ -3008,7 +3008,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/presence/PresenceCard.tsx",
+					"path": "src/home/presence/Card.tsx",
 					"before": null,
 					"after": "<span>Discordプレゼンス: 未取得 (スナップショットが存在しないか、期限切れ/検証失敗)</span>",
 					"text": "<span>Discordプレゼンス: 未取得 (スナップショットが存在しないか、期限切れ/検証失敗)</span>",
@@ -3016,7 +3016,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/presence/PresenceCard.tsx",
+					"path": "src/home/presence/Card.tsx",
 					"before": null,
 					"after": "Discord プレゼンス",
 					"text": "Discord プレゼンス",
@@ -3024,7 +3024,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/presence/PresenceCard.tsx",
+					"path": "src/home/presence/Card.tsx",
 					"before": null,
 					"after": "· ライブ接続",
 					"text": "· ライブ接続",
@@ -3032,7 +3032,7 @@
 					"note": "v0.9.0 の新規・変更公開日本語 copy。意味比較: main には存在しない新規文面（移動の場合は同一文面が composer 再構成で別位置に出る）。owner が 2026-11-17 に PR #926 コメントで承認。"
 				},
 				{
-					"path": "src/home/presence/PresenceCard.tsx",
+					"path": "src/home/presence/Card.tsx",
 					"before": null,
 					"after": "· 古いスナップショット",
 					"text": "· 古いスナップショット",
@@ -3941,7 +3941,7 @@
 					"after": "現在の評価",
 					"text": "現在の評価",
 					"verdict": "intentional",
-					"note": "Issue #519 が要求する 3 区分の 3 つ目の class ラベル。時制を含むため quality/stale-content-review.json に agent-recorded / unconfirmed の記録を別途追加済み。owner 承認未取得のため decision は pending。"
+					"note": "Issue #519 が要求する 3 区分の 3 つ目の class ラベル。時制を含むため quality/stale-review.json に agent-recorded / unconfirmed の記録を別途追加済み。owner 承認未取得のため decision は pending。"
 				},
 				{
 					"path": "src/portfolio/components/entry/PortfolioCaseStudy.tsx",
@@ -4576,21 +4576,21 @@
 			"proposal": {
 				"tool": "agent editorial pass (Devin)",
 				"ran": true,
-				"summary": "Issue #510 component-integration 節の check note 3 セグメントを、parity 検証の実測結果に合わせて更新。preview/route の record 集合差分（roster 4 件 + gh-* 12 件 = 16 件）、github-merge-parity の pass 判定根拠（src/home/now/loader/run/parity.test.ts）、locale 非対応の根拠（locale 別 route 非存在・statusJa は契約上の日本語・HOME_LOCALES は Intl 整形専用）を記述。新規の時制主張・権限主張・数値の創作は無く、件数は parity.test.ts の実測値。",
+				"summary": "Issue #510 component-integration 節の check note 3 セグメントを、parity 検証の実測結果に合わせて更新。preview/route の record 集合差分（roster 4 件 + gh-* 12 件 = 16 件）、github-merge-parity の pass 判定根拠（src/home/now/loader/parity.test.ts）、locale 非対応の根拠（locale 別 route 非存在・statusJa は契約上の日本語・HOME_LOCALES は Intl 整形専用）を記述。新規の時制主張・権限主張・数値の創作は無く、件数は parity.test.ts の実測値。",
 				"disposition": "各セグメントの突合結果は comparisons の note に記録。owner 判断の artefact は未取得のため decision は pending (Issue #754 の語彙)。PR 番号は未採番のため pr は null、id は branch 名で記録する。"
 			},
 			"comparisons": [
 				{
 					"path": "src/routes/profiles/stack.ts",
 					"before": "route はさらに live の GitHub activity snapshot（D1 優先、committed artefact に fallback）を merge するため、`currentProjectsFor` の結果と record 集合が一致しない場合があります。この差分は意図的で、完全一致は本例の保証範囲外です（保留）。",
-					"after": "route はさらに GitHub activity snapshot 由来の `gh-*` record を merge するため、record 集合全体は一致しません。実測では preview が roster 由来 4 件、route が 16 件（同一の 4 件 + `gh-*` 12 件）で、`src/home/now/loader/run/parity.test.ts` が roster 由来 record の同一性（順序・公開 field を含む）を pin しています。集合全体の完全一致は意図的に保証範囲外です。",
+					"after": "route はさらに GitHub activity snapshot 由来の `gh-*` record を merge するため、record 集合全体は一致しません。実測では preview が roster 由来 4 件、route が 16 件（同一の 4 件 + `gh-*` 12 件）で、`src/home/now/loader/parity.test.ts` が roster 由来 record の同一性（順序・公開 field を含む）を pin しています。集合全体の完全一致は意図的に保証範囲外です。",
 					"verdict": "intentional",
 					"note": "preview-route-identical-output の note。「保留」だった差分説明を parity.test.ts の実測値（4 vs 16 件）に置き換え。status は not-applicable のまま。件数は 2026-11-20 時点の committed artefact に対する実測で、roster / snapshot 更新で変わりうる記録値。owner 承認未取得のため decision は pending。"
 				},
 				{
 					"path": "src/routes/profiles/stack.ts",
 					"before": "自動検証は roster + git の合成までを対象とし、live snapshot 由来の record を含む完全な route 出力との突合は未実施です。",
-					"after": "`parity.test.ts` が commit 済み activity snapshot を入力に route の merge 経路を実行し、preview の全 roster record が同じ順序・同じ公開 field で残り、追加分が `github` source の `gh-*` record のみであることを確認しています（roster 4 件 + `gh-*` 12 件 = 16 件）。live D1 snapshot の選択規則は `src/home/feed/live/stream/stream.test.ts` が担保します。",
+					"after": "`parity.test.ts` が commit 済み activity snapshot を入力に route の merge 経路を実行し、preview の全 roster record が同じ順序・同じ公開 field で残り、追加分が `github` source の `gh-*` record のみであることを確認しています（roster 4 件 + `gh-*` 12 件 = 16 件）。live D1 snapshot の選択規則は `src/home/feed/live/stream.test.ts` が担保します。",
 					"verdict": "intentional",
 					"note": "github-merge-parity の note。「未実施」から pass の根拠記述へ。parity.test.ts の 2 テスト（roster record 同一性・gh-* 追加分の source 限定）と live.test.ts の選択規則テストが典拠。status は not-run から pass へ。owner 承認未取得のため decision は pending。"
 				},
@@ -4620,7 +4620,7 @@
 					},
 					{
 						"type": "document",
-						"reference": "src/home/now/loader/run/parity.test.ts",
+						"reference": "src/home/now/loader/parity.test.ts",
 						"note": "github-merge-parity = pass と record 集合の実測値（4 + 12 = 16）の典拠。"
 					},
 					{
@@ -4906,42 +4906,42 @@
 					"note": "head() の description。OGP snapshot (test/contract/fixtures/ogp-card-snapshot.json) と同一文字列。ソース状態併記・日付はソース記録値のみという契約をそのまま述べる。"
 				},
 				{
-					"path": "src/routes/activity/ActivityPage.tsx",
+					"path": "src/routes/activity/Page.tsx",
 					"before": null,
 					"after": "本文へスキップ",
 					"verdict": "intentional",
 					"note": "skip link。他の公開 route と同一の定型文言。"
 				},
 				{
-					"path": "src/routes/activity/ActivityPage.tsx",
+					"path": "src/routes/activity/Page.tsx",
 					"before": null,
 					"after": "活動タイムライン / Activity",
 					"verdict": "intentional",
 					"note": "ページ h1。title と同じ和名/英名の併記。"
 				},
 				{
-					"path": "src/routes/activity/ActivityPage.tsx",
+					"path": "src/routes/activity/Page.tsx",
 					"before": null,
 					"after": "GitHub のリリース、公開された記事、Portfolio",
 					"verdict": "intentional",
 					"note": "lead 文の前半 (JSX テキストが要素境界で分割された片側)。公開記事はソース契約上の kind=article に対応し、現在 unconfigured として正直に表示される。"
 				},
 				{
-					"path": "src/routes/activity/ActivityPage.tsx",
+					"path": "src/routes/activity/Page.tsx",
 					"before": null,
 					"after": "の公開作品を一つの時系列にまとめた読み取り専用の一覧です。各項目はソースが記録した日付だけを表示し、日付が分からない項目に日付を補いません。ソースごとの観測状態は一覧の上に併記します。",
 					"verdict": "intentional",
 					"note": "lead 文の後半。日付補間をしない・ソース状態を併記するという Issue #352 の正直さ要件を文面で明示。"
 				},
 				{
-					"path": "src/routes/activity/ActivityPage.tsx",
+					"path": "src/routes/activity/Page.tsx",
 					"before": null,
 					"after": "公開アクティビティ",
 					"verdict": "intentional",
 					"note": "セクション見出し。route label の副題と同語彙。"
 				},
 				{
-					"path": "src/routes/activity/ActivityPage.tsx",
+					"path": "src/routes/activity/Page.tsx",
 					"before": null,
 					"after": "GitHub のリリースイベント、公開記事、公開・掲載中の Portfolio 作品を日付の新しい順に並べます。日付は各ソースが記録した値だけを使い、作品は期間ラベルをそのまま表示します。",
 					"verdict": "intentional",
@@ -5318,7 +5318,7 @@
 					},
 					{
 						"type": "document",
-						"reference": "quality/stale-content-review.json",
+						"reference": "quality/stale-review.json",
 						"note": "hero eyebrow orphan レコード除去と CurrentProjects 見出しレコード更新の典拠。"
 					},
 					{

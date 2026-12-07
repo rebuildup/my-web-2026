@@ -5,7 +5,7 @@
  * What it decides
  * ---------------
  * Whether the **operator-declared ledger**
- * (`quality/operator-mfa-ledger.json`) records a current, complete MFA /
+ * (`quality/ledgers/mfa-ledger.json`) records a current, complete MFA /
  * Passkey confirmation for each of the four control-plane accounts the
  * project depends on: GitHub, Cloudflare, Infisical and the registrar.
  * The policy is `scripts/lib/runtime/mfa-audit.mjs`; this file is the I/O
@@ -60,8 +60,8 @@ import {
 	undecidableAudit,
 } from '../lib/runtime/mfa-audit.mjs';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const DEFAULT_LEDGER = 'quality/operator-mfa-ledger.json';
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
+const DEFAULT_LEDGER = 'quality/ledgers/mfa-ledger.json';
 
 const USAGE = `operator MFA confirmation audit (Issue #469)
 

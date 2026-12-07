@@ -37,7 +37,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const ROUTE_TREE = join(ROOT, 'src/routeTree.gen.ts');
 const CONTRACT = join(ROOT, 'src/editorial/structured-data/contract.json');
 

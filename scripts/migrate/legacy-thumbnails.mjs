@@ -69,7 +69,7 @@ import { putObject } from '../lib/runtime/r2.mjs';
 import { findRefRoot, parseArgs, portfolioMediaPrefixGuard, projectIdForSlug, selectInsertableProjects, sqlLiteral, normalizeTarget } from './legacy-media.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const root = resolve(here, '..');
+const root = resolve(here, '../../');
 
 const EXIT = { OK: 0, INPUT: 2, PREFLIGHT: 3 };
 
@@ -411,9 +411,9 @@ async function main() {
 
 	const classificationPath = join(
 		root,
-		'docs/migration/portfolio-2025-to-2026-classification.json',
+		'docs/migration/portfolio-2025/classification.json',
 	);
-	const overridesPath = join(root, 'docs/migration/portfolio-2025-role-overrides.json');
+	const overridesPath = join(root, 'docs/migration/portfolio-2025/role-overrides.json');
 	for (const path of [classificationPath, overridesPath]) {
 		if (!existsSync(path)) {
 			process.stderr.write(`[legacy-thumbnails] required input missing: ${path}\n`);

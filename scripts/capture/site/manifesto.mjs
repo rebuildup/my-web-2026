@@ -6,10 +6,10 @@
  * What this captures
  * ------------------
  * The SHIPPED previews of the "why I make things" experiment: the
- * Storybook stories `src/personal/manifesto/Manifesto.stories.tsx`
+ * Storybook stories `src/personal/manifesto/Page.stories.tsx`
  * (`Article` and `Landing`) rendering the data the verification
  * document is proved against
- * (`src/personal/manifesto/Manifesto.preview.ts`). Each variant is
+ * (`src/personal/manifesto/Page.preview.ts`). Each variant is
  * captured at a WIDE viewport (1440px) and a NARROW viewport (480px),
  * because Issue #535 asks for the two presentations to be compared at
  * both widths — a landing page that only works wide is not a landing
@@ -86,12 +86,12 @@ import {
 	MANIFESTO_NOTES,
 	MANIFESTO_QUESTIONS,
 	MANIFESTO_SOURCES,
-} from '../src/personal/manifesto/Manifesto.preview.ts';
+} from '../../../src/personal/manifesto/Page.preview.ts';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 
 /** The shipped story module the capture renders. */
-export const STORY_MODULE = 'src/personal/manifesto/Manifesto.stories.tsx';
+export const STORY_MODULE = 'src/personal/manifesto/Page.stories.tsx';
 
 /**
  * The four captures Issue #535 requires, plus the narrow pair.

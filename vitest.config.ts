@@ -191,7 +191,7 @@ export default defineConfig({
 		// Apply the canonical Better Auth + auth_invitation schema to
 		// the local D1 binding BEFORE any test file is loaded. The
 		// Better Auth module eagerly validates its schema at import
-		// time and caches the verdict — see test/setup/better-auth-schema.ts.
+		// time and caches the verdict — see test/setup/betterAuthSchema.ts.
 		setupFiles: ['./test/setup/betterAuthSchema.ts', './test/setup/warm-up.ts'],
 	},
 });

@@ -221,7 +221,7 @@ function ModeMasthead({ spec }: { spec: CjkModeSpec }) {
 /**
  * `CjkLineBreakShowcase` — one mode's four locales, rendered with the
  * shipped primitives. The Storybook story
- * (`src/editorial/cjk-line-break.stories.tsx`) and the
+ * (`src/editorial/type/break.stories.tsx`) and the
  * `/design-system` section both render this component, so the picture
  * a designer reads and the picture the harness measures are the same
  * DOM.

@@ -3,7 +3,7 @@
  *
  * Coverage:
  *   - argv parsing + mutually-exclusive mode grammar
- *   - --env lock (default 'dev'; rejects 'prod' / any other value)
+ *   - --environment lock (default 'dev'; rejects 'prod' / any other value)
  *   - subprocess env uses buildInfisicalEnv (keeps INFISICAL_TOKEN, strips
  *     other Infisical credentials) — PR #140 contract
  *   - fresh secret generation + versioned envelope round-trip
@@ -70,10 +70,10 @@ function makeFakeSpawn(exitCode = 0) {
 /* ─── parseArgs ───────────────────────────────────────────────────────── */
 
 describe('parseArgs', () => {
-	it('defaults to --dry-run + --env=dev', () => {
+	it('defaults to --dry-run + --environment=dev', () => {
 		const result = parseArgs([]);
 		assert.equal(result.mode, 'dry-run');
-		assert.equal(result.env, 'dev');
+		assert.equal(result.environment, 'dev');
 		assert.equal(result.apiUrl, 'https://secrets.rebuildup.dev');
 		assert.equal(result.bytesOverride, null);
 	});
@@ -81,7 +81,7 @@ describe('parseArgs', () => {
 	it('--execute sets mode=execute', () => {
 		const result = parseArgs(['--execute']);
 		assert.equal(result.mode, 'execute');
-		assert.equal(result.env, 'dev');
+		assert.equal(result.environment, 'dev');
 	});
 
 	it('--dry-run explicit is accepted', () => {
@@ -93,23 +93,23 @@ describe('parseArgs', () => {
 		assert.throws(() => parseArgs(['--dry-run', '--execute']), /conflicting mode flags/);
 	});
 
-	it('rejects --env=prod (safety: prod has its own driver)', () => {
+	it('rejects --environment=prod (safety: prod has its own driver)', () => {
 		assert.throws(
-			() => parseArgs(['--execute', '--env=prod']),
-			/--env must be one of \[dev\] for the dev cleanup driver/,
+			() => parseArgs(['--execute', '--environment=prod']),
+			/--environment must be one of \[dev\] for the dev cleanup driver/,
 		);
 	});
 
-	it('rejects --env=staging (only dev is allowed)', () => {
+	it('rejects --environment=staging (only dev is allowed)', () => {
 		assert.throws(
-			() => parseArgs(['--execute', '--env=staging']),
-			/--env must be one of \[dev\]/,
+			() => parseArgs(['--execute', '--environment=staging']),
+			/--environment must be one of \[dev\]/,
 		);
 	});
 
-	it('accepts --env=dev', () => {
-		const result = parseArgs(['--execute', '--env=dev']);
-		assert.equal(result.env, 'dev');
+	it('accepts --environment=dev', () => {
+		const result = parseArgs(['--execute', '--environment=dev']);
+		assert.equal(result.environment, 'dev');
 	});
 
 	it('rejects unknown arguments', () => {
@@ -153,10 +153,10 @@ describe('printHelp', () => {
 			console.log = original;
 		}
 		const out = captured.join('\n');
-		assert.match(out, /Usage: rotate-dev-better-auth-secret\.mjs/);
+		assert.match(out, /Usage: scripts\/rotate-dev-better\/auth-secret\.mjs/);
 		assert.match(out, /--dry-run/);
 		assert.match(out, /--execute/);
-		assert.match(out, /--env=dev/);
+		assert.match(out, /--environment=dev/);
 		assert.match(out, /operator-supplied INFISICAL_TOKEN/);
 		// The help text must NOT contain a placeholder or sample value that
 		// could be confused with a real secret.
@@ -280,7 +280,7 @@ describe('Infisical raw-secret read contract (dev driver, PR #151)', () => {
 		const out = interpretInfisicalReadResponse({
 			response: { secret: { secretValue: value, type: 'shared' } },
 			allowMissing: false,
-			env: 'dev',
+			environment: 'dev',
 			name: SECRET_NAME_LEGACY,
 		});
 		assert.equal(out, value);
@@ -291,7 +291,7 @@ describe('Infisical raw-secret read contract (dev driver, PR #151)', () => {
 			interpretInfisicalReadResponse({
 				response: null,
 				allowMissing: true,
-				env: 'dev',
+				environment: 'dev',
 				name: SECRET_NAME_LEGACY,
 			}),
 			null,
@@ -304,7 +304,7 @@ describe('Infisical raw-secret read contract (dev driver, PR #151)', () => {
 				interpretInfisicalReadResponse({
 					response: null,
 					allowMissing: false,
-					env: 'dev',
+					environment: 'dev',
 					name: SECRET_NAME_LEGACY,
 				}),
 			/missing or empty/,
@@ -317,7 +317,7 @@ describe('Infisical raw-secret read contract (dev driver, PR #151)', () => {
 				interpretInfisicalReadResponse({
 					response: { secret: { secretValue: '' } },
 					allowMissing: false,
-					env: 'dev',
+					environment: 'dev',
 					name: SECRET_NAME_LEGACY,
 				}),
 			/missing or empty/,
@@ -399,7 +399,7 @@ describe('runInfisicalSet subprocess contract', () => {
 		const result = await runInfisicalSet({
 			cliPath: '/path/to/infisical',
 			yamlPath: '/tmp/my-web-2026-issue-139-abc/rotate-dev.yaml',
-			env: 'dev',
+			environment: 'dev',
 			workspaceId: 'project-123',
 			env: { INFISICAL_TOKEN: 'tok' },
 			deps: { spawn: spawnFn },
@@ -423,7 +423,7 @@ describe('runInfisicalSet subprocess contract', () => {
 		const result = await runInfisicalSet({
 			cliPath: '/path/to/infisical',
 			yamlPath: '/tmp/x.yaml',
-			env: 'dev',
+			environment: 'dev',
 			workspaceId: 'project-123',
 			env: { INFISICAL_TOKEN: 'tok' },
 			deps: { spawn: spawnFn },
@@ -436,7 +436,7 @@ describe('runInfisicalSet subprocess contract', () => {
 		await runInfisicalSet({
 			cliPath: '/path/to/infisical',
 			yamlPath: '/tmp/x.yaml',
-			env: 'dev',
+			environment: 'dev',
 			workspaceId: 'project-123',
 			env: {
 				INFISICAL_TOKEN: 'writer-tok',
@@ -462,13 +462,13 @@ describe('security invariants (no plaintext in argv / log / error)', () => {
 		assert.ok(!joined.includes('placeholder'), `args leak 'placeholder': ${joined}`);
 	});
 
-	it('parseArgs accepts --env=dev and never echoes the env value in error messages', () => {
+	it('parseArgs accepts --environment=dev and never echoes the env value in error messages', () => {
 		// parseArgs's "must be 'dev'" error message names the requested env
 		// back, which is fine for fail-loud but should not be a secret value.
 		// Use a non-secret slug to confirm the message format.
 		assert.throws(
-			() => parseArgs(['--env=staging']),
-			/--env must be one of \[dev\] for the dev cleanup driver/,
+			() => parseArgs(['--environment=staging']),
+			/--environment must be one of \[dev\] for the dev cleanup driver/,
 		);
 	});
 

@@ -72,7 +72,7 @@ import { fileURLToPath } from 'node:url';
 import { queryRows } from '../d1/driver.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const root = resolve(here, '..');
+const root = resolve(here, '../../');
 
 const args = new Set(process.argv.slice(2));
 const target = parseArg(args, '--target') ?? 'local';
@@ -91,9 +91,9 @@ if (target !== 'local' && target !== 'production') {
 // `kind-labels.ts` owns the derived-role vocabulary. All three are
 // leaf-safe under Node's type stripping (type-only or `.ts`-explicit
 // imports), which is why the verifier cannot drift from the runtime.
-const { publicProjects } = await import('../src/portfolio/notion/publish.ts');
-const { mergeCmsAuthoring } = await import('../src/portfolio/data/cms-merge.ts');
-const { isFacetDerivedRole } = await import('../src/portfolio/data/kind-labels.ts');
+const { publicProjects } = await import('../../src/portfolio/notion/publish.ts');
+const { mergeCmsAuthoring } = await import('../../src/portfolio/data/cms-merge.ts');
+const { isFacetDerivedRole } = await import('../../src/portfolio/data/kind-labels.ts');
 
 const snapshotDocument = JSON.parse(
 	readFileSync(resolve(root, 'src/portfolio/notion/snapshot.json'), 'utf8'),

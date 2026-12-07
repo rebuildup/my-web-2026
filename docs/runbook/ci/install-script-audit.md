@@ -4,9 +4,9 @@
 > 「暗黙のリスト」から「理由つきのレビュー記録」へ変えるための
 > 正本。Source-controlled by Issue #474。
 > Cross-linked from
-> [`quality/profile.yaml`](../../quality/profile.yaml#security_gates)、
-> [`docs/security.md`](../security.md)、
-> [`pnpm-workspace.yaml`](../../pnpm-workspace.yaml)。
+> [`quality/profile.yaml`](../../../quality/profile.yaml#security_gates)、
+> [`docs/security.md`](../../security.md)、
+> [`pnpm-workspace.yaml`](../../../pnpm-workspace.yaml)。
 
 ## 1. 何を監査しているか
 
@@ -151,7 +151,7 @@ dependency が同梱している test fixture
 
 ### スクリーンショット
 
-![install lifecycle script audit](../verification/supply-chain/install-script-audit.webp)
+![install lifecycle script audit](../../verification/supply-chain/install-script-audit.webp)
 
 `docs/verification/supply-chain/install-script-audit.webp`
 （Issue が指定した `.png` パスは、中間 PNG を commit せず、
@@ -265,10 +265,10 @@ Infisical は ADR-0015 の secret SoT の実体（`scripts/deploy/with-secrets.m
 
 ## 参照
 
-- [`AGENTS.md`](../../AGENTS.md) §2（stack / pnpm 12.3.x）/ §5（quality gate）
-- [`quality/profile.yaml`](../../quality/profile.yaml)（`gates.fast` / `security_gates.install_script_audit`）
-- [`quality/security/install-scripts.json`](../../quality/security/install-scripts.json)（判断記録）
-- [`pnpm-workspace.yaml`](../../pnpm-workspace.yaml)（実行許可）
-- [`docs/security.md`](../security.md)（security policy からの導線）
-- [`ADR-0015`](../../docs/adr/ADR-0015-infisical-env-management.md)（secret SoT / `@infisical/cli` の位置づけ）
-- [`ADR-0003`](../../docs/adr/ADR-0003-package-manager.md)（pnpm 採用の判断）
+- [`AGENTS.md`](../../../AGENTS.md) §2（stack / pnpm 12.3.x）/ §5（quality gate）
+- [`quality/profile.yaml`](../../../quality/profile.yaml)（`gates.fast` / `security_gates.install_script_audit`）
+- [`quality/security/install-scripts.json`](../../../quality/security/install-scripts.json)（判断記録）
+- [`pnpm-workspace.yaml`](../../../pnpm-workspace.yaml)（実行許可）
+- [`docs/security.md`](../../security.md)（security policy からの導線）
+- [`ADR-0015`](../../adr/ADR-0015-infisical-env-management.md)（secret SoT / `@infisical/cli` の位置づけ）
+- [`ADR-0003`](../../adr/ADR-0003-package-manager.md)（pnpm 採用の判断）

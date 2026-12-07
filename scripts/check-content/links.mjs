@@ -61,7 +61,7 @@ import {
 } from '../_content/links.mjs';
 import { SURFACE_DECLARATIONS, extractIntegratedToolSlugs } from '../publication/surface.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const PUBLIC_ROOT = join(REPO_ROOT, 'public');
 const SEED_MODULE = join(REPO_ROOT, 'src/portfolio/data/seed.ts');
 const TOOLS_MANIFEST = join(REPO_ROOT, 'src/tools/manifest.json');

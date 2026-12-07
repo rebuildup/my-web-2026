@@ -19,7 +19,7 @@ import {
 	GITHUB_WEBHOOK_SCHEME,
 	TIMESTAMPED_WEBHOOK_SCHEME,
 	schemeTimestampHeader,
-} from '../src/http/webhooks/signature.ts';
+} from '../../../src/http/webhooks/signature.ts';
 
 /**
  * Outcomes whose observed verdict differs from the declared one.

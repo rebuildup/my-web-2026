@@ -40,7 +40,7 @@ import {
 	summarize,
 } from '../_seo/status-contract.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 const ROUTE_TREE = join(REPO_ROOT, 'src/routeTree.gen.ts');
 

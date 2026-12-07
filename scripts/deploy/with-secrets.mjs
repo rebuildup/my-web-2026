@@ -47,20 +47,20 @@ import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const HERE = dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = resolve(HERE, '..');
-const INNER_SCRIPT = join(HERE, 'scripts/run/deploy-inner.mjs');
-const PREFLIGHT_SCRIPT = join(HERE, 'scripts/check-cf/secrets.mjs');
+const REPO_ROOT = resolve(HERE, '../../');
+const INNER_SCRIPT = join(HERE, '../run/deploy-inner.mjs');
+const PREFLIGHT_SCRIPT = join(HERE, '../check-cf/secrets.mjs');
 
 const INFISICAL_API_URL_DEFAULT = 'https://secrets.rebuildup.dev';
 const TEMPDIR_PREFIX = 'my-web-2026-deploy-';
 const STALE_TEMPDIR_AGE_MS = 24 * 60 * 60 * 1000;
 const REQUIRED_INFISICAL_JSON_KEYS = ['workspaceId'];
-const ALLOWED_INFISICAL_JSON_KEYS = new Set(['workspaceId', 'defaultEnv']);
+const ALLOWED_INFISICAL_JSON_KEYS = new Set(['workspaceId', 'defaultEnvironment']);
 const HTTPS_TIMEOUT_MS = 10_000;
 const HTTPS_MAX_RESPONSE_BYTES = 64 * 1024;
 
 function printHelp() {
-	console.log(`Usage: scripts/deploy/with-secrets.mjs [--execute] [--dry-run] [--env=prod]
+	console.log(`Usage: deploy-with-secrets.mjs [--execute] [--dry-run] [--environment=prod]
 
 Production deploy driver (ADR-0015 §4).
 
@@ -80,7 +80,7 @@ Options:
   --execute                 actually run db:migrate + wrangler deploy
                             (operator gate required; production only)
   --dry-run                 verify args + tempdir lifecycle only (default)
-  --env=<prod>      Infisical env (default: 'prod'; only
+  --environment=<prod>      Infisical environment (default: 'prod'; only
                             'prod' is accepted — this script is production-only)
   -h, --help                show this help`);
 }
@@ -89,7 +89,7 @@ function parseArgs(argv) {
 	const args = {
 		execute: false,
 		dryRun: true,
-		env: 'prod',
+		environment: 'prod',
 	};
 	let explicitMode = null;
 	for (const arg of argv) {
@@ -103,8 +103,8 @@ function parseArgs(argv) {
 			args.execute = false;
 			args.dryRun = true;
 			explicitMode = '--dry-run';
-		} else if (arg.startsWith('--env=')) {
-			args.env = arg.slice('--env='.length);
+		} else if (arg.startsWith('--environment=')) {
+			args.environment = arg.slice('--environment='.length);
 		} else if (arg.startsWith('--config=')) {
 			// Removed in the #247 cleanup. `--config` used to name the
 			// production Wrangler config as the authorization token; it
@@ -123,9 +123,9 @@ function parseArgs(argv) {
 			throw new Error(`unknown argument: ${arg}`);
 		}
 	}
-	if (args.env !== 'prod') {
+	if (args.environment !== 'prod') {
 		throw new Error(
-			`--env must be 'prod' (this script is production-only; got: ${JSON.stringify(args.env)})`,
+			`--environment must be 'prod' (this script is production-only; got: ${JSON.stringify(args.environment)})`,
 		);
 	}
 	return args;
@@ -254,10 +254,10 @@ function findInfisicalCli() {
 	// Issue #235 — `@infisical/cli` ships a NATIVE binary
 	// (`package.json#bin` = `{ "infisical": "./bin/infisical" }`); there is no
 	// `bin/infisical.js`, so the previous hardcoded resolve always threw
-	// `Cannot find module` in the Workers Builds env. Resolve from the
+	// `Cannot find module` in the Workers Builds environment. Resolve from the
 	// manifest exactly like the rotation drivers
-	// (`scripts/rotate-better/auth-secret.mjs#resolveInfisicalCliPath`,
-	// `scripts/rotate-home/api-key.mjs`, `scripts/infisical/seed.mjs`) so all five drivers agree,
+	// (`rotate-better-auth-secret.mjs#resolveInfisicalCliPath`,
+	// `rotate-home-api-key.mjs`, `infisical-seed.mjs`) so all five drivers agree,
 	// and reject a `.js` path because that would be handed to `node` below.
 	const req = require;
 	const fsImpl = require('node:fs');
@@ -281,27 +281,27 @@ function findInfisicalCli() {
 }
 
 /**
- * Build the argv passed to the inner deploy script (`scripts/run/deploy-inner.mjs`).
+ * Build the argv passed to the inner deploy script (`run-deploy-inner.mjs`).
  *
- * Cross-script contract: `scripts/run/deploy-inner.mjs` parses `--config` ONLY in
+ * Cross-script contract: `run-deploy-inner.mjs` parses `--config` ONLY in
  * the `--config=<path>` form (its `parseArgs` uses `arg.startsWith('--config=')`).
  * A bare `--config` followed by a separate argv entry would fall through to
  * its `else { throw }` branch with `unknown argument: --config` and abort
  * the production `--execute` path before reaching wrangler deploy.
  *
  * This helper is exported (top-level function) so that
- * `scripts/deploy/with-secrets.test.mjs` can pin the argv shape against the inner
+ * `deploy-with-secrets.test.mjs` can pin the argv shape against the inner
  * script's parser contract.
  *
  * @param {object} params
  * @param {string} params.infisicalCli  absolute path to the native
  *   `@infisical/cli` binary (resolved from its `package.json#bin`)
  * @param {string} params.workspaceId   Infisical workspace/project id from `.infisical.json`
- * @param {string} params.env   Infisical env name (always 'prod' for this driver)
+ * @param {string} params.environment   Infisical environment name (always 'prod' for this driver)
  * @param {boolean} params.execute      whether `--execute` is appended (true for prod deploy gate)
  * @returns {string[]}
  */
-function buildInnerArgs({ infisicalCli, workspaceId, env, domain, execute }) {
+function buildInnerArgs({ infisicalCli, workspaceId, environment: env, domain, execute }) {
 	const argv = [
 		infisicalCli,
 		'run',
@@ -312,7 +312,7 @@ function buildInnerArgs({ infisicalCli, workspaceId, env, domain, execute }) {
 		// Issue #230: the domain MUST be explicit. Without it the CLI
 		// falls back to a stored session's domain, and when there is no
 		// stored session (every Workers Builds run is a fresh
-		// env) it defaults to `https://app.infisical.com` — which
+		// environment) it defaults to `https://app.infisical.com` — which
 		// does not host this project. That made `infisical run` fail
 		// before the inner deploy script ever started, so neither
 		// `db:migrate:production` nor `wrangler deploy` was attempted.
@@ -328,21 +328,14 @@ function buildInnerArgs({ infisicalCli, workspaceId, env, domain, execute }) {
 	return argv;
 }
 
-function buildPreflightArgs({ env, workerContract = 'auto' }) {
+function buildPreflightArgs({ environment: env, workerContract = 'auto' }) {
 	return [
 		PREFLIGHT_SCRIPT,
 		'--execute',
-		`--env=${env}`,
+		`--environment=${env}`,
 		`--worker-contract=${workerContract}`,
 		'--require-live-worker',
 	];
-}
-
-function _run(args, options = {}) {
-	return execFileSync(process.execPath, args, {
-		stdio: 'inherit',
-		...options,
-	});
 }
 
 async function main() {
@@ -351,7 +344,7 @@ async function main() {
 	const config = readInfisicalJson();
 
 	console.log(`[deploy-with-secrets] workspaceId=${config.workspaceId}`);
-	console.log(`[deploy-with-secrets] env=${args.env}`);
+	console.log(`[deploy-with-secrets] environment=${args.environment}`);
 	console.log(`[deploy-with-secrets] mode=${args.execute ? 'execute' : 'dry-run'}`);
 	if (removedTempDirs > 0) {
 		console.log(
@@ -415,7 +408,7 @@ async function main() {
 		execFileSync(
 			process.execPath,
 			buildPreflightArgs({
-				env: args.env,
+				environment: args.environment,
 				workerContract: 'auto',
 			}),
 			{ stdio: 'inherit', env: process.env },
@@ -433,14 +426,14 @@ async function main() {
 		const innerArgs = buildInnerArgs({
 			infisicalCli,
 			workspaceId: config.workspaceId,
-			env: args.env,
+			environment: args.environment,
 			// Same resolution Universal Auth used above — one domain
 			// source of truth for the whole driver.
 			domain: apiUrl,
 			execute: true,
 		});
 		console.log(
-			`[execute] spawning: infisical run --projectId=<workspaceId> --env=${args.env} -- <inner> --execute`,
+			`[execute] spawning: infisical run --projectId=<workspaceId> --env=${args.environment} -- <inner> --execute`,
 		);
 		try {
 			// Issue #235 — exec the native Infisical binary directly. The

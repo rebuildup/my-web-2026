@@ -138,7 +138,7 @@
 			},
 			{
 				"id": "/admin/invitations/accept",
-				"path": "/admin/invites/accept",
+				"path": "/admin/invitations/accept",
 				"classification": "public",
 				"sitemap": false,
 				"dynamic": null,

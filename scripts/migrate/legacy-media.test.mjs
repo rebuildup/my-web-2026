@@ -33,7 +33,7 @@ import {
  * row it refuses to write.
  */
 
-const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** The deliverable media types the Worker route actually serves. */
 function routerDeliverableTypes() {

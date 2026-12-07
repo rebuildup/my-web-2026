@@ -12,7 +12,7 @@ import {
 	localOnlyAcknowledged,
 } from './only-spec.mjs';
 
-const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const playwrightBin = join(repoRoot, 'node_modules', '.bin', 'playwright');
 
 test('the local predicate keeps the condition the specs already used', () => {

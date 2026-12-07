@@ -136,7 +136,7 @@ export const ENGAGEMENT_DOCUMENT: EngagementDocument = {
 	status: 'preview / 未公開 — route 未接続の単独検証',
 	source: 'Issue #517 が引用する Miro 見出し語 + 本リポジトリの確定記録',
 	verification: 'scripts/parity/site/engagement.test.mjs + scripts/capture/site/engagement.mjs',
-	preview: 'src/personal/engagement/Engagement.stories.tsx',
+	preview: 'src/personal/engagement/Page.stories.tsx',
 	document: 'docs/verification/experience/engagement.md',
 };
 

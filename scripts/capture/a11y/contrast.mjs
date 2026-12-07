@@ -73,7 +73,7 @@ import { dirname, extname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { APPEARANCES, CONTRAST_PAIRS, EXCLUDED_TOKENS, HUMAN_EVALUATION, collectEvidence, contrastRatio, formatRatio, loadTokenModules, resolveRawColor, resolveSemanticValue } from '../../check/a11y/contrast.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 
 /** The committed artefact. */
 export const ARTEFACT = 'docs/verification/a11y/contrast.webp';

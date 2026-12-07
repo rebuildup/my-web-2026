@@ -50,7 +50,7 @@ import {
 } from '../../check-publication/redaction.mjs';
 import { REVIEW_SCHEMA, renderHtmlReport } from './personal-data.mjs';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 const DEFAULT_HTML = join(ROOT, '.tmp/publication-redaction-review.html');
 const WEBP_TARGET = join(ROOT, 'docs/verification/privacy/publication-redaction-review.webp');
 const WEBP_WIDTH = 1600;

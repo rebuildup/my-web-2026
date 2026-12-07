@@ -37,7 +37,7 @@ import sharp from 'sharp';
 import { MAX_EVIDENCE_WIDTH, assertEvidenceSize } from '../_lazy/media-image.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const root = resolve(here, '..');
+const root = resolve(here, '../../');
 
 function arg(name, fallback) {
 	const hit = process.argv.slice(2).find((value) => value.startsWith(`--${name}=`));
@@ -137,14 +137,14 @@ function inlineShape(leg) {
 /**
  * One honest sentence about which document was measured.
  *
- * Derived from the recorded `env`, never asserted outright: the
+ * Derived from the recorded `environment`, never asserted outright: the
  * documented `LAZY_MEDIA_ENV='dev server (vite dev)'` run measures a
  * dev SSR document, and printing "pnpm run build output, not the dev
  * server" over it would caption a different document shape as
  * production evidence.
  */
 function surfaceDescription(leg) {
-	const env = String(leg.env ?? '');
+	const env = String(leg.environment ?? '');
 	if (/dev server|\bdev\b/i.test(env)) {
 		return 'dev SSR document（<code>vite dev</code> の出力。桁が独立 asset になる環境）';
 	}
@@ -156,7 +156,7 @@ function render({ before, after, tool }) {
 	const conditions = `
 		<h2>測定条件 / measurement conditions</h2>
 		<table class="kv">
-			<tr><th>surface</th><td><code>${escapeHtml(after.env)}</code> — ${surfaceDescription(after)}</td></tr>
+			<tr><th>surface</th><td><code>${escapeHtml(after.environment)}</code> — ${surfaceDescription(after)}</td></tr>
 			<tr><th>browser</th><td>${escapeHtml(after.browser)}（Playwright 同梱）</td></tr>
 			<tr><th>network</th><td>${escapeHtml(after.profile)} / CDP <code>Network.emulateNetworkConditions</code></td></tr>
 			<tr><th>CPU</th><td>×${escapeHtml(after.cpuThrottlingRate)} / CDP <code>Emulation.setCPUThrottlingRate</code></td></tr>
@@ -314,7 +314,7 @@ function render({ before, after, tool }) {
  */
 const RUN_IDENTITY_FIELDS = [
 	'sourceSha',
-	'env',
+	'environment',
 	'profile',
 	'cpuThrottlingRate',
 	'trackedTreeDirty',

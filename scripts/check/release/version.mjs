@@ -76,7 +76,7 @@ const activePaths = [
 	'.dev.vars.example',
 	...collectFiles('src'),
 	...collectFiles('test'),
-	...collectFiles('e2e'),
+	...collectFiles('browser'),
 	...collectFiles('scripts'),
 ];
 const releaseLiteral = /(?<![\d.])v?0\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?![\d.])/;

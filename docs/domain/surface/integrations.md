@@ -22,8 +22,8 @@ integration は「外部サービス名が登場すること」ではなく、my
 ## Scope / retention ledger (Issue #464)
 
 候補ごとに「何を保持してよいか・どれくらい持てばよいか・誰が失効させるか」は
-[`docs/security/api/token-scope.md`](../security/integrations-token-scope.md)、
-その宣言は [`quality/integrations-scope.json`](../quality/integrations-scope.json) にあり、
+[`docs/security/api/token-scope.md`](../../security/api/token-scope.md)、
+その宣言は [`quality/integrations-scope.json`](../../../quality/integrations-scope.json) にあり、
 `pnpm run integration:scope:check` が 3 層（構造 / `docs/domain/surface/integrations.md` との
 整合 / adapter を実行した測定）で照合する。
 

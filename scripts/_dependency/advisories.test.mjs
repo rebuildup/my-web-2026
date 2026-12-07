@@ -43,12 +43,12 @@ import {
 } from './advisories.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const FIXTURES = join(HERE, 'fixtures', 'dependency-advisories');
+const FIXTURES = join(HERE, '..', 'fixtures', 'dependency-advisories');
 
 const fixture = (name) => JSON.parse(readFileSync(join(FIXTURES, name), 'utf8'));
 
 const repoGate = parseGateDeclaration(
-	JSON.parse(readFileSync(resolve(HERE, '..', 'quality', 'dependency-advisory-gate.json'), 'utf8')),
+	JSON.parse(readFileSync(resolve(HERE, '../../', 'quality', 'security', 'advisory-gate.json'), 'utf8')),
 );
 const blockingFixture = parseAdvisoryPayload(fixture('blocking.json'));
 const multiPackageFixture = parseAdvisoryPayload(fixture('multi-package.json'));
@@ -323,7 +323,7 @@ describe('evaluateAdvisories — approved exceptions with a deadline', () => {
 		assert.equal(result.excepted.length, 1);
 		const [record] = result.excepted;
 		assert.equal(record.finding.id, 'GHSA-fixt-fixt-fixt');
-		assert.equal(record.exception.approvedBy, 'fixture: repo owner (not a real approval)');
+		assert.equal(record.exception.approvedBy, 'fixture: repository owner (not a real approval)');
 		assert.equal(record.exception.trackingIssue, 470);
 		assert.equal(record.exception.expiresOn, '2027-01-31');
 		assert.equal(record.daysRemaining, 105);
@@ -340,7 +340,7 @@ describe('evaluateAdvisories — approved exceptions with a deadline', () => {
 		assert.equal(result.status, STATUS.PASS);
 		assert.equal(result.excepted.length, 1);
 		assert.match(renderText(result), /approved exceptions in force \(1\)/);
-		assert.match(renderText(result), /approved by fixture: repo owner/);
+		assert.match(renderText(result), /approved by fixture: repository owner/);
 	});
 
 	it('blocks again once the exception expires, and names the expiry', () => {

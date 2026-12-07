@@ -50,14 +50,14 @@ import {
 	findUnsupportedClaims,
 	getPublishedDataLifecycle,
 	publishedClaimSurface,
-} from '../src/privacy/data-lifecycle.ts';
+} from '../../src/privacy/data-lifecycle.ts';
 import {
 	MAX_EVIDENCE_BYTES,
 	MAX_EVIDENCE_WIDTH,
 	assertEvidenceSize,
 } from '../_lazy/media-image.mjs';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const TMP = join(ROOT, '.tmp');
 const JSON_REPORT = join(TMP, 'data-lifecycle-results.json');
 const HTML_REPORT = join(TMP, 'data-lifecycle-report.html');

@@ -53,7 +53,10 @@
 			"gates": {
 				"e2e": {
 					"status": "covered",
-					"evidence": ["browser/smoke.spec.ts", "browser/nav.spec.ts"]
+					"evidence": [
+						"browser/smoke.spec.ts",
+						"browser/nav.spec.ts"
+					]
 				},
 				"seo": {
 					"status": "excluded",
@@ -61,7 +64,9 @@
 				},
 				"a11y": {
 					"status": "covered",
-					"evidence": ["browser/a11y/public-routes.spec.ts"]
+					"evidence": [
+						"browser/a11y/public-routes.spec.ts"
+					]
 				},
 				"performance": {
 					"status": "excluded",
@@ -85,15 +90,22 @@
 			"gates": {
 				"e2e": {
 					"status": "covered",
-					"evidence": ["browser/pages/about.spec.ts", "browser/nav.spec.ts"]
+					"evidence": [
+						"browser/pages/about.spec.ts",
+						"browser/nav.spec.ts"
+					]
 				},
 				"seo": {
 					"status": "covered",
-					"evidence": ["browser/pages/about.spec.ts"]
+					"evidence": [
+						"browser/pages/about.spec.ts"
+					]
 				},
 				"a11y": {
 					"status": "covered",
-					"evidence": ["browser/a11y/public-routes.spec.ts"]
+					"evidence": [
+						"browser/a11y/public-routes.spec.ts"
+					]
 				},
 				"performance": {
 					"status": "excluded",
@@ -117,15 +129,21 @@
 			"gates": {
 				"e2e": {
 					"status": "covered",
-					"evidence": ["browser/pages/keyboard.spec.ts"]
+					"evidence": [
+						"browser/pages/keyboard.spec.ts"
+					]
 				},
 				"seo": {
 					"status": "covered",
-					"evidence": ["browser/pages/keyboard.spec.ts"]
+					"evidence": [
+						"browser/pages/keyboard.spec.ts"
+					]
 				},
 				"a11y": {
 					"status": "covered",
-					"evidence": ["browser/a11y/public-routes.spec.ts"]
+					"evidence": [
+						"browser/a11y/public-routes.spec.ts"
+					]
 				},
 				"performance": {
 					"status": "excluded",
@@ -149,7 +167,10 @@
 			"gates": {
 				"e2e": {
 					"status": "covered",
-					"evidence": ["browser/pages/contact.spec.ts", "browser/nav.spec.ts"]
+					"evidence": [
+						"browser/pages/contact.spec.ts",
+						"browser/nav.spec.ts"
+					]
 				},
 				"seo": {
 					"status": "excluded",
@@ -157,7 +178,9 @@
 				},
 				"a11y": {
 					"status": "covered",
-					"evidence": ["browser/a11y/public-routes.spec.ts"]
+					"evidence": [
+						"browser/a11y/public-routes.spec.ts"
+					]
 				},
 				"performance": {
 					"status": "excluded",
@@ -181,15 +204,21 @@
 			"gates": {
 				"e2e": {
 					"status": "covered",
-					"evidence": ["browser/links.spec.ts"]
+					"evidence": [
+						"browser/links.spec.ts"
+					]
 				},
 				"seo": {
 					"status": "covered",
-					"evidence": ["browser/links.spec.ts"]
+					"evidence": [
+						"browser/links.spec.ts"
+					]
 				},
 				"a11y": {
 					"status": "covered",
-					"evidence": ["browser/a11y/public-routes.spec.ts"]
+					"evidence": [
+						"browser/a11y/public-routes.spec.ts"
+					]
 				},
 				"performance": {
 					"status": "excluded",
@@ -213,15 +242,21 @@
 			"gates": {
 				"e2e": {
 					"status": "covered",
-					"evidence": ["browser/pages/commission.spec.ts"]
+					"evidence": [
+						"browser/pages/commission.spec.ts"
+					]
 				},
 				"seo": {
 					"status": "covered",
-					"evidence": ["browser/pages/commission.spec.ts"]
+					"evidence": [
+						"browser/pages/commission.spec.ts"
+					]
 				},
 				"a11y": {
 					"status": "covered",
-					"evidence": ["browser/a11y/public-routes.spec.ts"]
+					"evidence": [
+						"browser/a11y/public-routes.spec.ts"
+					]
 				},
 				"performance": {
 					"status": "excluded",
@@ -238,22 +273,28 @@
 			}
 		},
 		{
-			"source": "src/routes/profiles.tsx",
+			"source": "src/routes/stack.tsx",
 			"path": "/stack",
 			"audience": "public",
 			"addressable": true,
 			"gates": {
 				"e2e": {
 					"status": "covered",
-					"evidence": ["browser/pages/stack.spec.ts"]
+					"evidence": [
+						"browser/pages/stack.spec.ts"
+					]
 				},
 				"seo": {
 					"status": "covered",
-					"evidence": ["browser/pages/stack.spec.ts"]
+					"evidence": [
+						"browser/pages/stack.spec.ts"
+					]
 				},
 				"a11y": {
 					"status": "covered",
-					"evidence": ["browser/a11y/public-routes.spec.ts"]
+					"evidence": [
+						"browser/a11y/public-routes.spec.ts"
+					]
 				},
 				"performance": {
 					"status": "excluded",
@@ -277,15 +318,21 @@
 			"gates": {
 				"e2e": {
 					"status": "covered",
-					"evidence": ["browser/pages/activity.spec.ts"]
+					"evidence": [
+						"browser/pages/activity.spec.ts"
+					]
 				},
 				"seo": {
 					"status": "covered",
-					"evidence": ["browser/pages/activity.spec.ts"]
+					"evidence": [
+						"browser/pages/activity.spec.ts"
+					]
 				},
 				"a11y": {
 					"status": "covered",
-					"evidence": ["browser/a11y/public-routes.spec.ts"]
+					"evidence": [
+						"browser/a11y/public-routes.spec.ts"
+					]
 				},
 				"performance": {
 					"status": "excluded",
@@ -309,15 +356,21 @@
 			"gates": {
 				"e2e": {
 					"status": "covered",
-					"evidence": ["browser/pages/dotfiles.spec.ts"]
+					"evidence": [
+						"browser/pages/dotfiles.spec.ts"
+					]
 				},
 				"seo": {
 					"status": "covered",
-					"evidence": ["browser/pages/dotfiles.spec.ts"]
+					"evidence": [
+						"browser/pages/dotfiles.spec.ts"
+					]
 				},
 				"a11y": {
 					"status": "covered",
-					"evidence": ["browser/a11y/public-routes.spec.ts"]
+					"evidence": [
+						"browser/a11y/public-routes.spec.ts"
+					]
 				},
 				"performance": {
 					"status": "excluded",
@@ -341,15 +394,22 @@
 			"gates": {
 				"e2e": {
 					"status": "covered",
-					"evidence": ["browser/pages/now.spec.ts"]
+					"evidence": [
+						"browser/pages/now.spec.ts"
+					]
 				},
 				"seo": {
 					"status": "covered",
-					"evidence": ["browser/seo-status.spec.ts", "browser/pages/now.spec.ts"]
+					"evidence": [
+						"browser/seo-status.spec.ts",
+						"browser/pages/now.spec.ts"
+					]
 				},
 				"a11y": {
 					"status": "covered",
-					"evidence": ["browser/a11y/public-routes.spec.ts"]
+					"evidence": [
+						"browser/a11y/public-routes.spec.ts"
+					]
 				},
 				"performance": {
 					"status": "excluded",
@@ -373,7 +433,10 @@
 			"gates": {
 				"e2e": {
 					"status": "covered",
-					"evidence": ["browser/portfolio/page.spec.ts", "browser/nav.spec.ts"]
+					"evidence": [
+						"browser/portfolio/page.spec.ts",
+						"browser/nav.spec.ts"
+					]
 				},
 				"seo": {
 					"status": "excluded",
@@ -381,7 +444,9 @@
 				},
 				"a11y": {
 					"status": "covered",
-					"evidence": ["browser/a11y/public-routes.spec.ts"]
+					"evidence": [
+						"browser/a11y/public-routes.spec.ts"
+					]
 				},
 				"performance": {
 					"status": "excluded",
@@ -406,15 +471,21 @@
 			"gates": {
 				"e2e": {
 					"status": "covered",
-					"evidence": ["browser/portfolio/page.spec.ts"]
+					"evidence": [
+						"browser/portfolio/page.spec.ts"
+					]
 				},
 				"seo": {
 					"status": "covered",
-					"evidence": ["browser/portfolio/page.spec.ts"]
+					"evidence": [
+						"browser/portfolio/page.spec.ts"
+					]
 				},
 				"a11y": {
 					"status": "covered",
-					"evidence": ["browser/a11y/public-routes.spec.ts"]
+					"evidence": [
+						"browser/a11y/public-routes.spec.ts"
+					]
 				},
 				"performance": {
 					"status": "excluded",
@@ -438,7 +509,10 @@
 			"gates": {
 				"e2e": {
 					"status": "covered",
-					"evidence": ["browser/tools/index.spec.ts", "browser/nav.spec.ts"]
+					"evidence": [
+						"browser/tools/index.spec.ts",
+						"browser/nav.spec.ts"
+					]
 				},
 				"seo": {
 					"status": "excluded",
@@ -446,7 +520,9 @@
 				},
 				"a11y": {
 					"status": "covered",
-					"evidence": ["browser/a11y/public-routes.spec.ts"]
+					"evidence": [
+						"browser/a11y/public-routes.spec.ts"
+					]
 				},
 				"performance": {
 					"status": "excluded",
@@ -471,7 +547,11 @@
 			"gates": {
 				"e2e": {
 					"status": "covered",
-					"evidence": ["browser/tools/prototype.spec.ts", "browser/tools/index.spec.ts", "browser/nav.spec.ts"]
+					"evidence": [
+						"browser/tools/prototype.spec.ts",
+						"browser/tools/index.spec.ts",
+						"browser/nav.spec.ts"
+					]
 				},
 				"seo": {
 					"status": "excluded",
@@ -503,7 +583,9 @@
 			"gates": {
 				"e2e": {
 					"status": "covered",
-					"evidence": ["browser/nav.spec.ts"]
+					"evidence": [
+						"browser/nav.spec.ts"
+					]
 				},
 				"seo": {
 					"status": "excluded",
@@ -511,7 +593,9 @@
 				},
 				"a11y": {
 					"status": "covered",
-					"evidence": ["browser/a11y/public-routes.spec.ts"]
+					"evidence": [
+						"browser/a11y/public-routes.spec.ts"
+					]
 				},
 				"performance": {
 					"status": "excluded",
@@ -600,7 +684,10 @@
 			"gates": {
 				"e2e": {
 					"status": "covered",
-					"evidence": ["browser/nav.spec.ts", "browser/prod/smoke.spec.ts"]
+					"evidence": [
+						"browser/nav.spec.ts",
+						"browser/prod/smoke.spec.ts"
+					]
 				},
 				"seo": {
 					"status": "excluded",
@@ -608,7 +695,9 @@
 				},
 				"a11y": {
 					"status": "covered",
-					"evidence": ["browser/a11y/public-routes.spec.ts"]
+					"evidence": [
+						"browser/a11y/public-routes.spec.ts"
+					]
 				},
 				"performance": {
 					"status": "excluded",

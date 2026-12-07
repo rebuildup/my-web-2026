@@ -3,9 +3,9 @@
 - 状態: **決定済み（owner 発言）**
 - 決定日: 2026-11-02
 - owner 確認: **confirmed**（owner 本人の発言。Issue #811 本文の原文を逐語で引用する）
-- 関係: [ADR-0019](../../docs/adr/ADR-0019-publication-authority-and-unreviewed-assets.md)（公開権限の根拠）
-  / [`docs/migration/portfolio-2025-to-2026-publication.json`](../migration/portfolio-2025-to-2026-publication.json)（151 行の台帳）
-  / [`docs/runbook/portfolio-publication.md`](../runbook/portfolio-publication.md)（本番手順）
+- 関係: [ADR-0019](../../adr/ADR-0019-publication-authority-and-unreviewed-assets.md)（公開権限の根拠）
+  / [`docs/migration/portfolio-2025/publication.json`](../../migration/portfolio-2025/publication.json)（151 行の台帳）
+  / [`docs/runbook/portfolio-publication.md`](../../runbook/portfolio-publication.md)（本番手順）
 
 > **この記録の証拠について。** 引用は Issue #811 の owner 本人の発言をそのまま
 > 写したもので、agent が書いた文言ではない（AGENTS.md §6 /
@@ -33,10 +33,10 @@ ADR-0019 §「決定の出所」が同じ発言を逐語で引用している。
 | # | 決定 | 意味 | 実装が属する場所 |
 | --- | --- | --- | --- |
 | D1 | **全件公開** | 151 件のうち「作品であるもの」を選別せず公開する | `scripts/migrate-portfolio/from-2025.mjs`（`visibility='public'`） |
-| D2 | **権利レビューは公開の前提にしない** | 権利記録が無いことを公開の拒否理由にしない。ただし未レビューであることは公開面に表示し続ける | `src/legal/contract.ts` / `quality/asset-license-publication-decision.json` / `src/portfolio/components/entry/PortfolioEvidenceNotice.tsx` |
+| D2 | **権利レビューは公開の前提にしない** | 権利記録が無いことを公開の拒否理由にしない。ただし未レビューであることは公開面に表示し続ける | `src/legal/contract.ts` / `quality/licensing/license-publication.json` / `src/portfolio/components/entry/PortfolioEvidenceNotice.tsx` |
 | D3 | **slug は旧サイトを正とする** | 移行前に D1 が持っていた slug 衝突行は、移行レコード（= 旧サイトのデータ）へ譲る。衝突行は削除せず retired にする | `scripts/migrate-portfolio/from-2025.mjs`（collision retirement） |
 | D4 | **本文は要約のみ可、加筆禁止** | 元の主張を超えてはならない。追加した文・数値・主張は不可 | `scripts/check-portfolio/summary.mjs` |
-| D5 | **作品でない行は公開しない（91 件）** | 「選別」ではなく「その行が作品でない」という機械判定。根拠は台帳に 1 行ずつ残す | `docs/migration/portfolio-2025-to-2026-publication.json` |
+| D5 | **作品でない行は公開しない（91 件）** | 「選別」ではなく「その行が作品でない」という機械判定。根拠は台帳に 1 行ずつ残す | `docs/migration/portfolio-2025/publication.json` |
 
 ### D1 — 全件公開
 
@@ -59,14 +59,14 @@ ADR-0019 §「決定の出所」が同じ発言を逐語で引用している。
 - `hold` という語は廃止した。「知らない」と「公開するな」を同じ言葉に
   同一个 enum に两个不同的主题を押し込んでいたから。
 - owner 決定の有無は**リポジトリ内の記録**で判定する
-  （`quality/asset-license-publication-decision.json`）。環境変数でも
+  （`quality/licensing/license-publication.json`）。環境変数でも
   コマンドラインフラグでもない。実行時に付け替えられるスイッチは
   決定ではなくスイッチである。
 - **gate は fail-visible**（fail-open ではない）:
   - 未レビューであること自体は **赤にしない**（owner が公開を決めた）。
   - その状態が**公開面に表示されていない**ことは **赤**（`L022`）。決定記録が
     (display 場所, marker) を持ち、gate がそのファイルの marker を実読する。
-- 権利記録は捏造しない。`quality/asset-license-inventory.json` の
+- 権利記録は捏造しない。`quality/licensing/license-inventory.json` の
   `verification.method` を書き換えることも、owner 承認を書き足すことも
   しない。`verification.method: 'none'` のまま「未レビュー」として扱う。
 
@@ -128,8 +128,8 @@ ADR-0019 §「決定の出所」が同じ発言を逐語で引用している。
 ## 5. 関連
 
 - Issue #811（本 Issue）/ #766（旧サイト移行の親）/ #850（旧メディア移行）
-- [ADR-0019](../../docs/adr/ADR-0019-publication-authority-and-unreviewed-assets.md)
-- [ADR-0018](../../docs/adr/ADR-0018-notion-as-portfolio-cms-source-of-truth.md)
-- [`src/legal/contract.ts`](../../src/legal/contract.ts) / [`src/legal/inventory.ts`](../../src/legal/inventory.ts)
-- [`scripts/check-asset/licenses.mjs`](../../scripts/check-asset/licenses.mjs) /
-  [`scripts/check-portfolio/summary.mjs`](../../scripts/check-portfolio/summary.mjs)
+- [ADR-0019](../../adr/ADR-0019-publication-authority-and-unreviewed-assets.md)
+- [ADR-0018](../../adr/ADR-0018-notion-as-portfolio-cms-source-of-truth.md)
+- [`src/legal/contract.ts`](../../../src/legal/contract.ts) / [`src/legal/inventory.ts`](../../../src/legal/inventory.ts)
+- [`scripts/check-asset/licenses.mjs`](../../../scripts/check-asset/licenses.mjs) /
+  [`scripts/check-portfolio/summary.mjs`](../../../scripts/check-portfolio/summary.mjs)

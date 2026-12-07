@@ -53,7 +53,7 @@ import {
 	verdictOf,
 } from '../publication/surface.mjs';
 
-const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** Tracked artefacts. Both are pure functions of the surface, so `--check` byte-compares them. */
 export const SNAPSHOT_RELATIVE_PATH = 'docs/verification/content/publication-surface.snapshot.json';

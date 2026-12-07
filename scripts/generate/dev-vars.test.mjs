@@ -1,9 +1,18 @@
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
+import {
+	existsSync,
+	mkdtempSync,
+	readFileSync,
+	renameSync,
+	rmSync,
+	statSync,
+	unlinkSync,
+	writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, resolve } from 'node:path';
 /**
- * `scripts/generate/dev-vars.mjs` pure-helper tests (Issue #69, Phase 3 #69 sub-step 69.5).
+ * `generate-dev-vars.mjs` pure-helper tests (Issue #69, Phase 3 #69 sub-step 69.5).
  *
  * The full script opens an HTTPS connection to Infisical and writes
  * `.dev.vars` to disk; that path requires `INFISICAL_TOKEN` and is
@@ -42,7 +51,7 @@ import { fileURLToPath } from 'node:url';
 import { REQUIRED_RUNTIME_SECRETS } from '../_cloudflare/contract.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const SCRIPT = resolve(HERE, 'scripts/generate/dev-vars.mjs');
+const SCRIPT = resolve(HERE, './dev-vars.mjs');
 
 // Same regex-extraction pattern as
 // `scripts/bootstrap-home/api-key.test.mjs:32-54`. We do not import
@@ -238,7 +247,7 @@ async function loadRunMain() {
 	);
 }
 
-describe('scripts/generate/dev-vars.mjs', () => {
+describe('generate-dev-vars.mjs', () => {
 	describe('parseJsonc', () => {
 		it('strips // line-comments before parsing', async () => {
 			const { parseJsonc } = await loadPureHelpers();
@@ -630,7 +639,6 @@ describe('scripts/generate/dev-vars.mjs', () => {
 		it('cleanup failure (unlink throws) does NOT mask the original rename error', async () => {
 			const { writeDevVarsAtomic } = await loadPureHelpers();
 			const target = resolve(scratch, 'd-cleanup-throw.dev.vars');
-			const _tmp = `${target}.tmp`;
 
 			const renameStub = () => {
 				throw Object.assign(new Error('rename-fail-injected'), { code: 'EACCES' });
@@ -687,7 +695,7 @@ describe('scripts/generate/dev-vars.mjs', () => {
 
 	describe('runMain prod hard-reject (execution-path regression, CodeRabbit nitpick)', () => {
 		// Two scratch roots: one for explicit `--env=prod`, one for
-		// `.infisical.json#defaultEnv = "prod"`. Both must
+		// `.infisical.json#defaultEnvironment = "prod"`. Both must
 		// short-circuit BEFORE any HTTP or file write, leaving the
 		// existing `.dev.vars` (sentinel) unchanged and producing no
 		// `.dev.vars.tmp`.
@@ -704,7 +712,7 @@ describe('scripts/generate/dev-vars.mjs', () => {
 			const writeScaffold = (root, defaultEnv) => {
 				writeFileSync(
 					resolve(root, '.infisical.json'),
-					JSON.stringify({ workspaceId: 'test-ws-id', defaultEnv: defaultEnv }),
+					JSON.stringify({ workspaceId: 'test-ws-id', defaultEnvironment: defaultEnv }),
 					{ mode: 0o600 },
 				);
 				writeFileSync(
@@ -752,7 +760,7 @@ describe('scripts/generate/dev-vars.mjs', () => {
 						argv: ['--env=prod', '--dry-run'],
 						env: { INFISICAL_TOKEN: 'fake-token-for-test' },
 					}),
-				/refuses env="prod"/,
+				/refuses environment="prod"/,
 				'should throw the prod-rejection error',
 			);
 
@@ -766,7 +774,7 @@ describe('scripts/generate/dev-vars.mjs', () => {
 			assert.equal(existsSync(resolve(scratchCaseA, '.dev.vars.tmp')), false);
 		});
 
-		it('Case B: .infisical.json#defaultEnv = "prod" triggers the same rejection', async () => {
+		it('Case B: .infisical.json#defaultEnvironment = "prod" triggers the same rejection', async () => {
 			const { runMain } = await loadRunMain();
 			const sentinelPath = resolve(scratchCaseB, '.dev.vars');
 			const sentinelStat = statSync(sentinelPath);
@@ -775,11 +783,11 @@ describe('scripts/generate/dev-vars.mjs', () => {
 				async () =>
 					runMain({
 						repoRoot: scratchCaseB,
-						argv: ['--dry-run'], // no explicit --env; falls back to defaultEnv
+						argv: ['--dry-run'], // no explicit --env; falls back to defaultEnvironment
 						env: { INFISICAL_TOKEN: 'fake-token-for-test' },
 					}),
-				/refuses env="prod"/,
-				'should throw the prod-rejection error from defaultEnv',
+				/refuses environment="prod"/,
+				'should throw the prod-rejection error from defaultEnvironment',
 			);
 
 			assert.equal(existsSync(sentinelPath), true);

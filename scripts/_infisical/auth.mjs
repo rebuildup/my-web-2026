@@ -16,7 +16,7 @@
  *
  * The token was never a secrecy control. The #139 incident control is
  * the **value-handling** contract: values travel through 0600 temp
- * files, `wrangler secret bulk` stdin, and stripped child envs
+ * files, `wrangler secret bulk` stdin, and stripped child environments
  * — never argv, stdout, GitHub, or chat. That contract is unchanged
  * here. What the token requirement provided was an *explicit,
  * assertable* write identity; this module preserves that property by
@@ -38,12 +38,12 @@
  * A production **write** probe. Probing write scope requires writing,
  * so a probe would itself mutate production Infisical; the read
  * preflight catches the high-value failures (no session, wrong
- * project, wrong env, revoked session) and the drivers'
+ * project, wrong environment, revoked session) and the drivers'
  * existing `--worker-recovery` / `--disable-row` contracts cover a
  * session that reads but does not write.
  *
  * `infisical run` exit-code contract (verified 2026-10-03):
- *   readable env → exit 0; unreadable project/env → exit 1.
+ *   readable env → exit 0; unreadable project/environment → exit 1.
  * That is what makes `preflightCliSession` a real gate.
  *
  * Value handling: this module never returns, logs, or interpolates a
@@ -104,7 +104,7 @@ export function valuesEqual(a, b) {
 }
 
 /**
- * Read `INFISICAL_TOKEN` from an env, or `null` when unset /
+ * Read `INFISICAL_TOKEN` from an environment, or `null` when unset /
  * empty. Never logs the value.
  */
 export function readExplicitToken(env = process.env) {
@@ -121,7 +121,7 @@ export function readExplicitToken(env = process.env) {
  * CLI mode: strips the **entire** credential set, including any
  * ambient `INFISICAL_TOKEN`, so the CLI is forced to use its own
  * stored session rather than silently picking up a token from a
- * parent env that the driver did not validate.
+ * parent environment that the driver did not validate.
  */
 export function buildInfisicalEnv(baseEnv, { mode, token = null }) {
 	const env = { ...baseEnv };
@@ -151,11 +151,11 @@ export function buildCfEnv(baseEnv) {
 }
 
 /** Args for `infisical run`, shared by preflight and digest reads. */
-function buildRunArgs({ env, projectId, script }) {
+function buildRunArgs({ environment: envName, projectId, script }) {
 	return [
 		'run',
 		'--env',
-		env,
+		envName,
 		'--path',
 		'/',
 		'--projectId',
@@ -169,19 +169,19 @@ function buildRunArgs({ env, projectId, script }) {
 
 /**
  * Read-only preflight: prove the CLI session can authenticate against
- * the target project + env.
+ * the target project + environment.
  *
  * This is the read-side gate that replaces the token assertion. It
  * deliberately does NOT read any secret value — it only proves the
- * session can list the env, so a missing/expired session or a
- * wrong project/env fails **before** the first mutation.
+ * session can list the environment, so a missing/expired session or a
+ * wrong project/environment fails **before** the first mutation.
  *
  * @returns {Promise<{ok: true, authMode: string}>}
  * @throws when the CLI is unusable or the session cannot read.
  */
 export async function preflightCliSession({
 	cliPath,
-	env,
+	environment: envName,
 	projectId,
 	env,
 	spawn = spawnSync,
@@ -190,7 +190,7 @@ export async function preflightCliSession({
 	const result = spawn(
 		cliPath,
 		buildRunArgs({
-			env,
+			environment: envName,
 			projectId,
 			script: 'process.exit(0)',
 		}),
@@ -204,7 +204,7 @@ export async function preflightCliSession({
 	}
 	if (result.status !== 0) {
 		throw new Error(
-			`Infisical CLI session cannot read env=${env} (exit ${result.status}). The session may be logged out, lack access to the project, or the project id may be wrong. No mutation was attempted.`,
+			`Infisical CLI session cannot read environment=${envName} (exit ${result.status}). The session may be logged out, lack access to the project, or the project id may be wrong. No mutation was attempted.`,
 		);
 	}
 	return { ok: true, authMode: AUTH_MODE.CLI };
@@ -216,7 +216,7 @@ export async function preflightCliSession({
  *
  * Token mode: direct HTTPS read-back (pre-#223 behaviour).
  * CLI mode: a CLI-auth child process reads the secret from its
- * injected env, computes `HMAC-SHA256(salt, value)` with a
+ * injected environment, computes `HMAC-SHA256(salt, value)` with a
  * one-shot salt, and writes **only the digest** to a 0600 temp file.
  * The caller compares digests with `timingSafeEqual`.
  *
@@ -226,7 +226,7 @@ export async function compareSecretViaAuth({
 	auth,
 	apiUrl,
 	cliPath,
-	env,
+	environment: envName,
 	projectId,
 	name,
 	expected,
@@ -240,7 +240,7 @@ export async function compareSecretViaAuth({
 	const expectedDigest = hmacDigest(salt, expected);
 
 	if (auth.mode === AUTH_MODE.TOKEN) {
-		const actual = await readViaToken({ apiUrl, token, env, name });
+		const actual = await readViaToken({ apiUrl, token, environment: envName, name });
 		if (actual === null) return { status: 'missing' };
 		const actualDigest = hmacDigest(salt, actual);
 		return { status: valuesEqual(actualDigest, expectedDigest) ? 'match' : 'mismatch' };
@@ -260,7 +260,7 @@ export async function compareSecretViaAuth({
 	].join('');
 
 	try {
-		const result = spawn(cliPath, buildRunArgs({ env, projectId, script: childScript }), {
+		const result = spawn(cliPath, buildRunArgs({ environment: envName, projectId, script: childScript }), {
 			env: cliEnv,
 			timeout: timeoutMs,
 			stdio: 'ignore',
@@ -270,7 +270,7 @@ export async function compareSecretViaAuth({
 		}
 		if (result.status !== 0) {
 			throw new Error(
-				`Infisical CLI digest read failed (exit ${result.status}) for env=${env}.`,
+				`Infisical CLI digest read failed (exit ${result.status}) for environment=${envName}.`,
 			);
 		}
 		const digest = readFileSync(outPath, 'utf8');
@@ -301,7 +301,7 @@ export async function materialiseSecret({
 	auth,
 	apiUrl,
 	cliPath,
-	env,
+	environment: envName,
 	projectId,
 	name,
 	token = null,
@@ -311,9 +311,9 @@ export async function materialiseSecret({
 	timeoutMs = 30_000,
 }) {
 	if (auth.mode === AUTH_MODE.TOKEN) {
-		const value = await readViaToken({ apiUrl, token, env, name });
+		const value = await readViaToken({ apiUrl, token, environment: envName, name });
 		if (value === null) {
-			throw new Error(`${name} is missing in env=${env}`);
+			throw new Error(`${name} is missing in environment=${envName}`);
 		}
 		const dir = mkdtempSync(join(tmpdir(), 'my-web-2026-recovery-'));
 		const path = join(dir, 'value');
@@ -330,7 +330,7 @@ export async function materialiseSecret({
 		`fs.writeFileSync(${JSON.stringify(path)},v,{mode:0o600});`,
 	].join('');
 
-	const result = spawn(cliPath, buildRunArgs({ env, projectId, script: childScript }), {
+	const result = spawn(cliPath, buildRunArgs({ environment: envName, projectId, script: childScript }), {
 		env: buildInfisicalEnv(env, { mode: AUTH_MODE.CLI }),
 		timeout: timeoutMs,
 		stdio: 'ignore',
@@ -343,7 +343,7 @@ export async function materialiseSecret({
 		rmSync(dir, { recursive: true, force: true });
 		throw new Error(
 			result.status === 3
-				? `${name} is missing in env=${env}`
+				? `${name} is missing in environment=${envName}`
 				: `Infisical CLI value read failed (exit ${result.status}).`,
 		);
 	}
@@ -351,7 +351,7 @@ export async function materialiseSecret({
 }
 
 /**
- * Is a secret present in the env? Returns a boolean and
+ * Is a secret present in the environment? Returns a boolean and
  * nothing else — no value, and no value-derived length.
  *
  * Token mode keeps the direct HTTPS read. CLI mode asks a CLI-auth
@@ -361,7 +361,7 @@ export async function secretPresenceViaAuth({
 	auth,
 	apiUrl,
 	cliPath,
-	env,
+	environment: envName,
 	projectId,
 	name,
 	token = null,
@@ -371,7 +371,7 @@ export async function secretPresenceViaAuth({
 	timeoutMs = 30_000,
 }) {
 	if (auth.mode === AUTH_MODE.TOKEN) {
-		const value = await readViaToken({ apiUrl, token, env, name });
+		const value = await readViaToken({ apiUrl, token, environment: envName, name });
 		return typeof value === 'string' && value.length > 0;
 	}
 
@@ -385,7 +385,7 @@ export async function secretPresenceViaAuth({
 	].join('');
 
 	try {
-		const result = spawn(cliPath, buildRunArgs({ env, projectId, script: childScript }), {
+		const result = spawn(cliPath, buildRunArgs({ environment: envName, projectId, script: childScript }), {
 			env: buildInfisicalEnv(env, { mode: AUTH_MODE.CLI }),
 			timeout: timeoutMs,
 			stdio: 'ignore',
@@ -395,7 +395,7 @@ export async function secretPresenceViaAuth({
 		}
 		if (result.status !== 0) {
 			throw new Error(
-				`Infisical CLI presence check failed (exit ${result.status}) for env=${env}.`,
+				`Infisical CLI presence check failed (exit ${result.status}) for environment=${envName}.`,
 			);
 		}
 		return readFileSync(outPath, 'utf8') === 'PRESENT';
@@ -410,7 +410,7 @@ export async function secretPresenceViaAuth({
  *
  * The envelope invariant (`BETTER_AUTH_SECRETS === '1:' + BETTER_AUTH_SECRET`)
  * needs both values, so in CLI mode it is evaluated inside a CLI-auth
- * child that already has both in its injected env. The child
+ * child that already has both in its injected environment. The child
  * emits only booleans plus a status string; no value, and no
  * value-derived length, is ever returned.
  *
@@ -424,7 +424,7 @@ export async function summarizeSecretPairViaAuth({
 	auth,
 	apiUrl,
 	cliPath,
-	env,
+	environment: envName,
 	projectId,
 	legacyName,
 	versionedName,
@@ -436,8 +436,8 @@ export async function summarizeSecretPairViaAuth({
 	timeoutMs = 30_000,
 }) {
 	if (auth.mode === AUTH_MODE.TOKEN) {
-		const legacy = await readViaToken({ apiUrl, token, env, name: legacyName });
-		const versioned = await readViaToken({ apiUrl, token, env, name: versionedName });
+		const legacy = await readViaToken({ apiUrl, token, environment: envName, name: legacyName });
+		const versioned = await readViaToken({ apiUrl, token, environment: envName, name: versionedName });
 		const legacyPresent = typeof legacy === 'string' && legacy.length > 0;
 		const versionedPresent = typeof versioned === 'string' && versioned.length > 0;
 		if (!legacyPresent && !versionedPresent) {
@@ -477,7 +477,7 @@ export async function summarizeSecretPairViaAuth({
 	].join('');
 
 	try {
-		const result = spawn(cliPath, buildRunArgs({ env, projectId, script: childScript }), {
+		const result = spawn(cliPath, buildRunArgs({ environment: envName, projectId, script: childScript }), {
 			env: buildInfisicalEnv(env, { mode: AUTH_MODE.CLI }),
 			timeout: timeoutMs,
 			stdio: 'ignore',
@@ -487,7 +487,7 @@ export async function summarizeSecretPairViaAuth({
 		}
 		if (result.status !== 0) {
 			throw new Error(
-				`Infisical CLI summary failed (exit ${result.status}) for env=${env}.`,
+				`Infisical CLI summary failed (exit ${result.status}) for environment=${envName}.`,
 			);
 		}
 		return JSON.parse(readFileSync(outPath, 'utf8'));
@@ -509,7 +509,7 @@ export async function summarizeSecretPairViaAuth({
 export async function resolveInfisicalAuth({
 	env = process.env,
 	cliPath,
-	env,
+	environment: envName,
 	projectId,
 	spawn = spawnSync,
 }) {
@@ -523,6 +523,6 @@ export async function resolveInfisicalAuth({
 	// preflight pass and then disappear for the later write, violating
 	// the fail-closed-before-mutation contract.
 	const cliEnv = buildInfisicalEnv(env, { mode: AUTH_MODE.CLI });
-	await preflightCliSession({ cliPath, env, projectId, env: cliEnv, spawn });
+	await preflightCliSession({ cliPath, environment: envName, projectId, env: cliEnv, spawn });
 	return { mode: AUTH_MODE.CLI, token: null };
 }

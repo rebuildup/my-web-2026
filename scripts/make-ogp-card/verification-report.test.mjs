@@ -7,13 +7,13 @@ import { FALLBACK_CARD } from '../generate-og/fallback-card.mjs';
 import { renderReport } from './verification-report.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const ROOT = resolve(HERE, '..');
+const ROOT = resolve(HERE, '../../');
 
 const CONTRACT = JSON.parse(
 	readFileSync(join(ROOT, 'src/editorial/share/contract.json'), 'utf8'),
 );
 const SNAPSHOT = JSON.parse(
-	readFileSync(join(ROOT, 'test/contract/fixtures/ogp-card-snapshot.json'), 'utf8'),
+	readFileSync(join(ROOT, 'test/contract/fixtures/ogpCardSnapshot.json'), 'utf8'),
 );
 
 const _FALLBACK_URL = `${CONTRACT.canonicalOrigin}${CONTRACT.fallbackCard.path}`;

@@ -4,7 +4,7 @@ import {
 	alternativesFor,
 	errorStateDefinition,
 	withheldDetailNeedles,
-} from '../../../legal/contract.ts';
+} from '../rules/contract.ts';
 import {
 	containsServerRenderFailure,
 	createSsrFailureResponse,

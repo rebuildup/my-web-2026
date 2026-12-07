@@ -74,7 +74,7 @@ import {
 	summarizeRouteLoads,
 } from '../_client/bundle.mjs';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** Public routes measured by default — the representative pages of Issue #483. */
 const DEFAULT_ROUTES = [

@@ -24,7 +24,7 @@ import { fileURLToPath } from 'node:url';
  * other migration-style scripts in this repo.
  */
 
-const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const BUILD_TOOLS = join(repoRoot, 'scripts/build/tools.mjs');
 const SANDBOX_ENV = {
 	...process.env,

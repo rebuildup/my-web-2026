@@ -16,7 +16,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const OUTPUT_DIR = join(REPO_ROOT, '.cloudflare', 'output', 'v0');
 const WORKER_DIR = join(OUTPUT_DIR, 'workers', 'default');
 const ASSETS_DIR = join(WORKER_DIR, 'assets');

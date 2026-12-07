@@ -6,7 +6,7 @@ import { dirname, join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { FIXTURE_SECRET, runWebhookFixtures } from '../src/http/webhooks/fixtures.ts';
+import { FIXTURE_SECRET, runWebhookFixtures } from '../../src/http/webhooks/fixtures.ts';
 import {
 	failureReport,
 	fixtureFailures,
@@ -33,7 +33,7 @@ import {
  */
 
 const execFileAsync = promisify(execFile);
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const CLI = join(ROOT, 'scripts/webhook-signature/fixture-report.mjs');
 // Derived, never a literal: `version:check` forbids release literals in
 // scripts/, and `package.json#version` is the single source of truth.

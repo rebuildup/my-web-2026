@@ -52,7 +52,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { RUNNER_FILE_NAME, discoverScriptTests } from '../lib/files/tests.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const SCRIPTS_DIR = join(REPO_ROOT, 'scripts');
 const PACKAGE_JSON = join(REPO_ROOT, 'package.json');
 

@@ -4,7 +4,7 @@ Issue #455 で導入。対象は実際に存在する `/api/v1/*` の全ルー�
 `/api/v1/*` 以外の境界プレフィックス（`/webhooks/*`, `/oauth/*`,
 `/integrations/*`）の未実装分。
 
-実装は [`src/http/cors/`](../../src/http/cors/README.md)、
+実装は [`src/http/cors/`](../../../src/http/cors/README.md)、
 仕様判断と運用契約は本ファイル。
 
 ## 1. 5つの問い（ADR-0008）

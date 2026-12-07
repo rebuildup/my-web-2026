@@ -92,7 +92,7 @@ import { dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-export const REPO_ROOT = resolve(here, '..');
+export const REPO_ROOT = resolve(here, '../../');
 
 /** Repository-owned resource contract (the gate's default input). */
 export const CONTRACT_PATH = 'copy/resources.json';

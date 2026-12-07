@@ -32,7 +32,7 @@ import {
 	scanViolationsInFile,
 } from './alt.mjs';
 
-const REPO_ROOT = new URL('..', import.meta.url).pathname;
+const REPO_ROOT = new URL('../../', import.meta.url).pathname;
 
 /** Scan a source snippet the way the gate scans a file. */
 function scan(source) {

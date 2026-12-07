@@ -25,7 +25,7 @@ import { fileURLToPath } from 'node:url';
  */
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const SCRIPT = resolve(HERE, 'scripts/render-lazy/media-report.mjs');
+const SCRIPT = resolve(HERE, 'media-report.mjs');
 
 /** A measurement leg with every identity field the guard compares. */
 function leg(overrides = {}) {

@@ -47,7 +47,7 @@ import {
 	WORKER_NAME,
 } from '../_cloudflare/identity.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const BUILD_OUTPUT = join(REPO_ROOT, '.cloudflare', 'output', 'v0');
 const WORKER_CONFIG = join(BUILD_OUTPUT, 'workers', 'default', 'worker.config.json');
 const ROOT_CONFIG = join(BUILD_OUTPUT, 'config.json');

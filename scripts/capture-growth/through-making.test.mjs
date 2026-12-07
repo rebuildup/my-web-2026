@@ -12,7 +12,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { GROWTH_THROUGH_MAKING } from '../src/routes/design-system/sections/widgets/GrowthThroughMaking.preview.ts';
+import { GROWTH_THROUGH_MAKING } from '../../src/routes/design-system/sections/widgets/GrowthThroughMaking.preview.ts';
 import {
 	DEFAULT_ARTEFACT_PATH,
 	SCREENSHOT_BUDGET_BYTES,

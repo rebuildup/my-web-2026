@@ -12,7 +12,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { AUDIENCE_PURPOSE_SECTIONS } from '../src/personal/audience-purpose/AudiencePurposeMatrix.preview.ts';
+import { AUDIENCE_PURPOSE_SECTIONS } from '../../src/personal/audience-purpose/Matrix.preview.ts';
 import {
 	assertWebpOutputPath,
 	harnessMainTsx,
@@ -66,7 +66,7 @@ describe('capture-audience-purpose-matrix (Issue #516)', () => {
 
 	it('renders the shipped story module, not a copy of it', () => {
 		const main = harnessMainTsx();
-		assert.match(main, /AudiencePurposeMatrix\.stories\.tsx/);
+		assert.match(main, /Matrix.stories.tsx/);
 		assert.match(main, /AudiencePurposeMatrixPreview/);
 		assert.match(main, /Preview/);
 		assert.match(main, /src\/styles\.css/);

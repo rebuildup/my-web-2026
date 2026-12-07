@@ -36,7 +36,7 @@ import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const root = resolve(here, '..');
+const root = resolve(here, '../../');
 const SCRIPT = resolve(root, 'scripts/seed/tools.mjs');
 
 function runScript(args, opts = {}) {

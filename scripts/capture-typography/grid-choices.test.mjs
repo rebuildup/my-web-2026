@@ -12,7 +12,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { TYPOGRAPHY_GRID_CHOICES } from '../src/personal/typography-grid-swiss/TypographyGridChoices.preview.ts';
+import { TYPOGRAPHY_GRID_CHOICES } from '../../src/personal/typography-grid-swiss/Choices.preview.ts';
 import {
 	ARTEFACT_WIDTH,
 	DEFAULT_ARTEFACT_PATH,
@@ -73,7 +73,7 @@ describe('capture-typography-grid-choices (Issue #527)', () => {
 
 	it('renders the shipped story module, not a copy of it', () => {
 		const main = harnessMainTsx();
-		assert.match(main, /TypographyGridChoices\.stories\.tsx/);
+		assert.match(main, /Choices.stories.tsx/);
 		assert.match(main, /Default/);
 		assert.match(main, /src\/styles\.css/);
 	});

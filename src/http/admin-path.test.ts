@@ -38,7 +38,7 @@ describe('isAdminPath', () => {
 		['/admin/', true],
 		['/admin/login', true],
 		['/admin/keys', true],
-		['/admin/invites/accept', true],
+		['/admin/invitations/accept', true],
 		// Case-insensitive static segments (router default).
 		['/ADMIN', true],
 		['/Admin/', true],

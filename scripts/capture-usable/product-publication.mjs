@@ -8,7 +8,7 @@
  * ------------------
  * The SHIPPED preview of the usable-product publication checklist: the
  * Storybook story
- * `src/personal/usable-product-publication/UsableProductPublication.stories.tsx`
+ * `src/personal/usable-product-publication/Page.stories.tsx`
  * rendering the data the record `docs/personal/usable-product-publication.md`
  * is proved against. The capture is not a drawing of the record — it
  * is the record's own preview, so a screenshot in a pull request
@@ -101,13 +101,13 @@ import {
 	usableProductSections,
 	usableProductStages,
 	usableProductTitle,
-} from '../src/personal/usable-product-publication/UsableProductPublication.preview.ts';
+} from '../../src/personal/usable-product-publication/Page.preview.ts';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** The shipped story module the capture renders. */
 export const STORY_MODULE =
-	'src/personal/usable-product-publication/UsableProductPublication.stories.tsx';
+	'src/personal/usable-product-publication/Page.stories.tsx';
 
 /**
  * The shipped story the capture renders.

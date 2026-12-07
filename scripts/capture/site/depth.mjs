@@ -77,7 +77,7 @@ import { createServer } from 'node:http';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 
 /**
  * The shipped story the capture renders.
@@ -87,7 +87,7 @@ const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
  * or moving the preview makes the capture fail loudly instead of
  * quietly photographing an empty page.
  */
-export const STORY_MODULE = 'src/personal/flat-vs-depth/FlatVsDepth.stories.tsx';
+export const STORY_MODULE = 'src/personal/flat-vs-depth/Page.stories.tsx';
 export const STORY_EXPORT = 'Comparison';
 
 /** The committed verification artefact (WebP, per the repository convention). */

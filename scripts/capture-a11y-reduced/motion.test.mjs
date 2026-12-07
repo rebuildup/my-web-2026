@@ -252,7 +252,7 @@ test('the observation reads every state, not the first strip on the page', () =>
 });
 
 test('the shipped fixture declares exactly the states the capture asserts', () => {
-	const story = readFileSync(new URL(`../${STORY_MODULE}`, import.meta.url), 'utf8');
+	const story = readFileSync(new URL(`../../${STORY_MODULE}`, import.meta.url), 'utf8');
 	for (const caseId of EXPECTED_CASE_IDS) {
 		const key = caseId.slice(3);
 		assert.match(

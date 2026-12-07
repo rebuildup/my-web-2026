@@ -51,8 +51,8 @@ import {
 } from '../_dependency/advisories.mjs';
 import { buildReportModel, renderReport } from '../render-dependency/audit-report.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const DEFAULT_GATE = 'quality/dependency-advisory-gate.json';
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
+const DEFAULT_GATE = 'quality/security/advisory-gate.json';
 const AUDIT_COMMAND = 'pnpm';
 const AUDIT_ARGS = ['audit', '--json'];
 const AUDIT_TIMEOUT_MS = 180_000;

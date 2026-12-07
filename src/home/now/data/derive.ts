@@ -7,7 +7,7 @@
  * stored date and a base date. They change when the calendar moves even
  * though the record did not, so they are NOT data changes: the motion
  * contract (`MOTION-DESIGN-current-location.md` §0) forbids animating
- * them, and the change-signature in `use-changed-projects.ts` excludes
+ * them, and the change-signature in `useChangedProjects.ts` excludes
  * them. Keeping the arithmetic in one small module is what makes that
  * exclusion reviewable.
  *

@@ -68,7 +68,7 @@ import {
 	summarizeLedger,
 } from '../../check-a11y/steps/screenreader.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 
 /** The committed ledger the sheet is rendered from. */
 export const LEDGER = LEDGER_PATH;

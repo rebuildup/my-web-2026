@@ -32,7 +32,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** Must equal AUDIT_WINDOW_DAYS in src/contact/schema.ts (parity-tested). */
 export const AUDIT_WINDOW_DAYS = 30;

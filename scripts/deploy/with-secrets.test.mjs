@@ -25,9 +25,9 @@ import { describe, it } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const SCRIPT = resolve(HERE, 'scripts/deploy/with-secrets.mjs');
-const INNER_SCRIPT = resolve(HERE, 'scripts/run/deploy-inner.mjs');
-const PREFLIGHT_SCRIPT = resolve(HERE, 'scripts/check-cf/secrets.mjs');
+const SCRIPT = resolve(HERE, 'with-secrets.mjs');
+const INNER_SCRIPT = resolve(HERE, '../run/deploy-inner.mjs');
+const PREFLIGHT_SCRIPT = resolve(HERE, '../check-cf/secrets.mjs');
 
 const VALID_UUID = 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d';
 const TEMPDIR_PREFIX = 'my-web-2026-deploy-';
@@ -74,7 +74,7 @@ async function loadBuildPreflightArgs() {
 		throw new Error('Could not extract buildPreflightArgs from scripts/deploy/with-secrets.mjs');
 	}
 	const factory = new Function('PREFLIGHT_SCRIPT', `${match[0]}\nreturn buildPreflightArgs;`);
-	return factory(resolve(HERE, 'scripts/check-cf/secrets.mjs'));
+	return factory(resolve(HERE, '../check-cf/secrets.mjs'));
 }
 
 /**
@@ -86,9 +86,10 @@ function runInIsolatedRepo(args, { existingContent = null, env = {} } = {}) {
 	const repo = mkdtempSync(join(tmpdir(), 'deploy-with-secrets-test-'));
 	const scriptsDir = join(repo, 'scripts');
 	mkdirSync(scriptsDir, { recursive: true });
-	writeFileSync(join(scriptsDir, 'scripts/deploy/with-secrets.mjs'), readFileSync(SCRIPT, 'utf8'));
-	writeFileSync(join(scriptsDir, 'scripts/run/deploy-inner.mjs'), readFileSync(INNER_SCRIPT, 'utf8'));
-	writeFileSync(join(scriptsDir, 'scripts/check-cf/secrets.mjs'), readFileSync(PREFLIGHT_SCRIPT, 'utf8'));
+		for (const sub of ['deploy', 'run', 'check-cf']) mkdirSync(join(scriptsDir, sub), { recursive: true });
+	writeFileSync(join(scriptsDir, 'deploy/with-secrets.mjs'), readFileSync(SCRIPT, 'utf8'));
+	writeFileSync(join(scriptsDir, 'run/deploy-inner.mjs'), readFileSync(INNER_SCRIPT, 'utf8'));
+	writeFileSync(join(scriptsDir, 'check-cf/secrets.mjs'), readFileSync(PREFLIGHT_SCRIPT, 'utf8'));
 	if (existingContent !== null) {
 		writeFileSync(join(repo, '.infisical.json'), existingContent);
 	}
@@ -99,7 +100,7 @@ function runInIsolatedRepo(args, { existingContent = null, env = {} } = {}) {
 	try {
 		const result = execFileSync(
 			process.execPath,
-			[join(scriptsDir, 'scripts/deploy/with-secrets.mjs'), ...args],
+			[join(scriptsDir, 'deploy/with-secrets.mjs'), ...args],
 			{
 				cwd: repo,
 				encoding: 'utf8',
@@ -240,12 +241,13 @@ describe('scripts/deploy/with-secrets.mjs', () => {
 			const repo = mkdtempSync(join(tmpdir(), 'deploy-no-inner-'));
 			const scriptsDir = join(repo, 'scripts');
 			mkdirSync(scriptsDir, { recursive: true });
-			writeFileSync(join(scriptsDir, 'scripts/deploy/with-secrets.mjs'), readFileSync(SCRIPT, 'utf8'));
+		for (const sub of ['deploy', 'run', 'check-cf']) mkdirSync(join(scriptsDir, sub), { recursive: true });
+			writeFileSync(join(scriptsDir, 'deploy/with-secrets.mjs'), readFileSync(SCRIPT, 'utf8'));
 			writeFileSync(join(repo, '.infisical.json'), JSON.stringify({ workspaceId: VALID_UUID }));
 			let exitCode = 0;
 			let stderr = '';
 			try {
-				execFileSync(process.execPath, [join(scriptsDir, 'scripts/deploy/with-secrets.mjs')], {
+				execFileSync(process.execPath, [join(scriptsDir, 'deploy/with-secrets.mjs')], {
 					cwd: repo,
 					encoding: 'utf8',
 					stdio: ['ignore', 'pipe', 'pipe'],

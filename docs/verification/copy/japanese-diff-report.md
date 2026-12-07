@@ -4,9 +4,9 @@
 > **訪問者可読テキスト** を記事 Markdown / About prose / 公開 UI copy の
 > 3 scope で集め、原文と変更後を並べて出すレポートの**検証記録**である。
 > 実行仕様は
-> [`docs/runbook/japanese-text-review.md`](../../runbook/japanese-text-review.md)、
+> [`docs/runbook/japanese-text-review.md`](../../runbook/review/japanese-copy.md)、
 > 宣言の正本は
-> [`quality/text/japanese-review-surfaces.json`](../../../quality/text/japanese-review-surfaces.json)。
+> [`quality/text/japanese-review-surfaces.json`](../../../quality/text/japanese-surfaces.json)。
 > この document は gate の仕様書ではない（本レポートは gate ではない）。
 
 ![日本語 copy のレビュー対象レポート](japanese-diff-report.webp)

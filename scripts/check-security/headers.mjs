@@ -72,7 +72,7 @@ import { fileURLToPath } from 'node:url';
 import { PRODUCTION_BETTER_AUTH_URL } from '../_cloudflare/contract.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const root = resolve(here, '..');
+const root = resolve(here, '../../');
 
 /** Header names, lower-cased — `_headers` is case-insensitive. */
 const NOSNIFF = 'x-content-type-options';
@@ -274,7 +274,7 @@ export function inspect(options = {}) {
 	//    namespace must NOT inherit `microphone=()`, because Chromium
 	//    treats the framed document's own policy as binding for that
 	//    document and a blanket deny breaks every Tool that needs a
-	//    capture device (measured; see docs/security/security-headers.md).
+	//    capture device (measured; see docs/security/headers.md).
 	const hostStatic = '/share/procon2026/index.html';
 	expectHeader(hostStatic, REFERRER_POLICY, policy.referrer_policy.host);
 	expectHeader(hostStatic, PERMISSIONS_POLICY, baseline);

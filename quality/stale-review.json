@@ -268,7 +268,7 @@
 		},
 		{
 			"id": "commission-intake-paused-status",
-			"path": "src/contact/commission/logic/page.tsx",
+			"path": "src/contact/commission/page.tsx",
 			"expression": "現在、制作依頼の受付は休止しています。",
 			"locale": "ja",
 			"dimension": "prose",
@@ -440,7 +440,7 @@
 					}
 				]
 			},
-			"note": "current-projects-signature entry (approved 2026-11-17, owner decision on PR #926). Label of the localStorage signature store; matches src/home/now/use-changed-projects.ts key mw_home_current_projects_v1."
+			"note": "current-projects-signature entry (approved 2026-11-17, owner decision on PR #926). Label of the localStorage signature store; matches src/home/now/useChangedProjects.ts key mw_home_current_projects_v1."
 		},
 		{
 			"id": "current-projects-signature-stores-en",
@@ -486,7 +486,7 @@
 					}
 				]
 			},
-			"note": "Same entry, ja stores sentence. Claims checked against use-changed-projects.ts: stores per-project signature strings only; no visitor id, IP, history or device data; derived values excluded (pinned by use-changed-projects.test.ts)."
+			"note": "Same entry, ja stores sentence. Claims checked against useChangedProjects.ts: stores per-project signature strings only; no visitor id, IP, history or device data; derived values excluded (pinned by useChangedProjects.test.ts)."
 		},
 		{
 			"id": "discord-presence-snapshot-retention",
@@ -1184,7 +1184,7 @@
 					}
 				]
 			},
-			"note": "鮮度ラベルの unavailable の表示 (src/projects/DotfilesIntroductionPage.tsx:50)。鮮度は evaluateFreshness (src/projects/state.ts:105) が判定し、snapshot の availability が public でない場合に unavailable を返す。このラベルが述べるのは snapshot が上流の現在の状態を反映していないという状態そのものであり、公開されている内容の正誤や件数には言及しない。"
+			"note": "鮮度ラベルの unavailable の表示 (src/projects/DotfilesIntroductionPage.tsx:50)。鮮度は evaluateFreshness (src/home/feed/live/state.ts:105) が判定し、snapshot の availability が public でない場合に unavailable を返す。このラベルが述べるのは snapshot が上流の現在の状態を反映していないという状態そのものであり、公開されている内容の正誤や件数には言及しない。"
 		},
 		{
 			"id": "projects-dotfiles-missing-snapshot",
@@ -1240,7 +1240,7 @@
 					}
 				]
 			},
-			"note": "鮮度が stale のときの注記 (src/projects/DotfilesIntroductionPage.tsx:719)。stale は verify 済みの日時から MAX_AGE_HOURS (src/projects/types.ts:24、336 時間) を超えた場合に判定される (src/projects/state.ts:113)。この文は表示している内容が最新ではない可能性があると述べるだけで、snapshot の中身が誤っているとは述べていない。"
+			"note": "鮮度が stale のときの注記 (src/projects/DotfilesIntroductionPage.tsx:719)。stale は verify 済みの日時から MAX_AGE_HOURS (src/projects/types.ts:24、336 時間) を超えた場合に判定される (src/home/feed/live/state.ts:113)。この文は表示している内容が最新ではない可能性があると述べるだけで、snapshot の中身が誤っているとは述べていない。"
 		},
 		{
 			"id": "projects-unavailable-fallback-notice",
@@ -1443,7 +1443,7 @@
 		},
 		{
 			"id": "activity-closing-description-1297",
-			"path": "src/routes/activity/ActivityPage.tsx",
+			"path": "src/routes/activity/Page.tsx",
 			"expression": "タイムラインの元データは portfolio の case study と現在地の記録にも展開しています。仕事の相談・掲載の訂正は contact の verified channel からどうぞ。",
 			"locale": "ja",
 			"dimension": "prose",
@@ -1462,7 +1462,7 @@
 					}
 				]
 			},
-			"note": "Closing-band description of /activity. True against the contact freshness contract: only re-verified channels render on /contact, so 'verified channel' names the gate, not a specific row. (src/routes/activity/ActivityPage.tsx)"
+			"note": "Closing-band description of /activity. True against the contact freshness contract: only re-verified channels render on /contact, so 'verified channel' names the gate, not a specific row. (src/routes/activity/Page.tsx)"
 		},
 		{
 			"id": "now-closing-description-1297",

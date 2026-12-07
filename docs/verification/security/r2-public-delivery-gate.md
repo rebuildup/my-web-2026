@@ -7,7 +7,7 @@
 - 実装: [`src/http/media/router.ts`](../../../src/http/media/router.ts)、
   [`src/cloudflare/media/visibility.ts`](../../../src/cloudflare/media/visibility.ts)
 - 運用契約:
-  [`docs/security/data/r2-media-visibility.md`](../../security/r2-media-visibility.md)
+  [`docs/security/data/r2-media-visibility.md`](../../security/data/r2-media-visibility.md)
 - 画像:
   [`r2-public-delivery-gate.webp`](./r2-public-delivery-gate.webp)
 - 生成: `pnpm run r2:public-delivery:report`
@@ -137,5 +137,5 @@ production は `MEDIA_PUBLIC_BASE_URL` を Worker 経路に切り替えた
 「旧 hostname がまだ生きているか」だけである。
 
 `docs/security/data/r2-media-visibility.md` の
-[What the code does not do](../../security/r2-media-visibility.md#what-the-code-does-not-do)
+[What the code does not do](../../security/data/r2-media-visibility.md#what-the-code-does-not-do)
 に、この残課題とロールバックが同じ形で書かれている。

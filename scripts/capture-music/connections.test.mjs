@@ -12,7 +12,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { MUSIC_CONNECTIONS } from '../src/personal/music-connections/MusicConnections.preview.ts';
+import { MUSIC_CONNECTIONS } from '../../src/personal/music-connections/Page.preview.ts';
 import {
 	DEFAULT_ARTEFACT_PATH,
 	SCREENSHOT_BUDGET_BYTES,
@@ -71,7 +71,7 @@ describe('capture-music-connections (Issue #525)', () => {
 
 	it('renders the shipped story module, not a copy of it', () => {
 		const main = harnessMainTsx();
-		assert.match(main, /MusicConnections\.stories\.tsx/);
+		assert.match(main, /Page.stories.tsx/);
 		assert.match(main, /Default/);
 		assert.match(main, /src\/styles\.css/);
 	});

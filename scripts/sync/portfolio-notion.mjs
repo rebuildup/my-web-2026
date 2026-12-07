@@ -90,7 +90,7 @@ import {
 import { readPageKeys } from '../lib/runtime/key-set.mjs';
 import { listObjectKeysPage, getObject as r2GetObject, putObject as r2PutObject } from '../lib/runtime/r2.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 export const SNAPSHOT_PATH = join(REPO_ROOT, 'src/portfolio/notion/snapshot.json');
 export const SNAPSHOT_SCHEMA = 'portfolio-notion-snapshot.v1';
 
@@ -175,7 +175,8 @@ export const SCAN_MAX_BYTES = 512 * 1024 * 1024;
 export const ASSET_LICENSE_INVENTORY_PATH = join(
 	REPO_ROOT,
 	'quality',
-	'asset-license-inventory.json',
+	'licensing',
+	'license-inventory.json',
 );
 
 const USAGE = `sync-portfolio-notion — build the portfolio snapshot from Notion
@@ -505,7 +506,7 @@ function assetCoversKey(asset, key) {
  *   * an entry that covers the key but verifies it with `method: none`
  *     also yields `unrecorded`: covering a path is not evidence.
  *
- * A record is never written here. `quality/asset-license-inventory.json`
+ * A record is never written here. `quality/licensing/license-inventory.json`
  * is the owner's artefact; this function only reads it.
  */
 export function rightsForR2Key(key, inventory) {

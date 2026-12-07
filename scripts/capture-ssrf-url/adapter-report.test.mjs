@@ -246,7 +246,7 @@ test('renderHtml survives an empty matrix rather than throwing', () => {
 });
 
 test('resolveOutFile honours a positional argument and ignores --html', () => {
-	const root = new URL('../', import.meta.url).pathname;
+	const root = new URL('../../', import.meta.url).pathname;
 	assert.equal(
 		resolveOutFile(['/tmp/custom.webp']),
 		'/tmp/custom.webp',

@@ -46,7 +46,7 @@ import {
  */
 
 test('parseReducedMotionBlocks finds the shipped blocks and keeps their line numbers', () => {
-	const css = readFileSync(new URL(`../${SHIPPED_STYLESHEET}`, import.meta.url), 'utf8');
+	const css = readFileSync(new URL(`../../${SHIPPED_STYLESHEET}`, import.meta.url), 'utf8');
 	const blocks = parseReducedMotionBlocks(css);
 	// The shape, not the count: a new motion surface adds a component block
 	// (Issue #316 added the current-projects marker, Issue #274 the companion
@@ -166,7 +166,7 @@ test('readPreferencePropName publishes the prop a child receives the decision un
 	// behaviour we want (fail closed rather than silently trust a
 	// prop called anything else).
 	assert.equal(readPreferencePropName(), 'reducedMotion');
-	const tile = readFileSync(new URL('../src/home/access/tiles.tsx', import.meta.url), 'utf8');
+	const tile = readFileSync(new URL('../../src/home/access/tiles.tsx', import.meta.url), 'utf8');
 	assert.match(tile, /function DigitStrip\(\{[\s\S]*?reducedMotion[,}]/);
 });
 
@@ -242,7 +242,7 @@ test('declaresPreferenceProp needs a BRANCH, not just the name', () => {
 	// The shipped digit strip branches on it.
 	assert.equal(
 		declaresPreferenceProp(
-			readFileSync(new URL('../src/home/access/tiles.tsx', import.meta.url), 'utf8').split(
+			readFileSync(new URL('../../src/home/access/tiles.tsx', import.meta.url), 'utf8').split(
 				'function DigitStrip',
 			)[1] ?? '',
 			'reducedMotion',
@@ -253,7 +253,7 @@ test('declaresPreferenceProp needs a BRANCH, not just the name', () => {
 
 test('motionRegions gives each top-level declaration its own region', () => {
 	const code = [
-		"import { css } from '../styled-system/css';",
+		"import { css } from '../../styled-system/css';",
 		"const moduleLevel = css({ animationName: 'background' });",
 		'const SLOTS = 7;',
 		'export function A() {',
@@ -400,7 +400,7 @@ test('a component that animates without a hook is a violation', () => {
 	// pairing rules, or a future animation ships unguarded.
 	const rules = rulesFor(
 		[
-			"import { css } from '../styled-system/css';",
+			"import { css } from '../../styled-system/css';",
 			'export const Bar = () => <div className={css({',
 			"\tanimationName: 'spin',",
 			"'})}} />;",
@@ -530,7 +530,7 @@ test('selfContainedStylesheetOptOut requires the media block to name every anima
 	assert.equal(selfContainedStylesheetOptOut(noKill), false);
 	// The shipped SVG emitter satisfies it.
 	const shipped = readFileSync(
-		new URL('../src/http/github-profile/motion.ts', import.meta.url),
+		new URL('../../src/http/github-profile/motion.ts', import.meta.url),
 		'utf8',
 	);
 	assert.equal(

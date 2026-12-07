@@ -24,7 +24,7 @@ import {
 	stagedCapturePath,
 } from './timeout-fallback.mjs';
 
-const REPO_ROOT = resolve(fileURLToPath(import.meta.url), '../..');
+const REPO_ROOT = resolve(fileURLToPath(import.meta.url), '../../../');
 
 test('committed captures are WebP under the artefact budget', () => {
 	assert.equal(SCREENSHOT_MAX_WIDTH, 1600);

@@ -44,7 +44,7 @@ import {
 	renderReport,
 } from '../../check-threat/model.mjs';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 const HTML_REPORT = join(ROOT, '.tmp/threat-model-report.html');
 const WEBP_TARGET = join(ROOT, 'docs/verification/security/threat-model-diagram.webp');
 const VIEWPORT_WIDTH = 1440;

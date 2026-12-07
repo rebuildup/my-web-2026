@@ -25,7 +25,7 @@ import {
 import { PERMISSION_MARKERS } from './i18n.mjs';
 import * as meaningDiff from './meaning-diff.mjs';
 
-const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../');
 const SCRIPT = join(REPO_ROOT, 'scripts/check-text/meaning-diff.mjs');
 
 /**

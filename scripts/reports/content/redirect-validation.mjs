@@ -77,10 +77,10 @@ registerHooks({
 	},
 });
 
-const { classifyRedirectTarget } = await import('../src/http/security/redirect.ts');
-const { redirectTargetGuard } = await import('../src/http/security/redirect-guard.ts');
+const { classifyRedirectTarget } = await import('../../../src/http/security/redirect.ts');
+const { redirectTargetGuard } = await import('../../../src/http/security/redirect-guard.ts');
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 const argv = process.argv.slice(2);
 const htmlFlagIndex = argv.indexOf('--html');
 const htmlDump =

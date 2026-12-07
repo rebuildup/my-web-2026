@@ -36,7 +36,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const TEST_FILE = 'test/contract/abuse/rate-limit.test.ts';
 const START = '<!-- write-rate-limit-matrix:start -->';
 const END = '<!-- write-rate-limit-matrix:end -->';

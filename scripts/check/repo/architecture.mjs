@@ -4,7 +4,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 
 /**
  * The repository root this module checks by default.
@@ -148,7 +148,7 @@ const allowedOwnerDependencies = new Map([
  * Tool-boundary rule. The parent MUST NOT import from any path
  * matching `external/<slug>/src/**`.
  */
-const parentSourceRoots = ['src', 'scripts', 'e2e', 'migrations'];
+const parentSourceRoots = ['src', 'scripts', 'browser', 'migrations'];
 
 /**
  * Leaf obligations (Issue #433): pure policy that owns a rule, not a
@@ -197,7 +197,7 @@ const cloudflareWorkersAccessAllowlist = new Set([
 	'src/about/render/public.ts',
 	'src/admin/auth/load.ts',
 	'src/admin/auth/step-up.ts',
-	'src/admin/emoji-catalog/load.ts',
+	'src/admin/emoji/load.ts',
 	'src/admin/media/load.ts',
 	'src/admin/invites/accept.ts',
 	'src/admin/invites/load.ts',
@@ -255,8 +255,8 @@ function isHomeStatusFile(path, srcDirectory) {
 
 /**
  * Issue #1205 / #1216: the GitHub-profile surfaces may read the
- * committed current-projects modules (`home/now/{roster,loader,
- * types}.ts`) — pure data and composition over committed JSON
+ * committed current-projects modules (`home/now/data/{roster,
+ * types}.ts` and `home/now/loader/run.ts`) — pure data and composition over committed JSON
  * artefacts with no binding, no fetch and no peer import — so the
  * profile can show the owner's declared in-progress projects and the
  * same records the site renders. The exception is file-scoped and
@@ -265,9 +265,9 @@ function isHomeStatusFile(path, srcDirectory) {
  * AGENTS.md §3 records the same edges.
  */
 const GITHUB_PROFILE_CURRENT_TARGETS = new Set([
-	'home/now/roster',
-	'home/now/loader',
-	'home/now/types',
+	'home/now/data/roster',
+	'home/now/loader/run',
+	'home/now/data/types',
 ]);
 
 function isGithubProfileRosterEdge(fromOwner, file, target, srcDirectory) {

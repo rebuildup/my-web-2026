@@ -15,13 +15,13 @@
  *
  * It is intentionally NOT a parameterisation of
  * `scripts/rotate-better/auth-secret.mjs`: that driver is
- * production-only and its `--env=prod` lock prevents
- * accidental cross-env mutation. The dev cleanup has a
+ * production-only and its `--environment=prod` lock prevents
+ * accidental cross-environment mutation. The dev cleanup has a
  * different threat model:
  *
  *   - No Worker mutation (dev runs locally; Cloudflare bindings are
  *     not involved).
- *   - Default env is `dev`; the script REFUSES any other
+ *   - Default environment is `dev`; the script REFUSES any other
  *     value (fail-closed).
  *   - The Infisical CLI subprocess env uses `buildInfisicalEnv`
  *     (keeps writer `INFISICAL_TOKEN`; see PR #140 re-review).
@@ -44,7 +44,7 @@
  * ## Why not parameterise the prod driver?
  *
  * `scripts/rotate-better/auth-secret.mjs` has a hard
- * `--env=prod` lock (line 333 area). Adding a `dev` mode
+ * `--environment=prod` lock (line 333 area). Adding a `dev` mode
  * there would weaken the production-only safety invariant. The
  * dev cleanup has different blast radius (local dev only), different
  * verification surface (no Worker binding names), and different
@@ -79,7 +79,7 @@
  *  - `--execute` requires operator-supplied `INFISICAL_TOKEN` with
  *    write permission on the `dev` env. Viewer Machine Identity
  *    fails-closed.
- *  - `--env` MUST equal `dev` (default). Any other value
+ *  - `--environment` MUST equal `dev` (default). Any other value
  *    (including `prod`) is rejected with exit 1. This prevents
  *    accidental prod mutation through this script.
  *  - Fresh secret is NEVER persisted to a file outside the
@@ -111,17 +111,30 @@
  */
 import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { compareSecretViaAuth, resolveInfisicalAuth, summarizeSecretPairViaAuth } from '../_infisical/auth.mjs';
-import { FRESH_SECRET_BYTES_DEFAULT, SECRET_NAME_LEGACY, SECRET_NAME_VERSIONED, TEMPDIR_PREFIX, buildInfisicalEnv, buildInfisicalSetArgs, buildInfisicalYamlContent, buildVersionedForm, cleanupStaleTempDirs, generateFreshSecret, readInfisicalSecret, resolveInfisicalCliPath, secretValuesEqual, validateFreshSecret } from '../rotate-better/auth-secret.mjs';
+import {
+	compareSecretViaAuth,
+	resolveInfisicalAuth,
+} from '../_infisical/auth.mjs';
+import {
+	FRESH_SECRET_BYTES_DEFAULT,
+	SECRET_NAME_LEGACY,
+	SECRET_NAME_VERSIONED,
+	TEMPDIR_PREFIX,
+	buildInfisicalEnv,
+	buildInfisicalSetArgs,
+	buildInfisicalYamlContent,
+	buildVersionedForm,
+	cleanupStaleTempDirs,
+	generateFreshSecret,
+	readInfisicalSecret,
+	resolveInfisicalCliPath,
+	secretValuesEqual,
+	validateFreshSecret,
+} from '../rotate-better/auth-secret.mjs';
 
-const _require = createRequire(import.meta.url);
-const HERE = dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = resolve(HERE, '..');
-const _INFISICAL_JSON_PATH = join(REPO_ROOT, '.infisical.json');
 
 const INFISICAL_API_URL_DEFAULT = 'https://secrets.rebuildup.dev';
 const ALLOWED_ENVS = new Set(['dev']);
@@ -132,14 +145,14 @@ const MODES = ['dry-run', 'execute'];
 /* ─── Pure helpers (testable; no IO) ───────────────────────────────────── */
 
 /**
- * Parse argv. Mutually-exclusive mode flags. `--env` defaults
+ * Parse argv. Mutually-exclusive mode flags. `--environment` defaults
  * to `dev`; any other value is rejected. `--execute` requires
  * operator-supplied `INFISICAL_TOKEN` (verified in main(), not here).
  */
 function parseArgs(argv) {
 	let mode = 'dry-run';
 	let explicitMode = null;
-	let env = 'dev';
+	let envName = 'dev';
 	let apiUrl = INFISICAL_API_URL_DEFAULT;
 	let bytesOverride = null;
 	for (const arg of argv) {
@@ -155,8 +168,8 @@ function parseArgs(argv) {
 			}
 			mode = 'dry-run';
 			explicitMode = arg;
-		} else if (arg.startsWith('--env=')) {
-			env = arg.slice('--env='.length);
+		} else if (arg.startsWith('--environment=')) {
+			envName = arg.slice('--environment='.length);
 		} else if (arg.startsWith('--api-url=')) {
 			apiUrl = arg.slice('--api-url='.length);
 		} else if (arg.startsWith('--fresh-bytes=')) {
@@ -172,18 +185,18 @@ function parseArgs(argv) {
 			throw new Error(`unknown argument: ${arg}`);
 		}
 	}
-	if (!ALLOWED_ENVS.has(env)) {
+	if (!ALLOWED_ENVS.has(envName)) {
 		throw new Error(
-			`--env must be one of [${[...ALLOWED_ENVS].join(', ')}] for the dev cleanup driver; got: ${JSON.stringify(env)}. The production driver is scripts/rotate-better/auth-secret.mjs (its --env is locked to 'prod').`,
+			`--environment must be one of [${[...ALLOWED_ENVS].join(', ')}] for the dev cleanup driver; got: ${JSON.stringify(envName)}. The production driver is scripts/rotate-better/auth-secret.mjs (its --environment is locked to 'prod').`,
 		);
 	}
-	return { mode, env, apiUrl, bytesOverride };
+	return { mode, environment: envName, apiUrl, bytesOverride };
 }
 
 function printHelp() {
 	console.log(`Usage: scripts/rotate-dev-better/auth-secret.mjs
   [--execute | --dry-run]
-  [--env=dev]
+  [--environment=dev]
   [--api-url=<url>]
   [--fresh-bytes=<32..128>]
 
@@ -196,7 +209,7 @@ Operation modes (mutually exclusive):
                     byte verification (requires operator-supplied INFISICAL_TOKEN
                     with write permission on the 'dev' env).
 
-Default: --dry-run + --env=dev. The dev-only lock is intentional:
+Default: --dry-run + --environment=dev. The dev-only lock is intentional:
 any value other than 'dev' is rejected with exit 1.
 
 Fresh secret invariants:
@@ -263,9 +276,9 @@ function awaitExit(child, { timeoutMs = SUBPROCESS_TIMEOUT_MS } = {}) {
 	});
 }
 
-async function runInfisicalSet({ cliPath, yamlPath, env, workspaceId, env, deps = {} }) {
+async function runInfisicalSet({ cliPath, yamlPath, environment: envName, workspaceId, env, deps = {} }) {
 	const spawnFn = deps.spawn ?? spawn;
-	const child = spawnFn(cliPath, buildInfisicalSetArgs(yamlPath, env, workspaceId), {
+	const child = spawnFn(cliPath, buildInfisicalSetArgs(yamlPath, envName, workspaceId), {
 		stdio: ['pipe', 'pipe', 'pipe'],
 		env,
 	});
@@ -328,31 +341,6 @@ export {
 
 /* ─── CLI entrypoint ───────────────────────────────────────────────────── */
 
-async function _runDevVerify({ apiUrl, auth, cliPath, workspaceId, env }) {
-	// Issue #223: the dev envelope invariant needs both values, so in
-	// CLI mode it is evaluated inside a CLI-auth child; the driver
-	// receives booleans only. Token mode keeps the pre-#223 path.
-	return summarizeSecretPairViaAuth({
-		auth,
-		apiUrl,
-		cliPath,
-		env,
-		projectId: workspaceId,
-		legacyName: SECRET_NAME_LEGACY,
-		versionedName: SECRET_NAME_VERSIONED,
-		versionPrefix: '1:',
-		token: auth.token,
-		readViaToken: async ({ apiUrl: u, token: t, env: e, name }) =>
-			readInfisicalSecret({
-				apiUrl: u,
-				token: t,
-				workspaceId,
-				env: e,
-				name,
-				allowMissing: true,
-			}),
-	});
-}
 
 async function main() {
 	const args = parseArgs(process.argv.slice(2));
@@ -363,7 +351,7 @@ async function main() {
 	cleanupStaleTempDirs();
 
 	console.log(`[rotate-dev-better-auth] mode=${args.mode}`);
-	console.log(`[rotate-dev-better-auth] env=${args.env}`);
+	console.log(`[rotate-dev-better-auth] environment=${args.environment}`);
 	console.log(`[rotate-dev-better-auth] workspaceId=${infisicalConfig.workspaceId}`);
 
 	const apiUrl = process.env.INFISICAL_API_URL ?? args.apiUrl;
@@ -374,10 +362,10 @@ async function main() {
 			'  1. generate fresh BETTER_AUTH_SECRET (crypto.randomBytes, 48B → 64 base64url chars)',
 		);
 		console.log(
-			`  2. write Infisical ${args.env}: BETTER_AUTH_SECRET = <fresh> + BETTER_AUTH_SECRETS = 1:<fresh>`,
+			`  2. write Infisical ${args.environment}: BETTER_AUTH_SECRET = <fresh> + BETTER_AUTH_SECRETS = 1:<fresh>`,
 		);
 		console.log(
-			`  3. verify: HTTPS GET read-back via wrapped response.secret.secretValue + timingSafeEqual (Infisical ${args.env})`,
+			`  3. verify: HTTPS GET read-back via wrapped response.secret.secretValue + timingSafeEqual (Infisical ${args.environment})`,
 		);
 		console.log(
 			'  4. operator regenerates .dev.vars: pnpm run generate:dev-vars (out of script scope)',
@@ -394,7 +382,7 @@ async function main() {
 	const auth = await resolveInfisicalAuth({
 		env: process.env,
 		cliPath,
-		env: args.env,
+		environment: args.environment,
 		projectId: infisicalConfig.workspaceId,
 	});
 	console.log(`[rotate-dev] auth mode=${auth.mode}`);
@@ -410,13 +398,13 @@ async function main() {
 			mode: 0o600,
 		});
 		console.log(
-			`[execute] writing fresh ${SECRET_NAME_LEGACY} + ${SECRET_NAME_VERSIONED} to Infisical ${args.env} (via CLI subprocess for E2EE)...`,
+			`[execute] writing fresh ${SECRET_NAME_LEGACY} + ${SECRET_NAME_VERSIONED} to Infisical ${args.environment} (via CLI subprocess for E2EE)...`,
 		);
 		const infisicalEnv = buildInfisicalSubprocessEnv(auth);
 		const infisicalResult = await runInfisicalSet({
 			cliPath,
 			yamlPath,
-			env: args.env,
+			environment: args.environment,
 			workspaceId: infisicalConfig.workspaceId,
 			env: infisicalEnv,
 		});
@@ -431,19 +419,19 @@ async function main() {
 		// Issue #223: compare without pulling the value back into the
 		// driver when running on the CLI session.
 		console.log(`[execute] verifying Infisical read-back (auth=${auth.mode}, timingSafeEqual)...`);
-		const readViaToken = async ({ apiUrl: u, token: t, env: e, name }) =>
+		const readViaToken = async ({ apiUrl: u, token: t, environment: e, name }) =>
 			readInfisicalSecret({
 				apiUrl: u,
 				token: t,
 				workspaceId: infisicalConfig.workspaceId,
-				env: e,
+				environment: e,
 				name,
 			});
 		const legacyCheck = await compareSecretViaAuth({
 			auth,
 			apiUrl,
 			cliPath,
-			env: args.env,
+			environment: args.environment,
 			projectId: infisicalConfig.workspaceId,
 			name: SECRET_NAME_LEGACY,
 			expected: freshSecret,
@@ -459,7 +447,7 @@ async function main() {
 			auth,
 			apiUrl,
 			cliPath,
-			env: args.env,
+			environment: args.environment,
 			projectId: infisicalConfig.workspaceId,
 			name: SECRET_NAME_VERSIONED,
 			expected: buildVersionedForm(freshSecret),
@@ -477,7 +465,7 @@ async function main() {
 
 	// Report.
 	console.log(
-		`[execute] complete. Infisical ${args.env}: fresh ${SECRET_NAME_LEGACY} + ${SECRET_NAME_VERSIONED}.`,
+		`[execute] complete. Infisical ${args.environment}: fresh ${SECRET_NAME_LEGACY} + ${SECRET_NAME_VERSIONED}.`,
 	);
 	console.log(
 		'[execute] Operator MUST run `pnpm run generate:dev-vars` to refresh local .dev.vars (out of script scope).',

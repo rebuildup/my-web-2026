@@ -6,7 +6,7 @@
  * What this is
  * ------------
  * A single HTML page that aggregates the **valid outputs this checkout
- * already has** for every quality signal the repo claims, and
+ * already has** for every quality signal the repository claims, and
  * says plainly — per signal — whether that output exists, what its
  * verdict was, and under which conditions it was produced.
  *
@@ -45,7 +45,7 @@
  *
  * Reproduction conditions (AGENTS.md §5 / Issue #493 acceptance)
  * -------------------------------------------------------------
- * The page carries an env block — browser engine, network,
+ * The page carries an environment block — browser engine, network,
  * CPU model / core count, Node, platform, runner (local vs CI), and
  * the source SHA the verdicts belong to. Those are the conditions a
  * reviewer needs to reproduce or to refuse the comparison; a verdict
@@ -75,7 +75,7 @@ import os from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
 export const DEFAULT_ROSTER_PATH = 'quality/release/dashboard.json';
 export const DEFAULT_FAMILIES_PATH = 'quality/release/route-coverage.json';
@@ -520,12 +520,12 @@ export function describeBrowser(root = REPO_ROOT) {
 
 /** Machine description of where a verdict was produced. */
 export function describeEnv({ root = REPO_ROOT, runRecord = null, sha = null } = {}) {
-	const recorded = runRecord?.env ?? null;
+	const recorded = runRecord?.environment ?? null;
 	const cpus = os.cpus();
 	return {
 		// The SHA and the capture time belong to the record root, not to
-		// its `env` block: they describe WHEN the verdicts were
-		// produced, while `env` describes the machine.
+		// its `environment` block: they describe WHEN the verdicts were
+		// produced, while `environment` describes the machine.
 		sourceSha: runRecord?.source_sha ?? sha ?? headSha(root),
 		runner: recorded?.runner ?? (process.env.CI ? 'ci' : 'local'),
 		capturedAt: runRecord?.captured_at ?? null,
@@ -575,7 +575,7 @@ export function readRunRecord({ root = REPO_ROOT, runRecordPath = DEFAULT_RUN_RE
 }
 
 /**
- * Build the whole dashboard model: rows, counts, env.
+ * Build the whole dashboard model: rows, counts, environment.
  *
  * A missing or unreadable run record is NOT an error — "no output" is
  * one of the states the page exists to report. A malformed roster is.
@@ -583,7 +583,7 @@ export function readRunRecord({ root = REPO_ROOT, runRecordPath = DEFAULT_RUN_RE
 export function buildDashboard({ root = REPO_ROOT, runRecordPath = DEFAULT_RUN_RECORD_PATH } = {}) {
 	const { errors, roster, families } = loadRoster({ root });
 	if (errors.length > 0) {
-		return { errors, rows: [], summary: emptySummary(), env: null, sourceSha: null };
+		return { errors, rows: [], summary: emptySummary(), environment: null, sourceSha: null };
 	}
 	const sha = headSha(root);
 	const { record: runRecord, problem: recordProblem } = readRunRecord({ root, runRecordPath });
@@ -604,7 +604,7 @@ export function buildDashboard({ root = REPO_ROOT, runRecordPath = DEFAULT_RUN_R
 		roster,
 		rows,
 		summary: summarize(rows),
-		env: describeEnv({ root, runRecord, sha }),
+		environment: describeEnv({ root, runRecord, sha }),
 		sourceSha: sha,
 		runRecordPath,
 		runRecord,
@@ -705,7 +705,7 @@ function artefactSize(root, path) {
  * or a network.
  */
 export function renderDashboardHtml({ dashboard, root = REPO_ROOT }) {
-	const { rows, summary, env } = dashboard;
+	const { rows, summary, environment: envInfo } = dashboard;
 	const groups = dashboard.roster.groups ?? [];
 	const byGroup = groups.map((group) => ({
 		...group,
@@ -755,9 +755,9 @@ ${body}
 		})
 		.join('\n');
 
-	const env = env ?? {};
+	const env = envInfo ?? {};
 	const cpu = env.cpu ?? {};
-	const envRows = [
+	const envInfoRows = [
 		['source sha', env.sourceSha ?? 'unknown'],
 		['runner (local / CI)', env.runner ?? 'unknown'],
 		['captured at', env.capturedAt ?? '— (run record なし)'],
@@ -834,11 +834,11 @@ ${cards.join('\n')}
 ${groupSections}
 ${alignmentHtml}
 
-  <h2>再現条件 (env)</h2>
+  <h2>再現条件 (environment)</h2>
   <table>
     <thead><tr><th style="width:220px">項目</th><th>値</th></tr></thead>
     <tbody>
-${envRows}
+${envInfoRows}
     </tbody>
   </table>
 

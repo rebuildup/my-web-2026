@@ -28,9 +28,9 @@ import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { MY_WEB_2026_PROJECT_HISTORY } from '../src/portfolio/fixtures/project-history.ts';
+import { MY_WEB_2026_PROJECT_HISTORY } from '../../src/portfolio/fixtures/project-history.ts';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 const KNOWN_KINDS = new Set(['start', 'revision', 'publication', 'note']);
 const KNOWN_BASES = new Set(['record', 'recollection']);

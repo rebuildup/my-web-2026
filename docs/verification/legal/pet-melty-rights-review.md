@@ -167,6 +167,6 @@ Melty は `src/home/pet/assets/*.webp` を import する素直な実装を避け
 
 - 素材の実体・アトラス契約・統合設計: [`docs/domain/pet-companion.md`](../../domain/pet-companion.md)
 - 権利契約: `src/legal/contract.ts`
-- 記録: [`quality/asset-license-inventory.json`](../../../quality/asset-license-inventory.json)
+- 記録: [`quality/asset-license-inventory.json`](../../../quality/licensing/license-inventory.json)
 - 生成: `scripts/build/pet-sprites.mjs`
 - 監査範囲の欠落: Issue #780

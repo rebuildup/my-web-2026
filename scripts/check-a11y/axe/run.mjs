@@ -95,13 +95,13 @@ import {
 	AUDITED_STORIES,
 	AUDITED_STORY_FILES,
 	PENDING_STORIES,
-} from '../browser/a11y/storybook-manifest.ts';
+} from '../../../browser/a11y/storybook-manifest.ts';
 import {
 	DECLARABLE_VERDICTS,
 	reportedRuleIds,
 	storyKey,
 	verdictFor,
-} from '../browser/a11y/storybook-verdict.ts';
+} from '../../../browser/a11y/storybook-verdict.ts';
 import { REPO_ROOT, collectSourceFiles, stripComments, toRepoPath } from '../../lib/files/source-scan.mjs';
 
 /** The Issue this gate enforces. */

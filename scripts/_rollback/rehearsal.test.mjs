@@ -50,7 +50,7 @@ import {
 	stagedCapturePath,
 } from '../capture/design/rollback.mjs';
 
-const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /**
  * Tests for the offline rollback rehearsal (Issue #503).

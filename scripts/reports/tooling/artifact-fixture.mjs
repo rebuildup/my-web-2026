@@ -48,7 +48,7 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const _REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const _REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 const CANONICAL = 'https://github.com/example-org';
 const FIXED_DATE = '2026-01-01T00:00:00+00:00';
 
@@ -291,7 +291,7 @@ export function makeToolArtifactFixture(targetDir, { quiet = false } = {}) {
 	);
 	mkdirSync(join(root, 'quality'), { recursive: true });
 	writeFileSync(
-		join(root, 'quality/tool-artifact-inventory.json'),
+		join(root, 'quality/artifact-inventory.json'),
 		`${JSON.stringify(
 			{
 				schema: 1,

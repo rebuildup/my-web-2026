@@ -8,9 +8,9 @@
 > と
 > [`../../../scripts/check-stale/content-review.mjs`](../../../scripts/check-stale/content-review.mjs)、
 > 運用手順は
-> [`../../runbook/review/copy-editorial-approval.md`](../../runbook/copy-editorial-approval.md)
+> [`../../runbook/review/copy-editorial-approval.md`](../../runbook/review/copy-editorial-approval.md)
 > と
-> [`../../runbook/ci/stale-content-review.md`](../../runbook/stale-content-review.md)。
+> [`../../runbook/ci/stale-content-review.md`](../../runbook/ci/stale-content-review.md)。
 
 ## 0. Issue #754 による訂正（本監査の後）
 

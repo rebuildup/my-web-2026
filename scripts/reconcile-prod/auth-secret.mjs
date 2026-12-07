@@ -25,7 +25,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = resolve(HERE, '..');
+const REPO_ROOT = resolve(HERE, '../../');
 const INFISICAL_JSON_PATH = resolve(REPO_ROOT, '.infisical.json');
 const API_URL_DEFAULT = 'https://secrets.rebuildup.dev';
 const SECRET_NAME = 'BETTER_AUTH_SECRET';
@@ -139,20 +139,20 @@ function httpsGetJson(urlString, token, { allowNotFound = false } = {}) {
 // default (no `type` key) resolves to the project's actual storage type
 // (shared, in this project's case), which is what G1 source/target reads
 // require.
-function buildSecretReadUrl({ apiUrl, workspaceId, env }) {
+function buildSecretReadUrl({ apiUrl, workspaceId, environment: env }) {
 	const params = new URLSearchParams({
 		workspaceId,
-		env,
+		environment: env,
 		secretPath: '/',
 		viewSecretValue: 'true',
 	});
 	return `${apiUrl.replace(/\/+$/, '')}/api/v3/secrets/raw/${SECRET_NAME}?${params.toString()}`;
 }
 
-async function readSecret({ apiUrl, token, workspaceId, env, allowMissing = false }) {
-	const url = buildSecretReadUrl({ apiUrl, workspaceId, env });
+async function readSecret({ apiUrl, token, workspaceId, environment: env, allowMissing = false }) {
+	const url = buildSecretReadUrl({ apiUrl, workspaceId, environment: env });
 	const response = await httpsGetJson(url, token, { allowNotFound: allowMissing });
-	return interpretReadResponse({ response, allowMissing, env });
+	return interpretReadResponse({ response, allowMissing, environment: env });
 }
 
 // Pure seam: interprets the parsed JSON body returned by `httpsGetJson`
@@ -160,7 +160,7 @@ async function readSecret({ apiUrl, token, workspaceId, env, allowMissing = fals
 //   - source/dev 404 → throw (the script must surface a hard failure)
 //   - target/prod 404 + allowMissing=true → return null (idempotent first write)
 //   - target/prod 404 + allowMissing=false → throw
-//   - any env with empty/missing secretValue → throw
+//   - any environment with empty/missing secretValue → throw
 //
 // The Infisical `/api/v3/secrets/raw/{name}` 200 response shape is:
 //   { "secret": { "_id": ..., "secretValue": "...", "type": "shared", ... } }
@@ -169,11 +169,11 @@ async function readSecret({ apiUrl, token, workspaceId, env, allowMissing = fals
 // This was discovered in Issue #144 after PR #143 removed the `type=personal`
 // query filter — previously 404 short-circuited before shape parsing could
 // observe the wrap.
-function interpretReadResponse({ response, allowMissing, env }) {
+function interpretReadResponse({ response, allowMissing, environment: env }) {
 	if (response === null && allowMissing) return null;
 	const value = response?.secret?.secretValue;
 	if (typeof value !== 'string' || value.length === 0) {
-		throw new Error(`${SECRET_NAME} is missing or empty in env=${env}`);
+		throw new Error(`${SECRET_NAME} is missing or empty in environment=${env}`);
 	}
 	return value;
 }
@@ -285,13 +285,13 @@ async function main() {
 		apiUrl,
 		token,
 		workspaceId,
-		env: SOURCE_ENV,
+		environment: SOURCE_ENV,
 	});
 	const currentTargetValue = await readSecret({
 		apiUrl,
 		token,
 		workspaceId,
-		env: TARGET_ENV,
+		environment: TARGET_ENV,
 		allowMissing: true,
 	});
 	const alreadyEqual =
@@ -318,7 +318,7 @@ async function main() {
 		apiUrl,
 		token,
 		workspaceId,
-		env: TARGET_ENV,
+		environment: TARGET_ENV,
 	});
 	if (!secretValuesEqual(sourceValue, readBackValue)) {
 		throw new Error('Post-write read-back comparison failed');

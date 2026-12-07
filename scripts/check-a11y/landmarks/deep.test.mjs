@@ -34,8 +34,8 @@ import {
 	renderGateSummary,
 } from './rules.mjs';
 
-const REPO_ROOT = join(import.meta.dirname, '..');
-const FIXTURE_ROOT = join(import.meta.dirname, 'fixtures/a11y-heading-landmarks');
+const REPO_ROOT = join(import.meta.dirname, '../../..');
+const FIXTURE_ROOT = join(import.meta.dirname, '../../fixtures/a11y-heading-landmarks');
 
 /** Read one fixture file from disk (the gate reads real files too). */
 function readFixture(kind, name) {

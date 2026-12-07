@@ -28,7 +28,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** The Build Output root the cf native path produces. */
 export const BUILD_OUTPUT_DIR = join(REPO_ROOT, '.cloudflare', 'output', 'v0');

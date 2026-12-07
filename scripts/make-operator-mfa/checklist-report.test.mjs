@@ -34,7 +34,7 @@ import { fileURLToPath } from 'node:url';
 
 import { assertNoSensitiveInText } from '../lib/runtime/mfa-audit.mjs';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const SCRIPT = resolve(ROOT, 'scripts/make-operator-mfa/checklist-report.mjs');
 const FIXTURE_DIR = resolve(ROOT, 'quality', 'fixtures', 'operator-mfa');
 
@@ -124,7 +124,7 @@ describe('operator MFA checklist report', () => {
 			// filled in renders `verdict: OK`.
 			const ledger = join(dir, 'ledger.json');
 			const raw = JSON.parse(
-				readFileSync(resolve(ROOT, 'quality', 'operator-mfa-ledger.json'), 'utf8'),
+				readFileSync(resolve(ROOT, 'quality', 'ledgers', 'mfa-ledger.json'), 'utf8'),
 			);
 			raw.policy.status = 'ratified';
 			for (const row of raw.services) {

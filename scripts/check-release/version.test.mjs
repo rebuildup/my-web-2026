@@ -7,7 +7,7 @@ import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const CHECKER = resolve(HERE, 'scripts/check/release/release-version.mjs');
+const CHECKER = resolve(HERE, '../check/release/version.mjs');
 
 // Synthetic versions only. The checker under test forbids release
 // literals in active surfaces, so every fixture version uses a major
@@ -21,7 +21,7 @@ function writeFixture(dir, version) {
 	mkdirSync(resolve(dir, 'src/home'), { recursive: true });
 	mkdirSync(resolve(dir, 'src/http'), { recursive: true });
 	mkdirSync(resolve(dir, 'test'), { recursive: true });
-	mkdirSync(resolve(dir, 'e2e'), { recursive: true });
+	mkdirSync(resolve(dir, 'browser'), { recursive: true });
 	mkdirSync(resolve(dir, 'scripts'), { recursive: true });
 	writeFileSync(
 		resolve(dir, 'package.json'),
@@ -55,7 +55,7 @@ function scratchDir(t, version) {
 	return dir;
 }
 
-describe('scripts/check/release/release-version.mjs pull_request base-ref enforcement (Issue #260)', () => {
+describe('scripts/check/release/version.mjs pull_request base-ref enforcement (Issue #260)', () => {
 	it('fails when the PR base is a release branch and the version mismatches', (t) => {
 		const dir = scratchDir(t, BAD);
 		const result = runChecker(dir, {

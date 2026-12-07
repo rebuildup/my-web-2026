@@ -6,9 +6,9 @@
  * What this captures
  * ------------------
  * The SHIPPED previews of the "見てて楽しい" experiment: the Storybook
- * stories `src/personal/engagement/Engagement.stories.tsx` (`Static`
+ * stories `src/personal/engagement/Page.stories.tsx` (`Static`
  * and `Interactive`) rendering the data the verification document is
- * proved against (`src/personal/engagement/Engagement.preview.ts`).
+ * proved against (`src/personal/engagement/Page.preview.ts`).
  * Each variant is captured at 1440px:
  *
  *   - engagement-static.png       Static @ 1440
@@ -95,12 +95,12 @@ import {
 	ENGAGEMENT_SOURCES,
 	ENGAGEMENT_VARIANTS,
 	ENGAGEMENT_WORKS,
-} from '../src/personal/engagement/Engagement.preview.ts';
+} from '../../../src/personal/engagement/Page.preview.ts';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 
 /** The shipped story module the capture renders. */
-export const STORY_MODULE = 'src/personal/engagement/Engagement.stories.tsx';
+export const STORY_MODULE = 'src/personal/engagement/Page.stories.tsx';
 
 /**
  * The two captures Issue #517 requires.

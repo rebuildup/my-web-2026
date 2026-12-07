@@ -24,7 +24,7 @@ import type { CurrentProjectRecord, ProjectFact } from '../data/types.ts';
  *   - no roster id is dropped or duplicated by the merge.
  *
  * The live-D1 variant of the snapshot is covered by
- * `src/home/feed/live/stream/stream.test.ts` (`selectActivitySnapshot` picks the
+ * `src/home/feed/live/stream.test.ts` (`selectActivitySnapshot` picks the
  * fresher valid document); this test pins the committed-artefact path,
  * which is also the floor every environment falls back to.
  */

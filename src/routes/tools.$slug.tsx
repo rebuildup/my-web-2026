@@ -445,7 +445,7 @@ function ToolEmbedShell({
 				// shell route goes through `toolRouteSecurityPolicy()`
 				// in `src/server.ts` and `public/_headers` carries the
 				// grant for `/tools/<slug>/app/**` (see
-				// `docs/security/security-headers.md` §3). See
+				// `docs/security/headers.md` §3). See
 				// `docs/tools/embed-policy.md` §2.
 				allow={allow}
 				// Issue #817: the Permissions-Policy half of the

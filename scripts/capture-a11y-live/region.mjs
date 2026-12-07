@@ -62,7 +62,7 @@ import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ARIA_LIVE_VALUES, LIVE_ROLES } from '../check-a11y/live/region.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** The states the harness is driven through, in order. */
 export const STEPS = [

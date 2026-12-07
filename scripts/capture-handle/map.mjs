@@ -6,9 +6,9 @@
  * What this captures
  * ------------------
  * The SHIPPED preview of the name / handle legend: the Storybook story
- * `src/personal/handle-map/HandleMap.stories.tsx` (`Default`) rendering
+ * `src/personal/handle-map/Page.stories.tsx` (`Default`) rendering
  * the data the document is proved against
- * (`src/personal/handle-map/HandleMap.preview.ts`). The capture is not
+ * (`src/personal/handle-map/Page.preview.ts`). The capture is not
  * a drawing of the document — it is the preview itself, so a
  * screenshot in a pull request cannot show something the component
  * does not render.
@@ -82,12 +82,12 @@ import {
 	HANDLE_MAP_ENTRIES,
 	HANDLE_MAP_LEGEND,
 	HANDLE_MAP_SECTIONS,
-} from '../src/personal/handle-map/HandleMap.preview.ts';
+} from '../../src/personal/handle-map/Page.preview.ts';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** The shipped story module the capture renders. */
-export const STORY_MODULE = 'src/personal/handle-map/HandleMap.stories.tsx';
+export const STORY_MODULE = 'src/personal/handle-map/Page.stories.tsx';
 
 /**
  * The shipped story the capture renders.

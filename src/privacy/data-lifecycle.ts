@@ -352,7 +352,7 @@ export const DATA_LIFECYCLE_ENTRIES = [
 		},
 		evidence: [
 			'migrations/0003_reactions.sql (列・UNIQUE 制約)',
-			'src/http/reactions/reactions.ts (put / delete / aggregate)',
+			'src/http/reactions/api.ts (put / delete / aggregate)',
 			'src/home/reactions/load.ts (訪問者識別子の付与)',
 		],
 		publication: {
@@ -579,7 +579,7 @@ export const DATA_LIFECYCLE_ENTRIES = [
 			en: 'The iframe and its `src` are visible in the page HTML. No visitor data is stored anywhere in this platform.',
 		},
 		evidence: [
-			'src/portfolio/media/assets/facade.ts (受け付ける URL 形式・id 検証・埋め込み URL の組み立て)',
+			'src/portfolio/media/facade.ts (受け付ける URL 形式・id 検証・埋め込み URL の組み立て)',
 			'src/portfolio/components/PortfolioVideoFacade.tsx (iframe の属性: referrerpolicy / allow / loading)',
 			'docs/verification/portfolio/video-facade.md (実測記録と 2026-11-06 の訂正)',
 		],
@@ -734,9 +734,9 @@ export const DATA_LIFECYCLE_ENTRIES = [
 			en: 'The value is a comparison aid meaningful only to the visitor and appears in no public page or public API response.',
 		},
 		evidence: [
-			'src/home/now/use-changed-projects.ts (キー名・保存する項目・try/catch の失敗時挙動)',
+			'src/home/now/useChangedProjects.ts (キー名・保存する項目・try/catch の失敗時挙動)',
 			'src/home/now/CurrentProjects.tsx (保存の読み書きに失敗しても表示を変えない)',
-			'src/home/now/use-changed-projects.test.ts (署名に導出値を含めない規則)',
+			'src/home/now/useChangedProjects.test.ts (署名に導出値を含めない規則)',
 		],
 		publication: {
 			status: 'approved',

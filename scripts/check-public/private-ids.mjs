@@ -33,14 +33,14 @@
  *     (the Discord presence fixtures are imported only by tests).
  *
  * Exceptions are deliberate and reviewable: an entry in
- * `quality/public-private-id-exceptions.json` suppresses a
+ * `quality/ids/boundary-exceptions.json` suppresses a
  * finding ONLY when it names the same file + rule + matched text AND
  * carries `ownerConfirmation: "confirmed"` with a reason and an owner
  * reference. An unconfirmed or reason-less exception does not
  * suppress — the finding still fails, and the ledger entry itself is
  * reported so the gap is visible rather than silent.
  *
- * The baseline (`quality/public-private-id-baseline.json`)
+ * The baseline (`quality/ids/boundary-baseline.json`)
  * records the findings that existed when this gate was introduced and
  * are still awaiting owner triage (deliberate citations, provenance
  * fields, unrendered literals). A baselined finding is reported as
@@ -64,11 +64,11 @@ import { fileURLToPath } from 'node:url';
 import { classifyFile, isCommentLine, stringLiterals } from '../lib/files/diff.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = resolve(HERE, '..');
+const REPO_ROOT = resolve(HERE, '../../');
 
 export const SURFACES_PATH = 'quality/text/editorial-surfaces.json';
-export const EXCEPTIONS_PATH = 'quality/public-private-id-exceptions.json';
-export const BASELINE_PATH = 'quality/public-private-id-baseline.json';
+export const EXCEPTIONS_PATH = 'quality/ids/boundary-exceptions.json';
+export const BASELINE_PATH = 'quality/ids/boundary-baseline.json';
 
 const SOURCE_EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.jsx', '.json', '.mdx']);
 

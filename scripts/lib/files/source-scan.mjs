@@ -24,7 +24,7 @@ import { readdirSync } from 'node:fs';
 import { dirname, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 
 /** Suffixes the gates scan for source rules. */
 export const SOURCE_SUFFIXES = ['.ts', '.tsx'];

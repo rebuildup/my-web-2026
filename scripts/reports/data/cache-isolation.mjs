@@ -18,7 +18,7 @@ import { resolve } from 'node:path';
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
 
-const REPO_ROOT = resolve(import.meta.dirname, '..');
+const REPO_ROOT = resolve(import.meta.dirname, '../../..');
 const SOURCE = resolve(REPO_ROOT, '.tmp/cache-isolation-report.html');
 const PNG = resolve(REPO_ROOT, '.tmp/cache-isolation-report.png');
 const WEBP = resolve(REPO_ROOT, 'docs/verification/security/cache-isolation-test.webp');

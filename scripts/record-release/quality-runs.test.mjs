@@ -24,7 +24,7 @@ import { loadRoster } from '../release/quality-dashboard.mjs';
  * it wrong would make the dashboard claim coverage nobody produced.
  */
 
-const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../');
 
 const SIGNALS = [
 	{ id: 'offline-gate', state: 'implemented', command: 'pnpm run x', requirements: [] },

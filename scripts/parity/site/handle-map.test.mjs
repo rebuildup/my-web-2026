@@ -6,7 +6,7 @@
  * What this proves
  * ----------------
  * The document `docs/personal/handle-map.md`, the preview data
- * (`src/personal/handle-map/HandleMap.preview.ts`) and the committed
+ * (`src/personal/handle-map/Page.preview.ts`) and the committed
  * records the facts were read from still agree:
  *
  *   1. the document's `##` heading set equals the preview's section
@@ -46,9 +46,9 @@ import {
 	HANDLE_MAP_LEGEND,
 	HANDLE_MAP_SECTIONS,
 	handleMapEntryBullets,
-} from '../src/personal/handle-map/HandleMap.preview.ts';
+} from '../../../src/personal/handle-map/Page.preview.ts';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 
 /** The document this test keeps in step with the preview. */
 const DOCUMENT_PATH = 'docs/personal/handle-map.md';

@@ -639,7 +639,7 @@ describe('font-first-paint-measure — compareConditionDifferences', () => {
 describe('font-first-paint-measure — renderReportHtml', () => {
 	const report = {
 		command: 'pnpm run perf:fonts:measure',
-		env: {
+		environment: {
 			baseUrl: 'http://127.0.0.1:3000',
 			routes: '/, /about',
 			compareSource: '.tmp/font-first-paint/before/report.json',
@@ -962,8 +962,8 @@ describe('font-first-paint-measure — renderReportHtml', () => {
 
 	it('keeps the before-capture conditions with the before/after numbers', () => {
 		const beforeEnv = {
-			...report.env,
-			browser: { ...report.env.browser, version: '141.0.7000.0' },
+			...report.environment,
+			browser: { ...report.environment.browser, version: '141.0.7000.0' },
 			fontOriginReachable: true,
 			source: { sha: 'aaaaaaa', dirty: true, branch: '485', version: '9.9.9-fixture' },
 		};
@@ -974,11 +974,11 @@ describe('font-first-paint-measure — renderReportHtml', () => {
 				capturedAt: '2026-10-17T23:00:00.000Z',
 				command: "pnpm run perf:fonts:measure -- '--no-screenshots'",
 				argv: ['--no-screenshots'],
-				env: beforeEnv,
+				environment: beforeEnv,
 			},
 			compareConditionDifferences: compareConditionDifferences(
 				beforeEnv,
-				report.env,
+				report.environment,
 			),
 		});
 		assert.match(html, /before capture \(--compare\) conditions/);
@@ -990,7 +990,7 @@ describe('font-first-paint-measure — renderReportHtml', () => {
 		assert.match(html, /<th scope="row">browser<\/th><td>chromium 141\.0\.7000\.0/);
 		assert.match(html, /<th scope="row">source SHA<\/th><td>aaaaaaa \(dirty tree\)/);
 		assert.match(html, /<th scope="row">arguments<\/th><td>'--no-screenshots'/);
-		// The after side's own SHA stays in the env table above.
+		// The after side's own SHA stays in the environment table above.
 		assert.match(html, /<th scope="row">source SHA<\/th><td>abc1234/);
 		// A different browser build is stated, not assumed comparable.
 		assert.match(html, /these measurement conditions DIFFER/i);
@@ -1005,9 +1005,9 @@ describe('font-first-paint-measure — renderReportHtml', () => {
 				capturedAt: '2026-10-17T23:00:00.000Z',
 				command: 'pnpm run perf:fonts:measure',
 				argv: [],
-				env: {
-					...report.env,
-					source: { ...report.env.source, sha: 'aaaaaaa' },
+				environment: {
+					...report.environment,
+					source: { ...report.environment.source, sha: 'aaaaaaa' },
 				},
 			},
 			compareConditionDifferences: [],

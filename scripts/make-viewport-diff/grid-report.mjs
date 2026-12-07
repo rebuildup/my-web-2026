@@ -32,7 +32,7 @@
  *      (the negative controls, the diff controls) are listed
  *      separately, so a failure outside the grid cannot hide behind a
  *      green grid.
- *   5. The env block records OS / Node / Playwright /
+ *   5. The environment block records OS / Node / Playwright /
  *      chromium build, because "works on my machine" is not a
  *      responsive claim.
  *
@@ -60,7 +60,7 @@ import { arch, platform, release, type } from 'node:os';
 import { basename, dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const WEBP_WIDTH = 1600;
 const WEBP_QUALITY = 80;
 
@@ -284,7 +284,7 @@ export function renderGridHtml({
 	other,
 	controls,
 	fingerprints,
-	env,
+	environment: env,
 	uncovered,
 	screenshotPrefix,
 	screenshotRoot,
@@ -592,7 +592,7 @@ async function main() {
 	const build = await chromiumVersion(flags.get('skip-versions') === 'true');
 	// A run without a usable chromium binary says nothing about
 	// layout; refuse to overwrite the committed evidence with an
-	// `unavailable` env block.
+	// `unavailable` environment block.
 	if (build.startsWith('unavailable (')) {
 		throw new Error(
 			`Chromium could not be launched (${build}). Refusing to overwrite ${outPath}. Run \`pnpm run e2e:install\` first.`,
@@ -629,7 +629,7 @@ async function main() {
 			other,
 			controls: [...controls.values()],
 			fingerprints,
-			env,
+			environment: env,
 			uncovered,
 			screenshotPrefix: relative(dirname(htmlPath), screenshots) || '.',
 			screenshotRoot: screenshots,

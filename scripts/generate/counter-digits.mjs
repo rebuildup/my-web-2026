@@ -93,7 +93,7 @@ function svgForDigit(digit) {
 
 async function main() {
 	const here = dirname(fileURLToPath(import.meta.url));
-	const outDir = resolve(here, '..', 'src', 'home', 'digits');
+	const outDir = resolve(here, '../../', 'src', 'home', 'digits');
 	await mkdir(outDir, { recursive: true });
 
 	// Digit writes are independent — no shared mutable state, distinct

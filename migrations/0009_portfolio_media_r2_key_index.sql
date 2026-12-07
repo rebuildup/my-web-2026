@@ -4,7 +4,7 @@
 -- -------
 -- `GET|HEAD /media/<key>` is unauthenticated, and every request that
 -- carries a `portfolio/` key resolves the key to its owning media row
--- (`src/portfolio/media/assets/approval.ts`) before the bucket is read. The
+-- (`src/portfolio/media/approval.ts`) before the bucket is read. The
 -- lookup is `portfolio_media.r2_key = ?`, and without an index each
 -- request is a table scan that an enumeration sweep can drive at the
 -- Worker's full rate.

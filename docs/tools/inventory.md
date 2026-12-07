@@ -2,7 +2,7 @@
 
 > Canonical inventory of the 15 standalone Tool repositories tracked in
 > `src/tools/manifest.json`. 14 of these are inherited from
-> [my-web-2025 `.gitmodules`](../../.reference/my-web-2025/.gitmodules);
+> `my-web-2025` `.gitmodules` (local `.reference/my-web-2025/` checkout);
 > `readmark` was added in Issue #195 as a new Tool repo
 > ([rebuildup/readmark](https://github.com/rebuildup/readmark))
 > created 2026-09-26 and intentionally designed to embed as a Tool
@@ -49,7 +49,7 @@ declares no license), default branch `main` (except `tool-pi-game` =
 | `pomodoro` | [rebuildup/tool-pomodoro](https://github.com/rebuildup/tool-pomodoro) | `bbae9a05d544ee90ac45b2abb800dec35a5a149c` | `main` | MIT | pnpm | `pnpm install --frozen-lockfile && pnpm run build` — standalone Vite SPA (`index.html`) | `Notification`, `Audio` | `same_origin_static`
 | `history-quiz` | [rebuildup/tool-history-quiz](https://github.com/rebuildup/tool-history-quiz) | `d79bdc1b29cbe013c40ab5429983650348efa925` | `release-0-1-0` | MIT | bun | `bun install --frozen-lockfile && bun run build` (`tsc -b && vite build`) — standalone Vite SPA (`index.html`) | none (quiz state machine) | `same_origin_static` (graduated 2026-11-03, Issue #860; first-party frame with no sandbox per ADR-0020) |
 | `pi-game` | [rebuildup/tool-pi-game](https://github.com/rebuildup/tool-pi-game) | `3c1116ee428d9d9b18866b1e9bafa68c34abb23a` | `develop` | MIT | pnpm | `pnpm install --frozen-lockfile && pnpm run build` — standalone Vite SPA (`index.html`) | none (typing game) | `same_origin_static`
-| `ae-expression` | [rebuildup/tool-ae-expression](https://github.com/rebuildup/tool-ae-expression) | `56bbbbd6174c1baee5b542565466f8154ad633ed` | `main` | MIT | pnpm (`pnpm-lock.yaml`, no `next` peer) | `pnpm install --frozen-lockfile && pnpm run build` — standalone Vite SPA (`index.html`, `base: "./"`; Issue #6 / PR #7) | `navigator.clipboard` (with `document.execCommand("copy")` fallback), `URL.createObjectURL` + `link.download` (file export) | `same_origin_static` (graduated 2026-11-03, Issue #773: embedded from the host's own origin. ADR-0020 removed the first-party sandbox; the historical `sandbox="allow-scripts allow-downloads"` A/B — the export writes a file, and a sandboxed frame drops the download without that token — is recorded in `docs/security/security-headers.md` §3) |
+| `ae-expression` | [rebuildup/tool-ae-expression](https://github.com/rebuildup/tool-ae-expression) | `56bbbbd6174c1baee5b542565466f8154ad633ed` | `main` | MIT | pnpm (`pnpm-lock.yaml`, no `next` peer) | `pnpm install --frozen-lockfile && pnpm run build` — standalone Vite SPA (`index.html`, `base: "./"`; Issue #6 / PR #7) | `navigator.clipboard` (with `document.execCommand("copy")` fallback), `URL.createObjectURL` + `link.download` (file export) | `same_origin_static` (graduated 2026-11-03, Issue #773: embedded from the host's own origin. ADR-0020 removed the first-party sandbox; the historical `sandbox="allow-scripts allow-downloads"` A/B — the export writes a file, and a sandboxed frame drops the download without that token — is recorded in `docs/security/headers.md` §3) |
 | `mic-level` | [rebuildup/tool-mic-level](https://github.com/rebuildup/tool-mic-level) | `36043c2195e92af1044cf59fbb26714c4ac84c72` | `main` | MIT | bun (`bun.lock`, `bun test`) | `bun install --frozen-lockfile && bun run build` — standalone Vite SPA (`index.html`; tool PR #4) | `navigator.mediaDevices.getUserMedia({ audio: true })` | `same_origin_static` (graduated 2026-11-03, Issue #855: shipped from the host's own origin; the microphone is granted per-Tool via `Permissions-Policy: microphone=(self "<serving origin>")` + `<iframe allow="microphone">`; the measurements are in `docs/verification/tools/mic-level-host-activation.md`) |
 
 ## Counts
@@ -188,7 +188,7 @@ it carries
 `<iframe allow="microphone">`. ADR-0020 removed the first-party
 sandbox, so the frame keeps the host origin the grant names (Issue
 #449; see
-[`docs/security/security-headers.md`](../security/security-headers.md)).
+[`docs/security/headers.md`](../security/headers.md)).
 
 ## Policy change (2026-09-29, Issue #195)
 

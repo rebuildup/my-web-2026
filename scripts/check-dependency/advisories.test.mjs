@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url';
  *      declaration, which is the escalation switch in the runbook.
  *   4. A usage mistake exits 2. `--now garbage` and `--input /nope` are
  *      operator typos, and must not be reported as a security verdict.
- *   5. Nothing from the env reaches the output: the gate runs
+ *   5. Nothing from the environment reaches the output: the gate runs
  *      with the real secret-shaped variables present, and none of them
  *      appear in stdout, stderr or the HTML report.
  *
@@ -32,10 +32,10 @@ import { fileURLToPath } from 'node:url';
 import { EXIT, parseArgs } from './advisories.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const SCRIPT = resolve(HERE, 'scripts/check-dependency/advisories.mjs');
-const FIXTURES = join(HERE, 'fixtures', 'dependency-advisories');
-const REPO_ROOT = resolve(HERE, '..');
-const REPO_GATE = join(REPO_ROOT, 'quality', 'dependency-advisory-gate.json');
+const SCRIPT = resolve(HERE, 'advisories.mjs');
+const FIXTURES = join(HERE, '..', 'fixtures', 'dependency-advisories');
+const REPO_ROOT = resolve(HERE, '../../');
+const REPO_GATE = join(REPO_ROOT, 'quality', 'security', 'advisory-gate.json');
 
 /** A secret-shaped value that must never reach the output. */
 const CANARY = 'canary-must-never-be-printed-0123456789';
@@ -112,7 +112,7 @@ describe('check-dependency-advisories — exit codes', () => {
 		);
 		assert.equal(status, EXIT.BLOCKED, 'the unexcepted high finding still stops the build');
 		assert.match(stdout, /approved exceptions in force \(1\)/);
-		assert.match(stdout, /approved by fixture: repo owner/);
+		assert.match(stdout, /approved by fixture: repository owner/);
 		assert.match(stdout, /until 2027-01-31 \(105 day\(s\) left\)/);
 	});
 
@@ -341,7 +341,7 @@ describe('check-dependency-advisories — JSON verdict and report output', () =>
 });
 
 describe('check-dependency-advisories — secret posture', () => {
-	it('prints nothing that came from the env', () => {
+	it('prints nothing that came from the environment', () => {
 		const { stdout, stderr } = run(fixtureArgs('blocking.json', ['--format', 'json']));
 		assert.ok(!stdout.includes(CANARY));
 		assert.ok(!stderr.includes(CANARY));
@@ -411,7 +411,7 @@ describe('parseArgs', () => {
 	it('accepts --input - for stdin and resolves paths against the process cwd', () => {
 		assert.equal(parseArgs(['--input', '-']).input, '-');
 		assert.equal(
-			parseArgs(['--gate', 'quality/dependency-advisory-gate.json']).gatePath,
+			parseArgs(['--gate', 'quality/security/advisory-gate.json']).gatePath,
 			REPO_GATE,
 		);
 	});
@@ -461,7 +461,7 @@ describe('check-dependency-advisories — the committed declaration stays valid'
 			'2026-10-18',
 		]);
 		assert.equal(status, EXIT.PASS);
-		assert.match(stdout, /gate declaration:\s+quality\/dependency-advisory-gate\.json/);
+		assert.match(stdout, /gate declaration:\s+quality\/security\/advisory-gate\.json/);
 	});
 
 	it('keeps the shipped exception ledger to owner-approved records only', () => {

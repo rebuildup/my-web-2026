@@ -49,7 +49,7 @@ import {
 	renderReport,
 } from '../../check-asvs/coverage.mjs';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 const HTML_REPORT = join(ROOT, '.tmp/asvs-coverage-report.html');
 const TARGETS = [
 	{

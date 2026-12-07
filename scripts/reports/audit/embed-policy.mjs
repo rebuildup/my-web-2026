@@ -41,10 +41,10 @@ import {
 	evaluateToolEmbedPolicy,
 	resolveToolFrameSrc,
 	toEmbedSubject,
-} from '../src/tools/embed/policy.ts';
+} from '../../../src/tools/embed/policy.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const root = resolve(here, '..');
+const root = resolve(here, '../../../');
 
 const args = new Set(process.argv.slice(2));
 const manifestPath = argOf('--manifest') ?? resolve(root, 'src/tools/manifest.json');

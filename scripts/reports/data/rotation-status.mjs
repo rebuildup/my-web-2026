@@ -54,9 +54,9 @@ import {
 	undecidableStatus,
 } from '../../_secret/rotation-status.mjs';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 const FIXTURE_DIR = resolve(ROOT, 'quality', 'fixtures', 'secret-rotation-status');
-const LEDGER_PATH = resolve(ROOT, 'quality', 'secret-rotation-ledger.json');
+const LEDGER_PATH = resolve(ROOT, 'quality', 'ledgers', 'rotation-ledger.json');
 const DEFAULT_OUT = resolve(ROOT, '.tmp', 'secrets-status-only-report.html');
 const CONTRACT = { required: REQUIRED_RUNTIME_SECRETS, auditOnly: AUDIT_ONLY_SECRETS };
 
@@ -183,7 +183,7 @@ function renderState() {
 	});
 	const text = formatStatusReport(report, {
 		source: 'repository',
-		ledger: 'quality/secret-rotation-ledger.json',
+		ledger: 'quality/ledgers/rotation-ledger.json',
 		contract: 'scripts/_cloudflare/contract.mjs',
 	});
 	return `<pre>${escapeHtml(text.trim())}</pre>`;
@@ -275,7 +275,7 @@ ${entries.map(renderOutput).join('\n')}
 
 <h2>4. このリポジトリが今日持つ状態</h2>
 <p class="lede">
-  <code>quality/secret-rotation-ledger.json</code>（=<code>docs/runbook/secrets/infisical.md</code> §2.1 の
+  <code>quality/ledgers/rotation-ledger.json</code>（=<code>docs/runbook/secrets/infisical.md</code> §2.1 の
   cadence 列の機械可読投影）を観測ファイル無しで走らせた結果。観測が無いので環境側は
   判定できておらず、各行が <code>NOT_OBSERVED</code> と出る。これは「一致」ではない。
 </p>
@@ -294,7 +294,7 @@ pnpm run secrets:status:check -- --observation=.tmp/cf-secrets-prod.txt</pre>
   <thead><tr><th>観測</th><th>意味</th><th>対応</th></tr></thead>
   <tbody>
     <tr><th scope="row"><code>MISSING</code></th><td>契約の required name を観測した環境が持っていない</td><td>契約の canonical path で再投入する（<code>docs/runbook/ci/cloudflare-workers-builds.md</code>）。値の貼付けは禁止。投入後は同じ観測を取り直す。</td></tr>
-    <tr><th scope="row"><code>MISSING_ROW</code> / <code>EXTRA_ROW</code></th><td><code>quality/secret-rotation-ledger.json</code> が契約の inventory を正確に覆っていない</td><td>行を追加 / 削除する。runtime secret の追加手順は <code>docs/runbook/secrets/infisical.md</code> §4.1。</td></tr>
+    <tr><th scope="row"><code>MISSING_ROW</code> / <code>EXTRA_ROW</code></th><td><code>quality/ledgers/rotation-ledger.json</code> が契約の inventory を正確に覆っていない</td><td>行を追加 / 削除する。runtime secret の追加手順は <code>docs/runbook/secrets/infisical.md</code> §4.1。</td></tr>
     <tr><th scope="row"><code>OVERDUE</code></th><td>cadence を超過</td><td>runbook の driver を operator 承認付きで実行し、rotation と同じ PR で <code>last_rotated_at</code> を更新する。</td></tr>
     <tr><th scope="row"><code>DUE_SOON</code> / <code>UNRECORDED</code></th><td>期限が近い / 記録が無い（advisory）</td><td>rotation 実施日の記録と、必要なら rotation。運用の判断であり gate は fail させない。</td></tr>
     <tr><th scope="row"><code>UNEXPECTED</code></th><td>環境が契約に無い name を持つ</td><td>ADR-0015 §1.4 上は正常。削除要否は owner 判断。gate は報告のみ。</td></tr>

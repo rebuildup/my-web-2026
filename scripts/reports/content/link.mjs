@@ -14,8 +14,8 @@
  * so the table cannot claim a behaviour the gate does not have.
  *
  * Usage:
- *   node --experimental-strip-types scripts/reports/content/content-link.mjs
- *   node --experimental-strip-types scripts/reports/content/content-link.mjs --capture
+ *   node --experimental-strip-types scripts/reports/content/link.mjs
+ *   node --experimental-strip-types scripts/reports/content/link.mjs --capture
  *
  * `--capture` screenshots the generated page with the installed
  * Playwright Chromium and re-encodes it to WebP with `sharp` (the
@@ -36,7 +36,7 @@ import {
 } from '../../_content/links.mjs';
 import { scan } from '../../check-content/links.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 const DEFAULT_OUT_DIR = join(REPO_ROOT, '.tmp/content-link-report');
 const CAPTURE_PATH = join(REPO_ROOT, 'docs/verification/content/link-check-report.webp');
 const ORIGIN = 'https://rebuildup.dev';

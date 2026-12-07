@@ -2,7 +2,7 @@
 
 > これは **レビュー資料** であり、承認記録ではない。gate (`scripts/check-text/editorial-approval.mjs`) の
 > 出力を人間が一括確認できる形に整理したもの。承認・却下の判断は owner が行い、
-> 手順は [`docs/runbook/review/copy-editorial-approval.md`](../../runbook/copy-editorial-approval.md) §4.5。
+> 手順は [`docs/runbook/review/copy-editorial-approval.md`](../../runbook/review/copy-editorial-approval.md) §4.5。
 
 ## 1. 対象と識別情報
 

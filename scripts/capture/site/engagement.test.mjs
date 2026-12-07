@@ -22,7 +22,7 @@ import {
 	ENGAGEMENT_SOURCES,
 	ENGAGEMENT_VARIANTS,
 	ENGAGEMENT_WORKS,
-} from '../src/personal/engagement/Engagement.preview.ts';
+} from '../../../src/personal/engagement/Page.preview.ts';
 import {
 	CAPTURES,
 	PNG_BUDGET_BYTES,
@@ -207,7 +207,7 @@ describe('capture-engagement (Issue #517)', () => {
 
 	it('builds a harness that renders the named shipped story export', () => {
 		const source = harnessMainTsx('Static');
-		assert.match(source, /import \{ Static \} from '[^']*Engagement\.stories\.tsx'/);
+		assert.match(source, /import \{ Static \} from '[^']*Page.stories.tsx'/);
 		assert.match(source, /Static\.render\?\.\(\)/);
 		assert.match(source, /src\/styles\.css/);
 		assert.match(harnessMainTsx('Interactive'), /Interactive\.render\?\.\(\)/);

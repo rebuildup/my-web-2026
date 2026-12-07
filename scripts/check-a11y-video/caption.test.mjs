@@ -47,9 +47,9 @@ import {
 	renderGateSummary,
 	scanViolationsInFile,
 	videoFacts,
-} from './run.mjs';
+} from './caption.mjs';
 
-const REPO_ROOT = new URL('..', import.meta.url).pathname;
+const REPO_ROOT = new URL('../../', import.meta.url).pathname;
 
 /**
  * The caption source the fixtures ship: a real WebVTT file of this

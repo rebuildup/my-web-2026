@@ -45,7 +45,7 @@ owner の発言（Issue #811 body より逐語）:
 
 ### 1.2 数字
 
-`docs/migration/portfolio-2025-inventory.json`（2026-11-01 の実行記録）:
+`docs/migration/portfolio-2025/inventory.json`（2026-11-01 の実行記録）:
 
 | 事実 | 値 |
 | --- | --- |
@@ -139,7 +139,7 @@ gate が計算する値ではない（現行 `publication` フィールドの意
 
 ### 2.4 記録を捏造しない
 
-`quality/asset-license-inventory.json` に `verification.method:
+`quality/licensing/license-inventory.json` に `verification.method:
 'repository-evidence'` を書いて L017 を消すことは**しない**。それは規則の
 前提を変えるのではなく、記録を嘘にする。変えるのは**規則が何を問うか**で
 あって、データではない。
@@ -162,7 +162,7 @@ gate が計算する値ではない（現行 `publication` フィールドの意
 
 owner:「slug 衝突は勝手に作った分でしょ？ 旧サイトのデータに合わせる」
 
-台帳の未決事項が示していた 2 択（`docs/migration/portfolio-2025-inventory.json#open_decisions`）
+台帳の未決事項が示していた 2 択（`docs/migration/portfolio-2025/inventory.json#open_decisions`）
 に対して、**(b) D1 の行を移行レコードに譲る**を採る。ただし台帳が書いていた
 「text と media を先に移す」は不要である — 移行レコードこそが旧サイトのデータ
 であり、**辻褄を合わせるべきは D1 の 3 行のほう**だからである。
@@ -218,7 +218,7 @@ owner:「とりあえず現在の作業から広げないままをスコープ�
 - 本 ADR。
 - 台帳側の準備: `scripts/audit/legacy-portfolio.mjs` の `OPEN_DECISIONS` を
   「未決」から「決定済み + 決定の出所」に組み替え、対応する test を更新する。
-  生成済みの `docs/migration/portfolio-2025-inventory.json` は **2026-11-01 の
+  生成済みの `docs/migration/portfolio-2025/inventory.json` は **2026-11-01 の
   実行記録**として書き換えない（再生成は移行実行時）。
 
 **やらないこと（別 Issue、ADR の着地後）**
@@ -228,7 +228,7 @@ owner:「とりあえず現在の作業から広げないままをスコープ�
 - `scripts/check-asset/licenses.mjs` の verdict 変更。
 - 公開面の未レビュー表示（§2.5）。
 - 151 件の移行の実行、D1 3 行の退役、要約の生成。
-- `quality/asset-license-inventory.json` の変更（**記録は触らない**）。
+- `quality/licensing/license-inventory.json` の変更（**記録は触らない**）。
 - `AGENTS.md` §3 の legal 段落の改訂。同段落は「権利未記録の資産は、レビュー
   済みとして自分を提示できない」と書いており、これは §2.2 と両立する。しかし
   「公開しない」まで含意して読める箇所があるため、コードを変える Ticket が
@@ -264,7 +264,7 @@ owner:「とりあえず現在の作業から広げないままをスコープ�
 3. **slug 301 の要否** — 旧 URL からの流入があるかどうかは owner の判断。
 4. **要約の生成主体** — 誰が（または何が）要約を作るか。§2.7 は検証方法だけを
    決めており、生成方法は決めていない。
-5. **`quality/asset-license-inventory.json` の将来** — 未レビューのまま公開する
+5. **`quality/licensing/license-inventory.json` の将来** — 未レビューのまま公開する
    資産について、記録を増やすのか、`unknown-provenance` のまま置くのか。
 
 ## 7. References

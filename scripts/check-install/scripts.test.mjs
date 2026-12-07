@@ -19,10 +19,10 @@ import {
 } from '../lib/files/scripts.mjs';
 import { runAudit } from './scripts.mjs';
 
-const scriptPath = join(dirname(fileURLToPath(import.meta.url)), 'scripts/check-install/scripts.mjs');
+const scriptPath = join(dirname(fileURLToPath(import.meta.url)), 'scripts.mjs');
 
 // Fixture versions deliberately avoid the `0.x.y` release-literal shape
-// so scripts/check/release/release-version.mjs never flags this file.
+// so scripts/check/release/version.mjs never flags this file.
 const FIXTURE_VERSION = '1.2.3';
 
 function policyEntry(overrides = {}) {
@@ -413,7 +413,7 @@ describe('auditInstallScripts', () => {
 		);
 		assert.equal(audit.violations.length, 1);
 		assert.match(audit.violations[0], /sneaky-pkg/);
-		assert.match(audit.violations[0], /no entry in quality\/install-scripts\.json/);
+		assert.match(audit.violations[0], /no entry in quality\/security\/install-scripts.json/);
 		assert.equal(audit.summary.unreviewed, 1);
 		assert.equal(audit.findings[0].elevated, true, 'preinstall must be flagged as elevated');
 	});
@@ -614,7 +614,7 @@ describe('auditInstallScripts', () => {
 		);
 		assert.equal(audit.violations.length, 1);
 		assert.match(audit.violations[0], /git-dep@/);
-		assert.match(audit.violations[0], /no entry in quality\/install-scripts\.json/);
+		assert.match(audit.violations[0], /no entry in quality\/security\/install-scripts.json/);
 		assert.equal(audit.findings[0].git_hosted, true);
 
 		// The same manifest reached from the registry cannot run at install
@@ -732,7 +732,7 @@ describe('runAudit (end to end over a fixture repository)', () => {
 				devDependencies: Object.fromEntries(packages.map((entry) => [entry.name, entry.version])),
 			}),
 		);
-		mkdirSync(join(root, 'quality'), { recursive: true });
+		mkdirSync(join(root, 'quality', 'security'), { recursive: true });
 		writeFileSync(join(root, 'quality/security/install-scripts.json'), JSON.stringify(policy));
 		writeFileSync(join(root, 'pnpm-workspace.yaml'), allowlist);
 		// pnpm writes this marker into a completed install; without it the

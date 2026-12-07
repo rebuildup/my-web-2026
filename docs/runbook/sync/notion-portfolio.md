@@ -97,7 +97,7 @@ ingest 時にバイトを取得して SHA-256 で `portfolio/notion/<sha256>.<ex
 入れる（既存オブジェクトと同一バイトならその key を再利用）。**Notion の
 署名付き URL（約 1 時間で失効）は本文にも snapshot にも書かない**。
 bookmark は本文の Markdown リンク 1 行になる。権利は
-`quality/asset-license-inventory.json` の offline 判定で、現状の投入画像は
+`quality/licensing/license-inventory.json` の offline 判定で、現状の投入画像は
 すべて `unrecorded`（ADR-0019 / Issue #811: 公開され、未レビューと表示される）。
 
 **`Draft` のページは validate せず skip する**（Issue #889 follow-up、
@@ -268,7 +268,7 @@ production への media upload を伴う実行は、1 プロセスで **Notion c
 `missing credential: NOTION_TOKEN`）。
 
 この gap の実測と、operator が選ぶべき配置案は
-[`docs/verification/portfolio/notion-sync-r2-2026-11-26.md`](../verification/portfolio/notion-sync-r2-2026-11-26.md) §3
+[`docs/verification/portfolio/notion-sync-r2-2026-11-26.md`](../../verification/portfolio/notion-sync-r2-2026-11-26.md) §3
 に記録した。`NOTION_TOKEN` を `prod` に置くことは §4 の方針に反するため、
 解消は operator の secret 配置判断を待つ。
 

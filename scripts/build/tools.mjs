@@ -56,7 +56,7 @@ const dryRun = args.has('--dry-run');
 // orchestrator against a synthetic host repository instead of
 // re-implementing its decisions. Unset in every documented invocation.
 const rootArg = parseArg(args, '--root');
-const root = rootArg ? resolve(process.cwd(), rootArg) : resolve(here, '..');
+const root = rootArg ? resolve(process.cwd(), rootArg) : resolve(here, '../../');
 
 const manifestPath = resolve(root, 'src/tools/manifest.json');
 if (!existsSync(manifestPath)) {

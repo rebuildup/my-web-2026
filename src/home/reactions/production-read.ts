@@ -15,7 +15,7 @@ import type { ReactionAggregate } from '../../http/reactions/schema.ts';
  * binding the production-readonly mode provides.
  *
  * The query mirrors `aggregateByTarget` in
- * `src/http/reactions/reactions.ts` (the boundary owns the
+ * `src/http/reactions/api.ts` (the boundary owns the
  * per-principal variant). The two must not drift:
  * `test/contract/platform/data-source.test.ts` asserts that this
  * aggregate equals the boundary's aggregate over the same rows.

@@ -55,7 +55,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const SCRIPT = resolve(HERE, 'scripts/infisical-bootstrap/cf.mjs');
+const SCRIPT = resolve(HERE, 'cf.mjs');
 const SOURCE = readFileSync(SCRIPT, 'utf8');
 
 function loadPureHelpers() {

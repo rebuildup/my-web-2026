@@ -59,7 +59,7 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const repoRoot = resolve(here, '..');
+const repoRoot = resolve(here, '../../');
 
 const TEST_FILE = 'test/contract/errors/redaction.test.ts';
 const CAPTURE_PREFIX = '[capture]';

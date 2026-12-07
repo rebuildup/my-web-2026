@@ -61,7 +61,7 @@ import { fileURLToPath } from 'node:url';
 import { putObject } from '../lib/runtime/r2.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const root = resolve(here, '..');
+const root = resolve(here, '../../');
 
 const args = new Set(process.argv.slice(2));
 const dryRun = args.has('--dry-run');

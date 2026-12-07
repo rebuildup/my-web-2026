@@ -64,7 +64,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 export const DEFAULT_MANIFEST = 'quality/ui/browser-baseline.json';
 
 /** Baseline status required for an un-fallbacked adoption. */

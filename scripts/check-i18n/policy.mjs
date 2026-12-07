@@ -69,7 +69,7 @@ import { collectSourceFiles, lineAt, stripComments, toRepoPath } from '../lib/fi
 // `scripts/check-reduced/motion.mjs` (Issue #403).
 export { lineAt, stripComments };
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const SRC_ROOT = join(REPO_ROOT, 'src');
 
 /**
@@ -193,11 +193,11 @@ export function formatViolation(violation) {
 export async function loadPolicy() {
 	try {
 		const [unicode, slugIdentity, fixtures, reactions, portfolio] = await Promise.all([
-			import('../src/i18n/text/unicode.ts'),
-			import('../src/i18n/text/slug-identity.ts'),
-			import('../src/i18n/text/fixtures.ts'),
-			import('../src/reactions/slug-regex.ts'),
-			import('../src/portfolio/data/schema.ts'),
+			import('../../src/i18n/text/unicode.ts'),
+			import('../../src/i18n/text/slug-identity.ts'),
+			import('../../src/i18n/text/fixtures.ts'),
+			import('../../src/reactions/slug-regex.ts'),
+			import('../../src/portfolio/data/schema.ts'),
 		]);
 		return { unicode, slugIdentity, fixtures, reactions, portfolio };
 	} catch (error) {

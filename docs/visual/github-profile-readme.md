@@ -2443,7 +2443,7 @@ Proof:
 ### Rank 算出回帰（A → B）の独立原因解明と是正
 
 - **原因**: Issue #933（`c5a7bef5`）で `src/vendor/github-readme-stats-fast/calculateRank.ts` を移植した際、上流 `Pranesh-2005/github-readme-stats-fast@8e2c76e5` の `src/calculateRank.js`（`anuraghazra/github-readme-stats` と byte-for-byte 同一）とは異なる独自係数・重み（`mu=5.5, sigma=1.5, lambda=0.05`, 重み合計 40）が誤記され、#1245/#1262 がその誤記版を現行として採用していた。
-- **是正**: `src/vendor/github-readme-stats-fast/calculateRank.ts` を上流 `8e2c76e5` と厳密一致する式へ復元し、`src/http/github-profile/works/manifest/catalog/stats-source.ts` / `src/http/github-readme-stats/stats-card-source.ts` で保存済み `rank.inputs` から正規評価するよう統一。`docs/domain/github-profile-data.md` §3.1 も同期更新した。
+- **是正**: `src/vendor/github-readme-stats-fast/calculateRank.ts` を上流 `8e2c76e5` と厳密一致する式へ復元し、`src/http/github-profile/works/stats-source.ts` / `src/http/github-readme-stats/card-source.ts` で保存済み `rank.inputs` から正規評価するよう統一。`docs/domain/github-profile-data.md` §3.1 も同期更新した。
 - **同一入力比較（2026-12-02 本番実データ）**: 誤記版 `B+ (39.8%)` → 上流一致復元後 **`A+ (10.0%)`**（`src/vendor/github-readme-stats-fast/__tests__/calculateRank.test.ts` 6 tests + `scripts/sync-github/stats.test.mjs` 11 tests で固定）。
 
 ### §29.17 C3・C8/C9・共通プリミティブの実装

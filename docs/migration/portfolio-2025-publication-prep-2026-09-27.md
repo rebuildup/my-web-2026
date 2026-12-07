@@ -151,8 +151,8 @@ Path A is the lowest-friction for the 0.5.0 release gate but requires operator t
 
 ## Files referenced (not modified)
 
-- `docs/migration/portfolio-2025-to-2026-classification.json` — classification state (151 rows)
-- `docs/migration/portfolio-2025-role-overrides.json` — 4 grounded-role entries; `publication_overrides: []`
+- `docs/migration/portfolio-2025/classification.json` — classification state (151 rows)
+- `docs/migration/portfolio-2025/role-overrides.json` — 4 grounded-role entries; `publication_overrides: []`
 - `docs/migration/portfolio-2025-owner-review.md` — existing owner-review prose
 - `scripts/tasks/from-2025.mjs` — gate logic (`localFileCount` derived from `content_assets` only)
 - `scripts/migrate-portfolio/from-2025.mjs` — UPSERT pipeline

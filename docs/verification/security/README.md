@@ -15,7 +15,7 @@ of trusting the image.
 | [`headers-browser.webp`](headers-browser.webp) | #449 | `node scripts/reports/platform/security-header.mjs` |
 | [`markdown-xss-fixture.webp`](markdown-xss-fixture.webp) | #451 | capture generator is **not** in the repository — see [`## markdown-xss-fixture.webp`](#markdown-xss-fixturewebp); the same properties are asserted on every push by `pnpm exec vitest run test/contract/media/markdown-xss.test.ts` and by `pnpm run e2e` |
 | [`webhook-signature-fixture.webp`](webhook-signature-fixture.webp) | #463 | `pnpm run webhook:fixture:report` |
-| [`integrations-scope-review.webp`](integrations-scope-review.webp) | #464 | `pnpm run verify:integrations-scope-screenshot` |
+| [`integration-scope-review.webp`](integration-scope-review.webp) | #464 | `pnpm run verify:integrations-scope-screenshot` |
 | [`error-redaction-page.webp`](error-redaction-page.webp) | #457 | `pnpm run capture:error-redaction-report` |
 | [`log-redaction-test.webp`](log-redaction-test.webp) | #467 | HTML: `node scripts/log/redaction-report.mjs` — see [`## log-redaction-test.webp`](#log-redaction-testwebp) |
 | [`reactions-rate-limit.webp`](reactions-rate-limit.webp) | #456 | `pnpm run verification:write-rate-limit` |
@@ -29,7 +29,7 @@ of trusting the image.
 | [`threat-model-diagram.webp`](threat-model-diagram.webp) | #479 | `pnpm run verify:threat-model-screenshot` |
 | [`operator-mfa-checklist.webp`](operator-mfa-checklist.webp) | #469 | `pnpm run verify:operator-mfa-checklist-screenshot` |
 | [`r2-restore-proof.webp`](r2-restore-proof.webp) | #462 | `pnpm run r2:restore:proof:report` |
-| [`d1-archive-restore.webp`](d1-archive-restore.webp) | #461 | `pnpm run verify:d1-archive-restore-screenshot` |
+| [`d1-backup-restore.webp`](d1-backup-restore.webp) | #461 | `pnpm run verify:d1-archive-restore-screenshot` |
 | [`cloudflare-config-drift.webp`](cloudflare-config-drift.webp) | #480 | `pnpm run cf:config:drift:report` |
 | [`anomaly-monitor-fixture.webp`](anomaly-monitor-fixture.webp) | #481 | `pnpm run verify:anomaly-monitor-screenshot` |
 | [`r2-public-delivery-gate.webp`](r2-public-delivery-gate.webp) | #634 | `pnpm run r2:public-delivery:report` — see [`## r2-public-delivery-gate.webp`](#r2-public-delivery-gatewebp-issue-634) |
@@ -47,7 +47,7 @@ Admin と外部 API の 401 / 403 / 429 / 5xx 発生率がしきい値を超え�
   ともに走査し、1 件でも検出すると非ゼロ終了する（拒否は行番号のみ）。
 - fixture は status と件数だけで、リクエストも credential も発行しない。
 - 画像だけでは proof にならない。しきい値の根拠・正常時の観測・
-  異常時の修復手順は [`docs/security/data/request-anomaly-monitor.md`](../../security/request-anomaly-monitor.md)。
+  異常時の修復手順は [`docs/security/data/request-anomaly-monitor.md`](../../security/data/request-anomaly-monitor.md)。
 
 Regenerate:
 
@@ -76,7 +76,7 @@ pnpm run verify:security-disclosure-screenshot # WebP at the path above
 Issue は `disclosure-runbook.png` と書いているが、同ディレクトリの他 artefact
 と同じく WebP で納める（Playwright は WebP を書けないため、メモリ上の capture
 を `sharp` で再エンコードし、途中 PNG は作らない）。手順・異常時の code 一覧・
-scope の外は [`docs/runbook/review/security-disclosure.md`](../../runbook/security-disclosure.md) に正本がある。
+scope の外は [`docs/runbook/review/security-disclosure.md`](../../runbook/review/security-disclosure.md) に正本がある。
 
 ## `r2-restore-proof.webp` (Issue #462)
 公開画像が `MEDIA` から 1 件消えたときの復旧手順を、**credential 不要・本番非接触**
@@ -91,7 +91,7 @@ manifest 不一致）は、書いた瞬間に逸脱として落ちる。
 status-only 契約どおり、画像には object key・key 断片・namespace・
 source path・credential を写していない（生成側が実行前に同じ leak guard を通し、
 1 件でも検出すると非ゼロ終了する）。手順と失敗時挙動は
-[`docs/runbook/data/r2-media-restore.md`](../../runbook/r2-media-restore.md)、
+[`docs/runbook/data/r2-media-restore.md`](../../runbook/data/r2-media-restore.md)、
 実 R2 binding での検証は
 `pnpm exec vitest run test/contract/r2/restore.test.ts`。
 Regenerate:
@@ -100,7 +100,7 @@ pnpm run r2:restore:proof          # fixture proof（status-only）
 pnpm run r2:restore:proof:report   # -> .tmp/r2-restore-proof.html（この画像の生成元）
 ```
 
-## `d1-archive-restore.webp` (Issue #461)
+## `d1-backup-restore.webp` (Issue #461)
 
 使い捨ての local workerd D1 binding (`env.DB`) に合成行を seed し、
 export → drop → import → read-back を実行した結果。2 テーブル / 6 行 /
@@ -123,7 +123,7 @@ pnpm run d1:backup:proof                    # local D1 に対する 7 ケース
 pnpm run verify:d1-archive-restore-screenshot # -> この画像（WebP）
 ```
 手順と失敗時の code 一覧、実テスト DB での operator 手順は
-[`docs/runbook/d1-archive-restore.md`](../../runbook/d1-archive-restore.md)
+[`docs/runbook/d1-archive-restore.md`](../../runbook/data/d1-backup-restore.md)
 に正本がある。
 
 ## `asvs-coverage-matrix.webp` (Issue #507)
@@ -240,7 +240,7 @@ capture with `sharp` (width ≤ 1600 px, quality 74) and never writes an
 intermediate PNG. Reading guide:
 [`docs/verification/security/release-gate-coverage.md`](release-gate-coverage.md).
 
-## `integrations-scope-review.webp` (Issue #464)
+## `integration-scope-review.webp` (Issue #464)
 
 OAuth / 外部連携 token の最小権限レビュー（Issue #464）。3 段構成:
 
@@ -262,7 +262,7 @@ bucket / key 一覧は一切読まない・描かない・保存しない。`/in
 handler 未 mount（完全 consent 済み grant でも 404）で、この report は
 adapter を記録したものであり、公開済み接続を記録したものではない。
 契約の本文は
-[`docs/security/api/token-scope.md`](../../security/integrations-token-scope.md)。
+[`docs/security/api/token-scope.md`](../../security/api/token-scope.md)。
 判定は `pnpm run integration:scope:check`、画像は
 `pnpm run verify:integrations-scope-screenshot` が生成する。
 
@@ -277,7 +277,7 @@ asserts on, so the picture cannot disagree with the suite; the script
 exits non-zero if any fixture deviates. No key material is rendered.
 `/webhooks/*` still has no mounted handler — the report documents an
 adapter, not a published entry point. Reading guide:
-[`docs/security/api/webhook-signature-verification.md`](../../security/webhook-signature-verification.md).
+[`docs/security/api/webhook-signature-verification.md`](../../security/api/webhook-signature-verification.md).
 
 ## `error-redaction-page.webp` (Issue #457)
 
@@ -450,7 +450,7 @@ The same rules are asserted against the Worker runtime in
 `src/http/outbound/client/client.test.ts` and `src/http/outbound/client/fetch.test.ts`; this
 report exists so the matrix can be *read*, not only trusted. The
 interpretation of each row is in
-[`docs/security/api/outbound-fetch.md`](../../security/outbound-fetch.md).
+[`docs/security/api/outbound-fetch.md`](../../security/api/outbound-fetch.md).
 
 ## `hsts-response.webp`
 
@@ -586,7 +586,7 @@ the container document's own `Permissions-Policy` is the ceiling for its
 frame, and a frame sandboxed without `allow-same-origin` has an opaque
 origin that no header can give a capture device back. Both readings, and
 the residual they leave, are in
-[`docs/security/security-headers.md`](../../security/security-headers.md).
+[`docs/security/security-headers.md`](../../security/headers.md).
 ## `markdown-xss-fixture.webp`
 
 Evidence for the Portfolio article input boundary (Issue #451), captured
@@ -693,7 +693,7 @@ written.
 The image is evidence, not the verdict. The verdict is
 `pnpm run secrets:status:check` and the test suite; the observation and
 remediation procedure is
-[`docs/runbook/secrets/rotation-status.md`](../../runbook/secret-rotation-status.md).
+[`docs/runbook/secrets/rotation-status.md`](../../runbook/secrets/rotation-status.md).
 
 Regenerate:
 
@@ -758,7 +758,7 @@ pnpm run verify:operator-mfa-checklist-screenshot       # HTML + WebP at the pat
 node --test scripts/check-operator/mfa.test.mjs         # the assertions behind both
 ```
 
-Procedure: [`docs/runbook/secrets/mfa-verification.md`](../../runbook/operator-mfa-verification.md).
+Procedure: [`docs/runbook/secrets/mfa-verification.md`](../../runbook/secrets/mfa-verification.md).
 Issue asked for `operator-mfa-checklist.png`; like every artefact in this
 directory it is committed as WebP (Playwright writes the capture to memory and
 `sharp` re-encodes it, so no PNG intermediate is written).
@@ -785,6 +785,6 @@ private namespace、未宣言 namespace、行の無い reaction object、`text/h
 
 custom domain の edge 配信は本リポジトリのコードを通らないため対象外で、
 残課題として
-[`docs/security/data/r2-media-visibility.md`](../../security/r2-media-visibility.md#what-the-code-does-not-do)
+[`docs/security/data/r2-media-visibility.md`](../../security/data/r2-media-visibility.md#what-the-code-does-not-do)
 に記載している。詳細とロールバックは
 [`r2-public-delivery-gate.md`](r2-public-delivery-gate.md)。

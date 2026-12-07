@@ -89,7 +89,7 @@ import {
 	readFixtureEntries,
 } from '../../check/a11y/reflow.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 
 /** The two stages every specimen is measured in. */
 export const STAGES = [

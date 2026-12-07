@@ -34,7 +34,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from '@playwright/test';
 import sharp from 'sharp';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 const TMP = join(ROOT, '.tmp');
 const HTML_REPORT = join(TMP, 'csp-report-only-report.html');
 const WEBP_TARGET = join(ROOT, 'docs/verification/security/csp-report.webp');
@@ -207,7 +207,7 @@ function renderReport(rows, browserRows) {
 </style></head>
 <body><main>
 <h1>Issue #447 — Content-Security-Policy-Report-Only, as observed</h1>
-<p>The policy below is emitted by <code>src/http/content-security-policy.ts</code> at the Worker's single
+<p>The policy below is emitted by <code>src/http/policy/contentSecurity.ts</code> at the Worker's single
 security-header choke point. It is <b>Report-Only</b>: violations are reported, never blocked. The
 enforcing <code>Content-Security-Policy</code> header remains the separate <code>frame-ancestors</code>
 policy from Issue #448.</p>

@@ -6,7 +6,7 @@
  * Renders the connection scope / retention ledger as a static HTML page
  * at `.tmp/integrations-scope-review.html` and screenshots it with the
  * Playwright chromium already installed for the E2E suite into
- * `docs/verification/security/integrations-scope-review.webp` — the
+ * `docs/verification/security/integration-scope-review.webp` — the
  * path Issue #464 names in the PR body, with the `.webp` extension
  * substituted for the Issue's literal `.png` (Playwright cannot encode
  * WebP, so the capture is re-encoded from memory with the existing
@@ -40,9 +40,9 @@ import {
 	evaluateFixture,
 } from '../check-integrations/scope.mjs';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const HTML_REPORT = join(ROOT, '.tmp/integrations-scope-review.html');
-const TARGET = join(ROOT, 'docs/verification/security/integrations-scope-review.webp');
+const TARGET = join(ROOT, 'docs/verification/security/integration-scope-review.webp');
 const WEBP_WIDTH = 1600;
 /**
  * The page is text-dense, so it is encoded near-lossless first: lossy

@@ -152,7 +152,7 @@ export default defineConfig({
 					'100%': { clipPath: 'inset(0 0 0 0)' },
 				},
 				// Issue #522 — the melting-face motif's drip bob
-				// (`src/personal/melting-face/MeltingFace.tsx`). A slow
+				// (`src/personal/melting-face/Page.tsx`). A slow
 				// two-pixel sink on the drip shapes only: the head,
 				// eyes and mouth never move, so the resting frame
 				// carries the whole meaning. Opt-out at render time
@@ -164,7 +164,7 @@ export default defineConfig({
 					'50%': { transform: 'translateY(2.5px)' },
 				},
 				// Issue #517 — the engagement preview's deck step
-				// (`src/personal/engagement/Engagement.tsx`). A short
+				// (`src/personal/engagement/Page.tsx`). A short
 				// transform-only arrival for the swapped-in work panel:
 				// no opacity (the axe contrast scan reads a translucent
 				// entrance as a violation) and no layout property, so

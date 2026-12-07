@@ -46,7 +46,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** The canonical custom-`startInstance` file (ADR-0002 §2). */
 const START_INSTANCE_FILE = 'src/start.ts';
@@ -56,7 +56,7 @@ const CSRF_MIDDLEWARE_FILE = 'src/http/middleware/csrf.ts';
 
 /** Where the guard has to be mounted. */
 const HONO_FILE = 'src/http/hono.ts';
-const GUARD_IMPORT = "from './middleware/csrf'";
+const GUARD_IMPORT = "from './middleware/csrf.ts'";
 const GUARD_MOUNT = "externalBoundary.use('/api/v1/*', csrfGuard)";
 
 /**

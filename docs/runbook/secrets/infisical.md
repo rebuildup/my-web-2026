@@ -2,9 +2,9 @@
 
 > Canonical operator reference for the `my-web-2026` Infisical
 > workspace. Source-controlled by Issue #167. Cross-linked from
-> [`AGENTS.md §4`](../../AGENTS.md),
-> [`ADR-0015`](../adr/ADR-0015-infisical-env-management.md), and
-> [`docs/runbook/ci/cloudflare-workers-builds.md`](cloudflare-workers-builds.md).
+> [`AGENTS.md §4`](../../../AGENTS.md),
+> [`ADR-0015`](../../adr/ADR-0015-infisical-env-management.md), and
+> [`docs/runbook/ci/cloudflare-workers-builds.md`](../ci/cloudflare-workers-builds.md).
 >
 > **Scope.** This runbook answers three operator questions:
 >
@@ -92,7 +92,7 @@ and pinned by `wrangler*.jsonc#secrets.required` and
 | `DISCORD_PRESENCE_USER_ID` | Infisical `prod` (operator sets the owner snowflake; deploy is blocked until seeded — Issue #320) | Infisical `dev` (optional; unset fails closed) | Owner Discord snowflake the presence card may claim (Issue #320). Semi-public (visible to mutual guild members) but managed from the Infisical dashboard like the GA measurement ID — the value never lives in committed config. The ingest feed must publish the same `userId` or the public reader refuses the snapshot. See `docs/runbook/review/discord-presence.md`. | Repository owner (operator gate) | Rare (account migration / leak-driven) | **Tier 1 (runtime)** — required Issue #320+ |
 
 The **Cadence** column is the source of the machine-readable rotation
-policy in [`quality/secret-rotation-ledger.json`](../../quality/secret-rotation-ledger.json)
+policy in [`quality/ledgers/rotation-ledger.json`](../../../quality/ledgers/rotation-ledger.json)
 (Issue #477). Edit one or the other in the same PR: two copies of a
 cadence are two answers to "is this overdue?".
 
@@ -257,7 +257,7 @@ For each name, the canonical driver is pinned:
 | What | Script | When |
 | --- | --- | --- |
 | Static contract (Infisical name / wrangler config / deploy script alignment) | `pnpm run infisical:check:coverage` | Every `validate:fast` (CI) and before every release |
-| Rotation ledger vs. the contract roster + rotation deadlines (status-only, no value) | `pnpm run secrets:status:check` | Every `validate:fast` (CI); procedure in [`secret-rotation-status.md`](secret-rotation-status.md) |
+| Rotation ledger vs. the contract roster + rotation deadlines (status-only, no value) | `pnpm run secrets:status:check` | Every `validate:fast` (CI); procedure in [`secret-rotation-status.md`](rotation-status.md) |
 | Tier 1 Infisical ↔ Tier 2 wrangler ↔ Tier 3 live Worker binding (name parity only) | `pnpm run infisical:check:cf -- --execute --environment=prod --worker-contract=transition\|final` | Pre-deploy preflight + post-deploy drift check |
 | Dev env presence (Boolean markers only) | `pnpm run infisical:verify` | After every dev secret seed / change |
 | Value drift | **NOT done by design** | Cloudflare secret VALUES cannot be re-read (Cloudflare API has no value-read endpoint) |
@@ -274,22 +274,22 @@ to confirm Tier 1 / Tier 3 name parity after any deploy.
 
 ## 5. Cross-references
 
-- [ADR-0015 §1 SoT boundary](../adr/ADR-0015-infisical-env-management.md#1-sot-境界)
-- [ADR-0015 §2 Infisical project構成](../adr/ADR-0015-infisical-env-management.md#2-infisical-project-構成)
-- [ADR-0015 §6 consumer API key rotation](../adr/ADR-0015-infisical-env-management.md#6-my_web_2026_consumer_api_key-rotation-runbook)
-- [ADR-0015 §7 drift detection](../adr/ADR-0015-infisical-env-management.md#7-drift-検出)
-- [ADR-0015 §9 wrangler secrets.required staged design](../adr/ADR-0015-infisical-env-management.md#9-wranglerjsonc-への-secretsrequired-追加-phase-別-staged-設計)
-- [ADR-0015 §11 Initial migration](../adr/ADR-0015-infisical-env-management.md#11-initial-migration)
-- [AGENTS.md §4 Cloudflare services policy](../../AGENTS.md)
-- [Cloudflare Workers Builds runbook](cloudflare-workers-builds.md)
-- [Consumer API key rotation runbook](consumer-api-key-rotation.md)
+- [ADR-0015 §1 SoT boundary](../../adr/ADR-0015-infisical-env-management.md#1-sot-境界)
+- [ADR-0015 §2 Infisical project構成](../../adr/ADR-0015-infisical-env-management.md#2-infisical-project-構成)
+- [ADR-0015 §6 consumer API key rotation](../../adr/ADR-0015-infisical-env-management.md#6-my_web_2026_consumer_api_key-rotation-runbook)
+- [ADR-0015 §7 drift detection](../../adr/ADR-0015-infisical-env-management.md#7-drift-検出)
+- [ADR-0015 §9 wrangler secrets.required staged design](../../adr/ADR-0015-infisical-env-management.md#9-wranglerjsonc-への-secretsrequired-追加-phase-別-staged-設計)
+- [ADR-0015 §11 Initial migration](../../adr/ADR-0015-infisical-env-management.md#11-initial-migration)
+- [AGENTS.md §4 Cloudflare services policy](../../../AGENTS.md)
+- [Cloudflare Workers Builds runbook](../ci/cloudflare-workers-builds.md)
+- [Consumer API key rotation runbook](api-key-rotation.md)
 - [Issue #139 rotation runbook](issue-139-rotation.md)
 - [Issue #74 rotation runbook](issue-74-rotation.md)
 - `scripts/deploy/with-secrets.mjs` — Universal Auth login + child-process env discipline
 - `scripts/run/deploy-inner.mjs` — `REQUIRED_RUNTIME_SECRETS` / `AUDIT_ONLY_SECRETS` separation
 - `scripts/check-cf/secrets.mjs` — Tier 1 / Tier 2 / Tier 3 drift logic
 - `scripts/check-infisical/coverage.mjs` — static 3-source agreement
-- `docs/runbook/secrets/rotation-status.md` — cadence projection (`quality/secret-rotation-ledger.json`) + drift / deadline status gate (Issue #477)
+- `docs/runbook/secrets/rotation-status.md` — cadence projection (`quality/ledgers/rotation-ledger.json`) + drift / deadline status gate (Issue #477)
 - `scripts/check-secret/rotation-status.mjs` — `pnpm run secrets:status:check`; status-only, reads no value
 - `scripts/infisical/seed.mjs` — dev-env 3-name seed (prod hard-rejected)
 - `scripts/rotate-better/auth-secret.mjs` — Issue #155 driver

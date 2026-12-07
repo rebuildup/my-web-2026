@@ -67,9 +67,14 @@ import { ACCOUNT_ID, WORKER_NAME } from '../_cloudflare/identity.mjs';
 
 const require = createRequire(import.meta.url);
 const HERE = dirname(fileURLToPath(import.meta.url));
-import { AUTH_MODE, buildInfisicalEnv as buildInfisicalEnvShared, materialiseSecret, resolveInfisicalAuth } from '../_infisical/auth.mjs';
+import {
+	AUTH_MODE,
+	buildInfisicalEnv as buildInfisicalEnvShared,
+	materialiseSecret,
+	resolveInfisicalAuth,
+} from '../_infisical/auth.mjs';
 
-const REPO_ROOT = resolve(HERE, '..');
+const REPO_ROOT = resolve(HERE, '../..');
 const INFISICAL_JSON_PATH = join(REPO_ROOT, '.infisical.json');
 const TEMPDIR_PREFIX = 'my-web-2026-flip-';
 const STALE_TEMPDIR_AGE_MS = 24 * 60 * 60 * 1000;
@@ -78,7 +83,7 @@ const INFISICAL_API_URL_DEFAULT = 'https://secrets.rebuildup.dev';
 const HTTPS_TIMEOUT_MS = 10_000;
 const HTTPS_MAX_RESPONSE_BYTES = 64 * 1024;
 
-const ALLOWED_INFISICAL_JSON_KEYS = new Set(['workspaceId', 'defaultEnv']);
+const ALLOWED_INFISICAL_JSON_KEYS = new Set(['workspaceId', 'defaultEnvironment']);
 const REQUIRED_INFISICAL_JSON_KEYS = ['workspaceId'];
 
 const OPERATIONS = ['flip', 'delete-legacy-only', 'restore-legacy-only', 'rollback-versioned-only'];
@@ -112,8 +117,7 @@ function planOperationAuth({ operation }) {
 				// session is an operator write identity, so it is accepted
 				// alongside an explicit token. Both are preflighted for
 				// READ before the first mutation; write scope is trusted by
-				// operator authorization, not probed (see the
-				// `verifyTokenWriteScope` note below).
+				// operator authorization, not probed.
 				requiresOperatorToken: true,
 				allowsUaFallback: false,
 				allowsCliSession: true,
@@ -192,7 +196,7 @@ function printHelp() {
 	console.log(`Usage: scripts/phase-3-plus/prod-flip.mjs
   [--execute | --dry-run]
   [--delete-legacy-only | --restore-legacy-only | --rollback-versioned-only]
-  [--env=prod]
+  [--environment=prod]
   [--api-url=<url>]
 
 Phase 3+ production flip driver (Issue #89).
@@ -218,14 +222,14 @@ Workers Builds viewer Machine Identity fails-closed for 'flip'.
 }
 
 /**
- * Parse argv. Returns `{ execute, operation, env, apiUrl }` or
+ * Parse argv. Returns `{ execute, operation, environment, apiUrl }` or
  * throws on conflicting mode / operation flags.
  */
 function parseArgs(argv) {
 	let explicitGate = null;
 	let execute = false;
 	let operation = 'flip';
-	let env = 'prod';
+	let envName = 'prod';
 	let apiUrl = INFISICAL_API_URL_DEFAULT;
 	for (const arg of argv) {
 		if (arg === '--execute') {
@@ -249,8 +253,8 @@ function parseArgs(argv) {
 		} else if (arg === '--rollback-versioned-only') {
 			assertSingleOperation(operation, '--rollback-versioned-only');
 			operation = 'rollback-versioned-only';
-		} else if (arg.startsWith('--env=')) {
-			env = arg.slice('--env='.length);
+		} else if (arg.startsWith('--environment=')) {
+			envName = arg.slice('--environment='.length);
 		} else if (arg.startsWith('--api-url=')) {
 			apiUrl = arg.slice('--api-url='.length);
 		} else if (arg === '--help' || arg === '-h') {
@@ -260,7 +264,7 @@ function parseArgs(argv) {
 			throw new Error(`unknown argument: ${arg}`);
 		}
 	}
-	return { execute, operation, env, apiUrl };
+	return { execute, operation, environment: envName, apiUrl };
 }
 
 function assertSingleOperation(current, next) {
@@ -369,7 +373,7 @@ function buildVersionedForm(plaintext) {
  * Build the YAML temp file content. YAML quoted scalar — the value is
  * a literal string with no escape processing needed (avoids dotenv's
  * `\\:` / `\\=` concerns for the value side; the key is a plain
- * id with no special chars).
+ * identifier with no special chars).
  *
  * Invariant: the file contains EXACTLY ONE top-level key
  * (`BETTER_AUTH_SECRETS`) and NO standalone `BETTER_AUTH_SECRET:` line.
@@ -441,14 +445,14 @@ function buildWorkerSecretChanges({ operation, versionedForm, legacyPlaintext })
  * Build the argv for `infisical secrets set`. Operates on YAML file
  * format (Infisical CLI accepts `.env` and YAML via `--file`).
  */
-function buildInfisicalSetArgs({ yamlPath, env, projectId }) {
+function buildInfisicalSetArgs({ yamlPath, environment: envName, projectId }) {
 	return [
 		'secrets',
 		'set',
 		'--file',
 		yamlPath,
 		'--env',
-		env,
+		envName,
 		'--path',
 		'/',
 		'--projectId',
@@ -608,10 +612,10 @@ async function loginUniversalAuth(apiUrl, clientId, clientSecret) {
  * Workers Builds Machine Identity is sufficient for THIS read; only
  * `flip` writes, and that requires writer scope (validated separately).
  */
-async function readLegacyPlaintext(apiUrl, accessToken, workspaceId, env) {
+async function readLegacyPlaintext(apiUrl, accessToken, workspaceId, envName) {
 	const params = new URLSearchParams({
 		workspaceId,
-		env,
+		environment: envName,
 		secretPath: '/',
 		type: 'personal',
 		viewSecretValue: 'true',
@@ -631,16 +635,16 @@ async function readLegacyPlaintext(apiUrl, accessToken, workspaceId, env) {
  * materialises the value into a 0600 temp file via a CLI-auth child so
  * the driver never holds a bearer token. The file is always removed.
  */
-async function readLegacyPlaintextViaAuth({ auth, apiUrl, cliPath, workspaceId, env }) {
+async function readLegacyPlaintextViaAuth({ auth, apiUrl, cliPath, workspaceId, environment: envName }) {
 	if (auth.mode === AUTH_MODE.TOKEN) {
-		return readLegacyPlaintext(apiUrl, auth.token, workspaceId, env);
+		return readLegacyPlaintext(apiUrl, auth.token, workspaceId, envName);
 	}
 	const { readFileSync } = await import('node:fs');
 	const handle = await materialiseSecret({
 		auth,
 		apiUrl,
 		cliPath,
-		env,
+		environment: envName,
 		projectId: workspaceId,
 		name: 'BETTER_AUTH_SECRET',
 		readViaToken: async () => {
@@ -654,42 +658,6 @@ async function readLegacyPlaintextViaAuth({ auth, apiUrl, cliPath, workspaceId, 
 	}
 }
 
-/**
- * Verify the access token has WRITE scope on the prod env. The Phase B
- * `flip` operation requires a writer-scoped token; the Workers Builds
- * viewer Machine Identity is insufficient. The preflight issues a
- * probe read against a non-prod-non-existent key — write-scoped
- * tokens succeed (200), viewer-scoped tokens fail (403).
- *
- * If the probe returns 200 the token has at least read scope; we
- * additionally check that the `flip` operation can write by attempting
- * a benign read of the BETTER_AUTH_SECRETS path. For full confidence
- * we trust the operator's manual authorization in the current
- * interaction (documented in Phase B step B.2).
- */
-async function _verifyTokenWriteScope(_apiUrl, _accessToken, _workspaceId, _env) {
-	// Issue #99 Blocker 2 — REMOVED in driver remediation. The previous
-	// GET-probe preflight was logically invalid: viewer-scoped tokens
-	// can read individual secrets (200 on `/api/v3/secrets/raw/<key>`),
-	// so the probe passed for the wrong reason. Writer scope cannot be
-	// inferred from a read-only endpoint.
-	//
-	// The new operator-authorization model is enforced in `main()`:
-	//   1. `flip` hard-requires an operator-supplied `INFISICAL_TOKEN`
-	//      in the env (writer-scoped by operator trust, not probed).
-	//   2. UA-from-`INFISICAL_CLIENT_ID`/`SECRET` is NOT used for `flip`
-	//      (the viewer Machine Identity cannot write prod secrets).
-	//   3. `restore-legacy-only` may use UA as a read-only fallback.
-	//   4. `delete-legacy-only` / `rollback-versioned-only` skip
-	//      Infisical entirely (wrangler bulk only).
-	//
-	// The function is retained as a no-op stub so historical callers
-	// (if any external one ever exists) get a clear "removed" error
-	// rather than a confusing undefined-reference.
-	throw new Error(
-		'verifyTokenWriteScope was removed in Issue #99 driver remediation. The operator-authorization model now requires an operator-supplied INFISICAL_TOKEN for the flip operation (UA preflight cannot prove write scope). See planOperationAuth() in scripts/phase-3-plus/prod-flip.mjs.',
-	);
-}
 
 /**
  * Spawn the infisical CLI subprocess for `secrets set --file`. The
@@ -708,10 +676,10 @@ async function _verifyTokenWriteScope(_apiUrl, _accessToken, _workspaceId, _env)
  * interactive prompts from blocking and matches the canonical
  * wrangler bulk discipline.
  */
-function spawnInfisicalSet({ yamlPath, env, projectId, env, deps }) {
+function spawnInfisicalSet({ yamlPath, environment: envName, projectId, env, deps }) {
 	const spawnFn = deps?.spawn ?? spawn;
 	const cliPath = deps?.cliPath ?? resolveInfisicalCliPath();
-	return spawnFn(cliPath, buildInfisicalSetArgs({ yamlPath, env, projectId }), {
+	return spawnFn(cliPath, buildInfisicalSetArgs({ yamlPath, environment: envName, projectId }), {
 		stdio: ['pipe', 'inherit', 'inherit'],
 		env,
 	});
@@ -741,30 +709,12 @@ function cleanupStaleTempDirs(fs) {
 }
 
 /**
- * Compose the runtime sanitized env for subprocess spawn. Removes
- * INFISICAL_CLIENT_ID / CLIENT_SECRET after auth; keeps the
- * access token because the Infisical CLI reads INFISICAL_TOKEN from
- * the inherited env. INFISICAL_TOKEN is also removed post-operation.
- */
-function _buildSanitizedEnv(baseEnv, { keepInfisicalToken = false } = {}) {
-	const env = { ...baseEnv };
-	const sensitive = ['INFISICAL_CLIENT_ID', 'INFISICAL_CLIENT_SECRET'];
-	if (!keepInfisicalToken) sensitive.push('INFISICAL_TOKEN');
-	for (const key of sensitive) {
-		if (key in env) {
-			delete env[key];
-		}
-	}
-	return env;
-}
-
-/**
  * Plan summary for dry-run output. Does NOT include secret values.
  */
-function describePlan({ operation, env, accountId, workerName }) {
+function describePlan({ operation, environment: envName, accountId, workerName }) {
 	const lines = [];
 	lines.push(`[dry-run] operation=${operation}`);
-	lines.push(`[dry-run] env=${env}`);
+	lines.push(`[dry-run] environment=${envName}`);
 	// Issue #247: name the canonical Worker and the API operation, not a
 	// config file path. A path said which file to read; it did not say
 	// which Worker would be mutated, and the file is deleted.
@@ -822,7 +772,7 @@ async function main() {
 	cleanupStaleTempDirs(fs);
 
 	console.log(`[phase-3-plus] operation=${args.operation}`);
-	console.log(`[phase-3-plus] env=${args.env}`);
+	console.log(`[phase-3-plus] environment=${args.environment}`);
 	console.log(`[phase-3-plus] mode=${args.execute ? 'execute' : 'dry-run'}`);
 	console.log(`[phase-3-plus] workspaceId=${infisicalConfig.workspaceId}`);
 
@@ -830,7 +780,7 @@ async function main() {
 		console.log(
 			describePlan({
 				operation: args.operation,
-				env: args.env,
+				environment: args.environment,
 				accountId: ACCOUNT_ID,
 				workerName: WORKER_NAME,
 			}),
@@ -868,12 +818,12 @@ async function main() {
 			} else if (plan.allowsCliSession) {
 				// Issue #223: no token, but the operator is logged into the
 				// Infisical CLI. `resolveInfisicalAuth` preflights that
-				// session for READ against this project + env and
+				// session for READ against this project + environment and
 				// throws here — before any mutation — if it cannot.
 				auth = await resolveInfisicalAuth({
 					env: process.env,
 					cliPath,
-					env: args.env,
+					environment: args.environment,
 					projectId: infisicalConfig.workspaceId,
 				});
 				accessToken = auth.token;
@@ -903,7 +853,7 @@ async function main() {
 				delete process.env.INFISICAL_CLIENT_SECRET;
 			} else if (plan.requiresOperatorToken) {
 				throw new Error(
-					`--execute --operation=${args.operation} requires an operator-supplied INFISICAL_TOKEN with write permission on ${args.env}. The viewer Machine Identity (my-web-2026-cf-worker, role=viewer) is read-only and fails-closed for ${args.operation}.`,
+					`--execute --operation=${args.operation} requires an operator-supplied INFISICAL_TOKEN with write permission on ${args.environment}. The viewer Machine Identity (my-web-2026-cf-worker, role=viewer) is read-only and fails-closed for ${args.operation}.`,
 				);
 			} else {
 				throw new Error(
@@ -920,7 +870,7 @@ async function main() {
 		}
 
 		if (args.operation === 'flip' || args.operation === 'restore-legacy-only') {
-			console.log(`[execute] Reading legacy plaintext from Infisical ${args.env}...`);
+			console.log(`[execute] Reading legacy plaintext from Infisical ${args.environment}...`);
 			// Issue #223: with the CLI session there is no bearer token, so
 			// a CLI-auth child materialises the value into a 0600 temp file
 			// that is removed immediately after reading.
@@ -929,7 +879,7 @@ async function main() {
 				apiUrl,
 				cliPath,
 				workspaceId: infisicalConfig.workspaceId,
-				env: args.env,
+				environment: args.environment,
 			});
 			validateLegacyPlaintext(legacyPlaintext);
 			versionedForm = buildVersionedForm(legacyPlaintext);
@@ -943,12 +893,12 @@ async function main() {
 			writeFileSync(yamlPath, yamlContent, { mode: 0o600 });
 
 			console.log(
-				`[execute] Writing versioned secret to Infisical ${args.env} (via CLI subprocess for E2EE)...`,
+				`[execute] Writing versioned secret to Infisical ${args.environment} (via CLI subprocess for E2EE)...`,
 			);
 			const sanitizedEnv = buildInfisicalEnvShared(process.env, auth);
 			const infisicalChild = spawnInfisicalSet({
 				yamlPath,
-				env: args.env,
+				environment: args.environment,
 				projectId: infisicalConfig.workspaceId,
 				env: sanitizedEnv,
 			});

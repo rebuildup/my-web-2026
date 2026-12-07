@@ -51,7 +51,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { runCheck } from '../../check/repo/syntax.mjs';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 const TMP = join(ROOT, '.tmp');
 const HTML_REPORT = join(TMP, 'css-standards-report.html');
 const WEBP_TARGET = join(ROOT, 'docs/verification/standards/css-validated.webp');

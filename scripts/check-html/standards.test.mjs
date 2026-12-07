@@ -36,7 +36,7 @@ import {
 	validateHtml,
 } from '../tasks/standards.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const CHECKER = join(REPO_ROOT, 'scripts/check-html/standards.mjs');
 const MANIFEST_PATH = join(REPO_ROOT, DEFAULT_MANIFEST);
 

@@ -81,7 +81,7 @@ import {
 	readToken,
 } from '../_notion/transport.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** 0 = all planned files succeeded, 1 = partial, 2 = input, 3 = refused. */
 export const EXIT = Object.freeze({ OK: 0, PARTIAL: 1, INPUT: 2, REFUSED: 3 });

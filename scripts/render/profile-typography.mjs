@@ -23,7 +23,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const ENTRY = join(REPO_ROOT, 'scripts', 'scripts/github-profile/typography-entry.ts');
 const WORK = join(REPO_ROOT, '.tmp', 'typography-render');
 

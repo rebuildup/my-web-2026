@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 import { executeSqlFile } from '../d1/driver.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const root = resolve(here, '..');
+const root = resolve(here, '../../');
 
 const dryRun = process.argv.includes('--dry-run');
 

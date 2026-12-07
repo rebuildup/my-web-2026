@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { PUBLIC_MEDIA_PREFIXES, isPublicMediaKey } from '../src/cloudflare/media/visibility.ts';
+import { PUBLIC_MEDIA_PREFIXES, isPublicMediaKey } from '../../src/cloudflare/media/visibility.ts';
 import {
 	UNDECIDABLE_REASON,
 	VERDICT,
@@ -39,7 +39,7 @@ import {
 
 const CLI = fileURLToPath(new URL('./key-set.mjs', import.meta.url));
 const FIXTURE_DIR = fileURLToPath(
-	new URL('../quality/fixtures/r2-media-key-set/', import.meta.url),
+	new URL('../../quality/fixtures/r2-media-key-set', import.meta.url),
 );
 
 /** A child env with no Cloudflare credential at all. */
@@ -49,13 +49,13 @@ function runCli(args, env = CREDENTIAL_FREE_ENV) {
 	const result = spawnSync(process.execPath, [CLI, ...args], {
 		encoding: 'utf8',
 		env,
-		cwd: fileURLToPath(new URL('..', import.meta.url)),
+		cwd: fileURLToPath(new URL('../../', import.meta.url)),
 	});
 	return { status: result.status, stdout: result.stdout ?? '', stderr: result.stderr ?? '' };
 }
 
 function fixture(name) {
-	return JSON.parse(readFileSync(`${FIXTURE_DIR}${name}`, 'utf8'));
+	return JSON.parse(readFileSync(`${FIXTURE_DIR}/${name}`, 'utf8'));
 }
 
 /** Verdict line of a rendered report, parsed the way an operator reads it. */
@@ -257,7 +257,7 @@ describe('the CLI', () => {
 	});
 
 	it('prints no object key, whatever the verdict', () => {
-		const listing = JSON.parse(readFileSync(`${FIXTURE_DIR}out-of-allowlist.json`, 'utf8')).listing;
+		const listing = JSON.parse(readFileSync(`${FIXTURE_DIR}/out-of-allowlist.json`, 'utf8')).listing;
 		const keys = [...listing.matchAll(/"key": "([^"]+)"/g)].map((match) => match[1]);
 		assert.ok(keys.length > 0);
 		const run = runCli(['--fixture=quality/fixtures/r2-media-key-set/out-of-allowlist.json']);

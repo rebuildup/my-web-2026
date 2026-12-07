@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Generates `src/http/github-profile/works/manifest/catalog/stack-icons.ts` — the inline glyph
+ * Generates `src/http/github-profile/works/stack-icons.ts` — the inline glyph
  * data for the `/api/v1/github-profile/stack` marquee band.
  *
  * Source assets: `public/github-profile/skills/*.svg` (tandpfun/
@@ -18,9 +18,9 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const ROOT = new URL('..', import.meta.url).pathname;
+const ROOT = new URL('../../', import.meta.url).pathname;
 const SKILLS = join(ROOT, 'public/github-profile/skills');
-const OUT = join(ROOT, 'src/http/github-profile/works/manifest/catalog/stack-icons.ts');
+const OUT = join(ROOT, 'src/http/github-profile/works/stack-icons.ts');
 
 // All 48 committed skill icons (ADR-0026 §2.4 baseline — the old
 // my-web-2025 48-tech tree) grouped by activity area, ordered by
@@ -187,6 +187,6 @@ try {
 	});
 } catch {
 	console.warn(
-		'biome format skipped — run `pnpm exec biome format --write src/http/github-profile/works/manifest/catalog/stack-icons.ts`',
+		'biome format skipped — run `pnpm exec biome format --write src/http/github-profile/works/stack-icons.ts`',
 	);
 }

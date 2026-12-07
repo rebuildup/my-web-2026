@@ -14,7 +14,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { MELTING_FACE_CHAIN, MELTING_FACE_COPY, MELTING_FACE_DOCUMENT, MELTING_FACE_EXPLANATIONS, MELTING_FACE_ICON, MELTING_FACE_SECTIONS, meltingFaceMotifBullets } from '../src/personal/melting-face/MeltingFace.preview.ts';
+import { MELTING_FACE_CHAIN, MELTING_FACE_COPY, MELTING_FACE_DOCUMENT, MELTING_FACE_EXPLANATIONS, MELTING_FACE_ICON, MELTING_FACE_SECTIONS, meltingFaceMotifBullets } from '../../../src/personal/melting-face/Page.preview.ts';
 import {
 	DEFAULT_ARTEFACT_PATH,
 	FALLBACK_ARTEFACT_PATH,
@@ -120,10 +120,10 @@ describe('capture-melting-face (Issue #522)', () => {
 
 	it('renders the shipped story module, not a copy of it', () => {
 		const main = harnessMainTsx();
-		assert.match(main, /MeltingFace\.stories\.tsx/);
+		assert.match(main, /Page.stories.tsx/);
 		assert.match(main, /Default/);
 		assert.match(main, /Fallback/);
-		assert.equal(STORY_MODULE, 'src/personal/melting-face/MeltingFace.stories.tsx');
+		assert.equal(STORY_MODULE, 'src/personal/melting-face/Page.stories.tsx');
 		assert.equal(STORY_PREVIEW, 'Default');
 		assert.equal(STORY_FALLBACK, 'Fallback');
 	});

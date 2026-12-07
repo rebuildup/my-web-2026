@@ -26,7 +26,7 @@ import {
 	sha256Hex,
 } from './sbom.mjs';
 
-const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const cli = resolve(repoRoot, 'scripts/generate/sbom.mjs');
 
 /** Run the generator CLI exactly as `pnpm run sbom:build` would. */
@@ -58,7 +58,7 @@ const INTEGRITY_C = fixtureIntegrity('c');
 /**
  * Fixture lockfiles deliberately use a non-existent package name and
  * non-release version literals so they can never be confused with the
- * real inventory (and so scripts/check/release/release-version.mjs does not
+ * real inventory (and so scripts/check/release/version.mjs does not
  * read them as a release claim).
  */
 const FIXTURE_LOCKFILE = `---

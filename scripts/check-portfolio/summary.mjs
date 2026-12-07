@@ -48,10 +48,10 @@ import { fileURLToPath } from 'node:url';
 import { queryRows } from '../d1/driver.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const root = resolve(here, '..');
+const root = resolve(here, '../../');
 
 /** The committed classification: legacy id → legacy database file. */
-const CLASSIFICATION_PATH = 'docs/migration/portfolio-2025-to-2026-classification.json';
+const CLASSIFICATION_PATH = 'docs/migration/portfolio-2025/classification.json';
 
 /**
  * Find the legacy corpus.

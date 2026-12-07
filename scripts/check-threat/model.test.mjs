@@ -40,7 +40,7 @@ import {
  * disagree.
  */
 
-const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** A miniature release chain plus the gate the fixture world registers. */
 const SCRIPTS = {

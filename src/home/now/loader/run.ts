@@ -16,7 +16,7 @@
 
 import githubActivityJson from '../../feed/github-activity.json' with { type: 'json' };
 import { activityProjectRecords, readGitHubActivitySnapshot } from '../../feed/live/state.ts';
-import gitFactsJson from '../../../../scripts/tasks/git-facts.mjs' with { type: 'json' };
+import gitFactsJson from '../data/git-facts.json' with { type: 'json' };
 import type { GitFactsSnapshot } from '../providers.ts';
 import {
 	createGitSnapshotSource,

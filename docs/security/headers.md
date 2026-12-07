@@ -377,5 +377,5 @@ result of that pass; the image is the same run rendered.
 - [`docs/security.md`](../security.md) — the security policy index.
 - [`docs/tools/inventory.md`](../tools/inventory.md) — per-Tool
   browser API requirements.
-- [`docs/runbook/review/tools.md`](../runbook/tools.md) — Tool integration
+- [`docs/runbook/review/tools.md`](../runbook/review/tools.md) — Tool integration
   runbook; step for adding a Tool.

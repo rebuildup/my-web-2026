@@ -25,7 +25,7 @@
  *      to visitors before any record claims it. Every file in the audited
  *      scope must be claimed by exactly one record (`L001` / `L002`).
  *   2. **A record that asserts instead of showing.** The reviewed record
- *      in `quality/asset-license-inventory.json` is a human decision, so
+ *      in `quality/licensing/license-inventory.json` is a human decision, so
  *      a `sha256` on licence evidence pins the bytes that decision was
  *      made about, and a changed licence file forces a re-review
  *      (`L005`) instead of inheriting a stale clearance.
@@ -53,7 +53,7 @@
  * -----------------------------------
  * An unreviewed asset does NOT fail this gate: the owner decides what
  * is published, and the repository records that decision in
- * `quality/asset-license-publication-decision.json`. What DOES fail is
+ * `quality/licensing/license-publication.json`. What DOES fail is
  * hiding the state: every publication the decision covers must declare
  * where its "unreviewed" status is shown (`L022`), and the gate checks
  * that the named source file really carries that marker. The gate is
@@ -80,7 +80,7 @@
  *
  * A derived scope makes the gate red for bytes whose rights nobody has
  * recorded yet, and those bytes cannot be cleared by a script: clearing
- * them is a rights decision. `quality/asset-license-pending.json` is the
+ * them is a rights decision. `quality/licensing/license-pending.json` is the
  * one place to DECLARE an asset as known-unreviewed instead — it records
  * the absence of a decision, never a licence. A declared file is still
  * uncovered (it shows as `S002` on every run); anything not declared is
@@ -97,14 +97,14 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSy
 import { dirname, extname, join, posix, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { evaluateAssetInventory, summarizeAssetReview } from '../src/legal/contract.ts';
-import { parseAssetInventory } from '../src/legal/inventory.ts';
+import { evaluateAssetInventory, summarizeAssetReview } from '../../src/legal/contract.ts';
+import { parseAssetInventory } from '../../src/legal/inventory.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const repoRoot = resolve(here, '..');
+const repoRoot = resolve(here, '../../');
 
 /** The reviewed record: the only place a human records what they saw. */
-export const RECORD_RELATIVE_PATH = 'quality/asset-license-inventory.json';
+export const RECORD_RELATIVE_PATH = 'quality/licensing/license-inventory.json';
 
 /**
  * The owner's publication decision (ADR-0019 §2.1).
@@ -115,7 +115,7 @@ export const RECORD_RELATIVE_PATH = 'quality/asset-license-inventory.json';
  * WHERE the "unreviewed" status is shown for every publication the
  * decision covers.
  */
-export const PUBLICATION_DECISION_RELATIVE_PATH = 'quality/asset-license-publication-decision.json';
+export const PUBLICATION_DECISION_RELATIVE_PATH = 'quality/licensing/license-publication.json';
 export const PUBLICATION_DECISION_SCHEMA = 'asset-license-publication-decision.v1';
 
 /**
@@ -433,7 +433,7 @@ export function collectServedSourceAssets(root, sourceRoots = SOURCE_ROOTS) {
 }
 
 /** The reviewed-deferral ledger (Issue #780). */
-export const PENDING_LEDGER_RELATIVE_PATH = 'quality/asset-license-pending.json';
+export const PENDING_LEDGER_RELATIVE_PATH = 'quality/licensing/license-pending.json';
 export const PENDING_LEDGER_SCHEMA = 'asset-license-pending.v1';
 
 /** A reason is a sentence. A one-word reason is a disabled gate. */
@@ -442,7 +442,7 @@ const MIN_PENDING_REASON_LENGTH = 20;
 /**
  * Read the ledger that declares an asset as KNOWN-UNREVIEWED.
  *
- * This is deliberately not part of `quality/asset-license-inventory.json`:
+ * This is deliberately not part of `quality/licensing/license-inventory.json`:
  * that file records rights, and a reader that mixed "we cleared this" with
  * "we have not looked yet" would let the second read as the first. Here a
  * path is only ever a statement of absence — it carries no licence, no

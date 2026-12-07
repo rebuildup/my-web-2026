@@ -55,7 +55,7 @@ import { mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const TEST_FILE = 'test/contract/auth/login-hardening.test.ts';
 const START = '<!-- login-rate-limit-matrix:start -->';
 const END = '<!-- login-rate-limit-matrix:end -->';

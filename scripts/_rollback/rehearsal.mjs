@@ -113,7 +113,7 @@ import {
 } from './fixture.mjs';
 
 /** The repository root, resolved from this module's own location. */
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** The canonical runbook. Citations are checked against this file. */
 export const RUNBOOK_PATH = 'docs/runbook/ci/cloudflare-workers-builds.md';

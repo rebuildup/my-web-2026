@@ -23,7 +23,7 @@ import { describe, expect, it } from 'vitest';
  * The Tool ARTIFACT path is Static Assets territory in production, so
  * the Worker cannot prove that half; `public/_headers` + the
  * `scripts/check-security/headers.mjs` parity gate own it, and
- * `docs/security/security-headers.md` records the local measurement.
+ * `docs/security/headers.md` records the local measurement.
  */
 async function headersOf(
 	path: string,

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { calculateRank } from '../src/vendor/github-readme-stats-fast/calculateRank.ts';
+import { calculateRank } from '../../src/vendor/github-readme-stats-fast/calculateRank.ts';
 import { buildStatsSnapshot, calculateRankLegacy } from '../sync/github-stats.mjs';
 
 const NOW = new Date('2026-11-27T00:00:00.000Z');

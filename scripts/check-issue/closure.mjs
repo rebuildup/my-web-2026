@@ -4,7 +4,7 @@
  *
  * Usage:
  *   node scripts/check-issue/closure.mjs
- *   node scripts/check-issue/closure.mjs --record=quality/issue-closure-ledger.json
+ *   node scripts/check-issue/closure.mjs --record=quality/ledgers/closure-ledger.json
  *
  * Why this exists
  * ---------------
@@ -20,7 +20,7 @@
  * feature.
  *
  * This gate is the offline half of the repair. It reads ONE committed
- * record — `quality/issue-closure-ledger.json` — and checks that every
+ * record — `quality/ledgers/closure-ledger.json` — and checks that every
  * closed issue the repository knows about carries:
  *
  *   - a state from the closure vocabulary (not a free-text claim),
@@ -318,7 +318,7 @@ function formatSummary(summary) {
 
 export function main(argv) {
 	const args = argv.slice(2);
-	let recordPath = 'quality/issue-closure-ledger.json';
+	let recordPath = 'quality/ledgers/closure-ledger.json';
 	for (const arg of args) {
 		const match = /^--record=(.+)$/.exec(arg);
 		if (match) recordPath = match[1];

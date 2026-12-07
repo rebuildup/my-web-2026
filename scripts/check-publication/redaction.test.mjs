@@ -105,7 +105,7 @@ const codesOf = (candidates) => candidates.map((candidate) => candidate.code);
 const publishedFiles = (entries) => entries.map(([path, text]) => ({ path, text }));
 
 /** The repository this suite lives in — the source of the gate under test. */
-const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /**
  * A throwaway copy of the gate, in a directory that acts as its own
@@ -123,7 +123,8 @@ function gateTree({ publishedFiles = {}, corpus = corpusOf(CLEAN_RECORD, PRIVATE
 	const root = mkdtempSync(join(tmpdir(), 'publication-redaction-'));
 	mkdirSync(join(root, 'scripts'), { recursive: true });
 	for (const file of ['scripts/check-publication/redaction.mjs', 'scripts/reports/content/personal-data.mjs']) {
-		cpSync(join(repoRoot, 'scripts', file), join(root, 'scripts', file));
+		mkdirSync(dirname(join(root, file)), { recursive: true });
+		cpSync(join(repoRoot, file), join(root, file));
 	}
 	mkdirSync(join(root, 'docs/migration/personal-data-review'), { recursive: true });
 	mkdirSync(join(root, 'docs/verification/privacy'), { recursive: true });

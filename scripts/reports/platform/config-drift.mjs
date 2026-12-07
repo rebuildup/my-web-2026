@@ -44,7 +44,7 @@ import { DRIFT_DIMENSIONS, DRIFT_VERDICT, assertStatusOnly } from '../../_cloudf
 import { looksLikeCredentialValue } from '../../_secret/scan.mjs';
 import { FIXTURE_DIR, renderAudit, runDriftAudit } from '../../check-cloudflare/config-drift.mjs';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 const DEFAULT_OUT = resolve(ROOT, '.tmp', 'cloudflare-config-drift-report.html');
 /**
  * Issue #480 names `docs/verification/security/cloudflare-config-drift.png`.
@@ -231,7 +231,7 @@ function buildPage({ entries, live, outPath }) {
   それがdeploy する surface は <code>cloudflare.config.ts</code> が production mode で生成する
   binding / route と、この repository が名指しする build・deploy command である。
   本 gate はその surface を<strong>記録された production contract</strong>
-  （<code>quality/cloudflare-config-drift.json</code>）と突き合わせ、
+  （<code>quality/config-drift.json</code>）と突き合わせ、
   5 dimension（bindings / routes / headers / build_commands / mode）の差分を報告する。
   <strong>1 項目の不一致が 1 finding、1 finding が赤</strong>。tolerance 帯も閾値もない。
 </p>
@@ -250,7 +250,7 @@ ${[live, ...entries].map(renderOutput).join('\n')}
 <h2>3. 異常時の観測と修復手順</h2>
 <ul>
   <li><code>verdict=DRIFT</code>（exit 1）: <code>finding=&lt;path&gt; kind=&lt;kind&gt;</code> を 1 行ずつ読む。<code>kind=missing</code> は binding / route の欠落、<code>kind=mismatch</code> は値の不一致、<code>kind=undeclared_mode_difference</code> は記録にない dev/prod 差分、<code>kind=undeclared_mode_scalar_difference</code> は dev/prod で scalar（<code>compatibilityDate</code> など）が違う。</li>
-  <li>意図的な変更なら<strong>同じ PR で</strong> <code>quality/cloudflare-config-drift.json</code> を更新する。記録は期待値そのものなので、実装だけ変えて記録を残すと次の誰かが同じ差分を踏む。</li>
+  <li>意図的な変更なら<strong>同じ PR で</strong> <code>quality/config-drift.json</code> を更新する。記録は期待値そのものなので、実装だけ変えて記録を残すと次の誰かが同じ差分を踏む。</li>
   <li>production binding の差分は <code>cloudflare.config.ts</code> と <code>scripts/_cloudflare/contract.mjs</code> / <code>scripts/_cloudflare/identity.mjs</code> の 3 者を揃える（SoT は 1 つに保つ）。</li>
   <li>build / deploy command の差分は Cloudflare Dashboard（Workers Builds）側が実体。<code>pnpm run cf:mode-mismatch:check</code> と <code>pnpm run cloudflare:contract:check:build</code> で artifact 側も確認する。</li>
   <li><code>verdict=UNDECIDABLE</code>（exit 2）は「読めなかった」であって「clean」ではない。記録・surface・<code>public/_headers</code> のいずれかが読めない、または記録が契約として成立していない（<strong>section の中身の欠落も含む</strong>:<code>static_asset_headers.required_paths</code> や <code>build_commands</code> が空になると、その dimension は何も検査しないまま緑になる。binding の<strong>型ごとの比較 field</strong> — <code>text</code> の <code>value</code>、<code>d1</code> の <code>name</code>/<code>id</code>、<code>r2</code> の <code>name</code>、<code>rate-limit</code> の <code>namespace</code>/<code>simple</code> — が欠けてもその binding の比較は丸ごと飛ばされる）。</li>

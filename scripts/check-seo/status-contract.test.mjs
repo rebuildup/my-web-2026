@@ -15,7 +15,7 @@ import {
 	surfaceFromHtml,
 } from '../_seo/status-contract.mjs';
 
-const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /**
  * Unit tests for the SEO HTTP status contract (Issue #419).

@@ -486,7 +486,7 @@
 							"note": "The suite asserts that the cookie is invalidated server-side, not only cleared in the browser."
 						},
 						{
-							"ref": "src/cloudflare/identity/session-cookie-contract.ts",
+							"ref": "src/cloudflare/identity/sessionCookieContract.ts",
 							"kind": "code",
 							"state": "implemented",
 							"note": "The cookie contract is a single declaration both the runtime and the tests read."
@@ -716,7 +716,7 @@
 					"to": "media-bucket",
 					"crosses": "The public read crossing: an object resolves through the public custom domain only when its key is inside the published prefixes.",
 					"controls": [
-						{ "kind": "test", "ref": "test/contract/r2/visibility.test.ts" },
+						{ "kind": "test", "ref": "test/contract/r2/media-visibility.test.ts" },
 						{ "kind": "code", "ref": "src/portfolio/media/assets.ts" },
 						{ "kind": "gate", "ref": "scripts/check-r2-media/key-set.mjs" }
 					]
@@ -937,7 +937,7 @@
 			"id": "outbound-url-policy",
 			"title": "Outbound URL policy (SSRF boundary for server-initiated fetches)",
 			"status": "planned",
-			"owner": "the external HTTP boundary obligation `src/http/**`, whose URL policy is `src/http/outbound/client.ts` and whose adapter is `src/http/outbound/client/fetch.ts`",
+			"owner": "the external HTTP boundary obligation `src/http/**`, whose URL policy is `src/http/outbound/client.ts` and whose adapter is `src/http/outbound/fetch.ts`",
 			"authority": "AGENTS.md §3 — `http` owns the inbound external boundary and the URL policy for every URL the Worker fetches; the policy is the one place a destination may be classified",
 			"summary": "A destination that did not come from this repository's own code is attacker influenceable, so the policy decides whether a URL may be connected to at all — before any connection is opened; no caller routes through it yet.",
 			"documentation": "docs/security/api/outbound-fetch.md",
@@ -952,7 +952,7 @@
 					"id": "egress-decision",
 					"classification": "internal",
 					"description": "The verdict the classifier returns for one URL — a stable reason code or an accepted destination — which the adapter turns into a request or a refusal.",
-					"source_of_truth": "src/http/outbound/client/fetch.ts"
+					"source_of_truth": "src/http/outbound/fetch.ts"
 				}
 			],
 			"nodes": [
@@ -974,7 +974,7 @@
 					"label": "Worker egress",
 					"zone": "trusted",
 					"assets": ["egress-decision"],
-					"source": "src/http/outbound/client/fetch.ts"
+					"source": "src/http/outbound/fetch.ts"
 				}
 			],
 			"boundaries": [
@@ -985,7 +985,7 @@
 					"crosses": "The egress crossing: a URL that did not come from this repository's own code is classified before a connection is opened, and anything not positively recognised as an ordinary public web URL is refused.",
 					"controls": [
 						{ "kind": "code", "ref": "src/http/outbound/client.ts" },
-						{ "kind": "test", "ref": "src/http/outbound/client/client.test.ts" }
+						{ "kind": "test", "ref": "src/http/outbound/client.test.ts" }
 					]
 				},
 				{
@@ -994,8 +994,8 @@
 					"to": "egress",
 					"crosses": "The connection crossing: an accepted destination is fetched through the single adapter, and every redirect hop is classified again before it is followed.",
 					"controls": [
-						{ "kind": "code", "ref": "src/http/outbound/client/fetch.ts" },
-						{ "kind": "test", "ref": "src/http/outbound/client/fetch.test.ts" },
+						{ "kind": "code", "ref": "src/http/outbound/fetch.ts" },
+						{ "kind": "test", "ref": "src/http/outbound/fetch.test.ts" },
 						{ "kind": "gate", "ref": "scripts/capture-ssrf-url/adapter-report.mjs" }
 					]
 				}
@@ -1014,7 +1014,7 @@
 							"note": "The classifier refuses private, loopback, link-local and non-HTTP(S) targets before a connection is opened."
 						},
 						{
-							"ref": "src/http/outbound/client/client.test.ts",
+							"ref": "src/http/outbound/client.test.ts",
 							"kind": "test",
 							"state": "implemented",
 							"note": "The policy test walks the refused matrix: scheme, credentials, private ranges and encoded forms."
@@ -1034,13 +1034,13 @@
 					"scenario": "An accepted destination answers with a redirect to an internal address, so the policy is bypassed on the second hop of the same request.",
 					"mitigations": [
 						{
-							"ref": "src/http/outbound/client/fetch.ts",
+							"ref": "src/http/outbound/fetch.ts",
 							"kind": "code",
 							"state": "implemented",
 							"note": "The adapter follows redirects itself with a bounded hop budget and classifies every hop before it is followed."
 						},
 						{
-							"ref": "src/http/outbound/client/fetch.test.ts",
+							"ref": "src/http/outbound/fetch.test.ts",
 							"kind": "test",
 							"state": "implemented",
 							"note": "The adapter test walks the redirect chain, including a hop that points back inside the network and is refused."
@@ -1095,7 +1095,7 @@
 					"label": "external read card",
 					"zone": "trusted",
 					"assets": ["stale-snapshot"],
-					"source": "src/external-api/ExternalReadCard.tsx"
+					"source": "src/external-api/ReadCard.tsx"
 				}
 			],
 			"boundaries": [
@@ -1358,7 +1358,7 @@
 					"id": "artifact-provenance",
 					"classification": "internal",
 					"description": "The attestation manifest linking a built artefact to the inputs that produced it.",
-					"source_of_truth": "quality/tool-artifact-inventory.json"
+					"source_of_truth": "quality/artifact-inventory.json"
 				}
 			],
 			"nodes": [
@@ -1380,7 +1380,7 @@
 					"label": "SBOM and attestation",
 					"zone": "trusted",
 					"assets": ["artifact-provenance"],
-					"source": "quality/tool-artifact-inventory.json"
+					"source": "quality/artifact-inventory.json"
 				}
 			],
 			"boundaries": [

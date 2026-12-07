@@ -6,7 +6,7 @@
  * What this captures
  * ------------------
  * The SHIPPED preview of the tech-interest inventory: the Storybook
- * story `src/personal/tech-interests/TechInterests.stories.tsx`
+ * story `src/personal/tech-interests/Page.stories.tsx`
  * rendering the data the record `docs/influences/tech-interests.md`
  * is proved against. The capture is not a drawing of the record — it
  * is the record's own preview, so a screenshot in a pull request
@@ -87,12 +87,12 @@ import {
 	SUPERSEDED_OBSERVATIONS,
 	TECH_INTEREST_ENTRIES,
 	TECH_INTEREST_SECTIONS,
-} from '../src/personal/tech-interests/TechInterests.preview.ts';
+} from '../../../src/personal/tech-interests/Page.preview.ts';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 
 /** The shipped story module the capture renders. */
-export const STORY_MODULE = 'src/personal/tech-interests/TechInterests.stories.tsx';
+export const STORY_MODULE = 'src/personal/tech-interests/Page.stories.tsx';
 
 /** The shipped story whose `render` output the capture renders. */
 export const STORY_EXPORT = 'Default';

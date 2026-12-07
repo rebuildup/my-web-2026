@@ -71,7 +71,7 @@ import {
 	syntheticSecretFixture,
 } from '../../collect-japanese/text-review.mjs';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 const HTML_REPORT = join(ROOT, '.tmp/japanese-text-review-report.html');
 const WEBP_TARGET = join(ROOT, 'docs/verification/copy/japanese-diff-report.webp');
 const WEBP_WIDTH = 1600;

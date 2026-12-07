@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 /**
- * `scripts/infisical/bootstrap-api.mjs` unit tests.
+ * `infisical-bootstrap-api.mjs` unit tests.
  *
  * The script makes HTTPS calls to Infisical (POST /api/v1/projects +
  * POST /api/v1/projects/{id}/environments) and writes `.infisical.json`.
@@ -30,7 +30,7 @@ import { describe, it } from 'node:test';
  *      2026-09-27.)
  *
  * Helpers are loaded via regex extraction (same pattern as
- * `scripts/bootstrap-home/api-key.test.mjs#loadPureHelpers`) so the tests
+ * `bootstrap-home-api-key.test.mjs#loadPureHelpers`) so the tests
  * pin the script's exported function surface without depending on
  * the side-effectful main() path.
  */
@@ -39,7 +39,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const SCRIPT = resolve(HERE, 'scripts/infisical/bootstrap-api.mjs');
+const SCRIPT = resolve(HERE, './bootstrap-api.mjs');
 const SOURCE = readFileSync(SCRIPT, 'utf8');
 
 function loadPureHelpers() {
@@ -65,7 +65,7 @@ function loadPureHelpers() {
 const VALID_UUID = 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d';
 const VALID_ORG_ID = 'd808df2c-ec67-4046-b733-8c0db0bfa47d';
 
-describe('scripts/infisical/bootstrap-api.mjs', () => {
+describe('infisical-bootstrap-api.mjs', () => {
 	describe('buildInfisicalJsonContent', () => {
 		const { buildInfisicalJsonContent } = loadPureHelpers();
 
@@ -88,7 +88,7 @@ describe('scripts/infisical/bootstrap-api.mjs', () => {
 			assert.equal(out, `${JSON.stringify({ workspaceId: VALID_UUID }, null, 2)}\n`);
 		});
 
-		it('uses 2-space indentation (matches existing scripts/infisical/bootstrap.mjs output)', () => {
+		it('uses 2-space indentation (matches existing infisical-bootstrap.mjs output)', () => {
 			const out = buildInfisicalJsonContent({
 				workspaceId: VALID_UUID,
 				defaultEnvironment: 'prod',
@@ -123,7 +123,7 @@ describe('scripts/infisical/bootstrap-api.mjs', () => {
 			assert.throws(() => validateWorkspaceId('not-a-uuid'), /not UUID v4/);
 		});
 
-		it('rejects UUID v1 (only v4 accepted — matches existing scripts/infisical/bootstrap.mjs contract)', () => {
+		it('rejects UUID v1 (only v4 accepted — matches existing infisical-bootstrap.mjs contract)', () => {
 			const v1 = 'a1b2c3d4-e5f6-1a7b-8c9d-0e1f2a3b4c5d';
 			assert.throws(() => validateWorkspaceId(v1), /not UUID v4/);
 		});

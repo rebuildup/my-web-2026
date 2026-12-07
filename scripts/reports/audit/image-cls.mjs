@@ -73,7 +73,7 @@ import {
 	stripImageReservation,
 } from '../../lib/runtime/image-cls.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 // The Issue names `images-cls-fixture.png`; the artifact is committed as
 // `.webp` instead. A full-page Chromium capture is a photographic-grade
 // screenshot, PNG stores it losslessly at ~360KB, and every regeneration

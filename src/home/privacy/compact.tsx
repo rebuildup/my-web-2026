@@ -39,7 +39,7 @@ import type { BilingualText } from '../../privacy/data-lifecycle.ts';
  * -----------------
  * Same contract as `PrivacyNotice`: the document language is `ja`,
  * so Japanese passages carry no `lang` and every English passage is
- * wrapped in `lang="en"` (`src/i18n/language-of-parts.ts`).
+ * wrapped in `lang="en"` (`src/i18n/locale/parts.ts`).
  */
 export interface PrivacyNoticeCompactProps {
 	readonly statement: BilingualText;

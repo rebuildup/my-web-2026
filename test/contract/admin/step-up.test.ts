@@ -71,7 +71,7 @@ const FIXTURE_PASSWORD = 'fixture-only-not-a-real-credential';
 
 async function ensureSchema(): Promise<void> {
 	// Mirrors `migrations/0008_admin_step_up.sql`. The canonical setup
-	// file (`test/setup/better-auth-schema.ts`) normally applies this
+	// file (`test/setup/betterAuthSchema.ts`) normally applies this
 	// before any suite loads; repeating it with IF NOT EXISTS keeps this
 	// file self-contained the way `src/admin/credentials/load.test.ts` is.
 	for (const stmt of [

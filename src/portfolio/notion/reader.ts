@@ -31,7 +31,7 @@ import { hasPublishedMediaKey, publicProjects } from './publish.ts';
  *
  * Parsing happens once at module load. A snapshot that does not validate
  * becomes `null`, and every consumer treats `null` as "publish nothing
- * from the CMS" — the same fail-closed rule `src/projects/state.ts`
+ * from the CMS" — the same fail-closed rule `src/home/feed/live/state.ts`
  * applies to its own file.
  */
 

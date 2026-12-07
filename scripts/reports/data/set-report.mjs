@@ -37,7 +37,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PUBLIC_MEDIA_PREFIXES, isPublicMediaKey } from '../src/cloudflare/media/visibility.ts';
+import { PUBLIC_MEDIA_PREFIXES, isPublicMediaKey } from '../../../src/cloudflare/media/visibility.ts';
 import {
 	VERDICT,
 	assertNoKeyInText,
@@ -48,7 +48,7 @@ import {
 	undecidableAudit,
 } from '../../lib/runtime/key-set.mjs';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 const FIXTURE_DIR = resolve(ROOT, 'quality', 'fixtures', 'r2-media-key-set');
 const DEFAULT_OUT = resolve(ROOT, '.tmp', 'r2-media-key-set-report.html');
 

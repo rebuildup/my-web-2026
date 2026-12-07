@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /**
- * ADR-0015 §2 Phase 1 — Infisical project / env provisioning.
+ * ADR-0015 §2 Phase 1 — Infisical project / environment provisioning.
  *
  * Creates a fresh `my-web-2026` Infisical project on the configured
  * self-host instance (`INFISICAL_API_URL`, default
  * `https://secrets.rebuildup.dev`), then creates the `dev` and `prod`
- * envs inside it. Writes `.infisical.json` (workspaceId SoT,
- * committed) with `defaultEnv: "dev"`. Idempotent: re-running
+ * environments inside it. Writes `.infisical.json` (workspaceId SoT,
+ * committed) with `defaultEnvironment: "dev"`. Idempotent: re-running
  * with an existing project + envs is a no-op (re-runs surface
- * `already exists` for the project, the two envs, and the
+ * `already exists` for the project, the two environments, and the
  * generated `.infisical.json`).
  *
  * Distinct from `scripts/infisical/bootstrap.mjs`, which is the
@@ -23,15 +23,15 @@
  *     (singular `projectName`, not `{name, slug}`)
  *   - `GET /api/v1/projects?orgId=<orgId>` returns `{projects: [...]}` —
  *     no `slug/<slug>` route, so we filter client-side by `.name`
- *   - `POST /api/v1/projects/<id>/envs` with `{name, slug}`
+ *   - `POST /api/v1/projects/<id>/environments` with `{name, slug}`
  *   - `GET /api/v1/projects/<id>` returns the project WITH embedded
- *     `envs: [{name, slug, id}, ...]`. There is no separate
- *     envs-list endpoint.
+ *     `environments: [{name, slug, id}, ...]`. There is no separate
+ *     environments-list endpoint.
  *
  * Invariants (ADR-0015 §1 + secret-handling):
  *   - argv / log / error message never carries a secret value
  *     (this script never reads or writes a secret — only project /
- *     env metadata, which are non-secret ids).
+ *     environment metadata, which are non-secret identifiers).
  *   - Re-running with an existing workspaceId is a no-op; the
  *     existing `.infisical.json` is left unchanged.
  *   - The existing Infisical project (if any) used for other dotfile
@@ -48,25 +48,25 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = resolve(HERE, '..');
+const REPO_ROOT = resolve(HERE, '../../');
 const TARGET_PATH = resolve(REPO_ROOT, '.infisical.json');
 
 const INFISICAL_API_URL_DEFAULT = 'https://secrets.rebuildup.dev';
 const PROJECT_NAME = 'my-web-2026';
 // Self-host auto-suffixes the slug on collision (e.g. `my-web-2026-59n-b`).
 // We do NOT pin a slug — the canonical project name is the durable
-// id; slug is operator-readable metadata only.
+// identifier; slug is operator-readable metadata only.
 const ENV_SLUGS = ['dev', 'prod'];
 const HTTPS_TIMEOUT_MS = 10_000;
 const HTTPS_MAX_RESPONSE_BYTES = 256 * 1024;
 const ALLOWED_INFISICAL_JSON_KEYS = new Set([
 	'workspaceId',
-	'defaultEnv',
+	'defaultEnvironment',
 	// `infisical init` writes this key unconditionally; accepting it
 	// preserves operator tooling that re-runs `infisical init` between
 	// agent runs. The field is metadata (branch-to-env mapping); it is
 	// not a secret.
-	'gitBranchToEnvMapping',
+	'gitBranchToEnvironmentMapping',
 ]);
 
 function parseArgs(argv) {
@@ -74,11 +74,11 @@ function parseArgs(argv) {
 	// or referencing `INFISICAL_API_URL_DEFAULT`) so this function
 	// stays self-contained for regex-extraction by the test harness
 	// (mirrors the pattern in
-	// `scripts/bootstrap-home/api-key.test.mjs#loadPureHelpers`).
+	// `bootstrap-home-api-key.test.mjs#loadPureHelpers`).
 	const helpText =
-		`Usage: scripts/infisical/bootstrap-api.mjs
+		`Usage: infisical-bootstrap-api.mjs
 
-Infisical project + env provisioning (ADR-0015 §2 Phase 1).
+Infisical project + environment provisioning (ADR-0015 §2 Phase 1).
 
 Reads:
   INFISICAL_TOKEN          Bearer access token (Universal Auth or
@@ -95,8 +95,8 @@ Reads:
 
 Side effects (against the self-host's /api/v1 surface):
   - POST   /api/v1/projects                         (idempotent: 409 → list+filter)
-  - POST   /api/v1/projects/{id}/envs      (idempotent: 409 → GET project)
-  - Writes .infisical.json (workspaceId + defaultEnv='dev')
+  - POST   /api/v1/projects/{id}/environments      (idempotent: 409 → GET project)
+  - Writes .infisical.json (workspaceId + defaultEnvironment='dev')
 
   -h, --help               show this help`;
 	for (const arg of argv) {
@@ -115,7 +115,7 @@ Side effects (against the self-host's /api/v1 surface):
  * diagnostics); only the status code is exposed.
  *
  * Pure DI seam: extracted as a top-level named function so tests can
- * regex-extract and pin its contract (mirrors `scripts/bootstrap-home/api-key.test.mjs#loadPureHelpers`).
+ * regex-extract and pin its contract (mirrors `bootstrap-home-api-key.test.mjs#loadPureHelpers`).
  */
 function httpsRequestJson(method, urlString, { token, body } = {}) {
 	const url = new URL(urlString);
@@ -257,21 +257,21 @@ async function ensureProject({ apiUrl, token, organizationId, preferredWorkspace
 }
 
 /**
- * Idempotently find-or-create an env slug inside a project.
+ * Idempotently find-or-create an environment slug inside a project.
  *
  * Strategy: ALWAYS look the slug up in the project's embedded
- * `envs[]` (returned by `GET /api/v1/projects/{id}`) before
+ * `environments[]` (returned by `GET /api/v1/projects/{id}`) before
  * attempting a POST. The self-host's env-create endpoint returns
- * HTTP 400 ("Env with slug already exists") on collision
+ * HTTP 400 ("Environment with slug already exists") on collision
  * rather than 409 — so we cannot rely on a 409 catch to fall back to
  * the lookup. Listing first is also a cheaper path on the common
  * re-run case.
  *
  * Self-host API:
- *   - GET    /api/v1/projects/{id}   → `{project: {..., envs: [{slug, id, ...}]}}`
- *   - POST   /api/v1/projects/{id}/envs  body={name, slug}
- *              200 with `{env: {id, slug, ...}}`
- *              400 "Env with slug already exists" on collision
+ *   - GET    /api/v1/projects/{id}   → `{project: {..., environments: [{slug, id, ...}]}}`
+ *   - POST   /api/v1/projects/{id}/environments  body={name, slug}
+ *              200 with `{environment: {id, slug, ...}}`
+ *              400 "Environment with slug already exists" on collision
  */
 async function ensureEnv({ apiUrl, token, projectId, slug }) {
 	const base = apiUrl.replace(/\/+$/, '');
@@ -281,10 +281,10 @@ async function ensureEnv({ apiUrl, token, projectId, slug }) {
 		token,
 	});
 	const project = projectResponse?.project ?? projectResponse;
-	const envs = Array.isArray(project?.envs)
-		? project.envs
-		: Array.isArray(projectResponse?.envs)
-			? projectResponse.envs
+	const envs = Array.isArray(project?.environments)
+		? project.environments
+		: Array.isArray(projectResponse?.environments)
+			? projectResponse.environments
 			: [];
 	const found = envs.find((e) => e?.slug === slug);
 	if (found?.id) {
@@ -295,28 +295,28 @@ async function ensureEnv({ apiUrl, token, projectId, slug }) {
 	try {
 		const response = await httpsRequestJson(
 			'POST',
-			`${base}/api/v1/projects/${projectId}/envs`,
+			`${base}/api/v1/projects/${projectId}/environments`,
 			{
 				token,
 				body: { name: slug, slug },
 			},
 		);
-		const createdEnv = response?.env ?? response;
+		const createdEnv = response?.environment ?? response;
 		if (!createdEnv?.id) {
-			throw new Error('Infisical create env response missing env.id');
+			throw new Error('Infisical create env response missing environment.id');
 		}
 		return { id: createdEnv.id, slug, created: true };
 	} catch (error) {
 		// Race-condition safety: another process may have just created
 		// the env between our GET and POST. The self-host returns 400
-		// ("Env with slug already exists") rather than 409.
+		// ("Environment with slug already exists") rather than 409.
 		if (error.message.includes('already exists')) {
 			// Re-read the project and pick up the new env id.
 			const projectAfter = await httpsRequestJson('GET', `${base}/api/v1/projects/${projectId}`, {
 				token,
 			});
 			const projectAfterEnv =
-				projectAfter?.project?.envs ?? projectAfter?.envs ?? [];
+				projectAfter?.project?.environments ?? projectAfter?.environments ?? [];
 			const e = projectAfterEnv.find((x) => x?.slug === slug);
 			if (!e?.id) {
 				throw new Error(
@@ -334,10 +334,10 @@ async function ensureEnv({ apiUrl, token, projectId, slug }) {
  * Exported (top-level function) so tests can regex-extract and pin the
  * output shape.
  */
-function buildInfisicalJsonContent({ workspaceId, defaultEnv }) {
+function buildInfisicalJsonContent({ workspaceId, defaultEnvironment: defaultEnv }) {
 	const out = { workspaceId };
 	if (defaultEnv !== null) {
-		out.defaultEnv = defaultEnv;
+		out.defaultEnvironment = defaultEnv;
 	}
 	return `${JSON.stringify(out, null, 2)}\n`;
 }
@@ -345,7 +345,7 @@ function buildInfisicalJsonContent({ workspaceId, defaultEnv }) {
 function validateWorkspaceId(value) {
 	// Inline the UUID v4 regex so the function is self-contained for
 	// regex-extraction by the test harness (mirrors the pattern in
-	// `scripts/bootstrap-home/api-key.test.mjs#loadPureHelpers`).
+	// `bootstrap-home-api-key.test.mjs#loadPureHelpers`).
 	const uuidV4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 	if (typeof value !== 'string' || !uuidV4.test(value)) {
 		throw new Error(`workspaceId from Infisical API is not UUID v4: ${JSON.stringify(value)}`);
@@ -404,8 +404,8 @@ function readExistingInfisicalJson() {
 	}
 	return {
 		workspaceId: typeof parsed.workspaceId === 'string' ? parsed.workspaceId : null,
-		defaultEnv:
-			typeof parsed.defaultEnv === 'string' ? parsed.defaultEnv : null,
+		defaultEnvironment:
+			typeof parsed.defaultEnvironment === 'string' ? parsed.defaultEnvironment : null,
 	};
 }
 
@@ -469,13 +469,13 @@ async function main() {
 	}
 
 	const defaultEnv =
-		existing?.defaultEnv && existing.defaultEnv.length > 0
-			? existing.defaultEnv
+		existing?.defaultEnvironment && existing.defaultEnvironment.length > 0
+			? existing.defaultEnvironment
 			: (envResults.find((e) => e.slug === 'dev')?.slug ?? 'dev');
 
-	const content = buildInfisicalJsonContent({ workspaceId, defaultEnv });
+	const content = buildInfisicalJsonContent({ workspaceId, defaultEnvironment: defaultEnv });
 	const isUnchanged =
-		existing?.workspaceId === workspaceId && existing?.defaultEnv === defaultEnv;
+		existing?.workspaceId === workspaceId && existing?.defaultEnvironment === defaultEnv;
 	if (!isUnchanged) {
 		writeFileSync(TARGET_PATH, content);
 	}
@@ -484,7 +484,7 @@ async function main() {
 			? `.infisical.json unchanged (workspaceId already ${workspaceId}).`
 			: `.infisical.json written: workspaceId=${workspaceId}`,
 	);
-	console.log(`  defaultEnv=${defaultEnv}`);
+	console.log(`  defaultEnvironment=${defaultEnv}`);
 	console.log(`  path=${TARGET_PATH}`);
 }
 

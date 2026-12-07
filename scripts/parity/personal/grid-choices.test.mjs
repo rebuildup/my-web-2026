@@ -4,7 +4,7 @@
  * check-typography-grid-choices-preview-parity — the Issue #527 parity
  * gate between `docs/influences/typography-grid-swiss-design.md` (the
  * record) and
- * `src/personal/typography-grid-swiss/TypographyGridChoices.preview.ts`
+ * `src/personal/typography-grid-swiss/Choices.preview.ts`
  * (the preview's copy of it).
  *
  * Why this gate exists
@@ -64,22 +64,22 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { CAPABILITIES } from '../src/home/capabilities/registry.ts';
-import { SYSTEM_SERVICES } from '../src/home/status/services.ts';
+import { CAPABILITIES } from '../../../src/home/capabilities/registry.ts';
+import { SYSTEM_SERVICES } from '../../../src/home/status/services.ts';
 import {
 	COMPARISON_PARAGRAPH,
 	COMPARISON_SCREEN,
 	STATUS_ROWS,
 	TYPOGRAPHY_GRID_CHOICES,
-} from '../src/personal/typography-grid-swiss/TypographyGridChoices.preview.ts';
+} from '../../../src/personal/typography-grid-swiss/Choices.preview.ts';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 
 /** The record (the canonical text). */
 const RECORD_PATH = 'docs/influences/typography-grid-swiss-design.md';
 
 /** The preview's copy of the record. */
-const PREVIEW_PATH = 'src/personal/typography-grid-swiss/TypographyGridChoices.preview.ts';
+const PREVIEW_PATH = 'src/personal/typography-grid-swiss/Choices.preview.ts';
 
 /**
  * Parse the record into sections, blocks and list items.

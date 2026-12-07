@@ -67,7 +67,7 @@ import { chromium } from '@playwright/test';
 import sharp from 'sharp';
 import { applyMigrations, executeBatch, runStatement } from '../d1/driver.mjs';
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 /** Fixed clock, shared with `test/fixtures/large-portfolio-fixture.ts`. */
 export const FIXTURE_EPOCH_MS = 1_700_000_000_000;

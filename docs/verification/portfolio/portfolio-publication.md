@@ -5,7 +5,7 @@
 > **本番への適用は 2026-11-05 に別途実施された。** 適用後の実測は
 > [`production-publication-2026-11-05.md`](production-publication-2026-11-05.md)
 > にある（本書は local 検証の記録であり、本番適用の記録ではない）。
-> 決定の根拠: [`docs/domain/portfolio/decisions.md`](../../domain/portfolio-migration-decisions.md)
+> 決定の根拠: [`docs/domain/portfolio/decisions.md`](../../domain/portfolio/decisions.md)
 > 本番手順: [`docs/runbook/portfolio-publication.md`](../../runbook/portfolio-publication.md)
 > 検証画像: `portfolio-publication-811.webp`（詳細ページ）/
 > `portfolio-publication-list-811.webp`（一覧）
@@ -198,6 +198,6 @@ pnpm run build && node scripts/sync-cf/build-output.mjs && vite preview
 
 ## 9. 関連
 
-- [`docs/domain/portfolio/decisions.md`](../../domain/portfolio-migration-decisions.md)
+- [`docs/domain/portfolio/decisions.md`](../../domain/portfolio/decisions.md)
 - [`docs/runbook/portfolio-publication.md`](../../runbook/portfolio-publication.md)
-- [ADR-0019](../../docs/adr/ADR-0019-publication-authority-and-unreviewed-assets.md)
+- [ADR-0019](../../adr/ADR-0019-publication-authority-and-unreviewed-assets.md)

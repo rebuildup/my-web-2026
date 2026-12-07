@@ -64,7 +64,7 @@ machine.
 ## Where the mode is visible
 
 1. **On the page** — the home page renders an indicator above the
-   fold (`src/home/data-source-badge.tsx`) naming the source and the
+   fold (`src/home/dataSourceBadge.tsx`) naming the source and the
    write policy. It renders only outside the deployed production
    Worker, so the shipped page carries no development text.
 2. **In the console** — `pnpm dev:production-data` prints one line at
@@ -113,7 +113,7 @@ binding target and the write policy cannot drift apart.
 
 ## Verification artefacts
 
-- [`docs/verification/development/README.md`](../verification/development/README.md)
+- [`docs/verification/development/README.md`](../../verification/development/README.md)
   — what the two screenshots show and how they were captured.
 - `test/contract/platform/data-source.test.ts` — the refusal, the reads
   that keep working, the admin guard, and the agreement between the

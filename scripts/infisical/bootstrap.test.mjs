@@ -29,7 +29,7 @@ import { describe, it } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const SCRIPT = resolve(HERE, 'scripts/infisical/bootstrap.mjs');
+const SCRIPT = resolve(HERE, './bootstrap.mjs');
 
 /**
  * Run the script in an isolated `<repo>/scripts/...` layout and
@@ -40,7 +40,8 @@ function runScriptAndGetRepo(args) {
 	const repo = mkdtempSync(join(tmpdir(), 'infisical-bootstrap-run-'));
 	const scriptsDir = join(repo, 'scripts');
 	mkdirSync(scriptsDir, { recursive: true });
-	const scriptCopy = join(scriptsDir, 'scripts/infisical/bootstrap.mjs');
+	mkdirSync(join(scriptsDir, 'infisical'), { recursive: true });
+	const scriptCopy = join(scriptsDir, 'infisical/bootstrap.mjs');
 	writeFileSync(scriptCopy, readFileSync(SCRIPT, 'utf8'));
 	let exitCode = 0;
 	try {
@@ -66,7 +67,8 @@ function runInIsolatedRepo(args, { existingContent = null } = {}) {
 	const repo = mkdtempSync(join(tmpdir(), 'infisical-bootstrap-test-'));
 	const scriptsDir = join(repo, 'scripts');
 	mkdirSync(scriptsDir, { recursive: true });
-	const scriptCopy = join(scriptsDir, 'scripts/infisical/bootstrap.mjs');
+	mkdirSync(join(scriptsDir, 'infisical'), { recursive: true });
+	const scriptCopy = join(scriptsDir, 'infisical/bootstrap.mjs');
 	const scriptSource = readFileSync(SCRIPT, 'utf8');
 	writeFileSync(scriptCopy, scriptSource);
 
@@ -92,31 +94,6 @@ function runInIsolatedRepo(args, { existingContent = null } = {}) {
 		rmSync(repo, { recursive: true, force: true });
 	}
 	return { stdout, stderr, exitCode };
-}
-
-function _runInIsolatedRepoWithFile(args, { existingContent = null } = {}) {
-	// Variant of runInIsolatedRepo that returns the tempdir path so
-	// assertions can read the generated .infisical.json directly.
-	const repo = mkdtempSync(join(tmpdir(), 'infisical-bootstrap-test-'));
-	const scriptsDir = join(repo, 'scripts');
-	mkdirSync(scriptsDir, { recursive: true });
-	const scriptCopy = join(scriptsDir, 'scripts/infisical/bootstrap.mjs');
-	writeFileSync(scriptCopy, readFileSync(SCRIPT, 'utf8'));
-	if (existingContent !== null) {
-		writeFileSync(join(repo, '.infisical.json'), existingContent);
-	}
-	try {
-		execFileSync(process.execPath, [scriptCopy, ...args], {
-			cwd: repo,
-			stdio: 'pipe',
-		});
-	} finally {
-		rmSync(repo, { recursive: true, force: true });
-	}
-}
-
-function _readInfisicalJson(repo) {
-	return JSON.parse(readFileSync(join(repo, '.infisical.json'), 'utf8'));
 }
 
 const VALID_UUID = 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d';
@@ -169,19 +146,20 @@ describe('scripts/infisical/bootstrap.mjs', () => {
 			const repo = mkdtempSync(join(tmpdir(), 'infisical-bootstrap-idem-'));
 			const scriptsDir = join(repo, 'scripts');
 			mkdirSync(scriptsDir, { recursive: true });
-			writeFileSync(join(scriptsDir, 'scripts/infisical/bootstrap.mjs'), readFileSync(SCRIPT, 'utf8'));
+	mkdirSync(join(scriptsDir, 'infisical'), { recursive: true });
+			writeFileSync(join(scriptsDir, 'infisical/bootstrap.mjs'), readFileSync(SCRIPT, 'utf8'));
 			try {
 				// First run
 				execFileSync(
 					process.execPath,
-					[join(scriptsDir, 'scripts/infisical/bootstrap.mjs'), `--workspace-id=${VALID_UUID}`],
+					[join(scriptsDir, 'infisical/bootstrap.mjs'), `--workspace-id=${VALID_UUID}`],
 					{ cwd: repo, stdio: 'pipe' },
 				);
 				const first = readFileSync(join(repo, '.infisical.json'), 'utf8');
 				// Second run
 				execFileSync(
 					process.execPath,
-					[join(scriptsDir, 'scripts/infisical/bootstrap.mjs'), `--workspace-id=${VALID_UUID}`],
+					[join(scriptsDir, 'infisical/bootstrap.mjs'), `--workspace-id=${VALID_UUID}`],
 					{ cwd: repo, stdio: 'pipe' },
 				);
 				const second = readFileSync(join(repo, '.infisical.json'), 'utf8');
@@ -195,7 +173,8 @@ describe('scripts/infisical/bootstrap.mjs', () => {
 			const repo = mkdtempSync(join(tmpdir(), 'infisical-bootstrap-preserve-'));
 			const scriptsDir = join(repo, 'scripts');
 			mkdirSync(scriptsDir, { recursive: true });
-			writeFileSync(join(scriptsDir, 'scripts/infisical/bootstrap.mjs'), readFileSync(SCRIPT, 'utf8'));
+	mkdirSync(join(scriptsDir, 'infisical'), { recursive: true });
+			writeFileSync(join(scriptsDir, 'infisical/bootstrap.mjs'), readFileSync(SCRIPT, 'utf8'));
 			try {
 				writeFileSync(
 					join(repo, '.infisical.json'),
@@ -206,7 +185,7 @@ describe('scripts/infisical/bootstrap.mjs', () => {
 				);
 				execFileSync(
 					process.execPath,
-					[join(scriptsDir, 'scripts/infisical/bootstrap.mjs'), `--workspace-id=${VALID_UUID}`],
+					[join(scriptsDir, 'infisical/bootstrap.mjs'), `--workspace-id=${VALID_UUID}`],
 					{ cwd: repo, stdio: 'pipe' },
 				);
 				const written = JSON.parse(readFileSync(join(repo, '.infisical.json'), 'utf8'));
@@ -233,7 +212,8 @@ describe('scripts/infisical/bootstrap.mjs', () => {
 			const repo = mkdtempSync(join(tmpdir(), 'infisical-bootstrap-force-'));
 			const scriptsDir = join(repo, 'scripts');
 			mkdirSync(scriptsDir, { recursive: true });
-			writeFileSync(join(scriptsDir, 'scripts/infisical/bootstrap.mjs'), readFileSync(SCRIPT, 'utf8'));
+	mkdirSync(join(scriptsDir, 'infisical'), { recursive: true });
+			writeFileSync(join(scriptsDir, 'infisical/bootstrap.mjs'), readFileSync(SCRIPT, 'utf8'));
 			try {
 				writeFileSync(
 					join(repo, '.infisical.json'),
@@ -244,7 +224,7 @@ describe('scripts/infisical/bootstrap.mjs', () => {
 				);
 				execFileSync(
 					process.execPath,
-					[join(scriptsDir, 'scripts/infisical/bootstrap.mjs'), `--workspace-id=${VALID_UUID}`, '--force'],
+					[join(scriptsDir, 'infisical/bootstrap.mjs'), `--workspace-id=${VALID_UUID}`, '--force'],
 					{ cwd: repo, stdio: 'pipe' },
 				);
 				const written = JSON.parse(readFileSync(join(repo, '.infisical.json'), 'utf8'));

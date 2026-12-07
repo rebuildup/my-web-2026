@@ -136,10 +136,12 @@ describe('AC5 — two-client minimal usage example', () => {
 	it('client A registers everything; client B reads, filters, updates, deletes', async () => {
 		// A: project → goal → design + implementation sessions → sent
 		// prompt → agent → runtime → order ops.
-		const project = await create('projects', { name: 'acme', status: 'active' });
+		const project = await create('projects', { name: 'acme', repositories: [], status: 'active' });
 		const goal = await create('goals', {
 			project_id: project.id,
 			title: 'ship it',
+			refs: [],
+			blockers: [],
 			status: 'active',
 		});
 		const design = await create('sessions', {
@@ -171,24 +173,26 @@ describe('AC5 — two-client minimal usage example', () => {
 			client: 'devin',
 			provider: 'cognition',
 			model: 'swe',
+			capabilities: [],
 			availability: 'available',
 		});
 		const runtime = await create('runtimes', {
 			name: 'local-mbp',
 			kind: 'local',
+			capabilities: [],
 			availability: 'available',
 		});
 
 		// A's creates atomically maintained every related order
 		// collection (AC2: 作成による所属変更).
 		const projectsOrder = await json(await api('/orders/projects'));
-		expect((projectsOrder.items as { id: string }[]).map((i) => i.id)).toEqual([project.id]);
+		expect(projectsOrder.items).toEqual([project.id]);
 		const scopedGoals = await json(
 			await api(`/orders/${encodeURIComponent(`projects:${project.id}:goals`)}`),
 		);
-		expect((scopedGoals.items as { id: string }[]).map((i) => i.id)).toEqual([goal.id]);
+		expect(scopedGoals.items).toEqual([goal.id]);
 		const agentsOrder = await json(await api('/orders/agents'));
-		expect((agentsOrder.items as { id: string }[]).map((i) => i.id)).toEqual([agent.id]);
+		expect(agentsOrder.items).toEqual([agent.id]);
 
 		// B reads every kind back — values match what A wrote.
 		for (const [kind, id] of [
@@ -216,7 +220,7 @@ describe('AC5 — two-client minimal usage example', () => {
 		);
 		expect((sessFilter.items as { id: string }[]).map((i) => i.id)).toEqual([impl.id]);
 		const sessGoal = await json(await api(`/sessions?goal_id=${goal.id}`, { ip: CLIENT_B_IP }));
-		expect((sessGoal.items as { id: string }[]).length).toBe(2);
+		expect((sessGoal.items as unknown[]).length).toBe(2);
 		const promptFilter = await json(
 			await api(`/prompts?session_id=${impl.id}&status=sent`, { ip: CLIENT_B_IP }),
 		);
@@ -253,24 +257,26 @@ describe('AC2 — remaining order semantics', () => {
 			client: 'c1',
 			provider: 'p',
 			model: 'm',
+			capabilities: [],
 			availability: 'available',
 		});
 		const a2 = await create('agents', {
 			client: 'c2',
 			provider: 'p',
 			model: 'm',
+			capabilities: [],
 			availability: 'available',
 		});
 		const a3 = await create('agents', {
 			client: 'c3',
 			provider: 'p',
 			model: 'm',
+			capabilities: [],
 			availability: 'available',
 		});
 		const [a, b, c] = [a1.id, a2.id, a3.id] as string[];
 
-		const order = async () =>
-			((await json(await api('/orders/agents'))).items as { id: string }[]).map((i) => i.id);
+		const order = async () => (await json(await api('/orders/agents'))).items as string[];
 		const rev = async () => (await json(await api('/orders/agents'))).revision as number;
 		expect(await order()).toEqual([a, b, c]);
 
@@ -280,27 +286,29 @@ describe('AC2 — remaining order semantics', () => {
 			body: { op: 'move', id: b, position: 'first', revision: await rev(), updated_by: 't' },
 		});
 		expect(r.status).toBe(200);
-		expect(((await json(r)).items as { id: string }[]).map((i) => i.id)).toEqual([b, a, c]);
+		expect((await json(r)).items).toEqual([b, a, c]);
 
 		// move C after B → [B,C,A]
 		r = await api('/orders/agents', {
 			method: 'PATCH',
 			body: { op: 'move', id: c, after: b, revision: await rev(), updated_by: 't' },
 		});
-		expect(((await json(r)).items as { id: string }[]).map((i) => i.id)).toEqual([b, c, a]);
+		expect((await json(r)).items).toEqual([b, c, a]);
 
 		// move A to last → [B,C,A] already last; use a real move: A before B.
 		r = await api('/orders/agents', {
 			method: 'PATCH',
 			body: { op: 'move', id: a, before: b, revision: await rev(), updated_by: 't' },
 		});
-		expect(((await json(r)).items as { id: string }[]).map((i) => i.id)).toEqual([a, b, c]);
+		expect((await json(r)).items).toEqual([a, b, c]);
 
 		// Deleting a member removes it from every order collection.
-		const project = await create('projects', { name: 'p', status: 'active' });
+		const project = await create('projects', { name: 'p', repositories: [], status: 'active' });
 		const goal = await create('goals', {
 			project_id: project.id,
 			title: 'g',
+			refs: [],
+			blockers: [],
 			status: 'planned',
 		});
 		const ins = await api(`/orders/${encodeURIComponent(`goals:${goal.id}:agents`)}`, {
@@ -366,7 +374,7 @@ VALUES ('runtimes', ?, '{"name":"filler"}', 1, '2026-01-01T00:00:00.000Z', '2026
 
 		const res = await api('/projects', {
 			method: 'POST',
-			body: { name: 'overflow', status: 'active', updated_by: 't' },
+			body: { name: 'overflow', repositories: [], status: 'active', updated_by: 't' },
 		});
 		expect(res.status).toBe(503);
 		expect((await json(res)).error).toBe('storage_limit_reached');
@@ -386,6 +394,7 @@ VALUES ('runtimes', ?, '{"name":"filler"}', 1, '2026-01-01T00:00:00.000Z', '2026
 				body: {
 					name: `rt-${i}`,
 					kind: 'local',
+					capabilities: [],
 					availability: 'available',
 					updated_by: 't',
 				},
@@ -410,7 +419,7 @@ VALUES ('runtimes', ?, '{"name":"filler"}', 1, '2026-01-01T00:00:00.000Z', '2026
 		const secret = 'sk-abcdefghijklmnopqrst'; // matches sk-…{20,}
 		const res = await api('/projects', {
 			method: 'POST',
-			body: { name: `leak ${secret}`, status: 'active', updated_by: 't' },
+			body: { name: `leak ${secret}`, repositories: [], status: 'active', updated_by: 't' },
 		});
 		expect(res.status).toBe(422);
 		const text = await res.text();
@@ -423,7 +432,7 @@ VALUES ('runtimes', ?, '{"name":"filler"}', 1, '2026-01-01T00:00:00.000Z', '2026
 		const marker = 'UNIQUE-MARKER-7f3a9c';
 		const res = await api('/projects', {
 			method: 'POST',
-			body: { name: 'ok', status: marker, updated_by: 't' },
+			body: { name: 'ok', repositories: [], status: marker, updated_by: 't' },
 		});
 		expect(res.status).toBe(422);
 		expect(await res.text()).not.toContain(marker);
@@ -433,7 +442,7 @@ VALUES ('runtimes', ?, '{"name":"filler"}', 1, '2026-01-01T00:00:00.000Z', '2026
 		const secretKey = 'sk-abcdefghijklmnopqrst';
 		const keyed = await api('/projects', {
 			method: 'POST',
-			body: { name: 'ok', status: 'active', updated_by: 't', [secretKey]: 1 },
+			body: { name: 'ok', repositories: [], status: 'active', updated_by: 't', [secretKey]: 1 },
 		});
 		expect(keyed.status).toBe(422);
 		expect(await keyed.text()).not.toContain(secretKey);

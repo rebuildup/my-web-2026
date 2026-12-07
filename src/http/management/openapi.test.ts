@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { RESOURCE_INPUT_SPEC, RESOURCE_KINDS } from './contract';
 import { OPENAPI_DOC } from './openapi';
 import { managementRouter } from './router';
+import { IMMUTABLE_PATCH_FIELDS, RESOURCE_FIELD_KEYS } from './validate';
 
 /**
  * OpenAPI ↔ router consistency (Issue #1462 AC5).
@@ -50,5 +52,91 @@ describe('management OpenAPI consistency', () => {
 	it('keeps the document self-describing at its own endpoint', () => {
 		expect(routerOps()).toContain('GET /openapi.json');
 		expect(docOps()).toContain('GET /openapi.json');
+	});
+});
+
+/* ------------------------------------------------------------------ */
+/* schema parity (review finding 4)                                    */
+/* ------------------------------------------------------------------ */
+
+type DocNode = Record<string, unknown> & {
+	required?: string[];
+	properties?: Record<string, DocNode>;
+};
+
+function paths(): Record<string, Record<string, DocNode>> {
+	return OPENAPI_DOC.paths as unknown as Record<string, Record<string, DocNode>>;
+}
+
+function postBodySchema(kind: string): DocNode {
+	return (
+		(paths()[`/${kind}`]?.post?.requestBody as DocNode)?.content as Record<
+			string,
+			{ schema: DocNode }
+		>
+	)?.['application/json'].schema;
+}
+
+function patchBodySchema(kind: string): DocNode {
+	return (
+		(paths()[`/${kind}/{id}`]?.patch?.requestBody as DocNode)?.content as Record<
+			string,
+			{ schema: DocNode }
+		>
+	)?.['application/json'].schema;
+}
+
+const SERVER_METADATA = ['id', 'revision', 'created_at', 'updated_at'];
+
+describe('OpenAPI schema parity with the validator contract', () => {
+	it('POST schemas require exactly the spec fields + updated_by', () => {
+		for (const kind of RESOURCE_KINDS) {
+			const schema = postBodySchema(kind);
+			expect([...(schema.required ?? [])].sort(), kind).toEqual(
+				[...RESOURCE_INPUT_SPEC[kind].required, 'updated_by'].sort(),
+			);
+			// The accepted key set is the validator's field list plus
+			// updated_by — no more, no less.
+			expect(Object.keys(schema.properties ?? {}).sort(), kind).toEqual(
+				[...RESOURCE_FIELD_KEYS[kind], 'updated_by'].sort(),
+			);
+			// Server metadata is never an input property.
+			for (const key of SERVER_METADATA) {
+				expect(schema.properties, `${kind}.${key}`).not.toHaveProperty(key);
+			}
+		}
+	});
+
+	it('PATCH schemas exclude immutable fields and require revision + updated_by', () => {
+		for (const kind of RESOURCE_KINDS) {
+			const schema = patchBodySchema(kind);
+			expect([...(schema.required ?? [])].sort(), kind).toEqual(['revision', 'updated_by'].sort());
+			const immutable = new Set(IMMUTABLE_PATCH_FIELDS[kind] ?? []);
+			for (const key of immutable) {
+				expect(schema.properties, `${kind}.${key}`).not.toHaveProperty(key);
+			}
+		}
+	});
+
+	it('order items are UUID arrays, never embedded records', () => {
+		const components = OPENAPI_DOC.components.schemas as unknown as Record<string, DocNode>;
+		for (const [name, schema] of Object.entries(components)) {
+			const items = (schema.properties?.items ?? {}) as DocNode;
+			if (name === 'Order') {
+				expect((items.items as DocNode).format).toBe('uuid');
+			} else {
+				// Record schemas must not carry an `items` order field.
+				expect(schema.properties).not.toHaveProperty('items');
+			}
+		}
+	});
+
+	it('documents Retry-After on 429 and method_not_allowed on writes', () => {
+		const list = paths()['/projects']?.get;
+		const responses = list?.responses as Record<string, DocNode>;
+		const headers = (responses['429']?.headers ?? {}) as Record<string, DocNode>;
+		expect(headers).toHaveProperty('Retry-After');
+		expect(headers).toHaveProperty('Cache-Control');
+		expect((responses['405'] as DocNode | undefined)?.description).toContain('method_not_allowed');
 	});
 });

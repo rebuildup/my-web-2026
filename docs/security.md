@@ -370,6 +370,27 @@ the client mapping, the drift guard between the retry window and
 `RATE_LIMITS`, and what the local workerd suite does *not* prove —
 lives in [`security/write-rate-limit.md`](security/write-rate-limit.md).
 
+## Management data-store rate limit (Issue #1462)
+
+`/api/v1/management` uses three dedicated bindings —
+`RATE_LIMIT_MANAGEMENT_READ` (120/min), `_WRITE` (30/min), and
+`_SNAPSHOT` (6/min, also counted against the read bucket) — keyed on
+`CF-Connecting-IP` per `docs/domain/management.md` §6. `X-Forwarded-For`
+is never consulted: in production the edge sets `CF-Connecting-IP` and
+overwrites client-supplied values, so the header is trustworthy *only at
+the edge*. Requests without it share one `unknown` bucket — fail closed,
+never fail open per-header. A limiter error answers `503
+{ error: 'temporarily_unavailable' }` rather than admitting the request.
+
+The local proof boundary matters: `src/http/management/rate-limit.test.ts`
+runs against stub limiter bindings and proves the middleware's key
+choice, bucket separation, 429/`Retry-After`, and fail-closed 503;
+`test/integration/management*.test.ts` proves the real workerd bindings
+enforce the budgets end-to-end. Neither can prove the *edge* property
+that `CF-Connecting-IP` cannot be spoofed by a client — that is a
+Cloudflare platform guarantee, verified post-deploy, not by the local
+suite.
+
 ## Request anomaly monitor (Issue #481)
 
 Two request surfaces are watched for **rates**, not for callers:
@@ -865,10 +886,8 @@ user input. The current entries live in `src/portfolio/load.ts`,
 | `src/cloudflare/d1-backup.ts` | `placeholders` | one `?` per exported column; every row value is bound with `.bind(...)` (Issue #461) |
 | `src/http/management/store.ts` | `RECORD_COLS` | fixed column-name list for `management_records`; compile-time literal, every compared value bound (Issue #1462) |
 | `src/http/management/store.ts` | `ORDER_COLS` | fixed column-name list for `management_orders`; same contract (Issue #1462) |
-| `src/http/management/store.ts` | `placeholders` | one `?` per batched-read id; every id bound with `.bind(kind, ...ids)` (Issue #1462) |
 | `src/http/management/store.ts` | `conds.join(' AND ')` | join of fixed condition fragments from a closed set in `listStoredRecords`; values pushed to `params` and bound (Issue #1462) |
 | `src/http/management/store.ts` | `where` | empty string or `WHERE ` + the same fixed-fragment join in `listStoredOrders` (Issue #1462) |
-| `src/http/management/router.ts` | `removed.map(() => '?').join(',')` | one `?` per removed goal id; every id bound with `.bind(id, ...removed)` (Issue #1462) |
 
 They are **live** only because those files pass their statements to
 `prepare()` inline. Write the statement inline; a `const sql = …` in
@@ -887,7 +906,7 @@ combination of that reading and review:
 | `src/http/reactions/reactions.ts` (`REACTION_INSERT_SQL`, `REACTION_LOOKUP_SQL`) | module-level string constant | runtime suite (`PUT` / `DELETE` / `GET /api/v1/reactions`) |
 | `src/portfolio/load.ts` (`prevSql`, `nextSql` in `loadPortfolioAdjacent`) | local string constant | runtime suite (portfolio slug read) |
 | `src/reactions/emoji-catalog.ts` (`loadCatalog`) | `cond ? 'literal A' : 'literal B'` | `src/reactions/emoji-catalog.test.ts` (home widget read; no user input reaches either branch) |
-| `src/http/management/store.ts` (`Cond.sql` fragments via `buildGuard`, `referenceConds`, `sessionGoalRemovalCond`, `quotaConds`) | fixed SQL literals joined with ` AND `, values bound through `.bind(...)` | management contract suite (`test/integration/management*.test.ts`) exercises every fragment through real D1; fragments are literals or `?`-chains in the same file |
+| `src/http/management/store.ts` (`Cond.sql` fragments via `buildGuard`, `referenceConds`, `noCycleCond`, `orderRevisionsCond`, `sessionGoalRemovalCond`, `quotaConds`) | fixed SQL literals joined with ` AND `, values bound through `.bind(...)`; `noCycleCond` interpolates only `linkField`, a closed union of two column names (`parent_session_id`, `supersedes`) — never a value | management contract suite (`test/integration/management*.test.ts`) exercises every fragment through real D1; fragments are literals or `?`-chains in the same file |
 
 Two further limits are deliberate and documented in the gate's own
 docstring: string concatenation inside a call argument

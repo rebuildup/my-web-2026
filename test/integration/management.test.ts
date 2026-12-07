@@ -100,7 +100,7 @@ async function json(res: Response): Promise<Record<string, unknown>> {
 async function createProject(name = 'proj'): Promise<Record<string, unknown>> {
 	const res = await api('/projects', {
 		method: 'POST',
-		body: { name, status: 'active', updated_by: 'test-client' },
+		body: { name, repositories: [], status: 'active', updated_by: 'test-client' },
 	});
 	expect(res.status).toBe(201);
 	return json(res);
@@ -113,6 +113,7 @@ async function createAgent(name: string): Promise<Record<string, unknown>> {
 			client: name,
 			provider: 'p',
 			model: 'm',
+			capabilities: [],
 			availability: 'available',
 			updated_by: 'test-client',
 		},
@@ -237,7 +238,7 @@ describe('AC2 — ordering semantics', () => {
 		const orderRes = await api('/orders/agents');
 		expect(orderRes.status).toBe(200);
 		const order = await json(orderRes);
-		expect((order.items as { id: string }[]).map((i) => i.id)).toEqual([a, b, c, d]);
+		expect(order.items).toEqual([a, b, c, d]);
 		const rev = order.revision as number;
 
 		// move C before A → [C,A,B,D]
@@ -247,7 +248,7 @@ describe('AC2 — ordering semantics', () => {
 		});
 		expect(move.status).toBe(200);
 		const moved = await json(move);
-		expect((moved.items as { id: string }[]).map((i) => i.id)).toEqual([c, a, b, d]);
+		expect(moved.items).toEqual([c, a, b, d]);
 		// Record metadata untouched by order ops (spec §4).
 		const agentA = await json(await api(`/agents/${a}`));
 		expect(agentA.revision).toBe(1);
@@ -265,14 +266,21 @@ describe('AC2 — ordering semantics', () => {
 			body: { op: 'swap', ids: [a, c], revision: (await json(put)).revision, updated_by: 't' },
 		});
 		expect(swap.status).toBe(200);
-		expect(((await json(swap)).items as { id: string }[]).map((i) => i.id)).toEqual([c, b, a, d]);
+		expect((await json(swap)).items).toEqual([c, b, a, d]);
 	});
 
 	it('subset collection insert/remove works; full-collection insert is rejected', async () => {
 		const project = await createProject('p');
 		const goalRes = await api('/goals', {
 			method: 'POST',
-			body: { project_id: project.id, title: 'g1', status: 'active', updated_by: 't' },
+			body: {
+				project_id: project.id,
+				title: 'g1',
+				refs: [],
+				blockers: [],
+				status: 'active',
+				updated_by: 't',
+			},
 		});
 		expect(goalRes.status).toBe(201);
 		const goal = await json(goalRes);
@@ -284,7 +292,7 @@ describe('AC2 — ordering semantics', () => {
 			body: { op: 'insert', id: agent.id, position: 'first', revision: 1, updated_by: 't' },
 		});
 		expect(ins.status).toBe(200);
-		expect(((await json(ins)).items as { id: string }[]).map((i) => i.id)).toEqual([agent.id]);
+		expect((await json(ins)).items).toEqual([agent.id]);
 
 		const rem = await api(`/orders/${encodeURIComponent(subsetKey)}`, {
 			method: 'PATCH',
@@ -350,6 +358,7 @@ describe('AC3 — concurrency and referential integrity', () => {
 		const project = await createProject('sess');
 		const body = {
 			project_id: project.id,
+			goal_ids: [],
 			kind: 'implementation',
 			client: 'devin',
 			title: 's',
@@ -372,7 +381,14 @@ describe('AC3 — concurrency and referential integrity', () => {
 		const project = await createProject('ref');
 		const goalRes = await api('/goals', {
 			method: 'POST',
-			body: { project_id: project.id, title: 'g', status: 'planned', updated_by: 't' },
+			body: {
+				project_id: project.id,
+				title: 'g',
+				refs: [],
+				blockers: [],
+				status: 'planned',
+				updated_by: 't',
+			},
 		});
 		const goal = await json(goalRes);
 
@@ -388,6 +404,8 @@ describe('AC3 — concurrency and referential integrity', () => {
 			body: {
 				project_id: '00000000-0000-0000-0000-000000000000',
 				title: 'g',
+				refs: [],
+				blockers: [],
 				status: 'planned',
 				updated_by: 't',
 			},
@@ -437,6 +455,7 @@ describe('AC3 — concurrency and referential integrity', () => {
 			method: 'POST',
 			body: {
 				project_id: project.id,
+				goal_ids: [],
 				kind: 'research',
 				title: 's',
 				client: 'devin',

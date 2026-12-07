@@ -70,6 +70,58 @@ export type RuntimeKind = (typeof RUNTIME_KINDS)[number];
 export const RUNTIME_AVAILABILITIES = ['available', 'unavailable', 'unknown'] as const;
 export type RuntimeAvailability = (typeof RUNTIME_AVAILABILITIES)[number];
 
+/**
+ * Per-resource INPUT contract derived from the spec §3 field table:
+ * every field without `?` is required on POST; every `?` field is
+ * optional and null-accepting (arrays are never `?`, so no optional
+ * non-nullable fields exist). `openapi.ts` builds request schemas
+ * from this table and `validate.ts` enforces `required` on create, so
+ * document and validator share one source.
+ */
+export const RESOURCE_INPUT_SPEC: Record<
+	ResourceKind,
+	{ required: readonly string[]; nullable: readonly string[] }
+> = {
+	projects: {
+		required: ['name', 'repositories', 'status'],
+		nullable: ['description', 'deadline', 'notes'],
+	},
+	goals: {
+		required: ['project_id', 'title', 'refs', 'status', 'blockers'],
+		nullable: ['description', 'progress', 'next_action', 'deadline'],
+	},
+	sessions: {
+		required: ['project_id', 'goal_ids', 'title', 'kind', 'client', 'status'],
+		nullable: [
+			'provider',
+			'model',
+			'url',
+			'external_id',
+			'runtime_id',
+			'parent_session_id',
+			'workspace',
+			'progress',
+			'started_at',
+			'last_activity_at',
+			'observed_at',
+			'ended_at',
+			'observation_source',
+		],
+	},
+	prompts: {
+		required: ['session_id', 'content', 'status', 'kind', 'created_by'],
+		nullable: ['goal_id', 'sent_at', 'supersedes'],
+	},
+	agents: {
+		required: ['client', 'provider', 'model', 'capabilities', 'availability'],
+		nullable: ['account_alias', 'constraints', 'observed_at', 'notes'],
+	},
+	runtimes: {
+		required: ['name', 'kind', 'capabilities', 'availability'],
+		nullable: ['capacity', 'observed_at', 'notes'],
+	},
+};
+
 /** Spec §3 byte budgets. */
 export const LIMITS = {
 	/** JSON request body ceiling (§6). */

@@ -30,6 +30,8 @@ import {
 	type ProjectStatus,
 	type PromptKind,
 	type PromptStatus,
+	RESOURCE_INPUT_SPEC,
+	RESOURCE_KINDS,
 	RUNTIME_AVAILABILITIES,
 	RUNTIME_KINDS,
 	type ResourceKind,
@@ -577,7 +579,7 @@ export function runtimeFields(obj: Record<string, unknown>): RuntimeFields {
 /* body entry points                                                   */
 /* ------------------------------------------------------------------ */
 
-const RESOURCE_FIELD_KEYS: Record<ResourceKind, readonly string[]> = {
+export const RESOURCE_FIELD_KEYS: Record<ResourceKind, readonly string[]> = {
 	projects: PROJECT_FIELDS,
 	goals: GOAL_FIELDS,
 	sessions: SESSION_FIELDS,
@@ -626,6 +628,12 @@ export function parseCreateBody(kind: ResourceKind, body: unknown): CreateInput 
 	for (const key of SERVER_METADATA_KEYS) {
 		if (key in obj) invalidBody(`server metadata field is not accepted: ${key}`);
 	}
+	// Spec §3: every field without `?` is required on create — the
+	// table in contract.ts is the same source the OpenAPI document
+	// advertises, so document and validator cannot drift.
+	for (const field of RESOURCE_INPUT_SPEC[kind].required) {
+		if (!(field in obj)) invalidBody(`${field} is required`);
+	}
 	const fields = RESOURCE_FIELD_PARSERS[kind](obj) as Record<string, unknown>;
 	return { fields, updatedBy: parseUpdatedBy(obj) };
 }
@@ -642,7 +650,7 @@ export interface PatchInput {
  * `updated_by`. Immutable fields are rejected here for the kinds where
  * the contract forbids changing them (spec §3).
  */
-const IMMUTABLE_PATCH_FIELDS: Partial<Record<ResourceKind, readonly string[]>> = {
+export const IMMUTABLE_PATCH_FIELDS: Partial<Record<ResourceKind, readonly string[]>> = {
 	goals: ['project_id'],
 	sessions: ['project_id'],
 	prompts: ['session_id'],
@@ -684,28 +692,11 @@ function validatePatchValues(kind: ResourceKind, patch: Record<string, unknown>)
 	}
 }
 
-const NULLABLE_FIELDS: Record<ResourceKind, ReadonlySet<string>> = {
-	projects: new Set(['description', 'deadline', 'notes']),
-	goals: new Set(['description', 'progress', 'next_action', 'deadline']),
-	sessions: new Set([
-		'provider',
-		'model',
-		'url',
-		'external_id',
-		'runtime_id',
-		'parent_session_id',
-		'workspace',
-		'progress',
-		'started_at',
-		'last_activity_at',
-		'observed_at',
-		'ended_at',
-		'observation_source',
-	]),
-	prompts: new Set(['goal_id', 'sent_at', 'supersedes']),
-	agents: new Set(['account_alias', 'constraints', 'observed_at', 'notes']),
-	runtimes: new Set(['capacity', 'observed_at', 'notes']),
-};
+// Nullable-on-PATCH fields are exactly the spec's `?` fields — the
+// same table the OpenAPI document advertises, derived not restated.
+const NULLABLE_FIELDS = Object.fromEntries(
+	RESOURCE_KINDS.map((kind) => [kind, new Set(RESOURCE_INPUT_SPEC[kind].nullable)]),
+) as unknown as Record<ResourceKind, ReadonlySet<string>>;
 
 function validatePatchField(kind: ResourceKind, key: string, value: unknown): void {
 	if (value === null) {

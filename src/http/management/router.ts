@@ -327,9 +327,9 @@ function handlePatch(kind: ResourceKind) {
 				// Read-phase check for the precise error code.
 				const row = await db
 					.prepare(
-						`SELECT COUNT(*) AS n FROM management_records WHERE kind = 'prompts' AND json_extract(data, '$.session_id') = ? AND json_extract(data, '$.goal_id') IN (${removed.map(() => '?').join(',')})`,
+						`SELECT COUNT(*) AS n FROM management_records WHERE kind = 'prompts' AND json_extract(data, '$.session_id') = ? AND json_extract(data, '$.goal_id') IN (SELECT value FROM json_each(?))`,
 					)
-					.bind(id, ...removed)
+					.bind(id, JSON.stringify(removed))
 					.first<{ n: number }>();
 				if ((row?.n ?? 0) > 0) {
 					throw new ManagementError(
@@ -437,7 +437,7 @@ const handleOrdersList = handle(async (c) => {
 	const cursor = query.value.cursor !== undefined ? decodeCursor(query.value.cursor) : null;
 	const { items, next_cursor } = await listStoredOrders(c.env.DB, { limit, cursor });
 	return c.json({
-		items: await resolveOrders(c.env.DB, items),
+		items: resolveOrders(items),
 		next_cursor: next_cursor === null ? null : encodeCursor(next_cursor),
 	});
 });
@@ -446,7 +446,7 @@ const handleOrderGet = handle(async (c) => {
 	const collection = orderKey(c);
 	const order = await getStoredOrder(c.env.DB, collection.key);
 	if (!order) throw new ManagementError(MGMT_ERROR.notFound, 'order collection not found');
-	return c.json(await resolveOrder(c.env.DB, order));
+	return c.json(resolveOrder(order));
 });
 
 const handleOrderPut = handle(async (c) => {

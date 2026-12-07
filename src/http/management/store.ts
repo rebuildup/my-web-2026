@@ -75,7 +75,8 @@ export interface StoredOrder {
 
 export interface ApiOrder {
 	collection: string;
-	items: ApiRecord[];
+	/** Member record ids in order — the order IS the id array (spec §4). */
+	items: string[];
 	revision: number;
 	created_at: string;
 	updated_at: string;
@@ -243,6 +244,24 @@ function orderAbsentCond(collection: string): Cond {
 	};
 }
 
+/**
+ * "Every (collection, revision) pair still holds" as ONE guard
+ * condition. An agent delete can touch more order collections than
+ * D1's 100 bound parameters allow as individual `?` pairs, so the
+ * pairs travel as a single JSON bind through `json_each`. Any
+ * concurrent order write bumps that order's revision and aborts the
+ * batch — this is what makes record delete + order cleanup atomic.
+ */
+function orderRevisionsCond(
+	pairs: readonly { collection: string; revision: number }[],
+): Cond | null {
+	if (pairs.length === 0) return null;
+	return {
+		sql: `NOT EXISTS (SELECT 1 FROM json_each(?) je WHERE NOT EXISTS (SELECT 1 FROM management_orders o WHERE o.collection = json_extract(je.value, '$.c') AND o.revision = json_extract(je.value, '$.r')))`,
+		params: [JSON.stringify(pairs.map((p) => ({ c: p.collection, r: p.revision })))],
+	};
+}
+
 /* ------------------------------------------------------------------ */
 /* reads                                                               */
 /* ------------------------------------------------------------------ */
@@ -269,12 +288,14 @@ export async function getStoredRecordsByIds(
 ): Promise<Map<string, StoredRecord>> {
 	const map = new Map<string, StoredRecord>();
 	if (ids.length === 0) return map;
-	const placeholders = ids.map(() => '?').join(',');
+	// The id list travels as ONE JSON bind parameter through
+	// `json_each` — an `IN (?,?,…)` list would exceed D1's 100 bound
+	// parameter budget for order-sized inputs (spec allows 256).
 	const { results } = await db
 		.prepare(
-			`SELECT ${RECORD_COLS} FROM management_records WHERE kind = ? AND id IN (${placeholders})`,
+			`SELECT ${RECORD_COLS} FROM management_records WHERE kind = ? AND id IN (SELECT value FROM json_each(?))`,
 		)
-		.bind(kind, ...ids)
+		.bind(kind, JSON.stringify(ids))
 		.all<RecordRow>();
 	for (const row of results) {
 		const record = rowToStoredRecord(row);
@@ -413,13 +434,41 @@ function goalProjectId(goal: StoredRecord): string | null {
 }
 
 /**
- * Guard conditions asserting every reference in `data` still exists
- * and satisfies its rule (same project / session membership). Used for
- * both create and update — the merged record carries the full
- * reference set either way. ANDed into the abort guard so a concurrent
- * delete of a referenced row aborts the batch.
+ * "The reference chain rooted at `startId` never reaches `selfId`",
+ * evaluated INSIDE the write transaction by a recursive CTE. This is
+ * the atomic half of the cycle rules (spec §3): the read-phase walk
+ * in `validateRefs` gives the precise error, but two concurrent
+ * opposite-edge PATCHes can both pass a read-phase check — the guard
+ * re-evaluates against the state the batch actually commits against.
+ * `UNION` (not `ALL`) dedupes, so the walk terminates even on a
+ * pre-existing cycle.
  */
-export function referenceConds(kind: ResourceKind, data: RecordData): Cond[] {
+function noCycleCond(
+	kind: ResourceKind,
+	linkField: 'parent_session_id' | 'supersedes',
+	selfId: string,
+	startId: string,
+): Cond {
+	return {
+		sql: `NOT EXISTS (WITH RECURSIVE chain(id) AS (SELECT ? UNION SELECT json_extract(r.data, '$.${linkField}') FROM management_records r JOIN chain c ON r.id = c.id AND r.kind = ?) SELECT 1 FROM chain WHERE id = ?)`,
+		params: [startId, kind, selfId],
+	};
+}
+
+/**
+ * Guard conditions asserting every reference in `data` still exists
+ * and satisfies its rule (same project / session membership / acyclic
+ * parent & supersedes links). Used for both create and update — the
+ * merged record carries the full reference set either way. ANDed into
+ * the abort guard so a concurrent delete of a referenced row — or a
+ * concurrent write that would close a reference cycle — aborts the
+ * batch.
+ *
+ * `selfId` is the id of the record being written; on create it is a
+ * fresh UUID that cannot appear in any chain, so the cycle conditions
+ * are trivially true.
+ */
+export function referenceConds(kind: ResourceKind, data: RecordData, selfId?: string): Cond[] {
 	const conds: Cond[] = [];
 	switch (kind) {
 		case 'goals': {
@@ -431,12 +480,28 @@ export function referenceConds(kind: ResourceKind, data: RecordData): Cond[] {
 			const projectId = str(data, 'project_id');
 			if (projectId) conds.push(refExistsCond('projects', projectId));
 			const goalIds = (data.goal_ids as string[] | undefined) ?? [];
-			for (const goalId of goalIds) {
-				conds.push(refExistsCond('goals', goalId, projectId ?? undefined));
+			if (goalIds.length > 0) {
+				// All goal_ids must exist as goals of the same project.
+				// One `json_each` bind keeps this under D1's 100 bound
+				// parameter limit for the maximum 64-id array.
+				conds.push(
+					projectId
+						? {
+								sql: `NOT EXISTS (SELECT 1 FROM json_each(?) je WHERE NOT EXISTS (SELECT 1 FROM management_records g WHERE g.kind = 'goals' AND g.id = je.value AND json_extract(g.data, '$.project_id') = ?))`,
+								params: [JSON.stringify(goalIds), projectId],
+							}
+						: {
+								sql: `NOT EXISTS (SELECT 1 FROM json_each(?) je WHERE NOT EXISTS (SELECT 1 FROM management_records g WHERE g.kind = 'goals' AND g.id = je.value))`,
+								params: [JSON.stringify(goalIds)],
+							},
+				);
 			}
 			const parentId = str(data, 'parent_session_id');
 			if (parentId && projectId) {
 				conds.push(refExistsCond('sessions', parentId, projectId));
+				if (selfId) {
+					conds.push(noCycleCond('sessions', 'parent_session_id', selfId, parentId));
+				}
 			}
 			const runtimeId = str(data, 'runtime_id');
 			if (runtimeId) conds.push(refExistsCond('runtimes', runtimeId));
@@ -462,6 +527,9 @@ export function referenceConds(kind: ResourceKind, data: RecordData): Cond[] {
 						"AND json_extract(data, '$.session_id') = ?)",
 					params: [supersedes, sessionId],
 				});
+				if (selfId) {
+					conds.push(noCycleCond('prompts', 'supersedes', selfId, supersedes));
+				}
 			}
 			break;
 		}
@@ -478,10 +546,13 @@ export function referenceConds(kind: ResourceKind, data: RecordData): Cond[] {
  */
 export function sessionGoalRemovalCond(sessionId: string, removedGoalIds: string[]): Cond | null {
 	if (removedGoalIds.length === 0) return null;
-	const placeholders = removedGoalIds.map(() => '?').join(',');
+	// `json_each` keeps this at 2 binds for any removal set size.
 	return {
-		sql: `NOT EXISTS (SELECT 1 FROM management_records WHERE kind = 'prompts' AND json_extract(data, '$.session_id') = ? AND json_extract(data, '$.goal_id') IN (${placeholders}))`,
-		params: [sessionId, ...removedGoalIds],
+		sql:
+			`NOT EXISTS (SELECT 1 FROM management_records p WHERE p.kind = 'prompts' ` +
+			`AND json_extract(p.data, '$.session_id') = ? ` +
+			`AND json_extract(p.data, '$.goal_id') IN (SELECT value FROM json_each(?)))`,
+		params: [sessionId, JSON.stringify(removedGoalIds)],
 	};
 }
 
@@ -792,7 +863,7 @@ export async function createRecord(
 		orderConds.push(orderAbsentCond(create.collection));
 	}
 
-	const conds: Cond[] = [...referenceConds(kind, data), ...orderConds];
+	const conds: Cond[] = [...referenceConds(kind, data, id), ...orderConds];
 	conds.push(quotaConds(deltaEntities, deltaBytes));
 
 	const statements: D1PreparedStatement[] = [
@@ -926,7 +997,7 @@ export async function updateRecord(db: D1Database, input: UpdateInput): Promise<
 			sql: 'EXISTS (SELECT 1 FROM management_records WHERE kind = ? AND id = ? AND revision = ?)',
 			params: [input.kind, input.id, input.expectedRevision],
 		},
-		...referenceConds(input.kind, input.data),
+		...referenceConds(input.kind, input.data, input.id),
 		...(input.extraConds ?? []),
 	];
 	const quotaDeltaBytes = next.size_bytes - existing.size_bytes;
@@ -1033,7 +1104,12 @@ export async function deleteRecord(db: D1Database, input: DeleteInput): Promise<
 	}
 
 	const now = nowIso();
-	const { removes, deletes } = await planDeleteOrders(db, input.kind, input.id, existing.data);
+	const { removes, deletes, extraGuards } = await planDeleteOrders(
+		db,
+		input.kind,
+		input.id,
+		existing.data,
+	);
 
 	const conds: Cond[] = [
 		{
@@ -1042,12 +1118,13 @@ export async function deleteRecord(db: D1Database, input: DeleteInput): Promise<
 		},
 		blockingRefsCond(input.kind, input.id),
 	];
-	for (const remove of removes) {
-		conds.push(orderRevisionCond(remove.collection, remove.existing.revision));
-	}
-	for (const del of deletes) {
-		conds.push(orderRevisionCond(del.collection, del.existing.revision));
-	}
+	const orderPairs = [
+		...removes.map((r) => ({ collection: r.collection, revision: r.existing.revision })),
+		...deletes.map((d) => ({ collection: d.collection, revision: d.existing.revision })),
+		...extraGuards.map((g) => ({ collection: g.collection, revision: g.revision })),
+	];
+	const revisionsCond = orderRevisionsCond(orderPairs);
+	if (revisionsCond) conds.push(revisionsCond);
 	// Deleting only shrinks the quota — no quota condition needed.
 
 	const statements: D1PreparedStatement[] = [
@@ -1155,9 +1232,15 @@ async function planDeleteOrders(
 	kind: ResourceKind,
 	id: string,
 	data: RecordData,
-): Promise<{ removes: OrderRemove[]; deletes: OrderDelete[] }> {
+): Promise<{
+	removes: OrderRemove[];
+	deletes: OrderDelete[];
+	/** Orders whose revision is pinned by the guard but not rewritten. */
+	extraGuards: StoredOrder[];
+}> {
 	const removes: OrderRemove[] = [];
 	const deletes: OrderDelete[] = [];
+	const extraGuards: StoredOrder[] = [];
 	const collect = async (collection: string) => {
 		const existing = await getStoredOrder(db, collection);
 		if (existing?.ids.includes(id)) {
@@ -1185,6 +1268,13 @@ async function planDeleteOrders(
 			for (const order of subsets) {
 				if (order.ids.includes(id)) {
 					removes.push({ collection: order.collection, existing: order, recordId: id });
+				} else {
+					// A concurrent `insert`/`PUT` may add this agent to a
+					// subset that does NOT contain it yet. Pinning every
+					// subset's revision inside the transaction makes that
+					// write abort this batch (and vice versa), so a
+					// deleted agent can never remain as a dangling id.
+					extraGuards.push(order);
 				}
 			}
 			break;
@@ -1192,7 +1282,7 @@ async function planDeleteOrders(
 		default:
 			break;
 	}
-	return { removes, deletes };
+	return { removes, deletes, extraGuards };
 }
 
 /* ------------------------------------------------------------------ */
@@ -1224,17 +1314,17 @@ export function parseOrderKey(key: string): OrderCollectionKind {
 	throw new ManagementError(MGMT_ERROR.invalidOrder, 'unknown order collection');
 }
 
-/** Resolve an order to its API shape (items = full records in order). */
-export async function resolveOrder(db: D1Database, order: StoredOrder): Promise<ApiOrder> {
-	const parsed = parseOrderKey(order.collection);
-	const records = await getStoredRecordsByIds(db, parsed.memberKind, order.ids);
-	const items = order.ids
-		.map((id) => records.get(id))
-		.filter((record): record is StoredRecord => record !== undefined)
-		.map(apiRecordJson);
+/**
+ * Resolve an order to its API shape. `items` is the stored id array
+ * verbatim — an order is independent ordering data (spec §4), so the
+ * response never embeds record bodies and never hides a dangling id
+ * behind a lookup filter. Record bodies stay available through the
+ * resource endpoints and `/snapshot`.
+ */
+export function resolveOrder(order: StoredOrder): ApiOrder {
 	return {
 		collection: order.collection,
-		items,
+		items: [...order.ids],
 		revision: order.revision,
 		created_at: order.created_at,
 		updated_at: order.updated_at,
@@ -1242,8 +1332,8 @@ export async function resolveOrder(db: D1Database, order: StoredOrder): Promise<
 	};
 }
 
-export async function resolveOrders(db: D1Database, orders: StoredOrder[]): Promise<ApiOrder[]> {
-	return Promise.all(orders.map((order) => resolveOrder(db, order)));
+export function resolveOrders(orders: StoredOrder[]): ApiOrder[] {
+	return orders.map(resolveOrder);
 }
 
 /**
@@ -1268,7 +1358,7 @@ export async function writeOrderIds(
 		throw new ManagementError(MGMT_ERROR.revisionConflict, 'revision mismatch');
 	}
 	if (sameOrder(existing.ids, newIds)) {
-		return resolveOrder(db, existing);
+		return resolveOrder(existing);
 	}
 
 	const now = nowIso();
@@ -1322,7 +1412,7 @@ export async function writeOrderIds(
 	if (!updated) {
 		throw new ManagementError(MGMT_ERROR.temporarilyUnavailable, 'order write lost');
 	}
-	return resolveOrder(db, updated);
+	return resolveOrder(updated);
 }
 
 /** PUT semantics: full permutation for `full`, any set for `subset`. */
@@ -1427,27 +1517,11 @@ export async function readSnapshot(db: D1Database): Promise<Snapshot> {
 		agents: [],
 		runtimes: [],
 	};
-	const recordIndex = new Map<string, StoredRecord>();
 	for (const record of records) {
 		byKind[record.kind].push(record);
-		recordIndex.set(`${record.kind}:${record.id}`, record);
 	}
 
-	const apiOrders: ApiOrder[] = orders.map((order) => {
-		const parsed = parseOrderKey(order.collection);
-		const items = order.ids
-			.map((id) => recordIndex.get(`${parsed.memberKind}:${id}`))
-			.filter((record): record is StoredRecord => record !== undefined)
-			.map(apiRecordJson);
-		return {
-			collection: order.collection,
-			items,
-			revision: order.revision,
-			created_at: order.created_at,
-			updated_at: order.updated_at,
-			updated_by: order.updated_by,
-		};
-	});
+	const apiOrders = resolveOrders(orders);
 
 	return {
 		projects: byKind.projects.map(apiRecordJson),

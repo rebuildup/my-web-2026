@@ -83,16 +83,15 @@ const D1_BACKUP_LINES = [
 const MANAGEMENT_STORE_LINES = [
 	'const RECORD_COLS = "kind, id, data";',
 	'const ORDER_COLS = "collection, ids";',
-	'const placeholders = ids.map(() => "?").join(",");',
 	'const conds = ["kind = ?"];',
 	'const where = conds.length > 0 ? `WHERE ${conds.join(\' AND \')}` : "";',
-	'return db.prepare(`SELECT ${RECORD_COLS} FROM management_records WHERE kind = ? AND id IN (${placeholders})`).bind(kind, ...ids).all();',
+	'return db.prepare(`SELECT ${RECORD_COLS} FROM management_records WHERE kind = ? AND id IN (SELECT value FROM json_each(?))`).bind(kind, JSON.stringify(ids)).all();',
 	"return db.prepare(`SELECT ${RECORD_COLS} FROM management_records WHERE ${conds.join(' AND ')} ORDER BY id ASC LIMIT ?`).bind(...params).all();",
 	'return db.prepare(`SELECT ${ORDER_COLS} FROM management_orders ${where} ORDER BY collection ASC`).bind(...params).all();',
 ].join('\n');
 
 const MANAGEMENT_ROUTER_LINES =
-	"return db.prepare(`SELECT COUNT(*) FROM management_records WHERE kind = ? AND id IN (${removed.map(() => '?').join(',')})`).bind(id, ...removed).first();";
+	'return db.prepare(`SELECT COUNT(*) FROM management_records WHERE kind = ? AND id IN (SELECT value FROM json_each(?))`).bind(kind, JSON.stringify(ids)).first();';
 
 describe('check-d1-sql-binding — argument reader', () => {
 	it('keeps parentheses that belong to the argument', () => {

@@ -6,6 +6,16 @@
  * path/method set equals the router's registered surface, so the spec
  * cannot silently drift from the implementation.
  *
+ * Schema sources — nothing here is hand-copied contract data:
+ *
+ *   - required / nullable input fields come from
+ *     `RESOURCE_INPUT_SPEC` (contract.ts), which `validate.ts`
+ *     enforces on POST;
+ *   - the accepted key set comes from `RESOURCE_FIELD_KEYS` and the
+ *     PATCH-immutable set from `IMMUTABLE_PATCH_FIELDS`
+ *     (validate.ts);
+ *   - enums, formats and byte budgets come from `contract.ts`.
+ *
  * Trust note (spec §1, carried into the document): records are
  * anonymous, client-declared data. They are public metadata — never
  * executable instructions — and clients must verify against their own
@@ -21,6 +31,7 @@ import {
 	PROJECT_STATUSES,
 	PROMPT_KINDS,
 	PROMPT_STATUSES,
+	RESOURCE_INPUT_SPEC,
 	RESOURCE_KINDS,
 	RUNTIME_AVAILABILITIES,
 	RUNTIME_KINDS,
@@ -28,6 +39,7 @@ import {
 	SESSION_KINDS,
 	SESSION_STATUSES,
 } from './contract';
+import { IMMUTABLE_PATCH_FIELDS, RESOURCE_FIELD_KEYS } from './validate';
 
 const SECURITY_HEADERS = {
 	'Cache-Control': {
@@ -37,6 +49,13 @@ const SECURITY_HEADERS = {
 	'X-Robots-Tag': {
 		schema: { type: 'string' },
 		description: 'Always `noindex`.',
+	},
+};
+
+const RETRY_AFTER_HEADER = {
+	'Retry-After': {
+		schema: { type: 'string' },
+		description: 'Seconds to wait before retrying (always 60).',
 	},
 };
 
@@ -77,125 +96,238 @@ const errorResponse = (description: string) => ({
 	},
 });
 
-const COMMON_ERROR_RESPONSES = {
+const rateLimitedResponse = {
+	...errorResponse('rate_limited'),
+	headers: { ...SECURITY_HEADERS, ...RETRY_AFTER_HEADER },
+};
+
+const notFoundResponse = errorResponse('not_found');
+const conflictResponse = (codes: string) => errorResponse(codes);
+const invalidResponse = (codes: string) => errorResponse(codes);
+const bodyResponses = {
 	400: errorResponse('invalid_body / invalid_query'),
-	404: errorResponse('not_found'),
-	429: errorResponse('rate_limited (Retry-After: 60)'),
+	413: errorResponse('payload_too_large'),
+	415: errorResponse('unsupported_media_type'),
+};
+const COMMON_ERROR_RESPONSES = {
+	400: bodyResponses[400],
+	404: notFoundResponse,
+	429: rateLimitedResponse,
 	503: errorResponse('storage_limit_reached / temporarily_unavailable'),
 };
+const METHOD_NOT_ALLOWED = errorResponse('method_not_allowed');
 
-const recordSchema = (kind: ResourceKind) => ({
-	type: 'object',
-	required: ['id', 'revision', 'created_at', 'updated_at', 'updated_by'],
-	properties: {
-		id: { type: 'string', format: 'uuid' },
-		revision: { type: 'integer', minimum: 1 },
-		created_at: { type: 'string', format: 'date-time' },
-		updated_at: { type: 'string', format: 'date-time' },
-		updated_by: { type: 'string', minLength: 1, maxLength: 128 },
-		...(kind === 'projects' ? PROJECT_SCHEMA_PROPS : {}),
-		...(kind === 'goals' ? GOAL_SCHEMA_PROPS : {}),
-		...(kind === 'sessions' ? SESSION_SCHEMA_PROPS : {}),
-		...(kind === 'prompts' ? PROMPT_SCHEMA_PROPS : {}),
-		...(kind === 'agents' ? AGENT_SCHEMA_PROPS : {}),
-		...(kind === 'runtimes' ? RUNTIME_SCHEMA_PROPS : {}),
-	},
-});
+/* ------------------------------------------------------------------ */
+/* field property schemas                                              */
+/* ------------------------------------------------------------------ */
 
-const PROJECT_SCHEMA_PROPS = {
-	name: { type: 'string' },
-	description: { type: ['string', 'null'] },
-	repositories: { type: 'array', items: { type: 'string', format: 'uri' } },
-	deadline: { type: ['string', 'null'], format: 'date-time' },
-	status: { type: 'string', enum: [...PROJECT_STATUSES] },
-	notes: { type: ['string', 'null'] },
-};
+const str = { type: 'string' } as const;
+const strOrNull = { type: ['string', 'null'] } as const;
+const uuid = { type: 'string', format: 'uuid' } as const;
+const uuidOrNull = { type: ['string', 'null'], format: 'uuid' } as const;
+const dateTime = { type: 'string', format: 'date-time' } as const;
+const dateTimeOrNull = { type: ['string', 'null'], format: 'date-time' } as const;
+const uri = { type: 'string', format: 'uri' } as const;
+const uriOrNull = { type: ['string', 'null'], format: 'uri' } as const;
+const uuidArray = {
+	type: 'array',
+	items: { type: 'string', format: 'uuid' },
+	maxItems: LIMITS.arrayItems,
+} as const;
+const stringArray = {
+	type: 'array',
+	items: str,
+	maxItems: LIMITS.arrayItems,
+} as const;
+const uriArray = {
+	type: 'array',
+	items: uri,
+	maxItems: LIMITS.arrayItems,
+} as const;
 
-const GOAL_SCHEMA_PROPS = {
-	project_id: { type: 'string', format: 'uuid' },
-	title: { type: 'string' },
-	description: { type: ['string', 'null'] },
-	status: { type: 'string', enum: [...GOAL_STATUSES] },
-	progress: { type: ['string', 'null'] },
-	next_action: { type: ['string', 'null'] },
-	deadline: { type: ['string', 'null'], format: 'date-time' },
-	refs: { type: 'array', items: { type: 'string', format: 'uri' } },
-	blockers: {
-		type: 'array',
-		items: {
-			type: 'object',
-			required: ['reason'],
-			properties: {
-				reason: { type: 'string' },
-				owner: { type: 'string' },
-			},
+const BLOCKERS_SCHEMA = {
+	type: 'array',
+	maxItems: LIMITS.arrayItems,
+	items: {
+		type: 'object',
+		required: ['reason'],
+		properties: {
+			reason: str,
+			owner: str,
 		},
+		additionalProperties: false,
+	},
+} as const;
+
+/** Resource-specific field properties (server metadata excluded). */
+const KIND_PROPS: Record<ResourceKind, Record<string, unknown>> = {
+	projects: {
+		name: str,
+		description: strOrNull,
+		repositories: uriArray,
+		status: { type: 'string', enum: [...PROJECT_STATUSES] },
+		deadline: dateTimeOrNull,
+		notes: strOrNull,
+	},
+	goals: {
+		project_id: uuid,
+		title: str,
+		description: strOrNull,
+		refs: uriArray,
+		status: { type: 'string', enum: [...GOAL_STATUSES] },
+		progress: strOrNull,
+		next_action: strOrNull,
+		blockers: BLOCKERS_SCHEMA,
+		deadline: dateTimeOrNull,
+	},
+	sessions: {
+		project_id: uuid,
+		goal_ids: uuidArray,
+		title: str,
+		kind: { type: 'string', enum: [...SESSION_KINDS] },
+		client: str,
+		provider: strOrNull,
+		model: strOrNull,
+		url: uriOrNull,
+		external_id: strOrNull,
+		runtime_id: uuidOrNull,
+		parent_session_id: uuidOrNull,
+		workspace: strOrNull,
+		status: { type: 'string', enum: [...SESSION_STATUSES] },
+		progress: strOrNull,
+		started_at: dateTimeOrNull,
+		last_activity_at: dateTimeOrNull,
+		observed_at: dateTimeOrNull,
+		ended_at: dateTimeOrNull,
+		observation_source: strOrNull,
+	},
+	prompts: {
+		session_id: uuid,
+		goal_id: uuidOrNull,
+		content: str,
+		status: { type: 'string', enum: [...PROMPT_STATUSES] },
+		kind: { type: 'string', enum: [...PROMPT_KINDS] },
+		created_by: str,
+		sent_at: dateTimeOrNull,
+		supersedes: uuidOrNull,
+	},
+	agents: {
+		client: str,
+		provider: str,
+		model: str,
+		account_alias: strOrNull,
+		capabilities: stringArray,
+		availability: { type: 'string', enum: [...AGENT_AVAILABILITIES] },
+		constraints: strOrNull,
+		observed_at: dateTimeOrNull,
+		notes: strOrNull,
+	},
+	runtimes: {
+		name: str,
+		kind: { type: 'string', enum: [...RUNTIME_KINDS] },
+		capabilities: stringArray,
+		availability: { type: 'string', enum: [...RUNTIME_AVAILABILITIES] },
+		capacity: strOrNull,
+		observed_at: dateTimeOrNull,
+		notes: strOrNull,
 	},
 };
 
-const SESSION_SCHEMA_PROPS = {
-	project_id: { type: 'string', format: 'uuid' },
-	goal_ids: { type: 'array', items: { type: 'string', format: 'uuid' } },
-	kind: { type: 'string', enum: [...SESSION_KINDS] },
-	client: { type: 'string' },
-	provider: { type: ['string', 'null'] },
-	model: { type: ['string', 'null'] },
-	url: { type: ['string', 'null'], format: 'uri' },
-	external_id: { type: ['string', 'null'] },
-	runtime_id: { type: ['string', 'null'], format: 'uuid' },
-	parent_session_id: { type: ['string', 'null'], format: 'uuid' },
-	workspace: { type: ['string', 'null'] },
-	status: { type: 'string', enum: [...SESSION_STATUSES] },
-	progress: { type: ['string', 'null'] },
-	started_at: { type: ['string', 'null'], format: 'date-time' },
-	last_activity_at: { type: ['string', 'null'], format: 'date-time' },
-	observed_at: { type: ['string', 'null'], format: 'date-time' },
-	ended_at: { type: ['string', 'null'], format: 'date-time' },
-	observation_source: { type: ['string', 'null'] },
-};
+const METADATA_PROPS = {
+	id: { type: 'string', format: 'uuid' },
+	revision: { type: 'integer', minimum: 1 },
+	created_at: dateTime,
+	updated_at: dateTime,
+	updated_by: { type: 'string', minLength: 1, maxLength: 128 },
+} as const;
 
-const PROMPT_SCHEMA_PROPS = {
-	session_id: { type: 'string', format: 'uuid' },
-	goal_id: { type: ['string', 'null'], format: 'uuid' },
-	kind: { type: 'string', enum: [...PROMPT_KINDS] },
-	content: { type: 'string' },
-	status: { type: 'string', enum: [...PROMPT_STATUSES] },
-	sent_at: { type: ['string', 'null'], format: 'date-time' },
-	supersedes: { type: ['string', 'null'], format: 'uuid' },
-	created_by: { type: 'string' },
-};
+const BYTE_BUDGET_NOTE = [
+	'String budgets are UTF-8 bytes, not characters: names/titles/clients',
+	`≤${LIMITS.nameBytes}, free text ≤${LIMITS.textBytes}, URLs ≤${LIMITS.urlBytes},`,
+	`external ids ≤${LIMITS.externalIdBytes}, prompt content ≤${LIMITS.promptContentBytes},`,
+	`updated_by ≤${LIMITS.updatedByBytes}; arrays ≤${LIMITS.arrayItems} items;`,
+	`serialized record ≤${LIMITS.recordBytes} bytes.`,
+].join(' ');
 
-const AGENT_SCHEMA_PROPS = {
-	name: { type: 'string' },
-	account_alias: { type: ['string', 'null'] },
-	availability: { type: 'string', enum: [...AGENT_AVAILABILITIES] },
-	capabilities: { type: 'array', items: { type: 'string' } },
-	constraints: { type: ['string', 'null'] },
-	observed_at: { type: ['string', 'null'], format: 'date-time' },
-	notes: { type: ['string', 'null'] },
-};
+function recordSchema(kind: ResourceKind) {
+	return {
+		type: 'object',
+		required: [
+			'id',
+			'revision',
+			'created_at',
+			'updated_at',
+			'updated_by',
+			...RESOURCE_FIELD_KEYS[kind],
+		],
+		properties: { ...KIND_PROPS[kind], ...METADATA_PROPS },
+		additionalProperties: false,
+		description: BYTE_BUDGET_NOTE,
+	};
+}
 
-const RUNTIME_SCHEMA_PROPS = {
-	name: { type: 'string' },
-	kind: { type: 'string', enum: [...RUNTIME_KINDS] },
-	availability: { type: 'string', enum: [...RUNTIME_AVAILABILITIES] },
-	capacity: { type: ['string', 'null'] },
-	observed_at: { type: ['string', 'null'], format: 'date-time' },
-	notes: { type: ['string', 'null'] },
-};
+function createSchema(kind: ResourceKind) {
+	const spec = RESOURCE_INPUT_SPEC[kind];
+	return {
+		type: 'object',
+		required: [...spec.required, 'updated_by'],
+		properties: {
+			...Object.fromEntries(RESOURCE_FIELD_KEYS[kind].map((key) => [key, KIND_PROPS[kind][key]])),
+			updated_by: { type: 'string', minLength: 1, maxLength: 128 },
+		},
+		additionalProperties: false,
+		description: [
+			`POST body. Required resource fields: ${spec.required.join(', ')}.`,
+			`Nullable (optional, accept null): ${spec.nullable.join(', ')}.`,
+			'Server metadata (id, revision, created_at, updated_at) is never accepted.',
+			BYTE_BUDGET_NOTE,
+		].join(' '),
+	};
+}
+
+function patchSchema(kind: ResourceKind) {
+	const immutable = new Set(IMMUTABLE_PATCH_FIELDS[kind] ?? []);
+	const mutableKeys = RESOURCE_FIELD_KEYS[kind].filter((key) => !immutable.has(key));
+	return {
+		type: 'object',
+		required: ['revision', 'updated_by'],
+		properties: {
+			...Object.fromEntries(mutableKeys.map((key) => [key, KIND_PROPS[kind][key]])),
+			revision: { type: 'integer', minimum: 1 },
+			updated_by: { type: 'string', minLength: 1, maxLength: 128 },
+		},
+		additionalProperties: false,
+		description: [
+			'Partial update: supply only the fields to change; omitted fields keep',
+			'their stored value and explicit null clears nullable fields.',
+			`Immutable fields rejected: ${(IMMUTABLE_PATCH_FIELDS[kind] ?? []).join(', ') || 'none'}.`,
+			BYTE_BUDGET_NOTE,
+		].join(' '),
+	};
+}
+
+const recordRef = (kind: ResourceKind) => ({ $ref: `#/components/schemas/${kind}` });
 
 const orderSchema = {
 	type: 'object',
 	required: ['collection', 'items', 'revision', 'created_at', 'updated_at', 'updated_by'],
 	properties: {
 		collection: { type: 'string' },
-		items: { type: 'array', items: { $ref: '#/components/schemas/Record' } },
+		items: {
+			type: 'array',
+			items: { type: 'string', format: 'uuid' },
+			maxItems: LIMITS.orderIds,
+			description:
+				'Member record ids in order — the order is the id array itself ' +
+				'(spec §4); fetch bodies via the resource endpoints or /snapshot.',
+		},
 		revision: { type: 'integer', minimum: 1 },
-		created_at: { type: 'string', format: 'date-time' },
-		updated_at: { type: 'string', format: 'date-time' },
+		created_at: dateTime,
+		updated_at: dateTime,
 		updated_by: { type: 'string' },
 	},
-};
+	additionalProperties: false,
+} as const;
 
 const FILTER_PARAMS: Record<ResourceKind, Record<string, object>> = {
 	projects: {
@@ -272,113 +404,103 @@ const orderIdParam = {
 	required: true,
 	schema: { type: 'string' },
 	description:
-		'Order collection key, e.g. `projects`, `agents`, `projects:<projectId>:goals`, `goals:<goalId>:agents`.',
+		'Order collection key — exactly one of `projects`, `agents`, ' +
+		'`projects:<projectId>:goals`, `goals:<goalId>:agents` (spec §4).',
 };
 
-const writeResponses = {
-	200: {
-		description: 'Record',
-		headers: SECURITY_HEADERS,
-		content: { 'application/json': { schema: { $ref: '#/components/schemas/Record' } } },
+const record200 = (kind: ResourceKind) => ({
+	description: 'Record',
+	headers: SECURITY_HEADERS,
+	content: { 'application/json': { schema: recordRef(kind) } },
+});
+
+const record201 = (kind: ResourceKind) => ({
+	description: 'Created record',
+	headers: {
+		...SECURITY_HEADERS,
+		Location: { schema: { type: 'string' }, description: 'URL of the created record.' },
 	},
-	201: {
-		description: 'Created record',
-		headers: {
-			...SECURITY_HEADERS,
-			Location: { schema: { type: 'string' }, description: 'URL of the created record.' },
-		},
-		content: { 'application/json': { schema: { $ref: '#/components/schemas/Record' } } },
-	},
-	409: errorResponse(
+	content: { 'application/json': { schema: recordRef(kind) } },
+});
+
+const writeResponses = (kind: ResourceKind) => ({
+	200: record200(kind),
+	201: record201(kind),
+	409: conflictResponse(
 		'revision_conflict / reference_in_use / duplicate_session / stale_observation',
 	),
-	413: errorResponse('payload_too_large'),
-	415: errorResponse('unsupported_media_type'),
-	422: errorResponse('invalid_reference / invalid_value'),
-};
+	...bodyResponses,
+	422: invalidResponse('invalid_reference / invalid_order / invalid_value'),
+});
 
 function resourcePaths(kind: ResourceKind) {
-	const props = recordSchema(kind).properties;
-	const createBody = {
-		type: 'object',
-		required: ['updated_by'],
-		properties: { ...props, updated_by: { type: 'string', minLength: 1 } },
-		additionalProperties: false,
-	};
-	const patchBody = {
-		type: 'object',
-		required: ['revision', 'updated_by'],
-		properties: {
-			...Object.fromEntries(
-				Object.entries(props).filter(
-					([k]) => !['id', 'revision', 'created_at', 'updated_at', 'updated_by'].includes(k),
-				),
-			),
-			revision: { type: 'integer', minimum: 1 },
-			updated_by: { type: 'string', minLength: 1 },
-		},
-		additionalProperties: false,
-	};
-	const listResponse = {
-		description: 'Page of records',
-		headers: SECURITY_HEADERS,
-		content: {
-			'application/json': {
-				schema: {
-					type: 'object',
-					required: ['items', 'next_cursor'],
-					properties: {
-						items: { type: 'array', items: { $ref: '#/components/schemas/Record' } },
-						next_cursor: { type: ['string', 'null'] },
-					},
-				},
-			},
-		},
-	};
 	const base = `/${kind}`;
+	const singular = kind.slice(0, -1);
 	return {
 		[base]: {
 			get: {
 				operationId: `list${kind[0].toUpperCase()}${kind.slice(1)}`,
 				summary: `List ${kind}`,
 				parameters: [...paginationParams, ...Object.values(FILTER_PARAMS[kind])],
-				responses: { 200: listResponse, ...COMMON_ERROR_RESPONSES },
+				responses: {
+					200: {
+						description: 'Page of records',
+						headers: SECURITY_HEADERS,
+						content: {
+							'application/json': {
+								schema: {
+									type: 'object',
+									required: ['items', 'next_cursor'],
+									properties: {
+										items: { type: 'array', items: recordRef(kind) },
+										next_cursor: { type: ['string', 'null'] },
+									},
+								},
+							},
+						},
+					},
+					400: bodyResponses[400],
+					429: rateLimitedResponse,
+					503: COMMON_ERROR_RESPONSES[503],
+					405: METHOD_NOT_ALLOWED,
+				},
 			},
 			post: {
 				operationId: `create${kind[0].toUpperCase()}${kind.slice(1)}`,
-				summary: `Create ${kind.slice(0, -1)}`,
+				summary: `Create ${singular}`,
 				requestBody: {
 					required: true,
-					content: { 'application/json': { schema: createBody } },
+					content: { 'application/json': { schema: createSchema(kind) } },
 				},
-				responses: writeResponses,
+				responses: { ...writeResponses(kind), 405: METHOD_NOT_ALLOWED },
 			},
 		},
 		[`${base}/{id}`]: {
 			get: {
 				operationId: `get${kind[0].toUpperCase()}${kind.slice(1)}`,
-				summary: `Get ${kind.slice(0, -1)}`,
+				summary: `Get ${singular}`,
 				parameters: [idParam],
 				responses: {
-					200: writeResponses[200],
-					404: errorResponse('not_found'),
-					429: COMMON_ERROR_RESPONSES[429],
+					200: record200(kind),
+					404: notFoundResponse,
+					429: rateLimitedResponse,
 					503: COMMON_ERROR_RESPONSES[503],
+					405: METHOD_NOT_ALLOWED,
 				},
 			},
 			patch: {
 				operationId: `patch${kind[0].toUpperCase()}${kind.slice(1)}`,
-				summary: `Partially update ${kind.slice(0, -1)}`,
+				summary: `Partially update ${singular}`,
 				parameters: [idParam],
 				requestBody: {
 					required: true,
-					content: { 'application/json': { schema: patchBody } },
+					content: { 'application/json': { schema: patchSchema(kind) } },
 				},
-				responses: writeResponses,
+				responses: { ...writeResponses(kind), 405: METHOD_NOT_ALLOWED },
 			},
 			delete: {
 				operationId: `delete${kind[0].toUpperCase()}${kind.slice(1)}`,
-				summary: `Delete ${kind.slice(0, -1)}`,
+				summary: `Delete ${singular}`,
 				parameters: [
 					idParam,
 					{
@@ -398,42 +520,121 @@ function resourcePaths(kind: ResourceKind) {
 				responses: {
 					204: { description: 'Deleted', headers: SECURITY_HEADERS },
 					400: errorResponse('invalid_body (missing If-Match / X-Updated-By)'),
-					404: errorResponse('not_found'),
-					409: errorResponse('revision_conflict / reference_in_use'),
-					429: COMMON_ERROR_RESPONSES[429],
+					404: notFoundResponse,
+					409: conflictResponse('revision_conflict / reference_in_use'),
+					429: rateLimitedResponse,
 					503: COMMON_ERROR_RESPONSES[503],
+					405: METHOD_NOT_ALLOWED,
 				},
 			},
 		},
 	};
 }
 
+/* ------------------------------------------------------------------ */
+/* order request bodies                                                 */
+/* ------------------------------------------------------------------ */
+
+const orderMetaProps = {
+	revision: { type: 'integer', minimum: 1 },
+	updated_by: { type: 'string', minLength: 1, maxLength: 128 },
+} as const;
+
+const uuidProp = { type: 'string', format: 'uuid' } as const;
+const anchorProps = {
+	before: uuidProp,
+	after: uuidProp,
+	position: { type: 'string', enum: ['first', 'last'] },
+} as const;
+
+const ANCHOR_RULE =
+	'Exactly one of `before`, `after` or `position` is required. ' +
+	'On an empty target list only `position` is accepted.';
+
 const orderPutBody = {
 	type: 'object',
 	required: ['items', 'revision', 'updated_by'],
 	properties: {
-		items: { type: 'array', items: { type: 'string', format: 'uuid' }, maxItems: LIMITS.orderIds },
-		revision: { type: 'integer', minimum: 1 },
-		updated_by: { type: 'string', minLength: 1 },
+		items: {
+			type: 'array',
+			items: uuidProp,
+			maxItems: LIMITS.orderIds,
+		},
+		...orderMetaProps,
 	},
 	additionalProperties: false,
+	description:
+		'Full replacement. On full collections (`projects`, `agents`, ' +
+		'`projects:<id>:goals`) `items` must be an exact permutation of the ' +
+		'current members; on the subset collection (`goals:<id>:agents`) any ' +
+		'duplicate-free list of existing agent ids is accepted.',
 };
 
 const orderPatchBody = {
-	type: 'object',
-	required: ['op', 'revision', 'updated_by'],
-	properties: {
-		op: { type: 'string', enum: ['move', 'swap', 'insert', 'remove'] },
-		id: { type: 'string', format: 'uuid' },
-		ids: { type: 'array', items: { type: 'string', format: 'uuid' }, minItems: 2, maxItems: 2 },
-		before: { type: 'string', format: 'uuid' },
-		after: { type: 'string', format: 'uuid' },
-		position: { type: 'string', enum: ['first', 'last'] },
-		revision: { type: 'integer', minimum: 1 },
-		updated_by: { type: 'string', minLength: 1 },
-	},
-	additionalProperties: false,
+	oneOf: [
+		{
+			type: 'object',
+			required: ['op', 'id', 'revision', 'updated_by'],
+			properties: {
+				op: { type: 'string', const: 'move' },
+				id: uuidProp,
+				...anchorProps,
+				...orderMetaProps,
+			},
+			additionalProperties: false,
+			description: `move: relocate member \`id\`. ${ANCHOR_RULE}`,
+		},
+		{
+			type: 'object',
+			required: ['op', 'ids', 'revision', 'updated_by'],
+			properties: {
+				op: { type: 'string', const: 'swap' },
+				ids: {
+					type: 'array',
+					items: uuidProp,
+					minItems: 2,
+					maxItems: 2,
+				},
+				...orderMetaProps,
+			},
+			additionalProperties: false,
+			description: 'swap: exchange two different member ids.',
+		},
+		{
+			type: 'object',
+			required: ['op', 'id', 'revision', 'updated_by'],
+			properties: {
+				op: { type: 'string', const: 'insert' },
+				id: uuidProp,
+				...anchorProps,
+				...orderMetaProps,
+			},
+			additionalProperties: false,
+			description: `insert: add a non-member id (subset collections only). ${ANCHOR_RULE}`,
+		},
+		{
+			type: 'object',
+			required: ['op', 'id', 'revision', 'updated_by'],
+			properties: {
+				op: { type: 'string', const: 'remove' },
+				id: uuidProp,
+				...orderMetaProps,
+			},
+			additionalProperties: false,
+			description: 'remove: drop a member id (subset collections only).',
+		},
+	],
 };
+
+const order200 = {
+	description: 'Order',
+	headers: SECURITY_HEADERS,
+	content: { 'application/json': { schema: orderSchema } },
+};
+
+/* ------------------------------------------------------------------ */
+/* document                                                            */
+/* ------------------------------------------------------------------ */
 
 export const OPENAPI_DOC = {
 	openapi: '3.1.0',
@@ -459,7 +660,7 @@ export const OPENAPI_DOC = {
 						headers: SECURITY_HEADERS,
 						content: { 'application/json': { schema: { type: 'object' } } },
 					},
-					429: COMMON_ERROR_RESPONSES[429],
+					429: rateLimitedResponse,
 					503: COMMON_ERROR_RESPONSES[503],
 				},
 			},
@@ -487,20 +688,21 @@ export const OPENAPI_DOC = {
 										'as_of',
 									],
 									properties: {
-										projects: { type: 'array', items: { $ref: '#/components/schemas/Record' } },
-										goals: { type: 'array', items: { $ref: '#/components/schemas/Record' } },
-										sessions: { type: 'array', items: { $ref: '#/components/schemas/Record' } },
-										prompts: { type: 'array', items: { $ref: '#/components/schemas/Record' } },
-										agents: { type: 'array', items: { $ref: '#/components/schemas/Record' } },
-										runtimes: { type: 'array', items: { $ref: '#/components/schemas/Record' } },
+										projects: { type: 'array', items: recordRef('projects') },
+										goals: { type: 'array', items: recordRef('goals') },
+										sessions: { type: 'array', items: recordRef('sessions') },
+										prompts: { type: 'array', items: recordRef('prompts') },
+										agents: { type: 'array', items: recordRef('agents') },
+										runtimes: { type: 'array', items: recordRef('runtimes') },
 										orders: { type: 'array', items: orderSchema },
-										as_of: { type: 'string', format: 'date-time' },
+										as_of: dateTime,
 									},
+									additionalProperties: false,
 								},
 							},
 						},
 					},
-					429: COMMON_ERROR_RESPONSES[429],
+					429: rateLimitedResponse,
 					503: COMMON_ERROR_RESPONSES[503],
 				},
 			},
@@ -527,7 +729,10 @@ export const OPENAPI_DOC = {
 							},
 						},
 					},
-					...COMMON_ERROR_RESPONSES,
+					400: bodyResponses[400],
+					429: rateLimitedResponse,
+					503: COMMON_ERROR_RESPONSES[503],
+					405: METHOD_NOT_ALLOWED,
 				},
 			},
 		},
@@ -537,42 +742,30 @@ export const OPENAPI_DOC = {
 				summary: 'Get an order collection',
 				parameters: [orderIdParam],
 				responses: {
-					200: {
-						description: 'Order',
-						headers: SECURITY_HEADERS,
-						content: { 'application/json': { schema: orderSchema } },
-					},
-					404: errorResponse('not_found'),
-					429: COMMON_ERROR_RESPONSES[429],
+					200: order200,
+					404: notFoundResponse,
+					429: rateLimitedResponse,
 					503: COMMON_ERROR_RESPONSES[503],
+					405: METHOD_NOT_ALLOWED,
 				},
 			},
 			put: {
 				operationId: 'replaceOrder',
 				summary: 'Replace an order collection',
-				description:
-					'Full replacement. On full collections `items` must be an exact ' +
-					'permutation of current members; on subset collections any ' +
-					'duplicate-free member list is accepted.',
 				parameters: [orderIdParam],
 				requestBody: {
 					required: true,
 					content: { 'application/json': { schema: orderPutBody } },
 				},
 				responses: {
-					200: {
-						description: 'Order',
-						headers: SECURITY_HEADERS,
-						content: { 'application/json': { schema: orderSchema } },
-					},
-					400: errorResponse('invalid_body / invalid_query'),
-					404: errorResponse('not_found'),
-					409: errorResponse('revision_conflict'),
-					413: errorResponse('payload_too_large'),
-					415: errorResponse('unsupported_media_type'),
-					422: errorResponse('invalid_order / invalid_value'),
-					429: COMMON_ERROR_RESPONSES[429],
+					200: order200,
+					...bodyResponses,
+					404: notFoundResponse,
+					409: conflictResponse('revision_conflict'),
+					422: invalidResponse('invalid_order / invalid_value'),
+					429: rateLimitedResponse,
 					503: COMMON_ERROR_RESPONSES[503],
+					405: METHOD_NOT_ALLOWED,
 				},
 			},
 			patch: {
@@ -584,19 +777,14 @@ export const OPENAPI_DOC = {
 					content: { 'application/json': { schema: orderPatchBody } },
 				},
 				responses: {
-					200: {
-						description: 'Order',
-						headers: SECURITY_HEADERS,
-						content: { 'application/json': { schema: orderSchema } },
-					},
-					400: errorResponse('invalid_body'),
-					404: errorResponse('not_found'),
-					409: errorResponse('revision_conflict'),
-					413: errorResponse('payload_too_large'),
-					415: errorResponse('unsupported_media_type'),
-					422: errorResponse('invalid_order'),
-					429: COMMON_ERROR_RESPONSES[429],
+					200: order200,
+					...bodyResponses,
+					404: notFoundResponse,
+					409: conflictResponse('revision_conflict'),
+					422: invalidResponse('invalid_order'),
+					429: rateLimitedResponse,
 					503: COMMON_ERROR_RESPONSES[503],
+					405: METHOD_NOT_ALLOWED,
 				},
 			},
 		},
@@ -604,7 +792,8 @@ export const OPENAPI_DOC = {
 	},
 	components: {
 		schemas: {
-			Record: recordSchema('projects'),
+			...Object.fromEntries(RESOURCE_KINDS.map((kind) => [kind, recordSchema(kind)])),
+			Order: orderSchema,
 		},
 	},
 } as const;

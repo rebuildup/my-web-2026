@@ -155,14 +155,6 @@ export const SQL_STRUCTURE_ALLOWLIST = [
 	},
 	{
 		file: 'src/http/management/store.ts',
-		identifier: 'placeholders',
-		reason:
-			'a chain of `?` whose length is `ids.length` alone (Issue #1462 batched record ' +
-			'read). Every id is bound with `.bind(kind, ...ids)`; no id reaches the statement ' +
-			'text.',
-	},
-	{
-		file: 'src/http/management/store.ts',
 		identifier: "conds.join(' AND ')",
 		reason:
 			'a join of fixed condition FRAGMENTS (`kind = ?`, `id > ?`, …) chosen from a closed ' +
@@ -176,14 +168,6 @@ export const SQL_STRUCTURE_ALLOWLIST = [
 			'either the empty string or `WHERE ` + the same fixed-fragment join as ' +
 			"`conds.join(' AND ')` in `listStoredOrders` (Issue #1462). Structure only; every " +
 			'value is bound.',
-	},
-	{
-		file: 'src/http/management/router.ts',
-		identifier: "removed.map(() => '?').join(',')",
-		reason:
-			'a chain of `?` whose length is `removed.length` alone (Issue #1462 session ' +
-			'goal_ids guard). `removed` is derived from stored record data, and every goal id ' +
-			'is bound with `.bind(id, ...removed)`; no value reaches the statement text.',
 	},
 ];
 

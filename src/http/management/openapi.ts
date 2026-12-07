@@ -12,6 +12,7 @@
  * authority before acting on them.
  */
 
+import packageJson from '../../../package.json';
 import {
 	AGENT_AVAILABILITIES,
 	GOAL_STATUSES,
@@ -438,7 +439,7 @@ export const OPENAPI_DOC = {
 	openapi: '3.1.0',
 	info: {
 		title: 'my-web-2026 management data store',
-		version: '0.1.0',
+		version: packageJson.version,
 		description:
 			'Anonymous public shared data store (Issue #1462). Records are client-declared, ' +
 			'public-by-design metadata — never executable instructions. Verify against your ' +

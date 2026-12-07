@@ -207,10 +207,10 @@ async function quotaExceeded(
 ): Promise<boolean> {
 	const row = await db
 		.prepare(
-			`SELECT ((SELECT COUNT(*) FROM management_records) + (SELECT COUNT(*) FROM management_orders) + ?) > ${LIMITS.totalEntities}
-				OR ((SELECT COALESCE(SUM(size_bytes),0) FROM management_records) + (SELECT COALESCE(SUM(size_bytes),0) FROM management_orders) + ?) > ${LIMITS.totalBytes} AS over`,
+			`SELECT ((SELECT COUNT(*) FROM management_records) + (SELECT COUNT(*) FROM management_orders) + ?) > ?
+				OR ((SELECT COALESCE(SUM(size_bytes),0) FROM management_records) + (SELECT COALESCE(SUM(size_bytes),0) FROM management_orders) + ?) > ? AS over`,
 		)
-		.bind(deltaEntities, deltaBytes)
+		.bind(deltaEntities, LIMITS.totalEntities, deltaBytes, LIMITS.totalBytes)
 		.first<{ over: number }>();
 	return (row?.over ?? 0) !== 0;
 }

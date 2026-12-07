@@ -850,8 +850,9 @@ Exit 1 means one of two things: an interpolated statement, or an
 `SQL_STRUCTURE_ALLOWLIST` entry the scan never reached (dead
 configuration). Adding an entry is a reviewable decision: it must name
 the file, the interpolated identifier, and why the value cannot carry
-user input. The current entries live in `src/portfolio/load.ts` and
-`src/cloudflare/d1-backup.ts` and are **structure, never data**:
+user input. The current entries live in `src/portfolio/load.ts`,
+`src/cloudflare/d1-backup.ts` and `src/http/management/` and are
+**structure, never data**:
 
 | File | Identifier | Shape |
 | --- | --- | --- |
@@ -862,6 +863,12 @@ user input. The current entries live in `src/portfolio/load.ts` and
 | `src/cloudflare/d1-backup.ts` | `quoteIdentifier(table.name)` | a restore's table name, validated by `isBareIdentifier` in `parseD1Backup` before any statement is built (Issue #461) |
 | `src/cloudflare/d1-backup.ts` | `columns` | the restore's comma-separated column list; each name is a validated `quoteIdentifier` (Issue #461) |
 | `src/cloudflare/d1-backup.ts` | `placeholders` | one `?` per exported column; every row value is bound with `.bind(...)` (Issue #461) |
+| `src/http/management/store.ts` | `RECORD_COLS` | fixed column-name list for `management_records`; compile-time literal, every compared value bound (Issue #1462) |
+| `src/http/management/store.ts` | `ORDER_COLS` | fixed column-name list for `management_orders`; same contract (Issue #1462) |
+| `src/http/management/store.ts` | `placeholders` | one `?` per batched-read id; every id bound with `.bind(kind, ...ids)` (Issue #1462) |
+| `src/http/management/store.ts` | `conds.join(' AND ')` | join of fixed condition fragments from a closed set in `listStoredRecords`; values pushed to `params` and bound (Issue #1462) |
+| `src/http/management/store.ts` | `where` | empty string or `WHERE ` + the same fixed-fragment join in `listStoredOrders` (Issue #1462) |
+| `src/http/management/router.ts` | `removed.map(() => '?').join(',')` | one `?` per removed goal id; every id bound with `.bind(id, ...removed)` (Issue #1462) |
 
 They are **live** only because those files pass their statements to
 `prepare()` inline. Write the statement inline; a `const sql = …` in
@@ -880,6 +887,7 @@ combination of that reading and review:
 | `src/http/reactions/reactions.ts` (`REACTION_INSERT_SQL`, `REACTION_LOOKUP_SQL`) | module-level string constant | runtime suite (`PUT` / `DELETE` / `GET /api/v1/reactions`) |
 | `src/portfolio/load.ts` (`prevSql`, `nextSql` in `loadPortfolioAdjacent`) | local string constant | runtime suite (portfolio slug read) |
 | `src/reactions/emoji-catalog.ts` (`loadCatalog`) | `cond ? 'literal A' : 'literal B'` | `src/reactions/emoji-catalog.test.ts` (home widget read; no user input reaches either branch) |
+| `src/http/management/store.ts` (`Cond.sql` fragments via `buildGuard`, `referenceConds`, `sessionGoalRemovalCond`, `quotaConds`) | fixed SQL literals joined with ` AND `, values bound through `.bind(...)` | management contract suite (`test/integration/management*.test.ts`) exercises every fragment through real D1; fragments are literals or `?`-chains in the same file |
 
 Two further limits are deliberate and documented in the gate's own
 docstring: string concatenation inside a call argument

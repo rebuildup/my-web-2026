@@ -138,6 +138,53 @@ export const SQL_STRUCTURE_ALLOWLIST = [
 			'alone and every row value is passed through `.bind(...row.map(decodeValue))`, so ' +
 			'the row content is never spliced into the statement.',
 	},
+	{
+		file: 'src/http/management/store.ts',
+		identifier: 'RECORD_COLS',
+		reason:
+			'a fixed column-name list for `management_records` (Issue #1462). The constant is ' +
+			'a compile-time literal in the same file — every value the statement compares ' +
+			'against is still bound with `.bind(...)`.',
+	},
+	{
+		file: 'src/http/management/store.ts',
+		identifier: 'ORDER_COLS',
+		reason:
+			'a fixed column-name list for `management_orders` (Issue #1462). Same contract as ' +
+			'`RECORD_COLS`: compile-time structure, every compared value bound.',
+	},
+	{
+		file: 'src/http/management/store.ts',
+		identifier: 'placeholders',
+		reason:
+			'a chain of `?` whose length is `ids.length` alone (Issue #1462 batched record ' +
+			'read). Every id is bound with `.bind(kind, ...ids)`; no id reaches the statement ' +
+			'text.',
+	},
+	{
+		file: 'src/http/management/store.ts',
+		identifier: "conds.join(' AND ')",
+		reason:
+			'a join of fixed condition FRAGMENTS (`kind = ?`, `id > ?`, …) chosen from a closed ' +
+			'set in `listStoredRecords` (Issue #1462). The fragments are literals in the same ' +
+			'function and every compared value is pushed into `params` and bound.',
+	},
+	{
+		file: 'src/http/management/store.ts',
+		identifier: 'where',
+		reason:
+			'either the empty string or `WHERE ` + the same fixed-fragment join as ' +
+			"`conds.join(' AND ')` in `listStoredOrders` (Issue #1462). Structure only; every " +
+			'value is bound.',
+	},
+	{
+		file: 'src/http/management/router.ts',
+		identifier: "removed.map(() => '?').join(',')",
+		reason:
+			'a chain of `?` whose length is `removed.length` alone (Issue #1462 session ' +
+			'goal_ids guard). `removed` is derived from stored record data, and every goal id ' +
+			'is bound with `.bind(id, ...removed)`; no value reaches the statement text.',
+	},
 ];
 
 /**

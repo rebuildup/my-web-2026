@@ -146,6 +146,21 @@ export default defineConfig({
 						namespace_id: RATE_LIMIT_NAMESPACES[RATE_LIMIT_BINDING.READ],
 						simple: { ...RATE_LIMITS[RATE_LIMIT_BINDING.READ] },
 					},
+					// Issue #1462 — management buckets are real bindings
+					// here too, so the limiter tests exercise the actual
+					// namespace and budget.
+					[RATE_LIMIT_BINDING.MANAGEMENT_READ]: {
+						namespace_id: RATE_LIMIT_NAMESPACES[RATE_LIMIT_BINDING.MANAGEMENT_READ],
+						simple: { ...RATE_LIMITS[RATE_LIMIT_BINDING.MANAGEMENT_READ] },
+					},
+					[RATE_LIMIT_BINDING.MANAGEMENT_WRITE]: {
+						namespace_id: RATE_LIMIT_NAMESPACES[RATE_LIMIT_BINDING.MANAGEMENT_WRITE],
+						simple: { ...RATE_LIMITS[RATE_LIMIT_BINDING.MANAGEMENT_WRITE] },
+					},
+					[RATE_LIMIT_BINDING.MANAGEMENT_SNAPSHOT]: {
+						namespace_id: RATE_LIMIT_NAMESPACES[RATE_LIMIT_BINDING.MANAGEMENT_SNAPSHOT],
+						simple: { ...RATE_LIMITS[RATE_LIMIT_BINDING.MANAGEMENT_SNAPSHOT] },
+					},
 				},
 				// Dummy values for the secret bindings. A test asserts the
 				// NAME is required and the value is never read back, so a

@@ -252,6 +252,21 @@ export default defineConfig({
 					namespace: RATE_LIMIT_NAMESPACES[RATE_LIMIT_BINDING.READ],
 					simple: { ...RATE_LIMITS[RATE_LIMIT_BINDING.READ] },
 				}),
+				// Issue #1462 — dedicated management-store buckets
+				// (docs/domain/management.md §6). Separate namespaces so
+				// anonymous management traffic has its own budget.
+				[RATE_LIMIT_BINDING.MANAGEMENT_READ]: bindings.rateLimit({
+					namespace: RATE_LIMIT_NAMESPACES[RATE_LIMIT_BINDING.MANAGEMENT_READ],
+					simple: { ...RATE_LIMITS[RATE_LIMIT_BINDING.MANAGEMENT_READ] },
+				}),
+				[RATE_LIMIT_BINDING.MANAGEMENT_WRITE]: bindings.rateLimit({
+					namespace: RATE_LIMIT_NAMESPACES[RATE_LIMIT_BINDING.MANAGEMENT_WRITE],
+					simple: { ...RATE_LIMITS[RATE_LIMIT_BINDING.MANAGEMENT_WRITE] },
+				}),
+				[RATE_LIMIT_BINDING.MANAGEMENT_SNAPSHOT]: bindings.rateLimit({
+					namespace: RATE_LIMIT_NAMESPACES[RATE_LIMIT_BINDING.MANAGEMENT_SNAPSHOT],
+					simple: { ...RATE_LIMITS[RATE_LIMIT_BINDING.MANAGEMENT_SNAPSHOT] },
+				}),
 				ASSETS: bindings.assets(),
 				...localApiModeBinding(isProduction),
 				...dataSourceBinding(isProduction),

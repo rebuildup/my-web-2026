@@ -73,6 +73,26 @@ const D1_BACKUP_LINES = [
 	']);',
 ].join('\n');
 
+/**
+ * The allowlisted structure `src/http/management/` issues (Issue #1462):
+ * fixed column lists, `?`-chains and fixed WHERE fragments, all with
+ * bound values. Staged for the same reachability reason as
+ * `BATCHED_LINES` / `D1_BACKUP_LINES` — the expression text inside each
+ * `${…}` must match the allowlist identifier byte for byte.
+ */
+const MANAGEMENT_STORE_LINES = [
+	'const RECORD_COLS = "kind, id, data";',
+	'const ORDER_COLS = "collection, ids";',
+	'const conds = ["kind = ?"];',
+	'const where = conds.length > 0 ? `WHERE ${conds.join(\' AND \')}` : "";',
+	'return db.prepare(`SELECT ${RECORD_COLS} FROM management_records WHERE kind = ? AND id IN (SELECT value FROM json_each(?))`).bind(kind, JSON.stringify(ids)).all();',
+	"return db.prepare(`SELECT ${RECORD_COLS} FROM management_records WHERE ${conds.join(' AND ')} ORDER BY id ASC LIMIT ?`).bind(...params).all();",
+	'return db.prepare(`SELECT ${ORDER_COLS} FROM management_orders ${where} ORDER BY collection ASC`).bind(...params).all();',
+].join('\n');
+
+const MANAGEMENT_ROUTER_LINES =
+	'return db.prepare(`SELECT COUNT(*) FROM management_records WHERE kind = ? AND id IN (SELECT value FROM json_each(?))`).bind(kind, JSON.stringify(ids)).first();';
+
 describe('check-d1-sql-binding — argument reader', () => {
 	it('keeps parentheses that belong to the argument', () => {
 		const source = "db.prepare('SELECT * FROM t WHERE a = ?1 AND b IN (SELECT 1)').run()";
@@ -174,6 +194,8 @@ describe('check-d1-sql-binding — fixture tree', () => {
 				...BATCHED_LINES,
 			].join('\n'),
 			'src/cloudflare/d1-backup.ts': D1_BACKUP_LINES,
+			'src/http/management/store.ts': MANAGEMENT_STORE_LINES,
+			'src/http/management/router.ts': MANAGEMENT_ROUTER_LINES,
 		});
 		try {
 			const unused = unusedAllowlistEntries({ root });
@@ -194,6 +216,8 @@ describe('check-d1-sql-binding — fixture tree', () => {
 				...BATCHED_LINES,
 			].join('\n'),
 			'src/cloudflare/d1-backup.ts': D1_BACKUP_LINES,
+			'src/http/management/store.ts': MANAGEMENT_STORE_LINES,
+			'src/http/management/router.ts': MANAGEMENT_ROUTER_LINES,
 		});
 		try {
 			assert.deepEqual(unusedAllowlistEntries({ root }), []);

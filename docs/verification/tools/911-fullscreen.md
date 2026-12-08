@@ -15,7 +15,7 @@
 
 | 項目 | 内容 |
 | --- | --- |
-| サーバ | `pnpm run build` → `node scripts/sync-cf-build-output.mjs` → `pnpm preview --strictPort` |
+| サーバ | `pnpm run build` → `node scripts/sync-cf/build-output.mjs` → `pnpm preview --strictPort` |
 | before | base `b9930547`（`release-0-8-2`）の `src/routes/tools.$slug.tsx` のみを差し込んだ状態でビルド（port 4200） |
 | after | branch `911` head（`cd6958ac`）でビルド（port 4300） |
 | ブラウザ | リポジトリ同梱 `@playwright/test` の Chromium、DPR 1 |
@@ -94,6 +94,6 @@ Tool 成果物（`/tools/<slug>/app/**`）は before / after とも同一の
   #910（スタイル崩れ — 本記録の範囲外）
 - 実装: `src/routes/tools.$slug.tsx`（`frameArea` / `gateArea` / `ToolChrome`）
 - 契約の更新: `src/editorial/structured-data/contract.json`、
-  `e2e/nav.spec.ts`、`e2e/tools-prototype.spec.ts`、
-  `scripts/check-a11y-heading-landmarks.mjs`、
-  `scripts/prod-smoke-routes.mjs`（コメントのみ、roster 変更なし）
+  `browser/nav.spec.ts`、`browser/tools/prototype.spec.ts`、
+  `scripts/check-a11y/landmarks/rules.mjs`、
+  `scripts/prod/smoke-routes.mjs`（コメントのみ、roster 変更なし）

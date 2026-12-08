@@ -12,7 +12,7 @@ ADR-0018 §2.11（本文とメディアは authoring の一部）。owner 指示
 | --- | --- | --- |
 | Notion の authoring database のページ | 69（2026-11-04 の単発書き込みで本文 916 ブロック投入済み） | `notion-media-write-2026-11-04.md` |
 | うち旧テストフィクスチャ（`test-otu-*`、分類台帳 `mechanical_drop` = 非作品） | **9 ページが `Published` + `Public`** | page property 実測 |
-| ingest（`sync-portfolio-notion.mjs`）が fail-closed する block | `kosen-fes-2025` ページの外部 image block（www.ube-k.ac.jp）— サーバが top page へ 302 し、証明書が `*.sakura.ne.jp`（hostname 不一致）で Node の fetch は検証に失敗。**URL は恒久的に到達不能** | block 実測 + curl 実測 |
+| ingest（`scripts/sync/portfolio-notion.mjs`）が fail-closed する block | `kosen-fes-2025` ページの外部 image block（www.ube-k.ac.jp）— サーバが top page へ 302 し、証明書が `*.sakura.ne.jp`（hostname 不一致）で Node の fetch は検証に失敗。**URL は恒久的に到達不能** | block 実測 + curl 実測 |
 | 旧 DB にバイトが無い外部ホットリンク画像 | 8（同記録 §1）。ube-k.ac.jp の 1 件がこの block | 同 |
 
 ## 1. 操作 1 — テストフィクスチャ 9 ページを Draft へ
@@ -47,7 +47,7 @@ block の PATCH は `file_upload` source を受け付けない（実測:
 ## 3. 操作 3 — ingest 再実行 → committed snapshot 更新
 
 ```
-$ infisical run --env=dev --path=/ -- node scripts/sync-portfolio-notion.mjs --r2-target=local
+$ infisical run --env=dev --path=/ -- node scripts/sync/portfolio-notion.mjs --r2-target=local
 synced records=60 findings=0 skipped_draft=9 media=139 media_bytes=112383184
   media_skipped=1 would_upload=5 upload_bytes=658197 reused=134
   digest=sha256:df7b78a79f7e… written=true

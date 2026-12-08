@@ -17,10 +17,10 @@ unzip -o -q /tmp/att.zip -d .tmp/release-manifest/$SHA
 gh api repos/rebuildup/my-web-2026/actions/artifacts/<build-output-id>/zip > /tmp/bo.zip
 unzip -o -q /tmp/bo.zip -d .tmp/release-bytes/$SHA
 ln -sfn $PWD/.tmp/release-bytes/$SHA .cloudflare/output/v0
-node scripts/check-artifact-attestation.mjs \
+node scripts/check-artifact/attestation.mjs \
   --manifest=.tmp/release-manifest/$SHA/0.21.0/artifact-attestation.json \
   --source-sha=$SHA
-node scripts/check-build-output-artifact.mjs \
+node scripts/check-build/output-artifact.mjs \
   --artifact-dir=.tmp/release-bytes/$SHA \
   --manifest=.tmp/release-manifest/$SHA/0.21.0/artifact-attestation.json
 ```

@@ -43,7 +43,7 @@ export interface TopLangData {
 	[name: string]: Lang;
 }
 
-type Layout = 'compact' | 'normal' | 'donut' | 'donut-vertical' | 'pie';
+type _Layout = 'compact' | 'normal' | 'donut' | 'donut-vertical' | 'pie';
 
 interface TopLangCardOptions {
 	hide?: string[];
@@ -89,7 +89,7 @@ const polarToCartesian = (
 	};
 };
 
-const cartesianToPolar = (
+const _cartesianToPolar = (
 	centerX: number,
 	centerY: number,
 	x: number,
@@ -461,7 +461,7 @@ const createDonutPaths = (
 
 	const totalPercent = percentages.reduce((acc, curr) => acc + curr, 0);
 	for (let i = 0; i < percentages.length; i++) {
-		let percent = parseFloat(
+		const percent = parseFloat(
 			((percentages[i] / totalPercent) * 100).toFixed(2),
 		);
 

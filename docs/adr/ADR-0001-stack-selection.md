@@ -77,8 +77,8 @@ Tailwind CSS is explicitly **not** adopted. Panda CSS is the styling
 system.
 
 Both **raw** and **semantic** token layers are owned by the shipped editorial
-visual language (`src/editorial/tokens.ts` +
-`src/editorial/semantic-tokens.ts`). Primitives are introduced only when an
+visual language (`src/editorial/type/tokens.ts` +
+`src/editorial/type/semantic-tokens.ts`). Primitives are introduced only when an
 actual surface needs them. A generic shared design-system layer is not
 pre-created; a future visual language remains independent until a shared
 obligation is observed. The host visual language is not imposed on external
@@ -130,7 +130,7 @@ CMS structured content lives in Cloudflare D1 as the source of truth.
 R2 is used for image / video / download blobs. D1 (`DB`) and R2
 (`MEDIA`) bindings are declared in `wrangler.jsonc` at 0.1.0 with
 placeholder ids; both have a Vitest SELF smoke in
-`test/integration/`.
+`test/contract/`.
 
 ### 12. Cloudflare service selection
 

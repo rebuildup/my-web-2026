@@ -15,7 +15,7 @@ import {
 	type DiscordPresenceSnapshot,
 	PRESENCE_STATUS_LABELS,
 	PRESENCE_STATUS_TONES,
-} from './types';
+} from './types.ts';
 
 export type {
 	DiscordPresenceCard,

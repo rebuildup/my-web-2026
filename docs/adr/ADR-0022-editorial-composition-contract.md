@@ -13,7 +13,7 @@
 - Supersedes / revises:
   - `docs/verification/design/direction-comparison-0-8-1.md` §4 の運用規則
     「彩色面積は 1 画面 5% 前後を上限」（数値上限としては失効。§3.3）
-  - `src/editorial/semantic-tokens.ts` 冒頭コメントが記述する
+  - `src/editorial/type/semantic-tokens.ts` 冒頭コメントが記述する
     direction B の「color survives only in the classification layer」
     という表面規則の**厳格解釈**（§3.3 — 無彩色グラウンドと墨の操作色は
     維持し、色面の役割を「分類」から「セクションの面」へ拡張する）
@@ -31,7 +31,7 @@
 > 品質の低い画面を組み立てにくくするための制約システムとする」。
 > 本 ADR の各条文はその要件を充足するための engineering decision で
 > あり、owner の個別画面・個別トークンの承認を意味しない
-> （AGENTS.md §6 / `docs/runbook/issue-lifecycle.md`）。
+> （AGENTS.md §6 / `docs/runbook/review/issue-lifecycle.md`）。
 
 ## 0. 決定の出所
 
@@ -94,7 +94,7 @@ Biome 1.9 は JS plugin を持たないため、oxlint 相当は本リポジト�
    ゲートが存在しない。#968 の field panel のように owner 指示で
    例外が増えるたびに文書と実装が乖離する。
 3. **HOME は obligation の連結であり composition ではない**。
-   `src/home/composer.tsx` は masthead → ad banner → hero → guide
+   `src/home/chrome/composer.tsx` は masthead → ad banner → hero → guide
    （924 行）→ projects → ad → data-source badge → capabilities →
    ad → status（5 つの h3 小節）→ ad → contact → footer を縦に
    積み、xl では右に sticky の広告 rail を並走させる。各 section が
@@ -123,7 +123,7 @@ Biome 1.9 は JS plugin を持たないため、oxlint 相当は本リポジト�
 
 ```text
 L0 tokens        色・書体・余白・radius の生値と semantic token
-                 （src/editorial/tokens.ts / semantic-tokens.ts）
+                 （src/editorial/type/tokens.ts / semantic-tokens.ts）
                  → 変更理由: visual language の決定のみ
 L1 layout        面の構成プリミティブ: PageSection / Container /
                  Grid / Stack / Cluster / Split
@@ -144,7 +144,7 @@ L3 pages         obligation（home / portfolio / about / …）と
 
 ### 2.2 構成契約の条文（運用正本は `src/editorial/layout-system.md` 改訂版）
 
-以下は `scripts/check-ui-contract.mjs`（§5）が機械的に検査する条文の
+以下は `scripts/check-ui/contract.mjs`（§5）が機械的に検査する条文の
 骨格である。条文 ID はゲートの違反コードと 1:1 対応させる。
 
 - **C-1 面（surface）の所有**: `<section>` の `paddingBlock`、
@@ -208,7 +208,7 @@ L3 pages         obligation（home / portfolio / about / …）と
   成功した部分である。
 - `accent.category.*`（マークの 3:1 ステップ）と `accent.field.*`
   （面の 500 ステップ）、`mono.ink.onColour` / `onColourInverse`
-  の ink-pairing 規則、contrast gate（`scripts/check-a11y-contrast.mjs`）
+  の ink-pairing 規則、contrast gate（`scripts/check/a11y/contrast.mjs`）
   は維持する。
 
 ### 3.2 追加するもの — セクション tone
@@ -312,13 +312,13 @@ T3 Code の `@shadcn/lint` + Macroscope review agent に相当する
 
 ### 5.1 静的ゲート `ui:contract:check`
 
-`scripts/check-ui-contract.mjs`（`quality/profile.yaml` の
+`scripts/check-ui/contract.mjs`（`quality/profile.yaml` の
 `validate:fast` component として登録、`scripts/*.test.mjs` で
 fixture 検証）:
 
 - C-1〜C-8 の違反検出（§2.2）。`css({...})` オブジェクトリテラルと
   JSX を対象に、owner ごとの allowlist を
-  `quality/ui-contract.json` に記録する。
+  `quality/ui/contract.json` に記録する。
 - `src/editorial/**` は制約の**定義側**であり検査対象外
   （例外は明示 allowlist として列挙）。
 - 検査は決定的・offline・status-only。違反は file:line + 条文 ID
@@ -326,14 +326,14 @@ fixture 検証）:
 
 ### 5.2 レンダリング計測と画像レビュー
 
-- `scripts/capture-design-matrix.mjs`: 主要 route ×
+- `scripts/capture/design/matrix.mjs`: 主要 route ×
   {desktop 1440 / mobile 390} × {light / dark} の screenshot を
   `.tmp/` に生成し、freeze 証拠用に `docs/verification/design/`
   へ昇格する運用は既存 capture 系 script の規約に従う。
-- `scripts/measure-chromatic-share.mjs`: 887-current と同じ
+- `scripts/measure/chromatic.mjs`: 887-current と同じ
   chromatic share 計測を script 化し、**閾値なしの観測値**として
   記録する（合否はレビューが判断）。
-- 実画面レビューの手順書 `docs/runbook/ui-visual-review.md`:
+- 実画面レビューの手順書 `docs/runbook/review/ui-visual.md`:
   desktop/mobile × light/dark の全体像を取得し、余白・整列・近接・
   対比・反復・視線誘導・情報密度・色面構成をチェックリストで
   評価する。コードや axe の結果だけでデザイン良否を判定しない
@@ -343,7 +343,7 @@ fixture 検証）:
   と同じく **diff 範囲に限定した 3 問**にする
   （プリミティブ迂回 / 契約外のスタイル / composition 違反）。
   PR テンプレートまたは review checklist として
-  `docs/runbook/ui-visual-review.md` に収録する。
+  `docs/runbook/review/ui-visual.md` に収録する。
 
 ### 5.3 やらないこと
 
@@ -365,7 +365,7 @@ fixture 検証）:
   4 点で直接対応する。
 - 既存の Panda / semantic token / contrast gate / capture 基盤を
   そのまま使い、新規依存を増やさない。
-- C-1〜C-8 は `check-architecture.mjs` と同じ「宣言 → 機械検査 →
+- C-1〜C-8 は `scripts/check/repo/architecture.mjs` と同じ「宣言 → 機械検査 →
   fixture test」の規約で追加でき、stacked ticket の並列化を妨げない。
 
 ### Negative / Trade-offs

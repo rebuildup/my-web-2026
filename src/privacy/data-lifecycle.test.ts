@@ -1,8 +1,8 @@
 /// <reference path="../../node_modules/@cloudflare/vitest-plugin/types/cloudflare-test.d.ts" />
 import { describe, expect, it } from 'vitest';
-import { ACTOR_COOKIE_MAX_AGE_SECONDS } from '../home/reactions/cookie';
-import { DEDUP_WINDOW_MS } from '../http/access-counter/schema';
-import type { DataLifecycleEntry } from './data-lifecycle';
+import { ACTOR_COOKIE_MAX_AGE_SECONDS } from '../home/reactions/cookie.ts';
+import { DEDUP_WINDOW_MS } from '../http/access/schema.ts';
+import type { DataLifecycleEntry } from './data-lifecycle.ts';
 import {
 	DATA_LIFECYCLE_ENTRIES,
 	DELETION_REQUEST_CHANNEL,
@@ -12,7 +12,7 @@ import {
 	findUnsupportedClaims,
 	getPublishedDataLifecycle,
 	publishedClaimSurface,
-} from './data-lifecycle';
+} from './data-lifecycle.ts';
 
 /**
  * The registry is the public wording's only source (Issue #496), so the
@@ -31,7 +31,7 @@ import {
  *
  * The published-HTML half (the same claim scan plus "the registry's
  * facts really are in the served document") lives in
- * `test/integration/data-lifecycle.test.ts`, because only the Worker
+ * `test/contract/privacy/data-lifecycle.test.ts`, because only the Worker
  * can render a real document.
  */
 
@@ -109,9 +109,9 @@ describe('retention prose is tied to the constants the code owns', () => {
 
 	it('the dedup window sentence is the shipped dedup window', () => {
 		expect(DEDUP_WINDOW_MS).toBe(60 * 60 * 1000);
-		expect(entry('access-counter').retention.statement.ja).toContain('60 分');
-		expect(entry('access-counter').retention.statement.en).toContain('60 minutes');
-		expect(entry('access-counter').retention.kind).toBe('windowed');
+		expect(entry('access').retention.statement.ja).toContain('60 分');
+		expect(entry('access').retention.statement.en).toContain('60 minutes');
+		expect(entry('access').retention.kind).toBe('windowed');
 	});
 
 	it('a store with no purge job is never described as expiring on its own', () => {
@@ -182,7 +182,7 @@ describe('publication is fail-closed', () => {
 		expect(published).toEqual([
 			'actor-cookie',
 			'reaction-rows',
-			'access-counter',
+			'access',
 			'analytics-events',
 			'portfolio-video-embed',
 			'admin-auth',

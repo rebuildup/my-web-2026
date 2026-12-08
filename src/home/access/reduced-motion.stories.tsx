@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import type { ReactNode } from 'react';
-import { usePrefersReducedMotion } from '../../editorial/reduced-motion';
-import type { HomeCounterData } from './load';
-import { CounterTile } from './tiles';
+import { usePrefersReducedMotion } from '../../editorial/reduced-motion.ts';
+import type { HomeCounterData } from './load.ts';
+import { CounterTile } from './tiles.tsx';
 
 /**
  * Reduced-motion fixture (Issue #403).
@@ -47,7 +47,7 @@ import { CounterTile } from './tiles';
  * The reactions widget and every `<video>` are deliberately NOT in this
  * fixture: neither ships motion today (`ReactionsWidget` draws plain
  * buttons, and the repository has no video asset at all), and
- * `scripts/check-reduced-motion.mjs` keeps both facts true —
+ * `scripts/check-reduced/motion.mjs` keeps both facts true —
  * `no-autoplay-motion-media` refuses an autoplaying `<video>` /
  * `<audio>` the day one appears.
  */
@@ -57,7 +57,7 @@ const clock = () => NOW;
 
 /**
  * The fixture states, identified for the capture script
- * (`scripts/capture-a11y-reduced-motion.mjs` asserts this exact set in
+ * (`scripts/capture-a11y-reduced/motion.mjs` asserts this exact set in
  * both preference contexts, so a state that stopped rendering fails
  * instead of shrinking the coverage silently).
  */

@@ -12,7 +12,7 @@ independent change reason from any page or capability.
   enumeration-safe listing walk. The rule is enforced in production
   code by `composeMediaUrl` and `getImageStream`; the adapter and the
   listing walk have no production caller yet, because the custom domain
-  bypasses the Worker. See `docs/security/r2-media-visibility.md`.
+  bypasses the Worker. See `docs/security/data/r2-media-visibility.md`.
 - Home may consume that status, but Home does not own binding behavior.
 - New Cloudflare helpers belong here only when they are governed by the
   Cloudflare runtime contract rather than by one feature.

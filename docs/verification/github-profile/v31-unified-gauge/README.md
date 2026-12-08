@@ -41,7 +41,7 @@ before は `4195ea55` 時点の `v30-l-gauge/stacks-after/`、after は `1393m` 
 - **途中フレーム幾何監査**: 16 SVG × 7 時点（`0 / 0.15 / 0.3 / 0.5 / 0.7 / 0.85 / 1.0`）**0 issues**。全 surface 再生時間 890–1,510ms（§27 上限 1,800ms 以内）。
 - **途中フレーム目視検査での実バグ修正**: `vitals` のネスト `<svg x y>` アイコン（flame / commit / PR / issue / star / repo）に `gp-pop`（`scale(0.6)`）を当てると Blink が `transform-box: fill-box` の原点を外側原点へ解決し途中フレームで左上へ跳ねる現象を `motion/vitals-*-light-sheet.png` の目視で検出し、`gp-rise` へ修正・再撮影して解消を確認。
 - **`<img>` 埋め込み実モーション（実データ）**: `motion/motion-report.json` — 全 8 シートで `progressed = 3..4`, `settleVsReplay = 0`。
-- **`scripts/capture-github-profile-motion.mjs --check`**: 16/16 variant PASS（`0 failure(s)`, `settleVsReplay = 0`, top-level `docReduce = 0`）。
+- **`scripts/capture-github/profile-motion.mjs --check`**: 16/16 variant PASS（`0 failure(s)`, `settleVsReplay = 0`, top-level `docReduce = 0`）。
 - **実 GitHub README 全体撮影（`after/capture-report.json`）**: 実ページ `https://github.com/rebuildup` に対する Camo 差し替え（scroll-stitch + surface-ink gate）で全 4 variant（desktop/mobile × light/dark）`status=200`, `broken=0`, `surfaces=4/4`, `inkMin = 0.0665–0.1143` PASS。18 フレーム scroll/entrance motion sheet 2 点（desktop/mobile light）収録。
 
 ## 5. 独立視覚レビュー記録（2 パス・2 ラウンド）

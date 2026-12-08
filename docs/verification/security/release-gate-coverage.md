@@ -4,12 +4,12 @@
 必須検査の 1 本が実行されなくても release は緑のまま「検証済み」と書かれていた。
 この ledger は、その false green を検算する。
 
-- manifest: [`quality/release-gate.json`](../../../quality/release-gate.json)（schema v1）
+- manifest: [`quality/release/gate.json`](../../../quality/release/gate.json)（schema v1）
 - gate: `pnpm run release:gate:check`（`validate:fast` に結線されるので `validate:release` にも載る）
 - report: `pnpm run release:gate:report` → `.tmp/release-gate-report.html`
 - screenshot: `pnpm run verify:release-gate-screenshot` → [`release-gate-missing-check.webp`](release-gate-missing-check.webp)
 - fixtures: `quality/fixtures/release-gate/{pass,missing-required-check,unregistered-command}.json`
-- tests: `node --test scripts/check-release-gate-coverage.test.mjs`
+- tests: `node --test scripts/check-release/gate-coverage.test.mjs`
 - profile: [`quality/profile.yaml`](../../../quality/profile.yaml) の `release_gate_coverage` block
 
 ## なぜこの gate が必要か
@@ -39,7 +39,7 @@ entry point（`validate:fast` / `validate:integration` / `validate:release`）�
 
 | surface | 由来 | 備考 |
 | --- | --- | --- |
-| `fast` | `quality/profile.yaml#gates.fast.components` を `scripts/run-quality-gates.mjs` が実行 | offline / read-only |
+| `fast` | `quality/profile.yaml#gates.fast.components` を `scripts/run/quality-gates.mjs` が実行 | offline / read-only |
 | `integration` | `gates.integration.components`（`fast` を展開） | `fast` を含む |
 | `release` | `gates.release.components`（`integration` を展開） | `integration` を含む |
 | `ci` | `.github/workflows/ci.yml` の `jobs.validate.steps[*].run` | `pnpm run validate:<gate>` はその gate の宣言 plan も展開する（Issue #470 の dependency advisory gate はここ） |
@@ -47,7 +47,7 @@ entry point（`validate:fast` / `validate:integration` / `validate:release`）�
 Issue #566 以降、entry point は `&&` チェーンではなく 1 行の runner である。
 profile は「実行順そのもの」であり、宣言された component は runner が実際に実行する。
 ただし、その宣言を到達性の事実として数えるのは entry point の body が
-**完全に** `node scripts/run-quality-gates.mjs <gate>`（run mode）である場合だけである。
+**完全に** `node scripts/run/quality-gates.mjs <gate>`（run mode）である場合だけである。
 `--list` が付いた body や旧来のチェーンは宣言を実行しないので、rule 6 / rule 10 は
 未到達として扱う。この独立した照合がないと、宣言だけを根拠に「実行した」と
 報告する tautology に戻ってしまう。
@@ -65,7 +65,7 @@ release の事前判定ではない（`AGENTS.md` §5 / `docs/release.md` step 7
 4. `quality/profile.yaml#gates.<level>.components` に `package.json` script が無い
    component（phantom step）、またはその entry point から到達できない component → **error**。
    profile を「実行された plan」として数えるのは、entry point の body が
-   `node scripts/run-quality-gates.mjs <gate>` と完全一致する run mode のときだけであり、
+   `node scripts/run/quality-gates.mjs <gate>` と完全一致する run mode のときだけであり、
    `--list` を付けた body や旧来のチェーンは宣言を実行しない。
    実在する差異 1 件（`deploy:cf:prebuilt:dry-run` は `deploy:cf:prebuilt:selftest`
    経由で実行される）は台帳の `profile_equivalences` に理由つきで記録してある。
@@ -91,7 +91,7 @@ release の事前判定ではない（`AGENTS.md` §5 / `docs/release.md` step 7
 pnpm run release:gate:check             # 判定のみ（exit 0 / 1）
 pnpm run release:gate:report            # .tmp/release-gate-report.html を生成
 pnpm run verify:release-gate-screenshot # HTML を撮影し WebP 化
-node --test scripts/check-release-gate-coverage.test.mjs
+node --test scripts/check-release/gate-coverage.test.mjs
 ```
 
 画像は検算の補助であり、判定そのものではない。判定は gate の終了コードと、

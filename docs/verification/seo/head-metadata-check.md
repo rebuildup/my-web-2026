@@ -28,19 +28,19 @@ index route はどちらも `/admin` に正規化されるため1件に畳まれ
 
 | | CI ゲート | live チェック / レポート |
 | --- | --- | --- |
-| 入口 | `test/integration/seo-head.test.ts` | `scripts/check-seo-head.mjs --live <baseUrl>` |
+| 入口 | `test/contract/seo/head.test.ts` | `scripts/check-seo/head.mjs --live <baseUrl>` |
 | データ取得 | `SELF.fetch`（local worker / workerd test pool） | 実サーバーへの HTTP GET |
-| ポリシー | `scripts/seo-head-contract.mjs` | `scripts/seo-head-contract.mjs`（同一） |
+| ポリシー | `scripts/ogp/card.mjs` | `scripts/ogp/card.mjs`（同一） |
 
-`test/integration/seo-head.test.ts` は `pnpm run validate:fast` の `pnpm run test` 内で CI ごとに走る。
-`scripts/check-seo-head.mjs` は手元で任意の origin を pointed して確認するためのもの。
+`test/contract/seo/head.test.ts` は `pnpm run validate:fast` の `pnpm run test` 内で CI ごとに走る。
+`scripts/check-seo/head.mjs` は手元で任意の origin を pointed して確認するためのもの。
 
 ## 再現手順
 
 ### CI ゲート（リポジトリローカル）
 
 ```bash
-pnpm exec vitest run test/integration/seo-head.test.ts
+pnpm exec vitest run test/contract/seo/head.test.ts
 ```
 
 期待結果: `Test Files 1 passed` / `Tests 20 passed`。workerd test pool 上で実行し、
@@ -66,7 +66,7 @@ live 実行先の D1 に published 行が無いと `/portfolio/my-web-2026` は 
 pnpm run verify:seo-head-screenshot
 ```
 
-`test/integration/seo-head.test.ts` を JSON reporter で実行し、結果を HTML 化
+`test/contract/seo/head.test.ts` を JSON reporter で実行し、結果を HTML 化
 （`.tmp/seo-head-report.html`）してから、インストール済み chromium で撮影し sharp で
 `resize({ width: 1600, withoutEnlargement: true })` + `webp({ quality: 80 })` へ変換する。
 中間 PNG はメモリ内に留まり、commit されるのは WebP のみ。

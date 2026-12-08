@@ -10,9 +10,9 @@ already `live` and `/portfolio` already renders the seeded rows.
 | File | Purpose |
 | --- | --- |
 | [`portfolio-2025-to-2026-classification.md`](./portfolio-2025-to-2026-classification.md) | Human-readable two-axis classification report. |
-| [`portfolio-2025-to-2026-classification.csv`](./portfolio-2025-to-2026-classification.csv) | Machine-readable 159-row table (151 legacy + 8 NEW). |
-| [`portfolio-2025-to-2026-classification.json`](./portfolio-2025-to-2026-classification.json) | Raw classifier output. |
-| [`portfolio-2025-role-overrides.json`](./portfolio-2025-role-overrides.json) | Owner-supplied `role` (grounded by `docs/personal/domain.md`) and per-row `publication` override. |
+| [`portfolio-2025-to-2026-classification.csv`](portfolio-2025/classification.csv) | Machine-readable 159-row table (151 legacy + 8 NEW). |
+| [`portfolio-2025-to-2026-classification.json`](portfolio-2025/classification.json) | Raw classifier output. |
+| [`portfolio-2025-role-overrides.json`](portfolio-2025/role-overrides.json) | Owner-supplied `role` (grounded by `docs/personal/domain.md`) and per-row `publication` override. |
 | [`portfolio-2025-owner-review.md`](./portfolio-2025-owner-review.md) | Owner decision surface — every eligible + rewrite_required row, grouped by publication blocker. |
 
 ## Two-axis classification
@@ -46,7 +46,7 @@ For eligible + rewrite_required rows, the classifier lists
 | blocker | meaning | how owner clears it |
 | --- | --- | --- |
 | `role_missing` | `role` not in `role_overrides` | add a `role_overrides` entry with `domain.md` citation |
-| `media_missing` | no `content_assets` rows in legacy source | upload R2 media via `upload-portfolio-media.mjs`, then add `portfolio_media` rows |
+| `media_missing` | no `content_assets` rows in legacy source | upload R2 media via `scripts/upload/portfolio-media.mjs`, then add `portfolio_media` rows |
 | `narrative_missing` | legacy markdown is empty | rewrite motivation/architecture/evidence directly via override / `#79` successor |
 | `no_mappable_section` | legacy markdown has no heading matching `動機` / `Architecture` / etc. | write new narrative (legacy body is not a catch-all) |
 
@@ -55,7 +55,7 @@ with `visibility = 'draft'` and the public loader never surfaces it.
 
 ## Owner workflow
 
-1. Run `scripts/classify-portfolio-from-2025.mjs` to regenerate
+1. Run `scripts/tasks/from-2025.mjs` to regenerate
    the artifact from the latest legacy source.
 2. Open `portfolio-2025-owner-review.md` — every eligible +
    rewrite_required row is listed, grouped by blocker.
@@ -63,9 +63,9 @@ with `visibility = 'draft'` and the public loader never surfaces it.
    - add `role_overrides` entries for grounded roles
    - add `publication_overrides` entries to flip `pending_owner → approved`
    - re-run the classifier; the migration reflects the new state
-4. Run `scripts/migrate-portfolio-from-2025.mjs --dry-run` to inspect the SQL surface.
-5. Run `scripts/migrate-portfolio-from-2025.mjs --apply --target=local` to apply.
-6. Run `scripts/verify-portfolio.mjs` to confirm the AC. Since Issue #1008 it verifies TWO contracts separately: the D1 storage contract (identity fields present, no facet-kind label in `role`) and the merged public contract (the same `mergeCmsAuthoring` the Worker runs — title / summary / period / legal role / ≥1 link / ≥1 media). Link/media absences are reported as content gaps, not hidden; `--strict-content` fails on them.
+4. Run `scripts/migrate-portfolio/from-2025.mjs --dry-run` to inspect the SQL surface.
+5. Run `scripts/migrate-portfolio/from-2025.mjs --apply --target=local` to apply.
+6. Run `scripts/verify/portfolio.mjs` to confirm the AC. Since Issue #1008 it verifies TWO contracts separately: the D1 storage contract (identity fields present, no facet-kind label in `role`) and the merged public contract (the same `mergeCmsAuthoring` the Worker runs — title / summary / period / legal role / ≥1 link / ≥1 media). Link/media absences are reported as content gaps, not hidden; `--strict-content` fails on them.
 
 ## Public publication gate
 
@@ -100,4 +100,4 @@ before the D1 query runs.
 - [[portfolio-and-tools-audit]] — pre-sprint audit (2026-09-27)
 - `docs/personal/domain.md` — narrative source (employment-facing)
 - `docs/personal/knowledge-model.md` — date + source for metrics invariant
-- `docs/domain/capabilities.md` — "Legacy does not mean planned"
+- `docs/domain/surface/capabilities.md` — "Legacy does not mean planned"

@@ -90,7 +90,7 @@ on `release-x-y-z`. Reconcile by:
 
 A public route that cannot answer the requested page renders a designed
 failure surface instead of a blank page or a framework default. Three
-kinds exist, all owned by `src/editorial/error-states/`:
+kinds exist, all owned by `src/editorial/errors/`:
 
 | Symptom in a browser | Surface | What to do |
 | --- | --- | --- |

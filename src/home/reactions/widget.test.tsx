@@ -1,8 +1,8 @@
 import { type EmojiClickData, EmojiStyle, Theme } from 'emoji-picker-react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import type { CatalogEntry } from './emoji-catalog';
-import type { HomeReactionsData } from './load';
+import type { CatalogEntry } from './emoji-catalog.ts';
+import type { HomeReactionsData } from './load.ts';
 import {
 	EMOJI_STYLE_NATIVE,
 	REACTION_ERROR_MESSAGES,
@@ -11,7 +11,7 @@ import {
 	computeToggleState,
 	deriveSlugFromPicker,
 	describeMutationError,
-} from './widget';
+} from './widget.tsx';
 
 /**
  * ReactionsWidget smoke tests — server-render the disabled state, the

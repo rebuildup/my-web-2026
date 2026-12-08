@@ -1,5 +1,5 @@
-import { calculateRank } from '../../vendor/github-readme-stats-fast/calculateRank';
-import type { GitHubStatsSnapshotValue } from './schema';
+import { calculateRank } from '../../vendor/github-readme-stats-fast/calculateRank.ts';
+import type { GitHubStatsSnapshotValue } from './schema.ts';
 
 /**
  * Per-metric Last Known Good merge for the stats ingest boundary

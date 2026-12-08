@@ -1,12 +1,12 @@
 import { Hono } from 'hono';
-import type { SecurityTxtDocument } from './document';
+import type { SecurityTxtDocument } from './document.ts';
 import {
 	SECURITY_TXT_CONTENT_TYPE,
 	SECURITY_TXT_PATH,
 	isSecurityTxtLive,
 	renderSecurityTxt,
-} from './document';
-import { loadSecurityTxtPolicy } from './policy';
+} from './document.ts';
+import { loadSecurityTxtPolicy } from './policy.ts';
 
 /**
  * `GET /.well-known/security.txt` (Issue #468).

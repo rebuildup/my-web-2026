@@ -8,17 +8,21 @@ import handler from '@tanstack/react-start/server-entry';
 import {
 	createSsrFailureResponse,
 	settleSsrDocumentResponse,
-} from './editorial/error-states/ssr-fallback';
-import { isAdminPath } from './http/admin-path';
-import { applyContentSecurityPolicyReportOnly } from './http/content-security-policy';
-import { dispatchInternalErrorResponse } from './http/errors';
-import { externalBoundary } from './http/hono';
-import { classifySurface, createAnomalyMonitor } from './http/middleware/anomaly-monitor';
-import { AUTH_REQUEST_HEADERS, PRIVATE_NO_STORE, mergeVary } from './http/middleware/cache-policy';
-import { generateRequestId } from './http/middleware/request-id';
-import { applySecurityHeaders } from './http/security-headers';
-import { createAuditLogger } from './logging/logger';
-import { toolRouteSecurityPolicy } from './tools/registry';
+} from './editorial/errors/fallback/ssr.ts';
+import { isAdminPath } from './http/admin-path.ts';
+import { dispatchInternalErrorResponse } from './http/core/errors.ts';
+import { externalBoundary } from './http/hono.ts';
+import { classifySurface, createAnomalyMonitor } from './http/middleware/anomaly-monitor.ts';
+import {
+	AUTH_REQUEST_HEADERS,
+	PRIVATE_NO_STORE,
+	mergeVary,
+} from './http/middleware/cache-policy.ts';
+import { generateRequestId } from './http/middleware/request-id.ts';
+import { applyContentSecurityPolicyReportOnly } from './http/policy/contentSecurity.ts';
+import { applySecurityHeaders } from './http/policy/security-headers.ts';
+import { createAuditLogger } from './logging/logger.ts';
+import { toolRouteSecurityPolicy } from './tools/registry.ts';
 
 /**
  * Path prefixes that must be served by the Hono external boundary
@@ -59,7 +63,7 @@ import { toolRouteSecurityPolicy } from './tools/registry';
 // is by definition a machine-readable file rather than a rendered page,
 // so it must never be answered by the SSR shell with a 200 HTML
 // document. The comment lives out here because the boundary contract in
-// `scripts/_index-boundary.mjs` reads this list textually.
+// `scripts/lib/runtime/boundary.mjs` reads this list textually.
 const EXTERNAL_BOUNDARY_PREFIXES = [
 	'/api/v1',
 	'/webhooks',
@@ -287,7 +291,7 @@ function applyHtmlCachePolicy(request: Request, response: Response): Response {
  * only advertise a per-visitor body that must never be reused.
  *
  * The complete matrix across SSR HTML, the boundary and Static Assets
- * is declared in `scripts/_cache-policy.mjs` and documented in
+ * is declared in `scripts/lib/runtime/policy.mjs` and documented in
  * `docs/verification/perf/cache-headers-matrix.md`.
  */
 function applyExternalCachePolicy(response: Response): Response {
@@ -328,7 +332,7 @@ function applyExternalCachePolicy(response: Response): Response {
  *   served out of `public/` (`/share/<slug>/`, the committed public
  *   HTML namespace) never reaches this file and gets no value from
  *   that default branch; its framing policy is a `_headers` rule in
- *   `public/_headers`, which `scripts/check-frame-ancestors-policy.mjs`
+ *   `public/_headers`, which `scripts/check-frame/ancestors-policy.mjs`
  *   keeps in step with this one (Issue #448).
  *
  *   - Public surfaces keep `'self'` rather than `'none'`: same-origin
@@ -477,7 +481,7 @@ function applyFrameAncestorsPolicy(request: Request, response: Response): Respon
  *     far higher cost of being wrong.
  *
  * The ramp and the preconditions are documented in
- * `docs/security.md`; `scripts/check-hsts-policy.mjs` fails the build
+ * `docs/security.md`; `scripts/check-hsts/policy.mjs` fails the build
  * if either directive is added while the audit is unrecorded.
  *
  * This constant stays module-private on purpose. The Workers runtime
@@ -539,7 +543,7 @@ function applyTransportSecurityPolicy(request: Request, response: Response): Res
  * isolate does and never outlive a request.
  *
  * The scope stays `boundary`: this is the same boundary record stream
- * as `src/http/errors.ts`, and the anomaly record is distinguishable
+ * as `src/http/core/errors.ts`, and the anomaly record is distinguishable
  * by its event name rather than by a second scope.
  */
 const anomalyAuditLogger = createAuditLogger('boundary');
@@ -636,7 +640,7 @@ export async function serveWorkerRequest(
 		});
 		// The fallback answers in the failed surface's own contract:
 		// the external boundary gets the documented JSON envelope
-		// (`src/http/errors.ts`), every other path gets the #501
+		// (`src/http/core/errors.ts`), every other path gets the #501
 		// failure document — never the runtime's bare text 500.
 		response = matchesExternalBoundary(url.pathname)
 			? dispatchInternalErrorResponse(generateRequestId())
@@ -677,7 +681,7 @@ export async function serveWorkerRequest(
  * router-level failure surfaces: React error boundaries do not catch
  * server-render errors, and TanStack Start still answers 200 with a
  * partial document. `settleSsrDocumentResponse` (owned by the failure
- * contract in `src/editorial/error-states/`) replaces that document
+ * contract in `src/editorial/errors/`) replaces that document
  * with the readable fallback. The entrypoint is the only layer outside
  * React, which is why the check lives here.
  */

@@ -36,7 +36,7 @@ commit）で実行。
 先行候補 `eb7ab76f` / `7be4cbcb`（同じく 635 file(s), 49,150,109
 byte(s), aggregate `sha256:22059894…`）と **byte 同一**。#1454 の
 差分は `scripts/`（Build Output に同梱されない tooling）・
-`e2e/`・`docs/`・`package.json` の scripts 節のみで、shipped
+`browser/`・`docs/`・`package.json` の scripts 節のみで、shipped
 bytes に影響しないことが実測で確認できた。lockfile digest も不変。
 
 ## Re-freeze on evidence head f755381e

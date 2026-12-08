@@ -2,8 +2,8 @@ import {
 	CANONICAL_ORIGIN,
 	KNOWN_STRUCTURED_DATA_TYPES,
 	PERSON_UNAPPROVED_PROPERTIES,
-} from './contract';
-import { type JsonLdNode, SCHEMA_ORG_CONTEXT } from './types';
+} from './contract.ts';
+import { type JsonLdNode, SCHEMA_ORG_CONTEXT } from './types.ts';
 
 /**
  * Structured-data validator (Issue #422).

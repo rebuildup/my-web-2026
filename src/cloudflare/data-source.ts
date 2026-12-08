@@ -59,7 +59,7 @@
  * This module is deliberately dependency-free — no `cloudflare:workers`
  * import, no binding access at module scope — so the root
  * configuration files (`vite.config.ts`, `cloudflare.config.ts`) and
- * the Node dev wrapper (`scripts/_run-dev.mjs`) can all read the same
+ * the Node dev wrapper (`scripts/_run/dev.mjs`) can all read the same
  * vocabulary without pulling a Worker bundle in.
  */
 
@@ -212,7 +212,7 @@ export function isRemoteBindingsEnabled(env: Record<string, string | undefined>)
  * cannot import this module (the Cloudflare config loader runs
  * OUTSIDE the Worker module graph — see the note in that file). The
  * vocabulary below is the one both sides use, and
- * `test/integration/dev-data-source.test.ts` asserts that every value
+ * `test/contract/platform/data-source.test.ts` asserts that every value
  * the configuration declares is recognised here.
  */
 

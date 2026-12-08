@@ -6,7 +6,7 @@ defect「mobile `activity-map` の `Other public (n)` が truncate
 
 ## 変更内容
 
-`src/http/github-profile/bands.ts` の `renderRepoTable` で、mobile
+`src/http/github-profile/data/bands.ts` の `renderRepoTable` で、mobile
 aggregate 行（`dim`、meter を描かない）だけ label 幅を named row
 用の狭い name column ではなく、解放された bar zone 側へ広げた
 （`dimNameW = commitsRight - x - 96`）。desktop は従来どおり
@@ -23,7 +23,7 @@ aggregate 行（`dim`、meter を描かない）だけ label 幅を named row
   （`.tmp/realdata/*.json`、observedAt = 2026-11-30 09:00 JST）から
   render しているため、データ差ではなく `bands.ts` の差だけが
   画像へ出る
-- still は `scripts/capture-github-profile-readme.mjs` と同じ
+- still は `scripts/capture-github/profile-readme.mjs` と同じ
   scroll-stitch 方式（viewport tile を実 scroll + 2s settle → 縦
   composite）で、stitch 後に profile surface 4 領域の ink 率を検査
 - motion は Profile section への実 scroll 中 18 フレームを

@@ -1,15 +1,15 @@
 import type { InputHTMLAttributes, ReactNode } from 'react';
 import { type RecipeVariantProps, css, cva } from '../../../styled-system/css';
-import { MaterialSymbol } from '../primitives/MaterialSymbol';
-import { StateMark } from '../primitives/StateMark';
-import { CLOSE_PATH } from '../primitives/material-symbol-paths';
+import { StateMark } from '../primitives/feedback/StateMark.tsx';
+import { MaterialSymbol } from '../primitives/media/Symbol.tsx';
+import { CLOSE_PATH } from '../primitives/media/materialSymbolPaths.ts';
 import {
 	describeByTarget,
 	fieldIdSet,
 	hasError,
 	invalidAttribute,
 	presentMessage,
-} from './contract';
+} from './contract.ts';
 
 /**
  * Form field primitives (Issue #404).

@@ -1,0 +1,389 @@
+{
+  "version": 1,
+  "findings": [
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/calculateRank.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "all_commits"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/repo.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "bg_color"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/repo.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "border_color"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/repo.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "border_radius"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/repo.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "description_lines_count"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/repo.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "hide_border"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/repo.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "icon_color"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/repo.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "show_owner"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/repo.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "text_color"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/repo.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "title_color"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/stats.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "bg_color"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/stats.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "border_color"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/stats.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "border_radius"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/stats.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "card_width"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/stats.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "custom_title"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/stats.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "disable_animations"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/stats.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "hide_border"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/stats.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "hide_rank"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/stats.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "hide_title"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/stats.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "icon_color"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/stats.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "include_all_commits"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/stats.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "line_height"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/stats.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "number_format"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/stats.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "rank_icon"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/stats.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "ring_color"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/stats.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "show_icons"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/stats.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "text_bold"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/stats.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "text_color"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/stats.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "title_color"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/top-languages.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "bg_color"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/top-languages.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "border_color"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/top-languages.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "border_radius"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/top-languages.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "card_width"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/top-languages.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "custom_title"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/top-languages.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "disable_animations"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/top-languages.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "hide_border"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/top-languages.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "hide_progress"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/top-languages.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "hide_title"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/top-languages.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "langs_count"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/top-languages.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "text_color"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/top-languages.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "title_color"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/common/Card.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "border_radius"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/common/utils.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "bg_color"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/common/utils.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "border_color"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/common/utils.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "icon_color"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/common/utils.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "ring_color"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/common/utils.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "text_color"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/common/utils.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "title_color"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/fetchers/stats.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "exclude_repo"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/fetchers/stats.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "include_all_commits"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/fetchers/stats.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "include_discussions"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/fetchers/stats.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "include_discussions_answers"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/fetchers/stats.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "include_merged_pull_requests"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/fetchers/top-languages.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "count_weight"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/fetchers/top-languages.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "exclude_repo"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/fetchers/top-languages.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "size_weight"
+    },
+    {
+      "rule": "rules/code/registered-abbreviations-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/repo.ts",
+      "code": "typescript-registered-long-form-token",
+      "message": "RepositoryData"
+    },
+    {
+      "rule": "rules/code/registered-abbreviations-ts",
+      "path": "src/vendor/github-readme-stats-fast/fetchers/repo.ts",
+      "code": "typescript-registered-long-form-token",
+      "message": "RepositoryData"
+    },
+    {
+      "rule": "rules/code/registered-abbreviations-ts",
+      "path": "src/vendor/github-readme-stats-fast/fetchers/repo.ts",
+      "code": "typescript-registered-long-form-token",
+      "message": "repository"
+    },
+    {
+      "rule": "rules/code/registered-abbreviations-ts",
+      "path": "src/vendor/github-readme-stats-fast/fetchers/stats.ts",
+      "code": "typescript-registered-long-form-token",
+      "message": "repositories"
+    },
+    {
+      "rule": "rules/code/registered-abbreviations-ts",
+      "path": "src/vendor/github-readme-stats-fast/fetchers/stats.ts",
+      "code": "typescript-registered-long-form-token",
+      "message": "repositoriesContributedTo"
+    },
+    {
+      "rule": "rules/code/registered-abbreviations-ts",
+      "path": "src/vendor/github-readme-stats-fast/fetchers/stats.ts",
+      "code": "typescript-registered-long-form-token",
+      "message": "repositoryDiscussionComments"
+    },
+    {
+      "rule": "rules/code/registered-abbreviations-ts",
+      "path": "src/vendor/github-readme-stats-fast/fetchers/stats.ts",
+      "code": "typescript-registered-long-form-token",
+      "message": "repositoryDiscussions"
+    },
+    {
+      "rule": "rules/code/registered-abbreviations-ts",
+      "path": "src/vendor/github-readme-stats-fast/fetchers/top-languages.ts",
+      "code": "typescript-registered-long-form-token",
+      "message": "repositories"
+    }
+  ]
+}

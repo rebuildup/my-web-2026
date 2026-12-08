@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { SECURITY_TXT_CANONICAL_URL } from './document';
-import { SECURITY_TXT_MANIFEST, loadSecurityTxtPolicy, resolveSecurityTxt } from './policy';
-import { parseSecurityTxtManifest, resolvePublication } from './schema';
+import { SECURITY_TXT_CANONICAL_URL } from './document.ts';
+import { SECURITY_TXT_MANIFEST, loadSecurityTxtPolicy, resolveSecurityTxt } from './policy.ts';
+import { parseSecurityTxtManifest, resolvePublication } from './schema.ts';
 
 /**
  * The publication gate: what may be served, and what may not

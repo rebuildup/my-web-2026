@@ -28,14 +28,14 @@ Issue #1193 が軽量化を追跡していた。
   Workers Static Assets がそのまま配信し、README は
   `https://rebuildup.dev/github-profile/works/<slug>.webp` を
   `<img>` で参照する。
-- 生成: `scripts/build-github-profile-works.mjs`（sharp、
+- 生成: `scripts/build-github/profile-works.mjs`（sharp、
   devDependency 既存）。ソースは公開 portfolio スナップショット
   （`published` + `public`）の `isCover` ラスタメディアを
   production `/media/<key>` 経由で取得し、最大 1200px・WebP q80 に
   変換する。`/media` が 200 を返すキーだけが使えるため、公開境界
   （`isPublicMediaKey` / Issue #634）の fail-closed 性は経路上で
   保たれる。
-- 選定: `src/http/github-profile/works.json` が slug + レイアウ
+- 選定: `src/http/github-profile/works/manifest/catalog.json` が slug + レイアウ
   役割（hero / grid）を宣言し、`works.ts` がスナップショットへ
   fail-closed に解決する（`published` + `public` のみ。呼び出し側が
   未フィルタの配列を渡しても除外される — Issue #1199）。作品の増減
@@ -128,7 +128,7 @@ Issue #1193 が軽量化を追跡していた。
 - 作品選定・画像内容の変更は「snapshot 更新 → build script →
   commit → README 更新」の人手フローになる。`works.test.ts` が
   slug の公開整合を fail-closed で検証し、license inventory
-  （`quality/asset-license-inventory.json`）が public/ 配下の
+  （`quality/licensing/license-inventory.json`）が public/ 配下の
   出所を監査する。
 - `/card` は deprecated のまま残り、`media-embed.ts` の R2
   アクセス経路も残る。削除リリースで `card.ts` の works tile・

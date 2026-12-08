@@ -5,9 +5,9 @@ source と実際の描画結果の左右比較と、判定表を 1 枚にまと�
 
 Issue は `.png` のパスで指定しているが、**リポジトリに残すのは WebP**
 （幅 1440、quality 80、264,692 bytes ≒ 258 KB）である。Playwright が書けるのは PNG だけなので、
-`node scripts/markdown-format-report.mjs` が出力した HTML を Chromium で撮影し、
+`node scripts/markdown/format-report.mjs` が出力した HTML を Chromium で撮影し、
 同じ `sharp`（devDependency）で WebP に再エンコードしている。内容は同一で、
-`scripts/security-header-report.mjs` の扱いと同じ方針である。
+`scripts/reports/platform/security-header.mjs` の扱いと同じ方針である。
 
 ## 画像の内容
 
@@ -31,11 +31,11 @@ Issue は `.png` のパスで指定しているが、**リポジトリに残す�
 ## 再生成
 
 ```bash
-node scripts/markdown-format-report.mjs        # → .tmp/markdown-format-report/report.html
+node scripts/markdown/format-report.mjs        # → .tmp/markdown-format-report/report.html
 pnpm run storybook                              # 実画面は portfolio/Markdown の 2 story
 
 # 検証画像を本のパスへ取り直す
-node scripts/markdown-format-report.mjs --capture
+node scripts/markdown/format-report.mjs --capture
 ```
 
 `--capture` は Chromium で全ページ撮影し、メモリ上で sharp に渡して WebP に
@@ -47,8 +47,8 @@ render が inert でなかった場合だけ、script は非 0 で終了する�
 
 ## 検証そのものの入口
 
-- `pnpm exec vitest run src/portfolio/markdown.safety.test.tsx`
-- `node --test scripts/markdown-format-report.test.mjs`
+- `pnpm exec vitest run src/portfolio/markdown/safety.test.tsx`
+- `node --test scripts/markdown/format-report.test.mjs`
 
 契約の本文は [`docs/portfolio/markdown-format.md`](../../portfolio/markdown-format.md)。
 
@@ -63,19 +63,19 @@ fixture と実 repository の走査結果で示す。内部リンクの 404 は 
 
 | Artefact | Issue | What it proves |
 | --- | --- | --- |
-| `stale-copy-review.webp` | #437 | the owner review-date gate for the time-sensitive public copy: the summary counts, the review queue, the per-expression classification, the records that no longer match a sentence, and what the gate does **not** do (see [`stale-copy-review.md`](stale-copy-review.md)) |
+| `stale-text-review.webp` | #437 | the owner review-date gate for the time-sensitive public copy: the summary counts, the review queue, the per-expression classification, the records that no longer match a sentence, and what the gate does **not** do (see [`stale-copy-review.md`](stale-copy-review.md)) |
 
-`stale-copy-review.webp` は「**今**」を指す公開 copy の owner review date
+`stale-text-review.webp` は「**今**」を指す公開 copy の owner review date
 gate の **committed スクリーンショット**である。desktop 1440 と mobile 390 の
 2 viewport を 1 枚に合成し、gate の HTML レポートを Chromium で撮影した。
  Issue は `.png` のパスを指定しているが、**リポジトリに残すのは WebP** である
-（`node scripts/make-stale-content-review-report.mjs` が出力した HTML を
+（`node scripts/reports/content/stale-content.mjs` が出力した HTML を
  Chromium で撮影し、同じ `sharp`（devDependency）で WebP に再エンコードする。
  中間 PNG は書かない）。
 
 **画像はテストの代用ではない。** 4 状態（`current` / `stale` / `unrecorded` /
 `not-scanned`）と不変条件（`src/**` に書かない・判定語を使わない・fail-closed）
-は `scripts/check-stale-content-review.test.mjs`（29 ケース）が保証する。
+は `scripts/check-stale/content-review.test.mjs`（29 ケース）が保証する。
 
 ### 再生成
 
@@ -84,9 +84,9 @@ gate の **committed スクリーンショット**である。desktop 1440 と m
 pnpm run copy:stale:check
 
 # 検証画像を本のパスへ取り直す
-pnpm run verify:stale-copy-review-screenshot
+pnpm run verify:stale-text-review-screenshot
 ```
 
 契約の本文は [`docs/domain/content-review.md`](../../domain/content-review.md)、
-運用手順は [`docs/runbook/stale-content-review.md`](../../runbook/stale-content-review.md)、
+運用手順は [`docs/runbook/ci/stale-content-review.md`](../../runbook/ci/stale-content-review.md)、
 検証記録の詳細は [`stale-copy-review.md`](./stale-copy-review.md)。

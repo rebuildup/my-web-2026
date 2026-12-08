@@ -17,7 +17,7 @@ name: Project introduction sync
 # `main` is the released source state and only release PRs update it
 # (AGENTS.md §6). The workflow therefore opens (or updates) a PR
 # against the active release branch. The base is resolved by
-# `scripts/resolve-release-base.mjs` (highest `release-x-y-z` head on
+# `scripts/resolve/release-base.mjs` (highest `release-x-y-z` head on
 # origin; `vars.PROJECTS_SYNC_BASE_REF` is only a transition
 # override). The workflow never merges, tags, deploys or publishes;
 # those remain human gates. If no release branch exists and no
@@ -29,11 +29,11 @@ name: Project introduction sync
 # `pnpm run projects:sync` reads exactly three public GitHub endpoints
 # (repository metadata, default-branch commit, README at that commit),
 # with no Authorization header. It writes only
-# `src/projects/snapshots/dotfiles.json`, and only when the content
+# `src/projects/dotfiles.json`, and only when the content
 # digest changed or the weekly re-verification heartbeat is due.
 #
 # Supply chain: every `uses:` is pinned to a full commit SHA and
-# reviewed in `quality/actions-pins.json` (Issue #472).
+# reviewed in `quality/security/actions-pins.json` (Issue #472).
 on:
   schedule:
     - cron: '17 3 * * *'
@@ -73,7 +73,7 @@ jobs:
           # release-0-8-0 and failed every scheduled run).
           SYNC_BASE_REF: ${{ vars.PROJECTS_SYNC_BASE_REF }}
         run: |
-          base=$(node scripts/resolve-release-base.mjs)
+          base=$(node scripts/resolve/release-base.mjs)
           echo "ref=$base" >> "$GITHUB_OUTPUT"
       - name: check out the release base
         env:
@@ -106,7 +106,7 @@ jobs:
           # not to exist (the workflow never fetched it), so every run
           # after the first was rejected with `stale info` and the
           # snapshot silently went stale.
-          node scripts/_projects-sync-push.mjs push --remote origin --branch "$BRANCH"
+          node scripts/_projects/sync-push.mjs push --remote origin --branch "$BRANCH"
           echo "changed=true" >> "$GITHUB_OUTPUT"
       - name: open or update the review pull request
         if: steps.commit.outputs.changed == 'true'

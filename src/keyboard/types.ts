@@ -10,7 +10,7 @@
  *
  * Nothing here is fetched at request time. The sources are committed
  * verbatim under `src/keyboard/sources/` by
- * `scripts/sync-keyboard-layout.mjs`; this module is the shape the
+ * `scripts/sync/keyboard-layout.mjs`; this module is the shape the
  * page reads after parsing them, so a source that cannot be parsed
  * becomes an explicit `unavailable` platform instead of a plausible
  * looking diagram.
@@ -181,7 +181,7 @@ export type KeyboardSourceRole = 'repository-latest' | 'pc-setup-adopted';
 export interface KeyboardSourceRecord {
 	/** Stable id used by `KeyboardPlatform.sourceIds`. */
 	readonly id: string;
-	readonly repository: string;
+	readonly 'repository': string;
 	/** Commit SHA the bytes were read at. Never a branch name. */
 	readonly ref: string;
 	readonly path: string;

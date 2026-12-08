@@ -65,9 +65,9 @@
 | --- | --- | --- |
 | **Rank `all-time` vs `reviews` 1 年窓** | `vitals` の Rank 補助表記を `all-time GitHub` → **`weighted standing`**（欠損時 `inputs unmeasured`）へ統一し、データ正本 §3.1 に混合窓を明記。 | `bands.test.ts` PASS |
 | **Mobile 補助統計の期間・集計範囲欠落** | `identity` モバイル下段を `repos` / `reviews` → **`owned repos`** / **`followers`** / **`reviews (1y)`** へ統一（desktop と 100% 一致）。 | `bands.test.ts` + 静的 `getBBox` 衝突 `0` |
-| **Rank 算出と表示丸めの責務分離** | `calculateRank.ts`・`calculateRankLegacy` は上流と同じく未丸め厳密値（同封実データ `10.02415…` / 回帰テスト固定入力 `10.03197…`）を返し、表示層（`bands.ts`）のみが `toFixed(1)`（`Top 10.0%`）を担当。 | `calculateRank.test.ts`（7 tests）・`sync-github-stats.test.mjs`（11 tests）PASS |
+| **Rank 算出と表示丸めの責務分離** | `calculateRank.ts`・`calculateRankLegacy` は上流と同じく未丸め厳密値（同封実データ `10.02415…` / 回帰テスト固定入力 `10.03197…`）を返し、表示層（`bands.ts`）のみが `toFixed(1)`（`Top 10.0%`）を担当。 | `calculateRank.test.ts`（7 tests）・`scripts/sync-github/stats.test.mjs`（11 tests）PASS |
 | **データ正本に残存する旧 Discord 構成** | `docs/domain/github-profile-data.md` §7.1 を単一プロフィール＋右側 Discord ヘッダ＋アバター右下ドット＋補助統計 3 項目の現行契約へ更新。 | `docs:contamination:check` PASS |
-| **寸法・幾何・モーション非退行** | Desktop **944px** ≤ 952px（+0px）、Mobile **1,168px** ≤ 1,172px（+0px）、静的 `getBBox` 全 52 SVG 衝突 `0`、途中フレーム 16×7 時点衝突 `0`、`capture-github-profile-motion.mjs --check` **16/16 PASS**。 | 全 PASS（[metrics-summary.json](./metrics-summary.json)） |
+| **寸法・幾何・モーション非退行** | Desktop **944px** ≤ 952px（+0px）、Mobile **1,168px** ≤ 1,172px（+0px）、静的 `getBBox` 全 52 SVG 衝突 `0`、途中フレーム 16×7 時点衝突 `0`、`scripts/capture-github/profile-motion.mjs --check` **16/16 PASS**。 | 全 PASS（[metrics-summary.json](./metrics-summary.json)） |
 
 ---
 

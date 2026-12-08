@@ -1,10 +1,9 @@
 import { Hono } from 'hono';
-import { currentProjectsLoader } from '../../home/current/loader';
-import { PROJECT_ROSTER } from '../../home/current/roster';
-import { notionProjects } from '../../portfolio/notion/reader';
-import { rateLimitRead } from '../middleware/rate-limit';
-import { methodNotAllowed } from '../validation';
-import { renderActivityMobileSvg, renderActivitySvg } from './activity';
+import { PROJECT_ROSTER } from '../../home/now/data/roster.ts';
+import { currentProjectsLoader } from '../../home/now/loader/run.ts';
+import { notionProjects } from '../../portfolio/notion/reader.ts';
+import { methodNotAllowed } from '../core/validation.ts';
+import { rateLimitRead } from '../middleware/rate-limit.ts';
 import {
 	composeBand1Model,
 	composeBand2Model,
@@ -12,16 +11,14 @@ import {
 	renderBand2Svg,
 	renderTopLangsSvg,
 	renderVitalsSvg,
-} from './bands';
-import { renderProfileCardSvg } from './card';
-import { renderCurrentSvg } from './current';
-import { embedWorkMedia } from './media-embed';
-import { composeProfileCardModel } from './model';
-import { type NowStats, renderProfileNowMobileSvg, renderProfileNowSvg } from './now';
-import { renderPresenceSvg } from './presence';
-import { renderProfileSvg } from './profile';
-import { readRenderedSurface } from './rendered';
-import { buildSnapshotHealth } from './snapshot-health';
+} from './data/bands.ts';
+import { composeProfileCardModel } from './data/model.ts';
+import { renderProfileStatusSvg } from './data/status.ts';
+import { renderProfileCardSvg } from './render/card.ts';
+import { embedWorkMedia } from './render/media-embed.ts';
+import { readRenderedSurface } from './render/rendered.ts';
+import { renderProfileSvg } from './route.ts';
+import { buildSnapshotHealth } from './snapshot/health.ts';
 import {
 	type ProfileSnapshotEnv,
 	readActivityPayload,
@@ -30,10 +27,13 @@ import {
 	readProfileSnapshots,
 	readSnapshotHealthRows,
 	readStatsPayload,
-} from './snapshot-reads';
-import { renderStackSvg } from './stack';
-import { nowStatsFromSnapshot, parseStatsSnapshot } from './stats-source';
-import { renderProfileStatusSvg } from './status';
+} from './snapshot/reads.ts';
+import { renderActivityMobileSvg, renderActivitySvg } from './surfaces/activity.ts';
+import { renderCurrentSvg } from './surfaces/current.ts';
+import { type NowStats, renderProfileNowMobileSvg, renderProfileNowSvg } from './surfaces/now.ts';
+import { renderPresenceSvg } from './surfaces/presence.ts';
+import { renderStackSvg } from './works/stack.ts';
+import { nowStatsFromSnapshot, parseStatsSnapshot } from './works/stats-source.ts';
 
 /**
  * GitHub profile router — `/api/v1/github-profile/*`
@@ -59,10 +59,10 @@ import { renderProfileStatusSvg } from './status';
  *   - D1 `github_activity_snapshot` / `discord_presence_snapshot` /
  *     `github_stats_snapshot` payloads, re-validated by this
  *     boundary's own ingest schemas (`../activity/schema`,
- *     `../presence/schema`, `../stats/schema` via `./stats-source`);
+ *     `../presence/schema`, `../stats/schema` via `./works/stats-source`);
  *     the stats row is written by the async
- *     `scripts/sync-github-stats.mjs --push` pipeline;
- *   - `home/current/roster.ts` — the committed current-projects
+ *     `scripts/sync/github-stats.mjs --push` pipeline;
+ *   - `home/now/roster.ts` — the committed current-projects
  *     roster — for the `/now` IN PROGRESS panel only (the single
  *     file-scoped `http -> home` exception, Issue #1205);
  *   - `notionProjects()` — the committed, reviewed public portfolio
@@ -258,7 +258,7 @@ githubProfileRouter.get('/stack', rateLimitRead, async (c) => {
 	if (!grid) {
 		// Issue #1333: the icon set is committed and static, so the four
 		// variants are build-generated Static Assets
-		// (`scripts/build-github-profile-stack-svg.mjs`). Redirecting
+		// (`scripts/build-github-profile/stack-svg.mjs`). Redirecting
 		// keeps the public API URL stable for the README while Camo and
 		// browsers cache the edge asset directly instead of paying a
 		// ~150KB request-time render on every fetch. The target path is

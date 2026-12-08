@@ -3,7 +3,7 @@
  *
  * Every runtime diagnostic in `src/**` is emitted through
  * `createAuditLogger`. The logger is the ONLY module allowed to
- * touch `console` — `scripts/check-log-redaction.mjs` fails the
+ * touch `console` — `scripts/check-log/redaction.mjs` fails the
  * build if any other `src/**` file calls `console.*`, so a new log
  * call site cannot opt out of redaction by accident or by review
  * fatigue.
@@ -24,7 +24,7 @@
  *
  * Both shapes are lossy by design. A call site that needs more than
  * the redacted record has to log a purpose-built, minimal shape
- * (see `describeAuthEmail` in `src/cloudflare/auth/better-auth.ts`)
+ * (see `describeAuthEmail` in `src/cloudflare/identity/better-auth.ts`)
  * — never the raw payload it happened to be handed.
  *
  * Scope naming: `[owner.path.action]`, e.g. `boundary`,
@@ -33,7 +33,7 @@
  * than inventing a second vocabulary.
  */
 
-import { redactCorrelationId, redactLogError, redactLogText, redactLogValue } from './redact';
+import { redactCorrelationId, redactLogError, redactLogText, redactLogValue } from './redact.ts';
 
 export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
 

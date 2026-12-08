@@ -34,7 +34,7 @@
  *      proof, and makes no claim of a durable global rate. A global
  *      aggregate is a zone-level analytics / Logpush property that
  *      this repository can observe only through an owner-provisioned
- *      destination; `docs/security/request-anomaly-monitor.md` states
+ *      destination; `docs/security/data/request-anomaly-monitor.md` states
  *      the scope limit where an operator reads the number.
  *
  * Where it sits
@@ -59,7 +59,7 @@
  * entry; the fixture proof drives the same module directly.
  */
 
-// `.ts` on purpose: `scripts/request-anomaly-monitor-fixture.mjs` imports
+// `.ts` on purpose: `scripts/request-anomaly/monitor-fixture.mjs` imports
 // this module directly, and Node's ESM resolver does not add extensions
 // (see `tsconfig.json#allowImportingTsExtensions`).
 import { isAdminPath } from '../admin-path.ts';

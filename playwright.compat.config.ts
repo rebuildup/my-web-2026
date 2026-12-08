@@ -1,6 +1,6 @@
 import { devices } from '@playwright/test';
 import type { PlaywrightTestConfig } from '@playwright/test';
-import base from './playwright.config';
+import base from './playwright.config.ts';
 
 /**
  * Cross-engine compat config (Issue #415).
@@ -14,13 +14,13 @@ import base from './playwright.config';
  * `webServer` and `globalSetup` are inherited verbatim — there is no
  * second server story to drift) against three engines.
  *
- * Specs live in `e2e/compat/**` and are excluded from the default
+ * Specs live in `browser/compat/**` and are excluded from the default
  * config through its `testIgnore`, so neither suite runs the other.
  *
  * Outputs:
  *   - `list`  — the human-readable log, same as the default suite.
  *   - `json`  — `.tmp/compat-results.json`, the machine-readable
- *               matrix `scripts/make-compat-matrix-report.mjs` renders
+ *               matrix `scripts/make-compat/matrix-report.mjs` renders
  *               and screenshots for the Issue's required evidence.
  *   - `github`— annotations on the CI run, so a per-engine failure is
  *               visible in the PR checks list without opening logs.
@@ -37,7 +37,7 @@ const JSON_REPORT = '.tmp/compat-results.json';
 
 const config: PlaywrightTestConfig = {
 	...base,
-	testDir: './e2e/compat',
+	testDir: './browser/compat',
 	// `base.testIgnore` carries `**/compat/**` (Issue #415) so the
 	// default suite does not run these specs. That glob would also
 	// exclude them HERE, so it is replaced rather than inherited: the

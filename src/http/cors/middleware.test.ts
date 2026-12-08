@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { describe, expect, it } from 'vitest';
-import { corsMiddleware } from './middleware';
+import { corsMiddleware } from './middleware.ts';
 
 /**
  * Wire-level tests for the CORS middleware (Issue #455).

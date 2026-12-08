@@ -128,7 +128,7 @@ function mockRepoGraphQL() {
 	mockFetch.mockResolvedValue(
 		createGraphQLMock({
 			user: {
-				repository: {
+				'repository': {
 					name: 'my-web-2026',
 					nameWithOwner: 'rebuildup/my-web-2026',
 					isPrivate: false,

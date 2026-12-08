@@ -6,8 +6,8 @@
 - 状態: **実施済み**。agent が operator 権限のある環境
   （本機の Infisical CLI ログイン済みセッション）で実行した。
 - 手順の正本: [`docs/release.md`](../../release.md) step 9、
-  [`docs/runbook/r2-media-key-set-audit.md`](../../runbook/r2-media-key-set-audit.md)、
-  [`docs/runbook/secret-rotation-status.md`](../../runbook/secret-rotation-status.md)
+  [`docs/runbook/data/r2-media-key-set-audit.md`](../../runbook/data/r2-media-key-set-audit.md)、
+  [`docs/runbook/secrets/rotation-status.md`](../../runbook/secrets/rotation-status.md)
 - 先行記録: [v0.20.0 round 4 `fd30048c`](./release-step-9-operator-gate-2026-11-30-v0200-fd30048c.md)、
   [v0.20.0 round 3 `056b4aab`](./release-step-9-operator-gate-2026-11-30-v0200-056b4aab.md)、
   [v0.19.0 `497baa36`](./release-step-9-operator-gate-2026-11-29-v0190-497baa36.md)
@@ -29,7 +29,7 @@
 [r2-key-set] verdict=OK
 [r2-key-set] reason=-
 [r2-key-set] keys_total=180 keys_inside_allowlist=180 keys_outside_allowlist=0
-[r2-key-set] allowlist_prefixes=3 prefix_source=src/cloudflare/media-visibility.ts
+[r2-key-set] allowlist_prefixes=3 prefix_source=src/cloudflare/media/visibility.ts
 [r2-key-set] pages_walked=1 enumeration=complete
 [r2-key-set] diff=none
 ```

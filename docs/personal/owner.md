@@ -63,9 +63,9 @@ reference は **人間行動についての主張** であり、repository は�
 台帳の監査記録は
 [`docs/verification/governance/approval-provenance.md`](../verification/governance/approval-provenance.md)、
 運用手順は
-[`docs/runbook/copy-editorial-approval.md`](../runbook/copy-editorial-approval.md)
+[`docs/runbook/review/copy-editorial-approval.md`](../runbook/review/copy-editorial-approval.md)
 と
-[`docs/runbook/stale-content-review.md`](../runbook/stale-content-review.md)。
+[`docs/runbook/ci/stale-content-review.md`](../runbook/ci/stale-content-review.md)。
 
 ## Working languages
 

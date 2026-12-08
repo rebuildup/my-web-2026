@@ -13,9 +13,8 @@ import {
 	type SnapshotSource,
 	createTestSnapshotSource,
 	loadDiscordPresenceCardFromSource,
-	projectToCard,
-} from './reader';
-import type { DiscordPresenceCard, DiscordPresenceSnapshot } from './types';
+} from './reader.ts';
+import type { DiscordPresenceCard, DiscordPresenceSnapshot } from './types.ts';
 
 export const TEST_USER_ID = '123456789012345678';
 export const TEST_GENERATED_AT = new Date().toISOString(); // current time
@@ -176,56 +175,6 @@ export const fixtureSchemaFailureSnapshot = {
 	status: 'online',
 	activities: [],
 };
-
-/**
- * Expected card for fixtureOkSnapshot.
- */
-export const fixtureOkCard: DiscordPresenceCard = projectToCard(fixtureOkSnapshot, MAX_AGE_MS);
-
-/**
- * Expected card for fixtureIdleSnapshot.
- */
-export const fixtureIdleCard: DiscordPresenceCard = projectToCard(fixtureIdleSnapshot, MAX_AGE_MS);
-
-/**
- * Expected card for fixtureDndSnapshot.
- */
-export const fixtureDndCard: DiscordPresenceCard = projectToCard(fixtureDndSnapshot, MAX_AGE_MS);
-
-/**
- * Expected card for fixtureOfflineSnapshot.
- */
-export const fixtureOfflineCard: DiscordPresenceCard = projectToCard(
-	fixtureOfflineSnapshot,
-	MAX_AGE_MS,
-);
-
-/**
- * Expected card for fixtureUnknownSnapshot.
- */
-export const fixtureUnknownCard: DiscordPresenceCard = projectToCard(
-	fixtureUnknownSnapshot,
-	MAX_AGE_MS,
-);
-
-/**
- * Helper to create an unavailable card with current timestamp.
- */
-export function createUnavailableCard(): DiscordPresenceCard {
-	return {
-		statusLabel: 'Unknown',
-		statusTone: 'neutral',
-		customStatus: null,
-		primaryActivity: null,
-		additionalActivities: [],
-		freshness: {
-			generatedAt: new Date().toISOString(),
-			isStale: true,
-			isLive: false,
-		},
-		available: false,
-	};
-}
 
 /**
  * Creates a test source for the ok fixture.

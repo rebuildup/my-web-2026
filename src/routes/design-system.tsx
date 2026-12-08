@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PublicNav } from '../editorial/nav';
-import { DesignSystemPage } from './design-system/DesignSystemPage';
-import { getDesignSystemTokenData } from './design-system/tokens';
+import { PublicNav } from '../editorial/menu';
+import { DesignSystemPage } from './design-system/Page.tsx';
+import { getDesignSystemTokenData } from './design-system/tokens.ts';
 
 /**
  * `/design-system` — editorial design-system showcase page (Issue #181, Issue #199).

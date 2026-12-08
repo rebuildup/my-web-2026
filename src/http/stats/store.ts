@@ -1,4 +1,4 @@
-import type { GitHubStatsSnapshotValue } from './schema';
+import type { GitHubStatsSnapshotValue } from './schema.ts';
 
 /**
  * GitHub stats — D1 store (Issues #1244 / #1245).
@@ -8,7 +8,7 @@ import type { GitHubStatsSnapshotValue } from './schema';
  * the already-validated wire document serialised verbatim;
  * `received_at` is the server receipt instant. The table name is
  * written literally — the D1 binding gate
- * (`scripts/check-d1-sql-binding.mjs`) refuses interpolated SQL.
+ * (`scripts/check-d1/sql-binding.mjs`) refuses interpolated SQL.
  */
 
 export async function upsertGitHubStatsSnapshot(

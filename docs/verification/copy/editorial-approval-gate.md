@@ -1,12 +1,12 @@
 # 公開日本語 copy の編集レビュー承認 gate — 検証記録 (Issue #506)
 
-> `scripts/check-copy-editorial-approval.mjs` が、PR で変わった公開日本語の
+> `scripts/check-text/editorial-approval.mjs` が、PR で変わった公開日本語の
 > 文面だけを抜き出し、owner の承認記録と突き合わせる gate の**検証記録**である。
 > 実行仕様は
-> [`docs/runbook/copy-editorial-approval.md`](../../runbook/copy-editorial-approval.md)、
+> [`docs/runbook/review/copy-editorial-approval.md`](../../runbook/review/copy-editorial-approval.md)、
 > 宣言の正本は
-> [`quality/copy-editorial-surfaces.json`](../../../quality/copy-editorial-surfaces.json) と
-> [`quality/copy-editorial-approvals.json`](../../../quality/copy-editorial-approvals.json)。
+> [`quality/text/editorial-surfaces.json`](../../../quality/text/editorial-surfaces.json) と
+> [`quality/text/editorial-approvals.json`](../../../quality/text/editorial-approvals.json)。
 > この document は gate 実行の仕様書ではない。
 
 ![公開日本語 copy の編集レビュー承認 gate](editorial-approval-gate.webp)
@@ -34,9 +34,9 @@ exit code が 0 であること。
 | 受け入れ条件 | 実装 | どこで確かめるか |
 | --- | --- | --- |
 | 日本語変更時に review 未確認を FAIL / NEEDS REVIEW として扱い、確認した場合だけ通る | 3 つの review dimension（`proposal` / `semantic` / `approval`）のいずれも未達なら verdict は `not run`、CI は exit 1 | `test/fixtures/copy/editorial-approval/needs-review.json`（`not run`）、`approved.json`（`pass`） |
-| pass / fail / not run / not applicable を区別する | 4 つの verdict は gate の戻り値とレポートの section が別々に表現する | fixture 5 件が 4 状態すべてに解決することを `scripts/check-copy-editorial-approval.test.mjs` が assert する |
+| pass / fail / not run / not applicable を区別する | 4 つの verdict は gate の戻り値とレポートの section が別々に表現する | fixture 5 件が 4 状態すべてに解決することを `scripts/check-text/editorial-approval.test.mjs` が assert する |
 | 現行の obligation-oriented 依存方向を守り、ページ統合 / 他言語全完成を前提にしない | gate は `src/**` を **import しない**。差分と 2 つの JSON 宣言だけを読む。locale の opt-in は `copy/resources.json` のまま触らない | `pnpm run architecture:check`、`quality/profile.yaml#copy_editorial_approval` の `out_of_scope` |
-| 正常 / 不正常 fixture で検証し、対象外と将来の手作業を明記する | fixture 5 件（approved / needs-review / rejected / stale-approval / not-applicable）と、本 document §「対象外」 | `node --test scripts/check-copy-editorial-approval.test.mjs` |
+| 正常 / 不正常 fixture で検証し、対象外と将来の手作業を明記する | fixture 5 件（approved / needs-review / rejected / stale-approval / not-applicable）と、本 document §「対象外」 | `node --test scripts/check-text/editorial-approval.test.mjs` |
 | 1 Issue / 1 PR で独立した変更に閉じる | 本 PR は gate・宣言・fixture・runbook・検証画像のみを追加し、既存の copy 契約・locale 契約・页面構成には触れない | 本 PR の diff |
 
 ## 再現条件
@@ -57,11 +57,11 @@ exit code が 0 であること。
 pnpm run copy:approval:check -- --base=release-0-7-0
 
 # HTML レポート
-node scripts/check-copy-editorial-approval.mjs --base=release-0-7-0 \
+node scripts/check-text/editorial-approval.mjs --base=release-0-7-0 \
   --format=html --out=.tmp/copy-editorial-approval.html
 
 # fixture による 4 状態の検証
-node --test scripts/check-copy-editorial-approval.test.mjs
+node --test scripts/check-text/editorial-approval.test.mjs
 
 # 検証画像（WebP）を再生成
 pnpm run verify:copy-editorial-approval-screenshot -- --base=origin/release-0-7-0
@@ -84,7 +84,7 @@ CI では `validate` ジョブの `Copy editorial approval gate` ステップ
 | The four verdicts (fixtures) | 4 状態それぞれが、どの fixture から，即可に再現されるか |
 
 **画像はテストの代用ではない。** 4 状態の検証は
-`scripts/check-copy-editorial-approval.test.mjs`（29 ケース）が行う。画像は
+`scripts/check-text/editorial-approval.test.mjs`（29 ケース）が行う。画像は
 CI ログの読み方を読者へ示すためのものである。
 
 ## 対象外（宣言済みの対象外）

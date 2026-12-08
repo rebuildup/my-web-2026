@@ -23,7 +23,7 @@ viewport 390 → document.scrollWidth 410 / clientWidth 390
 
 ## 2. 修正
 
-`src/portfolio/components/PortfolioDetail.tsx` の §07 のアンカーに 3 つを足した:
+`src/portfolio/components/entry/PortfolioDetail.tsx` の §07 のアンカーに 3 つを足した:
 
 | プロパティ | 理由 |
 | --- | --- |
@@ -58,7 +58,7 @@ DPR 2。
 pnpm run db:migrate:apply:local
 node_modules/.bin/cf d1 raw d761ddb7-8179-48dd-855f-c8b7b2924bad \
   --local --persist-to .tmp/d1state --sql "<fixture>"
-pnpm run build && node scripts/sync-cf-build-output.mjs
+pnpm run build && node scripts/sync-cf/build-output.mjs
 pnpm exec vite preview --port 4401 --strictPort
 node .tmp/871-measure.mjs   # request/DOM を測り WebP を書き出す
 ```

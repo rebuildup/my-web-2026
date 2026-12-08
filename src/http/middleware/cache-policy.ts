@@ -18,7 +18,7 @@ import { createMiddleware } from 'hono/factory';
  *     Better Auth issued (role, e-mail, session token metadata).
  *
  * Before this module those responses carried **no** `Cache-Control`
- * at all (see the header dump in `docs/security/cache-isolation.md`).
+ * at all (see the header dump in `docs/security/data/cache-isolation.md`).
  * RFC 9111 §3 lets a shared cache store such a response, and the
  * only thing standing between "user B reads user A's role" and a
  * correct response is every intermediary in the path having exactly

@@ -21,11 +21,11 @@ print, each produced by a committed fixture under
 `test/fixtures/copy/editorial-approval/`.
 
 The image is **not** a substitute for the tests: the four states are
-asserted by `scripts/check-copy-editorial-approval.test.mjs`. The
+asserted by `scripts/check-text/editorial-approval.test.mjs`. The
 report, the acceptance-criteria mapping and the out-of-scope list are
 in [`editorial-approval-gate.md`](editorial-approval-gate.md); the
 operator procedure is in
-[`docs/runbook/copy-editorial-approval.md`](../../runbook/copy-editorial-approval.md).
+[`docs/runbook/review/copy-editorial-approval.md`](../../runbook/review/copy-editorial-approval.md).
 
 ## 日本語 copy のレビュー対象レポート (Issue #425)
 
@@ -40,8 +40,8 @@ The report is **informational**: `clear`, `review` and `attention` all
 exit 0, and the blocking owner-approval decision stays with Issue #506.
 The image is **not** a substitute for the tests: the statuses and the
 extraction rules are asserted by
-`scripts/collect-japanese-copy-review.test.mjs`. The operator procedure
-is in [`docs/runbook/japanese-copy-review.md`](../../runbook/japanese-copy-review.md);
+`scripts/collect-japanese/text-review.test.mjs`. The operator procedure
+is in [`docs/runbook/japanese-text-review.md`](../../runbook/review/japanese-copy.md);
 the acceptance-criteria mapping and the out-of-scope list are in
 [`japanese-diff-report.md`](japanese-diff-report.md).
 
@@ -57,16 +57,16 @@ difference vs. a prose difference no rule decides) and the disposition
 state.
 
 The report is the **presentation** of the gate, not a second verdict:
-`scripts/make-copy-meaning-diff-report.mjs` renders what
-`scripts/check-copy-meaning-diff.mjs` decided, using the gate's own
+`scripts/make-text-meaning/diff-report.mjs` renders what
+`scripts/check-text/meaning-diff.mjs` decided, using the gate's own
 `renderHtml` / `renderText`. The rule Issue #426 states — a proposal is
 never adopted automatically — is a type in the gate (the list of
 auto-appliable dispositions is empty), and the report shows the count
 of auto-appliable cases beside it.
 
 The image is **not** a substitute for the tests: the classification is
-asserted by `scripts/check-copy-meaning-diff.test.mjs` and the report by
-`scripts/make-copy-meaning-diff-report.test.mjs`. The record is in
+asserted by `scripts/check-text/meaning-diff.test.mjs` and the report by
+`scripts/make-text-meaning/diff-report.test.mjs`. The record is in
 [`meaning-diff-evaluation.md`](meaning-diff-evaluation.md).
 
 ## How to reproduce it
@@ -81,7 +81,7 @@ pnpm run verify:copy-editorial-approval-screenshot -- --base=origin/release-0-7-
 
 # 3. render and screenshot the Japanese copy review-target report
 pnpm run copy:diff:report -- --base=release-0-7-0 --format=html \
-  --out=.tmp/japanese-copy-review-report.html
+  --out=.tmp/japanese-text-review-report.html
 pnpm run verify:copy-diff-report-screenshot -- --base=origin/release-0-7-0
 
 # 4. render and screenshot the meaning-diff corpus evaluation

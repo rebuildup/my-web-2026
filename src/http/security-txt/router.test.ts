@@ -1,9 +1,9 @@
 import { SELF } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
-import type { SecurityTxtDocument } from './document';
-import { SECURITY_TXT_PATH } from './document';
-import { loadSecurityTxtPolicy } from './policy';
-import { createSecurityTxtRouter } from './router';
+import type { SecurityTxtDocument } from './document.ts';
+import { SECURITY_TXT_PATH } from './document.ts';
+import { loadSecurityTxtPolicy } from './policy.ts';
+import { createSecurityTxtRouter } from './router.ts';
 
 /**
  * The HTTP contract of `GET /.well-known/security.txt` (Issue #468).
@@ -124,7 +124,7 @@ describe('GET /.well-known/security.txt — nothing publishable', () => {
 
 describe('the surface as deployed', () => {
 	it('is mounted on the external boundary', async () => {
-		const { externalBoundary } = await import('../hono');
+		const { externalBoundary } = await import('../hono.ts');
 		const res = await externalBoundary.request(SECURITY_TXT_PATH, undefined, {} as Env);
 		expect(res.status).toBe(DEPLOYED_STATUS);
 		expect(res.headers.get('content-type')).toBe('text/plain; charset=utf-8');

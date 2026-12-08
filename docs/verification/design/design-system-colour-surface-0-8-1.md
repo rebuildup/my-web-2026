@@ -15,12 +15,12 @@ surface からの引退、状態の分類色借用、操作は墨、の 4 点を
 
 | ファイル | 変更 |
 | --- | --- |
-| `src/editorial/tokens.ts` | `neutral` に `25: { value: '#fcfcfd' }` を `0` の直後に追加。`0` および他の step の値は不変。 |
-| `src/editorial/semantic-tokens.ts` | `bg.canvas.value.base` を `{colors.neutral.25}` に。`_dark`（`charcoal.950`）は不変。 |
+| `src/editorial/type/tokens.ts` | `neutral` に `25: { value: '#fcfcfd' }` を `0` の直後に追加。`0` および他の step の値は不変。 |
+| `src/editorial/type/semantic-tokens.ts` | `bg.canvas.value.base` を `{colors.neutral.25}` に。`_dark`（`charcoal.950`）は不変。 |
 | `src/editorial/colors.md` | surface ladder を `0 → 50 → 100` から `25 → 50 → 100` に。foreground 検査の基準を `neutral.25` (`#fcfcfd`) に直し、`neutral.0` が `text.inverse` 専用になった旨を 1 文追加。light の数値表を変更した行だけ `#fcfcfd` canvas / Issue #812 の値に差し替え（表の行は削除していない）。 |
 | `src/routes/design-system/DesignSystemPage.tsx` | `ColorSection()` のみ置換: `sectionStyle`（borderTop + 白地）をやめ `backgroundColor: 'bg.subtle'`、`variant="spread"` を外して `SectionHeading` の縦積みにする、`data-colour-section` を付ける。冒頭の読み順コメントの 01 行を「3 分類の色面 + 状態借用 + 操作墨 + token 台帳」に更新。他 section は不変。 |
-| `src/routes/design-system/sections/ColorSwatches.tsx` | 全面書き換え。旧 `PANE` / `SwatchTile` / `SwatchPane` / `data-token-swatch` を削除。3 分類の triptych（light field の内側に dark inset）、状態を借りる 2px ルール 3 本、墨の CTA 1 つ、21 token の text 台帳。コントラスト計算（`hexToRgb` / `relativeLuminance` / `contrastRatio` / `pickInk`）は client 側に残す。 |
-| `src/routes/design-system/sections/StatusAccents.tsx` | カードの chrome（border / radius / `bg.canvas`）と category の 4px 左 border を削除。状態・分類の `StateMark` を語の左に置き、色は 8px の mark だけに限定。`CATEGORY_BORDER` を `CATEGORY_MARK` に置換し、`cx` import を削除。 |
+| `src/routes/design-system/sections/color/Swatches.tsx` | 全面書き換え。旧 `PANE` / `SwatchTile` / `SwatchPane` / `data-token-swatch` を削除。3 分類の triptych（light field の内側に dark inset）、状態を借りる 2px ルール 3 本、墨の CTA 1 つ、21 token の text 台帳。コントラスト計算（`hexToRgb` / `relativeLuminance` / `contrastRatio` / `pickInk`）は client 側に残す。 |
+| `src/routes/design-system/sections/color/Accents.tsx` | カードの chrome（border / radius / `bg.canvas`）と category の 4px 左 border を削除。状態・分類の `StateMark` を語の左に置き、色は 8px の mark だけに限定。`CATEGORY_BORDER` を `CATEGORY_MARK` に置換し、`cx` import を削除。 |
 | `src/routes/__root.tsx` | light の `theme-color` を `#ffffff` → `#fcfcfd`（browser chrome を page 地色に一致）。dark の `#0a0b0e` は不変。 |
 
 ### 1.1 bundle 面の追補（CI `bundle:budget:check` 指摘への対処）
@@ -30,10 +30,10 @@ surface からの引退、状態の分類色借用、操作は墨、の 4 点を
 | `src/routes/design-system/tokens.ts`（新規） | semantic token の path → hex 解決を server function として持つ。browser は 24 組の hex を受け取るだけで、raw palette 全体と semantic layer 全体を受信しない。 |
 | `src/routes/design-system.tsx` | route に loader を追加し、解決済みの token データを page に props として渡す。 |
 | `src/routes/design-system/DesignSystemPage.tsx` | `tokenData` を受け取り `ColorSwatches` へ渡す。 |
-| `src/editorial/tokens.ts` | `spacingTokens` を独立 export として追加（`rawTokens.spacing` と同じオブジェクトの projection）。spacing ruler が palette 全体を browser に載せるのを防ぐ。 |
-| `src/routes/design-system/sections/SpacingRuler.tsx` | import を `rawTokens` から `spacingTokens` に変更（描画は不変）。 |
-| `scripts/publication-surface.mjs` | 新規の route ディレクトリ内ファイル `src/routes/design-system/tokens.ts` を `ROUTE_DIR_INERT_FILES` に宣言。 |
-| `test/integration/privacy-projection.test.ts` | 「`/design-system` has no loader」というコメントを実態に合わせる（宣言のみ）。 |
+| `src/editorial/type/tokens.ts` | `spacingTokens` を独立 export として追加（`rawTokens.spacing` と同じオブジェクトの projection）。spacing ruler が palette 全体を browser に載せるのを防ぐ。 |
+| `src/routes/design-system/sections/layout/SpacingRuler.tsx` | import を `rawTokens` から `spacingTokens` に変更（描画は不変）。 |
+| `scripts/publication/surface.mjs` | 新規の route ディレクトリ内ファイル `src/routes/design-system/tokens.ts` を `ROUTE_DIR_INERT_FILES` に宣言。 |
+| `test/contract/privacy/projection.test.ts` | 「`/design-system` has no loader」というコメントを実態に合わせる（宣言のみ）。 |
 
 ### 1.2 新しい colour section の構成
 
@@ -53,7 +53,7 @@ surface からの引退、状態の分類色借用、操作は墨、の 4 点を
 
 **`neutral.0` (`#ffffff`) は surface role から引退した。** `bg.canvas` の light
 を新 step `neutral.25 = #fcfcfd` に移し、`neutral.0` は `text.inverse`（暗い面
-の真白文字）と `src/home/mark.tsx` の icon knockout にだけ残す。surface とし
+の真白文字）と `src/home/chrome/mark.tsx` の icon knockout にだけ残す。surface とし
 て bind する semantic token は残っていない。
 
 `neutral.50` に移さなかった理由: `bg.canvas` と `bg.surface` が同値になり、
@@ -159,9 +159,9 @@ reducedMotion `reduce`、同意帯は DOM から除去）。section 要素のス
 | 対象 | 実測 |
 | --- | --- |
 | `grep -rn "#fff\|#ffffff" src/routes/design-system` | 0 件 |
-| `src/editorial/tokens.ts` | `neutral.0` の 1 行（`0: { value: '#ffffff' }`）のみ |
-| `src/editorial/tokens.stories.tsx` | 表示の 1 行（`'colors.neutral.0': '#ffffff'`）のみ |
-| `src/home/mark.tsx` | `fill="#fff"`（icon knockout）を維持 |
+| `src/editorial/type/tokens.ts` | `neutral.0` の 1 行（`0: { value: '#ffffff' }`）のみ |
+| `src/editorial/type/tokens.stories.tsx` | 表示の 1 行（`'colors.neutral.0': '#ffffff'`）のみ |
+| `src/home/chrome/mark.tsx` | `fill="#fff"`（icon knockout）を維持 |
 
 ### 4.5 page の canvas（§5-6）
 
@@ -246,14 +246,14 @@ dark inset は 8,704 px²。`accent.category.*` の light / dark 値は token �
 - **03 Spacing の描画**: `SpacingRuler.tsx` の import を `rawTokens` から
   `spacingTokens`（同じオブジェクトの別 export）に変えたが、描画・DOM・
   測定値はいずれも不変（§7.1 の bundle 対策）。
-- **budget の数値**: `quality/bundle-budget.json` は変更していない
+- **budget の数値**: `quality/bundle/budget.json` は変更していない
   （`/design-system` の cap は 685,000 のまま）。gate の閾値変更は owner 判断。
 
 ---
 
 ## 7. gate 結果
 
-`validate:fast`（`node scripts/run-quality-gates.mjs fast`、spec §5-9 の
+`validate:fast`（`node scripts/run/quality-gates.mjs fast`、spec §5-9 の
 `.tmp/supervisor/bin/vfast` は本 worktree に存在しないため、同じ plan を
 実行する npm script を直接実行した）。
 

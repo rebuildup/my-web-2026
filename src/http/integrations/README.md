@@ -7,7 +7,7 @@ integration connection would hold (Issue #464).
 `src/server.ts`, and nothing answers it — even a perfectly-scoped,
 fresh, fully-consented grant gets `404 {"error":"not_found"}`. That
 absence is asserted by `boundary.test.ts`, and the owner allowlist in
-`quality/integration-scope.json` is empty, so no candidate may be
+`quality/integrations-scope.json` is empty, so no candidate may be
 published automatically.
 
 ## Modules
@@ -43,9 +43,9 @@ a truncated or mis-migrated connection row cannot re-enable a token.
 
 The reviewed requirements, their sources and the revocation procedure
 live in
-[`quality/integration-scope.json`](../../../quality/integration-scope.json)
+[`quality/integrations-scope.json`](../../../quality/integrations-scope.json)
 and are checked by `pnpm run integration:scope:check`; the operator
-contract is [`docs/security/integration-token-scope.md`](../../../docs/security/integration-token-scope.md).
+contract is [`docs/security/api/token-scope.md`](../../../docs/security/api/token-scope.md).
 
 ## Three rules for a future handler
 
@@ -57,5 +57,5 @@ contract is [`docs/security/integration-token-scope.md`](../../../docs/security/
   and `expiresAt` as real instants too: a value that does not parse is
   refused, never skipped.
 - Do not mount this before the owner allowlist in
-  `quality/integration-scope.json` has an entry for the candidate, and
+  `quality/integrations-scope.json` has an entry for the candidate, and
   do not change the absence tests to get a green build.

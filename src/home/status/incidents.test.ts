@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import type { KnownIncident } from './incidents';
+import type { KnownIncident } from './incidents.ts';
 import {
 	INCIDENT_TRACKER_URL,
 	KNOWN_INCIDENTS,
 	isPublishableIncidentReference,
 	isValidIncidentRecord,
 	selectPublishableIncidents,
-} from './incidents';
+} from './incidents.ts';
 
 /**
  * The incident data contract (Issue #502).

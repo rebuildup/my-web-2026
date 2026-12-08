@@ -8,7 +8,7 @@ GitHub profile SVG の残 surface（`/vitals`・`/top-langs`・
 
 ## 撮影方法
 
-- fixture: `src/http/github-profile/bands.test.ts` の
+- fixture: `src/http/github-profile/data/bands.test.ts` の
   `BASE_MODEL` / `FULL_STATS` / `ACTIVITY_SNAPSHOT` と同一データ
   （private repo 1 件・feed 7 event を含む）。render harness は
   worktree ローカルの `.tmp/v23/`（gitignore 済み、repo には
@@ -94,7 +94,7 @@ before/after とも寸法不変のため SVG は同梱しない
 
 ## 検証
 
-- `src/http/github-profile/bands.test.ts` — `describe('visual
+- `src/http/github-profile/data/bands.test.ts` — `describe('visual
   anatomy (§28)')` で色・位置・marker の pin を追加。
   全 48 テスト pass（worktree の vitest 実行結果）。
 - `pnpm exec biome check` — bands.ts / bands.test.ts とも clean。

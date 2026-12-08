@@ -9,7 +9,7 @@ import {
 	AdToolRect,
 	AdToolVideo,
 	AdTopBanner,
-} from './placements';
+} from './placements.tsx';
 
 /**
  * Home ad placements (Issue #925, second pass).

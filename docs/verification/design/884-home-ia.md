@@ -8,13 +8,13 @@
 
 > **再計測（2026-11-04）**: 初回の計測・撮影は `origin/release-0-8-1` をマージする前の
 > ツリーで行った。マージ後は Issue #767 の pet safe-area
-> （`src/editorial/pet/safe-area.ts`、下端インラインに 76px の回廊を確保）が Home の
+> （`src/editorial/mascot/behavior/safe-area.ts`、下端インラインに 76px の回廊を確保）が Home の
 > ライティングカラム幅を変えているので、**マージ後のツリーで撮り直した値だけを以下に残す**。
 > 差分の要因はこの Issue ではなくベースの変更（回廊）とデータ状態（mock）である。
 
 ## 1. 変えたこと
 
-`src/home/composer.tsx` の読み順と、`src/home/status/tiles.tsx` の `chrome` prop だけ。
+`src/home/chrome/composer.tsx` の読み順と、`src/home/status/tiles.tsx` の `chrome` prop だけ。
 取得経路（server function）、DB、privacy notice、ナビ、ルート、sitemap は触っていない。
 
 | | before | after |
@@ -22,7 +22,7 @@
 | Home のトップレベル `<section aria-labelledby>` | 7 | **5** |
 | `status-heading` | `<section>` の見出し | `h3` サブブロック（節内、id 維持） |
 | `reactions-heading` | `<section>` の見出し | `h3` サブブロック（節内、id 維持） |
-| `access-counter-heading` | `<section>` の見出し | `h3` サブブロック（節内、id 維持） |
+| `access-heading` | `<section>` の見出し | `h3` サブブロック（節内、id 維持） |
 | サイト状態を表す `<h2>` | 3 本（System status / Reactions / Access counter） | **1 本**（サイトの状態 / Site status） |
 
 `src/home/status/tiles.tsx` は `chrome?: 'section' | 'body'` を得た。
@@ -37,12 +37,12 @@ h2  サイトの状態 / Site status        (id=site-status-heading)
 h3  プラットフォームの状態 / Platform health (id=status-heading)
 h3  既知の障害 / Known incidents      (id=status-heading-incidents)
 h3  みんなの反応 / Reactions          (id=reactions-heading)
-h3  ページビュー / Page views         (id=access-counter-heading)
+h3  ページビュー / Page views         (id=access-heading)
 ```
 
-`h2` の直下が `h3` で、レベルの飛びは無い。`scripts/check-a11y-heading-landmarks.mjs`
+`h2` の直下が `h3` で、レベルの飛びは無い。`scripts/check-a11y/landmarks/rules.mjs`
 （ソース単位で1ファイル内の見出し連続を比較し、`<SectionHeading>` を h2 と読む）は
-`pnpm run a11y:heading-landmarks:check` で **no violations**（`src/home/composer.tsx` は
+`pnpm run a11y:heading-landmarks:check` で **no violations**（`src/home/chrome/composer.tsx` は
 h2 → h3 ×4 → h2 の順）。
 
 ## 3. セクションの実測

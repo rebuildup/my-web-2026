@@ -4,11 +4,11 @@ import {
 	applyPortfolioSchema,
 	clearPortfolioTables,
 	seedPortfolioRow,
-} from '../../test/integration/fixtures/portfolio-d1';
-import { createD1PortfolioLoader, intersectsAny } from './load';
-import type { PortfolioListPage, PortfolioProject } from './schema';
-import { encodeCursor } from './schema';
-import { PORTFOLIO_SEED } from './seed';
+} from '../../test/contract/fixtures/portfolio-d1.ts';
+import type { PortfolioListPage, PortfolioProject } from './data/schema.ts';
+import { encodeCursor } from './data/schema.ts';
+import { PORTFOLIO_SEED } from './data/seed.ts';
+import { createD1PortfolioLoader, intersectsAny } from './load.ts';
 
 /**
  * Portfolio loader integration tests (Issue #76).

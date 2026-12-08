@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { ACCOUNT_ID, R2_BUCKET_NAME } from './_cloudflare-identity.mjs';
+import { ACCOUNT_ID, R2_BUCKET_NAME } from './_cloudflare/identity.mjs';
 import {
 	MAX_OPERATIONS,
 	R2_TARGETS,
@@ -8,7 +8,7 @@ import {
 	getObject,
 	putObject,
 	resolveTarget,
-} from './_r2.mjs';
+} from './lib/runtime/r2.mjs';
 
 /**
  * R2 driver tests (Issue #247, cleanup slice).

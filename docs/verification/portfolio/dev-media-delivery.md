@@ -28,7 +28,7 @@
 
 ## 2. 原因
 
-`composeMediaUrl()`（`src/portfolio/media.ts`）は `MEDIA_PUBLIC_BASE_URL` が無いと
+`composeMediaUrl()`（`src/portfolio/media/assets.ts`）は `MEDIA_PUBLIC_BASE_URL` が無いと
 `null` を返す。この var は `wrangler.production.jsonc` にだけ宣言され、
 `quality/cloudflare-config-drift.json#development.mode_only_bindings.production_only`
 にも本番専用として記録されている。開発面には base URL が存在しなかった。
@@ -74,7 +74,7 @@ curl -s http://localhost:3000/portfolio | grep -o '<img src="/media/portfolio[^"
 
 ## 6. 回帰の固定
 
-`src/portfolio/media.test.ts` に 6 ケース:
+`src/portfolio/media/assets/assets.test.ts` に 6 ケース:
 
 - 開発面では `/media/<key>` の相対 URL
 - 本番 var があれば絶対 URL が優先

@@ -9,7 +9,7 @@
 本 Issue は **既存の route に対するキーボード回帰検査（Playwright spec）を
 追加する** もので、新しい画面は作らない。検査の入口は
 `pnpm run a11y:keyboard-nav:check`
-（= `playwright test e2e/a11y/keyboard-navigation.spec.ts`）。spec は
+（= `playwright test browser/a11y/keyboard-navigation.spec.ts`）。spec は
 `playwright.config.ts` の `testDir: './e2e'` に置き、したがって既存の
 `pnpm run e2e`（CI の release gate）にも乗る。CI workflow YAML は変更して
 いない。
@@ -22,7 +22,7 @@
 
 | 観点 | 修正前 | 修正後 |
 | --- | --- | --- |
-| mobile menu の Escape（`src/editorial/nav/PublicNav.tsx`） | Escape で panel は閉じるが、focus を持っていた要素が `hidden` になって**focus が body へ落ちた**。trigger へ戻らないので、キーボード利用者は次の操作の起点を失う | Escape で閉じたとき、DOM 更新（panel の `hidden`）の**後**に trigger へ focus を戻す。panel を隠す処理が focus を body へ落とす順序を避けて、復元は effect で行う |
+| mobile menu の Escape（`src/editorial/menu/PublicNav.tsx`） | Escape で panel は閉じるが、focus を持っていた要素が `hidden` になって**focus が body へ落ちた**。trigger へ戻らないので、キーボード利用者は次の操作の起点を失う | Escape で閉じたとき、DOM 更新（panel の `hidden`）の**後**に trigger へ focus を戻す。panel を隠す処理が focus を body へ落とす順序を避けて、復元は effect で行う |
 | リアクション picker の Escape（`src/home/reactions/widget.tsx`） | native `<dialog>` は既定で Escape を `cancel` イベントに変える、とコメントは書いていたが、picker の検索 `<input>` が Escape を `preventDefault()` するため **close request が起きず、dialog が closable になかった**。唯一の解除手段は backdrop click（マウス）だった | `<dialog>` 自身に Escape の handler を置き、picker が key を消費したあとでも確実に閉じるようにする |
 
 いずれも「見た目を整える」修正ではなく、**キーボードだけで到達・離脱
@@ -39,7 +39,7 @@ deployment でのみ描画されるため、**CI（key なし）では dialog �
 そこで **選択肢 (a) を採用**した: `src/routes/design-system/` に
 **出荷している `PickerModal` をそのまま描画する fixture**
 （`/design-system` の「05 — Interactive」セクション内の fixture）を
-置き、`e2e/a11y/keyboard-navigation.spec.ts` から駆動する。
+置き、`browser/a11y/keyboard-navigation.spec.ts` から駆動する。
 
 - 検査対象は**本物**である。fixture が使うのは
   `src/home/reactions/widget.tsx` の `PickerModal` と同じ要素であり、
@@ -60,7 +60,7 @@ deployment でのみ描画されるため、**CI（key なし）では dialog �
   実測 1,731,135 B / 上限 1,740,000 B で余裕 8,865 B、
   initial CSS は実測 47,041 B / 上限 50,000 B で余裕 2,959 B。
   （route-added JS 自体には上限がないため「余裕」は定義されない。）
-- **copy approval gate の対象外**: `quality/copy-editorial-surfaces.json`
+- **copy approval gate の対象外**: `quality/text/editorial-surfaces.json`
   の `excludeGlobs` に `src/routes/design-system/**` があるため、この
   fixture の日本語 copy は owner の編集承認を要求しない。既存の
   `src/routes/design-system/sections/**` と同じ扱いで、**新しい公開
@@ -68,7 +68,7 @@ deployment でのみ描画されるため、**CI（key なし）では dialog �
   （fixture のデモラベルは、同セクションの `Primary CTA` / `Secondary`
   と同じ英語。picker 自体の検索プレースホルダーは
   `src/home/reactions/widget.tsx` の担当のまま、fixture は再宣言
-  しない）。`node scripts/check-copy-editorial-approval.mjs
+  しない）。`node scripts/check-text/editorial-approval.mjs
   --base=release-0-8-0` の verdict は **not applicable**（changed public
   segments: 0）。
 
@@ -81,8 +81,8 @@ deployment では、同じ契約が home 側でもそのまま走る（spec は 
 
 | 指摘 | 内容 | 対応 |
 | --- | --- | --- |
-| F1 | `src/editorial/nav/PublicNav.tsx` のコメント 6 行が日本語で、AGENTS.md §1「ソースコード、コミットメッセージは英語」に反していた | コメントを英語へ書き直した（**コードの意味は変えない**）。同ファイル内の既存の英語コメントと同じ書き方に揃えた |
-| F2 | `e2e/a11y/keyboard-navigation.spec.ts` の `for (const stop of stops) expect(isSupportingElement(stop)).toBe(false)` は、walk が supporting element で終端するため **構造的に常に真**（守るものがなかった） | walk が **終端した情報**（`end`: どの supportive element に落ちたか）と **focus が前に戻らなかったか**（`forward`: 文書内並び位置が単調増加か）を観測する形に変更し、その 2 つを assert した。実効的な assertion は減らしていない（`end` が存在すること・`BODY` であること・per-stop の tag と識別子・`forward`・`wrapped`）。壊し方（focus を途中で失う）を入れた negative control と、出荷コードを実際に壊す attack の両方で赤くなることを確認した |
+| F1 | `src/editorial/menu/PublicNav.tsx` のコメント 6 行が日本語で、AGENTS.md §1「ソースコード、コミットメッセージは英語」に反していた | コメントを英語へ書き直した（**コードの意味は変えない**）。同ファイル内の既存の英語コメントと同じ書き方に揃えた |
+| F2 | `browser/a11y/keyboard-navigation.spec.ts` の `for (const stop of stops) expect(isSupportingElement(stop)).toBe(false)` は、walk が supporting element で終端するため **構造的に常に真**（守るものがなかった） | walk が **終端した情報**（`end`: どの supportive element に落ちたか）と **focus が前に戻らなかったか**（`forward`: 文書内並び位置が単調増加か）を観測する形に変更し、その 2 つを assert した。実効的な assertion は減らしていない（`end` が存在すること・`BODY` であること・per-stop の tag と識別子・`forward`・`wrapped`）。壊し方（focus を途中で失う）を入れた negative control と、出荷コードを実際に壊す attack の両方で赤くなることを確認した |
 | F3 | dialog の focus 契約が、CI に consumer API key が無いため実質未検証だった | **選択肢 (a)** を採用: 出荷している `PickerModal` を `/design-system` の fixture として描画し、どの deployment でも同じ契約が走る。採用理由と、採らない (b) / (c) の理由は上の節に書いた |
 
 ### 2 巡目（d430f96a への cold review）の対応
@@ -201,7 +201,7 @@ assertion が赤くなることを、修正を戻す前に確認した（attack�
 
 | attack | 壊したもの | 結果 |
 | --- | --- | --- |
-| A | `src/editorial/nav/PublicNav.tsx` の Escape 後の focus 復元（`buttonRef.current?.focus()`）を無効化 | `/about` の mobile menu の test が **赤**（`the focus must return to the trigger that opened the menu` / focus は `<BODY>` にいた）。同じ修正を入れると緑 |
+| A | `src/editorial/menu/PublicNav.tsx` の Escape 後の focus 復元（`buttonRef.current?.focus()`）を無効化 | `/about` の mobile menu の test が **赤**（`the focus must return to the trigger that opened the menu` / focus は `<BODY>` にいた）。同じ修正を入れると緑 |
 | B | `src/home/reactions/widget.tsx` の `<dialog>` の Escape handler（`onKeyDown`）を無効化 | `/design-system` の fixture の dialog test が **赤**（`expect(locator).toBeHidden() failed` = Escape で閉じない）。同じ修正を入れると緑 |
 | C | `src/home/reactions/widget.tsx` の `dialog.showModal()` を `dialog.show()` に置き換え（**非 modal** にする） | `/design-system` の fixture の dialog test が **赤**（`the shipped picker dialog must be modal (opened with showModal()) (SC 2.1.2)`）。`showModal()` に戻すと緑。modal 性を失っても「12 回の Tab が dialog 内に留まる」は緑のままになるため、この attack は `dialog-is-modal` assertion が有効であることを示す |
 
@@ -219,10 +219,10 @@ attack A は「修正 **(a)** が本当に効いている」ことを、attack B
 | 乖離 | Issue の指定 | 成果物 | 理由 |
 | --- | --- | --- | --- |
 | ファイル名 | `keyboard-focus-sequence.png` | `keyboard-navigation.webp`（名前部分 = `keyboard-navigation`） | Issue は「focus sequence」と書いているが、本 PR の主題は nav / mobile menu / dialog / tools 入口という **キーボード契約全体** であり、focus の並びだけではない。成果物の名前を `keyboard-navigation` に改めた |
-| 拡張子 | `.png` | `.webp` | 本リポジトリの capture script は **WebP のみ**（`.png` の出力パスを拒否する。既存の `capture-a11y-table-code.mjs` と同じ扱い）。Chromium の PNG を `sharp` で WebP に変換し、中間 PNG は削除する |
+| 拡張子 | `.png` | `.webp` | 本リポジトリの capture script は **WebP のみ**（`.png` の出力パスを拒否する。既存の `scripts/capture-a11y/code/snippet.mjs` と同じ扱い）。Chromium の PNG を `sharp` で WebP に変換し、中間 PNG は削除する |
 
 - 生成: `pnpm run capture:a11y-keyboard-nav`
-- 対象: ローカルの preview server（`scripts/e2e-local-bootstrap.mjs`、Playwright の
+- 対象: ローカルの preview server（`scripts/tasks/bootstrap.mjs`、Playwright の
   `webServer` と同じ経路）が serve した **実際の Worker**。fixture は使わない
 - 左: `/` の 1280 × 900 / deviceScaleFactor 2 の描画。**skip link に focus が
   当たっている状態**（focus ring が見える。skip link は focus されるまで
@@ -240,8 +240,8 @@ attack A は「修正 **(a)** が本当に効いている」ことを、attack B
 ```bash
 pnpm run a11y:keyboard-nav:check    # Playwright のキーボード回帰検査（gate）
 pnpm run capture:a11y-keyboard-nav   # Chromium で実測して WebP を生成
-node --test scripts/capture-a11y-keyboard-nav.test.mjs  # capture の判定関数の単体テスト
-pnpm exec vitest run src/editorial/nav/PublicNav.test.ts
+node --test scripts/capture-a11y-keyboard/nav.test.mjs  # capture の判定関数の単体テスト
+pnpm exec vitest run src/editorial/menu/PublicNav.test.ts
 pnpm run bundle:budget:check         # fixture 追加後のルート予算
 pnpm run format:check && pnpm run lint:check && pnpm run architecture:check
 ```
@@ -308,7 +308,7 @@ Playwright の `webServer` が自動起動する（`dist/client` が必要な場
   を残す選択肢 (c) は採らない。採らない理由は、**記録が残ると CI が
   何も検査しないまま終わる**ためで、代替 (a) が可用だった）。
   本番（key 設定済み）での dialog 契約は、既存の
-  `e2e/prod-smoke.spec.ts` が picker 自体の操作を Production Smoke として
+  `browser/prod/smoke.spec.ts` が picker 自体の操作を Production Smoke として
   カバーしている。
 - **focus ring の見た目は本 Issue の対象外**（#399 / 人が評価）。
   本 spec が確かめるのは「focus が可视状態にある」ことまで。

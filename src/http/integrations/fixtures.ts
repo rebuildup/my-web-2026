@@ -11,8 +11,8 @@
  * requirements of any real service.
  *
  * The reviewed requirements of the three real candidates live in
- * `quality/integration-scope.json`, are owned by the repository owner,
- * and are executed by `scripts/check-integration-scope.mjs`. Keeping
+ * `quality/integrations-scope.json`, are owned by the repository owner,
+ * and are executed by `scripts/check-integrations/scope.mjs`. Keeping
  * the two apart is what stops a unit fixture from silently becoming the
  * statement of what GitHub is allowed to hold.
  *

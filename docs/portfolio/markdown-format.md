@@ -1,12 +1,12 @@
 # Markdown 書式の契約（Issue #435）
 
 > 対象 obligation: `src/portfolio/**`（Portfolio の本文は operator が書く Markdown）。
-> 判定する場所: `src/portfolio/markdown.safety.test.tsx`（CI fixture）、
+> 判定する場所: `src/portfolio/markdown/safety.test.tsx`（CI fixture）、
 > `src/portfolio/components/Markdown.stories.tsx`（プレビュー）。
 > 検証成果物: [`docs/verification/content/markdown-format-regression.webp`](../verification/content/markdown-format-regression.webp)。
 
 この文書は「何がレンダラに保証され、何はレンダラがしてはいけないか」を決める。
-**レンダラの実装は変えていない。** `src/portfolio/markdown.lexer.ts` と
+**レンダラの実装は変えていない。** `src/portfolio/markdown/lexer.ts` と
 `src/portfolio/components/Markdown.tsx` は Issue #77 のままで、#435 で足したのは
 fixture・test・この文書・検証レポートの生成 script だけである。
 
@@ -59,7 +59,7 @@ Issue は「未確定な推敲を勝手に公開しない」を完了条件に�
 
 ## 2. 対応している構文
 
-`src/portfolio/markdown.lexer.ts` が解釈するのは以下のみ（#77 から変わらない）。
+`src/portfolio/markdown/lexer.ts` が解釈するのは以下のみ（#77 から変わらない）。
 
 | 種別 | 構文 | 出力 |
 | --- | --- | --- |
@@ -159,21 +159,21 @@ dead anchor 自体が存在しないため、この limitation は解消して�
 
 ```bash
 # CI fixture（workerd pool、32 ケース）
-pnpm exec vitest run src/portfolio/markdown.safety.test.tsx
+pnpm exec vitest run src/portfolio/markdown/safety.test.tsx
 
 # プレビュー（実画面）
 pnpm run storybook    # portfolio/Markdown → SupportedSyntax / HostileInput
 
 # 検証レポート（source と実レンダリングの左右比較 + 判定表）
-node scripts/markdown-format-report.mjs
+node scripts/markdown/format-report.mjs
 # → .tmp/markdown-format-report/report.html
 
 # 検証画像を Issue 指定パス（.png）の WebP 版へ取り直す
-node scripts/markdown-format-report.mjs --capture
+node scripts/markdown/format-report.mjs --capture
 # → docs/verification/content/markdown-format-regression.webp
 
 # レポート builder の test
-node --test scripts/markdown-format-report.test.mjs
+node --test scripts/markdown/format-report.test.mjs
 ```
 
 レポートの HTML は `.tmp/` に出力され（gitignored）、リポジトリに残るのは
@@ -185,8 +185,8 @@ fixture と Storybook とレポートが同じものを読む。表示だけが�
 
 ## 6. 関連
 
-- `src/portfolio/markdown.lexer.ts` — 文法の実装（唯一の場所）。
+- `src/portfolio/markdown/lexer.ts` — 文法の実装（唯一の場所）。
 - `src/portfolio/components/Markdown.tsx` — AST を JSX に歩く唯一の面。
-- `src/portfolio/markdown.safety.test.tsx` — この文書の fixture 級 test。
-- `src/portfolio/markdown.test.tsx` — 単位レベルの AST / 描画 test。
+- `src/portfolio/markdown/safety.test.tsx` — この文書の fixture 級 test。
+- `src/portfolio/markdown/render.test.tsx` — 単位レベルの AST / 描画 test。
 - `docs/portfolio/decisions.md` Decision 7 — locale opt-in と未対応構文の判断。

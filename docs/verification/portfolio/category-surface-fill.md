@@ -5,26 +5,26 @@ Issue #794。owner 判断（2026-11-01）は
 > portfolio の左バー（識別子の左端カラーバー）は消す。border も残せない。面の区別は塗りで行う。
 
 で、この記録はその判断後の実描画を **before / after の両方**で測ったものである。
-対象は `src/portfolio/components/ProjectCard.tsx`。
+対象は `src/portfolio/components/cards/Tile.tsx`。
 
 ## 1. 何を測ったか
 
 | 項目 | 値 |
 | --- | --- |
 | 対象 surface | `ProjectCard`（`/portfolio` 一覧の 1 行 = 1 `<article>`） |
-| 描画元 | `src/portfolio/components/ProjectCard.stories.tsx` の `AllCategories` / `Monochrome`（synthetic placeholder。実在の project ではない） |
+| 描画元 | `src/portfolio/components/cards/Tile.stories.tsx` の `AllCategories` / `Monochrome`（synthetic placeholder。実在の project ではない） |
 | 条件 | 1440×900 / 390×900 × light / dark、および greyscale proof の 2 条件 |
 | ブラウザ | Chromium（`@playwright/test`、`deviceScaleFactor: 1`、`colorScheme` を条件ごとに指定） |
 | 配信 | loopback のみの静的サーバ（`file://` では ES module を読めないため） |
-| 再生成 | `node scripts/capture-project-card-category-bar.mjs --label=before|after` |
+| 再生成 | `node scripts/capture-project-card/category-bar.mjs --label=before|after` |
 
 `before` は changed tree では撮れないので、次の手順で取得した（スクリプト冒頭にも書いてある）。
 
 ```sh
-git stash push -- src/portfolio/components/ProjectCard.tsx src/portfolio/components/ProjectCard.stories.tsx
-node scripts/capture-project-card-category-bar.mjs --label=before
+git stash push -- src/portfolio/components/cards/Tile.tsx src/portfolio/components/cards/Tile.stories.tsx
+node scripts/capture-project-card/category-bar.mjs --label=before
 git stash pop
-node scripts/capture-project-card-category-bar.mjs --label=after
+node scripts/capture-project-card/category-bar.mjs --label=after
 ```
 
 スクリプトは単なる撮影ではなく **assertion** である。`--label=after` は

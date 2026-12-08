@@ -29,11 +29,11 @@ below remain literal records.
    portfolio publication inputs changed, author the new directory; when
    unchanged, copy the previous version directory and swap the version
    references (e.g. `manifest.release`). A version-only cut is born red —
-   `node scripts/check-release-assets.mjs` (part of `pnpm run
+   `node scripts/check/release/assets.mjs` (part of `pnpm run
    validate:fast`, before `version:check`) reports the absent path
    directly instead of masking it behind downstream failures.
    The same cut is also where the publication surface is recorded:
-   `node scripts/check-publication-diff.mjs --write` (Issue #505,
+   `node scripts/check-publication/diff.mjs --write` (Issue #505,
    `pnpm run publication:write`) re-records
    `docs/verification/content/publication-surface.snapshot.json` and the
    diff report beside it. `pnpm run publication:check` (also part of
@@ -47,7 +47,7 @@ below remain literal records.
    `release-assets/supply-chain/<version>/sbom.cdx.json`
    (gitignored). `pnpm run sbom:check` then reports
    `matches a fresh generation` instead of `not staged`. See
-   [`docs/runbook/sbom.md`](runbook/sbom.md).
+   [`docs/runbook/ci/sbom.md`](runbook/ci/sbom.md).
 3. Define the sprint goal.
 4. Select Ready tickets (respecting dependency and capacity).
 5. Each ticket:
@@ -69,8 +69,8 @@ below remain literal records.
    half includes the Cloudflare configuration drift gate (Issue #480,
    `pnpm run cf:config:drift:check`), which fails the release on one
    differing binding / route / header-coverage / build-command item
-   against `quality/cloudflare-config-drift.json`; see
-   [`docs/runbook/cloudflare-config-drift.md`](runbook/cloudflare-config-drift.md).
+   against `quality/config-drift.json`; see
+   [`docs/runbook/ci/cloudflare-config-drift.md`](runbook/ci/cloudflare-config-drift.md).
 9. Run the operator-side release gate that CI cannot run:
    `CLOUDFLARE_R2_API_TOKEN=… pnpm run r2:media:audit` (Issue #577,
    read-only R2 key-set audit — it fails when a key outside
@@ -78,7 +78,7 @@ below remain literal records.
    closed when the bucket cannot be read). GitHub Actions holds no
    Cloudflare credential, so this step is deliberately outside the
    three `validate:*` entry points; procedure in
-   [`docs/runbook/r2-media-key-set-audit.md`](runbook/r2-media-key-set-audit.md).
+   [`docs/runbook/data/r2-media-key-set-audit.md`](runbook/data/r2-media-key-set-audit.md).
    The same reasoning applies to the environment half of the secret
    status gate (Issue #477): `pnpm run infisical:check:cf -- --execute
    --environment=prod | tee .tmp/cf-secrets-prod.txt` followed by
@@ -86,7 +86,7 @@ below remain literal records.
    records and classifies the Infisical name parity from its status-only
    output. The repository half of that gate is offline and runs inside
    `validate:fast`; procedure in
-   [`docs/runbook/secret-rotation-status.md`](runbook/secret-rotation-status.md).
+   [`docs/runbook/secrets/rotation-status.md`](runbook/secrets/rotation-status.md).
 10. Open / update the Draft release PR (`release-x-y-z -> main`) once
     the branch has any meaningful integrated difference.
 11. Merge the release PR (only after `main` protection / ruleset
@@ -207,7 +207,7 @@ production domain to be wired (Issue #43 / ADR-0014):
 
    **This step is historical context preserved from the 0.2.0 / 0.3.0
    setup.** The current production delivery contract is documented in
-   [`docs/runbook/cloudflare-workers-builds.md`](runbook/cloudflare-workers-builds.md)
+   [`docs/runbook/ci/cloudflare-workers-builds.md`](runbook/ci/cloudflare-workers-builds.md)
    (ADR-0015 Phase 5 — Issue #71), including:
 
    - Workers Builds configuration fields and required API token permissions
@@ -238,7 +238,7 @@ production domain to be wired (Issue #43 / ADR-0014):
    the canonical origin. The five representative routes (`/`, `/about`,
    `/portfolio`, `/tools`, `/api/v1/health`) carry their own documented
    default-state contract since Issue #500 — see
-   [`docs/runbook/cloudflare-workers-builds.md`](runbook/cloudflare-workers-builds.md)
+   [`docs/runbook/ci/cloudflare-workers-builds.md`](runbook/ci/cloudflare-workers-builds.md)
    § "Representative route coverage". That coverage belongs to this
    POST-deploy smoke (Smoke #2); the PRE-merge Smoke #1 skips it because
    its expectations are release-branch facts and nothing of the release
@@ -253,14 +253,14 @@ production domain to be wired (Issue #43 / ADR-0014):
      closed (exit `3`) rather than reporting a clean dependency tree.
    - Every outstanding `critical` / `high` advisory is either
      remediated, or covered by an **unexpired** record in
-     `quality/dependency-advisory-gate.json` for that exact
+     `quality/security/advisory-gate.json` for that exact
      `(advisoryId, package)` — and the release notes name which, with
      the expiry date.
    - This is a dependency check only. It does not change the runtime
      secret SoT (Infisical, ADR-0015), the Cloudflare Workers Builds
      delivery path, or the release-merge human gate in step 5.
 
-   See [`docs/runbook/dependency-advisories.md`](runbook/dependency-advisories.md).
+   See [`docs/runbook/ci/dependency-advisories.md`](runbook/ci/dependency-advisories.md).
 
 9. The artifact attestation manifest (Issue #476) has been produced for
    the release branch head. `pnpm run artifact:attestation:check` runs at
@@ -280,7 +280,7 @@ production domain to be wired (Issue #43 / ADR-0014):
    Build Output, the manifest declares it through
    `coverage.artifact_origin` / `coverage.deployed_bytes_attested`, and a
    separate Issue owns any change to the deploy path
-   ([attestation §8](security/supply-chain-artifact-attestation.md#8-既知の制約と-owner-決定)).
+   ([attestation §8](security/supply-chain/artifact-attestation.md#8-既知の制約と-owner-決定)).
 
    - The manifest is an integrity record, not a signature: no signing
      key exists, so `signature.status` is `unsigned` and every signature
@@ -356,7 +356,7 @@ production domain to be wired (Issue #43 / ADR-0014):
    | Where the result is recorded | the release report, and the verification record `docs/verification/supply-chain/attestation-byte-comparison-<date>.md` (run id, commit, artifact names, both verdicts, the tag). A run without that record is "not executed". Phase B gets its own record (or dated section) naming the merge commit, the tag and both verdicts; the phase-A record stays as the candidate evidence and is not rewritten. |
 
    The manifest's internal-integrity check
-   (`scripts/check-attestation-manifest-integrity.mjs`) is **not** a
+   (`scripts/check-attestation/manifest-integrity.mjs`) is **not** a
    substitute: it prints `bytes_verified=false` on every PASS, because it
    compares no bytes.
 
@@ -364,7 +364,7 @@ production domain to be wired (Issue #43 / ADR-0014):
    bytes: `v0.8.0` stays recorded as **not executed**
    ([attestation byte comparison](verification/supply-chain/attestation-byte-comparison-2026-11-02.md)).
 
-   See [`docs/security/supply-chain-artifact-attestation.md`](security/supply-chain-artifact-attestation.md).
+   See [`docs/security/supply-chain/artifact-attestation.md`](security/supply-chain/artifact-attestation.md).
 
 ## 0.1.0 Foundation backlog
 
@@ -429,7 +429,7 @@ updated directly.
   by the same human gate as the tag push and the Release body: prepare
   the file, then stop. The document is derived from tracked files only
   and carries no credential — see
-  [`docs/runbook/sbom.md`](runbook/sbom.md) §3.
+  [`docs/runbook/ci/sbom.md`](runbook/ci/sbom.md) §3.
 - Attach the matching
   `release-assets/supply-chain/<version>/artifact-attestation.json`
   (download it from the `artifact-attestation-<sha>` workflow artifact)
@@ -441,8 +441,8 @@ updated directly.
   commit the tag points at. It records the CI production-mode Build
   Output, is `unsigned`, and carries no credential; the Cloudflare-deployed
   bytes stay outside the attested scope by owner decision (2026-10-19,
-  [attestation §8](security/supply-chain-artifact-attestation.md#8-既知の制約と-owner-決定)); see
-  [`docs/security/supply-chain-artifact-attestation.md`](security/supply-chain-artifact-attestation.md) §7.
+  [attestation §8](security/supply-chain/artifact-attestation.md#8-既知の制約と-owner-決定)); see
+  [`docs/security/supply-chain/artifact-attestation.md`](security/supply-chain/artifact-attestation.md) §7.
 - Update any downstream consumers (Tools submodules, RSS feeds,
   integration endpoints) according to their own release cadence.
   `rebuildup/rebuildup`'s README is one: when the release changed the
@@ -458,7 +458,7 @@ A release that changes the GitHub profile surfaces or the stats /
 activity sync pipeline is not accepted on HTTP 200 alone. After the
 production deploy, verify and record in `docs/verification/`:
 
-1. **Delivery**: `e2e/prod-smoke.spec.ts` profile-surfaces block —
+1. **Delivery**: `browser/prod/smoke.spec.ts` profile-surfaces block —
    every surface variant 200 with byte floor, `/snapshot-health`
    reports all sources `fresh`, and the camo end-to-end check passes
    (GitHub profile page → camo → origin render).
@@ -478,7 +478,7 @@ production deploy, verify and record in `docs/verification/`:
 6. **Render contract** (Issue #1451 / ADR-0028): every README surface
    in the profile-surfaces block carries `data-render-contract`
    equal to the generation committed in
-   `src/http/github-profile/render-contract.json`. HTTP 200 alone
+   `src/http/github-profile/render/contract.json`. HTTP 200 alone
    cannot distinguish an old renderer's stored SVG — the marker
    match is the release's proof that no stale generation is being
    served. The camo block applies the same generation check to the

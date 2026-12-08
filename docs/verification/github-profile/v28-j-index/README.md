@@ -2,7 +2,7 @@
 
 §29.9 で P1–P8 設計原則として固定した v0.20.1 不合格指摘に対し、
 承認済み構図 **proposal J "INDEX"**（`v27-proposals/j/`、desktop
-APPROVE・mobile v3 APPROVE）を `src/http/github-profile/bands.ts`
+APPROVE・mobile v3 APPROVE）を `src/http/github-profile/data/bands.ts`
 の 4 surface renderer へ実装した差分の Proof。before は現行
 proposal H 系 renderer（v0.20.1 相当）、after は J 実装。
 

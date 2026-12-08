@@ -3,8 +3,8 @@
 	"files": [
 		"src/http/hono.ts",
 		"src/logging/redact.ts",
-		"test/integration/csrf-contract.test.ts",
-		"docs/security/api-cors.md",
+		"test/contract/edge/csrf-contract.test.ts",
+		"docs/security/api/cors.md",
 		"scripts/fixture-gate.mjs"
 	],
 	"scripts": {
@@ -36,7 +36,7 @@
 				"owner": "the fixture obligation that owns the inbound boundary of the synthetic world",
 				"authority": "The fixture's own rule: a boundary is only a boundary when it crosses the boundary zone and carries at least one control",
 				"summary": "A synthetic caller crosses one declared boundary into a synthetic handler, and the model says so with artefacts that exist.",
-				"documentation": "docs/security/api-cors.md",
+				"documentation": "docs/security/api/cors.md",
 				"assets": [
 					{
 						"id": "fixture-key",
@@ -86,7 +86,7 @@
 							},
 							{
 								"kind": "test",
-								"ref": "test/integration/csrf-contract.test.ts"
+								"ref": "test/contract/edge/csrf-contract.test.ts"
 							}
 						]
 					},
@@ -111,7 +111,7 @@
 						"scenario": "A synthetic caller presents a key it does not own, and the handler cannot tell the forgery from the genuine request.",
 						"mitigations": [
 							{
-								"ref": "test/integration/deleted-gate.test.ts",
+								"ref": "test/contract/deleted-gate.test.ts",
 								"kind": "test",
 								"state": "implemented",
 								"note": "The fixture suite refuses the unknown key before any handler runs."

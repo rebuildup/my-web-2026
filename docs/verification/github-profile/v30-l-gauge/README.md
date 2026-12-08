@@ -3,7 +3,7 @@
 J "INDEX" が cumulative requirements C1–C12（`3bda4a7c`）で不合格と
 なった後の再構成ラウンドで、承認済み構図 **proposal L "GAUGE"**
 （`v29-proposals/`、選定記録 `f7e73a19`）を
-`src/http/github-profile/bands.ts` の 4 surface renderer へ実装した
+`src/http/github-profile/data/bands.ts` の 4 surface renderer へ実装した
 差分の Proof。before は **J 最終形**（R4 修正込み `24b3db75` 相当）、
 after は L 実装（`fcc57a22` + dark-audit 修正 `bff112db`、branch
 `1393i` head）に、ユーザー視覚レビューで検出された 6 件の不整合

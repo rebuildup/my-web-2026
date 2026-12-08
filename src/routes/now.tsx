@@ -1,18 +1,18 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { css } from '../../styled-system/css';
-import { PublicNav } from '../editorial/nav';
-import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
-import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
-import { Button } from '../editorial/primitives/Button';
-import { MaterialSymbol } from '../editorial/primitives/MaterialSymbol';
-import { PageHero } from '../editorial/primitives/PageHero';
-import { PageSection } from '../editorial/primitives/PageSection';
-import { SectionHeading } from '../editorial/primitives/SectionHeading';
-import { ARROW_FORWARD_PATH } from '../editorial/primitives/material-symbol-paths';
-import { GITHUB_PROJECT_ID_PREFIX } from '../home/activity/snapshot';
-import { CurrentProjects, currentProjectsSummary } from '../home/current/CurrentProjects';
-import type { CurrentProjectRecord } from '../home/current/types';
-import { getCurrentProjects } from '../home/public';
+import { PublicNav } from '../editorial/menu';
+import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
+import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
+import { PageHero } from '../editorial/primitives/blocks/PageHero.tsx';
+import { PageSection } from '../editorial/primitives/blocks/PageSection.tsx';
+import { SectionHeading } from '../editorial/primitives/blocks/SectionHeading.tsx';
+import { Button } from '../editorial/primitives/controls/Button.tsx';
+import { MaterialSymbol } from '../editorial/primitives/media/Symbol.tsx';
+import { ARROW_FORWARD_PATH } from '../editorial/primitives/media/materialSymbolPaths.ts';
+import { GITHUB_PROJECT_ID_PREFIX } from '../home/feed/live/state.ts';
+import { CurrentProjects, currentProjectsSummary } from '../home/now/CurrentProjects.tsx';
+import type { CurrentProjectRecord } from '../home/now/data/types.ts';
+import { getCurrentProjects } from '../home/public.ts';
 
 /**
  * `/now` — the full enumeration surface for the "現在地 / Where I am

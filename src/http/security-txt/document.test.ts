@@ -8,7 +8,7 @@ import {
 	type SecurityTxtDocument,
 	isSecurityTxtLive,
 	renderSecurityTxt,
-} from './document';
+} from './document.ts';
 
 /**
  * The RFC 9116 §4 grammar, asserted on the rendered bytes (Issue #468).

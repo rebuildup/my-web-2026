@@ -4,9 +4,9 @@
 > `/portfolio/my-web-2026` `/projects/dotfiles` `/tools` `/design-system`
 > `/admin/login`）の **描画済みの DOM**。
 > 判定の物差しは [WCAG 2.2](https://www.w3.org/TR/WCAG22/) の **A / AA**。
-> ゲート本体は `e2e/a11y/axe-public-routes.spec.ts`、
-> 検査対象 manifest は `e2e/a11y/axe-manifest.ts`、
-> 既知違反の台帳は `e2e/a11y/axe-baseline.json`。
+> ゲート本体は `browser/a11y/public-routes.spec.ts`、
+> 検査対象 manifest は `browser/a11y/axe-manifest.ts`、
+> 既知違反の台帳は `browser/a11y/axe-baseline.json`。
 
 ## 何を追加したか
 
@@ -16,10 +16,10 @@
 
 | 装置 | 役割 |
 | --- | --- |
-| `e2e/a11y/axe-manifest.ts` | 監査したルートの明示的な記録。-route / 期待する title / 期待する判定 / skip 理由を持つ。**nav roster から自動生成しない**（監査した範囲を自動生成すると、監査記録として反証できなくなるため） |
-| `e2e/a11y/axe-public-routes.spec.ts` | manifest の各ルートを Chromium で開き、axe-core で WCAG 2.2 A/AA の違反を収集し、宣言・実測・台帳の 3 者を突き合わせる |
-| `e2e/a11y/axe-baseline.json` | 既知の既存違反の台帳（1 違反 1 レコード）。**Issue #718 で記録されていた 10 レコードは実装側で直して削除した。現在 0 レコード** |
-| `scripts/capture-a11y-axe-routes.mjs` | ゲート自身の実測結果から検証画像（WebP）を作る |
+| `browser/a11y/axe-manifest.ts` | 監査したルートの明示的な記録。-route / 期待する title / 期待する判定 / skip 理由を持つ。**nav roster から自動生成しない**（監査した範囲を自動生成すると、監査記録として反証できなくなるため） |
+| `browser/a11y/public-routes.spec.ts` | manifest の各ルートを Chromium で開き、axe-core で WCAG 2.2 A/AA の違反を収集し、宣言・実測・台帳の 3 者を突き合わせる |
+| `browser/a11y/axe-baseline.json` | 既知の既存違反の台帳（1 違反 1 レコード）。**Issue #718 で記録されていた 10 レコードは実装側で直して削除した。現在 0 レコード** |
+| `scripts/capture-a11y-axe/routes.mjs` | ゲート自身の実測結果から検証画像（WebP）を作る |
 
 判定は 4 段構えで、**どれかが 1 つでも red なら spec が落ちる**。
 
@@ -32,7 +32,7 @@
 | 台帳のレコードに理由が無い | **fail**（許容の理由が無い記録は、決定ではなく脱落） |
 | manifest の宣言と実測の判定が違う | **fail**（manifest が現実とずれている） |
 | manifest が `fail` を宣言している | **fail**（宣言できない。宣言できる値は `pass` / `baseline` だけ） |
-| manifest の監査 route と `quality/route-coverage.json` の a11y covered が食い違う | **fail**（route を manifest から外した改変も塞ぐ） |
+| manifest の監査 route と `quality/release/route-coverage.json` の a11y covered が食い違う | **fail**（route を manifest から外した改変も塞ぐ） |
 | manifest に無いルートの台帳レコードがある | **fail**（孤立した台帳レコード） |
 | skip した route に理由が無い | **fail**（理由の無い skip は許されない） |
 | manifest の route が 404 / 200 以外を返す | **fail**（missing route を成功と偽らない） |
@@ -48,7 +48,7 @@ manifest の `expect` が宣言できるのは `pass` と `baseline` の 2 値�
 manifest の 1 語を書き換えて新規違反を隠す経路を作らないため。
 
 - 違反が **恒久的に存在してよい** 場合は、**台帳**
-  （`e2e/a11y/axe-baseline.json`）に 1 レコード追加し、`reason` に許容理由を書く。
+  （`browser/a11y/axe-baseline.json`）に 1 レコード追加し、`reason` に許容理由を書く。
   台帳は別ファイルなので、許容の判断は **差分として見える**。
 - manifest の宣言は「違反が 1 件もない（`pass`）」か
   「違反がすべて台帳に載っている（`baseline`）」のどちらかでしかあり得ない。
@@ -74,7 +74,7 @@ reviewer が報告した「manifest の `expect` を書き換えると新規違�
 | ページ状態 | 通常描画のみ（初期ロード、`networkidle` まで待機）。ログイン済み状態・検索語を入力した状態・ツールの iframe 内部は対象外 |
 | viewport | 1280 × 720（Playwright `devices['Desktop Chrome']`、deviceScaleFactor 1） |
 | ブラウザ | Chromium のみ（CI が Chromium しか入れていないため。2 引擎目は `cross_browser` family の課題） |
-| 実行先 | **ローカルの preview サーバのみ**（`scripts/e2e-local-bootstrap.mjs` → `vite preview`、loopback）。本番 URL には呼びかない（baseURL が loopback でない場合は **skip ではなく fail**。skip すると「0 route を走査して exit 0」という silent green になる） |
+| 実行先 | **ローカルの preview サーバのみ**（`scripts/tasks/bootstrap.mjs` → `vite preview`、loopback）。本番 URL には呼びかない（baseURL が loopback でない場合は **skip ではなく fail**。skip すると「0 route を走査して exit 0」という silent green になる） |
 | 収集する結果 | `axe.run` の `violations` のみ（`resultTypes: ['violations']`）。passes / inapplicable / incomplete は収集しない |
 | 走査する rule タグ | `wcag2a` `wcag2aa` `wcag21a` `wcag21aa` `wcag22aa`（axe-core 4.14.0 がすべて受理する。存在しないタグを渡すと axe は例外を投げるため、**外したタグは無い**） |
 
@@ -89,7 +89,7 @@ skip は **理由つきでだけ** 許される。理由の無い route は mani
 | --- | --- |
 | `/tools/prototype` | `third-party-content` — Tool 本体は同一オリジンの iframe に載る第三者コードで、shell（`/tools`）は監査済み。バンドル自身は別のスコープ |
 | `/admin` | `layout-route-without-a-surface` — 子ルートの Outlet だけを返す layout route で、文書面を持たない |
-| `/admin/invitations` | `authentication-required` — Better Auth が保護し、`e2e/` に sign-in fixture が無い |
+| `/admin/invitations` | `authentication-required` — Better Auth が保護し、`browser/` に sign-in fixture が無い |
 | `/admin/invitations/accept` | `not-reachable-without-a-fixture` — 招待とセッションを用意する fixture が無い |
 | `/admin/keys` | `authentication-required` — 同上 |
 | `/admin/images` | `authentication-required` — 同上 |
@@ -152,7 +152,7 @@ axe-core 4.14.0 の **70 個の rule** を有効にする。rule id と達成基
 - 台帳のレコードに理由があるか（＝許容の判断が書かれているか）
 - manifest の宣言した判定と実測の判定が一致しているか
 - manifest が `fail` を宣言していないか（＝宣言できる値か）
-- manifest の監査 route と `quality/route-coverage.json` の a11y covered が一致しているか
+- manifest の監査 route と `quality/release/route-coverage.json` の a11y covered が一致しているか
 - 走査の origin が loopback か（本番を測っていないか）
 
 ### 人が評価すること（このゲートは判定しない）
@@ -166,7 +166,7 @@ axe-core 4.14.0 の **70 個の rule** を有効にする。rule id と達成基
 
 ## baseline 台帳の扱い
 
-`e2e/a11y/axe-baseline.json` は **既知の既存違反の台帳** である。
+`browser/a11y/axe-baseline.json` は **既知の既存違反の台帳** である。
 1 レコード = 1 route × 1 rule で、`nodes` に axe の要素セレクタ、
 `reason` に「なぜ受け入れるか」、`recordedAt` に記録日を持つ。
 
@@ -197,7 +197,7 @@ axe-core 4.14.0 の **70 個の rule** を有効にする。rule id と達成基
 | --- | --- | --- | --- | --- | --- |
 | `/` | `definition-list` | 1 | home の status リストが `<dl>` の group に badge 用の `<div>` を置いていた（SC 1.3.1 の content model 違反） | `home` | `src/home/status/tiles.tsx` — badge の wrapper を `<dd>` にした |
 | `/` | `label-content-name-mismatch` | 2 | `aria-label` が可視テキストを含まない（SC 2.5.3） | `home` | `src/home/capabilities/grid.tsx` — `aria-label` に可視の EN ラベルを含めた |
-| `/about` `/keyboard` `/contact` `/portfolio` `/portfolio/my-web-2026` `/projects/dotfiles` `/design-system` | `list` | 各 1 | デスクトップ nav が `<ul>` の直下に `<a>` を置いていた（SC 1.3.1） | `editorial` | `src/editorial/nav/PublicNav.tsx` — 各項目を `<li>` で包んだ |
+| `/about` `/keyboard` `/contact` `/portfolio` `/portfolio/my-web-2026` `/projects/dotfiles` `/design-system` | `list` | 各 1 | デスクトップ nav が `<ul>` の直下に `<a>` を置いていた（SC 1.3.1） | `editorial` | `src/editorial/menu/PublicNav.tsx` — 各項目を `<li>` で包んだ |
 | `/portfolio` | `label-content-name-mismatch` | 4 | facet フィルタボタンの `aria-label` が可視テキストを含まない（SC 2.5.3） | `portfolio` | `src/portfolio/components/FacetFilter.tsx` — `aria-label` に可視の JA ラベルを含めた |
 
 修正後の実測（2026-11-01）: **10 route すべてで violation 0 件 / node 0 件**。
@@ -209,7 +209,7 @@ axe-core 4.14.0 の **70 個の rule** を有効にする。rule id と達成基
 | --- | --- | --- |
 | 2026-10-23 | `axe-baseline.json` を version 1 → 2。`color-contrast` の 7 レコード（要素数 39）を削除 | Issue #399（PR #681）が muted 文字 token を `neutral.500`（`bg.subtle` 上で 4.34:1）から `neutral.600` へ変え、SC 1.4.3 の `color-contrast` 違反が **すべて解消** した。実測に対応しなくなったレコードを残すと、gate の陳腐化検出（「直った違反のレコードは削除せよ」）が赤くなる。これは **設計どおりの挙動** で、Issue #692 でレコードを削除して解消した |
 | 2026-11-01 | `list` 7 件 / `definition-list` 1 件 / `label-content-name-mismatch` 6 件の計 **10 レコード（要素数 14）を削除**。manifest の 8 route の `expect` を `baseline` → `pass` に | Issue #718 が **実装側で違反を直した**（`editorial` の nav markup、`home` の status リストと capability link、`portfolio` の facet chip）。視覚は pixel 比較で不変であることを確認した（§「負の対照」と `axe-known-violations.md` §5）。**空の台帳が恒久 green にはなっていない**ことは、nav の markup を意図的に戻した再ビルドで gate が red になることを確認した |
-| 2026-11-02 | 台帳の変更 **0 件**（レコード追加も削除もなし） | Issue #785 が `/tools` をグリッド化したとき、カード全体をリンクにしつつ `aria-labelledby` でアクセシブル名をツール名だけに固定したため、axe が `label-content-name-mismatch`（SC 2.5.3）を 2 要素（`prototype` / `readmark`）で検出した。台帳に記録せず **markup を直した**: `aria-labelledby` を外し、可視テキスト全体（名前 + 説明 + 「開く」）を名前にする。`e2e/a11y/axe-public-routes.spec.ts` の `/tools` ケースはローカルで pass |
+| 2026-11-02 | 台帳の変更 **0 件**（レコード追加も削除もなし） | Issue #785 が `/tools` をグリッド化したとき、カード全体をリンクにしつつ `aria-labelledby` でアクセシブル名をツール名だけに固定したため、axe が `label-content-name-mismatch`（SC 2.5.3）を 2 要素（`prototype` / `readmark`）で検出した。台帳に記録せず **markup を直した**: `aria-labelledby` を外し、可視テキスト全体（名前 + 説明 + 「開く」）を名前にする。`browser/a11y/public-routes.spec.ts` の `/tools` ケースはローカルで pass |
 
 2026-10-23 の 7 レコード削除も、2026-11-01 の 10 レコード削除も、どちらも
 「違反を直した」ことによるもので、台帳を空にして恒久 green にする回避ではない。
@@ -228,7 +228,7 @@ axe-core 4.14.0 の **70 個の rule** を有効にする。rule id と達成基
 | 誤陰性（axe が通す SHOULD / 推奨の違反） | このゲートは **A / AA だけ**を扱う。AA を超える基準（例: SC 2.5.5 Target Size (Enhanced)）は tag に入っていないので検出されない。検出機構を追加する場合は `AXE_TAGS` と本表を同時に更新する |
 | 台帳のセレクタが実測と合わない | 要素の class や構造が変わった可能性が高い。**台帳を現状に合わせて書き換える**（ただし「直して消えた」場合だけレコード削除。構造変更だけならセレクタ更新） |
 | manifest の宣言と実測が食い違う | 違反が **追加** されたか **直った**かのどちらか。直ったなら manifest の `expect` を `baseline` → `pass` に、台帳のレコードを削除する。追加されたなら直してから台帳を足す（新規違反を台帳で隠さない） |
-| 「この route は恒久的に fail する」と宣言したい | manifest では宣言できない（宣言できる値は `pass` / `baseline` だけ）。**台帳**（`e2e/a11y/axe-baseline.json`）に route × rule のレコードと `reason` を足す。台帳に無い違反は新規の違反として必ず red になる |
+| 「この route は恒久的に fail する」と宣言したい | manifest では宣言できない（宣言できる値は `pass` / `baseline` だけ）。**台帳**（`browser/a11y/axe-baseline.json`）に route × rule のレコードと `reason` を足す。台帳に無い違反は新規の違反として必ず red になる |
 
 ## スクリーンショット
 
@@ -236,7 +236,7 @@ axe-core 4.14.0 の **70 個の rule** を有効にする。rule id と達成基
 `axe-route-report.png` の WebP 版。PNG はリポジトリに置いていない）。
 
 - 生成: `pnpm run capture:a11y-axe-routes`
-- 中身: **ゲート自身の JSON レポート**（`e2e/a11y/axe-public-routes.spec.ts` が
+- 中身: **ゲート自身の JSON レポート**（`browser/a11y/public-routes.spec.ts` が
   添付する route ごとの実測 summary）から描いた監査表（route / 判定 /
   台帳の既知件数と新規件数 / rule id と WCAG タグ / 要素数）と、
   実際に違反した要素のスクリーンショットを並べてある
@@ -256,7 +256,7 @@ pnpm run e2e                     # 既存スイートも含めて走る（CI の
 ```
 
 `pnpm run a11y:axe:check` は preview サーバを要求するが、
-Playwright の `webServer`（`scripts/e2e-local-bootstrap.mjs`）が自動起動する。
+Playwright の `webServer`（`scripts/tasks/bootstrap.mjs`）が自動起動する。
 `dist/` が要る場合は先に `pnpm run build`、ブラウザが無い場合は
 `pnpm run e2e:install` を実行する。
 

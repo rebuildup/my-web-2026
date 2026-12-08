@@ -20,7 +20,7 @@ import readerSource from './reader.ts?raw';
  *      Notion a runtime secret and a Worker binding, which ADR-0018 §2.9
  *      forbids.
  *   3. **no provider host** — the only endpoint the import step may
- *      know lives in `scripts/_notion-transport.mjs`.
+ *      know lives in `scripts/_notion/transport.mjs`.
  *
  * The read side is allowed to know the committed snapshot, because that
  * is a repository file Vite inlines; it is not a network call.
@@ -39,8 +39,8 @@ describe('portfolio notion runtime boundary (Issue #814)', () => {
 	it('enumerates every module the request path can reach', () => {
 		// reader imports the other two; listing all three keeps a new
 		// export from slipping in beside them unnoticed.
-		expect(readerSource).toContain("from './contract'");
-		expect(readerSource).toContain("from './publish'");
+		expect(readerSource).toContain("from './contract.ts'");
+		expect(readerSource).toContain("from './publish.ts'");
 		expect(RUNTIME_MODULES).toHaveLength(3);
 	});
 

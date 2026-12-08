@@ -1,4 +1,4 @@
-import type { ActivityTimelineItem } from './contract';
+import type { ActivityTimelineItem } from './contract.ts';
 
 /**
  * Source adapters — project each source's OWN record into timeline
@@ -6,8 +6,8 @@ import type { ActivityTimelineItem } from './contract';
  *
  * The inputs are narrow structural types, NOT the owner contracts:
  * `GitHubFeedItemLike` is satisfied by `HomeGitHubActivityFeedItem`
- * (`src/home/activity/contract.ts`) and `PortfolioWorkLike` by
- * `PortfolioProject` (`src/portfolio/schema.ts`) without this module
+ * (`src/home/feed/contract.ts`) and `PortfolioWorkLike` by
+ * `PortfolioProject` (`src/portfolio/data/schema.ts`) without this module
  * importing either owner. The route layer (or a later server
  * function) owns the adaptation call; the FILTER rules — which
  * records become timeline items — live here so every consumer gets

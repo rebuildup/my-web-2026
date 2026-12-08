@@ -8,7 +8,7 @@
 		"validate:fast": "pnpm run demo:check",
 		"demo:check": "node scripts/demo-check.mjs"
 	},
-	"files": ["scripts/check-asvs-coverage.test.mjs"],
+	"files": ["scripts/check-asvs/coverage.test.mjs"],
 	"manifest": {
 		"version": 1,
 		"standard": {
@@ -31,7 +31,7 @@
 				"applicability": "applicable",
 				"control": "fixture output encoder",
 				"issues": [507],
-				"evidence": [{ "kind": "test", "path": "scripts/check-asvs-coverage.test.mjs" }]
+				"evidence": [{ "kind": "test", "path": "scripts/check-asvs/coverage.test.mjs" }]
 			},
 			{
 				"id": "V3.4.3",

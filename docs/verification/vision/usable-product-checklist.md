@@ -11,7 +11,7 @@
 | --- | --- |
 | 描画対象 | `src/personal/usable-product-publication/UsableProductPublication.stories.tsx` の `Checklist` story（story が宣言する `component` に story 自身の `args` を渡した木。Storybook が同じ story で描画する木そのもの） |
 | Storybook story id | `preview-usableproductpublication-515--checklist` |
-| capture 手段 | `node scripts/capture-usable-product-publication.mjs`（`.tmp/` に Vite harness を生成 → loopback 配信 → Playwright Chromium → `sharp` で WebP 化） |
+| capture 手段 | `node scripts/capture-usable/product-publication.mjs`（`.tmp/` に Vite harness を生成 → loopback 配信 → Playwright Chromium → `sharp` で WebP 化） |
 | 描画 CSS | リポジトリの Panda 設定（`postcss.config.mjs` → `panda.config.ts`）を harness の Vite build に渡したもの。すなわち実際の `src/styles.css` |
 | viewport / DPR | 1440 x 900 / 1（`fullPage` 撮影。描画後のページ高は 11042 CSS px） |
 | 生成物サイズ | 860 x 6595 px、**282 kB** WebP（quality 80、budget 300 kB） |
@@ -29,7 +29,7 @@
 
 ### なぜ `storybook dev` ではなく harness なのか
 
-`pnpm run build-storybook` はこの repository では **manager-only の静的ビルド**になる（`@storybook/react-vite` builder がプロジェクトの `vite.config.ts` を merge し、Cloudflare / TanStack Start plugin が出力先を取る。出力に `iframe.html` が無く `sb-manager/` しか残らない — 2026-10-31 に再実測）。したがって **撮影できる静的な gallery が存在しない**。同じ事実を `scripts/capture-error-state-gallery.mjs`（#501）と `scripts/capture-a11y-table-code.mjs`（#407）が記録している。
+`pnpm run build-storybook` はこの repository では **manager-only の静的ビルド**になる（`@storybook/react-vite` builder がプロジェクトの `vite.config.ts` を merge し、Cloudflare / TanStack Start plugin が出力先を取る。出力に `iframe.html` が無く `sb-manager/` しか残らない — 2026-10-31 に再実測）。したがって **撮影できる静的な gallery が存在しない**。同じ事実を `scripts/capture-error/state-gallery.mjs`（#501）と `scripts/capture-a11y/code/snippet.mjs`（#407）が記録している。
 
 一方で `storybook dev` 自体は **起動でき、story も描画できる**（2026-10-31 に実測: `pnpm exec storybook dev --port 6013` → index 200、`iframe.html?id=<story id>` が story の本文を描画。起動時に `Missing required secrets for Worker "my-web-2026"` と表示されるが、これは `@cloudflare/vite-plugin` が出す警告であって dev server の起動を止めない。本 repository は既に `pnpm run a11y:axe-storybook:ci` で Storybook dev 上の story に axe をかけている）。
 
@@ -88,7 +88,7 @@ harness は **shipped story module を直接 import** し、その story が宣�
 
 ## 4. 本文との一致（parity gate）
 
-本文 `docs/personal/usable-product-publication.md` と preview データ `src/personal/usable-product-publication/UsableProductPublication.preview.ts` の一致は `scripts/check-usable-product-preview-parity.test.mjs` が検証する。parity gate は本文と preview データが一致しているかを見るに加えて、各段階の判定が 3 つの語彙のどれかでであること、次の対応が本文に存在すること、次の対応が本文が既に持つ場所（保留項目・未決項目・manifest 自身が宣言する条件）を指していること、規則の適用範囲が本文に書かれていることも見る。
+本文 `docs/personal/usable-product-publication.md` と preview データ `src/personal/usable-product-publication/UsableProductPublication.preview.ts` の一致は `scripts/parity/personal/usable-product.test.mjs` が検証する。parity gate は本文と preview データが一致しているかを見るに加えて、各段階の判定が 3 つの語彙のどれかでであること、次の対応が本文に存在すること、次の対応が本文が既に持つ場所（保留項目・未決項目・manifest 自身が宣言する条件）を指していること、規則の適用範囲が本文に書かれていることも見る。
 
 本 capture はその parity gate の **別 half** である。parity gate は「本文と preview データが一致しているか」を見るが、**preview が実際に描画されているか**は見ていない。capture は描画された DOM を見る。
 
@@ -96,15 +96,15 @@ harness は **shipped story module を直接 import** し、その story が宣�
 
 ```bash
 # 検証画像（.webp）を再生成する
-node scripts/capture-usable-product-publication.mjs
+node scripts/capture-usable/product-publication.mjs
 # → docs/verification/vision/usable-product-checklist.webp
 # → .tmp/usable-product-publication/report.json（観測値と判定）
 
 # 本文と preview の一致を検証する
-node --experimental-strip-types --test scripts/check-usable-product-preview-parity.test.mjs
+node --experimental-strip-types --test scripts/parity/personal/usable-product.test.mjs
 
 # capture script の契約を検証する（WebP 出力・budget・harness・DOM 比較の負の制御）
-node --experimental-strip-types --test scripts/capture-usable-product-publication.test.mjs
+node --experimental-strip-types --test scripts/capture-usable/product-publication.test.mjs
 ```
 
 capture script は `package.json` に登録していない（並列 PR の conflict を避けるため。`pnpm run` ではなく `node scripts/...` で実行する）。§7 の未決事項を参照。
@@ -119,6 +119,6 @@ capture script は `package.json` に登録していない（並列 PR の confl
 
 ## 7. 残存の未決事項
 
-- **`pnpm run knip:check` は green（141 findings / 141 baselined / 0 new）。** `knip.json` の entry には `scripts/*.test.mjs` が含まれるため、`scripts/capture-usable-product-publication.test.mjs` が本 script を import する時点で本 script は unused 扱いにならない。`package.json` の scripts には登録していない（並列 PR との conflict を避けるため）。§5 の `node scripts/...` で実行できる。
+- **`pnpm run knip:check` は green（141 findings / 141 baselined / 0 new）。** `knip.json` の entry には `scripts/*.test.mjs` が含まれるため、`scripts/capture-usable/product-publication.test.mjs` が本 script を import する時点で本 script は unused 扱いにならない。`package.json` の scripts には登録していない（並列 PR との conflict を避けるため）。§5 の `node scripts/...` で実行できる。
 - Miro の付箋本文は閲覧できないため、付箋内の詳細・時系列・数値・評価・軸の優先順位は本文側で「未確認（owner 確認待ち）」と明示してある。確認後に本文を書き換える場合、本文と preview の parity gate が落ちるため、preview データも同時に更新する必要がある。
 - 画像内地物の文字は 860 px 幅へ downsample されている（本文の 16 px は約 10 px になる）。拡大すれば読めるが、印刷して読む用途には適さない。

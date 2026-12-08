@@ -1,8 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { CommissionPage } from '../contact/commission-page';
-import { PublicNav } from '../editorial/nav';
-import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
-import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
+import { CommissionPage } from '../contact/commission/page.tsx';
+import { PublicNav } from '../editorial/menu';
+import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
+import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
 
 /**
  * `/commission` — 制作依頼の受付状況と依頼内容 (Issue #390;
@@ -10,9 +10,9 @@ import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
  *
  * Thin route per the obligation contract: the service inventory,
  * request flow, estimate requirements and software list live in
- * `src/contact/commission.ts` (repo-controlled, ported from the
+ * `src/contact/commission/logic.ts` (repo-controlled, ported from the
  * predecessor site's `about/commission/*` pages) and the
- * composition in `src/contact/commission-page.tsx`. `src/contact`
+ * composition in `src/contact/commission/logic/page.tsx`. `src/contact`
  * owns this surface because the commission-intake purpose already
  * lives in its channel schema (`PurposeSchema` 'commission-intake')
  * and the parked intake decision is a contact-surface question,
@@ -20,7 +20,7 @@ import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
  *
  * The page publishes NO prices, NO estimate calculator and NO
  * intake form: the commission mode is `parked` in the approved
- * `/about` narrative (`src/about/data.ts` `future.parked`), spike
+ * `/about` narrative (`src/about/profile/data.ts` `future.parked`), spike
  * #368 reserves the paused-state UI, and spike #369 reserves the
  * pricing surface for a preview-only prototype. The status notice
  * is the first thing the page renders.
@@ -28,10 +28,10 @@ import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
  * Deliberately NOT in `PUBLIC_NAV_ITEMS` and NOT in
  * `SITEMAP_ENTRIES` — reached from `/about`, `/contact` and
  * `/links`, same class as `/keyboard` (see
- * `scripts/_index-boundary.mjs` and `src/http/seo/sitemap.ts`).
+ * `scripts/lib/runtime/boundary.mjs` and `src/http/seo/sitemap.ts`).
  *
  * The canonical literal stays readable here because
- * `scripts/check-index-boundary.mjs` cross-checks it textually.
+ * `scripts/check-index/boundary.mjs` cross-checks it textually.
  */
 export const Route = createFileRoute('/commission')({
 	head: () => {

@@ -7,7 +7,7 @@ import {
 	evaluateCsrf,
 	isCsrfExemptPath,
 	isSafeMethod,
-} from './csrf';
+} from './csrf.ts';
 
 /**
  * Issue #440 acceptance tests — cross-site request forgery guard for
@@ -27,7 +27,7 @@ import {
  *
  * The end-to-end behaviour through the real Worker (including "a
  * refused write leaves no row in D1") lives in
- * `test/integration/csrf-contract.test.ts`; this file is the fast
+ * `test/contract/edge/csrf-contract.test.ts`; this file is the fast
  * Node-environment half.
  */
 

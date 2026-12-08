@@ -7,8 +7,8 @@
   （B-1 は **Tier 3 live Worker まで実施** — v0.21.0 で確立した
   credential 経路を再利用）
 - 手順の正本: [`docs/release.md`](../../release.md) step 9、
-  [`docs/runbook/r2-media-key-set-audit.md`](../../runbook/r2-media-key-set-audit.md)、
-  [`docs/runbook/secret-rotation-status.md`](../../runbook/secret-rotation-status.md)
+  [`docs/runbook/data/r2-media-key-set-audit.md`](../../runbook/data/r2-media-key-set-audit.md)、
+  [`docs/runbook/secrets/rotation-status.md`](../../runbook/secrets/rotation-status.md)
 - 先行記録: [v0.21.1 eb7ab76f](./release-step-9-operator-gate-2026-12-03-v0211-eb7ab76f.md)
   （Tier 3 SKIP だった前回記録）/ [v0.21.0 51c20bc7](./release-step-9-operator-gate-2026-12-03-v0210-51c20bc7.md)
 
@@ -32,7 +32,7 @@ verdicts のみ、operator 側・非コミット）。
 [r2-key-set] verdict=OK
 [r2-key-set] reason=-
 [r2-key-set] keys_total=180 keys_inside_allowlist=180 keys_outside_allowlist=0
-[r2-key-set] allowlist_prefixes=3 prefix_source=src/cloudflare/media-visibility.ts
+[r2-key-set] allowlist_prefixes=3 prefix_source=src/cloudflare/media/visibility.ts
 [r2-key-set] pages_walked=1 enumeration=complete
 [r2-key-set] diff=none
 ```
@@ -96,7 +96,7 @@ runtime_required 5 件すべて `MATCH`。contract 外の 5 件は
 ## v0.21.1 候補 1b180e07 固有の補足
 
 - PR #1454（README URL versioning）の差分は `scripts/`（Build
-  Output 非同梱の tooling）・`e2e/`・`docs/`・`package.json` の
+  Output 非同梱の tooling）・`browser/`・`docs/`・`package.json` の
   scripts 節のみ。Phase A の aggregate digest が先行候補と
   byte 同一（`sha256:22059894…`）であることと整合 — shipped
   bytes・secret・binding・外部 API・R2 key 空間に変更なし。

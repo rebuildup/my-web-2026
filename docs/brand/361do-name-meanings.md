@@ -80,8 +80,8 @@
 <!-- preview: public -->
 
 - 361do に対応する mark / symbol asset はこの repository に存在しない。
-- public/favicon.svg は Issue #285 の placeholder（純青の円）。scripts/generate-app-icons.mjs がそこから app icon を生成する。361do の mark ではない。
-- public/og/default-card.png は rebuildup.dev の fallback card（src/editorial/social-card/contract.json が正）。
+- public/favicon.svg は Issue #285 の placeholder（純青の円）。scripts/generate/app-icons.mjs がそこから app icon を生成する。361do の mark ではない。
+- public/og/default-card.png は rebuildup.dev の fallback card（src/editorial/share/contract.json が正）。
 - したがってこの preview のシンボルは「未定義」と表示する。
 - 新しい SVG / シンボル asset は本 Note では作らない（Issue #61 の asset 採否と重複する）。
 
@@ -96,7 +96,7 @@
 ## 内部検討（未公開）
 <!-- preview: held -->
 
-この節は **内部検討** であり、公開 preview には出さない。公開 preview に出ているのは上の「公開案（短い説明の候補）」だけである。preview 側にこの節の文言が混入していないことは `scripts/check-brand-name-meanings-preview-parity.test.mjs` が検査する。
+この節は **内部検討** であり、公開 preview には出さない。公開 preview に出ているのは上の「公開案（短い説明の候補）」だけである。preview 側にこの節の文言が混入していないことは `scripts/parity/site/name-meanings.test.mjs` が検査する。
 
 ### 長文の説明文の草稿
 
@@ -116,8 +116,8 @@ Issue #521 は「不採用案を含む note」を求めている。しかし現�
 ## 検証方法
 <!-- preview: held -->
 
-- 一致検証: `node --experimental-strip-types --test scripts/check-brand-name-meanings-preview-parity.test.mjs`（`pnpm run test` が `scripts/*.test.mjs` を discovery する）。
-- 撮影: `node scripts/capture-brand-name-meanings.mjs`（shipped story module を Vite harness で描画し、Playwright で fullPage スクリーンショットを撮って WebP 化し、`docs/verification/brand/361do-name-meanings.webp` に書く）。
-- preview: `src/personal/brand-naming/BrandNameMeanings.stories.tsx`（story id `personal-brand-naming-brandnamemeanings--standard`）。
-- preview データ: `src/personal/brand-naming/BrandNameMeanings.preview.ts`。
+- 一致検証: `node --experimental-strip-types --test scripts/parity/site/name-meanings.test.mjs`（`pnpm run test` が `scripts/*.test.mjs` を discovery する）。
+- 撮影: `node scripts/capture/design/meanings.mjs`（shipped story module を Vite harness で描画し、Playwright で fullPage スクリーンショットを撮って WebP 化し、`docs/verification/brand/361do-name-meanings.webp` に書く）。
+- preview: `src/personal/brand-naming/Meanings.stories.tsx`（story id `personal-brand-naming-brandnamemeanings--standard`）。
+- preview データ: `src/personal/brand-naming/Meanings.preview.ts`。
 - 状態: 標準 / 空 / 狭幅 の 3 状態。Issue #380 の preview 契約が挙げる「失敗」状態は、この Note が外部依存を持たない静的な記録であるため該当しない。

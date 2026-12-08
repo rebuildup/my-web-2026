@@ -94,7 +94,7 @@ A human recovering the same ticket reads:
 ## Status
 
 - **Current public production** — canonical home, platform health,
-  reactions / access-counter foundation, release gates, and
+  reactions / access foundation, release gates, and
   personal / domain grounding (`https://rebuildup.dev` is the canonical
   origin; the `*.workers.dev` URL is debug-only).
 - **Shipped surfaces** — the capabilities that used to sit on the
@@ -103,7 +103,7 @@ A human recovering the same ticket reads:
   are on `main` and served in production. A surface counts as public
   only once the release PR merge *and* the production deploy
   handshake documented in
-  [`docs/runbook/cloudflare-workers-builds.md`](docs/runbook/cloudflare-workers-builds.md)
+  [`docs/runbook/ci/cloudflare-workers-builds.md`](docs/runbook/ci/cloudflare-workers-builds.md)
   have both completed; `GET /api/v1/health` answers with the version
   actually serving, which is the runtime record of that state rather
   than anything asserted here.

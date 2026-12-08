@@ -21,7 +21,7 @@ import type { PlaywrightTestConfig } from '@playwright/test';
  *
  * The Storybook server is started by the caller:
  *
- *   - `scripts/capture-a11y-axe-storybook.mjs` starts it on loopback
+ *   - `scripts/capture-a11y-axe/storybook.mjs` starts it on loopback
  *     and then runs this suite against it;
  *   - a developer can start `pnpm run storybook` and run this suite by
  *     hand with `STORYBOOK_BASE_URL` set.
@@ -34,9 +34,9 @@ import type { PlaywrightTestConfig } from '@playwright/test';
  * answers the engine question, and an accessibility audit that changed
  * its verdict with the engine would be a gate nobody could trust.
  *
- * The spec lives in `e2e/a11y/` and is excluded from the default
+ * The spec lives in `browser/a11y/` and is excluded from the default
  * config's `testIgnore` only by its own file name — the default config
- * runs every spec under `e2e/` except the production-only ones, so
+ * runs every spec under `browser/` except the production-only ones, so
  * this file is listed in `testIgnore` there to keep the two suites
  * apart.
  *
@@ -46,8 +46,8 @@ import type { PlaywrightTestConfig } from '@playwright/test';
  *   pnpm run capture:a11y-axe-storybook      # starts Storybook itself
  */
 const config: PlaywrightTestConfig = {
-	testDir: './e2e/a11y',
-	testMatch: 'axe-storybook.spec.ts',
+	testDir: './browser/a11y',
+	testMatch: 'storybook.spec.ts',
 	timeout: 60_000,
 	expect: { timeout: 10_000 },
 	fullyParallel: true,

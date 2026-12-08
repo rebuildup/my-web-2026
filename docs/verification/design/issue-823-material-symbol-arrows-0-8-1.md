@@ -1,9 +1,9 @@
 # 操作の手がかりの文字記号（→ / ×）を Material Symbols に置き換える（0.8.1 / Issue #823）
 
 作成: 2026-11-03
-対象: `src/home/hero.tsx`、`src/home/composer.tsx`、`src/home/capabilities/grid.tsx`、
-`src/home/current/CurrentProjects.tsx`、`src/about/components/AboutPage.tsx`、
-`src/editorial/forms/Field.tsx`、`src/editorial/primitives/MaterialSymbol.tsx`
+対象: `src/home/hero.tsx`、`src/home/chrome/composer.tsx`、`src/home/capabilities/grid.tsx`、
+`src/home/now/CurrentProjects.tsx`、`src/about/components/AboutPage.tsx`、
+`src/editorial/forms/Field.tsx`、`src/editorial/primitives/media/Symbol.tsx`
 根拠: owner 指示（2026-11-01、#767 の Q3）「文字で描いた記号をやめ Material Symbols へ」
 
 ## 1. 何を直したか
@@ -15,9 +15,9 @@
 | 場所 | before | after |
 | --- | --- | --- |
 | `src/home/hero.tsx` | `About me / 自己紹介 →` / `GitHub でソースを見る →` | `<MaterialSymbol name="arrow_forward" size={18} />` |
-| `src/home/composer.tsx` | `<span aria-hidden="true">→</span>` | 同上 (18px) |
+| `src/home/chrome/composer.tsx` | `<span aria-hidden="true">→</span>` | 同上 (18px) |
 | `src/home/capabilities/grid.tsx` | `<span aria-hidden="true">→</span>` | 同上 (16px) |
-| `src/home/current/CurrentProjects.tsx` | `<span aria-hidden="true">→</span>` | 同上 (16px) |
+| `src/home/now/CurrentProjects.tsx` | `<span aria-hidden="true">→</span>` | 同上 (16px) |
 | `src/about/components/AboutPage.tsx` | -hero rail の `identity → interests → …`（4 文字）、Current 節の行頭 `→`（4 個）、本文リンクの `→`（1 個） | すべて `arrow_forward`（12px / 12px / 16px） |
 | `src/editorial/forms/Field.tsx` | エラー印の `<span aria-hidden="true">×</span>` | `<MaterialSymbol name="close" size={14} />` |
 
@@ -149,7 +149,7 @@ capabilities 2 + contact CTA 1）、`/about` が +9（rail 4 + Current 4 + 本�
 
 ## 5. 自動テスト
 
-- `src/home/current/CurrentProjects.test.tsx` — リンクの矢印が
+- `src/home/now/CurrentProjects.test.tsx` — リンクの矢印が
   `<span aria-hidden="true">→</span>` ではなく SVG であること、HTML に `→` が
   残っていないことを検証する形へ更新。
 - `src/editorial/forms/forms.test.tsx` — Field のエラー印が SVG であり、

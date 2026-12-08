@@ -29,8 +29,8 @@ README 埋め込み対象 surface（identity / vitals / top-languages /
 activity-map / stack / presence）の renderer は、root `<svg>` に
 `data-render-contract="<generation>"` を出力する。
 
-`<generation>` は `src/http/github-profile/render-contract.json`
-にコミットされる値で、`scripts/build-github-profile-render-contract.mjs`
+`<generation>` は `src/http/github-profile/render/contract.json`
+にコミットされる値で、`scripts/build-github-profile/render-contract.mjs`
 が「その surface の SVG bytes を変え得るソースファイル」の
 sha256 fingerprint から決定的に導出する。入力集合は手書きの
 列挙ではなく監査付きである: byte 生成 entry point
@@ -70,7 +70,7 @@ param のみ読み、static asset は pathname で解決する）ため、
 同一 generation では URL は不変 — 通常の閲覧・データ同期で
 cache 効率は落ちない。
 
-契約の実装は `scripts/github-profile-readme.mjs` が所有する:
+契約の実装は `scripts/github/profile-readme.mjs` が所有する:
 
 - `GITHUB_PROFILE_README_IMAGES` は必須画像集合を閉じて宣言する
   （4 API surface × theme{light,dark} × layout{default,mobile}
@@ -78,7 +78,7 @@ cache 効率は落ちない。
   variant の欠落は PASS にしない。
 - `auditReadmeMarkdown` は全 contract 画像 URL の `v` が現行
   generation と一致すること、必須集合の存在、未知 variant の
-  不在を検査する。`e2e/prod-smoke.spec.ts` が versioned phase で
+  不在を検査する。`browser/prod/smoke.spec.ts` が versioned phase で
   公開 README に対してこれを実行する。
 - `syncReadmeImageVersions` は冪等な rewrite で、同一
   generation では byte 同一の markdown を返す
@@ -151,7 +151,7 @@ sync 完了」までの移行期間に限定される。
   renderer 入力を変えて再生成し忘れると CI が落ちる。
 - **unit**: `rendered.test.ts` / `router.test.ts` が「marker 無し・
   旧世代 marker の stored bytes は miss」を固定する。
-  `github-profile-readme.test.mjs` が URL versioning の契約を
+  `scripts/github/profile-readme.test.mjs` が URL versioning の契約を
   固定する — 世代変更で全 URL が更新され、同一世代では
   byte 同一（URL 不変）、必須画像の欠落・旧世代 pin・
   `v` 無しが全て fail する。

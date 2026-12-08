@@ -40,7 +40,7 @@ import {
 	MIGRATIONS_DIR,
 } from '../_cloudflare/identity.mjs';
 
-const REPO_ROOT = resolve(dirname(new URL(import.meta.url).pathname), '..');
+const REPO_ROOT = resolve(dirname(new URL(import.meta.url).pathname), '../..');
 
 /** The only targets. There is no `remote`. */
 export const D1_TARGETS = /** @type {const} */ (['local', 'production']);

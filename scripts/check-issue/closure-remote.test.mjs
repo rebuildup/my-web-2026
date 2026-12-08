@@ -44,7 +44,7 @@ function fakeGraphql(shape) {
 		return {
 			ok: true,
 			status: 200,
-			json: async () => ({ data: { repo } }),
+			json: async () => ({ data: { repository: repo } }),
 		};
 	};
 	fetchImpl.calls = calls;

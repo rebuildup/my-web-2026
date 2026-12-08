@@ -3,18 +3,6 @@
   "findings": [
     {
       "rule": "rules/code/identifier-case-ts",
-      "path": "src/http/reactions/api.ts",
-      "code": "typescript-snake-case-binding-name",
-      "message": "actor_id"
-    },
-    {
-      "rule": "rules/code/identifier-case-ts",
-      "path": "src/http/reactions/api.ts",
-      "code": "typescript-snake-case-binding-name",
-      "message": "target_key"
-    },
-    {
-      "rule": "rules/code/identifier-case-ts",
       "path": "src/vendor/github-readme-stats-fast/calculateRank.ts",
       "code": "typescript-snake-case-binding-name",
       "message": "all_commits"

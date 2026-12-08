@@ -131,21 +131,21 @@ export async function deleteReaction(
 
 export async function listReactionsByTarget(
 	db: D1Database,
-	target_key: string,
+	targetKey: string,
 ): Promise<readonly ReactionRow[]> {
 	const rows = await db
 		.prepare(
 			`SELECT id, target_key, actor_id, principal, kind, value, created_at
        FROM reactions WHERE target_key = ?1 ORDER BY created_at ASC`,
 		)
-		.bind(target_key)
+		.bind(targetKey)
 		.all<ReactionRow>();
 	return rows.results ?? [];
 }
 
 export async function aggregateByTarget(
 	db: D1Database,
-	target_key: string,
+	targetKey: string,
 	principal: string,
 ): Promise<readonly ReactionAggregate[]> {
 	// P1 review: aggregates MUST be principal-scoped. Each consumer
@@ -162,7 +162,7 @@ export async function aggregateByTarget(
        FROM reactions WHERE target_key = ?1 AND principal = ?2
        GROUP BY kind, value ORDER BY count DESC, kind ASC, value ASC`,
 		)
-		.bind(target_key, principal)
+		.bind(targetKey, principal)
 		.all<ReactionAggregate & { count: number }>();
 	return rows.results ?? [];
 }
@@ -234,16 +234,16 @@ export async function referencedImageIds(
  */
 export async function listReactionsForActor(
 	db: D1Database,
-	target_key: string,
+	targetKey: string,
 	principal: string,
-	actor_id: string,
+	actorId: string,
 ): Promise<readonly { kind: ReactionKind; value: string }[]> {
 	const rows = await db
 		.prepare(
 			`SELECT kind, value FROM reactions
        WHERE target_key = ?1 AND principal = ?2 AND actor_id = ?3`,
 		)
-		.bind(target_key, principal, actor_id)
+		.bind(targetKey, principal, actorId)
 		.all<{ kind: ReactionKind; value: string }>();
 	return rows.results ?? [];
 }

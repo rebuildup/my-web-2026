@@ -1,6 +1,6 @@
 # Review: GitHub profile band SVGs — production implementation, round 2
 
-These screenshots render the REAL implementation (`src/http/github-profile/bands.ts`)
+These screenshots render the REAL implementation (`src/http/github-profile/data/bands.ts`)
 of the approved two-band design, served by the live endpoints with real snapshot
 data (seeded D1 + vendored readme-stats fetchers). Layout/geometry must match the
 approved prototype (`docs/verification/github-profile/v11/proto-gen6-approved.mjs`,

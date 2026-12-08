@@ -5,7 +5,7 @@
  * This module owns the contract types only. The snapshot itself is a
  * JSON document stored in D1 (`discord_presence_snapshot`), written
  * by `PUT /api/v1/presence/discord` from the operator-side Gateway
- * script `scripts/sync-discord-presence.mjs` (Issue #320). The Worker
+ * script `scripts/sync/discord-presence.mjs` (Issue #320). The Worker
  * never calls Discord at runtime. No self-bot, no user-token
  * automation, no scraping, no third-party presence data, no private
  * messages.

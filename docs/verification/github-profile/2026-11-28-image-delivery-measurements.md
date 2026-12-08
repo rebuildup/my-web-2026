@@ -39,7 +39,7 @@ v0.17.0 公開版に対する実表示レビュー「Selected Work に比べ他�
 
 ## 対応（P0・本ブランチ）
 
-- `scripts/build-github-profile-stack-svg.mjs` で 4 variant を
+- `scripts/build-github-profile/stack-svg.mjs` で 4 variant を
   build 生成し `public/github-profile/stack/` にコミット
 - `/api/v1/github-profile/stack` は非 grid を 301 で静的
   asset へ転送（公開 URL 不変、max-age=86400）

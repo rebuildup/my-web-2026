@@ -48,7 +48,7 @@ GitHub モバイル ~308px 幅での縮尺は 308/680 ≈ **0.453**。
 ### 検証
 
 - `vitest run src/http/github-profile/` **51 tests PASS**
-- `tsc --noEmit` / `biome check` / `check-architecture.mjs` PASS
+- `tsc --noEmit` / `biome check` / `scripts/check/repo/architecture.mjs` PASS
 - ラスタライズ証跡: `now-680.png`（原寸）/ `now-308.png`（モバイル相当）
 
 ## 2. `public/github-profile/reel.webp` — Issue #1204

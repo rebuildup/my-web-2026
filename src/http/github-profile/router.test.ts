@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { GITHUB_PROFILE_RENDER_CONTRACT } from './render-contract';
-import { githubProfileRouter } from './router';
+import { GITHUB_PROFILE_RENDER_CONTRACT } from './render/contract.ts';
+import { githubProfileRouter } from './router.ts';
 
 /**
  * Route-level contract for `GET /api/v1/github-profile/card`

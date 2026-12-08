@@ -20,11 +20,11 @@ than in `wrangler.jsonc#vars`. Issue #187 performed this migration.
 | --- | --- | --- |
 | Measurement ID value (`G-XXXXXXX`) | Infisical `dev` + `prod` under the name `GOOGLE_ANALYTICS_MEASUREMENT_ID` | Operator-managed via Infisical dashboard; never committed to source control |
 | `secrets.required` declaration | `wrangler.jsonc#secrets.required` and `wrangler.production.jsonc#secrets.required` | committed; tracks the runtime secret name |
-| Seed placeholder `G-PLACEHOLDER000` | `scripts/infisical-seed.mjs` (dev only; prod placeholder is operator-seeded) | seeded once at merge time; replaced with the real `G-XXXXXXX` BEFORE traffic is cut |
-| Type augmentation | `src/cloudflare/auth/env.d.ts` (`GOOGLE_ANALYTICS_MEASUREMENT_ID: string`) | committed; tracks `wrangler.jsonc` |
-| Render gate | `src/routes/__root.tsx#loader` (server-side read) → `AnalyticsGate` in `src/editorial/analytics/AnalyticsConsent.tsx` (public paths only, and only after a stored consent decision) → `src/editorial/analytics/GoogleAnalytics.tsx` | committed |
-| Consent gate (Issue #495) | `src/editorial/analytics/consent.ts` (decision rules, document-scoped state) + `AnalyticsConsentControl` (the only place a decision is recorded); the default state is **no measurement** | committed |
-| Exclusion gate | `isAnalyticsMountPath(pathname)` in `src/editorial/analytics/consent.ts`, called once by `__root.tsx#RootComponent` (gate mount) + the same rule inside `trackRoutePageView` (page_view emission, Issue #286). The predicate is unit-tested (`consent.test.ts`) because an SSR assertion cannot distinguish a working gate from a missing one | committed |
+| Seed placeholder `G-PLACEHOLDER000` | `scripts/infisical/seed.mjs` (dev only; prod placeholder is operator-seeded) | seeded once at merge time; replaced with the real `G-XXXXXXX` BEFORE traffic is cut |
+| Type augmentation | `src/cloudflare/identity/env.d.ts` (`GOOGLE_ANALYTICS_MEASUREMENT_ID: string`) | committed; tracks `wrangler.jsonc` |
+| Render gate | `src/routes/__root.tsx#loader` (server-side read) → `AnalyticsGate` in `src/editorial/measurement/AnalyticsConsent.tsx` (public paths only, and only after a stored consent decision) → `src/editorial/measurement/GoogleAnalytics.tsx` | committed |
+| Consent gate (Issue #495) | `src/editorial/measurement/consent.ts` (decision rules, document-scoped state) + `AnalyticsConsentControl` (the only place a decision is recorded); the default state is **no measurement** | committed |
+| Exclusion gate | `isAnalyticsMountPath(pathname)` in `src/editorial/measurement/consent.ts`, called once by `__root.tsx#RootComponent` (gate mount) + the same rule inside `trackRoutePageView` (page_view emission, Issue #286). The predicate is unit-tested (`consent.test.ts`) because an SSR assertion cannot distinguish a working gate from a missing one | committed |
 | SPA route-change tracking | `GoogleAnalyticsRouteTracker` in `GoogleAnalytics.tsx`, mounted together with the loader inside `AnalyticsGate` (Issue #286; consent-gated since Issue #495) | committed |
 
 The placeholder is the **default state**. The Worker reads the
@@ -71,7 +71,7 @@ To wire GA4 into production for the first time:
    still in `prod`, but **the placeholder MUST be replaced with the
    real `G-XXXXXXX`** before `https://rebuildup.dev` carries
    real visitor traffic. The runbook
-   [`docs/runbook/cloudflare-workers-builds.md`](cloudflare-workers-builds.md)
+   [`docs/runbook/ci/cloudflare-workers-builds.md`](ci/cloudflare-workers-builds.md)
    calls this out as an explicit step in the canonical production
    release sequence.
 
@@ -129,13 +129,13 @@ To wire GA4 into production for the first time:
    `/admin/*` has no consent surface and mounts no gate, so
    `https://rebuildup.dev/admin/login` must not request
    `googletagmanager` even with a stored grant. The rule is
-   `isAnalyticsMountPath` in `src/editorial/analytics/consent.ts`,
+   `isAnalyticsMountPath` in `src/editorial/measurement/consent.ts`,
    called once by `__root.tsx#RootComponent`. Verify it with the
    committed unit table rather than a grep — an SSR page proves
    nothing here, because no route renders the tag on the server:
 
    ```bash
-   pnpm exec vitest run src/editorial/analytics/consent.test.ts -t isAnalyticsMountPath
+   pnpm exec vitest run src/editorial/measurement/consent.test.ts -t isAnalyticsMountPath
    ```
 
 ## Per-environment behaviour
@@ -198,10 +198,10 @@ It runs:
   `__root.tsx`, `GoogleAnalytics.tsx`, and wrangler JSON edits.
 - `architecture:check` — the `routes -> editorial` edge is
   registered in `AGENTS.md §3`.
-- `typecheck` — `src/cloudflare/auth/env.d.ts` augmentation keeps
+- `typecheck` — `src/cloudflare/identity/env.d.ts` augmentation keeps
   `worker-configuration.d.ts` in sync (`pnpm run cf-typegen:check`
   is the `validate:release`-only check for that).
-- `test` — `src/editorial/analytics/GoogleAnalytics.test.tsx` and
+- `test` — `src/editorial/measurement/GoogleAnalytics.test.tsx` and
   `consent.test.ts` exercise the capture helper, the rendered
   markup, the consent decision rules (unset / denied / granted,
   storage refusal, Do Not Track / Global Privacy Control), and the
@@ -223,7 +223,7 @@ It runs:
 - `infisical:check:coverage` — verifies the three
   deploy-time sources (`wrangler.jsonc#secrets.required`,
   `wrangler.production.jsonc#secrets.required`,
-  `scripts/run-deploy-inner.mjs#REQUIRED_RUNTIME_SECRETS`) all
+  `scripts/run/deploy-inner.mjs#REQUIRED_RUNTIME_SECRETS`) all
   list `GOOGLE_ANALYTICS_MEASUREMENT_ID`.
 
 A failing test means the wire-up has drifted and the PR is not
@@ -300,7 +300,7 @@ also not part of this runbook:
   reading is a separate owner decision — see
   `docs/verification/privacy/analytics-disabled.md`.
 - **Custom events / conversions.** Out of scope. Future tickets
-  can extend `src/editorial/analytics/` with sibling components
+  can extend `src/editorial/measurement/` with sibling components
   that emit typed events.
 - **A separate rotation driver.** Out of scope; the value is a
   public identifier and the operator flow is the same as the

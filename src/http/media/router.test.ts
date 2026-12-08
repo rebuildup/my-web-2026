@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { MediaObjectBody, MediaObjectSource } from '../../cloudflare/media-visibility';
-import { REACTION_IMAGE_CACHE_CONTROL } from '../reactions/images';
+import type { MediaObjectBody, MediaObjectSource } from '../../cloudflare/media/visibility.ts';
+import { REACTION_IMAGE_CACHE_CONTROL } from '../reactions/images.ts';
 import {
 	PORTFOLIO_MEDIA_CACHE_CONTROL,
 	REACTION_MEDIA_CACHE_CONTROL,
@@ -8,7 +8,7 @@ import {
 	isApprovedMediaKey,
 	isDeliverableMediaContentType,
 	mediaCacheControlFor,
-} from './router';
+} from './router.ts';
 
 /**
  * The delivery gate's refusal contract (Issue #634).
@@ -16,7 +16,7 @@ import {
  * These tests use fakes for both dependencies, so each test states one
  * gate and one outcome. The request-level proof that the Worker entry
  * actually routes `/media/*` here lives in
- * `test/integration/media-delivery.test.ts`; this file is about the
+ * `test/contract/media/delivery.test.ts`; this file is about the
  * decision, not the wiring.
  */
 
@@ -131,7 +131,7 @@ describe('GET /media/<key>', () => {
 		// The draft-project case is the same shape as this one in the
 		// unit fake (an existing object the approval check rejects);
 		// the real `status` / `visibility` distinction is fixed at the
-		// request level in `test/integration/media-delivery.test.ts`.
+		// request level in `test/contract/media/delivery.test.ts`.
 		['unapproved published-namespace key', APPROVED_KEY, []],
 		['declared private namespace', 'private/secret.webp', ['private/secret.webp']],
 		['undeclared namespace', 'unlisted/thing.webp', ['unlisted/thing.webp']],

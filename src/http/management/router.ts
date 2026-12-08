@@ -15,7 +15,7 @@
 import { Hono } from 'hono';
 import type { Context } from 'hono';
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
-import { methodNotAllowed, parseQueryInput, readJsonBody, rejection } from '../validation';
+import { methodNotAllowed, parseQueryInput, readJsonBody, rejection } from '../core/validation.ts';
 import {
 	AGENT_AVAILABILITIES,
 	GOAL_STATUSES,
@@ -31,11 +31,14 @@ import {
 	type ResourceKind,
 	SESSION_KINDS,
 	SESSION_STATUSES,
-	isResourceKind,
-} from './contract';
-import { OPENAPI_DOC } from './openapi';
-import type { OrderOp } from './order-math';
-import { mgmtRateLimitRead, mgmtRateLimitSnapshotAndRead, mgmtRateLimitWrite } from './rate-limit';
+} from './contract.ts';
+import { OPENAPI_DOC } from './openapi.ts';
+import type { OrderOp } from './order-math.ts';
+import {
+	mgmtRateLimitRead,
+	mgmtRateLimitSnapshotAndRead,
+	mgmtRateLimitWrite,
+} from './rate-limit.ts';
 import {
 	type ApiRecord,
 	type FieldFilter,
@@ -56,7 +59,7 @@ import {
 	sessionGoalRemovalCond,
 	updateRecord,
 	validateRefs,
-} from './store';
+} from './store.ts';
 import {
 	assertKnownKeys,
 	parseCreateBody,
@@ -66,7 +69,7 @@ import {
 	parseUpdatedBy,
 	scanForSecrets,
 	uuidRef,
-} from './validate';
+} from './validate.ts';
 
 type Ctx = Context<{ Bindings: Env }>;
 
@@ -229,14 +232,14 @@ function handleList(kind: ResourceKind) {
 			const raw = values[name];
 			if (raw !== undefined) filters.push(builder(raw));
 		}
-		const { items, next_cursor } = await listStoredRecords(c.env.DB, kind, {
+		const { items, next_cursor: nextCursor } = await listStoredRecords(c.env.DB, kind, {
 			limit,
 			cursor,
 			filters,
 		});
 		return c.json({
 			items: items.map((record) => apiRecordJsonFromStored(record)),
-			next_cursor: next_cursor === null ? null : encodeCursor(next_cursor),
+			next_cursor: nextCursor === null ? null : encodeCursor(nextCursor),
 		});
 	});
 }
@@ -435,10 +438,10 @@ const handleOrdersList = handle(async (c) => {
 	}
 	const limit = parseLimit(query.value.limit);
 	const cursor = query.value.cursor !== undefined ? decodeCursor(query.value.cursor) : null;
-	const { items, next_cursor } = await listStoredOrders(c.env.DB, { limit, cursor });
+	const { items, next_cursor: nextCursor } = await listStoredOrders(c.env.DB, { limit, cursor });
 	return c.json({
 		items: resolveOrders(items),
-		next_cursor: next_cursor === null ? null : encodeCursor(next_cursor),
+		next_cursor: nextCursor === null ? null : encodeCursor(nextCursor),
 	});
 });
 

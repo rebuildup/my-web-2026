@@ -21,8 +21,8 @@ daily quota (20 req/day) was exhausted mid-run — those slices are
 |---|---|---|---|
 | F1 | Leaderboard creative out-weighed hero + guide (v10 desktop-light #1, mobile-light #2) | `AdTopBanner` moved below the Explore grid | `f883ebb0` |
 | F2 | 9 full-width stacked Explore cards on mobile = scroll fatigue (v10 mobile reviews) | `Grid` `columns=3` now pairs cards at `base` (sole consumer is this grid) | `f883ebb0` |
-| F3 | Public page printed operator instructions ("run scripts/bootstrap-home-api-key.mjs") in disabled reactions/page-views states (v10 desktop-dark #1) | Neutral visitor-facing unavailable copy | `f883ebb0` |
-| F4 | "00 — Now" raw project log preceded "01 — Explore" destination index; reviewers across all four v11 cells asked for the guide first | Section order swapped; eyebrows renumbered (`00 — Explore`, `01 — Now`); `e2e/smoke.spec.ts` order assertion updated | this commit |
+| F3 | Public page printed operator instructions ("run scripts/bootstrap-home/api-key.mjs") in disabled reactions/page-views states (v10 desktop-dark #1) | Neutral visitor-facing unavailable copy | `f883ebb0` |
+| F4 | "00 — Now" raw project log preceded "01 — Explore" destination index; reviewers across all four v11 cells asked for the guide first | Section order swapped; eyebrows renumbered (`00 — Explore`, `01 — Now`); `browser/smoke.spec.ts` order assertion updated | this commit |
 | F5 | Copy-editorial gate `no-approval-record` on PR #1115 | `issue-1110-home-recompose` pending record rebound to current change-set fingerprint; `decision: pending`, provenance unchanged | `f883ebb0` |
 | F6 | `ToneMatrix.tsx` undeclared under `src/routes/` (CI `publication:check` E005) | Declared in `ROUTE_DIR_INERT_FILES` — explicit inert classification, no weakened inspection | `f0c686c1` |
 | F7 | Invalid `PageSection` × `Panel` pairings only hidden in the fixture | `SectionToneContext` + `panelVariantAllowedOnTone`; `Panel` throws on forbidden pairs; 8×7 matrix test proves valid render / invalid throw | `07930746` |

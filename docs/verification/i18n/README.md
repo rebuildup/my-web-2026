@@ -38,10 +38,10 @@ no approved source in this repository yet.
 
 ```sh
 # 1. render the comparison report from the shipped adapter
-node --experimental-strip-types scripts/intl-format-report.mjs
+node --experimental-strip-types scripts/intl/format-report.mjs
 
 # 2. screenshot it into docs/verification/i18n/intl-date-number.webp
-node scripts/intl-format-shoot.mjs
+node scripts/intl/format-shoot.mjs
 ```
 
 Step 1 writes `.tmp/intl-date-number.html` (gitignored). Step 2
@@ -54,7 +54,7 @@ repository's minimum (Node 22.18).
 
 The same comparison is available as a Storybook preview
 (`home/LocaleComparison`) and is asserted in
-`src/home/format.test.ts`, `src/home/access/tiles.test.tsx`, and
+`src/home/text/format.test.ts`, `src/home/access/tiles.test.tsx`, and
 `src/home/status/tiles.test.tsx`.
 
 ## CJK line breaking (Issue #431)
@@ -83,11 +83,11 @@ product copy is measured or changed by this artefact.
 pnpm run build
 
 # 2. measure + regenerate docs/verification/i18n/cjk-line-break.webp
-node scripts/cjk-line-break-measure.mjs --write-artefact
+node scripts/cjk-line/break-measure.mjs --write-artefact
 ```
 
 With no `--base-url`, the harness starts its own `pnpm preview` on
-`127.0.0.1:39217` through `scripts/e2e-local-bootstrap.mjs` (local D1
+`127.0.0.1:39217` through `scripts/tasks/bootstrap.mjs` (local D1
 only), refuses to adopt an unrelated listener on that port, and stops
 the process group on exit. Pass `--base-url <url>` to measure a preview
 you started yourself. The intermediate PNG is deleted after the WebP is
@@ -95,14 +95,14 @@ written, and the capture fails if the WebP exceeds 300 KB.
 
 The browser half needs Playwright and a build, so it is not part of
 `pnpm test`; the pure rule/table half is
-`scripts/cjk-line-break-measure.test.mjs` and is wired into
+`scripts/cjk-line/break-measure.test.mjs` and is wired into
 `package.json#scripts.test`.
 
 ## Unicode / URL slug policy (Issue #433)
 
 `unicode-slug-validation.webp` is the committed screenshot of the
 Unicode / URL-slug evidence report. It renders the 17 fixture rows from
-`src/i18n/fixtures.ts` through the shipped `describeUnicode` /
+`src/i18n/text/fixtures.ts` through the shipped `describeUnicode` /
 `classifySlugCandidate` policy and the owner grammars, so the artefact
 cannot drift from the code. The report, scope and reproduction commands
 are in [`unicode-slug-validation.md`](unicode-slug-validation.md).
@@ -120,7 +120,7 @@ not audited yet (disclosed in the artefact itself).
 
 `diacritic-cyrillic-font.webp` is the committed screenshot of the
 heading-glyph measurement report. It renders the 16 rows of
-`src/i18n/glyphs.fixture.ts` (French / German / Portuguese / Russian)
+`src/i18n/locale/glyphs.fixture.ts` (French / German / Portuguese / Russian)
 with the **shipped** font stack, then measures every non-ASCII code
 point the fixture carries: whether it renders as `.notdef` (a missing
 glyph) **in the tier that actually draws it** — a code point that only
@@ -135,7 +135,7 @@ commands and the **out-of-scope list** are in
 
 ```sh
 # the CI half (no browser, no network)
-pnpm exec vitest run src/i18n/glyphs.test.ts
+pnpm exec vitest run src/i18n/locale/glyphs.test.ts
 
 # the browser half: regenerate the artefact
 pnpm run capture:glyph-coverage
@@ -145,7 +145,7 @@ The browser half needs the network (it loads the same webfont the
 product loads, read out of `src/routes/__root.tsx`), so it is not part
 of `pnpm test`; the contract half — the number, the negation, the
 permission, the declared code points and the byte-exact round trips —
-is `src/i18n/glyphs.test.ts` and runs in CI. Storybook shows the same
+is `src/i18n/locale/glyphs.test.ts` and runs in CI. Storybook shows the same
 fixture as `editorial/Glyph headings`.
 
 The capture exits non-zero when the webfont did not load, when a code
@@ -157,7 +157,7 @@ code point — an artefact that measured nothing must not look complete.
 
 `pseudo-locale-stress.webp` is the committed screenshot of the
 pseudo-localisation stress report. It renders the 11 rows of
-`src/i18n/pseudo-locale.ts` — a long-form paragraph, an unbreakable
+`src/i18n/locale/pseudo.ts` — a long-form paragraph, an unbreakable
 German compound, decomposed spellings, fullwidth / Arabic-Indic / ASCII
 digits, and an Arabic and a Hebrew paragraph — at a mechanical,
 reversible 1.5x expansion, and draws five of them as real UI surfaces
@@ -169,8 +169,8 @@ The report, the measured numbers, the reproduction commands and the
 
 ```sh
 # the CI half (no browser, no network)
-pnpm exec vitest run src/i18n/pseudo-locale.test.ts
-node --experimental-strip-types --test scripts/capture-pseudo-locale-stress.test.mjs
+pnpm exec vitest run src/i18n/locale/pseudo.test.ts
+node --experimental-strip-types --test scripts/capture-pseudo/locale-stress.test.mjs
 
 # the browser half: regenerate the artefact
 pnpm run capture:pseudo-locale
@@ -180,7 +180,7 @@ The browser half needs the network (it loads the same webfont the
 product loads, read out of `src/routes/__root.tsx`), so it is not part
 of `pnpm test`; the contract half — reversibility, digit runs,
 whitespace, protected meaning tokens, bidi isolate balance and the
-documented limits — is `src/i18n/pseudo-locale.test.ts` and runs in CI.
+documented limits — is `src/i18n/locale/pseudo.test.ts` and runs in CI.
 Storybook shows the same fixture as `editorial/Pseudo locale stress`.
 
 The capture exits non-zero when a frame overflows horizontally even with
@@ -206,7 +206,7 @@ undecided owner decisions, and the report prints that list verbatim.
 ## Why a committed binary
 
 The repository's usual convention is that verification screenshots stay
-outside the tree (`scripts/layout-audit-shoot.mjs`). Issues #430, #431
+outside the tree (`scripts/layout/audit-shoot.mjs`). Issues #430, #431
 and #432 ask for their evidence to be visible in the PR, so the
 artefacts are committed — as WebP rather than the PNG the Issues name,
 because the PNG is several times larger for no gain at documentation

@@ -40,14 +40,14 @@ variant で progressed=3..5・settleVsReplay=0・docReduce=0 を再確認。
 - `scripts/github-profile-motion-entry.ts` — fixture + render driver
   （`bands.test.ts` の `FULL_STATS` / `BASE_MODEL` /
   `ACTIVITY_SNAPSHOT` / `NOW` を複製）。
-- `scripts/capture-github-profile-motion.mjs` — `vite build --ssr`
+- `scripts/capture-github/profile-motion.mjs` — `vite build --ssr`
   で entry を bundle → 16 SVG を render → Playwright Chromium で
   撮影 → sharp で contact sheet 合成 → markup 契約 assert
   （`animation-fill-mode:both` longhand 存在、`backwards forwards`
   shorthand 非存在、reduce `@media` 存在、
   `selfContainedStylesheetOptOut` 合格）。
 
-実行: `node scripts/capture-github-profile-motion.mjs`
+実行: `node scripts/capture-github/profile-motion.mjs`
 （`--check` で書き込みなし検証のみ）。
 
 ### Embed 状態（README / Camo と同一）
@@ -97,7 +97,7 @@ harness の画素 diff で確認した。
 
 静止状態の getBBox 監査は最終形状しか見えず、CSS transform /
 opacity で移動する途中フレームの canvas 脱出・テキスト衝突を
-検出できない。`scripts/audit-github-profile-motion-frames.mjs`
+検出できない。`scripts/audit/profile-frames.mjs`
 （`pnpm run audit:github-profile-motion-frames`）は各 variant の
 committed SVG を top-level document として開き、全 CSS animation
 を最長 duration の 0 / 15 / 30 / 50 / 70 / 85 / 100% に一時停止
@@ -111,8 +111,8 @@ canvas overflow と可視要素間 overlap（opacity > 0.4 のみ計測）
 ## 再現
 
 ```bash
-node scripts/capture-github-profile-motion.mjs          # フル撮影 + evidence 更新
-node scripts/capture-github-profile-motion.mjs --check  # assert のみ（書き込みなし）
+node scripts/capture-github/profile-motion.mjs          # フル撮影 + evidence 更新
+node scripts/capture-github/profile-motion.mjs --check  # assert のみ（書き込みなし）
 pnpm run audit:github-profile-motion-frames             # 途中状態の幾何監査
 ```
 

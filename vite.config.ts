@@ -4,9 +4,9 @@ import { cloudflare } from '@cloudflare/vite-plugin';
 import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import react from '@vitejs/plugin-react';
 import { type Plugin, defineConfig } from 'vite';
-import { buildClientBundleGraph } from './scripts/_client-bundle-graph.mjs';
-import { LOCAL_STATE_DIR } from './scripts/_cloudflare-identity.mjs';
-import { isRemoteBindingsEnabled } from './src/cloudflare/data-source';
+import { buildClientBundleGraph } from './scripts/_client/bundle-graph.mjs';
+import { LOCAL_STATE_DIR } from './scripts/_cloudflare/identity.mjs';
+import { isRemoteBindingsEnabled } from './src/cloudflare/data-source.ts';
 
 /**
  * Vite configuration for my-web-2026.
@@ -35,7 +35,7 @@ const cloudflareWorkersClientStub: Plugin = {
 	enforce: 'pre',
 	resolveId(source) {
 		if (source !== 'cloudflare:workers') return null;
-		// `this.environment.name` is the per-environment identifier set
+		// `this['environment'].name` is the per-environment identifier set
 		// by Vite 7's environment API. The cloudflare() plugin below
 		// configures the SSR environment as `name: 'ssr'` (so workerd
 		// provides `cloudflare:workers` natively there). For every
@@ -43,7 +43,8 @@ const cloudflareWorkersClientStub: Plugin = {
 		// future environments — return the stub path so import-analysis
 		// can walk the import without throwing
 		// `Failed to resolve import "cloudflare:workers"`.
-		const envName = this.environment?.name;
+		// biome-ignore lint/complexity/useLiteralKeys: Vite PluginContext exposes 'environment' as a contract key
+		const envName = this['environment']?.name;
 		if (envName === 'ssr') {
 			return null; // let workerd / the cloudflare plugin resolve
 		}
@@ -52,7 +53,7 @@ const cloudflareWorkersClientStub: Plugin = {
 };
 
 /**
- * Write a client-only bundle graph report for `scripts/check-bundle-budget.mjs`
+ * Write a client-only bundle graph report for `scripts/check-bundle/budget.mjs`
  * (Issue #482).
  *
  * Why not `build.manifest: true`
@@ -83,7 +84,7 @@ const cloudflareWorkersClientStub: Plugin = {
  * chunks that Vite's `vite:build-import-analysis` has not rewritten yet, so
  * its numbers are smaller than the files the browser downloads — and a budget
  * gate that under-counts is worse than no gate at all. See
- * `scripts/_client-bundle-graph.mjs` for the full argument.
+ * `scripts/_client/bundle-graph.mjs` for the full argument.
  */
 function clientBundleGraphPlugin(): Plugin {
 	return {
@@ -93,21 +94,29 @@ function clientBundleGraphPlugin(): Plugin {
 		// runs BEFORE Vite's `vite:build-import-analysis`, which rewrites
 		// `chunk.code` afterwards to inject the preload marker and the
 		// dependency map. Sizes taken there under-count every file that has
-		// dynamic imports to preload. See scripts/_client-bundle-graph.mjs.
+		// dynamic imports to preload. See scripts/_client/bundle-graph.mjs.
 		enforce: 'post',
 		async writeBundle(options, bundle) {
 			// The Worker (SSR) bundle gets its own manifest from the
 			// Cloudflare plugin. Only the browser bundle is budgeted.
-			if (this.environment?.name !== 'client') return;
+			// biome-ignore lint/complexity/useLiteralKeys: Vite PluginContext exposes 'environment' as a contract key
+			if (this['environment']?.name !== 'client') return;
 
 			// `writeBundle` runs after Rollup flushed every file, so the byte
 			// counts are read back from the emitted files rather than from
 			// Rollup's in-memory copy.
 			const outDir =
-				typeof options.dir === 'string' ? options.dir : this.environment.config.build.outDir;
+				typeof options.dir === 'string'
+					? options.dir
+					: // biome-ignore lint/complexity/useLiteralKeys: Vite PluginContext exposes 'environment' as a contract key
+						this['environment'].config.build.outDir;
 			const reportPath = resolve(__dirname, 'dist/client/bundle-graph.json');
 
-			const { graph, measured_files, fallback_files } = await buildClientBundleGraph({
+			const {
+				graph,
+				measured_files: measuredFiles,
+				fallback_files: fallbackFiles,
+			} = await buildClientBundleGraph({
 				bundle,
 				outDir,
 				rootDir: __dirname,
@@ -118,7 +127,7 @@ function clientBundleGraphPlugin(): Plugin {
 			// Never fail the build on a reporting artefact; the budget gate
 			// reports a missing graph as its own explicit failure.
 			console.log(
-				`[bundle-graph] wrote ${reportPath} (${measured_files} emitted file(s) measured from disk, ${fallback_files.length} in-memory fallback(s))`,
+				`[bundle-graph] wrote ${reportPath} (${measuredFiles} emitted file(s) measured from disk, ${fallbackFiles.length} in-memory fallback(s))`,
 			);
 		},
 	};
@@ -142,7 +151,7 @@ function clientBundleGraphPlugin(): Plugin {
  * permissive CORS header is a separate header-tightening ticket. We
  * scope the wildcard CORS to `/tools/<slug>/app/*` only — the
  * namespacing guarantees these are same-origin Tool artefacts emitted
- * by the Tool build orchestrator (`scripts/build-tools.mjs`). The
+ * by the Tool build orchestrator (`scripts/build/tools.mjs`). The
  * host's own `/assets/*` keeps its default behaviour (same-origin
  * module scripts from the host page, no CORS).
  *
@@ -184,7 +193,7 @@ function toolCorsPreviewPlugin(): Plugin {
  * The switch is EXPLICIT and OPT-IN: `pnpm dev` never sets the
  * environment variable, so the default dev server keeps reading and
  * writing the local copies. `pnpm dev:production-data` sets it (see
- * `scripts/_run-dev.mjs`), and `cloudflare.config.ts` declares the
+ * `scripts/_run/dev.mjs`), and `cloudflare.config.ts` declares the
  * matching binding from the SAME environment variable — so the
  * binding target and the write policy cannot drift apart.
  */
@@ -192,7 +201,7 @@ const productionDataMode = isRemoteBindingsEnabled(process.env);
 
 if (productionDataMode) {
 	// The operator asked for production data. Say so on the console
-	// too — the on-screen indicator (`src/home/data-source-badge.tsx`)
+	// too — the on-screen indicator (`src/home/dataSourceBadge.tsx`)
 	// is the authoritative one, but the dev server's own output is
 	// where a developer looks first.
 	console.log(
@@ -231,7 +240,7 @@ export default defineConfig({
 		// mode-blind, so keeping the injection here leaked the mock gate
 		// into a production build.
 		cloudflare({
-			viteEnvironment: { name: 'ssr' },
+			'viteEnvironment': { name: 'ssr' },
 			// Issue #377 — `remoteBindings` points the D1 / R2 bindings
 			// at the real Cloudflare resources. It is enabled ONLY when
 			// the operator opted in with `pnpm dev:production-data`;

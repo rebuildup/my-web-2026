@@ -2,14 +2,14 @@ import type {
 	ActivityTimeline,
 	ActivityTimelineItem,
 	ActivityTimelineSourceState,
-} from '../../activity/contract';
-import { sortActivityTimelineItems } from '../../activity/merge';
+} from '../../activity/contract.ts';
+import { sortActivityTimelineItems } from '../../activity/merge.ts';
 import {
 	type PortfolioWorkLike,
 	githubReleaseItems,
 	portfolioWorkItems,
-} from '../../activity/sources';
-import type { HomeGitHubActivity } from '../../home/activity/contract';
+} from '../../activity/sources.ts';
+import type { HomeGitHubActivity } from '../../home/feed/contract.ts';
 
 /**
  * `/activity` assembly — compose the per-source reads into the

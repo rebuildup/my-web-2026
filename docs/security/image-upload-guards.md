@@ -4,9 +4,9 @@
 だけを検査していた状態を置き換え、次の契約を守る。
 
 - 検査本体: `assertImageUploadPolicy`（`src/http/reactions/images.ts`）
-- admin 側の呼び出し: `uploadReactionImageImpl`（`src/admin/images/load.ts`）
-- 失敗表示: `src/admin/images/upload-errors.ts`
-- 検証スイート: `test/integration/upload-guards.test.ts`
+- admin 側の呼び出し: `uploadReactionImageImpl`（`src/admin/media/load.ts`）
+- 失敗表示: `src/admin/media/upload-errors.ts`
+- 検証スイート: `test/contract/media/upload-guards.test.ts`
 - 検証レポート: `docs/verification/security/image-upload-guards.webp`
   （`pnpm run verification:image-upload-guards` で再生成）
 
@@ -67,7 +67,7 @@ D1 行にも使われない。
 `uploadReactionImageImpl` は wrapper（`createServerFn`）の外に切り出されている。
 TanStack Start の AsyncLocalStorage が無いため workerd テストから直接呼べない
 wrapper を避けつつ、**保存可否を決める処理だけをテスト可能にする**ための分割
-（`src/admin/keys/load.ts` と同じ形）。
+（`src/admin/credentials/load.ts` と同じ形）。
 
 - base64 の**エンコード済み長**を decode 前に検査する。256 KiB を超える本体は、
   デコード済みバッファを作らずに `oversize` で拒否される。
@@ -83,7 +83,7 @@ wrapper を避けつつ、**保存可否を決める処理だけをテスト可�
 
 ## 安全な失敗表示
 
-`describeUploadFailure`（`src/admin/images/upload-errors.ts`）だけが UI に
+`describeUploadFailure`（`src/admin/media/upload-errors.ts`）だけが UI に
 表示される文を返す。既知のコードは日本語の固定文、未知の失敗は汎用の 1 文に
 落ちる。生のサーバーメッセージを DOM に出さないのは、拒否理由が bucket 名・SQL・
 スタック断片を含む可能性があるためである。生の値はブラウザコンソールにのみ出る
@@ -102,12 +102,12 @@ wrapper を避けつつ、**保存可否を決める処理だけをテスト可�
 ## 検証方法
 
 ```bash
-pnpm exec vitest run test/integration/upload-guards.test.ts   # 判定表
+pnpm exec vitest run test/contract/media/upload-guards.test.ts   # 判定表
 pnpm run verification:image-upload-guards                     # レポート再生成
 ```
 
 スイートは 30 ケース（登録 7 / 拒否 23）を実測し、判定表をマーカー区切りで
-標準出力に印字する。`scripts/capture-image-upload-guards-report.mjs` がその
+標準出力に印字する。`scripts/capture-image-upload/guards-report.mjs` がその
 出力を HTML にレンダリングして Chromium で撮影するため、コミットされる
 WebP は手書きの主張ではなく、このスイートの再生成である。撮影前に credential
 らしき行があれば描画を中断する。成果物は圧縮 WebP（幅 1600 以下 / quality 80）

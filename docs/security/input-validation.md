@@ -2,10 +2,10 @@
 
 `/api/v1/*` は公開境界であり、**UI の client-side validation はセキュリティ制御ではない**。
 利用者はいつでも Worker に直接リクエストを送れるため、外部入力は
-`src/http/validation.ts` がハンドラに届く前に検証され、不正入力は定義済みレスポンス
+`src/http/core/validation.ts` がハンドラに届く前に検証され、不正入力は定義済みレスポンス
 （`400` / `405` / `413` / `415`）へ落ちる。
 
- companion: [`docs/security.md`](security.md)（security policy 全体） /
+ companion: [`docs/security.md`](../security.md)（security policy 全体） /
  [`docs/architecture.md`](../architecture.md)（境界の義務配置）
 
 ## 1. 検証の4軸と定義済みレスポンス
@@ -127,14 +127,14 @@ Zod が表現できる型・長さ違反は `400 invalid_body` のまま。
 
 ```bash
 # 1. 境界検証の unit テスト + local worker (workerd) での HTTP matrix
-pnpm exec vitest run src/http/validation.test.ts
-pnpm exec vitest run --reporter=verbose test/integration/input-validation.test.ts
+pnpm exec vitest run src/http/core/validation.test.ts
+pnpm exec vitest run --reporter=verbose test/contract/edge/input-validation.test.ts
 
 # 2. 検証アーティファクト（WebP）の再生成
 pnpm run verification:input-matrix
 ```
 
-`test/integration/input-validation.test.ts` は 33 ケースを実際の HTTP リクエストとして
+`test/contract/edge/input-validation.test.ts` は 33 ケースを実際の HTTP リクエストとして
 local workerd pool（D1 / R2 binding 実物、API key は `withVerifyApiKey` seam の fixture）で
 実行し、観測した status / `error` code から matrix を出力する。WebP はその実測値の
 レンダリングであり、secret は含まれない（capture script が credential らしき行を検出したら

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { Hero } from './hero';
+import { Hero } from './hero.tsx';
 
 /**
  * Hero stories (Issue #925 second pass).

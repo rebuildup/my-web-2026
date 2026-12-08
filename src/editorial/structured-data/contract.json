@@ -25,7 +25,7 @@
 			},
 			{
 				"property": "jobTitle",
-				"reason": "src/about/data.ts の identity.role は表示用の合成文字列（学校名 + 学年 + 肩書き）で、期間も権限も持たない。jobTitle として出すと display-only な文字列が職位／学歴の主張に昇格する。"
+				"reason": "src/about/profile/data.ts の identity.role は表示用の合成文字列（学校名 + 学年 + 肩書き）で、期間も権限も持たない。jobTitle として出すと display-only な文字列が職位／学歴の主張に昇格する。"
 			},
 			{
 				"property": "affiliation",
@@ -44,7 +44,7 @@
 			"status": "not-implemented",
 			"expectedTypes": [],
 			"samplePath": null,
-			"note": "Home は breadcrumb leaf が意図的に suppress されるため JSON-LD を 1 件も emit しない（src/editorial/nav/Breadcrumbs.test.ts が `/` の suppression を検証）。Person / WebSite の emit は別 ticket。home loader は reactions D1 table を要求し、本 suite はその migration を bootstrap しないため sample もしない。"
+			"note": "Home は breadcrumb leaf が意図的に suppress されるため JSON-LD を 1 件も emit しない（src/editorial/menu/Breadcrumbs.test.ts が `/` の suppression を検証）。Person / WebSite の emit は別 ticket。home loader は reactions D1 table を要求し、本 suite はその migration を bootstrap しないため sample もしない。"
 		},
 		{
 			"path": "/about",

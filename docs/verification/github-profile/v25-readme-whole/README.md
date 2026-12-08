@@ -7,7 +7,7 @@ v0.20.0（proposal H 構図）適用後の**公開 README を実際に表示し�
 
 ## 撮影方法
 
-`scripts/capture-github-profile-readme.mjs`（永続 harness）:
+`scripts/capture-github/profile-readme.mjs`（永続 harness）:
 
 - `https://github.com/rebuildup` を headless Chromium で実際に
   ロード — 分割 SVG は **GitHub → Camo → origin** の実経路を通る

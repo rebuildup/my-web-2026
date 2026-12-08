@@ -9,7 +9,7 @@
  * HTTP layer owns collection-kind rules (full vs. subset).
  */
 
-import { LIMITS, MGMT_ERROR, ManagementError } from './contract';
+import { LIMITS, MGMT_ERROR, ManagementError } from './contract.ts';
 
 function invalidOrder(reason: string): never {
 	throw new ManagementError(MGMT_ERROR.invalidOrder, reason);

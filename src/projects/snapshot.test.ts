@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { evaluateFreshness, getDotfilesIntroduction, isSnapshot } from './snapshot';
+import { evaluateFreshness, getDotfilesIntroduction, isSnapshot } from './snapshot.ts';
 import {
 	MAX_AGE_HOURS,
 	type ProjectIntroductionSnapshot,
 	SUPPORTED_SNAPSHOT_SCHEMA_VERSION,
-} from './types';
+} from './types.ts';
 
 const BASE_NOW = Date.parse('2026-10-20T12:00:00.000Z');
 

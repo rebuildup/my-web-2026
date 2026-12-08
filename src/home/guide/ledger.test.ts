@@ -13,14 +13,14 @@
 
 import { describe, expect, it } from 'vitest';
 import routeTreeSource from '../../routeTree.gen.ts?raw';
-import { GUIDE_LEDGER } from './ledger';
-import type { GuideEntry } from './ledger';
+import { GUIDE_LEDGER } from './ledger.ts';
+import type { GuideEntry } from './ledger.ts';
 import {
 	isExternalGuideHref,
 	isInternalGuideHref,
 	isPromotionActive,
 	selectGuideRows,
-} from './select';
+} from './select.ts';
 
 const TODAY = '2026-11-16';
 

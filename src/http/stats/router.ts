@@ -1,12 +1,12 @@
 import { Hono } from 'hono';
-import type { ApiKeyContext } from '../api-keys/middleware';
-import { requireApiKey, requireResourceAction } from '../api-keys/middleware';
-import { scheduleRenderedRefresh } from '../github-profile/rendered';
-import { rateLimitWrite } from '../middleware/rate-limit';
-import { jsonBody, methodNotAllowed } from '../validation';
-import { mergeStatsSnapshotLkg } from './lkg';
-import { GitHubStatsSnapshotBody, type GitHubStatsSnapshotValue } from './schema';
-import { readGitHubStatsSnapshotPayload, upsertGitHubStatsSnapshot } from './store';
+import type { ApiKeyContext } from '../api-keys/middleware.ts';
+import { requireApiKey, requireResourceAction } from '../api-keys/middleware.ts';
+import { jsonBody, methodNotAllowed } from '../core/validation.ts';
+import { scheduleRenderedRefresh } from '../github-profile/render/rendered.ts';
+import { rateLimitWrite } from '../middleware/rate-limit.ts';
+import { mergeStatsSnapshotLkg } from './lkg.ts';
+import { GitHubStatsSnapshotBody, type GitHubStatsSnapshotValue } from './schema.ts';
+import { readGitHubStatsSnapshotPayload, upsertGitHubStatsSnapshot } from './store.ts';
 
 /**
  * GitHub stats ingest router — `/api/v1/stats/*` (Issues #1244 / #1245).
@@ -14,7 +14,7 @@ import { readGitHubStatsSnapshotPayload, upsertGitHubStatsSnapshot } from './sto
  * Routes:
  *   PUT /api/v1/stats/github  store the latest stats snapshot pushed
  *                            by the operator-side sync job
- *                            (`scripts/sync-github-stats.mjs --push`)
+ *                            (`scripts/sync/github-stats.mjs --push`)
  *
  * Authentication: requires an API key with the `github_stats:write`
  * scope. The ingest key is provisioned once per environment; the

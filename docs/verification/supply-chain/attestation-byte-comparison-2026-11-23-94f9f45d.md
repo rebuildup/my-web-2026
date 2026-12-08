@@ -74,14 +74,14 @@ v0.13.0（556 files / 37,856,804 bytes）からの差分は、作品リール
 ## 3. operator ゲート（step 9）
 
 - **A. R2 key-set audit — PASS**（2026-11-23 実施）:
-  `infisical run --env=prod -- node scripts/check-r2-media-key-set.mjs
+  `infisical run --env=prod -- node scripts/check-r2-media/key-set.mjs
   --target=production` → `verdict=OK`、keys_total=133 /
   outside_allowlist=0 / enumeration=complete。`reel.webp`・
   `skills/*.svg` は静的 asset で R2 key-set 対象外。
 - **B. Infisical prod 契約観測 / secret parity / live binding —
   未実施（operator token 不在）**: agent 環境に writer/read の
   `INFISICAL_TOKEN`（または `INFISICAL_CLIENT_ID/SECRET`）が無く、
-  `check-cf-secrets.mjs --execute` を実行できない。ただし本
+  `scripts/check-cf/secrets.mjs --execute` を実行できない。ただし本
   リリース差分に secret・binding・wrangler 設定の変更は無い
   （`git diff --name-only origin/main...HEAD` に該当ファイルなし）。
   merge 前に operator が B-1〜B-3 を実施するか、契約不変を理由に

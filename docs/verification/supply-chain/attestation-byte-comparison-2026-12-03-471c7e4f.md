@@ -37,7 +37,7 @@ commit）で実行。
 
 v0.21.1 候補（635 file(s), 49,150,109 byte(s), aggregate
 `sha256:22059894…`）とは **byte 非同一** — #1457 の差分は
-`src/http/stats/`・`src/http/github-profile/snapshot-health.ts`・
+`src/http/stats/`・`src/http/github-profile/snapshot/health.ts`・
 `public/github-profile/stack/*.svg`（render-contract generation
 `v1-22fc9f0a82f0a66e` への marker 更新）を含み shipped bytes に
 影響する。lockfile digest は不変（依存追加なし）。

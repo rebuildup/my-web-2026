@@ -11,7 +11,7 @@
 > （D1 行の生成・メディアの R2 投入）は local で検証済みであり、その記録は
 > [`docs/verification/portfolio/portfolio-publication.md`](../verification/portfolio/portfolio-publication.md)
 > にある。決定の根拠は
-> [`docs/domain/portfolio-migration-decisions.md`](../domain/portfolio-migration-decisions.md)。
+> [`docs/domain/portfolio/decisions.md`](../domain/portfolio/decisions.md)。
 
 ## 0. この手順がChangingする対象
 
@@ -19,12 +19,12 @@
 | --- | --- |
 | production D1 `portfolio_project` | 60 行を追加（`visibility='public'`、`evidence_status='unreviewed'`）。slug が衝突する既存行があれば retire（削除しない） |
 | production D1 `portfolio_link` | 103 行を追加（移行対象のリンクのみ） |
-| production D1 `portfolio_media` | 130 行を追加（Issue #850 の成果物。`scripts/migrate-legacy-media.mjs`） |
+| production D1 `portfolio_media` | 130 行を追加（Issue #850 の成果物。`scripts/migrate/legacy-media.mjs`） |
 | production R2 `MEDIA` | `portfolio/` prefix 配下に 116 object |
 | production Worker | 変更しない（migration 0010 の適用のみ） |
 
 **触らないもの**: Notion（ADR-0018 / Issue #814 の単発書き込みは本 Issue の
-範囲外）、`quality/asset-license-inventory.json`（権利記録は捏造しない）、
+範囲外）、`quality/licensing/license-inventory.json`（権利記録は捏造しない）、
 production 以外の環境。
 
 ## 1. 必要な credential 名（値は出さない）
@@ -32,8 +32,8 @@ production 以外の環境。
 | credential 名 | 用途 | 備考 |
 | --- | --- | --- |
 | `CLOUDFLARE_D1_API_TOKEN` | production D1 への read / write | D1 専用。Worker deploy token とは別 |
-| `CLOUDFLARE_R2_API_TOKEN` | R2 object の put / list | R2 専用。`scripts/_r2.mjs` が production の mutation 前に必須検査する（無ければ書き込み前に throw）。`cf` の子プロセスへはこの値を `CLOUDFLARE_API_TOKEN` として渡す |
-| `CLOUDFLARE_ACCOUNT_ID` | 対象 account の固定 | `scripts/_cloudflare-identity.mjs` が正とする値と一致すること |
+| `CLOUDFLARE_R2_API_TOKEN` | R2 object の put / list | R2 専用。`scripts/lib/runtime/r2.mjs` が production の mutation 前に必須検査する（無ければ書き込み前に throw）。`cf` の子プロセスへはこの値を `CLOUDFLARE_API_TOKEN` として渡す |
+| `CLOUDFLARE_ACCOUNT_ID` | 対象 account の固定 | `scripts/_cloudflare/identity.mjs` が正とする値と一致すること |
 
 - 値の入手元は **Infisical**（ADR-0015 §1）。本 runbook は**値を一切書かない**。
 - agent は value-listing コマンド（`infisical secrets ...`、`wrangler secret:list
@@ -46,7 +46,7 @@ production への書き込みは、次の**すべて**が満たされたとき�
 
 1. owner が Issue #811 の決定（§1 の引用）を**確認済み**であること。
    - 決定記録は `ownerConfirmation: "confirmed"` で、決定そのものは
-     `docs/domain/portfolio-migration-decisions.md` にある。
+     `docs/domain/portfolio/decisions.md` にある。
 2. 本 Issue の Draft PR が **merged** であること（migration 0010 が
    production に適用される前提）。
 3. Issue #850（メディア移行）が **merged** であること
@@ -59,22 +59,22 @@ production への書き込みは、次の**すべて**が満たされたとき�
 
 ```bash
 # 0) 作業ツリーと migration の確認（読み取りのみ）
-node scripts/d1.mjs list --target=production
+node scripts/d1/cli.mjs list --target=production
 
 # 1) dry-run（書き込みなし・credential 不要）
-node scripts/migrate-portfolio-from-2025.mjs --dry-run \
-  --ledger=docs/migration/portfolio-2025-to-2026-publication.json
-node scripts/migrate-legacy-media.mjs --dry-run --target=production
+node scripts/migrate-portfolio/from-2025.mjs --dry-run \
+  --ledger=docs/migration/portfolio-2025/publication.json
+node scripts/migrate/legacy-media.mjs --dry-run --target=production
 
 # 2) 本番 D1 への適用（要 credential / 要 operator 認可）
-node scripts/migrate-portfolio-from-2025.mjs --apply --target=remote
-node scripts/migrate-legacy-media.mjs --apply --target=production --execute
+node scripts/migrate-portfolio/from-2025.mjs --apply --target=remote
+node scripts/migrate/legacy-media.mjs --apply --target=production --execute
 
 # 3) migration 0010 の適用（Worker deploy と同じ pipeline で）
-node scripts/d1.mjs apply --target=production --execute
+node scripts/d1/cli.mjs apply --target=production --execute
 
 # 4) 事後確認（status-only）
-node scripts/d1.mjs query --target=production --sql \
+node scripts/d1/cli.mjs query --target=production --sql \
   "SELECT COUNT(*) rows,
           SUM(visibility='public' AND status='published') published,
           SUM(evidence_status='unreviewed') unreviewed,
@@ -96,9 +96,9 @@ node scripts/d1.mjs query --target=production --sql \
 
 ```bash
 # 正しい順序
-node scripts/d1.mjs apply --target=production --execute      # 0010 を含む
-node scripts/migrate-portfolio-from-2025.mjs --apply --target=remote
-node scripts/migrate-legacy-media.mjs --apply --target=production --execute
+node scripts/d1/cli.mjs apply --target=production --execute      # 0010 を含む
+node scripts/migrate-portfolio/from-2025.mjs --apply --target=remote
+node scripts/migrate/legacy-media.mjs --apply --target=production --execute
 ```
 
 ## 4. 実行後に確認する状態
@@ -119,12 +119,12 @@ node scripts/migrate-legacy-media.mjs --apply --target=production --execute
 ## 5. rollback
 
 3 つの段階を、影響の小さい順に並べる。**どれかを実行するたびに、台帳
-（`docs/migration/portfolio-2025-to-2026-publication.json`）を更新する。**
+（`docs/migration/portfolio-2025/publication.json`）を更新する。**
 
 ### 5.1 公開だけ戻す（本文・画像は残す）
 
 ```bash
-node scripts/d1.mjs query --target=production --sql \
+node scripts/d1/cli.mjs query --target=production --sql \
   "UPDATE portfolio_project
       SET visibility='draft'
     WHERE id LIKE 'legacy\_%' ESCAPE '\'"
@@ -134,11 +134,11 @@ node scripts/d1.mjs query --target=production --sql \
 
 ```bash
 # media 行 → link 行 → project 行 の順（外部キー）
-node scripts/d1.mjs query --target=production --sql \
+node scripts/d1/cli.mjs query --target=production --sql \
   "DELETE FROM portfolio_media WHERE id LIKE 'legacy_media_%'"
-node scripts/d1.mjs query --target=production --sql \
+node scripts/d1/cli.mjs query --target=production --sql \
   "DELETE FROM portfolio_link WHERE id LIKE 'legacy_link_%'"
-node scripts/d1.mjs query --target=production --sql \
+node scripts/d1/cli.mjs query --target=production --sql \
   "DELETE FROM portfolio_project WHERE id LIKE 'legacy\_%' ESCAPE '\'"
 ```
 
@@ -163,13 +163,13 @@ cf r2 object list --bucket-name my-web-2026 --prefix portfolio/   # 出力は op
 
 - **Notion**: ADR-0018 / Issue #814 の単発書き込みは本 Issue の範囲外。
   この手順は Notion に一切書き込まない。
-- **権利記録**: `quality/asset-license-inventory.json` は変更しない。
+- **権利記録**: `quality/licensing/license-inventory.json` は変更しない。
   未レビューは未レビューのまま公開され、その状態は公開面に表示される。
 - **production の secret**: 値の表示・取得をしない。
 
 ## 7. 関連
 
-- [`docs/domain/portfolio-migration-decisions.md`](../domain/portfolio-migration-decisions.md)（決定）
+- [`docs/domain/portfolio/decisions.md`](../domain/portfolio/decisions.md)（決定）
 - [`docs/verification/portfolio/portfolio-publication.md`](../verification/portfolio/portfolio-publication.md)（local の実測）
 - [ADR-0019](../../docs/adr/ADR-0019-publication-authority-and-unreviewed-assets.md)
-- [`docs/runbook/legacy-media-migration.md`](legacy-media-migration.md)（Issue #850 のメディア手順）
+- [`docs/runbook/data/legacy-media-migration.md`](data/legacy-media-migration.md)（Issue #850 のメディア手順）

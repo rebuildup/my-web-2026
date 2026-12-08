@@ -8,7 +8,7 @@ command, the URL and the expected result so a reviewer can re-run it.
 
 Chromium rendering of the **real** `/keyboard` page (Issue #620), served
 by the local Vite dev server (`@cloudflare/vite-plugin`) and captured by
-`scripts/make-keyboard-verification-report.mjs` (Playwright `chromium`,
+`scripts/reports/tooling/make-keyboard.mjs` (Playwright `chromium`,
 desktop 1440×900 and mobile 390×844, `sharp` → WebP q80, no intermediate
 PNG on disk).
 
@@ -37,11 +37,11 @@ resource — it reproduces offline.
 ```bash
 # 1. the artefact itself (the generator starts and stops its own dev server)
 pnpm run verify:keyboard-screenshot
-#   equivalent: node scripts/make-keyboard-verification-report.mjs
+#   equivalent: node scripts/reports/tooling/make-keyboard.mjs
 
 # 2. the runtime evidence behind the image
-pnpm exec vitest run test/integration/keyboard-page.test.ts
-pnpm exec playwright test e2e/keyboard.spec.ts
+pnpm exec vitest run test/contract/content/keyboard-page.test.ts
+pnpm exec playwright test browser/pages/keyboard.spec.ts
 ```
 
 The generator fails closed rather than committing a worthless image: it
@@ -54,15 +54,15 @@ refuses an artefact over 300 kB.
 Both viewports render the committed snapshot (macOS 12 layers, Windows 3),
 and the document width equals the viewport width at 390 px. The image is
 **supporting evidence**; the authority is the integration test
-(`test/integration/keyboard-page.test.ts`) and the Playwright spec
-(`e2e/keyboard.spec.ts`), which assert the same facts without a
+(`test/contract/content/keyboard-page.test.ts`) and the Playwright spec
+(`browser/pages/keyboard.spec.ts`), which assert the same facts without a
 screenshot.
 
 ## `robots-txt-browser.webp`
 
 Chromium rendering of the **live** `/robots.txt` served by the local
 Vite dev server (`@cloudflare/vite-plugin`), captured by
-`scripts/shoot-robots-screenshot.mjs` (Playwright `chromium`,
+`scripts/tasks/robots.mjs` (Playwright `chromium`,
 1280×900 @2x, `sharp` → WebP q80 at 1600px wide).
 
 - Issue: #423 — robots.txt / noindex boundary
@@ -94,7 +94,7 @@ curl -i http://localhost:15923/robots.txt
 # 3. the browser capture (writes the committed WebP directly)
 pnpm run capture:robots
 #   equivalent: node --experimental-strip-types \
-#     scripts/shoot-robots-screenshot.mjs \
+#     scripts/tasks/robots.mjs \
 #     http://localhost:15923/robots.txt docs/verification/web/robots-txt-browser.webp
 ```
 
@@ -109,7 +109,7 @@ meaningless only if the bytes differ, so the same check runs in CI:
 
 ```bash
 pnpm run index:boundary:check
-node --experimental-strip-types --test scripts/check-index-boundary.test.mjs
+node --experimental-strip-types --test scripts/check-index/boundary.test.mjs
 ```
 
 Expected output of the gate:
@@ -121,10 +121,10 @@ index boundary OK: 15 routes (7 indexable), 6 sitemap entries, 0 Disallow rules,
 ### Related runtime evidence (no image needed)
 
 The HTML half of the boundary is asserted against the real Worker in
-`test/integration/index-boundary.test.ts`:
+`test/contract/edge/index-boundary.test.ts`:
 
 ```bash
-pnpm exec vitest run test/integration/index-boundary.test.ts
+pnpm exec vitest run test/contract/edge/index-boundary.test.ts
 ```
 
 - `GET /admin/login` (anonymous) renders

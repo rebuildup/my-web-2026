@@ -39,7 +39,7 @@ commit）で実行。
 
 全先行候補（`eb7ab76f` / `7be4cbcb` / `1b180e07` / `f755381e` /
 `0523a88f`）と **byte 同一**。`51a1d548` の差分は
-`scripts/build-github-profile-render-contract.mjs`（closure audit
+`scripts/build-github-profile/render-contract.mjs`（closure audit
 正規表現 — Build Output 非同梱の tooling）と
 `release-assets/portfolio/0.21.1/README.md`（docs）のみ。
 render-contract generation は不変（`v1-509951166da58623`、

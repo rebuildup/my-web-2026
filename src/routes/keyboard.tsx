@@ -1,10 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PublicNav } from '../editorial/nav';
-import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
-import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
-import { composeSocialCard } from '../editorial/social-card';
+import { PublicNav } from '../editorial/menu';
+import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
+import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
+import { composeSocialCard } from '../editorial/share';
 import { KEYBOARD_SOURCES, loadKeyboardPage } from '../keyboard';
-import { KeyboardPage } from '../keyboard/components';
+import { KeyboardPage } from '../keyboard/components/KeyboardPage.tsx';
 
 /**
  * `/keyboard` — read-only keyboard-layout surface (Issue #620).
@@ -16,10 +16,10 @@ import { KeyboardPage } from '../keyboard/components';
  * indexable but intentionally not listed in the sitemap (it is a
  * personal reference page linked from About), which is recorded in
  * `src/http/seo/sitemap.ts#SITEMAP_EXCLUSIONS` and
- * `scripts/_index-boundary.mjs`.
+ * `scripts/lib/runtime/boundary.mjs`.
  *
  * The canonical literal stays readable here because
- * `scripts/check-index-boundary.mjs` cross-checks it textually against
+ * `scripts/check-index/boundary.mjs` cross-checks it textually against
  * the index-boundary entry.
  */
 export const Route = createFileRoute('/keyboard')({

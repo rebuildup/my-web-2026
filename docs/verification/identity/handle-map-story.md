@@ -10,7 +10,7 @@
 | 項目 | 値 |
 | --- | --- |
 | 描画対象 | `src/personal/handle-map/HandleMap.stories.tsx` の `Default` story（story 自身の `render()` 出力） |
-| capture 手段 | `node scripts/capture-handle-map.mjs`（`.tmp/` に Vite harness を生成 → loopback 配信 → Playwright Chromium → PNG） |
+| capture 手段 | `node scripts/capture-handle/map.mjs`（`.tmp/` に Vite harness を生成 → loopback 配信 → Playwright Chromium → PNG） |
 | 描画 CSS | リポジトリの Panda 設定（`postcss.config.mjs` → `panda.config.ts`）を harness の Vite build に渡したもの。すなわち実際の `src/styles.css` |
 | viewport / DPR | 1440 x 900 / 1（`fullPage` 撮影） |
 | 生成物サイズ | 1440 x 2635 px、**440 KB** PNG（budget 1024 KB） |
@@ -19,7 +19,7 @@
 
 ### なぜ `storybook dev` ではなく harness なのか
 
-`pnpm run build-storybook` はこの repository では manager-only の静的ビルドになる（`@storybook/react-vite` builder がプロジェクトの `vite.config.ts` を merge し、Cloudflare / TanStack Start plugin が preview の出力先を取る。出力に `iframe.html` が無い）。同じ事実を `scripts/capture-error-state-gallery.mjs`（#501）と `scripts/capture-music-connections.mjs`（#525）が記録している。
+`pnpm run build-storybook` はこの repository では manager-only の静的ビルドになる（`@storybook/react-vite` builder がプロジェクトの `vite.config.ts` を merge し、Cloudflare / TanStack Start plugin が preview の出力先を取る。出力に `iframe.html` が無い）。同じ事実を `scripts/capture-error/state-gallery.mjs`（#501）と `scripts/capture-music/connections.mjs`（#525）が記録している。
 
 capture は長-lived な dev server に依存しないため `.tmp/` に Vite harness を生成し、**shipped story module を直接 import** して、story 自身の `render()` が出力するものをレンダリングする。harness が描くものは「コピーした preview」ではなく「shipping されている preview そのもの」なので、capture と Storybook surface は乖離しない。
 
@@ -60,13 +60,13 @@ Issue #524 が成果物の path を `docs/verification/identity/handle-map-story
 
 ## 4. 本文との一致（parity gate）
 
-本文 `docs/personal/handle-map.md` と preview データ `src/personal/handle-map/HandleMap.preview.ts` の一致は `scripts/check-handle-map-preview-parity.test.mjs` が検証する。
+本文 `docs/personal/handle-map.md` と preview データ `src/personal/handle-map/HandleMap.preview.ts` の一致は `scripts/parity/site/handle-map.test.mjs` が検証する。
 
 - `##` 見出しの集合と順序が一致する。
 - 凡例の各 entry が `名前:` / `側面:` / `説明:` / `公開リンク:` の箇条書きとして一致する（`handleMapEntryBullets` が唯一の生成元）。
 - 各 section の箇条書きが一致する。
-- **リンク規則の機械化**: 全 `entry.links[].url` が `src/about/data.ts` / `src/about/links.ts` / `src/about/career.ts` の記録に存在する URL であること（path 境界を意識した prefix 比較）。記録に無い URL を足すと FAIL する — これが「非公開アカウントをリンクとして創作しない」の機械的な形である。
-- 全 `entry.name` が `docs/personal/domain.md` / `docs/personal/owner.md` / `src/about/data.ts` / `src/about/links.ts` のいずれかに存在すること。
+- **リンク規則の機械化**: 全 `entry.links[].url` が `src/about/profile/data.ts` / `src/about/profile/links.ts` / `src/about/profile/career.ts` の記録に存在する URL であること（path 境界を意識した prefix 比較）。記録に無い URL を足すと FAIL する — これが「非公開アカウントをリンクとして創作しない」の機械的な形である。
+- 全 `entry.name` が `docs/personal/domain.md` / `docs/personal/owner.md` / `src/about/profile/data.ts` / `src/about/profile/links.ts` のいずれかに存在すること。
 
 本 capture は parity gate の別系統である。parity gate は「本文と preview データの一致」を、capture は「preview データと **描画された DOM** の一致」を見る。
 

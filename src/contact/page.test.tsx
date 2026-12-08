@@ -1,16 +1,16 @@
 /// <reference path="../../node_modules/@cloudflare/vitest-plugin/types/cloudflare-test.d.ts" />
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { ContactPage } from './page';
-import { RAW_CHANNELS, getVisibleChannels } from './public';
-import type { PublicContactChannel } from './public';
+import { ContactPage } from './page.tsx';
+import { RAW_CHANNELS, getVisibleChannels } from './public.ts';
+import type { PublicContactChannel } from './public.ts';
 
 /**
  * The states a visitor can receive from `/contact` (Issues #832, #833).
  *
  * `renderToStaticMarkup` is the shipped rendering path, so what is
  * asserted here is the markup a browser receives. The deployment is
- * observed by `e2e/contact.spec.ts`; this file pins the copy defect
+ * observed by `browser/pages/contact.spec.ts`; this file pins the copy defect
  * that spec could not see: the empty state used to print the
  * repository path an operator would edit, which is internal
  * instruction text on a public surface.

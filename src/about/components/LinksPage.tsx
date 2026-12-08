@@ -1,33 +1,31 @@
 import { css } from '../../../styled-system/css';
-import { EditorialIndex } from '../../editorial/primitives/EditorialIndex';
-import { Stack, listResetClassName } from '../../editorial/primitives/Flow';
-import { Split } from '../../editorial/primitives/Grid';
-import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
-import { PageHero } from '../../editorial/primitives/PageHero';
-import { PageSection } from '../../editorial/primitives/PageSection';
-import { SectionHeading } from '../../editorial/primitives/SectionHeading';
-import { SkipLink } from '../../editorial/primitives/SkipLink';
+import { EditorialIndex } from '../../editorial/primitives/blocks/EditorialIndex.tsx';
+import { PageHero } from '../../editorial/primitives/blocks/PageHero.tsx';
+import { PageSection } from '../../editorial/primitives/blocks/PageSection.tsx';
+import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading.tsx';
+import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
+import { Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
+import { Split } from '../../editorial/primitives/layout/Grid.tsx';
+import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
 import {
 	CODE_BRACKETS_PATH,
 	COMPUTER_PATH,
 	PERSON_PATH,
 	PUBLIC_PATH,
 	SPORTS_ESPORTS_PATH,
-} from '../../editorial/primitives/material-symbol-paths';
+} from '../../editorial/primitives/media/materialSymbolPaths.ts';
 import {
 	focusRing,
 	inlineIconRow,
-	ledeSansLg,
 	noteMonoSm,
-	pageTitle,
 	vStackGap1,
-} from '../../editorial/primitives/shared-styles';
-import { ABOUT_LINK_GROUPS, type AboutLink, type AboutLinkGroup } from '../links';
+} from '../../editorial/primitives/type/shared-styles.ts';
+import type { AboutLink, AboutLinkGroup } from '../profile/links.ts';
 
 /**
  * `/links` page composition (Issue #390).
  *
- * Presentation only — the inventory lives in `src/about/links.ts`
+ * Presentation only — the inventory lives in `src/about/profile/links.ts`
  * and reaches the page through the route, never through a fetch.
  *
  * Layout mirrors `/contact`: skip link → hero → one section per

@@ -38,8 +38,8 @@ import {
 	type ResourceKind,
 	SESSION_KINDS,
 	SESSION_STATUSES,
-} from './contract';
-import { IMMUTABLE_PATCH_FIELDS, RESOURCE_FIELD_KEYS } from './validate';
+} from './contract.ts';
+import { IMMUTABLE_PATCH_FIELDS, RESOURCE_FIELD_KEYS } from './validate.ts';
 
 const SECURITY_HEADERS = {
 	'Cache-Control': {
@@ -164,7 +164,7 @@ const KIND_PROPS: Record<ResourceKind, Record<string, unknown>> = {
 	projects: {
 		name: str,
 		description: strOrNull,
-		repositories: uriArray,
+		'repositories': uriArray,
 		status: { type: 'string', enum: [...PROJECT_STATUSES] },
 		deadline: dateTimeOrNull,
 		notes: strOrNull,

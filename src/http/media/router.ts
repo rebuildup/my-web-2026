@@ -2,10 +2,10 @@ import { Hono } from 'hono';
 import {
 	type MediaObjectSource,
 	createPublicMediaDelivery,
-} from '../../cloudflare/media-visibility';
-import { isPublishedPortfolioMediaKey } from '../../portfolio/media-approval';
-import { isPublishedNotionMediaKey } from '../../portfolio/notion/reader';
-import { REACTION_IMAGE_CACHE_CONTROL, isPublicReactionImageKey } from '../reactions/images';
+} from '../../cloudflare/media/visibility.ts';
+import { isPublishedPortfolioMediaKey } from '../../portfolio/media/approval.ts';
+import { isPublishedNotionMediaKey } from '../../portfolio/notion/reader.ts';
+import { REACTION_IMAGE_CACHE_CONTROL, isPublicReactionImageKey } from '../reactions/images.ts';
 
 /**
  * Public media delivery, key-addressed (Issue #634).
@@ -13,7 +13,7 @@ import { REACTION_IMAGE_CACHE_CONTROL, isPublicReactionImageKey } from '../react
  * Attack and answer
  * -----------------
  * `GET /media/<key>` serves the `MEDIA` bucket through the Worker, so
- * the two gates in `src/cloudflare/media-visibility.ts` run on the
+ * the two gates in `src/cloudflare/media/visibility.ts` run on the
  * request path instead of being a model with no caller:
  *
  *   1. namespace — only a well-formed key under a declared public
@@ -34,7 +34,7 @@ import { REACTION_IMAGE_CACHE_CONTROL, isPublicReactionImageKey } from '../react
  * code. Production points `MEDIA_PUBLIC_BASE_URL` at this route's
  * origin path (`https://rebuildup.dev/media`); retiring or redirecting
  * the custom domain is a Cloudflare account operation recorded as an
- * operator step in `docs/security/r2-media-visibility.md`.
+ * operator step in `docs/security/data/r2-media-visibility.md`.
  *
  * Content-type allowlist
  * ----------------------

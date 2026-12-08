@@ -4,7 +4,7 @@
  *
  * Why this exists
  * ---------------
- * `docs/domain/integrations.md` records three connection candidates
+ * `docs/domain/surface/integrations.md` records three connection candidates
  * (GitHub, Notion, Discord) and **none of them is promoted**: no
  * application capability owns a continuous contract with any of them,
  * so no token may be requested, stored or accepted yet. `src/server.ts`
@@ -29,9 +29,9 @@
  *
  * Deliberate scope: **no production route is mounted.** The adapter is
  * exercised by `scope-review.test.ts` / `fixtures.test.ts` (local
- * fixtures, frozen clock) and by `scripts/check-integration-scope.mjs`,
+ * fixtures, frozen clock) and by `scripts/check-integrations/scope.mjs`,
  * which resolves the reviewed requirements from
- * `quality/integration-scope.json`. `boundary.test.ts` asserts that
+ * `quality/integrations-scope.json`. `boundary.test.ts` asserts that
  * `/integrations/*` still answers `404`, so publishing an entry point
  * before the owner allowlist exists is a test failure rather than a
  * review opinion.
@@ -118,7 +118,7 @@ export type ReauthReason =
  * type has no way to say "no ceiling".
  */
 export interface ScopeRequirement {
-	/** Candidate id, matching `quality/integration-scope.json`. */
+	/** Candidate id, matching `quality/integrations-scope.json`. */
 	readonly id: string;
 	/** Scopes the connection cannot work without. */
 	readonly required: readonly string[];
@@ -493,7 +493,7 @@ function reauthCode(reasons: readonly ReauthReason[]): string {
 /**
  * The single sentence an operator reads. English, because it is a log
  * line and a report cell, not UI copy: the caller renders it through
- * `docs/security/integration-token-scope.md`, which owns the Japanese
+ * `docs/security/api/token-scope.md`, which owns the Japanese
  * labels for each code.
  */
 export function describeReview(review: ScopeReview): string {

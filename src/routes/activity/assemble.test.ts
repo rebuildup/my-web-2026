@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { HomeGitHubActivity } from '../../home/activity/contract';
-import { assembleActivityTimeline } from './assemble';
+import type { HomeGitHubActivity } from '../../home/feed/contract.ts';
+import { assembleActivityTimeline } from './assemble.ts';
 
 const GENERATED_AT = '2026-11-21T00:00:00.000Z';
 

@@ -1,14 +1,14 @@
 # 本文と UI の色コントラスト AA を検証する（Issue #399）
 
 > 検証対象: 出荷しているトークン層
-> （`src/editorial/tokens.ts` の raw tokens と
-> `src/editorial/semantic-tokens.ts` の semantic tokens）。
+> （`src/editorial/type/tokens.ts` の raw tokens と
+> `src/editorial/type/semantic-tokens.ts` の semantic tokens）。
 > 判定の物差しは [WCAG 2.2](https://www.w3.org/TR/WCAG22/) の
 > **SC 1.4.3 Contrast (Minimum)（AA）** と、
 > 同じ比率を UI 部品に適用する **SC 1.4.11 Non-text Contrast（AA）**。
 >
 > 判定は散文ではなく **実測** である。
-> `scripts/check-a11y-contrast.mjs` が 2 つの TypeScript モジュールを
+> `scripts/check/a11y/contrast.mjs` が 2 つの TypeScript モジュールを
 > 実際に import し、`{colors.brand.700}` 形式の参照を自前で解決して
 > 比率を計算する。`src/editorial/colors.md` の散文は記録であり、
 > 判定の物差しではない。
@@ -104,7 +104,7 @@ Contrast = (L_lighter + 0.05) / (L_darker + 0.05)
    500 より暗い唯一の step は `neutral.900`（＝ `text.default`、本文の色）である。
    つまり、既存 ramp の別 step では「4.5:1 を満たす補助本文」は作れなかった。
 2. そこで raw tokens に **新しい step `neutral.600`（`#475569`）** を足した。
-   理由は `src/editorial/tokens.ts` に **英語** でコメントとして残してある
+   理由は `src/editorial/type/tokens.ts` に **英語** でコメントとして残してある
    （`src/**` に日本語テキストを追加しないという規約のため）。
 3. **hue と彩度の意図は変えていない。** 同じ slate 系で、変わるのは明度だけ。
    「控えめな補助本文」というキャラクターは保たれている。
@@ -200,7 +200,7 @@ gate が緑のままになる」を塞ぐために、次の 3 つを gate が落
 ```bash
 pnpm run a11y:contrast:check        # 機械検査（gate）
 pnpm run capture:a11y-contrast      # Chromium で実測して WebP を生成
-node --test scripts/check-a11y-contrast.test.mjs
+node --test scripts/check/a11y/contrast.test.mjs
 ```
 
 ## 機械検査が誤検知したら何をするか

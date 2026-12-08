@@ -54,7 +54,7 @@ branch: `912` / base: `release-0-8-2`
 
 ## 1. 何を変えていないか（先に範囲を確定）
 
-- **`src/portfolio/components/PortfolioList.tsx` は変更なし。**
+- **`src/portfolio/components/lists/Index.tsx` は変更なし。**
   `src/editorial/layout-system.md` §3.1 は「section content は
   heading の下で full-width でよい（例として `portfolio's list` を明記）、
   ただし行が 4/8 軸を保つこと」と正本として許容している。`<ol>` の
@@ -78,9 +78,9 @@ branch: `912` / base: `release-0-8-2`
   （`wt step tether` 起動、`vite dev --strictPort`）。
 - データ: この worktree の local D1/R2（`.tmp/d1state/v3`）に
   **追跡済みの移行スクリプト**で投入した —
-  `node scripts/migrate-portfolio-from-2025.mjs --apply --target=local`
-  （60 件）+ `node scripts/migrate-legacy-media.mjs --apply --target=local`
-  （130 行 / 116 object）+ `node scripts/seed-portfolio.mjs`（6 件）。
+  `node scripts/migrate-portfolio/from-2025.mjs --apply --target=local`
+  （60 件）+ `node scripts/migrate/legacy-media.mjs --apply --target=local`
+  （130 行 / 116 object）+ `node scripts/seed/portfolio.mjs`（6 件）。
   結果 66 件中 23 件が cover を保持。production への書き込みは行っていない。
 - 条件: `colorScheme: light`、`reducedMotion: reduce`、viewport
   1440×900 / 390×844（+ md 帯の数値確認のみ 900×900）、
@@ -146,7 +146,7 @@ after はサーバー描画される inline `aspect-ratio: 16 / 9` が初回描�
 
 ## 4. ゲート
 
-- image-CLS e2e（`e2e/image-cls.spec.ts`、`/design-system` 07 — Image）:
+- image-CLS e2e（`browser/image-cls.spec.ts`、`/design-system` 07 — Image）:
   （§記入は PR に記録）。
 - `pnpm run validate:fast` / `pnpm run validate:integration`:
   （§記入は PR に記録）。

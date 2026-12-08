@@ -1,7 +1,7 @@
 {
 	"schema_version": 1,
-	"purpose": "Fixture manifest for the abnormal-observation case of `scripts/check-workflow-pinning.mjs` (Issue #472). It pins only the one action the fixture workflow pins correctly, so every other row in `legacy-actions.yml` produces a finding.",
-	"review_procedure": "docs/security/supply-chain-actions-pinning.md",
+	"purpose": "Fixture manifest for the abnormal-observation case of `scripts/check-workflow/pinning.mjs` (Issue #472). It pins only the one action the fixture workflow pins correctly, so every other row in `legacy-actions.yml` produces a finding.",
+	"review_procedure": "docs/security/supply-chain/actions-pinning.md",
 	"actions": {
 		"actions/checkout": {
 			"sha": "11d5960a326750d5838078e36cf38b85af677262",

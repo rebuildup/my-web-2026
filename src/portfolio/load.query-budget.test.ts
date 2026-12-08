@@ -1,13 +1,13 @@
 import { env } from 'cloudflare:test';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import portfolioMigrationSql from '../../migrations/0007_portfolio.sql?raw';
+import type { PortfolioProject } from './data/schema.ts';
 import {
 	D1_BATCH_ID_CHUNK,
 	PORTFOLIO_DETAIL_QUERY_BUDGET,
 	createD1PortfolioLoader,
 	portfolioListQueryBudget,
-} from './load';
-import type { PortfolioProject } from './schema';
+} from './load.ts';
 
 /**
  * D1 N+1 / query-plan detector — Issue #491.
@@ -56,7 +56,7 @@ import type { PortfolioProject } from './schema';
  * Report output
  * -------------
  * The measured series is printed as single-line records prefixed
- * with `D1_QUERY_PLAN_V1 ` so `scripts/d1-query-plan-report.mjs`
+ * with `D1_QUERY_PLAN_V1 ` so `scripts/d1-query/plan-report.mjs`
  * can build the HTML report from a plain `vitest run` stdout
  * capture. See `docs/verification/perf/d1-query-plan.md`.
  */

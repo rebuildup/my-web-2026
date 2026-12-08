@@ -10,9 +10,9 @@ Scope: rebuildup/rebuildup#8 レビュー指摘への対応。v3 の 3×3 クリ
 - `public/github-profile/showcase.webp` — animated WebP
   **480×680・108 フレーム・6fps・18 秒ループ・2,931,882 bytes**
 - 生成: `pnpm profile:showcase:build`
-  （`scripts/build-github-profile-showcase.mjs` +
-  `src/http/github-profile/showcase.json` レイアウト +
-  `src/http/github-profile/clips.json` 出典マニフェスト）
+  （`scripts/build-github/profile-showcase.mjs` +
+  `src/http/github-profile/snapshot/showcase.json` レイアウト +
+  `src/http/github-profile/snapshot/clips.json` 出典マニフェスト）
 - 出典: 公開 portfolio スナップショットの `published + public`
   レコードのみ。YouTube 区間は `yt-dlp --download-sections`、
   エスケープ済み URL（`\_` 等）は正規化してから ID 抽出。

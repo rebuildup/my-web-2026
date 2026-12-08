@@ -23,17 +23,17 @@
  *      the only runtime in this repo that can read
  *      `src/routeTree.gen.ts` (the workerd pool sandboxes
  *      `node:fs` to the bundle, see `src/http/seo/coverage` usage in
- *      `scripts/check-sitemap-route-coverage.test.mjs`).
+ *      `scripts/check-sitemap/route-coverage.test.mjs`).
  *
  * Because it cannot import the portfolio schema, the slug grammar it
  * enforces is declared here and drift against
- * `SLUG_REGEX` (`src/portfolio/schema.ts`) is asserted by
+ * `SLUG_REGEX` (`src/portfolio/data/schema.ts`) is asserted by
  * `src/http/seo/sitemap.test.ts`.
  *
  * Publication rules (what may and may not appear in the document)
  * ----------------------------------------------------------------
  *   - Only routes that exist in `src/routeTree.gen.ts` are listed.
- *     The coverage guard (`scripts/check-sitemap-route-coverage.test.mjs`)
+ *     The coverage guard (`scripts/check-sitemap/route-coverage.test.mjs`)
  *     fails the build when a route exists that this inventory does
  *     not classify, so "a new page silently missing from the sitemap"
  *     is a test failure, not a crawl-time surprise.
@@ -114,7 +114,7 @@ export interface SitemapStaticEntry {
  * Membership rule: a page belongs here when it is (a) reachable
  * without authentication, (b) not declared `robots: noindex` by its
  * own `head()`, and (c) linked from the public nav
- * (`PUBLIC_NAV_ITEMS` in `src/editorial/nav/PublicNav.tsx`). Rule
+ * (`PUBLIC_NAV_ITEMS` in `src/editorial/menu/PublicNav.tsx`). Rule
  * (c) is asserted by `src/http/seo/sitemap.test.ts`, which is what
  * makes "a new public page silently missing from the sitemap" a test
  * failure rather than a crawl-time surprise.
@@ -256,7 +256,7 @@ export const SITEMAP_EXCLUSIONS: readonly SitemapExclusion[] = [
 /**
  * Path-segment grammar for generated URLs.
  *
- * Intentionally identical to `SLUG_REGEX` in `src/portfolio/schema.ts`
+ * Intentionally identical to `SLUG_REGEX` in `src/portfolio/data/schema.ts`
  * (asserted by `src/http/seo/sitemap.test.ts`). Re-checking the
  * segment here — instead of trusting the caller — is what keeps a
  * malformed slug (and therefore a guaranteed 404) out of the
@@ -430,7 +430,7 @@ export function renderSitemapXml(
  * anyone else.
  *
  * The invariant is not just documented, it is enforced:
- * `scripts/_index-boundary.mjs` classifies every route's crawl / index
+ * `scripts/lib/runtime/boundary.mjs` classifies every route's crawl / index
  * intent and fails the build (`noindex-blocked`,
  * `robots-overbroad-rule`, `indexable-blocked`) if a rule here ever
  * blocks a page that only its own `noindex` can de-index.

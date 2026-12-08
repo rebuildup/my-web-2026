@@ -34,7 +34,7 @@ Identity / Presence / Vitals / Activity / Top Languages / Stack を
   画像生成 → 配信**。画像リクエストが上流 API 呼び出しを誘発
   しない。
 - 既存基盤優先: D1 ingest（`/api/v1/activity/github`）、
-  `sync-github-activity.mjs`、Infisical、Cache API。
+  `scripts/sync/github-activity.mjs`、Infisical、Cache API。
   新規課金インフラ・従量課金の導入なし。
 - 各単位が独立に: 鮮度管理・Last Known Good・障害分離・
   重複同期防止・キャッシュ無効化・失敗時 honest 表示を持つ。
@@ -48,7 +48,7 @@ Identity / Presence / Vitals / Activity / Top Languages / Stack を
 
 - 対象監査: `stats.ts` / `top-languages.ts` /
   `calculateRank.ts` / `streak-fetcher.ts` /
-  `sync-github-activity.mjs` と関連 API・データ契約。
+  `scripts/sync/github-activity.mjs` と関連 API・データ契約。
 - Organization・参加プロジェクト・外部コントリビュート先を
   GitHub API の発見・検索経路で動的に列挙（org 名固定なし）。
   ページネーション・重複排除・権限差・レート制限・増分同期を

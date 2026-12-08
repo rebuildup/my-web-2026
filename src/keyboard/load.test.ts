@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { KEYBOARD_SOURCES } from './index';
-import { loadKeyboardPage, validateManifest } from './load';
-import { KEYBOARD_STALE_AFTER_DAYS, type KeyboardManifest } from './types';
+import { KEYBOARD_SOURCES } from './index.ts';
+import { loadKeyboardPage, validateManifest } from './load.ts';
+import { KEYBOARD_STALE_AFTER_DAYS, type KeyboardManifest } from './types.ts';
 
 const SYNCED_AT = Date.parse(KEYBOARD_SOURCES.manifest.syncedAt);
 const DAY = 24 * 60 * 60 * 1_000;
@@ -47,7 +47,7 @@ describe('keyboard manifest — provenance allowlist', () => {
 				entry.id === 'onishi-json'
 					? {
 							...entry,
-							repository: 'someone/else',
+							'repository': 'someone/else',
 							path: 'private/onishi.json',
 						}
 					: entry,

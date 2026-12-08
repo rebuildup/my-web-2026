@@ -1,5 +1,5 @@
 {
-	"$comment": "Screen reader procedure ledger (Issue #402). This file is the RECORD of the manual screen-reader review: for every operation a person has to perform with an assistive technology, it says what the operation is, which surface it happens on, which assistive technology and environment it has to be performed in, and what the announcement is expected to be. The gate (scripts/check-a11y-screenreader-steps.mjs) decides only whether the RECORD is intact - that every step is complete, that every step points at a surface that exists, and that no automated audit is passed off as a human screen-reader verification. The write-up is docs/verification/a11y/screenreader-steps.md.",
+	"$comment": "Screen reader procedure ledger (Issue #402). This file is the RECORD of the manual screen-reader review: for every operation a person has to perform with an assistive technology, it says what the operation is, which surface it happens on, which assistive technology and environment it has to be performed in, and what the announcement is expected to be. The gate (scripts/check-a11y/steps/screenreader.mjs) decides only whether the RECORD is intact - that every step is complete, that every step points at a surface that exists, and that no automated audit is passed off as a human screen-reader verification. The write-up is docs/verification/a11y/screenreader-steps.md.",
 	"version": 1,
 	"issue": "#402",
 	"updatedAt": "2026-10-23",
@@ -84,7 +84,7 @@
 				"path": "src/routes/index.tsx",
 				"export": null,
 				"state": "normal",
-				"reproduce": "src/home/composer.tsx の <main id=\"main\"> へ向かう skip link（ビューポート 1280×720）"
+				"reproduce": "src/home/chrome/composer.tsx の <main id=\"main\"> へ向かう skip link（ビューポート 1280×720）"
 			},
 			"assistiveTechnology": "VoiceOver",
 			"environment": "macOS 15 / Safari 18 / VoiceOver（Cmd+F5 で開始）",
@@ -193,7 +193,7 @@
 				"path": "src/routes/about.tsx",
 				"export": null,
 				"state": "normal",
-				"reproduce": "src/editorial/nav/Breadcrumbs.tsx（ページ先頭、ビューポート 1280×720）"
+				"reproduce": "src/editorial/menu/Breadcrumbs.tsx（ページ先頭、ビューポート 1280×720）"
 			},
 			"assistiveTechnology": "VoiceOver",
 			"environment": "macOS 15 / Safari 18 / VoiceOver（Cmd+F5 で開始）",

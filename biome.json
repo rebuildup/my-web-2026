@@ -24,7 +24,8 @@
 			"docs/verification/content",
 			"docs/verification/github-profile/v11/proto-gen6-approved.mjs",
 			"src/keyboard/sources",
-			"src/vendor"
+			"src/vendor",
+			".guard"
 		]
 	},
 	"formatter": {
@@ -53,10 +54,47 @@
 	"javascript": {
 		"formatter": {
 			"quoteStyle": "single",
+			"quoteProperties": "preserve",
 			"jsxQuoteStyle": "double",
 			"semicolons": "always",
 			"trailingCommas": "all",
 			"arrowParentheses": "always"
 		}
-	}
+	},
+	"overrides": [
+		{
+			"include": [
+				"scripts/_project/introduction.mjs",
+				"scripts/_project/introduction.test.mjs",
+				"scripts/_run/dev.mjs",
+				"scripts/_secret/rotation-status.mjs",
+				"scripts/capture/a11y/screenreader-steps.mjs",
+				"scripts/cf/build-status.mjs",
+				"scripts/check-a11y/axe/run.mjs",
+				"scripts/check-issue/closure-remote.mjs",
+				"scripts/check-secret/rotation-status.test.mjs",
+				"scripts/check-ui/contract.mjs",
+				"scripts/check-workflow/pinning.mjs",
+				"scripts/generate/dev-vars.mjs",
+				"scripts/infisical/bootstrap-api.mjs",
+				"scripts/infisical/bootstrap.mjs",
+				"scripts/infisical/bootstrap.test.mjs",
+				"scripts/render-lazy/media-report.mjs",
+				"scripts/sync/github-activity.mjs",
+				"scripts/sync/github-stats.mjs",
+				"scripts/sync/keyboard-layout.mjs",
+				"src/keyboard/load.ts",
+				"src/keyboard/components/KeyboardPage.tsx",
+				"src/projects/snapshot.ts",
+				"src/projects/DotfilesIntroductionPage.tsx"
+			],
+			"linter": {
+				"rules": {
+					"complexity": {
+						"useLiteralKeys": "off"
+					}
+				}
+			}
+		}
+	]
 }

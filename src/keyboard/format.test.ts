@@ -7,10 +7,10 @@ import {
 	keyLabel,
 	layerLabel,
 	shortRef,
-} from './format';
-import { parseKanata } from './parse-kanata';
+} from './format.ts';
+import { parseKanata } from './parse/kanata.ts';
 import macSource from './sources/key-map-kanata/mac/kanata-us.kbd?raw';
-import type { KeyboardAction } from './types';
+import type { KeyboardAction } from './types.ts';
 
 const parsed = parseKanata(macSource);
 const space = parsed.layers.find((layer) => layer.id === 'onishi')?.keys[69] as KeyboardAction;

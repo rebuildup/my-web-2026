@@ -4,7 +4,7 @@ Repo-controlled immutable release assets for the **0.21.2 portfolio publication*
 
 ## Why this directory exists
 
-The production publication driver (`scripts/publish-portfolio-production.mjs`)
+The production publication driver (`scripts/publish/portfolio-production.mjs`)
 needs durable, content-addressable media to upload to R2. Two requirements
 make live fetching unacceptable:
 
@@ -49,16 +49,16 @@ release-assets/portfolio/0.21.2/
 Adding a new candidate requires:
 
 1. **Add the candidate ID to the code allowlist first**: append it to
-   `ALLOWED_CANDIDATE_IDS` in `scripts/publish-portfolio-production.mjs`
+   `ALLOWED_CANDIDATE_IDS` in `scripts/publish/portfolio-production.mjs`
    (module-level `Set`, near the top of the file) **and update the
-   pinned size in `scripts/publish-portfolio-production.test.mjs`**
+   pinned size in `scripts/publish/portfolio-production.test.mjs`**
    (it asserts `ALLOWED_CANDIDATE_IDS.size`). `validateManifest`
    rejects any `manifest.assets[i].candidate_id` outside this set, so
    **no validation step below can pass until the ID is in
    `ALLOWED_CANDIDATE_IDS`**.
 2. Drop the asset file under `<candidate>/<​filename>`.
 3. Append an entry to `manifest.json#assets` **and add the matching
-   `ENTRIES` record in `scripts/publish-portfolio-production.mjs`** —
+   `ENTRIES` record in `scripts/publish/portfolio-production.mjs`** —
    `prepare` builds project/link/media rows and R2 puts from `ENTRIES`,
    so a manifest-only candidate is never written.
 4. Re-run `--operation=prepare --execute --environment=local` to write
@@ -94,7 +94,7 @@ re-downloads.
 
 ## See also
 
-- `scripts/publish-portfolio-production.mjs` — the driver that consumes
+- `scripts/publish/portfolio-production.mjs` — the driver that consumes
   this directory.
 - `release-assets/portfolio/0.21.2/manifest.json` — the structured
   contract.

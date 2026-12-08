@@ -10,7 +10,7 @@
 | 項目 | 値 |
 | --- | --- |
 | 描画対象 | `src/external-api/ExternalReadCard.stories.tsx` の `ApiTimeoutFallbackGallery`（shipped story module を harness が直接 import して描画） |
-| capture 手段 | `node scripts/capture-api-timeout-fallback.mjs`（`.tmp/` に Vite harness を生成 → loopback 配信 → Playwright Chromium → `sharp` で WebP 化） |
+| capture 手段 | `node scripts/capture-api/timeout-fallback.mjs`（`.tmp/` に Vite harness を生成 → loopback 配信 → Playwright Chromium → `sharp` で WebP 化） |
 | 描画 CSS | リポジトリの Panda 設定（`postcss.config.mjs` → `panda.config.ts`）を harness の Vite build に渡したもの（実際の `src/styles.css`） |
 | viewport / DPR | 1440 x 900 / 1（`fullPage` 撮影） |
 | 生成物サイズ | 1440 x 1395 px、**103 kB** WebP（quality 80、budget 300 kB） |
@@ -20,7 +20,7 @@
 | 成果物の書き込み | **検証通過後にだけ** 確定置き換わる。候補は `.tmp/api-timeout-fallback/staging/` に encode され、budget / card 数 / 外部通信の検証を全部通ってから committed 経路へ move する。失敗した撮影は committed の WebP に触れない |
 | 再現性 | **encode 段は決定的、ブラウザ撮影は byte 再現ではない**（プロセス間でも差が出る）。再生成は視覚的に同一であることを目標とする |
 
-Issue は `.png` 経路を指定しているが、**同名の圧縮 WebP**（幅 1440、quality 80）で commit した。`scripts/capture-api-timeout-fallback.mjs` は `.webp` 以外の出力先を拒否する。PNG はメモリ上の buffer のみで、ファイルは書かない（そのため削除対象になる path も存在しない）。これは本 PR 独自の判断ではなく、`release-0-6-3` の `docs/verification/**` が既に採用している規約に従ったものである: Playwright は WebP を書けないため、撮影 buffer を `sharp` で WebP に再エンコードし、Issue が `.png` を名指ししていても同名の `.webp` を出荷し、中間 PNG はコミットしない（例: `docs/verification/security/README.md` の `error-redaction-page.webp`（Issue #457）と `hsts-response.webp`（Issue #446）。`docs/verification/supply-chain/`・`docs/verification/perf/`・`docs/verification/seo/` もすべて WebP）。したがって `.png` → `.webp` の置き換えは未決の owner 判断ではなく、リポジトリの検証 artefact 規約として確定している。
+Issue は `.png` 経路を指定しているが、**同名の圧縮 WebP**（幅 1440、quality 80）で commit した。`scripts/capture-api/timeout-fallback.mjs` は `.webp` 以外の出力先を拒否する。PNG はメモリ上の buffer のみで、ファイルは書かない（そのため削除対象になる path も存在しない）。これは本 PR 独自の判断ではなく、`release-0-6-3` の `docs/verification/**` が既に採用している規約に従ったものである: Playwright は WebP を書けないため、撮影 buffer を `sharp` で WebP に再エンコードし、Issue が `.png` を名指ししていても同名の `.webp` を出荷し、中間 PNG はコミットしない（例: `docs/verification/security/README.md` の `error-redaction-page.webp`（Issue #457）と `hsts-response.webp`（Issue #446）。`docs/verification/supply-chain/`・`docs/verification/perf/`・`docs/verification/seo/` もすべて WebP）。したがって `.png` → `.webp` の置き換えは未決の owner 判断ではなく、リポジトリの検証 artefact 規約として確定している。
 
 ## 2. 画面が示している条件
 
@@ -80,7 +80,7 @@ GitHub の repository payload には `subscribers_count` / `network_count` / `pe
 
 | 相手 | 通信 | 起動側 | 根拠 |
 | --- | --- | --- | --- |
-| 第三者 API | **無し** | — | adapter はどの route からも参照されていない。`docs/domain/integrations.md`（Current state: promoted なし） |
+| 第三者 API | **無し** | — | adapter はどの route からも参照されていない。`docs/domain/surface/integrations.md`（Current state: promoted なし） |
 
 ### promotion した場合に発生する通信（**未実施・owner 判断**）
 
@@ -88,7 +88,7 @@ GitHub の repository payload には `subscribers_count` / `network_count` / `pe
 | --- | --- | --- | --- | --- |
 | `api.github.com` | `GET /repos/rebuildup/my-web-2026` | **無し**（未認証） | 60 req/hour per source IP | allowlist 5 項目のみ |
 
-- `docs/domain/integrations.md` の「Capability-scoped first」に従い、参照アダプタの存在自体は promotion の根拠にならない。
+- `docs/domain/surface/integrations.md` の「Capability-scoped first」に従い、参照アダプタの存在自体は promotion の根拠にならない。
 - 本 PR で外部通信を発生させないのは、privacy / 外部契約の決定が owner の権限であるための意図的な据置（AGENTS.md §8）。
 
 ### 依存
@@ -105,13 +105,13 @@ GitHub の repository payload には `subscribers_count` / `network_count` / `pe
 | テスト | 固定している性質 |
 | --- | --- |
 | `src/external-api/contract.test.ts` | 遷移が `value` / `degraded` の 2 種しかないこと。`loading` に留まらないこと。失敗が値と観測時刻を壊さないこと。breaker の open/probe/close。**`retryAt` を reader が守る**（cadence 内の試行は refusal になり上流が増えない）。cadence refusal が breaker を `open` と嘘になること（実際の breaker state を報告する）。retry 間隔が有限かつ非負。失敗語彙が label 付きで閉じていること。**retry の可否は `retryAt` から導出する**（snapshot は `retryable` を持たない。deadline の 1 ms 前は拒否・ちょうど deadline で許可、壊れた deadline は「未到来 + 時刻は出す」、`retryWakeupMs` は待つ時間だけを返す） |
-| `src/external-api/reader.test.ts` | deadline（signal を無視する adapter でも `timeout` に収束・signal を abort する・**fake timer で timer 残存 0**）。**同期 throw する adapter でも通常失敗遷移へ収束する**。**負荷**: 同時 50 呼び出し → 上流 1 回。blocked 中は上流 0 回。probe は 1 回だけ。cadence 内 retry は上流 0 回。**refusal した snapshot は自身の `retryAt` 到達で「押せる」になり、その再評価で上流は増えない** |
-| `src/external-api/timeout.test.ts` | status → 公開 reason の写像。応答サイズ上限（body-less 応答でも byte 単位で）。credential header の拒否（送信前に fail）。**transport 自身は source 固有の `accept` を持たない**（adapter が `accept` を持つ）。upstream 詳細が error に残らないこと |
-| `src/external-api/github.test.ts` | allowlist（個人フィールド・private payload の拒否）。header に credential がないこと。**GitHub の `accept` は adapter が送る**。404 / 403 が公開 reason になること。**adapter は policy を持たない**: reader が解決した `maxResponseBytes` がそのまま transport の上限になる（1 KiB 指定なら oversized body は `malformed-response`、既定 64 KiB なら同じ body を読む）。**件数は `openIssuesAndPullRequests` という名前で公開する**（GitHub は PR も issue として数える。issue だけの名前 `openIssues` は allowlist に入っていない） |
+| `src/external-api/sources/reader.test.ts` | deadline（signal を無視する adapter でも `timeout` に収束・signal を abort する・**fake timer で timer 残存 0**）。**同期 throw する adapter でも通常失敗遷移へ収束する**。**負荷**: 同時 50 呼び出し → 上流 1 回。blocked 中は上流 0 回。probe は 1 回だけ。cadence 内 retry は上流 0 回。**refusal した snapshot は自身の `retryAt` 到達で「押せる」になり、その再評価で上流は増えない** |
+| `src/external-api/sources/timeout.test.ts` | status → 公開 reason の写像。応答サイズ上限（body-less 応答でも byte 単位で）。credential header の拒否（送信前に fail）。**transport 自身は source 固有の `accept` を持たない**（adapter が `accept` を持つ）。upstream 詳細が error に残らないこと |
+| `src/external-api/sources/github.test.ts` | allowlist（個人フィールド・private payload の拒否）。header に credential がないこと。**GitHub の `accept` は adapter が送る**。404 / 403 が公開 reason になること。**adapter は policy を持たない**: reader が解決した `maxResponseBytes` がそのまま transport の上限になる（1 KiB 指定なら oversized body は `malformed-response`、既定 64 KiB なら同じ body を読む）。**件数は `openIssuesAndPullRequests` という名前で公開する**（GitHub は PR も issue として数える。issue だけの名前 `openIssues` は allowlist に入っていない） |
 | `src/external-api/ExternalReadCard.test.tsx` | spinner は `loading` のみ。失敗時も値が残る。**cadence 未到来なら retry は無効 + `次の試行` を表示、到着後は有効**（`now` prop で評価時計を固定して検証）。**badge は画面上の状態を名指しする**（loading / 値なし失敗が `古い値を表示中` を出さない）。upstream 詳細が markup に出ない |
-| `scripts/capture-api-timeout-fallback.test.mjs` | `.webp` 以外の出力拒否。リポジトリ外への書き出し拒否。harness が shipped story を import すること。静的配信の traversal 防御と不正 percent-encoding の 400。loopback 判定（外部通信の実測に使う純関数）。**候補は `.tmp/` に staging され、通過後のみ promotion される**。`--png` のような「書いたことのないファイルを消す」option は存在しない |
+| `scripts/capture-api/timeout-fallback.test.mjs` | `.webp` 以外の出力拒否。リポジトリ外への書き出し拒否。harness が shipped story を import すること。静的配信の traversal 防御と不正 percent-encoding の 400。loopback 判定（外部通信の実測に使う純関数）。**候補は `.tmp/` に staging され、通過後のみ promotion される**。`--png` のような「書いたことのないファイルを消す」option は存在しない |
 
-ローカル実測: `pnpm exec vitest run src/external-api/` = **118 passed**、`node --test scripts/capture-api-timeout-fallback.test.mjs` = **12 passed**。
+ローカル実測: `pnpm exec vitest run src/external-api/` = **118 passed**、`node --test scripts/capture-api/timeout-fallback.test.mjs` = **12 passed**。
 
 ## 6. 残るリスク（測定済み・隠していない）
 
@@ -127,17 +127,17 @@ GitHub の repository payload には `subscribers_count` / `network_count` / `pe
 ## 7. 未決事項（owner 判断）
 
 1. **promotion するかどうか**。外部通信を**実際に**発生させる decision は privacy / 外部契約に及ぶため、agent は決めない。判断するときの入力は本レポート §3 / §4。
-2. **どの capability が adapter を消費するか**。`docs/domain/integrations.md` の観測条件（2 以上の consumer / 独立した auth・rate limit lifecycle）が揃うまで `not integrated` のまま。
+2. **どの capability が adapter を消費するか**。`docs/domain/surface/integrations.md` の観測条件（2 以上の consumer / 独立した auth・rate limit lifecycle）が揃うまで `not integrated` のまま。
 3. **Storybook build の修正**は別 ticket。capture harness はその修正に依存しない。
-4. **`external-api` の reverse import guard を `check-architecture.mjs` に登録するか**。現状登録されているのは `external-api -> {home, routes, portfolio, about, cloudflare, http}` の一方向だけで、`home` / `portfolio` / `about` / `routes` からの reverse edge は機械的に守られていない（現在はどの file も import していない）。promotion 時に「capability が採用した」ことを明示する mechanism にするかは owner 判断。
-5. **capture harness の重複**。`scripts/capture-api-timeout-fallback.mjs`（本 PR）と `scripts/capture-error-state-gallery.mjs`（branch `501`）は同形の約 420 行。共通 `scripts/_capture-harness.mjs` へ昇格させるかは AGENTS.md §3 の promotion 規則による owner 調整事項。
+4. **`external-api` の reverse import guard を `scripts/check/repo/architecture.mjs` に登録するか**。現状登録されているのは `external-api -> {home, routes, portfolio, about, cloudflare, http}` の一方向だけで、`home` / `portfolio` / `about` / `routes` からの reverse edge は機械的に守られていない（現在はどの file も import していない）。promotion 時に「capability が採用した」ことを明示する mechanism にするかは owner 判断。
+5. **capture harness の重複**。`scripts/capture-api/timeout-fallback.mjs`（本 PR）と `scripts/capture-error/state-gallery.mjs`（branch `501`）は同形の約 420 行。共通 `scripts/_capture-harness.mjs` へ昇格させるかは AGENTS.md §3 の promotion 規則による owner 調整事項。
 6. **失敗語彙の visitor 向け文言**。閉じた語彙としての一貫性は固定済みだが、日本語の文言（特に `応答时间内.timeout`）は出荷前に owner がレビューすること。
 
 ## 8. 再生成方法
 
 ```bash
-node scripts/capture-api-timeout-fallback.mjs          # build → capture → WebP → report
-node scripts/capture-api-timeout-fallback.mjs --no-capture  # harness build のみ（ブラウザ不要）
+node scripts/capture-api/timeout-fallback.mjs          # build → capture → WebP → report
+node scripts/capture-api/timeout-fallback.mjs --no-capture  # harness build のみ（ブラウザ不要）
 ```
 
 生成物 `.tmp/api-timeout-fallback/report.json` には source SHA・viewport・実測サイズ・6 state 数・**loopback 以外の request URL 数（実測値）** が記録される。gallery が fixture 以外を要求した場合（実測値 > 0）は script が失敗し、artefact は書き出されない。

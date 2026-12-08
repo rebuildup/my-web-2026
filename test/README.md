@@ -6,7 +6,7 @@ Two Vitest projects (see `vitest.config.ts`):
   it covers (`src/**\/*.{test,spec}.{ts,tsx}`).
 - `integration` — workerd environment via
   `@cloudflare/vitest-plugin`, exercised through the `SELF` helper.
-  Lives in `test/integration/**`.
+  Lives in `test/contract/**`.
 
 Run them:
 

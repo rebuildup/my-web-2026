@@ -16,7 +16,7 @@ binding」という**方針**は変わらない。Issue #456 が追加するの�
 | `GET` | `/api/v1/access/count/:key` | `RATE_LIMIT_READ` | 600 | 60 s |
 | `GET` | `/api/v1/reaction-images/:id` | `RATE_LIMIT_READ` | 600 | 60 s |
 
-定義の実体は `scripts/_cloudflare-contract.mjs` の `RATE_LIMITS` /
+定義の実体は `scripts/_cloudflare/contract.mjs` の `RATE_LIMITS` /
 `RATE_LIMIT_BINDING` / `RATE_LIMIT_NAMESPACES`、
 binding の宣言は `cloudflare.config.ts` の `bindings.rateLimit()`
 （同ファイルは `RATE_LIMITS` をそのまま渡すだけで、値を別途宣言するのは
@@ -53,7 +53,7 @@ script から API を叩く運用者も same-origin の証拠を 1 つ送る必�
 
 body validation は `jsonBody(parseReactionInput)` / `jsonBody(parseHitBody)` として
 handler の**前**に mount され、`requireResourceAction` は handler の**最初の文**
-（`src/http/reactions/router.ts` と `src/http/access-counter/router.ts`）なので、
+（`src/http/reactions/router.ts` と `src/http/access/router.ts`）なので、
 どちらも throttle の**後ろ**で走る（両方が不正な要求では 400 が 403 より先に返る）。
 「認証は予算を消費しない」という取り違えを避けるため、**どの層が答えるか**で
 4 ケースに分けて契約にする（いずれも自動試験で固定している）。
@@ -95,7 +95,7 @@ handler の**前**に mount され、`requireResourceAction` は handler の**�
   production の `jsonBody` も `rateLimit` の後ろなので結論は同じ。
   予算の総量ではなく「誰が `limit()` を呼ぶか」を直接見るため、順序が
   入れ替われば落ちる。
-- `test/integration/write-rate-limit.test.ts` — 実 binding 上で
+- `test/contract/abuse/rate-limit.test.ts` — 実 binding 上で
   `reactions:read` だけの key を 60 回叩くと 60 回とも 403、61 回目が 429。
   順序（throttle 済み principal でも 429 ではなく 401 が先に返る）も
   同じファイルで固定する。さらに `Sec-Fetch-Site: cross-site` の write を
@@ -157,7 +157,7 @@ optimistic な chip state はロールバックしない（既存の UI 方針�
 
 ```bash
 # 実 HTTP リクエストを本地 worker（Miniflare の実 rate-limit binding）へ流す
-pnpm exec vitest run test/integration/write-rate-limit.test.ts
+pnpm exec vitest run test/contract/abuse/rate-limit.test.ts
 
 # middleware 単体 + Retry 契約のドリフト防止
 pnpm exec vitest run src/http/middleware/rate-limit.test.ts
@@ -184,16 +184,16 @@ pnpm run verification:write-rate-limit
 
 - 本番 edge に実在する Cloudflare Rate Limiting binding の挙動。
 - edge 間一貫性（ Workers Rate Limiting は location-local）。
-- namespace_id（`scripts/_cloudflare-contract.mjs` の placeholder）が
+- namespace_id（`scripts/_cloudflare/contract.mjs` の placeholder）が
   本番 Worker の実値であること。
 
 ## スクリーンショット
 
 `docs/verification/security/reactions-rate-limit.webp` は
-`test/integration/write-rate-limit.test.ts` が**実測して印字した**
+`test/contract/abuse/rate-limit.test.ts` が**実測して印字した**
 matrix（成功 200 / 拒否 400・401・403 / 抑制 429 と `Retry-After` /
 read budget の生存）を HTML 化して Playwright で撮影したものである。
-生成スクリプトは `scripts/capture-write-rate-limit-report.mjs`。
+生成スクリプトは `scripts/capture-write-rate/limit-report.mjs`。
 credential らしき文字列を含む行は描画前に拒否する（描画しないまま
 異常終了する）。API key は DI seam のスタブであり、実値は読まない。
 
@@ -209,7 +209,7 @@ ticket で差分をレビューすること。画像内の凡例にある「ど�
 の記述は、本文の 4 ケース表（CSRF 403 = 消費しない / 401 = 消費しない /
 400・403 `missing_scope` = 消費する）と一致させること。ただし matrix 自体は
 rate limit 層の測定であり CSRF 行を含まない（`csrf_rejected` は throttle に
-到達しないため、その意味論は `test/integration/write-rate-limit.test.ts` の
+到達しないため、その意味論は `test/contract/abuse/rate-limit.test.ts` の
 専用ケースで固定している）。
 
 ## 変更時の運用影響
@@ -219,7 +219,7 @@ rate limit 層の測定であり CSRF 行を含まない（`csrf_rejected` は t
   `MY_WEB_2026_CONSUMER_API_KEY`、Infisical の棚卸し・rotation
   runbook は変更しない。
 - **binding の予算を変更する場合**は 2 箇所を同時に直す:
-  `scripts/_cloudflare-contract.mjs` の `RATE_LIMITS`（唯一の宣言）、
+  `scripts/_cloudflare/contract.mjs` の `RATE_LIMITS`（唯一の宣言）、
   `src/http/middleware/rate-limit.ts` の
   `RATE_LIMIT_RETRY_AFTER_SECONDS`（テストがこの 1 箇所目のドリフトを
   検出する）。`cloudflare.config.ts` と `vitest.config.ts` は `RATE_LIMITS` を

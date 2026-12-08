@@ -57,13 +57,13 @@
   - Mobile: `identity 168` + `vitals 328` + `top-langs 232` + `activity-map 440`（合計 **1,168px ≤ 1,172px**）
 - **幾何・XML・クリップ厳密性**:
   - 全 16 実データ SVG の静的 `getBBox` 衝突 **`0`**（`proof-summary.json#bboxIssues: []`）。
-  - `node scripts/audit-github-profile-motion-frames.mjs` 16 バリアント × 7 時点 途中フレーム幾何衝突 **`TOTAL issues=0`**。
+  - `node scripts/audit/profile-frames.mjs` 16 バリアント × 7 時点 途中フレーム幾何衝突 **`TOTAL issues=0`**。
   - 全 `gp-sheen` を未変換の外側 `<g clip-path="url(#...)">` で包む構造と `0%{opacity:0}` 待機契約、および XML 属性非重複を `bands.test.ts` の回帰テストで固定。
 - **Reduced Motion & テストゲート**:
-  - `node scripts/capture-github-profile-motion.mjs --check`: **16/16 PASS**（全 16 バリアントで `docReduce = 0` — `prefers-reduced-motion: reduce` で全出現・全アンビエント class が完全停止、`docNormal = 22..49`）。
-  - `node scripts/check-reduced-motion.mjs`: **OK**。
+  - `node scripts/capture-github/profile-motion.mjs --check`: **16/16 PASS**（全 16 バリアントで `docReduce = 0` — `prefers-reduced-motion: reduce` で全出現・全アンビエント class が完全停止、`docNormal = 22..49`）。
+  - `node scripts/check-reduced/motion.mjs`: **OK**。
   - `pnpm vitest run src/vendor/github-readme-stats-fast/ src/http/github-profile/ src/http/github-readme-stats/`: **14 files / 180 tests PASS**。
-  - `node --test scripts/sync-github-stats.test.mjs`: **11/11 PASS**。
+  - `node --test scripts/sync-github/stats.test.mjs`: **11/11 PASS**。
   - `typecheck` / `architecture:check` / `version:check` / `docs:contamination:check` / `format:check` / `lint:check`: **全 PASS**。
 
 ---
@@ -94,8 +94,8 @@
 | 検証 | 実行結果 |
 |---|---|
 | `pnpm vitest run src/vendor/github-readme-stats-fast/ src/http/github-profile/ src/http/github-readme-stats/` | **14 files / 180 tests PASS** |
-| `node scripts/capture-github-profile-motion.mjs --check` | **16 variants, 0 failures**（全バリアント `docReduce=0`） |
-| `node scripts/check-reduced-motion.mjs` | **OK**（`ENTRANCE_STYLE` の render-time / self-contained opt-out 両方を確認） |
+| `node scripts/capture-github/profile-motion.mjs --check` | **16 variants, 0 failures**（全バリアント `docReduce=0`） |
+| `node scripts/check-reduced/motion.mjs` | **OK**（`ENTRANCE_STYLE` の render-time / self-contained opt-out 両方を確認） |
 | `ffprobe`（比較 3 本＋実 README スクロール 5 本） | 全て H.264 / `r_frame_rate = avg_frame_rate = 30/1`、1280×900（mobile 390×844）の CFR を確認 |
 
 ### 6.3 動画フレームの直接目視確認

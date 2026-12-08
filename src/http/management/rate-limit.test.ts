@@ -1,6 +1,10 @@
 import { Hono } from 'hono';
 import { describe, expect, it } from 'vitest';
-import { mgmtRateLimitRead, mgmtRateLimitSnapshotAndRead, mgmtRateLimitWrite } from './rate-limit';
+import {
+	mgmtRateLimitRead,
+	mgmtRateLimitSnapshotAndRead,
+	mgmtRateLimitWrite,
+} from './rate-limit.ts';
 
 /**
  * Management rate-limit trust boundary (Issue #1462 AC4, spec §6).

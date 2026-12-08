@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ANOMALY_EVENT_FIELDS, ANOMALY_EVENT_NAME } from './http/middleware/anomaly-monitor';
-import { serveWorkerRequest } from './server';
+import { ANOMALY_EVENT_FIELDS, ANOMALY_EVENT_NAME } from './http/middleware/anomaly-monitor.ts';
+import { serveWorkerRequest } from './server.ts';
 
 /**
  * Worker-entry failure boundary — behavioural proof (Issue #995).
  *
- * `scripts/check-dispatch-failure-boundary.mjs` pins the SHAPE of the
+ * `scripts/check-dispatch/failure-boundary.mjs` pins the SHAPE of the
  * catch textually, because the workerd pool cannot `vi.mock` the
  * framework imports a real downstream throw would need. This file
  * proves the BEHAVIOUR instead: `serveWorkerRequest` takes the

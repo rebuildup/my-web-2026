@@ -11,9 +11,9 @@ Issue: [#930](https://github.com/rebuildup/my-web-2026/issues/930)
 | --- | --- | --- |
 | 主要ページが同列で見つかる | ✅ | `src/home/guide/ledger.ts` — サイト内駅 6 + 外部スポットを兄弟要素として定義。`GuideSection.test.tsx` が全 href の描画を assert |
 | 展開して下位の行き先へ移れる | ⚠️ 部分 | ネイティブ `<details>/<summary>`（`GuideSection.tsx:830`）で展開機構は実装・テスト済み。ただし出荷 ledger で `children` を持つのは `portfolio` のみで、その子は `/portfolio` 自身 — 「下位ページへの展開」の実例は薄い。`/tools`（15 tool）や `/portfolio`（66 作品）の子一覧を ledger に持つかは owner の AC 解釈次第 |
-| 案内→プロジェクト→補助情報の順序 | ✅ | `src/home/composer.tsx` — guide が本文先頭セクション、`e2e/smoke.spec.ts` が section nth(1) を assert |
+| 案内→プロジェクト→補助情報の順序 | ✅ | `src/home/chrome/composer.tsx` — guide が本文先頭セクション、`browser/smoke.spec.ts` が section nth(1) を assert |
 | 視覚案内が使えなくても情報構造は読める | ✅ | `<details>` は JS 不要。`aria-hidden` rail + `aria-label`/`aria-labelledby` で構造化 |
-| インタラクションとリンク到達・展開/折畳・キーボード操作をコンポーネント/契約テストで実証 | ✅ | `GuideSection.test.tsx`（href・details・外部リンク）、`ledger.test.ts`（route-tree truth test — ルート rename で fail）、`trail.test.ts`。`e2e/a11y/keyboard-navigation.spec.ts` が Home の tab walk を実施 |
+| インタラクションとリンク到達・展開/折畳・キーボード操作をコンポーネント/契約テストで実証 | ✅ | `GuideSection.test.tsx`（href・details・外部リンク）、`ledger.test.ts`（route-tree truth test — ルート rename で fail）、`trail.test.ts`。`browser/a11y/keyboard-navigation.spec.ts` が Home の tab walk を実施 |
 | 意味ある要素にのみ現在地モチーフ | ✅ | 駅ノード = `StateMark` シルエット + `accent.field.*` パネル（#968）、外部は破線 spur + ↗。装飾的な接続線/路線図モチーフなし |
 | スマホ/タッチ/キーボード/スクリーンリーダー/reduced-motion | ✅（構造） | ネイティブ要素のみで独自アニメーションなし。`968-field-panels.md` が reduced-motion/no-JS/focus を実測。スクリーンリーダー固有の検証記録はない（構造的 aria のみ） |
 | 独自表現はトップのみ | ✅ | guide ledger/section は `src/home/` に閉じ、他ページに伝播しない |

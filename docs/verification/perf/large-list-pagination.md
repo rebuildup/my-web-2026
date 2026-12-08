@@ -1,6 +1,6 @@
 # 大量リストのページング境界 — `/portfolio` 120行 fixture 実測 (#490)
 
-- 対象: `/portfolio` 一覧（`src/portfolio/components/PortfolioList.tsx` + `ProjectCard.tsx`）
+- 対象: `/portfolio` 一覧（`src/portfolio/components/lists/Index.tsx` + `ProjectCard.tsx`）
 - Issue: #490（`test(perf): 多量記事/作品リストのページング境界を検査`）
 - 測るもの: **DOM node 数 / JS heap / 操作（Load more 追加）の成立 / アクセシビリティ不変条件**
 - 測らないもの: Lighthouse スコア、Core Web Vitals budget、release gate
@@ -26,14 +26,14 @@
 
 ```bash
 pnpm run build                                   # 実 Worker ビルド（preview の前提）
-node scripts/perf-large-list.mjs                 # seed → measure → click Load more → cleanup
+node scripts/perf/large-list.mjs                 # seed → measure → click Load more → cleanup
 ```
 
 ## 2. 実測結果（120行 fixture）
 
 `Load more` は**実際にクリック**し、2ページ目が DOM に入ったところで計測した。
 
-- `before` = `2395ef8` に「今回の1要素修正」だけ戻した状態（`src/portfolio/components/ProjectCard.tsx` を 7b95c4b 版へ差し替え、ほかは同一）
+- `before` = `2395ef8` に「今回の1要素修正」だけ戻した状態（`src/portfolio/components/cards/Tile.tsx` を 7b95c4b 版へ差し替え、ほかは同一）
 - `after` = `3dbc481`（clean）。`2395ef8 → 3dbc481` の差分は `docs/verification/perf/**` のみで、
   `src/` と `scripts/`（ハーネス本体）は同一。したがって **DOM node 数・AX node 数・件数**は
   同じコードの 1 対 1 比較であり、ヒープとレイテンシだけが 1 回の走査ノイズを含む。
@@ -60,8 +60,8 @@ node scripts/perf-large-list.mjs                 # seed → measure → click Lo
 >
 > 上表は #490 計測時点の記録のままで、**数値は 1 つも改変していない**。#411 が
 > 各 card に `StateMark`（子要素 0 の `<span>` 1 要素 = **card あたり +1 node**）を
-> 追加したため、per-card 上限だけを 20 → 22 に上げた（`scripts/perf-large-list.mjs`
-> と `src/portfolio/components/list-scale.test.tsx` の `PER_CARD_NODE_CEILING`）。
+> 追加したため、per-card 上限だけを 20 → 22 に上げた（`scripts/perf/large-list.mjs`
+> と `src/portfolio/components/views/list-scale.test.tsx` の `PER_CARD_NODE_CEILING`）。
 >
 > - **per-card node 数の確定値は未計測**。記録済みの 18.26 に対する算術上の外挿は
 >   `18.26 → 19.26` であり、これは**外挿値であって実測値ではない**（表の値として扱わない）。
@@ -73,7 +73,7 @@ node scripts/perf-large-list.mjs                 # seed → measure → click Lo
 
 ### before / after の差は 1 要素だけ
 
-- **修正要素**: `ProjectCard` の facet group（`src/portfolio/components/ProjectCard.tsx`）。
+- **修正要素**: `ProjectCard` の facet group（`src/portfolio/components/cards/Tile.tsx`）。
   `aria-label="facets"` を置いた **role 無しの `<div>`** に `role="group"` を足した 1 属性のみ。
 - **なぜこれが 1 card あたりの欠陥なのか**: role `generic` の要素の `aria-label` は prohibited attribute で、
   どのアクセシビリティ API も名前を読み上げない。1 枚当たり card なので、page 1（100 行）では 100 件、
@@ -90,12 +90,12 @@ node scripts/perf-large-list.mjs                 # seed → measure → click Lo
 
 | ファイル | 何を守るか |
 | --- | --- |
-| `src/portfolio/components/list-scale.test.tsx` | 100 行 page の per-card DOM node 上限、追記 page の node が線形に増えること、role generic 要素に `aria-label` が無いこと、facet group が名前付きで公開されること |
-| `src/portfolio/components/PortfolioList.pagination.client.test.tsx` | 100+ 行での Load more 操作（1 クリック = 1 ページ要求、busy / disabled、追加後の順序と重複なし、終端で control が消える、エラーが alert で出る） |
-| `scripts/perf-large-list.test.mjs` | fixture の決定性・列挙値の閉じた範囲・cleanup のスコープ、a11y 不変条件の純関数（暗黙ロール解決込み）、上限判定が実際に fail すること、CLI が 100+ を拒否すること |
+| `src/portfolio/components/views/list-scale.test.tsx` | 100 行 page の per-card DOM node 上限、追記 page の node が線形に増えること、role generic 要素に `aria-label` が無いこと、facet group が名前付きで公開されること |
+| `src/portfolio/components/lists/Index.pagination.client.test.tsx` | 100+ 行での Load more 操作（1 クリック = 1 ページ要求、busy / disabled、追加後の順序と重複なし、終端で control が消える、エラーが alert で出る） |
+| `scripts/perf/large-list.test.mjs` | fixture の決定性・列挙値の閉じた範囲・cleanup のスコープ、a11y 不変条件の純関数（暗黙ロール解決込み）、上限判定が実際に fail すること、CLI が 100+ を拒否すること |
 
-`pnpm run test` は上記のうち `list-scale.test.tsx` と `scripts/perf-large-list.test.mjs` を含む
-（`scripts/check-test-wiring.mjs` の契約に従い、`pnpm run test` の test entry point から到達可能）。
+`pnpm run test` は上記のうち `list-scale.test.tsx` と `scripts/perf/large-list.test.mjs` を含む
+（`scripts/check-suite/wiring.mjs` の契約に従い、`pnpm run test` の test entry point から到達可能）。
 `PortfolioList.pagination.client.test.tsx` は happy-dom 用の `pnpm run test:client` 専用（既存方針、§5）。
 
 ## 4. follow-up 候補（今回の scope 外）
@@ -118,8 +118,8 @@ Issue #490 の必須スクリーンショットは `docs/verification/perf/large
 **提出物は同ディレクトリの `.webp`**。理由は 2 つ:
 
 1. Chromium は PNG しか書けないため、`sharp` で **WebP（幅 <= 1600、quality 80）** に変換してから commit する。
-   一時 PNG は `.tmp/` に書いてその場で削除する（`scripts/perf-large-list.mjs` の `--screenshot` が既定）。
-2. 検証用のバイナリを tree に大きく保持しないためのリポジトリ方針（`scripts/layout-audit-shoot.mjs` の
+   一時 PNG は `.tmp/` に書いてその場で削除する（`scripts/perf/large-list.mjs` の `--screenshot` が既定）。
+2. 検証用のバイナリを tree に大きく保持しないためのリポジトリ方針（`scripts/layout/audit-shoot.mjs` の
    「screenshot は repository 外へ」という記述と同じ考え方）。
 
 変換後のサイズと budget 判定は JSON レポートの `screenshot.bytes` / `screenshot.withinBudget` に記録され、

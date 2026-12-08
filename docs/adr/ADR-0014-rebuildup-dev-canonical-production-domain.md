@@ -61,7 +61,7 @@ separate ticket and an explicit decision.
 
 `Better Auth` reads `BETTER_AUTH_URL` once and uses it for both
 `baseURL` and `trustedOrigins`
-(`src/cloudflare/auth/better-auth.ts:65,111`). With one canonical
+(`src/cloudflare/identity/better-auth.ts:65,111`). With one canonical
 origin we get cookies, CSRF, and trusted-origin handling correct
 by default. The alternative (multiple origins, e.g. `home.rebuildup.dev`
 vs `admin.rebuildup.dev`) would force cookie scoping, CORS, and
@@ -172,7 +172,7 @@ in `wrangler.jsonc` calls this out.
 
 ### 4.3 Better Auth config
 
-`src/cloudflare/auth/better-auth.ts` reads `env.BETTER_AUTH_URL`
+`src/cloudflare/identity/better-auth.ts` reads `env.BETTER_AUTH_URL`
 and passes it to both `baseURL` and `trustedOrigins`. No code
 change is needed; only the env contract is enforced by this ADR.
 
@@ -320,11 +320,11 @@ Actions `workflow_dispatch`). It is NOT a CI gate.
   Operator replaces the placeholder `zone_id` before deploying.
 - `.dev.vars.example` — `BETTER_AUTH_URL` comment block now points
   at `wrangler.production.jsonc` instead of `*.workers.dev`.
-- `src/cloudflare/auth/better-auth.ts` — header comment updated to
+- `src/cloudflare/identity/better-auth.ts` — header comment updated to
   cross-link this ADR. No code change.
 - `playwright.config.ts` — header comment updated to mention
   `https://rebuildup.dev` as the canonical production URL.
-- `e2e/prod-smoke.spec.ts` (NEW) — production-only smoke against
+- `browser/prod/smoke.spec.ts` (NEW) — production-only smoke against
   the canonical origin.
 - `package.json` — `e2e:prod` and `deploy:production` scripts added.
 - `.github/workflows/prod-smoke.yml` (NEW) — `workflow_dispatch`
@@ -392,5 +392,5 @@ Actions `workflow_dispatch`). It is NOT a CI gate.
 - ADR-0010 — Abuse protection (rate limit).
 - `wrangler.jsonc` — default / local-dev config.
 - `wrangler.production.jsonc` — production-only overrides.
-- `src/cloudflare/auth/better-auth.ts` — `baseURL` + `trustedOrigins`.
-- `e2e/prod-smoke.spec.ts` — production smoke.
+- `src/cloudflare/identity/better-auth.ts` — `baseURL` + `trustedOrigins`.
+- `browser/prod/smoke.spec.ts` — production smoke.

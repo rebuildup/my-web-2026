@@ -12,8 +12,8 @@ import {
  * The contract of the least-privilege grant review (Issue #464).
  *
  * These assertions are about the *mechanism*; the reviewed requirements
- * of the three real candidates live in `quality/integration-scope.json`
- * and are executed by `scripts/check-integration-scope.mjs`. Keeping the
+ * of the three real candidates live in `quality/integrations-scope.json`
+ * and are executed by `scripts/check-integrations/scope.mjs`. Keeping the
  * two apart is what stops a unit test from becoming the statement of what
  * GitHub / Notion / Discord are allowed to hold.
  *

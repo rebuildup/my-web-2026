@@ -43,7 +43,7 @@ renders**: the data, and the component that renders it.
    other owner — not `home`, not `portfolio`, not `about`, not `http`,
    not `cloudflare`, and not any owner added later.
 
-   `scripts/check-architecture.mjs` enforces that direction as an
+   `scripts/check/repo/architecture.mjs` enforces that direction as an
    **allowlist** (`allowedOwnerDependencies`), not as a denylist: every
    owner directory under `src/` other than `editorial` is forbidden.
    A denylist would have to name every owner, so an owner added to the

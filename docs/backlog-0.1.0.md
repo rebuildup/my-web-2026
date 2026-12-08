@@ -125,7 +125,7 @@ the acceptance signal.
   1. `wrangler.jsonc` declares a `d1_databases` binding named `DB`.
   2. `src/http/hono.ts` exposes `GET /api/v1/db/ping` that runs
      `SELECT 1 AS one` via `c.env.DB`.
-  3. `test/integration/d1.test.ts` calls `SELF.fetch('/api/v1/db/ping')`
+  3. `test/contract/d1/database.test.ts` calls `SELF.fetch('/api/v1/db/ping')`
      and asserts 200 with `body.one === 1`.
   4. `pnpm run cf-typegen` regenerates `worker-configuration.d.ts` so
      `Env.DB: D1Database` is visible to TypeScript.
@@ -143,7 +143,7 @@ the acceptance signal.
   2. `src/http/hono.ts` exposes `GET /api/v1/media/ping` that calls
      `c.env.MEDIA.head('probe')` and surfaces the canonical
      "key_not_found" 404 response.
-  3. `test/integration/r2.test.ts` calls `SELF.fetch('/api/v1/media/ping')`
+  3. `test/contract/r2/bucket.test.ts` calls `SELF.fetch('/api/v1/media/ping')`
      and asserts 404 with `body.status === 'key_not_found'`.
 - **Validation**: same as #006.
 

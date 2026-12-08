@@ -4,12 +4,12 @@ import {
 	eyebrowMonoXsLoose,
 	noteMonoSm,
 	noteMonoXs,
-} from '../../editorial/primitives/shared-styles';
-import { COUNTER_ROLL_MOTION, usePrefersReducedMotion } from '../../editorial/reduced-motion';
+} from '../../editorial/primitives/type/shared-styles.ts';
+import { COUNTER_ROLL_MOTION, usePrefersReducedMotion } from '../../editorial/reduced-motion.ts';
 // Digit WebPs are pre-rasterised mono glyphs (see
-// `scripts/generate-counter-digits.mjs` and `src/home/digits/`).
+// `scripts/generate/counter-digits.mjs` and `src/home/digits/`).
 // The bake colour is `#0b1020` so the rasterised glyph matches
-// `text.default` in `src/editorial/tokens.ts` exactly. The
+// `text.default` in `src/editorial/type/tokens.ts` exactly. The
 // disabled path renders `—` as text instead of digits, so colour
 // consistency between the two paths is not relied on.
 import digit0Url from '../digits/0.webp?url';
@@ -22,9 +22,9 @@ import digit6Url from '../digits/6.webp?url';
 import digit7Url from '../digits/7.webp?url';
 import digit8Url from '../digits/8.webp?url';
 import digit9Url from '../digits/9.webp?url';
-import type { HomeFormat, HomeLocale } from '../format';
-import { createHomeFormat } from '../format';
-import type { HomeCounterData } from './load';
+import type { HomeFormat, HomeLocale } from '../text/format.ts';
+import { createHomeFormat } from '../text/format.ts';
+import type { HomeCounterData } from './load.ts';
 
 export interface CounterTileProps {
 	data: HomeCounterData;
@@ -106,7 +106,7 @@ const DIGIT_SLOTS = 7;
  * zeros. The "image swap" mechanic is what gives the section its
  * mechanical-counter feel: every digit is a frozen bitmap, so each
  * slot looks identical when stable and updates by image replacement
- * when the count changes. See `scripts/generate-counter-digits.mjs`
+ * when the count changes. See `scripts/generate/counter-digits.mjs`
  * for the rasteriser and `src/home/digits/` for the committed
  * output. Each digit slides up into place on mount with a per-digit
  * stagger, so the count "rolls up" to its value when the section
@@ -123,10 +123,10 @@ const DIGIT_SLOTS = 7;
  * `data:` URIs, so on the shipped document the attribute governs
  * *decode scheduling*, not the wire; on any build that keeps them as
  * real assets — the dev SSR document, which
- * `e2e/lazy-media.spec.ts` also measures — it defers seven requests.
+ * `browser/lazy-media.spec.ts` also measures — it defers seven requests.
  * Seven images is a small number, but the contract it broke is the
  * important one — "an image on this surface is decoded before the
- * visitor can see it" — and `test/integration/lazy-media-contract.test.ts`
+ * visitor can see it" — and `test/contract/media/lazy.test.ts`
  * now fails if any `<img>` on home stops declaring its mode. The
  * `role="img"` parent carries the real number as an accessible label,
  * so nothing assistive-tech depends on the bitmaps arriving early.
@@ -169,7 +169,7 @@ export function CounterTile({ data, locale, now, reducedMotion }: CounterTilePro
 	const enabled = data.enabled;
 	return (
 		<div
-			data-testid="home-access-counter-tile"
+			data-testid="home-access-tile"
 			className={css({
 				display: 'flex',
 				flexDirection: 'column',

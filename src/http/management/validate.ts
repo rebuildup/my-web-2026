@@ -41,7 +41,7 @@ import {
 	SESSION_STATUSES,
 	type SessionKind,
 	type SessionStatus,
-} from './contract';
+} from './contract.ts';
 
 const encoder = new TextEncoder();
 
@@ -63,10 +63,6 @@ function invalidBody(reason: string): never {
 
 function invalidValue(reason: string): never {
 	throw new ManagementError(MGMT_ERROR.invalidValue, reason);
-}
-
-function invalidReference(reason: string): never {
-	throw new ManagementError(MGMT_ERROR.invalidReference, reason);
 }
 
 /** Reject any key outside `allowed`. */
@@ -322,7 +318,7 @@ function blockers(obj: Record<string, unknown>): Blocker[] {
 export interface ProjectFields {
 	name: string;
 	description: string | null;
-	repositories: string[];
+	'repositories': string[];
 	status: ProjectStatus;
 	deadline: string | null;
 	notes: string | null;
@@ -341,7 +337,7 @@ export function projectFields(obj: Record<string, unknown>): ProjectFields {
 	return {
 		name: reqString(obj, 'name', LIMITS.nameBytes),
 		description: nullableString(obj, 'description', LIMITS.textBytes),
-		repositories: urlList(obj, 'repositories'),
+		'repositories': urlList(obj, 'repositories'),
 		status: reqEnum(obj, 'status', PROJECT_STATUSES),
 		deadline: optTimestamp(obj, 'deadline'),
 		notes: nullableString(obj, 'notes', LIMITS.textBytes),

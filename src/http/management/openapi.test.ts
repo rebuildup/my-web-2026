@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { RESOURCE_INPUT_SPEC, RESOURCE_KINDS } from './contract';
-import { OPENAPI_DOC } from './openapi';
-import { managementRouter } from './router';
-import { IMMUTABLE_PATCH_FIELDS, RESOURCE_FIELD_KEYS } from './validate';
+import { RESOURCE_INPUT_SPEC, RESOURCE_KINDS } from './contract.ts';
+import { OPENAPI_DOC } from './openapi.ts';
+import { managementRouter } from './router.ts';
+import { IMMUTABLE_PATCH_FIELDS, RESOURCE_FIELD_KEYS } from './validate.ts';
 
 /**
  * OpenAPI ↔ router consistency (Issue #1462 AC5).

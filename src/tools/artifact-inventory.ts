@@ -8,7 +8,7 @@
  * recorded nowhere that a gate could read:
  *
  *   1. **The license claim was unverified.** Every manifest entry
- *      carries `"license": "MIT"`, and `scripts/check-tools-manifest.mjs`
+ *      carries `"license": "MIT"`, and `scripts/check-tools/manifest.mjs`
  *      only checks that the field *exists*. A Tool whose pinned commit
  *      ships an AGPL-3.0 `LICENSE`, or no license file at all, passed
  *      the gate with the same MIT string as a Tool that ships the MIT
@@ -26,8 +26,8 @@
  * caller collected from a checkout, an artefact directory and a
  * reviewed record) and decides the verdicts; it touches no filesystem,
  * no network, no git, and no clock, which is why
- * `scripts/check-tool-artifact-inventory.mjs` (the gate),
- * `scripts/build-tools.mjs` (the build gate) and the fixture scripts
+ * `scripts/check-tool/artifact-inventory.mjs` (the gate),
+ * `scripts/build/tools.mjs` (the build gate) and the fixture scripts
  * can never disagree about what "verified" means.
  *
  * 1. **Evidence, not claims.** A license is `verified` only when the
@@ -44,7 +44,7 @@
  *        entry nobody fetches is reported as unreviewed, never
  *        silently green.
  * 3. **The review is a reviewed record, and it is pinned to a commit.**
- *    `quality/tool-artifact-inventory.json` records, per Tool, the
+ *    `quality/artifact-inventory.json` records, per Tool, the
  *    commit plus the digests of the license file and of the lockfile
  *    that a human looked at. Evidence is only evidence *about a
  *    commit*: a bump that changes the pin, the license text or the
@@ -113,7 +113,7 @@ export interface OutboundObservation {
 	readonly hosts: readonly string[];
 }
 
-/** One Tool's entry in `quality/tool-artifact-inventory.json`. */
+/** One Tool's entry in `quality/artifact-inventory.json`. */
 export interface ReviewedToolRecord {
 	readonly pinned_sha: string;
 	readonly license: {
@@ -576,7 +576,7 @@ export function evaluateToolArtifactInventory(input: ToolInventoryInput): ToolIn
 					'REVIEW_RECORD_MISSING',
 					severity,
 					input.slug,
-					'quality/tool-artifact-inventory.json carries no reviewed entry for this Tool, so its license and dependency evidence has never been reviewed',
+					'quality/artifact-inventory.json carries no reviewed entry for this Tool, so its license and dependency evidence has never been reviewed',
 					'run `pnpm run tools:artifact:update` and review the generated diff',
 				),
 			);
@@ -745,7 +745,7 @@ export function summarizeToolInventory(rows: readonly ToolInventoryRow[]): {
 
 /**
  * Build the reviewed record for one Tool from the same observations the
- * gate evaluated. `scripts/check-tool-artifact-inventory.mjs --update`
+ * gate evaluated. `scripts/check-tool/artifact-inventory.mjs --update`
  * writes the result, so a record entry can never describe a different
  * observation than the verdict that was reported for it.
  */

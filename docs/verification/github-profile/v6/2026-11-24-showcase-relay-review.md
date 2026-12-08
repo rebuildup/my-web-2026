@@ -3,7 +3,7 @@
 Issue: rebuildup/rebuildup#8 / my-web-2026#1214
 対象: `public/github-profile/showcase.webp`（800×360・8fps・28秒・
 約4.0MB・シームレスループ）
-生成: `pnpm profile:showcase:build`（`scripts/build-github-profile-showcase.mjs`）
+生成: `pnpm profile:showcase:build`（`scripts/build-github/profile-showcase.mjs`）
 
 ## 設計（v4 リレー）
 

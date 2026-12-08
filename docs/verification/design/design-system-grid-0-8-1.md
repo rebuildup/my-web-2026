@@ -88,7 +88,7 @@ page と同色で消えるため。3 つの塗りが 1 段ずつ差として読�
 
 ## 3. 変えていないもの
 
-- `src/editorial/tokens.ts` / `semantic-tokens.ts` の値と意味。
+- `src/editorial/type/tokens.ts` / `semantic-tokens.ts` の値と意味。
 - accent の系統数、コンテンツ分類の色（design / code / writing / tool）。
 - 文字記号 → Material Symbols。
 - `/design-system` 以外の route、Home の Reaction Picker 本体

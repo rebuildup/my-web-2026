@@ -5,8 +5,8 @@
 - 状態: **実施済み・全 PASS**。agent が operator 権限のある環境
   （本機の Infisical CLI 認証済みセッション）で実行した。
 - 手順の正本: [`docs/release.md`](../../release.md) step 9、
-  [`docs/runbook/r2-media-key-set-audit.md`](../../runbook/r2-media-key-set-audit.md)、
-  [`docs/runbook/secret-rotation-status.md`](../../runbook/secret-rotation-status.md)
+  [`docs/runbook/data/r2-media-key-set-audit.md`](../../runbook/data/r2-media-key-set-audit.md)、
+  [`docs/runbook/secrets/rotation-status.md`](../../runbook/secrets/rotation-status.md)
 - 前回の同工程の実測例:
   [v0.13.0 の記録](./release-step-9-operator-gate-2026-11-23.md)
 
@@ -24,12 +24,12 @@
 ## A. R2 key-set audit
 
 ```text
-$ infisical run --env=prod -- node scripts/check-r2-media-key-set.mjs --target=production
+$ infisical run --env=prod -- node scripts/check-r2-media/key-set.mjs --target=production
 [r2-key-set] source=production target=production bucket=my-web-2026
 [r2-key-set] verdict=OK
 [r2-key-set] reason=-
 [r2-key-set] keys_total=163 keys_inside_allowlist=163 keys_outside_allowlist=0
-[r2-key-set] allowlist_prefixes=2 prefix_source=src/cloudflare/media-visibility.ts
+[r2-key-set] allowlist_prefixes=2 prefix_source=src/cloudflare/media/visibility.ts
 [r2-key-set] pages_walked=1 enumeration=complete
 [r2-key-set] diff=none
 [r2-key-set] printed=verdict,counts,reason-codes only (no object key, no key fragment, no credential)
@@ -44,7 +44,7 @@ R2 key-set の対象外である。
 ## B-1. Infisical 契約観測
 
 ```text
-$ INFISICAL_TOKEN=<CLI access token> node scripts/check-cf-secrets.mjs --execute --environment=prod | tee .tmp/cf-secrets-prod.txt
+$ INFISICAL_TOKEN=<CLI access token> node scripts/check-cf/secrets.mjs --execute --environment=prod | tee .tmp/cf-secrets-prod.txt
 [check-cf-secrets] environment=prod
 [check-cf-secrets] deploy-time secret bindings=["BETTER_AUTH_SECRETS","DISCORD_PRESENCE_USER_ID","GITHUB_README_STATS_PAT_1","GOOGLE_ANALYTICS_MEASUREMENT_ID","MY_WEB_2026_CONSUMER_API_KEY"] (from Build Output, mode=production)
 [execute] Using pre-authenticated INFISICAL_TOKEN from parent process
@@ -66,7 +66,7 @@ transcript は `.tmp/cf-secrets-prod.txt` に保存（名前のみ、値を含�
 ## B-2. secret 名 parity 分類
 
 ```text
-$ node scripts/check-secret-rotation-status.mjs --observation=.tmp/cf-secrets-prod.txt
+$ node scripts/check-secret/rotation-status.mjs --observation=.tmp/cf-secrets-prod.txt
 [secret-status] verdict=OK reason=-
 [secret-status] observation=observed environment=prod
 [secret-status] counts rows=11 required=5 audit_only=1 drift_failures=0 overdue=0 advisory=5
@@ -87,7 +87,7 @@ env の `/` path に格納されている（v0.13.0 記録と同じ経路）。
 
 ```text
 $ infisical run --env=dev -- env INFISICAL_TOKEN=<CLI access token> \
-    node scripts/check-cf-secrets.mjs --execute --environment=prod
+    node scripts/check-cf/secrets.mjs --execute --environment=prod
 [execute] Using pre-authenticated INFISICAL_TOKEN from parent process
 [OK] Infisical runtime contract (4-name)
 [OK] Build Output binding contract (shared runtime, exact 3-name)

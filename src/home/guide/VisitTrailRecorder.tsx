@@ -1,6 +1,6 @@
 import { useLocation } from '@tanstack/react-router';
 import { useEffect } from 'react';
-import { recordVisit } from './trail';
+import { recordVisit } from './trail.ts';
 
 /**
  * Records the current public path into the visit trail (Issue #936).

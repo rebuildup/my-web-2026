@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import type { PortfolioVideo } from '../video-facade';
-import { PortfolioVideoFacade } from './PortfolioVideoFacade';
+import type { PortfolioVideo } from '../media/facade.ts';
+import { PortfolioVideoFacade } from './PortfolioVideoFacade.tsx';
 
 /**
  * Direct-embed contract (Issue #870; click-to-load removed per owner

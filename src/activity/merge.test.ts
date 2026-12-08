@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { ActivityTimelineItem } from './contract';
-import { sortActivityTimelineItems } from './merge';
+import type { ActivityTimelineItem } from './contract.ts';
+import { sortActivityTimelineItems } from './merge.ts';
 
 function item(id: string, at: string): ActivityTimelineItem {
 	return { id, kind: 'work', source: 'portfolio', title: id, at };

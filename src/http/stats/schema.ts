@@ -6,7 +6,7 @@ import { z } from 'zod';
  *
  * This is the HTTP boundary's contract for
  * `PUT /api/v1/stats/github`: the exact JSON document
- * `scripts/sync-github-stats.mjs --push` sends and the only shape
+ * `scripts/sync/github-stats.mjs --push` sends and the only shape
  * that may be stored in D1 `github_stats_snapshot`.
  *
  * The schema is deliberately STRICT and allowlisted like

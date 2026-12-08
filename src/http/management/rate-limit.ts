@@ -1,7 +1,7 @@
 import type { Context } from 'hono';
 import { createMiddleware } from 'hono/factory';
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
-import { MGMT_ERROR_STATUS } from './contract';
+import { MGMT_ERROR_STATUS } from './contract.ts';
 
 /**
  * Management-specific rate limiting (Issue #1462, spec §6).

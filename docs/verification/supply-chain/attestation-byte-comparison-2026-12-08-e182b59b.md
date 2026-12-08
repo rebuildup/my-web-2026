@@ -44,6 +44,18 @@ v0.21.2 候補（635 file(s), 49,155,217 byte(s), aggregate
 test/e2e/docs-migration/quality の rename）を含み shipped bytes に
 影響する。lockfile digest は不変（依存追加なし）。
 
+## Re-freeze on evidence head 5179ade5
+
+Phase A / step 9 記録 commit（`5179ade5`、docs のみ）を含む
+release head で再度 freeze run を実行し、byte 同一性を確認した。
+
+- Freeze run: [48059360315](https://github.com/rebuildup/my-web-2026/actions/runs/48059360315)
+  （`workflow_dispatch` on `release-0-22-0`、conclusion **success**）
+- `artifact:attestation:check` / `artifact:bytes:check`: **PASS**
+- aggregate `sha256:61b73b46b0a14dd598936c29b2a7d84e1c4ff1ce94a48396f1051935a29f239a`
+  —— `e182b59b` と **byte 同一**（643 files / 49,268,494 bytes）。
+  証跡 docs の追加は shipped bytes に影響しないことが実測で確認できた。
+
 ## Scope note
 
 - attested scope は `github-actions-production-build-output` のみ。

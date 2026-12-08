@@ -59,7 +59,7 @@ import { fileURLToPath } from 'node:url';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const DEFAULT_GRAPH = join(REPO_ROOT, 'dist', 'client', 'bundle-graph.json');
-const DEFAULT_POLICY = join(REPO_ROOT, 'quality', 'client-bundle-policy.json');
+const DEFAULT_POLICY = join(REPO_ROOT, 'quality', 'bundle', 'policy.json');
 
 function parseArg(argv, name) {
 	for (const arg of argv) {

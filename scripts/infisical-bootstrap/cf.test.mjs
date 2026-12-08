@@ -664,6 +664,7 @@ describe('scripts/infisical-bootstrap/cf.mjs', () => {
 				/const envVarsBody = buildBuildsEnvVarsPatchBody/, // Cloudflare body builder call
 				/body: \{ clientId, clientSecret \}/, // Universal Auth login body (Issue #86)
 				/clientSecret,$/, // pass-through: destructure param + call-site argument
+				/\{[^}]*\bclientSecret\b[^}]*\}\)/, // destructured function parameter list
 				/clientSecret = null/, // explicit cleanup
 				/let clientSecret = await generateClientSecret/, // generator assignment in main()
 				/response\?\.clientSecret/, // parse API response top-level

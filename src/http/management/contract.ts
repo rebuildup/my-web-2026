@@ -209,7 +209,3 @@ export class ManagementError extends Error {
 		this.details = details;
 	}
 }
-
-export function isResourceKind(value: string): value is ResourceKind {
-	return (RESOURCE_KINDS as readonly string[]).includes(value);
-}

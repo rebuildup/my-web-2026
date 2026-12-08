@@ -266,7 +266,7 @@ export interface ToolEmbedSubject {
 	readonly slug: string;
 	readonly kind: string;
 	/** Resolved frame `src` (root-relative path, or the external URL). */
-	readonly frame_src: string;
+	readonly 'frame_src': string;
 	/** `same-origin` when `frame_src` is served from the host origin. */
 	readonly frame_origin: 'same-origin' | 'cross-origin' | 'unresolved';
 	readonly iframe: ToolIframeDeclaration | undefined;
@@ -401,12 +401,12 @@ export function resolveToolFrameSrc(delivery: ToolDeliveryLike): string {
 
 /** Flatten a manifest `delivery` block into the policy subject. */
 export function toEmbedSubject(slug: string, delivery: ToolDeliveryLike): ToolEmbedSubject {
-	const frame_src = resolveToolFrameSrc(delivery);
+	const frameSrc = resolveToolFrameSrc(delivery);
 	return {
 		slug,
 		kind: delivery.kind,
-		frame_src,
-		frame_origin: classifyToolFrameSrc(frame_src),
+		'frame_src': frameSrc,
+		frame_origin: classifyToolFrameSrc(frameSrc),
 		iframe: delivery.iframe,
 		host_message: delivery.host_message,
 	};

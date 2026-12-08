@@ -463,7 +463,7 @@ function escapeHtml(value) {
  *  resolve against the report's own directory, so the file can be
  *  opened from disk (and screenshotted) without any bundling. */
 export function renderReportHtml(report) {
-	const env = report.environment;
+	const env = report.env;
 	const row = (label, value) =>
 		`<tr><th scope="row">${escapeHtml(label)}</th><td>${escapeHtml(value)}</td></tr>`;
 	const runs = report.runs
@@ -593,7 +593,7 @@ export function renderReportHtml(report) {
 	// conditions, and the report has to say which it is.
 	const beforeConditions = (() => {
 		if (!report.compare) return '';
-		const env = report.compare.environment ?? {};
+		const env = report.compare.env ?? {};
 		const shown = (value, fallback = 'unknown') =>
 			value === null || value === undefined || value === '' ? fallback : String(value);
 		const rows = [
@@ -668,7 +668,7 @@ export function renderReportHtml(report) {
 
 	return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8" />
-<title>font first-paint measurement — ${escapeHtml(report.environment.source.sha)}</title>
+<title>font first-paint measurement — ${escapeHtml(report.env.source.sha)}</title>
 <style>
   :root { color-scheme: light; }
   body { font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; margin: 24px; color: #111827; background: #ffffff; }
@@ -1138,7 +1138,7 @@ async function main(argv) {
 		generatedAtNote:
 			'Measurement only. No threshold is enforced here; budget + release gate belong to Issue #386.',
 		capturedAt: new Date().toISOString(),
-		environment: {
+		env: {
 			baseUrl: options.baseUrl,
 			routes: options.routes.join(', '),
 			compareSource: options.compare ?? '— (no --compare)',
@@ -1177,11 +1177,11 @@ async function main(argv) {
 			capturedAt: before.capturedAt ?? null,
 			command: before.command ?? null,
 			argv: Array.isArray(before.argv) ? before.argv : [],
-			environment: before.environment ?? null,
+			env: before.env ?? null,
 		};
 		report.compareConditionDifferences = compareConditionDifferences(
-			before.environment,
-			report.environment,
+			before.env,
+			report.env,
 		);
 		for (const difference of report.compareConditionDifferences) {
 			process.stderr.write(

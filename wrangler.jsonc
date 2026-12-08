@@ -139,6 +139,21 @@
 			"name": "RATE_LIMIT_READ",
 			"namespace_id": "00000000000000000000000000000002",
 			"simple": { "limit": 600, "period": 60 }
+		},
+		{
+			"name": "RATE_LIMIT_MANAGEMENT_READ",
+			"namespace_id": "00000000000000000000000000000003",
+			"simple": { "limit": 120, "period": 60 }
+		},
+		{
+			"name": "RATE_LIMIT_MANAGEMENT_WRITE",
+			"namespace_id": "00000000000000000000000000000004",
+			"simple": { "limit": 30, "period": 60 }
+		},
+		{
+			"name": "RATE_LIMIT_MANAGEMENT_SNAPSHOT",
+			"namespace_id": "00000000000000000000000000000005",
+			"simple": { "limit": 6, "period": 60 }
 		}
 	],
 	// Required secrets (ADR-0015 §9 staged design, Phase 3+ — Issue #89).

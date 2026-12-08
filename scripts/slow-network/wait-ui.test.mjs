@@ -351,7 +351,7 @@ describe('compareMeasurementConditions', () => {
 		surface: 'vite preview of `pnpm run build` (not a dev server)',
 		networkProfile: { label: 'Slow 4G (CDP Network.emulateNetworkConditions)' },
 	};
-	const report = { environment: env, options: { cycles: 3, chunkDelayMs: 4000, stallMs: 12000 } };
+	const report = { env: env, options: { cycles: 3, chunkDelayMs: 4000, stallMs: 12000 } };
 
 	it('treats identical conditions as comparable', () => {
 		const result = compareMeasurementConditions(report, structuredClone(report));
@@ -369,8 +369,8 @@ describe('compareMeasurementConditions', () => {
 
 	it('refuses to compare runs whose CPU throttle or network differs', () => {
 		const before = structuredClone(report);
-		before.environment.cpuThrottlingRate = 6;
-		before.environment.networkProfile.label = 'Fast 4G';
+		before.env.cpuThrottlingRate = 6;
+		before.env.networkProfile.label = 'Fast 4G';
 		const result = compareMeasurementConditions(report, before);
 		assert.deepEqual(result.mismatches.map((mismatch) => mismatch.field).sort(), [
 			'cpuThrottlingRate',

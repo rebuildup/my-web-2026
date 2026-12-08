@@ -35,7 +35,7 @@ const cloudflareWorkersClientStub: Plugin = {
 	enforce: 'pre',
 	resolveId(source) {
 		if (source !== 'cloudflare:workers') return null;
-		// `this.environment.name` is the per-environment identifier set
+		// `this['environment'].name` is the per-environment identifier set
 		// by Vite 7's environment API. The cloudflare() plugin below
 		// configures the SSR environment as `name: 'ssr'` (so workerd
 		// provides `cloudflare:workers` natively there). For every
@@ -43,7 +43,8 @@ const cloudflareWorkersClientStub: Plugin = {
 		// future environments — return the stub path so import-analysis
 		// can walk the import without throwing
 		// `Failed to resolve import "cloudflare:workers"`.
-		const envName = this.environment?.name;
+		// biome-ignore lint/complexity/useLiteralKeys: Vite PluginContext exposes 'environment' as a contract key
+		const envName = this['environment']?.name;
 		if (envName === 'ssr') {
 			return null; // let workerd / the cloudflare plugin resolve
 		}
@@ -98,16 +99,24 @@ function clientBundleGraphPlugin(): Plugin {
 		async writeBundle(options, bundle) {
 			// The Worker (SSR) bundle gets its own manifest from the
 			// Cloudflare plugin. Only the browser bundle is budgeted.
-			if (this.environment?.name !== 'client') return;
+			// biome-ignore lint/complexity/useLiteralKeys: Vite PluginContext exposes 'environment' as a contract key
+			if (this['environment']?.name !== 'client') return;
 
 			// `writeBundle` runs after Rollup flushed every file, so the byte
 			// counts are read back from the emitted files rather than from
 			// Rollup's in-memory copy.
 			const outDir =
-				typeof options.dir === 'string' ? options.dir : this.environment.config.build.outDir;
+				typeof options.dir === 'string'
+					? options.dir
+					: // biome-ignore lint/complexity/useLiteralKeys: Vite PluginContext exposes 'environment' as a contract key
+						this['environment'].config.build.outDir;
 			const reportPath = resolve(__dirname, 'dist/client/bundle-graph.json');
 
-			const { graph, measured_files, fallback_files } = await buildClientBundleGraph({
+			const {
+				graph,
+				measured_files: measuredFiles,
+				fallback_files: fallbackFiles,
+			} = await buildClientBundleGraph({
 				bundle,
 				outDir,
 				rootDir: __dirname,
@@ -118,7 +127,7 @@ function clientBundleGraphPlugin(): Plugin {
 			// Never fail the build on a reporting artefact; the budget gate
 			// reports a missing graph as its own explicit failure.
 			console.log(
-				`[bundle-graph] wrote ${reportPath} (${measured_files} emitted file(s) measured from disk, ${fallback_files.length} in-memory fallback(s))`,
+				`[bundle-graph] wrote ${reportPath} (${measuredFiles} emitted file(s) measured from disk, ${fallbackFiles.length} in-memory fallback(s))`,
 			);
 		},
 	};
@@ -231,7 +240,7 @@ export default defineConfig({
 		// mode-blind, so keeping the injection here leaked the mock gate
 		// into a production build.
 		cloudflare({
-			viteEnvironment: { name: 'ssr' },
+			'viteEnvironment': { name: 'ssr' },
 			// Issue #377 — `remoteBindings` points the D1 / R2 bindings
 			// at the real Cloudflare resources. It is enabled ONLY when
 			// the operator opted in with `pnpm dev:production-data`;

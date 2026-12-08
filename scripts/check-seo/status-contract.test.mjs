@@ -33,8 +33,6 @@ function html(...parts) {
 	return `<!DOCTYPE html><html><head>${parts.join('')}</head><body><h1>x</h1></body></html>`;
 }
 
-const _ROBOTS_NOINDEX = '<meta name="robots" content="noindex, nofollow"/>';
-
 test('robotsStateFromHtml distinguishes absent, noindex and other directives', () => {
 	assert.equal(robotsStateFromHtml(html()), 'absent');
 	assert.equal(robotsStateFromHtml(html('<meta name="robots" content="noindex"/>')), 'noindex');

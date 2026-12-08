@@ -10,7 +10,7 @@
  * machine-readable record describing *what ran and how it ended*:
  *
  *   .tmp/release-quality-runs.json
- *     { version, source_sha, captured_at, environment, runs[] }
+ *     { version, source_sha, captured_at, env, runs[] }
  *
  * `runs[]` holds every planned signal, executed (`exit_code`,
  * `duration_ms`, `artifacts`) or not (`skipped: true` + the unmet
@@ -149,12 +149,12 @@ export function buildRunEntry({ entry, exitCode, durationMs, cwd }) {
 }
 
 /** Assemble the record. Pure, so tests can pin its shape. */
-export function buildRunRecord({ sourceSha, capturedAt, environment, runs, skipped }) {
+export function buildRunRecord({ sourceSha, capturedAt, env, runs, skipped }) {
 	return {
 		version: 1,
 		source_sha: sourceSha,
 		captured_at: capturedAt,
-		environment,
+		env,
 		runs: [...runs, ...skipped].sort((a, b) => a.id.localeCompare(b.id)),
 	};
 }
@@ -255,7 +255,7 @@ function main(argv) {
 	const record = buildRunRecord({
 		sourceSha: headSha(root),
 		capturedAt: new Date().toISOString(),
-		environment: {
+		env: {
 			runner: process.env.CI ? 'ci' : 'local',
 			node: process.version,
 			// Recorded here, not at render time: the renderer may well be a

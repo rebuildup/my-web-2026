@@ -43,8 +43,6 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
-const _FAVICON_PATH = join(repoRoot, 'public/favicon.svg');
-const _OUT_DIR = join(repoRoot, 'public/icons');
 
 /**
  * Opaque canvas behind the mark.

@@ -75,7 +75,7 @@ function record(overrides = {}) {
 		version: 1,
 		source_sha: SHA,
 		captured_at: '2026-10-19T00:00:00.000Z',
-		environment: { runner: 'local' },
+		env: { runner: 'local' },
 		runs: [{ id: 'architecture-boundary', exit_code: 0, duration_ms: 120, artifacts: [] }],
 		skipped: [],
 		...overrides,
@@ -495,7 +495,7 @@ describe('renderDashboardHtml', () => {
 			{ signal: PLANNED, result: classify(PLANNED) },
 		],
 		summary: { total: 3, pass: 0, fail: 1, notRun: 1, notApplicable: 1 },
-		environment: {
+		env: {
 			sourceSha: SHA,
 			runner: 'local',
 			capturedAt: '2026-10-19T00:00:00.000Z',
@@ -592,7 +592,7 @@ describe('describeEnv', () => {
 				// The record root owns *when*; `environment` owns *where*.
 				source_sha: 'recorded0000',
 				captured_at: '2026-10-19T08:17:35.518Z',
-				environment: { runner: 'ci', node: 'v22.18.0', network: 'not used' },
+				env: { runner: 'ci', node: 'v22.18.0', network: 'not used' },
 			},
 		});
 		assert.equal(env.sourceSha, 'recorded0000');

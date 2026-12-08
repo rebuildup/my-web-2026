@@ -760,8 +760,8 @@ export function evaluateThreatModel({
 		const actual = capabilities
 			.filter((capability) => capability.cited_refs.includes(entry?.ref))
 			.map((capability) => capability.id);
-		const declared_ = Array.isArray(entry?.capabilities) ? entry.capabilities : [];
-		const dangling = declared_.filter((id) => !capabilityRows.has(id));
+		const declared = Array.isArray(entry?.capabilities) ? entry.capabilities : [];
+		const dangling = declared.filter((id) => !capabilityRows.has(id));
 		if (dangling.length > 0) {
 			errors.push(
 				`control_registry[${entry?.command}].capabilities: ${dangling.join(', ')} ${
@@ -769,13 +769,13 @@ export function evaluateThreatModel({
 				} in this ledger`,
 			);
 		}
-		const missing = actual.filter((id) => !declared_.includes(id));
+		const missing = actual.filter((id) => !declared.includes(id));
 		if (missing.length > 0) {
 			errors.push(
 				`control_registry[${entry?.command}].capabilities: ${missing.join(', ')} cites this gate but is not listed as a claimant — a gate no capability claims is unaccounted coverage`,
 			);
 		}
-		const overstated = declared_.filter((id) => !actual.includes(id));
+		const overstated = declared.filter((id) => !actual.includes(id));
 		if (overstated.length > 0) {
 			errors.push(
 				`control_registry[${entry?.command}].capabilities: ${overstated.join(', ')} is listed as a claimant but does not cite this gate`,

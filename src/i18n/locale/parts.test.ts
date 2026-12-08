@@ -95,7 +95,7 @@ describe('inspectLanguageTag', () => {
 });
 
 /** A fixture document, failing loudly rather than returning undefined. */
-function document_(id: string) {
+function fixtureDocument(id: string) {
 	const document = findLanguageDocument(id);
 	if (!document) throw new Error(`fixture document "${id}" is missing`);
 	return document;
@@ -186,17 +186,17 @@ describe('the mixed-language fixture', () => {
 	});
 
 	it('emits exactly the two attributes a mixed-language body must carry', () => {
-		expect(expectedLanguageAttributes(document_('article'))).toEqual(['en', 'ko']);
+		expect(expectedLanguageAttributes(fixtureDocument('article'))).toEqual(['en', 'ko']);
 	});
 
 	it('emits nothing at all for a document-language-only body', () => {
-		const plain = document_('plain');
+		const plain = fixtureDocument('plain');
 		expect(expectedLanguageAttributes(plain)).toEqual([]);
 		expect(resolveLanguageRuns(plain).every((run) => run.part === null)).toBe(true);
 	});
 
 	it('emits nothing at all for a body of refused parts', () => {
-		const refusals = document_('refusals');
+		const refusals = fixtureDocument('refusals');
 		expect(expectedLanguageAttributes(refusals)).toEqual([]);
 		expect(resolveLanguageRuns(refusals).filter((run) => run.lang !== null)).toEqual([]);
 	});

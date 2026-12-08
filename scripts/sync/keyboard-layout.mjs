@@ -84,7 +84,7 @@ const DEFAULT_SOURCES_ROOT = join(root, 'src/keyboard/sources');
 export const SOURCES = Object.freeze({
 	macKanata: {
 		id: 'mac-kanata',
-		repository: 'rebuildup/key-map-kanata',
+		'repository': 'rebuildup/key-map-kanata',
 		path: 'mac/kanata-us.kbd',
 		role: 'pc-setup-adopted',
 		platform: 'macos',
@@ -93,7 +93,7 @@ export const SOURCES = Object.freeze({
 	},
 	winKanata: {
 		id: 'win-kanata',
-		repository: 'rebuildup/key-map-kanata',
+		'repository': 'rebuildup/key-map-kanata',
 		path: 'win/kay-map.kbd',
 		role: 'repository-latest',
 		platform: 'windows',
@@ -102,7 +102,7 @@ export const SOURCES = Object.freeze({
 	},
 	onishiJson: {
 		id: 'onishi-json',
-		repository: 'rebuildup/pc-setup',
+		'repository': 'rebuildup/pc-setup',
 		path: 'platforms/macos/keyboard/onishi.json',
 		role: 'repository-latest',
 		platform: 'macos',
@@ -111,7 +111,7 @@ export const SOURCES = Object.freeze({
 	},
 	installer: {
 		id: 'pc-setup-install',
-		repository: 'rebuildup/pc-setup',
+		'repository': 'rebuildup/pc-setup',
 		path: 'platforms/macos/kanata/install-kanata.sh',
 		role: 'repository-latest',
 		localPath: null,
@@ -166,7 +166,7 @@ function assert(condition, code) {
 }
 
 function rawUrl(source, ref) {
-	return `${RAW_ROOT}/${source.repository}/${ref}/${source.path}`;
+	return `${RAW_ROOT}/${source['repository']}/${ref}/${source.path}`;
 }
 
 async function fetchBytes(fetchImpl, url, limit, code) {
@@ -278,7 +278,7 @@ function recordFor(source, ref, bytes, previous, now) {
 	const unchanged = before?.ref === ref && before?.sha256 === digest;
 	return {
 		id: source.id,
-		repository: source.repository,
+		'repository': source['repository'],
 		ref,
 		path: source.path,
 		role: source.role,
@@ -355,7 +355,7 @@ export async function syncKeyboardLayout({
 	}
 	const nowIso = new Date(now).toISOString();
 
-	const pcSetupRef = await latestCommit(fetchImpl, SOURCES.installer.repository);
+	const pcSetupRef = await latestCommit(fetchImpl, SOURCES.installer['repository']);
 	const installerBytes = await fetchBytes(
 		fetchImpl,
 		rawUrl(SOURCES.installer, pcSetupRef),
@@ -364,7 +364,7 @@ export async function syncKeyboardLayout({
 	);
 	const adoptedRef = parseInstaller(installerBytes);
 
-	const winRef = await latestCommit(fetchImpl, SOURCES.winKanata.repository);
+	const winRef = await latestCommit(fetchImpl, SOURCES.winKanata['repository']);
 	const [macBytes, winBytes, onishiBytes] = await Promise.all([
 		fetchBytes(fetchImpl, rawUrl(SOURCES.macKanata, adoptedRef), MAX_SOURCE_BYTES, 'mac-kanata'),
 		fetchBytes(fetchImpl, rawUrl(SOURCES.winKanata, winRef), MAX_SOURCE_BYTES, 'win-kanata'),
@@ -497,7 +497,7 @@ export async function checkCommittedSnapshot({ sourcesRoot = DEFAULT_SOURCES_ROO
 			codes.push(`source-missing:${source.id}`);
 			continue;
 		}
-		if (record.repository !== source.repository) codes.push(`source-repo:${source.id}`);
+		if (record['repository'] !== source['repository']) codes.push(`source-repo:${source.id}`);
 		if (record.path !== source.path) codes.push(`source-path:${source.id}`);
 		if (record.role !== source.role) codes.push(`source-role:${source.id}`);
 		if (!/^[0-9a-f]{40}$/.test(String(record.ref))) codes.push(`source-ref:${source.id}`);

@@ -127,13 +127,13 @@ reactionsRouter.get('/', requireApiKey, rateLimitRead, async (c) => {
 		// the shape stays `invalid_actor_id` + reason.
 		const actorResult = parseBoundaryInput('invalid_actor_id', validateActorId, actorIdRaw);
 		if (!actorResult.ok) return rejection(c, actorResult.failure);
-		const viewer_reactions = await listReactionsForActor(
+		const viewerReactions = await listReactionsForActor(
 			c.env.DB,
 			targetKey,
 			apiKey.id,
 			actorResult.value,
 		);
-		return c.json({ target_key: targetKey, aggregates, viewer_reactions });
+		return c.json({ target_key: targetKey, aggregates, 'viewer_reactions': viewerReactions });
 	}
 	return c.json({ target_key: targetKey, aggregates });
 });

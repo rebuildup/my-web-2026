@@ -98,7 +98,6 @@ const ALLOWED_CANDIDATE_IDS = new Set([
 ]);
 export { ALLOWED_CANDIDATE_IDS, RELEASE_VERSION };
 
-const _DB_NAME = 'my-web-2026';
 const R2_BUCKET = R2_BUCKET_NAME;
 const MEDIA_PUBLIC_BASE_URL = 'https://media.rebuildup.dev';
 
@@ -329,7 +328,7 @@ function parseArgs(argv) {
 	const out = {
 		execute: args.has('--execute'),
 		operation: null,
-		environment: null,
+		envName: null,
 		manifestPath: null,
 		expectVisibility: 'draft',
 	};
@@ -337,7 +336,7 @@ function parseArgs(argv) {
 		if (a.startsWith('--operation=')) {
 			out.operation = a.slice('--operation='.length);
 		} else if (a.startsWith('--environment=')) {
-			out.environment = a.slice('--environment='.length);
+			out.envName = a.slice('--environment='.length);
 		} else if (a.startsWith('--manifest=')) {
 			out.manifestPath = a.slice('--manifest='.length);
 		} else if (a.startsWith('--expect-visibility=')) {
@@ -975,7 +974,7 @@ function clearVerifyState(env) {
 // Operations.
 // ---------------------------------------------------------------------------
 async function operationPrepare(parsed, manifest) {
-	const env = parsed.environment;
+	const env = parsed.envName;
 	const execute = parsed.execute;
 	const dryRun = !execute;
 
@@ -1059,7 +1058,7 @@ async function operationPrepare(parsed, manifest) {
 	// 8. Report.
 	const summary = {
 		operation: 'prepare',
-		environment: env,
+		'environment': env,
 		execute: !dryRun,
 		sql_statements: sqlBundle.length,
 		r2_objects: verifiedAssets.size,
@@ -1075,7 +1074,7 @@ async function operationPrepare(parsed, manifest) {
 }
 
 async function operationVerify(parsed, manifest) {
-	const env = parsed.environment;
+	const env = parsed.envName;
 	console.error(
 		`[publish-portfolio] --operation=verify --environment=${env} READ-ONLY expected_visibility=${parsed.expectVisibility}`,
 	);
@@ -1165,7 +1164,7 @@ async function operationVerify(parsed, manifest) {
 	const allContentValid = d1Errors.length === 0;
 	const allR2Valid = r2Errors.length === 0;
 	const state = {
-		environment: env,
+		'environment': env,
 		verified_at: new Date().toISOString(),
 		expected_visibility: parsed.expectVisibility,
 		context_digest: contextDigest,
@@ -1190,7 +1189,7 @@ async function operationVerify(parsed, manifest) {
 }
 
 function operationPublish(parsed, manifest) {
-	const env = parsed.environment;
+	const env = parsed.envName;
 	if (!parsed.execute) {
 		console.error('[publish-portfolio] publish requires --execute');
 		process.exit(2);
@@ -1254,7 +1253,7 @@ export function buildUnpublishSql(timestamp = nowMs()) {
 }
 
 function operationUnpublish(parsed /* , manifest */) {
-	const env = parsed.environment;
+	const env = parsed.envName;
 	if (!parsed.execute) {
 		console.error('[publish-portfolio] unpublish requires --execute');
 		process.exit(2);
@@ -1301,12 +1300,12 @@ async function main() {
 		);
 		process.exit(2);
 	}
-	if (!parsed.environment) {
+	if (!parsed.envName) {
 		console.error('--environment=local|prod is required');
 		process.exit(2);
 	}
-	if (!['local', 'prod'].includes(parsed.environment)) {
-		console.error(`--environment must be local|prod, got ${parsed.environment}`);
+	if (!['local', 'prod'].includes(parsed.envName)) {
+		console.error(`--environment must be local|prod, got ${parsed.envName}`);
 		process.exit(2);
 	}
 	if (!['prepare', 'verify', 'publish', 'unpublish'].includes(parsed.operation)) {
@@ -1317,7 +1316,7 @@ async function main() {
 		console.error(`--expect-visibility must be draft|public, got ${parsed.expectVisibility}`);
 		process.exit(2);
 	}
-	if (parsed.environment === 'prod' && parsed.execute) {
+	if (parsed.envName === 'prod' && parsed.execute) {
 		console.error(
 			'[publish-portfolio] WARNING: --execute --environment=prod is gated by [[release-merge-human-gate]].',
 		);

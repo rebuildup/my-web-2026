@@ -47,7 +47,7 @@ describe('keyboard manifest — provenance allowlist', () => {
 				entry.id === 'onishi-json'
 					? {
 							...entry,
-							repository: 'someone/else',
+							'repository': 'someone/else',
 							path: 'private/onishi.json',
 						}
 					: entry,

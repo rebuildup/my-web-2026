@@ -72,18 +72,18 @@ describe('infisical-bootstrap-api.mjs', () => {
 		it('emits workspaceId + defaultEnvironment when provided', () => {
 			const out = buildInfisicalJsonContent({
 				workspaceId: VALID_UUID,
-				defaultEnvironment: 'dev',
+				'defaultEnvironment': 'dev',
 			});
 			assert.equal(
 				out,
-				`${JSON.stringify({ workspaceId: VALID_UUID, defaultEnvironment: 'dev' }, null, 2)}\n`,
+				`${JSON.stringify({ workspaceId: VALID_UUID, 'defaultEnvironment': 'dev' }, null, 2)}\n`,
 			);
 		});
 
 		it('omits defaultEnvironment when null', () => {
 			const out = buildInfisicalJsonContent({
 				workspaceId: VALID_UUID,
-				defaultEnvironment: null,
+				'defaultEnvironment': null,
 			});
 			assert.equal(out, `${JSON.stringify({ workspaceId: VALID_UUID }, null, 2)}\n`);
 		});
@@ -91,7 +91,7 @@ describe('infisical-bootstrap-api.mjs', () => {
 		it('uses 2-space indentation (matches existing infisical-bootstrap.mjs output)', () => {
 			const out = buildInfisicalJsonContent({
 				workspaceId: VALID_UUID,
-				defaultEnvironment: 'prod',
+				'defaultEnvironment': 'prod',
 			});
 			assert.match(out, /^\{\n {2}"workspaceId":/);
 		});
@@ -99,7 +99,7 @@ describe('infisical-bootstrap-api.mjs', () => {
 		it('ends with exactly one trailing newline', () => {
 			const out = buildInfisicalJsonContent({
 				workspaceId: VALID_UUID,
-				defaultEnvironment: 'dev',
+				'defaultEnvironment': 'dev',
 			});
 			assert.equal(out.endsWith('\n'), true);
 			assert.equal(out.endsWith('\n\n'), false);

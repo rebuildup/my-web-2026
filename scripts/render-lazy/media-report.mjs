@@ -144,7 +144,7 @@ function inlineShape(leg) {
  * production evidence.
  */
 function surfaceDescription(leg) {
-	const env = String(leg.environment ?? '');
+	const env = String(leg['environment'] ?? '');
 	if (/dev server|\bdev\b/i.test(env)) {
 		return 'dev SSR document（<code>vite dev</code> の出力。桁が独立 asset になる環境）';
 	}
@@ -156,7 +156,7 @@ function render({ before, after, tool }) {
 	const conditions = `
 		<h2>測定条件 / measurement conditions</h2>
 		<table class="kv">
-			<tr><th>surface</th><td><code>${escapeHtml(after.environment)}</code> — ${surfaceDescription(after)}</td></tr>
+			<tr><th>surface</th><td><code>${escapeHtml(after['environment'])}</code> — ${surfaceDescription(after)}</td></tr>
 			<tr><th>browser</th><td>${escapeHtml(after.browser)}（Playwright 同梱）</td></tr>
 			<tr><th>network</th><td>${escapeHtml(after.profile)} / CDP <code>Network.emulateNetworkConditions</code></td></tr>
 			<tr><th>CPU</th><td>×${escapeHtml(after.cpuThrottlingRate)} / CDP <code>Emulation.setCPUThrottlingRate</code></td></tr>

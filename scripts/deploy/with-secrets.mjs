@@ -89,7 +89,7 @@ function parseArgs(argv) {
 	const args = {
 		execute: false,
 		dryRun: true,
-		environment: 'prod',
+		envName: 'prod',
 	};
 	let explicitMode = null;
 	for (const arg of argv) {
@@ -104,7 +104,7 @@ function parseArgs(argv) {
 			args.dryRun = true;
 			explicitMode = '--dry-run';
 		} else if (arg.startsWith('--environment=')) {
-			args.environment = arg.slice('--environment='.length);
+			args.envName = arg.slice('--environment='.length);
 		} else if (arg.startsWith('--config=')) {
 			// Removed in the #247 cleanup. `--config` used to name the
 			// production Wrangler config as the authorization token; it
@@ -123,9 +123,9 @@ function parseArgs(argv) {
 			throw new Error(`unknown argument: ${arg}`);
 		}
 	}
-	if (args.environment !== 'prod') {
+	if (args.envName !== 'prod') {
 		throw new Error(
-			`--environment must be 'prod' (this script is production-only; got: ${JSON.stringify(args.environment)})`,
+			`--environment must be 'prod' (this script is production-only; got: ${JSON.stringify(args.envName)})`,
 		);
 	}
 	return args;
@@ -297,11 +297,11 @@ function findInfisicalCli() {
  * @param {string} params.infisicalCli  absolute path to the native
  *   `@infisical/cli` binary (resolved from its `package.json#bin`)
  * @param {string} params.workspaceId   Infisical workspace/project id from `.infisical.json`
- * @param {string} params.environment   Infisical environment name (always 'prod' for this driver)
+ * @param {string} params.envName   Infisical environment name (always 'prod' for this driver)
  * @param {boolean} params.execute      whether `--execute` is appended (true for prod deploy gate)
  * @returns {string[]}
  */
-function buildInnerArgs({ infisicalCli, workspaceId, environment: env, domain, execute }) {
+function buildInnerArgs({ infisicalCli, workspaceId, envName: env, domain, execute }) {
 	const argv = [
 		infisicalCli,
 		'run',
@@ -328,7 +328,7 @@ function buildInnerArgs({ infisicalCli, workspaceId, environment: env, domain, e
 	return argv;
 }
 
-function buildPreflightArgs({ environment: env, workerContract = 'auto' }) {
+function buildPreflightArgs({ envName: env, workerContract = 'auto' }) {
 	return [
 		PREFLIGHT_SCRIPT,
 		'--execute',
@@ -344,7 +344,7 @@ async function main() {
 	const config = readInfisicalJson();
 
 	console.log(`[deploy-with-secrets] workspaceId=${config.workspaceId}`);
-	console.log(`[deploy-with-secrets] environment=${args.environment}`);
+	console.log(`[deploy-with-secrets] environment=${args.envName}`);
 	console.log(`[deploy-with-secrets] mode=${args.execute ? 'execute' : 'dry-run'}`);
 	if (removedTempDirs > 0) {
 		console.log(
@@ -408,7 +408,7 @@ async function main() {
 		execFileSync(
 			process.execPath,
 			buildPreflightArgs({
-				environment: args.environment,
+				envName: args.envName,
 				workerContract: 'auto',
 			}),
 			{ stdio: 'inherit', env: process.env },
@@ -426,14 +426,14 @@ async function main() {
 		const innerArgs = buildInnerArgs({
 			infisicalCli,
 			workspaceId: config.workspaceId,
-			environment: args.environment,
+			envName: args.envName,
 			// Same resolution Universal Auth used above — one domain
 			// source of truth for the whole driver.
 			domain: apiUrl,
 			execute: true,
 		});
 		console.log(
-			`[execute] spawning: infisical run --projectId=<workspaceId> --env=${args.environment} -- <inner> --execute`,
+			`[execute] spawning: infisical run --projectId=<workspaceId> --env=${args.envName} -- <inner> --execute`,
 		);
 		try {
 			// Issue #235 — exec the native Infisical binary directly. The

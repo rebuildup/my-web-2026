@@ -38,13 +38,6 @@ const SECTION_KIND_LABEL: Record<GrowthSection['kind'], string> = {
 	open: '未確認',
 };
 
-/** The Japanese label of a block kind, used as the block badge. */
-const _BLOCK_KIND_LABEL: Record<GrowthBlock['kind'], string> = {
-	list: '規則',
-	case: '事例',
-	held: '保留',
-};
-
 const bodyClassName = css({
 	margin: '0',
 	fontFamily: 'sans',

@@ -690,7 +690,7 @@ export function collectLayoutSnapshot(options) {
 		sections,
 		targets,
 		probes,
-		environment: {
+		env: {
 			userAgent: navigator.userAgent,
 			language: navigator.language,
 			fontStatus: document.fonts ? document.fonts.status : 'unsupported',

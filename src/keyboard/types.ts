@@ -181,7 +181,7 @@ export type KeyboardSourceRole = 'repository-latest' | 'pc-setup-adopted';
 export interface KeyboardSourceRecord {
 	/** Stable id used by `KeyboardPlatform.sourceIds`. */
 	readonly id: string;
-	readonly repository: string;
+	readonly 'repository': string;
 	/** Commit SHA the bytes were read at. Never a branch name. */
 	readonly ref: string;
 	readonly path: string;

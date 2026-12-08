@@ -33,7 +33,7 @@ function leg(overrides = {}) {
 		label: 'home first paint',
 		path: '/',
 		sourceSha: 'a'.repeat(40),
-		environment: 'preview (pnpm run build, local)',
+		'environment': 'preview (pnpm run build, local)',
 		profile: 'Fast 4G (9 Mbit/s down, 150 ms RTT) + CPU x4',
 		cpuThrottlingRate: 4,
 		browser: 'chromium (fixture build)',
@@ -110,7 +110,7 @@ describe('render-lazy-media-report (Issue #487)', () => {
 				before: leg({ label: 'home first paint (pre-#487 markup)' }),
 				tool: leg({
 					label: 'tool route',
-					environment: 'preview (pnpm run build, local) - counter disabled',
+					'environment': 'preview (pnpm run build, local) - counter disabled',
 				}),
 			},
 			runReport,

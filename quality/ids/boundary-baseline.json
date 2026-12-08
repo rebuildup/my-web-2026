@@ -90,6 +90,11 @@
 		{
 			"file": "src/privacy/data-lifecycle.ts",
 			"rule": "issue-ref",
+			"match": "Issue #1462"
+		},
+		{
+			"file": "src/privacy/data-lifecycle.ts",
+			"rule": "issue-ref",
 			"match": "Issue #316"
 		},
 		{
@@ -101,6 +106,11 @@
 			"file": "src/privacy/data-lifecycle.ts",
 			"rule": "issue-ref",
 			"match": "Issue #936"
+		},
+		{
+			"file": "src/privacy/data-lifecycle.ts",
+			"rule": "repo-path",
+			"match": "docs/domain/management.md"
 		},
 		{
 			"file": "src/privacy/data-lifecycle.ts",
@@ -231,6 +241,16 @@
 			"file": "src/privacy/data-lifecycle.ts",
 			"rule": "repo-path",
 			"match": "src/http/activity/store.ts"
+		},
+		{
+			"file": "src/privacy/data-lifecycle.ts",
+			"rule": "repo-path",
+			"match": "src/http/hono.ts"
+		},
+		{
+			"file": "src/privacy/data-lifecycle.ts",
+			"rule": "repo-path",
+			"match": "src/http/management/router.ts"
 		},
 		{
 			"file": "src/privacy/data-lifecycle.ts",

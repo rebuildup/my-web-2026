@@ -473,7 +473,7 @@ export function parseObservation(input) {
 	for (const key of Object.keys(input)) {
 		if (!OBSERVATION_KEYS.has(key)) errors.push(`observation carries unknown key "${key}"`);
 	}
-	if (!OBSERVATION_ENVS.has(input.environment)) {
+	if (!OBSERVATION_ENVS.has(input['environment'])) {
 		errors.push('observation environment must be dev or prod');
 	}
 	if (input.captured_at !== null && utcMidnight(input.captured_at) === null) {
@@ -508,7 +508,7 @@ export function parseObservation(input) {
 	return {
 		ok: true,
 		observation: {
-			environment: input.environment,
+			'environment': input['environment'],
 			capturedAt: input.captured_at ?? null,
 			missing: names.missing,
 			extra: names.extra,
@@ -589,7 +589,7 @@ function parseTranscript(text) {
 	return {
 		ok: true,
 		observation: {
-			environment: env ?? 'prod',
+			'environment': env ?? 'prod',
 			capturedAt: capturedAt ?? null,
 			missing,
 			extra,
@@ -740,7 +740,7 @@ export function evaluateSecretStatus({ ledger, contract, observation = null, now
 		observed: observed,
 		observation: observation
 			? {
-					environment: observation.environment,
+					'environment': observation['environment'],
 					capturedAt: observation.capturedAt ?? '-',
 					// How old the recording is, so a stale observation is
 					// visibly a recording and not a statement about now.
@@ -854,7 +854,7 @@ export function formatStatusReport(report, meta) {
 		`[secret-status] now=${report.now}`,
 		`[secret-status] observation=${
 			report.observed
-				? `observed environment=${observed.environment} captured_at=${observed.capturedAt} age_days=${report.observation?.ageDays ?? '-'}`
+				? `observed environment=${observed['environment']} captured_at=${observed.capturedAt} age_days=${report.observation?.ageDays ?? '-'}`
 				: 'not_observed (the environment half is undecided; rows say NOT_OBSERVED)'
 		}`,
 		`[secret-status] counts rows=${report.counts.rows} required=${report.counts.required} audit_only=${report.counts.auditOnly} drift_failures=${report.counts.driftFailures} overdue=${report.counts.overdue} advisory=${report.counts.advisory}`,

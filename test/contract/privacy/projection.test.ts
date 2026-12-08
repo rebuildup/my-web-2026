@@ -2,13 +2,13 @@
 import { SELF, env } from 'cloudflare:test';
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
-	__resetCapturedMeasurementIdForTests,
 	captureMeasurementId,
 	createPageViewRouteState,
+	resetCapturedMeasurementIdForTests,
 	trackRoutePageView,
 } from '../../../src/editorial/measurement/GoogleAnalytics.tsx';
 import {
-	__resetDocumentAnalyticsConsentForTests,
+	resetDocumentAnalyticsConsentForTests,
 	setDocumentAnalyticsConsent,
 } from '../../../src/editorial/measurement/consent.ts';
 import {
@@ -387,8 +387,8 @@ describe('the analytics payload carries no owner-unapproved data', () => {
 		const cap = captureGtagCalls();
 		try {
 			for (const state of ['unset', 'denied'] as const) {
-				__resetCapturedMeasurementIdForTests();
-				__resetDocumentAnalyticsConsentForTests();
+				resetCapturedMeasurementIdForTests();
+				resetDocumentAnalyticsConsentForTests();
 				captureMeasurementId('G-DUMMYTEST00');
 				setDocumentAnalyticsConsent(state);
 				trackRoutePageView(createPageViewRouteState('/'), '/portfolio');
@@ -396,8 +396,8 @@ describe('the analytics payload carries no owner-unapproved data', () => {
 			expect(cap.calls).toHaveLength(0);
 		} finally {
 			cap.restore();
-			__resetCapturedMeasurementIdForTests();
-			__resetDocumentAnalyticsConsentForTests();
+			resetCapturedMeasurementIdForTests();
+			resetDocumentAnalyticsConsentForTests();
 		}
 	});
 
@@ -410,8 +410,8 @@ describe('the analytics payload carries no owner-unapproved data', () => {
 		// and it stays for that reason.
 		const cap = captureGtagCalls();
 		try {
-			__resetCapturedMeasurementIdForTests();
-			__resetDocumentAnalyticsConsentForTests();
+			resetCapturedMeasurementIdForTests();
+			resetDocumentAnalyticsConsentForTests();
 			captureMeasurementId('G-DUMMYTEST00');
 			setDocumentAnalyticsConsent('granted');
 
@@ -432,8 +432,8 @@ describe('the analytics payload carries no owner-unapproved data', () => {
 			expect(formatLeaks(findJsonLeaks(params))).toBe('no owner-unapproved data found');
 		} finally {
 			cap.restore();
-			__resetCapturedMeasurementIdForTests();
-			__resetDocumentAnalyticsConsentForTests();
+			resetCapturedMeasurementIdForTests();
+			resetDocumentAnalyticsConsentForTests();
 		}
 	});
 });

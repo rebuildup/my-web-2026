@@ -284,19 +284,21 @@ export function writeHarness(repoRoot = REPO_ROOT) {
  */
 export function verifyRenderedRecord(observation, choices = TYPOGRAPHY_GRID_CHOICES) {
 	const failures = [];
-	const document_ = choices.document;
+	const documentRecord = choices.document;
 	const expectedSections = choices.sections;
 	const renderedSections = observation.sections ?? [];
 
-	if (observation.title !== document_.title) {
-		failures.push(`the document title is "${observation.title}", expected "${document_.title}"`);
+	if (observation.title !== documentRecord.title) {
+		failures.push(
+			`the document title is "${observation.title}", expected "${documentRecord.title}"`,
+		);
 	}
 
 	const expectedMeta = [
-		document_.status,
-		document_.source,
-		document_.verification,
-		document_.preview,
+		documentRecord.status,
+		documentRecord.source,
+		documentRecord.verification,
+		documentRecord.preview,
 	];
 	const renderedMeta = observation.meta ?? [];
 	if (renderedMeta.join('\n') !== expectedMeta.join('\n')) {

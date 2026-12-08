@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { createMiddleware } from 'hono/factory';
 import packageJson from '../../package.json';
 import { productionWriteRefusal, resolveDataSource } from '../cloudflare/data-source.ts';
 import { createAuditLogger } from '../logging/logger.ts';
@@ -10,6 +11,7 @@ import { publicErrorResponse } from './core/errors.ts';
 import { corsMiddleware } from './cors/middleware.ts';
 import { githubProfileRouter } from './github-profile/router.ts';
 import { githubReadmeStatsRouter } from './github-readme-stats/router.ts';
+import { managementRouter } from './management/router.ts';
 import { mediaRouter } from './media/router.ts';
 import { sharedCacheIsolation } from './middleware/cache-policy.ts';
 import { csrfGuard } from './middleware/csrf.ts';
@@ -179,6 +181,22 @@ externalBoundary.use('/api/v1/*', async (c, next) => {
 // cross-site write is rejected before authentication, rate limiting,
 // or D1 are touched.
 externalBoundary.use('/api/v1/*', csrfGuard);
+
+// Management data-store privacy headers (Issue #1462, spec §1): EVERY
+// response under `/api/v1/management` — records, orders, snapshot,
+// errors, and the boundary's own 404 — is `private, no-store` and
+// `noindex`. Registered at the boundary (not inside the router) so
+// responses that never reach a handler still carry the contract.
+// `sharedCacheIsolation` (registered first) merges these with its own
+// `Vary` handling; the values agree, so nothing is weakened.
+const managementPrivacyHeaders = createMiddleware(async (c, next) => {
+	await next();
+	c.res.headers.set('Cache-Control', 'private, no-store');
+	c.res.headers.set('X-Robots-Tag', 'noindex');
+});
+externalBoundary.use('/api/v1/management', managementPrivacyHeaders);
+externalBoundary.use('/api/v1/management/*', managementPrivacyHeaders);
+
 externalBoundary.route('/', mediaRouter);
 externalBoundary.route('/', authRouter);
 externalBoundary.route('/', seoRouter);
@@ -191,6 +209,7 @@ externalBoundary.route('/api/v1/github-profile', githubProfileRouter);
 externalBoundary.route('/api/v1/presence', presenceRouter);
 externalBoundary.route('/api/v1/activity', activityRouter);
 externalBoundary.route('/api/v1/stats', statsRouter);
+externalBoundary.route('/api/v1/management', managementRouter);
 
 externalBoundary.get('/api/v1/health', (c) =>
 	c.json({

@@ -102,7 +102,7 @@ function parseArgs(argv) {
 	const args = {
 		execute: false,
 		dryRun: true,
-		environment: 'prod',
+		envName: 'prod',
 		workerContract: 'auto',
 		requireLiveWorker: false,
 	};
@@ -119,7 +119,7 @@ function parseArgs(argv) {
 			args.dryRun = true;
 			explicitMode = '--dry-run';
 		} else if (arg.startsWith('--environment=')) {
-			args.environment = arg.slice('--environment='.length);
+			args.envName = arg.slice('--environment='.length);
 		} else if (arg.startsWith('--config=')) {
 			// Removed in the #247 cleanup: `--config` authorized nothing
 			// and named a file this repository deletes. Rejected, not
@@ -140,9 +140,9 @@ function parseArgs(argv) {
 			throw new Error(`unknown argument: ${arg}`);
 		}
 	}
-	if (args.environment !== 'prod' && args.environment !== 'dev') {
+	if (args.envName !== 'prod' && args.envName !== 'dev') {
 		throw new Error(
-			`--environment must be 'prod' or 'dev' (got: ${JSON.stringify(args.environment)})`,
+			`--environment must be 'prod' or 'dev' (got: ${JSON.stringify(args.envName)})`,
 		);
 	}
 	if (!['auto', 'transition', 'final'].includes(args.workerContract)) {
@@ -303,7 +303,7 @@ async function listInfisicalSecrets(apiUrl, accessToken, workspaceId, env) {
 	const url = new URL(apiUrl);
 	const params = new URLSearchParams({
 		workspaceId,
-		environment: env,
+		'environment': env,
 		viewSecretValue: 'false',
 	});
 	// V3 deprecated LIST endpoint is `GET /api/v3/secrets/raw` (NOT
@@ -415,7 +415,7 @@ async function main() {
 		);
 	}
 
-	console.log(`[check-cf-secrets] environment=${args.environment}`);
+	console.log(`[check-cf-secrets] environment=${args.envName}`);
 	console.log(`[check-cf-secrets] account=${ACCOUNT_ID} worker=${WORKER_NAME}`);
 	console.log(
 		`[check-cf-secrets] deploy-time secret bindings=${JSON.stringify(buildOutputSecrets ?? REQUIRED_RUNTIME_SECRETS)}` +
@@ -427,7 +427,7 @@ async function main() {
 
 	if (args.dryRun) {
 		console.log(
-			`[dry-run] would verify: Infisical ${args.environment} contains ` +
+			`[dry-run] would verify: Infisical ${args.envName} contains ` +
 				`runtime 4-name contract (${RUNTIME_REQUIRED_SECRETS.join(', ')})`,
 		);
 		console.log(
@@ -486,12 +486,12 @@ async function main() {
 
 	let exitCode = 0;
 	try {
-		console.log(`[execute] Listing Infisical ${args.environment} secrets...`);
+		console.log(`[execute] Listing Infisical ${args.envName} secrets...`);
 		const infisicalNames = await listInfisicalSecrets(
 			apiUrl,
 			accessToken,
 			workspaceId,
-			args.environment,
+			args.envName,
 		);
 		const runtimeCheck = compareNameLists(
 			infisicalNames,

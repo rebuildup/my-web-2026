@@ -171,7 +171,7 @@ export function readDefaultEnvCandidate({ configPath, fsExistsSync, fsReadFileSy
 	} catch {
 		return 'dev';
 	}
-	const candidate = cfg?.defaultEnvironment;
+	const candidate = cfg?.['defaultEnvironment'];
 	if (typeof candidate !== 'string' || candidate.length === 0) return 'dev';
 	return candidate;
 }

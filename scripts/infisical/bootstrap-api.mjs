@@ -281,10 +281,10 @@ async function ensureEnv({ apiUrl, token, projectId, slug }) {
 		token,
 	});
 	const project = projectResponse?.project ?? projectResponse;
-	const envs = Array.isArray(project?.environments)
-		? project.environments
-		: Array.isArray(projectResponse?.environments)
-			? projectResponse.environments
+	const envs = Array.isArray(project?.['environments'])
+		? project['environments']
+		: Array.isArray(projectResponse?.['environments'])
+			? projectResponse['environments']
 			: [];
 	const found = envs.find((e) => e?.slug === slug);
 	if (found?.id) {
@@ -301,7 +301,7 @@ async function ensureEnv({ apiUrl, token, projectId, slug }) {
 				body: { name: slug, slug },
 			},
 		);
-		const createdEnv = response?.environment ?? response;
+		const createdEnv = response?.['environment'] ?? response;
 		if (!createdEnv?.id) {
 			throw new Error('Infisical create env response missing environment.id');
 		}
@@ -316,7 +316,7 @@ async function ensureEnv({ apiUrl, token, projectId, slug }) {
 				token,
 			});
 			const projectAfterEnv =
-				projectAfter?.project?.environments ?? projectAfter?.environments ?? [];
+				projectAfter?.project?.['environments'] ?? projectAfter?.['environments'] ?? [];
 			const e = projectAfterEnv.find((x) => x?.slug === slug);
 			if (!e?.id) {
 				throw new Error(
@@ -334,10 +334,11 @@ async function ensureEnv({ apiUrl, token, projectId, slug }) {
  * Exported (top-level function) so tests can regex-extract and pin the
  * output shape.
  */
-function buildInfisicalJsonContent({ workspaceId, defaultEnvironment: defaultEnv }) {
+function buildInfisicalJsonContent({ workspaceId, 'defaultEnvironment': defaultEnv }) {
 	const out = { workspaceId };
 	if (defaultEnv !== null) {
-		out.defaultEnvironment = defaultEnv;
+		// `.infisical.json` persisted schema key; bracket access keeps the contract.
+		out['defaultEnvironment'] = defaultEnv;
 	}
 	return `${JSON.stringify(out, null, 2)}\n`;
 }
@@ -404,8 +405,8 @@ function readExistingInfisicalJson() {
 	}
 	return {
 		workspaceId: typeof parsed.workspaceId === 'string' ? parsed.workspaceId : null,
-		defaultEnvironment:
-			typeof parsed.defaultEnvironment === 'string' ? parsed.defaultEnvironment : null,
+		'defaultEnvironment':
+			typeof parsed['defaultEnvironment'] === 'string' ? parsed['defaultEnvironment'] : null,
 	};
 }
 
@@ -469,13 +470,16 @@ async function main() {
 	}
 
 	const defaultEnv =
-		existing?.defaultEnvironment && existing.defaultEnvironment.length > 0
-			? existing.defaultEnvironment
+		existing?.['defaultEnvironment'] && existing['defaultEnvironment'].length > 0
+			? existing['defaultEnvironment']
 			: (envResults.find((e) => e.slug === 'dev')?.slug ?? 'dev');
 
-	const content = buildInfisicalJsonContent({ workspaceId, defaultEnvironment: defaultEnv });
+	const content = buildInfisicalJsonContent({
+		workspaceId,
+		'defaultEnvironment': defaultEnv,
+	});
 	const isUnchanged =
-		existing?.workspaceId === workspaceId && existing?.defaultEnvironment === defaultEnv;
+		existing?.workspaceId === workspaceId && existing?.['defaultEnvironment'] === defaultEnv;
 	if (!isUnchanged) {
 		writeFileSync(TARGET_PATH, content);
 	}

@@ -3,13 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
 	GoogleAnalytics,
 	GoogleAnalyticsRouteTracker,
-	__resetCapturedMeasurementIdForTests,
 	captureMeasurementId,
 	createPageViewRouteState,
+	resetCapturedMeasurementIdForTests,
 	stripAnalyticsQuery,
 	trackRoutePageView,
 } from './GoogleAnalytics.tsx';
-import { __resetDocumentAnalyticsConsentForTests, setDocumentAnalyticsConsent } from './consent.ts';
+import { resetDocumentAnalyticsConsentForTests, setDocumentAnalyticsConsent } from './consent.ts';
 
 /**
  * GoogleAnalytics component contract (Issue #171, Issue #286).
@@ -55,8 +55,8 @@ function resetAnalyticsGlobals(): void {
 
 describe('GoogleAnalytics — captureMeasurementId', () => {
 	beforeEach(() => {
-		__resetCapturedMeasurementIdForTests();
-		__resetDocumentAnalyticsConsentForTests();
+		resetCapturedMeasurementIdForTests();
+		resetDocumentAnalyticsConsentForTests();
 		// Issue #495: every measurement assertion below runs in a
 		// document that has recorded an affirmative decision. The
 		// consent gate itself is asserted in its own describe block.
@@ -92,8 +92,8 @@ describe('GoogleAnalytics — captureMeasurementId', () => {
 
 describe('GoogleAnalytics — render output', () => {
 	beforeEach(() => {
-		__resetCapturedMeasurementIdForTests();
-		__resetDocumentAnalyticsConsentForTests();
+		resetCapturedMeasurementIdForTests();
+		resetDocumentAnalyticsConsentForTests();
 		// Issue #495: every measurement assertion below runs in a
 		// document that has recorded an affirmative decision. The
 		// consent gate itself is asserted in its own describe block.
@@ -101,8 +101,8 @@ describe('GoogleAnalytics — render output', () => {
 	});
 
 	afterEach(() => {
-		__resetCapturedMeasurementIdForTests();
-		__resetDocumentAnalyticsConsentForTests();
+		resetCapturedMeasurementIdForTests();
+		resetDocumentAnalyticsConsentForTests();
 	});
 
 	it('renders nothing when measurementId is undefined', () => {
@@ -168,8 +168,8 @@ describe('GoogleAnalytics — render output', () => {
 
 describe('GoogleAnalytics — initial-load config (Issue #286)', () => {
 	beforeEach(() => {
-		__resetCapturedMeasurementIdForTests();
-		__resetDocumentAnalyticsConsentForTests();
+		resetCapturedMeasurementIdForTests();
+		resetDocumentAnalyticsConsentForTests();
 		// Issue #495: every measurement assertion below runs in a
 		// document that has recorded an affirmative decision. The
 		// consent gate itself is asserted in its own describe block.
@@ -177,8 +177,8 @@ describe('GoogleAnalytics — initial-load config (Issue #286)', () => {
 	});
 
 	afterEach(() => {
-		__resetCapturedMeasurementIdForTests();
-		__resetDocumentAnalyticsConsentForTests();
+		resetCapturedMeasurementIdForTests();
+		resetDocumentAnalyticsConsentForTests();
 	});
 
 	it('emits exactly one gtag("config") call in the rendered markup', () => {
@@ -193,15 +193,15 @@ describe('GoogleAnalytics — initial-load config (Issue #286)', () => {
 
 describe('GoogleAnalytics — SPA route-change page_view (Issue #286)', () => {
 	beforeEach(() => {
-		__resetCapturedMeasurementIdForTests();
-		__resetDocumentAnalyticsConsentForTests();
+		resetCapturedMeasurementIdForTests();
+		resetDocumentAnalyticsConsentForTests();
 		setDocumentAnalyticsConsent('granted');
 		resetAnalyticsGlobals();
 	});
 
 	afterEach(() => {
-		__resetCapturedMeasurementIdForTests();
-		__resetDocumentAnalyticsConsentForTests();
+		resetCapturedMeasurementIdForTests();
+		resetDocumentAnalyticsConsentForTests();
 		resetAnalyticsGlobals();
 	});
 
@@ -353,14 +353,14 @@ describe('GoogleAnalytics — SPA route-change page_view (Issue #286)', () => {
  */
 describe('GoogleAnalytics — consent gate (Issue #495)', () => {
 	beforeEach(() => {
-		__resetCapturedMeasurementIdForTests();
-		__resetDocumentAnalyticsConsentForTests();
+		resetCapturedMeasurementIdForTests();
+		resetDocumentAnalyticsConsentForTests();
 		resetAnalyticsGlobals();
 	});
 
 	afterEach(() => {
-		__resetCapturedMeasurementIdForTests();
-		__resetDocumentAnalyticsConsentForTests();
+		resetCapturedMeasurementIdForTests();
+		resetDocumentAnalyticsConsentForTests();
 		resetAnalyticsGlobals();
 	});
 
@@ -426,15 +426,15 @@ describe('GoogleAnalytics — consent gate (Issue #495)', () => {
  */
 describe('GoogleAnalytics — analytics log redaction', () => {
 	beforeEach(() => {
-		__resetCapturedMeasurementIdForTests();
-		__resetDocumentAnalyticsConsentForTests();
+		resetCapturedMeasurementIdForTests();
+		resetDocumentAnalyticsConsentForTests();
 		setDocumentAnalyticsConsent('granted');
 		resetAnalyticsGlobals();
 	});
 
 	afterEach(() => {
-		__resetCapturedMeasurementIdForTests();
-		__resetDocumentAnalyticsConsentForTests();
+		resetCapturedMeasurementIdForTests();
+		resetDocumentAnalyticsConsentForTests();
 	});
 
 	it('strips the query string and hash from a location key', () => {

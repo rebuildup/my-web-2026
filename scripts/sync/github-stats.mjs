@@ -245,14 +245,14 @@ export function buildStatsSnapshot({
 		// GraphQL authored totals — any repo the token can see.
 		prsOpenedAllTime: graphqlOk ? (user.pullRequests?.totalCount ?? null) : null,
 		issuesOpenedAllTime: graphqlOk ? (user.issues?.totalCount ?? null) : null,
-		contributedTo: graphqlOk ? (user.repositoriesContributedTo?.totalCount ?? null) : null,
+		contributedTo: graphqlOk ? (user['repositoriesContributedTo']?.totalCount ?? null) : null,
 		followers: graphqlOk ? (user.followers?.totalCount ?? null) : null,
 	};
 
 	const repos = graphqlOk
 		? {
 				owned: user.ownedReposTotalCount ?? null,
-				contributedTo: user.repositoriesContributedTo?.totalCount ?? null,
+				contributedTo: user['repositoriesContributedTo']?.totalCount ?? null,
 				// participated = contributedTo repos not owned (measured
 				// over fetched nodes) + external-public discoveries.
 				// `complete:false` when a directory page cap was hit —
@@ -597,7 +597,7 @@ async function discoverExternalRepos(token) {
 	const names = [
 		...new Set(
 			(body.items ?? [])
-				.map((item) => item?.repository?.full_name)
+				.map((item) => item?.['repository']?.full_name)
 				.filter((n) => typeof n === 'string' && n.length > 0),
 		),
 	].slice(0, EXTERNAL_DISCOVERY_LIMIT);

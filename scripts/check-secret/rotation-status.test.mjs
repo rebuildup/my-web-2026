@@ -127,7 +127,7 @@ describe('name grammar (the status-only boundary)', () => {
 	it('refuses an observation that carries a value instead of a name, without echoing it', () => {
 		const token = 'ExampleValueThatIsNotAName123';
 		const parsed = parseObservation({
-			environment: 'prod',
+			'environment': 'prod',
 			captured_at: '2026-10-18',
 			missing: [token],
 			extra: [],
@@ -139,13 +139,13 @@ describe('name grammar (the status-only boundary)', () => {
 
 	it('flags the tokens a leak guard has to watch', () => {
 		const tokens = collectNonNameTokens({
-			environment: 'prod',
+			'environment': 'prod',
 			captured_at: '2026-10-18',
 			missing: ['MY_WEB_2026_CONSUMER_API_KEY'],
 		});
 		assert.deepEqual(tokens, []);
 		const withValue = collectNonNameTokens({
-			environment: 'prod',
+			'environment': 'prod',
 			missing: ['ExampleValueNotAName123'],
 		});
 		assert.deepEqual(withValue, ['ExampleValueNotAName123']);
@@ -364,7 +364,7 @@ describe('recorded check-cf-secrets transcript', () => {
 	it('reads the name lists the existing script already prints', () => {
 		const parsed = parseObservation(TRANSCRIPT);
 		assert.equal(parsed.ok, true);
-		assert.equal(parsed.observation.environment, 'prod');
+		assert.equal(parsed.observation['environment'], 'prod');
 		assert.equal(parsed.observation.capturedAt, '2026-10-18');
 		assert.deepEqual(parsed.observation.missing, ['MY_WEB_2026_CONSUMER_API_KEY']);
 		assert.deepEqual(parsed.observation.extra, ['EXAMPLE_DEPLOY_CREDENTIAL_NAME']);

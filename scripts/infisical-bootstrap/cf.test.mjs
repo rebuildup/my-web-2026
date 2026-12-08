@@ -160,7 +160,7 @@ function createFakeProvider({
 	const state = { membership };
 	const grantRole = (identityId, role) => ({
 		id: 'mem-1',
-		roles: [{ id: 'r1', role, isTemporary: false }],
+		roles: [{ id: 'r1', role, 'isTemporary': false }],
 		identity: { id: identityId, name: 'my-web-2026-cf-worker' },
 	});
 
@@ -833,7 +833,7 @@ describe('scripts/infisical-bootstrap/cf.mjs', () => {
 			// payload would fail the converge path.
 			assert.match(
 				SOURCE,
-				/requestJson\('PATCH', membershipPath\(projectId, identityId\),\s*\{[\s\S]*?body:\s*\{\s*roles:\s*\[\s*\{\s*role,\s*isTemporary:\s*false\s*\}\s*\]\s*,?\s*\}/,
+				/requestJson\('PATCH', membershipPath\(projectId, identityId\),\s*\{[\s\S]*?body:\s*\{\s*roles:\s*\[\s*\{\s*role,\s*'?isTemporary'?:\s*false\s*\}\s*\]\s*,?\s*\}/,
 			);
 			// Negative: no call site may send the flat body at all.
 			const flatRoleBody = SOURCE.match(/body:\s*\{\s*role\s*,?\s*\}/g);
@@ -948,7 +948,7 @@ describe('scripts/infisical-bootstrap/cf.mjs', () => {
 		});
 
 		it('unwraps the { identityMembership } envelope and the bare shape', () => {
-			const roles = [{ id: 'r1', role: 'viewer', isTemporary: false }];
+			const roles = [{ id: 'r1', role: 'viewer', 'isTemporary': false }];
 			assert.deepEqual(membershipRoleSlugs({ identityMembership: { roles } }), ['viewer']);
 			assert.deepEqual(membershipRoleSlugs({ roles }), ['viewer']);
 		});

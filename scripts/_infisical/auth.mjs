@@ -151,7 +151,7 @@ export function buildCfEnv(baseEnv) {
 }
 
 /** Args for `infisical run`, shared by preflight and digest reads. */
-function buildRunArgs({ environment: envName, projectId, script }) {
+function buildRunArgs({ envName, projectId, script }) {
 	return [
 		'run',
 		'--env',
@@ -181,7 +181,7 @@ function buildRunArgs({ environment: envName, projectId, script }) {
  */
 export async function preflightCliSession({
 	cliPath,
-	environment: envName,
+	envName,
 	projectId,
 	env,
 	spawn = spawnSync,
@@ -190,7 +190,7 @@ export async function preflightCliSession({
 	const result = spawn(
 		cliPath,
 		buildRunArgs({
-			environment: envName,
+			envName,
 			projectId,
 			script: 'process.exit(0)',
 		}),
@@ -226,7 +226,7 @@ export async function compareSecretViaAuth({
 	auth,
 	apiUrl,
 	cliPath,
-	environment: envName,
+	envName,
 	projectId,
 	name,
 	expected,
@@ -240,7 +240,7 @@ export async function compareSecretViaAuth({
 	const expectedDigest = hmacDigest(salt, expected);
 
 	if (auth.mode === AUTH_MODE.TOKEN) {
-		const actual = await readViaToken({ apiUrl, token, environment: envName, name });
+		const actual = await readViaToken({ apiUrl, token, envName, name });
 		if (actual === null) return { status: 'missing' };
 		const actualDigest = hmacDigest(salt, actual);
 		return { status: valuesEqual(actualDigest, expectedDigest) ? 'match' : 'mismatch' };
@@ -262,7 +262,7 @@ export async function compareSecretViaAuth({
 	try {
 		const result = spawn(
 			cliPath,
-			buildRunArgs({ environment: envName, projectId, script: childScript }),
+			buildRunArgs({ envName, projectId, script: childScript }),
 			{
 				env: cliEnv,
 				timeout: timeoutMs,
@@ -305,7 +305,7 @@ export async function materialiseSecret({
 	auth,
 	apiUrl,
 	cliPath,
-	environment: envName,
+	envName,
 	projectId,
 	name,
 	token = null,
@@ -315,7 +315,7 @@ export async function materialiseSecret({
 	timeoutMs = 30_000,
 }) {
 	if (auth.mode === AUTH_MODE.TOKEN) {
-		const value = await readViaToken({ apiUrl, token, environment: envName, name });
+		const value = await readViaToken({ apiUrl, token, envName, name });
 		if (value === null) {
 			throw new Error(`${name} is missing in environment=${envName}`);
 		}
@@ -336,7 +336,7 @@ export async function materialiseSecret({
 
 	const result = spawn(
 		cliPath,
-		buildRunArgs({ environment: envName, projectId, script: childScript }),
+		buildRunArgs({ envName, projectId, script: childScript }),
 		{
 			env: buildInfisicalEnv(env, { mode: AUTH_MODE.CLI }),
 			timeout: timeoutMs,
@@ -369,7 +369,7 @@ export async function secretPresenceViaAuth({
 	auth,
 	apiUrl,
 	cliPath,
-	environment: envName,
+	envName,
 	projectId,
 	name,
 	token = null,
@@ -379,7 +379,7 @@ export async function secretPresenceViaAuth({
 	timeoutMs = 30_000,
 }) {
 	if (auth.mode === AUTH_MODE.TOKEN) {
-		const value = await readViaToken({ apiUrl, token, environment: envName, name });
+		const value = await readViaToken({ apiUrl, token, envName, name });
 		return typeof value === 'string' && value.length > 0;
 	}
 
@@ -395,7 +395,7 @@ export async function secretPresenceViaAuth({
 	try {
 		const result = spawn(
 			cliPath,
-			buildRunArgs({ environment: envName, projectId, script: childScript }),
+			buildRunArgs({ envName, projectId, script: childScript }),
 			{
 				env: buildInfisicalEnv(env, { mode: AUTH_MODE.CLI }),
 				timeout: timeoutMs,
@@ -436,7 +436,7 @@ export async function summarizeSecretPairViaAuth({
 	auth,
 	apiUrl,
 	cliPath,
-	environment: envName,
+	envName,
 	projectId,
 	legacyName,
 	versionedName,
@@ -448,11 +448,11 @@ export async function summarizeSecretPairViaAuth({
 	timeoutMs = 30_000,
 }) {
 	if (auth.mode === AUTH_MODE.TOKEN) {
-		const legacy = await readViaToken({ apiUrl, token, environment: envName, name: legacyName });
+		const legacy = await readViaToken({ apiUrl, token, envName, name: legacyName });
 		const versioned = await readViaToken({
 			apiUrl,
 			token,
-			environment: envName,
+			envName,
 			name: versionedName,
 		});
 		const legacyPresent = typeof legacy === 'string' && legacy.length > 0;
@@ -496,7 +496,7 @@ export async function summarizeSecretPairViaAuth({
 	try {
 		const result = spawn(
 			cliPath,
-			buildRunArgs({ environment: envName, projectId, script: childScript }),
+			buildRunArgs({ envName, projectId, script: childScript }),
 			{
 				env: buildInfisicalEnv(env, { mode: AUTH_MODE.CLI }),
 				timeout: timeoutMs,
@@ -530,7 +530,7 @@ export async function summarizeSecretPairViaAuth({
 export async function resolveInfisicalAuth({
 	env = process.env,
 	cliPath,
-	environment: envName,
+	envName,
 	projectId,
 	spawn = spawnSync,
 }) {
@@ -544,6 +544,6 @@ export async function resolveInfisicalAuth({
 	// preflight pass and then disappear for the later write, violating
 	// the fail-closed-before-mutation contract.
 	const cliEnv = buildInfisicalEnv(env, { mode: AUTH_MODE.CLI });
-	await preflightCliSession({ cliPath, environment: envName, projectId, env: cliEnv, spawn });
+	await preflightCliSession({ cliPath, envName, projectId, env: cliEnv, spawn });
 	return { mode: AUTH_MODE.CLI, token: null };
 }

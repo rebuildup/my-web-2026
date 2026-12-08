@@ -357,12 +357,14 @@ function main() {
 
 	for (const f of dbFiles) {
 		const source = readLegacyRow(join(contentsDir, f));
-		const migration_class = deriveMigrationClass(source);
+		const migrationClass = deriveMigrationClass(source);
 		const role = roleByLegacyId.get(source.legacyId) ?? null;
 		const publication = publicationByLegacyId.get(source.legacyId) ?? 'pending_owner';
-		const available_sections = availableSectionsFromMarkdown(source.markdownBody);
-		const publication_blockers =
-			migration_class === 'mechanical_drop' ? [] : derivePublicationBlockers(source, role);
+		const availableSections = availableSectionsFromMarkdown(source.markdownBody);
+		const publicationBlockers =
+			migrationClass === 'mechanical_drop'
+				? []
+				: derivePublicationBlockers(source, role);
 
 		classified.push({
 			db: f,
@@ -381,10 +383,10 @@ function main() {
 			local_file_count: source.localFileCount ?? 0,
 			other_asset_count: source.otherAssetCount ?? 0,
 			markdown_count: source.markdownCount ?? 0,
-			migration_class,
-			publication: migration_class === 'mechanical_drop' ? null : publication,
-			publication_blockers,
-			available_sections,
+			migration_class: migrationClass,
+			publication: migrationClass === 'mechanical_drop' ? null : publication,
+			publication_blockers: publicationBlockers,
+			available_sections: availableSections,
 			role,
 			role_source: role ? 'role_overrides' : null,
 		});

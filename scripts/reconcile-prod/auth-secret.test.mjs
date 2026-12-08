@@ -81,7 +81,7 @@ test('buildSecretReadUrl includes the four required query parameters', () => {
 	const url = buildSecretReadUrl({
 		apiUrl: 'https://secrets.rebuildup.dev',
 		workspaceId: '89cda9cb-31ab-4ace-afe9-f155024850d1',
-		environment: 'dev',
+		env: 'dev',
 	});
 	const parsed = new URL(url);
 	const params = parsed.searchParams;
@@ -95,7 +95,7 @@ test('buildSecretReadUrl hits /api/v3/secrets/raw/{SECRET_NAME}', () => {
 	const url = buildSecretReadUrl({
 		apiUrl: 'https://secrets.rebuildup.dev',
 		workspaceId: 'ws-id',
-		environment: 'prod',
+		env: 'prod',
 	});
 	const parsed = new URL(url);
 	assert.equal(parsed.pathname, `/api/v3/secrets/raw/${SECRET_NAME}`);
@@ -106,17 +106,17 @@ test('buildSecretReadUrl trims trailing slashes from apiUrl', () => {
 	const a = buildSecretReadUrl({
 		apiUrl: 'https://secrets.rebuildup.dev/',
 		workspaceId: 'ws',
-		environment: 'dev',
+		env: 'dev',
 	});
 	const b = buildSecretReadUrl({
 		apiUrl: 'https://secrets.rebuildup.dev///',
 		workspaceId: 'ws',
-		environment: 'dev',
+		env: 'dev',
 	});
 	const c = buildSecretReadUrl({
 		apiUrl: 'https://secrets.rebuildup.dev',
 		workspaceId: 'ws',
-		environment: 'dev',
+		env: 'dev',
 	});
 	assert.equal(new URL(a).pathname, `/api/v3/secrets/raw/${SECRET_NAME}`);
 	assert.equal(new URL(b).pathname, `/api/v3/secrets/raw/${SECRET_NAME}`);
@@ -130,7 +130,7 @@ test('buildSecretReadUrl omits the `type` query parameter entirely', () => {
 	const url = buildSecretReadUrl({
 		apiUrl: 'https://secrets.rebuildup.dev',
 		workspaceId: 'ws',
-		environment: 'dev',
+		env: 'dev',
 	});
 	const params = new URL(url).searchParams;
 	assert.equal(params.has('type'), false, '`type` must not appear in query');
@@ -153,14 +153,14 @@ test('buildSecretReadUrl does not add or remove params across dev and prod', () 
 		buildSecretReadUrl({
 			apiUrl: 'https://secrets.rebuildup.dev',
 			workspaceId: 'ws',
-			environment: 'dev',
+			env: 'dev',
 		}),
 	).searchParams;
 	const prod = new URL(
 		buildSecretReadUrl({
 			apiUrl: 'https://secrets.rebuildup.dev',
 			workspaceId: 'ws',
-			environment: 'prod',
+			env: 'prod',
 		}),
 	).searchParams;
 	const devKeys = [...dev.keys()].sort();
@@ -190,7 +190,7 @@ test('interpretReadResponse: source/dev 404 + allowMissing=false throws', () => 
 	// response is undefined (because the caller propagated an Error) and
 	// allowMissing is false → must throw with environment context.
 	assert.throws(
-		() => interpretReadResponse({ response: undefined, allowMissing: false, environment: 'dev' }),
+		() => interpretReadResponse({ response: undefined, allowMissing: false, env: 'dev' }),
 		new RegExp(`${SECRET_NAME} is missing or empty in environment=dev`),
 	);
 });
@@ -198,13 +198,13 @@ test('interpretReadResponse: source/dev 404 + allowMissing=false throws', () => 
 test('interpretReadResponse: target/prod 404 + allowMissing=true returns null', () => {
 	// First-write idempotency: prod may not yet have BETTER_AUTH_SECRET
 	// (no prior write). The script must treat that as "absent, OK to write".
-	const result = interpretReadResponse({ response: null, allowMissing: true, environment: 'prod' });
+	const result = interpretReadResponse({ response: null, allowMissing: true, env: 'prod' });
 	assert.equal(result, null);
 });
 
 test('interpretReadResponse: target/prod 404 + allowMissing=false throws', () => {
 	assert.throws(
-		() => interpretReadResponse({ response: null, allowMissing: false, environment: 'prod' }),
+		() => interpretReadResponse({ response: null, allowMissing: false, env: 'prod' }),
 		new RegExp(`${SECRET_NAME} is missing or empty in environment=prod`),
 	);
 });
@@ -216,7 +216,7 @@ test('interpretReadResponse: 200 with wrapped { secret: { secretValue: "" } } th
 			interpretReadResponse({
 				response: { secret: { secretValue: '' } },
 				allowMissing: false,
-				environment: 'dev',
+				env: 'dev',
 			}),
 		new RegExp(`${SECRET_NAME} is missing or empty in environment=dev`),
 	);
@@ -228,7 +228,7 @@ test('interpretReadResponse: 200 with wrapped { secret: { secretValue: 12345 } }
 			interpretReadResponse({
 				response: { secret: { secretValue: 12345 } },
 				allowMissing: false,
-				environment: 'dev',
+				env: 'dev',
 			}),
 		new RegExp(`${SECRET_NAME} is missing or empty in environment=dev`),
 	);
@@ -243,7 +243,7 @@ test('interpretReadResponse: 200 with wrapped { secret: {} } throws', () => {
 			interpretReadResponse({
 				response: { secret: {} },
 				allowMissing: false,
-				environment: 'dev',
+				env: 'dev',
 			}),
 		new RegExp(`${SECRET_NAME} is missing or empty in environment=dev`),
 	);
@@ -254,7 +254,7 @@ test('interpretReadResponse: 200 with wrapped { secret: { secretValue: <v> } } r
 	const result = interpretReadResponse({
 		response: { secret: { secretValue: value } },
 		allowMissing: false,
-		environment: 'dev',
+		env: 'dev',
 	});
 	assert.equal(result, value);
 });
@@ -269,13 +269,13 @@ test('interpretReadResponse: 200 with wrapped { secret: { secretValue: <v>, type
 				_id: 'fake-id',
 				secretValue: value,
 				type: 'shared',
-				environment: 'dev',
+				env: 'dev',
 				secretPath: '/',
 				version: 1,
 			},
 		},
 		allowMissing: false,
-		environment: 'dev',
+		env: 'dev',
 	});
 	assert.equal(result, value);
 });
@@ -290,7 +290,7 @@ test('interpretReadResponse: 200 with OLD flat { secretValue: <v> } throws (regr
 			interpretReadResponse({
 				response: { secretValue: 'placeholder-not-a-real-secret' },
 				allowMissing: false,
-				environment: 'dev',
+				env: 'dev',
 			}),
 		new RegExp(`${SECRET_NAME} is missing or empty in environment=dev`),
 	);

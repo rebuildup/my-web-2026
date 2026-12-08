@@ -455,24 +455,24 @@ export function compareMeasurementConditions(current, before) {
 			mismatches.push({ field, current: currentValue ?? null, before: beforeValue ?? null });
 		}
 	};
-	check('browser', current?.environment?.browser, before?.environment?.browser);
+	check('browser', current?.env?.browser, before?.env?.browser);
 	check(
 		'cpuThrottlingRate',
-		current?.environment?.cpuThrottlingRate,
-		before?.environment?.cpuThrottlingRate,
+		current?.env?.cpuThrottlingRate,
+		before?.env?.cpuThrottlingRate,
 	);
 	check(
 		'networkProfile',
-		current?.environment?.networkProfile?.label,
-		before?.environment?.networkProfile?.label,
+		current?.env?.networkProfile?.label,
+		before?.env?.networkProfile?.label,
 	);
-	check('viewport', current?.environment?.viewport, before?.environment?.viewport);
+	check('viewport', current?.env?.viewport, before?.env?.viewport);
 	check(
 		'deviceScaleFactor',
-		current?.environment?.deviceScaleFactor,
-		before?.environment?.deviceScaleFactor,
+		current?.env?.deviceScaleFactor,
+		before?.env?.deviceScaleFactor,
 	);
-	check('surface', current?.environment?.surface, before?.environment?.surface);
+	check('surface', current?.env?.surface, before?.env?.surface);
 	check('chunkDelayMs', current?.options?.chunkDelayMs, before?.options?.chunkDelayMs);
 	check('stallMs', current?.options?.stallMs, before?.options?.stallMs);
 	check('cycles', current?.options?.cycles, before?.options?.cycles);
@@ -1092,20 +1092,20 @@ async function renderMeasurementPanel(page, report) {
 		const rows = [
 			line(
 				'source SHA',
-				`${payload.environment.sourceSha.slice(0, 12)}${payload.environment.workingTreeDirty ? ' (dirty)' : ''}`,
+				`${payload.env.sourceSha.slice(0, 12)}${payload.env.workingTreeDirty ? ' (dirty)' : ''}`,
 			),
-			line('browser', payload.environment.browser),
+			line('browser', payload.env.browser),
 			line(
 				'viewport / DPR',
-				`${payload.environment.viewport} / ${payload.environment.deviceScaleFactor}`,
+				`${payload.env.viewport} / ${payload.env.deviceScaleFactor}`,
 			),
-			line('CPU throttle', `${payload.environment.cpuThrottlingRate}x (CDP)`),
-			line('network', payload.environment.networkProfile.label),
+			line('CPU throttle', `${payload.env.cpuThrottlingRate}x (CDP)`),
+			line('network', payload.env.networkProfile.label),
 			line(
 				'injected delay',
 				`route chunk +${payload.options.chunkDelayMs}ms · stall leg +${payload.options.stallMs}ms`,
 			),
-			line('surface', payload.environment.surface),
+			line('surface', payload.env.surface),
 			'',
 			line(
 				'leg route-pending',
@@ -1287,7 +1287,7 @@ async function main() {
 				stallMs: options.stallMs,
 				baseUrl,
 			},
-			environment: {
+			env: {
 				sourceSha: git(['rev-parse', 'HEAD']),
 				workingTreeDirty: git(['status', '--porcelain']).length > 0,
 				browser: `Chromium ${browser.version()}`,
@@ -1348,19 +1348,19 @@ async function main() {
 						: 'n/a';
 				report.before = {
 					path: options.compare,
-					sourceSha: before?.environment?.sourceSha ?? 'unknown',
-					sourceShaShort: (before?.environment?.sourceSha ?? 'unknown').slice(0, 12),
+					sourceSha: before?.env?.sourceSha ?? 'unknown',
+					sourceShaShort: (before?.env?.sourceSha ?? 'unknown').slice(0, 12),
 					generatedAt: before?.generatedAt ?? 'unknown',
 					pending: summary(before?.legs?.pending?.verdict),
 					stall: summary(before?.legs?.stall?.verdict),
 					verdict: before?.verdict?.pass ?? null,
 					invocation: {
-						browser: before?.environment?.browser ?? null,
-						cpuThrottlingRate: before?.environment?.cpuThrottlingRate ?? null,
-						networkProfile: before?.environment?.networkProfile?.label ?? null,
-						viewport: before?.environment?.viewport ?? null,
-						deviceScaleFactor: before?.environment?.deviceScaleFactor ?? null,
-						surface: before?.environment?.surface ?? null,
+						browser: before?.env?.browser ?? null,
+						cpuThrottlingRate: before?.env?.cpuThrottlingRate ?? null,
+						networkProfile: before?.env?.networkProfile?.label ?? null,
+						viewport: before?.env?.viewport ?? null,
+						deviceScaleFactor: before?.env?.deviceScaleFactor ?? null,
+						surface: before?.env?.surface ?? null,
 						cycles: before?.options?.cycles ?? null,
 						chunkDelayMs: before?.options?.chunkDelayMs ?? null,
 						stallMs: before?.options?.stallMs ?? null,
@@ -1435,7 +1435,7 @@ async function main() {
 		await context.close();
 
 		process.stdout.write(
-			`\nslow-network-wait-ui report (source ${report.environment.sourceSha.slice(0, 7)}, ${options.cycles} pending navigation(s))\n`,
+			`\nslow-network-wait-ui report (source ${report.env.sourceSha.slice(0, 7)}, ${options.cycles} pending navigation(s))\n`,
 		);
 		const describe = (name, leg) => {
 			if (leg?.skipped) {

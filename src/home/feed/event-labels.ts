@@ -37,7 +37,7 @@ const EVENT_TYPE_LABELS_JA: Readonly<Record<string, string>> = {
 	PullRequestReviewEvent: 'PR レビュー',
 	PushEvent: 'プッシュ',
 	ReleaseEvent: 'リリース',
-	RepositoryEvent: 'リポジトリ',
+	'RepositoryEvent': 'リポジトリ',
 	StatusEvent: 'ステータス',
 	TeamAddEvent: 'チーム追加',
 	WatchEvent: 'スター',

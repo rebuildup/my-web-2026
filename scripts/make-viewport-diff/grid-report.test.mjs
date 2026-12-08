@@ -255,7 +255,7 @@ describe('make-viewport-diff-grid-report — rendering', () => {
 				['junk', { noSlug: true }],
 			]),
 		),
-		environment: { OS: 'test-os', Node: 'test-runtime' },
+		env: { OS: 'test-os', Node: 'test-runtime' },
 		uncovered: [],
 		screenshotPrefix: 'viewport-screenshots',
 		screenshotRoot: '/nonexistent',

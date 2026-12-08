@@ -75,7 +75,6 @@ CREATE TABLE IF NOT EXISTS reaction_emoji_catalog (
 // actor id via `resolveOrIssueActorId` inside the createServerFn
 // handler (P1 review fix — see `addHomeReaction` / `removeHomeReaction`).
 const TEST_ACTOR_ID = 'a'.repeat(32);
-const _TEST_ACTOR_ID_B = 'b'.repeat(32);
 
 async function ensureReactionsSchema(): Promise<void> {
 	for (const stmt of REACTIONS_SQL.split(';')

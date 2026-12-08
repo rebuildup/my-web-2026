@@ -308,7 +308,7 @@ export function buildManifest({
 		schema: SCHEMA,
 		project: facts.project,
 		source: {
-			repository: REPO_URL,
+			'repository': REPO_URL,
 			commit: sourceCommit,
 			branch: sourceBranch,
 			tree: treeState,

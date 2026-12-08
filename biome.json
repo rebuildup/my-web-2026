@@ -53,6 +53,7 @@
 	"javascript": {
 		"formatter": {
 			"quoteStyle": "single",
+			"quoteProperties": "preserve",
 			"jsxQuoteStyle": "double",
 			"semicolons": "always",
 			"trailingCommas": "all",

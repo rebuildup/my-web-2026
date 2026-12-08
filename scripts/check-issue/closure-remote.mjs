@@ -276,7 +276,7 @@ i${offset}: issue(number: ${number}) {
 		if (Array.isArray(payload?.errors) && payload.errors.length > 0) {
 			throw new Error(`github graphql returned an error (${payload.errors[0].message})`);
 		}
-		const repo = payload?.data?.repository;
+		const repo = payload?.data?.['repository'];
 		if (!repo) {
 			throw new Error('github graphql returned no repo');
 		}

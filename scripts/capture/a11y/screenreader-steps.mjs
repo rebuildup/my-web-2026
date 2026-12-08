@@ -128,7 +128,7 @@ export function sheetRows(ledger) {
 		operation: step.operation,
 		surface: step.surface,
 		assistiveTechnology: step.assistiveTechnology,
-		environment: step.environment,
+		'environment': step['environment'],
 		expectedAnnounce: step.expectedAnnounce,
 		observedAnnounce: cellValue(step, 'observedAnnounce'),
 		performer: cellValue(step, 'performer'),
@@ -162,7 +162,7 @@ export function renderSheetHtml(ledger, summary, violations) {
 				)}</div></td>
 				<td>${escapeHtml(surface)}</td>
 				<td>${escapeHtml(row.assistiveTechnology)}<div class="env">${escapeHtml(
-					row.environment,
+					row['environment'],
 				)}</div></td>
 				<td class="expected">${escapeHtml(row.expectedAnnounce)}</td>
 				<td class="human">${escapeHtml(row.observedAnnounce)}</td>

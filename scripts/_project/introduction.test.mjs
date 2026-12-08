@@ -204,7 +204,7 @@ describe('extraction and sanitization', () => {
 		assert.match(lead, /user-level configuration/);
 		assert.match(lead, /pc-setup/);
 		assert.doesNotMatch(lead, /<a|<\/|\$HOME bootstrap/);
-		assert.deepEqual(introduction.relatedRepositories, [
+		assert.deepEqual(introduction['relatedRepositories'], [
 			{
 				repo: 'pc-setup',
 				url: 'https://github.com/rebuildup/pc-setup',

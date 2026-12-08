@@ -155,8 +155,8 @@ export function parseManifest(raw, source = 'manifest') {
 			throw new Error(`${source}: actions["${name}"].ref must name the upstream tag`);
 		}
 		if (
-			typeof entry?.repository !== 'string' ||
-			!/^https:\/\/github\.com\//.test(entry.repository)
+			typeof entry?.['repository'] !== 'string' ||
+			!/^https:\/\/github\.com\//.test(entry['repository'])
 		) {
 			throw new Error(
 				`${source}: actions["${name}"].repository must be the https://github.com/ source URL`,

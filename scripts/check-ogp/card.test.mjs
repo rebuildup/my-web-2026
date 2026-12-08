@@ -228,9 +228,9 @@ describe('ogp card engine — every rule can fail', () => {
 			{ property: 'og:image:width', content: '1600px' },
 			{ property: 'og:image:height', content: '' },
 		];
-		const rules_ = rules(evaluate(PROJECT, tags).findings);
-		assert.equal(rules_.length, 2, 'one finding per malformed dimension');
-		assert.ok(rules_.every((rule) => rule === 'card.image-dimensions'));
+		const ruleIds = rules(evaluate(PROJECT, tags).findings);
+		assert.equal(ruleIds.length, 2, 'one finding per malformed dimension');
+		assert.ok(ruleIds.every((rule) => rule === 'card.image-dimensions'));
 	});
 
 	it('reports an image on a surface that declares it publishes none', () => {

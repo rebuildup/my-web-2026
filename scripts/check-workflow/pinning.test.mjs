@@ -55,7 +55,7 @@ const BASE_MANIFEST = {
 		'actions/checkout': {
 			sha: CHECKOUT_SHA,
 			ref: 'v4.4.0',
-			repository: 'https://github.com/actions/checkout',
+			'repository': 'https://github.com/actions/checkout',
 			reviewed_on: '2026-10-18',
 			review_issue: 472,
 		},
@@ -761,7 +761,7 @@ describe('manifest parsing', () => {
 					JSON.stringify({
 						schema_version: 1,
 						actions: {
-							'actions/checkout': { sha: 'v4', ref: 'v4', repository: 'https://github.com/x/y' },
+							'actions/checkout': { sha: 'v4', ref: 'v4', 'repository': 'https://github.com/x/y' },
 						},
 					}),
 				),
@@ -773,7 +773,7 @@ describe('manifest parsing', () => {
 					JSON.stringify({
 						schema_version: 1,
 						actions: {
-							'actions/checkout': { sha: CHECKOUT_SHA, ref: 'v4', repository: 'http://x' },
+							'actions/checkout': { sha: CHECKOUT_SHA, ref: 'v4', 'repository': 'http://x' },
 						},
 					}),
 				),

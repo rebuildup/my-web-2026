@@ -44,8 +44,8 @@ export class ReactionReferenceError extends Error {
 }
 
 export interface UpsertReactionInput {
-	target_key: string;
-	actor_id: string;
+	'target_key': string;
+	'actor_id': string;
 	principal: string;
 	kind: ReactionKind;
 	value: string;

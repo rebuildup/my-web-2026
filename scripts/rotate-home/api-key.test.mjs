@@ -152,7 +152,7 @@ describe('scripts/rotate-home/api-key.mjs (Issue #74)', () => {
 		it('defaults to --dry-run + prod + remote + default api-url', () => {
 			const result = parseArgs([]);
 			assert.equal(result.mode, 'dry-run');
-			assert.equal(result.environment, 'prod');
+			assert.equal(result.envName, 'prod');
 			assert.equal(result.target, 'remote');
 			assert.equal(result.apiUrl, 'https://secrets.rebuildup.dev');
 			assert.equal(result.disableRowId, null);
@@ -182,9 +182,9 @@ describe('scripts/rotate-home/api-key.mjs (Issue #74)', () => {
 
 		it('--environment must be prod', () => {
 			// default is prod
-			assert.equal(parseArgs([]).environment, 'prod');
+			assert.equal(parseArgs([]).envName, 'prod');
 			// explicit prod
-			assert.equal(parseArgs(['--environment=prod']).environment, 'prod');
+			assert.equal(parseArgs(['--environment=prod']).envName, 'prod');
 		});
 
 		it('--environment=dev rejected (production-only script)', () => {
@@ -941,7 +941,7 @@ describe('scripts/rotate-home/api-key.mjs (Issue #74)', () => {
 			const _child = spawnInfisicalSet({
 				cliPath: '/fake/infisical',
 				yamlPath: '/tmp/rotate.yaml',
-				environment: 'prod',
+				envName: 'prod',
 				workspaceId: 'ws-abc-123',
 				env: process.env,
 				spawnFn: captureSpawn(0, (c) => {
@@ -969,7 +969,7 @@ describe('scripts/rotate-home/api-key.mjs (Issue #74)', () => {
 			spawnInfisicalSet({
 				cliPath: '/fake/infisical',
 				yamlPath: '/tmp/rotate.yaml',
-				environment: 'prod',
+				envName: 'prod',
 				workspaceId: 'ws-abc-123',
 				env: process.env,
 				spawnFn: captureSpawn(0, (c) => {
@@ -1115,7 +1115,7 @@ describe('Infisical raw-secret read contract (consumer API key)', () => {
 		const url = buildSecretReadUrl({
 			apiUrl: 'https://secrets.rebuildup.dev/',
 			workspaceId: 'workspace-id',
-			environment: 'prod',
+			envName: 'prod',
 			name: SECRET_NAME,
 		});
 		const parsed = new URL(url);
@@ -1142,7 +1142,7 @@ describe('Infisical raw-secret read contract (consumer API key)', () => {
 			interpretInfisicalReadResponse({
 				response: { secret: { secretValue: value, type: 'shared' } },
 				allowMissing: false,
-				environment: 'prod',
+				envName: 'prod',
 				name: SECRET_NAME,
 			}),
 			value,
@@ -1155,7 +1155,7 @@ describe('Infisical raw-secret read contract (consumer API key)', () => {
 				interpretInfisicalReadResponse({
 					response: { secretValue: 'placeholder-not-a-real-secret' },
 					allowMissing: false,
-					environment: 'prod',
+					envName: 'prod',
 					name: SECRET_NAME,
 				}),
 			/missing or empty/,
@@ -1167,7 +1167,7 @@ describe('Infisical raw-secret read contract (consumer API key)', () => {
 			interpretInfisicalReadResponse({
 				response: null,
 				allowMissing: true,
-				environment: 'prod',
+				envName: 'prod',
 				name: SECRET_NAME,
 			}),
 			null,
@@ -1177,7 +1177,7 @@ describe('Infisical raw-secret read contract (consumer API key)', () => {
 				interpretInfisicalReadResponse({
 					response: null,
 					allowMissing: false,
-					environment: 'prod',
+					envName: 'prod',
 					name: SECRET_NAME,
 				}),
 			/missing or empty/,

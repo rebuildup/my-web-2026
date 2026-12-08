@@ -22,7 +22,7 @@ describe('scripts/phase-3-plus/prod-flip.mjs', () => {
 			const result = parseArgs([]);
 			assert.equal(result.execute, false);
 			assert.equal(result.operation, 'flip');
-			assert.equal(result.environment, 'prod');
+			assert.equal(result.envName, 'prod');
 		});
 
 		it('--execute alone is the canonical flip combo (flip is the default operation)', () => {
@@ -260,7 +260,7 @@ describe('scripts/phase-3-plus/prod-flip.mjs', () => {
 		it('pins secrets set to the preflighted project id', () => {
 			const argv = buildInfisicalSetArgs({
 				yamlPath: '/tmp/foo.yaml',
-				environment: 'prod',
+				envName: 'prod',
 				projectId: 'project-123',
 			});
 			assert.deepEqual(argv, [
@@ -455,7 +455,7 @@ describe('scripts/phase-3-plus/prod-flip.mjs', () => {
 			const fakeCliPath = '/tmp/fake-native-infisical';
 			spawnInfisicalSet({
 				yamlPath: '/tmp/foo.yaml',
-				environment: 'prod',
+				envName: 'prod',
 				projectId: 'project-123',
 				env: { FOO: 'bar' },
 				deps: {
@@ -490,7 +490,7 @@ describe('scripts/phase-3-plus/prod-flip.mjs', () => {
 			const fakeChild = { stdin: { write() {}, end() {} } };
 			spawnInfisicalSet({
 				yamlPath: '/tmp/foo.yaml',
-				environment: 'prod',
+				envName: 'prod',
 				projectId: 'project-123',
 				env: {},
 				deps: {

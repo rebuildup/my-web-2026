@@ -292,7 +292,7 @@ describe('isLoopbackOrigin', () => {
 describe('compareMeasurementConditions', () => {
 	const current = {
 		options: { cycles: 5 },
-		environment: {
+		env: {
 			browser: 'Chromium 1',
 			cpuThrottlingRate: 4,
 			networkProfile: { label: 'Slow 4G' },
@@ -310,8 +310,8 @@ describe('compareMeasurementConditions', () => {
 
 	it('reports every differing condition instead of silently comparing', () => {
 		const before = JSON.parse(JSON.stringify(current));
-		before.environment.browser = 'Chromium 0';
-		before.environment.cpuThrottlingRate = 1;
+		before.env.browser = 'Chromium 0';
+		before.env.cpuThrottlingRate = 1;
 		before.options.cycles = 3;
 		const result = compareMeasurementConditions(current, before);
 		assert.equal(result.comparable, false);
@@ -779,7 +779,7 @@ describe('an unreadable --compare input fails the run', () => {
 
 describe('compareMeasurementConditions: the surface must be the real one', () => {
 	const report = (overrides) => ({
-		environment: {
+		env: {
 			browser: 'Chromium 153.0.8010.12',
 			cpuThrottlingRate: 4,
 			networkProfile: { label: 'Slow 4G (CDP Network.emulateNetworkConditions)' },

@@ -73,7 +73,7 @@ describe('parseArgs', () => {
 	it('defaults to --dry-run + --environment=dev', () => {
 		const result = parseArgs([]);
 		assert.equal(result.mode, 'dry-run');
-		assert.equal(result.environment, 'dev');
+		assert.equal(result.envName, 'dev');
 		assert.equal(result.apiUrl, 'https://secrets.rebuildup.dev');
 		assert.equal(result.bytesOverride, null);
 	});
@@ -81,7 +81,7 @@ describe('parseArgs', () => {
 	it('--execute sets mode=execute', () => {
 		const result = parseArgs(['--execute']);
 		assert.equal(result.mode, 'execute');
-		assert.equal(result.environment, 'dev');
+		assert.equal(result.envName, 'dev');
 	});
 
 	it('--dry-run explicit is accepted', () => {
@@ -109,7 +109,7 @@ describe('parseArgs', () => {
 
 	it('accepts --environment=dev', () => {
 		const result = parseArgs(['--execute', '--environment=dev']);
-		assert.equal(result.environment, 'dev');
+		assert.equal(result.envName, 'dev');
 	});
 
 	it('rejects unknown arguments', () => {
@@ -280,7 +280,7 @@ describe('Infisical raw-secret read contract (dev driver, PR #151)', () => {
 		const out = interpretInfisicalReadResponse({
 			response: { secret: { secretValue: value, type: 'shared' } },
 			allowMissing: false,
-			environment: 'dev',
+			envName: 'dev',
 			name: SECRET_NAME_LEGACY,
 		});
 		assert.equal(out, value);
@@ -291,7 +291,7 @@ describe('Infisical raw-secret read contract (dev driver, PR #151)', () => {
 			interpretInfisicalReadResponse({
 				response: null,
 				allowMissing: true,
-				environment: 'dev',
+				envName: 'dev',
 				name: SECRET_NAME_LEGACY,
 			}),
 			null,
@@ -304,7 +304,7 @@ describe('Infisical raw-secret read contract (dev driver, PR #151)', () => {
 				interpretInfisicalReadResponse({
 					response: null,
 					allowMissing: false,
-					environment: 'dev',
+					envName: 'dev',
 					name: SECRET_NAME_LEGACY,
 				}),
 			/missing or empty/,
@@ -317,7 +317,7 @@ describe('Infisical raw-secret read contract (dev driver, PR #151)', () => {
 				interpretInfisicalReadResponse({
 					response: { secret: { secretValue: '' } },
 					allowMissing: false,
-					environment: 'dev',
+					envName: 'dev',
 					name: SECRET_NAME_LEGACY,
 				}),
 			/missing or empty/,
@@ -399,7 +399,7 @@ describe('runInfisicalSet subprocess contract', () => {
 		const result = await runInfisicalSet({
 			cliPath: '/path/to/infisical',
 			yamlPath: '/tmp/my-web-2026-issue-139-abc/rotate-dev.yaml',
-			environment: 'dev',
+			envName: 'dev',
 			workspaceId: 'project-123',
 			env: { INFISICAL_TOKEN: 'tok' },
 			deps: { spawn: spawnFn },
@@ -423,7 +423,7 @@ describe('runInfisicalSet subprocess contract', () => {
 		const result = await runInfisicalSet({
 			cliPath: '/path/to/infisical',
 			yamlPath: '/tmp/x.yaml',
-			environment: 'dev',
+			envName: 'dev',
 			workspaceId: 'project-123',
 			env: { INFISICAL_TOKEN: 'tok' },
 			deps: { spawn: spawnFn },
@@ -436,7 +436,7 @@ describe('runInfisicalSet subprocess contract', () => {
 		await runInfisicalSet({
 			cliPath: '/path/to/infisical',
 			yamlPath: '/tmp/x.yaml',
-			environment: 'dev',
+			envName: 'dev',
 			workspaceId: 'project-123',
 			env: {
 				INFISICAL_TOKEN: 'writer-tok',

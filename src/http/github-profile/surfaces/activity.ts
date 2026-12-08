@@ -366,7 +366,6 @@ export function renderActivitySvg(payload: unknown): string {
 export const ACTIVITY_MOBILE_WIDTH = 560;
 const MOBILE_PAD = 24;
 const MOBILE_PANEL_W = ACTIVITY_MOBILE_WIDTH - MOBILE_PAD * 2;
-const _MOBILE_CONTENT_X = MOBILE_PAD + 28;
 const MOBILE_MAX_REPO_ROWS = 10;
 const MOBILE_MAX_FEED_ROWS = 10;
 const MOBILE_ROW_H = 34;

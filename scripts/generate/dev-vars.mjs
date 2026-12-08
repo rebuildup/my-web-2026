@@ -272,11 +272,11 @@ function httpsJson({ method, url, headers, body }) {
 	});
 }
 
-async function listInfisicalSecrets({ apiUrl, accessToken, workspaceId, environment: env }) {
+async function listInfisicalSecrets({ apiUrl, accessToken, workspaceId, env }) {
 	const url = new URL(apiUrl);
 	const params = new URLSearchParams({
 		workspaceId,
-		environment: env,
+		'environment': env,
 		viewSecretValue: 'true',
 	});
 	return httpsJson({
@@ -371,7 +371,7 @@ export async function runMain({
 	if (resolvedEnv === null) {
 		const cfgPath = resolve(repoRoot, '.infisical.json');
 		const cfg = JSON.parse(readFileSync(cfgPath, 'utf8'));
-		resolvedEnv = cfg?.defaultEnvironment ?? 'dev';
+		resolvedEnv = cfg?.['defaultEnvironment'] ?? 'dev';
 	}
 
 	// Operator-mandated prod hard-reject. ANY value the operator might
@@ -398,7 +398,7 @@ export async function runMain({
 		apiUrl,
 		accessToken,
 		workspaceId,
-		environment: resolvedEnv,
+		env: resolvedEnv,
 	});
 	const all = parseSecretsResponse(JSON.stringify(response));
 	const requiredSet = new Set(required);

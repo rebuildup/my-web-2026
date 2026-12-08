@@ -80,7 +80,7 @@ for (const abs of walk(SRC)) {
 const lineOf = (sf, node) => ts.getLineAndCharacterOfPosition(sf, node.getStart(sf)).line + 1;
 
 function propName(name) {
-	if (ts.isIdentifier(name) || ts.isStringLiteral(name) || ts.isNumericLiteral(name)) {
+	if (ts['isIdentifier'](name) || ts.isStringLiteral(name) || ts.isNumericLiteral(name)) {
 		return name.text;
 	}
 	return null;
@@ -93,7 +93,7 @@ function literalValue(init) {
 
 function jsxTagName(node) {
 	const n = node.tagName;
-	return ts.isIdentifier(n) ? n.text : null;
+	return ts['isIdentifier'](n) ? n.text : null;
 }
 
 // ---------- violation collection ----------
@@ -262,7 +262,7 @@ function jsxClassNameObjects(attr, constCss) {
 	};
 	const visit = (n) => {
 		if (ts.isObjectLiteralExpression(n)) push(n);
-		if (ts.isIdentifier(n) && constCss.has(n.text)) {
+		if (ts['isIdentifier'](n) && constCss.has(n.text)) {
 			for (const o of constCss.get(n.text)) push(o);
 		}
 		ts.forEachChild(n, visit);
@@ -275,10 +275,10 @@ function buildConstCssMap(sf) {
 	// const name -> [ObjectLiteralExpression] for `const x = css({...})`
 	const map = new Map();
 	const visit = (node) => {
-		if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer) {
+		if (ts.isVariableDeclaration(node) && ts['isIdentifier'](node.name) && node.initializer) {
 			const init = node.initializer;
 			if (ts.isCallExpression(init)) {
-				const callee = ts.isIdentifier(init.expression)
+				const callee = ts['isIdentifier'](init.expression)
 					? init.expression.text
 					: init.expression.getText(sf).split('.').pop();
 				if (CSS_CALLS.has(callee)) {
@@ -362,7 +362,7 @@ for (const { abs, rel } of files) {
 		// css()/cva() object literals -> full clause scan + C-7 dedup
 		if (ts.isCallExpression(node)) {
 			const exprText = node.expression.getText(sf);
-			const callee = ts.isIdentifier(node.expression)
+			const callee = ts['isIdentifier'](node.expression)
 				? node.expression.text
 				: exprText.split('.').pop();
 			if (CSS_CALLS.has(callee)) {

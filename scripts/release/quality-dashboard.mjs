@@ -520,7 +520,7 @@ export function describeBrowser(root = REPO_ROOT) {
 
 /** Machine description of where a verdict was produced. */
 export function describeEnv({ root = REPO_ROOT, runRecord = null, sha = null } = {}) {
-	const recorded = runRecord?.environment ?? null;
+	const recorded = runRecord?.env ?? null;
 	const cpus = os.cpus();
 	return {
 		// The SHA and the capture time belong to the record root, not to
@@ -583,7 +583,7 @@ export function readRunRecord({ root = REPO_ROOT, runRecordPath = DEFAULT_RUN_RE
 export function buildDashboard({ root = REPO_ROOT, runRecordPath = DEFAULT_RUN_RECORD_PATH } = {}) {
 	const { errors, roster, families } = loadRoster({ root });
 	if (errors.length > 0) {
-		return { errors, rows: [], summary: emptySummary(), environment: null, sourceSha: null };
+		return { errors, rows: [], summary: emptySummary(), env: null, sourceSha: null };
 	}
 	const sha = headSha(root);
 	const { record: runRecord, problem: recordProblem } = readRunRecord({ root, runRecordPath });
@@ -604,7 +604,7 @@ export function buildDashboard({ root = REPO_ROOT, runRecordPath = DEFAULT_RUN_R
 		roster,
 		rows,
 		summary: summarize(rows),
-		environment: describeEnv({ root, runRecord, sha }),
+		env: describeEnv({ root, runRecord, sha }),
 		sourceSha: sha,
 		runRecordPath,
 		runRecord,
@@ -705,7 +705,7 @@ function artefactSize(root, path) {
  * or a network.
  */
 export function renderDashboardHtml({ dashboard, root = REPO_ROOT }) {
-	const { rows, summary, environment: envInfo } = dashboard;
+	const { rows, summary, env: envInfo } = dashboard;
 	const groups = dashboard.roster.groups ?? [];
 	const byGroup = groups.map((group) => ({
 		...group,

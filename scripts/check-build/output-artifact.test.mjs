@@ -60,7 +60,7 @@ function fixture({ files = { 'workers/default/bundle/worker.js': 'export default
 		schema: 'my-web-2026/artifact-attestation/v1',
 		project: { name: 'my-web-2026', version: '9.9.9' },
 		source: {
-			repository: 'https://github.com/rebuildup/my-web-2026',
+			'repository': 'https://github.com/rebuildup/my-web-2026',
 			commit: '93b999dd4562a1a8f61f6a73d1e9510f08ede075',
 			branch: 'main',
 			tree: 'clean',

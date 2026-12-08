@@ -738,9 +738,9 @@ function main(argv) {
 	}
 
 	if (result.errors.length === 0) {
-		const { pass, fail, not_run, not_applicable } = result.summary;
+		const { pass, fail, not_run: notRun, not_applicable: notApplicable } = result.summary;
 		process.stdout.write(
-			`ASVS coverage ledger OK: ${result.rows.length} selected, ${pass} pass, ${fail} fail, ${not_run} not run (unverified), ${not_applicable} N/A\n`,
+			`ASVS coverage ledger OK: ${result.rows.length} selected, ${pass} pass, ${fail} fail, ${notRun} not run (unverified), ${notApplicable} N/A\n`,
 		);
 		return 0;
 	}

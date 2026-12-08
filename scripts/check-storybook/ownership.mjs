@@ -578,9 +578,10 @@ function isHandlerConfinedEdge(edge, handlerRanges) {
  * because the start compiler plugin is what removes that body from the
  * client build. See `isHandlerConfinedEdge`.
  */
-function clientReachableEdges(module_) {
-	return module_.edges.filter(
-		(edge) => !isTypeOnlyEdge(edge) && !isHandlerConfinedEdge(edge, module_.handlerRanges),
+function clientReachableEdges(moduleInfo) {
+	return moduleInfo.edges.filter(
+		(edge) =>
+			!isTypeOnlyEdge(edge) && !isHandlerConfinedEdge(edge, moduleInfo.handlerRanges),
 	);
 }
 
@@ -746,9 +747,9 @@ function inspectStory(root, srcRoot, storyFile) {
 		modules.add(file);
 
 		const fromRel = toPosix(relative(root, file));
-		const module_ = analyze(file);
+		const moduleInfo = analyze(file);
 
-		for (const edge of clientReachableEdges(module_)) {
+		for (const edge of clientReachableEdges(moduleInfo)) {
 			if (isTypeOnlyEdge(edge)) continue;
 			const label = `${fromRel} -> ${edge.specifier}`;
 

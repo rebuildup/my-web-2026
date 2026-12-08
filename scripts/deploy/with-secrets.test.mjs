@@ -384,7 +384,7 @@ describe('scripts/deploy/with-secrets.mjs', () => {
 		it('pins transition contract before deploy', async () => {
 			const buildPreflightArgs = await loadBuildPreflightArgs();
 			const argv = buildPreflightArgs({
-				environment: 'prod',
+				envName: 'prod',
 				workerContract: 'transition',
 			});
 			assert.deepEqual(argv.slice(1), [
@@ -426,7 +426,7 @@ describe('scripts/deploy/with-secrets.mjs', () => {
 			const argv = buildInnerArgs({
 				infisicalCli: '/usr/local/bin/infisical',
 				workspaceId: VALID_UUID,
-				environment: 'prod',
+				envName: 'prod',
 				domain: 'https://secrets.rebuildup.dev',
 				execute: true,
 			});
@@ -449,7 +449,7 @@ describe('scripts/deploy/with-secrets.mjs', () => {
 			const argv = buildInnerArgs({
 				infisicalCli: '/usr/local/bin/infisical',
 				workspaceId: VALID_UUID,
-				environment: 'prod',
+				envName: 'prod',
 				domain: 'https://secrets.rebuildup.dev',
 				execute: true,
 			});
@@ -467,7 +467,7 @@ describe('scripts/deploy/with-secrets.mjs', () => {
 			const argv = buildInnerArgs({
 				infisicalCli: '/usr/local/bin/infisical',
 				workspaceId: VALID_UUID,
-				environment: 'dev',
+				envName: 'dev',
 				domain: 'https://secrets.rebuildup.dev',
 				execute: false,
 			});
@@ -479,7 +479,7 @@ describe('scripts/deploy/with-secrets.mjs', () => {
 			const argv = buildInnerArgs({
 				infisicalCli: '/usr/local/bin/infisical',
 				workspaceId: VALID_UUID,
-				environment: 'prod',
+				envName: 'prod',
 				domain: 'https://secrets.rebuildup.dev',
 				execute: true,
 			});

@@ -164,12 +164,12 @@ describe('infisical-seed.mjs', () => {
 
 		it('defaults to dev environment when --env is omitted', () => {
 			const out = parseArgs([]);
-			assert.equal(out.environment, 'dev');
+			assert.equal(out.envName, 'dev');
 		});
 
 		it('accepts --env=dev explicitly', () => {
 			const out = parseArgs(['--env=dev']);
-			assert.equal(out.environment, 'dev');
+			assert.equal(out.envName, 'dev');
 		});
 
 		it('rejects --env=prod (operator-only post-#67 work)', () => {

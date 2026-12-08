@@ -80,7 +80,7 @@ export interface ProjectIntroduction {
 	readonly title: string;
 	readonly lead: readonly RichTextNode[];
 	readonly sections: readonly IntroductionSection[];
-	readonly relatedRepositories: readonly RelatedRepo[];
+	readonly 'relatedRepositories': readonly RelatedRepo[];
 }
 
 /** A committed snapshot as written by the sync script. */

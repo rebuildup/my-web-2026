@@ -179,7 +179,7 @@ describe('buildRunRecord', () => {
 		const record = buildRunRecord({
 			sourceSha: 'abc123def456',
 			capturedAt: '2026-10-19T00:00:00.000Z',
-			environment: { runner: 'local', node: process.version },
+			env: { runner: 'local', node: process.version },
 			runs: [
 				{ id: 'b', exit_code: 0, duration_ms: 10, artifacts: [] },
 				{ id: 'a', exit_code: 1, duration_ms: 20, artifacts: [] },

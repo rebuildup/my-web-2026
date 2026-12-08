@@ -125,7 +125,7 @@ const html = renderReportHtml({
 	report: vitestReport,
 	registry: JSON.parse(readFileSync(CONTRACT, 'utf8')),
 	snapshot: JSON.parse(readFileSync(SNAPSHOT, 'utf8')),
-	environment: {
+	env: {
 		node: `Node ${process.version}`,
 		platform: `${process.platform} ${process.arch}`,
 		vitest: vitestReport?.version ?? 'vitest',

@@ -1,13 +1,13 @@
 import { cleanup, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { AnalyticsConsentControl, AnalyticsGate } from './AnalyticsConsent.tsx';
-import { __resetCapturedMeasurementIdForTests } from './GoogleAnalytics.tsx';
+import { resetCapturedMeasurementIdForTests } from './GoogleAnalytics.tsx';
 import {
 	ANALYTICS_CONSENT_STORAGE_KEY,
-	__resetDocumentAnalyticsConsentForTests,
 	analyticsMeasurementAllowed,
 	getDocumentAnalyticsConsent,
 	isAnalyticsMountPath,
+	resetDocumentAnalyticsConsentForTests,
 } from './consent.ts';
 
 /**
@@ -126,8 +126,8 @@ let storageFixture: ReturnType<typeof installFakeStorage>;
 
 beforeEach(() => {
 	storageFixture = installFakeStorage();
-	__resetCapturedMeasurementIdForTests();
-	__resetDocumentAnalyticsConsentForTests();
+	resetCapturedMeasurementIdForTests();
+	resetDocumentAnalyticsConsentForTests();
 	removeAnalyticsScripts();
 });
 
@@ -135,8 +135,8 @@ afterEach(() => {
 	cleanup();
 	removeAnalyticsScripts();
 	storageFixture.remove();
-	__resetCapturedMeasurementIdForTests();
-	__resetDocumentAnalyticsConsentForTests();
+	resetCapturedMeasurementIdForTests();
+	resetDocumentAnalyticsConsentForTests();
 });
 
 describe('the mount site on a public path', () => {

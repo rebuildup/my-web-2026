@@ -43,7 +43,7 @@ describe('api-directory catalog', () => {
 		for (const entry of publicApiCatalog) {
 			expect(entry.path).toBeTruthy();
 			expect(entry.method).toBeTruthy();
-			expect(['GET', 'HEAD', 'POST', 'PUT', 'DELETE']).toContain(entry.method);
+			expect(['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE']).toContain(entry.method);
 			expect(['anonymous', 'credentialed']).toContain(entry.authentication);
 			expect(entry.errorForm).toBeTruthy();
 			expect(entry.purpose).toBeTruthy();

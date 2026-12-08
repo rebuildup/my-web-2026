@@ -69,7 +69,6 @@ import { assertNoKeyInText } from '../lib/runtime/key-set.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 const FIXTURE_DIR = resolve(ROOT, 'quality', 'fixtures', 'r2-media-restore');
-const _DEFAULT_HTML = resolve(ROOT, '.tmp', 'r2-restore-proof.html');
 
 /**
  * Rendered in this order: the two passing states, then the refusals

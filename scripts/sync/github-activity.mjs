@@ -398,7 +398,7 @@ async function discoverExternalPublicRepos(gh, token) {
 		const names = [
 			...new Set(
 				(body.items ?? [])
-					.map((item) => item?.repository?.full_name)
+					.map((item) => item?.['repository']?.full_name)
 					.filter((n) => typeof n === 'string' && n.length > 0),
 			),
 		].slice(0, EXTERNAL_DISCOVERY_LIMIT);

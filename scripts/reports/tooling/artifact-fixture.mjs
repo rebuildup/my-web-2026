@@ -45,10 +45,9 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { basename, dirname, join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const _REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../');
 const CANONICAL = 'https://github.com/example-org';
 const FIXED_DATE = '2026-01-01T00:00:00+00:00';
 

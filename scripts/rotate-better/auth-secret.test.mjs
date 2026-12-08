@@ -81,7 +81,7 @@ describe('scripts/rotate-better/auth-secret.mjs (Issue #139)', () => {
 		it('defaults to --dry-run + prod + default api-url', () => {
 			const result = parseArgs([]);
 			assert.equal(result.mode, 'dry-run');
-			assert.equal(result.environment, 'prod');
+			assert.equal(result.envName, 'prod');
 			assert.equal(result.apiUrl, 'https://secrets.rebuildup.dev');
 			assert.equal(result.bytesOverride, null);
 		});
@@ -130,7 +130,7 @@ describe('scripts/rotate-better/auth-secret.mjs (Issue #139)', () => {
 		});
 
 		it('--environment=prod accepted', () => {
-			assert.equal(parseArgs(['--environment=prod']).environment, 'prod');
+			assert.equal(parseArgs(['--environment=prod']).envName, 'prod');
 		});
 
 		it('--fresh-bytes=64 accepted and applied', () => {
@@ -515,7 +515,7 @@ describe('scripts/rotate-better/auth-secret.mjs (Issue #139)', () => {
 			const child = spawnInfisicalSet({
 				cliPath: '/usr/local/bin/infisical',
 				yamlPath: '/tmp/secret.yaml',
-				environment: 'prod',
+				envName: 'prod',
 				workspaceId: 'workspace-id',
 				env: {},
 				deps: { spawn: captureSpawn },
@@ -538,7 +538,7 @@ describe('scripts/rotate-better/auth-secret.mjs (Issue #139)', () => {
 			const child = spawnInfisicalSet({
 				cliPath: '/usr/local/bin/infisical',
 				yamlPath: '/tmp/secret.yaml',
-				environment: 'prod',
+				envName: 'prod',
 				workspaceId: 'workspace-id',
 				env: {},
 				deps: { spawn: captureSpawn },
@@ -559,7 +559,7 @@ describe('scripts/rotate-better/auth-secret.mjs (Issue #139)', () => {
 			const child = spawnInfisicalSet({
 				cliPath: '/usr/local/bin/infisical',
 				yamlPath: '/tmp/secret.yaml',
-				environment: 'prod',
+				envName: 'prod',
 				workspaceId: 'workspace-id',
 				env: {},
 				deps: { spawn: captureSpawn },
@@ -818,7 +818,7 @@ describe('Infisical raw-secret read contract (Better Auth)', () => {
 		const url = buildSecretReadUrl({
 			apiUrl: 'https://secrets.rebuildup.dev/',
 			workspaceId: 'workspace-id',
-			environment: 'prod',
+			envName: 'prod',
 			name: SECRET_NAME_LEGACY,
 		});
 		const parsed = new URL(url);
@@ -845,7 +845,7 @@ describe('Infisical raw-secret read contract (Better Auth)', () => {
 			interpretInfisicalReadResponse({
 				response: { secret: { secretValue: value, type: 'shared' } },
 				allowMissing: false,
-				environment: 'prod',
+				envName: 'prod',
 				name: SECRET_NAME_LEGACY,
 			}),
 			value,
@@ -858,7 +858,7 @@ describe('Infisical raw-secret read contract (Better Auth)', () => {
 				interpretInfisicalReadResponse({
 					response: { secretValue: 'placeholder-not-a-real-secret' },
 					allowMissing: false,
-					environment: 'prod',
+					envName: 'prod',
 					name: SECRET_NAME_LEGACY,
 				}),
 			/missing or empty/,
@@ -870,7 +870,7 @@ describe('Infisical raw-secret read contract (Better Auth)', () => {
 			interpretInfisicalReadResponse({
 				response: null,
 				allowMissing: true,
-				environment: 'prod',
+				envName: 'prod',
 				name: SECRET_NAME_LEGACY,
 			}),
 			null,
@@ -880,7 +880,7 @@ describe('Infisical raw-secret read contract (Better Auth)', () => {
 				interpretInfisicalReadResponse({
 					response: null,
 					allowMissing: false,
-					environment: 'prod',
+					envName: 'prod',
 					name: SECRET_NAME_LEGACY,
 				}),
 			/missing or empty/,

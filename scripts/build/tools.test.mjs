@@ -376,9 +376,6 @@ function parseVersionBanner(banner) {
 	return match ? `${match[1]}.${match[2]}.${match[3]}` : null;
 }
 
-/** The minimum the orchestrator enforces for bun (Issue #233). */
-const _MIN_BUN = '1.3.0';
-
 /* -- Issue #473: the orchestrator's own provenance refusals -------------- */
 
 describe('build orchestrator refuses an unprovenanced checkout (Issue #473)', () => {

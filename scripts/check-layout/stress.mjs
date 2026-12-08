@@ -169,7 +169,7 @@ export async function runLayoutStressCheck(options = {}) {
 		ok: blocking.length === 0,
 		viewport: { width, height },
 		chromium: runs[0]?.chromium ?? null,
-		environment: runs[0]?.withScrollbar?.environment ?? null,
+		env: runs[0]?.withScrollbar?.env ?? null,
 		runs,
 		unproven,
 		errors: blocking,
@@ -181,9 +181,9 @@ function formatReport(result) {
 	lines.push(
 		`layout stress (Issue #416) · viewport ${result.viewport.width}x${result.viewport.height} · chromium ${result.chromium ?? 'unknown'}`,
 	);
-	if (result.environment) {
+	if (result.env) {
 		lines.push(
-			`environment: ${result.environment.userAgent} · language ${result.environment.language}`,
+			`env: ${result.env.userAgent} · language ${result.env.language}`,
 		);
 	}
 	for (const run of result.runs) {

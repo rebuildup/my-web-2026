@@ -402,7 +402,7 @@ ${verdictRows}
     </tbody>
   </table>
   <p class="sub">
-    environment: ${escapeHtml(result.environment?.userAgent ?? '—')} · language ${escapeHtml(result.environment?.language ?? '—')} ·
+    environment: ${escapeHtml(result.env?.userAgent ?? '—')} · language ${escapeHtml(result.env?.language ?? '—')} ·
     許差は ${TOLERANCE_PX}px（sub-pixel）。platform scrollbar が 0px（overlay scrollbar）なら
     gutter の実効性は観測できないため <code>gutter_not_observable</code> として warning に残す（無言では合格にしない）。
     ${gutterNote}

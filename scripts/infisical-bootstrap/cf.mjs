@@ -956,7 +956,7 @@ function createInfisicalMembershipProvider({
 		// array form so one code path works on old and new servers.
 		return exchange('POST', membershipPath(projectId, identityId), {
 			token,
-			body: { roles: [{ role, isTemporary: false }] },
+			body: { roles: [{ role, 'isTemporary': false }] },
 		});
 	}
 
@@ -965,7 +965,7 @@ function createInfisicalMembershipProvider({
 		// rejected, which is why this is not the same payload as create.
 		await requestJson('PATCH', membershipPath(projectId, identityId), {
 			token,
-			body: { roles: [{ role, isTemporary: false }] },
+			body: { roles: [{ role, 'isTemporary': false }] },
 		});
 	}
 
@@ -1065,7 +1065,7 @@ async function verifyProjectAccess({
 	clientId,
 	clientSecret,
 	workspaceId,
-	environment,
+	envName,
 	role,
 }) {
 	const base = apiUrl.replace(/\/+$/, '');
@@ -1086,7 +1086,7 @@ async function verifyProjectAccess({
 
 	const params = new URLSearchParams({
 		workspaceId,
-		environment,
+		'environment': envName,
 		viewSecretValue: 'false',
 	});
 	const secrets = await httpsExchange('GET', `${base}/api/v3/secrets/raw?${params.toString()}`, {
@@ -1104,7 +1104,7 @@ async function verifyProjectAccess({
 		);
 	}
 	// Count only. Values are null server-side and names are not printed.
-	return { environment, secretCount: listed.length, valuesRead: false };
+	return { envName, secretCount: listed.length, valuesRead: false };
 }
 
 /* ------------------------------------------------------------------ */
@@ -1454,11 +1454,11 @@ async function main() {
 		clientId,
 		clientSecret,
 		workspaceId,
-		environment: 'prod',
+		envName: 'prod',
 		role: projectRole,
 	});
 	console.log(
-		`Project access verified: Universal Auth login 200, ${access.environment} secret list 200 (${access.secretCount} keys, values not read)`,
+		`Project access verified: Universal Auth login 200, ${access.envName} secret list 200 (${access.secretCount} keys, values not read)`,
 	);
 
 	// Discard in-process credentials. Force overwrite + null; the

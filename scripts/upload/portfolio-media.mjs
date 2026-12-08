@@ -85,14 +85,6 @@ if (apply && target !== 'local') {
 	process.exit(2);
 }
 
-const _VIDEO_HOSTS = [
-	'youtu.be',
-	'youtube.com',
-	'youtube-nocookie.com',
-	'vimeo.com',
-	'nicovideo.jp',
-];
-
 function parseArg(set, name) {
 	for (const a of set) {
 		if (a.startsWith(`${name}=`)) return a.slice(name.length + 1);

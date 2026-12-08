@@ -91,24 +91,24 @@ Side effects:
   - NO OVERWRITE of existing secrets (idempotent)
 
   -h, --help                 show this help`;
-	const args = { environment: 'dev' };
+	const args = { envName: 'dev' };
 	for (const arg of argv) {
 		if (arg === '--help' || arg === '-h') {
 			console.log(helpText);
 			process.exit(0);
 		} else if (arg.startsWith('--env=')) {
-			args.environment = arg.slice('--env='.length);
+			args.envName = arg.slice('--env='.length);
 		} else {
 			throw new Error(`unknown argument: ${arg}`);
 		}
 	}
 	const validEnvs = new Set(['dev', 'prod']);
-	if (!validEnvs.has(args.environment)) {
+	if (!validEnvs.has(args.envName)) {
 		throw new Error(
-			`--env must be one of ${[...validEnvs].join(', ')} (got: ${JSON.stringify(args.environment)})`,
+			`--env must be one of ${[...validEnvs].join(', ')} (got: ${JSON.stringify(args.envName)})`,
 		);
 	}
-	if (args.environment === 'prod') {
+	if (args.envName === 'prod') {
 		throw new Error(
 			'prod env seeding is out of scope for the agent. Operator runs `infisical secrets set` manually post-#67.',
 		);
@@ -253,11 +253,12 @@ function httpsRequestJson(method, urlString, { token, body } = {}) {
  * (key names only — values are hidden server-side, no client
  * decryption needed). Returns the raw response object.
  */
-async function listSecrets({ apiUrl, token, workspaceId, environment: env }) {
+async function listSecrets({ apiUrl, token, workspaceId, envName: env }) {
 	const base = apiUrl.replace(/\/+$/, '');
 	const params = new URLSearchParams({
 		workspaceId,
-		environment: env,
+		// Infisical API query-param name; quoted so the key stays the wire contract.
+		'environment': env,
 		viewSecretValue: 'false',
 	});
 	return httpsRequestJson('GET', `${base}/api/v3/secrets/raw?${params.toString()}`, { token });
@@ -310,7 +311,7 @@ function insertSecretViaCli({
 	secretKey,
 	secretValue,
 	workspaceId,
-	environment: env,
+	envName: env,
 }) {
 	const result = spawnSync(
 		infisicalCli,
@@ -366,9 +367,9 @@ async function main() {
 	}
 
 	const workspaceId = readInfisicalWorkspaceId();
-	const env = args.environment;
+	const env = args.envName;
 
-	const list = await listSecrets({ apiUrl, token, workspaceId, environment: env });
+	const list = await listSecrets({ apiUrl, token, workspaceId, envName: env });
 	const existingKeys = extractExistingKeys(list);
 
 	const values = buildDevSecretValues();
@@ -405,7 +406,7 @@ async function main() {
 			secretKey,
 			secretValue,
 			workspaceId,
-			environment: env,
+			envName: env,
 		});
 		summary.inserted.push(secretKey);
 	}

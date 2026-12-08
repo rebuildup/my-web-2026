@@ -141,7 +141,7 @@ export const CITABLE_DOCUMENTS = Object.freeze([RUNBOOK_PATH, RELEASE_PATH, AGEN
  * release operation (AGENTS.md §6).
  */
 export const OWNER = Object.freeze({
-	repositoryOwner: 'repository-owner',
+	repoOwner: 'repository-owner',
 	releaseOperator: 'release-operator',
 });
 
@@ -149,7 +149,7 @@ const OWNER_VALUES = new Set(Object.values(OWNER));
 
 /** Human-readable owner labels used by the report. */
 export const OWNER_LABEL = Object.freeze({
-	[OWNER.repositoryOwner]: 'Repository owner',
+	[OWNER.repoOwner]: 'Repository owner',
 	[OWNER.releaseOperator]: 'Release operator',
 });
 
@@ -167,7 +167,7 @@ const ACTION_KIND_VALUES = new Set(Object.values(ACTION_KIND));
 export const MUTATION = Object.freeze({
 	none: 'none',
 	workerBinding: 'worker-binding',
-	repository: 'repository',
+	repo: 'repository',
 	releaseMerge: 'release-merge',
 	productionDeploy: 'production-deploy',
 	d1: 'd1',
@@ -380,7 +380,7 @@ export const REHEARSAL_PATHS = deepFreeze([
 			{
 				id: 'fix-forward',
 				evidence: EVIDENCE_LEVEL.recorded,
-				owner: OWNER.repositoryOwner,
+				owner: OWNER.repoOwner,
 				authority: cite(RUNBOOK_PATH, '## Production deploy authority'),
 				action: {
 					kind: ACTION_KIND.ownerProcedure,
@@ -389,7 +389,7 @@ export const REHEARSAL_PATHS = deepFreeze([
 						'Land the fix through the canonical release flow.',
 						'Let the push to `main` trigger Cloudflare Workers Builds again.',
 					],
-					mutates: MUTATION.repository,
+					mutates: MUTATION.repo,
 					requiresHumanApproval: true,
 					executedByRehearsal: false,
 				},
@@ -399,7 +399,7 @@ export const REHEARSAL_PATHS = deepFreeze([
 			{
 				id: 'refuse-local-deploy-substitute',
 				evidence: EVIDENCE_LEVEL.recorded,
-				owner: OWNER.repositoryOwner,
+				owner: OWNER.repoOwner,
 				authority: cite(RUNBOOK_PATH, '## Production deploy authority'),
 				action: {
 					kind: ACTION_KIND.stop,
@@ -472,7 +472,7 @@ export const REHEARSAL_PATHS = deepFreeze([
 			{
 				id: 'rollback-versioned-binding',
 				evidence: EVIDENCE_LEVEL.recorded,
-				owner: OWNER.repositoryOwner,
+				owner: OWNER.repoOwner,
 				authority: cite(RUNBOOK_PATH, '## Recovery operations (Phase B driver)'),
 				action: {
 					kind: ACTION_KIND.operatorCommand,
@@ -487,7 +487,7 @@ export const REHEARSAL_PATHS = deepFreeze([
 			{
 				id: 'legacy-auth-failure-branch',
 				evidence: EVIDENCE_LEVEL.recorded,
-				owner: OWNER.repositoryOwner,
+				owner: OWNER.repoOwner,
 				authority: cite(
 					RUNBOOK_PATH,
 					'## Canonical production release sequence (ADR-0015 §9 + Issue #124)',
@@ -505,7 +505,7 @@ export const REHEARSAL_PATHS = deepFreeze([
 			{
 				id: 'release-merge-human-gate',
 				evidence: EVIDENCE_LEVEL.recorded,
-				owner: OWNER.repositoryOwner,
+				owner: OWNER.repoOwner,
 				authority: cite(AGENTS_PATH, '## 6. Sprint workflow'),
 				action: {
 					kind: ACTION_KIND.humanGate,
@@ -550,7 +550,7 @@ export const REHEARSAL_PATHS = deepFreeze([
 			question:
 				'Is the legacy fallback binding still bound, i.e. has `--delete-legacy-only` not run yet?',
 			rule: 'While the smoke is red, do not delete the legacy binding: it is the documented fallback. The legacy binding is still bound and the versioned runtime is already deployed, so `--restore-legacy-only` would roll nothing back — it would re-add a binding that is already there and hide the failing surface. Keep the Phase B lifecycle open and fix forward through the canonical patch-release path. The `--restore-legacy-only` recovery operation belongs to the post-delete re-check failure, not to this one.',
-			owner: OWNER.repositoryOwner,
+			owner: OWNER.repoOwner,
 			authority: cite(RUNBOOK_PATH, '## Recovery operations (Phase B driver)'),
 		},
 		steps: [
@@ -585,7 +585,7 @@ export const REHEARSAL_PATHS = deepFreeze([
 			{
 				id: 'do-not-delete-legacy',
 				evidence: EVIDENCE_LEVEL.recorded,
-				owner: OWNER.repositoryOwner,
+				owner: OWNER.repoOwner,
 				authority: cite(
 					RUNBOOK_PATH,
 					'## Canonical production release sequence (ADR-0015 §9 + Issue #124)',
@@ -603,7 +603,7 @@ export const REHEARSAL_PATHS = deepFreeze([
 			{
 				id: 'no-restore-legacy-before-delete',
 				evidence: EVIDENCE_LEVEL.recorded,
-				owner: OWNER.repositoryOwner,
+				owner: OWNER.repoOwner,
 				authority: cite(RUNBOOK_PATH, '## Recovery operations (Phase B driver)'),
 				action: {
 					kind: ACTION_KIND.stop,
@@ -656,7 +656,7 @@ export const REHEARSAL_PATHS = deepFreeze([
 		decisionPoint: {
 			question: 'Has `--delete-legacy-only` already run, so the legacy fallback binding is gone?',
 			rule: 'This is the documented `--restore-legacy-only` failure class. The legacy binding is restored from the Infisical audit / recovery copy, the incident is investigated, and the #89 Phase B lifecycle stays open. Restoring the binding is not a code rollback: it does not un-ship the deployed version.',
-			owner: OWNER.repositoryOwner,
+			owner: OWNER.repoOwner,
 			authority: cite(RUNBOOK_PATH, '## Recovery operations (Phase B driver)'),
 		},
 		steps: [
@@ -695,7 +695,7 @@ export const REHEARSAL_PATHS = deepFreeze([
 			{
 				id: 'restore-legacy-binding',
 				evidence: EVIDENCE_LEVEL.recorded,
-				owner: OWNER.repositoryOwner,
+				owner: OWNER.repoOwner,
 				authority: cite(RUNBOOK_PATH, '## Recovery operations (Phase B driver)'),
 				action: {
 					kind: ACTION_KIND.operatorCommand,
@@ -710,7 +710,7 @@ export const REHEARSAL_PATHS = deepFreeze([
 			{
 				id: 'keep-lifecycle-open',
 				evidence: EVIDENCE_LEVEL.recorded,
-				owner: OWNER.repositoryOwner,
+				owner: OWNER.repoOwner,
 				authority: cite(RUNBOOK_PATH, '## Recovery operations (Phase B driver)'),
 				action: {
 					kind: ACTION_KIND.stop,
@@ -745,7 +745,7 @@ export const REHEARSAL_PATHS = deepFreeze([
 			question:
 				'Is the regression repaired by the canonical patch-release path, or is it a binding-only failure on the documented recovery path?',
 			rule: 'Do not push directly to `main`, do not tag, and do not run a local production deploy. Repair the regression through a patch release, or use the documented binding recovery operation when the failure is that operation’s exact failure class.',
-			owner: OWNER.repositoryOwner,
+			owner: OWNER.repoOwner,
 			authority: cite(RELEASE_PATH, '## Patch releases'),
 		},
 		steps: [
@@ -769,7 +769,7 @@ export const REHEARSAL_PATHS = deepFreeze([
 			{
 				id: 'no-agent-rollback',
 				evidence: EVIDENCE_LEVEL.recorded,
-				owner: OWNER.repositoryOwner,
+				owner: OWNER.repoOwner,
 				authority: cite(AGENTS_PATH, '## 6. Sprint workflow'),
 				action: {
 					kind: ACTION_KIND.stop,
@@ -784,7 +784,7 @@ export const REHEARSAL_PATHS = deepFreeze([
 			{
 				id: 'canonical-patch-release',
 				evidence: EVIDENCE_LEVEL.recorded,
-				owner: OWNER.repositoryOwner,
+				owner: OWNER.repoOwner,
 				authority: cite(RELEASE_PATH, '## Patch releases'),
 				action: {
 					kind: ACTION_KIND.ownerProcedure,
@@ -795,7 +795,7 @@ export const REHEARSAL_PATHS = deepFreeze([
 						'After approval, merge the release PR and let Cloudflare Workers Builds deploy the push to `main`.',
 						'Run the post-deploy smoke against the canonical origin.',
 					],
-					mutates: MUTATION.repository,
+					mutates: MUTATION.repo,
 					requiresHumanApproval: true,
 					executedByRehearsal: false,
 				},
@@ -805,7 +805,7 @@ export const REHEARSAL_PATHS = deepFreeze([
 			{
 				id: 'binding-only-recovery',
 				evidence: EVIDENCE_LEVEL.recorded,
-				owner: OWNER.repositoryOwner,
+				owner: OWNER.repoOwner,
 				authority: cite(RUNBOOK_PATH, '## Recovery operations (Phase B driver)'),
 				action: {
 					kind: ACTION_KIND.stop,
@@ -1314,7 +1314,7 @@ export function validateRehearsal(paths = REHEARSAL_PATHS, options = {}) {
 					}
 					break;
 				case ACTION_KIND.humanGate:
-					if (step.owner !== OWNER.repositoryOwner) {
+					if (step.owner !== OWNER.repoOwner) {
 						recordError(errors, {
 							pathId,
 							stepId,
@@ -1356,7 +1356,7 @@ export function validateRehearsal(paths = REHEARSAL_PATHS, options = {}) {
 			if (
 				isMutation(action.mutates) &&
 				action.mutates !== MUTATION.none &&
-				(step.owner !== OWNER.repositoryOwner || action.requiresHumanApproval !== true)
+				(step.owner !== OWNER.repoOwner || action.requiresHumanApproval !== true)
 			) {
 				recordError(errors, {
 					pathId,

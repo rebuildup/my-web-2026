@@ -45,17 +45,6 @@ const SECTION_KIND_LABEL: Record<InfluenceSection['kind'], string> = {
 	open: '未確認',
 };
 
-/** The Japanese label of a block kind, used as the block badge. */
-const _BLOCK_KIND_LABEL: Record<InfluenceBlock['kind'], string> = {
-	list: '規則',
-	example: '具体例',
-	'counter-example': '反例',
-	strings: '文字列',
-	adopted: '採用',
-	held: '保留',
-	rejected: '却下',
-};
-
 const bodyClassName = css({
 	margin: '0',
 	fontFamily: 'sans',

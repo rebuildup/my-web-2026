@@ -186,7 +186,7 @@ function parseArgs(argv) {
 			`--environment must be one of [${[...ALLOWED_ENVS].join(', ')}] for the dev cleanup driver; got: ${JSON.stringify(envName)}. The production driver is scripts/rotate-better/auth-secret.mjs (its --environment is locked to 'prod').`,
 		);
 	}
-	return { mode, environment: envName, apiUrl, bytesOverride };
+	return { mode, envName, apiUrl, bytesOverride };
 }
 
 function printHelp() {
@@ -275,7 +275,7 @@ function awaitExit(child, { timeoutMs = SUBPROCESS_TIMEOUT_MS } = {}) {
 async function runInfisicalSet({
 	cliPath,
 	yamlPath,
-	environment: envName,
+	envName,
 	workspaceId,
 	env,
 	deps = {},
@@ -353,7 +353,7 @@ async function main() {
 	cleanupStaleTempDirs();
 
 	console.log(`[rotate-dev-better-auth] mode=${args.mode}`);
-	console.log(`[rotate-dev-better-auth] environment=${args.environment}`);
+	console.log(`[rotate-dev-better-auth] environment=${args.envName}`);
 	console.log(`[rotate-dev-better-auth] workspaceId=${infisicalConfig.workspaceId}`);
 
 	const apiUrl = process.env.INFISICAL_API_URL ?? args.apiUrl;
@@ -364,10 +364,10 @@ async function main() {
 			'  1. generate fresh BETTER_AUTH_SECRET (crypto.randomBytes, 48B → 64 base64url chars)',
 		);
 		console.log(
-			`  2. write Infisical ${args.environment}: BETTER_AUTH_SECRET = <fresh> + BETTER_AUTH_SECRETS = 1:<fresh>`,
+			`  2. write Infisical ${args.envName}: BETTER_AUTH_SECRET = <fresh> + BETTER_AUTH_SECRETS = 1:<fresh>`,
 		);
 		console.log(
-			`  3. verify: HTTPS GET read-back via wrapped response.secret.secretValue + timingSafeEqual (Infisical ${args.environment})`,
+			`  3. verify: HTTPS GET read-back via wrapped response.secret.secretValue + timingSafeEqual (Infisical ${args.envName})`,
 		);
 		console.log(
 			'  4. operator regenerates .dev.vars: pnpm run generate:dev-vars (out of script scope)',
@@ -384,7 +384,7 @@ async function main() {
 	const auth = await resolveInfisicalAuth({
 		env: process.env,
 		cliPath,
-		environment: args.environment,
+		envName: args.envName,
 		projectId: infisicalConfig.workspaceId,
 	});
 	console.log(`[rotate-dev] auth mode=${auth.mode}`);
@@ -400,13 +400,13 @@ async function main() {
 			mode: 0o600,
 		});
 		console.log(
-			`[execute] writing fresh ${SECRET_NAME_LEGACY} + ${SECRET_NAME_VERSIONED} to Infisical ${args.environment} (via CLI subprocess for E2EE)...`,
+			`[execute] writing fresh ${SECRET_NAME_LEGACY} + ${SECRET_NAME_VERSIONED} to Infisical ${args.envName} (via CLI subprocess for E2EE)...`,
 		);
 		const infisicalEnv = buildInfisicalSubprocessEnv(auth);
 		const infisicalResult = await runInfisicalSet({
 			cliPath,
 			yamlPath,
-			environment: args.environment,
+			envName: args.envName,
 			workspaceId: infisicalConfig.workspaceId,
 			env: infisicalEnv,
 		});
@@ -421,19 +421,19 @@ async function main() {
 		// Issue #223: compare without pulling the value back into the
 		// driver when running on the CLI session.
 		console.log(`[execute] verifying Infisical read-back (auth=${auth.mode}, timingSafeEqual)...`);
-		const readViaToken = async ({ apiUrl: u, token: t, environment: e, name }) =>
+		const readViaToken = async ({ apiUrl: u, token: t, envName: e, name }) =>
 			readInfisicalSecret({
 				apiUrl: u,
 				token: t,
 				workspaceId: infisicalConfig.workspaceId,
-				environment: e,
+				envName: e,
 				name,
 			});
 		const legacyCheck = await compareSecretViaAuth({
 			auth,
 			apiUrl,
 			cliPath,
-			environment: args.environment,
+			envName: args.envName,
 			projectId: infisicalConfig.workspaceId,
 			name: SECRET_NAME_LEGACY,
 			expected: freshSecret,
@@ -449,7 +449,7 @@ async function main() {
 			auth,
 			apiUrl,
 			cliPath,
-			environment: args.environment,
+			envName: args.envName,
 			projectId: infisicalConfig.workspaceId,
 			name: SECRET_NAME_VERSIONED,
 			expected: buildVersionedForm(freshSecret),
@@ -467,7 +467,7 @@ async function main() {
 
 	// Report.
 	console.log(
-		`[execute] complete. Infisical ${args.environment}: fresh ${SECRET_NAME_LEGACY} + ${SECRET_NAME_VERSIONED}.`,
+		`[execute] complete. Infisical ${args.envName}: fresh ${SECRET_NAME_LEGACY} + ${SECRET_NAME_VERSIONED}.`,
 	);
 	console.log(
 		'[execute] Operator MUST run `pnpm run generate:dev-vars` to refresh local .dev.vars (out of script scope).',

@@ -774,10 +774,10 @@ function KeyboardPageReady({
 												    achromatic now, so the underline is what says
 												    "this cell links to the source file". */}
 												<TextLink
-													href={`https://github.com/${source.repository}/blob/${source.ref}/${source.path}`}
+													href={`https://github.com/${source['repository']}/blob/${source.ref}/${source.path}`}
 													rel="noreferrer"
 												>
-													{source.repository}
+													{source['repository']}
 												</TextLink>
 											</td>
 											<td>
@@ -923,7 +923,7 @@ function AdoptionCallout({
 	return (
 		<p className={calloutStyle}>
 			<strong>採用 status:</strong>{' '}
-			{adopted ? `${adopted.repository}/${adopted.path}` : manifest.adoption.sourceId} は{' '}
+			{adopted ? `${adopted['repository']}/${adopted.path}` : manifest.adoption.sourceId} は{' '}
 			<code>{shortRef(manifest.adoption.declaredRef)}</code> を採用しています
 			{installed ? `（${installed.id} が宣言）` : ''}。 {manifest.adoption.note}
 		</p>

@@ -35,7 +35,7 @@ import { LanguageOfParts } from './parts.tsx';
  *     the full-width and the 320 px instance of the same document.
  */
 
-function document_(id: string) {
+function fixtureDocument(id: string) {
 	const document = findLanguageDocument(id);
 	if (!document) throw new Error(`fixture document "${id}" is missing`);
 	return document;
@@ -54,12 +54,12 @@ function partTag(html: string, id: string): string {
 }
 
 describe('LanguageOfParts — a mixed-language body', () => {
-	const html = renderToStaticMarkup(<LanguageOfParts document={document_('article')} />);
+	const html = renderToStaticMarkup(<LanguageOfParts document={fixtureDocument('article')} />);
 
 	it('carries exactly the attributes the policy decided, in order', () => {
 		expect(langAttributesIn(html)).toEqual(['en', 'ko']);
 		expect(langAttributesIn(html)).toEqual(
-			expectedLanguageAttributes(document_('article'), DOCUMENT_LANGUAGE),
+			expectedLanguageAttributes(fixtureDocument('article'), DOCUMENT_LANGUAGE),
 		);
 	});
 
@@ -98,7 +98,7 @@ describe('LanguageOfParts — a mixed-language body', () => {
 });
 
 describe('LanguageOfParts — a body with no foreign run', () => {
-	const html = renderToStaticMarkup(<LanguageOfParts document={document_('plain')} />);
+	const html = renderToStaticMarkup(<LanguageOfParts document={fixtureDocument('plain')} />);
 
 	it('emits zero lang attributes — zero is the expected value', () => {
 		expect(langAttributesIn(html)).toEqual([]);
@@ -108,7 +108,7 @@ describe('LanguageOfParts — a body with no foreign run', () => {
 
 describe('LanguageOfParts — refused parts', () => {
 	const html = renderToStaticMarkup(
-		<LanguageOfParts document={document_('refusals')} showVerdicts />,
+		<LanguageOfParts document={fixtureDocument('refusals')} showVerdicts />,
 	);
 
 	it('writes no attribute on any refused part, and keeps the reason visible', () => {

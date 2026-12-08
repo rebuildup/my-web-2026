@@ -712,7 +712,7 @@ describe('generate-dev-vars.mjs', () => {
 			const writeScaffold = (root, defaultEnv) => {
 				writeFileSync(
 					resolve(root, '.infisical.json'),
-					JSON.stringify({ workspaceId: 'test-ws-id', defaultEnvironment: defaultEnv }),
+					JSON.stringify({ workspaceId: 'test-ws-id', 'defaultEnvironment': defaultEnv }),
 					{ mode: 0o600 },
 				);
 				writeFileSync(

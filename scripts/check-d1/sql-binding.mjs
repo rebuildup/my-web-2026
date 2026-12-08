@@ -84,7 +84,7 @@ const SKIPPED_SUFFIXES = ['.test.ts', '.test.tsx', '.spec.ts', '.spec.tsx', '.st
 export const SQL_STRUCTURE_ALLOWLIST = [
 	{
 		file: 'src/portfolio/load.ts',
-		identifier: 'cursorPredicate',
+		id: 'cursorPredicate',
 		reason:
 			'a fixed chain of `?` placeholders (or the empty string), chosen by whether a cursor ' +
 			'decoded. Every cursor COMPONENT is still bound (see cursorBinds in the same file), ' +
@@ -92,7 +92,7 @@ export const SQL_STRUCTURE_ALLOWLIST = [
 	},
 	{
 		file: 'src/portfolio/load.ts',
-		identifier: 'linkPlaceholders',
+		id: 'linkPlaceholders',
 		reason:
 			'a chain of `?N` placeholders whose length is the id chunk size (Issue #491 batched ' +
 			'link read). It is derived from `chunk.length` alone and every project id is bound ' +
@@ -100,7 +100,7 @@ export const SQL_STRUCTURE_ALLOWLIST = [
 	},
 	{
 		file: 'src/portfolio/load.ts',
-		identifier: 'mediaPlaceholders',
+		id: 'mediaPlaceholders',
 		reason:
 			'a chain of `?N` placeholders whose length is the id chunk size (Issue #491 batched ' +
 			'media read). It is derived from `chunk.length` alone and every project id is bound ' +
@@ -108,7 +108,7 @@ export const SQL_STRUCTURE_ALLOWLIST = [
 	},
 	{
 		file: 'src/cloudflare/d1/archive.ts',
-		identifier: 'quoteId(name)',
+		id: 'quoteId(name)',
 		reason:
 			'the table name read from `sqlite_master` for an export (Issue #461). The same loop ' +
 			'refuses a name outside the bare-identifier grammar with `unsupported_identifier`, ' +
@@ -116,7 +116,7 @@ export const SQL_STRUCTURE_ALLOWLIST = [
 	},
 	{
 		file: 'src/cloudflare/d1/archive.ts',
-		identifier: 'quoteId(table.name)',
+		id: 'quoteId(table.name)',
 		reason:
 			'the table name of a backup being restored (Issue #461). `parseD1Backup` validates ' +
 			'every table name with `isBareIdentifier` before a statement is built, so a ' +
@@ -124,7 +124,7 @@ export const SQL_STRUCTURE_ALLOWLIST = [
 	},
 	{
 		file: 'src/cloudflare/d1/archive.ts',
-		identifier: 'columns',
+		id: 'columns',
 		reason:
 			'a comma-separated list of `quoteId`-wrapped column names (Issue #461). The ' +
 			'parser validates each column with `isBareIdentifier`, and the export refuses a ' +
@@ -132,11 +132,42 @@ export const SQL_STRUCTURE_ALLOWLIST = [
 	},
 	{
 		file: 'src/cloudflare/d1/archive.ts',
-		identifier: 'placeholders',
+		id: 'placeholders',
 		reason:
 			'one `?` per exported column (Issue #461). It is derived from `table.columns.length` ' +
 			'alone and every row value is passed through `.bind(...row.map(decodeValue))`, so ' +
 			'the row content is never spliced into the statement.',
+	},
+	{
+		file: 'src/http/management/store.ts',
+		id: 'RECORD_COLS',
+		reason:
+			'a fixed column-name list for `management_records` (Issue #1462). The constant is ' +
+			'a compile-time literal in the same file — every value the statement compares ' +
+			'against is still bound with `.bind(...)`.',
+	},
+	{
+		file: 'src/http/management/store.ts',
+		id: 'ORDER_COLS',
+		reason:
+			'a fixed column-name list for `management_orders` (Issue #1462). Same contract as ' +
+			'`RECORD_COLS`: compile-time structure, every compared value bound.',
+	},
+	{
+		file: 'src/http/management/store.ts',
+		id: "conds.join(' AND ')",
+		reason:
+			'a join of fixed condition FRAGMENTS (`kind = ?`, `id > ?`, …) chosen from a closed ' +
+			'set in `listStoredRecords` (Issue #1462). The fragments are literals in the same ' +
+			'function and every compared value is pushed into `params` and bound.',
+	},
+	{
+		file: 'src/http/management/store.ts',
+		id: 'where',
+		reason:
+			'either the empty string or `WHERE ` + the same fixed-fragment join as ' +
+			"`conds.join(' AND ')` in `listStoredOrders` (Issue #1462). Structure only; every " +
+			'value is bound.',
 	},
 ];
 
@@ -294,7 +325,7 @@ export function interpolationsIn(argumentText) {
  * Returns `{ violations, allowlistHits }`. `violations` are
  * `{ file, line, method, expression, snippet }` records with `file`
  * relative to `root` in POSIX form; `allowlistHits` are
- * `{ file, identifier, line }` records, one per allowlist entry the scan
+ * `{ file, id, line }` records, one per allowlist entry the scan
  * matched.
  */
 export function scanD1SqlStatements({ root = REPO_ROOT, srcDir } = {}) {
@@ -318,12 +349,12 @@ export function scanD1SqlStatements({ root = REPO_ROOT, srcDir } = {}) {
 					// neighbouring `${userInput}` in the same statement is
 					// still reported.
 					const allowed = SQL_STRUCTURE_ALLOWLIST.find(
-						(entry) => entry.file === relFile && entry.identifier === expression,
+						(entry) => entry.file === relFile && entry.id === expression,
 					);
 					if (allowed) {
 						allowlistHits.push({
 							file: relFile,
-							identifier: expression,
+							id: expression,
 							line: lineOf(source, at),
 						});
 						continue;
@@ -359,9 +390,9 @@ export function findInterpolatedSqlStatements(options = {}) {
  */
 export function unusedAllowlistEntries(options = {}) {
 	const { allowlistHits } = scanD1SqlStatements(options);
-	const reached = new Set(allowlistHits.map((hit) => `${hit.file}::${hit.identifier}`));
+	const reached = new Set(allowlistHits.map((hit) => `${hit.file}::${hit.id}`));
 	return SQL_STRUCTURE_ALLOWLIST.filter(
-		(entry) => !reached.has(`${entry.file}::${entry.identifier}`),
+		(entry) => !reached.has(`${entry.file}::${entry.id}`),
 	);
 }
 
@@ -395,7 +426,7 @@ function main(argv) {
 			`${unused.length} SQL_STRUCTURE_ALLOWLIST entry(ies) were never reached — dead configuration:\n`,
 		);
 		for (const entry of unused) {
-			process.stderr.write(`  - ${entry.file} / ${entry.identifier}\n`);
+			process.stderr.write(`  - ${entry.file} / ${entry.id}\n`);
 		}
 		process.stderr.write(
 			'\nThe scan only reads the literal argument of prepare()/exec()/batch(), so an\n' +

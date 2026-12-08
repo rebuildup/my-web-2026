@@ -23,7 +23,6 @@ import {
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROUTES_DIR = resolve(HERE, '../../src/routes');
-const _ROOT_ROUTE_FILE = resolve(HERE, '../../src/routes/__root.tsx');
 
 /** A fully compliant public head. Each test perturbs exactly one field. */
 function goodPublicHead(path) {

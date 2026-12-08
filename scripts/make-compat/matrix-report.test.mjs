@@ -26,7 +26,7 @@ function projectConfig() {
 	return { projects: ENGINES.map((name) => ({ name })) };
 }
 
-function test_(projectName, status, error) {
+function testResult(projectName, status, error) {
 	return {
 		projectName,
 		status,
@@ -70,9 +70,9 @@ describe('make-compat-matrix-report — collectMatrix', () => {
 	it('merges the per-project spec entries of one test into one row', () => {
 		const matrix = collectMatrix(
 			report([
-				spec('/ satisfies the public display contract', [test_('chromium', 'expected')]),
-				spec('/ satisfies the public display contract', [test_('firefox', 'expected')]),
-				spec('/ satisfies the public display contract', [test_('webkit', 'expected')]),
+				spec('/ satisfies the public display contract', [testResult('chromium', 'expected')]),
+				spec('/ satisfies the public display contract', [testResult('firefox', 'expected')]),
+				spec('/ satisfies the public display contract', [testResult('webkit', 'expected')]),
 			]),
 		);
 
@@ -85,10 +85,10 @@ describe('make-compat-matrix-report — collectMatrix', () => {
 	it('renders a single-engine regression as a single red cell', () => {
 		const matrix = collectMatrix(
 			report([
-				spec('/about satisfies the public display contract', [test_('chromium', 'expected')]),
-				spec('/about satisfies the public display contract', [test_('firefox', 'expected')]),
+				spec('/about satisfies the public display contract', [testResult('chromium', 'expected')]),
+				spec('/about satisfies the public display contract', [testResult('firefox', 'expected')]),
 				spec('/about satisfies the public display contract', [
-					test_('webkit', 'unexpected', { message: '/about must render exactly one <main>' }),
+					testResult('webkit', 'unexpected', { message: '/about must render exactly one <main>' }),
 				]),
 			]),
 		);
@@ -104,10 +104,10 @@ describe('make-compat-matrix-report — collectMatrix', () => {
 	it('never lets a later pass overwrite a failure or a flaky outcome', () => {
 		const matrix = collectMatrix(
 			report([
-				spec('/ flaky row', [test_('chromium', 'unexpected', { message: 'first try failed' })]),
-				spec('/ flaky row', [test_('chromium', 'expected')]),
-				spec('/ flaky row', [test_('firefox', 'flaky')]),
-				spec('/ flaky row', [test_('firefox', 'expected')]),
+				spec('/ flaky row', [testResult('chromium', 'unexpected', { message: 'first try failed' })]),
+				spec('/ flaky row', [testResult('chromium', 'expected')]),
+				spec('/ flaky row', [testResult('firefox', 'flaky')]),
+				spec('/ flaky row', [testResult('firefox', 'expected')]),
 			]),
 		);
 
@@ -118,9 +118,9 @@ describe('make-compat-matrix-report — collectMatrix', () => {
 	it('keeps a skipped test visible instead of folding it into a pass', () => {
 		const matrix = collectMatrix(
 			report([
-				spec('skip-to-content link', [test_('chromium', 'expected')]),
-				spec('skip-to-content link', [test_('firefox', 'expected')]),
-				spec('skip-to-content link', [test_('webkit', 'skipped')]),
+				spec('skip-to-content link', [testResult('chromium', 'expected')]),
+				spec('skip-to-content link', [testResult('firefox', 'expected')]),
+				spec('skip-to-content link', [testResult('webkit', 'skipped')]),
 			]),
 		);
 
@@ -140,7 +140,7 @@ describe('make-compat-matrix-report — collectMatrix', () => {
 						{
 							title: 'basic operations — mobile viewport',
 							file: 'public-ui.spec.ts',
-							specs: [spec('hamburger opens the panel', [test_('chromium', 'expected')])],
+							specs: [spec('hamburger opens the panel', [testResult('chromium', 'expected')])],
 							suites: [],
 						},
 					],
@@ -166,8 +166,8 @@ describe('make-compat-matrix-report — roster coverage', () => {
 	it('reports nothing uncovered when every roster route was executed', () => {
 		const matrix = collectMatrix(
 			report([
-				spec('/ satisfies the public display contract', [test_('chromium', 'expected')]),
-				spec('/about satisfies the public display contract', [test_('chromium', 'expected')]),
+				spec('/ satisfies the public display contract', [testResult('chromium', 'expected')]),
+				spec('/about satisfies the public display contract', [testResult('chromium', 'expected')]),
 			]),
 		);
 		assert.deepEqual(findUncoveredRoutes(roster, matrix.rows), []);
@@ -175,7 +175,7 @@ describe('make-compat-matrix-report — roster coverage', () => {
 
 	it('reports a roster route that no test executed', () => {
 		const matrix = collectMatrix(
-			report([spec('/ satisfies the public display contract', [test_('chromium', 'expected')])]),
+			report([spec('/ satisfies the public display contract', [testResult('chromium', 'expected')])]),
 		);
 		assert.deepEqual(findUncoveredRoutes(roster, matrix.rows), ['/about']);
 	});
@@ -188,16 +188,16 @@ describe('make-compat-matrix-report — roster coverage', () => {
 describe('make-compat-matrix-report — rendering', () => {
 	const matrix = collectMatrix(
 		report([
-			spec('/ satisfies the public display contract', [test_('chromium', 'expected')]),
-			spec('/ satisfies the public display contract', [test_('firefox', 'expected')]),
-			spec('/ satisfies the public display contract', [test_('webkit', 'skipped')]),
+			spec('/ satisfies the public display contract', [testResult('chromium', 'expected')]),
+			spec('/ satisfies the public display contract', [testResult('firefox', 'expected')]),
+			spec('/ satisfies the public display contract', [testResult('webkit', 'skipped')]),
 		]),
 	);
 
 	const base = {
 		matrix,
 		roster: [{ path: '/', slug: 'home', label: 'ホーム', h1: '/^my-web-2026$/' }],
-		environment: { OS: 'test-os', Node: 'test-runtime' },
+		env: { OS: 'test-os', Node: 'test-runtime' },
 		screenshotPrefix: 'compat-screenshots',
 		screenshotRoot: '/nonexistent',
 	};
@@ -224,7 +224,7 @@ describe('make-compat-matrix-report — rendering', () => {
 		const failing = collectMatrix(
 			report([
 				spec('/x satisfies the public display contract', [
-					test_('chromium', 'unexpected', { message: '<script>alert(1)</script>' }),
+					testResult('chromium', 'unexpected', { message: '<script>alert(1)</script>' }),
 				]),
 			]),
 		);
@@ -240,7 +240,7 @@ describe('make-compat-matrix-report — rendering', () => {
 		const failing = collectMatrix(
 			report([
 				spec('/x satisfies the public display contract', [
-					test_('chromium', 'unexpected', {
+					testResult('chromium', 'unexpected', {
 						message: 'boom" onmouseover="alert(1)',
 					}),
 				]),

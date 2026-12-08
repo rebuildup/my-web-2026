@@ -24,13 +24,18 @@ import {
 
 /** The observation a correct render produces (the fixture of "everything is there"). */
 function completeObservation() {
-	const document_ = MUSIC_CONNECTIONS.document;
+	const documentRecord = MUSIC_CONNECTIONS.document;
 	const sections = MUSIC_CONNECTIONS.sections;
 	return {
-		title: document_.title,
-		meta: [document_.status, document_.source, document_.verification, document_.preview],
+		title: documentRecord.title,
+		meta: [
+			documentRecord.status,
+			documentRecord.source,
+			documentRecord.verification,
+			documentRecord.preview,
+		],
 		headings: [
-			{ level: 'H1', text: document_.title },
+			{ level: 'H1', text: documentRecord.title },
 			...sections.map((section) => ({ level: 'H2', text: section.heading })),
 			...sections.flatMap((section) =>
 				section.blocks

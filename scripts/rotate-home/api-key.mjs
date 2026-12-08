@@ -519,7 +519,7 @@ function parseArgs(argv) {
 	}
 	return {
 		mode,
-		environment: envName,
+		envName,
 		apiUrl,
 		target,
 		disableRowId,
@@ -634,7 +634,7 @@ function cleanupStaleTempDirs() {
 function spawnInfisicalSet({
 	cliPath,
 	yamlPath,
-	environment: envName,
+	envName,
 	workspaceId,
 	env,
 	spawnFn = spawn,
@@ -740,17 +740,18 @@ function httpsGetJson(urlString, token, { allowNotFound = false } = {}) {
 	});
 }
 
-function buildSecretReadUrl({ apiUrl, workspaceId, environment: envName, name }) {
+function buildSecretReadUrl({ apiUrl, workspaceId, envName, name }) {
 	const params = new URLSearchParams({
 		workspaceId,
-		environment: envName,
+		// Infisical API query-param name; quoted so the key stays the wire contract.
+		'environment': envName,
 		secretPath: '/',
 		viewSecretValue: 'true',
 	});
 	return `${apiUrl.replace(/\/+$/, '')}/api/v3/secrets/raw/${name}?${params.toString()}`;
 }
 
-function interpretInfisicalReadResponse({ response, allowMissing, environment: envName, name }) {
+function interpretInfisicalReadResponse({ response, allowMissing, envName, name }) {
 	if (response === null && allowMissing) return null;
 	const value = response?.secret?.secretValue;
 	if (typeof value !== 'string' || value.length === 0) {
@@ -763,13 +764,13 @@ async function readInfisicalSecret({
 	apiUrl,
 	token,
 	workspaceId,
-	environment: envName,
+	envName,
 	name,
 	allowMissing = false,
 }) {
-	const url = buildSecretReadUrl({ apiUrl, workspaceId, environment: envName, name });
+	const url = buildSecretReadUrl({ apiUrl, workspaceId, envName, name });
 	const response = await httpsGetJson(url, token, { allowNotFound: allowMissing });
-	return interpretInfisicalReadResponse({ response, allowMissing, environment: envName, name });
+	return interpretInfisicalReadResponse({ response, allowMissing, envName, name });
 }
 
 function secretValuesEqual(a, b) {
@@ -873,8 +874,8 @@ async function listWorkerBindingNames(env) {
 	return listWorkerSecretNameList({ env: env ?? process.env });
 }
 
-async function runInfisicalWrite({ cliPath, yamlPath, environment: envName, workspaceId, env }) {
-	const child = spawnInfisicalSet({ cliPath, yamlPath, environment: envName, workspaceId, env });
+async function runInfisicalWrite({ cliPath, yamlPath, envName, workspaceId, env }) {
+	const child = spawnInfisicalSet({ cliPath, yamlPath, envName, workspaceId, env });
 	const stdoutChunks = [];
 	const stderrChunks = [];
 	child.stdout.on('data', (chunk) => stdoutChunks.push(chunk));
@@ -999,19 +1000,19 @@ async function isInfisicalSecretPresent({
 	apiUrl,
 	cliPath,
 	workspaceId,
-	environment: envName,
+	envName,
 	name,
 }) {
 	const present = await secretPresenceViaAuth({
 		auth,
 		apiUrl,
 		cliPath,
-		environment: envName,
+		envName,
 		projectId: workspaceId,
 		name,
 		token: auth.token,
-		readViaToken: async ({ apiUrl: u, token: t, environment: e, name: n }) =>
-			readInfisicalSecret({ apiUrl: u, token: t, workspaceId, environment: e, name: n }),
+		readViaToken: async ({ apiUrl: u, token: t, envName: e, name: n }) =>
+			readInfisicalSecret({ apiUrl: u, token: t, workspaceId, envName: e, name: n }),
 	});
 	return present;
 }
@@ -1025,19 +1026,19 @@ async function materialiseSecretValue({
 	apiUrl,
 	cliPath,
 	workspaceId,
-	environment: envName,
+	envName,
 	name,
 }) {
 	const handle = await materialiseSecret({
 		auth,
 		apiUrl,
 		cliPath,
-		environment: envName,
+		envName,
 		projectId: workspaceId,
 		name,
 		token: auth.token,
-		readViaToken: async ({ apiUrl: u, token: t, environment: e, name: n }) =>
-			readInfisicalSecret({ apiUrl: u, token: t, workspaceId, environment: e, name: n }),
+		readViaToken: async ({ apiUrl: u, token: t, envName: e, name: n }) =>
+			readInfisicalSecret({ apiUrl: u, token: t, workspaceId, envName: e, name: n }),
 	});
 	try {
 		return readFileSync(handle.path, 'utf8');
@@ -1046,7 +1047,7 @@ async function materialiseSecretValue({
 	}
 }
 
-async function runVerify({ apiUrl, auth, cliPath, workspaceId, environment: envName, target }) {
+async function runVerify({ apiUrl, auth, cliPath, workspaceId, envName, target }) {
 	const wranglerEnv = buildCfEnv(process.env);
 
 	// D1 state — list enabled rows (old + rotated). Used to surface the
@@ -1074,7 +1075,7 @@ async function runVerify({ apiUrl, auth, cliPath, workspaceId, environment: envN
 		apiUrl,
 		cliPath,
 		workspaceId,
-		environment: envName,
+		envName,
 		name: SECRET_NAME,
 	});
 
@@ -1103,7 +1104,7 @@ async function runWorkerRecovery({
 	auth,
 	cliPath,
 	workspaceId,
-	environment: envName,
+	envName,
 	target,
 }) {
 	console.log(`[worker-recovery] rowId=${rowId} target=${target}`);
@@ -1115,7 +1116,7 @@ async function runWorkerRecovery({
 		apiUrl,
 		cliPath,
 		workspaceId,
-		environment: envName,
+		envName,
 		name: SECRET_NAME,
 	});
 	if (typeof infisicalValue !== 'string' || infisicalValue.length === 0) {
@@ -1159,7 +1160,7 @@ async function main() {
 
 	console.log(`[rotate-home-api-key] mode=${args.mode}`);
 	console.log(`[rotate-home-api-key] target=${args.target}`);
-	console.log(`[rotate-home-api-key] environment=${args.environment}`);
+	console.log(`[rotate-home-api-key] environment=${args.envName}`);
 
 	const apiUrl = process.env.INFISICAL_API_URL ?? args.apiUrl;
 
@@ -1181,7 +1182,7 @@ async function main() {
 			`  6. IN-PROCESS smoke: GET ${SMOKE_URL_DEFAULT} with new plaintext (operator never types the value)`,
 		);
 		console.log(
-			`  7. write Infisical ${args.environment}: ${SECRET_NAME} = <fresh> + constant-time read-back verify`,
+			`  7. write Infisical ${args.envName}: ${SECRET_NAME} = <fresh> + constant-time read-back verify`,
 		);
 		console.log(
 			'  8. disable OLD home-self-consumption row (containment — only after fresh plaintext has a recoverable SoT)',
@@ -1203,7 +1204,7 @@ async function main() {
 	const auth = await resolveInfisicalAuth({
 		env: process.env,
 		cliPath,
-		environment: args.environment,
+		envName: args.envName,
 		projectId: infisicalConfig.workspaceId,
 	});
 	console.log(`[rotate-home-api-key] auth mode=${auth.mode}`);
@@ -1214,7 +1215,7 @@ async function main() {
 			auth,
 			cliPath,
 			workspaceId: infisicalConfig.workspaceId,
-			environment: args.environment,
+			envName: args.envName,
 			target: args.target,
 		});
 		console.log(
@@ -1248,7 +1249,7 @@ async function main() {
 			auth,
 			cliPath,
 			workspaceId: infisicalConfig.workspaceId,
-			environment: args.environment,
+			envName: args.envName,
 			target: args.target,
 		});
 		return;
@@ -1395,7 +1396,7 @@ async function main() {
 			mode: 0o600,
 		});
 		console.log(
-			`[execute] writing fresh ${SECRET_NAME} to Infisical ${args.environment} (via CLI subprocess)...`,
+			`[execute] writing fresh ${SECRET_NAME} to Infisical ${args.envName} (via CLI subprocess)...`,
 		);
 		// The Infisical subprocess DOES need the writer-scoped token
 		// (it is the producer of the value). Wrangler/D1 subprocesses
@@ -1404,7 +1405,7 @@ async function main() {
 		const infisicalResult = await runInfisicalWrite({
 			cliPath,
 			yamlPath,
-			environment: args.environment,
+			envName: args.envName,
 			workspaceId: infisicalConfig.workspaceId,
 			env: infisicalEnv,
 		});
@@ -1422,17 +1423,17 @@ async function main() {
 			auth,
 			apiUrl,
 			cliPath,
-			environment: args.environment,
+			envName: args.envName,
 			projectId: infisicalConfig.workspaceId,
 			name: SECRET_NAME,
 			expected: plaintext,
 			token: auth.token,
-			readViaToken: async ({ apiUrl: u, token: t, environment: e, name: n }) =>
+			readViaToken: async ({ apiUrl: u, token: t, envName: e, name: n }) =>
 				readInfisicalSecret({
 					apiUrl: u,
 					token: t,
 					workspaceId: infisicalConfig.workspaceId,
-					environment: e,
+					envName: e,
 					name: n,
 				}),
 		});
@@ -1479,7 +1480,7 @@ async function main() {
 	const wranglerResult = await writeWorkerSecretPatch({ payload, env: wranglerEnv });
 	if (wranglerResult.signal) {
 		console.error(
-			`[execute] PARTIAL FAILURE: Infisical ${args.environment} holds the new ${SECRET_NAME}, but Worker write was terminated by signal ${wranglerResult.signal}.`,
+			`[execute] PARTIAL FAILURE: Infisical ${args.envName} holds the new ${SECRET_NAME}, but Worker write was terminated by signal ${wranglerResult.signal}.`,
 		);
 		console.error(
 			`[execute] D1: new row id=${rotatedRowId} enabled; old row id=${oldRowId} disabled (containment)`,
@@ -1491,7 +1492,7 @@ async function main() {
 	}
 	if (wranglerResult.code !== 0) {
 		console.error(
-			`[execute] PARTIAL FAILURE: Infisical ${args.environment} holds the new ${SECRET_NAME}, but Worker write failed with exit=${wranglerResult.code}.`,
+			`[execute] PARTIAL FAILURE: Infisical ${args.envName} holds the new ${SECRET_NAME}, but Worker write failed with exit=${wranglerResult.code}.`,
 		);
 		console.error(
 			`[execute] D1: new row id=${rotatedRowId} enabled; old row id=${oldRowId} disabled (containment)`,
@@ -1514,7 +1515,7 @@ async function main() {
 	console.log('[execute] complete.');
 	console.log(`  D1 new row: id=${rotatedRowId} name=${rowName} enabled=1`);
 	console.log(`  D1 old row: id=${oldRowId} disabled (containment)`);
-	console.log(`  Infisical ${args.environment}: ${SECRET_NAME} = <fresh>`);
+	console.log(`  Infisical ${args.envName}: ${SECRET_NAME} = <fresh>`);
 	console.log(`  Worker: ${SECRET_NAME} = <fresh>`);
 	console.log(`  In-process smoke: status=${smokeResult.status} url=${smokeResult.url}`);
 }

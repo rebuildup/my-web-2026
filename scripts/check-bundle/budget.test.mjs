@@ -982,7 +982,7 @@ describe('the client bundle graph records post-finalization sizes (Issue #482)',
 			mkdirSync(join(dir, 'assets'), { recursive: true });
 			writeFileSync(join(dir, 'assets/index-abc.js'), emitted);
 
-			const { graph, fallback_files } = await buildClientBundleGraph({
+			const { graph, fallback_files: fallbackFiles } = await buildClientBundleGraph({
 				bundle: chunkBundle({
 					code: inMemory,
 					disk: emitted,
@@ -998,7 +998,7 @@ describe('the client bundle graph records post-finalization sizes (Issue #482)',
 				'the graph must not fall back to the smaller pre-finalization size',
 			);
 			assert.equal(graph.bytes_source, 'emitted-file');
-			assert.deepEqual(fallback_files, []);
+			assert.deepEqual(fallbackFiles, []);
 		} finally {
 			rmSync(dir, { recursive: true, force: true });
 		}
@@ -1030,7 +1030,7 @@ describe('the client bundle graph records post-finalization sizes (Issue #482)',
 		const dir = mkdtempSync(join(tmpdir(), 'bundle-graph-missing-'));
 		try {
 			const code = 'missing-on-disk';
-			const { graph, fallback_files } = await buildClientBundleGraph({
+			const { graph, fallback_files: fallbackFiles } = await buildClientBundleGraph({
 				bundle: chunkBundle({ code, disk: code }),
 				outDir: dir,
 				rootDir: REPO_ROOT,
@@ -1038,7 +1038,7 @@ describe('the client bundle graph records post-finalization sizes (Issue #482)',
 			assert.equal(graph.chunks['assets/index-abc.js'].bytes, Buffer.byteLength(code));
 			assert.equal(graph.bytes_source, 'emitted-file-with-memory-fallback');
 			assert.deepEqual(graph.bytes_fallback_files, ['assets/index-abc.js']);
-			assert.deepEqual(fallback_files, ['assets/index-abc.js']);
+			assert.deepEqual(fallbackFiles, ['assets/index-abc.js']);
 		} finally {
 			rmSync(dir, { recursive: true, force: true });
 		}

@@ -51,7 +51,6 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(HERE, '../../');
 const CLOUDFLARE_API = 'https://api.cloudflare.com/client/v4';
 const INFISICAL_JSON_PATH = join(REPO_ROOT, '.infisical.json');
-const _INFISICAL_DOMAIN = 'https://secrets.rebuildup.dev';
 const INFISICAL_PROJECT_FALLBACK = '89cda9cb-31ab-4ace-afe9-f155024850d1';
 
 const MAX_LOG_PAGES = 200;
@@ -133,7 +132,7 @@ export function resolveBuildUuidViaGitHub(ref) {
 }
 
 function repoSlug() {
-	return process.env.GITHUB_REPOSITORY ?? 'rebuildup/my-web-2026';
+	return process.env['GITHUB_REPOSITORY'] ?? 'rebuildup/my-web-2026';
 }
 
 export async function getBuildMetadata(accountId, buildUuid) {

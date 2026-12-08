@@ -14,7 +14,6 @@ const SNAPSHOT = JSON.parse(
 	readFileSync(join(ROOT, 'test/contract/fixtures/ogpCardSnapshot.json'), 'utf8'),
 );
 
-const _FALLBACK_URL = `${CONTRACT.canonicalOrigin}${CONTRACT.fallbackCard.path}`;
 const DATA_URI = 'data:image/png;base64,iVBORw0KGgo=';
 
 /** A vitest JSON report shaped like the one `--reporter=json` writes. */

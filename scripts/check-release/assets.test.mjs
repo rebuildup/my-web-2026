@@ -28,7 +28,7 @@ function stageFixture({ assets = ['img/cover.jpg'] } = {}) {
 		join(dir, 'manifest.json'),
 		JSON.stringify({
 			release: FIXTURE_VERSION,
-			assets: assets.map((asset_relative_path) => ({ asset_relative_path })),
+			assets: assets.map((assetPath) => ({ asset_relative_path: assetPath })),
 		}),
 	);
 	return root;

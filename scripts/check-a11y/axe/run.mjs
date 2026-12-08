@@ -276,7 +276,7 @@ export function findStoryTitle(source, fileName = 'story.tsx') {
 		if (
 			ts.isExportAssignment(statement) &&
 			!statement.isExportEquals &&
-			ts.isIdentifier(statement.expression)
+			ts['isIdentifier'](statement.expression)
 		) {
 			metaName = statement.expression.text;
 		}
@@ -288,7 +288,7 @@ export function findStoryTitle(source, fileName = 'story.tsx') {
 		for (const statement of sourceFile.statements) {
 			if (!ts.isVariableStatement(statement)) continue;
 			for (const declaration of statement.declarationList.declarations) {
-				if (!ts.isIdentifier(declaration.name) || declaration.name.text !== metaName) continue;
+				if (!ts['isIdentifier'](declaration.name) || declaration.name.text !== metaName) continue;
 				metaObject = unwrapExpression(declaration.initializer);
 			}
 		}
@@ -350,7 +350,7 @@ export function findStoryExports(source, fileName = 'story.tsx') {
 		if (!isExported) continue;
 		if (ts.isVariableStatement(statement)) {
 			for (const declaration of statement.declarationList.declarations) {
-				if (ts.isIdentifier(declaration.name)) names.push(declaration.name.text);
+				if (ts['isIdentifier'](declaration.name)) names.push(declaration.name.text);
 			}
 			continue;
 		}

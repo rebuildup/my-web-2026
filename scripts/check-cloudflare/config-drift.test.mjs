@@ -275,8 +275,8 @@ describe('the dev / prod question', () => {
 	/** The bindings both modes share: production minus its production-only pair. */
 	function sharedBindings() {
 		const {
-			BETTER_AUTH_URL: _BETTER_AUTH_URL,
-			MEDIA_PUBLIC_BASE_URL: _MEDIA_PUBLIC_BASE_URL,
+			BETTER_AUTH_URL: _betterAuthUrl,
+			MEDIA_PUBLIC_BASE_URL: _mediaPublicBaseUrl,
 			...shared
 		} = record().production.bindings;
 		return structuredClone(shared);
@@ -392,8 +392,8 @@ describe('the dev / prod question', () => {
 		// an undefined value is a different surface.
 		Reflect.deleteProperty(productionBindings, 'BETTER_AUTH_SECRETS');
 		const {
-			BETTER_AUTH_URL: _BETTER_AUTH_URL,
-			MEDIA_PUBLIC_BASE_URL: _MEDIA_PUBLIC_BASE_URL,
+			BETTER_AUTH_URL: _betterAuthUrl,
+			MEDIA_PUBLIC_BASE_URL: _mediaPublicBaseUrl,
 			...shared
 		} = productionBindings;
 		const developmentBindings = {

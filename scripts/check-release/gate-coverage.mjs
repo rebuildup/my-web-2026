@@ -1017,9 +1017,9 @@ function main(argv) {
 	}
 
 	if (result.errors.length === 0) {
-		const { pass, not_run, not_applicable } = result.summary;
+		const { pass, not_run: notRun, not_applicable: notApplicable } = result.summary;
 		process.stdout.write(
-			`release gate ledger OK: ${pass} pass, ${not_run} not run, ${not_applicable} N/A (none of them counted as a pass)\n`,
+			`release gate ledger OK: ${pass} pass, ${notRun} not run, ${notApplicable} N/A (none of them counted as a pass)\n`,
 		);
 		for (const warning of result.warnings) process.stderr.write(`  ! ${warning}\n`);
 		return 0;

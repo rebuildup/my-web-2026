@@ -898,6 +898,56 @@ export const DATA_LIFECYCLE_ENTRIES = [
 			},
 		},
 	},
+	{
+		id: 'management-shared-data',
+		label: {
+			ja: '開発活動共有データ（`/api/v1/management`）',
+			en: 'Development-activity shared data (`/api/v1/management`)',
+		},
+		stores: {
+			ja: '匿名の利用者が POST / PATCH で登録した開発メタデータ（project・goal・session・prompt・agent・runtime の各レコードと順序リスト）と、各レコードの updated_by 申告文字列。本文・URL・識別子はクライアント申告値で、サーバーは内容を検査も翻訳もしません。',
+			en: 'Development metadata registered through anonymous POST / PATCH calls (project, goal, session, prompt, agent and runtime records plus their order lists), including each record’s self-declared updated_by string. Bodies, URLs and identifiers are client-declared values; the server neither inspects nor translates them.',
+		},
+		retention: {
+			kind: 'until-deleted',
+			statement: {
+				ja: '削除期限も自動 purge もありません。レコードと順序リストは DELETE または運営者の手作業で消えるまで残ります。',
+				en: 'No expiry and no purge job: records and order lists stay until deleted through the API or by an operator.',
+			},
+		},
+		deletion: {
+			channel: 'none-published',
+			statement: {
+				ja: 'API 上では If-Match revision と X-Updated-By を付けた DELETE で本人・第三者を問わず削除できますが、削除依頼を受け付ける公開窓口はありません。',
+				en: 'The API accepts a DELETE with If-Match revision and X-Updated-By from anyone, but no public channel accepts deletion requests.',
+			},
+		},
+		transfer: {
+			target: 'none',
+			statement: {
+				ja: '保存された値がこのプラットフォームの外へ送信されることはありません。第三者の閲覧・変更・削除は API の匿名公開契約の一部であり、データの外部送信ではありません。',
+				en: 'Nothing stored here is sent outside this deployment. Third parties reading, editing or deleting through the API is the anonymous-public contract itself, not a data transfer.',
+			},
+			senders: [],
+		},
+		visibility: {
+			ja: '登録された値は GET /api/v1/management/* と snapshot で匿名公開され、検索エンジン向けの noindex・no-store が付きます。公開 Web ページ・SEO・OGP・sitemap には掲載されません。',
+			en: 'Registered values are anonymously readable through GET /api/v1/management/* and the snapshot, with noindex and no-store headers. They are not listed on public pages, SEO surfaces, OGP or the sitemap.',
+		},
+		evidence: [
+			'docs/domain/management.md (匿名公開 CRUD・削除・保持の正本)',
+			'migrations/0014_management.sql (D1 テーブル定義)',
+			'src/http/management/router.ts (DELETE の If-Match / X-Updated-By 契約)',
+			'src/http/hono.ts (no-store / noindex ヘッダ)',
+		],
+		publication: {
+			status: 'pending',
+			note: {
+				ja: 'Issue #1462 で追加した共有データストアの保存項目。owner が公開 wording を承認するまで pending とし、公開通知には描画しません。',
+				en: 'Storage added by Issue #1462 for the shared data store. Pending until the owner approves the public wording; renders nowhere.',
+			},
+		},
+	},
 ] as const satisfies readonly DataLifecycleEntry[];
 
 /**

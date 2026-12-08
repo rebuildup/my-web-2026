@@ -1336,14 +1336,6 @@ export function renderArticleInventoryText(result) {
 	return `${lines.join('\n')}\n`;
 }
 
-/** The report's wording for one classification. */
-const _STATUS_LABEL = {
-	current: 'current',
-	stale: 'review pending (the review date is outside the window)',
-	unrecorded: 'review pending (no owner record covers this expression)',
-	'not-scanned': 'not scanned (the locale is not opted in)',
-};
-
 /** Terminal report. Default output; also the text pasted into a PR. */
 export function renderText(result) {
 	const lines = [];

@@ -841,7 +841,7 @@ async function main() {
 	mkdirSync(outDir, { recursive: true });
 	writeFileSync(
 		join(outDir, 'matrix.json'),
-		`${JSON.stringify({ rows, environment: env }, null, 2)}\n`,
+		`${JSON.stringify({ rows, env }, null, 2)}\n`,
 	);
 	writeFileSync(join(outDir, 'matrix.md'), toMarkdown(rows, env));
 	const reportPath = join(outDir, 'report.html');

@@ -139,20 +139,21 @@ function httpsGetJson(urlString, token, { allowNotFound = false } = {}) {
 // default (no `type` key) resolves to the project's actual storage type
 // (shared, in this project's case), which is what G1 source/target reads
 // require.
-function buildSecretReadUrl({ apiUrl, workspaceId, environment: env }) {
+function buildSecretReadUrl({ apiUrl, workspaceId, env }) {
 	const params = new URLSearchParams({
 		workspaceId,
-		environment: env,
+		// Infisical API query-param name; quoted so the key stays the wire contract.
+		'environment': env,
 		secretPath: '/',
 		viewSecretValue: 'true',
 	});
 	return `${apiUrl.replace(/\/+$/, '')}/api/v3/secrets/raw/${SECRET_NAME}?${params.toString()}`;
 }
 
-async function readSecret({ apiUrl, token, workspaceId, environment: env, allowMissing = false }) {
-	const url = buildSecretReadUrl({ apiUrl, workspaceId, environment: env });
+async function readSecret({ apiUrl, token, workspaceId, env, allowMissing = false }) {
+	const url = buildSecretReadUrl({ apiUrl, workspaceId, env });
 	const response = await httpsGetJson(url, token, { allowNotFound: allowMissing });
-	return interpretReadResponse({ response, allowMissing, environment: env });
+	return interpretReadResponse({ response, allowMissing, env });
 }
 
 // Pure seam: interprets the parsed JSON body returned by `httpsGetJson`
@@ -169,7 +170,7 @@ async function readSecret({ apiUrl, token, workspaceId, environment: env, allowM
 // This was discovered in Issue #144 after PR #143 removed the `type=personal`
 // query filter — previously 404 short-circuited before shape parsing could
 // observe the wrap.
-function interpretReadResponse({ response, allowMissing, environment: env }) {
+function interpretReadResponse({ response, allowMissing, env }) {
 	if (response === null && allowMissing) return null;
 	const value = response?.secret?.secretValue;
 	if (typeof value !== 'string' || value.length === 0) {
@@ -285,13 +286,13 @@ async function main() {
 		apiUrl,
 		token,
 		workspaceId,
-		environment: SOURCE_ENV,
+		env: SOURCE_ENV,
 	});
 	const currentTargetValue = await readSecret({
 		apiUrl,
 		token,
 		workspaceId,
-		environment: TARGET_ENV,
+		env: TARGET_ENV,
 		allowMissing: true,
 	});
 	const alreadyEqual =
@@ -318,7 +319,7 @@ async function main() {
 		apiUrl,
 		token,
 		workspaceId,
-		environment: TARGET_ENV,
+		env: TARGET_ENV,
 	});
 	if (!secretValuesEqual(sourceValue, readBackValue)) {
 		throw new Error('Post-write read-back comparison failed');

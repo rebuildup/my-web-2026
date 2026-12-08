@@ -18,8 +18,8 @@ import { fileURLToPath } from 'node:url';
 
 const VERSION = '1.7.12';
 const REPO = 'rhysd/actionlint';
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const root = resolve(__dirname, '../..');
+const scriptDir = dirname(fileURLToPath(import.meta.url));
+const root = resolve(scriptDir, '../..');
 const binDir = join(root, 'node_modules', '.bin');
 const binPath = join(binDir, 'actionlint');
 

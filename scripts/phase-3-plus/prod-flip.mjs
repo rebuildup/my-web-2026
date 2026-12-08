@@ -264,7 +264,7 @@ function parseArgs(argv) {
 			throw new Error(`unknown argument: ${arg}`);
 		}
 	}
-	return { execute, operation, environment: envName, apiUrl };
+	return { execute, operation, envName, apiUrl };
 }
 
 function assertSingleOperation(current, next) {
@@ -445,7 +445,7 @@ function buildWorkerSecretChanges({ operation, versionedForm, legacyPlaintext })
  * Build the argv for `infisical secrets set`. Operates on YAML file
  * format (Infisical CLI accepts `.env` and YAML via `--file`).
  */
-function buildInfisicalSetArgs({ yamlPath, environment: envName, projectId }) {
+function buildInfisicalSetArgs({ yamlPath, envName, projectId }) {
 	return [
 		'secrets',
 		'set',
@@ -615,7 +615,8 @@ async function loginUniversalAuth(apiUrl, clientId, clientSecret) {
 async function readLegacyPlaintext(apiUrl, accessToken, workspaceId, envName) {
 	const params = new URLSearchParams({
 		workspaceId,
-		environment: envName,
+		// Infisical API query-param name; quoted so the key stays the wire contract.
+		'environment': envName,
 		secretPath: '/',
 		type: 'personal',
 		viewSecretValue: 'true',
@@ -640,7 +641,7 @@ async function readLegacyPlaintextViaAuth({
 	apiUrl,
 	cliPath,
 	workspaceId,
-	environment: envName,
+	envName,
 }) {
 	if (auth.mode === AUTH_MODE.TOKEN) {
 		return readLegacyPlaintext(apiUrl, auth.token, workspaceId, envName);
@@ -650,7 +651,7 @@ async function readLegacyPlaintextViaAuth({
 		auth,
 		apiUrl,
 		cliPath,
-		environment: envName,
+		envName,
 		projectId: workspaceId,
 		name: 'BETTER_AUTH_SECRET',
 		readViaToken: async () => {
@@ -681,10 +682,10 @@ async function readLegacyPlaintextViaAuth({
  * interactive prompts from blocking and matches the canonical
  * wrangler bulk discipline.
  */
-function spawnInfisicalSet({ yamlPath, environment: envName, projectId, env, deps }) {
+function spawnInfisicalSet({ yamlPath, envName, projectId, env, deps }) {
 	const spawnFn = deps?.spawn ?? spawn;
 	const cliPath = deps?.cliPath ?? resolveInfisicalCliPath();
-	return spawnFn(cliPath, buildInfisicalSetArgs({ yamlPath, environment: envName, projectId }), {
+	return spawnFn(cliPath, buildInfisicalSetArgs({ yamlPath, envName, projectId }), {
 		stdio: ['pipe', 'inherit', 'inherit'],
 		env,
 	});
@@ -716,7 +717,7 @@ function cleanupStaleTempDirs(fs) {
 /**
  * Plan summary for dry-run output. Does NOT include secret values.
  */
-function describePlan({ operation, environment: envName, accountId, workerName }) {
+function describePlan({ operation, envName, accountId, workerName }) {
 	const lines = [];
 	lines.push(`[dry-run] operation=${operation}`);
 	lines.push(`[dry-run] environment=${envName}`);
@@ -777,7 +778,7 @@ async function main() {
 	cleanupStaleTempDirs(fs);
 
 	console.log(`[phase-3-plus] operation=${args.operation}`);
-	console.log(`[phase-3-plus] environment=${args.environment}`);
+	console.log(`[phase-3-plus] environment=${args.envName}`);
 	console.log(`[phase-3-plus] mode=${args.execute ? 'execute' : 'dry-run'}`);
 	console.log(`[phase-3-plus] workspaceId=${infisicalConfig.workspaceId}`);
 
@@ -785,7 +786,7 @@ async function main() {
 		console.log(
 			describePlan({
 				operation: args.operation,
-				environment: args.environment,
+				envName: args.envName,
 				accountId: ACCOUNT_ID,
 				workerName: WORKER_NAME,
 			}),
@@ -828,7 +829,7 @@ async function main() {
 				auth = await resolveInfisicalAuth({
 					env: process.env,
 					cliPath,
-					environment: args.environment,
+					envName: args.envName,
 					projectId: infisicalConfig.workspaceId,
 				});
 				accessToken = auth.token;
@@ -858,7 +859,7 @@ async function main() {
 				delete process.env.INFISICAL_CLIENT_SECRET;
 			} else if (plan.requiresOperatorToken) {
 				throw new Error(
-					`--execute --operation=${args.operation} requires an operator-supplied INFISICAL_TOKEN with write permission on ${args.environment}. The viewer Machine Identity (my-web-2026-cf-worker, role=viewer) is read-only and fails-closed for ${args.operation}.`,
+					`--execute --operation=${args.operation} requires an operator-supplied INFISICAL_TOKEN with write permission on ${args.envName}. The viewer Machine Identity (my-web-2026-cf-worker, role=viewer) is read-only and fails-closed for ${args.operation}.`,
 				);
 			} else {
 				throw new Error(
@@ -875,7 +876,7 @@ async function main() {
 		}
 
 		if (args.operation === 'flip' || args.operation === 'restore-legacy-only') {
-			console.log(`[execute] Reading legacy plaintext from Infisical ${args.environment}...`);
+			console.log(`[execute] Reading legacy plaintext from Infisical ${args.envName}...`);
 			// Issue #223: with the CLI session there is no bearer token, so
 			// a CLI-auth child materialises the value into a 0600 temp file
 			// that is removed immediately after reading.
@@ -884,7 +885,7 @@ async function main() {
 				apiUrl,
 				cliPath,
 				workspaceId: infisicalConfig.workspaceId,
-				environment: args.environment,
+				envName: args.envName,
 			});
 			validateLegacyPlaintext(legacyPlaintext);
 			versionedForm = buildVersionedForm(legacyPlaintext);
@@ -898,12 +899,12 @@ async function main() {
 			writeFileSync(yamlPath, yamlContent, { mode: 0o600 });
 
 			console.log(
-				`[execute] Writing versioned secret to Infisical ${args.environment} (via CLI subprocess for E2EE)...`,
+				`[execute] Writing versioned secret to Infisical ${args.envName} (via CLI subprocess for E2EE)...`,
 			);
 			const sanitizedEnv = buildInfisicalEnvShared(process.env, auth);
 			const infisicalChild = spawnInfisicalSet({
 				yamlPath,
-				environment: args.environment,
+				envName: args.envName,
 				projectId: infisicalConfig.workspaceId,
 				env: sanitizedEnv,
 			});

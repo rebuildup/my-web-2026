@@ -527,18 +527,18 @@ async function renderMeasurementPanel(page, report, { pageSize }) {
 	await page.evaluate(
 		({ payload, boundaryIndex }) => {
 			const rows = [
-				['source SHA', payload.environment.sourceSha.slice(0, 12)],
-				['browser', payload.environment.browser],
+				['source SHA', payload.env.sourceSha.slice(0, 12)],
+				['browser', payload.env.browser],
 				[
 					'viewport / DPR',
-					`${payload.environment.viewport} / ${payload.environment.deviceScaleFactor}`,
+					`${payload.env.viewport} / ${payload.env.deviceScaleFactor}`,
 				],
-				['CPU throttle', `${payload.environment.cpuThrottlingRate}x (CDP)`],
+				['CPU throttle', `${payload.env.cpuThrottlingRate}x (CDP)`],
 				[
 					'network',
-					`${payload.environment.networkProfile.label} — ${payload.environment.networkProfile.latencyMs} ms RTT, ${payload.environment.networkProfile.downloadKbps} kbps down`,
+					`${payload.env.networkProfile.label} — ${payload.env.networkProfile.latencyMs} ms RTT, ${payload.env.networkProfile.downloadKbps} kbps down`,
 				],
-				['media', payload.environment.mediaPublicBaseUrl],
+				['media', payload.env.mediaPublicBaseUrl],
 				[
 					'catalogue',
 					`${payload.fixture.count} synthetic rows in the LOCAL D1, page size ${payload.fixture.pageSize}`,
@@ -718,7 +718,7 @@ async function main() {
 		const report = {
 			issue: '#490',
 			generatedAt: new Date().toISOString(),
-			environment: {
+			env: {
 				sourceSha: git(['rev-parse', 'HEAD']),
 				workingTreeDirty: git(['status', '--porcelain']).length > 0,
 				browser: `Chromium ${browser.version()}`,
@@ -834,7 +834,7 @@ async function main() {
 		await context.close();
 
 		process.stdout.write(
-			`\nperf-large-list report (source ${report.environment.sourceSha.slice(0, 7)})\n`,
+			`\nperf-large-list report (source ${report.env.sourceSha.slice(0, 7)})\n`,
 		);
 		process.stdout.write(`  catalogue rows       ${rows.length}\n`);
 		process.stdout.write(

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
 	ANALYTICS_CONSENT_STORAGE_KEY,
-	__resetDocumentAnalyticsConsentForTests,
 	analyticsConsentStorage,
 	analyticsMeasurementAllowed,
 	effectiveAnalyticsConsentState,
@@ -9,6 +8,7 @@ import {
 	isAnalyticsMountPath,
 	parseAnalyticsConsent,
 	readAnalyticsConsent,
+	resetDocumentAnalyticsConsentForTests,
 	resolveAnalyticsConsent,
 	setDocumentAnalyticsConsent,
 	writeAnalyticsConsent,
@@ -195,7 +195,7 @@ describe('effectiveAnalyticsConsentState', () => {
 
 describe('document-scoped decision', () => {
 	it('defaults to unset, which is not allowed to measure', () => {
-		__resetDocumentAnalyticsConsentForTests();
+		resetDocumentAnalyticsConsentForTests();
 		expect(getDocumentAnalyticsConsent()).toBe('unset');
 		expect(analyticsMeasurementAllowed()).toBe(false);
 	});
@@ -203,12 +203,12 @@ describe('document-scoped decision', () => {
 	it('follows a later decision in the same document', () => {
 		// Unlike the measurement-ID capture this is not write-once: a
 		// visitor may record a decision at any moment.
-		__resetDocumentAnalyticsConsentForTests();
+		resetDocumentAnalyticsConsentForTests();
 		setDocumentAnalyticsConsent('granted');
 		expect(analyticsMeasurementAllowed()).toBe(true);
 		setDocumentAnalyticsConsent('denied');
 		expect(analyticsMeasurementAllowed()).toBe(false);
-		__resetDocumentAnalyticsConsentForTests();
+		resetDocumentAnalyticsConsentForTests();
 	});
 });
 
@@ -285,11 +285,11 @@ describe('isAnalyticsMountPath', () => {
 		// then opened the admin surface keeps the recorded decision —
 		// the gate stops the measurement, it does not forget the
 		// answer, so returning to a public page measures again.
-		__resetDocumentAnalyticsConsentForTests();
+		resetDocumentAnalyticsConsentForTests();
 		setDocumentAnalyticsConsent('granted');
 		expect(isAnalyticsMountPath('/%61dmin/keys')).toBe(false);
 		expect(getDocumentAnalyticsConsent()).toBe('granted');
-		__resetDocumentAnalyticsConsentForTests();
+		resetDocumentAnalyticsConsentForTests();
 	});
 });
 

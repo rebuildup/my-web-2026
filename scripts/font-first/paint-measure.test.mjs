@@ -639,7 +639,7 @@ describe('font-first-paint-measure — compareConditionDifferences', () => {
 describe('font-first-paint-measure — renderReportHtml', () => {
 	const report = {
 		command: 'pnpm run perf:fonts:measure',
-		environment: {
+		env: {
 			baseUrl: 'http://127.0.0.1:3000',
 			routes: '/, /about',
 			compareSource: '.tmp/font-first-paint/before/report.json',
@@ -962,8 +962,8 @@ describe('font-first-paint-measure — renderReportHtml', () => {
 
 	it('keeps the before-capture conditions with the before/after numbers', () => {
 		const beforeEnv = {
-			...report.environment,
-			browser: { ...report.environment.browser, version: '141.0.7000.0' },
+			...report.env,
+			browser: { ...report.env.browser, version: '141.0.7000.0' },
 			fontOriginReachable: true,
 			source: { sha: 'aaaaaaa', dirty: true, branch: '485', version: '9.9.9-fixture' },
 		};
@@ -974,9 +974,9 @@ describe('font-first-paint-measure — renderReportHtml', () => {
 				capturedAt: '2026-10-17T23:00:00.000Z',
 				command: "pnpm run perf:fonts:measure -- '--no-screenshots'",
 				argv: ['--no-screenshots'],
-				environment: beforeEnv,
+				env: beforeEnv,
 			},
-			compareConditionDifferences: compareConditionDifferences(beforeEnv, report.environment),
+			compareConditionDifferences: compareConditionDifferences(beforeEnv, report.env),
 		});
 		assert.match(html, /before capture \(--compare\) conditions/);
 		assert.match(
@@ -1002,9 +1002,9 @@ describe('font-first-paint-measure — renderReportHtml', () => {
 				capturedAt: '2026-10-17T23:00:00.000Z',
 				command: 'pnpm run perf:fonts:measure',
 				argv: [],
-				environment: {
-					...report.environment,
-					source: { ...report.environment.source, sha: 'aaaaaaa' },
+				env: {
+					...report.env,
+					source: { ...report.env.source, sha: 'aaaaaaa' },
 				},
 			},
 			compareConditionDifferences: [],

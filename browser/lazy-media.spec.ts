@@ -165,7 +165,7 @@ interface PageMeasurement {
 	label: string;
 	path: string;
 	generatedAt: string;
-	environment: string;
+	'environment': string;
 	profile: string;
 	cpuThrottlingRate: number;
 	browser: string;
@@ -444,7 +444,7 @@ async function measure(
 		label,
 		path,
 		generatedAt: new Date().toISOString(),
-		environment: process.env.LAZY_MEDIA_ENV ?? 'preview (pnpm run build)',
+		'environment': process.env.LAZY_MEDIA_ENV ?? 'preview (pnpm run build)',
 		profile: THROTTLED ? 'Fast 4G (9 Mbit/s down, 150 ms RTT) + CPU x4' : 'off (no throttle)',
 		cpuThrottlingRate: THROTTLED ? 4 : 1,
 		browser: `chromium ${browser.version()}`,

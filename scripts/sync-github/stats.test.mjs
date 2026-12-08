@@ -12,7 +12,7 @@ const USER = {
 		totalCommitContributions: 420,
 		totalPullRequestReviewContributions: 35,
 	},
-	repositoriesContributedTo: { totalCount: 57 },
+	'repositoriesContributedTo': { totalCount: 57 },
 	pullRequests: { totalCount: 180 },
 	issues: { totalCount: 90 },
 	followers: { totalCount: 64 },

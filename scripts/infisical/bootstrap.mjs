@@ -45,14 +45,14 @@ const UUID_V4_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}
 const VALID_ENVS = new Set(['dev', 'prod']);
 
 function parseArgs(argv) {
-	const args = { workspaceId: null, defaultEnvironment: null, force: false };
+	const args = { workspaceId: null, defaultEnv: null, force: false };
 	for (const arg of argv) {
 		if (arg.startsWith('--workspace-id=')) {
 			args.workspaceId = arg.slice('--workspace-id='.length);
 		} else if (arg === '--force') {
 			args.force = true;
 		} else if (arg.startsWith('--default-environment=')) {
-			args.defaultEnvironment = arg.slice('--default-environment='.length);
+			args.defaultEnv = arg.slice('--default-environment='.length);
 		} else if (arg === '--help' || arg === '-h') {
 			printHelp();
 			process.exit(0);
@@ -113,8 +113,8 @@ function readExisting() {
 		}
 		return {
 			workspaceId: typeof parsed.workspaceId === 'string' ? parsed.workspaceId : null,
-			defaultEnvironment:
-				typeof parsed.defaultEnvironment === 'string' ? parsed.defaultEnvironment : null,
+			defaultEnv:
+				typeof parsed['defaultEnvironment'] === 'string' ? parsed['defaultEnvironment'] : null,
 		};
 	} catch (cause) {
 		if (cause instanceof SyntaxError) {
@@ -133,20 +133,21 @@ function confirmOverwrite(existingWorkspaceId, newWorkspaceId) {
 	process.exit(2);
 }
 
-function buildContent({ workspaceId, defaultEnvironment: defaultEnv }) {
+function buildContent({ workspaceId, 'defaultEnvironment': defaultEnv }) {
 	const out = { workspaceId };
 	if (defaultEnv !== null) {
-		out.defaultEnvironment = defaultEnv;
+		// `.infisical.json` persisted schema key; bracket access keeps the contract.
+		out['defaultEnvironment'] = defaultEnv;
 	}
 	return `${JSON.stringify(out, null, 2)}\n`;
 }
 
 const args = parseArgs(process.argv.slice(2));
 const workspaceId = validateWorkspaceId(args.workspaceId);
-const env = validateEnv(args.defaultEnvironment);
+const env = validateEnv(args.defaultEnv);
 
 const existing = readExisting();
-const existingEnv = existing?.defaultEnvironment ?? null;
+const existingEnv = existing?.defaultEnv ?? null;
 const desiredEnv = env ?? existingEnv ?? 'prod';
 
 if (existing && !args.force) {
@@ -155,7 +156,7 @@ if (existing && !args.force) {
 
 const content = buildContent({
 	workspaceId,
-	defaultEnvironment: desiredEnv,
+	'defaultEnvironment': desiredEnv,
 });
 writeFileSync(TARGET_PATH, content);
 

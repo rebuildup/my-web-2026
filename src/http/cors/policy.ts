@@ -173,6 +173,22 @@ export const CORS_ROUTES: readonly CorsRoute[] = Object.freeze([
 		// fetches it server-side, browsers may embed it cross-origin.
 		methods: Object.freeze(['GET', 'HEAD', 'OPTIONS']),
 	},
+	{
+		path: '/api/v1/management',
+		klass: 'credentialed',
+		// Anonymous shared data store (Issue #1462, docs/domain/management.md
+		// §1): no auth, API key or cookie exists, but the surface accepts
+		// writes, and the spec forbids write CORS for arbitrary browser
+		// origins while keeping the existing same-origin CSRF contract and
+		// letting non-browser clients send `Origin: https://rebuildup.dev`.
+		// `credentialed` is the only class that refuses a foreign origin on
+		// every state-changing method and preflight; `public-read` would
+		// answer `Access-Control-Allow-Origin: *` on actual requests,
+		// including writes. The `Allow-Credentials` echo is inert here —
+		// no credential is ever accepted — and same-origin / canonical-
+		// origin callers keep working unchanged.
+		methods: Object.freeze(['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS']),
+	},
 	// `/api/v1/db/ping` and `/api/v1/media/ping` are deliberately
 	// ABSENT. They are operator diagnostics, not public data: a
 	// wildcard would hand any site a scriptable liveness probe of the

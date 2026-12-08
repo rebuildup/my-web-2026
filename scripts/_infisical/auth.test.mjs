@@ -66,7 +66,7 @@ test('resolveInfisicalAuth prefers an explicit token and never touches the CLI',
 	const auth = await resolveInfisicalAuth({
 		env: { INFISICAL_TOKEN: 'explicit-token' },
 		cliPath: '/bin/false',
-		environment: 'prod',
+		envName: 'prod',
 		projectId: PROJECT,
 		spawn: () => {
 			spawned = true;
@@ -82,7 +82,7 @@ test('resolveInfisicalAuth falls back to the CLI session when no token is set', 
 	const auth = await resolveInfisicalAuth({
 		env: {},
 		cliPath: '/bin/true',
-		environment: 'prod',
+		envName: 'prod',
 		projectId: PROJECT,
 		spawn: okSpawn,
 	});
@@ -100,7 +100,7 @@ test('resolveInfisicalAuth strips UA credentials before CLI-session preflight', 
 			INFISICAL_PROJECT_ID: 'wrong-project',
 		},
 		cliPath: '/bin/true',
-		environment: 'prod',
+		envName: 'prod',
 		projectId: PROJECT,
 		spawn: (_bin, _args, opts) => {
 			seenEnv = opts.env;
@@ -120,7 +120,7 @@ test('resolveInfisicalAuth fails closed when the session cannot read the environ
 			resolveInfisicalAuth({
 				env: {},
 				cliPath: '/bin/false',
-				environment: 'prod',
+				envName: 'prod',
 				projectId: PROJECT,
 				spawn: () => ({ status: 1, stdout: '', stderr: '' }),
 			}),
@@ -133,7 +133,7 @@ test('preflight surfaces a spawn error distinctly from a non-zero exit', async (
 		() =>
 			preflightCliSession({
 				cliPath: '/bin/false',
-				environment: 'prod',
+				envName: 'prod',
 				projectId: PROJECT,
 				env: {},
 				spawn: () => ({ status: 0, error: new Error('ENOENT') }),
@@ -182,7 +182,7 @@ test('compareSecretViaAuth token mode: match, mismatch, missing', async () => {
 	const base = {
 		auth: { mode: AUTH_MODE.TOKEN },
 		apiUrl: 'https://example.invalid',
-		environment: 'prod',
+		envName: 'prod',
 		name: 'BETTER_AUTH_SECRET',
 		expected: SECRET,
 		token: 'tok',
@@ -214,7 +214,7 @@ test('compareSecretViaAuth CLI mode never puts the expected value in argv', asyn
 	const result = await compareSecretViaAuth({
 		auth: { mode: AUTH_MODE.CLI },
 		cliPath: '/bin/true',
-		environment: 'prod',
+		envName: 'prod',
 		projectId: PROJECT,
 		name: 'BETTER_AUTH_SECRET',
 		expected: SECRET,
@@ -237,7 +237,7 @@ test('compareSecretViaAuth CLI mode: mismatch and missing', async () => {
 	const common = {
 		auth: { mode: AUTH_MODE.CLI },
 		cliPath: '/bin/true',
-		environment: 'prod',
+		envName: 'prod',
 		projectId: PROJECT,
 		name: 'BETTER_AUTH_SECRET',
 		expected: SECRET,
@@ -259,7 +259,7 @@ test('compareSecretViaAuth CLI mode surfaces a child failure', async () => {
 			compareSecretViaAuth({
 				auth: { mode: AUTH_MODE.CLI },
 				cliPath: '/bin/false',
-				environment: 'prod',
+				envName: 'prod',
 				projectId: PROJECT,
 				name: 'BETTER_AUTH_SECRET',
 				expected: SECRET,
@@ -274,7 +274,7 @@ test('materialiseSecret token mode writes 0600 and cleans up on request', async 
 	const handle = await materialiseSecret({
 		auth: { mode: AUTH_MODE.TOKEN },
 		apiUrl: 'https://example.invalid',
-		environment: 'prod',
+		envName: 'prod',
 		name: 'BETTER_AUTH_SECRET',
 		token: 'tok',
 		readViaToken: async () => SECRET,
@@ -293,7 +293,7 @@ test('materialiseSecret CLI mode leaves no temp dir when the child fails', async
 			materialiseSecret({
 				auth: { mode: AUTH_MODE.CLI },
 				cliPath: '/bin/false',
-				environment: 'prod',
+				envName: 'prod',
 				projectId: PROJECT,
 				name: 'BETTER_AUTH_SECRET',
 				env: {},

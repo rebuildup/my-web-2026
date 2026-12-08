@@ -106,7 +106,7 @@ describe('scripts/infisical/bootstrap.mjs', () => {
 				assert.equal(exitCode, 0);
 				const written = JSON.parse(readFileSync(join(repo, '.infisical.json'), 'utf8'));
 				assert.equal(written.workspaceId, VALID_UUID);
-				assert.equal(written.defaultEnvironment, 'prod');
+				assert.equal(written['defaultEnvironment'], 'prod');
 			} finally {
 				rmSync(repo, { recursive: true, force: true });
 			}
@@ -121,7 +121,7 @@ describe('scripts/infisical/bootstrap.mjs', () => {
 				assert.equal(exitCode, 0);
 				const written = JSON.parse(readFileSync(join(repo, '.infisical.json'), 'utf8'));
 				assert.equal(written.workspaceId, VALID_UUID);
-				assert.equal(written.defaultEnvironment, 'dev');
+				assert.equal(written['defaultEnvironment'], 'dev');
 			} finally {
 				rmSync(repo, { recursive: true, force: true });
 			}
@@ -180,7 +180,7 @@ describe('scripts/infisical/bootstrap.mjs', () => {
 					join(repo, '.infisical.json'),
 					JSON.stringify({
 						workspaceId: VALID_UUID,
-						defaultEnvironment: 'dev',
+						'defaultEnvironment': 'dev',
 					}),
 				);
 				execFileSync(
@@ -189,7 +189,7 @@ describe('scripts/infisical/bootstrap.mjs', () => {
 					{ cwd: repo, stdio: 'pipe' },
 				);
 				const written = JSON.parse(readFileSync(join(repo, '.infisical.json'), 'utf8'));
-				assert.equal(written.defaultEnvironment, 'dev');
+				assert.equal(written['defaultEnvironment'], 'dev');
 			} finally {
 				rmSync(repo, { recursive: true, force: true });
 			}
@@ -201,7 +201,7 @@ describe('scripts/infisical/bootstrap.mjs', () => {
 			const result = runInIsolatedRepo([`--workspace-id=${VALID_UUID}`], {
 				existingContent: JSON.stringify({
 					workspaceId: '00000000-0000-4000-8000-000000000000',
-					defaultEnvironment: 'prod',
+					'defaultEnvironment': 'prod',
 				}),
 			});
 			assert.equal(result.exitCode, 2);
@@ -219,7 +219,7 @@ describe('scripts/infisical/bootstrap.mjs', () => {
 					join(repo, '.infisical.json'),
 					JSON.stringify({
 						workspaceId: '00000000-0000-4000-8000-000000000000',
-						defaultEnvironment: 'prod',
+						'defaultEnvironment': 'prod',
 					}),
 				);
 				execFileSync(

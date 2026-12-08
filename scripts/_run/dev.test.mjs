@@ -250,7 +250,7 @@ describe('_run-dev.mjs', () => {
 					configPath: '/.infisical.json',
 					...fsStubs({
 						exists: true,
-						content: JSON.stringify({ defaultEnvironment: candidateValue }),
+						content: JSON.stringify({ 'defaultEnvironment': candidateValue }),
 					}),
 				});
 				assert.equal(candidate, candidateValue);

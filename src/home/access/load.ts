@@ -37,7 +37,7 @@ const accessLogger = createAuditLogger('home.access');
  */
 
 const HitInput = z.object({
-	session_id: z.string().min(1).max(256).optional(),
+	'session_id': z.string().min(1).max(256).optional(),
 });
 const GetInput = z.object({});
 
@@ -78,7 +78,7 @@ export const HOME_COUNTER_KEY_DEFAULT = 'home-page';
 export async function recordHomeHitImpl(
 	envLike: HomeAccessEnv,
 	ctx: HomeAccessRequestContext,
-	input: { session_id?: string },
+	input: { 'session_id'?: string },
 	upstreamOrigin: string,
 	fetcher: typeof fetch = fetch,
 	dataSource?: DataSourceDescriptor,
@@ -96,7 +96,7 @@ export async function recordHomeHitImpl(
 	const apiKey = envLike.MY_WEB_2026_CONSUMER_API_KEY;
 	if (!apiKey || apiKey.length === 0) return { ok: false, reason: 'api_key_unconfigured' };
 	const key = envLike.MY_WEB_2026_COUNTER_KEY ?? HOME_COUNTER_KEY_DEFAULT;
-	const session_id = input.session_id ?? crypto.randomUUID();
+	const sessionId = input.session_id ?? crypto.randomUUID();
 	const response = await fetcher(`${upstreamOrigin}/api/v1/access/hit`, {
 		method: 'POST',
 		headers: {
@@ -111,7 +111,7 @@ export async function recordHomeHitImpl(
 			// and the counter silently stops recording.
 			origin: upstreamOrigin,
 		},
-		body: JSON.stringify({ key, session_id }),
+		body: JSON.stringify({ key, session_id: sessionId }),
 	});
 	if (response.status === 429) return { ok: false, reason: 'rate_limited' };
 	if (!response.ok) {

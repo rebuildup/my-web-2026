@@ -104,7 +104,7 @@ let capturedMeasurementId: string | undefined;
  * Test seam. Resets the captured SSR measurement ID between tests;
  * production code never calls this.
  */
-export function __resetCapturedMeasurementIdForTests(): void {
+export function resetCapturedMeasurementIdForTests(): void {
 	capturedMeasurementId = undefined;
 }
 

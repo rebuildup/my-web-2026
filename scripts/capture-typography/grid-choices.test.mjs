@@ -26,11 +26,16 @@ import {
 
 /** The observation a correct render produces (the fixture of "everything is there"). */
 function completeObservation() {
-	const document_ = TYPOGRAPHY_GRID_CHOICES.document;
+	const documentRecord = TYPOGRAPHY_GRID_CHOICES.document;
 	const sections = TYPOGRAPHY_GRID_CHOICES.sections;
 	return {
-		title: document_.title,
-		meta: [document_.status, document_.source, document_.verification, document_.preview],
+		title: documentRecord.title,
+		meta: [
+			documentRecord.status,
+			documentRecord.source,
+			documentRecord.verification,
+			documentRecord.preview,
+		],
 		sections: sections.map((section) => ({
 			heading: section.heading,
 			lead: section.lead,

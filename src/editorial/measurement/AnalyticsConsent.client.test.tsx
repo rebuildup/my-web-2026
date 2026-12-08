@@ -5,12 +5,12 @@ import { AnalyticsConsentControl, AnalyticsGate } from './AnalyticsConsent.tsx';
 import {
 	GoogleAnalytics,
 	GoogleAnalyticsRouteTracker,
-	__resetCapturedMeasurementIdForTests,
+	resetCapturedMeasurementIdForTests,
 } from './GoogleAnalytics.tsx';
 import {
 	ANALYTICS_CONSENT_STORAGE_KEY,
-	__resetDocumentAnalyticsConsentForTests,
 	analyticsMeasurementAllowed,
+	resetDocumentAnalyticsConsentForTests,
 } from './consent.ts';
 
 /**
@@ -124,8 +124,8 @@ function removeAnalyticsScripts() {
 
 beforeEach(() => {
 	storageFixture = installFakeStorage();
-	__resetCapturedMeasurementIdForTests();
-	__resetDocumentAnalyticsConsentForTests();
+	resetCapturedMeasurementIdForTests();
+	resetDocumentAnalyticsConsentForTests();
 	removeAnalyticsScripts();
 	setDoNotTrack(undefined);
 });
@@ -135,8 +135,8 @@ afterEach(() => {
 	vi.restoreAllMocks();
 	removeAnalyticsScripts();
 	storageFixture.remove();
-	__resetCapturedMeasurementIdForTests();
-	__resetDocumentAnalyticsConsentForTests();
+	resetCapturedMeasurementIdForTests();
+	resetDocumentAnalyticsConsentForTests();
 	if (originalDoNotTrack) {
 		Object.defineProperty(globalThis.navigator, 'doNotTrack', originalDoNotTrack);
 	} else {

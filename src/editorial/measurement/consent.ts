@@ -319,6 +319,6 @@ export function isAnalyticsMountPath(pathname: string): boolean {
  * Test seam. Resets the document-scoped decision; production code
  * never calls this.
  */
-export function __resetDocumentAnalyticsConsentForTests(): void {
+export function resetDocumentAnalyticsConsentForTests(): void {
 	documentConsent = 'unset';
 }

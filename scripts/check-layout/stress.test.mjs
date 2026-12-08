@@ -86,7 +86,7 @@ function snapshot(overrides = {}) {
 		sections: defaultSections(),
 		targets: defaultTargets(),
 		probes: defaultProbes(),
-		environment: {
+		env: {
 			userAgent: 'fixture',
 			language: 'ja-JP',
 			fontStatus: 'loaded',

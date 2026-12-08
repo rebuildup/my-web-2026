@@ -86,7 +86,7 @@ export const LIMITS = Object.freeze({
 	sectionSummaryCharacters: 600,
 	pointCharacters: 320,
 	sectionPoints: 8,
-	relatedRepositories: 5,
+	'relatedRepositories': 5,
 	structureEntries: 16,
 });
 
@@ -964,7 +964,7 @@ export function extractIntroduction(markdown, { source, commitSha }) {
 			...section,
 			heading: redactPublicationText(section.heading),
 		})),
-		relatedRepositories: [...related.values()].slice(0, LIMITS.relatedRepositories),
+		'relatedRepositories': [...related.values()].slice(0, LIMITS['relatedRepositories']),
 	};
 }
 
@@ -978,7 +978,7 @@ function canonicalIntroduction(introduction) {
 		title: introduction.title,
 		lead: introduction.lead,
 		sections: introduction.sections,
-		relatedRepositories: introduction.relatedRepositories,
+		'relatedRepositories': introduction['relatedRepositories'],
 	});
 }
 
@@ -1338,10 +1338,10 @@ export function validateSnapshot(snapshot) {
 			}
 		}
 	}
-	if (!Array.isArray(introduction.relatedRepositories)) {
+	if (!Array.isArray(introduction['relatedRepositories'])) {
 		errors.push('introduction.relatedRepositories: not an array');
 	} else {
-		for (const [index, repo] of introduction.relatedRepositories.entries()) {
+		for (const [index, repo] of introduction['relatedRepositories'].entries()) {
 			const label = `introduction.relatedRepositories[${index}]`;
 			if (!isPlainObject(repo)) {
 				errors.push(`${label}: not an object`);

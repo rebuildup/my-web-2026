@@ -288,7 +288,7 @@ test('a performed review without a reviewer is reported', () => {
 		state: 'human-verified',
 		assignedTo: 'owner',
 		performedAt: '2026-10-01',
-		environment: 'Chromium',
+		'environment': 'Chromium',
 		result: 'pass',
 	};
 	assert.ok(rulesOf(matrix).includes('item-evidence-missing'));
@@ -303,7 +303,7 @@ test('a performed review whose result disagrees with its state is reported', () 
 		assignedTo: 'owner',
 		reviewer: 'owner',
 		performedAt: '2026-10-01',
-		environment: 'Chromium',
+		'environment': 'Chromium',
 		result: 'fail',
 	};
 	assert.ok(rulesOf(matrix).includes('item-evidence-missing'));
@@ -334,7 +334,7 @@ test('evidence older than the review window is reported', () => {
 		assignedTo: 'owner',
 		reviewer: 'owner',
 		performedAt: '2024-01-01',
-		environment: 'Chromium',
+		'environment': 'Chromium',
 		result: 'pass',
 	};
 	assert.ok(rulesOf(matrix).includes('item-evidence-stale'));
@@ -349,7 +349,7 @@ test('evidence dated in the future is reported', () => {
 		assignedTo: 'owner',
 		reviewer: 'owner',
 		performedAt: '2027-01-01',
-		environment: 'Chromium',
+		'environment': 'Chromium',
 		result: 'pass',
 	};
 	assert.ok(rulesOf(matrix).includes('item-evidence-stale'));
@@ -461,7 +461,7 @@ test('a claim with a human verification that points at the matrix is accepted', 
 			assignedTo: 'owner',
 			reviewer: 'owner',
 			performedAt: '2026-10-01',
-			environment: 'Chromium',
+			'environment': 'Chromium',
 			result: 'pass',
 		},
 	};
@@ -487,7 +487,7 @@ test('a claim that points at a document that is not the record is not backed', (
 			assignedTo: 'owner',
 			reviewer: 'owner',
 			performedAt: '2026-10-01',
-			environment: 'Chromium',
+			'environment': 'Chromium',
 			result: 'pass',
 		},
 	};
@@ -513,7 +513,7 @@ test('one verified item does not back a site-level claim while the rest is outst
 			assignedTo: 'owner',
 			reviewer: 'owner',
 			performedAt: '2026-10-01',
-			environment: 'Chromium',
+			'environment': 'Chromium',
 			result: 'pass',
 		},
 	};
@@ -545,7 +545,7 @@ test('a failed manual item does not back a site-level claim', () => {
 			assignedTo: 'owner',
 			reviewer: 'owner',
 			performedAt: '2026-10-01',
-			environment: 'Chromium',
+			'environment': 'Chromium',
 			result: 'fail',
 		},
 	};
@@ -760,7 +760,7 @@ test('a claim is backed when every manual item is verified and the record is nam
 			assignedTo: 'owner',
 			reviewer: 'owner',
 			performedAt: '2026-10-01',
-			environment: 'Chromium',
+			'environment': 'Chromium',
 			result: 'pass',
 		},
 	};

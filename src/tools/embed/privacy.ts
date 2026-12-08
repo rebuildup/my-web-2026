@@ -121,7 +121,7 @@ export interface ToolPrivacyDeliveryLike {
 export interface EmbedPrivacySubject {
 	readonly slug: string;
 	readonly kind: string;
-	readonly frame_src: string;
+	readonly 'frame_src': string;
 	readonly frame_origin: 'same-origin' | 'cross-origin' | 'unresolved';
 	readonly privacy: ToolPrivacyDeclaration | undefined;
 }
@@ -148,7 +148,7 @@ export interface EmbedPrivacyVerdict {
 	/** Normalised, de-duplicated, sorted origins the frame may contact once mounted. */
 	readonly contacts: readonly string[];
 	/** `true` when the frame document itself is served by a third party. */
-	readonly frame_is_third_party: boolean;
+	readonly 'frame_is_third_party': boolean;
 	readonly violations: readonly EmbedPrivacyViolation[];
 }
 
@@ -204,12 +204,12 @@ export function toPrivacySubject(
 	// entry that declares no entry HTML, then the external URL. A
 	// re-derived rule here would let the two contracts disagree about
 	// which document is framed.
-	const frame_src = resolveToolFrameSrc(delivery);
+	const frameSrc = resolveToolFrameSrc(delivery);
 	return {
 		slug,
 		kind: delivery.kind,
-		frame_src,
-		frame_origin: classifyFrameOrigin(frame_src),
+		'frame_src': frameSrc,
+		frame_origin: classifyFrameOrigin(frameSrc),
 		privacy: delivery.privacy,
 	};
 }
@@ -276,7 +276,7 @@ function violation(
 export function evaluateEmbedPrivacy(subject: EmbedPrivacySubject): EmbedPrivacyVerdict {
 	const violations: EmbedPrivacyViolation[] = [];
 	const { slug, kind } = subject;
-	const frame_is_third_party = subject.frame_origin === 'cross-origin';
+	const frameIsThirdParty = subject.frame_origin === 'cross-origin';
 
 	if (!EMBEDDABLE_KINDS.has(kind)) {
 		return {
@@ -346,7 +346,7 @@ export function evaluateEmbedPrivacy(subject: EmbedPrivacySubject): EmbedPrivacy
 	// document cannot be embedded without publishing which origin serves
 	// it. `classifyFrameOrigin` already parsed this src, so the origin
 	// resolves; `null` is still handled rather than assumed away.
-	const frameOrigin = frame_is_third_party ? normalizeFrameOrigin(subject.frame_src) : null;
+	const frameOrigin = frameIsThirdParty ? normalizeFrameOrigin(subject.frame_src) : null;
 	if (frameOrigin !== null && !seen.has(frameOrigin)) {
 		violations.push(
 			violation(
@@ -385,15 +385,15 @@ export function evaluateEmbedPrivacy(subject: EmbedPrivacySubject): EmbedPrivacy
 	return {
 		slug,
 		contacts,
-		frame_is_third_party,
+		'frame_is_third_party': frameIsThirdParty,
 		violations,
 	};
 }
 
 /** The origin a cross-origin frame document is served by, or `null`. */
-function normalizeFrameOrigin(frame_src: string): string | null {
+function normalizeFrameOrigin(frameSrc: string): string | null {
 	try {
-		return new URL(frame_src).origin;
+		return new URL(frameSrc).origin;
 	} catch {
 		return null;
 	}

@@ -217,7 +217,7 @@ function escapeHtml(value) {
 export function renderMatrixHtml({
 	matrix,
 	roster,
-	environment: env,
+	env,
 	uncovered,
 	screenshotPrefix,
 	screenshotRoot,
@@ -501,7 +501,7 @@ async function main() {
 		renderMatrixHtml({
 			matrix,
 			roster,
-			environment: env,
+			env,
 			uncovered,
 			screenshotPrefix,
 			screenshotRoot: screenshots,

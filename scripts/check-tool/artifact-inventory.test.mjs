@@ -394,8 +394,3 @@ describe('the build gate and the commit gate agree', () => {
 		);
 	});
 });
-
-/** Import the gate module's build-facing export in a way `node --test` accepts. */
-function _await_import() {
-	return import('./artifact-inventory.mjs');
-}

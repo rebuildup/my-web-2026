@@ -102,7 +102,7 @@ describe('resolveBreadcrumbChain — chain construction', () => {
 	it('labels /projects/dotfiles without reading loaderData', () => {
 		const view = {
 			state: 'fresh',
-			repository: { owner: 'rebuildup', name: 'dotfiles' },
+			'repository': { owner: 'rebuildup', name: 'dotfiles' },
 			commit: '0'.repeat(40),
 		};
 		for (const loaderData of [undefined, view, { tool: { display_name: 'wrong shape' } }]) {

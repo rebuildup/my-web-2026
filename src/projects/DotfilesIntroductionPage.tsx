@@ -290,7 +290,7 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 					</PageSection>
 				) : null}
 
-				{snapshot && snapshot.introduction.relatedRepositories.length > 0 ? (
+				{snapshot && snapshot.introduction['relatedRepositories'].length > 0 ? (
 					<PageSection labelledBy="dotfiles-related-heading">
 						<SectionHeading
 							id="dotfiles-related-heading"
@@ -299,7 +299,7 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 							description="上流 README が名指ししている、役割の異なるリポジトリです。"
 						/>
 						<Stack as="ul" gap="4" className={listResetClassName}>
-							{snapshot.introduction.relatedRepositories.map((repo) => (
+							{snapshot.introduction['relatedRepositories'].map((repo) => (
 								<li
 									key={repo.url}
 									className={css({
@@ -769,7 +769,7 @@ function ImpactStats({
 		{ value: principles?.points.length ?? 0, label: '設計原則' },
 		{ value: layout?.structure.length ?? 0, label: 'トップレベル構成' },
 		{
-			value: snapshot.introduction.relatedRepositories.length,
+			value: snapshot.introduction['relatedRepositories'].length,
 			label: '関連リポジトリ',
 		},
 	];

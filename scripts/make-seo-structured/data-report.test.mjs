@@ -44,7 +44,7 @@ const html = renderReportHtml({
 	report: REPORT,
 	registry: REGISTRY,
 	snapshot: SNAPSHOT,
-	environment: { node: 'Node v22.18.0', platform: 'darwin arm64', vitest: '4.1.11' },
+	env: { node: 'Node v22.18.0', platform: 'darwin arm64', vitest: '4.1.11' },
 	reproduction: 'pnpm exec vitest run structured-data',
 });
 

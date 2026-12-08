@@ -106,7 +106,7 @@ function logNormalCdf(x) {
 }
 
 export function calculateRankLegacy({
-	all_commits = false,
+	'all_commits': allCommits = false,
 	commits,
 	prs,
 	issues,
@@ -115,7 +115,7 @@ export function calculateRankLegacy({
 	stars,
 	followers,
 }) {
-	const COMMITS_MEDIAN = all_commits ? 1000 : 250;
+	const COMMITS_MEDIAN = allCommits ? 1000 : 250;
 	const COMMITS_WEIGHT = 2;
 	const PRS_MEDIAN = 50;
 	const PRS_WEIGHT = 3;
@@ -285,7 +285,7 @@ export function buildStatsSnapshot({
 	// reported separately, not folded into rank — v1 keeps the
 	// owned-scope semantics the vendored formula was tuned on).
 	const rankInputs = {
-		all_commits: true,
+		'all_commits': true,
 		commits: metrics.commitsAuthoredAllTime,
 		prs: metrics.prsAuthoredAllTime,
 		issues: metrics.issuesAuthoredAllTime,

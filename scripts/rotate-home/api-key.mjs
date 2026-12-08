@@ -631,14 +631,7 @@ function cleanupStaleTempDirs() {
 	return removed;
 }
 
-function spawnInfisicalSet({
-	cliPath,
-	yamlPath,
-	envName,
-	workspaceId,
-	env,
-	spawnFn = spawn,
-}) {
+function spawnInfisicalSet({ cliPath, yamlPath, envName, workspaceId, env, spawnFn = spawn }) {
 	return spawnFn(cliPath, buildInfisicalSetArgs(yamlPath, envName, workspaceId), {
 		stdio: ['pipe', 'pipe', 'pipe'],
 		env,
@@ -995,14 +988,7 @@ export {
  * Issue #223 — presence/absence of a single secret, without pulling
  * the value into this process when running on the CLI session.
  */
-async function isInfisicalSecretPresent({
-	auth,
-	apiUrl,
-	cliPath,
-	workspaceId,
-	envName,
-	name,
-}) {
+async function isInfisicalSecretPresent({ auth, apiUrl, cliPath, workspaceId, envName, name }) {
 	const present = await secretPresenceViaAuth({
 		auth,
 		apiUrl,
@@ -1021,14 +1007,7 @@ async function isInfisicalSecretPresent({
  * Issue #223 — materialise the stored value into a 0600 temp file so
  * `--worker-recovery` can replay it to the Worker in either auth mode.
  */
-async function materialiseSecretValue({
-	auth,
-	apiUrl,
-	cliPath,
-	workspaceId,
-	envName,
-	name,
-}) {
+async function materialiseSecretValue({ auth, apiUrl, cliPath, workspaceId, envName, name }) {
 	const handle = await materialiseSecret({
 		auth,
 		apiUrl,
@@ -1098,15 +1077,7 @@ async function runVerify({ apiUrl, auth, cliPath, workspaceId, envName, target }
 	};
 }
 
-async function runWorkerRecovery({
-	rowId,
-	apiUrl,
-	auth,
-	cliPath,
-	workspaceId,
-	envName,
-	target,
-}) {
+async function runWorkerRecovery({ rowId, apiUrl, auth, cliPath, workspaceId, envName, target }) {
 	console.log(`[worker-recovery] rowId=${rowId} target=${target}`);
 
 	const wranglerEnv = buildCfEnv(process.env);

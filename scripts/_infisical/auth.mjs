@@ -260,15 +260,11 @@ export async function compareSecretViaAuth({
 	].join('');
 
 	try {
-		const result = spawn(
-			cliPath,
-			buildRunArgs({ envName, projectId, script: childScript }),
-			{
-				env: cliEnv,
-				timeout: timeoutMs,
-				stdio: 'ignore',
-			},
-		);
+		const result = spawn(cliPath, buildRunArgs({ envName, projectId, script: childScript }), {
+			env: cliEnv,
+			timeout: timeoutMs,
+			stdio: 'ignore',
+		});
 		if (result.error) {
 			throw new Error(`Infisical CLI digest read failed to run: ${result.error.message}`);
 		}
@@ -334,15 +330,11 @@ export async function materialiseSecret({
 		`fs.writeFileSync(${JSON.stringify(path)},v,{mode:0o600});`,
 	].join('');
 
-	const result = spawn(
-		cliPath,
-		buildRunArgs({ envName, projectId, script: childScript }),
-		{
-			env: buildInfisicalEnv(env, { mode: AUTH_MODE.CLI }),
-			timeout: timeoutMs,
-			stdio: 'ignore',
-		},
-	);
+	const result = spawn(cliPath, buildRunArgs({ envName, projectId, script: childScript }), {
+		env: buildInfisicalEnv(env, { mode: AUTH_MODE.CLI }),
+		timeout: timeoutMs,
+		stdio: 'ignore',
+	});
 	if (result.error) {
 		rmSync(dir, { recursive: true, force: true });
 		throw new Error(`Infisical CLI value read failed to run: ${result.error.message}`);
@@ -393,15 +385,11 @@ export async function secretPresenceViaAuth({
 	].join('');
 
 	try {
-		const result = spawn(
-			cliPath,
-			buildRunArgs({ envName, projectId, script: childScript }),
-			{
-				env: buildInfisicalEnv(env, { mode: AUTH_MODE.CLI }),
-				timeout: timeoutMs,
-				stdio: 'ignore',
-			},
-		);
+		const result = spawn(cliPath, buildRunArgs({ envName, projectId, script: childScript }), {
+			env: buildInfisicalEnv(env, { mode: AUTH_MODE.CLI }),
+			timeout: timeoutMs,
+			stdio: 'ignore',
+		});
 		if (result.error) {
 			throw new Error(`Infisical CLI presence check failed to run: ${result.error.message}`);
 		}
@@ -494,15 +482,11 @@ export async function summarizeSecretPairViaAuth({
 	].join('');
 
 	try {
-		const result = spawn(
-			cliPath,
-			buildRunArgs({ envName, projectId, script: childScript }),
-			{
-				env: buildInfisicalEnv(env, { mode: AUTH_MODE.CLI }),
-				timeout: timeoutMs,
-				stdio: 'ignore',
-			},
-		);
+		const result = spawn(cliPath, buildRunArgs({ envName, projectId, script: childScript }), {
+			env: buildInfisicalEnv(env, { mode: AUTH_MODE.CLI }),
+			timeout: timeoutMs,
+			stdio: 'ignore',
+		});
 		if (result.error) {
 			throw new Error(`Infisical CLI summary failed to run: ${result.error.message}`);
 		}

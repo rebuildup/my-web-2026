@@ -154,14 +154,14 @@ function planOperationAuth({ operation }) {
  * Default impls use `import.meta.url` + Node's built-ins.
  */
 function resolveInfisicalCliPath({
-	require_resolve = null,
+	requireResolve = null,
 	readFileSync = null,
 	dirname: dirnameFn = null,
 	resolve: resolveFn = null,
 	moduleUrl = null,
 } = {}) {
 	const req = require('node:module').createRequire(moduleUrl ?? import.meta.url);
-	const resolveImpl = require_resolve ?? req.resolve.bind(req);
+	const resolveImpl = requireResolve ?? req.resolve.bind(req);
 	const pkgPath = resolveImpl('@infisical/cli/package.json');
 	const dirImpl = dirnameFn ?? require('node:path').dirname;
 	const resImpl = resolveFn ?? require('node:path').resolve;
@@ -636,13 +636,7 @@ async function readLegacyPlaintext(apiUrl, accessToken, workspaceId, envName) {
  * materialises the value into a 0600 temp file via a CLI-auth child so
  * the driver never holds a bearer token. The file is always removed.
  */
-async function readLegacyPlaintextViaAuth({
-	auth,
-	apiUrl,
-	cliPath,
-	workspaceId,
-	envName,
-}) {
+async function readLegacyPlaintextViaAuth({ auth, apiUrl, cliPath, workspaceId, envName }) {
 	if (auth.mode === AUTH_MODE.TOKEN) {
 		return readLegacyPlaintext(apiUrl, auth.token, workspaceId, envName);
 	}

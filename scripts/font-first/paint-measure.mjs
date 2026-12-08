@@ -1179,10 +1179,7 @@ async function main(argv) {
 			argv: Array.isArray(before.argv) ? before.argv : [],
 			env: before.env ?? null,
 		};
-		report.compareConditionDifferences = compareConditionDifferences(
-			before.env,
-			report.env,
-		);
+		report.compareConditionDifferences = compareConditionDifferences(before.env, report.env);
 		for (const difference of report.compareConditionDifferences) {
 			process.stderr.write(
 				`[font-first-paint] WARNING: the --compare capture was measured under different conditions — ${difference.condition}: before ${difference.before ?? 'unknown'}, after ${difference.after ?? 'unknown'}. The before/after numbers are not a like-for-like comparison.\n`,

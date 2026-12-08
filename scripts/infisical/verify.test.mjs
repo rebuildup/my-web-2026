@@ -359,7 +359,11 @@ describe('infisical-verify.mjs — stub-CLI value-handling invariant (Issue #467
 		writeFileSync(join(scriptsDir, 'infisical/verify.mjs'), SOURCE);
 		writeFileSync(
 			join(repo, '.infisical.json'),
-			JSON.stringify({ workspaceId: 'fixture-workspace-0000', 'defaultEnvironment': 'dev' }, null, 2),
+			JSON.stringify(
+				{ workspaceId: 'fixture-workspace-0000', 'defaultEnvironment': 'dev' },
+				null,
+				2,
+			),
 		);
 		// No `version` field: the driver only reads `bin`, and a
 		// semver-shaped literal here would trip `version:check`.

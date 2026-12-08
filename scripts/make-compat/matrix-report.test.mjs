@@ -104,7 +104,9 @@ describe('make-compat-matrix-report — collectMatrix', () => {
 	it('never lets a later pass overwrite a failure or a flaky outcome', () => {
 		const matrix = collectMatrix(
 			report([
-				spec('/ flaky row', [testResult('chromium', 'unexpected', { message: 'first try failed' })]),
+				spec('/ flaky row', [
+					testResult('chromium', 'unexpected', { message: 'first try failed' }),
+				]),
 				spec('/ flaky row', [testResult('chromium', 'expected')]),
 				spec('/ flaky row', [testResult('firefox', 'flaky')]),
 				spec('/ flaky row', [testResult('firefox', 'expected')]),
@@ -175,7 +177,9 @@ describe('make-compat-matrix-report — roster coverage', () => {
 
 	it('reports a roster route that no test executed', () => {
 		const matrix = collectMatrix(
-			report([spec('/ satisfies the public display contract', [testResult('chromium', 'expected')])]),
+			report([
+				spec('/ satisfies the public display contract', [testResult('chromium', 'expected')]),
+			]),
 		);
 		assert.deepEqual(findUncoveredRoutes(roster, matrix.rows), ['/about']);
 	});

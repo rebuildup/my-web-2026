@@ -580,8 +580,7 @@ function isHandlerConfinedEdge(edge, handlerRanges) {
  */
 function clientReachableEdges(moduleInfo) {
 	return moduleInfo.edges.filter(
-		(edge) =>
-			!isTypeOnlyEdge(edge) && !isHandlerConfinedEdge(edge, moduleInfo.handlerRanges),
+		(edge) => !isTypeOnlyEdge(edge) && !isHandlerConfinedEdge(edge, moduleInfo.handlerRanges),
 	);
 }
 

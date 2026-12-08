@@ -141,9 +141,7 @@ function parseArgs(argv) {
 		}
 	}
 	if (args.envName !== 'prod' && args.envName !== 'dev') {
-		throw new Error(
-			`--environment must be 'prod' or 'dev' (got: ${JSON.stringify(args.envName)})`,
-		);
+		throw new Error(`--environment must be 'prod' or 'dev' (got: ${JSON.stringify(args.envName)})`);
 	}
 	if (!['auto', 'transition', 'final'].includes(args.workerContract)) {
 		throw new Error(

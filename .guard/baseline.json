@@ -15,6 +15,12 @@
     },
     {
       "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/calculateRank.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "all_commits"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
       "path": "src/vendor/github-readme-stats-fast/cards/repo.ts",
       "code": "typescript-snake-case-binding-name",
       "message": "bg_color"
@@ -41,7 +47,19 @@
       "rule": "rules/code/identifier-case-ts",
       "path": "src/vendor/github-readme-stats-fast/cards/repo.ts",
       "code": "typescript-snake-case-binding-name",
+      "message": "hide_border"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/repo.ts",
+      "code": "typescript-snake-case-binding-name",
       "message": "icon_color"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/repo.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "show_owner"
     },
     {
       "rule": "rules/code/identifier-case-ts",
@@ -89,13 +107,55 @@
       "rule": "rules/code/identifier-case-ts",
       "path": "src/vendor/github-readme-stats-fast/cards/stats.ts",
       "code": "typescript-snake-case-binding-name",
+      "message": "disable_animations"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/stats.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "hide_border"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/stats.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "hide_rank"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/stats.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "hide_title"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/stats.ts",
+      "code": "typescript-snake-case-binding-name",
       "message": "icon_color"
     },
     {
       "rule": "rules/code/identifier-case-ts",
       "path": "src/vendor/github-readme-stats-fast/cards/stats.ts",
       "code": "typescript-snake-case-binding-name",
+      "message": "include_all_commits"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/stats.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "line_height"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/stats.ts",
+      "code": "typescript-snake-case-binding-name",
       "message": "number_format"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/stats.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "rank_icon"
     },
     {
       "rule": "rules/code/identifier-case-ts",
@@ -108,6 +168,12 @@
       "path": "src/vendor/github-readme-stats-fast/cards/stats.ts",
       "code": "typescript-snake-case-binding-name",
       "message": "show_icons"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/stats.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "text_bold"
     },
     {
       "rule": "rules/code/identifier-case-ts",
@@ -161,7 +227,19 @@
       "rule": "rules/code/identifier-case-ts",
       "path": "src/vendor/github-readme-stats-fast/cards/top-languages.ts",
       "code": "typescript-snake-case-binding-name",
+      "message": "hide_border"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/top-languages.ts",
+      "code": "typescript-snake-case-binding-name",
       "message": "hide_progress"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/cards/top-languages.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "hide_title"
     },
     {
       "rule": "rules/code/identifier-case-ts",
@@ -180,6 +258,12 @@
       "path": "src/vendor/github-readme-stats-fast/cards/top-languages.ts",
       "code": "typescript-snake-case-binding-name",
       "message": "title_color"
+    },
+    {
+      "rule": "rules/code/identifier-case-ts",
+      "path": "src/vendor/github-readme-stats-fast/common/Card.ts",
+      "code": "typescript-snake-case-binding-name",
+      "message": "border_radius"
     },
     {
       "rule": "rules/code/identifier-case-ts",

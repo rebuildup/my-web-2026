@@ -345,7 +345,7 @@ describe('scripts/phase-3-plus/prod-flip.mjs', () => {
 		it('uses bin.infisical string-form when package.json declares a string bin', () => {
 			const fakePkgPath = '/tmp/fake-infisical-cli-pkg/package.json';
 			const cliPath = resolveInfisicalCliPath({
-				require_resolve: () => fakePkgPath,
+				requireResolve: () => fakePkgPath,
 				dirname: () => '/tmp/fake-infisical-cli-pkg',
 				resolve: (dir, rel) => `${dir}/${rel}`,
 				readFileSync: () =>
@@ -359,7 +359,7 @@ describe('scripts/phase-3-plus/prod-flip.mjs', () => {
 			assert.throws(
 				() =>
 					resolveInfisicalCliPath({
-						require_resolve: () => fakePkgPath,
+						requireResolve: () => fakePkgPath,
 						dirname: () => '/tmp/fake-infisical-cli-pkg',
 						resolve: (dir, rel) => `${dir}/${rel}`,
 						readFileSync: () =>
@@ -374,7 +374,7 @@ describe('scripts/phase-3-plus/prod-flip.mjs', () => {
 			assert.throws(
 				() =>
 					resolveInfisicalCliPath({
-						require_resolve: () => fakePkgPath,
+						requireResolve: () => fakePkgPath,
 						dirname: () => '/tmp/fake-infisical-cli-pkg',
 						resolve: (dir, rel) => `${dir}/${rel}`,
 						readFileSync: () => '{not valid json',
@@ -387,7 +387,7 @@ describe('scripts/phase-3-plus/prod-flip.mjs', () => {
 			assert.throws(
 				() =>
 					resolveInfisicalCliPath({
-						require_resolve: () => {
+						requireResolve: () => {
 							throw new Error("Cannot find module '@infisical/cli/package.json'");
 						},
 						dirname: () => '/tmp/x',
@@ -401,7 +401,7 @@ describe('scripts/phase-3-plus/prod-flip.mjs', () => {
 		it('accepts an object-form bin field with an `infisical` key', () => {
 			const fakePkgPath = '/tmp/fake-infisical-cli-pkg/package.json';
 			const cliPath = resolveInfisicalCliPath({
-				require_resolve: () => fakePkgPath,
+				requireResolve: () => fakePkgPath,
 				dirname: () => '/tmp/fake-infisical-cli-pkg',
 				resolve: (dir, rel) => `${dir}/${rel}`,
 				readFileSync: () =>
@@ -419,7 +419,7 @@ describe('scripts/phase-3-plus/prod-flip.mjs', () => {
 			assert.throws(
 				() =>
 					resolveInfisicalCliPath({
-						require_resolve: () => fakePkgPath,
+						requireResolve: () => fakePkgPath,
 						dirname: () => '/tmp/fake-infisical-cli-pkg',
 						resolve: (dir, rel) => `${dir}/${rel}`,
 						readFileSync: () =>
@@ -438,7 +438,7 @@ describe('scripts/phase-3-plus/prod-flip.mjs', () => {
 			const fakePkgPath = '/tmp/fake-infisical-cli-pkg/package.json';
 			const cliPath = resolveInfisicalCliPath({
 				moduleUrl: 'file:///tmp/driver.mjs',
-				require_resolve: () => fakePkgPath,
+				requireResolve: () => fakePkgPath,
 				dirname: () => '/tmp/fake-infisical-cli-pkg',
 				resolve: (dir, rel) => `${dir}/${rel}`,
 				readFileSync: () =>

@@ -529,10 +529,7 @@ async function renderMeasurementPanel(page, report, { pageSize }) {
 			const rows = [
 				['source SHA', payload.env.sourceSha.slice(0, 12)],
 				['browser', payload.env.browser],
-				[
-					'viewport / DPR',
-					`${payload.env.viewport} / ${payload.env.deviceScaleFactor}`,
-				],
+				['viewport / DPR', `${payload.env.viewport} / ${payload.env.deviceScaleFactor}`],
 				['CPU throttle', `${payload.env.cpuThrottlingRate}x (CDP)`],
 				[
 					'network',
@@ -833,9 +830,7 @@ async function main() {
 
 		await context.close();
 
-		process.stdout.write(
-			`\nperf-large-list report (source ${report.env.sourceSha.slice(0, 7)})\n`,
-		);
+		process.stdout.write(`\nperf-large-list report (source ${report.env.sourceSha.slice(0, 7)})\n`);
 		process.stdout.write(`  catalogue rows       ${rows.length}\n`);
 		process.stdout.write(
 			`  cards initial/after  ${report.cards.list} / ${report.cards.afterLoadMore}\n`,

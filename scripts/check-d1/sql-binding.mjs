@@ -391,9 +391,7 @@ export function findInterpolatedSqlStatements(options = {}) {
 export function unusedAllowlistEntries(options = {}) {
 	const { allowlistHits } = scanD1SqlStatements(options);
 	const reached = new Set(allowlistHits.map((hit) => `${hit.file}::${hit.id}`));
-	return SQL_STRUCTURE_ALLOWLIST.filter(
-		(entry) => !reached.has(`${entry.file}::${entry.id}`),
-	);
+	return SQL_STRUCTURE_ALLOWLIST.filter((entry) => !reached.has(`${entry.file}::${entry.id}`));
 }
 
 function lineOf(source, index) {

@@ -182,9 +182,7 @@ function formatReport(result) {
 		`layout stress (Issue #416) · viewport ${result.viewport.width}x${result.viewport.height} · chromium ${result.chromium ?? 'unknown'}`,
 	);
 	if (result.env) {
-		lines.push(
-			`env: ${result.env.userAgent} · language ${result.env.language}`,
-		);
+		lines.push(`env: ${result.env.userAgent} · language ${result.env.language}`);
 	}
 	for (const run of result.runs) {
 		const gate = run.mustPass ? (run.errors.length === 0 ? 'PASS' : 'FAIL') : 'CONTROL';

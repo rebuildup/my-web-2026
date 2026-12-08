@@ -492,14 +492,7 @@ function cleanupStaleTempDirs(
  * capture failure status without leaking the YAML contents to
  * process.stdout.
  */
-function spawnInfisicalSet({
-	cliPath,
-	yamlPath,
-	envName,
-	workspaceId,
-	env,
-	deps = {},
-}) {
+function spawnInfisicalSet({ cliPath, yamlPath, envName, workspaceId, env, deps = {} }) {
 	const spawnFn = deps.spawn ?? spawn;
 	const child = spawnFn(cliPath, buildInfisicalSetArgs(yamlPath, envName, workspaceId), {
 		stdio: ['pipe', 'pipe', 'pipe'],

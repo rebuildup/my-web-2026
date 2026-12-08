@@ -249,9 +249,7 @@ describe('check-d1-sql-binding — this repository', () => {
 
 	it('every SQL_STRUCTURE_ALLOWLIST entry is reached by a real statement', () => {
 		assert.deepEqual(
-			unusedAllowlistEntries({ root: REPO_ROOT }).map(
-				(entry) => `${entry.file} / ${entry.id}`,
-			),
+			unusedAllowlistEntries({ root: REPO_ROOT }).map((entry) => `${entry.file} / ${entry.id}`),
 			[],
 			'dead allowlist entry — delete it, or pass the statement to prepare() inline',
 		);

@@ -1060,14 +1060,7 @@ async function convergeProjectMembership({ provider, projectId, identityId, expe
  * is the half-configured state this script must never report as
  * success.
  */
-async function verifyProjectAccess({
-	apiUrl,
-	clientId,
-	clientSecret,
-	workspaceId,
-	envName,
-	role,
-}) {
+async function verifyProjectAccess({ apiUrl, clientId, clientSecret, workspaceId, envName, role }) {
 	const base = apiUrl.replace(/\/+$/, '');
 
 	const login = await httpsExchange('POST', `${base}/api/v1/auth/universal-auth/login`, {

@@ -362,9 +362,7 @@ function main() {
 		const publication = publicationByLegacyId.get(source.legacyId) ?? 'pending_owner';
 		const availableSections = availableSectionsFromMarkdown(source.markdownBody);
 		const publicationBlockers =
-			migrationClass === 'mechanical_drop'
-				? []
-				: derivePublicationBlockers(source, role);
+			migrationClass === 'mechanical_drop' ? [] : derivePublicationBlockers(source, role);
 
 		classified.push({
 			db: f,

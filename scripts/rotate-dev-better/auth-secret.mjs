@@ -272,14 +272,7 @@ function awaitExit(child, { timeoutMs = SUBPROCESS_TIMEOUT_MS } = {}) {
 	});
 }
 
-async function runInfisicalSet({
-	cliPath,
-	yamlPath,
-	envName,
-	workspaceId,
-	env,
-	deps = {},
-}) {
+async function runInfisicalSet({ cliPath, yamlPath, envName, workspaceId, env, deps = {} }) {
 	const spawnFn = deps.spawn ?? spawn;
 	const child = spawnFn(cliPath, buildInfisicalSetArgs(yamlPath, envName, workspaceId), {
 		stdio: ['pipe', 'pipe', 'pipe'],

@@ -456,22 +456,10 @@ export function compareMeasurementConditions(current, before) {
 		}
 	};
 	check('browser', current?.env?.browser, before?.env?.browser);
-	check(
-		'cpuThrottlingRate',
-		current?.env?.cpuThrottlingRate,
-		before?.env?.cpuThrottlingRate,
-	);
-	check(
-		'networkProfile',
-		current?.env?.networkProfile?.label,
-		before?.env?.networkProfile?.label,
-	);
+	check('cpuThrottlingRate', current?.env?.cpuThrottlingRate, before?.env?.cpuThrottlingRate);
+	check('networkProfile', current?.env?.networkProfile?.label, before?.env?.networkProfile?.label);
 	check('viewport', current?.env?.viewport, before?.env?.viewport);
-	check(
-		'deviceScaleFactor',
-		current?.env?.deviceScaleFactor,
-		before?.env?.deviceScaleFactor,
-	);
+	check('deviceScaleFactor', current?.env?.deviceScaleFactor, before?.env?.deviceScaleFactor);
 	check('surface', current?.env?.surface, before?.env?.surface);
 	check('chunkDelayMs', current?.options?.chunkDelayMs, before?.options?.chunkDelayMs);
 	check('stallMs', current?.options?.stallMs, before?.options?.stallMs);
@@ -1095,10 +1083,7 @@ async function renderMeasurementPanel(page, report) {
 				`${payload.env.sourceSha.slice(0, 12)}${payload.env.workingTreeDirty ? ' (dirty)' : ''}`,
 			),
 			line('browser', payload.env.browser),
-			line(
-				'viewport / DPR',
-				`${payload.env.viewport} / ${payload.env.deviceScaleFactor}`,
-			),
+			line('viewport / DPR', `${payload.env.viewport} / ${payload.env.deviceScaleFactor}`),
 			line('CPU throttle', `${payload.env.cpuThrottlingRate}x (CDP)`),
 			line('network', payload.env.networkProfile.label),
 			line(

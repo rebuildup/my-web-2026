@@ -136,7 +136,11 @@ describe('AC5 — two-client minimal usage example', () => {
 	it('client A registers everything; client B reads, filters, updates, deletes', async () => {
 		// A: project → goal → design + implementation sessions → sent
 		// prompt → agent → runtime → order ops.
-		const project = await create('projects', { name: 'acme', 'repositories': [], status: 'active' });
+		const project = await create('projects', {
+			name: 'acme',
+			'repositories': [],
+			status: 'active',
+		});
 		const goal = await create('goals', {
 			project_id: project.id,
 			title: 'ship it',

@@ -51,7 +51,7 @@ import {
 } from '../_artifact/attestation.mjs';
 import { describeMatch, isScannableText, scanContent } from '../_secret/scan.mjs';
 
-const REPO_ROOT = resolve(new URL('.', import.meta.url).pathname, '..');
+const REPO_ROOT = resolve(new URL('.', import.meta.url).pathname, '../..');
 
 /**
  * Files above this size are not read for the secret scan. The

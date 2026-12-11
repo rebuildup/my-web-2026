@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'vitest';
-import { classifyToolFrameSrc, evaluateToolEmbedPolicy, toEmbedSubject } from './embed-policy';
+import { classifyToolFrameSrc, evaluateToolEmbedPolicy, toEmbedSubject } from './embed/policy.ts';
 import {
 	createToolRegistry,
 	getPublicTool,
@@ -10,8 +10,8 @@ import {
 	listTools,
 	parseGrantedPermissions,
 	toolRouteSecurityPolicy,
-} from './registry';
-import type { Manifest, ManifestTool } from './registry';
+} from './registry.ts';
+import type { Manifest, ManifestTool } from './registry.ts';
 
 /**
  * Tool Registry — contract tests (Issue #80, re-scoped by Issue #861).

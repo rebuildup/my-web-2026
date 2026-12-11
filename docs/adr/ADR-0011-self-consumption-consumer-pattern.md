@@ -33,7 +33,7 @@ three reasonable shapes for that integration:
 Adopt option 3 (Internal API key, consumer pattern). The home:
 
 - Provisions a key with prefix `mk_home_` via
-  `scripts/bootstrap-home-api-key.mjs` (operator runs once per
+  `scripts/bootstrap-home/api-key.mjs` (operator runs once per
   environment).
 - Stores the key plaintext in `MY_WEB_2026_CONSUMER_API_KEY`
   (Wrangler secret).
@@ -98,7 +98,7 @@ Adopt option 3 (Internal API key, consumer pattern). The home:
 The cookie carries **no information** — it is purely a random
 visitor handle. JP Cookie Policy "minimal impact" + EU ePrivacy
 "anonymous cookie" exemptions both apply; the home footer carries a
-plain JP+EN notice to that effect (see `src/home/footer.tsx`).
+plain JP+EN notice to that effect (see `src/home/chrome/footer.tsx`).
 
 ## Bootstrap
 
@@ -123,4 +123,4 @@ into `.dev.vars` (local) or sets it via `wrangler secret put`
 - ADR-0009 — Better Auth as auth foundation (permission shape)
 - ADR-0010 — Abuse protection (rate-limit bindings)
 - `src/home/reactions/{cookie,load,widget}.tsx`
-- `scripts/bootstrap-home-api-key.mjs`
+- `scripts/bootstrap-home/api-key.mjs`

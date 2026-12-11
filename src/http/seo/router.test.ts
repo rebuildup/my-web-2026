@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { PortfolioProjectIndexEntry } from '../../portfolio/schema';
-import { createSeoRouter } from './router';
-import { SITEMAP_ORIGIN } from './sitemap';
+import type { PortfolioProjectIndexEntry } from '../../portfolio/data/schema.ts';
+import { createSeoRouter } from './router.ts';
+import { SITEMAP_ORIGIN } from './sitemap.ts';
 
 /**
  * HTTP contract for the crawler-facing SEO routes (Issue #420).
@@ -89,7 +89,7 @@ describe('GET /robots.txt', () => {
 
 describe('seo routes on the external boundary', () => {
 	it('is mounted so /sitemap.xml and /robots.txt resolve', async () => {
-		const { externalBoundary } = await import('../hono');
+		const { externalBoundary } = await import('../hono.ts');
 		const sitemap = await externalBoundary.request('/sitemap.xml', undefined, {} as Env);
 		const robots = await externalBoundary.request('/robots.txt', undefined, {} as Env);
 		expect(sitemap.status).toBe(200);

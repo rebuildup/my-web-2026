@@ -2,9 +2,9 @@
 
 > Issue #334「公開 Issue/PR の動きを読み取り専用で可視化」の**実描画の検証記録**。
 > 対象は Home `/` のステータス領域に載る `GitHubActivityCard`
-> (`src/home/activity/GitHubActivityCard.tsx`)。データの正本は
+> (`src/home/feed/GitHubActivityCard.tsx`)。データの正本は
 > コミット済みスナップショット
-> [`../../../src/home/activity/github-activity.json`](../../../src/home/activity/github-activity.json)
+> [`../../../src/home/feed/github-activity.json`](../../../src/home/feed/github-activity.json)
 > で、ページ描画は GitHub を呼ばない。公開 feed の `IssuesEvent` /
 > `PullRequestEvent` が日本語ラベル (Issue / PR)・イベント種別ごとの
 > state ラベル (オープン / クローズ / マージ済み)・観測日・対象
@@ -31,15 +31,15 @@
 ## 再現手順
 
 ```sh
-pnpm run capture:activity-334   # node scripts/capture-activity-334.mjs
+pnpm run capture:activity-334   # node scripts/capture-activity/334.mjs
 ```
 
 スクリプトは `.tmp/activity-334/` に Vite ハーネスを生成し、出荷済み story
-(`src/home/activity/GitHubActivityCard.stories.tsx` の `Populated` / `Empty`)
+(`src/home/feed/GitHubActivityCard.stories.tsx` の `Populated` / `Empty`)
 の `render()` 出力をそのまま描画する。`pnpm run build-storybook` は
 manager-only の静的ビルド (`iframe.html` 無し) のため、Storybook ギャラリー
 ではなく story モジュールを import するハーネス方式を取る
-(`scripts/capture-home-current-projects.mjs` と同じ規約)。
+(`scripts/capture-home/now-projects.mjs` と同じ規約)。
 
 撮影前に `[data-testid="github-activity-card"]` の出現・`document.fonts.ready`・
 800ms の settle を待ち、次を検査してから書き出す (満たさなければ非 0 終了):
@@ -49,7 +49,7 @@ manager-only の静的ビルド (`iframe.html` 無し) のため、Storybook ギ
 - `github-empty.png` に「直近の公開イベントはありません。」/ `観測日` が
   含まれること
 
-関連: サービス経由の実描画は `scripts/capture-github-activity.mjs` が
+関連: サービス経由の実描画は `scripts/capture/design/activity.mjs` が
 `docs/verification/home/github-activity{,-mobile}.png` に撮っている
 (Issue #319)。
 
@@ -101,10 +101,10 @@ manager-only の静的ビルド (`iframe.html` 無し) のため、Storybook ギ
 ## 再現手順
 
 ```sh
-pnpm run capture:activity-timeline   # node scripts/capture-activity-timeline.mjs
+pnpm run capture:activity-timeline   # node scripts/capture-activity/timeline.mjs
 ```
 
-`capture-activity-334.mjs` と同じ規約: `.tmp/activity-timeline/` に
+`scripts/capture-activity/334.mjs` と同じ規約: `.tmp/activity-timeline/` に
 Vite ハーネスを生成し、出荷済み story
 (`src/activity/Timeline.stories.tsx` の `Populated`) の `render()`
 出力をそのまま描画する。撮影前に
@@ -128,5 +128,5 @@ pnpm exec playwright screenshot \
   http://127.0.0.1:3000/activity docs/verification/activity/route-mobile.png
 ```
 
-E2E 側の対応 spec は `e2e/activity.spec.ts` (canonical heading・
+E2E 側の対応 spec は `browser/pages/activity.spec.ts` (canonical heading・
 timeline testid・canonical/OGP metadata・正直な空/失敗表示を検査)。

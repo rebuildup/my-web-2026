@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import { FIXTURE_SESSION } from './fixtures';
+import { FIXTURE_SESSION } from './fixtures.ts';
 
 /**
  * Mock auth router (Issue #166 — design-verification only).

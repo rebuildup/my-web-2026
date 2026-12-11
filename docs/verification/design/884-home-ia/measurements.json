@@ -41,7 +41,7 @@
 				"width": 613
 			},
 			{
-				"id": "access-counter-heading",
+				"id": "access-heading",
 				"width": 613
 			}
 		],
@@ -95,7 +95,7 @@
 				"width": 613
 			},
 			{
-				"id": "access-counter-heading",
+				"id": "access-heading",
 				"width": 613
 			}
 		],
@@ -149,7 +149,7 @@
 				"width": 613
 			},
 			{
-				"id": "access-counter-heading",
+				"id": "access-heading",
 				"width": 613
 			}
 		],
@@ -203,7 +203,7 @@
 				"width": 282
 			},
 			{
-				"id": "access-counter-heading",
+				"id": "access-heading",
 				"width": 282
 			}
 		],
@@ -257,7 +257,7 @@
 				"width": 282
 			},
 			{
-				"id": "access-counter-heading",
+				"id": "access-heading",
 				"width": 282
 			}
 		],

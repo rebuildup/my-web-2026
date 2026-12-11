@@ -1,35 +1,39 @@
 import { Hono } from 'hono';
-import { currentProjectsLoader } from '../../home/current/loader';
-import { PROJECT_ROSTER } from '../../home/current/roster';
-import { notionProjects } from '../../portfolio/notion/reader';
-import { rateLimitRead } from '../middleware/rate-limit';
-import { methodNotAllowed } from '../validation';
-import { renderActivityMobileSvg, renderActivitySvg } from './activity';
+import { PROJECT_ROSTER } from '../../home/now/data/roster.ts';
+import { currentProjectsLoader } from '../../home/now/loader/run.ts';
+import { notionProjects } from '../../portfolio/notion/reader.ts';
+import { methodNotAllowed } from '../core/validation.ts';
+import { rateLimitRead } from '../middleware/rate-limit.ts';
 import {
-	type BandStats,
 	composeBand1Model,
 	composeBand2Model,
 	renderBand1Svg,
 	renderBand2Svg,
 	renderTopLangsSvg,
 	renderVitalsSvg,
-} from './bands';
-import { renderProfileCardSvg } from './card';
-import { renderCurrentSvg } from './current';
-import { embedWorkMedia } from './media-embed';
-import { composeProfileCardModel } from './model';
-import { type NowStats, renderProfileNowMobileSvg, renderProfileNowSvg } from './now';
-import { renderPresenceSvg } from './presence';
-import { renderProfileSvg } from './profile';
-import { type SnapshotRow, buildSnapshotHealth } from './snapshot-health';
-import { renderStackSvg } from './stack';
+} from './data/bands.ts';
+import { composeProfileCardModel } from './data/model.ts';
+import { renderProfileStatusSvg } from './data/status.ts';
+import { renderProfileCardSvg } from './render/card.ts';
+import { embedWorkMedia } from './render/media-embed.ts';
+import { readRenderedSurface } from './render/rendered.ts';
+import { renderProfileSvg } from './route.ts';
+import { buildSnapshotHealth } from './snapshot/health.ts';
 import {
-	avatarFromSnapshot,
-	bandStatsFromSnapshot,
-	nowStatsFromSnapshot,
-	parseStatsSnapshot,
-} from './stats-source';
-import { renderProfileStatusSvg } from './status';
+	type ProfileSnapshotEnv,
+	readActivityPayload,
+	readBandStats,
+	readPresencePayload,
+	readProfileSnapshots,
+	readSnapshotHealthRows,
+	readStatsPayload,
+} from './snapshot/reads.ts';
+import { renderActivityMobileSvg, renderActivitySvg } from './surfaces/activity.ts';
+import { renderCurrentSvg } from './surfaces/current.ts';
+import { type NowStats, renderProfileNowMobileSvg, renderProfileNowSvg } from './surfaces/now.ts';
+import { renderPresenceSvg } from './surfaces/presence.ts';
+import { renderStackSvg } from './works/stack.ts';
+import { nowStatsFromSnapshot, parseStatsSnapshot } from './works/stats-source.ts';
 
 /**
  * GitHub profile router — `/api/v1/github-profile/*`
@@ -55,10 +59,10 @@ import { renderProfileStatusSvg } from './status';
  *   - D1 `github_activity_snapshot` / `discord_presence_snapshot` /
  *     `github_stats_snapshot` payloads, re-validated by this
  *     boundary's own ingest schemas (`../activity/schema`,
- *     `../presence/schema`, `../stats/schema` via `./stats-source`);
+ *     `../presence/schema`, `../stats/schema` via `./works/stats-source`);
  *     the stats row is written by the async
- *     `scripts/sync-github-stats.mjs --push` pipeline;
- *   - `home/current/roster.ts` — the committed current-projects
+ *     `scripts/sync/github-stats.mjs --push` pipeline;
+ *   - `home/now/roster.ts` — the committed current-projects
  *     roster — for the `/now` IN PROGRESS panel only (the single
  *     file-scoped `http -> home` exception, Issue #1205);
  *   - `notionProjects()` — the committed, reviewed public portfolio
@@ -99,50 +103,6 @@ const PRESENCE_CACHE_CONTROL = 'public, max-age=300, s-maxage=300';
 // revalidates on the same cadence as the other profile surfaces.
 const CURRENT_CACHE_CONTROL = 'public, max-age=300, s-maxage=300';
 
-interface ProfileSnapshotEnv {
-	DB?: D1Database;
-	MEDIA?: R2Bucket;
-	DISCORD_PRESENCE_USER_ID?: string;
-}
-
-async function readActivityPayload(db: D1Database | undefined): Promise<unknown> {
-	if (!db) return null;
-	try {
-		// Literal table names: the D1 binding gate refuses interpolated SQL.
-		const row = await db
-			.prepare('SELECT payload FROM github_activity_snapshot WHERE id = 1')
-			.first<{ payload: string }>();
-		return typeof row?.payload === 'string' ? JSON.parse(row.payload) : null;
-	} catch {
-		return null;
-	}
-}
-
-async function readPresencePayload(db: D1Database | undefined): Promise<unknown> {
-	if (!db) return null;
-	try {
-		const row = await db
-			.prepare('SELECT payload FROM discord_presence_snapshot WHERE id = 1')
-			.first<{ payload: string }>();
-		return typeof row?.payload === 'string' ? JSON.parse(row.payload) : null;
-	} catch {
-		return null;
-	}
-}
-
-interface ProfileSnapshotRow {
-	activityPayload: unknown;
-	presencePayload: unknown;
-}
-
-async function readProfileSnapshots(env: ProfileSnapshotEnv): Promise<ProfileSnapshotRow> {
-	const [activityPayload, presencePayload] = await Promise.all([
-		readActivityPayload(env.DB),
-		readPresencePayload(env.DB),
-	]);
-	return { activityPayload, presencePayload };
-}
-
 githubProfileRouter.get('/card', rateLimitRead, async (c) => {
 	const env = c.env as unknown as ProfileSnapshotEnv;
 	const { activityPayload, presencePayload } = await readProfileSnapshots(env);
@@ -165,92 +125,6 @@ githubProfileRouter.get('/card', rateLimitRead, async (c) => {
 	});
 });
 
-async function readStatsPayload(db: D1Database | undefined): Promise<unknown> {
-	if (!db) return null;
-	try {
-		// Literal table names: the D1 binding gate refuses interpolated SQL.
-		const row = await db
-			.prepare('SELECT payload FROM github_stats_snapshot WHERE id = 1')
-			.first<{ payload: string }>();
-		return typeof row?.payload === 'string' ? JSON.parse(row.payload) : null;
-	} catch {
-		return null;
-	}
-}
-
-/**
- * Per-source snapshot freshness rows for `/snapshot-health`
- * (Issue #1254). Literal table names — the D1 binding gate refuses
- * interpolated SQL, so each spec's table is queried by name here.
- */
-async function readSnapshotHealthRows(db: D1Database | undefined): Promise<SnapshotRow[]> {
-	if (!db) return [];
-	interface SnapshotDbRow {
-		payload: string;
-		received_at: string;
-	}
-	const read = async (
-		source: string,
-		statement: Promise<SnapshotDbRow | null>,
-	): Promise<SnapshotRow> => {
-		try {
-			const row = await statement;
-			return {
-				source,
-				receivedAt: typeof row?.received_at === 'string' ? row.received_at : null,
-				payload: typeof row?.payload === 'string' ? safeJsonParse(row.payload) : null,
-			};
-		} catch {
-			return { source, receivedAt: null, payload: null };
-		}
-	};
-	return Promise.all([
-		read(
-			'github-activity',
-			db
-				.prepare('SELECT payload, received_at FROM github_activity_snapshot WHERE id = 1')
-				.first<SnapshotDbRow>(),
-		),
-		read(
-			'github-stats',
-			db
-				.prepare('SELECT payload, received_at FROM github_stats_snapshot WHERE id = 1')
-				.first<SnapshotDbRow>(),
-		),
-		read(
-			'discord-presence',
-			db
-				.prepare('SELECT payload, received_at FROM discord_presence_snapshot WHERE id = 1')
-				.first<SnapshotDbRow>(),
-		),
-	]);
-}
-
-function safeJsonParse(text: string): unknown {
-	try {
-		return JSON.parse(text);
-	} catch {
-		return null;
-	}
-}
-
-/**
- * Band 1 vitals + avatar data (Issue #1244): the `github_stats_snapshot`
- * row, written by the async `scripts/sync-github-stats.mjs --push`
- * pipeline. NO request-time GitHub call remains on this router — an
- * absent / invalid snapshot yields all-`null` fields that render the
- * honest `—` variant.
- */
-async function readBandStats(
-	db: D1Database | undefined,
-): Promise<{ stats: BandStats; avatarDataUri: string | null }> {
-	const snapshot = parseStatsSnapshot(await readStatsPayload(db));
-	return {
-		stats: bandStatsFromSnapshot(snapshot),
-		avatarDataUri: avatarFromSnapshot(snapshot),
-	};
-}
-
 /** `/now` stats half — same snapshot, narrower projection. */
 async function readNowStats(db: D1Database | undefined): Promise<NowStats> {
 	return nowStatsFromSnapshot(parseStatsSnapshot(await readStatsPayload(db)));
@@ -262,6 +136,21 @@ const BANDS_CACHE_CONTROL = 'public, max-age=300, s-maxage=300';
 
 githubProfileRouter.get('/identity', rateLimitRead, async (c) => {
 	const env = c.env as unknown as ProfileSnapshotEnv;
+	const theme = c.req.query('theme') === 'light' ? 'light' : 'dark';
+	const mobile = c.req.query('layout') === 'mobile';
+	const grid = c.req.query('grid') === '1';
+	// Issue #1331: serve the ingest-rendered bytes when they exist —
+	// one R2 read, no D1 reads at all. `?grid=1` is the review overlay
+	// and always renders live.
+	if (!grid) {
+		const stored = await readRenderedSurface(env.MEDIA, 'identity', { theme, mobile });
+		if (stored !== null) {
+			return c.body(stored, 200, {
+				'Content-Type': 'image/svg+xml; charset=utf-8',
+				'Cache-Control': BANDS_CACHE_CONTROL,
+			});
+		}
+	}
 	const { activityPayload, presencePayload } = await readProfileSnapshots(env);
 	const now = Date.now();
 	const [model, band] = await Promise.all([
@@ -276,9 +165,6 @@ githubProfileRouter.get('/identity', rateLimitRead, async (c) => {
 		),
 		readBandStats(env.DB),
 	]);
-	const theme = c.req.query('theme') === 'light' ? 'light' : 'dark';
-	const mobile = c.req.query('layout') === 'mobile';
-	const grid = c.req.query('grid') === '1';
 	const svg = renderBand1Svg(
 		composeBand1Model({
 			theme,
@@ -340,11 +226,20 @@ githubProfileRouter.get('/profile', rateLimitRead, async (c) => {
 
 githubProfileRouter.get('/activity-map', rateLimitRead, async (c) => {
 	const env = c.env as unknown as ProfileSnapshotEnv;
-	const activityPayload = await readActivityPayload(env.DB);
-	const now = Date.now();
 	const theme = c.req.query('theme') === 'light' ? 'light' : 'dark';
 	const mobile = c.req.query('layout') === 'mobile';
 	const grid = c.req.query('grid') === '1';
+	if (!grid) {
+		const stored = await readRenderedSurface(env.MEDIA, 'activity-map', { theme, mobile });
+		if (stored !== null) {
+			return c.body(stored, 200, {
+				'Content-Type': 'image/svg+xml; charset=utf-8',
+				'Cache-Control': BANDS_CACHE_CONTROL,
+			});
+		}
+	}
+	const activityPayload = await readActivityPayload(env.DB);
+	const now = Date.now();
 	const svg = renderBand2Svg(composeBand2Model({ theme, mobile, activityPayload, now }), {
 		grid,
 	});
@@ -360,6 +255,16 @@ githubProfileRouter.get('/stack', rateLimitRead, async (c) => {
 	// `?grid=1` draws the layout contract (margins, columns, baseline,
 	// type legend) onto the artifact — review/preview use only.
 	const grid = c.req.query('grid') === '1';
+	if (!grid) {
+		// Issue #1333: the icon set is committed and static, so the four
+		// variants are build-generated Static Assets
+		// (`scripts/build-github-profile/stack-svg.mjs`). Redirecting
+		// keeps the public API URL stable for the README while Camo and
+		// browsers cache the edge asset directly instead of paying a
+		// ~150KB request-time render on every fetch. The target path is
+		// stable across deploys, so 301 is safe to cache.
+		return c.redirect(`/github-profile/stack/${theme}-${mobile ? 'mobile' : 'desktop'}.svg`, 301);
+	}
 	const svg = renderStackSvg({ theme, mobile, grid });
 	return c.body(svg, 200, {
 		'Content-Type': 'image/svg+xml; charset=utf-8',
@@ -378,10 +283,19 @@ githubProfileRouter.get('/stack', rateLimitRead, async (c) => {
  */
 githubProfileRouter.get('/vitals', rateLimitRead, async (c) => {
 	const env = c.env as unknown as ProfileSnapshotEnv;
-	const band = await readBandStats(env.DB);
 	const theme = c.req.query('theme') === 'light' ? 'light' : 'dark';
 	const mobile = c.req.query('layout') === 'mobile';
 	const grid = c.req.query('grid') === '1';
+	if (!grid) {
+		const stored = await readRenderedSurface(env.MEDIA, 'vitals', { theme, mobile });
+		if (stored !== null) {
+			return c.body(stored, 200, {
+				'Content-Type': 'image/svg+xml; charset=utf-8',
+				'Cache-Control': BANDS_CACHE_CONTROL,
+			});
+		}
+	}
+	const band = await readBandStats(env.DB);
 	const svg = renderVitalsSvg({ theme, mobile, stats: band.stats }, { grid });
 	return c.body(svg, 200, {
 		'Content-Type': 'image/svg+xml; charset=utf-8',
@@ -391,10 +305,19 @@ githubProfileRouter.get('/vitals', rateLimitRead, async (c) => {
 
 githubProfileRouter.get('/top-languages', rateLimitRead, async (c) => {
 	const env = c.env as unknown as ProfileSnapshotEnv;
-	const band = await readBandStats(env.DB);
 	const theme = c.req.query('theme') === 'light' ? 'light' : 'dark';
 	const mobile = c.req.query('layout') === 'mobile';
 	const grid = c.req.query('grid') === '1';
+	if (!grid) {
+		const stored = await readRenderedSurface(env.MEDIA, 'top-languages', { theme, mobile });
+		if (stored !== null) {
+			return c.body(stored, 200, {
+				'Content-Type': 'image/svg+xml; charset=utf-8',
+				'Cache-Control': BANDS_CACHE_CONTROL,
+			});
+		}
+	}
+	const band = await readBandStats(env.DB);
 	const svg = renderTopLangsSvg({ theme, mobile, stats: band.stats }, { grid });
 	return c.body(svg, 200, {
 		'Content-Type': 'image/svg+xml; charset=utf-8',
@@ -467,6 +390,19 @@ githubProfileRouter.get('/activity', rateLimitRead, async (c) => {
 
 githubProfileRouter.get('/presence', rateLimitRead, async (c) => {
 	const env = c.env as unknown as ProfileSnapshotEnv;
+	// Issue #1331: presence has a single canonical variant; the stored
+	// object expires at the ok→stale honesty boundary via
+	// `fresh-until` metadata, so a hit can never overstate freshness.
+	const stored = await readRenderedSurface(env.MEDIA, 'presence', {
+		theme: 'dark',
+		mobile: false,
+	});
+	if (stored !== null) {
+		return c.body(stored, 200, {
+			'Content-Type': 'image/svg+xml; charset=utf-8',
+			'Cache-Control': PRESENCE_CACHE_CONTROL,
+		});
+	}
 	const presencePayload = await readPresencePayload(env.DB);
 	const model = composeProfileCardModel({
 		activityPayload: null,

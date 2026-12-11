@@ -74,7 +74,7 @@ output は候補 freeze run のものと byte 一致（freeze 後の差分は do
 - 本番 deploy: Workers Builds が `319a4550` を配信。
   `GET https://rebuildup.dev/api/v1/health` が `version: "0.12.0"` を
   返すことを実測。
-- production smoke: `pnpm run e2e:prod`（`e2e/prod-smoke.spec.ts`）
+- production smoke: `pnpm run e2e:prod`（`browser/prod/smoke.spec.ts`）
   **16 passed / 1 skipped** — canonical origin の代表 5 ルート
   （`/`・`/about`・`/portfolio`・`/tools`・`/api/v1/health`）の
   documented default state、short navigation path、transport security

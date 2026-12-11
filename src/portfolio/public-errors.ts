@@ -1,4 +1,4 @@
-import { createAuditLogger } from '../logging/logger';
+import { createAuditLogger } from '../logging/logger.ts';
 
 /**
  * Public error boundary for the Portfolio server functions
@@ -6,7 +6,7 @@ import { createAuditLogger } from '../logging/logger';
  *
  * Why the server functions need their own boundary
  * ------------------------------------------------
- * The external HTTP boundary redacts through `src/http/errors.ts`.
+ * The external HTTP boundary redacts through `src/http/core/errors.ts`.
  * Server functions cannot use it: TanStack Start serialises whatever
  * a handler throws straight into the `/_serverFn/*` payload (and, for
  * an SSR loader failure, into the rendered error screen) using
@@ -30,15 +30,15 @@ import { createAuditLogger } from '../logging/logger';
  * Which surfaces run through it
  * -----------------------------
  * `src/portfolio/public.ts` (`project` / `adjacent` / `list`) and
- * `src/about/public.ts` (`about`). The `/about` obligation is not a
+ * `src/about/render/public.ts` (`about`). The `/about` obligation is not a
  * peer of the Portfolio read — its `experience` subset is composed
- * from the same public portfolio rows (`src/about/load.ts`), so the
+ * from the same public portfolio rows (`src/about/render/load.ts`), so the
  * identical D1 failure reached the `/about` screen through the
  * identical mechanism. One redaction contract, one label per public
  * surface.
  *
  * This is deliberately **not** a shared abstraction with
- * `src/http/errors.ts`. That module owns the HTTP body contract
+ * `src/http/core/errors.ts`. That module owns the HTTP body contract
  * (status code + JSON envelope) of the external boundary; this one
  * owns the thrown-error contract of the Portfolio server-function
  * surface. The two have different owners, different lifecycles, and

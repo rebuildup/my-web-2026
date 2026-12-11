@@ -1,8 +1,9 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { css, cx } from '../../../styled-system/css';
+import { focusRing } from '../primitives/type/shared-styles.ts';
 import { BinderClip } from './decor';
 import { WORKSHOP_INK_REBINDS } from './ink';
-import { workshopTextures } from './textures';
+import { workshopTextures } from './surfaces/textures.ts';
 
 /**
  * workshop/devices — the workshop-adjacent ABSTRACT devices.
@@ -211,16 +212,16 @@ export function JobTicket({
 					position: 'relative',
 					borderRadius: '2px',
 					boxShadow: '0 10px 24px rgba(11, 16, 32, 0.22), 0 2px 6px rgba(11, 16, 32, 0.14)',
-					padding: '5',
+					padding: { base: '4', md: '5' },
 					// Room for the perforation rule on the stub edge.
-					paddingInlineStart: '7',
+					paddingInlineStart: { base: '5', md: '7' },
 					borderInlineStartWidth: '2px',
 					borderInlineStartStyle: 'dashed',
 					borderInlineStartColor: 'workshop.inkMuted',
-					transform: 'rotate(var(--ws-tilt, 0deg))',
+					transform: { base: 'none', md: 'rotate(var(--ws-tilt, 0deg))' },
 					transition: 'transform 160ms ease, box-shadow 160ms ease',
 					_hover: {
-						transform: 'rotate(0deg) translateY(-4px)',
+						transform: { base: 'translateY(-2px)', md: 'rotate(0deg) translateY(-4px)' },
 						boxShadow: '0 18px 34px rgba(11, 16, 32, 0.28), 0 4px 10px rgba(11, 16, 32, 0.16)',
 					},
 				}),
@@ -509,3 +510,76 @@ export function MaterialSwatchRow({
 		</ul>
 	);
 }
+
+/* ------------------------------------------------------------------ */
+/* Workshop action buttons — Proposal L's deep cutting-mat green CTA  */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Primary action button in Proposal L's signature deep workshop green
+ * (`#1f5a47` with `#ffffff` ink, 7.86:1 contrast — exceeds WCAG AAA).
+ * Used on Home, Portfolio browser, and Portfolio detail primary CTAs.
+ */
+export const workshopPrimaryActionClassName = /*#__PURE__*/ css({
+	display: 'inline-flex',
+	alignItems: 'center',
+	justifyContent: 'center',
+	gap: '2',
+	minHeight: '11',
+	paddingBlock: '2.5',
+	paddingInline: '5',
+	borderRadius: 'md',
+	backgroundColor: '#1f5a47',
+	color: '#ffffff',
+	fontFamily: 'sans',
+	fontSize: 'sm',
+	fontWeight: '700',
+	lineHeight: '1.2',
+	textDecoration: 'none',
+	whiteSpace: 'nowrap',
+	cursor: 'pointer',
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: '#1f5a47',
+	boxShadow: '0 2px 6px rgba(11, 16, 32, 0.18)',
+	transition: 'background-color 140ms ease, transform 140ms ease',
+	_hover: {
+		backgroundColor: '#174536',
+		borderColor: '#174536',
+		color: '#ffffff',
+	},
+	_focusVisible: focusRing,
+});
+
+/**
+ * Secondary outlined workshop action button — warm paper stock with a
+ * crisp rule border so primary green CTAs stay unmistakably dominant.
+ */
+export const workshopSecondaryActionClassName = /*#__PURE__*/ css({
+	display: 'inline-flex',
+	alignItems: 'center',
+	justifyContent: 'center',
+	gap: '2',
+	minHeight: '11',
+	paddingBlock: '2.5',
+	paddingInline: '5',
+	borderRadius: 'md',
+	backgroundColor: 'workshop.paper',
+	color: 'text.default',
+	fontFamily: 'sans',
+	fontSize: 'sm',
+	fontWeight: '600',
+	lineHeight: '1.2',
+	textDecoration: 'none',
+	whiteSpace: 'nowrap',
+	cursor: 'pointer',
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'border.strong',
+	transition: 'background-color 140ms ease, border-color 140ms ease',
+	_hover: {
+		backgroundColor: 'workshop.paperShade',
+		color: 'text.default',
+	},
+	_focusVisible: focusRing,
+});

@@ -1,7 +1,7 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
-import { ImagesView } from '../admin/images/images';
-import { listReactionImages } from '../admin/images/load';
-import { getCurrentSession } from '../admin/public';
+import { ImagesView } from '../admin/media/images.tsx';
+import { listReactionImages } from '../admin/media/load.ts';
+import { getCurrentSession } from '../admin/public.ts';
 
 /**
  * `/admin/images` — admin reaction-image library.

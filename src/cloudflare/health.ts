@@ -1,5 +1,5 @@
 import { env } from 'cloudflare:workers';
-import { createAuditLogger } from '../logging/logger';
+import { createAuditLogger } from '../logging/logger.ts';
 
 const healthLogger = createAuditLogger('cloudflare');
 

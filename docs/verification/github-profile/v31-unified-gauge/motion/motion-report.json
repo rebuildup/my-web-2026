@@ -1,0 +1,62 @@
+{
+	"capturedAt": "2026-12-01T23:34:05.854Z",
+	"snapshot": "2026-11-30 production D1",
+	"surfaces": {
+		"identity-light-desktop": {
+			"width": 800,
+			"height": 136,
+			"progressed": 3,
+			"settleVsReplay": 0,
+			"stepDiffs": [5709, 26467, 1369, 0, 0, 0]
+		},
+		"identity-light-mobile": {
+			"width": 400,
+			"height": 156,
+			"progressed": 3,
+			"settleVsReplay": 0,
+			"stepDiffs": [5085, 6331, 1418, 0, 0, 0]
+		},
+		"vitals-light-desktop": {
+			"width": 800,
+			"height": 196,
+			"progressed": 4,
+			"settleVsReplay": 0,
+			"stepDiffs": [5270, 13300, 7792, 349, 0, 0]
+		},
+		"vitals-light-mobile": {
+			"width": 400,
+			"height": 324,
+			"progressed": 4,
+			"settleVsReplay": 0,
+			"stepDiffs": [3779, 9336, 7982, 2098, 0, 0]
+		},
+		"top-langs-light-desktop": {
+			"width": 800,
+			"height": 156,
+			"progressed": 4,
+			"settleVsReplay": 0,
+			"stepDiffs": [10301, 15736, 12490, 1069, 0, 0]
+		},
+		"top-langs-light-mobile": {
+			"width": 400,
+			"height": 232,
+			"progressed": 4,
+			"settleVsReplay": 0,
+			"stepDiffs": [6354, 10961, 10533, 831, 0, 0]
+		},
+		"activity-map-light-desktop": {
+			"width": 800,
+			"height": 456,
+			"progressed": 4,
+			"settleVsReplay": 0,
+			"stepDiffs": [14262, 34980, 20798, 4876, 4, 0]
+		},
+		"activity-map-light-mobile": {
+			"width": 400,
+			"height": 456,
+			"progressed": 4,
+			"settleVsReplay": 0,
+			"stepDiffs": [7463, 16946, 13841, 2021, 0, 0]
+		}
+	}
+}

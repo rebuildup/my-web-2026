@@ -1,4 +1,4 @@
-import { NODE_ID_FRAGMENTS } from './contract';
+import { NODE_ID_FRAGMENTS } from './contract.ts';
 import {
 	type CreativeWorkFacts,
 	type CreativeWorkNode,
@@ -6,7 +6,7 @@ import {
 	type PersonNode,
 	type PersonReferenceNode,
 	SCHEMA_ORG_CONTEXT,
-} from './types';
+} from './types.ts';
 
 /**
  * JSON-LD node builders (Issue #422).

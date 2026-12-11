@@ -5,7 +5,7 @@
 - 測定日: **2026-11-04**
 - 対象: Issue #896 が特定した **host root `/assets/*` の 404（readmark 1 件 / prototype 3〜4 件）** と、
   修正後の **15 Tool 全数の回帰測定**
-- 測定環境: `pnpm run build` → `node scripts/sync-cf-build-output.mjs` →
+- 測定環境: `pnpm run build` → `node scripts/sync-cf/build-output.mjs` →
   `pnpm exec vite preview --port 4401 --strictPort`（**port 4401**、
   `http://127.0.0.1:4401`）。Chromium はリポジトリ同梱の `@playwright/test` 1.63.0、
   viewport は **1440×900（desktop）** と **390×844（mobile）**、DPR 1。
@@ -19,7 +19,7 @@
 
 ## 1. 採用した方式（Option 1）と、採らなかった2つの方式
 
-`scripts/build-tools.mjs` step 5 のコメントが方針を逐語で示している:
+`scripts/build/tools.mjs` step 5 のコメントが方針を逐語で示している:
 「The Tool-side-fix policy reserves Tool repo edits to the Tool repo (e.g. changing its own
 `vite.config.ts#base`). my-web-2026 owns the path that delivers a Tool into
 `/tools/<slug>/app/`」。今回の欠陥は **Tool リポジトリが emit する URL の解決基準**
@@ -27,7 +27,7 @@
 
 | 方式 | 判定 | 理由 |
 | --- | --- | --- |
-| **1. Tool リポジトリの `vite.config.ts` に `base: '/tools/<slug>/app/'` を設定**（本 Issue で採用） | **採用** | 解決基準を Tool 自身のビルドに持たせる。emit される index.html 参照・`?url`・アセット import・preload ヘルパーの `base + chunk` 結合がすべて同時に揃う。`build-tools.mjs` step 5 の `index.html` 書き換えは path namespace の所有権（host）と emit の正しさ（Tool）の分担であり、両者の契約に沿う。pin bump は PR diff として review される。 |
+| **1. Tool リポジトリの `vite.config.ts` に `base: '/tools/<slug>/app/'` を設定**（本 Issue で採用） | **採用** | 解決基準を Tool 自身のビルドに持たせる。emit される index.html 参照・`?url`・アセット import・preload ヘルパーの `base + chunk` 結合がすべて同時に揃う。`scripts/build/tools.mjs` step 5 の `index.html` 書き換えは path namespace の所有権（host）と emit の正しさ（Tool）の分担であり、両者の契約に沿う。pin bump は PR diff として review される。 |
 | **2. 収集時に JS チャンク内の root 絶対リテラルも書き換える** | **不採用** | ビルド済み minified チャンクへの文字列置換はヒューリスティックである。`"/assets/x"` が URL なのか、文字列・正規式・コメント・データの一部なのかを判別できず、誤爆すれば Tool の成果物を silent に壊す。成果物は Tool の build 出力と provenance（`tools:artifact:check` / `tools:provenance:check`）が検査するもので、収集時に mutation すると「Tool の pinned SHA から再現できるバイト列」という契約が崩れる。step 5 が `index.html` に限るのは偶然ではなく、この限界の表明である。 |
 | **3. 配信境界で `/assets/*` を当該 Tool 名前空間へ解決する** | **不採用** | 全15 Tool がそれぞれ `assets/` を emit するため、host root の `/assets/<file>` には**どの Tool のものかを決める手がかりが無い**（15 名前空間が衝突する）。runtime 構築 URL（worker / wav）も境界側から Tool を特定できず、実装は結局方式2の判定問題に帰着する。 |
 
@@ -90,7 +90,7 @@
 ```sh
 # Before（修正前 build — HEAD7f650a43、旧 pin）
 pnpm run build
-node scripts/sync-cf-build-output.mjs
+node scripts/sync-cf/build-output.mjs
 pnpm exec vite preview --port 4401 --strictPort     # background
 SLUGS=readmark,prototype PHASE=before \
   OUT_DIR=docs/verification/tools/root-absolute-404-2026-11-04 \
@@ -254,7 +254,7 @@ Final40 =最終 pin での再実行（同構成）、readmark6 =§10 の Library
 - Tool リポジトリの CI: readmark は head `745841c` で **validate-fast ×2 success**
   （GitHub Actions の partial outage 中は queued だったが解除後に green、
   PR コメントに実測を記載）。ProtoType の CI 成否は未確認。
-- Playwright E2E スイート（host の `e2e/**`）と `validate:fast` / `pnpm run test` の CI 判定。
+- Playwright E2E スイート（host の `browser/**`）と `validate:fast` / `pnpm run test` の CI 判定。
 - prototype の favicon `./src/icon/icon.*`（相対参照）は修正前後とも名前空間外を指すが、
   frame内ではリクエストされない既存の Tool HTML の癖で、本 Issue の対象外。
 

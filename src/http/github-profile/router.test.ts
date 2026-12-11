@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { githubProfileRouter } from './router';
+import { GITHUB_PROFILE_RENDER_CONTRACT } from './render/contract.ts';
+import { githubProfileRouter } from './router.ts';
 
 /**
  * Route-level contract for `GET /api/v1/github-profile/card`
@@ -251,7 +252,7 @@ describe('GET /vitals', () => {
 		expect(res.headers.get('cache-control')).toBe('public, max-age=300, s-maxage=300');
 		const body = await res.text();
 		expect(body).toContain('<svg');
-		expect(body).toContain('streak');
+		expect(body).toContain('STREAK');
 	});
 
 	it('renders snapshot figures when the stats row exists', async () => {
@@ -273,17 +274,19 @@ describe('GET /vitals', () => {
 		expect(res.status).toBe(405);
 	});
 
-	it('renders the participated scope as one muted line when measured (Issue #1264)', async () => {
+	it('renders the participated scope as a subordinate block when measured (Issue #1264)', async () => {
 		const res = await githubProfileRouter.request('/vitals', { method: 'GET' }, {
 			...ENV_BASE,
 			DB: fakeDb({ github_stats_snapshot: STATS }),
 		} as never);
 		expect(res.status).toBe(200);
-		const body = await res.text();
-		expect(body).toContain('12 contributed projects');
-		expect(body).toContain('60 stars');
+		const raw = await res.text();
+		expect(raw).toContain('>55</text>');
+		expect(raw).toContain('>stars owned</text>');
+		expect(raw).toContain('>60</text>');
+		expect(raw).toContain('across 12 contributed repos');
 		// The scope note must not read as a second metric lane.
-		expect(body).not.toContain('PARTICIPATED');
+		expect(raw).not.toContain('PARTICIPATED');
 	});
 
 	it('hides the participated line when the scope was not measured', async () => {
@@ -299,7 +302,7 @@ describe('GET /vitals', () => {
 		} as never);
 		expect(res.status).toBe(200);
 		const body = await res.text();
-		expect(body).not.toContain('contributed projects');
+		expect(body).not.toContain('contributed repos');
 		expect(body).not.toContain('PARTICIPATED');
 	});
 });
@@ -351,10 +354,40 @@ describe('GET /top-languages', () => {
 		} as never);
 		expect(res.status).toBe(200);
 		const body = await res.text();
-		expect(body).toContain('OWNED REPOS');
-		expect(body).toContain('PARTICIPATED REPOS');
+		expect(body).toContain('OWNED');
+		expect(body).toContain('PARTICIPATED');
 		expect(body).toContain('Rust');
 		expect(body).toContain('80.0%');
+	});
+});
+
+describe('GET /stack static delivery (Issue #1333)', () => {
+	it('301s theme/layout variants to the build-generated static assets', async () => {
+		const cases: Array<[string, string]> = [
+			['/stack?theme=light', '/github-profile/stack/light-desktop.svg'],
+			['/stack?theme=dark&layout=mobile', '/github-profile/stack/dark-mobile.svg'],
+			['/stack', '/github-profile/stack/dark-desktop.svg'],
+		];
+		for (const [path, location] of cases) {
+			const res = await githubProfileRouter.request(path, { method: 'GET' }, {
+				...ENV_BASE,
+			} as never);
+			expect(res.status).toBe(301);
+			expect(res.headers.get('location')).toBe(location);
+		}
+	});
+
+	it('keeps request-time rendering for the grid review overlay', async () => {
+		const res = await githubProfileRouter.request(
+			'/stack?theme=light&grid=1',
+			{
+				method: 'GET',
+			},
+			{ ...ENV_BASE } as never,
+		);
+		expect(res.status).toBe(200);
+		expect(res.headers.get('content-type')).toContain('image/svg+xml');
+		expect(await res.text()).toContain('<svg');
 	});
 });
 
@@ -373,6 +406,103 @@ describe('GET /profile stats wiring', () => {
 		expect(body).toContain('data:image/png;base64');
 		expect(body).toContain('4,211');
 		expect(body).toContain('TypeScript');
+	});
+});
+
+describe('stored rendered surfaces (Issue #1331)', () => {
+	/** Stored bytes must carry the current render-contract marker (Issue #1451). */
+	const storedSvg = (label: string) =>
+		`<svg data-render-contract="${GITHUB_PROFILE_RENDER_CONTRACT}">${label}</svg>`;
+
+	/** Minimal R2 fake: `get` answers from a fixed key→svg map. */
+	function storedBucket(map: Record<string, string>) {
+		return {
+			get: async (key: string) => {
+				const svg = map[key];
+				return svg === undefined ? null : { text: async () => svg };
+			},
+		} as unknown as R2Bucket;
+	}
+
+	it('serves stored vitals bytes without touching D1', async () => {
+		const res = await githubProfileRouter.request('/vitals', { method: 'GET' }, {
+			...ENV_BASE,
+			// No DB at all: a hit must not read snapshots.
+			MEDIA: storedBucket({
+				'github-profile-rendered/vitals/dark-desktop.svg': storedSvg('stored-vitals'),
+			}),
+		} as never);
+		expect(res.status).toBe(200);
+		expect(res.headers.get('content-type')).toContain('image/svg+xml');
+		expect(res.headers.get('cache-control')).toBe('public, max-age=300, s-maxage=300');
+		expect(await res.text()).toBe(storedSvg('stored-vitals'));
+	});
+
+	it('falls back to live render on a stored-bytes miss', async () => {
+		const res = await githubProfileRouter.request('/vitals?theme=light', { method: 'GET' }, {
+			...ENV_BASE,
+			DB: fakeDb({ github_stats_snapshot: STATS }),
+			MEDIA: storedBucket({}),
+		} as never);
+		expect(res.status).toBe(200);
+		const body = await res.text();
+		expect(body).toContain('4,211');
+		expect(body).not.toBe(storedSvg('stored-vitals'));
+	});
+
+	// Issue #1451: an old-generation object is a miss, not a hit — the
+	// live path must serve the current renderer's bytes instead.
+	it('treats stored bytes from an older render generation as a miss', async () => {
+		const res = await githubProfileRouter.request('/vitals', { method: 'GET' }, {
+			...ENV_BASE,
+			DB: fakeDb({ github_stats_snapshot: STATS }),
+			MEDIA: storedBucket({
+				'github-profile-rendered/vitals/dark-desktop.svg':
+					'<svg data-render-contract="v0-0000000000000000">old-generation</svg>',
+			}),
+		} as never);
+		expect(res.status).toBe(200);
+		const body = await res.text();
+		expect(body).toContain(`data-render-contract="${GITHUB_PROFILE_RENDER_CONTRACT}"`);
+		expect(body).toContain('4,211');
+	});
+
+	it('always renders live for ?grid=1 even when bytes are stored', async () => {
+		const res = await githubProfileRouter.request('/vitals?grid=1', { method: 'GET' }, {
+			...ENV_BASE,
+			DB: fakeDb({ github_stats_snapshot: STATS }),
+			MEDIA: storedBucket({
+				'github-profile-rendered/vitals/dark-desktop.svg': storedSvg('stored-vitals'),
+			}),
+		} as never);
+		expect(res.status).toBe(200);
+		const body = await res.text();
+		expect(body).not.toBe(storedSvg('stored-vitals'));
+		expect(body).toContain('4,211');
+	});
+
+	it('serves stored presence bytes and honours the theme/layout variants', async () => {
+		const res = await githubProfileRouter.request('/presence', { method: 'GET' }, {
+			...ENV_BASE,
+			MEDIA: storedBucket({
+				'github-profile-rendered/presence/default.svg': storedSvg('stored-presence'),
+			}),
+		} as never);
+		expect(res.status).toBe(200);
+		expect(res.headers.get('cache-control')).toBe('public, max-age=300, s-maxage=300');
+		expect(await res.text()).toBe(storedSvg('stored-presence'));
+
+		const identity = await githubProfileRouter.request(
+			'/identity?theme=light&layout=mobile',
+			{ method: 'GET' },
+			{
+				...ENV_BASE,
+				MEDIA: storedBucket({
+					'github-profile-rendered/identity/light-mobile.svg': storedSvg('stored-identity'),
+				}),
+			} as never,
+		);
+		expect(await identity.text()).toBe(storedSvg('stored-identity'));
 	});
 });
 

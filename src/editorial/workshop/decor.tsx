@@ -17,10 +17,22 @@ import { css, cx } from '../../../styled-system/css';
 export type TapeEdge = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
 
 const TAPE_EDGE_STYLE: Record<TapeEdge, CSSProperties> = {
-	'top-left': { top: '0', left: '0', transform: 'translate(-50%, -50%) rotate(-38deg)' },
-	'top-right': { top: '0', left: '100%', transform: 'translate(50%, -50%) rotate(38deg)' },
-	'bottom-left': { top: '100%', left: '0', transform: 'translate(-50%, 50%) rotate(38deg)' },
-	'bottom-right': { top: '100%', left: '100%', transform: 'translate(50%, 50%) rotate(-38deg)' },
+	'top-left': { top: '4px', left: '12px', transform: 'translate(-50%, -50%) rotate(-34deg)' },
+	'top-right': {
+		top: '4px',
+		left: 'calc(100% - 12px)',
+		transform: 'translate(-50%, -50%) rotate(34deg)',
+	},
+	'bottom-left': {
+		top: 'calc(100% - 4px)',
+		left: '12px',
+		transform: 'translate(-50%, -50%) rotate(34deg)',
+	},
+	'bottom-right': {
+		top: 'calc(100% - 4px)',
+		left: 'calc(100% - 12px)',
+		transform: 'translate(-50%, -50%) rotate(-34deg)',
+	},
 };
 
 export interface TapeProps {

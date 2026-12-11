@@ -2,14 +2,14 @@
 
 > Layout rules for `src/editorial/` and every public surface built on it.
 > Style is produced by Panda CSS (`@pandacss/dev`); the **token contract**
-> lives in `src/editorial/tokens.ts` (raw) and
-> `src/editorial/semantic-tokens.ts` (semantic). Components never reach
+> lives in `src/editorial/type/tokens.ts` (raw) and
+> `src/editorial/type/semantic-tokens.ts` (semantic). Components never reach
 > past the semantic layer.
 >
 > **This file is the operative specification of ADR-0022**
 > (`docs/adr/ADR-0022-editorial-composition-contract.md`). The ADR records
 > the decision; this file is what reviewers, the `ui:contract:check` gate
-> (`scripts/check-ui-contract.mjs`, data in `quality/ui-contract.json`)
+> (`scripts/check-ui/contract.mjs`, data in `quality/ui/contract.json`)
 > and page authors enforce. Where they disagree, the ADR wins and this
 > file is corrected.
 >
@@ -42,8 +42,8 @@ primitives; `editorial` imports no obligation. See AGENTS.md §3.
 
 ## 2. The clauses (C-1 … C-8)
 
-Each clause is enforced by `scripts/check-ui-contract.mjs` against
-`quality/ui-contract.json`. Violation codes are `C-1` … `C-8`.
+Each clause is enforced by `scripts/check-ui/contract.mjs` against
+`quality/ui/contract.json`. Violation codes are `C-1` … `C-8`.
 
 ### C-1 — Section surface is owned by `PageSection`
 
@@ -67,7 +67,7 @@ semantic token (`bg.*`, `text.*`, `border.*`, `accent.*`, `mono.*`).
 Raw palette references (`{colors.brand.*}`, `{colors.neutral.*}`,
 `{colors.design.*}`, …), hex / `rgb()` / `hsl()` / `oklch()` literals
 and named CSS colors are forbidden outside `src/editorial/**` and the
-explicit allowlist in `quality/ui-contract.json` (brand marks, icon
+explicit allowlist in `quality/ui/contract.json` (brand marks, icon
 assets, ad creatives — each entry states its reason).
 
 ### C-3 — Section tone is a `PageSection` prop
@@ -188,7 +188,7 @@ Tone assignment rules (ADR-0022 §3.4):
 `--colors-*` custom properties Panda emits for semantic tokens inside
 the section's subtree. Every existing component then renders correct
 ink and surfaces on the tone without knowing it exists. The contrast
-gate (`scripts/check-a11y-contrast.mjs`) measures every tone × ink
+gate (`scripts/check/a11y/contrast.mjs`) measures every tone × ink
 pairing; a tone that cannot carry its ink at the required ratio does
 not ship.
 
@@ -223,7 +223,7 @@ resolves at 4.5:1 in BOTH appearances:
   card steps. There is no token for "one step off the plate/field",
   and ADR-0022 §3.3 forbids adding one — the pairings are invalid by
   contract, not by accident.
-  `e2e/design-system-tones.spec.ts` measures exactly this matrix.
+  `browser/a11y/system-tones.spec.ts` measures exactly this matrix.
 
 ## 5. Grid and flow
 
@@ -437,7 +437,7 @@ Before a public surface PR merges:
 7. No third copy of a styling literal (C-7).
 8. Public pages curate; enumerations live on index routes (C-8).
 9. The rendered page passes the visual review in
-   `docs/runbook/ui-visual-review.md` — whitespace, alignment,
+   `docs/runbook/review/ui-visual.md` — whitespace, alignment,
    proximity, contrast, repetition, eye flow, density and color-field
    composition judged on desktop/mobile × light/dark captures, not
    on code or axe output alone.

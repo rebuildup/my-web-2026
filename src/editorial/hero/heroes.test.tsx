@@ -1,11 +1,11 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { PageHero } from '../primitives/PageHero';
-import { DataLedHero } from './DataLedHero';
-import { EvidenceSplitHero } from './EvidenceSplitHero';
-import { FieldToneHero } from './FieldToneHero';
-import { MediaBandHero } from './MediaBandHero';
-import { PosterHero } from './PosterHero';
+import { PageHero } from '../primitives/blocks/PageHero.tsx';
+import { DataLedHero } from './DataLed.tsx';
+import { EvidenceSplitHero } from './EvidenceSplit.tsx';
+import { FieldToneHero } from './FieldTone.tsx';
+import { MediaBandHero } from './MediaBand.tsx';
+import { PosterHero } from './Poster.tsx';
 import { HERO_VARIANTS } from './vocabulary';
 
 /**

@@ -1,16 +1,19 @@
 import { env } from 'cloudflare:workers';
 import { HeadContent, Outlet, Scripts, createRootRoute, useLocation } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
-import { AnalyticsConsentControl, AnalyticsGate } from '../editorial/analytics/AnalyticsConsent';
-import { isAnalyticsMountPath } from '../editorial/analytics/consent';
-import { VisitTrailRecorder } from '../home/guide/VisitTrailRecorder';
+import {
+	AnalyticsConsentControl,
+	AnalyticsGate,
+} from '../editorial/measurement/AnalyticsConsent.tsx';
+import { isAnalyticsMountPath } from '../editorial/measurement/consent.ts';
+import { VisitTrailRecorder } from '../home/guide/VisitTrailRecorder.tsx';
 import '../styles.css';
 
 /**
  * Icon family links (Issue #504).
  *
  * Every entry is a flat object literal with single-quoted string
- * values, because `scripts/check-app-icons.mjs` parses this block to
+ * values, because `scripts/check-app/icons.mjs` parses this block to
  * prove the published contract is coherent: every `<link>` here must
  * point at a file that exists at the declared size, must be named by
  * `public/site.webmanifest` or by this list, and must leave no orphan in
@@ -94,7 +97,7 @@ const APP_ICON_LINKS = [
  * `/admin/*` — the admin gates are flat siblings under that prefix
  * (`admin.login`, `admin.keys`, `admin.images`,
  * `admin.invitations`, `admin.emoji-catalog`). See
- * `src/editorial/analytics/GoogleAnalytics.tsx` for the component
+ * `src/editorial/measurement/GoogleAnalytics.tsx` for the component
  * contract and the SSR-capture singleton semantics.
  *
  * Analytics consent (Issue #495). `AnalyticsGate` is also the consent
@@ -104,14 +107,14 @@ const APP_ICON_LINKS = [
  * including during SSR, which is why no GA4 markup reaches the HTML a
  * visitor (or a crawler) receives by default. The record is made by
  * `AnalyticsConsentControl` at the end of `<body>`, also on public
- * routes only. See `src/editorial/analytics/consent.ts` for the
+ * routes only. See `src/editorial/measurement/consent.ts` for the
  * decision contract and
  * `docs/verification/privacy/analytics-disabled.md` for the
  * verification record.
  *
  * Chrome convention (Issue #199). PublicNav and Breadcrumbs are
  * intentionally NOT mounted here. They are regular components in
- * `src/editorial/nav/` — each page that wants them imports them
+ * `src/editorial/menu/` — each page that wants them imports them
  * explicitly and renders them at the position its own design calls
  * for. This is the user-mandated convention: per-page design
  * freedom over a forced uniform nav surface.
@@ -125,17 +128,17 @@ export const Route = createRootRoute({
 		],
 		// Webfonts are self-hosted (Issue #876): the woff2 subsets in
 		// `public/fonts/` are declared by `@font-face` rules in
-		// `public/fonts/fonts.css` — a plain same-origin stylesheet
+		// `public/fonts/faces.css` — a plain same-origin stylesheet
 		// kept out of the bundled `src/styles.css` so the declarations
 		// stay outside the per-route initial CSS budget
-		// (`scripts/check-bundle-budget.mjs`). The unicode-range
+		// (`scripts/check-bundle/budget.mjs`). The unicode-range
 		// partitioning is unchanged, so first paint still shows the
 		// metric-compatible fallback faces in `src/styles.css` while
 		// the needed subsets stream in — and every request is
 		// same-origin: the page no longer contacts
 		// `fonts.googleapis.com` / `fonts.gstatic.com` at all.
 		links: [
-			{ rel: 'stylesheet', href: '/fonts/fonts.css' },
+			{ rel: 'stylesheet', href: '/fonts/faces.css' },
 			// Icon family (Issue #285 SVG favicon, Issue #504 PNG +
 			// Apple Touch Icon + Web App Manifest). `APP_ICON_LINKS`
 			// carries the block-level contract; see its docstring.
@@ -172,7 +175,7 @@ export const Route = createRootRoute({
 function RootComponent() {
 	const { gaMeasurementId } = Route.useLoaderData();
 	const { pathname, searchStr } = useLocation();
-	// The `/admin/*` exclusion rule lives in `editorial/analytics/consent.ts`
+	// The `/admin/*` exclusion rule lives in `editorial/measurement/consent.ts`
 	// so it can be tested without a router — see `isAnalyticsMountPath`.
 	const isAdminPath = !isAnalyticsMountPath(pathname);
 	return (
@@ -187,7 +190,7 @@ function RootComponent() {
 				    two `theme-color` entries in `head()` collapse into
 				    one, which is exactly the case the two media queries
 				    exist to avoid. The values are the two `bg.canvas`
-				    steps from `src/editorial/semantic-tokens.ts`:
+				    steps from `src/editorial/type/semantic-tokens.ts`:
 				    `neutral.25` (light, Issue #812) and `charcoal.950`
 				    (dark). The
 				    manifest's single `theme_color` cannot be

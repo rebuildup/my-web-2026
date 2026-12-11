@@ -1,15 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import inventoryJson from '../../quality/asset-license-inventory.json';
-import { css, cx } from '../../styled-system/css';
-import { DataTable } from '../editorial/table-code';
-import { AssetLicenseReview } from './AssetLicenseReview';
-import {
-	type AssetLicenseRecord,
-	type AssetReview,
-	EVIDENCE_STATUS_LABEL,
-	KIND_LABEL,
-	evaluateAssetLicense,
-} from './contract.ts';
+import inventoryJson from '../../quality/licensing/license-inventory.json';
+import { css } from '../../styled-system/css';
+import { DataTable } from '../editorial/blocks/table.tsx';
+import { AssetLicenseReview } from './AssetLicenseReview.tsx';
+import { type AssetLicenseRecord, type AssetReview, evaluateAssetLicense } from './contract.ts';
 import { assetInventoryTable } from './inventory-table.ts';
 import { faceValueObservations, parseAssetInventoryValue } from './inventory.ts';
 
@@ -17,7 +11,7 @@ import { faceValueObservations, parseAssetInventoryValue } from './inventory.ts'
  * AssetLicenseReview stories — the rights of the assets this repository
  * publishes (Issue #497).
  *
- * The fixtures are the COMMITTED RECORD (`quality/asset-license-inventory.json`),
+ * The fixtures are the COMMITTED RECORD (`quality/licensing/license-inventory.json`),
  * not a hand-written sample: a story that invents an asset would document
  * a licence nobody ships, and the committed verification screenshot would
  * then be evidence of nothing.
@@ -202,7 +196,7 @@ export function AssetLicenseReviewGallery() {
 			<header className={introClassName}>
 				<h1 className={introTitleClassName}>資産の権利 / 出典 / ライセンス検証（Issue #497）</h1>
 				<p className={introBodyClassName}>
-					この画面の判定は <code>quality/asset-license-inventory.json</code>{' '}
+					この画面の判定は <code>quality/licensing/license-inventory.json</code>{' '}
 					から導出したものです。根拠ファイル的存在と sha256 の一致は gate (
 					<code>pnpm run assets:license:check</code>) が CI
 					で確認し、各根拠行はこの画面では「未確認」と表示されます。記録は「公開中である」とは書けますが「レビュー済みである」とは書けません。

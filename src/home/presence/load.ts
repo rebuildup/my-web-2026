@@ -4,7 +4,7 @@
  * Reads the latest owner-presence snapshot from D1
  * (`discord_presence_snapshot`, migration 0011). The snapshot is
  * written by `PUT /api/v1/presence/discord`, which is fed by the
- * operator-side Gateway script `scripts/sync-discord-presence.mjs`
+ * operator-side Gateway script `scripts/sync/discord-presence.mjs`
  * (Issue #320). A Cloudflare Worker cannot hold a Gateway
  * WebSocket, so the Worker never talks to Discord — it only reads
  * the last accepted document and lets the reader's freshness check
@@ -18,8 +18,8 @@
  */
 
 import { createServerFn } from '@tanstack/react-start';
-import type { DiscordPresenceCard } from './reader';
-import { loadDiscordPresenceCardFromSource } from './reader';
+import type { DiscordPresenceCard } from './reader.ts';
+import { loadDiscordPresenceCardFromSource } from './reader.ts';
 
 const MAX_AGE_MS = 15 * 60 * 1000; // 15 minutes
 

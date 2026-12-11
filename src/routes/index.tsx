@@ -2,6 +2,7 @@ import { createFileRoute } from '@tanstack/react-router';
 import type { CanonLeadRow } from '../editorial/workshop/canon';
 import type { HomeAdProject } from '../home/ads/placements';
 import type { HomeHeroWork } from '../home/hero';
+import { WorkshopLeadWorks } from '../home/lead-works.tsx';
 import { getPrivacyNoticeData } from '../home/privacy/load';
 import { getDiscordPresence } from '../home/public';
 import {
@@ -17,10 +18,9 @@ import {
 	getHomeSystemStatus,
 	recordHomeHit,
 } from '../home/public';
-import { WorkshopLeadWorks } from '../home/workshop/lead-works';
+import type { PortfolioProject } from '../portfolio/data/schema.ts';
+import { resolveSelectedWorks } from '../portfolio/data/selected.ts';
 import { listPortfolioProjects } from '../portfolio/public';
-import type { PortfolioProject } from '../portfolio/schema';
-import { resolveSelectedWorks } from '../portfolio/selected';
 import { resolveCanonLeadWorks } from './portfolio/lead-works';
 
 /**
@@ -127,6 +127,7 @@ export const Route = createFileRoute('/')({
 			// rail mapped from the SAME resolved rows, so the bench's
 			// prints and the job tickets can never disagree.
 			leadWorks,
+			totalWorksCount: portfolioProjects?.length ?? undefined,
 			heroWorks: toHomeHeroWorks(leadWorks),
 			// Issue #320 — Discord presence card from the D1 snapshot.
 			// Optional: degrades to unavailable when missing/stale.
@@ -185,9 +186,7 @@ function HomeRoute() {
 	return (
 		<HomePage
 			data={data}
-			selectedWorksBand={
-				data.leadWorks.length > 0 ? <WorkshopLeadWorks works={data.leadWorks} /> : null
-			}
+			selectedWorksBand={<WorkshopLeadWorks totalCount={data.totalWorksCount} />}
 		/>
 	);
 }
@@ -224,6 +223,11 @@ function toHomeHeroWorks(works: readonly CanonLeadRow[]): HomeHeroWork[] {
 		slug: work.slug,
 		title: work.title,
 		meta: `${work.year} / 担当 ${work.roleJa}`,
+		roleJa: work.roleJa,
+		year: work.year,
+		mediumJa: work.mediumJa,
+		descriptionJa: work.descriptionJa,
+		materialCaption: work.materialCaption,
 		coverUrl: work.coverUrl,
 		coverAlt: work.coverAlt,
 		coverWidth: work.coverWidth,

@@ -1,41 +1,45 @@
 import { Fragment, type ReactNode } from 'react';
 import { css, cx } from '../../../styled-system/css';
-import { PetCompanion, petSafeAreaStyle } from '../../editorial/pet';
-import { Badge } from '../../editorial/primitives/Badge';
-import { Container } from '../../editorial/primitives/Container';
-import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
-import { Grid, Split } from '../../editorial/primitives/Grid';
-import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
-import { PageSection } from '../../editorial/primitives/PageSection';
-import { SectionHeading } from '../../editorial/primitives/SectionHeading';
-import { SkipLink } from '../../editorial/primitives/SkipLink';
-import { TextLink } from '../../editorial/primitives/TextLink';
-import { cardTitleClassName, cardTitleLinkClassName } from '../../editorial/primitives/card-title';
-import { ARROW_FORWARD_PATH } from '../../editorial/primitives/material-symbol-paths';
+import { PetCompanion, petSafeAreaStyle } from '../../editorial/mascot/index.ts';
+import { PageSection } from '../../editorial/primitives/blocks/PageSection.tsx';
+import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading.tsx';
+import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
+import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
+import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
+import { Container } from '../../editorial/primitives/layout/Container.tsx';
+import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
+import { Grid } from '../../editorial/primitives/layout/Grid.tsx';
+import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
+import { ARROW_FORWARD_PATH } from '../../editorial/primitives/media/materialSymbolPaths.ts';
+import {
+	cardTitleClassName,
+	cardTitleLinkClassName,
+} from '../../editorial/primitives/type/card-title.ts';
 import {
 	bodySansMd,
 	eyebrowMonoSm,
 	eyebrowMonoXs,
 	eyebrowMonoXsLoose,
-	noteMonoSm,
 	noteSansMd,
 	rowGap3,
 	rowWrapGap3,
 	sizeTitle,
 	spaceSection,
-} from '../../editorial/primitives/shared-styles';
-import { Corkboard, PinnedArtifact, WorkshopInk } from '../../editorial/workshop';
-import { workshopTextures } from '../../editorial/workshop/textures';
-import { PortfolioMediaFigure } from '../../portfolio/components/PortfolioMedia';
-import type { PortfolioProject } from '../../portfolio/schema';
+} from '../../editorial/primitives/type/shared-styles.ts';
+import { PinnedArtifact } from '../../editorial/workshop/artifact.tsx';
+import { WorkshopInk } from '../../editorial/workshop/ink.tsx';
+import { Corkboard } from '../../editorial/workshop/surfaces/shelf.tsx';
+import { workshopTextures } from '../../editorial/workshop/surfaces/textures.ts';
+import { PortfolioMediaFigure } from '../../portfolio/components/lists/Media.tsx';
+import type { PortfolioProject } from '../../portfolio/data/schema.ts';
 import { hasPeriodLabel, hasRecordedRole } from '../../portfolio/views';
-import type { CareerEntry } from '../career';
-import type { SkillEntry } from '../skills';
-import type { AboutPageData } from '../types';
-import { AboutHero } from './AboutHero';
-import { AboutSectionSpy } from './AboutSectionSpy';
+import type { CareerEntry } from '../profile/career.ts';
+import type { SkillEntry } from '../profile/skills.ts';
+import type { AboutPageData } from '../profile/types.ts';
 import { CareerTimeline } from './CareerTimeline';
 import { SkillsList } from './SkillsList';
+import { AboutHero } from './chrome/Hero.tsx';
+import { AboutSectionSpy } from './chrome/SectionSpy.tsx';
 
 /**
  * AboutPage — `/about` route surface (presentation only).
@@ -364,7 +368,7 @@ function ExperienceSection({
 				id="about-section-experience"
 				eyebrow="03 — Experience"
 				title="経験 / Selected work"
-				description="公開作品の中から語り順で選んだ subset。canonical list は /portfolio 側。"
+				description="公開作品の中から代表的なものを抜粋しています。すべての作品は /portfolio でご覧いただけます。"
 				variant="spread"
 			>
 				{projects.length === 0 ? (
@@ -377,9 +381,7 @@ function ExperienceSection({
 							color: 'text.muted',
 						})}
 					>
-						<p className={css(bodySansMd)}>
-							現在、narrative subset に該当する公開作品はありません。
-						</p>
+						<p className={css(bodySansMd)}>現在、掲載できる公開作品はありません。</p>
 					</output>
 				) : (
 					/* Issue #1266 (Proposal L) — the narrative subset is
@@ -468,7 +470,7 @@ function ExperienceCard({
 			{hasCover && cover ? (
 				<a
 					href={`/portfolio/${project.slug}`}
-					aria-label={`${project.title} の case study`}
+					aria-label={cover.caption || cover.alt ? undefined : `${project.title} の詳細を見る`}
 					className={css({
 						display: 'block',
 						minWidth: '0',
@@ -609,7 +611,7 @@ function CurrentSection({ items }: { items: readonly string[] }) {
 				id="about-section-current"
 				eyebrow="06 — Current"
 				title="現在 / Today"
-				description="今、時間を割いていること。半年程度の freshness を想定。"
+				description="今、時間を割いていること。"
 				variant="spread"
 			>
 				{/* Issue #1266 round-6 — the 技術・経歴・現在 run of
@@ -668,7 +670,7 @@ function FutureSection({
 				id="about-section-future"
 				eyebrow="07 — Future"
 				title="今後 / Active & parked"
-				description="active = 今、方向として進めていること。parked = 意図的に保留しているもの。"
+				description="今進めている方向（Active）と、あえて保留にしているもの（Parked）です。"
 				variant="spread"
 			>
 				{plans.length > 0 ? <PlanLane entries={plans} /> : null}

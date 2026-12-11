@@ -1,7 +1,7 @@
 # HTML standards ゲート（Nu Validator 互換サブセット）
 
 Issue #412 / gate: `pnpm run html:standards:check` / 宣言:
-`quality/html-standards.json` / engine: `scripts/html-standards-contract.mjs`
+`quality/ui/html-standards.json` / engine: `scripts/tasks/standards.mjs`
 
 ## なぜ必要か
 
@@ -28,21 +28,21 @@ SSR が返す HTML には、これまで「機械的に検証されるもの」�
 
 ## 1 engine、3 front-end
 
-`scripts/html-standards-contract.mjs` が tokenizer・tree builder・rule engine を
+`scripts/tasks/standards.mjs` が tokenizer・tree builder・rule engine を
 1 つ持ち、3 つの入口が同じ engine を呼ぶ。片側だけ通る rule は存在しえない。
 
 | front-end | 入力 | どこで走るか |
 | --- | --- | --- |
-| `test/integration/html-standards.test.ts` | 実 Worker の SSR document（`SELF.fetch`） | `pnpm run test` の中（= CI `validate`） |
-| `scripts/check-html-standards.mjs`（offline） | commit 済み fixture + route roster + rule ledger | `validate:fast` |
-| `scripts/check-html-standards.mjs --live <baseUrl>` | dev server / `vite preview` / 任意の origin の SSR document | 手動（report 用） |
+| `test/contract/edge/html-standards.test.ts` | 実 Worker の SSR document（`SELF.fetch`） | `pnpm run test` の中（= CI `validate`） |
+| `scripts/check-html/standards.mjs`（offline） | commit 済み fixture + route roster + rule ledger | `validate:fast` |
+| `scripts/check-html/standards.mjs --live <baseUrl>` | dev server / `vite preview` / 任意の origin の SSR document | 手動（report 用） |
 
 engine は Node / workerd のどちらでも動くよう dependency ゼロで書いてある
 （`node:fs` などの import を持たない）。
 
 ## rule の severity と根拠は manifest が所有する
 
-`quality/html-standards.json#rules` が severity と reason を所有し、
+`quality/ui/html-standards.json#rules` が severity と reason を所有し、
 engine は「その rule が存在するか」だけを所有する。両者の list は
 **双方向**に一致していなければ fail する。
 
@@ -55,7 +55,7 @@ engine は「その rule が存在するか」だけを所有する。両者の 
 
 ## route roster — 未実装 route を無言の合格にしない
 
-`quality/html-standards.json#routes` は `src/routes/**`（`createFileRoute` を
+`quality/ui/html-standards.json#routes` は `src/routes/**`（`createFileRoute` を
 呼ぶファイル）と `src/routeTree.gen.ts` から導出した全 route id を
 宣言します。両方向とも不一致で fail:
 
@@ -95,13 +95,13 @@ manifest 自身が壊れている場合（`fixtures.valid` / `fixtures.invalid` 
 
 SSR half を実 Worker に対して走らせた結果、**この gate が新規に検出した既存の
 defect**がありました。いずれも app markup 側の所有（Issue #412 の範囲外）で、
-gate は検出した上で `quality/html-standards.json#waivers` に **message 形状で**
+gate は検出した上で `quality/ui/html-standards.json#waivers` に **message 形状で**
 記録しています。
 
 **Issue #718 が desktop nav の `<ul>` / `<a>` 入れ子を実装側で解消したため、その
 waiver は 2026-11-01 に削除しました**（waiver は使われなくなると `waiver.unused`
 で落ちるため、放置された waiver が緑を維持することはありません）。同時に
-`e2e/nav.spec.ts` のセレクタを `> a` から `> li > a` へ更新しています。
+`browser/nav.spec.ts` のセレクタを `> a` から `> li > a` へ更新しています。
 
 | rule | 形状 | 場所 / 理由 |
 | --- | --- | --- |
@@ -119,7 +119,7 @@ waiver ledger の性質:
   `effectiveFindings()` は同じ定義（`severity === 'error' && !waived`）です。
   両者がずれると「ledger が全部 covering している codebase で `--live` が
   exit 1 になる」という中途半端な状態が生まれるため、その一致を
-  `scripts/check-html-standards.test.mjs` が loopback 起点の `--live`
+  `scripts/check-html/standards.test.mjs` が loopback 起点の `--live`
   実行で回帰テストにしています。
 
 これらは **#412 で直していない既知の debt** です。app markup の修正は
@@ -142,7 +142,7 @@ blocking になります。
   `textarea`）すべてに許されますが、表が 2 要素しかないと、
   `autoComplete` を書く正しい login form（`/admin/login`）が
   `html.unknown-attribute` として落ちます。app markup 側を直すのではなく
-  表を直すのが正解で、`scripts/check-html-standards.test.mjs` に
+  表を直すのが正解で、`scripts/check-html/standards.test.mjs` に
   「4 要素すべてで許され、別要素の属性は依然報告される」回帰テストを
   置いてあります（表の穴は fixture suite で塞ぎます）。
 - **`autocomplete` の値は検査しません**。値は
@@ -158,14 +158,14 @@ blocking になります。
 pnpm run html:standards:check
 
 # fixture suite
-node --test scripts/check-html-standards.test.mjs
+node --test scripts/check-html/standards.test.mjs
 
 # SSR half（実 Worker / workerd）
-pnpm exec vitest run test/integration/html-standards.test.ts
+pnpm exec vitest run test/contract/edge/html-standards.test.ts
 
 # 実サーバーに対して同じ engine（dev server / vite preview / 任意の origin）
 pnpm run dev                       # terminal 1
-node scripts/check-html-standards.mjs --live http://127.0.0.1:5173
+node scripts/check-html/standards.mjs --live http://127.0.0.1:5173
 
 # report + スクリーンショット再生成
 pnpm run verify:html-nu-validator-screenshot
@@ -203,7 +203,7 @@ exit 2 は manifest が読めない/使えない場合です。
   fallback」状態で評価されます（shell / nav / editorial primitive / picker の
   SSR markup / portfolio / design-system は対象。counter と reaction list の
   成功時 markup は対象外）。成功時をCover するのは `--live <baseUrl>` です。
-  詳細は `test/integration/html-standards.test.ts` の冒頭。
+  詳細は `test/contract/edge/html-standards.test.ts` の冒頭。
 - **foreign content**（`<svg>` / `<math>`）は属性・nesting を検査しません。
   SVG の属性名は大文字小文字が意味を持つ（`viewBox`）ため、naive に検査すると
   誤検知しか出ません。`id` の重複検査だけは foreign をまたいで効きます。
@@ -211,7 +211,7 @@ exit 2 は manifest が読めない/使えない場合です。
   （`aria-labelledby` / `aria-describedby` / `label[for]` / `td[headers]` が
   実在する `id` を指しているか）だけが対象で、role と token の妥当性は
   対象外です。axe-core 相当の a11y gate は別系統の作業です。
-- **waiver ledger**（`quality/html-standards.json#waivers`）には、この gate が
+- **waiver ledger**（`quality/ui/html-standards.json#waivers`）には、この gate が
   検出した既存 defect 2 件が記録されています（前節参照）。
   entry を足すのは owner review 側の判断で、**何も suppress しない waiver は
   fail** するので、放置された waiver が緑を維持することはありません。

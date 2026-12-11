@@ -3,7 +3,7 @@
 Authoritative operator runbook for the
 `pnpm run rotate:dev-better-auth-secret` driver introduced by Issue
 #149. This is a **dev-only** driver; production rotation is
-[`scripts/rotate-better-auth-secret.mjs`](../../scripts/rotate-better-auth-secret.mjs)
+[`scripts/rotate-better/auth-secret.mjs`](../../scripts/rotate-better/auth-secret.mjs)
 (separate runbook) and lives under Issue #139 / PR #140.
 
 ## Security context (do not skip)
@@ -21,7 +21,7 @@ material. This driver is the dev-side cleanup path.
 **This script does NOT touch production.** It is locked to
 `--environment=dev`. Any other value (including `prod`) is rejected
 with exit 1. The production driver
-(`scripts/rotate-better-auth-secret.mjs`) is the canonical surface
+(`scripts/rotate-better/auth-secret.mjs`) is the canonical surface
 for prod rotation; do not attempt to bypass the lock.
 
 ## Production desired state post-rotation (dev env)
@@ -53,7 +53,7 @@ Defaults: `--dry-run` + `--environment=dev`. The dev-only lock is
 intentional: any value other than `dev` is rejected.
 
 The script does NOT support `--verify-only` (use
-[`pnpm run infisical:verify`](../../scripts/infisical-verify.mjs)
+[`pnpm run infisical:verify`](../../scripts/infisical/verify.mjs)
 for that — it is the canonical read-only verification surface for
 all envs), and does NOT support `--worker-recovery` (dev has no
 Worker binding).
@@ -65,7 +65,7 @@ Worker binding).
 - `AGENTS.md` §4-bis "Agent invariant: no value-listing of real
   secrets" (added in Issue #139). The runbook and the script both
   depend on it.
-- `docs/runbook/issue-139-rotation.md` (production-side runbook; this
+- `docs/runbook/secrets/issue-139-rotation.md` (production-side runbook; this
   dev driver is the parallel cleanup path).
 
 ### 0.2 — assemble prerequisites
@@ -224,10 +224,10 @@ surface.
 ## Out of scope
 
 - Production rotation. Handled by
-  [`scripts/rotate-better-auth-secret.mjs`](../../scripts/rotate-better-auth-secret.mjs)
+  [`scripts/rotate-better/auth-secret.mjs`](../../scripts/rotate-better/auth-secret.mjs)
   (Issue #139 / PR #140). Do NOT use this dev driver for prod.
 - `MY_WEB_2026_CONSUMER_API_KEY` rotation. Handled by
-  [`scripts/rotate-home-api-key.mjs`](../../scripts/rotate-home-api-key.mjs)
+  [`scripts/rotate-home/api-key.mjs`](../../scripts/rotate-home/api-key.mjs)
   (Issue #74 / PR #141). The dev env may have a separate D1 home
   consumer key row; that is a separate ticket (not #149).
 - Cloudflare D1 / R2 / Worker mutation. Dev runs locally; no

@@ -1,4 +1,4 @@
-import type { Capability } from './capability';
+import type { Capability } from './capability.ts';
 
 /**
  * Capabilities currently surfaced by the home page.

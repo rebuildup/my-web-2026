@@ -12,7 +12,7 @@
 
 > **決定の出所。** この ADR の政策部分は repository owner の 2026-11-02 の
 > 発言による。agent が本 ADR を書いたこと・本行を編集したことは承認の証拠では
-> ない（AGENTS.md §6 / `docs/runbook/issue-lifecycle.md`）。owner の発言は
+> ない（AGENTS.md §6 / `docs/runbook/review/issue-lifecycle.md`）。owner の発言は
 > 逐語で引用し、そこから導いた**設計判断**（語彙の分割、gate の verdict、
 > 要約の検証方法）は agent の仕事であり、owner 決定として提示しない。
 
@@ -41,11 +41,11 @@ owner の発言（Issue #811 body より逐語）:
 | --- | --- |
 | `src/legal/contract.ts#evaluateAssetLicense` | `verification.method === 'none'` で `hold`（L017）。`hold` は他のすべての判定に優先する |
 | `src/portfolio/notion/publish.ts#publishedMedia` | `rights === 'recorded'` 以外の media を**落とす**（URL も `<img>` も作らない） |
-| `scripts/check-asset-licenses.mjs` | `hold` の記録が `publication: 'published'` を宣言していると **L010** を出す |
+| `scripts/check-asset/licenses.mjs` | `hold` の記録が `publication: 'published'` を宣言していると **L010** を出す |
 
 ### 1.2 数字
 
-`docs/migration/portfolio-2025-inventory.json`（2026-11-01 の実行記録）:
+`docs/migration/portfolio-2025/inventory.json`（2026-11-01 の実行記録）:
 
 | 事実 | 値 |
 | --- | --- |
@@ -139,7 +139,7 @@ gate が計算する値ではない（現行 `publication` フィールドの意
 
 ### 2.4 記録を捏造しない
 
-`quality/asset-license-inventory.json` に `verification.method:
+`quality/licensing/license-inventory.json` に `verification.method:
 'repository-evidence'` を書いて L017 を消すことは**しない**。それは規則の
 前提を変えるのではなく、記録を嘘にする。変えるのは**規則が何を問うか**で
 あって、データではない。
@@ -162,7 +162,7 @@ gate が計算する値ではない（現行 `publication` フィールドの意
 
 owner:「slug 衝突は勝手に作った分でしょ？ 旧サイトのデータに合わせる」
 
-台帳の未決事項が示していた 2 択（`docs/migration/portfolio-2025-inventory.json#open_decisions`）
+台帳の未決事項が示していた 2 択（`docs/migration/portfolio-2025/inventory.json#open_decisions`）
 に対して、**(b) D1 の行を移行レコードに譲る**を採る。ただし台帳が書いていた
 「text と media を先に移す」は不要である — 移行レコードこそが旧サイトのデータ
 であり、**辻褄を合わせるべきは D1 の 3 行のほう**だからである。
@@ -216,19 +216,19 @@ owner:「とりあえず現在の作業から広げないままをスコープ�
 **やること（本 Issue / 0.8.1）**
 
 - 本 ADR。
-- 台帳側の準備: `scripts/audit-legacy-portfolio.mjs` の `OPEN_DECISIONS` を
+- 台帳側の準備: `scripts/audit/legacy-portfolio.mjs` の `OPEN_DECISIONS` を
   「未決」から「決定済み + 決定の出所」に組み替え、対応する test を更新する。
-  生成済みの `docs/migration/portfolio-2025-inventory.json` は **2026-11-01 の
+  生成済みの `docs/migration/portfolio-2025/inventory.json` は **2026-11-01 の
   実行記録**として書き換えない（再生成は移行実行時）。
 
 **やらないこと（別 Issue、ADR の着地後）**
 
 - `src/legal/**` の語彙変更（`hold` の廃止、`evidenceStatus` の導入）。
 - `src/portfolio/notion/publish.ts#publishedMedia` の filter 撤去。
-- `scripts/check-asset-licenses.mjs` の verdict 変更。
+- `scripts/check-asset/licenses.mjs` の verdict 変更。
 - 公開面の未レビュー表示（§2.5）。
 - 151 件の移行の実行、D1 3 行の退役、要約の生成。
-- `quality/asset-license-inventory.json` の変更（**記録は触らない**）。
+- `quality/licensing/license-inventory.json` の変更（**記録は触らない**）。
 - `AGENTS.md` §3 の legal 段落の改訂。同段落は「権利未記録の資産は、レビュー
   済みとして自分を提示できない」と書いており、これは §2.2 と両立する。しかし
   「公開しない」まで含意して読める箇所があるため、コードを変える Ticket が
@@ -264,7 +264,7 @@ owner:「とりあえず現在の作業から広げないままをスコープ�
 3. **slug 301 の要否** — 旧 URL からの流入があるかどうかは owner の判断。
 4. **要約の生成主体** — 誰が（または何が）要約を作るか。§2.7 は検証方法だけを
    決めており、生成方法は決めていない。
-5. **`quality/asset-license-inventory.json` の将来** — 未レビューのまま公開する
+5. **`quality/licensing/license-inventory.json` の将来** — 未レビューのまま公開する
    資産について、記録を増やすのか、`unknown-provenance` のまま置くのか。
 
 ## 7. References
@@ -273,7 +273,7 @@ owner:「とりあえず現在の作業から広げないままをスコープ�
 - Issue #767 — 旧サイト移行の親
 - [`src/legal/contract.ts`](../../src/legal/contract.ts) — 現行の判定
 - [`src/portfolio/notion/publish.ts`](../../src/portfolio/notion/publish.ts) — media の filter
-- [`scripts/check-asset-licenses.mjs`](../../scripts/check-asset-licenses.mjs) — offline gate
-- [`scripts/audit-legacy-portfolio.mjs`](../../scripts/audit-legacy-portfolio.mjs) — 台帳の `OPEN_DECISIONS`
+- [`scripts/check-asset/licenses.mjs`](../../scripts/check-asset/licenses.mjs) — offline gate
+- [`scripts/audit/legacy-portfolio.mjs`](../../scripts/audit/legacy-portfolio.mjs) — 台帳の `OPEN_DECISIONS`
 - [`docs/verification/legal/asset-license-review.md`](../verification/legal/asset-license-review.md) — 現行規則の実測
 - [ADR-0018](ADR-0018-notion-as-portfolio-cms-source-of-truth.md) §2.6 — 権利未記録の資産を公開しない、という現行記述（本 ADR が置き換える）

@@ -86,7 +86,7 @@ content-addressed by SHA-256 hash, so safe to cache forever).
 
 ## Errors
 
-Boundary validation is owned by `src/http/validation.ts`; see
+Boundary validation is owned by `src/http/core/validation.ts`; see
 [`docs/security/input-validation.md`](../../../docs/security/input-validation.md)
 for the full contract. Every rejection below carries `{ error, reason }`.
 
@@ -117,7 +117,7 @@ Issue #457 changed two things in this table:
   `reason`; no in-repo consumer does, and the removal is recorded in
   the release description.
 - A 500 is produced by the boundary-wide redaction contract
-  (`src/http/errors.ts`): `error`, `message`, and `request_id` only.
+  (`src/http/core/errors.ts`): `error`, `message`, and `request_id` only.
   `request_id` is byte-identical to the `X-Request-Id` header and to
   the id in the internal log line; a client-supplied `X-Request-Id` is
   reused only when it matches `^[A-Za-z0-9._:-]{1,128}$`.
@@ -182,7 +182,7 @@ API: it holds an API key in `MY_WEB_2026_CONSUMER_API_KEY` and calls
 the same boundary an external consumer uses — the home is not a
 backdoor. Provision the key once per environment by running
 `pnpm run bootstrap:home-api-key` (or invoking
-`scripts/bootstrap-home-api-key.mjs` directly); the script prints the
+`scripts/bootstrap-home/api-key.mjs` directly); the script prints the
 generated `mk_home_…` value which the operator then stores as a
 Wrangler secret. The home reads a stable `target_key` from the
 `MY_WEB_2026_REACTIONS_TARGET` var (default `home-page`).

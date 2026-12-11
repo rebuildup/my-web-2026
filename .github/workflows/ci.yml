@@ -5,8 +5,8 @@ name: CI
 #
 # ONE `validate` job, TWO step sets, selected by step-level `if:`
 # (Issue #897). Nothing moved to another job and nothing moved to
-# another workflow file, because `check-release-gate-coverage.mjs` and
-# `check-asvs-coverage.mjs` read `jobs.validate.steps[*].run` from
+# another workflow file, because `scripts/check-release/gate-coverage.mjs` and
+# `scripts/check-asvs/coverage.mjs` read `jobs.validate.steps[*].run` from
 # THIS file. (The separate `storybook axe` job is untouched: it runs
 # unconditionally by its own documented decision.)
 #
@@ -146,10 +146,10 @@ concurrency:
 
 # Issue #472 — every `uses:` is pinned to a full commit SHA and the
 # upstream tag it was reviewed against is recorded in the comment and in
-# `quality/actions-pins.json`. `pnpm run ci:pins:check` fails on a
+# `quality/security/actions-pins.json`. `pnpm run ci:pins:check` fails on a
 # floating ref, on a job token that is not least privilege, and on any
 # secret value or production deploy reached from CI. Update procedure:
-# docs/security/supply-chain-actions-pinning.md
+# docs/security/supply-chain/actions-pinning.md
 permissions:
   contents: read
 
@@ -237,25 +237,25 @@ jobs:
           mkdir -p .tmp
           pnpm run copy:diff:report -- \
             --base="origin/${COPY_REVIEW_BASE}" --format=json \
-            --out=.tmp/japanese-copy-review-report.json
+            --out=.tmp/japanese-text-review-report.json
           pnpm run copy:diff:report -- \
             --base="origin/${COPY_REVIEW_BASE}" \
-            | tee .tmp/japanese-copy-review-report.txt
+            | tee .tmp/japanese-text-review-report.txt
       - name: Upload Japanese copy review report
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: japanese-copy-review-report-${{ github.sha }}
+          name: japanese-text-review-report-${{ github.sha }}
           path: |
-            .tmp/japanese-copy-review-report.json
-            .tmp/japanese-copy-review-report.txt
+            .tmp/japanese-text-review-report.json
+            .tmp/japanese-text-review-report.txt
           retention-days: 30
       # Read-only validation: format / lint / typecheck / test / build /
       # dry-run / lint:ci (actionlint) / build-storybook.
       # `validate:integration` is the canonical entry point documented in
       # docs/architecture.md and quality/profile.yaml. Workflow YAML lint
       # is part of `validate:integration` via `pnpm run lint:ci` — see
-      # scripts/lint-ci.mjs.
+      # scripts/tasks/lint.mjs.
       #
       # full_validation (Issue #897): pull_request (the required check,
       # evaluated on the MERGE ref), workflow_dispatch, and push to
@@ -284,7 +284,7 @@ jobs:
       # Dependency advisory gate (Issue #470). It reads the committed
       # lockfile through `pnpm audit --json` and evaluates the result
       # against the reviewed declaration in
-      # `quality/dependency-advisory-gate.json` (blocking severities,
+      # `quality/security/advisory-gate.json` (blocking severities,
       # exception ledger, expiry).
       #
       # Two independent failure contracts:
@@ -294,7 +294,7 @@ jobs:
       #     blocks; a record that matches no advisory is reported as
       #     stale and has to be removed, and an expired record blocks
       #     again. Remediating or approving is an owner decision
-      #     tracked in docs/runbook/dependency-advisories.md §6.
+      #     tracked in docs/runbook/ci/dependency-advisories.md §6.
       #   - Unreadable advisory data FAILS CLOSED (exit 3) in either
       #     mode. A registry outage must never be reported as a clean
       #     dependency tree, so this step is not `continue-on-error`.
@@ -302,7 +302,7 @@ jobs:
       # security verdict.
       # This step is CI-only on purpose: it needs the registry advisory
       # endpoint, which the offline `validate:fast` path must not reach.
-      # The decision is in scripts/check-dependency-advisories.mjs, not in
+      # The decision is in scripts/check-dependency/advisories.mjs, not in
       # this YAML, so `pnpm run dep-audit:check` produces the same
       # verdict locally.
       # Flipping the declaration away from `enforcement: block` is the
@@ -323,7 +323,7 @@ jobs:
       # It needs the network, so it is a CI step rather than part of the
       # offline `validate:fast` path (the same arrangement as the
       # dependency advisory gate above). The decision logic lives in
-      # scripts/check-issue-closure-remote.mjs, not in this YAML, so the
+      # scripts/check-issue/closure-remote.mjs, not in this YAML, so the
       # same verdict is reproducible locally. A GitHub outage exits 2
       # ("unusable input"), never a clean bill of health.
       #
@@ -362,7 +362,7 @@ jobs:
       # tracked files only and carries no credential, so uploading it
       # is the same posture as the Cloudflare bundle step below.
       # Attaching it to the GitHub Release stays a human-gated release
-      # step — see docs/release.md and docs/runbook/sbom.md.
+      # step — see docs/release.md and docs/runbook/ci/sbom.md.
       # Issue #897 — full_validation for both SBOM steps.
       - name: Build SBOM
         if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
@@ -412,7 +412,7 @@ jobs:
       # artifact sha-256, source commit, package version, declared
       # dependency ranges and lockfile digest. It is an integrity
       # record, not a signature (`unsigned`), and carries no
-      # credential. See docs/security/supply-chain-artifact-attestation.md.
+      # credential. See docs/security/supply-chain/artifact-attestation.md.
       #
       # Which pair is RELEASE evidence does not change: docs/release.md
       # step 9 consumes the freeze run's pair for the candidate SHA
@@ -497,7 +497,7 @@ jobs:
       # `gh run download` and `pnpm run artifact:attestation:check` /
       # `pnpm run artifact:bytes:check` (see
       # docs/release.md step 9 and
-      # docs/security/supply-chain-artifact-attestation.md section 7).
+      # docs/security/supply-chain/artifact-attestation.md section 7).
       # The pull_request run is deliberately NOT uploaded: it builds the
       # merge commit, not the reviewed commit, so its bytes would name a
       # commit nobody can check out.
@@ -531,7 +531,7 @@ jobs:
   # that the manifest, the ledger and the fixtures agree. It never
   # renders a story, so it can never observe a violation. The only
   # device that can is the browser audit
-  # (`e2e/a11y/axe-storybook.spec.ts`), and until this job existed no
+  # (`browser/a11y/storybook.spec.ts`), and until this job existed no
   # job ran it: a pull request could ship a violation with every check
   # green, because the static gate cannot see one.
   #
@@ -546,7 +546,7 @@ jobs:
   # wait until a story actually RENDERS (the cold start of a fresh
   # checkout optimises the Vite dependencies on the first preview
   # requests), run the suite, print the server log when the audit
-  # fails — lives in `scripts/run-storybook-axe-audit.mjs`, not in
+  # fails — lives in `scripts/run-storybook/axe-audit.mjs`, not in
   # this YAML (AGENTS.md §5: no validation logic hidden in workflow
   # YAML). The step below only starts the job and aggregates its
   # result, and the same script runs locally with the same verdict.

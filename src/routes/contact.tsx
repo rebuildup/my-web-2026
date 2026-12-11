@@ -1,15 +1,15 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { css } from '../../styled-system/css';
-import { getContactChannels } from '../contact/load';
-import { ContactPage } from '../contact/page';
-import { PublicNav } from '../editorial/nav';
-import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
-import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
-import { Container } from '../editorial/primitives/Container';
-import { PrivacyNoticeCompact } from '../home/privacy-notice-compact';
-import { getCompactPrivacyNotice } from '../home/privacy/load';
-import { getHomeReactions } from '../home/public';
-import { ReactionsWidget } from '../home/reactions/widget';
+import { getContactChannels } from '../contact/load.ts';
+import { ContactPage } from '../contact/page.tsx';
+import { PublicNav } from '../editorial/menu';
+import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
+import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
+import { Container } from '../editorial/primitives/layout/Container.tsx';
+import { PrivacyNoticeCompact } from '../home/privacy/compact.tsx';
+import { getCompactPrivacyNotice } from '../home/privacy/load.ts';
+import { getHomeReactions } from '../home/public.ts';
+import { ReactionsWidget } from '../home/reactions/widget.tsx';
 
 /**
  * `/contact` route (Issue #103, Issue #199).

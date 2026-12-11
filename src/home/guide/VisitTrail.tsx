@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { css } from '../../../styled-system/css';
-import { Cluster, listResetClassName } from '../../editorial/primitives/Flow';
-import { focusRing } from '../../editorial/primitives/shared-styles';
-import { readVisitTrail } from './trail';
+import { Cluster, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
+import { focusRing } from '../../editorial/primitives/type/shared-styles.ts';
+import { readVisitTrail } from './trail.ts';
 
 /**
  * "続きから見られる場所" — the visit-trail chips inside the site

@@ -1,6 +1,6 @@
 {
 	"release": "0.6.1",
-	"description": "Repo-controlled immutable release assets for #78 publication flip window. Production publication driver (scripts/publish-portfolio-production.mjs) reads this manifest and fails closed on hash mismatch. Source provenance is durable evidence — not a YouTube live download or .reference clone dependency at production run time.",
+	"description": "Repo-controlled immutable release assets for #78 publication flip window. Production publication driver (scripts/publish/portfolio-production.mjs) reads this manifest and fails closed on hash mismatch. Source provenance is durable evidence — not a YouTube live download or .reference clone dependency at production run time.",
 	"r2_bucket": "my-web-2026",
 	"r2_bucket_binding": "MEDIA",
 	"assets": [

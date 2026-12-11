@@ -14,7 +14,7 @@
  */
 
 import { themes } from '../themes/index.ts';
-import { createAuditLogger } from '../../../logging/logger';
+import { createAuditLogger } from '../../../logging/logger.ts';
 
 const TRY_AGAIN_LATER = 'Please try again later';
 
@@ -541,7 +541,7 @@ export async function request<T = unknown>(
 			// workerd's fetch sends no User-Agent; api.github.com rejects
 			// such requests with a plain-text 403 that is not JSON, which
 			// surfaced as a misleading per-request error card instead of
-			// statistics. Same convention as src/http/outbound-fetch.ts.
+			// statistics. Same convention as src/http/outbound/client/fetch.ts.
 			'User-Agent': 'my-web-2026 (+https://rebuildup.dev)',
 			Authorization: `bearer ${token}`,
 			...headers,

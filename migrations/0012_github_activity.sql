@@ -6,10 +6,10 @@
 -- the status card's recent-activity feed and the auto-selected
 -- current projects. The snapshot used to live ONLY as a committed
 -- JSON artefact, so every refresh needed a commit + merge + release.
--- An operator-side sync job (`scripts/sync-github-activity.mjs
+-- An operator-side sync job (`scripts/sync/github-activity.mjs
 -- --push`) now pushes the anonymised document to
 -- `PUT /api/v1/activity/github`, which lands here; the committed
--- `src/home/activity/github-activity.json` stays as the reviewed
+-- `src/home/feed/github-activity.json` stays as the reviewed
 -- fallback / release seed.
 --
 -- Shape
@@ -17,7 +17,7 @@
 -- Single-row table (`id = 1`): the latest accepted snapshot only.
 -- `payload` is the validated JSON document; `received_at` is the
 -- server-side receipt instant used for audit. The public reader
--- (`src/home/activity/snapshot.ts`) re-validates the stored document
+-- (`src/home/feed/live/state.ts`) re-validates the stored document
 -- and the loader prefers whichever source observed most recently,
 -- so a stopped feed degrades to the committed artefact instead of
 -- serving stale data as fresh.

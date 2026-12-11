@@ -1,7 +1,7 @@
-import { GITHUB_PROJECT_ID_PREFIX } from '../../home/activity/snapshot';
-import { WEIGHT_LEVEL_LABELS } from '../../home/current/source';
-import type { CurrentProjectRecord, ProjectWeightLevel } from '../../home/current/types';
-import type { PortfolioMedia } from '../../portfolio/schema';
+import { GITHUB_PROJECT_ID_PREFIX } from '../../home/feed/live/state.ts';
+import { WEIGHT_LEVEL_LABELS } from '../../home/now/data/source.ts';
+import type { CurrentProjectRecord, ProjectWeightLevel } from '../../home/now/data/types.ts';
+import type { PortfolioMedia } from '../../portfolio/data/schema.ts';
 
 /**
  * `/now` focus band — the editorial "what matters now" selection

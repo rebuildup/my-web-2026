@@ -30,7 +30,7 @@
  */
 export async function assertAdminWriteAllowed(env: Env, operation: string): Promise<void> {
 	const { PRODUCTION_READONLY_REFUSAL_CODE, productionWriteRefusal } = await import(
-		'../cloudflare/data-source'
+		'../cloudflare/data-source.ts'
 	);
 	const refusal = productionWriteRefusal(env, operation);
 	if (!refusal) return;

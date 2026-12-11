@@ -1,8 +1,8 @@
 import { css, cx } from '../../../styled-system/css';
-import { Stack, listResetClassName } from '../../editorial/primitives/Flow';
-import { focusRing, noteSansMd } from '../../editorial/primitives/shared-styles';
-import type { KnownIncident } from './incidents';
-import { INCIDENT_TRACKER_URL, selectPublishableIncidents } from './incidents';
+import { Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
+import { focusRing, noteSansMd } from '../../editorial/primitives/type/shared-styles.ts';
+import type { KnownIncident } from './incidents.ts';
+import { INCIDENT_TRACKER_URL, selectPublishableIncidents } from './incidents.ts';
 
 /**
  * IncidentList — the known-incident block of the status section

@@ -35,3 +35,18 @@ so evidence reads as objects that were placed, not cards that were
 laid out; every later surface reuses the same material grammar
 (cork = finished work wall, pegboard = tools, wood shelf = catalogue
 rail, mat = work surface) so the whole site reads as one workshop.
+
+
+---
+
+## §15 再制作 作品固有素材・キャラクター同一性台帳（2026-12-10）
+
+Goal 正本 §15.2 / §15.4 に従い、代表 3 作品（`MultiSlicer` → `宇部高専祭ウェブサイト2025` → `青春コンプレックス`）はサイト画面スクリーンショットではなく、各作品固有の確定素材を使用する。
+
+| 対象 | ファイルパス | 解像度 / 形式 | 出典・権利状態 | 本案（L: WORKSHOP FLOOR）での役割・表現 |
+| --- | --- | --- | --- | --- |
+| MultiSlicer 製品図版 | `public/proposals/canon/multislicer-artwork.webp` | 1000×580 / WebP | 本人制作プラグインの製品紹介図版の一部（詳細面で ADR-0019 `PortfolioEvidenceNotice` を維持） | Home 作業台クリップ留め主プレート・Portfolio 作業台プレート・Detail 左ピン留めプレート |
+| MultiSlicer 実装模式図 | `public/proposals/canon/slicing-model.svg` | SVG（自作） | 公開ソースコードに基づく構成図。**必ず「実装の模式図 — プラグインの実行結果ではありません」の注記を併記** | `/portfolio/multislicer` 方眼設計図セクション |
+| 宇部高専祭 2025 チケット図版 | `public/proposals/canon/festival-ticket.webp` | 1034×566 / WebP | 宇部高専祭 2025 公開グラフィック素材（`public/proposals/canon/festival-LICENSE` 準拠） | Home 右上マスキングテープ留めチケット・Portfolio タブ 2・Detail ピン留めプレート |
+| 青春コンプレックス MV カバー | `public/github-profile/works/seishun.webp` | 1200×1200 / WebP | 公開済み MV カバー（darupoi 様、担当は MV 制作のみ） | Home 右下赤画鋲留めスクエアプレート・Portfolio タブ 3・Detail ピン留めプレート |
+| キャラクター / ブランド同一性 | 既存 `SiteMark`（黄）・`MeltyFigure`（単一フレーム静止クリップ修正済み）・`PetCompanion` | SVG / WebP | 既存ブランド資産の同一性を維持（6 コマ横帯スプライト漏れを `96×104` クリップ枠で解消し、Home 右下の二重 Melty も撤去） | Home 左上 `SiteMark`＋Detail 装飾＋既存 `PetCompanion` |

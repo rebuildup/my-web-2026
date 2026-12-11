@@ -1,4 +1,4 @@
-import { css } from '../../../styled-system/css';
+import { css } from '../../../../../../styled-system/css';
 
 const fine = css({ color: 'text.default', padding: '4', display: 'flex', gap: '2' });
 

@@ -1,218 +1,284 @@
 import { useState } from 'react';
 import { css } from '../../../styled-system/css';
-import { Button } from '../primitives/Button';
-import { focusRing } from '../primitives/shared-styles';
+import { PageSection } from '../primitives/blocks/PageSection.tsx';
+import { MaterialSymbol } from '../primitives/media/Symbol.tsx';
+import { ARROW_FORWARD_PATH } from '../primitives/media/materialSymbolPaths.ts';
+import { focusRing } from '../primitives/type/shared-styles.ts';
 import { PinnedArtifact } from './artifact';
 import type { CanonLeadRow } from './canon';
-import { StencilTag } from './devices';
+import { StencilTag, workshopPrimaryActionClassName } from './devices';
 import { WorkshopInk } from './ink';
-import { PegboardPanel } from './shelf';
 
 /**
- * The Workshop Floor's work-order browser — the `/portfolio`
- * composition for proposal L (Issue #1266, goal §15).
+ * The Workshop Floor's work-order browser — the `/portfolio` hero
+ * composition for Proposal L (Issue #1266, goal §15).
  *
- * The settled publication design gives Portfolio ONE primary layer:
- * the visitor picks a work order and the bench syncs — the same
- * print, the same 担当, the same detail link as the work's detail
- * page (goal §15.3 Portfolio row). The full catalogue with its
- * facets / search stays the functional layer below (`PortfolioList`);
- * this component never enumerates the archive.
- *
- * Grammar (workshop floor): the chosen work is the sheet on the
- * mat — the print on the left, the job ticket (title, 担当, medium,
- * year, provenance caption) beside it, the detail action clipped to
- * the ticket's foot. The choice rail is the pegboard's order hooks.
+ * Structurally distinct from Proposals J and K: instead of a left
+ * sidebar rail, Proposal L lays out TOP horizontal work-order
+ * selector tabs beside the page `<h1>` ("作品を見る。") and places a
+ * single centered, gently tilted workbench plate underneath so the
+ * entire primary showcase fits cleanly inside 1440×900.
  *
  * Interaction contract:
- *   - the choices are buttons with `aria-pressed` (not links): the
- *     selection is in-page state, no URL change, no navigation;
- *   - the panel is `aria-live="polite"` so a switch announces the
- *     work now on the bench;
- *   - every work's plate links into its detail route with the same
- *     slug the choice button names;
- *   - a work whose cover failed to resolve renders the canon's own
- *     committed material (the mapper's fallback).
+ *   - choices are buttons with `aria-pressed` (in-page state, no URL
+ *     change or navigation);
+ *   - the workbench plate is `aria-live="polite"` so switching
+ *     announces the newly selected work;
+ *   - both the artwork link and the deep workshop green CTA navigate
+ *     to `/portfolio/<slug>`.
  */
 export function WorkshopBrowser({ works }: { works: readonly CanonLeadRow[] }) {
 	const [selectedSlug, setSelectedSlug] = useState(works[0]?.slug ?? null);
 	const selected = works.find((work) => work.slug === selectedSlug) ?? works[0];
 	if (!selected) return null;
+
 	return (
-		<section
-			aria-label="代表作品"
+		<PageSection
+			rhythm="hero"
+			hero="evidence-split"
+			labelledBy="portfolio-heading"
 			className={css({
-				borderTopWidth: '1px',
-				borderTopStyle: 'solid',
-				borderTopColor: 'border.subtle',
-				paddingBlock: { base: '8', lg: '10' },
+				paddingBlock: { base: '6', lg: '8' },
+				backgroundColor: { base: '#ebe5d8', _dark: '#1d1a16' },
+				borderBottomWidth: '1px',
+				borderBottomStyle: 'solid',
+				borderBottomColor: 'border.subtle',
+				overflowX: 'clip',
 			})}
 		>
 			<WorkshopInk>
-				<PegboardPanel
+				{/* Top header row: page h1 + lede on the left, horizontal work-order tabs on the right */}
+				<div
 					className={css({
-						maxWidth: '1200px',
-						marginInline: 'auto',
+						display: 'grid',
+						gridTemplateColumns: { base: '1fr', lg: 'minmax(0, 1fr) auto' },
+						gap: { base: '4', lg: '6' },
+						alignItems: 'end',
 					})}
 				>
-					<div
-						className={css({
-							display: 'grid',
-							gridTemplateColumns: { base: '1fr', lg: '280px 1fr' },
-							gap: { base: '6', lg: '8' },
-						})}
-					>
-						<nav
-							aria-label="代表作品を選ぶ"
+					<div className={css({ minWidth: '0' })}>
+						<h1
+							id="portfolio-heading"
+							lang="ja"
 							className={css({
-								display: { base: 'flex', lg: 'grid' },
-								gap: { base: '3', lg: '4' },
-								flexWrap: 'wrap',
-								alignContent: 'start',
+								margin: '0',
+								fontFamily: 'heading',
+								fontSize: 'clamp(1.85rem, 3vw, 2.5rem)',
+								fontWeight: '700',
+								lineHeight: '1.16',
+								letterSpacing: '-0.02em',
+								color: 'text.default',
+								wordBreak: 'keep-all',
 							})}
 						>
-							{works.map((work) => (
+							作品を見る。
+						</h1>
+						<p
+							lang="ja"
+							className={css({
+								margin: '0',
+								marginBlockStart: '2',
+								fontFamily: 'sans',
+								fontSize: 'md',
+								lineHeight: '1.6',
+								color: 'text.muted',
+							})}
+						>
+							つくるための道具、Webとグラフィック、映像。
+						</p>
+					</div>
+
+					<nav
+						aria-label="代表作品を選ぶ"
+						className={css({
+							display: 'flex',
+							flexWrap: 'wrap',
+							gap: '2.5',
+							alignItems: 'center',
+						})}
+					>
+						{works.map((work) => {
+							const isSelected = work.slug === selected.slug;
+							return (
 								<button
 									key={work.slug}
 									type="button"
-									aria-pressed={work.slug === selected.slug}
+									aria-pressed={isSelected}
 									data-testid="portfolio-explorer-choice"
 									data-slug={work.slug}
 									onClick={() => setSelectedSlug(work.slug)}
 									className={css({
-										display: 'flex',
-										flexDirection: 'column',
-										gap: '1',
-										textAlign: 'left',
-										background: 'transparent',
-										border: '0',
-										borderBottomWidth: { base: '3px', lg: '1px' },
-										borderBottomStyle: 'solid',
-										borderBottomColor: 'border.subtle',
-										padding: { base: '10px 4px', lg: '14px 4px' },
+										display: 'inline-flex',
+										alignItems: 'baseline',
+										gap: '2',
+										minHeight: '11',
+										paddingBlock: '2',
+										paddingInline: '4',
+										borderRadius: 'md',
+										borderWidth: '1px',
+										borderStyle: 'solid',
+										borderColor: isSelected ? '#1f5a47' : 'border.strong',
+										backgroundColor: isSelected ? '#1f5a47' : 'workshop.paper',
+										color: isSelected ? '#ffffff' : 'text.default',
+										fontFamily: 'sans',
+										fontSize: 'sm',
+										fontWeight: '700',
+										lineHeight: '1.2',
 										cursor: 'pointer',
-										minWidth: '0',
-										color: 'text.default',
-										_focusVisible: focusRing,
-										'&[aria-pressed="true"]': {
-											borderBottomColor: 'workshop.toolYellow',
+										whiteSpace: 'nowrap',
+										boxShadow: isSelected
+											? '0 4px 10px rgba(31, 90, 71, 0.25)'
+											: '0 2px 4px rgba(11, 16, 32, 0.08)',
+										transition: 'background-color 140ms ease, border-color 140ms ease',
+										_hover: {
+											backgroundColor: isSelected ? '#174536' : 'workshop.paperShade',
 										},
+										_focusVisible: focusRing,
 									})}
 								>
-									<strong
-										className={css({ fontSize: { base: 'md', lg: 'lg' }, fontWeight: '700' })}
-									>
-										{work.title}
-									</strong>
-									<span
-										className={css({ fontFamily: 'mono', fontSize: 'xs', color: 'text.muted' })}
-									>
-										{`${work.roleJa} / ${work.year}`}
-									</span>
+									<span>{work.shortTitle}</span>
+									{!work.shortTitle.includes(work.year) ? (
+										<span
+											className={css({
+												fontFamily: 'mono',
+												fontSize: 'xs',
+												fontWeight: '500',
+												opacity: isSelected ? '0.88' : '0.72',
+											})}
+										>
+											{work.year}
+										</span>
+									) : null}
 								</button>
-							))}
-						</nav>
-						<article
-							aria-live="polite"
-							data-testid="portfolio-explorer-panel"
-							data-selected={selected.slug}
-							className={css({ minWidth: '0' })}
+							);
+						})}
+					</nav>
+				</div>
+
+				{/* Centered large tilted workbench plate */}
+				<article
+					aria-live="polite"
+					data-testid="portfolio-explorer-panel"
+					data-selected={selected.slug}
+					className={css({
+						maxWidth: '1000px',
+						marginInline: 'auto',
+						marginBlockStart: { base: '5', lg: '6' },
+					})}
+				>
+					<PinnedArtifact fastener="clip" tilt={-0.6} tone="paper">
+						<div
+							className={css({
+								display: 'grid',
+								gridTemplateColumns: { base: '1fr', md: 'minmax(0, 1.32fr) minmax(0, 1fr)' },
+								gap: { base: '5', lg: '7' },
+								alignItems: 'center',
+							})}
 						>
+							<div className={css({ minWidth: '0' })}>
+								<a
+									href={`/portfolio/${selected.slug}`}
+									data-testid="portfolio-explorer-detail-link"
+									className={css({
+										display: 'block',
+										borderRadius: '2px',
+										overflow: 'hidden',
+										backgroundColor: 'bg.subtle',
+										_focusVisible: focusRing,
+									})}
+								>
+									<img
+										src={selected.coverUrl}
+										alt={selected.coverAlt}
+										width={selected.coverWidth ?? undefined}
+										height={selected.coverHeight ?? undefined}
+										decoding="async"
+										loading="eager"
+										className={css({
+											display: 'block',
+											width: '100%',
+											height: 'auto',
+											maxHeight: { base: '240px', lg: '360px' },
+											objectFit: 'contain',
+										})}
+									/>
+								</a>
+								<p
+									className={css({
+										margin: '2 0 0',
+										fontFamily: 'mono',
+										fontSize: 'xs',
+										color: 'text.muted',
+									})}
+								>
+									{selected.materialCaption}
+								</p>
+							</div>
+
 							<div
 								className={css({
-									display: 'grid',
-									gridTemplateColumns: { base: '1fr', lg: '1.2fr 1fr' },
-									gap: { base: '6', lg: '8' },
-									alignItems: 'start',
+									display: 'flex',
+									flexDirection: 'column',
+									gap: '3',
+									minWidth: '0',
 								})}
 							>
-								<PinnedArtifact fastener="pin" tilt={-0.8} tone="paperShade">
+								<div>
+									<StencilTag>{selected.mediumJa}</StencilTag>
+								</div>
+								<h2
+									lang="ja"
+									className={css({
+										margin: '0',
+										fontFamily: 'heading',
+										fontSize: { base: 'xl', lg: '2xl' },
+										fontWeight: '700',
+										lineHeight: '1.24',
+										letterSpacing: '-0.015em',
+										color: 'text.default',
+										wordBreak: 'keep-all',
+										overflowWrap: 'break-word',
+									})}
+								>
+									{selected.title}
+								</h2>
+								<p
+									className={css({
+										margin: '0',
+										fontFamily: 'mono',
+										fontSize: 'sm',
+										color: 'text.muted',
+									})}
+								>
+									{`${selected.year} / 担当 ${selected.roleJa}`}
+								</p>
+								<p
+									lang="ja"
+									className={css({
+										margin: '0',
+										fontFamily: 'sans',
+										fontSize: 'md',
+										lineHeight: '1.65',
+										color: 'text.default',
+									})}
+								>
+									{selected.descriptionJa}
+								</p>
+								<div className={css({ marginBlockStart: '2' })}>
 									<a
 										href={`/portfolio/${selected.slug}`}
-										data-testid="portfolio-explorer-detail-link"
-										className={css({ display: 'block', color: 'inherit', textDecoration: 'none' })}
+										data-testid="portfolio-explorer-open"
+										className={workshopPrimaryActionClassName}
 									>
-										<img
-											src={selected.coverUrl}
-											alt={selected.coverAlt}
-											width={selected.coverWidth ?? undefined}
-											height={selected.coverHeight ?? undefined}
-											decoding="async"
-											loading="eager"
-											className={css({
-												display: 'block',
-												width: '100%',
-												height: 'auto',
-												maxHeight: { base: '260px', lg: '420px' },
-												objectFit: 'contain',
-												backgroundColor: 'bg.subtle',
-											})}
-										/>
+										<span>作品の詳細を見る</span>
+										<MaterialSymbol d={ARROW_FORWARD_PATH} size={16} />
 									</a>
-									<p
-										className={css({
-											margin: '2 0 0',
-											fontFamily: 'mono',
-											fontSize: 'xs',
-											color: 'text.muted',
-										})}
-									>
-										{selected.materialCaption}
-									</p>
-								</PinnedArtifact>
-								<PinnedArtifact fastener="clip" tilt={0.7} tone="paper">
-									<StencilTag>{selected.mediumJa}</StencilTag>
-									<h3
-										className={css({
-											margin: '0',
-											marginBlockStart: '4',
-											fontSize: { base: 'xl', lg: '2xl' },
-											fontWeight: '700',
-											lineHeight: '1.25',
-											color: 'text.default',
-										})}
-									>
-										{selected.title}
-									</h3>
-									<p
-										lang="ja"
-										className={css({
-											margin: '0',
-											marginBlockStart: '3',
-											fontSize: 'md',
-											lineHeight: '1.7',
-											color: 'text.muted',
-										})}
-									>
-										{selected.descriptionJa}
-									</p>
-									<p
-										className={css({
-											margin: '0',
-											marginBlockStart: '4',
-											fontFamily: 'mono',
-											fontSize: 'sm',
-											color: 'text.default',
-										})}
-									>
-										{`${selected.year} / 担当 ${selected.roleJa}`}
-									</p>
-									<div className={css({ marginBlockStart: '5' })}>
-										<Button
-											as="a"
-											href={`/portfolio/${selected.slug}`}
-											variant="primary"
-											data-testid="portfolio-explorer-open"
-										>
-											作品の詳細を見る
-										</Button>
-									</div>
-								</PinnedArtifact>
+								</div>
 							</div>
-						</article>
-					</div>
-				</PegboardPanel>
+						</div>
+					</PinnedArtifact>
+				</article>
 			</WorkshopInk>
-		</section>
+		</PageSection>
 	);
 }

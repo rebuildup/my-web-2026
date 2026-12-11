@@ -1,26 +1,24 @@
-import { dirname, resolve } from 'node:path';
+import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cloudflareTest } from '@cloudflare/vitest-plugin';
 import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import { defineConfig } from 'vitest/config';
 import {
-	PRODUCTION_BETTER_AUTH_URL,
-	PRODUCTION_MEDIA_PUBLIC_BASE_URL,
 	RATE_LIMITS,
 	RATE_LIMIT_BINDING,
 	RATE_LIMIT_NAMESPACES,
 	WORKER_RUNTIME_SECRET,
-} from './scripts/_cloudflare-contract.mjs';
-import { D1_DATABASE_ID, R2_BUCKET_NAME } from './scripts/_cloudflare-identity.mjs';
-import { discoverAuthSchemaTestFiles } from './scripts/_vitest-auth-schema-scan.mjs';
-import { createOutboundPolicy } from './scripts/_vitest-outbound-policy.mjs';
+} from './scripts/_cloudflare/contract.mjs';
+import { D1_DATABASE_ID, R2_BUCKET_NAME } from './scripts/_cloudflare/identity.mjs';
+import { discoverAuthSchemaTestFiles } from './scripts/_vitest-auth/schema-scan.mjs';
+import { createOutboundPolicy } from './scripts/_vitest/outbound-policy.mjs';
 import {
 	AUTH_SCHEMA_ENV_VAR,
 	WARMUP_ENV_VAR,
 	encodeAuthSchemaTestFiles,
 	encodeWarmupTestFiles,
-} from './scripts/_vitest-setup-needs.mjs';
-import { discoverWarmupTestFiles } from './scripts/_vitest-warmup-scan.mjs';
+} from './scripts/_vitest/setup-needs.mjs';
+import { discoverWarmupTestFiles } from './scripts/_vitest/warmup-scan.mjs';
 
 /**
  * Vitest configuration for my-web-2026.
@@ -53,12 +51,12 @@ import { discoverWarmupTestFiles } from './scripts/_vitest-warmup-scan.mjs';
  *     reproduces the bindings tests need, plus DUMMY values for the
  *     secret bindings (a test asserts the NAME is required, never a
  *     value). The shipped contract is verified against the generated
- *     Build Output by `check-cloudflare-contract.mjs --build`, which is
+ *     Build Output by `scripts/check-cloudflare/contract.mjs --build`, which is
  *     the deployed truth; this file does not restate it.
  *
  * Tests:
  *   - `src/**\/*.{test,spec}.{ts,tsx}`           — Hono unit smoke
- *   - `test/integration/**\/*.{test,spec}.{ts,tsx}` — D1 / R2 SELF smoke
+ *   - `test/contract/**\/*.{test,spec}.{ts,tsx}` — D1 / R2 SELF smoke
  *
  * Both kinds run inside workerd; bindings are real (D1 / R2 / ASSETS).
  *
@@ -79,7 +77,7 @@ import { discoverWarmupTestFiles } from './scripts/_vitest-warmup-scan.mjs';
  * `test/setup/warm-up.ts` uses the SAME file-scoped principle: only a
  * file that imports the `SELF` binding can issue a worker request, so
  * only those files pay for the pool connection the warm-up needs.
- * `scripts/_vitest-warmup-scan.mjs` computes that set and carries it
+ * `scripts/_vitest/warmup-scan.mjs` computes that set and carries it
  * through `test.env[WARMUP_ENV_VAR]`; the check fails safe (when the
  * setup cannot decide, it warms up). The warm-up moves the workerd
  * cold start OUT of the timed tests — it does not change any timeout
@@ -93,7 +91,7 @@ import { discoverWarmupTestFiles } from './scripts/_vitest-warmup-scan.mjs';
  * outbound request locally, so a home render no longer spends real
  * network time — and no longer sends traffic to production from a
  * test run. The policy and its reasoning live in
- * `scripts/_vitest-outbound-policy.mjs`.
+ * `scripts/_vitest/outbound-policy.mjs`.
  */
 const repoRoot = dirname(fileURLToPath(import.meta.url));
 const authSchemaTestFiles = discoverAuthSchemaTestFiles(repoRoot);
@@ -111,7 +109,7 @@ export default defineConfig({
 				r2Buckets: { MEDIA: R2_BUCKET_NAME },
 				// The Worker under test must not reach the public internet
 				// (Issue #261). The home route is its own consumer of the
-				// access-counter and reactions APIs, so rendering it makes
+				// access and reactions APIs, so rendering it makes
 				// the Worker call its OWN origin — and in this pool that
 				// origin is a real public host, so every home render used
 				// to spend real DNS + TLS + round-trip time on the open
@@ -127,7 +125,7 @@ export default defineConfig({
 				// (the old answer was a 404/405 from the public host).
 				// No assertion changes, and the suite no longer depends on
 				// public or production availability. The policy and its
-				// reasoning live in `scripts/_vitest-outbound-policy.mjs`.
+				// reasoning live in `scripts/_vitest/outbound-policy.mjs`.
 				outboundService: createOutboundPolicy(),
 				// Rate limits are real bindings here, not stubs: the
 				// rate-limit middleware test asserts against the actual
@@ -145,6 +143,21 @@ export default defineConfig({
 					[RATE_LIMIT_BINDING.READ]: {
 						namespace_id: RATE_LIMIT_NAMESPACES[RATE_LIMIT_BINDING.READ],
 						simple: { ...RATE_LIMITS[RATE_LIMIT_BINDING.READ] },
+					},
+					// Issue #1462 — management buckets are real bindings
+					// here too, so the limiter tests exercise the actual
+					// namespace and budget.
+					[RATE_LIMIT_BINDING.MANAGEMENT_READ]: {
+						namespace_id: RATE_LIMIT_NAMESPACES[RATE_LIMIT_BINDING.MANAGEMENT_READ],
+						simple: { ...RATE_LIMITS[RATE_LIMIT_BINDING.MANAGEMENT_READ] },
+					},
+					[RATE_LIMIT_BINDING.MANAGEMENT_WRITE]: {
+						namespace_id: RATE_LIMIT_NAMESPACES[RATE_LIMIT_BINDING.MANAGEMENT_WRITE],
+						simple: { ...RATE_LIMITS[RATE_LIMIT_BINDING.MANAGEMENT_WRITE] },
+					},
+					[RATE_LIMIT_BINDING.MANAGEMENT_SNAPSHOT]: {
+						namespace_id: RATE_LIMIT_NAMESPACES[RATE_LIMIT_BINDING.MANAGEMENT_SNAPSHOT],
+						simple: { ...RATE_LIMITS[RATE_LIMIT_BINDING.MANAGEMENT_SNAPSHOT] },
 					},
 				},
 				// Dummy values for the secret bindings. A test asserts the
@@ -174,7 +187,7 @@ export default defineConfig({
 			[AUTH_SCHEMA_ENV_VAR]: encodeAuthSchemaTestFiles(authSchemaTestFiles),
 			[WARMUP_ENV_VAR]: encodeWarmupTestFiles(warmupTestFiles),
 		},
-		include: ['src/**/*.{test,spec}.{ts,tsx}', 'test/integration/**/*.{test,spec}.{ts,tsx}'],
+		include: ['src/**/*.{test,spec}.{ts,tsx}', 'test/contract/**/*.{test,spec}.{ts,tsx}'],
 		exclude: [
 			'node_modules',
 			'dist',
@@ -198,7 +211,7 @@ export default defineConfig({
 		// Apply the canonical Better Auth + auth_invitation schema to
 		// the local D1 binding BEFORE any test file is loaded. The
 		// Better Auth module eagerly validates its schema at import
-		// time and caches the verdict — see test/setup/better-auth-schema.ts.
-		setupFiles: ['./test/setup/better-auth-schema.ts', './test/setup/warm-up.ts'],
+		// time and caches the verdict — see test/setup/betterAuthSchema.ts.
+		setupFiles: ['./test/setup/betterAuthSchema.ts', './test/setup/warm-up.ts'],
 	},
 });

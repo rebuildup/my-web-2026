@@ -1,6 +1,11 @@
-import { isFacetDerivedRole } from '../kind-labels.ts';
-import type { PortfolioFacet, PortfolioLink, PortfolioMedia, PortfolioProject } from '../schema';
-import type { NotionMedia, NotionRecord, ReadSnapshot } from './contract';
+import { isFacetDerivedRole } from '../data/kind-labels.ts';
+import type {
+	PortfolioFacet,
+	PortfolioLink,
+	PortfolioMedia,
+	PortfolioProject,
+} from '../data/schema.ts';
+import type { NotionMedia, NotionRecord, ReadSnapshot } from './contract.ts';
 
 /**
  * Publication and projection for CMS records (Issue #765).

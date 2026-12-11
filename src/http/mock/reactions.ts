@@ -1,5 +1,5 @@
 import { Hono } from 'hono';
-import { getMockReactions, toggleMockReaction } from './fixtures';
+import { getMockReactions, toggleMockReaction } from './fixtures.ts';
 
 /**
  * Mock reactions router (Issue #166 — design-verification only).

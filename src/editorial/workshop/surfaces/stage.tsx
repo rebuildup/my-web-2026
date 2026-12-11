@@ -1,0 +1,142 @@
+import { type CSSProperties, type ReactNode, useRef } from 'react';
+import { css, cx } from '../../../../styled-system/css';
+import { useWorkshopCamera } from './camera';
+import { workshopTextures } from './textures';
+
+/**
+ * workshop/stage — the tilted floor the camera slides across.
+ *
+ * `WorkshopStage` is the hero's diorama frame: a bench surface with a
+ * shallow perspective tilt at its far edge, divided into depth
+ * LAYERS. Each layer is a positioned plane; the camera variable
+ * `--ws-cam` (0 → 1 across the scroll) translates every layer at a
+ * different rate, so near objects pass the viewer first — the
+ * "scroll = camera dolly across the bench" motion of Proposal L.
+ *
+ * Layers are DOM-ordered back → front, which is also the reading
+ * order assistive tech gets: the page's own statement sits in the
+ * middle layer, evidence at the front, dressing at the back.
+ *
+ * Motion contract: the camera writes `--ws-cam` only when the
+ * visitor did not ask for reduced motion and the pointer is fine
+ * (`camera.ts`). The resting document — `--ws-cam` unset, every
+ * `var(--ws-cam, 0)` at 0 — IS the reduced-motion frame, so SSR and
+ * no-JS visitors get the same composed bench, just without the dolly.
+ */
+
+export interface WorkshopStageProps {
+	children?: ReactNode;
+	className?: string;
+	/** Inline style — carries the workshop ink rebinding on the bench. */
+	style?: CSSProperties;
+	/** `data-testid` passthrough for e2e hooks. */
+	testId?: string;
+}
+
+/**
+ * The stage root. `perspective` lives here so the far edge of the
+ * bench compresses slightly — the tilt the concept asks for — while
+ * every layer stays a readable plane (objects are never rotated out
+ * of plane; only their positions parallact).
+ */
+export function WorkshopStage({ children, className, style, testId }: WorkshopStageProps) {
+	const ref = useRef<HTMLDivElement>(null);
+	useWorkshopCamera(ref);
+	return (
+		<div
+			ref={ref}
+			data-testid={testId}
+			style={style}
+			className={cx(
+				css({
+					position: 'relative',
+					overflow: 'hidden',
+					perspective: '1400px',
+				}),
+				className,
+			)}
+		>
+			{children}
+		</div>
+	);
+}
+
+export type WorkshopDepth = 'back' | 'mid' | 'front';
+
+/**
+ * One class per depth — `css()` is extracted statically, so the three
+ * camera rates are three literal `calc()` strings rather than one
+ * interpolated template. Back moves least (it is far away), front
+ * moves most (it passes the lens); `--ws-cam` unset reads as 0, which
+ * is the resting / reduced-motion / no-JS frame.
+ */
+const BENCH_LAYER_CLASS: Record<WorkshopDepth, string> = {
+	back: css({
+		position: 'relative',
+		transform:
+			'translate3d(0, calc(var(--ws-cam, 0) * -18px), 0) scale(calc(1 - var(--ws-cam, 0) * 0.04))',
+		transformOrigin: '50% 100%',
+		willChange: 'transform',
+	}),
+	mid: css({
+		position: 'relative',
+		transform:
+			'translate3d(0, calc(var(--ws-cam, 0) * -24px), 0) scale(calc(1 - var(--ws-cam, 0) * 0.01))',
+		transformOrigin: '50% 100%',
+		willChange: 'transform',
+	}),
+	front: css({
+		position: 'relative',
+		transform:
+			'translate3d(0, calc(var(--ws-cam, 0) * -44px), 0) scale(calc(1 + var(--ws-cam, 0) * 0.018))',
+		transformOrigin: '50% 100%',
+		willChange: 'transform',
+	}),
+};
+
+export interface BenchLayerProps {
+	depth: WorkshopDepth;
+	children?: ReactNode;
+	className?: string;
+	style?: CSSProperties;
+}
+
+/**
+ * One depth plane of the bench. The layer translates AND scales with
+ * the camera at its own rate; `will-change` keeps the composite on
+ * the GPU during the dolly.
+ */
+export function BenchLayer({ depth, children, className, style }: BenchLayerProps) {
+	return (
+		<div className={cx(BENCH_LAYER_CLASS[depth], className)} style={style}>
+			{children}
+		</div>
+	);
+}
+
+/**
+ * The bench surface itself — the warm wood plane everything rests on.
+ * Painted once across the full rounded stage frame (`top: 0`,
+ * `bottom: 0`) so no horizontal seam slices across the hero headline.
+ */
+export function BenchSurface({ className }: { className?: string }) {
+	return (
+		<div
+			aria-hidden="true"
+			className={cx(
+				css({
+					position: 'absolute',
+					insetInline: '0',
+					top: '0',
+					bottom: '0',
+					// Wood planks under everything — the workshop floor.
+					backgroundColor: 'workshop.bench',
+					backgroundImage: workshopTextures.wood,
+					backgroundSize: '240px 120px',
+					boxShadow: 'inset 0 -32px 64px rgba(11, 16, 32, 0.12)',
+				}),
+				className,
+			)}
+		/>
+	);
+}

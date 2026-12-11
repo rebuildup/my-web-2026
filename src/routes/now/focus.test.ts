@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { CurrentProjectRecord, ProjectFact } from '../../home/current/types';
+import type { CurrentProjectRecord, ProjectFact } from '../../home/now/data/types.ts';
 import { NOW_FOCUS_LIMIT, NOW_FOCUS_PORTFOLIO_SLUGS, selectNowFocus } from './focus';
 
 /**

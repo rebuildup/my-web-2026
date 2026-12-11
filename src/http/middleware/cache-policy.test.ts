@@ -6,13 +6,13 @@ import {
 	isExplicitlySharedCacheable,
 	mergeVary,
 	sharedCacheIsolation,
-} from './cache-policy';
+} from './cache-policy.ts';
 
 /**
  * Shared-cache isolation policy (Issue #460) — unit contract.
  *
  * The end-to-end proof that two auth contexts cannot share a cached
- * body lives in `test/integration/cache-isolation.test.ts`. This file
+ * body lives in `test/contract/cache/isolation.test.ts`. This file
  * pins the decision functions themselves, because the end-to-end test
  * can only observe the cases it happens to exercise: a policy that
  * silently stopped parsing `s-maxage`, or that started duplicating an

@@ -1,6 +1,6 @@
 import { type ReactNode, useId } from 'react';
 import { css } from '../../../styled-system/css';
-import { StateMark } from '../primitives/StateMark';
+import { StateMark } from '../primitives/feedback/StateMark.tsx';
 
 /**
  * Form-level error summary (Issue #404).
@@ -62,7 +62,7 @@ export interface ErrorSummaryProps {
 	/**
 	 * Test hook. A caller that adopts the summary for a screen it
 	 * already tests (e.g. `/admin/login`'s refused redirect target,
-	 * asserted by `e2e/admin-login-return-to.spec.ts`) keeps its own
+	 * asserted by `browser/admin/login-return.spec.ts`) keeps its own
 	 * selector instead of having its contract renamed by this module.
 	 */
 	testId?: string;

@@ -21,7 +21,7 @@ import { Outlet, createFileRoute } from '@tanstack/react-router';
  * The initial admin-surface commit `7801d0e` (2026-09-18) shipped
  * this self-redirecting shape; it surfaced in production after the
  * Issue #99 incident recovery smoke exposed the broken
- * `/admin/login` 200 contract from `e2e/prod-smoke.spec.ts`.
+ * `/admin/login` 200 contract from `browser/prod/smoke.spec.ts`.
  *
  * Server-fn authorization via `requireAdmin()` in the
  * `src/admin/<obligation>/load.ts` obligations is independent of
@@ -50,7 +50,7 @@ export const Route = createFileRoute('/admin')({
 	// crawlable costs a crawl of `/admin/login` and the redirects in
 	// front of every gated child; the alternative — a `Disallow` — buys
 	// that budget at the price of never being able to de-index the URL,
-	// which is the whole failure `scripts/_index-boundary.mjs` exists to
+	// which is the whole failure `scripts/lib/runtime/boundary.mjs` exists to
 	// prevent. That trade is the contract's, and the `noindex-blocked`
 	// violation fails the build if the two are ever paired.
 	//

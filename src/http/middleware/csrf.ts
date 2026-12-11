@@ -47,7 +47,7 @@ import { createMiddleware } from 'hono/factory';
  * ----------------------------------------
  *   - **Safe methods are never checked.** `GET` / `HEAD` / `OPTIONS`
  *     answer no write; the boundary exposes no state-changing GET, and
- *     `test/integration/csrf-contract.test.ts` pins that with a
+ *     `test/contract/edge/csrf-contract.test.ts` pins that with a
  *     before/after D1 read. A safe method that is rejected would break
  *     legitimate readers, so the guard runs on unsafe methods only.
  *   - **No credential-based exemption.** The boundary's writes are
@@ -63,7 +63,7 @@ import { createMiddleware } from 'hono/factory';
  *   - **`/api/v1/auth/*` is owned by Better Auth.** It validates the
  *     `Origin` header of any **cookie-carrying** write against
  *     `trustedOrigins` (configured from `BETTER_AUTH_URL`,
- *     `src/cloudflare/auth/better-auth.ts`) and blocks cross-site
+ *     `src/cloudflare/identity/better-auth.ts`) and blocks cross-site
  *     *navigation* login submissions through its form-CSRF middleware.
  *     A second, weaker check in front of it would reject legitimate
  *     first-party sign-in POSTs that carry no browser fetch-metadata

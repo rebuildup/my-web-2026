@@ -10,7 +10,7 @@ import {
 	AdProduct,
 	AdRect,
 	AdVideo,
-} from './units';
+} from './units.tsx';
 
 /**
  * Concrete ad placements for the home page (Issue #925).

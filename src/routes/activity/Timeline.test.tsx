@@ -1,8 +1,8 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { activityTimelineFixture, emptyActivityTimelineFixture } from '../../activity/fixtures';
-import { sortActivityTimelineItems } from '../../activity/merge';
-import { ActivityTimelineView } from './Timeline';
+import { activityTimelineFixture, emptyActivityTimelineFixture } from '../../activity/fixtures.ts';
+import { sortActivityTimelineItems } from '../../activity/merge.ts';
+import { ActivityTimelineView } from './Timeline.tsx';
 
 describe('ActivityTimelineView', () => {
 	it('renders the unavailable state when the timeline could not be assembled', () => {

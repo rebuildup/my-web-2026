@@ -3,7 +3,7 @@ import {
 	SECURITY_TXT_CANONICAL_URL,
 	type SecurityTxtDocument,
 	isSecurityTxtLive,
-} from './document';
+} from './document.ts';
 
 /**
  * Owner-controlled `security.txt` policy, and the publication decision
@@ -123,7 +123,7 @@ function uriWithSchemes(field: string, schemes: readonly string[]) {
  * with no rotation or revocation. Whether to publish one is an
  * owner-level PUBLIC-CONTRACT decision, not an implementation detail,
  * so it is recorded as an open decision in
- * `docs/security/security-txt.md` rather than decided here.
+ * `docs/security/well-known.md` rather than decided here.
  */
 const ContactUriSchema = uriWithSchemes('Contact', ['mailto:', 'https:']);
 

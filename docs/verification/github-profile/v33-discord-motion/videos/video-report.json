@@ -1,0 +1,498 @@
+{
+	"capturedAt": "2026-12-02T06:13:03.637Z",
+	"encoder": "Chromium CDP Page.startScreencast (real-time compositor timestamps) -> ffmpeg H.264 yuv420p 30fps CFR unedited 1x",
+	"standalone": [
+		{
+			"file": "videos/surface-identity-desktop-dark.mp4",
+			"capturedCompositorFrames": 61,
+			"codec": "h264",
+			"pixFmt": "yuv420p",
+			"width": 800,
+			"height": 140,
+			"fps": "30/1",
+			"avgFps": "30/1",
+			"nbFrames": 104,
+			"durationSec": 3.47,
+			"bytes": 36050
+		},
+		{
+			"file": "videos/surface-vitals-desktop-dark.mp4",
+			"capturedCompositorFrames": 74,
+			"codec": "h264",
+			"pixFmt": "yuv420p",
+			"width": 800,
+			"height": 192,
+			"fps": "30/1",
+			"avgFps": "30/1",
+			"nbFrames": 96,
+			"durationSec": 3.2,
+			"bytes": 63221
+		},
+		{
+			"file": "videos/surface-top-langs-desktop-dark.mp4",
+			"capturedCompositorFrames": 74,
+			"codec": "h264",
+			"pixFmt": "yuv420p",
+			"width": 800,
+			"height": 156,
+			"fps": "30/1",
+			"avgFps": "30/1",
+			"nbFrames": 97,
+			"durationSec": 3.23,
+			"bytes": 42771
+		},
+		{
+			"file": "videos/surface-activity-map-desktop-dark.mp4",
+			"capturedCompositorFrames": 85,
+			"codec": "h264",
+			"pixFmt": "yuv420p",
+			"width": 800,
+			"height": 456,
+			"fps": "30/1",
+			"avgFps": "30/1",
+			"nbFrames": 90,
+			"durationSec": 3,
+			"bytes": 88461
+		},
+		{
+			"file": "videos/surface-identity-mobile-dark.mp4",
+			"capturedCompositorFrames": 59,
+			"codec": "h264",
+			"pixFmt": "yuv420p",
+			"width": 400,
+			"height": 168,
+			"fps": "30/1",
+			"avgFps": "30/1",
+			"nbFrames": 106,
+			"durationSec": 3.53,
+			"bytes": 35031
+		},
+		{
+			"file": "videos/surface-vitals-mobile-dark.mp4",
+			"capturedCompositorFrames": 81,
+			"codec": "h264",
+			"pixFmt": "yuv420p",
+			"width": 400,
+			"height": 328,
+			"fps": "30/1",
+			"avgFps": "30/1",
+			"nbFrames": 92,
+			"durationSec": 3.07,
+			"bytes": 56825
+		},
+		{
+			"file": "videos/surface-top-langs-mobile-dark.mp4",
+			"capturedCompositorFrames": 74,
+			"codec": "h264",
+			"pixFmt": "yuv420p",
+			"width": 400,
+			"height": 232,
+			"fps": "30/1",
+			"avgFps": "30/1",
+			"nbFrames": 97,
+			"durationSec": 3.23,
+			"bytes": 46315
+		},
+		{
+			"file": "videos/surface-activity-map-mobile-dark.mp4",
+			"capturedCompositorFrames": 85,
+			"codec": "h264",
+			"pixFmt": "yuv420p",
+			"width": 400,
+			"height": 440,
+			"fps": "30/1",
+			"avgFps": "30/1",
+			"nbFrames": 90,
+			"durationSec": 3,
+			"bytes": 72887
+		},
+		{
+			"file": "videos/surface-identity-desktop-light.mp4",
+			"capturedCompositorFrames": 61,
+			"codec": "h264",
+			"pixFmt": "yuv420p",
+			"width": 800,
+			"height": 140,
+			"fps": "30/1",
+			"avgFps": "30/1",
+			"nbFrames": 104,
+			"durationSec": 3.47,
+			"bytes": 36357
+		},
+		{
+			"file": "videos/surface-vitals-desktop-light.mp4",
+			"capturedCompositorFrames": 74,
+			"codec": "h264",
+			"pixFmt": "yuv420p",
+			"width": 800,
+			"height": 192,
+			"fps": "30/1",
+			"avgFps": "30/1",
+			"nbFrames": 96,
+			"durationSec": 3.2,
+			"bytes": 61650
+		}
+	],
+	"readmeScroll": [
+		{
+			"file": "videos/readme-desktop-dark-cold-scroll.mp4",
+			"capturedCompositorFrames": 344,
+			"codec": "h264",
+			"pixFmt": "yuv420p",
+			"width": 1280,
+			"height": 900,
+			"fps": "30/1",
+			"avgFps": "30/1",
+			"nbFrames": 380,
+			"durationSec": 12.67,
+			"bytes": 2014320,
+			"scenario": "readme-desktop-dark-cold-scroll",
+			"loadLog": [
+				{
+					"surface": "identity",
+					"tMs": 1315
+				},
+				{
+					"surface": "vitals",
+					"tMs": 1316
+				},
+				{
+					"surface": "top-languages",
+					"tMs": 1316
+				},
+				{
+					"surface": "activity-map",
+					"tMs": 1316
+				}
+			],
+			"domMetrics": {
+				"viewportH": 900,
+				"surfaces": [
+					{
+						"alt": "Profile — avatar, name and D",
+						"loadingAttr": null,
+						"completeBeforeScroll": true,
+						"topAtLoad": 992,
+						"inInitialViewport": false
+					},
+					{
+						"alt": "GitHub vitals — streak, cont",
+						"loadingAttr": null,
+						"completeBeforeScroll": true,
+						"topAtLoad": 1137,
+						"inInitialViewport": false
+					},
+					{
+						"alt": "Top programming languages by",
+						"loadingAttr": null,
+						"completeBeforeScroll": true,
+						"topAtLoad": 1334,
+						"inInitialViewport": false
+					},
+					{
+						"alt": "GitHub activity map — reposi",
+						"loadingAttr": null,
+						"completeBeforeScroll": true,
+						"topAtLoad": 1495,
+						"inInitialViewport": false
+					},
+					{
+						"alt": "Technology stack",
+						"loadingAttr": null,
+						"completeBeforeScroll": true,
+						"topAtLoad": 1956,
+						"inInitialViewport": false
+					}
+				]
+			}
+		},
+		{
+			"file": "videos/readme-desktop-dark-warm-scroll.mp4",
+			"capturedCompositorFrames": 414,
+			"codec": "h264",
+			"pixFmt": "yuv420p",
+			"width": 1280,
+			"height": 900,
+			"fps": "30/1",
+			"avgFps": "30/1",
+			"nbFrames": 442,
+			"durationSec": 14.73,
+			"bytes": 2072441,
+			"scenario": "readme-desktop-dark-warm-scroll",
+			"loadLog": [
+				{
+					"surface": "identity",
+					"tMs": 97
+				},
+				{
+					"surface": "vitals",
+					"tMs": 97
+				},
+				{
+					"surface": "top-languages",
+					"tMs": 97
+				},
+				{
+					"surface": "activity-map",
+					"tMs": 97
+				}
+			],
+			"domMetrics": {
+				"viewportH": 900,
+				"surfaces": [
+					{
+						"alt": "Profile — avatar, name and D",
+						"loadingAttr": null,
+						"completeBeforeScroll": true,
+						"topAtLoad": 992,
+						"inInitialViewport": false
+					},
+					{
+						"alt": "GitHub vitals — streak, cont",
+						"loadingAttr": null,
+						"completeBeforeScroll": true,
+						"topAtLoad": 1137,
+						"inInitialViewport": false
+					},
+					{
+						"alt": "Top programming languages by",
+						"loadingAttr": null,
+						"completeBeforeScroll": true,
+						"topAtLoad": 1334,
+						"inInitialViewport": false
+					},
+					{
+						"alt": "GitHub activity map — reposi",
+						"loadingAttr": null,
+						"completeBeforeScroll": true,
+						"topAtLoad": 1495,
+						"inInitialViewport": false
+					},
+					{
+						"alt": "Technology stack",
+						"loadingAttr": null,
+						"completeBeforeScroll": true,
+						"topAtLoad": 1956,
+						"inInitialViewport": false
+					}
+				]
+			}
+		},
+		{
+			"file": "videos/readme-desktop-dark-immediate-scroll-cold.mp4",
+			"capturedCompositorFrames": 220,
+			"codec": "h264",
+			"pixFmt": "yuv420p",
+			"width": 1280,
+			"height": 900,
+			"fps": "30/1",
+			"avgFps": "30/1",
+			"nbFrames": 217,
+			"durationSec": 7.23,
+			"bytes": 1764295,
+			"scenario": "readme-desktop-dark-immediate-scroll-cold",
+			"loadLog": [
+				{
+					"surface": "identity",
+					"tMs": 450
+				},
+				{
+					"surface": "vitals",
+					"tMs": 450
+				},
+				{
+					"surface": "top-languages",
+					"tMs": 450
+				},
+				{
+					"surface": "activity-map",
+					"tMs": 450
+				}
+			],
+			"domMetrics": {
+				"viewportH": 900,
+				"surfaces": [
+					{
+						"alt": "Profile — avatar, name and D",
+						"loadingAttr": null,
+						"completeBeforeScroll": true,
+						"topAtLoad": 992,
+						"inInitialViewport": false
+					},
+					{
+						"alt": "GitHub vitals — streak, cont",
+						"loadingAttr": null,
+						"completeBeforeScroll": true,
+						"topAtLoad": 1137,
+						"inInitialViewport": false
+					},
+					{
+						"alt": "Top programming languages by",
+						"loadingAttr": null,
+						"completeBeforeScroll": true,
+						"topAtLoad": 1334,
+						"inInitialViewport": false
+					},
+					{
+						"alt": "GitHub activity map — reposi",
+						"loadingAttr": null,
+						"completeBeforeScroll": true,
+						"topAtLoad": 1495,
+						"inInitialViewport": false
+					},
+					{
+						"alt": "Technology stack",
+						"loadingAttr": null,
+						"completeBeforeScroll": true,
+						"topAtLoad": 1956,
+						"inInitialViewport": false
+					}
+				]
+			}
+		},
+		{
+			"file": "videos/readme-desktop-light-cold-scroll.mp4",
+			"capturedCompositorFrames": 434,
+			"codec": "h264",
+			"pixFmt": "yuv420p",
+			"width": 1280,
+			"height": 900,
+			"fps": "30/1",
+			"avgFps": "30/1",
+			"nbFrames": 516,
+			"durationSec": 17.2,
+			"bytes": 2455098,
+			"scenario": "readme-desktop-light-cold-scroll",
+			"loadLog": [
+				{
+					"surface": "identity",
+					"tMs": 397
+				},
+				{
+					"surface": "vitals",
+					"tMs": 397
+				},
+				{
+					"surface": "top-languages",
+					"tMs": 397
+				},
+				{
+					"surface": "activity-map",
+					"tMs": 397
+				}
+			],
+			"domMetrics": {
+				"viewportH": 900,
+				"surfaces": [
+					{
+						"alt": "Profile — avatar, name and D",
+						"loadingAttr": null,
+						"completeBeforeScroll": true,
+						"topAtLoad": 992,
+						"inInitialViewport": false
+					},
+					{
+						"alt": "GitHub vitals — streak, cont",
+						"loadingAttr": null,
+						"completeBeforeScroll": true,
+						"topAtLoad": 1137,
+						"inInitialViewport": false
+					},
+					{
+						"alt": "Top programming languages by",
+						"loadingAttr": null,
+						"completeBeforeScroll": true,
+						"topAtLoad": 1334,
+						"inInitialViewport": false
+					},
+					{
+						"alt": "GitHub activity map — reposi",
+						"loadingAttr": null,
+						"completeBeforeScroll": true,
+						"topAtLoad": 1495,
+						"inInitialViewport": false
+					},
+					{
+						"alt": "Technology stack",
+						"loadingAttr": null,
+						"completeBeforeScroll": true,
+						"topAtLoad": 1956,
+						"inInitialViewport": false
+					}
+				]
+			}
+		},
+		{
+			"file": "videos/readme-mobile-dark-cold-scroll.mp4",
+			"capturedCompositorFrames": 172,
+			"codec": "h264",
+			"pixFmt": "yuv420p",
+			"width": 390,
+			"height": 844,
+			"fps": "30/1",
+			"avgFps": "30/1",
+			"nbFrames": 361,
+			"durationSec": 12.03,
+			"bytes": 611021,
+			"scenario": "readme-mobile-dark-cold-scroll",
+			"loadLog": [
+				{
+					"surface": "identity",
+					"tMs": 399
+				},
+				{
+					"surface": "vitals",
+					"tMs": 399
+				},
+				{
+					"surface": "top-languages",
+					"tMs": 399
+				},
+				{
+					"surface": "activity-map",
+					"tMs": 399
+				}
+			],
+			"domMetrics": {
+				"viewportH": 844,
+				"surfaces": [
+					{
+						"alt": "Profile — avatar, name and D",
+						"loadingAttr": null,
+						"completeBeforeScroll": true,
+						"topAtLoad": 1573,
+						"inInitialViewport": false
+					},
+					{
+						"alt": "GitHub vitals — streak, cont",
+						"loadingAttr": null,
+						"completeBeforeScroll": true,
+						"topAtLoad": 1707,
+						"inInitialViewport": false
+					},
+					{
+						"alt": "Top programming languages by",
+						"loadingAttr": null,
+						"completeBeforeScroll": true,
+						"topAtLoad": 1965,
+						"inInitialViewport": false
+					},
+					{
+						"alt": "GitHub activity map — reposi",
+						"loadingAttr": null,
+						"completeBeforeScroll": true,
+						"topAtLoad": 2148,
+						"inInitialViewport": false
+					},
+					{
+						"alt": "Technology stack",
+						"loadingAttr": null,
+						"completeBeforeScroll": true,
+						"topAtLoad": 2492,
+						"inInitialViewport": false
+					}
+				]
+			}
+		}
+	]
+}

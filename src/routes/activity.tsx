@@ -1,9 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PublicNav } from '../editorial/nav';
-import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
-import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
-import { ActivityPage } from './activity/ActivityPage';
-import { getActivityPageData } from './activity/load';
+import { PublicNav } from '../editorial/menu';
+import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
+import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
+import { ActivityPage } from './activity/Page.tsx';
+import { getActivityPageData } from './activity/load.ts';
 
 /**
  * `/activity` — the unified activity timeline (Issue #352).
@@ -13,7 +13,7 @@ import { getActivityPageData } from './activity/load';
  * projection and the public portfolio index through the
  * `src/activity` adapters and merge, the assembly rules live in
  * `src/routes/activity/assemble.ts`, and the page composition is
- * `src/routes/activity/ActivityPage.tsx`. This file owns only the
+ * `src/routes/activity/Page.tsx`. This file owns only the
  * framework contract — path, loader, head metadata, and the shared
  * chrome (`PublicNav` / `Breadcrumbs` / `BreadcrumbJsonLd`), same
  * convention as `src/routes/stack.tsx`.
@@ -22,12 +22,12 @@ import { getActivityPageData } from './activity/load';
  * `PUBLIC_NAV_ITEMS` destination and therefore not listed in
  * `SITEMAP_ENTRIES` — it is reached from the home site guide and
  * discovered by crawling, same class as `/stack`, `/keyboard`,
- * `/links` and `/commission` (see `scripts/_index-boundary.mjs`,
+ * `/links` and `/commission` (see `scripts/lib/runtime/boundary.mjs`,
  * `src/http/seo/sitemap.ts` `SITEMAP_EXCLUSIONS`, and
- * `scripts/publication-surface.mjs`).
+ * `scripts/publication/surface.mjs`).
  *
  * The canonical literal stays readable here because
- * `scripts/check-index-boundary.mjs` cross-checks it textually.
+ * `scripts/check-index/boundary.mjs` cross-checks it textually.
  */
 export const Route = createFileRoute('/activity')({
 	loader: () => getActivityPageData(),

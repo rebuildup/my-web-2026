@@ -1,23 +1,25 @@
 import { Fragment } from 'react';
 import { css } from '../../styled-system/css';
-import { Stack, listResetClassName } from '../editorial/primitives/Flow';
-import { Split } from '../editorial/primitives/Grid';
-import { PageHero } from '../editorial/primitives/PageHero';
-import { PageSection } from '../editorial/primitives/PageSection';
-import { Panel } from '../editorial/primitives/Panel';
-import { SectionHeading } from '../editorial/primitives/SectionHeading';
-import { SkipLink } from '../editorial/primitives/SkipLink';
-import { TextLink } from '../editorial/primitives/TextLink';
+import { PageHero } from '../editorial/primitives/blocks/PageHero.tsx';
+import { PageSection } from '../editorial/primitives/blocks/PageSection.tsx';
+import { SectionHeading } from '../editorial/primitives/blocks/SectionHeading.tsx';
+import { SkipLink } from '../editorial/primitives/blocks/SkipLink.tsx';
+import { Panel } from '../editorial/primitives/feedback/Panel.tsx';
+import { TextLink } from '../editorial/primitives/feedback/TextLink.tsx';
+import { Stack, listResetClassName } from '../editorial/primitives/layout/Flow.tsx';
+import { Split } from '../editorial/primitives/layout/Grid.tsx';
 import {
 	bodySansMdReset,
 	focusRing,
-	ledeSansLg,
 	noteMonoSm,
-	pageTitle,
 	vStackGap1,
-} from '../editorial/primitives/shared-styles';
-import { Pin, PinnedArtifact, RuleStrip, Shelf, WorkshopInk } from '../editorial/workshop';
-import { workshopTextures } from '../editorial/workshop/textures';
+} from '../editorial/primitives/type/shared-styles.ts';
+import { PinnedArtifact } from '../editorial/workshop/artifact.tsx';
+import { Pin } from '../editorial/workshop/decor.tsx';
+import { RuleStrip } from '../editorial/workshop/devices.tsx';
+import { WorkshopInk } from '../editorial/workshop/ink.tsx';
+import { Shelf } from '../editorial/workshop/surfaces/shelf.tsx';
+import { workshopTextures } from '../editorial/workshop/surfaces/textures.ts';
 import { PURPOSE_LABEL_EN, PURPOSE_LABEL_JA } from './labels';
 import type { PublicContactChannel } from './public';
 
@@ -82,11 +84,12 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 					// only what starting contact needs — the count and the
 					// fail-closed rule. Purpose labels and re-verification
 					// status live ON the tag below, not in the intro.
-					description={`現在 re-verified な連絡手段は ${channels.length} 件です。掲載されていない手段(メール直送・フォームなど)は現在公開していません。`}
+					description={`現在確認済みの連絡先は ${channels.length} 件です。ここに記載のない手段（メール直送・フォームなど）は現在公開していません。`}
 					className={css({
 						backgroundColor: 'workshop.benchPale',
 						backgroundImage: workshopTextures.woodPale,
 						backgroundSize: '240px 120px',
+						overflowX: 'clip',
 					})}
 				/>
 			</WorkshopInk>
@@ -116,6 +119,7 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 						backgroundColor: 'workshop.benchPale',
 						backgroundImage: workshopTextures.woodPale,
 						backgroundSize: '240px 120px',
+						overflowX: 'clip',
 					})}
 				>
 					{/* Issue #1266 round-3 vision review — `text.muted`
@@ -138,7 +142,7 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 						<SectionHeading
 							id="channels-heading"
 							eyebrow="01 — Channels"
-							title="現在利用可能な channel"
+							title="現在利用可能な連絡先"
 							variant="default"
 						/>
 					</WorkshopInk>
@@ -183,8 +187,8 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 							maxWidth: '640px',
 						})}
 					>
-						連絡は掲載 channel のリンク先(GitHub の Issue / Discussion
-						など)から行います。制作依頼の受付状況は
+						連絡は下記のリンク先（GitHub の Issue / Discussion
+						など）から行います。制作依頼の受付状況は
 						<TextLink href="/commission">/commission</TextLink>
 						を、公開アカウントの一覧は
 						<TextLink href="/links">/links</TextLink>
@@ -334,7 +338,7 @@ function ChannelRow({
 						    site, the purpose sits beside it, and the
 						    name / freshness collapse into a small ruled
 						    note underneath. */}
-						<span className={css(noteMonoSm)}>連絡先 / Contact channel</span>
+						<span className={css(noteMonoSm)}>連絡先 / Contact</span>
 						<ChannelLink channel={channel} prominent />
 						<p className={css(bodySansMdReset)}>
 							<span lang="ja">用途: {PURPOSE_LABEL_JA[channel.purpose]}</span>
@@ -435,8 +439,8 @@ function AuditDueNotice() {
 				color: 'mono.ink.secondary',
 			})}
 		>
-			最終確認から時間が経過した channel があります。
-			経路の実在は確認済みですが、最新の状態は未確認です。
+			最終確認から時間が経過している連絡先があります。
+			窓口の実在は確認済みですが、最新の状態は未確認です。
 		</Panel>
 	);
 }

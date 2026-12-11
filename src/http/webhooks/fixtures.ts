@@ -23,7 +23,7 @@
  *
  * The same builder feeds the Vitest contract test
  * (`src/http/webhooks/fixtures.test.ts`) and the verification report
- * (`scripts/webhook-signature-fixture-report.mjs`), so the screenshot
+ * (`scripts/webhook-signature/fixture-report.mjs`), so the screenshot
  * in the PR is generated from the exact inputs the test asserts on —
  * not from a hand-written table that can drift.
  */

@@ -1,11 +1,11 @@
 # 公開 copy の review date gate — 検証記録 (Issue #437)
 
-> `scripts/check-stale-content-review.mjs` が、公開 copy のうち「今」を指す
+> `scripts/check-stale/content-review.mjs` が、公開 copy のうち「今」を指す
 > 文面を抜き出し、owner の review date と突き合わせる gate の**検証記録**である。
 > 契約の本文は [`../../domain/content-review.md`](../../domain/content-review.md)、
-> 運用手順は [`../../runbook/stale-content-review.md`](../../runbook/stale-content-review.md)、
+> 運用手順は [`../../runbook/ci/stale-content-review.md`](../../runbook/ci/stale-content-review.md)、
 > owner の記録の正本は
-> [`../../../quality/stale-content-review.json`](../../../quality/stale-content-review.json)。
+> [`../../../quality/stale-review.json`](../../../quality/stale-review.json)。
 > この document は gate 実行の仕様書ではない。
 
 ![公開 copy の review date gate](stale-copy-review.webp)
@@ -30,11 +30,11 @@
 
 | 受け入れ条件 | 実装 | どこで確かめるか |
 | --- | --- | --- |
-| 古い update date の article が **review pending** になり、**unpublish を一律に強制しない** | 4 つの status（`current` / `stale` / `unrecorded` / `not-scanned`）と review queue。gate は `src/**` に書かない（`--out` が `src/` を指すと exit 2） | `node --test scripts/check-stale-content-review.test.mjs`（gate が木を変えないこと） |
+| 古い update date の article が **review pending** になり、**unpublish を一律に強制しない** | 4 つの status（`current` / `stale` / `unrecorded` / `not-scanned`）と review queue。gate は `src/**` に書かない（`--out` が `src/` を指すと exit 2） | `node --test scripts/check-stale/content-review.test.mjs`（gate が木を変えないこと） |
 | 原文の意味・数値・否定・権限を保ち、**未確認の書き換えを自分で公開しない** | 照合は文面に対して行い、gate は置換文案を提案しない。gate に文面を書く code path は無い | 同上（「does not propose a replacement wording」assertion） |
 | prose と typography の差を明示し、**locale は必要な機能として opt-in** | registry の `dimension`（`prose` / `typography`）と `locales`。2 つの分離の根拠は `docs/domain/i18n.md` §5、locale opt-in の根拠は同 §6 | fixture の typography record（`今日の font stack はそのままです。`）と `not-scanned` の英語 expression |
-| 1 Issue / 1 PR。Storybook / preview / **CI fixture** で、他の Issue の完了を待たない | fixture は `test/fixtures/content/stale-review/` の独立した公開 copy tree。live tree に依存しない | `node --test scripts/check-stale-content-review.test.mjs` |
-| 対象テスト・対象外・再現手順を PR に書く | 本 document と [`../../runbook/stale-content-review.md`](../../runbook/stale-content-review.md) §6・§8 | PR body |
+| 1 Issue / 1 PR。Storybook / preview / **CI fixture** で、他の Issue の完了を待たない | fixture は `test/fixtures/content/stale-review/` の独立した公開 copy tree。live tree に依存しない | `node --test scripts/check-stale/content-review.test.mjs` |
+| 対象テスト・対象外・再現手順を PR に書く | 本 document と [`../../runbook/ci/stale-content-review.md`](../../runbook/ci/stale-content-review.md) §6・§8 | PR body |
 
 ## 再現条件
 
@@ -54,14 +54,14 @@
 pnpm run copy:stale:check
 
 # HTML レポート
-node scripts/check-stale-content-review.mjs --format=html \
+node scripts/check-stale/content-review.mjs --format=html \
   --out=.tmp/stale-content-review.html
 
 # fixture による 4 状態の検証
-node --test scripts/check-stale-content-review.test.mjs
+node --test scripts/check-stale/content-review.test.mjs
 
 # 検証画像（WebP）を再生成
-pnpm run verify:stale-copy-review-screenshot
+pnpm run verify:stale-text-review-screenshot
 ```
 
 CI では `validate:fast`（`quality/profile.yaml#gates.fast.components`）が同じ
@@ -81,7 +81,7 @@ CI では `validate:fast`（`quality/profile.yaml#gates.fast.components`）が�
 
 desktop 1440 と mobile 390 の 2 viewport を 1 枚に合成している。**画像は
 テストの代用ではない。** 4 状態の検証と不変条件は
-`scripts/check-stale-content-review.test.mjs`（29 ケース）が行う。
+`scripts/check-stale/content-review.test.mjs`（29 ケース）が行う。
 
 ## fail-closed の一覧（exit 2）
 
@@ -105,7 +105,7 @@ desktop 1440 と mobile 390 の 2 viewport を 1 枚に合成している。**�
 
 | 対象 | 理由 | 将来の手作業 |
 | --- | --- | --- |
-| `src/editorial/error-states/**` | runtime message。障害時に機械が出す文 | registry の `excludedPaths` に明示済み。別の場所へ出すなら owner decision |
+| `src/editorial/errors/**` | runtime message。障害時に機械が出す文 | registry の `excludedPaths` に明示済み。別の場所へ出すなら owner decision |
 | `src/home/reactions/widget.tsx` のエラー文 | 同上 | registry の `excludedExpressions` に明示済み |
 | 時間幅だけの文（「30 日以内」） | detector は「今を指す語」を探すのであって、時間帯を探すのではない | 検出規則の変更は owner decision（token 表に追加する） |
 | 生の JSX テキスト（英語） | 共有の segment 抽出は日本語しか見ない | 検出器の変更。英語も対称に扱うなら token 表と抽出の両方を直す |

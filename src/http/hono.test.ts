@@ -1,8 +1,8 @@
 import { Hono } from 'hono';
 import { describe, expect, it } from 'vitest';
-import { ApiKeyError } from './api-keys/middleware';
-import { externalBoundary } from './hono';
-import { resetMockState } from './mock/fixtures';
+import { ApiKeyError } from './api-keys/middleware.ts';
+import { externalBoundary } from './hono.ts';
+import { resetMockState } from './mock/fixtures.ts';
 
 /**
  * Unit smoke for the Hono external boundary.
@@ -10,7 +10,7 @@ import { resetMockState } from './mock/fixtures';
  * Runs in the `unit` project (Node environment) — no workerd, no real
  * bindings. The D1 / R2 ping handlers are tested through the
  * `integration` project (workerd via `@cloudflare/vitest-plugin` SELF)
- * in `test/integration/`.
+ * in `test/contract/`.
  */
 describe('externalBoundary', () => {
 	it('returns ok from /api/v1/health', async () => {
@@ -66,7 +66,7 @@ describe('externalBoundary', () => {
 
 		it('production path unchanged when env is unset', async () => {
 			// No mock env: the gate calls next(), the production
-			// access-counter router runs. `/api/v1/access/count`
+			// access router runs. `/api/v1/access/count`
 			// without `:key` is not a production route — the parent
 			// notFound handler returns 404. Critically, the canned
 			// mock body MUST NOT be returned.

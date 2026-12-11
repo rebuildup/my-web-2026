@@ -7,7 +7,7 @@
  * depend on these pure helpers.
  *
  * Issue #433: `validateSlug` classifies through the shared Unicode
- * policy in `src/i18n/slug-identity.ts` instead of testing the regex
+ * policy in `src/i18n/text/slug-identity.ts` instead of testing the regex
  * inline, so a non-ASCII candidate is refused as a POLICY decision with
  * a reason (rather than as an accident of the pattern) and no caller
  * grows its own normalisation step. The thrown messages below are
@@ -15,8 +15,8 @@
  * found and why it is not being folded into an ASCII URL.
  */
 
-import { classifySlugCandidate, describeSlugRejection } from '../i18n/slug-identity.ts';
-import { EMOJI_SLUG_GRAMMAR } from './slug-regex';
+import { classifySlugCandidate, describeSlugRejection } from '../i18n/text/slug-identity.ts';
+import { EMOJI_SLUG_GRAMMAR } from './slug-regex.ts';
 
 /** Maximum codepoint length in code units (a single emoji can be 1–4 UTF-16 code units). */
 export const MAX_CODEPOINT_LEN = 16;

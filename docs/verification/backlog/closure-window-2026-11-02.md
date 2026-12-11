@@ -1,8 +1,8 @@
 # 監査窓の再定義と新しい close の記録 — Issue #815
 
-- 対象: `scripts/check-issue-closure-remote.mjs`（`R005`）、
+- 対象: `scripts/check-issue/closure-remote.mjs`（`R005`）、
   `quality/issue-closure-ledger.json`（`audit.windows` / `entry.window`）、
-  `docs/runbook/issue-lifecycle.md`
+  `docs/runbook/review/issue-lifecycle.md`
 - owner 決定: **2026-11-02「窓を広げる」**（Issue #815）
 - 状態: 実装・検証済み。2026-10-31 の 132 件は履歴として保持し、#808 を台帳に追加した
   （母集団は 2026-11-02 の別件で 133 件に訂正された: [`closure-population-correction-2026-11-02.md`](closure-population-correction-2026-11-02.md)）
@@ -18,7 +18,7 @@
 実測（この Issue の着手前、#808 を台帳に追加した状態）:
 
 ```text
-$ GITHUB_TOKEN=… node scripts/check-issue-closure-remote.mjs \
+$ GITHUB_TOKEN=… node scripts/check-issue/closure-remote.mjs \
     --record=.tmp/measurements/ledger-with-808-legacy.json
 R005 the ledger declares an audited population of 132, but it carries 133 entries
 issue closure remote audit: 133 tracked issue(s), 37 closure(s) still closed since 2026-10-31 in rebuildup/my-web-2026
@@ -82,7 +82,7 @@ Issue の close コメントで対応づけられており、`#809`（merge `4d6
 
 ## 5. テストで固定した新しい意味
 
-`scripts/check-issue-closure-remote.test.mjs`:
+`scripts/check-issue/closure-remote.test.mjs`:
 
 - derived な窓に新しい close を足しても `R005` にならない（本 Issue の欠陥の再発防止）
 - frozen な窓の件数が宣言と違えば `R005`
@@ -96,9 +96,9 @@ Issue の close コメントで対応づけられており、`#809`（merge `4d6
 ## 6. 再現
 
 ```bash
-node scripts/check-issue-closure.mjs
-GITHUB_TOKEN=$(gh auth token) node scripts/check-issue-closure-remote.mjs
-node --test scripts/check-issue-closure-remote.test.mjs
+node scripts/check-issue/closure.mjs
+GITHUB_TOKEN=$(gh auth token) node scripts/check-issue/closure-remote.mjs
+node --test scripts/check-issue/closure-remote.test.mjs
 ```
 
 ## 7. 残るリスク

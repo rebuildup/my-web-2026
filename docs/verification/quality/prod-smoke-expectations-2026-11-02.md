@@ -1,7 +1,7 @@
 # production smoke の陳腐化した期待値 — 実測と修正（Issue #816）
 
-- 対象: `scripts/prod-smoke-routes.mjs`、`e2e/prod-smoke.spec.ts`、
-  `scripts/prod-smoke-routes.test.mjs`、`e2e/prod-portfolio.spec.ts`
+- 対象: `scripts/prod/smoke-routes.mjs`、`browser/prod/smoke.spec.ts`、
+  `scripts/prod/smoke-routes.test.mjs`、`browser/prod/portfolio.spec.ts`
 - 契機: v0.8.0 の持ち越し「production smoke の期待値 5 件が陳腐化している」
   （owner 判断 D16「別 issue」）
 - 状態: 実装・実測済み。陳腐化していた **3 件**を修正し、残る **3 件**は
@@ -56,16 +56,16 @@ run `41354996786`（`schedule`, `93b999dd`）で **failure** になっており�
 
 ## 2. 何を直したか（陳腐化 3 件）
 
-1. `scripts/prod-smoke-routes.mjs` の `/` の `titlePattern` を
+1. `scripts/prod/smoke-routes.mjs` の `/` の `titlePattern` を
    `/^my-web-2026 — rebuildup\.dev$/` にした。`<h1>` は
    `/^my-web-2026$/` のまま（title と h1 は別の事実）。
-   `scripts/prod-smoke-routes.test.mjs` の fixture も同じ title に直した
+   `scripts/prod/smoke-routes.test.mjs` の fixture も同じ title に直した
    （fixture は registry の pattern から導出しない方針なので手で書く）。
-2. `e2e/prod-smoke.spec.ts` の HSTS 検査を `res.headersArray()` からの
+2. `browser/prod/smoke.spec.ts` の HSTS 検査を `res.headersArray()` からの
    抽出に直した。`APIResponse` には `headerValues()` が無い。
    複数値（Cloudflare の zone-level HSTS と Worker の policy）を全部見る
    意図は変えていない。
-3. `e2e/prod-portfolio.spec.ts` の `MEDIA_ORIGIN` を
+3. `browser/prod/portfolio.spec.ts` の `MEDIA_ORIGIN` を
    `https://rebuildup.dev/media` にし、`og:image` の正規表現と
    メッセージをそこへ揃えた。#634 以降、公開 media は Worker の
    `/media/<key>` が配信し、R2 custom domain `media.rebuildup.dev` は
@@ -94,15 +94,15 @@ run `41354996786`（`schedule`, `93b999dd`）で **failure** になっており�
 赤くなるのが正しい。gate を弱めて通す（`transition` phase に落とす、
 期待値を 6 に戻す）ことはしていない。根拠: 同じ `4778028c` の CI run
 `41369142967`（push, `release-0-8-1`）は `validate` が success で、
-ローカルの Playwright suite は 7 セクション（`e2e/smoke.spec.ts`）と
-`/tools` の PublicNav（`e2e/nav.spec.ts`）を assert している。
+ローカルの Playwright suite は 7 セクション（`browser/smoke.spec.ts`）と
+`/tools` の PublicNav（`browser/nav.spec.ts`）を assert している。
 
 ## 5. 再現
 
 ```bash
 pnpm run e2e:prod
 pnpm run e2e:prod:portfolio
-node --test scripts/prod-smoke-routes.test.mjs
+node --test scripts/prod/smoke-routes.test.mjs
 ```
 
 `e2e:prod` / `e2e:prod:portfolio` は本番に対して read-only である

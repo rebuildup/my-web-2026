@@ -4,7 +4,7 @@ import {
 	REFERENCE_ID_HEX_LENGTH,
 	createReferenceId,
 	withPublicErrorBoundary,
-} from './public-errors';
+} from './public-errors.ts';
 
 /**
  * Unit tests for the Portfolio public error boundary (Issue #457).

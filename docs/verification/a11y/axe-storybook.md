@@ -2,10 +2,10 @@
 
 > 検証対象: Storybook の独立 story（28 ファイル / 101 story）の **描画済みの DOM**。
 > 判定の物差しは [WCAG 2.2](https://www.w3.org/TR/WCAG22/) の **A / AA**。
-> ブラウザ実測は `e2e/a11y/axe-storybook.spec.ts`、
-> 検査対象 manifest は `e2e/a11y/axe-storybook-manifest.ts`、
-> 既知違反の台帳は `e2e/a11y/axe-storybook-baseline.json`、
-> 静的ゲートは `scripts/check-a11y-axe-storybook.mjs`。
+> ブラウザ実測は `browser/a11y/storybook.spec.ts`、
+> 検査対象 manifest は `browser/a11y/storybook-manifest.ts`、
+> 既知違反の台帳は `browser/a11y/storybook-baseline.json`、
+> 静的ゲートは `scripts/check-a11y/axe/axe.mjs`。
 
 Issue #393 は公開ルートの描画済み DOM を測った。ここが測るのは **ページから
 切り離されたコンポーネントそのもの**（デザイナーが触っている顔）である。story は
@@ -15,12 +15,12 @@ Issue #393 は公開ルートの描画済み DOM を測った。ここが測る�
 
 | 装置 | 役割 |
 | --- | --- |
-| `e2e/a11y/axe-storybook-manifest.ts` | 監査した story の明示的な記録（ファイル / 公開する story.export 名 / title / 期待する判定 / 理由）。**story ファイルから自動生成しない**（監査した範囲を自動生成すると、監査記録として反証できなくなるため） |
-| `e2e/a11y/axe-storybook-verdict.ts` | 判定の式を 1 か所に置いたもの。ブラウザ実測と静的ゲートの両方が同じ式を使うので、ゲートの判定と実測の判定が食い違えない |
-| `e2e/a11y/axe-storybook.spec.ts` | manifest の各 story を Chromium で開き、axe-core で WCAG 2.2 A/AA の違反を収集し、宣言・実測・台帳の 3 者を突き合わせる |
-| `e2e/a11y/axe-storybook-baseline.json` | 既知の既存違反の台帳。**Issue #718 で記録されていた 11 story × 1 rule = 11 レコードは実装側で直して削除した。現在 0 レコード** |
-| `scripts/check-a11y-axe-storybook.mjs` | 静的ゲート（manifest と台帳の整合、登録 story の実在、自己チェック fixture の再現） |
-| `scripts/capture-a11y-axe-storybook.mjs` | ゲート自身の実測結果から検証画像（WebP）を作る |
+| `browser/a11y/storybook-manifest.ts` | 監査した story の明示的な記録（ファイル / 公開する story.export 名 / title / 期待する判定 / 理由）。**story ファイルから自動生成しない**（監査した範囲を自動生成すると、監査記録として反証できなくなるため） |
+| `browser/a11y/storybook-verdict.ts` | 判定の式を 1 か所に置いたもの。ブラウザ実測と静的ゲートの両方が同じ式を使うので、ゲートの判定と実測の判定が食い違えない |
+| `browser/a11y/storybook.spec.ts` | manifest の各 story を Chromium で開き、axe-core で WCAG 2.2 A/AA の違反を収集し、宣言・実測・台帳の 3 者を突き合わせる |
+| `browser/a11y/storybook-baseline.json` | 既知の既存違反の台帳。**Issue #718 で記録されていた 11 story × 1 rule = 11 レコードは実装側で直して削除した。現在 0 レコード** |
+| `scripts/check-a11y/axe/axe.mjs` | 静的ゲート（manifest と台帳の整合、登録 story の実在、自己チェック fixture の再現） |
+| `scripts/capture-a11y-axe/storybook.mjs` | ゲート自身の実測結果から検証画像（WebP）を作る |
 
 ## 2 段構え: 静的ゲートとブラウザ実測
 
@@ -44,7 +44,7 @@ Issue #393 は公開ルートの描画済み DOM を測った。ここが測る�
 問題の本質（story が描画できない状態で static ゲートだけ緑になる）を閉じ直すには、
 **測る装置そのものを PR ごとに回す**ことが必要である。
 
-判断・起動・結果集約のロジックは `scripts/run-storybook-axe-audit.mjs` にあり、
+判断・起動・結果集約のロジックは `scripts/run-storybook/axe-audit.mjs` にあり、
 workflow YAML はジョブの起動と結果の集約に留まる（AGENTS.md §5: 検証ロジックを
 YAML に隠さない）。同じスクリプトがローカルでも同じ判定を出す。
 
@@ -79,18 +79,18 @@ manifest の 1 語を書き換えて新規違反を隠す経路を作らない�
 この 2 値は **型と run time の 2 枚**で守られている:
 
 - **型**: `export type StoryVerdict = 'pass' | 'baseline';`。
-  `e2e/a11y/**` は `tsconfig.json#include` にあるので `pnpm run typecheck` が
+  `browser/a11y/**` は `tsconfig.json#include` にあるので `pnpm run typecheck` が
   manifest を型検査する。`expect: 'fail'` を書くと **型エラー**になる
   （`TS2322: Type '"fail"' is not assignable to type 'StoryVerdict'`）。
 - **run time**: 静的ゲートの `manifest-invalid-verdict` が、型を通り越した値
   （たとえば JSON 経由で届いた値）を止める。
 
-型検査に含める範囲は `e2e/a11y/**` である。他の `e2e/` 配下の suite はこの決定に
+型検査に含める範囲は `browser/a11y/**` である。他の `browser/` 配下の suite はこの決定に
 先立って存在し、まだ型エラーを持つため、この Issue の範囲外として
 **今回一并に直さない**（直すと別の Issue の仕事になる）。
 
 - 違反が **恒久的に存在してよい** 場合は、**台帳**
-  （`e2e/a11y/axe-storybook-baseline.json`）に 1 レコード追加し、`reason` に許容理由を書く。
+  （`browser/a11y/storybook-baseline.json`）に 1 レコード追加し、`reason` に許容理由を書く。
   台帳は別ファイルなので、許容の判断は **差分として見える**。
 - manifest の宣言は「違反が 1 件もない（`pass`）」か
   「違反がすべて台帳に載っている（`baseline`）」のどちらかでしかあり得ない。
@@ -157,7 +157,7 @@ defer は静的ゲートが red にする。
 ## 基準（WCAG 2.2 の達成基準と axe の tag の対応）
 
 axe の tag は `wcag2a` / `wcag2aa` / `wcag21a` / `wcag21aa` / `wcag22aa` を対象とする
-（`e2e/a11y/axe-manifest.ts` の `AXE_TAGS`）。したがって、この監査が扱うのは
+（`browser/a11y/axe-manifest.ts` の `AXE_TAGS`）。したがって、この監査が扱うのは
 
 - Level A: 1.1.1（非テキストの内容）、1.3.1（情報と関係）、1.4.1（色の利用）、
   2.1.1（キーボード）、2.4.3（フォーカス順）、2.4.6（見出しとラベル）、
@@ -287,7 +287,7 @@ checkout したばかりの Storybook は Vite の依存最適化がまだ走っ
 の iframe が開かないことがある。この状態で最初の数十 story がまとめて落ち、
 最適化が終われば通る。**これを「監査が壊れている」と読むのは誤診** である。
 CI のジョブは **1 つの story が実際に描画されたことを確認してから** スイートを
-走らせる（`scripts/run-storybook-axe-audit.mjs` の `waitForStoryRendered`）。
+走らせる（`scripts/run-storybook/axe-audit.mjs` の `waitForStoryRendered`）。
 描画確認が通らないままなら、その状態は **skip ではなく fail** として扱う
 （「0 story を測って exit 0」という silent green を作らないため）。
 
@@ -308,7 +308,7 @@ CI のジョブは **1 つの story が実際に描画されたことを確認�
 5. **ブラウザ実測は fast ゲートに入っていない。** Storybook の起動時間のため。
    代わりに **CI の専用ジョブ `storybook axe` が条件なしで毎回回す**
    （`.github/workflows/ci.yml`、ロジックは
-   `scripts/run-storybook-axe-audit.mjs`）。静的ゲートだけでは違反を
+   `scripts/run-storybook/axe-audit.mjs`）。静的ゲートだけでは違反を
    検出できないため、このジョブが唯一の測定装置である。
 6. **axe-core の rule 集合がそのまま監査の範囲である。** axe が検出しない違反
    （読み上げの自然さ、キーボード操作の順番、意味の誤り）はこの監査では検出できない。

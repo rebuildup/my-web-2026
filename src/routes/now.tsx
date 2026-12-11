@@ -1,20 +1,22 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { css } from '../../styled-system/css';
-import { PublicNav } from '../editorial/nav';
-import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
-import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
-import { Button } from '../editorial/primitives/Button';
-import { MaterialSymbol } from '../editorial/primitives/MaterialSymbol';
-import { PageSection } from '../editorial/primitives/PageSection';
-import { SectionHeading } from '../editorial/primitives/SectionHeading';
-import { TextLink } from '../editorial/primitives/TextLink';
-import { ARROW_FORWARD_PATH } from '../editorial/primitives/material-symbol-paths';
-import { JobTicket, PegboardPanel, WorkshopInk } from '../editorial/workshop';
-import { workshopTextures } from '../editorial/workshop/textures';
-import { GITHUB_PROJECT_ID_PREFIX } from '../home/activity/snapshot';
-import { CurrentProjects, currentProjectsSummary } from '../home/current/CurrentProjects';
-import type { CurrentProjectRecord } from '../home/current/types';
-import { NowHero } from './now/NowHero';
+import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
+import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
+import { PublicNav } from '../editorial/menu/index.ts';
+import { PageSection } from '../editorial/primitives/blocks/PageSection.tsx';
+import { SectionHeading } from '../editorial/primitives/blocks/SectionHeading.tsx';
+import { Button } from '../editorial/primitives/controls/Button.tsx';
+import { TextLink } from '../editorial/primitives/feedback/TextLink.tsx';
+import { MaterialSymbol } from '../editorial/primitives/media/Symbol.tsx';
+import { ARROW_FORWARD_PATH } from '../editorial/primitives/media/materialSymbolPaths.ts';
+import { JobTicket } from '../editorial/workshop/devices.tsx';
+import { WorkshopInk } from '../editorial/workshop/ink.tsx';
+import { PegboardPanel } from '../editorial/workshop/surfaces/shelf.tsx';
+import { workshopTextures } from '../editorial/workshop/surfaces/textures.ts';
+import { GITHUB_PROJECT_ID_PREFIX } from '../home/feed/live/state.ts';
+import { CurrentProjects, currentProjectsSummary } from '../home/now/CurrentProjects.tsx';
+import type { CurrentProjectRecord } from '../home/now/data/types.ts';
+import { NowHero } from './now/Hero.tsx';
 import { getNowRouteData } from './now/load';
 
 /**
@@ -133,7 +135,7 @@ function NowRoute() {
 				today={today}
 				focusTitle="いまの焦点"
 				focusTitleEn="In focus"
-				focusDescription="オーナーが重点度「主軸」「並行」と記録したプロジェクトです。case study が公開されているものは表紙を証拠として添え、ないものは文字だけで置きます。"
+				focusDescription="現在「主軸」「並行」として取り組んでいるプロジェクトです。公開中の制作物があるものはあわせて案内しています。"
 			/>
 			<main id="main">
 				<PageSection
@@ -144,6 +146,7 @@ function NowRoute() {
 						backgroundColor: 'workshop.mat',
 						backgroundImage: workshopTextures.mat,
 						backgroundSize: '48px 48px',
+						overflowX: 'clip',
 					})}
 				>
 					<WorkshopInk>
@@ -151,7 +154,7 @@ function NowRoute() {
 							id="now-named-heading"
 							eyebrow="01 — Named projects"
 							title="名付けたプロジェクト"
-							description="オーナーが名付けて記録している継続中のプロジェクトの全件です。開始日・最終更新・注力度は手書きまたは git の記録から読み、値ごとに出所を添えます。"
+							description="継続して取り組んでいるプロジェクトの全件です。開始日・最終更新・注力度は、手書きの記録や git の履歴をもとに表示しています。"
 							variant="default"
 						/>
 						<div className={sectionBodyClassName}>
@@ -221,7 +224,7 @@ function NowRoute() {
 						eyebrow="03 — Next"
 						title="この活動について話す"
 						titleEn="Keep in touch"
-						description="現在地の記録は portfolio の case study と活動タイムラインにも展開しています。仕事の相談・掲載の訂正は contact の verified channel からどうぞ。"
+						description="現在地の記録はポートフォリオや活動タイムラインともつながっています。制作の相談や掲載内容の訂正は、お問い合わせページからご連絡ください。"
 						variant="spread"
 					>
 						<Button as="a" href="/contact" variant="primary">

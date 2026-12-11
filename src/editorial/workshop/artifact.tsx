@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { BinderClip, Pin, Tape, type TapeEdge } from './decor';
 import { WORKSHOP_INK_REBINDS } from './ink';
-import { workshopTextures } from './textures';
+import { workshopTextures } from './surfaces/textures.ts';
 
 /**
  * workshop/artifact — the treatments that turn content into a thing
@@ -74,19 +74,22 @@ export function PinnedArtifact({
 					// The cast shadow is what sells "resting on a surface":
 					// soft, offset down-right, never a border.
 					boxShadow: '0 10px 24px rgba(11, 16, 32, 0.22), 0 2px 6px rgba(11, 16, 32, 0.14)',
-					padding: '5',
-					transform: 'rotate(var(--ws-tilt, 0deg))',
+					padding: { base: '4', md: '5' },
+					// Subtle physical tilt on tablet/desktop only — on narrow
+					// mobile viewports rotating a full-width plate pushes its
+					// corners outside 390px and causes horizontal overflow.
+					transform: { base: 'none', md: 'rotate(var(--ws-tilt, 0deg))' },
 					// Lift on hover/focus-within — the "pick it up" gesture.
 					// The transition is decoration; the resting shadow
 					// already carries the depth cue, and the global
 					// reduced-motion floor collapses the transition.
 					transition: 'transform 160ms ease, box-shadow 160ms ease',
 					_hover: {
-						transform: 'rotate(0deg) translateY(-6px)',
+						transform: { base: 'translateY(-3px)', md: 'rotate(0deg) translateY(-6px)' },
 						boxShadow: '0 22px 40px rgba(11, 16, 32, 0.3), 0 4px 10px rgba(11, 16, 32, 0.18)',
 					},
 					_focusWithin: {
-						transform: 'rotate(0deg) translateY(-6px)',
+						transform: { base: 'translateY(-3px)', md: 'rotate(0deg) translateY(-6px)' },
 						boxShadow: '0 22px 40px rgba(11, 16, 32, 0.3), 0 4px 10px rgba(11, 16, 32, 0.18)',
 					},
 				}),
@@ -202,7 +205,7 @@ export function NoteCard({ children, color = 'paper', className, style }: NoteCa
 					fontSize: 'sm',
 					lineHeight: '1.55',
 					color: 'text.default',
-					transform: 'rotate(1.4deg)',
+					transform: { base: 'none', md: 'rotate(1.4deg)' },
 				}),
 				NOTE_COLOR_CLASS[color],
 				NOTE_GRAPH_CLASS,

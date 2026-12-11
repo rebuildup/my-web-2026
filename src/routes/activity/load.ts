@@ -1,9 +1,13 @@
 import type { ActivityPageModel } from '../../activity/contract';
 import type { PortfolioWorkLike } from '../../activity/sources';
 import { getHomeGitHubActivity } from '../../home/public';
+import type {
+	PortfolioLink,
+	PortfolioListPage,
+	PortfolioProject,
+} from '../../portfolio/data/schema.ts';
+import { resolveSelectedWorks } from '../../portfolio/data/selected.ts';
 import { listPortfolioProjects } from '../../portfolio/public';
-import type { PortfolioLink, PortfolioListPage, PortfolioProject } from '../../portfolio/schema';
-import { resolveSelectedWorks } from '../../portfolio/selected';
 import { ACTIVITY_HIGHLIGHT_WORK_COUNT, assembleActivityPage } from './assemble';
 
 /**

@@ -14,15 +14,15 @@
 
 gate は **ページ単位のソース** を走査する。単位は「1 ページ =
 -route ファイル + そのページを描画するコンポーネント」で、
-`scripts/check-a11y-heading-landmarks.mjs` の `PAGE_UNITS` がその定義である。
+`scripts/check-a11y/landmarks/rules.mjs` の `PAGE_UNITS` がその定義である。
 
 | ページ unit | 種別 | 対象ファイル | 備考 |
 | --- | --- | --- | --- |
 | `home` | page | `src/routes/index.tsx` + `src/home/**` | ホーム画面（composer + 各セクション） |
 | `about` | page | `src/routes/about.tsx` + `src/about/**` | 人物像画面 |
 | `keyboard` | page | `src/routes/keyboard.tsx` + `src/keyboard/components/**` | キーボード配列の参照画面 |
-| `portfolio-list` | page | `src/portfolio/components/PortfolioList.tsx` + `ProjectCard.tsx` | ポートフォリオ一覧 |
-| `portfolio-detail` | page | `src/portfolio/components/PortfolioDetail.tsx` + `Markdown.tsx` | ポートフォリオ 1 件 |
+| `portfolio-list` | page | `src/portfolio/components/lists/Index.tsx` + `ProjectCard.tsx` | ポートフォリオ一覧 |
+| `portfolio-detail` | page | `src/portfolio/components/entry/PortfolioDetail.tsx` + `Markdown.tsx` | ポートフォリオ 1 件 |
 | `legal-review` | component | `src/legal/**` | 資産権利レビュー**カード**（ページに埋め込まれる） |
 | `external-api` | component | `src/external-api/**` | 外部 API 読み取りカード |
 | `tools-index` | page | `src/routes/tools.index.tsx` | Tools 一覧。**`page-missing-landmark` は除外**（理由は「rule 除外（宣言と理由）」の節） |
@@ -73,10 +73,10 @@ scanned scope`）。除外は「黙って無視する」のではなく「読め
    最初の見出しを起点とする（`h2` 開始なら `h2` → `h4` だけが違反）。
 2. **`<h1>` と `main` の個数は「ページ unit」全体で見る。**
    ページは複数ファイルで描画されるので、ページとしての性質は unit 全体の個数で
-   判定する。`src/home/hero.tsx` の `<h1>` と `src/home/composer.tsx` の
+   判定する。`src/home/hero.tsx` の `<h1>` と `src/home/chrome/composer.tsx` の
    `<main>` は、同一ページ（`home`）の 1 個ずつとして数えられる。
 3. **共通 `SectionHeading` は `<h2>` として読む。**
-   `src/editorial/primitives/SectionHeading.tsx` は 1 回の呼び出しにつき
+   `src/editorial/primitives/blocks/SectionHeading.tsx` は 1 回の呼び出しにつき
    ちょうど 1 個の `<h2>` を描画する（その primitive 自身の doc comment が
    宣言している）。これを数えないと、primitive で組んだどのページも
    「レベルを飛ばしている」と誤検出する。primitive の描画するレベルは
@@ -127,7 +127,7 @@ scanned scope`）。除外は「黙って無視する」のではなく「読め
 
 | unit | 除外する rule | 理由 | 根拠 |
 | --- | --- | --- | --- |
-| `tools-index` | `page-missing-landmark` | `the browser-compat contract expects main: 'none' for this route, which Issue #785 kept when it restored the chrome` | browser-compat contract が `/tools` の landmark 状態を `main: 'none'` と **明示的に** 期待しており、`e2e/compat/contract.ts` の `COMPAT_ROUTES` がそう宣言していて 3 エンジンともこれを検証する。Issue #288 が chrome を外した理由は owner 判断で廃止され、Issue #785 が nav / パンくずを戻した。戻したのは chrome だけで、landmark の契約は変えていない |
+| `tools-index` | `page-missing-landmark` | `the browser-compat contract expects main: 'none' for this route, which Issue #785 kept when it restored the chrome` | browser-compat contract が `/tools` の landmark 状態を `main: 'none'` と **明示的に** 期待しており、`browser/compat/contract.ts` の `COMPAT_ROUTES` がそう宣言していて 3 エンジンともこれを検証する。Issue #288 が chrome を外した理由は owner 判断で廃止され、Issue #785 が nav / パンくずを戻した。戻したのは chrome だけで、landmark の契約は変えていない |
 
 除外の扱いには **fail-closed** が働く。
 
@@ -166,9 +166,9 @@ gate の初回実行で **3 件の違反** が出た。うち 2 件は **構造*
 
 | 検査 | 内容 | 判定方法 |
 | --- | --- | --- |
-| 上表の 5 rule | ページ unit ごとの `<h1>` 数・`main` 数・見出しレベル | コメント除去後のソース走査（`scripts/check-a11y-heading-landmarks.mjs`） |
+| 上表の 5 rule | ページ unit ごとの `<h1>` 数・`main` 数・見出しレベル | コメント除去後のソース走査（`scripts/check-a11y/landmarks/rules.mjs`） |
 | rule 除外 | 除外が宣言された unit についてだけ、その rule が免除され、**理由と免除件数が出力に印字される** | `PAGE_UNITS` の `exemptRules`（理由つき）。理由が空・未知の rule 名は `exemption-mismatch` として報告され、**何も免除しない** |
-| fixture | `pass/` 2 ファイルは違反 0、`fail/` 6 ファイルは 5 rule をそれぞれ検出 | `node --test scripts/check-a11y-heading-landmarks.test.mjs` が **fixture を実際に読み**、同じ `evaluateUnit` で判定する |
+| fixture | `pass/` 2 ファイルは違反 0、`fail/` 6 ファイルは 5 rule をそれぞれ検出 | `node --test scripts/check-a11y/landmarks/deep.test.mjs` が **fixture を実際に読み**、同じ `evaluateUnit` で判定する |
 | fixture の一致 | fixture 集合が `EXPECTED_FIXTURES` と **完全一致** すること、`pass/` の各 fixture が **見出しと `main` ランドマークを実際に持つ** こと、`fail/` の各 fixture が **違反を実際に報告する** こと | gate 自身が行う。違反は `fixture-expectation-mismatch`（5 rule とは別の、gate 自身の証拠に対する rule）。fixture を空に・削除しても gate は緑にならない |
 | 描画された DOM | Chromium が返した実測値に同じ 5 rule を適用し、期待値と一致するか | `pnpm run capture:a11y-heading-landmarks`（一致しなければ成果物を書かずに exit 1） |
 
@@ -202,8 +202,8 @@ gate の初回実行で **3 件の違反** が出た。うち 2 件は **構造*
 ```bash
 pnpm run a11y:heading-landmarks:check   # 機械検査（gate）
 pnpm run capture:a11y-heading-landmarks # Chromium で実測して WebP を生成
-node --test scripts/check-a11y-heading-landmarks.test.mjs
-node --test scripts/capture-a11y-heading-landmarks.test.mjs
+node --test scripts/check-a11y/landmarks/deep.test.mjs
+node --test scripts/check-a11y/landmarks/rules.test.mjs
 ```
 
 ## 誤検知が起きたときの対応
@@ -245,7 +245,7 @@ node --test scripts/capture-a11y-heading-landmarks.test.mjs
   別の ticket での決定を要する。
 - **ポートフォリオ本文の Markdown 見出しは `h3` / `h4` / `h5` のまま。**
   ページ外見出しは `h1` なので描画上は `h1` → `h3` になるが、
-  `src/portfolio/markdown.safety.test.tsx` が「ページ外見出しは `h3`/`h4`/`h5` の
+  `src/portfolio/markdown/safety.test.tsx` が「ページ外見出しは `h3`/`h4`/`h5` の
   スロット」という**既存の明示的な契約**として固定しているため、本 Issue では
   変更しない（変更は別 ticket の決定事項）。
 - **`kind: 'component'` の unit は「宣言された判断」である。**
@@ -257,7 +257,7 @@ node --test scripts/capture-a11y-heading-landmarks.test.mjs
   一方 `tools-detail` は `<h2>` だけを持ち `<h1>` を持たないため、
   スクリーンリーダーからは「ページ名の-announce がない」状態として残る。
   これは public copy の変更を要する事項であり、本 Issue のスコープ外。
-- **`scripts/_source-scan.mjs` の行番号バグを本 Issue で直した。**
+- **`scripts/lib/files/source-scan.mjs` の行番号バグを本 Issue で直した。**
   JSX の閉じタグ `</h1>` を正規表現リテラルと誤認して改行を二重に数えており、
   報告行が 1 行ずれる（JSX の閉じタグが多いファイルほどずれる）状態だった。
   `</` を正規表現の開始とみなさないよう修正したので、本 gate 以外の

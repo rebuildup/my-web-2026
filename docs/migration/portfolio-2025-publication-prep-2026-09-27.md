@@ -143,7 +143,7 @@ External videos (YouTube, Vimeo) are NOT local files. They satisfy `external_vid
 
 Given the gate constraints (legacy `media` BLOB not consulted by classifier, no local files for 3 of 4 candidates), the cleanest path for #82 release gate (≥3 public projects) is one of:
 
-- **Path A** (operator-supplied local files): operator provides 1 fresh local media file per candidate (3 candidates minimum). Upload to R2 via `scripts/upload-portfolio-media.mjs` or manual `wrangler r2 object put`. Then add `publication_overrides` + Markdown sections.
+- **Path A** (operator-supplied local files): operator provides 1 fresh local media file per candidate (3 candidates minimum). Upload to R2 via `scripts/upload/portfolio-media.mjs` or manual `wrangler r2 object put`. Then add `publication_overrides` + Markdown sections.
 - **Path B** (gate refinement via ADR): separate ticket to teach the classifier that `media` BLOB rows count as local files for video-led Tool/Plugin candidates. Only MultiSlicer benefits under current legacy data.
 - **Path C** (defer to 0.6.0): ship 0.5.0 with 0 public portfolio entries; close #82 via Tools + /about + /contact surfaces alone.
 
@@ -151,12 +151,12 @@ Path A is the lowest-friction for the 0.5.0 release gate but requires operator t
 
 ## Files referenced (not modified)
 
-- `docs/migration/portfolio-2025-to-2026-classification.json` — classification state (151 rows)
-- `docs/migration/portfolio-2025-role-overrides.json` — 4 grounded-role entries; `publication_overrides: []`
+- `docs/migration/portfolio-2025/classification.json` — classification state (151 rows)
+- `docs/migration/portfolio-2025/role-overrides.json` — 4 grounded-role entries; `publication_overrides: []`
 - `docs/migration/portfolio-2025-owner-review.md` — existing owner-review prose
-- `scripts/classify-portfolio-from-2025.mjs` — gate logic (`localFileCount` derived from `content_assets` only)
-- `scripts/migrate-portfolio-from-2025.mjs` — UPSERT pipeline
-- `scripts/verify-portfolio.mjs` — verifier (8/8 PASS on local D1 seed)
+- `scripts/tasks/from-2025.mjs` — gate logic (`localFileCount` derived from `content_assets` only)
+- `scripts/migrate-portfolio/from-2025.mjs` — UPSERT pipeline
+- `scripts/verify/portfolio.mjs` — verifier (8/8 PASS on local D1 seed)
 - `.reference/my-web-2025/data/contents/content-*.db` — legacy SQLite primary source
 
 ## Primary source extracted (preview)

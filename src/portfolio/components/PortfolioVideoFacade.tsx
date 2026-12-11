@@ -1,5 +1,5 @@
 import { css, cx } from '../../../styled-system/css';
-import type { PortfolioVideo } from '../video-facade';
+import type { PortfolioVideo } from '../media/facade.ts';
 
 /**
  * Direct YouTube embed (Issue #870; click-to-load removed per owner
@@ -23,7 +23,7 @@ import type { PortfolioVideo } from '../video-facade';
  *     approaches the viewport.
  *
  * No `sandbox` attribute: the framed document is YouTube's own player,
- * and the sandbox grammar in this repository (`src/tools/embed-policy.ts`,
+ * and the sandbox grammar in this repository (`src/tools/embed/policy.ts`,
  * ADR-0020) is about Tools this platform serves, not about a third
  * party's player. A sandbox without the tokens the player needs would
  * be a broken control that looks like a security measure.

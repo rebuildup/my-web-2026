@@ -4,7 +4,7 @@
 > Visibility: public (MIT)
 > Audience: contributor, agent, future-self
 > 典拠: Issue #513 が引用する Miro の見出し語「哲学 > 作ることで成長する > 自信になる」
-> 機械検証: scripts/check-growth-through-making-preview-parity.test.mjs
+> 機械検証: scripts/parity/site/through-making.test.mjs
 > プレビュー: src/routes/design-system/sections/GrowthThroughMaking.stories.tsx
 
 この文書は、my-web-2026 が公開する「成長」の記録が **何を採録し、何を採らないか** を決める仕様書である。規格ではなく、編集の判断基準である。
@@ -103,7 +103,7 @@
 - 編集メモを公開可能な短文に変える操作は「証拠を添付する」ことであり、「書き足し」ではない。owner が書いていない内容を足さない。
 - 公開の可否（publish / unpublish）は owner の final authority であり、記録者は公開しない（docs/personal/knowledge-model.md の authority 表）。
 - private data 自体を public repository に入れない（docs/personal/knowledge-model.md「Visibility is independent from truth」）。
-- 公開 build に含めるのは、owner の承認記録のある公開 copy surface だけである（quality/copy-editorial-surfaces.json と copy:approval:check）。
+- 公開 build に含めるのは、owner の承認記録のある公開 copy surface だけである（quality/text/editorial-surfaces.json と copy:approval:check）。
 
 ### 非公開メモの置き場所
 
@@ -121,7 +121,7 @@
 - before: slug の妥当性は owner ごとの regex だけで判断されており、判断理由（reason code）も衝突監査もなかった。ADR-0017 §4 はこの状態を "the pre-#433 state" と記録し、emoji slug の regex が 3 箇所に複製されていたと書いている。
 - after: src/i18n/ が leaf obligation として判断表と拒否理由を所有し、emoji / portfolio の 2 つの URL 空間が classifySlugCandidate を通して同じ規則に載った。pnpm run i18n:policy:check が、src/ 側で NFKC や暗黙の locale 呼び出しを書くと落とす。
 - 学び: 正規化は可逆ではない。一般の slugify は必ず lossy fold（NFKD / 結合記号の除去 / 音訳）で終わり、別語が 1 つの URL に統合されうる。ADR-0017 §3 の測定では 5 µm tolerance と 5 μm tolerance の naive slug はどちらも /5-m-tolerance になり、N ≠ 3 (非対応) は /n-3 になって否定が消える。よって「写像が一対一であること」を守れるのは、導出ではなく拒否である。
-- 証拠: docs/adr/ADR-0017-unicode-normalization-and-url-slug-separation.md（§2.2 / §3 / §4）、docs/domain/i18n.md §3、docs/verification/i18n/unicode-slug-validation.md と .webp、src/i18n/slug-identity.ts、src/i18n/fixtures.ts、scripts/check-i18n-policy.mjs。
+- 証拠: docs/adr/ADR-0017-unicode-normalization-and-url-slug-separation.md（§2.2 / §3 / §4）、docs/domain/i18n.md §3、docs/verification/i18n/unicode-slug-validation.md と .webp、src/i18n/text/slug-identity.ts、src/i18n/text/fixtures.ts、scripts/check-i18n/policy.mjs。
 
 ## 7. 保留（採用を見送った事例）
 
@@ -152,10 +152,10 @@
 ### 成果物
 
 - 仕様書（正本）: docs/personal/growth-through-making.md
-- preview データ: src/routes/design-system/sections/GrowthThroughMaking.preview.ts
+- preview データ: src/routes/design-system/sections/widgets/GrowthThroughMaking.preview.ts
 - preview story: src/routes/design-system/sections/GrowthThroughMaking.stories.tsx（Storybook の Preview / Growth through making）
-- 一致検証: scripts/check-growth-through-making-preview-parity.test.mjs（pnpm run test が scripts/*.test.mjs を discovery する）
-- 検証画像: docs/verification/vision/growth-case-study-preview.webp（node scripts/capture-growth-through-making.mjs で再生成）
+- 一致検証: scripts/parity/site/through-making.test.mjs（pnpm run test が scripts/*.test.mjs を discovery する）
+- 検証画像: docs/verification/vision/growth-case-study-preview.webp（node scripts/capture-growth/through-making.mjs で再生成）
 
 ### 一致が壊れたら
 

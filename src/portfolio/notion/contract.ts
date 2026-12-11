@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { PORTFOLIO_LINK_KINDS } from '../schema';
-import { FacetSchema, PORTFOLIO_FACETS, SlugSchema } from '../schema';
+import { PORTFOLIO_LINK_KINDS } from '../data/schema.ts';
+import { FacetSchema, PORTFOLIO_FACETS, SlugSchema } from '../data/schema.ts';
 
 /**
  * Notion CMS snapshot contract (Issue #765).
@@ -26,7 +26,7 @@ import { FacetSchema, PORTFOLIO_FACETS, SlugSchema } from '../schema';
  *      that does (ADR-0018 §2.6).
  *
  * Rights are baked into the snapshot rather than read at request time:
- * `quality/asset-license-inventory.json` is a repository artefact, not a
+ * `quality/licensing/license-inventory.json` is a repository artefact, not a
  * Worker binding, so the sync script consults it offline and records the
  * verdict per asset. The reader accepts exactly `recorded` and refuses
  * everything else (AGENTS.md §3 legal, fail-closed). Issue #811 revisits
@@ -52,7 +52,7 @@ export const NOTION_SECTIONS = [
 ] as const;
 
 export const NotionLinkSchema = z.object({
-	// The vocabulary is `src/portfolio/schema.ts#PORTFOLIO_LINK_KINDS`, not a
+	// The vocabulary is `src/portfolio/data/schema.ts#PORTFOLIO_LINK_KINDS`, not a
 	// second list: a Notion link kind this surface cannot render is an error
 	// at map time rather than a silently mislabelled link at render time.
 	kind: z.enum(PORTFOLIO_LINK_KINDS),
@@ -156,7 +156,7 @@ export type NotionSnapshot = z.infer<typeof NotionSnapshotSchema>;
 
 /**
  * What the reader hands back. A snapshot that does not validate is
- * `null` — the same shape `src/projects/snapshot.ts` uses, and for the
+ * `null` — the same shape `src/home/feed/live/state.ts` uses, and for the
  * same reason: a caller that gets an empty list cannot tell "no CMS
  * records" from "the CMS file is broken", and the two must not render
  * the same way.

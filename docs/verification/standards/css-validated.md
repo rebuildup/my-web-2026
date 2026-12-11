@@ -2,9 +2,9 @@
 
 > Issue #413 で導入した、出力 CSS を「parsable か」「名前が存在するか」
 > 「値がそのプロパティの文法か」の 3 問いで検証する repository-owned gate。
-> 機械可読な定義は [`quality/css-standards.json`](../../../quality/css-standards.json)、
-> 実装は [`scripts/check-css-syntax.mjs`](../../../scripts/check-css-syntax.mjs)、
-> fixture suite は [`scripts/check-css-syntax.test.mjs`](../../../scripts/check-css-syntax.test.mjs)。
+> 機械可読な定義は [`quality/ui/css-standards.json`](../../../quality/ui/css-standards.json)、
+> 実装は [`scripts/check/repo/syntax.mjs`](../../../scripts/check/repo/syntax.mjs)、
+> fixture suite は [`scripts/check/repo/syntax.test.mjs`](../../../scripts/check/repo/syntax.test.mjs)。
 
 ## なぜ必要か
 
@@ -110,10 +110,10 @@ gitignored 一時領域）にのみ書き出し、追跡ファイルを一切変
 
 ```bash
 pnpm run css:check                                          # gate 本体（validate:fast に含まれる）
-node scripts/check-css-syntax.mjs --json                    # 機械可読な結果
-node scripts/check-css-syntax.mjs --artifact <path>.css     # ビルド済みスタイルシートを検証する（読み取り専用）
-node scripts/check-css-syntax.mjs --no-generate             # 直近の生成物を再検証する
-node --test scripts/check-css-syntax.test.mjs               # fixture suite（60 cases）
+node scripts/check/repo/syntax.mjs --json                    # 機械可読な結果
+node scripts/check/repo/syntax.mjs --artifact <path>.css     # ビルド済みスタイルシートを検証する（読み取り専用）
+node scripts/check/repo/syntax.mjs --no-generate             # 直近の生成物を再検証する
+node --test scripts/check/repo/syntax.test.mjs               # fixture suite（60 cases）
 pnpm run verify:css-screenshot                              # report HTML + WebP を再生成
 ```
 
@@ -141,8 +141,8 @@ exit 0      # `errors (n)` 行はエラーが 1 件以上あるときだけ出�
 
 ## fixture — fail になる場合と通る場合
 
-`scripts/check-css-syntax.test.mjs` は temp directory に合成 repository を作り、
-**出荷と同じ manifest（`quality/css-standards.json`）** を使って各 rule を検証する。
+`scripts/check/repo/syntax.test.mjs` は temp directory に合成 repository を作り、
+**出荷と同じ manifest（`quality/ui/css-standards.json`）** を使って各 rule を検証する。
 fixture が「通る」ことは、fixture 用の緩い語彙を別途用意したのではなく
 **本物の語彙がその記法を受理した**ことを意味する。
 

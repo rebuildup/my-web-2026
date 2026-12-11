@@ -55,7 +55,7 @@ faceplate key caps), `/links` (material-differentiated board groups),
 shells stay chrome-less (Issue #911).
 ## Automated audits (this directory)
 
-- `workshop-floor-axe-audit.json` — axe-core 4.14.0 sweep, all 16
+- `audits/axe/early/r01.json` — axe-core 4.14.0 sweep, all 16
   public routes × light/dark on desktop + mobile light. Regenerated
   after the fix rounds: `color-contrast`, `link-name` and
   `label-content-name-mismatch` all at 0 violations. One known
@@ -63,7 +63,7 @@ shells stay chrome-less (Issue #911).
   `color-contrast` node — the colour-palette tool's own swatch text
   inside the embeddable iframe surface (tool-authored content, not
   proposal chrome).
-- `workshop-floor-geometry-audit.json` — layout geometry sweep
+- `audits/geometry/early/r01.json` — layout geometry sweep
   (overflow-x, clipped elements) per route × viewport. `overflowX`
   is 0 on every route/viewport. Recorded clipped/culprit nodes are
   the intentional camera-stage crops and sr-only/text-overflow
@@ -133,3 +133,23 @@ routes). Per-round verdict markdown lives in
   `.tmp/capture-l-materials-2.mjs` (this materials set),
   `.tmp/capture-fv-v2.mjs` (fv sweep), `.tmp/capture-l-r5.mjs`
   (round-5 sheets).
+
+
+---
+
+## §15 再制作・最終検証記録（2026-12-10）
+
+Goal 正本 §15 に基づき、確定した共通正本（`src/editorial/workshop/canon.ts` / `src/routes/portfolio/lead-works.ts`: `multislicer` → `kosen-fes-2025` → `seishun`）と作品固有素材対応のうえで、Proposal L（WORKSHOP FLOOR）を再制作・検証した。
+
+- **主な再制作箇所**:
+  - Home (`src/home/hero.tsx`, `src/home/composer.tsx`, `src/editorial/workshop/stage.tsx`, `melty.tsx`, `site-mark.tsx`): 3 深度パララックス `WorkshopStage` 上に代表 3 作品（クリップ・テープ・画鋲）＋3 領域ピルを 1440×900 ファーストビューへ全収容。`BenchSurface` 水平継ぎ目・6 コマスプライト漏れ・二重 Melty を解消。
+  - Portfolio (`src/editorial/workshop/browser.tsx`, `src/routes/portfolio/index.tsx`, `PortfolioList.tsx`): 上部横並び作業票ピル切替（重複年号解消）＋傾斜作業台プレート、二重ヒーロー解消。
+  - Detail / Now / About: 全幅 `<h1>`＋62/38 作業台スプレッド＋ミシン目 `JobTicket`（Mobile はチケット最上部配置 `order: { base: -1, lg: 0 }`）＋`slicing-model.svg`＋`Aulymo_v03`、`/now` 灰色 `"NO COVER PUBLISHED"` 箱廃止・1.75fr:1fr カッティングマット・`captionFlush`・行単位 `xs` メタ表示、`/about` テープずれ（`decor.tsx`）および `label-content-name-mismatch` 解消。
+- **決定論監査（全 18 ルート）**:
+  - `audits/s15/axe.json`: Light / Dark 計 36 件 **WCAG AA 違反 0 件**
+  - `audits/s15/geometry.json`: Desktop / Mobile 計 36 件 **横はみ出し 0 件・破損 eager 画像 0 件・生 epoch-ms 0 件**（`/tools/color-palette` のみツール iframe のため `h1Count: 0`）
+  - `audits/s15/interaction.json`: 初回同意検出・Portfolio 3/3 同期切替・Detail 遷移・`reduced-motion` 全通過
+  - `audits/s15/perf.json`: Home CLS `0.0007` / LCP `440ms`
+- **実サイト動画（4 本）**: `img/proposals/workshop-floor/video-s15/`（`l-home-scroll-reverse.mp4`, `l-portfolio-journey.mp4`, `l-mobile-journey.mp4`, `l-home-reduced-motion.mp4`, `l-video-manifest.json`）
+- **原寸静止画（28 枚）**: `docs/visual/proposals/workshop-floor/captures/s15-final/`（7 主要面 × Desktop/Mobile × Light/Dark）
+- **独立ビジュアルレビュー**: Pass A → 修正 → Pass B（`/now` 折り返し・Mobile Detail 順指摘）→ 修正 → Pass B-3 にて **PASS**（記録は `1266-three-design-goal` ブランチ `docs/visual/s15-comparison/independent-review-pass-{a,b}.md`）。

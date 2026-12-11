@@ -159,7 +159,7 @@ const getProgressAnimation = ({ progress }: { progress: number }): string => {
  * Retrieves CSS styles for a card.
  */
 const getStyles = ({
-	titleColor,
+	titleColor: _titleColor,
 	textColor,
 	iconColor,
 	ringColor,
@@ -424,7 +424,7 @@ export function renderStatsCard(
 
 	// Calculate the card height depending on how many items there are
 	// but if rank circle is visible clamp the minimum height to `150`
-	let height = Math.max(
+	const height = Math.max(
 		45 + (statItems.length + 1) * lheight,
 		hide_rank ? 0 : statItems.length ? 150 : 180,
 	);

@@ -13,7 +13,7 @@ the suites named at the end.
 | `production-readonly-source.webp` | `Production-readonly mode` — every write refused | `pnpm dev:read-only-guard`, live dev server |
 
 Both were captured with
-`node scripts/capture-dev-data-source.mjs --mode=<mode>`. The script
+`node scripts/capture/design/source.mjs --mode=<mode>`. The script
 starts the dev server with the same command an operator uses, reads
 the rendered indicator, and REFUSES to write an artefact whose
 source or write policy does not match the expected state.
@@ -38,7 +38,7 @@ more than it shows.
 Photographing the remote mode is an operator action: authenticate with
 `wrangler login`, or grant the development token the permission the
 edge-preview API requires, then run
-`node scripts/capture-dev-data-source.mjs --mode=production-data`
+`node scripts/capture/design/source.mjs --mode=production-data`
 once the remote mode is reachable.
 
 ## Format
@@ -55,11 +55,11 @@ the repository cannot end up with two copies of the same picture.
 
 ## What enforces the contract
 
-- `test/integration/dev-data-source.test.ts` — the write refusal on
+- `test/contract/platform/data-source.test.ts` — the write refusal on
   the external boundary, the reads that keep working, the admin
   guard, and the agreement between the configuration's vocabulary and
   the runtime's.
 - `src/cloudflare/data-source.test.ts` — the mode resolution, the
   fail-closed behaviour on an unrecognised value, and the write
   policy.
-- `docs/runbook/development-data-source.md` — the operator contract.
+- `docs/runbook/review/development-data-source.md` — the operator contract.

@@ -1,9 +1,9 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import type { SystemService, SystemServiceHealth, SystemServiceStatus } from './health';
-import { HEALTH_LABEL, UNOBSERVED_DETAIL } from './health';
-import { INCIDENT_TRACKER_URL } from './incidents';
-import { StatusTiles } from './tiles';
+import type { SystemService, SystemServiceHealth, SystemServiceStatus } from './health.ts';
+import { HEALTH_LABEL, UNOBSERVED_DETAIL } from './health.ts';
+import { INCIDENT_TRACKER_URL } from './incidents.ts';
+import { StatusTiles } from './tiles.tsx';
 
 /**
  * StatusTiles — SSR smoke tests. Pure-render, no DOM.
@@ -27,7 +27,7 @@ import { StatusTiles } from './tiles';
  * rectangles. The tests assert the two channels that survive
  * greyscale — a distinct mark per health, and the existing word —
  * and that the mark is decorative. The geometry behind each kind is
- * pinned separately in `src/editorial/primitives/StateMark.test.tsx`;
+ * pinned separately in `src/editorial/primitives/feedback/StateMark.test.tsx`;
  * the assertions below can only see which kind a badge asked for, not
  * what that kind draws.
  *

@@ -2,23 +2,25 @@ import { Link, createFileRoute, notFound } from '@tanstack/react-router';
 import { useCallback, useRef } from 'react';
 import type { HTMLAttributeReferrerPolicy, ReactNode } from 'react';
 import { css } from '../../styled-system/css';
-import { PublicNav } from '../editorial/nav';
-import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
-import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
-import { Container } from '../editorial/primitives/Container';
-import { SectionHeading } from '../editorial/primitives/SectionHeading';
-import { focusRing, linkAccent } from '../editorial/primitives/shared-styles';
-import { MeltyFigure, PinnedArtifact, WORKSHOP_INK_REBINDS } from '../editorial/workshop';
-import { workshopTextures } from '../editorial/workshop/textures';
+import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
+import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
+import { PublicNav } from '../editorial/menu/index.ts';
+import { SectionHeading } from '../editorial/primitives/blocks/SectionHeading.tsx';
+import { Container } from '../editorial/primitives/layout/Container.tsx';
+import { linkAccent } from '../editorial/primitives/type/shared-styles.ts';
+import { PinnedArtifact } from '../editorial/workshop/artifact.tsx';
+import { WORKSHOP_INK_REBINDS } from '../editorial/workshop/ink.tsx';
+import { MeltyFigure } from '../editorial/workshop/melty.tsx';
+import { workshopTextures } from '../editorial/workshop/surfaces/textures.ts';
 import type {
 	AcceptedToolMessage,
 	EmbedViolation,
 	ToolHostMessageDeclaration,
-} from '../tools/embed-policy';
-import type { EmbedPrivacyViolation } from '../tools/embed-privacy';
+} from '../tools/embed/policy.ts';
+import type { EmbedPrivacyViolation } from '../tools/embed/privacy.ts';
 import type { BlockedToolView, DisabledToolView } from '../tools/public';
 import { loadToolPage } from '../tools/public';
-import { useToolHostMessage } from '../tools/use-tool-host-message';
+import { useToolHostMessage } from '../tools/useToolHostMessage.ts';
 
 /**
  * TanStack Start route for any Tool iframe shell.

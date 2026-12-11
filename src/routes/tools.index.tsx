@@ -1,16 +1,16 @@
 import { Link, createFileRoute } from '@tanstack/react-router';
 import { css } from '../../styled-system/css';
-import { PublicNav } from '../editorial/nav';
-import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
-import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
-import { Badge } from '../editorial/primitives/Badge';
-import { Container } from '../editorial/primitives/Container';
-import { listResetClassName } from '../editorial/primitives/Flow';
-import { Grid } from '../editorial/primitives/Grid';
-import { MaterialSymbol } from '../editorial/primitives/MaterialSymbol';
-import { PageSection } from '../editorial/primitives/PageSection';
-import { SectionHeading } from '../editorial/primitives/SectionHeading';
-import { OPEN_IN_NEW_PATH } from '../editorial/primitives/material-symbol-paths';
+import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
+import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
+import { PublicNav } from '../editorial/menu/index.ts';
+import { PageSection } from '../editorial/primitives/blocks/PageSection.tsx';
+import { SectionHeading } from '../editorial/primitives/blocks/SectionHeading.tsx';
+import { Badge } from '../editorial/primitives/controls/Badge.tsx';
+import { Container } from '../editorial/primitives/layout/Container.tsx';
+import { listResetClassName } from '../editorial/primitives/layout/Flow.tsx';
+import { Grid } from '../editorial/primitives/layout/Grid.tsx';
+import { MaterialSymbol } from '../editorial/primitives/media/Symbol.tsx';
+import { OPEN_IN_NEW_PATH } from '../editorial/primitives/media/materialSymbolPaths.ts';
 import {
 	CALCULATE_PATH,
 	CODE_PATH,
@@ -28,25 +28,20 @@ import {
 	QR_CODE_2_PATH,
 	TEXT_FIELDS_PATH,
 	TIMER_PATH,
-} from '../editorial/primitives/material-symbol-tool-paths';
+} from '../editorial/primitives/media/materialSymbolToolPaths.ts';
 import {
 	gridMin,
 	ledeSansLg,
-	noteMonoSm,
 	noteSansMdPlain,
 	pageTitleFlush,
-} from '../editorial/primitives/shared-styles';
-import {
-	Corkboard,
-	MeltyFigure,
-	PegboardPanel,
-	PinnedArtifact,
-	Shelf,
-	Tape,
-	WorkshopInk,
-} from '../editorial/workshop';
-import { workshopTextures } from '../editorial/workshop/textures';
-import { PrivacyNoticeCompact } from '../home/privacy-notice-compact';
+} from '../editorial/primitives/type/shared-styles.ts';
+import { PinnedArtifact } from '../editorial/workshop/artifact.tsx';
+import { Tape } from '../editorial/workshop/decor.tsx';
+import { WorkshopInk } from '../editorial/workshop/ink.tsx';
+import { MeltyFigure } from '../editorial/workshop/melty.tsx';
+import { Corkboard, PegboardPanel, Shelf } from '../editorial/workshop/surfaces/shelf.tsx';
+import { workshopTextures } from '../editorial/workshop/surfaces/textures.ts';
+import { PrivacyNoticeCompact } from '../home/privacy/compact.tsx';
 import { getCompactPrivacyNotice } from '../home/privacy/load';
 import { getHomeReactions } from '../home/public';
 import { ReactionsWidget } from '../home/reactions/widget';

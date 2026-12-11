@@ -11,7 +11,7 @@
 | --- | --- |
 | 描画対象（preview） | `src/personal/melting-face/MeltingFace.stories.tsx` の `Default` story（story 自身の `render()` 出力） |
 | 描画対象（fallback） | 同ファイルの `Fallback` story（文字だけの alt/fallback 表示） |
-| capture 手段 | `node scripts/capture-melting-face.mjs`（`.tmp/` に Vite harness を生成 → loopback 配信 → Playwright Chromium → PNG） |
+| capture 手段 | `node scripts/capture/design/face.mjs`（`.tmp/` に Vite harness を生成 → loopback 配信 → Playwright Chromium → PNG） |
 | 描画 CSS | リポジトリの Panda 設定（`postcss.config.mjs` → `panda.config.ts`）を harness の Vite build に渡したもの。すなわち実際の `src/styles.css` |
 | viewport / DPR | 1440 x 900 / 1（`fullPage` 撮影） |
 | 生成物サイズ | preview: 1440 x 2280 px、**444 KB** PNG。fallback: 1440 x 2064 px、**401 KB** PNG（いずれも budget 1024 KB） |
@@ -20,7 +20,7 @@
 
 ### なぜ `storybook dev` ではなく harness なのか
 
-`pnpm run build-storybook` はこの repository では manager-only の静的ビルドになる（`@storybook/react-vite` builder がプロジェクトの `vite.config.ts` を merge し、Cloudflare / TanStack Start plugin が preview の出力先を取る。出力に `iframe.html` が無い）。同じ事実を `scripts/capture-handle-map.mjs`（#524）と `scripts/capture-error-state-gallery.mjs`（#501）が記録している。
+`pnpm run build-storybook` はこの repository では manager-only の静的ビルドになる（`@storybook/react-vite` builder がプロジェクトの `vite.config.ts` を merge し、Cloudflare / TanStack Start plugin が preview の出力先を取る。出力に `iframe.html` が無い）。同じ事実を `scripts/capture-handle/map.mjs`（#524）と `scripts/capture-error/state-gallery.mjs`（#501）が記録している。
 
 capture は長-lived な dev server に依存しないため `.tmp/` に Vite harness を生成し、**shipped story module を直接 import** して、story 自身の `render()` が出力するものをレンダリングする。harness が描くものは「コピーした preview」ではなく「shipping されている preview そのもの」なので、capture と Storybook surface は乖離しない。1 つの build が `?story=` で `Default` / `Fallback` / `MotionStates` を切り替える。
 
@@ -75,11 +75,11 @@ Issue の完了条件「light/dark、reduced motion、alt/fallback を実表示�
 | dark | `colorScheme: dark` | `prefers-color-scheme: dark` が真、body 背景 `rgb(10, 10, 12)` — light pass と異なる値で、`prefers-color-scheme` への追従を実測 |
 | reduced | `reducedMotion: reduce` | `prefers-reduced-motion: reduce` が真、mark `data-motion-state="reduced"`、drip の computed `animation-name` が `none` — `animation-name` を emit しない resting frame であり、かき消された animation ではない。short copy は引き続き描画される（motion を切っても情報は減らない） |
 
-reduced-motion の仕組みは `src/editorial/reduced-motion.ts` の契約どおり 2 層: component が `usePrefersReducedMotion()` で render 時に `animation-name` を出さない層と、`src/styles.css` の `@media (prefers-reduced-motion: reduce)` 内 `[data-motion="melting-face"] [data-motion-part="drip"]` selector が backstop になる層。`scripts/check-reduced-motion.mjs` がこの pairing を検査する。Storybook 側でも `MotionStates` story が live preference と `reducedMotion` prop 固定の resting frame を並べて表示する。
+reduced-motion の仕組みは `src/editorial/reduced-motion.ts` の契約どおり 2 層: component が `usePrefersReducedMotion()` で render 時に `animation-name` を出さない層と、`src/styles.css` の `@media (prefers-reduced-motion: reduce)` 内 `[data-motion="melting-face"] [data-motion-part="drip"]` selector が backstop になる層。`scripts/check-reduced/motion.mjs` がこの pairing を検査する。Storybook 側でも `MotionStates` story が live preference と `reducedMotion` prop 固定の resting frame を並べて表示する。
 
 ## 4. 本文との一致（parity gate）
 
-本文 `docs/brand/melting-face.md` と preview データ `src/personal/melting-face/MeltingFace.preview.ts` の一致は `scripts/check-melting-face-preview-parity.test.mjs` が検証する。
+本文 `docs/brand/melting-face.md` と preview データ `src/personal/melting-face/MeltingFace.preview.ts` の一致は `scripts/parity/personal/melting-face.test.mjs` が検証する。
 
 - `##` 見出しの集合と順序が一致する。
 - 「モチーフの連鎖」節の箇条書きが `meltingFaceMotifBullets()` の生成物と一致する（連鎖・コピー 3 役割・アイコン・アセット状態）。
@@ -98,13 +98,13 @@ reduced-motion の仕組みは `src/editorial/reduced-motion.ts` の契約どお
 
 ```sh
 # 検証画像の再生成（harness build → loopback → Playwright → PNG ×2 + 4 pass の report）
-node scripts/capture-melting-face.mjs
+node scripts/capture/design/face.mjs
 
 # preview データと文書の一致検査
-node --experimental-strip-types --test scripts/check-melting-face-preview-parity.test.mjs
+node --experimental-strip-types --test scripts/parity/personal/melting-face.test.mjs
 
 # capture script の契約テスト
-node --experimental-strip-types --test scripts/capture-melting-face.test.mjs
+node --experimental-strip-types --test scripts/capture/design/face.test.mjs
 
 # Storybook での確認
 pnpm run dev   # または storybook dev — Preview / Melting face

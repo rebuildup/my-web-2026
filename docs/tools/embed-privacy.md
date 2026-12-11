@@ -3,7 +3,7 @@
 > Canonical description of what an embedded Tool is allowed to do to a
 > visitor's network, and of the declaration that publishes it. The
 > executable definition is
-> [`src/tools/embed-privacy.ts`](../../src/tools/embed-privacy.ts); this
+> [`src/tools/embed/privacy.ts`](../../src/tools/embed/privacy.ts); this
 > document explains why each rule exists and how to change it safely.
 
 ## Why this document exists
@@ -61,8 +61,8 @@ Out of scope, deliberately, because they belong to other owners:
 ```
 
 `src/tools/manifest.schema.json` describes the block;
-`src/tools/embed-privacy.ts` is the authority and
-`pnpm run tools:check` (`scripts/check-tools-manifest.mjs`) evaluates
+`src/tools/embed/privacy.ts` is the authority and
+`pnpm run tools:check` (`scripts/check-tools/manifest.mjs`) evaluates
 it over every manifest entry with the **same function** the
 `/tools/<slug>` loader runs per request.
 
@@ -128,9 +128,9 @@ route, crawlers included.
 
 | Question | Where it is answered |
 | --- | --- |
-| Policy over hostile fixtures (wildcards, undeclared external frame, missing purpose, …) | `src/tools/embed-privacy.test.ts` |
-| The served document's host markup adds no third-party request beyond the chrome's own, and the detector is not vacuous | `test/integration/embed-privacy.test.ts` |
-| The frame mounts directly; the declared contacts are the disclosure | `e2e/tools-prototype.spec.ts`, `e2e/lazy-media.spec.ts` |
+| Policy over hostile fixtures (wildcards, undeclared external frame, missing purpose, …) | `src/tools/embed/privacy.test.ts` |
+| The served document's host markup adds no third-party request beyond the chrome's own, and the detector is not vacuous | `test/contract/media/privacy.test.ts` |
+| The frame mounts directly; the declared contacts are the disclosure | `browser/tools/prototype.spec.ts`, `browser/lazy-media.spec.ts` |
 
 The integration suite's headline assertion is a subset, not a count:
 the third-party URLs a Tool document's HOST markup references must be a

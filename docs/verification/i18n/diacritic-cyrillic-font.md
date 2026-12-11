@@ -1,6 +1,6 @@
 # 合字・結合記号・キリル文字の文字表示 — 検証レポート (#432)
 
-- 対象: `src/i18n/glyphs.fixture.ts` の見出し fixture 16 行（fr / de / pt / ru）と、それを**出荷済み font stack** で描いたときの glyph 実測
+- 対象: `src/i18n/locale/glyphs.fixture.ts` の見出し fixture 16 行（fr / de / pt / ru）と、それを**出荷済み font stack** で描いたときの glyph 実測
 - Issue: #432（`test(i18n): 合字・結合記号・キリル文字の文字表示検証`）
 - 成果物: `docs/verification/i18n/diacritic-cyrillic-font.webp`
 - 関連: [`docs/domain/i18n.md`](../../domain/i18n.md) §5（文章品質とタイポグラフィの分離）、[`unicode-slug-validation.md`](unicode-slug-validation.md)
@@ -10,10 +10,10 @@
 
 | 項目 | 値 |
 | --- | --- |
-| 描画対象 | `src/i18n/glyphs.fixture.ts` の 16 行（`accent` / `combining` / `ligature` / `cyrillic` / `typography` の各 focus） |
-| font stack | `src/editorial/tokens.ts` の `rawTokens.fonts.heading.value` / `.sans.value` をそのまま CSS に展開。fixture 側は tier 名しか宣言していない |
-| webfont | `src/styles.css` の self-hosted `@font-face` を `scripts/_selfhosted-font-css.mjs` 経由で読み、`MY_WEB_FONT_BASE_URL`（既定は本番 origin）に rebase して report へ inline する（Issue #876。script は font のリテラルを持たない） |
-| capture 手段 | `node --experimental-strip-types scripts/capture-glyph-coverage.mjs`（= `pnpm run capture:glyph-coverage`） |
+| 描画対象 | `src/i18n/locale/glyphs.fixture.ts` の 16 行（`accent` / `combining` / `ligature` / `cyrillic` / `typography` の各 focus） |
+| font stack | `src/editorial/type/tokens.ts` の `rawTokens.fonts.heading.value` / `.sans.value` をそのまま CSS に展開。fixture 側は tier 名しか宣言していない |
+| webfont | `src/styles.css` の self-hosted `@font-face` を `scripts/lib/runtime/selfhosted-css.mjs` 経由で読み、`MY_WEB_FONT_BASE_URL`（既定は本番 origin）に rebase して report へ inline する（Issue #876。script は font のリテラルを持たない） |
+| capture 手段 | `node --experimental-strip-types scripts/capture/site/coverage.mjs`（= `pnpm run capture:glyph-coverage`） |
 | 実測 | headless Chromium / 48px canvas 描画。`.notdef` 判定は **tier ごと**、webfont / fallback 判定は §2.2 |
 | viewport / DPR | 1600 x 1000 / 1、`fullPage` 撮影 |
 | 生成物サイズ | 1440 x 4018 px、**280 kB** WebP（quality 76、budget 300 kB） |
@@ -28,7 +28,7 @@ Issue は `docs/verification/i18n/diacritic-cyrillic-font.png` を指定して�
 
 ### 2.1 fixture が守る 4 つの主張
 
-各行は「数値・否定・権限・文字」の guard substring を持っており、`src/i18n/glyphs.test.ts` が
+各行は「数値・否定・権限・文字」の guard substring を持っており、`src/i18n/locale/glyphs.test.ts` が
 **guard が本文に byte-exact で残ること**を固定する。加えて guard token 自体は fixture の外
 （同テストファイルの `EXPECTED_GUARD_TOKENS`）にも escape で pin してあり、校正ツールや formatter が
 `ne pas` を削る / `nur lesen` を `Lesen` にする / `1 234,56` を `1234.56` にする /
@@ -95,7 +95,7 @@ fallback が応答した内訳:
 
 改行はどの行も持たない code point なので、これは platform のテキスト直列化であって Unicode の書き換えではない。
 比較は改行を除いており、その旨を artifact にも併記している。この 3 段のいずれかが崩れても
-`capture-glyph-coverage.mjs` は exit 1 で止まる。clipboard 自体が利用不能な環境（headless の権限拒否など）も
+`scripts/capture/site/coverage.mjs` は exit 1 で止まる。clipboard 自体が利用不能な環境（headless の権限拒否など）も
 「往復を測っていない」ので同じく exit 1 であり、`not available` のまま正常終了する経路は無い。
 
 ### 2.4 タイポグラフィの差（§5 の分離の実例）
@@ -116,10 +116,10 @@ Python をこのリポジトリの実行必須ランタイムにもしていな�
 
 | 部分 | 場所 | CI |
 | --- | --- | --- |
-| guard token（fixture 外に pin）・form・code point・canonical 対・tier 帰属・byte-exact ラウンドトリップ | `src/i18n/glyphs.test.ts`（21 件） | **回る**（`pnpm run test`、vitest workerd pool） |
-| fixture 単一ソース | `src/i18n/glyphs.fixture.ts` | test / Storybook / capture の 3 消費者が参照 |
+| guard token（fixture 外に pin）・form・code point・canonical 対・tier 帰属・byte-exact ラウンドトリップ | `src/i18n/locale/glyphs.test.ts`（21 件） | **回る**（`pnpm run test`、vitest workerd pool） |
+| fixture 単一ソース | `src/i18n/locale/glyphs.fixture.ts` | test / Storybook / capture の 3 消費者が参照 |
 | Storybook プレビュー | `src/editorial/glyph-headings.stories.tsx`（`editorial/Glyph headings`） | `build-storybook` がコンパイルする |
-| glyph 実測・tier 別 fallback 判定・clipboard ラウンドトリップ | `scripts/capture-glyph-coverage.mjs` | **回らない**（ブラウザ + ネットワークが必要） |
+| glyph 実測・tier 別 fallback 判定・clipboard ラウンドトリップ | `scripts/capture/site/coverage.mjs` | **回らない**（ブラウザ + ネットワークが必要） |
 
 実測を gate にしない理由は 1 つで、ネットワークを要する測定を `validate:fast` に置くと
 **オフラインで red になる**からである。gate 化すべき部分（code point と主張）は CI のテストが担保し、
@@ -129,7 +129,7 @@ Python をこのリポジトリの実行必須ランタイムにもしていな�
 
 ```sh
 # 1. CI 側の契約テスト
-pnpm exec vitest run src/i18n/glyphs.test.ts
+pnpm exec vitest run src/i18n/locale/glyphs.test.ts
 
 # 2. Storybook で見たければ
 pnpm run storybook   # → editorial/Glyph headings
@@ -137,7 +137,7 @@ pnpm run storybook   # → editorial/Glyph headings
 # 3. 実測 + artifact 再生成（ネットワークと Playwright chromium が必要）
 pnpm run capture:glyph-coverage
 # 判定だけなら:
-node --experimental-strip-types scripts/capture-glyph-coverage.mjs --probe-only
+node --experimental-strip-types scripts/capture/site/coverage.mjs --probe-only
 ```
 
 生成物は `.tmp/glyph-coverage.html`（撮影 HTML）と `.tmp/glyph-coverage-probe.json`（全判定の機械可読版）。

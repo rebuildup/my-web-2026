@@ -2,24 +2,25 @@ import { createFileRoute } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
 import { useState } from 'react';
 import { z } from 'zod';
-import { PublicNav } from '../../editorial/nav';
-import { BreadcrumbJsonLd, Breadcrumbs } from '../../editorial/nav/Breadcrumbs';
-import { breadcrumbsChrome } from '../../editorial/nav/Breadcrumbs.styles';
-import { Container } from '../../editorial/primitives/Container';
-import { composeSocialCard } from '../../editorial/social-card';
+import { css } from '../../../styled-system/css';
+import { breadcrumbsChrome } from '../../editorial/menu/Breadcrumbs.styles.ts';
+import { BreadcrumbJsonLd, Breadcrumbs } from '../../editorial/menu/Breadcrumbs.tsx';
+import { PublicNav } from '../../editorial/menu/index.ts';
+import { Container } from '../../editorial/primitives/layout/Container.tsx';
+import { composeSocialCard } from '../../editorial/share/index.ts';
 import { WorkshopBrowser } from '../../editorial/workshop/browser';
-import { PrivacyNoticeCompact } from '../../home/privacy-notice-compact';
+import { PrivacyNoticeCompact } from '../../home/privacy/compact.tsx';
 import { getCompactPrivacyNotice } from '../../home/privacy/load';
-import { HOME_REACTIONS_TARGET, getHomeReactions } from '../../home/public';
+import { getHomeReactions } from '../../home/public';
 import { ReactionsWidget } from '../../home/reactions/widget';
 import { PortfolioList } from '../../portfolio/components';
-import { listPortfolioProjects } from '../../portfolio/public';
 import {
 	FacetSchema,
 	type PortfolioFacet,
 	type PortfolioListPage,
 	type PortfolioProject,
-} from '../../portfolio/schema';
+} from '../../portfolio/data/schema.ts';
+import { listPortfolioProjects } from '../../portfolio/public';
 import { effectivePortfolioFacets, parsePortfolioView } from '../../portfolio/views';
 import { resolveCanonLeadWorks } from './lead-works';
 
@@ -127,7 +128,7 @@ export const Route = createFileRoute('/portfolio/')({
 });
 
 function PortfolioRoute() {
-	const { activeFacets, queryFacets } = Route.useLoaderData();
+	const { queryFacets } = Route.useLoaderData();
 	// Issue #1000: `extra` / `cursor` are client-side pagination state
 	// for ONE catalogue query. The query is the EFFECTIVE facet set —
 	// explicit `?facets=` or the view's implied scope (Issue #1048) —
@@ -180,20 +181,8 @@ function PortfolioFacetView() {
 			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
-			{/* Issue #1136 — the reactions band is a full-bleed row by
-			    itself, so on this route it started at the viewport's left
-			    edge while every other block on the page sits on the
-			    container's left key line. The Container puts it back on
-			    the page's shared axis. */}
-			<Container>
-				<ReactionsWidget data={reactions} />
-			</Container>
-			{/* Issue #1266 (goal §15) — the workshop browser: the
-			    canon's three lead works on the bench, choice and detail
-			    link in sync. The catalogue below stays the enumeration
-			    owner. */}
-			{leadWorks.length > 0 ? <WorkshopBrowser works={leadWorks} /> : null}
 			<PortfolioList
+				heroSlot={leadWorks.length > 0 ? <WorkshopBrowser works={leadWorks} /> : undefined}
 				initialPage={initialPage}
 				activeFacets={activeFacets}
 				queryFacets={queryFacets}
@@ -204,9 +193,12 @@ function PortfolioFacetView() {
 				extra={extra}
 				onLoadMore={onLoadMore}
 			/>
-			{/* Issue #370 — the widget sits above the list on this
-			    route, so the notice goes at the foot of the page
-			    instead, where the reader finishes. */}
+			{/* Reactions sit below the catalogue, never above the hero. */}
+			<div className={css({ paddingBlock: '8' })}>
+				<Container>
+					<ReactionsWidget data={reactions} />
+				</Container>
+			</div>
 			<PrivacyNoticeCompact {...privacyNotice} />
 		</>
 	);

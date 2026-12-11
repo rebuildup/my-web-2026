@@ -5,9 +5,9 @@ import type {
 	NotFoundRouteProps,
 	ParsedLocation,
 } from '@tanstack/react-router';
-import { NotFoundState, ServiceUnavailableState } from './editorial/error-states';
-import { RoutePendingState } from './editorial/waiting';
-import { routeTree } from './routeTree.gen';
+import { NotFoundState, ServiceUnavailableState } from './editorial/errors';
+import { RoutePendingState } from './editorial/loading';
+import { routeTree } from './routeTree.gen.ts';
 
 /**
  * TanStack Start router factory.
@@ -55,7 +55,7 @@ import { routeTree } from './routeTree.gen';
  * outage and offered a retry that cannot work.
  *
  * The contract itself (what is published, what is withheld, which
- * surfaces still answer) lives in `src/editorial/error-states/`; this
+ * surfaces still answer) lives in `src/editorial/errors/`; this
  * file only binds it to the framework's three resolution points.
  *
  * Waiting surface (Issue #489)
@@ -110,7 +110,7 @@ function RouteNotFoundSurface(_props: NotFoundRouteProps) {
  * `MatchInner` then re-reads the same `status: 'error'` match and
  * re-throws it, so a hydrated retry would have done nothing while
  * `preventDefault()` suppressed the navigation that does work. See the
- * module comment of `src/editorial/error-states/ErrorState.tsx` for the
+ * module comment of `src/editorial/errors/ErrorState.tsx` for the
  * full reasoning and the `router.invalidate()` alternative.
  *
  * It also resolves a PERMANENT client-input failure, and answers it
@@ -141,7 +141,7 @@ function RouteFailureSurface(_props: ErrorComponentProps) {
  * `contract.ts` declares.
  *
  * Reachable cases, both measured over the SSR pipeline in
- * `test/integration/error-states.test.ts`:
+ * `test/contract/errors/states.test.ts`:
  *   - `/portfolio?facets=a&facets=b` — a repeated param parses to an
  *     array, `SearchSchema` expects a string.
  *   - `/admin/invitations/accept` without a `token`, or with one

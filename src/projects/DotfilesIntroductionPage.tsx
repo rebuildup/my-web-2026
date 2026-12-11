@@ -1,25 +1,28 @@
 import { css, cx } from '../../styled-system/css';
-import { Badge } from '../editorial/primitives/Badge';
-import { Button } from '../editorial/primitives/Button';
-import { Container } from '../editorial/primitives/Container';
-import { Disclosure } from '../editorial/primitives/Disclosure';
-import { Cluster, Stack, listResetClassName } from '../editorial/primitives/Flow';
-import { Grid, GridItem } from '../editorial/primitives/Grid';
-import { PageSection } from '../editorial/primitives/PageSection';
-import { Panel } from '../editorial/primitives/Panel';
-import { SectionHeading } from '../editorial/primitives/SectionHeading';
-import { SkipLink } from '../editorial/primitives/SkipLink';
-import { StateMark } from '../editorial/primitives/StateMark';
-import { TextLink } from '../editorial/primitives/TextLink';
+import { ScrollRegion } from '../editorial/blocks/table.tsx';
+import { PageSection } from '../editorial/primitives/blocks/PageSection.tsx';
+import { SectionHeading } from '../editorial/primitives/blocks/SectionHeading.tsx';
+import { SkipLink } from '../editorial/primitives/blocks/SkipLink.tsx';
+import { Badge } from '../editorial/primitives/controls/Badge.tsx';
+import { Button } from '../editorial/primitives/controls/Button.tsx';
+import { Disclosure } from '../editorial/primitives/controls/Disclosure.tsx';
+import { Panel } from '../editorial/primitives/feedback/Panel.tsx';
+import { StateMark } from '../editorial/primitives/feedback/StateMark.tsx';
+import { TextLink } from '../editorial/primitives/feedback/TextLink.tsx';
+import { Container } from '../editorial/primitives/layout/Container.tsx';
+import { Cluster, Stack, listResetClassName } from '../editorial/primitives/layout/Flow.tsx';
+import { Grid, GridItem } from '../editorial/primitives/layout/Grid.tsx';
 import {
 	leadingDisplay,
 	noteMonoSm,
 	noteSansSm,
 	sizeDisplay,
-} from '../editorial/primitives/shared-styles';
-import { ScrollRegion } from '../editorial/table-code';
-import { Pin, PinnedArtifact, StencilTag, WorkshopInk } from '../editorial/workshop';
-import { workshopTextures } from '../editorial/workshop/textures';
+} from '../editorial/primitives/type/shared-styles.ts';
+import { PinnedArtifact } from '../editorial/workshop/artifact.tsx';
+import { Pin } from '../editorial/workshop/decor.tsx';
+import { StencilTag } from '../editorial/workshop/devices.tsx';
+import { WorkshopInk } from '../editorial/workshop/ink.tsx';
+import { workshopTextures } from '../editorial/workshop/surfaces/textures.ts';
 import { RichText } from './RichText';
 import type {
 	FreshnessState,
@@ -27,7 +30,7 @@ import type {
 	ProjectIntroductionView,
 	ProjectSourceProvenance,
 } from './types';
-import { availabilityLabel, unavailableNotice } from './unavailable-copy';
+import { availabilityLabel, unavailableNotice } from './unavailable-text.ts';
 
 export interface DotfilesIntroductionPageProps {
 	readonly view: ProjectIntroductionView;
@@ -120,7 +123,7 @@ function commitUrl(source: ProjectSourceProvenance): string {
  * state, never a silent claim that the text is current.
  */
 export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps) {
-	const { snapshot, freshness } = view;
+	const { snapshot } = view;
 	return (
 		<>
 			<SkipLink />
@@ -337,7 +340,7 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 							<GridItem
 								span={{
 									base: 12,
-									lg: snapshot.introduction.relatedRepositories.length > 0 ? 7 : 12,
+									lg: snapshot.introduction['relatedRepositories'].length > 0 ? 7 : 12,
 								}}
 								className={css({ minWidth: '0' })}
 							>
@@ -350,7 +353,7 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 									))}
 								</Disclosure>
 							</GridItem>
-							{snapshot.introduction.relatedRepositories.length > 0 ? (
+							{snapshot.introduction['relatedRepositories'].length > 0 ? (
 								<GridItem span={{ base: 12, lg: 5 }} className={css({ minWidth: '0' })}>
 									{/* The related-repo ledger keeps its anchor id —
 									    it is now an h3 inside the merged 資料欄,
@@ -375,7 +378,7 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 										gap="4"
 										className={cx(listResetClassName, css({ marginBlockStart: '6' }))}
 									>
-										{snapshot.introduction.relatedRepositories.map((repo) => (
+										{snapshot.introduction['relatedRepositories'].map((repo) => (
 											<li
 												key={repo.url}
 												className={css({
@@ -904,7 +907,7 @@ function ImpactStats({
 		{ value: principles?.points.length ?? 0, label: '設計原則' },
 		{ value: layout?.structure.length ?? 0, label: 'トップレベル構成' },
 		{
-			value: snapshot.introduction.relatedRepositories.length,
+			value: snapshot.introduction['relatedRepositories'].length,
 			label: '関連リポジトリ',
 		},
 	];

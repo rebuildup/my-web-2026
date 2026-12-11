@@ -96,7 +96,7 @@ Issue #1266 / branch `1266-proposal-l` / worktree `my-web-2026-1266l`。
 
 ## axe 監査フォローアップ（修正ラウンド）
 
-公開ルート全16面 × light/dark の axe 監査（`workshop-floor-axe-audit.json`）で
+公開ルート全16面 × light/dark の axe 監査（`audits/axe/early/r01.json`）で
 検出された3件を修正。
 
 - **color-contrast（全ルート）**: `text.muted`（mono 調整値 #54555e / #8d8d96）は
@@ -187,7 +187,7 @@ firstview を修正。
 - `pnpm build` ✅
 - axe-core 4.14.0 を playwright で変更6ルート × light/dark/desktop +
   mobile-light に再実行: violations 0 件
-  （`workshop-floor-axe-audit.json` / `workshop-floor-geometry-audit.json`
+  （`audits/axe/early/r01.json` / `audits/geometry/early/r01.json`
   を再生成して同梱）。
 - 実測: portfolio h1 は 3 行折返し、contact デスクトップのチャネル
   リンク y=870（fold=900 内）。

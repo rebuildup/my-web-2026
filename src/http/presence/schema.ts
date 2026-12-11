@@ -5,7 +5,7 @@ import { z } from 'zod';
  *
  * This is the HTTP boundary's contract for
  * `PUT /api/v1/presence/discord`: the exact JSON document the
- * operator-side Gateway script (`scripts/sync-discord-presence.mjs`)
+ * operator-side Gateway script (`scripts/sync/discord-presence.mjs`)
  * pushes and the only shape that may be stored in D1.
  *
  * The schema is deliberately STRICT and allowlisted: `.strict()`

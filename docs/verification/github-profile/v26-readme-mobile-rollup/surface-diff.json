@@ -1,0 +1,77 @@
+{
+	"capturedAt": "2026-12-01T00:49:51.641Z",
+	"method": "real github.com/rebuildup + Playwright camo override to local real-data SVG render (.tmp/realdata-{before,after}); scroll-stitch stills; surface ink gate PASS",
+	"variants": {
+		"desktop-light": {
+			"surfaceDiffRatio": 0,
+			"perSurface": {
+				"identity": 0,
+				"vitals": 0,
+				"top-languages": 0,
+				"activity-map": 0
+			},
+			"note": "profile surface rects only; non-profile GitHub page chrome may differ between runs"
+		},
+		"mobile-light": {
+			"surfaceDiffRatio": 0.000151,
+			"perSurface": {
+				"identity": 0,
+				"vitals": 0,
+				"top-languages": 0,
+				"activity-map": 0.000343
+			},
+			"note": "profile surface rects only; non-profile GitHub page chrome may differ between runs"
+		},
+		"mobile-dark": {
+			"surfaceDiffRatio": 0.000158,
+			"perSurface": {
+				"identity": 0,
+				"vitals": 0,
+				"top-languages": 0,
+				"activity-map": 0.000359
+			},
+			"note": "profile surface rects only; non-profile GitHub page chrome may differ between runs"
+		}
+	},
+	"svg": {
+		"activity-map-light-mobile.svg": {
+			"beforeBytes": 15063,
+			"afterBytes": 15062,
+			"beforeHasTruncated": true,
+			"afterHasFull": true,
+			"identical": false
+		},
+		"activity-map-dark-mobile.svg": {
+			"beforeBytes": 15063,
+			"afterBytes": 15062,
+			"beforeHasTruncated": true,
+			"afterHasFull": true,
+			"identical": false
+		},
+		"activity-map-light-desktop.svg": {
+			"beforeBytes": 19253,
+			"afterBytes": 19253,
+			"beforeHasTruncated": false,
+			"afterHasFull": false,
+			"identical": true
+		},
+		"activity-map-dark-desktop.svg": {
+			"beforeBytes": 19253,
+			"afterBytes": 19253,
+			"beforeHasTruncated": false,
+			"afterHasFull": false,
+			"identical": true
+		}
+	},
+	"ttfbBaseline": {
+		"measuredAt": "2026-12-01T00:49:51.642Z",
+		"note": "prod rebuildup.dev warm TTFB, mobile light, 3 runs",
+		"samples": {
+			"identity": [0.250448, 0.183696, 0.173395],
+			"vitals": [0.332442, 0.160926, 0.185146],
+			"top-languages": [0.261639, 0.150256, 0.17901],
+			"activity-map": [0.184484, 0.236822, 0.147979]
+		}
+	},
+	"note": "desktop-dark was captured with the same harness (ink PASS, override hits recorded in capture-report.json) but its still is not committed here; desktop SVG bytes are identical before/after."
+}

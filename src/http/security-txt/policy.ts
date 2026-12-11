@@ -1,11 +1,11 @@
-import type { SecurityTxtDocument } from './document';
+import type { SecurityTxtDocument } from './document.ts';
 import manifestJson from './policy.json' with { type: 'json' };
 import {
 	type PublicationDecision,
 	type SecurityTxtManifest,
 	parseSecurityTxtManifest,
 	resolvePublication,
-} from './schema';
+} from './schema.ts';
 
 /**
  * The bound `security.txt` policy: the repo-controlled manifest, parsed

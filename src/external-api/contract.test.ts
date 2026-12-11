@@ -19,7 +19,7 @@ import {
 	retryDelayMs,
 	retryWakeupMs,
 	withRecomputedFreshness,
-} from './contract';
+} from './contract.ts';
 
 /**
  * Contract tests for the snapshot state machine (Issue #499).

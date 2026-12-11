@@ -26,7 +26,7 @@
 | 面 | ファイル | 静的ゲートが見る対象 |
 | --- | --- | --- |
 | 反応ピッカー | `src/home/reactions/widget.tsx` | 反応チップのボタン（`height: '8'` = 32 px）、picker を開くボタン（`height: '9'` = 36 px） |
-| nav | `src/editorial/nav/PublicNav.tsx` | ロゴの `<a>`、nav の `<a>`（`NavLink`）、モバイルメニューのボタン（`height: '9'` = 36 px） |
+| nav | `src/editorial/menu/PublicNav.tsx` | ロゴの `<a>`、nav の `<a>`（`NavLink`）、モバイルメニューのボタン（`height: '9'` = 36 px） |
 | filter | `src/portfolio/components/FacetFilter.tsx` | ファセットのチップ（`h: '8'` = 32 px）と解除ボタン |
 
 **対象外は黙って無視していない。** ゲートは `src/**` のうち対象 3 ファイル
@@ -68,7 +68,7 @@ SC 2.5.8 は 24 × 24 CSS px を要求し、次の 5 つを例外として認め
 **機能の同一性は人の評価**であり、静的段はそれを主張しない。
 
 宣言のみの例外（user-agent control / essential）は
-`scripts/check-a11y-target-size.mjs` の `SHIPPED_EXCEPTIONS` に
+`scripts/check-a11y/size.mjs` の `SHIPPED_EXCEPTIONS` に
 1 行ずつ（面・セレクタ・種類・理由）書く。`equivalent` の行は、それに加えて
 **相当する制御の名前**を持つ。**今回は 0 件**で、出荷の 3 面は
 宣言のみの例外を必要としない。0 件でも件数を出力するので「見たが何も
@@ -76,7 +76,7 @@ SC 2.5.8 は 24 × 24 CSS px を要求し、次の 5 つを例外として認め
 
 ## 静的ゲートが読むもの
 
-`scripts/check-a11y-target-size.mjs`（純 Node / オフライン /
+`scripts/check-a11y/size.mjs`（純 Node / オフライン /
 status-only）は次の規則を適用する。
 
 | 規則 | 基準 | 意味 |
@@ -109,12 +109,12 @@ status-only）は次の規則を適用する。
 
 ## 実測段が読むもの
 
-`scripts/capture-a11y-target-size.mjs` は Chromium で次を測る。
+`scripts/capture-a11y-target/size.mjs` は Chromium で次を測る。
 
 1. **fixture 標本**（`scripts/fixtures/a11y-target-size/{pass,fail}`）。
    ハーネスが fixture ファイル本体を読み込むので、ゲートと実測段が別の
    定義を持つことがない。
-2. **出荷の 3 面**。ローカルのプレビューサーバ（`scripts/e2e-local-bootstrap.mjs`、
+2. **出荷の 3 面**。ローカルのプレビューサーバ（`scripts/tasks/bootstrap.mjs`、
    Playwright の `webServer` と同じもの）がビルド済み Worker を loopback に
    配信し、対象面を開いて各対象を測る。
 
@@ -145,7 +145,7 @@ picker は `/design-system` の fixture 経由で測る。ホームの picker �
 consumer API key（`MY_WEB_2026_CONSUMER_API_KEY`）が設定された
 deployment でのみ描画され、key のない環境には `<dialog>` 自体がない。
 Issue #394 が出荷している `PickerModal` をそのまま描画する fixture
-（`src/routes/design-system/sections/ReactionPicker.tsx`）を用意すると、**key の有無にかかわらず**同じ出荷要素を測れる。測る対象は本物の
+（`src/routes/design-system/sections/widgets/ReactionPicker.tsx`）を用意すると、**key の有無にかかわらず**同じ出荷要素を測れる。測る対象は本物の
 要素で、コピーではない（データだけ固定する、Issue #486 の CLS fixture
 と同じ考え方）。
 
@@ -304,8 +304,8 @@ C は実測の段が検出し、**成果物を書かずに exit 1** した（測
 pnpm run a11y:target-size:check
 
 # 2. ゲートと実測段の単体テスト
-node --test scripts/check-a11y-target-size.test.mjs
-node --test scripts/capture-a11y-target-size.test.mjs
+node --test scripts/check-a11y/size.test.mjs
+node --test scripts/capture-a11y-target/size.test.mjs
 
 # 3. ブラウザ実測（ビルドが必要: pnpm run build）
 pnpm run capture:a11y-target-size

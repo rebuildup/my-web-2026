@@ -8,10 +8,11 @@ import {
 	type ActivityTimeline,
 	type ActivityTimelineItem,
 } from '../../activity/contract';
-import { Disclosure } from '../../editorial/primitives/Disclosure';
-import { Grid, GridItem } from '../../editorial/primitives/Grid';
-import { noteSansMdPlain, tabularDateSm } from '../../editorial/primitives/shared-styles';
-import { PinnedArtifact, StencilTag } from '../../editorial/workshop';
+import { Disclosure } from '../../editorial/primitives/controls/Disclosure.tsx';
+import { Grid, GridItem } from '../../editorial/primitives/layout/Grid.tsx';
+import { noteSansMdPlain, tabularDateSm } from '../../editorial/primitives/type/shared-styles.ts';
+import { PinnedArtifact } from '../../editorial/workshop/artifact.tsx';
+import { StencilTag } from '../../editorial/workshop/devices.tsx';
 import { formatActivityDate } from './dates';
 
 /**

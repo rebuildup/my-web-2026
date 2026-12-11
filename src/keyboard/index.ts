@@ -7,15 +7,15 @@
  * the import graph is the allowlist.
  *
  * `syncKeyboardLayout` is the only writer of these files; see
- * `scripts/sync-keyboard-layout.mjs`.
+ * `scripts/sync/keyboard-layout.mjs`.
  */
 
-import type { KeyboardSourceBundle } from './catalog';
+import type { KeyboardSourceBundle } from './catalog.ts';
 import macKanata from './sources/key-map-kanata/mac/kanata-us.kbd?raw';
-import winKanata from './sources/key-map-kanata/win/kay-map-win.kbd?raw';
+import winKanata from './sources/key-map-kanata/win/kay-map.kbd?raw';
 import manifestJson from './sources/manifest.json';
 import onishiJson from './sources/pc-setup/platforms/macos/keyboard/onishi.json?raw';
-import type { KeyboardManifest } from './types';
+import type { KeyboardManifest } from './types.ts';
 
 /** The committed manifest, typed at this boundary. */
 export const KEYBOARD_MANIFEST = manifestJson as unknown as KeyboardManifest;
@@ -28,4 +28,4 @@ export const KEYBOARD_SOURCES: KeyboardSourceBundle = {
 	onishiJson,
 };
 
-export { loadKeyboardPage } from './load';
+export { loadKeyboardPage } from './load.ts';

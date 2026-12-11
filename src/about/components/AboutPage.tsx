@@ -1,18 +1,21 @@
 import { Fragment, type ReactNode } from 'react';
 import { css, cx } from '../../../styled-system/css';
 import { FigStamp } from '../../editorial/field-notes';
-import { PetCompanion, petSafeAreaStyle } from '../../editorial/pet';
-import { Badge } from '../../editorial/primitives/Badge';
-import { Container } from '../../editorial/primitives/Container';
-import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
-import { Grid } from '../../editorial/primitives/Grid';
-import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
-import { PageSection } from '../../editorial/primitives/PageSection';
-import { SectionHeading } from '../../editorial/primitives/SectionHeading';
-import { SkipLink } from '../../editorial/primitives/SkipLink';
-import { TextLink } from '../../editorial/primitives/TextLink';
-import { cardTitleClassName, cardTitleLinkClassName } from '../../editorial/primitives/card-title';
-import { ARROW_FORWARD_PATH } from '../../editorial/primitives/material-symbol-paths';
+import { PetCompanion, petSafeAreaStyle } from '../../editorial/mascot';
+import { PageSection } from '../../editorial/primitives/blocks/PageSection.tsx';
+import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading.tsx';
+import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
+import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
+import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
+import { Container } from '../../editorial/primitives/layout/Container.tsx';
+import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
+import { Grid } from '../../editorial/primitives/layout/Grid.tsx';
+import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
+import { ARROW_FORWARD_PATH } from '../../editorial/primitives/media/materialSymbolPaths.ts';
+import {
+	cardTitleClassName,
+	cardTitleLinkClassName,
+} from '../../editorial/primitives/type/card-title.ts';
 import {
 	bodySansMd,
 	eyebrowMonoSm,
@@ -24,18 +27,18 @@ import {
 	rowWrapGap3,
 	sizeTitle,
 	spaceSection,
-} from '../../editorial/primitives/shared-styles';
-import { PortfolioMediaFigure } from '../../portfolio/components/PortfolioMedia';
-import { type MarkdownInline, parseMarkdown } from '../../portfolio/markdown.lexer';
-import type { PortfolioProject } from '../../portfolio/schema';
-import type { CareerEntry } from '../career';
-import type { SkillEntry } from '../skills';
-import type { AboutPageData } from '../types';
-import { AboutHero } from './AboutHero';
+} from '../../editorial/primitives/type/shared-styles.ts';
+import { PortfolioMediaFigure } from '../../portfolio/components/lists/Media.tsx';
+import type { PortfolioProject } from '../../portfolio/data/schema.ts';
+import { type MarkdownInline, parseMarkdown } from '../../portfolio/markdown/lexer.ts';
+import type { CareerEntry } from '../profile/career.ts';
+import type { SkillEntry } from '../profile/skills.ts';
+import type { AboutPageData } from '../profile/types.ts';
 import { AboutSectionSpy } from './AboutSectionSpy';
 import { CareerTimeline } from './CareerTimeline';
 import { SkillsList } from './SkillsList';
-import { WorkTechChips, workType } from './work-facts';
+import { AboutHero } from './dossier/Hero.tsx';
+import { WorkTechChips, workType } from './dossier/work-facts.tsx';
 
 /**
  * Issue #1266 v2 — the dossier reads as a filed log: every chapter

@@ -1,19 +1,22 @@
 import { css } from '../../../styled-system/css';
-import { Badge } from '../../editorial/primitives/Badge';
-import { Disclosure } from '../../editorial/primitives/Disclosure';
-import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
-import { Grid } from '../../editorial/primitives/Grid';
-import { TextLink } from '../../editorial/primitives/TextLink';
-import { cardTitleClassName, cardTitleLinkClassName } from '../../editorial/primitives/card-title';
+import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
+import { Disclosure } from '../../editorial/primitives/controls/Disclosure.tsx';
+import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
+import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
+import { Grid } from '../../editorial/primitives/layout/Grid.tsx';
+import {
+	cardTitleClassName,
+	cardTitleLinkClassName,
+} from '../../editorial/primitives/type/card-title.ts';
 import {
 	bodySansMd,
 	eyebrowMonoXs,
 	noteMonoSm,
 	noteSansSm,
 	noteSansSmBody,
-} from '../../editorial/primitives/shared-styles';
-import { PortfolioMediaFigure } from '../../portfolio/components/PortfolioMedia';
-import type { PortfolioProject } from '../../portfolio/schema';
+} from '../../editorial/primitives/type/shared-styles.ts';
+import { PortfolioMediaFigure } from '../../portfolio/components/lists/Media.tsx';
+import type { PortfolioProject } from '../../portfolio/data/schema.ts';
 import {
 	SKILL_CATEGORY_LABELS,
 	SKILL_USAGE_LABELS,
@@ -21,8 +24,8 @@ import {
 	type SkillContext,
 	type SkillEntry,
 	groupSkillsByContext,
-} from '../skills';
-import { WorkTechChips, workType } from './work-facts';
+} from '../profile/skills.ts';
+import { WorkTechChips, workType } from './dossier/work-facts.tsx';
 
 /**
  * SkillsList — the evidence-linked skills view, grouped by the body

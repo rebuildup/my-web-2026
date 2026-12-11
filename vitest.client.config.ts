@@ -28,8 +28,8 @@ export default defineConfig({
 	test: {
 		include: ['src/**/*.client.test.ts', 'src/**/*.client.test.tsx'],
 		exclude: ['node_modules', 'dist', 'dist-cloudflare', '.vinxi', '.output', '.wrangler'],
-		environment: 'happy-dom',
-		environmentOptions: {
+		'environment': 'happy-dom',
+		'environmentOptions': {
 			happyDOM: {
 				settings: {
 					// A `<script src>` in the rendered tree must stay inert: the

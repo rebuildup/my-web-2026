@@ -1,6 +1,6 @@
-import { isFacetDerivedRole } from './kind-labels';
-import type { PortfolioFacet, PortfolioMedia, PortfolioProject } from './schema';
-import { type PortfolioVideo, selectPortfolioVideo } from './video-facade';
+import { isFacetDerivedRole } from './data/kind-labels.ts';
+import type { PortfolioFacet, PortfolioMedia, PortfolioProject } from './data/schema.ts';
+import { type PortfolioVideo, selectPortfolioVideo } from './media/facade.ts';
 
 /**
  * Exhibition views for `/portfolio` (Issue #1048).

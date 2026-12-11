@@ -5,7 +5,7 @@
 > **本番への適用は 2026-11-05 に別途実施された。** 適用後の実測は
 > [`production-publication-2026-11-05.md`](production-publication-2026-11-05.md)
 > にある（本書は local 検証の記録であり、本番適用の記録ではない）。
-> 決定の根拠: [`docs/domain/portfolio-migration-decisions.md`](../../domain/portfolio-migration-decisions.md)
+> 決定の根拠: [`docs/domain/portfolio/decisions.md`](../../domain/portfolio/decisions.md)
 > 本番手順: [`docs/runbook/portfolio-publication.md`](../../runbook/portfolio-publication.md)
 > 検証画像: `portfolio-publication-811.webp`（詳細ページ）/
 > `portfolio-publication-list-811.webp`（一覧）
@@ -27,7 +27,7 @@
 内訳の根拠（機械的）:
 
 - 足場行 80 件: legacy id が `media-list-*` / `media-rt-*` で始まる
-  （`scripts/classify-portfolio-from-2025.mjs` の `isMediaScaffold`）。
+  （`scripts/tasks/from-2025.mjs` の `isMediaScaffold`）。
 - テスト用 9 件: legacy id が `test-*` で始まる。
 - プレースホルダ 2 件: `draft` かつリンク 0 件・本文 0 件（`mawaru-pv` /
   `procon-pv`）。
@@ -50,7 +50,7 @@ D1 が既に同 slug を持っていた行は、**削除せず retire** した
 | 公開行の slug | 60 件すべて旧サイトの slug（`legacy_*` の id 規則） |
 | 移行前の local D1 | 0 行（migration 0001–0010 だけを作り直した状態） |
 
-local D1 は `scripts/d1.mjs apply --target=local` で 0001–0010 を適用して
+local D1 は `scripts/d1/cli.mjs apply --target=local` で 0001–0010 を適用して
 作り直した。`portfolio_project` は 63 行 = 公開 60 + retire 3。
 
 ## 3. 公開面（local preview の実測）
@@ -59,11 +59,11 @@ local D1 は `scripts/d1.mjs apply --target=local` で 0001–0010 を適用し�
 
 | 項目 | 値 |
 | --- | --- |
-| D1 の persist 先 | `.tmp/d1state`（`scripts/_cloudflare-identity.mjs#LOCAL_STATE_DIR`。preview の `persistState` と同じ場所） |
-| migration | `node scripts/d1.mjs apply --target=local`（0001–0010 を適用） |
-| テキスト移行 | `MY_WEB_2025_REF=<旧 corpus> node scripts/migrate-portfolio-from-2025.mjs --apply --target=local --ledger=docs/migration/portfolio-2025-to-2026-publication.json` |
-| メディア移行 | `node scripts/migrate-legacy-media.mjs --apply --target=local`（Issue #850 の script。base 26476862 で入庫済み） |
-| build | `pnpm run build` → `node scripts/sync-cf-build-output.mjs` |
+| D1 の persist 先 | `.tmp/d1state`（`scripts/_cloudflare/identity.mjs#LOCAL_STATE_DIR`。preview の `persistState` と同じ場所） |
+| migration | `node scripts/d1/cli.mjs apply --target=local`（0001–0010 を適用） |
+| テキスト移行 | `MY_WEB_2025_REF=<旧 corpus> node scripts/migrate-portfolio/from-2025.mjs --apply --target=local --ledger=docs/migration/portfolio-2025-to-2026-publication.json` |
+| メディア移行 | `node scripts/migrate/legacy-media.mjs --apply --target=local`（Issue #850 の script。base 26476862 で入庫済み） |
+| build | `pnpm run build` → `node scripts/sync-cf/build-output.mjs` |
 | preview | `./node_modules/.bin/vite preview --port 4188 --host 127.0.0.1`（built 出力。`.tmp/d1state` を読む） |
 | 旧 corpus の場所 | `.reference/my-web-2025`（無ければ `MY_WEB_2025_REF` で指定） |
 
@@ -110,7 +110,7 @@ SSR（`domcontentloaded` 直後）と hydration 後（`networkidle` 直後）で
 
 ## 4. 「加していない」ことの機械的確認（実測）
 
-`scripts/check-portfolio-summary.mjs`（Issue #811 新規）。
+`scripts/check-portfolio/summary.mjs`（Issue #811 新規）。
 
 | 実測項目 | 値 |
 | --- | --- |
@@ -140,7 +140,7 @@ SSR（`domcontentloaded` 直後）と hydration 後（`networkidle` 直後）で
 | `pnpm run assets:license:check` | verdict **WARN**（error 0 件。exit 0） |
 | 移行 60 行の `evidence_status` | `unreviewed` 60 件 |
 | 決定記録（`quality/asset-license-publication-decision.json`） | `ownerConfirmation: "confirmed"` / `publishesUnreviewed: true` / 表示場所と marker を宣言 |
-| 表示義務の gate（`L022`） | 決定記録が宣言した `src/portfolio/components/PortfolioEvidenceNotice.tsx` に marker があるため **error 0 件** |
+| 表示義務の gate（`L022`） | 決定記録が宣言した `src/portfolio/components/entry/PortfolioEvidenceNotice.tsx` に marker があるため **error 0 件** |
 | **未レビューを隠したら赤になることの確認** | marker を消した fixture で gate が **exit 1**（`L022` error）を返すことを確認 |
 | 権利記録の捏造 | **していない**。`quality/asset-license-inventory.json` は未変更（`verification.method: 'none'` のまま） |
 
@@ -160,7 +160,7 @@ migration runner は `PRAGMA legacy_alter_table = ON` を**無視する**
 （同じ実測で、ON にしても外部キー句が書き換えられた）。
 
 よって 0010 は**列の追加だけ**にし（`evidence_status`）、`role` は NOT NULL の
-まま「記録が無い = 空文字列」、`src/portfolio/schema.ts#rowToProject` が空文字を
+まま「記録が無い = 空文字列」、`src/portfolio/data/schema.ts#rowToProject` が空文字を
 `null` に写す契約にした。production で 3 テーブルを作り直す보다 blast radius が
 小さく、決定 D4（本文の加筆禁止）にも合う（プレースホルダ文字列を書かない）。
 
@@ -177,27 +177,27 @@ migration runner は `PRAGMA legacy_alter_table = ON` を**無視する**
 ```bash
 # 1) local D1 を作り直す
 node -e "const {rmSync}=require('node:fs');rmSync('.tmp/d1state',{recursive:true,force:true})"
-node scripts/d1.mjs apply --target=local
+node scripts/d1/cli.mjs apply --target=local
 
 # 2) テキスト移行（60 行を public で）
-node scripts/migrate-portfolio-from-2025.mjs --apply --target=local \
+node scripts/migrate-portfolio/from-2025.mjs --apply --target=local \
   --ledger=docs/migration/portfolio-2025-to-2026-publication.json
 
 # 3) メディア移行（Issue #850 の script）
-node scripts/migrate-legacy-media.mjs --apply --target=local
+node scripts/migrate/legacy-media.mjs --apply --target=local
 
 # 4) 加筆検査
-node scripts/check-portfolio-summary.mjs
+node scripts/check-portfolio/summary.mjs
 
 # 5) 権利 gate
 pnpm run assets:license:check
 
 # 6) built 出力と preview
-pnpm run build && node scripts/sync-cf-build-output.mjs && vite preview
+pnpm run build && node scripts/sync-cf/build-output.mjs && vite preview
 ```
 
 ## 9. 関連
 
-- [`docs/domain/portfolio-migration-decisions.md`](../../domain/portfolio-migration-decisions.md)
+- [`docs/domain/portfolio/decisions.md`](../../domain/portfolio/decisions.md)
 - [`docs/runbook/portfolio-publication.md`](../../runbook/portfolio-publication.md)
-- [ADR-0019](../../docs/adr/ADR-0019-publication-authority-and-unreviewed-assets.md)
+- [ADR-0019](../../adr/ADR-0019-publication-authority-and-unreviewed-assets.md)

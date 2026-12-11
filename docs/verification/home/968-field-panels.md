@@ -59,7 +59,7 @@ Measured on the rendered DOM (computed styles, all four combinations):
 - Semantics/no-JS: native `<details>`/`<summary>` unchanged; the
   sponsored `<aside aria-label="Sponsored">` remains a sibling of the
   guide section, not a descendant.
-- `scripts/check-a11y-contrast.mjs`: PASS (exit 0). The onColour×field
+- `scripts/check/a11y/contrast.mjs`: PASS (exit 0). The onColour×field
   pairs were already in the matrix; no new token pairs were added.
 
 ## Honest limitations

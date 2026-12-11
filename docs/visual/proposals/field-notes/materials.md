@@ -29,3 +29,18 @@ the field researcher; every later surface reuses the same
 paper/stitch/tape/stamp grammar so covers, tool captures, the
 character and the chrome read as pages of one observation log rather
 than a generic portfolio.
+
+
+---
+
+## §15 再制作 作品固有素材・キャラクター同一性台帳（2026-12-10）
+
+Goal 正本 §15.2 / §15.4 に従い、代表 3 作品（`MultiSlicer` → `宇部高専祭ウェブサイト2025` → `青春コンプレックス`）はサイト画面スクリーンショットではなく、各作品固有の確定素材を使用する。
+
+| 対象 | ファイルパス | 解像度 / 形式 | 出典・権利状態 | 本案（K: FIELD NOTES）での役割・表現 |
+| --- | --- | --- | --- | --- |
+| MultiSlicer 製品図版 | `public/proposals/canon/multislicer-artwork.webp` | 1000×580 / WebP | 本人制作プラグインの製品紹介図版の一部（詳細面で ADR-0019 `PortfolioEvidenceNotice` を維持） | Home `FIG.01` 標本プレート・Portfolio 標本シート・Detail 左列 `FIG.01` |
+| MultiSlicer 実装模式図 | `public/proposals/canon/slicing-model.svg` | SVG（自作） | 公開ソースコードに基づく構成図。**必ず「実装の模式図 — プラグインの実行結果ではありません」の注記を併記** | `/portfolio/multislicer` `FIG.02` 観察図版シート |
+| 宇部高専祭 2025 チケット図版 | `public/proposals/canon/festival-ticket.webp` | 1034×566 / WebP | 宇部高専祭 2025 公開グラフィック素材（`public/proposals/canon/festival-LICENSE` 準拠） | Home 左列 `FIG.02`・Portfolio 索引 `02`・Detail 標本プレート |
+| 青春コンプレックス MV カバー | `public/github-profile/works/seishun.webp` | 1200×1200 / WebP | 公開済み MV カバー（darupoi 様、担当は MV 制作のみ） | Home 3 作目・Portfolio 索引 `03`・Detail 標本プレート |
+| キャラクター / ブランド同一性 | 既存 `SiteMark`（黄）・`PetCompanion` | SVG / WebP | 既存ブランド資産の同一性を維持（Home 右下の空スケルトン `MeltyResearcher` を廃止し `NOTE.01 FIELD COLOPHON` へ置換） | `/about` ドシエ印 `FieldSiteMark`＋既存 `PetCompanion` |

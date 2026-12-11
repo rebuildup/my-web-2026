@@ -1,10 +1,10 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { HOSTILE_MD, TECHNICAL_ARTICLE_MD } from '../fixtures/markdown';
-import { PortfolioMarkdown } from './Markdown';
+import { PortfolioMarkdown } from './Markdown.tsx';
 
 /**
  * Portfolio Markdown stories — the visual half of the safety contract
- * pinned in `src/portfolio/markdown.safety.test.tsx` (Issue #435).
+ * pinned in `src/portfolio/markdown/safety.test.tsx` (Issue #435).
  *
  * The tests decide whether the output is CORRECT; these stories decide
  * whether it is READABLE. Both read the same two fixture files, so a

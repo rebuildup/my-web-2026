@@ -1,6 +1,6 @@
 # 解析の同意と拒否 — 拒否状態でも読めるサイト (#495)
 
-- 対象: `src/editorial/analytics/**`（`consent.ts` の判定契約、
+- 対象: `src/editorial/measurement/**`（`consent.ts` の判定契約、
   `AnalyticsGate` / `AnalyticsConsentControl`、GA4 bootstrap）と、
   その結線 `src/routes/__root.tsx`
 - Issue: #495（`privacy(data): 解析Cookieと同意/拒否の挙動を検証`）
@@ -11,8 +11,8 @@
 
 | 項目 | 値 |
 | --- | --- |
-| 描画対象 | `src/editorial/analytics/AnalyticsConsent.stories.tsx` の `Editorial/AnalyticsConsent` → `AllStates`（shipped story を harness が直接 import して描画） |
-| capture 手段 | `pnpm run capture:analytics-consent`（`node scripts/capture-analytics-consent.mjs`。`.tmp/` に Vite harness を生成 → loopback 配信 → Playwright Chromium → `sharp` で WebP 化） |
+| 描画対象 | `src/editorial/measurement/AnalyticsConsent.stories.tsx` の `Editorial/AnalyticsConsent` → `AllStates`（shipped story を harness が直接 import して描画） |
+| capture 手段 | `pnpm run capture:analytics-consent`（`node scripts/capture/site/consent.mjs`。`.tmp/` に Vite harness を生成 → loopback 配信 → Playwright Chromium → `sharp` で WebP 化） |
 | 描画 CSS | リポジトリの Panda 設定（`postcss.config.mjs` → `panda.config.ts`）を harness の Vite build に渡したもの。すなわち実際の `src/styles.css` |
 | viewport / DPR | 1280 x 900 / 1（`fullPage` 撮影） |
 | 生成物サイズ | 1280 x 2068 px、**76 kB** WebP（quality 80、budget 300 kB、最大幅 1600）。帯化（#783）で各状態の stage が高くなったため、Issue #495 時点の 1280 x 1722 px から変わっている |
@@ -21,8 +21,8 @@
 
 Issue は `docs/verification/privacy/analytics-disabled.png` を指定しているが、
 本リポジトリの検証画像は **WebP** で commit する規約であり、
-`scripts/capture-error-state-gallery.mjs`（Issue #501）がその先例である。
-`scripts/capture-analytics-consent.mjs` は `.webp` 以外の出力先を拒否し、
+`scripts/capture-error/state-gallery.mjs`（Issue #501）がその先例である。
+`scripts/capture/site/consent.mjs` は `.webp` 以外の出力先を拒否し、
 中間 PNG は `.tmp/` に置いて削除する。この差分は PR 本文にも記載する。
 
 ## 2. 画面が示している状態
@@ -51,20 +51,20 @@ Issue は `docs/verification/privacy/analytics-disabled.png` を指定してい�
 
 | 対象 | 基準 | 固定している test |
 | --- | --- | --- |
-| 同意判定 | `granted` は保存値 `granted` かつ off-switch 無しのときだけ。それ以外（未保存・不明値・空文字・空白・`setItem` throw）は `unset` = 非計測 | `src/editorial/analytics/consent.test.ts`（34） |
+| 同意判定 | `granted` は保存値 `granted` かつ off-switch 無しのときだけ。それ以外（未保存・不明値・空文字・空白・`setItem` throw）は `unset` = 非計測 | `src/editorial/measurement/consent.test.ts`（34） |
 | GA4 bootstrap | 許可が解決するまで `GoogleAnalytics` は描画されない。描画後も `analyticsMeasurementAllowed()` が偽なら page_view を送らない | `GoogleAnalytics.test.tsx`（26） |
 | 拒否の実効性 | withdraw で `window['ga-disable-<ID>'] = true` と `gtag('consent','update',{…denied})` の両方が発行される。再許可ではフラグを false に戻し、**既に動いているタグに対して** `consent update {analytics_storage:'granted'}` を発行する。保存拒否時は記録も計測も残らない | `AnalyticsConsent.client.test.tsx`（13） |
-| `/admin/*` 除外 | `isAnalyticsMountPath` が `/admin`・`/admin/`・`/admin/**` を偽、`/administration` のような単なる前方一致を真と答える。router は static segment を小文字化して照合するため、`/ADMIN/INVITATIONS/ACCEPT` のような case variant も偽になる。mount 側はこの 1 関数を呼ぶだけである | `src/editorial/analytics/consent.test.ts` の `isAnalyticsMountPath` case |
-| 公開 SSR HTML | `/` `/about` `/contact` の document に `googletagmanager.com` / `gtag(` / consent test id が一切含まれない。query / cookie では武装できない（SSR はどの route でもタグを出さないため、これは「描画されない」ことの確認であって admin 除外の証明ではない。除外の証明は上の行） | `test/integration/analytics-consent.test.ts`（5）、`test/integration/privacy-projection.test.ts`（26） |
+| `/admin/*` 除外 | `isAnalyticsMountPath` が `/admin`・`/admin/`・`/admin/**` を偽、`/administration` のような単なる前方一致を真と答える。router は static segment を小文字化して照合するため、`/ADMIN/INVITATIONS/ACCEPT` のような case variant も偽になる。mount 側はこの 1 関数を呼ぶだけである | `src/editorial/measurement/consent.test.ts` の `isAnalyticsMountPath` case |
+| 公開 SSR HTML | `/` `/about` `/contact` の document に `googletagmanager.com` / `gtag(` / consent test id が一切含まれない。query / cookie では武装できない（SSR はどの route でもタグを出さないため、これは「描画されない」ことの確認であって admin 除外の証明ではない。除外の証明は上の行） | `test/contract/analytics/consent.test.ts`（5）、`test/contract/privacy/projection.test.ts`（26） |
 | 公開する情報 | 生きた `page_view` の param は `page_path` / `page_location` / `page_title` のみ。query は strip され、owner 未承認データの検出器に掛からない | `privacy-projection.test.ts` の granted case |
 
 ## 4. 実行手順
 
 ```bash
 # 判定契約・GA4 bootstrap・request-level 要件（workerd pool）
-pnpm exec vitest run src/editorial/analytics \
-  test/integration/analytics-consent.test.ts \
-  test/integration/privacy-projection.test.ts
+pnpm exec vitest run src/editorial/measurement \
+  test/contract/analytics/consent.test.ts \
+  test/contract/privacy/projection.test.ts
 
 # DOM / localStorage を伴う同意 UI の挙動（happy-dom pool）
 pnpm run test:client

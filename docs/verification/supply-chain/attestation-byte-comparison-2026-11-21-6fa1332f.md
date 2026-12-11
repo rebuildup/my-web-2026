@@ -13,10 +13,10 @@ Phase B 照合は `release-0-11-0 → main` 統合と tag 作成
 - `b77ab61e`（run 44896660153）: Playwright axe が `/stack` の
   `target-size` と `/contact` の `link-in-text-block` の新規違反を
   検出 → PR #1120 で修正
-- `fd65b5eb`（run 44899508352）: `e2e/a11y/keyboard-navigation.spec.ts`
+- `fd65b5eb`（run 44899508352）: `browser/a11y/keyboard-navigation.spec.ts`
   が文書化された `reactions disabled` marker を要求するのに対し、
   f883ebb0 の中立文言が marker を失っていた → PR #1121 で修正
-- `1e2e3cbd`（run 44901094773）: `e2e/smoke.spec.ts` と
+- `1e2e3cbd`（run 44901094773）: `browser/smoke.spec.ts` と
   `EXPECTED_SECTION_COUNTS['/']` が HOME の 5 節契約を pin していたが、
   v13 sponsored zone で 6 節になっていた → PR #1122 で修正
 

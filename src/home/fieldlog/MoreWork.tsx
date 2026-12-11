@@ -1,7 +1,6 @@
 import { css } from '../../../styled-system/css';
-import { FigStamp, SpecimenFigure } from '../../editorial/field-notes';
+import { FieldActionLink, FigStamp, SpecimenFigure } from '../../editorial/field-notes';
 import type { CanonLeadRow } from '../../editorial/field-notes/canon';
-import { Button } from '../../editorial/primitives/Button';
 
 /**
  * FieldLogMoreWork — the home's third lead work, mounted as the
@@ -44,6 +43,8 @@ export function FieldLogMoreWork({ work }: { work?: CanonLeadRow }) {
 				href={`/portfolio/${work.slug}`}
 				loading="lazy"
 				annotation={work.materialCaption}
+				plateScale="square"
+				compact
 				linkTestId="home-hero-more-work"
 				linkData={{ slug: work.slug }}
 			/>
@@ -51,6 +52,9 @@ export function FieldLogMoreWork({ work }: { work?: CanonLeadRow }) {
 				<p
 					className={css({
 						margin: '0',
+						display: 'inline-flex',
+						alignItems: 'baseline',
+						gap: '2',
 						fontFamily: 'mono',
 						fontSize: 'xs',
 						letterSpacing: '0.08em',
@@ -95,14 +99,13 @@ export function FieldLogMoreWork({ work }: { work?: CanonLeadRow }) {
 					担当は{work.roleJa}。歌唱・イラスト等のクレジットは作品詳細へ。
 				</p>
 				<div className={css({ marginBlockStart: '5' })}>
-					<Button
-						as="a"
+					<FieldActionLink
 						href={`/portfolio/${work.slug}`}
 						variant="secondary"
 						data-testid="home-hero-more-detail"
 					>
 						MV制作を見る
-					</Button>
+					</FieldActionLink>
 				</div>
 			</div>
 		</div>

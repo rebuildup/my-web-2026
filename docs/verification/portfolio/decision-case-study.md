@@ -1,6 +1,6 @@
 # portfolio ケーススタディ要素の実描画証跡 (Issue #519)
 
-対象は `src/portfolio/components/PortfolioCaseStudy.tsx` — 作品 1 件の
+対象は `src/portfolio/components/entry/PortfolioCaseStudy.tsx` — 作品 1 件の
 目的 / 選択肢 / 決定 / 検証結果を、**確定事実・当時の推測・現在の評価**の
 3 区分に分けて表示する要素。汎用の振り返り文ではなく、各記述がどの
 確度の主張かを読者が区別できることが要件。
@@ -9,9 +9,9 @@
 
 | 項目 | 値 |
 | --- | --- |
-| 描画対象 | `src/portfolio/components/PortfolioCaseStudy.stories.tsx` の `Default` story（story 自身の `render()` 出力） |
+| 描画対象 | `src/portfolio/components/entry/PortfolioCaseStudy.stories.tsx` の `Default` story（story 自身の `render()` 出力） |
 | fixture | `src/portfolio/fixtures/case-study.ts` — `my-web-2026` 自身。repository が公開済みの作品で、未公開素材は使っていない |
-| capture 手段 | `node scripts/capture-portfolio-case-study.mjs`（`.tmp/` に Vite harness を生成 → loopback 配信 → Playwright Chromium → PNG） |
+| capture 手段 | `node scripts/capture-portfolio/case-study.mjs`（`.tmp/` に Vite harness を生成 → loopback 配信 → Playwright Chromium → PNG） |
 | viewport / DPR | 1440 x 900 / 1、`fullPage`（成果物 1440 x 1181 px） |
 | 成果物 | `docs/verification/portfolio/decision-case-study.png`（252,679 bytes） |
 | 出力形式 | Issue が `decision-case-study.png` を名指しするため PNG。WebP budget の対象外 |
@@ -19,7 +19,7 @@
 | 本番非破壊 | 外部通信なし。loopback 配信のみ。deploy / binding / secret の読み出しは無い |
 
 `build-storybook` がこの repository では manager-only の静的ビルドに
-なるため（`scripts/capture-error-state-gallery.mjs` 参照）、capture は
+なるため（`scripts/capture-error/state-gallery.mjs` 参照）、capture は
 story module を直接 import する harness で行う。撮影されるのは
 Storybook surface と同一の `render()` 出力であり、乖離しない。
 
@@ -41,7 +41,7 @@ Storybook surface と同一の `render()` 出力であり、乖離しない。
 
 capture script は撮影に先立ち、描画された DOM を読み戻して以下を
 assert する。1 つでも欠ければ非 zero で終了する
-（`evaluateObservation`、`scripts/capture-portfolio-case-study.test.mjs`
+（`evaluateObservation`、`scripts/capture-portfolio/case-study.test.mjs`
 が pure 部分を単体テストする）。
 
 | 項目 | 判定 |
@@ -55,7 +55,7 @@ assert する。1 つでも欠ければ非 zero で終了する
 
 fixture の各文の根拠:
 
-- `確定事実` — `src/portfolio/seed.ts` の `motivationMd` /
+- `確定事実` — `src/portfolio/data/seed.ts` の `motivationMd` /
   `architectureMd` / `evidenceMd`、`docs/personal/domain.md` §8/§9、
   shipped の 0.1.0 release 記録（2026-09-11）。いずれも公開済みの
   記述の再掲であり、新しい事実を作っていない。
@@ -75,7 +75,7 @@ fixture の各文の根拠:
 ## 5. 再現手順
 
 ```bash
-node scripts/capture-portfolio-case-study.mjs
+node scripts/capture-portfolio/case-study.mjs
 # → docs/verification/portfolio/decision-case-study.png
 # → .tmp/portfolio-case-study/report.json（観測値と判定）
 ```

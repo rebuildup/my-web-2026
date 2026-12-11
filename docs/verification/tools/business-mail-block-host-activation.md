@@ -6,7 +6,7 @@
 - host: `my-web-2026` ブランチ `771`（base `release-0-8-1`）
 - 測定日: 2026-11-03
 - 測定環境: ローカル preview（`pnpm run build` →
-  `node scripts/sync-cf-build-output.mjs` → `vite preview --port 4392 --strictPort`、
+  `node scripts/sync-cf/build-output.mjs` → `vite preview --port 4392 --strictPort`、
   `http://127.0.0.1:4392`）、Chromium（`@playwright/test` の bundled Chromium）
 - 測定の再現手順: 上記 preview を起動し、本記録のための計測スクリプト
   （`.tmp/capture-771.mjs`、**リポジトリには含めない**）で `/tools/business-mail-block`
@@ -15,7 +15,7 @@
   実行して WebP を撮る。
 
 > この記録は **実測値**の記録である。owner 承認の記録ではない
-> （AGENTS.md §6 / `docs/runbook/issue-lifecycle.md`）。
+> （AGENTS.md §6 / `docs/runbook/review/issue-lifecycle.md`）。
 
 ## 1. 成果物の実測
 

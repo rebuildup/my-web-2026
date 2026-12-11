@@ -12,7 +12,7 @@
 - 記録した項目数: **21**
 - スクリーンショット: **34 WebP**（PNG はコミットしていない）
 
-ルート一覧は `quality/route-coverage.json` の `audience: "public"` と `src/routes/**` を突き合わせ、
+ルート一覧は `quality/release/route-coverage.json` の `audience: "public"` と `src/routes/**` を突き合わせ、
 `/sitemap.xml` の実出力で補完した。動的ルートは route pattern ごとに 1 件を実測した。
 
 | # | route pattern | 実測 URL | 根拠 | 撮影 |
@@ -44,8 +44,8 @@
 ## 2. 方法
 
 - worktree: `/Users/rebui/work/my-web-2026/.767`（branch `767`）
-- `pnpm run build` → `node scripts/sync-cf-build-output.mjs` → `vite preview --port 4398 --strictPort`
-- ローカル D1 に migration 0001–0010 を適用し、`scripts/seed-portfolio.mjs` で 6 件を投入。
+- `pnpm run build` → `node scripts/sync-cf/build-output.mjs` → `vite preview --port 4398 --strictPort`
+- ローカル D1 に migration 0001–0010 を適用し、`scripts/seed/portfolio.mjs` で 6 件を投入。
 - Playwright（Chromium）で `networkidle` + `document.fonts.ready` 後に測定。
   - viewport: 390×844 / 1440×900、`deviceScaleFactor: 2`
   - light は全 11 ルート、dark は主要 5 ルート（`/`, `/about`, `/portfolio`, `/tools`, `/design-system`）を 1440 で撮影
@@ -60,20 +60,20 @@
 
 ## 3. 既知のフィクスチャ制約（先に読む）
 
-- **PERIOD の空欄**: `scripts/seed-portfolio.mjs` は `period_label` に `NULL` を書く。
-  一方 `src/portfolio/seed.ts` には `2025-09 - present` などの label が存在する。
+- **PERIOD の空欄**: `scripts/seed/portfolio.mjs` は `period_label` に `NULL` を書く。
+  一方 `src/portfolio/data/seed.ts` には `2025-09 - present` などの label が存在する。
   したがって「空の `<dd>`」はローカル seed の欠落と、コンポーネント側の null 未処理の
   両方に由来する。コンポーネント側の事実は seed に依存しない（`periodLabel` は schema 上 nullable）。
 - **Pinned が出ない**: 同じ seed script が `pinned = 0` を固定している。
   Pinned badge と accent facet がローカルで見えないのはデータ由来で、UI の欠落ではない。
-- **cover 画像が出ない**: `src/portfolio/seed.ts` の 6 件はすべて `media: []`。
+- **cover 画像が出ない**: `src/portfolio/data/seed.ts` の 6 件はすべて `media: []`。
   `/portfolio` のカードが cover なしで描画されるのは shipped seed の状態であり、
   本番の media 状態はこの環境から観測できない。カードの grid 欠陥は cover なしのときに必ず出る。
 - **reactions / access counter の disabled 表示**: ローカルに
   `MY_WEB_2026_CONSUMER_API_KEY` がないため、`/` に
-  `reactions disabled — consumer API key not configured (run scripts/bootstrap-home-api-key.mjs)`
+  `reactions disabled — consumer API key not configured (run scripts/bootstrap-home/api-key.mjs)`
   と `COUNTER DISABLED` が出る。これは開発状態のメッセージであり、公開コピーの slop としては記録しない。
-- **`seed-tools.mjs --execute`**: `executeSqlFile is not defined` で失敗する。
+- **`scripts/seed/tools.mjs --execute`**: `executeSqlFile is not defined` で失敗する。
   `/tools` は `src/tools/manifest.json` から描画されるため、スクリーンショットには影響しない。
   スクリプト側の不具合として記録だけ残す。
 - **fullPage の fixed 要素**: pet と「解析の設定」ボタンは `position: fixed` のため、
@@ -93,12 +93,12 @@
 
 | 通し番号 | ルート | パターン番号 | 観測した事実（セレクタ / スクショ位置） | 深刻度 | 該当するコンポーネントファイル |
 | --- | --- | --- | --- | --- | --- |
-| 1 | `/` | 6 | `img[data-motion]` の pet（fixed, z-index 30, 390 で 60×64px, box 306–366 × 708–772）が、NOW セクション lead `p`（box 16–374 × 704–781）の右下 2 行の右端に重なる。初期ビューポートで「最後に動いた日・そこに入れている量です。」の右端が隠れる（390×844 の実ビューポート再測定）。 | 高 | `src/editorial/pet/PetSprite.tsx`, `src/home/composer.tsx` |
-| 2 | `/about` | 6 | 同じ pet が Identity lead `p`（box 16–374 × 751–802）の 1 行目の末尾に重なる（pet 306–366 × 708–772）。390×844 の実ビューポートで「学校・制作・開発の surface が分かれても、」の右端が pet の下に入る。 | 中 | `src/editorial/pet/PetSprite.tsx`, `src/about/components/AboutPage.tsx` |
-| 3 | `/portfolio` | 9 | 1440 で `article` は 960px 幅、`grid-template-columns: 309.328px 618.672px`。cover が null のため child は 1 つだけになり、4fr 列（x=240, w=309）に置かれる。残り 618px は空で、`h3` も 309px 幅に折り返す。seed 6 件はすべて `media: []`。 | 高 | `src/portfolio/components/ProjectCard.tsx`（grid 116 行、cover 123 行） |
-| 4 | `/portfolio` | 7 | 各カードの `<dl>` は Role を `hasRole` で落とすが、Period は無条件。6/6 カードで `PERIOD` の `<dd>` が空（`portfolio-index-1440-light.webp` / `portfolio-index-390-light.webp`）。 | 中 | `src/portfolio/components/ProjectCard.tsx` 221–246 行 |
-| 5 | `/portfolio` | 4 | 6 枚の `article` が同じ構造・同じ重みで並ぶ。facet badge は 6/6 が `Develop` 1 つだけ、Pinned badge は seed の `pinned=0` で出ず、cover もない。一覧は「pinned / featured」の差を表現できない。 | 低 | `ProjectCard.tsx`, `scripts/seed-portfolio.mjs` 88 行 |
-| 6 | `/portfolio/$slug` | 7 | SectionHeading の eyebrow が裸の `08`。ページ内に 01–07 は存在しない。description は `Canonical sort 順 (pinned → display_order → updated_at → id) で隣接する project。` で、DB の列名を公開コピーに出している（`portfolio-detail-1440-light.webp` 下部）。 | 中 | `src/portfolio/components/PortfolioDetail.tsx` 391–393 行 |
+| 1 | `/` | 6 | `img[data-motion]` の pet（fixed, z-index 30, 390 で 60×64px, box 306–366 × 708–772）が、NOW セクション lead `p`（box 16–374 × 704–781）の右下 2 行の右端に重なる。初期ビューポートで「最後に動いた日・そこに入れている量です。」の右端が隠れる（390×844 の実ビューポート再測定）。 | 高 | `src/editorial/mascot/art/PetSprite.tsx`, `src/home/chrome/composer.tsx` |
+| 2 | `/about` | 6 | 同じ pet が Identity lead `p`（box 16–374 × 751–802）の 1 行目の末尾に重なる（pet 306–366 × 708–772）。390×844 の実ビューポートで「学校・制作・開発の surface が分かれても、」の右端が pet の下に入る。 | 中 | `src/editorial/mascot/art/PetSprite.tsx`, `src/about/components/AboutPage.tsx` |
+| 3 | `/portfolio` | 9 | 1440 で `article` は 960px 幅、`grid-template-columns: 309.328px 618.672px`。cover が null のため child は 1 つだけになり、4fr 列（x=240, w=309）に置かれる。残り 618px は空で、`h3` も 309px 幅に折り返す。seed 6 件はすべて `media: []`。 | 高 | `src/portfolio/components/cards/Tile.tsx`（grid 116 行、cover 123 行） |
+| 4 | `/portfolio` | 7 | 各カードの `<dl>` は Role を `hasRole` で落とすが、Period は無条件。6/6 カードで `PERIOD` の `<dd>` が空（`portfolio-index-1440-light.webp` / `portfolio-index-390-light.webp`）。 | 中 | `src/portfolio/components/cards/Tile.tsx` 221–246 行 |
+| 5 | `/portfolio` | 4 | 6 枚の `article` が同じ構造・同じ重みで並ぶ。facet badge は 6/6 が `Develop` 1 つだけ、Pinned badge は seed の `pinned=0` で出ず、cover もない。一覧は「pinned / featured」の差を表現できない。 | 低 | `ProjectCard.tsx`, `scripts/seed/portfolio.mjs` 88 行 |
+| 6 | `/portfolio/$slug` | 7 | SectionHeading の eyebrow が裸の `08`。ページ内に 01–07 は存在しない。description は `Canonical sort 順 (pinned → display_order → updated_at → id) で隣接する project。` で、DB の列名を公開コピーに出している（`portfolio-detail-1440-light.webp` 下部）。 | 中 | `src/portfolio/components/entry/PortfolioDetail.tsx` 391–393 行 |
 | 7 | `/portfolio/$slug` | 7 | `ROLE / Solo developer` の隣に `PERIOD` の `<dt>` だけが残り、`<dd>` が空（`portfolio-detail-1440-light.webp`、`portfolio-detail-390-light.webp`）。 | 中 | `PortfolioDetail.tsx` 239–241 行 |
 | 8 | `/projects/dotfiles` | 5 | hero の pill `user-level config` / `agent wiring` / `runtime secrets` が、直上の subtitle `ユーザー設定・エージェント配線・実行時 secret 注入` を英訳して並べている。同じ情報が同じ面に 2 回出る。 | 低 | `src/projects/DotfilesIntroductionPage.tsx` hero |
 | 9 | `/projects/dotfiles` | 7 | README 5 節のそれぞれが `02.N — README` の eyebrow と `README の「…」を読む` のリンクを持ち、README という語が各節で 2 回反復する（hero の blockquote と provenance を除いても 10 回）。 | 低 | `DotfilesIntroductionPage.tsx` 545, 646 行 |
@@ -111,8 +111,8 @@
 | 16 | `/tools` | 4 | 15 件すべてが同じ `repeat(2, minmax(0, 1fr))` の grid と同じカード recipe で、特定の Tool だけ大きい slot を持つことはない。いまは 15 件すべて `same_origin_static` で `host_disabled` が 0 件のため、available / planned の節分けも画面には出ない。 | 低 | `src/routes/tools.index.tsx` grid |
 | 17 | `/tools` | 7 | section description が `このページから開けます。カードを選ぶとツールが開きます。`。hero の「開けるものと準備中のものに分けて並べています」に続けて、同じ操作を 2 文で言い直している。 | 低 | `src/routes/tools.index.tsx` |
 | 18 | `/contact` | 7 | 掲載 gate が hero の `掲載されていない channel は現在 re-verified されていないため、ここには載せていません。` と section description の `Channel は 30 日以内に deploy-time で再検証されたものだけを掲載しています。` に二重に出る。hero 内でも 掲載 / 載せ が 2 文連続する。 | 低 | `src/contact/page.tsx` 107, 140 行 |
-| 19 | `/` | 7 | footer が `05 — Contact` の後に `04 — Edition` と大きな `04` を出す（`home-1440-light.webp` 最下部）。section 見出しと同じ mono / uppercase の番号付き eyebrow 形式なので、05 の後に 2 つ目の 04 が来たように読める。文字列は `aria-hidden` だが、視覚的な並びは残る。 | 低 | `src/home/footer.tsx` 65–81 行 |
-| 20 | `/design-system` | 1 | `div.h_220vh` が `repeating-linear-gradient(45deg, {colors.bg.subtle} 0 12px, transparent 12px 24px)` を 220vh にわたって敷く。公開セットで唯一の gradient で、1440 の part2 では対角線の帯が画面の大部分を占める。コメントどおり Issue #486 の CLS fixture であり、製品の装飾ではない。 | 低 | `src/routes/design-system/sections/ImageCls.tsx` 130–133 行 |
+| 19 | `/` | 7 | footer が `05 — Contact` の後に `04 — Edition` と大きな `04` を出す（`home-1440-light.webp` 最下部）。section 見出しと同じ mono / uppercase の番号付き eyebrow 形式なので、05 の後に 2 つ目の 04 が来たように読める。文字列は `aria-hidden` だが、視覚的な並びは残る。 | 低 | `src/home/chrome/footer.tsx` 65–81 行 |
+| 20 | `/design-system` | 1 | `div.h_220vh` が `repeating-linear-gradient(45deg, {colors.bg.subtle} 0 12px, transparent 12px 24px)` を 220vh にわたって敷く。公開セットで唯一の gradient で、1440 の part2 では対角線の帯が画面の大部分を占める。コメントどおり Issue #486 の CLS fixture であり、製品の装飾ではない。 | 低 | `src/routes/design-system/sections/widgets/ImageCls.tsx` 130–133 行 |
 | 21 | `/admin/login` | 7 | `00 — ADMIN` の番号付き eyebrow が、他に番号付きセクションを持たない単一画面の左上に出る（`admin-login-1440-light.webp`）。00 が属する系列が画面上にない。 | 低 | `src/routes/admin.login.tsx` |
 
 ### 参考（AI Slop パターン外・件数に含めない）
@@ -152,7 +152,7 @@
    `max-width` か rest position を調整し、テキストと重ならない位置に置く。
 3. **`PERIOD` の null 処理（中）** — `ProjectCard` と `PortfolioDetail` の両方で、
    Role と同じく `periodLabel` が null / 空のとき `<dt>/<dd>` を落とす。
-   `scripts/seed-portfolio.mjs` も `src/portfolio/seed.ts` の label を書くよう直す
+   `scripts/seed/portfolio.mjs` も `src/portfolio/data/seed.ts` の label を書くよう直す
    （seed の修正は UI 修正とは別の commit にする）。
 4. **`/portfolio/$slug` の `08` と sort 説明（中）** — 単独の `08` を削除するか、
    ページ内の 01–07 と接続する。`display_order` / `updated_at` は読み手の語彙ではないので、

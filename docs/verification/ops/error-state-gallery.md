@@ -1,6 +1,6 @@
 # エラー状態のギャラリー — 404 / 503 / 依存取得失敗の復帰導線 (#501)
 
-- 対象: `src/editorial/error-states/**`（failure surface の contract + 3 component）と、その router への結線 `src/router.tsx`
+- 対象: `src/editorial/errors/**`（failure surface の contract + 3 component）と、その router への結線 `src/router.tsx`
 - Issue: #501（`ops(reliability): エラーページの復帰・再試行の導線を整備`）
 - 成果物: `docs/verification/ops/error-state-gallery.webp`
 - 状態: **本 Issue で実装・検証済み**。残る未決事項は §7 に列挙
@@ -9,8 +9,8 @@
 
 | 項目 | 値 |
 | --- | --- |
-| 描画対象 | `src/editorial/error-states/error-states.stories.tsx` の `Editorial/ErrorStates` → `Gallery`（shipped story を harness が直接 import して描画） |
-| capture 手段 | `pnpm run capture:error-states`（`node scripts/capture-error-state-gallery.mjs`。`.tmp/` に Vite harness を生成 → loopback 配信 → Playwright Chromium → `sharp` で WebP 化） |
+| 描画対象 | `src/editorial/errors/error-states.stories.tsx` の `Editorial/ErrorStates` → `Gallery`（shipped story を harness が直接 import して描画） |
+| capture 手段 | `pnpm run capture:error-states`（`node scripts/capture-error/state-gallery.mjs`。`.tmp/` に Vite harness を生成 → loopback 配信 → Playwright Chromium → `sharp` で WebP 化） |
 | 描画 CSS | リポジトリの Panda 設定（`postcss.config.mjs` → `panda.config.ts`）を harness の Vite build に渡したもの。すなわち実際の `src/styles.css` |
 | viewport / DPR | 1440 x 900 / 1（`fullPage` 撮影） |
 | 生成物サイズ | 1440 x 2768 px、**114 kB** WebP（quality 80、budget 300 kB） |
@@ -18,7 +18,7 @@
 | 再現性 | **encode 段は決定的、ブラウザ撮影は byte 再現ではない**（プロセス間でも差が出る）。再生成は視覚的に同一であることを目標とする |
 | 本番非破壊 | 既定で外部通信なし。local harness build と loopback 配信のみ。deploy / remote binding / secret 値の読み出しは無い |
 
-Issue は `.png` 経路を指定しているが、本リポジトリで **初めて commit する画像 artefact** であり、PNG のままでは 1440x2768 の本文稠密画面に対して検証 artefact として大きすぎる（117,188 bytes → WebP 114 kB、quality 80、budget 300 kB）ため **`.webp`** を commit した。`scripts/capture-error-state-gallery.mjs` は `.webp` 以外の出力先を拒否し、中間 PNG は削除する。
+Issue は `.png` 経路を指定しているが、本リポジトリで **初めて commit する画像 artefact** であり、PNG のままでは 1440x2768 の本文稠密画面に対して検証 artefact として大きすぎる（117,188 bytes → WebP 114 kB、quality 80、budget 300 kB）ため **`.webp`** を commit した。`scripts/capture-error/state-gallery.mjs` は `.webp` 以外の出力先を拒否し、中間 PNG は削除する。
 
 ## 2. 画面が示している条件
 
@@ -38,7 +38,7 @@ Issue は `.png` 経路を指定しているが、本リポジトリで **初め
 
 ## 3. 公開情報 / 非公開情報の監査表
 
-宣言は `src/editorial/error-states/contract.ts` にあり、テストで固定している。
+宣言は `src/editorial/errors/rules/contract.ts` にあり、テストで固定している。
 
 ### 公開する情報
 
@@ -58,7 +58,7 @@ Issue は `.png` 経路を指定しているが、本リポジトリで **初め
 | throwable（message / stack / `cause`） | component に `error` prop が存在しない。描画経路が構造的に無い |
 | binding 詳細（SQL / row count / D1 database id / R2 key） | 公開文言は binding 名すら出さない |
 | runtime 識別子（request id / colo / Worker version / env 名） | 出さない |
-| 第三者サービスの identity / SLA | promoted な外部 integration が存在しない（`docs/domain/integrations.md`） |
+| 第三者サービスの identity / SLA | promoted な外部 integration が存在しない（`docs/domain/surface/integrations.md`） |
 
 ### 既知の例外（測定済み・隠していない）
 
@@ -67,7 +67,7 @@ Issue は `.png` 経路を指定しているが、本リポジトリで **初め
 - 経路: TanStack Router の `Match.tsx` が match state を payload に載せる際、フレームワーク同梱の `ShallowErrorPlugin` が `Error` を `{ message }` のみに直列化する（`NODE_ENV` による分岐は無い）。
 - つまり **stack と `cause` は出ないが、message は page source に出る**。どの message が乗るかは loader の throw 契約に依存する。`release-0-6-3` で merge した Issue #457 以降、`/portfolio/**` と `/about` は `src/portfolio/public-errors.ts` で `portfolio_unavailable (ref=…)` に正規化されるため、この経路では binding 詳細は乗らない。正規化していない loader は依然として `D1_ERROR: no such table: …` のような runtime message を載せうる。
 - component 側から除去する手段は無い。唯一の手段は custom `startInstance` だが、AGENTS.md §2 により ADR 無しでは導入不可。
-- `test/integration/error-states.test.ts` が両方を固定している。(a) 訪問者が読む document には一切含まれない / (b) payload は `new Error("<message>")` 1 個のみで stack を含まず、`/portfolio/<unknown>` では #457 の redaction 契約どおり `portfolio_unavailable (ref=<16 hex>)` になる。将来フレームワークが payload に情報を増やしたら、または redaction 境界が失われたら、このテストが落ちる。
+- `test/contract/errors/states.test.ts` が両方を固定している。(a) 訪問者が読む document には一切含まれない / (b) payload は `new Error("<message>")` 1 個のみで stack を含まず、`/portfolio/<unknown>` では #457 の redaction 契約どおり `portfolio_unavailable (ref=<16 hex>)` になる。将来フレームワークが payload に情報を増やしたら、または redaction 境界が失われたら、このテストが落ちる。
 - SSR render 失敗ではこの例外すら残らない。React が出す `data-msg` / `data-stck` 付き error template を含む document 全体を `src/server.ts` が fallback に置き換えるため、message も stack も served HTML に入らない（§5.1 で実測）。
 
 ## 4. 外部通信と依存の監査
@@ -76,8 +76,8 @@ Issue は `.png` 経路を指定しているが、本リポジトリで **初め
 
 | 相手 | 通信 | 起動側 | 可読性に必要か | 根拠 |
 | --- | --- | --- | --- | --- |
-| Google Analytics 4 | measurement script + page_view | browser | **不要** | `src/editorial/analytics/GoogleAnalytics.tsx`（ID は任意） |
-| 第三者 API | **無し** | — | — | `docs/domain/integrations.md`（Current state: promoted なし） |
+| Google Analytics 4 | measurement script + page_view | browser | **不要** | `src/editorial/measurement/GoogleAnalytics.tsx`（ID は任意） |
+| 第三者 API | **無し** | — | — | `docs/domain/surface/integrations.md`（Current state: promoted なし） |
 
 SSR render 失敗時の standalone fallback document（§5.1）は、外部 stylesheet も analytics script も読み込まない（inline CSS と素の anchor のみ）。したがって第三者をすべて block した環境でも同じ内容が読める。
 
@@ -89,7 +89,7 @@ SSR render 失敗時の standalone fallback document（§5.1）は、外部 styl
 | --- | --- | --- |
 | `/` | D1（access counter / reactions）、R2（media） | `src/routes/index.tsx` |
 | `/portfolio` | D1 | `src/portfolio/public.ts` |
-| `/about` | D1（experience subset） | `src/about/public.ts` → `src/portfolio/load.ts` |
+| `/about` | D1（experience subset） | `src/about/render/public.ts` → `src/portfolio/load.ts` |
 | `/tools` | **無し**（build 時に `manifest.json` を import） | `src/tools/registry.ts` |
 | `/contact` | **無し**（build 時に `channels.json` を import） | `src/contact/public.ts` |
 
@@ -97,7 +97,7 @@ SSR render 失敗時の standalone fallback document（§5.1）は、外部 styl
 
 ## 5. SSR での実測（CI が常時回す）
 
-`test/integration/error-states.test.ts`（`SELF.fetch` → `src/server.ts` → TanStack Start → `getRouter()`）。スクリーンショットだけでは証明にならないので、実パイプライン側の観測を別途固定する。
+`test/contract/errors/states.test.ts`（`SELF.fetch` → `src/server.ts` → TanStack Start → `getRouter()`）。スクリーンショットだけでは証明にならないので、実パイプライン側の観測を別途固定する。
 
 | 観測 | 実測 |
 | --- | --- |
@@ -121,7 +121,7 @@ loader 失敗が 500 で返るのは TanStack Router の仕様であり、本 Is
 
 React の Error Boundary は **server-side rendering 中の例外を捕捉しない**。route component が初回 SSR で throw すると、React は client-rendered boundary の marker (`<!--$!--><template …></template>`) を出し、TanStack Start の streaming handler は **200 のまま**部分的な document を返す。この場合 router の `defaultErrorComponent` は一度も描画されず、dev では例外 message と stack が served HTML に入る。
 
-`src/server.ts` は SSR handler の HTML response を読み、marker を検出したら `src/editorial/error-states/ssr-fallback.ts#renderSsrFailureDocument` の standalone document に差し替える（`settleSsrDocumentResponse`）。文言・代替面・`data-error-*` 属性は hydrated surface と同じ `contract.ts` から導出する。
+`src/server.ts` は SSR handler の HTML response を読み、marker を検出したら `src/editorial/errors/fallback/ssr.ts#renderSsrFailureDocument` の standalone document に差し替える（`settleSsrDocumentResponse`）。文言・代替面・`data-error-*` 属性は hydrated surface と同じ `contract.ts` から導出する。
 
 | 観測 | 実測 |
 | --- | --- |
@@ -131,7 +131,7 @@ React の Error Boundary は **server-side rendering 中の例外を捕捉しな
 | 外部通信 | 無し（inline CSS、`<script>` 無し） |
 | 非 HTML response / 正常 document | 変更しない（`settleSsrDocumentResponse` は `content-type` が `text/html` のときだけ読む。正常 document は同じ status / headers で再構築） |
 | JSON-LD script 内に marker 文字列を含む正常 document | **置換しない**（`script` / `style` の body は markup ではなく text なので、走査前に除外する。D1 の `title` / `summary` は `CreativeWorkJsonLd` で script 内へ直列化されるため、これが無いと作品説明に marker 文字列を含むだけで正常な 200 が 500 fallback に置換される） |
-| 回帰テスト（CI） | `src/editorial/error-states/ssr-fallback.test.ts` が dev / production 両方の React marker、raw-text 内 marker の除外、query 保持、全 href の escape、throwable 非公開、stream reject、非 HTML の pass-through、fallback 側のみ弱い代替面注記を固定 |
+| 回帰テスト（CI） | `src/editorial/errors/fallback/ssr.test.ts` が dev / production 両方の React marker、raw-text 内 marker の除外、query 保持、全 href の escape、throwable 非公開、stream reject、非 HTML の pass-through、fallback 側のみ弱い代替面注記を固定 |
 
 live の throw を commit した route で常時再現することはしない（壊れた route を出荷しないため）。代わりに response 層の変換を、React が実際に出す marker の形で固定している。
 

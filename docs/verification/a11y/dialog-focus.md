@@ -20,7 +20,7 @@
 | `role="dialog"` / `aria-modal` | 0 件 | 対象（rule はあるが、出荷コードに該当なし） |
 | popover（`popover` 属性） | 0 件 | 対象外（実在しない） |
 | menu ボタン（`aria-haspopup` / `role="menu"`） | 0 件 | 対象外（実在しない） |
-| 開閉メニュー（`aria-expanded` の trigger ＋ `hidden` の panel） | `src/editorial/nav/PublicNav.tsx` の mobile menu（disclosure） | **対象（静的 gate のみ）**。gate が列挙し、`Escape` で閉じる menu に focus hand-back が無いと違反にする。**browser 実測はしない**（runtime の実測は Issue #394 の `e2e/a11y/keyboard-navigation.spec.ts` が既に担っている） |
+| 開閉メニュー（`aria-expanded` の trigger ＋ `hidden` の panel） | `src/editorial/menu/PublicNav.tsx` の mobile menu（disclosure） | **対象（静的 gate のみ）**。gate が列挙し、`Escape` で閉じる menu に focus hand-back が無いと違反にする。**browser 実測はしない**（runtime の実測は Issue #394 の `browser/a11y/keyboard-navigation.spec.ts` が既に担っている） |
 
 「実在しないもの」は作らない。fixture は **既存 primitive の組み合わせ**で
 状態を再現する申し立てであり、出荷 component をコピーしない。
@@ -71,7 +71,7 @@ close 経路を消す / 独自実装で focus を戻さない）を赤にする*
 | `*.stories.tsx` | Storybook の story はコンポーネントのプレビュー用ハーネスであり、訪問者が到達する表面ではない（コンポーネント本体は別途走査される） |
 | `**/fixtures/**` | fixture は形を持つために存在し、本 gate が拒否する形も含む |
 | `src/routes/design-system/**` | リポジトリ内部のコンポーネントギャラリーであり、公開表面ではない。**出荷している picker を mount する**が、component 本体は `src/home/reactions/widget.tsx` で走査される |
-| mobile menu の **runtime** 実測（browser） | 静的 gate は menu の契約を宣言する。menu を **ブラウザで駆動する**測定は Issue #394 の `e2e/a11y/keyboard-navigation.spec.ts` が既に担っているため、本 PR は重複して作らない |
+| mobile menu の **runtime** 実測（browser） | 静的 gate は menu の契約を宣言する。menu を **ブラウザで駆動する**測定は Issue #394 の `browser/a11y/keyboard-navigation.spec.ts` が既に担っているため、本 PR は重複して作らない |
 | `popover` 属性 / `role="menu"` | 出荷コードに 0 件（実在しないものは作らない） |
 | focus ring の見た目（コントラスト・視認性） | 機械では判定しない。Issue #399 の gate と人が評価する |
 | スクリーンリーダーの読み上げ・MCA 順序 | 機械では判定しない。人が評価する |
@@ -183,7 +183,7 @@ capture は **同じ測定を 2 回** 走らせる:
 | A | `src/home/reactions/widget.tsx` の `dialog.showModal()` を `dialog.show()` に置き換え（非 modal にする） | `pnpm run a11y:dialog-focus:check` が **exit 1**（`dialog-non-modal-open`）。`pnpm run capture:a11y-dialog-focus` も **exit 1**（`:modal` が false / 背景が inert でない / `Escape` で閉じない / focus が戻らない）で成果物を書かない |
 | B | `fail` fixture の期待 rule を 1 つ減らす | gate が **exit 1**（`fixture-fail-not-detected`） |
 | C | `src/home/reactions/widget.tsx` の `dialog.close()` を消す（ダイアログを閉じる手段を無くす） | `pnpm run a11y:dialog-focus:check` が **exit 1**（`dialog-escape-close-missing`）。`Escape` キーの handler が `preventDefault()` でネイティブの既定を消しており、代替の `dialog.close()` も無いため、trap になる |
-| D | `src/editorial/nav/PublicNav.tsx` の `Escape` ハンドラから trigger への `.focus()` を外す（menu の focus hand-back を無くす） | `pnpm run a11y:dialog-focus:check` が **exit 1**（`menu-focus-return-missing`） |
+| D | `src/editorial/menu/PublicNav.tsx` の `Escape` ハンドラから trigger への `.focus()` を外す（menu の focus hand-back を無くす） | `pnpm run a11y:dialog-focus:check` が **exit 1**（`menu-focus-return-missing`） |
 | E | `src/home/reactions/widget.tsx` に `cancel` handler を足して `preventDefault()` を呼ぶ（`dialog.close()` はそのまま残す） | `pnpm run a11y:dialog-focus:check` は **exit 0**（ネイティブの既定は消えるが、代替の `dialog.close()` があるため trap ではない） |
 | F | `src/home/reactions/widget.tsx` の `dialog.close()` と `Escape` ハンドラを両方外し、素の `showModal()` だけにする | `pnpm run a11y:dialog-focus:check` は **exit 0**（ネイティブの `cancel` 既定動作が `Escape` で閉じるため、trap ではない。**旧実装はこれを誤検知していた**） |
 
@@ -200,10 +200,10 @@ capture は **同じ測定を 2 回** 走らせる:
 | 乖離 | Issue の指定 | 成果物 | 理由 |
 | --- | --- | --- | --- |
 | ファイル名 | `dialog-focus-return.png` | `dialog-focus.webp`（名前部分 = `dialog-focus`） | Issue は「return」と書いているが、本 PR の主題は focus の復帰だけでなく **trap / 背景 inert / `Escape` を含む modal の焦点契約全体** である。成果物の名前を `dialog-focus` に改めた |
-| 拡張子 | `.png` | `.webp` | 本リポジトリの capture script は **WebP のみ**（`.png` の出力パスを拒否する。既存の `capture-a11y-table-code.mjs` と同じ扱い）。Chromium の PNG を `sharp` で WebP に変換し、中間 PNG は削除する |
+| 拡張子 | `.png` | `.webp` | 本リポジトリの capture script は **WebP のみ**（`.png` の出力パスを拒否する。既存の `scripts/capture-a11y/code/snippet.mjs` と同じ扱い）。Chromium の PNG を `sharp` で WebP に変換し、中間 PNG は削除する |
 
 - 生成: `pnpm run capture:a11y-dialog-focus`
-- 対象: ローカルの preview server（`scripts/e2e-local-bootstrap.mjs`）が
+- 対象: ローカルの preview server（`scripts/tasks/bootstrap.mjs`）が
   serve した **実際の Worker** の `/design-system`。fixture は使わない
   （`/design-system` の Issue #394 fixture が mount するのは出荷している
   `PickerModal` であり、コピーではない）
@@ -220,8 +220,8 @@ capture は **同じ測定を 2 回** 走らせる:
 ```bash
 pnpm run a11y:dialog-focus:check       # 静的 gate（fast gate の一部）
 pnpm run capture:a11y-dialog-focus     # Chromium で実測して WebP を生成
-node --test scripts/check-a11y-dialog-focus.test.mjs
-node --test scripts/capture-a11y-dialog-focus.test.mjs
+node --test scripts/check-a11y/focus.test.mjs
+node --test scripts/capture-a11y/code/focus.test.mjs
 ```
 
 capture は preview server を必要とする（`dist/client` が必要な場合は先に
@@ -275,7 +275,7 @@ capture は preview server を必要とする（`dist/client` が必要な場合
   対する inert の実機確認は人評価に残す。
 - **開閉メニュー（disclosure）は静的 gate の対象**だが、**browser 実測は
   しない**。menu の focus hand-back は Issue #394 の
-  `e2e/a11y/keyboard-navigation.spec.ts` が runtime で実測している。本 gate
+  `browser/a11y/keyboard-navigation.spec.ts` が runtime で実測している。本 gate
   は「menu が `Escape` で閉じるときに focus hand-back の宣言があるか」を
   静的に読み、出荷コードの退行を PR 時に止める。
 - **`showModal` / `show` の差し替えで注入した欠陥は capture の中で完結する**

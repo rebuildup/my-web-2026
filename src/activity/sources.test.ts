@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { githubReleaseItems, portfolioWorkItems } from './sources';
+import { githubReleaseItems, portfolioWorkItems } from './sources.ts';
 
 describe('githubReleaseItems', () => {
 	it('keeps only ReleaseEvent rows as release items', () => {

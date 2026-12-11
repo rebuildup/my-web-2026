@@ -7,7 +7,7 @@ import { SCOPE_REFUSAL_CODE, type ScopeVerdict } from './scope-review.ts';
  *
  * This is the "one connection, verified on local fixtures only" half of
  * the acceptance criteria, and it is the same function
- * `scripts/check-integration-scope.mjs` runs against the real reviewed
+ * `scripts/check-integrations/scope.mjs` runs against the real reviewed
  * requirements, so a fixture that drifts from the adapter fails here
  * first and in the report second.
  */

@@ -2,8 +2,8 @@ import { env } from 'cloudflare:workers';
 import { createServerFn } from '@tanstack/react-start';
 import { getRequestHeaders } from '@tanstack/react-start/server';
 import { z } from 'zod';
-import type { AdminSession } from './load';
-import { requireAdmin } from './require-admin';
+import type { AdminSession } from './load.ts';
+import { requireAdmin } from './require-admin.ts';
 
 /**
  * Step-up re-authentication for high-risk admin operations (Issue #445).
@@ -276,7 +276,7 @@ export async function confirmStepUpImpl(
 		// a module-level import would put the Better Auth server stack into
 		// the browser bundle of every client that reaches this file (the
 		// admin step-up panel is a client component).
-		const { auth } = await import('../../cloudflare/auth/better-auth');
+		const { auth } = await import('../../cloudflare/identity/better-auth.ts');
 		await auth.api.verifyPassword({ headers, body: { password: data.password } });
 	} catch (error) {
 		if (isInvalidPassword(error)) {
@@ -369,7 +369,7 @@ export const confirmStepUp = createServerFn({ method: 'POST' })
 		// Issue #998: the step-up record is a durable write; it must
 		// obey the same production-readonly refusal as the admin CRUD
 		// paths (Issue #377).
-		const { assertAdminWriteAllowed } = await import('../read-only');
+		const { assertAdminWriteAllowed } = await import('../read-only.ts');
 		await assertAdminWriteAllowed(env, 'admin:auth:step-up');
 		return confirmStepUpOutcome(env.DB, session, getRequestHeaders(), data);
 	});

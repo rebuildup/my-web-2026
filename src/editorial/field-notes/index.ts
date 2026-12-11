@@ -9,38 +9,26 @@
  * scroll `Reveal`. Display-only — no binding, no route, no peer
  * obligation.
  */
-export { FIELD_NOTE_ASSETS } from './assets';
-export { IndexCard, type IndexCardProps } from './catalogue';
+export { FIELD_NOTE_ASSETS } from './assets.ts';
 export {
-	ObservationEntry,
-	type ObservationEntryProps,
-	type ObservationFlag,
-} from './entry';
-export { FigStamp, MarginNote, Tape } from './marks';
-export { FieldPaper } from './paper';
+	FieldActionLink,
+	FieldSiteMark,
+	FigStamp,
+	MarginNote,
+	Tape,
+} from './parts/marks.tsx';
+export { FieldPaper } from './parts/paper.tsx';
+export { Postcard } from './postcard.tsx';
+export { Reveal } from './parts/reveal.tsx';
+export { MeltyResearcher } from './researcher.tsx';
 export {
-	Postcard,
-	type PostcardProps,
-} from './postcard';
-export { Reveal } from './reveal';
-export {
-	MeltyResearcher,
-	type MeltyResearcherProps,
-	type ResearcherPose,
-} from './researcher';
-export {
-	ContourField,
 	MarginSketch,
-	MeasurementScale,
 	SpecimenSheet,
-	type SpecimenSheetProps,
-	type SpecimenSheetTape,
 	StampMark,
-} from './sheet';
+} from './sheet.tsx';
 export {
 	FieldHeading,
 	FieldLog,
 	FieldSection,
-	type FieldSectionProps,
-} from './surfaces';
-export { SpecimenFigure, type SpecimenFigureProps } from './specimen';
+} from './parts/surfaces.tsx';
+export { SpecimenFigure } from './specimen.tsx';

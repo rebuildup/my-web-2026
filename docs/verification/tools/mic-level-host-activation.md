@@ -8,13 +8,13 @@
 - 測定環境: ローカル preview（`pnpm run build` → `pnpm run preview`、
   `http://127.0.0.1:4174`）、Chromium（`@playwright/test` の bundled
   Chromium、fake media device 指定）
-- 測定の再現手順: `scripts/capture-tool-previews.mjs` と同じ preview を
+- 測定の再現手順: `scripts/capture/design/previews.mjs` と同じ preview を
   起動し、`.tmp/issue-817/mic-measure.mjs` / `mic-sandbox-ab2.mjs`
   （本記録のための計測スクリプト、**リポジトリには含めない**）で
   `/tools/mic-level` を開き、frame 内で `getUserMedia` を試した。
 
 > この記録は **実測値**の記録である。owner 承認の記録ではない
-> （AGENTS.md §6 / `docs/runbook/issue-lifecycle.md`）。
+> （AGENTS.md §6 / `docs/runbook/review/issue-lifecycle.md`）。
 
 ## 1. 成果物の実測
 
@@ -64,7 +64,7 @@ ADR-0020 §2.1（D1）は「`same_origin_static` の Tool は sandbox なしで
 のコードは **D1 を実装していない**:
 
 - `src/tools/manifest.schema.json` は `iframe.sandbox` を必須としている
-- `src/tools/embed-policy.ts` は sandbox token が 1 個以上ない
+- `src/tools/embed/policy.ts` は sandbox token が 1 個以上ない
   entry を `embed.sandbox.missing` で拒否する
 - `src/routes/tools.$slug.tsx` は `sandbox={summary.iframe.sandbox}` を
   常に描画する
@@ -79,7 +79,7 @@ B 条件が、その形での実測済みのため）。
 ## 5. 視覚確認（quality-gate §19）
 
 - `public/tool-previews/mic-level.webp`（1200 × 669、WebP quality 80）を
-  `scripts/capture-tool-previews.mjs` で撮影。frame 内に実テキストが
+  `scripts/capture/design/previews.mjs` で撮影。frame 内に実テキストが
   あること（blank frame チェック）を通過している。
 - 撮影画面は **Tool 側の実状態**: upstream の standalone build には CSS
   バイプラインが無く（Tailwind 形式の class 名だけ）、.style 未適用の

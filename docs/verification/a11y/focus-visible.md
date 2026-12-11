@@ -15,7 +15,7 @@
 | --- | --- | --- |
 | `src/**/*.{ts,tsx}` | 出荷するソースすべて | `css({...})` 呼び出しの対象を走査対象とする（ブラウザがコンパイルする同じもの）。**入れ子**のフォーカス条件（`'& a': { _focusVisible: { … } }`）も再帰して読む |
 | `src/**/*.css` | 出荷する素のスタイルシート | フォーカスブロックの outline 解除・不可視を走査する（`focus-indicator-removed-in-css`）。補償（compensation）の宣言もここにある。TS だけを見ると鎖の片端しか見えない |
-| ソース内の文字列の CSS | 出荷するソースが持つ `<style>` ブロック | ブラウザが同じものとして解釈する CSS なので、スタイルシートと同じ規則で走査する（例: `src/editorial/error-states/ssr-fallback.ts` の fallback 文書） |
+| ソース内の文字列の CSS | 出荷するソースが持つ `<style>` ブロック | ブラウザが同じものとして解釈する CSS なので、スタイルシートと同じ規則で走査する（例: `src/editorial/errors/fallback/ssr.ts` の fallback 文書） |
 | フォーカスブロック | `_focus` / `_focusVisible` / `_focusWithin` / `&:focus` / `&:focus-visible` / `&:focus-within` | Panda の condition と素の CSS セレクタの両方。**どの深さでも**読む（入れ子のセレクタオブジェクトの中の条件も対象） |
 | オーバーレイ | `position: fixed` / `position: sticky` | サイト側で作った content であり、フォーカスを覆いうるもの |
 
@@ -35,7 +35,7 @@
 
 | 基準 | レベル | 該当箇所 | 判定 |
 | --- | --- | --- | --- |
-| SC 2.4.7 Focus Visible | AA | すべてのフォーカスブロック | 適合 — 指示子が外されたまま・見えないままのブロックを機械検査（`scripts/check-a11y-focus-visible.mjs`） |
+| SC 2.4.7 Focus Visible | AA | すべてのフォーカスブロック | 適合 — 指示子が外されたまま・見えないままのブロックを機械検査（`scripts/check-a11y/visible.mjs`） |
 | SC 2.4.11 Focus Not Obscured (Minimum) | AA | すべての author-created overlay | 適合 — 補償の鎖が閉じていないオーバーレイを機械検査（同上） |
 | `:focus-within` | AA（SC 2.4.7 と同じ物差し） | 素の CSS の `:focus-within` と `css({...})` の `_focusWithin` / `&:focus-within` | 対象 — フォーカス可能要素**ではない**ラッパ（例: `.field:focus-within { outline: none }`）に適用した `outline: none` は**誤検知の候補**で、解除手順 4 と同じ扱いにする |
 
@@ -94,8 +94,8 @@ scroll margin は宣言した要素自身のスクロール位置に作用する
 
 | 場所 | 欠陥 | 修正 |
 | --- | --- | --- |
-| `src/editorial/analytics/AnalyticsConsent.tsx`（同意パネルの `position: fixed`） | 固定オーバーレイに補償が無く、ページ末尾のフォーカス可能要素がパネルに隠れる | 表面が占有する高さを `--analytics-consent-offset` として公開 |
-| `src/editorial/analytics/AnalyticsConsent.tsx`（折りたたみ状態ボタンの `position: fixed`） | 同じ | 同じ仕組み |
+| `src/editorial/measurement/AnalyticsConsent.tsx`（同意パネルの `position: fixed`） | 固定オーバーレイに補償が無く、ページ末尾のフォーカス可能要素がパネルに隠れる | 表面が占有する高さを `--analytics-consent-offset` として公開 |
+| `src/editorial/measurement/AnalyticsConsent.tsx`（折りたたみ状態ボタンの `position: fixed`） | 同じ | 同じ仕組み |
 | `src/styles.css` | 補償の消費側が存在しなかった | `:root` に `scroll-padding`、`body` に `padding-bottom`（どちらも `var(--analytics-consent-offset, 0px)`） |
 
 **視覚的な副作用**: 同意パネルが開いている間、ページ下端にパネルと同じ
@@ -104,7 +104,7 @@ scroll margin は宣言した要素自身のスクロール位置に作用する
 パネルが被さる位置と重なる。
 
 **shorthand を使う理由**: `scroll-padding-bottom`（longhand）は
-`quality/css-standards.json` の語彙録に載っていないため
+`quality/ui/css-standards.json` の語彙録に載っていないため
 `pnpm run css:check` が `unknown_property` として落とす。shorthand
 `scroll-padding` は載っており、意味は同一である longhand 群をまとめて
 設定する。語彙録（Issue #413 の記録）を緩めることはしていない。
@@ -115,7 +115,7 @@ green な gate は適合の主張ではない。以下の区別は本 gate の�
 
 | 主張 | 判定方法 |
 | --- | --- |
-| フォーカスブロックが指示子を消していない（形） | **機械** — `check-a11y-focus-visible.mjs` |
+| フォーカスブロックが指示子を消していない（形） | **機械** — `scripts/check-a11y/visible.mjs` |
 | オーバーレイに補償の鎖が閉じている（形） | **機械** — 同上 |
 | フォーカスリングが背景に対して読めるか（色） | **人** — 色の契約は Issue #399（`a11y:contrast:check`）が持つ |
 | 予約した場所が全ビューポート幅で十分か | **人** |
@@ -153,7 +153,7 @@ pass が gate を green に保つことを許さないため。
 
 左パネルは**補償なし**、右パネルは**出荷している補償あり**の同じページである。
 差分は `src/styles.css` の補償ルールだけ — フォーカスの輪郭は
-`src/editorial/nav/PublicNav.tsx` が宣言しているもの
+`src/editorial/menu/PublicNav.tsx` が宣言しているもの
 （`2px solid {colors.border.focus}`）をトークンモジュールから解決して
 描いている。リングは**要素ではなく `:focus-visible` の状態で**描かれる
 （要素にリングを書くと、どの状態でもリングが見えてしまい、
@@ -243,8 +243,8 @@ gate は「形」を判定する。以下の 4 つは誤検知の候補であり
 pnpm run a11y:focus-visible:check
 
 # 2. gate のテストと fixture 目録
-node --test scripts/check-a11y-focus-visible.test.mjs
-node --test scripts/capture-a11y-focus-visible.test.mjs
+node --test scripts/check-a11y/focus-visible.test.mjs
+node --test scripts/capture-a11y-focus/visible.test.mjs
 
 # 3. ブラウザで 2 状態を実測し、画像を書き出す
 pnpm run capture:a11y-focus-visible
@@ -254,7 +254,7 @@ capture は `.tmp/a11y-focus-visible/report.json` に実測値
 （両状態の矩形・`elementFromPoint` の結果・計算済み outline）、gate の
 判定、補償ルール、WCAG 対応表、ビューポートとエンコード設定を記録する。
 `。tmp/a11y-focus-visible/harness` に生成されるハーネスは
-`src/styles.css` の補償ルールと `src/editorial/nav/PublicNav.tsx` の
+`src/styles.css` の補償ルールと `src/editorial/menu/PublicNav.tsx` の
 フォーカスリングだけを持ち込む。デプロイも、リモート binding への
 アクセスも、secret の読み取りも行わない。
 

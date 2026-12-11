@@ -54,7 +54,7 @@ agent の分析ではない。第三者がこの申告を検証した記録は�
 | sha256 | `78aa007c7d183e6087593463d77297bb0c707368f9c05cd871145281bbf63902` |
 | 検証記録 | `final/validation-extended.json` = `ok: true`, errors 0, warnings 0 |
 
-リポジトリに置いた配信物（`scripts/build-pet-sprites.mjs` が上記アトラスから生成）:
+リポジトリに置いた配信物（`scripts/build/pet-sprites.mjs` が上記アトラスから生成）:
 
 | ファイル | 寸法 | バイト | sha256 |
 | --- | --- | ---: | --- |
@@ -79,7 +79,7 @@ sha256 で固定し、生成スクリプトが**その digest と一致しない
   "id": "pet-melty-sprites",
   "kind": "artwork",
   "title": "Melty — 相棒キャラクターのスプライト（Web 配信用ストリップ）",
-  "summary": "owner のオリジナルキャラクター Melty。元アトラスは owner の依頼文から画像生成モデルが描画した 1536x2288 の 1 点物で、scripts/build-pet-sprites.mjs がそのバイトから idle の 6 フレームストリップ、waving の 4 フレームストリップ、ドラッグ用 running の 8 フレームストリップ、look 方向の静止セル 4 種を導出する。",
+  "summary": "owner のオリジナルキャラクター Melty。元アトラスは owner の依頼文から画像生成モデルが描画した 1536x2288 の 1 点物で、scripts/build/pet-sprites.mjs がそのバイトから idle の 6 フレームストリップ、waving の 4 フレームストリップ、ドラッグ用 running の 8 フレームストリップ、look 方向の静止セル 4 種を導出する。",
   "covers": ["public/pets/melty/**"],
   "publicPaths": ["/pets/melty/idle.webp", "/pets/melty/waving.webp", "/pets/melty/running-right.webp", "/pets/melty/running-left.webp", "/pets/melty/look-up.webp", "/pets/melty/look-right.webp", "/pets/melty/look-down.webp", "/pets/melty/look-left.webp"],
   "origin": "repository-authored",
@@ -104,7 +104,7 @@ sha256 で固定し、生成スクリプトが**その digest と一致しない
   "evidence": [
     { "kind": "repository-file", "path": "docs/verification/legal/pet-melty-rights-review.md", "sha256": "…" },
     { "kind": "repository-file", "path": "docs/domain/pet-companion.md" },
-    { "kind": "repository-file", "path": "scripts/build-pet-sprites.mjs" }
+    { "kind": "repository-file", "path": "scripts/build/pet-sprites.mjs" }
   ],
   "publication": "published",
   "externalHosts": []
@@ -153,7 +153,7 @@ Melty は owner のオリジナルであり、owner のアイコンでもある�
 
 ## 6. gate の隙間（Issue #780 として起票）
 
-`scripts/check-asset-licenses.mjs` の監査対象は `AUDITED_ROOTS = ['public']` である。
+`scripts/check-asset/licenses.mjs` の監査対象は `AUDITED_ROOTS = ['public']` である。
 Vite が `src/**` から取り込んで `/assets/<hash>` として配信するバイト
 （例: `src/home/digits/*.webp`）はこの gate から見えない。
 
@@ -167,6 +167,6 @@ Melty は `src/home/pet/assets/*.webp` を import する素直な実装を避け
 
 - 素材の実体・アトラス契約・統合設計: [`docs/domain/pet-companion.md`](../../domain/pet-companion.md)
 - 権利契約: `src/legal/contract.ts`
-- 記録: [`quality/asset-license-inventory.json`](../../../quality/asset-license-inventory.json)
-- 生成: `scripts/build-pet-sprites.mjs`
+- 記録: [`quality/asset-license-inventory.json`](../../../quality/licensing/license-inventory.json)
+- 生成: `scripts/build/pet-sprites.mjs`
 - 監査範囲の欠落: Issue #780

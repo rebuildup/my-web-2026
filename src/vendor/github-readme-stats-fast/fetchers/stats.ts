@@ -12,16 +12,9 @@
  */
 
 import { calculateRank } from '../calculateRank.ts';
-import type { RankInput } from '../calculateRank.ts';
+
 import { retryer } from '../common/retryer.ts';
-import {
-	CustomError,
-	MissingParamError,
-	getGithubToken,
-	logger,
-	request,
-	wrapTextMultiline,
-} from '../common/utils.ts';
+import { CustomError, MissingParamError, logger, request, wrapTextMultiline } from '../common/utils.ts';
 
 export interface StatsData {
 	name: string;
@@ -72,7 +65,7 @@ interface GraphQLResponse {
 	statusText?: string;
 }
 
-type GraphQLResponseData = NonNullable<GraphQLResponse['data']>;
+type _GraphQLResponseData = NonNullable<GraphQLResponse['data']>;
 
 // GraphQL queries.
 const GRAPHQL_REPOS_FIELD = `

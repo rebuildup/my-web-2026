@@ -3,7 +3,7 @@
 -- Purpose
 -- -------
 -- The owner's 2026-11-02 decision (ADR-0019,
--- `docs/domain/portfolio-migration-decisions.md`) publishes the legacy
+-- `docs/domain/portfolio/decisions.md`) publishes the legacy
 -- corpus, which has no rights record in this repository. The public
 -- surface has to be able to say so, and the row is where that fact
 -- lives:
@@ -37,7 +37,7 @@
 -- meaning:
 --
 --   `role` stays `NOT NULL`, and "no role is recorded" is the EMPTY
---   STRING in the column. `src/portfolio/schema.ts#rowToProject` maps
+--   STRING in the column. `src/portfolio/data/schema.ts#rowToProject` maps
 --   the empty string to `null`, which is the value the public contract
 --   carries (Issue #813: the role is either recorded or not recorded).
 --   A placeholder STRING would be text this repository invented about

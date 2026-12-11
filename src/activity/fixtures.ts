@@ -1,4 +1,8 @@
-import type { ActivityHighlights, ActivityTimeline, ActivityTimelineSourceState } from './contract';
+import type {
+	ActivityHighlights,
+	ActivityTimeline,
+	ActivityTimelineSourceState,
+} from './contract.ts';
 
 /**
  * Committed fixtures for the activity timeline (Issue #352).

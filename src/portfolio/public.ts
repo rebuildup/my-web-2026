@@ -1,9 +1,9 @@
 import { env } from 'cloudflare:workers';
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
-import { createD1PortfolioLoader } from './load';
-import { withPublicErrorBoundary } from './public-errors';
-import { SlugSchema } from './schema';
+import { SlugSchema } from './data/schema.ts';
+import { createD1PortfolioLoader } from './load.ts';
+import { withPublicErrorBoundary } from './public-errors.ts';
 
 /**
  * TanStack Start server-function surface for the portfolio

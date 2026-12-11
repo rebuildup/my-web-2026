@@ -4,22 +4,22 @@ import { useState } from 'react';
 import { z } from 'zod';
 import { FieldLog } from '../../editorial/field-notes';
 import { FieldNotesBrowser } from '../../editorial/field-notes/browser';
-import { PublicNav } from '../../editorial/nav';
-import { BreadcrumbJsonLd, Breadcrumbs } from '../../editorial/nav/Breadcrumbs';
-import { breadcrumbsChrome } from '../../editorial/nav/Breadcrumbs.styles';
-import { composeSocialCard } from '../../editorial/social-card';
-import { PrivacyNoticeCompact } from '../../home/privacy-notice-compact';
+import { PublicNav } from '../../editorial/menu';
+import { breadcrumbsChrome } from '../../editorial/menu/Breadcrumbs.styles.ts';
+import { BreadcrumbJsonLd, Breadcrumbs } from '../../editorial/menu/Breadcrumbs.tsx';
+import { composeSocialCard } from '../../editorial/share';
+import { PrivacyNoticeCompact } from '../../home/privacy/compact.tsx';
 import { getCompactPrivacyNotice } from '../../home/privacy/load';
-import { HOME_REACTIONS_TARGET, getHomeReactions } from '../../home/public';
+import { getHomeReactions } from '../../home/public';
 import { ReactionsWidget } from '../../home/reactions/widget';
 import { PortfolioList } from '../../portfolio/components';
-import { listPortfolioProjects } from '../../portfolio/public';
 import {
 	FacetSchema,
 	type PortfolioFacet,
 	type PortfolioListPage,
 	type PortfolioProject,
-} from '../../portfolio/schema';
+} from '../../portfolio/data/schema.ts';
+import { listPortfolioProjects } from '../../portfolio/public';
 import { effectivePortfolioFacets, parsePortfolioView } from '../../portfolio/views';
 import { resolveCanonLeadWorks } from './lead-works';
 
@@ -127,7 +127,7 @@ export const Route = createFileRoute('/portfolio/')({
 });
 
 function PortfolioRoute() {
-	const { activeFacets, queryFacets } = Route.useLoaderData();
+	const { activeFacets: _activeFacets, queryFacets } = Route.useLoaderData();
 	// Issue #1000: `extra` / `cursor` are client-side pagination state
 	// for ONE catalogue query. The query is the EFFECTIVE facet set —
 	// explicit `?facets=` or the view's implied scope (Issue #1048) —
@@ -186,11 +186,13 @@ function PortfolioFacetView() {
 			    not seen. It now renders inside the hero's copy rail,
 			    under the heading and lede, through the list's own
 			    `reactions` slot. */}
-			{/* Issue #1266 (goal §15) — the specimen browser: the canon's
-			    three lead works, one sheet, choice and detail link in sync.
-			    The catalogue below stays the enumeration owner. */}
+			{/* Issue #1266 (goal §15) — the specimen browser IS the `/portfolio`
+			    hero (single `<h1>` + lede + canon specimen spread). `PortfolioList`
+			    receives `hideHeroShowcase` so there is no second hero or duplicate
+			    selected-works wall above the full archive. */}
 			{leadWorks.length > 0 ? <FieldNotesBrowser works={leadWorks} /> : null}
 			<PortfolioList
+				hideHeroShowcase={leadWorks.length > 0}
 				reactions={<ReactionsWidget data={reactions} />}
 				initialPage={initialPage}
 				activeFacets={activeFacets}

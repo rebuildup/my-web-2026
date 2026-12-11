@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { css, cx } from '../../../styled-system/css';
-import { FieldPaper } from './paper';
+import { FieldPaper } from './parts/paper.tsx';
 import { StampMark } from './sheet';
 
 /**

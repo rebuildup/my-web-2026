@@ -1,14 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { css } from '../../../styled-system/css';
-import { EditorialIndex } from '../primitives/EditorialIndex';
-import { MediaFrame } from '../primitives/MediaFrame';
-import { PageHero } from '../primitives/PageHero';
-import { Panel } from '../primitives/Panel';
-import { DataLedHero } from './DataLedHero';
-import { EvidenceSplitHero } from './EvidenceSplitHero';
-import { FieldToneHero } from './FieldToneHero';
-import { MediaBandHero } from './MediaBandHero';
-import { PosterHero } from './PosterHero';
+import { EditorialIndex } from '../primitives/blocks/EditorialIndex.tsx';
+import { PageHero } from '../primitives/blocks/PageHero.tsx';
+import { Panel } from '../primitives/feedback/Panel.tsx';
+import { MediaFrame } from '../primitives/media/Frame.tsx';
+import { DataLedHero } from './DataLed.tsx';
+import { EvidenceSplitHero } from './EvidenceSplit.tsx';
+import { FieldToneHero } from './FieldTone.tsx';
+import { MediaBandHero } from './MediaBand.tsx';
+import { PosterHero } from './Poster.tsx';
 import { HERO_PROTAGONISTS, HERO_VARIANTS } from './vocabulary';
 
 /**

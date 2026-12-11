@@ -1,9 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { FieldLog } from '../editorial/field-notes';
-import { PublicNav } from '../editorial/nav';
-import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
-import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
-import { ActivityPage } from './activity/ActivityPage';
+import { PublicNav } from '../editorial/menu';
+import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
+import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
+import { ActivityPage } from './activity/Page.tsx';
 import { getActivityPageData } from './activity/load';
 
 /**

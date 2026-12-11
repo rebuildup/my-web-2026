@@ -1,15 +1,15 @@
 import { Fragment, type ReactNode } from 'react';
 import { css, cx } from '../../styled-system/css';
 import { FieldPaper, MarginNote, StampMark, Tape } from '../editorial/field-notes';
-import { HeroCopy } from '../editorial/hero/copy';
-import { listResetClassName } from '../editorial/primitives/Flow';
-import { Grid, GridItem } from '../editorial/primitives/Grid';
-import { PageSection } from '../editorial/primitives/PageSection';
-import { Panel } from '../editorial/primitives/Panel';
-import { SectionHeading } from '../editorial/primitives/SectionHeading';
-import { SkipLink } from '../editorial/primitives/SkipLink';
-import { TextLink } from '../editorial/primitives/TextLink';
-import { focusRing, noteMonoSm } from '../editorial/primitives/shared-styles';
+import { HeroCopy } from '../editorial/hero/Prose.tsx';
+import { PageSection } from '../editorial/primitives/blocks/PageSection.tsx';
+import { SectionHeading } from '../editorial/primitives/blocks/SectionHeading.tsx';
+import { SkipLink } from '../editorial/primitives/blocks/SkipLink.tsx';
+import { Panel } from '../editorial/primitives/feedback/Panel.tsx';
+import { TextLink } from '../editorial/primitives/feedback/TextLink.tsx';
+import { listResetClassName } from '../editorial/primitives/layout/Flow.tsx';
+import { Grid, GridItem } from '../editorial/primitives/layout/Grid.tsx';
+import { focusRing, noteMonoSm } from '../editorial/primitives/type/shared-styles.ts';
 import { PURPOSE_LABEL_EN, PURPOSE_LABEL_JA } from './labels';
 import type { PublicContactChannel } from './public';
 
@@ -308,7 +308,7 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 						eyebrow="02 — Record"
 						title="掲載の記録"
 						titleEn="Listing record"
-						description="連絡 route 欄の各行がどう選ばれ、どう確認されているかの記録です。掲載は実在が確認できる channel に限り、最終確認から監査期間を過ぎた channel は再確認の注記付きで残ります。確認できない channel はこのページに出ません。"
+						description="掲載している連絡先の選定基準と確認状況の記録です。実在が確認できる連絡先のみを掲載し、最終確認から一定期間を過ぎたものは再確認の注記付きで残します。確認できない連絡先はこのページに表示されません。"
 						variant="spread"
 					>
 						<div
@@ -330,11 +330,11 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 								})}
 							>
 								<MarginNote flag="reference">
-									VERIFIED ONLY — 実在が確認できた channel
-									のみ掲載。確認できない経路はこのページに出ません。
+									VERIFIED ONLY —
+									実在が確認できた連絡先のみ掲載しています。確認できない経路は表示されません。
 								</MarginNote>
 								<span className={css(noteMonoSm)}>
-									監査期間を過ぎた channel は再確認の注記付きで残ります
+									一定期間を過ぎた連絡先は再確認の注記付きで残ります
 								</span>
 							</div>
 							{empty ? (
@@ -1058,7 +1058,7 @@ function ListingRecord({ channels }: { channels: readonly PublicContactChannel[]
 					color: 'text.muted',
 				})}
 			>
-				<dt className={css({ ...noteMonoSm, color: 'text.muted' })}>掲載 channel</dt>
+				<dt className={css({ ...noteMonoSm, color: 'text.muted' })}>掲載中の連絡先</dt>
 				<dd className={css({ margin: '0' })}>{channels.length} 件 — 連絡票の行数と一致</dd>
 				<dt className={css({ ...noteMonoSm, color: 'text.muted' })}>確認状態</dt>
 				<dd className={css({ margin: '0' })}>
@@ -1077,9 +1077,8 @@ function ListingRecord({ channels }: { channels: readonly PublicContactChannel[]
 					textWrap: 'pretty',
 				})}
 			>
-				経路の実在は確認済みの channel
-				のみが残ります。監査期間を過ぎても削除はせず、注記だけを新しくします — 確認できない channel
-				は掲載自体を止めます。
+				実在が確認済みの連絡先のみを掲載しています。一定期間を過ぎても削除はせず、再確認の注記を更新します
+				— 確認できない連絡先は掲載を止めます。
 			</p>
 			{/* Round-9 review (Issue #1266): the slip's row-structure
 			    note lives here — it describes the RECORD, so it sits
@@ -1093,8 +1092,7 @@ function ListingRecord({ channels }: { channels: readonly PublicContactChannel[]
 					color: 'text.muted',
 				})}
 			>
-				連絡票の各行は「用途・窓口・確認状態」の3項目で構成 —
-				窓口のリンクが実際の連絡経路です。先頭行が primary route です。
+				連絡票の各行は「用途・窓口・確認状態」の3項目で構成されており、先頭行が主な連絡先です。
 			</p>
 		</div>
 	);
@@ -1169,7 +1167,7 @@ function AuditDueNotice() {
 				color: 'text.muted',
 			})}
 		>
-			最終確認から時間が経過した channel があります。
+			最終確認から時間が経過した連絡先があります。
 			経路の実在は確認済みですが、最新の状態は未確認です。
 		</Panel>
 	);
@@ -1194,7 +1192,7 @@ function EmptyState({ unverifiable }: { unverifiable: boolean }) {
 		>
 			<p lang="ja" className={css({ margin: '0' })}>
 				{unverifiable
-					? '現在、確認できる連絡先はありません。 記録されている channel は要再検証の状態のため掲載していません。 再開したときはこのページでお知らせします。'
+					? '現在、確認できる連絡先はありません。記録されている連絡先は要再検証の状態のため掲載していません。再開したときはこのページでお知らせします。'
 					: '現在、掲載している連絡先はありません。再開したときはこのページでお知らせします。'}
 			</p>
 		</Panel>

@@ -11,7 +11,7 @@ versioned 2-name). It was produced by read-only operations against:
 - the local repo at `release-0-5-0 @ 3240cfffef20db446d3ddc014aa5885ef190864c`
   and `release-0-4-0 @ 6236f48277b96a8ea1cccafeacba41d71ea9abc0`
 - the Cloudflare Worker (read-only via `wrangler secret list` / `wrangler deployments list`)
-- the Phase B driver dry-run (`scripts/phase-3-plus-prod-flip.mjs --dry-run`)
+- the Phase B driver dry-run (`scripts/phase-3-plus/prod-flip.mjs --dry-run`)
 
 **No secret values appear in this document.** No write operations
 were performed. No production mutation has occurred.
@@ -24,9 +24,9 @@ were performed. No production mutation has occurred.
 | `wrangler.production.jsonc#vars.BETTER_AUTH_URL` | `https://rebuildup.dev` | same | ✓ |
 | `wrangler.production.jsonc#vars.MEDIA_PUBLIC_BASE_URL` | (absent) | `https://media.rebuildup.dev` | 0.5-only (expected) |
 | `wrangler.production.jsonc#secrets.required` | `["BETTER_AUTH_SECRETS", "MY_WEB_2026_CONSUMER_API_KEY"]` | same | ✓ |
-| `scripts/run-deploy-inner.mjs#REQUIRED_RUNTIME_SECRETS` | `['BETTER_AUTH_SECRETS', 'MY_WEB_2026_CONSUMER_API_KEY']` | same | ✓ |
-| `scripts/run-deploy-inner.mjs#AUDIT_ONLY_SECRETS` | `['BETTER_AUTH_SECRET']` | same | ✓ |
-| `scripts/phase-3-plus-prod-flip.mjs` | 4 operations | 4 operations | ✓ |
+| `scripts/run/deploy-inner.mjs#REQUIRED_RUNTIME_SECRETS` | `['BETTER_AUTH_SECRETS', 'MY_WEB_2026_CONSUMER_API_KEY']` | same | ✓ |
+| `scripts/run/deploy-inner.mjs#AUDIT_ONLY_SECRETS` | `['BETTER_AUTH_SECRET']` | same | ✓ |
+| `scripts/phase-3-plus/prod-flip.mjs` | 4 operations | 4 operations | ✓ |
 
 Both branches now have the **versioned 2-name** contract on the Worker
 side, with `BETTER_AUTH_SECRET` relegated to `AUDIT_ONLY_SECRETS`
@@ -136,12 +136,12 @@ binding, deploy, or otherwise advance Phase B.
 
 | # | Step | Command | Success condition | Failure condition | Rollback command | Resulting contract |
 |---|---|---|---|---|---|---|
-| 1 | `flip` | `node scripts/phase-3-plus-prod-flip.mjs --execute --environment=prod` (with writer-scoped `INFISICAL_TOKEN` in env) | Wrangler exit 0; `wrangler secret list` shows both `BETTER_AUTH_SECRETS` + `BETTER_AUTH_SECRET` | Wrangler exit ≠0 OR Infisical write fails | `rollback-versioned-only` | legacy-only (Worker) + versioned-written (Infisical) |
+| 1 | `flip` | `node scripts/phase-3-plus/prod-flip.mjs --execute --environment=prod` (with writer-scoped `INFISICAL_TOKEN` in env) | Wrangler exit 0; `wrangler secret list` shows both `BETTER_AUTH_SECRETS` + `BETTER_AUTH_SECRET` | Wrangler exit ≠0 OR Infisical write fails | `rollback-versioned-only` | legacy-only (Worker) + versioned-written (Infisical) |
 | 2 | Smoke #1 | `curl https://rebuildup.dev/api/v1/health` returns 200; `wrangler secret list` shows transition 3-name state | current legacy runtime stays healthy + versioned binding is present alongside legacy | 5xx OR transition binding set is wrong | `rollback-versioned-only` | legacy-only |
 | 3 | Release delivery | **Operator explicitly approves and merges PR #91**; Cloudflare Workers Builds performs the canonical `main`-push production delivery | #91 merge succeeds; Cloudflare Build/deploy succeeds; new production version is visible | merge/build/deploy fails | `rollback-versioned-only` while legacy binding is still present; investigate/revert release separately if needed | legacy-only Worker recovery path remains available |
 | 4 | Smoke #2 | Anonymous `/admin/login` returns 200; operator manual sign-in succeeds; reload preserves session; `/api/v1/auth/*` works | Login + reload persistence + admin routes OK | sign-in/session/admin failure | `rollback-versioned-only` (legacy binding is still present) | legacy-only Worker auth contract |
 | 5 | Smoke #3 | `/portfolio` + `/about` + `/contact` load 200; no runtime errors | All public surfaces 200 | Any 5xx/runtime regression | `rollback-versioned-only` (legacy binding is still present) | legacy-only Worker auth contract |
-| 6 | `delete-legacy-only` | `node scripts/phase-3-plus-prod-flip.mjs --execute --delete-legacy-only --environment=prod` | Wrangler exit 0; `wrangler secret list` shows only `BETTER_AUTH_SECRETS` + `MY_WEB_2026_CONSUMER_API_KEY` | Wrangler exit ≠0 | `restore-legacy-only` | legacy + versioned (revert delete) |
+| 6 | `delete-legacy-only` | `node scripts/phase-3-plus/prod-flip.mjs --execute --delete-legacy-only --environment=prod` | Wrangler exit 0; `wrangler secret list` shows only `BETTER_AUTH_SECRETS` + `MY_WEB_2026_CONSUMER_API_KEY` | Wrangler exit ≠0 | `restore-legacy-only` | legacy + versioned (revert delete) |
 | 7 | Final drift check | `pnpm run infisical:check:cf -- --execute --environment=prod --worker-contract=final --require-live-worker` | Tier 1 Infisical = versioned + audit legacy + consumer; Tier 2 Wrangler = versioned 2-name; Tier 3 live Worker = exact versioned 2-name | Any Tier 1/2/3 drift or live-list failure | `restore-legacy-only` (then investigate) | legacy + versioned |
 
 ### Smoke #1 limitation
@@ -164,8 +164,8 @@ pass.
 
 ### Recovery commands (standalone, not part of the canonical flow)
 
-- `rollback-versioned-only` — `node scripts/phase-3-plus-prod-flip.mjs --execute --rollback-versioned-only --environment=prod` — deletes `BETTER_AUTH_SECRETS` from Worker while the legacy binding is still present. Use for failures in steps 1-5 before the canonical legacy deletion.
-- `restore-legacy-only` — `node scripts/phase-3-plus-prod-flip.mjs --execute --restore-legacy-only --environment=prod` — re-adds `BETTER_AUTH_SECRET` from Infisical `prod` audit trail. Used if step 6 (delete-legacy-only) succeeds but a downstream dependency breaks.
+- `rollback-versioned-only` — `node scripts/phase-3-plus/prod-flip.mjs --execute --rollback-versioned-only --environment=prod` — deletes `BETTER_AUTH_SECRETS` from Worker while the legacy binding is still present. Use for failures in steps 1-5 before the canonical legacy deletion.
+- `restore-legacy-only` — `node scripts/phase-3-plus/prod-flip.mjs --execute --restore-legacy-only --environment=prod` — re-adds `BETTER_AUTH_SECRET` from Infisical `prod` audit trail. Used if step 6 (delete-legacy-only) succeeds but a downstream dependency breaks.
 
 ### Resulting secret contract (post Phase B completion)
 
@@ -214,8 +214,8 @@ production deploy is a substitute.
 
 ## Files referenced
 
-- `scripts/phase-3-plus-prod-flip.mjs` — Phase B driver (4 operations)
-- `scripts/run-deploy-inner.mjs` — `REQUIRED_RUNTIME_SECRETS` / `AUDIT_ONLY_SECRETS` SoT
+- `scripts/phase-3-plus/prod-flip.mjs` — Phase B driver (4 operations)
+- `scripts/run/deploy-inner.mjs` — `REQUIRED_RUNTIME_SECRETS` / `AUDIT_ONLY_SECRETS` SoT
 - `wrangler.production.jsonc` — production config (Phase 3+ contract)
 - `wrangler.jsonc` — local-dev config (Phase 3+ contract)
 - `.infisical.json` — `workspaceId` SoT (`89cda9cb-31ab-4ace-afe9-f155024850d1`)

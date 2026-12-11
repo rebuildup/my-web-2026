@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { css, cx } from '../../../styled-system/css';
-import { FigStamp, MarginNote, Tape } from './marks';
-import { Reveal } from './reveal';
+import { FigStamp, MarginNote, Tape } from './parts/marks.tsx';
+import { Reveal } from './parts/reveal.tsx';
 
 /**
  * SpecimenFigure — a "cut-out photograph" mounted in the notebook
@@ -39,14 +39,64 @@ export interface SpecimenFigureProps {
 	rotate?: number;
 	/** Show the tape strip (default true). */
 	tape?: boolean;
-	/** Margin annotation text, with the sketch arrow pointing at the plate. */
+	/** Margin annotation text — printed inside the specimen frame footer (never floating into the outer binding spine). */
 	annotation?: string;
 	/** Extra content inside the figure (lists, links). */
 	children?: ReactNode;
 	className?: string;
 	/** Image loading strategy; `eager` for above-the-fold plates. */
 	loading?: 'eager' | 'lazy';
+	/** Bounded plate proportion for tight above-the-fold spreads. */
+	plateScale?: 'default' | 'lead' | 'supporting' | 'square';
+	/** Compact mat padding and footer rhythm for dense first-view spreads. */
+	compact?: boolean;
 }
+
+const imageBaseClass = css({
+	display: 'block',
+	width: '100%',
+	height: 'auto',
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'note.grid',
+	backgroundColor: 'bg.subtle',
+});
+
+const imageLeadClass = css({
+	display: 'block',
+	width: '100%',
+	height: 'auto',
+	maxHeight: { base: '220px', lg: '285px' },
+	objectFit: 'contain',
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'note.grid',
+	backgroundColor: 'bg.subtle',
+});
+
+const imageSupportingClass = css({
+	display: 'block',
+	width: '100%',
+	height: 'auto',
+	maxHeight: { base: '160px', lg: '180px' },
+	objectFit: 'contain',
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'note.grid',
+	backgroundColor: 'bg.subtle',
+});
+
+const imageSquareClass = css({
+	display: 'block',
+	width: '100%',
+	height: 'auto',
+	maxHeight: { base: '280px', lg: '360px' },
+	objectFit: 'contain',
+	borderWidth: '1px',
+	borderStyle: 'solid',
+	borderColor: 'note.grid',
+	backgroundColor: 'bg.subtle',
+});
 
 export function SpecimenFigure({
 	fig,
@@ -65,7 +115,18 @@ export function SpecimenFigure({
 	children,
 	className,
 	loading = 'lazy',
+	plateScale = 'default',
+	compact = false,
 }: SpecimenFigureProps) {
+	const imageClass =
+		plateScale === 'lead'
+			? imageLeadClass
+			: plateScale === 'supporting'
+				? imageSupportingClass
+				: plateScale === 'square'
+					? imageSquareClass
+					: imageBaseClass;
+
 	const plate = (
 		<>
 			<div
@@ -76,7 +137,7 @@ export function SpecimenFigure({
 					borderStyle: 'solid',
 					borderColor: 'border.subtle',
 					borderRadius: '2px',
-					padding: '3',
+					padding: compact ? '2' : '3',
 					boxShadow: 'sm',
 					transform: `rotate(${rotate}deg)`,
 				})}
@@ -89,49 +150,65 @@ export function SpecimenFigure({
 					height={height}
 					loading={loading}
 					decoding="async"
-					className={css({
-						display: 'block',
-						width: '100%',
-						height: 'auto',
-						borderWidth: '1px',
-						borderStyle: 'solid',
-						borderColor: 'note.grid',
-						backgroundColor: 'bg.subtle',
-					})}
+					className={imageClass}
 				/>
-			</div>
-			<div
-				className={css({
-					display: 'flex',
-					alignItems: 'baseline',
-					justifyContent: 'space-between',
-					gap: '3',
-					flexWrap: 'wrap',
-					marginBlockStart: '3',
-				})}
-			>
-				<FigStamp fig={fig} />
-				{meta ? (
-					<span
+				{annotation ? (
+					<div
 						className={css({
-							fontFamily: 'mono',
-							fontSize: 'xs',
-							letterSpacing: '0.06em',
-							color: 'text.muted',
+							display: 'flex',
+							alignItems: 'baseline',
+							justifyContent: 'space-between',
+							gap: '3',
+							flexWrap: 'wrap',
+							marginBlockStart: '2',
+							paddingBlockStart: '2',
+							borderBlockStartWidth: '1px',
+							borderBlockStartStyle: 'solid',
+							borderBlockStartColor: 'note.grid',
 						})}
 					>
-						{meta}
-					</span>
+						<FigStamp fig={fig} />
+						<MarginNote flag="reference" className={css({ fontSize: 'xs' })}>
+							{annotation}
+						</MarginNote>
+					</div>
 				) : null}
 			</div>
+			{!annotation || meta ? (
+				<div
+					className={css({
+						display: 'flex',
+						alignItems: 'baseline',
+						justifyContent: 'space-between',
+						gap: '3',
+						flexWrap: 'wrap',
+						marginBlockStart: compact ? '2' : '3',
+					})}
+				>
+					{!annotation ? <FigStamp fig={fig} /> : null}
+					{meta ? (
+						<span
+							className={css({
+								fontFamily: 'mono',
+								fontSize: 'xs',
+								letterSpacing: '0.06em',
+								color: 'text.muted',
+							})}
+						>
+							{meta}
+						</span>
+					) : null}
+				</div>
+			) : null}
 			{caption ? (
 				<figcaption
 					className={css({
-						marginBlockStart: '2',
+						marginBlockStart: compact ? '1' : '2',
 						fontFamily: 'sans',
 						fontSize: 'sm',
-						lineHeight: '1.6',
-						color: 'text.muted',
+						fontWeight: '600',
+						lineHeight: '1.5',
+						color: 'text.default',
 						textWrap: 'pretty',
 					})}
 				>
@@ -167,56 +244,8 @@ export function SpecimenFigure({
 			) : (
 				plate
 			)}
-			{annotation ? <Annotation text={annotation} /> : null}
 		</figure>
 	);
 
 	return <Reveal>{body}</Reveal>;
-}
-
-/**
- * The margin annotation — pencil note plus the committed sketch
- * arrow, absolutely placed in the figure's right margin on wide
- * layouts and in flow on narrow ones.
- */
-function Annotation({ text }: { text: string }) {
-	return (
-		<div
-			aria-hidden="true"
-			className={css({
-				display: { base: 'none', md: 'block' },
-				position: 'absolute',
-				top: '8',
-				right: '-180px',
-				width: '160px',
-			})}
-		>
-			<MarginNote flag="reference">{text}</MarginNote>
-			{/* The sketch arrow is INLINE svg (not <img>) so `currentColor`
-			    resolves against the page ink and follows the theme. */}
-			<svg
-				aria-hidden="true"
-				viewBox="0 0 120 64"
-				className={css({
-					display: 'block',
-					width: '72px',
-					height: 'auto',
-					marginBlockStart: '1',
-					marginInlineStart: 'auto',
-					color: 'text.muted',
-				})}
-			>
-				<g
-					fill="none"
-					stroke="currentColor"
-					strokeWidth="1.6"
-					strokeLinecap="round"
-					strokeLinejoin="round"
-				>
-					<path d="M8 10 C 30 8, 52 14, 70 30" />
-					<path d="M62 24 L72 32 L60 36" />
-				</g>
-			</svg>
-		</div>
-	);
 }

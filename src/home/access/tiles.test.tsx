@@ -10,8 +10,8 @@ import digit5Url from '../digits/5.webp?url';
 import digit6Url from '../digits/6.webp?url';
 import digit7Url from '../digits/7.webp?url';
 import digit8Url from '../digits/8.webp?url';
-import type { HomeCounterData } from './load';
-import { CounterTile } from './tiles';
+import type { HomeCounterData } from './load.ts';
+import { CounterTile } from './tiles.tsx';
 
 /**
  * CounterTile — SSR smoke tests. Pure-render, no DOM.
@@ -27,7 +27,7 @@ import { CounterTile } from './tiles';
  * is rendered as a *fixed-width* sequence of digit images (7 slots,
  * leading zeros), not as text. The image-swap mechanic + the fixed
  * width is what gives the tile its mechanical-counter feel — see
- * `scripts/generate-counter-digits.mjs` for the rasteriser. Tests
+ * `scripts/generate/counter-digits.mjs` for the rasteriser. Tests
  * assert the slot count and per-slot digit, plus the screen-reader
  * `aria-label` carries the un-padded number with locale formatting.
  *

@@ -5,18 +5,18 @@ import type {
 	ActivityHighlights,
 	ActivityTimelineItem,
 } from '../../activity/contract';
-import { Grid, GridItem } from '../../editorial/primitives/Grid';
-import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
-import { Panel } from '../../editorial/primitives/Panel';
-import { RecordList, RecordRow } from '../../editorial/primitives/RecordList';
-import { ARROW_FORWARD_PATH } from '../../editorial/primitives/material-symbol-paths';
+import { Panel } from '../../editorial/primitives/feedback/Panel.tsx';
+import { RecordList, RecordRow } from '../../editorial/primitives/feedback/RecordList.tsx';
+import { Grid, GridItem } from '../../editorial/primitives/layout/Grid.tsx';
+import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
+import { ARROW_FORWARD_PATH } from '../../editorial/primitives/media/materialSymbolPaths.ts';
 import {
 	focusRing,
 	noteSansMdPlain,
 	noteSansSmBody,
 	tabularDateSm,
 	vStackGap2,
-} from '../../editorial/primitives/shared-styles';
+} from '../../editorial/primitives/type/shared-styles.ts';
 import { ACTIVITY_HIGHLIGHT_WORK_COUNT } from './assemble';
 
 /**
@@ -56,8 +56,6 @@ const blockDescriptionClassName = css({
 	margin: '0',
 	marginBlockStart: '2',
 });
-
-const mutedClassName = css({ color: 'text.muted' });
 
 const linkClassName = css({
 	color: 'text.default',
@@ -269,7 +267,7 @@ function HighlightWorkCard({ work }: { readonly work: ActivityHighlightWork }) {
 			</h4>
 			{work.summary ? <p className={workSummaryClassName}>{work.summary}</p> : null}
 			<a href={work.href} className={quietLinkClassName}>
-				case study
+				作品ページを見る
 				<MaterialSymbol d={ARROW_FORWARD_PATH} size={14} />
 			</a>
 		</li>
@@ -283,7 +281,7 @@ function WorksBlock({ highlights }: { readonly highlights: ActivityHighlights })
 		<div>
 			<h3 className={blockTitleClassName}>選定作品</h3>
 			<p className={blockDescriptionClassName}>
-				この記録を代表する作品を、Portfolio の editorial selection から選んでいます。
+				この記録を代表する作品を、公開中のポートフォリオから選んでいます。
 			</p>
 			<Grid
 				as="ul"

@@ -1,7 +1,7 @@
 # Release quality dashboard（Issue #493）
 
-> `quality/release-dashboard.json` が「どの品質 signal が存在し、それぞれどう判定されるか」を
-> 宣言し、`scripts/release-quality-dashboard.mjs` が
+> `quality/release/dashboard.json` が「どの品質 signal が存在し、それぞれどう判定されるか」を
+> 宣言し、`scripts/release/quality-dashboard.mjs` が
 > **そのチェックアウトに有効な出力があるかどうかだけ**を 1 枚の HTML に集約します。
 > この document はそのダッシュボードの**検証記録**であり、ゲートや測定の仕様書では
 > ありません。
@@ -26,7 +26,7 @@
 
 | | before（#493 の前） | after |
 | --- | --- | --- |
-| 品質 signal の所在 | `quality/profile.yaml`、`quality/route-coverage.json`、`quality/release-gate.json`、`docs/verification/**` の .md / .webp、CI log に分散。「何が実装済みで何が未実装か」は読む人ごとに違う | `quality/release-dashboard.json` が 1 ファイルで signal を宣言し、HTML 1 枚で状態を一覧する |
+| 品質 signal の所在 | `quality/profile.yaml`、`quality/release/route-coverage.json`、`quality/release/gate.json`、`docs/verification/**` の .md / .webp、CI log に分散。「何が実装済みで何が未実装か」は読む人ごとに違う | `quality/release/dashboard.json` が 1 ファイルで signal を宣言し、HTML 1 枚で状態を一覧する |
 | 未実装の測定器（Lighthouse / axe / 2 ブラウザエンジン / route ごとの security header spec） | 「存在しない」のか「動いているのに記録が無い」のか区別できない | `planned` family を継承して **N/A（未実装）** として明示し、PASS 集計には入れない |
 | 測定していない signal | 「報告が無い」ので自然に PASS と読める | **NOT RUN**。run record 無し / 別 source SHA / 未実行（要 build・network・browser）/ report missing の 4 理由を出力 |
 | 再現条件 | 記載なし | environment ブロックに browser / network / CPU / Node / platform / runner（local か CI か）/ source SHA を出力 |
@@ -40,7 +40,7 @@
   `dependency-advisory`（要 registry network）、`e2e-playwright`（要 build + browser + Worker）。
   いずれも**この実行では意図的に走らせていない**ためrun record 側も `skipped` であり、
   推測値は 1 つも載せていません。
-- N/A 4 件は `quality/route-coverage.json` の `performance` / `a11y` / `cross_browser` /
+- N/A 4 件は `quality/release/route-coverage.json` の `performance` / `a11y` / `cross_browser` /
   `security_headers` family（いずれも `planned`）。**Issue #384–#387 の担当**であり、本 Issue は
   「まだ無いもの」を 1 箇所に明示することだけを担当します。
 - PASS 27 件の 1 つに `route-quality-coverage`（#492）があり、その有効な出力は
@@ -49,7 +49,7 @@
 
 ## Issue #508（release gate ledger）との重複整理
 
-#508 が `quality/release-gate.json` を `release-0-7-0` に追加し、**同じ status 語彙**
+#508 が `quality/release/gate.json` を `release-0-7-0` に追加し、**同じ status 語彙**
 （pass / fail / not run / N/A）で「release がその検査を実行するか」を判定する gate を公開しました。
 本 Issue と #508 は別々に立ち上がった互いに独立した ticket で、両者は参照関係にあるため、次の通り整理しています。
 
@@ -59,8 +59,8 @@
 | verdict の出所 | 宣言と `validate:*` / CI `validate` ジョブの transitive closure | 実行されたコマンドの終了コードと report の存在 |
 | artifact / 実行環境 | 扱わない | report の存在・source SHA・browser / network / CPU を記録 |
 
-**ledger を 2 本増やさない**代わりに、`quality/release-dashboard.json` の
-`ledger_alignment` が `quality/release-gate.json` の**全 id** について
+**ledger を 2 本増やさない**代わりに、`quality/release/dashboard.json` の
+`ledger_alignment` が `quality/release/gate.json` の**全 id** について
 「どの signal として表示するか」または「表示しない理由」を宣言し、
 未宣言 id が出たら `quality:dashboard:check` が exit 1 になります（fixture テスト済み）。
 現状は 27 件を signal として表示、9 件を表示しない（理由つき）。
@@ -70,7 +70,7 @@
 
 ## 4 状態の定義（missing report が誤 PASS しない構造）
 
-`classifySignal()`（`scripts/release-quality-dashboard.mjs`）は純粋関数で、「出力が無い」
+`classifySignal()`（`scripts/release/quality-dashboard.mjs`）は純粋関数で、「出力が無い」
 分岐は一律 `not_run` を返します。`pass` に到達する経路は 1 つしかありません。
 
 | 状態 | 条件 |
@@ -78,9 +78,9 @@
 | `PASS` | 現 source SHA を**名乗った** run record が存在し、command が exit 0、かつ roster が `evidence.kind: artefact` と宣言した report が**すべて**ディスクに存在し、**その実行の artefact inventory にも載っている** |
 | `FAIL` | 現 source SHA の run record が存在し、command が非 0 で終了（終了コードのみ表示し、stdout は記録しない） |
 | `NOT RUN` | run record 無し / 読み込めない record / 別 source SHA の record / **source SHA を記録していない record** / このチェックアウトの SHA が取れない / signal が `skipped`（要 build・network・browser・Worker）/ **report missing** / **今回の実行が書いていない report** |
-| `N/A（未実装）` | `quality/route-coverage.json` で `planned` の family。測定器が無いので合格でも不合格でもない |
+| `N/A（未実装）` | `quality/release/route-coverage.json` で `planned` の family。測定器が無いので合格でも不合格でもない |
 
-この 4 分岐は `scripts/release-quality-dashboard.test.mjs` で fixture 固定しています。
+この 4 分岐は `scripts/release/quality-dashboard.test.mjs` で fixture 固定しています。
 特に「exit code 0 だが report が無い → NOT RUN」「report が前回実行の遺骸で今回の
 inventory に無い → NOT RUN」「record が source SHA を名乗らない → NOT RUN」という
 fail-open しかけだった分岐をそれぞれテストしています。
@@ -137,14 +137,14 @@ run record の `source_sha` はスクリーンショットを commit する**直
   （AGENTS.md §5「gate は 3 つの deterministic entry point」）。
 - 代わりに `release_quality_dashboard` block を追加し、roster / command / 証跡 path /
   「gate ではない」宣言を記録しました。`route_quality_coverage` block と同種です。
-- roster は `quality/release-gate.json`（#508）との対応を `ledger_alignment` で宣言しており、
+- roster は `quality/release/gate.json`（#508）との対応を `ledger_alignment` で宣言しており、
   `release_gate_coverage` 相当の gate は**追加していません**（#508 が所有）。
 - roster の構造検証（`quality:dashboard:check`）も既定では gate に入りません。壊れた roster は
   レポート生成時に exit 1 で判明するため、gate に入れる価値がコストに見合いません。
 
 ## 未実装の signal を誤って PASS にしない仕組み
 
-`quality/route-coverage.json` が `planned` とする 4 family を roster が `family` で参照し、
+`quality/release/route-coverage.json` が `planned` とする 4 family を roster が `family` で参照し、
 その `state` をそのまま継承します（SoT を二重化しないため roster 側に state を手で書いていません）。
 継承値が `planned` の行は `command` / `evidence` を宣言できず、構造 validator が矛盾を拒否します。
 よって「将来 runner を足し忘れた signal」が静かに PASS になることはありません。

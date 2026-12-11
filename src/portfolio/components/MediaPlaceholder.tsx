@@ -1,5 +1,5 @@
 import { css } from '../../../styled-system/css';
-import { eyebrowMonoXsLoose } from '../../editorial/primitives/shared-styles';
+import { eyebrowMonoXsLoose } from '../../editorial/primitives/type/shared-styles.ts';
 
 /**
  * MediaPlaceholder — the honest "this project has no usable media"

@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
-import { probeCloudflareHealth } from '../../cloudflare/health';
-import { getExternalBoundaryHealth } from './health';
-import type { SystemServiceStatus } from './health';
+import { probeCloudflareHealth } from '../../cloudflare/health.ts';
+import { getExternalBoundaryHealth } from './health.ts';
+import type { SystemServiceStatus } from './health.ts';
 
 /**
  * Assemble the status snapshot required by the home surface.

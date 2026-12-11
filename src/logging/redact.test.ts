@@ -13,7 +13,7 @@ import {
 	redactLogError,
 	redactLogText,
 	redactLogValue,
-} from './redact';
+} from './redact.ts';
 
 /**
  * Log-redaction contract (Issue #467).
@@ -22,7 +22,7 @@ import {
  * is a FABRICATED secret / personal-data shape, and the assertion is
  * that it cannot survive a redaction pass. They are the unit-level
  * half of the audit; the API-error half lives in
- * `test/integration/log-redaction.test.ts`, which drives the real
+ * `test/contract/errors/log-redaction.test.ts`, which drives the real
  * boundary and the real loaders.
  *
  * Read every expectation as a security claim, not as a formatting

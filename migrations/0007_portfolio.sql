@@ -6,7 +6,7 @@
 -- inventory of my-web-2025 (`/home/basic/work/my-web-2026/.reference/my-web-2025/data/contents/content-*.db`).
 --
 -- Design intent (cross-references):
---   * `docs/domain/capabilities.md` — `portfolio = planned`,
+--   * `docs/domain/surface/capabilities.md` — `portfolio = planned`,
 --     promoted to `live (0.5.0)` once Issue #76 lands.
 --   * `docs/personal/knowledge-model.md` — `period_start` /
 --     `period_end` carry **Temporal State** semantics. `NULL`
@@ -14,7 +14,7 @@
 --   * ADR-0008 (obligation-oriented) — `portfolio` is its own
 --     obligation, owning its own data model. `home` must not
 --     read portfolio internals (covered by the architecture
---     check, see `scripts/check-architecture.mjs`).
+--     check, see `scripts/check/repo/architecture.mjs`).
 --   * ADR-0011 (consumer pattern) — D1 is read by the loader,
 --     never by routes directly.
 --
@@ -47,7 +47,7 @@
 -- portfolio UI (#77), not by the loader.
 --
 -- `INSERT OR IGNORE` in seed is intentionally NOT included here;
--- seeding is owned by `scripts/seed-portfolio.mjs`, which uses
+-- seeding is owned by `scripts/seed/portfolio.mjs`, which uses
 -- explicit `INSERT OR IGNORE` keyed on `slug`. The migration is
 -- schema-only.
 

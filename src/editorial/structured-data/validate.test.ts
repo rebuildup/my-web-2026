@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { buildCreativeWorkNode, buildPersonNode } from './nodes';
-import type { CreativeWorkFacts, PersonFacts } from './types';
-import { isSchemaDate, validateStructuredData } from './validate';
+import { buildCreativeWorkNode, buildPersonNode } from './nodes.ts';
+import type { CreativeWorkFacts, PersonFacts } from './types.ts';
+import { isSchemaDate, validateStructuredData } from './validate.ts';
 
 /**
  * Validator unit + negative-control tests (Issue #422).
@@ -13,9 +13,9 @@ import { isSchemaDate, validateStructuredData } from './validate';
  *
  * The fixtures are synthetic on purpose — this file validates the
  * validator. Real repo data is validated in
- * `src/about/structured-data.test.ts`,
+ * `src/about/render/structured-data.test.ts`,
  * `src/portfolio/structured-data.test.ts` and
- * `test/integration/structured-data.test.ts` (against real SSR HTML).
+ * `test/contract/seo/structured-data.test.ts` (against real SSR HTML).
  */
 
 const PERSON_FACTS: PersonFacts = {

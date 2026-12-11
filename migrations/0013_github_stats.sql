@@ -7,7 +7,7 @@
 -- microCache). The v0.15.0 data contract
 -- (`docs/domain/github-profile-data.md`, ADR-0027) separates
 -- acquisition from delivery: the operator-side sync job
--- (`scripts/sync-github-stats.mjs --push`) gathers the declared
+-- (`scripts/sync/github-stats.mjs --push`) gathers the declared
 -- scope×window metrics and PUTs the document to
 -- `PUT /api/v1/stats/github`, which lands here. Image requests then
 -- read D1 only — upstream API calls per request drop to zero.

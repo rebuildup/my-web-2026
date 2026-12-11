@@ -46,11 +46,11 @@ Issue の完了条件「Miro の少なくとも 2 価値を独立の問いとし
 | label | path |
 | --- | --- |
 | ADR-0017 — Unicode 正規化と URL slug の分離 | `docs/adr/ADR-0017-unicode-normalization-and-url-slug-separation.md` |
-| src/i18n/slug-identity.ts | `src/i18n/slug-identity.ts` |
+| src/i18n/text/slug-identity.ts | `src/i18n/text/slug-identity.ts` |
 | docs/personal/growth-through-making.md §6 | `docs/personal/growth-through-making.md` |
-| src/portfolio/seed.ts | `src/portfolio/seed.ts` |
+| src/portfolio/data/seed.ts | `src/portfolio/data/seed.ts` |
 | docs/personal/principles.md | `docs/personal/principles.md` |
-| scripts/check-architecture.mjs | `scripts/check-architecture.mjs` |
+| scripts/check/repo/architecture.mjs | `scripts/check/repo/architecture.mjs` |
 
 ### 公開リンク（画面が出してよい URL はこの 2 件だけ）
 
@@ -62,7 +62,7 @@ Issue の完了条件「Miro の少なくとも 2 価値を独立の問いとし
 | 項目 | 値 |
 | --- | --- |
 | 描画対象 | `src/personal/manifesto/Manifesto.stories.tsx` の `Article` / `Landing` story（story 自身の `render()` 出力） |
-| capture 手段 | `node scripts/capture-manifesto.mjs`（`.tmp/` に Vite harness を生成 → loopback 配信 → Playwright Chromium → PNG） |
+| capture 手段 | `node scripts/capture/site/manifesto.mjs`（`.tmp/` に Vite harness を生成 → loopback 配信 → Playwright Chromium → PNG） |
 | 描画 CSS | リポジトリの Panda 設定（`postcss.config.mjs` → `panda.config.ts`）を harness の Vite build に渡したもの。すなわち実際の `src/styles.css` |
 | viewport / DPR | 広幅 1440 x 900 / 狭幅 480 x 900、deviceScaleFactor 1（`fullPage` 撮影） |
 | 再現性 | encode 段は決定的、ブラウザ撮影は byte 再現ではない。再生成は視覚的に同一であることを目標とする |
@@ -70,7 +70,7 @@ Issue の完了条件「Miro の少なくとも 2 価値を独立の問いとし
 
 ### なぜ `storybook dev` ではなく harness なのか
 
-`pnpm run build-storybook` はこの repository では manager-only の静的ビルドになる（`@storybook/react-vite` builder がプロジェクトの `vite.config.ts` を merge し、Cloudflare / TanStack Start plugin が preview の出力先を取る。出力に `iframe.html` が無い）。同じ事実を `scripts/capture-error-state-gallery.mjs`（#501）と `scripts/capture-handle-map.mjs`（#524）が記録している。
+`pnpm run build-storybook` はこの repository では manager-only の静的ビルドになる（`@storybook/react-vite` builder がプロジェクトの `vite.config.ts` を merge し、Cloudflare / TanStack Start plugin が preview の出力先を取る。出力に `iframe.html` が無い）。同じ事実を `scripts/capture-error/state-gallery.mjs`（#501）と `scripts/capture-handle/map.mjs`（#524）が記録している。
 
 capture は長-lived な dev server に依存しないため `.tmp/` に Vite harness を生成し、**shipped story module を直接 import** して、その story が持つ `render()` 出力をレンダリングする。harness が描くものは「コピーした preview」ではなく「shipping されている preview そのもの」なので、capture と Storybook surface は乖離しない。
 
@@ -109,7 +109,7 @@ capture は長-lived な dev server に依存しないため `.tmp/` に Vite ha
 
 ## 5. 本文との一致（parity gate）
 
-`docs/verification/vision/manifesto-preview.md`（本書）と preview データ `src/personal/manifesto/Manifesto.preview.ts` の一致は `scripts/check-manifesto-preview-parity.test.mjs` が検証する。
+`docs/verification/vision/manifesto-preview.md`（本書）と preview データ `src/personal/manifesto/Manifesto.preview.ts` の一致は `scripts/parity/site/manifesto.test.mjs` が検証する。
 
 - 本書に、全 question の heading / question / miroAxis、全 source の path、全 material の label、全 link の URL、全 note が verbatim で存在すること。
 - 全 `source.path` がリポジトリに実在すること（移動・削除された典拠を指すと fail）。
@@ -124,7 +124,7 @@ capture 側の検査は「preview データと**描画された DOM** の一致�
 
 - **Miro の原文を装わない**: 画面と本書が引用するのは Issue #512〜#516 が引用した見出し語だけである。Miro の付箋本文にはアクセスできず、年表・感情・数値・作品一覧は一切書いていない。
 - **答えを断定しない**: 各問いの `open`（未確認）リストを画面に出し、「根本的にいいものの定義」「動機フィールドの形」は未決と明示する。標語・結論・自己評価スコアは置かない。
-- **記録の範囲だけを主張する**: 証拠文は `src/portfolio/seed.ts` の `motivationMd`、`docs/adr/ADR-0017-*.md`、`docs/personal/*.md` の記述に限定し、記憶や推測で補っていない。parity test が典拠 path の実在を機械検査する。
+- **記録の範囲だけを主張する**: 証拠文は `src/portfolio/data/seed.ts` の `motivationMd`、`docs/adr/ADR-0017-*.md`、`docs/personal/*.md` の記述に限定し、記憶や推測で補っていない。parity test が典拠 path の実在を機械検査する。
 - **「公開済み」と「掲載予定」を混同しない**: 本 preview は route 未接続の Storybook / harness 限定であり、公開ページであるかのような文言（「掲載中」「公開しました」等）はどこにも無い。`MANIFESTO_DOCUMENT.status` が `preview / 未公開` を明示する。
 - **個人情報**: 実名・連絡先・所在地・家族構成・健康・思想信条の開示は含まない。登場するのは公開 repository と公開 portfolio が既に公表している作品名と判断記録だけである。
 
@@ -132,8 +132,8 @@ capture 側の検査は「preview データと**描画された DOM** の一致�
 
 - preview データは公開済み記録の引用のみで構成し、private repo・非公開ドキュメント・`.tmp/`・環境変数・secret に由来する文字列を含まない。
 - リンクは `MANIFESTO_LINKS` の 2 件（公開 repository・公開 portfolio index）に限定し、capture が未宣言 href を fail にする。認証付き URL・内部 URL・短縮 URL は無い。
-- capture は loopback のみで動作し、deploy・remote binding・secret の読み出しを行わない（`capture-manifesto.mjs` の Safety 節どおり）。
-- 本 preview は `src/personal/**`（obligation: personal → editorial のみ）に置かれ、route・binding・peer obligation を読まない。`scripts/check-architecture.mjs` の allowlist がこの境界を機械検証する。
+- capture は loopback のみで動作し、deploy・remote binding・secret の読み出しを行わない（`scripts/capture/site/manifesto.mjs` の Safety 節どおり）。
+- 本 preview は `src/personal/**`（obligation: personal → editorial のみ）に置かれ、route・binding・peer obligation を読まない。`scripts/check/repo/architecture.mjs` の allowlist がこの境界を機械検証する。
 
 ## 7. 採用 / 保留・未確認
 
@@ -149,7 +149,7 @@ capture 側の検査は「preview データと**描画された DOM** の一致�
 - 制作哲学をサイトのどこに・どの容れ物で公開するか（記事 / LP / その他）は owner 決定。本 preview は比較材料であり、配置を決めない。
 - 各問いの答え・定義文（「根本的にいいもの」の定義、動機フィールド）は Issue #512 / #514 が個別に扱う。本 preview は問いを残すだけで答えを書かない。
 - 英語版・他 locale 版の要否（opt-in は必要な言語だけ、の原則どおり未作成）。
-- copy editorial approval: `src/personal/**` は公開 copy surface（`quality/copy-editorial-surfaces.json`）の対象外であり、本 preview は route 未接続のため approval record は作成しない。公開面へ昇格する場合はその時点で owner の editorial 判断が要る。
+- copy editorial approval: `src/personal/**` は公開 copy surface（`quality/text/editorial-surfaces.json`）の対象外であり、本 preview は route 未接続のため approval record は作成しない。公開面へ昇格する場合はその時点で owner の editorial 判断が要る。
 
 ### 未確認（owner 確認待ち）
 
@@ -164,13 +164,13 @@ capture 側の検査は「preview データと**描画された DOM** の一致�
 pnpm run storybook   # → Preview / Manifesto → Article / Landing
 
 # 2. 検証画像を再生成（4 枚とも）
-node scripts/capture-manifesto.mjs
+node scripts/capture/site/manifesto.mjs
 
 # 3. データと文書の一致を検査
-node --test scripts/check-manifesto-preview-parity.test.mjs
+node --test scripts/parity/site/manifesto.test.mjs
 
 # 4. capture script の契約テスト
-node --test scripts/capture-manifesto.test.mjs
+node --test scripts/capture/site/manifesto.test.mjs
 ```
 
 `--only=article-wide|article-narrow|landing-wide|landing-narrow` で 1 枚だけ再撮影できる。`--no-build` は既存 harness を再利用する（story を変えた場合は build し直すこと）。

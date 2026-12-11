@@ -1,10 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { LinksPage } from '../about/components';
-import { ABOUT_LINK_GROUPS } from '../about/links';
+import { ABOUT_LINK_GROUPS } from '../about/profile/links.ts';
 import { FieldLog } from '../editorial/field-notes';
-import { PublicNav } from '../editorial/nav';
-import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
-import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
+import { PublicNav } from '../editorial/menu';
+import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
+import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
 
 /**
  * `/links` — verified external-link inventory (Issue #390).

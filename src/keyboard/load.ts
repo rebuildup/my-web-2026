@@ -19,16 +19,15 @@
  * here. A new source is a code change, which is the point.
  */
 
-import { type KeyboardSourceBundle, buildKeyboardCatalog } from './catalog';
+import { type KeyboardSourceBundle, buildKeyboardCatalog } from './catalog.ts';
 import {
 	KEYBOARD_STALE_AFTER_DAYS,
-	type KeyboardManifest,
 	type KeyboardPageData,
 	type KeyboardSourceRecord,
-} from './types';
+} from './types.ts';
 
 interface SourceRule {
-	readonly repository: string;
+	readonly 'repository': string;
 	readonly path: string;
 	readonly role: KeyboardSourceRecord['role'];
 	readonly platform?: KeyboardSourceRecord['platform'];
@@ -37,25 +36,25 @@ interface SourceRule {
 
 const SOURCE_RULES: Readonly<Record<string, SourceRule>> = {
 	'mac-kanata': {
-		repository: 'rebuildup/key-map-kanata',
+		'repository': 'rebuildup/key-map-kanata',
 		path: 'mac/kanata-us.kbd',
 		role: 'pc-setup-adopted',
 		platform: 'macos',
 	},
 	'win-kanata': {
-		repository: 'rebuildup/key-map-kanata',
-		path: 'win/kay-map-win.kbd',
+		'repository': 'rebuildup/key-map-kanata',
+		path: 'win/kay-map.kbd',
 		role: 'repository-latest',
 		platform: 'windows',
 	},
 	'onishi-json': {
-		repository: 'rebuildup/pc-setup',
+		'repository': 'rebuildup/pc-setup',
 		path: 'platforms/macos/keyboard/onishi.json',
 		role: 'repository-latest',
 		platform: 'macos',
 	},
 	'pc-setup-install': {
-		repository: 'rebuildup/pc-setup',
+		'repository': 'rebuildup/pc-setup',
 		path: 'platforms/macos/kanata/install-kanata.sh',
 		role: 'repository-latest',
 		usedFor: 'adoption-ref',
@@ -120,7 +119,7 @@ export function validateManifest(manifest: unknown): ManifestValidation {
 		if (seen.has(id)) codes.add('duplicate-source');
 		seen.add(id);
 
-		if (source.repository !== rule.repository) codes.add('source-repository');
+		if (source['repository'] !== rule['repository']) codes.add('source-repository');
 		if (source.path !== rule.path) codes.add('source-path');
 		if (source.role !== rule.role) codes.add('source-role');
 		if (source.platform !== rule.platform) codes.add('source-platform');
@@ -141,7 +140,7 @@ export function validateManifest(manifest: unknown): ManifestValidation {
 		if (parseTimestamp(source.fetchedAt) === null) codes.add('source-fetched-at');
 
 		if (typeof source.ref === 'string' && typeof id === 'string') {
-			const expectedUrl = `https://raw.githubusercontent.com/${rule.repository}/${source.ref}/${rule.path}`;
+			const expectedUrl = `https://raw.githubusercontent.com/${rule['repository']}/${source.ref}/${rule.path}`;
 			if (source.url !== expectedUrl) codes.add('source-url');
 		}
 	}

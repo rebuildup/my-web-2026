@@ -1,21 +1,21 @@
 import { css, cx } from '../../../styled-system/css';
 import { FieldPaper, FigStamp, Tape } from '../../editorial/field-notes';
-import { EditorialIndex } from '../../editorial/primitives/EditorialIndex';
-import { listResetClassName } from '../../editorial/primitives/Flow';
-import { Grid, GridItem } from '../../editorial/primitives/Grid';
-import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
-import { PageHero } from '../../editorial/primitives/PageHero';
-import { PageSection } from '../../editorial/primitives/PageSection';
-import { SkipLink } from '../../editorial/primitives/SkipLink';
+import { EditorialIndex } from '../../editorial/primitives/blocks/EditorialIndex.tsx';
+import { PageHero } from '../../editorial/primitives/blocks/PageHero.tsx';
+import { PageSection } from '../../editorial/primitives/blocks/PageSection.tsx';
+import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
+import { listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
+import { Grid, GridItem } from '../../editorial/primitives/layout/Grid.tsx';
+import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
 import {
 	CODE_BRACKETS_PATH,
 	COMPUTER_PATH,
 	PERSON_PATH,
 	PUBLIC_PATH,
 	SPORTS_ESPORTS_PATH,
-} from '../../editorial/primitives/material-symbol-paths';
-import { focusRing, noteMonoSm } from '../../editorial/primitives/shared-styles';
-import { ABOUT_LINK_GROUPS, type AboutLink, type AboutLinkGroup } from '../links';
+} from '../../editorial/primitives/media/materialSymbolPaths.ts';
+import { focusRing, noteMonoSm } from '../../editorial/primitives/type/shared-styles.ts';
+import type { AboutLink, AboutLinkGroup } from '../profile/links.ts';
 
 /**
  * `/links` page composition (Issue #390; entrance + dense-index
@@ -156,7 +156,7 @@ export function LinksPage({ groups }: LinksPageProps) {
 				labelledBy="links-hero-title"
 				eyebrow="FIELD LOG — CH.00 · /links · reference shelf"
 				title="リンク集 / Links"
-				description="公開している外部アカウントとサイト内ページの一覧です。連絡先は /contact に掲載している verified channel を参照してください。"
+				description="公開している外部アカウントとサイト内ページの一覧です。連絡先は /contact に掲載している窓口を参照してください。"
 			/>
 			<main id="main">
 				{visibleGroups.length === 0 ? (
@@ -291,7 +291,7 @@ function LinksEmptyState() {
 				<a href="/contact" className={inlineLinkStyle}>
 					/contact
 				</a>
-				に掲載している verified channel を参照してください。
+				に掲載している窓口を参照してください。
 			</p>
 		</PageSection>
 	);

@@ -6,7 +6,7 @@
 - 対象: worktree `/Users/rebui/work/my-web-2026/.toolsfollowup`
   （branch `tools-verify-followup`、HEAD **`4e91f075`** = PR #869 / Issue #825 の
   merge head、base `origin/release-0-8-1`）
-- 測定環境: `pnpm run build` → `node scripts/sync-cf-build-output.mjs` →
+- 測定環境: `pnpm run build` → `node scripts/sync-cf/build-output.mjs` →
   `pnpm exec vite preview --port 4397 --strictPort`。`@playwright/test` 同梱の
   bundled Chromium（headless）、DPR 2。
 - 全ページで GA4 同意バンドの「拒否する」を先に押下した。`click_to_load` の
@@ -232,7 +232,7 @@ first-party Tool では sandbox を宣言しない**契約へ置き換わって�
 
 ```sh
 pnpm run build
-node scripts/sync-cf-build-output.mjs
+node scripts/sync-cf/build-output.mjs
 pnpm exec vite preview --port 4397 --strictPort
 node .tmp/measure-followup.mjs
 node .tmp/probe-pomodoro-persist.mjs
@@ -245,7 +245,7 @@ node .tmp/probe-readmark-retry.mjs
 ## 6. この記録で未確認のこと
 
 - production（`https://rebuildup.dev`）への反映。すべてローカル preview の実測。
-- Playwright E2E スイート（`e2e/**`）の実行。`validate:fast` の対象外。
+- Playwright E2E スイート（`browser/**`）の実行。`validate:fast` の対象外。
 - 各 Tool の pinned SHA / build artifact の再現性、CI の artifact 検知、
   `tools:artifact:check`、ライセンス境界の再検証。
 - prototype の third-party 要求（typekit 等）の件数と成否。

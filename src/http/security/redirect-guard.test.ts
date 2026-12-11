@@ -1,7 +1,7 @@
 import { SELF } from 'cloudflare:test';
 import { Hono } from 'hono';
 import { describe, expect, it } from 'vitest';
-import { redirectTargetGuard } from './redirect-guard';
+import { redirectTargetGuard } from './redirect-guard.ts';
 
 /**
  * Acceptance tests for the open-redirect guard (Issue #454) as it is
@@ -38,7 +38,7 @@ const ORIGIN = 'https://example.com';
  * IP every request would share the localhost fallback bucket and a case
  * that should reach the guard would answer `429` instead. The throttle
  * itself is asserted deliberately in
- * `test/integration/auth-login-hardening.test.ts`.
+ * `test/contract/auth/login-hardening.test.ts`.
  */
 let signInIpCounter = 0;
 

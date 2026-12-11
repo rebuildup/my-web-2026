@@ -13,8 +13,8 @@
  * actually receives and the page states that.
  */
 
-import { keyCapLabel } from './format';
-import type { KeyboardGeometry, KeyboardPlatformId } from './types';
+import { keyCapLabel } from './format.ts';
+import type { KeyboardGeometry, KeyboardPlatformId } from './types.ts';
 
 export interface ResolvedGeometry extends KeyboardGeometry {
 	readonly rows: readonly {

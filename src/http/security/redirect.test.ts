@@ -6,7 +6,7 @@ import {
 	collectRedirectCandidatesFromUrl,
 	firstRejectedRedirect,
 	resolveInternalRedirect,
-} from './redirect';
+} from './redirect.ts';
 
 /**
  * Unit tests for the open-redirect classifier (Issue #454).

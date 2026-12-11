@@ -1,5 +1,5 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
-import { type AdminCapability, AdminDashboard, getCurrentSession } from '../admin/public';
+import { type AdminCapability, AdminDashboard, getCurrentSession } from '../admin/public.ts';
 
 /**
  * `/admin` (index) — admin dashboard.

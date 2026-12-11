@@ -1,10 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { FieldLog } from '../editorial/field-notes';
-import { PublicNav } from '../editorial/nav';
-import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
-import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
-import { StackPage } from './stack/StackPage';
-import { getStackPageData } from './stack/load';
+import { PublicNav } from '../editorial/menu';
+import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
+import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
+import { StackPage } from './profiles/StackPage.tsx';
+import { getStackPageData } from './profiles/load.ts';
 
 /**
  * `/stack` — the site's actual development stack, explained (Issue #381).

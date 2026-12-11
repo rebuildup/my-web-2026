@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { redactLogText } from '../../logging/redact';
+import { redactLogText } from '../../logging/redact.ts';
 import {
 	ANOMALY_EVENT_FIELDS,
 	ANOMALY_EVENT_NAME,
@@ -15,7 +15,7 @@ import {
 	roundRate,
 	signalForStatus,
 	windowStartIso,
-} from './anomaly-monitor';
+} from './anomaly-monitor.ts';
 
 /**
  * Anomaly-monitor unit tests (Issue #481).
@@ -36,8 +36,8 @@ import {
  *      owner decision and is NOT implemented here.
  *
  * The end-to-end wiring (Worker entry → this module → audit record) is
- * covered by `test/integration/request-anomaly-monitor.test.ts`; the
- * fixture proof in `scripts/request-anomaly-monitor-fixture.mjs` drives
+ * covered by `test/contract/abuse/anomaly-monitor.test.ts`; the
+ * fixture proof in `scripts/request-anomaly/monitor-fixture.mjs` drives
  * this same module from recorded observations.
  */
 

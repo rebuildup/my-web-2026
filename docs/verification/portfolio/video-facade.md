@@ -17,15 +17,15 @@
 記載した数値は、下の「再現手順」で誰でも取り直せる。取れなかった項目は
 §7 に「測っていないこと」として残す。
 
-対象: `src/portfolio/video-facade.ts`、`src/portfolio/components/PortfolioVideoFacade.tsx`、
-`src/portfolio/components/PortfolioDetail.tsx`、`src/routes/portfolio/$slug.tsx`（変更なし）。
+対象: `src/portfolio/media/assets/facade.ts`、`src/portfolio/components/PortfolioVideoFacade.tsx`、
+`src/portfolio/components/entry/PortfolioDetail.tsx`、`src/routes/portfolio/$slug.tsx`（変更なし）。
 
 ## 1. 前提（旧サイトの動画は何だったか）
 
 - `docs/migration/portfolio-2025-inventory.json` の `media` 297 行の MIME は
   png 258 / jpeg 33 / gif 3 / webp 2 / svg 1。**mp4 / webm は 0 件**。
 - `content_assets` の `type` は `video/youtube` のみで **44 件**。
-- `scripts/seed-portfolio-path-a.mjs#linkKindFromUrl` は YouTube の URL を
+- `scripts/seed/path-a.mjs#linkKindFromUrl` は YouTube の URL を
   `portfolio_link.kind = 'video'` として保存する。つまり動画は既に D1 に
   **リンクとして**存在しており、欠けていたのは表示契約だけだった。
 
@@ -36,7 +36,7 @@
 
 | 項目 | 実装 | テスト |
 | --- | --- | --- |
-| 受け付ける URL は `watch?v=` / `youtu.be/<id>` / `embed/<id>` の 3 形式のみ | `parseYouTubeVideoId` | `src/portfolio/video-facade.test.ts`（受理 10 / 拒否 19） |
+| 受け付ける URL は `watch?v=` / `youtu.be/<id>` / `embed/<id>` の 3 形式のみ | `parseYouTubeVideoId` | `src/portfolio/media/assets/facade.test.ts`（受理 10 / 拒否 19） |
 | 動画 id は `[A-Za-z0-9_-]` の 11 文字 | `YOUTUBE_VIDEO_ID_PATTERN` | 同上 |
 | iframe の `src` は保存 URL ではなく id から組み立てる | `composeVideoEmbedUrl` | 同上 |
 | 埋込 origin は `youtube-nocookie.com`、`autoplay` なし | `PortfolioVideoFacade` | `PortfolioVideoFacade.client.test.tsx` |
@@ -54,7 +54,7 @@ node_modules/.bin/cf d1 raw d761ddb7-8179-48dd-855f-c8b7b2924bad \
 
 # 2. build して preview
 pnpm run build
-node scripts/sync-cf-build-output.mjs
+node scripts/sync-cf/build-output.mjs
 pnpm exec vite preview --port 4399 --strictPort
 
 # 3. Playwright（@playwright/test 同梱 Chromium, headless, DPR 2）で
@@ -161,7 +161,7 @@ frame は id から組み立てられている（保存 URL の写しではな�
 
 ## 6. テスト
 
-- `src/portfolio/video-facade.test.ts` — 29 assertions（受理 10 / 拒否 19）
+- `src/portfolio/media/assets/facade.test.ts` — 29 assertions（受理 10 / 拒否 19）
 - `src/portfolio/components/PortfolioVideoFacade.client.test.tsx` — 6 tests
 - `src/portfolio` 全体: node pool 387 tests / client pool 23 tests green
 

@@ -1,15 +1,15 @@
 import { css } from '../../../styled-system/css';
-import { Badge } from '../../editorial/primitives/Badge';
-import { PageSection } from '../../editorial/primitives/PageSection';
-import { SectionHeading } from '../../editorial/primitives/SectionHeading';
-import { StateMark } from '../../editorial/primitives/StateMark';
-import { noteSansMd } from '../../editorial/primitives/shared-styles';
-import type { HomeLocale } from '../format';
-import { createHomeFormat } from '../format';
-import type { SystemService, SystemServiceHealth, SystemServiceStatus } from './health';
-import { HEALTH_LABEL, UNOBSERVED_DETAIL } from './health';
-import { IncidentList } from './incident-list';
-import type { KnownIncident } from './incidents';
+import { PageSection } from '../../editorial/primitives/blocks/PageSection.tsx';
+import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading.tsx';
+import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
+import { StateMark } from '../../editorial/primitives/feedback/StateMark.tsx';
+import { noteSansMd } from '../../editorial/primitives/type/shared-styles.ts';
+import type { HomeLocale } from '../text/format.ts';
+import { createHomeFormat } from '../text/format.ts';
+import type { SystemService, SystemServiceHealth, SystemServiceStatus } from './health.ts';
+import { HEALTH_LABEL, UNOBSERVED_DETAIL } from './health.ts';
+import { IncidentList } from './incident-list.tsx';
+import type { KnownIncident } from './incidents.ts';
 
 export interface StatusTilesProps {
 	services: readonly SystemService[];
@@ -47,7 +47,7 @@ export interface StatusTilesProps {
 	 * Issue #884 merges the three "is this site up right now" blocks —
 	 * platform health, page views, reactions — into ONE Home section.
 	 * The composition that groups them belongs to
-	 * `src/home/composer.tsx` (it owns the Home reading order), so the
+	 * `src/home/chrome/composer.tsx` (it owns the Home reading order), so the
 	 * composer renders the section heading and this component renders
 	 * `'body'`: the description it owns, the rows, the observed-at
 	 * line and the known incidents. The default `'section'` is the

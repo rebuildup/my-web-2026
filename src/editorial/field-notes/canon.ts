@@ -25,67 +25,73 @@
  * canonical selection (`src/portfolio/selected.ts`), the CMS
  * publication state and the README work selection are NOT changed by
  * this module.
- *
- * Claims that the data does not make are not written here: no
- * proficiency rates, no user counts, no award records, no
- * "全ビジュアル単独著作" for the festival site, and the MV's
- * singing / mix / edit / illustration credits stay attributed to
- * their owners.
  */
 
 export interface CanonMaterial {
-	/** Runtime path of the processed asset (under `public/`). */
+	/** Runtime path of the curated work-native asset (under `public/`). */
 	readonly src: string;
 	readonly alt: string;
 	readonly width: number;
 	readonly height: number;
-	/**
-	 * What the image IS — printed as the figure caption. The
-	 * MultiSlicer plate names its provenance (a part of the product's
-	 * introduction artwork, not a live render).
-	 */
+	/** What the image IS — printed as the figure caption. */
 	readonly caption: string;
+}
+
+export interface CanonAction {
+	readonly label: string;
+	readonly href: string;
+	/** External links open in a new tab with `noopener`. */
+	readonly external: boolean;
+}
+
+export interface CanonDiagram {
+	readonly eyebrow: string;
+	readonly heading: string;
+	readonly src: string;
+	readonly alt: string;
+	readonly width: number;
+	readonly height: number;
+	readonly caption: string;
+	readonly note: string;
 }
 
 export interface CanonWork {
 	/** The snapshot slug this entry presents. */
 	readonly slug: string;
 	readonly title: string;
+	/** Compact title for tight selectors when needed. */
+	readonly shortTitle: string;
 	readonly roleJa: string;
 	readonly year: string;
 	readonly mediumJa: string;
 	readonly descriptionJa: string;
-	/** The work's own material when the proposal shows a fixed plate. */
+	/** Short summary of verifiable artifacts (e.g. デモ / 配布 / ソース). */
+	readonly evidenceSummaryJa: string;
+	/** The work's own curated visual material (goal §15.4: work-native, not site screenshot). */
 	readonly material: CanonMaterial;
 	/** The operations the detail page offers, in display order. */
-	readonly actions: readonly {
-		readonly label: string;
-		readonly href: string;
-		/** External links open in a new tab with `noopener`. */
-		readonly external: boolean;
-	}[];
+	readonly actions: readonly CanonAction[];
+	/** Optional honest conceptual diagram (never presented as live render). */
+	readonly diagram?: CanonDiagram;
+	/** Related works to link from detail without empty thumbnail frames. */
+	readonly related?: readonly { readonly slug: string; readonly label: string }[];
 }
 
-/**
- * One resolved lead work: the canon entry below plus the cover the
- * portfolio obligation resolved for it at request time. The canon's
- * own material is the fallback so a plate never renders an empty
- * frame. Proposal display kits render THIS shape; the canon stays
- * the single content authority (goal §15.2).
- */
 export interface CanonLeadRow {
 	readonly slug: string;
 	readonly title: string;
+	readonly shortTitle: string;
 	readonly roleJa: string;
 	readonly year: string;
 	readonly descriptionJa: string;
 	readonly mediumJa: string;
-	/** What the plate's image IS (the material's provenance caption). */
+	readonly evidenceSummaryJa: string;
 	readonly materialCaption: string;
 	readonly coverUrl: string;
 	readonly coverAlt: string;
 	readonly coverWidth: number | null;
 	readonly coverHeight: number | null;
+	readonly actions: readonly CanonAction[];
 }
 
 /** The three lead works — order IS the display order (goal §15.2). */
@@ -93,10 +99,12 @@ export const CANON_LEAD_WORKS: readonly CanonWork[] = [
 	{
 		slug: 'multislicer',
 		title: 'MultiSlicer',
+		shortTitle: 'MultiSlicer',
 		roleJa: 'プラグイン開発',
 		year: '2025',
 		mediumJa: 'After Effects プラグイン',
 		descriptionJa: '画像をスライスする、After Effects のエフェクトプラグイン。',
+		evidenceSummaryJa: 'デモ / 配布 / ソース',
 		material: {
 			src: '/proposals/canon/multislicer-artwork.webp',
 			alt: 'MultiSlicerの製品紹介図版。青いグラフィックが斜めにスライスされている。',
@@ -113,14 +121,27 @@ export const CANON_LEAD_WORKS: readonly CanonWork[] = [
 				external: true,
 			},
 		],
+		diagram: {
+			eyebrow: '公開実装から見る',
+			heading: '分割を、再現できる形に。',
+			src: '/proposals/canon/slicing-model.svg',
+			alt: 'MultiSlicerの分割と描画の関係。Seedと分割数から分割位置を計算し、Angle/Shift/Widthで座標変換して描画する模式図。',
+			width: 760,
+			height: 320,
+			caption: '実装の模式図 — プラグインの実行結果ではありません',
+			note: '公開ソースコードに基づき、Seed と分割数から分割位置を計算し、Angle / Shift / Width で座標変換して描画する流れを整理しています。',
+		},
+		related: [{ slug: 'aulymo-v03', label: 'Aulymo_v03 — リリックモーションのAeスクリプト' }],
 	},
 	{
 		slug: 'kosen-fes-2025',
 		title: '宇部高専祭ウェブサイト2025',
+		shortTitle: '宇部高専祭2025',
 		roleJa: 'Web開発・グラフィック制作',
 		year: '2025',
 		mediumJa: 'Web / グラフィック',
 		descriptionJa: '高専祭のテーマグラフィックから、ステージ案内・会場マップまで。',
+		evidenceSummaryJa: '公式サイト / ソース',
 		material: {
 			src: '/proposals/canon/festival-ticket.webp',
 			alt: '宇部高専祭2025の黄色いチケット図版。テーマのPOP!と開催情報。',
@@ -140,15 +161,12 @@ export const CANON_LEAD_WORKS: readonly CanonWork[] = [
 	{
 		slug: 'seishun',
 		title: '青春コンプレックス',
+		shortTitle: '青春コンプレックス',
 		roleJa: 'MV制作',
 		year: '2026',
 		mediumJa: 'Music video',
 		descriptionJa: 'darupoi様の3ヶ国語カバー楽曲のミュージックビデオ。',
-		// The cover resolves from the portfolio loader at request time
-		// (`public` + `published` boundary); this static record is the
-		// fallback the surfaces use when the row cannot resolve — the
-		// published cover derivative already committed for the GitHub
-		// profile works.
+		evidenceSummaryJa: 'MV / クレジット',
 		material: {
 			src: '/github-profile/works/seishun.webp',
 			alt: '青春コンプレックスMVの公開カバー。イラストと韓国語・日本語の歌詞の映像構成。',
@@ -173,6 +191,11 @@ export const CANON_RELATED_WORKS: Readonly<
 	multislicer: [{ slug: 'aulymo-v03', label: 'Aulymo_v03 — リリックモーションのAeスクリプト' }],
 };
 
+/** Look up one canon work by slug. */
+export function findCanonWork(slug: string): CanonWork | undefined {
+	return CANON_LEAD_WORKS.find((work) => work.slug === slug);
+}
+
 /** The home's identity copy (goal §15.2 P-identity). */
 export const CANON_IDENTITY = {
 	name: '木村友亮 / samuido',
@@ -188,13 +211,7 @@ export const CANON_IDENTITY = {
 	],
 } as const;
 
-/**
- * The home's current-focus band (goal §15.2 A-current): a SHORT
- * summary of the primary roster entry plus the route to /now, where
- * all four entries expand. The roster's own wording is passed by the
- * caller from `src/home/current/roster.ts`; the recordedOn label
- * here is presentation copy only.
- */
+/** The home's current-focus band (goal §15.2 A-current). */
 export const CANON_CURRENT = {
 	heading: 'my-web-2026',
 	recordedLabel: '注力状況の記録',

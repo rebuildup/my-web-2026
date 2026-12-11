@@ -1,5 +1,5 @@
 import { beforeAll, expect } from 'vitest';
-import { WARMUP_ENV_VAR, needsWarmup } from '../../scripts/_vitest-setup-needs.mjs';
+import { WARMUP_ENV_VAR, needsWarmup } from '../../scripts/_vitest/setup-needs.mjs';
 
 /**
  * Vitest setup file — warms the workerd cold start before the timed
@@ -29,7 +29,7 @@ import { WARMUP_ENV_VAR, needsWarmup } from '../../scripts/_vitest-setup-needs.m
  * the same file-scoped principle the Better Auth schema setup uses:
  * only a file that imports the `SELF` binding can issue a worker
  * request, so only those files pay for the connection. The set is
- * computed by `scripts/_vitest-warmup-scan.mjs` and carried through
+ * computed by `scripts/_vitest/warmup-scan.mjs` and carried through
  * `test.env[WARMUP_ENV_VAR]`.
  *
  * The warm-up URL
@@ -45,7 +45,7 @@ import { WARMUP_ENV_VAR, needsWarmup } from '../../scripts/_vitest-setup-needs.m
  *
  * The request cannot leave the machine either: the pool's outbound
  * policy answers every outbound request itself
- * (`scripts/_vitest-outbound-policy.mjs`). The 404 path issues no
+ * (`scripts/_vitest/outbound-policy.mjs`). The 404 path issues no
  * outbound request at all, so the warm-up is local by construction.
  *
  * Best effort (Issue #900)

@@ -4,7 +4,7 @@ Capture: production preview build of the `release-0-11-0` head content
 (`c620afae`, tree-identical to ticket branch `1109` @ `20d7030a`),
 2026-11-21, `pnpm preview` on the `pnpm build` output.
 
-Matrix (runbook `docs/runbook/ui-visual-review.md`):
+Matrix (runbook `docs/runbook/review/ui-visual.md`):
 8 routes (`/`, `/about`, `/portfolio`, `/tools`, `/stack`, `/activity`,
 `/contact`, `/now`) × desktop 1440×900 / mobile 390×844 × light / dark,
 `prefers-color-scheme` emulation, `reducedMotion: 'reduce'`, full-page
@@ -20,7 +20,7 @@ carries the committed copies.
   viewport on every route — no page-level overflow. Two real defects
   found and fixed earlier in the round: Explore card-title link
   (`e61970e1`) and `/stack` code-sample columns (`c2d5a05e`).
-- **Chromatic share** (`scripts/measure-chromatic-share.mjs`,
+- **Chromatic share** (`scripts/measure/chromatic.mjs`,
   observation only): total 0.6140% of 907 920 000 px. HOME carries the
   colour fields (desktop ≈2.33%, mobile part1 ≈7.03% — the Explore
   colour cards); `/portfolio` desktop ≈1.32% (category tints);

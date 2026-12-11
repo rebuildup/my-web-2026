@@ -63,7 +63,7 @@ ADR-0022（Epic #1104、v0.11.0）は「デザインシステムは制約シス�
 ## 2. Decision — 検査は 3 層に分離する
 
 ```text
-L-A 静的解析      scripts/check-ui-contract.mjs（C-1〜C-8）+ 将来の
+L-A 静的解析      scripts/check-ui/contract.mjs（C-1〜C-8）+ 将来の
                  composition 静的検査。ソースを対象。決定的・offline・
                  validate:fast 入り。判定できるのは「契約の所有権と
                  書き方」だけで、構図の良否は判定しない。
@@ -91,7 +91,7 @@ L-C 視覚評価      composition-review Skill（design-skills#191）+
 
 ### 2.1 観測と判定の分離
 
-`e2e/viewport/contract.ts` の確立済み規約を一般化する:
+`browser/viewport/contract.ts` の確立済み規約を一般化する:
 
 - **collector**（browser half）は事実だけを集める。route ×
   viewport ごとに正規化した構図モデル JSON を出力する。判定も

@@ -87,8 +87,8 @@ heading_2 Evidence
 ## 5. 読み込み側は未対応のまま
 
 投入により各ページに `image` と `bookmark` ブロックが現れた。
-`scripts/_notion-mapper.mjs` はこの 2 種を未対応として返すため、
-`sync-portfolio-notion.mjs` は**これらのページで fail-closed する**。
+`scripts/_notion/mapper.mjs` はこの 2 種を未対応として返すため、
+`scripts/sync/portfolio-notion.mjs` は**これらのページで fail-closed する**。
 これは意図した状態である（沈黙して落とさない）。読み込み対応は Issue #889。
 
 ## 6. 付随して分かったこと

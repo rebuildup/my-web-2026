@@ -1,4 +1,4 @@
-import { SectionSpy } from '../../editorial/nav';
+import { SectionSpy } from '../../editorial/menu';
 
 /**
  * AboutSectionSpy — the `/about` half of the sticky section index

@@ -35,7 +35,7 @@ flips ProtoType to `same_origin_static`.
 ## 2. Verify the registry
 
 ```bash
-pnpm exec node scripts/check-tools-manifest.mjs
+pnpm exec node scripts/check-tools/manifest.mjs
 ```
 
 The verifier asserts:
@@ -58,7 +58,7 @@ The verifier asserts:
 Issue #465 replaced the last-but-two bullet and added the embed
 policy pass: for every embeddable entry the verifier now runs
 `evaluateToolEmbedPolicy()` from
-[`src/tools/embed-policy.ts`](../../src/tools/embed-policy.ts) — the
+[`src/tools/embed/policy.ts`](../../src/tools/embed/policy.ts) — the
 same function the `/tools/<slug>` route runs per request. That covers
 the first-party no-sandbox rule, the external sandbox token classes,
 `referrer_policy`, the frame origin, and the optional `host_message`
@@ -85,9 +85,9 @@ into `.tmp/` and is never committed.
 ## 3. Run the build orchestrator
 
 ```bash
-pnpm exec node scripts/build-tools.mjs                # all same_origin_static tools
-pnpm exec node scripts/build-tools.mjs --tool=prototype # single tool
-pnpm exec node scripts/build-tools.mjs --dry-run       # plan only
+pnpm exec node scripts/build/tools.mjs                # all same_origin_static tools
+pnpm exec node scripts/build/tools.mjs --tool=prototype # single tool
+pnpm exec node scripts/build/tools.mjs --dry-run       # plan only
 ```
 
 The orchestrator:
@@ -113,36 +113,6 @@ The orchestrator:
 At the end of #80 there are no `same_origin_static` entries, so the
 orchestrator exits 0 with "nothing to build". That is the expected
 steady state until #81 flips the pilot.
-
-### 3.1 Tool artefacts under `pnpm dev` (Issue #1342)
-
-`pnpm dev` needs **no extra step** to render a Tool iframe.
-`vite.config.ts` registers `devToolsArtefactsPlugin`
-(`scripts/_dev-tools-artefacts.mjs`), a dev-server-only middleware
-that owns the `/tools/<slug>/app/` namespace:
-
-- If `dist/client/tools/<slug>/app/` already exists (a previous
-  `pnpm build`, or an earlier lazy build), the file is served
-  directly — this is the fast path.
-- Otherwise the middleware runs
-  `node scripts/build-tools.mjs --tool=<slug>` once per slug
-  (concurrent requests share the in-flight build), then serves the
-  freshly collected bytes. The artefact on disk is the cache, so
-  later requests never rebuild; a failed build is retried on the
-  next request.
-
-The first request for a Tool waits for its build (install +
-`vite build` inside the submodule — order of tens of seconds to a
-couple of minutes); the dev-server log prints
-`[dev-tools] building Tool artefact for /tools/<slug>/app …`. This
-is why the plugin builds lazily per slug instead of running all 15
-Tools at startup. `vite build` / `vite preview` / the deployed
-Worker are unaffected (`apply: 'serve'` + `configureServer` only);
-production keeps serving `dist/client` through the ASSETS binding.
-
-Submodules still must be initialised (`git submodule update --init`)
-before the first lazy build — the orchestrator refuses uninitialised
-checkouts exactly as it does for `pnpm build`.
 
 ## 4. Add a new Tool
 
@@ -197,11 +167,11 @@ $EDITOR src/tools/manifest.json
 # update delivery.disabled_reason / delivery.kind if the Tool-side fix landed
 
 # 3. Verify
-pnpm exec node scripts/check-tools-manifest.mjs
+pnpm exec node scripts/check-tools/manifest.mjs
 pnpm run tools:provenance:check   # manifest pin / gitlink / checkout agreement (§6)
 
 # 4. If delivery.kind === "same_origin_static", run the build
-pnpm exec node scripts/build-tools.mjs --tool=<slug>
+pnpm exec node scripts/build/tools.mjs --tool=<slug>
 
 # 5. Commit
 git add .gitmodules external/<slug> src/tools/manifest.json
@@ -213,16 +183,16 @@ new SHA and quote the integration test result.
 
 ## 6. Supply-chain provenance (Issue #473)
 
-`scripts/check-tools-manifest.mjs` (§2) proves the manifest pin
+`scripts/check-tools/manifest.mjs` (§2) proves the manifest pin
 matches the **recorded gitlink**. That is a manifest/gitlink
 agreement check; it says nothing about where the bytes came from.
-`scripts/check-submodule-provenance.mjs` closes the rest:
+`scripts/check-submodule/provenance.mjs` closes the rest:
 
 ```bash
 pnpm run tools:provenance:check                    # the gate (validate:fast)
 pnpm run tools:provenance:check -- --require-checkout
-node scripts/check-submodule-provenance.mjs --report=markdown
-node scripts/check-submodule-provenance.mjs --report=html --report-out=.tmp/provenance.html
+node scripts/check-submodule/provenance.mjs --report=markdown
+node scripts/check-submodule/provenance.mjs --report=html --report-out=.tmp/provenance.html
 ```
 
 What it proves, per fetched submodule:
@@ -325,7 +295,7 @@ the stamp exists and the finding disappears.
 ### 6.2 Abnormal observation and repair
 
 This repository is (correctly) never in a drifted state, so the
-abnormal observation has to be produced somewhere. `scripts/make-provenance-fixture.mjs`
+abnormal observation has to be produced somewhere. `scripts/reports/tooling/provenance-fixture.mjs`
 builds a **synthetic** host repository with git plumbing only — one
 healthy Tool, one checkout that moved past its pin, one Tool whose
 `.gitmodules` tracks a branch, one inventory-only entry — and runs the
@@ -336,7 +306,7 @@ byte for byte. The block is a verbatim capture of that command's
 output, not an illustration:
 
 ```console
-$ node scripts/make-provenance-fixture.mjs .tmp/supply-chain-fixture
+$ node scripts/reports/tooling/provenance-fixture.mjs .tmp/supply-chain-fixture
 [check-submodule-provenance] 2 error(s), 0 warning(s), 2 note(s):
   [error] CHECKOUT_SHA_MISMATCH external/other-gadget: other-gadget: the checked-out source is d9312a0381c3cc86daa3d7ff3ccaa40726173006 but the pin is 8e67461601b77746bf753a6aaacf42c3cd399c30; the bytes a build would use are not the bytes the manifest describes
       remedy: git -C external/other-gadget checkout 8e67461601b77746bf753a6aaacf42c3cd399c30 (or bump source.pinned_sha to the reviewed commit), then re-run the gate
@@ -360,7 +330,7 @@ same fixture rendered as HTML is the committed screenshot (below);
 add a second argument to reproduce it:
 
 ```console
-$ node scripts/make-provenance-fixture.mjs .tmp/supply-chain-fixture .tmp/supply-chain-fixture/provenance.html
+$ node scripts/reports/tooling/provenance-fixture.mjs .tmp/supply-chain-fixture .tmp/supply-chain-fixture/provenance.html
 ```
 
 Every finding the gate can raise, and what to do about it:
@@ -380,8 +350,8 @@ Every finding the gate can raise, and what to do about it:
 | `CHECKOUT_ORIGIN_MISMATCH`   | a configured `remote.origin.url` is not the declared repository. **Every** value is checked, because a fetch uses the first one and `git config --get` reports only the last | `git -C external/<slug> remote set-url origin <canonical_repo>`; drop the extra values first with `git -C external/<slug> config --unset-all remote.origin.url` |
 | `CHECKOUT_MISSING` (warn)    | `git submodule update --init` was not run           | `git submodule update --init --recursive`; `--require-checkout` turns the warning into an error |
 | `CHECKOUT_SHA_UNREADABLE`    | the checkout is initialised but HEAD is not a readable 40-char commit SHA (e.g. a fresh repository with no commit) | `git -C external/<slug> status`, then re-run `git submodule update --init` |
-| `CHECKOUT_STATUS_UNREADABLE` | the checkout is initialised but `git status --porcelain` exited non-zero (corrupt index, permissions, broken worktree), so the gate cannot tell whether it is clean — HEAD is still readable, so a SHA check alone would pass | `git -C external/<slug> status` to see the underlying error; repair the checkout (e.g. `rm .git/index && git reset`) or re-run `git submodule update --init --recursive`. `scripts/build-tools.mjs` also refuses to build in this state (§3 step 4) |
-| `CHECKOUT_DIRTY` (warn)      | tracked files were edited in place **or** an untracked file was dropped into the checkout (a `public/` asset, an auto-detected config file); HEAD still equals the pin, so the bytes are not the pinned commit's bytes (ADR-0006 §4: the pin is a *verified commit*) | `git -C external/<slug> status --porcelain` lists it; discard the edit or delete the file, fix the Tool in its own repo, re-checkout the pin. `scripts/build-tools.mjs` refuses to build in this state too (§3 step 4), so it cannot reach production. Ignored paths (the Tool's `.gitignore`, e.g. `node_modules/`, `dist/`) do not count |
+| `CHECKOUT_STATUS_UNREADABLE` | the checkout is initialised but `git status --porcelain` exited non-zero (corrupt index, permissions, broken worktree), so the gate cannot tell whether it is clean — HEAD is still readable, so a SHA check alone would pass | `git -C external/<slug> status` to see the underlying error; repair the checkout (e.g. `rm .git/index && git reset`) or re-run `git submodule update --init --recursive`. `scripts/build/tools.mjs` also refuses to build in this state (§3 step 4) |
+| `CHECKOUT_DIRTY` (warn)      | tracked files were edited in place **or** an untracked file was dropped into the checkout (a `public/` asset, an auto-detected config file); HEAD still equals the pin, so the bytes are not the pinned commit's bytes (ADR-0006 §4: the pin is a *verified commit*) | `git -C external/<slug> status --porcelain` lists it; discard the edit or delete the file, fix the Tool in its own repo, re-checkout the pin. `scripts/build/tools.mjs` refuses to build in this state too (§3 step 4), so it cannot reach production. Ignored paths (the Tool's `.gitignore`, e.g. `node_modules/`, `dist/`) do not count |
 | `ARTIFACT_PIN_MISMATCH`      | `dist/` still holds an artefact built from the previous pin | `pnpm run build` (the stamp is rewritten from the current pin)     |
 | `ARTIFACT_SOURCE_MISMATCH`   | the stamp names a different checkout commit or a different source repository than the manifest declares | `pnpm run build` (the stamp is rewritten from the current checkout) |
 | `ARTIFACT_STAMP_INVALID`     | a stamp exists but records no usable provenance: truncated JSON (an interrupted write), `{}`, an older `schema`, or a blank commit SHA | `pnpm run build` rewrites the stamp; delete `dist/tool-provenance/<slug>.json` if the Tool is no longer served |
@@ -455,8 +425,8 @@ gates them.
 pnpm run tools:artifact:check                     # the gate (validate:fast, and the build)
 pnpm run tools:artifact:check:observed            # the same gate, but the artefact must exist (validate:integration)
 pnpm run tools:artifact:update                    # regenerate the reviewed record, then re-run
-node scripts/check-tool-artifact-inventory.mjs --report=markdown
-node scripts/check-tool-artifact-inventory.mjs --report=html --report-out=.tmp/tool-artifact-inventory.html
+node scripts/check-tool/artifact-inventory.mjs --report=markdown
+node scripts/check-tool/artifact-inventory.mjs --report=html --report-out=.tmp/tool-artifact-inventory.html
 ```
 
 The two check scripts differ in one thing. `tools:artifact:check` runs
@@ -475,13 +445,13 @@ What it proves, per Tool:
 | ------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------- |
 | `license`           | the SPDX identifier in the pinned checkout's license file (`LICENSE*`, `LICENCE*`, `COPYING*`) and `package.json#license` | `LICENSE_EVIDENCE_MISSING` / `LICENSE_UNDECLARED` / `LICENSE_UNRECOGNISED` / `LICENSE_MISMATCH` / `LICENSE_FIELD_MISMATCH` |
 | dependency set      | the sha256 of the lockfile the declared package manager consumes, plus the `package.json#dependencies` names | `LOCKFILE_MISSING` / `DEPENDENCY_DRIFT`                        |
-| the review itself  | the commit `quality/tool-artifact-inventory.json` was written for        | `REVIEW_RECORD_MISSING` / `REVIEWED_PIN_MISMATCH` / `LICENSE_EVIDENCE_CHANGED` |
+| the review itself  | the commit `quality/artifact-inventory.json` was written for        | `REVIEW_RECORD_MISSING` / `REVIEWED_PIN_MISMATCH` / `LICENSE_EVIDENCE_CHANGED` |
 | outbound references | the host set observed in the collected artefact                          | `OUTBOUND_UNDECLARED` / `OUTBOUND_RECORD_STALE`                |
 
 Severity is the contract, and it is the reason the gate exists:
 
 - `same_origin_static` — this repository builds and serves the bytes —
-  is an **error**. `scripts/build-tools.mjs` step 1c evaluates the same
+  is an **error**. `scripts/build/tools.mjs` step 1c evaluates the same
   `src/tools/artifact-inventory.ts` rules this gate reports, so a Tool the
   gate blocks is never published: `pnpm run build` refuses it. Step 6
   evaluates the outbound rule again after collection, because a clean
@@ -523,7 +493,7 @@ reviewed **in the same PR as the bump**:
 ```bash
 git submodule update --init --recursive
 pnpm run tools:artifact:update
-git diff quality/tool-artifact-inventory.json   # this diff IS the review
+git diff quality/artifact-inventory.json   # this diff IS the review
 ```
 
 Regenerate once more after a build (`pnpm run build`) so `outbound.hosts`
@@ -532,20 +502,20 @@ describes the bytes that actually ship.
 Regeneration is **not** a bypass: the record absorbs drift, not a false
 claim. A Tool whose license file contradicts the manifest keeps failing
 `LICENSE_MISMATCH` however many times the record is rewritten —
-`scripts/check-tool-artifact-inventory.test.mjs` asserts exactly that.
+`scripts/check-tool/artifact-inventory.test.mjs` asserts exactly that.
 
 ### 7.2 Abnormal observation and repair
 
 This repository is (correctly) never in a drifted state, so the failure
-modes have to be produced somewhere. `scripts/make-tool-artifact-fixture.mjs`
+modes have to be produced somewhere. `scripts/reports/tooling/artifact-fixture.mjs`
 builds a synthetic host repository from git plumbing and hand-written
 files — five Tools, one per rule, no network, no real Tool repository, no
 credential, fixed commit dates — and the real gate runs over it with
 `--root=`. The block below is a verbatim capture of that command:
 
 ```console
-$ node scripts/make-tool-artifact-fixture.mjs .tmp/tool-artifact-fixture
-$ node scripts/check-tool-artifact-inventory.mjs --root=.tmp/tool-artifact-fixture
+$ node scripts/reports/tooling/artifact-fixture.mjs .tmp/tool-artifact-fixture
+$ node scripts/check-tool/artifact-inventory.mjs --root=.tmp/tool-artifact-fixture
 [check-tool-artifact-inventory] 3 error(s), 1 warning(s), 0 note(s):
   [error] DEPENDENCY_DRIFT drifted-widget: pnpm-lock.yaml no longer matches the reviewed digest (runtime dependencies added: right-pad; removed: none)
       remedy: re-run `pnpm run tools:artifact:update` and review the dependency change in the PR that changed it
@@ -625,26 +595,26 @@ change is required, that is a separate ADR-0006 revision ticket.
 - `src/tools/manifest.json` — the registry.
 - `src/tools/manifest.schema.json` — JSON Schema (draft-07) for the
   registry.
-- `src/tools/embed-policy.ts` + `.test.ts` — the embed policy and its
+- `src/tools/embed/policy.ts` + `.test.ts` — the embed policy and its
   contract tests.
-- `scripts/check-tools-manifest.mjs` + `.test.mjs` — verifier.
-- `scripts/check-submodule-provenance.mjs` + `.test.mjs` —
+- `scripts/check-tools/manifest.mjs` + `.test.mjs` — verifier.
+- `scripts/check-submodule/provenance.mjs` + `.test.mjs` —
   supply-chain provenance gate (§6).
-- `scripts/check-tool-artifact-inventory.mjs` + `.test.mjs` —
+- `scripts/check-tool/artifact-inventory.mjs` + `.test.mjs` —
   licence / dependency / outbound inventory gate (§7).
 - `src/tools/artifact-inventory.ts` + `.test.ts` — the policy the gate,
   the build refusal and the fixture all evaluate.
-- `scripts/make-tool-artifact-fixture.mjs` — synthetic host repository
+- `scripts/reports/tooling/artifact-fixture.mjs` — synthetic host repository
   behind the §7.2 abnormal observation and the report image.
-- `quality/tool-artifact-inventory.json` — the reviewed record (§7.1).
+- `quality/artifact-inventory.json` — the reviewed record (§7.1).
 - `docs/verification/security/tool-artifact-inventory.webp` —
   rendered inventory report (failure modes), §7.2.
-- `scripts/make-provenance-fixture.mjs` — synthetic host repository
+- `scripts/reports/tooling/provenance-fixture.mjs` — synthetic host repository
   behind the §6.2 abnormal observation and the report image.
 - `docs/verification/supply-chain/submodule-provenance.webp` —
   rendered provenance report (normal + drift), §6.2.
-- `scripts/tools-embed-policy-report.mjs` — verification report used
+- `scripts/reports/audit/embed-policy.mjs` — verification report used
   for the Issue #465 screenshot.
-- `scripts/build-tools.mjs` + `.test.mjs` — build orchestrator.
+- `scripts/build/tools.mjs` + `.test.mjs` — build orchestrator.
 - `docs/adr/ADR-0006-tools-submodule-policy.md` — the ADR this
   runbook operationalises.

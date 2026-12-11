@@ -1,9 +1,9 @@
 # 意味差分（意味保持）の評価レポート — 検証記録 (Issue #426)
 
-> `scripts/make-copy-meaning-diff-report.mjs` が、corpus 評価の HTML / text レポートを
+> `scripts/make-text-meaning/diff-report.mjs` が、corpus 評価の HTML / text レポートを
 > `.tmp/copy-meaning-diff-report/` に生成し、そのページを Chromium で撮影して
 > `docs/verification/copy/meaning-diff-evaluation.webp` に書き出す。
-> **判定そのものは `scripts/check-copy-meaning-diff.mjs` が持つ。**
+> **判定そのものは `scripts/check-text/meaning-diff.mjs` が持つ。**
 > このスクリプトは判定を二重に持たず、HTML / text の描画は gate 自身の
 > `renderHtml` / `renderText` を使うので、レポートと gate が食い違えない。
 
@@ -51,8 +51,8 @@ pnpm run copy:meaning:check -- --format=html --out=.tmp/copy-meaning-diff.html
 pnpm run verify:copy-meaning-diff-screenshot
 
 # レポートの回帰テスト
-node --test scripts/check-copy-meaning-diff.test.mjs
-node --test scripts/make-copy-meaning-diff-report.test.mjs
+node --test scripts/check-text/meaning-diff.test.mjs
+node --test scripts/make-text-meaning/diff-report.test.mjs
 ```
 
 - ブラウザ: **WebP の生成だけ**が Chromium を使う（`pnpm run e2e:install` 済みであること）。判定そのものはブラウザ不要。
@@ -69,8 +69,8 @@ node --test scripts/make-copy-meaning-diff-report.test.mjs
 | How to read this report | 3 軸の意味と、「auto-apply は disposition ではない」こと |
 
 **画像はテストの代用ではない。** 分類の正しさは
-`scripts/check-copy-meaning-diff.test.mjs`、レポートが違反を列挙することは
-`scripts/make-copy-meaning-diff-report.test.mjs` が assert する。
+`scripts/check-text/meaning-diff.test.mjs`、レポートが違反を列挙することは
+`scripts/make-text-meaning/diff-report.test.mjs` が assert する。
 
 ## 対象外（宣言済みの対象外）
 

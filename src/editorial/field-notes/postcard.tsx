@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { css } from '../../../styled-system/css';
-import { Tape } from './marks';
-import { FieldPaper } from './paper';
-import { Reveal } from './reveal';
+import { Tape } from './parts/marks.tsx';
+import { FieldPaper } from './parts/paper.tsx';
+import { Reveal } from './parts/reveal.tsx';
 
 /**
  * Postcard — the letter / 葉書 surface (Issue #1266, proposal K).

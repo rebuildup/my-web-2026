@@ -1,7 +1,7 @@
 import { css } from '../../../styled-system/css';
-import { Button } from '../../editorial/primitives/Button';
-import { Stack } from '../../editorial/primitives/Flow';
-import { SectionHeading } from '../../editorial/primitives/SectionHeading';
+import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading.tsx';
+import { Button } from '../../editorial/primitives/controls/Button.tsx';
+import { Stack } from '../../editorial/primitives/layout/Flow.tsx';
 
 /**
  * PortfolioEmptyState — `/portfolio` surface for the

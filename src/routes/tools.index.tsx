@@ -8,16 +8,16 @@ import {
 	SpecimenSheet,
 	Tape,
 } from '../editorial/field-notes';
-import { PublicNav } from '../editorial/nav';
-import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
-import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
-import { Badge } from '../editorial/primitives/Badge';
-import { Container } from '../editorial/primitives/Container';
-import { listResetClassName } from '../editorial/primitives/Flow';
-import { Grid } from '../editorial/primitives/Grid';
-import { MaterialSymbol } from '../editorial/primitives/MaterialSymbol';
-import { PageSection } from '../editorial/primitives/PageSection';
-import { OPEN_IN_NEW_PATH } from '../editorial/primitives/material-symbol-paths';
+import { PublicNav } from '../editorial/menu';
+import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
+import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
+import { PageSection } from '../editorial/primitives/blocks/PageSection.tsx';
+import { Badge } from '../editorial/primitives/controls/Badge.tsx';
+import { Container } from '../editorial/primitives/layout/Container.tsx';
+import { listResetClassName } from '../editorial/primitives/layout/Flow.tsx';
+import { Grid } from '../editorial/primitives/layout/Grid.tsx';
+import { MaterialSymbol } from '../editorial/primitives/media/Symbol.tsx';
+import { OPEN_IN_NEW_PATH } from '../editorial/primitives/media/materialSymbolPaths.ts';
 import {
 	CALCULATE_PATH,
 	CODE_PATH,
@@ -35,15 +35,15 @@ import {
 	QR_CODE_2_PATH,
 	TEXT_FIELDS_PATH,
 	TIMER_PATH,
-} from '../editorial/primitives/material-symbol-tool-paths';
+} from '../editorial/primitives/media/materialSymbolToolPaths.ts';
 import {
 	gridMin,
 	ledeSansLg,
 	noteMonoSm,
 	noteSansMdPlain,
 	pageTitleFlush,
-} from '../editorial/primitives/shared-styles';
-import { PrivacyNoticeCompact } from '../home/privacy-notice-compact';
+} from '../editorial/primitives/type/shared-styles.ts';
+import { PrivacyNoticeCompact } from '../home/privacy/compact.tsx';
 import { getCompactPrivacyNotice } from '../home/privacy/load';
 import { getHomeReactions } from '../home/public';
 import { ReactionsWidget } from '../home/reactions/widget';

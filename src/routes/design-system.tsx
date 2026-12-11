@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { FieldLog } from '../editorial/field-notes';
-import { PublicNav } from '../editorial/nav';
-import { DesignSystemPage } from './design-system/DesignSystemPage';
+import { PublicNav } from '../editorial/menu';
+import { DesignSystemPage } from './design-system/Page.tsx';
 import { getDesignSystemTokenData } from './design-system/tokens';
 
 /**

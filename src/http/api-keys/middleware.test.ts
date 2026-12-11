@@ -6,7 +6,7 @@ import {
 	requireResourceAction,
 	resetVerifyApiKey,
 	withVerifyApiKey,
-} from './middleware';
+} from './middleware.ts';
 
 /**
  * API key middleware tests — exercises the full `requireApiKey` →
@@ -66,7 +66,7 @@ function buildApp() {
 			prefix: apiKey.prefix,
 		});
 	});
-	app.get('/protected/access-counter/read', (c) => {
+	app.get('/protected/access/read', (c) => {
 		const apiKey = requireResourceAction(c, 'access_counter', 'read');
 		return c.json({ ok: true, key: apiKey.id });
 	});
@@ -174,7 +174,7 @@ describe('requireApiKey middleware', () => {
 			},
 		});
 
-		const readResponse = await app.request('/protected/access-counter/read', {
+		const readResponse = await app.request('/protected/access/read', {
 			headers: { authorization: 'Bearer mk_test_scope_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' },
 		});
 		expect(readResponse.status).toBe(200);
@@ -225,7 +225,7 @@ describe('requireApiKey middleware', () => {
 
 	// Issue #442: the middleware decides the *shape* of a refusal; the
 	// real denial semantics (revoked / expired / wrong hash) belong to
-	// Better Auth and are pinned in `test/integration/api-key-scope.test.ts`.
+	// Better Auth and are pinned in `test/contract/auth/key-scope.test.ts`.
 	// What is asserted here is that our half never turns a missing scope
 	// into a 500 and never widens what a key may do.
 
@@ -244,7 +244,7 @@ describe('requireApiKey middleware', () => {
 			},
 		});
 
-		const response = await app.request('/protected/access-counter/read', {
+		const response = await app.request('/protected/access/read', {
 			headers: { authorization: 'Bearer mk_test_noperms_xxxxxxxxxxxxxxxxxxxxxxxx' },
 		});
 		expect(response.status).toBe(403);

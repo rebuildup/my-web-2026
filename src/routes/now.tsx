@@ -1,19 +1,19 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { css } from '../../styled-system/css';
 import { FieldLog, FieldSection, SpecimenSheet } from '../editorial/field-notes';
-import { PublicNav } from '../editorial/nav';
-import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
-import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
-import { Button } from '../editorial/primitives/Button';
-import { MaterialSymbol } from '../editorial/primitives/MaterialSymbol';
-import { PageSection } from '../editorial/primitives/PageSection';
-import { SectionHeading } from '../editorial/primitives/SectionHeading';
-import { TextLink } from '../editorial/primitives/TextLink';
-import { ARROW_FORWARD_PATH } from '../editorial/primitives/material-symbol-paths';
-import { GITHUB_PROJECT_ID_PREFIX } from '../home/activity/snapshot';
-import { CurrentProjects, currentProjectsSummary } from '../home/current/CurrentProjects';
-import type { CurrentProjectRecord } from '../home/current/types';
-import { NowHero } from './now/NowHero';
+import { PublicNav } from '../editorial/menu';
+import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
+import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
+import { PageSection } from '../editorial/primitives/blocks/PageSection.tsx';
+import { SectionHeading } from '../editorial/primitives/blocks/SectionHeading.tsx';
+import { Button } from '../editorial/primitives/controls/Button.tsx';
+import { TextLink } from '../editorial/primitives/feedback/TextLink.tsx';
+import { MaterialSymbol } from '../editorial/primitives/media/Symbol.tsx';
+import { ARROW_FORWARD_PATH } from '../editorial/primitives/media/materialSymbolPaths.ts';
+import { GITHUB_PROJECT_ID_PREFIX } from '../home/feed/live/state.ts';
+import { CurrentProjects, currentProjectsSummary } from '../home/now/CurrentProjects.tsx';
+import type { CurrentProjectRecord } from '../home/now/data/types.ts';
+import { NowHero } from './now/Hero.tsx';
 import { getNowRouteData } from './now/load';
 
 /**
@@ -132,7 +132,7 @@ function NowRoute() {
 				today={today}
 				focusTitle="いまの焦点"
 				focusTitleEn="In focus"
-				focusDescription="オーナーが重点度「主軸」「並行」と記録したプロジェクトです。case study が公開されているものは表紙を証拠として添え、ないものは文字だけで置きます。"
+				focusDescription="いま注力している取り組みと、並行して進めている活動です。"
 			/>
 			<main id="main">
 				{/* Issue #1266 wave 4 — the enumerations are mounted as
@@ -147,7 +147,7 @@ function NowRoute() {
 					eyebrow="CH.01 — Named projects"
 					title="名付けたプロジェクト"
 					titleEn="Named projects"
-					description="オーナーが名付けて記録している継続中のプロジェクトの全件です。開始日・最終更新・注力度は手書きまたは git の記録から読み、値ごとに出所を添えます。"
+					description="継続して取り組んでいるプロジェクトの一覧です。開始日・最終更新・注力度に出所（手書き / git）を添えています。"
 					fig="FIG.01"
 				>
 					<div className={sectionBodyClassName}>
@@ -216,7 +216,7 @@ function NowRoute() {
 						eyebrow="03 — Next"
 						title="この活動について話す"
 						titleEn="Keep in touch"
-						description="現在地の記録は portfolio の case study と活動タイムラインにも展開しています。仕事の相談・掲載の訂正は contact の verified channel からどうぞ。"
+						description="現在地の記録は作品一覧と活動タイムラインにも展開しています。仕事の相談・掲載の訂正はお問い合わせページの連絡先からどうぞ。"
 						variant="spread"
 					>
 						<Button as="a" href="/contact" variant="primary">

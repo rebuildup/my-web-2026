@@ -3,7 +3,7 @@
 - 測定日: **2026-11-03**
 - 対象ブランチ: `tools-verify-081`（base `origin/release-0-8-1`）
 - 測定環境: ローカル preview `http://127.0.0.1:4395`
-  （`pnpm run build` → `node scripts/sync-cf-build-output.mjs` →
+  （`pnpm run build` → `node scripts/sync-cf/build-output.mjs` →
   `vite preview --port 4395 --strictPort`）、`@playwright/test` 同梱の
   bundled Chromium（headless）。スクリーンショットは DPR 2。
 - 測定スクリプト: `.tmp/capture-tools.mjs`（**リポジトリに含めない**）。
@@ -11,7 +11,7 @@
 - 外部 origin を持つ Tool は host の activation gate
   （「読み込みを開始する / Load the tool」）を押下してから iframe を測定した。
 
-> この記録は実測値の記録である。owner 承認の記録ではない（AGENTS.md §6 / docs/runbook/issue-lifecycle.md）。
+> この記録は実測値の記録である。owner 承認の記録ではない（AGENTS.md §6 / docs/runbook/review/issue-lifecycle.md）。
 
 ## 0. 共通の測定条件
 
@@ -336,7 +336,7 @@ Issue #867 の Tool pin bump 後に再測定し、いずれも 390 = 390 にな�
 - 再測定日: **2026-11-03**
 - 対象ブランチ: `867`（base `origin/release-0-8-1`）
 - 測定環境: ローカル preview `http://127.0.0.1:5181`
-  （`pnpm run build` → `node scripts/sync-cf-build-output.mjs` →
+  （`pnpm run build` → `node scripts/sync-cf/build-output.mjs` →
   `vite preview --port 5181 --strictPort`）、`@playwright/test` 同梱の
   bundled Chromium（headless、DPR 2）
 - viewport: **390×844** と **1440×900**
@@ -396,7 +396,7 @@ host 側は iframe を置くだけで、`overflow: hidden` などで差分を隠
 - 再測定日: **2026-11-03**
 - 対象ブランチ: `868`（base `origin/release-0-8-1`）
 - 測定環境: ローカル preview `http://127.0.0.1:5182`
-  （`pnpm run build` → `node scripts/sync-cf-build-output.mjs` →
+  （`pnpm run build` → `node scripts/sync-cf/build-output.mjs` →
   `vite preview --port 5182 --strictPort`）、`@playwright/test` 同梱の
   bundled Chromium（headless、DPR 2）
 - viewport: **390×844** と **1440×900**

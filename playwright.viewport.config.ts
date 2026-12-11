@@ -1,6 +1,6 @@
 import { devices } from '@playwright/test';
 import type { PlaywrightTestConfig } from '@playwright/test';
-import base from './playwright.config';
+import base from './playwright.config.ts';
 
 /**
  * Viewport regression config (Issue #417).
@@ -14,7 +14,7 @@ import base from './playwright.config';
  * `baseURL`, the local D1 bootstrap `webServer` and `globalSetup` are
  * inherited verbatim; there is no second server story to drift.
  *
- * Specs live in `e2e/viewport/**` and are excluded from the default
+ * Specs live in `browser/viewport/**` and are excluded from the default
  * config through its `testIgnore` (Issue #417), so neither suite runs
  * the other.
  *
@@ -31,7 +31,7 @@ import base from './playwright.config';
  * Outputs:
  *   - `list`  — the human-readable log, same as the other suites.
  *   - `json`  — `.tmp/viewport-results.json`, the machine-readable
- *               result `scripts/make-viewport-diff-grid-report.mjs`
+ *               result `scripts/make-viewport-diff/grid-report.mjs`
  *               renders and screenshots for the Issue's evidence.
  *   - `github`— annotations on the CI run, so a per-cell failure is
  *               visible in the PR checks list without opening logs.
@@ -49,7 +49,7 @@ const JSON_REPORT = '.tmp/viewport-results.json';
 
 const config: PlaywrightTestConfig = {
 	...base,
-	testDir: './e2e/viewport',
+	testDir: './browser/viewport',
 	// `base.testIgnore` carries `**/viewport/**` (Issue #417) so the
 	// default suite does not run these specs. That glob would also
 	// exclude them HERE, so it is replaced rather than inherited: the

@@ -1,9 +1,9 @@
 # 旧サイト メディア移行の検証記録 (Issue #850)
 
-> `scripts/migrate-legacy-media.mjs` が旧 SQLite の `media` BLOB を R2 へ
+> `scripts/migrate/legacy-media.mjs` が旧 SQLite の `media` BLOB を R2 へ
 > 移し `portfolio_media` 行を生成する行為の、実測値に基づく検証記録。
 > 検証画像: `docs/verification/portfolio/legacy-media-migration.webp`。
-> 手順そのもの: [`docs/runbook/legacy-media-migration.md`](../../runbook/legacy-media-migration.md)。
+> 手順そのもの: [`docs/runbook/data/legacy-media-migration.md`](../../runbook/data/legacy-media-migration.md)。
 
 **この記録が扱う範囲は local 環境だけである。** production の D1 / R2 への
 書き込みは行っていない（§6）。
@@ -108,7 +108,7 @@ draft のまま公開面に出ることはない**。これは「移行が公開
 ## 6. production への書き込みが無いこと
 
 ```text
-$ node scripts/migrate-legacy-media.mjs --apply --target=production
+$ node scripts/migrate/legacy-media.mjs --apply --target=production
 [legacy-media] refusing a production apply: --execute is required. …
 exit=2
 ```
@@ -120,13 +120,13 @@ production の apply は `--execute` が無ければ**書き込み前に**拒否
 
 ## 7. 単体テスト
 
-`scripts/migrate-legacy-media.test.mjs`（42 tests / 12 suites, `node --test`）
+`scripts/migrate/legacy-media.test.mjs`（42 tests / 12 suites, `node --test`）
 が次を固定する。
 
 - 既定が dry run であること、`--apply` / `--execute` が別々の明示であること
 - target の正規化（`remote` alias → `production`）
 - slug / project id / safe filename / row id / key の決定性
-- slug 規則が本文移行（`migrate-portfolio-from-2025.mjs`）と一致していること
+- slug 規則が本文移行（`scripts/migrate-portfolio/from-2025.mjs`）と一致していること
   （二つの実装は import できないため、ソースの置換列を比較して固定する）
 - alt の fallback 順（alt → description → ファイル名）と alt 無し skip
 - 配信不能・欠損 MIME の fail closed
@@ -137,7 +137,7 @@ production の apply は `--execute` が無ければ**書き込み前に**拒否
   `alt_unavailable` / `project_unattributable` / `key_not_publishable`）
 - 配信可能 type のリストが Worker の media route と一致していること
   （router のソースを読んで比較する parity テスト。ずれると失敗する）
-- 公開 prefix の SoT（`src/cloudflare/media-visibility.ts`）をスクリプトが
+- 公開 prefix の SoT（`src/cloudflare/media/visibility.ts`）をスクリプトが
   そのまま使い、`portfolio/` が公開 prefix でなくなった時に書かなくなること
 - SQL の escape と、cover リセット → upsert の順序
 - レポートがバイト・row 本文・key を含まないこと
@@ -152,7 +152,7 @@ production の apply は `--execute` が無ければ**書き込み前に**拒否
 | `portfolio_media` 行 | 3 | 130 |
 | `portfolio_link` 行 | 8 | （本文移行分） |
 | R2 `portfolio/` object | 未移行 | 116 |
-| 本文移行（`migrate-portfolio-from-2025.mjs --apply --target=remote`） | 未適用 | 適用済み |
+| 本文移行（`scripts/migrate-portfolio/from-2025.mjs --apply --target=remote`） | 未適用 | 適用済み |
 | メディア移行（`--apply --target=production --execute`） | 未実行 | 適用済み |
 
 読み取りは `cf` の current credential で行った（status-only、書き込み 0 件）。
@@ -161,7 +161,7 @@ production の apply は `--execute` が無ければ**書き込み前に**拒否
 未実行の理由は 3 つあり、どれも agent の権限では解消できない。
 
 1. `CLOUDFLARE_R2_API_TOKEN` と `CLOUDFLARE_ACCOUNT_ID` が Infisical の
-   `dev` / `prod` のどちらにも無い。`scripts/_r2.mjs` は production の
+   `dev` / `prod` のどちらにも無い。`scripts/lib/runtime/r2.mjs` は production の
    mutation にこの 2 つを必須とし、無ければ書き込み前に throw する。
 2. 本文移行が production に適用されていない（project 行 3 件）。メディア移行は
    project 行を FK で要求するため、本文移行が先に必要（runbook §4.2）。

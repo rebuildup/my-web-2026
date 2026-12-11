@@ -5,7 +5,7 @@
 -- api-key (Better Auth api-key plugin contract). There is no
 -- semantic reason for two rows to share a hash, but the index from
 -- migration 0001 was a non-UNIQUE INDEX, and the historical
--- `bootstrap-home-api-key.mjs` script was non-idempotent on the
+-- `scripts/bootstrap-home/api-key.mjs` script was non-idempotent on the
 -- hash — prior runs could leave duplicates that the new idempotent
 -- `ensure-home-api-key.mjs` (introduced 0.3.1) cannot reconcile by
 -- SELECT-then-INSERT alone when two runs race.

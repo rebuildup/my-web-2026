@@ -1,9 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { CommissionPage } from '../contact/commission-page';
+import { CommissionPage } from '../contact/commission/page.tsx';
 import { FieldLog } from '../editorial/field-notes';
-import { PublicNav } from '../editorial/nav';
-import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
-import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
+import { PublicNav } from '../editorial/menu';
+import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
+import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
 
 /**
  * `/commission` — 制作依頼の受付状況と依頼内容 (Issue #390;

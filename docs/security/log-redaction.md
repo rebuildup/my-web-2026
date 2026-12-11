@@ -79,7 +79,7 @@ mint 形式と一致した場合だけ** 残す。形式 外 (UUID 付き dash�
 
 例外が安全なのは、**caller が自分で mint した id であることを
 示した場合だけ通す**からである。`src/http/middleware/request-id.ts`
-が `requestIdMinted` を記録し、`src/http/errors.ts` はそれを見る。
+が `requestIdMinted` を記録し、`src/http/core/errors.ts` はそれを見る。
 client が選んだ文字列は response body / header にはそのまま載る
 (#457 の契約。client は自分の値を知っている) が、operator が読む
 log には書かれない。
@@ -90,7 +90,7 @@ _call site_ がより多く-carry する必要がある場合は、生 payload �
 
 ## gate: `pnpm run log:redaction:check`
 
-`scripts/check-log-redaction.mjs`。`validate:fast` に含まれる。
+`scripts/check-log/redaction.mjs`。`validate:fast` に含まれる。
 
 1. **runtime console** — `src/**` が `src/logging/logger.ts` 以外で
    `console.*` を呼ぶと失敗。redaction を迂回できない。除外は
@@ -108,16 +108,16 @@ _call site_ がより多く-carry する必要がある場合は、生 payload �
 
 ```bash
 pnpm run log:redaction:check                                  # 静的 gate
-node --test scripts/check-log-redaction.test.mjs              # gate 自体の fixture
-node --test scripts/log-redaction-report.test.mjs             # 検証レポートの自己検査
-pnpm exec vitest run src/logging src/cloudflare/auth/better-auth.test.ts \
-  src/editorial/analytics/GoogleAnalytics.test.tsx \
-  test/integration/log-redaction.test.ts                      # runtime 面
-node --test scripts/infisical-verify.test.mjs                 # Infisical 面 (stub CLI)
-node scripts/log-redaction-report.mjs                         # 検証レポート生成 → .tmp/
+node --test scripts/check-log/redaction.test.mjs              # gate 自体の fixture
+node --test scripts/log/redaction-report.test.mjs             # 検証レポートの自己検査
+pnpm exec vitest run src/logging src/cloudflare/identity/better-auth.test.ts \
+  src/editorial/measurement/GoogleAnalytics.test.tsx \
+  test/contract/errors/log-redaction.test.ts                      # runtime 面
+node --test scripts/infisical/verify.test.mjs                 # Infisical 面 (stub CLI)
+node scripts/log/redaction-report.mjs                         # 検証レポート生成 → .tmp/
 ```
 
-検証レポート (`node scripts/log-redaction-report.mjs`) は
+検証レポート (`node scripts/log/redaction-report.mjs`) は
 `docs/verification/security/log-redaction-test.webp` の元になる HTML で、
 「after」列は `src/logging/redact.ts` を**実行して**得た値。
 
@@ -134,10 +134,10 @@ node scripts/log-redaction-report.mjs                         # 検証レポー�
 
 | ログ面 | 入口 | 注入する疑似入力 | 主張 | 証跡 |
 | --- | --- | --- | --- | --- |
-| API error | `src/http/errors.ts` (`publicErrorResponse` ← `src/http/hono.ts`) / `src/home/{access,reactions}/load.ts` / `src/portfolio/public-errors.ts` | canary Authorization / cookie / `?token=`、upstream 502 が request を echo、canary を含む例外 | response body と console のどちらにも canary なし。loader は縮小結果を返す | `test/integration/log-redaction.test.ts`, `src/http/errors.test.ts`, `src/portfolio/public-errors.test.ts` |
-| Auth | `src/cloudflare/auth/better-auth.ts` (`sendEmail`) | 宛先 address + `?token=` を含む本文 | `to: [redacted-email]` / `hasBody` / `bodyLength` のみ | `src/cloudflare/auth/better-auth.test.ts` |
-| Infisical | `scripts/infisical-verify.mjs` ほか | stdout と stderr に canary を吐く stub CLI | driver の出力は status 行のみ | `scripts/infisical-verify.test.mjs` |
-| Analytics | `src/editorial/analytics/GoogleAnalytics.tsx` | `?token=…&email=…` 付き location key | `page_path` / `page_location` は pathname のみ (SPA 遷移の page_view。初回 page_view の制約は Known limits) | `src/editorial/analytics/GoogleAnalytics.test.tsx` |
+| API error | `src/http/core/errors.ts` (`publicErrorResponse` ← `src/http/hono.ts`) / `src/home/{access,reactions}/load.ts` / `src/portfolio/public-errors.ts` | canary Authorization / cookie / `?token=`、upstream 502 が request を echo、canary を含む例外 | response body と console のどちらにも canary なし。loader は縮小結果を返す | `test/contract/errors/log-redaction.test.ts`, `src/http/core/errors.test.ts`, `src/portfolio/public-errors.test.ts` |
+| Auth | `src/cloudflare/identity/better-auth.ts` (`sendEmail`) | 宛先 address + `?token=` を含む本文 | `to: [redacted-email]` / `hasBody` / `bodyLength` のみ | `src/cloudflare/identity/better-auth.test.ts` |
+| Infisical | `scripts/infisical/verify.mjs` ほか | stdout と stderr に canary を吐く stub CLI | driver の出力は status 行のみ | `scripts/infisical/verify.test.mjs` |
+| Analytics | `src/editorial/measurement/GoogleAnalytics.tsx` | `?token=…&email=…` 付き location key | `page_path` / `page_location` は pathname のみ (SPA 遷移の page_view。初回 page_view の制約は Known limits) | `src/editorial/measurement/GoogleAnalytics.test.tsx` |
 
 すべての test は**合成した canary** を使い、local fixture / workerd pool /
 stub adapter の外へ出ない。本番 D1 / R2 / Infisical / Cloudflare API を
@@ -180,7 +180,7 @@ stub adapter の外へ出ない。本番 D1 / R2 / Infisical / Cloudflare API �
   `src/logging/logger.ts` 1 ファイルのみ除外)。実行時の保証は marker
   ベースの `node --test` (stub / fake 入力) が担う。
 - **`Error` の stack は落ちる**: `redactLogError` は `{ name, message }`
-  に畳むので、`src/http/errors.ts` の `publicErrorResponse`（= `/api/v1/*`
+  に畳むので、`src/http/core/errors.ts` の `publicErrorResponse`（= `/api/v1/*`
   の 5xx と `/api/v1/db|media/ping` の失敗経路が使う境界 record）にも
   stack が出ない。fail-closed を debuggability より優先した意図的な
   選択であり、意図しない運用 regression として扱う場合はこの Known

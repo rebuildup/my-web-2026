@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { css } from '../../../styled-system/css';
+import { css, cx } from '../../../styled-system/css';
 import { usePrefersReducedMotion } from '../reduced-motion';
-import { FIELD_NOTE_ASSETS } from './assets';
-import { FigStamp, Tape } from './marks';
-import { FieldPaper } from './paper';
+import { FigStamp, Tape } from './parts/marks.tsx';
+import { FieldPaper } from './parts/paper.tsx';
 
 /**
  * MeltyResearcher — Melty, the platform's companion, stationed in the
@@ -41,6 +40,12 @@ const GAZE_IMAGES = [
 	'/pets/melty/look-down.webp',
 ] as const;
 
+const POSE_NOTE: Record<ResearcherPose, string> = {
+	observe: '公開中の制作物と根拠リンクを標本ごとに整理しています。',
+	record: '各ツールの動作環境と公開状態を記録しています。',
+	discover: '新しい制作物や試作を観察ノートへ追加しています。',
+};
+
 export interface MeltyResearcherProps {
 	/** Stationed activity. Default `observe`. */
 	pose?: ResearcherPose;
@@ -50,6 +55,8 @@ export interface MeltyResearcherProps {
 	fig?: string;
 	/** Caption under the kit card. */
 	caption?: string;
+	/** Concise observation note printed beside Melty (replaces blank placeholder lines). */
+	note?: string;
 	className?: string;
 }
 
@@ -58,6 +65,7 @@ export function MeltyResearcher({
 	gaze = false,
 	fig = 'FIELD KIT',
 	caption,
+	note,
 	className,
 }: MeltyResearcherProps) {
 	const reducedMotion = usePrefersReducedMotion();
@@ -113,24 +121,28 @@ export function MeltyResearcher({
 	}, [gaze, reducedMotion, visible]);
 
 	const src = gazeIndex !== null ? GAZE_IMAGES[gazeIndex] : POSE_IMAGE[pose];
+	const noteText = note ?? POSE_NOTE[pose];
 
 	return (
 		<figure
 			aria-hidden="true"
-			className={css({
-				margin: '0',
-				minWidth: '0',
-				display: 'flex',
-				flexDirection: 'column',
-				gap: '3',
-			})}
+			className={cx(
+				css({
+					margin: '0',
+					minWidth: '0',
+					display: 'flex',
+					flexDirection: 'column',
+					gap: '3',
+				}),
+				className,
+			)}
 		>
 			<FieldPaper
 				ref={ref}
 				className={css({
 					display: 'flex',
-					alignItems: 'flex-end',
-					gap: '3',
+					alignItems: 'center',
+					gap: '4',
 					padding: '4',
 					transform: 'rotate(0.8deg)',
 				})}
@@ -183,21 +195,25 @@ export function MeltyResearcher({
 					className={css({
 						display: 'flex',
 						flexDirection: 'column',
+						alignItems: 'flex-start',
 						gap: '2',
 						minWidth: '0',
 						flex: '1',
 					})}
 				>
-					{/* Memo lines — ruled paper the researcher writes on. */}
-					<div
-						aria-hidden="true"
-						className={css({ display: 'flex', flexDirection: 'column', gap: '3' })}
-					>
-						<div className={memoLineClassName} />
-						<div className={memoLineClassName} />
-						<div className={memoLineShortClassName} />
-					</div>
 					<FigStamp fig={fig} />
+					<p
+						lang="ja"
+						className={css({
+							margin: '0',
+							fontFamily: 'sans',
+							fontSize: 'xs',
+							lineHeight: '1.6',
+							color: 'text.muted',
+						})}
+					>
+						{noteText}
+					</p>
 				</div>
 			</FieldPaper>
 			{caption ? (
@@ -215,14 +231,3 @@ export function MeltyResearcher({
 		</figure>
 	);
 }
-
-const memoLineClassName = css({
-	height: '1px',
-	backgroundColor: 'note.grid',
-});
-
-const memoLineShortClassName = css({
-	height: '1px',
-	width: '60%',
-	backgroundColor: 'note.grid',
-});

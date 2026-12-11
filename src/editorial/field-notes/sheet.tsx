@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { css, cx } from '../../../styled-system/css';
-import { FigStamp, Tape } from './marks';
-import { FieldPaper } from './paper';
+import { FigStamp, Tape } from './parts/marks.tsx';
+import { FieldPaper } from './parts/paper.tsx';
 
 /**
  * Specimen sheets and survey instruments (Issue #1266, proposal K —

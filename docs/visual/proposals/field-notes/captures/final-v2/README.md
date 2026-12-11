@@ -5,7 +5,7 @@ the final proposal head: 15 public editorial routes × desktop 1440×900 /
 mobile 390×844 × light/dark × firstview+full-page
 (`.tmp/capture-v2-one.mjs k all`, Playwright Chromium against
 `vite preview` of the production build; manifests in
-`img/v2/k-field-notes/capture-manifest.json` and
+`img/proposals/field-notes/manifests/capture.json` and
 `reduced-motion-manifest.json`).
 
 - `k-<viewport>-<scheme>-full-gNN.jpg` — full-page sheets, 3 routes per

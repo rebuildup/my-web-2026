@@ -59,7 +59,7 @@
  *      deployments and every per-PR Worker URL working without any
  *      configuration.
  *   2. `env.BETTER_AUTH_URL`, the same value Better Auth feeds into its
- *      own `trustedOrigins` (`src/cloudflare/auth/better-auth.ts`) and
+ *      own `trustedOrigins` (`src/cloudflare/identity/better-auth.ts`) and
  *      the same value `wrangler.production.jsonc` pins to
  *      `https://rebuildup.dev`. One knob for both surfaces, so the two
  *      cannot drift.
@@ -97,7 +97,7 @@ export interface CorsRoute {
 }
 
 /**
- * The classified inventory. `test/integration/cors.test.ts` asserts
+ * The classified inventory. `test/contract/edge/cors.test.ts` asserts
  * every route registered on `externalBoundary` appears here, so a new
  * endpoint cannot ship without a CORS decision.
  */
@@ -172,6 +172,22 @@ export const CORS_ROUTES: readonly CorsRoute[] = Object.freeze([
 		// read-only SVG built from already-public snapshots; GitHub/Camo
 		// fetches it server-side, browsers may embed it cross-origin.
 		methods: Object.freeze(['GET', 'HEAD', 'OPTIONS']),
+	},
+	{
+		path: '/api/v1/management',
+		klass: 'credentialed',
+		// Anonymous shared data store (Issue #1462, docs/domain/management.md
+		// §1): no auth, API key or cookie exists, but the surface accepts
+		// writes, and the spec forbids write CORS for arbitrary browser
+		// origins while keeping the existing same-origin CSRF contract and
+		// letting non-browser clients send `Origin: https://rebuildup.dev`.
+		// `credentialed` is the only class that refuses a foreign origin on
+		// every state-changing method and preflight; `public-read` would
+		// answer `Access-Control-Allow-Origin: *` on actual requests,
+		// including writes. The `Allow-Credentials` echo is inert here —
+		// no credential is ever accepted — and same-origin / canonical-
+		// origin callers keep working unchanged.
+		methods: Object.freeze(['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS']),
 	},
 	// `/api/v1/db/ping` and `/api/v1/media/ping` are deliberately
 	// ABSENT. They are operator diagnostics, not public data: a
@@ -300,7 +316,7 @@ export function isAllowedOrigin(origin: string, allowed: readonly string[]): boo
 	return allowed.some((entry) => normalizeOrigin(entry) === candidate);
 }
 
-function parseRequestedHeaders(raw: string | undefined): string[] {
+function _parseRequestedHeaders(raw: string | undefined): string[] {
 	if (!raw) return [];
 	return raw
 		.split(',')
@@ -386,7 +402,7 @@ export function decideCors(input: CorsDecisionInput): CorsDecision {
 	// immutable reaction-image payload across shared caches for no
 	// reason. Issue #460's cache-isolation contract requires that
 	// payload to stay free of a `Vary` dimension
-	// (`test/integration/cache-isolation.test.ts`).
+	// (`test/contract/cache/isolation.test.ts`).
 	const base: Record<string, string> = route.klass === 'credentialed' ? { Vary: 'Origin' } : {};
 
 	if (input.origin === null) {

@@ -1,9 +1,9 @@
 # Web 機能採用ゲート（Baseline 互換性）
 
 > Issue #414 で導入した、Web API / CSS の採用可否を決める repository-owned gate。
-> 機械可読な定義は [`quality/browser-baseline.json`](../../../quality/browser-baseline.json)、
-> 実装は [`scripts/check-browser-baseline.mjs`](../../../scripts/check-browser-baseline.mjs)、
-> fixture suite は [`scripts/check-browser-baseline.test.mjs`](../../../scripts/check-browser-baseline.test.mjs)。
+> 機械可読な定義は [`quality/ui/browser-baseline.json`](../../../quality/ui/browser-baseline.json)、
+> 実装は [`scripts/check-browser/baseline.mjs`](../../../scripts/check-browser/baseline.mjs)、
+> fixture suite は [`scripts/check-browser/baseline.test.mjs`](../../../scripts/check-browser/baseline.test.mjs)。
 
 ## なぜ必要か
 
@@ -109,8 +109,8 @@ gate が黙って通さないよう、以下はすべて **fail**：
 
 ```bash
 pnpm run compat:check                                 # gate 本体（validate:fast に含まれる）
-node scripts/check-browser-baseline.mjs --json         # 機械可読な結果
-node --test scripts/check-browser-baseline.test.mjs    # fixture suite（20 cases）
+node scripts/check-browser/baseline.mjs --json         # 機械可読な結果
+node --test scripts/check-browser/baseline.test.mjs    # fixture suite（20 cases）
 pnpm run verify:browser-baseline-screenshot            # report HTML + WebP を再生成
 ```
 
@@ -125,7 +125,7 @@ exit 0         # `errors (n)` 行はエラーが 1 件以上あるときだけ�
 
 ## fixture — fail になる場合
 
-`scripts/check-browser-baseline.test.mjs` は temp directory に合成 repository を
+`scripts/check-browser/baseline.test.mjs` は temp directory に合成 repository を
 作り、同じ checker を通して各 rule を検証する。WebGPU 採用を 2 通りで試す:
 
 - **fixture A**: fallback 宣言なし → `fallback_required` で **fail**（exit 1）
@@ -146,12 +146,12 @@ vendored snapshot（`dataset.snapshot_date` / Baseline ブロック / リリー�
 curl -sSL https://unpkg.com/web-features/data.json -o /tmp/web-features.json
 
 # 2) 取得時点で vendored 値との差分を確認する（drift があれば exit 1）
-node scripts/check-browser-baseline.mjs --dataset /tmp/web-features.json
+node scripts/check-browser/baseline.mjs --dataset /tmp/web-features.json
 
-# 3) 表示された drift を quality/browser-baseline.json の該当エントリへ転記し、
+# 3) 表示された drift を quality/ui/browser-baseline.json の該当エントリへ転記し、
 #    snapshot_date と releases_from 以降のリリース表を更新する
 # 4) 再度 --dataset で drift 0 を確認する
-node scripts/check-browser-baseline.mjs --dataset /tmp/web-features.json
+node scripts/check-browser/baseline.mjs --dataset /tmp/web-features.json
 ```
 
 ## スクリーンショット

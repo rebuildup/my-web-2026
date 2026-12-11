@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PublicNav } from '../editorial/nav';
+import { PublicNav } from '../editorial/menu';
 import { GrainOverlay, ScreeningAttractBand } from '../editorial/screening';
-import { DesignSystemPage } from './design-system/DesignSystemPage';
+import { DesignSystemPage } from './design-system/Page.tsx';
 import { getDesignSystemTokenData } from './design-system/tokens';
 
 /**

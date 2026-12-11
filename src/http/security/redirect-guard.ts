@@ -5,7 +5,7 @@ import {
 	collectRedirectCandidatesFromBody,
 	collectRedirectCandidatesFromUrl,
 	firstRejectedRedirect,
-} from './redirect';
+} from './redirect.ts';
 
 /**
  * Open-redirect guard for the external HTTP boundary (Issue #454).

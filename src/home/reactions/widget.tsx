@@ -6,14 +6,14 @@ import {
 	noteMonoSm,
 	noteMonoSmFlush,
 	vStackGap6,
-} from '../../editorial/primitives/shared-styles';
-import type { ReactionAggregate } from '../../http/reactions/schema';
-import { classifySlugCandidate } from '../../i18n/slug-identity';
-import { createAuditLogger } from '../../logging/logger';
-import { EMOJI_SLUG_GRAMMAR } from '../../reactions/slug-regex';
-import { resolveEmojiSlug } from './emoji-catalog';
-import type { HomeReactionsData } from './load';
-import { addHomeReaction, removeHomeReaction } from './load';
+} from '../../editorial/primitives/type/shared-styles.ts';
+import type { ReactionAggregate } from '../../http/reactions/schema.ts';
+import { classifySlugCandidate } from '../../i18n/text/slug-identity.ts';
+import { createAuditLogger } from '../../logging/logger.ts';
+import { EMOJI_SLUG_GRAMMAR } from '../../reactions/slug-regex.ts';
+import { resolveEmojiSlug } from './emoji-catalog.ts';
+import type { HomeReactionsData } from './load.ts';
+import { addHomeReaction, removeHomeReaction } from './load.ts';
 
 const MAX_RECORDED_CHIPS = 8;
 

@@ -1,23 +1,23 @@
 import { useId, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { css } from '../../../styled-system/css';
-import { Badge } from '../../editorial/primitives/Badge';
-import { Disclosure } from '../../editorial/primitives/Disclosure';
-import { Stack, listResetClassName } from '../../editorial/primitives/Flow';
-import { Grid } from '../../editorial/primitives/Grid';
-import { PageHero } from '../../editorial/primitives/PageHero';
-import { PageSection } from '../../editorial/primitives/PageSection';
-import { SectionHeading } from '../../editorial/primitives/SectionHeading';
-import { StateMark } from '../../editorial/primitives/StateMark';
-import { TextLink } from '../../editorial/primitives/TextLink';
-import { focusRing, vStackGap2 } from '../../editorial/primitives/shared-styles';
+import { ScrollRegion } from '../../editorial/blocks/table.tsx';
+import { PageHero } from '../../editorial/primitives/blocks/PageHero.tsx';
+import { PageSection } from '../../editorial/primitives/blocks/PageSection.tsx';
+import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading.tsx';
+import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
+import { Disclosure } from '../../editorial/primitives/controls/Disclosure.tsx';
+import { StateMark } from '../../editorial/primitives/feedback/StateMark.tsx';
+import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
+import { Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
+import { Grid } from '../../editorial/primitives/layout/Grid.tsx';
+import { focusRing, vStackGap2 } from '../../editorial/primitives/type/shared-styles.ts';
 import {
 	CueTag,
 	FilmFramePlate,
 	PerforationRails,
 	ScreeningLegend,
 } from '../../editorial/screening';
-import { ScrollRegion } from '../../editorial/table-code';
 import { formatDate, layerLabel, shortRef } from '../format';
 import { KEYBOARD_DEFAULT_LAYER } from '../types';
 import type {
@@ -951,10 +951,10 @@ function KeyboardPageReady({
 												    achromatic now, so the underline is what says
 												    "this cell links to the source file". */}
 												<TextLink
-													href={`https://github.com/${source.repository}/blob/${source.ref}/${source.path}`}
+													href={`https://github.com/${source['repository']}/blob/${source.ref}/${source.path}`}
 													rel="noreferrer"
 												>
-													{source.repository}
+													{source['repository']}
 												</TextLink>
 											</td>
 											<td>
@@ -1111,7 +1111,7 @@ function AdoptionCallout({
 	return (
 		<p className={calloutStyle}>
 			<strong>採用 status:</strong>{' '}
-			{adopted ? `${adopted.repository}/${adopted.path}` : manifest.adoption.sourceId} は{' '}
+			{adopted ? `${adopted['repository']}/${adopted.path}` : manifest.adoption.sourceId} は{' '}
 			<code>{shortRef(manifest.adoption.declaredRef)}</code> を採用しています
 			{installed ? `（${installed.id} が宣言）` : ''}。 {manifest.adoption.note}
 		</p>

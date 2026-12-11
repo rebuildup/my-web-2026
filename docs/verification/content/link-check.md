@@ -1,8 +1,8 @@
 # 公開前のリンク・画像検証（Issue #434）
 
 > 対象 obligation: 公開コンテンツ（`public/**` の HTML と Portfolio の Markdown）。
-> 判定する場所: `scripts/check-content-links.mjs` + `scripts/_content-links.mjs`。
-> CI fixture: `scripts/check-content-links.test.mjs`。
+> 判定する場所: `scripts/check-content/links.mjs` + `scripts/_content/links.mjs`。
+> CI fixture: `scripts/check-content/links.test.mjs`。
 > 検証成果物: [`link-check-report.webp`](./link-check-report.webp)。
 
 このゲートは「公開してよいか」を決めない。**参照が解決できるか**だけを判定し、
@@ -29,14 +29,14 @@ locale はここでは推論も適用もしない: smart quote、禁則処理、
 | 種別 | 対象 | 根拠 |
 | --- | --- | --- |
 | HTML | `public/**/*.html` | Static Assets がそのまま配信する公開文書 |
-| Markdown | `src/portfolio/seed.ts` の `*Md` フィールド | `/portfolio/<slug>` の本文 |
-| リンク | `src/portfolio/seed.ts` の `links[].url` | `/portfolio/<slug>` の外部リンク |
+| Markdown | `src/portfolio/data/seed.ts` の `*Md` フィールド | `/portfolio/<slug>` の本文 |
+| リンク | `src/portfolio/data/seed.ts` の `links[].url` | `/portfolio/<slug>` の外部リンク |
 | 画像 | HTML の `<img>` と Markdown の `![alt](url)` | 公開される画像参照 |
-| 画像 alt | `src/portfolio/seed.ts` の `media[].alt` | R2 key は URL ではないため alt のみ検証 |
+| 画像 alt | `src/portfolio/data/seed.ts` の `media[].alt` | R2 key は URL ではないため alt のみ検証 |
 
 `docs/**` と `skills/**` は repository の内部文書であり、公開 surface ではないため
 対象外。Tool submodule の checkout も対象外（それぞれの repository が自身の
-content を所有し、境界は `publication-surface.mjs` が監査する）。
+content を所有し、境界は `scripts/publication/surface.mjs` が監査する）。
 
 ## 2. severity の境界
 
@@ -73,7 +73,7 @@ pnpm run content:links:check -- --external --external-timeout 5000
 - 解決には WHATWG `URL` を使う。`..` / `.` / query / percent-encoding は
   browser と同じ挙動で扱う。
 - リンク先の候補は「公開ファイル」と「route 宣言から生成した URL」の 2 つ。
-  route は `publication-surface.mjs#SURFACE_DECLARATIONS` を共有し、dynamic route は
+  route は `scripts/publication/surface.mjs#SURFACE_DECLARATIONS` を共有し、dynamic route は
   実在する slug（Portfolio seed / Tools manifest）だけを展開する。
   `/portfolio/<任意の文字列>` は通らない。
 - static HTML 間の `#fragment` は target 文書の `id` / `name` と照合する。
@@ -108,7 +108,7 @@ pnpm run content:links:check -- --external --external-timeout 5000
   黙って許可しない側に倒している。
 - alt の**内容の質**（説明的か、重複していないか）は自動判定しない。
 - Markdown のリンク抽出は lexer と同じく最初の `)` を閉じ括弧とする
-  （`src/portfolio/markdown.lexer.ts#findLinkCloseParen`）。CommonMark の
+  （`src/portfolio/markdown/lexer.ts#findLinkCloseParen`）。CommonMark の
    balanced parentheses（`[x](/a_(b).pdf)`）には対応しない。lexer が公開する href と
   検査対象を一致させ、renderer が切り詰める URL を検査器だけが通す状態を避ける。
 
@@ -122,14 +122,14 @@ counterfactual 表示を固定する。
 real repository の走査も同じ test file の中で error 0 を assertion している。
 
 ```bash
-node --experimental-strip-types --test scripts/check-content-links.test.mjs
+node --experimental-strip-types --test scripts/check-content/links.test.mjs
 pnpm run content:links:check
 ```
 
 検証画像の再生成:
 
 ```bash
-node --experimental-strip-types scripts/content-link-report.mjs --capture
+node --experimental-strip-types scripts/reports/content/content-link.mjs --capture
 ```
 
 Issue は `docs/verification/content/link-check-report.png` を指定しているが、

@@ -15,7 +15,7 @@
  * This module is the single redaction contract: every runtime log
  * call goes through `createAuditLogger` (`./logger.ts`), which
  * passes every argument through `redactLogValue` first. The gate
- * `scripts/check-log-redaction.mjs` fails the build if `src/**`
+ * `scripts/check-log/redaction.mjs` fails the build if `src/**`
  * calls `console.*` directly outside `src/logging/`.
  *
  * Redaction is intentionally **lossy**: a value that cannot be
@@ -23,7 +23,7 @@
  * debuggability; under-redaction costs a credential. When in doubt
  * this module masks, and the call site is expected to log a
  * narrower, purpose-built record instead of a raw payload (see
- * `describeAuthEmail` in `src/cloudflare/auth/better-auth.ts`).
+ * `describeAuthEmail` in `src/cloudflare/identity/better-auth.ts`).
  *
  * Contract summary:
  *   - Key-based: object properties whose NAME matches
@@ -136,7 +136,7 @@ const AUTH_SCHEME_PATTERN =
 const JWT_PATTERN = /\beyJ[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]{4,}/g;
 /**
  * Vendor key shapes. `mk_` is this project's Better Auth API key
- * prefix (`src/cloudflare/auth/better-auth.ts`); the rest are
+ * prefix (`src/cloudflare/identity/better-auth.ts`); the rest are
  * well-known prefixes whose *shape* alone identifies a credential.
  * Extend this list rather than adding ad-hoc call-site filters — a
  * call-site filter protects one caller, this pattern protects all.

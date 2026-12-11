@@ -1,7 +1,7 @@
 # attestation と build output byte の照合記録 — Phase B（v0.9.0 / run 44090425346 / merge commit 66148b8d）
 
 [Issue #448](https://github.com/rebuildup/my-web-2026/issues/448)
-（[ADR-0035](../../adr/ADR-0035-artifact-attestation.md)）の required verification の
+（[artifact attestation policy](../../security/supply-chain/artifact-attestation.md)）の required verification の
 **Phase B（tag 対象検証）** 実行記録。`docs/release.md` §9.1 の二相化に基づき、
 merge commit 自身の `main` push run が残した artifact pair を照合した。
 

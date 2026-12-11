@@ -52,8 +52,8 @@ production D1 の突合:
 | 事実 | 根拠 |
 | --- | --- |
 | `thumbnails` 列を読む script / src は **0 件** | `grep -rn thumbnails scripts/ src/` → 移行系 script に読み手なし |
-| `scripts/migrate-legacy-media.mjs` の対象は `media` BLOB のみ | Issue #850（297 ファイル）。`thumbnails` は対象外 |
-| `scripts/upload-portfolio-media.mjs` の対象は `content_assets` のみ | 旧 `content_assets` は 44 件すべて外部動画 URL（分類台帳 `other_asset_count=0`）。`external_other` は「報告のみ、移行しない」 |
+| `scripts/migrate/legacy-media.mjs` の対象は `media` BLOB のみ | Issue #850（297 ファイル）。`thumbnails` は対象外 |
+| `scripts/upload/portfolio-media.mjs` の対象は `content_assets` のみ | 旧 `content_assets` は 44 件すべて外部動画 URL（分類台帳 `other_asset_count=0`）。`external_other` は「報告のみ、移行しない」 |
 | 60 slug の thumbnail 内訳 | **外部 URL 41**（img.youtube.com 29 / booth.pximg.net 6 / pbs.twimg.com 3 / i.ytimg.com 3）+ **media id 参照 19**（全件が旧 `media` テーブルに存在 → #850 で移行済み） |
 | media 行ゼロの 35 slug | **外部 URL thumbnail の slug と一致**（BLOB media も持つ slug は既に画像が出ている） |
 
@@ -63,7 +63,7 @@ ingest 時に R2 へ取り込む契約（Issue #913「失効する外部 URL を
 
 ### 修正（本 PR）
 
-`scripts/migrate-legacy-thumbnails.mjs` を追加した。外部 URL の thumbnail バイトを
+`scripts/migrate/legacy-thumbnails.mjs` を追加した。外部 URL の thumbnail バイトを
 **ingest 時に取得して R2 へ格納**し（content-addressed key
 `portfolio/<slug>/thumbnail/<sha256>.<ext>`）、`portfolio_media` の cover 行を
 書く。既に media 行を持つ project は skip（`media_rows_exist`）— cover の差し替えは
@@ -77,7 +77,7 @@ local D1 / local R2 に #850 の media migration まで適用した state（prod
 | 手順 | 実測 |
 | --- | --- |
 | `media:legacy:apply:local` 後の local `/portfolio` | 60 slug / `<img>` **23** |
-| `migrate-legacy-thumbnails.mjs`（dry-run） | fetches **37** / skips `media_rows_exist=23` / 失敗 0 |
+| `scripts/migrate/legacy-thumbnails.mjs`（dry-run） | fetches **37** / skips `media_rows_exist=23` / 失敗 0 |
 | `--apply --target=local` | objects uploaded **37** / rows written **37** |
 | 適用後の local `/portfolio` | 60 slug / `<img>` **60**（全件） |
 
@@ -100,7 +100,7 @@ before / after の WebP: `before-list-*.webp`（23 枚）→ `after-list-*.webp`
 
 | 事実 | 根拠 |
 | --- | --- |
-| `origin/release-0-8-2` の `src/portfolio/notion/generated/snapshot.json` は `availability: "unavailable"` / `records: []` | ファイル実測 |
+| `origin/release-0-8-2` の `src/portfolio/notion/snapshot.json` は `availability: "unavailable"` / `records: []` | ファイル実測 |
 | 実データ snapshot（69 件 / media 145）は **#908（branch `765`）のみ** | `origin/765` の同一ファイル実測 |
 | production R2 に `portfolio/notion/*` が **14 object** 存在する | R2 key 集合実測（§1 の orphan 14 件） |
 | その 14 object は **404** | `curl -o /dev/null -w "%{http_code}" https://rebuildup.dev/media/portfolio/notion/<key>` → 404。`isPublishedNotionMediaKey`（`src/portfolio/notion/reader.ts`）が同梱 snapshot を読み、records 0 件なので拒否する |

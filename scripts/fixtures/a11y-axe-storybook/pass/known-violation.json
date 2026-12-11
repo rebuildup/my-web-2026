@@ -1,5 +1,5 @@
 {
-	"$comment": "Recorded axe-core result (Issue #392). A story whose measurement carries a violation the ledger RECORDS: the verdict is `baseline`, which the contract accepts (a tolerated violation is not a new one). The ledger entry inside this fixture is the shape `e2e/a11y/axe-storybook-baseline.json` uses. This file is a fixture, not a shipped surface.",
+	"$comment": "Recorded axe-core result (Issue #392). A story whose measurement carries a violation the ledger RECORDS: the verdict is `baseline`, which the contract accepts (a tolerated violation is not a new one). The ledger entry inside this fixture is the shape `browser/a11y/storybook-baseline.json` uses. This file is a fixture, not a shipped surface.",
 	"story": "src/home/status/tiles.stories.tsx#MixedHealth",
 	"expect": {
 		"verdict": "baseline",

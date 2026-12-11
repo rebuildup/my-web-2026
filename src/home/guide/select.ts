@@ -16,8 +16,8 @@
  * because a typo must not silently pin a page forever.
  */
 
-import { isValidIsoDate } from '../current/derive';
-import type { GuideEntry } from './ledger';
+import { isValidIsoDate } from '../now/data/derive.ts';
+import type { GuideEntry } from './ledger.ts';
 
 /** The published shape of one guide row. */
 export interface GuideRow {

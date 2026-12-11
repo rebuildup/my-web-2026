@@ -16,7 +16,7 @@ import { faceValueObservations } from './inventory.ts';
  * as a style candidate, so `{ key: 'status', label: '判定' }` written
  * inside a story would ship `#key_status { key: status; label: 判定 }`
  * and fail `pnpm run css:check` (Issue #407, same trap as
- * `src/home/format.compare.ts`). This module imports no style function, so
+ * `src/home/text/format.compare.ts`). This module imports no style function, so
  * the roster stays data and the rendered table stays the primitive's job.
  */
 

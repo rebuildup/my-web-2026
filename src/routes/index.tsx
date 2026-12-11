@@ -14,10 +14,10 @@ import {
 	getHomeSystemStatus,
 	recordHomeHit,
 } from '../home/public';
-import { ScreeningHome } from '../home/screening/home';
+import { ScreeningHome } from '../home/screening.tsx';
+import type { PortfolioProject } from '../portfolio/data/schema.ts';
+import { resolveSelectedWorks } from '../portfolio/data/selected.ts';
 import { listPortfolioProjects } from '../portfolio/public';
-import type { PortfolioProject } from '../portfolio/schema';
-import { resolveSelectedWorks } from '../portfolio/selected';
 import { resolveCanonLeadWorks } from './portfolio/lead-works';
 
 /**

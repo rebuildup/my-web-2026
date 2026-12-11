@@ -1,9 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { LinksPage } from '../about/components';
-import { ABOUT_LINK_GROUPS } from '../about/links';
-import { PublicNav } from '../editorial/nav';
-import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
-import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
+import { ABOUT_LINK_GROUPS } from '../about/profile/links.ts';
+import { PublicNav } from '../editorial/menu';
+import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
+import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
 import { GrainOverlay, ScreeningAttractBand } from '../editorial/screening';
 
 /**
@@ -31,7 +31,7 @@ export const Route = createFileRoute('/links')({
 	head: () => {
 		const title = 'リンク集 / Links — rebuildup.dev';
 		const description =
-			'公開している外部アカウントとサイト内ページの一覧。連絡先は /contact の verified channel を参照。';
+			'公開している外部アカウントとサイト内ページの一覧。連絡先は /contact を参照。';
 		const url = 'https://rebuildup.dev/links';
 		return {
 			meta: [

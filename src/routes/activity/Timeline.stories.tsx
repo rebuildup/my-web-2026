@@ -3,8 +3,8 @@ import {
 	activityTimelineFixture,
 	emptyActivityTimelineFixture,
 	failedActivityTimelineFixture,
-} from '../../activity/fixtures';
-import { ActivityTimelineView } from './Timeline';
+} from '../../activity/fixtures.ts';
+import { ActivityTimelineView } from './Timeline.tsx';
 
 /**
  * ActivityTimelineView stories (Issue #352 verification).

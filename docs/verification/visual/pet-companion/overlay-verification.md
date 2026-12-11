@@ -112,7 +112,7 @@ PNG は中間ファイルとしてのみ存在し、commit しない。
 | 再読み込み | 936, 504 に復元 |
 | reduced motion | `idle` / 0.62 倍のまま、入力に対して不変 |
 | 同意トグルとの重なり | 修正前 24 px → 修正後 **0 px**（1440 × 900） |
-| focus compensation | `--pet-overlay-offset: 176px` を mount 時に publish、unmount で削除。`styles.css` の `:root { scroll-padding }` と `body { padding-bottom }` が `max()` で消費（`scripts/check-a11y-focus-visible.mjs` が PASS） |
+| focus compensation | `--pet-overlay-offset: 176px` を mount 時に publish、unmount で削除。`styles.css` の `:root { scroll-padding }` と `body { padding-bottom }` が `max()` で消費（`scripts/check-a11y/visible.mjs` が PASS） |
 | console error | 0 |
 
 ## Issue #783 — 同意面との重なり（2 ビューポート × 3 状態）
@@ -196,8 +196,8 @@ Issue #783 は同意パネルを下辺全幅の帯にする。帯が未実装の
   0.1 KiB 超過は、ペットが Home と `/about` の**両方**に置かれている
   設計（owner 指示）によるもので、全 route への漏れではない。
 - `/` の +route は 36.6 → **30.8 KiB**。
-- 予算 cap は **変更していない**（`quality/bundle-budget.json` はそのまま）。
-- `src/editorial/pet/index.ts` は `PetSprite` を re-export しない（静的 edge を
+- 予算 cap は **変更していない**（`quality/bundle/budget.json` はそのまま）。
+- `src/editorial/mascot/index.ts` は `PetSprite` を re-export しない（静的 edge を
   作らないため）。これが無いと `knip:check` が未使用 export として検出するので、
   baseline を増やさずこの削除で解消した。
 

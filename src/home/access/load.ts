@@ -2,10 +2,10 @@ import { env } from 'cloudflare:workers';
 import { createServerFn } from '@tanstack/react-start';
 import { getRequestUrl } from '@tanstack/react-start/server';
 import { z } from 'zod';
-import type { GetCountOutput, RecordHitOutput } from '../../http/access-counter/schema';
-import { createAuditLogger } from '../../logging/logger';
-import type { DataSourceDescriptor } from '../status/data-source';
-import { readProductionCounter } from './production-read';
+import type { GetCountOutput, RecordHitOutput } from '../../http/access/schema.ts';
+import { createAuditLogger } from '../../logging/logger.ts';
+import type { DataSourceDescriptor } from '../status/data-source.ts';
+import { readProductionCounter } from './production-read.ts';
 
 const accessLogger = createAuditLogger('home.access');
 
@@ -37,7 +37,7 @@ const accessLogger = createAuditLogger('home.access');
  */
 
 const HitInput = z.object({
-	session_id: z.string().min(1).max(256).optional(),
+	'session_id': z.string().min(1).max(256).optional(),
 });
 const GetInput = z.object({});
 
@@ -78,7 +78,7 @@ export const HOME_COUNTER_KEY_DEFAULT = 'home-page';
 export async function recordHomeHitImpl(
 	envLike: HomeAccessEnv,
 	ctx: HomeAccessRequestContext,
-	input: { session_id?: string },
+	input: { 'session_id'?: string },
 	upstreamOrigin: string,
 	fetcher: typeof fetch = fetch,
 	dataSource?: DataSourceDescriptor,
@@ -96,7 +96,7 @@ export async function recordHomeHitImpl(
 	const apiKey = envLike.MY_WEB_2026_CONSUMER_API_KEY;
 	if (!apiKey || apiKey.length === 0) return { ok: false, reason: 'api_key_unconfigured' };
 	const key = envLike.MY_WEB_2026_COUNTER_KEY ?? HOME_COUNTER_KEY_DEFAULT;
-	const session_id = input.session_id ?? crypto.randomUUID();
+	const sessionId = input.session_id ?? crypto.randomUUID();
 	const response = await fetcher(`${upstreamOrigin}/api/v1/access/hit`, {
 		method: 'POST',
 		headers: {
@@ -111,7 +111,7 @@ export async function recordHomeHitImpl(
 			// and the counter silently stops recording.
 			origin: upstreamOrigin,
 		},
-		body: JSON.stringify({ key, session_id }),
+		body: JSON.stringify({ key, session_id: sessionId }),
 	});
 	if (response.status === 429) return { ok: false, reason: 'rate_limited' };
 	if (!response.ok) {
@@ -199,7 +199,7 @@ export const recordHomeHit = createServerFn({ method: 'POST' })
 		// the handler body: the architecture gate allows only
 		// `home/status -> cloudflare`, and the start compiler plugin
 		// removes the handler body from the client build.
-		const { resolveHomeDataSource } = await import('../status/data-source');
+		const { resolveHomeDataSource } = await import('../status/data-source.ts');
 		const dataSource = await resolveHomeDataSource(envLike);
 		return recordHomeHitImpl(
 			envLike,
@@ -215,7 +215,7 @@ export const getHomeCounter = createServerFn({ method: 'GET' })
 	.validator(GetInput)
 	.handler(async (): Promise<HomeCounterData> => {
 		const envLike = env as unknown as HomeAccessEnv;
-		const { resolveHomeDataSource } = await import('../status/data-source');
+		const { resolveHomeDataSource } = await import('../status/data-source.ts');
 		const dataSource = await resolveHomeDataSource(envLike);
 		return getHomeCounterImpl(
 			envLike,

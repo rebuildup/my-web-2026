@@ -1,7 +1,7 @@
 # attestation と build output byte の照合記録（v0.9.0 / run 44081774235 / commit 8d62960a）
 
 [Issue #448](https://github.com/rebuildup/my-web-2026/issues/448)
-（[ADR-0035](../../adr/ADR-0035-artifact-attestation.md)）の required verification である
+（[artifact attestation policy](../../security/supply-chain/artifact-attestation.md)）の required verification である
 「最終 manifest を artifact と bytes の両方に対して照合する」実行記録。
 
 `bf755716` の記録（[同日付](./attestation-byte-comparison-2026-11-17-bf755716.md)）に続く
@@ -13,8 +13,8 @@ owner 承認 record（`pr-926`）を ledger に記録したため、候補 SHA �
 `bf755716` → `8d62960a` の差分は `src/privacy/data-lifecycle.ts`（公開文の
 追加と「匿名」→「名称非公開」の文言修正）、その test、
 `quality/stale-content-review.json`（8 record 追加）、
-`quality/copy-editorial-approvals.json`（`pr-926` 承認 record 追加）、
-`scripts/check-stale-content-review.test.mjs`（SHIPPED_TODAY 前進）、
+`quality/text/editorial-approvals.json`（`pr-926` 承認 record 追加）、
+`scripts/check-stale/content-review.test.mjs`（SHIPPED_TODAY 前進）、
 および copy レビュー資料である。build output に入る byte は privacy
 notice の本文が変わるため digest は `bf755716` と異なる（§3）。
 
@@ -163,7 +163,7 @@ docs commit となり manifest の `source.commit`（`8d62960a`）と一致し�
   新規公開文 8 expression の record は agent-recorded / unconfirmed
   （owner confirmation 待ち。鮮度ゲートのブロッカーではない）。
 - privacy data-lifecycle 台帳: pending 0 件、全 entry `approved`。
-- copy レビュー資料: `docs/verification/copy/release-0-9-0-public-copy-review-2026-11-17.md`。
+- copy レビュー資料: `docs/verification/copy/release-0-9-0-public-text-review-2026-11-17.md`。
   **承認記録ではなくレビュー資料**であり、承認の正本は `pr-926` record と
   PR #926 コメントである。
 

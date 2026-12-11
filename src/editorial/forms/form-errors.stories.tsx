@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { css } from '../../../styled-system/css';
-import { Container } from '../primitives/Container';
-import { ErrorSummary } from './ErrorSummary';
-import { TextField } from './Field';
+import { Container } from '../primitives/layout/Container.tsx';
+import { ErrorSummary } from './ErrorSummary.tsx';
+import { TextField } from './Field.tsx';
 
 /**
  * Form-state gallery (Issue #404).
@@ -16,7 +16,7 @@ import { TextField } from './Field';
  *
  * The gallery is a fixture, not a page: no route mounts it, because
  * page composition is not this Issue's to decide. It is what
- * `scripts/capture-a11y-form-errors.mjs` screenshots for
+ * `scripts/capture-a11y/forms/errors.mjs` screenshots for
  * `docs/verification/a11y/form-error-story.webp` — the capture imports
  * THIS module, so the image cannot drift from the component.
  *

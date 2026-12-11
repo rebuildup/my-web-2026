@@ -1,0 +1,31 @@
+{
+  "consentFirstVisitDetected": true,
+  "portfolioExplorerChoices": 3,
+  "portfolioExplorerSwitches": [
+    {
+      "slug": "multislicer",
+      "selected": "multislicer",
+      "detailHref": "/portfolio/multislicer",
+      "synced": true
+    },
+    {
+      "slug": "kosen-fes-2025",
+      "selected": "kosen-fes-2025",
+      "detailHref": "/portfolio/kosen-fes-2025",
+      "synced": true
+    },
+    {
+      "slug": "seishun",
+      "selected": "seishun",
+      "detailHref": "/portfolio/seishun",
+      "synced": true
+    }
+  ],
+  "detailNavigatedUrl": "http://127.0.0.1:3031/portfolio/multislicer",
+  "detailHasPrimaryAction": true,
+  "reducedMotionHome": {
+    "overflowX": 0,
+    "h1": "ソフトウェアと映像・デザイン。",
+    "heroVisible": true
+  }
+}

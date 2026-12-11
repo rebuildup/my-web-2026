@@ -1,26 +1,26 @@
 import { defineConfig, devices } from '@playwright/test';
 
-import { isLocalOrigin } from './scripts/_local-origin.mjs';
+import { isLocalOrigin } from './scripts/_local/origin.mjs';
 
 /**
  * Playwright configuration for my-web-2026.
  *
  * Tests cover these surfaces today:
- *   1. `e2e/smoke.spec.ts` — HTTP + home composition.
- *   2. `e2e/prod-smoke.spec.ts` — production-only smoke, runs via
+ *   1. `browser/smoke.spec.ts` — HTTP + home composition.
+ *   2. `browser/prod/smoke.spec.ts` — production-only smoke, runs via
  *      `pnpm run e2e:prod` (= `PLAYWRIGHT_BASE_URL=https://rebuildup.dev
- *      playwright test e2e/prod-smoke.spec.ts`). Triggers the GH
+ *      playwright test browser/prod/smoke.spec.ts`). Triggers the GH
  *      Actions `production smoke` workflow on `workflow_dispatch`. The
  *      Issue #500 representative-route group in that file also runs
  *      offline via `pnpm run e2e:prod:local`, which keeps
  *      `PLAYWRIGHT_BASE_URL` on localhost so nothing resolves the
  *      production hostname.
- *   3. `e2e/tools-index.spec.ts` — `/tools` index page contract.
- *   4. `e2e/tools-prototype.spec.ts` — `/tools/prototype` iframe
+ *   3. `browser/tools/index.spec.ts` — `/tools` index page contract.
+ *   4. `browser/tools/prototype.spec.ts` — `/tools/prototype` iframe
  *      contract against the **built** Tool artifact.
- *   5. `e2e/csrf.spec.ts` — boundary CSRF contract over real HTTP
+ *   5. `browser/security/csrf.spec.ts` — boundary CSRF contract over real HTTP
  *      (same-origin write accepted, cross-site write refused).
- *   6. `e2e/admin-authorization.spec.ts` — admin route / API-key scope
+ *   6. `browser/admin/authorization.spec.ts` — admin route / API-key scope
  *      matrix in a real browser (Issue #441).
  *
  * The webServer block below spins up `pnpm preview` (= `vite preview`
@@ -29,7 +29,7 @@ import { isLocalOrigin } from './scripts/_local-origin.mjs';
  * Tool iframe spec asserts that the same-origin Tool artifact at
  * `/tools/<slug>/app/index.html` is reachable from the host — the
  * artifact only exists in `dist/client/` (produced by
- * `scripts/build-tools.mjs` after `vite build`), NOT under the dev
+ * `scripts/build/tools.mjs` after `vite build`), NOT under the dev
  * server. The CI workflow runs `pnpm run validate:integration` (which
  * includes `pnpm run build`) before invoking `pnpm run e2e`, so the
  * `dist/` tree is guaranteed to be present when Playwright starts.
@@ -58,7 +58,7 @@ const BASE_URL = LOCAL_SMOKE
 
 // The local D1 state (`.tmp/d1state`) must be migrated and seeded
 // BEFORE the preview server starts serving from it. That work runs in
-// `scripts/e2e-local-bootstrap.mjs`, wired in as the `webServer.command`
+// `scripts/tasks/bootstrap.mjs`, wired in as the `webServer.command`
 // below — NOT in `globalSetup`.
 //
 // The reason is ordering, and the ordering is not what the two hooks'
@@ -71,13 +71,13 @@ const BASE_URL = LOCAL_SMOKE
 // `release-0-6-0` spent eight commits on a 600s `spawnSync pnpm
 // ETIMEDOUT` (Issue #262).
 export default defineConfig({
-	testDir: './e2e',
+	testDir: './browser',
 	// `globalSetup` no longer prepares anything — it VERIFIES that the
 	// pre-server bootstrap produced the schema the specs need, and
 	// throws if it did not. Production runs against
 	// `https://rebuildup.dev`, which already owns its D1 and has no
 	// local state directory to check, so it is skipped there.
-	globalSetup: isLocalOrigin(BASE_URL) ? './e2e/global-setup.ts' : undefined,
+	globalSetup: isLocalOrigin(BASE_URL) ? './browser/global-setup.ts' : undefined,
 	timeout: 30_000,
 	expect: { timeout: 5_000 },
 	fullyParallel: true,
@@ -95,21 +95,21 @@ export default defineConfig({
 			use: { ...devices['Desktop Chrome'] },
 		},
 	],
-	// `prod-*.spec.ts` (production-only specs targeting the canonical
+	// `browser/prod/*.spec.ts` (production-only specs targeting the canonical
 	// production origin `https://rebuildup.dev`) only run via the
 	// dedicated production scripts — `pnpm run e2e:prod` (Smoke #2),
 	// `pnpm run e2e:prod:transition` (Smoke #1), or
 	// `pnpm run e2e:prod:portfolio` (post-publication G15) — or the
 	// GH Actions `production smoke` workflow, which the operator
 	// triggers manually after `pnpm run deploy:production`. When the
-	// local preview webServer is up, ignore the `prod-*.spec.ts` glob
+	// local preview webServer is up, ignore the `browser/prod/` specs
 	// so the regular `pnpm run e2e` (CI on push, local dev) does not
 	// DNS-fail against a domain that may not be deployed yet.
 	//
 	// ONE documented exception: `pnpm run e2e:prod:local`, which sets
 	// `E2E_LOCAL_PROD_SMOKE=1` and runs the production spec file
 	// against the LOCAL preview build. It is safe precisely because
-	// `e2e/prod-smoke.spec.ts` navigates to the `baseURL` this config
+	// `browser/prod/smoke.spec.ts` navigates to the `baseURL` this config
 	// resolves (here: `http://127.0.0.1:3000`) instead of a hardcoded
 	// production origin, and because its Issue #43 group — which does
 	// hardcode the canonical origin, including the one deliberate write
@@ -118,7 +118,7 @@ export default defineConfig({
 	// exists so the Issue #500 representative-route contract is
 	// reproducible offline and its verification screenshot can be
 	// captured without reading production.
-	// `e2e/prod-portfolio.spec.ts` stays ignored either way: it is the
+	// `browser/prod/portfolio.spec.ts` stays ignored either way: it is the
 	// separate G15 post-publication contract and needs published entries
 	// plus production media.
 	//
@@ -138,12 +138,12 @@ export default defineConfig({
 	// the production scripts name their spec) cannot seed a row against
 	// a deployed origin either.
 	//
-	// Issue #415: `e2e/compat/**` is owned by
+	// Issue #415: `browser/compat/**` is owned by
 	// `playwright.compat.config.ts` (Chromium / Firefox / WebKit) and is
 	// always ignored here, so the two suites never run each other and the
 	// default chromium-only gate keeps its current cost.
 	//
-	// Issue #417: `e2e/viewport/**` is owned by
+	// Issue #417: `browser/viewport/**` is owned by
 	// `playwright.viewport.config.ts` (one engine, four viewport
 	// widths). Same reason — the viewport grid is its own question, and
 	// running it here would multiply the required gate by 16 cells.
@@ -155,16 +155,16 @@ export default defineConfig({
 		// (`playwright.storybook.config.ts`), so the two suites never run
 		// each other — and this suite never fails here because no
 		// Storybook is listening.
-		'**/axe-storybook.spec.ts',
+		'**/storybook.spec.ts',
 		...(isLocalOrigin(BASE_URL)
 			? LOCAL_SMOKE
-				? ['**/prod-portfolio.spec.ts']
-				: ['**/prod-*.spec.ts']
+				? ['**/prod/portfolio.spec.ts']
+				: ['**/prod/**']
 			: [
 					// Issue #728. `seo-status.spec.ts` and
 					// `portfolio-markdown-xss.spec.ts` are NOT ignored here
 					// on purpose: they carry their own guard
-					// (`scripts/_local-only-spec.mjs`), and a file that is
+					// (`scripts/_local/only-spec.mjs`), and a file that is
 					// silently NOT COLLECTED looks exactly like a file
 					// that verified something. Letting them load means a
 					// full-suite run against a deployed origin FAILS with
@@ -179,14 +179,14 @@ export default defineConfig({
 	// into `dist/client/tools/<slug>/app/` (the collected Tool artifact)
 	// and the dev server does NOT serve those static files. The CI
 	// workflow already ran `pnpm run build` (= `vite build` +
-	// `scripts/build-tools.mjs` + `scripts/check-client-bundle.mjs`)
+	// `scripts/build/tools.mjs` + `scripts/check-client/bundle.mjs`)
 	// before this step, so the `dist/` tree is guaranteed to be present.
 	// For local dev, run `pnpm run build` before `pnpm run e2e` (or rely
 	// on `reuseExistingServer: !CI` if a preview is already up). Local
 	// previews use `pnpm preview` (= `vite preview` against
 	// `dist/client/`), NOT `pnpm dev`.
 	//
-	// `e2e-local-bootstrap.mjs` migrates + seeds `.tmp/d1state` and then
+	// `scripts/tasks/bootstrap.mjs` migrates + seeds `.tmp/d1state` and then
 	// execs `pnpm preview --port=${PORT}`. It is here rather than in
 	// `globalSetup` because this is the only hook guaranteed to run
 	// before the server binds. If the migration fails, the bootstrap
@@ -195,7 +195,7 @@ export default defineConfig({
 	// than quietly running against an unprepared database (Issue #262).
 	webServer: isLocalOrigin(BASE_URL)
 		? {
-				command: `node scripts/e2e-local-bootstrap.mjs --port=${PORT}`,
+				command: `node scripts/tasks/bootstrap.mjs --port=${PORT}`,
 				url: BASE_URL,
 				timeout: 60_000,
 				reuseExistingServer: !process.env.CI,

@@ -6,7 +6,7 @@
 > Chromium の capture を PNG で持つと 1 枚数百 KB の blob が repository に
 > 積み上がる。生成 script 側は幅 1600px / quality 80 / **300KB 上限を実際の
 > コードで検査**しており（`screenshotBudgetVerdict` in
-> `scripts/slow-network-wait-ui.mjs`）、超過したら warning を出して検査結果ごと
+> `scripts/slow-network/wait-ui.mjs`）、超過したら warning を出して検査結果ごと
 > `report.json` に残す。commit 済みの画像の実測は **1280x900 / 41 kB** で予算内。
 > 途中生成の PNG は commit していない。
 
@@ -65,7 +65,7 @@ C2 の許容値は **1 サンプル間隔（`SAMPLE_INTERVAL_MS = 100ms`）**。
 
 判定ロジックは純関数（`classifySample` / `describeWaitWindow` /
 `evaluateWaitWindow` / `evaluateRetryOutcome` / `evaluateColdLoad`）で、
-browser を起動せずに `scripts/slow-network-wait-ui.test.mjs`（49 tests、
+browser を起動せずに `scripts/slow-network/wait-ui.test.mjs`（49 tests、
 `validate:fast` に入っている）が固定している。test 側は PASS が出やすい系列を
 ではなく、**修正前の実測 series（待ちの全区間が `content` / settle しない）が
 必ず FAIL になること**を固定している。
@@ -104,7 +104,7 @@ URL で見ると「待ちが無い」と判定してしまう。
 ## client-side 遷移を測れるのは 1 本だけ
 
 本プラットフォームのサイト内遷移の多くは **素の `<a>`** である
-（`src/editorial/nav/PublicNav.tsx` のホーム / Portfolio / …）。それは
+（`src/editorial/menu/PublicNav.tsx` のホーム / Portfolio / …）。それは
 document 全体の再読み込みなので、**待機 UI の問題にならない**。
 TanStack `<Link>` による **client-side 遷移**があるのは `/tools` のツール
 カードと Breadcrumbs だけで、`route-pending` / `route-stall` はその実在する
@@ -131,7 +131,7 @@ network profile / viewport / DPR / surface / cycles / **注入 delay / stall** �
 | CPU | 4x throttle（CDP `Emulation.setCPUThrottlingRate`） |
 | viewport / DPR | 1280x900 / 1 |
 | surface | `pnpm run build` 出力の `vite preview`（dev サーバーではない） |
-| データ | ローカル D1（`applyMigrations --target=local` + portfolio skeleton seed。Playwright の `scripts/e2e-local-bootstrap.mjs` と同じ手順） |
+| データ | ローカル D1（`applyMigrations --target=local` + portfolio skeleton seed。Playwright の `scripts/tasks/bootstrap.mjs` と同じ手順） |
 | 注入 delay | route chunk +4000ms（`route-pending`）/ +12000ms（`route-stall`） |
 | source SHA | before: `caf7b13d`（修正前 build）/ after: `31256ea8`（修正込み build、`workingTreeDirty: false`）。どちらも `report.json#environment.sourceSha` に記録 |
 | 実行 | `pnpm run perf:wait:ui -- --cycles=3` |
@@ -206,7 +206,7 @@ local D1 / loopback のみで完結している。
 
 ```
 src/router.tsx           defaultPendingComponent: RoutePendingState
-src/editorial/waiting/   RoutePendingState.tsx（router 側の束縛）
+src/editorial/loading/   RoutePendingState.tsx（router 側の束縛）
                          WaitingState.tsx（面本体 + copy 契約）
                          index.ts
                          waiting-state.test.tsx（SSR markup 契約 7 tests）
@@ -241,7 +241,7 @@ if (!PendingComponent) return null;
   `aria-busy="true"`。
 - **進捗率・経過秒・再試行回数は出さない**（プラットフォームが持っていない
   数字を出さないため）。copy 契約として test で固定している。
-- **motion はゼロ**。`src/editorial/waiting/waiting-state.test.tsx` が
+- **motion はゼロ**。`src/editorial/loading/waiting-state.test.tsx` が
   Panda の atomic class 略号（`trs_…` / `anim_…`）と component 定義の
   どちらにも `animation` / `transition` / `@keyframes` が無いことを assert
   しており、`a11y:reduced-motion:check`（`validate:fast`）の管轄を広げない。
@@ -299,8 +299,8 @@ verdict        PASS
 本 Issue もそれに従う。
 
 `validate:fast` に入るのは **browser を起動しない契約テスト**
-（`scripts/slow-network-wait-ui.test.mjs` 49 tests）と **SSR markup 契約**
-（`src/editorial/waiting/waiting-state.test.tsx` 7 tests）のみ。測定そのもの
+（`scripts/slow-network/wait-ui.test.mjs` 49 tests）と **SSR markup 契約**
+（`src/editorial/loading/waiting-state.test.tsx` 7 tests）のみ。測定そのもの
 は走らない。
 
 ---
@@ -339,7 +339,7 @@ network / CPU / surface / 注入 delay / source SHA がすべて JSON に入る�
 - **client-side の待ちの上限（タイムアウト）は入れていない**。入れるか否かは
   owner decision であり、本 Issue が担当するのは「待たされている人を情報なし
   で放置しない」ことだけ。上限を入れる場合は「遅いが正常な request を
-  捨てる」副作用と、`src/editorial/error-states/` 側の 503 surface との責務
+  捨てる」副作用と、`src/editorial/errors/` 側の 503 surface との責務
   分界を決める必要がある。
 - viewport は desktop のみ。mobile matrix は #386 の領域。
 - 計測は **`pnpm run build` の preview 出力**に対して行った。dev SSR document

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { css, cx } from '../../../styled-system/css';
-import { focusRing } from '../primitives/shared-styles';
+import { focusRing } from '../primitives/type/shared-styles.ts';
 import { FilmPerforation, TimecodeChip, screeningTimecode } from './film';
 
 /**
@@ -45,11 +45,11 @@ export function ScreeningMasthead({
 		<header
 			className={cx(
 				css({
-					backgroundColor: 'bg.inverse',
-					color: 'text.inverse',
+					backgroundColor: '#120f1c',
+					color: '#f4f1fb',
 					borderBlockEndWidth: '1px',
 					borderBlockEndStyle: 'solid',
-					borderBlockEndColor: 'border.strong',
+					borderBlockEndColor: 'rgba(223, 214, 255, 0.16)',
 				}),
 				className,
 			)}
@@ -59,8 +59,8 @@ export function ScreeningMasthead({
 					display: 'block',
 					width: '100%',
 					height: '12px',
-					color: 'mono.surface.inverse',
-					opacity: '0.5',
+					color: 'rgba(223, 214, 255, 0.45)',
+					opacity: '0.65',
 				})}
 			/>
 			<div
@@ -84,21 +84,18 @@ export function ScreeningMasthead({
 					className={css({
 						display: 'flex',
 						alignItems: 'baseline',
-						gap: '4',
+						gap: { base: '2.5', sm: '4' },
 						minWidth: '0',
 					})}
 				>
 					<span
 						className={css({
 							fontFamily: 'mono',
-							// `md`, matching the SceneBreak label: the
-							// legend is the band's readable text and `sm`
-							// sank on the inverse plate (round-2 review).
-							fontSize: 'md',
+							fontSize: { base: 'xs', sm: 'md' },
 							fontWeight: '600',
-							letterSpacing: '0.18em',
+							letterSpacing: { base: '0.12em', sm: '0.18em' },
 							textTransform: 'uppercase',
-							color: { base: 'warning.300', _dark: 'warning.800' },
+							color: '#f5c451',
 							whiteSpace: 'nowrap',
 						})}
 					>
@@ -108,10 +105,10 @@ export function ScreeningMasthead({
 						href={titleHref}
 						className={css({
 							fontFamily: 'sans',
-							fontSize: 'lg',
+							fontSize: { base: 'md', sm: 'lg' },
 							fontWeight: '800',
 							letterSpacing: '-0.02em',
-							color: 'text.inverse',
+							color: '#ffffff',
 							textDecoration: 'none',
 							_focusVisible: focusRing,
 						})}
@@ -123,7 +120,7 @@ export function ScreeningMasthead({
 					className={css({
 						display: 'flex',
 						alignItems: 'center',
-						gap: '6',
+						gap: { base: '3', sm: '6' },
 						minWidth: '0',
 						// When the bar wraps (narrow viewports) this
 						// cluster is alone on its flex line; the auto
@@ -138,8 +135,12 @@ export function ScreeningMasthead({
 					})}
 				>
 					{children}
-					{/* Inherits the masthead's `text.inverse` ink. */}
-					<TimecodeChip seed={timecodeSeed} />
+					{/* Inherits the masthead's `text.inverse` ink. Hidden on mobile
+					    so NOW SHOWING + samuido + Menu stay cleanly balanced on one row. */}
+					<TimecodeChip
+						seed={timecodeSeed}
+						className={css({ display: { base: 'none', sm: 'inline' } })}
+					/>
 				</div>
 			</div>
 			<FilmPerforation
@@ -147,8 +148,8 @@ export function ScreeningMasthead({
 					display: 'block',
 					width: '100%',
 					height: '12px',
-					color: 'mono.surface.inverse',
-					opacity: '0.5',
+					color: 'rgba(223, 214, 255, 0.45)',
+					opacity: '0.65',
 				})}
 			/>
 		</header>
@@ -285,70 +286,90 @@ export function ScreeningAttractBand({
 		<div
 			className={cx(
 				css({
-					display: 'flex',
-					alignItems: 'center',
-					justifyContent: 'space-between',
-					gap: '4',
-					paddingBlock: '2',
-					paddingInline: { base: '4', lg: '10' },
-					backgroundColor: 'bg.inverse',
-					color: 'text.inverse',
-					flexWrap: 'wrap',
+					backgroundColor: '#171322',
+					color: '#f4f1fb',
+					borderBlockEndWidth: '1px',
+					borderBlockEndStyle: 'solid',
+					borderBlockEndColor: 'rgba(223, 214, 255, 0.14)',
 				}),
 				className,
 			)}
 		>
 			<div
 				className={css({
+					maxWidth: '64rem',
+					marginInline: 'auto',
 					display: 'flex',
-					alignItems: 'baseline',
+					alignItems: 'center',
+					justifyContent: 'space-between',
 					gap: '4',
-					minWidth: '0',
-					flexWrap: 'wrap',
+					paddingBlock: '1.5',
+					paddingInline: { base: '4', md: '6', lg: '8' },
+					flexWrap: 'nowrap',
 				})}
 			>
-				<span
+				<div
 					className={css({
-						fontFamily: 'mono',
-						// `md`, matching the masthead legend and the
-						// SceneBreak label (round-2 review).
-						fontSize: 'md',
-						fontWeight: '600',
-						letterSpacing: '0.18em',
-						textTransform: 'uppercase',
-						color: { base: 'warning.300', _dark: 'warning.800' },
-						whiteSpace: 'nowrap',
+						display: 'flex',
+						alignItems: 'baseline',
+						gap: '3',
+						minWidth: '0',
+						flexWrap: 'nowrap',
+						overflow: 'hidden',
 					})}
 				>
-					{legend}
-				</span>
-				{title ? (
 					<span
 						className={css({
-							fontFamily: 'sans',
-							fontSize: 'md',
+							fontFamily: 'mono',
+							fontSize: 'xs',
 							fontWeight: '600',
-							color: 'text.inverse',
-							textWrap: 'balance',
-							minWidth: '0',
+							letterSpacing: '0.16em',
+							textTransform: 'uppercase',
+							color: 'warning.300',
+							whiteSpace: 'nowrap',
+							flexShrink: '0',
 						})}
 					>
-						{title}
+						{legend}
 					</span>
-				) : null}
-				{children}
-			</div>
-			<div className={css({ display: 'flex', alignItems: 'center', gap: '4' })}>
-				<img
-					src="/v2/j/changeover.svg"
-					alt=""
-					aria-hidden="true"
-					width={18}
-					height={18}
-					loading="lazy"
-					decoding="async"
-				/>
-				<TimecodeChip seed={timecodeSeed} />
+					{title ? (
+						<span
+							className={css({
+								fontFamily: 'sans',
+								fontSize: 'xs',
+								fontWeight: '600',
+								color: '#e4dff0',
+								whiteSpace: 'nowrap',
+								overflow: 'hidden',
+								textOverflow: 'ellipsis',
+								minWidth: '0',
+							})}
+						>
+							{title}
+						</span>
+					) : null}
+					{children}
+				</div>
+				<div
+					className={css({
+						display: { base: 'none', md: 'flex' },
+						alignItems: 'center',
+						gap: '3',
+						flexShrink: '0',
+						color: '#c4bad9',
+					})}
+				>
+					<img
+						src="/v2/j/changeover.svg"
+						alt=""
+						aria-hidden="true"
+						width={16}
+						height={16}
+						loading="eager"
+						decoding="async"
+					/>
+					<TimecodeChip seed={timecodeSeed} className={css({ fontSize: 'xs' })} />
+				</div>
 			</div>
 		</div>
 	);

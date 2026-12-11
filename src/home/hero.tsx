@@ -1,12 +1,11 @@
 import { css } from '../../styled-system/css';
-import { Button } from '../editorial/primitives/Button';
-import { EditorialIndex } from '../editorial/primitives/EditorialIndex';
-import { Stack, listResetClassName } from '../editorial/primitives/Flow';
-import { Grid, GridItem } from '../editorial/primitives/Grid';
-import { PageSection } from '../editorial/primitives/PageSection';
-import { TextLink } from '../editorial/primitives/TextLink';
-import { focusRing, sizeTitle } from '../editorial/primitives/shared-styles';
-import { SiteMark } from './mark';
+import { EditorialIndex } from '../editorial/primitives/blocks/EditorialIndex.tsx';
+import { PageSection } from '../editorial/primitives/blocks/PageSection.tsx';
+import { Button } from '../editorial/primitives/controls/Button.tsx';
+import { Stack, listResetClassName } from '../editorial/primitives/layout/Flow.tsx';
+import { Grid, GridItem } from '../editorial/primitives/layout/Grid.tsx';
+import { focusRing, sizeTitle } from '../editorial/primitives/type/shared-styles.ts';
+import { SiteMark } from './chrome/mark.tsx';
 
 /**
  * Hero — top section of the home page.

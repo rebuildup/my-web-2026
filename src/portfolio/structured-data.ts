@@ -1,5 +1,5 @@
 import { type CreativeWorkFacts, canonicalUrl } from '../editorial/structured-data';
-import type { PortfolioProject } from './schema';
+import type { PortfolioProject } from './data/schema.ts';
 
 /**
  * Portfolio project → `CreativeWork` projection (Issue #422).

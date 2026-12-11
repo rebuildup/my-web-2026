@@ -117,11 +117,11 @@ employment-facing Portfolio surface の data model と publication contract を�
 - `unicode.ts` — 表示本文ポリシー。byte-exact に保持し、比較用の NFC fold だけを行い、互換 fold が何を変えるかは報告する
 - `slug-identity.ts` — slug ポリシー。候補を owner の grammar で分類し（`non-ascii` は導出せずに拒否）、カタログの衝突を監査する
 - `router-path.ts` — **リクエスト path の読み方**のポリシー（Issue #700）。`decodeURI` → `toLowerCase` → namespace ちょうど or `/` 区切りの子孫。platform の request-path namespace（`ADMIN_SURFACE_NAMESPACE`）もここが公開する
-- `fixtures.ts` — 判断表。unit test・`scripts/check-i18n-policy.mjs`・検証 capture が共有する単一のデータ
+- `fixtures.ts` — 判断表。unit test・`scripts/check-i18n/policy.mjs`・検証 capture が共有する単一のデータ
 
-**leaf obligation**（repository 内の import なし）。`scripts/check-architecture.mjs` が強制する。
+**leaf obligation**（repository 内の import なし）。`scripts/check/repo/architecture.mjs` が強制する。
 slug grammar の所有は各 obligation のまま（`reactions/slug-regex.ts` の `EMOJI_SLUG_GRAMMAR`、`portfolio/schema.ts` の `PORTFOLIO_SLUG_GRAMMAR`）。
-request path の読み方も同じ方針で 1 箇所に集約する（Issue #700）。`http/admin-path.ts`（Admin cache policy・anomaly surface）と `editorial/analytics/consent.ts`（GA4 mount 判定）が同じ owner を読む。`editorial` は `http` を import できないので、共通 rule は leaf 置于只能是ここ。どの route が存在するかの決定権は route tree にあり、公開した namespace は `test/integration/analytics-admin-path-parity.test.ts` が route tree と突き合わせる。
+request path の読み方も同じ方針で 1 箇所に集約する（Issue #700）。`http/admin-path.ts`（Admin cache policy・anomaly surface）と `editorial/measurement/consent.ts`（GA4 mount 判定）が同じ owner を読む。`editorial` は `http` を import できないので、共通 rule は leaf 置于只能是ここ。どの route が存在するかの決定権は route tree にあり、公開した namespace は `test/contract/analytics/admin-path.test.ts` が route tree と突き合わせる。
 決定記録は `docs/adr/ADR-0017-unicode-normalization-and-url-slug-separation.md`、説明は `docs/domain/i18n.md`。
 
 ### `external-api/` (Issue #499)
@@ -134,18 +134,18 @@ request path の読み方も同じ方針で 1 箇所に集約する（Issue #700
 - `github.ts` — アダプタ 1 件。公開・未認証の read 1 本。allowlist 写像なので未宣言フィールドは表示に到達しない。`accept` のような source 固有の header は adapter 側が持ち、transport は持たない。**policy は持たない**（解決済みのものを reader から受け取るので、`reader.policy` の境界と transport が強制する境界が二重設定で食い違わない）
 - `ExternalReadCard.tsx` — 6 状態を同じ component が描画する（fresh / stale / timeout fallback / 遮断中 / 初回失敗 / 読み込み中）。badge は画面上の状態だけを名指しし、近傍の状態の文言を借りない。再試行ボタンの可否は snapshot の `retryAt` と現在時刻から `retryAffordanceOf` で**導出**する（押しても reader が拒否する上有効なボタンを描かない）。その deadline 到来時だけ 1 回の再描画を自身で予約する（poll ではなく、試行も発行しない）
 
-`home/` / `portfolio/` / `about` とは **peer obligation**。`editorial` primitive だけを消費し、`http/`（inbound boundary）や `cloudflare` binding とは結線しない。route には結線されていないため、現時点で**実行時に外部通信は発生しない**。promotion は `docs/domain/integrations.md`（capability-scoped first）に従う。
+`home/` / `portfolio/` / `about` とは **peer obligation**。`editorial` primitive だけを消費し、`http/`（inbound boundary）や `cloudflare` binding とは結線しない。route には結線されていないため、現時点で**実行時に外部通信は発生しない**。promotion は `docs/domain/surface/integrations.md`（capability-scoped first）に従う。
 
 ### `legal/` (Issue #497)
 
 **このプラットフォームが出荷する / 参照するバイトの権利レビュー**を所有する。
 
 - `contract.ts` — 権利レビューの純粋な契約。由来（このリポジトリで書いた / 生成した / 第三者を参照 / 第三者を同梱 / 由来未記録）、ライセンス識別子、検証方法、公開状態の語彙と、判定を**導出**する関数。記録は「公開中である」とは書けるが「レビュー済みである」とは書けず、画面が出すのは導出値だけ。`covers` / `excludes` は 1 ディレクトリに複数のライセンスがあるとき記録どうしがファイルを取り違えないようにする仕組み（除外は fail-closed）
-- `inventory.ts` — レビュー済み記録（`quality/asset-license-inventory.json`）の fail-closed reader。未知キーは拒否し、壊れた記録を部分採用しない
+- `inventory.ts` — レビュー済み記録（`quality/licensing/license-inventory.json`）の fail-closed reader。未知キーは拒否し、壊れた記録を部分採用しない
 - `inventory-table.ts` — 記録一覧を `DataTable` 用の投影にする style-free モジュール
 - `AssetLicenseReview.tsx` — 1 資産の権利 / 出典 / ライセンス / 再配布条件 / 根拠を表示する面。提供側 URL はホスト名だけ、ブラウザで観測できない根拠は「未確認」と書く
 
-`external-api/` とは **peer obligation**。`editorial` primitive だけを消費し、route には結線されていない。gate（`scripts/check-asset-licenses.mjs`）は利用側であって例外ではなく、規則は `src/legal/` にある（`scripts/check-architecture.mjs` の obligation table が強制する）。
+`external-api/` とは **peer obligation**。`editorial` primitive だけを消費し、route には結線されていない。gate（`scripts/check-asset/licenses.mjs`）は利用側であって例外ではなく、規則は `src/legal/` にある（`scripts/check/repo/architecture.mjs` の obligation table が強制する）。
 
 ### `editorial/`
 
@@ -162,8 +162,8 @@ site name / locale・既定 fallback card・route ごとの宣言（og:type と
 組み立てる。fact source は `about/` と `portfolio/` のまま（この module は
 どちらにも import しない）。「media が無いとき」の分岐を無言にしないことが
 契約の主眼で、fallback card の URL が `og:image` に出ることが劣化の可視化に
-なる。検証は `scripts/check-ogp-card.mjs`（宣言 vs route tree）と
-`test/integration/ogp-card.test.ts`（宣言 vs 実 SSR HTML）が同じ engine を
+なる。検証は `scripts/check-ogp/card.mjs`（宣言 vs route tree）と
+`test/contract/media/ogp-card.test.ts`（宣言 vs 実 SSR HTML）が同じ engine を
 使い分ける。
 
 `error-states/`（Issue #501）は failure surface の**公開契約**を所有する。
@@ -219,7 +219,7 @@ Cloudflare runtime によって変更理由が決まる仕事を所有する。
 
 1. **Obligation** — 実行時 stream (Worker log / browser console / GA4 payload) に出してよい値の判定と、その唯一の出力口。
 2. **Change reason** — redaction 規則自体が変わった時。secret の形式、personal data とみなす範囲、log の保持方針を変えた時。
-3. **Authority** — `docs/security/log-redaction.md` の契約と `scripts/check-log-redaction.mjs` の規則。gate の exemption を増やす判断は owner review が持つ。
+3. **Authority** — `docs/security/log-redaction.md` の契約と `scripts/check-log/redaction.mjs` の規則。gate の exemption を増やす判断は owner review が持つ。
 4. **Dependency direction** — 全 owner が `logging/` を知る。`logging/` は他の obligation を知らない。
 5. **Lifecycle** — runtime のログ面とともに出生・消滅する。同じ stream 契約を持つ別出力 (外部 APM など) が増えた場合も、この obligation の中に住む。
 
@@ -240,13 +240,13 @@ entrypoint である。
 ある。registry / manifest / 生の DB row / 内部 JSON をそのまま返してはならない。
 
 - 内部オブジェクトを読む必要がある route は `createServerFn` 境界
-  (`src/tools/public.ts`, `src/portfolio/public.ts`, `src/about/public.ts` 等)
+  (`src/tools/public.ts`, `src/portfolio/public.ts`, `src/about/render/public.ts` 等)
   を通し、handler の戻り値を「その state が render する field だけ」の view 型
   (例: `ToolPageData`, `ToolIndexEntry`) に絞る。manifest が client bundle にも
   `$_TSR` にも入らないことは #836 / #994 / #1005 で 3 度踏んだ欠陥クラス。
 - loader が throw する error もペイロードの一部である:
   `ShallowErrorPlugin` は失敗した match の `error.message` だけを
-  `$_TSR` にシリアライズする (`test/integration/error-states.test.ts` が
+  `$_TSR` にシリアライズする (`test/contract/errors/states.test.ts` が
   message-only を pin)。loader / server function が投げる error は
   redact 済みの固定コード (例: `portfolio_unavailable (ref=…)`) でなければ
   ならず、内部値を message に埋め込まない。
@@ -255,7 +255,7 @@ entrypoint である。
   場合だけである。現行の該当例は 2 件: `/keyboard` の provenance manifest
   (`src/keyboard/sources/manifest.json` → `KeyboardPageData.manifest`) と
   `/projects/dotfiles` の introduction snapshot
-  (`src/projects/snapshots/dotfiles.json` → `ProjectIntroductionView.snapshot`)。
+  (`src/projects/dotfiles.json` → `ProjectIntroductionView.snapshot`)。
   どちらも公開 repo・commit SHA・取得日を「出典」として page 上に表示する
   authored content であり、内部識別子ではない。
 - 残存する低リスク項目 — `PortfolioProject` の bookkeeping key
@@ -271,13 +271,13 @@ entrypoint である。
 
 機械検査は 2 層で効く:
 
-- `test/integration/public-internal-identifier-surface.test.ts` —
-  `quality/route-coverage.json` の public addressable route 全件と
+- `test/contract/privacy/id-surface.test.ts` —
+  `quality/release/route-coverage.json` の public addressable route 全件と
   `/tools/<slug>` 全 manifest slug の SSR HTML、および error document
   (unmatched / `notFound()` / `validateSearch` 失敗 / loader throw) に
-  `check-public-internal-identifiers.mjs` と同一の検出 rule を適用する。
+  `scripts/check-public/private-ids.mjs` と同一の検出 rule を適用する。
   roster 由来なので route 追加時の走査漏れは coverage test が fail させる。
-- `scripts/check-public-internal-identifiers.mjs` — copy surface 側の同一
+- `scripts/check-public/private-ids.mjs` — copy surface 側の同一
   rule。シリアライズ境界は別契約だが、検出語彙は共有する。
 
 ## Dependency direction
@@ -335,7 +335,7 @@ src/server.ts
 ```
 
 `settleSsrDocumentResponse` は SSR が返した HTML を読み、React の
-client-rendered boundary marker を見つけた場合だけ `editorial/error-states`
+client-rendered boundary marker を見つけた場合だけ `editorial/errors`
 の fallback document に差し替える。loader 失敗のように React が error
 component を描画できた場合は何もしない。
 
@@ -451,7 +451,7 @@ real Cloudflare resource smoke は release cut で確認する。
 
 ### 意図的に作らないもの
 
-`/tools/` には `scripts/build-tools.mjs` + `check-tools-manifest.mjs` という
+`/tools/` には `scripts/build/tools.mjs` + `scripts/check-tools/manifest.mjs` という
 manifest 駆動の生成 precedent がある。ただし shared namespace については
 **それらを導入しない**。共有物が 2 件目になった時点で contract が観測され、
 その時点で実 instance 2 つに対して設計して昇格する。現時点の実装は 1 件であり、
@@ -471,15 +471,15 @@ manifest 駆動の生成 precedent がある。ただし shared namespace につ
 | `migrations/` | D1 schema の逐次履歴 | `pnpm run db:migrate:*` / integration dry-run |
 | `quality/profile.yaml` | `validate:fast` / `:integration` / `:release` の構成 | 自身がレビュー対象（hidden step を workflow YAML に置かない） |
 | `copy/resources.json` | visitor-facing copy の capability ごとの公開 locale 宣言 | `pnpm run copy:i18n:check` |
-| `quality/copy-editorial-surfaces.json` | 公開日本語 copy を持つファイル（opt-in 宣言。ディレクトリ粒度の `publicCopyGlobs` と、ファイル粒度の `publicCopyFiles`） | `pnpm run copy:approval:check`（CI の `validate` ジョブ） |
-| `quality/copy-editorial-approvals.json` | 公開日本語 copy の変更に対する owner の承認記録 | `pnpm run copy:approval:check`（CI の `validate` ジョブ） |
-| `quality/stale-content-review.json` | 「今」を指す公開 copy に対する owner の review date 記録 | `pnpm run copy:stale:check`（`validate:fast` の一部） |
-| `quality/japanese-copy-review-surfaces.json` | 日本語レビュー対象の scope 宣言（記事 Markdown + #506 surface への参照） | `pnpm run copy:diff:report`（CI の `validate` ジョブ、report のみ） |
+| `quality/text/editorial-surfaces.json` | 公開日本語 copy を持つファイル（opt-in 宣言。ディレクトリ粒度の `publicCopyGlobs` と、ファイル粒度の `publicCopyFiles`） | `pnpm run copy:approval:check`（CI の `validate` ジョブ） |
+| `quality/text/editorial-approvals.json` | 公開日本語 copy の変更に対する owner の承認記録 | `pnpm run copy:approval:check`（CI の `validate` ジョブ） |
+| `quality/stale-review.json` | 「今」を指す公開 copy に対する owner の review date 記録 | `pnpm run copy:stale:check`（`validate:fast` の一部） |
+| `quality/text/japanese-surfaces.json` | 日本語レビュー対象の scope 宣言（記事 Markdown + #506 surface への参照） | `pnpm run copy:diff:report`（CI の `validate` ジョブ、report のみ） |
 
 `copy/` は src obligation ではない。copy の実体は各 obligation のコンポーネントが
 持ち、`copy/resources.json` は「どの文言を翻訳対象として登録し、どの locale に
 出荷済みか」だけを宣言する。未翻訳キー・未登録キー・fallback 連鎖の終端・
-数値/否定/権限の保持・禁則は `scripts/check-copy-i18n.mjs` が判定する。
+数値/否定/権限の保持・禁則は `scripts/check-text/i18n.mjs` が判定する。
 locale は capability ごとに opt-in であり、全機能に全言語を要求しない
 （`docs/personal/owner.md`「Working languages」）。
 詳しくは [`copy/README.md`](../copy/README.md)。
@@ -502,7 +502,7 @@ Storybook story は feature-local UI の preview 対象である。preview は b
 走るため、binding も Worker runtime も存在しない。よって story の **実行時
 import closure** は、その obligation の中に収まっていなければならない。
 
-`scripts/check-storybook-ownership.mjs`（`pnpm run storybook:ownership:check`、
+`scripts/check-storybook/ownership.mjs`（`pnpm run storybook:ownership:check`、
 `validate:fast` に配線済み）がこれを機械的に検証する。主語（subject）は
 `.storybook/main.ts` の `stories` glob が実際に宣言した story だけであり、glob の
 非 glob 部分を walk の起点にするため `src/` 外に宣言された story も対象になる。
@@ -521,7 +521,7 @@ glob が repository 外を解決する場合は「主語集合が読めない」
 
 - 上記のうち **path の 4 種**（`src/routes/**` / `src/server.ts` / `src/http/**` /
   `src/cloudflare/**`）は本規則の *対象* であり *主語* ではない。owner 間の依存
-  方向は `scripts/check-architecture.mjs` が所有しており、本 checker は preview が
+  方向は `scripts/check/repo/architecture.mjs` が所有しており、本 checker は preview が
   何をロードできるかだけを判定する（出力の `not applicable` 欄）。boundary 配下に
   置かれた story も主語にせず、`not applicable` として列挙する。
   `cloudflare:workers` は path ではないため、この欄には現れず、違反と
@@ -544,7 +544,7 @@ glob が repository 外を解決する場合は「主語集合が読めない」
   export の到達性で絞り込んではならない（Issue #509 の review で判明した穴）。
   したがって server 専用 binding は **handler body の中で**
   `await import(…)` で解決する（`src/home/reactions/load.ts` /
-  `src/admin/emoji-catalog/load.ts` がその形）。factory は import 句の
+  `src/admin/emoji/load.ts` がその形）。factory は import 句の
   ローカル名（`import { createServerFn as serverFn }` なら `serverFn`）でも検出
   する。dynamic `import()` は binding を持たないため要求では絞れないので、
   handler range の内側にあれば walk せず、外側にあれば walk する
@@ -567,7 +567,7 @@ glob が repository 外を解決する場合は「主語集合が読めない」
 **判定の4状態** — `pass` / `fail` / `not run` / `not applicable`。`not run`
 （`src/` 内で解決できない specifier がある、主語集合が読めない）は「green ではない」
 として exit 2 にする。walk が不完全なまま pass を主張しないため。
-fixture による検証は `scripts/check-storybook-ownership.test.mjs`。
+fixture による検証は `scripts/check-storybook/ownership.test.mjs`。
 
 **既知の制約（manual work）** — alias は `~/` のみ解決する。`vite.config.ts` が
 宣言している唯一の alias なので現状の誤検出はないが、新しい alias（`@/` 等）が

@@ -1,20 +1,25 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { css } from '../../styled-system/css';
-import { PublicNav } from '../editorial/nav';
-import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
-import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
-import { Button } from '../editorial/primitives/Button';
-import { MaterialSymbol } from '../editorial/primitives/MaterialSymbol';
-import { PageSection } from '../editorial/primitives/PageSection';
-import { SectionHeading } from '../editorial/primitives/SectionHeading';
-import { TextLink } from '../editorial/primitives/TextLink';
-import { ARROW_FORWARD_PATH } from '../editorial/primitives/material-symbol-paths';
-import { GrainOverlay, SceneBreak, ScreeningAttractBand } from '../editorial/screening';
-import { GITHUB_PROJECT_ID_PREFIX } from '../home/activity/snapshot';
-import { CurrentProjects, currentProjectsSummary } from '../home/current/CurrentProjects';
-import { formatRelativeDay } from '../home/current/derive';
-import type { CurrentProjectRecord } from '../home/current/types';
-import { NowHero } from './now/NowHero';
+import { PublicNav } from '../editorial/menu';
+import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
+import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
+import { PageSection } from '../editorial/primitives/blocks/PageSection.tsx';
+import { SectionHeading } from '../editorial/primitives/blocks/SectionHeading.tsx';
+import { Button } from '../editorial/primitives/controls/Button.tsx';
+import { TextLink } from '../editorial/primitives/feedback/TextLink.tsx';
+import { MaterialSymbol } from '../editorial/primitives/media/Symbol.tsx';
+import { ARROW_FORWARD_PATH } from '../editorial/primitives/media/materialSymbolPaths.ts';
+import {
+	GrainOverlay,
+	ReelProgress,
+	SceneBreak,
+	ScreeningAttractBand,
+} from '../editorial/screening';
+import { GITHUB_PROJECT_ID_PREFIX } from '../home/feed/live/state.ts';
+import { CurrentProjects, currentProjectsSummary } from '../home/now/CurrentProjects.tsx';
+import { formatRelativeDay } from '../home/now/data/derive.ts';
+import type { CurrentProjectRecord } from '../home/now/data/types.ts';
+import { NowHero } from './now/Opening.tsx';
 import { getNowRouteData } from './now/load';
 
 /**
@@ -248,6 +253,7 @@ function NowRoute() {
 		focus.find((item) => item.record.weight?.level?.value === 'primary') ?? focus[0];
 	return (
 		<>
+			<ReelProgress />
 			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
@@ -276,7 +282,7 @@ function NowRoute() {
 				}
 				focusTitle="いまの焦点"
 				focusTitleEn="In focus"
-				focusDescription="オーナーが重点度「主軸」「並行」と記録したプロジェクトのうち、いま最も力を入れている一件です。概要・進捗・詳細への導線を画像のそばにまとめ、残りは下の一覧が完全な記録として保持します。"
+				focusDescription="いま最も力を入れている取り組みです。"
 				protagonist={protagonist}
 				today={today}
 			/>
@@ -429,7 +435,7 @@ function NowRoute() {
 						eyebrow="03 — Next"
 						title="この活動について話す"
 						titleEn="Keep in touch"
-						description="現在地の記録は portfolio の case study と活動タイムラインにも展開しています。仕事の相談・掲載の訂正は contact の verified channel からどうぞ。"
+						description="現在地の記録は作品ページと活動タイムラインにも展開しています。仕事の相談や掲載の訂正はお問い合わせページの連絡先からどうぞ。"
 						variant="spread"
 					>
 						<Button as="a" href="/contact" variant="primary">

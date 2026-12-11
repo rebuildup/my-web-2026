@@ -185,6 +185,9 @@ export function Projectorist({
 		pointerEvents: 'none',
 	});
 
+	const scaledHeight = Math.round((size * FRAME_HEIGHT) / FRAME_WIDTH);
+	const scale = size / FRAME_WIDTH;
+
 	return (
 		<div
 			aria-hidden="true"
@@ -203,34 +206,51 @@ export function Projectorist({
 			    static in both motion modes (the flicker would be the
 			    only candidate and it is not worth a motion surface). */}
 			<span className={beam === 'left' ? beamLeft : beamRight} />
+			{/* Exact pixel box + scale stay in inline style: Panda's static
+			    extractor drops dynamic template literals inside `css()`, which
+			    would break single-frame clipping of the sprite strip. */}
 			<span
 				className={css({
 					position: 'relative',
 					display: 'block',
-					width: `${FRAME_WIDTH}px`,
-					height: `${FRAME_HEIGHT}px`,
 					overflow: 'hidden',
-					transform: `scale(${size / FRAME_WIDTH})`,
-					transformOrigin: 'bottom left',
+					flexShrink: '0',
 				})}
+				style={{
+					width: `${size}px`,
+					height: `${scaledHeight}px`,
+				}}
 			>
-				<img
-					key={pose}
-					src={POSE_SOURCE[pose]}
-					alt=""
-					aria-hidden="true"
-					data-motion={SCREENING_ROOM_MOTION}
-					width={FRAME_WIDTH * frames}
-					height={FRAME_HEIGHT}
-					draggable={false}
-					loading="lazy"
-					decoding="async"
-					fetchPriority="low"
-					className={cx(
-						css({ display: 'block', maxWidth: 'none' }),
-						animated ? animClass : undefined,
-					)}
-				/>
+				<span
+					className={css({
+						position: 'relative',
+						display: 'block',
+						overflow: 'hidden',
+						transformOrigin: 'top left',
+					})}
+					style={{
+						width: `${FRAME_WIDTH}px`,
+						height: `${FRAME_HEIGHT}px`,
+						transform: `scale(${scale})`,
+					}}
+				>
+					<img
+						key={pose}
+						src={POSE_SOURCE[pose]}
+						alt=""
+						aria-hidden="true"
+						data-motion={SCREENING_ROOM_MOTION}
+						width={FRAME_WIDTH * frames}
+						height={FRAME_HEIGHT}
+						draggable={false}
+						loading="eager"
+						decoding="async"
+						className={cx(
+							css({ display: 'block', maxWidth: 'none' }),
+							animated ? animClass : undefined,
+						)}
+					/>
+				</span>
 			</span>
 		</div>
 	);

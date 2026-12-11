@@ -45,3 +45,18 @@ channel panel; `/links` split into `SiteEntranceList` /
 pipeline) and SkillsList dropped to ledger density; `/commission` and
 `/portfolio/$slug` re-toned existing sections. Every bitmap shown is
 still the owner's own published material — no stock, no grade.
+
+
+---
+
+## §15 再制作 作品固有素材・キャラクター同一性台帳（2026-12-10）
+
+Goal 正本 §15.2 / §15.4 に従い、代表 3 作品（`MultiSlicer` → `宇部高専祭ウェブサイト2025` → `青春コンプレックス`）はサイト画面スクリーンショットではなく、各作品固有の確定素材を使用する。
+
+| 対象 | ファイルパス | 解像度 / 形式 | 出典・権利状態 | 本案（J: SCREENING ROOM）での役割・表現 |
+| --- | --- | --- | --- | --- |
+| MultiSlicer 製品図版 | `public/proposals/canon/multislicer-artwork.webp` | 1000×580 / WebP | 本人制作プラグインの製品紹介図版の一部（Notion CMS の公開未レビュー開示 `PortfolioEvidenceNotice` を詳細面で維持） | Home 暗色シネマステージ主役・Portfolio `REEL 01`・Detail プレミア図版 |
+| MultiSlicer 実装模式図 | `public/proposals/canon/slicing-model.svg` | SVG（自作） | 公開ソースコードに基づく構成図。**必ず「実装の模式図 — プラグインの実行結果ではありません」の注記を併記** | `/portfolio/multislicer` 構成解説セクション |
+| 宇部高専祭 2025 チケット図版 | `public/proposals/canon/festival-ticket.webp` | 1034×566 / WebP | 宇部高専祭 2025 公開グラフィック素材（ライセンス記録: `public/proposals/canon/festival-LICENSE` 準拠、`全ビジュアル単独著作` 等の過大主張をしない） | Home `SCENE 01`・Portfolio `REEL 02`・Detail プレミア図版 |
+| 青春コンプレックス MV カバー | `public/github-profile/works/seishun.webp` | 1200×1200 / WebP | 公開済み MV カバー（darupoi 様、担当は MV 制作のみ。歌唱・Mix・イラストの他者クレジットを侵害しない表記） | Home `SCENE 01`・Portfolio `REEL 03`・Detail プレミア図版 |
+| キャラクター / ブランド同一性 | 既存 `SiteMark`（黄）・`Melty` スプライト（`Projectorist` / `PetCompanion`） | SVG / WebP | 既存ブランド資産の同一性を維持（§15.1 に従い未確認の新キャラ造形は使わない） | Home 右下 `Projectorist`（映写光表現、クリップ枠修正済み）＋既存 `PetCompanion` |

@@ -1,14 +1,14 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { AboutPage } from '../about/components';
-import { loadAboutPage } from '../about/public';
-import { personFactsFromAbout } from '../about/structured-data';
-import { PublicNav } from '../editorial/nav';
-import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
-import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
-import { GrainOverlay, ScreeningAttractBand } from '../editorial/screening';
-import { composeSocialCard } from '../editorial/social-card';
+import { loadAboutPage } from '../about/render/public.ts';
+import { personFactsFromAbout } from '../about/render/structured-data.ts';
+import { PublicNav } from '../editorial/menu';
+import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
+import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
+import { GrainOverlay, ReelProgress, ScreeningAttractBand } from '../editorial/screening';
+import { composeSocialCard } from '../editorial/share';
 import { PersonJsonLd } from '../editorial/structured-data';
-import { PrivacyNoticeCompact } from '../home/privacy-notice-compact';
+import { PrivacyNoticeCompact } from '../home/privacy/compact.tsx';
 import { getCompactPrivacyNotice } from '../home/privacy/load';
 import { getHomeReactions } from '../home/public';
 import { ReactionsWidget } from '../home/reactions/widget';
@@ -119,6 +119,7 @@ function AboutRoute() {
 	const { data, reactions, privacyNotice } = Route.useLoaderData();
 	return (
 		<>
+			<ReelProgress />
 			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />

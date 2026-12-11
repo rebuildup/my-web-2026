@@ -22,10 +22,10 @@
 ## 2. 測定 fixture と再現手順
 
 - worktree: `/Users/rebui/work/my-web-2026.767-fix`（branch `767-fix`）
-- `pnpm run build` → `node scripts/sync-cf-build-output.mjs`
+- `pnpm run build` → `node scripts/sync-cf/build-output.mjs`
   → `pnpm exec vite preview --port 4471 --strictPort`
 - ローカル D1 に migration 0001–0010 を適用した。修正前の測定は
-  修正前の `scripts/seed-portfolio.mjs` で 6 件を投入した DB
+  修正前の `scripts/seed/portfolio.mjs` で 6 件を投入した DB
   （`period_label` が NULL）で行い、修正後は seed 行を削除して
   修正版 seed を再実行し、label が入った状態で測った。
 - Playwright（`@playwright/test` の Chromium、headless）で
@@ -45,7 +45,7 @@
 
 ### 修正内容
 
-`src/portfolio/components/ProjectCard.tsx` で、cover がないカードは
+`src/portfolio/components/cards/Tile.tsx` で、cover がないカードは
 `grid-template-columns` を `1fr` の 1 列にし、cover がある場合だけ
 既存の `4fr / 8fr` を維持する。
 
@@ -80,19 +80,19 @@ cover なしの 390×844 では article が x=16 / width=358、
 
 ### 修正内容
 
-- `src/editorial/pet/position.ts` に sprite の frame 寸法
+- `src/editorial/mascot/art/position.ts` に sprite の frame 寸法
   （96×104）と rest scale（0.62）を定数として公開。
-- `src/editorial/pet/safe-area.ts`（新規）が、固定 overlay の
+- `src/editorial/mascot/behavior/safe-area.ts`（新規）が、固定 overlay の
   右下 footprint（rest 59.52px + margin 24px + clearance 8px = 92px）を
   ページ本文側で確保する `petSafeAreaStyle` を提供する。
   `Container` の page padding 16 / 24 / 32px を差し引き、
   base / md / lg で 76 / 68 / 60px、xl で 0px を inline-end に予約する。
-- `src/home/composer.tsx` と `src/about/components/AboutPage.tsx` の
+- `src/home/chrome/composer.tsx` と `src/about/components/AboutPage.tsx` の
   ページ wrapper にこの style を適用。
-- `src/editorial/pet/PetSprite.tsx` は、`xl` 未満では active pose でも
+- `src/editorial/mascot/art/PetSprite.tsx` は、`xl` 未満では active pose でも
   rest scale（0.62）に留め、`xl` 以上でのみ 1.0 に拡大する。
   reduced-motion の既存挙動は変更していない。
-- `src/editorial/pet/safe-area.test.ts` が 92 / 76 / 68 / 60 / 0 の
+- `src/editorial/mascot/behavior/safe-area.test.ts` が 92 / 76 / 68 / 60 / 0 の
   数値を geometry 定数から再導出し、literal の drift を防ぐ。
 
 ### 実測: `/` 390×844
@@ -139,11 +139,11 @@ pet は 1356.48–1416 × 763.52–828（59.52×64.48）で修正前後とも同
 
 ### 修正内容
 
-- `src/portfolio/components/ProjectCard.tsx` と
-  `src/portfolio/components/PortfolioDetail.tsx` で、`periodLabel` が
+- `src/portfolio/components/cards/Tile.tsx` と
+  `src/portfolio/components/entry/PortfolioDetail.tsx` で、`periodLabel` が
   null または空白のみのとき `<dt>Period</dt>/<dd>` を描画しない
   （`Role` と同じ扱い）。
-- 別 commit で `scripts/seed-portfolio.mjs` が `src/portfolio/seed.ts` の
+- 別 commit で `scripts/seed/portfolio.mjs` が `src/portfolio/data/seed.ts` の
   `periodLabel` を `period_label` に書くようにした。
 
 ### 実測（1440×900）
@@ -174,7 +174,7 @@ null 分岐そのものは、ローカル D1 の Tastile の `period_label` を
 
 ### 修正内容
 
-`src/portfolio/components/PortfolioDetail.tsx` の隣接セクションから
+`src/portfolio/components/entry/PortfolioDetail.tsx` の隣接セクションから
 `eyebrow="08"` を削除した。ページ内に 01–07 が無く、静的番号が
 成立しないため。説明文は DB 列名の説明
 （`Canonical sort 順 (pinned → display_order → updated_at → id) …`）

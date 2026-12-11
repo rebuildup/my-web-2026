@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { css, cva, cx } from '../../../styled-system/css';
-import { focusRing } from '../primitives/shared-styles';
+import { focusRing } from '../primitives/type/shared-styles.ts';
 import { FilmPerforation, TimecodeChip } from './film';
 
 /**
@@ -130,6 +130,8 @@ export interface CueTagProps {
 	label?: string;
 	/** Optional deterministic timecode seed for the right-hand chip. */
 	timecodeSeed?: number;
+	/** Surface polarity — `'dark'` pins high-contrast lavender ink on dark cinema plates. */
+	surface?: 'default' | 'dark';
 	className?: string;
 }
 
@@ -139,7 +141,13 @@ export interface CueTagProps {
  * text (the ordinal and label are information a reader can use to
  * navigate), so it is NOT `aria-hidden`; only the timecode chip is.
  */
-export function CueTag({ index, label, timecodeSeed, className }: CueTagProps) {
+export function CueTag({
+	index,
+	label,
+	timecodeSeed,
+	surface = 'default',
+	className,
+}: CueTagProps) {
 	return (
 		<div
 			className={cx(
@@ -153,7 +161,7 @@ export function CueTag({ index, label, timecodeSeed, className }: CueTagProps) {
 					fontWeight: '500',
 					letterSpacing: '0.14em',
 					textTransform: 'uppercase',
-					color: 'text.muted',
+					color: surface === 'dark' ? '#c5b6ff' : 'text.muted',
 				}),
 				className,
 			)}
@@ -352,9 +360,11 @@ export function SignalBars({
  */
 export function LeaderCountdown({
 	seed,
+	surface = 'default',
 	className,
 }: {
 	seed?: number;
+	surface?: 'default' | 'dark';
 	className?: string;
 }) {
 	return (
@@ -370,7 +380,7 @@ export function LeaderCountdown({
 					fontSize: 'xs',
 					letterSpacing: '0.18em',
 					textTransform: 'uppercase',
-					color: 'text.muted',
+					color: surface === 'dark' ? '#c4bad8' : 'text.muted',
 				}),
 				className,
 			)}

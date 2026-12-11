@@ -1,5 +1,5 @@
 {
-	"$comment": "Fixture: a public Japanese copy change with a complete owner approval record. The provenance reference is a fixture placeholder, not a real artefact. Expected verdict: pass. The fingerprint is the value the gate computes for this diff; scripts/check-copy-editorial-approval.test.mjs asserts it, so a change to the fixture diff must be a deliberate, visible edit.",
+	"$comment": "Fixture: a public Japanese copy change with a complete owner approval record. The provenance reference is a fixture placeholder, not a real artefact. Expected verdict: pass. The fingerprint is the value the gate computes for this diff; scripts/check-text/editorial-approval.test.mjs asserts it, so a change to the fixture diff must be a deliberate, visible edit.",
 	"name": "approved",
 	"expect": "pass",
 	"pr": 512,

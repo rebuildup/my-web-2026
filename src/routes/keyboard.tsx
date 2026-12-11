@@ -1,11 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { PublicNav } from '../editorial/nav';
-import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
-import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
+import { PublicNav } from '../editorial/menu';
+import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
+import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
 import { GrainOverlay, ScreeningAttractBand } from '../editorial/screening';
-import { composeSocialCard } from '../editorial/social-card';
+import { composeSocialCard } from '../editorial/share';
 import { KEYBOARD_SOURCES, loadKeyboardPage } from '../keyboard';
-import { KeyboardPage } from '../keyboard/components';
+import { KeyboardPage } from '../keyboard/components/KeyboardPage.tsx';
 
 /**
  * `/keyboard` — read-only keyboard-layout surface (Issue #620).

@@ -8,11 +8,11 @@
 	"scripts": {
 		"validate:fast": "pnpm run lint:check && pnpm run secret:scan",
 		"lint:check": "biome lint .",
-		"secret:scan": "node scripts/scan-secrets.mjs",
+		"secret:scan": "node scripts/scan/secrets.mjs",
 		"validate:integration": "pnpm run validate:fast && pnpm run secret:scan:bundle",
-		"secret:scan:bundle": "node scripts/scan-secrets.mjs --bundle",
+		"secret:scan:bundle": "node scripts/scan/secrets.mjs --bundle",
 		"validate:release": "pnpm run validate:integration",
-		"dep-audit:check": "node scripts/check-dependency-advisories.mjs"
+		"dep-audit:check": "node scripts/check-dependency/advisories.mjs"
 	},
 	"surfaces": {
 		"fast": ["validate:fast", "lint:check", "secret:scan"],
@@ -33,7 +33,7 @@
 		],
 		"ci": ["dep-audit:check"]
 	},
-	"files": ["scripts/scan-secrets.mjs", "scripts/check-dependency-advisories.mjs"],
+	"files": ["scripts/scan/secrets.mjs", "scripts/check-dependency/advisories.mjs"],
 	"profile_components": {
 		"fast": ["pnpm run lint:check", "pnpm run secret:scan"],
 		"integration": ["- fast", "pnpm run secret:scan:bundle"],
@@ -51,7 +51,7 @@
 				"state": "implemented",
 				"required": true,
 				"surfaces": ["fast", "integration", "release"],
-				"documentation": "docs/security/supply-chain-secret-scan.md"
+				"documentation": "docs/security/supply-chain/secret-scan.md"
 			},
 			{
 				"id": "secret-scan-bundle",
@@ -60,7 +60,7 @@
 				"state": "implemented",
 				"required": true,
 				"surfaces": ["integration", "release"],
-				"documentation": "docs/security/supply-chain-secret-scan.md"
+				"documentation": "docs/security/supply-chain/secret-scan.md"
 			},
 			{
 				"id": "dependency-advisory",
@@ -69,7 +69,7 @@
 				"state": "implemented",
 				"required": true,
 				"surfaces": ["ci"],
-				"documentation": "docs/runbook/dependency-advisories.md"
+				"documentation": "docs/runbook/ci/dependency-advisories.md"
 			},
 			{
 				"id": "lint-baseline",

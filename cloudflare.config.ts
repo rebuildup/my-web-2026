@@ -8,15 +8,15 @@ import {
 	RATE_LIMIT_BINDING,
 	RATE_LIMIT_NAMESPACES,
 	WORKER_RUNTIME_SECRET,
-} from './scripts/_cloudflare-contract.mjs';
+} from './scripts/_cloudflare/contract.mjs';
 import {
 	ACCOUNT_ID,
 	D1_DATABASE_ID,
 	D1_DATABASE_NAME,
 	R2_BUCKET_NAME,
 	WORKER_NAME,
-} from './scripts/_cloudflare-identity.mjs';
-import { readDevVars } from './scripts/_dev-vars-reader.mjs';
+} from './scripts/_cloudflare/identity.mjs';
+import { readDevVars } from './scripts/_dev/vars-reader.mjs';
 
 /**
  * Cloudflare Worker configuration for my-web-2026 — the single SoT
@@ -103,7 +103,7 @@ function localApiModeBinding(isProduction: boolean): {
  *
  * The runtime contract therefore lives in `src/cloudflare/data-source.ts`
  * (it owns what the values MEAN), and this file restates the three
- * strings it needs. `test/integration/dev-data-source.test.ts` asserts
+ * strings it needs. `test/contract/platform/data-source.test.ts` asserts
  * that every value declared here is recognised by the runtime, so the
  * two cannot drift apart silently.
  */
@@ -221,7 +221,7 @@ export default defineConfig({
 				// deploy time via `cf deploy --secrets-file`.
 				// Keyed by the shared contract names, so a name cannot
 				// drift between this config and the deploy-time gate in
-				// `run-deploy-inner.mjs` / `check-cloudflare-contract.mjs`.
+				// `scripts/run/deploy-inner.mjs` / `scripts/check-cloudflare/contract.mjs`.
 				[WORKER_RUNTIME_SECRET.BETTER_AUTH_SECRETS]: bindings.secret(),
 				[WORKER_RUNTIME_SECRET.CONSUMER_API_KEY]: bindings.secret(),
 				[WORKER_RUNTIME_SECRET.GA_MEASUREMENT_ID]: bindings.secret(),
@@ -251,6 +251,21 @@ export default defineConfig({
 				[RATE_LIMIT_BINDING.READ]: bindings.rateLimit({
 					namespace: RATE_LIMIT_NAMESPACES[RATE_LIMIT_BINDING.READ],
 					simple: { ...RATE_LIMITS[RATE_LIMIT_BINDING.READ] },
+				}),
+				// Issue #1462 — dedicated management-store buckets
+				// (docs/domain/management.md §6). Separate namespaces so
+				// anonymous management traffic has its own budget.
+				[RATE_LIMIT_BINDING.MANAGEMENT_READ]: bindings.rateLimit({
+					namespace: RATE_LIMIT_NAMESPACES[RATE_LIMIT_BINDING.MANAGEMENT_READ],
+					simple: { ...RATE_LIMITS[RATE_LIMIT_BINDING.MANAGEMENT_READ] },
+				}),
+				[RATE_LIMIT_BINDING.MANAGEMENT_WRITE]: bindings.rateLimit({
+					namespace: RATE_LIMIT_NAMESPACES[RATE_LIMIT_BINDING.MANAGEMENT_WRITE],
+					simple: { ...RATE_LIMITS[RATE_LIMIT_BINDING.MANAGEMENT_WRITE] },
+				}),
+				[RATE_LIMIT_BINDING.MANAGEMENT_SNAPSHOT]: bindings.rateLimit({
+					namespace: RATE_LIMIT_NAMESPACES[RATE_LIMIT_BINDING.MANAGEMENT_SNAPSHOT],
+					simple: { ...RATE_LIMITS[RATE_LIMIT_BINDING.MANAGEMENT_SNAPSHOT] },
 				}),
 				ASSETS: bindings.assets(),
 				...localApiModeBinding(isProduction),

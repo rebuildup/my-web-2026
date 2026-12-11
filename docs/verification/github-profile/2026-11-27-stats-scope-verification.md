@@ -1,6 +1,6 @@
 # GitHub 統計スコープ検証 (2026-11-27, v0.16.0 開発)
 
-`sync-github-stats.mjs --dry-run` の実データと本番 surface の実測で、
+`scripts/sync/github-stats.mjs --dry-run` の実データと本番 surface の実測で、
 #1245 の集計範囲契約が実装どおり機能していることを確認した記録。
 
 ## 実測値（dry-run snapshot、observedAt 2026-11-27T07:42Z）

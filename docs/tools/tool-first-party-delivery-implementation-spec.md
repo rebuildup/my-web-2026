@@ -139,7 +139,7 @@ deployable」は事実ではない（host は COOP/COEP を送っていない）
 
 `delivery` は `oneOf` ではない（`kind` を持つ単一 object）。schema は editor 向けの
 advisory で、実行時の authority は `embed-policy.ts` と
-`scripts/check-tools-manifest.mjs`。したがって大規模な `oneOf` 再構成はしない。
+`scripts/check-tools/manifest.mjs`。したがって大規模な `oneOf` 再構成はしない。
 
 変更:
 
@@ -162,7 +162,7 @@ advisory で、実行時の authority は `embed-policy.ts` と
    - `external_exception`: 引き続き opaque origin（`"null"`）なので、literal な
      `https://…` は runtime で一致しない。これは external の制約として残す。
 
-### 3.3 `src/tools/embed-policy.ts`
+### 3.3 `src/tools/embed/policy.ts`
 
 - ファイル冒頭の説明を書き直す。旧 rule 2「Same-origin artefact, sandboxed away
   from the host origin」を、次の 2 つに分ける:
@@ -246,17 +246,17 @@ advisory で、実行時の authority は `embed-policy.ts` と
 
 | ファイル | 変更 |
 | --- | --- |
-| `src/tools/embed-policy.test.ts` | `okDelivery`（L48）を `iframe: { referrer_policy: 'no-referrer' }` に。sandbox token suite（L103–L240）は **external fixture**（`external_url: 'https://tool.example/app'`）に対して実行する。first-party 用に「`sandbox` があると `embed.sandbox.not-allowed-for-first-party`」「ないと違反 0」の 2 test を追加。`host_message` suite（L526–L560）を書き直し、same-origin + `'self'` が runtime で**一致する**ことを assert する。 |
+| `src/tools/embed/policy.test.ts` | `okDelivery`（L48）を `iframe: { referrer_policy: 'no-referrer' }` に。sandbox token suite（L103–L240）は **external fixture**（`external_url: 'https://tool.example/app'`）に対して実行する。first-party 用に「`sandbox` があると `embed.sandbox.not-allowed-for-first-party`」「ないと違反 0」の 2 test を追加。`host_message` suite（L526–L560）を書き直し、same-origin + `'self'` が runtime で**一致する**ことを assert する。 |
 | `src/tools/registry.test.ts` | L153 の `assert.equal(summary?.iframe.sandbox, 'allow-scripts')` を `assert.equal(summary?.iframe.sandbox, undefined)` に。L54 のコメント（sandbox-safe storage layer）を更新。 |
-| `test/integration/lazy-media-contract.test.ts` | L219–L221 の `expect(iframes[0]).toContain('sandbox="allow-scripts"')` を `expect(iframes[0]).not.toContain('sandbox=')` に。コメントを「the frame is first-party; the shell is not sandboxed (ADR-0020)」に。 |
-| `scripts/check-tools-manifest.test.mjs` | `okIframe`（L144, L266）を `{ referrer_policy: 'no-referrer' }` に。escape 系（L164–L166, L317–L319, L351）は external fixture に移す。first-party の `sandbox` 追加は新 code を期待。L187 / L328 の期待 code を更新。 |
-| `scripts/make-tool-artifact-fixture.mjs` | L201 の fixture から `sandbox` を削除。 |
-| `scripts/make-provenance-fixture.mjs` | L157 の fixture から `sandbox` を削除。 |
-| `test/integration/cors.test.ts` L271 | label を `'opaque-origin request (Origin: null) on the auth route'` に、meaning を「an opaque origin (null) is never allow-listed; this case no longer describes the shipped first-party Tool frame」に。リクエスト自体は変更しない。 |
-| `scripts/cors-preflight-report.mjs` L206 | 同じ label / meaning に。 |
-| `e2e/tools-prototype.spec.ts` | 冒頭の「The iframe is sandboxed at allow-scripts only」と history note を更新。mount test に「`window.origin === new URL(page.url()).origin`」を追加（`page.frames()` から frame を取って `evaluate`）。 |
-| `e2e/lazy-media.spec.ts` L641 | コメントを「The shell must still mount its Tool iframe」に。 |
-| `e2e/tools-readmark.spec.ts`（新規） | §4.1 の acceptance をそのまま e2e にする。 |
+| `test/contract/media/lazy.test.ts` | L219–L221 の `expect(iframes[0]).toContain('sandbox="allow-scripts"')` を `expect(iframes[0]).not.toContain('sandbox=')` に。コメントを「the frame is first-party; the shell is not sandboxed (ADR-0020)」に。 |
+| `scripts/check-tools/manifest.test.mjs` | `okIframe`（L144, L266）を `{ referrer_policy: 'no-referrer' }` に。escape 系（L164–L166, L317–L319, L351）は external fixture に移す。first-party の `sandbox` 追加は新 code を期待。L187 / L328 の期待 code を更新。 |
+| `scripts/reports/tooling/artifact-fixture.mjs` | L201 の fixture から `sandbox` を削除。 |
+| `scripts/reports/tooling/provenance-fixture.mjs` | L157 の fixture から `sandbox` を削除。 |
+| `test/contract/edge/cors.test.ts` L271 | label を `'opaque-origin request (Origin: null) on the auth route'` に、meaning を「an opaque origin (null) is never allow-listed; this case no longer describes the shipped first-party Tool frame」に。リクエスト自体は変更しない。 |
+| `scripts/cors/preflight-report.mjs` L206 | 同じ label / meaning に。 |
+| `browser/tools/prototype.spec.ts` | 冒頭の「The iframe is sandboxed at allow-scripts only」と history note を更新。mount test に「`window.origin === new URL(page.url()).origin`」を追加（`page.frames()` から frame を取って `evaluate`）。 |
+| `browser/lazy-media.spec.ts` L641 | コメントを「The shell must still mount its Tool iframe」に。 |
+| `browser/tools-readmark.spec.ts`（新規） | §4.1 の acceptance をそのまま e2e にする。 |
 
 **fixture の罠**: `embed-policy.test.ts` の sandbox suite を first-party fixture の
 まま残すと、`sandbox` が「禁止」になり token の test がすべて新 code 1 件に
@@ -270,31 +270,31 @@ advisory で、実行時の authority は `embed-policy.ts` と
 | --- | --- |
 | `docs/tools/embed-policy.md` | タイトルと §1–§2 を「first-party は sandbox なし / external は sandbox あり」に再構成。§5a を first-party（`'self'` が成立）と external（opaque のまま）に分割。§2 の token table は external の節へ移す。 |
 | `docs/tools/runbook.md` | L51–L62 の「For same_origin_static entries, the iframe sandbox does not contain allow-scripts allow-same-origin」を「same-origin entries must not declare a sandbox; external entries are checked by the token grammar」に。L75–L78 の説明も追随。 |
-| `docs/security/security-headers.md` | §3 の measurement table は「external / allow-same-origin の測定」として残し、**現在の first-party frame は sandbox なし**と明記。§5 の「`mic-level` は allow-same-origin が必要」を「same-origin として卒業するなら不要。external として卒業する場合だけ必要」に。 |
+| `docs/security/headers.md` | §3 の measurement table は「external / allow-same-origin の測定」として残し、**現在の first-party frame は sandbox なし**と明記。§5 の「`mic-level` は allow-same-origin が必要」を「same-origin として卒業するなら不要。external として卒業する場合だけ必要」に。 |
 | `docs/security.md` | L411 の「opaque `null` origin a sandboxed Tool iframe sends」と L520 の「sandbox ... still blocks the Tool from reading the host DOM」を、first-party では成立しない旨に。CORS が foreign origin を拒否する規則自体は変えない。 |
-| `docs/security/api-cors.md` | L15 / L73 / L281–L286 の「sandboxed Tool iframe の opaque origin」を、first-party frame は real origin を送る、に更新。 |
+| `docs/security/api/cors.md` | L15 / L73 / L281–L286 の「sandboxed Tool iframe の opaque origin」を、first-party frame は real origin を送る、に更新。 |
 | `docs/development.md` L420 | 「loaded in a sandboxed iframe」→「loaded in a Tool iframe」。 |
 | `docs/tools/inventory.md` L163 | `mic-level` の external 前提の記述を「same-origin 卒業なら sandbox 不要 / external 卒業なら opaque origin のため allow-same-origin の別判断」に。 |
-| `quality/threat-model.json` `sandbox-origin-escape` | first-party では全 frame が host origin なので、この scenario を「first-party Tool build の侵害」に書き換え、mitigation を provenance / review / artifact inventory に変更する。`allow-same-origin` の拒否は external の制御として残す。 |
-| `quality/bundle-budget.json` L92 | 「loaded inside a sandboxed iframe」→「loaded inside a Tool iframe」。 |
+| `quality/security/threat-model.json` `sandbox-origin-escape` | first-party では全 frame が host origin なので、この scenario を「first-party Tool build の侵害」に書き換え、mitigation を provenance / review / artifact inventory に変更する。`allow-same-origin` の拒否は external の制御として残す。 |
+| `quality/bundle/budget.json` L92 | 「loaded inside a sandboxed iframe」→「loaded inside a Tool iframe」。 |
 | `src/server.ts` L303 | 「under what sandbox / referrer policy」→「under what referrer / origin / permission policy」。 |
-| `src/tools/embed-privacy.ts` L7 | 「framed (sandbox tokens, referrer policy, ...)」→「framed (referrer policy, frame origin, ...)」。 |
+| `src/tools/embed/privacy.ts` L7 | 「framed (sandbox tokens, referrer policy, ...)」→「framed (referrer policy, frame origin, ...)」。 |
 | `src/tools/embed-consent-notice.stories.tsx` L152 | 「declared sandbox / referrer policy」→「declared referrer policy」。 |
-| `src/personal/usable-product-publication/UsableProductPublication.preview.ts` L332 | 「iframe は `sandbox: allow-scripts` / `referrer_policy: no-referrer`」→「iframe は `referrer_policy: no-referrer`（sandbox なし、ADR-0020）」。 |
+| `src/personal/usable-product-publication/Page.preview.ts` L332 | 「iframe は `sandbox: allow-scripts` / `referrer_policy: no-referrer`」→「iframe は `referrer_policy: no-referrer`（sandbox なし、ADR-0020）」。 |
 | `vite.config.ts` L128–L145 | opaque origin の説明を削除。wildcard CORS は**挙動を変えず**、「ADR-0020 以前の理由で付いており、same-origin の module 読み込みには不要。公開 static asset なので残す。削除は別の header tightening ticket」と書く。 |
-| `scripts/seo-head-contract.mjs` L169 / `scripts/rewrite-asset-paths.mjs` L30 / `scripts/rewrite-asset-paths.test.mjs` L110 / `scripts/check-bundle-budget.mjs` L450 / `scripts/capture-tool-previews.mjs` L18 | 「sandboxed iframe」を「Tool iframe」に。**挙動は変えない**。 |
-| `scripts/tools-embed-policy-report.mjs` | レポート文言を新 policy に合わせる。first-party は「sandbox: none (first-party)」。 |
+| `scripts/ogp/card.mjs` L169 / `scripts/rewrite/asset-paths.mjs` L30 / `scripts/rewrite/asset-paths.test.mjs` L110 / `scripts/check-bundle/budget.mjs` L450 / `scripts/capture/design/previews.mjs` L18 | 「sandboxed iframe」を「Tool iframe」に。**挙動は変えない**。 |
+| `scripts/reports/audit/embed-policy.mjs` | レポート文言を新 policy に合わせる。first-party は「sandbox: none (first-party)」。 |
 | `docs/adr/ADR-0006-tools-submodule-policy.md` | Re-evaluation triggers に 1 行追加: 「The sandbox half of the trigger was decided by ADR-0020 (Issue #825): first-party Tool frames carry no sandbox.」 |
 
 **書き換えない（歴史的記録）**: `docs/verification/backlog/closure-audit-2026-10-31.md`、
-`docs/verification/tools/completion-inventory.md`、`quality/issue-closure-ledger.json`。
+`docs/verification/tools/completion-inventory.md`、`quality/ledgers/closure-ledger.json`。
 現在の契約として読まれる箇所だけ、必要なら 1 行の注記を足す。
 
 ---
 
 ## 4. 受け入れ測定
 
-### 4.1 `e2e/tools-readmark.spec.ts`（新規、CI で測る）
+### 4.1 `browser/tools-readmark.spec.ts`（新規、CI で測る）
 
 `pnpm run build` 後の `pnpm run preview` に対して:
 

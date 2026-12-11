@@ -1,0 +1,82 @@
+{
+	"rank": {
+		"level": "A+",
+		"percentile": 10,
+		"inputs": {
+			"commits": 27918,
+			"prs": 7567,
+			"issues": 6295,
+			"reviews": 148,
+			"repos": 134,
+			"stars": 180,
+			"followers": 20
+		}
+	},
+	"aux": {
+		"ownedRepos": 134,
+		"followers": 20,
+		"reviewsY1": 148
+	},
+	"dimensions": {
+		"desktop-dark": {
+			"identity": 140,
+			"vitals": 192,
+			"top-languages": 156,
+			"activity-map": 456,
+			"total": 944
+		},
+		"mobile-dark": {
+			"identity": 168,
+			"vitals": 328,
+			"top-languages": 232,
+			"activity-map": 440,
+			"total": 1168
+		},
+		"desktop-light": {
+			"identity": 140,
+			"vitals": 192,
+			"top-languages": 156,
+			"activity-map": 456,
+			"total": 944
+		},
+		"mobile-light": {
+			"identity": 168,
+			"vitals": 328,
+			"top-languages": 232,
+			"activity-map": 440,
+			"total": 1168
+		}
+	},
+	"byteSizes": {
+		"desktop-dark": {
+			"identity": 23584,
+			"vitals": 11157,
+			"top-languages": 9433,
+			"activity-map": 19458
+		},
+		"mobile-dark": {
+			"identity": 23566,
+			"vitals": 10825,
+			"top-languages": 9297,
+			"activity-map": 16862
+		},
+		"desktop-light": {
+			"identity": 23584,
+			"vitals": 11157,
+			"top-languages": 9433,
+			"activity-map": 19458
+		},
+		"mobile-light": {
+			"identity": 23566,
+			"vitals": 10825,
+			"top-languages": 9297,
+			"activity-map": 16862
+		}
+	},
+	"discordStateHeights": {
+		"desktop": [140],
+		"mobile": [168]
+	},
+	"geometryIssues": 0,
+	"geometryReport": {}
+}

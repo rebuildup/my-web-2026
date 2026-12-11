@@ -247,10 +247,10 @@
 	 * `--analytics-consent-offset` from the rendered height in
 	 * `src/editorial/analytics/AnalyticsConsent.tsx`,
 	 * `--pet-overlay-offset` from the resting inset plus the full frame in
-	 * `src/editorial/pet/PetSprite.tsx`, `--pet-summon-offset` from
-	 * the mobile summon control in `src/editorial/pet/PetCompanion.tsx`,
+	 * `src/editorial/mascot/art/PetSprite.tsx`, `--pet-summon-offset` from
+	 * the mobile summon control in `src/editorial/mascot/behavior/PetCompanion.tsx`,
 	 * and `--section-spy-offset` from the shown strip in
-	 * `src/editorial/nav/SectionSpy.tsx` (top-anchored, so it
+	 * `src/editorial/menu/SectionSpy.tsx` (top-anchored, so it
 	 * feeds the TOP slot of `scroll-padding`; shared by `/about`
 	 * and `/stack`, which never render together) — so the compensation
 	 * follows the surfaces instead of guessing a

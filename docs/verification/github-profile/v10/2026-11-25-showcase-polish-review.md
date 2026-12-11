@@ -6,7 +6,7 @@ post-structural polish findings until the agy design review reached
 APPROVE on both layout/motion (pre-compression PNGs, v26) and the final
 encoded `showcase.webp` (v27, "ship-ready").
 
-## What changed in the builder (`scripts/build-github-profile-showcase.mjs`)
+## What changed in the builder (`scripts/build-github/profile-showcase.mjs`)
 
 - `progActIndex()`: protagonist (z-top + accent border) flips to the
   incoming hero 0.8 s before each act boundary — before the two hero

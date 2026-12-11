@@ -1,20 +1,20 @@
 import { css, cx } from '../../styled-system/css';
-import { Badge } from '../editorial/primitives/Badge';
-import { Button } from '../editorial/primitives/Button';
-import { Container } from '../editorial/primitives/Container';
-import { Disclosure } from '../editorial/primitives/Disclosure';
-import { Cluster, Stack, listResetClassName } from '../editorial/primitives/Flow';
-import { PageSection } from '../editorial/primitives/PageSection';
-import { SectionHeading } from '../editorial/primitives/SectionHeading';
-import { SkipLink } from '../editorial/primitives/SkipLink';
-import { StateMark } from '../editorial/primitives/StateMark';
-import { TextLink } from '../editorial/primitives/TextLink';
+import { PageSection } from '../editorial/primitives/blocks/PageSection.tsx';
+import { SectionHeading } from '../editorial/primitives/blocks/SectionHeading.tsx';
+import { SkipLink } from '../editorial/primitives/blocks/SkipLink.tsx';
+import { Badge } from '../editorial/primitives/controls/Badge.tsx';
+import { Button } from '../editorial/primitives/controls/Button.tsx';
+import { Disclosure } from '../editorial/primitives/controls/Disclosure.tsx';
+import { StateMark } from '../editorial/primitives/feedback/StateMark.tsx';
+import { TextLink } from '../editorial/primitives/feedback/TextLink.tsx';
+import { Container } from '../editorial/primitives/layout/Container.tsx';
+import { Cluster, Stack, listResetClassName } from '../editorial/primitives/layout/Flow.tsx';
 import {
 	leadingDisplay,
 	noteMonoSm,
 	noteSansSm,
 	sizeDisplay,
-} from '../editorial/primitives/shared-styles';
+} from '../editorial/primitives/type/shared-styles.ts';
 import { ArchivalStamp, CueTag, FilmFramePlate } from '../editorial/screening';
 import { RichText } from './RichText';
 import type {
@@ -23,7 +23,7 @@ import type {
 	ProjectIntroductionView,
 	ProjectSourceProvenance,
 } from './types';
-import { availabilityLabel, unavailableNotice } from './unavailable-copy';
+import { availabilityLabel, unavailableNotice } from './unavailable-text.ts';
 
 export interface DotfilesIntroductionPageProps {
 	readonly view: ProjectIntroductionView;
@@ -370,7 +370,7 @@ function commitUrl(source: ProjectSourceProvenance): string {
  * state, never a silent claim that the text is current.
  */
 export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps) {
-	const { snapshot, freshness } = view;
+	const { snapshot } = view;
 	return (
 		<>
 			<SkipLink />
@@ -575,7 +575,7 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 					</PageSection>
 				) : null}
 
-				{snapshot && snapshot.introduction.relatedRepositories.length > 0 ? (
+				{snapshot && snapshot.introduction['relatedRepositories'].length > 0 ? (
 					<PageSection labelledBy="dotfiles-related-heading">
 						<CueTag
 							index={2}
@@ -590,7 +590,7 @@ export function DotfilesIntroductionPage({ view }: DotfilesIntroductionPageProps
 							description="上流 README が名指ししている、役割の異なるリポジトリです。"
 						/>
 						<Stack as="ul" gap="4" className={listResetClassName}>
-							{snapshot.introduction.relatedRepositories.map((repo) => (
+							{snapshot.introduction['relatedRepositories'].map((repo) => (
 								<li
 									key={repo.url}
 									className={css({
@@ -1332,7 +1332,7 @@ function ImpactStats({
 		{ value: principles?.points.length ?? 0, label: '設計原則' },
 		{ value: layout?.structure.length ?? 0, label: 'トップレベル構成' },
 		{
-			value: snapshot.introduction.relatedRepositories.length,
+			value: snapshot.introduction['relatedRepositories'].length,
 			label: '関連リポジトリ',
 		},
 	];

@@ -1,15 +1,19 @@
 import { css, cx } from '../../styled-system/css';
-import { HeroCopy } from '../editorial/hero/copy';
-import { Badge } from '../editorial/primitives/Badge';
-import { Button } from '../editorial/primitives/Button';
-import { Stack, listResetClassName } from '../editorial/primitives/Flow';
-import { Grid, GridItem } from '../editorial/primitives/Grid';
-import { PageSection } from '../editorial/primitives/PageSection';
-import { Panel } from '../editorial/primitives/Panel';
-import { SectionHeading } from '../editorial/primitives/SectionHeading';
-import { SkipLink } from '../editorial/primitives/SkipLink';
-import { TextLink } from '../editorial/primitives/TextLink';
-import { eyebrowMonoXs, focusRing, noteMonoSm } from '../editorial/primitives/shared-styles';
+import { HeroCopy } from '../editorial/hero/prose.tsx';
+import { PageSection } from '../editorial/primitives/blocks/PageSection.tsx';
+import { SectionHeading } from '../editorial/primitives/blocks/SectionHeading.tsx';
+import { SkipLink } from '../editorial/primitives/blocks/SkipLink.tsx';
+import { Badge } from '../editorial/primitives/controls/Badge.tsx';
+import { Button } from '../editorial/primitives/controls/Button.tsx';
+import { Panel } from '../editorial/primitives/feedback/Panel.tsx';
+import { TextLink } from '../editorial/primitives/feedback/TextLink.tsx';
+import { Stack, listResetClassName } from '../editorial/primitives/layout/Flow.tsx';
+import { Grid, GridItem } from '../editorial/primitives/layout/Grid.tsx';
+import {
+	eyebrowMonoXs,
+	focusRing,
+	noteMonoSm,
+} from '../editorial/primitives/type/shared-styles.ts';
 import { CueTag, PerforationRails } from '../editorial/screening';
 import { PURPOSE_LABEL_EN, PURPOSE_LABEL_JA } from './labels';
 import type { PublicContactChannel } from './public';
@@ -88,7 +92,7 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 							labelledBy="contact-hero-title"
 							eyebrow="my-web-2026 · /contact"
 							title="Contact"
-							description={`現在 re-verified な連絡手段は ${channels.length} 件です。各 channel は用途別にラベル付けし、最終確認から時間が経過したものには要再検証の注記を付けています。掲載されていない手段(メール直送・フォームなど)は現在公開していません。`}
+							description={`現在利用できる連絡先は ${channels.length} 件です。用途別に案内しており、最終確認から時間が経過したものには要再検証の注記を付けています。掲載されていない手段（メール直送・フォームなど）は現在公開していません。`}
 						/>
 					</GridItem>
 					{channels.length > 0 ? (
@@ -125,7 +129,7 @@ export function ContactPage({ channels, empty, unverifiableCount }: ContactPageP
 						id="channels-heading"
 						eyebrow="01 — Channels"
 						title="確認履歴 / Verification record"
-						description="確認記録 — 各 channel の確認結果と根拠を一行ずつ対応させた一覧です。連絡先そのものは冒頭の黒い案内板で選び、ここでその裏付けを確かめられます。"
+						description="確認記録 — 各連絡先の確認結果と根拠を一行ずつ対応させた一覧です。連絡先そのものは冒頭の黒い案内板で選び、ここでその裏付けを確かめられます。"
 						variant="default"
 					/>
 					{empty ? (
@@ -202,7 +206,7 @@ const shelfEyebrowClassName = css({
 	fontSize: 'xs',
 	letterSpacing: '0.14em',
 	textTransform: 'uppercase',
-	color: 'mono.ink.disabled',
+	color: 'text.muted',
 });
 
 /**
@@ -269,7 +273,7 @@ function ContactRoutePanel({ channels }: { channels: readonly PublicContactChann
 	   stays demoted: quiet per-channel anchors plus the foot link,
 	   and the full ledger lives in the reference band below. */
 	return (
-		<Panel variant="inverse" padding="10" radius="md" data-testid="contact-route-panel">
+		<Panel variant="surface" padding="10" radius="md" data-testid="contact-route-panel">
 			{/* Issue #1266 round-28 (g02) — the black board now reads
 			    top → CENTER → bottom: the usable channel and its
 			    「〜で開く」 entrance sit in the panel's middle mass
@@ -475,7 +479,7 @@ function ContactRoutePanel({ channels }: { channels: readonly PublicContactChann
 									fontFamily: 'sans',
 									fontSize: 'sm',
 									lineHeight: '1.7',
-									color: 'mono.ink.disabled',
+									color: 'text.muted',
 								})}
 							>
 								<span className={css({ fontWeight: '600' })}>添付 / Attach — </span>
@@ -487,14 +491,13 @@ function ContactRoutePanel({ channels }: { channels: readonly PublicContactChann
 									fontFamily: 'sans',
 									fontSize: 'sm',
 									lineHeight: '1.7',
-									color: 'mono.ink.disabled',
+									color: 'text.muted',
 								})}
 							>
 								<span className={css({ fontWeight: '600' })}>
 									送信前チェック / Before you send —{' '}
 								</span>
-								用件が channel
-								の用途に合っているか、個人情報や未公開の情報を含めていないかを確認してから開いてください。
+								用件が連絡先の用途に合っているか、個人情報や未公開の情報を含めていないかを確認してから開いてください。
 							</p>
 						</div>
 					</div>
@@ -529,7 +532,7 @@ function ContactRoutePanel({ channels }: { channels: readonly PublicContactChann
 								fontFamily: 'sans',
 								fontSize: 'sm',
 								lineHeight: '1.5',
-								color: 'mono.ink.disabled',
+								color: 'text.muted',
 								textDecoration: 'none',
 								_focusVisible: focusRing,
 								_hover: { color: 'text.default' },
@@ -610,10 +613,9 @@ function ConditionsNote() {
 					maxWidth: '640px',
 				})}
 			>
-				掲載条件 — active で検証済みの channel のみを載せています。最終確認から時間が経過した
-				channel には再検証を促す注記を付け、経路が確認できない channel
-				は掲載しません。フォームやメール直送の受付は公開していません。連絡は掲載 channel
-				のリンク先から行います。制作依頼の受付状況は
+				掲載条件 — 利用可能と確認できた連絡先のみを載せています。最終確認から時間が経過した
+				連絡先には再検証を促す注記を付け、経路が確認できない連絡先は掲載しません。
+				フォームやメール直送の受付は公開していません。連絡は掲載しているリンク先から行います。制作依頼の受付状況は
 				<TextLink href="/commission">/commission</TextLink> を、公開アカウントの一覧は
 				<TextLink href="/links">/links</TextLink> を参照してください。
 			</p>
@@ -795,7 +797,7 @@ function AuditDueNotice() {
 				color: 'text.muted',
 			})}
 		>
-			最終確認から時間が経過した channel があります。
+			最終確認から時間が経過した連絡先があります。
 			経路の実在は確認済みですが、最新の状態は未確認です。
 		</Panel>
 	);

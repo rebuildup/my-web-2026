@@ -17,9 +17,9 @@ branch: `887-verify` / 記録日: 2026-11-04
 | 項目 | 内容 |
 | --- | --- |
 | build | `pnpm run build`（`7f650a43` の worktree。`dist/` の手動編集なし） |
-| server | `node scripts/e2e-local-bootstrap.mjs --port=17088` = ローカル D1 へマイグレーション + `scripts/seed-portfolio.mjs`（INSERT OR IGNORE）→ `pnpm preview`（vite preview が workerd で `dist` を配信） |
+| server | `node scripts/tasks/bootstrap.mjs --port=17088` = ローカル D1 へマイグレーション + `scripts/seed/portfolio.mjs`（INSERT OR IGNORE）→ `pnpm preview`（vite preview が workerd で `dist` を配信） |
 | port | **17088**。17052 は既に `wt` の dev server が使用中のため不使用 |
-| なぜこの経路か | これが本リポジトリの local production path である（`e2e/a11y/axe-public-routes.spec.ts` の axe gate も同じ preview を使う。`scripts/run-prod-smoke-local.mjs` も preview を local production rehearsal と規定し build を先行させる）。`wrangler dev` ではなく preview を選んだ理由: step 1 の build 成果物そのものを配信し、source-bundle ではない production artifact を撮るため |
+| なぜこの経路か | これが本リポジトリの local production path である（`browser/a11y/public-routes.spec.ts` の axe gate も同じ preview を使う。`scripts/tasks/smoke.mjs` も preview を local production rehearsal と規定し build を先行させる）。`wrangler dev` ではなく preview を選んだ理由: step 1 の build 成果物そのものを配信し、source-bundle ではない production artifact を撮るため |
 | D1 | `.tmp/d1state`（local）。`portfolio_project` 69 行のうち **public + published = 66 件**が capture 対象。残り 3 行は公開状態でないため対象外（identifier は本記録に書かない） |
 | R2 | **local に存在する**（`.tmp/d1state/v3/r2/`、object 116 件、local D1 の `portfolio_media` 130 key すべてに在る）。ただし preview が配る HTML の media URL は production を指すため、ブラウザは local R2 を叩かない（§6） |
 | tools | `src/tools/manifest.json` の 15 slug。preview 画像は build に同梱（`build-tools` 成果物） |
@@ -293,7 +293,7 @@ $ rg -o '"MEDIA_PUBLIC_BASE_URL":\{"type":"text","value":"[^"]*"\}' .cloudflare/
 
 ## 7. この記録が証明しないこと
 
-- **コントラスト適合**: 本記録は色の「存在と面積」を測る。WCAG の text contrast を証明するものではない（`pnpm run a11y:contrast:check` がその役割を持つ）。axe の color-contrast は `e2e/a11y/axe-public-routes.spec.ts`（`pnpm run a11y:axe:check`）が担う。
+- **コントラスト適合**: 本記録は色の「存在と面積」を測る。WCAG の text contrast を証明するものではない（`pnpm run a11y:contrast:check` がその役割を持つ）。axe の color-contrast は `browser/a11y/public-routes.spec.ts`（`pnpm run a11y:axe:check`）が担う。
 - **`/admin*`**: 対象外（未撮影・未測定）。
 - **`/media/<key>` の描画**: §6 のとおり未検証。
 - **2 engine目 / interaction / hover / focus / 動き**: Chromium 単独、`reducedMotion: reduce`、静止画。

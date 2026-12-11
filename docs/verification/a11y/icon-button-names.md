@@ -55,7 +55,7 @@
 
 | 検査 | 内容 | 判定方法 |
 | --- | --- | --- |
-| `icon-button-missing-name` | `src/**` に、名前を与える手段の無いテキスト無しのボタンが 1 つも無い | コメント除去後のソース走査（`scripts/check-a11y-icon-button-names.mjs`） |
+| `icon-button-missing-name` | `src/**` に、名前を与える手段の無いテキスト無しのボタンが 1 つも無い | コメント除去後のソース走査（`scripts/check-a11y-icon/button-names.mjs`） |
 | `icon-button-empty-name` | `src/**` に、空の `aria-label` / `title` を持つテキスト無しのボタンが 1 つも無い | 同上 |
 | `icon-button-name-target-missing` | `src/**` に、参照先 id の宣言が無い `aria-labelledby` を持つテキスト無しのボタンが 1 つも無い | 同上 |
 | fixture の再現 | `pass/` fixture は 0 違反、`fail/` fixture は 1 違反以上 | 同上（gate が fixture を **実際に読んで** 検証する） |
@@ -70,14 +70,14 @@
 - 実機でのスクリーンリーダー読み上げ（VoiceOver / NVDA で名前がどう宣言されるか）
 - disabled のときに名前が意味のあるままか
 
-この 4 項目は `scripts/check-a11y-icon-button-names.mjs` の出力でも
+この 4 項目は `scripts/check-a11y-icon/button-names.mjs` の出力でも
 「not machine-checked」として明示され、検証画像内にも同じ文言が印字される。
 
 ## fixture の再現（Issue 完了条件 2）
 
 `scripts/fixtures/a11y-icon-button-names/` に `pass/` 4 ファイル、`fail/` 4 ファイルを置き、
 **gate がそのファイルを実際に読んで** 結果を assert する。
-fixture の集合は **閉集合** であり、`scripts/check-a11y-icon-button-names.mjs` の
+fixture の集合は **閉集合** であり、`scripts/check-a11y-icon/button-names.mjs` の
 `EXPECTED_PASS_FIXTURES` / `EXPECTED_FAIL_FIXTURES` が期待する完全集合と
 **1 個でも違えば**（欠落でも、Issue が名でない fixture の混じりでも）
 `fixture-expectation-mismatch` で gate が落ちる。
@@ -125,7 +125,7 @@ harness は fixture ファイルを **直接 import** するため、fixture を
 ```bash
 pnpm run a11y:icon-button-names:check   # 機械検査（gate）
 pnpm run capture:a11y-icon-button-names # Chromium で実測して WebP を生成
-node --test scripts/check-a11y-icon-button-names.test.mjs scripts/capture-a11y-icon-button-names.test.mjs
+node --test scripts/check-a11y-icon/button-names.test.mjs scripts/capture-a11y-icon/button-names.test.mjs
 ```
 
 ## 誤検知時の対応（機械検査が誤検知したら）
@@ -145,7 +145,7 @@ node --test scripts/check-a11y-icon-button-names.test.mjs scripts/capture-a11y-i
    - `aria-labelledby` の参照先が別ファイルにあるだけなら、それは **前提が誤り**。
      gate は同ファイル内の参照しか解決できないので、参照先を同じファイルに置く
      （あるいは `aria-label` に換える）。
-   - 判定の仕様そのものの変更が必要な場合だけ、`scripts/check-a11y-icon-button-names.mjs` の
+   - 判定の仕様そのものの変更が必要な場合だけ、`scripts/check-a11y-icon/button-names.mjs` の
      doc comment と本記録の双方を更新する。
 4. **fixture 側の誤検知**: `pass/` fixture が違反したら、その fixture は
    「テキストを持たないボタン」ではない（テキストか他の手段がある）。

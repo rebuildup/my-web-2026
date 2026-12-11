@@ -7,20 +7,20 @@
  * broken source cannot take down the other platform's diagram.
  *
  * No network access happens here. The sources are committed bytes;
- * `scripts/sync-keyboard-layout.mjs` is the only thing that fetches.
+ * `scripts/sync/keyboard-layout.mjs` is the only thing that fetches.
  */
 
-import { layerMeta } from './format';
-import { resolveGeometry } from './geometry';
-import { parseKanata } from './parse-kanata';
-import { parseOnishiJson } from './parse-onishi';
+import { layerMeta } from './format.ts';
+import { resolveGeometry } from './geometry.ts';
+import { parseKanata } from './parse/kanata.ts';
+import { parseOnishiJson } from './parse/onishi.ts';
 import type {
 	KeyboardCatalog,
 	KeyboardLayer,
 	KeyboardManifest,
 	KeyboardPlatform,
 	KeyboardSourceRecord,
-} from './types';
+} from './types.ts';
 
 export interface KeyboardSourceBundle {
 	readonly manifest: KeyboardManifest;

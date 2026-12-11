@@ -1,12 +1,12 @@
 # 日本語 copy のレビュー対象レポート — 検証記録 (Issue #425)
 
-> `scripts/collect-japanese-copy-review.mjs` が、PR で変わった日本語の
+> `scripts/collect-japanese/text-review.mjs` が、PR で変わった日本語の
 > **訪問者可読テキスト** を記事 Markdown / About prose / 公開 UI copy の
 > 3 scope で集め、原文と変更後を並べて出すレポートの**検証記録**である。
 > 実行仕様は
-> [`docs/runbook/japanese-copy-review.md`](../../runbook/japanese-copy-review.md)、
+> [`docs/runbook/japanese-text-review.md`](../../runbook/review/japanese-copy.md)、
 > 宣言の正本は
-> [`quality/japanese-copy-review-surfaces.json`](../../../quality/japanese-copy-review-surfaces.json)。
+> [`quality/text/japanese-review-surfaces.json`](../../../quality/text/japanese-surfaces.json)。
 > この document は gate の仕様書ではない（本レポートは gate ではない）。
 
 ![日本語 copy のレビュー対象レポート](japanese-diff-report.webp)
@@ -35,10 +35,10 @@ merge の可否ではない。
 
 | 受け入れ条件 | 実装 | どこで確かめるか |
 | --- | --- | --- |
-| 日本語テキスト変更が検出され、コード識別子や機密情報は対象外 | `extractSegments` / `visibleSegments` / `markdownSegments` が prose だけを返し、`secretShape` が credential 形の行を丸ごと伏せる。宣言行・return 行は JSX のテキスト（`return <p>古い本文</p>`）を対象にし、識別子だけの宣言（`const 見出し = 1;`）は対象外にする | `no-change.json`（識別子・コメント・英語値は `clear`）、`secret-redaction`（runtime fixture、値はどの renderer にも出ない）、`scripts/collect-japanese-copy-review.test.mjs`（宣言行の JSX テキストと fence 終端規則） |
-| 元の意味・数値・否定・権限を守り、未確定な推敲を勝手に公開しない | 数値は集合差分、否定・権限はマーカー集合差分。レポートは列挙のみで、本文を書き換える経路を持たない | `modified-ui.json`（`number-drift`）、`meaning-risk.json`（`のみ` の削除を `permission-drift`）、`scripts/collect-japanese-copy-review.test.mjs` |
+| 日本語テキスト変更が検出され、コード識別子や機密情報は対象外 | `extractSegments` / `visibleSegments` / `markdownSegments` が prose だけを返し、`secretShape` が credential 形の行を丸ごと伏せる。宣言行・return 行は JSX のテキスト（`return <p>古い本文</p>`）を対象にし、識別子だけの宣言（`const 見出し = 1;`）は対象外にする | `no-change.json`（識別子・コメント・英語値は `clear`）、`secret-redaction`（runtime fixture、値はどの renderer にも出ない）、`scripts/collect-japanese/text-review.test.mjs`（宣言行の JSX テキストと fence 終端規則） |
+| 元の意味・数値・否定・権限を守り、未確定な推敲を勝手に公開しない | 数値は集合差分、否定・権限はマーカー集合差分。レポートは列挙のみで、本文を書き換える経路を持たない | `modified-ui.json`（`number-drift`）、`meaning-risk.json`（`のみ` の削除を `permission-drift`）、`scripts/collect-japanese/text-review.test.mjs` |
 | 文章品質とタイポグラフィの違いを明示し、locale は必要な機能で opt-in | レポート本文と runbook §1/§10 が #428（組版）と prose quality（人）を分離。`copy/resources.json` は読まない・変更しない | `pnpm run copy:i18n:check` と本レポートの責務表、`quality/profile.yaml#japanese_copy_review.boundary` |
-| 1 Issue / 1 PR。Storybook / プレビュー / CI fixture で他 Issue の完成を待たず検証 | 本 PR は収集スクリプト・宣言・fixture・CI レポート・runbook・検証画像だけを追加する。検証は CI fixture と本画像で閉じる | 本 PR の diff、`node --test scripts/collect-japanese-copy-review.test.mjs` |
+| 1 Issue / 1 PR。Storybook / プレビュー / CI fixture で他 Issue の完成を待たず検証 | 本 PR は収集スクリプト・宣言・fixture・CI レポート・runbook・検証画像だけを追加する。検証は CI fixture と本画像で閉じる | 本 PR の diff、`node --test scripts/collect-japanese/text-review.test.mjs` |
 | 対象テスト、未対応範囲、再現手順を PR に記載 | runbook §8 と本 document §「既知の限界」、PR 本文 | 本 document と PR 本文 |
 
 ## 再現条件
@@ -60,12 +60,12 @@ pnpm run copy:diff:report -- --base=release-0-7-0
 
 # JSON / HTML
 pnpm run copy:diff:report -- --base=release-0-7-0 --format=json \
-  --out=.tmp/japanese-copy-review-report.json
+  --out=.tmp/japanese-text-review-report.json
 pnpm run copy:diff:report -- --base=release-0-7-0 --format=html \
-  --out=.tmp/japanese-copy-review-report.html
+  --out=.tmp/japanese-text-review-report.html
 
 # fixture による status の検証
-node --test scripts/collect-japanese-copy-review.test.mjs
+node --test scripts/collect-japanese/text-review.test.mjs
 
 # 検証画像（WebP）を再生成
 pnpm run verify:copy-diff-report-screenshot -- --base=origin/release-0-7-0
@@ -73,7 +73,7 @@ pnpm run verify:copy-diff-report-screenshot -- --base=origin/release-0-7-0
 
 CI では `validate` ジョブの `Japanese copy review targets` ステップ
 （`.github/workflows/ci.yml`）が同じコマンドを `pull_request` イベントでのみ
-実行し、JSON / text を `japanese-copy-review-report-<sha>` artifact として
+実行し、JSON / text を `japanese-text-review-report-<sha>` artifact として
 30 日保持する。`actions/checkout` は depth-1 clone なので、ステップが base ref を
 明示的に fetch する。`push` イベントには PR の差分が存在しないため動かない。
 
@@ -89,7 +89,7 @@ CI では `validate` ジョブの `Japanese copy review targets` ステップ
 | Where the other copy decisions live | #506（承認）/ #428（組版）/ prose quality / locale opt-in / リポジトリ外の記事、の境界 |
 
 **画像はテストの代用ではない。** status と抽出規則は
-`scripts/collect-japanese-copy-review.test.mjs` が assert する。画像は
+`scripts/collect-japanese/text-review.test.mjs` が assert する。画像は
 CI ログとレポートの読み方を読者へ示すためのものである。
 
 ## 対象外（宣言済みの対象外）
@@ -126,7 +126,7 @@ CI ログとレポートの読み方を読者へ示すためのものである�
 
 - **#506** (`copy:approval:check`): 公開 copy の変更に owner の承認記録が
   あるかを問う blocking gate。本レポートは承認台帳を読まず、同じ
-  `scripts/_copy-japanese-diff.mjs` の抽出関数を共有する。
+  `scripts/lib/files/diff.mjs` の抽出関数を共有する。
   2 つの gate は冗長ではない — 片方は「何が変わったか」、もう片方は
   「誰が承認したか」を問う。
 - **#428** (`copy:i18n:check`): locale 契約と組版の機械判定。本レポートは

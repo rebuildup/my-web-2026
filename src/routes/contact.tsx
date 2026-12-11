@@ -2,12 +2,12 @@ import { createFileRoute } from '@tanstack/react-router';
 import { css } from '../../styled-system/css';
 import { getContactChannels } from '../contact/load';
 import { ContactPage } from '../contact/page';
-import { PublicNav } from '../editorial/nav';
-import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/nav/Breadcrumbs';
-import { breadcrumbsChrome } from '../editorial/nav/Breadcrumbs.styles';
-import { Container } from '../editorial/primitives/Container';
-import { GrainOverlay, ScreeningAttractBand } from '../editorial/screening';
-import { PrivacyNoticeCompact } from '../home/privacy-notice-compact';
+import { PublicNav } from '../editorial/menu';
+import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
+import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
+import { Container } from '../editorial/primitives/layout/Container.tsx';
+import { GrainOverlay, ReelProgress, ScreeningAttractBand } from '../editorial/screening';
+import { PrivacyNoticeCompact } from '../home/privacy/compact.tsx';
 import { getCompactPrivacyNotice } from '../home/privacy/load';
 import { getHomeReactions } from '../home/public';
 import { ReactionsWidget } from '../home/reactions/widget';
@@ -57,8 +57,7 @@ export const Route = createFileRoute('/contact')({
 	},
 	head: () => {
 		const title = 'Contact — rebuildup.dev';
-		const description =
-			'現在 re-verified されている contact channel だけを掲載しています。Channel は用途別に明示しています。';
+		const description = '現在利用できる連絡先を用途別に掲載しています。';
 		return {
 			meta: [
 				{ charSet: 'utf-8' },
@@ -80,6 +79,7 @@ function ContactRoute() {
 	const { channels, empty, unverifiableCount, reactions, privacyNotice } = Route.useLoaderData();
 	return (
 		<>
+			<ReelProgress />
 			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />

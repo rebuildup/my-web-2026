@@ -1,6 +1,6 @@
 import { type ReactNode, useId } from 'react';
 import { css, cx } from '../../../styled-system/css';
-import { focusRing } from '../primitives/shared-styles';
+import { focusRing } from '../primitives/type/shared-styles.ts';
 import { SCREENING_ROOM_MOTION, usePrefersReducedMotion } from '../reduced-motion';
 
 /**
@@ -348,8 +348,11 @@ export function SceneBreak({
 					// (`xl`). Below `md` the accepted trailing-edge
 					// cost stands (Issue #1162).
 					paddingInlineEnd: { base: '6', md: '24', xl: '36' },
-					backgroundColor: 'bg.inverse',
-					color: 'text.inverse',
+					backgroundColor: '#120f1c',
+					color: '#e4dff0',
+					borderBlockWidth: '1px',
+					borderBlockStyle: 'solid',
+					borderBlockColor: 'rgba(223, 214, 255, 0.14)',
 					overflow: 'hidden',
 				}),
 				className,

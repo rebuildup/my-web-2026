@@ -10,7 +10,7 @@ import {
 	setCatalogEntryEnabled,
 	validateCodepoint,
 	validateSlug,
-} from './emoji-catalog';
+} from './emoji-catalog.ts';
 
 /**
  * DB-backed emoji catalog tests (Ticket G, branch 39, top-level

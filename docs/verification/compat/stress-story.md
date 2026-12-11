@@ -4,10 +4,10 @@
 > 320px 幅・スクロールバー常時表示の条件下にレイアウト破綻がないことを検出し、
 > 「検査そのものが空回りしていない」ことも同じ実行で証明する。
 >
-> 判定の本体: [`scripts/check-layout-stress.mjs`](../../../scripts/check-layout-stress.mjs) /
-> fixture と検出器: [`scripts/layout-stress.mjs`](../../../scripts/layout-stress.mjs) /
-> fail-closed ルールの fixture suite: [`scripts/check-layout-stress.test.mjs`](../../../scripts/check-layout-stress.test.mjs) /
-> report の生成: [`scripts/make-layout-stress-report.mjs`](../../../scripts/make-layout-stress-report.mjs)。
+> 判定の本体: [`scripts/check-layout/stress.mjs`](../../../scripts/check-layout/stress.mjs) /
+> fixture と検出器: [`scripts/layout/stress.mjs`](../../../scripts/layout/stress.mjs) /
+> fail-closed ルールの fixture suite: [`scripts/check-layout/stress.test.mjs`](../../../scripts/check-layout/stress.test.mjs) /
+> report の生成: [`scripts/reports/tooling/layout-stress.mjs`](../../../scripts/reports/tooling/layout-stress.mjs)。
 
 ## なぜ必要か
 
@@ -19,7 +19,7 @@ manifest として宣言し検証する。**その宣言が実レイアウトで
 そこで「宣言の検証」と「レイアウトの実測」を分けて、後者を独立 fixture として
 持つ。fixture は **Worker / route / dev server に依存しない静的 HTML**で、
 generation した CSS は 出荷済みの visual language（`src/styles.css` の base 規則と
-`src/editorial/primitives/Container.tsx` のページ幅 / 余白）を写している。
+`src/editorial/primitives/layout/Container.tsx` のページ幅 / 余白）を写している。
 
 ## 何を測るか
 
@@ -117,7 +117,7 @@ control が生き残れば `detector_unproven` として **exit 2**（= exit 1 �
    「この宣言は fixture 固有」であることを明記する。
 2. report は `src/styles.css` を**読んで**その事実を文章にする（「出荷 CSS が宣言していれば
    対応する文になる」）。手で書いた主張は drift するため。
-3. `scripts/check-layout-stress.test.mjs` が (1)(2) の両方を検証する。
+3. `scripts/check-layout/stress.test.mjs` が (1)(2) の両方を検証する。
 
 **出荷 CSS に `scrollbar-gutter: stable` を採用するかどうかは owner の判断**で、本 PR では
 決めていない。採用すれば全スクロール可能 page の予約幅が変わる製品上の変更であり、
@@ -129,7 +129,7 @@ control が生き残れば `detector_unproven` として **exit 2**（= exit 1 �
 pnpm run compat:stress:check                                # gate 本体（exit 0）
 pnpm run compat:stress:check -- --json                      # 機械可読な結果
 pnpm run compat:stress:check -- --width 375                 # 別の幅でも同じ判定経路
-node --test scripts/check-layout-stress.test.mjs            # fail-closed ルールの fixture suite
+node --test scripts/check-layout/stress.test.mjs            # fail-closed ルールの fixture suite
 pnpm run verify:compat-stress-screenshot                    # report HTML + WebP を再生成
 ```
 
@@ -205,7 +205,7 @@ offline・read-only・安価が契約で browser 起動はその契約を変え�
 font metrics に依存する**ため。system font チェーンを使う fixture を、手元で再現
 できない ubuntu-latest runner へ「跨る条件」として縛るのは、検証していない主張を
 CI に持ち込むことになるため。代わりに**判定の pure 半**を
-`check-layout-stress.test.mjs` として `pnpm run test` に結線してあるので、
+`scripts/check-layout/stress.test.mjs` として `pnpm run test` に結線してあるので、
 CI では「検出器が必ず落ちること」が毎回検証される。実測は Chromium が入手済みなら
 任意の環境で再現できる（`pnpm run e2e:install`）。
 
@@ -217,7 +217,7 @@ CI では「検出器が必ず落ちること」が毎回検証される。実�
 - 生成: `pnpm run verify:compat-stress-screenshot`
   （gate が落ちている場合は report を生成せず exit 1。
   capture は Chromium の PNG buffer を memory 上だけで持ち、最後に `sharp` で
-  WebP 化。`scripts/_lazy-media-image.mjs` の 300 KB budget を超える場合は
+  WebP 化。`scripts/_lazy/media-image.mjs` の 300 KB budget を超える場合は
   file を消して失敗する）
 - 画像の内容: gate の判定表 + healthy fixture の**宣言された 10 story 全部**の実画面
   （320px 実寸。撮影リストは fixture 宣言 `STRESS_STORY_IDS` から生成しているので、
@@ -233,7 +233,7 @@ CI では「検出器が必ず落ちること」が毎回検証される。実�
   描画する defect 色 `#0ea5e9` が実際に含まれていることを生成時に数え、
   足りない場合は report を書かずに失敗する。キャプションは画像の主張なので、
   画素を伴わないまま「意図的 defect」を名乗ることを構造的に防ぐ。
-- 符号化: 1500px / quality 45（`scripts/_lazy-media-image.mjs` の 300 KB budget 内、
+- 符号化: 1500px / quality 45（`scripts/_lazy/media-image.mjs` の 300 KB budget 内、
   実測 293,296 B）。他の verification report が quality 80 を使うのに下回るのは、
   11 枚の 320px viewport capture を含むため。page の幅を縮めたのであって、
   文字サイズを縮めたわけではない。
@@ -245,8 +245,8 @@ CI では「検出器が必ず落ちること」が毎回検証される。実�
 - fixture は静的 HTML であり、出荷 route を実際にレンダリングしたものではない。
   出荷 CSS（`styled-system/` の生成物）は fixture に embed していないので、
   token を変えたとき fixture の CSS 自体は追随しない。**コピーのずれは gate で
-  検出する**：`scripts/check-layout-stress.test.mjs` が `src/editorial/tokens.ts` /
-  `src/editorial/primitives/Container.tsx` を読み、fixture が使う色・ breakpoint・
+  検出する**：`scripts/check-layout/stress.test.mjs` が `src/editorial/type/tokens.ts` /
+  `src/editorial/primitives/layout/Container.tsx` を読み、fixture が使う色・ breakpoint・
   Container の max-width / page margin が今も出荷側と一致することを検証する
   （一致しなければ赤になる）。fixture を token から**生成**する形は別 Issue
   （本 Issue のスコープ外）。
@@ -265,7 +265,7 @@ CI では「検出器が必ず落ちること」が毎回検証される。実�
   ない（下の「CI について」の通り、browser 半はどの workflow にも入っていない）。
   証拠になっているのは次の 2 点だけである。
   1. 判定の pure 半は classic scrollbar を**模した snapshot**
-     （`scripts/check-layout-stress.test.mjs`）で `gutter_not_reserved` /
+     （`scripts/check-layout/stress.test.mjs`）で `gutter_not_reserved` /
      `content_shift` / `gutter_probe_missing` が落ちることが検証されている。
   2. 実 browser で classic scrollbar を 1 度でも観測する条件は CI に追加しない
      （2026-10-19 の owner 決定）。Issue #416 の受け入れ条件 1 は「320px 幅・長文で
@@ -276,11 +276,11 @@ CI では「検出器が必ず落ちること」が毎回検証される。実�
      この fixture はその範囲について何も主張しない（residual）。
 - 検出は Chromium 1 engine での実測（E2E と同じ方針）。多 engine の検証は
   Issue #415（`.github/workflows/compat.yml`、3 engine の public UI smoke）が
-  所有し、CJK 禁則処理の実測は Issue #431（`scripts/cjk-line-break-measure.mjs`、
+  所有し、CJK 禁則処理の実測は Issue #431（`scripts/cjk-line/break-measure.mjs`、
   `/design-system` route）が所有する。本 Issue と重複しないのは、本 fixture が
   「記法（どの文字が行頭に来るか）」ではなく「幅（はみ出すか・ずれるか）」を測るため。
 - fixture の CSS は token 値を手書きで写しているため、生成物ではない
   （上の drift test がずれだけを検出する）。
 - viewport は fixture 内では `320px` を固定している。gate の `--width` は
   document の viewport 幅を変えるだけで、story 側の CSS は
-  `src/editorial/tokens.ts#breakpoints`（md 768 / lg 1024）に追随する。
+  `src/editorial/type/tokens.ts#breakpoints`（md 768 / lg 1024）に追随する。

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createAuditLogger } from './logger';
-import { REDACTED, REDACTED_CORRELATION, REDACTED_EMAIL } from './redact';
+import { createAuditLogger } from './logger.ts';
+import { REDACTED, REDACTED_CORRELATION, REDACTED_EMAIL } from './redact.ts';
 
 /**
  * Audit-logger contract (Issue #467).

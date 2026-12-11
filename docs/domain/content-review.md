@@ -3,9 +3,9 @@
 > Status: **Canonical content-review policy**
 > Visibility: public (MIT)
 > Audience: contributor, agent, future-self
-> 正本: [`../../quality/stale-content-review.json`](../../quality/stale-content-review.json)（owner の記録）
-> 検査: [`../../scripts/check-stale-content-review.mjs`](../../scripts/check-stale-content-review.mjs)（`pnpm run copy:stale:check`）
-> 運用手順: [`../runbook/stale-content-review.md`](../runbook/stale-content-review.md)
+> 正本: [`../../quality/stale-review.json`](../../quality/stale-review.json)（owner の記録）
+> 検査: [`../../scripts/check-stale/content-review.mjs`](../../scripts/check-stale/content-review.mjs)（`pnpm run copy:stale:check`）
+> 運用手順: [`../runbook/ci/stale-content-review.md`](../runbook/ci/stale-content-review.md)
 > 検証記録: [`../verification/content/stale-copy-review.md`](../verification/content/stale-copy-review.md)
 > Enforced by: `pnpm run copy:stale:check`（`validate:fast` の一部）
 
@@ -28,7 +28,7 @@
 
 ## 2. review date とは
 
-`quality/stale-content-review.json` の 1 レコードが、公開文言 1 個に対応する。
+`quality/stale-review.json` の 1 レコードが、公開文言 1 個に対応する。
 
 ```jsonc
 {
@@ -73,7 +73,7 @@
 `freshnessWindowDays`（現在 **90 日**）が「最近読み直された」とみなす期間である。
 これは **読む間隔** であり、**真である期間** ではない。
 
-- 変更箇所: `quality/stale-content-review.json` の `freshnessWindowDays`。
+- 変更箇所: `quality/stale-review.json` の `freshnessWindowDays`。
 - 判定: `daysBetween(reviewedAt, today) <= freshnessWindowDays` なら `current`、
   超えていれば `stale`。
 - `today` は UTC の日付。`--today=YYYY-MM-DD` で明示できる（テストと再現用）。
@@ -124,7 +124,7 @@ record が壊れている、日付が parse できない、review date が未来
 
 **対象**:
 
-- `quality/copy-editorial-surfaces.json` が宣言する公開 copy surface
+- `quality/text/editorial-surfaces.json` が宣言する公開 copy surface
   （編集レビュー承認 gate と同じ宣言。**「公開 copy」の定義はこの
   repository に 1 つだけ**）。
 - その中の **time token を含む segment**。
@@ -133,7 +133,7 @@ record が壊れている、日付が parse できない、review date が未来
 
 | 対象 | 理由 |
 | --- | --- |
-| `src/editorial/error-states/**` | runtime message（障害時に機械が出す文）であり、公開内容についての主張ではない |
+| `src/editorial/errors/**` | runtime message（障害時に機械が出す文）であり、公開内容についての主張ではない |
 | `src/home/reactions/widget.tsx` のエラー文 | 同上（実行時に生成されるメッセージ） |
 | 内部文書・skills・tests・Storybook | visitor-facing copy ではない（surface 宣言の外） |
 | 時間幅だけがある文（例:「30 日以内」） | detector は「今を指す語」を探すのであって、時間帯を探すのではない |
@@ -149,8 +149,8 @@ owner データとして持つ。理由（reason）が書けない除外は書�
 pnpm run copy:stale:check                       # テキストレポート
 pnpm run copy:stale:check -- --format=json     # 機械可読
 pnpm run copy:stale:check -- --format=html --out=.tmp/stale.html
-node --test scripts/check-stale-content-review.test.mjs
-pnpm run verify:stale-copy-review-screenshot    # 検証画像（WebP）の再生成
+node --test scripts/check-stale/content-review.test.mjs
+pnpm run verify:stale-text-review-screenshot    # 検証画像（WebP）の再生成
 ```
 
 fixture は `test/fixtures/content/stale-review/` にあり、**live tree に
@@ -159,7 +159,7 @@ fixture は `test/fixtures/content/stale-review/` にあり、**live tree に
 する」ことを、1 つの小さな公開 copy tree で証明する。
 
 **画像はテストの代用ではない。** 4 状態の検証は
-`scripts/check-stale-content-review.test.mjs` が行う。
+`scripts/check-stale/content-review.test.mjs` が行う。
 
 ## 8. 関連 Issue との重複回避
 

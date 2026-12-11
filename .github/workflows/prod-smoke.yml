@@ -38,7 +38,7 @@ concurrency:
 
 # Issue #472 — every `uses:` is pinned to a full commit SHA and the
 # upstream tag it was reviewed against is recorded in the comment and in
-# `quality/actions-pins.json`. This workflow reads the repository and runs
+# `quality/security/actions-pins.json`. This workflow reads the repository and runs
 # an E2E pass against the canonical production URL; it holds no write
 # scope and no repository secret, which is what keeps the production smoke
 # diagnostic from becoming a deploy path.

@@ -7,9 +7,9 @@
  * The Issue asks for ONE reproduction that both test layers and the
  * verification artefact can share:
  *
- *   1. `src/portfolio/markdown.security.test.tsx` — renderer level
+ *   1. `src/portfolio/markdown/security.test.tsx` — renderer level
  *      (`renderToStaticMarkup` over the real `PortfolioMarkdown`).
- *   2. `test/integration/markdown-xss-ssr.test.ts` — Worker level
+ *   2. `test/contract/media/markdown-xss.test.ts` — Worker level
  *      (`SELF.fetch('/portfolio/markdown-xss-fixture')` against a
  *      seeded D1 row).
  *   3. `.tmp/capture-markdown-xss-fixture.mjs` — the browser
@@ -25,7 +25,7 @@
  * stays outside `SCAN_ROOTS` (`src/`, `public/`). The publication
  * gate scans shipped source for external hosts and deliberately
  * skips test files because "a fixture URL is not a published URL"
- * (`scripts/check-publication-diff.mjs`). Living under `src/` made
+ * (`scripts/check-publication/diff.mjs`). Living under `src/` made
  * these reserved documentation hosts look like outbound dependencies
  * and turned release CI red (Issue #599).
  *
@@ -40,8 +40,8 @@
  * assign to `window.__xssFired`, a marker a test asserts is absent.
  *
  * Cross-references:
- *   - `src/portfolio/markdown.lexer.ts` — `classifyHref` oracle.
- *   - `src/portfolio/markdown.notion.ts` — Notion-derived HTML adapter
+ *   - `src/portfolio/markdown/lexer.ts` — `classifyHref` oracle.
+ *   - `src/portfolio/markdown/notion.ts` — Notion-derived HTML adapter
  *     (its own corpus lives beside its test).
  *   - `docs/security.md` §"Markdown / Notion-derived HTML input boundary".
  */

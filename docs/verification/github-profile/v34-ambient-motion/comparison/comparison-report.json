@@ -1,0 +1,159 @@
+{
+	"generatedAt": "2026-12-02T10:33:07.628Z",
+	"options": {
+		"A": {
+			"video": "option-a-oneshot-readme-scroll.mp4",
+			"videoMeta": {
+				"width": 1280,
+				"height": 900,
+				"fps": "30/1",
+				"frames": 184,
+				"durationSec": 6.13,
+				"capturedRawFrames": 229
+			},
+			"motionMetrics": {
+				"frameCount": 1,
+				"surfaces": {},
+				"combinedChangedPx": 0,
+				"combinedTotalPx": 0,
+				"combinedPct": 0
+			}
+		},
+		"B": {
+			"video": "option-b-ambient-readme-scroll.mp4",
+			"videoMeta": {
+				"width": 1280,
+				"height": 900,
+				"fps": "30/1",
+				"frames": 388,
+				"durationSec": 12.93,
+				"capturedRawFrames": 585
+			},
+			"motionMetrics": {
+				"frameCount": 342,
+				"sampledCount": 39,
+				"surfaces": {
+					"identity": {
+						"box": {
+							"left": 377,
+							"top": 42,
+							"width": 800,
+							"height": 140
+						},
+						"totalPx": 112000,
+						"peakFrameDiffPx": 0,
+						"unionChangedPx": 0,
+						"unionChangedPct": 0
+					},
+					"vitals": {
+						"box": {
+							"left": 377,
+							"top": 187,
+							"width": 800,
+							"height": 192
+						},
+						"totalPx": 153600,
+						"peakFrameDiffPx": 757,
+						"unionChangedPx": 2824,
+						"unionChangedPct": 1.839
+					},
+					"top-languages": {
+						"box": {
+							"left": 377,
+							"top": 384,
+							"width": 800,
+							"height": 156
+						},
+						"totalPx": 124800,
+						"peakFrameDiffPx": 870,
+						"unionChangedPx": 5001,
+						"unionChangedPct": 4.007
+					},
+					"activity-map": {
+						"box": {
+							"left": 377,
+							"top": 545,
+							"width": 800,
+							"height": 355
+						},
+						"totalPx": 284000,
+						"peakFrameDiffPx": 612,
+						"unionChangedPx": 2241,
+						"unionChangedPct": 0.789
+					}
+				},
+				"combinedChangedPx": 10066,
+				"combinedTotalPx": 674400,
+				"combinedPct": 1.493
+			}
+		},
+		"C": {
+			"video": "option-c-gauge-resweep-readme-scroll.mp4",
+			"videoMeta": {
+				"width": 1280,
+				"height": 900,
+				"fps": "30/1",
+				"frames": 292,
+				"durationSec": 9.73,
+				"capturedRawFrames": 361
+			},
+			"motionMetrics": {
+				"frameCount": 107,
+				"sampledCount": 54,
+				"surfaces": {
+					"identity": {
+						"box": {
+							"left": 377,
+							"top": 42,
+							"width": 800,
+							"height": 140
+						},
+						"totalPx": 112000,
+						"peakFrameDiffPx": 0,
+						"unionChangedPx": 0,
+						"unionChangedPct": 0
+					},
+					"vitals": {
+						"box": {
+							"left": 377,
+							"top": 187,
+							"width": 800,
+							"height": 192
+						},
+						"totalPx": 153600,
+						"peakFrameDiffPx": 3133,
+						"unionChangedPx": 3181,
+						"unionChangedPct": 2.071
+					},
+					"top-languages": {
+						"box": {
+							"left": 377,
+							"top": 384,
+							"width": 800,
+							"height": 156
+						},
+						"totalPx": 124800,
+						"peakFrameDiffPx": 15592,
+						"unionChangedPx": 18314,
+						"unionChangedPct": 14.675
+					},
+					"activity-map": {
+						"box": {
+							"left": 377,
+							"top": 545,
+							"width": 800,
+							"height": 355
+						},
+						"totalPx": 284000,
+						"peakFrameDiffPx": 13211,
+						"unionChangedPx": 14559,
+						"unionChangedPct": 5.126
+					}
+				},
+				"combinedChangedPx": 36054,
+				"combinedTotalPx": 674400,
+				"combinedPct": 5.346
+			}
+		}
+	}
+}

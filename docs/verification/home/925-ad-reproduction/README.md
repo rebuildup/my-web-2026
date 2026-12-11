@@ -82,7 +82,7 @@ Google リスティング広告も同型: 「スポンサー」ラベル → 青
 
 ## 4. 「現在地」コンテンツの流し込み
 
-広告コピーは全てコミット済みの事実のみを使う（`src/home/current/` の
+広告コピーは全てコミット済みの事実のみを使う（`src/home/now/` の
 測定値・`CAPABILITIES` レジストリ・`package.json#version`）。
 
 - フック: 個人 Web Platform を毎日作り直している、という事実の提示
@@ -108,7 +108,7 @@ Google リスティング広告も同型: 「スポンサー」ラベル → 青
 - **h1 / セクション契約**: `section[aria-labelledby="hero-title"]`、
   名前付きセクション 5 つの順序、`/about` リンク 2 本（リンクカード +
   CTA）、`yusuke-kim.com` リンク 0 件を維持。
-  `e2e/smoke.spec.ts` のヒーロー `/portfolio` 期待は、広告 anatomy
+  `browser/smoke.spec.ts` のヒーロー `/portfolio` 期待は、広告 anatomy
   の「単一遷移先」ルールに合わせて `/about` ×2 の契約へ更新した
   （`/portfolio` は capabilities グリッドと footer index から到達可能）。
 - 判定: 実広告との画素一致ではなく **anatomy（要素・階層・情報密度・
@@ -183,8 +183,8 @@ Tools index と同一アセット）を使う。
   `final4-desktop-full.png`（コピー最小化後の再撮影）。
 - モバイル 390×844（mobile エミュレーション）: 横スクロールなし、
   h1 ×1。証跡: `final4-mobile.png`。
-- `e2e/smoke.spec.ts`: ヒーロー `/about` リンク期待を ×2 → ×1 に更新
-  （広告はヒーローセクションの外に配置）。`e2e/viewport/
+- `browser/smoke.spec.ts`: ヒーロー `/about` リンク期待を ×2 → ×1 に更新
+  （広告はヒーローセクションの外に配置）。`browser/viewport/
   visual-diff.spec.ts` の BREAKAGE_CSS は新しい広告 testid 群を
   対象に更新。
 - Storybook: `home/Ads` stories を追加（5 フォーマット）、axe 監査
@@ -270,7 +270,7 @@ Meta 広告ライブラリ（`country=JP`, `active_status=active`）で、
   `final6-mobile.png`（390×844）。
 - `src/home` vitest: 215 pass。typecheck / biome clean。
 - Storybook `home/Ads` stories を 9 件に更新（axe 対象）。
-- `e2e/viewport/visual-diff.spec.ts` BREAKAGE_CSS に新 testid
+- `browser/viewport/visual-diff.spec.ts` BREAKAGE_CSS に新 testid
   （carousel / playable / install / product）を追加。
 
 ### 残課題（正直な記録）
@@ -306,7 +306,7 @@ Meta 広告ライブラリ（`country=JP`, `active_status=active`）で、
    TRY IT バッジに `adPulse`（2.4s の呼吸パルス）。Panda keyframes +
    `data-motion` フック + `usePrefersReducedMotion` のレンダー時分岐 +
    `src/styles.css` のレイヤー2セレクタという既存の reduced-motion
-   契約（`scripts/check-reduced-motion.mjs`）に完全準拠。
+   契約（`scripts/check-reduced/motion.mjs`）に完全準拠。
    `AD_REVEAL_MOTION` / `AD_PULSE_MOTION` 定数を
    `src/editorial/reduced-motion.ts` に追加。
 3. **クレーム精査** — 「無料・登録不要」など本来の趣旨と違う情報を除去:

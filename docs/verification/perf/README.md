@@ -34,7 +34,7 @@ is deliberately **not** wired into `validate:fast` / `validate:integration`
 
 ### What is measured
 
-`scripts/font-first-paint-measure.mjs` (`pnpm run perf:fonts:measure`) drives
+`scripts/font-first/paint-measure.mjs` (`pnpm run perf:fonts:measure`) drives
 the installed Playwright Chromium against a **local** origin and records,
 per route and scenario:
 
@@ -119,7 +119,7 @@ Issue #485 asks to avoid.
 
 ```sh
 pnpm run build                                  # production-equivalent local build
-node scripts/e2e-local-bootstrap.mjs --port=15907 &   # local D1 + vite preview
+node scripts/tasks/bootstrap.mjs --port=15907 &   # local D1 + vite preview
 pnpm run perf:fonts:measure -- \
   --base-url http://127.0.0.1:15907 \
   --out .tmp/font-first-paint/after
@@ -131,17 +131,17 @@ committed snapshot above is repository state.
 
 To produce a before/after table, measure the pre-fix state first and
 pass that report back. The fix is `src/styles.css` plus
-`src/editorial/tokens.ts` only, so restoring those two files to their
+`src/editorial/type/tokens.ts` only, so restoring those two files to their
 pre-fix content and rebuilding is enough — the measurement script is
 unchanged and both captures are taken with the same code:
 
 ```sh
 git show <pre-fix-sha>:src/styles.css > src/styles.css
-git show <pre-fix-sha>:src/editorial/tokens.ts > src/editorial/tokens.ts
+git show <pre-fix-sha>:src/editorial/type/tokens.ts > src/editorial/type/tokens.ts
 pnpm run build && pnpm run perf:fonts:measure -- --base-url http://127.0.0.1:15907 \
   --out .tmp/font-first-paint/before
 
-git restore src/styles.css src/editorial/tokens.ts && pnpm run build
+git restore src/styles.css src/editorial/type/tokens.ts && pnpm run build
 pnpm run perf:fonts:measure -- --base-url http://127.0.0.1:15907 \
   --out .tmp/font-first-paint/after \
   --compare .tmp/font-first-paint/before/report.json
@@ -165,7 +165,7 @@ without them is not evidence:
 | Font delay | 1500 ms per font-origin response in `slow-font` |
 | Host | macOS (darwin 27.0.0, arm64), 24 GB |
 | Source (after, this snapshot) | branch `485`, commit `7acb11d`, clean tree |
-| Source (before, `--compare` input) | branch `485`, commit `7acb11d`, dirty tree — `src/styles.css` and `src/editorial/tokens.ts` restored to their pre-fix content, which is exactly what the fix changes |
+| Source (before, `--compare` input) | branch `485`, commit `7acb11d`, dirty tree — `src/styles.css` and `src/editorial/type/tokens.ts` restored to their pre-fix content, which is exactly what the fix changes |
 
 Both captures ran the same script commit, so the only difference between
 them is the two restored files. The before capture names `7acb11d` rather
@@ -286,7 +286,7 @@ when the webfont settles.
 One element, one root cause: a **metric-compatible fallback face** for
 each webfont family, defined at the top of `src/styles.css` and placed
 ahead of the raw platform names in the `sans` / `heading` tokens
-(`src/editorial/tokens.ts`). The four `@font-face` rules and the two
+(`src/editorial/type/tokens.ts`). The four `@font-face` rules and the two
 token chains are the same element — the fallback metric mismatch behind
 the existing `display=swap` window — not four separate changes. The faces
 are the same local font the chain already named, scaled with
@@ -347,7 +347,7 @@ Recorded, and **deliberately zero**:
 | --- | --- |
 | `gates.fast` / `gates.integration` / `gates.release` | unchanged — no measurement step was added to any `validate:*` entry point |
 | `ci.jobs` / `ci.required_checks` | unchanged — no workflow change, no new required check |
-| `change_risk_mapping` | unchanged — this ticket touches `src/styles.css`, `src/editorial/tokens.ts` and a script: `src_unit` / `config_only`, both already mapped to `fast` |
+| `change_risk_mapping` | unchanged — this ticket touches `src/styles.css`, `src/editorial/type/tokens.ts` and a script: `src_unit` / `config_only`, both already mapped to `fast` |
 | `coverage_policy` | unchanged — no coverage data collected |
 
 `perf:fonts:measure` is a manual, artefact-producing command in the same
@@ -394,7 +394,7 @@ says so per run, but a runner without egress turns `baseline` and
   first-party they need no `Timing-Allow-Origin` for the report to read
   their timing.
 - The before capture was taken with the pre-fix `src/styles.css` and
-  `src/editorial/tokens.ts` in a dirty working tree (that is what
+  `src/editorial/type/tokens.ts` in a dirty working tree (that is what
   measuring the old build means), so it records `dirty: true`. The after
   capture, which is what the committed snapshot renders, was taken on a
   clean commit.
@@ -424,7 +424,7 @@ says so per run, but a runner without egress turns `baseline` and
 > 積み上がる。WebP quality 80 は平坦な UI color と mono 文字・flat gradient には
 > 視覚差が無く、121KB で収まる。生成 script 側で **幅 ≤ 1600px / quality 80 /
 > 300KB 上限**を assert しており、超過したら commit せず終了する
-> （`scripts/image-cls-report.mjs#encodeEvidence`）。PNG は commit していない。
+> （`scripts/reports/audit/image-cls.mjs#encodeEvidence`）。PNG は commit していない。
 
 ### 何の回帰を測るか
 
@@ -444,16 +444,16 @@ UI の `<img>` はそれを表現していなかった。`<img>` は `width: 100
 3. （同じ枠契約の延長）`error` で placeholder に差し替えるとき、placeholder frame
    も同じ比率で塗るので**差し替えでも高さが変わらない**
 
-`src/portfolio/components/PortfolioMedia.tsx` が canonical。
+`src/portfolio/components/lists/Media.tsx` が canonical。
 
 ### fixture を使う理由（`/portfolio` を測らない理由）
 
 `/portfolio` はローカルで画像を 1 枚も描画できない。`composeMediaUrl`
-（`src/portfolio/media.ts`）は R2 の public custom domain が束縛されるまで `null` を返し、
+（`src/portfolio/media/assets.ts`）は R2 の public custom domain が束縛されるまで `null` を返し、
 `MEDIA_PUBLIC_BASE_URL` は production-only var である（`wrangler.production.jsonc`）。
 したがってローカルの `/portfolio` は常に placeholder 分岐を通り、`<img>` について何も語らない。
 
-fixture（`src/routes/design-system/sections/ImageCls.tsx`）は**本番と同じ
+fixture（`src/routes/design-system/sections/widgets/ImageCls.tsx`）は**本番と同じ
 `PortfolioMediaFigure`** を固定データで描画する。測っている要素は出荷される要素で、
 固定しているのはデータだけ。Issue が求める「他機能の完成を待たない fixture での計測」が
 これに当たる。
@@ -487,7 +487,7 @@ sentinel の位置は **region 基準の document 座標**で測る（`regionSen
 
 ### 再現条件（local / CI 共通）
 
-条件は `scripts/_image-cls.mjs` に**定数**として置き、gate とレポートが同じ値を import する。
+条件は `scripts/lib/runtime/image-cls.mjs` に**定数**として置き、gate とレポートが同じ値を import する。
 別々の値で測ると、レポート画像が gate が一度も assert していない数値の証拠になってしまう。
 
 | 条件 | 値 | 理由 |
@@ -500,7 +500,7 @@ sentinel の位置は **region 基準の document 座標**で測る（`regionSen
 | 判定基準 | scoped CLS **≤ 0**、枠高さ Δ **≤ 0.5px**、sentinel offset Δ **≤ 0.5px** | Core Web Vitals の "good" は 0.1 だが、予約契約は shift を 0 にするためにある |
 
 ローカル: `pnpm run build` 済みで
-`pnpm exec playwright test e2e/image-cls.spec.ts`（Playwright の `webServer` が
+`pnpm exec playwright test browser/image-cls.spec.ts`（Playwright の `webServer` が
 migration + seed 込みで preview を起動する）。
 
 CI: `.github/workflows/ci.yml` の Playwright step だけがこの spec を回す。
@@ -525,7 +525,7 @@ lazy `<img>` から `width` / `height` / inline `aspect-ratio` を取り除い�
 
 ### この gate が空振りしないための仕組み
 
-`e2e/image-cls.spec.ts` には 4 本の test がある。最後の 1 本は
+`browser/image-cls.spec.ts` には 4 本の test がある。最後の 1 本は
 **false-green guard**: 同じ条件で予約を外した状態を作り、必ず shift が出ることを確認する。
 
 これがないと「何も測っていない 0」と「予約が効いた 0」を gate が区別できない。
@@ -567,17 +567,17 @@ gate として固定してある（`toBeNull()`）。理由:
   Lighthouse / CWV budget という別の axis（#386）着她しない
 
 fixture raster の再生成を CI で gate するのは **していない**
-（`scripts/generate-image-fixtures.mjs --check` は手動実行用）。
+（`scripts/generate/image-fixtures.mjs --check` は手動実行用）。
 gate を増やす判断は owner 決定として次 Issue に残す。
 
 ### 再生成
 
 ```bash
 pnpm run build
-node scripts/image-cls-report.mjs              # 4310 番で preview を自分で上げる
-node scripts/image-cls-report.mjs --base-url=http://127.0.0.1:3000  # 既存 server に|population
-node scripts/generate-image-fixtures.mjs       # fixture raster を書き直す
-node scripts/generate-image-fixtures.mjs --check  # commit 済みバイト列との drift を検出
+node scripts/reports/audit/image-cls.mjs              # 4310 番で preview を自分で上げる
+node scripts/reports/audit/image-cls.mjs --base-url=http://127.0.0.1:3000  # 既存 server に|population
+node scripts/generate/image-fixtures.mjs       # fixture raster を書き直す
+node scripts/generate/image-fixtures.mjs --check  # commit 済みバイト列との drift を検出
 ```
 
 証跡画像は timestamp と commit SHA を含むので、再生成すると必ず差分が出る。
@@ -593,9 +593,9 @@ policy / fixture / component を触った changeset と同じ commit で更新�
 > Chromium の full-page capture を PNG で持つと、生成のたびに数百 KB の
 > blob が repository に積み上がる。生成 script 側は 幅 ≤ 1600px /
 > quality 80 / **300KB 上限を実際のコードで検査**しており（`assertEvidenceSize`
-> in `scripts/_lazy-media-image.mjs`）、超過したら**成果物を書き出さずに**
+> in `scripts/_lazy/media-image.mjs`）、超過したら**成果物を書き出さずに**
 > 失敗する（staging ファイルに encode → 検査 → 合格後にだけ commit path へ
-> rename）。上限の検査は `scripts/_lazy-media-image.test.mjs` が
+> rename）。上限の検査は `scripts/_lazy/media-image.test.mjs` が
 > `pnpm run test` に参加して固定している。同ディレクトリの #486 レポートも
 > 同じ運用に従う。
 
@@ -606,10 +606,10 @@ Its rules are pinned in two places, on purpose:
 
 | 层 | ファイル | 種別 | 実行場所 |
 | --- | --- | --- | --- |
-| markup 契約 | `test/integration/lazy-media-contract.test.ts` | 決定的な契約 | `validate:fast`（全 PR / 全 release push） |
-| browser 測定 | `e2e/lazy-media.spec.ts` | 分散のある実測 | Playwright E2E（main / release push、`ui-change` PR） |
-| 画像レポート | `scripts/render-lazy-media-report.mjs` | 成果物生成 | 手動（PR 作成時） |
-| 構成の契約 | `src/portfolio/components/PortfolioMedia.test.tsx` | 決定的な契約（media の loading 契約） | `validate:fast` |
+| markup 契約 | `test/contract/media/lazy.test.ts` | 決定的な契約 | `validate:fast`（全 PR / 全 release push） |
+| browser 測定 | `browser/lazy-media.spec.ts` | 分散のある実測 | Playwright E2E（main / release push、`ui-change` PR） |
+| 画像レポート | `scripts/render-lazy/media-report.mjs` | 成果物生成 | 手動（PR 作成時） |
+| 構成の契約 | `src/portfolio/components/lists/Media.test.tsx` | 決定的な契約（media の loading 契約） | `validate:fast` |
 
 契約の内容:
 
@@ -623,7 +623,7 @@ Its rules are pinned in two places, on purpose:
 規則 5 がない測定は「何もロードしない」ことで全部通ってしまうため、
 positive control として必ず残す。
 
-規則 1 は markup（`validate:fast`）と browser（`e2e/lazy-media.spec.ts`）の
+規則 1 は markup（`validate:fast`）と browser（`browser/lazy-media.spec.ts`）の
 **両方で `<video>` / `<audio>` も数える**。SSR 契約は「サーバーが返した
 markup」しか見ないので、hydration の後に client コードが挿入する
 `<video>` を検出できない。穴を埋められるのは browser 側だけなので、
@@ -641,9 +641,9 @@ markup」しか見ないので、hydration の後に client コードが挿入�
   レンダリングされる（数値だけを切り貼りした画像にしない）。
 - 画像の source SHA は **30b4a66**（tracked tree clean）。その後に積まれた
   コミットはこの README とこの画像ファイルだけで、測定対象のコード
-  （`src/**` / `e2e/**` / ビルド出力）には差分が無い。ソース SHA を head に
+  （`src/**` / `browser/**` / ビルド出力）には差分が無い。ソース SHA を head に
   合わせる必要はありません。
-- **例外 — Issue #498（PR #651）**: #498 で `e2e/lazy-media.spec.ts` の
+- **例外 — Issue #498（PR #651）**: #498 で `browser/lazy-media.spec.ts` の
   tool-route leg が「同意ゲートを activate してから測る」契約へ変わり、
   測る対象 document が activate 前のものになった（`preActivationIframeCount`
   の行が増えた）。つまり**この画像は測定コードより前に測ったもの**で、
@@ -652,7 +652,7 @@ markup」しか見ないので、hydration の後に client コードが挿入�
   counter disabled（CI の既定状態）で再生成すると別の document shape になり、
   この README の A/B 表（90,115 → 90,339）と矛盾する。よって画像は据え置き、
   差分だけを明記する。再生成は counter enabled の環境で
-  `pnpm run e2e -- e2e/lazy-media.spec.ts` → `pnpm run lazy-media:report`
+  `pnpm run e2e -- browser/lazy-media.spec.ts` → `pnpm run lazy-media:report`
   （Issue #487 の operator 作業）。
 - 参考 — 現行 head で同じ spec を走らせた実測では、測れる行は変わらない:
   iframe src は `/tools/prototype/app/index.html`、そして activate 前の iframe
@@ -668,7 +668,7 @@ markup」しか見ないので、hydration の後に client コードが挿入�
   leg ごとの file なので、Playwright の test だけを再実行すると他の leg が
   古いまま残る。その状態で生成すると `after` leg の source SHA と測定条件を
   3 leg まとめて表示してしまう（= 検証画像が最も避けたいもの）。
-  この拒否は `scripts/render-lazy-media-report.test.mjs`（`pnpm run test` に
+  この拒否は `scripts/render-lazy/media-report.test.mjs`（`pnpm run test` に
   参加）が固定している。
 
 ### before / after と合格基準
@@ -696,7 +696,7 @@ markup」しか見ないので、hydration の後に client コードが挿入�
 wire 上の before / after は 0 / 0 で、差が出ないのが実測結果そのもの。
 
 桁が独立した asset として配信される環境（dev SSR document）では同じ
-A/B が 7 → 0 になる。`e2e/lazy-media.spec.ts` は測定した document が
+A/B が 7 → 0 になる。`browser/lazy-media.spec.ts` は測定した document が
 どちらの形だったかを `digitImagesInlined` として記録し、control leg は
 自分の測定した形のほうを assert する（二つの別物を黙って比較しないため）。
 `digitImagesInlined` は**桁ストリップ（counter tile）内の画像だけ**から判定する。
@@ -721,8 +721,8 @@ CI の `Playwright E2E` step には `.dev.vars` が無く、桁ストリップ�
 ### 再現手順
 
 ```bash
-pnpm run build                                   # vite build + scripts/build-tools.mjs
-pnpm run e2e -- e2e/lazy-media.spec.ts           # .tmp/lazy-media/{home-before,home-after,tool-route}.json
+pnpm run build                                   # vite build + scripts/build/tools.mjs
+pnpm run e2e -- browser/lazy-media.spec.ts           # .tmp/lazy-media/{home-before,home-after,tool-route}.json
 pnpm run lazy-media:report                       # docs/verification/perf/lazy-media-waterfall.webp
 ```
 
@@ -733,7 +733,7 @@ pnpm dev &
 PLAYWRIGHT_BASE_URL=http://localhost:3001 \
 LAZY_MEDIA_REPORT_DIR=.tmp/lazy-media-dev \
 LAZY_MEDIA_ENV='dev server (vite dev)' \
-  pnpm exec playwright test e2e/lazy-media.spec.ts
+  pnpm exec playwright test browser/lazy-media.spec.ts
 ```
 
 **前提**: digit strip は counter が enabled のときだけ描画される
@@ -746,7 +746,7 @@ enabled 状態の markup 規則は workerd 側（`validate:fast`）が常に検�
 
 ### CI での再現
 
-`e2e/lazy-media.spec.ts` は `pnpm run e2e` に含まれる。CI は
+`browser/lazy-media.spec.ts` は `pnpm run e2e` に含まれる。CI は
 
 - `main` / `release-*` への push
 - `ui-change` label の付いた PR
@@ -789,7 +789,7 @@ enabled 状態の markup 規則は workerd 側（`validate:fast`）が常に検�
    本 Issue の「1 要素」スコープ（loading モードの宣言）外のため、ここでは
    決めるしていません。docstring にはその事実だけを残しています。
 2. **portfolio media の loading 契約テストの帰属**。
-   `src/portfolio/components/PortfolioMedia.test.tsx` は本 Issue が変更しない
+   `src/portfolio/components/lists/Media.test.tsx` は本 Issue が変更しない
    surface の characterization test ですが、「media は既定 lazy」という契約は
    home 側と同じなので本 PR に置きました。`architecture:check` はクリーンで
    新しい dependency edge もありませんが、**portfolio obligation の owner の

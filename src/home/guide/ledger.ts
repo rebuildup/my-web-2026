@@ -136,7 +136,7 @@ export const GUIDE_LEDGER = [
 		kind: 'site',
 		href: '/contact',
 		titleJa: 'Contact — 連絡先',
-		summaryJa: 're-verified 済みの連絡手段だけを掲載している窓口。',
+		summaryJa: '現在利用できる連絡先を用途別に掲載している窓口。',
 	},
 	{
 		id: 'github',

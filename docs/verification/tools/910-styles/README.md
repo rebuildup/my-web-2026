@@ -3,7 +3,7 @@
 # 15 Tool ビジュアル監査 — before（Issue #910）
 
 - 測定日: **2026-11-05 / 2026-11-06**
-- 測定環境: `pnpm run build` → `node scripts/sync-cf-build-output.mjs` →
+- 測定環境: `pnpm run build` → `node scripts/sync-cf/build-output.mjs` →
   `pnpm exec vite preview --port 4410 --strictPort`（`http://127.0.0.1:4410`）。
   Chromium はリポジトリ同梱の `@playwright/test` 1.63.0、DPR 1、
   viewport は **1440×900（desktop）** と **390×844（mobile）**、`colorScheme: light`。
@@ -17,7 +17,7 @@
 ## 1. 撮像手順で観測した事実
 
 `pnpm run build` 直後の `vite preview` は `/tools/<slug>/app/index.html` を **404** で返した。
-`scripts/sync-cf-build-output.mjs` を実行して preview を再起動すると全 15 Tool が 200 になり、
+`scripts/sync-cf/build-output.mjs` を実行して preview を再起動すると全 15 Tool が 200 になり、
 console error は 15 Tool × 2 viewport とも **0**。Cloudflare Vite Plugin 2 の成果物は
 `.cloudflare/output/` 側に出るため sync を挟まないと Tool 成果物が preview に存在しない。
 これは配信経路の性質であり、スタイル崩れとは別の事象（runbook 順守の確認事項）。
@@ -127,7 +127,7 @@ host 側（`/tools/<slug>` の chrome / frame）の修正は Issue #911 が実�
 | 項目 | 値 |
 | --- | --- |
 | host | ブランチ `910`（`origin/910` = `b4995f59` + qr-generator pin 差し替え） |
-| build | `node scripts/build-tools.mjs`（15 Tool 成功）→ `node scripts/sync-cf-build-output.mjs` |
+| build | `node scripts/build/tools.mjs`（15 Tool 成功）→ `node scripts/sync-cf/build-output.mjs` |
 | server | `pnpm exec vite preview --port 4404 --strictPort` |
 | 指標 | ① frame の `document.styleSheets` の rule 数、② **要素レベルの横溢れ**（`getBoundingClientRect()` が frame の `clientWidth` を超える可視要素。ただし `overflow-x: auto/scroll/hidden/clip` の祖先を持つ要素は「容器がスクロールする」ため除外）、③ console error |
 | 証跡 | `verify-<slug>-<viewport>.webp`（8 Tool × 2 viewport） |

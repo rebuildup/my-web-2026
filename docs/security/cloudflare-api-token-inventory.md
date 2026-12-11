@@ -18,7 +18,7 @@ this doc tracks only the repository contract.
 | --- | --- | --- |
 | **Direct repo consumers** (read `process.env.CLOUDFLARE_API_TOKEN`) | 2 scripts | Optional commands would fail; production deploys UNAFFECTED |
 | **Indirect consumers** (subprocess that reads the env on its own) | 1 (Wrangler) | Optional Wrangler invocations would fail; CI / Workers Builds UNAFFECTED |
-| **Test fixtures** | 1 (`scripts/check-cf-secrets.test.mjs`) | None (uses fake values) |
+| **Test fixtures** | 1 (`scripts/check/repo/secrets.test.mjs`) | None (uses fake values) |
 | **Doc references** (no code consumption) | 5 files | None |
 
 **Production delivery is UNAFFECTED by revoking `CLOUDFLARE_API_TOKEN`**
@@ -26,12 +26,12 @@ because the canonical production deploy path is Cloudflare Workers
 Builds (uses the `build_token_uuid` binding in
 `wrangler.production.jsonc#routes`-adjacent worker settings), NOT
 `CLOUDFLARE_API_TOKEN`. See
-[`docs/runbook/cloudflare-workers-builds.md`](../runbook/cloudflare-workers-builds.md)
+[`docs/runbook/ci/cloudflare-workers-builds.md`](../runbook/ci/cloudflare-workers-builds.md)
 for the canonical release sequence.
 
 ## Direct consumers (`process.env.CLOUDFLARE_API_TOKEN`)
 
-### 1. `scripts/check-cf-secrets.mjs` — Tier 3 drift verification
+### 1. `scripts/check-cf/secrets.mjs` — Tier 3 drift verification
 
 | Field | Value |
 | --- | --- |
@@ -46,7 +46,7 @@ If revoked: Tier 3 (live Worker name verification) becomes a no-op.
 Production behaviour is unaffected because Tier 3 is a name-only
 diagnostic, not a value-listing or mutation command.
 
-### 2. `scripts/infisical-bootstrap-cf.mjs` — Workers Builds binding (optional)
+### 2. `scripts/infisical-bootstrap/cf.mjs` — Workers Builds binding (optional)
 
 | Field | Value |
 | --- | --- |
@@ -70,7 +70,7 @@ still complete the binding manually via the Cloudflare dashboard.
 | Field | Value |
 | --- | --- |
 | **Reads** | `CLOUDFLARE_API_TOKEN` (or `WRANGLER_API_TOKEN`) as an auth fallback when Wrangler OAuth / Workers Builds auth is unavailable |
-| **Repository call sites** | All scripts that spawn `wrangler` (Tier 3 verification in `scripts/check-cf-secrets.mjs`, `scripts/publish-portfolio-production.mjs` for R2 PUT, `scripts/migrate-portfolio-from-2025.mjs` for D1 migration, `scripts/upload-portfolio-media.mjs` for R2 uploads, `scripts/rotate-home-api-key.mjs` for `wrangler secret bulk`, `scripts/phase-3-plus-prod-flip.mjs` for `wrangler secret bulk`, etc.) |
+| **Repository call sites** | All scripts that spawn `wrangler` (Tier 3 verification in `scripts/check-cf/secrets.mjs`, `scripts/publish/portfolio-production.mjs` for R2 PUT, `scripts/migrate-portfolio/from-2025.mjs` for D1 migration, `scripts/upload/portfolio-media.mjs` for R2 uploads, `scripts/rotate-home/api-key.mjs` for `wrangler secret bulk`, `scripts/phase-3-plus/prod-flip.mjs` for `wrangler secret bulk`, etc.) |
 | **Behaviour when `CLOUDFLARE_API_TOKEN` set** | Wrangler uses the token for authentication |
 | **Behaviour when unset** | Wrangler falls back to OAuth credentials in `~/.config/.wrangler/` OR Workers Builds machine identity (for CI); an explicit missing-token failure is returned only when no fallback is available |
 | **Production impact if revoked** | None. Production deploy is Workers Builds, not token-based |
@@ -86,7 +86,7 @@ by #148.
 
 ## Test fixtures (fake values; not real tokens)
 
-### `scripts/check-cf-secrets.test.mjs`
+### `scripts/check/repo/secrets.test.mjs`
 
 | Lines | Form | Purpose |
 | --- | --- | --- |
@@ -101,10 +101,10 @@ All test values are literal fake strings (`'fake-token-for-dry-run-mention'`, `'
 | --- | --- | --- |
 | `docs/adr/ADR-0015-infisical-env-management.md:348` | "build_token_uuid と `CLOUDFLARE_API_TOKEN` の 2 系統を避け、Build token に集約" | ADR §11-type statement: production uses `build_token_uuid`, not `CLOUDFLARE_API_TOKEN` |
 | `docs/development.md:56` | `export CLOUDFLARE_API_TOKEN=...` | Local-development setup snippet (operator convention, not enforced) |
-| `docs/runbook/cloudflare-workers-builds.md:196-197` | "An explicit `CLOUDFLARE_API_TOKEN` remains supported for operator/local diagnostics." | Explicit delineation: token is for operator diagnostics only, production uses Workers Builds |
+| `docs/runbook/ci/cloudflare-workers-builds.md:196-197` | "An explicit `CLOUDFLARE_API_TOKEN` remains supported for operator/local diagnostics." | Explicit delineation: token is for operator diagnostics only, production uses Workers Builds |
 | `docs/security.md:48` | CI/deploy step reference | Outdated wording; the line still suggests CI may consume `CLOUDFLARE_API_TOKEN`, but the actual workflows (`ci.yml`, `prod-smoke.yml`) do NOT reference it. Follow-up: clarify the wording in `docs/security.md` |
 | `docs/migration/phase-3-plus-prod-flip-preflight-2026-09-27.md` | Preflight baseline row `CLOUDFLARE_API_TOKEN \| NOT SET \| No (wrangler OAuth active)` | Operator preflight evidence record |
-| `docs/runbook/issue-74-rotation.md` | Implicit reference | The `rotate-home-api-key` runbook uses `wrangler` subprocesses; the token is referenced as the implicit auth fallback |
+| `docs/runbook/secrets/issue-74-rotation.md` | Implicit reference | The `rotate-home-api-key` runbook uses `wrangler` subprocesses; the token is referenced as the implicit auth fallback |
 
 ## Out-of-repo consumers (operator-side; not tracked in this doc)
 
@@ -155,9 +155,9 @@ what breaks?
 ## Cross-references
 
 - ADR-0015 §11 ("deployment credentials separation")
-- `docs/runbook/cloudflare-workers-builds.md` (canonical release sequence)
+- `docs/runbook/ci/cloudflare-workers-builds.md` (canonical release sequence)
 - `docs/security.md` (general security posture; references the token in legacy CI/deploy prose)
 - Issue #139 (canonical incident containment)
 - Issue #148 (this inventory + replacement + revoke)
-- `scripts/check-cf-secrets.mjs` (Tier 1/2/3 implementation)
-- `scripts/infisical-bootstrap-cf.mjs` (Workers Builds binding step)
+- `scripts/check-cf/secrets.mjs` (Tier 1/2/3 implementation)
+- `scripts/infisical-bootstrap/cf.mjs` (Workers Builds binding step)

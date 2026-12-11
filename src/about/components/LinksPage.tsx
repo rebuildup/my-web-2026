@@ -1,20 +1,20 @@
 import { css, cx } from '../../../styled-system/css';
-import { Container } from '../../editorial/primitives/Container';
-import { EditorialIndex } from '../../editorial/primitives/EditorialIndex';
-import { Stack, listResetClassName } from '../../editorial/primitives/Flow';
-import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
-import { PageHero } from '../../editorial/primitives/PageHero';
-import { PageSection } from '../../editorial/primitives/PageSection';
-import { SectionHeading } from '../../editorial/primitives/SectionHeading';
-import { SkipLink } from '../../editorial/primitives/SkipLink';
+import { EditorialIndex } from '../../editorial/primitives/blocks/EditorialIndex.tsx';
+import { PageHero } from '../../editorial/primitives/blocks/PageHero.tsx';
+import { PageSection } from '../../editorial/primitives/blocks/PageSection.tsx';
+import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading.tsx';
+import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
+import { Container } from '../../editorial/primitives/layout/Container.tsx';
+import { Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
+import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
 import {
 	CODE_BRACKETS_PATH,
 	COMPUTER_PATH,
 	PERSON_PATH,
 	PUBLIC_PATH,
 	SPORTS_ESPORTS_PATH,
-} from '../../editorial/primitives/material-symbol-paths';
-import { focusRing } from '../../editorial/primitives/shared-styles';
+} from '../../editorial/primitives/media/materialSymbolPaths.ts';
+import { focusRing } from '../../editorial/primitives/type/shared-styles.ts';
 import {
 	ArchivalStamp,
 	CueTag,
@@ -23,7 +23,7 @@ import {
 	PerforationRails,
 	TimecodeChip,
 } from '../../editorial/screening';
-import { ABOUT_LINK_GROUPS, type AboutLink, type AboutLinkGroup } from '../links';
+import type { AboutLink, AboutLinkGroup } from '../profile/links.ts';
 
 /**
  * `/links` page composition (Issue #390).
@@ -113,7 +113,7 @@ export function LinksPage({ groups }: LinksPageProps) {
 				labelledBy="links-hero-title"
 				eyebrow="my-web-2026 · /links"
 				title="リンク集 / Links"
-				description="公開している外部アカウントとサイト内ページの一覧です。連絡先は /contact に掲載している verified channel を参照してください。"
+				description="公開している外部アカウントとサイト内ページの一覧です。連絡先は /contact の案内を参照してください。"
 				asideLabel="Groups"
 				aside={<LinksIndex groups={visibleGroups} />}
 			/>
@@ -241,7 +241,7 @@ function LinksEmptyState() {
 				<a href="/contact" className={inlineLinkStyle}>
 					/contact
 				</a>
-				に掲載している verified channel を参照してください。
+				に掲載している連絡先を参照してください。
 			</p>
 		</PageSection>
 	);

@@ -1,6 +1,6 @@
 import { defineConfig } from '@pandacss/dev';
-import { semanticTokens } from './src/editorial/semantic-tokens';
-import { rawTokens } from './src/editorial/tokens';
+import { semanticTokens } from './src/editorial/type/semantic-tokens.ts';
+import { rawTokens } from './src/editorial/type/tokens.ts';
 
 /**
  * Panda CSS configuration for the currently shipped editorial visual language.
@@ -47,7 +47,7 @@ export default defineConfig({
 				spacing: rawTokens.spacing,
 			},
 			semanticTokens,
-			// Keyframes used by the access-counter digit swap
+			// Keyframes used by the access digit swap
 			// (`src/home/access/tiles.tsx`). Each digit image slides up
 			// from below with a per-digit stagger, evoking a mechanical
 			// counter rolling to its value. The animation is opt-out via
@@ -66,7 +66,7 @@ export default defineConfig({
 					'0%': { transform: 'translateY(4px)', opacity: '0' },
 					'100%': { transform: 'translateY(0)', opacity: '1' },
 				},
-				// The companion character's greeting (`src/editorial/pet/
+				// The companion character's greeting (`src/editorial/mascot/
 				// PetSprite.tsx`, Issue #274). The strip holds four
 				// 96 px-wide frames, so translating it by three frame
 				// widths (-75 % of a 384 px strip) and stepping with
@@ -88,7 +88,7 @@ export default defineConfig({
 					to: { transform: 'translateX(-87.5%)' },
 				},
 				// Issue #1044 — the resting idle loop
-				// (`idle.webp`, `src/editorial/pet/PetSprite.tsx`). Six
+				// (`idle.webp`, `src/editorial/mascot/art/PetSprite.tsx`). Six
 				// 96 px frames in a 576 px strip: -83.3333 % is five
 				// frame widths, so `steps(6, jump-none)` lands on each
 				// frame once and the infinite loop returns to the
@@ -152,7 +152,7 @@ export default defineConfig({
 					'100%': { clipPath: 'inset(0 0 0 0)' },
 				},
 				// Issue #522 — the melting-face motif's drip bob
-				// (`src/personal/melting-face/MeltingFace.tsx`). A slow
+				// (`src/personal/melting-face/Page.tsx`). A slow
 				// two-pixel sink on the drip shapes only: the head,
 				// eyes and mouth never move, so the resting frame
 				// carries the whole meaning. Opt-out at render time
@@ -164,7 +164,7 @@ export default defineConfig({
 					'50%': { transform: 'translateY(2.5px)' },
 				},
 				// Issue #517 — the engagement preview's deck step
-				// (`src/personal/engagement/Engagement.tsx`). A short
+				// (`src/personal/engagement/Page.tsx`). A short
 				// transform-only arrival for the swapped-in work panel:
 				// no opacity (the axe contrast scan reads a translucent
 				// entrance as a violation) and no layout property, so

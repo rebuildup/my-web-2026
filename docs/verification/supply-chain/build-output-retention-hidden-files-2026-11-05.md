@@ -30,7 +30,7 @@ run `41953079799` は**緑**（conclusion `success`）で、次の artifact を�
 ### 1.2 release step 9.1 の照合 — 2 件とも FAIL
 
 release step 9.1 の byte 照合
-（[`scripts/check-build-output-artifact.mjs`](../../../scripts/check-build-output-artifact.mjs)）
+（[`scripts/check-build/output-artifact.mjs`](../../../scripts/check-build/output-artifact.mjs)）
 を run `41953079799` の pair に対して実行すると:
 
 ```text
@@ -83,8 +83,8 @@ CI artifact の 491 はそこに `.vite/manifest.json` の 1 件が欠けた数�
   pattern の literal 段なので影響せず、artifact は 491 ファイルで
   「成功」してしまう。
 - 一方、attestation 側
-  （[`scripts/check-artifact-attestation.mjs`](../../../scripts/check-artifact-attestation.mjs) が
-  [`DEFAULT_ARTIFACT_DIR`](../../../scripts/_artifact-attestation.mjs)
+  （[`scripts/check-artifact/attestation.mjs`](../../../scripts/check-artifact/attestation.mjs) が
+  [`DEFAULT_ARTIFACT_DIR`](../../../scripts/_artifact/attestation.mjs)
   = `.cloudflare/output/v0` を hash）は**隠しファイル込み**で digest を作る。
 
 したがって **attestation が「CI が保持しない byte」を記録していた**。
@@ -102,12 +102,12 @@ attest すべき集合と artifact が保持する集合を、同じ byte に一
 
 ## 4. 再発防止（オフライン test）
 
-[`scripts/ci-upload-hidden-files.test.mjs`](../../../scripts/ci-upload-hidden-files.test.mjs)
+[`scripts/_artifact/hidden-files.test.mjs`](../../../scripts/_artifact/hidden-files.test.mjs)
 を追加した（`node --test`、YAML 依存なし）。`yaml` package は
 devDependencies に無く、既存の workflow reader
-（[`scripts/check-workflow-pinning.mjs`](../../../scripts/check-workflow-pinning.mjs) の
+（[`scripts/check-workflow/pinning.mjs`](../../../scripts/check-workflow/pinning.mjs) の
 permissions / trigger、
-[`scripts/check-release-gate-coverage.mjs`](../../../scripts/check-release-gate-coverage.mjs) の
+[`scripts/check-release/gate-coverage.mjs`](../../../scripts/check-release/gate-coverage.mjs) の
 `run:` 一覧）は今回の upload step の `with:` を読むものでは無いので、
 step block を regex で切って読む。
 
@@ -123,7 +123,7 @@ step block を regex で切って読む。
    それぞれが問題として報告されることを確認している。
 
 `pnpm run test` は `scripts/*.test.mjs` を convention で発見する
-（[`scripts/run-script-tests.mjs`](../../../scripts/run-script-tests.mjs)）ので、
+（[`scripts/run/script-tests.mjs`](../../../scripts/run/script-tests.mjs)）ので、
 この test の追加に `package.json` の変更は不要。
 
 ## 5. 同じ upload ファミリの他の step — 実測して触らない
@@ -133,15 +133,15 @@ step block を regex で切って読む。
 
 | step（artifact name） | 対象 | 判定 | 根拠（2026-11-05 実測） |
 | --- | --- | --- | --- |
-| `artifact-attestation-…` | `release-assets/supply-chain/<version>/artifact-attestation.json` | 隠しファイル無し | `find release-assets -name '.*'` → 0 件。`<version>` は semver 名（[`scripts/generate-sbom.mjs`](../../../scripts/generate-sbom.mjs)）。run でも 27,606 B 保持を確認 |
+| `artifact-attestation-…` | `release-assets/supply-chain/<version>/artifact-attestation.json` | 隠しファイル無し | `find release-assets -name '.*'` → 0 件。`<version>` は semver 名（[`scripts/generate/sbom.mjs`](../../../scripts/generate/sbom.mjs)）。run でも 27,606 B 保持を確認 |
 | `sbom-…` | `release-assets/supply-chain/<version>/sbom.cdx.json` | 隠しファイル無し | 同上。run でも 129,031 B 保持を確認 |
 | `dependency-advisory-report-…` | `.tmp/dependency-audit-report.html` | 隠しファイル無し | literal path で basename は非隠し。run `41953079799` で artifact が 2,080 B で存在 = 実際に upload 済み |
-| `japanese-copy-review-report-…` | `.tmp/japanese-copy-review-report.{json,txt}` | 隠しファイル無し | PR event 専用 step。PR run `41951981768` で artifact が 1,935 B で存在 = 同型の `.tmp` literal path が upload 済み |
+| `japanese-text-review-report-…` | `.tmp/japanese-text-review-report.{json,txt}` | 隠しファイル無し | PR event 専用 step。PR run `41951981768` で artifact が 1,935 B で存在 = 同型の `.tmp` literal path が upload 済み |
 | `playwright-report-…` | `playwright-report/` | 隠しファイル無し | ci.yml の `pnpm run e2e` は default config（reporter: `github` + `list`）でこの dir を書かない。HTML reporter（compat / viewport config）の出力をローカル生成して `find … -name '.*'` → 0 件（`index.html` のみ） |
 
 ## 6. 検証（実行した gate）
 
-- `node --test scripts/ci-upload-hidden-files.test.mjs` → 5 pass / 0 fail
+- `node --test scripts/_artifact/hidden-files.test.mjs` → 5 pass / 0 fail
 - `pnpm run ci:pins:check` → pass
 - `pnpm run format:check` → pass
 - `pnpm run lint:check` → pass

@@ -1,4 +1,4 @@
-import type { ActivityTimelineItem } from './contract';
+import type { ActivityTimelineItem } from './contract.ts';
 
 /**
  * Timeline assembly — merge per-source item lists into the

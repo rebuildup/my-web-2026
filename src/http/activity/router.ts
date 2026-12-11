@@ -1,10 +1,11 @@
 import { Hono } from 'hono';
-import type { ApiKeyContext } from '../api-keys/middleware';
-import { requireApiKey, requireResourceAction } from '../api-keys/middleware';
-import { rateLimitWrite } from '../middleware/rate-limit';
-import { jsonBody, methodNotAllowed } from '../validation';
-import { GitHubActivitySnapshotBody, type GitHubActivitySnapshotValue } from './schema';
-import { upsertGitHubActivitySnapshot } from './store';
+import type { ApiKeyContext } from '../api-keys/middleware.ts';
+import { requireApiKey, requireResourceAction } from '../api-keys/middleware.ts';
+import { jsonBody, methodNotAllowed } from '../core/validation.ts';
+import { scheduleRenderedRefresh } from '../github-profile/render/rendered.ts';
+import { rateLimitWrite } from '../middleware/rate-limit.ts';
+import { GitHubActivitySnapshotBody, type GitHubActivitySnapshotValue } from './schema.ts';
+import { upsertGitHubActivitySnapshot } from './store.ts';
 
 /**
  * GitHub activity ingest router — `/api/v1/activity/*`
@@ -13,12 +14,11 @@ import { upsertGitHubActivitySnapshot } from './store';
  * Routes:
  *   PUT /api/v1/activity/github  store the latest activity snapshot
  *                                pushed by the operator-side sync
- *                                script (`scripts/sync-github-
- *                                activity.mjs --push`)
+ *                                script (`scripts/sync/github-activity.mjs --push`)
  *
  * Authentication: requires an API key with the
  * `github_activity:write` scope. The ingest key is provisioned once
- * per environment (see `docs/runbook/github-activity-sync.md`); it is
+ * per environment (see `docs/runbook/sync/github-activity.md`); it is
  * a dedicated consumer — the public surface reads D1 directly at SSR
  * time, never through this boundary.
  *
@@ -54,6 +54,11 @@ activityRouter.put(
 		const snapshot = c.get('boundaryBody') as GitHubActivitySnapshotValue;
 		const receivedAt = new Date().toISOString();
 		await upsertGitHubActivitySnapshot(c.env.DB, snapshot, receivedAt);
+		// Issue #1331: the activity snapshot feeds `/activity-map` and
+		// the identity band's GitHub column — re-render those surfaces
+		// in the background so GETs serve stored bytes. A render
+		// failure never fails the ingest; the snapshot stays SoT.
+		await scheduleRenderedRefresh(c, ['activity-map', 'identity']);
 		return c.json({ stored: true, receivedAt });
 	},
 );

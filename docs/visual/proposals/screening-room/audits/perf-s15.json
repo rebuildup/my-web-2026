@@ -1,0 +1,22 @@
+{
+  "index": {
+    "cls": 0.0005,
+    "lcpMs": 472
+  },
+  "portfolio": {
+    "cls": 0,
+    "lcpMs": 356
+  },
+  "multislicer": {
+    "cls": 0,
+    "lcpMs": 100
+  },
+  "now": {
+    "cls": 0,
+    "lcpMs": 1708
+  },
+  "about": {
+    "cls": 0,
+    "lcpMs": 132
+  }
+}

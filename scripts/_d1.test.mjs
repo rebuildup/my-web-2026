@@ -1,8 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { ACCOUNT_ID, D1_DATABASE_ID } from './_cloudflare-identity.mjs';
-import { D1_TARGETS, assertProductionWriteAllowed, normaliseRows, resolveTarget } from './_d1.mjs';
-import { parseD1Args } from './d1.mjs';
+import { ACCOUNT_ID, D1_DATABASE_ID } from './_cloudflare/identity.mjs';
+import { parseD1Args } from './d1/cli.mjs';
+import {
+	D1_TARGETS,
+	assertProductionWriteAllowed,
+	normaliseRows,
+	resolveTarget,
+} from './d1/driver.mjs';
 
 /**
  * D1 driver tests (Issue #247).

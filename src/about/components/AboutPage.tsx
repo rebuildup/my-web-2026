@@ -1,16 +1,16 @@
 import { Fragment, type ReactNode } from 'react';
 import { css, cx } from '../../../styled-system/css';
-import { PetCompanion, petSafeAreaStyle } from '../../editorial/pet';
-import { Badge } from '../../editorial/primitives/Badge';
-import { Container } from '../../editorial/primitives/Container';
-import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
-import { Grid, GridItem } from '../../editorial/primitives/Grid';
-import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
-import { PageSection } from '../../editorial/primitives/PageSection';
-import { SectionHeading } from '../../editorial/primitives/SectionHeading';
-import { SkipLink } from '../../editorial/primitives/SkipLink';
-import { TextLink } from '../../editorial/primitives/TextLink';
-import { ARROW_FORWARD_PATH } from '../../editorial/primitives/material-symbol-paths';
+import { PetCompanion, petSafeAreaStyle } from '../../editorial/mascot';
+import { PageSection } from '../../editorial/primitives/blocks/PageSection.tsx';
+import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading.tsx';
+import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
+import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
+import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
+import { Container } from '../../editorial/primitives/layout/Container.tsx';
+import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
+import { Grid, GridItem } from '../../editorial/primitives/layout/Grid.tsx';
+import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
+import { ARROW_FORWARD_PATH } from '../../editorial/primitives/media/materialSymbolPaths.ts';
 import {
 	bodySansMd,
 	eyebrowMonoSm,
@@ -22,17 +22,17 @@ import {
 	rowGap3,
 	sizeTitle,
 	spaceSection,
-} from '../../editorial/primitives/shared-styles';
+} from '../../editorial/primitives/type/shared-styles.ts';
 import { CueTag, FilmFrame, SceneBreak } from '../../editorial/screening';
-import { PortfolioMediaFigure } from '../../portfolio/components/PortfolioMedia';
-import type { PortfolioLink, PortfolioProject } from '../../portfolio/schema';
-import type { CareerEntry } from '../career';
-import type { SkillEntry } from '../skills';
-import type { AboutPageData } from '../types';
-import { AboutHero } from './AboutHero';
-import { AboutSectionSpy } from './AboutSectionSpy';
+import { PortfolioMediaFigure } from '../../portfolio/components/lists/Media.tsx';
+import type { PortfolioLink, PortfolioProject } from '../../portfolio/data/schema.ts';
+import type { CareerEntry } from '../profile/career.ts';
+import type { SkillEntry } from '../profile/skills.ts';
+import type { AboutPageData } from '../profile/types.ts';
 import { CareerTimeline } from './CareerTimeline';
 import { SkillsList } from './SkillsList';
+import { AboutHero } from './sections/Hero.tsx';
+import { AboutSectionSpy } from './sections/Spy.tsx';
 
 /**
  * AboutPage — `/about` route surface (presentation only).
@@ -212,19 +212,11 @@ function IdentitySection({ identity }: { identity: AboutPageData['identity'] }) 
 	];
 	return (
 		<PageSection labelledBy="about-section-identity" separator>
-			{/* Issue #1266 design expansion — the lobby reads as a
-			    programme: each act opens with the booth's cue. */}
-			<CueTag
-				index={0}
-				label="Programme"
-				timecodeSeed={20}
-				className={css({ marginBlockEnd: '4' })}
-			/>
 			<SectionHeading
 				id="about-section-identity"
 				eyebrow="01 — Identity"
 				title="人物像 / Identity"
-				description="学校・制作・開発の surface が分かれても、一人の人物から自然に生えているように。"
+				description="学校・制作・開発の場が分かれても、一人の人物の活動として自然につながるようにまとめています。"
 				variant="spread"
 			>
 				<dl
@@ -497,7 +489,7 @@ function ShowcaseWork({
 							href={`/portfolio/${project.slug}`}
 							className={css({ alignSelf: 'flex-start' })}
 						>
-							case study — {project.title}
+							作品ページを見る — {project.title}
 						</TextLink>
 					</Stack>
 				</GridItem>
@@ -528,7 +520,7 @@ function InterestsSection({ interests }: { interests: AboutPageData['interests']
 				id="about-section-interests"
 				eyebrow="02 — Interests"
 				title="興味 / Throughlines"
-				description="バラバラに見える活動が同じ人物から出てくる理由。プロジェクトを貫く throughline。"
+				description="異なる領域の制作を貫く関心と制作姿勢をまとめています。"
 				variant="spread"
 			>
 				{/* Issue #1266 round-25 (g01) — the 興味 act keeps the
@@ -713,7 +705,7 @@ function ExperienceSection({
 				id="about-section-experience"
 				eyebrow="04 — Experience"
 				title="経験 / Selected work"
-				description="公開作品の中から語り順で選んだ subset。canonical list は /portfolio 側。"
+				description="公開作品の中から代表的な制作物を抜粋しています。すべての作品は /portfolio にあります。"
 				variant="default"
 			/>
 			<Stack gap="10">
@@ -730,9 +722,7 @@ function ExperienceSection({
 							color: 'text.muted',
 						})}
 					>
-						<p className={css(bodySansMd)}>
-							現在、narrative subset に該当する公開作品はありません。
-						</p>
+						<p className={css(bodySansMd)}>現在、該当する公開作品はありません。</p>
 					</output>
 				) : null}
 				{visible.length > 0 ? (

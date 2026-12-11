@@ -53,7 +53,7 @@ export interface AdminSession {
 export const getCurrentSession = createServerFn({ method: 'GET' }).handler(
 	async (): Promise<AdminSession | null> => {
 		const headers = getRequestHeaders();
-		const { auth } = await import('../../cloudflare/auth/better-auth');
+		const { auth } = await import('../../cloudflare/identity/better-auth.ts');
 		const session = await auth.api.getSession({ headers });
 		if (!session) return null;
 		return {
@@ -82,9 +82,9 @@ export const signOutCurrentSession = createServerFn({ method: 'POST' }).handler(
 		// Issue #998: sign-out invalidates a session row — a durable
 		// write, so it takes the same production-readonly refusal.
 		const { env } = await import('cloudflare:workers');
-		const { assertAdminWriteAllowed } = await import('../read-only');
+		const { assertAdminWriteAllowed } = await import('../read-only.ts');
 		await assertAdminWriteAllowed(env, 'admin:auth:sign-out');
-		const { auth } = await import('../../cloudflare/auth/better-auth');
+		const { auth } = await import('../../cloudflare/identity/better-auth.ts');
 		await auth.api.signOut({ headers });
 	},
 );

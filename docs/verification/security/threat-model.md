@@ -6,12 +6,12 @@
 「release が実行する `pnpm run` command」でなければならない。
 値（credential / binding 値 / 本番 secret）はこの台帳に現れない。
 
-- manifest: [`quality/threat-model.json`](../../../quality/threat-model.json)（schema v1）
+- manifest: [`quality/security/threat-model.json`](../../../quality/security/threat-model.json)（schema v1）
 - gate: `pnpm run threat:model:check`（`validate:fast` に結線されるので `validate:release` にも載る）
 - report: `pnpm run threat:model:report` → `.tmp/threat-model-report.html`
 - screenshot: `pnpm run verify:threat-model-screenshot` → [`threat-model-diagram.webp`](threat-model-diagram.webp)
 - fixtures: `quality/fixtures/threat-model/{pass,missing-evidence,unowned-threat,secret-literal,fabricated-binding}.json`
-- tests: `node --test scripts/check-threat-model.test.mjs`
+- tests: `node --test scripts/check-threat/model.test.mjs`
 - profile: [`quality/profile.yaml`](../../../quality/profile.yaml) の `threat_model_coverage` block
 
 ## なぜこの gate が必要か
@@ -27,8 +27,8 @@ Issue #479 は同時に「STRIDE を使っても前提のない攻撃面は架�
 - 資産の `source_of_truth` は「存在する path」か「Worker が bind する runtime secret の
   `SCREAMING_SNAKE` 名」だけ。**Worker が bind しない名前は source ではない** —
   存在しない binding 名も、Worker に bind されない audit-only 名も **error**。
-  判定の基準は `scripts/_cloudflare-contract.mjs#REQUIRED_RUNTIME_SECRETS`
-  （`wrangler*.jsonc#secrets.required` と同値、`check-cloudflare-contract.mjs` が
+  判定の基準は `scripts/_cloudflare/contract.mjs#REQUIRED_RUNTIME_SECRETS`
+  （`wrangler*.jsonc#secrets.required` と同値、`scripts/check-cloudflare/contract.mjs` が
   両者の一致を保証する）。その値の printing はない — エラーは rule を名指しする。
 - node の `source` は disk に存在する path だけ
 - control / mitigation の `ref` は disk に存在する path か、release が実行する command だけ
@@ -78,7 +78,7 @@ report は `manifest.diagram_capability`（Issue #479 の「独立した 1 機�
    **双方向に**一致すること。 片方だけの変更は **error**。
 8. `protected_capabilities` の行を削除する / `planned`・`deferred` へ落とす → **error**。
    guard を空にすると fail closed。
-9. manifest の全文字列を `scripts/_secret-scan.mjs#looksLikeCredentialValue` と
+9. manifest の全文字列を `scripts/_secret/scan.mjs#looksLikeCredentialValue` と
    `NAME = value` 形で走査し、credential 形は **error**。error には JSON pointer しか出さず、
    拒否した値そのものは **絶対に出さない**。
 10. manifest object の未知 key は **error**。asset が `value` field を生やす経路を構造的に塞ぐ。
@@ -96,7 +96,7 @@ report は `manifest.diagram_capability`（Issue #479 の「独立した 1 機�
 | `fabricated-binding.json` | FAIL | 資産の source が Worker が bind しない binding 名（存在しない名 / audit-only 名）を指している |
 
 画像は evidence であって test の代用ではない。判定は
-`node --test scripts/check-threat-model.test.mjs` が同じ fixture で担保する。
+`node --test scripts/check-threat/model.test.mjs` が同じ fixture で担保する。
 
 ## 再現手順
 
@@ -126,10 +126,10 @@ target が `.webp` 以外なら write を拒否し、300 KB を超える artefac
   route に mount されていない。mount するかどうかの判断は owner decision であり、
   この台帳は判断の代わりに「planned な work が `follow_up` として書かれている」ことだけを強制する。
 - **outbound read と URL policy は別の capability**（Issue #479 review で明確化した点）:
-  `outbound-url-policy`（`src/http/outbound.ts` / `src/http/outbound-fetch.ts`、
+  `outbound-url-policy`（`src/http/outbound/client.ts` / `src/http/outbound/client/fetch.ts`、
   Issue #453）と `outbound-read`（`src/external-api/**`、Issue #499）は別の境界として
   model する。`src/external-api/**` は `src/http/**` を import しない
-  （`scripts/check-architecture.mjs` がその方向を固定する）ので、reader は
+  （`scripts/check/repo/architecture.mjs` がその方向を固定する）ので、reader は
   URL policy を **通りない**。したがって reader 側の threat は「定数の destination +
   1 箇所の request seam」という **今ある** 対策で mitigates され、
   「reader を URL policy に通す」は `planned` な mitigation として

@@ -1,10 +1,10 @@
 import { css, cx } from '../../../styled-system/css';
-import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
-import { Grid } from '../../editorial/primitives/Grid';
-import { TextLink } from '../../editorial/primitives/TextLink';
-import { bodySansMd, noteSansSmBody } from '../../editorial/primitives/shared-styles';
+import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
+import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
+import { Grid } from '../../editorial/primitives/layout/Grid.tsx';
+import { bodySansMd, noteSansSmBody } from '../../editorial/primitives/type/shared-styles.ts';
 import { ArchivalStamp, FilmFramePlate, PerforationRails } from '../../editorial/screening';
-import { SKILL_CATEGORY_LABELS, type SkillEntry, groupSkillsByContext } from '../skills';
+import { SKILL_CATEGORY_LABELS, type SkillEntry, groupSkillsByContext } from '../profile/skills.ts';
 
 /**
  * SkillsList — the evidence-linked skills view, grouped by the body

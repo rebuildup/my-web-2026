@@ -2,26 +2,25 @@ import { createFileRoute } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
 import { useState } from 'react';
 import { z } from 'zod';
-import { css } from '../../../styled-system/css';
-import { PublicNav } from '../../editorial/nav';
-import { BreadcrumbJsonLd, Breadcrumbs } from '../../editorial/nav/Breadcrumbs';
-import { breadcrumbsChrome } from '../../editorial/nav/Breadcrumbs.styles';
-import { Container } from '../../editorial/primitives/Container';
-import { ScreeningAttractBand } from '../../editorial/screening';
+import { PublicNav } from '../../editorial/menu';
+import { breadcrumbsChrome } from '../../editorial/menu/Breadcrumbs.styles.ts';
+import { BreadcrumbJsonLd, Breadcrumbs } from '../../editorial/menu/Breadcrumbs.tsx';
+import { Container } from '../../editorial/primitives/layout/Container.tsx';
+import { ReelProgress, ScreeningAttractBand } from '../../editorial/screening';
 import { ScreeningExplorer } from '../../editorial/screening/explorer';
-import { composeSocialCard } from '../../editorial/social-card';
-import { PrivacyNoticeCompact } from '../../home/privacy-notice-compact';
+import { composeSocialCard } from '../../editorial/share';
+import { PrivacyNoticeCompact } from '../../home/privacy/compact.tsx';
 import { getCompactPrivacyNotice } from '../../home/privacy/load';
-import { HOME_REACTIONS_TARGET, getHomeReactions } from '../../home/public';
+import { getHomeReactions } from '../../home/public';
 import { ReactionsWidget } from '../../home/reactions/widget';
 import { PortfolioList } from '../../portfolio/components';
-import { listPortfolioProjects } from '../../portfolio/public';
 import {
 	FacetSchema,
 	type PortfolioFacet,
 	type PortfolioListPage,
 	type PortfolioProject,
-} from '../../portfolio/schema';
+} from '../../portfolio/data/schema.ts';
+import { listPortfolioProjects } from '../../portfolio/public';
 import { effectivePortfolioFacets, parsePortfolioView } from '../../portfolio/views';
 import { resolveCanonLeadWorks } from './lead-works';
 
@@ -134,7 +133,7 @@ export const Route = createFileRoute('/portfolio/')({
 });
 
 function PortfolioRoute() {
-	const { activeFacets, queryFacets } = Route.useLoaderData();
+	const { queryFacets } = Route.useLoaderData();
 	// Issue #1000: `extra` / `cursor` are client-side pagination state
 	// for ONE catalogue query. The query is the EFFECTIVE facet set —
 	// explicit `?facets=` or the view's implied scope (Issue #1048) —
@@ -184,21 +183,19 @@ function PortfolioFacetView() {
 
 	return (
 		<>
+			<ReelProgress />
 			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
 			{/* Issue #1266 (proposal J) — the Screening Room inter-title:
 			    every public page carries the marquee band under its
-			    navigation. Decorative frame only; the page's own h1
-			    still lives inside `PortfolioList`. */}
+			    navigation. Decorative frame only; the page's single h1
+			    lives inside `ScreeningExplorer` when canon leads resolve. */}
 			<ScreeningAttractBand legend="Now showing — Program" title="Portfolio" timecodeSeed={5} />
 			{/* Issue #1266 (goal §15) — the programme explorer: the
 			    canon's three lead works, one stage, choice and artwork
-			    and detail link in sync. It replaces the round-2
-			    "予告編集" reel — the reel teased six covers without a
-			    selection; the explorer IS the selection the goal's
-			    settled publication design names. The catalogue below
-			    stays the enumeration owner. */}
+			    and detail link in sync. It IS the page's hero (no
+			    double-hero); the filterable full archive sits below. */}
 			{leadWorks.length > 0 ? <ScreeningExplorer works={leadWorks} /> : null}
 			<PortfolioList
 				initialPage={initialPage}
@@ -210,6 +207,7 @@ function PortfolioFacetView() {
 				error={error}
 				extra={extra}
 				onLoadMore={onLoadMore}
+				hideHeroShowcase={leadWorks.length > 0}
 			/>
 			{/* Vision-review fix (Issue #1266 J): the reactions band
 			    used to sit directly under the attract strip, before any

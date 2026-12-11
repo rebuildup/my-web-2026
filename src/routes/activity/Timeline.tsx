@@ -7,9 +7,9 @@ import {
 	type ActivityTimeline,
 	type ActivityTimelineItem,
 } from '../../activity/contract';
-import { Disclosure } from '../../editorial/primitives/Disclosure';
-import { Grid, GridItem } from '../../editorial/primitives/Grid';
-import { noteSansMdPlain, tabularDateSm } from '../../editorial/primitives/shared-styles';
+import { Disclosure } from '../../editorial/primitives/controls/Disclosure.tsx';
+import { Grid, GridItem } from '../../editorial/primitives/layout/Grid.tsx';
+import { noteSansMdPlain, tabularDateSm } from '../../editorial/primitives/type/shared-styles.ts';
 import { PerforationRails, TimecodeChip } from '../../editorial/screening';
 
 /**
@@ -411,7 +411,7 @@ function TimelineItemRow({
 	   larger than the ledger rows it introduces. A featured row
 	   without a cover keeps the standard tracks — an empty 4-track
 	   media cell would be dead space, not a frame. */
-	const wide = featured && item.cover != null;
+	const wide = featured && item.cover !== null && item.cover !== undefined;
 	return (
 		<li
 			className={cx(itemClassName, featured ? featuredItemClassName : undefined)}

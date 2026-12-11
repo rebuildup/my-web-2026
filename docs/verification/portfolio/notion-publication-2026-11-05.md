@@ -24,7 +24,7 @@ ADR-0018 §2.11 / Issue #765。2026-11-04 に本文とメディアを投入し�
 
 `Status` を `Published` にすると、mapper は Draft 用の早期 skip を通らず
 **公開レコードの全検証**を受ける。1 ページでも落ちれば ingest は全体を中止する
-（`sync-portfolio-notion.mjs` の失敗意味論）。そこで書き込み前に、
+（`scripts/sync/portfolio-notion.mjs` の失敗意味論）。そこで書き込み前に、
 同じ transport / mapper を使って「公開した場合の検証」だけを先に回した。
 
 | 段 | 結果 |
@@ -59,7 +59,7 @@ ADR-0018 §2.11 / Issue #765。2026-11-04 に本文とメディアを投入し�
 
 ## 4. ingest の結果
 
-`node scripts/sync-portfolio-notion.mjs --r2-target=production`（書き込みあり）。
+`node scripts/sync/portfolio-notion.mjs --r2-target=production`（書き込みあり）。
 
 ```
 synced records=69 findings=0 skipped_draft=0 media=145
@@ -78,7 +78,7 @@ synced records=69 findings=0 skipped_draft=0 media=145
 
 ## 5. 結果としての snapshot
 
-`src/portfolio/notion/generated/snapshot.json` が書き換わった。
+`src/portfolio/notion/snapshot.json` が書き換わった。
 
 | 項目 | 値 |
 | --- | --- |
@@ -119,4 +119,4 @@ npx vitest run src/portfolio
 ```
 
 `.tmp/` の 3 スクリプトは一時 artefact（gitignore 対象）で、運用手順は
-`docs/runbook/notion-portfolio-sync.md` が正本である。
+`docs/runbook/sync/notion-portfolio.md` が正本である。

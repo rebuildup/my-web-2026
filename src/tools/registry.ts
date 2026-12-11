@@ -1,6 +1,6 @@
-import { resolveToolFrameSrc } from './embed-policy';
-import type { ToolHostMessageDeclaration, ToolIframeDeclaration } from './embed-policy';
-import type { ToolPrivacyDeclaration, ToolPrivacyPurpose } from './embed-privacy';
+import { resolveToolFrameSrc } from './embed/policy.ts';
+import type { ToolHostMessageDeclaration, ToolIframeDeclaration } from './embed/policy.ts';
+import type { ToolPrivacyDeclaration, ToolPrivacyPurpose } from './embed/privacy.ts';
 import manifestJson from './manifest.json' with { type: 'json' };
 
 /**
@@ -64,16 +64,16 @@ import manifestJson from './manifest.json' with { type: 'json' };
  *
  * Embed privacy (Issue #498): `delivery.privacy` is carried through the
  * same way. This module does not decide embed policy either —
- * `src/tools/embed-privacy.ts` evaluates the declaration (fail closed on
+ * `src/tools/embed/privacy.ts` evaluates the declaration (fail closed on
  * a missing or malformed one) and the `/tools/<slug>` loader blocks on
  * its violations. What the registry contributes is the declared data, so
  * a route never re-reads raw manifest JSON.
  *
  * Embed policy (Issue #465): this module does NOT decide whether a
- * Tool may be framed. `src/tools/embed-policy.ts` owns that decision
+ * Tool may be framed. `src/tools/embed/policy.ts` owns that decision
  * (referrer policy, frame origin, message origin, and the sandbox that
  * only an external frame declares — ADR-0020) and
- * both `scripts/check-tools-manifest.mjs` and the `/tools/<slug>`
+ * both `scripts/check-tools/manifest.mjs` and the `/tools/<slug>`
  * route consume it. What this module contributes is the resolved
  * frame `src` (`resolveToolEntryHtml`), so the route never has to
  * re-derive it from raw manifest strings.
@@ -220,7 +220,7 @@ export interface PublicToolSummary {
  * The Tool Registry owns this data because the manifest is where a
  * Tool's delivery contract lives (`delivery.iframe.allow` and
  * `.referrer_policy`). `src/server.ts` resolves it per request and
- * hands the result to `src/http/security-headers.ts`, which owns the
+ * hands the result to `src/http/policy/security-headers.ts`, which owns the
  * header rendering. Nothing here imports the security-header module,
  * so the direction stays registry → (entry) → boundary.
  */
@@ -353,7 +353,7 @@ export function getPublicTool(slug: string): PublicToolSummary | undefined {
  * (ADR-0006 §1). `external_exception` → the declared external URL.
  * Anything else → `''` (no frame is rendered).
  *
- * Single source of truth: `src/tools/embed-policy.ts#resolveToolFrameSrc`
+ * Single source of truth: `src/tools/embed/policy.ts#resolveToolFrameSrc`
  * owns the rule, because the same rule decides which src the
  * embed-policy verifier and the route are allowed to use.
  */
@@ -419,7 +419,7 @@ function projectPublicPrivacy(
  * production origin. An entry that smuggles an origin in
  * (`microphone=(self)`) therefore parses to the single token
  * `microphone=(self)`, which matches no denied feature and is
- * rejected by `scripts/check-security-headers.mjs` rather than
+ * rejected by `scripts/check-security/headers.mjs` rather than
  * silently granting nothing.
  */
 export function parseGrantedPermissions(allow: string | undefined): readonly string[] {
@@ -440,7 +440,7 @@ export function parseGrantedPermissions(allow: string | undefined): readonly str
  *     content: it gets the manifest's `referrer_policy` (`no-referrer`
  *     today) plus whatever features the Tool declared. Those responses
  *     are Cloudflare Static Assets, so `public/_headers` has to carry
- *     the same grant — `scripts/check-security-headers.mjs` keeps the
+ *     the same grant — `scripts/check-security/headers.mjs` keeps the
  *     two in step.
  *   - the Tool SHELL path (`/tools/<slug>`, served by the SSR
  *     pipeline). It is a host document, so it keeps the host
@@ -490,7 +490,7 @@ function matchesPath(prefix: string, pathname: string): boolean {
  * A served Tool records the real path in `delivery.artifact_path`. A
  * Tool that is not served yet has no artefact, but it still owns a
  * canonical namespace — the one `public/_headers` and
- * `scripts/build-tools.mjs` use — so a declared grant resolves to the
+ * `scripts/build/tools.mjs` use — so a declared grant resolves to the
  * SAME answer before and after the Tool graduates. That stability is
  * what lets `mic-level`'s grant be reviewed and tested while the Tool
  * is still `host_disabled`.

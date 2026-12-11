@@ -8,8 +8,7 @@ import {
 	pushVisit,
 	readVisitTrail,
 	recordVisit,
-	writeVisitTrail,
-} from './trail';
+} from './trail.ts';
 
 function fakeStorage(initial: Record<string, string> = {}): VisitTrailStorage & {
 	data: Map<string, string>;

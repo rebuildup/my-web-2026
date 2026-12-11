@@ -1,16 +1,16 @@
 import { createFileRoute, notFound } from '@tanstack/react-router';
-import { ABOUT_DATA } from '../../about/data';
-import { personFactsFromAbout } from '../../about/structured-data';
-import { PublicNav } from '../../editorial/nav';
-import { BreadcrumbJsonLd, Breadcrumbs } from '../../editorial/nav/Breadcrumbs';
-import { breadcrumbsChrome } from '../../editorial/nav/Breadcrumbs.styles';
-import { ScreeningAttractBand } from '../../editorial/screening';
-import { CANON_LEAD_WORKS } from '../../editorial/screening/canon';
-import { composeSocialCard } from '../../editorial/social-card';
+import { ABOUT_DATA } from '../../about/profile/data.ts';
+import { personFactsFromAbout } from '../../about/render/structured-data.ts';
+import { PublicNav } from '../../editorial/menu';
+import { breadcrumbsChrome } from '../../editorial/menu/Breadcrumbs.styles.ts';
+import { BreadcrumbJsonLd, Breadcrumbs } from '../../editorial/menu/Breadcrumbs.tsx';
+import { ReelProgress, ScreeningAttractBand } from '../../editorial/screening';
+import { findCanonWork } from '../../editorial/screening/canon';
+import { composeSocialCard } from '../../editorial/share';
 import { CreativeWorkJsonLd } from '../../editorial/structured-data';
 import { PortfolioDetail } from '../../portfolio/components';
+import { SlugSchema } from '../../portfolio/data/schema.ts';
 import { loadPortfolioAdjacent, loadPortfolioProject } from '../../portfolio/public';
-import { SlugSchema } from '../../portfolio/schema';
 import { creativeWorkFactsFromProject } from '../../portfolio/structured-data';
 
 /**
@@ -95,8 +95,10 @@ export const Route = createFileRoute('/portfolio/$slug')({
 
 function DetailRoute() {
 	const { project, adjacent } = Route.useLoaderData();
+	const canonWork = findCanonWork(project.slug);
 	return (
 		<>
+			<ReelProgress />
 			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
@@ -113,13 +115,15 @@ function DetailRoute() {
 				facts={creativeWorkFactsFromProject(project)}
 				author={personFactsFromAbout(ABOUT_DATA)}
 			/>
-			{/* Issue #1266 (goal §15) — the canon's first operation for
-			    this work becomes the hero's primary action; unmapped
-			    slugs keep the canonical hero unchanged. */}
+			{/* Issue #1266 (goal §15) — pass the locked canon record (material,
+			    all verified actions, conceptual diagram, related pointers) for
+			    the three lead works; every other slug renders the same dark
+			    Screening Room stage with its own cover and metadata. */}
 			<PortfolioDetail
 				project={project}
 				adjacent={adjacent}
-				primaryAction={CANON_LEAD_WORKS.find((work) => work.slug === project.slug)?.actions[0]}
+				canonWork={canonWork}
+				primaryAction={canonWork?.actions[0]}
 			/>
 		</>
 	);

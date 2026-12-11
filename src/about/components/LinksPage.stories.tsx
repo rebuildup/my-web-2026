@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import { ABOUT_LINK_GROUPS } from '../links';
-import { LinksPage } from './LinksPage';
+import { ABOUT_LINK_GROUPS } from '../profile/links.ts';
+import { LinksPage } from './LinksPage.tsx';
 
 /**
  * LinksPage — the standalone preview of the Issue #390 `/links`
@@ -10,7 +10,7 @@ import { LinksPage } from './LinksPage';
  * --------------------
  * The whole page composition drawn on its own with the SAME committed
  * data the route adapter passes: `ABOUT_LINK_GROUPS` from
- * `src/about/links.ts`. `Empty` demonstrates the acceptance criterion
+ * `src/about/profile/links.ts`. `Empty` demonstrates the acceptance criterion
  * 「空のfixture」: with no publishable group the page renders an honest
  * empty message — never an empty frame and never a fabricated link.
  * `EmptyGroups` covers the same state reached through declared-but-
@@ -18,15 +18,15 @@ import { LinksPage } from './LinksPage';
  *
  * There is deliberately no "disabled link" story: the data contract
  * (`AboutLink`) has no disabled/invalid state — every committed row is
- * either published or absent, and `src/about/links.test.ts` pins the
+ * either published or absent, and `src/about/profile/links.test.ts` pins the
  * URL shape so an invalid target cannot enter the inventory.
  *
  * Each story carries an explicit `render()` (not only `args`) so the
- * verification harness `scripts/capture-links-empty.mjs` renders the
+ * verification harness `scripts/capture-links/empty.mjs` renders the
  * same tree Storybook does.
  *
  * No route, no binding, no peer obligation — the component composes
- * editorial primitives only, so `scripts/check-storybook-ownership.mjs`
+ * editorial primitives only, so `scripts/check-storybook/ownership.mjs`
  * treats this story as a standalone surface.
  */
 

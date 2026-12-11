@@ -7,8 +7,8 @@ import {
 	countUnauditableChannels,
 	daysSinceVerified,
 	selectDisplayableChannels,
-} from './schema';
-import type { Channel } from './schema';
+} from './schema.ts';
+import type { Channel } from './schema.ts';
 
 /**
  * Unit tests for the `/contact` channel selection (Issues #103, #833).

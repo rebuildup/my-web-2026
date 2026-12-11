@@ -5,18 +5,18 @@ import type {
 	ActivityHighlights,
 	ActivityTimelineItem,
 } from '../../activity/contract';
-import { Grid, GridItem } from '../../editorial/primitives/Grid';
-import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
-import { Panel } from '../../editorial/primitives/Panel';
-import { RecordList, RecordRow } from '../../editorial/primitives/RecordList';
-import { ARROW_FORWARD_PATH } from '../../editorial/primitives/material-symbol-paths';
+import { Panel } from '../../editorial/primitives/feedback/Panel.tsx';
+import { RecordList, RecordRow } from '../../editorial/primitives/feedback/RecordList.tsx';
+import { Grid, GridItem } from '../../editorial/primitives/layout/Grid.tsx';
+import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
+import { ARROW_FORWARD_PATH } from '../../editorial/primitives/media/materialSymbolPaths.ts';
 import {
 	focusRing,
 	noteSansMdPlain,
 	noteSansSmBody,
 	tabularDateSm,
 	vStackGap2,
-} from '../../editorial/primitives/shared-styles';
+} from '../../editorial/primitives/type/shared-styles.ts';
 import { ACTIVITY_HIGHLIGHT_WORK_COUNT } from './assemble';
 
 /**
@@ -56,8 +56,6 @@ const blockDescriptionClassName = css({
 	margin: '0',
 	marginBlockStart: '2',
 });
-
-const mutedClassName = css({ color: 'text.muted' });
 
 const linkClassName = css({
 	color: 'text.default',
@@ -161,11 +159,12 @@ const leadPlateClassName = css({
 const leadPlateNameClassName = css({
 	margin: '0',
 	fontFamily: 'heading',
-	fontSize: '3xl',
+	fontSize: { base: 'xl', lg: '3xl' },
 	fontWeight: '700',
 	lineHeight: '1.2',
 	letterSpacing: '-0.01em',
 	color: 'text.muted',
+	overflowWrap: 'anywhere',
 });
 
 const leadTitleClassName = css({
@@ -325,7 +324,7 @@ function HighlightWorkCard({ work }: { readonly work: ActivityHighlightWork }) {
 			</h4>
 			{work.summary ? <p className={workSummaryClassName}>{work.summary}</p> : null}
 			<a href={work.href} className={quietLinkClassName}>
-				case study
+				作品ページを見る
 				<MaterialSymbol d={ARROW_FORWARD_PATH} size={14} />
 			</a>
 		</li>
@@ -402,7 +401,7 @@ function LeadWork({ work }: { readonly work: ActivityHighlightWork }) {
 			</h3>
 			{work.summary ? <p className={workSummaryClassName}>{work.summary}</p> : null}
 			<a href={work.href} className={quietLinkClassName}>
-				case study
+				作品ページを見る
 				<MaterialSymbol d={ARROW_FORWARD_PATH} size={14} />
 			</a>
 		</article>

@@ -137,14 +137,14 @@ confirmed_at)` に置く。
   クライアント側の失効 `lapseStepUpStatus`（窓が開いている間 /
   境界ちょうど / 境界後、`required`・`expired` では何もしない）も
   ここで検証する。
-- `src/admin/keys/step-up-panel.client.test.tsx` — クライアント
+- `src/admin/credentials/step-up-panel.client.test.tsx` — クライアント
   時計が `expiresAtMs` を越えたとき `onExpired` が呼ばれ、呼び出し
   側が採用するとバッジが `expired` に変わり再入力フォームが戻る
   ことを、fake timers 付きの実 DOM で検証する（SSR と 1 回目の
   hydration は時計を持たないため hydration mismatch も起きない）。
   `*.client.test.tsx` は happy-dom 用 config（`pnpm run test:client`）
   のため `pnpm test` には含まれない。
-- `test/integration/admin-step-up-auth.test.ts` — local workerd
+- `test/contract/admin/step-up.test.ts` — local workerd
   プール上の positive / negative ペア。実 entrypoint、実 D1、実
   Better Auth。gate と発行処理は**一つの関数
   `createApiKeyOutcome`** として実行するので、

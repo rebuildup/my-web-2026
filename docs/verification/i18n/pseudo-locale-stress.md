@@ -1,6 +1,6 @@
 # 疑似ローカライズ stress — 検証レポート (#429)
 
-- 対象: `src/i18n/pseudo-locale.ts` の疑似ローカライズ fixture 11 行（長文 / 結合文字 / 数値 / Bidi）と、それを**出荷済み font stack** で 320 px の枠に描いたときの実測
+- 対象: `src/i18n/locale/pseudo.ts` の疑似ローカライズ fixture 11 行（長文 / 結合文字 / 数値 / Bidi）と、それを**出荷済み font stack** で 320 px の枠に描いたときの実測
 - Issue: #429（`test(i18n): 疑似ローカライズで文字膨張・RTL耐性を確認`）
 - 成果物: `docs/verification/i18n/pseudo-locale-stress.webp`
 - 関連: [`docs/domain/i18n.md`](../../domain/i18n.md) §5（文章品質とタイポグラフィの分離）・§6（locale は opt-in）、[`diacritic-cyrillic-font.md`](diacritic-cyrillic-font.md)
@@ -10,11 +10,11 @@
 
 | 項目 | 値 |
 | --- | --- |
-| 描画対象 | `src/i18n/pseudo-locale.ts` の stress 11 行。うち UI surface 描画は 5 行（`en-longform` / `en-negation-permission` / `de-compound` / `ja-mixed` / `he-rtl-acronym`） |
+| 描画対象 | `src/i18n/locale/pseudo.ts` の stress 11 行。うち UI surface 描画は 5 行（`en-longform` / `en-negation-permission` / `de-compound` / `ja-mixed` / `he-rtl-acronym`） |
 | 膨張 | `expandPseudoText()` — 結合記号（U+0301 / U+0304）と幅を持つ U+00B7 のみを挿入する。書き換え・翻訳・機械的変換以外の編集は**しない** |
-| font stack | `src/editorial/tokens.ts` の `rawTokens.fonts.*` をそのまま CSS に展開。fixture 側は font を宣言しない |
-| webfont | `src/styles.css` の self-hosted `@font-face` を `scripts/_selfhosted-font-css.mjs` 経由で読み、`MY_WEB_FONT_BASE_URL`（既定は本番 origin）に rebase して report へ inline する（Issue #876。script は font のリテラルを持たない）。実行時 `webfont loaded: true` — ページが実際に使った weight の face が `status: loaded` であることを family ごとに確認する |
-| capture 手段 | `node --experimental-strip-types scripts/capture-pseudo-locale-stress.mjs`（= `pnpm run capture:pseudo-locale`） |
+| font stack | `src/editorial/type/tokens.ts` の `rawTokens.fonts.*` をそのまま CSS に展開。fixture 側は font を宣言しない |
+| webfont | `src/styles.css` の self-hosted `@font-face` を `scripts/lib/runtime/selfhosted-css.mjs` 経由で読み、`MY_WEB_FONT_BASE_URL`（既定は本番 origin）に rebase して report へ inline する（Issue #876。script は font のリテラルを持たない）。実行時 `webfont loaded: true` — ページが実際に使った weight の face が `status: loaded` であることを family ごとに確認する |
+| capture 手段 | `node --experimental-strip-types scripts/capture-pseudo/locale-stress.mjs`（= `pnpm run capture:pseudo-locale`） |
 | 実測 | headless Chromium / frame 幅 320 px。判定は「横方向 overflow が無い」「宣言した meaning token が**描画された見出し**に連続して残っている」「**ブラウザが描いた** isolate 数が宣言数と一致する」の 3 種 |
 | 実測 2 通り | 出荷済みの折り返し規則だけ（`src/styles.css` の body ルール + `SectionHeading`）と、それに fixture ローカルの `overflow-wrap: anywhere` を足したもの（§2.2） |
 | viewport / DPR | 1440 x 1000 / 1、`fullPage` 撮影 |
@@ -50,7 +50,7 @@ U+2066 / U+2069 の個数。
 
 `digits-only` 行は「装飾できる base 文字が無い」ため 1.5x に到達できない。`documentsLimit: true` を宣言した
 行なので `documentedLimits` に記録し、**finding ではなく limit** として扱う。宣言を落とすと finding になる
-（`src/i18n/pseudo-locale.test.ts` が両方を固定）。
+（`src/i18n/locale/pseudo.test.ts` が両方を固定）。
 
 ### 2.2 320 px の UI surface（実画面の before / after）
 
@@ -58,7 +58,7 @@ U+2066 / U+2069 の個数。
 frame には**出荷済みの折り返し規則だけ**を乗せる:
 
 - body: `src/styles.css` の `@layer base` ルール（`word-break: normal` → `auto-phrase`、`text-wrap: pretty`）
-- 見出し: `src/editorial/primitives/SectionHeading.tsx` が足す `text-wrap: balance`
+- 見出し: `src/editorial/primitives/blocks/SectionHeading.tsx` が足す `text-wrap: balance`
 
 **`overflow-wrap: anywhere` はこのレポート独自の回避策（fixture-local mitigation）であって
 editorial の recipe ではない。** 出荷済みの言語は見出しにそのような規則を宣言していない。
@@ -117,7 +117,7 @@ RTL 2 行は Latin / 数字 run を U+2066 LRI … U+2069 PDI で隔離する。
 ### 3.1 可逆性
 
 `collapsePseudoText(expandPseudoText(source)) === source` を byte-exact で固定する
-（`src/i18n/pseudo-locale.test.ts`「is byte-exactly reversible」）。挿入が許されるのは
+（`src/i18n/locale/pseudo.test.ts`「is byte-exactly reversible」）。挿入が許されるのは
 U+0301 / U+0304 / U+00B7 の 3 文字だけ、`assertExpandableText()` は既にその文字を含む source を拒否する。
 可逆性が保たれない fixture は「元の意味を守る」という主張の前提を失うため、拒否する方が誠実だと決めた。
 
@@ -153,8 +153,8 @@ ratio は **膨張のみ**で測る。RTL 行は膨張の後に isolate が付�
 
 | 対象 | コマンド | 何が緑になること |
 | --- | --- | --- |
-| fixture 契約 | `pnpm exec vitest run src/i18n/pseudo-locale.test.ts` | 37 テスト。膨張・可逆性・数値 run・空白・protected span・bidi 隔離・limit の扱い・意味 token・長文行、そして「全描画面が同じ 1 本の膨張文字列を読む」ことと surface 行の選択が fixture 側だけに立っていること |
-| capture の純粋部分 | `node --experimental-strip-types --test scripts/capture-pseudo-locale-stress.test.mjs` | 23 テスト。report の escape、limits の逐語表示、`before` frame が原文であること、verdict ロジック（overflow / token 消失 / **描画された isolate 数**の不一致 / webfont 未読込 / fixture 失敗）、2 通りの実測の合成（`evaluateRun`：出荷済み規則だけで overflow した frame は「記録」であって失敗ではない）、そして「出荷モジュールが fixture を import しない」こと |
+| fixture 契約 | `pnpm exec vitest run src/i18n/locale/pseudo.test.ts` | 37 テスト。膨張・可逆性・数値 run・空白・protected span・bidi 隔離・limit の扱い・意味 token・長文行、そして「全描画面が同じ 1 本の膨張文字列を読む」ことと surface 行の選択が fixture 側だけに立っていること |
+| capture の純粋部分 | `node --experimental-strip-types --test scripts/capture-pseudo/locale-stress.test.mjs` | 23 テスト。report の escape、limits の逐語表示、`before` frame が原文であること、verdict ロジック（overflow / token 消失 / **描画された isolate 数**の不一致 / webfont 未読込 / fixture 失敗）、2 通りの実測の合成（`evaluateRun`：出荷済み規則だけで overflow した frame は「記録」であって失敗ではない）、そして「出荷モジュールが fixture を import しない」こと |
 | wiring | `pnpm run test:wiring:check` | 新しい `scripts/*.test.mjs` が `pnpm test` から到達可能 |
 | 実測 | `pnpm run capture:pseudo-locale` | Chromium で 320 px frame を出荷済み規則と fixture-local 回避策の両方で実測し、文字レベルの違反があれば非ゼロ終了 |
 
@@ -169,7 +169,7 @@ capture と Storybook が同じ 1 本の膨張文字列（`pseudoExpandedText()`
 | --- | --- |
 | 出荷済みの折り返し規則が見出しをどこまで折り返すか（§2.2 の実測 gap） | **未決定**。`de-compound` は出荷済み規則（`word-break: normal` → `auto-phrase` + `text-wrap: balance`）の下で 320 px の枠を超える（588 / 701 > 318）。`overflow-wrap: anywhere` を**global に採用するか、local に許すか、あるいは現状のままにするか**は `src/editorial/` の判断であり、本 Issue は **`src/styles.css` も primitive も変えていない**。capture はこれを「記録された観測」として残す（失敗扱いにはしない）ので、editorial 側で何かを変えたら §2.2 の数値を取り直すこと |
 | RTL の正式対応（mirroring / locale 登録 / copy） | **未決定**。本 Issue は約束しない。必要な 判断は owner |
-| 疑似 locale の runtime opt-in（`qps-ploc` を dev だけで有効化する仕組み） | **未実装**。`PSEUDO_LOCALE_ID` は記録のみで、`src/home/format.ts` が返す locale 集合には入っていない |
+| 疑似 locale の runtime opt-in（`qps-ploc` を dev だけで有効化する仕組み） | **未実装**。`PSEUDO_LOCALE_ID` は記録のみで、`src/home/text/format.ts` が返す locale 集合には入っていない |
 | 本 fixture のサンプル文の翻訳・校正 | **未実施**。実際の copy にするなら owner / 編集者の作業 |
 | 実 locale の膨張率の測定 | 未着手。1.5x は推測値 |
 
@@ -177,8 +177,8 @@ capture と Storybook が同じ 1 本の膨張文字列（`pseudoExpandedText()`
 
 ```sh
 # 1. CI 側（browser / network 不要）
-pnpm exec vitest run src/i18n/pseudo-locale.test.ts
-node --experimental-strip-types --test scripts/capture-pseudo-locale-stress.test.mjs
+pnpm exec vitest run src/i18n/locale/pseudo.test.ts
+node --experimental-strip-types --test scripts/capture-pseudo/locale-stress.test.mjs
 
 # 2. 実測 artefact の再生成（headless Chromium と webfont への network が必要）
 pnpm run capture:pseudo-locale

@@ -172,3 +172,23 @@ this branch:
 screening suites), `pnpm build`, `assets:license:check`,
 `copy:i18n:check` — all passing at the logged heads; audits above were
 regenerated after the round-2/round-3 fixes.
+
+
+---
+
+## §15 再制作・最終検証記録（2026-12-10）
+
+Goal 正本 §15 に基づき、確定した共通正本（`src/editorial/screening/canon.ts` / `src/routes/portfolio/lead-works.ts`: `multislicer` → `kosen-fes-2025` → `seishun`）と作品固有素材対応のうえで、Proposal J（SCREENING ROOM）を再制作・検証した。
+
+- **主な再制作箇所**:
+  - Home (`src/home/screening.tsx`, `src/editorial/screening/chrome.tsx`, `film.tsx`, `projectorist.tsx`, `reel-progress.tsx`): 暗色シネマステージ（`#171322`）＋高コントラストラベンダー CTA、3 領域リンク、クリップ枠修正済み `Projectorist`、Dark mode でも明色反転しない `ScreeningMasthead` / `SceneBreak`。
+  - Portfolio (`src/editorial/screening/explorer.tsx`, `src/routes/portfolio/index.tsx`, `src/portfolio/components/lists/Index.tsx`): 上段フル幅スクリーン＋下段 3 連スプロケット付きフィルムリール（`REEL 01`〜`03`）、二重ヒーロー解消。
+  - Detail / Now / About / Contact: 暗色プレミアヒーロー＋即時 3 アクション＋誠実ラベル付き `slicing-model.svg`＋`Aulymo_v03` 関連導線、`/now` 2 列ライブ上映ヒーロー、`/about` 暗色ロビー＋代表 3 作品アンカー、`/contact` Dark mode 白反転解消（`<Panel variant="surface">`）。
+- **決定論監査（全 18 ルート）**:
+  - `audits/axe-s15.json`: Light / Dark 計 36 件 **WCAG AA 違反 0 件**
+  - `audits/geometry-s15.json`: Desktop / Mobile 計 36 件 **横はみ出し 0 件・破損 eager 画像 0 件・生 epoch-ms 0 件**（`/tools/color-palette` のみツール iframe のため `h1Count: 0`）
+  - `audits/interaction-s15.json`: 初回同意検出・Portfolio 3/3 同期切替・Detail 遷移・`reduced-motion` 全通過
+  - `audits/perf-s15.json`: Home CLS `0.0005` / LCP `468ms`
+- **実サイト動画（4 本）**: `img/proposals/screening-room/s15/`（`home-scroll.mp4`, `portfolio-journey.mp4`, `mobile-journey.mp4`, `home-rm.mp4`, `manifest.json`）
+- **原寸静止画（28 枚）**: `docs/visual/proposals/screening-room/captures/s15-final/{index,about,now,portfolio,multislicer,kosenfes,seishun}/{desktop,mobile}-{dark,light}.png`（7 主要面 × Desktop/Mobile × Light/Dark）
+- **独立ビジュアルレビュー**: Pass A → 修正 → Pass B（Dark 反転指摘）→ 修正 → Pass B-3 にて **PASS**（記録は `1266-three-design-goal` ブランチ `docs/visual/s15-comparison/independent-review-pass-{a,b}.md`）。

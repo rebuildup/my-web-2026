@@ -1,7 +1,7 @@
-import type { CurrentProjectRecord } from '../../home/current/types';
+import type { CurrentProjectRecord } from '../../home/now/data/types.ts';
 import { getCurrentProjects } from '../../home/public';
+import type { PortfolioProject } from '../../portfolio/data/schema.ts';
 import { loadPortfolioProject } from '../../portfolio/public';
-import type { PortfolioProject } from '../../portfolio/schema';
 import {
 	NOW_FOCUS_LIMIT,
 	NOW_FOCUS_PORTFOLIO_SLUGS,

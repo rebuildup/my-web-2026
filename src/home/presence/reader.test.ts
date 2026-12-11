@@ -17,33 +17,22 @@ import {
 	createParseFailureSource,
 	createSchemaFailureSource,
 	createStaleSource,
-	createUnavailableCard,
 	createUnknownSource,
-	fixtureDndCard,
 	fixtureDndSnapshot,
-	fixtureEmptyContent,
-	fixtureIdleCard,
 	fixtureIdleSnapshot,
-	fixtureInvalidJson,
-	fixtureMismatchSnapshot,
-	fixtureOfflineCard,
 	fixtureOfflineSnapshot,
-	fixtureOkCard,
 	fixtureOkSnapshot,
-	fixtureSchemaFailureSnapshot,
 	fixtureStaleSnapshot,
-	fixtureUnknownCard,
 	fixtureUnknownSnapshot,
 	loadCardFromSource,
-} from './fixtures';
+} from './fixtures.ts';
 import {
-	type SnapshotSource,
 	createFetchSnapshotSource,
 	createTestSnapshotSource,
 	loadDiscordPresenceCardFromSource,
 	projectToCard,
 	readDiscordPresenceSnapshotFromSource,
-} from './reader';
+} from './reader.ts';
 
 describe('projectToCard', () => {
 	it('projects online snapshot with custom status and activities', () => {

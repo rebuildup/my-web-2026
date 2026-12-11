@@ -1,8 +1,8 @@
 import { SELF, env } from 'cloudflare:test';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { auth } from '../../../test/helpers/better-auth';
-import { resolveHomeDataSource } from '../status/data-source';
-import { getHomeCounterImpl, recordHomeHitImpl } from './load';
+import { auth } from '../../../test/support/better-auth.ts';
+import { resolveHomeDataSource } from '../status/data-source.ts';
+import { getHomeCounterImpl, recordHomeHitImpl } from './load.ts';
 
 /**
  * Home → access counter integration tests (Ticket F, branch 38).

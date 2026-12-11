@@ -1,27 +1,27 @@
 import { useId, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { css } from '../../../styled-system/css';
-import { Badge } from '../../editorial/primitives/Badge';
-import { Disclosure } from '../../editorial/primitives/Disclosure';
-import { Stack, listResetClassName } from '../../editorial/primitives/Flow';
-import { Grid } from '../../editorial/primitives/Grid';
-import { PageHero } from '../../editorial/primitives/PageHero';
-import { PageSection } from '../../editorial/primitives/PageSection';
-import { SectionHeading } from '../../editorial/primitives/SectionHeading';
-import { StateMark } from '../../editorial/primitives/StateMark';
-import { TextLink } from '../../editorial/primitives/TextLink';
-import { focusRing, vStackGap2 } from '../../editorial/primitives/shared-styles';
-import { ScrollRegion } from '../../editorial/table-code';
-import { formatDate, layerLabel, shortRef } from '../format';
-import { KEYBOARD_DEFAULT_LAYER } from '../types';
+import { ScrollRegion } from '../../editorial/blocks/table.tsx';
+import { PageHero } from '../../editorial/primitives/blocks/PageHero.tsx';
+import { PageSection } from '../../editorial/primitives/blocks/PageSection.tsx';
+import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading.tsx';
+import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
+import { Disclosure } from '../../editorial/primitives/controls/Disclosure.tsx';
+import { StateMark } from '../../editorial/primitives/feedback/StateMark.tsx';
+import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
+import { Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
+import { Grid } from '../../editorial/primitives/layout/Grid.tsx';
+import { focusRing, vStackGap2 } from '../../editorial/primitives/type/shared-styles.ts';
+import { formatDate, layerLabel, shortRef } from '../format.ts';
+import { KEYBOARD_DEFAULT_LAYER } from '../types.ts';
 import type {
 	KeyboardLayer,
 	KeyboardLayerGroup,
 	KeyboardPageData,
 	KeyboardPlatform,
 	KeyboardPlatformId,
-} from '../types';
-import { KeyDetail, KeyboardDiagram, layerCaption, syncedLine } from './KeyboardDiagram';
+} from '../types.ts';
+import { KeyDetail, KeyboardDiagram, layerCaption, syncedLine } from './KeyboardDiagram.tsx';
 
 /**
  * `/keyboard` presentation shell.
@@ -66,7 +66,7 @@ const GROUP_LABEL: Readonly<Record<KeyboardLayerGroup, string>> = {
 	extra: '追加',
 };
 
-const heroInnerStyle = css({
+const _heroInnerStyle = css({
 	display: 'flex',
 	flexDirection: 'column',
 	alignItems: 'flex-start',
@@ -74,7 +74,7 @@ const heroInnerStyle = css({
 	maxWidth: '52rem',
 });
 
-const eyebrowStyle = css({
+const _eyebrowStyle = css({
 	margin: '0',
 	fontFamily: 'mono',
 	fontSize: 'xs',
@@ -86,7 +86,7 @@ const eyebrowStyle = css({
 	color: 'text.default',
 });
 
-const titleStyle = css({
+const _titleStyle = css({
 	margin: '0',
 	fontFamily: 'heading',
 	fontSize: { base: '3xl', md: '5xl' },
@@ -96,7 +96,7 @@ const titleStyle = css({
 	color: 'text.default',
 });
 
-const leadStyle = css({
+const _leadStyle = css({
 	margin: '0',
 	fontSize: { base: 'md', md: 'lg' },
 	lineHeight: '1.75',
@@ -270,7 +270,7 @@ const diagramGridStyle = css({
 	// `minmax(0, 1fr)`, not `1fr`: a bare `1fr` track is sized by its
 	// items' min-content width, so the diagram's intrinsic width would
 	// widen the DOCUMENT at phone width instead of scrolling inside the
-	// diagram's own region. `e2e/keyboard.spec.ts` asserts that the
+	// diagram's own region. `browser/pages/keyboard.spec.ts` asserts that the
 	// document does not scroll horizontally at 390px.
 	gridTemplateColumns: { base: 'minmax(0, 1fr)', lg: 'minmax(0, 1fr) 21rem' },
 	gap: '5',
@@ -394,119 +394,31 @@ export function KeyboardPage({ data }: KeyboardPageProps) {
 		// `main` landmarks where a reader meets one. The landmark now
 		// belongs to the page, and the branches are ordinary sections.
 		<main>
-			{/* Issue #1341 — the keyboard diagram IS the protagonist, so
-			    the ready state opens on a poster of the default
-			    platform/layer instead of the text-only PageHero. The
-			    poster's keys are spans, not buttons: selection stays in
-			    the 「配列とレイヤー」 section below. States without a
-			    drawable catalog keep the statement hero — there is no
-			    diagram to protagonist. */}
-			{data.status === 'ready' ? (
-				<KeyboardHero data={data} baseId={baseId} />
-			) : (
-				<StatementHero baseId={baseId} />
-			)}
+			{/* Issue #1163 — the entry's right column carries the page's
+			    own three facts (the layout it draws, and the two
+			    toolchains it separates). They were a row of badges
+			    under the lead; here they state what the page is about
+			    while the title is read. */}
+			<PageHero
+				labelledBy={`${baseId}-title`}
+				eyebrow="/keyboard · input"
+				title={PAGE_TITLE}
+				description="大西配列を土台にした macOS / Windows のキーボード設定を、実際のキー位置に沿って表示します。macOS の hidutil によるベース差し替えと、Kanata のレイヤーを分けて扱い、Space 長押しや Shift 長押しで変わる操作も確認できます。"
+				asideLabel="Scope"
+				aside={
+					<div className={factRowStyle}>
+						<Badge tone="neutral">大西配列 + QWERTY</Badge>
+						<Badge tone="neutral">macOS: hidutil + Kanata</Badge>
+						<Badge tone="neutral">Windows: Kanata</Badge>
+					</div>
+				}
+			/>
 			{data.status === 'ready' ? (
 				<KeyboardPageReady data={data} baseId={baseId} />
 			) : (
 				<KeyboardPageUnavailable data={data} />
 			)}
 		</main>
-	);
-}
-
-/**
- * The hero's poster target: the same default the interactive section
- * opens on (macOS when it parsed, else the first ready platform; the
- * base layer when present, else the first layer). `null` when no
- * platform can draw a diagram — the caller then keeps the statement
- * hero.
- */
-function heroTarget(data: Extract<KeyboardPageData, { status: 'ready' }>) {
-	const ready = data.catalog.platforms.filter((platform) => platform.status === 'ready');
-	const platform = ready.find((candidate) => candidate.id === 'macos') ?? ready[0];
-	if (platform === undefined) return null;
-	const layer =
-		platform.layers.find((candidate) => candidate.id === KEYBOARD_DEFAULT_LAYER) ??
-		platform.layers[0];
-	if (layer === undefined) return null;
-	return { platform, layer };
-}
-
-/**
- * The statement hero — kept for the states that have no drawable
- * catalog (unavailable / no platform / a ready catalog with no layer
- * to poster). The copy is the pre-#1341 hero verbatim.
- */
-function StatementHero({ baseId }: { baseId: string }) {
-	return (
-		<PageHero
-			labelledBy={`${baseId}-title`}
-			eyebrow="/keyboard · input"
-			title={PAGE_TITLE}
-			description="大西配列を土台にした macOS / Windows のキーボード設定を、実際のキー位置に沿って表示します。macOS の hidutil によるベース差し替えと、Kanata のレイヤーを分けて扱い、Space 長押しや Shift 長押しで変わる操作も確認できます。"
-			asideLabel="Scope"
-			aside={
-				<div className={factRowStyle}>
-					<Badge tone="neutral">大西配列 + QWERTY</Badge>
-					<Badge tone="neutral">macOS: hidutil + Kanata</Badge>
-					<Badge tone="neutral">Windows: Kanata</Badge>
-				</div>
-			}
-		/>
-	);
-}
-
-function KeyboardHero({
-	data,
-	baseId,
-}: {
-	data: Extract<KeyboardPageData, { status: 'ready' }>;
-	baseId: string;
-}) {
-	const target = heroTarget(data);
-	if (target === null) {
-		return <StatementHero baseId={baseId} />;
-	}
-	const { platform, layer } = target;
-	return (
-		<PageSection rhythm="hero" labelledBy={`${baseId}-title`}>
-			<div className={heroInnerStyle}>
-				<p className={eyebrowStyle}>/keyboard · input</p>
-				<h1 id={`${baseId}-title`} className={titleStyle}>
-					{PAGE_TITLE}
-				</h1>
-				<p className={leadStyle}>
-					大西配列を土台にした macOS / Windows
-					のキーボード設定を、実際のキー位置に沿って表示します。macOS の hidutil
-					によるベース差し替えと、Kanata のレイヤーを分けて扱い、Space 長押しや Shift
-					長押しで変わる操作も確認できます。
-				</p>
-				<div className={factRowStyle}>
-					<Badge tone="neutral">大西配列 + QWERTY</Badge>
-					<Badge tone="neutral">macOS: hidutil + Kanata</Badge>
-					<Badge tone="neutral">Windows: Kanata</Badge>
-				</div>
-			</div>
-			{/* The poster: the default platform + base layer drawn at full
-			    measure. `poster` keys are spans — the hero teaches what the
-			    page IS; the section below stays the instrument. */}
-			<div className={css({ marginBlockStart: '8' })}>
-				<p className={captionStyle}>
-					{layerCaption(platform, layer)}
-					レイヤーの切り替えとキーごとの詳細は「配列とレイヤー」セクションで確認できます。
-				</p>
-				<div className={css({ marginBlockStart: '3' })}>
-					<KeyboardDiagram
-						platform={platform}
-						layer={layer}
-						selectedIndex={null}
-						onSelect={() => {}}
-						poster
-					/>
-				</div>
-			</div>
-		</PageSection>
 	);
 }
 
@@ -862,10 +774,10 @@ function KeyboardPageReady({
 												    achromatic now, so the underline is what says
 												    "this cell links to the source file". */}
 												<TextLink
-													href={`https://github.com/${source.repository}/blob/${source.ref}/${source.path}`}
+													href={`https://github.com/${source['repository']}/blob/${source.ref}/${source.path}`}
 													rel="noreferrer"
 												>
-													{source.repository}
+													{source['repository']}
 												</TextLink>
 											</td>
 											<td>
@@ -1011,7 +923,7 @@ function AdoptionCallout({
 	return (
 		<p className={calloutStyle}>
 			<strong>採用 status:</strong>{' '}
-			{adopted ? `${adopted.repository}/${adopted.path}` : manifest.adoption.sourceId} は{' '}
+			{adopted ? `${adopted['repository']}/${adopted.path}` : manifest.adoption.sourceId} は{' '}
 			<code>{shortRef(manifest.adoption.declaredRef)}</code> を採用しています
 			{installed ? `（${installed.id} が宣言）` : ''}。 {manifest.adoption.note}
 		</p>

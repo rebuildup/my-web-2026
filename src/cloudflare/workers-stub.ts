@@ -16,7 +16,7 @@
  * Result during `pnpm dev` (Vite 7 + @cloudflare/vite-plugin 1.54.x):
  *
  *   [vite] Internal server error: Failed to resolve import
- *   "cloudflare:workers" from "src/admin/invitations/accept.ts".
+ *   "cloudflare:workers" from "src/admin/invites/accept.ts".
  *
  * Vite's import-analysis walks every import in pre-transform and route
  * registration, and the cloudflare() plugin's virtual module resolver

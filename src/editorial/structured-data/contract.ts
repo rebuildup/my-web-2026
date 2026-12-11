@@ -63,7 +63,7 @@ export interface StructuredDataRouteCoverage {
 
 /**
  * Every visitor-facing route and what it emits today. The coverage
- * gate (`scripts/check-structured-data-coverage.mjs`) proves this
+ * gate (`scripts/check-structured/data-coverage.mjs`) proves this
  * list has no gap against `src/routes/**`, and the integration suite
  * proves each entry against the real SSR output — so "not
  * implemented" is a visible state, never a silent pass.

@@ -34,7 +34,7 @@
 - 結論: 「取り込み中」を除去し、空の理由を「公開作品がまだ
   ない」に修正。
 
-### `/about` Current（`src/about/data.ts`）
+### `/about` Current（`src/about/profile/data.ts`）
 
 - 旧文言: 「foundation release を 2026-09 に終え、portfolio /
   about を順にこの release へ乗せている。」
@@ -55,4 +55,4 @@
 公開日本語 copy の変更は copy-editorial 承認ゲート対象
 （AGENTS.md §5 / Issue #506）。本 PR の文言は agent による
 事実整合の修正案であり、**owner の編集レビュー承認記録は未取得**。
-`quality/copy-editorial-approvals.json` への記録は owner が行う。
+`quality/text/editorial-approvals.json` への記録は owner が行う。

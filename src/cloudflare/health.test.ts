@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { CloudflareServiceStatus } from './health';
-import { d1RowToStatus, safeProbe } from './health';
+import type { CloudflareServiceStatus } from './health.ts';
+import { d1RowToStatus, safeProbe } from './health.ts';
 
 /**
  * Unit tests for the safe D1 probe transform (Issue #19).
@@ -13,7 +13,7 @@ import { d1RowToStatus, safeProbe } from './health';
  *   fields `id`, `health`, and (when successful) a stable `detail`.
  *
  * The probe runs in isolation from the real D1 binding; the
- * integration test in `test/integration/d1.test.ts` covers the
+ * integration test in `test/contract/d1/database.test.ts` covers the
  * canonical SELECT 1 → 1 path through the live Worker.
  *
  * `console.error` is silenced inside the safeProbe failure tests

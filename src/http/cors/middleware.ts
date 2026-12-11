@@ -1,6 +1,6 @@
 import type { Context } from 'hono';
 import { createMiddleware } from 'hono/factory';
-import { CORS_REFUSAL_STATUS, decideCors } from './policy';
+import { CORS_REFUSAL_STATUS, decideCors } from './policy.ts';
 
 /**
  * Hono adapter for `policy.ts` (Issue #455).
@@ -42,7 +42,7 @@ export const corsMiddleware = createMiddleware<{ Bindings: Env }>(async (c, next
 	// is a production-only text var declared in the companion
 	// `wrangler.production.jsonc` (ADR-0014), and declaring it inside
 	// `wrangler.jsonc` would narrow every other binding. Same cast, same
-	// reason, as `src/cloudflare/auth/better-auth.ts`. One value feeds
+	// reason, as `src/cloudflare/identity/better-auth.ts`. One value feeds
 	// both Better Auth's `trustedOrigins` and this allow-list.
 	const configuredOrigin = (c.env as { BETTER_AUTH_URL?: string }).BETTER_AUTH_URL;
 

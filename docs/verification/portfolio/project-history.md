@@ -1,6 +1,6 @@
 # portfolio 制作史タイムライン要素の実描画証跡 (Issue #518)
 
-対象は `src/portfolio/components/PortfolioProjectHistory.tsx` — 公開済み
+対象は `src/portfolio/components/lists/History.tsx` — 公開済み
 作品 1 件の**制作開始 / 改版 / 公開**イベントを日付順に並べ、各イベントに
 出典を添えて表示する要素。個人の経歴 (#389) やサイトの release 履歴
 (#336) ではなく、作品自身の年表であり、「記録」と「記憶」を別の軸として
@@ -10,9 +10,9 @@
 
 | 項目 | 値 |
 | --- | --- |
-| 描画対象 | `src/portfolio/components/PortfolioProjectHistory.stories.tsx` の `Default` story（story 自身の `render()` 出力） |
+| 描画対象 | `src/portfolio/components/lists/History.stories.tsx` の `Default` story（story 自身の `render()` 出力） |
 | fixture | `src/portfolio/fixtures/project-history.ts` — `my-web-2026` 自身。repository が公開済みの作品で、未公開素材は使っていない |
-| capture 手段 | `node scripts/capture-project-history.mjs`（`.tmp/` に Vite harness を生成 → loopback 配信 → Playwright Chromium → PNG） |
+| capture 手段 | `node scripts/capture-project/history.mjs`（`.tmp/` に Vite harness を生成 → loopback 配信 → Playwright Chromium → PNG） |
 | viewport / DPR | story: 1440 x 900 / 1、mobile: 390 x 844 / 1、いずれも `fullPage` |
 | 成果物 | `docs/verification/portfolio/project-history-story.png`（337,752 bytes）/ `docs/verification/portfolio/project-history-mobile.png`（310,730 bytes） |
 | 出力形式 | Issue が `project-history-*.png` を名指しするため PNG |
@@ -20,7 +20,7 @@
 | 本番非破壊 | 外部通信なし。loopback 配信のみ。deploy / binding / secret の読み出しは無い |
 
 `build-storybook` がこの repository では manager-only の静的ビルドに
-なるため（`scripts/capture-error-state-gallery.mjs` 参照）、capture は
+なるため（`scripts/capture-error/state-gallery.mjs` 参照）、capture は
 story module を直接 import する harness で行う。撮影されるのは
 Storybook surface と同一の `render()` 出力であり、乖離しない。
 
@@ -45,7 +45,7 @@ Storybook surface と同一の `render()` 出力であり、乖離しない。
 
 capture script は撮影に先立ち、描画された DOM を読み戻して以下を
 assert する。1 つでも欠ければ非 zero で終了する
-（`evaluateObservation`、`scripts/capture-project-history.test.mjs`
+（`evaluateObservation`、`scripts/capture-project/history.test.mjs`
 が pure 部分を単体テストする）。
 
 | 項目 | 判定 |
@@ -60,7 +60,7 @@ assert する。1 つでも欠ければ非 zero で終了する
 | 月精度 | fixture の month イベント数と `（月まで）` marker 数が一致 |
 | 横スクロール | `scrollWidth <= clientWidth`（WCAG 2.2 SC 1.4.10）、desktop / mobile の両方 |
 
-さらに `scripts/check-project-history-provenance.test.mjs` が
+さらに `scripts/check-project/history-provenance.test.mjs` が
 fixture を repo に対して検査する: 全イベントの出典 path が実在する、
 `dateLabel` が `precision` と整合する、kind / basis が component の
 語彙内、release version の literal を含まない（`package.json#version`
@@ -70,7 +70,7 @@ fixture を repo に対して検査する: 全イベントの出典 path が実�
 
 fixture の各イベントの根拠（出典はイベントごとに画面にも表示される）:
 
-- `制作開始 2025-09` — `src/portfolio/seed.ts` の `periodStart`
+- `制作開始 2025-09` — `src/portfolio/data/seed.ts` の `periodStart`
   （`Date.UTC(2025, 8, 1)`、コメント `// 2025-09`）と `periodLabel`。
   `docs/personal/domain.md` §9 の再構築方針。粒度は月までで、日は
   記録に無いため補わない。
@@ -100,7 +100,7 @@ D1 schema への制作史フィールド追加と実 project への適用も、�
 ## 5. 再現手順
 
 ```bash
-node scripts/capture-project-history.mjs
+node scripts/capture-project/history.mjs
 # → docs/verification/portfolio/project-history-story.png  (1440px)
 # → docs/verification/portfolio/project-history-mobile.png (390px)
 # → .tmp/project-history/report.json（観測値と判定）

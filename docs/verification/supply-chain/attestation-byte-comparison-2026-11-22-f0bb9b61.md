@@ -68,7 +68,7 @@ status: **Phase A PASS**（attestation / byte 照合ともに）。
 | `pnpm run validate:release`（release-0-11-3 head） | PASS（85 declared steps） |
 | `pnpm run r2:media:audit`（production） | verdict=OK、keys_total=133、keys_outside_allowlist=0 |
 | `pnpm run infisical:check:cf --execute --environment=prod` | all checks OK（deploy-time bindings 5 名一致） |
-| `node scripts/check-secret-rotation-status.mjs --observation=.tmp/cf-secrets-prod.txt` | verdict=OK、drift_failures=0、observation=observed prod |
+| `node scripts/check-secret/rotation-status.mjs --observation=.tmp/cf-secrets-prod.txt` | verdict=OK、drift_failures=0、observation=observed prod |
 
 ## 4. 観測（PASS を名乗らないものは明記）
 

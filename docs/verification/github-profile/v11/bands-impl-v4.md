@@ -1,6 +1,6 @@
 # Review: GitHub profile band SVGs — production implementation, round 4
 
-These screenshots render the REAL implementation (`src/http/github-profile/bands.ts`)
+These screenshots render the REAL implementation (`src/http/github-profile/data/bands.ts`)
 served live with real snapshot data. Round 3 addresses the whole-profile review
 findings; verify each fix and re-check M1–M7.
 

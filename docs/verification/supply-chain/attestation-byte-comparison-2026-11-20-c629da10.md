@@ -28,8 +28,8 @@ validate が FAIL したため、本候補の証拠として流用しない。**
 
 run の job 結果: `validate` success、`storybook axe` success（100 tests）。
 E2E は **192 passed / 2 skipped / flaky 0 / failed 0**
-（旧候補で失敗した `e2e/about.spec.ts`・`e2e/commission.spec.ts`・
-`e2e/links.spec.ts` の 3 件は PR #1102 で修正済み）。
+（旧候補で失敗した `browser/pages/about.spec.ts`・`browser/pages/commission.spec.ts`・
+`browser/links.spec.ts` の 3 件は PR #1102 で修正済み）。
 
 ## 2. 手順
 

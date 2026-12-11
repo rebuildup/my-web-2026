@@ -4,8 +4,8 @@
 > Visibility: repository-internal。この preview は公開ページに載っていない。
 > Audience: contributor, agent, future-self
 > Source: Issue #522 本文（Miro 根拠: 個人 > samuido > 361℃ > 時間を溶かしています / melting face）
-> 機械検証: scripts/check-melting-face-preview-parity.test.mjs・scripts/capture-melting-face.mjs
-> プレビュー: src/personal/melting-face/MeltingFace.stories.tsx
+> 機械検証: scripts/parity/personal/melting-face.test.mjs・scripts/capture/design/face.mjs
+> プレビュー: src/personal/melting-face/Page.stories.tsx
 
 Issue #522 は、361℃ → 『時間を溶かしています』 → melting face → SNS アイコンのキャラクターというモチーフの連鎖を、文章・アイコン・表情の独立プレビューとして形にする Issue である。#274 Codex ペットとは別の概念であり、ペットの sprite や motion とは無関係。
 
@@ -58,11 +58,11 @@ Issue #522 は、361℃ → 『時間を溶かしています』 → melting fac
 ## 実装と機械検証
 
 - 参照文書（正本）: docs/brand/melting-face.md
-- preview データ: src/personal/melting-face/MeltingFace.preview.ts
-- preview component: src/personal/melting-face/MeltingFace.tsx
-- preview story: src/personal/melting-face/MeltingFace.stories.tsx（Storybook の Preview / Melting face）
-- 一致検証: scripts/check-melting-face-preview-parity.test.mjs（pnpm run test が scripts/*.test.mjs を discovery する）
-- 撮影: scripts/capture-melting-face.mjs（node scripts/capture-melting-face.mjs）
+- preview データ: src/personal/melting-face/Page.preview.ts
+- preview component: src/personal/melting-face/Page.tsx
+- preview story: src/personal/melting-face/Page.stories.tsx（Storybook の Preview / Melting face）
+- 一致検証: scripts/parity/personal/melting-face.test.mjs（pnpm run test が scripts/*.test.mjs を discovery する）
+- 撮影: scripts/capture/design/face.mjs（node scripts/capture/design/face.mjs）
 - 検証画像: docs/verification/brand/melting-face-preview.png・docs/verification/brand/melting-face-fallback.png
 - 一致が壊れたら fail する。差分は「保留」として文書に明記してから直す。判定を緩めて green にする運用は行わない。
 

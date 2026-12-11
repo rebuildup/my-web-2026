@@ -8,7 +8,7 @@ Epic #1104 / PR #1115 の視覚レビュー記録。`.tmp/` は PR から参照
 ## 成果物
 
 - `index--{desktop,mobile}-{light,dark}*.png` —
-  `scripts/capture-design-matrix.mjs` による v9 撮影
+  `scripts/capture/design/matrix.mjs` による v9 撮影
   （desktop は 1 枚、mobile は縦長のため 2 分割）。
 - `index--*.md` — 各画像に対する画像対応モデルのレビュー原文。
   `.err` は空（レビュー失敗なし）。
@@ -18,7 +18,7 @@ Epic #1104 / PR #1115 の視覚レビュー記録。`.tmp/` は PR から参照
 | 指摘（出典） | 内容 | 対応 | コミット |
 | --- | --- | --- | --- |
 | desktop-light #1 / mobile-light #4 | 広告（Sponsor Ad / QR プロモ）がコンテンツを押し下げ、広告らしい面が一次情報と競合 | 広告を named inline slot に限定し sticky rail を廃止。セクションを 6→5 に再構成 | `03fc2ca7` |
-| desktop-light #4 / mobile-light #5 | 補助メタデータの低コントラスト | tone の ink 再束縛をコンテンツ wrapper へ移し、inverse/field 面での ink-on-ink を修正。恒久ゲート化は `tone-contract.test.tsx` + `e2e/design-system-tones.spec.ts` | `03fc2ca7`, `328e1c6a` |
+| desktop-light #4 / mobile-light #5 | 補助メタデータの低コントラスト | tone の ink 再束縛をコンテンツ wrapper へ移し、inverse/field 面での ink-on-ink を修正。恒久ゲート化は `tone-contract.test.tsx` + `browser/a11y/system-tones.spec.ts` | `03fc2ca7`, `328e1c6a` |
 | mobile-light #5 | 「Development data source」等の技術的失敗状態・デバッグ要素の露出 | Discord presence / GitHub activity を disclosure に集約（狭幅）。実行時失敗状態の editorial 提示は継続課題 | `03fc2ca7` |
 | 両レビュー共通 | 「stacking syndrome」— 全幅バンドの縦積みでスクロール過多 | NOW/Status の disclosure 化、Explore のサイトガイド+capabilities 統合で縦リズムを再設計。**未収束**: owner の現行レイアウト承認ではない | `03fc2ca7` |
 | desktop-light #2 | Explore カードの proportun 不揃い・分類色とリンク先の非対応 | field.* tone を内容分類に一致させる契約を layout-system.md §4.3 に明文化。カード構造の統一は #1109 継続 | `328e1c6a` |
@@ -38,5 +38,5 @@ Epic #1104 / PR #1115 の視覚レビュー記録。`.tmp/` は PR から参照
 ## 再現方法
 
 ```sh
-node scripts/capture-design-matrix.mjs   # preview build 起動後
+node scripts/capture/design/matrix.mjs   # preview build 起動後
 ```

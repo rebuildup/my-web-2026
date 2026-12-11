@@ -221,7 +221,7 @@ gate が「ファイルが存在する / 正しい WebVTT / キューがある�
 `pass/` が違反を出せば `fixture-pass-violation`、`<video>` を 1 つも持たなければ
 `fixture-pass-no-video`、`fail/` が期待した rule を出さなければ
 `fixture-fail-not-detected` として **gate 自体が失敗する**。
-テスト（`scripts/check-a11y-video-caption.test.mjs`）はさらに、fixture ディレクトリの
+テスト（`scripts/check-a11y-video/run.test.mjs`）はさらに、fixture ディレクトリの
 一覧と期待表が**完全一致**すること（1 個落としても気付けないテストにしない）を assert する。
 各 `fail/` fixture は **他の違反を同時に起こさない**ように、他の契約（字幕・名前・
 controls・音声説明）は充足した状態で 1 つの rule だけを出す
@@ -234,7 +234,7 @@ controls・音声説明）は充足した状態で 1 つの rule だけを出す
 
 | 検査 | 内容 | 判定方法 |
 | --- | --- | --- |
-| 規則一覧の 6 rule | 出荷する `src/**/*.tsx` の `<video>` | コメント除去後のソース走査（`scripts/check-a11y-video-caption.mjs`） |
+| 規則一覧の 6 rule | 出荷する `src/**/*.tsx` の `<video>` | コメント除去後のソース走査（`scripts/check-a11y-video/run.mjs`） |
 | 判断できない値の明示 | 動的な値や spread を持つ動画が、どの属性を読めなかったか | 同上（`facts.undecidable` を report の `undecidable-values` 行に出す） |
 | **字幕ソースの検証** | `<track kind="captions">` の `src` がリポジトリのファイルを指しているか、そのファイルが正しい WebVTT か、キューがあるか | 同上（`captionSourceState` が `verified` / `missing` / `not-webvtt` / `empty` / `undecidable` を判定し、report の `declared vs verified` 節に宣言値と検証結果を並べて出す） |
 | fixture の再現 | `pass/` は違反 0 かつ `<video>` を持つ、`fail/` は期待した rule | 同上（gate 自身が行う） |
@@ -290,7 +290,7 @@ missing カードのリソースはハーネスにも無いので、そこで「
 
 ### 実測（生成物）
 
-`node scripts/capture-a11y-video-caption.mjs` の実行で実測した値:
+`node scripts/capture-a11y/caption/run.mjs` の実行で実測した値:
 
 | 項目 | 実測値 |
 | --- | --- |
@@ -389,8 +389,8 @@ gate は「宣言」と「検証」を判定する。以下の 6 つは誤検知
 ```bash
 pnpm run a11y:video-caption:check       # 静的検査（gate）
 pnpm run capture:a11y-video-caption     # Chromium で状態を実測して WebP を生成
-node --test scripts/check-a11y-video-caption.test.mjs
-node --test scripts/capture-a11y-video-caption.test.mjs
+node --test scripts/check-a11y-video/run.test.mjs
+node --test scripts/capture-a11y/caption/run.test.mjs
 ```
 
 中間産物は `.tmp/a11y-video-caption/`（**gitignore 済み**）に置く。commit するのは

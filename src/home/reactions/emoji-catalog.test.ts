@@ -7,7 +7,7 @@ import {
 	listActiveSlugs,
 	resolveEmojiSlug,
 	validateEmojiSlug,
-} from './emoji-catalog';
+} from './emoji-catalog.ts';
 
 /**
  * Home-side catalog facade — unit tests (Ticket G, branch 39).

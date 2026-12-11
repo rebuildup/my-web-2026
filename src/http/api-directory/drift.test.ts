@@ -4,7 +4,7 @@ import {
 	orphanedCatalogEntries,
 	shadowingExclusions,
 	undocumentedRoutes,
-} from './drift';
+} from './drift.ts';
 
 const boundary = (path: string, method = 'GET'): RouteRef => ({ method, path });
 

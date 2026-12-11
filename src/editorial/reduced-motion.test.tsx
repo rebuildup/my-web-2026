@@ -9,7 +9,7 @@ import {
 	resolveReducedMotion,
 	subscribeToReducedMotion,
 	usePrefersReducedMotion,
-} from './reduced-motion';
+} from './reduced-motion.ts';
 
 /**
  * reduced-motion contract tests (Issue #403).
@@ -63,7 +63,7 @@ describe('reduced-motion contract', () => {
 		// Issue #274 — the companion character's greeting. Pinned here
 		// for the same reason as the counter hook: the component writes
 		// this value into markup, `src/styles.css` selects it, and
-		// `scripts/check-reduced-motion.mjs` resolves the pair.
+		// `scripts/check-reduced/motion.mjs` resolves the pair.
 		expect(PET_REACTION_MOTION).toBe('pet-reaction');
 	});
 

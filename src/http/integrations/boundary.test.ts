@@ -10,7 +10,7 @@ import { externalBoundary } from '../hono.ts';
  * this granted token be used, and if not, why". It does not, by itself,
  * make a public entry point safe: no token store exists, no OAuth client
  * id / secret is registered in Infisical or `wrangler*.jsonc#secrets.required`,
- * and `quality/integration-scope.json#allowlist.entries` is empty because
+ * and `quality/integrations-scope.json#allowlist.entries` is empty because
  * the **owner** has not approved any candidate for automatic
  * publication.
  *
@@ -18,7 +18,7 @@ import { externalBoundary } from '../hono.ts';
  * fully-consented grant gets `404`. A future ticket that promotes a
  * candidate must change this test in the same PR, add the owner
  * allowlist entry it relies on, and keep every refusal reason in
- * `docs/security/integration-token-scope.md` — which is the point. If a
+ * `docs/security/api/token-scope.md` — which is the point. If a
  * connection endpoint can appear without anyone reading this file, the
  * guard is decoration.
  */

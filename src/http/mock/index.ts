@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
-import { createMockAccessRouter } from './access';
-import { createMockAuthRouter } from './auth';
-import { createMockReactionsRouter } from './reactions';
+import { createMockAccessRouter } from './access.ts';
+import { createMockAuthRouter } from './auth.ts';
+import { createMockReactionsRouter } from './reactions.ts';
 
 /**
  * Local API mock layer (Issue #166).

@@ -3,7 +3,7 @@
 The origin policy every `/api/v1/*` response obeys (Issue #455).
 
 Implementation detail and the reviewer-facing contract live in
-[`docs/security/api-cors.md`](../../../docs/security/api-cors.md). This
+[`docs/security/api/cors.md`](../../../docs/security/api/cors.md). This
 file is the short version for anyone reading the boundary source.
 
 ## Why it exists
@@ -53,7 +53,7 @@ shared immutable reaction-image payload that Issue #460 keeps free of a
   mock gate's `mockApp.fetch(...)`) would otherwise drop the allow
   branch — which is exactly the `credentialed` case.
 - `policy.test.ts` / `middleware.test.ts` — unit.
-- `test/integration/cors.test.ts` — the same matrix over the real
+- `test/contract/edge/cors.test.ts` — the same matrix over the real
   Worker through `SELF.fetch`, plus the route-inventory gate and the
   `CORS_PREFLIGHT_MEASUREMENT` line the verification screenshot is
   generated from.
@@ -82,7 +82,7 @@ shared immutable reaction-image payload that Issue #460 keeps free of a
 ## Adding a route
 
 Add it to `CORS_ROUTES` in `policy.ts`, or acknowledge it in
-`INTENTIONALLY_UNCLASSIFIED` in `test/integration/cors.test.ts` with a
+`INTENTIONALLY_UNCLASSIFIED` in `test/contract/edge/cors.test.ts` with a
 reason. The inventory test compares the two sets in both directions, so
 a route that ships without a decision fails the suite rather than
 quietly inheriting a neighbour's policy. It reads **both**

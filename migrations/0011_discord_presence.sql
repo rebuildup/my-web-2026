@@ -5,7 +5,7 @@
 -- The home status section renders the owner's Discord presence
 -- (online/idle/dnd/offline, custom status, activities / Rich
 -- Presence). A Cloudflare Worker cannot hold a Gateway WebSocket,
--- so an operator-side bot (`scripts/sync-discord-presence.mjs`)
+-- so an operator-side bot (`scripts/sync/discord-presence.mjs`)
 -- maintains the official Gateway connection and pushes normalized
 -- snapshots to `PUT /api/v1/presence/discord`, which lands here.
 --

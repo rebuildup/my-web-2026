@@ -2,14 +2,14 @@
 
 > Layout rules for `src/editorial/` and every public surface built on it.
 > Style is produced by Panda CSS (`@pandacss/dev`); the **token contract**
-> lives in `src/editorial/tokens.ts` (raw) and
-> `src/editorial/semantic-tokens.ts` (semantic). Components never reach
+> lives in `src/editorial/type/tokens.ts` (raw) and
+> `src/editorial/type/semantic-tokens.ts` (semantic). Components never reach
 > past the semantic layer.
 >
 > **This file is the operative specification of ADR-0022**
 > (`docs/adr/ADR-0022-editorial-composition-contract.md`). The ADR records
 > the decision; this file is what reviewers, the `ui:contract:check` gate
-> (`scripts/check-ui-contract.mjs`, data in `quality/ui-contract.json`)
+> (`scripts/check-ui/contract.mjs`, data in `quality/ui/contract.json`)
 > and page authors enforce. Where they disagree, the ADR wins and this
 > file is corrected.
 >
@@ -42,8 +42,8 @@ primitives; `editorial` imports no obligation. See AGENTS.md §3.
 
 ## 2. The clauses (C-1 … C-8)
 
-Each clause is enforced by `scripts/check-ui-contract.mjs` against
-`quality/ui-contract.json`. Violation codes are `C-1` … `C-8`.
+Each clause is enforced by `scripts/check-ui/contract.mjs` against
+`quality/ui/contract.json`. Violation codes are `C-1` … `C-8`.
 
 ### C-1 — Section surface is owned by `PageSection`
 
@@ -67,7 +67,7 @@ semantic token (`bg.*`, `text.*`, `border.*`, `accent.*`, `mono.*`).
 Raw palette references (`{colors.brand.*}`, `{colors.neutral.*}`,
 `{colors.design.*}`, …), hex / `rgb()` / `hsl()` / `oklch()` literals
 and named CSS colors are forbidden outside `src/editorial/**` and the
-explicit allowlist in `quality/ui-contract.json` (brand marks, icon
+explicit allowlist in `quality/ui/contract.json` (brand marks, icon
 assets, ad creatives — each entry states its reason).
 
 ### C-3 — Section tone is a `PageSection` prop
@@ -188,7 +188,7 @@ Tone assignment rules (ADR-0022 §3.4):
 `--colors-*` custom properties Panda emits for semantic tokens inside
 the section's subtree. Every existing component then renders correct
 ink and surfaces on the tone without knowing it exists. The contrast
-gate (`scripts/check-a11y-contrast.mjs`) measures every tone × ink
+gate (`scripts/check/a11y/contrast.mjs`) measures every tone × ink
 pairing; a tone that cannot carry its ink at the required ratio does
 not ship.
 
@@ -223,7 +223,7 @@ resolves at 4.5:1 in BOTH appearances:
   card steps. There is no token for "one step off the plate/field",
   and ADR-0022 §3.3 forbids adding one — the pairings are invalid by
   contract, not by accident.
-  `e2e/design-system-tones.spec.ts` measures exactly this matrix.
+  `browser/a11y/system-tones.spec.ts` measures exactly this matrix.
 
 ## 5. Grid and flow
 
@@ -287,10 +287,8 @@ applies) and never an arbitrary negative margin.
   For figure/ground inversion (text over image, caption over media).
   Arbitrary `z-index`/`position` is not exposed.
 - **`PageSection` observability** — every `PageSection` emits
-  `data-tone` / `data-rhythm` / `data-section` / `data-hero` so the
-  composition lint collector can classify sections without guessing
-  from styles (`data-hero` carries the hero protagonist variant,
-  §5.4b).
+  `data-tone` / `data-rhythm` / `data-section` so the composition
+  lint collector can classify sections without guessing from styles.
 
 "When to use" rules: reach for `template="12"` when the content has a
 real asymmetric relationship (lead story + supporting index, media +
@@ -299,45 +297,6 @@ caption rail); `Breakout` when the media IS the section's subject;
 apply, the preset grids are the right answer — the primitives exist
 to make intentional composition possible, not to make every section
 different.
-
-### 5.4b Hero protagonist vocabulary (Issue #1338, ADR-0028)
-
-A page's first view (`PageSection rhythm="hero"`, one per page) is
-NOT a single syntax. The hero declares WHICH protagonist it carries
-through the closed vocabulary in `src/editorial/hero/vocabulary.ts`;
-the declaration is emitted as `data-hero` on the section and checked
-against the route's `heroVariant` contract entry by composition-lint
-rule **CL-14**.
-
-| variant | protagonist | component | valid when |
-| --- | --- | --- | --- |
-| `statement` | the copy itself | `PageHero` (`primitives/`) | the page's entry IS a statement — contact, links, parked notices. The exception variant: choosing it while the page owns media, data or a classification field is a review finding |
-| `evidence-split` | media/evidence (7/12) beside minimal copy (5/12) | `EvidenceSplitHero` | portfolio indexes, media-bearing projects |
-| `media-band` | viewport-wide media band under the title (`Breakout`) | `MediaBandHero` | home, tools index — a strip of work as the first impression |
-| `data-led` | the page's index/data ledger, full-width under a slim header | `DataLedHero` | `/stack`, `/now`, `/activity` — the answer is a bounded list |
-| `poster` | display typography (JA + EN at display tier) | `PosterHero` | `/about`, `/design-system` — the name set large IS the image |
-| `field-tone` | a non-ground `tone` surface | `FieldToneHero` | facet-bearing indexes, classification-led entries |
-
-Rules:
-
-- The copy grammar is shared: every variant renders the same
-  eyebrow → h1 → lede through `HeroCopy` (`src/editorial/hero/copy.tsx`).
-  What changes is WHERE the protagonist sits on the 12-track grid —
-  the grid stays the consistent substrate for diverse compositions,
-  not a uniformity engine.
-- `statement` is the exception, not the default. A page declares it
-  only when the copy is genuinely the protagonist; the choice is
-  recorded per route in `quality/composition-contract.json`
-  (`routes[].heroVariant`) and a mismatch is a Blocking verdict.
-- Media-led variants (`media-band`, `evidence-split`) must actually
-  carry media in the hero — CL-14 fails a text-only render of a
-  media declaration. `field-tone` must sit on a non-ground tone.
-- Custom heroes that do not use a variant component still declare
-  through `PageSection hero="<variant>"`; an undeclared hero on a
-  declared route fails closed.
-- Migrating an existing page to a non-statement variant is a
-  per-page change (Epic #1266 wave 3, Issue B) — this vocabulary
-  makes the migration possible and lintable, it does not force it.
 
 ### 5.5 SectionHeading
 
@@ -437,7 +396,7 @@ Before a public surface PR merges:
 7. No third copy of a styling literal (C-7).
 8. Public pages curate; enumerations live on index routes (C-8).
 9. The rendered page passes the visual review in
-   `docs/runbook/ui-visual-review.md` — whitespace, alignment,
+   `docs/runbook/review/ui-visual.md` — whitespace, alignment,
    proximity, contrast, repetition, eye flow, density and color-field
    composition judged on desktop/mobile × light/dark captures, not
    on code or axe output alone.
@@ -445,7 +404,3 @@ Before a public surface PR merges:
     Blocking Error for the changed routes, and every Warning it
     raises is either resolved or carried into the visual review as
     a required input (`docs/visual/composition-principles.md`).
-11. The page's hero declares its protagonist variant (§5.4b): the
-    `data-hero` value matches the route's `heroVariant` contract
-    entry, and `statement` is used only where the copy is the
-    protagonist (CL-14).

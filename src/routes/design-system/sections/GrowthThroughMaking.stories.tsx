@@ -1,13 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { css } from '../../../../styled-system/css';
-import { Badge } from '../../../editorial/primitives/Badge';
-import { Container } from '../../../editorial/primitives/Container';
-import { SectionHeading } from '../../../editorial/primitives/SectionHeading';
+import { SectionHeading } from '../../../editorial/primitives/blocks/SectionHeading.tsx';
+import { Badge } from '../../../editorial/primitives/controls/Badge.tsx';
+import { Container } from '../../../editorial/primitives/layout/Container.tsx';
 import {
 	GROWTH_THROUGH_MAKING,
 	type GrowthBlock,
 	type GrowthSection,
-} from './GrowthThroughMaking.preview';
+} from './widgets/GrowthThroughMaking.preview.ts';
 
 /**
  * Preview of the growth-through-making content specification
@@ -16,7 +16,7 @@ import {
  * The preview renders the SAME strings the specification carries
  * (`docs/personal/growth-through-making.md`), not a paraphrase: the
  * data module holds them, and
- * `scripts/check-growth-through-making-preview-parity.test.mjs`
+ * `scripts/parity/site/through-making.test.mjs`
  * fails when the Markdown and the preview stop agreeing.
  *
  * The story composes the shipped `editorial` primitives only — no
@@ -36,13 +36,6 @@ const SECTION_KIND_LABEL: Record<GrowthSection['kind'], string> = {
 	'held-case': '保留',
 	implementation: '実装',
 	open: '未確認',
-};
-
-/** The Japanese label of a block kind, used as the block badge. */
-const BLOCK_KIND_LABEL: Record<GrowthBlock['kind'], string> = {
-	list: '規則',
-	case: '事例',
-	held: '保留',
 };
 
 const bodyClassName = css({

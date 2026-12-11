@@ -10,7 +10,7 @@
 | 項目 | 値 |
 | --- | --- |
 | 描画対象 | `src/routes/design-system/sections/GrowthThroughMaking.stories.tsx` の `Default` story（story 自身の `render()` 出力を描画） |
-| capture 手段 | `node scripts/capture-growth-through-making.mjs`（`.tmp/` に Vite harness を生成 → loopback 配信 → Playwright Chromium → `sharp` で WebP 化） |
+| capture 手段 | `node scripts/capture-growth/through-making.mjs`（`.tmp/` に Vite harness を生成 → loopback 配信 → Playwright Chromium → `sharp` で WebP 化） |
 | 描画 CSS | リポジトリの Panda 設定（`postcss.config.mjs` → `panda.config.ts`）を harness の Vite build に渡したもの。すなわち実際の `src/styles.css` |
 | viewport / DPR | 1440 x 900 / 1（`fullPage` 撮影） |
 | 成果物サイズ | 960 x 4225 px、**258 kB** WebP（quality 80 / effort 6、budget 300 kB） |
@@ -21,7 +21,7 @@
 
 `storybook dev` 自体は **起動でき、story も描画できる**（2026-10-31 に実測: `pnpm exec storybook dev --port 6013` → index 200、`iframe.html?id=<story id>` が story の本文を描画。起動時に `Missing required secrets for Worker "my-web-2026"` と表示されるが、これは `@cloudflare/vite-plugin` が出す警告であって dev server の起動を止めない）。この repository は既に `pnpm run a11y:axe-storybook:ci` で Storybook dev 上の story に axe をかけている。
 
-一方で **`pnpm run build-storybook` はこの repository では manager-only の静的ビルドになる**（`@storybook/react-vite` builder がプロジェクトの `vite.config.ts` を merge し、Cloudflare / TanStack Start plugin が preview の出力先を取る。出力に `iframe.html` が無く `sb-manager/` しか残らない — 2026-10-31 に再実測）。同じ事実を `scripts/capture-error-state-gallery.mjs`（#501）と `scripts/capture-a11y-table-code.mjs`（#407）が記録している。
+一方で **`pnpm run build-storybook` はこの repository では manager-only の静的ビルドになる**（`@storybook/react-vite` builder がプロジェクトの `vite.config.ts` を merge し、Cloudflare / TanStack Start plugin が preview の出力先を取る。出力に `iframe.html` が無く `sb-manager/` しか残らない — 2026-10-31 に再実測）。同じ事実を `scripts/capture-error/state-gallery.mjs`（#501）と `scripts/capture-a11y/code/snippet.mjs`（#407）が記録している。
 
 capture は長-lived な dev server に依存しないため `.tmp/` に Vite harness を生成し、**shipped story module を直接 import** して、その story が持つ `render()` 出力をレンダリングする。harness が描くものは「Copied した preview」ではなく「shipping されている preview そのもの」なので、capture と Storybook surface は乖離しない。
 
@@ -63,7 +63,7 @@ _document title / section 見出し / sub-heading / 箇条書きの検証は enc
 
 ## 4. 本文との一致（parity gate）
 
-本文 `docs/personal/growth-through-making.md` と preview データ `src/routes/design-system/sections/GrowthThroughMaking.preview.ts` の一致は `scripts/check-growth-through-making-preview-parity.test.mjs` が検証する（`pnpm run test` が `scripts/*.test.mjs` を discovery する）。
+本文 `docs/personal/growth-through-making.md` と preview データ `src/routes/design-system/sections/widgets/GrowthThroughMaking.preview.ts` の一致は `scripts/parity/site/through-making.test.mjs` が検証する（`pnpm run test` が `scripts/*.test.mjs` を discovery する）。
 
 - `##` 見出し / `###` 見出し / 箇条書きの項目 / 段落が preview データと一致する。
 - 片側にしか存在しない見出しや事例は fail する（差分は「保留」として Markdown に明記してから直す運用）。
@@ -74,12 +74,12 @@ capture はこの parity gate の**別**の検証である。parity gate は「M
 
 ```bash
 # 検証画像（.webp）を再生成する
-node scripts/capture-growth-through-making.mjs
+node scripts/capture-growth/through-making.mjs
 # → docs/verification/vision/growth-case-study-preview.webp
 # → .tmp/growth-through-making/report.json（観測値と判定）
 
 # 本文と preview の一致を検証する
-node --experimental-strip-types --test scripts/check-growth-through-making-preview-parity.test.mjs
+node --experimental-strip-types --test scripts/parity/site/through-making.test.mjs
 ```
 
 capture script は `package.json` に登録していない（`pnpm run` ではなく `node scripts/...` で実行する）。option は `--screenshot=` / `--json-out=` / `--width=` / `--height=` / `--no-build` / `--no-capture`。

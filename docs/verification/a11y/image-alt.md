@@ -29,7 +29,7 @@
 
 | 基準 | レベル | 該当箇所 | 判定 |
 | --- | --- | --- | --- |
-| SC 1.1.1 Non-text Content | A | 出荷するすべての `<img>` | 適合 — `alt` の有無・空/空白の別・装飾印の有無を機械検査（`scripts/check-a11y-image-alt.mjs`） |
+| SC 1.1.1 Non-text Content | A | 出荷するすべての `<img>` | 適合 — `alt` の有無・空/空白の別・装飾印の有無を機械検査（`scripts/check-a11y-image/alt.mjs`） |
 
 ## 規則一覧
 
@@ -65,9 +65,9 @@ gate 導入時に `src/**` で 2 件の違反が見つかり、どちらも「�
 | ファイル | 修正前 | 修正後 | 理由 |
 | --- | --- | --- | --- |
 | `src/home/access/tiles.tsx` | `<img alt="" />` | `<img alt="" aria-hidden="true" />` | 桁のビットマップは装飾。親要素が `role="img"` と実数の `aria-label` を持ち、ビットマップ自体は情報を持たない |
-| `src/admin/images/images.tsx` | `<img alt="" />` | `<img alt="" aria-hidden="true" />` | サムネイルは装飾。行のテキスト（id / content type / size / digest）がファイルの同一性を担保し、アップロード画像には作者が書いた説明が存在しない |
+| `src/admin/media/images.tsx` | `<img alt="" />` | `<img alt="" aria-hidden="true" />` | サムネイルは装飾。行のテキスト（id / content type / size / digest）がファイルの同一性を担保し、アップロード画像には作者が書いた説明が存在しない |
 
-`src/portfolio/components/PortfolioMedia.tsx` の `alt={media.alt}` は実行時に決まる式なので、
+`src/portfolio/components/lists/Media.tsx` の `alt={media.alt}` は実行時に決まる式なので、
 gate はこれを「機械では決められない（`dynamic-alt`）」として合格扱いにし、
 **空でないことの担保は別の契約**（portfolio の media seed に対する
 `content:links:check` の `E107 image-alt-missing`）が担っている。
@@ -82,7 +82,7 @@ gate 自身が違反として検出する。
 さらに `pass/` のファイルが `<img>` を 1 つも含まない場合（= 空化されている場合）は
 `fixture-pass-no-image` として失敗する（空の pass fixture はどの rule も
 証明しないので、緑のままであってはならない）。
-テスト（`scripts/check-a11y-image-alt.test.mjs`）はさらに、fixture ディレクトリの一覧と
+テスト（`scripts/check-a11y-image/alt.test.mjs`）はさらに、fixture ディレクトリの一覧と
 期待表が**完全一致**すること（1 個落としても気付けないテストにしない）を assert する。
 
 | ディレクトリ | ファイル | 期待される結果 |
@@ -113,7 +113,7 @@ gate 自身が違反として検出する。
 
 | 検査 | 内容 | 判定方法 |
 | --- | --- | --- |
-| `img-missing-alt` | 出荷する `<img>` がすべて `alt` を宣言している | コメント除去後のソース走査（`scripts/check-a11y-image-alt.mjs`） |
+| `img-missing-alt` | 出荷する `<img>` がすべて `alt` を宣言している | コメント除去後のソース走査（`scripts/check-a11y-image/alt.mjs`） |
 | `img-empty-alt-not-decorative` | `alt=""` には必ず装飾印がある | 同上 |
 | `img-alt-blank` | 空白のみの `alt` が 1 件も無い | 同上 |
 | `img-alt-empty` | 意図された装飾画像が数え上げられる（合格行） | 同上 |
@@ -155,7 +155,7 @@ WebP 版。PNG はリポジトリに置いていない — capture script が `.
 ```bash
 pnpm run a11y:image-alt:check        # 機械検査（gate）
 pnpm run capture:a11y-image-alt      # Chromium で実測して WebP を生成
-node --test scripts/check-a11y-image-alt.test.mjs scripts/capture-a11y-image-alt.test.mjs
+node --test scripts/check-a11y-image/alt.test.mjs scripts/capture-a11y/forms/alt.test.mjs
 ```
 
 ## 誤検知（false positive）が起きたときの対処

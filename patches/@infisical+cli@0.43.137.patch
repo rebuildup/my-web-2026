@@ -1,0 +1,30 @@
+diff --git a/src/index.cjs b/src/index.cjs
+--- a/src/index.cjs
++++ b/src/index.cjs
+@@ -146,16 +146,13 @@ async function main() {
+     } else {
+       // For tar.gz files, we stream
+-      await new Promise((resolve, reject) => {
+-        const outStream = stream.Readable.fromWeb(response.body)
+-          .pipe(zlib.createGunzip())
+-          .pipe(
+-            tar.x({
+-              C: path.join(outputDir),
+-              filter: (path) => path === "infisical",
+-            })
+-          );
+-
+-        outStream.on("error", reject);
+-        outStream.on("close", resolve);
+-      });
++      // --- patch: rebuildup/my-web-2026 Issue #1430 -----------------------
++      // tar@8 (required to clear GHSA-25mm-r35j-6hgm) replaced the Node
++      // stream return value of tar.x() with Promise-based extract() taking
++      // a Web ReadableStream directly and auto-decompressing gzip.
++      await tar.x({
++        input: response.body,
++        C: path.join(outputDir),
++        filter: (entryPath) => entryPath === "infisical",
++      });
++      // --- end patch ------------------------------------------------------
+     }

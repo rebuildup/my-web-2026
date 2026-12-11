@@ -1,4 +1,4 @@
-import type { ActivityTimelineItem } from './contract';
+import type { ActivityTimelineItem } from './contract.ts';
 
 /**
  * Source adapters — project each source's OWN record into timeline
@@ -6,8 +6,8 @@ import type { ActivityTimelineItem } from './contract';
  *
  * The inputs are narrow structural types, NOT the owner contracts:
  * `GitHubFeedItemLike` is satisfied by `HomeGitHubActivityFeedItem`
- * (`src/home/activity/contract.ts`) and `PortfolioWorkLike` by
- * `PortfolioProject` (`src/portfolio/schema.ts`) without this module
+ * (`src/home/feed/contract.ts`) and `PortfolioWorkLike` by
+ * `PortfolioProject` (`src/portfolio/data/schema.ts`) without this module
  * importing either owner. The route layer (or a later server
  * function) owns the adaptation call; the FILTER rules — which
  * records become timeline items — live here so every consumer gets
@@ -78,19 +78,6 @@ export interface PortfolioWorkLike {
 	/** Epoch milliseconds — the authored period start. */
 	readonly periodStart: number;
 	readonly periodLabel?: string | null;
-	/**
-	 * The project's one-line summary (Issue #1319) — carried through
-	 * to the highlight card verbatim; the adapter itself never reads
-	 * it, so an absent value simply prints nothing.
-	 */
-	readonly summary?: string | null;
-	/**
-	 * `owner/name` of the repository the project's `repo` link points
-	 * at (Issue #1319), already parsed and validated by the caller.
-	 * The route assembly uses it to join a GitHub release event to
-	 * the work that repository produced; the adapter never reads it.
-	 */
-	readonly repoFullName?: string | null;
 	/**
 	 * The project's published cover (Issue #1297), already resolved
 	 * to a displayable URL by the caller. Absent or `null` means the

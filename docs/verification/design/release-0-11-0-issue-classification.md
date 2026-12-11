@@ -20,7 +20,7 @@
 
 | AC | 判定 | 証拠 |
 | --- | --- | --- |
-| semantic tokens mono.* 再アンカー | PASS | `src/editorial/semantic-tokens.ts`、`docs/verification/design/` |
+| semantic tokens mono.* 再アンカー | PASS | `src/editorial/type/semantic-tokens.ts`、`docs/verification/design/` |
 | status hue（緑/赤/橙）なし | PASS | src 全体 grep 0 件、StateMark は形状+語+借用色 |
 | CTA/focus/選択が墨 | PASS | `bg.accent`/`text.accent`/`border.focus` = ink 系 |
 | 彩色面積 5% 以下を実測 | PASS | PR #1093 `887-current/` 16 capture、最大 3.24%（`/` 390px light） |
@@ -62,7 +62,7 @@
 
 ## copy approval pending（owner 未承認のまま）
 
-v0.11.0 関連の pending レコード（`quality/copy-editorial-approvals.json`）:
+v0.11.0 関連の pending レコード（`quality/text/editorial-approvals.json`）:
 `issue-382` `issue-383` `issue-390` `510-parity-check` `issue-352`
 `352-activity-route` `334-event-links` `issue-518`。
 `copy:approval:check --allow-unreviewed` で warning として可視化。

@@ -3,7 +3,7 @@
  *
  * A project introduction is a committed SNAPSHOT of a limited,
  * allowlisted view of a public upstream README. The snapshot is
- * produced offline by `scripts/sync-project-introductions.mjs`; the
+ * produced offline by `scripts/sync/project-introductions.mjs`; the
  * Worker never calls GitHub for this page.
  *
  * The schema below is the reader half of that contract. It is
@@ -18,7 +18,7 @@ export const SUPPORTED_SNAPSHOT_SCHEMA_VERSION = 1;
 /**
  * A snapshot older than this is displayed as "not current".
  *
- * `scripts/_project-introduction.test.mjs` asserts this literal matches
+ * `scripts/_project/introduction.test.mjs` asserts this literal matches
  * the writer's constant, so the gate and the page cannot disagree.
  */
 export const MAX_AGE_HOURS = 336;
@@ -69,7 +69,7 @@ export interface IntroductionSection {
 }
 
 /** One related repository named by the upstream README. */
-export interface RelatedRepository {
+export interface RelatedRepo {
 	readonly repo: string;
 	readonly url: string;
 	readonly label: string;
@@ -80,7 +80,7 @@ export interface ProjectIntroduction {
 	readonly title: string;
 	readonly lead: readonly RichTextNode[];
 	readonly sections: readonly IntroductionSection[];
-	readonly relatedRepositories: readonly RelatedRepository[];
+	readonly 'relatedRepositories': readonly RelatedRepo[];
 }
 
 /** A committed snapshot as written by the sync script. */

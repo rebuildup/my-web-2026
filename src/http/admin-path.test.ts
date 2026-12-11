@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isAdminPath } from './admin-path';
+import { isAdminPath } from './admin-path.ts';
 
 /**
  * Admin path classification (Issue #654, Issue #700).
@@ -11,12 +11,12 @@ import { isAdminPath } from './admin-path';
  * question the router answers differently from a naive prefix match.
  *
  * The rule itself — how a request path is READ — is owned by
- * `src/i18n/router-path.ts` (Issue #700) and is shared with the
+ * `src/i18n/router/path.ts` (Issue #700) and is shared with the
  * analytics mount gate, so the two surfaces cannot classify one request
  * as two things. This file pins the boundary's own use of it.
  *
  * The router's matching inputs, verified at the Worker entry in
- * `test/integration/html-cache-policy.test.ts`:
+ * `test/contract/cache/html-policy.test.ts`:
  *
  *   - static segments are compared case-insensitively
  *     (`caseSensitive: false` is the default and `src/router.tsx` does

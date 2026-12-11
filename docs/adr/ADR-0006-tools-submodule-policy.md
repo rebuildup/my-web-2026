@@ -50,10 +50,10 @@ my-web-2026/
     inventory.md       # durable inventory of every known Tool
     runbook.md         # operator-facing integration runbook
   scripts/
-    check-tools-manifest.mjs   # verifies registry + gitlink SHAs
-    check-tools-manifest.test.mjs
-    build-tools.mjs           # builds + collects same_origin_static tools
-    build-tools.test.mjs
+    scripts/check-tools/manifest.mjs   # verifies registry + gitlink SHAs
+    scripts/check-tools/manifest.test.mjs
+    scripts/build/tools.mjs           # builds + collects same_origin_static tools
+    scripts/build/tools.test.mjs
   dist/client/tools/   # BUILD ARTEFACT (git-ignored)
     <slug>/
       app/             # the Tool's static bundle (issue #81 decision)
@@ -69,7 +69,7 @@ purpose**:
   a time. Editing the Tool's source happens in the Tool repo, not
   here.
 - `dist/client/tools/<slug>/app/` is a build artefact emitted by
-  `scripts/build-tools.mjs`. It is git-ignored, ephemeral, and
+  `scripts/build/tools.mjs`. It is git-ignored, ephemeral, and
   regenerated every `pnpm run build`. The `/app/` sub-namespace under
   the slug keeps the iframe route (`/tools/<slug>`) and the artefact
   root (`/tools/<slug>/app/`) from colliding: TanStack Start serves
@@ -99,7 +99,7 @@ purpose**:
   build orchestrator dispatches on `build.package_manager`.
 
 These rules are enforced mechanically by
-`scripts/check-architecture.mjs` (Tool-boundary pass). A violation
+`scripts/check/repo/architecture.mjs` (Tool-boundary pass). A violation
 breaks `pnpm run validate:fast`.
 
 ### 3. Integration contract
@@ -137,7 +137,7 @@ A Tool is integrated through a registry entry in
   - `same_origin_static` — the Tool is served from the parent's
     Static Assets under `/tools/<slug>/app/...`. Requires the
     `external/<slug>/` submodule to be checked out at
-    `source.pinned_sha`; `scripts/build-tools.mjs` runs the build and
+    `source.pinned_sha`; `scripts/build/tools.mjs` runs the build and
     copies the artefact to `dist/client/tools/<slug>/app/`.
     Optionally sets `delivery.entry_html` (defaults to
     `<artifact_path>/index.html`) and `delivery.iframe.{sandbox,
@@ -163,14 +163,14 @@ submodule is a normal PR with:
 
 - Updated `.gitmodules` and `external/<slug>/.git` HEAD
 - The new pinned SHA recorded in `src/tools/manifest.json`
-- The integration test (`scripts/check-tools-manifest.mjs`) green for
+- The integration test (`scripts/check-tools/manifest.mjs`) green for
   the new SHA
 
 Submodule floats / auto-updates are not used.
 
 ### 5. Build orchestration ownership
 
-`scripts/build-tools.mjs` is the single source of truth for turning
+`scripts/build/tools.mjs` is the single source of truth for turning
 checked-out Tool submodules into collected artefacts. The host's
 `pnpm run build` invokes it (or the orchestrator is wired into the
 host build by `vite.config.ts` via a build hook — see #81 for the
@@ -220,7 +220,7 @@ case — at the end of Issue #80, all 14 Tools are SKIPPED.
   `src/tools/manifest.json` to see exactly which Tools are
   integrated, which are blocked on Tool-side fixes, and which require
   external hosting.
-- `scripts/check-tools-manifest.mjs` mechanically enforces the
+- `scripts/check-tools/manifest.mjs` mechanically enforces the
   mechanical contract (slug grammar, SHA format, gitlink SHA match,
   cross-tool uniqueness) so a future drift is caught at `pnpm run
   validate:fast`.
@@ -234,7 +234,7 @@ case — at the end of Issue #80, all 14 Tools are SKIPPED.
 - Submodule bumps are extra ceremony compared to a flat monorepo.
 - Two package managers coexist in the parent (pnpm 12.3.x as the
   default; bun is accepted inside the Tool submodules only when the
-  Tool itself declares it). `scripts/check-tools-manifest.mjs`
+  Tool itself declares it). `scripts/check-tools/manifest.mjs`
   enforces this.
 
 ## Re-evaluation triggers

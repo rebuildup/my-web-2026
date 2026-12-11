@@ -28,7 +28,7 @@ branch: `903` / base: `release-0-8-1` @ **`e32f1684`**
 
 ## 1. なぜ preview では検証不能で、dev では検証可能か
 
-コード（`src/portfolio/media.ts`）:
+コード（`src/portfolio/media/assets.ts`）:
 
 - `mediaBase()`（`:98`）の解決順: ① `MEDIA_PUBLIC_BASE_URL` → ② `MY_WEB_2026_DATA_SOURCE` が
   あれば `DEVELOPMENT_MEDIA_BASE = '/media'`（`:88`、相対） → ③ どちらも無ければ `null`
@@ -55,7 +55,7 @@ branch: `903` / base: `release-0-8-1` @ **`e32f1684`**
 
 - harness: `.tmp/903-capture.mjs`（#887 stage-5 harness の派生。**gitignored・未追跡**。
   server を `pnpm preview` から `pnpm dev` に変更し、roster を `/portfolio` 系に限定したもの）
-- server: `node scripts/e2e-local-bootstrap.mjs --port=17093 -- pnpm dev -- --port 17093 --strictPort`
+- server: `node scripts/tasks/bootstrap.mjs --port=17093 -- pnpm dev -- --port 17093 --strictPort`
   （local D1/R2 state `.tmp/d1state/v3` を使用。migrate + seed は idempotent）
 - roster: 起動後に `/portfolio` の SSR HTML から `a[href^="/portfolio/"]` を discovery（66 detail）
   + `/portfolio` 自身 = 67
@@ -104,7 +104,7 @@ branch: `903` / base: `release-0-8-1` @ **`e32f1684`**
 ## 4. curl 証跡（dev origin、2026-11-05 01:43 JST）
 
 ```sh
-# server: node scripts/e2e-local-bootstrap.mjs --port=17097 -- pnpm dev -- --port 17097 --strictPort
+# server: node scripts/tasks/bootstrap.mjs --port=17097 -- pnpm dev -- --port 17097 --strictPort
 
 $ curl -s http://127.0.0.1:17097/portfolio | grep -c 'https://rebuildup.dev/media/'
 0
@@ -137,7 +137,7 @@ status=200 type=image/gif bytes=298372
 
 - **production の media 描画**: 本番 R2 未移行（#850）。本セッションの本番 GET は
   **未実施**（#887 §6 の 2026-11-04 実測 404 を引用）。本番への書き込みも行っていない。
-- **preview harness の改善**: `src/portfolio/media.ts` の fail-closed 契約は変更していない。
+- **preview harness の改善**: `src/portfolio/media/assets.ts` の fail-closed 契約は変更していない。
   preview でも media 描画を検証可能にするかは owner 判断（#903 の完了条件）。
 - **img 不在 172 capture**: `<img>` が無いだけで、画像の描画を示していない。
 - Chromium 単独・静止画・interaction / hover / focus は未検証。
@@ -151,7 +151,7 @@ status=200 type=image/gif bytes=298372
 node .tmp/903-capture.mjs                 # CAPTURE_PORT 既定 17093
 
 # curl 証跡（別ターミナル）
-node scripts/e2e-local-bootstrap.mjs --port=17097 -- pnpm dev -- --port 17097 --strictPort
+node scripts/tasks/bootstrap.mjs --port=17097 -- pnpm dev -- --port 17097 --strictPort
 curl -s http://127.0.0.1:17097/portfolio | grep -c 'https://rebuildup.dev/media/'   # → 0
 curl -s -o /dev/null -w '%{http_code} %{content_type} %{size_download}\n' \
   http://127.0.0.1:17097/media/<key>                                                  # → 200 image/* <bytes>
@@ -159,4 +159,4 @@ curl -s -o /dev/null -w '%{http_code} %{content_type} %{size_download}\n' \
 
 > `.tmp/903-capture.mjs` は gitignored・未追跡（#887 の harness も同様に未追跡）。
 > 手順の実体は §2 の記述が正であり、roster 発見・eager/decode・tile 分割はすべて
-> `scripts/e2e-local-bootstrap.mjs`（tracked）と §2 の記述から再現できる。
+> `scripts/tasks/bootstrap.mjs`（tracked）と §2 の記述から再現できる。

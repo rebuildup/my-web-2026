@@ -4,7 +4,7 @@
  * `migrations/0003_reactions.sql` is the source of truth for the
  * column shape; this file is the typed projection used by both the
  * router (`src/http/reactions/router.ts`) and the admin server
- * functions (`src/admin/images/load.ts`).
+ * functions (`src/admin/media/load.ts`).
  *
  * Field conventions:
  *   - timestamps are Unix milliseconds (D1 has no native datetime).
@@ -132,7 +132,7 @@ interface ReactionBody {
  * The `kind`-conditional rule (`emoji` codepoint cap vs. `image` id
  * grammar) needs the discriminator, so this is a plain throwing
  * validator rather than a flat Zod object. The boundary wraps it —
- * `jsonBody(parseReactionInput)` in `src/http/validation.ts` converts
+ * `jsonBody(parseReactionInput)` in `src/http/core/validation.ts` converts
  * the throw into the defined `400 invalid_body` envelope.
  */
 export function parseReactionInput(body: unknown): ReactionInputValue {

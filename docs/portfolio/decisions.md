@@ -18,7 +18,7 @@ TEXT column on `portfolio_project`.
   (`develop` | `video` | `design` | `other`) and small
   (≤ 4 values). A separate table adds JOIN overhead and an
   extra migration for no query-shape benefit at the current scale.
-- `docs/domain/capabilities.md` treats `work-dev` /
+- `docs/domain/surface/capabilities.md` treats `work-dev` /
   `work-video` / `work-design` as facet candidates, not as
   independent capabilities. Until that distinction becomes load-
   bearing, a JSON column is the simplest surface.
@@ -45,7 +45,7 @@ have to change — only the storage shape.
 
 **Cross-references.**
 
-- `src/portfolio/schema.ts` — documents the JSON encoding.
+- `src/portfolio/data/schema.ts` — documents the JSON encoding.
 - `migrations/0007_portfolio.sql` — CHECK constraint enforces
   that each facet value is from the closed enum.
 - `src/portfolio/load.ts` — the `intersectsAny` helper is the
@@ -62,7 +62,7 @@ delivery is deferred to Issue #77.
 - `portfolio_media` table with full metadata
   (`r2_key`, `content_type`, `width`, `height`, `alt`, `caption`,
   `is_cover`, `display_order`).
-- `composeMediaUrl(env, r2Key)` in `src/portfolio/media.ts`
+- `composeMediaUrl(env, r2Key)` in `src/portfolio/media/assets.ts`
   returning `null` while the public route is undecided.
 - `R2_KEY_REGEX` validation that keeps accidental path traversal
   out of whatever URL builder we eventually ship.
@@ -95,8 +95,8 @@ and the security surface. Issue #76 should not lock it in.
 
 **Cross-references.**
 
-- `src/portfolio/media.ts` — composition entry point.
-- `src/portfolio/schema.ts` — `PortfolioMedia.url: string | null`.
+- `src/portfolio/media/assets.ts` — composition entry point.
+- `src/portfolio/data/schema.ts` — `PortfolioMedia.url: string | null`.
 - `migrations/0007_portfolio.sql` — `portfolio_media` shape.
 
 ## Decision 3 — public visibility is the only contract this loader exposes
@@ -171,7 +171,7 @@ when a client ships a stale cursor.
 
 **Cross-references.**
 
-- `src/portfolio/schema.ts` — `PortfolioCursor` + `encodeCursor` +
+- `src/portfolio/data/schema.ts` — `PortfolioCursor` + `encodeCursor` +
   `decodeCursor`.
 - `src/portfolio/load.ts` — the SQL `WHERE` chain + `nextCursor`
   construction.
@@ -196,7 +196,7 @@ operator runtime action.
 > `MEDIA_PUBLIC_BASE_URL` points at `https://rebuildup.dev/media`.
 > The custom domain remains attached only as the break-glass rollback
 > and its retirement is an operator step — see
-> [`docs/security/r2-media-visibility.md`](../security/r2-media-visibility.md)
+> [`docs/security/data/r2-media-visibility.md`](../security/data/r2-media-visibility.md)
 > and [`docs/verification/security/r2-public-delivery-gate.md`](../verification/security/r2-public-delivery-gate.md).
 > The comparison below is kept as the record of why Decision 5 was
 > accepted at the time.
@@ -252,7 +252,7 @@ content that is identical for every visitor.
   exercises the placeholder branch by default; the variable can
   be set explicitly when the operator wants to test the
   custom-domain path locally.
-- `src/portfolio/media.ts` — `composeMediaUrl` returns the
+- `src/portfolio/media/assets.ts` — `composeMediaUrl` returns the
   custom-domain URL when `env.MEDIA` is configured AND a
   `MEDIA_PUBLIC_BASE_URL` is available (read from `env`). When
   neither is set, it still returns `null` so the UI's
@@ -282,9 +282,9 @@ metadata (alt / caption / displayOrder) is reachable.
 
 **Cross-references.**
 
-- `src/portfolio/media.ts` — `composeMediaUrl` updated to compose
+- `src/portfolio/media/assets.ts` — `composeMediaUrl` updated to compose
   the custom-domain URL when the env is configured.
-- `src/portfolio/components/PortfolioMedia.tsx` — placeholder
+- `src/portfolio/components/lists/Media.tsx` — placeholder
   rendering branch.
 - `migrations/0007_portfolio.sql` — `portfolio_media` shape
   unchanged.
@@ -296,13 +296,13 @@ images may be*. Once the custom domain is attached (a Cloudflare
 account setting; this repository cannot confirm the production
 attachment), any key that exists in the bucket is readable by anyone
 who can guess it, so `composeMediaUrl` now consults the R2 visibility
-boundary (`src/cloudflare/media-visibility.ts`) and returns `null` for
+boundary (`src/cloudflare/media/visibility.ts`) and returns `null` for
 any key outside a declared public namespace. The decision itself is
 unchanged — public delivery via a custom domain is still the right
 mechanism for published portfolio media — but the namespace contract,
 the code paths it is enforced on, and the bucket-level obligation that
 follows from it are now written down in
-[`docs/security/r2-media-visibility.md`](../security/r2-media-visibility.md).
+[`docs/security/data/r2-media-visibility.md`](../security/data/r2-media-visibility.md).
 
 **Amendment (Issue #577) — owner chose (a): an enforced read-only
 key-set audit.**
@@ -321,11 +321,11 @@ contract on the thing the repository can actually observe: the bucket's
 key set.
 
 - `pnpm run r2:media:audit` (implementation:
-  `scripts/check-r2-media-key-set.mjs`, policy seam:
-  `scripts/_r2-media-key-set.mjs`) reads the `MEDIA` bucket's key set
+  `scripts/check-r2-media/key-set.mjs`, policy seam:
+  `scripts/lib/runtime/key-set.mjs`) reads the `MEDIA` bucket's key set
   **read-only** and classifies every key with `isPublicMediaKey` — the
   same predicate `composeMediaUrl` and `getImageStream` call, read from
-  `src/cloudflare/media-visibility.ts` and never re-declared in the
+  `src/cloudflare/media/visibility.ts` and never re-declared in the
   script.
 - One key outside `PUBLIC_MEDIA_PREFIXES` fails the release gate.
 - **Fail-closed:** a missing R2 credential, an API failure, an
@@ -334,7 +334,7 @@ key set.
   pass and there is no `--allow-unknown` flag.
 - **Status-only output:** verdict, counts and reason codes only — no
   object key, no key fragment, no credential, no raw CLI error text
-  (`docs/runbook/infisical-secrets.md` is the precedent). The rendered
+  (`docs/runbook/secrets/infisical.md` is the precedent). The rendered
   report is checked against the keys it audited before it is written.
 - **Operator-run, not a CI step:** no workflow under
   `.github/workflows/` holds a Cloudflare credential, so CI cannot
@@ -354,9 +354,9 @@ attached at all; and buckets of 1000 keys or more, which the driver
 cannot page (a full page is reported as `listing_incomplete` rather than
 read as a whole bucket). The full scope table, the procedure and the
 failure playbook are in
-[`docs/security/r2-media-visibility.md`](../security/r2-media-visibility.md)
+[`docs/security/data/r2-media-visibility.md`](../security/data/r2-media-visibility.md)
 and
-[`docs/runbook/r2-media-key-set-audit.md`](../runbook/r2-media-key-set-audit.md).
+[`docs/runbook/data/r2-media-key-set-audit.md`](../runbook/data/r2-media-key-set-audit.md).
 
 **Effect on Issue #459.** Its acceptance item 1 — an executable
 enforcement of the public delivery surface, not a documentation
@@ -378,7 +378,7 @@ nothing, and the only trace of an attack attempt is gone.
 
 **Decision.**
 
-- `classifyHref` (`src/portfolio/markdown.lexer.ts`) is the **single
+- `classifyHref` (`src/portfolio/markdown/lexer.ts`) is the **single
   href oracle**. `safeHref` / `isExternalHref` are compatibility
   wrappers over it, so no caller can hold a second opinion about what
   is safe.
@@ -393,7 +393,7 @@ nothing, and the only trace of an attack attempt is gone.
   `scheme-not-allowed`, `encoded-scheme`, `unparsable`) so the visible
   error names the actual cause.
 - Notion-derived HTML has exactly one entry point,
-  `sanitizeNotionHtml` (`src/portfolio/markdown.notion.ts`): element
+  `sanitizeNotionHtml` (`src/portfolio/markdown/notion.ts`): element
   and attribute allow lists, active subtrees dropped, URL attributes
   delegated to `classifyHref`, refusals returned rather than
   discarded, no exceptions on malformed input.
@@ -416,8 +416,8 @@ would also pass "nothing executes" while destroying the evidence.
 
 **Cross-references.**
 
-- `src/portfolio/markdown.lexer.ts` — the oracle.
-- `src/portfolio/markdown.notion.ts` — the HTML adapter.
+- `src/portfolio/markdown/lexer.ts` — the oracle.
+- `src/portfolio/markdown/notion.ts` — the HTML adapter.
 - `test/fixtures/markdown-xss-fixtures.ts` — the shared corpus.
 - `docs/security.md` §"Markdown / Notion-derived HTML input boundary".
 ## Decision 7 — unsupported Markdown degrades to literal text, and locale stays opt-in
@@ -464,7 +464,7 @@ runtime.
   only the inline code-span form stays literal. Meaning survives in
   all three cases, but the SHAPE does not, and an operator has to be
   told that rather than discovering it in production. All three
-  behaviours are pinned by `src/portfolio/markdown.safety.test.tsx` and
+  behaviours are pinned by `src/portfolio/markdown/safety.test.tsx` and
   stated per-construct in `docs/portfolio/markdown-format.md` § 3.
 - **Safety, typography and text quality are three separate claims.**
   The renderer owns the first two and can be tested for them. It owns
@@ -497,6 +497,6 @@ anchor left to inherit the target.)
   unsupported-syntax matrix and the reproduction commands.
 - `src/portfolio/fixtures/markdown/` — the two fixtures the suite,
   the Storybook stories and the report generator all read.
-- `src/portfolio/markdown.safety.test.tsx` — the fixture-level suite.
-- `scripts/markdown-format-report.mjs` — the verification report whose
+- `src/portfolio/markdown/safety.test.tsx` — the fixture-level suite.
+- `scripts/markdown/format-report.mjs` — the verification report whose
   screenshot the Issue asks for.

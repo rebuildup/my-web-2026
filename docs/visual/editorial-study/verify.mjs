@@ -9,10 +9,10 @@ import { chromium } from '@playwright/test';
 
 const require = createRequire(import.meta.url);
 const directory = path.dirname(fileURLToPath(import.meta.url));
-const repository = path.resolve(directory, '../../..');
+const repo = path.resolve(directory, '../../..');
 const source = await readFile(path.join(directory, 'index.html'), 'utf8');
 const digest = (bytes) => createHash('sha256').update(bytes).digest('hex');
-const snapshot = JSON.parse(await readFile(path.join(repository, 'src/portfolio/notion/generated/snapshot.json'), 'utf8'));
+const snapshot = JSON.parse(await readFile(path.join(repo, 'src/portfolio/notion/generated/snapshot.json'), 'utf8'));
 const entry = '/docs/visual/editorial-study/index.html';
 const types = { '.html': 'text/html; charset=utf-8', '.webp': 'image/webp', '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml' };
 const server = createServer(async (request, response) => {
@@ -23,7 +23,7 @@ const server = createServer(async (request, response) => {
 		|| /^\/public\/pets\/melty\/[\w-]+\.webp$/.test(pathname);
 	if (!allowed) { response.writeHead(404).end(); return; }
 	try {
-		const body = await readFile(path.join(repository, pathname));
+		const body = await readFile(path.join(repo, pathname));
 		response.writeHead(200, { 'Content-Type': types[path.extname(pathname)] ?? 'text/plain; charset=utf-8' }).end(body);
 	} catch { response.writeHead(404).end(); }
 });

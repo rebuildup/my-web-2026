@@ -1,14 +1,14 @@
 import { css } from '../../../styled-system/css';
-import { Badge } from '../../editorial/primitives/Badge';
-import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
-import { TextLink } from '../../editorial/primitives/TextLink';
-import { bodySansMd, noteSansSmBody } from '../../editorial/primitives/shared-styles';
+import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
+import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
+import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
+import { bodySansMd, noteSansSmBody } from '../../editorial/primitives/type/shared-styles.ts';
 import {
 	SKILL_CATEGORY_LABELS,
 	type SkillCategory,
 	type SkillEntry,
 	groupSkillsByContext,
-} from '../skills';
+} from '../profile/skills.ts';
 
 /**
  * SkillsList — the evidence-linked skills view, grouped by the body
@@ -16,7 +16,7 @@ import {
  * Issue #1296 presentation).
  *
  * Presentation only: it renders whatever `skills` it is given. The
- * data contract lives in `src/about/skills.ts` — every entry already
+ * data contract lives in `src/about/profile/skills.ts` — every entry already
  * carries its evidence links, the current/past split, its primary
  * `context`, and (by construction) no proficiency claim.
  *

@@ -35,12 +35,12 @@
  *     same D1 binding (no HTTP boundary crossing).
  */
 
-import { EMOJI_SLUG_REGEX, MAX_EMOJI_SLUG_LEN } from './slug-regex';
+import { EMOJI_SLUG_REGEX, MAX_EMOJI_SLUG_LEN } from './slug-regex.ts';
 import {
 	MAX_CODEPOINT_LEN,
 	validateCodepoint as validateCodepointImpl,
 	validateSlug as validateSlugImpl,
-} from './slug-validate';
+} from './slug-validate.ts';
 
 // Re-export the slug regex / length / codepoint validator so the
 // single canonical import path is `reactions/emoji-catalog`.
@@ -110,7 +110,7 @@ export async function loadCatalog(
 /**
  * Load every catalog row including disabled ones, with timestamps and
  * `created_by` so the admin UI can show audit information. Used by
- * `src/admin/emoji-catalog/load.ts`. Returns rows sorted by slug.
+ * `src/admin/emoji/load.ts`. Returns rows sorted by slug.
  */
 export async function listAllCatalogEntriesForAdmin(
 	db: D1Database,

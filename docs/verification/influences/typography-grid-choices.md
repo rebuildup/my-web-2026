@@ -10,7 +10,7 @@
 | 項目 | 値 |
 | --- | --- |
 | 描画対象 | `src/personal/typography-grid-swiss/TypographyGridChoices.stories.tsx` の `Default` story（story 自身の `render:` が返すツリーをそのまま描画） |
-| capture 手段 | `node scripts/capture-typography-grid-choices.mjs`（`.tmp/` に Vite harness を生成 → loopback 配信 → Playwright Chromium → `sharp` で WebP 化） |
+| capture 手段 | `node scripts/capture-typography/grid-choices.mjs`（`.tmp/` に Vite harness を生成 → loopback 配信 → Playwright Chromium → `sharp` で WebP 化） |
 | 描画 CSS | リポジトリの Panda 設定（`postcss.config.mjs` → `panda.config.ts`）を harness の Vite build に渡したもの。すなわち実際の `src/styles.css` |
 | viewport / DPR | 1440 x 900 / 2（`fullPage` 撮影。描画後のページ高は 7496 CSS px） |
 | 生成物サイズ | 900 x 4685 px、**281 kB** WebP（quality 80、budget 300 kB） |
@@ -30,7 +30,7 @@
 
 `storybook dev` 自体は **起動でき、story も描画できる**（2026-10-31 に実測: `pnpm exec storybook dev --port 6013` → index 200、`iframe.html?id=<story id>` が story の本文を描画。起動時に `Missing required secrets for Worker "my-web-2026"` と表示されるが、これは `@cloudflare/vite-plugin` が出す警告であって dev server の起動を止めない）。この repository は既に `pnpm run a11y:axe-storybook:ci` で Storybook dev 上の story に axe をかけている。
 
-一方で **`pnpm run build-storybook` はこの repository では manager-only の静的ビルドになる**（`@storybook/react-vite` builder がプロジェクトの `vite.config.ts` を merge し、Cloudflare / TanStack Start plugin が preview の出力先を取る。出力に `iframe.html` が無く `sb-manager/` しか残らない — 2026-10-31 に再実測）。同じ事実を `scripts/capture-error-state-gallery.mjs`（#501）と `scripts/capture-a11y-table-code.mjs`（#407）が記録している。
+一方で **`pnpm run build-storybook` はこの repository では manager-only の静的ビルドになる**（`@storybook/react-vite` builder がプロジェクトの `vite.config.ts` を merge し、Cloudflare / TanStack Start plugin が preview の出力先を取る。出力に `iframe.html` が無く `sb-manager/` しか残らない — 2026-10-31 に再実測）。同じ事実を `scripts/capture-error/state-gallery.mjs`（#501）と `scripts/capture-a11y/code/snippet.mjs`（#407）が記録している。
 
 capture は長-lived な dev server に依存しないため `.tmp/` に Vite harness を生成し、**shipped story module を直接 import** して、その story の `render:` が返すツリーを描画する。この story は `component` + `args` ではなく `render:` を宣言しているため、harness は「同等の component/args の組」ではなく **story が返す render 出力そのもの** を描画する。harness が描くものは「Copied した preview」ではなく「shipping されている preview そのもの」なので、capture と Storybook surface は乖離しない。
 
@@ -67,7 +67,7 @@ capture は長-lived な dev server に依存しないため `.tmp/` に Vite ha
 
 ## 4. 本文との一致（parity gate）
 
-本文 `docs/influences/typography-grid-swiss-design.md` と preview データ `src/personal/typography-grid-swiss/TypographyGridChoices.preview.ts` の一致は `scripts/check-typography-grid-choices-preview-parity.test.mjs` が検証する（`##` 見出し / `###` 見出し / 箇条書き / 段落 / metadata）。
+本文 `docs/influences/typography-grid-swiss-design.md` と preview データ `src/personal/typography-grid-swiss/TypographyGridChoices.preview.ts` の一致は `scripts/parity/personal/grid-choices.test.mjs` が検証する（`##` 見出し / `###` 見出し / 箇条書き / 段落 / metadata）。
 
 本 capture はその parity gate の **別 half** である。parity gate は「本文と preview データが一致しているか」を見るが、**preview が実際に描画されているか**は見ていない。capture は描画された DOM を見る。
 
@@ -75,12 +75,12 @@ capture は長-lived な dev server に依存しないため `.tmp/` に Vite ha
 
 ```bash
 # 検証画像（.webp）を再生成する
-node scripts/capture-typography-grid-choices.mjs
+node scripts/capture-typography/grid-choices.mjs
 # → docs/verification/influences/typography-grid-choices.webp
 # → .tmp/typography-grid-choices/report.json（観測値と判定）
 
 # 本文と preview の一致を検証する
-node --experimental-strip-types --test scripts/check-typography-grid-choices-preview-parity.test.mjs
+node --experimental-strip-types --test scripts/parity/personal/grid-choices.test.mjs
 ```
 
 capture script は `package.json` に登録していない（並列 PR の conflict を避けるため。`pnpm run` ではなく `node scripts/...` で実行する）。§7 の未決事項を参照。
@@ -95,6 +95,6 @@ capture script は `package.json` に登録していない（並列 PR の confl
 
 ## 7. 残存の未決事項
 
-- **`pnpm run knip:check` は green（141 findings / 141 baselined / 0 new）。** `knip.json` の entry には `scripts/*.test.mjs` が含まれるため、`scripts/capture-typography-grid-choices.test.mjs` が本 script を import する時点で本 script は unused 扱いにならない。`package.json` の scripts には登録していない（並列 PR との conflict を避けるため）。§5 の `node scripts/...` で実行できる。
+- **`pnpm run knip:check` は green（141 findings / 141 baselined / 0 new）。** `knip.json` の entry には `scripts/*.test.mjs` が含まれるため、`scripts/capture-typography/grid-choices.test.mjs` が本 script を import する時点で本 script は unused 扱いにならない。`package.json` の scripts には登録していない（並列 PR との conflict を避けるため）。§5 の `node scripts/...` で実行できる。
 - `src/personal/**` は新しい owner ディレクトリとして未登録（owner 登録は別 PR）。本 Issue の範囲は「記録の文書 + 単独 preview + 一致検証 + 検証画像」であり、owner 登録そのものは含めない。
 - Miro の付箋本文は閲覧できないため、付箋内の詳細・時系列・数値・評価・軸の優先順位は本文側で「未確認（owner 確認待ち）」と明示してある。確認後に本文を書き換える場合、本文と preview の parity gate が落ちるため、preview データも同時に更新する必要がある。

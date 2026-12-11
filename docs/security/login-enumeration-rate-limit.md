@@ -22,9 +22,9 @@ for the decision this implements.
 
 ## The pinned configuration
 
-All of it lives in `src/cloudflare/auth/better-auth.ts` and is asserted
-in `src/cloudflare/auth/better-auth.test.ts` (config level) plus
-`test/integration/auth-login-hardening.test.ts` (runtime behaviour).
+All of it lives in `src/cloudflare/identity/better-auth.ts` and is asserted
+in `src/cloudflare/identity/better-auth.test.ts` (config level) plus
+`test/contract/auth/login-hardening.test.ts` (runtime behaviour).
 
 | Setting | Value | Why it is stated explicitly |
 | --- | --- | --- |
@@ -116,7 +116,7 @@ whole response. Consequences worth knowing:
 ## Reproducing
 
 ```sh
-pnpm exec vitest run test/integration/auth-login-hardening.test.ts
+pnpm exec vitest run test/contract/auth/login-hardening.test.ts
 ```
 
 The suite prints the measured matrix between
@@ -181,6 +181,6 @@ pnpm run verification:login-rate-limit
 
 | Change | Touch |
 | --- | --- |
-| Budget / window / enablement | `src/cloudflare/auth/better-auth.ts` **and** `src/cloudflare/auth/better-auth.test.ts` **and** `test/integration/auth-login-hardening.test.ts` (it asserts the exact status sequence and the `X-Retry-After` bound) |
+| Budget / window / enablement | `src/cloudflare/identity/better-auth.ts` **and** `src/cloudflare/identity/better-auth.test.ts` **and** `test/contract/auth/login-hardening.test.ts` (it asserts the exact status sequence and the `X-Retry-After` bound) |
 | Client IP source | same three files, plus `src/http/middleware/rate-limit.ts` if the boundary middleware should key on the same header |
 | Durable storage | new migration + `wrangler.jsonc` / `cloudflare.config.ts` / `vitest.config.ts` bindings + an ADR |

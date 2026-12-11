@@ -166,7 +166,7 @@ push run を `refs/heads/887`、PR run を `refs/pull/888/merge` に割り当て
 
 `validate` ジョブは 1 つのまま、ステップを step level の `if:` で振り分けます
 （ジョブ間・ワークフロー間への移動は禁止 —
-`check-release-gate-coverage.mjs` / `check-asvs-coverage.mjs` は
+`scripts/check-release/gate-coverage.mjs` / `scripts/check-asvs/coverage.mjs` は
 `jobs.validate.steps[*].run` をこのファイルから読むため）。命名した条件集合は:
 
 - **full_validation** = `pull_request`（base 任意） | `workflow_dispatch` |
@@ -188,7 +188,7 @@ push run を `refs/heads/887`、PR run を `refs/pull/888/merge` に割り当て
 
 Issue の記載では `artifact:attestation:check` が manifest を書くとあります。
 `package.json` が実際に公開している動詞を確認したところ、生成できるのは
-**`pnpm run artifact:attestation:check`（= `node scripts/check-artifact-attestation.mjs`
+**`pnpm run artifact:attestation:check`（= `node scripts/check-artifact/attestation.mjs`
 のデフォルトモード）だけ**でした（`artifact:attestation:report` は別物、
 生成用の `:generate` 等の script は存在しない）。デフォルトモードは
 「`release-assets/supply-chain/<version>/artifact-attestation.json` を生成し、
@@ -225,7 +225,7 @@ pull_request 専用のままです — dispatch には diff がありません�
   - `validate:integration` は `fast` の 67 ステップを平坦に含む。fast を別
     プロセスで再実行していない。
   - `pnpm run test` は 1 回だけ。`storybook:ownership:check`（21.2 s）と
-    `check-storybook-ownership.test.mjs`（22.9 s）は、後者が一時ディレクトリ
+    `scripts/check-storybook/ownership.test.mjs`（22.9 s）は、後者が一時ディレクトリ
     の fixture に対する checker 実行という別物で、同じリポジトリ状態を二度
     検査していない。
   - **2 回目の `build:cf:production`（18.3 s）は重複ではない**:
@@ -246,7 +246,7 @@ pull_request 専用のままです — dispatch には diff がありません�
 - PR 専用の diff 判定ステップ（head-ref policy、copy editorial、日本語コピー
   レポート）の `pull_request` 条件。
 - **`continue-on-error` の追加、gate の削除、gate を `ci.yml` 外へ移すこと
-  — 0 件。** `check-e2e-d1-bootstrap.test.mjs` が要求する Playwright E2E
+  — 0 件。** `scripts/check/repo/bootstrap.test.mjs` が要求する Playwright E2E
   ステップの厳格さ（`continue-on-error` なし / release-* 条件の保持）も維持。
 - `docs/development.md` の契約文（すでに正しい）。
 - `docs/release.md` の公開リポジトリ ruleset 必須項目リスト（line ~117:
@@ -353,7 +353,7 @@ project-init の ADR-0033（適応的スケジューリング）が扱うのは
    記録する。**満たされない場合はこの変更を差し戻す。**
 2. `pull_request` レッグが 1 本でも required check として弱くなった形跡
    （merge ref 検証の欠落、`continue-on-error` の混入）があれば差し戻し。
-   `check-release-gate-coverage.mjs` / `check-asvs-coverage.mjs` /
+   `scripts/check-release/gate-coverage.mjs` / `scripts/check-asvs/coverage.mjs` /
    `ci:pins:check` が green でなくなれば差し戻し。
 3. dispatch が push より少ない成果物（manifest / bytes）を作る事実が確認
    されたら、その設計は誤りとして直す（§4.2）。
@@ -366,16 +366,16 @@ project-init の ADR-0033（適応的スケジューリング）が扱うのは
 | --- | --- |
 | `pnpm run lint:ci`（actionlint v1.7.12、`ci.yml` の expression 含む） | exit 0 |
 | `pnpm run ci:pins:check` | exit 0 — `findings: 0`、`status: PASS (workflows 6, jobs 7, pins 40, waivers 0)` |
-| `pnpm run release:gate:check`（`check-release-gate-coverage.mjs` の script 名はこれ） | exit 0 — `release gate ledger OK: 36 pass, 2 not run, 5 N/A` |
-| `pnpm run asvs:check`（`asvs:coverage:check` は存在しない。実体は `check-asvs-coverage.mjs`） | exit 0 — `45 selected, 29 pass, 0 fail, 6 not run (unverified), 10 N/A` |
+| `pnpm run release:gate:check`（`scripts/check-release/gate-coverage.mjs` の script 名はこれ） | exit 0 — `release gate ledger OK: 36 pass, 2 not run, 5 N/A` |
+| `pnpm run asvs:check`（`asvs:coverage:check` は存在しない。実体は `scripts/check-asvs/coverage.mjs`） | exit 0 — `45 selected, 29 pass, 0 fail, 6 not run (unverified), 10 N/A` |
 | `pnpm run validate:integration` | 最終コミット（clean ツリー）に対して実行。結果は PR #898 本文の gates 表に記録する |
 
 補足（ローカル実行の経緯・自分で確認した事実）:
 
 - 初回のローカル `validate:integration` は step 39/80 で
-  `test/integration/session-logout.test.ts` の warm-up hook timeout
+  `test/contract/auth/session-logout.test.ts` の warm-up hook timeout
   （10 s、`test/setup/warm-up.ts:60`）により失敗。同一ファイルの単体実行
-  （`npx vitest run test/integration/session-logout.test.ts`）は green
+  （`npx vitest run test/contract/auth/session-logout.test.ts`）は green
   （9 passed / 1 expected fail）、同一 SHA の GitHub CI（run 41827977968）も
   green であり、共有マシンの並行負荷起因の一過性と確認した。
 - 2 回目の実行は 80/80 中 79 まで通り、最後の `artifact:attestation:check` が

@@ -6,7 +6,7 @@ import {
 	getEnabledReactionTargetKeys,
 	getReactionTarget,
 	isValidReactionTarget,
-} from './targets';
+} from './targets.ts';
 
 /**
  * Contract tests for the reaction target registry (Issue #934).
@@ -48,7 +48,7 @@ describe('reaction targets registry', () => {
 	it('rejects disabled targets', () => {
 		// The current registry has no disabled targets, but the function
 		// must be ready for future opt-out without removing the entry.
-		const disabledTarget = { key: 'disabled-page', label: 'Disabled', enabled: false } as const;
+		const _disabledTarget = { key: 'disabled-page', label: 'Disabled', enabled: false } as const;
 		// We can't easily mutate the frozen registry in tests, but we
 		// verify the logic by checking that a non-enabled entry would fail.
 		// The implementation uses `target?.enabled ?? false`, so undefined

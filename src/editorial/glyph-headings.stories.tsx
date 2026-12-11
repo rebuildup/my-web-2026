@@ -1,18 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { css } from '../../styled-system/css';
-import {
-	GLYPH_HEADING_FIXTURES,
-	type GlyphHeadingSample,
-	glyphSampleCodePoints,
-} from '../i18n/glyphs.fixture';
-import { describeUnicode } from '../i18n/unicode';
+import { GLYPH_HEADING_FIXTURES, type GlyphHeadingSample } from '../i18n/locale/glyphs.fixture.ts';
+import { describeUnicode } from '../i18n/text/unicode.ts';
 
 /**
  * Storybook preview for the Issue #432 heading-glyph fixture.
  *
  * What this shows
  * ---------------
- * The fr / de / pt / ru heading samples from `src/i18n/glyphs.fixture.ts`
+ * The fr / de / pt / ru heading samples from `src/i18n/locale/glyphs.fixture.ts`
  * rendered with the **shipped** type stack: an `<h3>` (which
  * `src/styles.css` gives the `heading` family through
  * `:where(h1, h2, h3)`) for a `heading`-tier sample, body text for a
@@ -35,7 +31,7 @@ import { describeUnicode } from '../i18n/unicode';
  * line between copy quality (the editor's job, not measured here) and
  * typography (the font stack's job, measured here). The measured
  * artefact is `docs/verification/i18n/diacritic-cyrillic-font.webp`,
- * captured by `scripts/capture-glyph-coverage.mjs`.
+ * captured by `scripts/capture/site/coverage.mjs`.
  *
  * Locale is opt-in per row
  * ------------------------
@@ -303,7 +299,7 @@ const meta = {
 		docs: {
 			description: {
 				component:
-					'fr / de / pt / ru 見出しの合字・結合記号・キリル文字 fixture（Issue #432）。数据的実体は `src/i18n/glyphs.fixture.ts`、描画は出荷済み token を使う。',
+					'fr / de / pt / ru 見出しの合字・結合記号・キリル文字 fixture（Issue #432）。数据的実体は `src/i18n/locale/glyphs.fixture.ts`、描画は出荷済み token を使う。',
 			},
 		},
 	},

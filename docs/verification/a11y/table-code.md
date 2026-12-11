@@ -1,6 +1,6 @@
 # 表とコードブロックの読みやすさを検証する（Issue #407）
 
-> 検証対象: `src/editorial/table-code.tsx`（`DataTable` / `CodeBlock` / `TableCodeFixture`）と、
+> 検証対象: `src/editorial/blocks/table.tsx`（`DataTable` / `CodeBlock` / `TableCodeFixture`）と、
 > それが公開されている既存の画面 `/design-system` の 09 セクション。
 > 実運用の代表例として `/portfolio/[slug]` の Markdown 本文のコードブロック
 > （`src/portfolio/components/Markdown.tsx`）も同じ契約を通している。
@@ -40,7 +40,7 @@
 
 | 検査 | 内容 | 判定方法 |
 | --- | --- | --- |
-| `table-outside-primitive` | `src/**` に、`<caption>` または全ヘッダセルの `scope` を欠く `<table>` が 1 つも無い | コメント除去後のソース走査（`scripts/check-table-code-a11y.mjs`） |
+| `table-outside-primitive` | `src/**` に、`<caption>` または全ヘッダセルの `scope` を欠く `<table>` が 1 つも無い | コメント除去後のソース走査（`scripts/check-table/code-a11y.mjs`） |
 | `scroll-container-outside-primitive` | `src/**` に手書きの `overflowX: 'auto'` が 1 つも無い | 同上 |
 | `primitive-contract-missing` | primitive が `caption` / `scope` / `tabIndex` / `aria-labelledby` / `overflowX` を持ち続けている | 同上 |
 | `fixture-state-missing` | fixture の 4 状態がちょうど揃っている | 同上 |
@@ -56,12 +56,12 @@
 - 320 px および 400 % ズームでの読みやすさの判断
 - compact（縮小表示）の密度が妥当か
 
-この 5 項目は `scripts/check-table-code-a11y.mjs` の出力でも
+この 5 項目は `scripts/check-table/code-a11y.mjs` の出力でも
 「not machine-checked」として明示され、検証画像内にも同じ文言が印字される。
 
 ## 4 状態の再現（Issue 完了条件 2）
 
-`src/editorial/table-code.fixture.ts` の `TABLE_CODE_CASE_IDS` は
+`src/editorial/blocks/table.fixture.ts` の `TABLE_CODE_CASE_IDS` は
 `01-normal` / `02-empty` / `03-failure` / `04-compact` の 4 つで、
 **この集合そのものを** 機械検査と capture が assert する（fewer states だと落ちる）。
 
@@ -94,14 +94,14 @@ Storybook（`editorial/Table & readability`）の 2 箇所。未確定なペー�
 ```bash
 pnpm run a11y:table:code:check        # 機械検査（gate）
 pnpm run capture:a11y:table-code      # Chromium で実測して WebP を生成
-pnpm exec vitest run src/editorial/table-code.test.tsx
-node --test scripts/check-table-code-a11y.test.mjs scripts/capture-a11y-table-code.test.mjs
+pnpm exec vitest run src/editorial/blocks/table.test.tsx
+node --test scripts/check-table/code-a11y.test.mjs scripts/capture-a11y/code/table.test.mjs
 ```
 
 ## 既知の制約
 
 - **portfolio のコードブロックに独自 caption は無い。**
-  `src/portfolio/markdown.safety.test.tsx` は「レンダラが本文に無い文言を公開してはいけない」
+  `src/portfolio/markdown/safety.test.tsx` は「レンダラが本文に無い文言を公開してはいけない」
   を契約としており、renderer 由来の "Code example" のようなラベルは置けない。
   そのため fence の言語 token があればそれを領域名として使い、無ければ無名のまま
   （フォーカス可能性と内部スクロールは確保する）。author 由来の per-block caption を

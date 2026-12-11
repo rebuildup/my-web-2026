@@ -1,5 +1,5 @@
 import { createServerFn } from '@tanstack/react-start';
-import type { BilingualText, PublicDataLifecycleEntry } from '../../privacy/data-lifecycle';
+import type { BilingualText, PublicDataLifecycleEntry } from '../../privacy/data-lifecycle.ts';
 
 /**
  * The published data-lifecycle wording for the footer notice
@@ -22,7 +22,7 @@ export interface PrivacyNoticeData {
 export const getPrivacyNoticeData = createServerFn({ method: 'GET' }).handler(
 	async (): Promise<PrivacyNoticeData> => {
 		const { getPublishedPublicDataLifecycle, PUBLIC_DELETION_REQUEST_CHANNEL } = await import(
-			'../../privacy/data-lifecycle'
+			'../../privacy/data-lifecycle.ts'
 		);
 		return {
 			entries: getPublishedPublicDataLifecycle(),
@@ -45,7 +45,7 @@ export interface CompactPrivacyNoticeData {
 
 export const getCompactPrivacyNotice = createServerFn({ method: 'GET' }).handler(
 	async (): Promise<CompactPrivacyNoticeData> => {
-		const { PUBLIC_COMPACT_DATA_NOTICE } = await import('../../privacy/data-lifecycle');
+		const { PUBLIC_COMPACT_DATA_NOTICE } = await import('../../privacy/data-lifecycle.ts');
 		return PUBLIC_COMPACT_DATA_NOTICE;
 	},
 );

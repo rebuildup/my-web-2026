@@ -1,6 +1,6 @@
 # L-C 実画面レビュー記録（Issue #1135 / #1136 / #1163 / #1167 / #1172 / #1173 / #1174）
 
-> `docs/runbook/ui-visual-review.md`（L-C）と `docs/adr/ADR-0023`（L-B）の
+> `docs/runbook/review/ui-visual.md`（L-C）と `docs/adr/ADR-0023`（L-B）の
 > 間に位置する、**実際の画面画像に基づく評価の記録**。
 > 機械判定（composition lint）が PASS する画面にも視覚的欠陥は残る —
 > この記録はその差を証拠として残す場所である。
@@ -37,9 +37,9 @@
 
 ```bash
 pnpm run dev                 # 別 terminal で開発サーバ
-node scripts/capture-design-matrix.mjs http://127.0.0.1:3000 --routes=/,/about,/portfolio
-node scripts/collect-composition.mjs --base-url=http://127.0.0.1:3000
-node scripts/composition-lint.mjs
+node scripts/capture/design/matrix.mjs http://127.0.0.1:3000 --routes=/,/about,/portfolio
+node scripts/collect/composition.mjs --base-url=http://127.0.0.1:3000
+node scripts/collect/composition-lint.mjs
 ```
 
 判定は `design-skills` の `composition-review` Skill（原則カード）に従い、
@@ -104,7 +104,7 @@ node scripts/composition-lint.mjs
   契約に §5.3.1「狭い viewport — 通行帯を予約しない」を追加し、表的契約に
   「全 viewport で自動表示 / 狭い viewport は通行帯を予約しない」を明記。
 - 検証: モバイル実測（390×844）— companion は x=306..366 / y=708..772（右下）、
-  召喚ボタン 0 個、横スクロールなし。ブラウザテスト `e2e/pet-companion.spec.ts` が
+  召喚ボタン 0 個、横スクロールなし。ブラウザテスト `browser/pages/pet-companion.spec.ts` が
   自動表示・ボタンなし・右下配置・行頭を覆わないことを固定。
 - 影響: major ／ 確度: high ／ 検出: rendered + DOM geometry
 - 証拠: `mobile-companion--{before,after}.webp`
@@ -139,7 +139,7 @@ node scripts/composition-lint.mjs
 - 観察: `/about` `/tools` `/stack` `/activity` `/now` `/links` `/contact` `/keyboard` は
   entry が左のタイトルブロックだけで、1440px の右半分が空域。
 - 判断: **HOME の非対称 hero を機械的にコピーしない**。構成（2 列・12 track・
-  下端揃え）はデザインシステムが持ち（`src/editorial/primitives/PageHero.tsx`）、
+  下端揃え）はデザインシステムが持ち（`src/editorial/primitives/blocks/PageHero.tsx`）、
   **右列の中身は各ページが持つ**。
 - 対応: `/about` narrative index（7 section への index、リンク付き）、
   `/tools` カタログの inventory（available / in preparation の先頭 6 件 + 他 N 件）、
@@ -217,8 +217,8 @@ node scripts/composition-lint.mjs
 | hero 欠落の fail-open | CL-6 修正 | blocking | `negative/text-only-portfolio` |
 | 面積だけでは media 対応を判定できない | CL-6 修正 | blocking — ラスター画像必须 | `positive/media-led-detail` |
 | block 種別列を構成証拠と誤認 | CL-7 修正 | 視覚順の変化を証拠にする | `negative/mobile-kind-shift` / `positive/mobile-reading-order` |
-| prose 免除がルート全体 | CL-11 修正 | 免除は名前指定の section 単位 | `scripts/judge-composition.test.mjs` |
-| PageHero の h1 が gate に見えない | heading-landmarks gate に PageHero を登録（#1183） | `<PageHero …>` を level-1 heading として数える | `scripts/check-a11y-heading-landmarks.mjs` |
+| prose 免除がルート全体 | CL-11 修正 | 免除は名前指定の section 単位 | `scripts/judge/composition.test.mjs` |
+| PageHero の h1 が gate に見えない | heading-landmarks gate に PageHero を登録（#1183） | `<PageHero …>` を level-1 heading として数える | `scripts/check-a11y/landmarks/rules.mjs` |
 | `/now` に h1 が無い | route に PageHero を追加（#1185） | entry の題名と規模の一文を hero が担う | `src/routes/now.tsx` |
 
 **CL-12 の指標は「比率」ではなく「絶対の空き（px）」**。比率（0.42 vs 0.21）では
@@ -249,9 +249,9 @@ node scripts/composition-lint.mjs
 
 ## 7. 参照
 
-- runbook: `docs/runbook/ui-visual-review.md`
+- runbook: `docs/runbook/review/ui-visual.md`
 - 原則対応表: `docs/visual/composition-principles.md`
 - ADR: `docs/adr/ADR-0022-editorial-composition-contract.md` /
   `docs/adr/ADR-0023-composition-lint-rendered-contract.md`
-- 機械判定: `quality/composition-contract.json` / `scripts/judge-composition.mjs`
+- 機械判定: `quality/composition-contract.json` / `scripts/judge/composition.mjs`
 - companion 契約: `docs/domain/pet-companion.md` §5.2 / §5.3.1 / §5.4

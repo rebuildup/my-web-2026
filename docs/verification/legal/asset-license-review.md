@@ -11,7 +11,7 @@
 | --- | --- |
 | 描画対象 | `src/legal/AssetLicenseReview.stories.tsx` の `AssetLicenseReviewGallery`（shipped story module を harness が直接 import して描画） |
 | データ | **commit 済みの記録** `quality/asset-license-inventory.json`（story が import）。手書きのサンプルではない — 誰も出荷しないライセンスを証拠として撮らないため |
-| capture 手段 | `node scripts/capture-asset-license-review.mjs`（`.tmp/` に Vite harness を生成 → loopback 配信 → Playwright Chromium → `sharp` で WebP 化） |
+| capture 手段 | `node scripts/capture-asset/license-review.mjs`（`.tmp/` に Vite harness を生成 → loopback 配信 → Playwright Chromium → `sharp` で WebP 化） |
 | 描画 CSS | リポジトリの Panda 設定（`postcss.config.mjs` → `panda.config.ts`）を harness の Vite build に渡したもの（実際の `src/styles.css`） |
 | viewport / DPR | 1440 x 900 / 1（`fullPage` 撮影） |
 | 生成物サイズ | 1440 x 4242 px、**253 kB** WebP（quality 80、budget 300 kB） |
@@ -22,7 +22,7 @@
 | 再現性 | **encode 段は決定的、ブラウザ撮影は byte 再現ではない**（プロセス間でも差が出る）。再生成は視覚的に同一であることを目標とする |
 | 時刻依存 | なし。`checkedOn` は記録が持つ日付で、`Date.now()` を使わない（Issue #499 の gallery と同じ方針） |
 
-Issue は `.png` 経路を指定しているが、**同名の圧縮 WebP**（幅 1440、quality 80）で commit した。`scripts/capture-asset-license-review.mjs` は `.webp` 以外の出力先を拒否し、PNG はメモリ上の buffer のみでファイルを書かない。これは `release-0-6-3` 以降の `docs/verification/**` 規約（`docs/verification/security/README.md`）に従ったもので、Issue の置き換えは未決の owner 判断ではない。
+Issue は `.png` 経路を指定しているが、**同名の圧縮 WebP**（幅 1440、quality 80）で commit した。`scripts/capture-asset/license-review.mjs` は `.webp` 以外の出力先を拒否し、PNG はメモリ上の buffer のみでファイルを書かない。これは `release-0-6-3` 以降の `docs/verification/**` 規約（`docs/verification/security/README.md`）に従ったもので、Issue の置き換えは未決の owner 判断ではない。
 
 ## 2. 画面が示している条件
 
@@ -80,7 +80,7 @@ Issue は `.png` 経路を指定しているが、**同名の圧縮 WebP**（幅
 ### 3.2 監査対象外（out of scope）とその理由
 
 - **`external/**`（Tool のソースと build 成果物）** — 同じバイトに 2 つの所有者が居ると記録の意味が失われる。Tool のライセンスファイル・lockfile・outbound host は Issue #466 の `quality/tool-artifact-inventory.json` と `pnpm run tools:artifact:check` が所有する。本 gate は verbatim 配信の `public/**`（`AUDITED_ROOTS`）と、`src/**` の import から導出した配信バイト（`SOURCE_ROOTS`）を監査する。Issue #780 以前は前者だけだったため、同じバイトを `src/` に置いて import するだけで gate を回避できた。
-- **`docs/**` / `e2e/**` / `migrations/**` / `scripts/**`** — 訪問者に配信されない。
+- **`docs/**` / `browser/**` / `migrations/**` / `scripts/**`** — 訪問者に配信されない。
 - **`dist/client/**` の Tool 成果物** — build 後にしか存在しない。`publication:check` / `tools:artifact:check` の領域。
 - **R2 の `MEDIA` オブジェクト** — 実行時に書き込まれるため commit 済みの記録では列挙できない。key の公開範囲は Issue #577 の `r2:media:audit` が所有する。
 - **LICENSE の条文解釈** — 本 gate は条文の当否を判定しない。識別子がこのリポジトリが意味しうる値であること、根拠ファイルが存在して変わっていないことだけを検査する。
@@ -121,7 +121,7 @@ Issue は `.png` 経路を指定しているが、**同名の圧縮 WebP**（幅
 | `L017` | info | 検証方法が未検証（= 保留の理由） |
 | `L018` | info | 第三者を同梱しているのにライセンスが記録されていない（= 保留の理由） |
 
-### 4.2 スコープと台帳（`scripts/check-asset-licenses.mjs`）
+### 4.2 スコープと台帳（`scripts/check-asset/licenses.mjs`）
 
 契約の外側で、gate 自身が監査範囲について出す code がある。**どれも権利判定ではない** — 判定の意味は `src/legal/**` のまま変わらない。
 
@@ -146,7 +146,7 @@ pnpm run assets:license:doc     # docs/verification/legal/asset-license-review-r
 pnpm run capture:asset-license-review  # 検証画面（WebP）を再撮影
 
 # テスト（cheap）
-node --test scripts/check-asset-licenses.test.mjs scripts/capture-asset-license-review.test.mjs
+node --test scripts/check-asset/licenses.test.mjs scripts/capture-asset/license-review.test.mjs
 pnpm exec vitest run src/legal
 ```
 
@@ -165,4 +165,4 @@ pnpm exec vitest run src/legal
    - `vite.config.ts` の `~` エイリアスだけを解決する。新しい alias を追加したら `SOURCE_PATH_ALIAS` を同じコミットで更新する（gate のテストが alias 解決を固定している）。
    - 変数に入れた specifier（`import(variable)`）は検出できない。Vite 自身もその形で asset を静的 emit しないため実害はないが、「検出できた集合＝配信集合」ではないことはここに残す。
    - 対象拡張子は `SERVED_SOURCE_ASSET_EXTENSIONS` の allowlist である。新しい種別（例: `.json` を asset として emit する、`.xml`）を増やすときは同じコミットで足す。
-8. **`src/home/digits/*.webp` の 10 件は未レビューのまま**（`S002`、Issue #780）。生成元は `scripts/generate-counter-digits.mjs` だが、ラスタライズ元フォントの権利は未確認で、資産記録の作成は **owner 判断待ち**である。台帳 `quality/asset-license-pending.json` はこの 10 件を「未レビュー」として宣言しているだけで、何も公開可にしていない。
+8. **`src/home/digits/*.webp` の 10 件は未レビューのまま**（`S002`、Issue #780）。生成元は `scripts/generate/counter-digits.mjs` だが、ラスタライズ元フォントの権利は未確認で、資産記録の作成は **owner 判断待ち**である。台帳 `quality/asset-license-pending.json` はこの 10 件を「未レビュー」として宣言しているだけで、何も公開可にしていない。

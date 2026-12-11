@@ -781,3 +781,26 @@ Web 実装へ反映する。art pack を通過しない案の実装差分は行�
 - L `1266-proposal-l` `6526c3c3`: Home の workshop lead works、`/portfolio` の `WorkshopBrowser`、detail の primary action を配線。
 
 検証: 3案とも `pnpm typecheck`、変更ファイルへの `pnpm exec biome check`、`git diff --check` は通過。`pnpm validate:fast` は各 worktree で `format:check` に到達したが、今回の差分ではない既存の未整形 tracked artefact（例: `consent-shot.local.mjs`、`docs/visual/proposals/**` の生成 JSON/HTML）で停止したため、全 gate 完走は未確認。AC-01〜09 の達成や候補比較の完了を意味しない。次は §15.4 の shared editorial map を Home/Portfolio/detail/Now へ拡張し、同じ canon 内容を各案の構図・操作・時間表現へ落とす。
+
+
+### 15.6 §15 再制作の完遂・独立視覚レビュー・AC-01〜09 集約（2026-12-10）
+
+§15.1〜§15.5 の方針に基づき、31 ボードの個別修正と残り variant 制作を停止したまま、確定した共通情報設計（`MultiSlicer` → `宇部高専祭ウェブサイト2025` → `青春コンプレックス`）と作品固有素材対応のうえで、J（SCREENING ROOM）・K（FIELD NOTES）・L（WORKSHOP FLOOR）の 3 案を実 Web 実装として全面再制作し、AC-01〜09 の必要証拠を集約した。
+
+- **共通正本ロック**: 3 ブランチの `src/editorial/{screening,field-notes,workshop}/canon.ts` および `src/routes/portfolio/lead-works.ts` を同一仕様へ揃え、サイト画面スクリーンショットによる代表作代用を廃止。`MultiSlicer` の実装模式図（`slicing-model.svg`）には「実装の模式図 — プラグインの実行結果ではありません」の誠実ラベルを全案で明記し、ADR-0019 `PortfolioEvidenceNotice` を維持した。
+- **3 案の構造再制作**:
+  - **J (`1266-proposal-j`)**: 暗色シネマステージ（Home・Portfolio・Detail・Now・About）、上段スクリーン＋下段 3 連スプロケットフィルムリール（`REEL 01`〜`03`）、`Projectorist` クリップ枠修正、Dark mode 反転不具合（`ScreeningMasthead` / `SceneBreak` / `/contact`）解消。
+  - **K (`1266-proposal-k`)**: クリーム方眼紙＋コバルト `#1d4ed8` CTA、Home 見開き（`FIG.01`+`FIG.02`+`NOTE.01 FIELD COLOPHON`）、`/portfolio` 左縦台帳＋右標本シート、Mobile `/portfolio/multislicer` のタイトル・3 CTA 先頭化、`/now` モバイル横はみ出し解消、`PortfolioArchive` の `link-name` 修正。
+  - **L (`1266-proposal-l`)**: `WorkshopStage` 3 深度パララックス上に代表 3 作品すべてを 1440×900 ファーストビューへ配置（水平継ぎ目線・二重 Melty・6 コマスプライト漏れ解消）、`/portfolio` 上部作業票ピル切替＋傾斜プレート、`/now` の灰色 `"NO COVER PUBLISHED"` 箱廃止・1.75fr:1fr カッティングマット・`captionFlush`・日付折り返し解消、`/about` テープずれ・`label-content-name-mismatch` 解消、Mobile `/portfolio/multislicer` の `JobTicket` 先頭化。
+- **決定論監査（AC-05〜AC-07）**: 3 案とも `typecheck` / `architecture:check` / `log:redaction:check` / `biome check`（変更ファイル）/ `vitest` / `vite build` 通過。18 ルート × Light/Dark の `axe-core`（計 108 件）で **違反 0 件**、18 ルート × Desktop/Mobile のジオメトリ監査（計 108 件）で **横はみ出し 0 件・破損 eager 画像 0 件・生 epoch-ms 0 件**。初回同意・Portfolio 3/3 同期切替・Detail 遷移・`reduced-motion` 全通過、Home CLS ≤ 0.0007。
+- **実サイト動画・原寸静止画・比較シート（AC-05 / AC-06 / AC-08）**:
+  - 各案 4 本の実サイト MP4 動画（`home-scroll-reverse`, `portfolio-journey`, `mobile-journey`, `home-reduced-motion`）を `img/proposals/<name>/video-s15/` へ保存。
+  - 各案 28 枚の原寸 PNG（主要 7 面 × Desktop/Mobile × Light/Dark）を `docs/visual/proposals/<name>/captures/s15-final/` へ保存。
+  - 3 案横並び比較コンタクトシート 10 枚を `docs/visual/comparison/{desktop,mobile}/` へ生成。
+- **独立ビジュアルレビュー（AC-08）**: 外部 `codex exec` が利用上限のため、Goal §7 に従い実装文脈を持たない独立視覚レビュアーによる冷徹批評を 2 段階実施。Pass A（中間 22 枚）の指摘を全面修正後、最終ビルドに対する Pass B で検出された `[defect]` 4 件（J Dark 反転・K Mobile Detail 順・L Mobile Detail 順・L Desktop `/now` 折り返し）をすべて修正し、Pass B-2 → Pass B-3 にて **`ALL 3 PASS`** を取得（記録: `docs/visual/comparison/reviews/pass-{a,b}.md`）。
+- **比較資料更新**: `docs/visual/proposals-v2-comparison-2026.md` に §15 再制作版の構造比較・監査一覧・閲覧導線・採択指針・残余事項を追記。
+- **v0.22.0 (`c4f10adf`) 追従と最終ヘッド（`guard: no violations`・実 pre-commit フック通過）**:
+  - J (`1266-proposal-j`): `022d1e73`（`vitest` 557 PASS・マージ後主要 9 面ライブスモーク + `axe` 0 fails）
+  - K (`1266-proposal-k`): `0dd4ba50`（`vitest` 558 PASS・マージ後主要 9 面ライブスモーク + `axe` 0 fails）
+  - L (`1266-proposal-l`): `578248bd`（`vitest` 581 PASS・マージ後主要 9 面ライブスモーク + `axe` 0 fails）
+  - Goal (`1266-three-design-goal`): 本コミットにて `origin/main` (`v0.22.0`) 追従・比較シート 10 枚・独立レビュー Pass A / B 記録を集約し `origin` へ push。採択・`main` 統合・公開は引き続き owner 判断。

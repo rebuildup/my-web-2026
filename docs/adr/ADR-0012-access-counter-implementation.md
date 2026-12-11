@@ -4,7 +4,7 @@ Status: accepted (Sprint 0.3.0-extended, Ticket F, branch 38)
 
 ## Context
 
-Sprint 0.3.0 plan §Ticket C specified an access-counter backend
+Sprint 0.3.0 plan §Ticket C specified an access backend
 keyed by an opaque `key`, with `(counter_key, principal,
 session_id)` dedup inside a 60-minute window. Branch 35 shipped
 only the rate-limit middleware + `wrangler.jsonc` `ratelimits`

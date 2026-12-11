@@ -1,8 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
-import type { HomeAdProject } from '../home/ads/placements';
-import type { HomeHeroWork } from '../home/hero';
-import { getPrivacyNoticeData } from '../home/privacy/load';
-import { getDiscordPresence } from '../home/public';
+import type { HomeAdProject } from '../home/ads/placements.tsx';
+import { getPrivacyNoticeData } from '../home/privacy/load.ts';
+import { getDiscordPresence } from '../home/public.ts';
 import {
 	HOME_REACTIONS_TARGET,
 	HomePage,
@@ -15,11 +14,11 @@ import {
 	getHomeReactions,
 	getHomeSystemStatus,
 	recordHomeHit,
-} from '../home/public';
-import { SelectedWorks, workMeta } from '../portfolio/components/SelectedWorks';
-import { listPortfolioProjects } from '../portfolio/public';
-import type { PortfolioProject } from '../portfolio/schema';
-import { resolveSelectedWorks } from '../portfolio/selected';
+} from '../home/public.ts';
+import { SelectedWorks } from '../portfolio/components/cards/Works.tsx';
+import type { PortfolioProject } from '../portfolio/data/schema.ts';
+import { resolveSelectedWorks } from '../portfolio/data/selected.ts';
+import { listPortfolioProjects } from '../portfolio/public.ts';
 
 /**
  * TanStack Start route binding for the canonical home surface.
@@ -86,9 +85,6 @@ export const Route = createFileRoute('/')({
 			// pointers) never enters the client bundle.
 			getPrivacyNoticeData(),
 		]);
-		// Issue #1294 — resolved once so the Selected Works band and
-		// the hero's evidence rail (Issue #1339) read the same list.
-		const selectedProjects = resolveSelectedWorks(portfolioProjects ?? []);
 		return {
 			services: SYSTEM_SERVICES,
 			statuses,
@@ -121,12 +117,7 @@ export const Route = createFileRoute('/')({
 			// composition edge: the loader ships the resolved rows and
 			// `HomeRoute` renders the SAME `SelectedWorks` component the
 			// /portfolio index uses, so the two surfaces cannot drift.
-			selectedProjects,
-			// Issue #1339 — the hero's evidence rail: the selection's
-			// lead entries that resolve a usable cover, mapped into the
-			// narrow `HomeHeroWork` shape. Same mapping rule as
-			// `toHomeAdProject`: no cover URL, no exhibit.
-			heroWorks: toHomeHeroWorks(selectedProjects),
+			selectedProjects: resolveSelectedWorks(portfolioProjects ?? []),
 			// Issue #320 — Discord presence card from the D1 snapshot.
 			// Optional: degrades to unavailable when missing/stale.
 			discordPresence,
@@ -140,21 +131,21 @@ export const Route = createFileRoute('/')({
 	 * fallback title (`my-web-2026`) and declared no description and
 	 * no canonical at all — the flagship URL of the site was the one
 	 * page a crawler could not resolve to a canonical document. The
-	 * public-route head gate (`test/integration/seo-head.test.ts`)
+	 * public-route head gate (`test/contract/seo/head.test.ts`)
 	 * now fails on that, which is the point of the gate.
 	 *
 	 * The description restates the page's hero self-introduction
 	 * rather than inventing copy: `src/home/hero.tsx` says the same
 	 * thing on the page, and every claim in it is grounded in
 	 * `docs/personal/domain.md` §8–§9 and the published portfolio
-	 * (`src/portfolio/seed.ts`).
+	 * (`src/portfolio/data/seed.ts`).
 	 *
 	 * Canonical is the origin WITH its trailing slash — `/` is the
 	 * home document and the gate derives the expected value from the
 	 * route id, so `/` and `` must not disagree. The same link is
 	 * also the sitemap entry's target (Issue #420): the sitemap
 	 * contract is that every `<loc>` IS the page's canonical URL, and
-	 * `scripts/check-sitemap-route-coverage.test.mjs` asserts this
+	 * `scripts/check-sitemap/route-coverage.test.mjs` asserts this
 	 * literal and the sitemap inventory agree, so the two cannot
 	 * drift apart silently.
 	 */
@@ -213,32 +204,4 @@ function toHomeAdProject(project: PortfolioProject): HomeAdProject | null {
 		coverUrl: media.url,
 		coverAlt: media.alt || project.title,
 	};
-}
-
-/**
- * Selection rows → the hero rail's narrow exhibit shape (Issue
- * #1339). Up to three entries — the rail is evidence, not a second
- * catalogue — and only rows whose cover resolves a public URL: a
- * work without one is skipped, never rendered as a broken frame.
- * `meta` reuses the exhibition band's own provenance formatter
- * (`workMeta`) so the rail and the band can never disagree about
- * what "2025 — Video production" means.
- */
-function toHomeHeroWorks(projects: readonly PortfolioProject[]): HomeHeroWork[] {
-	const works: HomeHeroWork[] = [];
-	for (const project of projects) {
-		if (works.length >= 3) break;
-		const media = project.media.find((m) => m.isCover) ?? project.media[0];
-		if (!media?.url) continue;
-		works.push({
-			slug: project.slug,
-			title: project.title,
-			meta: workMeta(project),
-			coverUrl: media.url,
-			coverAlt: media.alt || project.title,
-			coverWidth: media.width,
-			coverHeight: media.height,
-		});
-	}
-	return works;
 }

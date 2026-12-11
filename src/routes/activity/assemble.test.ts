@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { HomeGitHubActivity } from '../../home/activity/contract';
-import { assembleActivityPage } from './assemble';
+import type { HomeGitHubActivity } from '../../home/feed/contract.ts';
+import { assembleActivityTimeline } from './assemble.ts';
 
 const GENERATED_AT = '2026-11-21T00:00:00.000Z';
 
@@ -29,17 +29,8 @@ function githubActivity(overrides: Partial<HomeGitHubActivity> = {}): HomeGitHub
 				at: '2026-11-11T09:00:00.000Z',
 			},
 		],
-		topRepos: [
-			{
-				id: 'rebuildup/my-web-2026',
-				name: 'my-web-2026',
-				href: 'https://github.com/rebuildup/my-web-2026',
-				commits: 12,
-				pullRequests: 4,
-				windowDays: 30,
-			},
-		],
-		repoCount: { public: 1, private: 2 },
+		topRepos: [],
+		repoCount: { public: 1, private: 0 },
 		...overrides,
 	};
 }
@@ -53,12 +44,11 @@ const WORK = {
 	periodLabel: '2025-09 - present',
 };
 
-describe('assembleActivityPage', () => {
+describe('assembleActivityTimeline', () => {
 	it('merges release and work items date-descending with per-source health', () => {
-		const { timeline } = assembleActivityPage({
+		const timeline = assembleActivityTimeline({
 			github: githubActivity(),
 			portfolio: [WORK],
-			selectedWorks: [],
 			generatedAt: GENERATED_AT,
 		});
 		expect(timeline.generatedAt).toBe(GENERATED_AT);
@@ -72,10 +62,9 @@ describe('assembleActivityPage', () => {
 	});
 
 	it('reports github and portfolio as failed when their reads return null', () => {
-		const { timeline, highlights } = assembleActivityPage({
+		const timeline = assembleActivityTimeline({
 			github: null,
 			portfolio: null,
-			selectedWorks: [],
 			generatedAt: GENERATED_AT,
 		});
 		expect(timeline.items).toEqual([]);
@@ -84,15 +73,11 @@ describe('assembleActivityPage', () => {
 			{ id: 'portfolio', status: 'failed' },
 			{ id: 'articles', status: 'unconfigured' },
 		]);
-		// A failed GitHub read is null, never a zero window.
-		expect(highlights.windowDays).toBeNull();
-		expect(highlights.repoCount).toBeNull();
-		expect(highlights.measures).toEqual([]);
 	});
 
 	it('passes the public source health through — unconfigured stays unconfigured', () => {
 		const github = githubActivity();
-		const { timeline } = assembleActivityPage({
+		const timeline = assembleActivityTimeline({
 			github: {
 				...github,
 				sources: {
@@ -101,7 +86,6 @@ describe('assembleActivityPage', () => {
 				},
 			},
 			portfolio: [],
-			selectedWorks: [],
 			generatedAt: GENERATED_AT,
 		});
 		// The timeline reads only the public feed, so the private
@@ -110,96 +94,12 @@ describe('assembleActivityPage', () => {
 	});
 
 	it('keeps a partial outage honest: one failed source, one ok source', () => {
-		const { timeline } = assembleActivityPage({
+		const timeline = assembleActivityTimeline({
 			github: githubActivity(),
 			portfolio: null,
-			selectedWorks: [],
 			generatedAt: GENERATED_AT,
 		});
 		expect(timeline.sources.map((s) => s.status)).toEqual(['ok', 'failed', 'unconfigured']);
 		expect(timeline.items).toHaveLength(1);
-	});
-
-	it('joins a release event to the work its repo link names (Issue #1319)', () => {
-		const { timeline, highlights } = assembleActivityPage({
-			github: githubActivity(),
-			portfolio: [
-				{
-					...WORK,
-					repoFullName: 'rebuildup/my-web-2026',
-					summary: 'A personal web platform.',
-				},
-			],
-			selectedWorks: [],
-			generatedAt: GENERATED_AT,
-		});
-		const release = timeline.items.find((item) => item.kind === 'release');
-		expect(release?.relatedWork).toEqual({
-			title: 'Demo Work',
-			href: '/portfolio/demo',
-		});
-		expect(highlights.releases[0]?.relatedWork?.href).toBe('/portfolio/demo');
-	});
-
-	it('never joins a release to a work that is not public+published', () => {
-		const { timeline } = assembleActivityPage({
-			github: githubActivity(),
-			portfolio: [
-				{
-					...WORK,
-					status: 'draft',
-					repoFullName: 'rebuildup/my-web-2026',
-				},
-			],
-			selectedWorks: [],
-			generatedAt: GENERATED_AT,
-		});
-		const release = timeline.items.find((item) => item.kind === 'release');
-		expect(release?.relatedWork).toBeUndefined();
-	});
-
-	it('carries the measured window facts into the highlights', () => {
-		const { highlights } = assembleActivityPage({
-			github: githubActivity(),
-			portfolio: [WORK],
-			selectedWorks: [],
-			generatedAt: GENERATED_AT,
-		});
-		expect(highlights.windowDays).toBe(30);
-		expect(highlights.repoCount).toEqual({ public: 1, private: 2 });
-		expect(highlights.measures).toEqual([
-			{
-				name: 'my-web-2026',
-				href: 'https://github.com/rebuildup/my-web-2026',
-				commits: 12,
-				pullRequests: 4,
-				windowDays: 30,
-			},
-		]);
-		expect(highlights.totals).toEqual({ releases: 1, works: 1 });
-		expect(highlights.releases).toHaveLength(1);
-	});
-
-	it('projects only public selected works into highlight cards, bounded', () => {
-		const selected = [
-			{ ...WORK, slug: 'one', title: 'One', summary: 's1', repoFullName: null },
-			{ ...WORK, slug: 'two', title: 'Two', visibility: 'private', repoFullName: null },
-			{ ...WORK, slug: 'three', title: 'Three', repoFullName: null },
-			{ ...WORK, slug: 'four', title: 'Four', repoFullName: null },
-		];
-		const { highlights } = assembleActivityPage({
-			github: null,
-			portfolio: null,
-			selectedWorks: selected,
-			generatedAt: GENERATED_AT,
-		});
-		// The private work is skipped; the cap keeps the band a summary.
-		expect(highlights.works.map((work) => work.slug)).toEqual(['one', 'three', 'four']);
-		expect(highlights.works[0]).toMatchObject({
-			title: 'One',
-			summary: 's1',
-			periodLabel: '2025-09 - present',
-			href: '/portfolio/one',
-		});
 	});
 });

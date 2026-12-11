@@ -9,7 +9,7 @@
 -- sufficient precondition for minting one. Issue #445 asks for a
 -- re-authentication ("step-up") gate on ONE existing high-risk admin
 -- operation; the operation chosen is **API key creation**
--- (`createApiKey` in `src/admin/keys/load.ts`) because it both issues a
+-- (`createApiKey` in `src/admin/credentials/load.ts`) because it both issues a
 -- secret and grants scopes.
 --
 -- What this table stores
@@ -49,7 +49,7 @@
 -- Schema only. No seed data. Applying this migration to production D1
 -- is a release-time step owned by the release runbook, never by a test.
 -- Local verification runs against the workerd / Miniflare D1 binding
--- (`test/setup/better-auth-schema.ts` mirrors this DDL) and the local
+-- (`test/setup/betterAuthSchema.ts` mirrors this DDL) and the local
 -- state created by `pnpm run db:migrate:apply:local`.
 
 CREATE TABLE IF NOT EXISTS admin_step_up_grant (

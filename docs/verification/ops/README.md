@@ -24,7 +24,7 @@ PNG (see `docs/verification/web/README.md`).
   (desktop 1440×900) and
   `docs/verification/ops/status-incident-context-mobile.webp`
   (mobile 390×844)
-- Generator: `scripts/capture-status-incident-context.mjs`
+- Generator: `scripts/capture-status/incident-context.mjs`
 - Story: `src/home/status/tiles.stories.tsx` → the `IncidentContext`
   story, imported by the generated harness itself (the capture cannot
   photograph a copy of the component)
@@ -65,7 +65,7 @@ pnpm exec vitest run src/home/status src/editorial/primitives
   an issue of the canonical public repository or a public route of this
   site may be linked, everything else is withheld, and the published
   list starts empty.
-- `src/editorial/primitives/StateMark.test.tsx` asserts the four
+- `src/editorial/primitives/feedback/StateMark.test.tsx` asserts the four
   status silhouettes resolve to four different geometries.
 
 ### Fail-closed list
@@ -91,7 +91,7 @@ The capture refuses to run rather than write a meaningless artefact:
 
 ```bash
 pnpm run verify:status-incident-screenshot
-# equivalent: node scripts/capture-status-incident-context.mjs
+# equivalent: node scripts/capture-status/incident-context.mjs
 ```
 
 The run writes `.tmp/status-incident-context/report.json` (gitignored):

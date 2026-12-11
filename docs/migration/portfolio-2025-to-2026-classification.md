@@ -47,7 +47,7 @@ authority (only owner-approves rows become `public` on the loader).
 
 ## Files
 
-- [`portfolio-2025-to-2026-classification.json`](./portfolio-2025-to-2026-classification.json) — machine-readable
-- [`portfolio-2025-to-2026-classification.csv`](./portfolio-2025-to-2026-classification.csv) — 159-row table
-- [`portfolio-2025-role-overrides.json`](./portfolio-2025-role-overrides.json) — role / publication owner-overrides
+- [`portfolio-2025-to-2026-classification.json`](portfolio-2025/classification.json) — machine-readable
+- [`portfolio-2025-to-2026-classification.csv`](portfolio-2025/classification.csv) — 159-row table
+- [`portfolio-2025-role-overrides.json`](portfolio-2025/role-overrides.json) — role / publication owner-overrides
 - [`portfolio-2025-owner-review.md`](./portfolio-2025-owner-review.md) — owner decision surface

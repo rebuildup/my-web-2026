@@ -1,15 +1,15 @@
 # 公開内部識別子 baseline 個別分類（2026-11-18）
 
-`quality/public-internal-identifier-baseline.json` の 125 entry を、
+`quality/public-private-id-baseline.json` の 125 entry を、
 公開到達性の実測に基づいて分類した記録。検出器
-（`scripts/check-public-internal-identifiers.mjs`）は surface 宣言
+（`scripts/check-public/private-ids.mjs`）は surface 宣言
 ファイル内の文字列リテラルを走査するため、**非描画フィールドと
 描画 copy を区別しない**。本書は entry 単位の結論を残し、baseline を
 「説明のない検出例外」にしないための正本とする。
 
 検証に使った実測:
 
-- `test/integration/public-internal-identifier-surface.test.ts`
+- `test/contract/privacy/id-surface.test.ts`
   （PR #1013）— 全公開 SSR route の実 Worker HTML（`$_TSR` payload
   埋め込み済み）+ 公開 `/api/v1/*` JSON を同一ルールで走査
 - `pnpm build:cf:production` + `verify-cf-build-output` の client
@@ -59,7 +59,7 @@ chunk marker 走査で、manifest internals が `$_TSR`・client bundle
 
 manifest の JSON Schema。field 名（`disabled_reason` 等）と docs
 パスを含むが、スキーマ自体は検証用で公開投影に含まれない。
-`check-tools-manifest.mjs` が消費する内部契約。
+`scripts/check-tools/manifest.mjs` が消費する内部契約。
 
 ### `src/contact/channels.json` — 6 entry → `non-rendered-field`
 
@@ -78,12 +78,12 @@ manifest の JSON Schema。field 名（`disabled_reason` 等）と docs
 channels.json が不正な場合に module 評価時に throw される内部
 エラーで、訪問者向け copy ではない。
 
-### `src/editorial/error-states/contract.ts` — 2 entry → `non-rendered-field`
+### `src/editorial/errors/rules/contract.ts` — 2 entry → `non-rendered-field`
 
-- `docs/domain/integrations.md`（ERROR_STATE_WITHHELD_INFO の
+- `docs/domain/surface/integrations.md`（ERROR_STATE_WITHHELD_INFO の
   ポリシー記述内）: withheld 情報リストの根拠説明文字列。テストと
   validator が消費する契約データで、エラー画面の copy ではない。
-- `src/editorial/analytics/GoogleAnalytics.tsx`（同上リスト内）:
+- `src/editorial/measurement/GoogleAnalytics.tsx`（同上リスト内）:
   同じくポリシー記述。
 - `evidence:` フィールド（統合一覧データ内）: 内部 provenance。
 
@@ -95,9 +95,9 @@ channels.json が不正な場合に module 評価時に throw される内部
 誤検出したもの。 validator の `reference` フィールド値で、
 リポジトリ内部パスではない。
 
-### `src/home/current/providers.ts` — 1 entry → `non-rendered-field`（修正済み経路あり）
+### `src/home/now/providers.ts` — 1 entry → `non-rendered-field`（修正済み経路あり）
 
-`scripts/sync-home-git-facts.mjs` — `ProjectFact#evidence` の値。
+`scripts/tasks/git-facts.mjs` — `ProjectFact#evidence` の値。
 PR #1013 で `toPublicRecord` が `$_TSR` payload から strip。
 PR #1014 で `getCurrentProjects` の dynamic import により
 client bundle にも入らない。ソース文字列自体は server-side
@@ -118,13 +118,13 @@ client bundle にも入らない。ソース文字列自体は server-side
 （legal obligation は editoria primitives でレビューを描画するが、
 この finding は operator の判断材料）。
 
-### `src/portfolio/schema.ts` — 1 entry → `detector-artifact`
+### `src/portfolio/data/schema.ts` — 1 entry → `detector-artifact`
 
-`scripts/check-i18n-policy.mjs` — 行末 `//` コメント内の言及。
+`scripts/check-i18n/policy.mjs` — 行末 `//` コメント内の言及。
 `isCommentLine` が行頭コメントのみを除外するため、コード行末の
 コメントを検出した誤検出。文字列リテラルではない。
 
-### `src/portfolio/seed.ts` — 6 entry → `intentional-public`（owner 例外確認待ち）
+### `src/portfolio/data/seed.ts` — 6 entry → `intentional-public`（owner 例外確認待ち）
 
 `src/cloudflare/` `src/editorial/` `src/home/` `src/http/`
 `src/portfolio/` `test/build/wrangler` — seed プロジェクトの
@@ -136,7 +136,7 @@ owner が公開説明として承認するか、文言を一般化するかの�
 
 ### `src/routes/__root.tsx` — 1 entry → `detector-artifact`
 
-`src/editorial/semantic-tokens.ts` — JSX コメント `{/* ... */}` 内の
+`src/editorial/type/semantic-tokens.ts` — JSX コメント `{/* ... */}` 内の
 言及。`isCommentLine` が複数行 JSX コメントを認識しないための
 誤検出。コメントは描画されない。
 
@@ -148,13 +148,13 @@ JSDoc コメント内の参照。コメントは copy ではないが、
 検出した誤検出（コメント行の判定が行単位のため、`*` 始まりでない
 継続行を拾う）。
 
-### `src/tools/embed-policy.ts` — 1 entry → `internal-error`
+### `src/tools/embed/policy.ts` — 1 entry → `internal-error`
 
 `Issue #465` — manifest 検証の throw メッセージ内
 （`sandbox_rationale` 必須化の理由説明）。運用者向けエラーで、
 訪問者に描画されない。
 
-### `src/tools/embed-privacy.ts` — 1 entry → `internal-error`
+### `src/tools/embed/privacy.ts` — 1 entry → `internal-error`
 
 `Issue #498` — 同上。`delivery.privacy` 必須化の throw メッセージ。
 
@@ -166,17 +166,17 @@ JSDoc コメント内の参照。コメントは copy ではないが、
   `operator-metadata` 63 + `internal-error` 4 + `detector-artifact` 6
   = **119 entry**。公開投影・serverFn 境界・artifact marker 走査で
   到達経路が断たれていることを実測確認済み。
-- **owner 承認が必要なもの**: `src/portfolio/seed.ts` の 6 entry
+- **owner 承認が必要なもの**: `src/portfolio/data/seed.ts` の 6 entry
   （`intentional-public`）。119 + 6 = 125 で baseline 全件を網羅。
 
 ## 機械検証
 
-entry 単位の分類は `quality/public-internal-identifier-triage.json`
-に 1:1 で記録し、`test/integration/public-internal-identifier-
+entry 単位の分類は `quality/public-private-id-triage.json`
+に 1:1 で記録し、`test/contract/public-private-id-
 triage.test.ts` が baseline との全単射・既知クラス・rationale 非空・
 `intentional-public` の file 限定を CI で検証する。分類漏れ・重複・
 stale entry・件数不一致はこのテストで fail する。
-- **owner 承認が必要なもの**: `src/portfolio/seed.ts` の 6 entry のみ
+- **owner 承認が必要なもの**: `src/portfolio/data/seed.ts` の 6 entry のみ
   （意図的技術説明として公開するか、一般化するか）。
 
 baseline の 125 entry は「説明のない検出例外」ではなく、上記の
@@ -190,13 +190,13 @@ baseline 自体を縮小する余地は残る。
 
 `detector-artifact` と分類した 6 entry のうち 4 件は検出器側の
 欠陥だったため、分類記録で済ませず検出器自体を修正した
-（`scripts/check-public-internal-identifiers.mjs`）:
+（`scripts/check-public/private-ids.mjs`）:
 
 - `src/editorial/structured-data/validate.ts` — 外部 URL
   （`developers.google.com/search/docs/…`）内の `docs/` パスを
   repo-path と誤検出。`findIdentifiers` が `http(s)://…` span を
   走査前に除去するようになった。
-- `src/portfolio/schema.ts` — 行末 `//` コメント内の script 名を
+- `src/portfolio/data/schema.ts` — 行末 `//` コメント内の script 名を
   検出。`isCommentLine` は行全体がコメントの場合しか除外しない
   ため、文字列・テンプレートを考慮した `stripJsComments` を
   `.ts/.tsx/.js/.jsx` に適用した。
@@ -204,16 +204,16 @@ baseline 自体を縮小する余地は残る。
   同上の block comment 追跡で解消。
 - `src/home/presence/fixtures.ts` — `reader.test.ts` のみが import
   するテスト fixture が `src/home/**` glob に拾われていた。
-  `copy-editorial-surfaces.json` の `excludeGlobs` に
+  `text/editorial-surfaces.json` の `excludeGlobs` に
   `fixtures.ts`（file 版）を追加した（根拠は
-  `docs/runbook/copy-editorial-approval.md` §6.1.2）。
+  `docs/runbook/review/copy-editorial-approval.md` §6.1.2）。
 
 残る `src/tools/artifact-inventory.ts` の 2 entry は、JSDoc 内の
 言及だけでなく throw message の文字列リテラルにも同一パスが
 存在するため検出自体は正当 — 分類を `detector-artifact` から
 `internal-error`（operator 向け診断メッセージ）へ修正した。
 
-機械可読な対応表 `quality/public-internal-identifier-triage.json`
+機械可読な対応表 `quality/public-private-id-triage.json`
 も同じ変更を反映し、baseline との bijection を保つ。
 
 ### 改善後の baseline（121 entry）

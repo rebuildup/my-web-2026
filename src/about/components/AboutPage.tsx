@@ -1,38 +1,41 @@
 import { Fragment, type ReactNode } from 'react';
 import { css, cx } from '../../../styled-system/css';
-import { PetCompanion, petSafeAreaStyle } from '../../editorial/pet';
-import { Badge } from '../../editorial/primitives/Badge';
-import { Container } from '../../editorial/primitives/Container';
-import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/Flow';
-import { Grid, Split } from '../../editorial/primitives/Grid';
-import { MaterialSymbol } from '../../editorial/primitives/MaterialSymbol';
-import { PageSection } from '../../editorial/primitives/PageSection';
-import { SectionHeading } from '../../editorial/primitives/SectionHeading';
-import { SkipLink } from '../../editorial/primitives/SkipLink';
-import { TextLink } from '../../editorial/primitives/TextLink';
-import { cardTitleClassName, cardTitleLinkClassName } from '../../editorial/primitives/card-title';
-import { ARROW_FORWARD_PATH } from '../../editorial/primitives/material-symbol-paths';
+import { PetCompanion, petSafeAreaStyle } from '../../editorial/mascot';
+import { EditorialIndex } from '../../editorial/primitives/blocks/EditorialIndex.tsx';
+import { PageHero } from '../../editorial/primitives/blocks/PageHero.tsx';
+import { PageSection } from '../../editorial/primitives/blocks/PageSection.tsx';
+import { SectionHeading } from '../../editorial/primitives/blocks/SectionHeading.tsx';
+import { SkipLink } from '../../editorial/primitives/blocks/SkipLink.tsx';
+import { Badge } from '../../editorial/primitives/controls/Badge.tsx';
+import { TextLink } from '../../editorial/primitives/feedback/TextLink.tsx';
+import { Container } from '../../editorial/primitives/layout/Container.tsx';
+import { Cluster, Stack, listResetClassName } from '../../editorial/primitives/layout/Flow.tsx';
+import { Grid } from '../../editorial/primitives/layout/Grid.tsx';
+import { MaterialSymbol } from '../../editorial/primitives/media/Symbol.tsx';
+import { ARROW_FORWARD_PATH } from '../../editorial/primitives/media/materialSymbolPaths.ts';
+import {
+	cardTitleClassName,
+	cardTitleLinkClassName,
+} from '../../editorial/primitives/type/card-title.ts';
 import {
 	bodySansMd,
 	eyebrowMonoSm,
 	eyebrowMonoXs,
 	eyebrowMonoXsLoose,
-	noteMonoSm,
 	noteSansMd,
 	noteSansSm,
 	rowGap3,
 	rowWrapGap3,
 	sizeTitle,
 	spaceSection,
-} from '../../editorial/primitives/shared-styles';
-import type { PortfolioProject } from '../../portfolio/schema';
-import type { CareerEntry } from '../career';
-import type { SkillEntry } from '../skills';
-import type { AboutPageData } from '../types';
-import { AboutHero } from './AboutHero';
-import { AboutSectionSpy } from './AboutSectionSpy';
-import { CareerTimeline } from './CareerTimeline';
-import { SkillsList } from './SkillsList';
+} from '../../editorial/primitives/type/shared-styles.ts';
+import type { PortfolioProject } from '../../portfolio/data/schema.ts';
+import type { CareerEntry } from '../profile/career.ts';
+import type { SkillEntry } from '../profile/skills.ts';
+import type { AboutPageData } from '../profile/types.ts';
+import { AboutSectionSpy } from './AboutSectionSpy.tsx';
+import { CareerTimeline } from './CareerTimeline.tsx';
+import { SkillsList } from './SkillsList.tsx';
 
 /**
  * AboutPage — `/about` route surface (presentation only).
@@ -122,14 +125,11 @@ export function AboutPage({ data, footerExtras }: AboutPageProps) {
 	return (
 		// Issue #767 — the fixed companion occupies the bottom-right
 		// corner; the page reserves that corridor so its text never
-		// scrolls underneath. See `src/editorial/pet/safe-area.ts`.
+		// scrolls underneath. See `src/editorial/mascot/behavior/safe-area.ts`.
 		<div className={petSafeAreaStyle}>
 			<SkipLink href="#about-main" />
 			<AboutSectionSpy />
-			{/* Issue #1340 — the entry is the page's own poster
-			    (`AboutHero`): the person IS the first view, not a
-			    shared text-block hero. */}
-			<AboutHero identity={identity} />
+			<Hero identity={identity} />
 			<main id="about-main">
 				<IdentitySection identity={identity} />
 				<InterestsSection interests={interests} />
@@ -149,10 +149,87 @@ export function AboutPage({ data, footerExtras }: AboutPageProps) {
 /* Hero                                                                       */
 /* -------------------------------------------------------------------------- */
 
-// The hero composition moved to `AboutHero.tsx` (Issue #1340): the
-// `/about` protagonist is the person, so the entry is a poster —
-// display-scale name on a raised plate — not the shared PageHero
-// text block. `NarrativeIndex` moved with it.
+/**
+ * The narrative order the hero rail names (Issue #823).
+ *
+ * The separators between the steps are DRAWN, not typed: the `→`
+ * is a Material Symbols glyph, so the rail carries no `→`
+ * character in the text layer any more (the rail itself is
+ * `aria-hidden`, so the sequence stays a visual cue).
+ */
+const NARRATIVE_ORDER = [
+	'identity',
+	'interests',
+	'skills',
+	'experience',
+	'career',
+	'current',
+	'future',
+] as const;
+
+/**
+ * The narrative index — the page's own seven sections, in order.
+ *
+ * Issue #1163 — the index used to be one wrapped mono line in the
+ * left column: unreadable, and the right half of the entry stayed
+ * empty. It is now the hero's right column, one row per section, and
+ * each row links to its section, so the index is a way into the page
+ * rather than a caption.
+ */
+function NarrativeIndex() {
+	return (
+		<EditorialIndex
+			ariaLabel="Sections"
+			items={NARRATIVE_ORDER.map((step, index) => ({
+				href: `#about-section-${step}`,
+				number: String(index + 1).padStart(2, '0'),
+				label: step,
+			}))}
+		/>
+	);
+}
+
+function Hero({ identity }: { identity: AboutPageData['identity'] }) {
+	return (
+		<PageHero
+			labelledBy="about-hero-title"
+			eyebrow="/about · profile"
+			title={identity.name}
+			description={identity.role}
+			asideLabel="Narrative"
+			aside={<NarrativeIndex />}
+		>
+			<p
+				lang="ja"
+				className={css({
+					margin: '0',
+					marginBlockStart: '4',
+					fontFamily: 'sans',
+					fontSize: 'md',
+					lineHeight: '1.6',
+					color: 'text.muted',
+				})}
+			>
+				{identity.lead}
+			</p>
+			{identity.secondary ? (
+				<p
+					lang="ja"
+					className={css({
+						margin: '0',
+						marginBlockStart: '4',
+						fontFamily: 'sans',
+						fontSize: 'md',
+						lineHeight: '1.6',
+						color: 'text.muted',
+					})}
+				>
+					{identity.secondary}
+				</p>
+			) : null}
+		</PageHero>
+	);
+}
 
 /* -------------------------------------------------------------------------- */
 /* Identity section                                                           */

@@ -4,8 +4,8 @@ import {
 	AD_PULSE_MOTION,
 	AD_REVEAL_MOTION,
 	usePrefersReducedMotion,
-} from '../../editorial/reduced-motion';
-import { SiteMark } from '../mark';
+} from '../../editorial/reduced-motion.ts';
+import { SiteMark } from '../chrome/mark.tsx';
 
 /**
  * Ad units — the advertising surfaces woven through the home page

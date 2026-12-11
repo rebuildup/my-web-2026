@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { ABOUT_DATA } from '../about/data';
-import { personFactsFromAbout } from '../about/structured-data';
+import { ABOUT_DATA } from '../about/profile/data.ts';
+import { personFactsFromAbout } from '../about/render/structured-data.ts';
 import { buildCreativeWorkNode, validateStructuredData } from '../editorial/structured-data';
-import type { PortfolioMedia, PortfolioProject } from './schema';
-import { creativeWorkFactsFromProject, structuredDateFromPeriodLabel } from './structured-data';
+import type { PortfolioMedia, PortfolioProject } from './data/schema.ts';
+import { creativeWorkFactsFromProject, structuredDateFromPeriodLabel } from './structured-data.ts';
 
 /**
  * Portfolio row → `CreativeWork` projection (Issue #422).
  *
- * The row fixture mirrors `src/portfolio/seed.ts#aulymo`, whose
+ * The row fixture mirrors `src/portfolio/data/seed.ts#aulymo`, whose
  * period label records a YEAR (`2022 - present`). The projected
  * `dateCreated` is therefore `2022`, not `2022-01-01`: the day in
  * `period_start` is a storage convention, and widening it would

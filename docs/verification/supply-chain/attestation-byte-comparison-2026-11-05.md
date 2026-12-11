@@ -82,7 +82,7 @@ missing: workers/default/bundle/.vite/manifest.json
 ## 4. 実行手順の注意（`--source-sha`）
 
 release step 9.1 のコマンド例は、release ブランチの head をそのまま checkout して実行する前提になっている。
-本記録のように**別 commit の run を照合する**場合、`check-artifact-attestation.mjs` の
+本記録のように**別 commit の run を照合する**場合、`scripts/check-artifact/attestation.mjs` の
 `Source commit` 検査は checkout の HEAD と manifest の `source.commit` を比較するため、
 `--source-sha=<run の commit>` を渡さないと `SOURCE_COMMIT_MISMATCH` で落ちる（byte は一致していても FAIL になる）。
 `docs/release.md` step 9.1 にこの 1 行を追記した。

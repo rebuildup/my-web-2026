@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { ABOUT_LINKS, ABOUT_LINK_GROUPS } from '../links';
-import { LinksPage } from './LinksPage';
+import { ABOUT_LINKS, ABOUT_LINK_GROUPS } from '../profile/links.ts';
+import { LinksPage } from './LinksPage.tsx';
 
 /**
  * `/links` page composition contract (Issue #390).

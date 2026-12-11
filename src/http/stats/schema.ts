@@ -6,7 +6,7 @@ import { z } from 'zod';
  *
  * This is the HTTP boundary's contract for
  * `PUT /api/v1/stats/github`: the exact JSON document
- * `scripts/sync-github-stats.mjs --push` sends and the only shape
+ * `scripts/sync/github-stats.mjs --push` sends and the only shape
  * that may be stored in D1 `github_stats_snapshot`.
  *
  * The schema is deliberately STRICT and allowlisted like
@@ -118,7 +118,11 @@ const Rank = z
 	.object({
 		inputs: RankInputs,
 		current: RankResult,
-		legacy: RankResult,
+		// `legacy` is comparison-only data with no profile reader
+		// (Issue #1457). The ingest LKG merge carries the previous
+		// generation's value rather than recomputing it against
+		// mixed-generation inputs, so it is nullable.
+		legacy: RankResult.nullable(),
 	})
 	.strict();
 

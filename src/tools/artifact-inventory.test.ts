@@ -25,7 +25,7 @@ import {
 	isKnownSpdxId,
 	isShippedDelivery,
 	summarizeToolInventory,
-} from './artifact-inventory';
+} from './artifact-inventory.ts';
 
 const MIT_TEXT = `MIT License
 

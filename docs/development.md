@@ -113,7 +113,7 @@ the agent. The versioned form activates only at the Phase 3+ flip
 
 ```bash
 # Primary path — Windows-safe, fileless (no .dev.vars written).
-# scripts/_run-dev.mjs spawns `pnpm exec infisical run --env=dev --
+# scripts/_run/dev.mjs spawns `pnpm exec infisical run --env=dev --
 # pnpm exec vite dev` with shell:false. The CLI auto-resolves the
 # project from .infisical.json; no --projectId needed.
 pnpm dev
@@ -148,20 +148,7 @@ the write policy is the production one, the bindings stay local, and no
 write can reach production.
 
 Full contract, failure modes and the verification artefacts:
-[`docs/runbook/development-data-source.md`](runbook/development-data-source.md).
-
-Two operational notes (Issue #1317):
-
-- `pnpm dev` reads the LOCAL D1 copy under `.tmp/d1state`. If it was
-  never migrated, `/portfolio` and `/about` return 500 while `/` keeps
-  working — run `pnpm db:migrate:apply:local` once (the dev server
-  also warns at startup in that state), or use
-  `pnpm dev:production-data` to read production data read-only.
-- "vite printed ready" is not readiness. `pnpm dev:doctor` probes
-  `GET /api/v1/health` and names the failure mode (not listening /
-  wedged on a stale `workerd` / empty local D1). Capture scripts use
-  the same contract — see
-  [`docs/runbook/dev-server-troubleshooting.md`](runbook/dev-server-troubleshooting.md).
+[`docs/runbook/review/development-data-source.md`](runbook/review/development-data-source.md).
 
 ### Fallback: `pnpm run generate:dev-vars`
 
@@ -174,7 +161,7 @@ non-expired operator token — and it is **not** a CLI replacement for
 operators who cannot meet those preconditions (use the primary
 `pnpm dev` path instead, once `infisical login` succeeds).
 
-The fallback script `scripts/generate-dev-vars.mjs` fetches the
+The fallback script `scripts/generate/dev-vars.mjs` fetches the
 keys listed in `wrangler.jsonc#secrets.required` via the documented
 REST API and writes them to the gitignored `.dev.vars` (NOT the
 committed `.dev.vars.example` documentation template):
@@ -203,11 +190,11 @@ primary path). The current source-controlled contract is the
 `BETTER_AUTH_SECRET` (legacy single-secret form) is NOT in
 `secrets.required`; it is retained in Infisical `prod` as an audit
 trail (ADR-0015 §9 audit-only semantics) but is never uploaded to
-the Worker — see `scripts/run-deploy-inner.mjs#AUDIT_ONLY_SECRETS`
+the Worker — see `scripts/run/deploy-inner.mjs#AUDIT_ONLY_SECRETS`
 for the deploy-time contract that prevents the legacy binding from
 resurrecting on subsequent deploys. The legacy → versioned migration
 is the production-side Phase B work (Issue #89), gated per
-[`docs/runbook/cloudflare-workers-builds.md`](runbook/cloudflare-workers-builds.md).
+[`docs/runbook/ci/cloudflare-workers-builds.md`](runbook/ci/cloudflare-workers-builds.md).
 Local `generate:dev-vars` does NOT need Phase B to run to function;
 it always reads the current `secrets.required`.
 
@@ -296,7 +283,7 @@ they self-call the boundary with the origin they are calling (see
 - `src/http/hono.test.ts` — the gate against the real
   `externalBoundary` (env=mock returns canned body; env unset or any
   other value falls through).
-- `scripts/_dev-vars-reader.test.mjs` — the `.dev.vars` parser +
+- `scripts/_dev/vars-reader.test.mjs` — the `.dev.vars` parser +
   override-builder (12 unit tests).
 
 `LOCAL_API_MODE` MUST NOT be added to `wrangler.jsonc#vars` or
@@ -321,7 +308,7 @@ pnpm run validate:release      # + cf-typegen:check
 `gates.<name>.components`（1 行 1 コマンド）が正:
 
 ```bash
-node scripts/run-quality-gates.mjs fast --list  # 直接実行のみ。npm script の body では拒否される
+node scripts/run/quality-gates.mjs fast --list  # 直接実行のみ。npm script の body では拒否される
 ```
 
 - **gate を追加する**: 適切な gate の `components` に 1 行足す（gate 固有の説明コメントを
@@ -329,9 +316,9 @@ node scripts/run-quality-gates.mjs fast --list  # 直接実行のみ。npm scrip
   読めない構造・存在しない `pnpm run <script>`・合成サイクルは exit 2 で fail closed。
 - **実行順と exit code**: 宣言順に実行し、最初の失敗で停止してその子プロセスの exit code を
   そのまま返す（従来の `&&` 連結と同じ意味）。
-- **scripts の test**: `pnpm run test` は `scripts/run-script-tests.mjs` に委譲し、
+- **scripts の test**: `pnpm run test` は `scripts/run/script-tests.mjs` に委譲し、
   `scripts/*.test.mjs` を規約で発見する。test を追加しても `package.json` は変更しない。
-  到達可能性は `pnpm run test:wiring:check`（`scripts/check-test-wiring.mjs`）が
+  到達可能性は `pnpm run test:wiring:check`（`scripts/check-suite/wiring.mjs`）が
   「発見規則がファイルを拾うこと」と「いずれの npm script からも runner が
   参照されていること」を含めて証明する。
 
@@ -340,7 +327,7 @@ node scripts/run-quality-gates.mjs fast --list  # 直接実行のみ。npm scrip
 `panda.config.ts`（`app-shell` surface の `files`）で、`src/` 以外のファイルは
 surface に明示しない限り走査されない。バー未満の採用は fallback 要件が明示され
 evidence が検証できた場合のみ warning、fallback 宣言が無い採用は fail。定義は
-`quality/browser-baseline.json`、詳細は
+`quality/ui/browser-baseline.json`、詳細は
 [`docs/verification/standards/browser-baseline.md`](verification/standards/browser-baseline.md)。
 
 `pnpm run compat:stress:check` measures a static fixture that mirrors the
@@ -355,7 +342,7 @@ every run also measures three deliberately broken variants of the same document
 so the detector has to catch them by name; a surviving control exits 2 rather
 than passing. Chromium is required (`pnpm run e2e:install`), so this gate is
 NOT part of `validate:fast` (offline / read-only / cheap by contract); its pure
-half runs in CI through `scripts/check-layout-stress.test.mjs`, which is wired
+half runs in CI through `scripts/check-layout/stress.test.mjs`, which is wired
 into `pnpm run test`. Details and the last report are in
 [`docs/verification/compat/stress-story.md`](verification/compat/stress-story.md).
 
@@ -366,7 +353,7 @@ gate（Issue #413）。構文エラー・未知 property / at-rule / value funct
 ときだけ、`engine 固有プロパティ` は名前・理由・basis URL・surface スコープを持つ
 allowlist エントリだけを受理する（何も抑止していないエントリも fail）。
 `compat:check` が「対象ブラウザで動くか」を答えるのに対し、こちらは
-「parsable か・名前が存在するか」を答える。定義は `quality/css-standards.json`、
+「parsable か・名前が存在するか」を答える。定義は `quality/ui/css-standards.json`、
 詳細は
 [`docs/verification/standards/css-validated.md`](verification/standards/css-validated.md)。
 
@@ -415,13 +402,13 @@ than `code.length` suggests, and Vite's `build-import-analysis` rewrites
 what injects the preload marker and dependency map). A budget gate that
 undercounts its own artefacts could pass a real over-cap file, so the graph
 plugin runs in post order from `writeBundle`
-(`vite.config.ts` → `scripts/_client-bundle-graph.mjs`).
+(`vite.config.ts` → `scripts/_client/bundle-graph.mjs`).
 
 An acknowledged `exception` keeps the run green while the bundle is still above
 its cap, so the HTML report lists every exception with its measurement, cap,
 overage and reason instead of only printing the violations.
 
-Numbers live in [`quality/bundle-budget.json`](../quality/bundle-budget.json);
+Numbers live in [`quality/bundle/budget.json`](../quality/bundle/budget.json);
 the gate records its reproduction conditions (no browser, no network, no CPU
 dependence, and the measured commit SHA) both in that file and in
 `quality/profile.yaml`.
@@ -468,14 +455,14 @@ place a cap can be set without a route to carry the exception.
 Raising a cap is **not** machine-checked. The gate compares numbers; it does
 not compare a cap against the previous cap, so a PR that multiplies
 `initial_js_bytes` gets a green run. What holds the line is review: a cap
-change is a one-line diff in `quality/bundle-budget.json`, and the PR that
+change is a one-line diff in `quality/bundle/budget.json`, and the PR that
 makes it is expected to state the new measurement, the delta, and what caused
 it. An `exception` is the only mechanism that survives that review on its own
 merits, because the gate itself refuses an unreasoned one.
 
 Two workflow gates exist because they answer different questions:
 `lint:ci` (actionlint) owns YAML syntax, and
-[`ci:pins:check`](security/supply-chain-actions-pinning.md) owns the
+[`ci:pins:check`](security/supply-chain/actions-pinning.md) owns the
 Actions supply chain — pinned commit SHAs, least-privilege job
 tokens, and the rule that CI can neither read a secret value nor
 deploy production or publish a Release.
@@ -486,9 +473,9 @@ when an installed dependency can execute code during `pnpm install`
 (a `preinstall` / `install` / `postinstall` hook, the implicit
 `node-gyp rebuild` of a package that ships `binding.gyp`, or the
 `prepare` of a git-hosted dependency) that the reviewed policy in
-`quality/install-scripts.json` has no record for, or when that record
+`quality/security/install-scripts.json` has no record for, or when that record
 and pnpm's execution allow-list (`pnpm-workspace.yaml`) disagree. See
-[`docs/runbook/install-script-audit.md`](runbook/install-script-audit.md).
+[`docs/runbook/ci/install-script-audit.md`](runbook/ci/install-script-audit.md).
 
 ### Route × quality-gate coverage
 
@@ -496,11 +483,11 @@ The published route roster and the quality gates that measure it are
 kept in sync by a cheap gate that runs inside `validate:fast`:
 
 ```bash
-pnpm run routes:quality:check  # quality/route-coverage.json vs src/routes/**
+pnpm run routes:quality:check  # quality/release/route-coverage.json vs src/routes/**
 pnpm run routes:quality:report # .tmp/route-quality-report.html (no browser needed)
 ```
 
-Adding a route file without a `quality/route-coverage.json` entry fails
+Adding a route file without a `quality/release/route-coverage.json` entry fails
 the gate on purpose: the PR must add the route as a gate target, or
 exclude it with a reason for every gate family. See
 [`docs/verification/quality/route-quality-coverage.md`](verification/quality/route-quality-coverage.md).
@@ -575,7 +562,7 @@ module level, read it only inside the handler, and still be pulled
 into the preview by a story that imports nothing but its export types.
 So server-only bindings are resolved with `await import(…)` **inside**
 the handler body (`src/home/reactions/load.ts`,
-`src/admin/emoji-catalog/load.ts`), and a dynamic `import()` outside
+`src/admin/emoji/load.ts`), and a dynamic `import()` outside
 every handler body is walked even when no export reaches the
 declaration that holds it. The seam edge itself is printed as `seam`,
 not hidden. The factory is found under whatever local name the module
@@ -601,7 +588,7 @@ walk, a glob outside the repository and a non-literal `stories` entry
 can never be mistaken for green). When the subject set is empty the
 message says whether no story matched the globs or every match was
 excluded as living inside a foreign boundary. The gate is wired into
-`validate:fast`, and `scripts/check-storybook-ownership.test.mjs` covers
+`validate:fast`, and `scripts/check-storybook/ownership.test.mjs` covers
 it with pass / fail / not-run / not-applicable fixtures.
 
 Known limitations are printed with the report. The one to remember
@@ -626,9 +613,9 @@ added is an owner decision, recorded as an open item in the PR body
 Playwright 1.63.x covers the deployed Worker smoke. Three surfaces
 exist:
 
-- `pnpm run e2e` runs `e2e/smoke.spec.ts` against `pnpm dev`
+- `pnpm run e2e` runs `browser/smoke.spec.ts` against `pnpm dev`
   locally (default) or any deployed URL via `PLAYWRIGHT_BASE_URL`.
-- `pnpm run e2e:prod` runs `e2e/prod-smoke.spec.ts` against the
+- `pnpm run e2e:prod` runs `browser/prod/smoke.spec.ts` against the
   canonical production URL `https://rebuildup.dev` (Issue #43 /
   ADR-0014). Operator-initiated only — never gated by regular CI.
   The GitHub Actions workflow also runs it on a daily schedule
@@ -651,9 +638,9 @@ exist:
   the one deliberate write, the anonymous reaction mutation) skips itself
   in local mode, and subresource requests to any other origin are aborted
   before navigation.
-- `pnpm run e2e:compat` runs `e2e/compat/**` on Chromium, Firefox and
+- `pnpm run e2e:compat` runs `browser/compat/**` on Chromium, Firefox and
   WebKit — see [Cross-engine compat matrix](#cross-engine-compat-matrix).
-- `pnpm run e2e:viewport` runs `e2e/viewport/**` on Chromium at four
+- `pnpm run e2e:viewport` runs `browser/viewport/**` on Chromium at four
   viewport widths — see [Viewport regression grid](#viewport-regression-grid).
 
 ```bash
@@ -678,9 +665,9 @@ reach the canonical production origin. The single documented exception is
 `pnpm run e2e:prod:local`, which builds first, sets
 `E2E_LOCAL_PROD_SMOKE=1`, and forces the base URL to localhost. The
 production representative-route
-contract is DATA in `scripts/prod-smoke-routes.mjs`; its pass/fail
+contract is DATA in `scripts/prod/smoke-routes.mjs`; its pass/fail
 classifier `auditRoute()` is unit-tested offline by
-`scripts/prod-smoke-routes.test.mjs` (wired into `pnpm run test`), so the
+`scripts/prod/smoke-routes.test.mjs` (wired into `pnpm run test`), so the
 smoke logic is verified without a network, without workerd, and without a
 browser. Each observation carries the final (post-redirect) origin and
 pathname, and the classifier rejects either kind of drift, so a route that
@@ -690,7 +677,7 @@ answered from another host cannot pass as a healthy canonical origin.
 
 visitor-facing copy がどの言語で公開されているかは
 [`copy/resources.json`](../copy/resources.json) が宣言し、
-`pnpm run copy:i18n:check` (`scripts/check-copy-i18n.mjs`) が検査する。
+`pnpm run copy:i18n:check` (`scripts/check-text/i18n.mjs`) が検査する。
 `validate:fast` の一部として CI でも走る。
 
 検査するのは「その locale で未翻訳のキー」「feature が登録していないキーを名指ししている
@@ -706,10 +693,10 @@ locale は機能ごとに opt-in なので、全機能に全言語を要求し�
 
 ```bash
 pnpm run copy:i18n:check                       # gate (exit 1 で失敗)
-node scripts/check-copy-i18n.mjs --format=html --out=.tmp/copy-i18n.html
-node scripts/check-copy-i18n.mjs --include-fixture --format=html \
+node scripts/check-text/i18n.mjs --format=html --out=.tmp/copy-i18n.html
+node scripts/check-text/i18n.mjs --include-fixture --format=html \
   --out=.tmp/missing-keys-report.html          # fixture 込みのレポート (fixture は gate しない)
-node --test scripts/check-copy-i18n.test.mjs   # fixture で finding class を検証
+node --test scripts/check-text/i18n.test.mjs   # fixture で finding class を検証
 ```
 
 契約の意味、schema、2 番目の locale を opt-in する手順は
@@ -719,18 +706,18 @@ node --test scripts/check-copy-i18n.test.mjs   # fixture で finding class を�
 
 訪問者が読む日本語の文言を PR で書き換えたとき、その変更に **owner の判断** が
 記録されていることを要求する gate。対象は「公開日本語 copy の surface」
-（`quality/copy-editorial-surfaces.json` の opt-in 宣言。ディレクトリ粒度の
+（`quality/text/editorial-surfaces.json` の opt-in 宣言。ディレクトリ粒度の
 `publicCopyGlobs` と、表示用ファイルが data / schema と混在する surface の
 ためのファイル粒度の `publicCopyFiles`）と、判断記録
-（`quality/copy-editorial-approvals.json`）の 2 ファイル。gate 自体は
+（`quality/text/editorial-approvals.json`）の 2 ファイル。gate 自体は
 `src/**` を import せず、差分と 2 つの JSON だけを読む。
 
 ```bash
 pnpm run copy:approval:check -- --base=release-0-7-0   # gate（base 必須）
 pnpm run copy:approval:check -- --base=release-0-7-0 --print-fingerprint
-node scripts/check-copy-editorial-approval.mjs --base=release-0-7-0 \
+node scripts/check-text/editorial-approval.mjs --base=release-0-7-0 \
   --format=html --out=.tmp/copy-editorial-approval.html
-node --test scripts/check-copy-editorial-approval.test.mjs  # 4 状態の fixture
+node --test scripts/check-text/editorial-approval.test.mjs  # 4 状態の fixture
 ```
 
 判定は 4 状態: `pass` / `fail`（レビューがあり否定） / `not run`
@@ -740,24 +727,24 @@ node --test scripts/check-copy-editorial-approval.test.mjs  # 4 状態の fixtur
 この gate は **差分** を対象にするため、`validate:fast` ではなく CI の
 `validate` ジョブの `Copy editorial approval gate` ステップ（`pull_request`
 イベントのみ）で走る。運用手順は
-[`docs/runbook/copy-editorial-approval.md`](../runbook/copy-editorial-approval.md)、
+[`docs/runbook/review/copy-editorial-approval.md`](runbook/review/copy-editorial-approval.md)、
 検証記録は
-[`docs/verification/copy/editorial-approval-gate.md`](../verification/copy/editorial-approval-gate.md)。
+[`docs/verification/copy/editorial-approval-gate.md`](verification/copy/editorial-approval-gate.md)。
 
 ## 公開 copy の review date (Issue #437)
 
 「今」を指す公開 copy（`現在` / `最新` / `今日` / `今` など）は時間とともに古びる。
 その文面ごとに **owner が最後に読んだ日** を記録し、window を越えたら
 **review pending** として列挙する gate。対象は 2 ファイル:
-**公開 copy の surface 宣言**（`quality/copy-editorial-surfaces.json` — #506 と
+**公開 copy の surface 宣言**（`quality/text/editorial-surfaces.json` — #506 と
 同じ宣言を読むので「公開 copy」の定義は 1 つだけ）と、**owner の記録**
-（`quality/stale-content-review.json`）。
+（`quality/stale-review.json`）。
 
 ```bash
 pnpm run copy:stale:check                          # gate
-node scripts/check-stale-content-review.mjs --format=html \
+node scripts/check-stale/content-review.mjs --format=html \
   --out=.tmp/stale-content-review.html
-node --test scripts/check-stale-content-review.test.mjs  # 4 状態の fixture
+node --test scripts/check-stale/content-review.test.mjs  # 4 状態の fixture
 ```
 
 判定は 4 状態: `current` / `stale`（review pending） / `unrecorded`
@@ -769,11 +756,11 @@ node --test scripts/check-stale-content-review.test.mjs  # 4 状態の fixture
 exit 2** で、pass にはしない。gate は `src/**` に書かない・文を消さない・
 置換文案を提案しない・採点しない。公開からの除去は owner の決定である。
 
-契約の本文は [`docs/domain/content-review.md`](../domain/content-review.md)、
+契約の本文は [`docs/domain/content-review.md`](domain/content-review.md)、
 運用手順は
-[`docs/runbook/stale-content-review.md`](../runbook/stale-content-review.md)、
+[`docs/runbook/ci/stale-content-review.md`](runbook/ci/stale-content-review.md)、
 検証記録は
-[`docs/verification/content/stale-copy-review.md`](../verification/content/stale-copy-review.md)。
+[`docs/verification/content/stale-copy-review.md`](verification/content/stale-copy-review.md)。
 
 ## 日本語 copy のレビュー対象レポート (Issue #425)
 
@@ -791,22 +778,22 @@ exit 0 であり、未レビューの文章で CI を落とさない。承認は
 pnpm run copy:diff:report -- --base=release-0-7-0          # text
 pnpm run copy:diff:report -- --base=release-0-7-0 --format=json
 pnpm run copy:diff:report -- --base=release-0-7-0 --strict # attention を exit 1
-node --test scripts/collect-japanese-copy-review.test.mjs
+node --test scripts/collect-japanese/text-review.test.mjs
 ```
 
-対象は `quality/japanese-copy-review-surfaces.json` の opt-in 宣言である。
+対象は `quality/text/japanese-surfaces.json` の opt-in 宣言である。
 公開 UI copy と About の glob は #506 の
-`quality/copy-editorial-surfaces.json` を `baseDeclaration` として参照し、
+`quality/text/editorial-surfaces.json` を `baseDeclaration` として参照し、
 記事 Markdown の glob だけを足す。抽出・diff の helper は
-`scripts/_copy-japanese-diff.mjs` に 1 つだけあり、#425 と #506 が共有する。
+`scripts/lib/files/diff.mjs` に 1 つだけあり、#425 と #506 が共有する。
 
 CI では `validate` ジョブの `Japanese copy review targets` ステップ
 （`pull_request` イベントのみ）が JSON / text を
-`japanese-copy-review-report-<sha>` artifact として残す。`validate:fast` には
+`japanese-text-review-report-<sha>` artifact として残す。`validate:fast` には
 入れない（差分を読むため）。運用手順は
-[`docs/runbook/japanese-copy-review.md`](../runbook/japanese-copy-review.md)、
+[`docs/runbook/review/japanese-copy.md`](runbook/review/japanese-copy.md)、
 検証記録は
-[`docs/verification/copy/japanese-diff-report.md`](../verification/copy/japanese-diff-report.md)。
+[`docs/verification/copy/japanese-diff-report.md`](verification/copy/japanese-diff-report.md)。
 
 ## Cross-engine compat matrix
 
@@ -819,16 +806,16 @@ engines would triple that gate while answering a different question.
 ```bash
 pnpm run build                  # vite preview serves the built Worker
 pnpm run e2e:compat:install     # chromium + firefox + webkit binaries
-pnpm run e2e:compat             # run e2e/compat/** on all three engines
+pnpm run e2e:compat             # run browser/compat/** on all three engines
 pnpm run verify:compat-screenshot  # render the matrix + write the WebP
 ```
 
 | Path                              | What it is                                        |
 | --------------------------------- | ------------------------------------------------- |
 | `playwright.compat.config.ts`     | 3 projects + JSON reporter; spreads the base config so `baseURL`, the local D1 `webServer` and `globalSetup` are inherited |
-| `e2e/compat/contract.ts`          | closed public landing-route roster + observe/judge pair |
-| `e2e/compat/public-ui.spec.ts`    | route display contract + basic operations         |
-| `e2e/compat/negative-control.spec.ts` | deliberate breakage, rejected by the same judge |
+| `browser/compat/contract.ts`          | closed public landing-route roster + observe/judge pair |
+| `browser/compat/public-ui.spec.ts`    | route display contract + basic operations         |
+| `browser/compat/negative-control.spec.ts` | deliberate breakage, rejected by the same judge |
 | `.tmp/compat-results.json`        | Playwright JSON report (matrix source)            |
 | `.tmp/compat-screenshots/`        | per-engine, per-route captures (matrix source)     |
 | `.tmp/compat-matrix.html`         | rendered engine x test matrix                     |
@@ -891,18 +878,18 @@ this one is separate from both and excluded from both via `testIgnore`.
 ```bash
 pnpm run build                  # vite preview serves the built Worker
 pnpm run e2e:install            # chromium binary
-pnpm run e2e:viewport           # run e2e/viewport/**
+pnpm run e2e:viewport           # run browser/viewport/**
 pnpm run verify:viewport-diff-grid  # render the grid + write the WebP
 ```
 
 | Path                                    | What it is                                        |
 | --------------------------------------- | ------------------------------------------------- |
 | `playwright.viewport.config.ts`          | chromium project, `deviceScaleFactor: 1`, JSON reporter; spreads the base config so `baseURL`, the local D1 `webServer` and `globalSetup` are inherited |
-| `e2e/viewport/contract.ts`               | closed route × viewport roster + observe/judge pair |
-| `e2e/viewport/layout.spec.ts`            | the gate: 4 routes × 4 widths, capture + judge      |
-| `e2e/viewport/visual-diff.spec.ts`       | stability / breakage / viewport-shift pixel controls |
-| `e2e/viewport/negative-control.spec.ts`  | deliberate breakage, rejected by the same judge     |
-| `scripts/_viewport-diff.mjs`             | the shared pixel-diff contract (thresholds + overlay) |
+| `browser/viewport/contract.ts`               | closed route × viewport roster + observe/judge pair |
+| `browser/viewport/layout.spec.ts`            | the gate: 4 routes × 4 widths, capture + judge      |
+| `browser/viewport/visual-diff.spec.ts`       | stability / breakage / viewport-shift pixel controls |
+| `browser/viewport/negative-control.spec.ts`  | deliberate breakage, rejected by the same judge     |
+| `scripts/_viewport/diff.mjs`             | the shared pixel-diff contract (thresholds + overlay) |
 | `.tmp/viewport-results.json`             | Playwright JSON report (grid source)                |
 | `.tmp/viewport-cells/`                   | per-cell layout fingerprints (numbers shown in the grid) |
 | `.tmp/viewport-controls/`                | the three visual-diff control records               |
@@ -964,9 +951,9 @@ network, no Cloudflare API, no production read — and it is wired into no
 
 ```bash
 pnpm exec vite build                                   # emit the client build
-node scripts/build-tools.mjs                           # Tool artefacts
-node scripts/sync-cf-build-output.mjs                 # copy them into Build Output
-node scripts/e2e-local-bootstrap.mjs --port=3000       # preview server (terminal 1)
+node scripts/build/tools.mjs                           # Tool artefacts
+node scripts/sync-cf/build-output.mjs                 # copy them into Build Output
+node scripts/tasks/bootstrap.mjs --port=3000       # preview server (terminal 1)
 pnpm run verify:bundle-map -- --base-url=http://127.0.0.1:3000
 ```
 
@@ -1010,7 +997,7 @@ Two test locations under a single Vitest config (workerd pool):
 
 - `src/**/*.{test,spec}.{ts,tsx}` — Hono unit smoke
   (`src/http/hono.test.ts`).
-- `test/integration/**/*.{test,spec}.{ts,tsx}` — D1 / R2 SELF smoke
+- `test/contract/**/*.{test,spec}.{ts,tsx}` — D1 / R2 SELF smoke
   using `@cloudflare/vitest-plugin` `SELF` helper.
 
 Run them:
@@ -1025,12 +1012,12 @@ Both live in `vitest.config.ts` and both exist because the suite
 must measure the product, not the machine it runs on.
 
 **Outbound requests never leave the machine.** The pool answers every
-outbound request itself (`scripts/_vitest-outbound-policy.mjs`). The
-home route is its own consumer of the access-counter and reactions
+outbound request itself (`scripts/_vitest/outbound-policy.mjs`). The
+home route is its own consumer of the access and reactions
 APIs (ADR-0011), so rendering `/` makes the Worker call *its own*
 origin — and in this pool that origin is a public host name, so a
 home render used to spend real DNS + TLS + round-trip time on the
-internet, and `test/integration/cors.test.ts` used to send that
+internet, and `test/contract/edge/cors.test.ts` used to send that
 traffic to the **production** origin. A test that needs an outbound
 answer must mock it deliberately, per host; a test that does not must
 not reach the network by accident.
@@ -1041,7 +1028,7 @@ imports the `SELF` binding pays the workerd cold start (measured
 first test's 5000 ms budget. `test/setup/warm-up.ts` issues that one
 request in a `beforeAll` hook instead, so the cost lands in the hook
 budget and every test measures a warm worker. The set of files that
-need it is computed by `scripts/_vitest-warmup-scan.mjs` — only a
+need it is computed by `scripts/_vitest/warmup-scan.mjs` — only a
 file that imports `SELF` can issue a worker request, so only those
 files pay for the pool connection (the same file-scoped principle
 Issue #618 applied to the Better Auth schema setup).
@@ -1059,7 +1046,7 @@ documents, and a query-free canonical for search-query URLs.
 
 ```bash
 # CI gate (runs inside `pnpm run validate:fast` via `pnpm test`):
-pnpm exec vitest run test/integration/seo-head.test.ts
+pnpm exec vitest run test/contract/seo/head.test.ts
 
 # Point the same policy at any origin (dev server, vite preview, …):
 pnpm run seo:head:check -- --live http://localhost:5173
@@ -1069,7 +1056,7 @@ pnpm run seo:head:check -- --live http://localhost:5173 --html .tmp/seo-head-rep
 pnpm run verify:seo-head-screenshot
 ```
 
-The policy lives in `scripts/seo-head-contract.mjs`; the CI test and
+The policy lives in `scripts/ogp/card.mjs`; the CI test and
 the `--live` CLI are two front-ends over that one engine. The route
 inventory is the framework's own route tree, so a new route without
 description / canonical metadata fails the gate instead of quietly

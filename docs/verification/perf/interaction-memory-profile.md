@@ -6,7 +6,7 @@
 > Chromium の capture を PNG で持つと 1 枚数百 KB の blob が repository に
 > 積み上がる。生成 script 側は幅 1600px / quality 80 / **300KB 上限を実際の
 > コードで検査**しており（`screenshotBudgetVerdict` in
-> `scripts/interaction-memory-profile.mjs`）、超過したら warning を出して
+> `scripts/interaction/memory-profile.mjs`）、超過したら warning を出して
 > 検査結果ごと `report.json` に残す。commit 済みの画像の実測は
 > **1280x900 / 52 kB** で予算内。途中生成の PNG は commit していない。
 
@@ -268,7 +268,7 @@ document はとっくに load 済みで **`DOMContentLoaded` は二度と発火�
 ```sh
 # 前提: local D1 の migration が未適用だと `/` が 500 で preview が
 # ready にならない。preview が `.tmp/d1state` を bind したあとに
-# migrate すると設定上で読めなくなる（`scripts/e2e-local-bootstrap.mjs`
+# migrate すると設定上で読めなくなる（`scripts/tasks/bootstrap.mjs`
 # の docstring と同じ順序）ので、初回は先に適用する。
 pnpm run db:migrate:apply:local
 
@@ -310,7 +310,7 @@ release の Builds を赤くすることになる。しかも #386 が budget �
 #487 が守ってきた分割**だから、本 Issue もそれに従う。
 
 `validate:fast` に入るのは **browser を起動しない契約テスト**
-（`scripts/interaction-memory-profile.test.mjs`、40 tests）のみで、
+（`scripts/interaction/memory-profile.test.mjs`、40 tests）のみで、
 測定そのものは走らない。これは gate ではなく、「将来 gate にしたときに
 この判定が壊れない」ことを固定するための契約である。内訳は 2 層で、
 
@@ -324,9 +324,9 @@ release の Builds を赤くすることになる。しかも #386 が budget �
 この 2 層目があるため、台帳の判定を「ソースの一部の文字列」に依存していない。
 
 また、本 Issue の **修正対象そのもの**（`src/routes/__root.tsx` の inline
-script）には別の決定的な契約がある。`scripts/seo-head-contract.mjs` の
+script）には別の決定的な契約がある。`scripts/ogp/card.mjs` の
 `evaluateFlipScriptContract` が SSR が出す `<head>` の inline script を評価し、
-`test/integration/seo-head.test.ts` が REAL Worker を通して `/` と `/about` に
+`test/contract/seo/head.test.ts` が REAL Worker を通して `/` と `/about` に
 対して検証する（readyState ガード / `once` / 有界な rAF。修正前の形状は
 同じチェックで必ず検出される）。Inline script は route 遷移ごとに作り直されて
 再実行されるため、測定とは独立に修正の形状を固定する契約がもう 1 層ある。
@@ -348,7 +348,7 @@ driver はこれを `documentReloadCycles` で検出し、`documentReloadFailure
 で leg の failure にするので、測っていない回は PASS にならない。
 
 これは純粋関数なので browser を起動せずに検証できる。
-`scripts/interaction-memory-profile.test.mjs` では、
+`scripts/interaction/memory-profile.test.mjs` では、
 「document ごとに ID が増えること」「client-side の系列では ID が変わらないこと」
 「平坦でも document が変わった系列は FAIL になること」を control として
 固定している。
@@ -367,7 +367,7 @@ driver はこれを `documentReloadCycles` で検出し、`documentReloadFailure
    PR だけで走る。`ui-change` の付け忘れで無言で測定されない。
 2. CI runner は `.dev.vars` が無く、**`react` leg は SKIPPED になり、
    全体 verdict は `INCOMPLETE`（非 pass）になる**
-   （`scripts/interaction-memory-profile.mjs` は理由も書く。緑に見せかけない）。
+   （`scripts/interaction/memory-profile.mjs` は理由も書く。緑に見せかけない）。
    CI で回すなら `.dev.vars` を通す job 側の準備が必要になる。
 3. この Issue の gate 化は **#385（release gate）の owner decision**。
    本 Issue は threshold を「ある数値を提示した」だけであり、

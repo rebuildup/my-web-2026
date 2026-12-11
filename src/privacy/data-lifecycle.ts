@@ -6,7 +6,7 @@
  * --------------------------
  * The shipped public wording used to claim two things the code does not
  * support: that the visitor cookie is 「匿名」 ("anonymous", in
- * `src/home/footer.tsx` and the home reactions section description) and
+ * `src/home/chrome/footer.tsx` and the home reactions section description) and
  * that nothing identifies a visitor. It also stayed silent on the two
  * facts a reader can actually check in this repository — that the
  * cookie value is written into a D1 row, and that page views are sent
@@ -44,7 +44,7 @@
  *     authority.
  *   - Dependency direction: this is a **LEAF**. It imports nothing from
  *     any other obligation — not even for the constants it quotes.
- *     `scripts/check-architecture.mjs` enforces the leaf rule (test
+ *     `scripts/check/repo/architecture.mjs` enforces the leaf rule (test
  *     files under a leaf are exempt, which is how `data-lifecycle.test.ts`
  *     can cross-check the registry against the real code). The same
  *     shape `src/i18n/**` and `src/logging/**` use.
@@ -247,7 +247,7 @@ export const PUBLIC_COMPACT_DATA_NOTICE = {
 	/**
 	 * The label of the link into the home footer notice. It restates
 	 * the `<summary>` wording of `PrivacyNotice`
-	 * (`src/home/privacy-notice.tsx`) — kept as data here so the
+	 * (`src/home/privacy/notice.tsx`) — kept as data here so the
 	 * pointer and its target cannot drift into naming two different
 	 * notices.
 	 */
@@ -352,7 +352,7 @@ export const DATA_LIFECYCLE_ENTRIES = [
 		},
 		evidence: [
 			'migrations/0003_reactions.sql (列・UNIQUE 制約)',
-			'src/http/reactions/reactions.ts (put / delete / aggregate)',
+			'src/http/reactions/api.ts (put / delete / aggregate)',
 			'src/home/reactions/load.ts (訪問者識別子の付与)',
 		],
 		publication: {
@@ -364,7 +364,7 @@ export const DATA_LIFECYCLE_ENTRIES = [
 		},
 	},
 	{
-		id: 'access-counter',
+		id: 'access',
 		label: {
 			ja: 'アクセスカウンター（`access_counters` / `access_dedup`）',
 			en: 'Access counter (`access_counters` / `access_dedup`)',
@@ -401,7 +401,7 @@ export const DATA_LIFECYCLE_ENTRIES = [
 		},
 		evidence: [
 			'migrations/0002_access_counter.sql / 0005_access_counter_principal.sql (列・主キー)',
-			'src/http/access-counter/counter.ts (失効削除・失効時刻の設定)',
+			'src/http/access/counter.ts (失効削除・失効時刻の設定)',
 			'src/home/access/load.ts (リクエストごとの UUID・自オリジン呼び出し)',
 			'wrangler.jsonc (Cron 宣言なし)',
 		],
@@ -429,7 +429,7 @@ export const DATA_LIFECYCLE_ENTRIES = [
 			// the payloads to keep out of GA — which is exactly why
 			// the wording must not claim a strip that does not
 			// happen. See `docs/security/log-redaction.md`
-			// ("Known limits") and `src/editorial/analytics/
+			// ("Known limits") and `src/editorial/measurement/
 			// GoogleAnalytics.tsx`.
 			//
 			// Issue #662: the sentence no longer claims what "is
@@ -466,7 +466,7 @@ export const DATA_LIFECYCLE_ENTRIES = [
 			// The two senders, kept apart (Issue #662). The first is
 			// this platform's own code; the second is GA4's own
 			// automatic collection, which the consent banner
-			// (`src/editorial/analytics/AnalyticsConsent.tsx`) names
+			// (`src/editorial/measurement/AnalyticsConsent.tsx`) names
 			// plainly. One sentence covering both would read as a
 			// claim about the whole transfer.
 			senders: [
@@ -499,9 +499,9 @@ export const DATA_LIFECYCLE_ENTRIES = [
 			en: 'The measurement id itself is present in the HTML; the collected browsing data is not stored anywhere in this platform.',
 		},
 		evidence: [
-			'src/editorial/analytics/GoogleAnalytics.tsx (送信する値・SPA 遷移のクエリ除去・初回 config の制約)',
+			'src/editorial/measurement/GoogleAnalytics.tsx (送信する値・SPA 遷移のクエリ除去・初回 config の制約)',
 			'docs/security/log-redaction.md (Known limits: 初回 page_view は GA が document.location を読む)',
-			'src/editorial/analytics/AnalyticsConsent.tsx (同意バナーが名づける GA4 側の自動収集: 参照元・ブラウザや端末の情報)',
+			'src/editorial/measurement/AnalyticsConsent.tsx (同意バナーが名づける GA4 側の自動収集: 参照元・ブラウザや端末の情報)',
 			'src/routes/__root.tsx (測定 ID の注入位置・/admin 除外)',
 			'wrangler.jsonc (GOOGLE_ANALYTICS_MEASUREMENT_ID は実行時 secret)',
 		],
@@ -579,7 +579,7 @@ export const DATA_LIFECYCLE_ENTRIES = [
 			en: 'The iframe and its `src` are visible in the page HTML. No visitor data is stored anywhere in this platform.',
 		},
 		evidence: [
-			'src/portfolio/video-facade.ts (受け付ける URL 形式・id 検証・埋め込み URL の組み立て)',
+			'src/portfolio/media/facade.ts (受け付ける URL 形式・id 検証・埋め込み URL の組み立て)',
 			'src/portfolio/components/PortfolioVideoFacade.tsx (iframe の属性: referrerpolicy / allow / loading)',
 			'docs/verification/portfolio/video-facade.md (実測記録と 2026-11-06 の訂正)',
 		],
@@ -633,10 +633,10 @@ export const DATA_LIFECYCLE_ENTRIES = [
 			en: 'The password hash and the session token never reach a public surface. The invited email address does: it is shown on `/admin/invitations/accept?token=…`, the page a holder of the invitation token opens, and only while the invitation is still valid.',
 		},
 		evidence: [
-			'src/cloudflare/auth/better-auth.ts (emailAndPassword / session.expiresIn / updateAge)',
-			'src/admin/invitations/load.ts (招待行の列・削除操作)',
+			'src/cloudflare/identity/better-auth.ts (emailAndPassword / session.expiresIn / updateAge)',
+			'src/admin/invites/load.ts (招待行の列・削除操作)',
 			'src/routes/admin.invitations_.accept.tsx (トークンだけを検証する公開ルート)',
-			'src/admin/invitations/accept-view.tsx (宛先メールアドレスの表示)',
+			'src/admin/invites/accept-view.tsx (宛先メールアドレスの表示)',
 			'migrations/0001_better_auth.sql (session.ipAddress / session.userAgent 列)',
 			'migrations/0008_admin_step_up.sql',
 		],
@@ -734,9 +734,9 @@ export const DATA_LIFECYCLE_ENTRIES = [
 			en: 'The value is a comparison aid meaningful only to the visitor and appears in no public page or public API response.',
 		},
 		evidence: [
-			'src/home/current/use-changed-projects.ts (キー名・保存する項目・try/catch の失敗時挙動)',
-			'src/home/current/CurrentProjects.tsx (保存の読み書きに失敗しても表示を変えない)',
-			'src/home/current/use-changed-projects.test.ts (署名に導出値を含めない規則)',
+			'src/home/now/useChangedProjects.ts (キー名・保存する項目・try/catch の失敗時挙動)',
+			'src/home/now/CurrentProjects.tsx (保存の読み書きに失敗しても表示を変えない)',
+			'src/home/now/useChangedProjects.test.ts (署名に導出値を含めない規則)',
 		],
 		publication: {
 			status: 'approved',
@@ -837,7 +837,7 @@ export const DATA_LIFECYCLE_ENTRIES = [
 			'src/http/presence/schema.ts (受理するフィールドの allowlist)',
 			'src/http/presence/store.ts (upsert のみ・追記しない)',
 			'src/home/presence/reader.ts (公開側の再検証と鮮度チェック)',
-			'scripts/sync-discord-presence.mjs (本人のみ追跡・他者プレゼンスを読まない)',
+			'scripts/sync/discord-presence.mjs (本人のみ追跡・他者プレゼンスを読まない)',
 		],
 		publication: {
 			status: 'approved',
@@ -887,14 +887,64 @@ export const DATA_LIFECYCLE_ENTRIES = [
 			'migrations/0012_github_activity.sql (単一行テーブル)',
 			'src/http/activity/schema.ts (受理するフィールドの allowlist・private 仮名契約)',
 			'src/http/activity/store.ts (upsert のみ・追記しない)',
-			'src/home/activity/live.ts (公開側の再検証と鮮度による選択)',
-			'scripts/sync-github-activity.mjs (仮名化はシリアライズ前・ソルト未設定は fail-closed)',
+			'src/home/feed/live/stream.ts (公開側の再検証と鮮度による選択)',
+			'scripts/sync/github-activity.mjs (仮名化はシリアライズ前・ソルト未設定は fail-closed)',
 		],
 		publication: {
 			status: 'approved',
 			note: {
 				ja: 'Issues #316 / #319 / #932 で追加した GitHub アクティビティの D1 保存項目。owner が公開 wording を承認したため公開する。コミット済みスナップショット由来の既存表示はこの台帳の対象外です。',
 				en: 'Added by Issues #316 / #319 / #932 for the D1-backed GitHub activity snapshot. Published after the owner approved the public wording; the existing committed-snapshot rendering is outside this entry.',
+			},
+		},
+	},
+	{
+		id: 'management-shared-data',
+		label: {
+			ja: '開発活動共有データ（`/api/v1/management`）',
+			en: 'Development-activity shared data (`/api/v1/management`)',
+		},
+		stores: {
+			ja: '匿名の利用者が POST / PATCH で登録した開発メタデータ（project・goal・session・prompt・agent・runtime の各レコードと順序リスト）と、各レコードの updated_by 申告文字列。本文・URL・識別子はクライアント申告値で、サーバーは内容を検査も翻訳もしません。',
+			en: 'Development metadata registered through anonymous POST / PATCH calls (project, goal, session, prompt, agent and runtime records plus their order lists), including each record’s self-declared updated_by string. Bodies, URLs and identifiers are client-declared values; the server neither inspects nor translates them.',
+		},
+		retention: {
+			kind: 'until-deleted',
+			statement: {
+				ja: '削除期限も自動 purge もありません。レコードと順序リストは DELETE または運営者の手作業で消えるまで残ります。',
+				en: 'No expiry and no purge job: records and order lists stay until deleted through the API or by an operator.',
+			},
+		},
+		deletion: {
+			channel: 'none-published',
+			statement: {
+				ja: 'API 上では If-Match revision と X-Updated-By を付けた DELETE で本人・第三者を問わず削除できますが、削除依頼を受け付ける公開窓口はありません。',
+				en: 'The API accepts a DELETE with If-Match revision and X-Updated-By from anyone, but no public channel accepts deletion requests.',
+			},
+		},
+		transfer: {
+			target: 'none',
+			statement: {
+				ja: '保存された値がこのプラットフォームの外へ送信されることはありません。第三者の閲覧・変更・削除は API の匿名公開契約の一部であり、データの外部送信ではありません。',
+				en: 'Nothing stored here is sent outside this deployment. Third parties reading, editing or deleting through the API is the anonymous-public contract itself, not a data transfer.',
+			},
+			senders: [],
+		},
+		visibility: {
+			ja: '登録された値は GET /api/v1/management/* と snapshot で匿名公開され、検索エンジン向けの noindex・no-store が付きます。公開 Web ページ・SEO・OGP・sitemap には掲載されません。',
+			en: 'Registered values are anonymously readable through GET /api/v1/management/* and the snapshot, with noindex and no-store headers. They are not listed on public pages, SEO surfaces, OGP or the sitemap.',
+		},
+		evidence: [
+			'docs/domain/management.md (匿名公開 CRUD・削除・保持の正本)',
+			'migrations/0014_management.sql (D1 テーブル定義)',
+			'src/http/management/router.ts (DELETE の If-Match / X-Updated-By 契約)',
+			'src/http/hono.ts (no-store / noindex ヘッダ)',
+		],
+		publication: {
+			status: 'pending',
+			note: {
+				ja: 'Issue #1462 で追加した共有データストアの保存項目。owner が公開 wording を承認するまで pending とし、公開通知には描画しません。',
+				en: 'Storage added by Issue #1462 for the shared data store. Pending until the owner approves the public wording; renders nowhere.',
 			},
 		},
 	},

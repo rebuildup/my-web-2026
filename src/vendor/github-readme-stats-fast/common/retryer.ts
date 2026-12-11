@@ -8,7 +8,7 @@
  * Handles token rotation and rate limit retries.
  */
 
-import { CustomError, logger, getGithubToken } from './utils.ts';
+import { CustomError, logger } from './utils.ts';
 
 export interface FetchFn<T, V> {
 	(variables: V, token: string, env: Record<string, string | undefined>): Promise<T>;

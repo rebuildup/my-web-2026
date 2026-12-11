@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { buildCreativeWorkNode, buildPersonNode, buildPersonReference } from './nodes';
-import type { CreativeWorkFacts, PersonFacts } from './types';
+import { buildCreativeWorkNode, buildPersonNode, buildPersonReference } from './nodes.ts';
+import type { CreativeWorkFacts, PersonFacts } from './types.ts';
 
 /**
  * Builder tests (Issue #422).

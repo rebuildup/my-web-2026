@@ -6,7 +6,7 @@ webhooks on the external HTTP boundary (Issue #463).
 **No handler is mounted.** `/webhooks/*` is dispatched here by
 `src/server.ts`, and nothing answers it — a signed delivery still gets
 `404 {"error":"not_found"}`. That absence is asserted by
-`boundary.test.ts` and `test/integration/webhook-entry.test.ts`.
+`boundary.test.ts` and `test/contract/edge/webhook-entry.test.ts`.
 
 ## Modules
 
@@ -16,7 +16,7 @@ webhooks on the external HTTP boundary (Issue #463).
   `Env`, no network, so the contract is testable without workerd.
 - `fixtures.ts` — 20 local fixtures (frozen clock, literal
   non-credential keys) shared by the Vitest contract test and
-  `scripts/webhook-signature-fixture-report.mjs`.
+  `scripts/webhook-signature/fixture-report.mjs`.
 - `*.test.ts` — the contract, the mechanism, and the absent entry
   point.
 
@@ -38,7 +38,7 @@ unless a `replayRetentionMs` horizon is stated. Rejection reasons and
 their statuses are stable (`401` for every authentication failure,
 `400` missing delivery id, `409` replay, `500` for our own
 configuration faults) and are documented in
-[`docs/security/webhook-signature-verification.md`](../../../docs/security/webhook-signature-verification.md).
+[`docs/security/api/webhook-signature-verification.md`](../../../docs/security/api/webhook-signature-verification.md).
 
 ## Three rules for a future handler
 

@@ -1,10 +1,12 @@
 import { Hono } from 'hono';
-import type { ApiKeyContext } from '../api-keys/middleware';
-import { requireApiKey, requireResourceAction } from '../api-keys/middleware';
-import { rateLimitWrite } from '../middleware/rate-limit';
-import { jsonBody, methodNotAllowed } from '../validation';
-import { GitHubStatsSnapshotBody, type GitHubStatsSnapshotValue } from './schema';
-import { upsertGitHubStatsSnapshot } from './store';
+import type { ApiKeyContext } from '../api-keys/middleware.ts';
+import { requireApiKey, requireResourceAction } from '../api-keys/middleware.ts';
+import { jsonBody, methodNotAllowed } from '../core/validation.ts';
+import { scheduleRenderedRefresh } from '../github-profile/render/rendered.ts';
+import { rateLimitWrite } from '../middleware/rate-limit.ts';
+import { mergeStatsSnapshotLkg } from './lkg.ts';
+import { GitHubStatsSnapshotBody, type GitHubStatsSnapshotValue } from './schema.ts';
+import { readGitHubStatsSnapshotPayload, upsertGitHubStatsSnapshot } from './store.ts';
 
 /**
  * GitHub stats ingest router — `/api/v1/stats/*` (Issues #1244 / #1245).
@@ -12,7 +14,7 @@ import { upsertGitHubStatsSnapshot } from './store';
  * Routes:
  *   PUT /api/v1/stats/github  store the latest stats snapshot pushed
  *                            by the operator-side sync job
- *                            (`scripts/sync-github-stats.mjs --push`)
+ *                            (`scripts/sync/github-stats.mjs --push`)
  *
  * Authentication: requires an API key with the `github_stats:write`
  * scope. The ingest key is provisioned once per environment; the
@@ -50,7 +52,25 @@ statsRouter.put(
 		requireResourceAction(c, 'github_stats', 'write');
 		const snapshot = c.get('boundaryBody') as GitHubStatsSnapshotValue;
 		const receivedAt = new Date().toISOString();
-		await upsertGitHubStatsSnapshot(c.env.DB, snapshot, receivedAt);
+		// Issue #1457: a failed upstream leg arrives as `null` fields —
+		// retain the previous payload's values for THAT leg's metrics
+		// (per-metric LKG) instead of letting one transient outage erase
+		// every graphql-derived display value. `sources.*.status` still
+		// records this run's fetch outcome honestly.
+		const previousPayload = await readGitHubStatsSnapshotPayload(c.env.DB);
+		const previous = GitHubStatsSnapshotBody.safeParse(previousPayload);
+		const stored = mergeStatsSnapshotLkg(snapshot, previous.success ? previous.data : null);
+		const mergedCheck = GitHubStatsSnapshotBody.safeParse(stored);
+		await upsertGitHubStatsSnapshot(
+			c.env.DB,
+			(mergedCheck.success ? mergedCheck.data : snapshot) as GitHubStatsSnapshotValue,
+			receivedAt,
+		);
+		// Issue #1331: the stats snapshot feeds `/vitals`,
+		// `/top-languages` and the identity band's metric strip +
+		// avatar — re-render those surfaces in the background so GETs
+		// serve stored bytes. A render failure never fails the ingest.
+		await scheduleRenderedRefresh(c, ['vitals', 'top-languages', 'identity']);
 		return c.json({ stored: true, receivedAt });
 	},
 );

@@ -1,11 +1,11 @@
 import { css, cx } from '../../styled-system/css';
-import { Badge } from '../editorial/primitives/Badge';
+import { Badge } from '../editorial/primitives/controls/Badge.tsx';
 import {
 	bodySansSmLoose,
 	cols1to2,
 	listStackGap3,
 	noteSansSmLoose,
-} from '../editorial/primitives/shared-styles';
+} from '../editorial/primitives/type/shared-styles.ts';
 import {
 	type AssetEvidenceStatus,
 	type AssetLicenseRecord,

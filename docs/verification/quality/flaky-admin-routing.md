@@ -1,6 +1,6 @@
 # admin routing 統合テストの cold-start timeout（Issue #266）
 
-> `test/integration/admin-routing.test.ts` の `GET /admin/login` が
+> `test/contract/admin/routing.test.ts` の `GET /admin/login` が
 > **"Test timed out in 5000ms"** で間欠的に失敗する flaky の**検証記録**です。
 > gate の仕様書でも threshold 宣言でもありません。
 
@@ -15,7 +15,7 @@
 
 ## 根本原因
 
-`test/integration/admin-routing.test.ts` は `cloudflare:test` を import するため
+`test/contract/admin/routing.test.ts` は `cloudflare:test` を import するため
 workerd pool に接続します（`vitest.config.ts` の Issue #618 コメントも同じことを記録しています:
 pool 接続に **file あたり約 2.4 秒**かかる）。pool 内の**最初の** `SELF.fetch` は
 SSR bundle の cold-start を含み、実測で **2230〜2616 ms**（5 回の計測）でした。
@@ -48,10 +48,10 @@ cold-start は hook の予算（vitest 既定の `hookTimeout`）で 1 回だけ
 ## 計測
 
 同じ tree・同じコマンドでの比較です。対象は
-`test/integration/admin-routing.test.ts` の
+`test/contract/admin/routing.test.ts` の
 `GET /admin/login returns 200 HTML with the sign-in form (anonymous)`（第 1 テスト）です。
 
-### 対象 file 単体（`npx vitest run --reporter=verbose test/integration/admin-routing.test.ts`）
+### 対象 file 単体（`npx vitest run --reporter=verbose test/contract/admin/routing.test.ts`）
 
 | 条件 | 修正前 | 修正後 |
 | --- | --- | --- |
@@ -84,12 +84,12 @@ suite 全体を並行実行**します。
 
 ```sh
 # 対象 file 単体（修正前は第 1 テストが 2.7 秒程度）
-npx vitest run --reporter=verbose test/integration/admin-routing.test.ts
+npx vitest run --reporter=verbose test/contract/admin/routing.test.ts
 
 # 競合負荷（修正前は 3 回とも "Test timed out in 5000ms" で fail）
 # 同一 worktree で suite 全体を 3 本並行起動した状態で対象 file を走らせる
 for k in 1 2 3; do npx vitest run --reporter=dot & done
-npx vitest run --reporter=verbose test/integration/admin-routing.test.ts
+npx vitest run --reporter=verbose test/contract/admin/routing.test.ts
 wait
 ```
 
@@ -102,7 +102,7 @@ wait
 | 負荷 | **必要**。対象 file 単体では競合が起きたときだけ timeout する。同一 worktree で suite 全体を並行実行すると 3/3 で再現する |
 | コマンド | `npx vitest run --reporter=dot` / `--reporter=verbose`（`pnpm run test` はこれに `scripts/*.test.mjs` の runner を足したもの） |
 | Runtime | Node.js `>=22.18`（`package.json#engines`、CI は 22.18 固定） |
-| ソース SHA | 修正は `test/integration/admin-routing.test.ts` のみ |
+| ソース SHA | 修正は `test/contract/admin/routing.test.ts` のみ |
 
 ## 残存リスク
 
@@ -120,7 +120,7 @@ wait
 Issue #261 が **同じ原因**（workerd pool の cold start）に対して **同じ手段**
 （hook 予算で 1 回だけ warm-up する）を **すべての対象 file に**適用する
 共有 setup（`test/setup/warm-up.ts`）を追加しました。対象 file は
-`scripts/_vitest-warmup-scan.mjs` が `SELF` の import から決定します
+`scripts/_vitest/warmup-scan.mjs` が `SELF` の import から決定します
 （現状 49 file。`admin-routing.test.ts` も含まれます）。
 
 そのため、この Issue が置いていた **file 単位の `beforeAll` warm-up は冗長**になり、
@@ -128,7 +128,7 @@ Issue #261 が **同じ原因**（workerd pool の cold start）に対して **�
 
 | 項目 | 値 |
 | --- | --- |
-| 削除したコード | `test/integration/admin-routing.test.ts` の `beforeAll`（`SELF.fetch('https://example.com/admin/login')`）と `beforeAll` の import |
+| 削除したコード | `test/contract/admin/routing.test.ts` の `beforeAll`（`SELF.fetch('https://example.com/admin/login')`）と `beforeAll` の import |
 | 代替 | `test/setup/warm-up.ts`（共有 setup、条件付き） |
 | 第 1 テストの実測 | 7〜12 ms（file 単位 warm-up 時代） → **66 ms**（共有 setup のみ。admin route の chunk ロード分の残差） |
 | 修正前 | 2672〜2769 ms |

@@ -72,7 +72,7 @@ import {
 	buildInfisicalEnv as buildInfisicalEnvShared,
 	materialiseSecret,
 	resolveInfisicalAuth,
-} from '../_infisical/auth.mjs';
+} from '../infisical/auth/strategy.mjs';
 
 const REPO_ROOT = resolve(HERE, '../..');
 const INFISICAL_JSON_PATH = join(REPO_ROOT, '.infisical.json');

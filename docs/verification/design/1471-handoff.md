@@ -29,16 +29,18 @@
 | K | `0dd4ba500630be23d209da51e5eb0839ff111650` | FIELD NOTES final | 暫定ベースライン。既存の実装・検証を回収し、客観的欠陥をこの PR 内で是正。 |
 | L | `578248bdfa14a71aff28c3ced61c6e37e574f00c` | WORKSHOP FLOOR | 不採用。案固有の画面構成は回収せず、比較記録を保持。 |
 
-K 内に既に入っている変更は再 cherry-pick しない。GitHub 上の open PR 状態は 12/12 時点の記録であり、重複 PR の close はこの handoff では実行していない。
+K 内に既に入っている変更は再 cherry-pick しない。2026-12-12 に案固有 PR / Issue を整理した。12/12 方針より前の探索経路は close し、#1472 を唯一の編集開始候補として残す。独立した dev SSR warm-up の PR #1369 は今回の handoff と異なる責務のため open のまま。閉じた PR の変更は履歴として保持し、main への merge / 公開はしていない。
 
-| PR 群 | 12/12 状態・K との関係 | この handoff の扱い |
+| PR 群 | 12/12 の整理結果 | この handoff の扱い |
 | --- | --- | --- |
-| #1344–#1348 | open。各 head SHA は K の祖先。tool iframe の lazy build と first-view variant を K の統合履歴から回収済み。 | K に含まれる変更をそのまま回収。別 cherry-pick なし。 |
-| #1353–#1357、#1362、#1365 | open。素材・motion 監査、art direction 正本、media-band prototype。K の祖先ではない。 | 記録は参照資料。今回のゴールを超える案固有の追加・仕様変更は回収しない。 |
-| #1369 | open。dev SSR warm-up。K の祖先ではない。 | この handoff の視覚・操作責務と別の変更として未採用。 |
-| #1372、#1376–#1377、#1381–#1382、#1385、#1388 | open。三案 prototype、pre-web visual、proposal fix、spatial study、poster plate。K の祖先ではない。 | 別案・案固有修正として採用しない。 |
-| #1398–#1399 | open。poster-plate 差分修正、spatial grammar の残ページ展開。K の祖先ではない。 | 12/12 の編集開始ゴールに含めず未採用。 |
-| #1400 | open。三案比較 Goal の正本化。K の祖先ではない。 | 12/12 の #1266 最優先節と #1293 最新進行変更で上書きされたため、この handoff の停止条件にしない。 |
+| #1344–#1348 | closed。統合済み成果は K / #1472 の単一 baseline に含め、別 PR は不要。 | source branch と履歴は保持。#1472 だけで確認する。 |
+| #1356–#1357、#1362、#1365 | closed。素材・motion 監査、art direction 正本、media-band prototype の探索系列。 | 2026-12-12 の「探索終了・直接編集」方針で停止。記録は履歴として保持。 |
+| #1369 | open。dev SSR warm-up。 | 独立した開発基盤課題のため維持。#1472 の完了条件には含めない。 |
+| #1372、#1376–#1377、#1381–#1382、#1385、#1388 | closed。三案 prototype、pre-web visual、proposal fix、spatial study、poster plate。 | 案固有の別 baseline と並行作業を停止。履歴は保持。 |
+| #1398–#1399 | closed。poster-plate 差分修正と spatial grammar の残ページ展開。 | 12/12 の直接編集 baseline に置き換え。 |
+| #1400 | closed。三案比較 Goal の正本化。 | #1266 最優先節と #1293 の最新方針で superseded。 |
+
+関連の案固有 Issue #1338–#1342、#1353–#1355、#1363–#1364、#1373–#1374、#1379–#1380、#1384、#1386、#1391–#1392 も not planned で close した。#1342 の dev iframe 修正は #1472 の branch に含まれるが main 未統合のため、独立した完了・公開とは記録しない。#1266、#1293、#1471 は編集・最終判断の正本として open を維持。
 
 ## Issue #1471 の客観的欠陥台帳
 
@@ -73,7 +75,7 @@ git submodule update --init --recursive
 pnpm dev -- --port 4174
 ```
 
-開発 URL は `http://127.0.0.1:4174`。この worktree には現在、プレビュー用の build 済み Tool artifact と local `.dev.vars` がある。`.dev.vars` は `.gitignore` 対象で PR に入れない。新しい checkout で開発環境を用意する場合は [docs/development.md](../../development.md) の Infisical / mock 手順に従う。
+開発 URL は `http://127.0.0.1:4174`。この worktree には現在、プレビュー用の build 済み Tool artifact と local `.dev.vars` がある。`.dev.vars` は `.gitignore` 対象で PR に入れない。新しい checkout で開発環境を用意する場合は [docs/development.md](https://github.com/rebuildup/my-web-2026/blob/1471/docs/development.md) の Infisical / mock 手順に従う。`pnpm dev` は `scripts/run/dev.mjs` を使う。
 
 `src/editorial/field-notes/parts/surfaces.tsx` の紙色を一時的に `note.paper` から `note.stock` に変え、Chromium の computed background が `rgb(243, 237, 218)` → `rgb(251, 247, 234)` → `rgb(243, 237, 218)` と dev server 再起動なしで変化・復帰することを実測した。試験変更は復元済み。前後画像は [`hmr/`](1471-handoff/hmr/) に保存した。`backgroundImage` の URL は Panda の静的抽出が読めるリテラルで書く。import 定数との template interpolation では classname だけが出て CSS rule が生成されない。
 
@@ -108,8 +110,8 @@ pnpm dev -- --port 4174
 - J13 是正後に Panda CSS を再生成し、7 texture URL の CSS rule が出ることを確認。Chromium の Home / About 実描画で light / dark の grid・grain・stitch・tape URLと、mobile light の描画を確認。URL response は全て HTTP 200。色変更・HMR・復元と About の light / dark 描画画像は [`hmr/`](1471-handoff/hmr/) に保存。
 - `src/portfolio/components/entry/PortfolioDetail.test.tsx` と `src/portfolio/notion/publish.test.ts`: 31 tests passed。`pnpm run current:facts:check`: passed。
 - #1266 の 12/12 方針に合わせ、C-1〜C-8 composition audit は `validate:fast` の blocking step から外し、`quality/profile.yaml#diagnostic_entry_points` の明示診断として残した。positive / negative fixture と署名 allowlist のテストは `pnpm test` 内で維持。`node scripts/check-ui/contract.mjs --json` の現状は 388 files を走査、C-1 1 / C-3 1 / C-4 26 / C-5 39 / C-6 10 の未抑制違反、stale allowlist 0、重複 style group 20、既存抑制 322。C-1/C-3 は full-width + block rhythm、明示的な大きな面積、または面の色・大きな block padding・block edge を持つ band を検出する。小型操作面・sticky 面・画像面は negative fixture で除外し、section band と sunken interleaf は positive fixture で引き続き検出する。現行に残る C-1/C-3 は `src/home/chrome/composer.tsx:596` の sunken interleaf。診断結果は設計債務の記録であり、owner のレイアウト選択を fast gate で止めない。
-- `QUALITY_GATES_JOBS=1 pnpm run validate:fast` は format / lint、step 1–30 を通過し、step 31 `copy:stale:check` で停止。time-sensitive public copy の unrecorded owner review 9 件があるためで、agent は owner-confirmation を作っていない。後続の fast gate はこの実行では未確認。今回の編集に対して `pnpm run typecheck`、`pnpm run version:check`、`node --test scripts/check-ui/contract.test.mjs scripts/_quality/gate-plan.test.mjs` (42 tests)、`pnpm exec vitest run src/portfolio/notion/publish.test.ts` (26 tests)、`pnpm run current:facts:check` は pass。fast 全体の pass は主張しない。
-- machine-level `guard check` と global commit hook は `scripts/_cf` / `scripts/cf`、`scripts/_infisical` / `scripts/infisical`、`scripts/_run` / `scripts/run`、`scripts/_sync` / `scripts/sync` の sibling alias 8件で失敗する。未変更の K 起点 worktree でも同じ結果を確認した。この handoff はそれらの移動を行わず、今回追加したコードの guard 指摘は是正した。commit は不一致を再確認後、このコマンドに限り `git -c core.hooksPath=/dev/null` で記録した。global 設定・hook・alias は変更していない。
+- `QUALITY_GATES_JOBS=1 pnpm run validate:fast` は format / lint、step 1–30 を通過し、step 31 `copy:stale:check` で停止。記録上 current だが owner provenance のない文言 50 件と、新規 review queue 9 件が未確認。全59件と J01 / J04 / J07 / J08 / J11 を [`owner-review.md`](1471-handoff/owner-review.md) に集約した。確認を偽装する owner-confirmation は書いていない。後続 fast gate はこの実行では未確認。今回の編集に対する targeted verification は後述。fast 全体の pass は主張しない。
+- `guard check` は sibling alias 衝突を正規の責務階層へ集約して pass。Cloudflare 成果物検査は `scripts/cf/`、Infisical 共通認証は `scripts/infisical/auth/strategy.mjs`、開発起動は `scripts/run/dev.mjs`、同期運用 helper は `scripts/sync/operations/ops.mjs`。全参照を更新し、global hook 設定の迂回や guard の無効化はしていない。通常の pre-commit hook の pass 結果は branch の最新 PR body に記録する。
 
 証跡は [`1471-handoff/`](1471-handoff/) に保存した。`report.json` は全条件の数値と個別 route の結果、`core-*`, `portfolio-*`, `tools-*` は first-view contact sheet、`full-*.webp` は代表 9 route の full-page、`interaction-*.webp` は実操作後の描画を含む。ルート採否は画面上の最終 aesthetic approval を意味しない。
 
@@ -126,11 +128,11 @@ pnpm dev -- --port 4174
 
 ## owner に残す確認事項
 
-- J01: 採用連絡に公開してよい channel と実到達性の確認。
-- J07 / J11: 事実を確認できる role・結果・実物 URL の補完。根拠がなければ主張は追加しない。
-- J08: MultiSlicer 等の素材の権利・出典確認。review が未完了の間は状態表示を維持。
-- J04: git facts は 12/12 に更新済み。別系統の GitHub activity snapshot は 11/20 の観測を保持している。無認証 Search API の rate pacing で同期を中断したため、owner が利用可能な認証済み同期経路で更新する。
+- J01: 採用連絡に公開してよい channel と実到達性の確認。具体的な設問は owner packet に集約。
+- J07 / J11: 事実を確認できる role・結果・実物 URL の補完。根拠がなければ主張は追加しない。宇部高専祭の archive / URL 状態も packet に記録。
+- J08: 旧サイトの全作品・添付メディアを開示付きで公開する owner 許可は 2026-11-02 に記録済み。各 asset の権利 evidence は unreviewed のままなので、その表示を維持。除外・撤回したい画像があれば packet に slug と対象を指定。
+- J04: git facts は 12/12 に更新済み。別系統の GitHub activity snapshot は 11/20 の観測を保持している。無認証 Search API の rate limit で更新を中断したため、owner が利用可能な認証済み同期経路で更新するか、11/20 観測の維持を確認。
 - 明示診断 `pnpm run ui:contract:check`: Home sunken interleaf C-1/C-3 1 件ずつ、C-4 grid 26、C-5 list 39、C-6 control 10、重複 style group 20 の現状を確認し、本人が望むレイアウト・プリミティブ採用を編集する。診断は fast gate ではない。positive / negative fixture は継続して実行される。
-- `validate:fast` の残件は public copy 9 箇所の owner review 記録 (`copy:stale:check`)。owner 自身の確認日を記録後、未実行の後続 fast gate を再実行する。
+- [`owner-review.md`](1471-handoff/owner-review.md) に public copy 59 件（current だが owner provenance 未取得 50、blocking queue 9）と J01 / J04 / J07 / J08 / J11 を集約した。owner の確認日と traceable reference がそろうまで public copy registry を更新しない。確認後に `copy:stale:check` と未実行の後続 fast gate を再実行する。
 - Capture の外部 YouTube embed request 2 件は再確認対象。layout・image の機械指標には影響せず、外部 iframe の応答可用性だけが未確定。
 - 最終の美的調整は owner がこの worktree/branch 上で直接編集する。main merge と本番公開は別段階。

@@ -119,7 +119,7 @@ Resilience (Issue #1254): the script takes
 `.tmp/sync-github-activity.lock` before any network call (a second
 concurrent run exits cleanly; dead-pid or >2h locks are reclaimed),
 and the ingest PUT retries transient 429/5xx/network failures with
-bounded backoff via `scripts/_sync/ops.mjs`. Freshness is observable
+bounded backoff via `scripts/sync/operations/ops.mjs`. Freshness is observable
 at `GET /api/v1/github-profile/snapshot-health`, which the daily
 prod-smoke asserts stays `fresh` for the smoke-critical sources.
 

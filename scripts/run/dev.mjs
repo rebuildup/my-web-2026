@@ -72,7 +72,7 @@
  * untouched (argv array, `shell: false`, no shell involved).
  *
  * Honest limitation: this quoting is unit-verified in
- * `scripts/_run/dev.test.mjs` (exact argv shapes asserted on both
+ * `scripts/run/dev.test.mjs` (exact argv shapes asserted on both
  * branches) but has NOT been exercised on a real Windows host —
  * operator-side smoke on Windows remains the runtime confirmation.
  *

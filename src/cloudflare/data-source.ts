@@ -59,7 +59,7 @@
  * This module is deliberately dependency-free — no `cloudflare:workers`
  * import, no binding access at module scope — so the root
  * configuration files (`vite.config.ts`, `cloudflare.config.ts`) and
- * the Node dev wrapper (`scripts/_run/dev.mjs`) can all read the same
+ * the Node dev wrapper (`scripts/run/dev.mjs`) can all read the same
  * vocabulary without pulling a Worker bundle in.
  */
 

@@ -70,7 +70,7 @@
 			"include": [
 				"scripts/_project/introduction.mjs",
 				"scripts/_project/introduction.test.mjs",
-				"scripts/_run/dev.mjs",
+				"scripts/run/dev.mjs",
 				"scripts/_secret/rotation-status.mjs",
 				"scripts/capture/a11y/screenreader-steps.mjs",
 				"scripts/cf/build-status.mjs",

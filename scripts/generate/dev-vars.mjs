@@ -2,7 +2,7 @@
 /**
  * `scripts/generate/dev-vars.mjs` — Issue #69 Phase 3 fallback for fileless dev.
  *
- * Primary path: `pnpm dev` (`scripts/_run/dev.mjs`) — Windows-safe wrapper
+ * Primary path: `pnpm dev` (`scripts/run/dev.mjs`) — Windows-safe wrapper
  * that spawns `infisical run --env=dev -- pnpm exec vite dev` with the
  * canonical `.infisical.json#workspaceId` resolution. Reads secrets at
  * process start; no `.dev.vars` file is written.

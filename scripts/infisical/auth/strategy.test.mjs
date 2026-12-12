@@ -13,10 +13,10 @@ import {
 	preflightCliSession,
 	readExplicitToken,
 	resolveInfisicalAuth,
-} from './auth.mjs';
+} from './strategy.mjs';
 
 /**
- * `scripts/_infisical/auth.mjs` unit tests (Issue #223).
+ * `scripts/infisical/auth/strategy.mjs` unit tests (Issue #223).
  *
  * Contract under test:
  *   1. `INFISICAL_TOKEN` present  -> TOKEN mode, token handed to the CLI
@@ -308,7 +308,7 @@ test('materialiseSecret CLI mode leaves no temp dir when the child fails', async
 });
 
 test('module code contains no value-listing or value-logging construct', () => {
-	const source = readFileSync(new URL('./auth.mjs', import.meta.url), 'utf8');
+	const source = readFileSync(new URL('./strategy.mjs', import.meta.url), 'utf8');
 	// Strip comments first: the module's prose legitimately *names*
 	// `secretValuesEqual` and `viewSecretValue` when explaining what it
 	// must NOT do. The contract under test is about executable code.
@@ -318,7 +318,7 @@ test('module code contains no value-listing or value-logging construct', () => {
 });
 
 test('temp prefixes are namespaced so cleanup sweeps can target them', () => {
-	const source = readFileSync(new URL('./auth.mjs', import.meta.url), 'utf8');
+	const source = readFileSync(new URL('./strategy.mjs', import.meta.url), 'utf8');
 	assert.ok(source.includes('my-web-2026-authcheck-'));
 	assert.ok(source.includes('my-web-2026-recovery-'));
 	assert.ok(!join('/tmp', 'x').includes('undefined'));

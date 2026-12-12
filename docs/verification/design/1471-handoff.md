@@ -103,7 +103,7 @@ pnpm dev -- --port 4174
 | Home の導入・本人像・ページ地 | `src/home/chrome/composer.tsx`、`src/home/fieldlog/Hero.tsx`、`src/editorial/field-notes/canon.ts`、`src/editorial/field-notes/parts/surfaces.tsx` |
 | Home に掲載する GitHub README の作品画像 | `src/home/fieldlog/readme-works.ts` |
 | About の導入・紙面・経歴・技術根拠 | `src/about/components/dossier/Hero.tsx`、`src/about/profile/data.ts`、`src/about/profile/skills.ts` |
-| Selected works / Archive / 詳細 | `src/portfolio/selected.ts`、`src/portfolio/components/cards/Works.tsx`、`src/portfolio/components/lists/Index.tsx`、`src/portfolio/components/entry/PortfolioDetail.tsx` |
+| Selected works / Archive / 詳細 | `src/portfolio/data/selected.ts`、`src/portfolio/components/cards/Works.tsx`、`src/portfolio/components/lists/Index.tsx`、`src/portfolio/components/entry/PortfolioDetail.tsx` |
 | Portfolio に出す Notion 公開データ | `src/portfolio/notion/snapshot.json` と投影規則 `src/portfolio/notion/publish.ts` |
 | Now の現在地と観測説明 | `src/home/now/data/roster.ts`、`src/home/feed/overrides.ts`、`src/routes/now.tsx` |
 | Contact の連絡先・案内 | `src/routes/contact.tsx` と `src/contact/` |
@@ -128,7 +128,7 @@ pnpm dev -- --port 4174
 
 証跡は [`1471-handoff/`](1471-handoff/) に保存した。`report.json` は全条件の数値と個別 route の結果、`core-*`, `portfolio-*`, `tools-*` は first-view contact sheet、`full-*.webp` は代表 9 route の full-page、`interaction-*.webp` は実操作後の描画を含む。ルート採否は画面上の最終 aesthetic approval を意味しない。
 
-`biome.json` は `docs/visual/proposals/field-notes/audits/`、`img/proposals/field-notes/manifests/`、その `video-s15/manifest.json` を format 対象から除外する。いずれも capture が出力する生の machine evidence で、整形しても測定結果を変えない一方、出力フォーマットの空白差分を生む。workspace-local の `.mace/` も source ではないため同様に除外した。値・測定結果は変更していない。
+`biome.json` は `docs/visual/proposals/field-notes/audits/`、`img/proposals/field-notes/manifests/`、その `video-s15/manifest.json` を format 対象から除外する。いずれも capture が出力する生の machine evidence で、整形しても測定結果を変えない一方、出力フォーマットの空白差分を生む。`.mace/` も source ではないため同様に除外した。workspace-local の `.agents/` と `.mace/` は `.gitignore` で Git の対象外にした。値・測定結果は変更していない。
 
 | まとまり | 描画 Proof |
 | --- | --- |

@@ -67,10 +67,10 @@
 19. **current / owner confirmation 未取得 / dimension=prose / reviewedAt=2026-11-19** · `src/home/hero.tsx:315`
    > などの映像制作も受けてきた。今は宇部高専 制御情報工学科の4年生として、Web
 
-20. **current / owner confirmation 未取得 / dimension=prose / reviewedAt=2026-10-22** · `src/home/now/CurrentProjects.tsx:679`
+20. **current / owner confirmation 未取得 / dimension=prose / reviewedAt=2026-10-22** · `src/home/now/CurrentProjects.tsx:717`
    > 現在、公開している進行中のプロジェクトはありません。
 
-21. **current / owner confirmation 未取得 / dimension=prose / reviewedAt=2026-10-22** · `src/home/now/CurrentProjects.tsx:758`
+21. **current / owner confirmation 未取得 / dimension=prose / reviewedAt=2026-10-22** · `src/home/now/CurrentProjects.tsx:798`
    > 現在地
 
 22. **current / owner confirmation 未取得 / dimension=prose / reviewedAt=2026-10-22** · `src/home/status/tiles.tsx:67`
@@ -177,7 +177,7 @@
 55. **unrecorded / `copy:stale:check` review queue** · `src/contact/page.tsx:1195`
    > 現在、確認できる連絡先はありません。記録されている連絡先は要再検証の状態のため掲載していません。再開したときはこのページでお知らせします。
 
-56. **unrecorded / `copy:stale:check` review queue** · `src/home/fieldlog/Hero.tsx:44`
+56. **unrecorded / `copy:stale:check` review queue** · `src/home/fieldlog/Hero.tsx:28`
    > 現在地
 
 57. **unrecorded / `copy:stale:check` review queue** · `src/routes/activity/Highlights.tsx:331`

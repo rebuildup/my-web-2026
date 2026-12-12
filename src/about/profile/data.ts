@@ -82,10 +82,10 @@ export const ABOUT_DATA: AboutData = {
 	// at load time — this list does not pin visibility itself.
 	experienceSlugs: ['my-web-2025', 'multislicer', 'aulymo-v03', 'reel-2025'],
 	current: [
-		'my-web-2026 — personal Web Platform の再構築。foundation release を 2026-09 に終え、portfolio / about はこの release に統合済み。content / activity を順次移行中。',
+		'my-web-2026 — personal Web Platform を再構築し、Home / Portfolio / About / Tools などを公開運用中。',
 		'Tastile — scheduling を扱う product。Web / Android / desktop / backend を含む multi-client development。',
 		'After Effects 向け script / plugin / extension の継続開発。配布と運用まで含む product として扱う。',
-		'AI coding agent / agent workflow の実運用と形式知化。project-init / design-skills として実験と文書を並行。',
+		'AI coding agent / agent workflow の実運用と形式知化。aude-skills / design-skills として実験と文書を並行。',
 	],
 	future: {
 		active: [

@@ -175,7 +175,7 @@ function NowRoute() {
 					eyebrow="CH.02 — Observed on GitHub"
 					title="GitHub で観測されたリポジトリ"
 					titleEn="Observed on GitHub"
-					description="GitHub の公開イベントとコミット計測から自動選定したリポジトリです。順位は直近の計測窓における貢献量（commits + PR）順で、非公開リポジトリは匿名の集計 1 行にまとめています。イベント単位の全記録は活動タイムラインにあります。"
+					description="直近30日間に GitHub で観測した公開リポジトリの活動量です。並び順と commit / PR 数は活動の計測値で、成果物や担当範囲の評価ではありません。作品と実物は Portfolio、イベント記録は活動タイムラインから確認できます。非公開リポジトリは匿名の集計1行にまとめています。"
 					fig="FIG.02"
 				>
 					<div className={sectionBodyClassName}>

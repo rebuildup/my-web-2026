@@ -165,17 +165,30 @@ function isSeriesWork(project: PortfolioProject): boolean {
  * two placements, no drift.
  */
 export function workMeta(project: PortfolioProject): string | null {
-	const rawPeriod = project.periodLabel ?? project.periodStart;
-	const hasPeriod = rawPeriod !== null && rawPeriod !== undefined;
-	const numericPeriod = hasPeriod ? Number(rawPeriod) : Number.NaN;
-	const year = !hasPeriod
-		? null
-		: numericPeriod >= 10_000
-			? String(
-					new Date(numericPeriod > 1e12 ? numericPeriod : numericPeriod * 1000).getUTCFullYear(),
-				)
-			: String(rawPeriod);
-	return [year, project.role].filter(Boolean).join(' — ') || null;
+	return [formatProjectPeriod(project), project.role].filter(Boolean).join(' — ') || null;
+}
+
+/**
+ * The Portfolio boundary stores `periodStart` as Unix milliseconds;
+ * older seed records may carry a year or Unix seconds. The label keeps
+ * its authored precision when present, while numeric values render as a
+ * year. Lists and details use this formatter so the same work cannot
+ * show an epoch in one place and a different date in another.
+ */
+export function formatProjectPeriod(
+	project: Pick<PortfolioProject, 'periodLabel' | 'periodStart'>,
+): string | null {
+	const label = project.periodLabel?.trim();
+	if (label) return label;
+
+	const value = Number(project.periodStart);
+	if (!Number.isFinite(value) || value <= 0) return null;
+	if (value >= 10_000) {
+		const timestamp = value > 1e12 ? value : value * 1000;
+		const year = new Date(timestamp).getUTCFullYear();
+		return Number.isFinite(year) && year >= 1900 && year <= 2200 ? String(year) : null;
+	}
+	return value >= 1900 && value <= 2200 ? String(Math.trunc(value)) : null;
 }
 
 function facetLine(project: PortfolioProject): string {

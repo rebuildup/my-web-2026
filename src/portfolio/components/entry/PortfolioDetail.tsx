@@ -31,6 +31,7 @@ import { FACET_LABEL, LINK_LABEL } from '../../data/vocabulary.ts';
 import { selectPortfolioVideo } from '../../media/facade.ts';
 import { PortfolioMarkdown } from '../Markdown.tsx';
 import { PortfolioVideoFacade } from '../PortfolioVideoFacade.tsx';
+import { formatProjectPeriod } from '../cards/Works.tsx';
 import { PortfolioMediaFigure, isDeliverableMedia } from '../lists/Media.tsx';
 import { TitleRuns } from '../showcase/title-runs.tsx';
 import { PortfolioEvidenceNotice } from './PortfolioEvidenceNotice';
@@ -113,7 +114,6 @@ function detectRoleSplit(project: PortfolioProject): RoleSplit | null {
 
 const SECTION_DEFINITIONS: ReadonlyArray<{
 	id: string;
-	eyebrow: string;
 	title: string;
 	field: keyof Pick<
 		PortfolioProject,
@@ -127,37 +127,31 @@ const SECTION_DEFINITIONS: ReadonlyArray<{
 }> = [
 	{
 		id: 'motivation',
-		eyebrow: '01',
 		title: '動機 / Motivation',
 		field: 'motivationMd',
 	},
 	{
 		id: 'architecture',
-		eyebrow: '02',
 		title: '設計 / Architecture',
 		field: 'architectureMd',
 	},
 	{
 		id: 'constraints',
-		eyebrow: '03',
 		title: '制約 / Constraints',
 		field: 'constraintsMd',
 	},
 	{
 		id: 'implementation',
-		eyebrow: '04',
 		title: '実装 / Implementation',
 		field: 'implementationMd',
 	},
 	{
 		id: 'evidence',
-		eyebrow: '05',
 		title: '成果 / Evidence',
 		field: 'evidenceMd',
 	},
 	{
 		id: 'retrospective',
-		eyebrow: '06',
 		title: '振り返り / Retrospective',
 		field: 'retrospectiveMd',
 	},
@@ -196,7 +190,8 @@ export function PortfolioDetail({
 	const implFigureIsCover = implFigure !== null && implFigure === cover;
 	const hasRole =
 		project.role !== null && project.role.trim() !== '' && !isFacetDerivedRole(project.role);
-	const hasPeriod = project.periodLabel !== null && project.periodLabel.trim() !== '';
+	const displayedPeriod = formatProjectPeriod(project);
+	const hasPeriod = displayedPeriod !== null;
 	const effectiveActions =
 		canonWork && canonWork.actions.length > 0
 			? canonWork.actions
@@ -204,6 +199,7 @@ export function PortfolioDetail({
 				? [primaryAction]
 				: [];
 	const hasVisualSpecimen = Boolean(canonWork?.material) || cover !== null || video !== null;
+	let visibleSectionIndex = 0;
 
 	const rolePeriodList = (
 		<dl
@@ -227,7 +223,7 @@ export function PortfolioDetail({
 			{hasPeriod ? (
 				<>
 					<dt className={css(tagMonoXsCaps)}>Period</dt>
-					<dd className={css({ margin: '0', color: 'text.default' })}>{project.periodLabel}</dd>
+					<dd className={css({ margin: '0', color: 'text.default' })}>{displayedPeriod}</dd>
 				</>
 			) : null}
 		</dl>
@@ -756,6 +752,7 @@ export function PortfolioDetail({
 					{SECTION_DEFINITIONS.map((section) => {
 						const body = project[section.field];
 						if (!body || body.trim() === '') return null;
+						const sectionNumber = String(++visibleSectionIndex).padStart(2, '0');
 						// Design-fix round (Issue #1266): the 動機→実装→成果
 						// flow stops being six identical text bands. The
 						// motivation section names the plate it argues
@@ -795,7 +792,7 @@ export function PortfolioDetail({
 								    are still judged. */}
 								<SectionHeading
 									id={`portfolio-section-${section.id}`}
-									eyebrow={figEyebrow(`FIG.${section.eyebrow}`, section.eyebrow)}
+									eyebrow={figEyebrow(`FIG.${sectionNumber}`, sectionNumber)}
 									title={section.title}
 								/>
 								{isEvidence && (extraMedia.length > 0 || (roleSplit !== null && cover !== null)) ? (

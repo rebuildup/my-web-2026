@@ -36,10 +36,10 @@
 		},
 		"code-naming": {
 			"source": "rebuildup/aude-skills",
-			"ref": "v0.14.1",
+			"ref": "v0.17.1",
 			"sourceType": "github",
 			"skillPath": "skills/code-naming/SKILL.md",
-			"computedHash": "6fb5ddde396c93953c82a44accdcec17e395f3cbdcc0fe62034261836f10f9d5"
+			"computedHash": "52101f7968d0d6d04667902b7724c0252b15928e1af4c80032b56bb4951c6a44"
 		},
 		"cognitive-accessibility": {
 			"source": "rebuildup/design-skills",
@@ -309,17 +309,17 @@
 		},
 		"skill-selection": {
 			"source": "rebuildup/aude-skills",
-			"ref": "v0.14.2",
+			"ref": "v0.17.1",
 			"sourceType": "github",
 			"skillPath": "skills/skill-selection/SKILL.md",
-			"computedHash": "7c42de2a174b9a25a8cfcff6ec688c7925326dd39858d82f3d2bbe2388a03993"
+			"computedHash": "dc5d0af63e375528817c5c8793f7b23209cbd7ed6177993b02ddef43add9e65d"
 		},
 		"system-quality": {
 			"source": "rebuildup/aude-skills",
-			"ref": "v0.14.1",
+			"ref": "v0.17.1",
 			"sourceType": "github",
 			"skillPath": "skills/system-quality/SKILL.md",
-			"computedHash": "9a8e1f81b97c2a46586933c93ca346129dd78263e38e2e46b392ef37ac2559c2"
+			"computedHash": "9f24c285c870d76dd11bc1de353da7415fb12b5d18bbd29c3a40812c907d4e7e"
 		},
 		"table-design": {
 			"source": "rebuildup/design-skills",
@@ -449,10 +449,10 @@
 		},
 		"debug-execution": {
 			"source": "rebuildup/aude-skills",
-			"ref": "v0.15.0",
+			"ref": "v0.17.1",
 			"sourceType": "github",
 			"skillPath": "skills/debug-execution/SKILL.md",
-			"computedHash": "72ed3df5c12f22a4aae7c521feef268f7db442accd2682e6a92835e06ba6cef8"
+			"computedHash": "ade6a89031379e7e1f0fca87589593ddac18cabdc082b011dbd418278bea1d59"
 		}
 	}
 }

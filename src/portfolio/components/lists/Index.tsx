@@ -114,9 +114,15 @@ export function PortfolioList({
 	// answering a narrower question than "what does this site stand
 	// behind".
 	const selectedWorks = view === 'all' ? resolveSelectedWorks(allProjects) : [];
-	// The archive marks — never hides — the works the band exhibits,
-	// so the two layers agree on what "selected" means (Issue #1318).
+	// The selected band is the public entry point for those works. Keep
+	// the all-view archive focused on the remaining records; the selected
+	// works stay available through their existing detail links and through
+	// every facet-specific view.
 	const selectedSlugs = new Set(selectedWorks.map((work) => work.slug));
+	const archiveProjects =
+		view === 'all'
+			? allProjects.filter((project) => !selectedSlugs.has(project.slug))
+			: allProjects;
 
 	return (
 		<>
@@ -275,11 +281,15 @@ export function PortfolioList({
 									eyebrow="CH.02 — Archive"
 									title="作品アーカイブ"
 									titleEn="Archive"
-									description="公開している全作品を facet ごとにまとめた目録です。上の Selected works は厳選した展示、こちらは網羅のための索引です。"
+									description={
+										selectedWorks.length > 0
+											? '上の Selected works に載せた作品を除く、残りの公開作品を facet ごとにまとめた目録です。'
+											: '公開している全作品を facet ごとにまとめた目録です。'
+									}
 									fig="FIG.03"
 								/>
 							)}
-							<PortfolioArchive projects={allProjects} selectedSlugs={selectedSlugs} />
+							<PortfolioArchive projects={archiveProjects} selectedSlugs={selectedSlugs} />
 						</>
 					)}
 					{hasMore ? (

@@ -201,8 +201,8 @@ export const CANON_IDENTITY = {
 	name: '木村友亮 / samuido',
 	headlineTop: 'ソフトウェアと',
 	headlineBottom: '映像・デザイン。',
-	introTop: 'Web、After Effects のツール、映像。',
-	introBottom: '公開している制作物を紹介します。',
+	introTop: 'Web、After Effects のツール、映像を制作。',
+	introBottom: '2028年3月卒業予定。ソフトウェア／フロントエンド志望。',
 	/** The quiet domain strip under the hero stage — each names a work. */
 	domains: [
 		{ label: 'After Effects のツール', slug: 'multislicer' },

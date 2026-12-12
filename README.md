@@ -4,9 +4,9 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/rebuildup/my-web-2026/blob/main/LICENSE)
 [![Release](https://img.shields.io/github/v/release/rebuildup/my-web-2026?include_prereleases&style=flat)](https://github.com/rebuildup/my-web-2026/releases)
 
-> Public preview of the next Personal Web Platform for 木村友亮 / samuido.
-> The canonical 2026 home surface is under active migration while the complete
-> 2025 edition remains available at https://yusuke-kim.com.
+> Current public Personal Web Platform for 木村友亮 / samuido.
+> The 2026 edition is the active site at https://rebuildup.dev; the separate
+> 2025 edition remains published as the older site at https://yusuke-kim.com.
 
 `my-web-2026` is a modular monolith: one Cloudflare Worker, one
 repository, one set of bindings. TanStack Start owns the UI and
@@ -107,8 +107,8 @@ A human recovering the same ticket reads:
   have both completed; `GET /api/v1/health` answers with the version
   actually serving, which is the runtime record of that state rather
   than anything asserted here.
-- **2025 edition** — remains the complete public site at https://yusuke-kim.com
-  until the required surfaces have moved.
+- **2025 legacy edition** — remains published at https://yusuke-kim.com as the
+  older site. New platform work is published from my-web-2026.
 
 The current version literal is intentionally not duplicated here.
 `package.json#version` is the sole current-version source; release

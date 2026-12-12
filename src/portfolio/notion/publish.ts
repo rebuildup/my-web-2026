@@ -152,7 +152,7 @@ function publicSummary(record: NotionRecord): string {
 	}
 }
 
-function publicMotivation(record: NotionRecord): string | null {
+function publicMotivation(record: NotionRecord): string {
 	if (record.slug === 'my-web-2025') {
 		return 'portfolio、workshop、Tools、About などを一つの site にまとめる方法を試すために構成した。';
 	}
@@ -215,10 +215,10 @@ export function toProject(record: NotionRecord): PortfolioProject | null {
 	const repoRename = CURRENT_REPO_RENAMES[record.slug];
 	const correctRepoUrl = (value: string) =>
 		repoRename ? value.replaceAll(repoRename.from, repoRename.to) : value;
-	const correctProjectLabel = (value: string | null) => {
-		if (value === null) return null;
-		return repoRename ? value.replaceAll(record.slug, repoRename.title) : value;
-	};
+	const correctProjectLabel = (value: string) =>
+		repoRename ? value.replaceAll(record.slug, repoRename.title) : value;
+	const correctOptionalProjectLabel = (value: string | null) =>
+		value === null ? null : correctProjectLabel(value);
 	const role = record.slug === 'kosen-fes-2025' ? '公式サイト制作・運用' : recordedRole(record);
 	return {
 		id: `notion:${record.pageId}`,
@@ -255,7 +255,7 @@ export function toProject(record: NotionRecord): PortfolioProject | null {
 				? {
 						...projected,
 						alt: correctProjectLabel(projected.alt),
-						caption: correctProjectLabel(projected.caption),
+						caption: correctOptionalProjectLabel(projected.caption),
 					}
 				: projected;
 		}),

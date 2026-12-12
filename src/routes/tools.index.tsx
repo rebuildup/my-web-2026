@@ -301,7 +301,7 @@ const TOOL_PREVIEWS: Readonly<
 		src: '/tool-previews/pomodoro.webp',
 		alt: 'Pomodoro の実行中の画面。暗い背景の中央に円形のタイマーリングとカウントダウン表示（14:58.80 のように減っている）、上部に「WARM UP」のフェーズ表示、下部にスケジュールの進行表示とドックのボタンが並ぶ。',
 		// Round-3 follow-up (Issue #1266): re-captured at the pinned
-		// v0.1.2 widget layout — the previous artefact predated the
+		// release-pinned widget layout — the previous artefact predated the
 		// re-pin and showed only the ring's arc with the countdown cut
 		// off. The frame is the full `100dvh` viewport since #911, so
 		// the committed file is 1200 × 750 (the 669 px siblings were

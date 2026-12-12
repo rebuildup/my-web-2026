@@ -1,6 +1,7 @@
 import { css } from '../../../styled-system/css';
 import { FieldActionLink, FigStamp, SpecimenFigure } from '../../editorial/field-notes';
 import type { CanonLeadRow } from '../../editorial/field-notes/canon';
+import type { HomeProfileWork } from './readme-works.ts';
 
 /**
  * FieldLogMoreWork — the home's third lead work, mounted as the
@@ -21,8 +22,15 @@ import type { CanonLeadRow } from '../../editorial/field-notes/canon';
  * illustration belong to their credited owners and are named on the
  * work's detail path.
  */
-export function FieldLogMoreWork({ work }: { work?: CanonLeadRow }) {
+export function FieldLogMoreWork({
+	work,
+	readmeWorks,
+}: {
+	work?: CanonLeadRow;
+	readmeWorks?: readonly HomeProfileWork[];
+}) {
 	if (!work) return null;
+	const additionalWorks = readmeWorks?.filter((entry) => entry.slug !== work.slug) ?? [];
 	return (
 		<div
 			className={css({
@@ -108,6 +116,52 @@ export function FieldLogMoreWork({ work }: { work?: CanonLeadRow }) {
 					</FieldActionLink>
 				</div>
 			</div>
+			{additionalWorks.length ? (
+				<ul
+					aria-label="作品のカバー画像"
+					data-testid="home-profile-work-images"
+					className={css({
+						display: 'grid',
+						gridTemplateColumns: {
+							base: 'repeat(2, minmax(0, 1fr))',
+							lg: 'repeat(4, minmax(0, 1fr))',
+						},
+						gap: { base: '4', lg: '5' },
+						alignItems: 'start',
+						gridColumn: '1 / -1',
+						listStyleType: 'none',
+						marginBlockStart: '8',
+						marginBlockEnd: '0',
+						marginInline: '0',
+						paddingBlockStart: '5',
+						paddingBlockEnd: '0',
+						paddingInline: '0',
+						borderBlockStartWidth: '1px',
+						borderBlockStartStyle: 'solid',
+						borderBlockStartColor: 'border.subtle',
+					})}
+				>
+					{additionalWorks.map((entry) => (
+						<li key={entry.slug} className={css({ minWidth: '0' })}>
+							<SpecimenFigure
+								fig={entry.fig}
+								src={entry.src}
+								alt={entry.alt}
+								width={entry.width}
+								height={entry.height}
+								caption={entry.title}
+								href={`/portfolio/${entry.slug}`}
+								loading="lazy"
+								plateScale="supporting"
+								compact
+								tape={false}
+								rotate={0}
+								linkData={{ slug: entry.slug }}
+							/>
+						</li>
+					))}
+				</ul>
+			) : null}
 		</div>
 	);
 }

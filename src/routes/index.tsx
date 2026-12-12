@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import type { HomeAdProject } from '../home/ads/placements';
 import { FieldLogMoreWork } from '../home/fieldlog/MoreWork';
+import { resolveHomeProfileWorks } from '../home/fieldlog/readme-works';
 import { getPrivacyNoticeData } from '../home/privacy/load';
 import { getDiscordPresence } from '../home/public';
 import {
@@ -90,6 +91,7 @@ export const Route = createFileRoute('/')({
 		// catalogue rows the canon may present; Issue #1266 (goal §15)
 		// then fixes WHICH three lead and in which order.
 		const selectedProjects = resolveSelectedWorks(portfolioProjects ?? []);
+		const readmeWorks = resolveHomeProfileWorks(portfolioProjects ?? []);
 		return {
 			services: SYSTEM_SERVICES,
 			statuses,
@@ -122,6 +124,9 @@ export const Route = createFileRoute('/')({
 			// hero spread takes the first two, the more-work band the
 			// third.
 			leadWorks: resolveCanonLeadWorks(selectedProjects),
+			// The same committed public cover images as the GitHub profile
+			// README, resolved through the portfolio's published rows.
+			readmeWorks,
 			// Issue #320 — Discord presence card from the D1 snapshot.
 			// Optional: degrades to unavailable when missing/stale.
 			discordPresence,
@@ -184,7 +189,7 @@ function HomeRoute() {
 				// (the MV), the band slot's one work; the ten-work
 				// enumeration the slot used to render belongs to
 				// /portfolio now.
-				<FieldLogMoreWork work={data.leadWorks[2]} />
+				<FieldLogMoreWork work={data.leadWorks[2]} readmeWorks={data.readmeWorks} />
 			}
 		/>
 	);

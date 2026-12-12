@@ -31,6 +31,7 @@ import { DataSourceBadge } from '../dataSourceBadge.tsx';
 import { GitHubActivityCard } from '../feed/GitHubActivityCard.tsx';
 import type { HomeGitHubActivity } from '../feed/contract.ts';
 import { FieldLogHero } from '../fieldlog/Hero.tsx';
+import type { HomeProfileWork } from '../fieldlog/readme-works.ts';
 import { CurrentProjects } from '../now/CurrentProjects.tsx';
 import type { CurrentProjectRecord } from '../now/data/types.ts';
 import { PresenceCard } from '../presence/Card.tsx';
@@ -107,6 +108,8 @@ export interface HomePageData {
 	 * empty list renders the hero without the spread.
 	 */
 	leadWorks?: readonly CanonLeadRow[];
+	/** README cover images resolved against the published portfolio rows. */
+	readmeWorks?: readonly HomeProfileWork[];
 }
 
 export interface HomePageProps {

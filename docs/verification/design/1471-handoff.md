@@ -107,12 +107,12 @@ preview URL は `http://127.0.0.1:4173`。`sync-cf/build-output.mjs` が Tool �
 - 実操作: `/portfolio` の mobile menu を開き、`aria-expanded=true`・panel visible・Contact link visible を確認。Develop facet を押し、URL が `?facets=develop`、`aria-pressed=true`、表示行 35 件に変わることを確認。
 - `pnpm run build` 成功。`node scripts/sync-cf/build-output.mjs` は 15 Tool / 249 artifact files を同期。
 - `src/portfolio/components/entry/PortfolioDetail.test.tsx` と `src/portfolio/notion/publish.test.ts`: 31 tests passed。`pnpm run current:facts:check`: passed。
-- commit 済み tip の `pnpm run validate:fast` は format step で停止。変更していない capture manifest 3件、composition contract / fixture 5件、editorial approvals 1件、および workspace-local `consent-shot.local.mjs` / `defect-sweep.local.mjs` / `record-scroll.local.mjs` が formatter に検出され、12件の format error。並列の lint step は `consent-shot.local.mjs` のみ報告した。これより後の gate は未実行。変更対象の Biome check は pass。
+- `pnpm run validate:fast` は今回、format / lint を各 1,937 files 全件 pass し、step 13 の `ui:contract:check` で停止。K 実装を含む 388 files に C-1/C-3/C-4/C-5/C-6/C-8 の未抑制 violation 130件、stale allowlist 2件、重複 style group 20件がある（420件は既存抑制）。step 1–12 は pass。以後の gate はこの実行では未確認であり、構成規約の是正は owner の残課題。
 - machine-level `guard check` は `scripts/_cf` / `scripts/cf`、`scripts/_infisical` / `scripts/infisical`、`scripts/_run` / `scripts/run`、`scripts/_sync` / `scripts/sync` の sibling alias 8件で失敗する。未変更の K 起点 worktree でも同じ結果を確認した。この handoff はそれらの移動を行わず、今回追加したコードの guard 指摘は是正した。
 
 証跡は [`1471-handoff/`](1471-handoff/) に保存した。`report.json` は全条件の数値と個別 route の結果、`core-*`, `portfolio-*`, `tools-*` は first-view contact sheet、`full-*.webp` は代表 9 route の full-page、`interaction-*.webp` は実操作後の描画を含む。ルート採否は画面上の最終 aesthetic approval を意味しない。
 
-`biome.json` は `docs/visual/proposals/field-notes/audits/` を format 対象から除外する。この directory は測定スクリプトが出力する生の machine evidence であり、整形すると計測 JSON の大半が空白差分になるため。値・測定結果は変更していない。
+`biome.json` は `docs/visual/proposals/field-notes/audits/`、`img/proposals/field-notes/manifests/`、その `video-s15/manifest.json` を format 対象から除外する。いずれも capture が出力する生の machine evidence で、整形しても測定結果を変えない一方、出力フォーマットの空白差分を生む。workspace-local の `.mace/` も source ではないため同様に除外した。値・測定結果は変更していない。
 
 | まとまり | 描画 Proof |
 | --- | --- |
@@ -128,5 +128,6 @@ preview URL は `http://127.0.0.1:4173`。`sync-cf/build-output.mjs` が Tool �
 - J07 / J11: 事実を確認できる role・結果・実物 URL の補完。根拠がなければ主張は追加しない。
 - J08: MultiSlicer 等の素材の権利・出典確認。review が未完了の間は状態表示を維持。
 - J04: git facts は 12/12 に更新済み。別系統の GitHub activity snapshot は 11/20 の観測を保持している。無認証 Search API の rate pacing で同期を中断したため、owner が利用可能な認証済み同期経路で更新する。
+- `ui:contract:check`: K の実装に残る未抑制 violation 130件と重複 style group 20件の是正。layout の美的判断を伴う箇所は、この branch 上で owner が編集する。
 - Capture の外部 YouTube embed request 2 件は再確認対象。layout・image の機械指標には影響せず、外部 iframe の応答可用性だけが未確定。
 - 最終の美的調整は owner がこの worktree/branch 上で直接編集する。main merge と本番公開は別段階。

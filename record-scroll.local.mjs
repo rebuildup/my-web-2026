@@ -1,14 +1,19 @@
-// Local evidence helper (untracked): records a scroll-through .webm.
+// Local evidence helper: records a scroll-through .webm.
 // usage: node record-scroll.local.mjs <base> <route> <out.webm>
+import { mkdirSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { chromium } from '@playwright/test';
 const [base, route, out] = process.argv.slice(2);
+mkdirSync(dirname(out), { recursive: true });
 const browser = await chromium.launch();
 const context = await browser.newContext({
 	viewport: { width: 1440, height: 900 },
-	recordVideo: { dir: '/Users/rebui/work/captures-1266/videos', size: { width: 1440, height: 900 } },
+	recordVideo: { dir: dirname(out), size: { width: 1440, height: 900 } },
 });
 await context.addInitScript(() => {
-	try { window.localStorage.setItem('my-web-2026:analytics-consent', 'denied'); } catch {}
+	try {
+		window.localStorage.setItem('my-web-2026:analytics-consent', 'denied');
+	} catch {}
 });
 const page = await context.newPage();
 await page.goto(`${base}${route}`, { waitUntil: 'networkidle', timeout: 240000 });

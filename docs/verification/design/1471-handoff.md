@@ -42,6 +42,10 @@ K 内に既に入っている変更は再 cherry-pick しない。2026-12-12 に
 
 関連の案固有 Issue #1338–#1342、#1353–#1355、#1363–#1364、#1373–#1374、#1379–#1380、#1384、#1386、#1391–#1392 も not planned で close した。#1342 の dev iframe 修正は #1472 の branch に含まれるが main 未統合のため、独立した完了・公開とは記録しない。#1266、#1293、#1471 は編集・最終判断の正本として open を維持。
 
+先行する並行設計系列も整理した。旧 direction-B / 0.8.1 系の #764、#884、#887 と、単一 baseline に置き換わったページ案 #1277–#1278、#1294–#1298、#1316、#1318–#1320 は not planned で close。完了証跡のある skill 導入 #1275 / #1291 と全ページ監査 #1292 は completed で close。これを含め、not planned 32件・completed 3件を close した。
+
+独立した未解決事項として、#1279（Home の客観的不具合）、#1280（composition lint 再発防止）、#1301–#1304（同意バナー / 和文組版 / cover pipeline / metadata）、#1309（activity 同期コスト）、#1317（dev server lifecycle）、#1321（`/design-system` の公開範囲）を open のまま残した。これらの別 issue / owner 判断は #1472 の編集開始を止めず、別々の契約・原因を持つ。PR #1369（dev SSR warm-up）も独立して open。別の #767 owner 指示 backlog や #1302 などはこの handoff branch に移植していない。
+
 ## Issue #1471 の客観的欠陥台帳
 
 | ID | 結果 | 実装・根拠 |

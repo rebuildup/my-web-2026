@@ -60,11 +60,11 @@ K 内に既に入っている変更は再 cherry-pick しない。GitHub 上の 
 
 ## ローカル起動と編集箇所
 
-作業 branch `1471` は `/Users/rebui/work/my-web-2026/.tmp/worktrees/1471`。この worktree は submodule を登録済み SHA で初期化済み。現在のソースを HMR で直接確認する URL は `http://127.0.0.1:4174`。Tool iframe を含む build preview は `http://127.0.0.1:4173`。
+作業 branch `1471` は `/Users/rebui/work/my-web-2026/.tmp/worktrees/1471`。この worktree は submodule を登録済み SHA で初期化済み。owner が直接編集して現在のソースを確認する URL は `http://127.0.0.1:4174`。
 
 #### 編集の反映をすぐ見る
 
-標準の development 起動を使う。ソース変更は HMR で反映される。Tool iframe の静的成果物は dev server では配信されないため、Tool 画面を含めた確認は次の preview を使う。
+標準の development 起動を使う。ソース変更は HMR で反映される。Tool iframe の静的成果物は dev server では配信されない。今回の作業では Home / About と就活向けの各ページを編集するため、`4174` を現在の確認 URL とする。
 
 ```sh
 cd /Users/rebui/work/my-web-2026/.tmp/worktrees/1471
@@ -77,15 +77,9 @@ pnpm dev -- --port 4174
 
 `src/editorial/field-notes/parts/surfaces.tsx` の紙色を一時的に `note.paper` から `note.stock` に変え、Chromium の computed background が `rgb(243, 237, 218)` → `rgb(251, 247, 234)` → `rgb(243, 237, 218)` と dev server 再起動なしで変化・復帰することを実測した。試験変更は復元済み。前後画像は [`hmr/`](1471-handoff/hmr/) に保存した。`backgroundImage` の URL は Panda の静的抽出が読めるリテラルで書く。import 定数との template interpolation では classname だけが出て CSS rule が生成されない。
 
-#### 15 個の Tool iframe を含めて見る
+#### 追加の描画証跡
 
-```sh
-pnpm run build
-node scripts/sync-cf/build-output.mjs
-node scripts/tasks/bootstrap.mjs --port=4173 -- pnpm preview --host 127.0.0.1 --port=4173 --strictPort
-```
-
-preview URL は `http://127.0.0.1:4173`。`sync-cf/build-output.mjs` が Tool の 249 ファイルを Vite の build output に加える。portfolio のメディア URL は preview の構成に従い `https://rebuildup.dev/media` を参照する。
+15 個の Tool iframe を含む全体 capture は `capture.mjs` と同じ 2026-12-12 の実測として下記に保存済み。今回の全コード変更を確認する live build-preview URL は提供しない。以前の `vite preview` (`4173`) は再 build 後も古い CSS bundle を返し、最新コードの確認に使えなかったため停止した。owner による今回の編集・確認は HMR の `4174` を使う。
 
 デザイン/文言を主に編集する箇所:
 

@@ -9,7 +9,6 @@
  * scroll `Reveal`. Display-only — no binding, no route, no peer
  * obligation.
  */
-export { FIELD_NOTE_ASSETS } from './assets.ts';
 export {
 	FieldActionLink,
 	FieldSiteMark,

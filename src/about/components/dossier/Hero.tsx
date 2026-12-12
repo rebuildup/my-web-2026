@@ -1,6 +1,5 @@
 import { css } from '../../../../styled-system/css';
 import {
-	FIELD_NOTE_ASSETS,
 	FieldPaper,
 	FieldSiteMark,
 	FigStamp,
@@ -104,8 +103,8 @@ export function AboutHero({ identity }: { identity: AboutPageData['identity'] })
 				className={css({
 					padding: { base: '5', lg: '7' },
 					backgroundImage: {
-						base: `url(${FIELD_NOTE_ASSETS.gridLight})`,
-						_dark: `url(${FIELD_NOTE_ASSETS.gridDark})`,
+						base: 'url(/v2/k/grid-light.svg)',
+						_dark: 'url(/v2/k/grid-dark.svg)',
 					},
 				})}
 			>

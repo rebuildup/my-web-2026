@@ -1,7 +1,6 @@
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { css, cx } from '../../../../styled-system/css';
 import { focusRing } from '../../primitives/type/shared-styles.ts';
-import { FIELD_NOTE_ASSETS } from '../assets.ts';
 
 /**
  * The notebook's hand-placed marks (Issue #1266, proposal K):
@@ -49,8 +48,8 @@ export function Tape({
 					height: 'auto',
 					aspectRatio: '64 / 20',
 					backgroundImage: {
-						base: `url(${FIELD_NOTE_ASSETS.tapeLight})`,
-						_dark: `url(${FIELD_NOTE_ASSETS.tapeDark})`,
+						base: 'url(/v2/k/tape-light.svg)',
+						_dark: 'url(/v2/k/tape-dark.svg)',
 					},
 					backgroundSize: '100% 100%',
 					backgroundRepeat: 'no-repeat',

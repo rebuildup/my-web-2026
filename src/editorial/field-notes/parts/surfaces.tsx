@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { css, cx } from '../../../../styled-system/css';
 import { PageSection, type PageSectionProps } from '../../primitives/blocks/PageSection.tsx';
-import { FIELD_NOTE_ASSETS } from '../assets.ts';
 import { FigStamp } from './marks.tsx';
 
 /**
@@ -64,8 +63,8 @@ const fieldLogClassName = (viewport: boolean) =>
 		minBlockSize: viewport ? '100dvh' : '0',
 		backgroundColor: 'note.paper',
 		backgroundImage: {
-			base: `url(${FIELD_NOTE_ASSETS.gridLight})`,
-			_dark: `url(${FIELD_NOTE_ASSETS.gridDark})`,
+			base: 'url(/v2/k/grid-light.svg)',
+			_dark: 'url(/v2/k/grid-dark.svg)',
 		},
 		color: 'text.default',
 		isolation: 'isolate',
@@ -76,7 +75,7 @@ const grainClassName = css({
 	inset: '0',
 	zIndex: '-1',
 	pointerEvents: 'none',
-	backgroundImage: `url(${FIELD_NOTE_ASSETS.grain})`,
+	backgroundImage: 'url(/v2/k/grain.svg)',
 	backgroundRepeat: 'repeat',
 	opacity: '0.55',
 });
@@ -148,8 +147,8 @@ const spineStitchClassName = css({
 	width: '12px',
 	transform: 'translateX(-50%)',
 	backgroundImage: {
-		base: `url(${FIELD_NOTE_ASSETS.stitchLight})`,
-		_dark: `url(${FIELD_NOTE_ASSETS.stitchDark})`,
+		base: 'url(/v2/k/stitch-light.svg)',
+		_dark: 'url(/v2/k/stitch-dark.svg)',
 	},
 	backgroundRepeat: 'repeat-y',
 	backgroundPosition: 'center',

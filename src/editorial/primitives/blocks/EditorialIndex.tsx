@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { css } from '../../../../styled-system/css';
 import { TextLink } from '../feedback/TextLink.tsx';
 
@@ -29,6 +30,14 @@ export interface EditorialIndexItem {
 	readonly label: string;
 	/** A quiet suffix — a count, a date, a state. */
 	readonly meta?: string;
+	/**
+	 * An optional leading mark rendered before the number (Issue
+	 * #1266 round 9) — for indexes whose rows must carry the SAME
+	 * visual marker as the section headings they point at (the
+	 * `/links` group seals). Decorative: pair it with text, never
+	 * rely on it alone.
+	 */
+	readonly marker?: ReactNode;
 }
 
 export interface EditorialIndexProps {
@@ -69,7 +78,10 @@ const subjectClassName = css({
 
 const numberClassName = css({
 	fontFamily: 'mono',
-	fontSize: 'xs',
+	// Vision-review fix (Issue #1266 v2): the ordinal is aria-hidden
+	// decoration, but at `xs` + muted it still read as noise; `sm` keeps
+	// the quiet tabular voice without disappearing.
+	fontSize: 'sm',
 	fontVariantNumeric: 'tabular-nums',
 	color: 'text.muted',
 });
@@ -87,6 +99,13 @@ const metaClassName = css({
 	fontSize: 'xs',
 	fontVariantNumeric: 'tabular-nums',
 	color: 'text.muted',
+	// Round-18 review (Issue #1266, g03 defect): the `/links` group
+	// index printed `3 件` with the digit and the counter on
+	// separate lines inside the narrow aside — a count is ONE
+	// fact, so it never wraps. `flexShrink: 0` keeps the subject
+	// column absorbing the squeeze instead.
+	whiteSpace: 'nowrap',
+	flexShrink: '0',
 });
 
 export function EditorialIndex({ ariaLabel, items, variant = 'linked' }: EditorialIndexProps) {
@@ -96,6 +115,7 @@ export function EditorialIndex({ ariaLabel, items, variant = 'linked' }: Editori
 				{items.map((item) => (
 					<li key={item.href ?? item.label} className={rowClassName}>
 						<span className={subjectClassName}>
+							{item.marker}
 							{item.number ? (
 								<span aria-hidden="true" className={numberClassName}>
 									{item.number}

@@ -271,6 +271,52 @@ export const semanticTokens = {
 				},
 			},
 		},
+		// Field-notes palette (Issue #1266, proposal K).
+		//
+		// The observation-log surfaces (`src/editorial/field-notes/`)
+		// are the one place the monochrome ground is allowed to carry a
+		// paper cast and the classification hues are allowed to appear
+		// as OBSERVATION FLAGS — red marks what matters, blue what is
+		// referenced, green what is done. Every flag is always paired
+		// with its word (重要 / 参照 / 完了 or the FIG label), so the
+		// hue is reinforcement, never the only carrier (WCAG 1.4.1).
+		// `paper` / `stock` / `grid` / `tape` are decorative grounds and
+		// rules; `flag.*` are the text-safe steps the contrast gate can
+		// measure. Dark binds the "dark laboratory notebook" step: a
+		// kraft-dark sheet with the same flag hues lifted for contrast.
+		note: {
+			paper: {
+				value: { base: '#f3edda', _dark: '#17140f' },
+			},
+			stock: {
+				value: { base: '#fbf7ea', _dark: '#211c14' },
+			},
+			// Graph-paper ruling. Decorative only (the grid is
+			// aria-hidden); alpha is baked into the value so the same
+			// token reads on paper and on stock.
+			grid: {
+				value: { base: '#41506a1f', _dark: '#e6dfc81f' },
+			},
+			// The red margin rule of a field notebook. Decorative.
+			margin: {
+				value: { base: '#c2452d', _dark: '#d98a76' },
+			},
+			// Masking tape. Decorative overlay; carries alpha.
+			tape: {
+				value: { base: '#e7d9accc', _dark: '#7a6a44aa' },
+			},
+			flag: {
+				important: {
+					value: { base: '#9c2f21', _dark: '#eba598' },
+				},
+				reference: {
+					value: { base: '#1f5a8a', _dark: '#9cc0e8' },
+				},
+				done: {
+					value: { base: '#2f6b3a', _dark: '#9fd3a4' },
+				},
+			},
+		},
 	},
 } as const;
 

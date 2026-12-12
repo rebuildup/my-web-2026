@@ -426,6 +426,28 @@ export interface CodeBlockProps {
 	 */
 	language?: string;
 	compact?: boolean;
+	/**
+	 * Break out of the default `640px` measure cap (round-3 review,
+	 * Issue #1266). The stack page's before/after samples claim the
+	 * section's full width — the comparison needs every column Biome
+	 * emitted, and inside the cap the longest lines ended at the
+	 * frame's right edge looking truncated. `wide` lifts the cap to
+	 * the parent's width; the inner scroll box still confines any
+	 * line that exceeds even that.
+	 */
+	wide?: boolean;
+	/**
+	 * Render long lines WRAPPED at the frame edge instead of letting
+	 * them scroll out of view (round-14 review, Issue #1266). The
+	 * stack page's before/after comparisons are read side by side,
+	 * and a comparison whose right-hand line ends sit outside the
+	 * frame cannot be compared — the reviewer measured clipped
+	 * lines as unreadable. `wrap` keeps every line end inside the
+	 * box: the pre sizes to the container and `overflow-wrap:
+	 * anywhere` breaks the rare token that exceeds even that. It is
+	 * a display choice only — the code text is untouched.
+	 */
+	wrap?: boolean;
 }
 
 /**
@@ -443,11 +465,22 @@ export interface CodeBlockProps {
  * A focusable, named box is what lets a reader reach the overflow:
  * without it the block can only be scrolled with a pointer.
  */
-export function CodeBlock({ label, code, language, compact = false }: CodeBlockProps) {
+export function CodeBlock({
+	label,
+	code,
+	language,
+	compact = false,
+	wide = false,
+	wrap = false,
+}: CodeBlockProps) {
 	const labelId = useId();
 
 	return (
-		<div data-code-block="" className={css(CODE_BLOCK_STYLE)}>
+		<div
+			data-code-block=""
+			data-wide={wide ? 'true' : 'false'}
+			className={css(wide ? { ...CODE_BLOCK_STYLE, maxWidth: '100%' } : CODE_BLOCK_STYLE)}
+		>
 			{label ? (
 				<p id={labelId} data-code-label="" className={css(CODE_LABEL_STYLE)}>
 					{label}
@@ -465,13 +498,28 @@ export function CodeBlock({ label, code, language, compact = false }: CodeBlockP
 				className={css(CODE_SCROLL_STYLE)}
 			>
 				<pre
-					className={css({
-						margin: '0',
-						fontFamily: 'mono',
-						fontSize: compact ? 'xs' : 'sm',
-						width: 'max-content',
-						minWidth: '100%',
-					})}
+					className={css(
+						wrap
+							? {
+									margin: '0',
+									fontFamily: 'mono',
+									fontSize: compact ? 'xs' : 'sm',
+									// Wrapped mode sizes to the scroll box so
+									// `pre-wrap` has a measure to wrap at —
+									// `max-content` would still stretch to the
+									// longest source line and defeat the wrap.
+									minWidth: '100%',
+									whiteSpace: 'pre-wrap',
+									overflowWrap: 'anywhere',
+								}
+							: {
+									margin: '0',
+									fontFamily: 'mono',
+									fontSize: compact ? 'xs' : 'sm',
+									width: 'max-content',
+									minWidth: '100%',
+								},
+					)}
 				>
 					<code>{code}</code>
 				</pre>

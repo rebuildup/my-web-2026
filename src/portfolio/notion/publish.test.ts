@@ -149,6 +149,81 @@ describe('publicProjects', () => {
 		expect(project?.media).toEqual([]);
 	});
 
+	it('publishes renamed repositories with current names while retaining their existing portfolio slugs', () => {
+		const [project] = publicProjects(
+			snapshot([
+				record({
+					slug: 'herdr-t3',
+					title: 'herdr-t3',
+					links: [
+						{
+							kind: 'repo',
+							label: 'Link',
+							url: 'https://github.com/rebuildup/herdr-t3',
+							displayOrder: 0,
+						},
+					],
+					sections: {
+						motivation: 'Why.',
+						architecture: null,
+						constraints: null,
+						implementation: null,
+						evidence: '[GitHub](https://github.com/rebuildup/herdr-t3)',
+						retrospective: null,
+					},
+					media: [media({ alt: 'herdr-t3 desktop UI' })],
+				}),
+			]),
+		);
+
+		expect(project?.slug).toBe('herdr-t3');
+		expect(project?.title).toBe('hoxay');
+		expect(project?.links[0]).toMatchObject({
+			label: 'GitHub',
+			url: 'https://github.com/rebuildup/hoxay',
+		});
+		expect(project?.evidenceMd).toContain('https://github.com/rebuildup/hoxay');
+		expect(project?.evidenceMd).not.toContain('https://github.com/rebuildup/herdr-t3');
+		expect(project?.media[0]?.alt).toBe('hoxay desktop UI');
+	});
+
+	it('replaces generic case-study summaries with distinct verified purpose statements', () => {
+		const [project] = publicProjects(
+			snapshot([
+				record({
+					slug: 'multislicer',
+					title: 'MultiSlicer',
+					summary: 'Aeで画像をスライスするエフェクトプラグインです',
+					sections: {
+						motivation: 'Aeで画像をスライスするエフェクトプラグインです',
+						architecture: null,
+						constraints: null,
+						implementation: null,
+						evidence: null,
+						retrospective: null,
+					},
+				}),
+			]),
+		);
+
+		expect(project?.summary).not.toBe(project?.motivationMd);
+		expect(project?.summary).toContain('C++ effect plugin');
+	});
+
+	it('labels the old personal site and the festival web role without a generic placeholder', () => {
+		const [oldSite, festival] = publicProjects(
+			snapshot([
+				record({ slug: 'my-web-2025', summary: 'このサイトです' }),
+				record({ slug: 'kosen-fes-2025', summary: '2025年 宇部高専祭ウェブサイトを制作しました' }),
+			]),
+		);
+
+		expect(oldSite?.summary).toContain('2025年版の個人サイト');
+		expect(oldSite?.summary).toContain('現行 platform は my-web-2026');
+		expect(festival?.summary).toContain('宇部高専祭公式ウェブサイト');
+		expect(festival?.role).toBe('公式サイト制作・運用');
+	});
+
 	// Issue #1297 — the CMS records the period as a YEAR while
 	// `PortfolioProject.periodStart` is the D1 UNIX-ms convention.
 	// Projecting the year through unchanged made epoch-ms consumers

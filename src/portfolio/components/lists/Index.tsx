@@ -1,14 +1,15 @@
-import { css, cx } from '../../../../styled-system/css';
+import type { ReactNode } from 'react';
+import { css } from '../../../../styled-system/css';
+import { FieldHeading, FieldSection } from '../../../editorial/field-notes';
 import { PageSection } from '../../../editorial/primitives/blocks/PageSection.tsx';
-import { SectionHeading } from '../../../editorial/primitives/blocks/SectionHeading.tsx';
 import { SkipLink } from '../../../editorial/primitives/blocks/SkipLink.tsx';
 import { Button } from '../../../editorial/primitives/controls/Button.tsx';
-import { listResetClassName } from '../../../editorial/primitives/layout/Flow.tsx';
-import { Grid } from '../../../editorial/primitives/layout/Grid.tsx';
+import { Grid, GridItem } from '../../../editorial/primitives/layout/Grid.tsx';
+import { MaterialSymbol } from '../../../editorial/primitives/media/Symbol.tsx';
+import { ARROW_FORWARD_PATH } from '../../../editorial/primitives/media/materialSymbolPaths.ts';
 import {
 	bodySansMd,
 	eyebrowSans,
-	gridMin,
 	pageTitleFlush,
 } from '../../../editorial/primitives/type/shared-styles.ts';
 import type { PortfolioListPage, PortfolioProject } from '../../data/schema.ts';
@@ -17,8 +18,9 @@ import { resolveSelectedWorks } from '../../data/selected.ts';
 import { DEFAULT_PORTFOLIO_VIEW, type PortfolioView } from '../../views.ts';
 import { PortfolioEmptyState } from '../EmptyState.tsx';
 import { FacetFilter } from '../FacetFilter.tsx';
-import { ProjectCard } from '../cards/Tile.tsx';
 import { SelectedWorks } from '../cards/Works.tsx';
+import { PortfolioArchive } from '../showcase/PortfolioArchive.tsx';
+import { PortfolioHeroWall } from '../showcase/PortfolioHeroWall.tsx';
 import { DesignView } from '../views/DesignView.tsx';
 import { DevelopView } from '../views/DevelopView.tsx';
 import { VideoView } from '../views/VideoView.tsx';
@@ -36,8 +38,11 @@ import { ViewSwitcher } from '../views/ViewSwitcher.tsx';
  * Reading order:
  *   - Page header (eyebrow / h1 / blurb),
  *   - Facet filter (URL-synced),
- *   - Project list (cards) — or empty state when no entries are
- *     visible. The empty state is selected by `activeFacets`:
+ *   - Selected works band (curated exhibition, `all` view only),
+ *   - Archive (facet-grouped compact index of every published work)
+ *     or the named exhibition views — or the empty state when no
+ *     entries are visible. The empty state is selected by
+ *     `activeFacets`:
  *     a filter applied to a non-empty catalogue renders the
  *     `<output>` "該当する project はありません" branch (Issue
  *     #77); a genuinely empty catalogue (pre-migration from
@@ -57,8 +62,8 @@ export interface PortfolioListProps {
 	 */
 	queryFacets: readonly PortfolioFacet[];
 	/**
-	 * Exhibition mode (Issue #1048). `all` keeps the card grid this
-	 * component shipped with; `develop` / `video` / `design` render
+	 * Exhibition mode (Issue #1048). `all` renders the archive index
+	 * (Issue #1318); `develop` / `video` / `design` render
 	 * the same filtered project set through the predecessor's three
 	 * gallery presentations. Optional so existing callers and tests
 	 * that predate the switcher keep compiling — absent means `all`.
@@ -69,6 +74,24 @@ export interface PortfolioListProps {
 	error: string | null;
 	onLoadMore: () => void;
 	extra: readonly PortfolioProject[];
+	/**
+	 * Route-owned reaction surface for the `portfolio-list` target
+	 * (Issue #1266 v2 vision review). Passed as a node — not data —
+	 * so this obligation never imports the home reactions module.
+	 * It renders inside the hero's copy rail UNDER the page heading
+	 * and lede: the widget used to sit between the breadcrumbs and
+	 * the `<h1>`, so the first view opened on controls for a list
+	 * the reader had not seen yet.
+	 */
+	reactions?: ReactNode;
+	/**
+	 * When the route renders `FieldNotesBrowser` as the page's hero
+	 * (Proposal K / goal §15), skip the redundant second hero, wall,
+	 * and `SelectedWorks` showcase so the page transitions directly
+	 * into the full catalogue (`すべての作品を探す`), keeping all
+	 * filters, views, archive rows, pagination, and reactions intact.
+	 */
+	hideHeroShowcase?: boolean;
 }
 
 export function PortfolioList({
@@ -81,64 +104,143 @@ export function PortfolioList({
 	error,
 	onLoadMore,
 	extra,
+	reactions,
+	hideHeroShowcase = false,
 }: PortfolioListProps) {
 	const allProjects: PortfolioProject[] = [...initialPage.projects, ...extra];
 	// Issue #1295 — the editorial band reads the SAME committed
-	// selection the home page does (`src/portfolio/data/selected.ts`), and
+	// selection the home page does (`src/portfolio/selected.ts`), and
 	// only on the unfiltered `all` view: a facet-scoped exhibition is
 	// answering a narrower question than "what does this site stand
 	// behind".
 	const selectedWorks = view === 'all' ? resolveSelectedWorks(allProjects) : [];
+	// The selected band is the public entry point for those works. Keep
+	// the all-view archive focused on the remaining records; the selected
+	// works stay available through their existing detail links and through
+	// every facet-specific view.
+	const selectedSlugs = new Set(selectedWorks.map((work) => work.slug));
+	const archiveProjects =
+		view === 'all'
+			? allProjects.filter((project) => !selectedSlugs.has(project.slug))
+			: allProjects;
 
 	return (
 		<>
 			<SkipLink href="#portfolio-list" />
 			<main id="main">
-				<PageSection rhythm="hero" labelledBy="portfolio-heading">
-					<header
-						className={css({
-							display: 'flex',
-							flexDirection: 'column',
-							gap: '4',
-							marginBlockEnd: '10',
-						})}
+				{hideHeroShowcase ? (
+					<PageSection
+						id="portfolio-catalogue"
+						labelledBy="portfolio-catalogue-heading"
+						separator
+						paired="next"
 					>
-						<span className={css(eyebrowSans)}>Portfolio</span>
-						<h1 id="portfolio-heading" className={css(pageTitleFlush)}>
-							主要な制作物 / Selected projects
-						</h1>
-						<p
+						<FieldHeading
+							id="portfolio-catalogue-heading"
+							eyebrow="CH.01 — Catalogue"
+							title="すべての作品を探す"
+							titleEn="Full archive"
+							description="公開している全作品を分野や表示形式ごとに絞り込んで探せます。"
+							fig="FIG.02"
+						/>
+						<div
 							className={css({
-								margin: '0',
-								fontFamily: 'sans',
-								fontSize: 'md',
-								color: 'text.muted',
-								lineHeight: '1.6',
-								maxWidth: '640px',
+								display: 'flex',
+								flexDirection: 'column',
+								gap: '5',
 							})}
 						>
-							デザインから実装・公開まで一人で通した制作物を厳選し、
-							技術選定・設計・成果・振り返りを第三者が URL
-							を渡されただけで辿れるように整理しています。 facet で絞り込み、各 project
-							の詳細ページから repository / release / 解説へ移動できます。
-						</p>
-					</header>
-					<FacetFilter value={activeFacets} />
-					<ViewSwitcher value={view} />
-				</PageSection>
-				{selectedWorks.length > 0 ? (
-					<PageSection id="portfolio-selected" label="selected works">
-						<SectionHeading
-							id="portfolio-selected-heading"
-							eyebrow="Selected"
-							title="選んだ作品"
-							titleEn="Selected works"
-							description="デザインから実装まで一人で通した制作物を厳選して展示しています。"
-						/>
-						<SelectedWorks works={selectedWorks} />
+							<FacetFilter value={activeFacets} />
+							<ViewSwitcher value={view} />
+						</div>
 					</PageSection>
-				) : null}
-				<PageSection id="portfolio-list" label="projects">
+				) : (
+					<>
+						<PageSection rhythm="hero" hero="evidence-split" labelledBy="portfolio-heading">
+							<Grid template="12" gap="6" columnGap={{ base: '4', lg: '10' }}>
+								<GridItem
+									span={{ base: 12, lg: selectedWorks.length > 0 ? 5 : 12 }}
+									className={css({
+										minWidth: '0',
+										display: 'flex',
+										flexDirection: 'column',
+										gap: '4',
+										alignSelf: 'center',
+									})}
+								>
+									<span className={css(eyebrowSans)}>Portfolio</span>
+									<p
+										className={css({
+											margin: '0',
+											fontFamily: 'mono',
+											fontSize: 'sm',
+											letterSpacing: '0.1em',
+											textTransform: 'uppercase',
+											color: 'mono.ink.secondary',
+										})}
+									>
+										Field log — CH.00 · catalogue index
+									</p>
+									<h1 id="portfolio-heading" className={css(pageTitleFlush)}>
+										主要な制作物 / Selected projects
+									</h1>
+									<p
+										className={css({
+											margin: '0',
+											fontFamily: 'sans',
+											fontSize: 'md',
+											color: 'mono.ink.secondary',
+											lineHeight: '1.6',
+											maxWidth: '640px',
+										})}
+									>
+										デザインから実装・公開まで一人で通した制作物を厳選し、
+										技術選定・設計・成果・振り返りを第三者が URL
+										を渡されただけで辿れるように整理しています。 facet で絞り込み、各 project
+										の詳細ページから repository / release / 解説へ移動できます。
+									</p>
+									{reactions ? (
+										<div className={css({ marginBlockStart: '6' })}>{reactions}</div>
+									) : null}
+								</GridItem>
+								{selectedWorks.length > 0 ? (
+									<GridItem span={{ base: 12, lg: 7 }} className={css({ minWidth: '0' })}>
+										<PortfolioHeroWall works={selectedWorks} />
+									</GridItem>
+								) : null}
+							</Grid>
+							<div
+								className={css({
+									display: 'flex',
+									flexDirection: 'column',
+									gap: '6',
+									marginBlockStart: '10',
+								})}
+							>
+								<FacetFilter value={activeFacets} />
+								<ViewSwitcher value={view} />
+							</div>
+						</PageSection>
+						{selectedWorks.length > 0 ? (
+							<FieldSection
+								id="portfolio-selected"
+								labelledBy="portfolio-selected-heading"
+								eyebrow="CH.01 — Selected"
+								title="選んだ作品"
+								titleEn="Selected works"
+								description="デザインから実装まで一人で通した制作物を厳選して展示しています。"
+								fig="FIG.02"
+							>
+								<SelectedWorks works={selectedWorks} />
+							</FieldSection>
+						) : null}
+					</>
+				)}
+				<PageSection
+					id="portfolio-list"
+					label="projects"
+					paired={hideHeroShowcase ? 'prev' : undefined}
+				>
 					{allProjects.length === 0 ? (
 						queryFacets.length > 0 ? (
 							<output
@@ -172,32 +274,23 @@ export function PortfolioList({
 					) : view === 'design' ? (
 						<DesignView projects={allProjects} />
 					) : (
-						// Issue #912 round 2 (owner feedback 2026-11-05): the
-						// full-width vertical stack read as stretched-out, so
-						// the list is a card grid on the documented pattern —
-						// `Grid` preset 5 (1/2/3 columns), the 24px gutter, the
-						// 40px row beat and `equalRows`, the measured fix for
-						// uneven card heights (design #764).
-						<Grid
-							as="ol"
-							columns={5}
-							columnGap="6"
-							rowGap="10"
-							// Issue #1136 — the grid no longer stretches the
-							// cards. `equalRows` sized every row to the tallest
-							// card in the grid, and the card is a grid item of
-							// its own, so a card's surface ran hundreds of
-							// pixels past its copy: the L-C review recorded the
-							// grid as "card-shaped voids". The cards now keep
-							// their own height and sit on the row's top edge.
-							className={cx(listResetClassName, cardsTopAlignedClassName)}
-						>
-							{allProjects.map((project) => (
-								<li key={project.id} className={liStretchClass}>
-									<ProjectCard project={project} />
-								</li>
-							))}
-						</Grid>
+						<>
+							{hideHeroShowcase ? null : (
+								<FieldHeading
+									id="portfolio-archive-heading"
+									eyebrow="CH.02 — Archive"
+									title="作品アーカイブ"
+									titleEn="Archive"
+									description={
+										selectedWorks.length > 0
+											? '上の Selected works に載せた作品を除く、残りの公開作品を facet ごとにまとめた目録です。'
+											: '公開している全作品を facet ごとにまとめた目録です。'
+									}
+									fig="FIG.03"
+								/>
+							)}
+							<PortfolioArchive projects={archiveProjects} selectedSlugs={selectedSlugs} />
+						</>
 					)}
 					{hasMore ? (
 						<div
@@ -232,28 +325,45 @@ export function PortfolioList({
 							{error}
 						</p>
 					) : null}
+					{hideHeroShowcase && reactions ? (
+						<div
+							className={css({
+								marginBlockStart: '10',
+								paddingBlockStart: '6',
+								borderBlockStartWidth: '1px',
+								borderBlockStartStyle: 'solid',
+								borderBlockStartColor: 'border.subtle',
+							})}
+						>
+							{reactions}
+						</div>
+					) : null}
 				</PageSection>
+				{/* Issue #1318 — audit finding #7: the page used to dead-end
+				    on the last archive row. Every public page closes on the
+				    shared rhythm's CTA band (site-concept-2026 §5); for a
+				    visitor who just browsed the works the honest next step
+				    is the commission surface, not another list. */}
+				<FieldSection
+					labelledBy="portfolio-closing-heading"
+					rhythm="closing"
+					tone="sunken"
+					separator
+					name="commission"
+					eyebrow="CH.03 — Commission"
+					title="制作の依頼"
+					titleEn="Commission"
+					description="Web 開発・アプリケーション開発・映像制作の依頼受付状況と、見積もりに必要な情報をまとめています。"
+					fig="FIG.04"
+				>
+					<div className={css({ marginBlockStart: '6' })}>
+						<Button as="a" href="/commission" variant="primary">
+							<span lang="ja">Commission を見る</span>
+							<MaterialSymbol d={ARROW_FORWARD_PATH} size={18} />
+						</Button>
+					</div>
+				</FieldSection>
 			</main>
 		</>
 	);
 }
-
-/**
- * Grid item behaviour for one card (same shape as the tools index's
- * `cardItem`): the `<li>` stretches to its row track (`gridAutoRows` on
- * the list) and the card inside fills it, so every card in a row is the
- * same height.
- */
-const liStretchClass = css(gridMin);
-
-/**
- * Issue #1136 — the cards sit on the row's TOP edge.
- *
- * The grid item is a grid container of its own, so its card child is
- * stretched to the item's height by default. With the row height set
- * by the tallest card in the row, every other card's surface ran far
- * below its own copy. Top alignment lets each card keep its height.
- */
-const cardsTopAlignedClassName = css({
-	alignItems: 'start',
-});

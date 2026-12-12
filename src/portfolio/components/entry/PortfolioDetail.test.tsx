@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import type { PortfolioAdjacent, PortfolioProject } from '../../data/schema.ts';
+import { workMeta } from '../cards/Works.tsx';
 import { PortfolioDetail } from './PortfolioDetail.tsx';
 
 /**
@@ -93,5 +94,33 @@ describe('PortfolioDetail — the role row (Issue #813)', () => {
 			expect(html).toContain('>Period</dt>');
 			expect(html).toContain('2020 — 2021');
 		}
+	});
+
+	it('uses the same year formatter for the selected-work line and detail metadata', () => {
+		const dated = project({ periodStart: Date.UTC(2026, 0, 1), periodLabel: null });
+		const html = renderToStaticMarkup(<PortfolioDetail project={dated} adjacent={adjacent} />);
+
+		expect(workMeta(dated)).toBe('2026');
+		expect(html).toContain('>2026</dd>');
+		expect(html).not.toContain('1767225600000');
+	});
+
+	it('numbers only rendered case-study sections consecutively', () => {
+		const html = renderToStaticMarkup(
+			<PortfolioDetail
+				project={project({
+					motivationMd: 'A distinct purpose.',
+					architectureMd: null,
+					constraintsMd: null,
+					implementationMd: 'A distinct implementation.',
+					evidenceMd: null,
+				})}
+				adjacent={adjacent}
+			/>,
+		);
+
+		expect(html).toContain('FIG.01');
+		expect(html).toContain('FIG.02');
+		expect(html).not.toContain('FIG.04');
 	});
 });

@@ -5333,6 +5333,774 @@
 					}
 				]
 			}
+		},
+		{
+			"id": "issue-1320-stack-scannability",
+			"pr": null,
+			"base": "release-0-17-0",
+			"reviewer": null,
+			"reviewedAt": "2026-11-28",
+			"decision": "pending",
+			"fingerprint": "sha256:d8870395a48c33253a1dd12ecfa7074b77468ac9e18a115a5471109316f04793",
+			"proposal": {
+				"tool": "agent editorial pass (Devin)",
+				"ran": true,
+				"summary": "Issue #1320 の /stack スキャンナビリティ改善に伴う公開日本語 copy 9 セグメントをレビュー。内訳: (a) StackPage.tsx の JSX コメント断片 1 件 (訪問者非表示の実装注記)、(b) 「採用理由 — 」インラインラベルの削除と mono eyebrow ラベル「採用理由」の追加 (見出し語は同一、reason 本文は default-ink 化のみで文言不変)、(c) stack.ts の caseStudy ラベル「my-web-2026 の case study」6 件 (component-integration 節の既存項目と同一文字列の再利用で、case study の技術構成が名指す 6 技術の項目に限定)。いずれも新規の主張・時制・数値・許可表現を含まず、否定や permission の含意も無い。",
+				"disposition": "各セグメントを実装と突合: (a) はコメントで描画対象外、(b) は旧 span 削除→新 eyebrow span 追加の再配置で「採用理由」の語は保存され reason 本文 ({item.reason}) は無変更、(c) は stack.ts の caseStudy フィールドが既に同一ラベルで 4 項目に使用中であり、付与先は snapshot.json の my-web-2026 case study sections.implementation「技術構成」行が列挙する TypeScript / React / TanStack Start / Hono / Panda CSS / Cloudflare Workers と 1 対 1 で対応する項目のみ (D1/R2/Static Assets・Vite・Biome 等は case study が名指さないため付与せず)。owner 判断の artefact は未取得のため decision は pending (Issue #754 の語彙)。PR 番号は未採番のため pr は null、id は issue 番号で記録する。"
+			},
+			"comparisons": [
+				{
+					"path": "src/routes/stack/StackPage.tsx",
+					"before": null,
+					"after": "{/* Issue #1320 — the 採用理由 is the page's decision",
+					"text": "{/* Issue #1320 — the 採用理由 is the page's decision",
+					"verdict": "intentional",
+					"note": "JSX コメント内の日本語断片。実装注記であり訪問者には表示されない (copy surface の走査がコメント内の仮名・漢字を拾ったもの)。"
+				},
+				{
+					"path": "src/routes/stack/StackPage.tsx",
+					"before": "<span className={css(emphasisDefault)}>採用理由 — </span>",
+					"after": null,
+					"text": "<span className={css(emphasisDefault)}>採用理由 — </span>",
+					"verdict": "intentional",
+					"note": "旧「採用理由 — 」インラインラベルの削除側。見出し語「採用理由」は次のセグメントの mono eyebrow ラベルとして再出現し、理由本文 ({item.reason}) は不変。"
+				},
+				{
+					"path": "src/routes/stack/StackPage.tsx",
+					"before": null,
+					"after": "<span className={css(eyebrowMonoXs)}>採用理由</span>",
+					"text": "<span className={css(eyebrowMonoXs)}>採用理由</span>",
+					"verdict": "intentional",
+					"note": "採用理由ブロックの mono eyebrow ラベル。旧インライン「採用理由 — 」と同じ見出し語で、reason 本文は muted note から default-ink body へ格上げ。文言の主張は変わらない。"
+				},
+				{
+					"path": "src/routes/stack/stack.ts",
+					"before": null,
+					"after": "my-web-2026 の case study",
+					"text": "my-web-2026 の case study",
+					"verdict": "equivalent",
+					"note": "case study 導線ラベル。同一文字列が 6 項目 (cloudflare-workers / tanstack-start / react / typescript / hono / panda-css) に追加された — component-integration 節の既存項目と同一の確立済みラベルで、my-web-2026 case study の技術構成が名指す技術の項目に限定して付与。owner 承認未取得のため decision は pending。"
+				}
+			],
+			"provenance": {
+				"kind": "agent-recorded",
+				"reference": null,
+				"recordedBy": "agent",
+				"ownerConfirmation": "unconfirmed",
+				"evidence": [
+					{
+						"type": "issue",
+						"reference": "https://github.com/rebuildup/my-web-2026/issues/1320",
+						"note": "本変更の実装対象。/stack のスキャンナビリティ改善。"
+					},
+					{
+						"type": "commit",
+						"reference": "a1c358a7",
+						"note": "the commit that introduced this record"
+					},
+					{
+						"type": "document",
+						"reference": "src/routes/stack/StackPage.tsx",
+						"note": "採用理由ブロックの mono eyebrow ラベル化と spy/tonel の実装典拠。"
+					},
+					{
+						"type": "document",
+						"reference": "src/routes/stack/stack.ts",
+						"note": "caseStudy 付与の実装典拠 (既存フィールド、component-integration 節で使用中)。"
+					},
+					{
+						"type": "document",
+						"reference": "src/portfolio/notion/generated/snapshot.json",
+						"note": "my-web-2026 case study の技術構成が名指す技術一覧 (付与範囲の根拠)。"
+					}
+				]
+			}
+		},
+		{
+			"id": "issue-1339-hero-protagonists",
+			"pr": 1347,
+			"base": "1266",
+			"reviewer": null,
+			"reviewedAt": "2026-11-29",
+			"decision": "pending",
+			"fingerprint": "sha256:fe4d85912c18fe7c9db1715bc8c7e12130850997ecfbdd95fd7079c415ed6412",
+			"proposal": {
+				"tool": "agent editorial pass (Devin)",
+				"ran": true,
+				"summary": "Issue #1339 の first-view protagonist 再設計 (/ と /portfolio、hero-protagonist-vocabulary §3.4) に伴う公開日本語 copy 10 セグメント (added 5 / removed 5) をレビュー。全件が src/portfolio/components/PortfolioList.tsx 内の同一文の移動: evidence-split hero 化でコピーが <header> から 12 トラック Grid の 4/12 copy rail GridItem へ再配置された。h1「主要な制作物 / Selected projects」と lede 4 セグメントの文言は 1 文字も変わっておらず、新規の主張・時制・数値・許可表現・否定の追加は無い。",
+				"disposition": "removed 側 5 セグメントと added 側 5 セグメントを 1 対 1 で突合し、全件 equivalent (移動のみ) と分類。文言の意味・約束は不変。owner 判断の artefact は未取得のため decision は pending (Issue #754 の語彙)。PR 番号は未採番のため pr は null、id は issue 番号で記録する。"
+			},
+			"comparisons": [
+				{
+					"path": "src/portfolio/components/PortfolioList.tsx",
+					"before": "主要な制作物 / Selected projects",
+					"after": null,
+					"text": "主要な制作物 / Selected projects",
+					"verdict": "equivalent",
+					"note": "h1 の removed 側。evidence-split hero で <header> から copy rail GridItem 内へ移動。added 側に同一文字列が存在。"
+				},
+				{
+					"path": "src/portfolio/components/PortfolioList.tsx",
+					"before": "デザインから実装・公開まで一人で通した制作物を厳選し、",
+					"after": null,
+					"text": "デザインから実装・公開まで一人で通した制作物を厳選し、",
+					"verdict": "equivalent",
+					"note": "lede 第 1 行の removed 側。同一文が copy rail の <p> として再出現。"
+				},
+				{
+					"path": "src/portfolio/components/PortfolioList.tsx",
+					"before": "技術選定・設計・成果・振り返りを第三者が URL",
+					"after": null,
+					"text": "技術選定・設計・成果・振り返りを第三者が URL",
+					"verdict": "equivalent",
+					"note": "lede 第 2 行の removed 側。"
+				},
+				{
+					"path": "src/portfolio/components/PortfolioList.tsx",
+					"before": "を渡されただけで辿れるように整理しています。 facet で絞り込み、各 project",
+					"after": null,
+					"text": "を渡されただけで辿れるように整理しています。 facet で絞り込み、各 project",
+					"verdict": "equivalent",
+					"note": "lede 第 3 行の removed 側。"
+				},
+				{
+					"path": "src/portfolio/components/PortfolioList.tsx",
+					"before": "の詳細ページから repository / release / 解説へ移動できます。",
+					"after": null,
+					"text": "の詳細ページから repository / release / 解説へ移動できます。",
+					"verdict": "equivalent",
+					"note": "lede 第 4 行の removed 側。"
+				},
+				{
+					"path": "src/portfolio/components/PortfolioList.tsx",
+					"before": null,
+					"after": "主要な制作物 / Selected projects",
+					"text": "主要な制作物 / Selected projects",
+					"verdict": "equivalent",
+					"note": "h1 の added 側。removed 側と同一文字列の再配置 (evidence-split hero の copy rail)。"
+				},
+				{
+					"path": "src/portfolio/components/PortfolioList.tsx",
+					"before": null,
+					"after": "デザインから実装・公開まで一人で通した制作物を厳選し、",
+					"text": "デザインから実装・公開まで一人で通した制作物を厳選し、",
+					"verdict": "equivalent",
+					"note": "lede 第 1 行の added 側。"
+				},
+				{
+					"path": "src/portfolio/components/PortfolioList.tsx",
+					"before": null,
+					"after": "技術選定・設計・成果・振り返りを第三者が URL",
+					"text": "技術選定・設計・成果・振り返りを第三者が URL",
+					"verdict": "equivalent",
+					"note": "lede 第 2 行の added 側。"
+				},
+				{
+					"path": "src/portfolio/components/PortfolioList.tsx",
+					"before": null,
+					"after": "を渡されただけで辿れるように整理しています。 facet で絞り込み、各 project",
+					"text": "を渡されただけで辿れるように整理しています。 facet で絞り込み、各 project",
+					"verdict": "equivalent",
+					"note": "lede 第 3 行の added 側。"
+				},
+				{
+					"path": "src/portfolio/components/PortfolioList.tsx",
+					"before": null,
+					"after": "の詳細ページから repository / release / 解説へ移動できます。",
+					"text": "の詳細ページから repository / release / 解説へ移動できます。",
+					"verdict": "equivalent",
+					"note": "lede 第 4 行の added 側。"
+				}
+			],
+			"provenance": {
+				"kind": "agent-recorded",
+				"reference": null,
+				"recordedBy": "agent",
+				"ownerConfirmation": "unconfirmed",
+				"evidence": [
+					{
+						"type": "issue",
+						"reference": "https://github.com/rebuildup/my-web-2026/issues/1339",
+						"note": "本変更の実装対象。Epic #1266 wave 3 — / と /portfolio の first-view protagonist 再設計。"
+					},
+					{
+						"type": "spec",
+						"reference": "docs/visual/hero-protagonist-vocabulary.md §3.4",
+						"note": "protagonist 計画: /portfolio は works at scale (evidence-split)。コピー rail の文言は据え置き。"
+					}
+				]
+			}
+		},
+		{
+			"id": "issue-1340-first-view-heroes",
+			"pr": null,
+			"base": "1266",
+			"reviewer": null,
+			"reviewedAt": "2026-11-29",
+			"decision": "pending",
+			"fingerprint": "sha256:dd7387280a31a75448e68713c7c3b5458fe2c72559f6ab78afb05ee3e8516381",
+			"proposal": {
+				"tool": "agent editorial pass (Devin)",
+				"ran": true,
+				"summary": "Issue #1340 (/about /now /stack /activity の first-view protagonist 再設計、Epic #1266 wave 3) に伴う公開日本語 copy 24 セグメントをレビュー。内訳: (a) about/data.ts の nameJa「木村友亮」1 件 (承認済み人物情報の日本語名を hero poster 用に data へ追加)、(b) ActivityPage.tsx の hero 統合に伴う文字列移動 10 件 (PageHero/独立 highlights セクション → hero rail + SectionHeading、文言不変・JSX 折返し分割のみ)、(c) now.tsx の NowFocus 文言を NowHero props へ移動 4 件 + NowHero.tsx の accessible heading「いまの焦点 In focus」1 件 (旧 NowFocus と同一文字列)、(d) StackPage.tsx の PageHero 撤去に伴う lede/h1 移動 9 件 (連結すると同一文、${}→{} の式書き換え 1 件を含む)。いずれも新規の主張・時制・数値・許可表現を含まず、stale-content registry の expression は全て保存されている。",
+				"disposition": "全 24 セグメントを diff と実装に突合: (a) は人物 identity data の追加で公開済み情報の再掲、(b)(c)(d) は hero 再構成に伴う同一文字列の移動・再配置で、可視テキストおよびアクセシブル名は不変 (activity description と stack lede は JSX 折返しでセグメント分割されたが連結で同一)。stale-content-review.json の該当 expression (現在地 / いまの焦点 / hero 各文) は copy:stale:check で pass を確認済み。owner 判断の artefact は未取得のため decision は pending (Issue #754 の語彙)。PR 番号は未採番のため pr は null、id は issue 番号で記録する。"
+			},
+			"comparisons": [
+				{
+					"path": "src/about/data.ts",
+					"before": null,
+					"after": "木村友亮",
+					"text": "木村友亮",
+					"verdict": "equivalent",
+					"note": "AboutIdentity.nameJa の新規フィールド値。承認済み人物情報の日本語名をそのまま data へ移したもので、新規の主張・時制・数値を含まない。"
+				},
+				{
+					"path": "src/routes/activity/ActivityPage.tsx",
+					"before": "活動の記録 / Activity",
+					"after": null,
+					"text": "活動の記録 / Activity",
+					"verdict": "equivalent",
+					"note": "hero 再構成に伴う同一文字列の移動 (PageHero/独立セクション → hero 内 rail / SectionHeading)。文言は不変で、分割は JSX 行折返しのみ。"
+				},
+				{
+					"path": "src/routes/activity/ActivityPage.tsx",
+					"before": "GitHub のリリースと Portfolio の公開作品を一つの記録に編集したページです。冒頭のハイライトが観測窓の計測値・選定作品・直近のリリースを示し、その下のアーカイブが全記録を日付順に保管します。各項目はソースが記録した日付だけを表示し、日付が分からない項目に日付を補いません。",
+					"after": null,
+					"text": "GitHub のリリースと Portfolio の公開作品を一つの記録に編集したページです。冒頭のハイライトが観測窓の計測値・選定作品・直近のリリースを示し、その下のアーカイブが全記録を日付順に保管します。各項目はソースが記録した日付だけを表示し、日付が分からない項目に日付を補いません。",
+					"verdict": "equivalent",
+					"note": "hero 再構成に伴う同一文字列の移動 (PageHero/独立セクション → hero 内 rail / SectionHeading)。文言は不変で、分割は JSX 行折返しのみ。"
+				},
+				{
+					"path": "src/routes/activity/ActivityPage.tsx",
+					"before": null,
+					"after": "活動の記録 / Activity",
+					"text": "活動の記録 / Activity",
+					"verdict": "equivalent",
+					"note": "hero 再構成に伴う同一文字列の移動 (PageHero/独立セクション → hero 内 rail / SectionHeading)。文言は不変で、分割は JSX 行折返しのみ。"
+				},
+				{
+					"path": "src/routes/activity/ActivityPage.tsx",
+					"before": null,
+					"after": "GitHub のリリースと Portfolio",
+					"text": "GitHub のリリースと Portfolio",
+					"verdict": "equivalent",
+					"note": "hero 再構成に伴う同一文字列の移動 (PageHero/独立セクション → hero 内 rail / SectionHeading)。文言は不変で、分割は JSX 行折返しのみ。"
+				},
+				{
+					"path": "src/routes/activity/ActivityPage.tsx",
+					"before": null,
+					"after": "の公開作品を一つの記録に編集したページです。冒頭のハイライトが観測窓の計測値・選定作品・直近のリリースを示し、その下のアーカイブが全記録を日付順に保管します。各項目はソースが記録した日付だけを表示し、日付が分からない項目に日付を補いません。",
+					"text": "の公開作品を一つの記録に編集したページです。冒頭のハイライトが観測窓の計測値・選定作品・直近のリリースを示し、その下のアーカイブが全記録を日付順に保管します。各項目はソースが記録した日付だけを表示し、日付が分からない項目に日付を補いません。",
+					"verdict": "intentional",
+					"note": "wave-3 hero 再構成に伴う公開コピーの再配置。"
+				},
+				{
+					"path": "src/routes/activity/ActivityPage.tsx",
+					"before": null,
+					"after": "この活動が示すこと",
+					"text": "この活動が示すこと",
+					"verdict": "equivalent",
+					"note": "hero 再構成に伴う同一文字列の移動 (PageHero/独立セクション → hero 内 rail / SectionHeading)。文言は不変で、分割は JSX 行折返しのみ。"
+				},
+				{
+					"path": "src/routes/activity/ActivityPage.tsx",
+					"before": null,
+					"after": "生の時系列を読む前に、この記録が実際に観測・計測したことだけを編集して置きます。数値は GitHub の観測スナップショット、作品は Portfolio の editorial selection、リリースは記録済みのイベントです。",
+					"text": "生の時系列を読む前に、この記録が実際に観測・計測したことだけを編集して置きます。数値は GitHub の観測スナップショット、作品は Portfolio の editorial selection、リリースは記録済みのイベントです。",
+					"verdict": "equivalent",
+					"note": "hero 再構成に伴う同一文字列の移動 (PageHero/独立セクション → hero 内 rail / SectionHeading)。文言は不変で、分割は JSX 行折返しのみ。"
+				},
+				{
+					"path": "src/routes/activity/ActivityPage.tsx",
+					"before": "この活動が示すこと",
+					"after": null,
+					"text": "この活動が示すこと",
+					"verdict": "equivalent",
+					"note": "hero 再構成に伴う同一文字列の移動 (PageHero/独立セクション → hero 内 rail / SectionHeading)。文言は不変で、分割は JSX 行折返しのみ。"
+				},
+				{
+					"path": "src/routes/activity/ActivityPage.tsx",
+					"before": "生の時系列を読む前に、この記録が実際に観測・計測したことだけを編集して置きます。数値は GitHub の観測スナップショット、作品は Portfolio の editorial selection、リリースは記録済みのイベントです。",
+					"after": null,
+					"text": "生の時系列を読む前に、この記録が実際に観測・計測したことだけを編集して置きます。数値は GitHub の観測スナップショット、作品は Portfolio の editorial selection、リリースは記録済みのイベントです。",
+					"verdict": "equivalent",
+					"note": "hero 再構成に伴う同一文字列の移動 (PageHero/独立セクション → hero 内 rail / SectionHeading)。文言は不変で、分割は JSX 行折返しのみ。"
+				},
+				{
+					"path": "src/routes/now.tsx",
+					"before": null,
+					"after": "いまの焦点",
+					"text": "いまの焦点",
+					"verdict": "equivalent",
+					"note": "NowFocus バンドの見出し・説明文を NowHero の props 経由へ移動。文字列自体は不変。"
+				},
+				{
+					"path": "src/routes/now.tsx",
+					"before": null,
+					"after": "オーナーが重点度「主軸」「並行」と記録したプロジェクトです。case study が公開されているものは表紙を証拠として添え、ないものは文字だけで置きます。",
+					"text": "オーナーが重点度「主軸」「並行」と記録したプロジェクトです。case study が公開されているものは表紙を証拠として添え、ないものは文字だけで置きます。",
+					"verdict": "equivalent",
+					"note": "NowFocus バンドの見出し・説明文を NowHero の props 経由へ移動。文字列自体は不変。"
+				},
+				{
+					"path": "src/routes/now.tsx",
+					"before": "いまの焦点",
+					"after": null,
+					"text": "いまの焦点",
+					"verdict": "equivalent",
+					"note": "NowFocus バンドの見出し・説明文を NowHero の props 経由へ移動。文字列自体は不変。"
+				},
+				{
+					"path": "src/routes/now.tsx",
+					"before": "オーナーが重点度「主軸」「並行」と記録したプロジェクトです。case study が公開されているものは表紙を証拠として添え、ないものは文字だけで置きます。",
+					"after": null,
+					"text": "オーナーが重点度「主軸」「並行」と記録したプロジェクトです。case study が公開されているものは表紙を証拠として添え、ないものは文字だけで置きます。",
+					"verdict": "equivalent",
+					"note": "NowFocus バンドの見出し・説明文を NowHero の props 経由へ移動。文字列自体は不変。"
+				},
+				{
+					"path": "src/routes/now/NowHero.tsx",
+					"before": null,
+					"after": "いまの焦点 In focus",
+					"text": "いまの焦点 In focus",
+					"verdict": "equivalent",
+					"note": "旧 NowFocus の見出し「いまの焦点 In focus」と同一の accessible name を hero 内 h2 として維持 (stale-content レコードの expression と一致)。"
+				},
+				{
+					"path": "src/routes/stack/StackPage.tsx",
+					"before": "${section.items.length} 件",
+					"after": null,
+					"text": "${section.items.length} 件",
+					"verdict": "equivalent",
+					"note": "テンプレート文字列 ${section.items.length} 件 → JSX 式 {section.items.length} 件 への書き換え。描画文字列は同一。"
+				},
+				{
+					"path": "src/routes/stack/StackPage.tsx",
+					"before": null,
+					"after": "{section.items.length} 件",
+					"text": "{section.items.length} 件",
+					"verdict": "equivalent",
+					"note": "テンプレート文字列 ${section.items.length} 件 → JSX 式 {section.items.length} 件 への書き換え。描画文字列は同一。"
+				},
+				{
+					"path": "src/routes/stack/StackPage.tsx",
+					"before": "開発スタック / Stack",
+					"after": null,
+					"text": "開発スタック / Stack",
+					"verdict": "equivalent",
+					"note": "hero 再構成に伴う同一文字列の移動 (PageHero props → インライン JSX)。lede は JSX 行折返しでセグメント分割されたが連結すると同一文。"
+				},
+				{
+					"path": "src/routes/stack/StackPage.tsx",
+					"before": "このサイトの技術選定を、採用理由と根拠ファイルへのリンク付きで記録した一覧です。version は package.json と profile.yaml から読み取り、判断の背景は各項目の「採用理由」が語ります。検討して見送った案は末尾の Exploration 節に分けています。",
+					"after": null,
+					"text": "このサイトの技術選定を、採用理由と根拠ファイルへのリンク付きで記録した一覧です。version は package.json と profile.yaml から読み取り、判断の背景は各項目の「採用理由」が語ります。検討して見送った案は末尾の Exploration 節に分けています。",
+					"verdict": "equivalent",
+					"note": "hero 再構成に伴う同一文字列の移動 (PageHero props → インライン JSX)。lede は JSX 行折返しでセグメント分割されたが連結すると同一文。"
+				},
+				{
+					"path": "src/routes/stack/StackPage.tsx",
+					"before": null,
+					"after": "開発スタック / Stack",
+					"text": "開発スタック / Stack",
+					"verdict": "equivalent",
+					"note": "hero 再構成に伴う同一文字列の移動 (PageHero props → インライン JSX)。lede は JSX 行折返しでセグメント分割されたが連結すると同一文。"
+				},
+				{
+					"path": "src/routes/stack/StackPage.tsx",
+					"before": null,
+					"after": "このサイトの技術選定を、採用理由と根拠ファイルへのリンク付きで記録した一覧です。version",
+					"text": "このサイトの技術選定を、採用理由と根拠ファイルへのリンク付きで記録した一覧です。version",
+					"verdict": "equivalent",
+					"note": "hero 再構成に伴う同一文字列の移動 (PageHero props → インライン JSX)。lede は JSX 行折返しでセグメント分割されたが連結すると同一文。"
+				},
+				{
+					"path": "src/routes/stack/StackPage.tsx",
+					"before": null,
+					"after": "は package.json と profile.yaml",
+					"text": "は package.json と profile.yaml",
+					"verdict": "equivalent",
+					"note": "hero 再構成に伴う同一文字列の移動 (PageHero props → インライン JSX)。lede は JSX 行折返しでセグメント分割されたが連結すると同一文。"
+				},
+				{
+					"path": "src/routes/stack/StackPage.tsx",
+					"before": null,
+					"after": "から読み取り、判断の背景は各項目の「採用理由」が語ります。検討して見送った案は末尾の",
+					"text": "から読み取り、判断の背景は各項目の「採用理由」が語ります。検討して見送った案は末尾の",
+					"verdict": "equivalent",
+					"note": "hero 再構成に伴う同一文字列の移動 (PageHero props → インライン JSX)。lede は JSX 行折返しでセグメント分割されたが連結すると同一文。"
+				},
+				{
+					"path": "src/routes/stack/StackPage.tsx",
+					"before": null,
+					"after": "Exploration 節に分けています。",
+					"text": "Exploration 節に分けています。",
+					"verdict": "equivalent",
+					"note": "hero 再構成に伴う同一文字列の移動 (PageHero props → インライン JSX)。lede は JSX 行折返しでセグメント分割されたが連結すると同一文。"
+				}
+			],
+			"provenance": {
+				"kind": "agent-recorded",
+				"reference": null,
+				"recordedBy": "agent",
+				"ownerConfirmation": "unconfirmed",
+				"evidence": [
+					{
+						"type": "issue",
+						"reference": "https://github.com/rebuildup/my-web-2026/issues/1340",
+						"note": "本変更の実装対象。/about /now /stack /activity の first-view protagonist 再設計 (Epic #1266 wave 3)。"
+					},
+					{
+						"type": "commit",
+						"reference": "3b8dea1f",
+						"note": "the commit that introduced the hero compositions this record covers"
+					},
+					{
+						"type": "document",
+						"reference": "docs/visual/hero-protagonist-vocabulary.md",
+						"note": "§3.4 のページ別 protagonist 正本。"
+					},
+					{
+						"type": "document",
+						"reference": "src/about/data.ts",
+						"note": "nameJa フィールド追加の実装典拠。"
+					},
+					{
+						"type": "document",
+						"reference": "src/routes/now/NowHero.tsx",
+						"note": "「いまの焦点 In focus」見出しの実装典拠。"
+					},
+					{
+						"type": "document",
+						"reference": "quality/stale-content-review.json",
+						"note": "hero 関連 expression が保存されていることの検査対象 (copy:stale:check pass)。"
+					}
+				]
+			}
+		},
+		{
+			"id": "issue-1341-hero-protagonists",
+			"pr": null,
+			"base": "1266",
+			"reviewer": null,
+			"reviewedAt": "2026-11-28",
+			"decision": "pending",
+			"fingerprint": "sha256:9c0835b281a598e5a46699f606824aee3b50b0b37111ccfb3b7a5ccb675b22ba",
+			"proposal": {
+				"tool": "agent editorial pass (Devin)",
+				"ran": true,
+				"summary": "Issue #1341 (Epic #1266 wave 3) の first-view protagonist 再設計に伴う公開日本語 copy 33 セグメントをレビュー。内訳: (a) 移動・再配置のみの既存 copy (/keyboard hero 文と Badge、/projects/dotfiles hero 本文と README link、/tools hero の「ツール」見出しと lede — いずれも文言不変で JSX の移動または折返しによる分割)、(b) /keyboard のスクロール案内文 (ファイル内移動)、(c) 新規 copy: /commission の「現在、制作依頼の受付は休止しています。」(StatusSection の parked 通知と同一事実の hero 明示)、/keyboard poster caption の wayfinding 文、/tools preview band の aria-label「ツールのプレビュー」、(d) JSX コメント断片 2 件 (訪問者非表示)。新規の主張・時制・数値・許可表現・否定の含意は無い。",
+				"disposition": "各セグメントを実装と突合: (a)(b) は diff 上 remove+add に見えるが before/after の文字列が一致 (または JSX 折返しによる分割で連結すると一致) することを確認。(c) は Issue #1341 の受入条件「statement 継続ページの根拠記録」に基づく最小限の追記で、commission の休止文は既存 StatusSection の表現と同一事実、keyboard caption は poster→セクションへの導線のみ、aria-label は可視 copy ではない。(d) はコメントで描画対象外。owner 判断の artefact は未取得のため decision は pending (Issue #754 の語彙)。PR 番号は未採番のため pr は null。"
+			},
+			"comparisons": [
+				{
+					"path": "src/contact/commission-page.tsx",
+					"before": null,
+					"after": "現在、制作依頼の受付は休止しています。",
+					"text": "現在、制作依頼の受付は休止しています。",
+					"verdict": "intentional",
+					"note": "新規の status 文。/commission hero が StatusSection の parked-intake 通知と同じ事実を第一画面で述べる (Issue #1341 の判断記録)。時制・数値・許可の新規主張なし。"
+				},
+				{
+					"path": "src/keyboard/components/KeyboardDiagram.tsx",
+					"before": "横にスクロールできます。キーをタップすると詳細を表示します。",
+					"after": null,
+					"text": "横にスクロールできます。キーをタップすると詳細を表示します。",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/keyboard/components/KeyboardDiagram.tsx",
+					"before": null,
+					"after": "横にスクロールできます。キーをタップすると詳細を表示します。",
+					"text": "横にスクロールできます。キーをタップすると詳細を表示します。",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/keyboard/components/KeyboardPage.tsx",
+					"before": null,
+					"after": "the 「配列とレイヤー」 section below. States without a",
+					"text": "the 「配列とレイヤー」 section below. States without a",
+					"verdict": "intentional",
+					"note": "JSX コメント内の実装注記。訪問者には描画されない (scanner がコメント内の仮名を拾ったもの)。"
+				},
+				{
+					"path": "src/keyboard/components/KeyboardPage.tsx",
+					"before": "大西配列を土台にした macOS / Windows のキーボード設定を、実際のキー位置に沿って表示します。macOS の hidutil によるベース差し替えと、Kanata のレイヤーを分けて扱い、Space 長押しや Shift 長押しで変わる操作も確認できます。",
+					"after": null,
+					"text": "大西配列を土台にした macOS / Windows のキーボード設定を、実際のキー位置に沿って表示します。macOS の hidutil によるベース差し替えと、Kanata のレイヤーを分けて扱い、Space 長押しや Shift 長押しで変わる操作も確認できます。",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/keyboard/components/KeyboardPage.tsx",
+					"before": "<Badge tone=\"neutral\">大西配列 + QWERTY</Badge>",
+					"after": null,
+					"text": "<Badge tone=\"neutral\">大西配列 + QWERTY</Badge>",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/keyboard/components/KeyboardPage.tsx",
+					"before": null,
+					"after": "大西配列を土台にした macOS / Windows のキーボード設定を、実際のキー位置に沿って表示します。macOS の hidutil によるベース差し替えと、Kanata のレイヤーを分けて扱い、Space 長押しや Shift 長押しで変わる操作も確認できます。",
+					"text": "大西配列を土台にした macOS / Windows のキーボード設定を、実際のキー位置に沿って表示します。macOS の hidutil によるベース差し替えと、Kanata のレイヤーを分けて扱い、Space 長押しや Shift 長押しで変わる操作も確認できます。",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/keyboard/components/KeyboardPage.tsx",
+					"before": null,
+					"after": "<Badge tone=\"neutral\">大西配列 + QWERTY</Badge>",
+					"text": "<Badge tone=\"neutral\">大西配列 + QWERTY</Badge>",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/keyboard/components/KeyboardPage.tsx",
+					"before": null,
+					"after": "大西配列を土台にした macOS / Windows",
+					"text": "大西配列を土台にした macOS / Windows",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/keyboard/components/KeyboardPage.tsx",
+					"before": null,
+					"after": "のキーボード設定を、実際のキー位置に沿って表示します。macOS の hidutil",
+					"text": "のキーボード設定を、実際のキー位置に沿って表示します。macOS の hidutil",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/keyboard/components/KeyboardPage.tsx",
+					"before": null,
+					"after": "によるベース差し替えと、Kanata のレイヤーを分けて扱い、Space 長押しや Shift",
+					"text": "によるベース差し替えと、Kanata のレイヤーを分けて扱い、Space 長押しや Shift",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/keyboard/components/KeyboardPage.tsx",
+					"before": null,
+					"after": "長押しで変わる操作も確認できます。",
+					"text": "長押しで変わる操作も確認できます。",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/keyboard/components/KeyboardPage.tsx",
+					"before": null,
+					"after": "<Badge tone=\"neutral\">大西配列 + QWERTY</Badge>",
+					"text": "<Badge tone=\"neutral\">大西配列 + QWERTY</Badge>",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/keyboard/components/KeyboardPage.tsx",
+					"before": null,
+					"after": "レイヤーの切り替えとキーごとの詳細は「配列とレイヤー」セクションで確認できます。",
+					"text": "レイヤーの切り替えとキーごとの詳細は「配列とレイヤー」セクションで確認できます。",
+					"verdict": "intentional",
+					"note": "新規の wayfinding 文。poster hero から操作セクションへの導線を述べるのみで、新規の主張・時制・数値なし。"
+				},
+				{
+					"path": "src/projects/DotfilesIntroductionPage.tsx",
+					"before": "ユーザー設定・エージェント配線・実行時 secret 注入",
+					"after": null,
+					"text": "ユーザー設定・エージェント配線・実行時 secret 注入",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/projects/DotfilesIntroductionPage.tsx",
+					"before": "dotfiles は、開発マシンのユーザーレベル設定をまとめた公開リポジトリです。OS",
+					"after": null,
+					"text": "dotfiles は、開発マシンのユーザーレベル設定をまとめた公開リポジトリです。OS",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/projects/DotfilesIntroductionPage.tsx",
+					"before": "とパッケージの導入は pc-setup が担い、dotfiles はその上に、home",
+					"after": null,
+					"text": "とパッケージの導入は pc-setup が担い、dotfiles はその上に、home",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/projects/DotfilesIntroductionPage.tsx",
+					"before": "設定のリンク、エージェント共通設定の固定、Infisical を介した実行時 secret",
+					"after": null,
+					"text": "設定のリンク、エージェント共通設定の固定、Infisical を介した実行時 secret",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/projects/DotfilesIntroductionPage.tsx",
+					"before": "注入を重ねます。",
+					"after": null,
+					"text": "注入を重ねます。",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/projects/DotfilesIntroductionPage.tsx",
+					"before": null,
+					"after": "ユーザー設定・エージェント配線・実行時 secret 注入",
+					"text": "ユーザー設定・エージェント配線・実行時 secret 注入",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/projects/DotfilesIntroductionPage.tsx",
+					"before": null,
+					"after": "dotfiles は、開発マシンのユーザーレベル設定をまとめた公開リポジトリです。OS",
+					"text": "dotfiles は、開発マシンのユーザーレベル設定をまとめた公開リポジトリです。OS",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/projects/DotfilesIntroductionPage.tsx",
+					"before": null,
+					"after": "とパッケージの導入は pc-setup が担い、dotfiles はその上に、home",
+					"text": "とパッケージの導入は pc-setup が担い、dotfiles はその上に、home",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/projects/DotfilesIntroductionPage.tsx",
+					"before": null,
+					"after": "設定のリンク、エージェント共通設定の固定、Infisical を介した実行時 secret",
+					"text": "設定のリンク、エージェント共通設定の固定、Infisical を介した実行時 secret",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/projects/DotfilesIntroductionPage.tsx",
+					"before": null,
+					"after": "注入を重ねます。",
+					"text": "注入を重ねます。",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/projects/DotfilesIntroductionPage.tsx",
+					"before": null,
+					"after": "この snapshot の README",
+					"text": "この snapshot の README",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/projects/DotfilesIntroductionPage.tsx",
+					"before": "この snapshot の README",
+					"after": null,
+					"text": "この snapshot の README",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/routes/tools.index.tsx",
+					"before": null,
+					"after": "ツールのプレビュー",
+					"text": "ツールのプレビュー",
+					"verdict": "intentional",
+					"note": "media-band の aria-label (可視 copy ではない)。band が列挙するのはコミット済み TOOL_PREVIEWS の capture を持つ tool のみ。"
+				},
+				{
+					"path": "src/routes/tools.index.tsx",
+					"before": "「hero の INVENTORY sidebar が直後の全件リストと重複」). */}",
+					"after": null,
+					"text": "「hero の INVENTORY sidebar が直後の全件リストと重複」). */}",
+					"verdict": "intentional",
+					"note": "削除された JSX コメントの末尾断片。訪問者には描画されない実装注記 (旧 hero aside の撤去理由)。"
+				},
+				{
+					"path": "src/routes/tools.index.tsx",
+					"before": "ツール",
+					"after": null,
+					"text": "ツール",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/routes/tools.index.tsx",
+					"before": "ブラウザだけで動く小さなツールを、開けるものと準備中のものに分けて並べています。各ツールは独立した repository で開発し、同じ origin から配信しています。",
+					"after": null,
+					"text": "ブラウザだけで動く小さなツールを、開けるものと準備中のものに分けて並べています。各ツールは独立した repository で開発し、同じ origin から配信しています。",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/routes/tools.index.tsx",
+					"before": null,
+					"after": "ツール",
+					"text": "ツール",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/routes/tools.index.tsx",
+					"before": null,
+					"after": "ブラウザだけで動く小さなツールを、開けるものと準備中のものに分けて並べています。各ツールは独立した",
+					"text": "ブラウザだけで動く小さなツールを、開けるものと準備中のものに分けて並べています。各ツールは独立した",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				},
+				{
+					"path": "src/routes/tools.index.tsx",
+					"before": null,
+					"after": "repository で開発し、同じ origin から配信しています。",
+					"text": "repository で開発し、同じ origin から配信しています。",
+					"verdict": "equivalent",
+					"note": "既存 copy の移動・再配置 (hero 再構成に伴う JSX の移動または折返し)。文言・主張・時制・数値は不変。"
+				}
+			],
+			"provenance": {
+				"kind": "agent-recorded",
+				"reference": null,
+				"recordedBy": "agent",
+				"ownerConfirmation": "unconfirmed",
+				"evidence": [
+					{
+						"type": "issue",
+						"reference": "https://github.com/rebuildup/my-web-2026/issues/1341",
+						"note": "本変更の実装対象。first-view protagonist vocabulary wave 3。"
+					},
+					{
+						"type": "commit",
+						"reference": "59b93261",
+						"note": "the commit that introduced this record"
+					},
+					{
+						"type": "document",
+						"reference": "docs/visual/hero-protagonist-vocabulary.md",
+						"note": "正本 spec §3.4 — protagonist variants と statement 例外の根拠記録要件。"
+					},
+					{
+						"type": "document",
+						"reference": "src/contact/commission-page.tsx",
+						"note": "休止文の実装典拠 (StatusSection の parked-intake 通知と同一事実)。"
+					},
+					{
+						"type": "document",
+						"reference": "src/keyboard/components/KeyboardPage.tsx",
+						"note": "poster hero の caption と statement hero 維持条件の実装典拠。"
+					},
+					{
+						"type": "document",
+						"reference": "src/routes/tools.index.tsx",
+						"note": "media-band hero と TOOL_PREVIEWS の実装典拠。"
+					},
+					{
+						"type": "document",
+						"reference": "src/projects/DotfilesIntroductionPage.tsx",
+						"note": "evidence-split hero への copy 移動の実装典拠。"
+					}
+				]
+			}
 		}
 	]
 }

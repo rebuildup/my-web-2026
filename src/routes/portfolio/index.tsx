@@ -2,15 +2,16 @@ import { createFileRoute } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
 import { useState } from 'react';
 import { z } from 'zod';
+import { FieldLog } from '../../editorial/field-notes';
+import { FieldNotesBrowser } from '../../editorial/field-notes/browser';
 import { PublicNav } from '../../editorial/menu';
 import { breadcrumbsChrome } from '../../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../../editorial/menu/Breadcrumbs.tsx';
-import { Container } from '../../editorial/primitives/layout/Container.tsx';
 import { composeSocialCard } from '../../editorial/share';
 import { PrivacyNoticeCompact } from '../../home/privacy/compact.tsx';
-import { getCompactPrivacyNotice } from '../../home/privacy/load.ts';
-import { getHomeReactions } from '../../home/public.ts';
-import { ReactionsWidget } from '../../home/reactions/widget.tsx';
+import { getCompactPrivacyNotice } from '../../home/privacy/load';
+import { getHomeReactions } from '../../home/public';
+import { ReactionsWidget } from '../../home/reactions/widget';
 import { PortfolioList } from '../../portfolio/components';
 import {
 	FacetSchema,
@@ -18,8 +19,9 @@ import {
 	type PortfolioListPage,
 	type PortfolioProject,
 } from '../../portfolio/data/schema.ts';
-import { listPortfolioProjects } from '../../portfolio/public.ts';
-import { effectivePortfolioFacets, parsePortfolioView } from '../../portfolio/views.ts';
+import { listPortfolioProjects } from '../../portfolio/public';
+import { effectivePortfolioFacets, parsePortfolioView } from '../../portfolio/views';
+import { resolveCanonLeadWorks } from './lead-works';
 
 /** Target key for the portfolio list page reactions. */
 export const PORTFOLIO_REACTIONS_TARGET = 'portfolio-list';
@@ -73,14 +75,24 @@ export const Route = createFileRoute('/portfolio/')({
 		// sequence added a full server-fn round trip to every list load.
 		const [page, reactions, privacyNotice] = await Promise.all([
 			listPortfolioProjects({
-				data: { facets: queryFacets.length > 0 ? [...queryFacets] : undefined },
+				data: {
+					facets: queryFacets.length > 0 ? [...queryFacets] : undefined,
+					limit: 100,
+				},
 			}),
 			getHomeReactions({ data: { target: PORTFOLIO_REACTIONS_TARGET } }),
 			// Issue #370 — compact data-notice pointer for the reaction
 			// surface on this page (see `src/routes/about.tsx`).
 			getCompactPrivacyNotice(),
 		]);
-		return { initialPage: page, activeFacets, queryFacets, reactions, privacyNotice };
+		return {
+			initialPage: page,
+			leadWorks: resolveCanonLeadWorks(page.projects),
+			activeFacets,
+			queryFacets,
+			reactions,
+			privacyNotice,
+		};
 	},
 	head: ({ loaderData }) => {
 		const title = 'Portfolio — rebuildup.dev';
@@ -126,7 +138,7 @@ function PortfolioRoute() {
 }
 
 function PortfolioFacetView() {
-	const { initialPage, activeFacets, queryFacets, reactions, privacyNotice } =
+	const { initialPage, leadWorks, activeFacets, queryFacets, reactions, privacyNotice } =
 		Route.useLoaderData();
 	// Issue #1048: the exhibition view is presentation layered on the
 	// catalogue query the loader already ran for the effective facet
@@ -164,19 +176,24 @@ function PortfolioFacetView() {
 	};
 
 	return (
-		<>
+		<FieldLog>
 			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
-			{/* Issue #1136 — the reactions band is a full-bleed row by
-			    itself, so on this route it started at the viewport's left
-			    edge while every other block on the page sits on the
-			    container's left key line. The Container puts it back on
-			    the page's shared axis. */}
-			<Container>
-				<ReactionsWidget data={reactions} />
-			</Container>
+			{/* Issue #1266 v2 vision review — the reactions band used to
+			    sit between the breadcrumbs and the page `<h1>`, so the
+			    first view opened on controls for a list the reader had
+			    not seen. It now renders inside the hero's copy rail,
+			    under the heading and lede, through the list's own
+			    `reactions` slot. */}
+			{/* Issue #1266 (goal §15) — the specimen browser IS the `/portfolio`
+			    hero (single `<h1>` + lede + canon specimen spread). `PortfolioList`
+			    receives `hideHeroShowcase` so there is no second hero or duplicate
+			    selected-works wall above the full archive. */}
+			{leadWorks.length > 0 ? <FieldNotesBrowser works={leadWorks} /> : null}
 			<PortfolioList
+				hideHeroShowcase={leadWorks.length > 0}
+				reactions={<ReactionsWidget data={reactions} />}
 				initialPage={initialPage}
 				activeFacets={activeFacets}
 				queryFacets={queryFacets}
@@ -191,7 +208,7 @@ function PortfolioFacetView() {
 			    route, so the notice goes at the foot of the page
 			    instead, where the reader finishes. */}
 			<PrivacyNoticeCompact {...privacyNotice} />
-		</>
+		</FieldLog>
 	);
 }
 

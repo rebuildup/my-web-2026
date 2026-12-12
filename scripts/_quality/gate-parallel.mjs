@@ -55,7 +55,6 @@ export const PARALLEL_SAFE_SCRIPTS = new Set([
 	'ogp:card:check',
 	'index:boundary:check',
 	'tools:check',
-	'ui:contract:check',
 	// Issue #1451: both run their script's `--check` mode — pure reads
 	// of tracked files; `writeFileSync`/`mkdirSync` sit behind the
 	// non-check branch the gate never takes.

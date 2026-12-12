@@ -7,3 +7,4 @@
  * underlying files can move without changing import paths.
  */
 export { PublicNav } from './PublicNav.tsx';
+export { SectionSpy } from './SectionSpy.tsx';

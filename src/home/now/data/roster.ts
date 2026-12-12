@@ -73,7 +73,8 @@ export const PROJECT_ROSTER = [
 	{
 		id: 'ai-coding-agent',
 		name: 'AI coding agent',
-		statusJa: 'agent workflow の実運用と形式知化を project-init / design-skills として並行実験中。',
+		statusJa:
+			'agent workflow の実運用と形式知化を aude-skills / design-skills として並行している。',
 		handwritten: { recordedOn: '2026-11-24', weightLevel: 'active' },
 	},
 ] as const satisfies readonly RosterEntry[];

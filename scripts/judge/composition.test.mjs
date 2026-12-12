@@ -49,6 +49,8 @@ const FIXTURE_ROUTE = {
 	'text-only-portfolio': 'portfolio',
 	'list-with-rhythm': 'tools',
 	'media-led-detail': 'portfolio-detail',
+	'hero-variant-match': 'about',
+	'hero-variant-mismatch': 'about',
 };
 
 function routeFor(name) {
@@ -89,6 +91,7 @@ const NEGATIVE_EXPECT = {
 	'stack-monotony': ['CL-11'],
 	'empty-cards': ['CL-12'],
 	'broken-media': ['CL-13'],
+	'hero-variant-mismatch': ['CL-14'],
 	'mobile-kind-shift': ['CL-7'],
 };
 
@@ -346,5 +349,66 @@ describe('composition lint judge — rule-level expectations', () => {
 			CONTRACT.viewports[0],
 		);
 		assert.ok(!verdicts.some((v) => v.rule === 'CL-13'));
+	});
+
+	// ── Issue #1338 — CL-14 hero protagonist declaration ────────────────
+
+	it('CL-14 passes when the hero declares the contracted variant', () => {
+		const verdicts = judgeCompositionModel(
+			loadFixture('positive', 'hero-variant-match.json'),
+			CONTRACT,
+			routeFor('hero-variant-match'),
+			CONTRACT.viewports[0],
+		);
+		assert.ok(!verdicts.some((v) => v.rule === 'CL-14' && v.verdict === 'fail'));
+	});
+
+	it('CL-14 fails when the rendered variant differs from the declaration', () => {
+		const verdicts = judgeCompositionModel(
+			loadFixture('negative', 'hero-variant-mismatch.json'),
+			CONTRACT,
+			routeFor('hero-variant-mismatch'),
+			CONTRACT.viewports[0],
+		);
+		assert.ok(verdicts.some((v) => v.rule === 'CL-14' && v.verdict === 'fail'));
+	});
+
+	it('CL-14 fails closed when a declared route renders no hero', () => {
+		const model = loadFixture('positive', 'hero-variant-match.json');
+		model.sections = model.sections.filter((s) => s.rhythm !== 'hero');
+		const verdicts = judgeCompositionModel(
+			model,
+			CONTRACT,
+			routeFor('hero-variant-match'),
+			CONTRACT.viewports[0],
+		);
+		assert.ok(verdicts.some((v) => v.rule === 'CL-14' && v.verdict === 'fail'));
+	});
+
+	it('CL-14 fails a media variant whose hero carries no media', () => {
+		const model = loadFixture('positive', 'hero-variant-match.json');
+		model.sections[0].heroVariant = 'media-band';
+		const verdicts = judgeCompositionModel(
+			model,
+			CONTRACT,
+			{ mediaExpected: false, indexRoute: false, heroVariant: 'media-band' },
+			CONTRACT.viewports[0],
+		);
+		assert.ok(
+			verdicts.some((v) => v.rule === 'CL-14' && v.verdict === 'fail'),
+			'a media-band declaration rendered without media is the homogenization defect CL-14 exists for',
+		);
+	});
+
+	it('CL-14 fails field-tone on a ground hero surface', () => {
+		const model = loadFixture('positive', 'hero-variant-match.json');
+		model.sections[0].heroVariant = 'field-tone';
+		const verdicts = judgeCompositionModel(
+			model,
+			CONTRACT,
+			{ mediaExpected: false, indexRoute: false, heroVariant: 'field-tone' },
+			CONTRACT.viewports[0],
+		);
+		assert.ok(verdicts.some((v) => v.rule === 'CL-14' && v.verdict === 'fail'));
 	});
 });

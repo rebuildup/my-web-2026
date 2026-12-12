@@ -133,6 +133,10 @@ const COLLECTOR = () => {
 		const tone = section.getAttribute('data-tone') ?? 'ground';
 		const rhythm = section.getAttribute('data-rhythm') ?? 'body';
 		const name = section.getAttribute('data-section');
+		// Issue #1338 — the hero protagonist declaration (ADR-0028).
+		// `data-hero` is emitted by PageSection's `hero` prop; absent
+		// means the section declares no protagonist variant.
+		const heroVariant = section.getAttribute('data-hero') ?? undefined;
 
 		// Direct-ish blocks: headings, media, lists, panels (elements
 		// with their own surface), controls — capped to meaningful size.
@@ -363,6 +367,7 @@ const COLLECTOR = () => {
 			name: name ?? undefined,
 			tone,
 			rhythm,
+			heroVariant,
 			signature,
 			inFlow,
 			rect: {

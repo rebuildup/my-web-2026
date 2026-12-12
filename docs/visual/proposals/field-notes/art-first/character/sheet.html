@@ -1,0 +1,180 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  html,body{margin:0;padding:0;background:#e8e0cd;}
+  svg{display:block;}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
+  .sans{font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;}
+  .serif{font-family:Georgia,"Hiragino Mincho ProN","Yu Mincho",serif;}
+</style></head><body>
+<svg width="1600" height="1000" viewBox="0 0 1600 1000" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="gridK" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#d8cfb6" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="tapeK" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e8d9a8" stop-opacity=".85"/><stop offset="1" stop-color="#dcc98f" stop-opacity=".7"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="#e8e0cd"/>
+  <rect width="1600" height="1000" fill="url(#gridK)" opacity=".5"/>
+  <line x1="150" y1="0" x2="150" y2="1000" stroke="#c96a5a" stroke-width="2" opacity=".6"/>
+  <rect x="190" y="50" width="1240" height="900" rx="6" fill="#f6f1e3" stroke="#b8ad90" stroke-width="2"/>
+  <text class="mono" x="230" y="105" font-size="18" fill="#8a4b12" letter-spacing="4">CHARACTER SHEET — sp. melty · FIELD NOTES</text>
+  <text class="serif" x="230" y="170" font-size="54" font-weight="700" fill="#2a2620">標本採取票</text>
+  <text class="sans" x="560" y="160" font-size="24" fill="#5d5546">pose / expression / scale reference</text>
+
+  <!-- ============ authored pose library (navy blob, cream face — same character as J/L) ============ -->
+  <!-- pose cards row: idle / wave / lookL / lookR -->
+  <g font-size="13" fill="#8a4b12">
+    <g transform="translate(230,230)">
+      <rect width="240" height="330" fill="#fffdf4" stroke="#a89a78"/>
+      <rect x="8" y="8" width="224" height="230" fill="#efe9d8"/>
+      <g transform="translate(120,120) scale(.62)">
+        <ellipse cx="0" cy="170" rx="120" ry="20" fill="#c9bfa4" opacity=".7"/>
+        <ellipse cx="0" cy="60" rx="105" ry="120" fill="#3d4c7a"/>
+        <ellipse cx="0" cy="0" rx="72" ry="76" fill="#3d4c7a"/>
+        <path d="M-52 -60 l -20 -42 38 16 z" fill="#3d4c7a"/><path d="M52 -60 l 20 -42 -38 16 z" fill="#3d4c7a"/>
+        <ellipse cx="0" cy="6" rx="48" ry="44" fill="#f2e4c8"/>
+        <ellipse cx="-18" cy="0" rx="9" ry="13" fill="#14100a"/><ellipse cx="18" cy="0" rx="9" ry="13" fill="#14100a"/>
+        <path d="M-10 26 q 10 10 20 0" stroke="#14100a" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <ellipse cx="-88" cy="120" rx="16" ry="34" fill="#33406a" transform="rotate(14 -88 120)"/>
+        <ellipse cx="88" cy="120" rx="16" ry="34" fill="#33406a" transform="rotate(-14 88 120)"/>
+      </g>
+      <text x="16" y="290" class="mono">pose.idle — base</text>
+      <text x="16" y="312" class="sans" font-size="11" fill="#6d6552">awaiting note</text>
+      <rect x="-14" y="-14" width="100" height="30" rx="3" fill="url(#tapeK)" transform="rotate(-5 -14 -14)" opacity=".9"/>
+    </g>
+    <g transform="translate(510,230)">
+      <rect width="240" height="330" fill="#fffdf4" stroke="#a89a78"/>
+      <rect x="8" y="8" width="224" height="230" fill="#efe9d8"/>
+      <g transform="translate(120,120) scale(.62)">
+        <ellipse cx="0" cy="170" rx="120" ry="20" fill="#c9bfa4" opacity=".7"/>
+        <ellipse cx="0" cy="60" rx="105" ry="120" fill="#3d4c7a"/>
+        <ellipse cx="0" cy="0" rx="72" ry="76" fill="#3d4c7a"/>
+        <path d="M-52 -60 l -20 -42 38 16 z" fill="#3d4c7a"/><path d="M52 -60 l 20 -42 -38 16 z" fill="#3d4c7a"/>
+        <ellipse cx="0" cy="6" rx="48" ry="44" fill="#f2e4c8"/>
+        <ellipse cx="-18" cy="0" rx="9" ry="13" fill="#14100a"/><ellipse cx="18" cy="0" rx="9" ry="13" fill="#14100a"/>
+        <circle cx="-15" cy="-3" r="3" fill="#f6f1e3"/><circle cx="21" cy="-3" r="3" fill="#f6f1e3"/>
+        <path d="M-10 26 q 10 12 20 0" stroke="#14100a" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <ellipse cx="-88" cy="120" rx="16" ry="34" fill="#33406a" transform="rotate(14 -88 120)"/>
+        <ellipse cx="104" cy="14" rx="14" ry="56" fill="#33406a" transform="rotate(-18 104 14)"/>
+      </g>
+      <text x="16" y="290" class="mono">pose.wave — greet</text>
+      <text x="16" y="312" class="sans" font-size="11" fill="#6d6552">arm up · hello</text>
+      <rect x="130" y="-14" width="100" height="30" rx="3" fill="url(#tapeK)" transform="rotate(4 180 -14)" opacity=".9"/>
+    </g>
+    <g transform="translate(790,230)">
+      <rect width="240" height="330" fill="#fffdf4" stroke="#a89a78"/>
+      <rect x="8" y="8" width="224" height="230" fill="#efe9d8"/>
+      <g transform="translate(120,120) scale(.62)">
+        <ellipse cx="0" cy="170" rx="120" ry="20" fill="#c9bfa4" opacity=".7"/>
+        <ellipse cx="0" cy="60" rx="105" ry="120" fill="#3d4c7a"/>
+        <ellipse cx="0" cy="0" rx="72" ry="76" fill="#3d4c7a"/>
+        <path d="M-52 -60 l -20 -42 38 16 z" fill="#3d4c7a"/><path d="M52 -60 l 20 -42 -38 16 z" fill="#3d4c7a"/>
+        <ellipse cx="0" cy="6" rx="48" ry="44" fill="#f2e4c8"/>
+        <ellipse cx="-34" cy="0" rx="9" ry="13" fill="#14100a"/><ellipse cx="-8" cy="0" rx="9" ry="13" fill="#14100a"/>
+        <circle cx="-31" cy="-3" r="3" fill="#f6f1e3"/><circle cx="-5" cy="-3" r="3" fill="#f6f1e3"/>
+        <path d="M-16 26 q 10 10 20 0" stroke="#14100a" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <ellipse cx="-88" cy="120" rx="16" ry="34" fill="#33406a" transform="rotate(14 -88 120)"/>
+        <ellipse cx="88" cy="120" rx="16" ry="34" fill="#33406a" transform="rotate(-14 88 120)"/>
+        <!-- head tilt left -->
+      </g>
+      <text x="16" y="290" class="mono">pose.lookL — curious</text>
+      <text x="16" y="312" class="sans" font-size="11" fill="#6d6552">gaze left</text>
+      <rect x="-14" y="-14" width="100" height="30" rx="3" fill="url(#tapeK)" transform="rotate(6 -14 -14)" opacity=".9"/>
+    </g>
+    <g transform="translate(1070,230)">
+      <rect width="240" height="330" fill="#fffdf4" stroke="#a89a78"/>
+      <rect x="8" y="8" width="224" height="230" fill="#efe9d8"/>
+      <g transform="translate(120,120) scale(.62)">
+        <ellipse cx="0" cy="170" rx="120" ry="20" fill="#c9bfa4" opacity=".7"/>
+        <ellipse cx="0" cy="60" rx="105" ry="120" fill="#3d4c7a"/>
+        <ellipse cx="0" cy="0" rx="72" ry="76" fill="#3d4c7a"/>
+        <path d="M-52 -60 l -20 -42 38 16 z" fill="#3d4c7a"/><path d="M52 -60 l 20 -42 -38 16 z" fill="#3d4c7a"/>
+        <ellipse cx="0" cy="6" rx="48" ry="44" fill="#f2e4c8"/>
+        <ellipse cx="-2" cy="0" rx="9" ry="13" fill="#14100a"/><ellipse cx="30" cy="0" rx="9" ry="13" fill="#14100a"/>
+        <circle cx="1" cy="-3" r="3" fill="#f6f1e3"/><circle cx="33" cy="-3" r="3" fill="#f6f1e3"/>
+        <path d="M4 27 q 16 10 32 0" stroke="#14100a" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <ellipse cx="-88" cy="120" rx="16" ry="34" fill="#33406a" transform="rotate(14 -88 120)"/>
+        <ellipse cx="88" cy="120" rx="16" ry="34" fill="#33406a" transform="rotate(-14 88 120)"/>
+      </g>
+      <text x="16" y="290" class="mono">pose.lookR — survey</text>
+      <text x="16" y="312" class="sans" font-size="11" fill="#6d6552">gaze right</text>
+      <rect x="130" y="-14" width="100" height="30" rx="3" fill="url(#tapeK)" transform="rotate(-6 180 -14)" opacity=".9"/>
+    </g>
+  </g>
+
+  <!-- expression strip -->
+  <g transform="translate(230,620)">
+    <text class="mono" x="0" y="30" font-size="15" fill="#8a4b12">EXPRESSIONS — eye/mouth swaps only</text>
+    <g>
+      <rect x="0" y="50" width="200" height="120" fill="#fffdf4" stroke="#a89a78"/>
+      <g transform="translate(100,110) scale(.5)">
+        <ellipse cx="0" cy="0" rx="72" ry="76" fill="#3d4c7a"/>
+        <ellipse cx="0" cy="6" rx="48" ry="44" fill="#f2e4c8"/>
+        <ellipse cx="-18" cy="0" rx="9" ry="13" fill="#14100a"/><ellipse cx="18" cy="0" rx="9" ry="13" fill="#14100a"/>
+        <path d="M-10 26 q 10 10 20 0" stroke="#14100a" stroke-width="4" fill="none" stroke-linecap="round"/>
+      </g>
+      <text class="mono" x="14" y="200" font-size="11" fill="#6d6552">neutral</text>
+    </g>
+    <g transform="translate(230,0)">
+      <rect y="50" width="200" height="120" fill="#fffdf4" stroke="#a89a78"/>
+      <g transform="translate(100,110) scale(.5)">
+        <ellipse cx="0" cy="0" rx="72" ry="76" fill="#3d4c7a"/>
+        <ellipse cx="0" cy="6" rx="48" ry="44" fill="#f2e4c8"/>
+        <path d="M-28 -2 q 10 -10 20 0 M8 -2 q 10 -10 20 0" stroke="#14100a" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M-14 26 Q0 46 14 26 Q0 36 -14 26 Z" fill="#14100a"/>
+      </g>
+      <text class="mono" x="14" y="200" font-size="11" fill="#6d6552">happy</text>
+    </g>
+    <g transform="translate(460,0)">
+      <rect y="50" width="200" height="120" fill="#fffdf4" stroke="#a89a78"/>
+      <g transform="translate(100,110) scale(.5)">
+        <ellipse cx="0" cy="0" rx="72" ry="76" fill="#3d4c7a"/>
+        <ellipse cx="0" cy="6" rx="48" ry="44" fill="#f2e4c8"/>
+        <ellipse cx="-18" cy="-8" rx="9" ry="13" fill="#14100a"/><ellipse cx="18" cy="-8" rx="9" ry="13" fill="#14100a"/>
+        <ellipse cx="0" cy="32" rx="8" ry="10" fill="#14100a"/>
+      </g>
+      <text class="mono" x="14" y="200" font-size="11" fill="#6d6552">surprised</text>
+    </g>
+    <g transform="translate(690,0)">
+      <rect y="50" width="200" height="120" fill="#fffdf4" stroke="#a89a78"/>
+      <g transform="translate(100,110) scale(.5)">
+        <ellipse cx="0" cy="0" rx="72" ry="76" fill="#3d4c7a"/>
+        <ellipse cx="0" cy="6" rx="48" ry="44" fill="#f2e4c8"/>
+        <path d="M-24 0 q 6 -12 12 0 M12 0 q 6 -12 12 0" stroke="#14100a" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M-10 34 q 10 -8 20 0" stroke="#14100a" stroke-width="4" fill="none" stroke-linecap="round"/>
+      </g>
+      <text class="mono" x="14" y="200" font-size="11" fill="#6d6552">sleepy</text>
+    </g>
+  </g>
+
+  <!-- scale + notes -->
+  <g transform="translate(230,848)">
+    <rect width="560" height="90" fill="#fffdf4" stroke="#a89a78"/>
+    <g transform="translate(40,38) scale(.26)">
+      <ellipse cx="0" cy="60" rx="105" ry="120" fill="#3d4c7a"/>
+      <ellipse cx="0" cy="0" rx="72" ry="76" fill="#3d4c7a"/>
+      <ellipse cx="0" cy="6" rx="48" ry="44" fill="#f2e4c8"/>
+      <ellipse cx="-18" cy="0" rx="9" ry="13" fill="#14100a"/><ellipse cx="18" cy="0" rx="9" ry="13" fill="#14100a"/>
+      <ellipse cx="-88" cy="120" rx="16" ry="34" fill="#33406a" transform="rotate(14 -88 120)"/>
+      <ellipse cx="88" cy="120" rx="16" ry="34" fill="#33406a" transform="rotate(-14 88 120)"/>
+    </g>
+    <text class="mono" x="140" y="40" font-size="13" fill="#8a4b12">SCALE — pet size vs plate</text>
+    <text class="sans" x="140" y="66" font-size="13" fill="#5d5546">~1 head = 1 plate width · sits on margins, never inside figures</text>
+    <g transform="translate(430,30) scale(.1)">
+      <ellipse cx="0" cy="0" rx="72" ry="76" fill="#3d4c7a"/>
+      <ellipse cx="0" cy="6" rx="48" ry="44" fill="#f2e4c8"/>
+      <ellipse cx="-18" cy="0" rx="9" ry="13" fill="#14100a"/><ellipse cx="18" cy="0" rx="9" ry="13" fill="#14100a"/>
+      <path d="M-10 26 q 10 10 20 0" stroke="#14100a" stroke-width="4" fill="none" stroke-linecap="round"/>
+    </g>
+    <text class="mono" x="380" y="82" font-size="10" fill="#6d6552">min — eyes/mouth ok</text>
+  </g>
+  <g transform="translate(830,848)">
+    <rect width="560" height="90" fill="#fffdf4" stroke="#a89a78"/>
+    <text class="mono" x="24" y="38" font-size="13" fill="#8a4b12">NOTES</text>
+    <text class="sans" x="24" y="64" font-size="12" fill="#5d5546">navy body · cream face · ink eyes · authored SVG poses</text>
+  </g>
+  <text class="mono" x="230" y="965" font-size="12" fill="#6d6552">FIELD NOTES — the collector's margin. Melty is a pinned specimen, not decoration.</text>
+</svg>
+</body></html>

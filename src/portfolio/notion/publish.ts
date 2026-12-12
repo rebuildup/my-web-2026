@@ -89,14 +89,74 @@ function toMedia(record: NotionRecord, media: NotionMedia): PortfolioMedia {
 	};
 }
 
+const CURRENT_REPO_RENAMES: Readonly<
+	Record<string, { readonly title: string; readonly from: string; readonly to: string }>
+> = {
+	// GitHub redirected these old repository names to the current Hoxay names.
+	// Keep the Notion slugs as stable public routes while exposing current titles
+	// and destinations (Issue #1471, checked 2026-12-12).
+	'herdr-t3': {
+		title: 'hoxay',
+		from: 'https://github.com/rebuildup/herdr-t3',
+		to: 'https://github.com/rebuildup/hoxay',
+	},
+	'herdr-plugins': {
+		title: 'hoxay-plugins',
+		from: 'https://github.com/rebuildup/herdr-plugins',
+		to: 'https://github.com/rebuildup/hoxay-plugins',
+	},
+};
+
+function fallbackLinkLabel(link: NotionRecord['links'][number]): string {
+	const hostname = new URL(link.url).hostname.replace(/^www\./, '').toLowerCase();
+	if (hostname === 'youtu.be' || hostname.endsWith('youtube.com')) return 'YouTube';
+	if (hostname.endsWith('booth.pm')) return 'BOOTH';
+	if (hostname === 'github.com') return 'GitHub';
+	if (hostname === 'x.com') return 'X';
+	if (hostname === 'npmjs.com') return 'npm';
+	return {
+		repo: 'GitHub repository',
+		demo: 'Demo',
+		release: 'Release',
+		article: 'Article',
+		shop: 'Shop',
+		video: 'Video',
+		other: 'External site',
+	}[link.kind];
+}
+
 function toLink(link: NotionRecord['links'][number]): PortfolioLink {
+	const authoredLabel = link.label?.trim();
 	return {
 		id: `${link.kind}:${link.displayOrder}`,
 		kind: link.kind,
-		label: link.label,
+		label:
+			authoredLabel && authoredLabel.toLowerCase() !== 'link'
+				? authoredLabel
+				: fallbackLinkLabel(link),
 		url: link.url,
 		displayOrder: link.displayOrder,
 	};
+}
+
+function publicSummary(record: NotionRecord): string {
+	switch (record.slug) {
+		case 'my-web-2025':
+			return 'my-web-2025 は2025年版の個人サイト。portfolio、workshop、Tools、About を統合した旧版で、現行 platform は my-web-2026 です。';
+		case 'kosen-fes-2025':
+			return '2025年の宇部高専祭公式ウェブサイト。前年から引き継いで制作・公開運用しました。';
+		case 'multislicer':
+			return 'After Effects 向けの C++ effect plugin。画像をスライスする映像効果を実装しました。';
+		default:
+			return record.summary;
+	}
+}
+
+function publicMotivation(record: NotionRecord): string {
+	if (record.slug === 'my-web-2025') {
+		return 'portfolio、workshop、Tools、About などを一つの site にまとめる方法を試すために構成した。';
+	}
+	return record.sections.motivation;
 }
 
 /**
@@ -152,20 +212,30 @@ function periodYearToEpochMs(year: number): number {
 
 export function toProject(record: NotionRecord): PortfolioProject | null {
 	if (!isPublicRecord(record)) return null;
+	const repoRename = CURRENT_REPO_RENAMES[record.slug];
+	const correctRepoUrl = (value: string) =>
+		repoRename ? value.replaceAll(repoRename.from, repoRename.to) : value;
+	const correctProjectLabel = (value: string) =>
+		repoRename ? value.replaceAll(record.slug, repoRename.title) : value;
+	const correctOptionalProjectLabel = (value: string | null) =>
+		value === null ? null : correctProjectLabel(value);
+	const role = record.slug === 'kosen-fes-2025' ? '公式サイト制作・運用' : recordedRole(record);
 	return {
 		id: `notion:${record.pageId}`,
 		slug: record.slug,
-		title: record.title,
-		summary: record.summary,
-		role: recordedRole(record),
+		title: repoRename?.title ?? record.title,
+		summary: publicSummary(record),
+		role,
 		periodStart: periodYearToEpochMs(record.periodStart),
 		periodEnd: record.periodEnd === null ? null : periodYearToEpochMs(record.periodEnd),
 		periodLabel: record.periodLabel,
-		motivationMd: record.sections.motivation,
+		motivationMd: publicMotivation(record),
 		architectureMd: record.sections.architecture,
 		constraintsMd: record.sections.constraints,
 		implementationMd: record.sections.implementation,
-		evidenceMd: record.sections.evidence,
+		evidenceMd: repoRename
+			? (record.sections.evidence?.replaceAll(repoRename.from, repoRename.to) ?? null)
+			: record.sections.evidence,
 		retrospectiveMd: record.sections.retrospective,
 		facets: record.facets as readonly PortfolioFacet[],
 		technologies: record.technologies,
@@ -178,8 +248,17 @@ export function toProject(record: NotionRecord): PortfolioProject | null {
 		displayOrder: record.displayOrder,
 		createdAt: Date.parse(record.editedAt),
 		updatedAt: Date.parse(record.editedAt),
-		links: record.links.map(toLink),
-		media: publishedMedia(record).map((media) => toMedia(record, media)),
+		links: record.links.map((link) => ({ ...toLink(link), url: correctRepoUrl(link.url) })),
+		media: publishedMedia(record).map((media) => {
+			const projected = toMedia(record, media);
+			return repoRename
+				? {
+						...projected,
+						alt: correctProjectLabel(projected.alt),
+						caption: correctOptionalProjectLabel(projected.caption),
+					}
+				: projected;
+		}),
 	};
 }
 

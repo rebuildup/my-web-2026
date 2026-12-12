@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { LinksPage } from '../about/components';
 import { ABOUT_LINK_GROUPS } from '../about/profile/links.ts';
+import { FieldLog } from '../editorial/field-notes';
 import { PublicNav } from '../editorial/menu';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
@@ -9,7 +10,7 @@ import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx
  * `/links` — verified external-link inventory (Issue #390).
  *
  * Thin route per the obligation contract: the inventory lives in
- * `src/about/profile/links.ts` (repo-controlled, owner-published accounts
+ * `src/about/links.ts` (repo-controlled, owner-published accounts
  * carried over from the predecessor site's link list) and the
  * composition in `src/about/components/LinksPage.tsx`. The route
  * owns only the framework contract — path, loader-free render,
@@ -20,11 +21,11 @@ import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx
  * Deliberately NOT in `PUBLIC_NAV_ITEMS` and NOT in
  * `SITEMAP_ENTRIES`: it is a destination reached from `/about`,
  * not a primary nav surface (same class as `/keyboard` and
- * `/projects/dotfiles` — see `scripts/lib/runtime/boundary.mjs` and
+ * `/projects/dotfiles` — see `scripts/_index-boundary.mjs` and
  * `src/http/seo/sitemap.ts#SITEMAP_EXCLUSIONS`).
  *
  * The canonical literal stays readable here because
- * `scripts/check-index/boundary.mjs` cross-checks it textually.
+ * `scripts/check-index-boundary.mjs` cross-checks it textually.
  */
 export const Route = createFileRoute('/links')({
 	head: () => {
@@ -51,11 +52,11 @@ export const Route = createFileRoute('/links')({
 
 function LinksRoute() {
 	return (
-		<>
+		<FieldLog>
 			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
 			<LinksPage groups={ABOUT_LINK_GROUPS} />
-		</>
+		</FieldLog>
 	);
 }

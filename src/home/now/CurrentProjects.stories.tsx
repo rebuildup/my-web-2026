@@ -80,7 +80,7 @@ const GROUPED: readonly CurrentProjectRecord[] = [
 		id: 'ai-coding-agent',
 		name: 'AI coding agent',
 		statusJa:
-			'agent workflow の実運用と形式知化。project-init / design-skills として実験と文書を並行。',
+			'agent workflow の実運用と形式知化。aude-skills / design-skills として実験と文書を並行。',
 		startedOn: fact('2025-11-20', 'handwritten', '2026-11-01'),
 		updatedOn: fact('2026-07-14', 'handwritten', '2026-11-01'),
 		weight: { level: fact<ProjectWeightLevel>('paused', 'handwritten', '2026-11-01') },

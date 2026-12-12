@@ -65,7 +65,10 @@ describe('CommissionPage', () => {
 		expect(html).toContain('依頼の流れ');
 		expect(html).toContain('見積もりに必要な情報');
 		expect(html).toContain('使用ソフトウェア');
-		expect(html).toContain('連絡方法');
+		// Round-3 merge (Issue #1266): the standalone 連絡方法
+		// section folded into the intake ticket — the reply slip
+		// ('Reply via' + the /contact pointer) is the contact route.
+		expect(html).toContain('Reply via');
 	});
 
 	it('routes contact to /contact and publishes no address', () => {

@@ -115,17 +115,25 @@ export function ImageCls() {
 			</div>
 
 			{/*
-			 * Viewport-height spacer. Without it the lazy cover is close
+			 * Viewport-relative spacer. Without it the lazy cover is close
 			 * enough to the fold that Chromium's lazy-loading distance
 			 * threshold (current Chromium: 1250px on fast connections)
 			 * may fetch it during the initial navigation, and the test
 			 * would silently measure the eager path instead.
+			 *
+			 * Round-25 design review (Issue #1266): the hatched plane
+			 * used to be `220vh` — tall enough to push the before /
+			 * after comparison a full screen apart. It now stands at
+			 * `50vh`, still well beyond the lazy-load threshold given
+			 * everything the page renders above this section, while
+			 * reading as ONE reserved band in the sequence instead of
+			 * a void between the eager cells and the lazy figure.
 			 */}
 			<div
 				aria-hidden="true"
 				data-cls-spacer="lazy-offset"
 				className={css({
-					height: '220vh',
+					height: '50vh',
 					borderBlock: '1px dashed {colors.border.subtle}',
 					backgroundImage:
 						'repeating-linear-gradient(45deg, {colors.bg.subtle} 0 12px, transparent 12px 24px)',

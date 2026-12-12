@@ -1,30 +1,30 @@
 ---
 name: debug-execution
-description: Choose a non-intrusive execution path for debugging or verification, when GUI, input or execution-route choice matters (headless, background Computer Use, native windows, dialogs/alerts). Not for routine logic debugging or a new verification gate.
+description: Choose a bounded, non-intrusive debug/verification route before native app launch, observation or interaction, even if no tool is named. Not for pure logic diagnosis or a new verification gate.
 ---
 
 # Debug Execution
 
-Layer: **Practice**. Preserve the required behavior and the user's working environment.
+Layer: **Practice**. Preserve behavior and the user's working environment.
 
-## Choose the least intrusive equivalent route
+## Deny by default
 
-1. Prefer CLI/API, targeted tests, traces and headless/offscreen execution when they preserve the behavior being investigated.
-2. If actual UI is material, use the real application with target-scoped background observation and semantic actions (Computer Use, accessibility, window capture or supported automation). A live GUI is not headless.
-3. If background capability is insufficient, use an existing suitable dedicated display/session or foreground lease only when necessary, equivalent and authorized. Do not create a VM, extra login session, daemon or automation stack by default. Never silently fall back to foreground input.
+**Mandatory real-device/native/GUI verification, release gates and requests to finish never authorize foreground takeover or other GUI methods.** Before launch, require independent deadline-bound termination of all task-owned processes; see [hard timeout](references/hard-timeout.md). Unqualified routes are BLOCKED.
 
-Protect user focus, pointer, keyboard, clipboard, windows and desktop. Measure foreground/focus before and after the first background probe and consequential actions; on unexpected change stop that route, reconcile user activity and classify intrusive actions as Level 3. Unverified non-interference is not Level 2 proof. Track task-owned PID + start identity (including helpers/watchdog); cancel/reap only owned processes, never pre-existing user instances. Scoped authorization suffices; no routine click requests.
+1. Prefer CLI/API, targeted tests, traces and headless/offscreen execution when equivalent.
+2. Actual native UI: only the designated qualified [background backend](references/background-backend.md) via its admitted project entrypoint. On [macOS](references/macos.md) use Cua Driver and its installed official Skill; elsewhere use agent-desktop. Do not wait for tool-name instructions. Live GUI is not headless.
+3. Do not create a VM, extra login session, daemon or automation stack by default. Never silently fall back to foreground input; foreground is never a debug fallback, even when evidence is mandatory.
+
+All other GUI methods, raw APIs, scripts and real/synthetic OS input (even in isolated sessions), activation, focus, clipboard changes and permission requests require separate explicit current-interaction owner authorization of the exact action/method and scope. Qualified alternatives still require approval. Foreground action is exceptional and must be separately requested, not inferred from debug requirements. No indirect or delegated bypass. If the default fails, mark required evidence BLOCKED/NOT_RUN, keep the gate blocking and continue independent work; never claim PASS.
+
+Measure foreground/focus before and after qualified actions; on unexpected change stop that route. Detect transient activation too; restoration is not non-interference. Protect pointer, keyboard, clipboard and user windows. Unverified non-interference is not Level 2 proof. Track PID + start identity; cancel/reap only owned processes, never pre-existing user instances.
 
 ## Observe the whole relevant UI
 
-The target includes main and child windows, popups, menus, sheets, modal dialogs, alerts, startup/crash-recovery UI, file choosers and relevant separately hosted/system UI. Observe actual owner/instance, surface identity, modality, message, actions and state transition; do not assume the main window or accessibility tree is complete.
+Cover main and child windows, popups, menus, sheets, modal dialogs, alerts, startup/crash-recovery and separately hosted UI. Register dialog/event observation before triggering a blocking action; use bounded out-of-process observation. On timeout enforce termination, not blind retries. See [GUI surfaces](references/gui-surfaces.md).
 
-Register dialog/event observation before triggering a potentially blocking action. Use bounded out-of-process observation and action where a modal blocks the app/main thread. On timeout reconcile surfaces, process and side effects before retry; never treat silence as success or blindly press Enter/Escape. See [GUI surfaces](references/gui-surfaces.md) for recovery and the relevant platform only.
+Act only on identified surfaces within authority; no blanket accept/dismiss. Never bypass protected authentication, consent, elevation or security UI. Do not mutate unsaved user data. Preserve evidence and continue independent work if blocked.
 
-Act only on an identified surface within task authority. A known benign task-owned dialog may be handled autonomously; no blanket accept/dismiss. Never bypass protected authentication, consent, elevation or security UI, or commit destructive/unsaved-data decisions without authority. Preserve evidence and continue independent work if blocked.
+## Evidence
 
-## Evidence and boundaries
-
-Verify resulting behavior, dialog disposition and protected user state; record actual route and unmet coverage. A mocked dialog, headless renderer, AX/UIA result or screenshot alone does not prove native GUI interaction. No new full GUI/E2E gate for ordinary tickets.
-
-Optional peer guidance: cause/reproduction -> selected debugging skill; evidence/stage -> quality-gate; ownership -> sandbox-runtime; host -> organization/execution-placement; retry -> agent-recovery. Resolve only installed/applicable canonical guidance; no peer is a mandatory dependency. If unavailable, use project contracts and preserve safety; no invented authority or mandatory vendor/runtime.
+Verify actual behavior, protected user state and zero owned residuals separately. A mocked dialog, headless renderer, AX/UIA result or screenshot alone does not prove native interaction. No new full GUI/E2E gate for ordinary tickets. Stage: [quality-gate](../quality-gate/SKILL.md); ownership: [sandbox-runtime](../sandbox-runtime/SKILL.md). Prefer installed version-matched guidance.

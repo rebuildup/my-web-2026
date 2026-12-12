@@ -116,6 +116,7 @@ fixture: `quality/fixtures/composition-lint/` 配下の ID。
 | 原則 | 違反状態 | 検出可能な特徴量 | 検出方法 | 正当な例外 | 誤検出の可能性 | fixture |
 | --- | --- | --- | --- | --- | --- | --- |
 | 情報構造が面積・位置・型に反映される | 補助情報が主情報と同じ視覚的重み | CL-3/CL-9 の副産物 | geometry | — | 中 | `negative/no-hierarchy` |
+| Hero の第一印象は宣言された protagonist を持つ | hero が data-hero を出さない、契約と違う variant を名乗る、media/tone を約束してそれを持たない | section.heroVariant vs routes[].heroVariant、hero.mediaArea、hero.tone | geometry (CL-14) | なし — 宣言は per-route の契約データ | 低 — 属性は hero primitive が出す。手組み hero が prop を忘れれば fail-closed | `negative/hero-variant-mismatch`, `positive/hero-variant-match` |
 | 認知負荷を増やさない | 装飾的要素の増殖、意味不明な色面 | decorative 検出は review 領分 | review + static (C-2/C-3) | — | 高 | review 領分 |
 
 ## 3. fixture 規約

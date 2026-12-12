@@ -30,4 +30,19 @@ export const ACTIVITY_OVERRIDES: Readonly<Record<string, ActivityOverride>> = {
 	'rebuildup/my-web-2026': { exclude: true },
 	// Example shape (uncomment and fill as needed):
 	// 'rebuildup/my-web-2026': { summaryJa: '個人 Web Platform の再構築。' },
+	'rebuildup/aude-skills': {
+		summaryJa: '要求と開発の改善を支える、agent・人間向けの開発 framework。',
+	},
+	'rebuildup/design-skills': {
+		summaryJa: '実例を参照しながら2D visual artifactを設計・制作・検証する Agent Skills。',
+	},
+	'rebuildup/hoxay': {
+		summaryJa: 'herdr の terminal session を GUI から操作する、macOS / Windows 向け client。',
+	},
+	'rebuildup/hoxay-plugins': {
+		summaryJa: 'herdr 向けに個別導入できる agent workflow plugins。',
+	},
+	'rebuildup/ae-devtools': {
+		summaryJa: 'After Effects の script / plugin 開発を IDE と agent から扱う toolchain。',
+	},
 };

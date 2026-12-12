@@ -1,13 +1,14 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { css } from '../../styled-system/css';
+import { FieldLog } from '../editorial/field-notes';
 import { PublicNav } from '../editorial/menu';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
 import { Container } from '../editorial/primitives/layout/Container.tsx';
 import { PrivacyNoticeCompact } from '../home/privacy/compact.tsx';
-import { getCompactPrivacyNotice } from '../home/privacy/load.ts';
-import { getHomeReactions } from '../home/public.ts';
-import { ReactionsWidget } from '../home/reactions/widget.tsx';
+import { getCompactPrivacyNotice } from '../home/privacy/load';
+import { getHomeReactions } from '../home/public';
+import { ReactionsWidget } from '../home/reactions/widget';
 import { DotfilesIntroductionPage } from '../projects/DotfilesIntroductionPage.tsx';
 import { getDotfilesIntroduction } from '../projects/snapshot.ts';
 
@@ -62,12 +63,19 @@ export const Route = createFileRoute('/projects/dotfiles')({
 function ProjectsDotfilesRoute() {
 	const { view, reactions, privacyNotice } = Route.useLoaderData();
 	return (
-		<>
+		<FieldLog>
 			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
 			<DotfilesIntroductionPage view={view} />
-			<ReactionsWidget data={reactions} />
+			{/* Design-fix round (Issue #1266): same margin fix as
+			    /tools — the widget aligns to the canonical measure
+			    instead of sitting flush on the viewport edge. */}
+			<div className={css({ paddingBlock: '8' })}>
+				<Container>
+					<ReactionsWidget data={reactions} />
+				</Container>
+			</div>
 			{/* Issue #1298 — same closing treatment as /contact and
 			    /tools: the privacy pointer is one muted line, not a
 			    padded legal band after the provenance section. */}
@@ -76,6 +84,6 @@ function ProjectsDotfilesRoute() {
 					<PrivacyNoticeCompact {...privacyNotice} bare />
 				</Container>
 			</div>
-		</>
+		</FieldLog>
 	);
 }

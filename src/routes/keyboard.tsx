@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { FieldLog } from '../editorial/field-notes';
 import { PublicNav } from '../editorial/menu';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
@@ -16,10 +17,10 @@ import { KeyboardPage } from '../keyboard/components/KeyboardPage.tsx';
  * indexable but intentionally not listed in the sitemap (it is a
  * personal reference page linked from About), which is recorded in
  * `src/http/seo/sitemap.ts#SITEMAP_EXCLUSIONS` and
- * `scripts/lib/runtime/boundary.mjs`.
+ * `scripts/_index-boundary.mjs`.
  *
  * The canonical literal stays readable here because
- * `scripts/check-index/boundary.mjs` cross-checks it textually against
+ * `scripts/check-index-boundary.mjs` cross-checks it textually against
  * the index-boundary entry.
  */
 export const Route = createFileRoute('/keyboard')({
@@ -54,11 +55,11 @@ export const Route = createFileRoute('/keyboard')({
 function KeyboardRoute() {
 	const data = Route.useLoaderData();
 	return (
-		<>
+		<FieldLog>
 			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
 			<KeyboardPage data={data} />
-		</>
+		</FieldLog>
 	);
 }

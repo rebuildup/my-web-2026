@@ -104,14 +104,31 @@ export function effectivePortfolioFacets(
 }
 
 /**
+ * Issue #1266 round-16 — `url === null` means the media host is not
+ * configured for this runtime: the row exists but no bytes can be
+ * delivered. Catalogue surfaces treat such a row as NO media and
+ * fall back to typography instead of mounting the placeholder
+ * frame at exhibit scale. `PortfolioMediaFigure` keeps the
+ * placeholder contract for mounts that deliberately render a known
+ * row; this predicate lives here (the pure decision seam) so every
+ * selection rule below shares one definition.
+ */
+export function isDeliverableMedia(media: PortfolioMedia): boolean {
+	return media.url !== null;
+}
+
+/**
  * The project's representative still: the row flagged `isCover`, or
- * the first media row when none is flagged. The same selection rule
- * `ProjectCard` and `PortfolioDetail` already apply — one definition
- * per surface family so a view cannot disagree with the card about
- * which image is "the" cover.
+ * the first DELIVERABLE media row when none is flagged — a
+ * `url === null` row cannot paint bytes, so it is skipped exactly
+ * like `PortfolioDetail` / `PortfolioArchive` already do. The same
+ * selection rule `ProjectCard` and `PortfolioDetail` already apply —
+ * one definition per surface family so a view cannot disagree with
+ * the card about which image is "the" cover.
  */
 export function projectCover(project: PortfolioProject): PortfolioMedia | null {
-	return project.media.find((m) => m.isCover) ?? project.media[0] ?? null;
+	const usable = project.media.filter(isDeliverableMedia);
+	return usable.find((m) => m.isCover) ?? usable[0] ?? null;
 }
 
 /**

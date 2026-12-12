@@ -1,7 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { FieldLog } from '../editorial/field-notes';
 import { PublicNav } from '../editorial/menu';
 import { DesignSystemPage } from './design-system/Page.tsx';
-import { getDesignSystemTokenData } from './design-system/tokens.ts';
+import { getDesignSystemTokenData } from './design-system/tokens';
 
 /**
  * `/design-system` — editorial design-system showcase page (Issue #181, Issue #199).
@@ -66,9 +67,9 @@ export const Route = createFileRoute('/design-system')({
 function DesignSystemRoute() {
 	const tokenData = Route.useLoaderData();
 	return (
-		<>
+		<FieldLog>
 			<PublicNav />
 			<DesignSystemPage tokenData={tokenData} />
-		</>
+		</FieldLog>
 	);
 }

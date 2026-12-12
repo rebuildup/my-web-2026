@@ -2,6 +2,7 @@ import { Link, createFileRoute, notFound } from '@tanstack/react-router';
 import { useCallback, useRef } from 'react';
 import type { HTMLAttributeReferrerPolicy, ReactNode } from 'react';
 import { css } from '../../styled-system/css';
+import { FieldLog } from '../editorial/field-notes';
 import { PublicNav } from '../editorial/menu';
 import { breadcrumbsChrome } from '../editorial/menu/Breadcrumbs.styles.ts';
 import { BreadcrumbJsonLd, Breadcrumbs } from '../editorial/menu/Breadcrumbs.tsx';
@@ -14,8 +15,8 @@ import type {
 	ToolHostMessageDeclaration,
 } from '../tools/embed/policy.ts';
 import type { EmbedPrivacyViolation } from '../tools/embed/privacy.ts';
-import type { BlockedToolView, DisabledToolView } from '../tools/public.ts';
-import { loadToolPage } from '../tools/public.ts';
+import type { BlockedToolView, DisabledToolView } from '../tools/public';
+import { loadToolPage } from '../tools/public';
 import { useToolHostMessage } from '../tools/useToolHostMessage.ts';
 
 /**
@@ -46,7 +47,7 @@ import { useToolHostMessage } from '../tools/useToolHostMessage.ts';
  * `/tools`, so the 404 path is a meaningful surface — not a blank
  * page with a default string. The breadcrumb chain also drops the
  * `/tools/$slug` leaf when the loader throws (see
- * `src/editorial/menu/route-labels.ts`), so the visible chrome
+ * `src/editorial/nav/route-labels.ts`), so the visible chrome
  * stops at "Home > Tools" rather than misleadingly showing a
  * stub "Tool" leaf for a slug that does not exist.
  *
@@ -93,7 +94,7 @@ import { useToolHostMessage } from '../tools/useToolHostMessage.ts';
  * tolerance is Issue #183's behaviour change, not this file's call.
  *
  * Fail-closed embed policy (Issue #465): the loader runs
- * `evaluateToolEmbedPolicy()` (src/tools/embed/policy.ts) over the
+ * `evaluateToolEmbedPolicy()` (src/tools/embed-policy.ts) over the
  * manifest entry BEFORE deciding to render a frame. Three states:
  *
  *   - `embeddable` — the entry satisfies every referrer / origin /
@@ -113,7 +114,7 @@ import { useToolHostMessage } from '../tools/useToolHostMessage.ts';
  *     (nothing to police; see the "Coming soon" copy below).
  *
  * Third-party contact contract (Issue #498): the loader ALSO runs
- * `evaluateEmbedPrivacy()` (`src/tools/embed/privacy.ts`) over the same
+ * `evaluateEmbedPrivacy()` (`src/tools/embed-privacy.ts`) over the same
  * entry. A violation blocks the frame exactly like an embed violation.
  * The former `click_to_load` consent gate was removed by owner decision
  * (PR #914): the iframe mounts directly, and the manifest's
@@ -198,7 +199,7 @@ export const Route = createFileRoute('/tools/$slug')({
 				// graduates from pilot to production.
 				//
 				// Issue #418: the exclusion is declared in
-				// `INDEX_EXCLUSIONS` (scripts/ogp/card.mjs), so
+				// `INDEX_EXCLUSIONS` (scripts/seo-head-contract.mjs), so
 				// the gate reads this as a recorded decision rather than
 				// as drift, and it still requires the canonical below.
 				{ name: 'robots', content: 'noindex' },
@@ -257,12 +258,16 @@ const frameArea = css({
 
 function ToolChrome({ children }: { children: ReactNode }) {
 	return (
-		<div className={toolColumn}>
+		// Issue #1266 (proposal K) — the placeholder states are pages of
+		// the same notebook, so they sit on the field-log ground. The
+		// iframe state never reaches here (owner decision #911: it owns
+		// the whole viewport and renders no chrome at all).
+		<FieldLog viewport={false} className={toolColumn}>
 			<PublicNav />
 			<Breadcrumbs className={breadcrumbsChrome} />
 			<BreadcrumbJsonLd />
 			{children}
-		</div>
+		</FieldLog>
 	);
 }
 
@@ -277,8 +282,8 @@ function ToolChrome({ children }: { children: ReactNode }) {
  *
  * This route deliberately renders no `<main>` landmark. `nav` and
  * `main` are separate decisions: restoring / removing the chrome does
- * not create a content landmark, and both `browser/compat/contract.ts` and
- * `scripts/check-a11y/landmarks/rules.mjs` register `main: 'none'`
+ * not create a content landmark, and both `e2e/compat/contract.ts` and
+ * `scripts/check-a11y-heading-landmarks.mjs` register `main: 'none'`
  * for the Tools surfaces.
  */
 function ToolNotFound() {
@@ -445,7 +450,7 @@ function ToolEmbedShell({
 				// shell route goes through `toolRouteSecurityPolicy()`
 				// in `src/server.ts` and `public/_headers` carries the
 				// grant for `/tools/<slug>/app/**` (see
-				// `docs/security/headers.md` §3). See
+				// `docs/security/security-headers.md` §3). See
 				// `docs/tools/embed-policy.md` §2.
 				allow={allow}
 				// Issue #817: the Permissions-Policy half of the

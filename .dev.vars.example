@@ -11,7 +11,7 @@
 # Primary path: `pnpm dev`  (fileless, secrets injected from Infisical)
 # ──────────────────────────────────────────────────────────────────────
 #
-# `pnpm dev` invokes `scripts/_run/dev.mjs`, a Windows-safe Node
+# `pnpm dev` invokes `scripts/run/dev.mjs`, a Windows-safe Node
 # wrapper that spawns:
 #
 #   pnpm exec infisical run --env=dev -- pnpm exec vite dev
@@ -96,7 +96,7 @@
 #   pnpm run generate:dev-vars -- --env=dev
 #   pnpm run generate:dev-vars -- --dry-run    # print plan only
 #
-# After running, `pnpm dev` (still wrapped through `scripts/_run/dev.mjs`)
+# After running, `pnpm dev` (still wrapped through `scripts/run/dev.mjs`)
 # will simply pass the secrets in directly — but `wrangler dev` also
 # reads the gitignored `.dev.vars` natively if present, so the
 # fallback exists for non-Vite surfaces (e.g. ad-hoc

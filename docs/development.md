@@ -113,7 +113,7 @@ the agent. The versioned form activates only at the Phase 3+ flip
 
 ```bash
 # Primary path — Windows-safe, fileless (no .dev.vars written).
-# scripts/_run/dev.mjs spawns `pnpm exec infisical run --env=dev --
+# scripts/run/dev.mjs spawns `pnpm exec infisical run --env=dev --
 # pnpm exec vite dev` with shell:false. The CLI auto-resolves the
 # project from .infisical.json; no --projectId needed.
 pnpm dev

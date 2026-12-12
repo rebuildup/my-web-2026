@@ -22,10 +22,14 @@
 			"skills",
 			"external",
 			"docs/verification/content",
+			"docs/visual/proposals/field-notes/audits",
+			"img/proposals/field-notes/manifests",
+			"img/proposals/field-notes/video-s15/manifest.json",
 			"docs/verification/github-profile/v11/proto-gen6-approved.mjs",
 			"src/keyboard/sources",
 			"src/vendor",
-			".guard"
+			".guard",
+			".mace"
 		]
 	},
 	"formatter": {
@@ -66,7 +70,7 @@
 			"include": [
 				"scripts/_project/introduction.mjs",
 				"scripts/_project/introduction.test.mjs",
-				"scripts/_run/dev.mjs",
+				"scripts/run/dev.mjs",
 				"scripts/_secret/rotation-status.mjs",
 				"scripts/capture/a11y/screenreader-steps.mjs",
 				"scripts/cf/build-status.mjs",

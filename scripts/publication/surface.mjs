@@ -307,10 +307,17 @@ export const ROUTE_DIR_INERT_FILES = [
 	'src/routes/profiles/resolve.ts',
 	'src/routes/profiles/stack.ts',
 	'src/routes/activity/Page.tsx',
+	'src/routes/activity/Highlights.tsx',
+	'src/routes/activity/Highlights.stories.tsx',
 	'src/routes/activity/Timeline.tsx',
 	'src/routes/activity/Timeline.stories.tsx',
 	'src/routes/activity/assemble.ts',
 	'src/routes/activity/load.ts',
+	'src/routes/now/Focus.tsx',
+	'src/routes/now/Hero.tsx',
+	'src/routes/now/focus.ts',
+	'src/routes/now/load.ts',
+	'src/routes/portfolio/lead-works.ts',
 ];
 
 /**

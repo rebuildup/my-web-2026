@@ -44,7 +44,8 @@
 				"canvas": 0,
 				"svg": 0
 			},
-			"brokenMedia": 0
+			"brokenMedia": 0,
+			"heroVariant": "evidence-split"
 		},
 		{
 			"tone": "ground",

@@ -18,8 +18,8 @@ import type { PortfolioFacet } from './schema.ts';
  *   Tastile                      → tastile
  *     `domain.md` §9 ("Tastile — scheduling を扱う product")
  *
- *   project-init / design-skills → project-init
- *     `domain.md` §9 ("project-init / design-skills — agent
+ *   aude-skills / design-skills → project-init (stable route slug)
+ *     `domain.md` §9 ("aude-skills / design-skills — agent
  *     が実際の project で使える engineering / design
  *     workflow の形式知化")
  *
@@ -181,7 +181,7 @@ export const PORTFOLIO_SEED: readonly PortfolioSeedEntry[] = [
 	},
 	{
 		slug: 'project-init',
-		title: 'project-init / design-skills — agent engineering / design workflow knowledge',
+		title: 'aude-skills / design-skills — agent engineering / design workflow knowledge',
 		summary:
 			'agent が実際の project で使える engineering / design workflow を形式知化した Skills 集。',
 		role: 'Author / maintainer',
@@ -193,8 +193,8 @@ export const PORTFOLIO_SEED: readonly PortfolioSeedEntry[] = [
 		links: [
 			{
 				kind: 'repo',
-				url: 'https://github.com/rebuildup/project-init',
-				label: 'project-init',
+				url: 'https://github.com/rebuildup/aude-skills',
+				label: 'aude-skills',
 			},
 			{
 				kind: 'repo',

@@ -342,10 +342,9 @@ export function HomePage({ data, locale, timeZone, selectedWorksBand }: HomePage
 		// under it. See `src/editorial/pet/safe-area.ts`.
 		<div className={petSafeAreaStyle}>
 			{/* Issue #1266 (proposal K) — the whole page is one bound
-			    field notebook: `FieldLog` paints the paper ground, the
-			    graph ruling and the binding spine; every section below
-			    composes the notebook grammar on top of it. */}
-			<FieldLog>
+			    field notebook: `FieldLog` paints the paper ground and
+			    binding spine; Home keeps the ground plain for legibility. */}
+			<FieldLog graphRuling={false}>
 				<SkipLink />
 				{/* Issue #925 — publisher masthead. Real ad surfaces never show
 			    a leaderboard without the site chrome it belongs to; the

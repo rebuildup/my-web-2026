@@ -21,11 +21,11 @@ import { FigStamp } from './marks.tsx';
  */
 
 /**
- * The notebook ground. Paints the paper, the graph ruling, the paper
+ * The notebook ground. Paints the paper, optional graph ruling, paper
  * grain and — on `xl` and up — the binding spine in the outer page
- * gutter. The spine is decorative (`aria-hidden`, no pointer
- * events); on narrow viewports the page reads as a single sheet, so
- * it is not rendered at all.
+ * gutter. The spine is decorative (`aria-hidden`, no pointer events);
+ * on narrow viewports the page reads as a single sheet, so it is not
+ * rendered at all.
  *
  * Render this as the OUTERMOST wrapper of a route's content. It does
  * not own `<main>` — the route's composition does.
@@ -34,6 +34,7 @@ export function FieldLog({
 	children,
 	className,
 	viewport = true,
+	graphRuling = true,
 }: {
 	children?: ReactNode;
 	className?: string;
@@ -43,10 +44,18 @@ export function FieldLog({
 	 * `100dvh` flex track of its own).
 	 */
 	viewport?: boolean;
+	/** `false` keeps the paper ground without the decorative graph ruling. */
+	graphRuling?: boolean;
 }) {
 	return (
-		<div className={cx(fieldLogClassName(viewport), className)}>
-			{/* Paper grain — a tooth over the ruling, never information. */}
+		<div
+			className={cx(
+				fieldLogClassName(viewport),
+				graphRuling ? graphRulingClassName : undefined,
+				className,
+			)}
+		>
+			{/* Paper grain — a tooth over the paper, never information. */}
 			<div aria-hidden="true" className={grainClassName} />
 			<Spine />
 			{children}
@@ -62,13 +71,16 @@ const fieldLogClassName = (viewport: boolean) =>
 		// leaves the floor to the host's own layout contract.
 		minBlockSize: viewport ? '100dvh' : '0',
 		backgroundColor: 'note.paper',
-		backgroundImage: {
-			base: 'url(/v2/k/grid-light.svg)',
-			_dark: 'url(/v2/k/grid-dark.svg)',
-		},
 		color: 'text.default',
 		isolation: 'isolate',
 	});
+
+const graphRulingClassName = css({
+	backgroundImage: {
+		base: 'url(/v2/k/grid-light.svg)',
+		_dark: 'url(/v2/k/grid-dark.svg)',
+	},
+});
 
 const grainClassName = css({
 	position: 'absolute',

@@ -5,7 +5,7 @@
 ## 正本と収束判断
 
 - 基準 `main`: `c4f10adf1cf43165a20febd97ac736b1ec231253`（v0.22.0）。
-- handoff branch: `1471`。最終 SHA と PR URL は PR 作成後にこの記録へ反映する。
+- handoff branch: `1471`。実装統合 SHA は `a7e937ab865070c6b2005e6e70281198ce0ac2db`。Draft PR は [#1472](https://github.com/rebuildup/my-web-2026/pull/1472)。
 - Issue: [#1266](https://github.com/rebuildup/my-web-2026/issues/1266) の 12/12 最優先節、[#1293](https://github.com/rebuildup/my-web-2026/issues/1293)、[#1471](https://github.com/rebuildup/my-web-2026/issues/1471)。
 - 参照スキル: [aude-skills v0.17.1](https://github.com/rebuildup/aude-skills/releases/tag/v0.17.1) (`a62e7fe6925d562abbb9c050d168265e5b6a9a3f`)、[design-skills v0.7.1](https://github.com/rebuildup/design-skills/releases/tag/v0.7.1) (`5ca210a1b8a72ec3857a50caf7f25971b1b111b6`)。対象 skill の vendoring と `skills-lock.json` はこの版に同期した。
 - 統合の作業起点は Proposal K `FIELD NOTES`、SHA `0dd4ba500630be23d209da51e5eb0839ff111650`。この案は owner がすぐ編集できる既存実装として暫定採用した。A–L の追加案制作、好みの最終判断、main への merge、本番 deploy は行わない。

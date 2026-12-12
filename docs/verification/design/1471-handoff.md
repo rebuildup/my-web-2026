@@ -107,6 +107,7 @@ preview URL は `http://127.0.0.1:4173`。`sync-cf/build-output.mjs` が Tool �
 - 実操作: `/portfolio` の mobile menu を開き、`aria-expanded=true`・panel visible・Contact link visible を確認。Develop facet を押し、URL が `?facets=develop`、`aria-pressed=true`、表示行 35 件に変わることを確認。
 - `pnpm run build` 成功。`node scripts/sync-cf/build-output.mjs` は 15 Tool / 249 artifact files を同期。
 - `src/portfolio/components/entry/PortfolioDetail.test.tsx` と `src/portfolio/notion/publish.test.ts`: 31 tests passed。`pnpm run current:facts:check`: passed。
+- commit 済み tip の `pnpm run validate:fast` は format step で停止。変更していない capture manifest 3件、composition contract / fixture 5件、editorial approvals 1件、および workspace-local `consent-shot.local.mjs` / `defect-sweep.local.mjs` / `record-scroll.local.mjs` が formatter に検出され、12件の format error。並列の lint step は `consent-shot.local.mjs` のみ報告した。これより後の gate は未実行。変更対象の Biome check は pass。
 - machine-level `guard check` は `scripts/_cf` / `scripts/cf`、`scripts/_infisical` / `scripts/infisical`、`scripts/_run` / `scripts/run`、`scripts/_sync` / `scripts/sync` の sibling alias 8件で失敗する。未変更の K 起点 worktree でも同じ結果を確認した。この handoff はそれらの移動を行わず、今回追加したコードの guard 指摘は是正した。
 
 証跡は [`1471-handoff/`](1471-handoff/) に保存した。`report.json` は全条件の数値と個別 route の結果、`core-*`, `portfolio-*`, `tools-*` は first-view contact sheet、`full-*.webp` は代表 9 route の full-page、`interaction-*.webp` は実操作後の描画を含む。ルート採否は画面上の最終 aesthetic approval を意味しない。

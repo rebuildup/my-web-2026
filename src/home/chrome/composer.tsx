@@ -341,10 +341,9 @@ export function HomePage({ data, locale, timeZone, selectedWorksBand }: HomePage
 		// fixed companion occupies, so the reading column never scrolls
 		// under it. See `src/editorial/pet/safe-area.ts`.
 		<div className={petSafeAreaStyle}>
-			{/* Issue #1266 (proposal K) — the whole page is one bound
-			    field notebook: `FieldLog` paints the paper ground and
-			    binding spine; Home keeps the ground plain for legibility. */}
-			<FieldLog graphRuling={false}>
+			{/* Home uses the shared canvas ground; content panels keep
+			    their semantic card surfaces. */}
+			<FieldLog ground="canvas">
 				<SkipLink />
 				{/* Issue #925 — publisher masthead. Real ad surfaces never show
 			    a leaderboard without the site chrome it belongs to; the
@@ -584,30 +583,14 @@ export function HomePage({ data, locale, timeZone, selectedWorksBand }: HomePage
 				    records — "what exists here" is a wayfinding aid, not the
 				    page's opening claim. */}
 					<ExploreSection today={data.observedAt.slice(0, 10)} />
-					{/* Round-5 review (Issue #1266): the ad slot, the
-					    development data-source badge and the leaderboard
-					    used to arrive as three unrelated Containers at
-					    chapter rhythm, so the run from the site guide to
-					    「サイトの状態」 read as one undifferentiated wall.
-					    They are now ONE marked interleaf — a sunken
-					    band with its own mono eyebrow — so the reader
-					    sees the advertising / environment break as a
-					    break and the status chapter as the next thing
-					    to read. */}
+					{/* The advertising and runtime block stays a marked
+					    interleaf; its top rule and eyebrow mark the break
+					    on the shared canvas ground. */}
 					<div
 						className={css({
-							// Round-20 review (Issue #1266, g03): the ad +
-							// environment zone is a full-measure sunken
-							// band — the recessed ground that marks the
-							// advertising / environment break before the
-							// status chapter. Round-24 (g03): the status
-							// chapter lifted to `raised`, so this band
-							// and the status plate are now two distinct
-							// surfaces — the break reads as a break. The
-							// bottom hairline is gone — the status
-							// section's own separator is the divider.
+							// Keep the interleaf on the shared page canvas;
+							// its top rule and spacing mark the transition.
 							paddingBlock: '6',
-							backgroundColor: 'bg.subtle',
 							borderBlockStartWidth: '1px',
 							borderBlockStartStyle: 'solid',
 							borderBlockStartColor: 'border.subtle',
@@ -636,23 +619,10 @@ export function HomePage({ data, locale, timeZone, selectedWorksBand }: HomePage
 							</div>
 						</Container>
 					</div>
-					{/* Round-24 review (Issue #1266, g03 — index
-					    polish): the ad/env interleaf, the status
-					    section and the sponsored band used to share
-					    ONE `bg.subtle` ground, so the page's whole
-					    back half read as a single grey mass with no
-					    chapter breaks. The 稼働情報 chapter now
-					    mounts on `raised` — one lifted plate that
-					    keeps the status facts together as a single
-					    block — so the run reads ad break (sunken)
-					    → status plate (raised) → sponsored break
-					    (sunken, now with its own separator rule)
-					    → contact (ground). Each surface switch is
-					    a chapter mark, and the flow toward
-					    お問い合わせ regains its beats. */}
+					{/* The status chapter shares the page canvas; its
+					    separator and heading carry the section boundary. */}
 					<FieldSection
 						labelledBy="site-status-heading"
-						tone="raised"
 						separator
 						id="status"
 						name="status"
@@ -742,12 +712,9 @@ export function HomePage({ data, locale, timeZone, selectedWorksBand }: HomePage
 							</Grid>
 						</Disclosure>
 					</FieldSection>
-					{/* ad slot: sponsored pair — native + product units share one
-				    labelled region instead of a sticky rail. v13 review: the
-				    bare section blurred into the content flow, so the zone
-				    takes the `sunken` tone — an ad break should read as a
-				    different surface, not as more article. */}
-					<PageSection labelledBy="sponsored-heading" tone="sunken" separator name="sponsored">
+					{/* Sponsored units share the page canvas; the separator
+				    keeps the ad region distinct from article content. */}
+					<PageSection labelledBy="sponsored-heading" separator name="sponsored">
 						<h2 id="sponsored-heading" className={css({ srOnly: true })}>
 							Sponsored
 						</h2>

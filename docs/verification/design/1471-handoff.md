@@ -46,6 +46,13 @@ K 内に既に入っている変更は再 cherry-pick しない。2026-12-12 に
 
 独立した未解決事項として、#1279（Home の客観的不具合）、#1280（composition lint 再発防止）、#1301–#1304（同意バナー / 和文組版 / cover pipeline / metadata）、#1309（activity 同期コスト）、#1317（dev server lifecycle）、#1321（`/design-system` の公開範囲）を open のまま残した。これらの別 issue / owner 判断は #1472 の編集開始を止めず、別々の契約・原因を持つ。PR #1369（dev SSR warm-up）も独立して open。別の #767 owner 指示 backlog や #1302 などはこの handoff branch に移植していない。
 
+## 2026-12-12 Home の指定変更
+
+- Home の選択作品に、GitHub README で使っている WebP カバー画像を再利用した。画像 URL と選択順は Home の作品投影側で管理する。
+- Home のページ地はデザインシステムの `bg.canvas` に統一した。`FieldLog` は `ground="canvas"` のときグリッド・粒子・綴じ目を描画せず、他ページの既定 `notebook` は維持する。広告 / runtime、状態、スポンサー領域のページ全幅の地色も除き、カード面は意味トークンを保つ。
+- 以下の capture と texture 画像はこの指定変更前の実測であり、Home の最新背景を示す画像ではない。owner の現在の確認先は引き続き `http://127.0.0.1:4174`。この変更後の画面 capture は作成していない。
+- 最新のコードと SHA は Draft PR #1472 を参照する。main への merge と本番公開はしていない。
+
 ## Issue #1471 の客観的欠陥台帳
 
 | ID | 結果 | 実装・根拠 |
@@ -93,7 +100,8 @@ pnpm dev -- --port 4174
 | --- | --- |
 | 全体の色・書体・基本表示部品 | `src/editorial/type/tokens.ts`、`src/editorial/type/semantic-tokens.ts`、`src/editorial/primitives/` |
 | FIELD NOTES の紙面・質感・装飾 | `src/editorial/field-notes/parts/surfaces.tsx`、`src/editorial/field-notes/parts/marks.tsx`、`public/v2/k/*.svg` |
-| Home の導入・本人像 | `src/home/chrome/composer.tsx`、`src/editorial/field-notes/canon.ts` |
+| Home の導入・本人像・ページ地 | `src/home/chrome/composer.tsx`、`src/home/fieldlog/Hero.tsx`、`src/editorial/field-notes/canon.ts`、`src/editorial/field-notes/parts/surfaces.tsx` |
+| Home に掲載する GitHub README の作品画像 | `src/home/fieldlog/readme-works.ts` |
 | About の導入・紙面・経歴・技術根拠 | `src/about/components/dossier/Hero.tsx`、`src/about/profile/data.ts`、`src/about/profile/skills.ts` |
 | Selected works / Archive / 詳細 | `src/portfolio/selected.ts`、`src/portfolio/components/cards/Works.tsx`、`src/portfolio/components/lists/Index.tsx`、`src/portfolio/components/entry/PortfolioDetail.tsx` |
 | Portfolio に出す Notion 公開データ | `src/portfolio/notion/snapshot.json` と投影規則 `src/portfolio/notion/publish.ts` |
@@ -111,9 +119,10 @@ pnpm dev -- --port 4174
 - Tool iframe は 30/30 route-state で child document が読み込み済み。14/15 Tool app は H1 を持つ。`history-quiz` app は H1 を持たず、確認事項として記録した。
 - 実操作: `/portfolio` の mobile menu を開き、`aria-expanded=true`・panel visible・Contact link visible を確認。Develop facet を押し、URL が `?facets=develop`、`aria-pressed=true`、表示行 35 件に変わることを確認。
 - `pnpm run build` 成功。`node scripts/sync-cf/build-output.mjs` は 15 Tool / 249 artifact files を同期。
-- J13 是正後に Panda CSS を再生成し、7 texture URL の CSS rule が出ることを確認。Chromium の Home / About 実描画で light / dark の grid・grain・stitch・tape URLと、mobile light の描画を確認。URL response は全て HTTP 200。色変更・HMR・復元と About の light / dark 描画画像は [`hmr/`](1471-handoff/hmr/) に保存。
+- J13 是正後に Panda CSS を再生成し、7 texture URL の CSS rule が出ることを確認。変更前の Chromium capture では Home / About の light / dark grid・grain・stitch・tape URLと、mobile light の描画を確認。URL response は全て HTTP 200。Home は後続の指定変更で canvas ground へ切り替えた。色変更・HMR・復元と About の light / dark 描画画像は [`hmr/`](1471-handoff/hmr/) に保存。
 - `src/portfolio/components/entry/PortfolioDetail.test.tsx` と `src/portfolio/notion/publish.test.ts`: 31 tests passed。`pnpm run current:facts:check`: passed。
-- #1266 の 12/12 方針に合わせ、C-1〜C-8 composition audit は `validate:fast` の blocking step から外し、`quality/profile.yaml#diagnostic_entry_points` の明示診断として残した。positive / negative fixture と署名 allowlist のテストは `pnpm test` 内で維持。`node scripts/check-ui/contract.mjs --json` の現状は 388 files を走査、C-1 1 / C-3 1 / C-4 26 / C-5 39 / C-6 10 の未抑制違反、stale allowlist 0、重複 style group 20、既存抑制 322。C-1/C-3 は full-width + block rhythm、明示的な大きな面積、または面の色・大きな block padding・block edge を持つ band を検出する。小型操作面・sticky 面・画像面は negative fixture で除外し、section band と sunken interleaf は positive fixture で引き続き検出する。現行に残る C-1/C-3 は `src/home/chrome/composer.tsx:596` の sunken interleaf。診断結果は設計債務の記録であり、owner のレイアウト選択を fast gate で止めない。
+- #1266 の 12/12 方針に合わせ、C-1〜C-8 composition audit は `validate:fast` の blocking step から外し、`quality/profile.yaml#diagnostic_entry_points` の明示診断として残した。positive / negative fixture と署名 allowlist のテストは `pnpm test` 内で維持。今回の `pnpm run ui:contract:check` は 389 files を走査し、C-1/C-3 0、C-4 27、C-5 40、C-6 10、C-8 1、重複 style group 20、stale allowlist 0、既存抑制 322 を報告して exit 1。残る診断項目は owner のレイアウト選択を fast gate で止めない。
+- この指定変更の targeted verification は Biome、TypeScript、architecture check、Panda CSS 抽出が pass。`ui:contract:check` は上記の既知 advisory を出して exit 1。画面 capture と全体 release verification は owner のデザイン編集後にまとめる。
 - `QUALITY_GATES_JOBS=1 pnpm run validate:fast` は format / lint、step 1–30 を通過し、step 31 `copy:stale:check` で停止。記録上 current だが owner provenance のない文言 50 件と、新規 review queue 9 件が未確認。全59件と J01 / J04 / J07 / J08 / J11 を [`owner-review.md`](1471-handoff/owner-review.md) に集約した。確認を偽装する owner-confirmation は書いていない。後続 fast gate はこの実行では未確認。今回の編集に対する targeted verification は後述。fast 全体の pass は主張しない。
 - `guard check`、明示実行の `git hook run pre-commit`、通常の `git commit` が起動した pre-commit hook は全て pass。Cloudflare 成果物検査は `scripts/cf/`、Infisical 共通認証は `scripts/infisical/auth/strategy.mjs`、開発起動は `scripts/run/dev.mjs`、同期運用 helper は `scripts/sync/operations/ops.mjs`。全参照を更新し、global hook 設定の迂回や guard の無効化はしていない。移動した4スクリプト群の Node tests は 69/69 pass。
 

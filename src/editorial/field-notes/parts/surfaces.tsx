@@ -7,12 +7,13 @@ import { FigStamp } from './marks.tsx';
  * Field-notes surfaces (Issue #1266, proposal K — FIELD NOTES).
  *
  * The observation-log world: the whole site reads as one bound field
- * notebook. This module owns the notebook GROUND — the paper fill,
- * the graph ruling, the paper grain and the margin binding spine —
- * plus the chapter grammar (`FieldSection` / `FieldHeading`) every
- * route composes. The hand-placed marks (tape, FIG stamp, margin
- * note) live in `./marks`, the stock sheet in `./paper`, the entry /
- * specimen / postcard / researcher compositions in their own files.
+ * notebook. This module owns its notebook ground — paper fill, graph
+ * ruling, grain and binding spine — and a plain semantic canvas ground
+ * for surfaces that use the shared page-background token. It also owns
+ * the chapter grammar (`FieldSection` / `FieldHeading`) every route
+ * composes. Hand-placed marks (tape, FIG stamp, margin note) live in
+ * `./marks`, the stock sheet in `./paper`, and the entry / specimen /
+ * postcard / researcher compositions in their own files.
  *
  * Ownership: this directory is display-only. It reads no binding, no
  * route and no peer obligation — the same leaf-display rule
@@ -21,11 +22,9 @@ import { FigStamp } from './marks.tsx';
  */
 
 /**
- * The notebook ground. Paints the paper, optional graph ruling, paper
- * grain and — on `xl` and up — the binding spine in the outer page
- * gutter. The spine is decorative (`aria-hidden`, no pointer events);
- * on narrow viewports the page reads as a single sheet, so it is not
- * rendered at all.
+ * The outer ground for a route. `notebook` is the default FIELD NOTES
+ * treatment; `canvas` uses the shared semantic page background without
+ * notebook textures or binding decoration.
  *
  * Render this as the OUTERMOST wrapper of a route's content. It does
  * not own `<main>` — the route's composition does.
@@ -34,7 +33,7 @@ export function FieldLog({
 	children,
 	className,
 	viewport = true,
-	graphRuling = true,
+	ground = 'notebook',
 }: {
 	children?: ReactNode;
 	className?: string;
@@ -44,20 +43,25 @@ export function FieldLog({
 	 * `100dvh` flex track of its own).
 	 */
 	viewport?: boolean;
-	/** `false` keeps the paper ground without the decorative graph ruling. */
-	graphRuling?: boolean;
+	/** Page ground; the default preserves the FIELD NOTES notebook treatment. */
+	ground?: 'notebook' | 'canvas';
 }) {
+	const usesNotebookGround = ground === 'notebook';
 	return (
 		<div
 			className={cx(
 				fieldLogClassName(viewport),
-				graphRuling ? graphRulingClassName : undefined,
+				usesNotebookGround ? notebookGroundClassName : canvasGroundClassName,
 				className,
 			)}
 		>
-			{/* Paper grain — a tooth over the paper, never information. */}
-			<div aria-hidden="true" className={grainClassName} />
-			<Spine />
+			{usesNotebookGround ? (
+				<>
+					{/* Paper grain — a tooth over the paper, never information. */}
+					<div aria-hidden="true" className={grainClassName} />
+					<Spine />
+				</>
+			) : null}
 			{children}
 		</div>
 	);
@@ -66,21 +70,23 @@ export function FieldLog({
 const fieldLogClassName = (viewport: boolean) =>
 	css({
 		position: 'relative',
-		// At least one viewport tall so the paper — not the canvas colour —
-		// is what an overscroll or a short page reveals. `viewport={false}`
+		// At least one viewport tall so the selected ground, not the body
+		// background, fills an overscroll or a short page. `viewport={false}`
 		// leaves the floor to the host's own layout contract.
 		minBlockSize: viewport ? '100dvh' : '0',
-		backgroundColor: 'note.paper',
 		color: 'text.default',
 		isolation: 'isolate',
 	});
 
-const graphRulingClassName = css({
+const notebookGroundClassName = css({
+	backgroundColor: 'note.paper',
 	backgroundImage: {
 		base: 'url(/v2/k/grid-light.svg)',
 		_dark: 'url(/v2/k/grid-dark.svg)',
 	},
 });
+
+const canvasGroundClassName = css({ backgroundColor: 'bg.canvas' });
 
 const grainClassName = css({
 	position: 'absolute',

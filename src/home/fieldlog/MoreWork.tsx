@@ -1,5 +1,7 @@
 import { css } from '../../../styled-system/css';
 import { FieldActionLink, FigStamp, SpecimenFigure } from '../../editorial/field-notes';
+import { Stack } from '../../editorial/primitives/layout/Flow.tsx';
+import { Grid } from '../../editorial/primitives/layout/Grid.tsx';
 import type { CanonLeadRow } from '../../editorial/field-notes/canon';
 import type { HomeProfileWork } from './readme-works.ts';
 
@@ -9,7 +11,7 @@ import type { HomeProfileWork } from './readme-works.ts';
  *
  * The settled publication design gives the home exactly THREE lead
  * works (MultiSlicer → 宇部高専祭 → 青春コンプレックス): the hero
- * spread carries the first two, this band carries the third. It is
+ * sequence carries the first two, this band carries the third. It is
  * NOT the ten-work selection band the pre-§15 home rendered — that
  * enumeration belongs to `/portfolio`.
  *
@@ -32,14 +34,7 @@ export function FieldLogMoreWork({
 	if (!work) return null;
 	const additionalWorks = readmeWorks?.filter((entry) => entry.slug !== work.slug) ?? [];
 	return (
-		<div
-			className={css({
-				display: 'grid',
-				gridTemplateColumns: { base: '1fr', lg: '1fr 1fr' },
-				gap: { base: '6', lg: '10' },
-				alignItems: 'center',
-			})}
-		>
+		<Stack gap={{ base: '6', lg: '10' }}>
 			<SpecimenFigure
 				fig="FIG.03"
 				src={work.coverUrl}
@@ -117,18 +112,13 @@ export function FieldLogMoreWork({
 				</div>
 			</div>
 			{additionalWorks.length ? (
-				<ul
+				<Grid
+					columns={1}
+					gap={{ base: '4', lg: '5' }}
+					as="ul"
 					aria-label="作品のカバー画像"
 					data-testid="home-profile-work-images"
 					className={css({
-						display: 'grid',
-						gridTemplateColumns: {
-							base: 'repeat(2, minmax(0, 1fr))',
-							lg: 'repeat(4, minmax(0, 1fr))',
-						},
-						gap: { base: '4', lg: '5' },
-						alignItems: 'start',
-						gridColumn: '1 / -1',
 						listStyleType: 'none',
 						marginBlockStart: '8',
 						marginBlockEnd: '0',
@@ -160,8 +150,8 @@ export function FieldLogMoreWork({
 							/>
 						</li>
 					))}
-				</ul>
+				</Grid>
 			) : null}
-		</div>
+		</Stack>
 	);
 }

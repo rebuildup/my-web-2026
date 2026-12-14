@@ -5,31 +5,15 @@ import { CANON_IDENTITY } from '../../editorial/field-notes/canon';
 import { EditorialIndex } from '../../editorial/primitives/blocks/EditorialIndex.tsx';
 import { PageSection } from '../../editorial/primitives/blocks/PageSection.tsx';
 import { Stack } from '../../editorial/primitives/layout/Flow.tsx';
-import { Grid, GridItem } from '../../editorial/primitives/layout/Grid.tsx';
+import { Grid } from '../../editorial/primitives/layout/Grid.tsx';
 
 /**
  * FieldLogHero — the home page's field-log entry (Issue #1266,
  * proposal K), recomposed on the goal §15 settled publication design.
  *
- * First-view fit (1440×900):
- *   - Uses `paired="both"` on `PageSection` so the spread begins near
- *     the top of the notebook rather than under 128px of empty air.
- *   - Left rail (`span={5}`): dated log stamp, identity statement,
- *     single `<h1>`, intro, secondary outlined actions (`作品一覧へ` /
- *     `About`), and `FIG.02` (`宇部高専祭ウェブサイト2025` ticket
- *     graphic + title + role + 1-line description), followed by the
- *     compact page index.
- *   - Right spread (`span={7}`): `FIG.01` (`MultiSlicer` artwork with
- *     caption cleanly inside the specimen frame footer — never
- *     colliding with the right binding spine), single clean title,
- *     description, 2-column observation record (`本人の担当` /
- *     `実物を確認`), high-contrast cobalt primary button
- *     (`MultiSlicerを詳しく見る`), and a compact non-Melty observation
- *     colophon note (leaving `PetCompanion` as the sole Melty on Home).
- *   - Mobile (`base`/`md`) DOM order: Identity → `FIG.01` MultiSlicer +
- *     primary CTA → `FIG.02` 宇部高専祭 → 目次. On `lg+`, CSS Grid
- *     places Identity + `FIG.02` + 目次 in the left 5 tracks and
- *     `FIG.01` spanning the right 7 tracks.
+ * The content follows one reading column at every viewport: identity,
+ * lead work, supporting work, then the section index. Each section keeps
+ * its own authored order and full Container measure.
  *
  * Contracts kept:
  *   - exactly one `<h1>` on the page (`#hero-title`)
@@ -71,21 +55,9 @@ export function FieldLogHero({ leadWorks, logDate }: FieldLogHeroProps) {
 			name="hero"
 			testId="home-hero"
 		>
-			<Grid
-				template="12"
-				rowGap={{ base: '6', lg: '4' }}
-				columnGap={{ base: '4', lg: '6' }}
-				className={css({
-					alignItems: 'start',
-					gridTemplateRows: { lg: supporting ? 'auto auto 1fr' : 'auto 1fr' },
-				})}
-			>
-				{/* 1. Identity — top of mobile stack, top-left (cols 1–5, row 1) on desktop */}
-				<GridItem
-					span={{ base: 12, lg: 5 }}
-					start={{ lg: 1 }}
-					className={css({ minWidth: '0', gridRow: { lg: '1' } })}
-				>
+			<Grid columns={1} rowGap={{ base: '6', lg: '4' }}>
+				{/* 1. Identity. */}
+				<div>
 					<p
 						className={css({
 							margin: '0',
@@ -174,17 +146,10 @@ export function FieldLogHero({ leadWorks, logDate }: FieldLogHeroProps) {
 							About
 						</FieldActionLink>
 					</div>
-				</GridItem>
+				</div>
 
-				{/* 2. Lead specimen (FIG.01) — directly after Identity on mobile; right spread (cols 6–12) on desktop */}
-				<GridItem
-					span={{ base: 12, lg: 7 }}
-					start={{ lg: 6 }}
-					className={css({
-						minWidth: '0',
-						gridRow: { lg: supporting ? '1 / span 3' : '1 / span 2' },
-					})}
-				>
+				{/* 2. Lead specimen (FIG.01). */}
+				<div>
 					<Stack gap="4">
 						{lead ? (
 							<article>
@@ -255,7 +220,7 @@ export function FieldLogHero({ leadWorks, logDate }: FieldLogHeroProps) {
 										borderTopStyle: 'solid',
 										borderTopColor: 'border.subtle',
 										display: 'grid',
-										gridTemplateColumns: { base: '1fr', sm: '1fr 1fr' },
+										gridTemplateColumns: '1fr',
 										gap: '4',
 										fontSize: 'sm',
 									})}
@@ -345,15 +310,11 @@ export function FieldLogHero({ leadWorks, logDate }: FieldLogHeroProps) {
 							</p>
 						</aside>
 					</Stack>
-				</GridItem>
+				</div>
 
-				{/* 3. Supporting specimen (FIG.02) — after FIG.01 on mobile; left column row 2 on desktop */}
+				{/* 3. Supporting specimen (FIG.02). */}
 				{supporting ? (
-					<GridItem
-						span={{ base: 12, lg: 5 }}
-						start={{ lg: 1 }}
-						className={css({ minWidth: '0', gridRow: { lg: '2' } })}
-					>
+					<div>
 						<SpecimenFigure
 							fig="FIG.02"
 							src={supporting.coverUrl}
@@ -384,15 +345,11 @@ export function FieldLogHero({ leadWorks, logDate }: FieldLogHeroProps) {
 						>
 							{supporting.descriptionJa}
 						</p>
-					</GridItem>
+					</div>
 				) : null}
 
-				{/* 4. Section index (目次) — bottom of mobile stack; left column row 3 on desktop */}
-				<GridItem
-					span={{ base: 12, lg: 5 }}
-					start={{ lg: 1 }}
-					className={css({ minWidth: '0', gridRow: { lg: supporting ? '3' : '2' } })}
-				>
+				{/* 4. Section index (目次). */}
+				<div>
 					<div
 						className={css({
 							borderTopWidth: '1px',
@@ -409,7 +366,7 @@ export function FieldLogHero({ leadWorks, logDate }: FieldLogHeroProps) {
 							}))}
 						/>
 					</div>
-				</GridItem>
+				</div>
 			</Grid>
 		</PageSection>
 	);

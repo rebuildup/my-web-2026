@@ -294,15 +294,15 @@ const mastheadMenuPanelClass = /*#__PURE__*/ css({
  * The route owns routing; this component owns the home reading order.
  * Individual sections keep their own change reasons below src/home/.
  *
- * Reading order (Issue #31 spread; Issue #884 merged the three
+ * Reading order (Issue #884 merged the three
  * "is this site up right now" blocks into one section; Issue #1108
  * second pass merged the site guide and the capabilities grid into
  * one explore section):
- *   - Hero             (page entry; own 4/8 grid)
+ *   - Hero             (page entry; one vertical reading column)
  *   - 00 — Now         (current projects; committed snapshot, Issue #316)
  *   - 01 — Explore     (merged site guide + capabilities; classified
- *                       destination grid, Epic #1104)
- *   - 02 — Status      (site status; spread SectionHeading with three
+ *                       destination list, Epic #1104)
+ *   - 02 — Status      (site status; three
  *                       `h3` blocks: platform health / reactions /
  *                       page views). The three blocks answer ONE
  *                       visitor question — "is this site working
@@ -317,10 +317,8 @@ const mastheadMenuPanelClass = /*#__PURE__*/ css({
  * (`src/editorial/pet/`), so it is drawn once at the end of the page
  * and owns no eyebrow, heading or reading-order position.
  *
- * Branch 43 redesign: every body section now participates in the
- * shared editorial coordinate system (`<Container>` →
- * `<SectionHeading variant="spread">`). Issue #884 goes one step
- * further for the status blocks: reactions and the page-view counter
+ * Home's content uses one column at every viewport. Issue #884 groups
+ * the status blocks so reactions and the page-view counter
  * keep their own content but no longer open their own top-level
  * section — they are `h3` sub-blocks of "サイトの状態".
  */
@@ -646,7 +644,7 @@ export function HomePage({ data, locale, timeZone, selectedWorksBand }: HomePage
 								timeZone={timeZone}
 							/>
 						</div>
-						<Grid columns={2} gap="10" className={css({ marginBlockStart: '10' })}>
+						<Grid columns={1} gap="10" className={css({ marginBlockStart: '10' })}>
 							<div>
 								<h3 id="reactions-heading" className={subsectionTitleClassName}>
 									みんなの反応 / Reactions
@@ -672,7 +670,7 @@ export function HomePage({ data, locale, timeZone, selectedWorksBand }: HomePage
 							summary="補助的な稼働シグナル / Ambient signals"
 							className={css({ marginBlockStart: '10' })}
 						>
-							<Grid columns={2} gap="10">
+							<Grid columns={1} gap="10">
 								<div>
 									<h3 id="github-activity-heading" className={subsectionTitleClassName}>
 										GitHub の活動 / GitHub activity
@@ -719,7 +717,7 @@ export function HomePage({ data, locale, timeZone, selectedWorksBand }: HomePage
 							Sponsored
 						</h2>
 						<Container>
-							<Grid columns={2} gap="6" className={css({ paddingBlock: '10' })}>
+							<Grid columns={1} gap="6" className={css({ paddingBlock: '10' })}>
 								<div>
 									{data.adProjects?.[0] ? (
 										<AdPortfolioNative project={data.adProjects[0]} />

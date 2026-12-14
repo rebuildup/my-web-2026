@@ -1,6 +1,7 @@
 /// <reference path="../../node_modules/@cloudflare/vitest-plugin/types/cloudflare-test.d.ts" />
 import { SELF, applyD1Migrations, env } from 'cloudflare:test';
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { deleteRecord } from '../../src/http/management/store';
 
 /**
  * Spec-conformance review proofs (PR #1463 review comment
@@ -394,6 +395,100 @@ describe('F2 — concurrent writes cannot create reference cycles or dangling id
 			expect(insertRes.status).toBe(200);
 			expect(memberIds).toEqual([agent.id]);
 		}
+	});
+
+	/**
+	 * Deterministic version of the re-review counterexample: a goal
+	 * created — and its `goals:<id>:agents` order populated — AFTER
+	 * the delete's subset enumeration but BEFORE its batch commits.
+	 * The proxy runs the concurrent writes inside that exact window,
+	 * so the schedule is fixed rather than raced.
+	 */
+	it('agent delete vs goal created + subset insert inside the plan/commit window: batch refuses, zero dangling', async () => {
+		const project = await createProject('late-subset');
+		const agentRes = await api('/agents', {
+			method: 'POST',
+			body: {
+				client: 'c',
+				provider: 'p',
+				model: 'm',
+				capabilities: [],
+				availability: 'available',
+				updated_by: 't',
+			},
+		});
+		expect(agentRes.status).toBe(201);
+		const agentId = (await json(agentRes)).id as string;
+
+		// A pre-existing subset order keeps the plan's pin path live.
+		const goal1Res = await api('/goals', {
+			method: 'POST',
+			body: {
+				project_id: project.id,
+				title: 'g1',
+				refs: [],
+				blockers: [],
+				status: 'active',
+				updated_by: 't',
+			},
+		});
+		expect(goal1Res.status).toBe(201);
+
+		let goal2Id = '';
+		const hooked = new Proxy(env.DB, {
+			get(target, prop) {
+				if (prop === 'batch') {
+					return async (statements: D1PreparedStatement[]) => {
+						// The "other client" commits both writes after the
+						// delete enumerated subsets but before its batch.
+						const g2 = await api('/goals', {
+							method: 'POST',
+							body: {
+								project_id: project.id,
+								title: 'g2',
+								refs: [],
+								blockers: [],
+								status: 'active',
+								updated_by: 't',
+							},
+						});
+						expect(g2.status).toBe(201);
+						goal2Id = (await json(g2)).id as string;
+						const ins = await api(`/orders/${encodeURIComponent(`goals:${goal2Id}:agents`)}`, {
+							method: 'PATCH',
+							body: {
+								op: 'insert',
+								id: agentId,
+								position: 'first',
+								revision: 1,
+								updated_by: 't',
+							},
+						});
+						expect(ins.status).toBe(200);
+						return target.batch(statements);
+					};
+				}
+				const value = Reflect.get(target, prop);
+				return typeof value === 'function' ? value.bind(target) : value;
+			},
+		});
+
+		// The unplanned subset membership must abort the WHOLE batch —
+		// the agent survives and the delete leaves zero side effects.
+		await expect(
+			deleteRecord(hooked, {
+				kind: 'agents',
+				id: agentId,
+				expectedRevision: 1,
+				updatedBy: 't',
+				recheck: async () => null,
+			}),
+		).rejects.toMatchObject({ status: 409 });
+
+		const agentAfter = await api(`/agents/${agentId}`);
+		expect(agentAfter.status).toBe(200);
+		const order = await json(await api(`/orders/${encodeURIComponent(`goals:${goal2Id}:agents`)}`));
+		expect(order.items).toEqual([agentId]);
 	});
 });
 

@@ -245,6 +245,22 @@ function orderAbsentCond(collection: string): Cond {
 }
 
 /**
+ * "No `goals:*:agents` order outside the planned remove set contains
+ * `agentId`", evaluated inside the write transaction. The delete plan
+ * enumerates subset orders at read time; a goal created — and its
+ * subset order populated — between that enumeration and this batch
+ * would otherwise escape every revision pin and leave a dangling id.
+ * The planned collections travel as one JSON bind through `json_each`,
+ * so the guard stays at 2 binds for any number of subsets.
+ */
+function unplannedAgentSubsetCond(agentId: string, plannedCollections: readonly string[]): Cond {
+	return {
+		sql: `NOT EXISTS (SELECT 1 FROM management_orders o WHERE o.collection GLOB 'goals:*:agents' AND o.collection NOT IN (SELECT value FROM json_each(?)) AND EXISTS (SELECT 1 FROM json_each(o.ids) je WHERE je.value = ?))`,
+		params: [JSON.stringify(plannedCollections), agentId],
+	};
+}
+
+/**
  * "Every (collection, revision) pair still holds" as ONE guard
  * condition. An agent delete can touch more order collections than
  * D1's 100 bound parameters allow as individual `?` pairs, so the
@@ -1125,6 +1141,17 @@ export async function deleteRecord(db: D1Database, input: DeleteInput): Promise<
 	];
 	const revisionsCond = orderRevisionsCond(orderPairs);
 	if (revisionsCond) conds.push(revisionsCond);
+	if (input.kind === 'agents') {
+		// Completeness half of the subset cleanup: every subset order
+		// that held this agent at plan time is in `removes`; any OTHER
+		// subset still containing it at commit time aborts the batch.
+		conds.push(
+			unplannedAgentSubsetCond(
+				input.id,
+				removes.map((r) => r.collection),
+			),
+		);
+	}
 	// Deleting only shrinks the quota — no quota condition needed.
 
 	const statements: D1PreparedStatement[] = [

@@ -177,9 +177,9 @@ export function StatusTiles({
 							key={service.id}
 							className={css({
 								display: 'grid',
-									gridTemplateColumns: '1fr',
-									alignItems: 'start',
-									gap: '2',
+								gridTemplateColumns: '1fr',
+								alignItems: 'start',
+								gap: '2',
 							})}
 						>
 							<dt

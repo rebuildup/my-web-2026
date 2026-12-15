@@ -1,3 +1,4 @@
+import { compareProjects } from '../notion/publish.ts';
 import type { PortfolioProject } from './schema.ts';
 
 /**
@@ -55,4 +56,11 @@ export function resolveSelectedWorks(
 		if (limit !== undefined && resolved.length >= limit) break;
 	}
 	return resolved;
+}
+
+/** Home follows the public CMS pins; the portfolio selection fills an uncurated home. */
+export function homeWorks(projects: readonly PortfolioProject[]) {
+	const published = projects.filter((p) => p.status === 'published' && p.visibility === 'public');
+	const pins = published.filter((p) => p.pinned);
+	return pins.length ? pins.sort(compareProjects) : resolveSelectedWorks(published);
 }

@@ -462,3 +462,17 @@
 		animation: none !important;
 	}
 }
+
+/*
+ * Layer 2, the home rebuild's hover pop (`animationName: buttonPop`
+ * under `_motionSafe._hover` in `src/routes/index.tsx`). The pop is
+ * decoration on controls whose label and destination are already in
+ * the resting document, so under the preference the element keeps the
+ * resting frame and this selector removes any animation produced
+ * without a client preference read — paired with `BUTTON_POP_MOTION`.
+ */
+@media (prefers-reduced-motion: reduce) {
+	:where([data-motion="button-pop"]) {
+		animation: none !important;
+	}
+}

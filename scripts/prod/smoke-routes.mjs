@@ -161,21 +161,20 @@ export const REPRESENTATIVE_ROUTES = Object.freeze([
 		label: 'Home',
 		status: 200,
 		contentType: 'text/html',
-		// Issue #418 gave the document title the origin suffix; the <h1>
-		// stayed the bare product name, so the two patterns differ on
-		// purpose. Production served this title for a whole release
-		// window while the registry still expected the bare name, which
-		// made the post-deploy smoke red for a document that was correct
-		// (Issue #816).
+		// Issue #418 gave the document title the origin suffix; the
+		// patterns below pin the CURRENT heading copy. Issue #1474
+		// rebuilt the hero around the recovered snapshot, so the
+		// canonical `<h1>` is the hero phrase — the platform name
+		// survives only in the title pattern above.
 		titlePattern: /^my-web-2026 — rebuildup\.dev$/,
 		canonical: null,
 		h1: 'h1',
-		h1TextPattern: /^my-web-2026$/,
+		h1TextPattern: /^時間を溶かしています/,
 		defaultStates: Object.freeze([
 			Object.freeze({
 				name: 'home-default',
 				description:
-					'all five default sections render and the reactions widget is configured (no disabled placeholder)',
+					'the rebuilt surface renders its two labelled content sections and the reactions widget is configured (no disabled placeholder)',
 				probes: Object.freeze({ homeSections: true, reactionsDisabled: false }),
 			}),
 		]),
@@ -354,10 +353,16 @@ export const PAGE_CONTENT_SECTIONS = '#app-root section[aria-labelledby]';
  * the proof band leads the page — and moved the Now records ahead of
  * the site guide, so the home count went 6 -> 7.
  *
+ * Issue #1474 rebuilt the home surface from the recovered snapshot:
+ * the labelled-section page is gone and the page now carries TWO
+ * top-level content sections — the works gallery (`works-heading`)
+ * and the GitHub profile band (`github-heading`), each named by a
+ * visually-hidden heading — so the count went 7 -> 2.
+ *
  * @type {Readonly<Record<string, Readonly<Record<string, number>>>>}
  */
 export const EXPECTED_SECTION_COUNTS = Object.freeze({
-	'/': Object.freeze({ labelled: 7 }),
+	'/': Object.freeze({ labelled: 2 }),
 	'/about': Object.freeze({ narrative: 7 }),
 });
 
@@ -377,8 +382,8 @@ export const REPRESENTATIVE_API_ROUTES = Object.freeze(
  * asks the smoke to check.
  *
  * `/` carries no `PublicNav` (Issue #199), so the entry points live in
- * its content: the hero CTA cluster for `/about` and `/portfolio`, and
- * the capabilities card for `/tools` (Issue #168). `browser/nav.spec.ts` and
+ * its content: the hero's profile link for `/about` and its page-link
+ * cluster for `/portfolio` and `/tools` (Issue #1474). `browser/nav.spec.ts` and
  * `browser/pages/about.spec.ts` already pin these locally; registering them here
  * is what makes production carry the same contract.
  *
@@ -388,17 +393,17 @@ export const ONE_CLICK_ENTRIES = Object.freeze([
 	Object.freeze({
 		from: '/',
 		to: '/about',
-		selector: 'section[aria-labelledby="hero-title"] a[href="/about"]',
+		selector: 'header a[href="/about"]',
 	}),
 	Object.freeze({
 		from: '/',
 		to: '/portfolio',
-		selector: 'section[aria-labelledby="hero-title"] a[href="/portfolio"]',
+		selector: 'header a[href="/portfolio"]',
 	}),
 	Object.freeze({
 		from: '/',
 		to: '/tools',
-		selector: 'section[aria-labelledby="site-guide-heading"] a[href="/tools"]',
+		selector: 'header a[href="/tools"]',
 	}),
 ]);
 

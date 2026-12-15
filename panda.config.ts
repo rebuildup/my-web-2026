@@ -54,6 +54,45 @@ export default defineConfig({
 			// `prefers-reduced-motion: reduce` at the component level
 			// (the styles.css `@media` block).
 			keyframes: {
+				// Home bottom-up rebuild (Issue #1474): the hero's
+				// settle/letter/detail beats, the cover waterfall drift,
+				// and the work frame's colour sweep. All are one-shot or
+				// transform/opacity-only decoration; the resting document
+				// carries the same information when motion is reduced.
+				heroSettle: {
+					'0%': { opacity: '0', scale: '0.86', rotate: '-6deg' },
+					'58%': { opacity: '1', scale: '1.035 0.98', rotate: '1deg' },
+					'100%': { scale: '1', rotate: '0deg' },
+				},
+				heroLetter: {
+					'0%': { opacity: '0', translate: '0 0.72em' },
+					'72%': { opacity: '1', translate: '0 -0.035em' },
+					'100%': { translate: '0 0' },
+				},
+				workColorSweep: {
+					'0%': { translate: '-50% -50%', opacity: '0' },
+					'30%, 70%': { opacity: '1' },
+					'100%': { translate: '50% 50%', opacity: '0' },
+				},
+				heroDetail: {
+					'0%': { opacity: '0', translate: '0 6px' },
+					'100%': { opacity: '1', translate: '0 0' },
+				},
+				heroFlow: {
+					'0%': { translate: '0 -50%' },
+					'100%': { translate: '0 0' },
+				},
+				// The home rebuild's hover pop. It animates the individual
+				// `scale` property, NOT `transform`, so it composes with a
+				// `:active` press translate instead of overriding it.
+				// Opt-out at the stylesheet layer through the `button-pop`
+				// data-motion hook.
+				buttonPop: {
+					'0%': { scale: '1' },
+					'25%': { scale: '0.99' },
+					'60%': { scale: '1.01' },
+					'100%': { scale: '1' },
+				},
 				counterDigitRoll: {
 					'0%': { transform: 'translateY(60%)', opacity: '0' },
 					'60%': { opacity: '1' },

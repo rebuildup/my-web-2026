@@ -378,7 +378,8 @@
 			"https://www.w3.org/TR/css-font-palette-values-1/": ["basepalette", "override-colors"],
 			"https://www.w3.org/TR/css-writing-modes-3/": ["direction", "unicode-bidi"],
 			"https://www.w3.org/TR/filter-effects-2/": ["backdrop-filter"],
-			"https://www.w3.org/TR/filter-effects/": ["filter"]
+			"https://www.w3.org/TR/filter-effects/": ["filter"],
+			"https://www.w3.org/TR/svg2/": ["paint-order"]
 		},
 		"at_rules": {
 			"none": ["font-face", "page", "viewport"],
@@ -569,6 +570,14 @@
 				"surfaces": ["panda-generated"],
 				"reason": "Emitted by Panda's lineClamp utility for the two-line description clamp on the native/product ad cards (src/home/ads/units.tsx). box-orient is a legacy flexible-box property with no unprefixed spec counterpart — the standard line-clamp path is covered once 'line-clamp' sits in css-overflow-3, but the -webkit-box display mode still needs the orient declaration. Dropping it silently unclamps the text.",
 				"basis": "https://developer.mozilla.org/en-US/docs/Web/CSS/-webkit-box-orient"
+			},
+			{
+				"id": "panda-home-hero-glyph-text-stroke",
+				"name": "-webkit-text-stroke",
+				"kind": "engine-specific",
+				"surfaces": ["panda-generated"],
+				"reason": "Emitted by Panda for the ported Home hero glyphs (src/routes/index.tsx): the stroke paints behind the fill through paint-order on the first two glyph spans. No specification defines -webkit-text-stroke; engines without it drop the declaration and the glyphs keep their fill, so the waiver records a progressive-enhancement spelling rather than a silent gap.",
+				"basis": "https://developer.mozilla.org/en-US/docs/Web/CSS/-webkit-text-stroke"
 			}
 		],
 		"functions": [],

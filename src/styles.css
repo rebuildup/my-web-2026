@@ -462,3 +462,50 @@
 		animation: none !important;
 	}
 }
+
+/*
+ * Layer 2, the home rebuild's hover pop (`animationName: buttonPop`
+ * under `_motionSafe._hover` in `src/routes/index.tsx`). The pop is
+ * decoration on controls whose label and destination are already in
+ * the resting document, so under the preference the element keeps the
+ * resting frame and this selector removes any animation produced
+ * without a client preference read — paired with `BUTTON_POP_MOTION`.
+ */
+@media (prefers-reduced-motion: reduce) {
+	:where([data-motion="button-pop"]) {
+		animation: none !important;
+	}
+}
+
+/*
+ * Layer 2, the rebuilt Home's motion surfaces (Issue #1479, port of
+ * #1478): `home-hero` is the hero intro reveal (the animated parts
+ * are descendants of the hooked container and the staggered label
+ * characters carry the hook themselves), `home-hero-flow` is the
+ * ambient background drift on each column, `home-reveal` is the
+ * works gallery entrance on the section and its scroll track, and
+ * `home-work-sweep` is the hover colour sweep on the work frame's
+ * `::after`. Every one is decoration — the resting document carries
+ * the same content — so the opt-out removes animation, never
+ * information. The components already emit no `animation-name` under
+ * `_motionSafe`; these selectors are the stylesheet half of the same
+ * decision for markup produced without a client preference read.
+ */
+@media (prefers-reduced-motion: reduce) {
+	:where([data-motion="home-hero"]),
+	:where([data-motion="home-hero"])
+		:where(
+			[data-hero-portrait],
+			[data-hero-glyph],
+			[data-hero-name],
+			[data-hero-year],
+			[data-hero-links],
+			p
+		),
+	:where([data-motion="home-hero-flow"]),
+	:where([data-motion="home-reveal"]),
+	:where([data-motion="home-reveal"]) :where(section),
+	:where([data-motion="home-work-sweep"])::after {
+		animation: none !important;
+	}
+}

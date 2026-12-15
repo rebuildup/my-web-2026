@@ -83,7 +83,10 @@ export const COMPAT_ROUTES: ReadonlyArray<CompatRoute> = [
 		path: '/',
 		slug: 'home',
 		label: 'ホーム',
-		h1: /^my-web-2026$/,
+		// Issue #1474 rebuilt the hero around the recovered snapshot;
+		// the canonical heading is the hero phrase, not the platform
+		// name (the name moved to the document title).
+		h1: /^時間を溶かしています/,
 		nav: 'absent',
 		main: 'main',
 		skipLink: true,

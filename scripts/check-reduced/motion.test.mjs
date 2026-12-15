@@ -77,9 +77,14 @@ test('parseReducedMotionBlocks finds the shipped blocks and keeps their line num
 	assert.deepEqual(scoped, [
 		'ad-pulse',
 		'ad-reveal',
+		'button-pop',
 		'counter-roll',
 		'current-location-change',
 		'engagement-step',
+		'home-hero',
+		'home-hero-flow',
+		'home-reveal',
+		'home-work-sweep',
 		'melting-face',
 		'pet-reaction',
 	]);

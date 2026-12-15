@@ -56,11 +56,11 @@ const ISSUE_SCOPED_PATHS = ['/', '/about', '/portfolio', '/tools', '/api/v1/heal
  */
 const FIXTURES = {
 	'/': {
-		// The document title carries the origin suffix (Issue #418); the
-		// <h1> does not. The fixture states both, so the two patterns are
-		// pinned separately (Issue #816).
+		// The document title carries the origin suffix (Issue #418);
+		// the <h1> is the Issue #1474 hero phrase. The fixture states
+		// both, so the two patterns are pinned separately.
 		title: 'my-web-2026 — rebuildup.dev',
-		h1Text: 'my-web-2026',
+		h1Text: '時間を溶かしています🫠',
 		unmatchedProbes: { homeSections: false, reactionsDisabled: true },
 	},
 	'/about': {

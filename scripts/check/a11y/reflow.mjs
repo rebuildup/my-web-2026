@@ -561,6 +561,24 @@ export const SHIPPED_DECLARATION_EXCLUSIONS = [
 		reason:
 			'the key table is wider than the reflow budget on purpose: it lives inside the named ScrollRegion (`tableWrapStyle`), and that named scroll region is the contract that lets a wide table scroll instead of squeezing the page',
 	},
+	{
+		id: 'home-link-label-char',
+		file: 'src/routes/index.tsx',
+		property: 'white-space',
+		value: 'pre',
+		occurrences: 1,
+		reason:
+			'the declaration sits on a one-character span: `pre` keeps a literal space glyph from collapsing between the per-character inline-blocks; the run still breaks between spans, so no unbreakable run is created',
+	},
+	{
+		id: 'home-work-caption',
+		file: 'src/routes/index.tsx',
+		property: 'white-space',
+		value: 'nowrap',
+		occurrences: 1,
+		reason:
+			'the work caption is a deliberately single-line strip — fit-content, capped at the slide width, its text runs ellipsized — the same truncated-unit class as the breadcrumb title, not an unbreakable run',
+	},
 ];
 
 /**

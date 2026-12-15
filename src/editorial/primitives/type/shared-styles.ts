@@ -351,3 +351,13 @@ export const inlineIconRow = {
 	alignItems: 'center',
 	gap: '2',
 } as const;
+
+/**
+ * Shared interaction contract for control-shaped surfaces that are not
+ * the Button primitive (link chips, frame-travel buttons): one eased
+ * transition list and the bare 1px activation press.
+ */
+export const controlTransition =
+	'background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease' as const;
+
+export const controlPress = { transform: 'translateY(1px)' } as const;

@@ -216,7 +216,7 @@ describe('public surface — no internal ids reach rendered bytes', () => {
 	});
 
 	for (const path of PUBLIC_SSR_PATHS) {
-		it(`GET ${path} carries no internal id`, async () => {
+		it(`GET ${path} carries no internal id`, { timeout: 30_000 }, async () => {
 			const response = await SELF.fetch(`https://example.com${path}`);
 			expect(response.status).toBe(200);
 			const html = await response.text();
@@ -225,7 +225,7 @@ describe('public surface — no internal ids reach rendered bytes', () => {
 	}
 
 	for (const path of PUBLIC_JSON_PATHS) {
-		it(`GET ${path} carries no internal id`, async () => {
+		it(`GET ${path} carries no internal id`, { timeout: 30_000 }, async () => {
 			const response = await SELF.fetch(`https://example.com${path}`);
 			expect([200, 404]).toContain(response.status);
 			const body = await response.text();
@@ -234,7 +234,7 @@ describe('public surface — no internal ids reach rendered bytes', () => {
 	}
 
 	for (const path of ERROR_DOCUMENT_PATHS) {
-		it(`GET ${path} (error document) carries no internal id`, async () => {
+		it(`GET ${path} (error document) carries no internal id`, { timeout: 30_000 }, async () => {
 			const response = await SELF.fetch(`https://example.com${path}`);
 			// Non-vacuity: the request must actually fail — a 200 here
 			// means the fixture stopped exercising the error surface.

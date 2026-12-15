@@ -942,9 +942,15 @@ function WorkCover({ work, thumbnail = false }: { work: HomeWork; thumbnail?: bo
 	} as const;
 	return (
 		<>
-			<img {...image} alt="" style={{ filter: 'grayscale(1)' }} onError={() => setFailed(true)} />
+			<img
+				{...image}
+				alt=""
+				aria-hidden="true"
+				style={{ filter: 'grayscale(1)' }}
+				onError={() => setFailed(true)}
+			/>
 			<span data-work-color="">
-				<img {...image} alt="" />
+				<img {...image} alt="" aria-hidden="true" />
 			</span>
 		</>
 	);

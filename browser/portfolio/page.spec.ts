@@ -122,9 +122,9 @@ test.describe('portfolio — list (/portfolio)', () => {
 		await expect(rows.first()).toBeVisible();
 	});
 
-	test('Home explore card CTA navigates to /portfolio', async ({ page }) => {
+	test('Home hero CTA navigates to /portfolio', async ({ page }) => {
 		await page.goto('/');
-		const cta = page.locator('section[aria-labelledby="site-guide-heading"] a[href="/portfolio"]');
+		const cta = page.locator('header a[href="/portfolio"]');
 		await expect(cta).toBeVisible();
 		await cta.first().click();
 		await expect(page).toHaveURL(/\/portfolio$/);

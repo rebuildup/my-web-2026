@@ -5,6 +5,7 @@ import { ABOUT_DATA } from '../about/profile/data.ts';
 import { ABOUT_LINKS } from '../about/profile/links.ts';
 import { PUBLIC_NAV_ITEMS } from '../editorial/menu/PublicNav.tsx';
 import { ROUTE_LABELS } from '../editorial/menu/route-labels.ts';
+import { SkipLink } from '../editorial/primitives/blocks/SkipLink.tsx';
 import { Button } from '../editorial/primitives/controls/Button.tsx';
 import { useControlHoverMotion } from '../editorial/primitives/controls/control-hover.ts';
 import { BrandGlyph, X_PATH } from '../editorial/primitives/media/BrandGlyph.tsx';
@@ -1224,7 +1225,7 @@ function WorkGallery({ works }: { works: readonly HomeWork[] }) {
 	return (
 		<section
 			id="works"
-			aria-label="作品"
+			aria-labelledby="works-heading"
 			className={css({
 				'--slide': { base: '82%', md: 'min(68%, 1000px)' },
 				display: 'grid',
@@ -1233,6 +1234,9 @@ function WorkGallery({ works }: { works: readonly HomeWork[] }) {
 				_motionSafe: { animation: 'heroDetail 420ms ease-out 800ms backwards' },
 			})}
 		>
+			<h2 id="works-heading" className={css({ srOnly: true })}>
+				作品
+			</h2>
 			<nav
 				ref={map}
 				aria-label="作品を選択"
@@ -1306,47 +1310,57 @@ function HomeRoute() {
 	const [introComplete, setIntroComplete] = useState(false);
 	const { works } = data;
 	return (
-		<main
-			id="main"
-			className={css({
-				display: 'grid',
-				gridTemplateColumns: '1fr minmax(0, min(800px, 100% - var(--gutter) * 2)) 1fr',
-				'--gutter': { base: '16px', md: '24px', lg: '32px' },
-				'& > *': { gridColumn: '2', minWidth: '0' },
-				'& > #works': { gridColumn: '1 / -1' },
-				rowGap: { base: '6', md: '8' },
-				paddingBlockEnd: { base: '6', md: '10' },
-				color: 'text.default',
-			})}
-		>
-			<HomeHero
-				onComplete={setIntroComplete}
-				background={works.flatMap((work) => (work.cover ? [work.cover] : []))}
-			/>
-			{works.length > 0 && <WorkGallery works={works} />}
-			<section id="github" aria-label="GitHub" className={css({ display: 'grid', gap: '3' })}>
-				{PROFILE_CARDS.map((card) =>
-					introComplete ? (
-						<ProfileBand key={card.id} {...card} />
-					) : (
-						<div
-							key={card.id}
-							aria-hidden="true"
-							className={css({
-								aspectRatio: { base: 'var(--mobile-ratio)', md: 'var(--desktop-ratio)' },
-							})}
-							style={
-								{
-									'--mobile-ratio': `400 / ${card.mobileHeight}`,
-									'--desktop-ratio': `800 / ${card.height}`,
-								} as React.CSSProperties
-							}
-						/>
-					),
-				)}
-			</section>
-			<ReactionsWidget data={data.reactions} />
-			<HomeFooter />
-		</main>
+		<>
+			<SkipLink />
+			<main
+				id="main"
+				className={css({
+					display: 'grid',
+					gridTemplateColumns: '1fr minmax(0, min(800px, 100% - var(--gutter) * 2)) 1fr',
+					'--gutter': { base: '16px', md: '24px', lg: '32px' },
+					'& > *': { gridColumn: '2', minWidth: '0' },
+					'& > #works': { gridColumn: '1 / -1' },
+					rowGap: { base: '6', md: '8' },
+					paddingBlockEnd: { base: '6', md: '10' },
+					color: 'text.default',
+				})}
+			>
+				<HomeHero
+					onComplete={setIntroComplete}
+					background={works.flatMap((work) => (work.cover ? [work.cover] : []))}
+				/>
+				{works.length > 0 && <WorkGallery works={works} />}
+				<section
+					id="github"
+					aria-labelledby="github-heading"
+					className={css({ display: 'grid', gap: '3' })}
+				>
+					<h2 id="github-heading" className={css({ srOnly: true })}>
+						GitHub
+					</h2>
+					{PROFILE_CARDS.map((card) =>
+						introComplete ? (
+							<ProfileBand key={card.id} {...card} />
+						) : (
+							<div
+								key={card.id}
+								aria-hidden="true"
+								className={css({
+									aspectRatio: { base: 'var(--mobile-ratio)', md: 'var(--desktop-ratio)' },
+								})}
+								style={
+									{
+										'--mobile-ratio': `400 / ${card.mobileHeight}`,
+										'--desktop-ratio': `800 / ${card.height}`,
+									} as React.CSSProperties
+								}
+							/>
+						),
+					)}
+				</section>
+				<ReactionsWidget data={data.reactions} />
+				<HomeFooter />
+			</main>
+		</>
 	);
 }

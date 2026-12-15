@@ -48,8 +48,8 @@ async function readToolDisplayName(slug: string): Promise<string> {
  * places them itself. Two consequences this spec encodes:
  *
  *   - `/` (home) intentionally renders **no** `PublicNav`. The home
- *     surface reaches `/tools` through the capabilities card CTA
- *     instead (`src/home/capabilities/registry.ts`).
+ *     surface reaches `/tools` through the hero's page-link cluster
+ *     instead (Issue #1474).
  *   - Only the opt-in pages carry the nav. The roster itself is
  *     `PUBLIC_NAV_ITEMS` in `src/editorial/menu/PublicNav.tsx` — six
  *     entries, `/design-system` added by Issue #181.
@@ -98,7 +98,7 @@ const NAV_OPT_IN_PAGES: ReadonlyArray<{ path: string; h1: RegExp }> = [
 	{ path: '/about', h1: /木村友亮/ },
 	{ path: '/contact', h1: /Contact/ },
 	{ path: '/tools', h1: /ツール/ },
-	{ path: '/portfolio', h1: /主要な制作物/ },
+	{ path: '/portfolio', h1: /作品を見る/ },
 	{ path: '/design-system', h1: /Design System/ },
 ];
 
@@ -111,9 +111,10 @@ test.describe('public nav — home exclusion (Issue #199)', () => {
 		// is the one public page that does not opt in.
 		await expect(page.locator('nav[aria-label="Public"]')).toHaveCount(0);
 
-		// The hero still owns the page's canonical h1 (Issue #287 —
-		// accessible name is the platform name, not a person).
-		await expect(page.locator('h1').first()).toHaveAccessibleName('my-web-2026');
+		// The hero still owns the page's canonical h1 — Issue #1474
+		// made the hero phrase the heading (the platform name lives in
+		// the document title now).
+		await expect(page.locator('h1').first()).toHaveAccessibleName('時間を溶かしています🫠');
 	});
 });
 
@@ -169,25 +170,17 @@ test.describe('public nav — active-route highlighting', () => {
 
 test.describe('public nav — Home → Tools one-click (Issue #168)', () => {
 	// Since #199 `/` carries no PublicNav, the one-click path from
-	// home runs through the capabilities card CTA instead. The IA
-	// requirement (#168) is unchanged; only the affordance moved.
-	test('home explore card links to /tools', async ({ page }) => {
+	// home runs through the hero's page-link cluster. Issue #1474
+	// rebuilt that cluster; the IA requirement (#168) is unchanged.
+	test('home hero links to /tools', async ({ page }) => {
 		await page.goto('/');
-		const section = page.locator('section[aria-labelledby="site-guide-heading"]');
-		const toolsCta = section
-			.locator('li')
-			.filter({ hasText: 'Tools — ブラウザで使える小物' })
-			.locator('a[href="/tools"]');
+		const toolsCta = page.locator('header a[href="/tools"]');
 		await expect(toolsCta).toBeVisible();
 	});
 
-	test('clicking the home explore card navigates to /tools', async ({ page }) => {
+	test('clicking the home hero link navigates to /tools', async ({ page }) => {
 		await page.goto('/');
-		const section = page.locator('section[aria-labelledby="site-guide-heading"]');
-		const toolsCta = section
-			.locator('li')
-			.filter({ hasText: 'Tools — ブラウザで使える小物' })
-			.locator('a[href="/tools"]');
+		const toolsCta = page.locator('header a[href="/tools"]');
 		await toolsCta.click();
 		await expect(page).toHaveURL(/\/tools$/);
 		// The arrival page's <h1> is the Japanese surface title (Issue

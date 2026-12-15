@@ -69,11 +69,12 @@ test.describe('/now — full current-project enumeration (#1108)', () => {
 		await expect(page.getByTestId('now-activity-link')).toHaveAttribute('href', '/activity');
 	});
 
-	test('is reachable from the home see-all link', async ({ page }) => {
+	test('is reachable from the home footer link', async ({ page }) => {
 		await page.goto('/');
-		const seeAll = page.getByTestId('home-current-projects-see-all');
-		await expect(seeAll).toBeVisible();
-		await expect(seeAll).toHaveAttribute('href', '/now');
+		const link = page.locator('footer a[href="/now"]');
+		await expect(link).toBeVisible();
+		await link.click();
+		await expect(page).toHaveURL(/\/now$/);
 	});
 
 	test('stays inside the viewport at phone width', async ({ page }) => {

@@ -583,6 +583,7 @@ function HomeHero({
 							<LinkLabel text={handle} stagger />
 						</strong>
 						<span data-hero-name="" className={css(noteSansSm)}>
+							{' '}
 							<LinkLabel text={fullName} />
 						</span>
 					</span>
@@ -1017,8 +1018,25 @@ function WorkLink({ work, duplicate }: { work: HomeWork; duplicate: boolean }) {
 
 function WorkCaption({ work }: { work: HomeWork }) {
 	const reduced = usePrefersReducedMotion();
+	const caption = useRef<HTMLDivElement>(null);
+	const shown = useRef(work.slug);
+	useEffect(() => {
+		// The caption must NOT remount on work change: the subtree holds
+		// tabbable links, and a remount drops keyboard focus held inside
+		// it. Replay the heroDetail one-shot on the stable node instead —
+		// the same visual, without the focus loss.
+		if (shown.current === work.slug) return;
+		shown.current = work.slug;
+		const element = caption.current;
+		if (!element || reduced) return;
+		element.style.animation = 'none';
+		void element.offsetHeight;
+		element.style.animation = '';
+	}, [work.slug, reduced]);
 	return (
 		<div
+			ref={caption}
+			data-work-caption=""
 			data-motion={HOME_REVEAL_MOTION}
 			data-motion-state={reduced ? 'reduced' : 'animated'}
 			className={css({
@@ -1135,6 +1153,13 @@ function slideStride(row: HTMLElement) {
 		: 0;
 }
 
+function scrollIndexOf(row: HTMLElement, buffer: number, count: number) {
+	const stride = slideStride(row);
+	if (!stride) return null;
+	const position = Math.round(row.scrollLeft / stride) - buffer;
+	return { position, index: (position + count) % count };
+}
+
 function WorkThumbnail({
 	work,
 	index,
@@ -1214,7 +1239,7 @@ function WorkThumbnail({
 
 function WorkGallery({ works }: { works: readonly HomeWork[] }) {
 	const track = useRef<HTMLDivElement>(null);
-	const map = useRef<HTMLElement>(null);
+	const map = useRef<HTMLDivElement>(null);
 	const [current, setCurrent] = useState(0);
 	const reduced = usePrefersReducedMotion();
 	const count = works.length;
@@ -1226,11 +1251,14 @@ function WorkGallery({ works }: { works: readonly HomeWork[] }) {
 		if (!row || count < 2) return;
 		let timer: number;
 		const sync = () => {
-			const stride = slideStride(row);
-			if (!stride) return;
-			const position = Math.round(row.scrollLeft / stride) - buffer;
-			const index = (position + count) % count;
-			setCurrent(index);
+			const read = scrollIndexOf(row, buffer, count);
+			if (!read) return;
+			const { position, index } = read;
+			// The caption swaps its content when `current` changes. While the
+			// focus sits inside it, a swap can still remove the focused link
+			// (each work's related-link set differs), so the caption holds
+			// its work until the focus moves on.
+			if (!document.activeElement?.closest('[data-work-caption]')) setCurrent(index);
 			window.clearTimeout(timer);
 			if (position !== index) {
 				timer = window.setTimeout(() => {
@@ -1264,6 +1292,18 @@ function WorkGallery({ works }: { works: readonly HomeWork[] }) {
 			id="works"
 			aria-labelledby="works-heading"
 			data-motion={HOME_REVEAL_MOTION}
+			onBlur={(event) => {
+				// `sync` defers `setCurrent` while the focus sits inside the
+				// caption. Once the focus leaves it, catch the caption up to
+				// the scroll position that was held back — unless the focus
+				// is moving to another spot inside the caption itself.
+				const next = event.relatedTarget;
+				if (next instanceof Element && next.closest('[data-work-caption]')) return;
+				const row = track.current;
+				if (!row) return;
+				const read = scrollIndexOf(row, buffer, count);
+				if (read) setCurrent(read.index);
+			}}
 			data-motion-state={reduced ? 'reduced' : 'animated'}
 			className={css({
 				'--slide': { base: '82%', md: 'min(68%, 1000px)' },
@@ -1276,11 +1316,9 @@ function WorkGallery({ works }: { works: readonly HomeWork[] }) {
 			<h2 id="works-heading" className={css({ srOnly: true })}>
 				作品
 			</h2>
-			<nav
+			<ScrollRegion
 				ref={map}
-				aria-label="作品を選択"
-				// biome-ignore lint/a11y/noNoninteractiveTabindex: a scroll container must be focusable so arrow keys scroll it (WCAG 2.2 SC 2.1.1).
-				tabIndex={0}
+				label="作品を選択"
 				className={css({
 					'--thumb': { base: '52px', md: '72px' },
 					'--slots': { base: '3', md: '5' },
@@ -1293,9 +1331,7 @@ function WorkGallery({ works }: { works: readonly HomeWork[] }) {
 					marginInline: 'auto',
 					paddingBlock: '8px',
 					paddingInline: '4px',
-					overflowX: 'auto',
 					scrollSnapType: 'x mandatory',
-					overscrollBehaviorX: 'contain',
 					scrollbarWidth: 'none',
 				})}
 			>
@@ -1317,7 +1353,7 @@ function WorkGallery({ works }: { works: readonly HomeWork[] }) {
 						}}
 					/>
 				))}
-			</nav>
+			</ScrollRegion>
 			<ScrollRegion
 				ref={track}
 				label="作品ギャラリー"
@@ -1341,7 +1377,7 @@ function WorkGallery({ works }: { works: readonly HomeWork[] }) {
 					return <WorkLink key={`${side}-${work.slug}`} work={work} duplicate={duplicate} />;
 				})}
 			</ScrollRegion>
-			{works[current] && <WorkCaption key={works[current].slug} work={works[current]} />}
+			{works[current] && <WorkCaption work={works[current]} />}
 		</section>
 	);
 }

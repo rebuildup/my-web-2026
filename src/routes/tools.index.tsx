@@ -513,6 +513,7 @@ function ToolTile({ tool, index }: { tool: ToolIndexEntry; index: number }) {
 					{preview ? (
 						<img
 							alt=""
+							aria-hidden="true"
 							className={tileImage}
 							decoding="async"
 							height={preview.height}

@@ -159,6 +159,7 @@ export function MeltyResearcher({
 					<img
 						src={src}
 						alt=""
+						aria-hidden="true"
 						width={96}
 						height={104}
 						decoding="async"

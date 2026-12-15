@@ -493,10 +493,18 @@
  */
 @media (prefers-reduced-motion: reduce) {
 	:where([data-motion="home-hero"]),
-	:where([data-motion="home-hero"]) :where(*),
+	:where([data-motion="home-hero"])
+		:where(
+			[data-hero-portrait],
+			[data-hero-glyph],
+			[data-hero-name],
+			[data-hero-year],
+			[data-hero-links],
+			p
+		),
 	:where([data-motion="home-hero-flow"]),
 	:where([data-motion="home-reveal"]),
-	:where([data-motion="home-reveal"]) :where(*),
+	:where([data-motion="home-reveal"]) :where(section),
 	:where([data-motion="home-work-sweep"])::after {
 		animation: none !important;
 	}

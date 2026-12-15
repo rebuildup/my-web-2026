@@ -58,14 +58,14 @@ function runInIsolatedRepo(args, { env = {} } = {}) {
 	const repo = mkdtempSync(join(tmpdir(), 'run-deploy-inner-test-'));
 	const scriptsDir = join(repo, 'scripts');
 	mkdirSync(scriptsDir, { recursive: true });
-	for (const sub of ['run', '_cf', 'd1', '_cloudflare'])
+	for (const sub of ['run', 'cf', 'd1', '_cloudflare'])
 		mkdirSync(join(scriptsDir, sub), { recursive: true });
 	writeFileSync(join(scriptsDir, 'run/deploy-inner.mjs'), readFileSync(SCRIPT, 'utf8'));
 	// Issue #247: the inner deploy imports the shared Build Output
 	// verifier, so the isolated repo needs it too.
 	writeFileSync(
-		join(scriptsDir, '_cf/build-output.mjs'),
-		readFileSync(resolve(HERE, '../_cf/build-output.mjs'), 'utf8'),
+		join(scriptsDir, 'cf/build-output.mjs'),
+		readFileSync(resolve(HERE, '../cf/build-output.mjs'), 'utf8'),
 	);
 	// Issue #247: the inner deploy imports the D1 driver, so the
 	// isolated repo needs it (and its identity module) too.

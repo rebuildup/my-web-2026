@@ -40,7 +40,7 @@ import {
 	assertDeployableBuildOutput,
 	assertNoAuditOnlySecrets,
 	buildDeployArgv,
-} from '../_cf/build-output.mjs';
+} from '../cf/build-output.mjs';
 import { AUDIT_ONLY_SECRETS, REQUIRED_RUNTIME_SECRETS } from '../_cloudflare/contract.mjs';
 import { applyMigrations } from '../d1/driver.mjs';
 
